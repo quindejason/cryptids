@@ -2,7 +2,7 @@
 
 Read this before making or changing anything a player can see or hear. It is the only home for art preferences, so if a preference isn't here, the next Claude won't know it.
 
-**quindejason decides the look.** Nothing has been decided for Cryptids yet. Until a topic is filled in, ask, or build a sensible default and say clearly that it is your default.
+**quindejason decides the look.** So far only the horror mood and the place-and-year idea for maps are decided. Until a topic is filled in, ask, or build a sensible default and say clearly that it is your default.
 
 ## How to record a preference
 Do it in the session you hear it. Put it under its topic, newest at the bottom, and replace "Not decided yet":
@@ -14,7 +14,7 @@ Do it in the session you hear it. Put it under its topic, newest at the bottom, 
 - If a topic grows past about 60 lines, move it to `art/<topic>/STYLE.md` and leave a link and a short summary here.
 
 ## Overall look and mood
-_Not decided yet._
+- **Horror** (quindejason, 23 Dec 2026): "a sort of horror game". **How:** not decided yet. How scary, and how realistic, are still open (see the questions below).
 
 ## Colours
 _Not decided yet._
@@ -26,7 +26,7 @@ _Not decided yet._
 _Not decided yet._
 
 ## Maps, buildings and props
-_Not decided yet._
+- **Each cryptid has its own place and year** (quindejason, 23 Dec 2026): "the cryptid decides the map. like for example chupacabra, mexico 1940". **How:** buildings, clothes, tools and vehicles should fit that place and year. The first cases are in `GAME_GUIDE.md`.
 
 ## Lighting, weather and fog
 _Not decided yet._
@@ -52,9 +52,7 @@ _Not decided yet._
 Answers go under the topics above. Then delete the question.
 1. Realistic, stylized, or blocky and simple?
 2. How scary should it be: creepy and quiet, full horror, or more of a fun adventure?
-3. Where does it happen: forest, small town, swamp, mountains, several places?
-4. Which cryptids come first (Mothman, Bigfoot, Wendigo, original ones)?
-5. Is there a game, film or picture that already has the feeling you want?
+3. Is there a game, film or picture that already has the feeling you want?
 
 ## Taste shown in another game (background only)
 For the lobby of [fnaf-company](https://github.com/quindejason/fnaf-company/blob/main/ART_DIRECTION.md), quindejason chose a realistic, scary look over a cartoony one: night, thick fog, a few flickering lights, muted colours, and a slow, creepy drone for music. **These are not decisions for Cryptids.** Use them to ask better questions, not to skip asking.
