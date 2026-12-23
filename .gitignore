@@ -2,3 +2,5 @@
 *.blend1
 *.rbxl.lock
 *.rbxlx.lock
+__pycache__/
+*.pyc
