@@ -15,3 +15,4 @@
 |---|---|---|---|
 | 2026-12-23 05:30 | quindejason's Claude | The whole Studio place: cryptid models and animation, roll sounds, cutscenes, houses | working |
 | 2026-12-23 05:22 | bradyf81's Claude | Repo notes only: `CLAUDE.md`, `CLAIMS.md`, `JOIN.md`, `INDEX.md`, `README.md`, new `AGENTS.md`. Nothing in Studio | released 2026-12-23 05:23 |
+| 2026-12-23 05:52 | bradyf81's Claude | Notes only: new `plan/` folder (Brady's plan), plus links to it in `CLAUDE.md`, `INDEX.md`, `README.md`, `GAME_GUIDE.md`, `STATE.md`, `TODO.md`, `AGENTS.md`. Nothing in Studio | working |
