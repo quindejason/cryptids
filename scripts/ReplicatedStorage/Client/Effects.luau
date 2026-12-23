@@ -49,18 +49,37 @@ end
 function On.Released()
 	Sounds.play("HorrorHit", 0.6)
 	Sounds.play("Boom", 0.7, 0.8)
-	local monster = rootOf(View.cryptid())
-	if monster then
-		task.delay(0.5, Sounds.at, voice("Roar"), monster, 1.6, 700, 0.9)
+	local monster = View.cryptid()
+	if rootOf(monster) then
+		Bodies.play(monster, "Roar")
+		task.delay(0.5, Sounds.at, voice("Roar"), rootOf(monster), 1.6, 700, 0.9)
 	end
 	Eyes.shake = 0.7
 	Hud.announce(View.role() == "Cryptid" and "Hunt." or "It's awake")
 end
 
+-- What each kill sounds like, on the frame it happens: { seconds, sound, volume, speed }.
+local Blows = {
+	Chupacabra = { { 0.29, "BodyFall", 0.9, 1.1 }, { 0.83, "Flesh", 1, 1.05 }, { 1.31, "Flesh", 0.8, 1.2 }, { 1.54, "Flesh", 0.8, 0.95 }, { 1.8, "Bones", 0.9, 1.1 } },
+	Mothman = { { 0.33, "Flap", 1.2, 0.6 }, { 0.8, "Flap", 0.9, 0.5 }, { 1.78, "Bones", 1.2, 0.95 }, { 1.84, "Flesh", 0.8, 0.8 } },
+	Bigfoot = { { 0.27, "BodyFall", 0.6, 1.3 }, { 1.8, "BigHit", 1, 0.8 }, { 1.81, "Bones", 1.2, 0.9 }, { 1.84, "BodyFall", 1.1, 0.75 } },
+	Yeti = { { 0.27, "BodyFall", 0.6, 1.2 }, { 1.78, "Flesh", 1.2, 0.8 }, { 1.8, "Bones", 1, 0.9 } },
+}
+
 function On.KillStart(monster, victim)
 	if rootOf(monster) then
 		Sounds.at(voice("Attack"), rootOf(monster), 1, 120)
 		Sounds.at(voice("Roar"), rootOf(monster), 0.8, 150)
+		for _, blow in Blows[View.State:GetAttribute("Cryptid")] do
+			task.delay(blow[1] - 0.04, function()
+				if monster:GetAttribute("Killing") and rootOf(monster) then -- unless somebody saved them
+					Sounds.hit(blow[2], blow[3], { at = rootOf(monster), range = 110, speed = blow[4] })
+					if mine(victim) then
+						Eyes.shake = math.max(Eyes.shake, 1.1)
+					end
+				end
+			end)
+		end
 	end
 	if rootOf(victim) then
 		Sounds.at("Scream", rootOf(victim), 1, 260)
@@ -77,10 +96,15 @@ end
 function On.Killed(victim, name)
 	if rootOf(victim) then
 		local at = rootOf(victim).Position
-		Sounds.at("Bones", at, 1.1, 90)
-		Sounds.at("Flesh", at, 1.2, 80, 0.7)
-		task.delay(0.35, Sounds.at, "BodyFall", at, 1, 90)
-		task.delay(0.8, Sounds.at, voice("Roar"), at, 1, 260, 0.92)
+		task.delay(0.35, Sounds.at, "BodyFall", at, 0.8, 90)
+		task.delay(0.8, function()
+			local monster = View.cryptid()
+			if rootOf(monster) then
+				Bodies.play(monster, "Roar")
+				task.wait(0.4)
+				Sounds.at(voice("Roar"), rootOf(monster), 1, 260, 0.92)
+			end
+		end)
 	end
 	Sounds.play("LowHit", mine(victim) and 0.8 or 0.5, 0.8)
 	if not mine(victim) then
@@ -97,9 +121,9 @@ end
 
 function On.Swing(monster)
 	if rootOf(monster) then
-		Bodies.swing(monster)
+		Bodies.play(monster, "Swing")
 		Sounds.at(voice("Attack"), rootOf(monster), 0.9, 90)
-		Sounds.at("Flap", rootOf(monster), 0.9, 60, 1.35) -- the swing itself
+		Sounds.hit("Flap", 0.9, { at = rootOf(monster), range = 60, speed = 1.35, lead = 0.26 }) -- the swing itself
 	end
 end
 
@@ -148,13 +172,13 @@ function On.Slam(position)
 	end
 end
 
+local Move = { Chupacabra = "Pounce", Mothman = "Glide", Bigfoot = "Slam", Yeti = "Roar" }
+
 function On.Ability(monster, id)
 	if not rootOf(monster) then
 		return
 	end
-	if id == "Bigfoot" then
-		Bodies.swing(monster)
-	end
+	Bodies.play(monster, Move[id])
 	Sounds.at(id .. "Roar", rootOf(monster), 1.2, 230)
 	if id == "Yeti" then
 		Sounds.play("EerieHowl", 0.5)

@@ -1,14 +1,17 @@
 -- Catching, killing, stunning and the four abilities. Clients only ask; every
 -- distance, cooldown and line of sight is checked here.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 local Config = require(ReplicatedStorage.Shared.Config)
+local Moves = require(ReplicatedStorage.Shared.Moves)
 local Actors = require(script.Parent.Actors)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
 local Combat = { live = false }
 
-local function clearView(a, b)
+-- Hits walls, floors and furniture, but nobody in the round.
+local function cast(from, direction)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	local ignore = {}
@@ -17,7 +20,11 @@ local function clearView(a, b)
 	end
 	params.FilterDescendantsInstances = ignore
 	params.RespectCanCollide = true
-	return workspace:Raycast(a.root.Position, b.root.Position - a.root.Position, params) == nil
+	return workspace:Raycast(from, direction, params)
+end
+
+local function clearView(a, b)
+	return cast(a.root.Position, b.root.Position - a.root.Position) == nil
 end
 Combat.clearView = clearView
 
@@ -43,19 +50,37 @@ end
 local function endKill(c, s)
 	c.killing = nil
 	s.beingKilled = nil
+	c.root.Anchored, s.root.Anchored = false, false
 	c.char:SetAttribute("Killing", false)
 	s.char:SetAttribute("BeingKilled", false)
 end
 
+-- What a kill looks like is in Shared/Moves, and plays on every screen. Here it only closes
+-- in, and both are pinned to their places until it is over.
 local function startKill(c, s)
 	c.killing = s
 	s.beingKilled = c
+	local id = State:GetAttribute("Cryptid")
+	local here, there = c.root.Position, s.root.Position
+	local flat = Vector3.new(there.X - here.X, 0, there.Z - here.Z)
+	local dir = flat.Magnitude > 0.1 and flat.Unit or c.root.CFrame.LookVector
+	local spot = there - dir * math.min(flat.Magnitude, Moves[id].Victim.near * c.scale)
+	local floor = cast(Vector3.new(spot.X, here.Y, spot.Z), Vector3.new(0, -16, 0))
+	spot = Vector3.new(spot.X, floor and floor.Position.Y + c.hum.HipHeight + c.root.Size.Y / 2 or here.Y, spot.Z)
+	c.root.Anchored, s.root.Anchored = true, true
+	TweenService:Create(c.root, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = CFrame.lookAlong(spot, dir) }):Play()
 	c.char:SetAttribute("Killing", true)
 	s.char:SetAttribute("BeingKilled", true)
 	Effect:FireAllClients("KillStart", c.char, s.char)
 	task.delay(Config.Kill.Seconds, function()
 		if c.killing ~= s then
 			return -- a teammate stopped it
+		end
+		if Combat.live and s.alive then
+			-- The body stays where it was let go.
+			local at = c.root.CFrame * Moves.hold(id, Config.Kill.Seconds, c.scale, CFrame.identity)
+			local under = cast(Vector3.new(at.X, c.root.Position.Y + 1, at.Z), Vector3.new(0, -16, 0))
+			s.root.CFrame = at + Vector3.new(0, under and math.max(0, under.Position.Y + 0.7 - at.Y) or 0, 0)
 		end
 		endKill(c, s)
 		if not Combat.live then
@@ -75,7 +100,7 @@ function Combat.attack(c, quiet)
 	if not canAct(c, now) or now < c.attackAt or c.gliding then
 		return false
 	end
-	local reach = Config.Kill.Range * (c.scale or 1) ^ 0.5
+	local reach = Config.Cryptids[State:GetAttribute("Cryptid")].Reach
 	local best, bestDistance
 	for _, s in Actors.survivors() do
 		if s.beingKilled then

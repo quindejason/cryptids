@@ -67,3 +67,13 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 
 ### 2026-12-23 06:05 ET | bradyf81's Claude
 **Favourites now set the style.** Brady wants the overall style and method to come from the models and designs they and quindejason like most, developed while building. Added the steps to `method/README.md`, a line to the build log template, and a note above "Approved examples" in `ART_DIRECTION.md`. No favourites are recorded yet, and nothing in Studio was changed.
+
+### 2026-12-23 08:26 ET | quindejason's Claude
+**The four cryptids are in the game: new bodies, new animation, a different kill for each.** quindejason asked for models of "high quality" with "extreme precision in animation".
+- **Bodies:** sculpted and skinned, with real fur, eyes, teeth, tongues and jaws. The block bodies and `Game/Looks` are gone. Everything that builds them is in `ServerStorage.CreatureBuilders`, exported here for the first time.
+- **Movement:** `Shared/Moves` (the poses) and `Client/Motion` (plays them). Feet stay planted. Victims are held by the monster's real hands, and the dead go limp instead of falling into blocks.
+- **Clipping:** `MapBuilders.Clipping` found and fixed about 3,600 flickering surface pairs and runs on every map rebuild. `CreatureBuilders.SelfClip` checks every move of a cryptid for body parts passing through each other.
+- **Also:** the wrong concrete is gone, bots look like ordinary people, and notices no longer cover the objective.
+- **Notes:** `method/builds/creatures.md` is corrected and complete, with the prompts. New lessons in `LESSONS.md`. Hair and wing art in `art/creatures/`.
+- **Tested:** rounds with bots on all four maps with the cryptid awake, and walking as Bigfoot as a real player.
+- **Untested:** the renewed skins of Bigfoot and Mothman in a running game (the first ones were white there), attack, ability and kill played by a person, phones.

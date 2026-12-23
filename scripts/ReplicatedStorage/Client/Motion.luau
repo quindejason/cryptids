@@ -1,0 +1,688 @@
+--!native
+--[[ How the cryptids move. Nothing here is a recorded animation: every frame works out where
+     each foot belongs, keeps a planted foot locked to the ground, solves the legs from the
+     ground up, and lays the action (a swing, a slam, a roar) over the top half.
+
+     All poses are turns away from the model's resting shape, in the body's own axes:
+     x tips back (+) or forward (-), y turns left (+) or right (-), z rolls. Arms, hands and
+     wings are written once and mirrored. What each creature does is listed in Shared/Moves. ]]
+local Moves = require(script.Parent.Parent.Shared.Moves)
+
+local Motion = {}
+Motion.__index = Motion
+
+local V3, CF = Vector3.new, CFrame.new
+local rad, sin, cos, pi, max, min, clamp, exp, sqrt, abs = math.rad, math.sin, math.cos, math.pi, math.max, math.min, math.clamp, math.exp, math.sqrt, math.abs
+local ID = CFrame.identity
+local TAU = pi * 2
+
+local function ang(x, y, z)
+	return CFrame.Angles(rad(x or 0), rad(y or 0), rad(z or 0))
+end
+local function smooth(a, b, x)
+	local t = clamp((x - a) / (b - a), 0, 1)
+	return t * t * (3 - 2 * t)
+end
+local function ease(a, b, speed, dt)
+	return a + (b - a) * (1 - exp(-speed * dt))
+end
+local function mix(a, b, t)
+	return a + (b - a) * t
+end
+
+local Tree = {
+	{ "Root", "LowerTorso", "HumanoidRootPart" }, { "Waist", "UpperTorso", "LowerTorso" }, { "Neck", "Head", "UpperTorso" },
+	{ "LeftHip", "LeftUpperLeg", "LowerTorso" }, { "LeftKnee", "LeftLowerLeg", "LeftUpperLeg" }, { "LeftAnkle", "LeftFoot", "LeftLowerLeg" },
+	{ "RightHip", "RightUpperLeg", "LowerTorso" }, { "RightKnee", "RightLowerLeg", "RightUpperLeg" }, { "RightAnkle", "RightFoot", "RightLowerLeg" },
+	{ "LeftShoulder", "LeftUpperArm", "UpperTorso" }, { "LeftElbow", "LeftLowerArm", "LeftUpperArm" }, { "LeftWrist", "LeftHand", "LeftLowerArm" },
+	{ "RightShoulder", "RightUpperArm", "UpperTorso" }, { "RightElbow", "RightLowerArm", "RightUpperArm" }, { "RightWrist", "RightHand", "RightLowerArm" },
+}
+
+function Motion.new(char, id)
+	local self = setmetatable({}, Motion)
+	local root = char:WaitForChild("HumanoidRootPart")
+	self.char, self.root, self.id = char, root, id
+	self.spec = Moves[id]
+	self.joints, self.rest, self.pivot, self.D, self.R = {}, { HumanoidRootPart = ID }, {}, { HumanoidRootPart = ID }, {}
+	for _, d in char:GetDescendants() do
+		if d:IsA("AnimationConstraint") then
+			self.joints[d.Name] = d
+		end
+	end
+	for _, j in Tree do
+		local joint = self.joints[j[1]]
+		local a0, at = joint.Attachment0.CFrame, joint.Attachment0.Parent
+		while not at:IsA("BasePart") do
+			a0, at = at.CFrame * a0, at.Parent
+		end
+		local place = self.rest[j[3]] * a0
+		self.pivot[j[1]] = place.Position
+		self.rest[j[2]] = place * joint.Attachment1.CFrame:Inverse()
+	end
+	-- fingers, toes and wings are bones: remember how each one is turned at rest
+	self.bones = {}
+	for _, d in char:GetDescendants() do
+		if d:IsA("Bone") then
+			local cf, at = d.CFrame, d.Parent
+			while not at:IsA("BasePart") do
+				cf, at = at.CFrame * cf, at.Parent
+			end
+			local on = self.rest[at.Name]
+			self.bones[d.Name] = { bone = d, q = cf.Rotation, back = cf.Rotation:Inverse(), at = on and on * cf.Position }
+		end
+	end
+	self.size = char:GetScale()
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	self.tall = char:GetAttribute("Tall") or hum.HipHeight + root.Size.Y / 2 -- from the ground to the root part
+	local p = self.pivot
+	self.leg = (p.LeftKnee - p.LeftHip).Magnitude + (p.LeftAnkle - p.LeftKnee).Magnitude
+	self.arm = (p.LeftElbow - p.LeftShoulder).Magnitude + (p.LeftWrist - p.LeftElbow).Magnitude
+	self.t, self.phase, self.time = 0, 0, math.random() * 10
+	self.vel, self.yawRate, self.lastCF, self.moving = Vector3.zero, 0, root.CFrame, false
+	self.mv, self.quad, self.air, self.stun, self.kill, self.show, self.lean, self.bank, self.dip, self.nose = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+	self.look, self.lookGoal, self.lookAt = Vector3.zero, Vector3.zero, 0
+	self.feel, self.feelV = Vector3.zero, Vector3.zero
+	self.feet = {}
+	local spec = self.spec
+	for i, f in {
+		{ "LeftHip", "LeftKnee", "LeftAnkle", "LowerTorso", -1, 0 }, { "RightHip", "RightKnee", "RightAnkle", "LowerTorso", 1, 0.5 },
+		{ "LeftShoulder", "LeftElbow", "LeftWrist", "UpperTorso", -1, 0 }, { "RightShoulder", "RightElbow", "RightWrist", "UpperTorso", 1, 0 },
+	} do
+		if i > 2 and not spec.gallop then
+			break
+		end
+		local tip = p[f[3]]
+		local foot = { f[1], f[2], f[3], base = f[4], side = f[5], offset = f[6], hand = i > 2, index = i }
+		if foot.hand then
+			local lift = self.arm * 0.2
+			foot.home = V3(p[f[1]].X * spec.gallop.wide, -self.tall, -self.arm * spec.gallop.reach)
+			foot.height, foot.ball = lift, V3(0, 0, -lift)
+		else
+			foot.home = V3(tip.X * (spec.wide or 1), -self.tall, tip.Z + self.leg * (spec.back or 0))
+			foot.height, foot.ball = tip.Y + self.tall, V3(0, 0, -(tip.Y + self.tall) * 1.6)
+		end
+		self.feet[i] = foot
+	end
+	self.arms = {}
+	for _, name in { "Left", "Right" } do
+		self.arms[name] = { name .. "Shoulder", name .. "Elbow", name .. "Wrist", base = "UpperTorso", palm = (self.rest[name .. "Hand"].Position - p[name .. "Wrist"]).Magnitude }
+	end
+	self.hold = {} -- Left, Right = a place in the world that hand holds on to
+	self.params = RaycastParams.new()
+	self.params.FilterType = Enum.RaycastFilterType.Exclude
+	self.params.FilterDescendantsInstances = { char }
+	self.params.RespectCanCollide = true
+	self:reset()
+	return self
+end
+
+function Motion:reset()
+	local flat = self:flat()
+	for _, f in self.feet do
+		f.pos = self:ground(flat * f.home)
+		f.yaw, f.swing, f.pitch = self.yaw, nil, 0
+	end
+end
+
+-- The root's position and heading, without any tilt.
+function Motion:flat()
+	local cf = self.root.CFrame
+	local look = cf.LookVector
+	self.yaw = math.atan2(-look.X, -look.Z)
+	return CF(cf.Position) * CFrame.Angles(0, self.yaw, 0)
+end
+
+function Motion:ground(p)
+	local y = self.root.Position.Y - self.tall
+	local up = self.tall * 0.55
+	local hit = workspace:Raycast(V3(p.X, y + up, p.Z), V3(0, -up - self.tall * 0.4, 0), self.params)
+	return V3(p.X, hit and hit.Position.Y or y, p.Z), hit
+end
+
+-- Turns a joint, and carries everything below it.
+function Motion:set(name, turn, shift)
+	for _, j in Tree do
+		if j[1] == name then
+			local p = self.pivot[name]
+			local t = shift and CF(shift) * turn or turn
+			self.R[name] = t
+			self.D[j[2]] = self.D[j[3]] * CF(p) * t * CF(-p)
+			return
+		end
+	end
+end
+
+local function basis(dir, normal)
+	local z = dir:Cross(normal)
+	z = z.Magnitude > 1e-4 and z.Unit or Vector3.xAxis
+	return CFrame.fromMatrix(Vector3.zero, dir, z:Cross(dir), z)
+end
+
+-- Bends a two-bone limb so its end lands on target. Returns turns for both joints and how the lower bone ends up.
+function Motion:solve(f, target, pole)
+	local p = self.pivot
+	local D = self.D[f.base]
+	local h, k, a = p[f[1]], p[f[2]], p[f[3]]
+	local v1, v2 = k - h, a - k
+	local l1, l2 = v1.Magnitude, v2.Magnitude
+	local H = D * h
+	local to = target - H
+	local reach = clamp(to.Magnitude, abs(l1 - l2) + 0.02, (l1 + l2) * 0.998)
+	local u = to.Magnitude > 1e-3 and to.Unit or -Vector3.yAxis
+	local q = pole - u * pole:Dot(u)
+	q = q.Magnitude > 1e-3 and q.Unit or Vector3.xAxis
+	local c = (l1 * l1 + reach * reach - l2 * l2) / (2 * reach)
+	local s = sqrt(max(0, l1 * l1 - c * c))
+	local K = H + u * c + q * s
+	local A = H + u * reach
+	local n = q:Cross(u)
+	local restN = v1:Cross(v2)
+	if restN.Magnitude < l1 * l2 * 0.06 then
+		local ru = (a - h).Unit
+		local rq = pole - ru * pole:Dot(ru)
+		restN = rq:Cross(ru)
+	end
+	restN = restN.Unit
+	local upper = basis((K - H).Unit, n) * basis(v1.Unit, restN):Inverse()
+	local lower = basis((A - K).Unit, n) * basis(v2.Unit, restN):Inverse()
+	return D.Rotation:Inverse() * upper, upper:Inverse() * lower, lower
+end
+
+local function curl(self, side, name, c1, c2, c3, spread)
+	local s = side == "Right" and -1 or 1
+	local thumb = name == "Thumb" and -0.7 or 1
+	for i, c in { c1, c2, c3 } do
+		local b = self.bones[side .. "Hand" .. name .. i]
+		if b then
+			b.bone.Transform = b.back * ang(i == 1 and spread or 0, 0, c * s * thumb) * b.q
+		end
+	end
+end
+
+-- grip: 0 open, 1 closed. fan spreads the claws.
+function Motion:hand(side, grip, fan)
+	local wave = sin(self.time * 1.3 + (side == "Left" and 2 or 0)) * 3
+	curl(self, side, "Thumb", mix(6, 45, grip), mix(4, 35, grip), mix(0, 30, grip), 0)
+	curl(self, side, "Index", mix(8, 62, grip) - 14 * fan + wave, mix(12, 58, grip), mix(8, 40, grip), 13 * fan)
+	curl(self, side, "Middle", mix(10, 66, grip) - 16 * fan - wave, mix(14, 60, grip), mix(8, 42, grip), 0)
+	curl(self, side, "Ring", mix(12, 70, grip) - 14 * fan + wave, mix(16, 62, grip), mix(8, 42, grip), -13 * fan)
+end
+
+function Motion:wing(n, x, y, z)
+	for s, side in { [-1] = "Left", [1] = "Right" } do
+		local b = self.bones[side .. "Wing" .. n]
+		if b then
+			b.bone.Transform = b.back * ang(x, y * s, z * s) * b.q
+		end
+	end
+end
+
+-- Plays one of the moves in Moves[id].Acts.
+function Motion:play(name, speed)
+	local act = self.spec.Acts[name]
+	if act then
+		self.act = { data = act, t = 0, speed = speed or 1, name = name }
+	end
+end
+
+-- Reads a move at one moment: joint -> { x, y, z }, with smooth passages between the keys.
+local function sample(keys, t)
+	local a, b = keys[1], keys[1]
+	for i = 1, #keys do
+		if keys[i][1] <= t then
+			a, b = keys[i], keys[i + 1] or keys[i]
+		end
+	end
+	local span = b[1] - a[1]
+	local k = span > 0 and (t - a[1]) / span or 0
+	if b.snap then
+		k = k ^ 2.6 -- a blow speeds up into its hit
+	else
+		k = k * k * (3 - 2 * k)
+	end
+	return a[2], b[2], k
+end
+
+function Motion:feetStep(dt, flat, speed, T, stance, run)
+	local spec = self.spec
+	local pos = self.root.Position
+	for i, f in self.feet do
+		if f.hand and self.quad < 0.05 then
+			f.pos, f.swing = self:ground(flat * f.home), nil
+			continue
+		end
+		local offset = f.offset
+		if self.quad > 0.5 then
+			offset = spec.gallop.order[i]
+		end
+		local home = flat * f.home
+		local wide = self.kill > 0.2 and spec.Victim.astride
+		if wide and not f.hand then -- it stands over the one it has caught, not on them
+			home = flat * V3(f.side * max(abs(f.home.X), wide * self.size), f.home.Y, f.home.Z)
+		end
+		local lift = self.tall * mix(spec.lift[1], spec.lift[2], run) * (f.hand and 0.8 or 1)
+		if self.moving then
+			local p = (self.phase + offset) % 1
+			if p < stance then
+				if f.swing then
+					f.swing = nil
+					f.pos = self:ground(f.land or f.pos)
+					f.yaw = self.yaw
+					if self.onStep then
+						self.onStep(self, f, f.pos, speed)
+					end
+				end
+				-- a foot left far behind is dragged, never stretched
+				local off = (f.pos - home) * V3(1, 0, 1)
+				local most = self.leg * 1.15 + speed * stance * T * 0.55
+				if off.Magnitude > most then
+					f.pos = self:ground(home + off.Unit * most)
+				end
+				local u = p / stance
+				f.pitch = -smooth(0.5, 1, u) * mix(16, 38, run) + (1 - smooth(0, 0.22, u)) * mix(9, 4, run)
+				f.up = 0
+				continue
+			end
+			local t = (p - stance) / (1 - stance)
+			f.swing = f.swing or { from = f.pos, yaw = f.yaw }
+			f.swing.t = t
+			local left = (1 - t) * (1 - stance) * T
+			f.land = home + self.vel * (left + stance * T * 0.5)
+		elseif f.swing then
+			f.swing.t += dt / (wide and 0.17 or 0.3)
+			f.land = home
+			if f.swing.t >= 1 then
+				f.swing = nil
+				f.pos, f.yaw, f.pitch, f.up = self:ground(home), self.yaw, 0, 0
+				if self.onStep then
+					self.onStep(self, f, f.pos, 2)
+				end
+				continue
+			end
+		else
+			f.pitch, f.up = ease(f.pitch, 0, 14, dt), 0
+			local off = ((f.pos - home) * V3(1, 0, 1)).Magnitude
+			local turned = abs((self.yaw - f.yaw + pi) % TAU - pi)
+			local busy = false
+			for _, o in self.feet do
+				busy = busy or (o.swing ~= nil and o.hand == f.hand)
+			end
+			if not busy and (off > self.leg * 0.2 or turned > 0.5) and not self.held then
+				f.swing = { from = f.pos, yaw = f.yaw, t = 0 }
+			end
+			continue
+		end
+		local t = f.swing.t
+		local land = self:ground(f.land)
+		local k = mix(t, t * t * (3 - 2 * t), 0.75)
+		f.pos = f.swing.from:Lerp(land, k)
+		f.up = lift * sin(pi * t ^ 0.82)
+		local turn = (self.yaw - f.swing.yaw + pi) % TAU - pi
+		f.yaw = f.swing.yaw + turn * k
+		f.pitch = mix(mix(-16, -38, run), -mix(20, 58, run), sin(clamp(t * 2, 0, 1) * pi / 2)) * (1 - smooth(0.25, 0.8, t)) + mix(9, 4, run) * smooth(0.6, 1, t)
+	end
+end
+
+function Motion:update(dt)
+	dt = min(dt, 0.06)
+	self.time += dt
+	local time = self.time
+	local char, root, spec = self.char, self.root, self.spec
+	local cf = root.CFrame
+	local flat = self:flat()
+
+	------------------------------------------------------------ how the body is travelling
+	local went = cf.Position - self.lastCF.Position
+	if went.Magnitude > 9 then
+		self.lastCF, self.vel = cf, Vector3.zero
+		self:reset()
+		went = Vector3.zero
+	end
+	local v = (root.Anchored or not root.AssemblyLinearVelocity) and went / max(dt, 1 / 240) or root.AssemblyLinearVelocity
+	local before = self.vel
+	self.vel = self.vel:Lerp(v * V3(1, 0, 1), 1 - exp(-13 * dt))
+	local vy = v.Y
+	local speed = self.vel.Magnitude
+	local turn = (self.yaw - (self.lastYaw or self.yaw) + pi) % TAU - pi
+	self.lastYaw, self.lastCF = self.yaw, cf
+	self.yawRate = ease(self.yawRate, turn / max(dt, 1 / 240), 7, dt)
+	local ahead = flat:VectorToObjectSpace(self.vel)
+	local push = flat:VectorToObjectSpace(self.vel - before) / max(dt, 1 / 240)
+	local was = self.moving
+	self.moving = speed > (was and 0.9 or 1.6)
+	if self.moving and not was then
+		self.phase = 0.5 -- the left foot goes first
+	end
+	local run = smooth(6, 13, speed)
+	self.mv = ease(self.mv, self.moving and smooth(0, 5, speed) or 0, 9, dt)
+
+	------------------------------------------------------------ what it is doing
+	local killing = char:GetAttribute("Killing") == true
+	local stunned = char:GetAttribute("Stunned") == true
+	local flying = char:GetAttribute("Gliding") == true
+	local pose = char:GetAttribute("Pose")
+	self.kill = ease(self.kill, killing and 1 or 0, killing and 16 or 6, dt)
+	self.stun = ease(self.stun, stunned and 1 or 0, stunned and 18 or 5, dt)
+	self.killT = killing and (self.killT or 0) + dt or nil
+	local _, floor = self:ground(cf.Position)
+	local leap = self.act and self.act.data.air and sin(clamp(self.act.t / self.act.data.air, 0, 1) * pi) or 0
+	local high = flying or (not floor and not root.Anchored)
+	self.air = max(ease(self.air, high and 1 or 0, high and 7 or 9, dt), leap)
+	local quadGoal = spec.gallop and (1 - self.stun) * (1 - self.kill) * smooth(spec.gallop.from, spec.gallop.from + 4, speed) or 0
+	if self.act and self.act.data.stand then
+		quadGoal = 0
+	end
+	self.quad = ease(self.quad, quadGoal, 9, dt)
+	local quad, air, mv = self.quad, self.air, self.mv
+	local still = 1 - mv
+
+	------------------------------------------------------------ rhythm
+	local stride = (spec.stride[1] + spec.stride[2] * speed) * self.size
+	local T = clamp(stride / max(speed, 0.1), 0.26, 1.5)
+	local stance = mix(mix(0.62, spec.stance or 0.42, run), 0.36, quad)
+	if self.moving then
+		self.phase = (self.phase + dt / T) % 1
+	end
+	local ph = self.phase * TAU
+	self:feetStep(dt, flat, speed, T, stance, run)
+
+	------------------------------------------------------------ the move being played
+	local act, from, to, k, weight = self.act, nil, nil, 0, 0
+	if act then
+		act.t += dt * act.speed
+		local d = act.data
+		if act.t >= d.long then
+			self.act, act = nil, nil
+		else
+			from, to, k = sample(d.keys, act.t)
+			weight = smooth(0, d.blendIn or 0.08, act.t) * (1 - smooth(d.long - (d.blendOut or 0.2), d.long, act.t))
+		end
+	end
+	local held = pose and spec.Poses[pose]
+	self.show = ease(self.show, held and 1 or 0, 10, dt)
+	self.lastPose = held or self.lastPose
+	local killPose, killNext, killK
+	if self.kill > 0.01 and spec.Kill then
+		killPose, killNext, killK = sample(spec.Kill, self.killT or 2)
+	end
+	local function layer(name, base)
+		local x, y, z = base[1], base[2], base[3]
+		local function over(a, b, kk, w)
+			local p, q = a and a[name], b and b[name]
+			if w > 0 and (p or q) then
+				p, q = p or base, q or base
+				x, y, z = mix(x, mix(p[1], q[1], kk), w), mix(y, mix(p[2], q[2], kk), w), mix(z, mix(p[3], q[3], kk), w)
+			end
+		end
+		if self.lastPose then
+			over(self.lastPose, self.lastPose, 0, self.show)
+		end
+		over(from, to, k, weight)
+		over(spec.Stunned, spec.Stunned, 0, self.stun)
+		over(killPose, killNext, killK or 0, self.kill)
+		return x, y, z
+	end
+
+	------------------------------------------------------------ hips
+	local beat = cos(2 * (ph - pi * stance)) -- 1 when a foot is under the body
+	local side = cos(ph - pi * stance) -- 1 over the left foot, -1 over the right
+	local breath = sin(time * spec.breath[1] * TAU)
+	local G = self.tall
+	self.lean = ease(self.lean, clamp(-push.Z, -40, 40) * 0.22 + run * spec.runLean, 5, dt)
+	self.bank = ease(self.bank, clamp(self.yawRate * speed * 0.35, -14, 14), 6, dt)
+	local gal = spec.gallop
+	local flex = gal and sin(ph + gal.phase) or 0
+	local px, py, pz = layer("Hips", { -spec.hunch * 0.35 - self.lean * 0.4, 0, 0 })
+	local ox, oy, oz = layer("Shift", { 0, 0, 0 })
+	local two = mv * (1 - quad) * (1 - air)
+	px += quad * (gal and gal.pitch + flex * gal.flex or 0) + air * (spec.airPitch or -20)
+	py += -spec.hipTurn * cos(ph) * two
+	pz += (spec.hipRoll * side + self.bank * 0.5) * two + self.bank * quad * 0.7
+	local x = -spec.sway * G * side * two * (1 - run * 0.6)
+	local y = -spec.crouch * G * (1 - air) - spec.bob * G * beat * two * mix(0.6, 1, run) + breath * 0.004 * G * still
+	y += quad * (gal and gal.drop * G + gal.bounce * G * sin(ph * 1 + gal.phase + 1.2) or 0)
+	y += leap * G * 0.22
+	local z = quad * (gal and gal.shift * G or 0)
+	-- weight drifts from foot to foot while it stands there
+	x += sin(time * 0.43) * 0.012 * G * still
+	local hipTurn = ang(px, py, pz)
+	local shift = V3(x + ox * G, y + oy * G, z + oz * G)
+	self:set("Root", hipTurn, shift)
+
+	-- never higher than the planted feet allow
+	local drop = 0
+	local inv = cf:Inverse()
+	for _, f in self.feet do
+		if f.hand then
+			continue
+		end
+		local yaw = f.yaw - self.yaw
+		f.turn = CFrame.Angles(0, clamp(yaw, -0.9, 0.9), 0) * ang(f.pitch, 0, 0)
+		local foot = inv * f.pos + V3(0, f.up, 0)
+		local a = V3(0, f.height, 0)
+		f.goal = foot + CFrame.Angles(0, yaw, 0) * f.ball + f.turn * (a - f.ball)
+		local h = self.D.LowerTorso * self.pivot[f[1]]
+		local far = ((f.goal - h) * V3(1, 0, 1)).Magnitude
+		local most = sqrt(max(0, (self.leg * 0.99) ^ 2 - far * far))
+		if not f.swing then
+			drop = max(drop, h.Y - (f.goal.Y + most))
+		end
+	end
+	self.dip = ease(self.dip, min(drop, G * 0.22) * (1 - air), drop > self.dip and 40 or 10, dt)
+	self:set("Root", hipTurn, shift - V3(0, self.dip, 0))
+
+	------------------------------------------------------------ spine and head
+	local shake = self.stun * sin(time * 24) * 3
+	local wx, wy, wz = layer("Waist", { -spec.hunch * 0.65 - self.lean * 0.6 - breath * spec.breath[2], 0, 0 })
+	wx += quad * (gal and gal.waist - flex * gal.flex * 1.3 or 0) + air * (spec.airWaist or -12)
+	wy += (spec.hipTurn + spec.chestTurn) * cos(ph) * two + shake
+	wz -= spec.hipRoll * 1.4 * side * two
+	self:set("Waist", ang(wx, wy, wz))
+	self:watch(dt, flat)
+	local hx, hy, hz = layer("Head", { self.look.X, self.look.Y, self.look.Z })
+	local steady = ang(hx - run * 2 * beat * two, hy, hz + self.bank * 0.3)
+	local loose = layer("HeadLoose", { spec.headLoose or 0.12, 0, 0 })
+	local nod = self.D.UpperTorso.Rotation:Inverse() * steady:Lerp(self.D.UpperTorso.Rotation, clamp(loose, 0, 1))
+	local skull = self.bones.Skull
+	if skull then -- a long neck bends in two places, half and half
+		local up = self.nose
+		for try = 1, 2 do
+			local half = ID:Lerp(nod, 0.5) * ang(up * 0.4)
+			local rest = half:Inverse() * nod * ang(up)
+			self:set("Neck", half)
+			skull.bone.Transform = skull.back * rest * skull.q
+			if spec.snout then -- and never pushes the snout into the ground
+				local tip = cf * self.D.Head * (skull.at + rest * (spec.snout * self.size - skull.at))
+				local _, floorHit = self:ground(tip)
+				local short = (floorHit and floorHit.Position.Y or cf.Position.Y - G) + 0.12 * self.size - tip.Y
+				up = clamp(up + math.deg(short / (1.6 * self.size)), 0, 80)
+			end
+		end
+		self.nose = up > self.nose and up or ease(self.nose, up, 8, dt)
+	else
+		self:set("Neck", nod)
+	end
+
+	------------------------------------------------------------ feelers
+	if self.bones.LeftFeeler1 then
+		-- they trail behind the head like springs, and are never quite still
+		local now = (cf * self.D.Head).Rotation
+		local tx, ty, tz = ((self.headWas or now):Inverse() * now):ToOrientation()
+		self.headWas = now
+		local pull = V3(tx, ty, tz) * (-3.2 / max(dt, 1 / 240))
+		pull = V3(clamp(pull.X, -42, 42), clamp(pull.Y, -42, 42), clamp(pull.Z, -42, 42))
+		self.feelV += ((pull - self.feel) * 170 - self.feelV * 12) * dt
+		self.feel += self.feelV * dt
+		local back = 24 * run * mv + 22 * air
+		for s, name in { [-1] = "Left", [1] = "Right" } do
+			local wave = sin(time * 2.3 + s) * 4 + sin(time * 5.1 + s * 2) * 1.6
+			local flick = max(0, sin(time * 0.83 + s * 1.4) - 0.97) * 620 -- now and then one of them jerks
+			for n = 1, 2 do
+				local b, k = self.bones[name .. "Feeler" .. n], n == 1 and 0.7 or 1.3
+				b.bone.Transform = b.back * ang(self.feel.X * k + back * (n == 1 and 0.8 or 0.5) + wave * k, self.feel.Y * k, self.feel.Z * k - s * (flick + wave) * k) * b.q
+			end
+		end
+	end
+
+	------------------------------------------------------------ jaw
+	local jaw, jawSpec = self.bones.Jaw, spec.jaw
+	if jaw and jawSpec then
+		local pant = (0.5 - breath * 0.5) * jawSpec.pant * (1 + 1.2 * run)
+		local open, slide, chew = layer("Jaw", { jawSpec.rest + pant, 0, 0 })
+		open = clamp(open + sin(time * 15) * 0.16 * chew + sin(time * 41) * 0.035 * smooth(0.7, 1, open), 0, 1.05)
+		local drop = (jawSpec.drop or Vector3.zero) * self.size * open
+		jaw.bone.Transform = jaw.back * (CF(drop) * ang(-mix(jawSpec.shut, jawSpec.wide, open), slide + sin(time * 7.5) * 5 * chew, 0)) * jaw.q
+		local tongue = self.bones.Tongue
+		if tongue then
+			tongue.bone.Transform = tongue.back * ang((jawSpec.tongue or 8) * open + sin(time * 13) * 5 * open, sin(time * 5.3) * 5 * open, 0) * tongue.q
+		end
+	end
+
+	------------------------------------------------------------ legs
+	for _, f in self.feet do
+		if f.hand then
+			continue
+		end
+		local goal, turn = f.goal, f.turn
+		if air > 0.01 then
+			local h = self.D.LowerTorso * self.pivot[f[1]]
+			local kick = flying and sin(time * 5 + f.side * 1.1) * 0.06 or 0
+			local trail = h + V3(f.side * 0.08, -0.62 + kick, 0.56 + f.side * 0.1) * self.leg * V3(1, 1, 1)
+			goal, turn = goal:Lerp(trail, air), turn:Lerp(ang(-70, 0, 0), air)
+		end
+		local pole = self.D.LowerTorso:VectorToWorldSpace(V3(f.side * (spec.kneeOut or 0.3), -0.2 * quad, -1))
+		pole = pole:Lerp(V3(f.side * (spec.kneeOut or 0.3), 0, -1), 0.6)
+		local r1, r2, shin = self:solve(f, goal, pole)
+		self:set(f[1], r1)
+		self:set(f[2], r2)
+		self:set(f[3], shin:Inverse() * turn)
+		local toe = self.bones[f.side < 0 and "LeftToeBase" or "RightToeBase"]
+		if toe then
+			toe.bone.Transform = toe.back * ang(clamp(-f.pitch, -10, 46) * 0.85 * (1 - air), 0, 0) * toe.q
+		end
+	end
+
+	------------------------------------------------------------ arms
+	local arms = spec.arms
+	for i, name in { "Left", "Right" } do
+		local s = i == 1 and -1 or 1
+		local swing = -s * -1 * cos(ph) * two -- opposite the leg on its own side
+		local amount = mix(arms.walk, arms.run, run)
+		local sx, sy, sz = layer(name .. "Shoulder", { arms.shoulder[1] - wx * arms.hang + swing * amount + breath * 1.2 * still, arms.shoulder[2], arms.shoulder[3] + 3 * run * two })
+		local ex, ey, ez = layer(name .. "Elbow", { arms.elbow[1] + run * two * arms.pump + max(0, swing) * amount * 0.5, arms.elbow[2], arms.elbow[3] })
+		local rx, ry, rz = layer(name .. "Wrist", { arms.wrist[1] - swing * 9, arms.wrist[2], arms.wrist[3] })
+		if air > 0.01 and spec.airArm then
+			local a = spec.airArm
+			sx, sy, sz = mix(sx, a[1] + sin(time * 5.2 + s) * 5, air * (1 - weight)), mix(sy, a[2], air * (1 - weight)), mix(sz, a[3], air * (1 - weight))
+			ex = mix(ex, a[4], air * (1 - weight))
+		end
+		local r1, r2, r3 = ang(sx, sy * s, sz * s), ang(ex, ey * s, ez * s), ang(rx, ry * s, rz * s)
+		local f = self.feet[i + 2]
+		if f and quad > 0.02 then
+			local foot = inv * f.pos + V3(0, f.up or 0, 0)
+			local tilt = ang(gal.palm + (f.pitch or 0) * 1.1, 0, 0)
+			local goal = foot + V3(0, f.height, 0)
+			local lead = leap > 0 and V3(s * 0.1, 0.1, -1.15) * self.arm + self.D.UpperTorso * self.pivot[f[1]] or goal
+			goal = goal:Lerp(lead, leap)
+			local q1, q2, low = self:solve(f, goal, V3(s * 0.55, 0.25, 1))
+			r1, r2, r3 = r1:Lerp(q1, quad), r2:Lerp(q2, quad), r3:Lerp(low:Inverse() * tilt, quad)
+		end
+		-- a hand that holds somebody goes exactly where they are
+		local arm, hold = self.arms[name], self.hold[name]
+		arm.k = ease(arm.k or 0, hold and 1 or 0, hold and 20 or 9, dt)
+		arm.at = hold and inv * hold or arm.at
+		if arm.k > 0.01 and arm.at then
+			local from = self.D.UpperTorso * self.pivot[arm[1]]
+			local q1, q2 = self:solve(arm, arm.at + (from - arm.at).Unit * arm.palm, V3(s, -0.75, 0.35))
+			r1, r2, r3 = r1:Lerp(q1, arm.k), r2:Lerp(q2, arm.k), r3:Lerp(ID, arm.k)
+		end
+		self:set(name .. "Shoulder", r1)
+		self:set(name .. "Elbow", r2)
+		self:set(name .. "Wrist", r3)
+		local grip, fan = layer(name .. "Hand", { spec.grip or 0.25, 0, 0 })
+		self:hand(name, mix(grip, -0.15, quad), mix(fan, 0.5, quad))
+	end
+
+	------------------------------------------------------------ wings
+	if spec.wings then
+		local open = max(air, 0)
+		local w = spec.wings
+		local flap = time * TAU * w.beat
+		local beats = math.floor(flap / TAU)
+		if beats ~= self.beats then
+			self.beats = beats
+			if open > 0.4 and self.onFlap then
+				self.onFlap(self)
+			end
+		end
+		local drift = sin(time * 0.9) * 2.5 * (1 - open) + sin(ph * 2) * 4 * two
+		local twitch = max(0, sin(time * 0.71 + 1) - 0.965) * 420 * (1 - open)
+		for n = 1, 4 do
+			local rest, fly = w.fold[n], w.fly[n]
+			local lag = (n - 1) * 0.55
+			local x0, y0, z0 = layer("Wing" .. n, { rest[1], rest[2] + drift + twitch * (n == 1 and 1 or 0.4), rest[3] - drift * 0.6 })
+			local beatNow = sin(flap - lag)
+			-- it pulls down hard and floats back up
+			beatNow = beatNow > 0 and beatNow or -abs(beatNow) ^ 0.7
+			self:wing(n, mix(x0, fly[1], open), mix(y0, fly[2] + beatNow * fly[4], open), mix(z0, fly[3], open))
+		end
+	end
+	self:apply()
+end
+
+-- Where it is looking. People come first; otherwise each creature has its own habit.
+function Motion:watch(dt, flat)
+	local spec = self.spec
+	local goal
+	local target = self.target
+	if target then
+		local d = flat:PointToObjectSpace(target)
+		local yaw = math.deg(math.atan2(-d.X, -d.Z))
+		local pitch = math.deg(math.atan2(d.Y - self.pivot.Neck.Y, V3(d.X, 0, d.Z).Magnitude))
+		if abs(yaw) < 115 then
+			goal = V3(clamp(pitch, -45, 45), clamp(yaw, -68, 68), 0)
+		end
+	end
+	local habit = spec.habit
+	self.lookAt -= dt
+	if self.lookAt <= 0 then
+		self.lookAt = habit.every[1] + math.random() * (habit.every[2] - habit.every[1])
+		self.lookGoal = V3((math.random() - 0.5) * 2 * habit.nod, (math.random() - 0.5) * 2 * habit.turn, (math.random() - 0.5) * 2 * habit.tilt)
+	end
+	if goal then
+		goal += V3(self.lookGoal.X * 0.15, self.lookGoal.Y * 0.12, self.lookGoal.Z)
+	else
+		goal = self.lookGoal * (1 - 0.6 * self.mv)
+	end
+	goal += V3(spec.headPitch or 0, 0, 0)
+	self.look = self.look:Lerp(goal, 1 - exp(-habit.speed * dt))
+end
+
+function Motion:apply()
+	if self.preview then
+		local cf = self.root.CFrame
+		for _, j in Tree do
+			local part = self.char:FindFirstChild(j[2])
+			part.CFrame = cf * self.D[j[2]] * self.rest[j[2]]
+		end
+		for _, w in self.char:GetChildren() do
+			local weld = w:FindFirstChildOfClass("Weld")
+			if weld and w:IsA("BasePart") then
+				w.CFrame = weld.Part0.CFrame * weld.C0 * weld.C1:Inverse()
+			end
+		end
+		return
+	end
+	for name, joint in self.joints do
+		if self.R[name] then
+			joint.Transform = self.R[name]
+		end
+	end
+end
+
+-- Where a point of the body is right now, in the world.
+function Motion:point(part, offset)
+	return self.root.CFrame * self.D[part] * self.rest[part] * (offset or Vector3.zero)
+end
+
+return Motion

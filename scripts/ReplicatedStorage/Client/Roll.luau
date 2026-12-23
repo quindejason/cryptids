@@ -35,14 +35,14 @@ local function raise()
 		s.lamps[i] = { model = lamp, rest = lamp:GetPivot(), bulb = bulb, cone = bulb.SpotLight, glow = bulb.PointLight, bright = { bulb.SpotLight.Brightness, bulb.PointLight.Brightness }, on = true }
 	end
 	for _, id in Config.Order do
-		local body = ReplicatedStorage:WaitForChild("RollCast"):FindFirstChild(id)
-		if body then
-			body = body:Clone()
-			body.Parent = hall
-			body:PivotTo(s.origin * CFrame.new(0, -40, 0))
-			s.cast[id] = body
-			Bodies.extra[body] = true
-		end
+		local body = ReplicatedStorage:WaitForChild("Cryptids"):WaitForChild(id):Clone()
+		body.Hull:Destroy()
+		body.PrimaryPart.Anchored = true
+		body:SetAttribute("Pose", "Loom")
+		body.Parent = hall
+		body:PivotTo(s.origin * CFrame.new(0, -40, 0))
+		s.cast[id] = body
+		Bodies.extra[body] = true
 	end
 	-- One hard light from straight above: a shape, two eyes, and no face.
 	s.face = View.make("SpotLight", { Face = Enum.NormalId.Bottom, Angle = 80, Color = Color3.fromRGB(236, 226, 196), Range = 11, Brightness = 0, Shadows = false }, View.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one * 0.2 }, hall))
@@ -216,14 +216,13 @@ local function people(s, t, id)
 			park(s)
 			local body = show > 0 and s.cast[s.order[show]]
 			if body then
-				body:SetAttribute("Puppet", nil)
 				stand(s, body, s.lamps[7 - show].rest.Position.Z - s.origin.Z + 2.8) -- in front of the lamp: a shape and two eyes
 			end
 		end
 		s.face.Brightness, s.halo.Brightness = 0, 0
 	elseif t < Roll.Cut and chosen then
 		-- Right behind you. Its face is brought to yours, whatever size it is.
-		chosen:SetAttribute("Puppet", true)
+		chosen:SetAttribute("Pose", t > FACE - 0.05 and "Lunge" or "Loom")
 		local eye = s.eye.Position
 		local rush = smooth((t - FACE) / 0.16)
 		local gap = 5.8 - 2.2 * rush - 2 * smooth((t - FACE - 0.36) / 0.34)

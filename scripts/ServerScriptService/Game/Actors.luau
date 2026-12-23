@@ -50,6 +50,7 @@ function Actors.add(char, role, player, name)
 	hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	hum.WalkSpeed = 0
 	hum.JumpHeight = 0
+	hum.BreakJointsOnDeath = false
 	actor.died = hum.Died:Connect(function()
 		Actors.kill(actor)
 	end)
@@ -85,6 +86,23 @@ function Actors.cryptid()
 	return nil
 end
 
+-- The joints let go and the body crumples where it was dropped. Once it lies still it stays
+-- there, and nobody trips over it.
+local function goLimp(char)
+	for _, d in char:GetDescendants() do
+		if d:IsA("AnimationConstraint") and d.Name ~= "Root" then
+			d.Enabled = false
+		end
+	end
+	task.wait(5)
+	for _, d in char:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CollisionGroup = "CryptidSkin" -- bumps into nothing
+		end
+	end
+end
+
 function Actors.kill(actor)
 	if not actor.alive then
 		return
@@ -98,6 +116,7 @@ function Actors.kill(actor)
 	end
 	if actor.role == "Survivor" then
 		State:SetAttribute("Alive", #Actors.survivors())
+		task.spawn(goLimp, actor.char)
 	end
 	if Actors.onDeath then
 		Actors.onDeath(actor)

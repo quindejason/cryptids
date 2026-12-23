@@ -1,6 +1,7 @@
 -- Tools the four map builders share. These only run while editing, never in a
 -- live game: they rebuild a map in Workspace.Maps, where it can be edited by hand.
 -- North is -Z. Every map is centred on its own spot, with the ground near y = 0.
+local Clipping = require(script.Parent.Clipping)
 local ServerStorage = game:GetService("ServerStorage")
 local Terrain = workspace.Terrain
 
@@ -75,6 +76,7 @@ function B.new(id, centre, seed)
 		points = folder("Points", map),
 		cutscene = folder("Cutscene", map),
 		flats = {},
+		rooms = {}, -- places the ground must never reach into
 		keep = {}, -- circles that trees must stay out of
 	}, B)
 	for _, name in { "SurvivorSpawns", "Items", "Flares" } do
@@ -179,7 +181,7 @@ end
 
 -- Better textures for these materials, from the MaterialVariants in MaterialService.
 local Surfaces = {
-	[M.WoodPlanks] = "CaseWoodPlanks", [M.Cobblestone] = "CaseCobblestone1", [M.CorrodedMetal] = "CaseCorrodedMetal", [M.Concrete] = "CaseConcrete",
+	[M.WoodPlanks] = "CaseWoodPlanks", [M.Cobblestone] = "CaseCobblestone1", [M.CorrodedMetal] = "CaseCorrodedMetal",
 }
 
 function B:part(parent, size, cf, color, material, extra)
@@ -432,6 +434,7 @@ function B:dress(parent, base, hole, thick, out, o)
 	end
 	add(Vector3.new(w + 1.7, 0.65, deep + 0.1), cx, y1 + 0.3, 0)
 	if kind == "door" then
+		table.insert(self.rooms, { base * CFrame.new(cx, 0, out * (thick / 2 + 2)), 9, 9, 4 })
 		add(Vector3.new(w + 0.6, 0.16, thick + 1.5), cx, 0.02, out * 0.3, nil, rgb(92, 84, 74), M.Slate)
 		local dc = o.door or rgb(84, 62, 46)
 		for s = -1, 1, 2 do
@@ -505,6 +508,7 @@ function B:house(base, name, o)
 	self:part(model, Vector3.new(w, 2, d), base * CFrame.new(0, -0.7, 0), o.floor or rgb(84, 68, 52), o.floorMat or M.WoodPlanks, { Name = "Floor" })
 	self:part(model, Vector3.new(w + 0.7, 5, d + 0.7), base * CFrame.new(0, -2.75, 0), o.plinth or rgb(96, 90, 82), o.plinthMat or M.Cobblestone, { Name = "Footing" })
 	local up = CFrame.new(0, 0.3, 0)
+	table.insert(self.rooms, { base * up, w + 1.5, h - 1, d + 1.5 })
 	for _, side in {
 		{ "front", CFrame.new(-w / 2, 0, -d / 2 + t / 2), w, -1 },
 		{ "back", CFrame.new(-w / 2, 0, d / 2 - t / 2), w, 1 },
@@ -605,6 +609,7 @@ function B:porch(base, hd, w, d, o)
 	o = o or {}
 	local z = -hd / 2 - d / 2
 	local wood = o.wood or rgb(82, 66, 52)
+	table.insert(self.rooms, { base * CFrame.new(0, 0.3, z), w, 9, d })
 	self:part(self.scenery, Vector3.new(w, 1.6, d), base * CFrame.new(0, -0.55, z), wood, M.WoodPlanks)
 	self:part(self.scenery, Vector3.new(w - 2, 0.7, 1.5), base * CFrame.new(0, -0.45, z - d / 2 - 0.7), wood, M.WoodPlanks)
 	local n = math.max(1, math.floor(w / 9))
@@ -908,6 +913,15 @@ function B:finish(spawnX, spawnZ, cryptidX, cryptidZ)
 		self:point(self.points.SurvivorSpawns, tostring(i), spawnX + col * 5, spawnZ + row * 6)
 	end
 	self:point(self.points, "CryptidSpawn", cryptidX, cryptidZ)
+	for _, room in self.rooms do
+		Terrain:FillBlock(room[1] * CFrame.new(0, room[3] / 2, 0), Vector3.new(room[2], room[3], room[4]), M.Air)
+	end
+	-- nothing through a wall, nothing flickering (see Clipping)
+	local _, stuck = Clipping.settle(self.map)
+	local _, _, left = Clipping.fix(self.map)
+	if stuck > 0 or left > 0 then
+		warn(self.map.Name, "clipping left over: props", stuck, "faces", left)
+	end
 	local count = 0
 	for _, d in self.map:GetDescendants() do
 		if d:IsA("BasePart") then

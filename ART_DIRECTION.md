@@ -23,7 +23,13 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
 
 ## Cryptids (the creatures)
 - **High quality, polished, precisely animated** (quindejason, 23 Dec 2026): "make the models for the cryptids but make them all high quality and 100000x better with polish and with extreme precision in animation and quality". This replaces an earlier "dont polish the entities themselves". **How (Claude's):** sculpted bodies with real skin and fur textures, a full skeleton, feet that never slide, and a different way of moving for each one.
-- **Claude's picks, not approved yet:** a starved, hunched, hairless coyote for the chupacabra; a thin moth-man with huge red eyes, a fur collar and long hooked claws; a hunched wild man with a skull-like face for Bigfoot; a huge white ape with bared teeth for the Yeti. Muted, dirty and dry, never glossy or bright.
+- **Claude's picks, built but not approved yet:**
+  - **Chupacabra:** a starved, hairless coyote. Dark wrinkled hide with raw, blotchy reddish skin, tall ears, wet black eyes with a dim red slit, needle teeth in a jaw that opens, dirty horn claws, bristles down its spine.
+  - **Mothman:** dusty brown-grey, a dark fuzzy skull over a pale collar, feathered feelers, huge faceted red eyes, long curved claws, tattered moth wings with a false red eye on each.
+  - **Bigfoot:** a dark gorilla face with real amber-brown eyes under heavy lids, stained fangs, a shaggy brown coat with lighter orange-brown strands.
+  - **Yeti:** a frozen giant with a cracked bone skull, hollow sockets with a cold blue point deep inside, long fangs, icicles, an open ribcage and bare backbone, a shaggy grey-white coat and mane.
+  - Muted, dirty and dry on all of them. Only eyes, teeth and noses may shine.
+- **Skin never darker than about 40 of 255 on average** (Claude's rule): below that, a flashlight turns it into flat grey plastic.
 
 ## Players and other characters
 _Not decided yet._

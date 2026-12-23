@@ -9,7 +9,6 @@ local Actors = require(script.Parent.Actors)
 local Bots = require(script.Parent.Bots)
 local Combat = require(script.Parent.Combat)
 local Kit = require(script.Parent.Kit)
-local Looks = require(script.Parent.Looks)
 local State = ReplicatedStorage.State
 local Remotes = ReplicatedStorage.Remotes
 local Game = script.Parent
@@ -96,7 +95,7 @@ end
 local function place(actor, cf)
 	local height = actor.hum.HipHeight + actor.root.Size.Y / 2 + 0.3
 	if actor.hum.RigType == Enum.HumanoidRigType.R6 then
-		height += 2 * (actor.scale or 1)
+		height += 2
 	end
 	actor.char:PivotTo(cf + Vector3.new(0, height, 0))
 end
@@ -236,22 +235,32 @@ function Round.playOne()
 		a.root.Anchored = true
 		place(a, spawns[(seat - 1) % #spawns + 1].CFrame)
 	end
-	local function addCryptid(char, player, name)
-		local scale = Looks.apply(char, id)
-		local a = Actors.add(char, "Cryptid", player, name)
-		a.scale = scale
-		a.root.Anchored = true
+	-- Whoever was picked is given the creature's body in place of their own.
+	local function addCryptid(player, name)
+		local body = ReplicatedStorage.Cryptids[id]:Clone()
+		body.Name = player and player.Name or "Cryptid"
+		body.PrimaryPart.Anchored = true
+		body.Parent = workspace
+		local a = Actors.add(body, "Cryptid", player, name)
+		a.scale = body:GetScale()
 		place(a, map.Points.CryptidSpawn.CFrame)
+		if player then
+			local old = player.Character
+			player.Character = body
+			if old then
+				old:Destroy()
+			end
+		end
 	end
 
 	task.wait(math.max(0, Config.Times.Roll - (os.clock() - rolled)))
 	if not watching then
 		for _, p in players do
-			if p.Parent then
+			if p.Parent and p == monster then
+				addCryptid(p, p.DisplayName)
+			elseif p.Parent then
 				local char = playerCharacter(p)
-				if char and p == monster then
-					addCryptid(char, p, p.DisplayName)
-				elseif char then
+				if char then
 					addSurvivor(char, p, p.DisplayName)
 				end
 			end
@@ -262,14 +271,12 @@ function Round.playOne()
 		local wanted = test("TestSurvivors") or Config.StudioSurvivorBots
 		while #Actors.survivors() < wanted do
 			local name = names[#Actors.survivors() + 1]
-			local char = Looks.person(name)
+			local char = Bots.person(name)
 			char.Parent = workspace
 			addSurvivor(char, nil, name)
 		end
 		if not Actors.cryptid() then
-			local char = Looks.person("Cryptid")
-			char.Parent = workspace
-			addCryptid(char, nil, "Bot")
+			addCryptid(nil, "Bot")
 		end
 	end
 
@@ -350,31 +357,7 @@ function Actions.Ability(a)
 	end
 end
 
--- One of each cryptid, for the corridor scene that every player's screen plays.
-local function castRoll()
-	local cast = Instance.new("Folder")
-	cast.Name = "RollCast"
-	for _, id in Config.Order do
-		local body = Looks.person(id)
-		body.Parent = workspace -- joints only settle in the world
-		Looks.apply(body, id)
-		body.PrimaryPart.Anchored = true
-		body:SetAttribute("CryptidId", id)
-		for _, d in body:GetDescendants() do
-			if d:IsA("BaseScript") then
-				d:Destroy()
-			elseif d:IsA("BasePart") then
-				d.CanCollide, d.CanTouch, d.CanQuery = false, false, false
-			end
-		end
-		body.Name = id
-		body.Parent = cast
-	end
-	cast.Parent = ReplicatedStorage
-end
-
 function Round.start()
-	task.spawn(castRoll)
 	-- Maps are built and edited in Workspace, then kept in storage during play.
 	local maps = workspace:FindFirstChild("Maps")
 	if maps then

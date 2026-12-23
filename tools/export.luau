@@ -5,7 +5,7 @@ local PIECE = 1
 
 local Http = game:GetService("HttpService")
 local pieces, current, size = {}, {}, 0
-for _, root in { game.ServerScriptService, game.ReplicatedStorage, game.ServerStorage.MapBuilders, game.StarterPlayer } do
+for _, root in { game.ServerScriptService, game.ReplicatedStorage, game.ServerStorage.MapBuilders, game.ServerStorage.CreatureBuilders, game.StarterPlayer } do
 	for _, s in root:GetDescendants() do
 		if s:IsA("LuaSourceContainer") then
 			local item = { path = s:GetFullName(), class = s.ClassName, source = s.Source }

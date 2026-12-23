@@ -61,8 +61,8 @@ for i = 1, Config.MaxPlayers do
 	View.icon(people[i], "Cross", 21, { Name = "Cross", AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = View.Red })
 end
 
--- Middle: announcements and hints
-local news = View.group(gui, Middle, UDim2.fromScale(0.5, 0.21), UDim2.fromOffset(860, 62))
+-- Middle: announcements (low enough to clear a long objective on the left) and hints
+local news = View.group(gui, Middle, UDim2.fromScale(0.5, 0.335), UDim2.fromOffset(860, 62))
 local band = View.shade(View.frame(news, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) }), "Both")
 local edges = {}
 for i = 0, 1 do

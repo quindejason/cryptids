@@ -123,6 +123,7 @@ return function()
 			d.CanCollide, d.CanTouch, d.CanQuery = false, false, false
 		end
 	end
+	require(script.Parent.Clipping).fix(hall, { blind = true })
 	hall.WorldPivot = origin
 	hall.Parent = ReplicatedStorage
 	return hall

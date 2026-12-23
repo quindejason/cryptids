@@ -1,9 +1,39 @@
 -- Simple stand-ins so one person can test a whole round in Studio.
 local PathfindingService = game:GetService("PathfindingService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
 
 local Bots = {}
+
+local rgb = Color3.fromRGB
+local Skin = { rgb(204, 160, 128), rgb(168, 118, 86), rgb(106, 72, 52), rgb(190, 136, 102) }
+-- Bodies, serious faces, clothes and hair from Roblox's own free catalog
+local Builds = {
+	{ Torso = 86500008, RightArm = 86500036, LeftArm = 86500054, LeftLeg = 86500064, RightLeg = 86500078, Face = 86487700, HairAccessory = "62234425", Shirt = 398635081, Pants = 382537569 },
+	{ Torso = 86499666, RightArm = 86499698, LeftArm = 86499716, LeftLeg = 86499753, RightLeg = 86499793, Face = 86487766, HairAccessory = "376527350", Shirt = 398633584, Pants = 382537569 },
+	{ Torso = 86500008, RightArm = 86500036, LeftArm = 86500054, LeftLeg = 86500064, RightLeg = 86500078, Face = 86487700, HairAccessory = "376548738", Shirt = 382538295, Pants = 398633812 },
+	{ Torso = 86499666, RightArm = 86499698, LeftArm = 86499716, LeftLeg = 86499753, RightLeg = 86499793, Face = 86487766, HairAccessory = "62724852", Shirt = 398634295, Pants = 382538503 },
+}
+
+-- Somebody to be.
+local made = 0
+function Bots.person(name)
+	made += 1
+	local d = Instance.new("HumanoidDescription")
+	for key, value in Builds[made % #Builds + 1] do
+		d[key] = value
+	end
+	local skin = Skin[math.random(#Skin)]
+	for _, key in { "HeadColor", "TorsoColor", "LeftArmColor", "RightArmColor", "LeftLegColor", "RightLegColor" } do
+		d[key] = skin
+	end
+	local char = Players:CreateHumanoidModelFromDescriptionAsync(d, Enum.HumanoidRigType.R15)
+	char.Name = name
+	return char
+end
 
 local function flat(v)
 	return Vector3.new(v.X, 0, v.Z)
@@ -16,8 +46,8 @@ local Beside = { Vector3.zero, Vector3.new(4.5, -2, 0), Vector3.new(-4.5, -2, 0)
 
 -- Walks towards goal. keep() is asked often; returning false gives up.
 local function walk(actor, goal, close, keep)
-	local scale = actor.scale or 1
-	local path = PathfindingService:CreatePath({ AgentRadius = 2 * scale, AgentHeight = 5 * scale, AgentCanJump = true, WaypointSpacing = 5 })
+	local hull = actor.char:FindFirstChild("Hull") -- only cryptids have one
+	local path = PathfindingService:CreatePath({ AgentRadius = hull and hull.Size.X / 2 + 0.4 or 2, AgentHeight = hull and hull.Size.Y + 1.9 or 5, AgentCanJump = true, WaypointSpacing = 5 })
 	-- Things on tables and walls are reached from beside them.
 	local found = false
 	for _, offset in Beside do
@@ -148,7 +178,7 @@ end
 
 function Bots.cryptid(actor, kit)
 	local points = kit.points.Items:GetChildren()
-	local reach = 5.5 * (actor.scale or 1) ^ 0.5
+	local reach = Config.Cryptids[actor.char:GetAttribute("CryptidId")].Reach * 0.68
 	while actor.alive and actor.char.Parent do
 		task.wait(0.1)
 		if actor.frozen or actor.killing or os.clock() < actor.stunnedUntil then

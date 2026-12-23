@@ -111,10 +111,12 @@ You stand alone in the archive's back corridor. The lamps die one by one, and un
 ### Where everything is in the place
 | Place | What it holds |
 |---|---|
-| `ServerScriptService.Game` | `Round` (the whole night), `Actors` (everyone in it), `Combat` (kills, stuns, abilities), `Kit` (carry, deliver and work tasks), `Looks` (cryptid bodies), `Bots`, and one module per map in `Scenarios` |
-| `ReplicatedStorage.Shared` | `Config`, `Art` (picture ids), `Audio` (sound ids) |
-| `ReplicatedStorage.Client` | `Start` runs the rest: `View`, `Lens`, `Hud`, `Story` (full-screen moments), `Roll`, `Night` (light and weather), `Eyes` (camera), `Bodies` (animation), `Senses`, `Effects`, `Controls`, `Sounds`, `Steps`, `Score` |
-| `ServerStorage.MapBuilders` | `BuildKit` and one builder each for the lobby, the corridor and the four maps. They run only while editing and rebuild a map from code. |
+| `ServerScriptService.Game` | `Round` (the whole night), `Actors` (everyone in it, and how the dead go limp), `Combat` (kills, stuns, abilities), `Kit` (carry, deliver and work tasks), `Bots`, and one module per map in `Scenarios` |
+| `ReplicatedStorage.Shared` | `Config`, `Moves` (every pose, step and kill of each cryptid), `Art` (picture ids), `Audio` (sound ids) |
+| `ReplicatedStorage.Cryptids` | The four finished bodies the game copies from |
+| `ReplicatedStorage.Client` | `Start` runs the rest: `View`, `Lens`, `Hud`, `Story` (full-screen moments), `Roll`, `Night` (light and weather), `Eyes` (camera), `Bodies` (who is animated), `Motion` (turns `Moves` into a body every frame), `Senses`, `Effects`, `Controls`, `Sounds`, `Steps`, `Score` |
+| `ServerStorage.MapBuilders` | `BuildKit` and one builder each for the lobby, the corridor and the four maps. They run only while editing and rebuild a map from code. `Clipping` finds and fixes surfaces that flicker against each other, on every rebuild. |
+| `ServerStorage.CreatureBuilders` | Builds the cryptids from the generated models: `Make`, `Recipes`, `Paint`, `Fur`, `Maw`, `Extras`, and `SelfClip`, which checks every move for body parts passing through each other. Editing only. |
 | `ServerStorage.ArtKit` | Props, trees and materials the builders place |
 | `Workspace.Lobby`, `Workspace.Maps` | The built results |
 
@@ -122,15 +124,18 @@ The server owns every rule. Clients only ask, and read attributes on `Replicated
 
 **To rebuild a map:** clone `MapBuilders`, name the clone `BuildNow`, put it in `ServerStorage`, `require` the map's module in the clone and call it, then delete the clone. Without the clone, Studio runs the old cached code.
 
-**To test alone,** set attributes on `ServerScriptService.Game`: `TestRole`, `TestCryptid`, `TestSurvivors`, `TestWatch`, `TestHold` (stay in the lobby), `TestSkipCutscene`, `TestPeace` (cryptid stands still). Remove them afterwards.
+**To test alone,** set attributes on `ServerScriptService.Game`: `TestRole`, `TestCryptid`, `TestSurvivors`, `TestWatch`, `TestHold` (stay in the lobby), `TestSkipCutscene`, `TestPeace` (cryptid stands still). Remove them afterwards. In Studio, the attribute `TestEye` (a CFrame) on `workspace.CurrentCamera` holds the camera still while the game runs, for pictures.
+
+### Cryptid models and animation
+How each body was made, and its numbers: `method/builds/creatures.md`.
+- **Bodies:** sculpted, skinned models with real fur, eyes, teeth, tongues and jaws that open. One hidden hull bumps into walls, the detailed body doesn't.
+- **Movement is posed in code:** numbers in `Shared/Moves`, played by `Client/Motion`. Feet are planted by a solver, so they never slide.
+- **How each moves:** the chupacabra gallops on all fours and pounces; Mothman's head snaps about, its wings fold, spread and beat; Bigfoot takes heavy strides and slams the ground; the Yeti roars the whiteout down.
+- **Four different kills,** 2 seconds each: throat (Chupacabra), wings closing (Mothman), lifted and slammed (Bigfoot), lifted with one hand and struck (Yeti). The victim sees it from their own eyes.
+- **To change a pose:** edit `Shared/Moves`, then run `CreatureBuilders.SelfClip` on that cryptid to see whether anything passes through anything.
+- **To change a skin or fur:** edit `CreatureBuilders.Recipes`, then `Make.dress(id, { paint = true })` or `{ fur = true }`, then `Make.body(id)`. Look at the result in a running game, not only in the editor.
 
 ## Being built now
-### Cryptid models and animation
-- Each body is one sculpted mesh with 4K textures and a full skeleton: spine, neck, jaw or tail where it helps, and fingers. Mothman also needs wings.
-- Poses are made in Blender and played by code, so feet can be matched to the ground speed and never slide. The Blender part is Brady's rule, the way to join them is proposed: see `method/CREATURES.md`.
-- Every cryptid needs: idle, walk, run, attack, ability, two-second kill, stunned, the poses in the roll, and its part in the cutscene.
-- **How each should move:** the chupacabra gallops on all fours and pounces; Mothman twitches its head, folds its wings and spreads them to glide; Bigfoot takes heavy bent-knee strides and slams the ground; the Yeti charges and roars up the whiteout.
-
 ### Opening cutscenes
 **Follow `method/CINEMATICS.md`, which Brady asked for. It has no creature in the opening.** The earlier plan was: four new scenes in place of the current three plain camera moves: film-style camera work, one strong light source per shot, faster pacing, sound timed to each cut, silence before the scare, and the new model in the last shot.
 

@@ -366,5 +366,8 @@ return function()
 	end
 	b:model("Chair", CFrame.new(3.2, 1.3, 3.4) * CFrame.Angles(math.rad(86), math.rad(28), 0), 4.4)
 	lobby.Parent = workspace
+	local Clipping = require(script.Parent.Clipping)
+	Clipping.settle(lobby)
+	Clipping.fix(lobby)
 	return #lobby:GetDescendants()
 end

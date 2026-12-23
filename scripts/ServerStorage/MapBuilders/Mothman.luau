@@ -143,7 +143,7 @@ return function()
 			chimney = even and -8 or 8, inside = ({ rgb(126, 118, 98), rgb(108, 116, 104), rgb(128, 106, 94) })[i % 3 + 1], shutters = i % 3 == 1 and rgb(52, 62, 58) or nil,
 		})
 		b:porch(base, 20, 24, 4.2, { wood = rgb(128, 122, 110), roof = rgb(58, 52, 52), roofMat = M.RoofShingles })
-		b:put(base, "Couch", even and -7 or 7, 7, 180, 3.9)
+		b:put(base, "Couch", even and -8 or 8, 2.6, 180, 3.9)
 		if i % 3 == 1 then
 			b:put(base, "Bookshelf", even and 10 or -10, 7.6, 0, 7.4)
 		else

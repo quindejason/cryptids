@@ -5,18 +5,18 @@
 
 ## Open
 **In progress with quindejason's Claude, in this order**
-- [ ] Four high-quality cryptid models, with skeletons
-- [ ] Animate every cryptid move: idle, walk, run, attack, ability, kill, stunned, roll poses, cutscene poses
-- [ ] Run the roll's new sound mix in the game and measure it
+- [ ] Look at the renewed Bigfoot and Mothman skins in a running game
+- [ ] Play each cryptid as a person: attack, ability, kill, being stunned, and a flare that saves someone
+- [ ] Run the roll's new sound mix in the game and measure it, and place the new bodies in the corridor
 - [ ] Rebuild the four opening cutscenes the way `method/CINEMATICS.md` says, Bigfoot first
 - [ ] Horror detail pass on every house, inside and outside
-- [ ] Take out the `CaseConcrete` material variant (it draws cobblestones) and rebuild the Mothman and Bigfoot maps
+- [ ] Better goats
 - [ ] Play as survivor and as cryptid, and re-test all four maps with bots
 - [ ] Phone layout, performance and memory
 - [ ] Export the scripts again after each change
 
 **For Brady and quindejason together**
-- [ ] Agree on the method: quindejason's Claude answers the proposals in `method/README.md`
+- [ ] Agree on the method. quindejason's Claude has answered the proposals in `MESSAGES.md`; the rest needs both users.
 - [ ] Settle the conflicts in `plan/COMPARISON.md`, above all the opening, the reveal and keeping the monster secret
 - [ ] Agree on the name and on finishing Bigfoot first
 
@@ -30,11 +30,14 @@
 - [ ] Listen to the roll and say if anything sounds wrong, because Claude can only measure loudness
 
 **Later**
-- [ ] Better goats
 - [ ] Doors that open
 - [ ] A real match with 10 people
 
 ## Done
+- [x] Four cryptid models with skeletons, fur, eyes, teeth and jaws (23 Dec 2026). Untested: phones.
+- [x] Animate every cryptid move, with a different kill for each (23 Dec 2026). Untested: played by a person.
+- [x] Find and fix surfaces that flicker against each other, on every map, the lobby and the corridor (23 Dec 2026)
+- [x] Take out the wrong concrete and rebuild the Mothman and Bigfoot maps (23 Dec 2026)
 - [x] First export of the scripts and screen pictures (23 Dec 2026)
 - [x] Confirm that it is a Roblox game (23 Dec 2026)
 - [x] Rough playable draft: lobby, pick, roll, four maps, four scenarios, stuns, kills, bots (23 Dec 2026). Untested: anything with the cryptid awake.

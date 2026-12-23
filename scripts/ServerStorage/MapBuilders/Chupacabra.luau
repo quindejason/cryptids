@@ -165,7 +165,7 @@ return function()
 	end
 	b:part(S, Vector3.new(11.6, 1.6, 1.6), church * CFrame.new(0, 12, -20.4), rgb(150, 136, 114), M.Sandstone)
 	for i = 0, 2 do
-		b:part(S, Vector3.new(16 - i * 1.6, 0.5, 6 - i * 1.6), church * CFrame.new(0, -0.45 + i * 0.28, -22), rgb(130, 118, 100), M.Slate)
+		b:part(S, Vector3.new(16 - i * 1.6, 0.5, 6 - i * 1.6), church * CFrame.new(0, -0.12 + i * 0.28, -22), rgb(130, 118, 100), M.Slate)
 	end
 	b:part(S, Vector3.new(15.4, 1, 2.8), church * CFrame.new(0, 17, -19.5), rgb(150, 136, 114), M.Sandstone)
 	b:part(S, Vector3.new(15.4, 0.9, 2.8), church * CFrame.new(0, 33.2, -19.5), rgb(150, 136, 114), M.Sandstone)

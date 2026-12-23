@@ -1,7 +1,11 @@
 -- The camera. Survivors see through their own eyes, the cryptid is seen from
 -- behind, the dead watch the living, and cutscenes take over for a while.
 local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local View = require(script.Parent.View)
+local Bodies = require(script.Parent.Bodies)
 local player = View.player
 
 local Eyes = { shake = 0, watching = nil }
@@ -9,6 +13,7 @@ local mode = ""
 local watchIndex = 1
 local deadAt = nil
 local puppet = nil
+local studio = RunService:IsStudio()
 
 local function settings()
 	return UserSettings():GetService("UserGameSettings")
@@ -37,8 +42,8 @@ local function setMode(new)
 		player.CameraMode = Enum.CameraMode.Classic
 		local near, far = 0.5, 14
 		if new == "Cryptid" then
-			local z = 11 + 3 * (View.info() and View.info().Scale or 1)
-			near, far = z, z
+			near = View.info() and View.info().Camera.Back or 14
+			far = near
 		elseif new == "Watch" then
 			near, far = 9, 12
 		end
@@ -73,22 +78,16 @@ end
 
 -- A copy of the monster, posed for the last shot.
 local function makePuppet(map)
-	local real = View.cryptid()
-	if puppet or not real then
+	if puppet then
 		return
 	end
-	real.Archivable = true
-	puppet = real:Clone()
-	for _, d in puppet:GetDescendants() do
-		if d:IsA("BaseScript") then
-			d:Destroy()
-		end
-	end
-	puppet:SetAttribute("Role", nil)
-	puppet:SetAttribute("Puppet", true)
+	puppet = ReplicatedStorage.Cryptids[View.State:GetAttribute("Cryptid")]:Clone()
 	puppet.Name = "Puppet"
+	puppet.Hull:Destroy()
 	puppet.HumanoidRootPart.Anchored = true
+	puppet:SetAttribute("Pose", "Loom")
 	puppet.Parent = map
+	Bodies.extra[puppet] = true
 end
 
 -- Where the cutscene is: shot number, 0-1 progress through it, seconds left.
@@ -163,6 +162,7 @@ function Eyes.step(dt)
 	local camera, char = workspace.CurrentCamera, View.char()
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if phase ~= "Cutscene" and puppet then
+		Bodies.extra[puppet] = nil
 		puppet:Destroy()
 		puppet = nil
 	end
@@ -185,8 +185,11 @@ function Eyes.step(dt)
 			local monster = View.cryptid()
 			local face, head = monster and monster:FindFirstChild("Head"), char:FindFirstChild("Head")
 			if face and head then
-				local goal = CFrame.lookAt(head.Position + Vector3.new(0, 0.2, 0), face.Position)
-				camera.CFrame = camera.CFrame:Lerp(goal, 1 - math.exp(-14 * dt))
+				-- Whichever way they are thrown, they see it, and the world tips with them.
+				local up = GuiService.ReducedMotionEnabled and Vector3.yAxis or head.CFrame.UpVector
+				local goal = CFrame.lookAt(head.Position, face.Position, up)
+				camera.CFrame = camera.CFrame:Lerp(goal, 1 - math.exp(-16 * dt))
+				camera.FieldOfView = View.ease(camera.FieldOfView, 82, 8, dt)
 				Eyes.shake = math.max(Eyes.shake, 0.6)
 			end
 		elseif alive and role == "Survivor" then
@@ -199,8 +202,7 @@ function Eyes.step(dt)
 			hum.CameraOffset = Vector3.new(math.sin(t / 2) * amount, math.abs(math.sin(t / 2)) * amount, 0)
 		elseif alive then
 			setMode("Cryptid")
-			local s = View.info() and View.info().Scale or 1
-			hum.CameraOffset = Vector3.new(1.8, 1.2 * s, 0)
+			hum.CameraOffset = Vector3.new(1.8, View.info() and View.info().Camera.Up or 1.5, 0)
 			if View.hunting() and not View.touch() then
 				UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
 			end
@@ -233,6 +235,13 @@ function Eyes.step(dt)
 	local kind = (mode == "Cutscene" or mode == "Caught" or mode == "Roll") and Enum.CameraType.Scriptable or Enum.CameraType.Custom
 	if camera.CameraType ~= kind then
 		camera.CameraType = kind
+	end
+
+	-- In Studio a camera can be fixed in place by hand, to take pictures while everything runs.
+	local fixed = studio and camera:GetAttribute("TestEye")
+	if fixed then
+		camera.CameraType, camera.CFrame = Enum.CameraType.Scriptable, fixed
+		return
 	end
 
 	Eyes.shake = math.max(0, Eyes.shake - dt * 1.4)
