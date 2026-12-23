@@ -18,7 +18,7 @@ Read from the scripts by bradyf81's Claude. Made by quindejason's Claude. **Plea
 # The opening films
 
 - **Made by, and when:** quindejason's Claude, 23 Dec 2026. This replaces the "Opening (17 s)" row in the table above.
-- **Status:** the player and the chupacabra's film are in the Studio place. **They have been looked at as still pictures in the editor only, never in a running game.** The Mothman, Bigfoot and Yeti films are in work.
+- **Status:** the player and the chupacabra's film are in the Studio place. **They have been looked at as still pictures in the editor only, never in a running game.** The Mothman's film is there too, checked the same way. The Bigfoot and Yeti films are in work.
 - **What our users said about it:** quindejason asked for cutscenes with "high studio quality horro" (23 Dec 2026). No reaction to the new film is recorded yet.
 - **Pictures:** `art/films/`
 - **Tools:** code. The actors and most props come from Studio's generators, see `goats-and-people.md`. No Blender.
@@ -56,6 +56,25 @@ The bold words are red on screen.
 - **Checked, by still pictures in the editor:** every shot, for framing, light, poses and feet.
 - **Not checked:** anything in motion, every sound, the captions and the title, reduced motion, phones, how fast it runs. Shot 4 hasn't been looked at since the goats got new coats, nor the last instants of shots 9 and 10, nor the visible light beams (`Art.Shaft`).
 
+## The Mothman's film, 17.8 seconds
+A man drives home over the bridge, and something has been sitting on it for days.
+
+| # | Seconds | What you see | Light | Caption |
+|---|---|---|---|---|
+| 1 | 2.8 | Headlights cross the bridge in the fog. If you look up, a dark shape is already sitting on the far tower. | The car, street lamps | Everybody saw the **red eyes** |
+| 2 | 2.3 | A rusty joint of the chain, very close. It trembles, and a crack grows in five steps. | The car's light passes over it | Nobody checked the **bridge** |
+| 3 | 2.4 | The car has stopped. He stands in front of it and looks up. | Headlights behind him | |
+| 4 | 1.6 | Over his shoulder: the town's lamps go out one after another, towards him | Headlights | Then the lights went **out** |
+| 5 | 1.8 | The headlights stutter and die. The night is silent, one heartbeat stays. | Headlights, then a little moon | |
+| 6 | 2.0 | Up the tower: only a black shape. Then two red eyes open. | The sky | |
+| 7 | 2.2 | Its wings open in front of a huge moon | Moon | |
+| 8 | 1.8 | He runs towards us. Behind him it drops off the tower, lands and takes off again. | Cold moonlight from behind | |
+| 9 | 0.9 | Its face and its wings fill the picture. Cut to black on the hit. | One cold light from below | |
+
+- **The moon is exactly behind it** because the shot has its own hour and latitude (23.7 h, 62 degrees). They were found by trying all of them and comparing `Lighting:GetMoonDirection()` with the camera's line.
+- **Its eyes "open"** by turning the strength of the glow in its skin from 0 to 1.
+- **Checked, by still pictures in the editor:** every shot at one moment, shots 2, 3, 8 and 9 at two. **Not checked:** the same list as for the chupacabra's film.
+
 ## What worked for the staging
 - A doorway or fence in black with one lamp behind it. A face lit from below. One warm lamp, and mist in its light.
 - In the dark, show the eyes and nothing else.
@@ -63,6 +82,7 @@ The bold words are red on screen.
 - Check that nothing on the map stands between the camera and the actor.
 
 ## What went wrong on the way
+- **The bolt and its plates looked hollow and stayed dark** however strong the light was: the triangles were wound the wrong way round, so we saw the inside of the back. Corners must run counter-clockwise seen from outside.
 - **Actors floated about 2 studs up.** The ray that looks for the floor hit another actor. It now ignores everybody (`Bodies.crowd()`).
 - **The eye-shine sat beside the head.** `StudsOffsetWorldSpace` is measured in the part's own space.
 - **The fallen lantern went on glowing** after its flame was out. The part named `Glow` now follows the lamp's power.

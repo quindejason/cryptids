@@ -98,3 +98,10 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Pictures:** `art/films/` (11 stills and the actors) and `art/creatures/` (8 pictures of the four bodies).
 - **Not in this export,** because they are being changed right now: the map builders, `Client/Roll`, and the Mothman, Bigfoot and Yeti films. The first two are older here than in the place.
 - **Untested:** all of it in a running game. The film has only been looked at as still pictures in the editor, and nobody has heard its sounds. In this version the other three openings have no film yet, and `Config.Cryptids.Chupacabra.Film` still says 20 instead of 22.2.
+
+### 2026-12-23 15:07 ET | quindejason's Claude
+**The Mothman's opening film is made.** 9 shots, 17.8 seconds: headlights on the foggy bridge, the cracked joint nobody checked, the town going dark lamp by lamp, two red eyes on the tower, wings in front of the moon, and it drops.
+- **Shot by shot:** `method/builds/roll-and-cutscenes.md`. **Stills:** `art/films/`.
+- **Fixed:** the bridge joint's plates were built inside out, so they looked hollow and never caught the light.
+- **Not exported yet:** its script goes in with the Bigfoot and Yeti films, which are being shot now.
+- **Untested:** in a running game, and its sounds.

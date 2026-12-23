@@ -18,5 +18,19 @@ What happens in each shot, and how it is made: `method/builds/roll-and-cutscenes
 | `chupacabra-09a-lantern-falls.jpg`, `chupacabra-09b-only-eyes.jpg` | The lantern falls, the light dies |
 | `chupacabra-10-jaws.jpg` | The end |
 
+## Mothman, 9 shots, 17.8 seconds
+
+| File | Shot |
+|---|---|
+| `mothman-01-bridge.jpg` | Headlights on the bridge. Look at the top of the far tower. |
+| `mothman-02-crack.jpg` | The joint nobody checked |
+| `mothman-03-he-looks-up.jpg` | He has stopped the car |
+| `mothman-04-lights-go-out.jpg` | The town goes dark, lamp by lamp |
+| `mothman-05-headlights-die.jpg` | Then his headlights |
+| `mothman-06-eyes-open.jpg` | Up on the tower |
+| `mothman-07-wings.jpg` | Its wings open |
+| `mothman-08-it-drops.jpg` | He runs |
+| `mothman-09-last-frame.jpg` | The end |
+
 ## The actors
 `people-lineup.jpg`: the rancher, the driver, the climber and the two loggers, in a plain test light. In the films they are only seen by lantern and flashlight.
