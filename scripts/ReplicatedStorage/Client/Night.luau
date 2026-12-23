@@ -2,6 +2,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
 local View = require(script.Parent.View)
+local Film = require(script.Parent.Film)
 local Sounds = require(script.Parent.Sounds)
 local State = View.State
 local rgb = Color3.fromRGB
@@ -19,18 +20,27 @@ for _, e in Lighting:GetChildren() do
 	end
 end
 
--- clock, moonlight, ambient, outdoor, fog density, haze, fog colour, saturation, tint, exposure, cloud cover, cloud colour
+--[[ The light and air of each place.
+     clock     the hour, which puts the moon in its place
+     moon      how strongly it shines
+     ambient   the light that reaches every corner; outdoor: what the sky adds to it
+     density, haze, fog    how thick the air is, and its colour
+     cover, cloud          how much cloud, and its colour
+     saturation, tint, contrast, exposure    the picture itself
+     snow, mist            how much of it falls or drifts, 1 = as usual
+     A shot in a film can change any of these, and also lat (turns the sky, so that the moon
+     hangs where the shot needs it) and moonSize. ]]
 local Looks = {
-	Lobby = { 0, 0, rgb(11, 11, 14), rgb(8, 9, 14), 0, 0, rgb(30, 30, 36), -0.32, rgb(240, 246, 240), 0.6, 0, rgb(0, 0, 0) },
-	Hall = { 0, 0, rgb(5, 5, 7), rgb(0, 0, 0), 0, 0, rgb(0, 0, 0), -0.32, rgb(234, 244, 238), 0.7, 0, rgb(0, 0, 0) },
-	Chupacabra = { 1.4, 1.8, rgb(24, 25, 34), rgb(68, 74, 102), 0.46, 5, rgb(70, 66, 74), -0.2, rgb(255, 246, 234), 0.75, 0.62, rgb(120, 124, 150) },
-	Mothman = { 0.6, 1.6, rgb(20, 25, 32), rgb(66, 80, 94), 0.5, 6, rgb(70, 82, 88), -0.34, rgb(236, 246, 248), 1, 0.78, rgb(96, 112, 126) },
-	Bigfoot = { 2, 1.6, rgb(19, 24, 24), rgb(68, 80, 82), 0.5, 6, rgb(66, 78, 74), -0.3, rgb(240, 248, 238), 1.15, 0.72, rgb(98, 112, 116) },
-	Yeti = { 0.4, 1.4, rgb(20, 24, 34), rgb(56, 64, 82), 0.55, 7, rgb(92, 102, 118), -0.45, rgb(230, 240, 255), 0.45, 0.9, rgb(120, 130, 150) },
+	Lobby = { indoors = true, clock = 0, moon = 0, ambient = rgb(11, 11, 14), outdoor = rgb(8, 9, 14), density = 0, haze = 0, fog = rgb(30, 30, 36), cover = 0, cloud = rgb(0, 0, 0), saturation = -0.32, tint = rgb(240, 246, 240), contrast = 0.16, exposure = 0.6 },
+	Hall = { indoors = true, clock = 0, moon = 0, ambient = rgb(5, 5, 7), outdoor = rgb(0, 0, 0), density = 0, haze = 0, fog = rgb(0, 0, 0), cover = 0, cloud = rgb(0, 0, 0), saturation = -0.32, tint = rgb(234, 244, 238), contrast = 0.16, exposure = 0.7 },
+	Chupacabra = { clock = 1.4, moon = 1.8, ambient = rgb(24, 25, 34), outdoor = rgb(68, 74, 102), density = 0.46, haze = 5, fog = rgb(70, 66, 74), cover = 0.62, cloud = rgb(120, 124, 150), saturation = -0.2, tint = rgb(255, 246, 234), contrast = 0.12, exposure = 0.75 },
+	Mothman = { mist = 1, clock = 0.6, moon = 1.6, ambient = rgb(20, 25, 32), outdoor = rgb(66, 80, 94), density = 0.5, haze = 6, fog = rgb(70, 82, 88), cover = 0.78, cloud = rgb(96, 112, 126), saturation = -0.34, tint = rgb(236, 246, 248), contrast = 0.12, exposure = 1 },
+	Bigfoot = { mist = 1, clock = 2, moon = 1.6, ambient = rgb(19, 24, 24), outdoor = rgb(68, 80, 82), density = 0.5, haze = 6, fog = rgb(66, 78, 74), cover = 0.72, cloud = rgb(98, 112, 116), saturation = -0.3, tint = rgb(240, 248, 238), contrast = 0.12, exposure = 1.15 },
+	Yeti = { snow = 1, clock = 0.4, moon = 1.4, ambient = rgb(20, 24, 34), outdoor = rgb(56, 64, 82), density = 0.55, haze = 7, fog = rgb(92, 102, 118), cover = 0.9, cloud = rgb(120, 130, 150), saturation = -0.45, tint = rgb(230, 240, 255), contrast = 0.12, exposure = 0.45 },
 }
 
 local now = { density = 0, exposure = 0, dawn = 0 }
-local shown
+local shown, look
 
 local function lookFor()
 	local phase = View.phase()
@@ -40,16 +50,19 @@ local function lookFor()
 	return phase == "Roll" and "Hall" or "Lobby"
 end
 
--- Snow falls in a box that follows the camera.
-local sky = View.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.new(90, 1, 90), Name = "Weather" }, workspace)
+-- Snow and mist fill a box of air that follows the camera.
+local sky = View.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.new(90, 40, 90), Name = "Weather" }, workspace)
 local snow = View.make("ParticleEmitter", {
 	Enabled = false, Texture = "rbxasset://textures/particles/smoke_main.dds", EmissionDirection = Enum.NormalId.Bottom,
-	Lifetime = NumberRange.new(2.4, 3.4), Speed = NumberRange.new(14, 20), Acceleration = Vector3.new(16, -4, 6),
-	Size = NumberSequence.new(0.22), Transparency = NumberSequence.new(0.2), Color = ColorSequence.new(rgb(214, 224, 240)),
+	Shape = Enum.ParticleEmitterShape.Box, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume,
+	Lifetime = NumberRange.new(1.8, 2.8), Speed = NumberRange.new(14, 20), Acceleration = Vector3.new(16, -4, 6),
+	Size = NumberSequence.new(0.22), Color = ColorSequence.new(rgb(214, 224, 240)),
+	Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.12, 0.2), NumberSequenceKeypoint.new(0.85, 0.2), NumberSequenceKeypoint.new(1, 1) }),
 	Rate = 420, LightInfluence = 0.8, SpreadAngle = Vector2.new(20, 20),
 }, sky)
 local mist = View.make("ParticleEmitter", {
 	Enabled = false, Texture = "rbxasset://textures/particles/smoke_main.dds", EmissionDirection = Enum.NormalId.Bottom,
+	Shape = Enum.ParticleEmitterShape.Box, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume,
 	Lifetime = NumberRange.new(5, 8), Speed = NumberRange.new(1, 3), Acceleration = Vector3.new(1, 0, 0.4),
 	Size = NumberSequence.new(14, 24), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.4, 0.955), NumberSequenceKeypoint.new(1, 1) }),
 	Color = ColorSequence.new(rgb(120, 130, 136)), Rate = 9, LightInfluence = 1,
@@ -155,38 +168,57 @@ local function storm(dt, here)
 	end
 end
 
+-- Everything that stays the same until the next place, or the next shot of a film.
+local moon = Lighting:FindFirstChildOfClass("Sky")
+local function wear()
+	-- Indoors no light comes from the sky.
+	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale = look.indoors and 0 or 0.8, look.indoors and 0.2 or 0.4
+	Lighting.Ambient, Lighting.OutdoorAmbient = look.ambient, look.outdoor
+	Lighting.GeographicLatitude = look.lat or 0
+	if moon then
+		moon.MoonAngularSize = look.moonSize or 11
+	end
+	air.Offset, air.Glare = 0, 0
+	air.Color, air.Decay, air.Haze = look.fog, look.fog:Lerp(rgb(0, 0, 0), 0.6), look.haze
+	clouds.Enabled, clouds.Cover, clouds.Color = look.cover > 0, look.cover, look.cloud
+	grade.Saturation, grade.TintColor, grade.Contrast = look.saturation, look.tint, look.contrast
+	now.density, now.exposure, now.dawn = look.density, look.exposure, 0
+end
+
 function Night.step(dt)
 	local camera = workspace.CurrentCamera
 	flicker(camera.CFrame.Position)
 	storm(dt, View.phase() == "Waiting" or View.phase() == "Countdown")
 	local id = lookFor()
-	local look = Looks[id] or Looks.Lobby
 	local role, whiteout = View.role(), State:GetAttribute("WhiteoutUntil") > workspace:GetServerTimeNow()
 	local monster = role == "Cryptid" and View.hunting()
-	if shown ~= id then
-		shown = id
-		-- Indoors no light comes from the sky.
-		local indoors = id == "Lobby" or id == "Hall"
-		Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale = indoors and 0 or 0.8, indoors and 0.2 or 0.4
-		Lighting.Ambient, Lighting.OutdoorAmbient = look[3], look[4]
-		air.Offset, air.Glare = 0, 0
-		air.Color, air.Decay, air.Haze = look[7], look[7]:Lerp(rgb(0, 0, 0), 0.6), look[6]
-		clouds.Enabled, clouds.Cover, clouds.Color = look[11] > 0, look[11], look[12]
-		grade.Saturation, grade.TintColor, grade.Contrast = look[8], look[9], indoors and 0.16 or 0.12
-		now.density, now.dawn = look[5], 0
+	local shot = View.phase() == "Cutscene" and Film.look
+	local key = shot and id .. Film.shot or id
+	sky.CFrame = CFrame.new(camera.CFrame.Position + camera.CFrame.LookVector * Vector3.new(24, 0, 24) + Vector3.new(-14, 8, -6))
+	if shown ~= key then
+		shown = key
+		look = Looks[id] or Looks.Lobby
+		if shot then
+			look = setmetatable(table.clone(shot), { __index = look })
+		end
+		wear()
+		-- the air is full of it from the first frame
+		snow:Clear()
+		mist:Clear()
+		snow:Emit(760 * (look.snow or 0))
+		mist:Emit(50 * (look.mist or 0))
 	end
 	now.dawn = View.ease(now.dawn, State:GetAttribute("Dawn") and 1 or 0, 0.25, dt)
-	Lighting.ClockTime = look[1] + (6.4 - look[1]) * now.dawn
-	Lighting.Brightness = look[2] + 1.6 * now.dawn
-	now.density = View.ease(now.density, (whiteout and (monster and 0.6 or 0.86)) or look[5] - (monster and 0.09 or 0), 2.2, dt)
+	Lighting.ClockTime = look.clock + (6.4 - look.clock) * now.dawn
+	Lighting.Brightness = look.moon + 1.6 * now.dawn
+	now.density = View.ease(now.density, (whiteout and (monster and 0.6 or 0.86)) or look.density - (monster and 0.09 or 0), 2.2, dt)
 	air.Density = now.density
-	now.exposure = View.ease(now.exposure, look[10] + (monster and 0.6 or 0), 4, dt)
+	now.exposure = View.ease(now.exposure, look.exposure + (monster and 0.6 or 0), 4, dt)
 	Lighting.ExposureCompensation = now.exposure
 
-	sky.CFrame = CFrame.new(camera.CFrame.Position + camera.CFrame.LookVector * Vector3.new(16, 0, 16) + Vector3.new(-14, 24, -6))
-	snow.Enabled = id == "Yeti"
-	snow.Rate = whiteout and 1100 or 420
-	mist.Enabled = id == "Mothman" or id == "Bigfoot"
+	snow.Enabled, mist.Enabled = (look.snow or 0) > 0, (look.mist or 0) > 0
+	snow.Rate = whiteout and 1100 or 330 * (look.snow or 0)
+	mist.Rate = 9 * (look.mist or 0)
 
 	nightEye.Enabled = monster
 	if monster then

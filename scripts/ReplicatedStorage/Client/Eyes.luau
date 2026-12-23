@@ -2,17 +2,15 @@
 -- behind, the dead watch the living, and cutscenes take over for a while.
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local View = require(script.Parent.View)
-local Bodies = require(script.Parent.Bodies)
+local Film = require(script.Parent.Film)
 local player = View.player
 
 local Eyes = { shake = 0, watching = nil }
 local mode = ""
 local watchIndex = 1
 local deadAt = nil
-local puppet = nil
 local studio = RunService:IsStudio()
 
 local function settings()
@@ -71,101 +69,10 @@ function Eyes.next()
 	watchIndex += 1
 end
 
-local function ease(t)
-	t = math.clamp(t, 0, 1)
-	return t * t * (3 - 2 * t)
-end
-
--- A copy of the monster, posed for the last shot.
-local function makePuppet(map)
-	if puppet then
-		return
-	end
-	puppet = ReplicatedStorage.Cryptids[View.State:GetAttribute("Cryptid")]:Clone()
-	puppet.Name = "Puppet"
-	puppet.Hull:Destroy()
-	puppet.HumanoidRootPart.Anchored = true
-	puppet:SetAttribute("Pose", "Loom")
-	puppet.Parent = map
-	Bodies.extra[puppet] = true
-end
-
--- Where the cutscene is: shot number, 0-1 progress through it, seconds left.
-function Eyes.shot()
-	local info = View.info()
-	if not info then
-		return nil
-	end
-	local t = View.Config.cutsceneSeconds(View.State:GetAttribute("Cryptid")) - View.left()
-	for i, shot in info.Shots do
-		if t < shot.Seconds then
-			return i, t / shot.Seconds, shot
-		end
-		t -= shot.Seconds
-	end
-	return 0, t / 3, nil -- the title card
-end
-
-local function cutscene()
-	local camera, map = workspace.CurrentCamera, View.map()
-	local scene = map and map:FindFirstChild("Cutscene")
-	if not scene then
-		return
-	end
-	local i, p, shot = Eyes.shot()
-	if not shot then
-		return
-	end
-	local from, to = scene:FindFirstChild(shot.Cam), scene:FindFirstChild(shot.To)
-	local stand = scene:FindFirstChild("Monster")
-	if not (from and to and stand) then
-		return
-	end
-	if shot.Event ~= "Fall" then
-		local sway = CFrame.Angles(math.sin(os.clock() * 0.7) * 0.004, math.cos(os.clock() * 0.5) * 0.005, 0)
-		camera.CFrame = from.CFrame:Lerp(to.CFrame, ease(p)) * sway
-		return
-	end
-
-	-- The last shot: someone is walking home, trips, and looks up.
-	makePuppet(map)
-	local walk = ease(p / 0.55)
-	local eye = from.CFrame:Lerp(to.CFrame, walk)
-	local ground = stand.Position
-	local flat = Vector3.new(to.Position.X, ground.Y, to.Position.Z)
-	local away = (ground - flat).Unit
-	local close = math.clamp((p - 0.62) / 0.38, 0, 1)
-	local gap = 26 - 18 * close * close
-	if puppet then
-		local hum = puppet:FindFirstChildOfClass("Humanoid")
-		local height = hum.HipHeight + puppet.HumanoidRootPart.Size.Y / 2
-		local at = flat + away * gap + Vector3.new(0, height, 0)
-		puppet:PivotTo(CFrame.lookAt(at, Vector3.new(to.Position.X, at.Y, to.Position.Z)))
-	end
-	if View.role() == "Cryptid" then
-		-- Its own view: coming out of the dark towards them.
-		local at = flat + away * (34 - 28 * ease(p)) + Vector3.new(math.sin(p * 24) * 0.25, 6.5 + math.abs(math.sin(p * 24)) * 0.3, 0)
-		camera.CFrame = CFrame.lookAt(at, flat + Vector3.new(0, 2.5, 0))
-		if puppet then
-			puppet:PivotTo(CFrame.new(0, -400, 0))
-		end
-		return
-	end
-	local bob = CFrame.new(math.sin(p * 30) * 0.12, math.abs(math.sin(p * 30)) * 0.2, 0) * CFrame.Angles(0, 0, math.sin(p * 30) * 0.012)
-	local fall = ease((p - 0.55) / 0.09)
-	local lying = CFrame.lookAt(flat + Vector3.new(0, 1.3, 0), flat + away * gap + Vector3.new(0, 4.6, 0)) * CFrame.Angles(0, 0, math.rad(38))
-	camera.CFrame = (eye * (fall > 0 and CFrame.identity or bob)):Lerp(lying, fall)
-end
-
 function Eyes.step(dt)
 	local phase, role, alive = View.phase(), View.role(), View.alive()
 	local camera, char = workspace.CurrentCamera, View.char()
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	if phase ~= "Cutscene" and puppet then
-		Bodies.extra[puppet] = nil
-		puppet:Destroy()
-		puppet = nil
-	end
 	if alive or not role then
 		deadAt = nil
 	elseif not deadAt then
@@ -175,7 +82,8 @@ function Eyes.step(dt)
 
 	if phase == "Cutscene" then
 		setMode("Cutscene")
-		cutscene()
+		Film.camera(dt)
+		Eyes.shake, Film.shake = math.max(Eyes.shake, Film.shake), 0
 	elseif phase == "Roll" and Eyes.direct then
 		setMode("Roll")
 		Eyes.direct(camera) -- see Roll

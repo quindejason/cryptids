@@ -6,7 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local View = require(script.Parent.View)
-local Library = require(ReplicatedStorage.Shared:WaitForChild("Audio"))
+local Library = require(script.Parent.Parent.Shared:WaitForChild("Audio"))
 
 -- hush: 1 silences the world for this frame. muffle: 1 is like hands over your ears.
 local Sounds = { hush = 0, muffle = 0 }

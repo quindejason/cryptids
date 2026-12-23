@@ -249,6 +249,7 @@ function Herd.stares(model)
 end
 
 local function show(goat, model, dt, stare)
+	goat.side = model:GetAttribute("Side") or goat.side
 	goat:update(dt, model.PrimaryPart.CFrame, { dead = model:GetAttribute("Dead"), stare = model:GetAttribute("LookAt") or stare, graze = model:GetAttribute("Graze") })
 	for name, bone in goat.bones do
 		local back = goat.back[name]

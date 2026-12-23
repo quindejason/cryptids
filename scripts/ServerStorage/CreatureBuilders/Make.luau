@@ -175,6 +175,27 @@ function Make.renew(id)
 	return Make.settle(rig)
 end
 
+-- Where the eyes are, seen from the middle of the head, in the finished size (see Client/Glint). Read
+-- off the finished heads with rays.
+local Eyes = {
+	Chupacabra = { Vector3.new(-0.31, -0.205, -1.19), Vector3.new(0.29, -0.205, -1.19), "Skull" },
+	Bigfoot = { Vector3.new(-0.36, 0.128, -0.5), Vector3.new(0.295, 0.128, -0.5) },
+	Yeti = { Vector3.new(-0.21, 0.366, -0.62), Vector3.new(0.18, 0.366, -0.62) },
+}
+function Make.eyes(body, id)
+	local set = Eyes[id]
+	if not set then
+		return
+	end
+	local head = body.Head
+	local on = set[3] and head:FindFirstChild(set[3], true) or head
+	for i, name in { "LeftEye", "RightEye" } do
+		local eye = on:FindFirstChild(name) or Instance.new("Attachment")
+		eye.Name, eye.Parent = name, on
+		eye.WorldPosition = head.CFrame * set[i]
+	end
+end
+
 -- The copy the game uses: the right size, only the parts it needs, and one simple hull that
 -- bumps into walls while the detailed body does not.
 function Make.body(id)
@@ -256,6 +277,7 @@ function Make.body(id)
 		folder[id]:Destroy()
 	end
 	body.Name = id
+	Make.eyes(body, id)
 	body.Parent = folder
 	return body
 end

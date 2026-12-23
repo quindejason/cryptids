@@ -5,6 +5,7 @@
 local AssetService = game:GetService("AssetService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Extras = require(script.Parent.Extras)
+local Paint = require(script.Parent.Paint)
 local V3 = Vector3.new
 
 local Goats = {}
@@ -20,6 +21,9 @@ Goats.Kinds = {
 		belly = -0.72, earAt = function(p)
 			return p.Y > 1.25 and p.Y < 1.63 and p.Z > -1.55 and 1 or 0
 		end,
+		-- eyes and knees in game size, on the surface; fade is how much of the colour stays (see Goats.paint)
+		eye = V3(0.262, 1.112, -1.405), lid = V3(58, 52, 50), knee = V3(0.215, -0.91, -1.07), kneeColor = V3(40, 33, 29), fade = 0.8,
+		picture = "rbxassetid://77717959288118",
 	},
 	Brown = {
 		source = "RawGoat2", scale = 0.94,
@@ -29,6 +33,8 @@ Goats.Kinds = {
 		belly = -0.72, earAt = function(p)
 			return p.Y > 0.45 and p.Y < 1.12 and 1 or 0
 		end,
+		eye = V3(0.3, 0.94, -1.183), lid = V3(62, 40, 28), knee = V3(0.25, -0.945, -0.75), kneeColor = V3(112, 92, 74), fade = 0.62,
+		picture = "rbxassetid://102586228458618",
 	},
 }
 
@@ -119,6 +125,122 @@ function Goats.mesh(id)
 	return mesh, part
 end
 
+-- Calls fn(place on the body, byte in the picture) once for every dot of the picture that is
+-- painted on the animal within reach of a place.
+local function dots(mesh, k, N, at, reach, fn)
+	local done, clock = buffer.create(N * N), os.clock()
+	for n, face in mesh:GetFaces() do
+		local vs, us = mesh:GetFaceVertices(face), mesh:GetFaceUVs(face)
+		local p, near = {}, false
+		for i, v in vs do
+			p[i] = mesh:GetPosition(v) * k
+			near = near or (p[i] - at).Magnitude < reach
+		end
+		local a, b, c = mesh:GetUV(us[1]) * N, mesh:GetUV(us[2]) * N, mesh:GetUV(us[3]) * N
+		local area = (b.X - a.X) * (c.Y - a.Y) - (c.X - a.X) * (b.Y - a.Y)
+		if not near or math.abs(area) < 1e-6 then
+			continue
+		end
+		for y = math.max(0, math.floor(math.min(a.Y, b.Y, c.Y)) - 1), math.min(N - 1, math.ceil(math.max(a.Y, b.Y, c.Y)) + 1) do
+			for x = math.max(0, math.floor(math.min(a.X, b.X, c.X)) - 1), math.min(N - 1, math.ceil(math.max(a.X, b.X, c.X)) + 1) do
+				local qx, qy = x + 0.5, y + 0.5
+				local wb = ((qx - a.X) * (c.Y - a.Y) - (c.X - a.X) * (qy - a.Y)) / area
+				local wc = ((b.X - a.X) * (qy - a.Y) - (qx - a.X) * (b.Y - a.Y)) / area
+				local wa = 1 - wb - wc
+				local i = y * N + x
+				if wa > -0.08 and wb > -0.08 and wc > -0.08 and buffer.readu8(done, i) == 0 then
+					buffer.writeu8(done, i, 1)
+					fn(p[1] * wa + p[2] * wb + p[3] * wc, i * 4)
+				end
+			end
+		end
+		if n % 40 == 0 and os.clock() - clock > 0.12 then
+			task.wait()
+			clock = os.clock()
+		end
+	end
+end
+
+-- From a clean toy to an animal that lives outside: the colours fade, dust sits on the legs and
+-- the belly, hairs show, the bright knees go, and the eyes become real ones, amber with a pupil
+-- that lies flat. Returns the id of the new picture, for picture in Goats.Kinds.
+function Goats.paint(id)
+	local o = Goats.Kinds[id]
+	local body = ReplicatedStorage.Goats[id].Body
+	local source = (game.ServerStorage.CreatureSources:FindFirstChild(o.source) or workspace[o.source]):FindFirstChildWhichIsA("MeshPart", true)
+	local mesh = AssetService:CreateEditableMeshAsync(body.MeshContent)
+	local k = body.Size / body.MeshSize
+	local N = 2048 -- twice the generated picture, so that the eyes stand up to a close look
+	local px = Paint.load(source.TextureContent, N)
+	local function get(i)
+		return V3(buffer.readu8(px, i), buffer.readu8(px, i + 1), buffer.readu8(px, i + 2))
+	end
+	local function set(i, c)
+		buffer.writeu8(px, i, math.clamp(c.X, 0, 255))
+		buffer.writeu8(px, i + 1, math.clamp(c.Y, 0, 255))
+		buffer.writeu8(px, i + 2, math.clamp(c.Z, 0, 255))
+	end
+	local noise = math.noise
+	for i = 0, N * N - 1 do
+		local c = get(i * 4)
+		local l = c:Dot(V3(0.3, 0.59, 0.11))
+		set(i * 4, (V3(l, l, l * 0.97):Lerp(c, o.fade)) * V3(0.9, 0.87, 0.82))
+		if i % 262144 == 0 then
+			task.wait()
+		end
+	end
+	dots(mesh, k, N, Vector3.zero, 9, function(p, i)
+		local c = get(i)
+		local l = c:Dot(V3(0.3, 0.59, 0.11)) / 255
+		local blot = noise(p.X * 2.6, p.Y * 2.6, p.Z * 2.6 + 4) + 0.5 * noise(p.X * 7, p.Y * 7, p.Z * 7 + 1)
+		local hair = noise(p.X * 34, p.Y * 11, p.Z * 34) * 0.7 + noise(p.X * 70, p.Y * 26, p.Z * 70 + 5) * 0.5
+		local dust = smooth(0.1, -1.35, p.Y) * 0.62 + math.max(0, blot) * 0.5
+		if p.Y < -0.3 then
+			dust += 0.12
+		end
+		c = c:Lerp(V3(126, 100, 72) * (0.3 + l * 0.75), math.clamp(dust, 0, 0.8))
+		set(i, c * (1 + hair * 0.22) * (1 + math.min(0, blot) * 0.3))
+	end)
+	for s = -1, 1, 2 do
+		if o.knee then
+			local at = side(o.knee, s)
+			dots(mesh, k, N, at, 0.3, function(p, i)
+				local c = get(i)
+				local bright = math.clamp((c.X - c.Z - 8) / 26, 0, 1) * (1 - smooth(0.13, 0.2, (p - at).Magnitude))
+				set(i, c:Lerp(o.kneeColor, bright))
+			end)
+		end
+		local at = side(o.eye, s)
+		local out = (V3(s * 0.8, 0.12, -0.55)).Unit
+		local up = (V3(0, 1, 0) - out * out.Y).Unit
+		local along = up:Cross(out)
+		dots(mesh, k, N, at, 0.34, function(p, i)
+			local d = p - at
+			local u, v = d:Dot(along), d:Dot(up)
+			local r = math.sqrt(u * u + v * v)
+			if d:Dot(out) < -0.13 or r > 0.15 then
+				return
+			end
+			local color, cover
+			if math.abs(v) < 0.0125 and math.abs(u) < 0.034 then
+				color, cover = V3(7, 6, 6), 1
+			elseif r < 0.05 then
+				color, cover = V3(142, 92, 34):Lerp(V3(58, 34, 14), smooth(0.02, 0.05, r)), 1
+			elseif r < 0.068 then
+				color, cover = V3(16, 12, 11), 1
+			else -- the lids take the place of the white
+				color, cover = o.lid:Lerp(o.lid * 1.45, smooth(0.068, 0.12, r)), 1 - smooth(0.112, 0.15, r)
+			end
+			if (V3(u, v, 0) - V3(-0.014, 0.022, 0)).Magnitude < 0.0085 then
+				color = V3(214, 214, 210)
+			end
+			set(i, get(i):Lerp(color, cover))
+		end)
+	end
+	mesh:Destroy()
+	return Paint.save(px, N, id .. " goat coat")
+end
+
 -- The bones as objects in the body, so they can be moved.
 function Goats.bones(body, mesh)
 	local made = {}
@@ -154,14 +276,18 @@ function Goats.build(id)
 	body.Name = "Body"
 	body.CanCollide, body.CanQuery, body.CanTouch, body.Massless = false, false, false, true
 	body.Material = Enum.Material.Fabric
-	local coat = Instance.new("SurfaceAppearance")
-	coat.ColorMapContent = source.TextureContent
-	coat.RoughnessMapContent = Content.fromUri(Extras.Matte)
-	coat.Parent = body
+	-- a plain picture instead of a SurfaceAppearance: nothing that has to be baked, so it can't fail to load
+	body.TextureContent = o.picture and Content.fromUri(o.picture) or source.TextureContent
 	local weld = Instance.new("Weld")
 	weld.Part0, weld.Part1, weld.Parent = root, body, body
 	body.Parent = model
 	Goats.bones(body, mesh)
+	for s, name in { [-1] = "LeftEye", [1] = "RightEye" } do -- where they shine in the light of a lamp
+		local eye = Instance.new("Attachment")
+		eye.Name = name
+		eye.Parent = body.Body.Neck.Head
+		eye.WorldPosition = body.CFrame * side(o.eye, s)
+	end
 	local hum = Instance.new("Humanoid")
 	hum.RequiresNeck, hum.BreakJointsOnDeath, hum.AutoRotate = false, false, true
 	hum.HipHeight = size.Y / 2 - root.Size.Y / 2

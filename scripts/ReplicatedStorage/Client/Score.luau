@@ -3,6 +3,7 @@
 local CollectionService = game:GetService("CollectionService")
 local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
+local Film = require(script.Parent.Film)
 local Herd = require(script.Parent.Herd)
 local Sounds = require(script.Parent.Sounds)
 local State = View.State
@@ -263,7 +264,16 @@ function Score.step(dt)
 	if phase == "Roll" then
 		return -- the corridor makes its own sounds
 	end
-	local inMap = Beds[id] and (phase == "Cutscene" or phase == "Results" or View.hunting())
+	if phase == "Cutscene" and Beds[id] then -- the film says what is heard, and when it is silent
+		for name, volume in Beds[id] do
+			Sounds.loop(name, volume * Film.bed, { story = Music[name], rate = 9, speed = 1 })
+		end
+		for name, volume in Film.loops do
+			Sounds.loop("Film" .. name, volume, { name = name, story = true, rate = 9 })
+		end
+		return
+	end
+	local inMap = Beds[id] and (phase == "Results" or View.hunting())
 	local where = inMap and id or "Lobby"
 	local storm = where == "Yeti" and State:GetAttribute("WhiteoutUntil") > workspace:GetServerTimeNow()
 	for name, volume in Beds[where] do
@@ -279,9 +289,7 @@ function Score.step(dt)
 		map = nil
 		room()
 	end
-	if phase == "Cutscene" then
-		Sounds.loop("Dread", 0.55, { story = true, rate = 1.2 })
-	elseif phase == "Hunt" then
+	if phase == "Hunt" then
 		tension(eye)
 		local me = View.char()
 		if me and me:GetAttribute("BeingKilled") then

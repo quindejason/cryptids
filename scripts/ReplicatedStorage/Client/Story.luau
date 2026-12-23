@@ -3,6 +3,7 @@
 local Players = game:GetService("Players")
 local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
+local Film = require(script.Parent.Film)
 local Roll = require(script.Parent.Roll)
 local Sounds = require(script.Parent.Sounds)
 local State, Config, Art = View.State, View.Config, View.Art
@@ -27,7 +28,7 @@ local function line(size, height, color)
 end
 local small, big, under, last = line(22, 30), line(66, 84), line(24, 70), line(19, 30)
 local rule = View.frame(middle, { AnchorPoint = Middle, BackgroundColor3 = View.Red, ZIndex = 4 })
-local caption = View.text(gui, 27, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.9425), Size = UDim2.fromScale(0.86, 0.08), TextTransparency = 1, ZIndex = 3 })
+local caption = View.text(gui, 27, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.9425), Size = UDim2.fromScale(0.86, 0.08), TextTransparency = 1, RichText = true, ZIndex = 3 })
 
 local function say(label, text, alpha, color)
 	label.Text = text
@@ -43,6 +44,42 @@ end
 local function slash(alpha, size, y)
 	claws.ImageTransparency = 1 - math.clamp(alpha, 0, 1)
 	claws.Size, claws.Position = UDim2.fromOffset(size, size), UDim2.new(0.5, 0, 0.5, y or 0)
+end
+
+-- The title after the film: one label per letter, so that they can drift apart
+local title = View.frame(middle, { AnchorPoint = Middle, Position = UDim2.new(0.5, 0, 0.5, -24), Size = UDim2.fromOffset(1000, 140), Visible = false, ZIndex = 4 })
+local letters, spelled = {}, nil
+local TITLE_AT = 0.55 -- black and silent until then
+local function card(t, info)
+	if spelled ~= info.Name then
+		spelled = info.Name
+		title:ClearAllChildren()
+		table.clear(letters)
+		for i, c in string.split(string.upper(info.Name), "") do
+			letters[i] = View.text(title, 108, { AnchorPoint = Middle, Size = UDim2.fromOffset(120, 140), Text = c, ZIndex = 4 })
+		end
+	end
+	if t > TITLE_AT and not Story.named then
+		Story.named = true
+		Sounds.hit("Boom", 0.95, { speed = 0.66 })
+		Sounds.hit("HorrorHit", 0.5, { take = 2, speed = 0.72 })
+	end
+	local s = t - TITLE_AT
+	local out = math.clamp((Config.Title - t) / 0.45, 0, 1)
+	title.Visible = s > 0
+	for i, l in letters do
+		l.Position = UDim2.new(0.5, (i - (#letters + 1) / 2) * (61 + 9 * (1 - math.exp(-math.max(0, s) * 0.55))), 0.5, 0)
+		l.TextTransparency = 1 - out
+	end
+	small.Position, under.Position = UDim2.new(0.5, 0, 0.5, -112), UDim2.new(0.5, 0, 0.5, 76)
+	say(small, tostring(info.Year), math.min((s - 0.5) / 0.25, out), View.Red)
+	draw(math.min((s - 0.6) / 0.2, out), 460 * (1 - (1 - math.clamp((s - 0.6) / 1.2, 0, 1)) ^ 4), 44)
+	local typed = math.clamp(math.floor((s - 0.8) * 30), 0, #info.Place)
+	if typed ~= Story.typed and typed > 0 then
+		Sounds.play("Type", 0.22)
+	end
+	Story.typed = typed
+	say(under, string.sub(info.Place, 1, typed), out, View.Bone)
 end
 
 -- The pick: a name typed on a scrap of paper
@@ -161,7 +198,7 @@ local function slam(t)
 	return 1 + 0.9 * math.max(0, 1 - t / 0.13) ^ 2
 end
 
-local veilNow, boxNow, lastPhase = 1, 0, ""
+local veilNow, boxNow, lastPhase, lastTick = 1, 0, "", nil
 local startFade = os.clock()
 
 function Story.step(dt)
@@ -174,14 +211,14 @@ function Story.step(dt)
 	end
 	big.TextSize = 66
 	small.Position, big.Position, under.Position, last.Position = UDim2.new(0.5, 0, 0.5, -92), UDim2.new(0.5, 0, 0.5, -20), UDim2.new(0.5, 0, 0.5, 56), UDim2.new(0.5, 0, 0.5, 112)
-	stamp.Visible, scrap.Visible, report.Visible, verdict.Visible = false, false, false, false
+	stamp.Visible, scrap.Visible, report.Visible, verdict.Visible, title.Visible = false, false, false, false, false
 	if file then
 		file.Visible = false
 	end
 	rule.BackgroundTransparency, claws.ImageTransparency = 1, 1
 	if phase ~= lastPhase then
 		if phase == "Pick" then
-			Sounds.play("LowHit", 0.7)
+			Sounds.hit("LowHit", 0.7, { take = 1 })
 			Sounds.play("Whisper", 0.4)
 			table.clear(roster)
 			rosterFor = nil
@@ -211,9 +248,9 @@ function Story.step(dt)
 			local mine = State:GetAttribute("MonsterUserId") == View.player.UserId
 			if not Story.clawed then
 				Story.clawed = true
-				Sounds.play("Breaker", 1, 0.6)
-				Sounds.play("HorrorHit", 0.7)
-				Sounds.play("Flesh", 0.6, 1.1)
+				Sounds.hit("Breaker", 1, { speed = 0.6 })
+				Sounds.hit("HorrorHit", 0.7)
+				Sounds.hit("Flesh", 0.6, { speed = 1.1 })
 			end
 			scrapName.Text, scrapName.TextColor3 = State:GetAttribute("MonsterName"), View.InkRed
 			slash((t - Roll.PickedAt) / 0.08, 330 * slam(t - Roll.PickedAt), -8)
@@ -258,38 +295,15 @@ function Story.step(dt)
 			end
 		end
 	elseif phase == "Cutscene" and info then
-		box = 0.115
-		local number, p, shot = Eyes.shot()
-		if number ~= Story.shot then
-			Story.shot = number
-			Sounds.play("LowHit", shot and 0.45 or 0.9, shot and 1 or 0.7)
-			if not shot then
-				Sounds.play("HorrorHit", 0.6, 0.85)
-				Sounds.play("Boom", 0.6, 0.7)
-			end
-		end
-		if shot then
-			local t = p * shot.Seconds
-			say(caption, shot.Text, fade(t - 0.3, shot.Seconds - 0.3), View.Bone)
-			goal = 1 - math.min(1, t / 0.6, (shot.Seconds - t) / 0.35)
-			if shot.Event == "Fall" and not Story.fell and p > 0.55 then
-				Story.fell = true
-				Eyes.shake = 1
-				Sounds.play("BodyFall", 0.8)
-				Sounds.play("BreathIn", 0.7)
-				task.delay(0.9, Sounds.play, State:GetAttribute("Cryptid") .. "Roar", 0.9)
-				task.delay(1.5, Sounds.play, "Screech", 0.5)
-			end
-		else
+		box, boxNow = 0.115, 0.115
+		if Film.title then
 			goal = 1
-			local t = p * 3
-			local a = fade(t, 2.9)
-			big.TextSize = 92
-			small.Position, under.Position = UDim2.new(0.5, 0, 0.5, -96), UDim2.new(0.5, 0, 0.5, 66)
-			say(small, tostring(info.Year), a, View.Red)
-			say(big, string.upper(info.Name), a, View.Bone)
-			draw(a, 420 * easeOut(t / 1.4), 38)
-			say(under, string.sub(info.Place, 1, math.floor(t * 26)), a, View.Bone)
+			card(Film.title, info)
+		else
+			goal = Film.black
+			Story.named = false
+			caption.TextSize = math.clamp(gui.AbsoluteSize.Y * 0.037, 15, 48)
+			say(caption, (string.gsub(string.gsub(Film.words, "<red>", '<font color="rgb(214,58,46)">'), "</red>", "</font>")), Film.alpha, View.Bone)
 		end
 	elseif phase == "HeadStart" and role == "Cryptid" then
 		goal = 0.88
@@ -305,8 +319,8 @@ function Story.step(dt)
 			goal = 0.96
 			if not Story.diedAt then
 				Story.diedAt = os.clock()
-				Sounds.play("Boom", 0.9, 0.7)
-				Sounds.play("HorrorHit", 0.6, 0.7)
+				Sounds.hit("Boom", 0.9, { speed = 0.7 })
+				Sounds.hit("HorrorHit", 0.6, { speed = 0.7 })
 			end
 			local t = os.clock() - Story.diedAt
 			slash(t / 0.08, 560 * slam(t))
@@ -363,10 +377,6 @@ function Story.step(dt)
 			Story.diedAt = nil
 		end
 	end
-	if phase ~= "Cutscene" then
-		Story.fell, Story.shot = false, nil
-	end
-
 	-- Cuts are instant going dark, and soft coming back.
 	if phase == "Cutscene" or phase == "Roll" then
 		veilNow = math.clamp(goal, 0, 1)

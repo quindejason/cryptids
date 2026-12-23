@@ -502,6 +502,8 @@ function Motion:update(dt)
 	self:set("Waist", ang(wx, wy, wz))
 	self:watch(dt, flat)
 	local hx, hy, hz = layer("Head", { self.look.X, self.look.Y, self.look.Z })
+	self.told = ease(self.told or 0, char:GetAttribute("LookAt") and 1 or 0, 14, dt)
+	hx, hy = mix(hx, self.look.X, self.told), mix(hy, self.look.Y, self.told) -- in a film it looks where it is told, whatever the pose
 	local steady = ang(hx - run * 2 * beat * two, hy, hz + self.bank * 0.3)
 	local loose = layer("HeadLoose", { spec.headLoose or 0.12, 0, 0 })
 	local nod = self.D.UpperTorso.Rotation:Inverse() * steady:Lerp(self.D.UpperTorso.Rotation, clamp(loose, 0, 1))

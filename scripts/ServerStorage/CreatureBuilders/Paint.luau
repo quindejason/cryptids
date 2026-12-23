@@ -26,6 +26,8 @@ local function load(content, size)
 	return pixels
 end
 
+Paint.load = load
+
 local function save(pixels, size, name)
 	local img = AssetService:CreateEditableImage({ Size = Vector2.new(size, size) })
 	img:WritePixelsBuffer(Vector2.zero, img.Size, pixels)

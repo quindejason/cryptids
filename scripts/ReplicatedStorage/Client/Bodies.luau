@@ -104,6 +104,17 @@ local function stepMonster(char, list, dt)
 	m:update(dt)
 end
 
+-- Everybody who is not ground to stand on.
+function Bodies.crowd()
+	local list = View.actors()
+	for body in Bodies.extra do
+		if body:IsDescendantOf(workspace) then
+			table.insert(list, body)
+		end
+	end
+	return list
+end
+
 -- For the films: a body that is suddenly somewhere else, and one body moved on its own, so
 -- that somebody who walks into a shot is already walking when it starts.
 function Bodies.cut(char)
@@ -111,7 +122,7 @@ function Bodies.cut(char)
 	m:cut()
 end
 function Bodies.one(char, dt)
-	stepMonster(char, nil, dt)
+	stepMonster(char, Bodies.crowd(), dt)
 end
 
 ---------------------------------------------------------------- people
@@ -231,12 +242,7 @@ end
 ---------------------------------------------------------------- every frame
 -- Runs before physics, just after animations have been worked out.
 function Bodies.step(dt)
-	local list = View.actors()
-	for body in Bodies.extra do
-		if body:IsDescendantOf(workspace) then
-			table.insert(list, body)
-		end
-	end
+	local list = Bodies.crowd()
 	table.clear(held)
 	local seen = {}
 	for _, char in list do

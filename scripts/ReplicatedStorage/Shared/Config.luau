@@ -26,6 +26,9 @@ if RunService:IsStudio() then
 	Config.Times.Results = 8
 end
 
+-- After the opening film: the card with the year and the name.
+Config.Title = 3.4
+
 Config.Survivor = {
 	Walk = 10,
 	Sprint = 17,
@@ -68,11 +71,7 @@ Config.Cryptids = {
 		Case = "A drought, and something is draining the herd.",
 		Win = "The sun came up over the ranch. The village lived.",
 		Lose = "By morning, the well was dry and the ranch was silent.",
-		Shots = {
-			{ Cam = "1", To = "2", Seconds = 5, Text = "No rain for two hundred days." },
-			{ Cam = "3", To = "4", Seconds = 4, Text = "Then the goats went quiet." },
-			{ Cam = "5", To = "6", Seconds = 5, Text = "", Event = "Fall" },
-		},
+		Film = 20,
 	},
 	Mothman = {
 		Name = "Mothman",
@@ -88,11 +87,7 @@ Config.Cryptids = {
 		Case = "The bridge is going to fall, and nobody will listen.",
 		Win = "The bridge fell at midnight. There was no one on it.",
 		Lose = "The bridge fell at midnight.",
-		Shots = {
-			{ Cam = "1", To = "2", Seconds = 5, Text = "They kept calling about red eyes by the river." },
-			{ Cam = "3", To = "4", Seconds = 4, Text = "Nobody checked the bridge." },
-			{ Cam = "5", To = "6", Seconds = 5, Text = "", Event = "Fall" },
-		},
+		Film = 20,
 	},
 	Bigfoot = {
 		Name = "Bigfoot",
@@ -108,11 +103,7 @@ Config.Cryptids = {
 		Case = "A landslide has cut the camp off from the world.",
 		Win = "The road opened at dawn. Nobody ever went back for the tools.",
 		Lose = "The road crew found the camp empty in the spring.",
-		Shots = {
-			{ Cam = "1", To = "2", Seconds = 5, Text = "The tracks were sixteen inches long." },
-			{ Cam = "3", To = "4", Seconds = 4, Text = "The crew laughed about it." },
-			{ Cam = "5", To = "6", Seconds = 5, Text = "", Event = "Fall" },
-		},
+		Film = 20,
 	},
 	Yeti = {
 		Name = "Yeti",
@@ -128,20 +119,13 @@ Config.Cryptids = {
 		Case = "A blizzard is burying the camp, and the fires are dying.",
 		Win = "The plane saw the light. They never flew that pass again.",
 		Lose = "The tents were found cut open from the inside.",
-		Shots = {
-			{ Cam = "1", To = "2", Seconds = 5, Text = "Day nine of the storm." },
-			{ Cam = "3", To = "4", Seconds = 4, Text = "Something has been walking around the tents." },
-			{ Cam = "5", To = "6", Seconds = 5, Text = "", Event = "Fall" },
-		},
+		Film = 20,
 	},
 }
 
+-- Film = how many seconds the shots in Client/Films take together.
 function Config.cutsceneSeconds(id)
-	local total = 3 -- the title card at the end
-	for _, shot in Config.Cryptids[id].Shots do
-		total += shot.Seconds
-	end
-	return total
+	return Config.Cryptids[id].Film + Config.Title
 end
 
 return Config

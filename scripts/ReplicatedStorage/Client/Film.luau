@@ -11,7 +11,7 @@
        hand      how unsteady the camera is, 0 = on rails, 1 = in somebody's hand
        roll      degrees it leans, or { from, to }
        cam       instead of all that: function(t, k) -> CFrame, degrees
-       focus     { distance, how deep is sharp, how soft the rest is 0-1 }
+       focus     { distance (or { from, to }, or function(t)), how deep is sharp, how soft the rest is 0-1 }
        look      light and air that differ from the map's own night (names in Night)
        lights    { { at, color, power, range, [angle, look], [shadow = false], [flicker], [shaft] } }
        act       function(t, k): where everybody and everything is, t seconds into the shot
@@ -30,9 +30,11 @@ local ContentProvider = game:GetService("ContentProvider")
 local GuiService = game:GetService("GuiService")
 local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local studio = game:GetService("RunService"):IsStudio()
 local View = require(script.Parent.View)
 local Bodies = require(script.Parent.Bodies)
 local Herd = require(script.Parent.Herd)
+local Glint = require(script.Parent.Glint)
 local Sounds = require(script.Parent.Sounds)
 local Films = script.Parent:WaitForChild("Films")
 
@@ -187,6 +189,10 @@ end
 function Set:look(name, at)
 	self.cast[name].model:SetAttribute("LookAt", at and self.c + at)
 end
+-- How much the eyes of a goat or a cryptid throw the light back, 0-1.
+function Set:shine(name, strength, color)
+	self.cast[name].glint = { strength, color }
+end
 function Set:mark(name, key, value)
 	self.cast[name].model:SetAttribute(key, value)
 end
@@ -200,6 +206,30 @@ end
 function Set:hold(name, who, o)
 	local a = self.cast[name]
 	a.used, a.held = self.frame, { who = self.cast[who], hand = (o and o.hand or "Right") .. "Hand", turn = o and o.turn, hang = o and o.hang, aim = o and o.aim }
+end
+
+-- Where one of the lamps of a thing is and which way it shines, for lights that are not in "Flame".
+function Set:spot(name, attachment)
+	return self.cast[name].model:FindFirstChild(attachment, true).WorldCFrame
+end
+-- How brightly everything on a thing burns that is made of light, 0-1.
+function Set:glow(name, power)
+	local a = self.cast[name]
+	if not a.neon then
+		a.neon = {}
+		for _, d in a.model:GetDescendants() do
+			if d:IsA("BasePart") and d.Material == Enum.Material.Neon then
+				a.neon[d] = d.Color
+			end
+		end
+	end
+	for part, color in a.neon do
+		part.Color = Color3.new(color.R * power, color.G * power, color.B * power)
+	end
+end
+-- Dust or snow from a thing, once. Use it in cues.
+function Set:puff(name, emitter, count)
+	self.cast[name].model:FindFirstChild(emitter, true):Emit(count)
 end
 
 -- Changes something on the map itself, and remembers how it was.
@@ -310,7 +340,7 @@ function Film.ready(id, map)
 	self.params = RaycastParams.new()
 	self.params.RespectCanCollide = true
 	self.lens = View.make("DepthOfFieldEffect", { Name = "FilmFocus", Enabled = false, NearIntensity = 0 }, Lighting)
-	self.shots = require(make)(self)
+	self.shots = require(make)(self, Film)
 	for _, s in self.shots do
 		s.lamps = {}
 		for i, o in s.lights or {} do
@@ -324,6 +354,13 @@ function Film.ready(id, map)
 		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.93), NumberSequenceKeypoint.new(0.8, 0.94), NumberSequenceKeypoint.new(1, 1) }),
 	}, View.make("Part", { Name = "FilmFog", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one }, self.folder))
 	set = self
+	local total = 0
+	for _, s in self.shots do
+		total += s.long
+	end
+	if studio and math.abs(total - View.Config.Cryptids[id].Film) > 0.01 then
+		warn(("The shots of %s take %.2f seconds. Put that in Config.Cryptids.%s.Film."):format(id, total, id))
+	end
 	task.spawn(function()
 		ContentProvider:PreloadAsync({ self.folder })
 	end)
@@ -388,7 +425,7 @@ function Film.move()
 	self.frame += 1
 	if cut then
 		for _, a in self.cast do -- every shot starts from nothing
-			a.held, a.step = nil, 0
+			a.held, a.step, a.glint = nil, 0, nil
 			for _, key in { "Pose", "LookAt", "Dead", "Graze", "Heard", "Gliding" } do
 				a.model:SetAttribute(key, nil)
 			end
@@ -397,6 +434,7 @@ function Film.move()
 	local shot = self.shots[i]
 	if shot and shot.act then
 		if cut then
+			self.params.FilterDescendantsInstances = Bodies.crowd()
 			runUp(self, shot)
 			self.frame += 1
 		end
@@ -413,6 +451,15 @@ function Film.move()
 			if not (cut or a.prop) then -- somebody who turns up in the middle of a shot
 				(a.goat and Herd or Bodies).cut(a.model)
 			end
+		end
+	end
+end
+
+local function eyes(self)
+	for _, a in self.cast do
+		if a.goat or a.beast then
+			local g = a.glint
+			Glint.set(a.model, g and a.used == self.frame and g[1] or 0, g and g[2])
 		end
 	end
 end
@@ -478,6 +525,13 @@ local function shine(self, shot, t, k)
 		elseif o.flicker then
 			power *= o.flicker(t)
 		end
+		if type(at) == "string" then -- the glass of a lamp glows with its flame
+			local glass = self.cast[at].model:FindFirstChild("Glow", true)
+			if glass then
+				local v = clamp(power / 1.2, 0, 1)
+				glass.Color = Color3.new(v, v, v)
+			end
+		end
 		l.part.CFrame = cf
 		l.light.Brightness, l.light.Enabled = power, power > 0.01
 		if l.shaft then
@@ -500,8 +554,10 @@ end
 -- Everything you see and hear of this frame except the bodies.
 function Film.camera(dt)
 	local self = set
-	if not self or self.index == 0 then
-		Film.black = 1
+	if not self or self.index == 0 then -- the map has not arrived: black, and then at least the title
+		local info = View.info()
+		local late = info and Film.clock() - info.Film or 0
+		Film.black, Film.words, Film.bed, Film.title = 1, "", 0, late > 0 and late or nil
 		return
 	end
 	local i, t = shotAt(self, math.max(0, Film.clock()))
@@ -557,11 +613,12 @@ function Film.camera(dt)
 	end
 	camera.CFrame, camera.FieldOfView = cf, fov or 45
 	shine(self, shot, t, k)
+	eyes(self)
 
 	local f = shot.focus
 	self.lens.Enabled = f ~= nil
 	if f then
-		self.lens.FocusDistance, self.lens.InFocusRadius = mix(f[1], k), f[2]
+		self.lens.FocusDistance, self.lens.InFocusRadius = type(f[1]) == "function" and f[1](t) or mix(f[1], k), f[2]
 		self.lens.FarIntensity, self.lens.NearIntensity = f[3] or 0.4, f[4] or 0.3
 	end
 

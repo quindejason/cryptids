@@ -23,9 +23,10 @@ local walkers = {}
 local down = RaycastParams.new()
 down.FilterType = Enum.RaycastFilterType.Exclude
 
-local function quiet()
+-- The corridor and the films make their own steps, except for actors marked Heard.
+local function quiet(char)
 	local phase = View.phase()
-	return phase == "Cutscene" or phase == "Roll"
+	return (phase == "Cutscene" or phase == "Roll") and not (char and char:GetAttribute("Heard"))
 end
 
 -- What is under a spot, and how it changes the step. Stone and metal are the same feet on something harder.
@@ -57,7 +58,7 @@ end
 function Bodies.onStep(char, foot, position, speed)
 	local root, weight = char.PrimaryPart, Weight[char:GetAttribute("CryptidId")]
 	local distance = (position - workspace.CurrentCamera.CFrame.Position).Magnitude
-	if quiet() or not weight or distance > weight[3] then
+	if quiet(char) or not weight or distance > weight[3] then
 		return
 	end
 	local mine = char == View.char()
@@ -75,7 +76,7 @@ function Bodies.onStep(char, foot, position, speed)
 end
 
 function Bodies.onFlap(char)
-	if not quiet() then
+	if not quiet(char) then
 		Sounds.at("Flap", char.PrimaryPart, char == View.char() and 0.5 or 1, 130, math.random(62, 74) / 100)
 	end
 end
