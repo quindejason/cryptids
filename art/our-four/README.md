@@ -1,0 +1,12 @@
+# Reference sheets for our four
+
+**Reference, sent by Brady on 23 Dec 2026** as the look for Brady's four monsters, made with an image generator. Match them when modelling. Small changes we suggest (less fresh blood, for example) are under "Model" on each page in `../../plan/our-four/`. Brady hasn't answered those yet.
+
+| Picture | Shows | Page |
+|---|---|---|
+| `wendigo-sheet.png` | Front, side, back | [Wendigo](../../plan/our-four/1-wendigo.md) |
+| `el-silbon-sheet.png` | Front, side, back | [El Silbón](../../plan/our-four/2-el-silbon.md) |
+| `krampus-sheet.png` | Front, side, back | [Krampus](../../plan/our-four/3-krampus.md) |
+| `loch-ness-monster-sheet.png` | Side, front, three-quarter. No back or top view. | [Loch Ness Monster](../../plan/our-four/4-loch-ness-monster.md) |
+
+Brady on the Wendigo: *"i want wendigo to be the classically portrayed one with antlers and creepy and stuff"*.
