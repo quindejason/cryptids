@@ -15,3 +15,10 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Recorded as decided:** those points, in `GAME_GUIDE.md`, and the horror mood and place-and-year maps, in `ART_DIRECTION.md`.
 - **Proposed, not confirmed:** The Archive story, the round steps, four first cases and the details of the chupacabra map.
 - **Untested:** everything. Nothing has been built.
+
+### 2026-12-23 03:00 ET | quindejason's Claude
+**quindejason answered the first design questions.**
+- **Decided:** the cryptid can only be stunned; it kills players it catches; "upwards of 10" players; every cryptid equally likely; realistic, scary and dark with flashlights; a cutscene at the start of each night.
+- **Dropped:** the proposal that caught players are dragged to a lair and rescued.
+- **New proposals, not confirmed:** a stun during the kill saves the player, flashlight beams give players away, and the chupacabra cutscene.
+- **Untested:** everything. Nothing has been built.

@@ -1,6 +1,6 @@
 # Current state
 
-**As of 2026-12-23 02:57 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
+**As of 2026-12-23 03:00 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
 
 ## What exists
 - This repo, with its guide, index and notes.
@@ -8,12 +8,12 @@
 - No game yet: no place file, scripts, models or art.
 
 ## In progress
-The design. The story, round steps, first four cases and chupacabra map in `GAME_GUIDE.md` are Claude's proposals and are waiting for quindejason.
+The design. quindejason has decided the main rules: 10 players, stun only, caught means killed, equal rolls, dark and realistic with flashlights, and a cutscene to start each night. The Archive story, the first four cases and the exact numbers are still Claude's proposals.
 
 ## Next
-1. quindejason accepts or changes the proposals and answers the open questions in `GAME_GUIDE.md`.
-2. quindejason answers the look questions in `ART_DIRECTION.md`.
-3. Build a rough playable round: lobby, random pick, roll, and the chupacabra map with simple shapes.
+1. quindejason says yes to building the chupacabra map first, or changes the plan.
+2. Open a new place in Roblox Studio.
+3. Build a rough playable round with simple shapes: lobby, random pick, roll, scenario, stun, kill, win and lose. Get it fun before adding realistic art and the cutscene.
 
 ## Not tested
 Nothing to test yet.

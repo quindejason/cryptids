@@ -6,6 +6,7 @@
 ## Open
 - [ ] Say yes, no or change to the proposals in `GAME_GUIDE.md`, and answer its open questions (quindejason)
 - [ ] Confirm that it is a Roblox game (quindejason)
+- [ ] Build a rough playable round of the chupacabra map, once quindejason says go
 - [ ] Answer the art questions at the end of `ART_DIRECTION.md` (quindejason)
 
 ## Done

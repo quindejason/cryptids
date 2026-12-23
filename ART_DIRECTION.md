@@ -2,7 +2,7 @@
 
 Read this before making or changing anything a player can see or hear. It is the only home for art preferences, so if a preference isn't here, the next Claude won't know it.
 
-**quindejason decides the look.** So far only the horror mood and the place-and-year idea for maps are decided. Until a topic is filled in, ask, or build a sensible default and say clearly that it is your default.
+**quindejason decides the look.** The mood, the darkness, the flashlights, the opening cutscenes and the place-and-year maps are decided. Until a topic is filled in, ask, or build a sensible default and say clearly that it is your default.
 
 ## How to record a preference
 Do it in the session you hear it. Put it under its topic, newest at the bottom, and replace "Not decided yet":
@@ -14,7 +14,7 @@ Do it in the session you hear it. Put it under its topic, newest at the bottom, 
 - If a topic grows past about 60 lines, move it to `art/<topic>/STYLE.md` and leave a link and a short summary here.
 
 ## Overall look and mood
-- **Horror** (quindejason, 23 Dec 2026): "a sort of horror game". **How:** not decided yet. How scary, and how realistic, are still open (see the questions below).
+- **Realistic and scary horror** (quindejason, 23 Dec 2026): "realistic and scary, like yea should be dark". **How (Claude's proposal, not confirmed):** believable sizes and materials, worn and dirty surfaces, muted colours, no cartoon shapes. Show the cryptid rarely and let sound and shadow do the work.
 
 ## Colours
 _Not decided yet._
@@ -29,10 +29,13 @@ _Not decided yet._
 - **Each cryptid has its own place and year** (quindejason, 23 Dec 2026): "the cryptid decides the map. like for example chupacabra, mexico 1940". **How:** buildings, clothes, tools and vehicles should fit that place and year. The first cases are in `GAME_GUIDE.md`.
 
 ## Lighting, weather and fog
-_Not decided yet._
+- **Dark, with flashlights** (quindejason, 23 Dec 2026): "should be dark and players should use flashlights". **How (Claude's proposal, not confirmed):** the flashlight is the main light, with a few weak lights from the period, such as lanterns, to guide players. Keep faint moonlight so that a player with no flashlight can still make out shapes. Check it on a phone screen.
 
 ## Menus and on-screen text
 _Not decided yet._
+
+## Cutscenes
+- **Every night starts with a cutscene** (quindejason, 23 Dec 2026): "each night starts with a cutscene". **How (Claude's proposal, not confirmed):** about 15 seconds, showing the place, the year and what went wrong. The chupacabra one is described in `GAME_GUIDE.md`.
 
 ## Effects and animation
 _Not decided yet._
@@ -50,9 +53,8 @@ _Not decided yet._
 
 ## Questions for quindejason
 Answers go under the topics above. Then delete the question.
-1. Realistic, stylized, or blocky and simple?
-2. How scary should it be: creepy and quiet, full horror, or more of a fun adventure?
-3. Is there a game, film or picture that already has the feeling you want?
+1. How gory should it be? (Claude suggests little or no blood: shadows, sounds and a cut to black.)
+2. Is there a game, film or picture that already has the feeling you want?
 
 ## Taste shown in another game (background only)
 For the lobby of [fnaf-company](https://github.com/quindejason/fnaf-company/blob/main/ART_DIRECTION.md), quindejason chose a realistic, scary look over a cartoony one: night, thick fog, a few flickering lights, muted colours, and a slow, creepy drone for music. **These are not decisions for Cryptids.** Use them to ask better questions, not to skip asking.

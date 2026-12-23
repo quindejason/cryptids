@@ -16,6 +16,12 @@ A one-against-many horror game. Players wait together in a lobby. One is picked 
 | Choosing the cryptid | The picked player rolls for the cryptid they will play as |
 | Choosing the map | The cryptid decides it. Example: chupacabra, Mexico, 1940 ("or something like that") |
 | How the others win | Each map has its own unique scenario that the rest of the players must solve or fix |
+| Fighting back | "at maximum u can stun them": the cryptid can be stunned, never killed |
+| Getting caught | "the cryptid kills u": no capture and no rescue from a lair |
+| Players | "u can do upwards of 10": plan for 10 in a round, one cryptid against nine |
+| The roll | Every cryptid is equally likely |
+| Light | It is dark, and players use flashlights |
+| Start of a round | "each night starts with a cutscene" |
 
 Dead by Daylight is the reference for the format only. Don't copy its characters, names, maps, powers, art or sounds.
 
@@ -27,15 +33,17 @@ This gives every rule a reason: why players wait together, why one is taken at r
 ## Proposed: how a round goes
 | Step | What happens |
 |---|---|
-| 1. Lobby | Up to 6 players explore the archive. A countdown starts when enough are ready. |
+| 1. Lobby | Up to 10 players explore the archive. A countdown starts when enough are ready. |
 | 2. The pick | The lights go out and one player is gone. Everyone has the same chance at first, and it rises each round a player isn't picked, so nobody waits forever. |
 | 3. The roll | Case files spin past and one opens: the cryptid, the place and the year. Everybody sees it. |
-| 4. Arrival | The others get about 30 seconds to look around before the cryptid is released. |
-| 5. The scenario | Three stages: **find** what is wrong, **fix** it, then **finish** with a tense last event. Item locations change each round. |
-| 6. Getting caught | The cryptid drags a caught player to its lair. Teammates can free them once. The second time, they are out and can spectate. |
-| 7. The end | The others win by finishing the scenario. The cryptid wins by catching everyone, or if time runs out (about 12 minutes). |
+| 4. Cutscene | About 15 seconds, watched together. It shows the place, the year and what went wrong. The cryptid player's version ends through the monster's eyes. After it, the others get about 30 seconds before the cryptid is released. |
+| 5. The scenario | Three stages: **find** what is wrong, **fix** it, then **finish** with a tense last event. Item locations change each round, and the amount of work grows with the number of players. |
+| 6. Getting caught | The kill takes about 2 seconds. A teammate who stuns the cryptid in that time saves the player. Otherwise they are dead for the round and can spectate. |
+| 7. The end | The others win by finishing the scenario. The cryptid wins by killing everyone, or if time runs out (about 12 minutes). |
 
-The others can't kill the cryptid. They can slow or stun it for a moment with things found on the map.
+**Stuns** come from things found on the map. They are scarce and last a few seconds, so they save a life but don't win the round.
+
+**Flashlights** help the others search, but the cryptid can see the beam. Turning it off is safer and leaves you nearly blind.
 
 ## Proposed: the first cases
 Each cryptid has one twist that links how it hunts to what the others have to do.
@@ -43,7 +51,7 @@ Each cryptid has one twist that links how it hunts to what the others have to do
 | Cryptid | Place and year | Scenario | Twist |
 |---|---|---|---|
 | Chupacabra | Ranch village, Mexico, 1940 | A drought, and something is draining the herd. Save the village before sunrise. | It gets stronger by draining goats, so the others must protect the herd as well as themselves. |
-| Mothman | River town, West Virginia, 1966 | The bridge is going to fall. Get the power and radio station working and warn the town in time. | It is drawn to light, and every repair turns more lights on. |
+| Mothman | River town, West Virginia, 1966 | The bridge is going to fall. Get the power and radio station working and warn the town in time. | It is drawn to light: flashlights, and every lamp the repairs turn back on. |
 | Bigfoot | Logging camp, northern California, 1958 | A landslide has cut the camp off. Fix the radio and clear the road. | It hunts by sound, and the machines that clear the road are loud. |
 | Yeti | Climbing camp, Himalayas, 1951 | A blizzard is burying the camp. Keep the fires lit and send up a signal. | It follows footprints in the snow. |
 
@@ -51,6 +59,7 @@ Each cryptid has one twist that links how it hunts to what the others have to do
 
 ### Chupacabra, Mexico, 1940
 - **Place:** a small ranch village in the desert at night, with a church, a windmill, a corral, a dry well and a few houses.
+- **Cutscene:** a rancher walks to the corral with a lantern. The goats have gone quiet, and one is lying drained by the fence. Behind him the windmill crashes down. He turns, the lantern goes out, and the words "Mexico, 1940" appear.
 - **Find:** the windmill that pumps the water has been wrecked. Search the village for its missing parts while the first dead goats turn up.
 - **Fix:** repair the windmill so the trough fills, then lead the surviving goats into the corral, where the chupacabra can't reach them.
 - **Finish:** ring the church bell and hold out until sunrise.
@@ -62,9 +71,8 @@ Each cryptid has one twist that links how it hunts to what the others have to do
 
 ## Open questions for quindejason
 Claude's suggestion is in brackets. When a question is answered, move it to Decided.
-1. Can the others fight back? (Stun the cryptid, never kill it.)
-2. What happens to a player who is caught? (Dragged to the lair, can be rescued once, then out.)
-3. How many players in a round? (6: one cryptid against five.)
-4. Are all cryptids equally likely, or are some rare? (Equal at first. No paid rolls.)
-5. Is The Archive the right story?
-6. Is it a Roblox game? (Assumed.)
+1. Is The Archive the right story? (Yes.)
+2. Are the first four cases right, starting with the chupacabra? (Yes.)
+3. Can a teammate's stun save someone who is being killed? (Yes, as in step 6.)
+4. Does "upwards of 10" mean at most 10, or more than 10? (10 for now, because larger rounds need larger maps.)
+5. Is it a Roblox game? (Assumed.)
