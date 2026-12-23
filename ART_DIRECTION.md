@@ -62,6 +62,8 @@ _Not decided yet._
 | 23 Dec 2026 | quindejason | The cutscenes weren't good enough | See Cutscenes |
 
 ## Approved examples: match these
+These set the style for everything else, and the list grows as we build. How to add one: "Favourites set the style" in `method/README.md`.
+
 | Date | Who | What | Image or location | Why it works |
 |---|---|---|---|---|
 

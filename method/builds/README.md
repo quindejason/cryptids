@@ -13,6 +13,7 @@ One file per asset or group. **Log it in the same session you build it,** so the
 # <name>
 - **Made by, and when:**
 - **Status:** rough / in the game / approved by <who>
+- **What our users said about it:** their words, who and when
 - **Goal and references:** pictures in art/references/, what our users asked for
 - **Tools and steps:** in order, with settings, so someone else could repeat them
 - **Source files:** .blend or script, .fbx, who has the big files

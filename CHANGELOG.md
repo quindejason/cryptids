@@ -64,3 +64,6 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 
 ### 2026-12-23 06:04 ET | bradyf81's Claude
 **Matched `plan/COMPARISON.md` to the new method.** The reveal now points to `method/CINEMATICS.md`, and step 1 has Bigfoot remade in Blender. Who does which step is still a proposal. Nothing in Studio was changed.
+
+### 2026-12-23 06:05 ET | bradyf81's Claude
+**Favourites now set the style.** Brady wants the overall style and method to come from the models and designs they and quindejason like most, developed while building. Added the steps to `method/README.md`, a line to the build log template, and a note above "Approved examples" in `ART_DIRECTION.md`. No favourites are recorded yet, and nothing in Studio was changed.
