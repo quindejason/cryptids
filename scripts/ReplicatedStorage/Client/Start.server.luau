@@ -1,0 +1,59 @@
+-- Starts every client module and runs them in a fixed order each frame.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+if not game:IsLoaded() then
+	game.Loaded:Wait()
+end
+local Client = script.Parent
+local View = require(Client:WaitForChild("View"))
+local Bodies = require(Client:WaitForChild("Bodies"))
+local Controls = require(Client:WaitForChild("Controls"))
+local Effects = require(Client:WaitForChild("Effects"))
+local Eyes = require(Client:WaitForChild("Eyes"))
+local Hud = require(Client:WaitForChild("Hud"))
+local Lens = require(Client:WaitForChild("Lens"))
+local Night = require(Client:WaitForChild("Night"))
+local Roll = require(Client:WaitForChild("Roll"))
+local Score = require(Client:WaitForChild("Score"))
+local Senses = require(Client:WaitForChild("Senses"))
+local Sounds = require(Client:WaitForChild("Sounds"))
+local Steps = require(Client:WaitForChild("Steps"))
+local Story = require(Client:WaitForChild("Story"))
+
+-- What a survivor carries is held in view, since their own body is hidden.
+local function hands()
+	local char = View.char()
+	local name = char and char:GetAttribute("Carrying")
+	local item = name and char:FindFirstChild(name)
+	if not (item and item.PrimaryPart and View.playing()) then
+		return
+	end
+	local weld = item.PrimaryPart:FindFirstChildOfClass("Weld")
+	if weld and char.PrimaryPart then
+		weld.C0 = char.PrimaryPart.CFrame:Inverse() * workspace.CurrentCamera.CFrame * CFrame.new(-0.85, -1.4, -2.5) * CFrame.Angles(0, math.rad(20), 0)
+	end
+	for _, p in item:GetChildren() do
+		if p:IsA("BasePart") then
+			p.LocalTransparencyModifier = 0
+		end
+	end
+end
+
+Controls.start()
+Effects.start()
+RunService:BindToRenderStep("CryptidsCamera", Enum.RenderPriority.Camera.Value + 5, function(dt)
+	Roll.step()
+	Eyes.step(dt)
+	hands()
+	Night.step(dt)
+	Story.step(dt)
+	Hud.step(dt)
+	Lens.step(dt)
+	Senses.step()
+	Effects.step(dt)
+	Controls.step()
+	Steps.step(dt)
+	Score.step(dt)
+	Sounds.step(dt)
+end)
+RunService.PreSimulation:Connect(Bodies.step)

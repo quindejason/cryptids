@@ -1,0 +1,291 @@
+-- Things that happen in a moment: flares, slams, kills, the bell, the bridge.
+local Debris = game:GetService("Debris")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local View = require(script.Parent.View)
+local Bodies = require(script.Parent.Bodies)
+local Eyes = require(script.Parent.Eyes)
+local Hud = require(script.Parent.Hud)
+local Sounds = require(script.Parent.Sounds)
+local Story = require(script.Parent.Story)
+
+local On = {}
+
+local function rootOf(char)
+	return char and char.PrimaryPart
+end
+local function mine(char)
+	return char ~= nil and char == View.char()
+end
+local function shakeFrom(position, reach, amount)
+	local d = (workspace.CurrentCamera.CFrame.Position - position).Magnitude
+	Eyes.shake = math.max(Eyes.shake, amount * math.clamp(1 - d / reach, 0, 1))
+end
+local function ghostPart(props)
+	local p = View.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }, nil)
+	for k, v in props do
+		p[k] = v
+	end
+	p.Parent = workspace
+	return p
+end
+
+-- "Roar", "Attack" or "Idle" in the voice of tonight's cryptid.
+local function voice(kind)
+	return View.State:GetAttribute("Cryptid") .. kind
+end
+
+function On.Announce(text)
+	Hud.announce(text)
+	Sounds.play("LowHit", 0.22)
+end
+On.Hint = Hud.hint
+
+-- Anything the server wants everyone nearby to hear.
+function On.Sound(name, position, volume, range, speed)
+	Sounds.at(name, position, volume, range, speed)
+end
+
+function On.Released()
+	Sounds.play("HorrorHit", 0.6)
+	Sounds.play("Boom", 0.7, 0.8)
+	local monster = rootOf(View.cryptid())
+	if monster then
+		task.delay(0.5, Sounds.at, voice("Roar"), monster, 1.6, 700, 0.9)
+	end
+	Eyes.shake = 0.7
+	Hud.announce(View.role() == "Cryptid" and "Hunt." or "It's awake")
+end
+
+function On.KillStart(monster, victim)
+	if rootOf(monster) then
+		Sounds.at(voice("Attack"), rootOf(monster), 1, 120)
+		Sounds.at(voice("Roar"), rootOf(monster), 0.8, 150)
+	end
+	if rootOf(victim) then
+		Sounds.at("Scream", rootOf(victim), 1, 260)
+	end
+	if mine(victim) then
+		Sounds.play("Shock", 0.9)
+		Eyes.shake = 1.2
+	end
+	if not mine(monster) and not mine(victim) and victim then
+		Hud.announce((victim:GetAttribute("DisplayName") or "Someone") .. " has been caught. A flare can save them.")
+	end
+end
+
+function On.Killed(victim, name)
+	if rootOf(victim) then
+		local at = rootOf(victim).Position
+		Sounds.at("Bones", at, 1.1, 90)
+		Sounds.at("Flesh", at, 1.2, 80, 0.7)
+		task.delay(0.35, Sounds.at, "BodyFall", at, 1, 90)
+		task.delay(0.8, Sounds.at, voice("Roar"), at, 1, 260, 0.92)
+	end
+	Sounds.play("LowHit", mine(victim) and 0.8 or 0.5, 0.8)
+	if not mine(victim) then
+		Hud.announce(name .. " is dead")
+	end
+end
+
+function On.Saved(victim, name, saver)
+	if mine(victim) then
+		Sounds.play("BreathIn", 0.7)
+	end
+	Hud.announce(mine(victim) and saver .. " saved you. Run!" or saver .. " saved " .. name)
+end
+
+function On.Swing(monster)
+	if rootOf(monster) then
+		Bodies.swing(monster)
+		Sounds.at(voice("Attack"), rootOf(monster), 0.9, 90)
+		Sounds.at("Flap", rootOf(monster), 0.9, 60, 1.35) -- the swing itself
+	end
+end
+
+function On.Flare(who, hit)
+	local root = rootOf(who)
+	if not root then
+		return
+	end
+	local p = ghostPart({ Shape = Enum.PartType.Ball, Size = Vector3.one * 0.5, Material = Enum.Material.Neon, Color = Color3.fromRGB(255, 90, 60), CFrame = root.CFrame * CFrame.new(0.8, 0.8, -1.8) })
+	local l = View.make("PointLight", { Color = Color3.fromRGB(255, 84, 52), Range = 44, Brightness = 7, Shadows = true }, p)
+	View.make("ParticleEmitter", {
+		Texture = "rbxasset://textures/particles/sparkles_main.dds", Rate = 130, Lifetime = NumberRange.new(0.3, 0.8), Speed = NumberRange.new(6, 16), SpreadAngle = Vector2.new(70, 70),
+		Size = NumberSequence.new(0.5, 0), Color = ColorSequence.new(Color3.fromRGB(255, 190, 150), Color3.fromRGB(255, 60, 30)), LightEmission = 1, Acceleration = Vector3.new(0, -16, 0),
+	}, p)
+	TweenService:Create(l, TweenInfo.new(2.4, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Brightness = 0 }):Play()
+	task.delay(2, function()
+		p:FindFirstChildOfClass("ParticleEmitter").Enabled = false
+	end)
+	Debris:AddItem(p, 3)
+	Sounds.at("FlareLit", p, 1, 120)
+	Sounds.at("FireOut", p, 0.7, 70, 1.4)
+	if hit then
+		if rootOf(hit) then
+			Sounds.at(voice("Roar"), rootOf(hit), 1.1, 200, 1.25)
+		end
+		if mine(hit) then
+			Story.flash = 1
+			Eyes.shake = 1
+		end
+	elseif mine(who) then
+		Hud.hint("The flare missed")
+	end
+end
+
+function On.Slam(position)
+	shakeFrom(position, 130, 1.4)
+	Sounds.at("BigHit", position, 1.1, 260, 0.8)
+	Sounds.at("Boom", position, 1, 320, 0.7)
+	Sounds.at("RockFall", position, 0.7, 110)
+	local dust = ghostPart({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.6, 6, 6), Color = Color3.fromRGB(120, 108, 92), Material = Enum.Material.Sand, Transparency = 0.45, CFrame = CFrame.new(position - Vector3.new(0, 3.5, 0)) * CFrame.Angles(0, 0, math.pi / 2) })
+	TweenService:Create(dust, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.6, 84, 84), Transparency = 1 }):Play()
+	Debris:AddItem(dust, 1)
+	local me = View.char()
+	if View.role() == "Survivor" and View.alive() and me.PrimaryPart and (me.PrimaryPart.Position - position).Magnitude < 42 then
+		Hud.hint("The ground shakes. You can barely stand.")
+	end
+end
+
+function On.Ability(monster, id)
+	if not rootOf(monster) then
+		return
+	end
+	if id == "Bigfoot" then
+		Bodies.swing(monster)
+	end
+	Sounds.at(id .. "Roar", rootOf(monster), 1.2, 230)
+	if id == "Yeti" then
+		Sounds.play("EerieHowl", 0.5)
+	end
+	if id == "Yeti" and View.role() == "Survivor" then
+		Hud.announce("Whiteout")
+	end
+end
+
+function On.Bell(rope)
+	Sounds.at("Lever", rope, 0.6, 50, 0.8)
+	Sounds.at("Bell", rope, 1.3, 800, 0.8)
+	local map = View.map()
+	local bell = map and map.Props:FindFirstChild("Bell")
+	if bell then
+		local rest = bell.CFrame
+		for i = 1, 60 do
+			bell.CFrame = rest * CFrame.Angles(0, 0, math.sin(i * 0.28) * 0.35 * (1 - i / 60))
+			task.wait()
+		end
+		bell.CFrame = rest
+	end
+end
+
+-- A place everybody can see for a few seconds.
+function On.Ping(position, text)
+	Hud.announce(text)
+	local p = ghostPart({ Size = Vector3.one, Transparency = 1, Position = position })
+	local b = View.make("BillboardGui", { AlwaysOnTop = true, Size = UDim2.fromOffset(26, 26), LightInfluence = 0 }, p)
+	View.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.6, 0.6), Rotation = 45, BackgroundColor3 = View.Red, BorderSizePixel = 0 }, b)
+	Sounds.at("Goat", p, 1.5, 320, 0.7)
+	Sounds.at("Flesh", p, 1, 120, 0.7)
+	Sounds.play("LowHit", 0.45, 0.9)
+	Debris:AddItem(p, 6)
+end
+
+function On.BridgeFalls()
+	local map = View.map()
+	local bridge = map and map.Props:FindFirstChild("Bridge")
+	if not bridge then
+		return
+	end
+	shakeFrom(bridge:GetPivot().Position, 420, 1.8)
+	local where = bridge:GetPivot().Position
+	Sounds.play("HorrorHit", 0.6, 0.8)
+	for i, s in { { "MetalGroan", 0 }, { "Collapse", 0.3 }, { "Boom", 0.7 }, { "MetalGroan", 1.1 }, { "Collapse", 1.6 }, { "BigHit", 2.1 }, { "Collapse", 2.6 } } do
+		task.delay(s[2], Sounds.at, s[1], where + Vector3.new(0, 0, (i - 4) * 9), 1.4, 700, 0.8 + i * 0.03)
+	end
+	local middle = map:GetPivot().Position.Z - 62
+	local parts = {}
+	for _, p in bridge:GetDescendants() do
+		if p:IsA("BasePart") then
+			p.CanCollide = false
+			table.insert(parts, { p = p, cf = p.CFrame, wait = math.abs(p.Position.Z - middle) / 34 + math.random() * 0.4, spin = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 1.6 })
+		end
+	end
+	local start = os.clock()
+	while os.clock() - start < 5 and bridge.Parent do
+		for _, d in parts do
+			local t = math.max(0, os.clock() - start - d.wait)
+			d.p.CFrame = CFrame.new(0, -26 * t * t, 0) * d.cf * CFrame.Angles(d.spin.X * t, d.spin.Y * t, d.spin.Z * t)
+		end
+		task.wait()
+	end
+end
+
+local Effects = {}
+function Effects.start()
+	ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Effect").OnClientEvent:Connect(function(name, ...)
+		if On[name] then
+			On[name](...)
+		end
+	end)
+end
+
+-- Lamps, fires and logs make a noise when they change.
+local function react(map)
+	local props = map:WaitForChild("Props", 10)
+	if not props then
+		return
+	end
+	local lamps, fires, slide = props:FindFirstChild("Lamps"), props:FindFirstChild("Fires"), props:FindFirstChild("Landslide")
+	for _, group in lamps and lamps:GetChildren() or {} do
+		local l = group:FindFirstChildWhichIsA("Light", true)
+		if l then
+			l:GetPropertyChangedSignal("Enabled"):Connect(function()
+				if l.Enabled then
+					Sounds.at("Breaker", l.Parent, 1.2, 160, 0.7)
+					Sounds.at("Static", l.Parent, 0.6, 90)
+				end
+			end)
+		end
+	end
+	local pits = fires and fires:GetChildren() or {}
+	table.insert(pits, props:FindFirstChild("Beacon"))
+	for _, pit in pits do
+		pit:GetAttributeChangedSignal("Lit"):Connect(function()
+			Sounds.at(pit:GetAttribute("Lit") and "FireWhoosh" or "FireOut", pit, 1, 110, 0.85)
+		end)
+	end
+	if slide then
+		slide.ChildRemoved:Connect(function(log)
+			if log:IsA("PVInstance") and map.Parent then
+				local at = log:GetPivot().Position
+				Sounds.at("RockFall", at, 1, 200, 0.85)
+				Sounds.at("LogDrop", at, 1, 180, 0.7)
+			end
+		end)
+	end
+end
+
+-- Machines that run while the map says so.
+function Effects.step(dt)
+	local map = View.map()
+	if not map then
+		return
+	end
+	local on = map:GetAttribute("MachineOn") == true
+	local props = map:FindFirstChild("Props")
+	local rotor = props and props:FindFirstChild("Rotor")
+	if rotor and rotor.PrimaryPart and on then
+		rotor:PivotTo(rotor:GetPivot() * CFrame.Angles(0, 0, dt * 2.2))
+	end
+	if Effects.map ~= map then
+		Effects.map = map
+		task.spawn(react, map)
+		Effects.smoke = map:FindFirstChild("MachineSmoke", true)
+	end
+	if Effects.smoke then
+		Effects.smoke.Enabled = on
+	end
+end
+
+return Effects

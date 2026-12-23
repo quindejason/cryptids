@@ -10,3 +10,4 @@ Reference images, approved looks and art source files. The preferences themselve
 
 | Folder | What is in it |
 |---|---|
+| `ui/` | The 15 pictures used on the screens, and the program that draws them |

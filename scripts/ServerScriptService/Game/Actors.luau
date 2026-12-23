@@ -1,0 +1,197 @@
+-- Everyone in the round, players and bots alike, is an "actor". The server owns
+-- all of this; clients only see the attributes on each character.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage.Shared.Config)
+local State = ReplicatedStorage.State
+
+local Actors = { list = {}, onDeath = nil }
+
+function Actors.add(char, role, player, name)
+	local hum = char:WaitForChild("Humanoid")
+	local actor = {
+		char = char,
+		hum = hum,
+		root = char:WaitForChild("HumanoidRootPart"),
+		player = player,
+		name = name,
+		role = role,
+		alive = true,
+		frozen = true,
+		mods = {}, -- name -> { add = studs per second, untilTime = os.clock() }
+		slowUntil = 0,
+		-- survivors
+		stamina = 1,
+		sprintHeld = false,
+		tired = 0,
+		flares = 0,
+		carrying = nil,
+		warmth = 1,
+		-- cryptid
+		stunnedUntil = 0,
+		immuneUntil = 0,
+		attackAt = 0,
+		abilityAt = 0,
+		slowMissUntil = 0,
+	}
+	char:SetAttribute("Role", role)
+	char:SetAttribute("Alive", true)
+	char:SetAttribute("DisplayName", name)
+	if role == "Survivor" then
+		char:SetAttribute("Stamina", 1)
+		char:SetAttribute("LightOn", true)
+		char:SetAttribute("Pitch", 0)
+		char:SetAttribute("Flares", 0)
+		char:SetAttribute("Sprinting", false)
+	else
+		hum.MaxHealth = 1e6
+		hum.Health = 1e6
+	end
+	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	hum.WalkSpeed = 0
+	hum.JumpHeight = 0
+	actor.died = hum.Died:Connect(function()
+		Actors.kill(actor)
+	end)
+	table.insert(Actors.list, actor)
+	return actor
+end
+
+function Actors.byPlayer(player)
+	for _, a in Actors.list do
+		if a.player == player then
+			return a
+		end
+	end
+	return nil
+end
+
+function Actors.survivors()
+	local out = {}
+	for _, a in Actors.list do
+		if a.role == "Survivor" and a.alive then
+			table.insert(out, a)
+		end
+	end
+	return out
+end
+
+function Actors.cryptid()
+	for _, a in Actors.list do
+		if a.role == "Cryptid" then
+			return a
+		end
+	end
+	return nil
+end
+
+function Actors.kill(actor)
+	if not actor.alive then
+		return
+	end
+	actor.alive = false
+	actor.char:SetAttribute("Alive", false)
+	actor.char:SetAttribute("LightOn", false)
+	actor.char:SetAttribute("Sprinting", false)
+	if actor.hum.Health > 0 then
+		actor.hum.Health = 0
+	end
+	if actor.role == "Survivor" then
+		State:SetAttribute("Alive", #Actors.survivors())
+	end
+	if Actors.onDeath then
+		Actors.onDeath(actor)
+	end
+end
+
+-- A player who leaves counts as gone, so the round can still end.
+function Actors.left(player)
+	local actor = Actors.byPlayer(player)
+	if actor then
+		actor.gone = true
+		Actors.kill(actor)
+	end
+end
+
+function Actors.clear()
+	for _, a in Actors.list do
+		a.died:Disconnect()
+		if not a.player then
+			a.char:Destroy()
+		end
+	end
+	table.clear(Actors.list)
+end
+
+local function setAttr(char, name, value)
+	if char:GetAttribute(name) ~= value then
+		char:SetAttribute(name, value)
+	end
+end
+
+local function survivorSpeed(a, dt, now)
+	local S = Config.Survivor
+	local moving = a.hum.MoveDirection.Magnitude > 0.1 or a.root.AssemblyLinearVelocity.Magnitude > 3
+	local sprinting = a.sprintHeld and moving and a.stamina > 0 and not a.working
+	if sprinting then
+		a.stamina = math.max(0, a.stamina - dt / S.SprintSeconds)
+		a.tired = now + S.RecoverDelay
+		if a.stamina == 0 then
+			a.sprintHeld = false
+		end
+	elseif now > a.tired then
+		a.stamina = math.min(1, a.stamina + dt / S.RecoverSeconds)
+	end
+	setAttr(a.char, "Sprinting", sprinting)
+	setAttr(a.char, "Stamina", math.round(a.stamina * 50) / 50)
+	local speed = sprinting and S.Sprint or S.Walk
+	if a.carrying then
+		speed *= S.CarrySlow
+	end
+	if a.warmth <= 0 then
+		speed *= 0.65
+	end
+	return speed
+end
+
+function Actors.step(dt)
+	local now = os.clock()
+	for _, a in Actors.list do
+		if not a.alive then
+			continue
+		end
+		local held = a.frozen or a.beingKilled or a.killing or a.windup or now < a.stunnedUntil
+		local speed
+		if a.role == "Survivor" then
+			speed = survivorSpeed(a, dt, now)
+		else
+			speed = Config.Cryptids[State:GetAttribute("Cryptid")].Speed
+			if now < a.slowMissUntil then
+				speed *= 0.55
+			end
+			setAttr(a.char, "Stunned", now < a.stunnedUntil)
+		end
+		for name, mod in a.mods do
+			if now < mod.untilTime then
+				speed += mod.add
+			else
+				a.mods[name] = nil
+			end
+		end
+		if now < a.slowUntil then
+			speed *= 0.55
+		end
+		if held then
+			speed = 0
+		end
+		if math.abs(a.hum.WalkSpeed - speed) > 0.05 then
+			a.hum.WalkSpeed = speed
+		end
+		local jump = held and 0 or (a.role == "Survivor" and 5 or 7)
+		if a.hum.JumpHeight ~= jump then
+			a.hum.JumpHeight = jump
+		end
+	end
+end
+
+return Actors

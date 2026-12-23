@@ -1,0 +1,198 @@
+-- Simple stand-ins so one person can test a whole round in Studio.
+local PathfindingService = game:GetService("PathfindingService")
+local Actors = require(script.Parent.Actors)
+local Combat = require(script.Parent.Combat)
+
+local Bots = {}
+
+local function flat(v)
+	return Vector3.new(v.X, 0, v.Z)
+end
+local function distance(a, b)
+	return flat(a - b).Magnitude
+end
+
+local Beside = { Vector3.zero, Vector3.new(4.5, -2, 0), Vector3.new(-4.5, -2, 0), Vector3.new(0, -2, 4.5), Vector3.new(0, -2, -4.5) }
+
+-- Walks towards goal. keep() is asked often; returning false gives up.
+local function walk(actor, goal, close, keep)
+	local scale = actor.scale or 1
+	local path = PathfindingService:CreatePath({ AgentRadius = 2 * scale, AgentHeight = 5 * scale, AgentCanJump = true, WaypointSpacing = 5 })
+	-- Things on tables and walls are reached from beside them.
+	local found = false
+	for _, offset in Beside do
+		found = pcall(path.ComputeAsync, path, actor.root.Position, goal + offset) and path.Status == Enum.PathStatus.Success
+		if found then
+			break
+		end
+	end
+	local points = {}
+	if found then
+		for i, w in path:GetWaypoints() do
+			if i > 1 then
+				table.insert(points, w)
+			end
+		end
+	else
+		table.insert(points, { Position = goal, Action = Enum.PathWaypointAction.Walk })
+	end
+	local stuck, last = 0, actor.root.Position
+	for _, w in points do
+		if w.Action == Enum.PathWaypointAction.Jump then
+			actor.hum.Jump = true
+		end
+		local deadline = os.clock() + 2.5
+		while distance(actor.root.Position, w.Position) > 2.5 do
+			if not actor.alive or not keep() then
+				return false
+			end
+			if distance(actor.root.Position, goal) < close then
+				return true
+			end
+			actor.hum:MoveTo(w.Position)
+			task.wait(0.1)
+			if distance(actor.root.Position, last) < 0.25 then
+				stuck += 1
+				if stuck % 8 == 0 then
+					actor.hum.Jump = true
+				end
+			else
+				stuck = 0
+			end
+			last = actor.root.Position
+			if os.clock() > deadline then
+				return distance(actor.root.Position, goal) < close
+			end
+		end
+	end
+	return distance(actor.root.Position, goal) < close + 2
+end
+
+local function face(actor, target)
+	local p = actor.root.Position
+	local at = Vector3.new(target.X, p.Y, target.Z)
+	if (at - p).Magnitude > 0.1 then
+		actor.root.CFrame = CFrame.lookAt(p, at)
+	end
+end
+
+function Bots.survivor(actor, kit)
+	local points = kit.points.Items:GetChildren()
+	local function danger()
+		local c = Actors.cryptid()
+		if not (c and Combat.live) or os.clock() < c.stunnedUntil then
+			return nil
+		end
+		local d = distance(c.root.Position, actor.root.Position)
+		return d < 34 and c or nil, d
+	end
+	while actor.alive and actor.char.Parent do
+		task.wait(0.15)
+		if actor.frozen or actor.beingKilled then
+			continue
+		end
+		local c, d = danger()
+		if c and actor.flares > 0 and (c.killing or d < 16) and d < 24 then
+			face(actor, c.root.Position)
+			Combat.stun(actor)
+		elseif c and not c.killing then
+			-- Run to whichever spot is furthest from it.
+			local best, score
+			for _, p in points do
+				local s = distance(p.Position, c.root.Position) - 0.5 * distance(p.Position, actor.root.Position)
+				if not best or s > score then
+					best, score = p, s
+				end
+			end
+			actor.sprintHeld = true
+			local untilTime = os.clock() + 4
+			walk(actor, best.Position, 6, function()
+				return os.clock() < untilTime and not actor.beingKilled and not (actor.flares > 0 and (danger()))
+			end)
+			actor.sprintHeld = false
+		else
+			local options = kit:options(actor)
+			if #options == 0 then
+				if actor.carrying then
+					kit:letGo(actor, false)
+				end
+				local p = points[math.random(#points)]
+				walk(actor, p.Position, 8, function()
+					return not danger() and #kit:options(actor) == 0
+				end)
+				continue
+			end
+			table.sort(options, function(a, b)
+				return distance(a.part.Position, actor.root.Position) < distance(b.part.Position, actor.root.Position)
+			end)
+			local t = options[math.random(math.min(2, #options))]
+			local arrived = walk(actor, t.part.Position, 6, function()
+				return t.allowed(actor) and not danger()
+			end)
+			if not arrived or not t.allowed(actor) then
+				continue
+			end
+			if t.start then
+				t.start(actor)
+				while t.allowed(actor) and not danger() do
+					task.wait(0.15)
+				end
+				t.stop(actor)
+			else
+				task.wait(t.o.hold or 0)
+				t.perform(actor)
+			end
+		end
+	end
+end
+
+function Bots.cryptid(actor, kit)
+	local points = kit.points.Items:GetChildren()
+	local reach = 5.5 * (actor.scale or 1) ^ 0.5
+	while actor.alive and actor.char.Parent do
+		task.wait(0.1)
+		if actor.frozen or actor.killing or os.clock() < actor.stunnedUntil then
+			continue
+		end
+		local target, d
+		for _, s in Actors.survivors() do
+			local away = distance(s.root.Position, actor.root.Position)
+			if not s.beingKilled and (not target or away < d) then
+				target, d = s, away
+			end
+		end
+		if not target then
+			continue
+		end
+		if d < reach then
+			face(actor, target.root.Position)
+			Combat.attack(actor)
+		elseif d < 95 then
+			if d > 12 and d < 36 and math.random() < 0.12 then
+				face(actor, target.root.Position)
+				Combat.ability(actor)
+			end
+			if d < 30 and Combat.clearView(actor, target) then
+				actor.hum:MoveTo(target.root.Position + target.root.AssemblyLinearVelocity * 0.2)
+			else
+				local untilTime = os.clock() + 1.2
+				walk(actor, target.root.Position, 4, function()
+					return os.clock() < untilTime and target.alive and not actor.killing
+				end)
+			end
+		else
+			-- It has lost everyone, so it searches.
+			local p = points[math.random(#points)]
+			walk(actor, p.Position, 8, function()
+				for _, s in Actors.survivors() do
+					if distance(s.root.Position, actor.root.Position) < 85 then
+						return false
+					end
+				end
+				return true
+			end)
+		end
+	end
+end
+
+return Bots

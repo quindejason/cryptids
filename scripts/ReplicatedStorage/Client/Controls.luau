@@ -1,0 +1,93 @@
+-- Turns key presses into requests. The server decides what really happens.
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
+local View = require(script.Parent.View)
+local Eyes = require(script.Parent.Eyes)
+local Sounds = require(script.Parent.Sounds)
+local Inputs = ReplicatedStorage:WaitForChild("Inputs")
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+local Action, Aim = Remotes:WaitForChild("Action"), Remotes:WaitForChild("Aim")
+
+local Controls = {}
+local sprinting, lastAim, aimAt = false, 0, 0
+local resetAllowed = nil
+
+local function sprint(on)
+	if sprinting ~= on then
+		sprinting = on
+		Action:FireServer("Sprint", on)
+	end
+end
+
+function Controls.start()
+	local s, c = Inputs:WaitForChild("Survivor"), Inputs:WaitForChild("Cryptid")
+	s:WaitForChild("Sprint").Pressed:Connect(function()
+		sprint(true)
+	end)
+	s.Sprint.Released:Connect(function()
+		sprint(false)
+	end)
+	s:WaitForChild("Flashlight").Pressed:Connect(function()
+		Sounds.play("Flashlight", 0.4)
+		Action:FireServer("Light")
+	end)
+	s:WaitForChild("Stun").Pressed:Connect(function()
+		Action:FireServer("Stun")
+	end)
+	s:WaitForChild("Drop").Pressed:Connect(function()
+		Action:FireServer("Drop")
+	end)
+	c:WaitForChild("Attack").Pressed:Connect(function()
+		Action:FireServer("Attack")
+	end)
+	c:WaitForChild("Ability").Pressed:Connect(function()
+		Action:FireServer("Ability")
+	end)
+	Inputs:WaitForChild("Spectate"):WaitForChild("Next").Pressed:Connect(Eyes.next)
+
+	for _, kind in { Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.Health, Enum.CoreGuiType.Backpack, Enum.CoreGuiType.EmotesMenu } do
+		pcall(StarterGui.SetCoreGuiEnabled, StarterGui, kind, false)
+	end
+
+	-- Prompts meant for the other side never show up.
+	workspace.DescendantAdded:Connect(function(d)
+		if d:IsA("ProximityPrompt") then
+			local role = View.role()
+			if role and d:GetAttribute("ForRole") and d:GetAttribute("ForRole") ~= role then
+				d.Enabled = false
+			end
+		end
+	end)
+end
+
+function Controls.step()
+	local playing, role, phase = View.playing(), View.role(), View.phase()
+	Inputs.Survivor.Enabled = playing and role == "Survivor"
+	Inputs.Cryptid.Enabled = playing and role == "Cryptid" and phase == "Hunt"
+	Inputs.Spectate.Enabled = View.hunting() and Eyes.watching ~= nil
+	ProximityPromptService.Enabled = playing
+	if not Inputs.Survivor.Enabled then
+		sprinting = false
+	elseif sprinting and not Inputs.Survivor.Sprint:GetState() then
+		sprint(false)
+	end
+
+	-- Quitting by resetting would spoil the night for everyone else.
+	local allow = not (role and (View.hunting() or phase == "Cutscene"))
+	if allow ~= resetAllowed and pcall(StarterGui.SetCore, StarterGui, "ResetButtonCallback", allow) then
+		resetAllowed = allow
+	end
+
+	-- Tell others how far up or down my flashlight points.
+	if playing and role == "Survivor" and os.clock() > aimAt then
+		aimAt = os.clock() + 0.12
+		local pitch = math.asin(math.clamp(workspace.CurrentCamera.CFrame.LookVector.Y, -1, 1))
+		if math.abs(pitch - lastAim) > 0.05 then
+			lastAim = pitch
+			Aim:FireServer(pitch)
+		end
+	end
+end
+
+return Controls

@@ -3,7 +3,7 @@
 **As of 2026-12-23 05:30 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
 
 ## Read this first
-- **The game is being built in a Roblox Studio place that quindejason has open, and it is not in this repo yet.** The repo holds the notes only: no scripts, maps, models or pictures. Exporting the scripts to `scripts/` is the next push after the notes. Until then, a Claude without that Studio place can't carry on from the repo alone.
+- **The game is built in a Roblox Studio place that quindejason has open.** This repo has the notes, a copy of every script (`scripts/`) and the screen pictures (`art/ui/`). The maps, props, creature models and remotes exist only in that place, so a Claude without it can read and change the code but can't run the game.
 - The game has never been published, and nobody but Claude and bots has played it.
 - Everything below was made on 23 Dec 2026 by quindejason's Claude.
 

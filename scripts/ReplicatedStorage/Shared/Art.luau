@@ -1,0 +1,31 @@
+-- Pictures used by the screens and the lobby. The files are in the repo under
+-- art/ui, with the program that draws them.
+local Art = {
+	Logo = "rbxassetid://81184187581495", -- 1024 x 282
+	Paper = "rbxassetid://71541428546734", -- 768 x 1024
+	Scrap = "rbxassetid://80882381335759", -- 768 x 256
+	Clip = "rbxassetid://99916354740918", -- 96 x 240
+	Claws = "rbxassetid://118374481826685", -- 512 x 512
+	Vignette = "rbxassetid://104579300187518",
+	Grain = "rbxassetid://131777081310696", -- 256 x 256, tiles
+	StampOpen = "rbxassetid://101694792904221", -- 512 x 224
+	StampClosed = "rbxassetid://140688948401680", -- 1024 x 208
+	StampUnsolved = "rbxassetid://139904315522020", -- 800 x 208
+	Icons = "rbxassetid://140375739851912", -- 4 x 4 cells of 128
+	Photos = { -- 768 x 512
+		Chupacabra = "rbxassetid://100562554607850",
+		Mothman = "rbxassetid://122234303116304",
+		Bigfoot = "rbxassetid://120146293996263",
+		Yeti = "rbxassetid://135419881855456",
+	},
+}
+
+-- Each cryptid's name is also the icon of its ability.
+local cells = { "Flashlight", "Flare", "Run", "Drop", "Attack", "Chupacabra", "Mothman", "Bigfoot", "Yeti", "Person", "Cross", "Eye", "Flame", "Mouse", "Check", "Clock" }
+Art.CellSize = Vector2.new(128, 128)
+Art.Cells = {}
+for i, name in cells do
+	Art.Cells[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128
+end
+
+return Art

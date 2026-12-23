@@ -1,0 +1,1 @@
+-- Left empty on purpose: this stops Roblox's default footsteps. Ours are in Client/Steps.

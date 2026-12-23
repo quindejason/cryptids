@@ -23,13 +23,13 @@ One line for every file and folder at the root of this repo. If you add or remov
 | Folder | What is in it |
 |---|---|
 | `art/` | Reference images, approved looks and art source files, one folder per topic. Start at `art/README.md`. |
+| `scripts/` | Copies of the game's scripts, laid out the way they are in the game. Start at `scripts/README.md`. |
+| `tools/` | Programs that copy the scripts out of Studio |
 
 ## Folders to create when they are first needed
 | Folder | What goes in it |
 |---|---|
-| `scripts/` | Copies of the game's scripts, laid out the way they are in the game |
 | `models/` | Model source files and exports, one folder per model |
-| `tools/` | Scripts used to build or check things |
 | `progress/` | Screenshots and handoff notes for large pieces of work |
 | `archive/` | Notes and assets that have been replaced. Move old things here instead of deleting them. |
 

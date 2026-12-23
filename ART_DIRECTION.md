@@ -67,7 +67,7 @@ _Not decided yet._
 - **Trees and plants:** free Creator Store models by Letaij (130515502281374, 127842791600963, 113109119460825) and cube3D (100678529811394, 136401077360766, 109914093904607, 82578726301533, 90939152570883), with their scripts removed.
 - **Materials:** ambientCG textures (public domain, CC0) from the free pack 9533411349.
 - **Props and creatures:** generated with Roblox Studio's own tools and uploaded to the account that owns the place.
-- **Screen pictures:** drawn by a program Claude wrote. They will be added to `art/ui`.
+- **Screen pictures:** drawn by a program Claude wrote. They are in `art/ui`.
 - **Never use** models copied out of other games. The Creator Store pack "MWR - Foliage" is one.
 
 ## Questions for quindejason

@@ -1,0 +1,218 @@
+-- The sound engine. One-shots play flat or from a place. Loops are asked for every
+-- frame and fade away when nobody asks any more. Everything passes one limiter, so
+-- a scream on top of a crash never crackles. What plays when is in Score and Steps.
+local Debris = game:GetService("Debris")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
+local View = require(script.Parent.View)
+local Library = require(ReplicatedStorage.Shared:WaitForChild("Audio"))
+
+-- hush: 1 silences the world for this frame. muffle: 1 is like hands over your ears.
+local Sounds = { hush = 0, muffle = 0 }
+
+local rack = Instance.new("Folder")
+rack.Name = "SoundRack"
+rack.Parent = SoundService
+
+local function wire(from, to)
+	local w = Instance.new("Wire")
+	w.SourceInstance, w.TargetInstance = from, to
+	w.Parent = to
+end
+local function part(class, props, into)
+	local i = View.make(class, props, rack)
+	if into then
+		wire(i, into)
+	end
+	return i
+end
+local output = part("AudioDeviceOutput", {})
+local limiter = part("AudioLimiter", { MaxLevel = -1, Release = 0.12 }, output)
+local story = part("AudioFader", { Name = "Story" }, limiter) -- screens, scares and music
+local filter = part("AudioFilter", { FilterType = Enum.AudioFilterType.Lowpass24dB, Frequency = 20000 }, limiter)
+local world = part("AudioFader", { Name = "World" }, filter) -- everything out there in the dark
+Sounds.output = limiter
+local listener = View.make("AudioListener", { Name = "Ears" }, workspace.CurrentCamera)
+wire(listener, world)
+
+-- One parked player per take keeps it loaded, so the first footstep is not late.
+for _, takes in Library do
+	for _, take in takes do
+		part("AudioPlayer", { Asset = "rbxassetid://" .. take[1] })
+	end
+end
+
+local last = {}
+local function pick(name)
+	local takes = Library[name]
+	if not takes then
+		warn("There is no sound called " .. tostring(name))
+		return nil
+	end
+	local i = math.random(#takes)
+	if #takes > 1 and i == last[name] then
+		i = i % #takes + 1
+	end
+	last[name] = i
+	return takes[i]
+end
+
+local function player(take, volume, parent)
+	return View.make("AudioPlayer", { Asset = "rbxassetid://" .. take[1], Volume = math.clamp(volume * take[2], 0, 10) }, parent)
+end
+
+local live = {}
+local function start(p, take, speed, from, holder)
+	live[p] = true
+	p.PlaybackSpeed = speed or math.random(95, 105) / 100
+	p.TimePosition = from or take[3]
+	p.Ended:Once(function()
+		holder:Destroy()
+	end)
+	p.Destroying:Once(function()
+		live[p] = nil
+	end)
+	p:Play()
+	Debris:AddItem(holder, 40)
+end
+
+-- Every one-shot stops dead, tails and all. A scare needs real silence before it.
+function Sounds.cut()
+	for p in live do
+		TweenService:Create(p, TweenInfo.new(0.09), { Volume = 0 }):Play()
+	end
+	table.clear(live)
+end
+
+-- Straight to the ears. from: where in the recording to begin, in seconds.
+function Sounds.play(name, volume, speed, from)
+	local take = pick(name)
+	if not take then
+		return nil
+	end
+	local p = player(take, volume or 0.6, rack)
+	wire(p, story)
+	start(p, take, speed, from, p)
+	return p
+end
+
+local function emitter(where, range)
+	local holder = where
+	if typeof(where) == "Vector3" then
+		holder = View.make("Part", { Name = "SoundSpot", Anchored = true, Transparency = 1, Size = Vector3.one, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Position = where }, workspace)
+	end
+	local e = Instance.new("AudioEmitter")
+	e:SetDistanceAttenuation({ [0] = 1, [range * 0.08] = 1, [range * 0.3] = 0.5, [range * 0.6] = 0.17, [range] = 0 })
+	e.Parent = holder
+	return e, holder
+end
+
+-- From a part or a position. range: how many studs away it fades to nothing.
+function Sounds.at(name, where, volume, range, speed)
+	local take = where and pick(name)
+	if not take then
+		return
+	end
+	local e, holder = emitter(where, range)
+	local p = player(take, volume or 1, e)
+	wire(p, e)
+	start(p, take, speed, nil, holder == where and e or holder)
+end
+
+-- A hit whose loudest moment lands on time: o.lead seconds from now, or at once.
+-- o = { take (which recording), speed, lead, at (a part or position), range }
+function Sounds.hit(name, volume, o)
+	o = o or {}
+	local take = o.take and Library[name][o.take] or pick(name)
+	if not take then
+		return nil
+	end
+	local speed = o.speed or 1
+	local from = take[3] + math.max(0, (take[4] or 0) - (o.lead or 0.04) * speed)
+	local into, holder = rack, nil
+	if o.at then
+		into, holder = emitter(o.at, o.range or 80)
+		holder = holder == o.at and into or holder
+	end
+	local p = player(take, volume, into)
+	wire(p, o.at and into or story)
+	if from > take[3] + 0.02 then -- it starts in the middle, so ease in to avoid a click
+		local full = p.Volume
+		p.Volume = 0
+		TweenService:Create(p, TweenInfo.new(0.025), { Volume = full }):Play()
+	end
+	start(p, take, speed, from, holder or p)
+	return p
+end
+
+function Sounds.fade(p, seconds)
+	if p and live[p] then
+		live[p] = nil
+		TweenService:Create(p, TweenInfo.new(seconds), { Volume = 0 }):Play()
+		Debris:AddItem(p, seconds + 0.1)
+	end
+end
+
+-- A loop, asked for every frame. o = { name, speed, rate (how fast it fades),
+-- at (a part), range, story (true: not muffled with the world), restart }
+local loops = {}
+function Sounds.loop(key, target, o)
+	local l = loops[key]
+	if not l then
+		if target <= 0.003 then
+			return
+		end
+		o = o or {}
+		local take = pick(o.name or key)
+		if not take then
+			return
+		end
+		l = { volume = 0, gain = take[2] }
+		if o.at then
+			l.emitter = emitter(o.at, o.range)
+		end
+		l.p = player(take, 0, l.emitter or rack)
+		l.p.Looping = true
+		wire(l.p, l.emitter or (o.story and story or world))
+		loops[key] = l
+	end
+	l.target, l.asked = target, true
+	if o then
+		l.rate = o.rate
+		if o.speed then
+			l.p.PlaybackSpeed = o.speed
+		end
+	end
+end
+
+-- Runs last each frame.
+function Sounds.step(dt)
+	if listener.Parent ~= workspace.CurrentCamera then
+		listener.Parent = workspace.CurrentCamera
+	end
+	world.Volume = 1 - math.clamp(Sounds.hush, 0, 1)
+	local clear = 1 - math.clamp(Sounds.muffle, 0, 1)
+	filter.Frequency = View.ease(filter.Frequency, 420 + 19580 * clear * clear, 9, dt)
+	Sounds.hush, Sounds.muffle = 0, 0
+	for key, l in loops do
+		if l.emitter and not l.emitter:IsDescendantOf(workspace) then
+			l.p:Destroy()
+			loops[key] = nil
+			continue
+		end
+		local target = l.asked and l.target or 0
+		l.asked = false
+		l.volume = View.ease(l.volume, target, l.rate or 1.6, dt)
+		l.p.Volume = math.min(10, l.volume * l.gain)
+		if target <= 0.003 and l.volume <= 0.003 then
+			local gone = l.emitter or l.p
+			gone:Destroy()
+			loops[key] = nil
+		elseif not l.p.IsPlaying then
+			l.p:Play()
+		end
+	end
+end
+
+return Sounds

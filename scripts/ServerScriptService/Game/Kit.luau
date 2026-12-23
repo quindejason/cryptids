@@ -1,0 +1,400 @@
+-- The building blocks every scenario is made from: things to pick up and carry,
+-- places to deliver them, and jobs that take time. Bots use the same list of
+-- tasks as players, so a bot round really does test a scenario.
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+local Actors = require(script.Parent.Actors)
+local State = ReplicatedStorage.State
+local Effect = ReplicatedStorage.Remotes.Effect
+
+local Kit = {}
+Kit.__index = Kit
+
+function Kit.new(map, survivors)
+	return setmetatable({
+		map = map,
+		props = map.Props,
+		points = map.Points,
+		n = survivors,
+		tasks = {},
+		ticks = {},
+		rng = Random.new(),
+	}, Kit)
+end
+
+-- What the survivors see at the top of the screen.
+function Kit:objective(stage, text, max)
+	State:SetAttribute("Stage", stage)
+	State:SetAttribute("Objective", text)
+	State:SetAttribute("ProgressMax", max or 0)
+	State:SetAttribute("Progress", 0)
+end
+
+function Kit:progress(value)
+	State:SetAttribute("Progress", math.floor(value + 0.001))
+end
+
+function Kit:announce(text)
+	Effect:FireAllClients("Announce", text)
+end
+
+function Kit:hint(actor, text)
+	if actor.player then
+		Effect:FireClient(actor.player, "Hint", text)
+	end
+end
+
+-- Everyone within range hears it from that spot.
+function Kit:sound(name, at, volume, range, speed)
+	Effect:FireAllClients("Sound", name, typeof(at) == "Instance" and at.Position or at, volume or 0.8, range or 70, speed)
+end
+
+function Kit:marker(part, label)
+	part:SetAttribute("Label", label)
+	CollectionService:AddTag(part, "Marker")
+	return function()
+		CollectionService:RemoveTag(part, "Marker")
+	end
+end
+
+-- Bigfoot can hear these while On is true.
+function Kit:noise(part, on)
+	part:SetAttribute("On", on)
+	CollectionService:AddTag(part, "Noise")
+end
+
+function Kit:everyTick(fn)
+	table.insert(self.ticks, fn)
+end
+
+-- o = { action, object, hold, range, role, can(actor), why, done(actor) }
+function Kit:task(part, o)
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = o.action
+	prompt.ObjectText = o.object or ""
+	prompt.HoldDuration = o.hold or 0
+	prompt.MaxActivationDistance = o.range or 10
+	prompt.RequiresLineOfSight = false
+	prompt.Style = Enum.ProximityPromptStyle.Custom
+	prompt:SetAttribute("ForRole", o.role or "Survivor")
+	prompt.Parent = part
+
+	local t = { part = part, prompt = prompt, o = o, active = true }
+	function t.allowed(actor)
+		return t.active
+			and actor.alive
+			and not actor.frozen
+			and not actor.beingKilled
+			and not actor.killing
+			and actor.role == (o.role or "Survivor")
+			and (not o.can or o.can(actor))
+	end
+	function t.perform(actor)
+		if t.allowed(actor) then
+			o.done(actor)
+		elseif t.active and o.why and actor.role == (o.role or "Survivor") then
+			self:hint(actor, o.why)
+		end
+	end
+	function t.remove()
+		t.active = false
+		prompt:Destroy()
+		local i = table.find(self.tasks, t)
+		if i then
+			table.remove(self.tasks, i)
+		end
+	end
+	prompt.Triggered:Connect(function(player)
+		local actor = Actors.byPlayer(player)
+		if actor then
+			t.perform(actor)
+		end
+	end)
+	table.insert(self.tasks, t)
+	return t
+end
+
+-- A job with a length. Progress is kept if you let go, and more hands are faster.
+-- o = { action, object, seconds, sound (while working), can, why, onProgress(fraction) }
+function Kit:station(part, o)
+	local t = self:task(part, {
+		action = o.action, object = o.object, hold = o.seconds + 0.2, range = o.range,
+		can = o.can, why = o.why, done = function() end,
+	})
+	t.workers = {}
+	t.prompt:SetAttribute("Station", true)
+	part:SetAttribute("Work", 0)
+	part:SetAttribute("WorkSound", o.sound)
+	CollectionService:AddTag(part, "Station")
+	t.fraction = 0
+	function t.start(actor)
+		if t.allowed(actor) then
+			t.workers[actor] = true
+			actor.working = true
+		elseif t.active and o.why then
+			self:hint(actor, o.why)
+		end
+	end
+	function t.stop(actor)
+		t.workers[actor] = nil
+		actor.working = nil
+	end
+	t.prompt.PromptButtonHoldBegan:Connect(function(player)
+		local actor = Actors.byPlayer(player)
+		if actor then
+			t.start(actor)
+		end
+	end)
+	t.prompt.PromptButtonHoldEnded:Connect(function(player)
+		local actor = Actors.byPlayer(player)
+		if actor then
+			t.stop(actor)
+		end
+	end)
+	self:everyTick(function(dt)
+		if not t.active then
+			return
+		end
+		local hands = 0
+		for _, actor in Actors.list do
+			if not t.workers[actor] then
+				continue
+			end
+			if t.allowed(actor) and (actor.root.Position - part.Position).Magnitude < (o.range or 10) + 6 then
+				hands += 1
+			else
+				t.stop(actor)
+			end
+		end
+		if hands > 0 then
+			t.fraction = math.min(1, t.fraction + dt * hands ^ 0.7 / o.seconds)
+			part:SetAttribute("Work", math.round(t.fraction * 100) / 100)
+			if o.onProgress then
+				o.onProgress(t.fraction)
+			end
+			if t.fraction >= 1 then
+				for _, actor in Actors.list do
+					if t.workers[actor] then
+						t.stop(actor)
+					end
+				end
+				t.complete = true
+				CollectionService:RemoveTag(part, "Station")
+				self:sound("Lever", part, 1, 100)
+				t.remove()
+			end
+		end
+	end)
+	return t
+end
+
+-- Several jobs that can be done in any order. Waits until all are finished.
+function Kit:jobs(parts, o)
+	local list, clear = {}, {}
+	local function report()
+		local total = 0
+		for _, t in list do
+			total += t.fraction
+		end
+		self:progress(100 * total / #parts)
+	end
+	for i, part in parts do
+		table.insert(clear, self:marker(part, o.object))
+		list[i] = self:station(part, { action = o.action, object = o.object, seconds = o.seconds, sound = o.sound, onProgress = report })
+	end
+	local seen = {}
+	local left = #list
+	while left > 0 do
+		task.wait(0.1)
+		for i, t in list do
+			if t.complete and not seen[i] then
+				seen[i] = true
+				left -= 1
+				clear[i]()
+				if o.onEach then
+					o.onEach(i, #list - left)
+				end
+			end
+		end
+	end
+end
+
+local M, S = Enum.Material, Enum.PartType
+local rgb = Color3.fromRGB
+-- Things to carry. Modelled ones name a prop in ArtKit, its longest side in
+-- studs, and the turn that lays that side along X. A flare is built from parts.
+local turn = CFrame.Angles(0, math.pi / 2, 0)
+local Items = {
+	["Windmill part"] = { prop = "ItemWindmill", long = 2.3, turn = CFrame.Angles(-1.45, 0, 0) },
+	Fuse = { prop = "ItemFuse", long = 1.7, turn = turn },
+	["Fuel can"] = { prop = "ItemFuel", long = 2, turn = CFrame.identity },
+	Firewood = { prop = "ItemFirewood", long = 2.7, turn = turn },
+	["Signal part"] = { prop = "ItemSignal", long = 1.9, turn = CFrame.identity },
+	Flare = {
+		{ S.Cylinder, Vector3.new(1.3, 0.3, 0.3), CFrame.new(), rgb(158, 34, 26), M.Plastic },
+		{ S.Cylinder, Vector3.new(0.42, 0.31, 0.31), CFrame.new(-0.1, 0, 0), rgb(206, 190, 150), M.Cardboard },
+		{ S.Cylinder, Vector3.new(0.24, 0.36, 0.36), CFrame.new(0.68, 0, 0), rgb(36, 32, 30), M.Plastic },
+		{ S.Cylinder, Vector3.new(0.08, 0.34, 0.34), CFrame.new(-0.66, 0, 0), rgb(120, 104, 70), M.Metal },
+	},
+}
+
+-- What each thing sounds like when it is picked up or put down, and when it is used.
+local Noises = {
+	["Windmill part"] = { "GateSqueal", "Clank" }, Fuse = { "Pickup", "FuseFit" }, ["Fuel can"] = { "Pickup", "Pour" },
+	Firewood = { "Pickup", "LogDrop" }, ["Signal part"] = { "Pickup", "Clank" }, Flare = { "Pickup", "Pickup" },
+}
+
+local function itemModel(name, anchored)
+	local o = Items[name]
+	local model = Instance.new("Model")
+	model.Name = name
+	-- An unseen grip in the middle holds everything together.
+	local grip = Instance.new("Part")
+	grip.Name, grip.Transparency, grip.Size = "Grip", 1, Vector3.one * 0.3
+	local pieces = { grip }
+	if o.prop then
+		local prop = ServerStorage.ArtKit[o.prop]
+		local p = prop:FindFirstChildWhichIsA("MeshPart", true):Clone()
+		local size = prop:GetAttribute("Size")
+		local at = prop:GetPivot() * CFrame.new(0, size.Y / 2, 0)
+		p.Size *= o.long / math.max(size.X, size.Y, size.Z)
+		p.CFrame = o.turn * at.Rotation:Inverse() * p.CFrame.Rotation
+		table.insert(pieces, p)
+	else
+		for _, d in o do
+			local p = Instance.new("Part")
+			p.Shape, p.Size, p.CFrame, p.Color, p.Material = d[1], d[2], d[3], d[4], d[5]
+			table.insert(pieces, p)
+		end
+	end
+	for _, p in pieces do
+		p.Anchored = anchored
+		p.CanCollide, p.CanQuery, p.CanTouch, p.Massless = false, false, false, true
+		p.Parent = model
+		if p ~= grip then
+			local w = Instance.new("WeldConstraint")
+			w.Part0, w.Part1, w.Parent = grip, p, p
+		end
+	end
+	model.PrimaryPart = grip
+	return model
+end
+
+function Kit:carry(actor, name)
+	actor.carrying = name
+	actor.char:SetAttribute("Carrying", name)
+	local model = itemModel(name, false)
+	local weld = Instance.new("Weld")
+	weld.Part0, weld.Part1 = actor.root, model.PrimaryPart
+	weld.C0 = CFrame.new(0, -0.1, -1.3) * CFrame.Angles(0, math.pi / 2, 0)
+	weld.Parent = model.PrimaryPart
+	model.Parent = actor.char
+	actor.carried = model
+end
+
+-- used = true when it was delivered; otherwise it lands on the ground.
+function Kit:letGo(actor, used)
+	local name = actor.carrying
+	if not name then
+		return
+	end
+	actor.carrying = nil
+	actor.char:SetAttribute("Carrying", nil)
+	if actor.carried then
+		actor.carried:Destroy()
+		actor.carried = nil
+	end
+	self:sound(Noises[name][used and 2 or 1], actor.root, used and 0.8 or 0.7, used and 90 or 45)
+	if not used then
+		self:item(name, CFrame.new(actor.root.Position - Vector3.new(0, actor.hum.HipHeight + 0.9, 0)))
+	end
+end
+
+function Kit:item(name, cf)
+	local model = itemModel(name, true)
+	model:PivotTo(cf * CFrame.new(0, model:GetExtentsSize().Y / 2, 0) * CFrame.Angles(0, self.rng:NextNumber(0, 6), 0))
+	model.Parent = self.map
+	CollectionService:AddTag(model.PrimaryPart, "Item")
+	local t
+	local isFlare = name == "Flare"
+	t = self:task(model.PrimaryPart, {
+		action = "Pick up", object = name, hold = 0.25,
+		why = isFlare and "You already have a flare" or "Your hands are full",
+		can = function(a)
+			if isFlare then
+				return a.flares < 1
+			end
+			return a.carrying == nil
+		end,
+		done = function(a)
+			self:sound("Pickup", model:GetPivot().Position, 0.8, 45)
+			t.remove()
+			model:Destroy()
+			if isFlare then
+				a.flares += 1
+				a.char:SetAttribute("Flares", a.flares)
+			else
+				self:carry(a, name)
+			end
+		end,
+	})
+	t.item = name
+	return t
+end
+
+-- Puts count items on random points, so every round is a new search.
+function Kit:scatter(name, count, folder)
+	local spots = folder:GetChildren()
+	self.rng:Shuffle(spots)
+	for i = 1, count do
+		local spot = spots[(i - 1) % #spots + 1]
+		self:item(name, spot.CFrame)
+	end
+end
+
+-- Bring need items to part. Waits until they are all there.
+function Kit:deliver(part, name, need, action, onEach)
+	local got = 0
+	self:progress(0)
+	local clear = self:marker(part, name .. "s go here")
+	local t = self:task(part, {
+		action = action, object = name, hold = 1.2,
+		why = "Find a " .. string.lower(name) .. " first",
+		can = function(a)
+			return a.carrying == name
+		end,
+		done = function(a)
+			self:letGo(a, true)
+			got += 1
+			self:progress(got)
+			if onEach then
+				onEach(got)
+			end
+		end,
+	})
+	while got < need do
+		task.wait(0.1)
+	end
+	t.remove()
+	clear()
+end
+
+function Kit:step(dt)
+	for _, fn in self.ticks do
+		fn(dt)
+	end
+end
+
+-- What this actor could usefully do right now (used by bots).
+function Kit:options(actor)
+	local out = {}
+	for _, t in self.tasks do
+		if t.allowed(actor) and t.part:IsDescendantOf(workspace) then
+			table.insert(out, t)
+		end
+	end
+	return out
+end
+
+return Kit

@@ -39,3 +39,8 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **`AGENTS.md`:** new page for ChatGPT, Codex and other AIs. **`JOIN.md`:** added bradyf81. `INDEX.md` and `README.md` match.
 - **Not changed:** the design, the art direction, `STATE.md` and the Studio place.
 - **Not added:** the automatic sync that fnaf-company runs from `.claude/`, because this repo chose rules over scripts on 23 Dec. That is quindejason's call.
+### 2026-12-23 05:45 ET | quindejason's Claude
+**First export of the game's scripts.** All 37 scripts are in `scripts/`, the 15 screen pictures and the program that draws them are in `art/ui/`, and the two export tools are in `tools/`.
+- **Work in progress:** `Client/Roll`, `Client/Sounds` and `Shared/Audio` have the roll's new sound mix, which hasn't been run yet. `Client/Bodies` and `Game/Looks` still make the old block cryptids and are about to be replaced.
+- **Still only in Studio:** maps, props, creature models and remotes.
+- **Untested:** putting these files back into an empty place.

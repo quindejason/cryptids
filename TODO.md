@@ -13,7 +13,7 @@
 - [ ] Take out the `CaseConcrete` material variant (it draws cobblestones) and rebuild the Mothman and Bigfoot maps
 - [ ] Play as survivor and as cryptid, and re-test all four maps with bots
 - [ ] Phone layout, performance and memory
-- [ ] Export the scripts to `scripts/` and the screen pictures to `art/ui`
+- [ ] Export the scripts again after each change
 
 **For quindejason**
 - [ ] Save the Studio place (File > Save)
@@ -27,6 +27,7 @@
 - [ ] A real match with 10 people
 
 ## Done
+- [x] First export of the scripts and screen pictures (23 Dec 2026)
 - [x] Confirm that it is a Roblox game (23 Dec 2026)
 - [x] Rough playable draft: lobby, pick, roll, four maps, four scenarios, stuns, kills, bots (23 Dec 2026). Untested: anything with the cryptid awake.
 - [x] Rebuild the maps, lobby, screens and sound to a higher standard (23 Dec 2026). Untested: bots on the rebuilt maps, phones.

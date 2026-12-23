@@ -1,0 +1,294 @@
+-- What you hear without anyone pressing a button: the night around you, things far
+-- off in the dark, machines and fires, and music that tightens as it gets close.
+local CollectionService = game:GetService("CollectionService")
+local View = require(script.Parent.View)
+local Eyes = require(script.Parent.Eyes)
+local Sounds = require(script.Parent.Sounds)
+local State = View.State
+
+local Score = { chase = 0 } -- 0 to 1: how much of a chase this is
+local rng = Random.new()
+
+local Beds = {
+	Lobby = { LobbyDrone = 0.3, LobbyPiano = 0.34, Wind = 0.12 },
+	Chupacabra = { Cicadas = 0.36, Farmland = 0.45, Wind = 0.34, Drone = 0.2 },
+	Mothman = { Insects = 0.42, Wind = 0.4, Drone = 0.26 },
+	Bigfoot = { Insects = 0.46, Wind = 0.5, Drone = 0.2 },
+	Yeti = { Wind = 1.15, Rumble = 0.34 },
+}
+local Music = { Drone = true, Rumble = true, LobbyDrone = true, LobbyPiano = true }
+
+-- name, seconds between (from, to), studs away (from, to), volume, how many in a row
+local Far = {
+	Lobby = { { "HouseCreak", 8, 20, 14, 34, 0.3 }, { "EerieWind", 18, 40, 20, 40, 0.35 }, { "Whisper", 45, 100, 10, 22, 0.14 }, { "MetalRumble", 60, 120, 30, 40, 0.12 } },
+	Chupacabra = { { "Coyote", 20, 48, 90, 160, 1 }, { "Owl", 24, 60, 50, 110, 0.55 }, { "HouseCreak", 18, 40, 22, 50, 0.45 }, { "EerieWind", 22, 50, 30, 70, 0.7 }, { "MetalRumble", 70, 140, 90, 150, 0.5 } },
+	Mothman = { { "Owl", 24, 60, 50, 110, 0.55 }, { "Raven", 30, 70, 40, 90, 0.6 }, { "MetalGroan", 24, 55, 80, 150, 0.8 }, { "HouseCreak", 18, 42, 22, 50, 0.45 }, { "MetalRumble", 60, 130, 90, 150, 0.6 } },
+	Bigfoot = { { "Owl", 20, 50, 50, 120, 0.6 }, { "Wolf", 35, 80, 120, 180, 0.9 }, { "Knock", 30, 70, 80, 140, 1.5, 3 }, { "Twig", 16, 40, 28, 60, 0.6 }, { "Rustle", 18, 44, 26, 55, 0.6 } },
+	Yeti = { { "EerieWind", 9, 22, 24, 70, 1 }, { "IceCrack", 20, 46, 30, 90, 0.7 }, { "Avalanche", 60, 130, 150, 190, 0.9 }, { "MetalRumble", 45, 100, 70, 140, 0.6 }, { "HouseCreak", 26, 60, 24, 50, 0.4 } },
+}
+-- Close behind you, when it is really nowhere near. Or is it?
+local Behind = {
+	Chupacabra = { "Rustle", "Twig", "Whisper" }, Mothman = { "Rustle", "Flap", "Whisper" },
+	Bigfoot = { "Twig", "Rustle", "Knock" }, Yeti = { "StepSnow", "IceCrack", "Whisper" },
+}
+
+local place, nextAt, behindAt = nil, {}, 0
+local function far(where, eye)
+	if place ~= where then
+		place, nextAt, behindAt = where, {}, os.clock() + rng:NextNumber(25, 50)
+		for i, f in Far[where] do
+			nextAt[i] = os.clock() + rng:NextNumber(2, f[3] * 0.7)
+		end
+	end
+	for i, f in Far[where] do
+		if os.clock() > nextAt[i] then
+			nextAt[i] = os.clock() + rng:NextNumber(f[2], f[3])
+			local angle, away = rng:NextNumber(0, math.pi * 2), rng:NextNumber(f[4], f[5])
+			local at = eye + Vector3.new(math.cos(angle) * away, rng:NextNumber(3, 12), math.sin(angle) * away)
+			for n = 0, (f[7] or 1) - 1 do
+				task.delay(n * 0.42, Sounds.at, f[1], at, f[6], away * 2.6)
+			end
+		end
+	end
+end
+
+local sight = RaycastParams.new()
+sight.FilterType = Enum.RaycastFilterType.Exclude
+sight.RespectCanCollide = true
+local function seesFrom(eye, target)
+	sight.FilterDescendantsInstances = View.actors()
+	return workspace:Raycast(eye, target - eye, sight) == nil
+end
+
+-- The nearest pair that matters: whoever I am or watch, and what they fear.
+local seenAt, checkAt, spottedAt, voiceAt = -99, 0, -99, 0
+local function danger()
+	local me = Eyes.watching or View.char()
+	local root = me and me.PrimaryPart
+	if not root then
+		return nil
+	end
+	if me:GetAttribute("Role") == "Survivor" then
+		local monster = View.cryptid()
+		return monster and (monster.PrimaryPart.Position - root.Position).Magnitude, monster, me
+	end
+	local best, who
+	for _, s in View.actors("Survivor") do
+		local d = (s.PrimaryPart.Position - root.Position).Magnitude
+		if s:GetAttribute("Alive") and (not best or d < best) then
+			best, who = d, s
+		end
+	end
+	return best, who, me
+end
+
+local function tension(eye)
+	local d, other, me = danger()
+	if not d then
+		return
+	end
+	local survivor = me:GetAttribute("Role") == "Survivor"
+	local now = os.clock()
+	if now > checkAt then
+		checkAt = now + 0.2
+		if d < 46 and seesFrom(eye, other.PrimaryPart.Position) then
+			local toward = (other.PrimaryPart.Position - eye).Unit:Dot(workspace.CurrentCamera.CFrame.LookVector)
+			-- A sting the moment you first lay eyes on it.
+			if survivor and View.playing() and toward > 0.6 and now - math.max(seenAt, spottedAt) > 18 then
+				spottedAt = now
+				Sounds.play("Spotted", 0.75)
+				Eyes.shake = math.max(Eyes.shake, 0.45)
+			end
+			if d < 32 or toward > 0.4 then
+				seenAt = now
+			end
+		end
+	end
+	local near = math.clamp(1 - (d - 18) / 85, 0, 1)
+	Score.chase = (now - seenAt < 4 and d < 70) and 1 or 0
+	Sounds.loop("Tension", near * near * (survivor and 0.75 or 0.3) * (1 - 0.6 * Score.chase), { story = true, rate = 1 })
+	Sounds.loop("Chase", Score.chase * (survivor and 0.8 or 0.5), { story = true, rate = Score.chase == 1 and 2.4 or 0.7 })
+	if survivor then
+		local heart = math.clamp(1 - (d - 12) / 66, 0, 1)
+		Sounds.loop("Heartbeat", heart * 0.95, { speed = 0.9 + heart * 0.55, story = true, rate = 3 })
+	end
+	-- It breathes and mutters, more often the closer it is.
+	if now > voiceAt then
+		local monster = View.cryptid()
+		if monster then
+			voiceAt = now + rng:NextNumber(4, 8) + (survivor and (1 - near) * 7 or 3)
+			local id = State:GetAttribute("Cryptid")
+			Sounds.at(id .. "Idle", monster.PrimaryPart, survivor and 1 or 0.35, 90)
+		end
+	end
+	if survivor and View.playing() then
+		if now > behindAt then
+			behindAt = now + rng:NextNumber(32, 75)
+			if d > 75 then
+				local cf = workspace.CurrentCamera.CFrame
+				local set = Behind[State:GetAttribute("Cryptid")]
+				local spot = (cf * CFrame.new(rng:NextNumber(-7, 7), 0, rng:NextNumber(13, 21))).Position
+				Sounds.at(set[rng:NextInteger(1, #set)], spot, 0.55, 60)
+			end
+		end
+		local stamina = me:GetAttribute("Stamina") or 1
+		Sounds.loop("Pant", math.clamp((0.45 - stamina) / 0.45, 0, 1) * 0.6, { story = true, rate = 1.4, speed = 1.08 })
+	end
+end
+
+-- Fires, engines, radios and lamps. Found once for each map.
+local map, things = nil, {}
+local crackleAt = {}
+local function fire(key, at, volume, range)
+	Sounds.loop(key, volume, { name = "FireLoop", at = at, range = range, rate = 2.5, speed = 0.8 })
+	if os.clock() > (crackleAt[key] or 0) then
+		crackleAt[key] = os.clock() + rng:NextNumber(0.05, 0.55)
+		Sounds.at("Crackle", at, volume * rng:NextNumber(0.25, 1.1), range, rng:NextNumber(1.3, 2.6))
+	end
+end
+local function find(new)
+	map, things = new, { fires = {}, radios = {}, bulbs = {}, stations = {} }
+	local props = map and map:FindFirstChild("Props")
+	if not props then
+		return
+	end
+	local fires = props:FindFirstChild("Fires")
+	things.fires = fires and fires:GetChildren() or {}
+	table.insert(things.fires, props:FindFirstChild("Beacon"))
+	table.insert(things.radios, props:FindFirstChild("RadioSet"))
+	table.insert(things.radios, props:FindFirstChild("Microphone"))
+	local lamps = props:FindFirstChild("Lamps")
+	for _, d in lamps and lamps:GetDescendants() or {} do
+		if d.Name == "Bulb" and d:IsA("BasePart") then
+			table.insert(things.bulbs, d)
+		end
+	end
+	local rotor = props:FindFirstChild("Rotor")
+	things.windmill = rotor and rotor.PrimaryPart
+	things.engine, things.power = props:FindFirstChild("LoaderTank"), props:FindFirstChild("FuseBox")
+	things.river = State:GetAttribute("Cryptid") == "Mothman"
+end
+local bank = View.make("Part", { Name = "RiverSound", Anchored = true, Transparency = 1, Size = Vector3.one, CanCollide = false, CanQuery = false, CanTouch = false }, workspace)
+local engineSpeed, goatAt = 0.4, 0
+
+local function machines(dt, eye)
+	local now = View.map()
+	if now ~= map then
+		find(now)
+	end
+	if not map then
+		return
+	end
+	for i, pit in things.fires do
+		if pit:GetAttribute("Lit") then
+			fire("Fire" .. i, pit, 0.6, 70)
+		end
+	end
+	for i, r in things.radios do
+		Sounds.loop("Radio" .. i, 0.22, { name = "RadioStatic", at = r, range = 42 })
+	end
+	local buzzing = 0
+	for i, b in things.bulbs do
+		local l = b:FindFirstChildWhichIsA("Light")
+		if l and l.Enabled and buzzing < 4 and (b.Position - eye).Magnitude < 34 then
+			buzzing += 1
+			Sounds.loop("Bulb" .. i, 0.3, { name = "BulbBuzz", at = b, range = 34 })
+		end
+	end
+	local on = map:GetAttribute("MachineOn") == true
+	if things.windmill and on then
+		Sounds.loop("Mill", 0.6, { name = "Windmill", at = things.windmill, range = 130, speed = 0.85 })
+	end
+	if things.engine then
+		-- The engine winds up and down instead of switching on and off.
+		engineSpeed = View.ease(engineSpeed, on and 0.92 or 0.4, on and 1.6 or 2.4, dt)
+		if on or engineSpeed > 0.45 then
+			Sounds.loop("Engine", on and 1.5 or 0.7, { at = things.engine, range = 260, speed = engineSpeed, rate = 3 })
+		end
+	end
+	if things.power and State:GetAttribute("Stage") >= 2 then
+		Sounds.loop("Power", 0.5, { name = "MachineHum", at = things.power, range = 70 })
+	end
+	if things.river then
+		local c = map:GetPivot().Position
+		bank.Position = Vector3.new(eye.X, c.Y - 10, c.Z - 62)
+		Sounds.loop("River", 0.8, { at = bank, range = 150 })
+	end
+	if State:GetAttribute("Cryptid") == "Chupacabra" and os.clock() > goatAt then
+		goatAt = os.clock() + rng:NextNumber(2.5, 7)
+		local herd = {}
+		for _, m in map:GetChildren() do
+			local hum = m.Name == "Goat" and m:FindFirstChildOfClass("Humanoid")
+			if hum and m.PrimaryPart and not hum.PlatformStand and (m.PrimaryPart.Position - eye).Magnitude < 90 then
+				table.insert(herd, m.PrimaryPart)
+			end
+		end
+		if #herd > 0 then
+			Sounds.at("Goat", herd[rng:NextInteger(1, #herd)], 0.55, 90, rng:NextNumber(0.88, 1.12))
+		end
+	end
+	-- Jobs that take a while sound like somebody working.
+	for _, station in CollectionService:GetTagged("Station") do
+		local work = station:GetAttribute("Work") or 0
+		local s = things.stations[station] or { work = work, at = -9 }
+		things.stations[station] = s
+		if work ~= s.work then
+			s.work, s.at = work, os.clock()
+		end
+		if os.clock() - s.at < 0.45 and station:GetAttribute("WorkSound") then
+			Sounds.loop(station, 0.7, { name = station:GetAttribute("WorkSound"), at = station, range = 75, rate = 6 })
+		end
+	end
+end
+
+-- The lobby's own fire and clock
+local lobby = workspace:WaitForChild("Lobby", 10)
+local hearth, clock = lobby and lobby:WaitForChild("FireGlow", 5), lobby and lobby:FindFirstChild("Clock")
+local tickAt, tock = 0, false
+local function room()
+	if hearth then
+		fire("Hearth", hearth, 0.42, 48)
+	end
+	if clock and os.clock() > tickAt then
+		tickAt, tock = os.clock() + 1, not tock
+		Sounds.at("Switch", clock:GetPivot().Position + Vector3.new(0, 7, 0), 0.22, 60, tock and 0.62 or 0.7)
+	end
+end
+
+function Score.step(dt)
+	local phase, id = View.phase(), State:GetAttribute("Cryptid")
+	local eye = workspace.CurrentCamera.CFrame.Position
+	Score.chase = 0
+	if phase == "Roll" then
+		return -- the corridor makes its own sounds
+	end
+	local inMap = Beds[id] and (phase == "Cutscene" or phase == "Results" or View.hunting())
+	local where = inMap and id or "Lobby"
+	local storm = where == "Yeti" and State:GetAttribute("WhiteoutUntil") > workspace:GetServerTimeNow()
+	for name, volume in Beds[where] do
+		if storm and name == "Wind" then
+			volume *= 2.6
+		end
+		Sounds.loop(name, volume * (phase == "Pick" and 0.25 or 1), { story = Music[name], rate = phase == "Pick" and 5 or 0.9, speed = storm and name == "Wind" and 1.25 or 1 })
+	end
+	far(where, eye)
+	if inMap then
+		machines(dt, eye)
+	else
+		map = nil
+		room()
+	end
+	if phase == "Cutscene" then
+		Sounds.loop("Dread", 0.55, { story = true, rate = 1.2 })
+	elseif phase == "Hunt" then
+		tension(eye)
+		local me = View.char()
+		if me and me:GetAttribute("BeingKilled") then
+			Sounds.muffle = 0.8
+		end
+	elseif phase == "Results" then
+		Sounds.loop("Presence", 0.5, { story = true, rate = 1.5 })
+	end
+end
+
+return Score
