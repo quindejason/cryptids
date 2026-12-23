@@ -1,6 +1,6 @@
 # How hunting and killing should work
 
-**Proposed by Brady's Claude, 23 Dec 2026, for up to 10 players (1 monster, 9 survivors) and a 6 to 8 minute round, film and results included. Not approved.**
+**Proposed by Brady's Claude, 23 Dec 2026, for 4 to 10 players (1 monster, 3 to 9 survivors) and a 6 to 8 minute round, film and results included. Not approved.**
 
 ## The answer
 **Give people health, but only two hits of it.**
@@ -52,17 +52,31 @@ The plan hopes [35 to 55% of the crew escape](../originals/BUILD.md). Two hits s
 | Warning | A heartbeat from 60 studs, louder when closer | Fair on a phone, even with the sound low |
 | Last two alive | The way out opens and a 75-second countdown starts | Everyone who is out gets the best part to watch, and the round ends |
 
-**When does the monster win?** Count catches, not survivors: **4 or more of 9 is a win, all 9 is a perfect night.** If it only won when nobody escaped, it would lose about 4 rounds in 5. At 4 or more, the stronger monster above wins about half.
+**When does the monster win?** Count catches, not survivors: **half the crew or more is a win, all of them is a perfect night.** With 9 survivors that means 5, with 3 it means 2. If it only won when nobody escaped, it would lose about 4 rounds in 5.
+
+## Small matches need a gentler monster
+Matches now [start with 4 people](KEEPING-PLAYERS.md), so often it is 1 monster against 3. The same monster that is fair against 9 crushes 3, because they have fewer flares and fewer eyes. Same pretend rounds, same guessed chase times:
+
+| Survivors | Monster as strong as against 9 | Monster made gentler |
+|---|---|---|
+| 3 | 7% escape | **52% escape** |
+| 5 | 16% escape | **61% escape** (aim a little lower) |
+| 9 | 51% escape | not needed |
+
+**So the game scales by crew size, set when the round starts:**
+- **The job gets smaller:** about half the items for 3 survivors.
+- **The monster senses less:** shorter range and longer waits, about half as good at finding people against 3.
+- **The kill, the speeds and the warnings never change,** so everything players learn stays true.
 
 ## What the dead do
 In my test, someone who is caught would sit out about 3 minutes. That is the biggest reason to quit, so:
 
-1. **Go and play again.** Keep what you earned and join the next round, which is already filling up. This is the real answer: [KEEPING-PLAYERS.md](KEEPING-PLAYERS.md).
-2. **Or stay and watch a living teammate.** No free camera, so nobody can spy for the others.
+1. **Watch a living teammate.** No free camera, so nobody can spy for the others.
+2. **Or press Play now** to move to a server that is about to start, keeping what you earned: [KEEPING-PLAYERS.md](KEEPING-PLAYERS.md).
 3. **Make one noise.** Once, ring a bell or knock where you died, to lure the monster away.
 4. **Guess who the monster is** for a few coins when the name is revealed.
 
-I wouldn't bring dead players back into the same round. It weakens the kill, and overlapping rounds solve the same problem better.
+I wouldn't bring dead players back into the same round. It weakens the kill.
 
 ## Fair play
 - The server decides every hit. Hits never go through walls.

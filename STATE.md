@@ -5,7 +5,7 @@
 ## Read this first
 - **The game is built in a Roblox Studio place that quindejason has open.** This repo has the notes, a copy of the scripts (`scripts/`) and the pictures (`art/`). The maps, props, creature models and remotes exist only in that place, so a Claude without it can read and change the code but can't run the game.
 - **The goal and next steps are in `plan/`,** added by Brady on 23 Dec 2026. Several points still need Brady and quindejason to agree: see `plan/COMPARISON.md`.
-- **Four more monsters are proposed, not approved:** `plan/our-four/`. Nothing is built.
+- **Brady's four monsters are chosen:** Wendigo, El Silbón, Krampus and the Loch Ness Monster. Reference sheets are in `art/our-four/`, designs in `plan/our-four/`. Their maps, jobs and abilities are proposed, not approved.
 - **Brady likes Mothman's body** and wants changes to the other three: `method/README.md`.
 - The game has never been published, and nobody but Claude and bots has played it.
 - The game itself was made on 23 Dec 2026 by quindejason's Claude.

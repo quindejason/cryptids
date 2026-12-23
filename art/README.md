@@ -12,4 +12,5 @@ Reference images, approved looks and art source files. The preferences themselve
 |---|---|
 | `ui/` | The 15 pictures used on the screens, and the program that draws them |
 | `creatures/` | Pictures of the four finished bodies, plus the hair and wing pictures they are made with and the programs that draw them |
+| `our-four/` | Brady's reference sheets for the Wendigo, El Silbón, Krampus and the Loch Ness Monster |
 | `films/` | Stills from the opening films, and their actors |

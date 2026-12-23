@@ -72,11 +72,11 @@ Steep lanes between timber houses, from the church at the top to the square at t
 - **The sledge run:** climb slowly, ride down fast. Fun in itself, and an escape. It drops you in the square, where the costumes stand.
 
 ## Objectives: make it to midnight
-1. **Find.** St Nicholas's sledge has tipped over. Gather eight parcels from the lanes.
+1. **Find.** St Nicholas's sledge has tipped over. Gather the parcels from the lanes, 2 to 6 depending on the size of the crew.
 2. **Fix.** Each parcel has a picture that matches a sign over a door. Deliver it, a hand takes it, and **a lamp goes on over that door for the rest of the round.** You light the village up as you go.
 3. **Finish.** Ring the church bell three times. Each pull is loud. On the third it is midnight, St Nicholas Day, and **every door in the village swings open.** Get inside any of them within 30 seconds.
 
-**It exploits:** impatience. **Choice under pressure:** he is close and the door is shut. Two quiet seconds, or kick it? **Alone:** four parcels, and one bell pull is enough.
+**It exploits:** impatience. **Choice under pressure:** he is close and the door is shut. Two quiet seconds, or kick it? **Alone:** two parcels, and one bell pull is enough.
 
 ## Opening, about 18 seconds
 Snow falls past gold windows. Boots line a doorstep, waiting for sweets. Costumes hang in a row in a workshop: seven stands, seven masks. Bells outside. The shot returns to the workshop, and there are eight.

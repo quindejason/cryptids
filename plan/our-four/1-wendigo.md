@@ -84,11 +84,11 @@ A supply train stopped in birch and spruce forest. About 420 x 360 studs. The ro
 - **Two ways round everything:** the railway line (fast, open) or the birch wood (cover, and that is where antlers hide).
 
 ## Objectives: share it out
-1. **Find.** Six food crates are locked away in the store, the manager's house and the cellar. Get them to the cook car.
+1. **Find.** Food crates, 2 to 6 depending on the size of the crew, are locked away in the store, the manager's house and the cellar. Get them to the cook car.
 2. **Fix.** Cook one big meal. Split wood, pump water, keep the pot from burning. **The smell drifts downwind,** and the smoke shows which way.
 3. **Finish.** Carry bowls to the engine crew, who are too weak to stand. With all three fed, the whistle blows, and you have 75 seconds to let off three hand brakes and get aboard.
 
-**It exploits:** the hero who grabs two crates to save time. **Choice under pressure:** two crates and one dangerous trip, or one crate and two trips? **Alone:** put the second crate down, come back for it, and the smell goes with it. Fewer crates in small groups.
+**It exploits:** the hero who grabs two crates to save time. **Choice under pressure:** two crates and one dangerous trip, or one crate and two trips? **Alone:** put the second crate down, come back for it, and the smell goes with it.
 
 ## Opening, about 18 seconds
 A line of men outside a locked store, plates empty. Frost climbs a window. A dinner bell rings and nobody moves. In the wood behind them one bare tree is there, and in the next shot it isn't.

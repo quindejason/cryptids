@@ -112,3 +112,13 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Hunting:** two hits, then the kill, with one flare save. **Waiting:** overlapping rounds. Both differ from the plan or the built game, and `plan/COMPARISON.md` now lists them.
 - **Brady's words on the four built bodies** are recorded in `ART_DIRECTION.md` and `method/README.md`. Mothman is the first favourite. The Bigfoot, Chupacabra and Yeti picture prompts were changed to match.
 - **Not tested:** the numbers for hunting and waiting come from simulations with guessed values, not from play. Some sources are second-hand, and each page says which. Nothing in Studio was changed.
+
+### 2026-12-23 16:33 ET | bradyf81's Claude
+**Brady's four monsters are chosen and designed, and the way players reach a match has changed.** Notes and pictures only. Nothing in Studio, nothing modelled.
+- **Chosen by Brady:** Wendigo (with the classic antlers), El Silbón, Krampus, Loch Ness Monster. Added Brady's four reference sheets in `art/our-four/`.
+- **New pages in `plan/our-four/`:** `1-wendigo.md` to `4-loch-ness-monster.md`: the legend with sources, model, animation, abilities, map, objectives, opening. Everything beyond the choice of monster is proposed.
+- **Wendigo:** a part on respect, what to keep out, and why the antlers are modern.
+- **Moved, not deleted:** the four earlier designs and their prompts are in `plan/our-four/reserves/`.
+- **Matches (Brady's decision):** start with 4, public servers, send people to a server about to start or to the match closest to its end. This replaces my overlapping rounds. `KEEPING-PLAYERS.md` has the build steps.
+- **Hunting:** a gentler monster and a smaller job for 3 to 5 survivors, and the monster now wins by catching half the crew.
+- **Untested:** all of it. Nobody from these places has been asked, and the numbers come from pretend rounds with guessed chase times.

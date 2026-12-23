@@ -72,11 +72,11 @@ A small village on the night of a dance, in the rainy season, with the plains fl
 - **Two ways round everything:** along the porches (dry, boards creak) or behind the houses through mud (slow, quiet).
 
 ## Objectives: put his father to rest
-1. **Find.** He leaves a bone at each house where he counted. Find seven. **Each hums one note when you pick it up.**
+1. **Find.** He leaves a bone at each house where he counted. There are seven, one for each note. The crew looks for 2 to 6 of them, depending on its size (the rule in `method/MAPS-AND-OBJECTIVES.md`), and the rest already lie in the chapel. **Each hums its note when you pick it up.**
 2. **Fix.** In the chapel, lay them in order from lowest to highest. Each also has a number of rings cut in it, so nobody needs good hearing.
 3. **Finish.** Carry the bundle along the causeway to the grave and bury it. **Whoever carries it whistles, and can't stop.** Pass it on when he gets close.
 
-**It exploits:** the carrier can always be heard. **Choice under pressure:** who carries it, and who takes the dog? **Alone:** three bones are already in the chapel, and the dog is yours.
+**It exploits:** the carrier can always be heard. **Choice under pressure:** who carries it, and who takes the dog? **Alone:** only two bones are missing, and the dog is yours.
 
 ## Opening, about 18 seconds
 Coloured bulbs in the rain. A band's instruments lie on their chairs. A dog growls at the dark. A loud whistle climbs seven notes, and an old woman breathes out, relieved. It comes again, softer. She blows out her candle.

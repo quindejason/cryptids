@@ -1,9 +1,15 @@
 # The look we aim for
 
-Brady saw quindejason's four on 23 Dec 2026: *"I like moth man"*. Bigfoot *"should have a more monkey face ig? or gorilla"*, the Yeti isn't how they would picture it either, and the Chupacabra should be *"a bit bigger"* and looks *"a bit too like retro? like some creature from an old fallout game"*, so *"not a modern enough look"*. **So Mothman is the one ours have to stand beside.** What I take from it, which Brady hasn't confirmed:
+**Match the four sheets Brady sent on 23 Dec 2026:** [`art/our-four/`](../../art/our-four/README.md). On the Wendigo Brady said: *"i want wendigo to be the classically portrayed one with antlers and creepy and stuff"*.
 
-1. **Look like the picture already in people's heads,** then add one wrong thing. The Leeds Devil gets a living horse's face, not a skull.
-2. **One clear shape and one unforgettable feature.** Mothman has its eyes. Ours: the horse's face, the blank red end, the glowing face under the hood, the three-fingered hand.
-3. **Two or three clean materials that contrast,** as with Mothman's pale collar and dark body. No wrinkled, blotchy brown all over: that is what reads as an old game.
-4. **Modern surfaces:** fine detail up close, calm areas between, soft light through thin skin, eyes with real depth.
+About quindejason's four Brady said: *"I like moth man"*. Bigfoot *"should have a more monkey face ig? or gorilla"*, the Yeti isn't how they would picture it either, and the Chupacabra should be *"a bit bigger"* and looks *"a bit too like retro? like some creature from an old fallout game"*, so *"not a modern enough look"*.
+
+What I take from all of that, which Brady hasn't confirmed:
+
+1. **Look like the picture already in people's heads.** All four sheets do.
+2. **One clear shape and one unforgettable feature.** The antlers, the hat, the horns and tongue, the neck.
+3. **Two or three clean materials that contrast.** Bone against grey skin, straw against shadow, iron against fur, wet back against pale belly.
+4. **Modern surfaces:** fine detail up close, calm areas between, eyes with real depth.
 5. **Big enough to fear.** Nothing smaller than 8 studs.
+6. **Less fresh blood than the sheets.** The Wendigo's hands and muzzle and El Silbón's sack turn dark and dry. It looks older and worse, and keeps the age rating lower.
+7. **They must stand beside Mothman** and look like the same game.

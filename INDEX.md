@@ -22,7 +22,7 @@ One line for every file and folder at the root of this repo. If you add or remov
 ## Folders
 | Folder | What is in it |
 |---|---|
-| `plan/` | The plan: goal, core loop, how it compares with the built game, next steps, picture requests, and four proposed monsters (`plan/our-four/`). Start at `plan/README.md`. |
+| `plan/` | The plan: goal, core loop, how it compares with the built game, next steps, picture requests, and Brady's four monsters (`plan/our-four/`). Start at `plan/README.md`. |
 | `method/` | How both Claudes build creatures, maps and cinematics, plus a log of how each thing was made. Start at `method/README.md`. |
 | `art/` | Reference images, approved looks, pictures of the creatures and the opening films, and art source files, one folder per topic. Start at `art/README.md`. |
 | `scripts/` | Copies of the game's scripts, laid out the way they are in the game. Start at `scripts/README.md`. |

@@ -10,7 +10,9 @@ Prices are ideas. quindejason approves anything that is sold. **Nothing here cha
 | **Case mastery** for each monster and each map | Eight cases become eight long goals | Free, earns looks |
 | **Finishers:** another kill animation for a monster | The most-watched two seconds in the game. Same length, same chance to be saved. | 149 to 299 Robux, some earned |
 | **Monster looks** with the same outline, size and sounds | Eight monsters means eight wardrobes | 199 to 399, some earned |
-| **Lights and outfits** from 1909, 1925, 1952 and 1988 | Survivors are nine of every ten players | 49 to 199, or coins |
+| **Lights and outfits** from 1913, 1934, 1974 and 1987 | Survivors are nine of every ten players | 49 to 199, or coins |
+| **A Krampus event every December,** with the costumes from the village square as looks | A holiday that brings people back every year. Nothing disappears unfairly: the event returns. | Free event, looks 199 to 399 |
+| **Your front page:** the Loch Ness photograph you took, as a poster in the lobby | Made to be shared | Free, frames 49 |
 | **Private servers** where the host picks the monster and case | Friend groups and video makers | A small monthly price |
 | **Nightly case** with one twist and bonus coins | A daily reason to return before there are many maps | Free |
 | **Closest escape replay,** then the monster's name | Players clip and share it | Free |

@@ -79,7 +79,7 @@ A strip of shore with the loch on one side and a steep wood on the other. About 
 ## Objectives: get the story out
 1. **Find.** The camera, a box of flash bulbs, and glass plates, spread between the hotel, pier and garage. Flash bulbs [existed by the 1930s](https://collection.sciencemuseumgroup.org.uk/objects/co16945/sashalite-photoflash-bulb-flash-bulb).
 2. **Fix.** Take **three pictures** and develop each one in the darkroom, 15 seconds in red light with one window. Its head, its back and its tracks all count. Closer is better.
-3. **Finish.** Load the car. The canal bridge is open, so two people crank it shut, over the water. Then drive.
+3. **Finish.** Load the car. The canal bridge is open, so somebody cranks it shut, over the water. More hands are faster. Then drive.
 
 **It exploits:** to win, someone has to stand still and look at it. **Choice under pressure:** a safe, blurry shot of a hump, or one more step for the front page? The flash dazzles it for a second, and tells it exactly where you are. **Alone:** tracks alone are enough, and the bridge turns with one person, slowly.
 
