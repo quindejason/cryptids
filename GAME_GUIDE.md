@@ -2,6 +2,8 @@
 
 This is the design as it stands now. Edit it in place when the design changes, and put the history in `CHANGELOG.md`. The look and sound are in `ART_DIRECTION.md`.
 
+**The wider plan** Brady shared is in [`plan/`](plan/README.md). It disagrees with this page in places, and `plan/COMPARISON.md` lists where. Nothing here changes until quindejason and Brady agree.
+
 **Decided** means quindejason said it. **Built** means it exists in the Studio place; where quindejason didn't choose the detail, it is Claude's default and easy to change. **Proposed** means Claude suggested it and quindejason hasn't confirmed it: move it to Decided once they say yes.
 
 On 23 Dec 2026 quindejason asked for "a rough draft of cryptids" with "the maps and all the mechanics", so the proposals below were built as that draft. They have not been confirmed one by one.

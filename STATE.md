@@ -4,6 +4,7 @@
 
 ## Read this first
 - **The game is built in a Roblox Studio place that quindejason has open.** This repo has the notes, a copy of every script (`scripts/`) and the screen pictures (`art/ui/`). The maps, props, creature models and remotes exist only in that place, so a Claude without it can read and change the code but can't run the game.
+- **The goal and next steps are in `plan/`,** added by Brady on 23 Dec 2026. Several points still need Brady and quindejason to agree: see `plan/COMPARISON.md`.
 - The game has never been published, and nobody but Claude and bots has played it.
 - Everything below was made on 23 Dec 2026 by quindejason's Claude.
 

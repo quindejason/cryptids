@@ -44,3 +44,11 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Work in progress:** `Client/Roll`, `Client/Sounds` and `Shared/Audio` have the roll's new sound mix, which hasn't been run yet. `Client/Bodies` and `Game/Looks` still make the old block cryptids and are about to be replaced.
 - **Still only in Studio:** maps, props, creature models and remotes.
 - **Untested:** putting these files back into an empty place.
+
+### 2026-12-23 05:54 ET | bradyf81's Claude
+**Added the plan.** Brady shared three planning files and asked for the repo to show what the plan is.
+- **`plan/originals/`:** the three files, unedited. **`plan/README.md`:** a one-page summary.
+- **`plan/COMPARISON.md`:** what matches, what is missing, 12 conflicts with the built game, the Roblox rules checked today, next steps split between the two Claudes, and extra ideas.
+- **`plan/ART-PROMPTS.md`:** ready-to-paste picture requests, because Brady offered to make images with ChatGPT.
+- **Links** added in `CLAUDE.md`, `INDEX.md`, `README.md`, `GAME_GUIDE.md`, `STATE.md`, `TODO.md` and `AGENTS.md`. No design decision was changed, and nothing in Studio was touched.
+- **Not checked:** the comparison comes from reading the scripts and notes, not from playing. The reference TikTok was not watched.

@@ -15,6 +15,13 @@
 - [ ] Phone layout, performance and memory
 - [ ] Export the scripts again after each change
 
+**For Brady and quindejason together**
+- [ ] Settle the conflicts in `plan/COMPARISON.md`, above all the opening, the reveal and keeping the monster secret
+- [ ] Agree on the name and on finishing Bigfoot first
+
+**Pictures (Brady, with ChatGPT)**
+- [ ] Make the images in `plan/ART-PROMPTS.md`, starting with the Bigfoot sheet
+
 **For quindejason**
 - [ ] Save the Studio place (File > Save)
 - [ ] Say yes, no or change to the proposals in `GAME_GUIDE.md`, and answer its open questions

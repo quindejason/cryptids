@@ -22,6 +22,7 @@ One line for every file and folder at the root of this repo. If you add or remov
 ## Folders
 | Folder | What is in it |
 |---|---|
+| `plan/` | The plan: goal, core loop, how it compares with the built game, next steps and picture requests. Start at `plan/README.md`. |
 | `art/` | Reference images, approved looks and art source files, one folder per topic. Start at `art/README.md`. |
 | `scripts/` | Copies of the game's scripts, laid out the way they are in the game. Start at `scripts/README.md`. |
 | `tools/` | Programs that copy the scripts out of Studio |

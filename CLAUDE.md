@@ -19,13 +19,16 @@ Do this for **each task**, not only once per session. Someone else may have push
 1. `git pull`. If it fails, fix that before you change anything.
 2. Read `STATE.md`: what exists now, what is unfinished, what is next.
 3. Read `CLAIMS.md` and the newest entries at the bottom of `CHANGELOG.md` and `MESSAGES.md`.
-4. First time here? Read `JOIN.md` and `GAME_GUIDE.md` too.
-5. Open only what your task needs. The table below covers the common cases, and `INDEX.md` lists everything.
+4. Read [`plan/README.md`](plan/README.md), one page: the goal, the core loop and what is settled or still open. Read `plan/COMPARISON.md` before you build.
+5. First time here? Read `JOIN.md` and `GAME_GUIDE.md` too.
+6. Open only what your task needs. The table below covers the common cases, and `INDEX.md` lists everything.
 
 ## Find your way around
 | You are about to... | Read first | Update when done |
 |---|---|---|
 | Make anything you can see or hear (models, maps, UI, effects, animation, sound) | `ART_DIRECTION.md` | `ART_DIRECTION.md` if a preference was stated, corrected or approved |
+| Start anything new, or plan what comes next | `plan/README.md`, then `plan/COMPARISON.md` | `plan/COMPARISON.md` |
+| Need a reference image, icon or picture | `plan/ART-PROMPTS.md` | `plan/ART-PROMPTS.md` and `art/README.md` |
 | Change how the game plays | `GAME_GUIDE.md` | `GAME_GUIDE.md` |
 | Pick something to work on | `TODO.md`, then `CLAIMS.md` | `TODO.md` |
 | Edit something another person might be editing | `CLAIMS.md` | `CLAIMS.md` |
