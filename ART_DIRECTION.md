@@ -24,6 +24,7 @@ Do it in the session you hear it. Put it under its topic, newest at the bottom, 
 quindejason hasn't chosen any. **Claude's default:** near-black blue nights, warm weak lamps, aged paper `206,196,170`, ink `38,32,28`, and stamp red `146,30,24` kept for danger.
 
 ## Cryptids (the creatures)
+- **Match Brady's sheets for all eight** (Brady, 23 Dec 2026): `art/our-four/` and `art/other-four/`. The new Bigfoot, Yeti, Mothman and Chupacabra replace the look of the built ones, which stay as originals. Brady on the current game: "we dont love jasons current game its buggy and most animations, models, vibe, cutscenes, all suck".
 - **High quality, polished, precisely animated** (quindejason, 23 Dec 2026): "make the models for the cryptids but make them all high quality and 100000x better with polish and with extreme precision in animation and quality". This replaces an earlier "dont polish the entities themselves". **How (Claude's):** sculpted bodies with real skin and fur textures, a full skeleton, feet that never slide, and a different way of moving for each one.
 - **Brady on the four built bodies** (23 Dec 2026, from the pictures): "I like moth man, idk if this was the goal but yeti and big foot dont look like how i would imagine them like bigfoot should have a more monkey face ig? or gorilla or smth". On the chupacabra: "maybe could be a bit bigger and ithink he looks a bit too like retro? like some creature from an old fallout game like not a modern enough look like low quality ype". **How (Claude's reading):** the table in `method/README.md`, "Favourites set the style". quindejason decides the look and hasn't answered yet.
 - **Claude's picks, built but not approved yet:**
@@ -35,7 +36,7 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
 - **Skin never darker than about 40 of 255 on average** (Claude's rule): below that, a flashlight turns it into flat grey plastic.
 
 ## Players and other characters
-_Not decided yet._
+- **Everyone in a cutscene is a Roblox avatar** (Brady, 23 Dec 2026): "any character shown in a cutscene should be a roblox avatar". **How (Claude's):** normal R15 avatars, the players' own where it fits the story. Monsters keep their designed bodies, El Silbón included. This replaces the modelled actors below in our films.
 - **Claude's picks, built but not approved yet:**
   - **Actors in the opening films:** a rancher (1940), a driver (1966), two loggers (1958) and a climber (1951), in worn, dirty clothes of their time. Picture: `art/films/people-lineup.jpg`. The rancher's face can take a close-up. Keep the others' faces in shadow or at a distance.
   - **Goats:** thin ranch goats with faded, dusty coats, dull knees, and amber eyes with a flat pupil. The first coats were clean and bright and looked like toys.
@@ -44,7 +45,11 @@ _Not decided yet._
 - **Each cryptid has its own place and year** (quindejason, 23 Dec 2026): "the cryptid decides the map. like for example chupacabra, mexico 1940". **How:** buildings, clothes, tools and vehicles should fit that place and year. The first cases are in `GAME_GUIDE.md`.
 
 ## Lighting, weather and fog
+- **Darker maps** (Brady, 23 Dec 2026): "maps need to be darker". **How:** not measured yet. The values go here once Brady has approved a map.
 - **Dark, with flashlights** (quindejason, 23 Dec 2026): "should be dark and players should use flashlights". **How (Claude's proposal, not confirmed):** the flashlight is the main light, with a few weak lights from the period, such as lanterns, to guide players. Keep faint moonlight so that a player with no flashlight can still make out shapes. Check it on a phone screen.
+
+## The monster player's view
+- **First person** (Brady, 23 Dec 2026): "Monster veiew should be first person". **How (Claude's):** each new body comes with arms that look right from its own eyes, and attack and kill moves made for that view. The camera code is quindejason's side.
 
 ## Menus and on-screen text
 - **Studio quality** (quindejason, 23 Dec 2026): "polish the uI". **How (Claude's default, not confirmed):** an old case file. Typewriter letters (Special Elite), aged paper, red ink stamps, and as little as possible on screen during the hunt.
