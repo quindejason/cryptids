@@ -4,7 +4,8 @@ One file per asset or group. **Log it in the same session you build it,** so the
 
 | Log | Covers | Written by |
 |---|---|---|
-| [creatures.md](creatures.md) | The four bodies, skins, fur, movement, abilities, kills | bradyf81's Claude, by reading the place. **quindejason's Claude: please correct and complete it.** |
+| [creatures.md](creatures.md) | The four bodies, skins, fur, movement, abilities, kills | quindejason's Claude (first version by bradyf81's Claude) |
+| [goats-and-people.md](goats-and-people.md) | The goats, and the actors in the opening films | quindejason's Claude |
 | [maps-and-objectives.md](maps-and-objectives.md) | The four maps and their objectives | same |
 | [roll-and-cutscenes.md](roll-and-cutscenes.md) | The corridor roll, openings and results | same |
 

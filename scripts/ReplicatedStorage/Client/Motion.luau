@@ -107,6 +107,15 @@ function Motion.new(char, id)
 	for _, name in { "Left", "Right" } do
 		self.arms[name] = { name .. "Shoulder", name .. "Elbow", name .. "Wrist", base = "UpperTorso", palm = (self.rest[name .. "Hand"].Position - p[name .. "Wrist"]).Magnitude }
 	end
+	-- People were modelled with their arms away from the body. Their poses are written from
+	-- arms that hang straight down, so first find the turn that brings them there.
+	if spec.straight then
+		self.straight = {}
+		for _, name in { "Left", "Right" } do
+			local a, b, c = p[name .. "Shoulder"], p[name .. "Elbow"], p[name .. "Wrist"]
+			self.straight[name] = { CFrame.fromRotationBetweenVectors((b - a).Unit, -Vector3.yAxis), CFrame.fromRotationBetweenVectors((c - b).Unit, -Vector3.yAxis) }
+		end
+	end
 	self.hold = {} -- Left, Right = a place in the world that hand holds on to
 	self.params = RaycastParams.new()
 	self.params.FilterType = Enum.RaycastFilterType.Exclude
@@ -122,6 +131,15 @@ function Motion:reset()
 		f.pos = self:ground(flat * f.home)
 		f.yaw, f.swing, f.pitch = self.yaw, nil, 0
 	end
+end
+
+-- Somewhere else all at once, as in a film: nothing carries over from before.
+function Motion:cut()
+	self.vel, self.yawRate, self.lastCF, self.lastYaw, self.moving = Vector3.zero, 0, self.root.CFrame, nil, false
+	self.mv, self.quad, self.air, self.stun, self.kill, self.show, self.lean, self.bank, self.dip, self.nose = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+	self.act, self.lastPose, self.killT, self.look = nil, nil, nil, Vector3.zero
+	self.arms.Left.k, self.arms.Right.k = 0, 0
+	self:reset()
 end
 
 -- The root's position and heading, without any tilt.
@@ -399,6 +417,9 @@ function Motion:update(dt)
 		end
 	end
 	local held = pose and spec.Poses[pose]
+	if held and held.rooted and self.moving then
+		held = nil
+	end
 	self.show = ease(self.show, held and 1 or 0, 10, dt)
 	self.lastPose = held or self.lastPose
 	local killPose, killNext, killK
@@ -477,6 +498,7 @@ function Motion:update(dt)
 	wx += quad * (gal and gal.waist - flex * gal.flex * 1.3 or 0) + air * (spec.airWaist or -12)
 	wy += (spec.hipTurn + spec.chestTurn) * cos(ph) * two + shake
 	wz -= spec.hipRoll * 1.4 * side * two
+	wy += self.look.Y * (spec.waistLook or 0) -- people turn their shoulders along with their head
 	self:set("Waist", ang(wx, wy, wz))
 	self:watch(dt, flat)
 	local hx, hy, hz = layer("Head", { self.look.X, self.look.Y, self.look.Z })
@@ -577,6 +599,10 @@ function Motion:update(dt)
 			ex = mix(ex, a[4], air * (1 - weight))
 		end
 		local r1, r2, r3 = ang(sx, sy * s, sz * s), ang(ex, ey * s, ez * s), ang(rx, ry * s, rz * s)
+		local down = self.straight and self.straight[name]
+		if down then
+			r1, r2, r3 = r1 * down[1], down[1]:Inverse() * r2 * down[2], down[2]:Inverse() * r3 * down[2]
+		end
 		local f = self.feet[i + 2]
 		if f and quad > 0.02 then
 			local foot = inv * f.pos + V3(0, f.up or 0, 0)

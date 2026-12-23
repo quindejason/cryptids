@@ -10,7 +10,7 @@
 - [ ] Run the roll's new sound mix in the game and measure it, and place the new bodies in the corridor
 - [ ] Rebuild the four opening cutscenes the way `method/CINEMATICS.md` says, Bigfoot first
 - [ ] Horror detail pass on every house, inside and outside
-- [ ] Better goats
+- [x] Better goats (still to be tested in a running game)
 - [ ] Play as survivor and as cryptid, and re-test all four maps with bots
 - [ ] Phone layout, performance and memory
 - [ ] Export the scripts again after each change

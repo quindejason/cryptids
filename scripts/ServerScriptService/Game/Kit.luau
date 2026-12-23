@@ -68,7 +68,8 @@ function Kit:everyTick(fn)
 	table.insert(self.ticks, fn)
 end
 
--- o = { action, object, hold, range, role, can(actor), why, done(actor) }
+-- o = { action, object, hold, range, role, can(actor), why, done(actor), pose (held while
+-- the button is down, see Shared/Moves), begin(actor) }
 function Kit:task(part, o)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = o.action
@@ -92,10 +93,31 @@ function Kit:task(part, o)
 	end
 	function t.perform(actor)
 		if t.allowed(actor) then
+			t.settle(actor)
 			o.done(actor)
 		elseif t.active and o.why and actor.role == (o.role or "Survivor") then
 			self:hint(actor, o.why)
 		end
+	end
+	function t.settle(actor)
+		if o.pose and actor.char:GetAttribute("Pose") == o.pose then
+			actor.char:SetAttribute("Pose", nil)
+		end
+	end
+	if o.pose then
+		prompt.PromptButtonHoldBegan:Connect(function(player)
+			local actor = Actors.byPlayer(player)
+			if actor and t.allowed(actor) then
+				actor.char:SetAttribute("Pose", o.pose)
+				o.begin(actor)
+			end
+		end)
+		prompt.PromptButtonHoldEnded:Connect(function(player)
+			local actor = Actors.byPlayer(player)
+			if actor then
+				t.settle(actor)
+			end
+		end)
 	end
 	function t.remove()
 		t.active = false

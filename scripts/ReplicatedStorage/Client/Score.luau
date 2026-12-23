@@ -3,6 +3,7 @@
 local CollectionService = game:GetService("CollectionService")
 local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
+local Herd = require(script.Parent.Herd)
 local Sounds = require(script.Parent.Sounds)
 local State = View.State
 
@@ -218,8 +219,8 @@ local function machines(dt, eye)
 		goatAt = os.clock() + rng:NextNumber(2.5, 7)
 		local herd = {}
 		for _, m in map:GetChildren() do
-			local hum = m.Name == "Goat" and m:FindFirstChildOfClass("Humanoid")
-			if hum and m.PrimaryPart and not hum.PlatformStand and (m.PrimaryPart.Position - eye).Magnitude < 90 then
+			-- a goat that has seen something keeps quiet
+			if m.Name == "Goat" and m.PrimaryPart and not m:GetAttribute("Dead") and not Herd.stares(m) and (m.PrimaryPart.Position - eye).Magnitude < 90 then
 				table.insert(herd, m.PrimaryPart)
 			end
 		end

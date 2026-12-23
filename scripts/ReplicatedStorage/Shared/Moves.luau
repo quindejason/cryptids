@@ -38,7 +38,7 @@ Moves.Chupacabra = {
 		-- down low like a stalking dog: shoulders above the head, claws almost on the ground
 		Loom = { Jaw = { 0.42, 0, 0 }, Hips = { -26, 0, 0 }, Waist = { -26, 8, 0 }, Head = { 2, 0, 13 }, Shift = { 0, -0.2, 0.04 }, LeftShoulder = { 88, 0, -14 }, RightShoulder = { 54, 0, -6 }, LeftElbow = { 10, 0, 0 }, RightElbow = { 30, 0, 0 }, LeftWrist = { 26, 0, 0 }, RightWrist = { 10, 0, 0 }, LeftHand = { 0.1, 1, 0 }, RightHand = { 0.1, 1, 0 } },
 		Lunge = { Jaw = { 1, 0, 0 }, Hips = { -14, 0, 0 }, Waist = { -10, 0, 0 }, Head = { 12, 0, 9 }, LeftShoulder = { 78, 0, 22 }, RightShoulder = { 86, 0, 22 }, LeftElbow = { 26, 0, 0 }, RightElbow = { 20, 0, 0 }, LeftWrist = { 24, 0, 0 }, RightWrist = { 24, 0, 0 }, LeftHand = { 0, 1, 0 }, RightHand = { 0, 1, 0 } },
-		Feed = { Jaw = { 0.34, 0, 1 }, Hips = { -30, 0, 0 }, Waist = { -30, 0, 0 }, Head = { -40, 0, 0 }, Shift = { 0, -0.15, 0 }, LeftShoulder = { 56, 0, 14 }, RightShoulder = { 56, 0, 14 }, LeftElbow = { 30, 0, 0 }, RightElbow = { 30, 0, 0 }, LeftHand = { 0.2, 1, 0 }, RightHand = { 0.2, 1, 0 } },
+		Feed = { rooted = true, Jaw = { 0.34, 0, 1 }, Hips = { -30, 0, 0 }, Waist = { -30, 0, 0 }, Head = { -40, 0, 0 }, Shift = { 0, -0.15, 0 }, LeftShoulder = { 56, 0, 14 }, RightShoulder = { 56, 0, 14 }, LeftElbow = { 30, 0, 0 }, RightElbow = { 30, 0, 0 }, LeftHand = { 0.2, 1, 0 }, RightHand = { 0.2, 1, 0 } },
 	},
 	Acts = {
 		Swing = { long = 0.62, blendOut = 0.22, stand = true, keys = {
@@ -258,6 +258,45 @@ Moves.Yeti = {
 		{ 1.62, V3(0.25, 1.30, -2.45), V3(0, 0.1, 1), V3(0, 1, -0.1), nil, V3(0, 0.7, -0.5) },
 		{ 1.80, V3(1.10, 0.10, -3.20), V3(-0.8, 0, 1), V3(0.35, 1, -0.2), nil, V3(0, 0.7, -0.5), snap = true },
 		{ 2.00, V3(1.10, -0.25, -3.20), V3(-0.9, 0, 1), V3(0.45, 1, -0.3), nil, V3(0, 0.7, -0.5) },
+	},
+}
+
+---------------------------------------------------------------- the people in the films
+-- straight: their arms are written from hanging straight down, whatever pose they were made in.
+Moves.Person = {
+	straight = true,
+	stride = { 2.7, 0.32 }, stance = 0.38, lift = { 0.045, 0.1 }, crouch = 0.012, hunch = 4, runLean = 10, bob = 0.012, sway = 0.014,
+	hipTurn = 5, chestTurn = 6, hipRoll = 2.5, kneeOut = 0.14, wide = 0.62, breath = { 0.3, 1.2 }, headPitch = 0, headLoose = 0.12, grip = 0.35, waistLook = 0.35,
+	arms = { shoulder = { 2, 0, 8 }, elbow = { 14, 0, 0 }, wrist = { 0, 0, 0 }, hang = 0.4, walk = 19, run = 40, pump = 66 },
+	habit = { every = { 1.4, 3.6 }, turn = 12, nod = 5, tilt = 3, speed = 4.5 },
+	Poses = {
+		Still = {},
+		Lantern = { RightShoulder = { 32, 0, 12 }, RightElbow = { 44, 0, 0 }, RightHand = { 1, 0, 0 } },
+		-- held up and away from the eyes, to see further
+		LanternHigh = { Waist = { -7, 6, 0 }, RightShoulder = { 98, 0, 20 }, RightElbow = { 26, 0, 0 }, RightHand = { 1, 0, 0 }, LeftShoulder = { 16, 0, 12 }, LeftElbow = { 30, 0, 0 } },
+		Torch = { RightShoulder = { 38, 0, 6 }, RightElbow = { 48, 0, 0 }, RightHand = { 1, 0, 0 } },
+		TorchHigh = { Waist = { 6, 0, 0 }, RightShoulder = { 72, 0, 8 }, RightElbow = { 34, 0, 0 }, RightHand = { 1, 0, 0 }, LeftShoulder = { 20, 0, 16 }, LeftElbow = { 36, 0, 0 } },
+		Cold = { Waist = { -12, 0, 0 }, LeftShoulder = { 34, 0, -20 }, LeftElbow = { 98, 0, 0 }, RightShoulder = { 28, 0, -20 }, RightElbow = { 92, 0, 0 } },
+		Kneel = { Hips = { -4, 0, 0 }, Waist = { -26, 0, 0 }, Head = { -34, 0, 0 }, Shift = { 0, -0.27, 0 }, LeftShoulder = { 46, 0, 6 }, LeftElbow = { 30, 0, 0 } },
+		Sit = { Hips = { 0, 0, 0 }, Waist = { -10, 0, 0 }, Shift = { 0, -0.36, 0 }, LeftShoulder = { 36, 0, 12 }, LeftElbow = { 74, 0, 0 }, RightShoulder = { 40, 0, 10 }, RightElbow = { 70, 0, 0 } },
+		-- cannot move, cannot look away
+		Fear = { Hips = { 3, 0, 0 }, Waist = { 9, 0, 0 }, Head = { 4, 0, 0 }, Shift = { 0, -0.02, 0.02 }, LeftShoulder = { 46, 0, 18 }, LeftElbow = { 84, 0, 0 }, LeftHand = { 0, 0.8, 0 }, RightShoulder = { 34, 0, 20 }, RightElbow = { 76, 0, 0 }, RightHand = { 0, 0.8, 0 } },
+		Shield = { Hips = { 6, 0, 0 }, Waist = { 18, 14, 0 }, Head = { 6, 0, 10 }, Shift = { 0, -0.07, 0.03 }, LeftShoulder = { 122, 0, -18 }, LeftElbow = { 66, 0, 0 }, LeftHand = { 0, 0.8, 0 }, RightShoulder = { 96, 0, -10 }, RightElbow = { 84, 0, 0 }, RightHand = { 0, 0.8, 0 } },
+	},
+	Acts = {
+		Laugh = { long = 1.5, blendIn = 0.2, blendOut = 0.4, keys = {
+			{ 0, {} },
+			{ 0.25, { Waist = { 10, 0, 0 }, Head = { 20, 0, 4 }, Shift = { 0, -0.35, 0 } } }, { 0.42, { Waist = { 4, 0, 0 }, Head = { 12, 0, 4 }, Shift = { 0, -0.365, 0 } } },
+			{ 0.59, { Waist = { 11, 0, 0 }, Head = { 19, 0, 0 }, Shift = { 0, -0.35, 0 } } }, { 0.76, { Waist = { 4, 0, 0 }, Head = { 11, 0, -3 }, Shift = { 0, -0.365, 0 } } },
+			{ 0.93, { Waist = { 8, 0, 0 }, Head = { 15, 0, -3 }, Shift = { 0, -0.352, 0 } } }, { 1.1, { Waist = { 2, 0, 0 }, Head = { 8, 0, 0 }, Shift = { 0, -0.364, 0 } } }, { 1.5, {} },
+		} },
+		-- the body knows before the head does
+		Startle = { long = 0.95, blendIn = 0.03, blendOut = 0.3, keys = {
+			{ 0, {} },
+			{ 0.11, { Hips = { 6, 0, 0 }, Waist = { 14, 0, 0 }, Head = { 10, 0, 0 }, Shift = { 0, -0.03, 0.05 }, LeftShoulder = { 44, 0, 34 }, LeftElbow = { 72, 0, 0 }, LeftHand = { 0, 1, 0 } }, snap = true },
+			{ 0.5, { Hips = { 4, 0, 0 }, Waist = { 9, 0, 0 }, Head = { 4, 0, 0 }, Shift = { 0, -0.03, 0.05 }, LeftShoulder = { 40, 0, 22 }, LeftElbow = { 86, 0, 0 }, LeftHand = { 0, 1, 0 } } },
+			{ 0.95, {} },
+		} },
 	},
 }
 

@@ -4,56 +4,26 @@ local Actors = require(script.Parent.Parent.Actors)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
-local rgb = Color3.fromRGB
-
-local function goatModel(cf, coat)
-	local model = Instance.new("Model")
+-- Eight goats of two breeds, no two quite the same size or shade. Client/Herd moves them.
+local SIZES = { 1, 0.92, 1.05, 0.86, 0.97, 1.08, 0.9, 1.02 }
+local TONES = { 255, 214, 190, 236, 168, 226, 204, 246 }
+local function goatModel(cf, i)
+	local breeds = ReplicatedStorage.Goats:GetChildren()
+	table.sort(breeds, function(a, b)
+		return a.Name < b.Name
+	end)
+	local model = breeds[(i - 1) % #breeds + 1]:Clone()
 	model.Name = "Goat"
-	local root = Instance.new("Part")
-	root.Name = "HumanoidRootPart"
-	root.Size = Vector3.new(1.5, 1.6, 2.8)
-	root.Transparency = 1
-	root.CanQuery = false
-	root.Parent = model
-	local function piece(size, offset, color, shape)
-		local p = Instance.new("Part")
-		p.Name = "Skin"
-		p.Shape = shape or Enum.PartType.Block
-		p.Size, p.Color, p.Material = size, color, Enum.Material.Fabric
-		p.CanCollide, p.CanQuery, p.CanTouch, p.Massless = false, false, false, true
-		p.CFrame = root.CFrame * offset
-		local w = Instance.new("WeldConstraint")
-		w.Part0, w.Part1, w.Parent = root, p, p
-		p.Parent = model
-	end
-	local dark = coat:Lerp(rgb(20, 16, 12), 0.55)
-	piece(Vector3.new(1.35, 1.35, 2.7), CFrame.new(), coat)
-	piece(Vector3.new(0.65, 1.2, 0.7), CFrame.new(0, 0.75, -1.45) * CFrame.Angles(-0.5, 0, 0), coat)
-	piece(Vector3.new(0.7, 0.75, 1.2), CFrame.new(0, 1.35, -2.0) * CFrame.Angles(-0.25, 0, 0), coat)
-	piece(Vector3.new(0.25, 0.6, 0.2), CFrame.new(0, 0.8, -2.35), dark)
-	for side = -1, 1, 2 do
-		piece(Vector3.new(0.14, 0.75, 0.2), CFrame.new(0.2 * side, 1.95, -1.7) * CFrame.Angles(0.7, 0, 0), dark)
-		piece(Vector3.new(0.5, 0.14, 0.28), CFrame.new(0.5 * side, 1.5, -1.7) * CFrame.Angles(0, 0, -0.35 * side), coat)
-		for front = -1, 1, 2 do
-			piece(Vector3.new(0.3, 1.8, 0.35), CFrame.new(0.45 * side, -1.45, 0.95 * front), dark)
-		end
-	end
-	local hum = Instance.new("Humanoid")
-	hum.RequiresNeck = false
-	hum.HipHeight = 1.55
-	hum.WalkSpeed = 13
-	hum.BreakJointsOnDeath = false
-	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
-	hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
-	hum.Parent = model
-	model.PrimaryPart = root
+	model:ScaleTo(SIZES[(i - 1) % #SIZES + 1])
+	local tone = TONES[(i - 1) % #TONES + 1]
+	model.Body.SurfaceAppearance.Color = Color3.fromRGB(tone, tone, tone * 0.98)
 	model:PivotTo(cf + Vector3.new(0, 3, 0))
-	return model, root, hum
+	model:AddTag("Goat")
+	return model, model.PrimaryPart, model.Humanoid
 end
 
 return function(kit)
 	local props, points = kit.props, kit.points
-	local coats = { rgb(196, 186, 168), rgb(140, 116, 88), rgb(92, 74, 58), rgb(214, 208, 196) }
 	local pen = props.CorralArea
 
 	local function inPen(p)
@@ -63,7 +33,7 @@ return function(kit)
 
 	local goats = {}
 	for i, spot in points.Goats:GetChildren() do
-		local model, root, hum = goatModel(spot.CFrame, coats[(i - 1) % #coats + 1])
+		local model, root, hum = goatModel(spot.CFrame, i)
 		model.Parent = kit.map
 		root:SetNetworkOwner(nil)
 		local goat = { model = model, root = root, hum = hum, home = spot.Position, alive = true, trail = {}, wanderAt = 0 }
@@ -71,7 +41,13 @@ return function(kit)
 
 		-- The chupacabra can feed on any goat outside the corral.
 		goat.drain = kit:task(root, {
-			action = "Drain", object = "Goat", hold = 2.2, role = "Cryptid",
+			action = "Drain", object = "Goat", hold = 2.2, role = "Cryptid", pose = "Feed",
+			begin = function()
+				goat.heldUntil = os.clock() + 2.4 -- too frightened to run
+				hum:MoveTo(root.Position)
+				kit:sound("Goat", root, 1, 110, 1.25)
+				kit:sound("Flesh", root, 0.5, 45, 0.9)
+			end,
 			can = function()
 				return goat.alive and not goat.penned
 			end,
@@ -84,13 +60,8 @@ return function(kit)
 					goat.lead.remove()
 				end
 				goat.drain.remove()
-				hum.PlatformStand = true
-				root.CFrame *= CFrame.Angles(0, 0, math.pi / 2)
-				for _, p in model:GetChildren() do
-					if p:IsA("BasePart") then
-						p.Color = p.Color:Lerp(rgb(120, 120, 120), 0.6)
-					end
-				end
+				root.Anchored, root.CanCollide = true, false
+				model:SetAttribute("Dead", true) -- Client/Herd lets it fall over
 				c.mods.fed = { add = 3, untilTime = os.clock() + 20 }
 				Effect:FireAllClients("Ping", root.Position, "A goat has been drained")
 			end,
@@ -100,7 +71,7 @@ return function(kit)
 	kit:everyTick(function()
 		local now = os.clock()
 		for _, g in goats do
-			if not g.alive then
+			if not g.alive or now < (g.heldUntil or 0) then
 				continue
 			end
 			if g.leader then

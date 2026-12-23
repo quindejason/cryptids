@@ -18,6 +18,9 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 
 - **The automatic skeleton pins faces to the chest and knows no jaw.** Turning the head stretched the neck and chin. Give the head its own bones, weigh the skin again, and put a dark plug in the neck so no gap opens (`Maw`, `Extras.throat`).
 - **Eyes, sockets and open mouths on generated models are only painted on.** Cut the hole and build real eyeballs, lids, gums and teeth.
+- **For people, ask for a "photogrammetry scan of a real" person.** "Film character", "lumberjack" or "helmet" give toys. The full sentence is in `method/builds/goats-and-people.md`.
+- **Meshes with bones you added yourself** arrive without `Bone` objects. Create them, with the same names and places.
+- **Generators refuse to run during a playtest,** and too many skins at once give error 429. Wait for the time it names.
 - **Vertex and face colours are ignored on a part with a SurfaceAppearance.** Paint the texture instead.
 - **Try textures without uploading:** `Content.fromObject(editableImage)` on a SurfaceAppearance shows at once while editing. Give all its maps that way, or none.
 - **Players see one baked "texture pack" per skin, not its pictures.** Uploading many at once is refused without a word, and those parts are plain in the real game. Build one SurfaceAppearance, copy it to every part, one creature at a time, then run `Make.settle`.

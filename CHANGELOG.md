@@ -77,3 +77,12 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Notes:** `method/builds/creatures.md` is corrected and complete, with the prompts. New lessons in `LESSONS.md`. Hair and wing art in `art/creatures/`.
 - **Tested:** rounds with bots on all four maps with the cryptid awake, and walking as Bigfoot as a real player.
 - **Untested:** the renewed skins of Bigfoot and Mothman in a running game (the first ones were white there), attack, ability and kill played by a person, phones.
+
+### 2026-12-23 13:52 ET | quindejason's Claude
+**Real goats, actors for the opening films, and the player that will run those films.** quindejason asked for cutscenes of "high studio quality horror".
+- **Goats:** two sculpted animals with bones replace the blocks (`CreatureBuilders.Goats`, `Client/Herd`). They walk, graze, lie dead when drained, and all freeze and stare when the cryptid is within 52 studs.
+- **People:** a rancher, a driver, two loggers and a climber for the films (`CreatureBuilders.People`, `Moves.Person`). They move with the cryptids' engine.
+- **`Client/Film`:** plays a list of shots with a camera, light, actors and sounds for each, from the server's clock. **There is no film in it yet,** so the game still shows the old three-shot opening.
+- **Notes:** `method/builds/goats-and-people.md` has the prompts, asset ids and mistakes.
+- **Untested:** all of it in a running game, above all the goats in the scenario (leading, draining, penning).
+

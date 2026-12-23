@@ -1,5 +1,6 @@
 --[[ How bodies move, worked out on each player's own screen. The cryptids are driven by
-     Motion. Survivors keep the normal walking animation, with a flashlight arm laid over it.
+     Motion, and so are the people in the films (attribute Person). Survivors keep the normal
+     walking animation, with a flashlight arm laid over it.
      Whoever is caught goes where the monster carries them: only what you see moves, their
      real place (the hidden root part) stays put until the server decides how it ends. ]]
 local Players = game:GetService("Players")
@@ -7,7 +8,7 @@ local View = require(script.Parent.View)
 local Motion = require(script.Parent.Motion)
 local Moves = require(script.Parent.Parent.Shared.Moves)
 
--- extra: bodies that are not in the round (the corridor, the cutscene).
+-- extra: bodies that are not in the round (the corridor, the films).
 -- onStep(char, foot, position, speed) and onFlap(char) are filled in by Steps.
 local Bodies = { extra = {} }
 local monsters, people = {}, {}
@@ -24,7 +25,7 @@ end
 
 ---------------------------------------------------------------- cryptids
 local function monsterFor(char)
-	local m = Motion.new(char, char:GetAttribute("CryptidId"))
+	local m = Motion.new(char, char:GetAttribute("CryptidId") or "Person")
 	m.onStep = function(_, foot, position, speed)
 		if Bodies.onStep then
 			Bodies.onStep(char, foot, position, speed)
@@ -35,6 +36,7 @@ local function monsterFor(char)
 			Bodies.onFlap(char)
 		end
 	end
+	m.preview = Bodies.preview -- while editing, parts are put in place directly
 	monsters[char] = m
 	return m
 end
@@ -47,9 +49,12 @@ function Bodies.play(char, name, speed)
 end
 
 -- What its head follows. The one you play looks where you look, so it gives nobody away.
+-- Actors in a film look where they are told to.
 local function interest(char)
 	local camera = workspace.CurrentCamera.CFrame
-	if not char:GetAttribute("Role") then
+	if char:GetAttribute("Actor") then
+		return char:GetAttribute("LookAt")
+	elseif not char:GetAttribute("Role") then
 		return camera.Position
 	elseif char == View.char() then
 		return camera.Position + camera.LookVector * 70
@@ -78,7 +83,7 @@ end
 
 local function stepMonster(char, list, dt)
 	local m = monsters[char] or monsterFor(char)
-	if m.others ~= #list then -- feet stand on the ground, not on people
+	if list and m.others ~= #list then -- feet stand on the ground, not on people
 		m.others = #list
 		m.params.FilterDescendantsInstances = list
 	end
@@ -97,6 +102,16 @@ local function stepMonster(char, list, dt)
 		m.target = interest(char)
 	end
 	m:update(dt)
+end
+
+-- For the films: a body that is suddenly somewhere else, and one body moved on its own, so
+-- that somebody who walks into a shot is already walking when it starts.
+function Bodies.cut(char)
+	local m = monsters[char] or monsterFor(char)
+	m:cut()
+end
+function Bodies.one(char, dt)
+	stepMonster(char, nil, dt)
 end
 
 ---------------------------------------------------------------- people
@@ -226,7 +241,7 @@ function Bodies.step(dt)
 	local seen = {}
 	for _, char in list do
 		seen[char] = true
-		if char:GetAttribute("CryptidId") and char:GetAttribute("Alive") ~= false then
+		if (char:GetAttribute("CryptidId") or char:GetAttribute("Person")) and char:GetAttribute("Alive") ~= false then
 			stepMonster(char, list, dt)
 		end
 	end

@@ -24,6 +24,8 @@ local function publish(mesh, name, preview)
 	error("could not upload " .. name)
 end
 
+Extras.publish = publish
+
 -- Puts a finished mesh, built in root part space, onto the creature.
 local function attach(rig, mesh, name, to, preview)
 	local center = mesh:GetCenter()
