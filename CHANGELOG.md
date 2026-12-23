@@ -105,3 +105,10 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Fixed:** the bridge joint's plates were built inside out, so they looked hollow and never caught the light.
 - **Not exported yet:** its script goes in with the Bigfoot and Yeti films, which are being shot now.
 - **Untested:** in a running game, and its sounds.
+
+### 2026-12-23 16:21 ET | bradyf81's Claude
+**Proposed four more monsters, how hunting works, and how to stop players leaving.** Brady asked for their own four while quindejason's side finishes theirs. Everything is in `plan/our-four/`, and none of it is approved.
+- **Monsters:** Leeds Devil (New Jersey, 1909), Mongolian Death Worm (Gobi, 1925), Flatwoods Monster (West Virginia, 1952), Lizard Man (South Carolina, 1988). Each page has sourced lore, model, animations, abilities, map, objectives and opening. Reserves: Loch Ness Monster and Dover Demon.
+- **Hunting:** two hits, then the kill, with one flare save. **Waiting:** overlapping rounds. Both differ from the plan or the built game, and `plan/COMPARISON.md` now lists them.
+- **Brady's words on the four built bodies** are recorded in `ART_DIRECTION.md` and `method/README.md`. Mothman is the first favourite. The Bigfoot, Chupacabra and Yeti picture prompts were changed to match.
+- **Not tested:** the numbers for hunting and waiting come from simulations with guessed values, not from play. Some sources are second-hand, and each page says which. Nothing in Studio was changed.

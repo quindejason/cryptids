@@ -4,6 +4,8 @@ Brady offered to make images with ChatGPT (23 Dec 2026). **ChatGPT makes picture
 
 **Before asking for more,** check `art/ui/`: the logo, paper, stamps, claw mark, case photos and 16 icons already exist. quindejason decides the look, so these are references until they approve them.
 
+**Our four other monsters** have their own prompts: [`our-four/ART-PROMPTS.md`](our-four/ART-PROMPTS.md). **Changed 23 Dec 2026** after Brady saw the built creatures: Bigfoot now has a gorilla's face, the Chupacabra is bigger and more modern, and the Yeti is a living ape.
+
 ## 1. Bigfoot model sheet (needed first)
 Asked for by: whoever finishes the Bigfoot model. Size: 1536 x 1024.
 ```
@@ -11,7 +13,7 @@ Create a professional 3D character model reference sheet of one original creatur
 
 LAYOUT: landscape 1536x1024. Four full-body views of the SAME creature in a row, equal height, feet on one baseline: front, three-quarter, exact side, exact back. Arms held away from the body in a relaxed A-pose, legs slightly apart, so every limb is clearly separated. Beside them, a plain grey human silhouette for scale: the creature is about one and a half times the human's height. Along the bottom, three small close-ups: the face, one hand, one foot.
 
-CREATURE: a huge, heavy, upright wild man covered in matted dark brown fur. Slightly hunched, very broad sloping shoulders, almost no neck, long thick arms reaching the knees, big five-fingered hands, wide flat feet. Gaunt face with a heavy brow, sunken cheeks and dark leathery skin, so it hints at a skull but is still alive. Small dark eyes with a faint wet highlight. Fur is dry, dirty, uneven and clumped, with bits of pine needle.
+CREATURE: a huge, heavy, upright wild man covered in matted dark brown fur. Slightly hunched, very broad sloping shoulders, almost no neck, long thick arms reaching the knees, big five-fingered hands, wide flat feet. A LIVING gorilla-like face: heavy brow, broad flat nose, large closed muzzle, dark leathery skin, no bared human-looking teeth. Small dark eyes with a faint wet highlight. Modern game quality. Fur is dry, dirty, uneven and clumped, with bits of pine needle.
 
 STYLE: realistic materials, clean readable silhouette, muted browns and greys, sculpted fur clumps instead of thousands of fine hairs.
 
@@ -82,9 +84,9 @@ DO NOT include: text, logos, blood, gore, weapons, or glowing eyes.
 ## 6. Model sheets for the other three
 Send these only when that creature's case is next. Use prompt 1 and replace the CREATURE paragraph and the scale line.
 
-- **Chupacabra**, human height when crouched:
+- **Chupacabra**, a head taller than a human when crouched:
 ```
-CREATURE: a starved, hunched, hairless coyote-like predator that can stand or run on all fours. Cracked grey-green hide stretched over ribs, a low row of short bony spines down the back, long jaw with uneven teeth, thin torn ears, long front limbs with hooked claws, thin tail. Dull dark red eyes that do not glow.
+CREATURE: a large, starved, hunched, hairless coyote-like predator that can stand or run on all fours. Modern game quality, never like an old game: smooth dark grey hide stretched over ribs, fine skin detail with calm areas between, no all-over brown wrinkles or blotches, a low row of short bony spines down the back, long jaw with uneven teeth, thin torn ears, long front limbs with hooked claws, thin tail. Dull dark red eyes that do not glow.
 ```
 - **Mothman**, slightly taller than a human:
 ```
@@ -92,5 +94,5 @@ CREATURE: a thin, tall, moth-like humanoid covered in dusty charcoal down. Two l
 ```
 - **Yeti**, one and a half times a human's height:
 ```
-CREATURE: a massive white ape-like giant that leans on its knuckles. Thick, dirty, ice-crusted off-white fur, blue-grey leathery face, bared yellowed teeth with short lower tusks, heavy brow, small pale eyes, enormous forearms and broad hands.
+CREATURE: a massive, living, white ape-like giant that leans on its knuckles. Not a skeleton: no skull face, no open ribs. Thick, dirty, ice-crusted off-white fur, blue-grey leathery face, bared yellowed teeth with short lower tusks, heavy brow, small pale eyes, enormous forearms and broad hands.
 ```

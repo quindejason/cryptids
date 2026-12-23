@@ -16,6 +16,7 @@ Do it in the session you hear it. Put it under its topic, newest at the bottom, 
 ## Overall look and mood
 - **Realistic and scary horror** (quindejason, 23 Dec 2026): "realistic and scary, like yea should be dark". **How (Claude's proposal, not confirmed):** believable sizes and materials, worn and dirty surfaces, muted colours, no cartoon shapes. Show the cryptid rarely and let sound and shadow do the work.
 - **It should look like a professional studio made it** (quindejason, 23 Dec 2026): "make it look like it was made by a professional studio", said about the maps, the screens and the lobby. **How (Claude's):** no bare coloured blocks. Every surface has a real material, every room has a reason for what is in it, and every scene has one clear light source.
+- **A million-dollar look** (Brady, 23 Dec 2026): "this game gotta look like a high qualit million dollar budget studio production, 10000x better than any horror game out there. Engaging right off the bat, fun for everyone, and keeps players hooked." **How (Claude's proposal):** finish one case completely before the next, and pass the checklist under "The quality bar" in `plan/our-four/KEEPING-PLAYERS.md`.
 - **The small things matter too** (quindejason, 23 Dec 2026): "make sure all the little things look good too, like houses and everything make it all look realistic and horror aesthetic". **How (Claude's):** check each building inside and outside, at night, by flashlight. Weather it, stain it, clutter it.
 
 ## Colours
@@ -23,6 +24,7 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
 
 ## Cryptids (the creatures)
 - **High quality, polished, precisely animated** (quindejason, 23 Dec 2026): "make the models for the cryptids but make them all high quality and 100000x better with polish and with extreme precision in animation and quality". This replaces an earlier "dont polish the entities themselves". **How (Claude's):** sculpted bodies with real skin and fur textures, a full skeleton, feet that never slide, and a different way of moving for each one.
+- **Brady on the four built bodies** (23 Dec 2026, from the pictures): "I like moth man, idk if this was the goal but yeti and big foot dont look like how i would imagine them like bigfoot should have a more monkey face ig? or gorilla or smth". On the chupacabra: "maybe could be a bit bigger and ithink he looks a bit too like retro? like some creature from an old fallout game like not a modern enough look like low quality ype". **How (Claude's reading):** the table in `method/README.md`, "Favourites set the style". quindejason decides the look and hasn't answered yet.
 - **Claude's picks, built but not approved yet:**
   - **Chupacabra:** a starved, hairless coyote. Dark wrinkled hide with raw, blotchy reddish skin, tall ears, wet black eyes with a dim red slit, needle teeth in a jaw that opens, dirty horn claws, bristles down its spine.
   - **Mothman:** dusty brown-grey, a dark fuzzy skull over a pale collar, feathered feelers, huge faceted red eyes, long curved claws, tattered moth wings with a false red eye on each.
@@ -82,6 +84,7 @@ These set the style for everything else, and the list grows as we build. How to 
 
 | Date | Who | What | Image or location | Why it works |
 |---|---|---|---|---|
+| 23 Dec 2026 | Brady only. quindejason hasn't said. | Mothman's body | `art/creatures/mothman-front-night.jpg`, built as in `method/builds/creatures.md` | Claude's reading: one clear shape, huge eyes, pale collar against dark body, believable fuzz |
 
 ## Where the art comes from
 - **Trees and plants:** free Creator Store models by Letaij (130515502281374, 127842791600963, 113109119460825) and cube3D (100678529811394, 136401077360766, 109914093904607, 82578726301533, 90939152570883), with their scripts removed.

@@ -4,6 +4,7 @@ Lines marked *(built)* are how the game works now. The Blender rule is Brady's. 
 
 ## What makes them one family
 All four must look like they came from the same game:
+- **Mothman is the body to match** (Brady's favourite, 23 Dec 2026). Look modern, never like an old game, and start from how people already picture the creature. Brady's words on all four: "Favourites set the style" in `README.md`.
 - **Real animal first, wrong second.** Believable bones, skin and weight, then one thing that is off.
 - **Dry, dirty and muted.** No gloss except eyes and teeth. Dark in the creases, muddy at the feet.
 - **Eyes are the only glow.** Each creature has its own colour *(built)*: chupacabra and Mothman red, Bigfoot amber, Yeti cold blue.

@@ -7,6 +7,7 @@ Brady shared three planning files on 23 Dec 2026 ("Night Register" is their work
 | This page | Always |
 | [`COMPARISON.md`](COMPARISON.md) | Before building anything: what is built, what is missing, where the plan and the built game disagree, who does what next |
 | [`ART-PROMPTS.md`](ART-PROMPTS.md) | When you need a reference image, icon or picture |
+| [`our-four/`](our-four/README.md) | **Proposed, 23 Dec 2026:** four more monsters with maps and objectives, how hunting and killing work, and how to stop players leaving |
 | [`originals/START-HERE.md`](originals/START-HERE.md) | Lobby, round, reel and story work |
 | [`originals/CASEBOOK.md`](originals/CASEBOOK.md) | Any creature or map: the research steps, Bigfoot in full, 19 more ideas |
 | [`originals/BUILD.md`](originals/BUILD.md) | Code, combat, odds, purchases, saving, testing |

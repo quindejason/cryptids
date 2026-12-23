@@ -10,7 +10,7 @@ What the four cryptid bodies are made from, apart from the models themselves (th
 Both programs run on a Mac: `swiftc -O fur.swift -o fur && ./fur`.
 
 ## Pictures of the finished bodies
-Taken in Studio on 23 Dec 2026. **Nobody has approved them yet:** they show what exists, not what to match.
+Taken in Studio on 23 Dec 2026. **Brady likes Mothman** (23 Dec 2026) and wants changes to the other three: see `../../method/README.md`. quindejason hasn't said yet.
 
 | File | What it shows |
 |---|---|

@@ -25,7 +25,16 @@ How things should *look* stays in `../ART_DIRECTION.md`. What we are building an
 
 If Brady and quindejason like different things, show both and let them choose. Don't blend them. The Blender rule still stands: a favourite made another way sets the look, and the Blender version has to match it, unless they say to keep how it was made.
 
-**No favourites yet.** The first ones to ask about are the four creature bodies.
+**First favourite: Mothman** (Brady, 23 Dec 2026, from the pictures in `art/creatures/`; quindejason hasn't said yet). Their words on all four:
+
+| Creature | Brady said | What to try (a Claude's reading, not confirmed) |
+|---|---|---|
+| Mothman | "I like moth man" | Match its quality: one clear shape, huge eyes, a pale collar against a dark body, soft believable fuzz |
+| Bigfoot | "should have a more monkey face ig? or gorilla" | A living ape's face: broad flat nose, big closed muzzle, heavy brow, dark leathery skin. Fewer bared, human-looking teeth. |
+| Yeti | "dont look like how i would imagine them" | Probably a living white ape instead of a skull with an open ribcage. **Ask Brady first,** they gave no detail. |
+| Chupacabra | "maybe could be a bit bigger", "a bit too like retro? like some creature from an old fallout game like not a modern enough look" | Larger. Cleaner skin with fine detail and calm areas, instead of brown wrinkles and blotches all over. |
+
+**The lesson for every creature:** start from the picture people already have in their heads, make it look modern, then add one wrong thing. How we use it: `../plan/our-four/LOOK.md`.
 
 ## The Blender rule
 **Models and animations are made in Blender, for almost everything** (Brady, 23 Dec 2026: "all animations and models in blender dude, for almost everything"). It applies to both Claudes.
@@ -48,7 +57,8 @@ If Brady and quindejason like different things, show both and let them choose. D
 | Topic | Status | Waiting for |
 |---|---|---|
 | Models and animations in Blender | Rule (Brady) | quindejason to hear about it and say if anything should be an exception |
-| The things they like most set the style and method | Rule (Brady) | the first favourites |
+| The things they like most set the style and method | Rule (Brady) | quindejason's favourites |
+| Mothman's body sets the look for creatures | Favourite (Brady) | quindejason's opinion |
 | Realistic, scary, dark, muted, studio quality | Rule (quindejason) | |
 | Log how each thing was built | Rule (Brady) | |
 | Cutscenes and reel follow the reference video | Rule (Brady) | quindejason's OK to replace the corridor roll, which was made to their request |

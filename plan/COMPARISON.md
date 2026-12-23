@@ -12,6 +12,8 @@ One human monster picked by the server. Rising free chances. One shared lobby an
 |---|---|---|---|
 | Who is the monster | Secret until the results | Named to everyone during the pick (`Round`, `Story`) | Keep it secret. It is a small change, and "who was it?" is a better ending. |
 | Getting caught | Hurt, then downed, with one rescue | Decided: "the cryptid kills u". A teammate's flare can stop the 2-second kill. | Test the built version with real people first. Add one rescue if players are out too early. |
+| **Getting caught, new proposal** (23 Dec) | One rescue while downed | One catch starts the kill | First hit hurts, second starts the kill, one flare save: [`our-four/HUNTING-AND-KILLING.md`](our-four/HUNTING-AND-KILLING.md) |
+| **Who enters a round, new proposal** (23 Dec) | Everyone in the server together | Same | Overlapping rounds of 5 to 10, so nobody waits for a round to end: [`our-four/KEEPING-PLAYERS.md`](our-four/KEEPING-PLAYERS.md) |
 | The reveal | A row of lit glass cells and a marker that overshoots and snaps back | A dark corridor where the lamps die. quindejason asked for it to be "actually scary". | Brady has since said to follow the reference video, so build the glass row (`method/CINEMATICS.md`). Keep the dark, the eyes and the silence from the corridor, save the original, and ask quindejason before switching. |
 | Opening | Narrated, and doesn't show or explain the monster | Captions only. The planned rebuild ends on the new monster model and a scare. | Add the voice. End on a sign of the monster, not its body, so the first sighting is in play. |
 | How many cases at once | One, finished completely | Four maps and four creatures together | Keep all four, but finish Bigfoot first and pause detail work on the others. |
