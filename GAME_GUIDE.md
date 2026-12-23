@@ -114,7 +114,7 @@ Each cryptid opens its night with its own short film, shot on its own map: actor
 ### Signs in the dark
 Claude's own ideas, built but not tried in a running game:
 - **The goats know first.** When the cryptid comes within 52 studs, they stop and all stare at it. Survivors can read from the goats where it is.
-- **Eyes shine back.** When a survivor's own flashlight lands on the cryptid or on a goat, its eyes light up like a cat's in headlights. Only the person holding that light sees it. Mothman isn't set up for it yet; its eyes glow by themselves.
+- **Eyes shine back.** When a survivor's own flashlight lands on the cryptid or on a goat, its eyes light up like a cat's in headlights. Only the person holding that light sees it. Mothman's eyes also glow by themselves.
 
 ### The sounds
 - `Shared/Audio` lists every take as asset id, gain, silence to skip, and seconds to its loudest moment. The gains were measured, so volume 1 is equally loud for every sound of a kind.

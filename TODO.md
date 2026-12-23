@@ -11,7 +11,7 @@
 - [ ] Rebuild the four opening cutscenes the way `method/CINEMATICS.md` says, Bigfoot first
   - [x] The film player, and the chupacabra's film as still pictures (23 Dec 2026). It differs from that page: see `method/builds/roll-and-cutscenes.md`.
   - [ ] Mothman, Bigfoot and Yeti: being made
-  - [ ] Set `Config.Cryptids.<Id>.Film` to each film's real length (the chupacabra's is 22.2 and still says 20)
+  - [ ] Set `Config.Cryptids.<Id>.Film` to each film's real length (done in the place for the chupacabra, 22.2)
   - [ ] Play all four in a running game, with sound, and fix what is wrong
   - [ ] Take the old `Cutscene` camera points out of the maps and their builders
 - [ ] Horror detail pass on every house, inside and outside

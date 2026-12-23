@@ -21,7 +21,7 @@
 | Opening films | **New.** The film player and the chupacabra's film (10 shots, 22.2 s) are done as still pictures in the editor: see `art/films/`. **No film has run in a game yet.** Mothman, Bigfoot and Yeti are being made now. |
 | Film actors and props | Five people, a lantern, and new today: a car, a flashlight, a cracked bridge joint, footprints, a snowdrift. The new ones are still being adjusted. |
 | Goats | Two sculpted animals with bones, now with weathered coats and real eyes. They stop and stare when the cryptid is near. Not tested in a running game. |
-| Eyes that shine back | **New.** The cryptid's and the goats' eyes light up in a survivor's own flashlight. Not tested in a running game. Mothman isn't set up for it yet. |
+| Eyes that shine back | **New.** The cryptid's and the goats' eyes light up in a survivor's own flashlight. Not tested in a running game. Mothman's eyes were added in the place after the last export. |
 | Bots | Studio only, so one person can try a whole round |
 | Tools for whoever works in Studio | **New.** `ServerStorage.DevTools.Preview`: look at any moment of a film while editing, export scripts, and more |
 
@@ -38,7 +38,7 @@ After that, in this order:
 2. Test all four maps with bots again, and run both clipping checks again.
 3. Clean up the place and export every script again.
 
-**The copies in `scripts/` are from 2026-12-23 14:58 ET,** except the map builders, `Client/Roll` and the three unfinished films. Those are being changed right now, so the map builders and `Client/Roll` here are older than the place, and the three films are missing.
+**The copies in `scripts/` are from 2026-12-23 14:58 ET,** except the map builders, `Client/Roll` and the three unfinished films. Those are being changed right now, so the map builders and `Client/Roll` here are older than the place, and the three films are missing. `Config`, `Audio`, `Moves`, `Make` and `FilmProps` have changed in the place since then as well.
 
 ## Not tested
 - **Every change to the scripts since 13:52 ET,** in a running game: the film player, the chupacabra's film, titles, light and weather per shot, eye-shine, goats.
@@ -50,7 +50,7 @@ After that, in this order:
 - The bridge falling and the landslide clearing, since the maps were rebuilt.
 
 ## Known problems
-- **Openings are half-finished in the place.** Mothman, Bigfoot and the Yeti have no film yet, so theirs should be about 20 black, silent seconds and then the title. The chupacabra's length in `Config` still says 20 instead of 22.2, which cuts its title short.
+- **Openings are half-finished.** In the scripts exported here, Mothman, Bigfoot and the Yeti have no film, so theirs should be about 20 black, silent seconds and then the title. The chupacabra's length in this copy of `Config` says 20 instead of 22.2, which cuts its title short. In the place that number is already right, and first versions of the other films are being worked on.
 - The old `Cutscene` camera points are still in the maps and their builders. Nothing uses them any more.
 - House interiors are too clean and bare, above all on the Mothman and Bigfoot maps.
 - Building doors don't open. The creaks are ambience only.
