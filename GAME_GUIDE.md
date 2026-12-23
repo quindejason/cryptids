@@ -2,7 +2,9 @@
 
 This is the design as it stands now. Edit it in place when the design changes, and put the history in `CHANGELOG.md`. The look and sound are in `ART_DIRECTION.md`.
 
-**Decided** means quindejason said it. **Proposed** means Claude suggested it and quindejason hasn't confirmed it: don't build a proposal without checking, and move it to Decided once they say yes.
+**Decided** means quindejason said it. **Built** means it exists in the Studio place; where quindejason didn't choose the detail, it is Claude's default and easy to change. **Proposed** means Claude suggested it and quindejason hasn't confirmed it: move it to Decided once they say yes.
+
+On 23 Dec 2026 quindejason asked for "a rough draft of cryptids" with "the maps and all the mechanics", so the proposals below were built as that draft. They have not been confirmed one by one.
 
 ## In one paragraph
 A one-against-many horror game. Players wait together in a lobby. One is picked at random to be the monster and rolls which cryptid to play. The cryptid decides the map, a real-feeling place and year. Everyone else has to solve that map's own scenario to win, while the cryptid hunts them.
@@ -55,7 +57,7 @@ Each cryptid has one twist that links how it hunts to what the others have to do
 | Bigfoot | Logging camp, northern California, 1958 | A landslide has cut the camp off. Fix the radio and clear the road. | It hunts by sound, and the machines that clear the road are loud. |
 | Yeti | Climbing camp, Himalayas, 1951 | A blizzard is burying the camp. Keep the fires lit and send up a signal. | It follows footprints in the snow. |
 
-**Build the chupacabra case first**, and get it fun before starting a second.
+All four cases are built. Their details are under **Built** below.
 
 ### Chupacabra, Mexico, 1940
 - **Place:** a small ranch village in the desert at night, with a church, a windmill, a corral, a dry well and a few houses.
@@ -69,10 +71,72 @@ Each cryptid has one twist that links how it hunts to what the others have to do
 - **Chupacabra:** the first famous reports are from Puerto Rico in 1995, not Mexico in 1940. The story can use that: this is the earlier case that somebody buried.
 - **Mothman:** the real bridge collapse in Point Pleasant in 1967 killed 46 people. Use a made-up town and bridge.
 
+## Built: how it works now
+Numbers and texts live in `ReplicatedStorage.Shared.Config`. Change them there, not in the scripts that use them.
+
+### The round
+| Step | Length | What happens |
+|---|---|---|
+| Lobby | 20 s countdown (6 in Studio) | Starts with 2 or more players |
+| Pick | 4.6 s | The archive loses its power and one player is taken |
+| Roll | 13.6 s | See below |
+| Cutscene | 17 s | Three shots and a title card. Being rebuilt. |
+| Head start | 25 s (10 in Studio) | The cryptid is held back |
+| Hunt | 12 minutes | Three objectives per map. The amount of work grows with the number of players. |
+| Results | 12 s (8 in Studio) | A report on how the night ended |
+
+- **Survivors:** walk 10, sprint 17 for 7 seconds. Items are carried one at a time.
+- **Kill:** range 8, takes 2 seconds, and a teammate's stun in that time saves the victim.
+- **Stun:** a flare, range 26, lasts 4.5 seconds, then 7 seconds of immunity. About 0.9 flares per survivor, at least 3.
+- **Bots** fill empty places in Studio only. They use the same task list as players.
+
+### The four cases
+| Cryptid | Speed | Ability | Sense | Objectives |
+|---|---|---|---|---|
+| Chupacabra | 18 | Pounce: leaps forward (12 s) | Drains goats to run faster, and everyone hears it | Mend the windmill, pen the goats, ring the bell until sunrise |
+| Mothman | 17.5 | Glide: rises over walls (16 s) | Sees every flashlight, however far | Fit fuses, reconnect relay boxes and broadcast the warning, close both bridge barriers within 15 s of each other |
+| Bigfoot | 17.5 | Ground slam: slows everyone near (20 s) | Hears anyone who runs, and any engine | Fuel the loader, fix the radio mast and call for help, keep the loader running until the road is clear |
+| Yeti | 17 | Whiteout: blinds the climbers (32 s) | Follows fresh footprints | Feed the fires, build the beacon, hold the light. Away from a fire you slowly freeze. |
+
+### The roll
+You stand alone in the archive's back corridor. The lamps die one by one, and under the last one still burning stands a different cryptid each time, closer. Then it is dark and silent, footsteps come up behind you, and the cryptid that was rolled is in your face. A claw mark cuts to its case file, which is stamped. The moments are listed at the top of `Client/Roll`.
+
+### The sounds
+- `Shared/Audio` lists every take as asset id, gain, silence to skip, and seconds to its loudest moment. The gains were measured, so volume 1 is equally loud for every sound of a kind.
+- `Client/Sounds` plays them through one limiter. `Sounds.hit` lands a sound's loudest moment at an exact time: use it for every scare. `Sounds.cut` gives real silence.
+- `Client/Score` decides ambience and music, `Client/Steps` picks footsteps from the ground under each foot.
+
+### Where everything is in the place
+| Place | What it holds |
+|---|---|
+| `ServerScriptService.Game` | `Round` (the whole night), `Actors` (everyone in it), `Combat` (kills, stuns, abilities), `Kit` (carry, deliver and work tasks), `Looks` (cryptid bodies), `Bots`, and one module per map in `Scenarios` |
+| `ReplicatedStorage.Shared` | `Config`, `Art` (picture ids), `Audio` (sound ids) |
+| `ReplicatedStorage.Client` | `Start` runs the rest: `View`, `Lens`, `Hud`, `Story` (full-screen moments), `Roll`, `Night` (light and weather), `Eyes` (camera), `Bodies` (animation), `Senses`, `Effects`, `Controls`, `Sounds`, `Steps`, `Score` |
+| `ServerStorage.MapBuilders` | `BuildKit` and one builder each for the lobby, the corridor and the four maps. They run only while editing and rebuild a map from code. |
+| `ServerStorage.ArtKit` | Props, trees and materials the builders place |
+| `Workspace.Lobby`, `Workspace.Maps` | The built results |
+
+The server owns every rule. Clients only ask, and read attributes on `ReplicatedStorage.State` and on each character.
+
+**To rebuild a map:** clone `MapBuilders`, name the clone `BuildNow`, put it in `ServerStorage`, `require` the map's module in the clone and call it, then delete the clone. Without the clone, Studio runs the old cached code.
+
+**To test alone,** set attributes on `ServerScriptService.Game`: `TestRole`, `TestCryptid`, `TestSurvivors`, `TestWatch`, `TestHold` (stay in the lobby), `TestSkipCutscene`, `TestPeace` (cryptid stands still). Remove them afterwards.
+
+## Being built now
+### Cryptid models and animation
+- Each body is one sculpted mesh with 4K textures and a full skeleton: spine, neck, jaw or tail where it helps, and fingers. Mothman also needs wings.
+- Animation is done in code instead of fixed clips, so feet can be matched to the ground speed and never slide.
+- Every cryptid needs: idle, walk, run, attack, ability, two-second kill, stunned, the poses in the roll, and its part in the cutscene.
+- **How each should move:** the chupacabra gallops on all fours and pounces; Mothman twitches its head, folds its wings and spreads them to glide; Bigfoot takes heavy bent-knee strides and slams the ground; the Yeti charges and roars up the whiteout.
+
+### Opening cutscenes
+Four new scenes in place of the current three plain camera moves: film-style camera work, one strong light source per shot, faster pacing, sound timed to each cut, silence before the scare, and the new model in the last shot.
+
 ## Open questions for quindejason
 Claude's suggestion is in brackets. When a question is answered, move it to Decided.
 1. Is The Archive the right story? (Yes.)
 2. Are the first four cases right, starting with the chupacabra? (Yes.)
 3. Can a teammate's stun save someone who is being killed? (Yes, as in step 6.)
 4. Does "upwards of 10" mean at most 10, or more than 10? (10 for now, because larger rounds need larger maps.)
-5. Is it a Roblox game? (Assumed.)
+
+**Answered:** it is a Roblox game. quindejason had it built in Roblox Studio (23 Dec 2026).

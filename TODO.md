@@ -4,11 +4,32 @@
 **Claudes:** claim an item in `CLAIMS.md` before you start. When it is finished, tick it, add the date and what is still untested, and move it to Done.
 
 ## Open
-- [ ] Say yes, no or change to the proposals in `GAME_GUIDE.md`, and answer its open questions (quindejason)
-- [ ] Confirm that it is a Roblox game (quindejason)
-- [ ] Build a rough playable round of the chupacabra map, once quindejason says go
-- [ ] Answer the art questions at the end of `ART_DIRECTION.md` (quindejason)
+**In progress with quindejason's Claude, in this order**
+- [ ] Four high-quality cryptid models, with skeletons
+- [ ] Animate every cryptid move: idle, walk, run, attack, ability, kill, stunned, roll poses, cutscene poses
+- [ ] Run the roll's new sound mix in the game and measure it
+- [ ] Rebuild the four opening cutscenes
+- [ ] Horror detail pass on every house, inside and outside
+- [ ] Take out the `CaseConcrete` material variant (it draws cobblestones) and rebuild the Mothman and Bigfoot maps
+- [ ] Play as survivor and as cryptid, and re-test all four maps with bots
+- [ ] Phone layout, performance and memory
+- [ ] Export the scripts to `scripts/` and the screen pictures to `art/ui`
+
+**For quindejason**
+- [ ] Save the Studio place (File > Save)
+- [ ] Say yes, no or change to the proposals in `GAME_GUIDE.md`, and answer its open questions
+- [ ] Answer the art questions at the end of `ART_DIRECTION.md`
+- [ ] Listen to the roll and say if anything sounds wrong, because Claude can only measure loudness
+
+**Later**
+- [ ] Better goats
+- [ ] Doors that open
+- [ ] A real match with 10 people
 
 ## Done
+- [x] Confirm that it is a Roblox game (23 Dec 2026)
+- [x] Rough playable draft: lobby, pick, roll, four maps, four scenarios, stuns, kills, bots (23 Dec 2026). Untested: anything with the cryptid awake.
+- [x] Rebuild the maps, lobby, screens and sound to a higher standard (23 Dec 2026). Untested: bots on the rebuilt maps, phones.
+- [x] Rebuild the roll as a horror scene (23 Dec 2026). Untested: its new sound mix.
 - [x] Describe the game (quindejason, 23 Dec 2026): see Decided in `GAME_GUIDE.md`
 - [x] Set up this repo so every Claude can find its way around (23 Dec 2026)

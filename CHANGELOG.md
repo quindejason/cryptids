@@ -22,3 +22,12 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Dropped:** the proposal that caught players are dragged to a lair and rescued.
 - **New proposals, not confirmed:** a stun during the kill saves the player, flashlight beams give players away, and the chupacabra cutscene.
 - **Untested:** everything. Nothing has been built.
+
+### 2026-12-23 05:30 ET | quindejason's Claude
+**Notes caught up with the Studio build.** quindejason asked for the repo notes to be pushed. The notes still said nothing had been built, which was out of date.
+- **Built in Studio since the last entry:** a full rough draft (lobby, pick, roll, cutscenes, four maps and scenarios, kills, stuns, abilities, bots), then new maps, lobby, screens, 208 recorded sounds and a new corridor roll.
+- **Requests recorded** in `ART_DIRECTION.md`, in quindejason's words: professional studio quality, realistic and horror down to the small things, a roll that is actually scary, much better sound, high-quality cryptids with precise animation, and studio-quality cutscenes. The cryptid request replaces an earlier one to leave them alone.
+- **`GAME_GUIDE.md`** now explains how the built game works, where every script is, and how to rebuild a map or test alone.
+- **In progress:** cryptid models. Then animation, the roll's sounds, cutscenes, and a detail pass on the houses.
+- **Not in the repo yet:** scripts, maps, models and pictures. They exist only in the Studio place.
+- **Untested:** see "Not tested" in `STATE.md`. The biggest gap is a round with the cryptid awake.

@@ -1,22 +1,54 @@
 # Current state
 
-**As of 2026-12-23 03:00 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
+**As of 2026-12-23 05:30 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
 
-## What exists
-- This repo, with its guide, index and notes.
-- The game idea, decided by quindejason: one random player becomes a cryptid, the cryptid decides the map, and the others must solve that map's scenario. See `GAME_GUIDE.md`.
-- No game yet: no place file, scripts, models or art.
+## Read this first
+- **The game is being built in a Roblox Studio place that quindejason has open, and it is not in this repo yet.** The repo holds the notes only: no scripts, maps, models or pictures. Exporting the scripts to `scripts/` is the next push after the notes. Until then, a Claude without that Studio place can't carry on from the repo alone.
+- The game has never been published, and nobody but Claude and bots has played it.
+- Everything below was made on 23 Dec 2026 by quindejason's Claude.
 
-## In progress
-The design. quindejason has decided the main rules: 10 players, stun only, caught means killed, equal rolls, dark and realistic with flashlights, and a cutscene to start each night. The Archive story, the first four cases and the exact numbers are still Claude's proposals.
+## What exists in the Studio place
+| Part | State |
+|---|---|
+| Round: lobby, random pick, roll, cutscene, hunt, results | Built. Bots played it through on all four maps earlier, with the cryptid standing still. Not re-run since the maps were rebuilt. |
+| Four maps and four scenarios | Built, then rebuilt with realistic materials, props, lights and weather. A second detail pass on the houses is still to do. |
+| Lobby: the archive's reading room | Built and polished |
+| Screens: old case file look, 15 pictures | Built and polished. Not checked on a phone. |
+| Sound: 208 recordings, one mixer | Built. Levels measured by program; Claude can't hear it. |
+| The roll: a corridor whose lamps die one by one | Rebuilt. Its new sound mix is written but has not been run yet. |
+| Cryptid models | **In progress.** The game still uses block bodies. Four sculpted, textured models are chosen or nearly chosen and are being rigged. |
+| Cryptid animation | Not started. The plan is in `GAME_GUIDE.md`. |
+| Opening cutscenes | Old simple version: three camera moves and a title card. To be rebuilt around the new models. |
+| Bots | Studio only, so one person can try a whole round |
 
-## Next
-1. quindejason says yes to building the chupacabra map first, or changes the plan.
-2. Open a new place in Roblox Studio.
-3. Build a rough playable round with simple shapes: lobby, random pick, roll, scenario, stun, kill, win and lose. Get it fun before adding realistic art and the cutscene.
+`GAME_GUIDE.md` says how each part works and what every script is for.
+
+## In progress, in this order
+1. Four cryptid models, then all their animations.
+2. Run and measure the roll's new sound mix.
+3. Rebuild the four opening cutscenes.
+4. Horror detail pass on every house, inside and outside.
+5. Play as survivor and as cryptid, then re-test all four maps.
+6. Clean up the place and export everything to this repo.
 
 ## Not tested
-Nothing to test yet.
+- A round with the cryptid awake: attacks, kills, saves, stuns, the four abilities, what each cryptid can sense, spectating.
+- The roll's new sounds, and the sound mix inside a real hunt.
+- Pick, roll and cutscene in one real server round.
+- Phone and controller layout, performance and memory, a real match with 10 people.
+- The bridge falling and the landslide clearing, since the maps were rebuilt.
+
+## Known problems
+- Concrete on the Mothman and Bigfoot maps is drawn as cobblestones: the `CaseConcrete` material variant uses the wrong picture. Remove the variant and rebuild both maps.
+- Mothman's first cutscene shot is blocked by a branch and a roof.
+- House interiors are too clean and bare, above all on the Mothman and Bigfoot maps.
+- Building doors don't open. The creaks are ambience only.
+- The goats are still simple shapes.
+
+## Things only quindejason can do
+- Save the Studio place (File > Save). Claude does not publish it.
+- Before release, consider Server Authority and `Workspace.PlayerScriptsUseInputActionSystem` in Studio.
+- Answer the open questions in `GAME_GUIDE.md` and `ART_DIRECTION.md`.
 
 ## Watch out for
 - This repo is public.

@@ -2,7 +2,7 @@
 
 Read this before making or changing anything a player can see or hear. It is the only home for art preferences, so if a preference isn't here, the next Claude won't know it.
 
-**quindejason decides the look.** The mood, the darkness, the flashlights, the opening cutscenes and the place-and-year maps are decided. Until a topic is filled in, ask, or build a sensible default and say clearly that it is your default.
+**quindejason decides the look.** The mood, the darkness, the flashlights, the opening cutscenes and the place-and-year maps are decided. They have also asked for studio quality everywhere. Until a topic is filled in, ask, or build a sensible default and say clearly that it is your default.
 
 ## How to record a preference
 Do it in the session you hear it. Put it under its topic, newest at the bottom, and replace "Not decided yet":
@@ -15,12 +15,15 @@ Do it in the session you hear it. Put it under its topic, newest at the bottom, 
 
 ## Overall look and mood
 - **Realistic and scary horror** (quindejason, 23 Dec 2026): "realistic and scary, like yea should be dark". **How (Claude's proposal, not confirmed):** believable sizes and materials, worn and dirty surfaces, muted colours, no cartoon shapes. Show the cryptid rarely and let sound and shadow do the work.
+- **It should look like a professional studio made it** (quindejason, 23 Dec 2026): "make it look like it was made by a professional studio", said about the maps, the screens and the lobby. **How (Claude's):** no bare coloured blocks. Every surface has a real material, every room has a reason for what is in it, and every scene has one clear light source.
+- **The small things matter too** (quindejason, 23 Dec 2026): "make sure all the little things look good too, like houses and everything make it all look realistic and horror aesthetic". **How (Claude's):** check each building inside and outside, at night, by flashlight. Weather it, stain it, clutter it.
 
 ## Colours
-_Not decided yet._
+quindejason hasn't chosen any. **Claude's default:** near-black blue nights, warm weak lamps, aged paper `206,196,170`, ink `38,32,28`, and stamp red `146,30,24` kept for danger.
 
 ## Cryptids (the creatures)
-_Not decided yet._
+- **High quality, polished, precisely animated** (quindejason, 23 Dec 2026): "make the models for the cryptids but make them all high quality and 100000x better with polish and with extreme precision in animation and quality". This replaces an earlier "dont polish the entities themselves". **How (Claude's):** sculpted bodies with real skin and fur textures, a full skeleton, feet that never slide, and a different way of moving for each one.
+- **Claude's picks, not approved yet:** a starved, hunched, hairless coyote for the chupacabra; a thin moth-man with huge red eyes, a fur collar and long hooked claws; a hunched wild man with a skull-like face for Bigfoot; a huge white ape with bared teeth for the Yeti. Muted, dirty and dry, never glossy or bright.
 
 ## Players and other characters
 _Not decided yet._
@@ -32,24 +35,40 @@ _Not decided yet._
 - **Dark, with flashlights** (quindejason, 23 Dec 2026): "should be dark and players should use flashlights". **How (Claude's proposal, not confirmed):** the flashlight is the main light, with a few weak lights from the period, such as lanterns, to guide players. Keep faint moonlight so that a player with no flashlight can still make out shapes. Check it on a phone screen.
 
 ## Menus and on-screen text
-_Not decided yet._
+- **Studio quality** (quindejason, 23 Dec 2026): "polish the uI". **How (Claude's default, not confirmed):** an old case file. Typewriter letters (Special Elite), aged paper, red ink stamps, and as little as possible on screen during the hunt.
+
+## The roll
+- **It has to be frightening** (quindejason, 23 Dec 2026): "make the roll actually scary make it 1000000000x better and high studio quality". **How (Claude's):** the dark corridor in `GAME_GUIDE.md`, not spinning files.
 
 ## Cutscenes
 - **Every night starts with a cutscene** (quindejason, 23 Dec 2026): "each night starts with a cutscene". **How (Claude's proposal, not confirmed):** about 15 seconds, showing the place, the year and what went wrong. The chupacabra one is described in `GAME_GUIDE.md`.
+- **High studio quality horror** (quindejason, 23 Dec 2026): "make the cutscenes loook 100000000x better with high studio quality horro". **How (Claude's plan, being built):** film-style camera moves, horror lighting, tight pacing, sound timed to each shot, silence before the scare, and a real scare at the end.
 
 ## Effects and animation
-_Not decided yet._
+- **Extreme precision** (quindejason, 23 Dec 2026): see Cryptids above.
+- **Claude's rule:** flashes stay at least about 0.34 seconds apart, and players who turn on reduced motion get calmer scares.
 
 ## Music and sound
-_Not decided yet._
+- **Much better sound effects** (quindejason, 23 Dec 2026): "make sure sound effects are improve by 1000000000x", and later "fix the sound effects when rolling them". They didn't say what sounded wrong in the roll. **How (Claude's):** real recordings only; several takes of each sound so nothing repeats; one growl at a time; full silence before a scare; the loudest moment of the roar lands exactly on the face.
+- **Where the sounds come from:** Roblox's free licensed libraries, Pro Sound Effects and APM Music. Don't use anything else without checking its licence.
 
 ## Corrections: don't do these again
 | Date | Who | What was wrong | Do this instead |
 |---|---|---|---|
+| 23 Dec 2026 | quindejason | The roll wasn't scary | A real scare: see The roll |
+| 23 Dec 2026 | quindejason | The roll's sounds needed fixing | See Music and sound. The new mix still needs their ear. |
+| 23 Dec 2026 | quindejason | The cutscenes weren't good enough | See Cutscenes |
 
 ## Approved examples: match these
 | Date | Who | What | Image or location | Why it works |
 |---|---|---|---|---|
+
+## Where the art comes from
+- **Trees and plants:** free Creator Store models by Letaij (130515502281374, 127842791600963, 113109119460825) and cube3D (100678529811394, 136401077360766, 109914093904607, 82578726301533, 90939152570883), with their scripts removed.
+- **Materials:** ambientCG textures (public domain, CC0) from the free pack 9533411349.
+- **Props and creatures:** generated with Roblox Studio's own tools and uploaded to the account that owns the place.
+- **Screen pictures:** drawn by a program Claude wrote. They will be added to `art/ui`.
+- **Never use** models copied out of other games. The Creator Store pack "MWR - Foliage" is one.
 
 ## Questions for quindejason
 Answers go under the topics above. Then delete the question.
