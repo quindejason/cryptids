@@ -33,6 +33,9 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
 
 ## Players and other characters
 _Not decided yet._
+- **Claude's picks, built but not approved yet:**
+  - **Actors in the opening films:** a rancher (1940), a driver (1966), two loggers (1958) and a climber (1951), in worn, dirty clothes of their time. Picture: `art/films/people-lineup.jpg`. The rancher's face can take a close-up. Keep the others' faces in shadow or at a distance.
+  - **Goats:** thin ranch goats with faded, dusty coats, dull knees, and amber eyes with a flat pupil. The first coats were clean and bright and looked like toys.
 
 ## Maps, buildings and props
 - **Each cryptid has its own place and year** (quindejason, 23 Dec 2026): "the cryptid decides the map. like for example chupacabra, mexico 1940". **How:** buildings, clothes, tools and vehicles should fit that place and year. The first cases are in `GAME_GUIDE.md`.
@@ -50,6 +53,13 @@ _Not decided yet._
 - **Every night starts with a cutscene** (quindejason, 23 Dec 2026): "each night starts with a cutscene". **How (Claude's proposal, not confirmed):** about 15 seconds, showing the place, the year and what went wrong. The chupacabra one is described in `GAME_GUIDE.md`.
 - **Follow the reference video** (Brady, 23 Dec 2026): both Claudes should understand "how exactly the cinematics should work" and build them the same way. **How:** `method/CINEMATICS.md`. It differs from the two lines around this one: no creature in the opening. quindejason has not answered yet.
 - **High studio quality horror** (quindejason, 23 Dec 2026): "make the cutscenes loook 100000000x better with high studio quality horro". **How (Claude's plan, being built):** film-style camera moves, horror lighting, tight pacing, sound timed to each shot, silence before the scare, and a real scare at the end.
+- **The rules our films follow** (quindejason's Claude's choice, partly taken from `method/CINEMATICS.md`. **Nobody has approved them, and they are not quindejason's preference**):
+  - One event and one strong light per shot. Warm means safe, blue means outside, red only for danger.
+  - Hard cuts, slow moves inside a shot. Shots of about 1 to 3 seconds.
+  - Captions of a few words, with only the word that matters in red. Black bars, no game screens.
+  - Silence before the scare. Its loudest moment lands exactly on the cut to black.
+  - Something dark in front, one lamp behind or below, mist in the light. In the dark, show only the eyes.
+  - The creature is shown, and the film ends on it. This is where we differ from Brady's line above.
 
 ## Effects and animation
 - **Models and animations in Blender, for almost everything** (Brady, 23 Dec 2026): "all animations and models in blender dude, for almost everything". **How:** `method/README.md`.
@@ -78,6 +88,19 @@ These set the style for everything else, and the list grows as we build. How to 
 - **Materials:** ambientCG textures (public domain, CC0) from the free pack 9533411349.
 - **Props and creatures:** generated with Roblox Studio's own tools and uploaded to the account that owns the place.
 - **Screen pictures:** drawn by a program Claude wrote. They are in `art/ui`.
+- **Goats, film actors and light effects** (made with Studio's tools and our own scripts on 23 Dec 2026). Details in `method/builds/goats-and-people.md`:
+
+| What | Asset ids |
+|---|---|
+| Goats' coats | Grey 77717959288118, Brown 102586228458618 |
+| Rancher, colour / roughness | 140266568909479 / 106861764069581 |
+| Driver | 86953561945329 / 128384197983544 |
+| Climber | 78636939810346 / 86238936990980 |
+| Logger | 126887418308479 / 72191084215456 |
+| Second logger | 111538660421052 / 109098017776415 |
+| Eye that shines back (`Art.Glint`) | 129573834545264 |
+| Beam of light in fog (`Art.Shaft`) | 100371202870290, not looked at in a picture yet |
+
 - **Never use** models copied out of other games. The Creator Store pack "MWR - Foliage" is one.
 
 ## Questions for quindejason

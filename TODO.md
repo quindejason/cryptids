@@ -5,13 +5,19 @@
 
 ## Open
 **In progress with quindejason's Claude, in this order**
-- [ ] Look at the renewed Bigfoot and Mothman skins in a running game
+- [ ] Look at all four bodies on another player's device. They were white only in a Studio window that had been open for about 11 hours; a fresh Studio shows them painted.
 - [ ] Play each cryptid as a person: attack, ability, kill, being stunned, and a flare that saves someone
 - [ ] Run the roll's new sound mix in the game and measure it, and place the new bodies in the corridor
 - [ ] Rebuild the four opening cutscenes the way `method/CINEMATICS.md` says, Bigfoot first
+  - [x] The film player, and the chupacabra's film as still pictures (23 Dec 2026). It differs from that page: see `method/builds/roll-and-cutscenes.md`.
+  - [ ] Mothman, Bigfoot and Yeti: being made
+  - [ ] Set `Config.Cryptids.<Id>.Film` to each film's real length (the chupacabra's is 22.2 and still says 20)
+  - [ ] Play all four in a running game, with sound, and fix what is wrong
+  - [ ] Take the old `Cutscene` camera points out of the maps and their builders
 - [ ] Horror detail pass on every house, inside and outside
 - [x] Better goats (still to be tested in a running game)
 - [ ] Play as survivor and as cryptid, and re-test all four maps with bots
+- [ ] Try the goats that stare and the eyes that shine back in a running game
 - [ ] Phone layout, performance and memory
 - [ ] Export the scripts again after each change
 
@@ -28,6 +34,7 @@
 - [ ] Say yes, no or change to the proposals in `GAME_GUIDE.md`, and answer its open questions
 - [ ] Answer the art questions at the end of `ART_DIRECTION.md`
 - [ ] Listen to the roll and say if anything sounds wrong, because Claude can only measure loudness
+- [ ] Look at the pictures in `art/films/` and `art/creatures/` and say which you like, and why
 
 **Later**
 - [ ] Doors that open

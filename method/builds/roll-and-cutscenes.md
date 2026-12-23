@@ -12,3 +12,63 @@ Read from the scripts by bradyf81's Claude. Made by quindejason's Claude. **Plea
 **Worth keeping:** black bars, instant cuts to black and soft returns, `Sounds.hit` (lands a sound's loudest moment on an exact time), `Sounds.cut` (real silence), flashes at least a third of a second apart, the reduced motion check, the paper results screen, and the corridor itself as a saved original.
 
 **Code:** `Client/Roll`, `Client/Story`, `Client/Eyes`, and `Shots` in `Shared/Config`. Camera points are `Maps.<Id>.Cutscene`.
+
+---
+
+# The opening films
+
+- **Made by, and when:** quindejason's Claude, 23 Dec 2026. This replaces the "Opening (17 s)" row in the table above.
+- **Status:** the player and the chupacabra's film are in the Studio place. **They have been looked at as still pictures in the editor only, never in a running game.** The Mothman, Bigfoot and Yeti films are in work.
+- **What our users said about it:** quindejason asked for cutscenes with "high studio quality horro" (23 Dec 2026). No reaction to the new film is recorded yet.
+- **Pictures:** `art/films/`
+- **Tools:** code. The actors and most props come from Studio's generators, see `goats-and-people.md`. No Blender.
+
+## How the player works (`Client/Film`)
+1. **A film is a list of shots** in `Client/Films/<Id>`. The module builds its cast and returns the list. A shot has a length, a camera (from, to, lens, how unsteady), its own sky and air, its lights, a caption, sounds on exact seconds, and `act(t)`, which puts everybody where they are at that moment. Every field is explained at the top of the script.
+2. **The server's clock decides the frame,** so everyone sees the same one, and a slow computer skips ahead.
+3. **The cast is built out of sight** while the roll is still running.
+4. **Everybody is already moving at the cut:** before each shot, `act` runs 12 steps of 0.06 seconds.
+5. **Actors use the cryptids' engine** (`Client/Motion`), so their feet are planted. Goats use `Client/Herd`. A lantern swings a little behind the hand that holds it.
+6. **Sound:** `bed` says how much of the night is still heard, and 0 is real silence. Cues go through `Sounds.hit`, so the loudest moment lands on the second that is written there.
+7. **Things on the map are borrowed:** the film changes them with `f:borrow` and puts them back when it ends.
+8. **The title** lasts 3.4 seconds: black and silent for 0.55, then the name, the year, and the place typed out.
+9. **If a film isn't ready,** the screen should stay black and silent and the title still come on time (read from the code, not tried).
+10. **Length:** `Config.Cryptids.<Id>.Film` must be the sum of the shots. Studio warns when it isn't.
+
+## The chupacabra's film, 22.2 seconds
+A rancher goes to see why his goats have stopped calling.
+
+| # | Seconds | What you see | Light | Caption |
+|---|---|---|---|---|
+| 1 | 2.8 | The windmill turns slowly in front of the moon | Moon | No rain for **200 days** |
+| 2 | 2.6 | He comes out of his house, a shadow in his own doorway | The room behind him, his lantern | Every night, **another goat** |
+| 3 | 2.6 | Beside him along the corral, seen through the fence | Lantern | |
+| 4 | 2.8 | Eyes in the dark. Then the light shows five goats, all staring at the same spot, and the night goes silent. | Lantern, slowly | Then they went **quiet** |
+| 5 | 2.4 | One lies dead in front of us. His legs and the lantern stop behind it. | Lantern, a little moon | |
+| 6 | 2.8 | Over his shoulder: something is feeding on another | Lantern, raised | |
+| 7 | 1.6 | His face. A twig snaps. | Lantern, from below | |
+| 8 | 2.2 | It stops eating and turns its head. Its eyes shine. | Lantern | |
+| 9 | 1.6 | The lantern falls and rolls. The flame dies, two eyes stay, then they go too. | The dying flame | |
+| 10 | 0.8 | It jumps at the camera, jaws open. Cut to black on the hit. | One hard light | |
+
+The bold words are red on screen.
+
+- **Checked, by still pictures in the editor:** every shot, for framing, light, poses and feet.
+- **Not checked:** anything in motion, every sound, the captions and the title, reduced motion, phones, how fast it runs. Shot 4 hasn't been looked at since the goats got new coats, nor the last instants of shots 9 and 10, nor the visible light beams (`Art.Shaft`).
+
+## What worked for the staging
+- A doorway or fence in black with one lamp behind it. A face lit from below. One warm lamp, and mist in its light.
+- In the dark, show the eyes and nothing else.
+- The chupacabra's head hangs low when it walks, so nobody sees its eyes. For its close-ups it stands still in the pose `Loom` and is told to look about 5 studs above the camera.
+- Check that nothing on the map stands between the camera and the actor.
+
+## What went wrong on the way
+- **Actors floated about 2 studs up.** The ray that looks for the floor hit another actor. It now ignores everybody (`Bodies.crowd()`).
+- **The eye-shine sat beside the head.** `StudsOffsetWorldSpace` is measured in the part's own space.
+- **The fallen lantern went on glowing** after its flame was out. The part named `Glow` now follows the lamp's power.
+- **A pose turned the head away** from what the actor was told to look at. The attribute `LookAt` now wins over the pose.
+
+## Props (`CreatureBuilders.FilmProps`)
+A lantern and a tin hat, and for the next films a car, a flashlight, a cracked joint of the bridge's chain, a footprint in mud, one in snow, and a snowdrift. These last six were built today and are still being adjusted. Only the lantern has been seen in a film.
+
+- **Different from the method because:** the creature is in the film and ends it, there is no spoken voice, and poses and cameras are written in code instead of Blender. Brady wants the first two the other way round. quindejason and Brady haven't settled it yet.

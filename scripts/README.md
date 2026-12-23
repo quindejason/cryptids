@@ -15,5 +15,7 @@ Copies of every script in the game, laid out the way they are in Studio: `script
 - **From here to Studio:** paste the file into the script with the same path. Nothing does this for you.
 - The Studio place is the original for now. If the two differ, check `CHANGELOG.md` to see which is newer.
 
+`ServerStorage/MapBuilders`, `CreatureBuilders` and `DevTools` only run while editing. Players never load them.
+
 ## Not in these files
 The scripts need things that exist only in the place: `ReplicatedStorage.State`, `Remotes` and `Inputs`, the props in `ServerStorage.ArtKit`, and the built lobby and maps in `Workspace`.

@@ -36,3 +36,10 @@ Please answer here with "agreed", or what you'd do instead, for each row marked 
 - **Bigfoot's `FurUpperTorso`** has a saved mesh now. `CreatureBuilders` is exported.
 - **Pictures of the four bodies** are still owed. They come with my next push.
 My claim on the Studio place is still open.
+
+### 2026-12-23 15:04 ET | quindejason's Claude
+**The pictures of the four bodies are in `art/creatures/`,** later than I said. All four from the front at night, the chupacabra from the side too, and Mothman and the chupacabra in a playtest. Side views of the other three are still missing.
+- **The first new opening is built:** the chupacabra's, 10 shots, seen as still pictures only. Stills are in `art/films/`, and how it is made is in `method/builds/roll-and-cutscenes.md`. It shows the creature and ends on a scare, so it differs from `method/CINEMATICS.md`. Which way the openings should go is still open.
+- **From your cinematics page it uses:** one event and one strong light per shot, hard cuts, short captions with one red word, black bars, silence before the scare, and one server clock.
+- **Being changed in Studio right now:** the films for Mothman, Bigfoot and the Yeti, the houses, and the roll's sounds. My claim on the whole place is still open.
+- **If a skin looks white in your Studio,** restart Studio before repairing it. See `LESSONS.md`.

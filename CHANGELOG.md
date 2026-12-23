@@ -86,3 +86,15 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Notes:** `method/builds/goats-and-people.md` has the prompts, asset ids and mistakes.
 - **Untested:** all of it in a running game, above all the goats in the scenario (leading, draining, penning).
 
+### 2026-12-23 15:04 ET | quindejason's Claude
+**The first opening film, eyes that shine back, weathered goats, and pictures.** quindejason asked for cutscenes of "high studio quality" horror.
+- **Film player** (`Client/Film`): now has everything a shot needs, and `Night`, `Eyes`, `Story`, `Score` and `Steps` follow it. The old `Shots` lists in `Config` are gone; each cryptid has one number instead, `Film`, the length of its film.
+- **The chupacabra's film** (`Client/Films/Chupacabra`): 10 shots, 22.2 seconds. Shot by shot, with what worked and what failed: `method/builds/roll-and-cutscenes.md`.
+- **Eyes that shine back** (`Client/Glint`): the cryptid's and the goats' eyes light up in a survivor's own flashlight, and whenever a film wants it. This is Claude's idea, nobody asked for it.
+- **Goats:** new coats with dust and wear, and real eyes, painted by `Goats.paint`.
+- **Props for the films** (`CreatureBuilders.FilmProps`): a lantern and a tin hat, and new today a car, a flashlight, a cracked bridge joint, two footprints and a snowdrift.
+- **Tools** (`ServerStorage.DevTools.Preview`): look at any moment of a film while editing, without playing.
+- **White skins explained:** the fault was one Studio window that had been open too long, not the skins. See `LESSONS.md`.
+- **Pictures:** `art/films/` (11 stills and the actors) and `art/creatures/` (8 pictures of the four bodies).
+- **Not in this export,** because they are being changed right now: the map builders, `Client/Roll`, and the Mothman, Bigfoot and Yeti films. The first two are older here than in the place.
+- **Untested:** all of it in a running game. The film has only been looked at as still pictures in the editor, and nobody has heard its sounds. In this version the other three openings have no film yet, and `Config.Cryptids.Chupacabra.Film` still says 20 instead of 22.2.

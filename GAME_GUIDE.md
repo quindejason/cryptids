@@ -63,7 +63,7 @@ All four cases are built. Their details are under **Built** below.
 
 ### Chupacabra, Mexico, 1940
 - **Place:** a small ranch village in the desert at night, with a church, a windmill, a corral, a dry well and a few houses.
-- **Cutscene:** a rancher walks to the corral with a lantern. The goats have gone quiet, and one is lying drained by the fence. Behind him the windmill crashes down. He turns, the lantern goes out, and the words "Mexico, 1940" appear.
+- **Cutscene:** a rancher goes out with a lantern because his goats have stopped calling. He finds one dead in the corral, and then the thing that is feeding on another. The lantern falls and goes out, two red eyes stay in the dark, and it jumps at the camera. Then the title. Built as a film: see **The opening films** below.
 - **Find:** the windmill that pumps the water has been wrecked. Search the village for its missing parts while the first dead goats turn up.
 - **Fix:** repair the windmill so the trough fills, then lead the surviving goats into the corral, where the chupacabra can't reach them.
 - **Finish:** ring the church bell and hold out until sunrise.
@@ -82,7 +82,7 @@ Numbers and texts live in `ReplicatedStorage.Shared.Config`. Change them there, 
 | Lobby | 20 s countdown (6 in Studio) | Starts with 2 or more players |
 | Pick | 4.6 s | The archive loses its power and one player is taken |
 | Roll | 13.6 s | See below |
-| Cutscene | 17 s | Three shots and a title card. Being rebuilt. |
+| Cutscene | The film + 3.4 s of title | A short film made for that cryptid, then the year, the name and the place. See **The opening films**. |
 | Head start | 25 s (10 in Studio) | The cryptid is held back |
 | Hunt | 12 minutes | Three objectives per map. The amount of work grows with the number of players. |
 | Results | 12 s (8 in Studio) | A report on how the night ended |
@@ -103,6 +103,19 @@ Numbers and texts live in `ReplicatedStorage.Shared.Config`. Change them there, 
 ### The roll
 You stand alone in the archive's back corridor. The lamps die one by one, and under the last one still burning stands a different cryptid each time, closer. Then it is dark and silent, footsteps come up behind you, and the cryptid that was rolled is in your face. A claw mark cuts to its case file, which is stamped. The moments are listed at the top of `Client/Roll`.
 
+### The opening films
+Each cryptid opens its night with its own short film, shot on its own map: actors, camera moves, one strong light per shot, sounds on exact moments. This replaces the three plain camera moves. **So far it has only been looked at as still pictures in the editor. No film has run in a game yet.**
+- **Chupacabra:** done as pictures, 10 shots, 22.2 seconds. See `art/films/`.
+- **Mothman, Bigfoot, Yeti:** being made now. Until they are in, those openings should be black and silent and then show the title (read from the code, not tried).
+- Everybody sees the same frame at the same time, because the film follows the server's clock. The players' characters are hidden while it runs.
+- Players who turn on reduced motion get a camera that stands still in nearly every shot, with the same length and captions.
+- **To change a film:** edit the list of shots in `Client/Films/<Id>`, then put its total length in `Config.Cryptids.<Id>.Film`. How a shot is written is explained at the top of `Client/Film`, and in `method/builds/roll-and-cutscenes.md`.
+
+### Signs in the dark
+Claude's own ideas, built but not tried in a running game:
+- **The goats know first.** When the cryptid comes within 52 studs, they stop and all stare at it. Survivors can read from the goats where it is.
+- **Eyes shine back.** When a survivor's own flashlight lands on the cryptid or on a goat, its eyes light up like a cat's in headlights. Only the person holding that light sees it. Mothman isn't set up for it yet; its eyes glow by themselves.
+
 ### The sounds
 - `Shared/Audio` lists every take as asset id, gain, silence to skip, and seconds to its loudest moment. The gains were measured, so volume 1 is equally loud for every sound of a kind.
 - `Client/Sounds` plays them through one limiter. `Sounds.hit` lands a sound's loudest moment at an exact time: use it for every scare. `Sounds.cut` gives real silence.
@@ -114,9 +127,11 @@ You stand alone in the archive's back corridor. The lamps die one by one, and un
 | `ServerScriptService.Game` | `Round` (the whole night), `Actors` (everyone in it, and how the dead go limp), `Combat` (kills, stuns, abilities), `Kit` (carry, deliver and work tasks), `Bots`, and one module per map in `Scenarios` |
 | `ReplicatedStorage.Shared` | `Config`, `Moves` (every pose, step and kill of each cryptid), `Art` (picture ids), `Audio` (sound ids) |
 | `ReplicatedStorage.Cryptids` | The four finished bodies the game copies from |
-| `ReplicatedStorage.Client` | `Start` runs the rest: `View`, `Lens`, `Hud`, `Story` (full-screen moments), `Roll`, `Night` (light and weather), `Eyes` (camera), `Bodies` (who is animated), `Motion` (turns `Moves` into a body every frame), `Senses`, `Effects`, `Controls`, `Sounds`, `Steps`, `Score` |
+| `ReplicatedStorage.Goats`, `People`, `FilmProps` | The two goats, the five actors in the films, and the things they hold |
+| `ReplicatedStorage.Client` | `Start` runs the rest: `View`, `Lens`, `Hud`, `Story` (full-screen moments and titles), `Roll`, `Film` (plays the opening films), `Films/<Id>` (one list of shots each), `Night` (light and weather), `Eyes` (camera), `Bodies` (who is animated), `Motion` (turns `Moves` into a body every frame), `Herd` (goats), `Glint` (eyes that shine back), `Senses`, `Effects`, `Controls`, `Sounds`, `Steps`, `Score` |
 | `ServerStorage.MapBuilders` | `BuildKit` and one builder each for the lobby, the corridor and the four maps. They run only while editing and rebuild a map from code. `Clipping` finds and fixes surfaces that flicker against each other, on every rebuild. |
-| `ServerStorage.CreatureBuilders` | Builds the cryptids from the generated models: `Make`, `Recipes`, `Paint`, `Fur`, `Maw`, `Extras`, and `SelfClip`, which checks every move for body parts passing through each other. Editing only. |
+| `ServerStorage.CreatureBuilders` | Builds the cryptids from the generated models: `Make`, `Recipes`, `Paint`, `Fur`, `Maw`, `Extras`, and `SelfClip`, which checks every move for body parts passing through each other. `Goats`, `People` and `FilmProps` build the animals, the actors and their props. Editing only. |
+| `ServerStorage.DevTools` | `Preview`: tools for whoever works in Studio. The game never uses them. |
 | `ServerStorage.ArtKit` | Props, trees and materials the builders place |
 | `Workspace.Lobby`, `Workspace.Maps` | The built results |
 
@@ -125,6 +140,8 @@ The server owns every rule. Clients only ask, and read attributes on `Replicated
 **To rebuild a map:** clone `MapBuilders`, name the clone `BuildNow`, put it in `ServerStorage`, `require` the map's module in the clone and call it, then delete the clone. Without the clone, Studio runs the old cached code.
 
 **To test alone,** set attributes on `ServerScriptService.Game`: `TestRole`, `TestCryptid`, `TestSurvivors`, `TestWatch`, `TestHold` (stay in the lobby), `TestSkipCutscene`, `TestPeace` (cryptid stands still). Remove them afterwards. In Studio, the attribute `TestEye` (a CFrame) on `workspace.CurrentCamera` holds the camera still while the game runs, for pictures.
+
+**To look at a film while editing,** run `require(game.ServerStorage.DevTools.Preview:Clone())()` in the command bar, then for example `_G.film("Chupacabra", 8, 1.2)`: shot 8, 1.2 seconds in. `_G.tidy()` puts everything back. The other tools are listed at the top of that script.
 
 ### Cryptid models and animation
 How each body was made, and its numbers: `method/builds/creatures.md`.
@@ -138,6 +155,8 @@ How each body was made, and its numbers: `method/builds/creatures.md`.
 ## Being built now
 ### Opening cutscenes
 **Follow `method/CINEMATICS.md`, which Brady asked for. It has no creature in the opening.** The earlier plan was: four new scenes in place of the current three plain camera moves: film-style camera work, one strong light source per shot, faster pacing, sound timed to each cut, silence before the scare, and the new model in the last shot.
+
+**Where it stands (quindejason's Claude, 23 Dec 2026):** see **The opening films** above. The chupacabra's film shows the creature and ends on a scare, so it does not follow the line above. quindejason and Brady haven't settled this yet.
 
 ## Open questions for quindejason
 Claude's suggestion is in brackets. When a question is answered, move it to Decided.

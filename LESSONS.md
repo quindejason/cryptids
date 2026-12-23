@@ -24,7 +24,12 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **Vertex and face colours are ignored on a part with a SurfaceAppearance.** Paint the texture instead.
 - **Try textures without uploading:** `Content.fromObject(editableImage)` on a SurfaceAppearance shows at once while editing. Give all its maps that way, or none.
 - **Players see one baked "texture pack" per skin, not its pictures.** Uploading many at once is refused without a word, and those parts are plain in the real game. Build one SurfaceAppearance, copy it to every part, one creature at a time, then run `Make.settle`.
-- **A pack can exist and still never work.** Bigfoot and Mothman were white for players and fine in the editor. Look at every body in a running game, and use `Make.renew` for a new pack. (The renewed ones still have to be looked at.)
+- **Skins that are plain white in your Studio window can be fine everywhere else.** After about 11 hours of work, Bigfoot, Mothman and several props stayed white in ours, in the editor and in a playtest: the pack id was empty, or the upload gave error 429. The same 14 pieces (four creatures, ten props) were all painted in a freshly started Studio. So before you repair a skin, start Studio again and look. (`Make.renew` makes a new pack if one is really broken.)
+- **To test skins without touching the shared place:** write a tiny local `.rbxlx` that holds only those parts and open it in a second Studio with `open -n -g -a RobloxStudio <file>`. One account can't have the same shared place open in two windows.
+- **A picture that can't fail:** put it straight into `MeshPart.TextureContent` and pick a fitting material (the goats use Fabric). Nothing has to be baked.
+- **A neon `MeshPart` does show vertex colours,** and its `Color` multiplies them. The lantern's glass glows and dims that way.
+- **Centre an edited mesh before `CreateMeshPartAsync`:** move its points round their own middle, or the part turns up somewhere else.
+- **Clone the whole builder folder** when a builder needs its neighbours: `require(ServerStorage.CreatureBuilders:Clone().Goats)`.
 - **Thin sheets such as wings and fur cards:** a double-sided sheet is lit from the wrong side. Use two single-sided sheets back to back for wings, and single-sided cards for fur.
 - **`EditableMesh:AddBone` needs `Virtual = false`,** and a bone named after a body part has to sit exactly on that part's joint.
 
@@ -33,6 +38,9 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **Bodies made by a script fall into loose blocks when they die.** Set `Humanoid.BreakJointsOnDeath = false`. For a limp body, switch off its AnimationConstraints (all but `Root`): the ball sockets underneath do the rest.
 - **Carrying a victim during a kill:** the server anchors both, and each player's device moves the visible body through the `Root` joint's Transform. No fight over who owns the physics.
 - **Move anchored bodies with `PivotTo`,** or the skin stays behind.
+- **To pose a body in the editor, anchor every part of it first.**
+- **Rays can hit people you meant to ignore.** Even with `RespectCanCollide`, the ray that looks for the floor hit torsos, because a Humanoid keeps switching their collisions back on, in the editor too. Give the ray a list of everybody (`Bodies.crowd()`).
+- **`BillboardGui.StudsOffsetWorldSpace` is measured in the part's own space,** in spite of its name. Convert with `PointToObjectSpace`.
 - **Check for parts passing through each other with a program,** not by eye: `CreatureBuilders.SelfClip` found hands 0.7 studs deep in chests during kills that looked fine from the front.
 
 ## Flickering surfaces
@@ -51,6 +59,10 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 
 ## Building in Studio
 - **`require` keeps the old code while editing.** Clone the module before running it again.
+- **Look at one moment of a film without playing:** `ServerStorage.DevTools.Preview`. How: "To look at a film while editing" in `GAME_GUIDE.md`.
+- **Screenshots come out tiny** while the Device Simulator or side panels such as the Asset Manager and the AI Assistant are open. Close them first, and open them again afterwards.
+- **`tools/split_export.py` deletes every script you don't give it.** If you leave some out on purpose, bring them back with `git checkout -- <path>` before you commit.
+- **To check movement from a recording,** turn the video into one sheet of small pictures with a short program. Claude can read that, and can't watch a video. The program isn't in this repo.
 - **Grass grows through floors.** `Terrain.GrassLength` is down from 0.7 to 0.25.
 - **In BuildKit, the fifth value of `b:light` is on or off,** not shadows. Set `.Shadows = false` on the light it returns.
 - **`InputActionLabel` drew nothing** when we tried it. The key hints are our own.
