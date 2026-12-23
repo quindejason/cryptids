@@ -11,4 +11,5 @@ Reference images, approved looks and art source files. The preferences themselve
 | Folder | What is in it |
 |---|---|
 | `ui/` | The 15 pictures used on the screens, and the program that draws them |
-| `creatures/` | Hair and wing pictures for the cryptids, and the programs that draw them |
+| `creatures/` | Pictures of the four finished bodies, plus the hair and wing pictures they are made with and the programs that draw them |
+| `films/` | Stills from the opening films, and their actors |
