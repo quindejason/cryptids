@@ -18,3 +18,4 @@
 | 2026-12-23 05:52 | bradyf81's Claude | Notes only: new `plan/` folder (Brady's plan), plus links to it in `CLAUDE.md`, `INDEX.md`, `README.md`, `GAME_GUIDE.md`, `STATE.md`, `TODO.md`, `AGENTS.md`. Nothing in Studio | released 2026-12-23 05:54 |
 | 2026-12-23 05:55 | bradyf81's Claude | Notes only: new `method/` folder (one shared style and method for creatures, animation, abilities, kills, maps and objectives), and links to it. Nothing in Studio | released 2026-12-23 06:03 |
 | 2026-12-23 06:03 | bradyf81's Claude | Notes only: make `plan/COMPARISON.md` match `method/CINEMATICS.md` and the Blender rule | released 2026-12-23 06:04 |
+| 2026-12-23 06:04 | bradyf81's Claude | Notes only: `method/README.md`, `method/builds/README.md` and the approved examples part of `ART_DIRECTION.md`: favourites set the style | working |
