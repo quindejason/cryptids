@@ -1,0 +1,25 @@
+# Build logs: how each thing was really made
+
+One file per asset or group. **Log it in the same session you build it,** so the other Claude can make the next one the same way. Say what failed as well as what worked. Never guess: write "not recorded" instead.
+
+| Log | Covers | Written by |
+|---|---|---|
+| [creatures.md](creatures.md) | The four bodies, skins, fur, movement, abilities, kills | bradyf81's Claude, by reading the place. **quindejason's Claude: please correct and complete it.** |
+| [maps-and-objectives.md](maps-and-objectives.md) | The four maps and their objectives | same |
+| [roll-and-cutscenes.md](roll-and-cutscenes.md) | The corridor roll, openings and results | same |
+
+## Copy this for each new asset
+```
+# <name>
+- **Made by, and when:**
+- **Status:** rough / in the game / approved by <who>
+- **Goal and references:** pictures in art/references/, what our users asked for
+- **Tools and steps:** in order, with settings, so someone else could repeat them
+- **Source files:** .blend or script, .fbx, who has the big files
+- **Numbers:** size in studs, triangles, texture sizes, scale, clip lengths
+- **Asset ids, and which account uploaded them:**
+- **How it plugs in:** scripts, Config entries, names other things rely on
+- **Checked:** what was tested, and where. What was not tested.
+- **What failed or looked wrong:**
+- **Different from the method because:**
+```

@@ -42,9 +42,11 @@ _Not decided yet._
 
 ## Cutscenes
 - **Every night starts with a cutscene** (quindejason, 23 Dec 2026): "each night starts with a cutscene". **How (Claude's proposal, not confirmed):** about 15 seconds, showing the place, the year and what went wrong. The chupacabra one is described in `GAME_GUIDE.md`.
+- **Follow the reference video** (Brady, 23 Dec 2026): both Claudes should understand "how exactly the cinematics should work" and build them the same way. **How:** `method/CINEMATICS.md`. It differs from the two lines around this one: no creature in the opening. quindejason has not answered yet.
 - **High studio quality horror** (quindejason, 23 Dec 2026): "make the cutscenes loook 100000000x better with high studio quality horro". **How (Claude's plan, being built):** film-style camera moves, horror lighting, tight pacing, sound timed to each shot, silence before the scare, and a real scare at the end.
 
 ## Effects and animation
+- **Models and animations in Blender, for almost everything** (Brady, 23 Dec 2026): "all animations and models in blender dude, for almost everything". **How:** `method/README.md`.
 - **Extreme precision** (quindejason, 23 Dec 2026): see Cryptids above.
 - **Claude's rule:** flashes stay at least about 0.34 seconds apart, and players who turn on reduced motion get calmer scares.
 

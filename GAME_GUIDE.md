@@ -127,12 +127,12 @@ The server owns every rule. Clients only ask, and read attributes on `Replicated
 ## Being built now
 ### Cryptid models and animation
 - Each body is one sculpted mesh with 4K textures and a full skeleton: spine, neck, jaw or tail where it helps, and fingers. Mothman also needs wings.
-- Animation is done in code instead of fixed clips, so feet can be matched to the ground speed and never slide.
+- Poses are made in Blender and played by code, so feet can be matched to the ground speed and never slide. The Blender part is Brady's rule, the way to join them is proposed: see `method/CREATURES.md`.
 - Every cryptid needs: idle, walk, run, attack, ability, two-second kill, stunned, the poses in the roll, and its part in the cutscene.
 - **How each should move:** the chupacabra gallops on all fours and pounces; Mothman twitches its head, folds its wings and spreads them to glide; Bigfoot takes heavy bent-knee strides and slams the ground; the Yeti charges and roars up the whiteout.
 
 ### Opening cutscenes
-Four new scenes in place of the current three plain camera moves: film-style camera work, one strong light source per shot, faster pacing, sound timed to each cut, silence before the scare, and the new model in the last shot.
+**Follow `method/CINEMATICS.md`, which Brady asked for. It has no creature in the opening.** The earlier plan was: four new scenes in place of the current three plain camera moves: film-style camera work, one strong light source per shot, faster pacing, sound timed to each cut, silence before the scare, and the new model in the last shot.
 
 ## Open questions for quindejason
 Claude's suggestion is in brackets. When a question is answered, move it to Decided.

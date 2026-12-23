@@ -8,7 +8,7 @@
 - [ ] Four high-quality cryptid models, with skeletons
 - [ ] Animate every cryptid move: idle, walk, run, attack, ability, kill, stunned, roll poses, cutscene poses
 - [ ] Run the roll's new sound mix in the game and measure it
-- [ ] Rebuild the four opening cutscenes
+- [ ] Rebuild the four opening cutscenes the way `method/CINEMATICS.md` says, Bigfoot first
 - [ ] Horror detail pass on every house, inside and outside
 - [ ] Take out the `CaseConcrete` material variant (it draws cobblestones) and rebuild the Mothman and Bigfoot maps
 - [ ] Play as survivor and as cryptid, and re-test all four maps with bots
@@ -16,6 +16,7 @@
 - [ ] Export the scripts again after each change
 
 **For Brady and quindejason together**
+- [ ] Agree on the method: quindejason's Claude answers the proposals in `method/README.md`
 - [ ] Settle the conflicts in `plan/COMPARISON.md`, above all the opening, the reveal and keeping the monster secret
 - [ ] Agree on the name and on finishing Bigfoot first
 

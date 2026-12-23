@@ -20,8 +20,9 @@ Do this for **each task**, not only once per session. Someone else may have push
 2. Read `STATE.md`: what exists now, what is unfinished, what is next.
 3. Read `CLAIMS.md` and the newest entries at the bottom of `CHANGELOG.md` and `MESSAGES.md`.
 4. Read [`plan/README.md`](plan/README.md), one page: the goal, the core loop and what is settled or still open. Read `plan/COMPARISON.md` before you build.
-5. First time here? Read `JOIN.md` and `GAME_GUIDE.md` too.
-6. Open only what your task needs. The table below covers the common cases, and `INDEX.md` lists everything.
+5. Read [`method/README.md`](method/README.md), one page: how both Claudes build, so everything matches. Then open the page for your job.
+6. First time here? Read `JOIN.md` and `GAME_GUIDE.md` too.
+7. Open only what your task needs. The table below covers the common cases, and `INDEX.md` lists everything.
 
 ## Find your way around
 | You are about to... | Read first | Update when done |
@@ -29,12 +30,16 @@ Do this for **each task**, not only once per session. Someone else may have push
 | Make anything you can see or hear (models, maps, UI, effects, animation, sound) | `ART_DIRECTION.md` | `ART_DIRECTION.md` if a preference was stated, corrected or approved |
 | Start anything new, or plan what comes next | `plan/README.md`, then `plan/COMPARISON.md` | `plan/COMPARISON.md` |
 | Need a reference image, icon or picture | `plan/ART-PROMPTS.md` | `plan/ART-PROMPTS.md` and `art/README.md` |
+| Build a creature, animation, ability, kill, map, objective or cutscene | `method/README.md`, then its page | A log in `method/builds/`, and the method if it changed |
 | Change how the game plays | `GAME_GUIDE.md` | `GAME_GUIDE.md` |
 | Pick something to work on | `TODO.md`, then `CLAIMS.md` | `TODO.md` |
 | Edit something another person might be editing | `CLAIMS.md` | `CLAIMS.md` |
 | Fix a strange bug or use a tool for the first time | `LESSONS.md` | `LESSONS.md` |
 | Add an image, model or other source file | `art/README.md` | the README of the folder you added to |
 | Find out why something is the way it is | `CHANGELOG.md` | nothing |
+
+## Models and animations: Blender
+**Models and animations are made in Blender, for almost everything** (Brady, 23 Dec 2026). Terrain, lights, particles, sound, screens and simple collision blocks are made in Studio. The full split, what is agreed and what is only proposed are in `method/README.md`. Keep every original, and **log how you built each thing** in `method/builds/`.
 
 ## Working in Roblox Studio
 Git can't merge a Studio place, and `git pull` doesn't show you what changed in it. So:

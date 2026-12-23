@@ -52,3 +52,12 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **`plan/ART-PROMPTS.md`:** ready-to-paste picture requests, because Brady offered to make images with ChatGPT.
 - **Links** added in `CLAUDE.md`, `INDEX.md`, `README.md`, `GAME_GUIDE.md`, `STATE.md`, `TODO.md` and `AGENTS.md`. No design decision was changed, and nothing in Studio was touched.
 - **Not checked:** the comparison comes from reading the scripts and notes, not from playing. The reference TikTok was not watched.
+
+### 2026-12-23 06:03 ET | bradyf81's Claude
+**Added `method/`: one shared way to build, plus logs of how things were made.** Brady asked for both Claudes to agree on one style and method, for the cinematics to follow the reference video, and for models and animations to be made in Blender for almost everything.
+- **`method/README.md`:** the Blender rule, and a table of what is a rule, what is built and what is only proposed.
+- **`CREATURES.md`, `MAPS-AND-OBJECTIVES.md`, `CINEMATICS.md`:** steps, fixed numbers, and a checklist for each.
+- **`builds/`:** a template and three logs of what exists now, written by reading the Studio place and scripts.
+- **The reference video has now been watched** without sound, with its cuts and loudness measured. This corrects the note in my last entry.
+- **Linked** from `CLAUDE.md`, `INDEX.md`, `README.md`, `TODO.md`, `GAME_GUIDE.md` and `ART_DIRECTION.md`.
+- **Not tested:** Blender poses on these bodies, the triangle targets, and the new timings. Nothing in Studio was changed.
