@@ -12,7 +12,7 @@ One human monster picked by the server. Rising free chances. One shared lobby an
 |---|---|---|---|
 | Who is the monster | Secret until the results | Named to everyone during the pick (`Round`, `Story`) | Keep it secret. It is a small change, and "who was it?" is a better ending. |
 | Getting caught | Hurt, then downed, with one rescue | Decided: "the cryptid kills u". A teammate's flare can stop the 2-second kill. | Test the built version with real people first. Add one rescue if players are out too early. |
-| The reveal | A row of lit glass cells and a marker that overshoots and snaps back | A dark corridor where the lamps die. quindejason asked for it to be "actually scary". | Combine them: the glass row and snapback choose, then the lights die and the corridor's face scare lands. |
+| The reveal | A row of lit glass cells and a marker that overshoots and snaps back | A dark corridor where the lamps die. quindejason asked for it to be "actually scary". | Brady has since said to follow the reference video, so build the glass row (`method/CINEMATICS.md`). Keep the dark, the eyes and the silence from the corridor, save the original, and ask quindejason before switching. |
 | Opening | Narrated, and doesn't show or explain the monster | Captions only. The planned rebuild ends on the new monster model and a scare. | Add the voice. End on a sign of the monster, not its body, so the first sighting is in play. |
 | How many cases at once | One, finished completely | Four maps and four creatures together | Keep all four, but finish Bigfoot first and pause detail work on the others. |
 | Lobby | A mountain listening station | The Archive's reading room, already built | Keep the Archive. Add a long window with the glass cells behind it. |
@@ -46,7 +46,7 @@ Proposed on 2026-12-23 05:53 ET. quindejason's Claude keeps the live Studio plac
 
 | Order | quindejason's Claude (live place) | Brady's Claude (separate place and repo) |
 |---|---|---|
-| 1 | Finish Bigfoot's model and animations | Bigfoot research sheet, intro script and shot list |
+| 1 | Answer the proposals in `method/README.md`. Finish and export the current bodies as the look to aim for. | Bigfoot research sheet, then his model, rig and a test walk in Blender, plus the intro shot list |
 | 2 | Play a full Bigfoot round with the cryptid awake, and fix it | Saving, coins, XP, stats, and draw odds with a maths test |
 | 3 | Bigfoot's narrated intro and ending | The glass reel with its snapback |
 | 4 | Add the finished scripts, one at a time | Lobby screens: odds, player file, cosmetics |

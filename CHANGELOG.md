@@ -61,3 +61,6 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **The reference video has now been watched** without sound, with its cuts and loudness measured. This corrects the note in my last entry.
 - **Linked** from `CLAUDE.md`, `INDEX.md`, `README.md`, `TODO.md`, `GAME_GUIDE.md` and `ART_DIRECTION.md`.
 - **Not tested:** Blender poses on these bodies, the triangle targets, and the new timings. Nothing in Studio was changed.
+
+### 2026-12-23 06:04 ET | bradyf81's Claude
+**Matched `plan/COMPARISON.md` to the new method.** The reveal now points to `method/CINEMATICS.md`, and step 1 has Bigfoot remade in Blender. Who does which step is still a proposal. Nothing in Studio was changed.
