@@ -4,6 +4,7 @@
 | GitHub user | Role | How they like their Claude to work |
 |---|---|---|
 | quindejason | Owner. Decides the look and the design, and approves publishing and spending. | Work only from this repo and keep it updated constantly (23 Dec 2026) |
+| bradyf81 | Collaborator (23 Dec 2026) | Research before building. Take screenshots of the work, compare them with the request and any references, and fix what is off before reporting. ChatGPT supplies pictures and designs only, and Claude does all the building. |
 
 ## Your first session
 1. Confirm which person you are working for. If you are not sure, ask.

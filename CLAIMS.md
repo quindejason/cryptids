@@ -1,8 +1,17 @@
 # Who is working on what
 
-Pull first. Claim the specific thing (a script, model or area by name) and push before you touch it. When you finish or stop, change the status to `released` and add the time. Released rows older than a week can be deleted.
+**Before you change anything, claim it here and push the claim.** This is how two people avoid building the same thing. The full routine is at the top of `CLAUDE.md`.
+
+1. **Pull first,** then read every row that isn't `released`.
+2. **Be specific:** name the scripts, models, maps or notes. "The Yeti map" is useful. "Studio stuff" isn't.
+3. **Push the row on its own before you start,** and check that the push worked. If it was refused, pull and read the claims again.
+4. **Already claimed?** Don't touch it. Tell your user who has it. Go ahead only if your user says so after hearing that, and leave a note in `MESSAGES.md`.
+5. **Finished or stopping?** Change your status to `released` with the time, and push. Say what is unfinished.
+6. **Looks abandoned?** Ask your user. Don't assume.
+
+**Status:** `working`, `blocked` (say on what) or `released` (add the time). Add new rows at the bottom, and change only your own. If a merge leaves the same claim twice, keep the newer row. Released rows older than a week can be deleted.
 
 | Claimed (ET) | Who | What | Status |
 |---|---|---|---|
 | 2026-12-23 05:30 | quindejason's Claude | The whole Studio place: cryptid models and animation, roll sounds, cutscenes, houses | working |
-|  | bradyf81's Claude | Repo notes only: `CLAUDE.md`, `CLAIMS.md`, `JOIN.md`, `STATE.md`, `TODO.md`, `INDEX.md`, `README.md`, new `AGENTS.md` and `progress/`. Nothing in Studio | in progress |
+| 2026-12-23 05:22 | bradyf81's Claude | Repo notes only: `CLAUDE.md`, `CLAIMS.md`, `JOIN.md`, `INDEX.md`, `README.md`, new `AGENTS.md`. Nothing in Studio | released 2026-12-23 05:23 |

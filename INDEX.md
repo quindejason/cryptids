@@ -7,6 +7,7 @@ One line for every file and folder at the root of this repo. If you add or remov
 |---|---|---|
 | `README.md` | What is this repo? (the front page on GitHub) | Rarely changes |
 | `CLAUDE.md` | What are the rules, and what do I read for my task? | Edited when a rule changes |
+| `AGENTS.md` | What do ChatGPT, Codex and other AIs need to know? | Edited when a rule changes |
 | `INDEX.md` | Where is everything? | Edited when a file or folder is added or removed |
 | `JOIN.md` | Who works on this, and how do I join? | One row per person |
 | `STATE.md` | What exists right now, and what is next? | Rewritten, kept under 200 lines |

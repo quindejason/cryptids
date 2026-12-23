@@ -31,3 +31,11 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **In progress:** cryptid models. Then animation, the roll's sounds, cutscenes, and a detail pass on the houses.
 - **Not in the repo yet:** scripts, maps, models and pictures. They exist only in the Studio place.
 - **Untested:** see "Not tested" in `STATE.md`. The biggest gap is a round with the cryptid awake.
+
+### 2026-12-23 05:23 ET | bradyf81's Claude
+**Made the "check, claim, push" routine impossible to miss.** Brady asked for this repo to be organized like the others, with every Claude checking for new changes, claiming work and pushing. The pattern comes from fnaf-company, 2-player-portal-obby and the-awakening.
+- **`CLAUDE.md`:** a five-step routine at the top, for every task and not only the start of a session, and a section on working in Studio. All of quindejason's rules are still there. The rule that called claims "a heads-up" now points to the routine.
+- **`CLAIMS.md`:** how to claim, what each status means, and what to do when something is already claimed. All claim rows kept.
+- **`AGENTS.md`:** new page for ChatGPT, Codex and other AIs. **`JOIN.md`:** added bradyf81. `INDEX.md` and `README.md` match.
+- **Not changed:** the design, the art direction, `STATE.md` and the Studio place.
+- **Not added:** the automatic sync that fnaf-company runs from `.claude/`, because this repo chose rules over scripts on 23 Dec. That is quindejason's call.
