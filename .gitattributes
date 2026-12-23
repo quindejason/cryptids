@@ -1,0 +1,4 @@
+# When two people add entries at the same time, keep both.
+CHANGELOG.md merge=union
+MESSAGES.md merge=union
+CLAIMS.md merge=union

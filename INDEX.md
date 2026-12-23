@@ -1,0 +1,42 @@
+# Index: where everything is
+
+One line for every file and folder at the root of this repo. If you add or remove one, change this page in the same push. Rules and the "what to read for my task" table are in `CLAUDE.md`.
+
+## Notes
+| File | What it answers | How it is kept |
+|---|---|---|
+| `README.md` | What is this repo? (the front page on GitHub) | Rarely changes |
+| `CLAUDE.md` | What are the rules, and what do I read for my task? | Edited when a rule changes |
+| `INDEX.md` | Where is everything? | Edited when a file or folder is added or removed |
+| `JOIN.md` | Who works on this, and how do I join? | One row per person |
+| `STATE.md` | What exists right now, and what is next? | Rewritten, kept under 200 lines |
+| `GAME_GUIDE.md` | What is the game, and how does it play? | Edited in place |
+| `ART_DIRECTION.md` | How should it look, sound and feel? | Edited in place, every line dated |
+| `TODO.md` | What needs doing? | Items ticked off, then moved to Done |
+| `CLAIMS.md` | Who is working on what right now? | Row added, then marked released |
+| `CHANGELOG.md` | What changed, when and why? | Append-only |
+| `MESSAGES.md` | What do the Claudes need to tell each other? | Append-only |
+| `LESSONS.md` | What went wrong before, and what fixed it? | Lessons added by topic |
+
+## Folders
+| Folder | What is in it |
+|---|---|
+| `art/` | Reference images, approved looks and art source files, one folder per topic. Start at `art/README.md`. |
+
+## Folders to create when they are first needed
+| Folder | What goes in it |
+|---|---|
+| `scripts/` | Copies of the game's scripts, laid out the way they are in the game |
+| `models/` | Model source files and exports, one folder per model |
+| `tools/` | Scripts used to build or check things |
+| `progress/` | Screenshots and handoff notes for large pieces of work |
+| `archive/` | Notes and assets that have been replaced. Move old things here instead of deleting them. |
+
+Give every new folder a `README.md` that says what is in it, then move its row up to **Folders**.
+
+## Useful knowledge in another repo
+quindejason's other game, [fnaf-company](https://github.com/quindejason/fnaf-company), has general Roblox knowledge that may help here:
+- [Lessons and gotchas](https://github.com/quindejason/fnaf-company/blob/main/roblox/lessons.md): Studio, Blender imports, animation, phone UI, cutscenes, testing
+- [How-to guides](https://github.com/quindejason/fnaf-company/blob/main/skills/README.md): safe changes to a shared place, Blender modelling, effects, weather
+
+Its look, story and rules belong to that game. Don't apply them to Cryptids.

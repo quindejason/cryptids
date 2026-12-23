@@ -1,0 +1,10 @@
+# Cryptids
+
+A game by [quindejason](https://github.com/quindejason). This repo holds the plan, the art direction, the history and the shared notes for everyone working on it, and for their Claudes.
+
+- **Claude:** read [CLAUDE.md](CLAUDE.md), then [STATE.md](STATE.md).
+- **Looking for something:** [INDEX.md](INDEX.md) lists every file and folder.
+- **What the game is:** [GAME_GUIDE.md](GAME_GUIDE.md)
+- **How it should look and sound:** [ART_DIRECTION.md](ART_DIRECTION.md)
+- **What changed lately:** the bottom of [CHANGELOG.md](CHANGELOG.md)
+- **Want to help:** [JOIN.md](JOIN.md)

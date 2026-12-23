@@ -1,0 +1,12 @@
+# Art files
+
+Reference images, approved looks and art source files. The preferences themselves are written in `../ART_DIRECTION.md`.
+
+- Make one folder per topic, such as `art/mothman/` or `art/menus/`, and add it to the table below.
+- Name files plainly, without spaces: `mothman-front-approved.png`.
+- For each image, say whether it is a **reference** (the feeling to aim for), **approved** (match this) or **rejected** (don't do this), who said so, and when.
+- Only add images we made or are allowed to share, because this repo is public. For anything else, add a link instead.
+- Keep every file under 100 MB, which is GitHub's limit.
+
+| Folder | What is in it |
+|---|---|
