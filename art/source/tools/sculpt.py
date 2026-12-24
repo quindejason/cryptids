@@ -247,3 +247,45 @@ def ridged(x, y, z, seed=0, octaves=4):
         t += a
         a *= 0.5
     return s / t
+
+
+class Along:
+    """Knows the nearest of several curves for any point: how far along it, the angle round it and the distance from it.
+    For grain that follows a limb: bark on antlers, cords and wrinkles in skin, hair."""
+    def __init__(self, paths, step=0.03):
+        P, T, U_, S_, I = [], [], [], [], []
+        for i, pts in enumerate(paths):
+            c, _ = spline(pts, [1] * len(pts), 24)
+            d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))])
+            s = np.arange(0, d[-1], step)
+            c = np.stack([np.interp(s, d, c[:, k]) for k in range(3)], 1)
+            t = np.gradient(c, axis=0)
+            t /= np.linalg.norm(t, axis=1, keepdims=True) + 1e-9
+            u = np.cross(t[0], (.3, .9, .2))
+            for j in range(len(c)):                     # a frame that doesn't twist
+                u = u - t[j] * u.dot(t[j])
+                u /= np.linalg.norm(u) + 1e-9
+                P.append(c[j]), T.append(t[j]), U_.append(u.copy()), S_.append(s[j]), I.append(i)
+        self.P, self.T, self.U, self.S, self.I = [np.array(a, np.float32) for a in (P, T, U_, S_, I)]
+        self.W = np.cross(self.T, self.U)
+
+    def at(self, x, y, z):
+        """arc length, cos and sin of the angle, distance, which curve"""
+        q = np.stack(np.broadcast_arrays(x, y, z), -1).astype(np.float32).reshape(-1, 3)
+        out = np.empty((len(q), 5), np.float32)
+        for a in range(0, len(q), 60000):
+            b = q[a:a + 60000]
+            d2 = (b ** 2).sum(1)[:, None] - 2 * b @ self.P.T + (self.P ** 2).sum(1)[None]
+            k = d2.argmin(1)
+            r = b - self.P[k]
+            along = (r * self.T[k]).sum(1)
+            u, w = (r * self.U[k]).sum(1), (r * self.W[k]).sum(1)
+            h = np.hypot(u, w) + 1e-6
+            out[a:a + 60000] = np.stack([self.S[k] + along, u / h, w / h, h, self.I[k]], 1)
+        return out.T
+
+    def grain(self, x, y, z, round_=5.0, slow=1.2, seed=0, octaves=3, sharp=False):
+        """Noise that is long along the curves and fine across them."""
+        s, c, n, r, i = self.at(x, y, z)
+        f = ridged if sharp else fbm
+        return f(c * round_ + i * 7.3, n * round_, s * slow, seed, octaves)
