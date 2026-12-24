@@ -206,7 +206,7 @@ function Night.step(dt)
 		snow:Clear()
 		mist:Clear()
 		snow:Emit(760 * (look.snow or 0))
-		mist:Emit(50 * (look.mist or 0))
+		mist:Emit(12 * (look.mist or 0))
 	end
 	now.dawn = View.ease(now.dawn, State:GetAttribute("Dawn") and 1 or 0, 0.25, dt)
 	Lighting.ClockTime = look.clock + (6.4 - look.clock) * now.dawn
@@ -218,7 +218,7 @@ function Night.step(dt)
 
 	snow.Enabled, mist.Enabled = (look.snow or 0) > 0, (look.mist or 0) > 0
 	snow.Rate = whiteout and 1100 or 330 * (look.snow or 0)
-	mist.Rate = 9 * (look.mist or 0)
+	mist.Rate = 2 * (look.mist or 0) -- big and see-through, so very few
 
 	nightEye.Enabled = monster
 	if monster then
@@ -263,7 +263,7 @@ function Night.step(dt)
 			end
 		end
 		t.beam.Enabled, t.spill.Enabled = on, on
-		t.beam.Shadows = (goal.Position - camera.CFrame.Position).Magnitude < 90
+		t.beam.Shadows = (goal.Position - camera.CFrame.Position).Magnitude < 8 -- only your own: every other shadowed beam is expensive
 	end
 	local parent = holding ~= nil and not mine:GetAttribute("BeingKilled") and workspace or nil
 	if held.Parent ~= parent then

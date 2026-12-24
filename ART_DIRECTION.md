@@ -84,6 +84,8 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
 | 23 Dec 2026 | quindejason | The roll wasn't scary | A real scare: see The roll |
 | 23 Dec 2026 | quindejason | The roll's sounds needed fixing | See Music and sound. The new mix still needs their ear. |
 | 23 Dec 2026 | quindejason | The cutscenes weren't good enough | See Cutscenes |
+| 24 Dec 2026 | quindejason | The whole first version: "this looks absoluetly trash", "its also really laggy", "scrap all of the unnecessary changes" | Brady's side makes the look. Keep 60 frames a second. Show small pieces early instead of polishing for hours. |
+| 24 Dec 2026 | quindejason | "sound effects r also just terrible" | Ask which ones, then replace them a few at a time and let them listen |
 
 ## Approved examples: match these
 These set the style for everything else, and the list grows as we build. How to add one: "Favourites set the style" in `method/README.md`.

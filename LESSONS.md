@@ -71,3 +71,11 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **Code that contains `]]` can't be sent inside `[[ ]]`.** Use `[==[ ]==]`.
 - **`upload_image` only takes web addresses.** Serve the folder on 127.0.0.1 and give it that address.
 - **If the Mac's screen locks, Studio stops drawing:** screenshots fail and nothing that waits for a frame runs. Everything else keeps working.
+
+## Speed
+- **Big see-through particles are the most expensive thing we had.** Eleven mist clouds of size 24 cost a third of the graphics time. Use `Atmosphere` for fog.
+- **Hiding thousands of small parts changed almost nothing.** Measure before cutting detail.
+- **Soft lighting and no terrain grass** saved about as much again as the mist.
+- **Measure with a fixed camera in eight directions.** Looking at the ground gives a false 60. Switch one thing on and off several times, because the numbers drift.
+- **Give each mesh one `SurfaceAppearance`.** With two, the wrong one may win, and leaves turn into solid cards.
+- **An error in a scenario's setup only leaves an empty objective box.** After changing a map, look for "Part 0 of 3" and read the server's log.

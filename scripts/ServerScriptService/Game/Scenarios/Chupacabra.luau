@@ -16,7 +16,10 @@ local function goatModel(cf, i)
 	model.Name = "Goat"
 	model:ScaleTo(SIZES[(i - 1) % #SIZES + 1])
 	local tone = TONES[(i - 1) % #TONES + 1]
-	model.Body.SurfaceAppearance.Color = Color3.fromRGB(tone, tone, tone * 0.98)
+	local coat = model:FindFirstChildWhichIsA("SurfaceAppearance", true)
+	if coat then -- only a shade: never let a missing coat stop the night
+		coat.Color = Color3.fromRGB(tone, tone, tone * 0.98)
+	end
 	model:PivotTo(cf + Vector3.new(0, 3, 0))
 	model:AddTag("Goat")
 	return model, model.PrimaryPart, model.Humanoid

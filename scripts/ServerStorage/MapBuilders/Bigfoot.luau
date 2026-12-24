@@ -47,7 +47,7 @@ return function()
 		o.wall, o.mat = LOG, M.WoodPlanks
 		o.roof, o.roofColor, o.roofMat = "gable", TIN, M.CorrodedMetal
 		o.skin, o.trim, o.door = "logs", rgb(96, 74, 54), rgb(70, 82, 66)
-		o.inside, o.insideMat = rgb(86, 71, 57), M.WoodPlanks
+		o.inside, o.insideMat = rgb(116, 90, 64), M.WoodPlanks
 		b:house(base, name, o)
 		return base
 	end
@@ -290,5 +290,14 @@ return function()
 	b:spread("Flares", {
 		{ -40, -40 }, { 36, -52 }, { -62, 80 }, { 58, 92 }, { 80, -38 }, { -110, 40 }, { 140, 10 }, { -50, -10 }, { 60, 40 }, { -30, 100 }, { 100, -90 }, { -80, -70 }, { 10, 60 }, { 40, -90 },
 	})
+	b:cameras({
+		{ 60, 44, 70, -10, 0, -20 },
+		{ 30, 26, 50, -20, 2, -30 },
+		{ -70, 5, 20, -98, 5, 20 },
+		{ -76, 3.4, 12, -128, 3, 18 },
+		{ -4, 5.2, 98, 2, 5, 40 },
+		{ 0, 5.2, 72, 4, 5, 30 },
+	})
+	b:point(b.cutscene, "Monster", 6, 54)
 	return b:finish(0, 126, -118, -112)
 end

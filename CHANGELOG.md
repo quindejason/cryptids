@@ -131,3 +131,13 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Sounds:** the seven-note whistle far and near, one note per bone, the band, rain and frogs.
 - **How it was made, how it plugs in and what failed:** `method/builds/our-place.md`. **Stills:** `art/films/`.
 - **Untested:** phones, several real players, the film inside `Client/Film`, and the sounds in Roblox. The body and the sounds are not uploaded yet.
+
+### 2026-12-24 01:21 ET | quindejason's Claude
+**The lag is fixed, the extras are out, and Chupacabra can be won again.**
+- **Speed:** Mothman went from about 31 frames a second to 60. Chupacabra 61, Yeti 60, Bigfoot 59 (53 in its slowest direction). Measured in Studio on one MacBook, eight directions from the spawn, 10 characters. Another game was open too, so the numbers move around.
+- **What was slow:** the drifting ground mist (huge see-through clouds), Realistic lighting, terrain grass, and lamps with shadows. The number of parts hardly mattered.
+- **Changed:** mist clouds gone, lighting set to Soft, grass off, only your own flashlight casts shadows, `PrioritizeLightingQuality` and `AcousticSimulationEnabled` off. `MapBuilders.Lighten` does this for every map that is rebuilt.
+- **Taken out, kept in `ServerStorage.Shelf`:** the four films, their actors and props, the newest house pass. Eye-shine no longer runs in the hunt.
+- **Fixed:** Chupacabra had no objective at all, because the new goats lacked a part the script asked for. Trees with solid paper leaves carried two skins.
+- **Tested:** bots won a full Chupacabra round with the monster held still. Mothman ran to the end with the monster awake. No script errors in the player's log on Bigfoot, Chupacabra and Yeti.
+- **Untested:** phones, weak computers, the lobby's and the roll's speed, winning Bigfoot and Yeti.

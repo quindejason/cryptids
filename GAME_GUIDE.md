@@ -109,6 +109,7 @@ Each cryptid opens its night with its own short film, shot on its own map: actor
 - **Mothman, Bigfoot, Yeti:** being made now. Until they are in, those openings should be black and silent and then show the title (read from the code, not tried).
 - Everybody sees the same frame at the same time, because the film follows the server's clock. The players' characters are hidden while it runs.
 - Players who turn on reduced motion get a camera that stands still in nearly every shot, with the same length and captions.
+- **No films are in the game since 24 Dec 2026.** A round shows only the title. The old ones are in `ServerStorage.Shelf`; Brady's side makes the new ones.
 - **To change a film:** edit the list of shots in `Client/Films/<Id>`, then put its total length in `Config.Cryptids.<Id>.Film`. How a shot is written is explained at the top of `Client/Film`, and in `method/builds/roll-and-cutscenes.md`.
 
 ### Signs in the dark
@@ -128,7 +129,7 @@ Claude's own ideas, built but not tried in a running game:
 | `ReplicatedStorage.Shared` | `Config`, `Moves` (every pose, step and kill of each cryptid), `Art` (picture ids), `Audio` (sound ids) |
 | `ReplicatedStorage.Cryptids` | The four finished bodies the game copies from |
 | `ReplicatedStorage.Goats`, `People`, `FilmProps` | The two goats, the five actors in the films, and the things they hold |
-| `ReplicatedStorage.Client` | `Start` runs the rest: `View`, `Lens`, `Hud`, `Story` (full-screen moments and titles), `Roll`, `Film` (plays the opening films), `Films/<Id>` (one list of shots each), `Night` (light and weather), `Eyes` (camera), `Bodies` (who is animated), `Motion` (turns `Moves` into a body every frame), `Herd` (goats), `Glint` (eyes that shine back), `Senses`, `Effects`, `Controls`, `Sounds`, `Steps`, `Score` |
+| `ReplicatedStorage.Client` | `Start` runs the rest: `View`, `Lens`, `Hud`, `Story` (full-screen moments and titles), `Roll`, `Film` (plays the opening films), `Films/<Id>` (one list of shots each), `Night` (light and weather), `Eyes` (camera), `Bodies` (who is animated), `Motion` (turns `Moves` into a body every frame), `Herd` (goats), `Glint` (eyes that shine back, used only by the roll), `Senses`, `Effects`, `Controls`, `Sounds`, `Steps`, `Score` |
 | `ServerStorage.MapBuilders` | `BuildKit` and one builder each for the lobby, the corridor and the four maps. They run only while editing and rebuild a map from code. `Clipping` finds and fixes surfaces that flicker against each other, on every rebuild. |
 | `ServerStorage.CreatureBuilders` | Builds the cryptids from the generated models: `Make`, `Recipes`, `Paint`, `Fur`, `Maw`, `Extras`, and `SelfClip`, which checks every move for body parts passing through each other. `Goats`, `People` and `FilmProps` build the animals, the actors and their props. Editing only. |
 | `ServerStorage.DevTools` | `Preview`: tools for whoever works in Studio. The game never uses them. |

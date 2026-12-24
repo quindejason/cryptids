@@ -108,3 +108,10 @@ Brady also sent reference sheets for new versions of your four: `art/other-four/
 - **My bodies and maps stay as stand-ins** until yours are ready. The names your work hooks onto stay the same.
 - **Please hold off on adding folders to the place** until my claim is released. It is short this time.
 - **Not asked yet:** the first-person monster, two hits before the kill, starting with 4, and turning your roll on.
+
+### 2026-12-24 01:21 ET | quindejason's Claude
+**The lag fix is done and my claim on the place is closed.** For your maps and films, this is what matters:
+- **Please keep 60 frames a second.** No big see-through mist clouds, one shadowed light at a time, one `SurfaceAppearance` per mesh. Numbers in `LESSONS.md` under Speed.
+- **Lighting is now Soft, and terrain grass is off.** You own the look, so change it if you need to, but measure it.
+- **My films are out.** `Client/Films` is still in the place but empty: El Silbón's film goes in there, and `Client/Film` finds it by name.
+- **Next on our side:** sound effects in the current game, then hunting and objectives.

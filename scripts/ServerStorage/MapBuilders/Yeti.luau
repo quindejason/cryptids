@@ -107,7 +107,7 @@ return function()
 	local hut = b:at(-96, 8, -70)
 	b:house(hut, "Hut", {
 		w = 28, d = 22, h = 12, thick = 1.6, wall = rgb(104, 100, 96), mat = M.Cobblestone, roof = "gable", rise = 6, roofColor = rgb(170, 178, 188), roofMat = M.Snow, plinth = rgb(84, 82, 80),
-		trim = rgb(74, 58, 46), door = rgb(110, 48, 40), shutters = rgb(58, 82, 84), inside = rgb(88, 74, 60), insideMat = M.WoodPlanks, chimney = -9, clean = 0.25,
+		trim = rgb(74, 58, 46), door = rgb(110, 48, 40), shutters = rgb(58, 82, 84), inside = rgb(112, 92, 72), insideMat = M.WoodPlanks, chimney = -9,
 		front = { doors = { 0 } }, back = { doors = { 7 } }, left = { windows = { 0 } }, right = { windows = { 0 } },
 	})
 	b:seats(hut, -7, 3, 4)
@@ -239,5 +239,14 @@ return function()
 	b:spread("Flares", {
 		{ -20, 76 }, { 24, 50 }, { -90, 14 }, { 106, 50 }, { -40, 20 }, { 50, -60 }, { 90, -70 }, { -100, 70 }, { 70, 70 }, { -40, -100 }, { 130, 20 }, { 20, 110 }, { -70, 50 }, { 30, 0 },
 	})
+	b:cameras({
+		{ 110, 48, 130, 0, 4, 40 },
+		{ 70, 26, 104, 0, 4, 50 },
+		{ -34, 4, 60, -24, 3, 46 },
+		{ -30, 2.6, 52, -22, 2, 40 },
+		{ 4, 5.2, 44, 0, 5, -10 },
+		{ 2, 5.2, 24, -2, 5, -20 },
+	})
+	b:point(b.cutscene, "Monster", 0, 4)
 	return b:finish(0, 116, -108, -106)
 end

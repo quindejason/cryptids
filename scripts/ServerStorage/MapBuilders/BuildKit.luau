@@ -2,7 +2,7 @@
 -- live game: they rebuild a map in Workspace.Maps, where it can be edited by hand.
 -- North is -Z. Every map is centred on its own spot, with the ground near y = 0.
 local Clipping = require(script.Parent.Clipping)
-local Grime = require(script.Parent.Grime)
+local lighten = require(script.Parent.Lighten)
 local ServerStorage = game:GetService("ServerStorage")
 local Terrain = workspace.Terrain
 
@@ -75,9 +75,9 @@ function B.new(id, centre, seed)
 		scenery = folder("Scenery", map),
 		props = folder("Props", map),
 		points = folder("Points", map),
+		cutscene = folder("Cutscene", map),
 		flats = {},
 		rooms = {}, -- places the ground must never reach into
-		houses = {}, -- buildings that still have to be messed up (see squalor)
 		keep = {}, -- circles that trees must stay out of
 	}, B)
 	for _, name in { "SurvivorSpawns", "Items", "Flares" } do
@@ -381,64 +381,12 @@ function B:light(parent, color, range, brightness, enabled)
 	return l
 end
 
--- A picture of dirt on one side of a thin thing: "Front" is -Z.
-local function stain(p, side, picture, tint, clear)
-	local d = Instance.new("Decal")
-	d.Name, d.Face, d.Texture, d.ZIndex = "Dirt", Enum.NormalId[side], Grime.Ids[picture], 5
-	d.Color3, d.Transparency = tint or Color3.new(1, 1, 1), clear or 0
-	d.Parent = p
-	return d
-end
--- Dirt round a post, along a ledge or over a gable: the picture is tileU by tileV studs.
-local function smear(p, faces, picture, tileU, tileV, shift, clear)
-	for _, face in faces do
-		local t = Instance.new("Texture")
-		t.Name, t.Texture, t.Face, t.ZIndex = "Dirt", Grime.Ids[picture], Enum.NormalId[face], 3
-		t.StudsPerTileU, t.StudsPerTileV, t.OffsetStudsU, t.Transparency = tileU, tileV, shift or 0, clear or 0
-		t.Parent = p
-	end
-	return p
-end
-B.smear = smear
--- Something that is only a picture: seen from both sides, never touched.
-function B:sheet(parent, size, cf, picture, tint, front)
-	local p = self:part(parent, size, cf, rgb(90, 84, 74), M.SmoothPlastic, loose({ Transparency = 1, CastShadow = false, Name = picture }))
-	stain(p, "Front", picture, tint)
-	if not front then
-		stain(p, "Back", picture, tint)
-	end
-	return p
-end
-
---[[ A wall along +X from base (its bottom left corner), with holes cut in it.
-     Each hole is { left, width, bottom, top }.
-     dirt = { side = 1 (+Z) or -1, ghost = nothing but dirt, streaks = runs under the windows,
-              { picture, tile = studs across, clear = 0-1, tint = Color3, chance = that this wall has it, square = true } ... }
-     The pictures run on from piece to piece; tall ones fit the height of the wall. ]]
-function B:wall(parent, base, length, height, thick, holes, color, material, dirt)
-	local layers = {}
-	for i, l in ipairs(dirt or {}) do
-		if not l.chance or self.dirt:NextNumber() < l.chance then
-			table.insert(layers, { look = l, z = i, shift = l.chance and self.dirt:NextNumber(0, l.tile) or l.shift or 0 })
-		end
-	end
+-- A wall along +X from base (its bottom left corner), with holes cut in it.
+-- Each hole is { left, width, bottom, top }.
+function B:wall(parent, base, length, height, thick, holes, color, material)
 	local function solid(x0, x1, y0, y1)
 		if x1 - x0 > 0.05 and y1 - y0 > 0.05 then
-			local p = self:part(parent, Vector3.new(x1 - x0, y1 - y0, thick), base * CFrame.new((x0 + x1) / 2, (y0 + y1) / 2, 0), color, material, dirt and dirt.ghost and loose({ Transparency = 1, CastShadow = false, Name = "Dirt" }) or nil)
-			for _, layer in layers do
-				local l = layer.look
-				local t = Instance.new("Texture")
-				t.Name, t.Texture, t.ZIndex = "Dirt", Grime.Ids[l[1]], layer.z
-				t.Face = dirt.side < 0 and Enum.NormalId.Front or Enum.NormalId.Back
-				t.StudsPerTileU, t.StudsPerTileV = l.tile, l.square and l.tile or height
-				t.OffsetStudsU = (dirt.side < 0 and length - x1 or x0) + layer.shift
-				t.OffsetStudsV = height - y1
-				t.Transparency, t.Color3 = l.clear or 0, l.tint or Color3.new(1, 1, 1)
-				t.Parent = p
-			end
-			if dirt and dirt.streaks and y0 == 0 and y1 > 3 and y1 < 4 then
-				stain(p, dirt.side < 0 and "Front" or "Back", "Streak")
-			end
+			self:part(parent, Vector3.new(x1 - x0, y1 - y0, thick), base * CFrame.new((x0 + x1) / 2, (y0 + y1) / 2, 0), color, material)
 		end
 	end
 	local x = 0
@@ -495,7 +443,7 @@ function B:dress(parent, base, hole, thick, out, o)
 				local swing = math.rad(self.rng:NextNumber(94, 118)) * s * out
 				local hinge = base * CFrame.new(cx + s * (w / 2 - 0.1), 0.15, -out * thick / 2) * CFrame.Angles(0, swing, self.rng:NextNumber() < 0.12 and math.rad(4 * s) or 0)
 				local leaf = hinge * CFrame.new(-s * w / 4, (h - 0.3) / 2, 0)
-				smear(self:part(parent, Vector3.new(w / 2 - 0.15, h - 0.3, 0.24), leaf, dc, M.WoodPlanks, loose()), { "Front", "Back" }, "Wall", 12, h, self.dirt and self.dirt:NextNumber(0, 12) or 0)
+				self:part(parent, Vector3.new(w / 2 - 0.15, h - 0.3, 0.24), leaf, dc, M.WoodPlanks, loose())
 				for _, y in { -0.34, 0, 0.36 } do
 					self:part(parent, Vector3.new(w / 2 - 0.2, 0.5, 0.4), leaf * CFrame.new(0, y * h, 0), dc:Lerp(rgb(0, 0, 0), 0.25), M.Wood, loose())
 				end
@@ -517,30 +465,18 @@ function B:dress(parent, base, hole, thick, out, o)
 			end
 		end
 	end
-	local own = self.dirt -- everything new asks its own dice, so the rest of the map stays where it was
-	if roll < 0.24 then -- boarded up, in a hurry
+	if roll < 0.24 then -- boarded up
 		for i = 1, 3 do
-			local wide, tilt = self.rng:NextNumber(0.8, 1.8), self.rng:NextNumber(-9, 9)
-			local hangs = own:NextNumber() < 0.16
-			local worn = rgb(98, 82, 64):Lerp(own:NextNumber() < 0.5 and rgb(92, 88, 80) or rgb(44, 35, 27), own:NextNumber(0.1, 0.6))
-			self:part(parent, Vector3.new(w + wide, own:NextNumber(0.7, 1.2), 0.2), base * CFrame.new(cx, y0 + h * (i - 0.5) / 3 + own:NextNumber(-0.16, 0.16) - (hangs and 0.5 or 0), out * (thick / 2 + 0.3 + i * 0.05)) * deg(0, 0, hangs and tilt * 3 or tilt), worn, M.WoodPlanks, { CastShadow = true })
+			self:part(parent, Vector3.new(w + self.rng:NextNumber(0.8, 1.8), 0.85, 0.2), base * CFrame.new(cx, y0 + h * (i - 0.5) / 3, out * (thick / 2 + 0.3)) * deg(0, 0, self.rng:NextNumber(-9, 9)), rgb(98, 82, 64), M.WoodPlanks, { CastShadow = true })
 		end
-	elseif roll < 0.8 then -- old glass under years of dirt
-		local pane = self:part(parent, Vector3.new(w, h, 0.1), base * CFrame.new(cx, cy, 0), (o.glass or rgb(118, 128, 128)):Lerp(rgb(34, 34, 30), 0.45), M.Glass, { Transparency = 0.6, Reflectance = 0.03, CastShadow = false, CanQuery = false })
-		stain(pane, "Front", "Glass")
-		stain(pane, "Back", "Glass")
+	elseif roll < 0.8 then -- old glass
+		self:part(parent, Vector3.new(w, h, 0.1), base * CFrame.new(cx, cy, 0), o.glass or rgb(118, 128, 128), M.Glass, { Transparency = 0.45, Reflectance = 0.06, CastShadow = false, CanQuery = false })
 		add(Vector3.new(0.18, h, 0.26), cx, cy, 0)
 		add(Vector3.new(w, 0.18, 0.26), cx, cy + 0.2, 0)
 	else -- smashed: a way through
-		for _ = 1, 2 do
-			self.rng:NextNumber()
-			self.rng:NextNumber()
+		for s = -1, 1, 2 do
+			self:part(parent, Vector3.new(0.06, self.rng:NextNumber(0.8, 1.8), self.rng:NextNumber(0.6, 1.2)), base * CFrame.new(cx + s * (w / 2 - 0.5), y0 + 0.5, 0) * deg(0, s * 90), rgb(150, 162, 162), M.Glass, loose({ Wedge = true, Transparency = 0.4 }))
 		end
-		self:sheet(parent, Vector3.new(w, h, 0.05), base * CFrame.new(cx, cy, 0) * deg(0, own:NextNumber() < 0.5 and 180 or 0), "Shards")
-	end
-	if o.rags ~= false and own:NextNumber() < 0.66 then -- what is left of the curtains
-		local tints = { rgb(255, 236, 214), rgb(214, 226, 214), rgb(255, 206, 190), rgb(206, 214, 232) }
-		self:sheet(parent, Vector3.new(w + 1.1, h + own:NextNumber(1, 1.7), 0.05), base * CFrame.new(cx, cy - 0.15, -out * (thick / 2 + 0.42)) * deg(own:NextNumber(-2, 2), own:NextNumber() < 0.5 and 180 or 0, own:NextNumber(-2, 2)), "Rag", tints[own:NextInteger(1, #tints)])
 	end
 end
 
@@ -558,15 +494,7 @@ function B:house(base, name, o)
 	for _, grass in { M.Grass, M.LeafyGrass } do
 		Terrain:ReplaceMaterial(under, 4, grass, M.Ground)
 	end
-	local number = 0
-	for i = 1, #name do
-		number = (number * 31 + name:byte(i)) % 100000
-	end
-	self.dirt = Random.new(number + self.seed)
-	local shift = self.dirt:NextNumber(0, 40)
-	local plastered = (o.insideMat or M.Plaster) == M.Plaster
 	local trim, tm = o.trim or rgb(74, 58, 44), o.trimMat or M.Wood
-	local lists = {}
 	local function holes(side, length)
 		local list = {}
 		local s = o[side] or {}
@@ -590,17 +518,7 @@ function B:house(base, name, o)
 	} do
 		local from, length, out = base * up * side[2], side[3], side[4]
 		local list = holes(side[1], length)
-		lists[side[1]] = list
-		shift += 13
-		local weather = { side = out, streaks = true, { "Wall", tile = 17, shift = shift, clear = o.clean or 0 } }
-		if o.fallen and o.mat == M.Plaster then
-			table.insert(weather, 1, { o.fallen, tile = 12, square = true, chance = 0.5 })
-		end
-		self:wall(model, from, length, h, t, list, o.wall, o.mat, not o.skin and weather or nil)
-		if o.skin == "boards" then -- the boards hide the wall, so their dirt hangs just in front
-			weather.ghost = true
-			self:wall(model, from * CFrame.new(0, 0, out * (t / 2 + 0.26)), length, h, 0.05, list, o.wall, M.SmoothPlastic, weather)
-		end
+		self:wall(model, from, length, h, t, list, o.wall, o.mat)
 		if o.skin then
 			local shade = function()
 				return o.wall:Lerp(rgb(0, 0, 0), self.rng:NextNumber(0, 0.22))
@@ -624,14 +542,7 @@ function B:house(base, name, o)
 		end
 		self:wall(model, from * CFrame.new(0, 0, out * (t / 2 + 0.12)), length, 1.3, 0.3, low, o.plinth or rgb(96, 90, 82), o.plinthMat or M.Cobblestone)
 		if o.inside then
-			local rot = { side = -out, { "Wall", tile = 15, shift = shift + 6, clear = o.paper and 0.45 or o.clean or 0.1 } }
-			if o.fallen and plastered then
-				table.insert(rot, 1, { o.fallen, tile = 11, square = true, chance = o.paper and 0.34 or 0.45 })
-			end
-			if o.paper then
-				table.insert(rot, 1, { "Paper", tile = 13, shift = shift, tint = o.paper })
-			end
-			self:wall(model, from * CFrame.new(0, 0, -out * (t / 2 + 0.05)), length, h, 0.1, list, o.inside, o.insideMat or M.Plaster, rot)
+			self:wall(model, from * CFrame.new(0, 0, -out * (t / 2 + 0.05)), length, h, 0.1, list, o.inside, o.insideMat or M.Plaster)
 		end
 		self:wall(model, from * CFrame.new(0, 0, -out * (t / 2 + 0.16)), length, 0.7, 0.18, low, trim, tm)
 		for _, hole in list do
@@ -653,7 +564,7 @@ function B:house(base, name, o)
 			end
 			self:part(model, Vector3.new(w + over * 2, 0.75, 0.3), ridge * CFrame.new(0, 0.2, s * (length - 0.05)), trim, tm, loose())
 			for e = -1, 1, 2 do
-				smear(self:part(model, Vector3.new(t, rise, d / 2), base * CFrame.new(e * (w / 2 - t / 2), h + 0.3 + rise / 2, s * d / 4) * deg(0, s > 0 and 180 or 0), o.wall, o.mat, { Wedge = true, Name = "Gable" }), { "Left", "Right" }, "Wall", 17, rise * 2, shift, o.clean)
+				self:part(model, Vector3.new(t, rise, d / 2), base * CFrame.new(e * (w / 2 - t / 2), h + 0.3 + rise / 2, s * d / 4) * deg(0, s > 0 and 180 or 0), o.wall, o.mat, { Wedge = true, Name = "Gable" })
 				self:part(model, Vector3.new(0.35, 0.85, length), ridge * CFrame.new(e * (w / 2 + over), 0.15, s * length / 2), trim, tm, loose())
 			end
 			local n = math.max(3, math.floor(w / 4.5))
@@ -676,8 +587,8 @@ function B:house(base, name, o)
 		-- a low wall around the roof
 		local cap = o.cap or o.wall
 		for s = -1, 1, 2 do
-			smear(self:part(model, Vector3.new(w + 0.3, 1.7, t + 0.3), base * CFrame.new(0, h + 0.9, s * (d / 2 - t / 2)), cap, o.capMat or o.mat), { "Front", "Back", "Left", "Right" }, "Streak", 9, 2.6, shift + s * 4)
-			smear(self:part(model, Vector3.new(t + 0.3, 1.7, d - 2 * t), base * CFrame.new(s * (w / 2 - t / 2), h + 0.9, 0), cap, o.capMat or o.mat), { "Left", "Right" }, "Streak", 9, 2.6, shift + s * 7)
+			self:part(model, Vector3.new(w + 0.3, 1.7, t + 0.3), base * CFrame.new(0, h + 0.9, s * (d / 2 - t / 2)), cap, o.capMat or o.mat)
+			self:part(model, Vector3.new(t + 0.3, 1.7, d - 2 * t), base * CFrame.new(s * (w / 2 - t / 2), h + 0.9, 0), cap, o.capMat or o.mat)
 		end
 		for x = -w / 2 + 5, w / 2 - 5, 6 do
 			self:part(model, Vector3.new(0.7, 0.8, d - 2), base * CFrame.new(x, h - 1.2, 0), dark, M.Wood, loose({ CastShadow = true }))
@@ -686,165 +597,12 @@ function B:house(base, name, o)
 	if o.posts ~= false then
 		for sx = -1, 1, 2 do
 			for sz = -1, 1, 2 do
-				smear(self:part(model, Vector3.new(t + 0.35, h + (o.roof == "gable" and 0.3 or 0), t + 0.35), base * CFrame.new(sx * (w / 2 - t / 2), 0.3 + h / 2, sz * (d / 2 - t / 2)), o.corner or trim, o.cornerMat or tm), { "Front", "Back", "Left", "Right" }, "Wall", 13, h, shift + sx * 3 + sz * 5, o.clean)
+				self:part(model, Vector3.new(t + 0.35, h + (o.roof == "gable" and 0.3 or 0), t + 0.35), base * CFrame.new(sx * (w / 2 - t / 2), 0.3 + h / 2, sz * (d / 2 - t / 2)), o.corner or trim, o.cornerMat or tm)
 			end
 		end
 	end
 	model.Parent = o.parent or self.scenery
-	table.insert(self.houses, { model = model, base = base, o = o, w = w, d = d, h = h, t = t, lists = lists, rng = self.dirt })
 	return model
-end
-
--- What people left behind, once the furniture stands: a filthy floor, damp overhead, cobwebs,
--- a chair on its back, bottles, newspapers, a fallen beam, a photograph. Nobody can bump into
--- any of it, and it keeps clear of doors and of the places where things to carry appear.
-function B:squalor(house)
-	local model, base, o, r = house.model, house.base, house.o, house.rng
-	local w, d, h, t = house.w, house.d, house.h, house.t
-	local flat = o.roof ~= "gable"
-	local floor = model:FindFirstChild("Floor")
-	stain(floor, "Top", "Floor", nil, o.clean or 0)
-	if flat then
-		for _, p in model:GetChildren() do
-			if p.Name == "Roof" then
-				stain(p, "Bottom", "Damp")
-			end
-		end
-	end
-	local function indoors(x, z) -- not in the way of a door
-		for side, list in house.lists do
-			for _, hole in list do
-				if hole[5] == "door" then
-					local at = hole[1] + hole[2] / 2
-					local px, pz
-					if side == "front" then px, pz = at - w / 2, -d / 2
-					elseif side == "back" then px, pz = at - w / 2, d / 2
-					elseif side == "left" then px, pz = -w / 2, d / 2 - t - at
-					else px, pz = w / 2, d / 2 - t - at end
-					local across, deep = side == "front" or side == "back", 7
-					if across and math.abs(x - px) < 5 and math.abs(z - pz) < deep or not across and math.abs(z - pz) < 5 and math.abs(x - px) < deep then
-						return false
-					end
-				end
-			end
-		end
-		return true
-	end
-	local look = OverlapParams.new()
-	look.FilterDescendantsInstances = { self.map }
-	look.FilterType = Enum.RaycastFilterType.Include
-	local function empty(x, z, size, y)
-		if not indoors(x, z) then
-			return false
-		end
-		local at = (base * CFrame.new(x, 0, z)).Position
-		for _, p in self.points:GetDescendants() do
-			if p:IsA("BasePart") and ((p.Position - at) * Vector3.new(1, 0, 1)).Magnitude < 1.5 + size / 2 then
-				return false
-			end
-		end
-		for _, p in workspace:GetPartBoundsInBox(base * CFrame.new(x, (y or 0.5) + size / 2, z), Vector3.new(size, size, size), look) do
-			if p.Transparency < 0.9 then
-				return false
-			end
-		end
-		return true
-	end
-	local function spot(size, edge)
-		for _ = 1, 24 do
-			local x, z = r:NextNumber(-1, 1) * (w / 2 - t - size / 2 - 0.3), r:NextNumber(-1, 1) * (d / 2 - t - size / 2 - 0.3)
-			if edge then -- against a wall
-				if r:NextNumber() < 0.5 then
-					x = math.sign(x) * (w / 2 - t - size / 2 - 0.3)
-				else
-					z = math.sign(z) * (d / 2 - t - size / 2 - 0.3)
-				end
-			end
-			if empty(x, z, size) then
-				return x, z
-			end
-		end
-	end
-	if o.homely ~= false then
-		local x, z = spot(4)
-		if x then
-			local size = ServerStorage.ArtKit.Chair:GetAttribute("Size")
-			self:model("Chair", base * CFrame.new(x, 0.32 + size.Z / size.Y * 2.1, z) * deg(0, r:NextNumber(0, 360)) * deg(r:NextNumber() < 0.5 and 90 or -90) * CFrame.new(0, -2.1, 0), 4.2, { collide = false, parent = model })
-		end
-	end
-	for _ = 1, r:NextInteger(2, 4) do -- bottles
-		local x, z = spot(1.2, r:NextNumber() < 0.6)
-		if x then
-			local stands = r:NextNumber() < 0.4
-			local glass = ({ rgb(44, 56, 38), rgb(66, 44, 26), rgb(96, 104, 98) })[r:NextInteger(1, 3)]
-			local lie = base * CFrame.new(x, stands and 0.72 or 0.48, z) * deg(0, r:NextNumber(0, 360)) * deg(0, 0, stands and 90 or 0)
-			self:part(model, Vector3.new(0.84, 0.36, 0.36), lie, glass, M.Glass, loose({ Shape = Enum.PartType.Cylinder, Transparency = 0.3 }))
-			self:part(model, Vector3.new(0.4, 0.15, 0.15), lie * CFrame.new(0.6, 0, 0), glass, M.Glass, loose({ Shape = Enum.PartType.Cylinder, Transparency = 0.3 }))
-		end
-	end
-	for i = 1, o.papers or r:NextInteger(3, 6) do
-		local x, z = spot(1.6)
-		if x then
-			self:sheet(model, Vector3.new(r:NextNumber(1.3, 1.6), r:NextNumber(1.7, 2.1), 0.05), base * CFrame.new(x, 0.35 + i * 0.012, z) * deg(0, r:NextNumber(0, 360)) * deg(90 + r:NextNumber(-2, 2)), "News", nil, true)
-		end
-	end
-	local x, z = spot(2.6, true)
-	if x and o.beam ~= false then -- a beam that has come down: one end on the floor, one still up there
-		local wood = rgb(66, 52, 40):Lerp(rgb(30, 24, 19), r:NextNumber(0.2, 0.7))
-		local tall = h - 1.1
-		local across = math.min(tall * r:NextNumber(0.6, 1), math.abs(x) + w / 2 - t - 1)
-		local long = math.sqrt(tall * tall + across * across)
-		local lean = base * CFrame.new(x, 0.25, z) * deg(0, (x > 0 and 0 or 180) + r:NextNumber(-7, 7)) * CFrame.Angles(0, 0, math.atan2(across, tall))
-		self:part(model, Vector3.new(0.5, long, 0.7), lean * CFrame.new(0, long / 2, 0), wood, M.Wood, loose({ CastShadow = true }))
-	end
-	local up = h - (flat and 0.75 or 0.1)
-	for _, c in { { -1, -1 }, { -1, 1 }, { 1, -1 }, { 1, 1 } } do -- cobwebs under the ceiling
-		if r:NextNumber() < 0.7 then
-			local s = r:NextNumber(3, 4.6)
-			local far = c[2] > 0
-			self:sheet(model, Vector3.new(s, s, 0.05), base * CFrame.new(c[1] * (w / 2 - t - 0.12 - s / 2), up - s / 2, c[2] * (d / 2 - t - r:NextNumber(0.5, 1.4)))
-				* deg(0, far and 0 or 180) * deg(0, 0, (far and c[1] or -c[1]) > 0 and 0 or 90), "Web")
-		end
-	end
-	if o.homely ~= false and o.portrait ~= false then -- a photograph, not quite straight
-		for _ = 1, 14 do
-			local side = ({ "front", "back", "left", "right" })[r:NextInteger(1, 4)]
-			local long = (side == "front" or side == "back") and w or d - 2 * t
-			local at = r:NextNumber(2.5, long - 2.5)
-			local free = true
-			for _, hole in house.lists[side] do
-				if at > hole[1] - 2.4 and at < hole[1] + hole[2] + 2.4 then
-					free = false
-				end
-			end
-			local from = side == "front" and CFrame.new(-w / 2 + at, 0, -d / 2 + t + 0.2) * deg(0, 180)
-				or side == "back" and CFrame.new(-w / 2 + at, 0, d / 2 - t - 0.2)
-				or side == "left" and CFrame.new(-w / 2 + t + 0.2, 0, d / 2 - t - at) * deg(0, -90)
-				or CFrame.new(w / 2 - t - 0.2, 0, d / 2 - t - at) * deg(0, 90)
-			local hang = base * from * CFrame.new(0, 6.1, 0) * deg(0, 0, r:NextNumber(5, 12) * (r:NextNumber() < 0.5 and 1 or -1))
-			if free then
-				for _, p in workspace:GetPartBoundsInBox(hang * CFrame.new(0, 0, -1.2), Vector3.new(2.4, 2.8, 1.6), look) do
-					if p.Transparency < 0.9 then
-						free = false
-					end
-				end
-			end
-			if free then
-				local frame = self:part(model, Vector3.new(1.7, 2.1, 0.12), hang, rgb(46, 34, 24), M.Wood, loose())
-				stain(frame, "Front", "Portrait")
-				break
-			end
-		end
-	end
-end
-
--- A bare bulb that is about to go: Night makes everything tagged "Flicker" stutter.
-function B:failingBulb(cf, range)
-	self:part(self.scenery, Vector3.new(0.06, 1.2, 0.06), cf * CFrame.new(0, 0.8, 0), rgb(24, 22, 20), M.SmoothPlastic, loose())
-	local bulb = self:part(self.scenery, Vector3.one * 0.42, cf, rgb(255, 206, 140), M.Neon, loose({ Shape = Enum.PartType.Ball, Name = "FailingBulb" }))
-	self:light(bulb, rgb(255, 186, 116), range or 17, 1.1)
-	bulb:AddTag("Flicker")
-	return bulb
 end
 
 -- A covered porch along the front of a house, w wide and d deep.
@@ -853,7 +611,7 @@ function B:porch(base, hd, w, d, o)
 	local z = -hd / 2 - d / 2
 	local wood = o.wood or rgb(82, 66, 52)
 	table.insert(self.rooms, { base * CFrame.new(0, 0.3, z), w, 9, d })
-	stain(self:part(self.scenery, Vector3.new(w, 1.6, d), base * CFrame.new(0, -0.55, z), wood, M.WoodPlanks), "Top", "Floor")
+	self:part(self.scenery, Vector3.new(w, 1.6, d), base * CFrame.new(0, -0.55, z), wood, M.WoodPlanks)
 	self:part(self.scenery, Vector3.new(w - 2, 0.7, 1.5), base * CFrame.new(0, -0.45, z - d / 2 - 0.7), wood, M.WoodPlanks)
 	local n = math.max(1, math.floor(w / 9))
 	for i = 0, n do
@@ -874,14 +632,12 @@ function B:fence(corners, height, color, parent)
 		for k = 0, n do
 			local x, z = a[1] + (b[1] - a[1]) * k / n, a[2] + (b[2] - a[2]) * k / n
 			local foot = self:at(x, z)
-			-- sun and rain have taken the colour out of the wood
-			local grey = color:Lerp(rgb(122, 115, 103), 0.55)
-			self:pole(parent, foot * CFrame.new(0, -1, 0) * deg(self.rng:NextNumber(-4, 4), 0, self.rng:NextNumber(-4, 4)), self.rng:NextNumber(0.26, 0.38), height + self.rng:NextNumber(1, 1.8), grey:Lerp(rgb(22, 17, 13), self.rng:NextNumber(0, 0.25) * 1.4), M.Wood)
+			self:pole(parent, foot * CFrame.new(0, -1, 0) * deg(self.rng:NextNumber(-4, 4), 0, self.rng:NextNumber(-4, 4)), self.rng:NextNumber(0.26, 0.38), height + self.rng:NextNumber(1, 1.8), color:Lerp(rgb(0, 0, 0), self.rng:NextNumber(0, 0.25)), M.Wood)
 			if last then
 				for r = 1, 3 do
 					local lift = Vector3.new(0, height * r / 3.2, 0)
 					local slip = Vector3.new(0, self.rng:NextNumber() < 0.12 and self.rng:NextNumber(-1, -0.4) or self.rng:NextNumber(-0.12, 0.12), 0)
-					self:beam(parent, last.Position + lift, foot.Position + lift + slip, self.rng:NextNumber(0.28, 0.42), grey:Lerp(rgb(22, 17, 13), self.rng:NextNumber(0, 0.3) * 1.4), M.Wood)
+					self:beam(parent, last.Position + lift, foot.Position + lift + slip, self.rng:NextNumber(0.28, 0.42), color:Lerp(rgb(0, 0, 0), self.rng:NextNumber(0, 0.3)), M.WoodPlanks)
 				end
 			end
 			last = foot
@@ -1067,7 +823,7 @@ end
 
 -- Painted words on a board. Faces -Z of cf.
 function B:sign(cf, size, text, board, ink)
-	local p = smear(self:part(self.scenery, size, cf, board, M.WoodPlanks), { "Front" }, "Streak", 6, size.Y * 1.3, #text)
+	local p = self:part(self.scenery, size, cf, board, M.WoodPlanks)
 	local gui = Instance.new("SurfaceGui")
 	gui.Face = Enum.NormalId.Front
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
@@ -1131,6 +887,21 @@ function B:spread(folderName, list)
 	end
 end
 
+-- Camera positions for the cutscene: { x, height above ground, z, look x, look height, look z }
+function B:cameras(list)
+	for i, c in list do
+		local from = self.centre + Vector3.new(c[1], self:y(c[1], c[3]) + c[2], c[3])
+		local to = self.centre + Vector3.new(c[4], self:y(c[4], c[6]) + c[5], c[6])
+		local p = Instance.new("Part")
+		p.Name = tostring(i)
+		p.Size = Vector3.one
+		p.CFrame = CFrame.lookAt(from, to)
+		p.Anchored, p.Transparency = true, 1
+		p.CanCollide, p.CanQuery, p.CanTouch = false, false, false
+		p.Parent = self.cutscene
+	end
+end
+
 -- Invisible walls, spawn points and a last tidy.
 function B:finish(spawnX, spawnZ, cryptidX, cryptidZ)
 	local border = folder("Border", self.map)
@@ -1146,15 +917,13 @@ function B:finish(spawnX, spawnZ, cryptidX, cryptidZ)
 	for _, room in self.rooms do
 		Terrain:FillBlock(room[1] * CFrame.new(0, room[3] / 2, 0), Vector3.new(room[2], room[3], room[4]), M.Air)
 	end
-	for _, house in self.houses do
-		self:squalor(house)
-	end
 	-- nothing through a wall, nothing flickering (see Clipping)
 	local _, stuck = Clipping.settle(self.map)
 	local _, _, left = Clipping.fix(self.map)
 	if stuck > 0 or left > 0 then
 		warn(self.map.Name, "clipping left over: props", stuck, "faces", left)
 	end
+	lighten(self.map)
 	local count = 0
 	for _, d in self.map:GetDescendants() do
 		if d:IsA("BasePart") then
