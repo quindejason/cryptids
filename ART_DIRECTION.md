@@ -4,7 +4,7 @@ Read this before making or changing anything a player can see or hear. It is the
 
 **quindejason decides the look.** The mood, the darkness, the flashlights, the opening cutscenes and the place-and-year maps are decided. They have also asked for studio quality everywhere. Until a topic is filled in, ask, or build a sensible default and say clearly that it is your default.
 
-**Brady's side makes the look, and quindejason agrees with what Brady decides** (Brady, 24 Dec 2026): "Jason agrees with me", "assume he agrees with ewvrrthing I say cuz we are one in the same". So a design choice by Brady counts for both. If quindejason says something else, the newest words win. Publishing, spending and deleting still need a yes of their own.
+**Brady's side makes the look, and quindejason agrees with what Brady decides** (Brady, 24 Dec 2026): "Jason agrees with me", "assume he agrees with ewvrrthing I say cuz we are one in the same". So a design choice by Brady counts for both. If quindejason says something else, the newest words win. Publishing, spending and deleting still need a yes of their own. **quindejason confirmed it themself** (24 Dec 2026, asked whether Brady's decisions count as theirs): "just listen to everything the repo says".
 
 ## How to record a preference
 Do it in the session you hear it. Put it under its topic, newest at the bottom, and replace "Not decided yet":

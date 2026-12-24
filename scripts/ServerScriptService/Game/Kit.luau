@@ -23,8 +23,9 @@ function Kit.new(map, survivors)
 	}, Kit)
 end
 
--- What the survivors see at the top of the screen.
-function Kit:objective(stage, text, max)
+-- What the survivors see at the top of the screen. of = how many parts the whole job has: 3, unless you say so.
+function Kit:objective(stage, text, max, of)
+	State:SetAttribute("Stages", of or max == 0 and 1 or 3)
 	State:SetAttribute("Stage", stage)
 	State:SetAttribute("Objective", text)
 	State:SetAttribute("ProgressMax", max or 0)
@@ -253,6 +254,15 @@ local Items = {
 	["Fuel can"] = { prop = "ItemFuel", long = 2, turn = CFrame.identity },
 	Firewood = { prop = "ItemFirewood", long = 2.7, turn = turn },
 	["Signal part"] = { prop = "ItemSignal", long = 1.9, turn = CFrame.identity },
+	Bone = { -- the one in El Silbon's film, along X, with the rings that say which note it is
+		{ S.Cylinder, Vector3.new(1.5, 0.19, 0.19), CFrame.new(), rgb(150, 132, 98), M.Slate },
+		{ S.Ball, Vector3.one * 0.34, CFrame.new(0.76, 0, 0.1), rgb(150, 132, 98), M.Slate },
+		{ S.Ball, Vector3.one * 0.34, CFrame.new(0.76, 0, -0.1), rgb(150, 132, 98), M.Slate },
+		{ S.Ball, Vector3.one * 0.32, CFrame.new(-0.76, 0, 0.1), rgb(150, 132, 98), M.Slate },
+		{ S.Ball, Vector3.one * 0.32, CFrame.new(-0.76, 0, -0.1), rgb(150, 132, 98), M.Slate },
+		{ S.Cylinder, Vector3.new(0.06, 0.23, 0.23), CFrame.new(0.2, 0, 0), rgb(48, 34, 24), M.Slate },
+		{ S.Cylinder, Vector3.new(0.06, 0.23, 0.23), CFrame.new(-0.05, 0, 0), rgb(48, 34, 24), M.Slate },
+	},
 	Flare = {
 		{ S.Cylinder, Vector3.new(1.3, 0.3, 0.3), CFrame.new(), rgb(158, 34, 26), M.Plastic },
 		{ S.Cylinder, Vector3.new(0.42, 0.31, 0.31), CFrame.new(-0.1, 0, 0), rgb(206, 190, 150), M.Cardboard },
@@ -265,6 +275,7 @@ local Items = {
 local Noises = {
 	["Windmill part"] = { "GateSqueal", "Clank" }, Fuse = { "Pickup", "FuseFit" }, ["Fuel can"] = { "Pickup", "Pour" },
 	Firewood = { "Pickup", "LogDrop" }, ["Signal part"] = { "Pickup", "Clank" }, Flare = { "Pickup", "Pickup" },
+	Bone = { "Pickup", "Bones" },
 }
 
 local function itemModel(name, anchored)
@@ -329,7 +340,10 @@ function Kit:letGo(actor, used)
 	end
 	self:sound(Noises[name][used and 2 or 1], actor.root, used and 0.8 or 0.7, used and 90 or 45)
 	if not used then
-		self:item(name, CFrame.new(actor.root.Position - Vector3.new(0, actor.hum.HipHeight + 0.9, 0)))
+		local t = self:item(name, CFrame.new(actor.root.Position - Vector3.new(0, actor.hum.HipHeight + 0.9, 0)))
+		if self.onDrop then
+			self.onDrop(name, t)
+		end
 	end
 end
 

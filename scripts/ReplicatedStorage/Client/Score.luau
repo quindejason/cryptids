@@ -157,7 +157,29 @@ local function tension(eye)
 			end
 		end
 		local stamina = me:GetAttribute("Stamina") or 1
-		Sounds.loop("Pant", math.clamp((0.45 - stamina) / 0.45, 0, 1) * 0.6, { story = true, rate = 1.4, speed = 1.08 })
+		Sounds.loop("Pant", math.max(math.clamp((0.45 - stamina) / 0.45, 0, 1) * 0.6, me:GetAttribute("Hurt") and 0.34 or 0), { story = true, rate = 1.4, speed = 1.08 })
+	end
+end
+
+-- Whoever is hurt breathes loudly, and everybody near can hear it. A bone hums when you are close to it, and
+-- all the time to the one who carries it.
+local function closeBy(eye)
+	local me = Eyes.watching or View.char()
+	for _, s in View.actors("Survivor") do
+		if s ~= me and s:GetAttribute("Hurt") and s:GetAttribute("Alive") then
+			Sounds.loop(s, 0.55, { name = "Pant", at = s.PrimaryPart, range = 48 })
+		end
+	end
+	if not me or me:GetAttribute("Role") ~= "Survivor" then
+		return
+	end
+	if me:GetAttribute("Carrying") == "Bone" then
+		Sounds.loop("BoneHeld", 0.14, { name = "Hum", rate = 2 })
+	end
+	for _, grip in CollectionService:GetTagged("Item") do
+		if grip.Parent and grip.Parent.Name == "Bone" and (grip.Position - eye).Magnitude < 17 then
+			Sounds.loop(grip, 0.5, { name = "Hum", at = grip, range = 17, rate = 2, speed = grip:GetAttribute("Note") or 1 })
+		end
 	end
 end
 
@@ -322,6 +344,7 @@ function Score.step(dt)
 	end
 	if phase == "Hunt" then
 		tension(eye)
+		closeBy(eye)
 		local me = View.char()
 		if me and me:GetAttribute("BeingKilled") then
 			Sounds.muffle = 0.8

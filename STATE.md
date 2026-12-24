@@ -1,6 +1,6 @@
 # Current state
 
-**As of 2026-12-24 17:30 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
+**As of 2026-12-24 18:10 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
 
 ## Read this first
 - **The work is split (quindejason, 24 Dec 2026: "Yes, split it").** Brady's side: maps, creatures, animations, opening films, the roll, look and light. quindejason's side: rounds, objectives, hunting, abilities, bots, controls, and making it run well.
@@ -8,7 +8,7 @@
 - **The game is built in a Roblox Studio place that quindejason has open.** This repo has the notes, a copy of the scripts (`scripts/`) and the pictures (`art/`). The maps, props, creature models and remotes exist only in that place, so a Claude without it can read and change the code but can't run the game.
 - **The goal and next steps are in `plan/`,** added by Brady on 23 Dec 2026. **Brady's design decisions count for both owners since 24 Dec 2026** (Brady: "Jason agrees with me"). Publishing, spending and deleting still need a yes.
 - **Brady's four monsters are chosen:** Wendigo, El Silbón, Krampus and the Loch Ness Monster. Reference sheets are in `art/our-four/`, designs in `plan/our-four/`. Order of work: El Silbón (done), Wendigo (done), Krampus, Loch Ness Monster, then new bodies, maps and films for Bigfoot, Yeti, Mothman and Chupacabra.
-- **El Silbón is in and can be rolled.** His own body, village, sounds, opening film and first-person view. Brady approved the model and loves the film. **Stand-ins for quindejason's side to replace:** his objective ("stay alive"), his ability and his numbers. How it plugs in: `method/builds/our-place.md`. **New since Brady's notes:** he is silent and whistles every 8 seconds, without a direction.
+- **El Silbón is in and can be rolled.** His own body, village, sounds, opening film and first-person view. Brady approved the model and loves the film. **Stand-ins for quindejason's side to replace:** his ability and his numbers. How it plugs in: `method/builds/our-place.md`. **New since Brady's notes:** he is silent and whistles every 8 seconds, without a direction.
 - **The Wendigo is in and can be rolled,** with its own body, map, sounds, film and first-person view. **Its film and kill were rebuilt from Brady's notes the same day; he hasn't seen the second version yet.** Its ability is open: Brady wants spoken calls on buttons that it can copy, instead of voice chat (`plan/our-four/1-wendigo.md`). `method/builds/wendigo.md`.
 - **Krampus is in and can be rolled, but has no film yet.** Body, village, sounds, kill and a chain. Its objective and ability are stand-ins too.
 - **Every monster moves with weight now** (`heft` and `gallop` in `Shared/Moves`). The older four got it too, but nobody has looked at them closely since.
@@ -21,6 +21,8 @@
 |---|---|
 | Round: lobby, random pick, roll, opening, hunt, results | Built. Bots have played rounds with the cryptid awake on all four maps, before the new openings went in. |
 | Four maps and four scenarios | Stand-ins until Brady's are ready. The newest house pass is taken out. Bots have won Chupacabra again; the other three have not been won again since the rebuild. |
+| Two hits | **New,** for all monsters: the first hurts, the second starts the kill. Seen in bot rounds with El Silbón and the Chupacabra, and played as El Silbón. |
+| El Silbón's objective | **New,** the real one: 7 bones on doorsteps, bury 3 to 5. Bots won it with the monster still and with it hunting. |
 | Lobby: the archive's reading room | Built and polished |
 | Screens: old case file look, 15 pictures | Built and polished. Not checked on a phone. |
 | Sound: 208 recordings, one mixer | Built. Levels measured by program; Claude can't hear it. |
@@ -44,7 +46,7 @@
 1. Sound effects: quindejason says they are "terrible". Which ones are worst is not known yet.
 2. Play each cryptid as a person, and fix what is wrong with hunting.
 3. Bots win Mothman, Bigfoot and Yeti once more.
-4. Build El Silbón's bones and the two hits, both agreed: `plan/our-four/2-el-silbon.md`, `plan/our-four/HUNTING-AND-KILLING.md`.
+4. **Done:** two hits and El Silbón's bones. Next: real objectives for the Wendigo and Krampus, once their proposals are settled.
 
 **Brady's side:** Krampus's film now, then the Loch Ness Monster and new versions of quindejason's four, one at a time.
 

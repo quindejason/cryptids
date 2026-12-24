@@ -187,7 +187,7 @@ function Bots.cryptid(actor, kit)
 		local target, d
 		for _, s in Actors.survivors() do
 			local away = distance(s.root.Position, actor.root.Position)
-			if not s.beingKilled and (not target or away < d) then
+			if not s.beingKilled and not (kit.safe and kit.safe(s.root.Position)) and (not target or away < d) then
 				target, d = s, away
 			end
 		end

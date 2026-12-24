@@ -117,6 +117,25 @@ local function iceUp(monster, victim)
 	TweenService:Create(skin, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { FillTransparency = 0.42 }):Play()
 end
 
+-- The first of two hits.
+function On.Hurt(monster, victim)
+	if rootOf(monster) then
+		Bodies.play(monster, "Swing")
+		Sounds.at(voice("Attack"), rootOf(monster), 1, 110)
+	end
+	if rootOf(victim) then
+		Sounds.hit("BodyFall", 0.8, { at = rootOf(victim), range = 90, speed = 1.3 })
+		Sounds.at("Scream", rootOf(victim), 0.6, 140)
+	end
+	if mine(victim) then
+		Sounds.play("Shock", 0.6)
+		Eyes.shake = 1.3
+		Hud.announce("You're hurt. The next hit kills you.")
+	elseif mine(monster) then
+		Hud.hint("Hurt. Catch them once more")
+	end
+end
+
 function On.KillStart(monster, victim)
 	if rootOf(monster) then
 		Sounds.at(voice("Attack"), rootOf(monster), 1, 120)

@@ -1,6 +1,6 @@
 # The new roll, El Silbón's village, body, film and sounds
 - **Made by, and when:** bradyf81's Claude, 23 and 24 Dec 2026
-- **Status:** **in the game since 24 Dec 2026, and he can be rolled.** Brady approved his model and loves the film. His objective, ability and numbers are stand-ins for quindejason's side to replace
+- **Status:** **in the game since 24 Dec 2026, and he can be rolled.** Brady approved his model and loves the film. His real objective is built (24 Dec 2026). His ability and numbers are stand-ins for quindejason's side to replace
 - **What Brady said about the first film (24 Dec 2026):** see Cutscenes in `ART_DIRECTION.md`. The film was rebuilt from that
 - **Goal and references:** `plan/our-four/2-el-silbon.md`, `method/CINEMATICS.md`, `art/our-four/el-silbon-sheet.png`
 
@@ -31,7 +31,7 @@
 - **Moves:** `Shared/Moves` picks up every script in `Cinema/Moves` under its own name. Change `moves.py`, run `moves_out.py`, and paste the result; never edit the table by hand.
 - **New in `Client/Motion`,** each one off unless a cryptid's table asks for it: `rock` (sways while standing), `wade` (lifts its feet like a wading bird, less so in a run), `carry` (a hand that keeps hold of something on its own back), `trim` (lips, hat, sack, loose cloth), and in a pose `LeftStep`, `RightStep`, `Knees`, `Carry`. The top of the script explains them.
 - **The kill:** he takes the collar with his left hand, bends down until his face is a hand's width away, stops whistling, and lets go. No blood. The right hand never leaves the sack.
-- **Stand-ins that wait for quindejason's side:** `Game/Scenarios/ElSilbon` ("Stay alive until the sun comes up"), his ability in `Game/Combat` (longer steps for 7 s, no grabbing for 8 s), and `Speed`, `Reach`, `Camera` in `Shared/Config`. Change all of them freely.
+- **Stand-ins that wait for quindejason's side:** his ability in `Game/Combat` (longer steps for 7 s, no grabbing for 8 s), and `Speed`, `Reach`, `Camera` in `Shared/Config`. Change all of them freely.
 - **A new monster in the place, in this order:** upload the file from `rig.py` as a Model, insert it, `require(ServerStorage.CinemaBuilders.Body:Clone())("<Id>", model)` (add its measurements to `Specs`), moves in `Cinema/Moves/<Id>`, `Config.Order` and `Config.Cryptids.<Id>`, `Art.Photos` and `Art.Cells`, `<Id>Attack`, `<Id>Idle` and `<Id>Roar` in `Shared/Audio`, its kill in `Blows` (`Client/Effects`), its weight in `Client/Steps`, its bed in `Client/Score`, a scenario, an ability, a view in `Cinema/Views`, a film in `Cinema/Films`, its night in `Client/Night`, how its eyes shine in `Kinds` (`Client/Glint`, or the roll stops with an error), and its pose in the bay in `Call` (`Cinema/Roll`).
 - **Shared by every film:** `Cinema/Rail`, a camera path through points with times. `People.Looks` has eight kinds of clothes.
 - **Shared by every map:** `CinemaBuilders/Kit` sorts an uploaded kit into `ServerStorage.CinemaKit` by a list like `SidingKitPieces`. A thing in `Props` with the attributes `Loop`, `Volume` and `Range` keeps making that sound (`Client/Score`).

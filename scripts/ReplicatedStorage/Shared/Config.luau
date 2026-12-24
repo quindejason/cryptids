@@ -49,6 +49,15 @@ Config.Kill = {
 	MissCooldown = 1.6,
 }
 
+-- Two hits: the first one hurts, the second one starts the kill.
+Config.Hurt = {
+	Boost = 7, -- extra speed right after the first hit
+	BoostSeconds = 1.5,
+	Stamina = 0.4, -- they have at least this much of a sprint left
+	Slow = 1.2, -- seconds the monster is slowed down after it
+	Rest = 2.5, -- seconds before it can hit again
+}
+
 Config.Stun = {
 	Range = 26,
 	Seconds = 4.5,
@@ -126,8 +135,7 @@ Config.Cryptids = {
 	},
 }
 
--- El Silbón. Speed, reach and ability are a first guess from plan/our-four, quindejason's to set. His scenario is a
--- stand-in ("stay alive") until the bones are built.
+-- El Silbón. Speed, reach and ability are a first guess from plan/our-four, quindejason's to set.
 Config.Cryptids.ElSilbon = {
 	Name = "El Silbón",
 	Called = "El Silbón", -- how he is called in a sentence. Without it: "The " and the name

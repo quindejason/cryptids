@@ -95,6 +95,22 @@ local function startKill(c, s)
 	end)
 end
 
+-- The first catch only hurts: a short burst of speed to get away, and the monster loses a moment.
+-- After that they breathe loudly, and the next catch is the kill.
+local function hurt(c, s)
+	local H, now = Config.Hurt, os.clock()
+	s.hurt = true
+	s.char:SetAttribute("Hurt", true)
+	s.stamina = math.max(s.stamina, H.Stamina)
+	s.slowUntil = 0
+	s.mods.hurt = { add = H.Boost, untilTime = now + H.BoostSeconds }
+	c.mods.pounce = nil
+	c.slowMissUntil = now + H.Slow
+	c.attackAt = now + H.Rest
+	setReady(c, "AttackReadyAt", c.attackAt)
+	Effect:FireAllClients("Hurt", c.char, s.char)
+end
+
 function Combat.attack(c, quiet)
 	local now = os.clock()
 	if not canAct(c, now) or now < c.attackAt or c.gliding then
@@ -112,7 +128,7 @@ function Combat.attack(c, quiet)
 		end
 	end
 	if best then
-		startKill(c, best)
+		(best.hurt and startKill or hurt)(c, best)
 		return true
 	end
 	if not quiet then

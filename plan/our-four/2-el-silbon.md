@@ -75,7 +75,7 @@ A small village on the night of a dance, in the rainy season, with the plains fl
 - **Two ways round everything:** along the porches (dry, boards creak) or behind the houses through mud (slow, quiet).
 
 ## Objectives: bring the bones home
-**Rewritten on 24 Dec 2026 after Brady's notes, and agreed by both the same day: find and bury bones, with spare ones, and nothing else.** quindejason's side builds it; the numbers are free to change. The old version had notes to put in order and a puzzle in the chapel. Brady: *"Collecting bones makes sense and so does burying them, but what does notes and a chapel have to do with it?"* Both are out.
+**Rewritten on 24 Dec 2026 after Brady's notes, and agreed by both the same day: find and bury bones, with spare ones, and nothing else.** **Built on 24 Dec 2026** in `Game/Scenarios/ElSilbon`; the numbers are at its top and free to change. The old version had notes to put in order and a puzzle in the chapel. Brady: *"Collecting bones makes sense and so does burying them, but what does notes and a chapel have to do with it?"* Both are out.
 
 **The whole job in one line, and the film shows exactly this:** take the bones from the doorsteps and bury them in his father's grave.
 

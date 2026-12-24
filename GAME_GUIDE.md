@@ -88,6 +88,7 @@ Numbers and texts live in `ReplicatedStorage.Shared.Config`. Change them there, 
 | Results | 12 s (8 in Studio) | A report on how the night ended |
 
 - **Survivors:** walk 10, sprint 17 for 7 seconds. Items are carried one at a time.
+- **Two hits:** the first hurts. The survivor gets 7 extra speed for 1.5 seconds and then breathes loudly, and the monster can't hit again for 2.5 seconds. The second hit starts the kill. Numbers: `Config.Hurt`.
 - **Kill:** range 8, takes 2 seconds, and a teammate's stun in that time saves the victim.
 - **Stun:** a flare, range 26, lasts 4.5 seconds, then 7 seconds of immunity. About 0.9 flares per survivor, at least 3.
 - **Bots** fill empty places in Studio only. They use the same task list as players.
