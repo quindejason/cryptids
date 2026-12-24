@@ -366,7 +366,12 @@ return function(centre)
 			end })
 		doorstep(base * CF(i % 2 == 0 and -4 or 4, 0.12, -r.d / 2 - 1.2), r.who)
 		for _ = 1, 3 do -- things that stand against a porch wall
-			jar(base * CF(b:r(-r.w / 2 + 2, r.w / 2 - 2), 0, -r.d / 2 - b:r(0.9, 1.3)), b:r(0.6, 1))
+			local x = b:r(-r.w / 2 + 2, r.w / 2 - 2)
+			local door = i % 2 == 0 and -4 or 4
+			if math.abs(x - door) < 5 then -- not in the doorway
+				x = door + (door < 0 and 1 or -1) * b:r(5, 9)
+			end
+			jar(base * CF(x, 0, -r.d / 2 - b:r(0.9, 1.3)), b:r(0.6, 1))
 		end
 		chair(base * CF((i % 2 == 0 and 2 or -1.5), 0, -r.d / 2 - 1.6) * deg(0, b:r(-25, 25)))
 	end
@@ -453,7 +458,7 @@ return function(centre)
 		for i, x in { -6.5, -2, 2.4, 6.8 } do
 			chair(stage * CF(x, 0, i % 2) * deg(0, b:r(-12, 12)))
 		end
-		b:model("Harp", stage * CF(-6.5, 0, -2.4) * deg(0, 200), 7.2, { plain = function(cf)
+		b:model("Harp", stage * CF(-5, 0, -1.15) * deg(0, 170), 7.2, { plain = function(cf)
 			b:bar((cf * CF(0, 0, 1.2)).Position, (cf * CF(0, 6.8, 1.6)).Position, 0.18, rgb(116, 66, 38), M.Wood)
 			b:beam((cf * CF(0, 0.4, 1.1)).Position, (cf * CF(0, 5.4, -1.8)).Position, 0.9, rgb(126, 74, 42), M.Wood)
 			b:beam((cf * CF(0, 6.7, 1.6)).Position, (cf * CF(0, 5.5, -1.8)).Position, 0.3, rgb(100, 56, 34), M.Wood)
