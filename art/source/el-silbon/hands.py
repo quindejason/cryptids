@@ -12,6 +12,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
 from motion import unit, smooth, mix, sample, ang, mat, slerp
 
+def tally(left, grip, cam=0, side=0, open_=.2):
+    """One moment of the counting (moves.py has the same moments for his body): the sack hangs open in front of him, the left hand is in it."""
+    return {"Left": left + (.55, -.78, -.30, -.50, .40, -.60, grip, open_), "Right": (.58, -.76, -1.58, -.80, .20, -.40, .05, .40, -1, 1, 0), "Bag": (-.62, .02, -1.85, 12, 178, 0), "Cam": (cam, 0, side, 0, 0, 0), "Brim": (cam * 1.2, 0, 0)}
+
+
 VIEW = {
     "Eye": (0, 3.92, -.98),                 # in the body: from the root part
     "Height": 8.4, "Ahead": .9,             # where the camera is in the game: above the ground, and in front of the root part
@@ -22,7 +27,8 @@ VIEW = {
     "Call": {"Roar": "Whistle"},            # the game asks for a roar; he has no roar
     "Walk": {"swing": .20, "lift": .10, "side": .10, "bob": .16, "roll": .9, "stride": (5.4, .32)},
     # the free hand hangs open in front of him, the other one keeps the sack shut
-    "Rest": {"Left": (-.74, -.98, -1.62, .30, -.42, -1, -.55, .80, -.30, .18, .25), "Right": (.88, -.98, -1.34, -.80, .52, -.10, .05, .20, -1, 1, 0), "Cam": (0, 0, 0, 0, 0, 0), "Brim": (0, 0, 0)},
+    "Rest": {"Left": (-.74, -.98, -1.62, .30, -.42, -1, -.55, .80, -.30, .18, .25), "Right": (.88, -.98, -1.34, -.80, .52, -.10, .05, .20, -1, 1, 0), "Cam": (0, 0, 0, 0, 0, 0), "Brim": (0, 0, 0), "Sack": (.02, .36, -.02, 42, 0, -34), "Bag": (0, 0, 0, 0, 0, 0)},
+    "Bag": ("Sack", "Sack1"), "Keep": ("Sack",),   # the sack itself: hidden, except while he counts what is in it
     "Run": {"Left": (-.70, -.80, -1.85, .20, -.02, -1, -.45, .90, .05, .05, .55), "Cam": (-3, 0, 0, 0, -.25, 0)},
     "Stunned": {"Left": (-.30, -.10, -1.20, .62, .62, -.30, .10, .30, -1, .05, .7), "Right": (.46, -.22, -1.10, -.58, .66, -.30, -.10, .25, -1, .10, .6), "Cam": (-14, 5, 9, 0, -.5, .2), "Brim": (-9, 0, 0)},
     "Acts": {
@@ -43,6 +49,17 @@ VIEW = {
             (3.6, {}),
         ]},
     },
+    "Counting": {"long": 3.6, "blendIn": .8, "blendOut": .7, "keys": [
+        (0, tally((-.32, -.68, -1.78), .55, -1.4, .5)),
+        (.42, tally((-.36, -.47, -1.80), .25)),
+        (.90, tally((-.22, -.70, -1.72), .55, -1.4, -.5)),
+        (1.32, tally((-.32, -.48, -1.78), .25)),
+        (1.80, tally((-.40, -.72, -1.80), .60, -1.6, .6)),
+        (2.22, tally((-.37, -.47, -1.82), .25)),
+        (2.70, tally((-.26, -.69, -1.74), .60, -1.4, -.4)),
+        (3.16, tally((-.46, -.30, -1.86), .10, .8, 0, .35)),
+        (3.60, tally((-.32, -.68, -1.78), .55, -1.4, .5)),
+    ]},
     # The Last Note. A hand on the collar, he bends down until the brim is a roof over both of them, and it goes black
     "Kill": [
         (0, {"Left": (-.35, -.35, -2.30, .20, -.10, -1, -.30, .95, 0, 0, 1), "Cam": (-6, 0, 0, 0, -.3, -.3)}),
@@ -154,6 +171,8 @@ def lua():
             for n, a in x.items():
                 out.append("\t\t%s = { long = %s, blendIn = %s, blendOut = %s, keys = {\n" % (n, v(a["long"]), v(a.get("blendIn", .08)), v(a.get("blendOut", .2))) + "".join("\t\t\t%s,\n" % key(q) for q in a["keys"]) + "\t\t} },")
             out.append("\t},")
+        elif k == "Counting":
+            out.append("\tCounting = { long = %s, blendIn = %s, blendOut = %s, keys = {\n" % (v(x["long"]), v(x["blendIn"]), v(x["blendOut"])) + "".join("\t\t%s,\n" % key(q) for q in x["keys"]) + "\t} },")
         elif isinstance(x, dict) and k in ("Rest", "Run", "Stunned"):
             out.append("\t%s = {\n" % k + "".join("\t\t%s = %s,\n" % (n, v(q)) for n, q in x.items()) + "\t},")
         else:

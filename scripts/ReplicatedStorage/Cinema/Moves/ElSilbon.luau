@@ -31,6 +31,17 @@ local ElSilbon = {
 		Right = { at = V3(0.83, 2.5, -0.8), pole = V3(0.55, -1, 0.1), grip = 0.95, turn = CFrame.new(0, 0, 0, 0.124, 0.8596, -0.4956, 0.0808, -0.5066, -0.8584, -0.989, 0.0664, -0.1323) },
 	},
 	Stunned = { Hips = { -16, 0, 0 }, Waist = { -30, 10, 0 }, Head = { -34, 8, 16 }, Shift = { 0, -0.1, 0.03 }, Carry = { 0, 0, 0 }, Knees = { 0.35, 0, 0 }, LeftShoulder = { 104, 0, 40 }, RightShoulder = { 104, 0, 40 }, LeftElbow = { 128, 0, -18 }, RightElbow = { 128, 0, -18 }, LeftWrist = { -10, 0, 0 }, RightWrist = { -10, 0, 0 }, LeftHand = { 0.05, 0.5, 0 }, RightHand = { 0.05, 0.5, 0 }, Hat = { -16, 0, -20 }, HatSlip = { 0.1, -0.05, -0.1 }, Sack1 = { 0, 0, 14 }, Jaw = { 0.75, 0, 0 } },
+	Counting = { long = 3.6, every = 0.9, blendIn = 0.8, blendOut = 0.7, pole = V3(-1, 0.1, 0.5), turn = CFrame.Angles(math.rad(30), 0, 0), keys = {
+		{ 0, { Sack1 = { 8, 165, 0 }, Sack2 = { 9, 0, 0 }, Fist = { 0, 0, -0.3 }, Dig = { 0.2, 1.55, -1.25 }, LeftHand = { 0.55, 0.2, 0 }, LeftWrist = { -30, 0, 0 }, Hips = { -3, 0, 0 }, Waist = { -15, -5, 0 }, Head = { -34, -13, -3 } } },
+		{ 0.42, { Sack1 = { 8, 165, 0 }, Sack2 = { 4, 0, 0 }, Fist = { 0, 0, -0.3 }, Dig = { 0.16, 1.95, -1.32 }, LeftHand = { 0.25, 0.2, 0 }, LeftWrist = { -26, 0, 0 }, Hips = { -3, 0, 0 }, Waist = { -14, -4, 0 }, Head = { -31, -12, -2 } } },
+		{ 0.9, { Sack1 = { 8, 165, 0 }, Sack2 = { 9, 0, 0 }, Fist = { 0, 0, -0.3 }, Dig = { 0.34, 1.5, -1.2 }, LeftHand = { 0.55, 0.2, 0 }, LeftWrist = { -34, 0, 0 }, Hips = { -3, 0, 0 }, Waist = { -15, -7, 0 }, Head = { -35, -16, 2 } } },
+		{ 1.32, { Sack1 = { 8, 165, 0 }, Sack2 = { 4, 0, 0 }, Fist = { 0, 0, -0.3 }, Dig = { 0.24, 1.95, -1.32 }, LeftHand = { 0.25, 0.2, 0 }, LeftWrist = { -28, 0, 0 }, Hips = { -3, 0, 0 }, Waist = { -14, -5, 0 }, Head = { -31, -14, 1 } } },
+		{ 1.8, { Sack1 = { 8, 165, 0 }, Sack2 = { 10, 0, 0 }, Fist = { 0, 0, -0.3 }, Dig = { 0.1, 1.45, -1.25 }, LeftHand = { 0.55, 0.2, 0 }, LeftWrist = { -30, 0, 0 }, Hips = { -3, 0, 0 }, Waist = { -16, -4, 0 }, Head = { -36, -11, -4 } } },
+		{ 2.22, { Sack1 = { 8, 165, 0 }, Sack2 = { 4, 0, 0 }, Fist = { 0, 0, -0.3 }, Dig = { 0.14, 1.95, -1.35 }, LeftHand = { 0.25, 0.2, 0 }, LeftWrist = { -26, 0, 0 }, Hips = { -3, 0, 0 }, Waist = { -14, -4, 0 }, Head = { -32, -12, -2 } } },
+		{ 2.7, { Sack1 = { 8, 165, 0 }, Sack2 = { 9, 0, 0 }, Fist = { 0, 0, -0.3 }, Dig = { 0.28, 1.5, -1.22 }, LeftHand = { 0.6, 0.2, 0 }, LeftWrist = { -32, 0, 0 }, Hips = { -3, 0, 0 }, Waist = { -15, -6, 0 }, Head = { -35, -14, 0 } } },
+		{ 3.16, { Sack1 = { 8, 165, 0 }, Sack2 = { 4, 0, 0 }, Fist = { 0, 0, -0.3 }, Dig = { -0.02, 2.55, -1.72 }, LeftHand = { 0.1, 0.2, 0 }, LeftWrist = { -14, 0, 0 }, Hips = { -3, 0, 0 }, Waist = { -11, -2, 0 }, Head = { -24, -6, 5 } } },
+		{ 3.6, { Sack1 = { 8, 165, 0 }, Sack2 = { 9, 0, 0 }, Fist = { 0, 0, -0.3 }, Dig = { 0.2, 1.55, -1.25 }, LeftHand = { 0.55, 0.2, 0 }, LeftWrist = { -30, 0, 0 }, Hips = { -3, 0, 0 }, Waist = { -15, -5, 0 }, Head = { -34, -13, -3 } } },
+	} },
 	Poses = {
 		Still = { Hips = { -3, 0, 0 }, Waist = { -8, 0, 0 }, Head = { -20, 0, 0 } },
 		Loom = { Hips = { -14, 0, 0 }, Waist = { -30, 6, 0 }, Head = { 4, 0, -9 }, Shift = { 0, -0.07, 0.05 }, LeftShoulder = { 52, 0, 6 }, LeftElbow = { 24, 0, 0 }, LeftWrist = { 22, 0, 0 }, LeftHand = { 0.05, 0.8, 0 }, Lips = { 1, 0, 0 }, Jaw = { 0.12, 0, 0 }, Brim = { 6, 0, 0 } },

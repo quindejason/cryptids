@@ -47,6 +47,15 @@ def clack(bright, heavy):
     return x + thump(170, 82, .16, 26) * heavy
 
 
+def slam(seconds):
+    """An iron door that weighs a ton: crooked overtones, and the plate shivers."""
+    t = T(seconds)
+    x = np.zeros(len(t))
+    for f, d, g in ((91, 2.0, .9), (147, 2.4, .8), (213, 2.9, .75), (287, 3.2, .6), (433, 4.2, .5), (611, 5.5, .36), (911, 7.5, .26), (1493, 10, .16), (2210, 15, .10), (3370, 22, .06)):
+        x += np.sin(2 * np.pi * f * (1 + .004 * np.exp(-t * 9)) * t + f) * np.exp(-t * d) * g * (1 + .25 * np.sin(2 * np.pi * (3 + f % 5) * t))
+    return x * smooth(0, .002, t) / 2.4
+
+
 if not ONLY or "ride" in ONLY:
     n = int(8.15 * RATE)
     t = np.arange(n) / RATE
@@ -86,10 +95,14 @@ if not ONLY or "ride" in ONLY:
     lay(ride, whip, PULL, .5)
     for i in range(7):
         lay(ride, clack(1, .3), PULL + .035 * i + .01, .34)
-    lay(ride, thump(150, 44, .9, 5.5), LATCH, 1.15)                  # the bolt falls
-    lay(ride, clack(1.6, 1.2), LATCH, 1.0)
-    ring = sum(np.sin(2 * np.pi * g * T(1.1)) * np.exp(-T(1.1) * d) * a for g, d, a in ((287, 5, .3), (433, 6, .2), (911, 8, .12), (1493, 10, .07)))
-    lay(ride, ring, LATCH, .55)
+    ride *= 1 - .75 * smooth(LATCH - .045, LATCH - .02, t) * (t < LATCH)   # a breath of nothing, and then
+    lay(ride, np.tanh(thump(230, 50, 1.1, 4.6) * 3.4), LATCH, 1.75)  # the bolt falls: this is the one it has picked
+    lay(ride, np.tanh(slam(1.5) * 2.2), LATCH + .003, 1.05)
+    c = noise(int(.4 * RATE))
+    lay(ride, band(c, 1500, 10000) * np.exp(-T(.4) * 42) + band(c, 300, 2000) * np.exp(-T(.4) * 18), LATCH, 1.15)
+    lay(ride, clack(1.8, 1.4), LATCH + .055, .9)                     # and the lock behind it
+    m = T(1.2)
+    lay(ride, np.tanh(np.sin(2 * np.pi * np.cumsum(29 + 52 * np.exp(-m * 2.6)) / RATE) * 2) * np.exp(-m * 2.4), LATCH, .95)
     # it stays there. Only a lamp, a heart, and air being pulled in
     stay = smooth(LATCH + .25, LATCH + .5, t) * (1 - smooth(ZOOM - .05, ZOOM, t))
     ride += band(np.sign(np.sin(2 * np.pi * 120 * t)), 900, 4200) * stay * .012 * (1 + .6 * np.sign(np.sin(2 * np.pi * 7.3 * t)))
@@ -103,23 +116,29 @@ if not ONLY or "ride" in ONLY:
     save("roll-ride", np.tanh(room(ride, 1.1, .16, 2600) * 1.15), .95)
 
 if not ONLY or "hit" in ONLY:
-    n = int(3.4 * RATE)
+    # Five things land in the same instant: a crack, a punch in the stomach, an iron door, a sub that falls away under you, and a horn as
+    # big as the room. The punch and the iron sit between 90 and 900 Hz, because a phone can't play the sub.
+    n = int(4.2 * RATE)
     t = np.arange(n) / RATE
     hit = np.zeros(n)
-    f = 31 + 50 * np.exp(-t * 5)
-    sub = np.sin(2 * np.pi * np.cumsum(f) / RATE)
-    hit += np.tanh(sub * 2.2) * np.exp(-t * 1.7) * smooth(0, .004, t) * .9
-    hit += band(noise(n), 3500, 12000) * np.exp(-t * 26) * .55 + band(noise(n), 250, 2400) * np.exp(-t * 12) * .6
-    horn = np.zeros(n)                                              # a horn as big as the room, a little out of tune with itself
-    for base, g in ((36.7, 1), (55.0, .8), (73.4, .8), (77.8, .5), (110.0, .35)):
-        for d in (-.006, .0, .007):
-            ph = (np.cumsum(np.full(n, base * (1 + d))) / RATE) % 1
+    for at, g in ((0, 1), (.013, .7), (.034, .5)):                  # it doesn't break in one piece
+        c = noise(int(.5 * RATE))
+        lay(hit, (band(c, 1800, 11000) * np.exp(-T(.5) * 34) + band(c, 350, 2400) * np.exp(-T(.5) * 15) * .9) * g, at, .62)
+    lay(hit, np.tanh(thump(240, 58, .9, 5.2) * 3.2), 0, .95)         # the punch
+    lay(hit, np.tanh(slam(2.6) * 2.0), .004, .55)                    # the iron
+    f = 27 + 66 * np.exp(-t * 2.1)
+    hit += np.tanh(np.sin(2 * np.pi * np.cumsum(f) / RATE) * 2.4) * np.exp(-t * 1.15) * smooth(0, .006, t) * .85
+    horn = np.zeros(n)
+    for base, g in ((41.2, 1), (58.3, .85), (82.4, .9), (116.5, .55), (123.5, .4), (164.8, .3)):
+        for d in (-.007, .0, .006):
+            ph = (np.cumsum(np.full(n, base * (1 + d)) * (1 - .035 * smooth(.7, 3, t))) / RATE) % 1
             horn += (2 * ph - 1) * g
-    dark, light = band(horn, 30, 260), band(horn, 30, 1500)
-    k = np.exp(-t * 2.4)
-    hit += np.tanh((dark * (1 - k) + light * k) * .22) * smooth(0, .03, t) * np.exp(-t * 1.25) * .62
-    hit *= 1 - smooth(1.6, 3.3, t)
-    save("roll-hit", np.tanh(room(hit, 2.4, .3, 1800, ((.09, .25), (.17, .16))) * 1.2), .98)
+    dark, mid, light = band(horn, 30, 240), band(horn, 60, 700), band(horn, 90, 2600)
+    k = np.exp(-t * 3.2)
+    growl = 1 + .28 * np.sin(2 * np.pi * 23 * t + 2 * np.sin(2 * np.pi * 3.1 * t)) * smooth(.1, .5, t)
+    hit += np.tanh((dark * .8 + mid * (.35 + .4 * k) + light * k * .9) * .30 * growl) * smooth(0, .018, t) * np.exp(-t * .95) * .70
+    hit *= (1 - smooth(2.2, 4.1, t)) * (1 - .42 * smooth(.26, .5, t) * (1 - smooth(1.7, 2.4, t)))   # room for the name
+    save("roll-hit", np.tanh(room(hit, 3.0, .34, 2200, ((.07, .30), (.15, .20), (.29, .10))) * 1.7), .98)
 
 if not ONLY or "voice" in ONLY:
     # name: which parts of it are held (from, to, how many times as long) and the melody (second, Hz), both in the time of the

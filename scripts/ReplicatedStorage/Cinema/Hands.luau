@@ -141,6 +141,12 @@ function Hands.new(body, id)
 		e.part.Anchored = true
 	end
 	self.rig, self.root = rig, rig.HumanoidRootPart
+	local bag = spec.Bag -- something he only gets out at times: { part, the bone that carries it }
+	if bag then
+		local bone = rig:FindFirstChild(bag[2], true)
+		local q = onPart(bone).Rotation
+		self.bag = { part = rig[bag[1]], bone = bone, q = q, back = q:Inverse() }
+	end
 
 	-- the fingers, and which way each hand points at rest
 	self.bones, self.hand = {}, {}
@@ -256,6 +262,14 @@ function Hands:plan(dt, s)
 		cam[3] += g.roll * sin(ph + 0.2) * gal * still
 	end
 
+	local count = spec.Counting
+	if count then -- while the body has the attribute Counting, his hands do what his body does (Client/Motion)
+		self.tally = clamp((self.tally or 0) + dt / (s.counting and count.blendIn or -count.blendOut), 0, 1)
+		self.told = smooth(0, 1, self.tally)
+		if self.told > 0 then
+			lay(Curve.at(count.keys, (self.clock or workspace:GetServerTimeNow()) % count.long), self.told)
+		end
+	end
 	if act then
 		act.t += dt * act.speed
 		local d = act.data
@@ -384,9 +398,13 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 	self.root.CFrame = eye * CF(-base)
 
 	-- hat, sack and so on
-	local rest = spec.Rest[spec.Holds or "Right"]
+	local holds, told = spec.Holds or "Right", self.told or 0
+	local rest = spec.Rest[holds]
+	if told > 0 then -- the sack goes with the hand that holds it
+		rest = { mix(rest[1], now[holds][1], told), mix(rest[2], now[holds][2], told), mix(rest[3], now[holds][3], told) }
+	end
 	for name, e in self.extra do
-		local o = spec[name]
+		local o = now[name] or spec[name]
 		local place = CF(-base) * e.rest
 		if name == "Hat" then -- tips around the top of the head
 			local tip = CF(0, 0.3 * size, 0.4 * size)
@@ -397,6 +415,13 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 			local grip = CF(V3(rest[1] * narrow - 0.2, rest[2] - (1 - narrow) * 0.4 + 0.18, rest[3] - 0.06) * size) -- it can be turned around the fist, so that it goes over the shoulder
 			e.part.CFrame = eye * grip * ang(o[4] or 0, o[5] or 0, o[6] or 0) * grip:Inverse() * CF((fist + V3(o[1], o[2], o[3]) + sway) * size) * place
 		end
+	end
+	local bag = self.bag
+	if bag then -- it comes round from behind his back, and takes the place of the piece of cloth in his fist
+		local o = now.Bag
+		bag.part.LocalTransparencyModifier = told > 0.02 and 0 or 1
+		bag.bone.Transform = bag.back * CF(V3(o[1], o[2], o[3]) * size) * ang(o[4], o[5], o[6]) * bag.q
+		self.extra.Sack.part.LocalTransparencyModifier = told > 0.6 and 1 or 0
 	end
 	if self.glow then
 		self.glow.CFrame = eye * CF(0, 0.2 * size, -0.4 * size)
@@ -482,7 +507,7 @@ function Hands.start(View, Bodies)
 				p.LocalTransparencyModifier = 1
 			end
 		end
-		local s = { speed = (root.AssemblyLinearVelocity * V3(1, 0, 1)).Magnitude, stunned = char:GetAttribute("Stunned") == true, killing = char:GetAttribute("Killing") == true, still = GuiService.ReducedMotionEnabled }
+		local s = { speed = (root.AssemblyLinearVelocity * V3(1, 0, 1)).Magnitude, stunned = char:GetAttribute("Stunned") == true, killing = char:GetAttribute("Killing") == true, counting = char:GetAttribute("Counting") == true, still = GuiService.ReducedMotionEnabled }
 		if s.killing then
 			for _, v in View.actors("Survivor") do
 				local head = v:GetAttribute("BeingKilled") and v:FindFirstChild("Head")

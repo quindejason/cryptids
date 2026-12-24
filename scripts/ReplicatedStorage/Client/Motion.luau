@@ -11,7 +11,9 @@
      lifts its feet like a bird in water; carry = a hand that keeps hold of something on its own back; trim = lips, hat,
      sack and loose cloth. In a pose: LeftStep and RightStep = { out, forward, turned out } in studs, where the foot stands;
      Knees = { how far they point out }; Carry = { 1 while that hand holds on }; Lips = { pushed forward }; Hat and HatSlip =
-     how the hat is turned and moved; Brim = { front, back, sides }, up is plus; Sack1 to Sack3 and SackTail.
+     how the hat is turned and moved; Brim = { front, back, sides }, up is plus; Sack1 to Sack3 and SackTail;
+     Counting = a move that goes round and round while the body has the attribute Counting, Dig = where its free hand
+     is then, Fist and SackShift = how far the hand on the sack and the sack itself have moved.
      For legs with a hoof (the Wendigo): ball = how far in front of the ankle the foot turns, flick = how much of the usual
      heel lift it uses, and in a pose Heel = { degrees the long foot lies back, to sit low }. hang = { bone = { part, 0-1, sway } }: loose fur that hangs down whatever that part does; ears twitch.
      For bells, chains and a basket (Krampus): a fourth number in hang = degrees it swings with every step, and a pose or move may turn any
@@ -51,6 +53,7 @@ end
 local thump = Curve.thump
 local GRAVITY = 35 -- studs a second, every second: what falling looks like at the size of an avatar
 local NONE = { drop = 0, surge = 0, chest = 0, roll = 0, head = 0, arm = 0, lag = 0, idle = 0, sack = 0 }
+local ZERO = { 0, 0, 0 }
 
 local Tree = {
 	{ "Root", "LowerTorso", "HumanoidRootPart" }, { "Waist", "UpperTorso", "LowerTorso" }, { "Neck", "Head", "UpperTorso" },
@@ -479,6 +482,12 @@ function Motion:update(dt)
 	end
 	self.show = ease(self.show, held and 1 or 0, 10, dt)
 	self.lastPose = held or self.lastPose
+	local count, tally, told = spec.Counting, nil, 0
+	if count then -- he counts the bones in his sack while he walks, on the same beat for everybody
+		self.tally = clamp((self.tally or 0) + dt / (char:GetAttribute("Counting") and count.blendIn or -count.blendOut), 0, 1)
+		told = smooth(0, 1, self.tally)
+		tally = told > 0 and Curve.at(count.keys, (self.clock or workspace:GetServerTimeNow()) % count.long) or nil
+	end
 	local kills = self.kill > 0.01 and spec.Kill and Curve.at(spec.Kill, self.killT or 2)
 	local function layer(name, base)
 		local x, y, z = base[1], base[2], base[3]
@@ -494,6 +503,7 @@ function Motion:update(dt)
 			end
 		end
 		stay(self.lastPose and self.lastPose[name], self.show)
+		over(tally, told)
 		over(doing, weight)
 		stay(spec.Stunned[name], self.stun)
 		over(kills, self.kill)
@@ -721,10 +731,16 @@ function Motion:update(dt)
 			local w = layer("Carry", { 1, 0, 0 })
 			if w > 0.001 then
 				local back = self.D.UpperTorso
-				local q1, q2, low = self:solve(arm, back * (carry.at * self.size), back:VectorToWorldSpace(carry.pole))
+				local q1, q2, low = self:solve(arm, back * ((carry.at + V3(layer("Fist", ZERO))) * self.size), back:VectorToWorldSpace(carry.pole))
 				r1, r2, r3 = r1:Lerp(q1, w), r2:Lerp(q2, w), r3:Lerp(low:Inverse() * back.Rotation * carry.turn, w)
 				grip, fan = mix(grip, carry.grip, w), mix(fan, 0, w)
 			end
+		end
+		if name == "Left" and tally then -- the free hand goes into the open sack
+			local w = told * (1 - weight) * (1 - self.stun) * (1 - self.kill)
+			local back = self.D.UpperTorso
+			local q1, q2, low = self:solve(arm, back * (V3(layer("Dig", ZERO)) * self.size), back:VectorToWorldSpace(count.pole))
+			r1, r2, r3 = r1:Lerp(q1, w), r2:Lerp(q2, w), r3:Lerp(low:Inverse() * back.Rotation * count.turn * r3, w)
 		end
 		-- a hand that holds somebody goes exactly where they are
 		arm.k = ease(arm.k or 0, hold and 1 or 0, hold and 20 or 9, dt)
@@ -812,7 +828,7 @@ function Motion:trim(layer)
 	end
 	for n, name in { "Sack1", "Sack2", "Sack3", "SackTail" } do
 		local bx, by, bz = layer(name, none)
-		self:bend(name, n < 4 and ang(bx + thud * (0.5 + 0.25 * n), by, bz + sway * 0.3 * n) or ang(bx, by, bz))
+		self:bend(name, n == 1 and CF(V3(layer("SackShift", none)) * size) * ang(bx + thud * 0.75, by, bz + sway * 0.3) or n < 4 and ang(bx + thud * (0.5 + 0.25 * n), by, bz + sway * 0.3 * n) or ang(bx, by, bz))
 	end
 	local hang = ID:Lerp(D.Head.Rotation:Inverse(), 0.8) -- hair hangs down, whatever the head does
 	self:bend("HairBack", hang)

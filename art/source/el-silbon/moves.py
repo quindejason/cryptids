@@ -1,7 +1,8 @@
 """How El Silbón carries himself, and everything he does. The same tables go into the game (moves_out.py writes them).
 Angles as in Shared/Moves: x tips back (+) or forward (-), y turns left (+), z rolls; arms +x forward and up, +z outwards, mirrored.
 New here: Step = { out, forward, turned out } in studs for a planted foot, Knees = { how far they point out }, Carry = { 1 while the right hand
-holds the sack }, Lips = { pushed out }, Hat and HatSlip = the hat on his head, Brim = { front, back, sides }, Sack1-3 and SackTail.
+holds the sack }, Lips = { pushed out }, Hat and HatSlip = the hat on his head, Brim = { front, back, sides }, Sack1-3 and SackTail,
+Dig = where the free hand is in the sack, Fist = how far the hand that holds the sack has moved.
 """
 import numpy as np
 
@@ -20,6 +21,11 @@ def facing(d, n):
     n0 /= np.linalg.norm(n0)
     old = np.stack([d0, n0, np.cross(n0, d0)], 1)
     return new @ old.T
+
+
+def tally(dig, grip, wrist, head, waist, slump=0):
+    """One moment of the counting: the sack has swung round in front of him, his left hand is in it (Dig: where, seen from his chest)."""
+    return {"Sack1": (8, 165, 0), "Sack2": (4 + slump, 0, 0), "Fist": (0, 0, -.3), "Dig": dig, "LeftHand": (grip, .2, 0), "LeftWrist": (wrist, 0, 0), "Hips": (-3, 0, 0), "Waist": waist, "Head": head}
 
 
 LOW = {"Hips": (-24, 0, 0), "Waist": (-34, 0, 0)}
@@ -71,6 +77,19 @@ SPEC = {
             (3.6, {}),
         ]},
     },
+    # Count the bones: he keeps walking, slowly, head down over the open sack. Four bones, then the hand comes out. The game starts it with the
+    # attribute Counting on his body, and the clicks come when the hand is down: at 0, .9, 1.8 and 2.7 s (Shared/Moves, Client/Score).
+    "Counting": {"long": 3.6, "blendIn": .8, "blendOut": .7, "every": .9, "pole": (-1, .1, .5), "tilt": 30, "keys": [
+        (0, tally((.20, 1.55, -1.25), .55, -30, (-34, -13, -3), (-15, -5, 0), 5)),
+        (.42, tally((.16, 1.95, -1.32), .25, -26, (-31, -12, -2), (-14, -4, 0))),
+        (.90, tally((.34, 1.50, -1.20), .55, -34, (-35, -16, 2), (-15, -7, 0), 5)),
+        (1.32, tally((.24, 1.95, -1.32), .25, -28, (-31, -14, 1), (-14, -5, 0))),
+        (1.80, tally((.10, 1.45, -1.25), .55, -30, (-36, -11, -4), (-16, -4, 0), 6)),
+        (2.22, tally((.14, 1.95, -1.35), .25, -26, (-32, -12, -2), (-14, -4, 0))),
+        (2.70, tally((.28, 1.50, -1.22), .60, -32, (-35, -14, 0), (-15, -6, 0), 5)),
+        (3.16, tally((-.02, 2.55, -1.72), .10, -14, (-24, -6, 5), (-11, -2, 0))),
+        (3.60, tally((.20, 1.55, -1.25), .55, -30, (-34, -13, -3), (-15, -5, 0), 5)),
+    ]},
     # The Last Note: a hand on the collar turns you round, he bends until the brim is a roof over you, and whistles. Then it goes black.
     "Kill": [
         (0, {"Hips": (-10, 0, 0), "Waist": (-20, 0, 0), "LeftShoulder": (66, 0, 10), "LeftElbow": (10, 0, 0), "LeftWrist": (8, 0, 0), "LeftHand": (0, 1, 0), "Head": (-10, 0, 0)}),

@@ -92,6 +92,8 @@ local Library = {
 	RollTread = { { 9116478888, 0.69, 0.05, 0.13 }, { 9116478399, 1.03, 0.06, 0.14 } },
 	-- El Silbon's village. Made by us (art/source/el-silbon/sounds.py), uploaded to the group that owns the game
 	JoropoEnd = { { 118333070226330, 0.90, 0.00, 0.58 } },
+	BoneCount = { { 75442028840326, 1.00, 0.00, 0.02, 1.65 }, { 75442028840326, 1.00, 1.70, 0.02, 1.65 }, { 75442028840326, 1.00, 3.40, 0.02, 1.65 }, { 75442028840326, 1.00, 5.10, 0.02, 1.65 }, { 75442028840326, 1.00, 6.80, 0.02, 1.65 }, { 75442028840326, 1.00, 8.50, 0.02, 1.65 }, { 75442028840326, 1.00, 10.20, 0.02, 1.65 } }, -- seven clicks in one recording (art/source/el-silbon/bones.py)
+	SackOpen = { { 75442028840326, 1.00, 11.90, 0.30, 2.30 } },
 	ElSilbonAttack = { { 9043348618, 1.13, 0.14, 0.74 }, { 9043348620, 0.89, 0.12, 0.62 } }, -- he only ever breathes in
 	ElSilbonIdle = { { 9119559825, 4.85, 0.00, 0.50 }, { 9119560180, 2.82, 0.05, 0.17 } }, -- the bones in his sack
 	ElSilbonRoar = { { 124929011892946, 1.00, 0.06 } },
@@ -122,8 +124,8 @@ local Library = {
 	NaughtyList = { { 101877548940792, 1.00, 0.03, 0.32 } },
 	StepHoof = { { 86207700839410, 1.60, 0.00 } },
 	-- The monster roll. Made by us (art/source/roll/sounds.py); the narrator is Roblox's own text to speech, reshaped
-	RollRide = { { 101026495890125, 1.00, 0.00 } }, -- fits Cinema/Reel second by second
-	RollHit = { { 129465066738711, 1.00, 0.00 } },
+	RollRide = { { 74765761430867, 1.00, 0.00 } }, -- fits Cinema/Reel second by second
+	RollHit = { { 122186383919019, 1.00, 0.00 } },
 	SayLoose = { { 86075715849386, 1.00, 0.00 } },
 	SayTonight = { { 94397817231506, 1.00, 0.00 } },
 	NameElSilbon = { { 125107846636012, 1.00, 0.00 } },

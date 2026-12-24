@@ -6,6 +6,7 @@ local Eyes = require(script.Parent.Eyes)
 local Film = require(script.Parent.Film)
 local Herd = require(script.Parent.Herd)
 local Sounds = require(script.Parent.Sounds)
+local Moves = require(script.Parent.Parent.Shared:WaitForChild("Moves"))
 local State = View.State
 
 local Score = { chase = 0 } -- 0 to 1: how much of a chase this is
@@ -159,6 +160,28 @@ local function tension(eye)
 		local stamina = me:GetAttribute("Stamina") or 1
 		Sounds.loop("Pant", math.max(math.clamp((0.45 - stamina) / 0.45, 0, 1) * 0.6, me:GetAttribute("Hurt") and 0.34 or 0), { story = true, rate = 1.4, speed = 1.08 })
 	end
+end
+
+-- El Silbón counts his bones while his body has the attribute Counting. The sack comes round first, then everybody on
+-- the map hears the same dry clicks, wherever they are, each time his hand goes down (Shared/Moves), and the night goes quiet.
+local since, clicked, quiet = nil, 0, 0
+local function bones(dt)
+	local monster = View.cryptid()
+	local tally = monster and monster:GetAttribute("Counting") and Moves[State:GetAttribute("Cryptid")].Counting
+	quiet = math.clamp(quiet + (tally and dt or -dt) / 0.8, 0, 1)
+	Sounds.hush = math.max(Sounds.hush, 0.55 * quiet)
+	if not tally then
+		since = nil
+		return
+	end
+	local beat = workspace:GetServerTimeNow() // tally.every
+	if not since then
+		since = os.clock()
+		Sounds.hit("SackOpen", 0.8)
+	elseif beat ~= clicked and os.clock() - since > tally.blendIn * 0.8 then
+		Sounds.hit("BoneCount", 0.9, { take = beat % 7 + 1 }) -- they climb like his seven notes
+	end
+	clicked = beat
 end
 
 -- Whoever is hurt breathes loudly, and everybody near can hear it. A bone hums when you are close to it, and
@@ -345,6 +368,7 @@ function Score.step(dt)
 	if phase == "Hunt" then
 		tension(eye)
 		closeBy(eye)
+		bones(dt)
 		local me = View.char()
 		if me and me:GetAttribute("BeingKilled") then
 			Sounds.muffle = 0.8
