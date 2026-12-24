@@ -1,6 +1,6 @@
 # Current state
 
-**As of 2026-12-24 18:10 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
+**As of 2026-12-24 18:48 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
 
 ## Read this first
 - **The work is split (quindejason, 24 Dec 2026: "Yes, split it").** Brady's side: maps, creatures, animations, opening films, the roll, look and light. quindejason's side: rounds, objectives, hunting, abilities, bots, controls, and making it run well.
@@ -59,8 +59,8 @@
 - The vote to skip with several real players.
 - **How the narrator, the calls, the ice and the new roll sound.** A speech recognizer understood 29 of the 32 calls.
 - The older four since they got weight in their steps.
-- The Wendigo: how it sounds, every door as the monster, frame time in numbers.
-- Speed on a phone or a weak computer, in the lobby and in the roll. Memory. Phone and controller layout, a real match with 10 people.
+- The Wendigo: how it sounds, every door as the monster.
+- Speed on a phone or a weak computer. Memory. (On an M3 Mac with 10 characters the lobby, the roll, El Silbón, the Wendigo and Krampus run at about 60, see `CHANGELOG.md`, 24 Dec.) Phone and controller layout, a real match with 10 people.
 - The bridge falling and the landslide clearing, since the maps were rebuilt.
 
 ## Known problems

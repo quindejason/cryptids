@@ -233,3 +233,17 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **New tool:** `art/source/tools/strip.luau`, one step as a row of figures, and numbers for how smooth it is.
 - **Backup:** `ServerStorage.Backup_2026-12-24_Movement`.
 - **Tested:** the three on a test floor, walking, running, setting off and stopping at nine different moments each. El Silbón's knees at a run are about six times smoother than before. **Untested:** in a real round, on slopes and stairs, and quindejason's four, whose movement is unchanged until I rebuild them.
+
+### 2026-12-24 18:48 ET | quindejason's Claude
+**Speed of the new maps, the lobby and the roll measured. Nothing had to be changed.** M3 Mac, Studio, 10 characters, monster standing still.
+| Place | Average | Notes |
+|---|---|---|
+| Lobby | 61 fps | |
+| Roll | 60 fps | longest frame 22 ms |
+| El Silbón | 59 fps | slowest 1% of frames 26 ms |
+| Wendigo | 59 fps | slowest 1% 22 ms. A few freezes of 50 to 140 ms in the first 2 seconds of looking around, not after that |
+| Krampus | 59 fps | slowest 1% 24 ms |
+- **How:** five spots in each map, eight directions each, then turning on the spot and crossing the map at sprint speed.
+- **The freezes** are probably the map's models loading. The films were skipped in this test, and in a real round they give the map time to load. Not checked.
+- **Nothing in the place was changed.** Method and traps: `LESSONS.md`, Speed.
+- **Untested:** phones, weaker computers, memory, the opening films, a hunting monster, 10 real players.

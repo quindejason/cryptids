@@ -80,6 +80,9 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **Big see-through particles are the most expensive thing we had.** Eleven mist clouds of size 24 cost a third of the graphics time. Use `Atmosphere` for fog.
 - **Hiding thousands of small parts changed almost nothing.** Measure before cutting detail.
 - **Soft lighting and no terrain grass** saved about as much again as the mist.
+- **`Stats.RenderGPUFrameTime` jumps between about 10 and 22 ms by itself** on a Mac, because the graphics chip changes its speed. Never compare two single readings. Switch the thing on, off, on again within a second, at least 16 times, take the middle value, and run a control that switches nothing.
+- **When a test puts things back, put back what was there.** Setting `Enabled = true` on every screen effect also switched on the depth of field that `Client/Night` keeps off, and that costs up to 10 ms. It looked like a problem of the game.
+- **Lamps, lamp shadows, small shadows and chimney smoke in Krampus's village cost nothing we could measure.** Clouds cost 1.6 ms. All our scripts together take 0.8 ms a frame.
 - **Measure with a fixed camera in eight directions.** Looking at the ground gives a false 60. Switch one thing on and off several times, because the numbers drift.
 - **Give each mesh one `SurfaceAppearance`.** With two, the wrong one may win, and leaves turn into solid cards.
 - **An error in a scenario's setup only leaves an empty objective box.** After changing a map, look for "Part 0 of 3" and read the server's log.
