@@ -4,7 +4,7 @@
 #   whistle-soft   right behind you: dry, all breath, no echo (SOFT MEANS CLOSE)
 #   note-1..7      the hum of each bone, lowest first
 #   joropo         the band of the dance: harp, cuatro, maracas. 16 bars, loops without a seam
-#   bell, breath-out, chair
+#   bell, breath-out, chair, night-rain (loops)
 import sys, os, wave
 import numpy as np
 
@@ -269,3 +269,30 @@ for at, g in ((0.0, 1.0), (0.085, 0.5), (0.21, 0.72), (0.262, 0.3), (0.40, 0.2))
     hit = sum(a * np.exp(-m * d) * np.sin(2 * np.pi * f * m) for f, a, d in ((168, 1, 26), (402, 0.6, 38), (735, 0.35, 55), (1310, 0.2, 80)))
     put(chair, at, hit + 0.4 * band(noise(len(m)), 500, 4000) * np.exp(-m * 130), g)
 save("chair", room(chair, 0.5, 0.2, dark=3000), 0.75, 0.1)
+
+# the wet season: rain on mud, water and leaves, and the frogs that like it. Loops
+n = int(12 * RATE)
+f = np.maximum(np.fft.rfftfreq(n, 1 / RATE), 1)
+
+
+def circle(curve):
+    """Noise that has no beginning and no end."""
+    x = np.fft.irfft(np.fft.rfft(noise(n)) * curve, n)
+    return x / np.std(x)
+
+
+night = 0.10 * circle(1 / np.sqrt(1 + (500 / f) ** 4) / np.sqrt(1 + (f / 5200) ** 4) / f ** 0.35)
+night += 0.05 * circle(1 / np.sqrt(1 + (90 / f) ** 4) / np.sqrt(1 + (f / 420) ** 4))
+for _i in range(1500):                                   # single drops, near
+    m = T(0.03)
+    drop = np.sin(2 * np.pi * rng.uniform(900, 3800) * (m + 6 * m * m)) * np.exp(-m * rng.uniform(160, 420))
+    np.add.at(night, (rng.integers(n) + np.arange(len(m))) % n, drop * rng.uniform(0.01, 0.12) ** 1.3)
+for frog in range(7):
+    tone, every, gain = rng.uniform(1500, 2900), rng.uniform(0.55, 1.5), rng.uniform(0.012, 0.035)
+    calls = max(1, round(12 / every))
+    for c in range(calls):
+        if rng.random() < 0.8:
+            m = T(0.16)
+            call = np.sin(2 * np.pi * tone * (m + 0.35 * m * m)) * np.hanning(len(m)) * (0.55 + 0.45 * np.sign(np.sin(2 * np.pi * 34 * m)))
+            np.add.at(night, (int((c + rng.uniform(-0.05, 0.05)) * n / calls) + np.arange(len(m))) % n, call * gain)
+save("night-rain", night, 0.6, 0)
