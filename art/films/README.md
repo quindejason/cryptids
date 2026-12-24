@@ -36,16 +36,17 @@ What happens in each shot, and how it is made: `method/builds/roll-and-cutscenes
 `people-lineup.jpg`: the rancher, the driver, the climber and the two loggers, in a plain test light. In the films they are only seen by lantern and flashlight.
 
 ## El Silbón and the new roll (Brady's side)
-The film was rebuilt on 24 Dec 2026 from Brady's notes. The `v2` pictures were taken in a playtest of the game's own place, with its grain and black bars. **Not approved yet.** Trees, thatch, instruments and his body are still simple stand-ins. How it is made: `method/builds/our-place.md`.
+The film was rebuilt on 24 Dec 2026 from Brady's notes. The `v2` pictures were taken in a playtest of the game's own place, with its grain and black bars. **Brady loves it** (24 Dec 2026) and had one correction, the thick shadow: see the `v3` picture. The `v2` pictures still show stand-ins for trees, thatch and instruments; the real ones are in now. How it is made: `method/builds/our-place.md`.
 
 | File | Shot |
 |---|---|
 | `el-silbon-v2-1-the-dance.jpg` | The dance. The players are the band. |
 | `el-silbon-v2-2-loud.jpg` | The loud whistle: he is far away |
-| `el-silbon-v2-3-faint.jpg` | The faint whistle: somebody else, and what stands behind them |
+| `el-silbon-v3-skinny-shadow.jpg` | The faint whistle: somebody else, and what stands behind them, now as thin as he should be |
 | `el-silbon-v2-4-the-bone.jpg` | What he leaves at a door |
 | `el-silbon-v2-5-the-grave.jpg` | The bones are buried |
 | `el-silbon-01-the-dance.jpg` | First version: the last dance before the water |
 | `el-silbon-04-the-music-stops.jpg` | First version: somebody whistled, and everyone turns round |
 | `el-silbon-06-the-doorstep.jpg` | First version: his shadow on the door |
+| `el-silbon-first-person.jpg` | Not from the film: what the player who is El Silbón sees while he whistles |
 | `roll-glass-bays.jpg` | The new roll at the moment of the reveal |

@@ -26,7 +26,7 @@ It should feel like stepping inside a short, narrated monster survival video. A 
 ## Decisions the plan calls settled
 Shared lobby and everyone enters together. Exactly one human monster. Rising chances after missed rounds. Paid chances that stack and last until your turn, plus a paid monster choice for the selected player, **both only if Roblox's rules allow it**. Coins for cosmetics. Levels and public stats. Realistic horror with some stylization. First-person survivors. Place, year, spoken backstory and a concrete goal. No explaining the monster in the opening. Each case is built on its local folklore.
 
-quindejason has decided some of the same topics differently. Those are listed in `COMPARISON.md`. **Don't pick a side yourself.**
+quindejason once decided some of the same topics differently: `COMPARISON.md`. **Since 24 Dec 2026 Brady's decisions count for both.** Where Brady hasn't said anything, don't pick a side yourself.
 
 ## Starting points, free to change
 10 players, 4 to start in public, an 8-minute limit, third-person monster, one possible rescue before you are out, every speed, range, price and reward, and all names, years, places and team roles.

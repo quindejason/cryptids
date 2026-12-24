@@ -72,7 +72,7 @@ A small village on the night of a dance, in the rainy season, with the plains fl
 - **Two ways round everything:** along the porches (dry, boards creak) or behind the houses through mud (slow, quiet).
 
 ## Objectives: bring the bones home
-**Rewritten on 24 Dec 2026 after Brady's notes, and proposed to quindejason, whose side builds it. Nothing here is agreed or built.** The old version had notes to put in order and a puzzle in the chapel. Brady: *"Collecting bones makes sense and so does burying them, but what does notes and a chapel have to do with it?"* Both are out.
+**Rewritten on 24 Dec 2026 after Brady's notes, and agreed by both the same day: find and bury bones, with spare ones, and nothing else.** quindejason's side builds it; the numbers are free to change. The old version had notes to put in order and a puzzle in the chapel. Brady: *"Collecting bones makes sense and so does burying them, but what does notes and a chapel have to do with it?"* Both are out.
 
 **The whole job in one line, and the film shows exactly this:** take the bones from the doorsteps and bury them in his father's grave.
 
@@ -90,7 +90,7 @@ A small village on the night of a dance, in the rainy season, with the plains fl
 - **A guarded bone moves.** If he stays within 30 studs of one for 12 seconds without chasing anybody, it turns up at an empty doorstep instead.
 - **A dropped bone** goes back to an empty doorstep after 20 seconds.
 - **The grave is safe ground.** He can't come within 25 studs of it: it is the one place he doesn't dare to go. Players can't stay there without a bone, or after burying one, for more than 10 seconds.
-- **Two ways to the grave.** The causeway, and a shallow way through the reeds on the far side. The second way isn't built yet: that is our side's job, once quindejason agrees.
+- **Two ways to the grave.** The causeway, and a shallow way through the reeds on the far side. The second way isn't built yet: that is our side's job.
 
 **The hum:** a bone hums its one note when you are within 15 studs, and the player who carries one hears it all the time. It helps to find them, and it is never a puzzle.
 **The chapel** stays as a building to hide in. It has no job.

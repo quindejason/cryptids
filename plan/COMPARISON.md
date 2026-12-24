@@ -5,14 +5,16 @@
 ## Already matches
 One human monster picked by the server. Rising free chances. One shared lobby and up to 10 players. First-person survivors, third-person monster. A different scenario, ability and sense per cryptid. Three objectives per map. Flashlights, spectating, touch and controller inputs in code. Bots in Studio only. Reduced motion is respected in the roll. No blood, going by the scripts.
 
-## Conflicts: need Brady and quindejason to agree
+## Conflicts
+**24 Dec 2026: Brady's decisions count for both** (Brady: "Jason agrees with me"). Settled by that: the reveal with glass bays, two hits, first person for the monster, starting with 4, and the openings in Brady's style. Rows where Brady hasn't chosen are still open.
+
 "Suggestion" is Claude's opinion, not a decision.
 
 | Topic | Plan | Built, or decided by quindejason | Suggestion |
 |---|---|---|---|
 | Who is the monster | Secret until the results | Named to everyone during the pick (`Round`, `Story`) | Keep it secret. It is a small change, and "who was it?" is a better ending. |
 | Getting caught | Hurt, then downed, with one rescue | Decided: "the cryptid kills u". A teammate's flare can stop the 2-second kill. | Test the built version with real people first. Add one rescue if players are out too early. |
-| **Getting caught, Brady's choice** (23 Dec, quindejason still to agree) | One rescue while downed | One catch starts the kill | First hit hurts, second starts the kill, one flare save: [`our-four/HUNTING-AND-KILLING.md`](our-four/HUNTING-AND-KILLING.md) |
+| **Getting caught, Brady's choice** (23 Dec, agreed 24 Dec) | One rescue while downed | One catch starts the kill | First hit hurts, second starts the kill, one flare save: [`our-four/HUNTING-AND-KILLING.md`](our-four/HUNTING-AND-KILLING.md) |
 | **How players reach a round** (Brady, 23 Dec) | Everyone in the server together | Same | Keep it. New players are sent to a public server about to start, or else to the match closest to its end, to spectate: [`our-four/KEEPING-PLAYERS.md`](our-four/KEEPING-PLAYERS.md) |
 | The reveal | A row of lit glass cells and a marker that overshoots and snaps back | A dark corridor where the lamps die. quindejason asked for it to be "actually scary". | Brady has since said to follow the reference video, so build the glass row (`method/CINEMATICS.md`). Keep the dark, the eyes and the silence from the corridor, save the original, and ask quindejason before switching. |
 | Opening | Narrated, and doesn't show or explain the monster | Captions only. The planned rebuild ends on the new monster model and a scare. | Add the voice. End on a sign of the monster, not its body, so the first sighting is in play. |

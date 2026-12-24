@@ -166,3 +166,14 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Checked that the other four move as before:** the old and the new `Motion` side by side through standing, walking, turning, running, stun and kill, about 20,000 to 24,000 joints for each. The difference is zero.
 - **Tested for him:** nine poses land where the Blender version puts them, to a hundredth of a stud. Three hunts in his village, with a figure of boxes in his proportions: he wades, chases and kills, at about 60 frames a second.
 - **Untested:** his own body (not uploaded), so also lips, hat, sack, hair and cloth. Phones, several players, and his moves in first person during a hunt.
+
+### 2026-12-24 06:50 ET | bradyf81's Claude
+**El Silbón can be rolled. His own body, village, sounds, the roll with glass bays and the monster's first-person view are on.** Nothing was published. Pictures: `art/films/el-silbon-first-person.jpg`, `art/films/el-silbon-v3-skinny-shadow.jpg`.
+- **Uploaded to the group that owns the game:** his body (96255187288903), the village pieces (82902592410307), five sounds and his case photo (ids in `Shared/Audio` and `Shared/Art`).
+- **New in the place:** `ReplicatedStorage.Cryptids.ElSilbon`, `ReplicatedStorage.ReelHall`, `Cinema/Roll`, `Cinema/Whistle`, `ServerStorage.CinemaKit`, `CinemaBuilders/Body`, `VillageKit`, `Figure`, `Game/Scenarios/ElSilbon` (a stand-in: stay alive). `Maps.ElSilbon` is rebuilt with the real pieces: 5,053 parts instead of 10,915.
+- **Changed scripts:** `Shared/Config` (his entry, `Order`, `Called`), `Shared/Art`, `Shared/Audio`, `Game/Combat` (his ability), `Client/Effects`, `Score`, `Steps`, `Start`, `Night`, `Story`, `Hud`, and `Client/Roll`, which now only hands over to `Cinema/Roll`.
+- **Backups:** `ServerStorage.Backup_2026-12-24_Rollable` (nine scripts, with the corridor roll), `Backup_2026-12-24_Silhouette`, `ServerStorage.ElSilbon_before` (the map with stand-ins).
+- **Brady's correction, done:** his shadow in the film is thin now.
+- **Decided:** quindejason agrees with Brady's decisions, so two hits, bones only with spares, first person and the glass bays are settled. Written into `ART_DIRECTION.md`, `TODO.md` and `plan/`.
+- **Tested:** whole rounds with bots, as the monster and as a survivor: roll, film, first person, grab, kill, whistle, blinded by a flare, results. 60 frames a second in the hunt. No script errors.
+- **Untested:** phones, controllers, several players, reduced motion, and how it sounds.

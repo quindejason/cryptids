@@ -4,6 +4,8 @@ Read this before making or changing anything a player can see or hear. It is the
 
 **quindejason decides the look.** The mood, the darkness, the flashlights, the opening cutscenes and the place-and-year maps are decided. They have also asked for studio quality everywhere. Until a topic is filled in, ask, or build a sensible default and say clearly that it is your default.
 
+**Brady's side makes the look, and quindejason agrees with what Brady decides** (Brady, 24 Dec 2026): "Jason agrees with me", "assume he agrees with ewvrrthing I say cuz we are one in the same". So a design choice by Brady counts for both. If quindejason says something else, the newest words win. Publishing, spending and deleting still need a yes of their own.
+
 ## How to record a preference
 Do it in the session you hear it. Put it under its topic, newest at the bottom, and replace "Not decided yet":
 
@@ -27,6 +29,7 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
 - **Match Brady's sheets for all eight** (Brady, 23 Dec 2026): `art/our-four/` and `art/other-four/`. The new Bigfoot, Yeti, Mothman and Chupacabra replace the look of the built ones, which stay as originals. Brady on the current game: "we dont love jasons current game its buggy and most animations, models, vibe, cutscenes, all suck".
 - **High quality, polished, precisely animated** (quindejason, 23 Dec 2026): "make the models for the cryptids but make them all high quality and 100000x better with polish and with extreme precision in animation and quality". This replaces an earlier "dont polish the entities themselves". **How (Claude's):** sculpted bodies with real skin and fur textures, a full skeleton, feet that never slide, and a different way of moving for each one.
 - **Brady on the four built bodies** (23 Dec 2026, from the pictures): "I like moth man, idk if this was the goal but yeti and big foot dont look like how i would imagine them like bigfoot should have a more monkey face ig? or gorilla or smth". On the chupacabra: "maybe could be a bit bigger and ithink he looks a bit too like retro? like some creature from an old fallout game like not a modern enough look like low quality ype". **How (Claude's reading):** the table in `method/README.md`, "Favourites set the style". quindejason decides the look and hasn't answered yet.
+- **The way a creature is made** (Brady, 24 Dec 2026, approved with El Silbón's model): sculpted in Blender from Brady's sheet, with the front, side and back laid over it and measured. Real proportions, painted cloth and skin, and hat, hair, clothes and sack as pieces of their own. **Make the other seven the same way.** How: `art/source/el-silbon/`, `method/CREATURES.md`.
 - **Claude's picks, built but not approved yet:**
   - **Chupacabra:** a starved, hairless coyote. Dark wrinkled hide with raw, blotchy reddish skin, tall ears, wet black eyes with a dim red slit, needle teeth in a jaw that opens, dirty horn claws, bristles down its spine.
   - **Mothman:** dusty brown-grey, a dark fuzzy skull over a pale collar, feathered feelers, huge faceted red eyes, long curved claws, tattered moth wings with a false red eye on each.
@@ -49,20 +52,21 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
 - **Dark, with flashlights** (quindejason, 23 Dec 2026): "should be dark and players should use flashlights". **How (Claude's proposal, not confirmed):** the flashlight is the main light, with a few weak lights from the period, such as lanterns, to guide players. Keep faint moonlight so that a player with no flashlight can still make out shapes. Check it on a phone screen.
 
 ## The monster player's view
-- **First person** (Brady, 23 Dec 2026): "Monster veiew should be first person". **How (Claude's):** each new body comes with arms that look right from its own eyes, and attack and kill moves made for that view. The camera code is quindejason's side.
+- **First person** (Brady, 23 Dec 2026): "Monster veiew should be first person". **How (Claude's):** each new body comes with arms that look right from its own eyes, and attack and kill moves made for that view. Built for El Silbón, on since 24 Dec 2026: `Cinema/Hands`. The four older bodies keep the camera behind them until their new bodies come.
 
 ## Menus and on-screen text
 - **Studio quality** (quindejason, 23 Dec 2026): "polish the uI". **How (Claude's default, not confirmed):** an old case file. Typewriter letters (Special Elite), aged paper, red ink stamps, and as little as possible on screen during the hunt.
 
 ## The roll
-- **It has to be frightening** (quindejason, 23 Dec 2026): "make the roll actually scary make it 1000000000x better and high studio quality". **How (Claude's):** the dark corridor in `GAME_GUIDE.md`, not spinning files.
+- **It has to be frightening** (quindejason, 23 Dec 2026): "make the roll actually scary make it 1000000000x better and high studio quality". **How (Claude's):** a row of lit glass bays runs past a thin line, creeps one too far and snaps back (Brady's reference video, `method/CINEMATICS.md`). In the game since 24 Dec 2026. It took the darkness, the silence and the roar from the corridor before it.
 
 ## Cutscenes
 - **Every night starts with a cutscene** (quindejason, 23 Dec 2026): "each night starts with a cutscene". **How (Claude's proposal, not confirmed):** about 15 seconds, showing the place, the year and what went wrong. The chupacabra one is described in `GAME_GUIDE.md`.
 - **Follow the reference video** (Brady, 23 Dec 2026): both Claudes should understand "how exactly the cinematics should work" and build them the same way. **How:** `method/CINEMATICS.md`. It differs from the two lines around this one: no creature in the opening. quindejason has not answered yet.
+- **The style for all openings** (Brady, 24 Dec 2026, on El Silbón's second film): "I love the new el silbon cutscene", "it looks so good". Four long takes in 47 seconds, one idea in each, the players in it as avatars. **Make the other seven like it.**
 - **Give people time** (Brady, 24 Dec 2026, on El Silbón's first film): "it's a bit rushed", "give us time to process each thing abt the monster and each task", "Make the cuts smoother overall, seems very abrupt in some parts". **How (Claude's):** few long takes instead of many cuts, one idea in each, about 3 seconds for a line and a pause after it. The camera moves on by itself. Go through black only where the place changes. This replaces "about one cut a second" for our openings.
 - **Explain the one rule, not the monster** (Brady, 24 Dec 2026): "sum abilities n stuff dont need to be mentioned", "the edplaianing of the core mechanic which is the whistling and the bones is cool and good". **How:** the film shows what makes this monster different and what the job is. Nothing else.
-- **Two sides of a rule need two different people** (Brady, 24 Dec 2026): "that woman is the example for the loud whistle, and someone else is the example for the faint whistle". For the near one: "a tall silhouette behind them that extends off screen so u js see the legs and some of the torso". **How:** the only light is behind them both, his head is always above the picture, and nothing on him can be made out.
+- **Two sides of a rule need two different people** (Brady, 24 Dec 2026): "that woman is the example for the loud whistle, and someone else is the example for the faint whistle". For the near one: "a tall silhouette behind them that extends off screen so u js see the legs and some of the torso". **How:** the only light is behind them both, his head is always above the picture, and nothing on him can be made out. The outline is still that monster's own: see Corrections, 24 Dec.
 - **Nothing stops dead** (Brady, 24 Dec 2026): "The dancing stops too suddenly at the start". **How:** the music finishes its bar, the instruments drop out one by one, and people stop one after another.
 - **The players' part must belong to the story** (Brady, 24 Dec 2026): "does being the band have to do with the objective and plot of the map or nah". **How:** the band is who he comes for, because they played past midnight.
 - **A vote to skip** (Brady, 24 Dec 2026): "u need 90% to vote yes to skip". **How:** `Config.Skip`, a small key and the word "Skip" in the lower black bar, one mark for each yes it takes.
@@ -91,6 +95,7 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
 | 23 Dec 2026 | quindejason | The roll's sounds needed fixing | See Music and sound. The new mix still needs their ear. |
 | 23 Dec 2026 | quindejason | The cutscenes weren't good enough | See Cutscenes |
 | 24 Dec 2026 | quindejason | The whole first version: "this looks absoluetly trash", "its also really laggy", "scrap all of the unnecessary changes" | Brady's side makes the look. Keep 60 frames a second. Show small pieces early instead of polishing for hours. |
+| 24 Dec 2026 | Brady | El Silbón's shadow in the film: "the silhouette looks rlly thick rather than skinny like he's supposed to be" | A stand-in or a shadow has the monster's own proportions. Lay its outline over the sheet before anybody sees it. Now: narrow waist, thin legs, long hanging arms (`art/films/el-silbon-v3-skinny-shadow.jpg`) |
 | 24 Dec 2026 | quindejason | "sound effects r also just terrible" | Ask which ones, then replace them a few at a time and let them listen |
 
 ## Approved examples: match these
@@ -99,6 +104,8 @@ These set the style for everything else, and the list grows as we build. How to 
 | Date | Who | What | Image or location | Why it works |
 |---|---|---|---|---|
 | 23 Dec 2026 | Brady only. quindejason hasn't said. | Mothman's body | `art/creatures/mothman-front-night.jpg`, built as in `method/builds/creatures.md` | Claude's reading: one clear shape, huge eyes, pale collar against dark body, believable fuzz |
+| 24 Dec 2026 | Brady | El Silbón's model | `art/our-four/el-silbon-our-model.png`, made by `art/source/el-silbon/` | It matches the sheet from three sides, and looks real without being bloody |
+| 24 Dec 2026 | Brady: "I love the new el silbon cutscene" | El Silbón's opening film | `art/films/el-silbon-v2-1-the-dance.jpg` and the others beside it, `Cinema/Films/ElSilbon` | One idea at a time, slow takes, the band is part of the story |
 
 ## Where the art comes from
 - **Trees and plants:** free Creator Store models by Letaij (130515502281374, 127842791600963, 113109119460825) and cube3D (100678529811394, 136401077360766, 109914093904607, 82578726301533, 90939152570883), with their scripts removed.

@@ -1,6 +1,6 @@
 # The new roll, El Silbón's village, body, film and sounds
 - **Made by, and when:** bradyf81's Claude, 23 and 24 Dec 2026
-- **Status:** rough. **Since 24 Dec 2026 the film, the village and the vote to skip are in the game's place.** El Silbón is not in `Config.Order`, so nobody can roll him yet. Not approved by anybody yet
+- **Status:** **in the game since 24 Dec 2026, and he can be rolled.** Brady approved his model and loves the film. His objective, ability and numbers are stand-ins for quindejason's side to replace
 - **What Brady said about the first film (24 Dec 2026):** see Cutscenes in `ART_DIRECTION.md`. The film was rebuilt from that
 - **Goal and references:** `plan/our-four/2-el-silbon.md`, `method/CINEMATICS.md`, `art/our-four/el-silbon-sheet.png`
 
@@ -9,16 +9,18 @@
 |---|---|---|
 | The opening film | `Cinema/Films/ElSilbon`, started by `Client/Films/ElSilbon` | **In the place.** 4 long takes, 47.4 s. Runs in a real round, from the roll to the title. Pictures: `art/films/el-silbon-v2-*.jpg` |
 | The vote to skip | `Game/Skip`, `Client/Skip`, `Config.Skip`, `Remotes.SkipVote`, `Inputs.Film` | **In the place,** for every film. 90% of the players in the round. Tried with one player |
-| The village | `workspace.Maps.ElSilbon`, built by `CinemaBuilders/ElSilbon` on `CinemaBuilders/MapKit` | **In the place,** at (10000, 0, 0). 10,915 parts, with stand-ins for trees, thatch, instruments and chairs |
+| The village | `workspace.Maps.ElSilbon`, built by `CinemaBuilders/ElSilbon` on `CinemaBuilders/MapKit` | **In the place,** at (10000, 0, 0). 5,053 parts, 672 of them our own meshes. The map with stand-ins is kept as `ServerStorage.ElSilbon_before` |
 | Rain | `Cinema/Rain`, switched on by `rain` in a night of `Client/Night` | **In the place.** Follows the camera, stops under every roof |
 | Avatars as actors | `Cinema/People` | **In the place.** Villagers dressed from the catalogue, plus the players' own avatars |
-| The roll as a row of glass bays | `Cinema/Reel`, `CinemaBuilders/ReelHall`, switch in `Cinema/Roll` | In the place but switched off, until quindejason says yes. Works with grey stand-in bodies |
-| The monster's own view | `Cinema/Hands`, `Cinema/Views/ElSilbon`, made by `art/source/el-silbon/hands.py` | In the place but switched off. **Works in a real hunt** with Mothman's body standing in: walking, swinging, grabbing and killing |
+| The roll as a row of glass bays | `Cinema/Reel`, `Cinema/Roll`, the model `ReplicatedStorage.ReelHall` (from `CinemaBuilders/ReelHall`). `Client/Roll` only hands over to it | **On.** Runs with all five bodies |
+| The monster's own view | `Cinema/Hands`, `Cinema/Views/ElSilbon`, made by `art/source/el-silbon/hands.py` | **On, for him.** Walking, grabbing, killing, whistling and being blinded tried with his own body. A cryptid without a table in `Cinema/Views` keeps the camera behind it |
 | Goals on screen | `Cinema/Card` | Done, not used now |
-| Trees, thatch, zinc, instruments, chair, canoe, bell, bust | `art/source/village/` (Blender scripts), sorted into the place by `CinemaBuilders/VillageKit` | Made, **not uploaded yet**. They replace the stand-ins and cut the number of parts a lot |
+| Trees, thatch, zinc, instruments, chair, canoe, bell, bust | `art/source/village/` (Blender scripts), uploaded as 82902592410307, sorted into `ServerStorage.CinemaKit` by `CinemaBuilders/VillageKit` | **In the place** |
 | How he moves | `Cinema/Moves/ElSilbon`, written by `art/source/el-silbon/moves_out.py`, played by `Client/Motion` | **In the place.** He hunted, chased and killed in three test hunts as a figure made of boxes. Picture: `art/our-four/el-silbon-moves.jpg` |
-| Body, paint, skeleton | `art/source/el-silbon/` (Blender scripts) | Made, **not uploaded yet**. Picture: `art/our-four/el-silbon-our-model.png` |
-| Sounds | `art/source/el-silbon/sounds.py` | Made from numbers, no samples. **Not uploaded yet, and no person has listened to them** |
+| Body, paint, skeleton | `art/source/el-silbon/` (Blender scripts), uploaded as 96255187288903, turned into `ReplicatedStorage.Cryptids.ElSilbon` by `CinemaBuilders/Body` | **In the place.** Picture: `art/our-four/el-silbon-our-model.png` |
+| Sounds | `art/source/el-silbon/sounds.py`: two whistles, the band, its last note, the wet night. Ids in `Shared/Audio` | **In the place.** Made from numbers, no samples. No person has listened to them yet |
+| His whistle for survivors | `Cinema/Whistle`, called by `Client/Score` every 16 to 30 seconds, and when he uses his ability | **In the place.** Loud = far, faint = near, with no direction |
+| Case photo | `art/ui/photo_ElSilbon.png`, made from a screenshot by `art/source/tools/old_photo.py` | **In the place.** He is in the picture |
 
 ## How it plugs in
 - **Film:** `Client/Films/ElSilbon` returns `Cinema/Films/ElSilbon`, and leaves out every sound that `Shared/Audio` doesn't have yet (`SilbonLoud`, `SilbonSoft`, `Joropo`, `JoropoEnd`). They play as soon as they are in the list.
@@ -29,11 +31,17 @@
 - **Moves:** `Shared/Moves` picks up every script in `Cinema/Moves` under its own name. Change `moves.py`, run `moves_out.py`, and paste the result; never edit the table by hand.
 - **New in `Client/Motion`,** each one off unless a cryptid's table asks for it: `rock` (sways while standing), `wade` (lifts its feet like a wading bird, less so in a run), `carry` (a hand that keeps hold of something on its own back), `trim` (lips, hat, sack, loose cloth), and in a pose `LeftStep`, `RightStep`, `Knees`, `Carry`. The top of the script explains them.
 - **The kill:** he takes the collar with his left hand, bends down until his face is a hand's width away, stops whistling, and lets go. No blood. The right hand never leaves the sack.
-- **Before he can be rolled he needs,** from quindejason's side: a scenario; `Speed`, `Reach`, `Ability` and `Camera` in `Config` (without them `Client/Hud` line 437 and `Client/Eyes` line 43 stop with an error); his ability in `Game/Combat`; his icon in `Art.Cells`; his kill in `Blows` in `Client/Effects` (line 73; our wish: `{ 0.27, "BodyFall", 0.4, 1.4 }, { 1.8, "Bones", 1.2, 0.9 }`); and his voice in `Client/Roll` (line 185). From ours: his body.
-- **First person:** one line in `Client/Start`, after the modules are loaded: `require(ReplicatedStorage.Cinema.Hands).start(View, Bodies)`. It only acts for a cryptid with a table in `Cinema/Views`. It reads `Stunned`, `Killing`, `BeingKilled` and `Bodies.play`, and needs no change in the camera script. Waiting for quindejason's yes.
-- **Roll:** the switch replaces the whole source of `Client/Roll`. It stays off until quindejason says yes.
+- **Stand-ins that wait for quindejason's side:** `Game/Scenarios/ElSilbon` ("Stay alive until the sun comes up"), his ability in `Game/Combat` (longer steps for 7 s, no grabbing for 8 s), and `Speed`, `Reach`, `Camera` in `Shared/Config`. Change all of them freely.
+- **A new monster in the place, in this order:** upload the file from `rig.py` as a Model, insert it, `require(ServerStorage.CinemaBuilders.Body:Clone())("<Id>", model)` (add its measurements to `Specs`), moves in `Cinema/Moves/<Id>`, `Config.Order` and `Config.Cryptids.<Id>`, `Art.Photos` and `Art.Cells`, `<Id>Attack`, `<Id>Idle` and `<Id>Roar` in `Shared/Audio`, its kill in `Blows` (`Client/Effects`), its weight in `Client/Steps`, its bed in `Client/Score`, a scenario, an ability, a view in `Cinema/Views`, a film in `Cinema/Films`.
+- **`Called`** in `Config.Cryptids.<Id>`: how it is called in a sentence. Without it a name gets "The " in front ("The Mothman won").
+- **First person:** one line in `Client/Start`, after the modules are loaded: `require(ReplicatedStorage.Cinema.Hands).start(View, Bodies)`. It reads `Stunned`, `Killing`, `BeingKilled` and `Bodies.play`, and needs no change in the camera script.
+- **Roll:** to go back to the corridor, put the source of `Roll` from `ServerStorage.Backup_2026-12-24_Rollable` back into `Client/Roll`.
 
 ## What failed, and what fixed it
+- **The first six seconds of the roll were black.** The lamps were on, but with Soft lighting the light takes seconds to reach a place far from the camera. The hall now stands right under the lobby and is built during the countdown.
+- **Bodies stood there plain white for up to seven seconds.** Their pictures were still loading. They are preloaded during the countdown, and the bodies are made one each frame. That also took the stutter from 63 slow frames to 14.
+- **A body from a file is wider than it looks on the sheet.** Lay a render over the sheet and measure: his trousers were 11% too wide.
+- **As a shadow his real body still looked broad,** because of the loose shirt and the sack. The film uses a figure of plain dark parts instead, `Cinema.Figures.ElSilbon`, narrower than he is.
 - **The film looked wrong in the game's place,** because that place has Soft lighting and ours had Realistic. White shirts glowed, puddles turned into black holes and shadows were gone. Test with the lighting of the game from the start. The lamps now have about a third of their power, puddles are thin glass, and his shadow on the door is drawn.
 - **A drawn shadow:** a `ViewportFrame` full of black parts, six of them a little larger each time for a soft edge. It only shows from `PlayerGui` with an `Adornee`, not inside the world.
 - **The title broke on the "ó".** It cut the name into bytes. Now it goes by letters, and capitals with accents have their own list.
@@ -52,7 +60,9 @@ In the game's place, on one computer, in two whole test rounds (Mothman's body a
 
 First person, in a real Mothman hunt as the monster: 16.7 ms a frame, the mouse view doesn't drift, the hand meets the neck within 0.4 s, the picture goes black at the end of the kill, and the own body stays hidden.
 
-**Not checked:** first person with his own body, on a phone and with several players, the vote with several real players, a phone (text sizes are only worked out), a controller, reduced motion, sound in Roblox, and whether a tall monster reaches the item behind the bar in the caney.
+With his own body, on 24 Dec 2026, 06:20 to 06:45 ET: whole rounds as the monster and as a survivor. Roll, film, first person, a grab, a kill, the whistle, being blinded by a flare, and the results page. 60 frames a second in the hunt, worst frame 31 ms.
+
+**Not checked:** a phone, several players, the vote with several real players, a controller, reduced motion, how it all sounds, and whether a tall monster reaches the item behind the bar in the caney.
 
 - **His feet jumped up to 7 studs when he stopped running.** The share of a step that a foot spends on the ground grows as he slows down, so a foot in the air suddenly counted as standing. For him a step that has begun is now finished in its own time (`late` in `Motion:feetStep`). The jump is down to 1.3 studs in the harshest stop. **quindejason's four still have it** (Mothman: 5.8 studs), because their movement was left alone: see `MESSAGES.md`.
 - **In a run his feet darted.** The wading step holds the foot up and then hurries. At full speed only a third of it is left.
