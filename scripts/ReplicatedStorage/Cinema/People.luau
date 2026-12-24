@@ -31,6 +31,11 @@ People.Looks = {
 	Tall = { figure = "ElSilbon", size = 1.22 },
 	Sister = { skin = 4, wear = { { 120133353046905, T.Hair }, { 9240776381, T.DressSkirt, true }, { 9240752338, T.Shirt, true } }, dye = { DressSkirt = rgb(214, 164, 70), Shirt = rgb(180, 166, 150) } },
 }
+-- The crew of the siding, 1913: wool, caps and no colour
+People.Looks.Navvy = { skin = 4, wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(46, 42, 40), Pants = rgb(58, 52, 48) }, dye = { Shirt = rgb(150, 140, 122), Jacket = rgb(104, 84, 68) } }
+People.Looks.Fireman = { skin = 2, wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(70, 60, 50), Pants = rgb(44, 44, 50) }, dye = { Shirt = rgb(92, 62, 52), Jacket = rgb(80, 86, 96) } }
+People.Looks.Cook = { skin = 4, wear = { { 120133353046905, T.Hair }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Pants = rgb(50, 44, 46) }, dye = { Shirt = rgb(170, 158, 140), Jacket = rgb(132, 112, 98) } }
+People.Looks.Brakeman = { skin = 1, wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(34, 36, 44), Pants = rgb(74, 66, 58) }, dye = { Shirt = rgb(120, 118, 110), Jacket = rgb(78, 58, 52) } }
 local SPARE = { "Hand", "Dancer", "Baker", "Sister" } -- who takes the place of a bot
 
 local function describe(look)
@@ -210,8 +215,9 @@ end
 
 -- Everybody who has to survive tonight, as they really look, and never fewer than four: somebody has to play.
 -- The film is made ready while the roll still runs, before anybody has a role, so this asks who the monster is.
+-- spare = the looks of whoever fills the empty places.
 -- Player1 is always whoever is watching: on every screen the best place in the picture is your own.
-function People.players(f, most)
+function People.players(f, most, spare)
 	local state = game:GetService("ReplicatedStorage"):FindFirstChild("State")
 	local monster = state and state:GetAttribute("MonsterUserId")
 	local ids, seen = {}, {}
@@ -230,7 +236,8 @@ function People.players(f, most)
 	for n = 1, math.clamp(#ids, 4, most) do
 		local id = ids[n] or 0
 		names[n] = "Player" .. n
-		list[names[n]] = id > 0 and id or SPARE[(n - 1) % #SPARE + 1]
+		local extra = spare or SPARE
+		list[names[n]] = id > 0 and id or extra[(n - 1) % #extra + 1]
 	end
 	People.castAll(f, list)
 	for n = #names, 1, -1 do
@@ -436,6 +443,11 @@ People.Props = {
 	Post = function(m) -- passes so close to the camera that it covers the picture: a cut hides behind it
 		piece(m, V3(14, 1.7, 1.7), CF() * UP, rgb(16, 13, 11), M.Wood, ROUND)
 	end,
+	Harmonica = function(m) -- along X, played on the side that looks at +Z
+		piece(m, V3(0.62, 0.07, 0.2), CF(0, 0.05, 0), rgb(150, 148, 140), M.Metal, { Reflectance = 0.12 })
+		piece(m, V3(0.6, 0.06, 0.18), CF(0, 0, 0), rgb(92, 54, 34), M.Wood)
+		piece(m, V3(0.62, 0.07, 0.2), CF(0, -0.05, 0), rgb(150, 148, 140), M.Metal, { Reflectance = 0.12 })
+	end,
 	Bone = function(m) -- a long one, along X, with the rings that say which note it is
 		local c = rgb(150, 132, 98)
 		local function lump(x, y, z, w, h, d)
@@ -534,6 +546,23 @@ function People.prop(f, name, id)
 	People.Props[id or name](m)
 	m.Name, m.WorldPivot = name, CFrame.identity
 	f.cast[name] = { name = name, model = m, root = m:FindFirstChildWhichIsA("BasePart"), high = 0, used = 0, prop = true }
+	m:PivotTo(CF(0, 3000, 0))
+	m.Parent = f.folder
+	return m
+end
+-- The same, but a copy of something that stands on the map: a crate, a bowl.
+function People.copy(f, name, thing)
+	local m = Instance.new("Model")
+	local c = thing:Clone()
+	c.Parent = m
+	c:PivotTo(CFrame.identity)
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch = true, false, false, false
+		end
+	end
+	m.Name, m.WorldPivot = name, CFrame.identity
+	f.cast[name] = { name = name, model = m, root = m:FindFirstChildWhichIsA("BasePart", true), high = 0, used = 0, prop = true }
 	m:PivotTo(CF(0, 3000, 0))
 	m.Parent = f.folder
 	return m

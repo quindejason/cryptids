@@ -31,5 +31,6 @@ for i, name in cells do
 	Art.Cells[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128
 end
 Art.Cells.ElSilbon = Art.Cells.Run -- until his whistle has an icon of its own
+Art.Cells.Wendigo = Art.Cells.Person -- until its call has an icon of its own
 
 return Art

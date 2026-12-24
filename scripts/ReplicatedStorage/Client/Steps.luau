@@ -19,6 +19,7 @@ local Weight = {
 	Bigfoot = { "StepHeavy", 0.8, 135, 0.9, 0.16 },
 	Yeti = { "StepHeavy", 0.8, 135, 0.78, 0.18 },
 	ElSilbon = { "StepDirt", 0.28, 40, 0.8, 0 }, -- bare feet on mud: you hardly hear him
+	Wendigo = { "StepSnow", 0.5, 60, 0.72, 0 }, -- light for its size, and slow: it is starving
 }
 local walkers = {}
 local down = RaycastParams.new()

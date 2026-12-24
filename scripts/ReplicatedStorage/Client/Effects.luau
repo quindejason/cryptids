@@ -65,6 +65,7 @@ local Blows = {
 	Bigfoot = { { 0.27, "BodyFall", 0.6, 1.3 }, { 1.8, "BigHit", 1, 0.8 }, { 1.81, "Bones", 1.2, 0.9 }, { 1.84, "BodyFall", 1.1, 0.75 } },
 	Yeti = { { 0.27, "BodyFall", 0.6, 1.2 }, { 1.78, "Flesh", 1.2, 0.8 }, { 1.8, "Bones", 1, 0.9 } },
 	ElSilbon = { { 0.28, "BodyFall", 0.5, 1.4 }, { 1.86, "Bones", 1.2, 0.85 } }, -- and one more bone in the sack
+	Wendigo = { { 0.27, "BodyFall", 0.5, 1.3 }, { 0.8, "StepSnow", 0.9, 0.6 }, { 1.78, "Bones", 1, 1 }, { 1.84, "BodyFall", 0.7, 0.9 } },
 }
 
 function On.KillStart(monster, victim)
@@ -179,7 +180,7 @@ function On.Slam(position)
 end
 
 local Whistle = require(game:GetService("ReplicatedStorage"):WaitForChild("Cinema"):WaitForChild("Whistle"))
-local Move = { Chupacabra = "Pounce", Mothman = "Glide", Bigfoot = "Slam", Yeti = "Roar", ElSilbon = "Whistle" }
+local Move = { Chupacabra = "Pounce", Mothman = "Glide", Bigfoot = "Slam", Yeti = "Roar", ElSilbon = "Whistle", Wendigo = "Call" }
 
 function On.Ability(monster, id)
 	if not rootOf(monster) then
@@ -188,6 +189,10 @@ function On.Ability(monster, id)
 	Bodies.play(monster, Move[id])
 	if id == "ElSilbon" then
 		Whistle(Sounds, mine(monster) and 60 or (rootOf(monster).Position - workspace.CurrentCamera.CFrame.Position).Magnitude)
+		return
+	end
+	if id == "Wendigo" then -- what you hear is a friend
+		task.delay(0.5, Sounds.at, "WendigoCall", rootOf(monster), 1.2, 260)
 		return
 	end
 	Sounds.at(id .. "Roar", rootOf(monster), 1.2, 230)

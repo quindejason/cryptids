@@ -68,7 +68,7 @@ return function(centre)
 	b:clear(0, 0, 8)
 	-- the cellar's room and the cutting that leads to its door
 	workspace.Terrain:FillBlock(b:cf(66, 5.6, 122), V3(30, 13.6, 24), M.Air)
-	workspace.Terrain:FillBlock(b:cf(66, 20.4, 100), V3(11, 40, 26), M.Air)
+	workspace.Terrain:FillBlock(b:cf(66, 20.4, 100), V3(16, 40, 26), M.Air)
 
 	---------------------------------------------------------------- pieces
 	local function log(from, to, thick)
@@ -258,7 +258,7 @@ return function(centre)
 						x += 1.4
 					else
 						for c = 0, 1 do
-							b:pole(cf * CF(x, y + 0.12 + c * 0.85, b:r(-0.3, 0.3)), 0.36 * s, 0.8, b:pick({ rgb(126, 60, 44), rgb(84, 92, 84), rgb(140, 128, 104), rgb(56, 66, 82) }), M.Metal, { Reflectance = 0.03 }, true)
+							b:pole(cf * CF(x, y + 0.12 + c * 0.85, b:r(-0.3, 0.3)), 0.36 * s, 0.8, b:pick({ rgb(84, 44, 36), rgb(62, 68, 62), rgb(104, 96, 80), rgb(44, 50, 60) }), M.Metal, { Reflectance = 0.03 }, true)
 						end
 						x += 0.95
 					end
@@ -449,7 +449,7 @@ return function(centre)
 			for _, o in cook do
 				if o[3] > 0 then
 					local at = s[1] * CF(o[1] + o[2] / 2, (o[3] + o[4]) / 2, 0.05)
-					b:part(V3(o[2], o[4] - o[3], 0.1), at, rgb(255, 150, 66), M.Neon, { Transparency = 0.3, CastShadow = false, Name = "WarmWindow" })
+					b:part(V3(o[2], o[4] - o[3], 0.1), at, rgb(150, 80, 27), M.Neon, { Transparency = 0.3, CastShadow = false, Name = "WarmWindow" })
 					b:part(V3(o[2], o[4] - o[3], 0.1), at * CF(0, 0, 0.22), rgb(13, 17, 24), M.Glass, { Reflectance = 0.04, CastShadow = false })
 					b:piece("FrostPane", s[1] * CF(o[1] + o[2] / 2, o[3], 0.4), V3(o[2] / 4, (o[4] - o[3]) / 4, 1), { shadow = false, tint = rgb(120, 130, 150) })
 					b:bit(V3(0.16, o[4] - o[3], 0.7), at * CF(0, 0, 0.1), WOOD, M.Wood)
@@ -580,13 +580,15 @@ return function(centre)
 		front = { { 4, 4.6, 3.4, 8 }, { 13, DOOR_W, 0, DOOR_H }, { 24, 4.6, 3.4, 8 } }, back = { { 3, DOOR_W, 0, DOOR_H }, { 20, 4, 4, 8 } }, right = { { 10, 4, 3.6, 8 } },
 	}, function(cf)
 		b:part(V3(13, 0.5, 6), cf * CF(0.2, -0.3, -15.4), OLD, M.WoodPlanks)
-		b:part(V3(0.5, 11.2, 15), cf * CF(3.4, 5.6, 4.6), dark(PALE, 0.35), M.WoodPlanks)
+		b:part(V3(0.5, 11.2, 15), cf * CF(3.4, 5.6, 4.6), dark(PALE, 0.35), M.Wood)
+		lining(cf * CF(3.1, 0, -2.9) * deg(0, -90), 15, 11.2, {})
+		lining(cf * CF(3.7, 0, 12.1) * deg(0, 90), 15, 11.2, {})
 		-- his table: a white cloth, one chair, a whole ham
 		table_(cf * CF(10, 0, -4), 8, 4, 3)
 		b:part(V3(8.4, 0.12, 4.4), cf * CF(10, 3.2, -4), rgb(176, 172, 162), M.Fabric)
 		b:model("Chair", cf * CF(10, 0, -0.8), 4.5, { collide = true })
 		b:pole(cf * CF(9, 3.26, -4), 1.1, 0.12, rgb(164, 160, 150), M.Metal, { Reflectance = 0.1 }, true)
-		b:bit(V3(1.7, 1.2, 1.2), cf * CF(9, 3.9, -4), rgb(120, 62, 44), M.SmoothPlastic, { Shape = Enum.PartType.Ball })
+		b:piece("Sack", cf * CF(9, 3.36, -4) * deg(0, 24), V3(0.62, 0.62, 0.5), { tint = rgb(116, 66, 44) })
 		b:piece("Bowl", cf * CF(11.6, 3.26, -3.6), V3(1, 1, 1))
 		-- the fireplace, almost out
 		b:part(V3(2.4, 11.4, 7.5), cf * CF(14.4, 5.7, 5), rgb(84, 80, 78), M.Cobblestone)
@@ -934,6 +936,15 @@ return function(centre)
 		mark("Bowl" .. i, V3(1.2, 0.5, 1.2), cookFloor * CF(-1.8, 3.25, 3 + i * 3))
 		mark("Crew" .. i, V3(2, 3, 2), b:cf(-68 + i * 7, 2.2, 8.6))
 	end
+	-- what you hear of them, played by Client/Score
+	local function hum(name, cf, sound, volume, range)
+		local p = b:prop(name, V3(1, 1, 1), cf, WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false })
+		p:SetAttribute("Loop", sound)
+		p:SetAttribute("Volume", volume)
+		p:SetAttribute("Range", range)
+	end
+	hum("Boiler", b:cf(-52, RAIL + 6, 0), "Steam", 0.7, 95)
+	hum("CookStove", cookFloor * CF(1.45, 2, -14), "FireLoop", 0.45, 45)
 	mark("DinnerBell", V3(1, 3, 2.4), b:cf(41.4, RAIL + FLOOR + 7.2, 6.6))
 	mark("WoodBlock", V3(2.4, 2.4, 2.4), b:at(48, 32) * CF(0, 1.2, 0))
 	mark("Pump", V3(2, 4, 2), b:cf(-100, 2.4, -24))

@@ -27,7 +27,8 @@ end
      density, haze, fog    how thick the air is, and its colour
      cover, cloud          how much cloud, and its colour
      saturation, tint, contrast, exposure    the picture itself
-     snow, mist            how much of it falls or drifts, 1 = as usual
+     snow, mist            how much of it falls or drifts, 1 = as usual. still: no wind, large flakes that take their time
+     torch                 how strong the flashlights are, 1 = as usual. Less where the ground is white
      A shot in a film can change any of these, and also lat (turns the sky, so that the moon
      hangs where the shot needs it) and moonSize. ]]
 local Looks = {
@@ -38,6 +39,7 @@ local Looks = {
 	Bigfoot = { mist = 1, clock = 2, moon = 1.6, ambient = rgb(19, 24, 24), outdoor = rgb(68, 80, 82), density = 0.5, haze = 6, fog = rgb(66, 78, 74), cover = 0.72, cloud = rgb(98, 112, 116), saturation = -0.3, tint = rgb(240, 248, 238), contrast = 0.12, exposure = 1.15 },
 	Yeti = { snow = 1, clock = 0.4, moon = 1.4, ambient = rgb(20, 24, 34), outdoor = rgb(56, 64, 82), density = 0.55, haze = 7, fog = rgb(92, 102, 118), cover = 0.9, cloud = rgb(120, 130, 150), saturation = -0.45, tint = rgb(230, 240, 255), contrast = 0.12, exposure = 0.45 },
 	ElSilbon = { rain = 1, diffuse = 0.25, specular = 0.8, lat = 8, clock = 1.2, moon = 3, ambient = rgb(17, 19, 24), outdoor = rgb(66, 74, 88), density = 0.42, haze = 5, fog = rgb(78, 84, 86), cover = 0.62, cloud = rgb(90, 98, 112), saturation = -0.15, tint = rgb(255, 246, 232), contrast = 0.14, exposure = 0.85, eyes = 0.25 },
+	Wendigo = { snow = 0.6, still = true, torch = 0.55, diffuse = 0.3, specular = 0.6, clock = 0.9, moon = 2.8, ambient = rgb(22, 26, 36), outdoor = rgb(60, 70, 92), density = 0.36, haze = 4, fog = rgb(70, 80, 98), cover = 0.75, cloud = rgb(84, 94, 114), saturation = -0.4, tint = rgb(236, 242, 255), contrast = 0.14, exposure = 0.6, eyes = 0.25 },
 }
 
 local now = { density = 0, exposure = 0, dawn = 0 }
@@ -184,6 +186,10 @@ local function wear()
 	air.Color, air.Decay, air.Haze = look.fog, look.fog:Lerp(rgb(0, 0, 0), 0.6), look.haze
 	clouds.Enabled, clouds.Cover, clouds.Color = look.cover > 0, look.cover, look.cloud
 	grade.Saturation, grade.TintColor, grade.Contrast = look.saturation, look.tint, look.contrast
+	snow.Size = NumberSequence.new(look.still and 0.13 or 0.22)
+	snow.Lifetime = look.still and NumberRange.new(6, 9) or NumberRange.new(1.8, 2.8)
+	snow.Speed = look.still and NumberRange.new(2.4, 4.2) or NumberRange.new(14, 20)
+	snow.Acceleration = look.still and Vector3.new(0.25, -0.2, 0.1) or Vector3.new(16, -4, 6)
 	now.density, now.exposure, now.dawn = look.density, look.exposure, 0
 end
 
@@ -219,7 +225,7 @@ function Night.step(dt)
 	Lighting.ExposureCompensation = now.exposure
 
 	snow.Enabled, mist.Enabled = (look.snow or 0) > 0, (look.mist or 0) > 0
-	snow.Rate = whiteout and 1100 or 330 * (look.snow or 0)
+	snow.Rate = whiteout and 1100 or (look.still and 110 or 330) * (look.snow or 0)
 	mist.Rate = 2 * (look.mist or 0) -- big and see-through, so very few
 
 	if look.rain and not rain then -- it follows the camera and stops under every roof
@@ -275,6 +281,7 @@ function Night.step(dt)
 			end
 		end
 		t.beam.Enabled, t.spill.Enabled = on, on
+		t.beam.Brightness, t.spill.Brightness = 5 * (look.torch or 1), 0.8 * (look.torch or 1)
 		t.beam.Shadows = (goal.Position - camera.CFrame.Position).Magnitude < 8 -- only your own: every other shadowed beam is expensive
 	end
 	local parent = holding ~= nil and not mine:GetAttribute("BeingKilled") and workspace or nil

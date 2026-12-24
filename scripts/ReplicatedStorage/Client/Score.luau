@@ -18,6 +18,7 @@ local Beds = {
 	Bigfoot = { Insects = 0.46, Wind = 0.5, Drone = 0.2 },
 	Yeti = { Wind = 1.15, Rumble = 0.34 },
 	ElSilbon = { WetNight = 0.55, Wind = 0.18, Drone = 0.18 },
+	Wendigo = { StillCold = 0.6, Wind = 0.12, Drone = 0.2 },
 }
 local Music = { Drone = true, Rumble = true, LobbyDrone = true, LobbyPiano = true }
 
@@ -29,12 +30,13 @@ local Far = {
 	Bigfoot = { { "Owl", 20, 50, 50, 120, 0.6 }, { "Wolf", 35, 80, 120, 180, 0.9 }, { "Knock", 30, 70, 80, 140, 1.5, 3 }, { "Twig", 16, 40, 28, 60, 0.6 }, { "Rustle", 18, 44, 26, 55, 0.6 } },
 	Yeti = { { "EerieWind", 9, 22, 24, 70, 1 }, { "IceCrack", 20, 46, 30, 90, 0.7 }, { "Avalanche", 60, 130, 150, 190, 0.9 }, { "MetalRumble", 45, 100, 70, 140, 0.6 }, { "HouseCreak", 26, 60, 24, 50, 0.4 } },
 	ElSilbon = { { "Owl", 24, 60, 50, 110, 0.55 }, { "Rustle", 18, 44, 26, 55, 0.5 }, { "HouseCreak", 18, 42, 22, 50, 0.45 }, { "EerieWind", 26, 60, 30, 70, 0.6 } },
+	Wendigo = { { "Owl", 30, 70, 60, 120, 0.5 }, { "Wolf", 45, 100, 130, 190, 0.8 }, { "Twig", 16, 40, 28, 60, 0.6 }, { "IceCrack", 22, 50, 40, 100, 0.6 }, { "HouseCreak", 20, 46, 22, 50, 0.45 }, { "EerieWind", 30, 70, 40, 80, 0.5 } },
 }
 -- Close behind you, when it is really nowhere near. Or is it?
 local Behind = {
 	Chupacabra = { "Rustle", "Twig", "Whisper" }, Mothman = { "Rustle", "Flap", "Whisper" },
 	Bigfoot = { "Twig", "Rustle", "Knock" }, Yeti = { "StepSnow", "IceCrack", "Whisper" },
-	ElSilbon = { "Rustle", "Bones", "Whisper" },
+	ElSilbon = { "Rustle", "Bones", "Whisper" }, Wendigo = { "Twig", "StepSnow", "StepSnow", "IceCrack" }, -- never its call: that always tells the truth about where it is
 }
 
 local place, nextAt, behindAt = nil, {}, 0
@@ -124,7 +126,7 @@ local function tension(eye)
 		if monster then
 			voiceAt = now + rng:NextNumber(4, 8) + (survivor and (1 - near) * 7 or 3)
 			local id = State:GetAttribute("Cryptid")
-			Sounds.at(id .. "Idle", monster.PrimaryPart, survivor and 1 or 0.35, id == "ElSilbon" and 45 or 90)
+			Sounds.at(id .. "Idle", monster.PrimaryPart, survivor and 1 or 0.35, (id == "ElSilbon" or id == "Wendigo") and 45 or 90)
 			if id == "ElSilbon" and survivor and now > whistleAt then
 				whistleAt = now + rng:NextNumber(16, 30)
 				require(game:GetService("ReplicatedStorage").Cinema.Whistle)(Sounds, d)
@@ -157,13 +159,18 @@ local function fire(key, at, volume, range)
 	end
 end
 local function find(new)
-	map, things = new, { fires = {}, radios = {}, bulbs = {}, stations = {} }
+	map, things = new, { fires = {}, radios = {}, bulbs = {}, stations = {}, loops = {} }
 	local props = map and map:FindFirstChild("Props")
 	if not props then
 		return
 	end
 	local fires = props:FindFirstChild("Fires")
 	things.fires = fires and fires:GetChildren() or {}
+	for _, p in props:GetChildren() do -- anything that hums, hisses or runs: Loop = a sound of Shared/Audio, Volume, Range
+		if p:GetAttribute("Loop") then
+			table.insert(things.loops, p)
+		end
+	end
 	table.insert(things.fires, props:FindFirstChild("Beacon"))
 	table.insert(things.radios, props:FindFirstChild("RadioSet"))
 	table.insert(things.radios, props:FindFirstChild("Microphone"))
@@ -196,6 +203,9 @@ local function machines(dt, eye)
 	end
 	for i, r in things.radios do
 		Sounds.loop("Radio" .. i, 0.22, { name = "RadioStatic", at = r, range = 42 })
+	end
+	for i, p in things.loops do
+		Sounds.loop("Loop" .. i, p:GetAttribute("Volume") or 0.5, { name = p:GetAttribute("Loop"), at = p, range = p:GetAttribute("Range") or 60 })
 	end
 	local buzzing = 0
 	for i, b in things.bulbs do

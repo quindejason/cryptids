@@ -216,6 +216,14 @@ function Abilities.ElSilbon(c)
 	setReady(c, "AttackReadyAt", c.attackAt)
 end
 
+-- A first version, quindejason's to change: it stands still while it calls. The voice itself is in Client/Effects.
+function Abilities.Wendigo(c)
+	c.windup = true
+	task.delay(1.2, function()
+		c.windup = nil
+	end)
+end
+
 function Combat.ability(c)
 	local now = os.clock()
 	if not canAct(c, now) or now < c.abilityAt then

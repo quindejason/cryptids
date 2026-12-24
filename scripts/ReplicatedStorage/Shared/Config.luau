@@ -57,7 +57,7 @@ Config.Stun = {
 	MinFlares = 3,
 }
 
-Config.Order = { "Chupacabra", "Mothman", "Bigfoot", "Yeti", "ElSilbon" }
+Config.Order = { "Chupacabra", "Mothman", "Bigfoot", "Yeti", "ElSilbon", "Wendigo" }
 
 Config.Cryptids = {
 	Chupacabra = {
@@ -144,6 +144,26 @@ Config.Cryptids.ElSilbon = {
 	Win = "They buried the last bone. The band played until morning.",
 	Lose = "In the morning there was a new sack of bones to count.",
 	Film = 47.4,
+}
+
+-- The Wendigo. Speed, reach and ability are a first guess from plan/our-four, quindejason's to set. Its scenario is a
+-- stand-in ("stay alive") until the food is built.
+Config.Cryptids.Wendigo = {
+	Name = "Wendigo",
+	Place = "Railway siding, northern Ontario",
+	Year = 1913,
+	Speed = 17,
+	Scale = 1,
+	Reach = 9,
+	Wide = 1.7,
+	Camera = { Back = 15, Up = 2.2 },
+	Ability = { Name = "Call", Cooldown = 16, Tip = "A friend's voice from where you stand. You can't move while you call" },
+	Sense = "You smell whoever carries food. The more they carry, the further.",
+	Case = "It copies voices. If a friend calls you from the trees, look first.",
+	Note = "Windigo stories belong to Algonquian-speaking peoples and are still told. The antlers come from modern horror. This version is ours.",
+	Win = "Everyone ate. The train left before the tracks froze.",
+	Lose = "They counted the bowls in the morning. One too many.",
+	Film = 49.8,
 }
 
 -- Film = how many seconds the shots in Client/Films take together.

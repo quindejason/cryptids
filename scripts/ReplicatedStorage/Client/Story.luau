@@ -116,6 +116,9 @@ local function caseFile(id)
 	put(View.text, info.Place, 14, 95, 18, View.Ink)
 	View.photo(paper, id, UDim2.fromOffset(20, 118), 224)
 	put(View.text, info.Case, 15, 277, 54, View.Ink)
+	if info.Note then -- whose story this is
+		put(View.text, info.Note, 11, 336, 46, View.Ink, 0.25)
+	end
 	View.image(sheet, Art.Clip, { Position = UDim2.fromOffset(198, -20), Size = UDim2.fromOffset(28, 70), Rotation = 4 })
 	View.make("UIScale", {}, sheet)
 	file = sheet

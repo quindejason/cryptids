@@ -13,7 +13,7 @@ local Reel = require(script.Parent:WaitForChild("Reel"))
 local State, Config = View.State, View.Config
 
 local CASES = 8 -- how many there will be; the ones that aren't built yet are sealed bays
-local Call = { ElSilbon = "Whistle" } -- the rest roar
+local Call = { ElSilbon = "Whistle", Wendigo = "Call" } -- the rest roar
 local Roll = { Cut = Reel.Cut, File = Reel.Cut + 0.6, Stamp = Reel.Cut + 1.25, PickedAt = 2.2 }
 
 local function body(id)
