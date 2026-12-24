@@ -98,7 +98,7 @@ local function bay(into)
 	part(b, "Hanger", V3(0.5, 1.6, 0.5), CF(0, high + 3.2, 0), DARK)
 	part(b, "Trolley", V3(2.4, 0.5, 1.5), CF(0, high + 3.9, 0), RUST, M.CorrodedMetal)
 	local lamp = drum(b, "Lamp", 2.9, 0.12, V3(0, high - 0.16, 0), rgb(196, 214, 226), M.Neon, { CastShadow = false })
-	drum(b, "LampPlate", 2.35, 0.1, V3(0, high - 0.21, 0), DARK, M.Metal, { CastShadow = false })
+	drum(b, "LampPlate", 2.35, 0.1, V3(0, high - 0.21, 0), DARK, M.Slate, { CastShadow = false })
 	put("SpotLight", { Name = "Spot", Face = Enum.NormalId.Left, Angle = 92, Range = 17, Brightness = 7, Color = rgb(214, 232, 248), Shadows = true }, lamp)
 	put("PointLight", { Name = "Halo", Color = rgb(190, 212, 232), Range = 9, Brightness = 0.7, Shadows = false }, lamp)
 	-- rods and bolts
@@ -158,7 +158,7 @@ local function bay(into)
 		bar(b, "Pipe", 0.12, V3(x - 0.45, 0.8, dz * 2), V3(x - 0.45, high + 1, dz * 2), i == 2 and BRASS or DARK, M.Metal)
 	end
 	-- its name and its number
-	local plate = part(b, "Sign", V3(6.2, 1.02, 0.16), CF(0, high + 0.86, R + 0.52), rgb(16, 16, 18), M.Metal)
+	local plate = part(b, "Sign", V3(6.2, 1.02, 0.16), CF(0, high + 0.86, R + 0.52), rgb(9, 9, 10), M.Slate)
 	sign(plate, Enum.NormalId.Back, "", 52, rgb(236, 232, 222), HEAVY)
 	local tag = part(b, "Plate", V3(2.3, 0.5, 0.08), CF(0, 0.98, R + 0.5), BRASS, M.Metal, { Reflectance = 0.05 })
 	sign(tag, Enum.NormalId.Back, "CASE 00", 26, rgb(28, 20, 12), HEAVY).Parent.LightInfluence = 1

@@ -114,6 +114,19 @@ local function row(ctx)
 			if i >= -3 and i <= 3 then
 				ban[ctx.chosen] = true
 			end
+			-- seven bays are up at a time and there are two bodies of each
+			local seen = { [ctx.chosen] = i < 0 and i >= -6 and 1 or 0 }
+			for k = i - 6, i - 1 do
+				local was = cells[k] and cells[k].id
+				if was then
+					seen[was] = (seen[was] or 0) + 1
+				end
+			end
+			for id, n in seen do
+				if n >= 2 then
+					ban[id] = true
+				end
+			end
 			if cells[i - 1] and not cells[i - 1].id or cells[i - 2] and not cells[i - 2].id or i == 2 then
 				open = true -- a sealed case now and then, never two together
 			end
@@ -133,19 +146,20 @@ local BONE, RED, GOLD = rgb(240, 236, 226), rgb(206, 28, 20), rgb(214, 172, 92)
 local function letters(parent)
 	local g = make("ScreenGui", { Name = "Reel", DisplayOrder = 8, IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.None, ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, parent)
 	local ui = { gui = g }
+	ui.stage = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ClipsDescendants = true }, g)
 	local function frame(props, into)
 		local o = { BorderSizePixel = 0, BackgroundColor3 = Color3.new() }
 		for k, v in props do
 			o[k] = v
 		end
-		return make("Frame", o, into or g)
+		return make("Frame", o, into or ui.stage)
 	end
 	local function text(props, into)
 		local o = { BackgroundTransparency = 1, FontFace = HEAVY, TextColor3 = BONE, Text = "", TextScaled = true }
 		for k, v in props do
 			o[k] = v
 		end
-		return make("TextLabel", o, into or g)
+		return make("TextLabel", o, into or ui.stage)
 	end
 	ui.top = frame({ Size = UDim2.fromScale(1, 0.085), ZIndex = 5 })
 	ui.low = frame({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0.085), ZIndex = 5 })
@@ -163,7 +177,7 @@ local function letters(parent)
 	ui.scale = make("UIScale", {}, ui.card)
 	ui.name = text({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(0, 100), AutomaticSize = Enum.AutomaticSize.X, TextScaled = false, TextSize = 100, TextStrokeColor3 = Color3.new(), TextStrokeTransparency = 0.55, TextColor3 = Color3.new(1, 1, 1), ZIndex = 7 }, ui.card)
 	make("UIGradient", { Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, BONE), ColorSequenceKeypoint.new(0.499, BONE), ColorSequenceKeypoint.new(0.5, RED), ColorSequenceKeypoint.new(1, RED) }) }, ui.name)
-	ui.place = text({ Position = UDim2.fromOffset(0, 101), Size = UDim2.new(1, 0, 0, 17), TextScaled = false, TextSize = 15, FontFace = TYPED, TextColor3 = BONE, ZIndex = 7 }, ui.card)
+	ui.place = text({ Position = UDim2.fromOffset(0, 101), Size = UDim2.new(1, 0, 0, 17), TextScaled = false, TextSize = 15, FontFace = TYPED, TextColor3 = BONE, TextStrokeColor3 = Color3.new(), ZIndex = 7 }, ui.card)
 	ui.flash = frame({ Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(236, 240, 246), BackgroundTransparency = 1, ZIndex = 9 })
 	ui.black = frame({ Size = UDim2.fromScale(1, 1), BackgroundTransparency = 0, ZIndex = 10 })
 	return ui
@@ -395,7 +409,7 @@ function Reel:lights(t, p)
 end
 
 function Reel:camera(t, p, v, camera)
-	local size = camera.ViewportSize
+	local size = self.ui.stage.AbsoluteSize
 	local wide = size.X / math.max(1, size.Y)
 	local function fov(high, width, distance) -- shows at least this much, whatever the shape of the screen
 		return math.clamp(math.deg(2 * math.atan(math.max(high, width / wide) / 2 / distance)), 10, 78)
@@ -420,6 +434,18 @@ function Reel:words(t)
 	local ui, still = self.ui, self.ctx.still
 	ui.black.BackgroundTransparency = t >= Reel.Cut and 0 or smooth(0, 0.3, t)
 	local gone = smooth(REVEAL - 0.02, REVEAL, t)
+	local tall = ui.stage.AbsoluteSize.Y > ui.stage.AbsoluteSize.X
+	if tall ~= ui.tall then -- a phone held upright: stay clear of its camera and the game's own buttons
+		ui.tall = tall
+		local bar = tall and 0.13 or 0.085
+		ui.top.Size = UDim2.fromScale(1, bar)
+		ui.title.Position = UDim2.fromScale(0.5, tall and 0.105 or 0.0425)
+		ui.title.Size = UDim2.fromScale(tall and 0.86 or 0.7, tall and 0.03 or 0.048)
+		ui.place.TextSize = tall and 27 or 15
+		ui.place.Size = UDim2.new(1, 0, 0, tall and 28 or 17)
+		ui.mark.Position = UDim2.fromScale(0.5, bar)
+		ui.mark.Size = UDim2.new(0, 60, 0.915 - bar, 0)
+	end
 	local hot = t > LATCH and t < REVEAL
 	ui.mark.Visible = t < REVEAL
 	ui.line.BackgroundColor3 = hot and RED or GOLD
@@ -432,11 +458,12 @@ function Reel:words(t)
 	ui.flash.BackgroundTransparency = (still or t < REVEAL) and 1 or mix(0.25, 1, smooth(REVEAL, REVEAL + 0.22, t))
 	ui.card.Visible = t > REVEAL + 0.1 and t < Reel.Cut
 	local s = t - REVEAL - 0.1
-	local screen, wide = ui.gui.AbsoluteSize, ui.name.TextBounds.X / math.max(0.01, ui.scale.Scale)
+	local screen, wide = ui.stage.AbsoluteSize, ui.name.TextBounds.X / math.max(0.01, ui.scale.Scale)
 	self.wide = self.wide or (wide > 1 and wide) or nil
 	local fit = math.min(screen.Y * 0.36 / 126, screen.X * 0.88 / math.max(self.wide or 420, 330)) -- as big as the screen allows
 	ui.scale.Scale = fit * (still and 1 or 1 + 0.35 * math.max(0, 1 - s / 0.13) ^ 2 + 0.012 * math.max(0, s))
 	ui.place.TextTransparency = 1 - smooth(0.55, 0.9, s)
+	ui.place.TextStrokeTransparency = 1 - 0.6 * smooth(0.55, 0.9, s)
 end
 
 function Reel:step(t, camera)
