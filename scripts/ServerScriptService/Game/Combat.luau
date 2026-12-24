@@ -224,6 +224,43 @@ function Abilities.Wendigo(c)
 	end)
 end
 
+-- A first version, quindejason's to change: the chain takes the first one in front of him and drags them closer.
+-- What everybody sees and hears of it is in Client/Effects (On.Ability, On.Chain).
+function Abilities.Krampus(c)
+	local REACH, DRAG, MISS = 22, 12, 1.5
+	c.windup = true
+	task.delay(0.62, function()
+		if not (Combat.live and c.alive) or os.clock() < c.stunnedUntil then
+			c.windup = nil
+			return
+		end
+		local best, bestDistance
+		for _, s in Actors.survivors() do
+			local distance, dot = facing(c, s)
+			if not s.beingKilled and distance <= REACH and dot > 0.96 and clearView(c, s) and (not best or distance < bestDistance) then
+				best, bestDistance = s, distance
+			end
+		end
+		Effect:FireAllClients("Chain", c.char, best and best.char or nil)
+		if best then
+			local here, there = c.root.Position, best.root.Position
+			local way = Vector3.new(here.X - there.X, 0, here.Z - there.Z)
+			local spot = there + way.Unit * math.clamp(way.Magnitude - 5, 0, DRAG)
+			local floor = cast(Vector3.new(spot.X, math.max(here.Y, there.Y) + 2, spot.Z), Vector3.new(0, -24, 0))
+			spot = Vector3.new(spot.X, floor and floor.Position.Y + best.hum.HipHeight + best.root.Size.Y / 2 or there.Y, spot.Z)
+			task.wait(0.14)
+			best.root.Anchored = true
+			TweenService:Create(best.root, TweenInfo.new(0.42, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = CFrame.lookAt(spot, Vector3.new(here.X, spot.Y, here.Z)) }):Play()
+			task.wait(0.5)
+			if not best.beingKilled then
+				best.root.Anchored = false
+			end
+		end
+		task.wait(best and 0.2 or MISS - 0.62)
+		c.windup = nil
+	end)
+end
+
 function Combat.ability(c)
 	local now = os.clock()
 	if not canAct(c, now) or now < c.abilityAt then

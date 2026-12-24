@@ -57,7 +57,7 @@ Config.Stun = {
 	MinFlares = 3,
 }
 
-Config.Order = { "Chupacabra", "Mothman", "Bigfoot", "Yeti", "ElSilbon", "Wendigo" }
+Config.Order = { "Chupacabra", "Mothman", "Bigfoot", "Yeti", "ElSilbon", "Wendigo", "Krampus" }
 
 Config.Cryptids = {
 	Chupacabra = {
@@ -164,6 +164,27 @@ Config.Cryptids.Wendigo = {
 	Win = "Everyone ate. The train left before the tracks froze.",
 	Lose = "They counted the bowls in the morning. One too many.",
 	Film = 49.8,
+}
+
+-- Krampus. Speed, reach and ability are a first guess from plan/our-four, quindejason's to set. His scenario is a
+-- stand-in ("stay alive") until the parcels are built.
+Config.Cryptids.Krampus = {
+	Name = "Krampus",
+	Called = "Krampus",
+	Place = "Mountain village, Tyrol",
+	Year = 1987,
+	Speed = 17,
+	Scale = 1,
+	Reach = 9.6,
+	Wide = 1.9,
+	Camera = { Back = 15, Up = 2.2 },
+	Ability = { Name = "Chain", Cooldown = 15, Tip = "Throw it at somebody in front of you and drag them closer. All your bells stop first" },
+	Sense = "Stand still and your bells are silent. You look like one of the costumes.",
+	Case = "Seven costumes stand in the village. If you count eight, run.",
+	Note = "Krampus runs are a living custom that families love. The people in costume are friends. This one is ours.",
+	Win = "The bells rang in Saint Nicholas Day. Every door was open.",
+	Lose = "In the morning the boots were full. Nobody came to fetch them.",
+	Film = 0,
 }
 
 -- Film = how many seconds the shots in Client/Films take together.

@@ -16,6 +16,7 @@ local Kinds = {
 	Bigfoot = { rgb(255, 138, 48), 0.32, V3(0.25, 0, -0.96) },
 	Yeti = { rgb(150, 206, 255), 0.36, V3(0.25, 0, -0.96) },
 	Wendigo = { rgb(226, 236, 255), 0.17, V3(0.55, 0.05, -0.83) }, -- one tiny white point in each black hole
+	Krampus = { rgb(255, 84, 34), 0.2, V3(0.42, 0, -0.9) },
 }
 
 local function smooth(a, b, x)

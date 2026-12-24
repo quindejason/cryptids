@@ -19,6 +19,7 @@ local Beds = {
 	Yeti = { Wind = 1.15, Rumble = 0.34 },
 	ElSilbon = { WetNight = 0.55, Wind = 0.18, Drone = 0.18 },
 	Wendigo = { StillCold = 0.6, Wind = 0.12, Drone = 0.2 },
+	Krampus = { StillCold = 0.4, Wind = 0.1, Drone = 0.16 },
 }
 local Music = { Drone = true, Rumble = true, LobbyDrone = true, LobbyPiano = true }
 
@@ -31,14 +32,17 @@ local Far = {
 	Yeti = { { "EerieWind", 9, 22, 24, 70, 1 }, { "IceCrack", 20, 46, 30, 90, 0.7 }, { "Avalanche", 60, 130, 150, 190, 0.9 }, { "MetalRumble", 45, 100, 70, 140, 0.6 }, { "HouseCreak", 26, 60, 24, 50, 0.4 } },
 	ElSilbon = { { "Owl", 24, 60, 50, 110, 0.55 }, { "Rustle", 18, 44, 26, 55, 0.5 }, { "HouseCreak", 18, 42, 22, 50, 0.45 }, { "EerieWind", 26, 60, 30, 70, 0.6 } },
 	Wendigo = { { "Owl", 30, 70, 60, 120, 0.5 }, { "Wolf", 45, 100, 130, 190, 0.8 }, { "Twig", 16, 40, 28, 60, 0.6 }, { "IceCrack", 22, 50, 40, 100, 0.6 }, { "HouseCreak", 20, 46, 22, 50, 0.45 }, { "EerieWind", 30, 70, 40, 80, 0.5 } },
+	Krampus = { { "Owl", 34, 80, 60, 120, 0.45 }, { "HouseCreak", 16, 40, 22, 50, 0.5 }, { "BellsStep", 50, 120, 90, 150, 0.8, 3 }, { "IceCrack", 30, 70, 40, 100, 0.45 }, { "EerieWind", 30, 70, 40, 80, 0.45 } }, -- somebody else in costume, far off
 }
 -- Close behind you, when it is really nowhere near. Or is it?
 local Behind = {
 	Chupacabra = { "Rustle", "Twig", "Whisper" }, Mothman = { "Rustle", "Flap", "Whisper" },
 	Bigfoot = { "Twig", "Rustle", "Knock" }, Yeti = { "StepSnow", "IceCrack", "Whisper" },
 	ElSilbon = { "Rustle", "Bones", "Whisper" }, Wendigo = { "Twig", "StepSnow", "StepSnow", "IceCrack" }, -- never its call: that always tells the truth about where it is
+	Krampus = { "StepSnow", "HouseCreak", "Whisper", "StepSnow" }, -- never his bells
 }
 
+local Heard = { ElSilbon = 45, Wendigo = 45, Krampus = 60 } -- from how far you hear it breathe. The others: 90
 local place, nextAt, behindAt = nil, {}, 0
 local function far(where, eye)
 	if place ~= where then
@@ -126,7 +130,9 @@ local function tension(eye)
 		if monster then
 			voiceAt = now + rng:NextNumber(4, 8) + (survivor and (1 - near) * 7 or 3)
 			local id = State:GetAttribute("Cryptid")
-			Sounds.at(id .. "Idle", monster.PrimaryPart, survivor and 1 or 0.35, (id == "ElSilbon" or id == "Wendigo") and 45 or 90)
+			if monster:GetAttribute("Pose") ~= "Still" then -- Krampus, standing like a costume, makes no sound at all
+				Sounds.at(id .. "Idle", monster.PrimaryPart, survivor and 1 or 0.35, Heard[id] or 90)
+			end
 			if id == "ElSilbon" and survivor and now > whistleAt then
 				whistleAt = now + rng:NextNumber(16, 30)
 				require(game:GetService("ReplicatedStorage").Cinema.Whistle)(Sounds, d)

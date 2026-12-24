@@ -77,7 +77,7 @@ def ring(s, at, axis, r, thick, strip, sides=18, around=6, squash=1.0, arc=1.0, 
 def lathe(s, at, axis, profile, strip, sides=14, scale=None):
     """A turned piece: profile = [(distance along axis, radius), ...]."""
     axis = unit(axis)
-    s.tube([V(*at) + axis * t for t, _ in profile], [r for _, r in profile], strip, sides, scale=scale)
+    s.tube([V(*at) + axis * t for t, _ in profile], [r for _, r in profile], strip, sides, scale=scale, axis=axis)
 
 
 def picture(name, kind, one):

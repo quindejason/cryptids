@@ -40,8 +40,9 @@ class Shape:
             self.uv.append(t)
         self.count += len(pts)
 
-    def tube(self, pts, radii, strip, sides=8, caps=True, squash=1.0, side=None, scale=None, twist=0.0, lobes=None):
-        """A branch, a leg, a string. radii may be one number. lobes(angle, t) = extra thickness, for roots and buttresses."""
+    def tube(self, pts, radii, strip, sides=8, caps=True, squash=1.0, side=None, scale=None, twist=0.0, lobes=None, axis=None):
+        """A branch, a leg, a string. radii may be one number. lobes(angle, t) = extra thickness, for roots and buttresses.
+        axis = the way every ring looks, for turned pieces that also go back into themselves, such as a bucket."""
         P = np.asarray(pts, float)
         R = np.ones(len(P)) * radii
         long = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
@@ -50,7 +51,7 @@ class Shape:
         s = None
         ring, nrm = [], []
         for i in range(len(P)):
-            d = unit(P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)])
+            d = unit(P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]) if axis is None else unit(axis)
             if s is None:
                 s = unit(np.asarray(side, float) - d * np.dot(side, d)) if side is not None else frame(d)[0]
             s = unit(s - d * s.dot(d))
@@ -74,7 +75,7 @@ class Shape:
             for i, way in ((0, -1), (len(P) - 1, 1)):
                 if R[i] < 0.03:
                     continue
-                d = unit(P[-1] - P[-2]) if way > 0 else unit(P[0] - P[1])
+                d = unit(axis) * way if axis is not None else unit(P[-1] - P[-2]) if way > 0 else unit(P[0] - P[1])
                 r = ring[i * w:i * w + sides]
                 order = list(range(sides)) if way > 0 else list(range(sides))[::-1]
                 m = (v0 + v1) / 2

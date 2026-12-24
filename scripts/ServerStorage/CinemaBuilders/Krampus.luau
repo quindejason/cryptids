@@ -16,7 +16,7 @@ local Notes = require(script.Parent.AlpineKitNotes)
 local V3, CF, rgb, deg, dark, ease = Vector3.new, CFrame.new, Color3.fromRGB, K.deg, K.dark, K.ease
 local M = Enum.Material
 
-local WARM, GOLD, EMBER = rgb(255, 172, 84), rgb(236, 142, 52), rgb(255, 96, 32)
+local WARM, GOLD, EMBER = rgb(240, 136, 44), rgb(214, 104, 12), rgb(255, 96, 32) -- deep, because the night makes them paler
 local WOOD, STONE, IRON = rgb(66, 48, 36), rgb(84, 82, 80), rgb(30, 30, 33)
 local CORE = { Tower = rgb(176, 168, 154), Nave = rgb(176, 168, 154), Painted = rgb(176, 168, 154), Cabin = WOOD, Workshop = WOOD, Woodshed = WOOD }
 local TOP, LANE, MID, LOW = 26, 14, 2, -9 -- the four steps of the slope
@@ -83,6 +83,8 @@ return function(centre)
 	for _, z in { -14, 10, 34 } do
 		table.insert(pads, { 138, z, 6, 10, MID })
 	end
+	-- two flights of steps wherever a way climbs from one terrace to the next: x, z, the ground at the foot
+	local STAIRS = { { -60, -86, LANE }, { 40, -86, LANE }, { 60, -33, MID }, { -46, -33, MID }, { 60, 45.5, LOW - 1 }, { -46, 45.5, LOW - 1 } }
 	local function height(x, z)
 		local bend = 5 * math.noise(x / 70, 2.2) -- the edges of the terraces are not quite straight
 		local y = TOP
@@ -101,10 +103,27 @@ return function(centre)
 		y += (-0.25 + 0.5 * ease(-1, 2.5, s)) * ease(7, 3, s) -- trodden down, with a soft bank on both sides
 		local d, t = run(x, z)
 		if d < 20 then
-			y += (runY(t) + 1.5 * ease(4.5, 9, d) - y) * ease(20, 9, d) * ease(0, 0.03, t + 0.01)
+			y += (runY(t) + 2.3 * ease(4.5, 9, d) - y) * ease(20, 9, d) * ease(0, 0.03, t + 0.01)
 		end
 		local edge = math.max(math.abs(x), math.abs(z)) + math.noise(x / 24, z / 24, 1) * 9
 		y += 11 * ease(158, 206, edge) * ease(4, 16, K.toLine(x, z, -120, 156, -220, 158))
+		for _, s in STAIRS do -- the ground stays under the steps
+			local dx, dz = math.abs(x - s[1]), z - s[2]
+			if dx < 9 and math.abs(dz) < 17 then
+				local up = math.clamp((12.7 - dz) / 11, 0, 1) * 6 + math.clamp((-1.7 - dz) / 11, 0, 1) * 6
+				y += (s[3] + up - 1.1 * ease(14.5, 12, math.abs(dz)) - y) * ease(9, 5.5, dx) * ease(17, 13, math.abs(dz))
+			end
+		end
+		for _, h in HOUSES do -- no snow on their floors
+			local a = math.rad(h[4])
+			local c, k = math.abs(math.cos(a)), math.abs(math.sin(a))
+			local far = K.toBox(x, z, h[2], h[3], c * h[6] + k * h[7] - 2.4, k * h[6] + c * h[7] - 2.4)
+			y = math.min(y, h[5] - 2.4 + 2.2 * ease(0, 2.6, far) + 40 * ease(2.6, 3, far))
+		end
+		for _, r in { { TOWER[1], TOWER[2], 6, 7 }, { NAVE[1], NAVE[2], 11.6, 19 } } do
+			local far = K.toBox(x, z, r[1], r[2], r[3], r[4])
+			y = math.min(y, TOP - 1.8 + 2.2 * ease(0, 2.6, far) + 40 * ease(2.6, 3, far))
+		end
 		return math.min(y, 38)
 	end
 	b:terrain(height, function(x, z, y)
@@ -113,9 +132,9 @@ return function(centre)
 			return M.Glacier
 		end
 		local s = way(x, z) + math.noise(x / 9, z / 9, 3) * 2.6
-		if s < 0.6 then
-			return math.noise(x / 13, z / 13, 6) > -0.05 and M.Cobblestone or M.Ground
-		elseif s < 2.2 then
+		if s < 0.2 then
+			return math.noise(x / 13, z / 13, 6) > -0.22 and M.Cobblestone or M.Ground
+		elseif s < 1.6 and math.noise(x / 8, z / 8, 2) > 0.12 then
 			return M.Ground
 		end
 		return M.Snow
@@ -135,7 +154,7 @@ return function(centre)
 		return p
 	end
 	-- Lays a piece down with everything that goes with it. Returns the marks: door, lamp, sign, flame ...
-	-- o = { s = size, lit = share of the windows with a light, off = no flames, loose = nothing to bump into, core = colour inside the walls }
+	-- o = { s = size, lit = share of the windows with a light, off = no flames, open = you can go in, loose = nothing to bump into, core = colour inside the walls }
 	local function set(name, cf, o)
 		o = o or {}
 		local s = o.s or 1
@@ -154,8 +173,8 @@ return function(centre)
 			elseif kind == "slope" then
 				b:block(size, at * deg(-turn))
 			elseif kind == "glow" then
-				local lit = b.rng:NextNumber() < (o.lit or 0.6)
-				local p = b:bit(size, at, lit and GOLD:Lerp(WARM, b:r(0, 0.5)) or rgb(16, 20, 28), lit and M.Neon or M.Glass, { Name = "Window", CastShadow = false, Reflectance = lit and 0 or 0.12 })
+				local lit, open = b.rng:NextNumber() < (o.lit or 0.6), o.open and n[3] < 11 -- open: people can stand behind this one
+				local p = b:bit(size, at, lit and GOLD:Lerp(WARM, b:r(0, 0.5)) or rgb(16, 20, 28), lit and not open and M.Neon or M.Glass, { Name = "Window", CastShadow = false, Transparency = open and 0.45 or 0, Reflectance = lit and 0 or 0.12 })
 				if lit then
 					local out = size.X < size.Z and V3(math.sign(n[2]), 0, 0) or V3(0, 0, math.sign(n[4]))
 					local face = out.X > 0 and "Right" or out.X < 0 and "Left" or out.Z > 0 and "Back" or "Front"
@@ -196,8 +215,8 @@ return function(centre)
 		has("Barrel", cf, s)
 		b:block(V3(2.3, 3, 2.3) * (s or 1), cf * CF(0, 1.5 * (s or 1), 0))
 	end
-	local function drift(x, z, s, y)
-		has(b:pick({ "Drift1", "Drift2" }), b:at(x, z, b:r(0, 360), -0.15), V3(s, y or b:r(0.7, 1.2), s), { shadow = false })
+	local function drift(x, z, s, y, lift)
+		has(b:pick({ "Drift1", "Drift2" }), b:at(x, z, b:r(0, 360), lift or -0.45), V3(s, y or b:r(0.7, 1.2), s), { shadow = false })
 	end
 	local function lamp(x, z, yaw, range)
 		b:clear(x, z, 2.5)
@@ -235,7 +254,7 @@ return function(centre)
 		b:clear(h[2], h[3], math.max(h[6], h[7]) + 4)
 		table.insert(b.rooms, { cf * CF(0, 0.1, 0), V3(h[6] * 2 - 1.2, 11.5, h[7] * 2 - 1.2) })
 		b:group(name .. i, function()
-			local m = set(name, cf, { lit = sign and 0.72 or 0.9 })
+			local m = set(name, cf, { lit = sign and 0.6 or 0.9, open = not sign })
 			if sign then
 				waiting += 1
 				home[waiting] = cf
@@ -266,9 +285,6 @@ return function(centre)
 		end
 		set("WorkBench", shop * CF(6, 0, 10.2), {})
 		set("TileStove", shop * CF(-13, 0, 8.6) * deg(0, 90), {})
-		for i = 0, 5 do -- masks without a suit, on the back wall, above the bench
-			b:bit(V3(1.4, 1.9, 0.5), shop * CF(12 - i * 2.6, 9.4, 11.7), rgb(108, 78, 50), M.Wood, { Transparency = 1 })
-		end
 		local l = b:flame(shop * CF(4, 10.4, -4), 26, 1.5, 1)
 		l.PointLight.Shadows = true
 		has("Lantern", shop * CF(4, 10, -4))
@@ -327,20 +343,31 @@ return function(centre)
 		set("Nave", nave)
 		doorLeaf(t.door[1], -105)
 		for i, at in t.clock do
-			local face = b:bit(V3(0.12, 10, 10), at * deg(0, 90), rgb(255, 214, 150), M.Neon, { Shape = Enum.PartType.Cylinder, Name = "Clock", CastShadow = false, Transparency = 0.1 })
-			K.put("SurfaceLight", { Face = Enum.NormalId.Right, Color = rgb(255, 206, 140), Range = 36, Brightness = 1.6, Angle = 110 }, face)
+			local face = b:bit(V3(0.12, 10, 10), at * deg(0, 90), rgb(206, 138, 70), M.Neon, { Shape = Enum.PartType.Cylinder, Name = "Clock", CastShadow = false, Transparency = 0.1 })
+			K.put("SurfaceLight", { Face = Enum.NormalId.Right, Color = rgb(255, 206, 140), Range = 36, Brightness = 1.5, Angle = 110 }, face)
 			for name, v in { ClockHour = { 2.6, 0.42, -30 }, ClockMinute = { 4.0, 0.28, 0 } } do -- eleven o'clock
-				local turn = at * CF(0, 0, -0.34) * deg(0, 0, -v[3])
+				local turn = at * CF(0, 0, -0.34) * deg(0, 0, v[3])
 				local p = b:prop(name .. i, V3(v[2], v[1] + 0.8, 0.12), turn * CF(0, v[1] / 2 - 0.4, 0), rgb(18, 16, 16), M.Metal, { CanCollide = false, CanQuery = false, CastShadow = false })
 				p.PivotOffset = CF(0, -(v[1] / 2 - 0.4), 0)
 			end
 		end
 		-- the bell, and the rope that comes down through the ceiling
-		if b:has("Bell") then
-			has("Bell", tower * CF(0, 52.4, 0), 4.6 / b:has("Bell"):GetAttribute("Tall"))
-		end
 		b:part(V3(13, 0.8, 0.8), tower * CF(0, 57.4, 0), WOOD, M.Wood)
-		b:prop("Bell", V3(3, 4, 3), tower * CF(0, 54.6, 0), IRON, M.Metal, { Transparency = 1, CanCollide = false })
+		local kit = b:has("ChurchBell")
+		if kit then
+			local bell = kit.Solid:Clone()
+			bell.Size *= 1.35
+			bell.CFrame, bell.PivotOffset = tower * CF(bell:GetAttribute("At") * 1.35) + V3(0, 57, 0), CF(bell:GetAttribute("At") * -1.35)
+			bell.Name, bell.Parent = "Bell", b.props
+		end
+		if b:has("ChainLink") then -- the chain he throws is drawn by Client/Effects
+			local cinema = game:GetService("ReplicatedStorage").Cinema
+			if cinema:FindFirstChild("ChainLink") then
+				cinema.ChainLink:Destroy()
+			end
+			local link = b:has("ChainLink").Solid:Clone()
+			link.Name, link.Parent = "ChainLink", cinema
+		end
 		b:prop("BellRope", V3(0.34, 11.2, 0.34), tower * CF(0, 9.2, 0.5), rgb(150, 122, 84), M.Fabric, { CanCollide = false })
 		b:bit(V3(0.6, 1.2, 0.6), tower * CF(0, 4.2, 0.5), rgb(132, 34, 30), M.Fabric)
 		has("Lantern", tower * CF(5.6, 0.1, 4.6))
@@ -407,12 +434,10 @@ return function(centre)
 		line("Fence", 30, 140, 62, 144, onWay)
 	end)
 	b:group("Steps", function() -- two flights wherever a way climbs from one terrace to the next
-		for _, p in { { -60, -86 }, { 40, -86 }, { 60, -33 }, { -46, -33 }, { 60, 45 }, { -46, 45 } } do
-			for i = -1, 1, 2 do
-				local z = p[2] + i * 7.2
-				local low = (b:y(p[1], z + 5.5) + b:y(p[1], z - 5.5)) / 2 - 2.86
-				set("Steps", b:cf(p[1], low, z, 180), {})
-			end
+		for _, p in STAIRS do
+			set("Steps", b:cf(p[1], p[3] + 0.1, p[2] + 7.2, 180), {})
+			set("Steps", b:cf(p[1], p[3] + 6.1, p[2] - 7.2, 180), {})
+			b:part(V3(9, 1, 3.6), b:cf(p[1], p[3] + 5.6, p[2]), STONE, M.Cobblestone)
 			b:clear(p[1], p[2], 15)
 		end
 	end)
@@ -424,6 +449,7 @@ return function(centre)
 		local tall = 40 -- the village's fir, with candles that are bulbs
 		local base = b:at(MIDDLE[1], MIDDLE[2])
 		b:model("Spruce1", base * CF(0, -0.4, 0), tall)
+		b:model("Spruce1", base * CF(0, -0.6, 0) * deg(0, 37), tall * 0.95)
 		b:block(V3(2, 14, 2), base * CF(0, 7, 0))
 		for i = 0, 9 do
 			local a = i / 10 * math.pi * 2
@@ -507,7 +533,7 @@ return function(centre)
 	b:group("Garlands", function()
 		local function across(x0, z0, y0, x1, z1, y1, sag, star)
 			local p, q = b:cf(x0, y0, z0).Position, b:cf(x1, y1, z1).Position
-			b:bulbs(p, q, sag, { rgb(255, 196, 116), rgb(255, 176, 90) }, 1.7, 7, 15)
+			b:bulbs(p, q, sag, { rgb(236, 150, 66), rgb(232, 126, 44) }, 1.7, 7, 15)
 			if star then
 				local m = (p + q) / 2 - V3(0, sag + 4.4, 0)
 				b:piece("BigStar", CFrame.lookAt(m, m + V3(p.Z - q.Z, 0, q.X - p.X)), ONE)
@@ -540,7 +566,7 @@ return function(centre)
 			local dx, dz = (RUN[k + 1][1] - RUN[k][1]) / lengths[k], (RUN[k + 1][2] - RUN[k][2]) / lengths[k]
 			b:clear(x, z, 11)
 			for e = -1, 1, 2 do
-				drift(x - dz * e * 7.6, z + dx * e * 7.6, 1.15, 1.3)
+				drift(x - dz * e * 8, z + dx * e * 8, 1.15, 1.5, -1)
 			end
 			if i % 3 == 1 then
 				local p = b:prop("SledgeRun" .. (i + 2) // 3, ONE, b:at(x, z, 0, 1), WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false })
@@ -651,5 +677,11 @@ return function(centre)
 	b:spread("Items", { { 58, -122 }, { 74, -134 }, { 96, -54 }, { 90, -66 }, { 80, 96 }, { 88, 120 }, { -60, -138 }, { -54, -154 }, { -60, -118 }, { 128, -10 }, { 128, 30 }, { -92, -6 }, { 0, -20 }, { 24, -26 }, { -88, 104 }, { 30, 150 }, { 128, 84 }, { -120, -80 } })
 	b:spread("Flares", { { 20, -108 }, { 96, -112 }, { -100, -84 }, { -24, -72 }, { 110, -66 }, { 6, 26 }, { -90, 22 }, { 104, 12 }, { 42, 56 }, { -24, 80 }, { 44, 100 }, { -84, 148 }, { 46, 146 }, { 142, 60 } })
 	b:cameras({ { 8, 8, 60, 8, 10, 100 }, { 60, 6, 70, 60, 14, -30 }, { -46, 5, -44, -60, 30, -118 }, { 40, 6, -98, 66, 6, -112 }, { -20, 14, 138, 30, 6, 90 }, { 100, 40, 160, -20, 0, -20 } })
+	for _, d in b.map:GetDescendants() do -- a dark night with small warm places in it
+		if d:IsA("Light") then
+			d.Brightness *= 0.75
+			d.Color = d.Color:Lerp(rgb(255, 138, 56), 0.5)
+		end
+	end
 	return b:finish()
 end

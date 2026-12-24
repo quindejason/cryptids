@@ -23,13 +23,15 @@ def note(name, kind, at, size, roll=0.0):
         NOTES[name].append(row)
 
 
-def quad(s, p, u, v, n, strip, scale, u0=0.0, w0=0.0):
+def quad(s, p, u, v, n, strip, scale, u0=0.0, w0=0.0, pad=.0012, flip=False):
     """A flat piece from p along u and v. w0 = where in the row it starts, in studs."""
     p, u, v, n = (np.asarray(k, float) for k in (p, u, v, n))
     lu, lv = np.linalg.norm(u), np.linalg.norm(v)
-    a, b = strip[0] + .0012, strip[1] - .0012
+    a, b = strip[0] + pad, strip[1] - pad
     tall = (b - a) * scale
     y0, y1 = a + w0 / tall * (b - a), a + min(w0 + lv, tall) / tall * (b - a)
+    if flip:
+        y0, y1 = a + b - y0, a + b - y1
     pts = [p, p + u, p + u + v, p + v]
     uv = [(u0 / scale, y1), ((u0 + lu) / scale, y1), ((u0 + lu) / scale, y0), (u0 / scale, y0)]
     o = (0, 1, 2, 3) if np.dot(np.cross(u, v), n) > 0 else (3, 2, 1, 0)
@@ -42,7 +44,8 @@ def cover(s, a, b, z0, z1, holes, strip, n, scale=20.0, top=None):
     a, b, n = V(a[0], a[1], 0), V(b[0], b[1], 0), unit(V(n[0], n[1], 0))
     long = np.linalg.norm(b - a)
     d = (b - a) / long
-    row = (strip[1] - strip[0] - .0024) * scale
+    pad = .0012 if strip is TIMBER or strip is WOOD else .008   # stone and plaster are mirrored from row to row, so that no seam shows
+    row = (strip[1] - strip[0] - 2 * pad) * scale
     cuts = sorted({0.0, float(long)} | {float(k) for h in holes for k in (h[0], h[0] + h[1]) if 0 < k < long} | ({long / 2} if top else set()))
     if top:                                             # a gable is cut into narrow pieces, each with a sloping top
         cuts = sorted(set(cuts) | {long * i / 16 for i in range(17)})
@@ -54,7 +57,7 @@ def cover(s, a, b, z0, z1, holes, strip, n, scale=20.0, top=None):
             while z < min(lo, end) - 1e-6:
                 k = math.floor(z / row + 1e-6) * row
                 e = min(k + row, lo, end)
-                quad(s, a + d * x0 + V(0, 0, z), d * (x1 - x0), V(0, 0, e - z), n, strip, scale, x0, row - (e - k))
+                quad(s, a + d * x0 + V(0, 0, z), d * (x1 - x0), V(0, 0, e - z), n, strip, scale, x0, row - (e - k), pad, pad > .002 and round(k / row) % 2 == 1)
                 z = e
             z = max(z, hi)
         if top and abs(top(x0) - top(x1)) > 1e-6:       # the triangle on top

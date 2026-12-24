@@ -167,7 +167,7 @@ def Tower():                                 # 17 x 17. The clock's middle is 45
                 s.box((2.9, .9, .14), t @ V(x, -8.1, 52.5 + i) , WOOD, t @ X(38))
             s.slab([(-1.45, 6), (1.45, 6), (1.45, 5.2), (.9, 5.75), (0, 5.95), (-.9, 5.75), (-1.45, 5.2)], .5, t @ V(x, -8.4, 52), STONE, t, scale=12)
         # the clock: a stone ring, strokes for the hours
-        lathe(s, t @ V(0, -8.45, 45), t @ V(0, -1, 0), [(0, 5.9), (.5, 5.9), (.6, 5.5), (.35, 5.05), (.1, 5.0)], STONE, 32)
+        ring(s, t @ V(0, -8.6, 45), t @ V(0, 1, 0), 5.4, .5, STONE, 36, 8)
         for i in range(12):
             a = math.radians(i * 30)
             s.box((.5 if i % 3 else .75, .16, 1.0 if i % 3 else 1.5), t @ V(4.05 * math.sin(a), -8.85, 45 + 4.05 * math.cos(a)), IRON, t @ Y(i * 30))
@@ -783,6 +783,29 @@ def Mugs():                                  # beer on an inn's table
         lathe(s, (x, y, 0), (0, 0, 1), [(0, .34), (.08, .36), (.85, .32), (.9, .34), (.9, .27), (.7, .26)], STONE if a < 200 else BRASS, 10)
         d = Z(a) @ V(1, 0, 0)
         s.tube([V(x, y, .75) + d * .3, V(x, y, .7) + d * .6, V(x, y, .25) + d * .58, V(x, y, .2) + d * .32], .05, STONE, 5)
+    return [s]
+
+
+@prop
+def ChurchBell():                            # 3.3 high. Its yoke is at z = 0, so that it swings from there
+    s = Shape("ChurchBell_Solid", 5)
+    lathe(s, (0, 0, -.45), (0, 0, -1), [(0, .5), (.12, .78), (.7, .86), (1.5, 1.02), (2.1, 1.3), (2.6, 1.72), (2.85, 1.78), (2.8, 1.6), (2.2, 1.12), (1.2, .85)], BRASS, 28)
+    for z in (-.95, -2.35):
+        ring(s, (0, 0, z), (0, 0, 1), .9 if z > -1 else 1.28, .05, BRASS, 28, 5)
+    s.box((3.4, .5, .55), (0, 0, -.12), TIMBER)
+    s.tube([(0, 0, -.4), (0, .1, -3.0)], .09, IRON, 6)
+    s.tube([(0, .1, -2.85), (0, .11, -3.3)], .24, IRON, 8)
+    return [s]
+
+
+@prop
+def ChainLink():                             # one link of the chain Krampus throws. 1.1 long, lies along x
+    s = Shape("ChainLink_Solid", 6)
+    P = []
+    for i in range(17):
+        a = 2 * math.pi * i / 16
+        P.append((math.cos(a) * .2 + (.3 if math.cos(a) > 0 else -.3), 0, math.sin(a) * .24))
+    s.tube(P, .075, IRON, 6)
     return [s]
 
 

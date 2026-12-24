@@ -20,6 +20,7 @@ local Weight = {
 	Yeti = { "StepHeavy", 0.8, 135, 0.78, 0.18 },
 	ElSilbon = { "StepDirt", 0.28, 40, 0.8, 0 }, -- bare feet on mud: you hardly hear him
 	Wendigo = { "StepSnow", 0.5, 60, 0.72, 0 }, -- light for its size, and slow: it is starving
+	Krampus = { "StepHeavy", 0.45, 100, 1.05, 0.08, hoof = "StepHoof", bells = "BellsStep" }, -- clack, thud, clack, thud. His right foot is a hoof
 }
 local walkers = {}
 local down = RaycastParams.new()
@@ -67,7 +68,10 @@ function Bodies.onStep(char, foot, position, speed)
 	local force = math.clamp(0.3 + speed / 24, 0.3, 1) * (foot.hand and 0.6 or 1) * (mine and 0.3 or 1)
 	local _, name, pitch = under(position + Vector3.new(0, 0.8, 0), 2.2)
 	pitch *= math.random(93, 107) / 100
-	Sounds.at(weight[1], root, weight[2] * force, weight[3], weight[4] * pitch)
+	Sounds.at(foot.side == 1 and weight.hoof or weight[1], root, weight[2] * force, weight[3], weight[4] * pitch)
+	if weight.bells then -- they swing with every step. When he stands still there is nothing to hear
+		Sounds.at(weight.bells, root, (0.35 + 0.65 * force) * (mine and 0.5 or 1), 110, math.random(96, 104) / 100)
+	end
 	Sounds.at(name, root, 0.6 * force, 90, (weight[5] > 0 and 0.72 or 0.86) * pitch)
 	if name == "StepWood" and math.random() < 0.2 then
 		Sounds.at("FloorCreak", root, 0.8 * force, 60, 0.8)

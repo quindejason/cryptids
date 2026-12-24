@@ -81,8 +81,17 @@ local function victimOf(char)
 	return nil
 end
 
+-- Krampus, when he hasn't moved for a moment, stands like one of the costumes in the village.
+local Freezes = { Krampus = 1.1 }
+
 local function stepMonster(char, list, dt)
 	local m = monsters[char] or monsterFor(char)
+	if Freezes[m.id] and char:GetAttribute("Role") then
+		local at = m.root.Position
+		m.stillFor = m.stoodAt and (at - m.stoodAt).Magnitude < 0.8 * dt and (m.stillFor or 0) + dt or 0
+		m.stoodAt = at
+		char:SetAttribute("Pose", m.stillFor > Freezes[m.id] and "Still" or nil)
+	end
 	if list and m.others ~= #list then -- feet stand on the ground, not on people
 		m.others = #list
 		m.params.FilterDescendantsInstances = list

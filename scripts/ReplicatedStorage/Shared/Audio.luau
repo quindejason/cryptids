@@ -105,6 +105,19 @@ return {
 	WendigoCall = { { 105284244257223, 1.00, 0.02 }, { 136704067523589, 1.00, 0.05 } }, -- a friend. It isn't
 	WendigoIdle = { { 88317083119429, 1.00, 0.20 } },
 	WendigoRoar = { { 92743549824135, 1.00, 0.15 } }, -- its own voice
+	-- Krampus and his village. Made by us (art/source/krampus/sounds.py)
+	BellsStep = { { 138170842081935, 1.00, 0.00 }, { 75841175380498, 1.25, 0.00 } }, -- one step of his
+	BellsStop = { { 133396530162698, 1.00, 0.00 } }, -- he comes closer, and at 4.4 s there is nothing
+	BellsWalk = { { 119043168473231, 1.00, 0.00 } },
+	ChainHit = { { 113619702790718, 1.00, 0.00, 0.05 } },
+	ChainWhirl = { { 116875867002585, 1.00, 0.45 } },
+	KrampusAttack = { { 71876161408153, 1.00, 0.05, 0.60 } },
+	KrampusBreath = { { 136005967388864, 1.00, 0.10 } },
+	KrampusIdle = { { 89031639675819, 1.00, 0.10 } },
+	KrampusRoar = { { 98912752577633, 1.00, 0.02, 0.75 } },
+	MusicBox = { { 105754710057987, 1.00, 0.05 } },
+	NaughtyList = { { 101877548940792, 1.00, 0.03, 0.32 } },
+	StepHoof = { { 86207700839410, 1.60, 0.00 } },
 	-- Loops
 	BulbBuzz = { { 9116270244, 5.02, 0.00 } },
 	Chase = { { 9042674975, 0.70, 0.00 } },

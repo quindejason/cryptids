@@ -33,5 +33,6 @@ for i, name in cells do
 end
 Art.Cells.ElSilbon = Art.Cells.Run -- until his whistle has an icon of its own
 Art.Cells.Wendigo = Art.Cells.Person -- until its call has an icon of its own
+Art.Cells.Krampus = Art.Cells.Attack -- until his chain has an icon of its own
 
 return Art

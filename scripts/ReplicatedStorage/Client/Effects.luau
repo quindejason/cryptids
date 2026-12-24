@@ -66,6 +66,7 @@ local Blows = {
 	Yeti = { { 0.27, "BodyFall", 0.6, 1.2 }, { 1.78, "Flesh", 1.2, 0.8 }, { 1.8, "Bones", 1, 0.9 } },
 	ElSilbon = { { 0.28, "BodyFall", 0.5, 1.4 }, { 1.86, "Bones", 1.2, 0.85 } }, -- and one more bone in the sack
 	Wendigo = { { 0.27, "BodyFall", 0.5, 1.3 }, { 0.8, "StepSnow", 0.9, 0.6 }, { 1.78, "Bones", 1, 1 }, { 1.84, "BodyFall", 0.7, 0.9 } },
+	Krampus = { { 0.06, "ChainHit", 1, 1 }, { 0.3, "BodyFall", 0.5, 1.3 }, { 1.42, "LogDrop", 0.7, 1.3 }, { 1.86, "Bell", 1, 1.5 } }, -- into the basket, and one bell
 }
 
 function On.KillStart(monster, victim)
@@ -74,6 +75,8 @@ function On.KillStart(monster, victim)
 		if voice("") == "ElSilbon" then -- he whistles in your face, and at the end you only see his lips move
 			local last = Sounds.hit("SilbonSoft", 0.7, { at = rootOf(monster), range = 80, speed = 1.7 })
 			task.delay(1.15, Sounds.fade, last, 0.15)
+		elseif voice("") == "Krampus" then -- he looks you in the face, and shakes his head
+			task.delay(0.25, Sounds.at, "KrampusBreath", rootOf(monster), 1.1, 70)
 		else
 			Sounds.at(voice("Roar"), rootOf(monster), 0.8, 150)
 		end
@@ -180,7 +183,75 @@ function On.Slam(position)
 end
 
 local Whistle = require(game:GetService("ReplicatedStorage"):WaitForChild("Cinema"):WaitForChild("Whistle"))
-local Move = { Chupacabra = "Pounce", Mothman = "Glide", Bigfoot = "Slam", Yeti = "Roar", ElSilbon = "Whistle", Wendigo = "Call" }
+local Move = { Chupacabra = "Pounce", Mothman = "Glide", Bigfoot = "Slam", Yeti = "Roar", ElSilbon = "Whistle", Wendigo = "Call", Krampus = "Chain" }
+
+-- Krampus throws his chain. It flies out, finds somebody or doesn't, and comes back link by link.
+local Link = nil
+function On.Chain(monster, victim)
+	local from, target = rootOf(monster), rootOf(victim)
+	Link = Link or ReplicatedStorage.Cinema:FindFirstChild("ChainLink")
+	if not from or not Link then
+		return
+	end
+	local hand
+	for _, d in monster:GetDescendants() do
+		if d:IsA("Bone") and d.Name == "LeftHand" then
+			hand = d
+		end
+	end
+	local links, start, far, sounded = {}, os.clock(), 22, false
+	local solid = RaycastParams.new()
+	solid.FilterType, solid.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, Bodies.crowd()
+	local hit = workspace:Raycast(from.Position, from.CFrame.LookVector * far, solid)
+	local wall = hit and hit.Distance or far
+	repeat
+		local t = os.clock() - start
+		local a = hand and hand.TransformedWorldCFrame.Position or (from.CFrame * CFrame.new(-1.6, 1.4, -1.6)).Position
+		if mine(monster) then
+			a = (workspace.CurrentCamera.CFrame * CFrame.new(-1.5, -0.9, -2.4)).Position
+		end
+		local reach = target and target.Position - a or from.CFrame.LookVector * wall
+		local out = math.clamp(t / 0.14, 0, 1) -- how much of it is out
+		if not target then
+			out *= 1 - math.clamp((t - 0.3) / 0.45, 0, 1) ^ 2
+		elseif t > 0.7 then
+			out *= 1 - math.clamp((t - 0.7) / 0.2, 0, 1)
+		end
+		if out >= 1 and not sounded then
+			sounded = true
+			Sounds.at("ChainHit", a + reach, target and 1.2 or 0.7, 130)
+			if mine(victim) then
+				Eyes.shake = math.max(Eyes.shake, 1)
+			end
+		end
+		local long = reach.Magnitude * out
+		local count = math.floor(long / 0.86)
+		local slack = target and 0.25 or 0.9
+		for i = 1, math.max(count, #links) do
+			if i > count then
+				if links[i] then
+					links[i].Transparency = 1
+				end
+				continue
+			end
+			local p = links[i]
+			if not p then
+				p = Link:Clone()
+				p.CastShadow, p.Parent = false, workspace
+				links[i] = p
+				Debris:AddItem(p, 3)
+			end
+			local k = (i - 0.5) / count
+			local sag = Vector3.new(0, -slack * 4 * k * (1 - k) + 0.12 * math.sin(k * 26 - t * 40) * (1 - k), 0)
+			p.Transparency = 0
+			p.CFrame = CFrame.lookAlong(a + reach.Unit * (k * long) + sag, reach.Unit) * CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(i % 2 * math.pi / 2, 0, 0)
+		end
+		task.wait()
+	until t > 0.95 or not (from.Parent and (not target or target.Parent))
+	for _, p in links do
+		p:Destroy()
+	end
+end
 
 function On.Ability(monster, id)
 	if not rootOf(monster) then
@@ -193,6 +264,10 @@ function On.Ability(monster, id)
 	end
 	if id == "Wendigo" then -- what you hear is a friend
 		task.delay(0.5, Sounds.at, "WendigoCall", rootOf(monster), 1.2, 260)
+		return
+	end
+	if id == "Krampus" then -- every bell stops, and then you hear the chain
+		Sounds.at("ChainWhirl", rootOf(monster), 1.2, 120)
 		return
 	end
 	Sounds.at(id .. "Roar", rootOf(monster), 1.2, 230)
@@ -210,12 +285,12 @@ function On.Bell(rope)
 	local map = View.map()
 	local bell = map and map.Props:FindFirstChild("Bell")
 	if bell then
-		local rest = bell.CFrame
+		local rest = bell:GetPivot()
 		for i = 1, 60 do
-			bell.CFrame = rest * CFrame.Angles(0, 0, math.sin(i * 0.28) * 0.35 * (1 - i / 60))
+			bell:PivotTo(rest * CFrame.Angles(0, 0, math.sin(i * 0.28) * 0.35 * (1 - i / 60)))
 			task.wait()
 		end
-		bell.CFrame = rest
+		bell:PivotTo(rest)
 	end
 end
 
