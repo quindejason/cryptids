@@ -5,7 +5,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
 import kit, spec, body
 from sculpt import fbm, noise, ridged, Along
-from project import Sheet, Canvas, cover, tone, blur, fill
+from project import Sheet, Canvas, cover, tone
+from fur import draw
 
 
 def S(a, b, x):
@@ -122,58 +123,9 @@ def run(out, sheet):
     print("done %.1fs" % (time.time() - t0))
 
 
-# ---------------------------------------------------------------- fur: eight tufts side by side, root at the top. The last four have frost on them
-def fur(out, W=1024, Hh=512, k=2):
-    g = np.random.default_rng(7)
-    w, h = W * k, Hh * k
-    col, al = np.zeros((h, w, 3), np.float32), np.zeros((h, w), np.float32)
-    cw = w // 8
-    for q in range(8):
-        frost = q >= 4
-        locks = [(g.uniform(.18, .82), g.uniform(.55, .98), g.uniform(-.10, .10)) for _ in range(5 + q % 2)]          # each lock: where it points, how long, its curl
-        locks[0] = (g.uniform(.42, .58), .985, locks[0][2])
-        hairs = []
-        for j, (b0, l0, curl) in enumerate(locks):
-            for _ in range(15):
-                a = np.clip(.5 + (b0 - .5) * .55 + g.normal(0, .085), .18, .82)
-                hairs.append((a, np.clip(b0 + g.normal(0, .016), .04, .96), l0 * (1 - abs(g.normal(0, .10))), curl + g.normal(0, .012), g.uniform(1.3, 2.7)))
-        for _ in range(16):                                                    # strays
-            a = g.uniform(.24, .76)
-            hairs.append((a, np.clip(a + g.normal(0, .20), .03, .97), g.uniform(.30, .92), g.normal(0, .06), g.uniform(.9, 1.5)))
-        for a, b, ln, curl, thick in [hairs[i] for i in g.permutation(len(hairs))]:
-            ph, tone_ = g.uniform(0, 6), g.uniform(.55, 1.35)
-            root, tip = np.array([.115, .096, .083]), np.array([.350, .300, .258])
-            spots = g.uniform(8, 26), g.uniform(0, 6)
-            for y in range(int(ln * h)):
-                t = y / h / ln
-                x0 = (a + (b - a) * t ** 1.25 + curl * np.sin(t * np.pi) + .010 * np.sin(t * 9 + ph) * t) * cw + q * cw
-                r = (thick * (1 - t) ** .6 + .28) * k / 2
-                X = np.arange(max(int(x0 - r - 1), q * cw), min(int(x0 + r + 1), (q + 1) * cw - 1) + 1)
-                if not len(X):
-                    continue
-                cv = np.clip(r + .5 - np.abs(X + .5 - x0), 0, 1)
-                s = 1 - .45 * ((X + .5 - x0) / (r + .5)) ** 2
-                c = (root + (tip - root) * t ** .9) * tone_
-                if frost:
-                    f = np.clip((t - .30) / .55, 0, 1) ** 1.2 * np.clip(.5 + .8 * np.sin(t * spots[0] + spots[1]), 0, 1) * .85
-                    c = c * (1 - f) + np.array([.80, .81, .82]) * f * (.75 + .25 * tone_)
-                col[y, X] = col[y, X] * (1 - cv[:, None]) + (c * s[:, None]) * cv[:, None]
-                al[y, X] = np.maximum(al[y, X], cv)
-    al[-3 * k:] = 0
-    down = lambda a: a.reshape(Hh, k, W, k, -1).mean((1, 3))
-    A = down(al)[..., 0]
-    c = down(col * al[..., None]) / np.maximum(A, 1e-3)[..., None]
-    c = fill(c, A > .35)
-    kit.save(out + "/Fur_color.png", np.concatenate([np.clip(c, 0, 1), np.clip(A * 1.35, 0, 1)[..., None]], 2))
-    lum = blur(c.mean(2), 1)
-    gx = np.zeros_like(lum)
-    gx[:, 1:-1] = lum[:, 2:] - lum[:, :-2]
-    n = np.stack([-np.clip(gx * 4, -.5, .5), 0 * lum, np.ones_like(lum)], 2)
-    n /= np.linalg.norm(n, axis=2, keepdims=True)
-    kit.save(out + "/Fur_normal.png", n * .5 + .5)
-    kit.save(out + "/Fur_rough.png", np.clip(.86 - .8 * np.clip(c.mean(2) - .38, 0, 1), .40, 1))
-    bg = np.array([.36, .36, .38])
-    kit.save(out + "/fur_look.png", np.clip(c * A[..., None] + bg * (1 - A[..., None]), 0, 1))
+# ---------------------------------------------------------------- fur: eight tufts side by side. The last four have frost on them
+def fur(out):
+    draw(out, [dict(root=(.115, .096, .083), tip=(.350, .300, .258), frost=float(q >= 4)) for q in range(8)])
 
 
 if __name__ == "__main__":

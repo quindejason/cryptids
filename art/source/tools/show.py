@@ -7,6 +7,7 @@ ARGS = sys.argv[sys.argv.index("--") + 1:]
 sys.path[:0] = [HERE, os.path.join(HERE, "..", ARGS[0])]
 import kit, bpy, spec
 from render import light, shot
+WIDE, TALL = getattr(spec, "WIDE", 215), getattr(spec, "SHEET", 1024)       # half the width of one view, and the height of the sheet, in its pixels
 
 if __name__ == "__main__":
     out, name, views = ARGS[1], ARGS[2], ARGS[3:]
@@ -30,9 +31,9 @@ if __name__ == "__main__":
             pics.append(shot(out + "/_%s.png" % name, w, at, high, size))
             continue
         if sheet is not None and v in spec.MID:
-            c = sheet[:, max(0, spec.MID[v] - 215):spec.MID[v] + 215]
-            yy, xx = np.linspace(0, sheet.shape[0] - 1, 900).astype(int), np.linspace(0, c.shape[1] - 1, int(430 * 900 / sheet.shape[0])).astype(int)
+            c = sheet[:, max(0, spec.MID[v] - WIDE):spec.MID[v] + WIDE]
+            yy, xx = np.linspace(0, sheet.shape[0] - 1, 900).astype(int), np.linspace(0, c.shape[1] - 1, int(c.shape[1] * 900 / sheet.shape[0])).astype(int)
             pics.append(c[yy][:, xx])
-        h = 1024 / spec.S
-        pics.append(shot(out + "/_%s.png" % name, v, (0, 0 if v != "left" else 0, h / 2 - (1024 - spec.BASE) / spec.S), h, (int(430 * 900 / 1024), 900)))
+        h = TALL / spec.S
+        pics.append(shot(out + "/_%s.png" % name, v, (0, 0, h / 2 - (TALL - spec.BASE) / spec.S), h, (int(2 * WIDE * 900 / TALL), 900)))
     kit.side_by_side(out + "/%s.png" % name, pics)

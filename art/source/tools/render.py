@@ -11,7 +11,10 @@ def material(out, sheet, alpha=False):
     m.use_nodes = True
     T = m.node_tree
     p = next(n for n in T.nodes if n.type == "BSDF_PRINCIPLED")
-    for k, sock, data in (("color", "Base Color", False), ("rough", "Roughness", True), ("normal", "Normal", True)):
+    maps = [("color", "Base Color", False), ("rough", "Roughness", True), ("normal", "Normal", True)]
+    if os.path.exists(out + "/%s_metal.png" % sheet):
+        maps.append(("metal", "Metallic", True))
+    for k, sock, data in maps:
         t = T.nodes.new("ShaderNodeTexImage")
         t.image = bpy.data.images.load(out + "/%s_%s.png" % (sheet, k))
         if data:

@@ -115,7 +115,7 @@ function Hands.new(body, id)
 		end
 	end
 	for _, d in rig:GetChildren() do
-		local keep = Shown[d.Name] or Kept[d.Name]
+		local keep = Shown[d.Name] or Kept[d.Name] or table.find(spec.Keep or {}, d.Name)
 		for _, e in self.extra do
 			keep = keep or e.part == d
 		end

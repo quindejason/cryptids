@@ -54,7 +54,7 @@ def main(out):
     if trim:
         o.append("\ttrim = true, -- it has loose bits that follow the body")
     if hang:
-        o.append("\thang = { " + ", ".join('%s = { "%s", %s, %s }' % (n, h[0], num(h[1]), num(h[2])) for n, h in sorted(hang.items())) + " },")
+        o.append("\thang = { " + ", ".join('%s = { "%s", %s }' % (n, h[0], ", ".join(num(v) for v in h[1:])) for n, h in sorted(hang.items())) + " },")
     if carry:
         o.append("\tcarry = {")
     for side, c in carry.items():

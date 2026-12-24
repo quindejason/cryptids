@@ -149,6 +149,9 @@ class Body:
         pz += spec["hipRoll"] * side * mv
         x = -spec["sway"] * G * side * mv * (1 - run * .6)
         y = -spec["crouch"] * G - spec["bob"] * G * beat * mv * mix(.6, 1, run) + breath * .004 * G * (1 - mv)
+        limp = spec.get("limp")                                                  # one foot is dragged, and the body sinks when it lands on it
+        if limp:
+            y -= limp["dip"] * G * max(0, -side * limp["side"]) * mv * (1 - .5 * run)
         rock = spec.get("rock", 0) * (1 - mv)                                    # sways where it stands, like a palm
         pz += rock * .35 * math.sin(time * .9)
         shift = np.array([x + ox * G, y + oy * G, oz * G])
@@ -180,6 +183,8 @@ class Body:
                         lift = mix(lift, smooth(0, .34, w) * (1 - smooth(.60, 1, w) ** 1.3), wade)
                     pos = home + v * stance * T * (k - .5)
                     up = G * mix(spec["lift"][0], spec["lift"][1], run) * lift
+                    if limp and limp["side"] == sg:
+                        up *= mix(limp["lift"], 1, .5 * run)
                     pitch = mix(mix(-16, -38, run), -mix(20, 58, run), math.sin(min(w * 2, 1) * math.pi / 2)) * (1 - smooth(.25, .8, w)) + mix(9, 4, run) * smooth(.6, 1, w)
                     if wade:
                         pitch = mix(pitch, -34 * smooth(0, .3, w) * (1 - smooth(.90, 1, w)), wade)
@@ -270,8 +275,9 @@ class Body:
         for i in (1, 2, 3):
             turns["Sack%d" % i] = (ang(*layer("Sack%d" % i, (0, 0, 0))), None)
         turns["SackTail"] = (ang(*layer("SackTail", (0, 0, 0))), None)
-        for i, (n, (part, k, wave)) in enumerate(sorted(self.spec.get("hang", {}).items())):    # what hangs down, whatever the part it grows on does
-            turns[n] = (slerp(np.eye(3), self.D[part][:3, :3].T, k) @ ang(wave * math.sin(time * 1.3 + i * 2.1), 0, wave * math.cos(time * .9 + i)), None)
+        for i, (n, (part, k, wave, *jolt)) in enumerate(sorted(self.spec.get("hang", {}).items())):    # what hangs down, whatever the part it grows on does
+            j, b = (jolt[0] if jolt else 0) * mv, layer(n, (0, 0, 0))
+            turns[n] = (slerp(np.eye(3), self.D[part][:3, :3].T, k) @ ang(b[0] + wave * math.sin(time * 1.3 + i * 2.1) + j * math.sin(2 * ph - .9 + i * .8), b[1], b[2] + wave * math.cos(time * .9 + i) + .7 * j * math.cos(ph - .7 + i * .5)), None)
         for n in ("HairBack", "HairLeft", "HairRight"):
             r = self.D["Head"][:3, :3]
             turns[n] = (slerp(np.eye(3), r.T, .8), None)

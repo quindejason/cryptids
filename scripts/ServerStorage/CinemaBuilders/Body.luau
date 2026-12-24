@@ -41,6 +41,23 @@ local Specs = {
 		hull = { V3(1.8, 6.4, 1.8), V3(0, 0.6, -0.1) },
 		eyes = { V3(0.29, 2.70, -1.70), V3(-0.29, 2.70, -1.70) },
 	},
+	Krampus = {
+		tall = 5.6,
+		root = V3(2, 2, 1),
+		mark = { "LeftEar", V3(-0.50, 3.37, -2.46) },
+		joints = {
+			Root = V3(0, 0, 0.10), Waist = V3(0, 0.55, 0.02), Neck = V3(0, 3.10, -1.55),
+			LeftHip = V3(-0.70, -0.60, 0.12), LeftKnee = V3(-1.13, -2.42, -0.36), LeftAnkle = V3(-1.31, -4.28, 0.46),
+			LeftShoulder = V3(-1.42, 2.45, -0.42), LeftElbow = V3(-2.00, 0.70, 0.14), LeftWrist = V3(-2.21, -0.62, -0.20),
+		},
+		on = {
+			Horns = "Head", Mane = "Head", Trunk = "UpperTorso", Straps = "UpperTorso", Chains = "UpperTorso", Basket = "UpperTorso", HipFur = "LowerTorso", Loose = "LowerTorso", Bells = "LowerTorso",
+			LeftArmFur = "LeftUpperArm", RightArmFur = "RightUpperArm", LeftLegFur = "LeftUpperLeg", RightLegFur = "RightUpperLeg", Birch = "RightHand",
+		},
+		soft = { Mane = true, Trunk = true, HipFur = true, LeftArmFur = true, RightArmFur = true, LeftLegFur = true, RightLegFur = true, Straps = true },
+		hull = { V3(2.2, 6.4, 2.2), V3(0, 0.7, 0) },
+		eyes = { V3(0.252, 3.19, -3.07), V3(-0.252, 3.19, -3.07) },
+	},
 }
 
 local Tree = {

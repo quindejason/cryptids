@@ -13,7 +13,9 @@
      Knees = { how far they point out }; Carry = { 1 while that hand holds on }; Lips = { pushed forward }; Hat and HatSlip =
      how the hat is turned and moved; Brim = { front, back, sides }, up is plus; Sack1 to Sack3 and SackTail.
      For legs with a hoof (the Wendigo): ball = how far in front of the ankle the foot turns, flick = how much of the usual
-     heel lift it uses, and in a pose Heel = { degrees the long foot lies back, to sit low }. hang = { bone = { part, 0-1, sway } }: loose fur that hangs down whatever that part does; ears twitch. ]]
+     heel lift it uses, and in a pose Heel = { degrees the long foot lies back, to sit low }. hang = { bone = { part, 0-1, sway } }: loose fur that hangs down whatever that part does; ears twitch.
+     For bells, chains and a basket (Krampus): a fourth number in hang = degrees it swings with every step, and a pose or move may turn any
+     of those bones by its own name. limp = { side = -1 left or 1 right, lift, dip }: that foot is dragged, and the body sinks when it lands on it. ]]
 local Moves = require(script.Parent.Parent.Shared.Moves)
 
 local Motion = {}
@@ -68,9 +70,11 @@ function Motion.new(char, id)
 		self.rest[j[2]] = place * joint.Attachment1.CFrame:Inverse()
 	end
 	-- fingers, toes and wings are bones: remember how each one is turned at rest
-	self.bones = {}
+	self.bones, self.twins = {}, {}
 	for _, d in char:GetDescendants() do
-		if d:IsA("Bone") then
+		if d:IsA("Bone") and self.bones[d.Name] then
+			table.insert(self.twins, { d, self.bones[d.Name].bone }) -- another piece that hangs on the same bone, such as the beard on the jaw
+		elseif d:IsA("Bone") then
 			local cf, at = d.CFrame, d.Parent
 			while not at:IsA("BasePart") do
 				cf, at = at.CFrame * cf, at.Parent
@@ -287,6 +291,9 @@ function Motion:feetStep(dt, flat, speed, T, stance, run)
 			home = flat * V3(f.side * max(abs(f.home.X), wide * self.size), f.home.Y, f.home.Z)
 		end
 		local lift = self.tall * mix(spec.lift[1], spec.lift[2], run) * (f.hand and 0.8 or 1)
+		if spec.limp and f.side == spec.limp.side then
+			lift *= mix(spec.limp.lift, 1, 0.5 * run)
+		end
 		if self.moving then
 			local p = (self.phase + offset) % 1
 			local late = spec.wade and f.swing and f.swing.t < 1 and (f.swing.late or p < stance)
@@ -494,6 +501,9 @@ function Motion:update(dt)
 	local y = -spec.crouch * G * (1 - air) - spec.bob * G * beat * two * mix(0.6, 1, run) + breath * 0.004 * G * still
 	y += quad * (gal and gal.drop * G + gal.bounce * G * sin(ph * 1 + gal.phase + 1.2) or 0)
 	y += leap * G * 0.22
+	if spec.limp then
+		y -= spec.limp.dip * G * max(0, -side * spec.limp.side) * two * (1 - 0.5 * run)
+	end
 	local z = quad * (gal and gal.shift * G or 0)
 	-- weight drifts from foot to foot while it stands there
 	x += sin(time * 0.43) * 0.012 * G * still
@@ -706,6 +716,9 @@ function Motion:update(dt)
 	if spec.trim then
 		self:trim(layer)
 	end
+	for _, t in self.twins do
+		t[1].Transform = t[2].Transform
+	end
 	self:apply()
 end
 
@@ -723,7 +736,9 @@ function Motion:trim(layer)
 	local i = 0
 	for name, h in self.spec.hang or {} do
 		i += 1
-		self:bend(name, ID:Lerp(D[h[1]].Rotation:Inverse(), h[2]) * ang(h[3] * sin(time * 1.3 + i * 2.1), 0, h[3] * cos(time * 0.9 + i)))
+		local jolt = (h[4] or 0) * self.mv * (1 + 0.6 * self.lean / max(self.spec.runLean, 1)) -- bells and iron swing on after the step
+		local bx, by, bz = layer(name, none)
+		self:bend(name, ID:Lerp(D[h[1]].Rotation:Inverse(), h[2]) * ang(bx + h[3] * sin(time * 1.3 + i * 2.1) + jolt * sin(2 * self.phase * TAU - 0.9 + i * 0.8), by, bz + h[3] * cos(time * 0.9 + i) + 0.7 * jolt * cos(self.phase * TAU - 0.7 + i * 0.5)))
 	end
 	for s, name in { [-1] = "LeftEar", [1] = "RightEar" } do
 		self:bend(name, ang(sin(time * 0.7 + s) * 3, max(0, sin(time * 0.83 + s * 1.9) - 0.965) * -900 * s, 0)) -- now and then one of them turns to a sound

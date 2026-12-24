@@ -1,0 +1,30 @@
+"""The sculpt beside Brady's sheet, at the same scale. compare.py OUT [head | mid | low]"""
+import sys, os
+import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
+import kit, spec
+a = sys.argv[sys.argv.index("--") + 1:]
+out, S = a[0], spec.S
+kit.fresh()
+for n in spec.PARTS:
+    p = out + "/hi_%s.npz" % n
+    if os.path.exists(p):
+        o = kit.recall(n, p)
+        if n.startswith("Left"):
+            kit.mirror(o, n.replace("Left", "Right"))
+sheet = kit.load(os.path.join(HERE, "../../our-four", spec.PICTURE))[:, :, :3]
+shots = {"all": [(v, 0, 5.25, 10.8, 6.6) for v in spec.MID], "head": [("front", 0, 9.0, 3.2, 4.4), ("right", -1.7, 9.0, 3.2, 4.2)], "face": [("front", 0, 8.55, 1.7, 1.7), ("right", -2.7, 8.55, 1.7, 1.7)],
+         "low": [("front", 0, 1.5, 3.4, 4.9), ("right", -.2, 1.5, 3.4, 3.4)], "hand": [("front", 2.1, 4.4, 2.6, 1.7), ("back", 2.1, 4.4, 2.6, 1.7)]}[a[1] if len(a) > 1 else "all"]
+pics = []
+for v, mid, z, high, wide in shots:
+    H = 900
+    k = H / (high * S)
+    w = int(wide * S * k)
+    at = {"front": (mid, 0, z), "back": (mid, 0, z), "right": (0, mid, z)}[v]
+    kit.look(out + "/_c.png", (w, H), at=at, high=high, view=v)
+    side = {"front": mid, "back": -mid, "right": -mid}[v]
+    yy = np.clip(spec.BASE - (z + high / 2) * S + np.arange(H) / k, 0, sheet.shape[0] - 1).astype(int)
+    xx = np.clip(spec.MID[v] + side * S - wide * S / 2 + np.arange(w) / k, 0, sheet.shape[1] - 1).astype(int)
+    pics += [np.clip(sheet[yy][:, xx] * 1.3, 0, 1), kit.load(out + "/_c.png")]
+kit.side_by_side(out + "/compare.png", pics)

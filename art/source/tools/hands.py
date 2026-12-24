@@ -7,7 +7,8 @@ Places are in studs from the eye: x = right, y = up, z = behind (so -z is ahead)
 A hand = { wrist x y z,  way the fingers point x y z,  way the back of the hand looks x y z,  grip 0-1,  spread 0-1 }.
 When it grips hard (above .7) the thumb folds over the fingers.
 Cam = { up, left, tilt (degrees), right, up, back (studs) }: what the move does to the view itself.
-Extra = { Hat = "a piece" }: a hat, or antlers, moved by Hat = { x, y, z } so that they frame the picture, and tipped by Brim."""
+Extra = { Hat = "a piece" }: a hat, or antlers, moved by Hat = { x, y, z } so that they frame the picture, and tipped by Brim.
+Keep = pieces that stay on the arms as they are: fur, or something in a hand."""
 import sys, os, math
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -137,7 +138,7 @@ def look(out, shots, wide=(960, 540)):
     bpy.ops.wm.open_mainfile(filepath=out + "/rigged.blend")
     rig = bpy.data.objects["Rig"]
     B = body()
-    keep = {"LeftArm", "RightArm"} | set(VIEW.get("Extra", {}).values())
+    keep = {"LeftArm", "RightArm"} | set(VIEW.get("Extra", {}).values()) | set(VIEW.get("Keep", ()))
     for o in list(bpy.data.objects):
         if o.type == "MESH" and o.name not in keep and o.parent == rig:
             o.hide_render = True
