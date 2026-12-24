@@ -17,7 +17,7 @@ local Beds = {
 	Mothman = { Insects = 0.42, Wind = 0.4, Drone = 0.26 },
 	Bigfoot = { Insects = 0.46, Wind = 0.5, Drone = 0.2 },
 	Yeti = { Wind = 1.15, Rumble = 0.34 },
-	ElSilbon = { Insects = 0.4, River = 0.3, Wind = 0.22, Drone = 0.18 },
+	ElSilbon = { WetNight = 0.55, Wind = 0.18, Drone = 0.18 },
 }
 local Music = { Drone = true, Rumble = true, LobbyDrone = true, LobbyPiano = true }
 
@@ -67,6 +67,7 @@ end
 
 -- The nearest pair that matters: whoever I am or watch, and what they fear.
 local seenAt, checkAt, spottedAt, voiceAt = -99, 0, -99, 0
+local whistleAt = 0
 local function danger()
 	local me = Eyes.watching or View.char()
 	local root = me and me.PrimaryPart
@@ -123,7 +124,11 @@ local function tension(eye)
 		if monster then
 			voiceAt = now + rng:NextNumber(4, 8) + (survivor and (1 - near) * 7 or 3)
 			local id = State:GetAttribute("Cryptid")
-			Sounds.at(id .. "Idle", monster.PrimaryPart, survivor and 1 or 0.35, 90)
+			Sounds.at(id .. "Idle", monster.PrimaryPart, survivor and 1 or 0.35, id == "ElSilbon" and 45 or 90)
+			if id == "ElSilbon" and survivor and now > whistleAt then
+				whistleAt = now + rng:NextNumber(16, 30)
+				require(game:GetService("ReplicatedStorage").Cinema.Whistle)(Sounds, d)
+			end
 		end
 	end
 	if survivor and View.playing() then

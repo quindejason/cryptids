@@ -19,6 +19,7 @@ local Art = {
 		Mothman = "rbxassetid://122234303116304",
 		Bigfoot = "rbxassetid://120146293996263",
 		Yeti = "rbxassetid://135419881855456",
+		ElSilbon = "rbxassetid://131700981358576", -- look for him
 	},
 }
 
@@ -29,5 +30,6 @@ Art.Cells = {}
 for i, name in cells do
 	Art.Cells[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128
 end
+Art.Cells.ElSilbon = Art.Cells.Run -- until his whistle has an icon of its own
 
 return Art

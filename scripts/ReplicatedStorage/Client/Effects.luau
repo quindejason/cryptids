@@ -64,12 +64,18 @@ local Blows = {
 	Mothman = { { 0.33, "Flap", 1.2, 0.6 }, { 0.8, "Flap", 0.9, 0.5 }, { 1.78, "Bones", 1.2, 0.95 }, { 1.84, "Flesh", 0.8, 0.8 } },
 	Bigfoot = { { 0.27, "BodyFall", 0.6, 1.3 }, { 1.8, "BigHit", 1, 0.8 }, { 1.81, "Bones", 1.2, 0.9 }, { 1.84, "BodyFall", 1.1, 0.75 } },
 	Yeti = { { 0.27, "BodyFall", 0.6, 1.2 }, { 1.78, "Flesh", 1.2, 0.8 }, { 1.8, "Bones", 1, 0.9 } },
+	ElSilbon = { { 0.28, "BodyFall", 0.5, 1.4 }, { 1.86, "Bones", 1.2, 0.85 } }, -- and one more bone in the sack
 }
 
 function On.KillStart(monster, victim)
 	if rootOf(monster) then
 		Sounds.at(voice("Attack"), rootOf(monster), 1, 120)
-		Sounds.at(voice("Roar"), rootOf(monster), 0.8, 150)
+		if voice("") == "ElSilbon" then -- he whistles in your face, and at the end you only see his lips move
+			local last = Sounds.hit("SilbonSoft", 0.7, { at = rootOf(monster), range = 80, speed = 1.7 })
+			task.delay(1.15, Sounds.fade, last, 0.15)
+		else
+			Sounds.at(voice("Roar"), rootOf(monster), 0.8, 150)
+		end
 		for _, blow in Blows[View.State:GetAttribute("Cryptid")] do
 			task.delay(blow[1] - 0.04, function()
 				if monster:GetAttribute("Killing") and rootOf(monster) then -- unless somebody saved them
@@ -147,7 +153,7 @@ function On.Flare(who, hit)
 	Sounds.at("FireOut", p, 0.7, 70, 1.4)
 	if hit then
 		if rootOf(hit) then
-			Sounds.at(voice("Roar"), rootOf(hit), 1.1, 200, 1.25)
+			Sounds.at(voice(voice("") == "ElSilbon" and "Attack" or "Roar"), rootOf(hit), 1.1, 200, 1.25)
 		end
 		if mine(hit) then
 			Story.flash = 1
@@ -172,13 +178,18 @@ function On.Slam(position)
 	end
 end
 
-local Move = { Chupacabra = "Pounce", Mothman = "Glide", Bigfoot = "Slam", Yeti = "Roar" }
+local Whistle = require(game:GetService("ReplicatedStorage"):WaitForChild("Cinema"):WaitForChild("Whistle"))
+local Move = { Chupacabra = "Pounce", Mothman = "Glide", Bigfoot = "Slam", Yeti = "Roar", ElSilbon = "Whistle" }
 
 function On.Ability(monster, id)
 	if not rootOf(monster) then
 		return
 	end
 	Bodies.play(monster, Move[id])
+	if id == "ElSilbon" then
+		Whistle(Sounds, mine(monster) and 60 or (rootOf(monster).Position - workspace.CurrentCamera.CFrame.Position).Magnitude)
+		return
+	end
 	Sounds.at(id .. "Roar", rootOf(monster), 1.2, 230)
 	if id == "Yeti" then
 		Sounds.play("EerieHowl", 0.5)

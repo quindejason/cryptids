@@ -208,6 +208,14 @@ function Abilities.Yeti(_c)
 	State:SetAttribute("WhiteoutUntil", workspace:GetServerTimeNow() + 9)
 end
 
+-- A first version, quindejason's to change. The whistle itself is in Client/Effects.
+function Abilities.ElSilbon(c)
+	local now = os.clock()
+	c.mods.stride = { add = 6.5, untilTime = now + 7 }
+	c.attackAt = math.max(c.attackAt, now + 8)
+	setReady(c, "AttackReadyAt", c.attackAt)
+end
+
 function Combat.ability(c)
 	local now = os.clock()
 	if not canAct(c, now) or now < c.abilityAt then

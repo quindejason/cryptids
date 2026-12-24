@@ -15,7 +15,7 @@ from motion import unit, smooth, mix, sample, ang, mat, slerp
 VIEW = {
     "Eye": (0, 3.92, -.98),                 # in the body: from the root part
     "Height": 8.4, "Ahead": .9,             # where the camera is in the game: above the ground, and in front of the root part
-    "Hat": (0, .66, .06), "Sack": (.02, .36, -.02),   # how far these are moved, so that they frame the picture instead of filling it
+    "Hat": (0, .66, .06), "Sack": (.02, .36, -.02, 42, 0, -34),   # how far these are moved, so that they frame the picture instead of filling it; the sack is also turned around the fist (degrees), over the shoulder
     "Pole": (.9, -1, .35),                  # which way the elbows point
     "Extra": {"Hat": "Hat", "Sack": "SackNeck"}, "Holds": "Right", "Fist": (.83, 2.50 - 3.92, -.80 + .98),   # the parts that stay in sight, the hand that carries, where it is on the body
     "Glow": (150, 170, 205, .35, 6),
@@ -223,7 +223,7 @@ def look(out, shots, wide=(960, 540)):
             now[s][0] *= narrow
             now[s][1] -= (1 - narrow) * .4
         pose(B, now)
-        shift = {"Hat": mat(None, VIEW["Hat"]), "Sack": mat(None, np.array(VIEW["Rest"]["Right"][:3]) * (narrow, 1, 1) - (0, (1 - narrow) * .4, 0) + VIEW["Eye"] - np.array((.83, 2.50, -.80)) + np.array(VIEW["Sack"]))}
+        shift = {"Hat": mat(None, VIEW["Hat"]), "Sack": mat(None, np.array(VIEW["Rest"]["Right"][:3]) * (narrow, 1, 1) - (0, (1 - narrow) * .4, 0) + VIEW["Eye"] - np.array((.83, 2.50, -.80)) + np.array(VIEW["Sack"][:3]))}
         for n in ("Hat", "HatFront", "HatBack", "HatLeft", "HatRight"):
             p = np.array(VIEW["Eye"]) + (0, .3, .4)
             B.D[n] = shift["Hat"] @ mat(p=p) @ mat(ang(now["Brim"][0])) @ mat(p=-p)

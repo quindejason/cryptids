@@ -227,7 +227,7 @@ return function(f, Film)
 	------------------------------------------------ the man who doesn't
 	local PATH = 1.5 -- how high the causeway is
 	local MAN = V3(12.2, PATH, -96)
-	local BEHIND = V3(18.9, 1.25, -90)
+	local BEHIND = V3(20.3, 1.25, -89.6)
 	local OUT = 8.35 -- when his lantern dies
 	local function walker(t)
 		local gone = min(t * 2.6, 4.2) - 4.2 -- he comes to a stop at 1.6 s
@@ -256,9 +256,9 @@ return function(f, Film)
 		local at = BEHIND + V3(left, 1.4 * ramp(left, 1, 9), -0.5 * left)
 		local yaw = rad(116 - 92 * turn)
 		local sway = sin(t * 1.1) * 0.8
-		local still = { RightHip = { 0, 0, 8 }, RightAnkle = { 0, 0, -8 }, LeftHip = { 0, 0, -8 }, LeftAnkle = { 0, 0, 8 } }
+		local still = { RightHip = { 0, 0, 2.5 }, RightAnkle = { 0, 0, -2.5 }, LeftHip = { 3, 0, -2.5 }, LeftKnee = { -5 }, LeftAnkle = { 2, 0, 2.5 } } -- feet together: apart, he looks broad
 		local pose = mix(add(add(Stand, breath(t, 5, 0.6)), still), People.step((19 - left) / 5.8, 0.85), go)
-		pose = add(pose, { LeftShoulder = { 2 + sway, 0, -13 * (1 - go) }, RightShoulder = { 50 - (pose.RightShoulder and pose.RightShoulder[1] or 0), 0, 10 }, RightElbow = { 110 }, Waist = { -4 * ramp(t, 6.4, 8.3), 0, sway * 0.5 } })
+		pose = add(pose, { LeftShoulder = { 2 + sway, 0, -7 * (1 - go) }, RightShoulder = { 2 - sway, 0, 7 * (1 - go) }, Waist = { -4 * ramp(t, 6.4, 8.3), 0, sway * 0.5 } })
 		People.stand(f, "Tall", at, at + V3(-sin(yaw), 0, -cos(yaw)) * 20, pose)
 	end
 

@@ -1,0 +1,126 @@
+--!nocheck
+--[[ Turns the uploaded file of one of our creatures into the body the game uses, ReplicatedStorage.Cryptids.<Id>.
+     Same shape as CreatureBuilders/Make.body gives: Humanoid, HumanoidRootPart, the fifteen standard pieces joined by
+     AnimationConstraints, one simple Hull that bumps into walls, and the attributes CryptidId, Tall and Pieces.
+     Runs only while editing:   require(this)("ElSilbon", model)   with model = the uploaded file, loaded into the place.
+
+     The files come from art/source/<creature>/rig.py: every piece keeps its own bones, and a bone named like a piece is
+     that piece. All places below are in studs from the root part: x right, y up, -z forward. Written for the left side
+     only; the right is its mirror. ]]
+local PhysicsService = game:GetService("PhysicsService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local V3, CF = Vector3.new, CFrame.new
+
+local Specs = {
+	ElSilbon = {
+		tall = 6.05, -- from the ground to the root part
+		root = V3(2, 2, 1),
+		mark = { "HatBack", V3(0, 4.22, -0.24) }, -- a bone of the file and where it belongs: this is how the file is put in its place
+		joints = {
+			Root = V3(0, 0, -0.05), Waist = V3(0, 0.6, -0.08), Neck = V3(0, 3.15, -0.3),
+			LeftHip = V3(-0.4, -0.3, -0.06), LeftKnee = V3(-0.56, -2.7, 0), LeftAnkle = V3(-0.62, -5.43, 0.26),
+			LeftShoulder = V3(-0.8, 2.75, -0.02), LeftElbow = V3(-1.03, 1.3, 0), LeftWrist = V3(-1.16, -0.17, -0.18),
+		},
+		on = { Hat = "Head", Hair = "Head", Shirt = "UpperTorso", Sack = "UpperTorso", SackNeck = "UpperTorso" },
+		hidden = { SackNeck = true }, -- only for his own view
+		soft = { Shirt = true, Hat = true, Hair = true, LeftLowerLeg = true, RightLowerLeg = true, LeftUpperArm = true, RightUpperArm = true, LeftUpperLeg = true, RightUpperLeg = true, LowerTorso = true, Sack = true }, -- thin cloth: seen from both sides
+		hull = { V3(1.8, 6.4, 1.8), V3(0, 0.9, 0) },
+		eyes = { V3(0.13, 4.13, -1.02), V3(-0.13, 4.13, -1.02) }, -- his right, his left
+	},
+}
+
+local Tree = {
+	{ "Root", "LowerTorso", "HumanoidRootPart" }, { "Waist", "UpperTorso", "LowerTorso" }, { "Neck", "Head", "UpperTorso" },
+	{ "LeftHip", "LeftUpperLeg", "LowerTorso" }, { "LeftKnee", "LeftLowerLeg", "LeftUpperLeg" }, { "LeftAnkle", "LeftFoot", "LeftLowerLeg" },
+	{ "RightHip", "RightUpperLeg", "LowerTorso" }, { "RightKnee", "RightLowerLeg", "RightUpperLeg" }, { "RightAnkle", "RightFoot", "RightLowerLeg" },
+	{ "LeftShoulder", "LeftUpperArm", "UpperTorso" }, { "LeftElbow", "LeftLowerArm", "LeftUpperArm" }, { "LeftWrist", "LeftHand", "LeftLowerArm" },
+	{ "RightShoulder", "RightUpperArm", "UpperTorso" }, { "RightElbow", "RightLowerArm", "RightUpperArm" }, { "RightWrist", "RightHand", "RightLowerArm" },
+}
+
+local function put(class, props, into)
+	local i = Instance.new(class)
+	for k, v in props do
+		i[k] = v
+	end
+	i.Parent = into
+	return i
+end
+
+local function build(id, file, at)
+	local s = assert(Specs[id], "No measurements for " .. id)
+	local raw = file:Clone()
+	-- everything into one flat model, moved so that the root part stands at `at`
+	local shift = at * s.mark[2] - raw:FindFirstChild(s.mark[1], true).WorldPosition
+	local model = put("Model", { Name = id })
+	local parts, count = {}, 0
+	for _, d in raw:GetDescendants() do
+		if d:IsA("MeshPart") then
+			table.insert(parts, d)
+		elseif d:IsA("JointInstance") or d:IsA("Motor6D") or d:IsA("LuaSourceContainer") then
+			d:Destroy()
+		end
+	end
+	local root = put("Part", { Name = "HumanoidRootPart", Size = s.root, CFrame = at, Transparency = 1, CanTouch = false, CanQuery = false, CanCollide = false, CastShadow = false, TopSurface = "Smooth", BottomSurface = "Smooth" }, model)
+	for _, p in parts do
+		p.CFrame += shift
+		p.Parent = model
+		count += 1
+		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.Massless = false, false, false, false, true
+		p.CollisionGroup = "CryptidSkin"
+		p.DoubleSided = s.soft[p.Name] == true
+		if s.hidden and s.hidden[p.Name] then
+			p.Transparency, p.CastShadow = 1, false
+		end
+	end
+	model.PrimaryPart = root
+	for _, j in Tree do
+		local where = s.joints[j[1]]
+		if not where then
+			local left = s.joints[(j[1]:gsub("Right", "Left"))]
+			where = V3(-left.X, left.Y, left.Z)
+		end
+		local from, to = model[j[3]], model[j[2]]
+		local a0 = put("Attachment", { Name = j[1] .. "RigAttachment" }, from)
+		local a1 = put("Attachment", { Name = j[1] .. "RigAttachment" }, to)
+		a0.WorldCFrame, a1.WorldCFrame = at * CF(where), at * CF(where)
+		put("AnimationConstraint", { Name = j[1], Attachment0 = a0, Attachment1 = a1, IsKinematic = true }, to)
+	end
+	for name, on in s.on or {} do
+		local p = model[name]
+		put("Weld", { Part0 = model[on], Part1 = p, C0 = model[on].CFrame:ToObjectSpace(p.CFrame) }, p)
+	end
+	local hull = put("Part", {
+		Name = "Hull", Size = s.hull[1], CFrame = at * CF(s.hull[2]), Transparency = 1, CastShadow = false, Massless = true, CanQuery = false, CanTouch = false,
+		CustomPhysicalProperties = PhysicalProperties.new(0.7, 0, 0, 100, 1),
+	}, model)
+	put("Weld", { Part0 = root, Part1 = hull, C0 = CF(s.hull[2]) }, hull)
+	for i, name in { "RightEye", "LeftEye" } do
+		put("Attachment", { Name = name }, model.Head).WorldPosition = at * s.eyes[i]
+	end
+	put("Humanoid", {
+		RigType = Enum.HumanoidRigType.R15, AutomaticScalingEnabled = false, BreakJointsOnDeath = false, HipHeight = s.tall - s.root.Y / 2,
+		DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None, HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff,
+	}, model)
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	model:SetAttribute("CryptidId", id)
+	model:SetAttribute("Tall", s.tall)
+	model:SetAttribute("Pieces", count + 2)
+	raw:Destroy()
+	return model
+end
+
+return function(id, file)
+	if not PhysicsService:IsCollisionGroupRegistered("CryptidSkin") then
+		PhysicsService:RegisterCollisionGroup("CryptidSkin")
+	end
+	for _, group in PhysicsService:GetRegisteredCollisionGroups() do
+		PhysicsService:CollisionGroupSetCollidable("CryptidSkin", group.name, false)
+	end
+	local model = build(id, file, CF(0, Specs[id].tall, 0))
+	local folder = ReplicatedStorage.Cryptids
+	if folder:FindFirstChild(id) then
+		folder[id]:Destroy()
+	end
+	model.Parent = folder
+	return model
+end

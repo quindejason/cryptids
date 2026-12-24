@@ -4,7 +4,7 @@ return {
 	Height = 8.4,
 	Ahead = 0.9,
 	Hat = { 0, 0.66, 0.06 },
-	Sack = { 0.02, 0.36, -0.02 },
+	Sack = { 0.02, 0.36, -0.02, 42, 0, -34 },
 	Pole = { 0.9, -1, 0.35 },
 	Extra = { Hat = "Hat", Sack = "SackNeck" },
 	Holds = "Right",

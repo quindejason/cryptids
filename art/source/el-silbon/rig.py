@@ -367,9 +367,21 @@ def flip_side(o, name):
     return c
 
 
+def slim(o):
+    """The sculpt's legs were a tenth wider than on the sheet from the hip to the shin. Draws them in towards the bone; the texture stays."""
+    P = kit.coords(o)
+    z, side = P[:, 2], np.where(P[:, 0] < 0, -1, 1)
+    stops = [.62, 3.35, 5.75]
+    mx, my = np.interp(z, stops, [.62, .56, .40]) * side, np.interp(z, stops, [.26, 0, -.06])
+    k = 1 - .11 * (1 - S(4.6, 5.9, z)) * S(1.0, 2.6, z)
+    for v, x, y in zip(o.data.vertices, mx + (P[:, 0] - mx) * k, my + (P[:, 1] - my) * k):
+        v.co.x, v.co.y = x, y
+
+
 def main(out):
     bpy.ops.wm.open_mainfile(filepath=out + "/low.blend")
     paint(out)
+    slim(bpy.data.objects["Trousers"])
     g = np.random.default_rng(12)
     J = skeleton()
     extra = strands(out, g)

@@ -438,7 +438,7 @@ function Hud.step(dt)
 	setTool("Next", watching, "", { ready = true })
 	watch.Visible = watching
 	if watching then
-		watchName.Text = Eyes.watching:GetAttribute("Role") == "Cryptid" and (info and "The " .. info.Name or "The cryptid") or Eyes.watching:GetAttribute("DisplayName")
+		watchName.Text = Eyes.watching:GetAttribute("Role") == "Cryptid" and (info and (info.Called or "The " .. info.Name) or "The cryptid") or Eyes.watching:GetAttribute("DisplayName")
 		local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 		watchFoot.Visible = not View.touch()
 		setWatchKey(Inputs.Spectate.Next[pad and "Gamepad" or "Keyboard"].KeyCode)

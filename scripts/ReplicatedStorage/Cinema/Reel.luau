@@ -5,13 +5,16 @@
      The bays and the bodies stand still in the world. The camera and the room travel along them, which looks
      the same as a moving row and costs almost nothing.
 
-     local reel = Reel.new(ctx)       build it early, a few seconds before it is needed
+     local reel = Reel.new(ctx)       build it early, about five seconds before it is needed, close to where the
+                                      camera is: light and pictures take seconds to reach a new place
+     reel:warm()                      every frame until then: makes the bodies one by one
+     reel:choose(id, seed)            when it is known who was rolled, if that wasn't known at the start
      reel:step(t, camera)             every frame, t = seconds into the roll
      reel:destroy()
 
      ctx = {
        hall     the model "ReelHall" (made by CinemaBuilders/ReelHall)
-       chosen   id of the creature that was rolled
+       chosen   id of the creature that was rolled, or any of them if choose() comes later
        ids      every creature that is finished; closed = how many more cases are still sealed
        seed     a number everyone shares, so that the row is the same for all
        info     info(id) -> { Name, Place, Year, Dark = true if its eyes show in the dark }
@@ -212,13 +215,47 @@ function Reel.new(ctx)
 	self.key, self.wash = self.room.Key.Spot, self.room.Wash.Light
 	self.keyFull, self.washFull = self.key.Brightness, self.wash.Brightness
 	self.ui = letters(ctx.gui)
-	local info = ctx.info(ctx.chosen)
+	self.ui.gui.Enabled = false
+	self:title()
+	hall.Parent = workspace
+	self.roomRest = self.room.PrimaryPart.CFrame
+	self.room.PrimaryPart.CFrame = self.at * CF(-15 * self.space, 0, 0) * self.roomRest
+	self:place(-15)
+	self:lights(1, -15)
+	return self
+end
+
+function Reel:title()
+	local info = self.ctx.info(self.ctx.chosen)
 	self.ui.name.Text = upper(info.Name)
 	self.ui.place.Text = info.Place .. ", " .. info.Year
-	hall.Parent = workspace
-	self.last = -15
+end
+
+-- One body more each time, so that nothing stutters when the row starts to move.
+function Reel:warm()
+	for _, id in self.ctx.ids do
+		local list = self.pool[id] or {}
+		self.pool[id] = list
+		if #list < 2 then
+			local b = self.ctx.body(id)
+			if b then
+				b:PivotTo(self.at * CF(0, -300, 0))
+				table.insert(list, b)
+				return
+			end
+		end
+	end
+end
+
+function Reel:choose(id, seed)
+	self.ctx.chosen, self.ctx.seed = id, seed
+	self.cells, self.head = row(self.ctx), nil
+	self:title()
+	for _, s in self.slots do
+		self:empty(s)
+		s.i = nil
+	end
 	self:place(-15)
-	return self
 end
 
 -- Bodies are kept and used again: two of each is enough, because the same one is never next to itself.
@@ -240,12 +277,16 @@ function Reel:take(id)
 	return nil
 end
 
-function Reel:fill(s, i)
+function Reel:empty(s)
 	if s.body then
 		self.bodies[s.body] = nil
 		s.body:PivotTo(self.at * CF(0, -300, 0))
 		s.body = nil
 	end
+end
+
+function Reel:fill(s, i)
+	self:empty(s)
 	s.i = i
 	local cell = self.cells[i]
 	s.floor.CFrame = self.at * CF(i * self.space, self.high - 0.06, 0) * CFrame.Angles(0, 0, math.pi / 2)
@@ -467,10 +508,8 @@ function Reel:words(t)
 end
 
 function Reel:step(t, camera)
-	if not self.roomRest then
-		self.roomRest = self.room.PrimaryPart.CFrame
-	end
 	if t >= 0 then
+		self.ui.gui.Enabled = true
 		local p, v = Reel.position(t)
 		if self.ctx.still then -- a row of still pictures instead of a ride
 			p, v = t < HOLD and math.floor(p + 0.5) or t < PULL and 1 or 0, 0

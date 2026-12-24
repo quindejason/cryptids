@@ -1,7 +1,7 @@
---[[ Puts the glass-bay roll (Reel) into the game. It answers to the same names as Client/Roll
+--[[ Puts the glass-bay roll (Reel) into the game. It answers to the same names as the old corridor did
      (step, name, Cut, File, Stamp, PickedAt), so nothing else has to know which of the two is running.
-     To switch over: make Client/Roll's whole source   return require(game:GetService("ReplicatedStorage").Cinema.Roll)
-     and keep the corridor as a saved original. ]]
+     Client/Roll only hands over to this. The corridor is in ServerStorage.Backup_2026-12-24_Rollable. ]]
+local ContentProvider = game:GetService("ContentProvider")
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Client = ReplicatedStorage:WaitForChild("Client")
@@ -32,13 +32,15 @@ local function body(id)
 	return b
 end
 
-local reel, clock
-local function raise(id)
+local reel, clock, chosen
+local function raise()
+	task.spawn(function() -- or they stand there white until their pictures have come in
+		ContentProvider:PreloadAsync({ ReplicatedStorage:WaitForChild("Cryptids"), ReplicatedStorage:WaitForChild("ReelHall") })
+	end)
 	return Reel.new({
 		hall = ReplicatedStorage:WaitForChild("ReelHall"),
-		at = Vector3.new(0, 900, 4000), -- far from everything that has been built
-		chosen = id, ids = Config.Order, closed = math.max(0, CASES - #Config.Order),
-		seed = math.floor(State:GetAttribute("PhaseEnds") or 1),
+		at = Vector3.new(70, -90, 0), -- right under the lobby, where the light is worked out before we get there
+		chosen = Config.Order[1], ids = Config.Order, closed = math.max(0, CASES - #Config.Order),
 		info = function(which)
 			return Config.Cryptids[which]
 		end,
@@ -66,7 +68,7 @@ local function raise(id)
 end
 
 function Eyes.direct(camera)
-	if reel and clock then
+	if reel and chosen then
 		reel:step(clock, camera)
 	end
 end
@@ -116,15 +118,23 @@ end
 
 function Roll.step()
 	local phase = View.phase()
-	if phase == "Pick" then
-		outage(Config.Times.Pick - View.left())
+	if phase == "Countdown" or phase == "Pick" then -- built while everybody still looks at the lobby
+		reel = reel or raise()
+		reel:warm()
+		if phase == "Pick" then
+			outage(Config.Times.Pick - View.left())
+		end
 	elseif phase == "Roll" and View.info() then
-		reel = reel or raise(State:GetAttribute("Cryptid"))
+		reel = reel or raise()
+		if not chosen then
+			chosen = State:GetAttribute("Cryptid")
+			reel:choose(chosen, math.floor(State:GetAttribute("PhaseEnds") or 1))
+		end
 		clock = Config.Times.Roll - View.left()
 	else
 		if reel then
 			reel:destroy()
-			reel, clock = nil, nil
+			reel, clock, chosen = nil, nil, nil
 		end
 		if house then
 			setHouse(1)

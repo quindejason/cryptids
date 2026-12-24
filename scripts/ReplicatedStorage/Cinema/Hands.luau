@@ -385,7 +385,8 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 		else -- hangs from the fist that holds it, and falls out of sight when it lets go
 			local fist = V3(rest[1] * narrow, rest[2] - (1 - narrow) * 0.4, rest[3]) - V3(spec.Fist[1], spec.Fist[2], spec.Fist[3])
 			local sway = V3(self.lag.X * 0.05, -self.lag.Y * 0.04 - self.push * 0.18 - 1.6 * self.stun, self.push * 0.55)
-			e.part.CFrame = eye * CF((fist + V3(o[1], o[2], o[3]) + sway) * size) * place
+			local grip = CF(V3(rest[1] * narrow - 0.2, rest[2] - (1 - narrow) * 0.4 + 0.18, rest[3] - 0.06) * size) -- it can be turned around the fist, so that it goes over the shoulder
+			e.part.CFrame = eye * grip * ang(o[4] or 0, o[5] or 0, o[6] or 0) * grip:Inverse() * CF((fist + V3(o[1], o[2], o[3]) + sway) * size) * place
 		end
 	end
 	if self.glow then

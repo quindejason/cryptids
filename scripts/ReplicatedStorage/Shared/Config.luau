@@ -57,7 +57,7 @@ Config.Stun = {
 	MinFlares = 3,
 }
 
-Config.Order = { "Chupacabra", "Mothman", "Bigfoot", "Yeti" }
+Config.Order = { "Chupacabra", "Mothman", "Bigfoot", "Yeti", "ElSilbon" }
 
 Config.Cryptids = {
 	Chupacabra = {
@@ -126,12 +126,20 @@ Config.Cryptids = {
 	},
 }
 
--- El Silbón: only what the film, the title and the case file need. Not in Order, so nobody can roll him yet.
--- Speed, reach, ability and objective are quindejason's to set, when his body and scenario are in.
+-- El Silbón. Speed, reach and ability are a first guess from plan/our-four, quindejason's to set. His scenario is a
+-- stand-in ("stay alive") until the bones are built.
 Config.Cryptids.ElSilbon = {
 	Name = "El Silbón",
+	Called = "El Silbón", -- how he is called in a sentence. Without it: "The " and the name
 	Place = "Village on the plains, Venezuela",
 	Year = 1974,
+	Speed = 16.5,
+	Scale = 1,
+	Reach = 9.4,
+	Wide = 1.8,
+	Camera = { Back = 15, Up = 2.2 },
+	Ability = { Name = "Whistle", Cooldown = 18, Tip = "Giant silent steps. You can't grab until they end" },
+	Sense = "They hear you faintly when you are close, and loudly when you are far.",
 	Case = "He whistles seven notes. If they sound close, he is far away.",
 	Win = "They buried the last bone. The band played until morning.",
 	Lose = "In the morning there was a new sack of bones to count.",

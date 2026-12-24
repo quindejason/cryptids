@@ -27,8 +27,8 @@ People.Looks = {
 	Hand = { skin = 3, wear = { { 75068237690215, T.Hat }, { 135539682492601, T.Shirt, true }, { 115116498363723, T.Pants, true } }, plain = { Hat = rgb(156, 132, 92) }, dye = { Shirt = rgb(150, 120, 96) } },
 	Dancer = { skin = 2, wear = { { 118410743444986, T.Hair }, { 9240776381, T.DressSkirt, true }, { 9240752338, T.Shirt, true } }, dye = { DressSkirt = rgb(196, 78, 58), Shirt = rgb(186, 174, 156) } },
 	Walker = { skin = 2, wear = { { 130659623784466, T.Shirt, true }, { 115116498363723, T.Pants, true } }, plain = { Pants = rgb(96, 82, 64) }, dye = { Shirt = rgb(168, 150, 124) } },
-	-- an ordinary man, but far too big, and never in the light: El Silbón's legs until his own body is in the place
-	Tall = { color = rgb(9, 8, 8), size = 2.3, wear = { { 130659623784466, T.Shirt, true }, { 115116498363723, T.Pants, true } }, dye = { Shirt = rgb(11, 10, 10), Pants = rgb(9, 8, 8) } },
+	-- El Silbón himself, never in the light: his own body, or its outline (CinemaBuilders/Figure) until that is in the place
+	Tall = { figure = "ElSilbon", size = 1.22 },
 	Sister = { skin = 4, wear = { { 120133353046905, T.Hair }, { 9240776381, T.DressSkirt, true }, { 9240752338, T.Shirt, true } }, dye = { DressSkirt = rgb(214, 164, 70), Shirt = rgb(180, 166, 150) } },
 }
 local SPARE = { "Hand", "Dancer", "Baker", "Sister" } -- who takes the place of a bot
@@ -38,8 +38,8 @@ local function describe(look)
 	for _, k in { "HeadColor", "TorsoColor", "LeftArmColor", "RightArmColor", "LeftLegColor", "RightLegColor" } do
 		d[k] = look.color or SKIN[look.skin or 1]
 	end
-	d.HeightScale, d.WidthScale, d.DepthScale = look.tall or 1, look.size and 0.7 or 0.86, look.size and 0.85 or 0.9
-	d.BodyTypeScale, d.ProportionScale = look.size and 1 or look.body or 0.7, look.size and 1 or 0.3
+	d.HeightScale, d.WidthScale, d.DepthScale = look.tall or 1, 0.86, 0.9
+	d.BodyTypeScale, d.ProportionScale = look.body or 0.7, 0.3
 	local list = {}
 	for n, a in look.wear do
 		list[n] = { AssetId = a[1], AccessoryType = a[2], IsLayered = a[3] == true, Order = a[3] and n or nil }
@@ -140,7 +140,30 @@ local function puppet(f, name, model)
 	return a
 end
 
+-- A cryptid as nothing but a black shape: no weave, no pattern, nothing the light can find.
+local function shape(look)
+	local m = game:GetService("ReplicatedStorage").Cinema.Figures[look.figure]:Clone()
+	local hum = m:FindFirstChildOfClass("Humanoid")
+	local hip = hum.HipHeight
+	m:ScaleTo(m:GetScale() * look.size)
+	hum.HipHeight = hip * look.size
+	for _, d in m:GetDescendants() do
+		if d:IsA("SurfaceAppearance") or d:IsA("Decal") or d:IsA("Light") or d:IsA("ParticleEmitter") then
+			d:Destroy()
+		elseif d:IsA("BasePart") then
+			d.Color, d.Material, d.Reflectance = rgb(2, 2, 3), M.Fabric, 0
+			if d:IsA("MeshPart") then
+				d.TextureID = ""
+			end
+		end
+	end
+	return m
+end
+
 local function make(look, userId)
+	if not userId and People.Looks[look].figure then
+		return shape(People.Looks[look])
+	end
 	for _ = 1, 2 do
 		local ok, m = pcall(function()
 			if userId then
@@ -151,18 +174,6 @@ local function make(look, userId)
 		if ok and m and m:FindFirstChild("UpperTorso") then
 			if not userId then
 				dye(m, People.Looks[look])
-				if People.Looks[look].size then
-					m:ScaleTo(People.Looks[look].size)
-					for _, d in m:GetDescendants() do -- only a shape: no weave, no pattern, nothing the light can find
-						if d:IsA("SurfaceAppearance") or d:IsA("Decal") or d:IsA("Clothing") then
-							d:Destroy()
-						elseif d:IsA("MeshPart") then
-							d.TextureID, d.Color, d.Material, d.Reflectance = "", rgb(2, 2, 3), Enum.Material.Fabric, 0
-						elseif d:IsA("SpecialMesh") then
-							d.TextureId, d.VertexColor = "", Vector3.zero
-						end
-					end
-				end
 			end
 			return m
 		end
