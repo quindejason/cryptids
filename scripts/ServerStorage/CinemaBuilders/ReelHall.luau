@@ -2,7 +2,7 @@
      reel copies as often as it needs. build(parent) makes the model "ReelHall":
        Room   everything that stands still. Room.Red = the red lamps, Room.Key = the hard light on the centre
        Bay    one bay. Its pivot is the middle of its floor at rail height, its front looks along +Z.
-              Bay.Floor (top = where feet stand), Bay.Lamp (Spot inside), Bay.Glass, Bay.Sign.Gui.Label, Bay.Plate.Gui.Label,
+              Bay.Floor (top = where feet stand), Bay.Lamp (Spot inside), Bay.Glass, Bay.Plate.Gui.Label, Bay.Back.Gui (the light behind it),
               Bay.Shutter (steel sheets for a case that isn't open yet; hidden by default)
      All sizes in studs. The rail runs along X; the camera stands at +Z. ]]
 local V3, CF, rgb = Vector3.new, CFrame.new, Color3.fromRGB
@@ -157,9 +157,15 @@ local function bay(into)
 	for i, dz in { -0.5, 0, 0.45 } do
 		bar(b, "Pipe", 0.12, V3(x - 0.45, 0.8, dz * 2), V3(x - 0.45, high + 1, dz * 2), i == 2 and BRASS or DARK, M.Metal)
 	end
-	-- its name and its number
-	local plate = part(b, "Sign", V3(6.2, 1.02, 0.16), CF(0, high + 0.86, R + 0.52), rgb(9, 9, 10), M.Slate)
-	sign(plate, Enum.NormalId.Back, "", 52, rgb(236, 232, 222), HEAVY)
+	-- a pale light behind the tube: until one is chosen, what stands in there is only a black shape in front of it
+	local pane = part(b, "Back", V3(8.6, high - low + 2.2, 0.05), CF(0, (low + high) / 2 + 1, -R - 0.35), rgb(8, 9, 10), M.SmoothPlastic, { Transparency = 1, CastShadow = false })
+	local lit = put("SurfaceGui", { Name = "Gui", Face = Enum.NormalId.Back, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 24, LightInfluence = 0, Brightness = 1 }, pane)
+	local soft = put("CanvasGroup", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0 }, lit)
+	put("UIGradient", { Transparency = seq({ 0, 1 }, { 0.16, 0.62 }, { 0.36, 0.08 }, { 0.5, 0 }, { 0.64, 0.08 }, { 0.84, 0.62 }, { 1, 1 }) }, soft)
+	local glow = put("Frame", { Size = UDim2.fromScale(1, 1), BorderSizePixel = 0, BackgroundColor3 = Color3.new(1, 1, 1) }, soft)
+	put("UIGradient", { Rotation = 90, Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(196, 214, 226)), ColorSequenceKeypoint.new(0.5, rgb(150, 178, 198)), ColorSequenceKeypoint.new(1, rgb(84, 104, 122)) }),
+		Transparency = seq({ 0, 0.1 }, { 0.45, 0 }, { 0.85, 0.3 }, { 1, 0.75 }) }, glow)
+	-- its number
 	local tag = part(b, "Plate", V3(2.3, 0.5, 0.08), CF(0, 0.98, R + 0.5), BRASS, M.Metal, { Reflectance = 0.05 })
 	sign(tag, Enum.NormalId.Back, "CASE 00", 26, rgb(28, 20, 12), HEAVY).Parent.LightInfluence = 1
 	-- steel sheets for a case that isn't open yet

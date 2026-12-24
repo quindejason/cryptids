@@ -50,6 +50,9 @@ The film was rebuilt on 24 Dec 2026 from Brady's notes. The `v2` pictures were t
 | `el-silbon-06-the-doorstep.jpg` | First version: his shadow on the door |
 | `el-silbon-first-person.jpg` | Not from the film: what the player who is El Silbón sees while he whistles |
 | `roll-glass-bays.jpg` | The new roll at the moment of the reveal |
+| `roll-silhouettes.jpg` | The roll after Brady's notes of 24 Dec 2026: only black shapes, then the chosen one and its name |
 
 ## The Wendigo (Brady's side)
 `wendigo-opening.jpg`: six moments of its film, taken in a playtest on 24 Dec 2026. What happens in it: `method/builds/wendigo.md`. Brady hasn't judged it yet.
+
+`wendigo-v2.jpg`: the second version, from Brady's notes of 24 Dec 2026. You see it once. He hasn't seen this one yet.

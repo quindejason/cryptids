@@ -36,9 +36,14 @@ Sounds.output = limiter
 local listener = View.make("AudioListener", { Name = "Ears" }, workspace.CurrentCamera)
 wire(listener, world)
 
--- One parked player per take keeps it loaded, so the first footstep is not late.
+-- One parked player per recording keeps it loaded, so the first footstep is not late.
+local parked = {}
 for _, takes in Library do
 	for _, take in takes do
+		if parked[take[1]] then
+			continue
+		end
+		parked[take[1]] = true
 		part("AudioPlayer", { Asset = "rbxassetid://" .. take[1] })
 	end
 end
@@ -74,7 +79,7 @@ local function start(p, take, speed, from, holder)
 		live[p] = nil
 	end)
 	p:Play()
-	Debris:AddItem(holder, 40)
+	Debris:AddItem(holder, take[5] and take[5] / p.PlaybackSpeed or 40) -- the fifth number: only this much of the recording
 end
 
 -- Every one-shot stops dead, tails and all. A scare needs real silence before it.

@@ -8,7 +8,7 @@ if "--" in sys.argv and os.path.basename(sys.argv[sys.argv.index("-P") + 1] if "
     sys.path[:0] = [HERE, os.path.join(HERE, "..", sys.argv[sys.argv.index("--") + 1])]
 import kit, bpy, spec
 from mathutils import Matrix, Vector
-from motion import Body, PART
+from motion import Body, PART, seat
 from moves import SPEC
 from rig import skeleton
 
@@ -76,10 +76,9 @@ def dummy(at=(0, -3.2, 0)):
 def held(obs, rest, t):
     """Puts the figure where the kill holds it, as Moves.hold does in the game."""
     ks = SPEC["Victim"]["keys"]
-    a = max([k for k in ks if k[0] <= t] or ks[:1], key=lambda k: k[0])
-    b = next((k for k in ks if k[0] > t), a)
-    w = (t - a[0]) / (b[0] - a[0]) if b[0] > a[0] else 0
-    at, look, up = [np.array(a[i], float) * (1 - w) + np.array(b[i], float) * w for i in (1, 2, 3)]
+    if ks[0][0] > 0:                                                            # from where they stood, in front of it
+        ks = [(0, (0, 3 - G, -SPEC["Victim"].get("from", 6)), (0, 0, 1), (0, 1, 0))] + list(ks)
+    at, look, up = seat(ks, t)
     f = look / np.linalg.norm(look)
     r = np.cross(f, up)
     r /= np.linalg.norm(r)

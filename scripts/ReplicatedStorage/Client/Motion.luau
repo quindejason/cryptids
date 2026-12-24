@@ -15,8 +15,13 @@
      For legs with a hoof (the Wendigo): ball = how far in front of the ankle the foot turns, flick = how much of the usual
      heel lift it uses, and in a pose Heel = { degrees the long foot lies back, to sit low }. hang = { bone = { part, 0-1, sway } }: loose fur that hangs down whatever that part does; ears twitch.
      For bells, chains and a basket (Krampus): a fourth number in hang = degrees it swings with every step, and a pose or move may turn any
-     of those bones by its own name. limp = { side = -1 left or 1 right, lift, dip }: that foot is dragged, and the body sinks when it lands on it. ]]
+     of those bones by its own name.
+     heft = the weight of a step, for all of them: drop = how far the body falls onto each foot, surge = how much every step pushes and brakes,
+     chest, roll, head, arm, sack = degrees each of them gives way, lag = how much later every next part follows (in steps), idle = how it
+     shifts from one leg to the other. gallop.after = seconds of running before it goes down on all fours, hand = wrist to fingertips,
+     head = how far it lifts its head to look ahead. limp = { side = -1 left or 1 right, lift, dip }: that foot is dragged, and the body sinks when it lands on it. ]]
 local Moves = require(script.Parent.Parent.Shared.Moves)
+local Curve = require(script.Parent.Parent.Shared.Curve)
 
 local Motion = {}
 Motion.__index = Motion
@@ -39,6 +44,9 @@ end
 local function mix(a, b, t)
 	return a + (b - a) * t
 end
+
+local thump = Curve.thump
+local NONE = { drop = 0, surge = 0, chest = 0, roll = 0, head = 0, arm = 0, lag = 0, idle = 0, sack = 0 }
 
 local Tree = {
 	{ "Root", "LowerTorso", "HumanoidRootPart" }, { "Waist", "UpperTorso", "LowerTorso" }, { "Neck", "Head", "UpperTorso" },
@@ -255,24 +263,6 @@ function Motion:play(name, speed)
 	end
 end
 
--- Reads a move at one moment: joint -> { x, y, z }, with smooth passages between the keys.
-local function sample(keys, t)
-	local a, b = keys[1], keys[1]
-	for i = 1, #keys do
-		if keys[i][1] <= t then
-			a, b = keys[i], keys[i + 1] or keys[i]
-		end
-	end
-	local span = b[1] - a[1]
-	local k = span > 0 and (t - a[1]) / span or 0
-	if b.snap then
-		k = k ^ 2.6 -- a blow speeds up into its hit
-	else
-		k = k * k * (3 - 2 * k)
-	end
-	return a[2], b[2], k
-end
-
 function Motion:feetStep(dt, flat, speed, T, stance, run)
 	local spec = self.spec
 	local pos = self.root.Position
@@ -282,8 +272,9 @@ function Motion:feetStep(dt, flat, speed, T, stance, run)
 			continue
 		end
 		local offset = f.offset
-		if self.quad > 0.5 then
-			offset = spec.gallop.order[i]
+		if spec.gallop then -- from a run into a gallop, the feet find their new order within a stride
+			f.beat = ease(f.beat or offset, self.quad > 0.5 and spec.gallop.order[i] or f.hand and spec.gallop.order[i] or offset, 9, dt)
+			offset = f.beat
 		end
 		local home = flat * f.home
 		local wide = self.kill > 0.2 and spec.Victim.astride
@@ -423,10 +414,17 @@ function Motion:update(dt)
 	local high = flying or (not floor and not root.Anchored)
 	self.air = max(ease(self.air, high and 1 or 0, high and 7 or 9, dt), leap)
 	local quadGoal = spec.gallop and (1 - self.stun) * (1 - self.kill) * smooth(spec.gallop.from, spec.gallop.from + 4, speed) or 0
+	if spec.gallop and spec.gallop.after then -- upright first; it goes down when it really runs
+		self.ran = clamp((self.ran or 0) + (quadGoal > 0.6 and dt or -3 * dt), 0, spec.gallop.after + 0.3)
+		quadGoal = self.ran >= spec.gallop.after and quadGoal or 0
+	end
 	if self.act and self.act.data.stand then
 		quadGoal = 0
 	end
-	self.quad = ease(self.quad, quadGoal, 9, dt)
+	if pose or self.told and self.told > 0.5 then
+		quadGoal = 0
+	end
+	self.quad = ease(self.quad, quadGoal, quadGoal > self.quad and spec.gallop and spec.gallop.after and 6 or 9, dt)
 	local quad, air, mv = self.quad, self.air, self.mv
 	local still = 1 - mv
 
@@ -441,14 +439,14 @@ function Motion:update(dt)
 	self:feetStep(dt, flat, speed, T, stance, run)
 
 	------------------------------------------------------------ the move being played
-	local act, from, to, k, weight = self.act, nil, nil, 0, 0
+	local act, doing, weight = self.act, nil, 0
 	if act then
 		act.t += dt * act.speed
 		local d = act.data
 		if act.t >= d.long then
 			self.act, act = nil, nil
 		else
-			from, to, k = sample(d.keys, act.t)
+			doing = Curve.at(d.keys, act.t)
 			weight = smooth(0, d.blendIn or 0.08, act.t) * (1 - smooth(d.long - (d.blendOut or 0.2), d.long, act.t))
 		end
 	end
@@ -458,25 +456,24 @@ function Motion:update(dt)
 	end
 	self.show = ease(self.show, held and 1 or 0, 10, dt)
 	self.lastPose = held or self.lastPose
-	local killPose, killNext, killK
-	if self.kill > 0.01 and spec.Kill then
-		killPose, killNext, killK = sample(spec.Kill, self.killT or 2)
-	end
+	local kills = self.kill > 0.01 and spec.Kill and Curve.at(spec.Kill, self.killT or 2)
 	local function layer(name, base)
 		local x, y, z = base[1], base[2], base[3]
-		local function over(a, b, kk, w)
-			local p, q = a and a[name], b and b[name]
-			if w > 0 and (p or q) then
-				p, q = p or base, q or base
-				x, y, z = mix(x, mix(p[1], q[1], kk), w), mix(y, mix(p[2], q[2], kk), w), mix(z, mix(p[3], q[3], kk), w)
+		local function stay(v, w)
+			if v and w > 0 then
+				x, y, z = mix(x, v[1], w), mix(y, v[2], w), mix(z, v[3], w)
 			end
 		end
-		if self.lastPose then
-			over(self.lastPose, self.lastPose, 0, self.show)
+		local function over(s, w)
+			if s and w > 0 and (s[1][name] or s[2][name]) then
+				local a, b, c = Curve.value(s, name, base, 1), Curve.value(s, name, base, 2), Curve.value(s, name, base, 3)
+				x, y, z = mix(x, a, w), mix(y, b, w), mix(z, c, w)
+			end
 		end
-		over(from, to, k, weight)
-		over(spec.Stunned, spec.Stunned, 0, self.stun)
-		over(killPose, killNext, killK or 0, self.kill)
+		stay(self.lastPose and self.lastPose[name], self.show)
+		over(doing, weight)
+		stay(spec.Stunned[name], self.stun)
+		over(kills, self.kill)
 		return x, y, z
 	end
 
@@ -485,26 +482,34 @@ function Motion:update(dt)
 	local side = cos(ph - pi * stance) -- 1 over the left foot, -1 over the right
 	local breath = sin(time * spec.breath[1] * TAU)
 	local G = self.tall
-	self.lean = ease(self.lean, clamp(-push.Z, -40, 40) * 0.22 + run * spec.runLean, 5, dt)
+	local hf = spec.heft or NONE
+	if spec.heft then -- a heavy body leans too far and comes back, when it starts and when it stops
+		self.leanV = (self.leanV or 0) + ((clamp(-push.Z, -40, 40) * 0.3 + run * spec.runLean - self.lean) * 60 - (self.leanV or 0) * 8) * dt
+		self.lean += self.leanV * dt
+	else
+		self.lean = ease(self.lean, clamp(-push.Z, -40, 40) * 0.22 + run * spec.runLean, 5, dt)
+	end
 	self.bank = ease(self.bank, clamp(self.yawRate * speed * 0.35, -14, 14), 6, dt)
 	local gal = spec.gallop
 	local flex = gal and sin(ph + gal.phase) or 0
 	local px, py, pz = layer("Hips", { -spec.hunch * 0.35 - self.lean * 0.4, 0, 0 })
 	local ox, oy, oz = layer("Shift", { 0, 0, 0 })
 	local two = mv * (1 - quad) * (1 - air)
+	local step, late = 2 * self.phase, hf.lag * pi -- the chest follows the hips, the head the chest, the hands the arms
+	local rest = math.tanh(2.5 * sin(time * 0.5)) * still * hf.idle -- stands on one leg for a while, then on the other
 	px += quad * (gal and gal.pitch + flex * gal.flex or 0) + air * (spec.airPitch or -20)
 	py += -spec.hipTurn * cos(ph) * two
-	pz += (spec.hipRoll * side + self.bank * 0.5) * two + self.bank * quad * 0.7
+	pz += (spec.hipRoll * side + self.bank * 0.5) * two + self.bank * quad * 0.7 + rest
 	local rock = (spec.rock or 0) * still
 	pz += rock * 0.35 * sin(time * 0.9)
-	local x = -spec.sway * G * side * two * (1 - run * 0.6)
+	local x = -spec.sway * G * side * two * (1 - run * 0.6) - 0.008 * G * rest
 	local y = -spec.crouch * G * (1 - air) - spec.bob * G * beat * two * mix(0.6, 1, run) + breath * 0.004 * G * still
 	y += quad * (gal and gal.drop * G + gal.bounce * G * sin(ph * 1 + gal.phase + 1.2) or 0)
-	y += leap * G * 0.22
+	y += leap * G * 0.22 - hf.drop * G * thump(step, run) * two
 	if spec.limp then
 		y -= spec.limp.dip * G * max(0, -side * spec.limp.side) * two * (1 - 0.5 * run)
 	end
-	local z = quad * (gal and gal.shift * G or 0)
+	local z = quad * (gal and gal.shift * G or 0) - hf.surge * G * sin(4 * pi * self.phase) * two -- every step is a push, and then a brake
 	-- weight drifts from foot to foot while it stands there
 	x += sin(time * 0.43) * 0.012 * G * still
 	local hipTurn = ang(px, py, pz)
@@ -542,16 +547,18 @@ function Motion:update(dt)
 	------------------------------------------------------------ spine and head
 	local shake = self.stun * sin(time * 24) * 3
 	local wx, wy, wz = layer("Waist", { -spec.hunch * 0.65 - self.lean * 0.6 - breath * spec.breath[2], 0, 0 })
-	wx += quad * (gal and gal.waist - flex * gal.flex * 1.3 or 0) + air * (spec.airWaist or -12)
-	wy += (spec.hipTurn + spec.chestTurn) * cos(ph) * two + shake
-	wz += rock * sin(time * 0.9 - 0.5) - spec.hipRoll * 1.4 * side * two
+	local hangs = wx
+	wx += quad * (gal and gal.waist - flex * gal.flex * 1.3 or 0) + air * (spec.airWaist or -12) - hf.chest * thump(step - hf.lag, run) * two
+	wy += (spec.hipTurn + spec.chestTurn) * cos(ph - late) * two + shake
+	wz += rock * sin(time * 0.9 - 0.5) - (spec.hipRoll * 1.4 + hf.roll) * cos(ph - pi * stance - late) * two - rest * 1.6
 	wy += self.look.Y * (spec.waistLook or 0) -- people turn their shoulders along with their head
 	self:set("Waist", ang(wx, wy, wz))
 	self:watch(dt, flat)
 	local hx, hy, hz = layer("Head", { self.look.X, self.look.Y, self.look.Z })
 	self.told = ease(self.told or 0, char:GetAttribute("LookAt") and 1 or 0, 14, dt)
 	hx, hy = mix(hx, self.look.X, self.told), mix(hy, self.look.Y, self.told) -- in a film it looks where it is told, whatever the pose
-	local steady = ang(hx - run * 2 * beat * two, hy, hz + self.bank * 0.3)
+	local steady = ang(hx - (spec.heft and hf.head * thump(step - 2 * hf.lag, run) or run * 2 * beat) * two + quad * (gal and gal.head or 0),
+		hy + hf.head * 0.4 * cos(ph - 2 * late) * two, hz + self.bank * 0.3 - hf.roll * 0.7 * cos(ph - pi * stance - 2 * late) * two)
 	local loose = layer("HeadLoose", { spec.headLoose or 0.12, 0, 0 })
 	local nod = self.D.UpperTorso.Rotation:Inverse() * steady:Lerp(self.D.UpperTorso.Rotation, clamp(loose, 0, 1))
 	local skull = self.bones.Skull
@@ -638,11 +645,13 @@ function Motion:update(dt)
 	local arms = spec.arms
 	for i, name in { "Left", "Right" } do
 		local s = i == 1 and -1 or 1
-		local swing = -s * -1 * cos(ph) * two -- opposite the leg on its own side
+		local swing = s * cos(ph - 0.6 * late) * two -- opposite the leg on its own side
+		local after, last = s * cos(ph - 2.2 * late) * two, s * cos(ph - 3.6 * late) * two -- the forearm comes after the arm, and the hand after both
+		local jolt = hf.arm * thump(step - 1.5 * hf.lag, run) * two
 		local amount = mix(arms.walk, arms.run, run)
-		local sx, sy, sz = layer(name .. "Shoulder", { arms.shoulder[1] - wx * arms.hang + swing * amount + breath * 1.2 * still, arms.shoulder[2], arms.shoulder[3] + 3 * run * two })
-		local ex, ey, ez = layer(name .. "Elbow", { arms.elbow[1] + run * two * arms.pump + max(0, swing) * amount * 0.5, arms.elbow[2], arms.elbow[3] })
-		local rx, ry, rz = layer(name .. "Wrist", { arms.wrist[1] - swing * 9, arms.wrist[2], arms.wrist[3] })
+		local sx, sy, sz = layer(name .. "Shoulder", { arms.shoulder[1] - (spec.heft and hangs or wx) * arms.hang + swing * amount + breath * 1.2 * still - jolt * 0.5, arms.shoulder[2], arms.shoulder[3] + 3 * run * two + jolt * 0.4 - rest * s })
+		local ex, ey, ez = layer(name .. "Elbow", { arms.elbow[1] + run * two * arms.pump + (spec.heft and max(0, after) * 0.6 or max(0, swing) * 0.5) * amount + jolt, arms.elbow[2], arms.elbow[3] })
+		local rx, ry, rz = layer(name .. "Wrist", { arms.wrist[1] - (spec.heft and last * hf.arm * 1.6 or swing * 9), arms.wrist[2], arms.wrist[3] })
 		if air > 0.01 and spec.airArm then
 			local a = spec.airArm
 			sx, sy, sz = mix(sx, a[1] + sin(time * 5.2 + s) * 5, air * (1 - weight)), mix(sy, a[2], air * (1 - weight)), mix(sz, a[3], air * (1 - weight))
@@ -656,8 +665,9 @@ function Motion:update(dt)
 		local f = self.feet[i + 2]
 		if f and quad > 0.02 then
 			local foot = inv * f.pos + V3(0, f.up or 0, 0)
-			local tilt = ang(gal.palm + (f.pitch or 0) * 1.1, 0, 0)
-			local goal = foot + V3(0, f.height, 0)
+			local turned = gal.palm + (f.pitch or 0) * 1.1 -- it rolls off over its fingers
+			local tilt = ang(turned, 0, 0)
+			local goal = foot + V3(0, gal.hand and max(self.arm * 0.07, gal.hand * self.size * cos(rad(turned))) or f.height, 0)
 			local lead = leap > 0 and V3(s * 0.1, 0.1, -1.15) * self.arm + self.D.UpperTorso * self.pivot[f[1]] or goal
 			goal = goal:Lerp(lead, leap)
 			local q1, q2, low = self:solve(f, goal, V3(s * 0.55, 0.25, 1))
@@ -752,8 +762,16 @@ function Motion:trim(layer)
 	self:bend("HatBack", ang(-back))
 	self:bend("HatLeft", ang(0, 0, -sides))
 	self:bend("HatRight", ang(0, 0, sides))
-	for _, name in { "Sack1", "Sack2", "Sack3", "SackTail" } do
-		self:bend(name, ang(layer(name, none)))
+	local hf = self.spec.heft
+	local thud, sway = 0, 0
+	if hf and hf.sack then -- what he carries lands after he does
+		local two = self.mv * (1 - self.air)
+		thud = hf.sack * two * thump(2 * self.phase - 2.2 * hf.lag, 1)
+		sway = hf.sack * two * cos(self.phase * TAU - 2 * hf.lag * pi)
+	end
+	for n, name in { "Sack1", "Sack2", "Sack3", "SackTail" } do
+		local bx, by, bz = layer(name, none)
+		self:bend(name, n < 4 and ang(bx + thud * (0.5 + 0.25 * n), by, bz + sway * 0.3 * n) or ang(bx, by, bz))
 	end
 	local hang = ID:Lerp(D.Head.Rotation:Inverse(), 0.8) -- hair hangs down, whatever the head does
 	self:bend("HairBack", hang)

@@ -52,6 +52,8 @@ The exact timing table and curve are in `../plan/originals/START-HERE.md`, under
 | Snap back and latch | 6.30–6.58 s | about 0.2 s | A punch |
 | Dead still, side bays black, face lit | 6.85–8.65 s | 4.9–6.6 s | The reveal |
 
+**As built, with Brady's notes of 24 Dec 2026:** the bays run until 4.55 s, creep past, and latch at 6.58 s. **Then nothing moves until 8.0 s.** One flash, half a second of zoom, and the name alone in huge letters while the narrator calls it. Cut to black at 11.2 s. Every body is a black shape in front of a lit pane, and only the winner gets light on it, with the flash. No claw mark, no place and year in the picture. The numbers are at the top of `Cinema/Reel`.
+
 - **Look:** heavy glass and steel bays in the archive's stone cellar, cold light from above, condensation, a wet floor. Three bays on a wide screen, one and two halves on a tall one. A thin gold line in the middle that never moves.
 - **Some bays are dark, with only eyes.** Put one next to the winner, so the false stop is the scariest bay.
 - **Sound:** one tick each time a bay crosses the line, the motor dying, only air, then one heavy latch.

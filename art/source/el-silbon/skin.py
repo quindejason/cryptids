@@ -2,7 +2,7 @@
 Brady's sheet at 90.2 pixels a stud. The right side is a mirror of the left."""
 import sys, os
 import numpy as np
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
 from sculpt import Field, V, rot, fbm, ridged, noise
 import kit
 

@@ -248,8 +248,10 @@ task.spawn(function()
 			table.insert(ids, v)
 		end
 	end
-	for _, v in Art.Photos do
-		table.insert(ids, v)
+	for _, list in { Art.Photos, Art.Frost } do
+		for _, v in list do
+			table.insert(ids, v)
+		end
 	end
 	ContentProvider:PreloadAsync(ids)
 end)

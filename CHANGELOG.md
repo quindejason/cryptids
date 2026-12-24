@@ -186,3 +186,17 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Backup:** `ServerStorage.Backup_2026-12-24_Wendigo`.
 - **Tested:** roll, film, two hunts against it with bots, being caught, playing as it (walk, call, swing, blinded, kill). No script errors. El Silbón's film again, because its camera code moved.
 - **Untested:** phones, controllers, several players, reduced motion, how it sounds, every door as the monster.
+
+### 2026-12-24 17:30 ET | bradyf81's Claude
+**Brady's notes on the Wendigo, the roll, walking and El Silbón are built.** Nothing was published. His words are in `ART_DIRECTION.md`. Pictures: `art/films/wendigo-v2.jpg`, `art/films/roll-silhouettes.jpg`.
+- **The roll:** black shapes in front of lit panes, no claw mark. It latches, stays 1.4 seconds, then goes in with nothing but the name, and a narrator says who is hunting you and calls it. New ride, tick, latch and hit.
+- **The Wendigo's film, second version, 53.2 s:** you see it once. Antlers look round a birch, it steps out, the lantern dies. Frost creeps into the picture.
+- **The Wendigo's kill, one motion:** knocked down, antlers slam into the ground, ice breaks out of it, a roar, and the victim's screen ices over.
+- **Every body moves with weight:** `heft`, `gallop` and the new `Shared/Curve`. The Wendigo runs on all fours.
+- **El Silbón is silent and whistles every 8 seconds,** on one beat for everybody, without a direction. **His ability is called "Stride" now** and makes no sound.
+- **New: `Shared/Voices`,** eight spoken calls in two male and two female voices. Not on any button yet.
+- **Uploaded to the group that owns the game:** three frost pictures, the sounds of the kill, the roll and the narrator, and four recordings of calls. Ids in `Shared/Art` and `Shared/Audio`.
+- **Also changed:** `Client/Sounds` keeps one player for each recording and can play a part of one, `Client/Film` knows `ice`, `Client/Hud` hides while you are being killed, `Client/Score` and `Steps` for the whistle.
+- **Backup:** `ServerStorage.Backup_2026-12-24_Roll2`. Every script I overwrote is also in `ServerStorage.Backup_2026-12-24_Krampus`, as it was before.
+- **Tested in the place:** the roll, the whole film, the kill in a round and from the side, Krampus's kill, El Silbón's whistle for 56 seconds at 150 to 22 studs (exactly every 8 seconds, no other sound of his), three bodies on a test track. No script errors.
+- **Untested:** how anything sounds, phones, controllers, several players, reduced motion, and Bigfoot, Yeti, Mothman and Chupacabra with weight in their steps.

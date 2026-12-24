@@ -59,6 +59,13 @@ FNAF Company's intro works this way, with no animation uploads: see `plan/TECHNI
 | Bigfoot | Heavy, bent-knee strides. Shoulders against hips, head tilts at a noise | Rears up before the slam |
 | Yeti | Charges and roars. Leans into the wind, knuckles down | Long breath in before the whiteout |
 
+**Weight, for every monster** (Brady, 24 Dec 2026, see Effects and animation in `ART_DIRECTION.md`). Each one gets a `heft` table in `Shared/Moves`; what the fields do is listed at the top of `Client/Motion`:
+- The body drops onto the foot that lands, brakes, and pushes off again. No foot slides.
+- Hips lead, then chest, shoulders, head and hands, each a little later (`lag`). Arms swing against the legs. A load on the back swings too.
+- Standing still means shifting from one leg to the other.
+- `gallop` sends it down on all fours after a moment of running, and up again when it stops.
+- Moves flow through their keys (`Shared/Curve`). Only a key with `snap` is a hit. `art/source/tools/motion.py` does the same sums, so Blender shows what the game will do.
+
 ## Abilities
 Follow the pattern in `Game/Combat` *(built)*:
 - **The server decides everything:** cooldown, distance, line of sight. The client only asks, then shows it.

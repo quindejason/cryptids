@@ -208,7 +208,7 @@ function Abilities.Yeti(_c)
 	State:SetAttribute("WhiteoutUntil", workspace:GetServerTimeNow() + 9)
 end
 
--- A first version, quindejason's to change. The whistle itself is in Client/Effects.
+-- A first version, quindejason's to change. The whistle has nothing to do with it: that is on its own beat in Client/Score.
 function Abilities.ElSilbon(c)
 	local now = os.clock()
 	c.mods.stride = { add = 6.5, untilTime = now + 7 }
@@ -245,7 +245,7 @@ function Abilities.Krampus(c)
 		if best then
 			local here, there = c.root.Position, best.root.Position
 			local way = Vector3.new(here.X - there.X, 0, here.Z - there.Z)
-			local spot = there + way.Unit * math.clamp(way.Magnitude - 5, 0, DRAG)
+			local spot = there + way.Unit * math.clamp(way.Magnitude - 7.5, 0, DRAG)
 			local floor = cast(Vector3.new(spot.X, math.max(here.Y, there.Y) + 2, spot.Z), Vector3.new(0, -24, 0))
 			spot = Vector3.new(spot.X, floor and floor.Position.Y + best.hum.HipHeight + best.root.Size.Y / 2 or there.Y, spot.Z)
 			task.wait(0.14)
@@ -254,6 +254,7 @@ function Abilities.Krampus(c)
 			task.wait(0.5)
 			if not best.beingKilled then
 				best.root.Anchored = false
+				best.root.AssemblyLinearVelocity = Vector3.zero
 			end
 		end
 		task.wait(best and 0.2 or MISS - 0.62)

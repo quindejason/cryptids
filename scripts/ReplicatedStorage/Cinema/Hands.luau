@@ -19,6 +19,7 @@ Hands.__index = Hands
 local V3, CF, ID = Vector3.new, CFrame.new, CFrame.identity
 local rad, sin, cos, exp, clamp, min, max, sqrt, abs = math.rad, math.sin, math.cos, math.exp, math.clamp, math.min, math.max, math.sqrt, math.abs
 local Views = script.Parent:WaitForChild("Views")
+local Curve = require(script.Parent.Parent:WaitForChild("Shared"):WaitForChild("Curve"))
 
 local function ang(x, y, z)
 	return CFrame.Angles(rad(x), rad(y), rad(z))
@@ -188,18 +189,6 @@ function Hands:play(name, speed)
 	end
 end
 
-local function sample(keys, t)
-	local a, b = keys[1], keys[1]
-	for i = 1, #keys do
-		if keys[i][1] <= t then
-			a, b = keys[i], keys[i + 1] or keys[i]
-		end
-	end
-	local span = b[1] - a[1]
-	local k = span > 0 and clamp((t - a[1]) / span, 0, 1) or 0
-	return a[2], b[2], b.snap and k ^ 2.6 or k * k * (3 - 2 * k)
-end
-
 -- What the hands and the view do right now, before it is turned into joints.
 function Hands:plan(dt, s)
 	local spec = self.spec
@@ -216,46 +205,67 @@ function Hands:plan(dt, s)
 	for n, v in spec.Rest do
 		now[n] = table.clone(v)
 	end
-	local function lay(a, b, k, w)
+	local function lay(s, w)
 		for n, out in now do
-			local p, q = a[n], b[n]
-			if w > 0.001 and (p or q) then
-				p, q = p or spec.Rest[n], q or spec.Rest[n]
+			if w > 0.001 and (s[1][n] or s[2][n]) then
 				for i = 1, #out do
-					out[i] = mix(out[i], mix(p[i], q[i], k), w)
+					out[i] = mix(out[i], Curve.value(s, n, spec.Rest[n], i), w)
 				end
 			end
 		end
 	end
-	lay(spec.Run, spec.Run, 0, self.run)
+	local function hold(pose, w)
+		lay({ pose, pose, 0, h = 0 }, w)
+	end
+	hold(spec.Run, self.run)
+	local g, act = spec.Gallop, self.act
+	if g then -- it goes down on all fours when it really runs, and comes up to strike
+		self.ran = clamp((self.ran or 0) + (speed > g.from and dt or -3 * dt), 0, g.after + 0.3)
+		self.gal = ease(self.gal or 0, self.ran >= g.after and not act and 1 or 0, 6, dt)
+		hold(g, self.gal)
+	end
+	local gal = self.gal or 0
 
 	-- walking, breathing, never quite still
 	local w, ph, t = spec.Walk, self.phase * math.pi * 2, self.t
-	local calm = 1 - self.mv
+	local calm, two = 1 - self.mv, self.mv * (1 - gal)
+	local step = 2 * self.phase
 	for n, k in { Left = 1, Right = -1 } do
 		local h, free = now[n], n == spec.Holds and 0.2 or 1 -- a hand that carries something swings less
 		h[1] += sin(t * 0.7 + k) * 0.018 * calm
-		h[2] += (w.lift * abs(cos(ph)) - w.lift * 0.5) * self.mv * free + sin(t * 1.1) * 0.02 * calm
-		h[3] += w.swing * cos(ph) * k * self.mv * free
+		h[2] += (w.lift * abs(cos(ph)) - w.lift * 0.5 - 0.10 * Curve.thump(step - 0.25, self.run)) * two * free + sin(t * 1.1) * 0.02 * calm
+		h[3] += w.swing * cos(ph - 0.35) * k * two * free
+		if gal > 0.01 then -- reaches out, comes down on the ground, and pulls itself past
+			local p = (self.phase + (k > 0 and g.order[1] or g.order[2])) % 1
+			local u = p < 0.36 and 1 - 2 * p / 0.36 or -1 + 2 * smooth(0, 0.85, (p - 0.36) / 0.64)
+			local up = p < 0.36 and 0 or sin(math.pi * (p - 0.36) / 0.64)
+			h[2] += g.lift * (up - 0.35 * (1 - u)) * gal
+			h[3] -= g.reach * u * gal
+			h[5] += (0.9 * up - 0.5) * gal
+		end
 		h[10] += (sin(t * 0.9 + k * 2) * 0.05 + sin(t * 2.3) * 0.02) * free
 	end
 	local cam, still = now.Cam, s.still and 0 or 1
-	cam[3] += (w.roll * sin(ph) * self.mv + sin(t * 0.5) * 0.25 * calm) * still
-	cam[4] += w.side * sin(ph) * self.mv * still
-	cam[5] += (w.bob * cos(2 * ph) * self.mv + sin(t * 1.1) * 0.03 * calm) * still
+	cam[1] -= (w.dip or 1) * Curve.thump(step - 0.15, self.run) * two * still
+	cam[3] += (w.roll * sin(ph) * two + sin(t * 0.5) * 0.25 * calm) * still
+	cam[4] += w.side * sin(ph) * two * still
+	cam[5] += (-2 * w.bob * Curve.thump(step, self.run) * two + sin(t * 1.1) * 0.03 * calm) * still
+	if gal > 0.01 then
+		cam[1] += g.pitch * sin(ph + 0.6) * gal * still
+		cam[5] += g.bob * sin(ph + 1.6) * gal * still
+		cam[3] += g.roll * sin(ph + 0.2) * gal * still
+	end
 
-	local act = self.act
 	if act then
 		act.t += dt * act.speed
 		local d = act.data
 		if act.t >= d.long then
 			self.act = nil
 		else
-			local a, b, k = sample(d.keys, act.t)
-			lay(a, b, k, smooth(0, d.blendIn, act.t) * (1 - smooth(d.long - d.blendOut, d.long, act.t)))
+			lay(Curve.at(d.keys, act.t), smooth(0, d.blendIn, act.t) * (1 - smooth(d.long - d.blendOut, d.long, act.t)))
 		end
 	end
-	lay(spec.Stunned, spec.Stunned, 0, self.stun)
+	hold(spec.Stunned, self.stun)
 	if self.stun > 0.05 then
 		for _, n in { "Left", "Right" } do
 			now[n][1] += sin(t * 31 + #n) * 0.012 * self.stun
@@ -263,8 +273,7 @@ function Hands:plan(dt, s)
 		end
 	end
 	if self.killT and self.kill > 0.01 then
-		local a, b, k = sample(spec.Kill, self.killT)
-		lay(a, b, k, self.kill)
+		lay(Curve.at(spec.Kill, self.killT), self.kill)
 	end
 	return now
 end

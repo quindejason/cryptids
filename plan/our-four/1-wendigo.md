@@ -49,12 +49,12 @@ It is the biggest name we have: [3.6 million US searches a year](https://www.nbc
 |---|---|
 | **Idle** | Ribs open and close, too slowly. Icicles tick. The head turns a moment before the eyes find you. |
 | **Walk** | A deer's careful steps on two legs: hoof lifts high, waits, comes down without a sound. Fingers trail along whatever it passes. |
-| **Run** | Falls forward onto its long hands for two strides, then up again. Long, light and quick, never heavy. |
+| **Run** | **Built.** Upright for the first steps, then down on its hands and into a gallop on all fours, like Brady asked. Up again when it stops. |
 | **Doorway** | Stops, tips its head sideways, slides one antler through and then the other. Bone scrapes wood. |
 | **Attack** | One arm folds back past the shoulder (0.45 s), then a long flat rake. The hand goes too far and drags it half a step. |
 | **Call** | Stands straight, lifts its muzzle, and the jaw hangs open **without moving** while a person's voice comes out |
 | **Stunned** | Antlers catch on the ground and it has to wrench its head free |
-| **Kill, 2 s: "The Cage"** | **0–0.3** you're on your back in the snow. **0.3–1.2** the antlers stab into the ground on both sides of your head like bars, and the skull comes slowly down between them. Frost creeps in from the edges of your view. The flare saves you here. **1.2–2.0** it whispers your friend's call line, the frost closes over everything, black. |
+| **Kill, 2 s: "The Cage"** | **Built, from Brady's words, in one motion.** **0–0.4** it knocks you on your back and rears up. **0.7** the antlers slam into the ground around you, and ice breaks out of it. **0.7–1.9** the skull is over you, it roars, and the frost closes over your screen until nothing is left. A flare can save you during all of it, and then the ice goes away. |
 | **What the others see** | It kneels with its back to them, antlers down, very still. Then it looks up. |
 | **Reel jumpscare** | **Still:** the bay is full of bare branches. **Loom:** two of the branches turn. **Lunge:** the skull hits the glass and the antlers crack it on both sides. |
 
@@ -66,6 +66,12 @@ It is the biggest name we have: [3.6 million US searches a year](https://www.nbc
 | **Speed** | 17 | Heartbeat from 60 studs, antlers scraping indoors | Doors slow it for a second. Use them. |
 
 It copies the game's own recorded call lines. **It never records or plays back anybody's real voice chat.**
+
+### Calls on buttons (Brady's idea, 24 Dec 2026)
+Brady: "how is he gonna use ur friends voices if nobody uses voice chat", "they have voice lines that they click a button to say and call out to EACHOTHER with, and the wendigo can mimicking those voice lines".
+- **Ready:** eight lines ("Over here!", "Where are you?", "Help me!", "Run!", "Wait for me!", "I found something!", "Behind you!", "This way!") in two male and two female voices, and a script that picks a voice from the avatar: `Shared/Voices`. Players should be able to change it, because an avatar doesn't say who somebody is.
+- **Proposed, not approved, to make it less obvious:** it can only use a line that somebody has already called that night, in that person's voice. The first minutes are safe, and after that every call has a price.
+- **Proposed, not approved, an objective that forces calling, "Whiteout":** at the second stage the snow closes in until you see ten studs. One of the crew after another is lost in it. You call, they answer from where they are, and you walk them back to the train by voice. Every call also tells it where you are, and any answer may be its own.
 
 ## Map: the siding (made up)
 A supply train stopped in birch and spruce forest. About 420 x 360 studs. The round starts with brown leaves and frost. **It begins to snow at the second stage,** so tracks appear, both yours and its.
@@ -90,7 +96,9 @@ A supply train stopped in birch and spruce forest. About 420 x 360 studs. The ro
 
 **It exploits:** the hero who grabs two crates to save time. **Choice under pressure:** two crates and one dangerous trip, or one crate and two trips? **Alone:** put the second crate down, come back for it, and the smell goes with it.
 
-## Opening, about 18 seconds
+## Opening
+**Built, second version, 53 seconds,** from Brady's notes of 24 Dec 2026: `method/builds/wendigo.md`. He hasn't seen it yet. This was the first idea:
+
 A line of men outside a locked store, plates empty. Frost climbs a window. A dinner bell rings and nobody moves. In the wood behind them one bare tree is there, and in the next shot it isn't.
 > "Northern Ontario. November, 1913. The company locked up the food, and the men went hungry. Now something hungrier has come. Feed the crew, and get that train moving. Carry only what you need. And if a friend calls you, look first."
 

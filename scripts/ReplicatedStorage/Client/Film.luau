@@ -22,6 +22,7 @@
        bed       how much is left of the sounds of the night; 0 is silence (or { from, to }, or function(t))
        loops     { sound = loudness } music and machines during this shot (loudness: the same)
        mist      { place, size, how many } fog hanging in the air
+       ice       frost that grows over the picture from its edges: 0 none, 1 around the edge, 2 most of it, 3 all; or function(t)
        dark      { in, out } seconds from black and to black, or function(t) -> 0 to 1
      }
      Places are measured from the middle of the map. Whoever act does not mention is not there.
@@ -565,6 +566,7 @@ function Film.camera(dt)
 	if not self or self.index == 0 then -- the map has not arrived: black, and then at least the title
 		local info = View.info()
 		local late = info and Film.clock() - info.Film or 0
+		Film.ice = 0
 		Film.black, Film.words, Film.bed, Film.title = 1, "", 0, late > 0 and late or nil
 		return
 	end
@@ -655,6 +657,7 @@ function Film.camera(dt)
 	local dark = shot.dark
 	Film.black = type(dark) == "function" and dark(t) or type(dark) == "table" and math.max(dark[1] > 0 and 1 - t / dark[1] or 0, dark[2] and dark[2] > 0 and 1 - (shot.long - t) / dark[2] or 0, 0) or 0
 	Film.look, Film.bed, Film.title = shot.look or {}, now(shot.bed or 1, t, k) * (1 - Film.gone), nil
+	Film.ice = now(shot.ice or 0, t, k) -- see Lens
 	Film.words = shot.say or ""
 	Film.alpha = shot.say and clamp(math.min((t - (shot.sayAt or 0.3)) / 0.25, (shot.long - t) / 0.15), 0, 1) or 0
 	for _, line in shot.says or {} do

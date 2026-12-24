@@ -65,9 +65,56 @@ local Blows = {
 	Bigfoot = { { 0.27, "BodyFall", 0.6, 1.3 }, { 1.8, "BigHit", 1, 0.8 }, { 1.81, "Bones", 1.2, 0.9 }, { 1.84, "BodyFall", 1.1, 0.75 } },
 	Yeti = { { 0.27, "BodyFall", 0.6, 1.2 }, { 1.78, "Flesh", 1.2, 0.8 }, { 1.8, "Bones", 1, 0.9 } },
 	ElSilbon = { { 0.28, "BodyFall", 0.5, 1.4 }, { 1.86, "Bones", 1.2, 0.85 } }, -- and one more bone in the sack
-	Wendigo = { { 0.27, "BodyFall", 0.5, 1.3 }, { 0.8, "StepSnow", 0.9, 0.6 }, { 1.78, "Bones", 1, 1 }, { 1.84, "BodyFall", 0.7, 0.9 } },
+	Wendigo = { { 0.13, "BodyFall", 0.6, 1.35 }, { 0.42, "BodyFall", 0.9, 0.95 }, { 0.72, "IceSlam", 1.5, 1 }, { 0.78, "IceOver", 1, 1.25 }, { 1.2, "WendigoScream", 1.6, 1 } },
 	Krampus = { { 0.06, "ChainHit", 1, 1 }, { 0.3, "BodyFall", 0.5, 1.3 }, { 1.42, "LogDrop", 0.7, 1.3 }, { 1.86, "Bell", 1, 1.5 } }, -- into the basket, and one bell
 }
+
+-- The Wendigo drives its antlers into the ground around somebody: ice breaks out of it, and they freeze.
+local function iceUp(monster, victim)
+	local root = rootOf(victim)
+	if not (monster:GetAttribute("Killing") and root) then
+		return
+	end
+	local list = View.actors()
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances = list
+	local head = victim:FindFirstChild("Head") or root
+	local mid = head.Position
+	shakeFrom(mid, 70, 1.3)
+	for i = 1, 11 do
+		local a = i / 11 * math.pi * 2 + math.random() * 0.4
+		local far = 2 + math.random() * 1.5
+		local hit = workspace:Raycast(mid + Vector3.new(math.cos(a) * far, 3, math.sin(a) * far), Vector3.new(0, -9, 0), params)
+		if hit then
+			local tall, wide = 0.9 + math.random() * 1.7, 0.28 + math.random() * 0.35
+			local lean = CFrame.new(hit.Position) * CFrame.Angles(0, -a, 0) * CFrame.Angles(0, 0, -math.rad(14 + math.random() * 26)) * CFrame.Angles(0, math.random() * 6, 0)
+			local spike = View.make("CornerWedgePart", {
+				Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false,
+				Size = Vector3.new(wide, tall, wide), CFrame = lean * CFrame.new(0, -tall * 0.6, 0), Color = Color3.fromRGB(104, 140, 166), Material = Enum.Material.Ice, Transparency = 0.3,
+			}, workspace)
+			task.delay(math.random() * 0.06, function()
+				TweenService:Create(spike, TweenInfo.new(0.1, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { CFrame = lean * CFrame.new(0, tall * 0.36, 0) }):Play()
+				task.wait(7)
+				TweenService:Create(spike, TweenInfo.new(1.5), { CFrame = lean * CFrame.new(0, -tall * 0.6, 0) }):Play()
+			end)
+			Debris:AddItem(spike, 9)
+		end
+	end
+	local puff = ghostPart({ Size = Vector3.new(4, 0.4, 4), CFrame = CFrame.new(mid), Transparency = 1 })
+	local chips = View.make("ParticleEmitter", {
+		Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(Color3.fromRGB(214, 232, 246)), LightInfluence = 1, Rate = 0, Lifetime = NumberRange.new(0.5, 1.3),
+		Speed = NumberRange.new(9, 24), SpreadAngle = Vector2.new(65, 65), Acceleration = Vector3.new(0, -46, 0), Size = NumberSequence.new(0.24, 0.05), Rotation = NumberRange.new(0, 360), EmissionDirection = Enum.NormalId.Top,
+	}, puff)
+	local mist = View.make("ParticleEmitter", {
+		Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(196, 214, 230)), LightInfluence = 1, Rate = 0, Lifetime = NumberRange.new(0.8, 1.8), Drag = 4,
+		Speed = NumberRange.new(5, 14), SpreadAngle = Vector2.new(82, 82), Size = NumberSequence.new(1.6, 5), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(1, 1) }), EmissionDirection = Enum.NormalId.Top,
+	}, puff)
+	chips:Emit(46)
+	mist:Emit(14)
+	Debris:AddItem(puff, 3)
+	local skin = View.make("Highlight", { Name = "Ice", Adornee = victim, FillColor = Color3.fromRGB(126, 166, 194), FillTransparency = 1, OutlineTransparency = 1, DepthMode = Enum.HighlightDepthMode.Occluded }, victim)
+	TweenService:Create(skin, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { FillTransparency = 0.42 }):Play()
+end
 
 function On.KillStart(monster, victim)
 	if rootOf(monster) then
@@ -77,6 +124,8 @@ function On.KillStart(monster, victim)
 			task.delay(1.15, Sounds.fade, last, 0.15)
 		elseif voice("") == "Krampus" then -- he looks you in the face, and shakes his head
 			task.delay(0.25, Sounds.at, "KrampusBreath", rootOf(monster), 1.1, 70)
+		elseif voice("") == "Wendigo" then -- its scream comes last
+			task.delay(0.68, iceUp, monster, victim)
 		else
 			Sounds.at(voice("Roar"), rootOf(monster), 0.8, 150)
 		end
@@ -109,7 +158,7 @@ function On.Killed(victim, name)
 		task.delay(0.35, Sounds.at, "BodyFall", at, 0.8, 90)
 		task.delay(0.8, function()
 			local monster = View.cryptid()
-			if rootOf(monster) then
+			if rootOf(monster) and voice("") ~= "Wendigo" then -- that one has already screamed
 				Bodies.play(monster, "Roar")
 				task.wait(0.4)
 				Sounds.at(voice("Roar"), rootOf(monster), 1, 260, 0.92)
@@ -123,6 +172,10 @@ function On.Killed(victim, name)
 end
 
 function On.Saved(victim, name, saver)
+	local skin = victim and victim:FindFirstChild("Ice")
+	if skin then
+		skin:Destroy()
+	end
 	if mine(victim) then
 		Sounds.play("BreathIn", 0.7)
 	end
@@ -182,8 +235,7 @@ function On.Slam(position)
 	end
 end
 
-local Whistle = require(game:GetService("ReplicatedStorage"):WaitForChild("Cinema"):WaitForChild("Whistle"))
-local Move = { Chupacabra = "Pounce", Mothman = "Glide", Bigfoot = "Slam", Yeti = "Roar", ElSilbon = "Whistle", Wendigo = "Call", Krampus = "Chain" }
+local Move = { Chupacabra = "Pounce", Mothman = "Glide", Bigfoot = "Slam", Yeti = "Roar", Wendigo = "Call", Krampus = "Chain" }
 
 -- Krampus throws his chain. It flies out, finds somebody or doesn't, and comes back link by link.
 local Link = nil
@@ -257,11 +309,10 @@ function On.Ability(monster, id)
 	if not rootOf(monster) then
 		return
 	end
-	Bodies.play(monster, Move[id])
-	if id == "ElSilbon" then
-		Whistle(Sounds, mine(monster) and 60 or (rootOf(monster).Position - workspace.CurrentCamera.CFrame.Position).Magnitude)
+	if not Move[id] then -- El Silbon only walks faster, and nobody hears it
 		return
 	end
+	Bodies.play(monster, Move[id])
 	if id == "Wendigo" then -- what you hear is a friend
 		task.delay(0.5, Sounds.at, "WendigoCall", rootOf(monster), 1.2, 260)
 		return

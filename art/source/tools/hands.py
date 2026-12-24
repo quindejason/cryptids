@@ -14,7 +14,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ARGS = sys.argv[sys.argv.index("--") + 1:]
 sys.path[:0] = [HERE, os.path.join(HERE, "..", ARGS[0])]
-from motion import unit, smooth, mix, sample, ang, mat, slerp
+from motion import unit, smooth, mix, flow, read, still, thump, ang, mat, slerp
 from view import VIEW
 import spec
 
@@ -25,33 +25,44 @@ def layers(q):
     v = float(v or 0)
     now = {k: np.array(VIEW["Rest"][k], float) for k in VIEW["Rest"]}
 
-    def lay(a, b, k, w):
+    def lay(s, w):
         for n in now:
-            p, r = a.get(n), b.get(n)
-            if p or r:
-                p, r = np.array(p or VIEW["Rest"][n], float), np.array(r or VIEW["Rest"][n], float)
-                now[n] = mix(now[n], mix(p, r, k), w)
-    if name in ("walk", "run"):
-        ph = v * 2 * math.pi
+            q = read(s, n, VIEW["Rest"][n])
+            if q:
+                now[n] = mix(now[n], np.array(q, float), w)
+    if name == "gallop":
+        ph, g = v * 2 * math.pi, VIEW["Gallop"]
+        lay(still({k: q for k, q in g.items() if k in now}), 1)
+        for n, o in zip(("Left", "Right"), g["order"]):
+            p = (v + o) % 1
+            u = 1 - 2 * p / .36 if p < .36 else -1 + 2 * smooth(0, .85, (p - .36) / .64)
+            up = 0 if p < .36 else math.sin(math.pi * (p - .36) / .64)
+            now[n][1] += g["lift"] * (up - .35 * (1 - u))
+            now[n][2] -= g["reach"] * u
+            now[n][4] += .9 * up - .5
+        now["Cam"][0] += g["pitch"] * math.sin(ph + .6)
+        now["Cam"][4] += g["bob"] * math.sin(ph + 1.6)
+        now["Cam"][2] += g["roll"] * math.sin(ph + .2)
+    elif name in ("walk", "run"):
+        ph, run = v * 2 * math.pi, name == "run"
         if name == "run":
-            lay(VIEW["Run"], VIEW["Run"], 0, 1)
+            lay(still(VIEW["Run"]), 1)
         w = VIEW["Walk"]
         for n, k in (("Left", 1), ("Right", -1)):
             free = .2 if VIEW.get("Holds") == n else 1
-            now[n][2] += w["swing"] * math.cos(ph) * k * free
-            now[n][1] += (w["lift"] * abs(math.cos(ph)) - w["lift"] * .5) * free
-        now["Cam"][4] += w["bob"] * math.cos(2 * ph)
+            now[n][2] += w["swing"] * math.cos(ph - .35) * k * free
+            now[n][1] += (w["lift"] * abs(math.cos(ph)) - w["lift"] * .5 - .10 * thump(2 * v - .25, run)) * free
+        now["Cam"][4] -= 2 * w["bob"] * thump(2 * v, run)
+        now["Cam"][0] -= w.get("dip", 1) * thump(2 * v - .15, run)
         now["Cam"][3] += .10 * math.sin(ph)
         now["Cam"][2] += w["roll"] * math.sin(ph)
     elif name == "Stunned":
-        lay(VIEW["Stunned"], VIEW["Stunned"], 0, 1)
+        lay(still(VIEW["Stunned"]), 1)
     elif name == "Kill":
-        a, b, k = sample(VIEW["Kill"], v)
-        lay(a, b, k, 1)
+        lay(flow(VIEW["Kill"], v), 1)
     elif name != "rest":
         d = VIEW["Acts"][name]
-        a, b, k = sample(d["keys"], v)
-        lay(a, b, k, smooth(0, d.get("blendIn", .08), v) * (1 - smooth(d["long"] - d.get("blendOut", .2), d["long"], v)))
+        lay(flow(d["keys"], v), smooth(0, d.get("blendIn", .08), v) * (1 - smooth(d["long"] - d.get("blendOut", .2), d["long"], v)))
     return now
 
 

@@ -7,6 +7,7 @@ local Art = {
 	Clip = "rbxassetid://99916354740918", -- 96 x 240
 	Claws = "rbxassetid://118374481826685", -- 512 x 512
 	Vignette = "rbxassetid://104579300187518",
+	Frost = { "rbxassetid://99534452909114", "rbxassetid://140341894753588", "rbxassetid://113046589184621" }, -- 1024 x 576: ice that grows in from the edges
 	Grain = "rbxassetid://131777081310696", -- 256 x 256, tiles
 	StampOpen = "rbxassetid://101694792904221", -- 512 x 224
 	StampClosed = "rbxassetid://140688948401680", -- 1024 x 208

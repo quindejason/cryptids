@@ -2,7 +2,7 @@
 -- Effects and APM Music). Each take is { asset id, gain, seconds of silence to skip, seconds from there to its loudest
 -- moment (only for hits and voices) }.
 -- The gains were measured, so volume 1 is equally loud for every sound of a kind.
-return {
+local Library = {
 	-- Feet
 	Flap = { { 9120776015, 1.58, 0.08 }, { 9120776257, 1.59, 0.08 }, { 9120775287, 1.56, 0.08 }, { 9120775341, 1.56, 0.05 }, { 9120775766, 1.57, 0.08 }, { 9120775079, 1.58, 0.08 } },
 	FloorCreak = { { 9125563589, 10.00, 0.40, 0.23 }, { 9125563842, 10.00, 0.26, 0.03 }, { 9114496511, 10.00, 0.09, 0.03 } },
@@ -104,6 +104,9 @@ return {
 	WendigoAttack = { { 89603022876486, 1.00, 0.05, 0.51 } },
 	WendigoCall = { { 105284244257223, 1.00, 0.02 }, { 136704067523589, 1.00, 0.05 } }, -- a friend. It isn't
 	WendigoIdle = { { 88317083119429, 1.00, 0.20 } },
+	WendigoScream = { { 112400005101586, 1.00, 0.00 } }, -- in your face, at the end
+	IceSlam = { { 114467550194601, 1.00, 0.00 } }, -- antlers driven into the ground
+	IceOver = { { 118132384356212, 1.00, 0.00 } }, -- frost that runs over a window
 	WendigoRoar = { { 92743549824135, 1.00, 0.15 } }, -- its own voice
 	-- Krampus and his village. Made by us (art/source/krampus/sounds.py)
 	BellsStep = { { 138170842081935, 1.00, 0.00 }, { 75841175380498, 1.25, 0.00 } }, -- one step of his
@@ -118,6 +121,19 @@ return {
 	MusicBox = { { 105754710057987, 1.00, 0.05 } },
 	NaughtyList = { { 101877548940792, 1.00, 0.03, 0.32 } },
 	StepHoof = { { 86207700839410, 1.60, 0.00 } },
+	-- The monster roll. Made by us (art/source/roll/sounds.py); the narrator is Roblox's own text to speech, reshaped
+	RollRide = { { 101026495890125, 1.00, 0.00 } }, -- fits Cinema/Reel second by second
+	RollHit = { { 129465066738711, 1.00, 0.00 } },
+	SayLoose = { { 86075715849386, 1.00, 0.00 } },
+	SayTonight = { { 94397817231506, 1.00, 0.00 } },
+	NameElSilbon = { { 125107846636012, 1.00, 0.00 } },
+	NameWendigo = { { 94348105725680, 1.00, 0.00 } },
+	NameKrampus = { { 120753943757000, 1.00, 0.00 } },
+	NameLochNess = { { 83378691198460, 1.00, 0.00 } },
+	NameBigfoot = { { 89413445385279, 1.00, 0.00 } },
+	NameYeti = { { 117307089226150, 1.00, 0.00 } },
+	NameMothman = { { 131929593168492, 1.00, 0.00 } },
+	NameChupacabra = { { 110929929516947, 1.00, 0.00 } },
 	-- Loops
 	BulbBuzz = { { 9116270244, 5.02, 0.00 } },
 	Chase = { { 9042674975, 0.70, 0.00 } },
@@ -148,3 +164,14 @@ return {
 	WorkMetal = { { 9118045468, 1.98, 0.00 } },
 	WorkSpark = { { 9120426781, 2.00, 0.00 } },
 }
+
+-- What players call to each other: four voices, eight lines, each voice one recording. The fifth number is how long the
+-- line is, because the next one follows (art/source/wendigo/calls.py, which line is which: Shared/Voices).
+local Lines = { "Here", "Where", "Help", "Run", "Wait", "Found", "Behind", "Way" }
+for voice, id in { ManA = 118571873087229, ManB = 78826494365424, WomanA = 124963057556955, WomanB = 92940787205826 } do
+	for i, line in Lines do
+		Library["Call" .. voice .. line] = { { id, 1.00, (i - 1) * 2.4, 0.1, 1.5 } }
+	end
+end
+
+return Library

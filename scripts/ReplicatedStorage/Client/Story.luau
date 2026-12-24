@@ -261,7 +261,6 @@ function Story.step(dt)
 				Sounds.hit("Flesh", 0.6, { speed = 1.1 })
 			end
 			scrapName.Text, scrapName.TextColor3 = State:GetAttribute("MonsterName"), View.InkRed
-			slash((t - Roll.PickedAt) / 0.08, 330 * slam(t - Roll.PickedAt), -8)
 			under.Position = UDim2.new(0.5, 0, 0.5, 134)
 			say(under, mine and "It's you." or "Do not get caught.", (t - 2.8) / 0.4, View.Bone)
 		end
@@ -281,8 +280,6 @@ function Story.step(dt)
 			end
 		else
 			goal = 1
-			local cut = t - Roll.Cut
-			slash(math.min(cut / 0.04, 1 - (cut - 0.3) / 0.35), 640 * slam(cut))
 			local s = t - Roll.File
 			if s > 0 then
 				goal = 0.95
@@ -333,10 +330,14 @@ function Story.step(dt)
 				Sounds.hit("HorrorHit", 0.6, { speed = 0.7 })
 			end
 			local t = os.clock() - Story.diedAt
+			if State:GetAttribute("Cryptid") == "Wendigo" then -- first the ice closes
+				t -= 0.45
+				goal = t > 0 and 0.96 or 0
+			end
 			slash(t / 0.08, 560 * slam(t))
 			say(big, "You died", (t - 0.25) / 0.3, View.Bone)
 		elseif View.char():GetAttribute("BeingKilled") then
-			goal = 0.35
+			goal = State:GetAttribute("Cryptid") == "Wendigo" and 0 or 0.35
 		end
 	elseif phase == "Results" then
 		local t = Config.Times.Results - left

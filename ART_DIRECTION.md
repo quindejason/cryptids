@@ -59,6 +59,9 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
 
 ## The roll
 - **It has to be frightening** (quindejason, 23 Dec 2026): "make the roll actually scary make it 1000000000x better and high studio quality". **How (Claude's):** a row of lit glass bays runs past a thin line, creeps one too far and snaps back (Brady's reference video, `method/CINEMATICS.md`). In the game since 24 Dec 2026. It took the darkness, the silence and the roar from the corridor before it.
+- **Only silhouettes until it is chosen** (Brady, 24 Dec 2026, who calls the selection "actually solid"): "make the dudes in the cages silhouette rather than the whole model, and the red claw mark can be gotten rid of". **How:** a lit pane behind each body and no light in front of it, `Cinema/Reel`, `CinemaBuilders/ReelHall`.
+- **It lands, stays, and then goes in** (Brady, 24 Dec 2026): "land on it and stay for a second before zooming in". While it zooms in, "it just says the name of the monster nothing else", in huge letters. **How:** latched at 6.6 s, still until 8.0 s, half a second of zoom, and the place and year only come on the case file after it.
+- **A narrator, like in the TikToks** (Brady, 24 Dec 2026): it says who will be hunting you tonight while the row spins, and then calls the name, drawn out, "like WENDIIIGOOOOOOOO". **How:** Roblox's own text to speech, lowered, stretched and pitched by `art/source/tools/voice.py`. Our own words and sounds, nothing taken from the video. Brady hasn't heard it yet.
 
 ## Cutscenes
 - **Every night starts with a cutscene** (quindejason, 23 Dec 2026): "each night starts with a cutscene". **How (Claude's proposal, not confirmed):** about 15 seconds, showing the place, the year and what went wrong. The chupacabra one is described in `GAME_GUIDE.md`.
@@ -69,6 +72,8 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
 - **Two sides of a rule need two different people** (Brady, 24 Dec 2026): "that woman is the example for the loud whistle, and someone else is the example for the faint whistle". For the near one: "a tall silhouette behind them that extends off screen so u js see the legs and some of the torso". **How:** the only light is behind them both, his head is always above the picture, and nothing on him can be made out. The outline is still that monster's own: see Corrections, 24 Dec.
 - **Nothing stops dead** (Brady, 24 Dec 2026): "The dancing stops too suddenly at the start". **How:** the music finishes its bar, the instruments drop out one by one, and people stop one after another.
 - **The players' part must belong to the story** (Brady, 24 Dec 2026): "does being the band have to do with the objective and plot of the map or nah". **How:** the band is who he comes for, because they played past midnight.
+- **Show the monster once, where it means something** (Brady, 24 Dec 2026, on the Wendigo's first film): "shows his silhouette too much and at random times, leave the silhouette out unless it's necessary". **How:** one silhouette in the whole film. For the Wendigo: a man carries too much food, antlers look round a tree behind him, it steps out slowly, and his lantern dies as it comes into view. Pale fog behind it, so that it is one clear black shape.
+- **Hint at how it kills** (Brady, 24 Dec 2026): "have frost come onto the screen during the opening cutscene a little bit", because its kill ices your screen over. **How:** `ice` in a shot of `Client/Film`. Every monster gets a hint of its own.
 - **A vote to skip** (Brady, 24 Dec 2026): "u need 90% to vote yes to skip". **How:** `Config.Skip`, a small key and the word "Skip" in the lower black bar, one mark for each yes it takes.
 - **High studio quality horror** (quindejason, 23 Dec 2026): "make the cutscenes loook 100000000x better with high studio quality horro". **How (Claude's plan, being built):** film-style camera moves, horror lighting, tight pacing, sound timed to each shot, silence before the scare, and a real scare at the end.
 - **The rules our films follow** (quindejason's Claude's choice, partly taken from `method/CINEMATICS.md`. **Nobody has approved them, and they are not quindejason's preference**):
@@ -82,11 +87,16 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
 ## Effects and animation
 - **Models and animations in Blender, for almost everything** (Brady, 23 Dec 2026): "all animations and models in blender dude, for almost everything". **How:** `method/README.md`.
 - **Extreme precision** (quindejason, 23 Dec 2026): see Cryptids above.
+- **The whole body moves, and it has weight** (Brady, 24 Dec 2026): "they need more torso? Head, and arm movement when they walk and run", "incorporations of all limbs, regardless of what they are doing", "it's like he walks but their is no real weight behind it". **How:** `heft` in `Shared/Moves`: the body falls onto each foot, and chest, shoulders, head and arms follow one after another, each a little later.
+- **Some walk upright and sprint on all fours** (Brady, 24 Dec 2026): "like the wendigo". **How:** `gallop` in `Shared/Moves`. It goes down on its hands after 0.7 seconds of running.
+- **A kill is one motion** (Brady, 24 Dec 2026): "as soon as it's determined that the player is gonna die, they get pulled into an animation", "in the same motion". For the Wendigo: knocked down, the antlers slam into the ground, it roars, and "from the players perspective they get iced out". **How:** `Shared/Curve` carries a move through its keys instead of stopping at each one.
 - **Claude's rule:** flashes stay at least about 0.34 seconds apart, and players who turn on reduced motion get calmer scares.
 
 ## Music and sound
 - **Much better sound effects** (quindejason, 23 Dec 2026): "make sure sound effects are improve by 1000000000x", and later "fix the sound effects when rolling them". They didn't say what sounded wrong in the roll. **How (Claude's):** real recordings only; several takes of each sound so nothing repeats; one growl at a time; full silence before a scare; the loudest moment of the roar lands exactly on the face.
 - **Where the sounds come from:** Roblox's free licensed libraries, Pro Sound Effects and APM Music. Don't use anything else without checking its licence.
+- **El Silbón makes no sound when he moves** (Brady, 24 Dec 2026): "make sure el silbon is silent when he moves, but he has a forced whistle every 8 seconds, and the faintness is the indicator of how far he is, but u can't tell the direction". **How:** `Config.Cryptids.ElSilbon.Whistle = 8`, on one beat for everybody, played without a direction in `Client/Score`.
+- **Spoken calls instead of voice chat** (Brady, 24 Dec 2026): "voice lines that they click a button to say", which the Wendigo can copy, in "2 female ones and 2 male ones depending on if the persons Roblox character is female or male". **How:** `Shared/Voices`, 8 lines in 4 voices. quindejason's side adds the buttons.
 
 ## Corrections: don't do these again
 | Date | Who | What was wrong | Do this instead |
@@ -97,6 +107,10 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
 | 24 Dec 2026 | quindejason | The whole first version: "this looks absoluetly trash", "its also really laggy", "scrap all of the unnecessary changes" | Brady's side makes the look. Keep 60 frames a second. Show small pieces early instead of polishing for hours. |
 | 24 Dec 2026 | Brady | El Silbón's shadow in the film: "the silhouette looks rlly thick rather than skinny like he's supposed to be" | A stand-in or a shadow has the monster's own proportions. Lay its outline over the sheet before anybody sees it. Now: narrow waist, thin legs, long hanging arms (`art/films/el-silbon-v3-skinny-shadow.jpg`) |
 | 24 Dec 2026 | quindejason | "sound effects r also just terrible" | Ask which ones, then replace them a few at a time and let them listen |
+| 24 Dec 2026 | Brady | The Wendigo's first film: "pretty bad rn", "a bit janky in places", its outline "too much and at random times" | One silhouette, in the shot where it matters. See Cutscenes |
+| 24 Dec 2026 | Brady | The red claw mark and the fully lit models in the roll | Silhouettes. See The roll |
+| 24 Dec 2026 | Brady | Monsters that seem to glide | Weight in every step. See Effects and animation |
+| 24 Dec 2026 | Brady | A Wendigo that depends on voice chat: "how is he gonna use ur friends voices if nobody uses voice chat" | Spoken calls on buttons. See Music and sound |
 
 ## Approved examples: match these
 These set the style for everything else, and the list grows as we build. How to add one: "Favourites set the style" in `method/README.md`.

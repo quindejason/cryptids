@@ -1,6 +1,6 @@
 # Current state
 
-**As of 2026-12-24 12:10 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
+**As of 2026-12-24 17:30 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
 
 ## Read this first
 - **The work is split (quindejason, 24 Dec 2026: "Yes, split it").** Brady's side: maps, creatures, animations, opening films, the roll, look and light. quindejason's side: rounds, objectives, hunting, abilities, bots, controls, and making it run well.
@@ -8,8 +8,10 @@
 - **The game is built in a Roblox Studio place that quindejason has open.** This repo has the notes, a copy of the scripts (`scripts/`) and the pictures (`art/`). The maps, props, creature models and remotes exist only in that place, so a Claude without it can read and change the code but can't run the game.
 - **The goal and next steps are in `plan/`,** added by Brady on 23 Dec 2026. **Brady's design decisions count for both owners since 24 Dec 2026** (Brady: "Jason agrees with me"). Publishing, spending and deleting still need a yes.
 - **Brady's four monsters are chosen:** Wendigo, El Silbón, Krampus and the Loch Ness Monster. Reference sheets are in `art/our-four/`, designs in `plan/our-four/`. Order of work: El Silbón (done), Wendigo (done), Krampus, Loch Ness Monster, then new bodies, maps and films for Bigfoot, Yeti, Mothman and Chupacabra.
-- **El Silbón is in and can be rolled.** His own body, village, sounds, opening film and first-person view. Brady approved the model and loves the film. **Stand-ins for quindejason's side to replace:** his objective ("stay alive"), his ability and his numbers. How it plugs in: `method/builds/our-place.md`.
-- **The Wendigo is in and can be rolled,** with its own body, map, sounds, film and first-person view. Brady hasn't judged it yet. The same three stand-ins wait for quindejason's side. `method/builds/wendigo.md`.
+- **El Silbón is in and can be rolled.** His own body, village, sounds, opening film and first-person view. Brady approved the model and loves the film. **Stand-ins for quindejason's side to replace:** his objective ("stay alive"), his ability and his numbers. How it plugs in: `method/builds/our-place.md`. **New since Brady's notes:** he is silent and whistles every 8 seconds, without a direction.
+- **The Wendigo is in and can be rolled,** with its own body, map, sounds, film and first-person view. **Its film and kill were rebuilt from Brady's notes the same day; he hasn't seen the second version yet.** Its ability is open: Brady wants spoken calls on buttons that it can copy, instead of voice chat (`plan/our-four/1-wendigo.md`). `method/builds/wendigo.md`.
+- **Krampus is in and can be rolled, but has no film yet.** Body, village, sounds, kill and a chain. Its objective and ability are stand-ins too.
+- **Every monster moves with weight now** (`heft` and `gallop` in `Shared/Moves`). The older four got it too, but nobody has looked at them closely since.
 - **Brady likes Mothman's body** and wants changes to the other three: `method/README.md`.
 - The game has never been published, and nobody but Claude and bots has played it.
 - The game itself was made on 23 Dec 2026 by quindejason's Claude.
@@ -22,13 +24,14 @@
 | Lobby: the archive's reading room | Built and polished |
 | Screens: old case file look, 15 pictures | Built and polished. Not checked on a phone. |
 | Sound: 208 recordings, one mixer | Built. Levels measured by program; Claude can't hear it. |
-| The roll | **New:** a row of glass bays that snaps back to the chosen one, `Cinema/Reel`. The corridor before it is in `ServerStorage.Backup_2026-12-24_Rollable`. |
+| The roll | A row of glass bays with a black shape in each, `Cinema/Reel`. It lands, stays 1.4 s, then goes in: the name fills the screen and a narrator calls it. The corridor before it is in `ServerStorage.Backup_2026-12-24_Rollable`. |
 | Cryptid models and animation | Built: four sculpted, furred bodies with real eyes, teeth and jaws, every move, and four different kills. See `method/builds/creatures.md` and the pictures in `art/creatures/`. |
 | Opening films | **Taken out for the older four:** a round shows only the title. The old films are in `ServerStorage.Shelf`. **El Silbón's is in,** 47 s, and Brady loves it: it sets the style for the other seven. |
 | Vote to skip a film | **New.** 90% of the players in the round. Tried with one player. |
 | El Silbón | **New.** Body, moves, first-person view, kill, whistles. Played as the monster and as a survivor with bots. |
 | El Silbón's village | **New,** `workspace.Maps.ElSilbon`, 5,053 parts, with real trees, thatch, instruments and chairs. |
-| The Wendigo and its railway siding | **New.** `ReplicatedStorage.Cryptids.Wendigo`, `workspace.Maps.Wendigo`, 4,867 parts, a 50 s film. Played as it and against it, with bots. |
+| The Wendigo and its railway siding | **New.** `ReplicatedStorage.Cryptids.Wendigo`, `workspace.Maps.Wendigo`, 4,867 parts, a 53 s film. Played as it and against it, with bots. |
+| Spoken calls for players | **New,** `Shared/Voices`: eight lines in four voices, and a guess from the avatar. **No buttons yet:** that is quindejason's side. |
 | Speed | About 60 frames a second on all four maps, on one MacBook (M3) with 10 characters. It was about 31 on Mothman. |
 | Goats | Two sculpted animals. They crashed the whole Chupacabra scenario until 24 Dec 2026; fixed, and bots penned them in a real round. |
 | Eyes that shine back | **Taken out** of the hunt. `Client/Glint` is still there, because the roll uses it. |
@@ -43,15 +46,17 @@
 3. Bots win Mothman, Bigfoot and Yeti once more.
 4. Build El Silbón's bones and the two hits, both agreed: `plan/our-four/2-el-silbon.md`, `plan/our-four/HUNTING-AND-KILLING.md`.
 
-**Brady's side:** Krampus now, then the Loch Ness Monster and new versions of quindejason's four, one at a time.
+**Brady's side:** Krampus's film now, then the Loch Ness Monster and new versions of quindejason's four, one at a time.
 
-`scripts/` matched the place exactly at 01:21 ET (63 scripts compared). Every script changed since then was exported after its last test.
+`scripts/` matched the place exactly at 01:21 ET (63 scripts compared). Every script changed since then was written in the repo and copied into the place.
 
 ## Not tested
 - A person playing the cryptid: with El Silbón, walking, grabbing, killing and whistling were tried by a Claude with mouse and keyboard. The older four not beyond walking.
 - A teammate saving someone with a flare, since the kills were redone.
 - How the roll, his whistles and the village sound, inside a real round.
 - The vote to skip with several real players.
+- **How the narrator, the calls, the ice and the new roll sound.** A speech recognizer understood 29 of the 32 calls.
+- The older four since they got weight in their steps.
 - The Wendigo: how it sounds, every door as the monster, frame time in numbers.
 - Speed on a phone or a weak computer, in the lobby and in the roll. Memory. Phone and controller layout, a real match with 10 people.
 - The bridge falling and the landslide clearing, since the maps were rebuilt.

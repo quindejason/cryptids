@@ -49,8 +49,11 @@ One backwards rule that anyone can explain in ten seconds, and that people will 
 | | What it does | How you know | What you do |
 |---|---|---|---|
 | **Sense: Count** | He sits on a doorstep for 4 s and learns **how many** people are inside | Bones click, slowly, on the other side of the door | **Knock back.** Then he can't enter for 8 s, but he knows someone is there. Or stay silent and hope. |
-| **Ability: Whistle** | For 7 s he takes silent giant steps at speed 23. He can't attack during it, or for 1 s after. 18 s wait. | **Loud means far, faint means near.** A picture on screen shows the same, for players without sound. | When it fades, move away and break his line of sight |
-| **Speed** | 16 | Bones clicking from 45 studs | The dog |
+| **Rule: Whistle** | **Brady, 24 Dec 2026, built:** he makes no sound when he moves, and he can't help whistling every 8 seconds. No direction, only near or far. | **Loud means far, faint means near.** A picture on screen should show the same, for players without sound. | When it fades, move away and break his line of sight |
+| **Ability: Stride** | For 7 s he takes giant steps at speed 23. He can't attack during it, or for 1 s after. 18 s wait. **A stand-in.** | Nothing: he is silent | The next whistle |
+| **Speed** | 16.5 | Nothing but the whistle | The dog |
+
+**What is his ability? (Brady, 24 Dec 2026: "that's lowkey just a warning for players whats his ability?")** Proposed, not approved, from the legend: **Count the bones.** He kneels, opens the sack and counts, and everybody on the map hears the bones click. Until he is done he sees everybody who moves. Stand still and he doesn't find you. The whistle stays his weakness, the counting is his strength, and "don't move" is a rule that anybody understands at once. It would replace the count at the door above.
 
 **The dog:** untie it and it follows one person. It always barks the true way, and once, it stops him for 3 seconds. Then it hides. **It never gets hurt.**
 

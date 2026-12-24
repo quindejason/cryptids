@@ -101,7 +101,7 @@ Numbers and texts live in `ReplicatedStorage.Shared.Config`. Change them there, 
 | Yeti | 17 | Whiteout: blinds the climbers (32 s) | Follows fresh footprints | Feed the fires, build the beacon, hold the light. Away from a fire you slowly freeze. |
 
 ### The roll
-You stand alone in the archive's back corridor. The lamps die one by one, and under the last one still burning stands a different cryptid each time, closer. Then it is dark and silent, footsteps come up behind you, and the cryptid that was rolled is in your face. A claw mark cuts to its case file, which is stamped. The moments are listed at the top of `Client/Roll`.
+A row of glass bays runs past a thin line, a black shape in each. It creeps one too far, is pulled back, and stays on the one that was chosen. Then the light comes on over it, the picture goes in, its name fills the screen and a narrator calls it. After that its case file is stamped. The moments are listed at the top of `Cinema/Reel`. Brady's side builds it: `method/CINEMATICS.md`, part 1.
 
 ### The opening films
 Each cryptid opens its night with its own short film, shot on its own map: actors, camera moves, one strong light per shot, sounds on exact moments. This replaces the three plain camera moves. **So far it has only been looked at as still pictures in the editor. No film has run in a game yet.**

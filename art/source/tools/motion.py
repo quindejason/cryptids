@@ -65,6 +65,66 @@ def sample(keys, t):
     return a[1], b[1], k
 
 
+def flow(keys, t):
+    """Where a move is at t, for read(): a body flows through a key that lies on its way, and is only still where it turns back (Shared/Curve)."""
+    i = max([n for n, q in enumerate(keys) if q[0] <= t] or [0])
+    a, b = keys[i], keys[min(i + 1, len(keys) - 1)]
+    z, c = keys[i - 1] if i else None, keys[i + 2] if i + 2 < len(keys) else None
+    h = b[0] - a[0]
+    return {"a": a[1], "b": b[1], "k": min(max((t - a[0]) / h, 0), 1) if h > 0 else 0, "h": h, "snap": len(b) > 2, "hard": len(a) > 2,
+            "z": z and z[1], "hz": z and a[0] - z[0], "c": c[1] if c and len(c) < 3 else None, "hc": c and c[0] - b[0]}
+
+
+def one(s, o, p, q, r):
+    k, h = s["k"], s["h"]
+    if s["snap"]:
+        return p + (q - p) * k ** 2.6
+
+    def through(d0, h0, d1, h1):
+        if d0 * d1 <= 0:
+            return 0
+        w0, w1 = 2 * h1 + h0, h1 + 2 * h0
+        return (w0 + w1) / (w0 / d0 + w1 / d1)
+    i = u = 0
+    if h > 0:
+        d = (q - p) / h
+        if o is not None:
+            d0 = (p - o) / s["hz"]
+            i = (math.copysign(min(2.6 * abs(d0), 2.6 * abs(d)), d) if d0 * d > 0 else 0) if s["hard"] else through(d0, s["hz"], d, h)
+        if r is not None:
+            u = through(d, h, (r - q) / s["hc"], s["hc"])
+    return (2 * k ** 3 - 3 * k * k + 1) * p + (k ** 3 - 2 * k * k + k) * h * i + (3 * k * k - 2 * k ** 3) * q + (k ** 3 - k * k) * h * u
+
+
+def read(s, name, base):
+    p, q = s["a"].get(name), s["b"].get(name)
+    if not (p or q):
+        return None
+    get = lambda d: None if d is None else d.get(name) or base
+    o, r = get(s["z"]), get(s["c"])
+    p, q = p or base, q or base
+    return [one(s, None if o is None else o[j], p[j], q[j], None if r is None else r[j]) for j in range(len(base))]
+
+
+def seat(keys, t):
+    """Where the kill holds somebody: place, look, up (Moves.hold in the game)."""
+    s = flow([(k[0], {"at": k[1], "look": k[2], "up": k[3]}) + (("snap",) if k[-1] == "snap" else ()) for k in keys], t)
+    return [np.array(read(s, n, (0, 0, 0)), float) for n in ("at", "look", "up")]
+
+
+def still(pose):
+    return {"a": pose, "b": pose, "k": 0, "h": 0, "snap": False, "hard": False, "z": None, "hz": None, "c": None, "hc": None}
+
+
+def thump(step, run):
+    """The weight of a body over one step, -.5 (up) to .5 (sunk): it falls onto the foot, and is slowly pushed up again. 0 = the foot lands."""
+    q, d = (step + .12) % 1, mix(.34, .52, run)
+    return (smooth(0, d, q) if q < d else 1 - smooth(d, 1, q)) - .5
+
+
+NONE = {"drop": 0, "surge": 0, "chest": 0, "roll": 0, "head": 0, "arm": 0, "lag": 0, "idle": 0}
+
+
 def basis(d, n):
     z = unit(np.cross(d, n))
     return np.stack([d, np.cross(z, d), z], 1)
@@ -107,34 +167,31 @@ class Body:
         lo = basis(unit(A - K), n) @ basis(unit(v2), rn).T
         return self.D[base][:3, :3].T @ up, up.T @ lo, lo
 
-    def pose(self, speed=0, phase=0, act=None, t=0, pose=None, stun=0, kill=None, look=(0, 0, 0), time=0.0, k_pose=1.0):
+    def pose(self, speed=0, phase=0, act=None, t=0, pose=None, stun=0, kill=None, look=(0, 0, 0), time=0.0, k_pose=1.0, quad=0):
         spec, G = self.spec, self.G
         self.D = {}
         run = smooth(6, 13, speed)
         mv = smooth(0, 5, speed)
         ph = phase * 2 * math.pi
-        layers = []                                     # (keys a, keys b, how far between, weight)
+        layers = []                                     # (where that move is, weight)
         if pose:
             q = spec["Poses"][pose]
-            layers.append((q, q, 0, k_pose))
+            layers.append((still(q), k_pose))
         if act:
             d = spec["Acts"][act]
-            a, b, k = sample(d["keys"], t)
             w = smooth(0, d.get("blendIn", .08), t) * (1 - smooth(d["long"] - d.get("blendOut", .2), d["long"], t))
-            layers.append((a, b, k, w))
+            layers.append((flow(d["keys"], t), w))
         if stun:
-            layers.append((spec["Stunned"], spec["Stunned"], 0, stun))
+            layers.append((still(spec["Stunned"]), stun))
         if kill is not None:
-            a, b, k = sample(spec["Kill"], kill)
-            layers.append((a, b, k, min(1, kill * 16 + .001) if kill < .1 else 1))
+            layers.append((flow(spec["Kill"], kill), min(1, kill * 16 + .001) if kill < .1 else 1))
 
         def layer(name, base):
             v = list(base)
-            for a, b, k, w in layers:
-                p, q = a.get(name), b.get(name)
-                if w > 0 and (p or q):
-                    p, q = p or base, q or base
-                    v = [mix(v[i], mix(p[i], q[i], k), w) for i in range(3)]
+            for s, w in layers:
+                q = read(s, name, base) if w > 0 else None
+                if q:
+                    v = [mix(v[i], q[i], w) for i in range(3)]
             return v
         self.layer = layer
         stance = mix(.62, spec.get("stance", .42), run)
@@ -144,25 +201,40 @@ class Body:
         breath = math.sin(time * spec["breath"][0] * 2 * math.pi)
         lean = run * spec["runLean"]
         px, py, pz = layer("Hips", (-spec["hunch"] * .35 - lean * .4, 0, 0))
+        hf, gal, two = spec.get("heft", NONE), spec.get("gallop"), mv * (1 - quad)
+        late = hf["lag"] * math.pi                                               # the chest follows the hips, the head the chest, the hands the arms
+        flex = math.sin(ph + gal["phase"]) if gal else 0
+        rest = math.tanh(2.5 * math.sin(time * .5)) * (1 - mv) * hf["idle"]      # stands on one leg for a while, then on the other
         ox, oy, oz = layer("Shift", (0, 0, 0))
-        py -= spec["hipTurn"] * math.cos(ph) * mv
-        pz += spec["hipRoll"] * side * mv
-        x = -spec["sway"] * G * side * mv * (1 - run * .6)
-        y = -spec["crouch"] * G - spec["bob"] * G * beat * mv * mix(.6, 1, run) + breath * .004 * G * (1 - mv)
+        if gal:
+            px += quad * (gal["pitch"] + flex * gal["flex"])
+        py -= spec["hipTurn"] * math.cos(ph) * two
+        pz += spec["hipRoll"] * side * two + rest
+        x = -spec["sway"] * G * side * two * (1 - run * .6) - .008 * G * rest
+        y = -spec["crouch"] * G - spec["bob"] * G * beat * two * mix(.6, 1, run) + breath * .004 * G * (1 - mv)
+        y -= hf["drop"] * G * thump(2 * phase, run) * two
+        z = -hf["surge"] * G * math.sin(4 * math.pi * phase) * two               # every step is a push, and then a brake
+        if gal:
+            y += quad * (gal["drop"] * G + gal["bounce"] * G * math.sin(ph + gal["phase"] + 1.2))
+            z += quad * gal["shift"] * G
         limp = spec.get("limp")                                                  # one foot is dragged, and the body sinks when it lands on it
         if limp:
             y -= limp["dip"] * G * max(0, -side * limp["side"]) * mv * (1 - .5 * run)
         rock = spec.get("rock", 0) * (1 - mv)                                    # sways where it stands, like a palm
         pz += rock * .35 * math.sin(time * .9)
-        shift = np.array([x + ox * G, y + oy * G, oz * G])
+        shift = np.array([x + ox * G, y + oy * G, z + oz * G])
         hips = ang(px, py, pz)
         self.set("Root", hips, shift)
         # feet
         feet = []
         drop = 0
-        for s, sg, off in (("Left", -1, 0), ("Right", 1, .5)):
+        arm = np.linalg.norm(self.p["LeftElbow"] - self.p["LeftShoulder"]) + np.linalg.norm(self.p["LeftWrist"] - self.p["LeftElbow"])
+        order = gal["order"] if gal and quad > .5 else (0, .5, .5, 0)
+        for s, sg, off, hand in (("Left", -1, order[0], 0), ("Right", 1, order[1], 0)) + ((("Left", -1, order[2], 1), ("Right", 1, order[3], 1)) if quad > 0 else ()):
             tip = self.p[s + "Ankle"]
             home = np.array([tip[0] * spec.get("wide", 1), -G, tip[2] + self.leg * spec.get("back", 0)])
+            if hand:
+                home = np.array([self.p[s + "Shoulder"][0] * gal["wide"], -G, -arm * gal["reach"]])
             fo = layer(s + "Step", (0, 0, 0))                                        # where a pose puts the foot: out, forward, turned out
             home = home + np.array([sg * fo[0], 0, -fo[1]])
             pos, up, pitch = home.copy(), 0, 0
@@ -182,12 +254,17 @@ class Body:
                         k = mix(k, smooth(.12, .78, w), wade)
                         lift = mix(lift, smooth(0, .34, w) * (1 - smooth(.60, 1, w) ** 1.3), wade)
                     pos = home + v * stance * T * (k - .5)
-                    up = G * mix(spec["lift"][0], spec["lift"][1], run) * lift
+                    up = G * mix(spec["lift"][0], spec["lift"][1], run) * lift * (.8 if hand else 1)
                     if limp and limp["side"] == sg:
                         up *= mix(limp["lift"], 1, .5 * run)
                     pitch = mix(mix(-16, -38, run), -mix(20, 58, run), math.sin(min(w * 2, 1) * math.pi / 2)) * (1 - smooth(.25, .8, w)) + mix(9, 4, run) * smooth(.6, 1, w)
                     if wade:
                         pitch = mix(pitch, -34 * smooth(0, .3, w) * (1 - smooth(.90, 1, w)), wade)
+            if hand:
+                turn = gal["palm"] + pitch * 1.1                                     # it rolls off over its fingers
+                high = max(arm * .07, gal["hand"] * math.cos(math.radians(turn))) if "hand" in gal else arm * .2
+                feet.append((s, sg, pos + np.array([0, up + high, 0]), ang(turn), 0, None))
+                continue
             h = tip[1] + G
             ball = np.array([0, 0, -spec.get("ball", h * 1.6)])
             pitch *= spec.get("flick", 1)
@@ -204,15 +281,20 @@ class Body:
         self.set("Root", hips, shift - np.array([0, min(drop, G * .22), 0]))
         # spine and head
         wx, wy, wz = layer("Waist", (-spec["hunch"] * .65 - lean * .6 - breath * spec["breath"][1], 0, 0))
-        wy += (spec["hipTurn"] + spec["chestTurn"]) * math.cos(ph) * mv
-        wz -= spec["hipRoll"] * 1.4 * side * mv
+        hang = wx
+        if gal:
+            wx += quad * (gal["waist"] - flex * gal["flex"] * 1.3)
+        wx -= hf["chest"] * thump(2 * phase - hf["lag"], run) * two
+        wy += (spec["hipTurn"] + spec["chestTurn"]) * math.cos(ph - late) * two
+        wz -= (spec["hipRoll"] * 1.4 + hf["roll"]) * math.cos(ph - math.pi * stance - late) * two + rest * 1.6
         wz += rock * math.sin(time * .9 - .5)
         self.set("Waist", ang(wx, wy, wz))
         hx, hy, hz = layer("Head", (look[0] + spec.get("headPitch", 0), look[1], look[2]))
-        steady = ang(hx, hy, hz)
+        steady = ang(hx + quad * (gal or {}).get("head", 0) - hf["head"] * thump(2 * phase - 2 * hf["lag"], run) * two, hy + hf["head"] * .4 * math.cos(ph - 2 * late) * two,
+                     hz - hf["roll"] * .7 * math.cos(ph - math.pi * stance - 2 * late) * two)
         self.set("Neck", self.D["UpperTorso"][:3, :3].T @ steady)
         # legs
-        for s, sg, goal, turn, pitch, heel in feet:
+        for s, sg, goal, turn, pitch, heel in feet[:2]:
             ko = layer("Knees", (spec.get("kneeOut", .3), 0, 0))[0]
             pole = self.D["LowerTorso"][:3, :3] @ np.array([sg * ko, 0, -1.])
             pole = mix(pole, np.array([sg * ko, 0, -1.]), .6)
@@ -224,13 +306,19 @@ class Body:
         arms = spec["arms"]
         self.grip = {}
         for s, sg in (("Left", -1), ("Right", 1)):
-            swing = sg * math.cos(ph) * mv
+            swing, after, last = [sg * math.cos(ph - q * late) * two for q in (.6, 2.2, 3.6)]
+            jolt = hf["arm"] * thump(2 * phase - 1.5 * hf["lag"], run) * two
             amount = mix(arms["walk"], arms["run"], run)
-            sx, sy, sz = layer(s + "Shoulder", (arms["shoulder"][0] - wx * arms["hang"] + swing * amount, arms["shoulder"][1], arms["shoulder"][2] + 3 * run * mv))
-            ex, ey, ez = layer(s + "Elbow", (arms["elbow"][0] + run * mv * arms["pump"] + max(0, swing) * amount * .5, arms["elbow"][1], arms["elbow"][2]))
-            qx, qy, qz = layer(s + "Wrist", (arms["wrist"][0] - swing * 9, arms["wrist"][1], arms["wrist"][2]))
+            sx, sy, sz = layer(s + "Shoulder", (arms["shoulder"][0] - hang * arms["hang"] + swing * amount - jolt * .5, arms["shoulder"][1], arms["shoulder"][2] + 3 * run * two + jolt * .4 - rest * sg))
+            ex, ey, ez = layer(s + "Elbow", (arms["elbow"][0] + run * two * arms["pump"] + max(0, after if hf["arm"] else swing) * amount * (.6 if hf["arm"] else .5) + jolt, arms["elbow"][1], arms["elbow"][2]))
+            qx, qy, qz = layer(s + "Wrist", (arms["wrist"][0] - (last * hf["arm"] * 1.6 if hf["arm"] else swing * 9), arms["wrist"][1], arms["wrist"][2]))
             r1, r2, r3 = ang(sx, sy * sg, sz * sg), ang(ex, ey * sg, ez * sg), ang(qx, qy * sg, qz * sg)
             g = layer(s + "Hand", (spec.get("grip", .25), 0, 0))
+            if quad > 0:
+                goal, tilt = feet[2 if s == "Left" else 3][2:4]
+                q1, q2, low = self.solve([s + "Shoulder", s + "Elbow", s + "Wrist"], "UpperTorso", goal, np.array([sg * .55, .25, 1.]))
+                r1, r2, r3 = slerp(r1, q1, quad), slerp(r2, q2, quad), slerp(r3, low.T @ tilt, quad)
+                g = [mix(g[0], -.15, quad), mix(g[1], .5, quad), 0]
             carry = spec.get("carry", {}).get(s)
             if carry:                                                              # this hand keeps hold of something on its own back
                 w = layer("Carry", (1, 0, 0))[0]
@@ -243,7 +331,8 @@ class Body:
             self.set(s + "Elbow", r2)
             self.set(s + "Wrist", r3)
             self.grip[s] = g
-        self.extras(layer, feet, time, mv, speed, ph)
+        self.jolt = hf.get("sack", 0) * thump(2 * phase - 2.2 * hf["lag"], run) * two, hf.get("sack", 0) * math.cos(ph - 2 * late) * two
+        self.extras(layer, feet[:2], time, mv, speed, ph)
         return self.D
 
     def bone(self, name, r=None, shift=None):
@@ -273,7 +362,8 @@ class Body:
         turns["HatFront"], turns["HatBack"] = (ang(b[0]), None), (ang(-b[1]), None)
         turns["HatLeft"], turns["HatRight"] = (ang(0, 0, -b[2]), None), (ang(0, 0, b[2]), None)
         for i in (1, 2, 3):
-            turns["Sack%d" % i] = (ang(*layer("Sack%d" % i, (0, 0, 0))), None)
+            a, b, c = layer("Sack%d" % i, (0, 0, 0))
+            turns["Sack%d" % i] = (ang(a + self.jolt[0] * (.5 + .25 * i), b, c + self.jolt[1] * .3 * i), None)
         turns["SackTail"] = (ang(*layer("SackTail", (0, 0, 0))), None)
         for i, (n, (part, k, wave, *jolt)) in enumerate(sorted(self.spec.get("hang", {}).items())):    # what hangs down, whatever the part it grows on does
             j, b = (jolt[0] if jolt else 0) * mv, layer(n, (0, 0, 0))

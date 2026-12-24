@@ -2,6 +2,7 @@
 -- red that closes in when the cryptid is near.
 local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
+local Film = require(script.Parent.Film)
 local Art = View.Art
 
 local Lens = { near = 0 }
@@ -10,6 +11,22 @@ local function corners(color)
 	return View.image(gui, Art.Vignette, { Size = UDim2.fromScale(1, 1), ImageColor3 = color, ImageTransparency = 1 })
 end
 local dark, frost, red = corners(View.Black), corners(Color3.fromRGB(206, 224, 244)), corners(Color3.fromRGB(120, 8, 4))
+-- Frost grows in from the edges: 0 none, 1 around the edge, 2 most of it, 3 all of it. The Wendigo does this to whoever it kills.
+local ice = {}
+for i, id in Art.Frost do
+	ice[i] = View.image(gui, id, { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop, ImageTransparency = 1 })
+end
+local function freeze(v)
+	for i, picture in ice do
+		picture.ImageTransparency = 1 - math.clamp(v - i + 1, 0, 1) * (i < 3 and 1 - math.clamp(v - i, 0, 1) or 1)
+	end
+end
+-- How far a kill has frozen the picture: nothing until the antlers hit the ground, then all of it.
+local function frozen(t)
+	return t < 0.7 and 0 or t < 0.82 and 9 * (t - 0.7) or math.min(3, 1.08 + 1.92 * ((t - 0.82) / 1.05) ^ 1.3)
+end
+Lens.iced = 0
+local caughtAt
 local over = View.screen("Grain", 30, true) -- above the story screens too
 local grain = View.image(over, Art.Grain, { Size = UDim2.new(1, 256, 1, 256), ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(256, 256), ImageTransparency = 1 })
 
@@ -43,6 +60,24 @@ function Lens.step(dt)
 	elseif phase == "Cutscene" then
 		want.dark = 0.85
 	end
+	local me = View.char()
+	if survivor and alive and me:GetAttribute("BeingKilled") and View.State:GetAttribute("Cryptid") == "Wendigo" then
+		caughtAt = caughtAt or os.clock()
+		Lens.iced = frozen(os.clock() - caughtAt)
+		want.red = 0
+	elseif caughtAt then
+		if survivor and not alive then -- it holds, and is gone behind the black
+			Lens.iced, want.red = 3, 0
+			if Eyes.watching or not View.hunting() then
+				caughtAt = nil
+			end
+		else
+			caughtAt = nil -- somebody saved them
+		end
+	else
+		Lens.iced = View.ease(Lens.iced, phase == "Cutscene" and Film.ice or 0, phase == "Cutscene" and 30 or 3, dt)
+	end
+	freeze(Lens.iced)
 	for k, v in want do
 		now[k] = View.ease(now[k], v, k == "red" and 7 or 3, dt)
 	end

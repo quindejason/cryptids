@@ -38,11 +38,11 @@ local Far = {
 local Behind = {
 	Chupacabra = { "Rustle", "Twig", "Whisper" }, Mothman = { "Rustle", "Flap", "Whisper" },
 	Bigfoot = { "Twig", "Rustle", "Knock" }, Yeti = { "StepSnow", "IceCrack", "Whisper" },
-	ElSilbon = { "Rustle", "Bones", "Whisper" }, Wendigo = { "Twig", "StepSnow", "StepSnow", "IceCrack" }, -- never its call: that always tells the truth about where it is
+	ElSilbon = { "Rustle", "Whisper" }, Wendigo = { "Twig", "StepSnow", "StepSnow", "IceCrack" }, -- never its call: that always tells the truth about where it is
 	Krampus = { "StepSnow", "HouseCreak", "Whisper", "StepSnow" }, -- never his bells
 }
 
-local Heard = { ElSilbon = 45, Wendigo = 45, Krampus = 60 } -- from how far you hear it breathe. The others: 90
+local Heard = { ElSilbon = 0, Wendigo = 45, Krampus = 60 } -- from how far you hear it breathe. The others: 90
 local place, nextAt, behindAt = nil, {}, 0
 local function far(where, eye)
 	if place ~= where then
@@ -73,7 +73,7 @@ end
 
 -- The nearest pair that matters: whoever I am or watch, and what they fear.
 local seenAt, checkAt, spottedAt, voiceAt = -99, 0, -99, 0
-local whistleAt = 0
+local whistled = 0
 local function danger()
 	local me = Eyes.watching or View.char()
 	local root = me and me.PrimaryPart
@@ -116,12 +116,23 @@ local function tension(eye)
 			end
 		end
 	end
-	local near = math.clamp(1 - (d - 18) / 85, 0, 1)
+	-- El Silbon can't help whistling, always on the same beat for everybody. It comes from nowhere: only how
+	-- faint it is says how near he is, so until you see him nothing else may tell you.
+	local info = View.info()
+	local every = info and info.Whistle
+	if every then
+		local beat = workspace:GetServerTimeNow() // every
+		if beat == whistled + 1 then -- when a hunt has only just begun, wait for the next beat
+			require(game:GetService("ReplicatedStorage").Cinema.Whistle)(Sounds, survivor and d or 60)
+		end
+		whistled = beat
+	end
+	local near = every and survivor and now - seenAt > 6 and 0 or math.clamp(1 - (d - 18) / 85, 0, 1)
 	Score.chase = (now - seenAt < 4 and d < 70) and 1 or 0
 	Sounds.loop("Tension", near * near * (survivor and 0.75 or 0.3) * (1 - 0.6 * Score.chase), { story = true, rate = 1 })
 	Sounds.loop("Chase", Score.chase * (survivor and 0.8 or 0.5), { story = true, rate = Score.chase == 1 and 2.4 or 0.7 })
 	if survivor then
-		local heart = math.clamp(1 - (d - 12) / 66, 0, 1)
+		local heart = near > 0 and math.clamp(1 - (d - 12) / 66, 0, 1) or 0
 		Sounds.loop("Heartbeat", heart * 0.95, { speed = 0.9 + heart * 0.55, story = true, rate = 3 })
 	end
 	-- It breathes and mutters, more often the closer it is.
@@ -130,12 +141,8 @@ local function tension(eye)
 		if monster then
 			voiceAt = now + rng:NextNumber(4, 8) + (survivor and (1 - near) * 7 or 3)
 			local id = State:GetAttribute("Cryptid")
-			if monster:GetAttribute("Pose") ~= "Still" then -- Krampus, standing like a costume, makes no sound at all
+			if monster:GetAttribute("Pose") ~= "Still" and Heard[id] ~= 0 then -- Krampus, standing like a costume, makes no sound at all
 				Sounds.at(id .. "Idle", monster.PrimaryPart, survivor and 1 or 0.35, Heard[id] or 90)
-			end
-			if id == "ElSilbon" and survivor and now > whistleAt then
-				whistleAt = now + rng:NextNumber(16, 30)
-				require(game:GetService("ReplicatedStorage").Cinema.Whistle)(Sounds, d)
 			end
 		end
 	end

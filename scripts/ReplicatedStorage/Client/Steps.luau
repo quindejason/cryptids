@@ -18,7 +18,7 @@ local Weight = {
 	Mothman = { "StepClaw", 0.3, 65, 0.78, 0 },
 	Bigfoot = { "StepHeavy", 0.8, 135, 0.9, 0.16 },
 	Yeti = { "StepHeavy", 0.8, 135, 0.78, 0.18 },
-	ElSilbon = { "StepDirt", 0.28, 40, 0.8, 0 }, -- bare feet on mud: you hardly hear him
+	ElSilbon = { "StepDirt", 0.28, 40, 0.8, 0, silent = true }, -- nobody hears him walk. His whistle is all they get (Client/Score)
 	Wendigo = { "StepSnow", 0.5, 60, 0.72, 0 }, -- light for its size, and slow: it is starving
 	Krampus = { "StepHeavy", 0.45, 100, 1.05, 0.08, hoof = "StepHoof", bells = "BellsStep" }, -- clack, thud, clack, thud. His right foot is a hoof
 }
@@ -65,6 +65,9 @@ function Bodies.onStep(char, foot, position, speed)
 		return
 	end
 	local mine = char == View.char()
+	if weight.silent and not mine then
+		return
+	end
 	local force = math.clamp(0.3 + speed / 24, 0.3, 1) * (foot.hand and 0.6 or 1) * (mine and 0.3 or 1)
 	local _, name, pitch = under(position + Vector3.new(0, 0.8, 0), 2.2)
 	pitch *= math.random(93, 107) / 100

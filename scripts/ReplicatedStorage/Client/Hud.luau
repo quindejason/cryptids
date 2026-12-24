@@ -367,7 +367,8 @@ function Hud.step(dt)
 		lobbyCount.Text = here .. "/" .. Config.MaxPlayers
 	end
 
-	local showCase = survivor or watching or (monster and phase == "Hunt")
+	local caught = survivor and char:GetAttribute("BeingKilled") == true -- nothing in front of what is happening
+	local showCase = (survivor and not caught) or watching or (monster and phase == "Hunt")
 	case.Visible, clock.Visible = showCase, showCase
 	if showCase then
 		local stage, max, at = State:GetAttribute("Stage"), State:GetAttribute("ProgressMax"), State:GetAttribute("Progress")
@@ -412,7 +413,7 @@ function Hud.step(dt)
 		end
 	end
 
-	body.Visible = survivor
+	body.Visible = survivor and not caught
 	if survivor then
 		local stamina = char:GetAttribute("Stamina") or 1
 		breath.Visible = stamina < 0.995
@@ -427,10 +428,11 @@ function Hud.step(dt)
 	end
 
 	local flares = survivor and char:GetAttribute("Flares") or 0
-	setTool("Drop", survivor and char:GetAttribute("Carrying") ~= nil, "Drop", { ready = true })
-	setTool("Sprint", survivor, "Run", { ready = survivor and (char:GetAttribute("Stamina") or 1) > 0.05, on = survivor and char:GetAttribute("Sprinting") })
-	setTool("Flashlight", survivor, "Light", { ready = true, on = survivor and char:GetAttribute("LightOn") == true })
-	setTool("Stun", survivor, flares > 0 and "Flare" or "No flare", { ready = flares > 0 })
+	local free = survivor and not caught
+	setTool("Drop", free and char:GetAttribute("Carrying") ~= nil, "Drop", { ready = true })
+	setTool("Sprint", free, "Run", { ready = survivor and (char:GetAttribute("Stamina") or 1) > 0.05, on = survivor and char:GetAttribute("Sprinting") })
+	setTool("Flashlight", free, "Light", { ready = true, on = survivor and char:GetAttribute("LightOn") == true })
+	setTool("Stun", free, flares > 0 and "Flare" or "No flare", { ready = flares > 0 })
 	local hunting = monster and phase == "Hunt"
 	local attack, ability = hunting and cooldown(char, "AttackReadyAt") or 0, hunting and cooldown(char, "AbilityReadyAt") or 0
 	setTool("Attack", hunting, "Attack", { ready = attack == 0, wait = attack })

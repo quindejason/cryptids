@@ -15,7 +15,7 @@ Config.StudioSurvivorBots = 3
 Config.Times = {
 	Countdown = 20,
 	Pick = 4.6,
-	Roll = 13.6, -- the corridor; its moments are listed in Client/Roll
+	Roll = 15.2, -- the row of glass bays; its moments are listed in Cinema/Reel
 	HeadStart = 25,
 	Hunt = 720,
 	Results = 12,
@@ -138,8 +138,9 @@ Config.Cryptids.ElSilbon = {
 	Reach = 9.4,
 	Wide = 1.8,
 	Camera = { Back = 15, Up = 2.2 },
-	Ability = { Name = "Whistle", Cooldown = 18, Tip = "Giant silent steps. You can't grab until they end" },
-	Sense = "They hear you faintly when you are close, and loudly when you are far.",
+	Ability = { Name = "Stride", Cooldown = 18, Tip = "Giant steps. You can't grab until they end" },
+	Whistle = 8, -- seconds. He makes no other sound, and he can't hold it back
+	Sense = "You whistle every eight seconds. The closer you are, the fainter they hear it.",
 	Case = "He whistles seven notes. If they sound close, he is far away.",
 	Win = "They buried the last bone. The band played until morning.",
 	Lose = "In the morning there was a new sack of bones to count.",
@@ -163,7 +164,7 @@ Config.Cryptids.Wendigo = {
 	Note = "Windigo stories belong to Algonquian-speaking peoples and are still told. The antlers come from modern horror. This version is ours.",
 	Win = "Everyone ate. The train left before the tracks froze.",
 	Lose = "They counted the bowls in the morning. One too many.",
-	Film = 49.8,
+	Film = 53.2,
 }
 
 -- Krampus. Speed, reach and ability are a first guess from plan/our-four, quindejason's to set. His scenario is a

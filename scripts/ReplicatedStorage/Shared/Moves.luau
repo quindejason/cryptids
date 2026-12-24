@@ -306,27 +306,42 @@ for _, m in script.Parent.Parent:WaitForChild("Cinema"):WaitForChild("Moves"):Ge
 	Moves[m.Name] = require(m)
 end
 
+local Curve = require(script.Parent.Curve)
+
 local function seat(key, scale)
 	return CFrame.lookAlong(key[2] * scale, key[3], key[4])
+end
+local function flow(s, o, p, q, r)
+	return Vector3.new(Curve.number(s, o and o.X, p.X, q.X, r and r.X), Curve.number(s, o and o.Y, p.Y, q.Y, r and r.Y), Curve.number(s, o and o.Z, p.Z, q.Z, r and r.Z))
 end
 
 -- Where the victim is, t seconds into a kill: their root part seen from the monster's, and the
 -- two spots the hands hold. from = where they stood when it took them, seen from the monster.
 function Moves.hold(id, t, scale, from)
 	local keys = Moves[id].Victim
-	local a, b = nil, keys[1]
+	local n = 0
 	for i, k in ipairs(keys) do
 		if k[1] <= t then
-			a, b = k, keys[i + 1] or k
+			n = i
 		end
 	end
+	local a, b = keys[n], keys[n + 1] or keys[n]
 	local start = a and a[1] or 0
 	local span = b[1] - start
 	local k = span > 0 and math.clamp((t - start) / span, 0, 1) or 0
-	k = b.snap and k ^ 2.2 or b.steady and k or k * k * (3 - 2 * k)
-	local first = a and seat(a, scale) or from or seat(b, scale)
-	a = a or b
-	return first:Lerp(seat(b, scale), k), a[5] and a[5]:Lerp(b[5], k), a[6] and a[6]:Lerp(b[6], k)
+	if not a then -- from where they stood into its hands, and through them
+		k = b.snap and k ^ 2.2 or b.steady and k or k * k * (3 - 2 * k)
+		return (from or seat(b, scale)):Lerp(seat(b, scale), k), b[5], b[6]
+	end
+	local z, c = keys[n - 1], keys[n + 2]
+	local s = { a[2], b[2], k, h = span, snap = b.snap, hb = z and start - z[1], hard = a.snap, ha = c and c[1] - b[1] }
+	if c and c.snap then
+		c = nil
+	end
+	local e = b.steady and k or b.snap and k ^ 2.2 or k * k * (3 - 2 * k)
+	local at = b.steady and a[2]:Lerp(b[2], k) or flow(s, z and z[2], a[2], b[2], c and c[2])
+	local cf = CFrame.lookAlong(at * scale, flow(s, z and z[3], a[3], b[3], c and c[3]), flow(s, z and z[4], a[4], b[4], c and c[4]))
+	return cf, a[5] and a[5]:Lerp(b[5], e), a[6] and a[6]:Lerp(b[6], e)
 end
 
 return Moves
