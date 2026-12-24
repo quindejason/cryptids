@@ -1,0 +1,125 @@
+"""Pictures of El Silbón moving. act.py OUT NAME view shot shot ... ; a shot is what:value, joined by commas:
+  walk:16,phase:.25   act:Swing,t:.62   pose:Count   stun:1   kill:1.2   A dummy the size of a player stands in front of him with +man."""
+import sys, os
+import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
+import kit, bpy
+from mathutils import Matrix, Vector
+from motion import Body, PART
+from moves import SPEC
+from rig import skeleton
+
+G = 6.05
+C = np.array([[-1, 0, 0, 0], [0, 0, 1, -G], [0, 1, 0, 0], [0, 0, 0, 1]], float)          # Blender place -> Roblox place, from the root
+CI = np.linalg.inv(C)
+
+
+def body():
+    J = skeleton()
+    r = lambda h: (C @ np.append(h, 1))[:3]
+    joints = {j: r(J[a][1]) for j, (a, b) in PART.items()}
+    bones = {n: (p, r(h)) for n, (p, h) in J.items() if n not in {a for a, b in PART.values()}}
+    order, done = {}, {a for a, b in PART.values()}
+    while len(order) < len(bones):
+        for n, v in bones.items():
+            if n not in order and v[0] in done:
+                order[n] = v
+                done.add(n)
+    return Body(joints, order, G, SPEC)
+
+
+def read(q):
+    """walk:16,phase:.25 -> what Body.pose wants."""
+    o = {}
+    for kv in q.split(","):
+        k, v = kv.split(":")
+        o[{"walk": "speed"}.get(k, k)] = v if k in ("act", "pose") else float(v)
+    return o
+
+
+def put_all(rig, D):
+    """Sets every bone from its parent's new place, so that no refresh is needed in between."""
+    W = {}
+    for b in rig.data.bones:
+        W[b.name] = Matrix((CI @ D[b.name] @ C).tolist()) @ b.matrix_local
+    for b in rig.pose.bones:
+        rest = b.bone.matrix_local
+        if b.parent:
+            loc = (b.parent.bone.matrix_local.inverted() @ rest).inverted() @ W[b.parent.name].inverted() @ W[b.name]
+        else:
+            loc = rest.inverted() @ W[b.name]
+        b.matrix_basis = loc
+    bpy.context.view_layer.update()
+
+
+def dummy(at=(0, -3.2, 0)):
+    """A player-sized figure, 5 studs."""
+    m = bpy.data.materials.new("man")
+    m.diffuse_color = (.35, .45, .62, 1)
+    m.use_nodes = True
+    next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (.12, .17, .28, 1)
+    obs = []
+    for c, s in (((0, 0, 4.5), (.6, .6, .6)), ((0, 0, 3.1), (1, .5, 1)), ((-.75, 0, 3.1), (.45, .5, 1)), ((.75, 0, 3.1), (.45, .5, 1)), ((-.27, 0, 1), (.48, .5, 1)), ((.27, 0, 1), (.48, .5, 1))):
+        bpy.ops.mesh.primitive_cube_add(size=2, location=Vector(at) + Vector(c))
+        o = bpy.context.active_object
+        o.scale = [v * (1 if i != 2 else 1) for i, v in enumerate(s)] if s[0] != 1 else (1, .5, 1)
+        if s[0] != 1 and s[0] != .6:
+            o.scale = (s[0], .5, 1)
+        o.data.materials.append(m)
+        obs.append(o)
+    return obs
+
+
+def fast(size, high, at, view):
+    sc = bpy.context.scene
+    sc.render.engine = "BLENDER_WORKBENCH"
+    s = sc.display.shading
+    s.light, s.color_type = "STUDIO", "TEXTURE"
+    s.show_cavity, s.cavity_type = True, "BOTH"
+    s.show_shadows = False
+    s.show_backface_culling = False
+    s.background_type = "WORLD"
+    if not sc.world:
+        sc.world = bpy.data.worlds.new("w")
+    sc.world.color = (.16, .17, .19)
+    s.studiolight_intensity = 2.0 if hasattr(s, "studiolight_intensity") else 1
+    sc.view_settings.view_transform = "Standard"
+    sc.view_settings.exposure = .9
+
+
+def main(a):
+    from show import shot
+    out, name, view, shots = a[0], a[1], a[2], a[3:]
+    bpy.ops.wm.open_mainfile(filepath=out + "/rigged.blend")
+    rig = bpy.data.objects["Rig"]
+    B = body()
+    fast(None, None, None, None)
+    bpy.ops.mesh.primitive_plane_add(size=60)
+    fl = bpy.data.materials.new("floor")
+    fl.diffuse_color = (.10, .10, .11, 1)
+    bpy.context.active_object.data.materials.append(fl)
+    man = dummy() if "+man" in shots else []
+    pics = []
+    size, at, high = (420, 560), (0, -.6, 5.6), 13.2
+    for q in [s for s in shots if s.startswith("cam=")]:
+        v = [float(x) for x in q[4:].split("/")]
+        at, high, size = tuple(v[:3]), v[3], (int(v[4]), int(v[5])) if len(v) > 5 else size
+    for q in shots:
+        if q.startswith("+") or q.startswith("cam="):
+            continue
+        put_all(rig, B.pose(**read(q)))
+        views = view.split("+")
+        for vv in views:
+            pics.append(shot(out + "/_a_%s.png" % name, vv, at, high, size))
+    rows = []
+    per = int(os.environ.get("PER", "6"))
+    for i in range(0, len(pics), per):
+        r = pics[i:i + per]
+        r += [np.zeros_like(r[0])] * (per - len(r)) if len(pics) > per else []
+        rows.append(np.concatenate([p[:, :, :3] for p in r], 1))
+    kit.save(out + "/act_%s.png" % name, np.concatenate(rows, 0))
+
+
+if __name__ == "__main__":
+    main(sys.argv[sys.argv.index("--") + 1:])

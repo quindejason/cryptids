@@ -129,7 +129,7 @@ def sleeve(vox=0.020):
 HAT = V(0, -0.84, 0)
 
 
-def hat(vox=0.019):
+def hat(vox=0.019):          # the loose straws round its edge come later, in rig.py
     f = Field((-1.55, -2.40, 9.80), (1.55, 0.72, 11.12), vox)
     x0, y0 = HAT[0], HAT[1]
     R = [0, .22, .31, .35, .39, .45, .56, .80, 1.10, 1.36, 1.6]
@@ -165,21 +165,6 @@ def hat(vox=0.019):
     f.blend(d, f.lo, f.lo + f.n * vox, 0.0)
     for at, r, sd in (((.95, -.10, 10.18), .10, 95), ((-.85, -1.60, 10.15), .07, 96), ((1.02, -1.42, 10.12), .06, 97)):
         tear(f, at, r, sd, 1.0)
-    g = np.random.default_rng(7)
-    for i in range(120):                                                                       # broken straws round the edge
-        a = g.uniform(0, 2 * np.pi)
-        r0, l = g.uniform(1.18, 1.27), g.uniform(.10, .24)
-        z = np.interp(r0, R, Z) + 0.05 * np.cos(2 * a + .5) + .01
-        p = V(x0 + np.cos(a) * r0, y0 + np.sin(a) * r0, z)
-        b = a + g.uniform(-.9, .9)
-        q = p + V(np.cos(b) * l, np.sin(b) * l, g.uniform(-.10, .05))
-        f.chain([p, (p + q) / 2 + (0, 0, .015), q], [.015, .014, .010], 0.008)
-    for i in range(16):                                                                        # and a few on the crown
-        a, z = g.uniform(0, 2 * np.pi), g.uniform(10.5, 10.95)
-        r0 = np.interp(-z, [-v for v in Z], R)
-        p = V(x0 + np.cos(a) * r0, y0 + np.sin(a) * r0, z)
-        q = p + V(np.cos(a + .6) * .12, np.sin(a + .6) * .12, g.uniform(-.02, .08))
-        f.bone(p, q, .013, .009, 0.008)
     return kit.from_field("Hat", f)
 
 
@@ -235,32 +220,6 @@ def sack(vox=0.024):
                 f.ball(e + s * t * r * .95 + u * k * r * .3, r * 1.32, 0.03)
     tear(f, c + (-.62, .50, .05), .06, 111, 1.2)
     return kit.from_field("Sack", f)
-
-
-def hair(vox=None):
-    """Long, wet strings from under the hat. Thin ribbons, built straight at game size."""
-    g = np.random.default_rng(5)
-    P, F = [], []
-    for i in range(46):
-        a = np.radians(g.uniform(35, 325))                       # 0 is his face
-        r = g.uniform(.86, 1.02)
-        root = V(np.sin(a) * .33 * r, -.70 - np.cos(a) * .42 * r, 10.38 + g.uniform(-.05, .06))
-        fall = g.uniform(.75, 1.25) * (1.0 if 70 < np.degrees(a) < 290 else .85)
-        end = root + V(np.sin(a) * g.uniform(.02, .16), -np.cos(a) * g.uniform(-.02, .10) + .05, -fall)
-        w = g.uniform(.030, .055)
-        t = np.array([np.cos(a), np.sin(a), 0])
-        bend = V(g.uniform(-.05, .05), g.uniform(-.05, .05), 0)
-        n = 6
-        k = len(P)
-        for j in range(n + 1):
-            u = j / n
-            c = root + (end - root) * u + bend * np.sin(u * np.pi * 1.5) + V(np.sin(a), -np.cos(a), 0) * .07 * np.sin(u * np.pi)
-            ww = w * (1 - u ** 2.2) + .004
-            P += [c - t * ww, c + V(np.sin(a), -np.cos(a), 0) * ww * .45, c + t * ww]
-        for j in range(n):
-            b = k + j * 3
-            F += [(b, b + 1, b + 4, b + 3), (b + 1, b + 2, b + 5, b + 4)]
-    return kit.mesh_from("Hair", P, F)
 
 
 if __name__ == "__main__":

@@ -30,7 +30,7 @@ def mesh_from(name, points, faces, smooth=True):
     return ob
 
 
-def from_field(name, field, flip=True):
+def from_field(name, field, flip=False):
     p, q = field.polygons()
     ob = mesh_from(name, p, q[:, ::-1] if flip else q)
     return ob

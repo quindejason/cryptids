@@ -1,11 +1,12 @@
 """Makes the game-size El Silbón from the sculpted parts.
   low   : fewer triangles, unwrapped, two sheets of texture (Skin, Cloth); saves low.blend
-  bake S: position, normal and shade maps of sheet S from the sculpt (S = Skin or Cloth)
+  bake S: position and normal maps of sheet S from the sculpt (S = Skin or Cloth)
+  shade S: how open each spot is, its creases, and which part it belongs to
 """
 import sys, os, time
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, "..", "tools"))
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
 import kit, bpy
 
 SHEETS = {"Skin": ["Head", "Chest", "LeftArm", "LeftFoot"], "Cloth": ["Trousers", "Shirt", "LeftSleeve", "Hat", "Sack"]}
@@ -104,7 +105,7 @@ def bake(out, sheet):
         o.data.materials.clear()
         o.data.materials.append(mat)
     his = {x: kit.recall("hi_" + x, out + "/hi_%s.npz" % x) for x in SHEETS[sheet]}
-    for kind, samples, opts in (("POSITION", 1, {}), ("NORMAL", 2, {"normal_space": "TANGENT"}), ("OBJ", 1, {"normal_space": "OBJECT"}), ("AO", 12, {})):
+    for kind, samples, opts in (("POSITION", 1, {}), ("NORMAL", 2, {"normal_space": "TANGENT"}), ("OBJ", 1, {"normal_space": "OBJECT"})):
         t = time.time()
         img = bpy.data.images.new(kind, n, n, float_buffer=True, alpha=True)
         img.colorspace_settings.name = "Non-Color"
@@ -127,11 +128,70 @@ def bake(out, sheet):
         img.pixels.foreach_get(a)
         np.save(out + "/bake_%s_%s.npy" % (sheet, kind), a.reshape(n, n, 4)[::-1].astype(np.float32))
         print(sheet, kind, "%.1fs" % (time.time() - t), flush=True)
-    # which part owns which texel
-    own = np.zeros((n, n), np.uint8)
-    np.save(out + "/bake_%s_OWN.npy" % sheet, own)
+
+
+PARTS = ["Head", "Chest", "LeftArm", "LeftFoot", "Trousers", "Shirt", "LeftSleeve", "Hat", "Sack"]
+
+
+def shade(out, sheet):
+    """One picture per sheet: red = how open to the light, green = ridge or crease, blue = which part (PARTS index + 1, in sixteenths)."""
+    bpy.ops.wm.open_mainfile(filepath=out + "/low.blend")
+    sc = bpy.context.scene
+    sc.render.engine = "CYCLES"
+    sc.cycles.device = "CPU"
+    sc.cycles.use_denoising = False
+    n = SIZE[sheet]
+    img = bpy.data.images.new("SHADE", n, n, float_buffer=True, alpha=True)
+    img.colorspace_settings.name = "Non-Color"
+    img.generated_color = (0, 0, 0, 0)
+    mat = bpy.data.materials.new("bake")
+    mat.use_nodes = True
+    node = mat.node_tree.nodes.new("ShaderNodeTexImage")
+    node.image = img
+    mat.node_tree.nodes.active = node
+    for o in bpy.data.objects:
+        o.hide_render = True
+    for x in SHEETS[sheet]:
+        t = time.time()
+        hi = kit.recall("hi_" + x, out + "/hi_%s.npz" % x)
+        at = hi.data.color_attributes.new("ao", "FLOAT_COLOR", "POINT")
+        hi.data.color_attributes.active_color = at
+        m = bpy.data.materials.new("hi_" + x)
+        m.use_nodes = True
+        hi.data.materials.append(m)
+        kit.only(hi)
+        sc.cycles.samples = 20
+        sc.world = sc.world or bpy.data.worlds.new("w")
+        sc.world.light_settings.distance = 1.4
+        bpy.ops.object.bake(type="AO", target="VERTEX_COLORS")
+        T = m.node_tree
+        T.nodes.clear()
+        a, g, sep, com, em, o = [T.nodes.new(k) for k in ("ShaderNodeVertexColor", "ShaderNodeNewGeometry", "ShaderNodeSeparateColor", "ShaderNodeCombineColor", "ShaderNodeEmission", "ShaderNodeOutputMaterial")]
+        a.layer_name = "ao"
+        T.links.new(a.outputs["Color"], sep.inputs[0])
+        T.links.new(sep.outputs[0], com.inputs[0])
+        T.links.new(g.outputs["Pointiness"], com.inputs[1])
+        com.inputs[2].default_value = (PARTS.index(x) + 1) / 16
+        T.links.new(com.outputs[0], em.inputs[0])
+        T.links.new(em.outputs[0], o.inputs[0])
+        lo = bpy.data.objects[x]
+        lo.data.materials.clear()
+        lo.data.materials.append(mat)
+        lo.hide_render = False
+        bpy.ops.object.select_all(action="DESELECT")
+        hi.select_set(True)
+        lo.select_set(True)
+        bpy.context.view_layer.objects.active = lo
+        sc.cycles.samples = 1
+        bpy.ops.object.bake(type="EMIT", use_selected_to_active=True, cage_extrusion=0.035, max_ray_distance=0.09, margin=0, use_clear=False)
+        lo.hide_render = True
+        bpy.data.objects.remove(hi)
+        print(x, "%.1fs" % (time.time() - t), flush=True)
+    a = np.empty(n * n * 4, np.float32)
+    img.pixels.foreach_get(a)
+    np.save(out + "/bake_%s_SHADE.npy" % sheet, a.reshape(n, n, 4)[::-1].astype(np.float32))
 
 
 if __name__ == "__main__":
     a = sys.argv[sys.argv.index("--") + 1:]
-    {"low": low, "bake": bake}[a[1]](a[0], *a[2:])
+    {"low": low, "bake": bake, "shade": shade}[a[1]](a[0], *a[2:])

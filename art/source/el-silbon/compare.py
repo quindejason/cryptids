@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import kit
 out = sys.argv[sys.argv.index("--") + 1]
 kit.fresh()
-for n in ("Head", "Chest", "LeftArm", "LeftFoot", "Trousers", "Shirt", "LeftSleeve", "Hat", "Sack", "Hair"):
+for n in ("Head", "Chest", "LeftArm", "LeftFoot", "Trousers", "Shirt", "LeftSleeve", "Hat", "Sack"):
     o = kit.recall(n, out + "/hi_%s.npz" % n)
     if n.startswith("Left"):
         kit.mirror(o, n.replace("Left", "Right"))
