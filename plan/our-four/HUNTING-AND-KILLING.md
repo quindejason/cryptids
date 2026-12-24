@@ -1,6 +1,8 @@
 # How hunting and killing should work
 
-**Proposed by Brady's Claude, 23 Dec 2026, for 4 to 10 players (1 monster, 3 to 9 survivors) and a 6 to 8 minute round, film and results included. Not approved.**
+**Proposed by Brady's Claude, 23 Dec 2026, for 4 to 10 players (1 monster, 3 to 9 survivors) and a 6 to 8 minute round, film and results included.**
+
+**Brady said yes to two hits on 23 Dec 2026:** *"Yes first hit damage and second kill"*. quindejason hasn't answered yet, and it changes their rule that one catch kills. Everything else here, the flare save and the numbers included, is still a proposal.
 
 ## The answer
 **Give people health, but only two hits of it.**

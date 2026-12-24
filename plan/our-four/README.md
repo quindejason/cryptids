@@ -41,7 +41,7 @@
 - **[Reserves](reserves/README.md):** the Leeds Devil, Death Worm, Flatwoods Monster and Lizard Man, fully designed.
 
 ## Only Brady and quindejason can decide
-1. Two hits and then the kill? This changes quindejason's rule that one catch kills.
+1. Two hits and then the kill: **Brady said yes on 23 Dec 2026.** quindejason still has to agree, because it changes their rule that one catch kills.
 2. Paying for a reader for the Wendigo. Spending needs quindejason's yes.
 3. Darker, drier stains than on the sheets, to keep the age rating lower.
 

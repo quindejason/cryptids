@@ -141,3 +141,6 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Fixed:** Chupacabra had no objective at all, because the new goats lacked a part the script asked for. Trees with solid paper leaves carried two skins.
 - **Tested:** bots won a full Chupacabra round with the monster held still. Mothman ran to the end with the monster awake. No script errors in the player's log on Bigfoot, Chupacabra and Yeti.
 - **Untested:** phones, weak computers, the lobby's and the roll's speed, winning Bigfoot and Yeti.
+
+### 2026-12-24 01:23 ET | bradyf81's Claude
+**Brady chose two hits: the first hurts, the second kills.** Recorded in `plan/our-four/HUNTING-AND-KILLING.md`, `plan/our-four/README.md`, `plan/COMPARISON.md` and `TODO.md`. quindejason hasn't agreed yet. Notes only, nothing built or tested. Also removed a duplicate "working" row of ours from `CLAIMS.md` that a merge had brought back.
