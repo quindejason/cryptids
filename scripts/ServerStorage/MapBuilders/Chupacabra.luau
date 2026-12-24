@@ -56,7 +56,8 @@ return function()
 		o.corner, o.cornerMat = o.wall, M.Plaster
 		o.inside = o.wall:Lerp(rgb(206, 190, 160), 0.4)
 		o.plinth, o.plinthMat = o.wall:Lerp(rgb(60, 46, 36), 0.5), M.Cobblestone
-		o.shutters = ({ rgb(62, 92, 90), rgb(112, 58, 42), rgb(84, 88, 58), rgb(70, 74, 96) })[b.rng:NextInteger(1, 4)]
+		o.shutters = ({ rgb(62, 92, 90), rgb(112, 58, 42), rgb(84, 88, 58), rgb(70, 74, 96) })[b.rng:NextInteger(1, 4)]:Lerp(rgb(74, 66, 56), 0.4)
+		o.fallen = "Adobe"
 		o.door = o.shutters
 		local base = b:at(x, z, yaw)
 		b:house(base, name, o)
@@ -101,6 +102,9 @@ return function()
 
 	-- Paper flags left over from a festival nobody finished
 	local paper = { rgb(150, 66, 58), rgb(176, 138, 66), rgb(72, 112, 108), rgb(158, 150, 134), rgb(118, 74, 104) }
+	for i, c in paper do -- a summer of sun has been at them
+		paper[i] = c:Lerp(rgb(112, 100, 82), 0.42)
+	end
 	local function string(x0, z0, x1, z1)
 		local a, c = b:at(x0, z0), b:at(x1, z1)
 		for _, foot in { a, c } do
@@ -156,6 +160,7 @@ return function()
 		roofColor = rgb(132, 70, 48), roofMat = M.ClayRoofTiles, floor = rgb(120, 104, 84), floorMat = M.Pavement,
 		front = { doors = { 0 } }, left = { windows = { -10, 0, 10 } }, right = { doors = { 12 }, windows = { -10, 0 } },
 		corner = white, cornerMat = M.Plaster, inside = rgb(172, 158, 132), plinth = rgb(118, 106, 92), door = rgb(82, 54, 38), glass = rgb(126, 92, 58),
+		fallen = "Adobe", rags = false, homely = false,
 	})
 	for s = -1, 1, 2 do -- a stone surround, steps and buttresses
 		b:part(S, Vector3.new(1.6, 11.6, 1.4), church * CFrame.new(s * 4.7, 5.8, -20.4), rgb(150, 136, 114), M.Sandstone)
@@ -262,14 +267,20 @@ return function()
 	b:fence({ { -61, 53 }, { -61, 40 }, { -109, 40 }, { -109, 80 }, { -61, 80 }, { -61, 67 } }, 5, WOOD)
 	local pen = b:cf(-85, b:y(-85, 60) + 3, 60)
 	b:prop("CorralArea", Vector3.new(48, 8, 40), pen, WOOD, M.Wood, { Transparency = 1, CanCollide = false, CanQuery = false, CastShadow = false })
-	b:part(S, Vector3.new(9, 2.4, 3), b:at(-98, 72) * CFrame.new(0, 1, 0), WOOD, M.WoodPlanks)
+	local feed, worn = b:at(-98, 72) * CFrame.new(0, 1, 0), rgb(122, 108, 90) -- a feeding trough with the last of the straw
+	for s = -1, 1, 2 do
+		b:part(S, Vector3.new(9, 2.4, 0.3), feed * CFrame.new(0, 0, s * 1.35), worn:Lerp(rgb(30, 24, 18), 0.15), M.Wood)
+		b:part(S, Vector3.new(0.3, 2.3, 2.38), feed * CFrame.new(s * 4.35, -0.05, 0), worn:Lerp(rgb(30, 24, 18), 0.35), M.Wood)
+		b:part(S, Vector3.new(9.5, 0.3, 0.55), feed * CFrame.new(0, 1.3, s * 1.42) * deg(0, s * 0.8), worn:Lerp(rgb(30, 24, 18), 0.45), M.Wood, { CanCollide = false })
+	end
+	b:part(S, Vector3.new(8.36, 0.4, 2.36), feed * CFrame.new(0, 0.1, 0), rgb(98, 82, 50), M.Grass)
 
 	-- Barn and ranch house
 	local barn = b:at(-112, -8, 90)
 	b:house(barn, "Barn", {
 		w = 34, d = 26, h = 14, wall = rgb(92, 70, 52), mat = M.WoodPlanks, roof = "gable", rise = 9, roofColor = rgb(104, 82, 66), roofMat = M.CorrodedMetal,
 		floor = rgb(104, 84, 60), floorMat = M.Ground, front = { doors = { 0 } }, back = { doors = { -8 } }, left = { doors = { 4 } }, right = { windows = { 0 } },
-		skin = "boards", trim = rgb(128, 116, 100), door = rgb(96, 62, 48),
+		skin = "boards", trim = rgb(104, 94, 80), door = rgb(82, 58, 46), rags = false, homely = false,
 	})
 	b:lantern(barn * CFrame.new(5.4, 9, -14), 20)
 	for i, at in { { -11, -7 }, { -11, -1 }, { 11, 7 }, { 5, 8 }, { 11, 1 } } do
@@ -310,11 +321,11 @@ return function()
 	end)
 	b:scatter(38, 4, 0.75, 1.35, function(x, z, s)
 		local foot = b:at(x, z, b.rng:NextNumber(0, 360), -0.5)
-		b:model("Saguaro", foot * deg(b.rng:NextNumber(-3, 3)), 15 * s, { collide = false })
+		b:model("Saguaro", foot * deg(b.rng:NextNumber(-3, 3)), 15 * s, { collide = false, tint = rgb(196, 172, 146) })
 		b:block(Vector3.new(12, 2.2 * s, 2.2 * s), foot * CFrame.new(0, 6, 0) * deg(0, 0, 90), Enum.PartType.Cylinder)
 	end)
 	b:scatter(70, 2.5, 0.7, 1.4, function(x, z, s)
-		b:model(b.rng:NextInteger(1, 2) == 1 and "AgaveA" or "AgaveB", b:at(x, z, b.rng:NextNumber(0, 360), -0.2), 2.9 * s, { collide = false })
+		b:model(b.rng:NextInteger(1, 2) == 1 and "AgaveA" or "AgaveB", b:at(x, z, b.rng:NextNumber(0, 360), -0.2), 2.9 * s, { collide = false, tint = rgb(176, 160, 124) })
 	end)
 	b:scatter(150, 1.4, 0.6, 1.3, function(x, z, s)
 		b:model("DryGrass", b:at(x, z, b.rng:NextNumber(0, 360), -0.25), 2.1 * s, { collide = false })
@@ -338,14 +349,5 @@ return function()
 		{ -40, -84 }, { 40, -74 }, { 10, -128 }, { -118, 2 }, { 22, 100 }, { 104, 30 }, { 120, 70 }, { -30, 80 }, { -130, 90 }, { 70, -10 }, { 116, -64 }, { -80, -40 }, { 20, 60 }, { -55, -30 },
 	})
 	b:spread("Goats", { { -30, 20 }, { 30, 30 }, { 70, 110 }, { -20, 110 }, { 60, 60 }, { -125, 40 }, { 20, -20 }, { 120, 10 } })
-	b:cameras({
-		{ 150, 46, 120, 0, 0, -40 },
-		{ 120, 30, 70, 0, 6, -60 },
-		{ -48, 4, 60, -80, 1, 62 },
-		{ -62, 3, 60, -90, 1.5, 62 },
-		{ 14, 5.2, 30, 8, 5, -40 },
-		{ 10, 5.2, 0, 6, 5, -40 },
-	})
-	b:point(b.cutscene, "Monster", 7, -13)
 	return b:finish(16, 134, -120, -122)
 end

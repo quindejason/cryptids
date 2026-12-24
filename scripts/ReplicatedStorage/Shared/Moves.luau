@@ -222,6 +222,7 @@ Moves.Yeti = {
 	},
 	Poses = {
 		Still = { Waist = { -6, 0, 0 }, Head = { -8, 0, 9 }, Jaw = { 0, 0, 0 } },
+		Buried = { Jaw = { 0, 0, 0 }, Hips = { -24, 0, 0 }, Waist = { -58, 0, 0 }, Head = { 6, 0, 0 }, LeftShoulder = { 74, 0, -16 }, RightShoulder = { 74, 0, -16 }, LeftElbow = { 74, 0, 0 }, RightElbow = { 74, 0, 0 } }, -- folded up under the snow
 		Loom = { Jaw = { 0.3, 0, 0 }, Hips = { -5, 0, 0 }, Waist = { -14, -6, 0 }, Head = { -10, 0, 9 }, Shift = { 0, -0.03, 0 }, LeftShoulder = { 26, 0, -2 }, RightShoulder = { 42, 0, -6 }, LeftElbow = { 36, 0, 0 }, RightElbow = { 28, 0, 0 }, LeftHand = { 0, 1, 0 }, RightHand = { 0, 1, 0 } },
 		Lunge = { Jaw = { 1, 0, 0 }, Hips = { -10, 0, 0 }, Waist = { -16, 0, 0 }, Head = { 0, 0, 10 }, LeftShoulder = { 82, 0, 24 }, RightShoulder = { 74, 0, 24 }, LeftElbow = { 24, 0, 0 }, RightElbow = { 30, 0, 0 }, LeftWrist = { 24, 0, 0 }, RightWrist = { 24, 0, 0 }, LeftHand = { 0, 0.8, 0 }, RightHand = { 0, 0.8, 0 } },
 	},

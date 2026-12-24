@@ -181,6 +181,7 @@ local Eyes = {
 	Chupacabra = { Vector3.new(-0.31, -0.205, -1.19), Vector3.new(0.29, -0.205, -1.19), "Skull" },
 	Bigfoot = { Vector3.new(-0.36, 0.128, -0.5), Vector3.new(0.295, 0.128, -0.5) },
 	Yeti = { Vector3.new(-0.21, 0.366, -0.62), Vector3.new(0.18, 0.366, -0.62) },
+	Mothman = { Vector3.new(-0.72, 0.06, -0.93), Vector3.new(0.69, 0.08, -0.96) },
 }
 function Make.eyes(body, id)
 	local set = Eyes[id]

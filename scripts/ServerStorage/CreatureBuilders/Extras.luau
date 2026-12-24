@@ -378,4 +378,59 @@ function Extras.spine(rig, o)
 	end
 end
 
+-- The dried belly of a starved body: a sunken tube of dark skin from inside the ribs down into the
+-- pelvis, so nobody can look through the waist. Bends with it, like the backbone does.
+-- o = { middle = Vector3 (of its lower end), top (its height), low, waist, high = { half width, half depth }, color }
+function Extras.gut(rig, o)
+	clear(rig, "Gut")
+	local mesh = AssetService:CreateEditableMesh()
+	local root, k = rig.HumanoidRootPart.CFrame, rig:GetScale()
+	local low = mesh:AddBone({ Virtual = false, Name = "LowerTorso", CFrame = CFrame.new(root:PointToObjectSpace(rig.LowerTorso.Root.Attachment1.WorldPosition)) })
+	local up = mesh:AddBone({ Virtual = false, Name = "UpperTorso", CFrame = CFrame.new(root:PointToObjectSpace(rig.UpperTorso.Waist.Attachment1.WorldPosition)), ParentId = low })
+	local ROWS, SIDES = 18, 48
+	local grid, normals, uvs, shades = {}, {}, {}, {}
+	local function at(t, a)
+		local half = t < 0.45 and { o.low, o.waist, smooth(0, 0.45, t) } or { o.waist, o.high, smooth(0.45, 1, t) }
+		local w = half[1][1] + (half[2][1] - half[1][1]) * half[3]
+		local d = half[1][2] + (half[2][2] - half[1][2]) * half[3]
+		-- folds that run up and down and are pulled together at the waist
+		local fold = 1 + 0.045 * math.sin(a * 11 + 2.2 * math.sin(t * 5)) + 0.03 * math.sin(a * 23 - t * 7)
+		return (o.middle + V3(math.cos(a) * w * fold, o.top * t, math.sin(a) * d * fold)) * k
+	end
+	for r = 0, ROWS do
+		grid[r], normals[r], uvs[r] = {}, {}, {}
+		local t = r / ROWS
+		local shade = 0.35 + 0.65 * math.sin(math.pi * math.clamp(t, 0.02, 0.98)) ^ 0.7 -- dark where it goes into the body
+		shades[r] = mesh:AddColor(Color3.new(shade, shade, shade), 1)
+		for q = 0, SIDES do
+			local a = q / SIDES * 2 * math.pi
+			local id = mesh:AddVertex(at(t, a))
+			mesh:SetVertexBones(id, { low, up })
+			mesh:SetVertexBoneWeights(id, { 1 - smooth(0.15, 0.85, t), smooth(0.15, 0.85, t) })
+			grid[r][q] = id
+			local n = (at(t, a + 0.02) - at(t, a - 0.02)):Cross(at(t + 0.01, a) - at(t - 0.01, a))
+			normals[r][q] = mesh:AddNormal(-n.Unit)
+			uvs[r][q] = mesh:AddUV(Vector2.new(q / SIDES * 3, 1 - t))
+		end
+	end
+	for r = 0, ROWS - 1 do
+		for q = 0, SIDES - 1 do
+			for _, c in { { { r, q }, { r + 1, q }, { r + 1, q + 1 } }, { { r, q }, { r + 1, q + 1 }, { r, q + 1 } } } do
+				local f = mesh:AddTriangle(grid[c[1][1]][c[1][2]], grid[c[2][1]][c[2][2]], grid[c[3][1]][c[3][2]])
+				mesh:SetFaceNormals(f, { normals[c[1][1]][c[1][2]], normals[c[2][1]][c[2][2]], normals[c[3][1]][c[3][2]] })
+				mesh:SetFaceUVs(f, { uvs[c[1][1]][c[1][2]], uvs[c[2][1]][c[2][2]], uvs[c[3][1]][c[3][2]] })
+				mesh:SetFaceColors(f, { shades[c[1][1]], shades[c[2][1]], shades[c[3][1]] })
+			end
+		end
+	end
+	local part = attach(rig, mesh, "Gut", rig.LowerTorso, o.preview)
+	part.DoubleSided = true
+	part.Material = Enum.Material.Leather
+	part.Color = o.color
+	if not o.preview then
+		mesh:Destroy()
+	end
+	return part
+end
+
 return Extras

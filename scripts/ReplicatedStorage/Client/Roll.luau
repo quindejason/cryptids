@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local View = require(script.Parent.View)
 local Bodies = require(script.Parent.Bodies)
 local Eyes = require(script.Parent.Eyes)
+local Glint = require(script.Parent.Glint)
 local Sounds = require(script.Parent.Sounds)
 local State, Config = View.State, View.Config
 
@@ -44,10 +45,14 @@ local function raise()
 		s.cast[id] = body
 		Bodies.extra[body] = true
 	end
-	-- One hard light from straight above: a shape, two eyes, and no face.
-	s.face = View.make("SpotLight", { Face = Enum.NormalId.Bottom, Angle = 80, Color = Color3.fromRGB(236, 226, 196), Range = 11, Brightness = 0, Shadows = false }, View.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one * 0.2 }, hall))
-	-- A second, softer one behind the head, for screens that skip the hard light.
-	s.halo = View.make("PointLight", { Color = Color3.fromRGB(255, 150, 110), Range = 9, Brightness = 0, Shadows = false }, s.face.Parent)
+	local function lamp(class, props)
+		props.Brightness, props.Shadows = 0, false
+		return View.make(class, props, View.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one * 0.2 }, hall))
+	end
+	-- One hard light from below and beside you: teeth and eyes, and everything else stays black.
+	s.face = lamp("SpotLight", { Face = Enum.NormalId.Front, Angle = 70, Color = Color3.fromRGB(255, 232, 204), Range = 8 })
+	-- A second one behind the head, which draws its outline.
+	s.halo = lamp("PointLight", { Color = Color3.fromRGB(255, 150, 110), Range = 9 })
 	return s
 end
 
@@ -88,94 +93,145 @@ local function park(s)
 	end
 end
 
+-- How its face is brought to yours, whatever size it is. rush, near: how far the middle of its
+-- head stays from your eyes when it comes at you, and when it comes closer still. lift: how much
+-- higher than your eyes. look: how far above you it has to look for you to see its eyes.
+-- shine: how much its eyes throw back in the light (the Mothman's are red enough).
+local Face = {
+	Chupacabra = { rush = 4.6, near = 2.8, lift = 0.3, look = 12, shine = 1 },
+	Mothman = { rush = 5.8, near = 4.2, lift = -0.1, look = 0.6, shine = 0 },
+	Bigfoot = { rush = 4.6, near = 3, lift = 0, look = 0, shine = 1 },
+	Yeti = { rush = 4.6, near = 3, lift = 0, look = 0, shine = 1 },
+}
+
 local function stand(s, body, z)
 	local hum, root = body:FindFirstChildOfClass("Humanoid"), body.PrimaryPart
 	local up = hum.HipHeight + root.Size.Y / 2
+	-- One that crouches stays far enough back for its face to be in the picture.
+	local eye = s.origin:PointToObjectSpace(s.eye.Position)
+	local low = eye.Y - up - (body.Head.Position.Y - body:GetPivot().Position.Y)
+	z = math.min(z, eye.Z - 3.1 * math.max(0, low))
 	body:PivotTo(s.origin * CFrame.new(0, up, z) * CFrame.Angles(0, math.pi, 0))
+	body:SetAttribute("LookAt", s.eye.Position + Vector3.new(0, Face[body.Name].look, 0))
 end
 
--- What it sounds like when each one walks up behind you.
-local Feet = { Chupacabra = { "StepClaw", 1, 1 }, Mothman = { "Flap", 0.8, 0.8 }, Bigfoot = { "StepHeavy", 1, 0.8 }, Yeti = { "StepHeavy", 1, 0.72 } }
+-- What each one sounds like. The takes are the ones that small speakers can play too.
+-- again: what it says when it comes closer still (nothing: the first roar goes on).
+-- walk: how it comes up behind you in the dark: { seconds after the last lamp, sound,
+-- loudness, speed, studs away, side }.
+local Voice = {
+	Chupacabra = { roar = 1, again = { "ChupacabraAttack", 1 }, breath = 0.95, walk = {
+		{ 0.30, "StepClaw", 0.7, 1.05, 12, -1.6 }, { 0.39, "StepClaw", 0.6, 0.95, 11, -0.4 },
+		{ 0.62, "StepClaw", 0.9, 1, 8, 1.2 }, { 0.71, "StepClaw", 0.8, 0.92, 7, 0.2 },
+		{ 0.95, "StepClaw", 1.2, 0.96, 4, -1.2 }, { 1.05, "StepClaw", 1.3, 0.88, 3, 0.4 },
+	} },
+	Mothman = { roar = 2, again = { "MothmanAttack", 2 }, breath = 0.84, walk = {
+		{ 0.34, "RollFlap", 0.8, 0.9, 13, -2 }, { 0.74, "RollFlap", 0.95, 0.8, 7, 1.4 },
+		{ 1.07, "RollTread", 0.5, 1.15, 3.5, 0 }, { 1.07, "StepClaw", 1, 0.8, 3.5, 0 },
+	} },
+	Bigfoot = { roar = 1, breath = 0.66, walk = {
+		{ 0.30, "RollTread", 0.7, 0.85, 12, -1.4 }, { 0.69, "RollTread", 0.75, 0.82, 8, 1.4 }, { 1.08, "RollTread", 0.8, 0.78, 4, -0.8 },
+		{ 0.30, "Slam", 0.45, 0.9, 12, -1.4 }, { 0.69, "Slam", 0.5, 0.86, 8, 1.4 }, { 1.08, "Slam", 0.55, 0.82, 4, -0.8 },
+	} },
+	Yeti = { roar = 2, again = { "YetiRoar", 1 }, breath = 0.6, walk = {
+		{ 0.30, "RollTread", 0.7, 0.74, 12, 1.4 }, { 0.69, "RollTread", 0.75, 0.72, 8, -1.4 }, { 1.08, "RollTread", 0.8, 0.7, 4, 0.8 },
+		{ 0.32, "StepSnow", 0.7, 0.8, 12, 1.4 }, { 0.71, "StepSnow", 0.75, 0.78, 8, -1.4 }, { 1.10, "StepSnow", 0.8, 0.76, 4, 0.8 },
+	} },
+}
 
--- The sounds, each at its own moment. One thing speaks at a time, every hit lands on
+-- The sounds. One thing speaks at a time, the loudest moment of each falls exactly on
 -- its picture, and it is truly silent just before the face.
 local function cues(s, id)
-	local list = {}
+	local list, voice = {}, Voice[id]
 	local function at(t, fn)
 		table.insert(list, { t, fn })
+	end
+	-- The loudest moment of a sound falls on t; it may start o.lead seconds earlier.
+	local function on(t, name, volume, o)
+		o = o or {}
+		o.lead = o.lead or 0.04
+		at(t - o.lead, function()
+			Sounds.hit(name, volume, o)
+		end)
 	end
 	local function behind(distance, side)
 		return s.origin:PointToWorldSpace(Vector3.new(side, 1.5, 2.6 + distance))
 	end
+	-- A switch as big as a door: the snap, the body and the floor under it.
+	local function clunk(t, where, power, speed)
+		on(t, "Breaker", 0.7 + 0.3 * power, { speed = speed, at = where, range = 200 })
+		on(t, "Slam", 0.8 * power, { take = 1, speed = speed * 1.15, at = where, range = 200 })
+		on(t, "Boom", 0.6 * power, { speed = speed * 1.1 })
+	end
 	at(0, function()
-		Sounds.play("Riser", 0.5, 1, 17.8 - DARK + 0.02)
-		Sounds.play("Whisper", 0.35)
+		Sounds.play("Riser", 0.4, 1, 17.8 - DARK)
+		Sounds.play("StepWood", 0.35, 1.1)
 	end)
-	for i, t in { 0.25, 0.72, 1.18 } do
-		at(t, function()
-			Sounds.play("StepWood", 0.3, i % 2 == 0 and 1.15 or 1.25)
-		end)
+	on(1.24, "Whisper", 0.26, { take = 5, lead = 0.9 })
+	for i, t in { 0.5, 1 } do -- when the camera is at its lowest, a foot comes down
+		on(t, "StepWood", 0.42 - i * 0.06, { speed = 1.1 + i * 0.05 })
 	end
-	local voice
+	local growl
 	for i, t in BLINKS do
-		at(t, function()
-			local dying, body = s.lamps[8 - i], s.cast[s.order[i]]
-			Sounds.hit("Breaker", 0.9, { at = dying.bulb, range = 200, speed = 1 - i * 0.05 })
-			Sounds.hit("Boom", 0.16 + i * 0.07, { speed = 1.2 - i * 0.06 })
-			Sounds.fade(voice, 0.12)
-			voice = body and Sounds.hit(s.order[i] .. "Idle", 0.45 + i * 0.09, { lead = 0.14, at = body.PrimaryPart, range = 170 })
+		clunk(t, s.lamps[8 - i].bulb, 0.5 + i * 0.07, 1 - i * 0.04)
+		at(t, function() -- the light is back 0.08 later, with somebody in it
+			local body = s.cast[s.order[i]]
+			Sounds.fade(growl, 0.12)
+			growl = body and Sounds.hit(s.order[i] .. "Idle", 0.76, { lead = 0.14, at = body.PrimaryPart, range = 170 }) -- nearer each time, so louder
 		end)
 	end
-	at(DARK, function()
-		Sounds.cut()
-		Sounds.hit("Switch", 0.5, { speed = 0.7 })
+	at(DARK - 0.05, Sounds.cut)
+	clunk(DARK, s.lamps[1].bulb, 1, 0.66)
+	for _, w in voice.walk do
+		on(DARK + w[1], w[2], w[3], { take = 1, speed = w[4], at = behind(w[5], w[6]), range = 45, lead = 0.12 })
+	end
+	on(ALONE, "Switch", 0.9, { take = 1, at = s.lamps[1].bulb, range = 60, speed = 0.8 })
+	on(ALONE + 0.4, "RollStatic", 0.3, { at = s.lamps[1].bulb, range = 60, lead = 0.06 })
+	at(ALONE + 0.38, function()
+		growl = Sounds.hit("BreathOut", 0.7, { take = 1, speed = voice.breath, lead = 0.36, at = behind(2.5, 1.6), range = 30 })
 	end)
-	-- Something walks up in the dark, and stops when the lamp comes back.
-	local feet = Feet[id]
-	for i, t in { 0.42, 0.72, 0.99 } do
-		at(DARK + t, function()
-			Sounds.hit(feet[1], feet[2] * (0.5 + i * 0.2), { speed = feet[3], at = behind(15 - i * 3.6, i % 2 == 0 and 1.4 or -1.4), range = 45 })
+	on(TURN + 0.03, "StepWood", 0.3, { speed = 0.92 })
+	at(TURN, function() -- it knows that you know
+		Sounds.fade(growl, 0.12)
+		Sounds.hit(id .. "Idle", 0.9, { lead = 0.26, speed = 0.85, at = behind(4, 0), range = 60 })
+	end)
+	at(FACE - 0.42, Sounds.cut)
+	-- One hit: the snap, the body and the weight on the same frame, and its voice on top.
+	on(FACE, "Breaker", 0.8, { speed = 0.55 })
+	on(FACE, "Slam", 1.1, { take = 1, speed = 0.8 })
+	on(FACE, "BigHit", 1.1, { lead = 0.05 })
+	at(FACE - 0.02, function()
+		growl = Sounds.hit(id .. "Roar", 1.5, { take = voice.roar, lead = 0.15 })
+	end)
+	if voice.again then -- it comes closer still
+		at(FACE + 0.42, function()
+			Sounds.fade(growl, 0.2)
+			Sounds.hit(voice.again[1], 1.5, { take = voice.again[2], lead = 0.2 })
 		end)
 	end
-	at(ALONE, function()
-		Sounds.hit("Switch", 0.8, { at = s.lamps[1].bulb, range = 60, speed = 0.8 })
-	end)
-	at(ALONE + 0.4, function()
-		s.breath = Sounds.hit("BreathOut", 0.55, { take = 1, speed = 0.72, lead = 0.3, at = behind(2.5, 1.6), range = 30 })
-	end)
-	at(TURN, function()
-		Sounds.fade(s.breath, 0.2)
-		Sounds.hit("FloorCreak", 0.6, { at = behind(2.5, 0), range = 40, speed = 0.85 })
-	end)
-	at(FACE - 0.3, Sounds.cut)
-	at(FACE, function()
-		Sounds.hit("BigHit", 0.75)
-		Sounds.hit(id .. "Roar", 1.35, { lead = 0.17 })
-		Sounds.hit("Shock", 0.4)
-		Sounds.hit("HorrorHit", 0.35, { take = 1 })
-		Sounds.hit("Screech", 0.32, { take = 1, lead = 0.1 })
-	end)
-	at(FACE + 0.6, function()
-		Sounds.hit(id .. "Attack", 0.9, { lead = 0.12 })
-	end)
-	at(Roll.Cut, function()
+	at(Roll.Cut - 0.1, function()
 		Sounds.cut()
-		Sounds.hit("Flesh", 1, { speed = 0.8 })
-		Sounds.hit("BigHit", 0.8, { speed = 0.75 })
+		Sounds.hit("RollFlap", 0.9, { speed = 1.25, lead = 0.1 })
 	end)
-	at(Roll.File, function()
-		Sounds.play("PaperSlap", 0.8, 1)
+	on(Roll.Cut, "Flesh", 1.2, { speed = 0.8 })
+	on(Roll.Cut, "Slam", 0.7, { take = 1, speed = 0.7 })
+	on(Roll.Cut, "BigHit", 0.5, { speed = 0.75 })
+	-- The file and the stamp take a moment to come down on the table.
+	on(Roll.File + 0.13, "PaperSlap", 0.65)
+	on(Roll.File + 0.13, "Boom", 0.3, { speed = 1.2 })
+	on(Roll.Stamp + 0.1, "Stamp", 0.9)
+	on(Roll.Stamp + 0.1, "Boom", 0.7, { speed = 0.8 })
+	at(Roll.Stamp + 0.7, function() -- from a long way off, out where you are going
+		Sounds.hit(id .. "Roar", 0.9, { take = voice.roar, speed = 0.74, lead = 0.6, at = s.eye:PointToWorldSpace(Vector3.new(14, 0, -40)), range = 130 })
 	end)
-	at(Roll.Stamp, function()
-		Sounds.play("Stamp", 1, 1)
-		Sounds.hit("Boom", 0.75, { speed = 0.8 })
-	end)
-	at(Roll.Stamp + 0.75, function()
-		Sounds.play(id .. "Roar", 0.28, 0.72) -- from a long way off, out where you are going
+	table.sort(list, function(a, b)
+		return a[1] < b[1]
 	end)
 	return list
 end
 
+-- A bulb that has just died, or only flickers, still glows like an ember.
+local LIT, EMBER, OUT = Color3.fromRGB(255, 232, 186), Color3.fromRGB(112, 46, 14), Color3.fromRGB(46, 38, 30)
 local function light(l, power, swing)
 	local on = power > 0.02
 	l.cone.Brightness, l.glow.Brightness = l.bright[1] * power, l.bright[2] * power
@@ -183,8 +239,8 @@ local function light(l, power, swing)
 		l.on = on
 		l.cone.Enabled, l.glow.Enabled = on, on
 		l.bulb.Material = on and Enum.Material.Neon or Enum.Material.Glass
-		l.bulb.Color = on and Color3.fromRGB(255, 232, 186) or Color3.fromRGB(46, 38, 30)
 	end
+	l.bulb.Color = power > 0.2 and LIT or on and EMBER or OUT
 	l.model:PivotTo(l.rest * CFrame.Angles(math.sin(os.clock() * 2.1 + l.rest.Z) * swing, 0, math.cos(os.clock() * 1.7 + l.rest.Z) * swing * 1.4))
 end
 
@@ -219,27 +275,35 @@ local function people(s, t, id)
 				stand(s, body, s.lamps[7 - show].rest.Position.Z - s.origin.Z + 2.8) -- in front of the lamp: a shape and two eyes
 			end
 		end
+		for i, other in s.cast do
+			Glint.set(other, show > 0 and s.order[show] == i and t - BLINKS[show] > 0.08 and 0.85 or 0)
+		end
 		s.face.Brightness, s.halo.Brightness = 0, 0
 	elseif t < Roll.Cut and chosen then
 		-- Right behind you. Its face is brought to yours, whatever size it is.
 		chosen:SetAttribute("Pose", t > FACE - 0.05 and "Lunge" or "Loom")
-		local eye = s.eye.Position
-		local rush = smooth((t - FACE) / 0.16)
-		local gap = 5.8 - 2.2 * rush - 2 * smooth((t - FACE - 0.36) / 0.34)
+		local eye, face = s.eye.Position, Face[id]
+		local gap = 6.6 + (face.rush - 6.6) * smooth((t - FACE) / 0.16) + (face.near - face.rush) * smooth((t - FACE - 0.36) / 0.34)
+		chosen:SetAttribute("LookAt", eye + Vector3.new(0, face.look, 0))
 		local shiver = t > FACE and Vector3.new(rng:NextNumber(-1, 1), rng:NextNumber(-1, 1), 0) * 0.05 or Vector3.zero
 		local head = chosen:FindFirstChild("Head")
 		local pivot = chosen:GetPivot()
 		local offset = pivot:PointToObjectSpace(head.Position)
-		-- A long snout would hide its eyes, so that one comes in low.
-		local wanted = eye + Vector3.new(0, id == "Chupacabra" and -0.3 or 0.1, gap) + shiver
+		local wanted = eye + Vector3.new(0, face.lift, gap) + shiver
 		local turned = CFrame.lookAt(Vector3.zero, Vector3.new(0, 0, -1))
 		chosen:PivotTo(CFrame.new(wanted - turned:VectorToWorldSpace(offset)) * turned)
-		s.face.Parent.Position = eye + Vector3.new(0.2, 4.2, gap + 1.5)
+		s.face.Parent.CFrame = CFrame.lookAt(eye + Vector3.new(1.5, -1.1, 0.2), wanted)
+		s.halo.Parent.Position = eye + Vector3.new(0.2, 4.2, gap + 1.5)
 		s.face.Brightness, s.halo.Brightness = t > FACE and 5 or 0, t > FACE and 0.9 or 0
+		-- Two eyes in the dark first, while you are still turning.
+		Glint.set(chosen, t > FACE and face.shine or t > FACE - 0.28 and 1 or 0)
 		s.shown = -1
 	elseif s.shown ~= 0 then
 		s.shown = 0
 		park(s)
+		if chosen then
+			Glint.set(chosen, 0)
+		end
 		s.face.Brightness, s.halo.Brightness = 0, 0
 	end
 end
@@ -255,7 +319,7 @@ function Eyes.direct(camera)
 	local back = smooth((t - 2.2) / 3.4)
 	local step = (1 - walk) * walk * 4
 	local z = 6 - 5 * walk + 1.6 * back
-	local bob = still and 0 or math.abs(math.sin(t * 6.6)) * 0.16 * step
+	local bob = still and 0 or math.abs(math.sin(t * 2 * math.pi)) * 0.16 * step
 	local eye = s.origin * CFrame.new(0, 5.4 + bob, z)
 	s.eye = eye
 	local n = still and 0 or 1
@@ -311,18 +375,17 @@ local function setHouse(p)
 		end
 	end
 end
-local dipAt = 0
+local dipped, dipAt = 0, 0
 local function outage(t)
 	if not house then
 		wire()
 	end
 	if t < Roll.PickedAt then
 		if os.clock() > dipAt then
-			dipAt = os.clock() + rng:NextNumber(0.42, 0.8)
-			Sounds.play("Static", 0.18)
+			dipped, dipAt = os.clock(), os.clock() + rng:NextNumber(0.42, 0.8)
+			Sounds.hit("RollStatic", 0.3)
 		end
-		local left = dipAt - os.clock()
-		setHouse(left < 0.12 and 0.25 or 1 - 0.18 * t / Roll.PickedAt)
+		setHouse(os.clock() - dipped < 0.12 and 0.25 or 1 - 0.18 * t / Roll.PickedAt)
 	else
 		setHouse(0)
 	end
@@ -356,13 +419,20 @@ function Roll.step()
 			Eyes.shake = 1.1
 		end
 		if t < DARK then
-			Sounds.loop("RollBuzz", 0.35, { name = "BulbBuzz", story = true, rate = 12 })
-			Sounds.loop("RollDread", 0.08 + 0.34 * t / DARK, { name = "Dread", story = true, rate = 12 })
-		elseif t > ALONE and t < FACE - 0.4 then
-			Sounds.loop("RollBuzz2", 0.16, { name = "BulbBuzz", story = true, rate = 9 })
+			-- With every lamp that dies, the buzzing stops for a moment and comes back weaker.
+			local n = blinkAt(t)
+			local dip = n > 0 and t - BLINKS[n] < 0.1
+			Sounds.loop("RollBuzz", dip and 0.004 or 0.62 - 0.06 * n, { name = "BulbBuzz", story = true, rate = 30 })
+			Sounds.loop("RollDread", 0.25 + 0.85 * t / DARK, { name = "Dread", story = true, rate = 20 })
+		elseif t > ALONE and t < FACE - 0.42 then
+			Sounds.loop("RollBuzz2", 0.42, { name = "BulbBuzz", story = true, rate = 20 })
 		end
-		if t > DARK + 0.3 and t < TURN then
-			Sounds.loop("RollHeart", 0.1 + 0.3 * (t - DARK) / (TURN - DARK), { name = "Heartbeat", story = true, rate = 8, speed = 1.15 })
+		if t > DARK + 0.12 and t < TURN then
+			local k = (t - DARK) / (TURN - DARK)
+			Sounds.loop("RollHeart", 0.3 + 0.3 * k, { name = "Heartbeat", story = true, rate = 14, speed = 1.05 + 0.35 * k })
+		end
+		if t > Roll.Stamp + 0.4 then
+			Sounds.muffle = 0.8 -- far away and behind walls
 		end
 	else
 		if stage then
@@ -375,9 +445,9 @@ function Roll.step()
 	end
 end
 
--- Have the corridor's textures ready before anyone needs them.
+-- Have the corridor and everybody in it ready before anyone needs them.
 task.spawn(function()
-	ContentProvider:PreloadAsync({ ReplicatedStorage:WaitForChild("RollHall", 30) })
+	ContentProvider:PreloadAsync({ ReplicatedStorage:WaitForChild("RollHall", 30), ReplicatedStorage:WaitForChild("Cryptids", 30) })
 end)
 
 return Roll

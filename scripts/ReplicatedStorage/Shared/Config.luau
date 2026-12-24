@@ -71,7 +71,7 @@ Config.Cryptids = {
 		Case = "A drought, and something is draining the herd.",
 		Win = "The sun came up over the ranch. The village lived.",
 		Lose = "By morning, the well was dry and the ranch was silent.",
-		Film = 20,
+		Film = 22.2,
 	},
 	Mothman = {
 		Name = "Mothman",
@@ -87,7 +87,7 @@ Config.Cryptids = {
 		Case = "The bridge is going to fall, and nobody will listen.",
 		Win = "The bridge fell at midnight. There was no one on it.",
 		Lose = "The bridge fell at midnight.",
-		Film = 20,
+		Film = 17.8,
 	},
 	Bigfoot = {
 		Name = "Bigfoot",
@@ -103,7 +103,7 @@ Config.Cryptids = {
 		Case = "A landslide has cut the camp off from the world.",
 		Win = "The road opened at dawn. Nobody ever went back for the tools.",
 		Lose = "The road crew found the camp empty in the spring.",
-		Film = 20,
+		Film = 18.4,
 	},
 	Yeti = {
 		Name = "Yeti",
@@ -119,7 +119,7 @@ Config.Cryptids = {
 		Case = "A blizzard is burying the camp, and the fires are dying.",
 		Win = "The plane saw the light. They never flew that pass again.",
 		Lose = "The tents were found cut open from the inside.",
-		Film = 20,
+		Film = 18,
 	},
 }
 

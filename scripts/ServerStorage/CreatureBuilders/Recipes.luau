@@ -438,6 +438,7 @@ do
 	R.Yeti = {
 		extras = function(rig, Extras, preview)
 			Extras.spine(rig, { from = V3(0.05, -0.75, 0.75), to = V3(0.09, 0.95, 0.85), radius = 0.2, count = 6, preview = preview })
+			Extras.gut(rig, { middle = V3(0.07, -0.95, 0.46), top = 1.75, low = { 0.62, 0.48 }, waist = { 0.5, 0.36 }, high = { 0.9, 0.6 }, color = Color3.fromRGB(58, 55, 52), preview = preview })
 		end,
 		throat = { at = V3(0, 1.88, -0.10), size = V3(1.05, 1.25, 1.3), color = rgb(16, 15, 17) },
 		tones = { rgb(88, 88, 90), rgb(118, 119, 123), rgb(148, 151, 156), rgb(180, 185, 193) },

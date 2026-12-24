@@ -191,14 +191,14 @@ local function plate(into, corners, thick, cf, color, name, o)
 	local nf, nb = mesh:AddNormal(V3(0, 0, -1)), mesh:AddNormal(V3(0, 0, 1))
 	for i = 1, n do
 		local j = i % n + 1
-		mesh:SetFaceNormals(mesh:AddTriangle(front, rings[1][i], rings[1][j]), { nf, nf, nf })
-		mesh:SetFaceNormals(mesh:AddTriangle(back, rings[4][j], rings[4][i]), { nb, nb, nb })
+		mesh:SetFaceNormals(mesh:AddTriangle(front, rings[1][j], rings[1][i]), { nf, nf, nf })
+		mesh:SetFaceNormals(mesh:AddTriangle(back, rings[4][i], rings[4][j]), { nb, nb, nb })
 		local a, b = corners[i], corners[j]
 		local out = V3(b.Y - a.Y, a.X - b.X, 0)
 		out = out:Dot(V3(a.X, a.Y, 0)) < 0 and -out.Unit or out.Unit
 		for r = 1, 3 do
 			local normal = mesh:AddNormal((out + V3(0, 0, r == 1 and -1 or r == 3 and 1 or 0)).Unit)
-			for _, t in { { rings[r][i], rings[r + 1][i], rings[r + 1][j] }, { rings[r][i], rings[r + 1][j], rings[r][j] } } do
+			for _, t in { { rings[r][i], rings[r + 1][j], rings[r + 1][i] }, { rings[r][i], rings[r][j], rings[r + 1][j] } } do
 				mesh:SetFaceNormals(mesh:AddTriangle(t[1], t[2], t[3]), { normal, normal, normal })
 			end
 		end
@@ -361,14 +361,14 @@ function Make.MudPrint()
 	return m
 end
 
--- The same in snow, deeper.
+-- The same in snow: a foot pressed into a soft mound. The ground hides whatever is below it, so
+-- the print has to lie in snow that stands a little higher.
 function Make.SnowPrint()
-	local shape = pressed(2.7, 0.6, 0.12, 0.1, 0.07, 9)
-	local m = field("Footprint in snow", 4.4, 5.2, 44, 78, 0.5, function(x, z)
-		local edge = math.max(math.abs(x) / 2.2, math.abs(z) / 2.6)
-		return shape(x, z) + 0.05 - 0.5 * smooth(0.78, 1, edge)
+	local shape = pressed(2.7, 0.32, 0.12, 0.09, 0.06, 9)
+	return field("Footprint in snow", 8, 8.6, 54, 84, 0.55, function(x, z)
+		local r = math.sqrt((x / 3.7) ^ 2 + (z / 4) ^ 2) + 0.18 * math.noise(x * 0.5, z * 0.5, 4)
+		return shape(x, z) + 0.36 - 0.62 * smooth(0.36, 1, r)
 	end, rgb(206, 214, 226), M.Snow)
-	return m
 end
 
 -- A heap of snow that something could be lying under.

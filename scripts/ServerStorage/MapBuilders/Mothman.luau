@@ -1,6 +1,7 @@
 -- A made-up river town, West Virginia, 1966. The town is south of the river; the
 -- power station and the old bunkers are north of it, over the bridge.
 local B = require(script.Parent.BuildKit)
+local Grime = require(script.Parent.Grime)
 local M, rgb, deg = Enum.Material, Color3.fromRGB, B.deg
 
 return function()
@@ -26,6 +27,8 @@ return function()
 	end, function(x, z, y)
 		if river(x, z) < 27 then
 			return M.Mud
+		elseif math.abs(x) > 158 and math.abs(z - 15) < 15.5 then -- the hills came down over both ends of the road
+			return math.noise(x / 9, z / 9, 8) > 0.12 and M.Rock or math.noise(x / 14, z / 14, 2) > -0.1 and M.Ground or M.LeafyGrass
 		elseif math.abs(z - 15) < 15.5 and math.abs(z - 15) > 8.6 and math.abs(x) > 8 then
 			return M.Pavement
 		elseif math.abs(z - 15) < 9 or (math.abs(x) < 7 and z < 15 and z > -112) or B.lineDistance(x, z, 0, -112, 80, -122) < 6 or B.lineDistance(x, z, 0, -112, -80, -122) < 6 then
@@ -39,7 +42,7 @@ return function()
 	local S = b.scenery
 	local r = b.rng
 	local brick, cream, slate, green = rgb(98, 60, 48), rgb(150, 142, 122), rgb(84, 90, 98), rgb(72, 86, 74)
-	local paving = rgb(122, 120, 114)
+	local paving = rgb(100, 97, 90)
 
 	-- Pavements, kerbs and the painted line down Main Street
 	for _, s in { { -164, -8 }, { 8, 164 } } do
@@ -51,7 +54,7 @@ return function()
 	b:strip(-8, 26.6, 8, 26.6, 4.6, 0.42, paving, M.Pavement, 7)
 	for x = -156, 156, 12 do
 		if math.abs(x) > 9 and r:NextNumber() < 0.88 then
-			b:part(S, Vector3.new(6, 0.12, 0.4), b:at(x, 15) * CFrame.new(0, 0.03, 0), rgb(150, 132, 74), M.Concrete, { CanCollide = false, CanQuery = false, CastShadow = false })
+			b:part(S, Vector3.new(6, 0.12, 0.4), b:at(x, 15) * CFrame.new(0, 0.03, 0), rgb(122, 110, 78), M.Concrete, { CanCollide = false, CanQuery = false, CastShadow = false, Transparency = 0.35 })
 		end
 	end
 
@@ -66,9 +69,10 @@ return function()
 		o.back = o.back or { doors = { 6 } }
 		o.plinth, o.plinthMat = o.plinth or rgb(92, 90, 86), o.plinthMat or M.Concrete
 		o.inside = o.inside or rgb(134, 126, 108)
+		o.fallen = o.fallen or "Lath"
 		b:house(base, name, o)
 		if words then
-			b:part(S, Vector3.new(w + 0.4, 3.2, 0.7), base * CFrame.new(0, 11.8, -10.3), o.fascia or rgb(58, 54, 50), M.Wood)
+			B.smear(b:part(S, Vector3.new(w + 0.4, 3.2, 0.7), base * CFrame.new(0, 11.8, -10.3), (o.fascia or rgb(58, 54, 50)):Lerp(rgb(62, 54, 46), 0.45), M.Wood), { "Front" }, "Streak", 8, 3.6, x)
 			b:sign(base * CFrame.new(0, 11.8, -10.8), Vector3.new(math.min(w - 4, #words * 1.7), 2.4, 0.3), words, rgb(36, 33, 31), rgb(206, 190, 150))
 			b:part(S, Vector3.new(w + 1.2, 0.7, 1.6), base * CFrame.new(0, 13.7, -10.4), rgb(104, 98, 88), M.Concrete)
 		end
@@ -113,16 +117,18 @@ return function()
 	b:put(gas, "Drum", -6, 7, 40, 3.8)
 	shelves(gas, 8.6, 5, 90)
 	for i = -1, 1, 2 do
-		b:model("FuelPump", b:at(45 + i * 4, 3.6, 0) * CFrame.new(0, 0.4, 0), 6.4)
-		b:pole(S, b:at(45 + i * 12, 4.6) * CFrame.new(0, -0.5, 0), 0.4, 14.5, rgb(150, 146, 136), M.Metal)
+		b:model("FuelPump", b:at(45 + i * 4, 3.6, 0) * CFrame.new(0, 0.4, 0), 6.4, { tint = rgb(158, 138, 124) })
+		b:pole(S, b:at(45 + i * 12, 4.6) * CFrame.new(0, -0.5, 0), 0.4, 14.5, rgb(122, 114, 102), M.CorrodedMetal)
 	end
-	b:part(S, Vector3.new(30, 1.2, 12), b:at(45, 4) * CFrame.new(0, 14.4, 0), rgb(160, 154, 140), M.Metal)
-	b:part(S, Vector3.new(30.4, 0.5, 12.4), b:at(45, 4) * CFrame.new(0, 14.4, 0), rgb(134, 48, 40), M.Metal)
+	local canopy = b:part(S, Vector3.new(30, 1.2, 12), b:at(45, 4) * CFrame.new(0, 14.4, 0), rgb(128, 121, 106), M.Metal)
+	B.smear(canopy, { "Bottom" }, "Damp", 15, 12)
+	B.smear(canopy, { "Front", "Back", "Left", "Right" }, "Streak", 7, 1.5)
+	b:part(S, Vector3.new(30.4, 0.5, 12.4), b:at(45, 4) * CFrame.new(0, 14.4, 0), rgb(98, 50, 42), M.CorrodedMetal)
 
 	local theater = shop("Theater", 87, false, 36, rgb(78, 52, 54), M.Brick, "THEATER", { h = 17, front = { doors = { -8, 8 } }, floor = rgb(84, 34, 34), floorMat = M.Carpet, inside = rgb(92, 50, 46) })
-	b:part(S, Vector3.new(26, 3.4, 7), theater * CFrame.new(0, 13.4, -13.4), rgb(70, 38, 36), M.Metal)
-	b:part(S, Vector3.new(26.4, 2.2, 0.2), theater * CFrame.new(0, 13.4, -17), rgb(196, 186, 160), M.SmoothPlastic, { CanCollide = false })
-	b:sign(theater * CFrame.new(0, 13.4, -17.1), Vector3.new(23, 1.8, 0.2), "CLOSED UNTIL FURTHER NOTICE", rgb(196, 186, 160), rgb(38, 32, 30))
+	B.smear(b:part(S, Vector3.new(26, 3.4, 7), theater * CFrame.new(0, 13.4, -13.4), rgb(66, 42, 38), M.Metal), { "Left", "Right", "Bottom" }, "Damp", 13, 7)
+	b:part(S, Vector3.new(26.4, 2.2, 0.2), theater * CFrame.new(0, 13.4, -17), rgb(138, 128, 106), M.Metal, { CanCollide = false })
+	b:sign(theater * CFrame.new(0, 13.4, -17.1), Vector3.new(23, 1.8, 0.2), "CLOSED UNTIL FURTHER NOTICE", rgb(150, 140, 114), rgb(38, 32, 30))
 	for i = -8, 8 do
 		b:part(S, Vector3.new(0.5, 0.5, 0.5), theater * CFrame.new(i * 1.6, 11.5, -16.8), rgb(148, 132, 100), M.Glass, { Shape = Enum.PartType.Ball, CanCollide = false, CanQuery = false, CastShadow = false })
 	end
@@ -134,15 +140,18 @@ return function()
 		end
 	end
 
-	shop("RowHouse", 129, false, 24, slate, M.WoodPlanks, nil, { roof = "gable", roofMat = M.RoofShingles, skin = "boards", trim = rgb(142, 138, 126), chimney = 6, inside = rgb(120, 112, 96) })
+	shop("RowHouse", 129, false, 24, slate, M.WoodPlanks, nil, { roof = "gable", roofMat = M.RoofShingles, skin = "boards", trim = rgb(108, 102, 92), chimney = 6, inside = rgb(120, 112, 96), paper = rgb(206, 222, 226) })
 	for i, h in { { -128, slate }, { -88, green }, { -46, cream }, { 46, green }, { 86, slate }, { 128, cream } } do
 		local even = i % 2 == 0
 		local base = shop("Home" .. i, h[1], true, 26, h[2], M.WoodPlanks, nil, {
-			roof = "gable", roofMat = M.RoofShingles, roofColor = rgb(58, 52, 52), skin = "boards", trim = rgb(150, 146, 134), door = i % 3 == 0 and rgb(96, 46, 38) or rgb(62, 66, 58),
+			roof = "gable", roofMat = M.RoofShingles, roofColor = rgb(58, 52, 52), skin = "boards", trim = rgb(114, 108, 96), paper = ({ rgb(255, 238, 214), rgb(214, 232, 208), rgb(238, 198, 186) })[i % 3 + 1], door = i % 3 == 0 and rgb(96, 46, 38) or rgb(62, 66, 58),
 			front = { doors = { even and 5 or -5 }, windows = { even and -6 or 6 } }, back = { doors = { 0 } }, left = { windows = { 0 } }, right = { windows = { 0 } },
-			chimney = even and -8 or 8, inside = ({ rgb(126, 118, 98), rgb(108, 116, 104), rgb(128, 106, 94) })[i % 3 + 1], shutters = i % 3 == 1 and rgb(52, 62, 58) or nil,
+			chimney = even and -8 or 8, inside = ({ rgb(118, 110, 94), rgb(106, 110, 100), rgb(114, 102, 92) })[i % 3 + 1], shutters = i % 3 == 1 and rgb(52, 62, 58) or nil,
 		})
-		b:porch(base, 20, 24, 4.2, { wood = rgb(128, 122, 110), roof = rgb(58, 52, 52), roofMat = M.RoofShingles })
+		b:porch(base, 20, 24, 4.2, { wood = rgb(104, 97, 86), roof = rgb(58, 52, 52), roofMat = M.RoofShingles })
+		if i == 3 or i == 6 then -- two porch bulbs that will not last the night
+			b:failingBulb(base * CFrame.new(even and 5 or -5, 8.5, -12.6))
+		end
 		b:put(base, "Couch", even and -8 or 8, 2.6, 180, 3.9)
 		if i % 3 == 1 then
 			b:put(base, "Bookshelf", even and 10 or -10, 7.6, 0, 7.4)
@@ -229,12 +238,18 @@ return function()
 	for side, z in { South = -24, North = -102 } do
 		local pivot = b:cf(9.6, 4, z)
 		local down, up = pivot * CFrame.new(-9.6, 0, 0), pivot * deg(0, 0, -78) * CFrame.new(-9.6, 0, 0)
-		local arm = b:prop("Barrier" .. side, Vector3.new(19, 0.7, 0.4), up, rgb(168, 52, 40), M.Metal, { CanCollide = false })
+		local arm = b:prop("Barrier" .. side, Vector3.new(19, 0.7, 0.4), up, rgb(118, 100, 88), M.Metal, { CanCollide = false })
+		for _, face in { "Front", "Back", "Top", "Bottom" } do -- red and white, long ago
+			local paint = Instance.new("Texture")
+			paint.Name, paint.Texture, paint.Face = "Paint", Grime.Ids.Stripes, Enum.NormalId[face]
+			paint.StudsPerTileU, paint.StudsPerTileV = 4, (face == "Front" or face == "Back") and 0.7 or 0.4
+			paint.Parent = arm
+		end
 		arm:SetAttribute("DownCFrame", down)
 		arm:SetAttribute("UpCFrame", up)
-		b:part(S, Vector3.new(1.4, 5, 1.4), pivot * CFrame.new(0.4, -1.7, 0), rgb(66, 68, 70), M.Metal)
+		b:part(S, Vector3.new(1.4, 5, 1.4), pivot * CFrame.new(0.4, -1.7, 0), rgb(74, 68, 60), M.CorrodedMetal)
 		b:prop("Lever" .. side, Vector3.new(1.6, 3.4, 1.6), pivot * CFrame.new(4.4, -2.4, 0), rgb(120, 92, 40), M.CorrodedMetal)
-		b:part(S, Vector3.new(0.3, 2.2, 0.3), pivot * CFrame.new(4.4, 0, 0) * deg(0, 0, 24), rgb(150, 40, 32), M.Metal)
+		b:part(S, Vector3.new(0.3, 2.2, 0.3), pivot * CFrame.new(4.4, 0, 0) * deg(0, 0, 24), rgb(136, 40, 32), M.CorrodedMetal)
 	end
 
 	-- Relay boxes
@@ -291,7 +306,7 @@ return function()
 	local power = b:at(85, -142, 180)
 	b:house(power, "PowerStation", {
 		w = 34, d = 24, h = 16, wall = rgb(118, 112, 102), mat = M.Brick, roofColor = rgb(70, 68, 66), roofMat = M.Concrete, plinth = rgb(92, 90, 86), plinthMat = M.Concrete,
-		trim = rgb(74, 80, 78), trimMat = M.Metal, door = rgb(70, 82, 76), floor = rgb(88, 86, 82), floorMat = M.Concrete, inside = rgb(112, 116, 106), insideMat = M.Concrete,
+		trim = rgb(74, 80, 78), trimMat = M.Metal, door = rgb(70, 82, 76), floor = rgb(88, 86, 82), floorMat = M.Concrete, inside = rgb(112, 116, 106), insideMat = M.Concrete, rags = false, homely = false, beam = false,
 		front = { doors = { -8 }, windows = { 4, 11 } }, left = { doors = { 0 } }, right = { doors = { 2 } },
 	})
 	b:sign(power * CFrame.new(0, 13.4, -12.4), Vector3.new(16, 2, 0.4), "RIVER POWER NO. 2", rgb(52, 56, 56), rgb(190, 182, 160))
@@ -323,7 +338,7 @@ return function()
 		local base = b:at(at[1], at[2], at[3])
 		b:house(base, "Bunker" .. i, {
 			w = 24, d = 26, h = 11, thick = 2, wall = rgb(104, 104, 98), mat = M.Concrete, floor = rgb(70, 70, 68), floorMat = M.Concrete, plinth = rgb(84, 84, 78), plinthMat = M.Concrete,
-			trim = rgb(80, 82, 78), trimMat = M.Concrete, door = rgb(74, 66, 56), posts = false,
+			trim = rgb(80, 82, 78), trimMat = M.Concrete, door = rgb(74, 66, 56), posts = false, homely = false, beam = false,
 			front = { doors = { 0 } }, back = { doors = { i == 1 and 6 or -6 } },
 		})
 		for s = -1, 1, 2 do -- earth banked up against the sides
@@ -346,11 +361,11 @@ return function()
 	-- Farmhouse and graveyard
 	local farm = b:at(-60, 110, 15)
 	b:house(farm, "Farmhouse", {
-		w = 30, d = 24, h = 13, wall = rgb(148, 144, 132), mat = M.WoodPlanks, roof = "gable", roofColor = rgb(62, 54, 50), roofMat = M.RoofShingles, skin = "boards", trim = rgb(164, 160, 148),
-		inside = rgb(122, 112, 94), door = rgb(74, 46, 38), chimney = -9,
+		w = 30, d = 24, h = 13, wall = rgb(126, 120, 108), mat = M.WoodPlanks, roof = "gable", roofColor = rgb(62, 54, 50), roofMat = M.RoofShingles, skin = "boards", trim = rgb(112, 106, 94),
+		inside = rgb(114, 106, 90), paper = rgb(222, 214, 188), fallen = "Lath", door = rgb(74, 46, 38), chimney = -9,
 		front = { doors = { 0 }, windows = { -9, 9 } }, back = { doors = { -7 }, windows = { 6 } }, left = { windows = { 0 } }, right = { windows = { 0 } },
 	})
-	b:porch(farm, 24, 28, 6, { wood = rgb(120, 114, 102), roof = rgb(62, 54, 50), roofMat = M.RoofShingles })
+	b:porch(farm, 24, 28, 6, { wood = rgb(98, 91, 80), roof = rgb(62, 54, 50), roofMat = M.RoofShingles })
 	b:seats(farm, 7, 3, 4)
 	b:put(farm, "Couch", -10, -3, -90, 3.9)
 	b:put(farm, "Stove", 12, 8, 180, 10.5)
@@ -402,14 +417,5 @@ return function()
 	b:spread("Flares", {
 		{ -128, 40 }, { -46, 42 }, { 86, 42 }, { -100, -8 }, { 60, -10 }, { 106, 110 }, { 92, -138 }, { -90, -120 }, { -66, 112 }, { 0, 60 }, { 14, -118 }, { -110, 126 }, { 140, 140 }, { -140, 60 },
 	})
-	b:cameras({
-		{ -120, 40, 90, 0, 6, -40 },
-		{ -60, 26, 40, 0, 8, -62 },
-		{ 26, 10, -16, 0, 12, -62 },
-		{ 16, 6, -20, 0, 6, -62 },
-		{ 30, 5.2, 88, 8, 6, 30 },
-		{ 16, 5.2, 58, 4, 6, 20 },
-	})
-	b:point(b.cutscene, "Monster", 9, 43)
 	return b:finish(0, 138, -140, -152)
 end
