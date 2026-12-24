@@ -11,7 +11,9 @@
      lifts its feet like a bird in water; carry = a hand that keeps hold of something on its own back; trim = lips, hat,
      sack and loose cloth. In a pose: LeftStep and RightStep = { out, forward, turned out } in studs, where the foot stands;
      Knees = { how far they point out }; Carry = { 1 while that hand holds on }; Lips = { pushed forward }; Hat and HatSlip =
-     how the hat is turned and moved; Brim = { front, back, sides }, up is plus; Sack1 to Sack3 and SackTail. ]]
+     how the hat is turned and moved; Brim = { front, back, sides }, up is plus; Sack1 to Sack3 and SackTail.
+     For legs with a hoof (the Wendigo): ball = how far in front of the ankle the foot turns, flick = how much of the usual
+     heel lift it uses, and in a pose Heel = { degrees the long foot lies back, to sit low }. hang = { bone = { part, 0-1, sway } }: loose fur that hangs down whatever that part does; ears twitch. ]]
 local Moves = require(script.Parent.Parent.Shared.Moves)
 
 local Motion = {}
@@ -105,7 +107,7 @@ function Motion.new(char, id)
 			foot.height, foot.ball = lift, V3(0, 0, -lift)
 		else
 			foot.home = V3(tip.X * (spec.wide or 1), -self.tall, tip.Z + self.leg * (spec.back or 0))
-			foot.height, foot.ball = tip.Y + self.tall, V3(0, 0, -(tip.Y + self.tall) * 1.6)
+			foot.height, foot.ball = tip.Y + self.tall, V3(0, 0, -(spec.ball and spec.ball * self.size or (tip.Y + self.tall) * 1.6))
 		end
 		self.feet[i] = foot
 	end
@@ -512,7 +514,8 @@ function Motion:update(dt)
 		local rate = (step - (f.step or step)).Magnitude / max(dt, 1 / 240)
 		f.step, f.hop = step, ease(f.hop or 0, min(rate * 0.07, 0.55 * self.size), 22, dt) -- and lifts it to get there
 		yaw -= f.side * rad(open) * still
-		f.turn = CFrame.Angles(0, clamp(yaw, -0.9, 0.9), 0) * ang(f.pitch, 0, 0)
+		f.heel = layer("Heel", { 0, 0, 0 })
+		f.turn = CFrame.Angles(0, clamp(yaw, -0.9, 0.9), 0) * ang(f.pitch * (spec.flick or 1) + f.heel, 0, 0)
 		local foot = inv * f.pos + step + V3(0, f.up + f.hop, 0)
 		local a = V3(0, f.height, 0)
 		f.goal = foot + CFrame.Angles(0, yaw, 0) * f.ball + f.turn * (a - f.ball)
@@ -617,7 +620,7 @@ function Motion:update(dt)
 		self:set(f[3], shin:Inverse() * turn)
 		local toe = self.bones[f.side < 0 and "LeftToeBase" or "RightToeBase"]
 		if toe then
-			toe.bone.Transform = toe.back * ang(clamp(-f.pitch, -10, 46) * 0.85 * (1 - air), 0, 0) * toe.q
+			toe.bone.Transform = toe.back * ang(clamp(-f.pitch * (spec.flick or 1), -10, 46) * 0.85 * (1 - air) - f.heel, 0, 0) * toe.q
 		end
 	end
 
@@ -716,7 +719,15 @@ end
 
 -- Lips, hat, sack, hair and cloth: small things that have to follow what the body does.
 function Motion:trim(layer)
-	local none, D, p, size = { 0, 0, 0 }, self.D, self.pivot, self.size
+	local none, D, p, size, time = { 0, 0, 0 }, self.D, self.pivot, self.size, self.time
+	local i = 0
+	for name, h in self.spec.hang or {} do
+		i += 1
+		self:bend(name, ID:Lerp(D[h[1]].Rotation:Inverse(), h[2]) * ang(h[3] * sin(time * 1.3 + i * 2.1), 0, h[3] * cos(time * 0.9 + i)))
+	end
+	for s, name in { [-1] = "LeftEar", [1] = "RightEar" } do
+		self:bend(name, ang(sin(time * 0.7 + s) * 3, max(0, sin(time * 0.83 + s * 1.9) - 0.965) * -900 * s, 0)) -- now and then one of them turns to a sound
+	end
 	local lips = layer("Lips", none)
 	self:bend("LipTop", CF(V3(0, -0.004, -0.05) * lips * size) * ang(-8 * lips))
 	self:bend("LipLow", CF(V3(0, 0.006, -0.05) * lips * size) * ang(8 * lips))

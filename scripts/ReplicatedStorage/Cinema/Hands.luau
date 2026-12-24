@@ -362,7 +362,7 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 		local h = now[n]
 		local at = V3(h[1] * narrow + self.lag.X * 0.05, h[2] - (1 - narrow) * 0.4 - self.lag.Y * 0.04 - self.push * 0.18, min(h[3] + self.push * 0.55, -0.55)) * size
 		local d, back = V3(h[4], h[5], h[6]), V3(h[7], h[8], h[9])
-		if s.collar and n ~= spec.Holds and self.kill > 0.01 and (self.killT or 0) > 0.2 then -- the hand that grabs goes where the collar is
+		if s.collar and spec.Grabs ~= false and n ~= spec.Holds and self.kill > 0.01 and (self.killT or 0) > 0.2 then -- the hand that grabs goes where the collar is
 			local goal = eye:PointToObjectSpace(s.collar) - d.Unit * self.hand[n .. "Long"]
 			at = at:Lerp(goal, self.kill * smooth(0.2, 0.35, self.killT) * 0.9)
 		end

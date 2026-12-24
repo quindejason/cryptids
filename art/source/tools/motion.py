@@ -184,7 +184,10 @@ class Body:
                     if wade:
                         pitch = mix(pitch, -34 * smooth(0, .3, w) * (1 - smooth(.90, 1, w)), wade)
             h = tip[1] + G
-            ball = np.array([0, 0, -h * 1.6])
+            ball = np.array([0, 0, -spec.get("ball", h * 1.6)])
+            pitch *= spec.get("flick", 1)
+            heel = layer("Heel", (0, 0, 0))[0]                                      # a long foot laid back, to sit low
+            pitch += heel
             turn = ry(-sg * fo[2]) @ ang(pitch)
             goal = pos + np.array([0, up, 0]) + ry(-sg * fo[2]) @ ball + turn @ (np.array([0, h, 0]) - ball)
             H = self.at("LowerTorso", self.p[s + "Hip"])
@@ -192,7 +195,7 @@ class Body:
             most = math.sqrt(max(0, (self.leg * .99) ** 2 - far * far))
             if up == 0:
                 drop = max(drop, H[1] - (goal[1] + most))
-            feet.append((s, sg, goal, turn, pitch))
+            feet.append((s, sg, goal, turn, pitch - heel, heel))
         self.set("Root", hips, shift - np.array([0, min(drop, G * .22), 0]))
         # spine and head
         wx, wy, wz = layer("Waist", (-spec["hunch"] * .65 - lean * .6 - breath * spec["breath"][1], 0, 0))
@@ -204,7 +207,7 @@ class Body:
         steady = ang(hx, hy, hz)
         self.set("Neck", self.D["UpperTorso"][:3, :3].T @ steady)
         # legs
-        for s, sg, goal, turn, pitch in feet:
+        for s, sg, goal, turn, pitch, heel in feet:
             ko = layer("Knees", (spec.get("kneeOut", .3), 0, 0))[0]
             pole = self.D["LowerTorso"][:3, :3] @ np.array([sg * ko, 0, -1.])
             pole = mix(pole, np.array([sg * ko, 0, -1.]), .6)
@@ -250,8 +253,8 @@ class Body:
                 for i in range(3):
                     v = mix(*c[i], g) - (14 * fan if i == 0 and f != "Thumb" else 0)
                     turns["%sHand%s%d" % (s, f, i + 1)] = (ang(sp * fan if i == 0 else 0, 0, v * sg * th), None)
-        for s, sg, goal, turn, pitch in feet:
-            turns[s + "ToeBase"] = (ang(min(max(-pitch, -10), 46) * .85), None)
+        for s, sg, goal, turn, pitch, heel in feet:
+            turns[s + "ToeBase"] = (ang(min(max(-pitch, -10), 46) * .85 - heel), None)
         jaw = self.spec["jaw"]
         op, sl, _ = layer("Jaw", (jaw["rest"], 0, 0))
         turns["Jaw"] = (ang(-mix(jaw["shut"], jaw["wide"], op), sl), None)
@@ -267,7 +270,9 @@ class Body:
         for i in (1, 2, 3):
             turns["Sack%d" % i] = (ang(*layer("Sack%d" % i, (0, 0, 0))), None)
         turns["SackTail"] = (ang(*layer("SackTail", (0, 0, 0))), None)
-        for n in ("HairBack", "HairLeft", "HairRight"):                                # hair hangs, whatever the head does
+        for i, (n, (part, k, wave)) in enumerate(sorted(self.spec.get("hang", {}).items())):    # what hangs down, whatever the part it grows on does
+            turns[n] = (slerp(np.eye(3), self.D[part][:3, :3].T, k) @ ang(wave * math.sin(time * 1.3 + i * 2.1), 0, wave * math.cos(time * .9 + i)), None)
+        for n in ("HairBack", "HairLeft", "HairRight"):
             r = self.D["Head"][:3, :3]
             turns[n] = (slerp(np.eye(3), r.T, .8), None)
         # loose cloth lies on whatever leg pushes it

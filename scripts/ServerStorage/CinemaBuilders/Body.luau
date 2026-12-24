@@ -27,6 +27,20 @@ local Specs = {
 		hull = { V3(1.8, 6.4, 1.8), V3(0, 0.9, 0) },
 		eyes = { V3(0.13, 4.13, -1.02), V3(-0.13, 4.13, -1.02) }, -- his right, his left
 	},
+	Wendigo = {
+		tall = 6.05,
+		root = V3(2, 2, 1),
+		mark = { "LeftEar", V3(-0.30, 3.04, -1.24) },
+		joints = { -- its ankle is the hock, halfway up the leg: it stands on the tips of its hooves
+			Root = V3(0, 0, 0.26), Waist = V3(0, 0.75, 0.24), Neck = V3(0, 2.65, -0.72),
+			LeftHip = V3(-0.46, -0.25, 0.34), LeftKnee = V3(-0.735, -2.07, -0.18), LeftAnkle = V3(-0.60, -3.02, 0.82),
+			LeftShoulder = V3(-0.84, 2.11, -0.08), LeftElbow = V3(-1.20, 0.41, 0.24), LeftWrist = V3(-1.71, -1.23, -0.75),
+		},
+		on = { Antlers = "Head", Mane = "UpperTorso", HipFur = "LowerTorso", LeftShinFur = "LeftFoot", RightShinFur = "RightFoot" },
+		soft = { Mane = true, HipFur = true, LeftShinFur = true, RightShinFur = true, Antlers = true }, -- fur and thin ice: seen from both sides
+		hull = { V3(1.8, 6.4, 1.8), V3(0, 0.6, -0.1) },
+		eyes = { V3(0.29, 2.70, -1.70), V3(-0.29, 2.70, -1.70) },
+	},
 }
 
 local Tree = {

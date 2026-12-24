@@ -38,11 +38,13 @@ def run(out, sheet):
             ear = (np.abs(x) > .30) & (y > -1.36) & (z > 9.02)
             spots = np.clip(noise(x * 30, y * 30, z * 30, 71) - .55, 0, 1) * 2
             c = tone(c, 1 + .10 * fine + .10 * wide - .45 * spots * (~ear))
-            c = calm(c, 1.0 * S(1.0, 1.4, u))
+            c = calm(c, .62 * S(1.0, 1.4, u))
+            wet = S(1.18, 1.62, u + .10 * noise(x * 9, y * 9, z * 9, 73)) * .55
+            c = c * (1 - wet)[:, None] + np.array([.250, .105, .092]) * (wet * (1 + .5 * fine))[:, None]
             c[ear] = c[ear] * .35 + np.array([.200, .172, .158]) * .65 * (1 + .5 * fine[ear])[:, None] * (1 - .5 * S(.0, .8, -N[ear][:, 1]))[:, None]
             nose = S(1.12, 1.26, u) * (1 - S(.078, .098, np.abs(a))) * (1 - S(.085, .135, v)) * (u < 1.62)
             c = tone(c, 1 - .86 * nose)
-            sock = (1 - S(.085, .135, hole)) * (~ear)
+            sock = (1 - S(.100, .150, hole)) * (~ear)
             c = tone(c, 1 - .90 * sock)
             e = 1 - S(.095, .099, eye)
             c = c * (1 - e)[:, None] + np.array([.012, .011, .012]) * e[:, None]
@@ -53,10 +55,11 @@ def run(out, sheet):
             deep = .55
         elif name == "Jaw":
             a, u, v = body.local(x, y, z)
-            c = np.array([.455, .400, .345]) * (1 + .18 * fine + .16 * wide)[:, None]
+            c = np.array([.390, .345, .300]) * (1 + .18 * fine + .16 * wide)[:, None]
             c = c * (1 - .45 * S(.55, .15, u))[:, None]
-            tooth = ((v > -.215 + .10 * np.clip(u - .7, 0, .5)) & (u > .66) & (u < 1.12)) | (u > 1.60)
-            c[tooth] = np.array([.60, .52, .40]) * (1 + .2 * fine[tooth])[:, None]
+            line = -.222 + .20 * np.clip(u - .70, 0, .5) + .012 * fine
+            tooth = (S(line - .006, line + .010, v) * S(.64, .67, u) * S(1.13, 1.09, u) + S(1.605, 1.625, u)) * .8
+            c = c * (1 - tooth)[:, None] + np.array([.50, .42, .32]) * (tooth * (1 + .25 * fine))[:, None]
             k = S(1.1, 1.5, u)[:, None]
             c = c * (1 - .55 * k) + np.array([.205, .120, .105]) * .55 * k
             r, C.H[m], deep = .62, .002 * fine, .6
@@ -80,15 +83,15 @@ def run(out, sheet):
             c = tone(c, 1 + .15 * fine + .10 * wide)
             c = c * (1 - .16 * vein[:, None]) + np.array([.17, .15, .18]) * .16 * vein[:, None]
             c = c * (1 - .20 * blot[:, None]) + np.array([.36, .27, .25]) * .20 * blot[:, None]                    # raw, cold skin
-            r, deep = .60 + .06 * wide, .55
+            r, deep = .60 + .06 * wide, .42
             C.H[m] = .016 * d + .0025 * fine + .002 * vein
             if name == "Torso":
                 bone = S(.13, .07, np.abs(x)) * S(.50, .60, y) * S(.25, .55, N[:, 1])
                 c = c * (1 - .55 * bone[:, None]) + np.array([.56, .49, .40]) * .55 * (bone * (1 + .2 * fine))[:, None]
             elif name == "LeftArm":
-                c = calm(c, .85)
+                c = calm(c, .55)
                 dark = S(4.7, 3.3, z)                                                                              # frostbite climbs from the fingertips
-                c = c * (1 - .50 * dark[:, None]) + np.array([.165, .098, .092]) * .50 * dark[:, None]
+                c = c * (1 - .50 * dark[:, None]) + np.array([.215, .098, .088]) * .50 * dark[:, None]
                 q = [np.array(p[2]) for p, _ in body.FINGERS.values()]
                 e2 = [np.array(p[3]) for p, _ in body.FINGERS.values()]
                 claw = np.zeros(len(P))
@@ -114,7 +117,7 @@ def run(out, sheet):
         C.col[m], C.rough[m] = c, r - .05 * edge + .04 * fine
         print(name, m.sum(), c.mean(0).round(3), "%.1fs" % (time.time() - t0), flush=True)
     if sheet == "Bone":
-        C.patch("ice", (.60, .68, .76), .12, 34, .2)
+        C.patch("ice", (.60, .625, .645), .14, 34, .2)
     C.save()
     print("done %.1fs" % (time.time() - t0))
 
@@ -125,36 +128,35 @@ def fur(out, W=1024, Hh=512, k=2):
     w, h = W * k, Hh * k
     col, al = np.zeros((h, w, 3), np.float32), np.zeros((h, w), np.float32)
     cw = w // 8
-    yy = np.arange(h)
     for q in range(8):
         frost = q >= 4
-        hairs = 95
-        for i in range(hairs):
-            a = g.uniform(.16, .84)                                       # where it starts, where it ends, how long it is
-            lock = np.round((a - .5) * 4) / 4 + .5                          # hairs gather into three or four points
-            b = np.clip(lock * .75 + a * .25 + g.normal(0, .045) + (.5 - a) * .15, .06, .94)
-            ln = np.clip(1 - abs(lock - .5) * .75 - abs(g.normal(0, .13)), .30, .985)
-            if i > 80:
-                ln, b = ln * g.uniform(.5, .9), np.clip(a + g.normal(0, .16), .04, .96)          # strays
-            wav, ph = g.uniform(-.045, .045), g.uniform(0, 6)
-            t = yy / h / ln
-            on = t <= 1
-            xx = (a + (b - a) * t ** 1.35 + wav * np.sin(t * 5 + ph) * t) * cw + q * cw
-            half = (g.uniform(2.1, 4.2) * np.clip(1 - t, 0, 1) ** .55 + .30) * k / 2
-            tone_ = g.uniform(.55, 1.35)
-            root, tip = np.array([.085, .074, .068]), np.array([.255, .228, .205])
-            for y in np.nonzero(on)[0]:
-                x0, r = xx[y], half[y]
-                lo, hi = int(np.floor(x0 - r - 1)), int(np.ceil(x0 + r + 1))
-                X = np.arange(max(lo, q * cw), min(hi, (q + 1) * cw - 1) + 1)
+        locks = [(g.uniform(.18, .82), g.uniform(.55, .98), g.uniform(-.10, .10)) for _ in range(5 + q % 2)]          # each lock: where it points, how long, its curl
+        locks[0] = (g.uniform(.42, .58), .985, locks[0][2])
+        hairs = []
+        for j, (b0, l0, curl) in enumerate(locks):
+            for _ in range(15):
+                a = np.clip(.5 + (b0 - .5) * .55 + g.normal(0, .085), .18, .82)
+                hairs.append((a, np.clip(b0 + g.normal(0, .016), .04, .96), l0 * (1 - abs(g.normal(0, .10))), curl + g.normal(0, .012), g.uniform(1.3, 2.7)))
+        for _ in range(16):                                                    # strays
+            a = g.uniform(.24, .76)
+            hairs.append((a, np.clip(a + g.normal(0, .20), .03, .97), g.uniform(.30, .92), g.normal(0, .06), g.uniform(.9, 1.5)))
+        for a, b, ln, curl, thick in [hairs[i] for i in g.permutation(len(hairs))]:
+            ph, tone_ = g.uniform(0, 6), g.uniform(.55, 1.35)
+            root, tip = np.array([.115, .096, .083]), np.array([.350, .300, .258])
+            spots = g.uniform(8, 26), g.uniform(0, 6)
+            for y in range(int(ln * h)):
+                t = y / h / ln
+                x0 = (a + (b - a) * t ** 1.25 + curl * np.sin(t * np.pi) + .010 * np.sin(t * 9 + ph) * t) * cw + q * cw
+                r = (thick * (1 - t) ** .6 + .28) * k / 2
+                X = np.arange(max(int(x0 - r - 1), q * cw), min(int(x0 + r + 1), (q + 1) * cw - 1) + 1)
                 if not len(X):
                     continue
                 cv = np.clip(r + .5 - np.abs(X + .5 - x0), 0, 1)
                 s = 1 - .45 * ((X + .5 - x0) / (r + .5)) ** 2
-                c = (root + (tip - root) * t[y] ** 1.1) * tone_
+                c = (root + (tip - root) * t ** .9) * tone_
                 if frost:
-                    f = np.clip((t[y] - .38) / .5, 0, 1) ** 1.3 * (.55 + .45 * np.sin(t[y] * 23 + ph * 3)) * .95
-                    c = c * (1 - f) + np.array([.70, .75, .81]) * f * (.8 + .25 * tone_)
+                    f = np.clip((t - .30) / .55, 0, 1) ** 1.2 * np.clip(.5 + .8 * np.sin(t * spots[0] + spots[1]), 0, 1) * .85
+                    c = c * (1 - f) + np.array([.80, .81, .82]) * f * (.75 + .25 * tone_)
                 col[y, X] = col[y, X] * (1 - cv[:, None]) + (c * s[:, None]) * cv[:, None]
                 al[y, X] = np.maximum(al[y, X], cv)
     al[-3 * k:] = 0
@@ -162,17 +164,16 @@ def fur(out, W=1024, Hh=512, k=2):
     A = down(al)[..., 0]
     c = down(col * al[..., None]) / np.maximum(A, 1e-3)[..., None]
     c = fill(c, A > .35)
-    root = np.clip(np.arange(Hh) / 26, 0, 1)[:, None]
-    kit.save(out + "/Fur_color.png", np.concatenate([np.clip(c, 0, 1), np.clip(A * 1.25, 0, 1)[..., None]], 2))
+    kit.save(out + "/Fur_color.png", np.concatenate([np.clip(c, 0, 1), np.clip(A * 1.35, 0, 1)[..., None]], 2))
     lum = blur(c.mean(2), 1)
     gx = np.zeros_like(lum)
     gx[:, 1:-1] = lum[:, 2:] - lum[:, :-2]
-    n = np.stack([-np.clip(gx * 5, -.6, .6), 0 * lum, np.ones_like(lum)], 2)
+    n = np.stack([-np.clip(gx * 4, -.5, .5), 0 * lum, np.ones_like(lum)], 2)
     n /= np.linalg.norm(n, axis=2, keepdims=True)
     kit.save(out + "/Fur_normal.png", n * .5 + .5)
-    kit.save(out + "/Fur_rough.png", np.clip(.80 - .9 * np.clip(c.mean(2) - .35, 0, 1), .35, 1))
+    kit.save(out + "/Fur_rough.png", np.clip(.86 - .8 * np.clip(c.mean(2) - .38, 0, 1), .40, 1))
     bg = np.array([.36, .36, .38])
-    kit.save(out + "/fur_look.png", np.clip(c * A[..., None] + bg * (1 - A[..., None]), 0, 1) ** .8)
+    kit.save(out + "/fur_look.png", np.clip(c * A[..., None] + bg * (1 - A[..., None]), 0, 1))
 
 
 if __name__ == "__main__":
