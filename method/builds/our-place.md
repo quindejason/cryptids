@@ -8,7 +8,8 @@
 | Piece | Where | How far |
 |---|---|---|
 | The roll as a row of glass bays | `Cinema/Reel`, `CinemaBuilders/ReelHall`, switch in `Cinema/Roll` | Works with grey stand-in bodies. The switch is untested. |
-| The village | `CinemaBuilders/ElSilbon`, on `CinemaBuilders/MapKit` | Built by script, same layout as your maps. 10,915 parts, still heavy. Trees, thatch, instruments and chairs are stand-ins. |
+| The village | `CinemaBuilders/ElSilbon`, on `CinemaBuilders/MapKit` | Built by script, same layout as your maps. 10,915 parts with stand-ins for trees, thatch, instruments and chairs. |
+| Trees, thatch, zinc, instruments, chair, canoe, bell, bust | `art/source/village/` (Blender scripts), sorted into the place by `CinemaBuilders/VillageKit` | Made, **not uploaded yet**. They replace the stand-ins and cut the number of parts a lot. |
 | Rain | `Cinema/Rain` | Follows the camera, stops under every roof |
 | Avatars as actors | `Cinema/People` | Villagers dressed from the catalogue, plus the players' own avatars |
 | Goals on screen | `Cinema/Card` | Done |

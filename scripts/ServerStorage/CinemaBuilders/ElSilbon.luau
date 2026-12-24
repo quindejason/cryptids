@@ -285,9 +285,7 @@ return function(centre)
 				if o.roof ~= "palm" then
 					b:bit(V3(w + over * 2 + 0.2, 0.14, 1.5), base * CF(0, h + rise + 0.42, 0), ZINC[3], M.CorrodedMetal)
 				else
-					for x = -w / 2 - 1, w / 2 + 1, 1.1 do
-						b:bit(V3(1.4, 0.4, b:r(2.4, 3.4)), base * CF(x, h + rise + 0.75, 0) * deg(b:r(-8, 8), b:r(-10, 10), b:r(-6, 6)), dark(PALM, b:r(0, 0.4)), M.Wood)
-					end
+					b:ridge(base * CF(0, h + rise + 0.15, 0), w + 2, PALM)
 				end
 				for x = -w / 2 + 5, w / 2 - 4, 7 do
 					b:bar((base * CF(x, h + 0.1, -d / 2)).Position, (base * CF(x, h + 0.1, d / 2)).Position, 0.3, OLD, M.Wood)
@@ -491,9 +489,7 @@ return function(centre)
 		for e = 0, 1 do
 			b:thatch(caney * CF(0, 18.2, 0) * deg(0, e * 180) * CFrame.Angles(-a, 0, 0), 43, 11.8 / math.cos(a) * 0.86, PALM)
 		end
-		for x = -21, 21, 1.1 do
-			b:bit(V3(1.4, 0.45, b:r(2.6, 3.8)), caney * CF(x, 18.8, 0) * deg(b:r(-8, 8), b:r(-10, 10), b:r(-6, 6)), dark(PALM, b:r(0, 0.4)), M.Wood)
-		end
+		b:ridge(caney * CF(0, 18.2, 0), 42, PALM)
 		-- the bar
 		b:part(V3(16, 3.6, 1.6), caney * CF(8, 1.8, 3), rgb(92, 62, 44), M.WoodPlanks)
 		b:part(V3(16.6, 0.3, 2.3), caney * CF(8, 3.7, 3), rgb(74, 50, 36), M.Wood, { Reflectance = 0.05 })
@@ -634,7 +630,12 @@ return function(centre)
 			end)
 	local bell = b:prop("Bell", V3(2.2, 2.4, 2.2), chapel * CF(0, 28.4, -21.4), rgb(84, 74, 48), M.Metal, { Shape = Enum.PartType.Ball })
 	b.into = bell
-	b:pole(bell.CFrame * CF(0, -1.5, 0), 1.35, 1.1, rgb(84, 74, 48), M.Metal, nil, true)
+	if b:has("Bell") then
+		bell.Transparency = 1
+		b:piece("Bell", bell.CFrame * CF(0, 1.1, 0), V3(1, 1, 1))
+	else
+		b:pole(bell.CFrame * CF(0, -1.5, 0), 1.35, 1.1, rgb(84, 74, 48), M.Metal, nil, true)
+	end
 	b.into = b.scenery
 	for i = 0, 2 do
 		b:part(V3(12 - i * 1.4, 0.5, 1.4), chapel * CF(0, -0.25 - (2 - i) * 0.45, -21.6 - (2 - i) * 1.3), rgb(104, 94, 86), M.Slate)
@@ -707,6 +708,10 @@ return function(centre)
 		b:bit(V3(0.7, 0.2, 12), barge.CFrame * CF(x, 0.86, 0), rgb(74, 58, 44), M.Wood)
 	end
 	b.into = b.scenery
+	if b:has("Canoe") then -- two dugouts, one afloat and one pulled up on the mud
+		b:piece("Canoe", b:cf(121, -0.15, 95.5, 96) * deg(0, 0, 2), V3(1, 1, 1))
+		b:piece("Canoe", b:at(106, 88, 58, -0.25) * deg(3, 0, -7), V3(1, 1, 1))
+	end
 	local dog = b:at(80, 88, 200)
 	local kennel = b:prop("Kennel", V3(4, 0.4, 5), dog * CF(0, 0.3, 0), WOOD, M.WoodPlanks)
 	b.into = kennel

@@ -244,36 +244,48 @@ function K:light(p, color, range, brightness, shadows)
 	return put("PointLight", { Color = color, Range = range, Brightness = brightness, Shadows = shadows == true }, p)
 end
 
--- A piece from ServerStorage.CinemaKit, standing on cf, this high. o = { collide, tint, length, plain = function(cf) }
+-- The folder with a piece's parts, if it was brought in from Blender.
+function K:has(name)
+	local kit = game:GetService("ServerStorage"):FindFirstChild("CinemaKit")
+	return kit and kit:FindFirstChild(name)
+end
+-- Lays a piece's parts down at cf, stretched by s. o = { tint, shadow, collide }
+function K:piece(name, cf, s, o)
+	o = o or {}
+	for _, p in self:has(name):GetChildren() do
+		local c = p:Clone()
+		c.Name = name
+		c.Size, c.CFrame = p.Size * s, cf * CF(p:GetAttribute("At") * s)
+		if o.collide then
+			c.CanCollide, c.CanQuery = true, true
+		end
+		if o.shadow ~= nil then
+			c.CastShadow = o.shadow
+		end
+		local skin = c:FindFirstChildOfClass("SurfaceAppearance")
+		if skin and o.tint then
+			skin.Color = o.tint
+		end
+		c.Parent = self.into
+	end
+end
+-- A piece standing on cf, this high. o = { collide, tint, shadow, plain = function(cf, height) }
 function K:model(name, cf, height, o)
 	o = o or {}
-	local kit = game:GetService("ServerStorage"):FindFirstChild("CinemaKit")
-	local source = kit and kit:FindFirstChild(name)
+	local source = self:has(name)
 	if not source then
 		self.missing[name] = (self.missing[name] or 0) + 1
-		if o.plain then
-			return self:group(name, function()
-				o.plain(cf, height)
-			end)
-		end
+	end
+	if not source and not o.plain then
 		return nil
 	end
-	local m = source:Clone()
-	local size = source:GetAttribute("Size")
-	m:ScaleTo(m:GetScale() * height / size.Y)
-	m:PivotTo(cf)
-	for _, d in m:GetDescendants() do
-		if d:IsA("BasePart") then
-			d.Anchored = true
-			if not o.collide then
-				d.CanCollide, d.CanQuery, d.CanTouch = false, false, false
-			end
-		elseif d:IsA("SurfaceAppearance") and o.tint then
-			d.Color = o.tint
+	return self:group(name, function()
+		if source then
+			self:piece(name, cf, V3(1, 1, 1) * (height / source:GetAttribute("Tall")), o)
+		else
+			o.plain(cf, height)
 		end
-	end
-	m.Parent = self.into
-	return m
+	end)
 end
 
 ---------------------------------------------------------------- walls
@@ -300,6 +312,14 @@ function K:zinc(cf, wide, long, colors)
 	local n = math.max(2, math.round(wide / 2.9))
 	local w = wide / n
 	self:part(V3(wide, 0.16, long), cf * CF(0, 0, -long / 2), colors[1], M.CorrodedMetal, { Name = "Roof" })
+	if self:has("ZincSheet1") then
+		for i = 1, n do
+			local long2 = long + self:r(0.05, 0.45)
+			local sheet = cf * CF(-wide / 2 + (i - 0.5) * w, 0.19 + (i % 2) * 0.05, 0) * deg(self:r(-0.2, 0.2), self:r(-0.5, 0.5), 0)
+			self:piece("ZincSheet" .. self.rng:NextInteger(1, 3), sheet, V3((w + 0.2) / 3, 1, long2 / 8), { tint = Color3.new(1, 1, 1):Lerp(BLACK, self:r(0, 0.3)) })
+		end
+		return
+	end
 	for i = 1, n do
 		local x = -wide / 2 + (i - 0.5) * w
 		local c = K.dark(self:pick(colors), self:r(0, 0.25))
@@ -315,6 +335,24 @@ end
 -- Palm thatch: shaggy courses, each hanging over the one below.
 function K:thatch(cf, wide, long, color)
 	self:part(V3(wide, 0.7, long), cf * CF(0, 0.1, -long / 2), K.dark(color, 0.45), M.Grass, { Name = "Roof" })
+	if self:has("Thatch1") then
+		local n = math.max(1, math.round(wide / 7))
+		local w = (wide + 0.8) / n
+		local rows = math.max(2, math.round(long / 2.3))
+		local step = long / rows
+		for r = 0, rows - 1 do
+			for i = 1, n do -- each course is tipped up a little, so that it lies on the one below it
+				local at = cf * CF(-(wide + 0.8) / 2 + (i - 0.5) * w + self:r(-0.25, 0.25), 0.36, -r * step + 0.2) * deg(12.5 + self:r(-1.2, 1.2), 0, self:r(-1, 1))
+				self:piece("Thatch" .. self.rng:NextInteger(1, 2), at, V3((w + 0.5) / 8, 1, (step + 1.35) / 3.5), { tint = Color3.new(1, 1, 1):Lerp(BLACK, self:r(0, 0.28)) })
+			end
+		end
+		local edge = cf * CF(0, 0, -long)
+		local flat = CFrame.lookAlong(edge.Position, V3(edge.LookVector.X, 0, edge.LookVector.Z))
+		for i = 1, n do
+			self:piece("ThatchEave", flat * CF(-(wide + 0.8) / 2 + (i - 0.5) * w, 0.55, 0.25), V3((w + 0.4) / 8, self:r(0.7, 0.95), 1), { shadow = false })
+		end
+		return
+	end
 	local rows = math.max(3, math.round(long / 2.6))
 	for r = 1, rows do
 		local z = -long * r / rows
@@ -326,6 +364,21 @@ function K:thatch(cf, wide, long, color)
 			self:bit(V3(w, 0.16, l), cf * CF(x + w / 2, 0.62, z + long / rows) * deg(-droop, self:r(-7, 7), self:r(-6, 6)) * CF(0, 0, -l / 2), K.dark(color, self:r(0, 0.42)), M.Wood, { CastShadow = r == rows })
 			x += w * 0.82
 		end
+	end
+end
+
+-- The cap along the top of a thatched roof. cf = the middle of the ridge, which runs along X.
+function K:ridge(cf, wide, color)
+	if self:has("ThatchRidge") then
+		local n = math.max(1, math.round(wide / 7))
+		local w = wide / n
+		for i = 1, n do
+			self:piece("ThatchRidge", cf * CF(-wide / 2 + (i - 0.5) * w, 0.1, 0) * deg(0, (i % 2) * 180, 0), V3((w + 0.3) / 8, 1, 1))
+		end
+		return
+	end
+	for x = -wide / 2, wide / 2, 1.1 do
+		self:bit(V3(1.4, 0.45, self:r(2.4, 3.8)), cf * CF(x, 0.6, 0) * deg(self:r(-8, 8), self:r(-10, 10), self:r(-6, 6)), K.dark(color, self:r(0, 0.4)), M.Wood)
 	end
 end
 
