@@ -86,3 +86,9 @@ I wouldn't bring dead players back into the same round. It weakens the kill.
 - Every kill lasts the same 2 seconds, including bought ones.
 - Every ability can be seen **and** heard before it lands.
 - **No gore.** Roblox bans [graphic violence and realistic gore](https://about.roblox.com/en-au/community-standards). We cut to black before contact, aim for a [Moderate rating](https://create.roblox.com/docs/production/promotion/content-ratings) or lower, and offer gentler scares as a setting.
+
+## Brady on the kills, 24 Dec 2026, evening
+- **The victim stays down.** Never standing again for a moment before the end. No ice shards on the ground. The victim's camera never flips over. The monster's hands face the way real hands would.
+- **Krampus:** *"at the end he picks them up and throws them in his basket on his back, and the body can js de spawn then but it should happen."*
+- **Bigfoot:** *"I want big foot to lift someone up in the air and roar and then slam them into the ground."* Some kills *"should be pretty brutal"*, in force and not in blood.
+- **All maps** are big, with hiding places and safe spots.

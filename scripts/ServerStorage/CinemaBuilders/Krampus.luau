@@ -183,7 +183,21 @@ return function(centre)
 			elseif kind == "pane" then
 				b:bit(size, at, rgb(255, 220, 170), M.Glass, { Name = "Window", Transparency = 0.82, CastShadow = false, Reflectance = 0.05 })
 			elseif kind == "glass" then
-				b:bit(size, at, b:pick({ rgb(156, 52, 34), rgb(170, 108, 40), rgb(46, 74, 118), rgb(150, 80, 36) }), M.Neon, { Name = "Window", CastShadow = false, Transparency = 0.25 })
+				-- two rows of small panes in lead, each in its own deep colour, with hardly any light behind them
+				local long = size.X > size.Z
+				local w, thin = math.max(size.X, size.Z), math.min(size.X, size.Z)
+				local function lay(u, y, wide, high, thick, color, material)
+					b:bit(long and V3(wide, high, thick) or V3(thick, high, wide), at * CF(long and u or 0, y, long and 0 or u), color, material, { Name = "Window", CastShadow = false })
+				end
+				local rows = math.max(3, math.round(size.Y / 1.7))
+				local h = size.Y / rows
+				for row = 1, rows do
+					for e = -1, 1, 2 do
+						lay(e * w / 4, (row - 0.5) * h - size.Y / 2, w / 2, h, thin, b:pick({ rgb(74, 20, 17), rgb(96, 62, 24), rgb(22, 38, 68), rgb(30, 54, 40), rgb(84, 46, 20) }), M.Neon)
+					end
+					lay(0, (row - 1) * h - size.Y / 2, w, 0.14, thin + 0.08, IRON, M.Metal)
+				end
+				lay(0, 0, 0.16, size.Y, thin + 0.08, IRON, M.Metal)
 			elseif kind == "flame" then
 				marks.flame = flameOf(at, o.range or 21, o.bright or 1.15, o.off)
 			elseif kind == "ember" then
@@ -648,6 +662,9 @@ return function(centre)
 		local before = b.into
 		b.into = prop
 		has("Parcel" .. (i % 3 + 1), cf)
+		local tag = require(game:GetService("ReplicatedStorage").Cinema.Tag)(prop:GetAttribute("Sign"))
+		tag.CFrame = cf * CF(0.35, 2.15, -0.3) * deg(-8, 38, 6)
+		tag.Parent = prop
 		b.into = before
 	end
 	local function mark(name, size, cf)

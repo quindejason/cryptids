@@ -13,6 +13,7 @@ local Art = {
 	StampClosed = "rbxassetid://140688948401680", -- 1024 x 208
 	StampUnsolved = "rbxassetid://139904315522020", -- 800 x 208
 	Icons = "rbxassetid://140375739851912", -- 4 x 4 cells of 128
+	Signs = "rbxassetid://129311621425573", -- 4 x 2 cells of 256, white: the signs over the doors in Krampus's village. See Art.sign
 	Glint = "rbxassetid://129573834545264", -- 128 x 128, white: an eye that throws the light back
 	Shaft = "rbxassetid://100371202870290", -- 128 x 128, white: a beam seen in fog, for Beam.Texture
 	Photos = { -- 768 x 512
@@ -28,6 +29,13 @@ local Art = {
 -- Each cryptid's name is also the icon of its ability.
 local cells = { "Flashlight", "Flare", "Run", "Drop", "Attack", "Chupacabra", "Mothman", "Bigfoot", "Yeti", "Person", "Cross", "Eye", "Flame", "Mouse", "Check", "Clock" }
 Art.CellSize = Vector2.new(128, 128)
+-- Art.sign("Bell") = where that picture is on the sheet Art.Signs, for ImageRectOffset
+Art.SignSize = Vector2.new(256, 256)
+local signs = { "Star", "Moon", "Heart", "Fish", "Key", "Bell", "Boot", "Tree" }
+function Art.sign(name)
+	local i = (table.find(signs, name) or 8) - 1
+	return Vector2.new(i % 4 * 256, i // 4 * 256)
+end
 Art.Cells = {}
 for i, name in cells do
 	Art.Cells[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128

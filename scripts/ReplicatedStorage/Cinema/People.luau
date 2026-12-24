@@ -36,6 +36,10 @@ People.Looks.Navvy = { skin = 4, wear = { { 75068237690215, T.Hat }, { 115116498
 People.Looks.Fireman = { skin = 2, wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(70, 60, 50), Pants = rgb(44, 44, 50) }, dye = { Shirt = rgb(92, 62, 52), Jacket = rgb(80, 86, 96) } }
 People.Looks.Cook = { skin = 4, wear = { { 120133353046905, T.Hair }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Pants = rgb(50, 44, 46) }, dye = { Shirt = rgb(170, 158, 140), Jacket = rgb(132, 112, 98) } }
 People.Looks.Brakeman = { skin = 1, wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(34, 36, 44), Pants = rgb(74, 66, 58) }, dye = { Shirt = rgb(120, 118, 110), Jacket = rgb(78, 58, 52) } }
+-- The village in Tyrol, 1987: loden green, wool and felt hats
+People.Looks.Carver = { skin = 4, wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(48, 58, 44), Pants = rgb(66, 50, 38) }, dye = { Shirt = rgb(186, 172, 150), Jacket = rgb(84, 108, 82) } }
+People.Looks.Neighbour = { skin = 4, wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(58, 52, 50), Pants = rgb(48, 50, 58) }, dye = { Shirt = rgb(150, 66, 54), Jacket = rgb(108, 104, 108) } }
+People.Looks.Mother = { skin = 4, wear = { { 120133353046905, T.Hair }, { 9240776381, T.DressSkirt, true }, { 9240752338, T.Shirt, true }, { 8648380153, T.Jacket, true } }, dye = { DressSkirt = rgb(150, 60, 56), Shirt = rgb(190, 180, 164), Jacket = rgb(96, 110, 92) } }
 local SPARE = { "Hand", "Dancer", "Baker", "Sister" } -- who takes the place of a bot
 
 local function describe(look)
@@ -442,6 +446,33 @@ People.Props = {
 	end,
 	Post = function(m) -- passes so close to the camera that it covers the picture: a cut hides behind it
 		piece(m, V3(14, 1.7, 1.7), CF() * UP, rgb(16, 13, 11), M.Wood, ROUND)
+	end,
+	Orange = function(m) -- for a boot on Saint Nicholas Eve
+		piece(m, V3(0.42, 0.42, 0.42), CF(), rgb(212, 112, 34), M.SmoothPlastic, BALL)
+	end,
+	Basket = function(m) -- as somebody inside sees it, who looks out of its mouth along -Z
+		local rng = Random.new(5)
+		local n = 22
+		for i = 1, n do
+			local a = CFrame.Angles(0, 0, i / n * math.pi * 2)
+			local c = 0.8 + 0.3 * rng:NextNumber()
+			piece(m, V3(0.36, 0.09, 3.5), a * CF(0, 1.5, -0.55) * CFrame.Angles(-0.05, 0, 0), rgb(86 * c, 62 * c, 40 * c), M.Wood)
+			for k = 0, 6 do -- the withies go over one and under the next
+				piece(m, V3(0.47, 0.1, 0.24), a * CF(0, 1.5 + (0.02 + 0.03 * k) * 0.9 + ((i + k) % 2 == 0 and 0.07 or -0.07), 0.9 - k * 0.5), rgb(74 * c, 52 * c, 33 * c), M.Wood)
+			end
+			piece(m, V3(0.5, 0.24, 0.26), a * CF(0, 1.62, -2.24), rgb(60 * c, 42 * c, 28 * c), M.Wood)
+		end
+	end,
+	Lid = function(m) -- hangs from its hinge at the pivot. The light comes through it in stripes
+		local rng = Random.new(8)
+		for i = -4, 4 do
+			local c = 0.8 + 0.3 * rng:NextNumber()
+			local half = math.sqrt(1.72 ^ 2 - (i * 0.37) ^ 2)
+			piece(m, V3(0.315, half * 2, 0.1), CF(i * 0.37, -1.62, 0), rgb(80 * c, 58 * c, 37 * c), M.Wood)
+		end
+		for _, y in { -0.7, -2.5 } do
+			piece(m, V3(2.8, 0.3, 0.1), CF(0, y, -0.1), rgb(58, 40, 27), M.Wood)
+		end
 	end,
 	Harmonica = function(m) -- along X, played on the side that looks at +Z
 		piece(m, V3(0.62, 0.07, 0.2), CF(0, 0.05, 0), rgb(150, 148, 140), M.Metal, { Reflectance = 0.12 })

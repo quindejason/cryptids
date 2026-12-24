@@ -215,3 +215,12 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Changed:** `Game/Combat`, `Kit`, `Bots`, `Scenarios/ElSilbon`, `Shared/Config`, `Client/Effects`, `Score`, `Lens`, `Hud`. **Backup:** `ServerStorage.Backup_2026-12-24_TwoHits`.
 - **Tested in the place:** bots won with him standing still, and won again with him hunting (3 of 4 dead). Hurt, then killed, as a survivor and as El Silbón. A guarded bone moved, the grave wall stopped him at 25.9 studs, it fell after 10 s of hiding. One Chupacabra round with two hits: all four bots died in 2 minutes, on stage 2. No script errors, 60 frames a second as El Silbón.
 - **Untested:** real players, the flare rescue since this change, how the breathing and the hum sound, a dropped bone going home, crews of 8 or more, the other five monsters, phones. **Bots rarely get away after the first hit** (most were killed within about 3 seconds), because they don't start sprinting. Whether people do has to be tried.
+
+### 2026-12-24 18:45 ET | bradyf81's Claude
+**Krampus has his opening film, and Brady's evening notes are written down.** Nothing was published.
+- **Film:** `Cinema/Films/Krampus`, 59.2 seconds in four takes: boots on a doorstep, seven costumes and an eighth with feet, a gift for the door with the same sign, and the view out of his basket. He is seen once, as an outline. Brady hasn't seen it yet, and the black bars will go.
+- **Signs on the gifts:** `Cinema/Tag` makes a card with the picture of a door (`Art.Signs`, `Art.sign`). The map's builder ties one to every parcel. The map in the place doesn't have them until it is built again.
+- **Church windows:** small dark panes in lead instead of flat red ones, also with the next build of the map.
+- **New looks** in `Cinema/People`: Carver, Neighbour, Mother. New props: an orange, the basket and its lid.
+- **Decisions written down:** the Wendigo's rescue in a blizzard, El Silbón's counting, the kills, big maps with hiding places. See `MESSAGES.md`.
+- **Tested:** the whole film, several times, in a play session with this evening's window (pictures shown through a workaround, on my screen only). **Untested:** its sound, reduced motion, several players, one run through a normal round.

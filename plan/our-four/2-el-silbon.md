@@ -53,6 +53,8 @@ One backwards rule that anyone can explain in ten seconds, and that people will 
 | **Ability: Stride** | For 7 s he takes giant steps at speed 23. He can't attack during it, or for 1 s after. 18 s wait. **A stand-in.** | Nothing: he is silent | The next whistle |
 | **Speed** | 16.5 | Nothing but the whistle | The dog |
 
+**Decided by Brady, 24 Dec 2026, 18:07 ET: Count the bones, but he keeps walking.** *"el silbon should be able to walk albeit slower than normal, during the counting so tnat he has an advantage over the players while they have to stand still. And if players move they should get a highlight thru walls for a little bit so he can track them."* This changes the kneeling below.
+
 **What is his ability? (Brady, 24 Dec 2026: "that's lowkey just a warning for players whats his ability?")** Proposed, not approved, from the legend: **Count the bones.** He kneels, opens the sack and counts, and everybody on the map hears the bones click. Until he is done he sees everybody who moves. Stand still and he doesn't find you. The whistle stays his weakness, the counting is his strength, and "don't move" is a rule that anybody understands at once. It would replace the count at the door above.
 
 **The dog:** untie it and it follows one person. It always barks the true way, and once, it stops him for 3 seconds. Then it hides. **It never gets hurt.**

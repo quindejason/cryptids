@@ -3,7 +3,23 @@ Northern Ontario, Canada, November 1913. **Brady chose this monster. The rest is
 
 ![Brady's reference sheet](../../art/our-four/wendigo-sheet.png)
 
-**In one line:** it can smell greed, so the more you carry for yourself, the faster it finds you.
+
+## Brady's decision, 24 Dec 2026, 18:15 ET: a rescue in a blizzard
+**This replaces the food objective and the film below.** Brady: *"it should instead be about being stranded in a blizzard with pretty bad visibility"*, *"your goal is to find and guide npcs back to somewhere"*, *"you have to call out to npcs and listen to their response so you can find them in the blizzard"*.
+
+| | Brady's words |
+|---|---|
+| **Who** | People lost in the snow, *"maybe some npcs will be buried in the snow or hiding somewhere and u hear them saying like HELP or saying IM OVER HERE, but slightly muffled"* |
+| **What you do** | *"just like find them and dig them out or tell them where to go, it doesn't need to be a whole interaction basically u find someone and u get them to go to safety"* |
+| **How many** | *"u shouldn't have to save ALL the people ... have a surplus of like one person so if he's camping u have another option"* |
+| **The Wendigo** | *"tries to mimic ppl, cuz it has the same visibility as u do it needs to lure ppl to it, okay maybe give it slightly just slightly better visibility"* |
+| **The map** | *"all maps should be pretty big since these monsters will be pretty fast"*, with *"hiding places like in wardrobes or in holes or smth or like safe spots"* |
+| **Voices** | *"each npc needs its own voice"*, and *"not be the basic Roblox ones they sound too ai"* |
+| **Freedom** | *"It doendo rlly matter as long as its fun and isnt flawed gameplay and has a clear objective that makes sense"* |
+
+Claude's filling in, not Brady's words: the train stays the safe place, because it is there already and its whistle can be heard in a storm. A rescued person walks there alone along the rope from the nearest post.
+
+**In one line, before that decision:** it can smell greed, so the more you carry for yourself, the faster it finds you.
 
 ## The legend
 "Windigo" stories belong to Algonquian-speaking peoples, among them the Ojibwe, Cree, Innu and Algonquin. They are still told today.

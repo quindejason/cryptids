@@ -193,7 +193,7 @@ Config.Cryptids.Krampus = {
 	Note = "Krampus runs are a living custom that families love. The people in costume are friends. This one is ours.",
 	Win = "The bells rang in Saint Nicholas Day. Every door was open.",
 	Lose = "In the morning the boots were full. Nobody came to fetch them.",
-	Film = 0,
+	Film = 59.2,
 }
 
 -- Film = how many seconds the shots in Client/Films take together.
