@@ -13,12 +13,10 @@ def down(shoulder, elbow, wrist):
 
 
 SPEC = {
-    "stride": (5.0, .30), "stance": .46, "lift": (.17, .20), "wade": .55, "crouch": .012, "hunch": 5, "runLean": 15, "bob": 0, "sway": .034, "ball": 1.15, "flick": .72,
-    "heft": {"drop": .048, "surge": .020, "chest": 5, "roll": 3, "head": 4, "arm": 12, "lag": .15, "idle": 1.0},
-    # fast, it goes down on all fours like the animal it wears
-    "gallop": {"from": 11, "after": .7, "wide": 1.0, "reach": .50, "order": (0, .13, .50, .63), "pitch": -56, "flex": 14, "waist": -22, "drop": -.25, "bounce": .045, "shift": .12, "phase": .4, "palm": 62, "hand": 2.1, "head": 14},
-    "hipTurn": 10, "chestTurn": 10, "hipRoll": 5, "kneeOut": .22, "wide": .95, "breath": (.15, 1.0), "headPitch": -2, "headLoose": 0, "grip": .10, "rock": .5,
-    "arms": {"shoulder": (-3, 0, 3), "elbow": (5, 0, 0), "wrist": (0, 0, 0), "hang": .85, "walk": 23, "run": 32, "pump": 20},
+    "pace": 1.0, "runs": (.6, 1.4), "stride": (5.0, .30), "stance": .34, "hoof": (16, 34, 58), "lift": (.05, .08), "crouch": .012, "hunch": 5, "runLean": 14, "bob": 0, "sway": .016, "ball": 1.15, "flick": .72,
+    "heft": {"drop": .004, "surge": .003, "chest": 1.2, "roll": .8, "head": .8, "arm": 1.6, "lag": .10, "idle": .8},
+    "hipTurn": 5, "chestTurn": 5, "hipRoll": 2.5, "kneeOut": .22, "wide": .95, "breath": (.15, 1.0), "headPitch": -2, "headLoose": 0, "grip": -.16, "rock": .5,
+    "arms": {"shoulder": (-3, 0, 3), "elbow": (5, 0, 0), "wrist": (0, 30, 0), "hang": .85, "walk": 11, "run": 19, "pump": -4},
     "habit": {"every": (1.8, 5.5), "turn": 30, "nod": 5, "tilt": 14, "speed": 5.5},                                  # holds still, then the head snaps round
     "jaw": {"shut": 0, "wide": 33, "rest": .04, "pant": .05},
     "hang": {"ManeFront": ("UpperTorso", .60, 2.0), "ManeBack": ("UpperTorso", .22, 1.5), "LeftMane": ("UpperTorso", .45, 2.0), "RightMane": ("UpperTorso", .45, 2.0),

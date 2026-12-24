@@ -6,11 +6,11 @@ WHO, ROAR = "Krampus", "Shake"
 
 BELLS = {n: (p, .72, 1.5, 13) for n, p in (("Bell1", "UpperTorso"), ("Bell2", "UpperTorso"), ("Bell3", "LowerTorso"), ("Bell4", "LowerTorso"), ("Bell5", "LowerTorso"), ("Bell6", "LowerTorso"))}
 SPEC = {
-    "stride": (4.4, .27), "stance": .48, "lift": (.13, .17), "crouch": .012, "hunch": 0, "runLean": 24, "bob": 0, "sway": .044, "ball": .88, "flick": .9,
-    "heft": {"drop": .066, "surge": .026, "chest": 7, "roll": 5, "head": 5, "arm": 10, "lag": .17, "idle": 1.6},
-    "hipTurn": 10, "chestTurn": 9, "hipRoll": 7, "kneeOut": .30, "wide": 1.0, "breath": (.22, 2.2), "headPitch": 0, "headLoose": .10, "grip": .0, "rock": 2.2,
-    "limp": {"side": -1, "lift": .38, "dip": .020},
-    "arms": {"shoulder": (0, 0, 2), "elbow": (4, 0, 0), "wrist": (0, 0, 0), "hang": .75, "walk": 24, "run": 34, "pump": 24},
+    "pace": .92, "runs": (.6, 1.5), "stride": (4.4, .27), "stance": .36, "lift": (.07, .11), "crouch": .012, "hunch": 2, "runLean": 13, "bob": 0, "sway": .022, "ball": .88, "flick": .9,
+    "heft": {"drop": .006, "surge": .004, "chest": 1.6, "roll": 1.0, "head": 1.0, "arm": 1.6, "lag": .10, "idle": 1.0},
+    "hipTurn": 5, "chestTurn": 4, "hipRoll": 3.5, "kneeOut": .30, "wide": 1.0, "breath": (.22, 2.2), "headPitch": 0, "headLoose": .10, "grip": -.10, "rock": 1.2,
+    "limp": {"side": -1, "lift": .70, "dip": .008},
+    "arms": {"shoulder": (0, 0, 2), "elbow": (4, 0, 0), "wrist": (0, 12, 0), "hang": .75, "walk": 10, "run": 15, "pump": 4},
     "habit": {"every": (2.2, 5.0), "turn": 34, "nod": 8, "tilt": 12, "speed": 3.2},
     "jaw": {"shut": -20, "wide": 13, "rest": .56, "pant": .12},
     "hang": dict(BELLS, **{

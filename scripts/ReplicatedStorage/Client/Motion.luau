@@ -18,7 +18,10 @@
      of those bones by its own name.
      heft = the weight of a step, for all of them: drop = how far the body falls onto each foot, surge = how much every step pushes and brakes,
      chest, roll, head, arm, sack = degrees each of them gives way, lag = how much later every next part follows (in steps), idle = how it
-     shifts from one leg to the other. gallop.after = seconds of running before it goes down on all fours, hand = wrist to fingertips,
+     shifts from one leg to the other. Small numbers: Brady wants it subtle.
+     pace = the stride of a real animal of that size at that speed, times this number (Alexander's rule: stride = 2.3 hip heights x Froude ^ 0.3);
+     without it, stride is used. runs = { from, to }: the Froude number at which a walk turns into a run (a person: about 0.5 to 1).
+     hoof = { landing, leaving, folded }: how far the long foot of a deer turns over its hoof in one step, in degrees. gallop.after = seconds of running before it goes down on all fours, hand = wrist to fingertips,
      head = how far it lifts its head to look ahead. limp = { side = -1 left or 1 right, lift, dip }: that foot is dragged, and the body sinks when it lands on it. ]]
 local Moves = require(script.Parent.Parent.Shared.Moves)
 local Curve = require(script.Parent.Parent.Shared.Curve)
@@ -46,6 +49,7 @@ local function mix(a, b, t)
 end
 
 local thump = Curve.thump
+local GRAVITY = 35 -- studs a second, every second: what falling looks like at the size of an avatar
 local NONE = { drop = 0, surge = 0, chest = 0, roll = 0, head = 0, arm = 0, lag = 0, idle = 0, sack = 0 }
 
 local Tree = {
@@ -96,6 +100,7 @@ function Motion.new(char, id)
 	self.tall = char:GetAttribute("Tall") or hum.HipHeight + root.Size.Y / 2 -- from the ground to the root part
 	local p = self.pivot
 	self.leg = (p.LeftKnee - p.LeftHip).Magnitude + (p.LeftAnkle - p.LeftKnee).Magnitude
+	self.hip = self.tall + p.LeftHip.Y
 	self.arm = (p.LeftElbow - p.LeftShoulder).Magnitude + (p.LeftWrist - p.LeftElbow).Magnitude
 	self.t, self.phase, self.time = 0, 0, math.random() * 10
 	self.vel, self.yawRate, self.lastCF, self.moving = Vector3.zero, 0, root.CFrame, false
@@ -265,6 +270,8 @@ end
 
 function Motion:feetStep(dt, flat, speed, T, stance, run)
 	local spec = self.spec
+	local reach = spec.pace and mix(0.5, 0.36, run) or 0.5
+	local hoof = spec.hoof
 	local pos = self.root.Position
 	for i, f in self.feet do
 		if f.hand and self.quad < 0.05 then
@@ -291,8 +298,8 @@ function Motion:feetStep(dt, flat, speed, T, stance, run)
 			if late then -- slowing down cut the step short: it still comes down in its own time
 				f.swing.late = true
 				f.swing.t = min(1, f.swing.t + dt / 0.2)
-				f.land = home + self.vel * ((1 - f.swing.t) * 0.2 + stance * T * 0.5)
-			elseif p < stance then
+				f.land = home + self.vel * ((1 - f.swing.t) * 0.2 + stance * T * reach)
+			elseif p < stance and not (spec.pace and f.swing and p > stance * 0.5) then -- a foot that has only just left stays in the air, even if a slower step would still have it standing
 				if f.swing then
 					f.swing = nil
 					f.pos = self:ground(f.land or f.pos)
@@ -308,7 +315,7 @@ function Motion:feetStep(dt, flat, speed, T, stance, run)
 					f.pos = self:ground(home + off.Unit * most)
 				end
 				local u = p / stance
-				f.pitch = -smooth(0.5, 1, u) * mix(16, 38, run) + (1 - smooth(0, 0.22, u)) * mix(9, 4, run)
+				f.pitch = hoof and mix(hoof[1], -hoof[2], u) * mix(0.75, 1, run) or -smooth(0.5, 1, u) * mix(spec.pace and 32 or 16, 38, run) + (1 - smooth(0, 0.22, u)) * mix(9, 4, run)
 				f.up = 0
 				continue
 			end
@@ -319,15 +326,20 @@ function Motion:feetStep(dt, flat, speed, T, stance, run)
 						self.onStep(self, f, f.pos, speed)
 					end
 				end
-				local t = (p - stance) / (1 - stance)
-				f.swing = f.swing or { from = f.pos, yaw = f.yaw }
+				local t = max((p - stance) / (1 - stance), f.swing and spec.pace and f.swing.t < 1 and f.swing.t + (p < stance and dt / ((1 - stance) * T) or 0) or 0)
+				f.swing = f.swing or { from = f.pos, yaw = f.yaw, first = min(t, 0.9), pitch = f.pitch, up = f.up }
 				f.swing.t = t
 				local left = (1 - t) * (1 - stance) * T
-				f.land = home + self.vel * (left + stance * T * 0.5)
+				f.land = home + self.vel * (left + stance * T * reach)
 			end
 		elseif f.swing then
-			f.swing.t += dt / (wide and 0.17 or 0.3)
+			f.swing.t += dt / (wide and 0.17 or spec.pace and 0.22 or 0.3)
 			f.land = spec.wade and f.land and f.land:Lerp(home, 1 - exp(-12 * dt)) or home
+			if spec.pace and not wide and f.swing.first then -- it stopped in the middle of a step: the foot goes down close to where it is
+				local off = (f.pos - home) * V3(1, 0, 1)
+				f.swing.off = f.swing.off or off.Magnitude > 0.01 and off.Unit * min(off.Magnitude, self.leg * 0.45) or off
+				f.land = home + f.swing.off
+			end
 			if f.swing.t >= 1 then
 				f.swing = nil
 				f.pos, f.yaw, f.pitch, f.up = self:ground(home), self.yaw, 0, 0
@@ -344,12 +356,14 @@ function Motion:feetStep(dt, flat, speed, T, stance, run)
 			for _, o in self.feet do
 				busy = busy or (o.swing ~= nil and o.hand == f.hand)
 			end
-			if not busy and (off > self.leg * 0.2 or turned > 0.5) and not self.held then
-				f.swing = { from = f.pos, yaw = f.yaw, t = 0 }
+			if (not busy or spec.pace and off > self.leg * 0.45) and (off > self.leg * 0.2 or turned > 0.5) and not self.held then
+				f.swing = { from = f.pos, yaw = f.yaw, t = 0, pitch = f.pitch, small = clamp(off / self.leg, 0.35, 1) }
 			end
 			continue
 		end
-		local t = f.swing.t
+		local first = f.swing.first or 0 -- setting off from standing, the step is already half over: short and quick, not a lunge
+		local t = clamp((f.swing.t - first) / (1 - first), 0, 1)
+		lift *= (f.swing.small or 1) * (1 - 0.45 * first)
 		local land = self:ground(f.land)
 		local k, rise = mix(t, t * t * (3 - 2 * t), 0.75), sin(pi * t ^ 0.82)
 		local wade = (spec.wade or 0) * (1 - 0.65 * run) -- running, there is no time to hold the foot up
@@ -357,10 +371,18 @@ function Motion:feetStep(dt, flat, speed, T, stance, run)
 			k = mix(k, smooth(0.12, 0.78, t), wade)
 			rise = mix(rise, smooth(0, 0.34, t) * (1 - smooth(0.6, 1, t) ^ 1.3), wade)
 		end
+		if spec.pace then -- leaves the ground and comes down softly
+			k, rise = mix(t, t * t * (3 - 2 * t), 0.9), sin(pi * t ^ 0.8) ^ 1.4
+		end
 		f.pos = f.swing.from:Lerp(land, k)
-		f.up = lift * rise
+		f.up = lift * rise + (f.swing.up or 0) * (1 - smooth(0, 0.5, t))
 		local turn = (self.yaw - f.swing.yaw + pi) % TAU - pi
 		f.yaw = f.swing.yaw + turn * k
+		if spec.pace then -- from how it left the ground to how it will land, without a jump at either end
+			local fold = hoof and hoof[3] * mix(0.75, 1, run) or mix(40, 46, run)
+			f.pitch = mix(mix(f.swing.pitch or 0, -fold, smooth(0, 0.4, t)), hoof and hoof[1] * mix(0.75, 1, run) or mix(9, 4, run), smooth(0.3, 0.95, t))
+			continue
+		end
 		f.pitch = mix(mix(-16, -38, run), -mix(20, 58, run), sin(clamp(t * 2, 0, 1) * pi / 2)) * (1 - smooth(0.25, 0.8, t)) + mix(9, 4, run) * smooth(0.6, 1, t)
 		if wade > 0 then
 			f.pitch = mix(f.pitch, -34 * smooth(0, 0.3, t) * (1 - smooth(0.9, 1, t)), wade)
@@ -384,7 +406,7 @@ function Motion:update(dt)
 		went = Vector3.zero
 	end
 	local v = (root.Anchored or not root.AssemblyLinearVelocity) and went / max(dt, 1 / 240) or root.AssemblyLinearVelocity
-	local before = self.vel
+	local before, hoofed = self.vel, spec.hoof ~= nil
 	self.vel = self.vel:Lerp(v * V3(1, 0, 1), 1 - exp(-13 * dt))
 	local vy = v.Y
 	local speed = self.vel.Magnitude
@@ -395,10 +417,11 @@ function Motion:update(dt)
 	local push = flat:VectorToObjectSpace(self.vel - before) / max(dt, 1 / 240)
 	local was = self.moving
 	self.moving = speed > (was and 0.9 or 1.6)
-	if self.moving and not was then
-		self.phase = 0.5 -- the left foot goes first
+	local froude = speed * speed / (GRAVITY * self.hip)
+	local run = spec.runs and smooth(spec.runs[1], spec.runs[2], froude) or smooth(6, 13, speed)
+	if self.moving and not was then -- one foot already stands under the body, as in the middle of a step, and the other one goes
+		self.phase = (self.feet[2].swing and 0 or 0.5) + (spec.stance or 0.42) * 0.5
 	end
-	local run = smooth(6, 13, speed)
 	self.mv = ease(self.mv, self.moving and smooth(0, 5, speed) or 0, 9, dt)
 
 	------------------------------------------------------------ what it is doing
@@ -429,8 +452,8 @@ function Motion:update(dt)
 	local still = 1 - mv
 
 	------------------------------------------------------------ rhythm
-	local stride = (spec.stride[1] + spec.stride[2] * speed) * self.size
-	local T = clamp(stride / max(speed, 0.1), 0.26, 1.5)
+	local stride = spec.pace and spec.pace * 2.3 * self.hip * max(froude, 0.02) ^ 0.3 or (spec.stride[1] + spec.stride[2] * speed) * self.size
+	local T = clamp(stride / max(speed, 0.1), 0.26, 1.8)
 	local stance = mix(mix(0.62, spec.stance or 0.42, run), 0.36, quad)
 	if self.moving then
 		self.phase = (self.phase + dt / T) % 1
@@ -483,7 +506,9 @@ function Motion:update(dt)
 	local breath = sin(time * spec.breath[1] * TAU)
 	local G = self.tall
 	local hf = spec.heft or NONE
-	if spec.heft then -- a heavy body leans too far and comes back, when it starts and when it stops
+	if spec.pace then
+		self.lean = ease(self.lean, clamp(-push.Z, -40, 40) * 0.06 + run * spec.runLean, 4, dt)
+	elseif spec.heft then -- a heavy body leans too far and comes back, when it starts and when it stops
 		self.leanV = (self.leanV or 0) + ((clamp(-push.Z, -40, 40) * 0.3 + run * spec.runLean - self.lean) * 60 - (self.leanV or 0) * 8) * dt
 		self.lean += self.leanV * dt
 	else
@@ -506,6 +531,15 @@ function Motion:update(dt)
 	local y = -spec.crouch * G * (1 - air) - spec.bob * G * beat * two * mix(0.6, 1, run) + breath * 0.004 * G * still
 	y += quad * (gal and gal.drop * G + gal.bounce * G * sin(ph * 1 + gal.phase + 1.2) or 0)
 	y += leap * G * 0.22 - hf.drop * G * thump(step, run) * two
+	if spec.pace then -- the hips sink just enough for the legs to reach. Walking, they rise over the standing foot; running, they sink into it
+		local tall = self.hip - self.feet[1].height
+		local reach, off, on = mix(0.5, 0.36, run), rad(spec.hoof and spec.hoof[2] or mix(32, 38, run)), rad(spec.hoof and spec.hoof[1] or 0)
+		local ball, high, long = -self.feet[1].ball.Z, self.feet[1].height, (self.leg * 0.965) ^ 2
+		local front, rear = stride * stance * reach - high * sin(on), stride * stance * (1 - reach) - ball * (1 - cos(off)) - high * sin(off) -- behind, the heel is up already
+		local need = max(tall - sqrt(max(0, long - front * front)), tall - sqrt(max(0, long - rear * rear)) - ball * sin(off) + high * (1 - cos(off)))
+		self.sink = ease(self.sink or 0, clamp(need, 0, 0.2 * self.hip), 7, dt)
+		y += (-self.sink * (1 - (1 - run) * 0.7 * (0.5 + 0.5 * beat)) - run * 0.018 * G * beat) * two
+	end
 	if spec.limp then
 		y -= spec.limp.dip * G * max(0, -side * spec.limp.side) * two * (1 - 0.5 * run)
 	end
@@ -530,18 +564,18 @@ function Motion:update(dt)
 		f.step, f.hop = step, ease(f.hop or 0, min(rate * 0.07, 0.55 * self.size), 22, dt) -- and lifts it to get there
 		yaw -= f.side * rad(open) * still
 		f.heel = layer("Heel", { 0, 0, 0 })
-		f.turn = CFrame.Angles(0, clamp(yaw, -0.9, 0.9), 0) * ang(f.pitch * (spec.flick or 1) + f.heel, 0, 0)
+		f.turn = CFrame.Angles(0, clamp(yaw, -0.9, 0.9), 0) * ang(f.pitch * (not hoofed and spec.flick or 1) + f.heel, 0, 0)
 		local foot = inv * f.pos + step + V3(0, f.up + f.hop, 0)
 		local a = V3(0, f.height, 0)
 		f.goal = foot + CFrame.Angles(0, yaw, 0) * f.ball + f.turn * (a - f.ball)
 		local h = self.D.LowerTorso * self.pivot[f[1]]
 		local far = ((f.goal - h) * V3(1, 0, 1)).Magnitude
-		local most = sqrt(max(0, (self.leg * 0.99) ^ 2 - far * far))
+		local most = sqrt(max(0, (self.leg * (spec.pace and 0.985 or 0.99)) ^ 2 - far * far)) -- a leg that is quite straight snaps when it bends
 		if not f.swing then
 			drop = max(drop, h.Y - (f.goal.Y + most))
 		end
 	end
-	self.dip = ease(self.dip, min(drop, G * 0.22) * (1 - air), drop > self.dip and 40 or 10, dt)
+	self.dip = ease(self.dip, min(drop, G * (spec.pace and (self.moving or mv > 0.05) and 0.08 or 0.22)) * (1 - air), drop > self.dip and (spec.pace and 24 or 40) or (spec.pace and 6 or 10), dt)
 	self:set("Root", hipTurn, shift - V3(0, self.dip, 0))
 
 	------------------------------------------------------------ spine and head
@@ -631,13 +665,20 @@ function Motion:update(dt)
 		local knee = layer("Knees", { spec.kneeOut or 0.3, 0, 0 })
 		local pole = self.D.LowerTorso:VectorToWorldSpace(V3(f.side * knee, -0.2 * quad, -1))
 		pole = pole:Lerp(V3(f.side * knee, 0, -1), 0.6)
+		if spec.pace then -- a leg never locks quite straight: that is where knees snap
+			local h = self.D.LowerTorso * self.pivot[f[1]]
+			local d, soft, most = (goal - h).Magnitude, self.leg * mix(0.985, 0.95, mv), self.leg * 0.99
+			if d > soft then
+				goal = h + (goal - h).Unit * (soft + (most - soft) * (1 - exp((soft - d) / (most - soft))))
+			end
+		end
 		local r1, r2, shin = self:solve(f, goal, pole)
 		self:set(f[1], r1)
 		self:set(f[2], r2)
 		self:set(f[3], shin:Inverse() * turn)
 		local toe = self.bones[f.side < 0 and "LeftToeBase" or "RightToeBase"]
 		if toe then
-			toe.bone.Transform = toe.back * ang(clamp(-f.pitch * (spec.flick or 1), -10, 46) * 0.85 * (1 - air) - f.heel, 0, 0) * toe.q
+			toe.bone.Transform = toe.back * ang(clamp(-f.pitch * (not hoofed and spec.flick or 1), -10, 46) * 0.85 * (1 - air) - f.heel, 0, 0) * toe.q
 		end
 	end
 
@@ -650,7 +691,7 @@ function Motion:update(dt)
 		local jolt = hf.arm * thump(step - 1.5 * hf.lag, run) * two
 		local amount = mix(arms.walk, arms.run, run)
 		local sx, sy, sz = layer(name .. "Shoulder", { arms.shoulder[1] - (spec.heft and hangs or wx) * arms.hang + swing * amount + breath * 1.2 * still - jolt * 0.5, arms.shoulder[2], arms.shoulder[3] + 3 * run * two + jolt * 0.4 - rest * s })
-		local ex, ey, ez = layer(name .. "Elbow", { arms.elbow[1] + run * two * arms.pump + (spec.heft and max(0, after) * 0.6 or max(0, swing) * 0.5) * amount + jolt, arms.elbow[2], arms.elbow[3] })
+		local ex, ey, ez = layer(name .. "Elbow", { arms.elbow[1] + run * two * arms.pump + (spec.heft and (0.5 + 0.5 * after) * 0.5 * two or max(0, swing) * 0.5) * amount + jolt, arms.elbow[2], arms.elbow[3] })
 		local rx, ry, rz = layer(name .. "Wrist", { arms.wrist[1] - (spec.heft and last * hf.arm * 1.6 or swing * 9), arms.wrist[2], arms.wrist[3] })
 		if air > 0.01 and spec.airArm then
 			local a = spec.airArm

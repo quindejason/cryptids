@@ -25,10 +25,10 @@ def facing(d, n):
 LOW = {"Hips": (-24, 0, 0), "Waist": (-34, 0, 0)}
 
 SPEC = {
-    "stride": (5.4, .32), "stance": .46, "lift": (.20, .17), "wade": .85, "crouch": .004, "hunch": 4, "runLean": 7, "bob": 0, "sway": .036,
-    "heft": {"drop": .050, "surge": .022, "chest": 6, "roll": 3.5, "head": 5, "arm": 11, "lag": .16, "idle": 1.8, "sack": 10},
-    "hipTurn": 10, "chestTurn": 9, "hipRoll": 5, "kneeOut": .14, "wide": .82, "breath": (.17, 1.1), "headPitch": -5, "headLoose": 0, "grip": .10, "rock": 2.6,
-    "arms": {"shoulder": (2, 0, 2), "elbow": (5, 0, 0), "wrist": (0, 0, 0), "hang": .85, "walk": 25, "run": 36, "pump": 14},
+    "pace": 1.0, "runs": (.7, 1.6), "stride": (5.4, .32), "stance": .34, "lift": (.07, .12), "crouch": .004, "hunch": 4, "runLean": 8, "bob": 0, "sway": .016,
+    "heft": {"drop": .004, "surge": .003, "chest": 1.0, "roll": .7, "head": .6, "arm": 1.4, "lag": .10, "idle": 1.0, "sack": 3},
+    "hipTurn": 5, "chestTurn": 4, "hipRoll": 2.5, "kneeOut": .14, "wide": .82, "breath": (.17, 1.1), "headPitch": -5, "headLoose": 0, "grip": .10, "rock": 1.4,
+    "arms": {"shoulder": (2, 0, 2), "elbow": (5, 0, 0), "wrist": (0, 0, 0), "hang": .85, "walk": 14, "run": 20, "pump": 20},
     "habit": {"every": (2.6, 6.5), "turn": 16, "nod": 2, "tilt": 5, "speed": 1.7},
     "jaw": {"shut": 0, "wide": 24, "rest": 0.02, "pant": 0.0},
     "carry": {"Right": {"at": (.83, 2.50, -.80), "pole": (.55, -1, .10), "turn": facing((-.78, .58, -.10), (.10, .10, -1)), "grip": .95}},

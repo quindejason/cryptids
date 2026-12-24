@@ -13,3 +13,17 @@ What I take from all of that, which Brady hasn't confirmed:
 5. **Big enough to fear.** Nothing smaller than 8 studs.
 6. **Less fresh blood than the sheets.** The Wendigo's hands and muzzle and El Silbón's sack turn dark and dry. It looks older and worse, and keeps the age rating lower.
 7. **They must stand beside Mothman** and look like the same game.
+
+## How they move (Brady, 24 Dec 2026, evening)
+*"use the animal that is closest to the monster we're doing as a reference"*, *"rn they all seem OVERLY animated ... I just wanted subtle things added to their limbs to make them more natural"*, and the same for hands.
+
+| Monster | Copied from (our choice, Brady has seen the list) |
+|---|---|
+| Wendigo | A starving deer on its hind legs. Upright only: Brady said to drop the all fours if the body isn't made for it |
+| Krampus | A goat on its hind legs |
+| El Silbón | A very tall, thin man |
+| Loch Ness Monster | A sea turtle's flippers and a swan's neck |
+| Bigfoot | A gorilla |
+| Yeti | A bear standing up |
+| Mothman | A moth's wings, an owl's stillness |
+| Chupacabra | A sick, hairless coyote |

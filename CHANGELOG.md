@@ -224,3 +224,12 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **New looks** in `Cinema/People`: Carver, Neighbour, Mother. New props: an orange, the basket and its lid.
 - **Decisions written down:** the Wendigo's rescue in a blizzard, El Silbón's counting, the kills, big maps with hiding places. See `MESSAGES.md`.
 - **Tested:** the whole film, several times, in a play session with this evening's window (pictures shown through a workaround, on my screen only). **Untested:** its sound, reduced motion, several players, one run through a normal round.
+
+### 2026-12-24 18:50 ET | bradyf81's Claude
+**All monsters walk, run and stop more calmly.** In the place and in the repo, nothing published. Brady found the last version overdone, El Silbón's legs twitched after each step, everybody began with one huge step, and the Wendigo on all fours looked broken.
+- **All fours is gone:** the Wendigo's body isn't made for it. He runs upright, like a deer on its hind legs.
+- **`Client/Motion`:** the length of a step now follows from the length of the leg and the speed, as with real animals. Knees no longer snap straight, the first step is a normal one, a stop ends with the foot close to where it is, hips sink only as far as the legs need. It acts for bodies with `pace` in their moves: ElSilbon, Wendigo, Krampus.
+- **`Cinema/Moves` for those three:** small numbers for chest, hips, arms and head, wrists that let the hands hang. Which animal stands behind which monster: `plan/our-four/LOOK.md`.
+- **New tool:** `art/source/tools/strip.luau`, one step as a row of figures, and numbers for how smooth it is.
+- **Backup:** `ServerStorage.Backup_2026-12-24_Movement`.
+- **Tested:** the three on a test floor, walking, running, setting off and stopping at nine different moments each. El Silbón's knees at a run are about six times smoother than before. **Untested:** in a real round, on slopes and stairs, and quindejason's four, whose movement is unchanged until I rebuild them.
