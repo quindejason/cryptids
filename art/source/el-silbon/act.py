@@ -71,6 +71,24 @@ def dummy(at=(0, -3.2, 0)):
     return obs
 
 
+def held(obs, rest, t):
+    """Puts the figure where the kill holds it, as Moves.hold does in the game."""
+    ks = SPEC["Victim"]["keys"]
+    a = max([k for k in ks if k[0] <= t] or ks[:1], key=lambda k: k[0])
+    b = next((k for k in ks if k[0] > t), a)
+    w = (t - a[0]) / (b[0] - a[0]) if b[0] > a[0] else 0
+    at, look, up = [np.array(a[i], float) * (1 - w) + np.array(b[i], float) * w for i in (1, 2, 3)]
+    f = look / np.linalg.norm(look)
+    r = np.cross(f, up)
+    r /= np.linalg.norm(r)
+    T = np.eye(4)
+    T[:3, :3], T[:3, 3] = np.stack([r, np.cross(r, f), -f], 1), at
+    G = np.array([[-1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 6.05], [0, 0, 0, 1.]])        # game studs from his root -> Blender
+    F = np.array([[-1, 0, 0, 0], [0, 0, 1, -3], [0, 1, 0, 0], [0, 0, 0, 1.]])          # the figure as built -> its own studs
+    for o, m in zip(obs, rest):
+        o.matrix_world = Matrix((G @ T @ F).tolist()) @ m
+
+
 def fast(size, high, at, view):
     sc = bpy.context.scene
     sc.render.engine = "BLENDER_WORKBENCH"
@@ -100,6 +118,8 @@ def main(a):
     fl.diffuse_color = (.10, .10, .11, 1)
     bpy.context.active_object.data.materials.append(fl)
     man = dummy() if "+man" in shots else []
+    bpy.context.view_layer.update()
+    stand = [Matrix.Translation((0, 3.2, 0)) @ o.matrix_world for o in man]
     pics = []
     size, at, high = (420, 560), (0, -.6, 5.6), 13.2
     for q in [s for s in shots if s.startswith("cam=")]:
@@ -108,7 +128,10 @@ def main(a):
     for q in shots:
         if q.startswith("+") or q.startswith("cam="):
             continue
-        put_all(rig, B.pose(**read(q)))
+        do = read(q)
+        put_all(rig, B.pose(**do))
+        if man and "kill" in do:
+            held(man, stand, do["kill"])
         views = view.split("+")
         for vv in views:
             pics.append(shot(out + "/_a_%s.png" % name, vv, at, high, size))

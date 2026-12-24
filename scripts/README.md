@@ -17,7 +17,7 @@ Copies of every script in the game, laid out the way they are in Studio: `script
 
 `ServerStorage/MapBuilders`, `CreatureBuilders` and `DevTools` only run while editing. Players never load them.
 
-**`ReplicatedStorage/Cinema` and `ServerStorage/CinemaBuilders`** are bradyf81's side, and in the place since 24 Dec 2026: see `method/builds/our-place.md`. Only in the repo: `Cinema/Roll` (the switch) and `CinemaBuilders/VillageKit`.
+**`ReplicatedStorage/Cinema` and `ServerStorage/CinemaBuilders`** are bradyf81's side, and in the place since 24 Dec 2026: see `method/builds/our-place.md`. `Cinema/Moves` is written by the Blender scripts, not by hand. Only in the repo: `Cinema/Roll` (the switch) and `CinemaBuilders/VillageKit`.
 
 ## Not in these files
 The scripts need things that exist only in the place: `ReplicatedStorage.State`, `Remotes` and `Inputs`, the props in `ServerStorage.ArtKit`, and the built lobby and maps in `Workspace`.

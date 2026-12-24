@@ -10,3 +10,5 @@
 | `loch-ness-monster-sheet.png` | Side, front, three-quarter. No back or top view. | [Loch Ness Monster](../../plan/our-four/4-loch-ness-monster.md) |
 
 Brady on the Wendigo: *"i want wendigo to be the classically portrayed one with antlers and creepy and stuff"*.
+
+**Our own work so far** is in the same folder: `el-silbon-our-model.png` (the model) and `el-silbon-moves.jpg` (walk, run, swing, whistle, counting bones, kill).

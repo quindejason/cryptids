@@ -5,7 +5,13 @@
 
      All poses are turns away from the model's resting shape, in the body's own axes:
      x tips back (+) or forward (-), y turns left (+) or right (-), z rolls. Arms, hands and
-     wings are written once and mirrored. What each creature does is listed in Shared/Moves. ]]
+     wings are written once and mirrored. What each creature does is listed in Shared/Moves.
+
+     Only for the ones that ask for it (El Silbón): rock = degrees it sways while standing; wade = 0-1, how much it
+     lifts its feet like a bird in water; carry = a hand that keeps hold of something on its own back; trim = lips, hat,
+     sack and loose cloth. In a pose: LeftStep and RightStep = { out, forward, turned out } in studs, where the foot stands;
+     Knees = { how far they point out }; Carry = { 1 while that hand holds on }; Lips = { pushed forward }; Hat and HatSlip =
+     how the hat is turned and moved; Brim = { front, back, sides }, up is plus; Sack1 to Sack3 and SackTail. ]]
 local Moves = require(script.Parent.Parent.Shared.Moves)
 
 local Motion = {}
@@ -281,7 +287,12 @@ function Motion:feetStep(dt, flat, speed, T, stance, run)
 		local lift = self.tall * mix(spec.lift[1], spec.lift[2], run) * (f.hand and 0.8 or 1)
 		if self.moving then
 			local p = (self.phase + offset) % 1
-			if p < stance then
+			local late = spec.wade and f.swing and f.swing.t < 1 and (f.swing.late or p < stance)
+			if late then -- slowing down cut the step short: it still comes down in its own time
+				f.swing.late = true
+				f.swing.t = min(1, f.swing.t + dt / 0.2)
+				f.land = home + self.vel * ((1 - f.swing.t) * 0.2 + stance * T * 0.5)
+			elseif p < stance then
 				if f.swing then
 					f.swing = nil
 					f.pos = self:ground(f.land or f.pos)
@@ -301,14 +312,22 @@ function Motion:feetStep(dt, flat, speed, T, stance, run)
 				f.up = 0
 				continue
 			end
-			local t = (p - stance) / (1 - stance)
-			f.swing = f.swing or { from = f.pos, yaw = f.yaw }
-			f.swing.t = t
-			local left = (1 - t) * (1 - stance) * T
-			f.land = home + self.vel * (left + stance * T * 0.5)
+			if not late then
+				if f.swing and f.swing.late then
+					f.pos, f.yaw, f.swing = self:ground(f.land), self.yaw, nil
+					if self.onStep then
+						self.onStep(self, f, f.pos, speed)
+					end
+				end
+				local t = (p - stance) / (1 - stance)
+				f.swing = f.swing or { from = f.pos, yaw = f.yaw }
+				f.swing.t = t
+				local left = (1 - t) * (1 - stance) * T
+				f.land = home + self.vel * (left + stance * T * 0.5)
+			end
 		elseif f.swing then
 			f.swing.t += dt / (wide and 0.17 or 0.3)
-			f.land = home
+			f.land = spec.wade and f.land and f.land:Lerp(home, 1 - exp(-12 * dt)) or home
 			if f.swing.t >= 1 then
 				f.swing = nil
 				f.pos, f.yaw, f.pitch, f.up = self:ground(home), self.yaw, 0, 0
@@ -332,12 +351,20 @@ function Motion:feetStep(dt, flat, speed, T, stance, run)
 		end
 		local t = f.swing.t
 		local land = self:ground(f.land)
-		local k = mix(t, t * t * (3 - 2 * t), 0.75)
+		local k, rise = mix(t, t * t * (3 - 2 * t), 0.75), sin(pi * t ^ 0.82)
+		local wade = (spec.wade or 0) * (1 - 0.65 * run) -- running, there is no time to hold the foot up
+		if wade > 0 then -- up, hold, then the toes go in first
+			k = mix(k, smooth(0.12, 0.78, t), wade)
+			rise = mix(rise, smooth(0, 0.34, t) * (1 - smooth(0.6, 1, t) ^ 1.3), wade)
+		end
 		f.pos = f.swing.from:Lerp(land, k)
-		f.up = lift * sin(pi * t ^ 0.82)
+		f.up = lift * rise
 		local turn = (self.yaw - f.swing.yaw + pi) % TAU - pi
 		f.yaw = f.swing.yaw + turn * k
 		f.pitch = mix(mix(-16, -38, run), -mix(20, 58, run), sin(clamp(t * 2, 0, 1) * pi / 2)) * (1 - smooth(0.25, 0.8, t)) + mix(9, 4, run) * smooth(0.6, 1, t)
+		if wade > 0 then
+			f.pitch = mix(f.pitch, -34 * smooth(0, 0.3, t) * (1 - smooth(0.9, 1, t)), wade)
+		end
 	end
 end
 
@@ -459,6 +486,8 @@ function Motion:update(dt)
 	px += quad * (gal and gal.pitch + flex * gal.flex or 0) + air * (spec.airPitch or -20)
 	py += -spec.hipTurn * cos(ph) * two
 	pz += (spec.hipRoll * side + self.bank * 0.5) * two + self.bank * quad * 0.7
+	local rock = (spec.rock or 0) * still
+	pz += rock * 0.35 * sin(time * 0.9)
 	local x = -spec.sway * G * side * two * (1 - run * 0.6)
 	local y = -spec.crouch * G * (1 - air) - spec.bob * G * beat * two * mix(0.6, 1, run) + breath * 0.004 * G * still
 	y += quad * (gal and gal.drop * G + gal.bounce * G * sin(ph * 1 + gal.phase + 1.2) or 0)
@@ -478,8 +507,13 @@ function Motion:update(dt)
 			continue
 		end
 		local yaw = f.yaw - self.yaw
+		local out, on, open = layer(f.side < 0 and "LeftStep" or "RightStep", { 0, 0, 0 }) -- a pose may put the foot somewhere else
+		local step = V3(f.side * out, 0, -on) * self.size * still
+		local rate = (step - (f.step or step)).Magnitude / max(dt, 1 / 240)
+		f.step, f.hop = step, ease(f.hop or 0, min(rate * 0.07, 0.55 * self.size), 22, dt) -- and lifts it to get there
+		yaw -= f.side * rad(open) * still
 		f.turn = CFrame.Angles(0, clamp(yaw, -0.9, 0.9), 0) * ang(f.pitch, 0, 0)
-		local foot = inv * f.pos + V3(0, f.up, 0)
+		local foot = inv * f.pos + step + V3(0, f.up + f.hop, 0)
 		local a = V3(0, f.height, 0)
 		f.goal = foot + CFrame.Angles(0, yaw, 0) * f.ball + f.turn * (a - f.ball)
 		local h = self.D.LowerTorso * self.pivot[f[1]]
@@ -497,7 +531,7 @@ function Motion:update(dt)
 	local wx, wy, wz = layer("Waist", { -spec.hunch * 0.65 - self.lean * 0.6 - breath * spec.breath[2], 0, 0 })
 	wx += quad * (gal and gal.waist - flex * gal.flex * 1.3 or 0) + air * (spec.airWaist or -12)
 	wy += (spec.hipTurn + spec.chestTurn) * cos(ph) * two + shake
-	wz -= spec.hipRoll * 1.4 * side * two
+	wz += rock * sin(time * 0.9 - 0.5) - spec.hipRoll * 1.4 * side * two
 	wy += self.look.Y * (spec.waistLook or 0) -- people turn their shoulders along with their head
 	self:set("Waist", ang(wx, wy, wz))
 	self:watch(dt, flat)
@@ -574,8 +608,9 @@ function Motion:update(dt)
 			local trail = h + V3(f.side * 0.08, -0.62 + kick, 0.56 + f.side * 0.1) * self.leg * V3(1, 1, 1)
 			goal, turn = goal:Lerp(trail, air), turn:Lerp(ang(-70, 0, 0), air)
 		end
-		local pole = self.D.LowerTorso:VectorToWorldSpace(V3(f.side * (spec.kneeOut or 0.3), -0.2 * quad, -1))
-		pole = pole:Lerp(V3(f.side * (spec.kneeOut or 0.3), 0, -1), 0.6)
+		local knee = layer("Knees", { spec.kneeOut or 0.3, 0, 0 })
+		local pole = self.D.LowerTorso:VectorToWorldSpace(V3(f.side * knee, -0.2 * quad, -1))
+		pole = pole:Lerp(V3(f.side * knee, 0, -1), 0.6)
 		local r1, r2, shin = self:solve(f, goal, pole)
 		self:set(f[1], r1)
 		self:set(f[2], r2)
@@ -615,8 +650,19 @@ function Motion:update(dt)
 			local q1, q2, low = self:solve(f, goal, V3(s * 0.55, 0.25, 1))
 			r1, r2, r3 = r1:Lerp(q1, quad), r2:Lerp(q2, quad), r3:Lerp(low:Inverse() * tilt, quad)
 		end
-		-- a hand that holds somebody goes exactly where they are
+		local grip, fan = layer(name .. "Hand", { spec.grip or 0.25, 0, 0 })
 		local arm, hold = self.arms[name], self.hold[name]
+		local carry = spec.carry and spec.carry[name]
+		if carry then -- keeps hold of the sack, whatever the back does
+			local w = layer("Carry", { 1, 0, 0 })
+			if w > 0.001 then
+				local back = self.D.UpperTorso
+				local q1, q2, low = self:solve(arm, back * (carry.at * self.size), back:VectorToWorldSpace(carry.pole))
+				r1, r2, r3 = r1:Lerp(q1, w), r2:Lerp(q2, w), r3:Lerp(low:Inverse() * back.Rotation * carry.turn, w)
+				grip, fan = mix(grip, carry.grip, w), mix(fan, 0, w)
+			end
+		end
+		-- a hand that holds somebody goes exactly where they are
 		arm.k = ease(arm.k or 0, hold and 1 or 0, hold and 20 or 9, dt)
 		arm.at = hold and inv * hold or arm.at
 		if arm.k > 0.01 and arm.at then
@@ -627,7 +673,6 @@ function Motion:update(dt)
 		self:set(name .. "Shoulder", r1)
 		self:set(name .. "Elbow", r2)
 		self:set(name .. "Wrist", r3)
-		local grip, fan = layer(name .. "Hand", { spec.grip or 0.25, 0, 0 })
 		self:hand(name, mix(grip, -0.15, quad), mix(fan, 0.5, quad))
 	end
 
@@ -655,7 +700,48 @@ function Motion:update(dt)
 			self:wing(n, mix(x0, fly[1], open), mix(y0, fly[2] + beatNow * fly[4], open), mix(z0, fly[3], open))
 		end
 	end
+	if spec.trim then
+		self:trim(layer)
+	end
 	self:apply()
+end
+
+-- Turns a loose bone, in the body's own axes.
+function Motion:bend(name, turn)
+	local b = self.bones[name]
+	if b then
+		b.bone.Transform = b.back * turn * b.q
+	end
+end
+
+-- Lips, hat, sack, hair and cloth: small things that have to follow what the body does.
+function Motion:trim(layer)
+	local none, D, p, size = { 0, 0, 0 }, self.D, self.pivot, self.size
+	local lips = layer("Lips", none)
+	self:bend("LipTop", CF(V3(0, -0.004, -0.05) * lips * size) * ang(-8 * lips))
+	self:bend("LipLow", CF(V3(0, 0.006, -0.05) * lips * size) * ang(8 * lips))
+	self:bend("Hat", CF(V3(layer("HatSlip", none)) * size) * ang(layer("Hat", none)))
+	local front, back, sides = layer("Brim", none)
+	self:bend("HatFront", ang(front))
+	self:bend("HatBack", ang(-back))
+	self:bend("HatLeft", ang(0, 0, -sides))
+	self:bend("HatRight", ang(0, 0, sides))
+	for _, name in { "Sack1", "Sack2", "Sack3", "SackTail" } do
+		self:bend(name, ang(layer(name, none)))
+	end
+	local hang = ID:Lerp(D.Head.Rotation:Inverse(), 0.8) -- hair hangs down, whatever the head does
+	self:bend("HairBack", hang)
+	self:bend("HairLeft", hang)
+	self:bend("HairRight", hang)
+	local ahead, behind = 0, 0 -- the shirt lies on whichever leg pushes it
+	for _, name in { "Left", "Right" } do
+		local leg = D.LowerTorso.Rotation:Inverse() * (D[name .. "UpperLeg"] * p[name .. "Knee"] - D.LowerTorso * p[name .. "Hip"])
+		local up = math.deg(math.atan2(-leg.Z, -leg.Y))
+		ahead, behind = max(ahead, up), max(behind, -up)
+		self:bend(name .. "Hem", ID:Lerp(D[name .. "LowerLeg"].Rotation:Inverse(), 0.25))
+	end
+	self:bend("ShirtFront", ang(min(ahead, 95) * 0.85))
+	self:bend("ShirtBack", ang(-min(behind, 60) * 0.7))
 end
 
 -- Where it is looking. People come first; otherwise each creature has its own habit.

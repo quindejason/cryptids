@@ -1,0 +1,77 @@
+-- How El Silbón moves, in the same units as Shared/Moves. Written by art/source/el-silbon/moves_out.py: change moves.py there, not this.
+-- Step, Knees, Carry, Lips, Hat, HatSlip, Brim, Sack and SackTail are explained in Client/Motion.
+local V3 = Vector3.new
+local ElSilbon = {
+	stride = { 5.4, 0.32 },
+	stance = 0.46,
+	lift = { 0.2, 0.17 },
+	wade = 0.85,
+	crouch = 0.004,
+	hunch = 4,
+	runLean = 7,
+	bob = 0.01,
+	sway = 0.022,
+	hipTurn = 5,
+	chestTurn = 4,
+	hipRoll = 2.5,
+	kneeOut = 0.14,
+	wide = 0.82,
+	breath = { 0.17, 1.1 },
+	headPitch = -5,
+	headLoose = 0,
+	grip = 0.1,
+	rock = 2.6,
+	arms = { shoulder = { 2, 0, 2 }, elbow = { 5, 0, 0 }, wrist = { 0, 0, 0 }, hang = 0.85, walk = 9, run = 17, pump = 6 },
+	habit = { every = { 2.6, 6.5 }, turn = 16, nod = 2, tilt = 5, speed = 1.7 },
+	jaw = { shut = 0, wide = 24, rest = 0.02, pant = 0 },
+	trim = true, -- he has lips, a hat, a sack and loose cloth
+	carry = {
+		Right = { at = V3(0.83, 2.5, -0.8), pole = V3(0.55, -1, 0.1), grip = 0.95, turn = CFrame.new(0, 0, 0, 0.124, 0.8596, -0.4956, 0.0808, -0.5066, -0.8584, -0.989, 0.0664, -0.1323) },
+	},
+	Stunned = { Hips = { -16, 0, 0 }, Waist = { -30, 10, 0 }, Head = { -34, 8, 16 }, Shift = { 0, -0.1, 0.03 }, Carry = { 0, 0, 0 }, Knees = { 0.35, 0, 0 }, LeftShoulder = { 104, 0, 40 }, RightShoulder = { 104, 0, 40 }, LeftElbow = { 128, 0, -18 }, RightElbow = { 128, 0, -18 }, LeftWrist = { -10, 0, 0 }, RightWrist = { -10, 0, 0 }, LeftHand = { 0.05, 0.5, 0 }, RightHand = { 0.05, 0.5, 0 }, Hat = { -16, 0, -20 }, HatSlip = { 0.1, -0.05, -0.1 }, Sack1 = { 0, 0, 14 }, Jaw = { 0.75, 0, 0 } },
+	Poses = {
+		Still = { Hips = { -3, 0, 0 }, Waist = { -8, 0, 0 }, Head = { -20, 0, 0 } },
+		Loom = { Hips = { -14, 0, 0 }, Waist = { -30, 6, 0 }, Head = { 4, 0, -9 }, Shift = { 0, -0.07, 0.05 }, LeftShoulder = { 52, 0, 6 }, LeftElbow = { 24, 0, 0 }, LeftWrist = { 22, 0, 0 }, LeftHand = { 0.05, 0.8, 0 }, Lips = { 1, 0, 0 }, Jaw = { 0.12, 0, 0 }, Brim = { 6, 0, 0 } },
+		Lunge = { Hips = { -26, 0, 0 }, Waist = { -46, 0, 0 }, Head = { 10, 0, 12 }, Shift = { 0, -0.1, 0.1 }, LeftShoulder = { 96, 0, 16 }, LeftElbow = { 10, 0, 0 }, LeftWrist = { 32, 0, 0 }, LeftHand = { 0, 1, 0 }, Jaw = { 1, 0, 0 }, Brim = { 12, 0, 0 } },
+		Count = { rooted = true, Hips = { -16, 0, 0 }, Waist = { -34, -14, 0 }, Head = { -30, -30, 0 }, Shift = { 0, -0.6, 0.13 }, Knees = { 0.55, 0, 0 }, LeftStep = { 0.1, 0.1, 14 }, RightStep = { 0.1, 0.1, 14 }, LeftShoulder = { 44, 0, -30 }, LeftElbow = { 56, 0, 0 }, LeftWrist = { 10, 0, 0 }, LeftHand = { 0.35, 0.2, 0 }, Sack1 = { 6, 0, -8 }, Sack2 = { 14, 0, 0 } },
+	},
+	Acts = {
+		Swing = { long = 1.25, blendOut = 0.4, hit = 0.58, keys = {
+			{ 0, {} },
+			{ 0.45, { Hips = { -10, 16, 0 }, Waist = { -20, 48, 6 }, Head = { -6, -12, 0 }, Shift = { 0, -0.05, 0.02 }, LeftShoulder = { -24, 0, 50 }, LeftElbow = { 30, 0, 0 }, LeftWrist = { -18, 0, 0 }, LeftHand = { 0, 1, 0 }, Sack1 = { 0, 0, -10 }, LeftStep = { 0.1, -0.5, 10 } } },
+			{ 0.62, { Hips = { -14, -22, 0 }, Waist = { -34, -40, -4 }, Head = { -6, 10, 0 }, Shift = { 0, -0.08, -0.06 }, LeftShoulder = { 70, 0, -6 }, LeftElbow = { 4, 0, 0 }, LeftWrist = { 12, 0, 0 }, LeftHand = { 0.1, 1, 0 }, Sack1 = { 0, 0, 22 }, LeftStep = { 0.1, 0.9, 0 } }, snap = true },
+			{ 0.8, { Hips = { -10, -36, 0 }, Waist = { -26, -62, -6 }, Head = { -8, -6, 0 }, Shift = { 0.02, -0.06, -0.06 }, LeftShoulder = { 56, 0, -34 }, LeftElbow = { 22, 0, 0 }, LeftWrist = { -14, 0, 0 }, LeftHand = { 0.45, 0.3, 0 }, Sack1 = { 0, 0, 34 }, Sack2 = { 0, 0, 12 }, LeftStep = { 0.1, 0.9, 0 } } },
+			{ 1.25, {} },
+		} },
+		Whistle = { long = 3.6, blendIn = 0.15, blendOut = 0.4, keys = {
+			{ 0, {} },
+			{ 0.3, { Waist = { -14, 0, 0 }, Head = { -12, 0, 0 }, Lips = { 0.5, 0, 0 } } },
+			{ 0.62, { Waist = { -6, 0, -3 }, Head = { 2, 0, -4 }, Lips = { 1, 0, 0 }, Jaw = { 0.1, 0, 0 } } },
+			{ 1.02, { Waist = { -3, 0, 3 }, Head = { 5, 0, 4 }, Lips = { 0.8, 0, 0 }, Jaw = { 0.1, 0, 0 } } },
+			{ 1.42, { Waist = { 0, 0, -4 }, Head = { 8, 0, -5 }, Lips = { 1, 0, 0 }, Jaw = { 0.12, 0, 0 } } },
+			{ 1.82, { Waist = { 3, 0, 4 }, Head = { 11, 0, 5 }, Lips = { 0.8, 0, 0 }, Jaw = { 0.12, 0, 0 } } },
+			{ 2.22, { Waist = { 6, 0, -4 }, Head = { 14, 0, -6 }, Lips = { 1, 0, 0 }, Jaw = { 0.14, 0, 0 } } },
+			{ 2.62, { Waist = { 9, 0, 3 }, Head = { 17, 0, 5 }, Lips = { 0.9, 0, 0 }, Jaw = { 0.14, 0, 0 } } },
+			{ 3.05, { Waist = { 12, 0, 0 }, Head = { 21, 0, 0 }, Lips = { 1, 0, 0 }, Jaw = { 0.16, 0, 0 }, LeftShoulder = { -10, 0, 12 }, LeftHand = { 0, 0.7, 0 } } },
+			{ 3.6, {} },
+		} },
+	},
+	Kill = {
+		{ 0, { Hips = { -10, 0, 0 }, Waist = { -20, 0, 0 }, LeftShoulder = { 66, 0, 10 }, LeftElbow = { 10, 0, 0 }, LeftWrist = { 8, 0, 0 }, LeftHand = { 0, 1, 0 }, Head = { -10, 0, 0 } } },
+		{ 0.3, { Hips = { -14, -8, 0 }, Waist = { -30, -10, 0 }, LeftShoulder = { 58, 0, 0 }, LeftElbow = { 22, 0, 0 }, LeftWrist = { 4, 0, 0 }, LeftHand = { 0.85, 0, 0 }, Head = { -12, 0, 0 }, Shift = { 0, -0.05, 0 } }, snap = true },
+		{ 0.75, { Hips = { -24, -4, 0 }, Waist = { -44, -4, 0 }, LeftShoulder = { 70, 0, 0 }, LeftElbow = { 40, 0, 0 }, LeftWrist = { 8, 0, 0 }, LeftHand = { 0.9, 0, 0 }, Head = { -20, 0, 6 }, Shift = { 0, -0.16, 0.06 }, Lips = { 0.6, 0, 0 } } },
+		{ 1.2, { Hips = { -28, 0, 0 }, Waist = { -54, 0, 0 }, LeftShoulder = { 78, 0, 0 }, LeftElbow = { 52, 0, 0 }, LeftWrist = { 10, 0, 0 }, LeftHand = { 0.9, 0, 0 }, Head = { -26, 0, -6 }, Shift = { 0, -0.22, 0.08 }, Lips = { 1, 0, 0 }, Jaw = { 0.12, 0, 0 }, Knees = { 0.4, 0, 0 } } },
+		{ 1.62, { Hips = { -28, 0, 0 }, Waist = { -54, 0, 0 }, LeftShoulder = { 80, 0, 0 }, LeftElbow = { 56, 0, 0 }, LeftWrist = { 10, 0, 0 }, LeftHand = { 0.9, 0, 0 }, Head = { -28, 0, 0 }, Shift = { 0, -0.21, 0.08 }, Lips = { 0.2, 0, 0 }, Jaw = { 0.3, 0, 0 }, Knees = { 0.4, 0, 0 } } },
+		{ 2, { Hips = { -28, 0, 0 }, Waist = { -54, 0, 0 }, LeftShoulder = { 82, 0, 0 }, LeftElbow = { 60, 0, 0 }, LeftWrist = { 10, 0, 0 }, LeftHand = { 0.9, 0, 0 }, Head = { -31, 0, 0 }, Shift = { 0, -0.2, 0.08 }, Lips = { 0, 0, 0 }, Jaw = { 0.05, 0, 0 }, Brim = { -10, 0, 0 }, Knees = { 0.4, 0, 0 } }, snap = true },
+	},
+	Victim = { near = 3.7, limp = 1.76, fight = { 74, 10, 84 }, loose = { 4, 8, 12 },
+		{ 0.3, V3(-0.05, -3.05, -3.8), V3(0, 0, 1), V3(0, 1, 0), V3(0.3, 1.05, -0.45), snap = true },
+		{ 0.75, V3(0, -3, -3.7), V3(0, 0, 1), V3(0.04, 1, -0.06), V3(0.3, 1.05, -0.45) },
+		{ 1.2, V3(0.03, -3, -3.62), V3(0, 0.06, 1), V3(-0.05, 1, -0.1), V3(0.3, 1.05, -0.45) },
+		{ 1.62, V3(-0.03, -3.02, -3.6), V3(0, 0.06, 1), V3(0.05, 1, -0.1), V3(0.3, 1.05, -0.45) },
+		{ 1.84, V3(0, -3.05, -3.56), V3(0, 0.1, 1), V3(0, 1, -0.14), V3(0.3, 1.05, -0.45), snap = true },
+		{ 2, V3(0, -3.25, -3.6), V3(0, 0.06, 1), V3(0.1, 1, -0.08), V3(0.3, 1.05, -0.45) },
+	},
+}
+ElSilbon.Acts.Roar = ElSilbon.Acts.Whistle -- the game calls every monster's call Roar
+return ElSilbon

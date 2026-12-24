@@ -301,6 +301,11 @@ Moves.Person = {
 	},
 }
 
+-- bradyf81's cryptids have their moves in scripts of their own, written by their Blender files
+for _, m in script.Parent.Parent:WaitForChild("Cinema"):WaitForChild("Moves"):GetChildren() do
+	Moves[m.Name] = require(m)
+end
+
 local function seat(key, scale)
 	return CFrame.lookAlong(key[2] * scale, key[3], key[4])
 end

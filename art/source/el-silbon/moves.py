@@ -76,7 +76,17 @@ SPEC = {
         (.30, {"Hips": (-14, -8, 0), "Waist": (-30, -10, 0), "LeftShoulder": (58, 0, 0), "LeftElbow": (22, 0, 0), "LeftWrist": (4, 0, 0), "LeftHand": (.85, 0, 0), "Head": (-12, 0, 0), "Shift": (0, -.05, 0)}, "snap"),
         (.75, {"Hips": (-24, -4, 0), "Waist": (-44, -4, 0), "LeftShoulder": (70, 0, 0), "LeftElbow": (40, 0, 0), "LeftWrist": (8, 0, 0), "LeftHand": (.9, 0, 0), "Head": (-20, 0, 6), "Shift": (0, -.16, .06), "Lips": (.6, 0, 0)}),
         (1.20, {"Hips": (-28, 0, 0), "Waist": (-54, 0, 0), "LeftShoulder": (78, 0, 0), "LeftElbow": (52, 0, 0), "LeftWrist": (10, 0, 0), "LeftHand": (.9, 0, 0), "Head": (-26, 0, -6), "Shift": (0, -.22, .08), "Lips": (1, 0, 0), "Jaw": (.12, 0, 0), "Knees": (.4, 0, 0)}),
-        (1.62, {"Hips": (-29, 0, 0), "Waist": (-57, 0, 0), "LeftShoulder": (80, 0, 0), "LeftElbow": (56, 0, 0), "LeftWrist": (10, 0, 0), "LeftHand": (.9, 0, 0), "Head": (-32, 0, 0), "Shift": (0, -.24, .08), "Lips": (.2, 0, 0), "Jaw": (.30, 0, 0), "Knees": (.4, 0, 0)}),
-        (2.0, {"Hips": (-30, 0, 0), "Waist": (-60, 0, 0), "LeftShoulder": (82, 0, 0), "LeftElbow": (60, 0, 0), "LeftWrist": (10, 0, 0), "LeftHand": (.9, 0, 0), "Head": (-74, 0, 0), "Shift": (0, -.25, .08), "Lips": (0, 0, 0), "Jaw": (.05, 0, 0), "Brim": (-10, 0, 0), "Knees": (.4, 0, 0)}, "snap"),
+        (1.62, {"Hips": (-28, 0, 0), "Waist": (-54, 0, 0), "LeftShoulder": (80, 0, 0), "LeftElbow": (56, 0, 0), "LeftWrist": (10, 0, 0), "LeftHand": (.9, 0, 0), "Head": (-28, 0, 0), "Shift": (0, -.21, .08), "Lips": (.2, 0, 0), "Jaw": (.30, 0, 0), "Knees": (.4, 0, 0)}),
+        (2.0, {"Hips": (-28, 0, 0), "Waist": (-54, 0, 0), "LeftShoulder": (82, 0, 0), "LeftElbow": (60, 0, 0), "LeftWrist": (10, 0, 0), "LeftHand": (.9, 0, 0), "Head": (-31, 0, 0), "Shift": (0, -.20, .08), "Lips": (0, 0, 0), "Jaw": (.05, 0, 0), "Brim": (-10, 0, 0), "Knees": (.4, 0, 0)}, "snap"),
     ],
+    # where that puts you: { seconds, the middle of your body, where you face, where your head points, the spot his left hand holds }.
+    # You are turned to face him and end up under the hat.
+    "Victim": {"near": 3.7, "limp": 1.76, "fight": (74, 10, 84), "loose": (4, 8, 12), "keys": [
+        (.30, (-.05, -3.05, -3.80), (0, 0, 1), (0, 1, 0), (.30, 1.05, -.45), "snap"),
+        (.75, (0, -3.00, -3.70), (0, 0, 1), (.04, 1, -.06), (.30, 1.05, -.45)),
+        (1.20, (.03, -3.00, -3.62), (0, .06, 1), (-.05, 1, -.10), (.30, 1.05, -.45)),
+        (1.62, (-.03, -3.02, -3.60), (0, .06, 1), (.05, 1, -.10), (.30, 1.05, -.45)),
+        (1.84, (0, -3.05, -3.56), (0, .10, 1), (0, 1, -.14), (.30, 1.05, -.45), "snap"),
+        (2.0, (0, -3.25, -3.60), (0, .06, 1), (.10, 1, -.08), (.30, 1.05, -.45)),
+    ]},
 }

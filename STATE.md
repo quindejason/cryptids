@@ -8,7 +8,7 @@
 - **The game is built in a Roblox Studio place that quindejason has open.** This repo has the notes, a copy of the scripts (`scripts/`) and the pictures (`art/`). The maps, props, creature models and remotes exist only in that place, so a Claude without it can read and change the code but can't run the game.
 - **The goal and next steps are in `plan/`,** added by Brady on 23 Dec 2026. Several points still need Brady and quindejason to agree: see `plan/COMPARISON.md`.
 - **Brady's four monsters are chosen:** Wendigo, El Silbón, Krampus and the Loch Ness Monster. Reference sheets are in `art/our-four/`, designs in `plan/our-four/`. Their maps, jobs and abilities are proposed, not approved.
-- **El Silbón is on his way in.** His village and his opening film are in the place and run in a test round. He can't be rolled yet: his body and sounds are not uploaded, and he has no scenario. A roll with glass bays and a first-person view are in the place too, switched off. What works and how it plugs in: `method/builds/our-place.md`.
+- **El Silbón is on his way in.** His village and his opening film are in the place and run in a test round. All his moves are in too, and he hunted in test rounds as a figure of boxes. He can't be rolled yet: his body and sounds are not uploaded, and he has no scenario. A roll with glass bays and a first-person view are in the place too, switched off. What works and how it plugs in: `method/builds/our-place.md`.
 - **Brady likes Mothman's body** and wants changes to the other three: `method/README.md`.
 - The game has never been published, and nobody but Claude and bots has played it.
 - The game itself was made on 23 Dec 2026 by quindejason's Claude.
@@ -25,6 +25,7 @@
 | Cryptid models and animation | Built: four sculpted, furred bodies with real eyes, teeth and jaws, every move, and four different kills. See `method/builds/creatures.md` and the pictures in `art/creatures/`. |
 | Opening films | **Taken out for the four cryptids:** a round shows only the title. The old films are in `ServerStorage.Shelf`. **El Silbón's is in,** 47 s, rebuilt from Brady's notes, waiting for Brady's and quindejason's verdict. |
 | Vote to skip a film | **New.** 90% of the players in the round. Tried with one player. |
+| El Silbón's moves | **New.** Walk, run, swing, whistle, stun, counting bones and his kill, in `Cinema/Moves/ElSilbon`. Tried with a figure of boxes, not yet with his own body. |
 | El Silbón's village | **New,** `workspace.Maps.ElSilbon`. Trees, thatch and instruments are stand-ins. |
 | Speed | About 60 frames a second on all four maps, on one MacBook (M3) with 10 characters. It was about 31 on Mothman. |
 | Goats | Two sculpted animals. They crashed the whole Chupacabra scenario until 24 Dec 2026; fixed, and bots penned them in a real round. |

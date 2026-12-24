@@ -172,7 +172,7 @@ class Body:
                     pitch = -smooth(.5, 1, u) * mix(16, 38, run) + (1 - smooth(0, .22, u)) * mix(9, 4, run)
                 else:
                     w = (p - stance) / (1 - stance)
-                    wade = spec.get("wade")
+                    wade = spec.get("wade", 0) * (1 - run * .65)                     # running, it has no time to hold the foot up
                     k = mix(w, w * w * (3 - 2 * w), .75)
                     lift = math.sin(math.pi * w ** .82)
                     if wade:                                                       # a wading bird: up, hold, then the toes go in first

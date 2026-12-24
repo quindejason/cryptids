@@ -158,3 +158,11 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 
 ### 2026-12-24 02:25 ET | bradyf81's Claude
 **The monster's first-person view works in a real hunt.** It is still switched off: it waits for quindejason's yes. Only `ReplicatedStorage.Cinema.Hands` changed: the eye ducks early under low roofs, and the outline of a caught survivor no longer covers the hand. Tested with Mothman's body: walking, swinging, a whole kill. Not tested: a phone, several players, El Silbón's own body. How to switch it on: `method/builds/our-place.md`.
+
+### 2026-12-24 02:46 ET | bradyf81's Claude
+**El Silbón's animations are in the game's place, and he hunts with them.** He still can't be rolled, and nothing was published. Picture: `art/our-four/el-silbon-moves.jpg`.
+- **New:** `ReplicatedStorage.Cinema.Moves.ElSilbon`, written from the Blender scripts by `art/source/el-silbon/moves_out.py`.
+- **Changed in quindejason's scripts:** `Shared/Moves` (a loop that adds the scripts in `Cinema/Moves`) and `Client/Motion` (new abilities that only act when a cryptid's table asks for them). Backup: `ServerStorage.Backup_2026-12-24_Motion`.
+- **Checked that the other four move as before:** the old and the new `Motion` side by side through standing, walking, turning, running, stun and kill, about 20,000 to 24,000 joints for each. The difference is zero.
+- **Tested for him:** nine poses land where the Blender version puts them, to a hundredth of a stud. Three hunts in his village, with a figure of boxes in his proportions: he wades, chases and kills, at about 60 frames a second.
+- **Untested:** his own body (not uploaded), so also lips, hat, sack, hair and cloth. Phones, several players, and his moves in first person during a hunt.
