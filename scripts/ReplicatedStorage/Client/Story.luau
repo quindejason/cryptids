@@ -296,7 +296,7 @@ function Story.step(dt)
 			if hit > 0 then
 				stamp.Visible = true
 				local size = slam(hit)
-				stamp.Size, stamp.Position = UDim2.fromOffset(196 * size, 86 * size), UDim2.new(0.5, 66, 0.5, 214)
+				stamp.Size, stamp.Position = UDim2.fromOffset(196 * size, 86 * size), UDim2.new(0.5, 66, 0.5, Config.Cryptids[fileFor].Note and 70 or 214) -- never over the note
 				stamp.ImageTransparency = 1 - math.clamp(hit / 0.06, 0, 0.95)
 				under.Position = UDim2.new(0.5, 0, 0.5, 296)
 				say(under, info.Place .. ", " .. info.Year, (hit - 0.3) / 0.4, View.Bone)

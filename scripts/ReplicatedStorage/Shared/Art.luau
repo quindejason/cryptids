@@ -20,6 +20,7 @@ local Art = {
 		Bigfoot = "rbxassetid://120146293996263",
 		Yeti = "rbxassetid://135419881855456",
 		ElSilbon = "rbxassetid://131700981358576", -- look for him
+		Wendigo = "rbxassetid://104011936603157", -- and for it
 	},
 }
 

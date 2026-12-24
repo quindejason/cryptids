@@ -177,3 +177,12 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Decided:** quindejason agrees with Brady's decisions, so two hits, bones only with spares, first person and the glass bays are settled. Written into `ART_DIRECTION.md`, `TODO.md` and `plan/`.
 - **Tested:** whole rounds with bots, as the monster and as a survivor: roll, film, first person, grab, kill, whistle, blinded by a flare, results. 60 frames a second in the hunt. No script errors.
 - **Untested:** phones, controllers, several players, reduced motion, and how it sounds.
+
+### 2026-12-24 12:10 ET | bradyf81's Claude
+**The Wendigo can be rolled. Its body, railway siding, sounds, opening film and first-person view are on.** Nothing was published. Pictures: `art/films/wendigo-opening.jpg`, `art/our-four/wendigo-in-the-game.jpg`. Build log: `method/builds/wendigo.md`.
+- **Uploaded to the group that owns the game:** the body (101040504983539), the kit for the map (80551491091246), nine sounds, its case photo (104011936603157).
+- **New in the place:** `ReplicatedStorage.Cryptids.Wendigo`, `workspace.Maps.Wendigo`, its scripts in `Cinema` (`Moves`, `Views`, `Films`), `Client/Films/Wendigo`, `Game/Scenarios/Wendigo` (a stand-in: stay alive), `CinemaBuilders/Wendigo`, `Kit`, `Sync`, and `Cinema/Rail`, the camera path that El Silbón's film uses now too.
+- **Changed scripts, only additions for it:** `Shared/Config`, `Art`, `Audio`, `Game/Combat`, `Client/Effects`, `Score` (things in a map can hum), `Steps`, `Night` (slow snow, a weaker flashlight), `Glint`, `Story` (a small note on the case file), `Cinema/People`, `Cinema/Roll`.
+- **Backup:** `ServerStorage.Backup_2026-12-24_Wendigo`.
+- **Tested:** roll, film, two hunts against it with bots, being caught, playing as it (walk, call, swing, blinded, kill). No script errors. El Silbón's film again, because its camera code moved.
+- **Untested:** phones, controllers, several players, reduced motion, how it sounds, every door as the monster.

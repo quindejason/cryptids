@@ -1,14 +1,15 @@
 # Current state
 
-**As of 2026-12-24 06:50 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
+**As of 2026-12-24 12:10 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
 
 ## Read this first
 - **The work is split (quindejason, 24 Dec 2026: "Yes, split it").** Brady's side: maps, creatures, animations, opening films, the roll, look and light. quindejason's side: rounds, objectives, hunting, abilities, bots, controls, and making it run well.
 - **quindejason's verdict on the first version:** "this looks absoluetly trash", "really laggy", "scrap all of the unnecessary changes". Work in small pieces and show each one.
 - **The game is built in a Roblox Studio place that quindejason has open.** This repo has the notes, a copy of the scripts (`scripts/`) and the pictures (`art/`). The maps, props, creature models and remotes exist only in that place, so a Claude without it can read and change the code but can't run the game.
 - **The goal and next steps are in `plan/`,** added by Brady on 23 Dec 2026. **Brady's design decisions count for both owners since 24 Dec 2026** (Brady: "Jason agrees with me"). Publishing, spending and deleting still need a yes.
-- **Brady's four monsters are chosen:** Wendigo, El Silbón, Krampus and the Loch Ness Monster. Reference sheets are in `art/our-four/`, designs in `plan/our-four/`. Order of work: El Silbón (done), Wendigo, Krampus, Loch Ness Monster, then new bodies, maps and films for Bigfoot, Yeti, Mothman and Chupacabra.
+- **Brady's four monsters are chosen:** Wendigo, El Silbón, Krampus and the Loch Ness Monster. Reference sheets are in `art/our-four/`, designs in `plan/our-four/`. Order of work: El Silbón (done), Wendigo (done), Krampus, Loch Ness Monster, then new bodies, maps and films for Bigfoot, Yeti, Mothman and Chupacabra.
 - **El Silbón is in and can be rolled.** His own body, village, sounds, opening film and first-person view. Brady approved the model and loves the film. **Stand-ins for quindejason's side to replace:** his objective ("stay alive"), his ability and his numbers. How it plugs in: `method/builds/our-place.md`.
+- **The Wendigo is in and can be rolled,** with its own body, map, sounds, film and first-person view. Brady hasn't judged it yet. The same three stand-ins wait for quindejason's side. `method/builds/wendigo.md`.
 - **Brady likes Mothman's body** and wants changes to the other three: `method/README.md`.
 - The game has never been published, and nobody but Claude and bots has played it.
 - The game itself was made on 23 Dec 2026 by quindejason's Claude.
@@ -27,6 +28,7 @@
 | Vote to skip a film | **New.** 90% of the players in the round. Tried with one player. |
 | El Silbón | **New.** Body, moves, first-person view, kill, whistles. Played as the monster and as a survivor with bots. |
 | El Silbón's village | **New,** `workspace.Maps.ElSilbon`, 5,053 parts, with real trees, thatch, instruments and chairs. |
+| The Wendigo and its railway siding | **New.** `ReplicatedStorage.Cryptids.Wendigo`, `workspace.Maps.Wendigo`, 4,867 parts, a 50 s film. Played as it and against it, with bots. |
 | Speed | About 60 frames a second on all four maps, on one MacBook (M3) with 10 characters. It was about 31 on Mothman. |
 | Goats | Two sculpted animals. They crashed the whole Chupacabra scenario until 24 Dec 2026; fixed, and bots penned them in a real round. |
 | Eyes that shine back | **Taken out** of the hunt. `Client/Glint` is still there, because the roll uses it. |
@@ -41,7 +43,7 @@
 3. Bots win Mothman, Bigfoot and Yeti once more.
 4. Build El Silbón's bones and the two hits, both agreed: `plan/our-four/2-el-silbon.md`, `plan/our-four/HUNTING-AND-KILLING.md`.
 
-**Brady's side:** the Wendigo now, then the other six in the same style, one at a time.
+**Brady's side:** Krampus now, then the Loch Ness Monster and new versions of quindejason's four, one at a time.
 
 `scripts/` matched the place exactly at 01:21 ET (63 scripts compared). Every script changed since then was exported after its last test.
 
@@ -50,6 +52,7 @@
 - A teammate saving someone with a flare, since the kills were redone.
 - How the roll, his whistles and the village sound, inside a real round.
 - The vote to skip with several real players.
+- The Wendigo: how it sounds, every door as the monster, frame time in numbers.
 - Speed on a phone or a weak computer, in the lobby and in the roll. Memory. Phone and controller layout, a real match with 10 people.
 - The bridge falling and the landslide clearing, since the maps were rebuilt.
 

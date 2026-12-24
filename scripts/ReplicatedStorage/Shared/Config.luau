@@ -150,11 +150,11 @@ Config.Cryptids.ElSilbon = {
 -- stand-in ("stay alive") until the food is built.
 Config.Cryptids.Wendigo = {
 	Name = "Wendigo",
-	Place = "Railway siding, northern Ontario",
+	Place = "Northern Ontario",
 	Year = 1913,
 	Speed = 17,
 	Scale = 1,
-	Reach = 9,
+	Reach = 10, -- its arms are longer than theirs
 	Wide = 1.7,
 	Camera = { Back = 15, Up = 2.2 },
 	Ability = { Name = "Call", Cooldown = 16, Tip = "A friend's voice from where you stand. You can't move while you call" },
