@@ -17,5 +17,7 @@ Copies of every script in the game, laid out the way they are in Studio: `script
 
 `ServerStorage/MapBuilders`, `CreatureBuilders` and `DevTools` only run while editing. Players never load them.
 
+**`ReplicatedStorage/Cinema` and `ServerStorage/CinemaBuilders` are not in the game yet.** They are bradyf81's side: see `method/builds/our-place.md`.
+
 ## Not in these files
 The scripts need things that exist only in the place: `ReplicatedStorage.State`, `Remotes` and `Inputs`, the props in `ServerStorage.ArtKit`, and the built lobby and maps in `Workspace`.

@@ -34,3 +34,13 @@ What happens in each shot, and how it is made: `method/builds/roll-and-cutscenes
 
 ## The actors
 `people-lineup.jpg`: the rancher, the driver, the climber and the two loggers, in a plain test light. In the films they are only seen by lantern and flashlight.
+
+## El Silbón and the new roll (Brady's side)
+Taken in a playtest in Brady's separate test place on 23 Dec 2026. Not in the game, not approved. Trees, thatch and instruments are still simple stand-ins. How it is made: `method/builds/our-place.md`.
+
+| File | Shot |
+|---|---|
+| `el-silbon-01-the-dance.jpg` | The last dance before the water |
+| `el-silbon-04-the-music-stops.jpg` | Somebody whistled, and everyone turns round |
+| `el-silbon-06-the-doorstep.jpg` | All you ever see of him |
+| `roll-glass-bays.jpg` | The new roll at the moment of the reveal |

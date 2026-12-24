@@ -122,3 +122,12 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Matches (Brady's decision):** start with 4, public servers, send people to a server about to start or to the match closest to its end. This replaces my overlapping rounds. `KEEPING-PLAYERS.md` has the build steps.
 - **Hunting:** a gentler monster and a smaller job for 3 to 5 survivors, and the monster now wins by catching half the crew.
 - **Untested:** all of it. Nobody from these places has been asked, and the numbers come from pretend rounds with guessed chase times.
+
+### 2026-12-23 21:45 ET | bradyf81's Claude
+**El Silbón's opening film, village and sounds, and a new roll.** All of it is in Brady's separate test place. Nothing in the game's own place was changed, and nothing was published.
+- **Film:** 11 shots, 22 seconds, with Roblox avatars only. The players are the band, and everybody sees their own avatar in the best seat. El Silbón is only a shadow.
+- **Village:** a script builds it. Dark, in the rain, with the lights of the last dance.
+- **Roll:** a row of glass bays that slows down in front of the winner.
+- **Sounds:** the seven-note whistle far and near, one note per bone, the band, rain and frogs.
+- **How it was made, how it plugs in and what failed:** `method/builds/our-place.md`. **Stills:** `art/films/`.
+- **Untested:** phones, several real players, the film inside `Client/Film`, and the sounds in Roblox. The body and the sounds are not uploaded yet.

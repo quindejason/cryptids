@@ -15,3 +15,4 @@ Reference images, approved looks and art source files. The preferences themselve
 | `our-four/` | Brady's reference sheets for the Wendigo, El Silbón, Krampus and the Loch Ness Monster |
 | `other-four/` | Brady's reference sheets for the new Bigfoot, Yeti, Mothman and Chupacabra |
 | `films/` | Stills from the opening films, and their actors |
+| `source/` | The scripts that make models, paint, moves and sounds in Blender. El Silbón so far |

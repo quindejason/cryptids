@@ -8,6 +8,7 @@ One file per asset or group. **Log it in the same session you build it,** so the
 | [goats-and-people.md](goats-and-people.md) | The goats, and the actors in the opening films | quindejason's Claude |
 | [maps-and-objectives.md](maps-and-objectives.md) | The four maps and their objectives | same |
 | [roll-and-cutscenes.md](roll-and-cutscenes.md) | The corridor roll, openings and results | same |
+| [our-place.md](our-place.md) | The glass-bay roll, El Silbón's village, body, film and sounds, and how they plug in | bradyf81's Claude |
 
 ## Copy this for each new asset
 ```
