@@ -14,13 +14,15 @@
        focus     { distance (or { from, to }, or function(t)), how deep is sharp, how soft the rest is 0-1 }
        look      light and air that differ from the map's own night (names in Night)
        lights    { { at, color, power, range, [angle, look], [shadow = false], [flicker], [shaft] } }
+                 in a lamp somebody carries, its glass glows along: full = the power at which it is brightest, glass = its colour
        act       function(t, k): where everybody and everything is, t seconds into the shot
        say       words under the picture; <red> marks the one that matters
+       says      { { from, to, words }, .. } several lines in one long shot, each fading in and out
        cues      { { seconds, sound, loudness, { take, speed, lead, at, range } } or { seconds, function } }
-       bed       how much is left of the sounds of the night; 0 is silence
-       loops     { sound = loudness } music and machines during this shot
+       bed       how much is left of the sounds of the night; 0 is silence (or { from, to }, or function(t))
+       loops     { sound = loudness } music and machines during this shot (loudness: the same)
        mist      { place, size, how many } fog hanging in the air
-       dark      { in, out } seconds from black and to black
+       dark      { in, out } seconds from black and to black, or function(t) -> 0 to 1
      }
      Places are measured from the middle of the map. Whoever act does not mention is not there.
      act also runs for the moment before the shot (t below zero), so that people are already
@@ -47,7 +49,7 @@ local rad, sin, noise, clamp = math.rad, math.sin, math.noise, math.clamp
 
 -- Read by the others: look and shot by Night, words, black and title by Story, bed and loops
 -- by Score, shake by Eyes.
-local Film = { look = nil, shot = 0, words = "", alpha = 0, black = 1, title = nil, bed = 1, loops = {}, shake = 0 }
+local Film = { look = nil, shot = 0, words = "", alpha = 0, black = 1, title = nil, bed = 1, loops = {}, shake = 0, gone = 0 }
 
 Film.Tones = {
 	flame = rgb(255, 158, 74), lamp = rgb(255, 196, 128), torch = rgb(255, 236, 204), car = rgb(255, 232, 190),
@@ -65,6 +67,12 @@ local function mix(v, k) -- a value, or the way from one to another
 		return type(a) == "number" and a + (b - a) * k or a:Lerp(b, k)
 	end
 	return v
+end
+local function now(v, t, k) -- the same, or a function of the time
+	if type(v) == "function" then
+		return v(t, k)
+	end
+	return mix(v, k)
 end
 local function soft(k, how)
 	if how == "flat" then
@@ -528,8 +536,8 @@ local function shine(self, shot, t, k)
 		if type(at) == "string" then -- the glass of a lamp glows with its flame
 			local glass = self.cast[at].model:FindFirstChild("Glow", true)
 			if glass then
-				local v = clamp(power / 1.2, 0, 1)
-				glass.Color = Color3.new(v, v, v)
+				local v, tone = clamp(power / (o.full or 1.2), 0, 1), o.glass or Color3.new(1, 1, 1)
+				glass.Color = Color3.new(v * tone.R, v * tone.G, v * tone.B)
 			end
 		end
 		l.part.CFrame = cf
@@ -641,14 +649,20 @@ function Film.camera(dt)
 		end
 	end
 	for name, volume in shot.loops or {} do
-		Film.loops[name] = mix(volume, k)
+		Film.loops[name] = now(volume, t, k) * (1 - Film.gone)
 	end
 
 	local dark = shot.dark
-	Film.black = dark and math.max(dark[1] > 0 and 1 - t / dark[1] or 0, dark[2] and dark[2] > 0 and 1 - (shot.long - t) / dark[2] or 0, 0) or 0
-	Film.look, Film.bed, Film.title = shot.look or {}, mix(shot.bed or 1, k), nil
+	Film.black = type(dark) == "function" and dark(t) or type(dark) == "table" and math.max(dark[1] > 0 and 1 - t / dark[1] or 0, dark[2] and dark[2] > 0 and 1 - (shot.long - t) / dark[2] or 0, 0) or 0
+	Film.look, Film.bed, Film.title = shot.look or {}, now(shot.bed or 1, t, k) * (1 - Film.gone), nil
 	Film.words = shot.say or ""
 	Film.alpha = shot.say and clamp(math.min((t - (shot.sayAt or 0.3)) / 0.25, (shot.long - t) / 0.15), 0, 1) or 0
+	for _, line in shot.says or {} do
+		local a = math.min((t - line[1]) / 0.6, (line[2] - t) / 0.5)
+		if a > 0 then
+			Film.words, Film.alpha = line[3], math.min(a, 1)
+		end
+	end
 end
 
 return Film

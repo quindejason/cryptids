@@ -144,3 +144,14 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 
 ### 2026-12-24 01:23 ET | bradyf81's Claude
 **Brady chose two hits: the first hurts, the second kills.** Recorded in `plan/our-four/HUNTING-AND-KILLING.md`, `plan/our-four/README.md`, `plan/COMPARISON.md` and `TODO.md`. quindejason hasn't agreed yet. Notes only, nothing built or tested. Also removed a duplicate "working" row of ours from `CLAIMS.md` that a merge had brought back.
+
+### 2026-12-24 02:16 ET | bradyf81's Claude
+**El Silbón's opening is rebuilt from Brady's notes and runs inside the game's own place. Every film can now be skipped by a vote.** Nothing was published, and El Silbón still can't be rolled.
+- **Backup first:** `ServerStorage.Backup_2026-12-24_Film` holds every script of quindejason's side that I touched, as it was, and `Inputs`.
+- **Film:** 47 seconds in four long takes, one idea in each. The players are the band he comes for. The loud whistle is one person, the faint one another, with two black legs behind them that run out of the picture. Pictures: `art/films/el-silbon-v2-*.jpg`.
+- **Vote to skip:** 90% of the players in the round (Brady's number), with X, a controller or a tap. New: `Game/Skip`, `Client/Skip`, `Config.Skip`, `Remotes.SkipVote`, `Inputs.Film`.
+- **Changed in quindejason's scripts:** `Game/Round` (one wait), `Client/Film` (longer takes with several lines, all optional), `Client/Story` (the vote, capitals with accents in the title, captions that shrink on phones, no crash for a cryptid outside `Order`), `Client/Night` (his night, rain, two optional light values), `Client/Score` (his night sounds), `Shared/Config` (his names and the length of the film).
+- **New in the place:** `workspace.Maps.ElSilbon`, `ReplicatedStorage.Cinema`, `ServerStorage.CinemaBuilders`, `Client/Films/ElSilbon`.
+- **Objectives proposed anew,** in `plan/our-four/2-el-silbon.md`: only find bones and bury them, with spare bones so that nobody can camp the last one. The puzzle in the chapel is out.
+- **Tested:** two whole rounds with him (Mothman's body and scenario stood in), and one normal Mothman round. About 58 frames a second in the film. Skipping with one player.
+- **Untested:** the vote with several people, phones, controllers, reduced motion, sound. His whistles and the band's music are not uploaded, so the film has only library sounds for now.

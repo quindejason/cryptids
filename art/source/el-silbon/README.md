@@ -4,7 +4,9 @@ Built entirely by script in Blender 5.3, so anyone can rebuild or change him. No
 - `parts.py OUT names...`: sculpts and stores parts. `compare.py OUT`: puts the sculpt beside the sheet.
 - `build.py OUT low`, then `bake Skin` / `bake Cloth`, then `shade Skin` / `shade Cloth`: the game-size mesh and its maps.
 - `paint.py OUT Skin` / `Cloth`: colour and roughness, projected from the sheet, with weave, mud and creases on top.
-- `rig.py OUT`: skeleton, weights, loose threads, straws and hair. Writes `rigged.blend` and `ElSilbon.glb` (19 pieces: the fifteen standard parts, plus shirt, hat, sack and hair).
+- `rig.py OUT`: skeleton, weights, loose threads, straws and hair. Writes `rigged.blend` and `ElSilbon.glb` (20 pieces: the fifteen standard parts, plus shirt, hat, sack, hair, and the neck of the sack for his own view).
 - `moves.py`: how he carries himself and every move he makes, in the same units as `Shared/Moves`. `act.py OUT NAME view shots...` draws them.
+- `hands.py OUT look shots...` draws what the player who is him sees. `hands.py OUT lua` writes the same numbers for `Cinema/Hands`.
+- `sounds.py`: the whistles, the band and how it dies away, the rain, all made from numbers.
 - `show.py OUT NAME views...`: finished pictures, beside the sheet with `sheet`.
 - Run with `blender -b --factory-startup -P <script> -- <output folder> ...`. Shared tools are in `../tools/`; `motion.py` there is `Client/Motion`'s maths in Python.

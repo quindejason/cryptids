@@ -27,6 +27,7 @@
 - [ ] Agree on the name and on finishing Bigfoot first
 - [ ] Compare Brady's four (Wendigo, El Silbón, Krampus, Loch Ness Monster) with quindejason's four and pick one style: `plan/our-four/README.md`
 - [ ] quindejason: agree to two hits before the kill? Brady said yes on 23 Dec 2026. Needed before more is built on `Game/Round`.
+- [ ] quindejason: agree to El Silbón's simpler objectives (find bones, bury some of them, always spare ones)? Proposed on 24 Dec 2026 after Brady's notes: `plan/our-four/2-el-silbon.md`
 - [ ] Start public matches with 4 people and send players to the right server (Brady, 23 Dec 2026): `plan/our-four/KEEPING-PLAYERS.md`
 - [ ] Pay an Ojibwe or Cree reader to check the Wendigo before release (needs quindejason's yes)
 

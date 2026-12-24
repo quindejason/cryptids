@@ -1,0 +1,482 @@
+--[[ The monster's own view: the player who is the monster sees through its eyes, with its arms in front of them.
+     Works for any body with the fifteen standard parts and joints (see method/builds/our-place.md). What a monster's
+     hands do is a table in Cinema/Views/ID, written by art/source/(monster)/hands.py. A monster without such a
+     table keeps the camera behind its back.
+
+     In the game, once, after the other client modules are loaded:
+         require(ReplicatedStorage.Cinema.Hands).start(View, Bodies)
+     Moves arrive by themselves, because start() listens to Bodies.play. Stunned and Killing are read from the body.
+     Only the turn of the game's camera is used, so the camera module can stay as it is.
+
+     Places are in studs from the eye: x = right, y = up, -z = ahead. ]]
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local Hands = {}
+Hands.__index = Hands
+
+local V3, CF, ID = Vector3.new, CFrame.new, CFrame.identity
+local rad, sin, cos, exp, clamp, min, max, sqrt, abs = math.rad, math.sin, math.cos, math.exp, math.clamp, math.min, math.max, math.sqrt, math.abs
+local Views = script.Parent:WaitForChild("Views")
+
+local function ang(x, y, z)
+	return CFrame.Angles(rad(x), rad(y), rad(z))
+end
+local function smooth(a, b, x)
+	local t = clamp((x - a) / (b - a), 0, 1)
+	return t * t * (3 - 2 * t)
+end
+local function mix(a, b, t)
+	return a + (b - a) * t
+end
+local function ease(a, b, speed, dt)
+	return a + (b - a) * (1 - exp(-speed * dt))
+end
+local function basis(dir, normal)
+	local z = dir:Cross(normal)
+	z = z.Magnitude > 1e-4 and z.Unit or Vector3.xAxis
+	return CFrame.fromMatrix(Vector3.zero, dir, z:Cross(dir), z)
+end
+-- The turn that points something along d, with its back to n.
+local function facing(d, n)
+	d = d.Unit
+	n = (n - d * n:Dot(d)).Unit
+	return CFrame.fromMatrix(Vector3.zero, d, n, d:Cross(n))
+end
+
+local Chain = { -- joint, the part it moves, the part it hangs from
+	{ "Root", "LowerTorso", "HumanoidRootPart" }, { "Waist", "UpperTorso", "LowerTorso" }, { "Neck", "Head", "UpperTorso" },
+	{ "LeftShoulder", "LeftUpperArm", "UpperTorso" }, { "LeftElbow", "LeftLowerArm", "LeftUpperArm" }, { "LeftWrist", "LeftHand", "LeftLowerArm" },
+	{ "RightShoulder", "RightUpperArm", "UpperTorso" }, { "RightElbow", "RightLowerArm", "RightUpperArm" }, { "RightWrist", "RightHand", "RightLowerArm" },
+}
+local Shown = { LeftUpperArm = true, LeftLowerArm = true, LeftHand = true, RightUpperArm = true, RightLowerArm = true, RightHand = true }
+local Kept = { HumanoidRootPart = true, LowerTorso = true, UpperTorso = true }
+-- how far each finger joint bends: open, closed
+local Fingers = {
+	Thumb = { { 6, 45 }, { 4, 35 }, { 0, 30 }, way = -0.7, fan = 0 },
+	Index = { { 8, 62 }, { 12, 58 }, { 8, 40 }, way = 1, fan = 13, back = 14 },
+	Middle = { { 10, 66 }, { 14, 60 }, { 8, 42 }, way = 1, fan = 0, back = 16 },
+	Ring = { { 12, 70 }, { 16, 62 }, { 8, 42 }, way = 1, fan = -13, back = 14 },
+}
+local Fold = { { -34, 62 }, { -26, 26 }, { -12, 34 } } -- a fist lays its thumb over the fingers
+
+function Hands.spec(id)
+	local m = id and Views:FindFirstChild(id)
+	return m and require(m)
+end
+
+-- The place of an attachment or bone on the part it belongs to.
+local function onPart(a)
+	local cf, at = a.CFrame, a.Parent
+	while not at:IsA("BasePart") do
+		cf, at = at.CFrame * cf, at.Parent
+	end
+	return cf
+end
+
+-- body: the monster itself. Its arms are copied, it is not changed.
+function Hands.new(body, id)
+	local self = setmetatable({ spec = Hands.spec(id), id = id }, Hands)
+	local spec = self.spec
+	local before = body.Archivable
+	body.Archivable = true
+	local rig = body:Clone()
+	body.Archivable = before
+	rig.Name = "MonsterHands"
+	self.size = body:GetScale()
+
+	-- where everything rests, from the joints
+	local joints, rest, pivot, turn = {}, { HumanoidRootPart = ID }, {}, {}
+	for _, d in rig:GetDescendants() do
+		if d:IsA("AnimationConstraint") then
+			joints[d.Name] = d
+		end
+	end
+	for _, j in Chain do
+		local joint = joints[j[1]]
+		local place = rest[j[3]] * onPart(joint.Attachment0)
+		pivot[j[1]], turn[j[1]] = place.Position, place.Rotation
+		rest[j[2]] = place * onPart(joint.Attachment1):Inverse()
+		joint.Transform = ID
+	end
+	self.joints, self.pivot, self.turn = joints, pivot, turn
+
+	-- what else stays in sight, such as the edge of a hat: these are placed by hand
+	self.extra = {}
+	for name, part in spec.Extra or {} do
+		local p = rig:FindFirstChild(part)
+		local weld = p and p:FindFirstChildOfClass("Weld")
+		local on = weld and weld.Part0 and rest[weld.Part0.Name]
+		if on then
+			self.extra[name] = { part = p, rest = on * weld.C0 * weld.C1:Inverse() }
+			weld:Destroy()
+			p.Transparency = 0
+		end
+	end
+	for _, d in rig:GetChildren() do
+		local keep = Shown[d.Name] or Kept[d.Name]
+		for _, e in self.extra do
+			keep = keep or e.part == d
+		end
+		if not keep then
+			d:Destroy()
+		end
+	end
+	for _, p in rig:GetDescendants() do
+		if p:IsA("BasePart") then
+			local inner = Kept[p.Name] and p.Parent == rig
+			p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.Massless = false, false, false, false, true
+			p.LocalTransparencyModifier = 0
+			p.Anchored = p.Name == "HumanoidRootPart"
+			if inner then
+				p.Transparency = 1
+			end
+		elseif p:IsA("Light") or p:IsA("ParticleEmitter") or p:IsA("LuaSourceContainer") or p:IsA("Sound") then
+			p:Destroy()
+		end
+	end
+	for _, e in self.extra do
+		e.part.Anchored = true
+	end
+	self.rig, self.root = rig, rig.HumanoidRootPart
+
+	-- the fingers, and which way each hand points at rest
+	self.bones, self.hand = {}, {}
+	for _, side in { "Left", "Right" } do
+		local k = side == "Left" and -1 or 1
+		local part = rig[side .. "Hand"]
+		local spots = {}
+		for _, d in part:GetDescendants() do
+			if d:IsA("Bone") then
+				local cf = onPart(d)
+				self.bones[d.Name] = { bone = d, q = cf.Rotation, back = cf.Rotation:Inverse() }
+				spots[d.Name] = rest[part.Name] * cf.Position
+			end
+		end
+		local a, b = spots[side .. "HandMiddle1"], spots[side .. "HandMiddle3"]
+		local way = a and b and (b - a).Magnitude > 0.01 and b - a or -Vector3.yAxis
+		self.hand[side] = facing(way, V3(k, 0, 0)):Inverse()
+		self.hand[side .. "Long"] = a and (a - pivot[side .. "Wrist"]).Magnitude or 0.4 * self.size
+	end
+
+	local glow = spec.Glow
+	if glow then -- so that a dark night doesn't swallow the hands. Nobody else sees it
+		local p = Instance.new("Part")
+		p.Name, p.Size, p.Transparency, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = "Glow", V3(0.1, 0.1, 0.1), 1, true, false, false, false
+		local l = Instance.new("PointLight")
+		l.Color, l.Brightness, l.Range, l.Shadows = Color3.fromRGB(glow[1], glow[2], glow[3]), glow[4], glow[5] * self.size, false
+		l.Parent = p
+		p.Parent = rig
+		self.glow = p
+	end
+
+	self.t, self.phase, self.mv, self.run, self.stun, self.kill, self.push, self.dark = 0, 0, 0, 0, 0, 0, 0, 0
+	self.lag = Vector3.zero
+	self.params = RaycastParams.new()
+	self.params.FilterType = Enum.RaycastFilterType.Exclude
+	self.params.FilterDescendantsInstances = { body, rig }
+	self.params.RespectCanCollide = true
+	rig.Parent = workspace.CurrentCamera
+	return self
+end
+
+function Hands:play(name, speed)
+	local act = self.spec.Acts[name] or self.spec.Acts[(self.spec.Call or {})[name] or ""]
+	if act then
+		self.act = { data = act, t = 0, speed = speed or 1 }
+	end
+end
+
+local function sample(keys, t)
+	local a, b = keys[1], keys[1]
+	for i = 1, #keys do
+		if keys[i][1] <= t then
+			a, b = keys[i], keys[i + 1] or keys[i]
+		end
+	end
+	local span = b[1] - a[1]
+	local k = span > 0 and clamp((t - a[1]) / span, 0, 1) or 0
+	return a[2], b[2], b.snap and k ^ 2.6 or k * k * (3 - 2 * k)
+end
+
+-- What the hands and the view do right now, before it is turned into joints.
+function Hands:plan(dt, s)
+	local spec = self.spec
+	self.t += dt
+	local speed = s.speed or 0
+	self.mv = ease(self.mv, smooth(0.5, 5, speed), 8, dt)
+	self.run = ease(self.run, smooth(9, 15, speed), 5, dt)
+	self.phase = (self.phase + speed * dt / (spec.Walk.stride[1] + spec.Walk.stride[2] * speed) / self.size) % 1
+	self.stun = ease(self.stun, s.stunned and 1 or 0, s.stunned and 14 or 5, dt)
+	self.kill = ease(self.kill, s.killing and 1 or 0, s.killing and 18 or 6, dt)
+	self.killT = s.killing and (self.killT or 0) + dt or (self.kill > 0.02 and self.killT or nil)
+
+	local now = {}
+	for n, v in spec.Rest do
+		now[n] = table.clone(v)
+	end
+	local function lay(a, b, k, w)
+		for n, out in now do
+			local p, q = a[n], b[n]
+			if w > 0.001 and (p or q) then
+				p, q = p or spec.Rest[n], q or spec.Rest[n]
+				for i = 1, #out do
+					out[i] = mix(out[i], mix(p[i], q[i], k), w)
+				end
+			end
+		end
+	end
+	lay(spec.Run, spec.Run, 0, self.run)
+
+	-- walking, breathing, never quite still
+	local w, ph, t = spec.Walk, self.phase * math.pi * 2, self.t
+	local calm = 1 - self.mv
+	for n, k in { Left = 1, Right = -1 } do
+		local h, free = now[n], n == spec.Holds and 0.2 or 1 -- a hand that carries something swings less
+		h[1] += sin(t * 0.7 + k) * 0.018 * calm
+		h[2] += (w.lift * abs(cos(ph)) - w.lift * 0.5) * self.mv * free + sin(t * 1.1) * 0.02 * calm
+		h[3] += w.swing * cos(ph) * k * self.mv * free
+		h[10] += (sin(t * 0.9 + k * 2) * 0.05 + sin(t * 2.3) * 0.02) * free
+	end
+	local cam, still = now.Cam, s.still and 0 or 1
+	cam[3] += (w.roll * sin(ph) * self.mv + sin(t * 0.5) * 0.25 * calm) * still
+	cam[4] += w.side * sin(ph) * self.mv * still
+	cam[5] += (w.bob * cos(2 * ph) * self.mv + sin(t * 1.1) * 0.03 * calm) * still
+
+	local act = self.act
+	if act then
+		act.t += dt * act.speed
+		local d = act.data
+		if act.t >= d.long then
+			self.act = nil
+		else
+			local a, b, k = sample(d.keys, act.t)
+			lay(a, b, k, smooth(0, d.blendIn, act.t) * (1 - smooth(d.long - d.blendOut, d.long, act.t)))
+		end
+	end
+	lay(spec.Stunned, spec.Stunned, 0, self.stun)
+	if self.stun > 0.05 then
+		for _, n in { "Left", "Right" } do
+			now[n][1] += sin(t * 31 + #n) * 0.012 * self.stun
+			now[n][2] += sin(t * 27) * 0.012 * self.stun
+		end
+	end
+	if self.killT and self.kill > 0.01 then
+		local a, b, k = sample(spec.Kill, self.killT)
+		lay(a, b, k, self.kill)
+	end
+	return now
+end
+
+-- Bends an arm so that its wrist lands on target. Everything is measured in the body.
+function Hands:solve(side, target, pole)
+	local p = self.pivot
+	local h, k, a = p[side .. "Shoulder"], p[side .. "Elbow"], p[side .. "Wrist"]
+	local v1, v2 = k - h, a - k
+	local l1, l2 = v1.Magnitude, v2.Magnitude
+	local to = target - h
+	-- an arm that is too short for the view comes out of the shoulder a little, instead of stopping short
+	local slide = to.Unit * max(0, to.Magnitude - (l1 + l2) * 0.985)
+	h += slide
+	to -= slide
+	local reach = clamp(to.Magnitude, abs(l1 - l2) + 0.02, (l1 + l2) * 0.998)
+	local u = to.Unit
+	local q = pole - u * pole:Dot(u)
+	q = q.Magnitude > 1e-3 and q.Unit or Vector3.xAxis
+	local c = (l1 * l1 + reach * reach - l2 * l2) / (2 * reach)
+	local s = sqrt(max(0, l1 * l1 - c * c))
+	local K, A = h + u * c + q * s, h + u * reach
+	local n = q:Cross(u)
+	local restN = v1:Cross(v2)
+	if restN.Magnitude < l1 * l2 * 0.06 then
+		local ru = (v1 + v2).Unit
+		restN = (pole - ru * pole:Dot(ru)):Cross(ru)
+	end
+	restN = restN.Unit
+	local upper = basis((K - h).Unit, n) * basis(v1.Unit, restN):Inverse()
+	local lower = basis((A - K).Unit, n) * basis(v2.Unit, restN):Inverse()
+	return slide, upper, lower
+end
+
+-- turned: how the part is turned from its rest, seen from the part it hangs from
+function Hands:set(name, turned)
+	local f = self.turn[name]
+	self.joints[name].Transform = f:Inverse() * turned * f
+end
+
+-- cf: where the monster stands (its root part), tall: from the ground to there, rotation: where the player looks,
+-- s = { speed, stunned, killing, still, face, collar }, shape: width / height of the screen.
+-- Returns the camera's place, and how far the picture is closed (0 open, 1 black).
+function Hands:step(dt, cf, tall, rotation, s, shape)
+	dt = min(dt, 0.1)
+	local spec, size = self.spec, self.size
+	local now = self:plan(dt, s)
+	local cam = now.Cam
+	local less = s.still and 0.2 or 1 -- for people who get sick from a moving view
+
+	-- the eye: stays under ceilings and out of walls
+	local look = rotation.LookVector
+	local flat = V3(look.X, 0, look.Z)
+	flat = flat.Magnitude > 0.05 and flat.Unit or cf.LookVector
+	local yaw = CFrame.lookAlong(Vector3.zero, flat)
+	local up = V3(0, spec.Height * size - tall, 0)
+	local roof = workspace:Raycast(cf.Position, up + V3(0, 0.6, 0), self.params)
+	local top = roof and roof.Position - V3(0, 0.6, 0) or cf.Position + up
+	local offset = yaw * V3(cam[4] * less, cam[5] * less, cam[6] * less - spec.Ahead) * size
+	local hit = workspace:Raycast(top, offset + offset.Unit * 0.5, self.params)
+	if hit then
+		offset = offset.Unit * max(0, hit.Distance - 0.5)
+	end
+	local eye = CF(top + offset) * rotation
+	if s.face and self.kill > 0.01 then -- it looks at the one it holds
+		eye = eye:Lerp(CFrame.lookAt(eye.Position, s.face), self.kill * 0.85)
+	end
+	eye *= ang(cam[1] * less, cam[2] * less, cam[3] * less)
+
+	-- the arms trail behind a quick turn, and keep out of walls
+	local x, y = (self.was or rotation):ToObjectSpace(rotation):ToOrientation()
+	self.was = rotation
+	if dt > 0 then
+		self.lag = self.lag:Lerp(V3(clamp(y / dt, -5, 5), clamp(x / dt, -5, 5), 0), 1 - exp(-9 * dt))
+	end
+	local ahead = workspace:Raycast(eye.Position, eye.LookVector * 3 * size, self.params)
+	self.push = ease(self.push, ahead and not s.killing and max(0, 2.7 - ahead.Distance / size) or 0, 12, dt)
+	local narrow = clamp((shape or 1.6) / 1.25, 0.52, 1) -- on an upright phone the hands come closer together
+
+	local base = V3(spec.Eye[1], spec.Eye[2], spec.Eye[3]) * size -- the eye, in the body
+	for n, k in { Left = -1, Right = 1 } do
+		local h = now[n]
+		local at = V3(h[1] * narrow + self.lag.X * 0.05, h[2] - (1 - narrow) * 0.4 - self.lag.Y * 0.04 - self.push * 0.18, min(h[3] + self.push * 0.55, -0.55)) * size
+		local d, back = V3(h[4], h[5], h[6]), V3(h[7], h[8], h[9])
+		if s.collar and n ~= spec.Holds and self.kill > 0.01 and (self.killT or 0) > 0.2 then -- the hand that grabs goes where the collar is
+			local goal = eye:PointToObjectSpace(s.collar) - d.Unit * self.hand[n .. "Long"]
+			at = at:Lerp(goal, self.kill * smooth(0.2, 0.35, self.killT) * 0.9)
+		end
+		local slide, upper, lower = self:solve(n, base + at, V3(spec.Pole[1] * k, spec.Pole[2], spec.Pole[3]))
+		self:set(n .. "Shoulder", CF(slide) * upper)
+		self:set(n .. "Elbow", upper:Inverse() * lower)
+		self:set(n .. "Wrist", lower:Inverse() * facing(d, back) * self.hand[n])
+		self:curl(n, h[10], h[11])
+	end
+	self.root.CFrame = eye * CF(-base)
+
+	-- hat, sack and so on
+	local rest = spec.Rest[spec.Holds or "Right"]
+	for name, e in self.extra do
+		local o = spec[name]
+		local place = CF(-base) * e.rest
+		if name == "Hat" then -- tips around the top of the head
+			local tip = CF(0, 0.3 * size, 0.4 * size)
+			e.part.CFrame = eye * CF(V3(o[1], o[2], o[3]) * size) * tip * ang(now.Brim[1] - self.lag.Y * 0.8, 0, self.lag.X * 0.5) * tip:Inverse() * place
+		else -- hangs from the fist that holds it, and falls out of sight when it lets go
+			local fist = V3(rest[1] * narrow, rest[2] - (1 - narrow) * 0.4, rest[3]) - V3(spec.Fist[1], spec.Fist[2], spec.Fist[3])
+			local sway = V3(self.lag.X * 0.05, -self.lag.Y * 0.04 - self.push * 0.18 - 1.6 * self.stun, self.push * 0.55)
+			e.part.CFrame = eye * CF((fist + V3(o[1], o[2], o[3]) + sway) * size) * place
+		end
+	end
+	if self.glow then
+		self.glow.CFrame = eye * CF(0, 0.2 * size, -0.4 * size)
+	end
+	local dark = s.killing and self.killT and smooth(1.72, 1.86, self.killT) or 0
+	self.dark = max(dark, self.dark - dt * 3)
+	return eye, self.dark
+end
+
+function Hands:curl(side, grip, fan)
+	local s = side == "Right" and -1 or 1
+	local fist = smooth(0.7, 1, grip)
+	for name, f in Fingers do
+		for i = 1, 3 do
+			local b = self.bones[side .. "Hand" .. name .. i]
+			if b then
+				local open = f[i][1] - (i == 1 and (f.back or 0) * fan or 0)
+				local bent = ang(i == 1 and f.fan * fan or 0, 0, mix(open, f[i][2], grip) * s * f.way)
+				if name == "Thumb" and fist > 0 then
+					bent *= ID:Lerp(ang(Fold[i][1], -Fold[i][2] * s, 0), fist)
+				end
+				b.bone.Transform = b.back * bent * b.q
+			end
+		end
+	end
+end
+
+function Hands:destroy()
+	self.rig:Destroy()
+end
+
+---------------------------------------------------------------- in the game
+function Hands.start(View, Bodies)
+	local gui = Instance.new("ScreenGui")
+	gui.Name, gui.ResetOnSpawn, gui.DisplayOrder, gui.ScreenInsets = "MonsterView", false, 40, Enum.ScreenInsets.None
+	local black = Instance.new("Frame")
+	black.Size, black.BackgroundColor3, black.BackgroundTransparency, black.BorderSizePixel = UDim2.fromScale(1, 1), Color3.new(), 1, 0
+	black.Parent = gui
+	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+	local mine, body, clean, wide = nil, nil, nil, 0
+	local play = Bodies.play
+	function Bodies.play(char, name, speed)
+		if mine and char == body then
+			mine:play(name, speed)
+		end
+		return play(char, name, speed)
+	end
+
+	local function stop()
+		if mine then
+			mine:destroy()
+			for _, p in body:GetChildren() do
+				if p:IsA("BasePart") then
+					p.LocalTransparencyModifier = 0
+				end
+			end
+			mine, body, clean, wide = nil, nil, nil, 0
+			black.BackgroundTransparency = 1
+		end
+	end
+
+	-- the view's own tilt is taken off again before the camera reads the mouse, or it would add up
+	RunService:BindToRenderStep("MonsterViewBefore", Enum.RenderPriority.Camera.Value - 1, function()
+		if mine and clean then
+			workspace.CurrentCamera.CFrame = clean
+		end
+	end)
+	RunService:BindToRenderStep("MonsterView", Enum.RenderPriority.Camera.Value + 6, function(dt)
+		local char = View.char()
+		local root = char and char.PrimaryPart
+		if not (root and View.role() == "Cryptid" and View.playing() and Hands.spec(char:GetAttribute("CryptidId"))) then
+			stop()
+			return
+		end
+		local camera = workspace.CurrentCamera
+		if body ~= char then
+			stop()
+			mine, body = Hands.new(char, char:GetAttribute("CryptidId")), char
+		end
+		for _, p in char:GetChildren() do -- its own body would only be in the way
+			if p:IsA("BasePart") then
+				p.LocalTransparencyModifier = 1
+			end
+		end
+		local s = { speed = (root.AssemblyLinearVelocity * V3(1, 0, 1)).Magnitude, stunned = char:GetAttribute("Stunned") == true, killing = char:GetAttribute("Killing") == true, still = GuiService.ReducedMotionEnabled }
+		if s.killing then
+			for _, v in View.actors("Survivor") do
+				local head = v:GetAttribute("BeingKilled") and v:FindFirstChild("Head")
+				if head then
+					s.face, s.collar = head.Position, head.CFrame * V3(0, -0.8, -0.45)
+				end
+			end
+		end
+		clean = camera.CFrame
+		local view = camera.ViewportSize
+		local eye, dark = mine:step(dt, root.CFrame, char:GetAttribute("Tall"), clean.Rotation, s, view.X / view.Y)
+		camera.CFrame = eye
+		camera.Focus = eye * CF(0, 0, -10)
+		wide = ease(wide, smooth(9, 17, s.speed), 5, dt)
+		camera.FieldOfView = 70 + (s.still and 0 or 7) * wide
+		black.BackgroundTransparency = 1 - dark
+	end)
+end
+
+return Hands

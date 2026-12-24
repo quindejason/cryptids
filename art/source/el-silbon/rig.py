@@ -1,6 +1,6 @@
 """El Silbón's skeleton, his loose strands, and the pieces the game needs.
 Joint names are Roblox's standard fifteen, so the game's own movement code drives him. Extra bones hang under those.
-  rig.py OUT        : OUT/rigged.blend (whole parts, for posing) and OUT/ElSilbon.glb (19 pieces, textures inside)
+  rig.py OUT        : OUT/rigged.blend (whole parts, for posing) and OUT/ElSilbon.glb (20 pieces, textures inside)
 Blender (x, y, z) arrives in Roblox as (-x, z, y).
 """
 import sys, os
@@ -403,6 +403,9 @@ def main(out):
     game(out, parts, rig)
 
 
+NECK = lambda p: p[:, 1] < -.20
+
+
 def cut(o, name, keep):
     c = kit.copy(o, name)
     kit.drop(c, keep)
@@ -411,7 +414,7 @@ def cut(o, name, keep):
 
 
 def game(out, parts, rig):
-    """The fifteen standard pieces plus shirt, hat, sack and hair."""
+    """The fifteen standard pieces plus shirt, hat, sack, hair, and the neck of the sack on its own."""
     T, A = parts["Trousers"], {s: parts[s + "Arm"] for s in ("Left", "Right")}
     made = [cut(T, "LowerTorso", lambda p: p[:, 2] >= 5.70)]
     for s, k in (("Left", 1), ("Right", -1)):
@@ -425,6 +428,7 @@ def game(out, parts, rig):
             made.append(c)
     parts["Chest"].name = parts["Chest"].data.name = "UpperTorso"
     made += [parts["Head"], parts["Chest"], parts["Shirt"], parts["Hat"], parts["Sack"], parts["Hair"]]
+    made.append(cut(parts["Sack"], "SackNeck", NECK))                     # only for his own view: what his fist holds
     for o in made:
         for g in list(o.vertex_groups):                                    # only the bones a piece uses
             i = g.index

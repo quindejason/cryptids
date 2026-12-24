@@ -1,0 +1,266 @@
+"""What the player who is El Silbón sees: his own arms, the edge of his hat, the neck of the sack.
+  hands.py OUT look shots...   pictures, e.g. rest walk:.25 Swing:.45 Swing:.6 Whistle:1.4 Stunned Kill:1.2  (OUT/first_person.png)
+  hands.py OUT lua             writes the same numbers for Cinema/Hands (OUT/ElSilbon.hands.luau, kept as scripts/.../Cinema/Views/ElSilbon.luau)
+
+Places are in studs from the eye: x = right, y = up, z = behind (so -z is ahead), at the size he is modelled.
+A hand = { wrist x y z,  way the fingers point x y z,  way the back of the hand looks x y z,  grip 0-1,  spread 0-1 }.
+When it grips hard (above .7) the thumb folds over the fingers.
+Cam = { up, left, tilt (degrees), right, up, back (studs) }: what the move does to the view itself."""
+import sys, os, math
+import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
+from motion import unit, smooth, mix, sample, ang, mat, slerp
+
+VIEW = {
+    "Eye": (0, 3.92, -.98),                 # in the body: from the root part
+    "Height": 8.4, "Ahead": .9,             # where the camera is in the game: above the ground, and in front of the root part
+    "Hat": (0, .66, .06), "Sack": (.02, .36, -.02),   # how far these are moved, so that they frame the picture instead of filling it
+    "Pole": (.9, -1, .35),                  # which way the elbows point
+    "Extra": {"Hat": "Hat", "Sack": "SackNeck"}, "Holds": "Right", "Fist": (.83, 2.50 - 3.92, -.80 + .98),   # the parts that stay in sight, the hand that carries, where it is on the body
+    "Glow": (150, 170, 205, .35, 6),
+    "Call": {"Roar": "Whistle"},            # the game asks for a roar; he has no roar
+    "Walk": {"swing": .20, "lift": .10, "side": .10, "bob": .16, "roll": .9, "stride": (5.4, .32)},
+    # the free hand hangs open in front of him, the other one keeps the sack shut
+    "Rest": {"Left": (-.74, -.98, -1.62, .30, -.42, -1, -.55, .80, -.30, .18, .25), "Right": (.88, -.98, -1.34, -.80, .52, -.10, .05, .20, -1, 1, 0), "Cam": (0, 0, 0, 0, 0, 0), "Brim": (0, 0, 0)},
+    "Run": {"Left": (-.70, -.80, -1.85, .20, -.02, -1, -.45, .90, .05, .05, .55), "Cam": (-3, 0, 0, 0, -.25, 0)},
+    "Stunned": {"Left": (-.30, -.10, -1.20, .62, .62, -.30, .10, .30, -1, .05, .7), "Right": (.46, -.22, -1.10, -.58, .66, -.30, -.10, .25, -1, .10, .6), "Cam": (-14, 5, 9, 0, -.5, .2), "Brim": (-9, 0, 0)},
+    "Acts": {
+        "Swing": {"long": 1.25, "blendOut": .40, "keys": [
+            (0, {}),
+            (.42, {"Left": (-1.55, .22, -1.05, -.30, .55, -.62, .55, .60, .50, -.05, 1), "Cam": (2, 10, 4, 0, .1, .15), "Brim": (4, 0, 0)}),
+            (.60, {"Left": (.20, -.22, -2.30, .86, -.16, -.55, -.40, .35, -.80, .12, 1), "Cam": (-4, -9, -5, 0, -.15, -.35), "Brim": (-5, 0, 0)}, "snap"),
+            (.78, {"Left": (1.02, -.62, -1.75, .92, -.40, .10, .10, .35, -.93, .55, .2), "Cam": (-5, -13, -6, 0, -.2, -.3), "Brim": (-3, 0, 0)}),
+            (1.25, {}),
+        ]},
+        # he lifts the brim with one finger, as if he greeted somebody, and whistles
+        "Whistle": {"long": 3.6, "blendIn": .15, "blendOut": .4, "keys": [
+            (0, {}),
+            (.55, {"Left": (-.66, .06, -1.36, .42, .86, -.28, -.55, .15, .80, .30, .1), "Cam": (3, 0, 0, 0, 0, 0), "Brim": (3, 0, 0)}),
+            (1.0, {"Left": (-.62, .16, -1.34, .42, .86, -.28, -.55, .15, .80, .34, .1), "Cam": (5, 0, 1.2, 0, .05, 0), "Brim": (9, 0, 0)}),
+            (1.8, {"Left": (-.63, .13, -1.34, .42, .86, -.28, -.55, .15, .80, .34, .1), "Cam": (6, 0, -1.2, 0, .07, 0), "Brim": (8, 0, 0)}),
+            (2.6, {"Left": (-.62, .16, -1.34, .42, .86, -.28, -.55, .15, .80, .34, .1), "Cam": (8, 0, 1.2, 0, .10, 0), "Brim": (10, 0, 0)}),
+            (3.6, {}),
+        ]},
+    },
+    # The Last Note. A hand on the collar, he bends down until the brim is a roof over both of them, and it goes black
+    "Kill": [
+        (0, {"Left": (-.35, -.35, -2.30, .20, -.10, -1, -.30, .95, 0, 0, 1), "Cam": (-6, 0, 0, 0, -.3, -.3)}),
+        (.30, {"Left": (-.16, -.50, -2.55, .28, -.18, -1, -.35, .92, 0, .85, 0), "Cam": (-10, 0, 2, 0, -.6, -.5), "Brim": (-2, 0, 0)}, "snap"),
+        (.95, {"Left": (-.14, -.62, -2.05, .28, -.05, -1, -.35, .92, .1, .92, 0), "Cam": (-13, 2, -2, 0, -1.5, -.7), "Brim": (-7, 0, 0)}),
+        (1.55, {"Left": (-.12, -.72, -1.70, .28, .02, -1, -.35, .92, .1, .95, 0), "Cam": (-14, 0, 3, 0, -2.2, -.9), "Brim": (-13, 0, 0)}),
+        (1.85, {"Left": (-.12, -.74, -1.60, .28, .02, -1, -.35, .92, .1, .95, 0), "Cam": (-14, 0, 3, 0, -2.4, -1), "Brim": (-60, 0, 0)}, "snap"),
+        (2.0, {"Left": (-.12, -.74, -1.60, .28, .02, -1, -.35, .92, .1, .95, 0), "Cam": (-14, 0, 3, 0, -2.4, -1), "Brim": (-60, 0, 0)}),
+    ],
+}
+
+
+def layers(q):
+    """Which numbers hold at one moment of one move."""
+    name, _, v = q.partition(":")
+    v = float(v or 0)
+    now = {k: np.array(VIEW["Rest"][k], float) for k in VIEW["Rest"]}
+
+    def lay(a, b, k, w):
+        for n in now:
+            p, r = a.get(n), b.get(n)
+            if p or r:
+                p, r = np.array(p or VIEW["Rest"][n], float), np.array(r or VIEW["Rest"][n], float)
+                now[n] = mix(now[n], mix(p, r, k), w)
+    if name in ("walk", "run"):
+        ph = v * 2 * math.pi
+        if name == "run":
+            lay(VIEW["Run"], VIEW["Run"], 0, 1)
+        w = VIEW["Walk"]
+        now["Left"][2] += w["swing"] * math.cos(ph)
+        now["Left"][1] += w["lift"] * abs(math.cos(ph)) - .05
+        now["Right"][1] += .03 * math.cos(2 * ph)
+        now["Cam"][4] += w["bob"] * math.cos(2 * ph)
+        now["Cam"][3] += .10 * math.sin(ph)
+        now["Cam"][2] += w["roll"] * math.sin(ph)
+    elif name == "Stunned":
+        lay(VIEW["Stunned"], VIEW["Stunned"], 0, 1)
+    elif name == "Kill":
+        a, b, k = sample(VIEW["Kill"], v)
+        lay(a, b, k, 1)
+    elif name != "rest":
+        d = VIEW["Acts"][name]
+        a, b, k = sample(d["keys"], v)
+        lay(a, b, k, smooth(0, d.get("blendIn", .08), v) * (1 - smooth(d["long"] - d.get("blendOut", .2), d["long"], v)))
+    return now
+
+
+def frame(d, n):
+    d = unit(np.array(d, float))
+    n = np.array(n, float)
+    n = unit(n - d * n.dot(d))
+    return np.stack([d, n, np.cross(d, n)], 1)
+
+
+def pose(B, now):
+    """The body's joints, with its eye in the place where it rests: D for every part and bone."""
+    B.D = {}
+    B.set("Root", np.eye(3))
+    B.set("Waist", np.eye(3))
+    B.set("Neck", np.eye(3))
+    for s in ("Left", "Right"):
+        for j in ("Hip", "Knee", "Ankle"):
+            B.set(s + j, np.eye(3))
+    eye = np.array(VIEW["Eye"])
+    for s, k in (("Left", -1), ("Right", 1)):
+        h = now[s]
+        pole = np.array(VIEW["Pole"]) * (k, 1, 1)
+        r1, r2, low = B.solve((s + "Shoulder", s + "Elbow", s + "Wrist"), "UpperTorso", eye + h[:3], pole)
+        B.set(s + "Shoulder", r1)
+        B.set(s + "Elbow", r2)
+        tip, root = np.array(B.bones[s + "HandMiddle3"][1]), np.array(B.bones[s + "HandMiddle1"][1])
+        rest = frame(tip - root, (k, 0, 0))
+        want = frame(h[3:6], h[6:9])
+        B.set(s + "Wrist", low.T @ (want @ rest.T))
+    turns = {}
+    for s in ("Left", "Right"):
+        side = 1 if s == "Left" else -1
+        grip, fan = now[s][9], now[s][10]
+        for n, c, w in (("Thumb", ((6, 45), (4, 35), (0, 30)), 0), ("Index", ((8 - 14 * fan, 62), (12, 58), (8, 40)), 13 * fan), ("Middle", ((10 - 16 * fan, 66), (14, 60), (8, 42)), 0), ("Ring", ((12 - 14 * fan, 70), (16, 62), (8, 42)), -13 * fan)):
+            for i in range(3):
+                turns["%sHand%s%d" % (s, n, i + 1)] = ang(w if i == 0 else 0, 0, mix(*c[i], grip) * side * (-.7 if n == "Thumb" else 1))
+            if n == "Thumb":
+                fold = smooth(.7, 1, grip)
+                for i, (x, y) in enumerate(((-34, 62), (-26, 26), (-12, 34))):
+                    turns["%sHandThumb%d" % (s, i + 1)] = turns["%sHandThumb%d" % (s, i + 1)] @ slerp(np.eye(3), ang(x, -y * side, 0), fold)
+    for n in B.bones:
+        B.bone(n, turns.get(n), None)
+
+
+def lua():
+    def v(x):
+        if isinstance(x, dict):
+            return "{ " + ", ".join("%s = %s" % (k, v(q)) for k, q in x.items()) + " }"
+        if isinstance(x, str):
+            return '"%s"' % x
+        if isinstance(x, (tuple, list)):
+            return "{ " + ", ".join(v(q) for q in x) + " }"
+        return ("%.3f" % x).rstrip("0").rstrip(".")
+
+    def key(k):
+        d = [v(k[0]), v(k[1]) if k[1] else "{}"]
+        return "{ " + ", ".join(d) + (", snap = true" if len(k) > 2 else "") + " }"
+    out = []
+    for k, x in VIEW.items():
+        if k == "Kill":
+            out.append("\tKill = {\n" + "".join("\t\t%s,\n" % key(q) for q in x) + "\t},")
+        elif k == "Acts":
+            out.append("\tActs = {")
+            for n, a in x.items():
+                out.append("\t\t%s = { long = %s, blendIn = %s, blendOut = %s, keys = {\n" % (n, v(a["long"]), v(a.get("blendIn", .08)), v(a.get("blendOut", .2))) + "".join("\t\t\t%s,\n" % key(q) for q in a["keys"]) + "\t\t} },")
+            out.append("\t},")
+        elif isinstance(x, dict) and k in ("Rest", "Run", "Stunned"):
+            out.append("\t%s = {\n" % k + "".join("\t\t%s = %s,\n" % (n, v(q)) for n, q in x.items()) + "\t},")
+        else:
+            out.append("\t%s = %s," % (k, v(x)))
+    return "-- What El Silbón's hands do in his own view. Written by art/source/el-silbon/hands.py, which also explains the numbers.\nreturn {\n" + "\n".join(out) + "\n}\n"
+
+
+def look(out, shots, wide=(960, 540)):
+    import bpy, kit
+    from mathutils import Matrix, Vector, Euler
+    from act import body, put_all, C, CI
+    bpy.ops.wm.open_mainfile(filepath=out + "/rigged.blend")
+    rig = bpy.data.objects["Rig"]
+    B = body()
+    from rig import cut, NECK
+    keep = {"LeftArm", "RightArm", "LeftSleeve", "RightSleeve", "Hat", cut(bpy.data.objects["Sack"], "SackNeck", NECK).name}
+    for o in list(bpy.data.objects):
+        if o.type == "MESH" and o.name not in keep and o.parent == rig:
+            o.hide_render = True
+    sc = bpy.context.scene
+    try:
+        sc.render.engine = "BLENDER_EEVEE"
+    except TypeError:
+        sc.render.engine = "BLENDER_EEVEE_NEXT"
+    w = sc.world = bpy.data.worlds.new("w")
+    w.use_nodes = True
+    bg = next(n for n in w.node_tree.nodes if n.type == "BACKGROUND")
+    bg.inputs[0].default_value, bg.inputs[1].default_value = (.045, .065, .10, 1), 1
+    sc.view_settings.view_transform = "Standard"
+    for kind, at, power, color in (("AREA", (-5, 3, 19), 2600, (.62, .75, 1)), ("POINT", (5, -7, 10.5), 1100, (1, .66, .36))):
+        l = bpy.data.lights.new("l", kind)
+        l.energy, l.color = power, color
+        if kind == "AREA":
+            l.size = 5
+        o = bpy.data.objects.new("l", l)
+        o.location = at
+        o.rotation_euler = (Vector((0, -3, 7)) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
+        sc.collection.objects.link(o)
+
+    def thing(kind, size, at, color):
+        getattr(bpy.ops.mesh, "primitive_%s_add" % kind)(location=at)
+        o = bpy.context.object
+        o.scale = size
+        m = bpy.data.materials.new("m")
+        m.use_nodes = True
+        b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        b.inputs["Base Color"].default_value = (*color, 1)
+        b.inputs["Roughness"].default_value = .9
+        o.data.materials.append(m)
+        return o
+    ground = VIEW["Eye"][1] + 6.05 - VIEW["Height"]
+    thing("plane", (90, 90, 1), (0, 0, ground), (.05, .035, .025))
+    man = [thing("cube", s, (x, 0, ground + z), (.12, .17, .28)) for s, x, z in (((.6, .6, .6), 0, 4.6), ((1, .5, 1), 0, 3), ((.45, .5, 1), -1.5, 3), ((.45, .5, 1), 1.5, 3), ((.48, .5, 1), -.5, 1), ((.48, .5, 1), .5, 1))]
+    cam = bpy.data.objects.new("C", bpy.data.cameras.new("C"))
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    cam.data.sensor_fit, cam.data.clip_start = "VERTICAL", .1
+    cam.data.angle = math.radians(70)
+    pics = []
+    for q in shots:
+        size = wide
+        if q.startswith("tall-"):
+            q, size = q[5:], (300, 540)
+        now = layers(q)
+        narrow = min(1, max(.52, size[0] / size[1] / 1.25))              # on an upright phone the hands come closer together
+        for s in ("Left", "Right"):
+            now[s][0] *= narrow
+            now[s][1] -= (1 - narrow) * .4
+        pose(B, now)
+        shift = {"Hat": mat(None, VIEW["Hat"]), "Sack": mat(None, np.array(VIEW["Rest"]["Right"][:3]) * (narrow, 1, 1) - (0, (1 - narrow) * .4, 0) + VIEW["Eye"] - np.array((.83, 2.50, -.80)) + np.array(VIEW["Sack"]))}
+        for n in ("Hat", "HatFront", "HatBack", "HatLeft", "HatRight"):
+            p = np.array(VIEW["Eye"]) + (0, .3, .4)
+            B.D[n] = shift["Hat"] @ mat(p=p) @ mat(ang(now["Brim"][0])) @ mat(p=-p)
+        for n in ("Sack1", "Sack2", "Sack3", "SackTail"):
+            B.D[n] = shift["Sack"]
+        put_all(rig, B.D)
+        e = np.array(VIEW["Eye"])
+        b = (CI @ np.append(e, 1))[:3]
+        cam.location = b
+        cam.rotation_euler = Euler((math.radians(90), 0, math.radians(180)))
+        # the man stands 5 studs away, or in the grip; the view's own tilt moves him instead of the hands
+        c = now["Cam"]
+        far = 2.9 if q.startswith("Kill") else 6.5
+        for o, (s, x, z) in zip(man, (((.6, .6, .6), 0, 4.6), ((1, .5, 1), 0, 3), ((.45, .5, 1), -1.5, 3), ((.45, .5, 1), 1.5, 3), ((.48, .5, 1), -.5, 1), ((.48, .5, 1), .5, 1))):
+            o.matrix_world = Matrix.Translation(b) @ Euler((math.radians(c[0]), 0, 0)).to_matrix().to_4x4() @ Matrix.Rotation(math.radians(-c[1]), 4, "Z") @ Matrix.Rotation(math.radians(c[2]), 4, "Y") @ Matrix.Translation((x + c[3], -far - c[5], ground + z - b[2] - c[4])) @ Matrix.Diagonal((*s, 1))
+        sc.render.resolution_x, sc.render.resolution_y = size
+        sc.render.filepath = out + "/_h.png"
+        bpy.ops.render.render(write_still=True)
+        pics.append(kit.load(out + "/_h.png")[:, :, :3])
+    cols, rows, row, used = 3, [], [], 0
+    for p in pics:
+        if used + p.shape[1] > cols * wide[0]:
+            rows.append(row)
+            row, used = [], 0
+        row.append(p)
+        used += p.shape[1]
+    rows.append(row)
+    full = []
+    for r in rows:
+        a = np.concatenate(r, 1)
+        full.append(np.pad(a, ((0, 0), (0, cols * wide[0] - a.shape[1]), (0, 0))))
+    kit.save(out + "/first_person.png", np.concatenate(full, 0))
+
+
+if __name__ == "__main__":
+    a = sys.argv[sys.argv.index("--") + 1:]
+    if a[1] == "lua":
+        open(a[0] + "/ElSilbon.hands.luau", "w", newline="\n", encoding="utf-8").write(lua())
+    else:
+        look(a[0], a[2:] or ["rest", "walk:0", "run:.5", "Swing:.42", "Swing:.60", "Swing:.78", "Whistle:1", "Whistle:2.6", "Stunned", "Kill:.3", "Kill:.95", "Kill:1.7", "tall-rest", "tall-Swing:.6"])

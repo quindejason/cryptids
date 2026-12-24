@@ -19,6 +19,7 @@ local BULBS = { rgb(255, 74, 50), rgb(255, 176, 66), rgb(70, 214, 120), rgb(255,
 local T, DOOR_W, DOOR_H = 1.1, 7, 10.6 -- he is 11 tall and has to stoop, but he must get in
 
 return function(centre)
+	workspace.Terrain:SetMaterialColor(Enum.Material.Brick, Color3.fromRGB(98, 64, 48))
 	local b = K.new("ElSilbon", centre or V3(), 41)
 
 	---------------------------------------------------------------- the ground
@@ -48,7 +49,7 @@ return function(centre)
 		if y < WATER + 0.5 then
 			return M.Mud
 		elseif K.toBox(x, z, 0, 2, 40, 32) < 3 then
-			return M.Pavement
+			return M.Brick -- the plaza. Not Pavement: Mothman's town has that one, and a ground colour counts for the whole place
 		end
 		local s = street(x, z) + math.noise(x / 9, z / 9, 3) * 3
 		if s < 5.5 then
@@ -818,7 +819,7 @@ return function(centre)
 			local y = b:y(x, z)
 			for _ = 1, b.rng:NextInteger(2, 4) do
 				local r = b:r(1.2, 3.4)
-				b:pole(b:cf(x + b:r(-2.6, 2.6), y + 0.03 + b:r(0, 0.03), z + b:r(-2, 2)), r, 0.05, rgb(15, 17, 19), M.SmoothPlastic, { Reflectance = 0.24, CastShadow = false }, true)
+				b:pole(b:cf(x + b:r(-2.6, 2.6), y + 0.03 + b:r(0, 0.03), z + b:r(-2, 2)), r, 0.05, rgb(34, 40, 50), M.Glass, { Transparency = 0.68, Reflectance = 0.05, CastShadow = false }, true) -- in soft light a mirror is a black hole
 			end
 		end
 	end

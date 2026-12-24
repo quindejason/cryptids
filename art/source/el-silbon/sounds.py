@@ -4,6 +4,7 @@
 #   whistle-soft   right behind you: dry, all breath, no echo (SOFT MEANS CLOSE)
 #   note-1..7      the hum of each bone, lowest first
 #   joropo         the band of the dance: harp, cuatro, maracas. 16 bars, loops without a seam
+#   joropo-end     how it dies: takes over from the loop at bar 14 (10.83 s). The maracas stop, then the harp, and the cuatro slows down alone
 #   bell, breath-out, chair, night-rain (loops)
 import sys, os, wave
 import numpy as np
@@ -242,11 +243,57 @@ def play():
         ring[:len(piece)] += piece
     f = np.maximum(np.fft.rfftfreq(n, 1 / RATE), 1)     # filtered in a circle too
     ring = np.fft.irfft(np.fft.rfft(ring) / np.sqrt(1 + (85 / f) ** 6) / np.sqrt(1 + (f / 8500) ** 6), n)
-    return np.tanh(ring / np.max(np.abs(ring)) * 1.9)
+    LEVEL.append(np.max(np.abs(ring)))
+    return np.tanh(ring / LEVEL[0] * 1.9)
 
 
+def ending():
+    """Nobody stops at once: one after another they notice that they are playing alone."""
+    n = int(5.2 * RATE)
+    harp, cuatro, shake = np.zeros(n), np.zeros(n), np.zeros(n)
+    # the first bar is the loop's own bar 14, in time. After that every quaver takes longer than the one before
+    when, step = [q * Q for q in range(6)], Q
+    while len(when) < 18:
+        when.append(when[-1] + step)
+        step *= 1.0 if len(when) < 9 else 1.115
+    for q in range(6):
+        for note, late in ((TUNE[13][q], 0), (TUNE[13][q] - 5 if q in (0, 3) else None, 0.006)):
+            if note:
+                put(harp, when[q] + late + rng.normal(0, 0.004), pluck(note, 0.9, 1.05, 3.4), 0.38 if not late else 0.22)
+    for q, note, hard in ((0, 57, 0.62), (0, 81, 0.36), (1, 85, 0.3), (2, 88, 0.26), (3, 85, 0.2), (4, 81, 0.13)):    # its hands come down
+        put(harp, when[6 + q], pluck(note, 1.3, 1.1, 2.6), hard)
+    for q, k in ((0, 0), (4, 1)):
+        put(harp, when[q], pluck(G[k], 1.1, 1.25, 1.9), 0.62)
+    for s in range(8):                                                          # the maracas miss their next bar
+        m = T(0.075)
+        snap = {0: 1.0, 6: 0.7, 4: 0.55}.get(s, 0.24) * (1 if s < 6 else 0.6)
+        put(shake, s * Q / 2, band(noise(len(m)), 3800, 11000) * (np.exp(-m * 60) if snap > 0.5 else np.exp(-((m - 0.02) / 0.016) ** 2)), 0.20 * snap)
+    for q in range(13):
+        chord = CHORD["G"] if q < 6 else CHORD["A"]
+        last, choke = q == 12, q % 3 == 2 and q < 9
+        soft = 1 if q < 6 else 1 - 0.055 * (q - 5)
+        for i, note in enumerate(chord if q % 2 == 0 or last else chord[::-1]):
+            gap = 0.0065 if q < 9 else 0.0065 + 0.0035 * (q - 8)                # the thumb goes slower too
+            put(cuatro, when[q] + i * gap, pluck(note, 0.09, 0.8, 34) if choke else pluck(note, 1.9 if last else 0.4, 0.95, 3.2 if last else 8, where=0.27), (0.24 if choke else 0.21 if last else 0.18) * soft)
+        if choke:
+            m = T(0.05)
+            put(cuatro, when[q], band(noise(len(m)), 900, 5200) * np.exp(-m * 95), 0.55 * soft)
+    print("   the last strum is", f"{when[12]:.2f} s after the first")
+    body = shape(cuatro, lambda f: 0.5 + 1.3 * np.exp(-((f - 330) / 160) ** 2) + 0.8 * np.exp(-((f - 1100) / 600) ** 2))
+    chest = shape(harp, lambda f: 0.7 + 0.8 * np.exp(-((f - 190) / 110) ** 2) + 0.4 * np.exp(-((f - 900) / 500) ** 2))
+    mix = room(0.95 * chest + 0.8 * body + 0.9 * shake, 0.9, 0.16, dark=4200, early=((0.043, 0.5), (0.071, 0.35)))
+    f = np.maximum(np.fft.rfftfreq(len(mix), 1 / RATE), 1)
+    return np.tanh(np.fft.irfft(np.fft.rfft(mix) / np.sqrt(1 + (85 / f) ** 6) / np.sqrt(1 + (f / 8500) ** 6), len(mix)) / LEVEL[0] * 1.9)
+
+
+LEVEL = []
 band_ = play()
+gain = 0.8 / np.max(np.abs(band_))
 save("joropo", band_, 0.8, 0)
+keep, rng = rng, np.random.default_rng(14)     # so that the sounds below stay what they were
+end_ = ending()[:int(4.9 * RATE)]
+save("joropo-end", end_, gain * np.max(np.abs(end_)), 0.6)
+rng = keep
 step = np.abs(np.diff(np.concatenate([band_[-2000:], band_[:2000]])))
 print("   seam: the jump at the loop is", f"{step[1999] / (np.mean(step) + 1e-9):.1f}", "times an ordinary step")
 

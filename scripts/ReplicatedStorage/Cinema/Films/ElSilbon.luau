@@ -1,12 +1,16 @@
---[[ Venezuela, June 1974. The players are the band at the last dance before the water. Then somebody whistles.
-     Nobody ever sees him: a shadow on a wall, and a window that goes dark.
-     22 seconds. Config.Cryptids.ElSilbon.Film = 22
-     Sounds it asks for: SilbonLoud, SilbonSoft (our seven notes), Joropo (the band), Bones. ]]
+--[[ Venezuela, June 1974. The players are the band. They play past midnight, and he hears them.
+     Brady's notes on the first version (24 Dec 2026): the dance stopped too suddenly, the second half was a rush,
+     and the two whistles were one woman with a hard cut. So now: four long takes, one idea at a time, and no cut
+     you can see. Take 1 ends and take 2 begins behind the same post; take 2 goes out with his lantern;
+     take 3 hands its bone to take 4.
+     47.4 seconds. Config.Cryptids.ElSilbon.Film = 47.4
+     Sounds it asks for: SilbonLoud, SilbonSoft (our seven notes), Joropo, JoropoEnd (the band), and from the library
+     Bell, BreathOut, Bones, FireOut, Breaker. ]]
+local GuiService = game:GetService("GuiService")
 local Cinema = script.Parent.Parent
 local People = require(Cinema.People)
-local Card = require(Cinema.Card)
 local V3, CF = Vector3.new, CFrame.new
-local sin, cos, rad = math.sin, math.cos, math.rad
+local sin, cos, rad, max, min = math.sin, math.cos, math.rad, math.max, math.min
 local function deg(x, y, z)
 	return CFrame.Angles(rad(x or 0), rad(y or 0), rad(z or 0))
 end
@@ -14,17 +18,53 @@ end
 return function(f, Film)
 	local ramp = Film.ramp
 	local mix, add, breath = People.mix, People.add, People.breath
-	local Stand, Sit = People.Poses.Stand, People.Poses.Sit
+	local Stand, Sit, Kneel = People.Poses.Stand, People.Poses.Sit, People.Poses.Kneel
+
+	-- A camera on a long smooth rail. keys = { { seconds, eye, at, fov, rest = true }, .. }: rest = it comes to a stop there.
+	-- For people who get sick from a moving camera it stands still and goes from key to key (the ones with rest).
+	local function rail(keys)
+		local n = #keys
+		local function speed(i, j)
+			if keys[i].rest then
+				return keys[i][j] * 0
+			end
+			local a, b = keys[max(i - 1, 1)], keys[min(i + 1, n)]
+			return (b[j] - a[j]) / (b[1] - a[1])
+		end
+		return function(t)
+			local i = 1
+			while i < n - 1 and t >= keys[i + 1][1] do
+				i += 1
+			end
+			local a, b = keys[i], keys[i + 1]
+			local h = b[1] - a[1]
+			local u = math.clamp((t - a[1]) / h, 0, 1)
+			if GuiService.ReducedMotionEnabled then
+				local k = a.rest and i or 1
+				for m = 1, i do
+					k = keys[m].rest and m or k
+				end
+				return CFrame.lookAt(f.c + keys[k][2], f.c + keys[k][3]), keys[k][4]
+			end
+			local function at(j)
+				local u2, u3 = u * u, u * u * u
+				return a[j] * (2 * u3 - 3 * u2 + 1) + speed(i, j) * h * (u3 - 2 * u2 + u) + b[j] * (3 * u2 - 2 * u3) + speed(i + 1, j) * h * (u3 - u2)
+			end
+			return CFrame.lookAt(f.c + at(2), f.c + at(3)), at(4)
+		end
+	end
 
 	-- who is here
-	People.castAll(f, { Midwife = "Midwife", Man1 = "Baker", Woman1 = "Dancer", Man2 = "Hand", Woman2 = "Sister", Widow = "Widow" })
+	People.castAll(f, { Midwife = "Midwife", Man1 = "Baker", Woman1 = "Dancer", Man2 = "Hand", Woman2 = "Sister", Walker = "Walker", Tall = "Tall" })
 	local players = People.players(f, 10)
-	for _, id in { "Candle", "Bone", "Cuatro", "HatShadow", "Door" } do
+	for _, id in { "Candle", "Bone", "Cuatro", "HatShadow", "Door", "Lantern", "Post" } do
 		People.prop(f, id)
 	end
+	People.prop(f, "Bone2", "Bone")
+	People.prop(f, "Bone3", "Bone")
+	People.prop(f, "Lantern2", "Lantern")
 	People.prop(f, "Maraca1", "Maraca")
 	People.prop(f, "Maraca2", "Maraca")
-	local card = Card.new(f.folder, { { "Find", "the bones he left at the doors" }, { "Lay", "them in the chapel, lowest note first" }, { "Bury", "them under the lone tree" } })
 
 	-- the coloured bulbs of the map, which can fail
 	local bulbs = {}
@@ -36,40 +76,83 @@ return function(f, Film)
 	local function burn(power) -- a number, or function(n) for each bulb
 		for _, b in bulbs do
 			local p = type(power) == "function" and power(b.n) or power
-			f:borrow(b.part, "Color", Color3.new(b.color.R * p, b.color.G * p, b.color.B * p))
-			if b.light then
-				f:borrow(b.light, "Brightness", f:was(b.light, "Brightness") * p)
+			if b.now ~= p then
+				b.now = p
+				f:borrow(b.part, "Color", Color3.new(b.color.R * p, b.color.G * p, b.color.B * p))
+				if b.light then
+					f:borrow(b.light, "Brightness", f:was(b.light, "Brightness") * p * 0.45) -- a dozen of them hang close to the dancers' white shirts
+				end
 			end
 		end
 	end
 
-	------------------------------------------------ the band and the dancers
-	local STAGE = CF(36, 1.35, 2) * deg(0, 90)
+	-- the lights in the houses go out one after another, from the far end of the street to the near one
+	local lamps = {}
+	for _, d in f.map:GetDescendants() do
+		if d:IsA("Light") and d.Parent.Name ~= "Bulb" and d.Brightness > 0 then
+			local at = d.Parent:IsA("Attachment") and d.Parent.WorldPosition or d.Parent:IsA("BasePart") and d.Parent.Position
+			if at then
+				table.insert(lamps, { light = d, part = d.Parent:IsA("BasePart") and d.Parent or nil, x = at.X - f.c.X, z = at.Z - f.c.Z })
+			end
+		end
+	end
+	table.sort(lamps, function(a, b)
+		return a.x < b.x
+	end)
+	local function snuff(k) -- k = 0..1: how many are out
+		for i, l in lamps do
+			local on = i / #lamps > k
+			if (l.on ~= false) ~= on then
+				l.on = on
+				f:borrow(l.light, "Enabled", on)
+				if l.part then
+					f:borrow(l.part, "Transparency", on and f:was(l.part, "Transparency") or 1)
+				end
+			end
+		end
+	end
+
+	------------------------------------------------ the music, and how it dies
 	local BEAT = 2.4 -- how many times a second they stamp
+	local WHISTLE = 14.4 -- the last string is struck at 12.6. Then there is only rain
 	local NORTH = V3(14, 8, -150)
+	-- How far somebody has got in the dance: normal at first, then slower and slower, still after "stop".
+	local function clock(t, stop, long)
+		local a = stop - long
+		if t <= a then
+			return t, 1
+		end
+		local u = min((t - a) / long, 1)
+		return a + long * (u - u * u / 2), 1 - u * u * (3 - 2 * u)
+	end
+
+	local STAGE = CF(36, 1.35, 2) * deg(0, 90)
 	local function on(x, y, z)
 		return (STAGE * CF(x, y, z)).Position
 	end
-	local SEATS = { { -2, 0, "cuatro" }, { -6.5, 1, "harp" }, { 2.4, 1, "maracas" }, { 6.8, 0 } }
-	-- play = 1 while there is music; heard = 0..1, how far they have turned towards the whistle
-	local function band(t, play, heard)
+	-- the one who claps hears it first, the cuatro goes on alone for a moment
+	local SEATS = { { -2, 0, "cuatro", 12.9, 1.8 }, { -6.5, 1, "harp", 12.2, 1.3 }, { 2.4, 1, "maracas", 11.7, 1 }, { 6.8, 0, "claps", 11.2, 1 } }
+	local function band(t)
 		for i, seat in SEATS do
 			local who = players[i]
 			if who then
 				local at, toward = on(seat[1], 0, seat[2]), on(seat[1] * 0.7, 0, -20)
-				local p = t * BEAT * math.pi * 2
+				local w, play = clock(t, seat[4], seat[5])
+				local p = w * BEAT * math.pi * 2
+				local down = 1 - play -- the hands sink into the lap
 				local pose = add(Sit, breath(t, i))
 				if seat[3] == "harp" then -- on the right shoulder: one hand high, one low, plucking against each other
-					pose = add(pose, { RightShoulder = { 30 + 5 * sin(p) * play, 0, 24 }, LeftShoulder = { 34 - 6 * sin(p * 0.5) * play, 0, 26 }, RightElbow = { 30 + 9 * cos(p) * play }, LeftElbow = { 26 }, Neck = { -4, -12 } })
+					pose = add(pose, { RightShoulder = { 30 + 5 * sin(p) - 26 * down, 0, 24 - 14 * down }, LeftShoulder = { 34 - 6 * sin(p * 0.5) - 30 * down, 0, 26 - 20 * down }, RightElbow = { 30 + 9 * cos(p) }, LeftElbow = { 26 }, Neck = { -4 + 6 * down, -12 * play } })
 				elseif seat[3] == "cuatro" then
-					pose = add(pose, { RightShoulder = { -16, 0, 6 }, RightElbow = { 34 }, RightWrist = { 0, 0, 24 * sin(p * 2) * play }, LeftShoulder = { -4, 0, -16 }, LeftElbow = { 40 + 5 * sin(p / 2) * play }, Neck = { -10, -16 + 4 * sin(p / 2) * play } })
+					pose = add(pose, { RightShoulder = { -16, 0, 6 }, RightElbow = { 34 }, RightWrist = { 0, 0, 24 * sin(p * 2) * min(play * 3, 1) }, LeftShoulder = { -4, 0, -16 }, LeftElbow = { 40 + 5 * sin(p / 2) }, Neck = { -10 + 12 * down, (-16 + 4 * sin(p / 2)) * play } })
 				elseif seat[3] == "maracas" then
-					pose = add(pose, { RightShoulder = { 22 + 13 * sin(p) * play, 0, 2 }, LeftShoulder = { 22 - 13 * sin(p) * play, 0, -2 }, RightElbow = { 52 }, LeftElbow = { 52 }, Neck = { 4 * sin(p / 2) * play } })
+					pose = add(pose, { RightShoulder = { 22 + 13 * sin(p) - 18 * down, 0, 2 }, LeftShoulder = { 22 - 13 * sin(p) - 20 * down, 0, -2 }, RightElbow = { 52 - 14 * down }, LeftElbow = { 52 - 12 * down }, Neck = { 4 * sin(p / 2) + 4 * down } })
 				else -- claps along
-					local c = math.max(0, sin(p)) * play
-					pose = add(pose, { RightShoulder = { 34, 0, -16 + 13 * c }, LeftShoulder = { 34, 0, 16 - 13 * c }, RightElbow = { 40 }, LeftElbow = { 40 }, Neck = { 6 * sin(p / 2) * play } })
+					local c = max(0, sin(p)) * play
+					pose = add(pose, { RightShoulder = { 34 - 26 * down, 0, -16 + 13 * c + 14 * down }, LeftShoulder = { 34 - 26 * down, 0, 16 - 13 * c - 14 * down }, RightElbow = { 40 }, LeftElbow = { 40 }, Neck = { 6 * sin(p / 2) + 5 * down } })
 				end
 				pose = add(pose, { Waist = { 2 * sin(p) * play, 0, 3 * sin(p / 2) * play } })
+				local heard = ramp(t, WHISTLE + 0.25 + i * 0.17, WHISTLE + 1.3 + i * 0.17)
 				if heard > 0 then
 					pose = add(pose, mix({}, People.look(at, toward, NORTH, 80), heard))
 				end
@@ -86,25 +169,34 @@ return function(f, Film)
 		end
 	end
 
-	local COUPLES = { { V3(1, 1.35, 6), "Man1", "Woman1" }, { V3(13, 1.35, -4), "Man2", "Woman2" } }
+	local COUPLES = { { V3(1, 1.35, 6), "Man1", "Woman1" }, { V3(13.4, 1.35, -4.6), "Man2", "Woman2" } }
 	for i = 5, #players, 2 do -- whoever is not in the band dances
-		table.insert(COUPLES, { V3(({ 14, 0, 7 })[(i - 3) / 2] or 7, 1.35, ({ 8.5, -5.5, -8 })[(i - 3) / 2] or 10), players[i], players[i + 1] })
+		table.insert(COUPLES, { V3(({ 14.5, 0, 6 })[(i - 3) / 2] or 7, 1.35, ({ 8.8, -6, -8.4 })[(i - 3) / 2] or 10.5), players[i], players[i + 1] })
 	end
-	local function dance(t, play, heard)
+	local function dance(t)
 		for i, c in COUPLES do
-			local spin = (t * 84 + i * 100) * play + i * 100 * (1 - play)
+			local stop = 12.7 + (i * 0.37) % 1
+			local w, play = clock(t, stop, 2.1)
+			local spin = w * 84 + i * 100
 			for side = 1, 2 do
 				local who = c[side + 1]
 				if who then
 					local dir = (deg(0, spin + (side == 2 and 180 or 0)) * CF(0, 0, 1.45)).Position
 					local at, toward = c[1] + dir, c[1] - dir * 3
-					local n = t * BEAT * 2 + side + i * 0.5
+					local n = w * BEAT * 2 + side + i * 0.5
 					-- they hold each other by one hand; the other is on the hip or at the skirt
 					local up = { RightShoulder = { 58, 0, 6 }, RightElbow = { 34 }, LeftShoulder = side == 1 and { -14, 0, -34 } or { 22, 0, -42 }, LeftElbow = { side == 1 and 78 or 30 }, Neck = { 4, 0, 5 * sin(n) } }
 					local pose = mix(add(Stand, breath(t, i + side)), add(People.step(n, 0.95), up), play)
-					if heard > 0 then -- all of them, the same way
-						toward = at + (toward - at).Unit:Lerp((NORTH - at).Unit, heard) * 10
-						pose = add(pose, { Neck = { 6 * heard } })
+					-- not all at once: one head, then the next, then the body follows
+					local late = WHISTLE + 0.3 + ((i * 2 + side) * 0.43) % 1.3
+					local head, body = ramp(t, late, late + 0.7), ramp(t, late + 0.5, late + 1.9)
+					if head > 0 then
+						local from = toward - at
+						local yaw0, yaw1 = math.atan2(-from.X, -from.Z), math.atan2(-(NORTH - at).X, -(NORTH - at).Z)
+						local turn = (yaw1 - yaw0 + math.pi) % (2 * math.pi) - math.pi
+						local yaw = yaw0 + turn * body
+						toward = at + V3(-sin(yaw), 0, -cos(yaw)) * 10
+						pose = add(pose, mix({}, People.look(at, toward, NORTH, 75), head))
 					end
 					People.stand(f, who, at, toward, pose)
 				end
@@ -112,177 +204,273 @@ return function(f, Film)
 		end
 	end
 
-	------------------------------------------------ the midwife's house
-	local floor = f.map:FindFirstChild("House4", true).Floor.CFrame
-	local home = floor * CF(0, 1.5, 0)
-	local function inside(x, y, z)
-		return (home * CF(x, y, z)).Position - f.c
+	------------------------------------------------ the old woman who knows
+	local HER = V3(12.4, 1.35, -11.4)
+	local function flame(name, who, turn, forward)
+		f:hold(name, who, { hand = "Right" })
+		f.cast[name].held = nil
+		local hand = f.cast[who].model.RightHand
+		f:place(name, (hand.CFrame * CF(0, -hand.Size.Y * 0.3, forward or -0.42)).Position + V3(0, 0.1, 0) - f.c, turn)
 	end
-	local HER, FRONT = inside(-10, 0, -2.5), inside(-3, 0, 0.6)
-	local WINDOW = inside(-15.6, 10.2, 0.4) -- the gap between two houses, where the moon gets in
-	local function midwife(t, pose, o)
-		People.stand(f, "Midwife", HER, FRONT, add(add(Stand, breath(t, 1, 0.8)), pose), o)
-		f:hold("Candle", "Midwife", { hand = "Right", turn = CFrame.identity })
-		f.cast.Candle.held = nil
+	local function midwife(t)
+		local fear = ramp(t, WHISTLE + 0.2, WHISTLE + 0.9)
+		local out = ramp(t, 19.4, 21) -- she lets go of her breath
+		local pose = {
+			RightShoulder = { 14, 0, 16 }, RightElbow = { 78 }, LeftShoulder = { 6 + 14 * fear - 16 * out, 0, 8 }, LeftElbow = { 40 + 56 * fear - 80 * out },
+			Neck = { 2 + 6 * fear - 15 * out, 8 * fear * (1 - out) }, Waist = { 2 * fear - 5 * out },
+		}
+		People.stand(f, "Midwife", HER, HER + V3(1.2, 0, -10), add(add(Stand, breath(t, 1, 0.8 + 0.8 * fear * (1 - out))), pose), { face = { LeftEyeClosed = 0.9 * out, RightEyeClosed = 0.9 * out, JawDrop = 0.12 * fear * (1 - out) + 0.1 * out } })
+		flame("Candle", "Midwife")
 		f.cast.Candle.model.Glow.Transparency = 0
-		local hand = f.cast.Midwife.model.RightHand
-		f:place("Candle", (hand.CFrame * CF(0, -hand.Size.Y * 0.3, -0.42)).Position + V3(0, 0.1, 0) - f.c)
 	end
-	local dim = false -- the candle is about to go out
-	local FILL = { at = inside(-5, 7.5, 3), color = "lamp", power = function(t, k)
-		return dim and 0.22 - 0.17 * ramp(t, 1.42, 1.6) or 0.22
-	end, range = 14, shadow = false } -- so that nothing is only black
-	local HOLDS = { RightShoulder = { 26, 0, 4 }, RightElbow = { 62 }, LeftShoulder = { 30, 0, 14 }, LeftElbow = { 74 } }
 
+	------------------------------------------------ the man who doesn't
+	local PATH = 1.5 -- how high the causeway is
+	local MAN = V3(12.2, PATH, -96)
+	local BEHIND = V3(18.9, 1.25, -90)
+	local OUT = 8.35 -- when his lantern dies
+	local function walker(t)
+		local gone = min(t * 2.6, 4.2) - 4.2 -- he comes to a stop at 1.6 s
+		local go = 1 - ramp(t, 1.25, 1.75)
+		local at = MAN + V3(0, 0, -gone)
+		local calm = ramp(t, 2.6, 3.6) -- faint, so he must be far. That is what he thinks
+		local cold = ramp(t, 6.3, 7) -- and now he knows
+		local pose = mix(add(Stand, breath(t, 3, 1 + cold)), People.step(gone / 2.7, 0.7), go)
+		pose = add(pose, { RightShoulder = { 26 * (1 - go) + 14, 0, 12 }, RightElbow = { 42 }, Neck = { 3 - 5 * calm + 5 * cold, 16 * ramp(t, 1.5, 2) * (1 - calm) - 14 * ramp(t, 7.1, 8.3) }, Waist = { 1 - 3 * calm + 3 * cold, -6 * ramp(t, 7.2, 8.4) }, LeftShoulder = { 0, 0, -3 * cold } })
+		People.stand(f, "Walker", at, at + V3(-1.8, 0, -10), pose, { face = { LeftLipCornerPuller = 0.6 * calm * (1 - cold), RightLipCornerPuller = 0.6 * calm * (1 - cold), JawDrop = 0.25 * cold, LeftEyeUpperLidRaiser = cold, RightEyeUpperLidRaiser = cold } })
+		f:hold("Lantern", "Walker", { hand = "Right", turn = CFrame.identity })
+		f.cast.Lantern.held = nil
+		local hand = f.cast.Walker.model.RightHand
+		f:place("Lantern", (hand.CFrame * CF(0, -hand.Size.Y * 0.35, -0.1)).Position - f.c, deg(4 * sin(t * 2.4) * (0.4 + go), 0, 5 * sin(t * 1.9 + 1) * (0.4 + go)))
+		f.cast.Lantern.model.Glow.Transparency = t > OUT and 1 or 0
+	end
+	-- He walks into the picture from the side, slower with every step, and then nothing moves any more.
+	-- Never further back than this: the top of the picture has to cut him off at the chest
+	local function tall(t)
+		if t < 3.2 then
+			return
+		end
+		local u = min((t - 3.2) / 3.4, 1)
+		local left = 19 * (1 - u) ^ 2
+		local go, turn = 1 - ramp(t, 5.7, 6.6), ramp(t, 5.3, 6.7)
+		local at = BEHIND + V3(left, 1.4 * ramp(left, 1, 9), -0.5 * left)
+		local yaw = rad(116 - 92 * turn)
+		local sway = sin(t * 1.1) * 0.8
+		local still = { RightHip = { 0, 0, 8 }, RightAnkle = { 0, 0, -8 }, LeftHip = { 0, 0, -8 }, LeftAnkle = { 0, 0, 8 } }
+		local pose = mix(add(add(Stand, breath(t, 5, 0.6)), still), People.step((19 - left) / 5.8, 0.85), go)
+		pose = add(pose, { LeftShoulder = { 2 + sway, 0, -13 * (1 - go) }, RightShoulder = { 50 - (pose.RightShoulder and pose.RightShoulder[1] or 0), 0, 10 }, RightElbow = { 110 }, Waist = { -4 * ramp(t, 6.4, 8.3), 0, sway * 0.5 } })
+		People.stand(f, "Tall", at, at + V3(-sin(yaw), 0, -cos(yaw)) * 20, pose)
+	end
+
+	------------------------------------------------ the bone, and what to do with it
 	local STEP = (f.map.Props.Doorstep4.CFrame * CF(0, 0.12, 0)).Position - f.c
 	local GRAVE = f.map.Props.Grave.Position - f.c
+	local TAKE = 4.9 -- when a hand closes round it
+
+	local fly = {
+		rail({
+			{ 0, V3(-44, 6.4, -21), V3(8, 8.5, 3), 44, rest = true },
+			{ 3.2, V3(-28, 5.7, -9), V3(12, 6.8, 2), 47 },
+			{ 5.9, V3(-8, 5.2, -1.2), V3(24, 5.2, 1.5), 50 },
+			{ 7.3, V3(7.6, 5.2, -0.7), V3(35, 4.9, 2.4), 48 },
+			{ 9, V3(22, 5.2, 2.6), V3(37, 4.6, 2.2), 42, rest = true },
+			{ 10.8, V3(23, 5.3, -1.5), V3(37, 4.5, 1.2), 43 },
+			{ 14.1, V3(22.6, 6.5, -19.6), V3(10, 4.2, 0), 44, rest = true },
+			{ 16.2, V3(19.8, 6.4, -20.8), V3(11, 4.6, -5), 42 },
+			{ 18.4, V3(16, 6.2, -20.6), V3(12.5, 5.4, -11.4), 38 },
+			{ 21.2, V3(14.2, 6.1, -20.2), V3(12.4, 5.5, -11.4), 35, rest = true },
+			{ 22.8, V3(10.4, 6.1, -20.2), V3(9.2, 5.4, -11.4), 36 },
+		}),
+		rail({
+			{ 0, V3(15, 3.9, -109.8), V3(17, 4.6, -94.6), 40 },
+			{ 1.9, V3(11, 3.8, -110), V3(14.4, 4.6, -94.4), 40 },
+			{ 4.2, V3(9.2, 3.7, -110), V3(14, 4.6, -94.2), 39 },
+			{ 9.4, V3(8.7, 3.5, -109.2), V3(14, 4.6, -94), 38, rest = true },
+		}),
+		rail({
+			{ 0, STEP + V3(-1.3, 1.6, -5.4), STEP + V3(0.1, 1.1, 0.4), 48 },
+			{ 2.3, STEP + V3(-1.5, 1.6, -5), STEP + V3(0.1, 1.05, 0.3), 46 },
+			{ 4.2, STEP + V3(-5.6, 2.6, -4.3), STEP + V3(1, 2.5, -0.6), 48 },
+			{ 7, STEP + V3(-7.8, 3.2, -3.6), STEP + V3(1.2, 2.95, -0.8), 46, rest = true },
+		}),
+		rail({
+			{ 0, GRAVE + V3(-2.8, 4.6, -11.2), GRAVE + V3(0.2, 3.1, 1.2), 43, rest = true },
+			{ 2.8, GRAVE + V3(-3.2, 5, -12), GRAVE + V3(0.1, 3.3, 1.4), 44 },
+			{ 5.6, GRAVE + V3(-5, 8, -16), GRAVE + V3(-1, 5.4, 30), 51 },
+			{ 8.4, GRAVE + V3(-6, 11, -21), GRAVE + V3(-1, 7.4, 60), 53, rest = true },
+		}),
+	}
 
 	return {
-		{ -- 1. where: lights in the middle of the black plain
-			long = 2.6, eye = { V3(-66, 5.4, -40), V3(-59, 5.4, -36) }, at = V3(6, 9.4, 4), fov = { 38, 36 }, move = "flat", hand = 0.1,
-			dark = { 1.1 }, say = "The plains of Venezuela, <red>1974</red>", sayAt = 0.9,
-			act = function(t)
-				card(0)
-				burn(1)
-				band(t, 1, 0)
-				dance(t, 1, 0)
+		{ -- 1. over the water to the lights; the band; it falls silent; he whistles; she knows what that means
+			long = 22.6, hand = 0.18, cam = function(t)
+				return fly[1](t)
 			end,
-			loops = { Joropo = 0.35 },
-		},
-		{ -- 2. shoes on wet tiles
-			long = 1.5, eye = { V3(-6.5, 2.1, 12.5), V3(-5.6, 2.1, 11.6) }, at = V3(3, 2.6, 4.6), fov = 32, move = "flat", hand = 0.3,
-			focus = { 9, 4, 0.5, 0.3 },
-			lights = { { at = V3(-3, 9, 2), look = V3(1, 1.4, 6), angle = 70, color = "lamp", power = 1.6, range = 22 } },
-			act = function(t)
-				burn(1)
-				dance(t + 2.6, 1, 0)
-				band(t, 1, 0)
+			dark = function(t)
+				return max(1 - t / 1.4, ramp(t, 21.9, 22.5))
 			end,
-			loops = { Joropo = 0.6 },
-		},
-		{ -- 3. who you are
-			long = 2.1, eye = { V3(24.5, 5.3, 6.5), V3(24.5, 5.1, 0) }, at = { V3(37, 4.9, 4.6), V3(37, 4.9, 0.6) }, fov = 40, move = "flat", hand = 0.25,
-			say = "Tonight <red>you</red> are the band", sayAt = 0.25,
-			lights = { { at = V3(26, 13, 2), look = V3(37, 3, 1.5), angle = 90, color = "lamp", power = 1.25, range = 32 } },
-			act = function(t)
-				burn(1)
-				band(t, 1, 0)
-			end,
-			loops = { Joropo = 0.8 },
-		},
-		{ -- 4. the music stops
-			long = 1.8, eye = { V3(16.5, 6.6, -17.6), V3(16.3, 6.4, -16.8) }, at = V3(11, 3.7, 4), fov = 58, move = "flat", hand = 0.2, bed = { 0.6, 0 },
-			lights = { { at = V3(9, 15, 3), color = "lamp", power = function(t)
-				return 1.5 - 1.25 * ramp(t, 0.5, 0.62)
-			end, range = 40 } },
-			act = function(t)
-				local stop = ramp(t, 0.5, 0.72)
-				burn(1 - 0.72 * ramp(t, 0.5, 0.62))
-				band(math.min(t, 0.72), 1 - stop, ramp(t, 0.8, 1.15))
-				dance(math.min(t, 0.72), 1 - stop, ramp(t, 0.75, 1.2))
-			end,
-			cues = { { 0.5, "Breaker", 0.5, { speed = 0.7 } }, { 0.6, "SilbonLoud", 0.8, { at = V3(14, 8, -150), range = 400 } } },
-		},
-		{ -- 5. the same picture, and nobody in it
-			long = 1.7, eye = { V3(24.5, 5.3, 3.4), V3(24.5, 5.1, 0) }, at = { V3(37, 3.7, 2.6), V3(37, 3.7, 0.6) }, fov = 40, move = "flat", hand = 0.1, bed = 0.3,
-			say = "Then somebody <red>whistled</red>", sayAt = 0.2,
-			look = { saturation = -0.4 },
-			lights = { { at = V3(20, 14, 12), look = V3(37, 2, 1), angle = 70, color = "moon", power = 1.6, range = 38 } },
-			act = function(t)
-				burn(0.06)
-				-- one of them left in a hurry
-				local r = math.exp(-t * 1.6) * sin(t * 9)
-				f:place("Maraca1", on(3.6, 0.3, -2.2), deg(90, 30 + 26 * r, 0))
-				f:place("Maraca2", on(2.1, 0.3, -1.2), deg(90, -50, 0))
-				f:place("Cuatro", on(-2, 0.24, -1.9), deg(-90, 0, 24))
-			end,
-			cues = { { 0, "Wood", 0.3 } },
-		},
-		{ -- 6. what he leaves behind, and all that you see of him
-			long = 2.2, eye = { STEP + V3(-0.9, 1.5, -5), STEP + V3(-0.8, 1.45, -4.6) }, at = STEP + V3(0.1, 1.12, 0.6), fov = 50, move = "flat", hand = 0.15, bed = 0,
-			say = "He leaves <red>a bone</red> at every door", sayAt = 0.25,
-			look = { saturation = -0.3 },
+			says = {
+				{ 1.1, 4.4, "Venezuela, <red>1974</red>" },
+				{ 8, 11.4, "You played <red>past midnight</red>" },
+				{ 15.4, 17.9, "And <red>he</red> heard you" },
+				{ 18.5, 22.1, "A <red>loud</red> whistle means he is far away" },
+			},
+			focus = { function(t)
+				return 22 - 14.4 * ramp(t, 15.8, 18.4)
+			end, 11, 0.2, 0.12 },
 			lights = {
-				{ at = STEP + V3(10, 13, -24), look = STEP + V3(0, 1.5, 0), angle = 40, color = "cold", power = 5, range = 60 },
-				{ at = STEP + V3(0, 0.35, 0.75), color = "flame", power = 0.8, range = 4, flicker = "flame", shadow = false }, -- the light under the door: somebody is at home
+				{ at = V3(9, 15, 3), color = "lamp", power = function(t)
+					return 0.24 - 0.12 * ramp(t, 12.4, 13.8)
+				end, range = 40, shadow = false },
+				{ at = V3(26, 13, 2), look = V3(37, 3, 1.5), angle = 90, color = "lamp", power = function(t)
+					return 0.3 - 0.13 * ramp(t, 12.4, 13.8)
+				end, range = 32, shadow = false },
+				{ at = "Candle", color = "flame", glass = Color3.fromRGB(255, 190, 104), full = 0.1, power = function(t)
+					return 0.12 + 0.16 * ramp(t, 15, 18)
+				end, range = 12, flicker = "flame", shadow = false },
 			},
 			act = function(t)
-				burn(0.06)
-				f:place("Bone", STEP + V3(0.1, 0.17, -0.1), deg(0, 24, 0))
-				f:place("Door", STEP + V3(0, 5.4, 1.7))
-				-- between the moon and the door: the shadow comes over the step, over the bone and up the wood
-				f.cast.HatShadow.model:ScaleTo(0.43)
-				f:place("HatShadow", STEP + V3(2.7, 5.7 + 0.05 * sin(t * 3), -11.5 + 5.3 * ramp(t, 0.35, 1.8)))
-			end,
-			cues = { { 0.7, "Bones", 0.5, { take = 2, speed = 0.8 } } },
-		},
-		{ -- 7. loud, and she can breathe again
-			long = 2.3, eye = { inside(-3, 5.3, 1.9), inside(-3.3, 5.3, 1.7) }, at = HER + V3(0, 4.3, 0.9), fov = { 40, 38 }, move = "flat", hand = 0.15, bed = 0,
-			say = "Loud? He is <red>far away</red>", sayAt = 0.4,
-			focus = { 7, 2.5, 0.25, 0.3 },
-			lights = {
-				{ at = "Candle", color = "flame", power = 1.9, range = 17, flicker = "flame" },
-				{ at = WINDOW, color = "cold", power = 0.7, range = 16 },
-				FILL,
-			},
-			act = function(t)
-				dim = false
-				local out = ramp(t, 1.1, 1.7) -- she lets go of her breath
-				midwife(t, add(HOLDS, { Neck = { 8 - 20 * out, 10 * (1 - out) }, Waist = { 3 - 7 * out }, RightShoulder = { 0, 0, 5 * (1 - out) }, LeftShoulder = { 7 * (1 - out), 0, -4 * (1 - out) } }))
-			end,
-			cues = { { 0.05, "SilbonLoud", 0.9, { at = V3(14, 8, -150), range = 400 } }, { 1.15, "BreathOut", 0.6 } },
-		},
-		{ -- 8. soft, and she knows better than to turn round
-			long = 2.6, eye = { inside(-4.6, 5.2, 0.4), inside(-5.1, 5.2, 0.2) }, at = HER + V3(-0.4, 4.4, 0.8), fov = 38, move = "flat", hand = 0.12, bed = 0,
-			say = "Soft? <red>Don't turn around</red>", sayAt = 0.3,
-			lights = {
-				{ at = "Candle", color = "flame", power = function(t)
-					return 1.7 * (1 - ramp(t, 1.42, 1.5))
-				end, range = 15, flicker = "flame" },
-				{ at = WINDOW, color = "cold", power = { 0.8, 1.5 }, range = 16 },
-				{ at = inside(-6.5, 8, 2.5), color = "cold", power = function(t)
-					return 0.4 * ramp(t, 1.45, 1.6)
-				end, range = 14, shadow = false },
-				FILL,
-			},
-			act = function(t)
-				local blow = ramp(t, 1.15, 1.4) * (1 - ramp(t, 1.5, 1.75))
-				dim = true
-				if t > 1.55 then -- something too tall for the window goes past it
-					f.cast.HatShadow.model:ScaleTo(1.25)
-					f:place("HatShadow", inside(-16.6, 11.6, 5.6 - 9.5 * (t - 1.55)), deg(0, 90, 0))
+				burn(1 - 0.66 * ramp(t, 12.4, 13.6) - 0.1 * ramp(t, 12.5, 12.6) * (1 - ramp(t, 12.7, 12.9)))
+				band(t)
+				dance(t)
+				midwife(t)
+				if t > 21.2 then
+					f:place("Post", V3(10.9, 5.6, -18.7))
 				end
-				midwife(t * 0.3, add(HOLDS, { Neck = { -2 - 9 * blow, 0 }, Waist = { -2 - 7 * blow }, RightShoulder = { 12 * blow }, RightElbow = { 14 * blow }, LeftShoulder = { 6, 0, 4 } }), { face = { Pucker = blow } })
-				local lit = 1 - ramp(t, 1.42, 1.5)
-				f.cast.Candle.model.Glow.Transparency = lit > 0.3 and 0 or 1
 			end,
-			cues = { { 0.1, "SilbonSoft", 0.35 }, { 1.2, "BreathIn", 0.5, { take = 2 } }, { 1.42, "FireOut", 0.4 }, { 1.95, "Bones", 0.4, { take = 1, speed = 0.7 } } },
+			bed = function(t)
+				return 0.4 + 0.5 * ramp(t, 12.6, 13.6)
+			end,
+			loops = { Joropo = function(t)
+				return (0.25 + 0.6 * ramp(t, 1, 8.5)) * (1 - ramp(t, 10.83, 10.95)) -- on the first beat of a bar: from there JoropoEnd has it
+			end },
+			cues = {
+				{ 7.8, "Bell", 0.3, { at = V3(-90, 30, -22), range = 400 } }, { 9.6, "Bell", 0.3, { at = V3(-90, 30, -22), range = 400 } }, { 11.4, "Bell", 0.34, { at = V3(-90, 30, -22), range = 400 } },
+				{ 10.83, "JoropoEnd", 0.85 }, { WHISTLE, "SilbonLoud", 0.85, { at = V3(14, 8, -150), range = 400 } }, { 19.4, "BreathOut", 0.6 },
+			},
 		},
-		{ -- 9. what to do: the chapel, and seven places for them
-			long = 1.6, eye = { V3(-112, 6.4, -22), V3(-114, 6.5, -22) }, at = V3(-131, 8.6, -16.5), fov = 52, move = "flat", hand = 0.1, bed = 0.4,
+		{ -- 2. somebody who gets it wrong
+			long = 9.4, hand = 0.16, cam = function(t)
+				return fly[2](t)
+			end,
+			dark = function(t)
+				return max(1 - ramp(t, 0, 0.6), ramp(t, 8.7, 9.2))
+			end,
+			says = {
+				{ 2, 4.7, "A <red>faint</red> whistle.." },
+				{ 5.5, 8.6, ".. means he is <red>right behind you</red>" },
+			},
+			look = { saturation = -0.2 },
+			focus = { 10, 5, 0.18, 0.2 },
+			lights = {
+				{ at = "Lantern", color = "flame", glass = Color3.fromRGB(255, 190, 104), full = 0.4, power = function(t)
+					return t > OUT and 0 or (0.95 - 0.5 * ramp(t, 6.2, 7.4)) * (t > 7.7 and 0.55 + 0.45 * sin(t * 47) or 1)
+				end, range = 8, flicker = "flame", shadow = false },
+				-- the only other light is behind them both, so that he is no more than an outline
+				{ at = V3(26, 12, -74), look = V3(15, 2, -97), angle = 60, color = "cold", power = 1.2, range = 50, shadow = false },
+			},
+			act = function(t)
+				burn(0.5)
+				walker(t)
+				tall(t)
+				if t < 1.4 then
+					f:place("Post", V3(14.9, 5, -108.2))
+				end
+			end,
+			bed = 0.35,
+			cues = { { 0.9, "SilbonSoft", 0.4 }, { OUT, "FireOut", 0.4 }, { 9, "Bones", 0.5, { take = 1, speed = 0.7 } } },
+		},
+		{ -- 3. what he leaves behind, and somebody who is not afraid to touch it: you
+			long = 7, hand = 0.14, cam = function(t)
+				return fly[3](t)
+			end,
+			dark = function(t)
+				return max(1 - ramp(t, 0.2, 1.3), ramp(t, 6.65, 7))
+			end,
+			says = {
+				{ 1.1, 4.2, "He leaves a <red>bone</red> at every door" },
+				{ 4.8, 6.95, "<red>Find</red> them" },
+			},
+			look = { saturation = -0.25 },
+			lights = {
+				{ at = STEP + V3(10, 13, -24), look = STEP + V3(0, 1.5, 0), angle = 40, color = "cold", power = 1.1, range = 60, shadow = false },
+				{ at = STEP + V3(0, 0.35, 0.75), color = "flame", power = 0.8, range = 4, flicker = "flame", shadow = false }, -- the light under the door: somebody is at home
+				{ at = STEP + V3(-0.9, 1.7, -1.9), color = "cold", power = function(t)
+					return 0.5 * ramp(t, 0.8, 2) * (1 - ramp(t, 3.4, 4.6))
+				end, range = 4, shadow = false }, -- finds the bone
+				{ at = STEP + V3(-3, 4.6, -4), color = "lamp", power = function(t)
+					return 0.4 * ramp(t, 2.8, 4)
+				end, range = 13, shadow = false },
+			},
 			act = function(t)
 				burn(0.06)
-				card(ramp(t, 0.1, 0.4) + ramp(t, 0.9, 1.2))
+				f:place("Door", STEP + V3(0, 5.4, 1.7))
+				-- his shadow slides off the wood. He has only just gone
+				if t < 3.4 then
+					f:place("HatShadow", STEP + V3(0, 5.4, 1.44))
+					f.cast.HatShadow.model:SetAttribute("Go", ramp(t, 1.4, 3.3) + 0.004 * sin(t * 3))
+				end
+				local you = players[1]
+				local place = STEP + V3(0.1, 0.17, -0.1)
+				if you then
+					local come = ramp(t, 2.9, 4.3)
+					local at = STEP + V3(2.5 + 2.6 * (1 - come), 0, -0.9 - 1.6 * (1 - come))
+					local down = ramp(t, 3.7, 4.7)
+					local rise = ramp(t, TAKE + 0.2, 6.2)
+					local pose = mix(add(People.step(come * 1.2, 0.8), breath(t, 1)), add(Kneel, breath(t, 1)), down)
+					pose = add(pose, { Neck = { -8 * down * (1 - rise * 0.6), 24 * down }, Waist = { -8 * down * (1 - rise), 14 * down * (1 - rise * 0.5) } })
+					if t > 2.8 then
+						People.stand(f, you, at, STEP + V3(-0.8, 0, 0.1), pose)
+						People.reach(f, you, "Right", place:Lerp(STEP + V3(0.3, 3, -1.5), rise), ramp(t, 4.1, TAKE))
+					end
+				end
+				if you and t > TAKE then
+					f:hold("Bone", you, { hand = "Right", turn = deg(0, 14 + 10 * ramp(t, TAKE, 6), 6) })
+				else
+					f:place("Bone", place, deg(0, 24, 0))
+				end
 			end,
-			cues = { { 0.1, "Bell", 0.3, { speed = 0.6 } } },
+			bed = 0.3,
+			cues = { { TAKE, "Bones", 0.5, { take = 2, speed = 0.9 } } },
 		},
-		{ -- 10. the grave under the only tree
-			long = 1.6, eye = { GRAVE + V3(7, 3, 21), GRAVE + V3(6, 3, 19) }, at = GRAVE + V3(-5, 5.5, 0), fov = 46, move = "flat", hand = 0.15, bed = 0.6,
-			lights = { { at = GRAVE + V3(-22, 26, -26), look = GRAVE, angle = 70, color = "moon", power = 5, range = 60 } },
-			act = function(t)
-				burn(0.06)
-				card(2 + ramp(t, 0.1, 0.4))
+		{ -- 4. where they belong. Far away the lights go out
+			long = 8.4, hand = 0.14, cam = function(t)
+				return fly[4](t)
 			end,
-		},
-		{ -- 11. where you wake up: the plaza, and the dark houses
-			long = 2, eye = { V3(6, 6.2, 5), V3(6, 6.1, 6) }, at = V3(-12, 5, 70), fov = { 62, 70 }, move = "flat", hand = 0.35, bed = 1, dark = { 0, 0.25 },
-			act = function(t)
-				burn(function(n) -- the last bulbs give up one after another
-					return (n * 7 % 11) / 11 > t / 1.5 and 1 or 0.05
-				end)
-				card(3)
+			dark = function(t)
+				return max(1 - ramp(t, 0, 0.45), ramp(t, 7.4, 8.4))
 			end,
-			cues = { { 1, "SilbonLoud", 0.6, { at = V3(14, 8, -150), range = 400 } } },
+			says = { { 0.9, 5.4, "<red>Bury</red> them here, and he will leave" } },
+			lights = {
+				{ at = "Lantern2", color = "flame", glass = Color3.fromRGB(255, 190, 104), full = 0.5, power = 0.75, range = 15, flicker = "flame", shadow = false },
+				{ at = GRAVE + V3(-22, 26, -26), look = GRAVE, angle = 70, color = "moon", power = 0.4, range = 60, shadow = false },
+			},
+			act = function(t)
+				burn(0.3)
+				snuff((t - 4) / 3.2)
+				local ring = { { V3(0.5, 0, 2.6), 0 }, { V3(-3, 0, 1.2), 1 }, { V3(3.3, 0, 0.9), 2 }, { V3(-2.2, 0, 4.2), 3, true } }
+				for i, r in ring do
+					local who = players[i]
+					if who then
+						local pose = add(r[3] and add(Stand, { Neck = { -20 } }) or Kneel, breath(t, r[2]))
+						People.stand(f, who, GRAVE + r[1], GRAVE + V3(0, 0, -0.2), pose)
+						if i == 1 then
+							local lay = ramp(t, 0.5, 2)
+							People.reach(f, who, "Right", GRAVE + V3(0.25, 2 - 1 * lay, 1 - 0.6 * lay), 1 - ramp(t, 2.5, 3.4))
+						end
+					end
+				end
+				if t < 2.1 and players[1] then
+					f:hold("Bone", players[1], { hand = "Right", turn = deg(0, 24, 6 * (1 - ramp(t, 0.5, 2))) })
+				else
+					f:place("Bone", GRAVE + V3(0.2, 0.8, 0.3), deg(0, 24, 0))
+				end
+				f:place("Bone2", GRAVE + V3(-0.9, 0.78, 0), deg(0, 74, 0))
+				f:place("Bone3", GRAVE + V3(0.5, 0.76, -0.7), deg(0, -12, 0))
+				f:place("Lantern2", GRAVE + V3(1.9, 1.9, -0.4))
+			end,
+			bed = { 0.4, 0.9 },
+			cues = { { 2.1, "Bones", 0.45, { take = 3, speed = 0.9 } }, { 5.2, "SilbonLoud", 0.6, { at = V3(60, 8, 90), range = 500 } } },
 		},
 	}
 end

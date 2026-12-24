@@ -9,6 +9,7 @@ local Actors = require(script.Parent.Actors)
 local Bots = require(script.Parent.Bots)
 local Combat = require(script.Parent.Combat)
 local Kit = require(script.Parent.Kit)
+local Skip = require(script.Parent.Skip)
 local State = ReplicatedStorage.State
 local Remotes = ReplicatedStorage.Remotes
 local Game = script.Parent
@@ -292,7 +293,7 @@ function Round.playOne()
 		if not test("TestSkipCutscene") then
 			local seconds = Config.cutsceneSeconds(id)
 			phase("Cutscene", seconds)
-			task.wait(seconds)
+			Skip.wait(seconds) -- shorter when 90% want to skip it
 		end
 
 		-- 5. The hunt

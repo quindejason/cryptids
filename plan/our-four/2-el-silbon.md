@@ -11,13 +11,13 @@ The Llanos, Venezuela, June 1974. **Brady chose this monster. The rest is propos
 | Told on the plains of Venezuela and Colombia, above all round [Guanarito, in Portuguesa](https://www.culturagenial.com/es/el-silbon/). A Venezuelan university [recorded a young plainsman telling it](https://celt.indiana.edu/materials/spanish/s513/p/corpus_de_venezuela/transcriptions/lm02.pdf). | Attested | Setting |
 | A son [killed his father](https://en.wikipedia.org/wiki/El_Silb%C3%B3n). He was whipped, cursed, and made to carry the bones for ever. Reasons differ: a deer hunt, a bad meal, [a wife](https://www.las2orillas.co/el-silbon-vengador-de-hombres/). | Attested, many versions | "He did something nobody forgave." No details. |
 | Whistle close by means he is far. [Whistle far away means he is near.](https://www.culturagenial.com/es/el-silbon/) | Attested in several sources | **The heart of the case** |
-| The whistle runs up [the musical scale: do, re, mi](https://elrinconcolombiano.com/en/the-whistler-the-most-terrifying-legend-of-the-eastern-plains) | Attested | The puzzle |
+| The whistle runs up [the musical scale: do, re, mi](https://elrinconcolombiano.com/en/the-whistler-the-most-terrifying-legend-of-the-eastern-plains) | Attested | His tune: seven notes, always the same |
 | He sits at a house and [counts his bones](https://elrinconcolombiano.com/en/the-whistler-the-most-terrifying-legend-of-the-eastern-plains). If somebody hears, nothing happens. If nobody does, one of them is dead by morning. | Attested | His sense, and how you beat it |
 | Very tall and thin, in a hat, with a sack. [Three metres](https://www.culturagenial.com/es/el-silbon/) in one source, six in another. Sitting down, [his knees reach his head](https://elrinconcolombiano.com/en/the-whistler-the-most-terrifying-legend-of-the-eastern-plains). | Attested | Model |
 | [Dogs, chilli and the whip](https://en.wikipedia.org/wiki/El_Silb%C3%B3n) keep him off | Attested, though that page marks the dogs line as poorly sourced | One dog |
 | He hunts drunks and women-chasers | Attested | **Left out.** Not for our players. |
 
-**We invented:** the village, the dance night, the notes in the bones, the grave, and every number.
+**We invented:** the village, the dance night, the band he comes for, the hum of the bones, the grave, and every number.
 
 ## Why it is fun
 One backwards rule that anyone can explain in ten seconds, and that people will scream at each other: *"I can't hear it any more!"* It is also famous across Latin America, a huge audience that few Roblox horror games speak to. Give this case Spanish text and voice from the first day.
@@ -71,16 +71,45 @@ A small village on the night of a dance, in the rainy season, with the plains fl
 - **Mood:** warm rain, wet red earth, frogs, a full moon on flat water. **The only one of our maps that is warm.**
 - **Two ways round everything:** along the porches (dry, boards creak) or behind the houses through mud (slow, quiet).
 
-## Objectives: put his father to rest
-1. **Find.** He leaves a bone at each house where he counted. There are seven, one for each note. The crew looks for 2 to 6 of them, depending on its size (the rule in `method/MAPS-AND-OBJECTIVES.md`), and the rest already lie in the chapel. **Each hums its note when you pick it up.**
-2. **Fix.** In the chapel, lay them in order from lowest to highest. Each also has a number of rings cut in it, so nobody needs good hearing.
-3. **Finish.** Carry the bundle along the causeway to the grave and bury it. **Whoever carries it whistles, and can't stop.** Pass it on when he gets close.
+## Objectives: bring the bones home
+**Rewritten on 24 Dec 2026 after Brady's notes, and proposed to quindejason, whose side builds it. Nothing here is agreed or built.** The old version had notes to put in order and a puzzle in the chapel. Brady: *"Collecting bones makes sense and so does burying them, but what does notes and a chapel have to do with it?"* Both are out.
 
-**It exploits:** the carrier can always be heard. **Choice under pressure:** who carries it, and who takes the dog? **Alone:** only two bones are missing, and the dog is yours.
+**The whole job in one line, and the film shows exactly this:** take the bones from the doorsteps and bury them in his father's grave.
 
-## Opening, about 18 seconds
-Coloured bulbs in the rain. A band's instruments lie on their chairs. A dog growls at the dark. A loud whistle climbs seven notes, and an old woman breathes out, relieved. It comes again, softer. She blows out her candle.
-> "Venezuela. June, 1974. A son did a thing no one forgave, and he carries his father's bones. Find them. Bury them. If his whistle is loud, he is far away. If it is soft, do not turn around."
+1. **Find.** Seven doorsteps have a bone (`Doorstep1` to `Doorstep7`). A player carries one at a time.
+2. **Bury.** Bring it to the grave and hold the button. Each bone counts by itself, so nobody waits for a full set.
+
+| Survivors | Bones to bury | Bones out there | Spare |
+|---|---|---|---|
+| 1 to 3 | 3 | 7 | 4 |
+| 4 to 7 | 4 | 7 | 3 |
+| 8 and more | 5 | 7 | 2 |
+
+**Nobody can camp the last bone.** Brady: *"make sure there's no way for the monster to like camp the last bone, maybe instead of all bones it's like a certain amount and there's a slight surplus"*. So:
+- **Spare bones.** When one more is needed, at least three are still out, at different doors. He can guard one.
+- **A guarded bone moves.** If he stays within 30 studs of one for 12 seconds without chasing anybody, it turns up at an empty doorstep instead.
+- **A dropped bone** goes back to an empty doorstep after 20 seconds.
+- **The grave is safe ground.** He can't come within 25 studs of it: it is the one place he doesn't dare to go. Players can't stay there without a bone, or after burying one, for more than 10 seconds.
+- **Two ways to the grave.** The causeway, and a shallow way through the reeds on the far side. The second way isn't built yet: that is our side's job, once quindejason agrees.
+
+**The hum:** a bone hums its one note when you are within 15 studs, and the player who carries one hears it all the time. It helps to find them, and it is never a puzzle.
+**The chapel** stays as a building to hide in. It has no job.
+**It exploits:** the whistle. The way back is long and open, and a quiet whistle means drop everything and hide.
+
+All the numbers are guesses. Play it with the smallest and the largest crew before keeping them.
+
+## Opening, 47 seconds
+**Built.** Second version, from Brady's notes of 24 Dec 2026. Not approved yet. Pictures: `art/films/`. Four long takes, one idea in each, and black between them only where the place changes.
+
+| Seconds | What we see | Words |
+|---|---|---|
+| 0–22.6 | Over the water to the lights of a dance. The players are the band, in their own avatars. The music finishes its bar, and people stop one by one. Far away, seven loud notes. An old woman breathes out: she knows. | Venezuela, **1974** / You played **past midnight** / And **he** heard you / A **loud** whistle means he is far away |
+| 22.6–32 | Somebody else, alone on the causeway with a lantern. The same notes, hardly to be heard. Behind them walk two legs, taller than the picture. The lantern goes out. | A **faint** whistle.. / .. means he is **right behind you** |
+| 32–39 | A shadow slides off a door. A bone lies on the step. You pick it up. | He leaves a **bone** at every door / **Find** them |
+| 39–47.4 | The band buries the bones under the lone tree. Behind them the lights of the village go out, one after another. | **Bury** them here, and he will leave |
+
+**Why the band:** they are the people he comes for. They played past midnight and he heard them, so the players are in the story from the first second.
+**The vote to skip:** from 1.5 seconds in, 90% of the players in the round (Brady's number). The monster votes too.
 
 **Ending, last detail:** the grave is filled, the rain stops, the music starts again and people dance. Under the music, very faint, seven notes.
 

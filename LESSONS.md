@@ -49,6 +49,7 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 ## Light and dark
 - **Very dark surfaces turn grey under a flashlight.** Roblox adds a grey sheen worth about 33 of 255 to everything. Keep skins and fur above about 40, warm-toned and rough.
 - **A black, dense `Atmosphere` swallows light.** Set its density to 0 indoors and wherever a lamp has to reach.
+- **The same lamp looks different in Soft and in Realistic lighting.** The game is Soft: lamps close to white clothes need about a third of the power, dark mirrors turn into black holes, and nothing throws a sharp shadow. Build and test in Soft.
 - **New lights stay dark for a moment.** Shadowed lamps in the roll were late on the first showing. The corridor lamps now have no shadows, and the figures stand in front of the lamp.
 - **Night screenshots come out black** if the camera jumps to a spot just for the picture. Hold the editing camera there for 2 to 3 seconds first, then capture without giving a camera position.
 
@@ -71,6 +72,9 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **Code that contains `]]` can't be sent inside `[[ ]]`.** Use `[==[ ]==]`.
 - **`upload_image` only takes web addresses.** Serve the folder on 127.0.0.1 and give it that address.
 - **If the Mac's screen locks, Studio stops drawing:** screenshots fail and nothing that waits for a frame runs. Everything else keeps working.
+
+- **A `ViewportFrame` in a `SurfaceGui` only shows from `PlayerGui`,** with `Adornee` set to the part. Inside the world it stays empty. And `PivotTo` on a model also moves the parts inside such a picture.
+- **`string.upper` and `string.split(name, "")` work on bytes.** "Silbón" comes out broken. Go through `utf8.codes`.
 
 ## Speed
 - **Big see-through particles are the most expensive thing we had.** Eleven mist clouds of size 24 cost a third of the graphics time. Use `Atmosphere` for fog.

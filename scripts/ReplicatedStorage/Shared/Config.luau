@@ -26,6 +26,9 @@ if RunService:IsStudio() then
 	Config.Times.Results = 8
 end
 
+-- The vote to skip the opening film: how many have to say yes, when it is offered, how it goes dark.
+Config.Skip = { Share = 0.9, After = 1.5, Fade = 0.7 }
+
 -- After the opening film: the card with the year and the name.
 Config.Title = 3.4
 
@@ -121,6 +124,18 @@ Config.Cryptids = {
 		Lose = "The tents were found cut open from the inside.",
 		Film = 0, -- no film yet: only the title is shown
 	},
+}
+
+-- El Silbón: only what the film, the title and the case file need. Not in Order, so nobody can roll him yet.
+-- Speed, reach, ability and objective are quindejason's to set, when his body and scenario are in.
+Config.Cryptids.ElSilbon = {
+	Name = "El Silbón",
+	Place = "Village on the plains, Venezuela",
+	Year = 1974,
+	Case = "He whistles seven notes. If they sound close, he is far away.",
+	Win = "They buried the last bone. The band played until morning.",
+	Lose = "In the morning there was a new sack of bones to count.",
+	Film = 47.4,
 }
 
 -- Film = how many seconds the shots in Client/Films take together.

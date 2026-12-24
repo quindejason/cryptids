@@ -37,10 +37,12 @@ local Looks = {
 	Mothman = { mist = 1, clock = 0.6, moon = 1.6, ambient = rgb(20, 25, 32), outdoor = rgb(66, 80, 94), density = 0.5, haze = 6, fog = rgb(70, 82, 88), cover = 0.78, cloud = rgb(96, 112, 126), saturation = -0.34, tint = rgb(236, 246, 248), contrast = 0.12, exposure = 1 },
 	Bigfoot = { mist = 1, clock = 2, moon = 1.6, ambient = rgb(19, 24, 24), outdoor = rgb(68, 80, 82), density = 0.5, haze = 6, fog = rgb(66, 78, 74), cover = 0.72, cloud = rgb(98, 112, 116), saturation = -0.3, tint = rgb(240, 248, 238), contrast = 0.12, exposure = 1.15 },
 	Yeti = { snow = 1, clock = 0.4, moon = 1.4, ambient = rgb(20, 24, 34), outdoor = rgb(56, 64, 82), density = 0.55, haze = 7, fog = rgb(92, 102, 118), cover = 0.9, cloud = rgb(120, 130, 150), saturation = -0.45, tint = rgb(230, 240, 255), contrast = 0.12, exposure = 0.45 },
+	ElSilbon = { rain = 1, diffuse = 0.25, specular = 0.8, lat = 8, clock = 1.2, moon = 3, ambient = rgb(17, 19, 24), outdoor = rgb(66, 74, 88), density = 0.42, haze = 5, fog = rgb(78, 84, 86), cover = 0.62, cloud = rgb(90, 98, 112), saturation = -0.15, tint = rgb(255, 246, 232), contrast = 0.14, exposure = 0.85 },
 }
 
 local now = { density = 0, exposure = 0, dawn = 0 }
 local shown, look
+local rain = nil
 
 local function lookFor()
 	local phase = View.phase()
@@ -172,7 +174,7 @@ end
 local moon = Lighting:FindFirstChildOfClass("Sky")
 local function wear()
 	-- Indoors no light comes from the sky.
-	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale = look.indoors and 0 or 0.8, look.indoors and 0.2 or 0.4
+	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale = look.indoors and 0 or look.diffuse or 0.8, look.indoors and 0.2 or look.specular or 0.4
 	Lighting.Ambient, Lighting.OutdoorAmbient = look.ambient, look.outdoor
 	Lighting.GeographicLatitude = look.lat or 0
 	if moon then
@@ -219,6 +221,16 @@ function Night.step(dt)
 	snow.Enabled, mist.Enabled = (look.snow or 0) > 0, (look.mist or 0) > 0
 	snow.Rate = whiteout and 1100 or 330 * (look.snow or 0)
 	mist.Rate = 2 * (look.mist or 0) -- big and see-through, so very few
+
+	if look.rain and not rain then -- it follows the camera and stops under every roof
+		rain = require(game:GetService("ReplicatedStorage").Cinema.Rain).new(look.rain)
+	elseif rain and not look.rain then
+		rain:destroy()
+		rain = nil
+	end
+	if rain then
+		rain:step(camera, dt)
+	end
 
 	nightEye.Enabled = monster
 	if monster then

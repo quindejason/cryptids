@@ -5,6 +5,7 @@
      and in act, every frame:
        People.stand(f, name, at, toward, pose, { seat = height, lift = studs, face = { .. } })
        People.step(t, pace)  People.mix(a, b, k)  People.add(a, b)      poses out of poses
+       People.reach(f, name, "Right", place, k)      after stand: the hand goes to that place (k = 0..1)
      A pose = degrees for each joint: { RightShoulder = { forward, twist, outward }, RightElbow = { bend }, Neck = { up, turn, tilt } .. }
      Every limb is put in place by hand from the avatar's own joints, so any avatar works, and the same
      moment of a film always looks the same. Nothing here is simulated or animated by the engine. ]]
@@ -20,11 +21,14 @@ local People = {}
 -- wear = { asset, kind, layered }. plain = an accessory that loses its picture and gets one colour.
 local SKIN = { rgb(150, 102, 74), rgb(178, 126, 94), rgb(122, 82, 60), rgb(196, 148, 114) }
 People.Looks = {
-	Midwife = { skin = 2, tall = 0.9, body = 0.55, wear = { { 15988497472, T.Hair }, { 16010913044, T.DressSkirt, true } }, dye = { DressSkirt = rgb(120, 104, 100) } },
+	Midwife = { skin = 2, tall = 0.9, body = 0.55, wear = { { 15988497472, T.Hair }, { 16010913044, T.DressSkirt, true } }, dye = { DressSkirt = rgb(120, 104, 100), Hair = rgb(78, 75, 72) } },
 	Widow = { skin = 1, tall = 0.88, body = 0.5, wear = { { 134988931540034, T.Hair }, { 118785782812532, T.DressSkirt, true } } },
 	Baker = { skin = 1, wear = { { 75068237690215, T.Hat }, { 130659623784466, T.Shirt, true }, { 115116498363723, T.Pants, true } }, plain = { Hat = rgb(74, 58, 44) }, dye = { Shirt = rgb(176, 166, 148) } },
 	Hand = { skin = 3, wear = { { 75068237690215, T.Hat }, { 135539682492601, T.Shirt, true }, { 115116498363723, T.Pants, true } }, plain = { Hat = rgb(156, 132, 92) }, dye = { Shirt = rgb(150, 120, 96) } },
 	Dancer = { skin = 2, wear = { { 118410743444986, T.Hair }, { 9240776381, T.DressSkirt, true }, { 9240752338, T.Shirt, true } }, dye = { DressSkirt = rgb(196, 78, 58), Shirt = rgb(186, 174, 156) } },
+	Walker = { skin = 2, wear = { { 130659623784466, T.Shirt, true }, { 115116498363723, T.Pants, true } }, plain = { Pants = rgb(96, 82, 64) }, dye = { Shirt = rgb(168, 150, 124) } },
+	-- an ordinary man, but far too big, and never in the light: El Silbón's legs until his own body is in the place
+	Tall = { color = rgb(9, 8, 8), size = 2.3, wear = { { 130659623784466, T.Shirt, true }, { 115116498363723, T.Pants, true } }, dye = { Shirt = rgb(11, 10, 10), Pants = rgb(9, 8, 8) } },
 	Sister = { skin = 4, wear = { { 120133353046905, T.Hair }, { 9240776381, T.DressSkirt, true }, { 9240752338, T.Shirt, true } }, dye = { DressSkirt = rgb(214, 164, 70), Shirt = rgb(180, 166, 150) } },
 }
 local SPARE = { "Hand", "Dancer", "Baker", "Sister" } -- who takes the place of a bot
@@ -32,10 +36,10 @@ local SPARE = { "Hand", "Dancer", "Baker", "Sister" } -- who takes the place of 
 local function describe(look)
 	local d = Instance.new("HumanoidDescription")
 	for _, k in { "HeadColor", "TorsoColor", "LeftArmColor", "RightArmColor", "LeftLegColor", "RightLegColor" } do
-		d[k] = SKIN[look.skin or 1]
+		d[k] = look.color or SKIN[look.skin or 1]
 	end
-	d.HeightScale, d.WidthScale, d.DepthScale = look.tall or 1, 0.86, 0.9
-	d.BodyTypeScale, d.ProportionScale = look.body or 0.7, 0.3
+	d.HeightScale, d.WidthScale, d.DepthScale = look.tall or 1, look.size and 0.7 or 0.86, look.size and 0.85 or 0.9
+	d.BodyTypeScale, d.ProportionScale = look.size and 1 or look.body or 0.7, look.size and 1 or 0.3
 	local list = {}
 	for n, a in look.wear do
 		list[n] = { AssetId = a[1], AccessoryType = a[2], IsLayered = a[3] == true, Order = a[3] and n or nil }
@@ -147,6 +151,18 @@ local function make(look, userId)
 		if ok and m and m:FindFirstChild("UpperTorso") then
 			if not userId then
 				dye(m, People.Looks[look])
+				if People.Looks[look].size then
+					m:ScaleTo(People.Looks[look].size)
+					for _, d in m:GetDescendants() do -- only a shape: no weave, no pattern, nothing the light can find
+						if d:IsA("SurfaceAppearance") or d:IsA("Decal") or d:IsA("Clothing") then
+							d:Destroy()
+						elseif d:IsA("MeshPart") then
+							d.TextureID, d.Color, d.Material, d.Reflectance = "", rgb(2, 2, 3), Enum.Material.Fabric, 0
+						elseif d:IsA("SpecialMesh") then
+							d.TextureId, d.VertexColor = "", Vector3.zero
+						end
+					end
+				end
 			end
 			return m
 		end
@@ -181,26 +197,29 @@ function People.cast(f, name, who)
 	People.castAll(f, { [name] = who })
 end
 
--- Everybody who has to survive tonight, as they really look. Bots get somebody from the village.
+-- Everybody who has to survive tonight, as they really look, and never fewer than four: somebody has to play.
+-- The film is made ready while the roll still runs, before anybody has a role, so this asks who the monster is.
 -- Player1 is always whoever is watching: on every screen the best place in the picture is your own.
 function People.players(f, most)
-	local list, names = {}, {}
-	local chars = {}
-	for _, char in workspace:GetChildren() do
-		if char:IsA("Model") and char:GetAttribute("Role") == "Survivor" then
-			local p = Players:GetPlayerFromCharacter(char)
-			local id = p and p.UserId or char:GetAttribute("UserId")
-			table.insert(chars, Players.LocalPlayer and id == Players.LocalPlayer.UserId and 1 or #chars + 1, char)
+	local state = game:GetService("ReplicatedStorage"):FindFirstChild("State")
+	local monster = state and state:GetAttribute("MonsterUserId")
+	local ids, seen = {}, {}
+	for _, p in Players:GetPlayers() do
+		if p.UserId ~= monster then
+			seen[p.UserId] = true
+			table.insert(ids, p == Players.LocalPlayer and 1 or #ids + 1, p.UserId)
 		end
 	end
-	for _, char in chars do
-		if #names < most then
-			local p = Players:GetPlayerFromCharacter(char)
-			local name = "Player" .. #names + 1
-			table.insert(names, name)
-			local id = p and p.UserId or char:GetAttribute("UserId") or 0
-			list[name] = id > 0 and id or SPARE[(#names - 1) % #SPARE + 1]
+	for _, char in workspace:GetChildren() do -- bots, if they are there already
+		if char:IsA("Model") and char:GetAttribute("Role") == "Survivor" and not seen[char:GetAttribute("UserId")] and not Players:GetPlayerFromCharacter(char) then
+			table.insert(ids, char:GetAttribute("UserId") or 0)
 		end
+	end
+	local list, names = {}, {}
+	for n = 1, math.clamp(#ids, 4, most) do
+		local id = ids[n] or 0
+		names[n] = "Player" .. n
+		list[names[n]] = id > 0 and id or SPARE[(n - 1) % #SPARE + 1]
 	end
 	People.castAll(f, list)
 	for n = #names, 1, -1 do
@@ -239,6 +258,7 @@ end
 
 People.Poses = {
 	Stand = { RightShoulder = { 4, 0, 7 }, LeftShoulder = { 4, 0, -7 }, RightElbow = { 12 }, LeftElbow = { 12 } },
+	Kneel = { RightHip = { 92, 0, 8 }, RightKnee = { -94 }, LeftHip = { 2, 0, -6 }, LeftKnee = { -92 }, LeftAnkle = { -38 }, Waist = { -16 }, Neck = { -14 }, RightShoulder = { 34, 0, 4 }, LeftShoulder = { 30, 0, -4 }, RightElbow = { 40 }, LeftElbow = { 46 } },
 	Sit = { RightHip = { 86, 0, 7 }, LeftHip = { 86, 0, -7 }, RightKnee = { -84 }, LeftKnee = { -84 }, RightShoulder = { 28, 0, 4 }, LeftShoulder = { 28, 0, -4 }, RightElbow = { 34 }, LeftElbow = { 34 }, Waist = { -4 } },
 }
 -- Breathing: nobody stands like a statue. seed keeps two people from breathing together.
@@ -313,6 +333,46 @@ function People.stand(f, name, at, toward, pose, o)
 	return a
 end
 
+local function basis(dir, normal)
+	local z = dir:Cross(normal)
+	z = z.Magnitude > 1e-4 and z.Unit or Vector3.xAxis
+	return CFrame.fromMatrix(Vector3.zero, dir, z:Cross(dir), z)
+end
+-- Bends an arm so that the palm is at a place on the map. k = how far on its way there, 0-1.
+function People.reach(f, name, side, place, k)
+	local a = f.cast[name]
+	if not a or k <= 0 then
+		return
+	end
+	local j = {}
+	for _, c in a.chain do
+		j[c.name] = c
+	end
+	local s, e, w = j[side .. "Shoulder"], j[side .. "Elbow"], j[side .. "Wrist"]
+	if not (s and e and w) then
+		return
+	end
+	local from = s.from.CFrame * s.c0
+	local S = from.Position
+	local v1, v2 = (s.c1 * e.c0).Position, (e.c1 * w.c0).Position -- along the upper arm and the lower arm, at rest
+	local palm = (w.c1 * CF(w.to:GetAttribute("Grip") or Vector3.zero)).Position.Magnitude
+	local l1, l2 = v1.Magnitude, v2.Magnitude + palm
+	local goal = (w.to.CFrame * CF(w.to:GetAttribute("Grip") or Vector3.zero)).Position:Lerp(f.c + place, k)
+	local to = goal - S
+	local reach = clamp(to.Magnitude, math.abs(l1 - l2) + 0.05, (l1 + l2) * 0.995)
+	local u = to.Unit
+	local pole = a.root.CFrame:VectorToWorldSpace(V3(side == "Right" and 0.5 or -0.5, -0.7, 0.6))
+	local q = (pole - u * pole:Dot(u)).Unit
+	local c = (l1 * l1 + reach * reach - l2 * l2) / (2 * reach)
+	local K, A = S + u * c + q * math.sqrt(math.max(0, l1 * l1 - c * c)), S + u * reach
+	local n = a.root.CFrame.RightVector
+	local upper = basis((K - S).Unit, n) * basis(v1.Unit, Vector3.xAxis):Inverse()
+	local lower = basis((A - K).Unit, n) * basis(v2.Unit, Vector3.xAxis):Inverse()
+	s.to.CFrame = CF(S) * upper * s.c1
+	e.to.CFrame = CF(K) * lower * e.c1
+	w.to.CFrame = CF((e.to.CFrame * w.c0).Position) * lower * w.c1
+end
+
 -- The neck that looks at a place, for a body that faces another. Add it to a pose.
 function People.look(at, toward, spot, most)
 	local d, e = (toward - at) * FLAT, spot - (at + V3(0, 4.6, 0))
@@ -347,16 +407,41 @@ People.Props = {
 		local at = Instance.new("Attachment")
 		at.Name, at.Position, at.Parent = "Flame", V3(0, 0.05, 0), flame
 	end,
-	Bone = function(m) -- a long one, along X, with the rings that say which note it is
-		local c = rgb(176, 160, 128)
-		piece(m, V3(1.5, 0.2, 0.2), CF(), c, M.Slate, ROUND)
-		for _, x in { -0.8, 0.8 } do
-			for _, z in { -0.11, 0.11 } do
-				piece(m, V3(0.33, 0.33, 0.33), CF(x, 0, z), c, M.Slate, BALL)
-			end
+	Lantern = function(m) -- held by its ring, so it hangs from the pivot
+		local iron = rgb(58, 50, 44)
+		piece(m, V3(0.06, 0.34, 0.34), CF(0, -0.03, 0) * CFrame.Angles(0, math.pi / 2, 0), iron, M.CorrodedMetal, ROUND)
+		piece(m, V3(0.2, 0.42, 0.42), CF(0, -0.32, 0) * UP, iron, M.CorrodedMetal, ROUND)
+		piece(m, V3(0.12, 0.66, 0.66), CF(0, -0.46, 0) * UP, iron, M.CorrodedMetal, ROUND)
+		piece(m, V3(0.62, 0.5, 0.5), CF(0, -0.82, 0) * UP, rgb(255, 206, 140), M.Glass, { Shape = Enum.PartType.Cylinder, Transparency = 0.72, CastShadow = false })
+		local flame = piece(m, V3(0.13, 0.32, 0.13), CF(0, -0.84, 0), rgb(255, 176, 84), M.Neon, { Name = "Glow", CastShadow = false })
+		Instance.new("SpecialMesh", flame).MeshType = Enum.MeshType.Sphere
+		piece(m, V3(0.2, 0.7, 0.7), CF(0, -1.2, 0) * UP, iron, M.CorrodedMetal, ROUND)
+		for i = 0, 3 do
+			piece(m, V3(0.045, 0.72, 0.045), CFrame.Angles(0, i * math.pi / 2 + 0.78, 0) * CF(0.3, -0.82, 0), iron, M.CorrodedMetal, { CastShadow = false })
 		end
+		local at = Instance.new("Attachment")
+		at.Name, at.Parent = "Flame", flame
+	end,
+	Post = function(m) -- passes so close to the camera that it covers the picture: a cut hides behind it
+		piece(m, V3(14, 1.7, 1.7), CF() * UP, rgb(16, 13, 11), M.Wood, ROUND)
+	end,
+	Bone = function(m) -- a long one, along X, with the rings that say which note it is
+		local c = rgb(150, 132, 98)
+		local function lump(x, y, z, w, h, d)
+			local p = piece(m, V3(w, h, d), CF(x, y, z), c, M.Slate)
+			Instance.new("SpecialMesh", p).MeshType = Enum.MeshType.Sphere
+		end
+		piece(m, V3(1.5, 0.155, 0.155), CF(), c, M.Slate, ROUND)
+		lump(-0.56, -0.01, 0, 0.75, 0.19, 0.2) -- it thickens to both ends
+		lump(0.56, -0.01, 0, 0.75, 0.19, 0.2)
+		lump(-0.72, -0.02, 0, 0.42, 0.21, 0.27)
+		lump(0.72, -0.02, 0, 0.42, 0.22, 0.27)
+		lump(-0.86, -0.03, 0.09, 0.3, 0.24, 0.22)
+		lump(-0.84, -0.05, -0.09, 0.27, 0.22, 0.2)
+		lump(0.88, 0, -0.1, 0.26, 0.25, 0.25)
+		lump(0.8, -0.05, 0.1, 0.26, 0.17, 0.16)
 		for i = 0, 2 do
-			piece(m, V3(0.05, 0.215, 0.215), CF(-0.24 + i * 0.17, 0, 0), rgb(58, 40, 28), M.Slate, ROUND)
+			piece(m, V3(0.035, 0.17, 0.17), CF(-0.13 + i * 0.13, 0, 0), rgb(48, 34, 24), M.Slate, ROUND)
 		end
 	end,
 	Door = function(m) -- a shut one, seven wide. The doors of the map stand open, because people have to run through them
@@ -382,16 +467,55 @@ People.Props = {
 		piece(m, V3(0.72, 0.13, 0.13), CF(0, 0.1, 0) * UP, rgb(96, 62, 38), M.Wood, ROUND)
 		piece(m, V3(0.6, 0.6, 0.6), CF(0, 0.68, 0), rgb(150, 74, 42), M.Wood, BALL)
 	end,
-	HatShadow = function(m) -- never in the light: only its outline is seen. A hat, two shoulders and a sack, cut out flat
-		local black, plain = rgb(0, 0, 0), M.SmoothPlastic
-		piece(m, V3(4.8, 0.5, 0.5), CF(0, 0, 0), black, plain)
-		piece(m, V3(1.7, 0.9, 0.5), CF(0, 0.55, 0), black, plain)
-		piece(m, V3(1.3, 0.5, 0.5), CF(0, 1.1, 0), black, plain)
-		piece(m, V3(1.05, 1.3, 0.5), CF(0, -0.7, 0), black, plain)
-		piece(m, V3(3, 0.7, 0.6), CF(0, -1.7, 0), black, plain)
-		piece(m, V3(2.5, 7, 0.6), CF(0, -5.2, 0), black, plain)
-		piece(m, V3(3, 3, 3), CF(1.9, -2.5, 0), black, plain, BALL)
-		piece(m, V3(0.5, 4.6, 0.5), CF(-1.6, -4, 0), black, plain)
+	HatShadow = function(m) -- drawn on a pane right in front of a door, because soft light throws no sharp shadows.
+		-- A hat, two shoulders and a sack, photographed in black. Slide it with the attribute Go: 0 = he stands there, 1 = he has gone
+		local black = rgb(0, 0, 0)
+		local pane = piece(m, V3(7, 10.5, 0.05), CF(), black, M.SmoothPlastic, { Transparency = 1, CastShadow = false })
+		local gui = Instance.new("SurfaceGui")
+		gui.Face, gui.SizingMode, gui.PixelsPerStud, gui.LightInfluence = Enum.NormalId.Front, Enum.SurfaceGuiSizingMode.PixelsPerStud, 50, 0
+		local views = {}
+		for n = 1, 6 do -- six pictures, each a little larger: a soft edge
+			local v = Instance.new("ViewportFrame")
+			v.BackgroundTransparency, v.Size, v.Ambient, v.LightColor, v.ImageColor3 = 1, UDim2.fromScale(1, 1), black, black, black
+			local function put(x, y, w, h, more, turn)
+				piece(v, V3(w, h, more and more.Shape == Enum.PartType.Ball and w or 0.4), CF(x, y, 0) * (turn or CFrame.identity), black, M.SmoothPlastic, more)
+			end
+			local origin = piece(v, V3(0.1, 0.1, 0.1), CF(), black, M.SmoothPlastic, { Transparency = 1 }) -- moving the model moves what is in the picture too
+			put(0, -2.3, 2.6, 0.14) -- the brim, bent down at both ends
+			put(-1.35, -2.36, 0.4, 0.12, nil, CFrame.Angles(0, 0, 0.3))
+			put(1.35, -2.36, 0.4, 0.12, nil, CFrame.Angles(0, 0, -0.3))
+			put(0, -2.05, 0.92, 0.42)
+			put(0, -2, 0.7, 0.7, BALL)
+			put(0, -2.66, 0.56, 0.62)
+			put(0, -2.98, 0.34, 0.6)
+			put(-0.3, -3.24, 0.75, 0.3, nil, CFrame.Angles(0, 0, 0.32)) -- shoulders slope
+			put(0.3, -3.24, 0.75, 0.3, nil, CFrame.Angles(0, 0, -0.32))
+			put(0, -3.45, 1.2, 0.42)
+			put(-0.62, -3.42, 0.5, 0.5, BALL)
+			put(0.62, -3.42, 0.5, 0.5, BALL)
+			put(0, -4.6, 1.05, 2.4)
+			put(0.78, -4.2, 0.22, 1.7, nil, CFrame.Angles(0, 0, 0.06))
+			put(-0.95, -3.85, 1.35, 1.35, BALL)
+			put(-0.8, -3.35, 0.7, 0.7, BALL)
+			local camera = Instance.new("Camera")
+			camera.FieldOfView, camera.Parent = 20, v
+			v.CurrentCamera, v.Parent = camera, gui
+			views[n] = { v, camera, 29.77 * (1 - 0.02 * n), origin }
+		end
+		local function slide()
+			local go = m:GetAttribute("Go") or 0
+			for _, v in views do
+				v[1].ImageTransparency = 0.88 + 0.12 * go
+				v[2].CFrame = v[4].CFrame * CF(4 * go, -2.6 + 2.6 * v[3] / 29.77, v[3])
+			end
+		end
+		m:GetAttributeChangedSignal("Go"):Connect(slide)
+		slide()
+		-- pictures of models only show from PlayerGui, not from inside the world
+		gui.ResetOnSpawn, gui.Adornee, gui.Parent = false, pane, Players.LocalPlayer:WaitForChild("PlayerGui")
+		pane.Destroying:Connect(function()
+			gui:Destroy()
+		end)
 	end,
 }
 function People.prop(f, name, id)

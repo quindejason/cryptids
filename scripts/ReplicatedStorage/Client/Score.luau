@@ -17,6 +17,7 @@ local Beds = {
 	Mothman = { Insects = 0.42, Wind = 0.4, Drone = 0.26 },
 	Bigfoot = { Insects = 0.46, Wind = 0.5, Drone = 0.2 },
 	Yeti = { Wind = 1.15, Rumble = 0.34 },
+	ElSilbon = { Insects = 0.4, River = 0.3, Wind = 0.22, Drone = 0.18 },
 }
 local Music = { Drone = true, Rumble = true, LobbyDrone = true, LobbyPiano = true }
 
@@ -27,11 +28,13 @@ local Far = {
 	Mothman = { { "Owl", 24, 60, 50, 110, 0.55 }, { "Raven", 30, 70, 40, 90, 0.6 }, { "MetalGroan", 24, 55, 80, 150, 0.8 }, { "HouseCreak", 18, 42, 22, 50, 0.45 }, { "MetalRumble", 60, 130, 90, 150, 0.6 } },
 	Bigfoot = { { "Owl", 20, 50, 50, 120, 0.6 }, { "Wolf", 35, 80, 120, 180, 0.9 }, { "Knock", 30, 70, 80, 140, 1.5, 3 }, { "Twig", 16, 40, 28, 60, 0.6 }, { "Rustle", 18, 44, 26, 55, 0.6 } },
 	Yeti = { { "EerieWind", 9, 22, 24, 70, 1 }, { "IceCrack", 20, 46, 30, 90, 0.7 }, { "Avalanche", 60, 130, 150, 190, 0.9 }, { "MetalRumble", 45, 100, 70, 140, 0.6 }, { "HouseCreak", 26, 60, 24, 50, 0.4 } },
+	ElSilbon = { { "Owl", 24, 60, 50, 110, 0.55 }, { "Rustle", 18, 44, 26, 55, 0.5 }, { "HouseCreak", 18, 42, 22, 50, 0.45 }, { "EerieWind", 26, 60, 30, 70, 0.6 } },
 }
 -- Close behind you, when it is really nowhere near. Or is it?
 local Behind = {
 	Chupacabra = { "Rustle", "Twig", "Whisper" }, Mothman = { "Rustle", "Flap", "Whisper" },
 	Bigfoot = { "Twig", "Rustle", "Knock" }, Yeti = { "StepSnow", "IceCrack", "Whisper" },
+	ElSilbon = { "Rustle", "Bones", "Whisper" },
 }
 
 local place, nextAt, behindAt = nil, {}, 0

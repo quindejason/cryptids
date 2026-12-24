@@ -5,6 +5,7 @@ local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
 local Film = require(script.Parent.Film)
 local Roll = require(script.Parent.Roll)
+local Skip = require(script.Parent.Skip)
 local Sounds = require(script.Parent.Sounds)
 local State, Config, Art = View.State, View.Config, View.Art
 
@@ -49,14 +50,18 @@ end
 -- The title after the film: one label per letter, so that they can drift apart
 local title = View.frame(middle, { AnchorPoint = Middle, Position = UDim2.new(0.5, 0, 0.5, -24), Size = UDim2.fromOffset(1000, 140), Visible = false, ZIndex = 4 })
 local letters, spelled = {}, nil
+local CAPITALS = { ["á"] = "Á", ["é"] = "É", ["í"] = "Í", ["ñ"] = "Ñ", ["ó"] = "Ó", ["ú"] = "Ú", ["ü"] = "Ü" } -- string.upper leaves these alone
+local function upper(name)
+	return (string.gsub(string.upper(name), utf8.charpattern, CAPITALS))
+end
 local TITLE_AT = 0.55 -- black and silent until then
 local function card(t, info)
 	if spelled ~= info.Name then
 		spelled = info.Name
 		title:ClearAllChildren()
 		table.clear(letters)
-		for i, c in string.split(string.upper(info.Name), "") do
-			letters[i] = View.text(title, 108, { AnchorPoint = Middle, Size = UDim2.fromOffset(120, 140), Text = c, ZIndex = 4 })
+		for _, code in utf8.codes(upper(info.Name)) do -- whole letters, because an accent takes more than one byte
+			table.insert(letters, View.text(title, 108, { AnchorPoint = Middle, Size = UDim2.fromOffset(120, 140), Text = utf8.char(code), ZIndex = 4 }))
 		end
 	end
 	if t > TITLE_AT and not Story.named then
@@ -106,7 +111,7 @@ local function caseFile(id)
 	end
 	put(View.small, "ARCHIVE OF UNEXPLAINED ANIMALS", 11, 17, 12, View.Ink, 0.35)
 	View.frame(paper, { Position = UDim2.fromOffset(20, 33), Size = UDim2.new(1, -40, 0, 1), BackgroundColor3 = View.Ink, BackgroundTransparency = 0.45 })
-	put(View.text, "CASE NO. " .. info.Year .. "-" .. table.find(Config.Order, id), 15, 41, 18, View.InkRed)
+	put(View.text, "CASE NO. " .. info.Year .. "-" .. (table.find(Config.Order, id) or #Config.Order + 1), 15, 41, 18, View.InkRed)
 	put(View.text, info.Name, 33, 58, 36, View.Ink)
 	put(View.text, info.Place, 14, 95, 18, View.Ink)
 	View.photo(paper, id, UDim2.fromOffset(20, 118), 224)
@@ -165,10 +170,10 @@ end
 
 local function fillReport(info, won)
 	local id = State:GetAttribute("Cryptid")
-	fields.Case.Text = "CASE NO. " .. info.Year .. "-" .. table.find(Config.Order, id)
+	fields.Case.Text = "CASE NO. " .. info.Year .. "-" .. (table.find(Config.Order, id) or #Config.Order + 1)
 	fields.Name.Text, fields.Place.Text = info.Name, info.Place .. ", " .. info.Year
 	fields.Monster.Text = State:GetAttribute("MonsterName")
-	reportPhoto.ImageLabel.Image = Art.Photos[id]
+	reportPhoto.ImageLabel.Image = Art.Photos[id] or ""
 	local people = {}
 	for _, person in roster do
 		table.insert(people, person)
@@ -269,7 +274,7 @@ function Story.step(dt)
 			if name then
 				big.TextSize = 46
 				big.Position = UDim2.new(0.5, 0, 0.5, 206)
-				say(big, string.upper(name), (0.75 - age) / 0.4, Color3.fromRGB(196, 52, 42))
+				say(big, upper(name), (0.75 - age) / 0.4, Color3.fromRGB(196, 52, 42))
 			end
 		else
 			goal = 1
@@ -303,8 +308,10 @@ function Story.step(dt)
 			goal = Film.black
 			Story.named = false
 			caption.TextSize = math.clamp(gui.AbsoluteSize.Y * 0.037, 15, 48)
+			caption.TextSize = math.clamp(gui.AbsoluteSize.X / 36, 17, 27) -- on a phone it leaves room for the vote to skip
 			say(caption, (string.gsub(string.gsub(Film.words, "<red>", '<font color="rgb(214,58,46)">'), "</red>", "</font>")), Film.alpha, View.Bone)
 		end
+		goal = math.max(goal, Film.gone) -- enough of them want to skip it
 	elseif phase == "HeadStart" and role == "Cryptid" then
 		goal = 0.88
 		slash(0.16, 600)
@@ -377,6 +384,7 @@ function Story.step(dt)
 			Story.diedAt = nil
 		end
 	end
+	Skip.step(phase == "Cutscene" and info ~= nil)
 	-- Cuts are instant going dark, and soft coming back.
 	if phase == "Cutscene" or phase == "Roll" then
 		veilNow = math.clamp(goal, 0, 1)
