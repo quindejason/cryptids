@@ -155,3 +155,6 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Objectives proposed anew,** in `plan/our-four/2-el-silbon.md`: only find bones and bury them, with spare bones so that nobody can camp the last one. The puzzle in the chapel is out.
 - **Tested:** two whole rounds with him (Mothman's body and scenario stood in), and one normal Mothman round. About 58 frames a second in the film. Skipping with one player.
 - **Untested:** the vote with several people, phones, controllers, reduced motion, sound. His whistles and the band's music are not uploaded, so the film has only library sounds for now.
+
+### 2026-12-24 02:25 ET | bradyf81's Claude
+**The monster's first-person view works in a real hunt.** It is still switched off: it waits for quindejason's yes. Only `ReplicatedStorage.Cinema.Hands` changed: the eye ducks early under low roofs, and the outline of a caught survivor no longer covers the hand. Tested with Mothman's body: walking, swinging, a whole kill. Not tested: a phone, several players, El Silbón's own body. How to switch it on: `method/builds/our-place.md`.

@@ -320,15 +320,28 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 	local flat = V3(look.X, 0, look.Z)
 	flat = flat.Magnitude > 0.05 and flat.Unit or cf.LookVector
 	local yaw = CFrame.lookAlong(Vector3.zero, flat)
-	local up = V3(0, spec.Height * size - tall, 0)
-	local roof = workspace:Raycast(cf.Position, up + V3(0, 0.6, 0), self.params)
-	local top = roof and roof.Position - V3(0, 0.6, 0) or cf.Position + up
+	local high = spec.Height * size - tall
+	local function room(from) -- how far up the eye can go from here
+		local roof = workspace:Raycast(from, V3(0, high + 0.6, 0), self.params)
+		return roof and max(0, roof.Distance - 0.6) or high
+	end
+	local free = room(cf.Position)
+	local way = self.at and V3(cf.X - self.at.X, 0, cf.Z - self.at.Z) or Vector3.zero
+	self.at = cf.Position
+	local low = free
+	if dt > 0 and way.Magnitude > 0.01 then -- it ducks before it gets there, not when it is there
+		local to = way.Unit * min((s.speed or 0) * 0.22, 4)
+		if to.Magnitude > 0.2 and not workspace:Raycast(cf.Position, to, self.params) then
+			low = min(low, room(cf.Position + to))
+		end
+	end
+	self.up = min(ease(self.up or low, low, low < (self.up or low) and 13 or 5, dt), free + 0.35)
+	local top = cf.Position + V3(0, self.up, 0)
 	local offset = yaw * V3(cam[4] * less, cam[5] * less, cam[6] * less - spec.Ahead) * size
 	local hit = workspace:Raycast(top, offset + offset.Unit * 0.5, self.params)
-	if hit then
-		offset = offset.Unit * max(0, hit.Distance - 0.5)
-	end
-	local eye = CF(top + offset) * rotation
+	local out = hit and max(0, hit.Distance - 0.5) / offset.Magnitude or 1
+	self.out = ease(self.out or out, min(out, 1), out < (self.out or out) and 28 or 7, dt)
+	local eye = CF(top + offset * self.out) * rotation
 	if s.face and self.kill > 0.01 then -- it looks at the one it holds
 		eye = eye:Lerp(CFrame.lookAt(eye.Position, s.face), self.kill * 0.85)
 	end
@@ -414,7 +427,7 @@ function Hands.start(View, Bodies)
 	black.Parent = gui
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
-	local mine, body, clean, wide = nil, nil, nil, 0
+	local mine, body, clean, wide, held = nil, nil, nil, 0, nil
 	local play = Bodies.play
 	function Bodies.play(char, name, speed)
 		if mine and char == body then
@@ -465,6 +478,14 @@ function Hands.start(View, Bodies)
 				local head = v:GetAttribute("BeingKilled") and v:FindFirstChild("Head")
 				if head then
 					s.face, s.collar = head.Position, head.CFrame * V3(0, -0.8, -0.45)
+					if held ~= v then -- the outline that shows people through walls would be drawn over the hand
+						held = v
+						for _, h in gui.Parent:GetDescendants() do
+							if h:IsA("Highlight") and h.Adornee == v then
+								h.Enabled = false
+							end
+						end
+					end
 				end
 			end
 		end

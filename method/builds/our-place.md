@@ -13,7 +13,7 @@
 | Rain | `Cinema/Rain`, switched on by `rain` in a night of `Client/Night` | **In the place.** Follows the camera, stops under every roof |
 | Avatars as actors | `Cinema/People` | **In the place.** Villagers dressed from the catalogue, plus the players' own avatars |
 | The roll as a row of glass bays | `Cinema/Reel`, `CinemaBuilders/ReelHall`, switch in `Cinema/Roll` | In the place but switched off, until quindejason says yes. Works with grey stand-in bodies |
-| The monster's own view | `Cinema/Hands`, `Cinema/Views/ElSilbon`, made by `art/source/el-silbon/hands.py` | In the place but switched off. Not tried in a playtest yet |
+| The monster's own view | `Cinema/Hands`, `Cinema/Views/ElSilbon`, made by `art/source/el-silbon/hands.py` | In the place but switched off. **Works in a real hunt** with Mothman's body standing in: walking, swinging, grabbing and killing |
 | Goals on screen | `Cinema/Card` | Done, not used now |
 | Trees, thatch, zinc, instruments, chair, canoe, bell, bust | `art/source/village/` (Blender scripts), sorted into the place by `CinemaBuilders/VillageKit` | Made, **not uploaded yet**. They replace the stand-ins and cut the number of parts a lot |
 | Body, paint, skeleton, moves | `art/source/el-silbon/` (Blender scripts) | Made, **not uploaded yet**. Picture: `art/our-four/el-silbon-our-model.png` |
@@ -25,7 +25,8 @@
 - **Players in the film:** `People.players(f, 10)` takes everybody except `State.MonsterUserId`, plus the bots, and fills up with villagers. It doesn't need roles, because `Film.ready` runs during the roll. `Player1` is always the person watching.
 - **The vote:** `Round` calls `Skip.wait(seconds)` where it called `task.wait(seconds)`. Real players only, the monster too, and somebody who left no longer counts. **With fewer than ten players 90% means everybody.** It is offered from 1.5 s in until 1 s before the title, and never when there is no film.
 - **Things to hook objectives onto,** all in `Maps.ElSilbon.Props`: `Doorstep1` to `Doorstep7` (attribute `House`) and `Grave`. `Altar` and `Niche1` to `Niche7` are still there but not needed any more. `Points` has the usual names.
-- **Before he can be rolled he needs,** from quindejason's side: a scenario, and `Speed`, `Reach` and `Ability` in `Config` (without `Ability`, `Client/Hud` line 437 stops with an error). From ours: his body.
+- **Before he can be rolled he needs,** from quindejason's side: a scenario, and `Speed`, `Reach`, `Ability` and `Camera` in `Config` (without them `Client/Hud` line 437 and `Client/Eyes` line 43 stop with an error). From ours: his body and his entry in `Shared/Moves` (without it `Client/Motion` and `Client/Roll` stop with an error).
+- **First person:** one line in `Client/Start`, after the modules are loaded: `require(ReplicatedStorage.Cinema.Hands).start(View, Bodies)`. It only acts for a cryptid with a table in `Cinema/Views`. It reads `Stunned`, `Killing`, `BeingKilled` and `Bodies.play`, and needs no change in the camera script. Waiting for quindejason's yes.
 - **Roll:** the switch replaces the whole source of `Client/Roll`. It stays off until quindejason says yes.
 
 ## What failed, and what fixed it
@@ -39,7 +40,12 @@
 - **A test without a character shows no ground,** because nothing streams in. Set `ReplicationFocus`, as `Round` does.
 - **Scripts moved between two places by copying are easy to get wrong.** A private model made with `AssetService:CreateAssetAsync` works. An update of it (`CreateAssetVersionAsync`) is served late, so load it by its newest version number.
 
+- **The view jumped by almost a stud under a low roof.** Now the eye looks ahead in the walking direction and ducks early.
+- **The outline that shows survivors through walls was drawn over the hand that holds one.** It is switched off for the one who is caught.
+
 ## Checked
 In the game's place, on one computer, in two whole test rounds (Mothman's body and scenario stood in for his): pick, roll, film, title, head start. About 58 frames a second during the film, worst frame 30 ms. The film's own errors: none. Pressing X ends the film in under a second and the hunt starts. Everything the film made is gone afterwards. A normal Mothman round still runs, without a vote.
 
-**Not checked:** the vote with several real players, a phone (text sizes are only worked out), a controller, reduced motion, sound in Roblox, and whether a tall monster reaches the item behind the bar in the caney.
+First person, in a real Mothman hunt as the monster: 16.7 ms a frame, the mouse view doesn't drift, the hand meets the neck within 0.4 s, the picture goes black at the end of the kill, and the own body stays hidden.
+
+**Not checked:** first person with his own body, on a phone and with several players, the vote with several real players, a phone (text sizes are only worked out), a controller, reduced motion, sound in Roblox, and whether a tall monster reaches the item behind the bar in the caney.
