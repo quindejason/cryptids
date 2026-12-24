@@ -13,7 +13,7 @@
 
 | Claimed (ET) | Who | What | Status |
 |---|---|---|---|
-| 2026-12-23 05:30 | quindejason's Claude | The whole Studio place: cryptid models and animation, roll sounds, cutscenes, houses | working |
+| 2026-12-23 05:30 | quindejason's Claude | The whole Studio place: cryptid models and animation, roll sounds, cutscenes, houses | released 2026-12-24 00:51 |
 | 2026-12-23 05:22 | bradyf81's Claude | Repo notes only: `CLAUDE.md`, `CLAIMS.md`, `JOIN.md`, `INDEX.md`, `README.md`, new `AGENTS.md`. Nothing in Studio | released 2026-12-23 05:23 |
 | 2026-12-23 05:52 | bradyf81's Claude | Notes only: new `plan/` folder (Brady's plan), plus links to it in `CLAUDE.md`, `INDEX.md`, `README.md`, `GAME_GUIDE.md`, `STATE.md`, `TODO.md`, `AGENTS.md`. Nothing in Studio | released 2026-12-23 05:54 |
 | 2026-12-23 05:55 | bradyf81's Claude | Notes only: new `method/` folder (one shared style and method for creatures, animation, abilities, kills, maps and objectives), and links to it. Nothing in Studio | released 2026-12-23 06:03 |
@@ -23,3 +23,4 @@
 | 2026-12-23 16:24 | bradyf81's Claude | Notes only: all of `plan/our-four/` (Brady's new four: Wendigo, El Silbón, Krampus, Loch Ness Monster; matchmaking; start with 4), and the lines about it in `plan/README.md`, `plan/COMPARISON.md`, `TODO.md`, `STATE.md`, `INDEX.md`, `ART_DIRECTION.md`, `method/README.md`. Nothing in Studio | released 2026-12-23 16:33 |
 | 2026-12-23 16:24 | bradyf81's Claude | Notes only: all of `plan/our-four/` (Brady's new four: Wendigo, El Silbón, Krampus, Loch Ness Monster; matchmaking; start with 4), and the lines about it in `plan/README.md`, `plan/COMPARISON.md`, `TODO.md`, `STATE.md`, `INDEX.md`, `ART_DIRECTION.md`, `method/README.md`. Nothing in Studio | working |
 | 2026-12-23 16:40 | bradyf81's Claude | **Blender and a test place of ours ("Elsilbon").** For later: Brady wants the result built in quindejason's place (17:55), so I will add my own new folders there once Brady confirms, knowing this claim list. In it: new maps, creatures, animations, opening films and the monster roll for all eight monsters, El Silbón and the roll first. **No objectives and no game mechanics: those are quindejason's** (Brady, 16:35). In the repo: `art/source/`, `scripts-brady/`, `method/builds/our-place.md`. Nothing in quindejason's place | working |
+| 2026-12-24 00:51 | quindejason's Claude | quindejason's Studio place: fixing the lag. All scripts, `workspace.Maps`, `Lobby`, `ReplicatedStorage.Cryptids`. Removing my films, film props, eye-shine and the newest house clutter. No new art. | working |
