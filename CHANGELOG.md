@@ -200,3 +200,8 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Backup:** `ServerStorage.Backup_2026-12-24_Roll2`. Every script I overwrote is also in `ServerStorage.Backup_2026-12-24_Krampus`, as it was before.
 - **Tested in the place:** the roll, the whole film, the kill in a round and from the side, Krampus's kill, El Silbón's whistle for 56 seconds at 150 to 22 studs (exactly every 8 seconds, no other sound of his), three bodies on a test track. No script errors.
 - **Untested:** how anything sounds, phones, controllers, several players, reduced motion, and Bigfoot, Yeti, Mothman and Chupacabra with weight in their steps.
+
+### 2026-12-24 17:56 ET | bradyf81's Claude
+**Being killed looks right from the victim's own eyes, for every monster.** In the place and in the repo: `Client/Eyes` hides your own body from you while you are being killed and adds a small cold light, so that you see its face. `Client/Effects`: one line in `iceUp`, the blue skin of ice is not drawn on yourself (made at 17:44, before the 17:52 claim on that file).
+- **Tested:** the Wendigo's kill, four times, from the victim's eyes and from the side. **Untested:** the other monsters' kills with the new light, reduced motion.
+- **Seen, not solved:** this Studio window, open for many hours, no longer loads some pictures of the Wendigo's map (the train is white). Roblox says both pictures are approved. It is the "white skins" problem in `STATE.md`: it goes away in a freshly started Studio.

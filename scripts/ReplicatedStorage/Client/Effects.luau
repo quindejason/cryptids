@@ -112,7 +112,8 @@ local function iceUp(monster, victim)
 	chips:Emit(46)
 	mist:Emit(14)
 	Debris:AddItem(puff, 3)
-	local skin = View.make("Highlight", { Name = "Ice", Adornee = victim, FillColor = Color3.fromRGB(126, 166, 194), FillTransparency = 1, OutlineTransparency = 1, DepthMode = Enum.HighlightDepthMode.Occluded }, victim)
+	-- whoever it happens to has it on the screen instead: this would paint their own hidden head in front of their eyes
+	local skin = View.make("Highlight", { Name = "Ice", Adornee = victim ~= View.char() and victim or nil, Enabled = victim ~= View.char(), FillColor = Color3.fromRGB(126, 166, 194), FillTransparency = 1, OutlineTransparency = 1, DepthMode = Enum.HighlightDepthMode.Occluded }, victim)
 	TweenService:Create(skin, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { FillTransparency = 0.42 }):Play()
 end
 

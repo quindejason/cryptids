@@ -25,7 +25,7 @@
 The friend speaks with the voice of the player who plays him (`Voices.of`).
 
 ## The kill
-One motion, 2 seconds: `Moves/Wendigo`, `Effects` (`Blows.Wendigo`, `iceUp`), `Lens` (the frost, three pictures from `art/source/wendigo/frost.py`). It hits at 0.13 s, slams at 0.72 s, roars at 1.2 s, and the screen is closed at 1.9 s. The HUD is hidden for the victim. A flare that saves somebody takes the ice away.
+One motion, 2 seconds: `Moves/Wendigo`, `Effects` (`Blows.Wendigo`, `iceUp`), `Lens` (the frost, three pictures from `art/source/wendigo/frost.py`). It hits at 0.13 s, slams at 0.72 s, roars at 1.2 s, and the screen is closed at 1.9 s. The HUD is hidden for the victim. From the victim's eyes, filmed 17:50: their own head, hands and light stood in the picture, and the monster was a black shape. `Eyes` now hides the victim's own body from the victim while they are being killed (every monster), takes a small cold light along with the camera, and the blue skin of ice is only drawn for the others. A flare that saves somebody takes the ice away.
 
 ## Things to hook objectives onto
 In `Maps.Wendigo.Props`: `Food1` to `Food6`, `CookPot`, `Bowl1` to `Bowl3`, `Crew1` to `Crew3`, `WoodBlock`, `Pump`, `Brake1` to `Brake3`, `StoreDoor`, `DinnerBell`, `Whistle`. `Boiler` and `CookStove` only make sound. The stand-in is `Game/Scenarios/Wendigo` ("Stay alive until the train leaves"). Its ability is `Abilities.Wendigo` in `Game/Combat`: it stands still for 1.2 s and a voice says "hello" or "I'm here".

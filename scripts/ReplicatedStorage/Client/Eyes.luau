@@ -17,9 +17,36 @@ local function settings()
 	return UserSettings():GetService("UserGameSettings")
 end
 
+-- While you are being killed the camera sits inside your own head, and nothing of you may be in the way.
+-- A little cold light goes with the camera, so that the last thing you see is a face and not a black shape.
+local hidden, glow = {}, nil
+local function hide(char)
+	for _, d in hidden do
+		d.LocalTransparencyModifier = 0
+	end
+	hidden = {}
+	for _, d in char and char:GetDescendants() or {} do
+		if d:IsA("BasePart") or d:IsA("Decal") then
+			table.insert(hidden, d)
+		end
+	end
+	if glow then
+		glow:Destroy()
+		glow = nil
+	end
+	if char then
+		glow = View.make("Part", { Name = "LastLight", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one }, nil)
+		View.make("SpotLight", { Face = Enum.NormalId.Front, Angle = 110, Range = 20, Brightness = 6, Color = Color3.fromRGB(196, 214, 255), Shadows = false }, glow)
+		glow.Parent = workspace
+	end
+end
+
 local function setMode(new)
 	if mode == new then
 		return
+	end
+	if new == "Caught" or mode == "Caught" then
+		hide(new == "Caught" and View.char() or nil)
 	end
 	mode = new
 	local camera = workspace.CurrentCamera
@@ -90,6 +117,9 @@ function Eyes.step(dt)
 	elseif View.hunting() or (phase == "Results" and role) then
 		if alive and char:GetAttribute("BeingKilled") then
 			setMode("Caught")
+			for _, d in hidden do
+				d.LocalTransparencyModifier = 1
+			end
 			local monster = View.cryptid()
 			local face, head = monster and monster:FindFirstChild("Head"), char:FindFirstChild("Head")
 			if face and head then
@@ -98,6 +128,7 @@ function Eyes.step(dt)
 				local goal = CFrame.lookAt(head.Position, face.Position, up)
 				camera.CFrame = camera.CFrame:Lerp(goal, 1 - math.exp(-16 * dt))
 				camera.FieldOfView = View.ease(camera.FieldOfView, 82, 8, dt)
+				glow.CFrame = camera.CFrame * CFrame.new(0.8, 1, 0.5)
 				Eyes.shake = math.max(Eyes.shake, 0.6)
 			end
 		elseif alive and role == "Survivor" then
