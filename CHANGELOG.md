@@ -322,3 +322,11 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Backup:** `ServerStorage.Backup_2026-12-25_RescueFilm`.
 
 **Tested in play, on one PC:** the film from the roll to its title, three times, about 60 frames a second, no script errors; every spoken line is louder than the wind. **Untested:** nobody has listened to it, phones, several players, reduced motion.
+
+### 2026-12-25 05:31 ET | bradyf81's Claude
+**The narrator tells El Silbón's and Krampus's openings too.** Nothing was published. Clips sent to Brady, not judged yet.
+
+- **`Cinema/Films/ElSilbon`, `Cinema/Films/Krampus`:** only sounds were added, one line under each text that was already on screen. In El Silbón's film the band steps back while he talks, and the words "And he heard you" come 1.3 s later, so that he doesn't talk over the whistle.
+- **Backup:** `ServerStorage.Backup_2026-12-25_Narrated`.
+
+**Tested in play, on one PC:** both films from start to title, no script errors, every line louder than what is around it. Looked at without black bars from start to end for the first time: nothing at the edges that shouldn't be seen. **Untested:** nobody has listened to them, phones, several players.

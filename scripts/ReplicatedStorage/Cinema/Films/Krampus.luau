@@ -345,7 +345,7 @@ return function(f, Film)
 			mist = { V3(-14, 17, -60), V3(60, 6, 26), 26 },
 			act = doorstep,
 			bed = { 0.3, 0.7 },
-			cues = { { 0.1, "MusicBox", 0.55 }, { 9.4, "BellsWalk", 0.1, { at = V3(-60, 30, -150), range = 400 } } },
+			cues = { { 6.3, "ToldKrampusVillage", 1 }, { 10.8, "ToldKrampusSame", 1 }, { 0.1, "MusicBox", 0.55 }, { 9.4, "BellsWalk", 0.1, { at = V3(-60, 30, -150), range = 400 } } },
 		},
 		{ -- 2. seven, and then eight
 			long = LONG2, hand = 0.18, cam = fly[2],
@@ -375,6 +375,7 @@ return function(f, Film)
 				return 0.25 * (1 - ramp(t, SILENT - 0.1, SILENT + 0.1))
 			end,
 			cues = {
+				{ 1.1, "ToldKrampusSeven", 1 }, { 7.7, "ToldKrampusBells", 1 }, { 12.4, "ToldKrampusStop", 1 }, { 15.7, "ToldKrampusCount", 1 },
 				{ BELLS, "BellsStop", 0.9, { at = V3(72, 31, -104), range = 120 } },
 				{ 18.6, "NaughtyList", 0.5, { at = "He", range = 60 } },
 			},
@@ -401,7 +402,7 @@ return function(f, Film)
 			mist = { V3(-48, -5, 134), V3(26, 6, 30), 16 },
 			act = deliver,
 			bed = 0.4,
-			cues = { { 3.6, "StepSnow", 0.45 }, { 4.3, "StepSnow", 0.5 }, { 5, "StepSnow", 0.5 }, { 5.7, "StepSnow", 0.5 }, { 7.75, "LogDrop", 0.18 }, { LIT, "Bell", 0.3, { at = V3(-50, 1, 129), range = 90, speed = 1.7 } } },
+			cues = { { 1, "ToldKrampusGifts", 1 }, { 6.5, "ToldKrampusDoor", 1 }, { 3.6, "StepSnow", 0.45 }, { 4.3, "StepSnow", 0.5 }, { 5, "StepSnow", 0.5 }, { 5.7, "StepSnow", 0.5 }, { 7.75, "LogDrop", 0.18 }, { LIT, "Bell", 0.3, { at = V3(-50, 1, 129), range = 90, speed = 1.7 } } },
 		},
 		{ -- 4. what the basket sees
 			long = LONG4, hand = 0.1, cam = fly[4],
@@ -430,6 +431,7 @@ return function(f, Film)
 				return 0.4 * (1 - ramp(t, QUIET - 0.1, QUIET + 0.05))
 			end,
 			cues = {
+				{ 1, "ToldKrampusMidnight", 1 }, { 5.1, "ToldKrampusRoom", 1 },
 				{ LAMP7, "Bell", 0.25, { at = V3(0, 1, 137), range = 90, speed = 1.7 } },
 				{ QUIET - 4.4, "BellsStop", 0.8 },
 				{ SHUT - 0.1, "ChainHit", 0.5 }, { SHUT + 0.32, "LogDrop", 0.9 }, { SHUT + 1.4, "Bell", 0.8 },

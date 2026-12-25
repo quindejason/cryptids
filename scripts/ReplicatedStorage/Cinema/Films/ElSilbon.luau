@@ -279,8 +279,8 @@ return function(f, Film)
 			says = {
 				{ 1.1, 4.4, "Venezuela, <red>1974</red>" },
 				{ 8, 11.4, "You played <red>past midnight</red>" },
-				{ 15.4, 17.9, "And <red>he</red> heard you" },
-				{ 18.5, 22.1, "A <red>loud</red> whistle means he is far away" },
+				{ 16.7, 18.5, "And <red>he</red> heard you" },
+				{ 18.7, 22.2, "A <red>loud</red> whistle means he is far away" },
 			},
 			focus = { function(t)
 				return 22 - 14.4 * ramp(t, 15.8, 18.4)
@@ -309,10 +309,11 @@ return function(f, Film)
 				return 0.4 + 0.5 * ramp(t, 12.6, 13.6)
 			end,
 			loops = { Joropo = function(t)
-				return (0.25 + 0.6 * ramp(t, 1, 8.5)) * (1 - ramp(t, 10.83, 10.95)) -- on the first beat of a bar: from there JoropoEnd has it
+				return (0.25 + 0.6 * ramp(t, 1, 8.5)) * (1 - 0.65 * ramp(t, 7.6, 8.1) * (1 - ramp(t, 9.9, 10.4))) * (1 - ramp(t, 10.83, 10.95)) -- on the first beat of a bar: from there JoropoEnd has it
 			end },
 			cues = {
 				{ 7.8, "Bell", 0.3, { at = V3(-90, 30, -22), range = 400 } }, { 9.6, "Bell", 0.3, { at = V3(-90, 30, -22), range = 400 } }, { 11.4, "Bell", 0.34, { at = V3(-90, 30, -22), range = 400 } },
+				{ 8.1, "ToldElSilbonMidnight", 1.4 }, { 17.1, "ToldElSilbonHeard", 1 }, { 18.75, "ToldElSilbonLoud", 1 }, -- the narrator. The band steps back for him, and he waits for the whistle
 				{ 10.83, "JoropoEnd", 0.85 }, { WHISTLE, "SilbonLoud", 0.85, { at = V3(14, 8, -150), range = 400 } }, { 19.4, "BreathOut", 0.6 },
 			},
 		},
@@ -345,7 +346,7 @@ return function(f, Film)
 				end
 			end,
 			bed = 0.35,
-			cues = { { 0.9, "SilbonSoft", 0.4 }, { OUT, "FireOut", 0.4 }, { 9, "Bones", 0.5, { take = 1, speed = 0.7 } } },
+			cues = { { 2.2, "ToldElSilbonFaint", 1 }, { 5.6, "ToldElSilbonBehind", 1 }, { 0.9, "SilbonSoft", 0.4 }, { OUT, "FireOut", 0.4 }, { 9, "Bones", 0.5, { take = 1, speed = 0.7 } } },
 		},
 		{ -- 3. what he leaves behind, and somebody who is not afraid to touch it: you
 			long = 7, hand = 0.14, cam = function(t)
@@ -398,7 +399,7 @@ return function(f, Film)
 				end
 			end,
 			bed = 0.3,
-			cues = { { TAKE, "Bones", 0.5, { take = 2, speed = 0.9 } } },
+			cues = { { 1.2, "ToldElSilbonBone", 1 }, { 5.3, "ToldElSilbonFind", 1 }, { TAKE, "Bones", 0.5, { take = 2, speed = 0.9 } } },
 		},
 		{ -- 4. where they belong. Far away the lights go out
 			long = 8.4, hand = 0.14, cam = function(t)
@@ -437,7 +438,7 @@ return function(f, Film)
 				f:place("Lantern2", GRAVE + V3(1.9, 1.9, -0.4))
 			end,
 			bed = { 0.4, 0.9 },
-			cues = { { 2.1, "Bones", 0.45, { take = 3, speed = 0.9 } }, { 5.2, "SilbonLoud", 0.6, { at = V3(60, 8, 90), range = 500 } } },
+			cues = { { 1, "ToldElSilbonBury", 1 }, { 2.1, "Bones", 0.45, { take = 3, speed = 0.9 } }, { 5.2, "SilbonLoud", 0.6, { at = V3(60, 8, 90), range = 500 } } },
 		},
 	}
 end
