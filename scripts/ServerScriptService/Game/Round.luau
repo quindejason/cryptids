@@ -322,7 +322,7 @@ function Round.playOne()
 		end
 	end
 	map:Destroy()
-	for name, value in { Cryptid = "", Stage = 0, Objective = "", Progress = 0, ProgressMax = 0, Winner = "", ResultText = "", WhiteoutUntil = 0, Dawn = false } do
+	for name, value in { Cryptid = "", Stage = 0, Objective = "", Progress = 0, ProgressMax = 0, Winner = "", ResultText = "", Missing = "", WhiteoutUntil = 0, Dawn = false } do
 		State:SetAttribute(name, value)
 	end
 	task.wait(1)

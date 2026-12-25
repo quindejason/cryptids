@@ -134,6 +134,21 @@ def solid():
     f1 = grain(h, 5, 300, 1.3)
     c = mix(flat(h, 160, 92, 58), rgb(204, 138, 92), step(-1.3, 1.5, f1)) * (1 + .06 * grain(h, 30, 700, .9))[..., None]
     P.lay("bread", c, .2 * f1, 1.2, .8)
+    # the machine paint again, after ten winters outside: grease and mud, sun-bleached, chipped down to the primer and to rust. It is drawn last, so
+    # that the other rows keep the picture they had
+    h = 64
+    n, fine = grain(h, 5, 8, 1.6), grain(h, 26, 330, 1.0)
+    c = mix(flat(h, 178, 118, 24), rgb(206, 154, 58), step(-1.2, 1.4, n)) * (1 + .05 * fine)[..., None]
+    c = mix(c, rgb(196, 170, 112), step(.6, 2.0, grain(h, 7, 22, 1.4)) * .45)
+    dirt = step(-.1, 1.7, grain(h, 5, 60, 1.5))
+    c = mix(c, rgb(84, 62, 38), dirt * .55)
+    chip = .75 * grain(h, 20, 420, 1.1) + .5 * grain(h, 50, 900, .8)
+    rim, bare = step(1.4, 1.65, chip), step(1.75, 2.0, chip)
+    c = mix(mix(c, rgb(140, 88, 44), rim * .8), rgb(92, 62, 44), bare * .8)
+    for x in rng.integers(0, S, 46):                        # scratches
+        a, k, w = rng.integers(4, 60), rng.integers(20, 90), rng.integers(1, 3)
+        c[a:a + w, x:x + k] = c[a:a + w, x:x + k] * .5 + rgb(150, 138, 118) * .5
+    P.lay("red", c, .04 * n - .5 * rim, 1.4, np.clip(.55 + .2 * dirt + .3 * rim, .3, 1), .05 + .3 * bare)
     P.save(OUT, "timber")
 
 

@@ -1,6 +1,6 @@
 # Bigfoot, new from the ground up: a gorilla's face, a valley where everything is loud
 - **Made by, and when:** bradyf81's Claude, 25 Dec 2026
-- **Status:** **in the game and can be rolled.** No verdict from Brady yet on the new body, map and film. The scenario and the ground slam are quindejason's and unchanged. The other abilities are proposals
+- **Status:** **in the game and can be rolled.** No verdict from Brady yet on the new body, map and film. The mission is new since 25 Dec, 17:50 ET: fix the truck. The other abilities are proposals
 - **Goal and references:** `plan/other-four/1-bigfoot.md`, `art/other-four/bigfoot-sheet.png`
 - **Pictures:** `art/other-four/bigfoot-in-the-game.jpg`, `bigfoot-film.jpg`, `bigfoot-map.jpg`
 - **How things plug in:** `method/builds/our-place.md`. Only what is different here is below
@@ -12,7 +12,7 @@
 | How he moves | `art/source/bigfoot/moves.py` writes `Cinema/Moves/Bigfoot` |
 | His own view | `art/source/bigfoot/view.py` writes `Cinema/Views/Bigfoot`: walking, blow, slam, roar, chest beating, throwing, the kill, a hand over his eyes when he is blinded |
 | The camp and the forest, two kits | `art/source/timber/`, uploaded as 140486883758764 and 128224142561576 |
-| The map, 3,588 parts, at (18000, 0, 0) | `CinemaBuilders/Bigfoot`. `require(copy)(Vector3.new(18000, 0, 0))` builds it again |
+| The map, 4,755 parts, at (18000, 0, 0) | `CinemaBuilders/Bigfoot`. `require(copy)(Vector3.new(18000, 0, 0))` builds it again |
 | The film, four long takes, 67.6 s | `Cinema/Films/Bigfoot` |
 | Sounds: 11 of our own | `art/source/bigfoot/sounds.py`, prompts in its `README.md`. Uploaded as 132867405836837 (voice), 110561349755454 (forest), 127751950723572 (narrator). Cut in `Shared/Audio` |
 | Crickets that stop | `Hush` in `Client/Score`. A new monster that should be announced this way needs one line there |
@@ -37,3 +37,36 @@
 - **A round as Bigfoot** in first person against three bots: walking, two hits, the slam, being blinded by a flashlight, a kill from his side.
 - **Two rounds against him:** the bot hunted over the whole map, slammed, and killed all three. Standing in his way: the crickets went from full to silent between 76 and 30 studs, first hit, lifted, roared at, slammed down, "Bigfoot won", the case file.
 - **Untested:** the scenario won on the new map, every door and the lookout stairs with a player, the sounds by ear (levels were measured by program), phones, several real players. `Hurl` and the chest beating in first person were only seen in Blender.
+
+## The truck (25 Dec 2026, second pass)
+Brady: *"its cooler if you have to find parts to repair the truck or something to escape, and once you find all the parts and the gas and repair the car and get in, u win"*.
+
+| Piece | Where |
+|---|---|
+| The rules | `Game/Scenarios/Bigfoot`: which parts, how many, the floodlights, starting, boarding, driving off |
+| The truck on every screen | `Client/Truck`: hood, engine, wheels, headlights, passengers, the pale part that shows where yours goes. Its place follows from the server's clock, so nothing has to be sent |
+| The model and its parts | `art/source/timber/crummy.py`, uploaded as 114478147658377 |
+| Paint | the last block of `art/source/timber/atlas.py`, uploaded as 90067726825273 and 122515203692128 |
+| Things to carry made from a `CinemaKit` piece | `piece` in `Items`, `Game/Kit`. A task with `needs` only shows its button to whoever carries that thing |
+
+- **What it looks like was taken from real "crummies",** the old trucks that drove loggers to work ([stovebolt.com](https://www.stovebolt.com/ubbthreads/ubbthreads.php/topics/245727/what-is-a-crummy-as-it-relates-to-trucks-pacific-nw-term-loggers), [Dodge Power Wagon](https://en.wikipedia.org/wiki/Dodge_Power_Wagon)). No real make is copied.
+- **How the job works was compared with Friday the 13th: The Game** ([how to repair a car](https://blog.hyperx.com/article/2694/friday-the-13th-the-game---how-to-repair-a-car)): parts lie far apart, starting is loud, whoever is late has to run for it.
+- **He can't camp.** 8 seconds within 45 studs of the truck, and the floodlights turn to him, blind him for 2.5 seconds and show him to everybody for 5. There are always more parts than needed, and the last two kinds are marked for the survivors, with a spare that lies at least 110 studs from him.
+- **He gets out of breath** (`Winded` in `Shared/Config`, `Actors.step`): 9 seconds of chasing somebody within 60 studs, then 13 studs a second instead of 17 for 4 seconds. After a kill 8 seconds. Everybody near him hears it.
+
+**Learned on the way**
+- **A thing in the hands was invisible:** a weld keeps the distance its parts have at the moment it is switched on. Put the model into the hand first, then parent it.
+- **Weathered paint looked like a leopard.** Chips smaller than a hand, and close to the colour of the paint. Dark spots on yellow read as fur.
+- **A headlight inside its own shell throws no light when it casts shadows.** Shadows off, and the light on an `Attachment` in front of the glass. From the driver's seat the hood hides the road, so the lamps point almost straight ahead.
+- **Studio's `screen_capture` doesn't show signs that are always on top** (`BillboardGui.AlwaysOnTop`), and its recordings end after 30 seconds.
+- **In a play test there are two of each map:** the one in `workspace.Maps` and the copy in `workspace.ActiveMap` that is being played. Look for things in the second.
+- **`Sync` said "changed in Studio" about a script nobody had touched:** the list of checksums was old. Compare the text before writing over it.
+
+## The bigger map (25 Dec 2026)
+From 524 to 690 studs across, 137 hiding places, 51 places for parts. A ring path joins eight new places, and nine paths join it to the middle: the wreck behind the slide, a second landing, the powder shed, the fire crew's tents, a fishing hut, the first camp, a burnt clearing, and the oldest trees. Each has a lamp that can be seen from the path, something to hide in, and two ways out.
+
+## Tested on 25 Dec 2026, second pass, on one PC with bots
+- **Won three times** from the first part to the drive out, with 3 and 4 survivors and him standing still: parts, hood, engine, boarding, 40 seconds of waiting, the ride in the cab and on the bench, the ending text.
+- **Lost once with him hunting six:** 5 of 11 parts were in before the first death (86 s), 8 of 11 at 124 s, 10 of 11 with one survivor left at 258 s. The bots never hide and always know where the parts are. After that he got the 8 seconds after a kill and the last parts got their marks. **No full round with him hunting since then.**
+- **As him:** a chase of 9 seconds, out of breath, the survivor got from 19 to 94 studs.
+- **Untested:** several real players, phones, 8 and more players, by ear. There is no real sound for the starter and the drive yet: it uses `Winch`, `Engine`, `Slam` and `Collapse`.

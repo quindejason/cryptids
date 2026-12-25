@@ -39,13 +39,14 @@ local goal = View.text(inner, 24, { Size = UDim2.fromOffset(440, 0), AutomaticSi
 local progress = View.frame(inner, { Size = UDim2.fromOffset(440, 18), LayoutOrder = 3 })
 list(progress, Enum.FillDirection.Horizontal, 5, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
 local ticks = {}
-for i = 1, 12 do
+for i = 1, 15 do
 	ticks[i] = View.frame(progress, { Size = UDim2.fromOffset(18, 8), LayoutOrder = i, BackgroundColor3 = View.Bone, BackgroundTransparency = 0 })
 	View.make("UIStroke", { Color = View.Bone, Transparency = 0.45 }, ticks[i])
 end
 local goalBar, goalFill = View.bar(progress, UDim2.new(), UDim2.fromOffset(260, 6), View.Bone)
 local count = View.small(progress, 18, { LayoutOrder = 20, Size = UDim2.fromOffset(90, 18), TextXAlignment = Left })
 View.make("UIPadding", { PaddingLeft = UDim.new(0, 6) }, count)
+local missing = View.small(inner, 16, { LayoutOrder = 4, Size = UDim2.fromOffset(440, 0), AutomaticSize = Enum.AutomaticSize.Y, TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.2 })
 local goalAt, goalShown = 0, 0
 
 -- Top right: time and who is left
@@ -357,6 +358,11 @@ function Hud.step(dt)
 	local char, info = View.char(), View.info()
 	local survivor, monster = playing and role == "Survivor", playing and role == "Cryptid"
 	local watching = View.hunting() and Eyes.watching ~= nil
+	local winded = monster and char:GetAttribute("Winded") == true
+	if winded and not Hud.winded then
+		Hud.hint("You are out of breath")
+	end
+	Hud.winded = winded
 	local inLobby = phase == "Waiting" or phase == "Countdown"
 
 	lobby.Visible, title.Visible = inLobby, inLobby
@@ -404,6 +410,8 @@ function Hud.step(dt)
 			tick.Visible = counted and max <= #ticks and i <= max
 			tick.BackgroundTransparency = i <= at and 0 or 1
 		end
+		local still = State:GetAttribute("Missing") or "" -- what the job still needs, if it is a list
+		missing.Visible, missing.Text = still ~= "", still
 		count.Text = measured and math.floor(at / max * 100) .. "%" or at .. " of " .. max
 
 		local left = math.ceil(View.left())
@@ -433,7 +441,7 @@ function Hud.step(dt)
 	end
 
 	local flares = survivor and char:GetAttribute("Flares") or 0
-	local free = survivor and not caught
+	local free = survivor and not caught and not char:GetAttribute("Seat")
 	setTool("Drop", free and char:GetAttribute("Carrying") ~= nil, "Drop", { ready = true })
 	setTool("Sprint", free, "Run", { ready = survivor and (char:GetAttribute("Stamina") or 1) > 0.05, on = survivor and char:GetAttribute("Sprinting") })
 	setTool("Flashlight", free, "Light", { ready = true, on = survivor and char:GetAttribute("LightOn") == true })

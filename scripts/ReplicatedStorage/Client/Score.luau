@@ -145,13 +145,18 @@ local function tension(eye)
 		Sounds.loop("Heartbeat", heart * 0.95, { speed = 0.9 + heart * 0.55, story = true, rate = 3 })
 	end
 	-- It breathes and mutters, more often the closer it is.
+	local winded = View.cryptid() and View.cryptid():GetAttribute("Winded") == true
+	if winded and not Score.winded then -- out of breath: everybody near him hears it at once
+		voiceAt = now
+	end
+	Score.winded = winded
 	if now > voiceAt then
 		local monster = View.cryptid()
 		if monster then
 			voiceAt = now + rng:NextNumber(4, 8) + (survivor and (1 - near) * 7 or 3)
 			local id = State:GetAttribute("Cryptid")
 			if monster:GetAttribute("Pose") ~= "Still" and Heard[id] ~= 0 then -- Krampus, standing like a costume, makes no sound at all
-				Sounds.at(id .. "Idle", monster.PrimaryPart, survivor and 1 or 0.35, Heard[id] or 90)
+				Sounds.at(id .. "Idle", monster.PrimaryPart, survivor and (winded and 1.5 or 1) or winded and 0.9 or 0.35, winded and 110 or Heard[id] or 90)
 			end
 		end
 	end

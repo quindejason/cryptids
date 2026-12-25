@@ -22,6 +22,7 @@ local Sounds = require(Client:WaitForChild("Sounds"))
 local Steamer = require(Client:WaitForChild("Steamer"))
 local Steps = require(Client:WaitForChild("Steps"))
 local Story = require(Client:WaitForChild("Story"))
+local Truck = require(Client:WaitForChild("Truck"))
 
 -- What a survivor carries is held in view, since their own body is hidden.
 local function hands()
@@ -45,6 +46,9 @@ end
 require(game:GetService("ReplicatedStorage"):WaitForChild("Cinema"):WaitForChild("Hands")).start(View, Bodies) -- first person for a monster that has hands of its own
 Controls.start()
 Effects.start()
+RunService:BindToRenderStep("CryptidsTruck", Enum.RenderPriority.Camera.Value - 5, function(dt) -- before the camera, which may sit in it
+	Truck.step(dt, View, Sounds)
+end)
 RunService:BindToRenderStep("CryptidsCamera", Enum.RenderPriority.Camera.Value + 5, function(dt)
 	Roll.step()
 	Eyes.step(dt)

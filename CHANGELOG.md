@@ -439,3 +439,14 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - How it is made: `method/builds/loch-ness.md`.
 
 **Tested:** the whole film in two real rounds, no script errors. **Untested:** by ear, on a phone.
+
+### 2026-12-25 17:50 ET | bradyf81's Claude
+**Bigfoot has a new mission: find the parts, fix the truck, drive out. His map is bigger and he is weaker.** In the place and in the repo. Nothing was published. Brady: *"once you find all the parts and the gas and repair the car and get in, u win"*, and *"we need a bigger map, more nerfs for the monster, and a straightforward mission that cant be easily camped by the monster"*.
+- **New:** `Client/Truck`, `CinemaBuilders/ForkKitCNotes` and `ForkKitCPieces`, `art/source/timber/crummy.py`. **Written again:** `Game/Scenarios/Bigfoot`. One and a half parts for each player in the lobby, him counted.
+- **Map:** `CinemaBuilders/Bigfoot`, 690 studs across instead of 524, eight new places. The landslide, the loader and the cable boxes are still there as scenery, because his film uses them.
+- **Him:** out of breath after 9 s of chasing and for 8 s after a kill (`Winded` in `Shared/Config`), ground slam every 30 s and within 32 studs instead of 20 s and 42.
+- **Small additions in shared files:** `Game/Kit` (`piece`, `needs`), `Game/Round` (`Missing`), `Game/Actors`, `Client/Controls`, `Hud`, `Senses` (`SeenUntil`: whoever has it can be seen by the other side until then), `Bodies` (sitting), `Score`, `Night`.
+- **Paint of all machines** on this map is new and weathered.
+- **Backup:** `ServerStorage.Backup_2026-12-25_Truck`.
+
+**Tested in play, on one PC, with bots:** three rounds won, one lost against a hunting Bigfoot, one as him. No script errors. Numbers and what is untested: `method/builds/bigfoot.md`.

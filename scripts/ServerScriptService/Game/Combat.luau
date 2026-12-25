@@ -216,7 +216,7 @@ function Abilities.Bigfoot(c)
 		end
 		Effect:FireAllClients("Slam", c.root.Position)
 		for _, s in Actors.survivors() do
-			if (s.root.Position - c.root.Position).Magnitude < 42 then
+			if (s.root.Position - c.root.Position).Magnitude < 32 then
 				s.slowUntil = os.clock() + 3.5
 			end
 		end

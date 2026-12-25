@@ -1,4 +1,5 @@
 -- Turns key presses into requests. The server decides what really happens.
+local CollectionService = game:GetService("CollectionService")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
@@ -71,6 +72,15 @@ function Controls.step()
 		sprinting = false
 	elseif sprinting and not Inputs.Survivor.Sprint:GetState() then
 		sprint(false)
+	end
+
+	-- A place that needs something shows itself only to whoever carries it.
+	local carrying = playing and role == "Survivor" and View.char():GetAttribute("Carrying") or nil
+	for _, prompt in CollectionService:GetTagged("Needs") do
+		local on = carrying == prompt:GetAttribute("Needs")
+		if prompt.Enabled ~= on then
+			prompt.Enabled = on
+		end
 	end
 
 	-- Quitting by resetting would spoil the night for everyone else.

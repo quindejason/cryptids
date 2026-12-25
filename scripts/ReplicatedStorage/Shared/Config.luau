@@ -111,10 +111,11 @@ Config.Cryptids = {
 		Reach = 9.6,
 		Wide = 2.2,
 		Camera = { Back = 15, Up = 2.2 },
-		Ability = { Name = "Ground slam", Cooldown = 20, Tip = "Slow everyone near you" },
-		Sense = "You can hear anyone who runs, and any engine.",
-		Case = "A landslide has cut the camp off from the world.",
-		Win = "The road opened at dawn. Nobody ever went back for the tools.",
+		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Slow everyone near you" },
+		Winded = { After = 9, Speed = 13, Seconds = 4, Near = 60, Kill = 8 }, -- after so many seconds of chasing somebody nearer than Near he has to slow down, and for Kill seconds after a kill
+		Sense = "You hear anyone who runs, and any engine. A long chase leaves you out of breath.",
+		Case = "The road is buried and the radio is dead. One truck still stands in the yard.",
+		Win = "They drove out by the old road. Nobody ever went back for the tools.",
 		Lose = "The road crew found the camp empty in the spring.",
 		Film = 67.6, -- Cinema/Films/Bigfoot
 		Call = "BigfootBeat", -- what you hear when the roll lands on it. Without it: its roar

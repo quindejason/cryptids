@@ -1,4 +1,4 @@
--- What only the cryptid can see. Each one hunts in its own way.
+-- What only the cryptid can see. Each one hunts in its own way. And what a light in the yard shows the survivors.
 local CollectionService = game:GetService("CollectionService")
 local TweenService = game:GetService("TweenService")
 local View = require(script.Parent.View)
@@ -104,6 +104,16 @@ function Senses.step()
 	local on = View.phase() == "Hunt" and View.role() == "Cryptid" and View.alive()
 	if on and Hunt[id] then
 		Hunt[id](used)
+	end
+	-- Whoever has been caught by a light, or by counting, can be seen by the other side for a moment (SeenUntil, set by the server).
+	local role = View.role()
+	if View.playing() and role then
+		for _, a in View.actors(role == "Survivor" and "Cryptid" or "Survivor") do
+			if (a:GetAttribute("SeenUntil") or 0) > workspace:GetServerTimeNow() and a:GetAttribute("Alive") then
+				glow(a, Color3.fromRGB(255, 96, 60), 0.6)
+				used[a] = true
+			end
+		end
 	end
 	for target, h in glows do
 		if not used[target] then

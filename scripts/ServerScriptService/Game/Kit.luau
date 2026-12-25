@@ -70,7 +70,8 @@ function Kit:everyTick(fn)
 end
 
 -- o = { action, object, hold, range, role, can(actor), why, done(actor), pose (held while
--- the button is down, see Shared/Moves), begin(actor) }
+-- the button is down, see Shared/Moves), begin(actor), needs (the thing you must carry: without
+-- it in your hands you don't see the prompt at all) }
 function Kit:task(part, o)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = o.action
@@ -80,6 +81,10 @@ function Kit:task(part, o)
 	prompt.RequiresLineOfSight = false
 	prompt.Style = Enum.ProximityPromptStyle.Custom
 	prompt:SetAttribute("ForRole", o.role or "Survivor")
+	if o.needs then
+		prompt:SetAttribute("Needs", o.needs)
+		CollectionService:AddTag(prompt, "Needs") -- Client/Controls
+	end
 	prompt.Parent = part
 
 	local t = { part = part, prompt = prompt, o = o, active = true }
@@ -247,6 +252,7 @@ local M, S = Enum.Material, Enum.PartType
 local rgb = Color3.fromRGB
 -- Things to carry. Modelled ones name a prop in ArtKit, its longest side in
 -- studs, and the turn that lays that side along X. A flare is built from parts.
+-- piece = one of CinemaKit instead, s = how big, lie = the turn it has on the ground, tint.
 local turn = CFrame.Angles(0, math.pi / 2, 0)
 local Items = {
 	["Windmill part"] = { prop = "ItemWindmill", long = 2.3, turn = CFrame.Angles(-1.45, 0, 0) },
@@ -255,6 +261,13 @@ local Items = {
 	["Oil can"] = { prop = "ItemOilCan", long = 2.1, turn = CFrame.identity },
 	Firewood = { prop = "ItemFirewood", long = 2.7, turn = turn },
 	["Signal part"] = { prop = "ItemSignal", long = 1.9, turn = CFrame.identity },
+	Battery = { piece = "ForkTruckBattery", s = 1 },
+	Wheel = { piece = "ForkCrewWheel", s = 0.74, lie = CFrame.Angles(0, 0, math.pi / 2) },
+	["Gas can"] = { piece = "ForkGasCan", s = 1, tint = rgb(255, 92, 70) },
+	["Fan belt"] = { piece = "ForkFanBelt", s = 0.9, lie = CFrame.Angles(math.pi / 2, 0, 0) },
+	Radiator = { piece = "ForkTruckRadiator", s = 0.72 },
+	["Spark plugs"] = { piece = "ForkSparkPlugs", s = 1.05 },
+	Headlight = { piece = "ForkHeadLamp", s = 1, lie = CFrame.Angles(math.pi / 2, 0, 0) },
 	Bone = { -- the one in El Silbon's film, along X, with the rings that say which note it is
 		{ S.Cylinder, Vector3.new(1.5, 0.19, 0.19), CFrame.new(), rgb(150, 132, 98), M.Slate },
 		{ S.Ball, Vector3.one * 0.34, CFrame.new(0.76, 0, 0.1), rgb(150, 132, 98), M.Slate },
@@ -276,7 +289,8 @@ local Items = {
 local Noises = {
 	["Windmill part"] = { "GateSqueal", "Clank" }, Fuse = { "Pickup", "FuseFit" }, ["Fuel can"] = { "Pickup", "Pour" }, ["Oil can"] = { "Pickup", "Pour" },
 	Firewood = { "Pickup", "LogDrop" }, ["Signal part"] = { "Pickup", "Clank" }, Flare = { "Pickup", "Pickup" },
-	Bone = { "Pickup", "Bones" },
+	Bone = { "Pickup", "Bones" }, Battery = { "Pickup", "Clank" }, Wheel = { "LogDrop", "Ratchet" }, ["Gas can"] = { "Pickup", "Pour" }, ["Fan belt"] = { "Pickup", "Ratchet" },
+	Radiator = { "Clank", "Clank" }, ["Spark plugs"] = { "Pickup", "Ratchet" }, Headlight = { "Pickup", "FuseFit" },
 }
 
 local function itemModel(name, anchored)
@@ -294,6 +308,14 @@ local function itemModel(name, anchored)
 		local at = prop:GetPivot() * CFrame.new(0, size.Y / 2, 0)
 		p.Size *= o.long / math.max(size.X, size.Y, size.Z)
 		p.CFrame = o.turn * at.Rotation:Inverse() * p.CFrame.Rotation
+		table.insert(pieces, p)
+	elseif o.piece then
+		local p = ServerStorage.CinemaKit[o.piece].Solid:Clone()
+		p.Size *= o.s
+		p.CFrame = CFrame.identity
+		if o.tint then
+			p:FindFirstChildOfClass("SurfaceAppearance").Color = o.tint
+		end
 		table.insert(pieces, p)
 	else
 		for _, d in o do
@@ -323,6 +345,7 @@ function Kit:carry(actor, name)
 	weld.Part0, weld.Part1 = actor.root, model.PrimaryPart
 	weld.C0 = CFrame.new(0, -0.1, -1.3) * CFrame.Angles(0, math.pi / 2, 0)
 	weld.Parent = model.PrimaryPart
+	model:PivotTo(actor.root.CFrame * weld.C0) -- before it goes into the world, or its pieces stay behind
 	model.Parent = actor.char
 	actor.carried = model
 end
@@ -350,7 +373,14 @@ end
 
 function Kit:item(name, cf)
 	local model = itemModel(name, true)
-	model:PivotTo(cf * CFrame.new(0, model:GetExtentsSize().Y / 2, 0) * CFrame.Angles(0, self.rng:NextNumber(0, 6), 0))
+	local lie = Items[name].lie or CFrame.identity
+	model:PivotTo(lie)
+	local low = 0
+	for _, p in model:GetChildren() do
+		local s, r = p.Size / 2, p.CFrame
+		low = math.max(low, math.abs(r.XVector.Y) * s.X + math.abs(r.YVector.Y) * s.Y + math.abs(r.ZVector.Y) * s.Z)
+	end
+	model:PivotTo(cf * CFrame.new(0, low, 0) * CFrame.Angles(0, self.rng:NextNumber(0, 6), 0) * lie)
 	model.Parent = self.map
 	CollectionService:AddTag(model.PrimaryPart, "Item")
 	local t

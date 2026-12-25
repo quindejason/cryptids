@@ -1,65 +1,326 @@
--- Northern California, 1958: mend the radio, then clear the landslide.
--- The loader is loud, and Bigfoot hunts by sound.
+--[[ Widow Fork, California, 1958: one crew truck still stands in the yard, with its hood open. Find its parts, fill the tank, start it, get in, and drive.
+     (Brady: "its cooler if you have to find parts to repair the truck or something to escape, and once you find all the parts and the gas and repair the car
+     and get in, u win". "if u have 4 players u only need like 6 parts for the car, and if u have 8 u need 12".)
+     It never needs the monster, and he can't win by waiting: there are more parts than are needed, no two of a kind lie close together, and the floodlights
+     over the truck blind him when he stays in the yard. The truck itself is Client/Truck and CinemaBuilders/Bigfoot. ]]
+local Scenarios = script.Parent
+local Actors = require(Scenarios.Parent.Actors)
+local Combat = require(Scenarios.Parent.Combat)
+local Truck = require(game:GetService("ReplicatedStorage").Client.Truck)
+local State = game:GetService("ReplicatedStorage").State
+
+-- What is missing, the most important first. A small group only looks for the first few, and the rest is on the truck already.
+local PARTS = { "Battery", "Wheel", "Gas can", "Fan belt", "Wheel", "Gas can", "Radiator", "Spark plugs", "Wheel", "Gas can", "Wheel", "Gas can", "Headlight", "Headlight", "Gas can" }
+local DOES = { -- what you do with it, how long that takes, and how the list at the top of the screen calls it
+	Battery = { "Connect the battery", 2, "battery", "batteries" }, Wheel = { "Bolt on the wheel", 2.6, "wheel", "wheels" }, ["Gas can"] = { "Pour in the gas", 2.6, "gas can", "gas cans" },
+	["Fan belt"] = { "Fit the fan belt", 2, "fan belt", "fan belts" }, Radiator = { "Set in the radiator", 2.4, "radiator", "radiators" },
+	["Spark plugs"] = { "Screw in the spark plugs", 2.4, "spark plugs", "spark plugs" }, Headlight = { "Fit the headlight", 1.8, "headlight", "headlights" },
+}
+local AWAY = 60 -- no part lies closer to the truck than this
+local START, WAITS, ROLLS = 5, 40, 9 -- to start it, how long it waits once somebody is in, and how long everybody watches it drive
+local LAST, FAR = 2, 110 -- when so few are missing everybody sees where they lie, and there is always one more than needed, this far from him
+local NEAR, PATIENCE, BLIND, SEEN, REST = 45, 8, 2.5, 5, 15 -- the floodlights
+
 return function(kit)
-	local props, points = kit.props, kit.points
+	local truck = kit.props.CrewTruck
+	local middle = truck:GetPivot().Position
+	local spots = { Start = truck.StartSpot, Tail = truck.TailSpot, Left = truck.LeftSpot, Right = truck.RightSpot }
+	local need = math.clamp(math.round(1.5 * (kit.n + 1)), 3, #PARTS)
 
-	local need = math.clamp(math.ceil(kit.n / 2) + 1, 2, 6)
-	kit:objective(1, "Find fuel cans and fill the loader", need)
-	kit:scatter("Fuel can", need + 1, points.Items)
-	kit:deliver(props.LoaderTank, "Fuel can", need, "Pour in fuel")
-
-	kit:objective(2, "Fix the cable boxes for the radio mast", 100)
-	kit:jobs(props.CableBoxes:GetChildren(), { action = "Splice", object = "Cable box", seconds = 9, sound = "WorkSpark" })
-	kit:objective(2, "Call for help on the camp radio", 100)
-	kit:jobs({ props.RadioSet }, { action = "Call", object = "Camp radio", seconds = 12, sound = "RadioVoices" })
-	kit:announce("Help is waiting past the landslide. Clear the road.")
-
-	-- The engine only runs for a while, so somebody has to stay close to it.
-	kit:objective(3, "Keep the loader running until the road is clear", 100)
-	local logs = props.Landslide:GetChildren()
-	kit.rng:Shuffle(logs)
-	local total, elapsed, runUntil, live = 60, 0, 0, true
-	local cleared = 0
-	local engine = props.LoaderTank
-	kit:noise(engine, false)
-	local clear = kit:marker(engine, "Loader")
-	local starter = kit:task(engine, {
-		action = "Start engine", object = "Loader", hold = 1.6, why = "It is already running",
-		can = function()
-			return os.clock() > runUntil - 3
-		end,
-		done = function()
-			runUntil = os.clock() + 15
-			kit:sound("Winch", engine, 1, 160)
-		end,
-	})
+	---------------------------------------------------------------- the floodlights
+	local near, rest, over = 0, 0, false
 	kit:everyTick(function(dt)
-		if not live then
+		local c, now = Actors.cryptid(), os.clock()
+		if over or not (c and c.alive and Combat.live) then
 			return
 		end
-		local on = os.clock() < runUntil
-		if engine:GetAttribute("On") ~= on then
-			engine:SetAttribute("On", on)
-			kit.map:SetAttribute("MachineOn", on)
-			if not on and elapsed < total then
-				kit:announce("The loader has stalled.")
+		local close = ((c.root.Position - middle) * Vector3.new(1, 0, 1)).Magnitude < NEAR
+		if now < rest then
+			near = 0
+		elseif not c.killing and now >= c.stunnedUntil then
+			local before = near
+			near = close and near + dt or math.max(0, near - 2 * dt)
+			if before < 4 and near >= 4 then
+				kit:hint(c, "The floodlights are finding you. Get out of the yard")
+				kit:sound("Breaker", truck.PrimaryPart, 0.8, 120)
 			end
 		end
-		if on then
-			elapsed += dt
-			kit:progress(100 * math.min(1, elapsed / total))
-			while cleared < #logs and elapsed / total >= (cleared + 1) / #logs do
-				cleared += 1
-				logs[cleared]:Destroy()
-			end
+		local watch = near >= 4 or now < c.stunnedUntil and close
+		if (truck:GetAttribute("Watch") == true) ~= watch then
+			truck:SetAttribute("Watch", watch)
+		end
+		if near >= PATIENCE then
+			near, rest = 0, now + REST
+			c.stunnedUntil = now + BLIND
+			c.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + SEEN) -- Client/Senses
+			kit:hint(c, "The floodlights blind you")
+			kit:announce("The floodlights have caught him")
+			kit:sound("Static", truck.PrimaryPart, 1, 150)
 		end
 	end)
-	while elapsed < total do
+
+	---------------------------------------------------------------- 1. find the parts
+	local want = {}
+	for i = 1, need do
+		want[PARTS[i]] = (want[PARTS[i]] or 0) + 1
+	end
+	local places = {} -- kind -> the places on the truck that are still empty
+	for _, d in truck:GetChildren() do
+		if d.Name == "Fit" then
+			local kind = d:GetAttribute("Kind")
+			places[kind] = places[kind] or {}
+			table.insert(places[kind], d)
+		end
+	end
+	for kind, list in places do
+		table.sort(list, function(a, b)
+			return a:GetAttribute("Order") < b:GetAttribute("Order")
+		end)
+		while #list > (want[kind] or 0) do
+			table.remove(list):SetAttribute("On", true)
+		end
+	end
+
+	local function tell() -- what is still missing, for the top of the screen
+		local out, seen = {}, {}
+		for _, kind in PARTS do
+			local n = want[kind] or 0
+			if n > 0 and not seen[kind] then
+				seen[kind] = true
+				table.insert(out, n == 1 and DOES[kind][3] or n .. " " .. DOES[kind][4])
+			end
+		end
+		State:SetAttribute("Missing", #out > 0 and "Still missing: " .. table.concat(out, ", ") or "")
+	end
+
+	-- where they lie: far from the truck, and far from the others of their kind
+	local free, used = {}, {}
+	for _, p in kit.points.Items:GetChildren() do
+		if ((p.Position - middle) * Vector3.new(1, 0, 1)).Magnitude > AWAY then
+			table.insert(free, p)
+		end
+	end
+	local function put(kind)
+		used[kind] = used[kind] or {}
+		local best, score
+		for _ = 1, 5 do
+			local i = kit.rng:NextInteger(1, #free)
+			local s = 1e4
+			for _, q in used[kind] do
+				s = math.min(s, (free[i].Position - q).Magnitude)
+			end
+			if not best or s > score then
+				best, score = i, s
+			end
+		end
+		local p = table.remove(free, best)
+		table.insert(used[kind], p.Position)
+		kit:item(kind, p.CFrame)
+	end
+	local list = {}
+	for i = 1, need do
+		table.insert(list, PARTS[i])
+	end
+	local spare, kinds = math.max(2, math.ceil(need / 3)), {}
+	for kind in want do
+		table.insert(kinds, kind)
+	end
+	kit.rng:Shuffle(kinds)
+	for i = 1, spare do
+		table.insert(list, kinds[(i - 1) % #kinds + 1])
+	end
+	for _, kind in list do
+		if #free > 0 then
+			put(kind)
+		end
+	end
+
+	kit:objective(1, "Find the parts and fix the truck", need)
+	tell()
+	local clear = kit:marker(truck.HoodSpot, "Crew truck")
+	local got, jobs = 0, {}
+	local function enough(kind) -- nobody should still look for one, or carry it
+		for _, t in jobs[kind] do
+			t.remove()
+		end
+		for _, a in Actors.survivors() do
+			if a.carrying == kind then
+				kit:letGo(a, true)
+				kit:hint(a, "The truck has enough of those")
+			end
+		end
+		for i = #kit.tasks, 1, -1 do
+			local t = kit.tasks[i]
+			if t.item == kind then
+				t.remove()
+				t.part:FindFirstAncestorOfClass("Model"):Destroy()
+			end
+		end
+	end
+	for kind, n in want do
+		jobs[kind] = {}
+		local all = places[kind]
+		if kind == "Gas can" then
+			all[1]:SetAttribute("Next", true)
+		end
+		for i = 1, kind == "Gas can" and 1 or n do -- every can goes into the same tank
+			local at = all[i]
+			local t
+			t = kit:task(at, {
+				action = DOES[kind][1], object = "Crew truck", hold = DOES[kind][2], range = 9, needs = kind,
+				can = function(a)
+					return a.carrying == kind
+				end,
+				done = function(a)
+					kit:letGo(a, true)
+					if kind ~= "Gas can" then
+						at:SetAttribute("On", true)
+						t.remove()
+					end
+					got += 1
+					want[kind] -= 1
+					kit:progress(got)
+					tell()
+					if want[kind] == 0 then
+						enough(kind)
+					end
+					if got == math.ceil(need / 2) then
+						kit:announce("Half of it is done")
+					end
+				end,
+			})
+			table.insert(jobs[kind], t)
+		end
+	end
+	-- The last parts must not become a long walk in the dark, and he must not be able to sit on them.
+	local function last()
+		local lie = {}
+		for _, t in kit.tasks do
+			if t.item and (want[t.item] or 0) > 0 then
+				lie[t.item] = (lie[t.item] or 0) + 1
+				if not t.part:GetAttribute("Label") then
+					kit:marker(t.part, t.item)
+				end
+			end
+		end
+		local c = Actors.cryptid()
+		for kind, n in want do
+			if n > 0 and (lie[kind] or 0) <= n and #free > 0 then
+				local from = c and c.root.Position or middle
+				for i = 1, #free do
+					if (free[i].Position - from).Magnitude > FAR then
+						kit:item(kind, table.remove(free, i).CFrame)
+						break
+					end
+				end
+			end
+		end
+	end
+	local told = false
+	while got < need do
+		if need - got <= LAST then
+			if not told then
+				told = true
+				kit:announce("The last parts are marked")
+			end
+			last()
+		end
+		task.wait(0.25)
+	end
+	State:SetAttribute("Missing", "")
+
+	---------------------------------------------------------------- 2. start it
+	truck:SetAttribute("Shut", true)
+	kit:sound("Slam", truck.HoodSpot, 0.8, 130)
+	kit:announce("That's all of it. Start the engine")
+	kit:objective(2, "Start the truck. He will hear it", 100)
+	kit:noise(spots.Start, false)
+	local starter = kit:station(spots.Start, {
+		action = "Start the engine", object = "Crew truck", seconds = START, sound = "Winch", range = 10,
+		onProgress = function(f)
+			kit:progress(100 * f)
+			spots.Start:SetAttribute("On", true)
+		end,
+	})
+	while not starter.complete do
 		task.wait(0.1)
 	end
-	live = false
-	engine:SetAttribute("On", false)
-	kit.map:SetAttribute("MachineOn", false)
-	starter.remove()
+	truck:SetAttribute("Running", true)
+	kit:sound("Collapse", truck.HoodSpot, 0.25, 160, 1.4)
+
+	---------------------------------------------------------------- 3. get in
+	kit:announce("It runs! Everybody in")
+	kit:objective(3, "Get in the truck", #Actors.survivors())
+	local aboard, leaves, boards = 0, nil, {}
+	kit.safe = function(p) -- bots leave the people in it alone
+		local q = truck:GetPivot():PointToObjectSpace(p)
+		return math.abs(q.X) < 4.2 and math.abs(q.Z) < 13.5 and q.Y > 3
+	end
+	local function getIn(a)
+		aboard += 1
+		a.aboard, a.frozen = true, true
+		kit:letGo(a, true)
+		a.root.Anchored = true
+		a.seat = aboard == 1 and 1 or math.min(aboard, #Truck.Seats)
+		a.char:SetAttribute("Seat", a.seat)
+		a.char:SetAttribute("LightOn", false)
+		a.char:PivotTo(truck:GetPivot() * Truck.Seats[a.seat])
+		kit:sound("StepWood", a.root, 1, 60)
+		kit:progress(aboard)
+		if aboard == 1 and #Actors.survivors() > 1 then
+			kit:announce("The truck leaves in " .. WAITS .. " seconds")
+		end
+		leaves = leaves or os.clock() + WAITS
+	end
+	for _, spot in { spots.Tail, spots.Left, spots.Right } do
+		table.insert(boards, kit:task(spot, { action = "Get in", object = "Crew truck", hold = 0.5, range = 10, done = getIn }))
+	end
+	while true do
+		task.wait(0.1)
+		local out = 0
+		for _, s in Actors.survivors() do
+			out += s.aboard and 0 or 1
+		end
+		if aboard > 0 and (out == 0 or os.clock() > leaves) then
+			break
+		end
+	end
+
+	---------------------------------------------------------------- and away
+	over = true
 	clear()
+	truck:SetAttribute("Watch", false)
+	for _, t in boards do
+		t.remove()
+	end
+	for _, d in truck:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.CanCollide = false
+		end
+	end
+	if kit.props:FindFirstChild("Chocks") then
+		kit.props.Chocks:Destroy()
+	end
+	State:SetAttribute("Objective", "Hold on")
+	local set = workspace:GetServerTimeNow()
+	truck:SetAttribute("Drives", set)
+	task.delay(2.4, function() -- he has lost them, and he knows it
+		local c = Actors.cryptid()
+		if c and c.alive then
+			c.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + ROLLS)
+			kit:sound("BigfootRoar", c.root, 1.7, 320)
+		end
+	end)
+	task.spawn(function() -- where they really are, for everything that asks the server
+		while truck.Parent and truck:IsDescendantOf(workspace) do
+			local cf = Truck.at(truck, workspace:GetServerTimeNow() - set)
+			for _, s in Actors.survivors() do
+				if s.seat then
+					s.char:PivotTo(cf * Truck.Seats[s.seat])
+				end
+			end
+			task.wait(0.2)
+		end
+	end)
+	task.wait(ROLLS)
 end

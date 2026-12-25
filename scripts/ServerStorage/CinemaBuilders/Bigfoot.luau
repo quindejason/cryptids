@@ -4,9 +4,9 @@
      logs are pulled in is in the west, the old forest and his den are in the north.
 
      For Game/Scenarios/Bigfoot, in Props:
-       LoaderTank       the tank of the loader. MachineSmoke is the smoke of its engine.  LoaderBoom turns round its pivot
-       CableBoxes       three boxes on poles.  RadioSet  the radio in the office
-       Landslide        what lies on the road. Every child is one piece; when it goes, the pieces that are left stay where they are
+       CrewTruck        the way out: a model with places for its parts, see Client/Truck.  Chocks  what holds it up without wheels
+       YardLight        four floodlights on two masts. Each one looks along its -Z and turns round its pivot
+     For the opening film, which borrows them: LoaderTank, LoaderBoom, MachineSmoke, CableBoxes, RadioSet, and the Landslide that buried the new road
      More, for whoever builds on it (nothing here does anything yet):
        EmptyCan         a fuel can beside the loader, for looks
        Lure1..6         things that make a noise when somebody uses them. Kind = Iron (the cook's triangle), Whistle, Horn, Saw, Gramophone, Alarm
@@ -16,7 +16,10 @@
                         Bridge, Latrine, Tank, Shed, Slash, Tower, Sled, Rocks, Loader. Out = the CFrame to step out to. Doors are inside, with the CFrames Shut and Open
      Lamps that code may switch: every "Flame" part has its light inside. ]]
 local K = require(script.Parent.MapKit)
-local Notes = require(script.Parent.ForkKitNotes)
+local Notes = table.clone(require(script.Parent.ForkKitNotes))
+for name, list in require(script.Parent.ForkKitCNotes) do
+	Notes[name] = list
+end
 local V3, CF, rgb, deg, dark, ease = Vector3.new, CFrame.new, Color3.fromRGB, K.deg, K.dark, K.ease
 local M = Enum.Material
 
@@ -29,19 +32,20 @@ local WATER, ROAD = -3.2, 2.4
 
 return function(centre)
 	local b = K.new("Bigfoot", centre or V3(), 1958)
-	b.Half, b.Edge, b.Rows, b.Skin = 320, 262, 19, 5
+	b.Half, b.Edge, b.Rows, b.Skin = 400, 345, 19, 5
 
 	---------------------------------------------------------------- the ground
 	-- where a house stands: name, x, z, yaw, the height of its floor, half its width and depth
 	local COOK, OFFICE, SAWS, FUEL = { "Cookhouse", 72, 60, 180, 4.6, 24, 12 }, { "Office", 134, 72, 180, 4.6, 13, 9 }, { "SawShop", 18, 58, 180, 3.4, 13, 11 }, { "FuelShed", 178, 88, 180, 3, 11, 6 }
 	local BUNK1, BUNK2, BOSS = { "Bunkhouse", 26, 144, 0, 4, 22, 10 }, { "Bunkhouse", 90, 152, 0, 4.4, 22, 10 }, { "Shack", 148, 148, 0, 4.4, 9, 7.5 }
+	local HUT, POWDER, OLD = { "Shack", -88, 300, -80, 8, 9, 7.5 }, { "FuelShed", 284, 284, -30, 9, 11, 6 }, { "Bunkhouse", -312, 6, 90, 11.6, 22, 10 } -- the outer ring: a fishing hut, the powder, the first camp
 	local CABIN, TOWER = { "Shack", -198, -146, -70, 15.6, 9, 7.5 }, { "Lookout", 190, -152, 0, 25, 14, 14 }
-	local SOUTH = { { -34, -8 }, { -44, 40 }, { -58, 84 }, { -52, 140 }, { -40, 200 }, { -46, 340 } }
-	local WEST = { { -34, -8 }, { -70, -60 }, { -92, -120 }, { -128, -180 }, { -150, -340 } }
-	local EAST = { { -34, -8 }, { 10, -50 }, { 54, -96 }, { 78, -160 }, { 112, -220 }, { 130, -340 } }
+	local SOUTH = { { -34, -8 }, { -44, 40 }, { -58, 84 }, { -52, 140 }, { -40, 200 }, { -46, 340 }, { -40, 440 } }
+	local WEST = { { -34, -8 }, { -70, -60 }, { -92, -120 }, { -128, -180 }, { -150, -340 }, { -158, -440 } }
+	local EAST = { { -34, -8 }, { 10, -50 }, { 54, -96 }, { 78, -160 }, { 112, -220 }, { 130, -340 }, { 140, -440 } }
 	-- the ways: from, to, and half their width
 	local WAYS = {
-		{ 340, 118, 216, 118, 9 }, { 216, 118, 150, 114, 9 }, { 150, 114, 60, 106, 8.5 }, { 60, 106, -12, 92, 8 }, { -12, 92, -106, 80, 8 }, { -106, 80, -170, 66, 8.5 }, { -170, 66, -236, 84, 8 }, { -236, 84, -340, 92, 8 }, -- the road
+		{ 440, 118, 216, 118, 9 }, { 216, 118, 150, 114, 9 }, { 150, 114, 60, 106, 8.5 }, { 60, 106, -12, 92, 8 }, { -12, 92, -106, 80, 8 }, { -106, 80, -170, 66, 8.5 }, { -170, 66, -236, 84, 8 }, { -236, 84, -440, 96, 8 }, -- the road
 		{ 40, 98, 40, 40, 4 }, { 40, 40, 112, 38, 4 }, { 112, 38, 112, 100, 4 }, { 112, 38, 150, 6, 4 }, { 150, 6, 172, -50, 4 }, { 172, -50, 150, -100, 4 }, { 150, -100, 190, -124, 4 }, -- behind the cookhouse, and up to the lookout
 		{ 172, -152, 122, -196, 4 }, { 122, -196, 40, -208, 4 }, { 40, -208, -16, -206, 4 }, { -16, -206, -76, -212, 4 }, { -76, -212, -150, -198, 4 }, { -150, -198, -186, -164, 4 }, -- over the top, past his den
 		{ -184, -138, -204, -64, 4 }, { -204, -64, -170, -6, 5 }, { -170, -6, -160, 40, 7 }, { -160, 40, -150, 70, 7 }, -- down to the landing
@@ -49,6 +53,11 @@ return function(centre)
 		{ -170, -6, -112, -34, 4 }, { -112, -34, -70, -60, 4 }, { -70, -60, -22, -76, 4 },
 		{ -20, 98, -16, 150, 4 }, { -16, 150, -8, 192, 4 }, { -8, 192, 50, 216, 4 }, { 50, 216, 128, 210, 4 }, { 128, 210, 184, 172, 4 }, { 184, 172, 172, 122, 4 }, { 120, 116, 120, 208, 3.5 }, -- the south
 		{ -8, 192, -82, 190, 4 }, { -82, 190, -140, 166, 4 }, { -140, 166, -124, 86, 4 }, { -140, 166, -206, 178, 4 }, { -206, 178, -228, 90, 4 },
+		-- the ring round all of it, and what joins it to the middle
+		{ 184, 172, 262, 176, 4 }, { 262, 176, 300, 118, 4 }, { 300, 118, 306, 30, 4 }, { 306, 30, 296, -56, 5 }, { 296, -56, 230, -40, 4 }, { 230, -40, 172, -50, 4 }, { 296, -56, 306, -160, 4 }, { 306, -160, 262, -258, 4 }, { 206, -166, 262, -258, 4 },
+		{ 262, -258, 190, -300, 4 }, { 190, -300, 40, -306, 4 }, { 190, -300, 122, -196, 4 }, { 40, -306, 40, -208, 4 }, { 40, -306, -120, -302, 4 }, { -120, -302, -204, -296, 4 }, { -204, -296, -290, -256, 4 }, { -290, -256, -186, -164, 4 },
+		{ -290, -256, -306, -130, 4 }, { -306, -130, -286, -30, 4 }, { -286, -30, -204, -64, 4 }, { -286, -30, -290, 88, 4 }, { -290, 88, -300, 190, 4 }, { -300, 190, -252, 286, 4 }, { -206, 178, -252, 286, 4 }, { -252, 286, -108, 300, 4 },
+		{ -82, 190, -108, 300, 4 }, { -108, 300, 60, 306, 4 }, { 60, 306, 50, 216, 4 }, { 60, 306, 180, 296, 4 }, { 180, 296, 268, 268, 4 }, { 268, 268, 184, 172, 4 }, { 268, 268, 262, 176, 4 },
 	}
 	local function way(x, z, first, last)
 		local best = 1e9
@@ -68,7 +77,7 @@ return function(centre)
 	local function creek(x, z)
 		return math.min(along(SOUTH, x, z), along(WEST, x, z) + 2, along(EAST, x, z) + 2)
 	end
-	local EVERY = { COOK, OFFICE, SAWS, FUEL, BUNK1, BUNK2, BOSS, CABIN, TOWER }
+	local EVERY = { COOK, OFFICE, SAWS, FUEL, BUNK1, BUNK2, BOSS, CABIN, TOWER, HUT, POWDER, OLD }
 	local function half(h, less) -- half the box of ground under a turned house
 		local a = math.rad(h[4])
 		local c, s = math.abs(math.cos(a)), math.abs(math.sin(a))
@@ -84,6 +93,8 @@ return function(centre)
 	table.insert(pads, { 72, 122, 14, 8, 3 }) -- the yard
 	table.insert(pads, { -16, -226, 12, 12, 16 }) -- the den
 	table.insert(pads, { -178, 190, 14, 10, 7 }) -- the surveyors
+	table.insert(pads, { 292, -60, 30, 24, 13 }) -- the second landing
+	table.insert(pads, { 66, 310, 24, 14, 8.6 }) -- the fire crew
 	local function height(x, z)
 		local y = 3.4 + 15 * ease(-10, -230, z) + 5 * ease(140, 250, z) + 8 * ease(150, 262, math.abs(x)) * ease(110, 40, z)
 		y += 12 * ease(74, 12, math.sqrt((x - 190) ^ 2 + (z + 152) ^ 2)) -- the hill with the tower
@@ -103,7 +114,7 @@ return function(centre)
 			y += (ROAD - y) * ease(10, 1.5, r)
 		end
 		local edge = math.max(math.abs(x), math.abs(z)) + math.noise(x / 24, z / 24, 1) * 9
-		y += 16 * ease(256, 304, edge) * ease(6, 20, r)
+		y += 16 * ease(338, 384, edge) * ease(6, 20, r)
 		-- the creek: level in the south, with stones and falls in the north
 		local s, n = along(SOUTH, x, z) + math.noise(x / 12, z / 12, 3) * 1.8, math.min(along(WEST, x, z), along(EAST, x, z)) + math.noise(x / 9, z / 9, 5) * 1.6
 		y += (-5.7 - y) * ease(15, 5, s)
@@ -124,7 +135,9 @@ return function(centre)
 			return M.Mud -- the scar
 		elseif way(x, z) + ragged < -0.4 then
 			return M.Ground
-		elseif K.toBox(x, z, -160, 10, 52, 44) + ragged < 4 then
+		elseif math.sqrt((x + 296) ^ 2 + (z + 270) ^ 2) + ragged * 3 < 58 then -- where it burnt
+			return math.noise(x / 9, z / 9, 6) > 0.05 and M.Basalt or M.Slate
+		elseif K.toBox(x, z, -160, 10, 52, 44) + ragged < 4 or K.toBox(x, z, 292, -60, 30, 24) + ragged < 4 then
 			return math.noise(x / 10, z / 10, 6) > -0.1 and M.Mud or M.Ground
 		end
 		local n = math.noise(x / 17, z / 17, 5)
@@ -558,6 +571,128 @@ return function(centre)
 		end
 	end)
 
+	---------------------------------------------------------------- the crew's truck: it stands on the road, by the fire, and it is the way out
+	b:group("CrewTruck", function()
+		local AXLE = 7.2 -- as in Client/Truck
+		local line = { { 110.4, 110.5 }, { 60, 106 }, { -12, 92 }, { -30, 89.7 }, { -57.5, 86.2 }, { -106, 80 }, { -170, 66 }, { -236, 84 }, { -390, 93.6 } }
+		local way, look = {}, RaycastParams.new()
+		look.FilterDescendantsInstances = { b.props }
+		for i = 1, #line - 1 do
+			local p, q = V3(line[i][1], 0, line[i][2]), V3(line[i + 1][1], 0, line[i + 1][2])
+			local n = math.max(1, math.round((q - p).Magnitude / 9))
+			for j = i == 1 and 0 or 1, n do
+				local u = p:Lerp(q, j / n)
+				local y = ROAD -- the bridge is a little higher than the road
+				if math.abs(u.X + 57.5) < 34 then
+					for side = -3, 3, 3 do
+						local hit = workspace:Raycast(b.centre + V3(u.X, ROAD + 5, u.Z + side), V3(0, -7, 0), look)
+						y = math.max(y, hit and hit.Position.Y - b.centre.Y or ROAD)
+					end
+				end
+				table.insert(way, b.centre + V3(u.X, y, u.Z))
+			end
+		end
+		local dir = (way[2] - way[1]).Unit
+		local home = CFrame.lookAt(way[1] + dir * 2 * AXLE, way[1] + dir * 20)
+		local truck = K.put("Model", { Name = "CrewTruck", ModelStreamingMode = Enum.ModelStreamingMode.Persistent }, b.props)
+		local core = K.put("Part", { Name = "Core", Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, Size = V3(8, 8, 24), CFrame = home * CF(0, 4, 0), PivotOffset = CF(0, -4, 0) }, truck)
+		truck.PrimaryPart = core
+		local text = {}
+		for _, p in way do
+			table.insert(text, ("%.2f,%.2f,%.2f"):format(p.X, p.Y, p.Z))
+		end
+		truck:SetAttribute("Way", table.concat(text, ";"))
+		local function mesh(name, cf, s)
+			local p = b:has("Fork" .. name).Solid:Clone()
+			local off = p:GetAttribute("At") * (s or 1)
+			p:SetAttribute("At", off)
+			p.Name, p.Size, p.CFrame, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Parent = name, p.Size * (s or 1), cf * CF(off), true, false, false, false, b.into
+			return p
+		end
+		local PAINT = rgb(198, 186, 172)
+		local function spot(name, x, y, z)
+			K.put("Part", { Name = name, Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, Size = ONE, CFrame = home * CF(x, y, z) }, truck)
+		end
+		into(truck, function()
+			local m = set("CrewTruck", home, { tint = PAINT })
+			for _, cf in m.tail do
+				local p = b:bit(V3(0.42, 0.42, 0.06), cf, rgb(190, 20, 12), M.Glass, { Name = "Taillight", CastShadow = false })
+				K.put("PointLight", { Color = rgb(255, 40, 20), Range = 13, Brightness = 1.4, Enabled = false }, p)
+			end
+			local hood = mesh("CrewHood", home * CF(0, 6.95, -3.15) * deg(68))
+			hood.Name = "Hood"
+			hood:FindFirstChildOfClass("SurfaceAppearance").Color = PAINT
+			local pipe = b:bit(ONE, home * CF(2.4, 1.4, 12.6), IRON, M.SmoothPlastic, { Transparency = 1, Name = "Exhaust", CastShadow = false })
+			K.put("ParticleEmitter", {
+				Enabled = false, Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(rgb(120, 122, 126)), LightInfluence = 1, Rate = 14, Lifetime = NumberRange.new(1.4, 2.6), Speed = NumberRange.new(3, 6), EmissionDirection = Enum.NormalId.Back,
+				Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 4) }), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(1, 1) }), SpreadAngle = Vector2.new(9, 9), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-30, 30),
+			}, pipe)
+		end)
+		-- where the parts go. The first of a kind is the first one that is missing
+		local meshes = 0
+		for _, f in {
+			{ "Battery", 1, "TruckBattery", -1.75, 4.35, -4.1 }, { "Fan belt", 1, "FanBelt", 0, 4.7, -8.0 }, { "Radiator", 1, "TruckRadiator", 0, 4.75, -8.75 }, { "Spark plugs", 1, "PlugRow", 0, 5.95, -5.7 },
+			{ "Wheel", 1, "CrewWheel", -3.15, 1.8, -7 }, { "Wheel", 2, "CrewWheel", -3.15, 1.8, 7.4 }, { "Wheel", 3, "CrewWheel", 3.15, 1.8, -7 }, { "Wheel", 4, "CrewWheel", 3.15, 1.8, 7.4 },
+			{ "Headlight", 1, "HeadLamp", -2.75, 5.55, -9.35 }, { "Headlight", 2, "HeadLamp", 2.75, 5.55, -9.35 },
+			{ "Gas can", 1, "GasCan", -4.5, 5.3, 1.2 }, { "Gas can", 2, nil, -4.5, 5.3, 1.2 }, { "Gas can", 3, nil, -4.5, 5.3, 1.2 }, { "Gas can", 4, nil, -4.5, 5.3, 1.2 }, { "Gas can", 5, nil, -4.5, 5.3, 1.2 },
+		} do
+			local at = home * CF(f[4], f[5], f[6])
+			local fit = K.put("Part", { Name = "Fit", Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, Size = ONE, CFrame = at }, truck)
+			fit:SetAttribute("Kind", f[1])
+			fit:SetAttribute("Order", f[2])
+			if f[3] then
+				meshes += 1
+				into(fit, function()
+					mesh(f[3], f[1] == "Gas can" and at * deg(0, 0, -100) or at).Transparency = 1
+					if f[1] == "Headlight" then
+						local glass = b:bit(V3(0.08, 0.92, 0.92), at * CF(0, 0, -0.1) * deg(0, 90), rgb(255, 236, 196), M.Glass, { Name = "Headlight", Shape = Enum.PartType.Cylinder, CastShadow = false, Transparency = 1 })
+						-- no shadows: the light sits inside its own shell. It points a little down, at the road
+						local out = K.put("Attachment", { CFrame = CF(0.1, 0, 0) * deg(0, 0, -2) }, glass)
+						K.put("SpotLight", { Face = Enum.NormalId.Right, Color = rgb(255, 214, 150), Range = 60, Brightness = 16, Angle = 84, Shadows = false, Enabled = false }, out)
+						K.put("Beam", { -- the light in the mist
+							Attachment0 = out, Attachment1 = K.put("Attachment", { CFrame = CF(26, -1.6, 0) }, glass), Width0 = 0.9, Width1 = 11, FaceCamera = true, Segments = 1, Color = ColorSequence.new(rgb(255, 220, 164)),
+							LightEmission = 1, LightInfluence = 0, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.86), NumberSequenceKeypoint.new(0.5, 0.95), NumberSequenceKeypoint.new(1, 1) }), Enabled = false,
+						}, glass)
+					end
+				end)
+			end
+		end
+		truck:SetAttribute("Fits", meshes)
+		spot("HoodSpot", 0, 6.4, -6.4)
+		spot("StartSpot", -3, 5.4, -1.4)
+		spot("TailSpot", 0, 4, 12.8)
+		spot("LeftSpot", -4, 4.6, 7)
+		spot("RightSpot", 4, 4.6, 7)
+		local chocks = K.put("Folder", { Name = "Chocks" }, b.props) -- on blocks, until it has its wheels
+		into(chocks, function()
+			for _, z in { -7, 7.4 } do
+				for x = -2.2, 2.2, 4.4 do
+					has("Boards", home * CF(x, -0.1, z) * deg(0, x * 3), V3(0.15, 0.27, 0.34), { tint = rgb(130, 118, 108) }) -- a crib of short planks
+				end
+			end
+		end)
+		for x = 82, 112, 6 do
+			b:clear(x, 109, 9)
+		end
+		-- the floodlights: they shine on the truck, and they are what he can't stand
+		for i, t in { { 106, 91 }, { 128, 121 } } do
+			local foot = b:at(t[1], t[2])
+			local over = CFrame.lookAt(foot.Position, V3(home.X, foot.Y, home.Z))
+			b:clear(t[1], t[2], 6)
+			set("YardMast", over)
+			for x = -1.9, 1.9, 3.8 do
+				local lamp = over * CF(x, 17.3, 0)
+				local cf = CFrame.lookAt(lamp.Position, (home * CF(0, 3, x < 0 and -7 or 5)).Position)
+				local p = b:prop("YardLight", ONE, cf, WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false })
+				into(p, function()
+					mesh("YardLamp", cf)
+					b:bit(V3(0.1, 2.1, 2.1), cf * CF(0, 0, -0.76) * deg(0, 90), rgb(255, 226, 176), M.Neon, { Name = "Lens", Shape = Enum.PartType.Cylinder, CastShadow = false })
+				end)
+				K.put("SpotLight", { Face = Enum.NormalId.Front, Color = rgb(255, 232, 196), Range = 60, Brightness = 0.85, Angle = 46, Shadows = x < 0 }, p)
+			end
+		end
+	end)
+
 	---------------------------------------------------------------- the loader, and the hillside on the road
 	b:group("Loader", function()
 		local cf = b:cf(192, ROAD - 0.1, 118, -90)
@@ -607,7 +742,7 @@ return function(centre)
 		piece("RootDisc", 224, 0.5, 100, deg(0, 60), 0.9, V3(12, 12, 4))
 		b.rng = rng
 		b:clear(230, 114, 24)
-		b:prop("WayOut", V3(6, 14, 22), b:cf(262, ROAD + 7, 118), WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false })
+		b:prop("WayOut", V3(6, 14, 22), b:cf(-345, ROAD + 7, 92), WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false })
 	end
 
 	---------------------------------------------------------------- the landing: where the logs come out of the forest
@@ -669,7 +804,7 @@ return function(centre)
 		set("LogBridge", b:cf(-57.5, ROAD + 0.1, 86, 82.7))
 		b:clear(-57.5, 86, 22)
 		hide("Bridge", ground(b:cf(-46.4, 0, 88, 172.7)) * CF(0, 0.1, 0), V3(9, 3.6, 3), 9, true)
-		for i, p in { { -70, -60, 72 }, { 4, -44, 205 }, { 100, -199, 98 }, { -138, -201, 76 }, { -42, 191, 88 } } do -- the footbridges of the trails
+		for i, p in { { -70, -60, 72 }, { 4, -44, 205 }, { 100, -199, 98 }, { -138, -201, 76 }, { -42, 191, 88 }, { 125, -303, 92 }, { -144, -300, 87 }, { -44, 303, 88 } } do -- the footbridges of the trails
 			local x, z = p[1], p[2]
 			local cf = b:cf(x, 0, z, p[3])
 			local u, v = ground(cf * CF(0, 0, 13)), ground(cf * CF(0, 0, -13))
@@ -727,6 +862,156 @@ return function(centre)
 		crate(b:at(-178, 180, 30))
 	end)
 
+	---------------------------------------------------------------- the outer ring: every place has something to hide in, something to find, and two ways out
+	local function drum(x, z, yaw, bent)
+		set(bent and "DrumBent" or "Drum", b:at(x, z, yaw, 0))
+		b:clear(x, z, 3)
+	end
+	local function boat(piece, cf)
+		b:piece(piece, cf, ONE)
+		b:block(V3(5, 3, 14), cf * CF(0, 1.5, 0))
+	end
+	b:group("BuriedRoad", function() -- behind the slide: somebody was on the road when the hill came down
+		local cf = b:cf(288, ROAD - 0.2, 121, 118) * deg(0, 0, 9)
+		b:piece("Truck", cf, ONE, { tint = rgb(128, 96, 78) })
+		b:block(V3(6.8, 3.4, 20), cf * CF(0, 3.4, 0.6))
+		b:block(V3(6.4, 5, 5), cf * CF(0, 6, -1.4))
+		b:clear(288, 121, 13)
+		hide("Truck", cf * CF(0, 2.6, -1.3) * deg(0, 90), V3(3.6, 4.6, 4.8), 7, true)
+		set("SawLog", cf * CF(0, 9.4, -4) * deg(0, 74, 8), { s = 0.8 }) -- it lies across the roof
+		set("SawLog", b:cf(268, ROAD - 0.3, 108, 38), { s = 0.9 })
+		b:clear(268, 108, 14)
+		lantern(b:at(296, 112, 0), 20, 1.1)
+		drum(302, 126, 40, true)
+		crate(b:at(281, 110, 20))
+		b:clear(281, 110, 3)
+		local rocks = b:at(262, 128, 40, -0.6)
+		set("Rock1", rocks, { s = 1.6 })
+		b:clear(262, 128, 8)
+		hide("Rocks", ground(rocks * CF(0, 0, -5.4)) * CF(0, 0.1, 0), V3(5, 3.6, 3), 8, true)
+	end)
+	b:group("NewLanding", function() -- they had only just begun here
+		local deck = b:at(300, -80, 96, -0.2)
+		set("Deck", deck)
+		b:clear(300, -80, 19)
+		hide("Deck", ground(deck * CF(15, 0, -10.6)), V3(5, 5, 3), 6, true)
+		local dozer = b:at(280, -46, 40, -0.05)
+		set("Dozer", dozer)
+		b:clear(280, -46, 12)
+		hide("Dozer", ground(dozer * CF(0, 0, 9)) * deg(0, 180), V3(7, 5, 3), 6, true)
+		for i, p in { { 318, -44, 20 }, { 266, -78, 80 } } do
+			local cf = b:at(p[1], p[2], p[3], -0.3)
+			set("Slash", cf, { s = 1.15, loose = true })
+			b:clear(p[1], p[2], 8)
+			hide("Slash", cf * CF(0, 0.4, 0), V3(6, 3, 4.4), 7, true)
+		end
+		set("SawLog", b:at(312, -58, 60, -0.1), { s = 0.8 })
+		b:clear(312, -58, 10)
+		set("ChopBlock", b:at(296, -52, 15))
+		drum(290, -64, 0)
+		lantern(b:at(297, -48, 0), 22, 1.2)
+	end)
+	b:group("Powder", function()
+		local cf, m = house(POWDER, 0)
+		b:sign(m.sign[1] * CF(0, 0, -0.3), V3(9, 1.5, 0.2), "POWDER   KEEP OUT", rgb(150, 40, 28), rgb(226, 214, 184), "Oswald", M.Wood)
+		lamp(m.lamp[1] * CF(0, 0.6, 0.1), 24, 1.1)
+		for i, p in { { -8.6, 2.6 }, { -4.8, 3 }, { -8.4, -0.8 }, { 8.4, 2.8 } } do
+			crate(cf * CF(p[1], 0.35, p[2]) * deg(0, i * 7))
+			if i < 3 then
+				crate(cf * CF(p[1], 1.7, p[2]) * deg(0, i * 11))
+			end
+		end
+		lantern(b:at(270, 272, 0), 24, 1.2) -- seen from the trail
+		hide("Shed", cf * CF(3.6, 0.4, 2.4), V3(4, 5, 3.4), 9)
+		for i, p in { { 304, 262, 1.7 }, { 300, 302, 1.5 }, { 262, 300, 1.8 } } do -- what they blew out of the hill
+			local r = b:at(p[1], p[2], i * 100, -0.7)
+			set("Rock" .. i, r, { s = p[3] })
+			b:clear(p[1], p[2], 9)
+			hide("Rocks", ground(r * CF(0, 0, -5.6)) * CF(0, 0.1, 0), V3(5, 3.6, 3), 8, true)
+		end
+	end)
+	b:group("FireCrew", function() -- the men who watch for smoke
+		for i, t in { { 48, 316, 20 }, { 66, 322, 0 }, { 84, 315, -24 } } do
+			local cf = b:at(t[1], t[2], t[3], -0.1)
+			b:clear(t[1], t[2], 11)
+			bare("Tent", cf, 1)
+			hide("Tent", cf * CF(0, 0.2, 1), V3(8, 5.6, 9), 10, true)
+			if i == 2 then
+				lantern(cf * CF(2, 0.2, 2), 18, 1.1)
+			end
+		end
+		local tank = b:at(98, 296, -20, -0.1)
+		set("WaterTank", tank)
+		b:clear(98, 296, 10)
+		hide("Tank", tank * CF(0, 0.1, 0), V3(5, 6, 5), 9, true)
+		lure("Alarm", b:at(70, 300, 0, 4) * CF(0, 0, 0), V3(2, 2, 2))
+		set("Board", b:at(70, 298, 180, -0.1), { s = 0.6 })
+		b:sign(b:at(70, 298, 180, -0.1) * CF(0, 5.8, -0.4), V3(8, 1.3, 0.16), "FIRE DANGER TODAY:  EXTREME", rgb(150, 40, 28), rgb(226, 214, 184), "Oswald", M.Wood)
+		b:clear(70, 298, 6)
+		lantern(b:at(60, 296, 0), 22, 1.2)
+		crate(b:at(56, 306, 12))
+		b:clear(56, 306, 3)
+		drum(80, 304, 0)
+	end)
+	b:group("FishingHut", function()
+		local cf, m = house(HUT, 0.6)
+		leaf("Door", 7, m.door[1], -60)
+		lamp(m.lamp[1], 22, 1)
+		bunk(cf * CF(5.6, 0.1, 2.2))
+		stove(cf * CF(-5, 0.1, 1.8))
+		tableAt(cf * CF(-4.4, 0.1, -4.9), true)
+		locker(cf * CF(-0.4, 0.1, 5.6), 0.1)
+		boat("LochRowBoatOver", b:at(-70, 318, 30, -0.1))
+		b:clear(-70, 318, 9)
+		hide("Boat", b:at(-70, 318, 120, 0.1), V3(9, 1.8, 4), 8, true)
+		b:piece("LochNetRack", b:at(-66, 288, 80, -0.1), ONE)
+		b:clear(-66, 288, 9)
+		has("FishBox", b:at(-76, 292, 20))
+		has("Creel", b:at(-78, 310, 70))
+	end)
+	b:group("OldCamp", function() -- camp 1. They moved out of it in a hurry
+		local cf, m = house(OLD, 0)
+		leaf("Door", 7, m.door[1], -112)
+		leaf("Door", 7, m.door[3], -20)
+		stove(cf * CF(0, 0.1, 0), true)
+		bunk(cf * CF(-18.8, 0.1, 4.9) * deg(0, 180))
+		bunk(cf * CF(11.4, 0.1, 4.9))
+		locker(cf * CF(8.4, 0.1, -7.4) * deg(0, 180), 0.25)
+		chest(cf * CF(9.6, 0.1, 8))
+		lantern(cf * CF(-6, 0.1, -6.8), 24, 1.3)
+		lantern(b:at(-292, 4, 0), 22, 1.1) -- somebody was here after them
+		for i, p in { { -13, -4 }, { -5, 4 }, { 14, -3 } } do
+			has("Rock2", cf * CF(p[1], -0.1, p[2]) * deg(0, i * 80), 0.32)
+		end
+		local tank = b:at(-322, 48, 200, -0.1)
+		set("WaterTank", tank)
+		b:clear(-322, 48, 10)
+		hide("Tank", tank * CF(0, 0.1, 0), V3(5, 6, 5), 9, true)
+		local pile = b:at(-318, -34, 60, -0.1)
+		set("Boards", pile)
+		b:clear(-318, -34, 9)
+		hide("Boards", ground(pile * CF(0, 0, 5)) * deg(0, 90), V3(4, 4, 6), 9, true)
+		drum(-296, -18, 20, true)
+	end)
+	b:group("Burnt", function() -- the lightning fire of '51
+		for i, p in { { -300, -290, 40 }, { -326, -262, 100 }, { -268, -262, 220 }, { -310, -236, 300 }, { -272, -304, 0 } } do
+			local cf = b:at(p[1], p[2], p[3], -0.2)
+			set("BurntStump", cf, { s = b:r(0.95, 1.2) })
+			b:clear(p[1], p[2], 10)
+			if i ~= 3 then
+				hide("Stump", cf * CF(0, 0.3, 0), V3(5, 7, 5), 10, true)
+			end
+		end
+		for i, p in { { -286, -278 }, { -320, -306 }, { -334, -240 }, { -262, -240 }, { -300, -258 }, { -250, -284 } } do -- dead trunks that still stand
+			local cf = b:at(p[1], p[2], i * 60, -0.6)
+			bare("Fir1", cf, b:r(0.7, 1))
+			b.into:GetChildren()[#b.into:GetChildren()]:FindFirstChildOfClass("SurfaceAppearance").Color = rgb(60, 54, 52)
+			b:block(V3(1.5, 14, 1.5), cf * CF(0, 7, 0))
+			b:clear(p[1], p[2], 4)
+		end
+		lantern(b:at(-292, -266, 0), 16, 0.8)
+	end)
+
 	---------------------------------------------------------------- the old forest, and what he has built in it
 	local trunks = {}
 	local function redwood(name, x, z, s, r)
@@ -760,8 +1045,17 @@ return function(centre)
 			b:block(V3(1.6, 14, 1.6), c * CF(-4, 5, 0.3))
 		end
 	end)
+	b:group("Cathedral", function() -- the oldest trees of the valley, north of his den
+		for i, p in { { -34, -330 }, { 0, -338 }, { 30, -332 }, { -62, -324 } } do
+			redwood("Redwood1", p[1], p[2], 1.3 - i * 0.03, 5.4)
+			b:clear(p[1], p[2], 13)
+		end
+		set("Crossed", b:at(12, -318, 10, -0.2), { s = 1.2 })
+		b:clear(12, -318, 7)
+		lantern(b:at(2, -308, 0), 20, 0.9) -- whose?
+	end)
 	b:group("Hollows", function()
-		for _, p in { { 34, -150, 60 }, { -48, -152, -60 }, { 150, -36, 100 }, { -160, -110, 200 }, { 96, 196, 20 }, { -96, 138, -80 }, { 60, -236, 180 }, { 222, 20, 90 } } do
+		for _, p in { { 34, -150, 60 }, { -48, -152, -60 }, { 150, -36, 100 }, { -160, -110, 200 }, { 96, 196, 20 }, { -96, 138, -80 }, { 60, -236, 180 }, { 222, 20, 90 }, { -4, -286, 180 }, { 60, -328, 100 }, { 300, -200, 250 } } do
 			local cf = b:at(p[1], p[2], p[3], -0.3)
 			set("RedwoodHollow", cf)
 			b:clear(p[1], p[2], 12)
@@ -797,7 +1091,7 @@ return function(centre)
 			end
 			hide("Roots", ground(cf * CF(0, 0, -4)), V3(6, 5, 4), 8, true)
 		end
-		for _, p in { { 24, -110 }, { -84, -176 }, { 128, -60 }, { -140, -70 }, { 84, 178 }, { -84, 40 }, { 210, 60 }, { -30, 40 }, { 150, 196 }, { -150, 130 }, { 70, -190 }, { -8, 214 }, { -240, -40 }, { 56, -40 } } do
+		for _, p in { { 24, -110 }, { -84, -176 }, { 128, -60 }, { -140, -70 }, { 84, 178 }, { -84, 40 }, { 210, 60 }, { -30, 40 }, { 150, 196 }, { -150, 130 }, { 70, -190 }, { -8, 214 }, { -240, -40 }, { 56, -40 }, { 310, 60 }, { 250, -180 }, { 320, 190 }, { 140, 306 }, { -190, 280 }, { -320, 140 }, { -320, -170 }, { -210, -310 }, { 190, -270 }, { 90, -290 } } do
 			b:clear(p[1], p[2], 8)
 			local cf = b:at(p[1], p[2], b:r(0, 360), -0.3)
 			has("Thicket", cf)
@@ -809,7 +1103,7 @@ return function(centre)
 			has("FirYoung", cf, 1.05)
 			hide("Fir", cf * CF(0, 0.4, 0), V3(5, 7, 5), 8, true)
 		end
-		for _, p in { { 44, 34, 8 }, { -34, 70, 100 }, { 120, 100, 4 } } do
+		for _, p in { { 44, 34, 8 }, { -34, 70, 100 }, { 130, 98, 4 } } do
 			local cf = b:at(p[1], p[2], p[3], -0.1)
 			set("Boards", cf)
 			b:clear(p[1], p[2], 9)
@@ -904,10 +1198,13 @@ return function(centre)
 		return d < 40 or K.toLine(x, z, TOWER[2], TOWER[3], 84, 60) < 27 or K.toLine(x, z, TOWER[2], TOWER[3], 30, -60) < 20
 	end
 	local function cut(x, z) -- where the saws have been
-		return K.toBox(x, z, -166, 12, 74, 64) == 0 or K.toBox(x, z, 84, 98, 92, 60) == 0
+		return K.toBox(x, z, -166, 12, 74, 64) == 0 or K.toBox(x, z, 84, 98, 92, 60) == 0 or K.toBox(x, z, 292, -60, 40, 34) == 0
 	end
-	b:scatter(96, 11, function(x, z)
-		return spare(x, z, 6) and not cut(x, z) and (z < -60 or math.noise(x / 40, z / 40, 7) > -0.25)
+	local function burnt(x, z)
+		return (x + 296) ^ 2 + (z + 270) ^ 2 < 58 ^ 2
+	end
+	b:scatter(150, 11, function(x, z)
+		return spare(x, z, 6) and not cut(x, z) and not burnt(x, z) and (z < -60 or math.noise(x / 40, z / 40, 7) > -0.25)
 	end, function(x, z)
 		if near(x, z, 9) or seen(x, z) then
 			return
@@ -921,21 +1218,21 @@ return function(centre)
 			redwood("Redwood3", x, z, b:r(0.85, 1.2), 2.7)
 		end
 	end)
-	for i = 1, 130 do -- the dark wall of trees outside
-		local a = math.pi * 2 * i / 130
-		local k = (268 + b:r(0, 32)) / math.max(math.abs(math.cos(a)), math.abs(math.sin(a)))
-		local x, z = math.clamp(math.cos(a) * k, -306, 306), math.clamp(math.sin(a) * k, -306, 306)
+	for i = 1, 170 do -- the dark wall of trees outside
+		local a = math.pi * 2 * i / 170
+		local k = (351 + b:r(0, 32)) / math.max(math.abs(math.cos(a)), math.abs(math.sin(a)))
+		local x, z = math.clamp(math.cos(a) * k, -386, 386), math.clamp(math.sin(a) * k, -386, 386)
 		if way(x, z, 1, 8) > 8 and creek(x, z) > 9 then
 			has(b:pick({ "Redwood1", "Redwood2", "Redwood2", "Redwood3", "Fir1" }), b:at(x, z, b:r(0, 360), -0.8), b:r(0.8, 1.1), { shadow = false })
 		end
 	end
-	b:scatter(15, 11, function(x, z)
-		return cut(x, z) and x < -60 and spare(x, z, 5) and not near(x, z, 11)
+	b:scatter(22, 11, function(x, z)
+		return cut(x, z) and math.abs(x - 60) > 120 and spare(x, z, 5) and not near(x, z, 11)
 	end, function(x, z)
 		set("BigStump", b:at(x, z, b:r(0, 360), -0.5), { s = b:r(0.7, 1.1) })
 	end)
-	b:scatter(46, 7, function(x, z)
-		return spare(x, z, 4) and not cut(x, z)
+	b:scatter(72, 7, function(x, z)
+		return spare(x, z, 4) and not cut(x, z) and not burnt(x, z)
 	end, function(x, z)
 		if not near(x, z, 8) and not seen(x, z) then
 			local cf = b:at(x, z, b:r(0, 360), -0.5)
@@ -944,15 +1241,15 @@ return function(centre)
 			b:block(V3(1.5, 14, 1.5) * s, cf * CF(0, 7, 0))
 		end
 	end)
-	b:scatter(40, 5, function(x, z)
-		return spare(x, z, 3)
+	b:scatter(56, 5, function(x, z)
+		return spare(x, z, 3) and not burnt(x, z)
 	end, function(x, z)
 		if not near(x, z, 7) then
 			has("FirYoung", b:at(x, z, b:r(0, 360), -0.4), b:r(0.4, 0.9))
 		end
 	end)
-	b:scatter(26, 7, function(x, z)
-		return spare(x, z, 3)
+	b:scatter(38, 7, function(x, z)
+		return spare(x, z, 3) and not burnt(x, z)
 	end, function(x, z)
 		if not near(x, z, 8) then
 			has("Thicket", b:at(x, z, b:r(0, 360), -0.4), b:r(0.5, 0.8))
@@ -967,19 +1264,19 @@ return function(centre)
 		return CFrame.lookAlong(b.centre + V3(x, b:y(x, z) + lift, z), V3(0, 0, 1):Cross(up).Unit, up) * deg(0, turn)
 	end
 	local under = function(x, z) -- in the forest, not where the saws have been
-		return way(x, z) > 5 and creek(x, z) > 13 and not cut(x, z)
+		return way(x, z) > 5 and creek(x, z) > 13 and not cut(x, z) and not burnt(x, z)
 	end
 	b.keep = {} -- ferns may grow right up to the trees
 	for _, h in EVERY do
 		b:clear(h[2], h[3], math.max(h[6], h[7]) + 2)
 	end
-	b:scatter(330, 4.4, function(x, z)
+	b:scatter(430, 4.4, function(x, z)
 		return under(x, z) and not near(x, z, 9) and math.noise(x / 30, z / 30, 21) > -0.42
 	end, function(x, z)
 		local wide = b:r(1.1, 1.8)
 		has("FernBank", lies(x, z, b:r(0, 360), -0.15), V3(wide, b:r(0.9, 1.5), wide), { shadow = false })
 	end)
-	b:scatter(190, 2.6, function(x, z)
+	b:scatter(230, 2.6, function(x, z)
 		return open(x, z) and not near(x, z, 5)
 	end, function(x, z)
 		has("SwordFern", lies(x, z, b:r(0, 360), -0.1), b:r(0.7, 1.4), { shadow = false })
@@ -987,7 +1284,7 @@ return function(centre)
 	b:scatter(120, 2.6, open, function(x, z)
 		has("Tuft", b:at(x, z, b:r(0, 360), -0.1), b:r(0.7, 1.3), { shadow = false })
 	end)
-	b:scatter(30, 6, open, function(x, z)
+	b:scatter(40, 6, open, function(x, z)
 		if not near(x, z, 6) then
 			set(b:pick({ "Rock1", "Rock2", "Rock3", "Rock2" }), b:at(x, z, b:r(0, 360), -0.7), { s = b:r(0.7, 1.3) })
 		end
@@ -996,7 +1293,7 @@ return function(centre)
 		local t = b:pick(trunks)
 		local a, r = b:r(0, 6.28), t[2] + b:r(2, 7)
 		local x, z = t[1].X - b.centre.X + math.cos(a) * r, t[1].Z - b.centre.Z + math.sin(a) * r
-		if creek(x, z) > 12 and math.abs(x) < 300 and math.abs(z) < 300 then
+		if creek(x, z) > 12 and math.abs(x) < 380 and math.abs(z) < 380 then
 			has("NeedleBed", lies(x, z, b:r(0, 360), b:r(0.03, 0.09)), b:r(1, 2), { shadow = false })
 		end
 	end
@@ -1021,7 +1318,7 @@ return function(centre)
 				local n = math.round((V3(a[1], 0, a[2]) - V3(c[1], 0, c[2])).Magnitude / 11)
 				for j = 0, n - 1 do
 					local x0, z0, x1, z1 = a[1] + (c[1] - a[1]) * j / n, a[2] + (c[2] - a[2]) * j / n, a[1] + (c[1] - a[1]) * (j + 1) / n, a[2] + (c[2] - a[2]) * (j + 1) / n
-					if math.max(math.abs(x1), math.abs(z1)) < 300 then
+					if math.max(math.abs(x1), math.abs(z1)) < 385 then
 						local p, q = b:cf(x0, b:y(x0, z0) + 0.12, z0).Position, b:cf(x1, b:y(x1, z1) + 0.12, z1).Position
 						if q.Y > b.centre.Y + WATER then
 							b:bit(V3(b:r(4.4, 5.4), 0.2, (q - p).Magnitude + 1.4), CFrame.lookAt((p + q) / 2, q), rgb(26, 30, 30), M.Glass, { Transparency = 0.25, Reflectance = 0.1, CastShadow = false, Name = "Burn" })
@@ -1060,12 +1357,13 @@ return function(centre)
 	end
 	b:point(b.points, "CryptidSpawn", -16, -212)
 	b:spread("Items", {
-		{ 64, 60 }, { 88, 58 }, { 132, 70 }, { 18, 52 }, { 26, 141 }, { 86, 149 }, { 148, 144 }, { 178, 84 }, { 100, 30 }, { -146, 64 }, { -164, 22 }, { -210, 46 }, { -128, 36 }, { -100, 90 }, { -196, -140 }, { -186, -150 },
+		{ 64, 60 }, { 88, 58 }, { 132, 70 }, { 18, 52 }, { 26, 141 }, { 86, 149 }, { 148, 144 }, { 178, 80 }, { 100, 30 }, { -146, 64 }, { -164, 22 }, { -210, 46 }, { -128, 36 }, { -100, 90 }, { -196, -140 }, { -186, -150 },
 		{ 190, -140 }, { 176, -150 }, { -178, 186 }, { -150, 168 }, { 50, 214 }, { 126, 206 }, { -14, 168 }, { 146, -92 }, { -26, -80 }, { 4, -126 }, { -202, -70 }, { 40, -204 },
+		{ 294, 106 }, { 306, 34 }, { 300, -32 }, { 308, -66 }, { 304, -158 }, { 262, -254 }, { 190, -296 }, { 14, -314 }, { -30, -310 }, { -204, -292 }, { -296, -262 }, { -304, -134 }, { -312, 0 }, { -290, 60 }, { -298, 188 }, { -250, 282 }, { -88, 297 }, { -74, 306 }, { 62, 314 }, { 88, 304 }, { 180, 292 }, { 282, 279 }, { 262, 180 },
 	})
 	b:spread("Flares", {
 		{ 150, 112 }, { 60, 104 }, { 0, 92 }, { -84, 82 }, { -160, 66 }, { -220, 82 }, { 40, 60 }, { 112, 60 }, { 142, 14 }, { 170, -44 }, { 156, -100 }, { 122, -194 }, { -40, -208 }, { -150, -196 }, { -190, -110 }, { -200, -40 },
-		{ -116, -34 }, { 12, -10 }, { -18, -70 }, { 2, -140 }, { -16, 140 }, { 40, 212 }, { 120, 170 }, { 184, 170 }, { -120, 172 }, { -204, 172 },
+		{ -116, -34 }, { 12, -10 }, { -18, -70 }, { 2, -140 }, { -16, 140 }, { 40, 212 }, { 120, 170 }, { 184, 170 }, { -120, 172 }, { -204, 172 }, { 298, 118 }, { 300, -20 }, { 306, -156 }, { 80, -304 }, { -120, -298 }, { -286, -250 }, { -288, -34 }, { -300, 140 }, { -160, 296 }, { 120, 300 }, { 266, 264 },
 	})
 	b:cameras({ { 120, 12, 106, 40, 8, 90 }, { -120, 10, 60, -178, 40, 0 }, { 20, 9, -170, -16, 4, -228 }, { 186, 60, -120, 40, 0, 60 }, { -30, 6, 110, -58, 2, 84 }, { 204, 7, 116, 234, 6, 116 } })
 	b:group("Mist", function() -- it lies in the creek and between the trees. Few clouds, because each one covers half the screen

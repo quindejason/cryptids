@@ -192,6 +192,22 @@ local function carry(char)
 	return {}
 end
 
+-- Sitting in the crew truck. The one in seat 1 drives.
+local function sit(char, seat)
+	local t, j = os.clock(), math.noise(os.clock() * 3, seat) * 3
+	local pose = {
+		Waist = deg(-4 + j, 3 * math.sin(t * 0.7 + seat)), Neck = deg(-j, 10 * math.sin(t * 0.6 + seat * 2)),
+		RightHip = deg(86, 0, 4), LeftHip = deg(84, 0, -4), RightKnee = deg(-82), LeftKnee = deg(-78), RightAnkle = deg(4), LeftAnkle = deg(0),
+		RightShoulder = deg(34 + j, 0, 4), LeftShoulder = deg(30 - j, 0, -6), RightElbow = deg(34), LeftElbow = deg(38),
+	}
+	if seat == 1 then
+		pose.RightShoulder, pose.LeftShoulder, pose.RightElbow, pose.LeftElbow = deg(58 + 2 * j, 0, -8), deg(58 - 2 * j, 0, 8), deg(22), deg(22)
+	elseif char:GetAttribute("LightOn") then
+		pose.RightShoulder, pose.RightElbow = deg(72 + math.deg(char:GetAttribute("Pitch") or 0) * 0.6, 0, 8), CFrame.identity
+	end
+	return pose
+end
+
 -- How someone fights while they are held, and how they hang once they stop.
 function Bodies.struggle(spec, t)
 	local limp = math.clamp((t - spec.limp + 0.08) / 0.3, 0, 1)
@@ -321,7 +337,8 @@ local function stepPerson(char, dt)
 	end
 	rig.caught = ease(rig.caught, hold and 1 or 0, hold and 16 or 7, dt)
 	rig.root = hold and 1 or ease(rig.root, 0, 9, dt)
-	local over = hold and {} or carry(char)
+	local seat = not hold and char:GetAttribute("Seat")
+	local over = hold and {} or seat and sit(char, seat) or carry(char)
 	local limbs = hold and Bodies.struggle(hold.spec, hold.t) or rig.limbs or {}
 	rig.limbs = limbs
 	for name, joint in rig.joints do
@@ -330,7 +347,7 @@ local function stepPerson(char, dt)
 			rig.base[name] = joint.Transform
 		end
 		rig.now[name] = rig.now[name]:Lerp(over[name] or CFrame.identity, 1 - math.exp(-11 * dt))
-		local turn = rig.now[name] * rig.base[name]
+		local turn = seat and rig.now[name] or rig.now[name] * rig.base[name]
 		if joint ~= rootJoint and rig.caught > 0.01 then
 			turn = turn:Lerp(limbs[name] or CFrame.identity, rig.caught)
 		end

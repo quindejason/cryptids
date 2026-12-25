@@ -211,6 +211,29 @@ function Actors.step(dt)
 			if now < a.slowMissUntil then
 				speed *= 0.55
 			end
+			if info.Winded then -- a long chase takes his breath away
+				local w = info.Winded
+				if a.killing then
+					a.spent = true
+				elseif a.spent then -- and so does a kill: the others get a head start
+					a.spent, a.windedUntil = nil, now + w.Kill
+				end
+				if now < (a.windedUntil or 0) then
+					speed = math.min(speed, w.Speed)
+				else
+					local chasing = false
+					if a.root.AssemblyLinearVelocity.Magnitude > 8 then
+						for _, s in Actors.survivors() do
+							chasing = chasing or not s.aboard and (s.root.Position - a.root.Position).Magnitude < w.Near
+						end
+					end
+					a.effort = math.max(0, (a.effort or 0) + (chasing and dt or -dt))
+					if a.effort >= w.After then
+						a.effort, a.windedUntil = 0, now + w.Seconds
+					end
+				end
+				setAttr(a.char, "Winded", now < (a.windedUntil or 0))
+			end
 			setAttr(a.char, "Stunned", now < a.stunnedUntil)
 		end
 		for name, mod in a.mods do
