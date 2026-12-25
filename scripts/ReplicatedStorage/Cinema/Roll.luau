@@ -14,6 +14,8 @@ local State, Config = View.State, View.Config
 
 local CASES = 8 -- how many there will be; the ones that aren't built yet are sealed bays
 local Call = { ElSilbon = "Whistle", Wendigo = "Call" } -- the rest roar
+local Small = { LochNess = 0.72 } -- 36 studs are too long for a bay
+local Coil = { LochNess = 30 } -- and its tail lies around it, this many degrees a joint
 local Roll = { Cut = Reel.Cut, PickedAt = 2.2 }
 
 local function body(id)
@@ -25,8 +27,12 @@ local function body(id)
 	if b:FindFirstChild("Hull") then
 		b.Hull:Destroy()
 	end
+	if Small[id] then
+		b:ScaleTo(b:GetScale() * Small[id])
+	end
 	b.PrimaryPart.Anchored = true
 	b:SetAttribute("Pose", "Still")
+	b:SetAttribute("Coil", Coil[id])
 	b.Parent = workspace
 	Bodies.extra[b] = true
 	return b

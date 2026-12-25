@@ -16,6 +16,7 @@ FILMS = {
     "wendigo": {"Stopped": 1.7, "Some": 1.9, "None": 1.5, "Call": .8, "Listen": 2.2, "Dig": .8, "Rope": 1.6, "Voice": 3.0},
     "elsilbon": {"Midnight": 1.4, "Heard": 1.0, "Loud": 2.6, "Faint": 1.1, "Behind": 1.7, "Bone": 1.9, "Find": .7, "Bury": 2.4},
     "krampus": {"Village": 2.4, "Same": 1.3, "Seven": 1.4, "Bells": 1.3, "Stop": 1.0, "Count": .9, "Gifts": 1.5, "Door": 2.2, "Midnight": 1.8, "Room": 1.6},
+    "lochness": {"Paper": 2.2, "Step": 1.3, "Last": 1.3, "Close": 1.2, "Three": 1.7, "Window": 1.6, "Bridge": 1.8, "Drip": 2.6},
 }
 USE = {}                                                        # {("wendigo", "Voice"): 2}: otherwise the calmer one, see below
 

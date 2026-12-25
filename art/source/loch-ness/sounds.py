@@ -175,5 +175,20 @@ put(x, .05, np.sin(2 * np.pi * np.cumsum(path([(0, 240), (.1, 110), (.3, 80)], n
 put(x, .12, slosh(1.1, 300, 3400, .15, 3), .6)
 save("splash", shore(x, seconds=2.4, wet=.24, dark=1500), .8, .4)
 
+# a flash bulb of 1934: the shutter, a dull pop, magnesium that fizzles out, and the glass that cracks as it cools
+x = np.zeros(int(1.7 * RATE))
+for at, f in ((.02, 2600), (.05, 1700)):
+    n = T(.03)
+    put(x, at, one(band(noise(len(n)), f * .6, f * 1.8)) * np.exp(-n * 260), .4)
+n = T(.4)
+put(x, .06, one(band(noise(len(n)), 120, 1500)) * np.exp(-n * 34) + .8 * np.sin(2 * np.pi * np.cumsum(path([(0, 210), (.06, 95), (.4, 70)], n)) / RATE) * np.exp(-n * 24), 1)
+n = T(.9)
+put(x, .07, one(band(noise(len(n)), 2600, 11000)) * path([(0, 1), (.07, .42), (.9, 0)], n), .4)
+for i in range(9):
+    n = T(.05)
+    f = u_(3400, 7200)
+    put(x, .3 + 1.1 * u_(0, 1) ** 1.6, np.sin(2 * np.pi * f * n) * np.exp(-n * 150), u_(.03, .12))
+save("flash", near(x), .85, .2)
+
 if "pictures" in sys.argv:
     pictures(["hiss", "snap-strike", "snap", "gulp", "blow", "slide-1", "stroke", "dive", "drip", "splash"], "ln-sounds.png")

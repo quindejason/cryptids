@@ -26,6 +26,7 @@
        mist      { place, size, how many } fog hanging in the air
        ice       frost that grows over the picture from its edges: 0 none, 1 around the edge, 2 most of it, 3 all; or function(t)
        dark      { in, out } seconds from black and to black, or function(t) -> 0 to 1
+       flash     function(t) -> 0 to 1: how much a flash bulb lights up everything, the air as well
      }
      Places are measured from the middle of the map. Whoever act does not mention is not there.
      act also runs for the moment before the shot (t below zero), so that people are already
@@ -458,7 +459,7 @@ function Film.move()
 	end
 	for _, a in self.cast do
 		if a.used ~= self.frame then
-			if not a.out then
+			if cut or not a.out then -- at a cut always: the run-up may have put them somewhere
 				a.out = true
 				a.model:PivotTo(AWAY)
 			end
@@ -599,6 +600,11 @@ function Film.camera(dt)
 			self.fog.Parent.CFrame, self.fog.Parent.Size = CF(self.c + shot.mist[1]), shot.mist[2]
 			self.fog:Emit(shot.mist[3] or 40)
 		end
+		self.hides = 0
+	end
+	self.hides = (self.hides or 0) - dt
+	if self.hides <= 0 then -- again and again: the monster of the round only arrives while the film is already running
+		self.hides = 0.4
 		hide(self)
 	end
 	carry(self, dt)
@@ -661,6 +667,7 @@ function Film.camera(dt)
 		Film.loops[name] = now(volume, t, k) * (1 - Film.gone)
 	end
 
+	Film.flash = shot.flash and shot.flash(t) or 0
 	local dark = shot.dark
 	Film.black = type(dark) == "function" and dark(t) or type(dark) == "table" and math.max(dark[1] > 0 and 1 - t / dark[1] or 0, dark[2] and dark[2] > 0 and 1 - (shot.long - t) / dark[2] or 0, 0) or 0
 	Film.look, Film.bed, Film.title = shot.look or {}, now(shot.bed or 1, t, k) * (1 - Film.gone), nil

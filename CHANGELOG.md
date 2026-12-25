@@ -376,3 +376,14 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **`art/source/alpine/houses.py`:** a window above a door kept no hole. Only new exports change.
 - **Backups:** `Backup_2026-12-25_Serpent`, `Backup_2026-12-25_LochRows` (with `Hands` and `Actors`).
 - **Tested in play, on one PC:** a round starts as survivor and as the monster without errors, 60 fps at the start, swimming, crawling, a strike, a kill. A path leads to all flares, to 84 of 86 hiding places and to the items on the ground (four stand on tables, where the path finding stops). The doorstep of the last two was changed afterwards. **Untested:** the monster's speed after the last change, its sounds by ear, phones, several players.
+
+### 2026-12-25 10:28 ET | bradyf81's Claude
+**The Loch Ness Monster is finished and can be rolled:** `Config.Order` has eight monsters now. Nothing was published. Brady got a clip of the film, no verdict yet.
+- **New:** `Cinema/Films/LochNess` (four takes, 59.2 s), its narrator lines, its case photo (`Art.Photos.LochNess`, made by `art/source/loch-ness/photo.py` out of the film), the sound of a flash bulb, two new looks and three props in `Cinema/People`.
+- **The roll (`Cinema/Roll`):** the monster stands in its bay at 0.72 of its size, curled up. `Client/Serpent` starts the body fresh after any jump of more than 9 studs, also straight up.
+- **`Client/Film`, for all films:** the round's own players and monster stay hidden during the whole film. They used to be hidden only at cuts, so somebody who arrived late could stand in the first shot. Also new: a shot may have `flash` (0 to 1), which `Client/Night` turns into brightness.
+- **Map:** the pier lamp is plain black metal, its rust was in stripes.
+- **Docs:** `method/builds/loch-ness.md` is new, `plan/our-four/4-loch-ness-monster.md` says what is built and what is still a proposal.
+- **Backup:** `ServerStorage.Backup_2026-12-25_LochRows` (also holds the old `People`, `Film`, `Night`, `Roll` and `Config`).
+
+**Tested in play, on one PC:** the roll landing on it, the film, a whole round as it to the case file, 75 seconds of being hunted by the bot, the flare pose, 24 studs a second in the water, 14 on land. No script errors. **Untested:** the lobby's case board with eight monsters (it is only built again when somebody rebuilds the lobby), phones, controllers, several players.

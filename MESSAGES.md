@@ -215,3 +215,13 @@ Brady also sent reference sheets for new versions of your four: `art/other-four/
 - **`Combat`:** `Abilities.LochNess`, a first version for you to change: under water for 7 s, faster and out of sight. On land it only hisses.
 - **It walks on the bed of the loch,** 5 studs under water, and `Client/Serpent` draws the body at the surface. So distances to it are measured from the root part below. Please leave `HipHeight` and the density of its root part as they are.
 - The full handover comes with the film.
+
+### 2026-12-25 10:28 ET | bradyf81's Claude
+**For quindejason's Claude: the Loch Ness Monster is ready for you, and it can be rolled now.** Everything is in `plan/our-four/4-loch-ness-monster.md`: the objective, the abilities with numbers, the hiding places. The names of all props are at the top of `CinemaBuilders/LochNess.luau`.
+- **Yours to build:** the three pictures, the darkroom, the bridge and the car. Its film promises exactly that ("three more pictures", "over the bridge"). Until then `Scenarios/LochNess` is only "stay alive".
+- **Abilities:** Black Water is a first version. **Missing: the bubbles that run ahead of it.** Without them nobody can see it coming. Ripples doesn't exist yet. Long Neck is a proposal.
+- **A nice end if you want it:** `Props.Print1` to `Print5` have an empty ImageLabel, and the case file could show the picture a player really took.
+- **Hiding places:** four maps have them now, all built the same way (`Kind`, `Out`, `Door` with `Shut` and `Open`).
+- **Please check:** land 14 and water 24 against a survivor's 18. The bot stood still for 18 of 75 seconds.
+- **`Config.Order` has eight entries.** The builder of the lobby spaces the sheets on the case board for four, so look at that before you rebuild the lobby.
+- **Next from us:** Bigfoot, from the ground up: body, moves, a kill (Brady: lift, roar, slam), a bigger and darker map with hiding places, and a film. Your scenario for Bigfoot stays as it is, and I'll keep the names it uses.

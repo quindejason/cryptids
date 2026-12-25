@@ -10,6 +10,7 @@
      Every limb is put in place by hand from the avatar's own joints, so any avatar works, and the same
      moment of a film always looks the same. Nothing here is simulated or animated by the engine. ]]
 local Players = game:GetService("Players")
+local Art = require(script.Parent.Parent:WaitForChild("Shared"):WaitForChild("Art"))
 local V3, CF, rgb = Vector3.new, CFrame.new, Color3.fromRGB
 local M, T = Enum.Material, Enum.AccessoryType
 local sin, cos, rad, clamp = math.sin, math.cos, math.rad, math.clamp
@@ -40,6 +41,9 @@ People.Looks.Brakeman = { skin = 1, wear = { { 75068237690215, T.Hat }, { 115116
 People.Looks.Carver = { skin = 4, wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(48, 58, 44), Pants = rgb(66, 50, 38) }, dye = { Shirt = rgb(186, 172, 150), Jacket = rgb(84, 108, 82) } }
 People.Looks.Neighbour = { skin = 4, wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(58, 52, 50), Pants = rgb(48, 50, 58) }, dye = { Shirt = rgb(150, 66, 54), Jacket = rgb(108, 104, 108) } }
 People.Looks.Mother = { skin = 4, wear = { { 120133353046905, T.Hair }, { 9240776381, T.DressSkirt, true }, { 9240752338, T.Shirt, true }, { 8648380153, T.Jacket, true } }, dye = { DressSkirt = rgb(150, 60, 56), Shirt = rgb(190, 180, 164), Jacket = rgb(96, 110, 92) } }
+-- The newspaper people at the loch, 1934: trench coats and grey felt hats
+People.Looks.Reporter = { color = rgb(196, 148, 114), legs = rgb(44, 42, 44), wear = { { 14012017490, T.Hat }, { 76488224214653, T.Neck }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Pants = rgb(50, 48, 50), Neck = rgb(92, 34, 30) }, dye = { Shirt = rgb(200, 194, 180), Jacket = rgb(140, 118, 88) } }
+People.Looks.Editor = { skin = 4, legs = rgb(36, 34, 38), wear = { { 120133353046905, T.Hair }, { 9240776381, T.DressSkirt, true }, { 9240752338, T.Shirt, true }, { 8648380153, T.Jacket, true } }, dye = { DressSkirt = rgb(52, 50, 60), Shirt = rgb(196, 188, 176), Jacket = rgb(92, 104, 116) } }
 -- The passengers of the train in the snow, 1913: dressed for the cold, and each in one colour you can find in a storm.
 -- Who they are and how they sound: Shared/Voices. As whole avatars for the game: CinemaBuilders/Passengers.
 do
@@ -519,6 +523,47 @@ People.Props = {
 		piece(m, V3(0.62, 0.07, 0.2), CF(0, 0.05, 0), rgb(150, 148, 140), M.Metal, { Reflectance = 0.12 })
 		piece(m, V3(0.6, 0.06, 0.18), CF(0, 0, 0), rgb(92, 54, 34), M.Wood)
 		piece(m, V3(0.62, 0.07, 0.2), CF(0, -0.05, 0), rgb(150, 148, 140), M.Metal, { Reflectance = 0.12 })
+	end,
+	Sheet = function(m) -- photographic paper in the developer, the foot of the picture to +X. Its attribute Shown = how much of the picture is there, 0-1
+		local p = piece(m, V3(1.2, 0.03, 1.72), CF(), rgb(214, 208, 194), M.SmoothPlastic, { Name = "Paper" })
+		local gui = Instance.new("SurfaceGui")
+		gui.Face, gui.SizingMode, gui.PixelsPerStud, gui.LightInfluence = Enum.NormalId.Top, Enum.SurfaceGuiSizingMode.PixelsPerStud, 220, 1
+		local photo = Instance.new("ImageLabel")
+		photo.Size, photo.Position = UDim2.fromScale(0.92, 0.9), UDim2.fromScale(0.04, 0.05)
+		photo.BackgroundTransparency, photo.ImageTransparency, photo.Image = 1, 1, Art.Photos.LochNess or ""
+		photo.Parent, gui.Parent = gui, p
+		m:GetAttributeChangedSignal("Shown"):Connect(function()
+			photo.ImageTransparency = 1 - m:GetAttribute("Shown")
+		end)
+	end,
+	Ring = function(m) -- a ring on flat water. Attributes: Wide = studs across (up to 80), Strong = 0-1
+		local p = piece(m, V3(80, 0.05, 80), CF(), rgb(0, 0, 0), M.SmoothPlastic, { Transparency = 1, CastShadow = false })
+		local gui = Instance.new("SurfaceGui")
+		gui.Face, gui.SizingMode, gui.PixelsPerStud, gui.LightInfluence = Enum.NormalId.Top, Enum.SurfaceGuiSizingMode.PixelsPerStud, 12, 0.35
+		local lines = {}
+		for i = 1, 3 do
+			local r = Instance.new("Frame")
+			r.AnchorPoint, r.Position, r.BackgroundTransparency = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), 1
+			Instance.new("UICorner", r).CornerRadius = UDim.new(0.5, 0)
+			local s = Instance.new("UIStroke")
+			s.Color, s.Parent, r.Parent = rgb(126, 150, 168), r, gui
+			lines[i] = { r, s }
+		end
+		gui.Parent = p
+		local function draw()
+			local wide, strong = m:GetAttribute("Wide") or 0, m:GetAttribute("Strong") or 0
+			for i, l in lines do
+				local d = math.max(0, wide - (i - 1) * 2.6)
+				l[1].Size = UDim2.fromScale(d / 80, d / 80)
+				l[2].Thickness, l[2].Transparency = 3.4 - i * 0.7, d > 0 and 1 - strong * (1 - (i - 1) * 0.28) or 1
+			end
+		end
+		m.AttributeChanged:Connect(draw)
+		draw()
+	end,
+	Drop = function(m) -- of water, on its way down
+		local d = piece(m, V3(0.1, 0.24, 0.1), CF(), rgb(196, 214, 226), M.Glass, { Transparency = 0.25, Reflectance = 0.25, CastShadow = false })
+		Instance.new("SpecialMesh", d).MeshType = Enum.MeshType.Sphere
 	end,
 	Bone = function(m) -- a long one, along X, with the rings that say which note it is
 		local c = rgb(150, 132, 98)

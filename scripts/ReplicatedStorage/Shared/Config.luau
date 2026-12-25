@@ -66,7 +66,7 @@ Config.Stun = {
 	MinFlares = 3,
 }
 
-Config.Order = { "Chupacabra", "Mothman", "Bigfoot", "Yeti", "ElSilbon", "Wendigo", "Krampus" }
+Config.Order = { "Chupacabra", "Mothman", "Bigfoot", "Yeti", "ElSilbon", "Wendigo", "Krampus", "LochNess" }
 
 Config.Cryptids = {
 	Chupacabra = {
@@ -215,7 +215,7 @@ Config.Cryptids.LochNess = {
 	Note = "People have looked for it since 1933. Nobody has found it. The village, the ruin and this story are ours.",
 	Win = "Front page, every newspaper in the country. Nobody has slept near the water since.",
 	Lose = "The camera washed up in spring. There was one picture left in it.",
-	Film = 58,
+	Film = 59.2,
 }
 
 -- Film = how many seconds the shots in Client/Films take together.

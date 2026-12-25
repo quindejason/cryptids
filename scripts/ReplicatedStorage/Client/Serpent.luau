@@ -139,8 +139,10 @@ function Serpent:cut()
 	local look = cf.LookVector
 	self.yaw = math.atan2(-look.X, -look.Z)
 	self.heading, self.lastPos, self.vel, self.phase = self.yaw, cf.Position, Vector3.zero, 0
-	self.mv, self.run, self.wet, self.stun, self.kill, self.show, self.grip = 0, 0, 0, 0, 0, 0, 0
-	self.act, self.lastPose, self.killT = nil, nil, nil
+	self.mv, self.run, self.wet, self.stun, self.kill, self.grip = 0, 0, 0, 0, 0, 0
+	local pose = self.char:GetAttribute("Pose") -- whoever appears in a pose is in it at once, and in the water at once
+	self.act, self.lastPose, self.killT, self.fresh = nil, pose and self.spec.Poses[pose], nil, true
+	self.show = self.lastPose and 1 or 0
 	self.look, self.lookGoal, self.lookAt = V3(0, 0, 0), Vector3.zero, 0
 	self.back, self.free, self.surface, self.sniff = 0, 1, nil, 0
 	self.headAt, self.headV = nil, Vector3.zero
@@ -229,7 +231,7 @@ function Serpent:update(dt)
 	local cf = root.CFrame
 	local flat = cf.LookVector * FLAT
 	self.yaw = math.atan2(-flat.X, -flat.Z)
-	if ((cf.Position - self.lastPos) * FLAT).Magnitude > 9 then
+	if (cf.Position - self.lastPos).Magnitude > 9 then
 		self:cut()
 	end
 	local v = root.Anchored and (cf.Position - self.lastPos) / max(dt, 1 / 240) or root.AssemblyLinearVelocity
@@ -255,7 +257,7 @@ function Serpent:update(dt)
 		self.wetGoal = self.surface and smooth(spec.swims[1], spec.swims[2], self.surface - self:ground(cf.Position).Y) or 0
 		self.lastSurface = self.surface or self.lastSurface
 	end
-	self.wet = ease(self.wet, self.wetGoal or 0, 2.6, dt)
+	self.wet, self.fresh = self.fresh and self.wetGoal or ease(self.wet, self.wetGoal or 0, 2.6, dt), nil
 	local wet, run, mv = self.wet, self.run, self.mv
 
 	local act, doing, weight = self.act, nil, 0

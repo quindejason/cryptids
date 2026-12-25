@@ -24,6 +24,7 @@ local Art = {
 		ElSilbon = "rbxassetid://131700981358576", -- look for him
 		Wendigo = "rbxassetid://104011936603157", -- and for it
 		Krampus = "rbxassetid://102777328631209", -- one of them has feet
+		LochNess = "rbxassetid://71520395846691", -- the last thing his flash saw
 	},
 }
 

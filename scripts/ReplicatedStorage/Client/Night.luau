@@ -261,7 +261,7 @@ function Night.step(dt)
 	now.density = View.ease(now.density, (whiteout and (monster and 0.6 or 0.86)) or thick, 2.2, dt)
 	air.Density = now.density
 	now.exposure = View.ease(now.exposure, look.exposure + (monster and (look.eyes or 0.6) or 0), 4, dt)
-	Lighting.ExposureCompensation = now.exposure
+	Lighting.ExposureCompensation = now.exposure + (shot and 1.5 * (Film.flash or 0) or 0)
 
 	snow.Enabled, mist.Enabled = (look.snow or 0) > 0, (look.mist or 0) > 0
 	snow.Rate = whiteout and 1100 or (look.still and 110 or 330) * (look.snow or 0)

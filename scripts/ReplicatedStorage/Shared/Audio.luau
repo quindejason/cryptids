@@ -126,6 +126,7 @@ local Library = {
 	-- The Loch Ness Monster and its village. Made by us (art/source/loch-ness/sounds.py)
 	BellySlide = { { 77779326967742, 1.00, 0.00 }, { 132484884160752, 1.10, 0.00 } }, -- one heave over stones
 	Dive = { { 126721992202115, 1.00, 0.00 } }, -- the water closes over it
+	Flash = { { 135722358562630, 1.00, 0.00 } },
 	Drip = { { 94002748509654, 1.00, 0.00 } },
 	Gulp = { { 74936413050038, 1.00, 0.04, 0.06 } },
 	Lapping = { { 108776515791781, 1.00, 0.00 } }, -- small water under planks. A loop
@@ -195,6 +196,7 @@ local function told(film, id, lines)
 end
 told("Wendigo", 106592702842859, { "Stopped", "Some", "None", "Call", "Listen", "Dig", "Rope", "Voice" })
 told("ElSilbon", 139874264380452, { "Midnight", "Heard", "Loud", "Faint", "Behind", "Bone", "Find", "Bury" })
+told("LochNess", 121216209945276, { "Paper", "Step", "Last", "Close", "Three", "Window", "Bridge", "Drip" })
 told("Krampus", 72582220052610, { "Village", "Same", "Seven", "Bells", "Stop", "Count", "Gifts", "Door", "Midnight", "Room" })
 people("Call", { "Here", "Where", "Help", "Run", "Wait", "Found", "Behind", "Way", "Anybody", "Dig", "Rope", "Train" }, {
 	WomanA = 103910933094456, WomanB = 75443500251733, WomanC = 99306498476889,

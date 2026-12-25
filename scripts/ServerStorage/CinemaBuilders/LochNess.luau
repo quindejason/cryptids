@@ -732,6 +732,12 @@ return function(centre)
 		local lamp = set("PierLamp", head * CF(0, 0, 8), { range = 46, bright = 2.4 })
 		lamp.flame.Name, lamp.flame.Parent = "PierLamp", b.props
 		lamp.flame.PointLight.Shadows = true
+		for _, m in b.into:GetDescendants() do
+			if m.Name == "LochPierLamp" then -- plain black iron: the kit's rust is drawn out into bands on something this thin
+				m:ClearAllChildren()
+				m.Material, m.Color = M.Metal, rgb(34, 38, 38)
+			end
+		end
 		set("Steps", head * CF(-10, 0, -12.2))
 		set("Launch", b:cf(PIER + 23.4, WATER - 1.6, HEAD + 2, 6))
 		b:beam((head * CF(16, 0.6, 9)).Position, (b:cf(PIER + 21, 0.8, HEAD + 12)).Position, 0.14, rgb(120, 104, 74), M.Fabric)
