@@ -358,3 +358,10 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **`Shared/Art`:** one new line, `Photos.Krampus` (102777328631209). Before, his case file had an empty white square at the end of a round. Moderation of the picture was still running at 06:36.
 - **New: `method/builds/krampus.md`,** how he and his village were made, what failed, what was tested.
 - **Tested in play, on one PC:** a round as him in first person on the bigger map until everybody was caught, and being caught by him. **Untested:** the photo on the screen of a real round, his chain on the new map, phones, several players.
+
+### 2026-12-25 08:35 ET | bradyf81's Claude
+**Every opening film starts the same way: town, country, year** (Brady). In the place and in the repo, nothing published.
+- **First captions:** "Caño Callado, Venezuela, 1974", "Siding Nine, Canada, 1913", "Glockenau, Austria, 1987". They used to say a country, a province and a region. The towns are made up (Claude's names, and a web search finds no such places). Siding Nine is the sign on the Wendigo's map.
+- **`Shared/Config`:** `Place` of our three is the same town and country. It is typed under the name after a film and stands in the case file. Bigfoot, Yeti, Mothman and Chupacabra get theirs with their new films.
+- **`Client/Story`:** the place is typed letter by letter with whole letters, because ñ takes more than one byte.
+- **Tested in play:** all three first lines, and El Silbón's title. **Untested:** the case file with the new places, phones.

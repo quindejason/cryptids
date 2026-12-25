@@ -277,7 +277,7 @@ return function(f, Film)
 				return max(1 - t / 1.4, ramp(t, 21.9, 22.5))
 			end,
 			says = {
-				{ 1.1, 4.4, "Venezuela, <red>1974</red>" },
+				{ 1.1, 4.4, "Caño Callado, Venezuela, <red>1974</red>" },
 				{ 8, 11.4, "You played <red>past midnight</red>" },
 				{ 16.7, 18.5, "And <red>he</red> heard you" },
 				{ 18.7, 22.2, "A <red>loud</red> whistle means he is far away" },

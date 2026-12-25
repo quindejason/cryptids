@@ -77,12 +77,12 @@ local function card(t, info)
 	small.Position, under.Position = UDim2.new(0.5, 0, 0.5, -112), UDim2.new(0.5, 0, 0.5, 76)
 	say(small, tostring(info.Year), math.min((s - 0.5) / 0.25, out), View.Red)
 	draw(math.min((s - 0.6) / 0.2, out), 460 * (1 - (1 - math.clamp((s - 0.6) / 1.2, 0, 1)) ^ 4), 44)
-	local typed = math.clamp(math.floor((s - 0.8) * 30), 0, #info.Place)
+	local typed = math.clamp(math.floor((s - 0.8) * 30), 0, utf8.len(info.Place))
 	if typed ~= Story.typed and typed > 0 then
 		Sounds.play("Type", 0.22)
 	end
 	Story.typed = typed
-	say(under, string.sub(info.Place, 1, typed), out, View.Bone)
+	say(under, string.sub(info.Place, 1, utf8.offset(info.Place, typed + 1) - 1), out, View.Bone)
 	whose.Position = UDim2.new(0.5, 0, 0.5, 190)
 	say(whose, info.Note or "", math.min((s - 0.9) / 0.4, out) * 0.8, View.Bone)
 end

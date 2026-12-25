@@ -330,7 +330,7 @@ return function(f, Film)
 				return max(1 - ramp(t, 2.7, 4), ramp(t, LONG1 - 0.8, LONG1 - 0.1)) -- the lamps need this long to come on after the roll
 			end,
 			says = {
-				{ 0.5, 4.2, "Tyrol, <red>1987</red>" },
+				{ 0.5, 4.2, "Glockenau, Austria, <red>1987</red>" },
 				{ 6.2, 9.6, "Tonight the whole village <red>dresses up</red>" },
 				{ 10.7, 14, "as the <red>same</red> monster" },
 			},
