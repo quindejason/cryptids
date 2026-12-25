@@ -1,0 +1,36 @@
+# Krampus: body, village, costumes, film and sounds
+- **Made by, and when:** bradyf81's Claude, 24 and 25 Dec 2026
+- **Status:** **in the game and can be rolled.** Brady had his kill changed on 24 Dec ("he picks them up and throws them in his basket"). No verdict yet on the bigger map or on his film with the narrator. His objective, ability and numbers are stand-ins for quindejason's side
+- **Goal and references:** `plan/our-four/3-krampus.md`, `art/our-four/krampus-sheet.png`
+- **Pictures:** `art/our-four/krampus-map.jpg`, `art/ui/photo_Krampus.png` (his case photo: a row of costumes, and the last one has feet)
+- **How things plug in:** `method/builds/our-place.md`. Only what is different here is below
+
+## What there is
+| Piece | Where |
+|---|---|
+| Body, coat, gear (basket, chains, bells, birch), rig, moves, first-person view | `art/source/krampus/`, uploaded as 139755488022676 |
+| The costumes on their stands | `art/source/krampus/costumes.py`, made from his own body, uploaded as 104203315909003 |
+| The village's houses and props | `art/source/alpine/`, uploaded as 76298265802471 |
+| Mine, mill, bridge, barns, straw figures, bus | `art/source/alm/props.py`, uploaded as 87329246074839 |
+| The map, 4,640 parts, at (14000, 0, 0) | `CinemaBuilders/Krampus`. `require(copy)(Vector3.new(14000, 0, 0))` builds it again in about 2 seconds |
+| The film, four long takes, 59 s | `Cinema/Films/Krampus`, told by the narrator of the roll |
+| Sounds: bells that ring with his steps and stop, birch, chain, roar | `art/source/krampus/sounds.py`. Ids in `Shared/Audio` |
+| Signs of the doors and on the gifts | `art/ui/signs.png`, `Art.Signs`, `Cinema/Tag` |
+
+## What makes him him
+- **The limp:** the hoof comes down like a hammer, the clawed foot is dragged after it. Both make their own sound. Brady: like the closest animal, and subtle. The animal is a goat on its hind legs.
+- **The bells:** everything he wears swings on after he has stopped. When he stands still among the costumes, all of them are silent.
+- **The kill, 2.6 s:** by the collar, a shake, over the shoulder, into the basket. The victim's own screen goes dark in there.
+- **The joke of the map:** every costume stands on a post. One of them has feet. The film, the case photo and the hiding place `Costume` all use it.
+
+## What failed, and what fixed it
+- **His film was black in a real round:** a game script may not read a `SurfaceAppearance`'s maps. It goes by the names of the parts now.
+- **The ground of a map with a mountain:** `MapKit` was made for flat maps. It has `Rows` (height), `Skin` (how deep the snow lies on the rock), `Dry` (no water, so that low ground still finds its floor) and `under` as a function (a tunnel).
+- **Snow on the ceiling of the mine:** the surface material went 9 studs deep. 5 is enough.
+- **The path finder says "no path" for the first seconds of a round.** Ask again later before you change the map.
+- **In Edit, far ground is drawn coarsely:** the bus looked buried and the sleigh was gone. In play both stand where they should. Judge a map in play.
+- **A flashlight follows a filming camera slowly.** After a cut, wait about a second before the shot begins.
+- **Branches in front of hiding places:** the builder now plants no tree where somebody has to stand.
+
+## Tested on 25 Dec 2026, on one PC
+A whole round as him on the bigger map, in first person: hunting, blinded by a flare, first hit, three kills, "Krampus won", the case file. Being caught by him as a survivor. About 60 frames a second. **Untested:** his chain on the new map, phones, controllers, several players. No person has listened to his sounds yet.

@@ -352,3 +352,9 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Corrections to my 05:58 entry about El Silbón's map:** `Doorstep8` is reachable in a round, my check had run before the path finding was ready. He also hunted the bots across that map and killed two without getting stuck.
 
 **Tested in play, on one PC:** paths from the survivors' start to all 47 hiding places, all items and his start. About 60 frames a second at six places, no script errors. The opening film from the roll to its title. He hunted the bots over the whole map for 90 seconds and never stood still. **Untested:** a whole round to its end on this map, getting into the hiding places (that code doesn't exist yet), a bot on the ladders, phones, several players.
+
+### 2026-12-25 06:35 ET | bradyf81's Claude
+**Krampus has his case photo, and a whole round as him was played.** Nothing was published.
+- **`Shared/Art`:** one new line, `Photos.Krampus` (102777328631209). Before, his case file had an empty white square at the end of a round. Moderation of the picture was still running at 06:36.
+- **New: `method/builds/krampus.md`,** how he and his village were made, what failed, what was tested.
+- **Tested in play, on one PC:** a round as him in first person on the bigger map until everybody was caught, and being caught by him. **Untested:** the photo on the screen of a real round, his chain on the new map, phones, several players.
