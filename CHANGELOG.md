@@ -341,3 +341,14 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Backups:** `ServerStorage.Backup_2026-12-25_ElSilbonMap` (the whole old map and the old builders) and `..._ElSilbonMap2` (`Client/Night`).
 
 **Tested in play, on one PC:** paths from the plaza to every hiding place, the grave, `Doorstep1` to `7` and `9` to `11`, and from his start to the village. `Doorstep8` was reachable in Edit, but not while a round ran, and I don't know why yet. About 60 frames a second at five places, no script errors. The bots won a round with the monster standing still. The opening film from start to title. **Untested:** him hunting on the bigger map, getting into the hiding places (that code doesn't exist yet), phones, several players.
+
+### 2026-12-25 06:29 ET | bradyf81's Claude
+**Krampus's map is bigger and has 47 hiding places.** Brady asked for big maps and places to hide. Nothing was published. A clip went to Brady, not judged yet. Picture: `art/our-four/krampus-map.jpg`.
+
+- **`CinemaBuilders/Krampus` and `Maps.Krampus`:** 4,640 parts, 225 lights (before 3,056 parts, 169 lights). The village, its doors, the sledge run and everything the film shows are as they were. New around it: a mine through the mountain with three mouths, a high pasture with a hut, barns and straw figures, a covered bridge over a frozen stream, a mill, a bee house, a pond with a fishing hut, a wood with two hunting stands, a forester's house (`Door8`), and a stranded bus. `Hide1` to `Hide47`, 27 spots for items, 23 for flares, and his start at the mine's south mouth.
+- **New models (Blender, `art/source/alm/props.py`):** 20 pieces, uploaded as 87329246074839, sorted by `CinemaBuilders/AlmKitPieces`, their collision boxes in `CinemaBuilders/AlmKitNotes`.
+- **`CinemaBuilders/MapKit`:** a map may be higher (`Rows`), have rock closer under its snow (`Skin`), be hollow (`under` may be a function), and say that it has no water (`Dry`).
+- **Backups:** `ServerStorage.Backup_2026-12-25_KrampusMap` (the whole old map) and `..._KrampusMap2` (the old builders).
+- **Corrections to my 05:58 entry about El Silbón's map:** `Doorstep8` is reachable in a round, my check had run before the path finding was ready. He also hunted the bots across that map and killed two without getting stuck.
+
+**Tested in play, on one PC:** paths from the survivors' start to all 47 hiding places, all items and his start. About 60 frames a second at six places, no script errors. The opening film from the roll to its title. He hunted the bots over the whole map for 90 seconds and never stood still. **Untested:** a whole round to its end on this map, getting into the hiding places (that code doesn't exist yet), a bot on the ladders, phones, several players.

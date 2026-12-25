@@ -84,11 +84,12 @@ function K:r(a, b)
 end
 
 ---------------------------------------------------------------- ground
--- height(x, z) -> y, surface(x, z, y) -> material, water = level
+-- height(x, z) -> y, surface(x, z, y) -> material, under = the material deep down or a function(x, z), water = level
+-- b.Rows = how many layers of 4 studs it writes, from -16 up: 14 reach 40. b.Skin = how deep the material of the surface goes, 9
 function K:terrain(height, surface, under, water)
 	local H = self.Half
 	water = water and water - 2 -- the engine draws a surface two studs above the level written here (measured)
-	local bottom, rows, cells, STRIP = -16, 14, H / 2, 10
+	local bottom, rows, cells, STRIP, skinDeep = -16, self.Rows or 14, H / 2, 10, self.Skin or 9
 	Terrain:FillBlock(CF(self.centre + V3(0, 20, 0)), V3(H * 2 + 40, 120, H * 2 + 40), M.Air)
 	task.wait()
 	for strip = 0, cells - 1, STRIP do
@@ -104,11 +105,12 @@ function K:terrain(height, surface, under, water)
 				local h = height(x, z)
 				local skin = surface(x, z, h)
 				h -= 2
+				local deep = type(under) == "function" and under(x, z) or under
 				for j = 1, rows do
 					local low = bottom + (j - 1) * 4
 					local fill = math.clamp((h - low) / 4, 0, 1)
 					solid[i][j][k] = fill
-					material[i][j][k] = fill == 0 and M.Air or (h - low > 9 and under or skin)
+					material[i][j][k] = fill == 0 and M.Air or (h - low > skinDeep and deep or skin)
 					liquid[i][j][k] = water and low < water and fill < 1 and math.clamp((water - low) / 4, 0, 1) or 0
 				end
 			end
@@ -161,7 +163,7 @@ local down = RaycastParams.new()
 down.FilterType, down.IgnoreWater = Enum.RaycastFilterType.Include, true
 function K:y(x, z)
 	down.FilterDescendantsInstances = { Terrain }
-	local hit = workspace:Raycast(self.centre + V3(x, 60, z), V3(0, -120, 0), down)
+	local hit = workspace:Raycast(self.centre + V3(x, 90, z), V3(0, -150, 0), down)
 	return hit and hit.Position.Y - self.centre.Y or 0
 end
 function K:at(x, z, yaw, lift)
@@ -484,7 +486,7 @@ local function spot(name, cf, into)
 	return put("Part", { Name = name, Size = Vector3.one, CFrame = cf, Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }, into)
 end
 function K:point(where, name, x, z)
-	local from = self.centre + V3(x, math.max(self:y(x, z), 0) + 7.5, z)
+	local from = self.centre + V3(x, (self.Dry and self:y(x, z) or math.max(self:y(x, z), 0)) + 7.5, z) -- b.Dry = no water on this map
 	down.FilterDescendantsInstances = { Terrain, self.scenery }
 	local hit = workspace:Raycast(from, V3(0, -20, 0), down)
 	return spot(name, CF(hit and hit.Position or from - V3(0, 7, 0)), where)

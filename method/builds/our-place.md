@@ -17,6 +17,7 @@
 | Goals on screen | `Cinema/Card` | Done, not used now |
 | Trees, thatch, zinc, instruments, chair, canoe, bell, bust | `art/source/village/` (Blender scripts), uploaded as 82902592410307, sorted into `ServerStorage.CinemaKit` by `CinemaBuilders/VillageKit` | **In the place** |
 | Ranch, field, water and graveyard pieces | `art/source/llanos/props.py` (Blender, uses the village's pictures), uploaded as 127927579379885, sorted by `CinemaBuilders/LlanosKitPieces` with the skins of `Canoe` and `Reeds` | **In the place** |
+| Mine, mill, bridge, barns, straw figures, bus (for Krampus) | `art/source/alm/props.py` (Blender, uses the pictures of `alpine/`), uploaded as 87329246074839, sorted by `CinemaBuilders/AlmKitPieces` with the skins of `Cabin` and `Garland`, collision boxes in `AlmKitNotes` | **In the place** |
 | How he moves | `Cinema/Moves/ElSilbon`, written by `art/source/el-silbon/moves_out.py`, played by `Client/Motion` | **In the place.** He hunted, chased and killed in three test hunts as a figure made of boxes. Picture: `art/our-four/el-silbon-moves.jpg` |
 | Body, paint, skeleton | `art/source/el-silbon/` (Blender scripts), uploaded as 96255187288903, turned into `ReplicatedStorage.Cryptids.ElSilbon` by `CinemaBuilders/Body` | **In the place.** Picture: `art/our-four/el-silbon-our-model.png` |
 | Sounds | `art/source/el-silbon/sounds.py`: two whistles, the band, its last note, the wet night. Ids in `Shared/Audio` | **In the place.** Made from numbers, no samples. No person has listened to them yet |

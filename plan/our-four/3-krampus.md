@@ -54,22 +54,57 @@ Every player picks how naughty to be. Kicking a door open saves you two seconds 
 | **Speed** | 17 | Bells from 60 studs | Take the sledge run |
 
 ## Map: the village on the slope (made up)
-Steep lanes between timber houses, from the church at the top to the square at the bottom. About 420 x 360 studs, with a 40-stud drop.
+Steep lanes between timber houses, from the church at the top to the square at the bottom. **Bigger since 25 Dec 2026** (Brady: *"all maps should be pretty big since these monsters will be pretty fast"*, with *"hiding places like in wardrobes or in holes or smth or like safe spots"*): 640 x 640 studs of ground, of which about 500 x 500 can be walked on before the dark wall of forest. The village in the middle is unchanged, the country around it is new. Picture: `art/our-four/krampus-map.jpg`.
 ```text
-                 NORTH (top)
-        churchyard -- CHURCH TOWER -- mask carver's workshop
-            |        (lit clock)          |
-       upper lane ------- well ------- bakery
-            |                             |
-      SLEDGE RUN ===\\              woodshed row
-            |         \\                  |
-       lower lane ---- village square ---- inn
-                  (stalls, costume stands)
-                 SOUTH (bottom)
+                                NORTH (mountain)
+  HIGH PASTURE ------ west mouth ==== MINE ==== east mouth ----- bee house
+  (hut, barns,                     (hall, rails)                    |
+   straw figures)                       |                        barn
+      |                            south mouth                      |
+   hunting stand --- churchyard --- CHURCH TOWER --- workshop --- COVERED BRIDGE
+      |                 |           (lit clock)         |           :
+   FORESTER 8 ----- upper lane ------- well -------- bakery         : frozen
+   (sign: tree)         |                               |           : stream
+      |           SLEDGE RUN ===\\              woodshed row        : 
+   the wood             |        \\                    |          MILL
+      |             lower lane ----- square ---------- inn          |
+   hunting stand        |      (stalls, costume stands)             |
+      |                 |                               |        meadow barn
+   BUS (stranded) ------'---- straw figures ---- barn --'--- POND (fishing hut)
+                                SOUTH (bottom)
 ```
 - **Landmark:** the church clock. **It is the round's timer,** and it reaches midnight.
-- **Mood:** gold windows, blue snow, lanterns, wood smoke. A Christmas card with something wrong in it. No storm.
+- **Mood:** gold windows, blue snow, lanterns, wood smoke. A Christmas card with something wrong in it. No storm. The further out you go, the fewer lights.
 - **The sledge run:** climb slowly, ride down fast. Fun in itself, and an escape. It drops you in the square, where the costumes stand.
+- **The mine is the second shortcut:** a tunnel through the mountain with three mouths and a hall in the middle. Fast, but whoever is inside hears his bells from everywhere and sees nothing coming.
+- **Straw figures** stand on the meadows. They are as tall as a person and shaggy, and in the dark they have his outline on purpose. Three are hollow.
+- **He starts in the mountain** (`CryptidSpawn`, at the mine's south mouth). Survivors walk 366 studs from their start to his.
+- **Landmarks to call out:** the mine and the bee house (north-east), the hut on the pasture (north-west), the tree sign (west), the yellow bus (south-west), the pond (south-east), the mill wheel (east).
+
+### Hiding places
+`Props.Hide1` to `Hide47`, built like the ones on the other two maps: attribute `Kind`, attribute `Out` (where somebody stands after getting out), and children named `Door` with the attributes `Shut` and `Open`. The rules are the ones in `1-wendigo.md`.
+
+| Kind | How many | Where |
+|---|---|---|
+| Costume (an empty stand: you become one of the costumes) | 5 | Workshop door, along the lanes, square |
+| Chest | 5 | Houses, church tower, mine, mill |
+| Hay (dive in) | 5 | Barns |
+| Wardrobe | 4 | Bakery, workshop, inn, mountain hut |
+| HayMan (a hollow straw figure), Roots, Log | 3 each | Meadows, wood |
+| Stall, OreCart, Bed (under it), HuntStand, Snow (a dug-out) | 2 each | Square, mine, hut and mill, wood |
+| Barrel (the inn's big cask), Altar, Confessional, Sleigh, Bridge (under it), BeeHouse, Hut (on the ice), Bus (behind the last seat), Luggage (the bus's flap) | 1 each | |
+
+**Good to know for the rules:**
+- **The costume is the one to build first.** It is his own trick turned round: he counts seven stands, and now there is one more. Our proposal: standing in one hides you completely while you don't move, and his bells still shake when he walks past, so you know how near he is.
+- **The hunting stands** are 13 studs up a ladder. A bot monster only comes up if its `AgentCanClimb` is on. A place with one way out is only fair if he can get there too.
+- **`Door8`, `Lamp8` and `Home8`** (sign: tree) belong to the forester. Nothing needs them yet. With an eighth parcel there would be a reason to go into the wood.
+
+### Where the new places come from
+- **The mine:** at Schwaz they dug silver from the Middle Ages until 1957, [more than 250 tunnels and about 500 km](https://tirol.gv.at/fileadmin/themen/kunst-kultur/museum/Museen_in_Tirol/Fachartikel_A-Z_2010-2022/Schwaz-Silberbergwerk_MdM_06-2022_SS.pdf). Ours is small, shut and made up.
+- **St Barbara's shrine in the mine:** she looks after miners, and [her day is 4 December](https://www.steiermark.com/de/Presse-Medien/Pressetexte/UNESCO-Kulturerbe-rund-um-den-Barbaratag-erleben_pr_91166271), the day before Krampus comes. That is why her candles are still burning.
+- **The mill:** there is a watermill in [the Museum of Tyrolean Farms in Kramsach](https://www.wikipedia.org/wiki/Museum_of_Tyrolean_Farms). The barns, the hut and the covered bridge are from general knowledge, without a source yet.
+- **Straw figures:** a [Heumandl](https://www.komoot.com/highlight/6362051) is a post with crossbars, hung with cut grass to dry, about as tall as a small person. **Our invention:** that some are still out in December, and that they are hollow.
+- **The bee house:** painted boards on beehives are known [from Carinthia and Carniola, 1758 to about 1900](https://sammlung.volkskundemuseum.at/topic/view/303190). We found no source for Tyrol. Ours carry the pictures of the houses' shutters. Ask the reader from Tyrol or Salzburg about it.
 
 ## Objectives: make it to midnight
 1. **Find.** St Nicholas's sledge has tipped over. Gather the parcels from the lanes, 2 to 6 depending on the size of the crew.
