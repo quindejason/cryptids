@@ -46,6 +46,12 @@ function On.Sound(name, position, volume, range, speed)
 	Sounds.at(name, position, volume, range, speed)
 end
 
+-- Somebody calls out there in the storm. name: Voices.sound(who, line). under: how deep in snow, 0 to 1.
+-- wrong: the Wendigo says it.
+function On.Voice(name, position, under, wrong, range)
+	Sounds.voice(name, position, { under = under, wrong = wrong, range = range, volume = 1.5 })
+end
+
 function On.Released()
 	Sounds.play("HorrorHit", 0.6)
 	Sounds.play("Boom", 0.7, 0.8)

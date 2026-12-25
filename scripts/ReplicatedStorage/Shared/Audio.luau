@@ -127,14 +127,14 @@ local Library = {
 	RollRide = { { 128734063801292, 1.00, 0.00 } }, -- fits Cinema/Reel second by second
 	RollHit = { { 125911570199927, 1.00, 0.00 } },
 	RollOpen = { { 75380075013905, 1.00, 0.00 } }, -- "One of these monsters has escaped. Let's see who takes you tonight."
-	NameElSilbon = { { 102625782437818, 1.00, 0.00 } }, -- each one: the name, the date, the time, the place
-	NameWendigo = { { 118138619306422, 1.00, 0.00 } },
-	NameKrampus = { { 113214404793439, 1.00, 0.00 } },
-	NameLochNess = { { 102371419634984, 1.00, 0.00 } },
-	NameBigfoot = { { 107523487324227, 1.00, 0.00 } },
-	NameYeti = { { 70600696357558, 1.00, 0.00 } },
-	NameMothman = { { 106376275545098, 1.00, 0.00 } },
-	NameChupacabra = { { 113450053848667, 1.00, 0.00 } },
+	NameElSilbon = { { 105231920999522, 1.00, 0.00 } }, -- each one: the name, the date, the time, the place
+	NameWendigo = { { 131304100014602, 1.00, 0.00 } },
+	NameKrampus = { { 119213009247097, 1.00, 0.00 } },
+	NameLochNess = { { 129247014284285, 1.00, 0.00 } },
+	NameBigfoot = { { 119988725282695, 1.00, 0.00 } },
+	NameYeti = { { 85027753673049, 1.00, 0.00 } },
+	NameMothman = { { 76618049488714, 1.00, 0.00 } },
+	NameChupacabra = { { 99725175659203, 1.00, 0.00 } },
 	-- Loops
 	BulbBuzz = { { 9116270244, 5.02, 0.00 } },
 	Chase = { { 9042674975, 0.70, 0.00 } },
@@ -166,13 +166,25 @@ local Library = {
 	WorkSpark = { { 9120426781, 2.00, 0.00 } },
 }
 
--- What players call to each other: four voices, eight lines, each voice one recording. The fifth number is how long the
--- line is, because the next one follows (art/source/wendigo/calls.py, which line is which: Shared/Voices).
-local Lines = { "Here", "Where", "Help", "Run", "Wait", "Found", "Behind", "Way" }
-for voice, id in { ManA = 118571873087229, ManB = 78826494365424, WomanA = 124963057556955, WomanB = 92940787205826 } do
-	for i, line in Lines do
-		Library["Call" .. voice .. line] = { { id, 1.00, (i - 1) * 2.4, 0.1, 1.5 } }
+-- People who speak. Everybody is one recording with a line every three seconds, and the fifth number stops it before
+-- the next one (art/source/wendigo/people.py). Shared/Voices says who they are and what the lines mean.
+local function people(kind, lines, who)
+	for name, id in who do
+		for i, line in lines do
+			Library[kind .. name .. line] = { { id, 1.00, (i - 1) * 3, 0.04, 2.9 } }
+		end
 	end
 end
+people("Call", { "Here", "Where", "Help", "Run", "Wait", "Found", "Behind", "Way", "Anybody", "Dig", "Rope", "Train" }, {
+	WomanA = 103910933094456, WomanB = 75443500251733, WomanC = 99306498476889,
+	ManA = 90858463429653, ManB = 112342568963161, ManC = 95321072723849,
+})
+people("Lost", { "Help", "HelpMe", "Here", "OverHere", "Snow", "Hello", "Hands", "Leave", "Way", "Light", "Thanks" }, {
+	Clara = 101683339387610, Nora = 106299631789214, Maggie = 83241514550567,
+	George = 101839800650953, Frank = 90723411829133, Henry = 91007953135592,
+	Edith = 109285994159305, Agnes = 72394175981020, Mabel = 121348608903950,
+	Ben = 116735008635593, Leo = 133360785957236, Arthur = 88298097027409,
+})
+people("Crew", { "Back", "Warm", "One", "Two", "Three", "Four", "Last", "Board", "NotOurs", "Worse" }, { Conductor = 76514021752278 })
 
 return Library

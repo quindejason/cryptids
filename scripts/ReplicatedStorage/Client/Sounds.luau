@@ -151,6 +151,35 @@ function Sounds.hit(name, volume, o)
 	return p
 end
 
+-- Somebody calling, out in a storm. o.under: 0 in the open .. 1 deep in snow. o.wrong: it isn't a person who says it.
+-- Snow and distance take the high notes away, so a call that sounds clear is close. A person never says a line exactly
+-- the same way twice. What isn't a person always does, a little too low, and as if from inside something.
+function Sounds.voice(name, where, o)
+	local take = where and pick(name)
+	if not take then
+		return nil
+	end
+	o = o or {}
+	local range, under = o.range or 260, math.clamp(o.under or 0, 0, 1)
+	local e, holder = emitter(where, range)
+	local at = typeof(where) == "Vector3" and where or where.Position
+	local far = math.clamp((workspace.CurrentCamera.CFrame.Position - at).Magnitude / range, 0, 1)
+	local p = player(take, (o.volume or 1) * (1 - 0.3 * under), e)
+	local air = View.make("AudioFilter", { FilterType = Enum.AudioFilterType.Lowpass12dB, Frequency = math.max(420, 14000 * 0.16 ^ far * 0.1 ^ under) }, e)
+	wire(air, e)
+	if o.wrong then
+		local hollow = View.make("AudioReverb", { DecayTime = 0.9, WetLevel = -9, DryLevel = 0 }, e)
+		local low = View.make("AudioPitchShifter", { Pitch = 0.94 }, e)
+		wire(p, low)
+		wire(low, hollow)
+		wire(hollow, air)
+	else
+		wire(p, air)
+	end
+	start(p, take, o.wrong and 1 or math.random(97, 103) / 100, nil, holder == where and e or holder)
+	return p
+end
+
 function Sounds.fade(p, seconds)
 	if p and live[p] then
 		live[p] = nil

@@ -226,7 +226,7 @@ function Night.step(dt)
 	local thick = look.density - (monster and 0.09 or 0)
 	if look.storm then
 		gust = shot and look.gust or Storm.gust()
-		thick = (look.density + 0.12 * gust * look.storm) * (monster and 0.93 or 1) -- it sees a little further than people do, not more
+		thick = (look.density + 0.2 * gust * look.storm) * (monster and 0.93 or 1) -- it sees a little further than people do, not more
 	end
 	now.density = View.ease(now.density, (whiteout and (monster and 0.6 or 0.86)) or thick, 2.2, dt)
 	air.Density = now.density

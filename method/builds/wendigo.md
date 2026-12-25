@@ -27,7 +27,17 @@ The friend speaks with the voice of the player who plays him (`Voices.of`).
 ## The kill
 One motion, 2 seconds: `Moves/Wendigo`, `Effects` (`Blows.Wendigo`, `iceUp`), `Lens` (the frost, three pictures from `art/source/wendigo/frost.py`). It hits at 0.13 s, slams at 0.72 s, roars at 1.2 s, and the screen is closed at 1.9 s. The HUD is hidden for the victim. From the victim's eyes, filmed 17:50: their own head, hands and light stood in the picture, and the monster was a black shape. `Eyes` now hides the victim's own body from the victim while they are being killed (every monster), takes a small cold light along with the camera, and the blue skin of ice is only drawn for the others. A flare that saves somebody takes the ice away.
 
+## The passengers and the voices
+**For the rescue, 25 Dec 2026.** Picture: `art/our-four/wendigo-passengers.jpg`.
+- **`ReplicatedStorage.Passengers`:** 12 lost people and the conductor as whole avatars with a Humanoid, made by `CinemaBuilders/Passengers` from the looks in `Cinema/People`. Each wears one colour that stands out in a storm. The films use the same looks.
+- **Voices:** 19 recordings, one for each person, `art/source/wendigo/VOICES.md`. Which line plays when: `plan/our-four/1-wendigo.md`.
+- **`Sounds.voice`** takes the high notes away with distance and snow, and lowers and hollows the Wendigo's copies.
+- **Measured in a clip from the game:** voices stand 10 to 20 dB above the storm up to about 50 studs. A gust hides the Wendigo completely at 40 studs, a lull shows it clearly.
+- **What failed:** shadowed scarves and long coats that came out black, because their picture is dark. `plain` (one colour, no picture) instead of `dye` (tint). Skirts are short on avatars, so the legs wear the colour of the skirt.
+
 ## Things to hook objectives onto
+**The rescue uses `Lost1` to `16`, `Hide1` to `28`, `Fire1` to `3`, `Safe` and `Points.Ropes`: see the plan. The list below is from the first idea.**
+
 In `Maps.Wendigo.Props`: `Food1` to `Food6`, `CookPot`, `Bowl1` to `Bowl3`, `Crew1` to `Crew3`, `WoodBlock`, `Pump`, `Brake1` to `Brake3`, `StoreDoor`, `DinnerBell`, `Whistle`. `Boiler` and `CookStove` only make sound. The stand-in is `Game/Scenarios/Wendigo` ("Stay alive until the train leaves"). Its ability is `Abilities.Wendigo` in `Game/Combat`: it stands still for 1.2 s and a voice says "hello" or "I'm here".
 
 ## Kept out on purpose

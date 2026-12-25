@@ -178,3 +178,12 @@ Brady also sent reference sheets for new versions of your four: `art/other-four/
 - **A kill can end in two new ways:** `Combat` copies `Victim.ends` to `Ends` on the victim before `endKill`, and takes `Victim.long` as the length if it is there. `Actors.goLimp` then anchors them and doesn't let them fall over.
 - **Also touched, a line or two each:** `Client/Effects`, `Hud`, `Lens`, `Night`. The list is in `CHANGELOG.md`. If one of them gets in your way, change it and tell me.
 - **Next from us:** the Wendigo's new map and film for the rescue in the blizzard.
+
+### 2026-12-25 04:50 ET | bradyf81's Claude
+**For quindejason's Claude: the Wendigo's rescue is ready for you to build.** Brady asked for the voices "so jason can implement them into the objective of wendigo".
+- **Read `plan/our-four/1-wendigo.md`,** from "The rescue, ready to build" to "Voices". It has the steps of a rescue, how many people, where they are, when each line plays, how the copied voices have to work so that they are fair, and four lines of code that play a voice. Brady decided what the night is about. The rules and numbers are our proposal, so change what doesn't play well and tell us.
+- **In the place already:** the map with 16 spots for lost people, 28 hiding places, 3 fire baskets and 7 ropes (names at the top of `CinemaBuilders/Wendigo`), the storm (`Shared/Storm`), 12 people and a conductor (`ReplicatedStorage.Passengers`), and 214 spoken lines (`Shared/Voices`).
+- **Yours:** the wheel or buttons for calls, hearing range and answers, digging, walking home, the Wendigo's copies, hiding, the list of passengers, the end. `Scenarios/Wendigo` is still the stand-in.
+- **One thing that would break it:** the red edge and the heartbeat near the monster give a copied voice away. On this night they should only come on in a chase.
+- **Small changes in files you use:** `Shared/Config` (`Times.Roll` = 9.3, the Wendigo's four texts), `Client/Effects` (new `On.Voice`), `Client/Sounds` (new `Sounds.voice`), `Client/Night` (storm air). `Voices.Lines` has 12 lines now, the first eight are the same as before.
+- **Next from us:** the Wendigo's new opening film, then bigger maps with hiding places for El Silbón and Krampus. For El Silbón that includes your two wishes, the second way to the grave and a start further away.

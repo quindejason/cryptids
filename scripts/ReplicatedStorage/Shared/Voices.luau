@@ -1,13 +1,21 @@
---[[ Calls: short lines players say with a button, so nobody needs voice chat. Two men's voices and two women's.
-     For quindejason to plug in. The buttons, who hears it and what the Wendigo may copy are his; this only knows the sounds.
-       Voices.Lines                          { { id, text } .. } in the order they would stand on a wheel
-       Voices.of(player or character)        "ManA", "ManB", "WomanA" or "WomanB": the attribute Voice if there is one
-       Voices.sound(voice, line)             the name of the recording, for Sounds.at(name, where, loudness, range)
+--[[ Everybody who speaks: players with a button (so nobody needs voice chat), the lost people of the Wendigo's night, and
+     the train's conductor. For quindejason to plug in. The buttons, who hears it, who says what when and what the Wendigo
+     may copy are his; this only knows the voices. When each line is meant: plan/our-four/1-wendigo.md, "Voices".
+       Voices.Lines                          { { id, text } .. } what players can call, eight for every night, then four
+       Voices.Wheel.Wendigo                  the eight that belong on the wheel on his night
+       Voices.of(player or character)        "ManA" .. "WomanC": the attribute Voice if there is one
+       Voices.Lost                           { { id, who, age } .. } twelve people from the train
+       Voices.LostLines, Voices.CrewLines    { { id, text } .. }
+       Voices.sound(voice, line)             the name of the recording, for anybody: ("WomanA", "Dig"), ("Clara", "Help"),
+                                             ("Conductor", "One")
+     Everybody hears it: Effect:FireAllClients("Voice", Voices.sound(who, line), position, under, wrong)
+       under = the attribute Muffle of the place (0 in the open, 1 deep in snow), wrong = true when the Wendigo says it.
+     On one screen only: Sounds.voice(name, where, { under =, wrong =, range =, volume = })
        Voices.guess(player)                  on the server, once when somebody joins. It waits for the catalogue:
                                              task.spawn(function() player:SetAttribute("Voice", Voices.guess(player)) end)
      Roblox doesn't tell anybody's gender, and it can't be seen for sure. The guess reads the names of what the avatar
      wears, so everybody needs a way to pick another voice.
-     The recordings: art/source/wendigo/calls.py. Nobody's own voice is ever recorded. ]]
+     The recordings: art/source/wendigo/people.py. Nobody's own voice is ever recorded. ]]
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 
@@ -15,12 +23,34 @@ local Voices = {
 	Lines = {
 		{ "Here", "Over here!" }, { "Where", "Where are you?" }, { "Help", "Help me!" }, { "Run", "Run!" },
 		{ "Wait", "Wait for me!" }, { "Found", "I found something!" }, { "Behind", "Behind you!" }, { "Way", "This way!" },
+		{ "Anybody", "Is anybody out there?" }, { "Dig", "Dig here!" }, { "Rope", "Follow the rope!" }, { "Train", "Get to the train!" },
 	},
-	Names = { "ManA", "ManB", "WomanA", "WomanB" },
+	Wheel = { Wendigo = { "Anybody", "Where", "Way", "Dig", "Rope", "Train", "Help", "Behind" } },
+	Names = { "ManA", "WomanA", "ManB", "WomanB", "ManC", "WomanC" },
+	Lost = {
+		{ "Clara", "a teacher on her way home", 28 }, { "George", "sells farm machines", 45 }, { "Edith", "visiting her grandchildren", 68 },
+		{ "Ben", "a student", 19 }, { "Nora", "a nurse", 28 }, { "Frank", "a carpenter", 45 }, { "Agnes", "a retired baker", 68 },
+		{ "Leo", "looking for work", 19 }, { "Maggie", "a singer", 28 }, { "Henry", "a doctor", 45 }, { "Mabel", "has never missed a train", 68 },
+		{ "Arthur", "his first trip alone", 19 },
+	},
+	LostLines = {
+		{ "Help", "HELP!" }, { "HelpMe", "Help me!" }, { "Here", "I'm over here!" }, { "OverHere", "Over here!" }, { "Snow", "I'm under the snow!" },
+		{ "Hello", "Hello? Is somebody there?" }, { "Hands", "I can't feel my hands." }, { "Leave", "Don't leave me!" }, { "Way", "Which way?" },
+		{ "Light", "I can see the light!" }, { "Thanks", "Thank you. Oh, thank you." },
+	},
+	CrewLines = {
+		{ "Back", "Bring them back to the train!" }, { "Warm", "Come in, quick, get warm." }, { "One", "That's one safe." }, { "Two", "That's two safe." },
+		{ "Three", "That's three safe." }, { "Four", "That's four safe." }, { "Last", "Only one more!" },
+		{ "Board", "That's everybody we can wait for! Get on board!" }, { "NotOurs", "That wasn't one of ours." }, { "Worse", "The storm's getting worse." },
+	},
 }
 
+local Kind = { Conductor = "Crew" }
+for _, who in Voices.Lost do
+	Kind[who[1]] = "Lost"
+end
 function Voices.sound(voice, line)
-	return "Call" .. voice .. line
+	return (Kind[voice] or "Call") .. voice .. line
 end
 
 function Voices.of(who)
@@ -65,11 +95,10 @@ function Voices.guess(player)
 			end
 		end
 	end
-	local second = player.UserId // 2 % 2 == 1
 	if score == 0 then
 		return Voices.Names[player.UserId % #Voices.Names + 1]
 	end
-	return (score > 0 and "Woman" or "Man") .. (second and "B" or "A")
+	return (score > 0 and "Woman" or "Man") .. string.sub("ABC", player.UserId % 3 + 1, player.UserId % 3 + 1)
 end
 
 return Voices

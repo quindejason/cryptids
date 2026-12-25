@@ -112,6 +112,7 @@ return function(f, Film)
 	local DRESS = V3(14.2, 0, -61.8)
 	local function doorstep(t)
 		if f.cast[you] then -- You put an orange in a boot, and get up
+			local t = t - 2 -- not before the picture is there
 			local at = on(0.9, -65.3, 16)
 			local up = ramp(t, 4.6, 6.4)
 			local pose = mix(add(Kneel, breath(t, 1)), add(Stand, breath(t, 1)), up)
@@ -326,10 +327,10 @@ return function(f, Film)
 		{ -- 1. boots on a doorstep
 			long = LONG1, hand = 0.16, cam = fly[1],
 			dark = function(t)
-				return max(1 - t / 1.4, ramp(t, LONG1 - 0.8, LONG1 - 0.1))
+				return max(1 - ramp(t, 2.7, 4), ramp(t, LONG1 - 0.8, LONG1 - 0.1)) -- the lamps need this long to come on after the roll
 			end,
 			says = {
-				{ 0.9, 3.9, "Tyrol, <red>1987</red>" },
+				{ 0.5, 4.2, "Tyrol, <red>1987</red>" },
 				{ 6.2, 9.6, "Tonight the whole village <red>dresses up</red>" },
 				{ 10.7, 14, "as the <red>same</red> monster" },
 			},

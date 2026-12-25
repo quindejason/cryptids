@@ -44,7 +44,7 @@ function Blizzard.new(power)
 	for n = 0, SIDE * SIDE - 1 do
 		local p = plate("Air", V3(TILE, HIGH, TILE))
 		local flakes = emitter(p, {
-			Texture = SMOKE, Color = ColorSequence.new(rgb(176, 188, 210)), LightInfluence = 0.45, Size = NumberSequence.new(0.3, 0.3), Squash = NumberSequence.new(-1.1),
+			Texture = SMOKE, Color = ColorSequence.new(rgb(226, 234, 248)), LightInfluence = 0.25, Size = NumberSequence.new(0.32, 0.32), Squash = NumberSequence.new(-1.1),
 			Orientation = Enum.ParticleOrientation.VelocityParallel, Transparency = key({ 0, 1 }, { 0.14, 0.1 }, { 0.85, 0.2 }, { 1, 1 }),
 			Lifetime = NumberRange.new(0.75, 1.1), Speed = NumberRange.new(26, 34), SpreadAngle = Vector2.new(9, 9), Acceleration = V3(0, -7, 0),
 		})
@@ -117,7 +117,7 @@ function Blizzard:step(camera, dt, gust)
 	self.eye = eye
 	local wild = 0.5 + 0.5 * gust
 	for _, tile in self.tiles do
-		tile.flakes.Rate = 110 * wild * self.power
+		tile.flakes.Rate = 160 * wild * self.power
 		tile.flakes.Speed = NumberRange.new(16 + 26 * gust, 24 + 34 * gust)
 		if cut and tile.flakes.Enabled then
 			tile.flakes:Emit(math.floor(90 * wild * self.power))

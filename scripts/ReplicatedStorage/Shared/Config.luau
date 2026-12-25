@@ -167,11 +167,11 @@ Config.Cryptids.Wendigo = {
 	Wide = 1.7,
 	Camera = { Back = 15, Up = 2.2 },
 	Ability = { Name = "Call", Cooldown = 16, Tip = "A friend's voice from where you stand. You can't move while you call" },
-	Sense = "You smell whoever carries food. The more they carry, the further.",
-	Case = "It copies voices. If a friend calls you from the trees, look first.",
+	Sense = "You see a little further through the storm than they do. Make them come to you.",
+	Case = "It copies voices. If somebody calls you from the storm, make sure it's a person.",
 	Note = "Windigo stories belong to Algonquian-speaking peoples and are still told. The antlers come from modern horror. This version is ours.",
-	Win = "Everyone ate. The train left before the tracks froze.",
-	Lose = "They counted the bowls in the morning. One too many.",
+	Win = "They went back out for people they had never met. The train got through.",
+	Lose = "The train was found in spring. Somebody inside was still calling.",
 	Film = 53.2,
 }
 

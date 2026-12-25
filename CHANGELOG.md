@@ -297,3 +297,17 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 **Studio still plays an older version of the names, which Brady turned down.** The new ones are made (`narrator.py`) but not uploaded.
 
 **Untested:** the storm in play, sound on phones, several players.
+
+### 2026-12-25 04:50 ET | bradyf81's Claude
+**The roll's last version is in the game, and the Wendigo's rescue has its people and voices.** Nothing was published.
+
+- **Roll:** what was only here on 03:20 is in Studio now, with the eight new names. Seen in a round: roll, name, about 3 s of black with the place, then the opening film. Krampus's film fades in from black, because the engine needs about 3 s to light the lamps of the first picture.
+- **Voices (`Shared/Audio`, `Shared/Voices`, `art/source/wendigo/`):** 12 lost people, 6 voices with 12 lines for players, the conductor. The old eight computer voices are gone.
+- **`Client/Sounds`:** new `Sounds.voice`. **`Client/Effects`:** new `On.Voice`, so that the server can let everybody hear a line.
+- **People:** `ReplicatedStorage.Passengers`, `CinemaBuilders/Passengers`, new looks in `Cinema/People`.
+- **Storm (`Client/Night`, `Cinema/Blizzard`):** thicker air in a gust, and smaller, softer snowflakes.
+- **`Shared/Config`:** `Times.Roll` is 9.3. The Wendigo's texts (sense, case, win, lose) are about the rescue, not about food.
+- **Plan:** `plan/our-four/1-wendigo.md` has all rules, numbers and lines for the rescue. The food idea is out.
+- **Backups in `ServerStorage`:** `Backup_2026-12-25_RollEnd`, `_Voices`, `_Passengers`, `_Passengers2`.
+
+**Tested in play, on one PC:** the roll into Krampus's film, all 214 lines exist and load, voices in a gust and in a lull, about 60 frames a second in the storm, no script errors. **Untested:** the other seven names inside a round, phones, several players, the passengers walking, the new texts on their screens. Roblox's moderation has approved the six voice files I looked up, the others were not looked up.

@@ -11,4 +11,4 @@
 
 Brady on the Wendigo: *"i want wendigo to be the classically portrayed one with antlers and creepy and stuff"*.
 
-**Our own work so far** is in the same folder: `el-silbon-our-model.png` (the model) and `el-silbon-moves.jpg` (walk, run, swing, whistle, counting bones, kill), and `wendigo-in-the-game.jpg` (in the roll, its own view, its kill from both sides).
+**Our own work so far** is in the same folder: `el-silbon-our-model.png` (the model) and `el-silbon-moves.jpg` (walk, run, swing, whistle, counting bones, kill), `wendigo-in-the-game.jpg` (in the roll, its own view, its kill from both sides), and `wendigo-passengers.jpg` (the twelve lost people and the conductor).

@@ -40,12 +40,51 @@ People.Looks.Brakeman = { skin = 1, wear = { { 75068237690215, T.Hat }, { 115116
 People.Looks.Carver = { skin = 4, wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(48, 58, 44), Pants = rgb(66, 50, 38) }, dye = { Shirt = rgb(186, 172, 150), Jacket = rgb(84, 108, 82) } }
 People.Looks.Neighbour = { skin = 4, wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(58, 52, 50), Pants = rgb(48, 50, 58) }, dye = { Shirt = rgb(150, 66, 54), Jacket = rgb(108, 104, 108) } }
 People.Looks.Mother = { skin = 4, wear = { { 120133353046905, T.Hair }, { 9240776381, T.DressSkirt, true }, { 9240752338, T.Shirt, true }, { 8648380153, T.Jacket, true } }, dye = { DressSkirt = rgb(150, 60, 56), Shirt = rgb(190, 180, 164), Jacket = rgb(96, 110, 92) } }
+-- The passengers of the train in the snow, 1913: dressed for the cold, and each in one colour you can find in a storm.
+-- Who they are and how they sound: Shared/Voices. As whole avatars for the game: CinemaBuilders/Passengers.
+do
+	local PANTS, SHIRT, SKIRT, CAP, FUR = 115116498363723, 130659623784466, 9240776381, 75068237690215, 135427128310496
+	local COCOON, WOOL, SHORT = 97282982988381, 136602842535990, 8648380153 -- a lady's coat, a gentleman's coat, a worker's jacket
+	local WHITE_SCARF, BEARD, OLD_BEARD = 76488224214653, 13631062181, 12485420018
+	local PALE = rgb(222, 178, 146)
+	local function man(o)
+		local wear = { { PANTS, T.Pants, true }, { SHIRT, T.Shirt, true }, { o.jacket or WOOL, T.Jacket, true } }
+		for _, w in o.more do
+			table.insert(wear, w)
+		end
+		return { skin = o.skin, color = o.color, tall = o.tall, body = o.body, wear = wear, legs = rgb(40, 32, 28),
+			plain = { Pants = o.pants or rgb(52, 46, 44), Hat = o.hat, Neck = o.scarf, Jacket = not o.jacket and o.coat or nil },
+			dye = { Shirt = rgb(150, 140, 124), Jacket = o.coat, Hair = o.hair, Face = o.beard } }
+	end
+	local function woman(o)
+		local wear = { { SKIRT, T.DressSkirt, true }, { 9240752338, T.Shirt, true }, { o.jacket or COCOON, T.Jacket, true } }
+		for _, w in o.more do
+			table.insert(wear, w)
+		end
+		return { skin = o.skin, color = o.color, tall = o.tall or 0.94, body = o.body or 0.55, wear = wear, legs = o.skirt,
+			plain = { Neck = o.scarf, Hair = o.wig }, dye = { DressSkirt = o.skirt, Shirt = rgb(180, 170, 156), Jacket = o.coat, Hair = o.hair, Hat = o.hat } }
+	end
+	local L = People.Looks
+	L.Clara = woman({ color = PALE, coat = rgb(70, 110, 190), skirt = rgb(70, 66, 84), scarf = rgb(235, 225, 205), more = { { 112621019410051, T.Hair }, { WHITE_SCARF, T.Neck } } })
+	L.Nora = woman({ skin = 3, coat = rgb(255, 250, 240), skirt = rgb(110, 120, 140), scarf = rgb(205, 40, 36), more = { { 120133353046905, T.Hair }, { WHITE_SCARF, T.Neck } } })
+	L.Maggie = woman({ color = PALE, coat = rgb(170, 34, 48), skirt = rgb(52, 40, 46), wig = rgb(112, 52, 34), more = { { 134988931540034, T.Hair }, { FUR, T.Hat } } })
+	L.Edith = woman({ color = PALE, tall = 0.88, coat = rgb(110, 92, 150), skirt = rgb(74, 66, 78), hair = rgb(176, 172, 170), scarf = rgb(210, 200, 225), more = { { 15988497472, T.Hair }, { WHITE_SCARF, T.Neck } } })
+	L.Agnes = woman({ skin = 2, tall = 0.86, coat = rgb(150, 96, 52), skirt = rgb(84, 64, 50), more = { { 82886779385755, T.Hair } } })
+	L.Mabel = woman({ skin = 4, tall = 0.87, coat = rgb(200, 150, 50), skirt = rgb(66, 60, 52), hair = rgb(196, 194, 192), more = { { 15988497472, T.Hair }, { 103366084927764, T.Hat } } })
+	L.George = man({ color = PALE, coat = rgb(120, 84, 56), hat = rgb(74, 58, 44), scarf = rgb(190, 150, 70), more = { { CAP, T.Hat }, { 13674565377, T.Face }, { WHITE_SCARF, T.Neck } } })
+	L.Frank = man({ skin = 4, jacket = SHORT, coat = rgb(190, 70, 44), more = { { 103855370093316, T.Hat }, { BEARD, T.Face } } })
+	L.Henry = man({ skin = 1, coat = rgb(74, 78, 92), scarf = rgb(60, 130, 110), more = { { 16137069323, T.Hat }, { 83450613526053, T.Face }, { WHITE_SCARF, T.Neck } } })
+	L.Ben = man({ color = PALE, tall = 0.95, body = 0.5, jacket = SHORT, coat = rgb(76, 124, 74), scarf = rgb(225, 180, 60), more = { { 94099636613860, T.Hair }, { WHITE_SCARF, T.Neck } } })
+	L.Leo = man({ skin = 2, tall = 0.96, body = 0.5, jacket = SHORT, coat = rgb(110, 116, 130), hat = rgb(60, 62, 72), scarf = rgb(210, 90, 40), more = { { CAP, T.Hat }, { WHITE_SCARF, T.Neck } } })
+	L.Arthur = man({ color = PALE, tall = 0.93, body = 0.45, coat = rgb(60, 96, 140), scarf = rgb(200, 44, 40), more = { { 130990454100923, T.Hat }, { WHITE_SCARF, T.Neck } } })
+	L.Conductor = man({ color = PALE, coat = rgb(40, 50, 92), pants = rgb(34, 38, 56), hat = rgb(26, 32, 60), more = { { 17481183809, T.Hat }, { OLD_BEARD, T.Face } } })
+end
 local SPARE = { "Hand", "Dancer", "Baker", "Sister" } -- who takes the place of a bot
 
 local function describe(look)
 	local d = Instance.new("HumanoidDescription")
 	for _, k in { "HeadColor", "TorsoColor", "LeftArmColor", "RightArmColor", "LeftLegColor", "RightLegColor" } do
-		d[k] = look.color or SKIN[look.skin or 1]
+		d[k] = string.find(k, "Leg") and look.legs or look.color or SKIN[look.skin or 1]
 	end
 	d.HeightScale, d.WidthScale, d.DepthScale = look.tall or 1, 0.86, 0.9
 	d.BodyTypeScale, d.ProportionScale = look.body or 0.7, 0.3
@@ -193,6 +232,8 @@ local function make(look, userId)
 	-- the catalogue does not answer: a bare avatar is better than nobody
 	return Players:CreateHumanoidModelFromDescriptionAsync(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
 end
+
+People.make = make
 
 -- Several at once, because each one has to be fetched. list = { name = look, or a user id }
 function People.castAll(f, list)

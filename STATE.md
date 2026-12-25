@@ -1,6 +1,6 @@
 # Current state
 
-**As of 2026-12-25 03:20 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
+**As of 2026-12-25 04:50 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
 
 ## Read this first
 - **The work is split (quindejason, 24 Dec 2026: "Yes, split it").** Brady's side: maps, creatures, animations, opening films, the roll, look and light. quindejason's side: rounds, objectives, hunting, abilities, bots, controls, and making it run well.
@@ -8,9 +8,9 @@
 - **The game is built in a Roblox Studio place that quindejason has open.** This repo has the notes, a copy of the scripts (`scripts/`) and the pictures (`art/`). The maps, props, creature models and remotes exist only in that place, so a Claude without it can read and change the code but can't run the game.
 - **The goal and next steps are in `plan/`,** added by Brady on 23 Dec 2026. **Brady's design decisions count for both owners since 24 Dec 2026** (Brady: "Jason agrees with me"). Publishing, spending and deleting still need a yes.
 - **Brady's four monsters are chosen:** Wendigo, El Silbón, Krampus and the Loch Ness Monster. Reference sheets are in `art/our-four/`, designs in `plan/our-four/`. Order of work: El Silbón (done), Wendigo (done), Krampus, Loch Ness Monster, then new bodies, maps and films for Bigfoot, Yeti, Mothman and Chupacabra.
-- **Brady's side is paused in the middle (25 Dec, 03:20 ET). Next:** 1. upload the eight new names (`art/source/roll/narrator.py`), put their ids in `Shared/Audio`, and bring `Cinema/Reel`, `Cinema/Roll`, `Client/Story` and `Times.Roll` into Studio. 2. Voices for the lost people (`art/source/wendigo/lost.py`: nine of twelve recorded, none uploaded), then survivors' shouts, with a guide for quindejason. 3. Look at the storm in play. 4. The Wendigo's new film.
+- **The rescue on the Wendigo's map is ready for quindejason to build** (25 Dec): map, storm, 12 lost people with bodies and voices, the conductor, players' shouts. Rules, numbers and when each line plays: `plan/our-four/1-wendigo.md`. **Brady's side now:** a new opening film for it, then the narrator in the other openings, bigger maps with hiding places for El Silbón and Krampus, then the Loch Ness Monster.
 - **El Silbón is in and can be rolled.** His own body, village, sounds, opening film and first-person view. Brady approved the model and loves the film. **Stand-ins for quindejason's side to replace:** his ability and his numbers. How it plugs in: `method/builds/our-place.md`. **New since Brady's notes:** he is silent and whistles every 8 seconds, without a direction.
-- **The Wendigo is in and can be rolled,** with its own body, map, sounds, film and first-person view. **Its kill was redone in the evening. Its map and film will be made again for the rescue in the blizzard.** Its ability is open: Brady wants spoken calls on buttons that it can copy, instead of voice chat (`plan/our-four/1-wendigo.md`). `method/builds/wendigo.md`.
+- **The Wendigo is in and can be rolled,** with its own body, map, storm, sounds and first-person view. Its objective is a stand-in until the rescue is built, its ability is the first version of the copied voices, and **its film still tells the old story about food.** `method/builds/wendigo.md`.
 - **Krampus is in and can be rolled,** with body, village, sounds, a 59 s film, a chain, and a kill that ends in his basket. Its objective and ability are stand-ins too.
 - **Every monster moves with weight now** (`heft` and `gallop` in `Shared/Moves`). The older four got it too, but nobody has looked at them closely since.
 - **Brady likes Mothman's body** and wants changes to the other three: `method/README.md`.
@@ -27,14 +27,14 @@
 | Lobby: the archive's reading room | Built and polished |
 | Screens: old case file look, 15 pictures | Built and polished. Not checked on a phone. |
 | Sound: 208 recordings, one mixer | Built. Levels measured by program; Claude can't hear it. |
-| The roll | **Approved by Brady.** A row of glass bays with a black shape in each, `Cinema/Reel`. It lands, stays 1 s, then goes in: the name fills the screen and the narrator says it. **Its short ending and the new names are only in this repo, not in Studio** (`CHANGELOG.md`, 25 Dec). |
+| The roll | **Approved by Brady** ("the roll is perfect"). A row of glass bays with a black shape in each, `Cinema/Reel`. It lands, stays 1 s, then goes in: the name fills the screen, the narrator says it, and the opening film follows. 9.3 s. |
 | Cryptid models and animation | Built: four sculpted, furred bodies with real eyes, teeth and jaws, every move, and four different kills. See `method/builds/creatures.md` and the pictures in `art/creatures/`. |
 | Opening films | **Taken out for the older four:** a round shows only the title. The old films are in `ServerStorage.Shelf`. **El Silbón's is in,** 47 s, and Brady loves it: it sets the style for the other seven. |
 | Vote to skip a film | **New.** 90% of the players in the round. Tried with one player. |
 | El Silbón | **New.** Body, moves, first-person view, kill, whistles. Played as the monster and as a survivor with bots. |
 | El Silbón's village | **New,** `workspace.Maps.ElSilbon`, 5,053 parts, with real trees, thatch, instruments and chairs. |
-| The Wendigo and its railway siding | **New.** `ReplicatedStorage.Cryptids.Wendigo`, `workspace.Maps.Wendigo`, made again on 24 Dec for the rescue in the blizzard: 524 studs across, 7,541 parts, not yet seen in a picture. A 53 s film that still tells the old story. Played as it and against it, with bots. |
-| Spoken calls for players | **New,** `Shared/Voices`: eight lines in four voices, and a guess from the avatar. **No buttons yet:** that is quindejason's side. |
+| The Wendigo and the train in the snow | **New.** `ReplicatedStorage.Cryptids.Wendigo`, `workspace.Maps.Wendigo`: 524 studs across, 7,541 parts, seen and walked through in the storm at 60 frames a second. `ReplicatedStorage.Passengers`: the 12 lost people and the conductor as avatars. Played as it and against it, with bots. |
+| Voices | **New,** `Shared/Voices`: 12 lost people, 6 voices for players with 12 lines each, the conductor, and a guess from the avatar. `Sounds.voice` makes them dull with distance and snow. **No buttons yet:** that is quindejason's side. |
 | Speed | About 60 frames a second on all four maps, on one MacBook (M3) with 10 characters. It was about 31 on Mothman. |
 | Goats | Two sculpted animals. They crashed the whole Chupacabra scenario until 24 Dec 2026; fixed, and bots penned them in a real round. |
 | Eyes that shine back | **Taken out** of the hunt. `Client/Glint` is still there, because the roll uses it. |
@@ -49,7 +49,7 @@
 3. Bots win Mothman, Bigfoot and Yeti once more.
 4. **Done:** two hits and El Silbón's bones. Next: real objectives for the Wendigo and Krampus, once their proposals are settled.
 
-**Brady's side:** the Wendigo's blizzard map and film now, hiding places in all maps, then the Loch Ness Monster and new versions of quindejason's four, one at a time.
+**Brady's side:** the Wendigo's new film now, hiding places in all maps, then the Loch Ness Monster and new versions of quindejason's four, one at a time.
 
 `scripts/` matched the place exactly at 01:21 ET (63 scripts compared). Every script changed since then was written in the repo and copied into the place.
 
