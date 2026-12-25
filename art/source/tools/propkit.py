@@ -148,17 +148,19 @@ def shoot(name, names):
             d = Vector(d).normalized()
             cam.location = Vector((lo + hi) / 2) + d * big * 1.32
             cam.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
-            sc.render.filepath = os.path.join(OUT, "tmp_look.png")
+            sc.render.filepath = os.path.join(OUT, "tmp_look%d.png" % os.getpid())
             bpy.ops.render.render(write_still=True)
             pics.append(kit.load(sc.render.filepath)[:, :, :3])
         print("PROP", n, "size", np.round(hi - lo, 2), "tris", [kit.tris(o) for o in obs])
     cols = min(6, len(pics))
     while len(pics) % cols:
         pics.append(np.zeros_like(pics[0]))
-    kit.save(os.path.join(OUT, name + "_props.png"), np.concatenate([np.concatenate(pics[i:i + cols], 1) for i in range(0, len(pics), cols)], 0))
+    kit.save(os.path.join(OUT, name + "_props" + os.environ.get("TAG", "") + ".png"), np.concatenate([np.concatenate(pics[i:i + cols], 1) for i in range(0, len(pics), cols)], 0))
 
 
-def main(name, file):
+def main(name, file, folder=None):
+    """name = whose pictures. folder = where its props.py lies, if another one. TINY=1: the file for Roblox carries only specks
+    instead of pictures, for a kit whose pieces get their SurfaceAppearance from another kit in the place."""
     if ARGS and ARGS[0] == "look":
         return shoot(name, ARGS[1:] or list(PROPS))
     made = build(name, ARGS or list(PROPS))
@@ -170,7 +172,11 @@ def main(name, file):
             q = [-(lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2, (lo[1] + hi[1]) / 2, hi[0] - lo[0], hi[2] - lo[2], hi[1] - lo[1]]
             rows.append("\t%s = { %s }," % (o.name, ", ".join("%.3f" % v for v in q)))
         print("PROP", n, [kit.tris(o) for o in obs])
-    open(os.path.join(OUT, file + "Pieces.luau"), "w", newline="\n").write("-- The pieces of %s.glb: middle x y z, size x y z. Written by art/source/%s/props.py, sorted by CinemaBuilders/Kit.\nreturn {\n%s\n}\n" % (file, name, "\n".join(rows)))
+    open(os.path.join(OUT, file + "Pieces.luau"), "w", newline="\n").write("-- The pieces of %s.glb: middle x y z, size x y z. Written by art/source/%s/props.py, sorted by CinemaBuilders/Kit.\nreturn {\n%s\n}\n" % (file, folder or name, "\n".join(rows)))
+    if os.environ.get("TINY"):
+        for i in bpy.data.images:
+            if i.size[0] > 16:
+                i.scale(16, 16)
     glb = os.path.join(OUT, file + ".glb")
     bpy.ops.export_scene.gltf(filepath=glb, export_format="GLB", export_image_format="AUTO", export_yup=True, export_apply=True)
     print("GLB", os.path.getsize(glb) / 1e6, "MB")

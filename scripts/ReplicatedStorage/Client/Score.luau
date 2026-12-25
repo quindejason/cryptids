@@ -7,6 +7,7 @@ local Film = require(script.Parent.Film)
 local Herd = require(script.Parent.Herd)
 local Sounds = require(script.Parent.Sounds)
 local Moves = require(script.Parent.Parent.Shared:WaitForChild("Moves"))
+local Storm = require(script.Parent.Parent.Shared:WaitForChild("Storm"))
 local State = View.State
 
 local Score = { chase = 0 } -- 0 to 1: how much of a chase this is
@@ -19,7 +20,7 @@ local Beds = {
 	Bigfoot = { Insects = 0.46, Wind = 0.5, Drone = 0.2 },
 	Yeti = { Wind = 1.15, Rumble = 0.34 },
 	ElSilbon = { WetNight = 0.55, Wind = 0.18, Drone = 0.18 },
-	Wendigo = { StillCold = 0.6, Wind = 0.12, Drone = 0.2 },
+	Wendigo = { StillCold = 0.4, Wind = 0.95, Drone = 0.2 }, -- the wind rises and falls with the storm
 	Krampus = { StillCold = 0.4, Wind = 0.1, Drone = 0.16 },
 }
 local Music = { Drone = true, Rumble = true, LobbyDrone = true, LobbyPiano = true }
@@ -32,7 +33,7 @@ local Far = {
 	Bigfoot = { { "Owl", 20, 50, 50, 120, 0.6 }, { "Wolf", 35, 80, 120, 180, 0.9 }, { "Knock", 30, 70, 80, 140, 1.5, 3 }, { "Twig", 16, 40, 28, 60, 0.6 }, { "Rustle", 18, 44, 26, 55, 0.6 } },
 	Yeti = { { "EerieWind", 9, 22, 24, 70, 1 }, { "IceCrack", 20, 46, 30, 90, 0.7 }, { "Avalanche", 60, 130, 150, 190, 0.9 }, { "MetalRumble", 45, 100, 70, 140, 0.6 }, { "HouseCreak", 26, 60, 24, 50, 0.4 } },
 	ElSilbon = { { "Owl", 24, 60, 50, 110, 0.55 }, { "Rustle", 18, 44, 26, 55, 0.5 }, { "HouseCreak", 18, 42, 22, 50, 0.45 }, { "EerieWind", 26, 60, 30, 70, 0.6 } },
-	Wendigo = { { "Owl", 30, 70, 60, 120, 0.5 }, { "Wolf", 45, 100, 130, 190, 0.8 }, { "Twig", 16, 40, 28, 60, 0.6 }, { "IceCrack", 22, 50, 40, 100, 0.6 }, { "HouseCreak", 20, 46, 22, 50, 0.45 }, { "EerieWind", 30, 70, 40, 80, 0.5 } },
+	Wendigo = { { "EerieWind", 14, 34, 24, 60, 0.8 }, { "Wolf", 60, 130, 130, 190, 0.6 }, { "HouseCreak", 20, 46, 24, 50, 0.5 }, { "IceCrack", 26, 60, 40, 90, 0.5 } }, -- nobody but the wind is out in this
 	Krampus = { { "Owl", 34, 80, 60, 120, 0.45 }, { "HouseCreak", 16, 40, 22, 50, 0.5 }, { "BellsStep", 50, 120, 90, 150, 0.8, 3 }, { "IceCrack", 30, 70, 40, 100, 0.45 }, { "EerieWind", 30, 70, 40, 80, 0.45 } }, -- somebody else in costume, far off
 }
 -- Close behind you, when it is really nowhere near. Or is it?
@@ -351,12 +352,15 @@ function Score.step(dt)
 	end
 	local inMap = Beds[id] and (phase == "Results" or View.hunting())
 	local where = inMap and id or "Lobby"
+	local gust = where == "Wendigo" and Storm.gust() or 0
 	local storm = where == "Yeti" and State:GetAttribute("WhiteoutUntil") > workspace:GetServerTimeNow()
 	for name, volume in Beds[where] do
 		if storm and name == "Wind" then
 			volume *= 2.6
+		elseif where == "Wendigo" and name == "Wind" then
+			volume *= 0.35 + 0.85 * gust
 		end
-		Sounds.loop(name, volume * (phase == "Pick" and 0.25 or 1), { story = Music[name], rate = phase == "Pick" and 5 or 0.9, speed = storm and name == "Wind" and 1.25 or 1 })
+		Sounds.loop(name, volume * (phase == "Pick" and 0.25 or 1), { story = Music[name], rate = phase == "Pick" and 5 or 0.9, speed = name == "Wind" and (storm and 1.25 or where == "Wendigo" and 0.9 + 0.3 * gust) or 1 })
 	end
 	far(where, eye)
 	if inMap then

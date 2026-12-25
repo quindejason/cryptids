@@ -271,3 +271,12 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **When Brady's maps get bigger and the monsters faster, these numbers have to be set again.**
 - **Backup:** `ServerStorage.Backup_2026-12-24_Chases`.
 - **Untested:** people, the Yeti, the Wendigo and Krampus with these numbers, phones.
+
+### 2026-12-24 22:45 ET | bradyf81's Claude
+**The Wendigo's map, made again for the rescue in the blizzard: bigger, with a storm that comes in gusts.** Nothing was published. **I haven't seen it in a picture yet:** Studio's 3D view stopped drawing on Brady's PC at 22:15.
+- **Map (`CinemaBuilders/Wendigo`, `MapKit`):** 524 studs across instead of 348 (`b.Half`, `b.Edge` per map). The train stands in the middle, stuck in a drift. Seven ways out of it, each with a rope on posts and red rags. At their ends: a loggers' camp, two wrecked cars, the telegraph house, a tunnel, a frozen pond, a trapper's cabin and a log landing. 7,541 parts.
+- **For the rescue, in `Props`:** `Lost1` to `16` (attributes `Kind` = Buried, Hiding or Wandering, and `Muffle`), `Hide1` to `28` (`Kind`, and `Out` = where to step out to; doors have `Shut` and `Open`), `Fire1` to `3`, `Safe`. The ropes: `Points.Ropes.<Name>`, 1 = the far end. The top of the builder explains it all.
+- **Storm:** `Shared/Storm` gives the same gusts and lulls to everybody, from the server's clock. `Cinema/Blizzard` draws it, and it stops at walls and roofs. `Client/Night` thickens the air with it, `Client/Score` lets the wind howl. The monster sees slightly further than people.
+- **19 new Blender pieces** (`art/source/storm/`): wardrobe, chest, snow shelter, torn-out roots, hollow log, tent, ice hut, somebody buried, rope posts, rags, fire basket, ore cart.
+- **Backups:** `ServerStorage.Backup_2026-12-24_WendigoMap`, `_Whiteout` (scripts).
+- **Tested by script:** a walk from the train reaches all hiding places, lost people and fires. One round as a survivor ran without errors at 60 frames a second, but with nothing drawn, so that says little about speed. **Untested:** how it looks, how far you see, sound, phones.

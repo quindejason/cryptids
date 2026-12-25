@@ -11,7 +11,7 @@ local BLACK = Color3.new()
 
 local K = {}
 K.__index = K
-K.Half, K.Edge = 220, 174
+K.Half, K.Edge = 220, 174 -- half the ground, and how far you can walk. A bigger map sets its own: b.Half, b.Edge = 320, 262
 
 local function deg(x, y, z)
 	return CFrame.Angles(math.rad(x or 0), math.rad(y or 0), math.rad(z or 0))
@@ -86,7 +86,7 @@ end
 ---------------------------------------------------------------- ground
 -- height(x, z) -> y, surface(x, z, y) -> material, water = level
 function K:terrain(height, surface, under, water)
-	local H = K.Half
+	local H = self.Half
 	water = water and water - 2 -- the engine draws a surface two studs above the level written here (measured)
 	local bottom, rows, cells, STRIP = -16, 14, H / 2, 10
 	Terrain:FillBlock(CF(self.centre + V3(0, 20, 0)), V3(H * 2 + 40, 120, H * 2 + 40), M.Air)
@@ -122,7 +122,7 @@ end
 
 -- Open water round the map, out to reach, over a dark bottom.
 function K:sea(level, reach)
-	local H = K.Half
+	local H = self.Half
 	local n = reach * 2 / 4
 	level -= 2
 	for strip = 0, n - 1, 10 do
@@ -182,9 +182,9 @@ function K:free(x, z, r)
 	return true
 end
 function K:scatter(count, gap, where, make)
-	local made = 0
+	local made, wide = 0, self.Edge + 31
 	for _ = 1, count * 30 do
-		local x, z = self:r(-205, 205), self:r(-205, 205)
+		local x, z = self:r(-wide, wide), self:r(-wide, wide)
 		if made < count and self:free(x, z, gap) and where(x, z) then
 			made += 1
 			self:clear(x, z, gap)
@@ -457,7 +457,7 @@ end
 function K:finish()
 	self.into = self.border
 	for _, s in { { 0, -1 }, { 0, 1 }, { -1, 0 }, { 1, 0 } } do
-		local wall = self:part(s[1] == 0 and V3(K.Edge * 2 + 4, 160, 4) or V3(4, 160, K.Edge * 2 + 4), self:cf(s[1] * K.Edge, 50, s[2] * K.Edge), BLACK, M.SmoothPlastic)
+		local wall = self:part(s[1] == 0 and V3(self.Edge * 2 + 4, 160, 4) or V3(4, 160, self.Edge * 2 + 4), self:cf(s[1] * self.Edge, 50, s[2] * self.Edge), BLACK, M.SmoothPlastic)
 		wall.Name, wall.Transparency, wall.CastShadow = "Wall", 1, false
 	end
 	self.into = self.scenery

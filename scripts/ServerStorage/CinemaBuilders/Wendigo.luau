@@ -1,8 +1,17 @@
---[[ The Wendigo's map: a supply train stopped at a siding in the birch forest. Northern Ontario, November 1913, the first snow.
+--[[ The Wendigo's map: a supply train stuck in a snowdrift, in a blizzard. Northern Ontario, November 1913.
      require(this)(centre) rebuilds Workspace.Maps.Wendigo. The plan is in plan/our-four/1-wendigo.md.
-     Its rule: the cook car has the only warm windows on the map, and the trees look like antlers.
+     Its rules: the train in the middle is safety and has the only warm windows. Ropes with red rags lead back to it from
+     every side. The trees look like antlers. 524 studs across, and you see about 60 of them.
 
-     For the objectives, in Props:
+     For the rescue, in Props (names of the kinds are attributes):
+       Lost1..n   where somebody can be lost. Kind = Buried, Hiding or Wandering. Muffle = 0 in the open .. 1 deep in snow.
+                  It looks where they look. A buried one has two models inside: Mound (dig here) and Dug (hidden until then)
+       Hide1..n   where a survivor can hide. Kind = Wardrobe, Chest, Bed, Roots, Snow, Log, Tent, Car or Hut. Out = the CFrame
+                  to step out to. Doors and lids are inside, with the CFrames Shut and Open
+       Fire1..4   burning iron baskets at the edges.   Safe = the inside of the cook car
+     Points.Ropes.<Name> = the way home along one rope, 1 = the far end, the last one = the train
+
+     From the first plan, still used until the new objective is in:
        Food1..6       crates of food: two in the company store, two in the manager's house, two in the cellar
        CookPot        on the stove in the cook car.  Bowl1..3 on its table
        Crew1..3       where the hungry engine crew sits, beside the engine
@@ -20,12 +29,28 @@ local DOOR_W, DOOR_H = 6.5, 10.4 -- it is 12 tall with its antlers: it tips its 
 
 return function(centre)
 	local b = K.new("Wendigo", centre or V3(), 13)
+	b.Half, b.Edge = 320, 262
 
 	---------------------------------------------------------------- the ground
 	local CREEK = -138
+	-- The ways out from the train. A rope runs along each of them, from post to post
+	local WAYS = {
+		{ "Camp", { -14, -16 }, { -26, -58 }, { -34, -104 }, { -28, -150 }, { -10, -186 } },
+		{ "Cars", { 118, -16 }, { 134, -52 }, { 144, -100 }, { 162, -138 }, { 178, -160 } },
+		{ "Station", { 126, 20 }, { 164, 20 }, { 200, 21 } },
+		{ "Tunnel", { 150, 22 }, { 164, 62 }, { 170, 106 }, { 160, 150 }, { 148, 186 } },
+		{ "Pond", { -46, 18 }, { -51, 84 }, { -52, 122 }, { -92, 133 }, { -114, 130 }, { -160, 130 }, { -184, 124 } },
+		{ "Cabin", { -68, -16 }, { -104, -54 }, { -120, -92 }, { -170, -92 }, { -192, -118 }, { -206, -134 } },
+		{ "Landing", { 20, 22 }, { 22, 56 }, { 40, 84 }, { 36, 118 }, { 30, 150 }, { 14, 184 }, { 6, 200 } },
+	}
+	-- Trees the storm threw over: x, z, yaw. The pit is in front of the roots, the trunk lies behind them
+	local FELLED = { { 44, -150, 20 }, { -100, -170, 200 }, { 214, -70, -20 }, { 120, 160, -30 }, { -190, 36, -60 }, { -110, 200, 140 } }
+	local HILL, WEST, NORTH = { 198, 196 }, { 140, 189 }, { 205, 138 } -- the tunnel through the gravel hill, and its two mouths
+	local POND = { -212, 124 }
 	local pads = { -- flat ground under the buildings: middle x z, half sizes, height
 		{ 92, -84, 30, 23, 0.7 }, { 128, 50, 20, 17, 0.9 }, { -80, 60, 24, 13, 0.4 }, { -80, 98, 24, 13, 0.4 }, { 2, 92, 30, 24, 0.3 },
 		{ 36, 26, 30, 12, 0.5 }, { -100, -24, 12, 10, 0.5 }, { 40, 66, 10, 8, 0.4 },
+		{ 222, 27, 17, 13, 1.1 }, { -210, -152, 17, 13, 1.0 }, { -10, -208, 34, 22, 1.4 }, { 196, -186, 26, 22, 1.0 }, { 0, 212, 26, 14, 0.8 },
 	}
 	local function creek(z)
 		return CREEK + math.sin(z / 46) * 9 + math.noise(z / 30, 3.3) * 6
@@ -33,6 +58,7 @@ return function(centre)
 	local function height(x, z)
 		local y = math.noise(x / 46, z / 46, 2.5) * 1.6 + math.noise(x / 13, z / 13, 8) * 0.35 + 0.5
 		y += 1.6 * ease(-52, -120, z) -- the wood lies a little higher
+		y += math.max(0, math.noise((x * 0.94 + z * 0.35) / 70, (z * 0.94 - x * 0.35) / 17, 6)) * 4 -- snow the wind has laid in long waves
 		for _, p in pads do
 			y += (p[5] - y) * ease(11, 1, K.toBox(x, z, p[1], p[2], p[3], p[4]))
 		end
@@ -40,35 +66,60 @@ return function(centre)
 		local dz = z - 122
 		local mound = math.sqrt((x - 66) ^ 2 + (dz < -4 and -4 + (dz + 4) * 1.8 or dz) ^ 2)
 		y += 19 * ease(47, 15, mound)
+		y += 10.5 * ease(22, 3, math.sqrt(((x + 96) / 1.1) ^ 2 + z * z)) -- the drift that stopped the train
+		local far = math.sqrt((x - HILL[1]) ^ 2 + (z - HILL[2]) ^ 2)
+		y += 20 * ease(50, 16, far)
+		if far > 27 then -- the cuttings that lead to the tunnel
+			y += (0.6 - y) * ease(10, 6, math.min(K.toLine(x, z, HILL[1], HILL[2], WEST[1], WEST[2]), (K.toLine(x, z, HILL[1], HILL[2], NORTH[1], NORTH[2])))) * ease(74, 60, far)
+		end
+		y += (0.2 - y) * ease(48, 35, math.sqrt((x - POND[1]) ^ 2 + (z - POND[2]) ^ 2))
+		for _, f in FELLED do
+			local a = math.rad(f[3])
+			y -= 5 * ease(8.5, 2.5, math.sqrt((x - f[1] + math.sin(a) * 5.5) ^ 2 + (z - f[2] + math.cos(a) * 5.5) ^ 2))
+		end
 		local edge = math.max(math.abs(x), math.abs(z)) + math.noise(x / 24, z / 24, 1) * 9
-		y += 13 * ease(150, 200, edge) * (math.abs(z) < 26 and ease(8, 26, math.abs(z)) or 1)
+		y += 13 * ease(240, 292, edge) * (math.abs(z) < 26 and ease(8, 26, math.abs(z)) or 1)
 		local d = math.abs(x - creek(z))
 		y += (-11.5 - y) * ease(25, 6, d)
 		return y
 	end
 	local function road(x, z)
-		return math.min(K.toLine(x, z, -100, 17, 150, 17), K.toLine(x, z, -100, -15, 96, -15), K.toLine(x, z, 96, -15, 92, -62), K.toLine(x, z, 118, 17, 128, 34), K.toLine(x, z, -46, 17, -56, 80), K.toLine(x, z, -56, 80, -30, 92), K.toLine(x, z, 30, 40, 30, 92), K.toLine(x, z, 30, 92, 62, 96), K.toLine(x, z, 10, 20, 2, 66), K.toLine(x, z, 104, 62, 74, 92), K.toLine(x, z, -30, -15, -52, -96), (K.toLine(x, z, -52, -96, 58, -84)))
+		local near = math.huge
+		for _, way in WAYS do
+			for i = 2, #way - 1 do
+				near = math.min(near, (K.toLine(x, z, way[i][1], way[i][2], way[i + 1][1], way[i + 1][2])))
+			end
+		end
+		return math.min(near, K.toLine(x, z, -100, 17, 150, 17), K.toLine(x, z, -100, -15, 96, -15), K.toLine(x, z, 96, -15, 92, -62), K.toLine(x, z, 118, 17, 128, 34), K.toLine(x, z, -46, 17, -56, 80), K.toLine(x, z, -56, 80, -30, 92), K.toLine(x, z, 30, 40, 30, 92), K.toLine(x, z, 30, 92, 62, 96), K.toLine(x, z, 10, 20, 2, 66), K.toLine(x, z, 104, 62, 74, 92), K.toLine(x, z, -30, -15, -52, -96), (K.toLine(x, z, -52, -96, 58, -84)))
 	end
 	b:terrain(height, function(x, z, y)
 		local d = math.abs(x - creek(z))
-		if d < 7.5 and y < -8 then
+		if d < 7.5 and y < -8 or math.sqrt((x - POND[1]) ^ 2 + (z - POND[2]) ^ 2) + math.noise(x / 9, z / 9, 5) * 5 < 32 then
 			return M.Ice
 		elseif d < 24 and y < -2 then
 			return math.noise(x / 9, z / 9, 2) > 0.05 and M.Snow or M.Rock
 		elseif math.abs(z) < 7 then
-			return M.Ground
+			return math.noise(x / 7, z / 5, 4) > 0.2 and M.Ground or M.Snow
 		end
 		local s = road(x, z) + math.noise(x / 9, z / 9, 3) * 3.4
-		if s < 3.6 then
+		if s < 3.6 and math.noise(x / 7, z / 7, 11) > 0.12 then -- trodden, and half snowed in again
 			return M.Mud
 		end
 		local n = math.noise(x / 19, z / 19, 7) + math.noise(x / 6, z / 6, 9) * 0.35
-		return n > -0.10 and M.Snow or (n > -0.27 and M.LeafyGrass or M.Ground)
+		return n > -0.42 and M.Snow or M.Ground
 	end, M.Ground)
 	b:clear(0, 0, 8)
+	b:clear(-96, 0, 22)
 	-- the cellar's room and the cutting that leads to its door
 	workspace.Terrain:FillBlock(b:cf(66, 5.6, 122), V3(30, 13.6, 24), M.Air)
 	workspace.Terrain:FillBlock(b:cf(66, 20.4, 100), V3(16, 40, 26), M.Air)
+	do -- the tunnel through the gravel hill
+		local mid = b:cf(HILL[1], 6.2, HILL[2])
+		workspace.Terrain:FillBlock(mid, V3(18, 11.8, 18), M.Air)
+		for _, out in { WEST, NORTH } do
+			workspace.Terrain:FillBlock(CFrame.lookAt(mid.Position, b:cf(out[1], 6.2, out[2]).Position) * CF(0, 0, -20), V3(10.6, 11.8, 36), M.Air)
+		end
+	end
 
 	---------------------------------------------------------------- pieces
 	local function log(from, to, thick)
@@ -271,7 +322,10 @@ return function(centre)
 
 	---------------------------------------------------------------- the railway
 	b:group("Line", function()
-		for x = -208, 208, 3.2 do
+		for x = -304, 304, 3.2 do
+			if x > -112 and x < -84 then
+				continue -- under the drift
+			end
 			local over = math.abs(x - CREEK) < 28
 			b:part(V3(1.15, 0.7, 8.6), b:cf(x + b:r(-0.15, 0.15), RAIL - 0.85, b:r(-0.2, 0.2), b:r(-2, 2)), dark(WOOD, b:r(0.1, 0.4)), M.Wood, { CanCollide = over })
 			if not over and b.rng:NextNumber() < 0.4 then
@@ -279,7 +333,7 @@ return function(centre)
 			end
 		end
 		for e = -1, 1, 2 do
-			for x = -208, 176, 32 do
+			for x = -304, 272, 32 do
 				b:part(V3(32, 0.5, 0.34), b:cf(x + 16, RAIL - 0.25, e * 2.5), rgb(74, 66, 62), M.Metal, { Reflectance = 0.06 })
 				b:bit(V3(32, 0.12, 0.8), b:cf(x + 16, RAIL - 0.47, e * 2.5), RUST, M.CorrodedMetal)
 			end
@@ -310,7 +364,7 @@ return function(centre)
 		end
 		-- the telegraph
 		local last
-		for x = -196, 204, 40 do
+		for x = -276, 284, 40 do
 			local foot = b:at(x, 13.5)
 			if math.abs(x - CREEK) > 24 then
 				b:clear(x, 13.5, 3)
@@ -353,7 +407,7 @@ return function(centre)
 		boards(x, length, 0, h)
 	end
 	local function car(name, cx, long, h, tint, holes, inside)
-		local cf = b:cf(cx, RAIL, 0, 90)
+		local cf = typeof(cx) == "CFrame" and cx or b:cf(cx, RAIL, 0, 90)
 		return b:group(name, function()
 			b:part(V3(WIDE - 0.8, 0.8, long), cf * CF(0, FLOOR - 0.45, 0), dark(OLD, 0.35), M.WoodPlanks, { Name = "Floor" })
 			for x = -1, 1, 2 do
@@ -604,9 +658,15 @@ return function(centre)
 		end
 		b:bit(V3(1.5, 0.05, 1.1), cf * CF(-9.2, 3.2, -9.4) * deg(0, 9), rgb(188, 178, 152), M.SmoothPlastic)
 		shelves(cf * CF(-14.8, 0, 2) * deg(0, -90), 9, 8.4, 0.5)
-		b:part(V3(5, 1.6, 9), cf * CF(-0.4, 0.8, 7.4), WOOD, M.Wood) -- his bed
-		b:part(V3(4.8, 0.7, 8.6), cf * CF(-0.4, 1.9, 7.4), rgb(76, 80, 92), M.Fabric)
-		b:part(V3(3.6, 0.6, 1.6), cf * CF(-0.4, 2.5, 10.6), rgb(168, 164, 156), M.Fabric)
+		b:part(V3(5, 0.5, 9), cf * CF(-0.4, 2.35, 7.4), WOOD, M.Wood) -- his bed, high enough to lie under
+		for x = -1, 1, 2 do
+			for z = -1, 1, 2 do
+				b:bit(V3(0.45, 2.2, 0.45), cf * CF(-0.4 + x * 2.2, 1.1, 7.4 + z * 4.2), WOOD, M.Wood)
+			end
+		end
+		b:part(V3(4.8, 0.7, 8.6), cf * CF(-0.4, 2.95, 7.4), rgb(76, 80, 92), M.Fabric)
+		b:bit(V3(0.12, 0.9, 7), cf * CF(-2.85, 2.6, 6.6), rgb(76, 80, 92), M.Fabric) -- the blanket hangs down on one side
+		b:part(V3(3.6, 0.6, 1.6), cf * CF(-0.4, 3.5, 10.6), rgb(168, 164, 156), M.Fabric)
 		lantern(cf * CF(-6.6, 3.15, -9.8), 17, 0.8)
 		leaf(cf * CF(-3, 0, -12.5), DOOR_W, DOOR_H, 74, dark(OLD, 0.2))
 		leaf(cf * CF(13, 0, 12.5) * deg(0, 180), DOOR_W, DOOR_H, 60, dark(OLD, 0.2))
@@ -851,6 +911,388 @@ return function(centre)
 		lantern(cf * CF(1.8, 6.7, 0), 22, 0.95)
 	end
 
+	---------------------------------------------------------------- hiding, being lost, and the ropes
+	local hides, losts, fires = 0, 0, 0
+	local function inside(p, fn)
+		local before = b.into
+		b.into = p
+		fn(p)
+		b.into = before
+	end
+	local ONE = V3(1, 1, 1)
+	local EMPTY = { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }
+	local function hide(kind, cf, size, out) -- cf = the middle of the floor of the hole, its way out is -Z
+		hides += 1
+		local p = b:prop("Hide" .. hides, size, cf * CF(0, size.Y / 2, 0), WARM, M.SmoothPlastic, EMPTY)
+		p:SetAttribute("Kind", kind)
+		p:SetAttribute("Out", cf * CF(0, 0, -(out or 4)))
+		return p
+	end
+	local function lid(p, piece, hinge, open, ajar)
+		inside(p, function()
+			b:piece(piece, hinge, ONE)
+			local d = p:FindFirstChild(piece)
+			local at = hinge:ToObjectSpace(d.CFrame)
+			d.Name = "Door"
+			d:SetAttribute("Shut", hinge * at)
+			d:SetAttribute("Open", hinge * deg(open.X, open.Y) * at)
+			d.CFrame = hinge * deg(open.X * ajar, open.Y * ajar) * at
+		end)
+	end
+	local function wardrobe(cf, ajar) -- stands on cf with its back (+Z) to a wall
+		b:piece("Wardrobe", cf, ONE)
+		b:block(V3(5.4, 8.8, 3.2), cf * CF(0, 4.4, 0))
+		local p = hide("Wardrobe", cf * CF(0, 0.65, 0), V3(4.2, 7.2, 2.4), 4)
+		lid(p, "WardrobeDoor", cf * CF(2.14, 0.68, -1.42), V3(0, -104, 0), ajar or 0)
+		lid(p, "WardrobeDoor", cf * CF(-2.14, 0.68, -1.42) * deg(0, 180), V3(0, 104, 0), 0)
+	end
+	local function chest(cf)
+		b:piece("Chest", cf, ONE)
+		b:block(V3(5.4, 2.6, 2.8), cf * CF(0, 1.3, 0))
+		lid(hide("Chest", cf * CF(0, 0.45, 0), V3(4.8, 1.8, 2.4), 3.5), "ChestLid", cf * CF(0, 2.3, 1.4), V3(76, 0, 0), 0.04)
+	end
+	local COATS = { rgb(196, 40, 34), rgb(206, 150, 60), rgb(74, 104, 150), rgb(92, 128, 84), rgb(168, 92, 120) }
+	local function lost(kind, cf, muffle) -- cf = the ground they stand, sit or lie on. They look along -Z
+		losts += 1
+		local p = b:prop("Lost" .. losts, V3(2, 5, 1), cf * CF(0, 2.5, 0), WARM, M.SmoothPlastic, EMPTY)
+		p:SetAttribute("Kind", kind)
+		p:SetAttribute("Muffle", muffle)
+		if kind == "Buried" then
+			local coat = COATS[losts % #COATS + 1]
+			p.CFrame = cf * CF(0, 0.4, 0) * deg(90)
+			inside(p, function()
+				b:group("Mound", function()
+					b:piece("SnowGrave", cf * CF(0, -0.15, 0), ONE)
+					b:piece("Mitten", cf * CF(-2.3, 0.75, -0.5) * deg(b:r(-14, 14), b:r(0, 360), b:r(-16, 16)), ONE * 0.8, { tint = coat })
+					if losts % 2 == 0 then
+						b:piece("Scarf", cf * CF(1.4, 1.5, -0.9) * deg(-8, b:r(-40, 40)), ONE * 0.75, { tint = coat })
+					end
+				end)
+				b:group("Dug", function(m)
+					b:piece("SnowDug", cf * CF(0, -0.15, 0), ONE)
+					for _, d in m:GetChildren() do
+						d.Transparency = 1
+					end
+				end)
+			end)
+		end
+		b:clear(cf.X - b.centre.X, cf.Z - b.centre.Z, 6)
+	end
+	local function fire(x, z) -- an iron basket full of burning wood
+		fires += 1
+		b:clear(x, z, 5)
+		local cf = b:at(x, z, b:r(0, 360), -0.1)
+		b:piece("Brazier", cf, ONE)
+		b:block(V3(2.4, 4.4, 2.4), cf * CF(0, 2.2, 0))
+		local p = b:prop("Fire" .. fires, V3(1.7, 0.9, 1.7), cf * CF(0, 3.3, 0), rgb(255, 104, 36), M.Neon, { Shape = Enum.PartType.Ball, Transparency = 0.25, CanCollide = false, CanQuery = false, CastShadow = false })
+		b:light(p, rgb(255, 138, 62), 34, 2.2, true)
+		K.put("ParticleEmitter", { Texture = "rbxasset://textures/particles/fire_main.dds", Rate = 16, Lifetime = NumberRange.new(0.5, 0.9), Speed = NumberRange.new(3, 5), SpreadAngle = Vector2.new(14, 14), Acceleration = V3(-6, 4, -2), Size = NumberSequence.new(1.7, 0.2), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(0.6, 0.72), NumberSequenceKeypoint.new(1, 1) }), Color = ColorSequence.new(rgb(255, 170, 84), rgb(220, 60, 20)), LightEmission = 0.8, LightInfluence = 0 }, p)
+		p:SetAttribute("Loop", "FireLoop")
+		p:SetAttribute("Volume", 0.5)
+		p:SetAttribute("Range", 60)
+		return cf
+	end
+	local ropes = K.put("Folder", { Name = "Ropes" }, b.points)
+	b:group("Ropes", function()
+		for _, way in WAYS do
+			local home = K.put("Folder", { Name = way[1] }, ropes)
+			local spots = {} -- a post every 14 studs, from the train outwards
+			for i = 2, #way - 1 do
+				local p, q = way[i], way[i + 1]
+				local n = math.max(1, math.round(math.sqrt((q[1] - p[1]) ^ 2 + (q[2] - p[2]) ^ 2) / 14))
+				for k = 0, n - 1 do
+					table.insert(spots, { p[1] + (q[1] - p[1]) * k / n, p[2] + (q[2] - p[2]) * k / n })
+				end
+			end
+			table.insert(spots, way[#way])
+			local last
+			for i, s in spots do
+				local nx, nz = 0, 0
+				if spots[i + 1] or spots[i - 1] then -- the rope stands beside the path, not on it
+					local p, q = spots[i - 1] or s, spots[i + 1] or s
+					local long = math.sqrt((q[1] - p[1]) ^ 2 + (q[2] - p[2]) ^ 2)
+					nx, nz = -(q[2] - p[2]) / long * 3.4, (q[1] - p[1]) / long * 3.4
+				end
+				local over = math.abs(s[1] - creek(s[2])) < 24 -- on a bridge
+				local foot = over and b:cf(s[1] + nx, 1.4, s[2] + nz) or b:at(s[1] + nx, s[2] + nz, b:r(0, 360), -0.2)
+				b:piece("RopePost", foot * deg(b:r(-3, 3), 0, b:r(-3, 3)), ONE)
+				b:block(V3(0.8, 6, 0.8), foot * CF(0, 3, 0))
+				local knot = foot.Position + V3(0, 4.9, 0)
+				if last then
+					local span = knot - last
+					b:piece("RopeSpan", CFrame.lookAt((knot + last) / 2, knot) * deg(0, 90), V3(span.Magnitude / 14, 1, 1), { shadow = false })
+					-- a red rag on the side of the post that looks home
+					local at = last + span * (1 - 1.5 / span.Magnitude) - V3(0, 0.38, 0)
+					b:piece("Rag", CF(at) * deg(0, 160 + b:r(-16, 16), b:r(-8, 8)), ONE * 1.15, { tint = rgb(255, 44, 34), shadow = false })
+				end
+				last = knot
+				K.put("Part", { Name = tostring(#spots - i + 1), Size = ONE, CFrame = CF(b.centre + V3(s[1], (over and 1.6 or b:y(s[1], s[2])) + 0.1, s[2])), Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }, home)
+			end
+			for i = 3, #way - 2, 2 do -- a lamp at every second bend
+				local cf = b:at(way[i][1], way[i][2], b:r(0, 360), -0.4) * CF(4, 0, 4)
+				posts(cf, 0, 0, 9, 0.32)
+				b:bit(V3(2.4, 0.3, 0.3), cf * CF(1, 8.6, 0), WOOD, M.Wood)
+				lantern(cf * CF(1.8, 6.7, 0), 24, 1)
+			end
+		end
+		for _, z in { -92, 130 } do -- two foot bridges over the creek
+			local x = creek(z)
+			for e = -1, 1, 2 do
+				log(b:cf(x - 25, 0.9, z + e * 2.4).Position, b:cf(x + 25, 0.9, z + e * 2.4).Position, 0.8)
+				log(b:cf(x + e * 9, 0.8, z - 2.6).Position, b:cf(x + e * 6, -11, z - 5).Position, 0.55)
+				log(b:cf(x + e * 9, 0.8, z + 2.6).Position, b:cf(x + e * 6, -11, z + 5).Position, 0.55)
+			end
+			b:part(V3(50, 0.4, 6.4), b:cf(x, 1.6, z), dark(OLD, 0.2), M.WoodPlanks)
+			for e = -1, 1, 2 do
+				b:part(V3(6, 0.4, 6.4), b:cf(x + e * 27.4, 1.1, z) * deg(0, 0, -e * 11), dark(OLD, 0.2), M.WoodPlanks)
+			end
+			for i = -5, 5 do
+				b:bit(V3(4.2, 0.14, b:r(3, 6)), b:cf(x + i * 4.6, 1.86, z + b:r(-0.6, 0.6)), SNOW, M.Snow, { CastShadow = false })
+			end
+		end
+	end)
+
+	---------------------------------------------------------------- where the ropes end
+	-- 1. The telegraph house beside the line, in the east
+	local station = b:cf(222, 1.7, 27)
+	cabin("Station", station, 26, 18, 10.8, 6, {
+		front = { { 3, 4, 3.6, 7.6 }, { 9.6, DOOR_W, 0, DOOR_H }, { 19.4, 4, 3.6, 7.6 } }, right = { { 5.8, DOOR_W, 0, DOOR_H } },
+	}, function(cf)
+		b:part(V3(30, 0.6, 8.4), cf * CF(0, -0.35, -13.1), OLD, M.WoodPlanks)
+		b:part(V3(30, 0.4, 1.6), cf * CF(0, -0.8, -18), OLD, M.WoodPlanks)
+		b:sign(cf * CF(0, 12.6, -9.8), V3(13, 2.2, 0.3), "SIDING 9", rgb(40, 38, 38), rgb(200, 190, 166), "SpecialElite")
+		bench(cf * CF(-9, 0, -10.4), 7)
+		table_(cf * CF(-6.6, 0, -6.6), 7, 2.8, 3)
+		b:bit(V3(1.6, 0.2, 0.8), cf * CF(-7.6, 3.25, -6.4), WOOD, M.Wood) -- the telegraph key, and what it last wrote
+		b:bit(V3(1, 0.14, 0.2), cf * CF(-7.6, 3.45, -6.4), rgb(170, 138, 70), M.Metal, { Reflectance = 0.15 })
+		b:bit(V3(1.4, 0.04, 1), cf * CF(-5, 3.18, -6.6) * deg(0, 12), rgb(190, 182, 160), M.SmoothPlastic)
+		b:model("Chair", cf * CF(-6.8, 0, -3.6) * deg(0, 14), 4.5, { collide = true })
+		b:piece("PotStove", cf * CF(0.4, 0.05, 6) , ONE)
+		b:block(V3(2.4, 4, 2.4), cf * CF(0.4, 2, 6))
+		b:pole(cf * CF(0.4, 4.3, 6), 0.34, 13.4, IRON, M.Metal, nil, true)
+		wardrobe(cf * CF(-9.2, 0, 6.6), 0.16)
+		shelves(cf * CF(7.6, 0, 7.4), 8, 8, 0.5)
+		lantern(cf * CF(-4, 3.15, -7), 18, 0.9)
+		lantern(cf * CF(4.6, 6.4, -9.9), 20, 0.9)
+	end)
+	b:clear(222, 12, 14)
+
+	-- 2. A trapper's cabin in the north west
+	local den = b:cf(-210, 1.6, -152, 180)
+	cabin("TrapperCabin", den, 27, 19, 10.8, 6.4, {
+		front = { { 3, 4, 3.6, 7.6 }, { 10.2, DOOR_W, 0, DOOR_H } }, left = { { 6.2, DOOR_W, 0, DOOR_H } }, back = { { 18, 4, 3.6, 7.6 } },
+	}, function(cf)
+		b:part(V3(11, 0.5, 4), cf * CF(0, -0.3, -11.6), OLD, M.WoodPlanks)
+		wardrobe(cf * CF(10.9, 0, 2) * deg(0, 90))
+		chest(cf * CF(8, 0, -7.2) * deg(0, 180))
+		b:part(V3(3.4, 0.4, 7.6), cf * CF(-10.6, 1.8, -4.8), OLD, M.WoodPlanks)
+		b:part(V3(3.2, 0.6, 7.2), cf * CF(-10.6, 2.3, -4.8), rgb(92, 62, 52), M.Fabric)
+		table_(cf * CF(1.6, 0, 3), 6, 3.2, 2.9)
+		b:model("Chair", cf * CF(1.6, 0, 5.6), 4.5, { collide = true })
+		b:piece("Bowl", cf * CF(1, 3.05, 2.6), ONE)
+		b:piece("PotStove", cf * CF(4.6, 0.05, 7) , ONE)
+		b:block(V3(2.4, 4, 2.4), cf * CF(4.6, 2, 7))
+		b:pole(cf * CF(4.6, 4.3, 7), 0.34, 13.4, IRON, M.Metal, nil, true)
+		lantern(cf * CF(2.8, 3.05, 3.2), 19, 0.9)
+		leaf(cf * CF(-3.3, 0, -9.5), DOOR_W, DOOR_H, 98)
+	end)
+	b:piece("Split", b:at(-190, -158, 82), ONE)
+	b:block(V3(8.4, 4, 2.4), b:at(-190, -158, 82) * CF(0, 2, 0))
+	b:clear(-190, -158, 6)
+
+	-- 3. The loggers' camp in the north: tents half under snow, round a fire
+	do
+		local hearth = fire(-8, -198)
+		for i, t in { { -34, -204 }, { -12, -224 }, { 16, -210 } } do
+			b:clear(t[1], t[2], 13)
+			local foot = b:at(t[1], t[2])
+			local cf = CFrame.lookAt(foot.Position, V3(hearth.X, foot.Y, hearth.Z)) * CF(0, -0.1, 0)
+			b:piece("Tent", cf, ONE, { tint = rgb(196, 190, 176) })
+			for e = -1, 1, 2 do
+				b:block(V3(0.4, 10.6, 16), cf * CF(e * 3.1, 6, 0) * deg(0, 0, e * 36))
+				b:block(V3(0.4, 2, 16), cf * CF(e * 6.2, 1, 0))
+				b:part(V3(2.8, 0.4, 7), cf * CF(e * 4, 1.1, 2.5), OLD, M.WoodPlanks)
+				b:part(V3(2.6, 0.4, 6.4), cf * CF(e * 4, 1.5, 2.6), i == 2 and rgb(70, 76, 86) or rgb(92, 62, 52), M.Fabric)
+			end
+			b:block(V3(12, 9, 0.4), cf * CF(0, 4.5, 8))
+			if i == 2 then
+				lost("Hiding", cf * CF(0, 0, 5), 0.35)
+			else
+				hide("Tent", cf * CF(0, 0, 4), V3(4, 5, 5), 10)
+			end
+		end
+		for i, a in { 40, 150, 265 } do
+			local cf = hearth * deg(0, a) * CF(0, 0.75, -6)
+			b:piece("Log", cf, V3(0.8, 1.3, 1.3))
+			b:block(V3(6.4, 1.6, 1.6), cf)
+		end
+		crate(b:at(-24, -190, 20), "AXES")
+		barrel(b:at(4, -188, 0))
+	end
+
+	-- 4. Two old cars that left the rails years ago, in the north east
+	do
+		local up = CF(b.centre + V3(190, b:y(190, -176) - 2.4, -176)) * deg(0, 62) * deg(2.5, 0, 8)
+		car("WreckOne", up, 34, 10.6, rgb(120, 108, 104), { south = { { 12.5, 9, 0, 9.8 } }, north = { { 12.5, 9, 0, 9.8 } } }, function(_, at)
+			crate(at * CF(3.6, 0, -13) * deg(0, 74))
+			crate(at * CF(0.8, 0, -14) * deg(0, 100), "TOOLS")
+			lost("Hiding", at * CF(-2.6, 0, 13) * deg(0, 10), 0.45)
+		end)
+		local down = CF(b.centre + V3(214, b:y(214, -200) + 4.6, -200)) * deg(0, 118) * deg(0, 0, -87)
+		car("WreckTwo", down, 30, 10.6, rgb(112, 100, 98), { back = { { 2.4, 6.2, 0, 9.6 } } }, function(_, at)
+			hide("Car", at * CF(4.6, 5, -8) * deg(0, 0, 87) * deg(0, 180), V3(6, 5, 8), 26)
+		end)
+		b:clear(190, -176, 20)
+		b:clear(214, -200, 19)
+		for i = 1, 5 do -- bent rails and old sleepers
+			local cf = b:at(168 + i * 7, -190 - i * 4, 62 + b:r(-30, 30), 0.2)
+			b:bit(V3(8.6, 0.7, 1.15), cf * deg(0, 0, b:r(-6, 10)), dark(WOOD, 0.3), M.Wood)
+		end
+		b:beam(b:at(166, -172).Position + V3(0, 0.6, 0), b:at(184, -196).Position + V3(0, 5.5, 0), 0.4, RUST, M.CorrodedMetal)
+		fire(172, -156)
+	end
+
+	-- 5. The gravel hill in the south east, with a tunnel right through it: in at the west, round the bend, out at the north
+	b:clear(HILL[1], HILL[2], 32)
+	b:group("Tunnel", function()
+		local mid = b:cf(HILL[1], 0.6, HILL[2])
+		b:part(V3(17, 1, 17), mid * CF(0, -0.5, 0), rgb(70, 62, 56), M.Ground, { Name = "Floor" })
+		b:part(V3(17, 0.6, 17), mid * CF(0, 11.6, 0), dark(OLD, 0.45), M.WoodPlanks, { Name = "Roof" })
+		for _, way in { { WEST, "west" }, { NORTH, "north" } } do
+			local out = b:cf(way[1][1], 0.6, way[1][2])
+			local cf = CFrame.lookAt(mid.Position, out.Position)
+			b:part(V3(9.6, 1, 62), cf * CF(0, -0.5, -31), rgb(70, 62, 56), M.Ground, { Name = "Floor" })
+			b:part(V3(10.4, 0.6, 20), cf * CF(0, 11.4, -18), dark(OLD, 0.45), M.WoodPlanks, { Name = "Roof" })
+			for e = -1, 1, 2 do
+				b:part(V3(0.5, 11.4, 20), cf * CF(e * 4.9, 5.7, -18), dark(OLD, 0.4), M.WoodPlanks)
+				b:part(V3(0.35, 0.35, 56), cf * CF(e * 1.6, 0.1, -31), RUST, M.CorrodedMetal, { CanCollide = false })
+				b:part(V3(8, 15, 1), cf * CF(e * 9, 6.6, -28), dark(OLD, 0.35), M.WoodPlanks) -- the front of the tunnel
+			end
+			b:part(V3(26, 5, 1), cf * CF(0, 13.6, -28), dark(OLD, 0.35), M.WoodPlanks)
+			b:piece("RoofSnow", cf * CF(0, 16, -28), V3(3.2, 1.1, 0.4), { shadow = false })
+			icicles(cf * CF(0, 11.1, -28.6), 10)
+			for z = -10, -28, -6 do
+				for e = -1, 1, 2 do
+					log((cf * CF(e * 4.3, 0, z)).Position, (cf * CF(e * 4.1, 11, z)).Position, 0.5)
+				end
+				log((cf * CF(-5, 10.8, z)).Position, (cf * CF(5, 10.8, z)).Position, 0.55)
+			end
+			for z = -10, -56, -3 do
+				b:bit(V3(5.4, 0.25, 0.9), cf * CF(0, 0, z), dark(WOOD, b:r(0.1, 0.4)), M.Wood, { CastShadow = false })
+			end
+			lantern(cf * CF(3.2, 7.4, -27.4), 20, 0.9)
+		end
+		-- the bend is a small room: boards on the two sides without a way out
+		b:part(V3(0.5, 11.6, 17), mid * CF(8.4, 5.6, 0), dark(OLD, 0.4), M.WoodPlanks)
+		b:part(V3(17, 11.6, 0.5), mid * CF(0, 5.6, 8.4), dark(OLD, 0.4), M.WoodPlanks)
+		b:part(V3(0.5, 11.6, 5), mid * CF(-8.4, 5.6, 6.2), dark(OLD, 0.4), M.WoodPlanks)
+		b:part(V3(0.5, 11.6, 4), mid * CF(-8.4, 5.6, -6.8), dark(OLD, 0.4), M.WoodPlanks)
+		b:part(V3(5, 11.6, 0.5), mid * CF(6.4, 5.6, -8.4), dark(OLD, 0.4), M.WoodPlanks)
+		b:part(V3(6, 11.6, 0.5), mid * CF(-5.6, 5.6, -8.4), dark(OLD, 0.4), M.WoodPlanks)
+		local cart = CFrame.lookAt(mid.Position, b:cf(WEST[1], 0.6, WEST[2]).Position) * CF(0, 0.2, -36)
+		b:piece("OreCart", cart, ONE)
+		b:block(V3(4, 4, 5.4), cart * CF(0, 2, 0))
+		crate(mid * CF(5.4, 0, 6.4) * deg(0, 20), "POWDER")
+		barrel(mid * CF(2.4, 0, 6.8))
+	end)
+	lost("Hiding", b:cf(HILL[1] + 4.6, 0.6, HILL[2] - 2, 60), 0.5)
+
+	-- 6. The frozen pond in the south west, with a fisherman's hut on the ice
+	do
+		local cf = b:at(POND[1], POND[2], -90, -0.1)
+		b:clear(POND[1], POND[2], 36)
+		b:piece("IceHut", cf, ONE)
+		for _, w in { { V3(0.4, 9, 10), 5, 4.6, 0 }, { V3(0.4, 9, 10), -5, 4.6, 0 }, { V3(10, 9, 0.4), 0, 4.6, 5 }, { V3(2.8, 9, 0.4), 3.6, 4.6, -5 }, { V3(2.8, 9, 0.4), -3.6, 4.6, -5 }, { V3(10, 0.4, 10), 0, 0.7, 0 }, { V3(11.4, 0.5, 11.8), 0, 9.3, 0 }, { V3(4.4, 1, 0.4), 0, 8.8, -5 } } do
+			b:block(w[1], cf * CF(w[2], w[3], w[4]))
+		end
+		b:block(V3(4, 0.3, 3), cf * CF(0, 0.35, -6.4) * deg(-12))
+		bench(cf * CF(-3.6, 0.9, 0.6) * deg(0, 90), 6)
+		b:pole(cf * CF(1.6, 0.86, 0.8), 1.3, 0.08, rgb(10, 14, 20), M.Glass, { Reflectance = 0.12 }, true) -- the hole in the ice
+		b:piece("Barrel", cf * CF(3.4, 0.9, 3.4), ONE * 0.7)
+		hide("Hut", cf * CF(-1, 0.9, 2), V3(5, 6, 5), 10)
+		lantern(cf * CF(-3.4, 2.8, 3.6), 15, 0.8)
+		lost("Buried", b:at(-186, 152, 40), 1)
+		b:piece("Sledge", b:at(-194, 112, 30, -0.1), ONE)
+	end
+
+	-- 7. The log landing in the south
+	stack(-22, 214, 80)
+	stack(24, 218, 96)
+	fire(4, 204)
+
+	-- A tree that fell over leaves a hole under its roots
+	for i, f in FELLED do
+		local cf = CF(b.centre + V3(f[1], b:y(f[1], f[2]) + 0.3, f[2])) * deg(0, f[3])
+		-- the ground dips here, so stand the plate on what is behind it
+		local back = cf * CF(0, 0, 9)
+		cf = CF(cf.X, b.centre.Y + b:y(back.X - b.centre.X, back.Z - b.centre.Z) - 0.4, cf.Z) * deg(0, f[3])
+		b:piece("RootPlate", cf, ONE)
+		b:block(V3(11, 10, 2), cf * CF(0, 4.7, 0.3))
+		b:block(V3(2.6, 2.8, 30), cf * CF(0, 2.4, 17))
+		for _, z in { -5, 6, 16, 27 } do
+			local p = cf * CF(0, 0, z)
+			b:clear(p.X - b.centre.X, p.Z - b.centre.Z, z < 0 and 8 or 4)
+		end
+		local pit = cf * CF(0, 0, -5)
+		local floor = CF(pit.X, b.centre.Y + b:y(pit.X - b.centre.X, pit.Z - b.centre.Z), pit.Z) * deg(0, f[3])
+		if i == 2 then
+			lost("Hiding", floor, 0.3)
+		else
+			local p = hide("Roots", floor, V3(5, 4.5, 4))
+			local out = floor * CF(0, 0, -7.5)
+			p:SetAttribute("Out", CF(out.X, b.centre.Y + b:y(out.X - b.centre.X, out.Z - b.centre.Z), out.Z) * deg(0, f[3]))
+		end
+	end
+	-- Shelters dug into heaps of snow, and hollow trunks
+	for i, s in { { -26, 192, 200 }, { 150, -176, 110 }, { -196, 78, -120 }, { 94, -146, 40 } } do
+		local cf = b:at(s[1], s[2], s[3], -0.3)
+		b:clear(s[1], s[2], 10)
+		b:piece("SnowShelter", cf, ONE)
+		for k = -4, 4 do
+			b:block(V3(4, 5.4, 1.2), cf * deg(0, 180 + k * 34) * CF(0, 2.7, -5.6))
+		end
+		b:block(V3(8.4, 1.2, 8.4), cf * CF(0, 6.4, 0))
+		hide("Snow", cf * CF(0, 0.2, 0.6), V3(6, 5, 6), 9)
+	end
+	for _, s in { { -78, -118, 20 }, { 108, 132, 70 }, { 62, 200, -30 }, { -232, 24, 80 }, { 236, -128, 10 } } do
+		local cf = b:at(s[1], s[2], s[3], -0.5)
+		b:clear(s[1], s[2], 10)
+		b:piece("HollowLog", cf, ONE * 1.2)
+		for e = -1, 1, 2 do
+			b:block(V3(17, 6.4, 0.7), cf * CF(0, 3.4, e * 3.35))
+		end
+		b:block(V3(17, 0.7, 5), cf * CF(0, 6.9, 0))
+		b:block(V3(17, 0.5, 4.4), cf * CF(0, 0.35, 0))
+		hide("Log", cf * CF(0, 0.6, 0) * deg(0, 90), V3(4, 5, 10), 12)
+	end
+	-- Furniture to hide in, in the houses by the train
+	wardrobe(house * CF(-6.6, 0, 10.4), 0.2)
+	hide("Bed", house * CF(-0.4, 0.05, 7.4) * deg(0, 90), V3(8, 2, 4), 5)
+	wardrobe(b:cf(-80, 1.1, 60) * CF(4, 0, -6.9) * deg(0, 180))
+	wardrobe(b:cf(-80, 1.1, 98, 180) * CF(4, 0, -6.9) * deg(0, 180), 0.12)
+	wardrobe(store * CF(21, 0, -10.4) * deg(0, 90))
+	chest(store * CF(-9, 0, 7) * deg(0, 0))
+	chest(b:cf(112, RAIL + FLOOR, 0, 90) * CF(0, 0, -10.2) * deg(0, 180))
+
+	-- Who is out there. A round uses some of these, never the same ones
+	for _, s in { { -50, -172, 70 }, { 166, -206, 20 }, { -182, -178, -40 }, { 142, 210, 120 }, { 232, -34, 60 }, { 22, -122, -20 }, { -78, 178, 10 }, { 92, 210, 84 } } do
+		lost("Buried", b:at(s[1], s[2], s[3]), 1)
+	end
+	lost("Wandering", b:at(40, 226, 200), 0)
+	lost("Wandering", b:at(-228, -104, -30), 0)
+	lost("Hiding", b:cf(66, 0.4, 122) * CF(-6, 0, -4) * deg(0, 30), 0.5) -- in the cellar
+
+	-- The engine's lamp, as far as the snow lets it, and the room where everybody is safe
+	do
+		local lamp = b:bit(V3(1.7, 1.7, 0.4), b:cf(-79.8, RAIL + 9.4, 0, 90), rgb(255, 226, 176), M.Neon, { Name = "Headlight" })
+		K.put("SpotLight", { Face = Enum.NormalId.Front, Angle = 70, Range = 60, Brightness = 4, Color = rgb(255, 222, 172), Shadows = true }, lamp)
+		for e = -1, 1, 2 do -- red lamps at the back of the train
+			local p = b:bit(V3(0.6, 0.8, 0.6), b:cf(124.6, RAIL + FLOOR + 7.6, e * 4.6), rgb(255, 40, 28), M.Neon, { Name = "TailLamp" })
+			b:light(p, rgb(255, 44, 30), 18, 1.4)
+		end
+		b:prop("Safe", V3(10, 10, 39), b:cf(36, RAIL + FLOOR + 5, 0, 90), WARM, M.SmoothPlastic, EMPTY)
+	end
+
 	---------------------------------------------------------------- the forest
 	local open = function(gap)
 		return function(x, z)
@@ -867,48 +1309,41 @@ return function(centre)
 	local wood = function(x, z) -- the birch wood in the north, and tongues of it between the buildings
 		return thick(x, z) and (z < -30 or math.noise(x / 26, z / 26, 5) > 0.12)
 	end
-	b:scatter(150, 4.4, wood, function(x, z)
+	b:scatter(300, 4.4, wood, function(x, z)
 		local n = b.rng:NextInteger(1, 10)
 		local kind = n <= 4 and "Birch1" or n <= 7 and "Birch2" or n <= 9 and "Birch3" or "Birch4"
 		tree(kind, x, z, b:r(0.82, 1.16) * (b:has(kind):GetAttribute("Tall")), 1.5)
 	end)
-	b:scatter(110, 3, wood, function(x, z)
+	b:scatter(200, 3, wood, function(x, z)
 		tree("Birch5", x, z, b:r(17, 27), 0.7)
 	end)
 	-- trees exactly as tall as it is, with a crown like its antlers
-	b:scatter(46, 6, open(7), function(x, z)
+	b:scatter(84, 6, open(7), function(x, z)
 		tree(b:pick({ "Snag1", "Snag2" }), x, z, b:r(11.6, 12.9), 0.9)
 	end)
-	b:scatter(34, 8, function(x, z)
-		return thick(x, z) and math.max(math.abs(x), math.abs(z)) > 118
+	b:scatter(84, 8, function(x, z)
+		return thick(x, z) and math.max(math.abs(x), math.abs(z)) > 130
 	end, function(x, z)
 		tree(b:pick({ "Spruce1", "Spruce2" }), x, z, b:r(30, 48), 1.6)
 	end)
 	b.rng = Random.new(77)
-	for i = 1, 118 do -- the dark wall of forest outside
-		local a = i / 118 * math.pi * 2
-		local r = 186 + b:r(0, 26)
+	for i = 1, 170 do -- the dark wall of forest outside
+		local a = i / 170 * math.pi * 2
+		local r = 272 + b:r(0, 28)
 		local k = 1 / math.max(math.abs(math.cos(a)), math.abs(math.sin(a)))
-		local x, z = math.clamp(math.cos(a) * r * k, -212, 212), math.clamp(math.sin(a) * r * k, -212, 212)
+		local x, z = math.clamp(math.cos(a) * r * k, -302, 302), math.clamp(math.sin(a) * r * k, -302, 302)
 		if math.abs(z) > 14 and math.abs(x - creek(z)) > 9 then
 			tree(i % 4 == 0 and "Birch2" or b:pick({ "Spruce1", "Spruce2", "Spruce1" }), x, z, b:r(36, 54))
 		end
 	end
 	local soft = open(3)
-	b:scatter(150, 2.2, soft, function(x, z)
+	b:scatter(130, 2.2, soft, function(x, z)
 		b:model(b.rng:NextNumber() < 0.6 and "FrostGrass" or "Fern", b:at(x, z, b:r(0, 360), -0.15), b:r(1.8, 3.4))
 	end)
-	b:scatter(44, 5, soft, function(x, z)
-		local s = b:r(0.8, 1.7)
-		b:piece(b:pick({ "Drift1", "Drift2" }), b:at(x, z, b:r(0, 360), -0.1), V3(s, b:r(0.7, 1.3), s), { shadow = false })
+	b:scatter(130, 5, soft, function(x, z) -- long in the wind's way
+		local s = b:r(0.9, 2.1)
+		b:piece(b:pick({ "Drift1", "Drift2" }), b:at(x, z, -20 + b:r(-14, 14), -0.15), V3(s * 1.3, b:r(0.8, 1.6), s), { shadow = false })
 	end)
-	for _ = 1, 260 do
-		local x, z = b:r(-172, 172), b:r(-172, 172)
-		if thick(x, z) and math.abs(x - creek(z)) > 28 then
-			local s = b:r(0.8, 1.7)
-			b:piece("Litter", b:at(x, z, b:r(0, 360), 0.05), V3(s, 1, s), { shadow = false, tint = rgb(150, 122, 104) })
-		end
-	end
 
 	---------------------------------------------------------------- what the objectives hook onto
 	local function food(i, cf)
@@ -958,9 +1393,9 @@ return function(centre)
 	for i = 1, 10 do
 		b:point(b.points.SurvivorSpawns, tostring(i), 22 + ((i - 1) % 5) * 5, i <= 5 and 22 or 28)
 	end
-	b:point(b.points, "CryptidSpawn", -20, -146)
-	b:spread("Items", { { 78, -88 }, { 100, -80 }, { 108, -92 }, { 120, 46 }, { 136, 56 }, { -94, 58 }, { -72, 60 }, { -88, 100 }, { -66, 98 }, { -12, 90 }, { 12, 96 }, { 42, 64 }, { 60, 118 }, { 72, 124 }, { -4, 0 }, { 30, 0 }, { 44, 0 }, { 112, 0 } })
-	b:spread("Flares", { { -112, -32 }, { -60, -40 }, { 0, -60 }, { 40, -50 }, { 60, -84 }, { 124, -50 }, { 148, 20 }, { 104, 92 }, { 30, 112 }, { -46, 100 }, { -104, 78 }, { -30, 40 }, { -90, 24 }, { 80, 36 } })
+	b:point(b.points, "CryptidSpawn", -110, -226)
+	b:spread("Items", { { 78, -88 }, { 100, -80 }, { 108, -92 }, { 120, 46 }, { 136, 56 }, { -94, 58 }, { -72, 60 }, { -88, 100 }, { -66, 98 }, { -12, 90 }, { 12, 96 }, { 42, 64 }, { 60, 118 }, { 72, 124 }, { -4, 0 }, { 30, 0 }, { 44, 0 }, { 112, 0 }, { -10, -196 }, { 176, -168 }, { 218, 22 }, { 158, 160 }, { 200, 160 }, { -188, 124 }, { -206, -146 }, { 4, 206 } })
+	b:spread("Flares", { { -112, -32 }, { -60, -40 }, { 0, -60 }, { 40, -50 }, { 60, -84 }, { 124, -50 }, { 148, 20 }, { 104, 92 }, { 30, 112 }, { -46, 100 }, { -104, 78 }, { -30, 40 }, { -90, 24 }, { 80, 36 }, { -26, -190 }, { 160, -120 }, { 212, 22 }, { 168, 90 }, { -176, 110 }, { -196, -120 }, { 24, 196 }, { -60, -140 } })
 	b:cameras({ { 60, 7, 30, 20, 9, 0 }, { -96, 5, 22, -50, 8, 2 }, { 60, 5, -50, 92, 9, -80 }, { -30, 4, -130, -10, 5, -60 }, { -150, 10, 34, -136, 0, -4 }, { 20, 46, 130, 10, 0, 0 } })
 	return b:finish()
 end

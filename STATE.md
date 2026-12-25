@@ -32,7 +32,7 @@
 | Vote to skip a film | **New.** 90% of the players in the round. Tried with one player. |
 | El Silbón | **New.** Body, moves, first-person view, kill, whistles. Played as the monster and as a survivor with bots. |
 | El Silbón's village | **New,** `workspace.Maps.ElSilbon`, 5,053 parts, with real trees, thatch, instruments and chairs. |
-| The Wendigo and its railway siding | **New.** `ReplicatedStorage.Cryptids.Wendigo`, `workspace.Maps.Wendigo`, 4,867 parts, a 53 s film. Played as it and against it, with bots. |
+| The Wendigo and its railway siding | **New.** `ReplicatedStorage.Cryptids.Wendigo`, `workspace.Maps.Wendigo`, made again on 24 Dec for the rescue in the blizzard: 524 studs across, 7,541 parts, not yet seen in a picture. A 53 s film that still tells the old story. Played as it and against it, with bots. |
 | Spoken calls for players | **New,** `Shared/Voices`: eight lines in four voices, and a guess from the avatar. **No buttons yet:** that is quindejason's side. |
 | Speed | About 60 frames a second on all four maps, on one MacBook (M3) with 10 characters. It was about 31 on Mothman. |
 | Goats | Two sculpted animals. They crashed the whole Chupacabra scenario until 24 Dec 2026; fixed, and bots penned them in a real round. |

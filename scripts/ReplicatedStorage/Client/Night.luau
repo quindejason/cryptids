@@ -4,6 +4,7 @@ local Lighting = game:GetService("Lighting")
 local View = require(script.Parent.View)
 local Film = require(script.Parent.Film)
 local Sounds = require(script.Parent.Sounds)
+local Storm = require(game:GetService("ReplicatedStorage").Shared.Storm)
 local State = View.State
 local rgb = Color3.fromRGB
 
@@ -28,6 +29,7 @@ end
      cover, cloud          how much cloud, and its colour
      saturation, tint, contrast, exposure    the picture itself
      snow, mist            how much of it falls or drifts, 1 = as usual. still: no wind, large flakes that take their time
+     storm                 a blizzard (Cinema/Blizzard) that comes in gusts, 1 = the Wendigo's. It thickens the air by itself
      torch                 how strong the flashlights are, 1 = as usual. Less where the ground is white
      A shot in a film can change any of these, and also lat (turns the sky, so that the moon
      hangs where the shot needs it) and moonSize. ]]
@@ -39,13 +41,14 @@ local Looks = {
 	Bigfoot = { mist = 1, clock = 2, moon = 1.6, ambient = rgb(19, 24, 24), outdoor = rgb(68, 80, 82), density = 0.5, haze = 6, fog = rgb(66, 78, 74), cover = 0.72, cloud = rgb(98, 112, 116), saturation = -0.3, tint = rgb(240, 248, 238), contrast = 0.12, exposure = 1.15 },
 	Yeti = { snow = 1, clock = 0.4, moon = 1.4, ambient = rgb(20, 24, 34), outdoor = rgb(56, 64, 82), density = 0.55, haze = 7, fog = rgb(92, 102, 118), cover = 0.9, cloud = rgb(120, 130, 150), saturation = -0.45, tint = rgb(230, 240, 255), contrast = 0.12, exposure = 0.45 },
 	ElSilbon = { rain = 1, diffuse = 0.25, specular = 0.8, lat = 8, clock = 1.2, moon = 3, ambient = rgb(17, 19, 24), outdoor = rgb(66, 74, 88), density = 0.42, haze = 5, fog = rgb(78, 84, 86), cover = 0.62, cloud = rgb(90, 98, 112), saturation = -0.15, tint = rgb(255, 246, 232), contrast = 0.14, exposure = 0.85, eyes = 0.25 },
-	Wendigo = { snow = 0.6, still = true, torch = 0.55, diffuse = 0.3, specular = 0.6, clock = 0.9, moon = 2.8, ambient = rgb(22, 26, 36), outdoor = rgb(60, 70, 92), density = 0.36, haze = 4, fog = rgb(70, 80, 98), cover = 0.75, cloud = rgb(84, 94, 114), saturation = -0.4, tint = rgb(236, 242, 255), contrast = 0.14, exposure = 0.6, eyes = 0.25 },
+	Wendigo = { storm = 1, torch = 0.6, diffuse = 0.3, specular = 0.5, clock = 0.9, moon = 2.2, ambient = rgb(24, 28, 38), outdoor = rgb(60, 70, 90), density = 0.6, haze = 8, fog = rgb(84, 94, 112), cover = 0.95, cloud = rgb(84, 94, 114), saturation = -0.4, tint = rgb(236, 242, 255), contrast = 0.14, exposure = 0.6, eyes = 0.25 },
 	Krampus = { snow = 0.35, still = true, torch = 0.45, diffuse = 0.3, specular = 0.6, clock = 23.4, moon = 1.7, ambient = rgb(15, 18, 27), outdoor = rgb(40, 48, 72), density = 0.36, haze = 3.4, fog = rgb(46, 54, 78), cover = 0.72, cloud = rgb(52, 58, 76), saturation = -0.3, tint = rgb(238, 243, 255), contrast = 0.16, exposure = 0.14, eyes = 0.3 },
 }
 
 local now = { density = 0, exposure = 0, dawn = 0 }
 local shown, look
-local rain = nil
+local rain, storm = nil, nil
+local gust = 0
 
 local function lookFor()
 	local phase = View.phase()
@@ -151,7 +154,7 @@ end
 
 -- Lightning behind the archive's windows, with the thunder late.
 local boltAt, bolt = os.clock() + 9, 0
-local function storm(dt, here)
+local function thunder(dt, here)
 	if here and os.clock() > boltAt then
 		boltAt = os.clock() + rng:NextNumber(22, 55)
 		bolt = 1
@@ -197,7 +200,7 @@ end
 function Night.step(dt)
 	local camera = workspace.CurrentCamera
 	flicker(camera.CFrame.Position)
-	storm(dt, View.phase() == "Waiting" or View.phase() == "Countdown")
+	thunder(dt, View.phase() == "Waiting" or View.phase() == "Countdown")
 	local id = lookFor()
 	local role, whiteout = View.role(), State:GetAttribute("WhiteoutUntil") > workspace:GetServerTimeNow()
 	local monster = role == "Cryptid" and View.hunting()
@@ -220,7 +223,12 @@ function Night.step(dt)
 	now.dawn = View.ease(now.dawn, State:GetAttribute("Dawn") and 1 or 0, 0.25, dt)
 	Lighting.ClockTime = look.clock + (6.4 - look.clock) * now.dawn
 	Lighting.Brightness = look.moon + 1.6 * now.dawn
-	now.density = View.ease(now.density, (whiteout and (monster and 0.6 or 0.86)) or look.density - (monster and 0.09 or 0), 2.2, dt)
+	local thick = look.density - (monster and 0.09 or 0)
+	if look.storm then
+		gust = shot and look.gust or Storm.gust()
+		thick = (look.density + 0.13 * gust * look.storm) * (monster and 0.93 or 1) -- it sees a little further than people do, not more
+	end
+	now.density = View.ease(now.density, (whiteout and (monster and 0.6 or 0.86)) or thick, 2.2, dt)
 	air.Density = now.density
 	now.exposure = View.ease(now.exposure, look.exposure + (monster and (look.eyes or 0.6) or 0), 4, dt)
 	Lighting.ExposureCompensation = now.exposure
@@ -237,6 +245,17 @@ function Night.step(dt)
 	end
 	if rain then
 		rain:step(camera, dt)
+	end
+
+	if look.storm and not storm then
+		storm = require(game:GetService("ReplicatedStorage").Cinema.Blizzard).new(look.storm)
+	elseif storm and not look.storm then
+		storm:destroy()
+		storm = nil
+	end
+	if storm then
+		storm.power = look.storm
+		storm:step(camera, dt, gust)
 	end
 
 	nightEye.Enabled = monster
