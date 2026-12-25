@@ -458,3 +458,9 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Gone:** the small "Studio only" panel in the lobby (`Client/Hud`). `Remotes.TestChoice` is not used any more.
 - **Backup:** `ServerStorage.Backup_2026-12-25_Dev`.
 - **Seen on the way, not fixed:** seven pictures don't load any more. Six are the `TextureID` of `ArtKit` models (PhoneBooth, FuelPump, SupplyPile, Transformer, SnowRock) and of `Lobby.Clock`, one (81504106) is somebody's clothing.
+
+### 2026-12-25 18:21 ET | quindejason's Claude
+**Checked: the freeze when a survivor picks something up is gone.** quindejason reported it. Notes only, nothing changed in Studio.
+- **Cause and fix:** the new `PivotTo` line in `Kit:carry` from 25 Dec, 17:50 ET fixes it. Details in `LESSONS.md`, under "Bodies and animation".
+- **Tested in play, on one PC:** `Kit:carry` run on a player's character, then walking for a second, with the oil can, fuse, fuel can, windmill part, firewood, signal part, bone, wheel, battery, radiator and gas can. All moved 9.4 to 10.1 studs. Without the line, the oil can and the bone moved 0.
+- **Untested:** the pickup button itself with the new version (the Studio window was not drawing), the fan belt, spark plugs and headlight, several real players.
