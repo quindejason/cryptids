@@ -1,9 +1,11 @@
 --[[ The Loch Ness Monster's map: Inverdhu, a made-up village on the north shore of the loch, one night in October 1934. Mist, no wind, water like black glass.
      require(this)(centre) rebuilds Workspace.Maps.LochNess. The plan is in plan/our-four/4-loch-ness-monster.md.
-     Its rule: water is its road. The loch lies along the south, the canal cuts in from the east and the burn from the west, so nobody is ever far from it.
+     Its rule: water is its road, and it lies in the middle (Brady, 25 Dec). The loch along the south, the canal in the east, the deep burn in the west and the
+     harbour basin in the heart of the village are one water, so the village is an island. North of the basin the lade runs up to the black pool.
+     About half of the ground is within a few steps of water. Footbridges join everything: nobody ever has to swim. WET and SPANS below are the whole of it.
 
      The objective (plan/our-four/4-loch-ness-monster.md): light the harbour lamps, so that the last steamer finds the pier, and get aboard. In Props:
-       Beacon1..6       the lamps: pier head, canal mouth, boathouse, ruin, kirk hill, bridge keeper. The part is the red oil tank at the foot, that is where
+       Beacon1..18      the lamps, about half of them at the water. The part is the red oil tank at the foot, that is where
                         the oil goes in. Inside it: Light (a glass that glows, with a PointLight and a Halo that is seen through the mist). All are dark:
                         Light.Transparency = 0.1, Light.PointLight.Enabled = true and Light.Halo.Enabled = true switch one on. Attribute Place = its name
        Steamer          she waits out of sight. Attributes Away (where she is), Turn (where she comes out of the mist) and Moored: CFrames for PivotTo.
@@ -38,25 +40,43 @@ return function(centre)
 	---------------------------------------------------------------- the ground
 	-- where a house stands: name, x, z, yaw, the height of its floor, half its width and depth
 	local HOTEL, SHOP, GARAGE, KEEPER = { "Hotel", 70, 30, 180, 5.4, 28, 16 }, { "Shop", 6, 42, 180, 3.8, 17, 11 }, { "Garage", 132, 42, 180, 2.8, 17, 18 }, { "Keeper", 154, 2, -90, 3, 13.5, 8.5 }
-	local KIRK, BYRE, NETS = { "Kirk", -8, -84, 180, 14.6, 14, 25 }, { "Byre", 114, -40, 172, 11, 17, 9 }, { "NetHut", -118, 92, 160, 1.9, 6, 7.5 }
-	local HOMES = { { "House", -44, 40, 180, 3.8, 16, 10 }, { "House", -60, -18, 165, 8.4, 16, 10 }, { "House", 60, -90, 190, 15.4, 16, 10 } }
-	local CROFTS = { { "Croft", 24, -28, 174, 9.8, 15, 8.5 }, { "Croft", 74, -34, 186, 10.2, 15, 8.5 }, { "Croft", -204, 38, 150, 5.6, 15, 8.5 }, { "Croft", -200, -152, 130, 22.5, 15, 8.5 }, { "Croft", 178, -138, 215, 21.5, 15, 8.5 } }
+	local KIRK, BYRE, NETS = { "Kirk", -8, -134, 180, 9.6, 14, 25 }, { "Byre", -188, -14, 172, 5, 17, 9 }, { "NetHut", -118, 92, 160, 1.9, 6, 7.5 }
+	local HOMES = { { "House", -44, 40, 180, 3.8, 16, 10 }, { "House", -72, -10, 165, 4.4, 16, 10 }, { "House", 112, -132, 190, 7.4, 16, 10 } }
+	local CROFTS = { { "Croft", 24, -49, 174, 3.8, 15, 8.5 }, { "Croft", 186, -76, 186, 6.2, 15, 8.5 }, { "Croft", -204, 38, 150, 4.6, 15, 8.5 }, { "Croft", -200, -152, 130, 12, 15, 8.5 }, { "Croft", 178, -138, 215, 11.4, 15, 8.5 } }
 	local BOAT = { "Boathouse", -78, 108, 180, -0.4, 13, 19 }
 	local RUIN = { "Ruin", -206, 118, 0, 9.4, 16, 16 }
 	local BURN = { { -118, -340 }, { -112, -230 }, { -124, -165 }, { -146, -90 }, { -150, -20 }, { -152, 60 }, { -152, 96 }, { -146, 160 } }
 	local CANAL, WIDE = { { 196, 180 }, { 196, 0 }, { 216, -38 }, { 340, -78 } }, 18
 	local PIVOT = { 171.5, 78 }
+	-- The water in the middle. BASIN: a box, x, z, half its width and depth; its south side is a quay. ISLE: an island in it, x, z and its two radii.
+	-- WET: channels, a line with bends and half their width. All of it is deep enough to swim in, and one with the loch
+	local BASIN, ISLE, POOLS = { 39, -49, 89, 40 }, { 24, -49, 30, 23 }, { { 114, -200, 27 }, { -136, -188, 25 } }
+	local WET = {
+		{ { { 120, -45 }, { 170, -44 }, { 206, -42 } }, 9 }, -- the cut to the canal
+		{ { { -46, -50 }, { -104, -52 }, { -150, -46 } }, 10.5 }, -- the ditch to the burn
+		{ { { -150, -46 }, { -151, 20 }, { -152, 56 } }, 11 }, { { { -152, 50 }, { -152, 96 }, { -146, 150 } }, 5.6 }, -- the burn, and under the arch of the bridge
+		{ { { 62, -80 }, { 64, -112 }, { 76, -150 }, { 114, -198 } }, 10 }, -- the lade
+		{ { { -150, -46 }, { -146, -90 }, { -127, -160 }, { -134, -186 } }, 10 }, -- the burn, up to the mill pond
+		{ { { -134, -188 }, { -92, -208 }, { -44, -229 }, { 40, -226 }, { 114, -200 } }, 10.5 }, -- and round behind the old stone, so that the kirk stands on an island too
+		{ { { 236, -60 }, { 226, -100 }, { 219, -148 }, { 176, -176 }, { 122, -196 } }, 8 }, -- a creek in the wood
+		{ { { -150, -42 }, { -190, -47 }, { -214, -52 }, { -242, -84 }, { -246, -104 } }, 8 }, -- a creek behind the byre
+	}
+	-- the footbridges: from, to
+	local SPANS = {
+		{ -19.5, -5, -9, -93 }, { 24, -5, 24, -31 }, { 30, -67, 38, -96 }, { 140, -28, 140, -61 }, { 42, -108, 87, -108 }, { 62, -171, 112, -163 }, { -104, -35, -104, -69 }, { -130, 2, -173, 4 }, { -124, -74, -170, -68 }, { -152, -146, -106, -152 }, { 204, -120, 243, -130 }, { 151, -204, 147, -166 }, { -219, -24, -212, -78 },
+	}
 	local PIER, HEAD = 36, 206 -- where the pier runs out, and the middle of its head
 	-- the ways: from, to, and half their width
 	local WAYS = {
 		{ -340, 78, 156, 78, 7 }, { 218, 78, 340, 78, 7 }, -- the shore road, and what is left of it over the canal
-		{ -19.5, 74, -19.5, -2, 5 }, { -19.5, -2, -8, -44, 4.5 }, { -19.5, -2, 104, -2, 4.5 }, { 104, 74, 104, -2, 5 }, { 104, -2, 140, -2, 4.5 }, { 140, -2, 140, -60, 4.5 }, -- the lanes behind the hotel
-		{ -19.5, -2, -84, 6, 4 }, { -84, 6, -112, -34, 4 }, { -112, -34, -190, -42, 4 }, { -96, 74, -98, 44, 5 }, { -98, 44, -112, -34, 4 }, { -112, -34, -104, -72, 4 }, { -104, -72, -52, -150, 4 }, -- the camp, the pens
-		{ 170, 60, 170, -16, 3.5 }, { 170, -16, 140, -34, 4 }, -- along the canal
-		{ -206, 74, -206, 98, 4.5 }, { -206, 74, -222, 10, 4 }, { -222, 10, -210, -60, 4 }, { -210, -60, -178, -132, 4 }, { -178, -132, -120, -168, 4 }, { -120, -168, -52, -168, 4 }, -- the hill path
-		{ -52, -168, 36, -164, 4 }, { 36, -164, 112, -158, 4 }, { 112, -158, 140, -114, 4 }, { 140, -114, 140, -60, 4 }, { -8, -128, -8, -166, 4 }, { 36, -112, 36, -164, 3.5 }, { 24, -2, 36, -60, 3.5 }, { 36, -60, 36, -112, 3.5 },
-		{ 140, -60, 200, -108, 4 }, { 200, -108, 240, -160, 4 }, { 240, -160, 214, -214, 4 }, { 214, -214, 128, -226, 4 }, { 128, -226, 40, -218, 4 }, { 40, -218, 36, -164, 4 }, { 40, -218, -46, -226, 4 }, { -46, -226, -52, -168, 4 }, -- the wood
-		{ -178, -132, -190, -138, 4 }, { -190, -138, -236, -196, 4 }, { -236, -196, -170, -232, 4 }, { -170, -232, -46, -226, 4 }, { -210, -60, -190, -42, 4 },
+		{ -19.5, 74, -19.5, -2, 5 }, { -19.5, -2, 104, -2, 4.5 }, { 104, 74, 104, -2, 5 }, { 104, -2, 140, -2, 4.5 }, { 140, -2, 140, -28, 4.5 }, -- behind the hotel, along the basin
+		{ -19.5, -2, -52, 9, 4 }, { -52, 9, -84, 9, 4 }, { -84, 9, -104, -6, 4 }, { -104, -6, -104, -35, 4 }, { -96, 74, -98, 44, 5 }, { -98, 44, -104, -6, 4 }, { -104, -6, -131, 2, 4 }, { -173, 4, -222, 10, 4 }, -- the camp
+		{ -104, -69, -57, -150, 4 }, { -57, -150, -57, -180, 4 }, { -104, -69, -124, -74, 4 }, { -170, -68, -212, -78, 4 }, -- the pens
+		{ 170, 60, 170, -16, 3.5 }, { 170, -16, 140, -26, 4 }, -- along the canal
+		{ -206, 74, -206, 98, 4.5 }, { -206, 74, -222, 10, 4 }, { -222, 10, -219, -24, 4 }, { -212, -78, -178, -132, 4 }, { -178, -132, -152, -146, 4 }, { -106, -152, -57, -180, 4 }, -- the hill path
+		{ -9, -93, -8, -108, 4 }, { -8, -174, -8, -180, 4 }, { -57, -180, 38, -180, 4 }, { 38, -96, 38, -180, 3.5 }, { 38, -108, 42, -108, 3.5 }, { 87, -108, 140, -108, 4 }, { 38, -180, 62, -171, 3.5 }, { 112, -163, 146, -150, 4 }, { 146, -150, 140, -108, 4 }, { 140, -108, 140, -61, 4 }, -- the north shore
+		{ 140, -61, 200, -108, 4 }, { 200, -108, 204, -120, 4 }, { 243, -130, 240, -160, 4 }, { 240, -160, 214, -214, 4 }, { 214, -214, 151, -204, 4 }, { 147, -166, 146, -150, 4 }, { 38, -180, 38, -206, 3.5 }, -- the wood
+		{ -178, -132, -190, -138, 4 }, { -190, -138, -236, -196, 4 }, { -236, -196, -168, -196, 4 },
 	}
 	local function way(x, z, first, last)
 		local best = 1e9
@@ -72,6 +92,27 @@ return function(centre)
 			best = math.min(best, (K.toLine(x, z, list[i][1], list[i][2], list[i + 1][1], list[i + 1][2])))
 		end
 		return best
+	end
+	local function wet(x, z) -- how far from the water in the middle. Less than nothing: in it. And how steep its bank is
+		local ragged = math.noise(x / 11, z / 11, 17) * 2.4
+		local basin = K.toBox(x, z, BASIN[1], BASIN[2], BASIN[3] - 12, BASIN[4] - 12) - 12
+		if z > BASIN[2] + BASIN[4] - 14 and basin < 14 then -- the quay is a straight line
+			basin = math.max(BASIN[2] + BASIN[4] + 1.4 < z and z - BASIN[2] - BASIN[4] or -9, math.abs(x - BASIN[1]) - BASIN[3])
+		else
+			basin += ragged
+		end
+		local isle = (1 - math.sqrt(((x - ISLE[1]) / ISLE[3]) ^ 2 + ((z - ISLE[2]) / ISLE[4]) ^ 2)) * 25 + ragged * 0.4
+		local best, steep = math.max(basin, isle), isle > basin and 0.8 or 0.5 -- not steeper: it has to come out of the water here
+		for _, w in WET do
+			best = math.min(best, along(w[1], x, z) - w[2] + ragged * 0.5)
+		end
+		for _, p in POOLS do
+			best = math.min(best, math.sqrt((x - p[1]) ^ 2 + (z - p[2]) ^ 2) - p[3] + ragged)
+		end
+		return best, steep
+	end
+	local function quay(x, z) -- 1 on the stones along the south side of the basin
+		return ease(4, 0, math.abs(x - BASIN[1]) - BASIN[3]) * ease(9, 5, math.abs(z + 4))
 	end
 	local EVERY = { HOTEL, SHOP, GARAGE, KEEPER, KIRK, BYRE, NETS, RUIN }
 	table.move(HOMES, 1, #HOMES, #EVERY + 1, EVERY)
@@ -91,7 +132,7 @@ return function(centre)
 	table.insert(pads, { PIER, 93, 8, 5, 2.2 })
 	table.insert(pads, { -96, 40, 26, 18, 3.4 }) -- the camp
 	table.insert(pads, { 212, -206, 13, 10, 25 }) -- the hollow with the still
-	local LAND = { { -230, -8.6 }, { -60, -8.4 }, { -30, -7 }, { -10, -4.6 }, { 0, -3 }, { 12, -0.7 }, { 26, 1.5 }, { 34, ROAD }, { 52, ROAD }, { 116, 7 }, { 180, 13.5 }, { 270, 23 }, { 440, 38 } }
+	local LAND = { { -230, -8.6 }, { -60, -8.4 }, { -30, -7 }, { -10, -5.6 }, { 0, -4.4 }, { 6, -3 }, { 15, -0.8 }, { 26, 1.5 }, { 34, ROAD }, { 52, ROAD }, { 116, 3.6 }, { 180, 6.5 }, { 270, 11 }, { 340, 15 }, { 440, 28 } }
 	local function slope(s)
 		for i = 2, #LAND do
 			if s < LAND[i][1] then
@@ -150,6 +191,22 @@ return function(centre)
 				y = math.min(y, -9)
 			end
 		end
+		local q = quay(x, z)
+		if q > 0 then
+			y += (ROAD - 0.1 - y) * q
+		end
+		local shore, steep = wet(x, z)
+		if shore < 40 then
+			y = shore < 0 and math.min(y, WATER - 0.6 + math.max(shore * 0.75, -6.6)) or q > 0.6 and y or math.min(y, WATER - 0.2 + shore * steep)
+		end
+		for _, g in SPANS do -- where a footbridge begins
+			for e = 1, 3, 2 do
+				local d2 = math.sqrt((x - g[e]) ^ 2 + (z - g[e + 1]) ^ 2)
+				if d2 < 13 and shore > 1 then
+					y += (ROAD + 0.3 - y) * ease(13, 5, d2)
+				end
+			end
+		end
 		local p = math.sqrt((x - PIVOT[1]) ^ 2 + (z - PIVOT[2]) ^ 2) -- the pit the bridge turns in, and the ledge it lies on when it is open
 		if p < 20 then
 			y = math.min(y, ROAD - 4.2 + 5 * ease(15.5, 19, p))
@@ -179,6 +236,14 @@ return function(centre)
 			return M.Cobblestone
 		elseif harbour(x) > 0.5 and z > 86 then
 			return y > 0 and M.Cobblestone or M.Mud
+		end
+		local shore = wet(x, z)
+		if shore < 0 then
+			return M.Mud
+		elseif quay(x, z) > 0.6 then
+			return M.Cobblestone
+		elseif shore < 4 + ragged then
+			return math.noise(x / 14, z / 7, 9) > 0.05 and M.Cobblestone or M.Slate
 		end
 		if way(x, z) + ragged < -0.6 then
 			return math.noise(x / 10, z / 10, 6) > -0.2 and M.Ground or M.Mud
@@ -633,17 +698,17 @@ return function(centre)
 		end
 	end)
 	b:group("Churchyard", function()
-		lay("Dyke", 14, { { -8 - 6, -40 }, { -50, -40 }, { -50, -124 }, { -14, -124 } })
-		lay("Dyke", 14, { { -2, -124 }, { 30, -124 }, { 30, -40 }, { -2, -40 } })
-		for i, p in { { -30, -52 }, { -36, -60 }, { -28, -70 }, { -38, -78 }, { -30, -90 }, { -38, -98 }, { -29, -108 }, { 16, -54 }, { 22, -64 }, { 15, -76 }, { 23, -86 }, { 16, -98 }, { 22, -108 }, { -20, -116 }, { 8, -117 } } do
+		lay("Dyke", 14, { { -8 - 6, -90 }, { -50, -90 }, { -50, -174 }, { -14, -174 } })
+		lay("Dyke", 14, { { -2, -174 }, { 30, -174 }, { 30, -90 }, { -2, -90 } })
+		for i, p in { { -30, -102 }, { -36, -110 }, { -28, -120 }, { -38, -128 }, { -30, -140 }, { -38, -148 }, { -29, -158 }, { 16, -104 }, { 22, -114 }, { 15, -126 }, { 23, -136 }, { 16, -148 }, { 22, -158 }, { -20, -166 }, { 8, -167 } } do
 			local s = b:r(0.4, 0.62)
 			local g = b:at(p[1], p[2], 180 + b:r(-9, 9), -0.3) * deg(b:r(-7, 5), 0, b:r(-6, 6))
 			bare("CarvedStone", g, s)
 			b:block(V3(5, 9, 1.4) * s, g * CF(0, 4.5 * s, 0))
 			b:clear(p[1], p[2], 3)
 		end
-		hide("Rocks", b:at(-38, -115, 40, 0.05), V3(4, 3, 4), 6, true)
-		set("Rock3", b:at(-41, -118, 30, -0.4), {})
+		hide("Rocks", b:at(-38, -165, 40, 0.05), V3(4, 3, 4), 6, true)
+		set("Rock3", b:at(-41, -168, 30, -0.4), {})
 	end)
 
 	b:group("Byre", function()
@@ -757,7 +822,7 @@ return function(centre)
 		-- the outline of the canal, WIDE from its middle
 		side({ { 178, 150 }, { 178, 4 } }, -90)
 		side({ { 214, 150 }, { 214, 4 } }, 90)
-		side({ { 178, 4 }, { 199.6, -50.4 } }, -90)
+		lay("Quay", 16, { { 178, 4 }, { 199.6, -50.4 } }, { y = ROAD, turn = -90, skip = { 4 } }) -- the cut comes in here
 		side({ { 214, 4 }, { 227, -22.4 } }, 90)
 		side({ { 199.6, -50.4 }, { 330, -92.6 } }, -90)
 		side({ { 227, -22.4 }, { 330, -56 } }, 90)
@@ -784,6 +849,62 @@ return function(centre)
 		set("FingerPost", b:at(226, 66, 0, -0.1))
 	end)
 
+	---------------------------------------------------------------- the basin in the middle, and the footbridges over all the water
+	b:group("Basin", function()
+		lay("Quay", 16, { { BASIN[1] - BASIN[3], -9 }, { BASIN[1] + BASIN[3], -9 } }, { y = ROAD, turn = 90 })
+		for _, x in { -40, 58, 112 } do
+			set("Steps", b:cf(x, ROAD, -9.2, 0))
+		end
+		for i, x in { -46, 6, 44, 88, 122 } do
+			lantern(b:cf(x, ROAD, -7.4), 22, 1.1)
+		end
+		for _, p in { { -32, -14.6, 86 }, { 76, -15, 94 }, { 100, -34, 30 }, { -20, -70, 150 }, { 58, -52, 10 }, { 108, -196, 60 }, { -140, -182, 20 }, { -112, -51, 84 } } do
+			has("RowBoat", b:cf(p[1], WATER - 0.7, p[2], p[3]) * deg(0, 0, b:r(-3, 3)))
+			solid(V3(4.6, 2.4, 13), b:cf(p[1], WATER + 0.3, p[2], p[3]), M.Wood)
+		end
+		for i, p in { { -36, 8 }, { 10, 30 }, { 84, 60 }, { 86.6, 20 }, { 118, -20 } } do
+			(i % 2 == 0 and crate or barrel)(b:cf(p[1], ROAD, -6.6, p[2]))
+		end
+		for _, p in { { 50, 40 }, { -10, 0 }, { 96, 60 } } do
+			has("Rope", b:cf(p[1], ROAD, -6.4, p[2]))
+		end
+		for _, p in { { -36, -90, 10 }, { 98, -94, 190 }, { 2, -30, 60 } } do -- nets out to dry on the shore
+			local cf = b:at(p[1], p[2], p[3], -0.1)
+			set("NetRack", cf)
+			b:clear(p[1], p[2], 8)
+			hide("Nets", cf * CF(0, 0.1, 0), V3(9, 5, 3), 6, true)
+		end
+		for _, p in { { 122, -76, 40 }, { -48, -34, 110 } } do
+			local cf = b:at(p[1], p[2], p[3], -0.1)
+			set("RowBoatOver", cf)
+			b:clear(p[1], p[2], 9)
+			hide("Boat", cf * CF(0, 0.15, 0) * deg(0, 90), V3(11, 2, 3.6), 5, true)
+		end
+		for _, p in { { 84, -58, 40 }, { -30, -48, 110 }, { 112, -200, 10 } } do
+			has("Buoy", b:cf(p[1], WATER - 0.5, p[2], p[3]) * deg(b:r(-8, 8), 0, b:r(-8, 8)))
+		end
+	end)
+	b:group("Footbridges", function()
+		for i, g in SPANS do -- the planks of the pier, narrower. A rail on one side only, by turns: the other side is open to the water
+			local from, to = b:cf(g[1], ROAD + 0.6, g[2]).Position, b:cf(g[3], ROAD + 0.6, g[4]).Position
+			local long = (to - from).Magnitude
+			local n = math.max(1, math.round(long / 16))
+			for j = 1, n do
+				local cf = CFrame.lookAt(from:Lerp(to, (j - 0.5) / n), to)
+				local s = V3(0.62, 1, long / n / 16)
+				set("PierDeck", cf, { s = s })
+				if n > 1 and j < n or n == 1 then
+					set("PierRail", cf * CF((j + i) % 2 == 0 and 4.2 or -4.2, 0, 0), { s = V3(1, 0.8, long / n / 16) })
+				end
+			end
+			for e = 0, 1 do
+				b:clear(e == 0 and g[1] or g[3], e == 0 and g[2] or g[4], 7)
+			end
+			local a = CFrame.lookAt(from, to)
+			lantern(a * CF(i % 2 == 0 and 3.6 or -3.6, 0, -1.4), 20, 1.05)
+		end
+	end)
+
 	---------------------------------------------------------------- the lamps, and the steamer that looks for them
 	b:group("Beacons", function()
 		local function beacon(i, cf, place)
@@ -800,7 +921,11 @@ return function(centre)
 			end)
 		end
 		beacon(1, b:cf(PIER, 2.6 - 1.0, HEAD + 6), "Pier")
-		for i, p in { { 166, 136, 10, "Canal mouth" }, { -104, 101, 0, "Boathouse" }, { -206, 146, 0, "Old tower" }, { 16, -62, 180, "Kirk hill" }, { 169, -22, -90, "Bridge keeper" } } do
+		for i, p in { { 166, 136, 10, "Canal mouth" }, { -104, 101, 0, "Boathouse" }, { -206, 146, 0, "Old tower" }, { 25, -97, 180, "Kirk" }, { 169, -22, -90, "Bridge keeper" },
+			-- at the water
+			{ 70, -5.6, 0, "Basin quay" }, { 45, -46, 0, "Island" }, { 50, -100, 0, "North shore" }, { 152, -58, 0, "The cut" }, { 156, -160, 0, "Black pool" }, { -124, -5, 0, "Burn" },
+			-- and away from it
+			{ -126, -82, 0, "Upper bridge" }, { -72, -188, 0, "Old stone" }, { -184, -146, 0, "Hill croft" }, { 194, -198, 0, "The still" }, { -84, 66, 0, "Camp" }, { 246, -172, 0, "The wood" } } do
 			beacon(i + 1, b:at(p[1], p[2], p[3], -0.7), p[4])
 			b:clear(p[1], p[2], 6)
 		end
@@ -981,13 +1106,10 @@ return function(centre)
 	b:group("Fields", function()
 		lay("Dyke", 14, { { -72, -76 }, { -58, -96 }, { -62, -142 } }, { skip = { 3 } })
 		lay("Dyke", 14, { { -112, -84 }, { -126, -118 }, { -104, -150 }, { -66, -150 } })
-		lay("Dyke", 14, { { 34, -14 }, { 34, -44 } })
-		lay("Dyke", 14, { { 94, -14 }, { 94, -56 }, { 130, -60 } }, { skip = { 6 } })
 		lay("Dyke", 14, { { -178, 60 }, { -240, 58 } }, { skip = { 3 } })
 		lay("Post", 12, { { -140, 66 }, { -118, 66 } })
 		lay("Post", 12, { { -56, 66 }, { -34, 66 } })
 		lay("Post", 12, { { 226, 60 }, { 226, 0 } })
-		lay("Post", 12, { { -180, -52 }, { -132, -60 } })
 		local function flock(list)
 			for _, p in list do
 				local kind = b:pick({ "Sheep1", "Sheep2", "Sheep2" })
@@ -995,8 +1117,8 @@ return function(centre)
 				b:clear(p[1], p[2], 4)
 			end
 		end
-		flock({ { -86, -112 }, { -92, -120 }, { -80, -124 }, { -98, -106 }, { -84, -136 }, { 76, -56 }, { 84, -50 }, { -228, 32 }, { -170, 22 }, { 236, 30 }, { -66, -52 } })
-		for i, p in { { -78, -98, 120 }, { 104, -62, 200 }, { -176, 6, 60 }, { 60, -58, 180 }, { -230, -128, 90 } } do
+		flock({ { -86, -112 }, { -92, -120 }, { -80, -124 }, { -98, -106 }, { -84, -136 }, { -176, -70 }, { -168, -62 }, { -228, 32 }, { -170, 22 }, { 236, 30 }, { -74, -84 } })
+		for i, p in { { -78, -98, 120 }, { 160, -98, 200 }, { -244, -8, 60 }, { -218, -102, 180 }, { -230, -128, 90 } } do
 			local cf = b:at(p[1], p[2], p[3], -0.2)
 			set("HayRick", cf, { loose = true })
 			b:clear(p[1], p[2], 9)
@@ -1005,7 +1127,7 @@ return function(centre)
 			end
 			hide("Hay", cf * CF(0, 0.3, 0.4), V3(4, 6, 4.4), 8.5, true)
 		end
-		for i, p in { { -150, -206, 30 }, { -138, -218, 80 }, { -166, -196, 10 }, { -18, 14, 90 } } do
+		for i, p in { { -186, -208, 30 }, { -198, -190, 80 }, { -178, -184, 10 }, { -18, 14, 90 } } do
 			local cf = b:at(p[1], p[2], p[3], -0.2)
 			set("PeatStack", cf)
 			b:clear(p[1], p[2], 8)
@@ -1030,7 +1152,7 @@ return function(centre)
 		barrel(b:at(204, -200, 0))
 		barrel(b:at(201.6, -202, 0), 0.9)
 		hide("Barrel", b:at(200, -206, -60, 0.05), V3(4.4, 3.4, 4), 6.5, true)
-		for i, f in { { 90, -196, 150 }, { -10, -206, -60 }, { 232, -110, 30 } } do -- a tree that fell over leaves a hole under its roots
+		for i, f in { { 2, -197, 90 } } do -- a tree that fell over leaves a hole under its roots
 			local cf = b:at(f[1], f[2], f[3], 0)
 			local back = cf * CF(0, 0, 9)
 			cf = CF(cf.X, b.centre.Y + b:y(back.X - b.centre.X, back.Z - b.centre.Z) - 2.3, cf.Z) * deg(0, f[3])
@@ -1043,7 +1165,7 @@ return function(centre)
 			end
 			hide("Roots", ground(cf * CF(0, 0, -5)), V3(5, 4.5, 4), 7.5, true)
 		end
-		for _, s in { { 160, -188, 70 }, { -200, -214, 20 }, { 70, -140, 100 } } do
+		for _, s in { { 176, -222, 0 }, { -200, -214, 20 }, { 50, -148, 90 } } do
 			local cf = b:at(s[1], s[2], s[3], -0.5)
 			b:clear(s[1], s[2], 10)
 			bare("HollowLog", cf, 1.2)
@@ -1054,7 +1176,7 @@ return function(centre)
 			b:block(V3(17, 0.5, 4.4), cf * CF(0, 0.35, 0))
 			hide("Log", cf * CF(0, 0.6, 0) * deg(0, 90), V3(4, 5, 10), 12, true)
 		end
-		for _, p in { { 60, -186 }, { 176, -84 }, { -160, -160 }, { 246, -196 }, { -90, -196 } } do -- a young pine keeps its branches down to the ground
+		for _, p in { { 44, -198 }, { 160, -72 }, { -160, -160 }, { 246, -196 }, { -84, -192 } } do -- a young pine keeps its branches down to the ground
 			b:clear(p[1], p[2], 6)
 			local cf = b:at(p[1], p[2], b:r(0, 360), -0.3)
 			has("PineYoung", cf, 1.1)
@@ -1062,7 +1184,7 @@ return function(centre)
 		end
 	end)
 	b:group("Bracken", function()
-		for _, p in { { -178, -86 }, { 118, -132 }, { -20, -148 }, { 20, -190 }, { 164, -46 }, { -232, -40 }, { -136, 4 } } do
+		for _, p in { { -178, -86 }, { 240, -208 }, { 50, -132 }, { -24, -190 }, { 166, -62 }, { -238, 30 }, { -128, -24 } } do
 			b:clear(p[1], p[2], 8)
 			local cf = b:at(p[1], p[2], b:r(0, 360), -0.3)
 			has("BrackenBank", cf)
@@ -1072,7 +1194,7 @@ return function(centre)
 
 	---------------------------------------------------------------- what grows
 	local function spare(x, z, gap)
-		return way(x, z) > gap and along(BURN, x, z) > 9 and along(CANAL, x, z) > WIDE + 7 and b:y(x, z) > 0.8
+		return way(x, z) > gap and along(BURN, x, z) > 9 and along(CANAL, x, z) > WIDE + 7 and wet(x, z) > 5 and quay(x, z) == 0 and b:y(x, z) > 0.8
 	end
 	local function near(x, z, r) -- a way out of a hiding place
 		for _, h in hides do
@@ -1136,11 +1258,19 @@ return function(centre)
 		end
 	end)
 	b.rng = Random.new(77)
+	local function clearOfSpans(x, z)
+		for _, g in SPANS do
+			if K.toLine(x, z, g[1], g[2], g[3], g[4]) < 7 then
+				return false
+			end
+		end
+		return true
+	end
 	local reeds, bank = 0, function(x, z)
 		local y = b:y(x, z)
-		return y < -2.4 and y > -5 and harbour(x) == 0 and K.toBox(x, z, PIER, 130, 12, 60) > 0 and along(CANAL, x, z) > WIDE + 4 and K.toBox(x, z, BOAT[2], 120, 16, 30) > 0
+		return y < -2.4 and y > -5 and harbour(x) == 0 and K.toBox(x, z, PIER, 130, 12, 60) > 0 and along(CANAL, x, z) > WIDE + 4 and K.toBox(x, z, BOAT[2], 120, 16, 30) > 0 and clearOfSpans(x, z)
 	end
-	b:scatter(120, 2.6, function(x, z)
+	b:scatter(210, 2.6, function(x, z)
 		return bank(x, z) and K.toBox(x, z, RUIN[2], RUIN[3], 30, 30) > 0 and math.noise(x / 18, z / 18, 41) > -0.12
 	end, function(x, z)
 		has("Reeds", b:at(x, z, b:r(0, 360), -0.6), b:r(0.9, 1.35))
@@ -1171,7 +1301,7 @@ return function(centre)
 	local function mark(name, size, cf)
 		return b:prop(name, size, cf, WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false })
 	end
-	for i, p in { { -110, 176 }, { 0, 170 }, { 100, 180 }, { 60, 236 }, { 196, 60 }, { 196, 150 } } do
+	for i, p in { { -110, 176 }, { 0, 170 }, { 100, 180 }, { 60, 236 }, { 196, 60 }, { 196, 150 }, { 80, -40 }, { -30, -40 }, { 30, -80 }, { -150, 0 } } do
 		mark("Breath" .. i, V3(8, 4, 16), b:cf(p[1], WATER, p[2]))
 	end
 	for i, p in { { 108, 104, 10 }, { -144, 100, -20 }, { 60, 98, 0 }, { 20, 96, 30 }, { 170, 28, 90 } } do -- where its belly slid
@@ -1193,17 +1323,19 @@ return function(centre)
 	end
 	b:point(b.points, "CryptidSpawn", 96, 226) -- out in the loch
 	b:spread("Items", {
-		{ 70, 20 }, { 52, 34 }, { 86, 36 }, { 2, 40 }, { 12, 46 }, { 126, 30 }, { 154, 6 }, { -40, 40 }, { -62, -16 }, { 58, -88 }, { 26, -28 }, { 76, -34 }, { -204, 40 }, { -200, -152 }, { 178, -138 }, { -8, -84 }, { 110, -40 },
-		{ -70, 116 }, { -200, 112 }, { 40, 206 }, { -118, 94 }, { 210, -212 }, { -46, -196 }, { -150, -198 }, { 100, -204 }, { -86, -118 }, { 146, 92 }, { -226, -126 },
+		-- in the houses and on the hill
+		{ 66, 38 }, { 52, 34 }, { 2, 40 }, { 126, 30 }, { 154, 6 }, { -40, 40 }, { -74, -8 }, { 110, -130 }, { 186, -76 }, { -204, 40 }, { -200, -152 }, { 178, -138 }, { -8, -134 }, { -190, -14 }, { 210, -212 }, { -226, -126 }, { -86, -118 },
+		-- and beside the water
+		{ -70, 116 }, { 40, 206 }, { -118, 94 }, { 160, 108 }, { 26, -49 }, { 60, -7 }, { -56, -68 }, { -28, -96 }, { 98, -97 }, { 134, -30 }, { -124, 10 }, { -206, -36 }, { 164, -58 }, { 90, -160 }, { 166, -196 }, { 206, -152 }, { -112, -160 }, { -62, -206 }, { 20, -208 }, { -172, -190 },
 	})
 	b:spread("Flares", {
-		{ -70, 78 }, { 20, 74 }, { 100, 70 }, { 148, 74 }, { -190, 74 }, { -104, 60 }, { 40, 0 }, { 90, -8 }, { -18, 20 }, { -30, -34 }, { 28, 150 }, { 44, 196 }, { -24, 98 }, { 80, 92 }, { 170, 10 }, { 140, -90 }, { 60, -160 }, { -60, -166 },
-		{ -160, -150 }, { -214, -30 }, { -218, 60 }, { 190, -108 }, { 130, -222 }, { 0, -222 }, { -110, -60 },
+		{ -70, 78 }, { 20, 74 }, { 100, 70 }, { 148, 74 }, { -190, 74 }, { -104, 60 }, { 40, 0 }, { 90, -2 }, { -18, 20 }, { -98, -74 }, { 28, 150 }, { 44, 196 }, { -24, 98 }, { 80, 92 }, { 170, 10 }, { 140, -90 }, { 46, -174 }, { -57, -166 },
+		{ -172, -146 }, { -224, -8 }, { -218, 60 }, { 190, -106 }, { 154, -216 }, { 0, -204 }, { -110, -60 },
 	})
-	b:cameras({ { -10, 9, 128, 60, 10, 40 }, { PIER, 9, 180, 20, 8, 60 }, { -150, 12, 60, -206, 20, 118 }, { 150, 10, 96, 190, 3, 60 }, { -40, 30, -20, 30, 0, 150 }, { 20, 14, -130, -8, 14, -80 } })
+	b:cameras({ { -10, 9, 128, 60, 10, 40 }, { PIER, 9, 180, 20, 8, 60 }, { -150, 12, 60, -206, 20, 118 }, { 150, 10, 96, 190, 3, 60 }, { -40, 30, -20, 30, 0, 150 }, { 34, 14, -88, -8, 14, -134 } })
 	-- The mist lies on the water. Clouds that are flat and slow: few, because each one covers half the screen
 	b:group("Mist", function()
-		for _, p in { { 36, 150 }, { 36, 215 }, { -40, 140 }, { 110, 150 }, { -110, 160 }, { 190, 130 }, { 186, 60 }, { -170, 160 }, { 80, 200 }, { -20, 205 }, { 206, -10 }, { 270, 150 } } do
+		for _, p in { { 36, 150 }, { 36, 215 }, { -40, 140 }, { 110, 150 }, { -110, 160 }, { 190, 130 }, { 186, 60 }, { -170, 160 }, { 80, 200 }, { -20, 205 }, { 206, -10 }, { 270, 150 }, { -20, -46 }, { 80, -44 }, { 70, -120 }, { -110, -50 }, { -150, 10 } } do
 			local q = b:bit(V3(70, 1, 50), b:cf(p[1], WATER + 2.5, p[2]), rgb(255, 255, 255), M.SmoothPlastic, { Name = "Bank", Transparency = 1, CastShadow = false })
 			K.put("ParticleEmitter", {
 				Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(rgb(170, 184, 188)), LightInfluence = 1, Rate = 0.8, Lifetime = NumberRange.new(16, 24), Speed = NumberRange.new(0.2, 0.7),

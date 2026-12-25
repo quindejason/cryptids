@@ -44,6 +44,11 @@ function Actors.add(char, role, player, name)
 		char:SetAttribute("Flares", 0)
 		char:SetAttribute("Sprinting", false)
 	else
+		local info = Config.Cryptids[State:GetAttribute("Cryptid")]
+		if info and info.Swim then -- it walks along the bed and Client/Serpent draws it at the surface. The engine's own swimming can't climb a bank
+			char:SetAttribute("Swims", true) -- Client/Eyes does the same for a player
+			hum:SetStateEnabled(Enum.HumanoidStateType.Swimming, false)
+		end
 		hum.MaxHealth = 1e6
 		hum.Health = 1e6
 	end
@@ -52,6 +57,8 @@ function Actors.add(char, role, player, name)
 	hum.WalkSpeed = 0
 	hum.JumpHeight = 0
 	hum.BreakJointsOnDeath = false
+	hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false) -- nobody trips on a steep bank and slides back. Client/Eyes does the same for a player
+	hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
 	actor.died = hum.Died:Connect(function()
 		Actors.kill(actor)
 	end)
@@ -165,10 +172,17 @@ end
 -- Is there more than a puddle over its feet? Only the Loch Ness Monster asks.
 local wet = RaycastParams.new()
 wet.FilterType, wet.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
-function Actors.inWater(a)
+-- How high the water stands where somebody is in it, or nil.
+function Actors.surface(a)
 	local at = a.root.Position
 	local hit = workspace:Raycast(at + Vector3.new(0, 14, 0), Vector3.new(0, -24, 0), wet)
-	return hit ~= nil and hit.Material == Enum.Material.Water and hit.Position.Y > at.Y - a.hum.HipHeight - a.root.Size.Y / 2 + 1.6
+	if hit and hit.Material == Enum.Material.Water and hit.Position.Y > at.Y - a.hum.HipHeight - a.root.Size.Y / 2 + 1.6 then
+		return hit.Position.Y
+	end
+	return nil
+end
+function Actors.inWater(a)
+	return Actors.surface(a) ~= nil
 end
 
 local function survivorSpeed(a, dt, now)

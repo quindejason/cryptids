@@ -86,7 +86,7 @@ Specs.LochNess = {
 	rename = { Body = "Hide", RootPart = "Bones" },
 	soft = { Weed = true },
 	ghosts = { { "Neck", "Head", "Head", V3(1.2, 1.2, 2.2) }, { "Waist", "UpperTorso", "Chest", V3(2, 2, 2) } }, -- joint, part, bone, size: what other scripts look at
-	hull = { V3(4, 4.4, 4), V3(0, 0.5, 0) },
+	hull = { V3(3.6, 3.8, 3.6), V3(0, 0.8, 0) }, -- almost two studs over the ground, or it gets stuck on the banks
 	eyes = { V3(0.53, 0.88, -0.58), V3(-0.53, 0.88, -0.58) }, -- from the joint of the head
 }
 

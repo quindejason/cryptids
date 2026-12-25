@@ -473,3 +473,13 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **It is olive now,** not the yellow of the machines. `Client/Truck` stands still while a film runs, because the film moves the truck.
 - **Tested in play:** the film three times with 4 survivors, then the mission to the end, no script errors. **Untested:** by ear, a phone, more than 4 people in the film.
 - **Backups:** `ServerStorage.Backup_2026-12-25_BigfootFilm`, `_BigfootFilm2`, `_BigfootFilm3`.
+
+### 2026-12-25 19:00 ET | bradyf81's Claude
+**The Loch Ness map has its water in the middle.** In the Studio place and the repo.
+- **What is new:** a harbour basin in the heart of the village with a quay, an island with a croft on it, a lade up to the black pool, the burn deep enough to swim in, two creeks in the west and in the wood. All of it is one water with the loch and the canal. Eleven footbridges, so nobody has to swim. The kirk, the byre and three houses moved. `WET`, `POOLS` and `SPANS` at the top of `CinemaBuilders/LochNess` are all there is to change.
+- **Measured** on a grid of 8 studs: 46% of the ground you can walk on is within 20 studs of water, 52% within 25. Every lamp, oil can and flare can be reached on foot.
+- **Lamps:** 18 instead of 6. **Needed: one and a half times everybody in the round** (Brady's rule), 8 with four survivors. 37 places for oil cans.
+- **In `Game/Actors` and `Client/Eyes`: nobody can trip any more** (`FallingDown` and `Ragdoll` are off). The monster fell over on every steep bank and slid back into the water. The engine's own swimming is off for it too: it walks along the bed at 24 studs a second and `Client/Serpent` draws it at the surface.
+- **In `Game/Combat`:** a monster that swims looks and bites from 4.5 studs over the water, not from the bed. Without that it can't reach anybody on a quay. Its hull is a little smaller and higher (`CinemaBuilders/Body`).
+- **Tested in play:** as the monster, swimming through every channel and climbing out at five banks, and a bite from the basin up onto the quay. As a survivor with three bots: 8 lamps and the steamer in four minutes, two of three bots died. No script errors. **Untested:** more than 4 survivors, real players, a phone.
+- **Backups:** `ServerStorage.Backup_2026-12-25_LochWater` to `_LochWater6`.

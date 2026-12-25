@@ -88,3 +88,6 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **Give each mesh one `SurfaceAppearance`.** With two, the wrong one may win, and leaves turn into solid cards.
 - **An error in a scenario's setup only leaves an empty objective box.** After changing a map, look for "Part 0 of 3" and read the server's log.
 - **A bot that waits until it has reached a path point stops dead at each one.** `Humanoid:MoveTo` ends there, and the next order only comes a tick later. Head for the next point earlier, the faster it moves. And when the way was worked out while it ran, start from the nearest point, or it turns round.
+- **A monster that gets stuck on banks and slides back is tripping.** `Humanoid:GetState()` says `FallingDown`. Turn that state off, on the server and on the player's own client. Making the slope gentler did not help.
+- **Deep water and `Humanoid` swimming:** in the `Swimming` state a heavy body can't climb out. With `Swimming` off it walks on the bed at full speed and climbs any bank.
+- **In Edit, `InsertService:LoadAsset(id)` works for models of the group.** So one `execute_luau` call can fetch the packed scripts, run `Sync` and rebuild a map.

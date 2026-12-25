@@ -17,7 +17,7 @@ Brady speaks for both owners. **Never publish.** Brady's words are quoted, every
 | 2 | Loch Ness Monster: fins that bend like limbs | **Done,** in the game and pushed. Brady has the clip, no verdict yet |
 | 3 | Loch Ness Monster: it swam on top of the water | **Done,** in the game and pushed. Only the neck and a strip of its back are out of the water now |
 | 4 | Loch Ness Monster: opening film | **Done, 15:55 ET,** pushed, played twice without errors. Brady has the clip, no verdict yet |
-| 5 | Loch Ness Monster: map with the water in the middle | **Not started** |
+| 5 | Loch Ness Monster: map with the water in the middle | **Done, 25 Dec, 19:00 ET.** 53% of the ground is within 25 studs of water (44% before the last creeks, far less in the old map), 18 lamps. Bots played it to the end. No verdict from Brady yet |
 | 6 | Bigfoot: fix the truck | **Done, 25 Dec, 17:50 ET,** in the place and pushed. Played from the first part to the drive out. No verdict from Brady yet |
 | 7 | Bigfoot: bigger map, nerfs | **Done, 25 Dec, 17:50 ET,** 690 x 690 studs, eight new places. No verdict from Brady yet |
 | 8 | Bigfoot: film to match the truck | **Done, 25 Dec, 18:35 ET.** Takes 3 and 4 are at the truck, with new narrator lines. Watched in recordings. No verdict from Brady yet |

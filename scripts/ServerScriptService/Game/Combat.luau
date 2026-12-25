@@ -23,14 +23,21 @@ local function cast(from, direction)
 	return workspace:Raycast(from, direction, params)
 end
 
+-- Where a monster looks and bites from. One that swims walks along the bed, but its neck stands four studs out of the water.
+local function mouth(a)
+	local at = a.root.Position
+	local top = a.char:GetAttribute("Swims") and Actors.surface(a)
+	return top and Vector3.new(at.X, math.max(at.Y, top + 4.5), at.Z) or at
+end
 local function clearView(a, b)
-	return cast(a.root.Position, b.root.Position - a.root.Position) == nil
+	local from = mouth(a)
+	return cast(from, b.root.Position - from) == nil
 end
 Combat.clearView = clearView
 
 -- How far apart they are on the ground, and whether b is in front of a.
 local function facing(a, b)
-	local offset = b.root.Position - a.root.Position
+	local offset = b.root.Position - mouth(a)
 	local flat = Vector3.new(offset.X, 0, offset.Z)
 	if flat.Magnitude < 0.1 then
 		return offset.Magnitude, 1

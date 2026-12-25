@@ -6,7 +6,7 @@ local Actors = require(Scenarios.Parent.Actors)
 local Combat = require(Scenarios.Parent.Combat)
 local Steamer = require(game:GetService("ReplicatedStorage").Client.Steamer)
 
-local LAMPS = 6
+local LAMPS = 18
 local FILL = 4 -- seconds
 local SAILS = 45 -- how long she takes to come in
 local WAITS = 50 -- how long she waits for the others, once somebody is aboard
@@ -15,7 +15,7 @@ local BLIND, SAFE = 2.5, 9 -- her searchlight blinds the monster for so long, an
 return function(kit)
 	local props = kit.props
 	local ship, plank = props.Steamer, props.GangPlank
-	local need = kit.n <= 3 and 3 or kit.n <= 7 and 4 or 5
+	local need = math.min(math.round(1.5 * (kit.n + 1)), LAMPS - 2) -- one and a half times everybody in the round (Brady)
 
 	kit:objective(1, "Fill the harbour lamps with oil and light them", need, 2)
 	kit:scatter("Oil can", need + 2, kit.points.Items)

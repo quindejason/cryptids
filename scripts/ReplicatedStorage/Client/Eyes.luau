@@ -238,8 +238,18 @@ function Eyes.step(dt)
 end
 
 -- A new body means a new camera subject, even if the mode is the same.
-player.CharacterAdded:Connect(function()
+player.CharacterAdded:Connect(function(char)
 	mode = ""
+	local hum = char:WaitForChild("Humanoid")
+	hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false) -- see Actors.add
+	hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+	local function swims()
+		if char:GetAttribute("Swims") then
+			hum:SetStateEnabled(Enum.HumanoidStateType.Swimming, false)
+		end
+	end
+	char:GetAttributeChangedSignal("Swims"):Connect(swims)
+	swims()
 end)
 
 return Eyes
