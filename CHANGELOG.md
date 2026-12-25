@@ -387,3 +387,16 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Backup:** `ServerStorage.Backup_2026-12-25_LochRows` (also holds the old `People`, `Film`, `Night`, `Roll` and `Config`).
 
 **Tested in play, on one PC:** the roll landing on it, the film, a whole round as it to the case file, 75 seconds of being hunted by the bot, the flare pose, 24 studs a second in the water, 14 on land. No script errors. **Untested:** the lobby's case board with eight monsters (it is only built again when somebody rebuilds the lobby), phones, controllers, several players.
+
+### 2026-12-25 14:40 ET | bradyf81's Claude
+**The Loch Ness Monster after Brady's notes: a smooth neck, a new objective that players can win, a new film.** In the place and in the repo. Nothing was published. Brady has clips of the neck and of the film, no verdict on them yet.
+- **Neck (`Client/Serpent`):** an elastic rod instead of points pushed one by one. The sharpest bend anywhere is 23 degrees, and it never runs into itself. Poses may say `over` (walls don't push the neck back) and `fixed` (no looking about by itself).
+- **Objective:** the three photographs are gone. Light the harbour lamps, the last steamer finds you in the mist, run down the pier. First version in `Game/Scenarios/LochNess`, design in `plan/our-four/4-loch-ness-monster.md`.
+- **Map:** the paddle steamer *Morag*, six harbour lamps, a gang plank, a "BRIDGE OUT" sign, suitcases. 3,629 parts, 141 lights. New script `Client/Steamer`: the ship, her searchlight, her foam.
+- **Film (`Cinema/Films/LochNess`):** four new takes, 61 s, with new narrator lines, a ship's horn and paddle wheels.
+- **Texts in `Shared/Config`:** what it says when either side wins on Loch Ness.
+- **Fixed:** a bot could climb from a table onto a chimney piece or a dresser and stay there. Their blocks are as high as they look now. When the lamps are lit, the oil cans that are left disappear.
+- **Bigfoot (paused, not in use yet):** `art/source/bigfoot/sounds.py`, and softer lamps in `CinemaBuilders/Bigfoot`.
+- **Backups:** `ServerStorage.Backup_2026-12-25_Neck` (old `Serpent`, moves, film) and `Backup_2026-12-25_Steamer` (old builder, `Kit`, `Combat`, `Config`, `Start`, scenario).
+
+**Tested in play, on one PC, with three bots:** the film four times. A round with a monster that stood still, and a round as the monster in first person: two hits, a kill, blinded by the searchlight three times on the pier. The survivors won both. No script errors. **Untested:** a real player as the monster for a whole round, more than three survivors, the higher chimney blocks in a round, phones.

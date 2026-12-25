@@ -127,7 +127,7 @@ return function(centre)
 			return math.noise(x / 10, z / 10, 6) > -0.1 and M.Mud or M.Ground
 		end
 		local n = math.noise(x / 17, z / 17, 5)
-		return n > 0.05 and M.LeafyGrass or n < -0.45 and M.Mud or M.Ground
+		return n > 0.3 and M.LeafyGrass or n < 0.12 and M.Mud or M.Ground
 	end, function()
 		return M.Ground
 	end, WATER)
@@ -533,13 +533,18 @@ return function(centre)
 		b:clear(206, 101, 9)
 		b:sign(board * CF(0, 9.9, -0.55), V3(13.6, 2.2, 0.16), "WIDOW FORK LUMBER CO.", rgb(74, 52, 38), rgb(222, 206, 170), "Merriweather", M.Wood)
 		b:sign(board * CF(0, 7.9, -0.55), V3(13.6, 1.3, 0.16), "CAMP 4      DAYS SINCE LAST ACCIDENT:  0", rgb(74, 52, 38), rgb(222, 206, 170), "Oswald", M.Wood)
-		local bus = b:at(112, 126, 92, -0.05)
-		if b:has("Bus") then
-			bare("Bus", bus, 1)
-			local long = 26
-			b:block(V3(8, 9, long), bus * CF(0, 4.6, 0))
-			b:clear(112, 126, 13)
-			hide("Truck", ground(bus * CF(0, 0, 0)) * CF(0, 0.05, 0) * deg(0, 90), V3(12, 1.6, 6), 8, true)
+		for i, t in { { 112, 128, 100, rgb(150, 150, 150) }, { 172, 134, 20, rgb(150, 124, 104) } } do -- the crew's pickups
+			local cf = b:at(t[1], t[2], t[3], -0.1)
+			b:piece("Truck", cf, ONE, { tint = t[4] })
+			b:block(V3(6.8, 3.4, 20), cf * CF(0, 3.4, 0.6))
+			b:block(V3(6.4, 5, 5), cf * CF(0, 6, -1.4))
+			b:clear(t[1], t[2], 12)
+			hide("Truck", cf * CF(0, 2.6, -1.3) * deg(0, 90), V3(3.6, 4.6, 4.8), 7)
+			if i == 1 then
+				for k = -1, 1, 2 do
+					has("DrumBent", cf * CF(k * 1.4, 3.5, 7) * deg(0, k * 40), 0.8)
+				end
+			end
 		end
 	end)
 
@@ -868,13 +873,17 @@ return function(centre)
 		end
 		return false
 	end
+	local function seen(x, z) -- what the man in the lookout has to see: the camp and the landing
+		local d = math.sqrt((x - TOWER[2]) ^ 2 + (z - TOWER[3]) ^ 2)
+		return d < 40 or K.toLine(x, z, TOWER[2], TOWER[3], 84, 60) < 27 or K.toLine(x, z, TOWER[2], TOWER[3], 30, -60) < 20
+	end
 	local function cut(x, z) -- where the saws have been
-		return K.toBox(x, z, -166, 6, 76, 62) < 0 or K.toBox(x, z, 90, 92, 116, 78) < 0
+		return K.toBox(x, z, -166, 12, 74, 64) == 0 or K.toBox(x, z, 84, 98, 92, 60) == 0
 	end
 	b:scatter(96, 11, function(x, z)
 		return spare(x, z, 6) and not cut(x, z) and (z < -60 or math.noise(x / 40, z / 40, 7) > -0.25)
 	end, function(x, z)
-		if near(x, z, 9) then
+		if near(x, z, 9) or seen(x, z) then
 			return
 		end
 		local k = b:r(0, 1)
@@ -902,7 +911,7 @@ return function(centre)
 	b:scatter(46, 7, function(x, z)
 		return spare(x, z, 4) and not cut(x, z)
 	end, function(x, z)
-		if not near(x, z, 8) then
+		if not near(x, z, 8) and not seen(x, z) then
 			local cf = b:at(x, z, b:r(0, 360), -0.5)
 			local s = b:r(0.7, 1.15)
 			has(b:pick({ "Fir1", "Fir2", "Fir2" }), cf, s)
@@ -938,10 +947,11 @@ return function(centre)
 	for _, h in EVERY do
 		b:clear(h[2], h[3], math.max(h[6], h[7]) + 2)
 	end
-	b:scatter(210, 5, function(x, z)
-		return under(x, z) and not near(x, z, 9) and math.noise(x / 30, z / 30, 21) > -0.3
+	b:scatter(330, 4.4, function(x, z)
+		return under(x, z) and not near(x, z, 9) and math.noise(x / 30, z / 30, 21) > -0.42
 	end, function(x, z)
-		has("FernBank", lies(x, z, b:r(0, 360), -0.1), b:r(0.8, 1.3), { shadow = false })
+		local wide = b:r(1.1, 1.8)
+		has("FernBank", lies(x, z, b:r(0, 360), -0.15), V3(wide, b:r(0.9, 1.5), wide), { shadow = false })
 	end)
 	b:scatter(190, 2.6, function(x, z)
 		return open(x, z) and not near(x, z, 5)
@@ -956,12 +966,12 @@ return function(centre)
 			set(b:pick({ "Rock1", "Rock2", "Rock3", "Rock2" }), b:at(x, z, b:r(0, 360), -0.7), { s = b:r(0.7, 1.3) })
 		end
 	end)
-	for _ = 1, 150 do -- needles under the trees
+	for _ = 1, 240 do -- needles under the trees
 		local t = b:pick(trunks)
 		local a, r = b:r(0, 6.28), t[2] + b:r(2, 7)
 		local x, z = t[1].X - b.centre.X + math.cos(a) * r, t[1].Z - b.centre.Z + math.sin(a) * r
 		if creek(x, z) > 12 and math.abs(x) < 300 and math.abs(z) < 300 then
-			has("NeedleBed", lies(x, z, b:r(0, 360), 0.05), b:r(0.8, 1.5), { shadow = false })
+			has("NeedleBed", lies(x, z, b:r(0, 360), b:r(0.03, 0.09)), b:r(1, 2), { shadow = false })
 		end
 	end
 	local knocks = 0
@@ -1048,8 +1058,8 @@ return function(centre)
 			d.Color = d.Color:Lerp(rgb(255, 92, 20), 0.6) -- the grade turns pale yellow into green
 		end
 		if d:IsA("Light") then
-			d.Brightness *= 0.8
-			d.Color = d.Color:Lerp(rgb(255, 146, 66), 0.5)
+			d.Brightness *= 0.62
+			d.Color = d.Color:Lerp(rgb(255, 176, 118), 0.6)
 		end
 	end
 	return b:finish() .. (" Hides: %d, trees: %d, prints: %d, lures: %d"):format(b.hides, #trunks, prints, lures)

@@ -57,7 +57,7 @@ If Brady and quindejason like different things, show both and let them choose. D
 | Topic | Status | Waiting for |
 |---|---|---|
 | Models and animations in Blender | Rule (Brady) | quindejason to hear about it and say if anything should be an exception |
-| The things they like most set the style and method. **Favourites so far:** Mothman's body, El Silbón's model, El Silbón's film | Rule (Brady) | |
+| The things they like most set the style and method. **Favourites so far:** Mothman's body, El Silbón's model, El Silbón's film, the monster roll, the narrator's voice, the Loch Ness Monster's animations | Rule (Brady) | |
 | Mothman's body sets the look for creatures | Favourite (Brady) | quindejason's opinion |
 | Realistic, scary, dark, muted, studio quality | Rule (quindejason) | |
 | Log how each thing was built | Rule (Brady) | |

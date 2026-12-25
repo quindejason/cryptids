@@ -214,9 +214,9 @@ Config.Cryptids.LochNess = {
 	Sense = "Anybody who touches the water, or runs on wet planks, sends out rings that you feel.",
 	Case = "It lives in the loch. The loch comes all the way into the village.",
 	Note = "People have looked for it since 1933. Nobody has found it. The village, the ruin and this story are ours.",
-	Win = "Front page, every newspaper in the country. Nobody has slept near the water since.",
-	Lose = "The camera washed up in spring. There was one picture left in it.",
-	Film = 59.2,
+	Win = "The last steamer took them away. She never called at Inverdhu again.",
+	Lose = "In the morning the steamer passed the pier. The lamps were cold, and nobody was there.",
+	Film = 61,
 }
 
 -- Film = how many seconds the shots in Client/Films take together.

@@ -122,7 +122,7 @@ function Combat.attack(c, quiet)
 	local reach = Config.Cryptids[State:GetAttribute("Cryptid")].Reach
 	local best, bestDistance
 	for _, s in Actors.survivors() do
-		if s.beingKilled then
+		if s.beingKilled or s.aboard then -- aboard: on the steamer that takes them away (Scenarios/LochNess)
 			continue
 		end
 		local distance, dot = facing(c, s)

@@ -1,36 +1,41 @@
-# The Loch Ness Monster: "Front Page"
-Inverdhu (a made-up village) on Loch Ness, Scotland, October 1934. **Brady chose this monster. The rest is proposed, not approved.**
+# The Loch Ness Monster: "The Last Steamer"
+Inverdhu (a made-up village) on Loch Ness, Scotland, October 1934.
 
-**In the game since 25 Dec 2026 and can be rolled:** body, moves, kill, map, sounds, first-person view and opening film. How it was made: `method/builds/loch-ness.md`. **Still to build (quindejason's side): the objective and the abilities below.** What stands there now is a stand-in.
+**In the game since 25 Dec 2026 and can be rolled:** body, moves, kill, map, sounds, first-person view, opening film, and a **first version of the objective that can be played and won.** How it was made: `method/builds/loch-ness.md`. **Still to build (quindejason's side):** the rest of the objective and the abilities below.
 
-![In the roll, its film, and the darkroom](../../art/our-four/loch-ness-in-the-game.jpg)
+**Brady, 25 Dec, 13:33 ET:** the animations are "SICK". The neck had to become smooth, without sharp bends and without running into itself (done). *"i dont think the objective should be to take pictures of it cuz then it can just afk. And the players cant win so prob rework the objective and make a new cutscene off of that."* So "Front Page" with its three pictures is gone. The new objective below is Claude's proposal: Brady was told about it and has seen the new film, and has not answered yet.
+
+![The new film: she goes past, the lamp, faster than you, too late](../../art/our-four/loch-ness-steamer-film.jpg)
 
 ![Brady's reference sheet](../../art/our-four/loch-ness-monster-sheet.png)
 
-**In one line:** in every other case you run from the monster. Here you have to take its picture.
+**In one line:** the bridge is out, and the last steamer can't find you in the mist. Light the harbour lamps, listen for her horn, and run down the pier.
 
 ## The legend
 | What the sources say | Status | What we do with it |
 |---|---|---|
-| Spring 1933: a hotel manager and her husband see something [roll and plunge like a whale](https://www.inverness-courier.co.uk/news/explained-what-sparked-the-mystery-of-the-loch-ness-monster-309671). The *Inverness Courier* prints the word "monster". | Attested | We are newspaper people |
+| Spring 1933: a hotel manager and her husband see something [roll and plunge like a whale](https://www.inverness-courier.co.uk/news/explained-what-sparked-the-mystery-of-the-loch-ness-monster-309671). The *Inverness Courier* prints the word "monster". | Attested | The year and the mood |
 | July 1933: the Spicers see it [cross the road](https://en.wikipedia.org/wiki/Loch_Ness_Monster) in front of their car: about 25 feet long, 4 feet high, with a long, waving neck | Attested | Size, and **it hunts on land** |
 | January 1934, about 1 a.m.: a motorcyclist nearly hits it. [Small head, long neck](https://www.historic-uk.com/HistoryUK/HistoryofScotland/Loch-Ness-Monster-Sightings-On-Land/), flippers, large oval eyes. | Attested, and [perhaps an otter or a seal](https://en.wikipedia.org/wiki/Loch_Ness_Monster) | Model |
-| Summer 1934: twenty men with cameras [watch the loch for five weeks](https://en.wikipedia.org/wiki/Loch_Ness_Monster). None of their 21 photographs proves anything. | Attested | Our job |
-| The famous 1934 "Surgeon's Photograph" was [a model on a toy submarine](https://www.nationalgeographic.com/history/article/loch-ness-monster-legend) | Hoax | A rival's fake picture as a joke on the map. Don't copy the real one. |
+| Summer 1934: twenty men with cameras [watch the loch for five weeks](https://en.wikipedia.org/wiki/Loch_Ness_Monster). None of their 21 photographs proves anything. | Attested | Tents, cameras and a police box stand about on the map |
+| The famous 1934 "Surgeon's Photograph" was [a model on a toy submarine](https://www.nationalgeographic.com/history/article/loch-ness-monster-legend) | Hoax | Don't copy the real picture anywhere |
 | Up to [754 feet deep](https://en.wikipedia.org/wiki/Loch_Ness), and black with peat | Fact | You can't see it under water |
+| Paddle steamers carried people and mail on Loch Ness and the Caledonian Canal [until 1939](https://en.wikipedia.org/wiki/PS_Gondolier) | Fact | The way out. Ours is invented: the *Morag* |
+| Small harbours showed ships the way with paraffin lights, often [two in line](https://en.wikipedia.org/wiki/Leading_lights) | Fact | The objective |
 | A sixth-century saint [drives off a beast](https://www.nationalgeographic.com/history/article/loch-ness-monster-legend) in the River Ness | Attested, written down about a century later | One carved stone |
 
 **We invented:** that it hunts people, the pier, the ruin, the bridge, and every number. A [2018 DNA survey](https://en.wikipedia.org/wiki/Loch_Ness_Monster) found no reptile, only a great deal of eel.
 
 ## Why it is fun
 - **Everybody on Earth knows it,** and nobody expects it to come out of the water.
-- **Your photograph becomes the front page.** At the end the game shows the real shot a player took, with their name under it. People will post that.
+- **You see how you are doing from anywhere:** every lamp you light glows over the whole village. The monster sees it too.
+- **The last run is always the same and never the same:** her horn, a long run over planks, with black water on both sides, and it is faster than you down there.
 
 ## Solving the three hard parts
 | Problem | Answer |
 |---|---|
 | It lives in water | The whole map is shore. Survivors never go deeper than the waist. Water is its fast lane, not theirs. |
-| Boats are hard to build | There are none to ride. You leave by car. |
+| Boats are hard to build | Nobody steers one. The steamer comes by herself, and you only step aboard. |
 | It is huge | The body stays outside. **The neck comes in,** through doors and windows. |
 
 ## Model: match the sheet
@@ -57,47 +62,63 @@ Its closest real animals: **a sea turtle's flippers, a swan's neck, a heron's st
 **What is there now, in `Combat.luau` (`Abilities.LochNess`), is only a first version of Black Water.** Everything else in this table is a proposal.
 | | What it does | How survivors know | What they can do |
 |---|---|---|---|
-| **Sense: Ripples** | Anybody who touches the water, or **runs** on wet planks, sends out rings that it feels from 90 studs: a ring on its screen at that spot for 2 s, not a picture of the person. A camera flash shows the photographer for 3 s. | The water round your feet trembles | Stay on stone and grass. Walk on the pier, don't run. |
+| **Sense: Ripples** | Anybody who touches the water, or **runs** on wet planks, sends out rings that it feels from 90 studs: a ring on its screen at that spot for 2 s, not a picture of the person. **A lamp that has just been lit** shows it who stood there, for 3 s. | The water round your feet trembles | Stay on stone and grass. Walk on the pier, don't run. |
 | **Ability: Black Water** | In the water it sinks completely out of sight for 7 s and swims 8 studs a second faster. 18 s wait. It can strike straight out of it, once. On land it only hisses. | A line of bubbles runs ahead of it. The bubbles are the fair part, so don't leave them out. | Get 14 studs from any water |
-| **Second ability, if one is wanted: Long Neck** | On land, near a door or a window, its head goes 14 studs in and round one corner. 14 s wait. If it misses, the head is stuck for 1.6 s. | **Water drips on the sill,** and the window goes dark. The film teaches this: "If it drips on you, don't look up." | Step back from openings. A flare at the head sends it out. |
+| **Second ability, if one is wanted: Long Neck** | On land, near a door or a window, its head goes 14 studs in and round one corner. 14 s wait. If it misses, the head is stuck for 1.6 s. | **Water drips on the sill,** and the window goes dark. | Step back from openings. A flare at the head sends it out. |
 | **Speed** | Land 14, water 24. A survivor runs 18. So it loses every chase on land and wins every one in the water. | Stones rattling, wet slaps | Go uphill, away from the shore |
 
 **How loud it is:** nearly silent in the water, loud on land. That is its trade: fast and quiet, or on land and heard.
 
 ## Map: Inverdhu, as built (25 Dec)
-About 524 x 524 studs, 3,477 parts, 109 lights. **Water is its road:** the loch along the south, a canal from the east and a burn from the west, so nobody is ever far from it. The uplands in the north are the safe, slow way round.
+About 524 x 524 studs, 3,629 parts, 141 lights. **Water is its road:** the loch along the south, a canal from the east and a burn from the west, so nobody is ever far from it. The uplands in the north are the safe, slow way round.
 ```text
                       NORTH (moor, pines, sheep, peat)
      croft ------ hill path ------ kirk ------ peat bank ------ croft
        |                             |                           |
-     burn ---- houses ---- shop ---- HOTEL (darkroom) ---- GARAGE (press car)
+     burn ---- houses ---- shop ---- HOTEL ---- GARAGE
        |                             |                           |
-     ruined tower --- boathouse --- quay --- LONG PIER --- canal and swing bridge --- way out
+     ruined tower --- boathouse --- quay --- LONG PIER --- canal and swing bridge (stands open)
      ~~~~~~~~~~~~~~~~~~~~~~~~~~~ LOCH NESS ~~~~~~~~~~~~~~~~~~~~~~~~~~~
 ```
 - **86 hiding places,** `Props.Hide1` to `Hide86`, built like those on our other three maps (`Kind`, `Out`, doors with `Shut` and `Open`). 26 kinds. **The ones that belong to this map:** reeds, upturned boats, box beds, drying nets, the darkroom, a tent, a police box, a wrecked boat. A path leads to every one.
 - **It should get to some of them:** its neck fits through every door and window. Boats, reeds and nets by the water are the quick and risky ones, the uplands are safe and far.
-- **All names for the objective** are at the top of `CinemaBuilders/LochNess.luau`: 2 cameras, 5 boxes of flash bulbs, 7 cases of plates, the darkroom, 5 empty prints that can show a picture, the car, the swing bridge, the capstan, and where its tracks and its breath are.
-- **The bridge:** `Props.SwingBridge` has the attributes `Open` (as it stands) and `Shut`. Both are CFrames for `PivotTo`. The bars of the capstan turn round their pivot.
-- **Landmark:** one lamp at the end of a long pier. **Mood:** mist, no wind, water like black glass. The ruin is an invented one, not Urquhart Castle.
+- **All names for the objective** are at the top of `CinemaBuilders/LochNess.luau`: six harbour lamps (`Props.Beacon1` to `Beacon6`), the steamer (`Props.Steamer` with `Away`, `Turn`, `Moored`), the gang plank (`Away`, `Down`), and where oil cans can lie (`Points.Items`).
+- **The canal bridge** stands open and can't be shut. Its sign says "BRIDGE OUT".
+- **Landmark:** the harbour lamp at the end of a long pier. **Mood:** mist, no wind, water like black glass. The ruin is an invented one, not Urquhart Castle.
 
-## Objectives: get the story out
-1. **Find.** The camera, a box of flash bulbs, and glass plates, spread between the hotel, pier and garage. Flash bulbs [existed by the 1930s](https://collection.sciencemuseumgroup.org.uk/objects/co16945/sashalite-photoflash-bulb-flash-bulb).
-2. **Fix.** Take **three pictures** and develop each one in the darkroom, 15 seconds in red light with one window. Its head, its back and its tracks all count. Closer is better.
-3. **Finish.** Load the car. The canal bridge is open, so somebody cranks it shut, over the water. More hands are faster. Then drive.
+## Objective: the last steamer
+**The first version is in the game** (`Scenarios/LochNess`, `Client/Steamer`). It is a stand-in of ours, so change whatever you like, quindejason. The film promises exactly these three steps, so please keep them.
+1. **Find oil and light the lamps.** Cans lie all over the village, one to a person. Six harbour lamps stand at the pier, the canal mouth, the boathouse, the old tower, the kirk hill and the bridge keeper's house.
+2. **Wait for her horn.** When enough lamps burn, the steamer sounds her horn and comes in out of the mist. Her searchlight sweeps up and down the pier.
+3. **Run down the pier and get aboard.** She waits for a while after the first one is on her deck, then she leaves.
 
-**It exploits:** to win, someone has to stand still and look at it. **Choice under pressure:** a safe, blurry shot of a hump, or one more step for the front page? The flash dazzles it for a second, and tells it exactly where you are. **Alone:** tracks alone are enough, and the bridge turns with one person, slowly.
+| Number | Now | Meant to be tuned |
+|---|---|---|
+| Lamps needed | 3 with up to 3 survivors, 4 with up to 7, then 5. Always out of 6 | Never all of them |
+| Cans | two more than the lamps needed | A can that is dropped lies there for the next one |
+| Fill and light | hold for 4 s | 4 to 6 s |
+| She comes in | 45 s after the last lamp | 45 to 60 s |
+| She waits | 50 s after the first one is aboard | 50 to 75 s |
+| Her searchlight | blinds the monster for 2.5 s when it touches it, then not again for 9 s | It is what stops it from sitting on the pier |
+| On her deck | nobody can be hurt | |
 
-**If the monster hides all round:** it still has to come up to breathe, and it always leaves tracks. So nobody can stall the game.
+**Why the monster can't go afk** (Brady's worry): nothing here needs it to show itself. If it hides in the loch, the lamps burn after two minutes and everybody goes home. **Why it can't guard the last one:** there are always more lamps and more cans than are needed, half the lamps stand far from the water, and her light keeps it off the pier. **Why the survivors can win:** in both test rounds with bots they did (the first with a monster that stood still, the second with one that killed one of three and then stood on the pier). **How fair it is against a real player is untested.** **Why they can lose:** three lamps stand by the water, every lamp shows where people were, and the pier is over the loch. If the clock runs out, she passes, and the monster has won.
 
-## Opening film, as built: 59 seconds, told by the narrator
-1. **The pier.** "Inverdhu, Scotland, 1934". A photographer screws in a bulb and walks to the end. Rings on the water. *"Every newspaper wants a picture of it. It feels every step."*
-2. **Behind the photographer.** One flash: nothing. A second flash: it stands over them. Dark. A hat and a camera on the boards. *"The last photographer got close enough."*
-3. **The darkroom.** That picture comes up in the tray, in your hands. Something passes the window. *"You need three more pictures. Stay away from the window."*
-4. **From the water.** The bridge turns, you stand on the quay with a lamp. A drop falls on you. You look up. *"Then get them over the bridge. If it drips on you, don't look up."*
+**Alone:** three lamps, one can at a time, about four minutes (an estimate, nobody has tried).
 
-**Ending, last detail:** the front page rolls off the press with your photograph on it. The camera moves in. Behind the monster in the picture there is a second neck.
+### Missing in the first version, for quindejason
+- **Who is left ashore** when she leaves counts as saved now, because the round knows only one ending for all. Only the people aboard should be saved.
+- **The monster can't do anything about a lamp.** Proposal: it may drown each lit lamp once (an attack at the lamp). Lighting it again takes 3 s and no oil. Then a chase for the lamps begins, and it has a reason to come on land.
+- **A second call.** Proposal: whoever misses her can still reach the canal mouth, where she stops for 15 s. Then it can't wait at one place only.
+- **Bots** walk to the lamps and aboard, but they don't use the time while she comes in.
+
+## Opening film, as built: 61 seconds, told by the narrator
+1. **She goes past.** "Inverdhu, Scotland, 1934". People with suitcases at the end of the pier. A horn, far out. The lights of a ship go by in the mist. *"The bridge is out. Nobody leaves by road. One last steamer is out in the mist. But she cannot see the shore."*
+2. **The lamp.** You pour the oil and light it. The light goes out over the water, and something is standing there. *"Find the oil, and light the lamps. She is not the only one who sees them."*
+3. **Faster than you.** A friend runs for the shore, and it swims along beside the pier. On the stones it has to stop. *"In the water, it is faster than you. On land... you have a chance."*
+4. **Her horn.** The lamps burn, she comes in, everybody runs. It rises beside the planks and looks after them. Then it turns its head to you. *"When you hear her horn... run for the pier."*
 
 ## Respect and facts
-- Never use real witnesses' names or the real newspaper photographs. The case photo and the picture in the film are our own.
+- Never use real witnesses' names or the real newspaper photographs. The case photo is our own.
+- **The steamer is ours:** no real ship, no real name, no real company's colours.
 - No dinosaur film: no roar, and no attack that looks like one.

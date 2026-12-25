@@ -252,6 +252,7 @@ local Items = {
 	["Windmill part"] = { prop = "ItemWindmill", long = 2.3, turn = CFrame.Angles(-1.45, 0, 0) },
 	Fuse = { prop = "ItemFuse", long = 1.7, turn = turn },
 	["Fuel can"] = { prop = "ItemFuel", long = 2, turn = CFrame.identity },
+	["Oil can"] = { prop = "ItemOilCan", long = 2.1, turn = CFrame.identity },
 	Firewood = { prop = "ItemFirewood", long = 2.7, turn = turn },
 	["Signal part"] = { prop = "ItemSignal", long = 1.9, turn = CFrame.identity },
 	Bone = { -- the one in El Silbon's film, along X, with the rings that say which note it is
@@ -273,7 +274,7 @@ local Items = {
 
 -- What each thing sounds like when it is picked up or put down, and when it is used.
 local Noises = {
-	["Windmill part"] = { "GateSqueal", "Clank" }, Fuse = { "Pickup", "FuseFit" }, ["Fuel can"] = { "Pickup", "Pour" },
+	["Windmill part"] = { "GateSqueal", "Clank" }, Fuse = { "Pickup", "FuseFit" }, ["Fuel can"] = { "Pickup", "Pour" }, ["Oil can"] = { "Pickup", "Pour" },
 	Firewood = { "Pickup", "LogDrop" }, ["Signal part"] = { "Pickup", "Clank" }, Flare = { "Pickup", "Pickup" },
 	Bone = { "Pickup", "Bones" },
 }

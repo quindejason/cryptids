@@ -2,15 +2,19 @@
      require(this)(centre) rebuilds Workspace.Maps.LochNess. The plan is in plan/our-four/4-loch-ness-monster.md.
      Its rule: water is its road. The loch lies along the south, the canal cuts in from the east and the burn from the west, so nobody is ever far from it.
 
-     For the objectives, in Props (nothing here does anything yet):
-       Camera1..2       press cameras.  Bulbs1..5  cartons of flash bulbs.  Plates1..7  cases with glass plates
-       DarkTable, Enlarger, RedLamp, DarkroomDoor, DarkroomWindow   the darkroom in the hotel. RedLamp is dark: Transparency = 0 and its PointLight on
-       Print1..5        the wet pictures on the line, empty: an ImageLabel in each waits for a photograph
-       PressCar         the car, in the garage. Its pivot is on the ground under its middle.  CarBoot = where to load.  GarageDoor1..2 turn round their pivot
-       SwingBridge      turns round its pivot. Attributes Open (now) and Shut are the CFrames for PivotTo
-       Capstan, CapstanBars   what turns it. The bars turn round their pivot
-       WayOut           where the car leaves the map
-       PierLamp         the one light at the end of the pier
+     The objective (plan/our-four/4-loch-ness-monster.md): light the harbour lamps, so that the last steamer finds the pier, and get aboard. In Props:
+       Beacon1..6       the lamps: pier head, canal mouth, boathouse, ruin, kirk hill, bridge keeper. The part is the red oil tank at the foot, that is where
+                        the oil goes in. Inside it: Light (a glass that glows, with a PointLight and a Halo that is seen through the mist). All are dark:
+                        Light.Transparency = 0.1, Light.PointLight.Enabled = true and Light.Halo.Enabled = true switch one on. Attribute Place = its name
+       Steamer          she waits out of sight. Attributes Away (where she is), Turn (where she comes out of the mist) and Moored: CFrames for PivotTo.
+                        Inside: Search (the searchlight: SpotLight, and a Beam that shows its light in the mist), Smoke (ParticleEmitter), Foam1..2 (ParticleEmitter),
+                        and Deck, an invisible box over her deck: whoever stands in it is aboard
+       OilCan (in Steamer), Suitcase1..3   for the opening film
+       GangPlank        lies on the pier. Attributes Away (now) and Down are CFrames for PivotTo
+       SwingBridge, Capstan, CapstanBars   the canal bridge, stuck open. Attributes Open (now) and Shut are CFrames for PivotTo. The bars turn round their pivot
+     What the people with cameras left behind, for looks (it was needed for an older idea): Camera1..2, Bulbs1..5, Plates1..7, Print1..5, DarkTable, Enlarger,
+       RedLamp, DarkroomDoor, DarkroomWindow, PressCar, CarBoot, GarageDoor1..2, WayOut
+     Also in Props:
        Breath1..6       places in the water where its back can come up.  Tracks1..5  where it crossed the mud
        Hide1..n         where a survivor can hide. Kind = Wardrobe, Chest, Bed, BoxBed, Counter, Darkroom, Altar, Pew, Boat, Reeds, Bracken, Pine, Hay, Peat, Board,
                         Caravan, Tent, Kiosk, Nets, Wreck, Log, Roots, Stair, Rocks, Bridge, Car, Barrel. Out = the CFrame to step out to. Doors are inside, with the CFrames Shut and Open
@@ -251,7 +255,7 @@ return function(centre)
 				b:block(size, at * deg(-turn))
 			elseif kind == "glow" then
 				local lit, open = b.rng:NextNumber() < (o.lit or 0.5), o.open and n[3] < 11 -- open: people can stand behind this one
-				local p = b:bit(size, at, lit and GOLD:Lerp(WARM, b:r(0, 0.5)) or rgb(14, 18, 24), lit and not open and M.Neon or M.Glass, { Name = "Window", CastShadow = false, Transparency = open and 0.55 or 0, Reflectance = lit and 0 or 0.12 })
+				local p = b:bit(size, at, lit and (o.glass or GOLD:Lerp(WARM, b:r(0, 0.5))) or rgb(14, 18, 24), lit and not open and M.Neon or M.Glass, { Name = "Window", CastShadow = false, Transparency = open and 0.55 or 0, Reflectance = lit and 0 or 0.12 })
 				if lit then
 					local out = size.X < size.Z and V3(math.sign(n[2]), 0, 0) or V3(0, 0, math.sign(n[4]))
 					local face = out.X > 0 and "Right" or out.X < 0 and "Left" or out.Z > 0 and "Back" or "Front"
@@ -729,24 +733,18 @@ return function(centre)
 		end
 		local head = b:cf(PIER, 2.6, HEAD)
 		set("PierHead", head)
-		local lamp = set("PierLamp", head * CF(0, 0, 8), { range = 46, bright = 2.4 })
-		lamp.flame.Name, lamp.flame.Parent = "PierLamp", b.props
-		lamp.flame.PointLight.Shadows = true
-		for _, m in b.into:GetDescendants() do
-			if m.Name == "LochPierLamp" then -- plain black iron: the kit's rust is drawn out into bands on something this thin
-				m:ClearAllChildren()
-				m.Material, m.Color = M.Metal, rgb(34, 38, 38)
-			end
-		end
 		set("Steps", head * CF(-10, 0, -12.2))
-		set("Launch", b:cf(PIER + 23.4, WATER - 1.6, HEAD + 2, 6))
-		b:beam((head * CF(16, 0.6, 9)).Position, (b:cf(PIER + 21, 0.8, HEAD + 12)).Position, 0.14, rgb(120, 104, 74), M.Fabric)
+		-- somebody has been waiting here
+		for i, p in { { -5.2, 6.6, 12 }, { -6.8, 7.6, -8 }, { 8.8, 6.8, 20 } } do
+			thing("Suitcase" .. i, "Suitcase", head * CF(p[1], 0, p[2]) * deg(0, p[3]), V3(2.1, 1.6, 0.8))
+		end
+		set("Launch", b:cf(PIER + 24.4, WATER - 1.6, HEAD - 11, 6))
+		b:beam((head * CF(16, 0.6, 2)).Position, (b:cf(PIER + 21, 0.8, HEAD - 1)).Position, 0.14, rgb(120, 104, 74), M.Fabric)
 		crate(head * CF(13, 0, 2) * deg(0, 80))
 		crate(head * CF(12.6, 1.3, 2.2) * deg(0, 100))
 		barrel(head * CF(14, 0, 6))
 		has("Rope", head * CF(-14, 0, 8))
-		set("Tripod", head * CF(2.6, 0, 4) * deg(0, 172)) -- nobody stands behind it
-		has("Creel", head * CF(-13, 0, 2) * deg(0, 30))
+		has("Creel", head * CF(-15, 0, -8) * deg(0, 30))
 		hide("Barrel", head * CF(12.6, 0.1, 9.4) * deg(0, 60), V3(4, 3.4, 4), 6)
 		lantern(b:cf(PIER - 8, 2.7, 97), 20, 1.1)
 	end)
@@ -777,13 +775,88 @@ return function(centre)
 		b:prop("WayOut", V3(6, 14, 22), b:cf(262, ROAD + 7, 78), WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false })
 		lantern(b:cf(157, ROAD, 88), 24, 1.3)
 		lantern(b:cf(222, ROAD, 88), 24, 1.3)
-		b:sign(b:cf(158.4, ROAD + 3.4, 78, 90), V3(9, 1.7, 0.2), "BRIDGE OPEN", rgb(196, 186, 160), rgb(110, 24, 18), "Oswald", M.Wood)
+		b:sign(b:cf(158.4, ROAD + 3.4, 78, 90), V3(9, 1.7, 0.2), "BRIDGE OUT", rgb(196, 186, 160), rgb(110, 24, 18), "Oswald", M.Wood)
 		b:bar(b:cf(158.6, ROAD + 3.4, 71).Position, b:cf(158.6, ROAD + 3.4, 85).Position, 0.2, rgb(150, 140, 120), M.Wood)
 		for _, z in { 71, 85 } do
 			b:pole(b:cf(158.6, ROAD - 0.4, z), 0.35, 4.6, WOOD, M.Wood)
 		end
 		b:block(V3(0.6, 5, 15), b:cf(158.6, ROAD + 2.4, 78))
 		set("FingerPost", b:at(226, 66, 0, -0.1))
+	end)
+
+	---------------------------------------------------------------- the lamps, and the steamer that looks for them
+	b:group("Beacons", function()
+		local function beacon(i, cf, place)
+			local tank = b:prop("Beacon" .. i, V3(2.2, 3.4, 2.2), cf * CF(0, 2.6, -2.6), RED, M.Metal, { Transparency = 1, CanCollide = false, CastShadow = false })
+			tank:SetAttribute("Place", place)
+			into(tank, function()
+				local lamp = set("HarbourLamp", cf, { off = true, range = 60, bright = 3.2 })
+				local light = lamp.flame
+				light.Name, light.Shape, light.Size, light.Color = "Light", Enum.PartType.Ball, V3(1.7, 1.7, 1.7), rgb(255, 214, 140)
+				light.CFrame = cf * CF(0, 14.4, 0)
+				light.PointLight.Color = rgb(255, 186, 104)
+				local halo = K.put("BillboardGui", { Name = "Halo", Size = UDim2.fromScale(30, 30), LightInfluence = 0, Brightness = 1.6, MaxDistance = 1200, Enabled = false, AlwaysOnTop = false }, light)
+				K.put("ImageLabel", { Image = "rbxassetid://80806662493828", ImageColor3 = rgb(255, 190, 110), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, halo)
+			end)
+		end
+		beacon(1, b:cf(PIER, 2.6 - 1.0, HEAD + 6), "Pier")
+		for i, p in { { 166, 136, 10, "Canal mouth" }, { -104, 101, 0, "Boathouse" }, { -206, 146, 0, "Old tower" }, { 16, -62, 180, "Kirk hill" }, { 169, -22, -90, "Bridge keeper" } } do
+			beacon(i + 1, b:at(p[1], p[2], p[3], -0.7), p[4])
+			b:clear(p[1], p[2], 6)
+		end
+	end)
+	b:group("Steamer", function()
+		local SHAFT = "rbxassetid://100371202870290" -- Shared/Art, Shaft
+		-- her bow looks east, so the gap in her side is 30 studs west of her middle
+		local moored = b:cf(PIER - 10 + 30, WATER, HEAD + 12 + 6 + 9.5, -90)
+		local ship = b:prop("Steamer", V3(18, 1, 96), moored, IRON, M.Metal, { Transparency = 1, CanCollide = false, CastShadow = false })
+		into(ship, function()
+			set("Steamer", moored)
+			local m = set("SteamerTop", moored, { lit = 0.85, glass = rgb(255, 168, 66) })
+			local lens = b:bit(V3(2.2, 2.2, 0.3), m.beam[1], rgb(236, 240, 226), M.Neon, { Name = "Search", CastShadow = false })
+			K.put("SpotLight", { Face = Enum.NormalId.Front, Color = rgb(226, 236, 240), Range = 60, Brightness = 5, Angle = 34, Shadows = true }, lens)
+			local a, z = K.put("Attachment", { Name = "From" }, lens), K.put("Attachment", { Name = "To", CFrame = CF(0, 0, -170) }, lens)
+			K.put("Beam", { Attachment0 = a, Attachment1 = z, Width0 = 2, Width1 = 58, FaceCamera = true, LightEmission = 1, LightInfluence = 0, Color = ColorSequence.new(rgb(176, 200, 214)), Segments = 1,
+				Texture = SHAFT, TextureMode = Enum.TextureMode.Stretch, -- the light in the mist
+				Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(0.35, 0.82), NumberSequenceKeypoint.new(1, 1) }) }, lens)
+			for i, at in m.masthead do
+				local p = b:bit(V3(0.9, 0.9, 0.9), at, rgb(255, 222, 160), M.Neon, { Name = "Masthead", Shape = Enum.PartType.Ball, CastShadow = false })
+				b:light(p, rgb(255, 190, 110), 24, 1, false)
+				local halo = K.put("BillboardGui", { Name = "Halo", Size = UDim2.fromScale(13, 13), LightInfluence = 0, Brightness = 1.3, MaxDistance = 1200 }, p)
+				K.put("ImageLabel", { Image = "rbxassetid://80806662493828", ImageColor3 = rgb(255, 200, 130), Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, halo)
+			end
+			local soft = "rbxasset://textures/particles/smoke_main.dds"
+			local stack = b:bit(ONE, m.stack[1], IRON, M.SmoothPlastic, { Transparency = 1, Name = "Smoke", CastShadow = false })
+			K.put("ParticleEmitter", { Texture = soft, Color = ColorSequence.new(rgb(34, 36, 40)), LightInfluence = 0.8, Rate = 7, Lifetime = NumberRange.new(6, 9), Speed = NumberRange.new(5, 7), Acceleration = V3(0, 0.3, 0),
+				Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2.6), NumberSequenceKeypoint.new(1, 15) }), SpreadAngle = Vector2.new(9, 9), RotSpeed = NumberRange.new(-20, 20), Rotation = NumberRange.new(0, 360),
+				Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(0.4, 0.7), NumberSequenceKeypoint.new(1, 1) }) }, stack)
+			for i, n in { -11.4, 11.4 } do
+				local p = b:bit(V3(5, 0.4, 5), moored * CF(n, 0.4, 13), IRON, M.SmoothPlastic, { Transparency = 1, Name = "Foam" .. i, CastShadow = false })
+				K.put("ParticleEmitter", { Texture = soft, Color = ColorSequence.new(rgb(196, 208, 212)), LightInfluence = 1, Rate = 22, Lifetime = NumberRange.new(2.4, 4), Speed = NumberRange.new(1, 3), EmissionDirection = Enum.NormalId.Top, Enabled = false,
+					Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.6), NumberSequenceKeypoint.new(1, 7) }), Squash = NumberSequence.new(-0.6), SpreadAngle = Vector2.new(60, 60), Rotation = NumberRange.new(0, 360),
+					Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 1) }) }, p)
+				b:sign(moored * CF(n > 0 and 14 or -14, 14.4, 0) * deg(0, n > 0 and -90 or 90), V3(11, 1.3, 0.16), "MORAG", rgb(196, 158, 76), rgb(40, 22, 16), "Merriweather", M.Wood)
+			end
+			b:bit(V3(18, 9, 92), moored * CF(0, 10, 0), IRON, M.SmoothPlastic, { Transparency = 1, Name = "Deck", CastShadow = false })
+			lantern(moored * CF(0, 11.4, 28.4), 30, 1.8) -- on the after mast, over the gap in her side
+			for i, y in { -24, 0, 24 } do -- a warm glow out of her windows onto the water
+				local p = b:bit(ONE, moored * CF(0, 11, y), WARM, M.SmoothPlastic, { Transparency = 1, Name = "Saloon", CastShadow = false })
+				b:light(p, rgb(255, 176, 90), 30, 1.1, false)
+				local halo = K.put("BillboardGui", { Name = "Halo", Size = UDim2.fromScale(48, 32), StudsOffset = V3(0, 0, 12), StudsOffsetWorldSpace = V3(0, 2, 0), LightInfluence = 0, Brightness = 1.8, MaxDistance = 1200 }, p) -- how the mist glows around them
+				K.put("ImageLabel", { Image = "rbxassetid://80806662493828", ImageColor3 = rgb(255, 184, 92), ImageTransparency = 0.2, Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1 }, halo)
+			end
+		end)
+		local tin = thing("OilCan", "OilCan", moored * CF(-4, 5.6, 24), V3(1, 1.85, 1.8)) -- spare lamp oil on her deck. The film borrows it
+		tin.Parent = ship
+		local away = b:cf(-560, WATER, 420, -90)
+		ship:SetAttribute("Moored", moored)
+		ship:SetAttribute("Turn", b:cf(-190, WATER, 262, -96))
+		ship:SetAttribute("Away", away)
+		ship:PivotTo(away)
+		local rest = b:cf(PIER - 14.2, 2.75, HEAD + 2, 90)
+		local plank = thing("GangPlank", "GangPlank", rest, V3(9.4, 0.4, 4.8))
+		plank:SetAttribute("Away", rest)
+		plank:SetAttribute("Down", b:cf(PIER - 10, 2.9, HEAD + 12 + 3.2, 90))
 	end)
 
 	---------------------------------------------------------------- the burn, and the bridge that carries the road over it
@@ -1146,7 +1219,7 @@ return function(centre)
 		end
 		if d:IsA("Light") then
 			d.Brightness *= 0.8
-			if d.Parent.Name ~= "RedLamp" then
+			if d.Parent.Name ~= "RedLamp" and d.Parent.Name ~= "Search" then
 				d.Color = d.Color:Lerp(rgb(255, 146, 66), 0.5)
 			end
 		end

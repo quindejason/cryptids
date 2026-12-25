@@ -13,12 +13,12 @@
 |---|---|---|---|---|
 | **Place and year** | Stranded supply train, northern Ontario, November 1913 | Flooded village on a dance night, Venezuela, June 1974 | Mountain village, Austria, 5 December 1987 | Misty loch shore, Scotland, October 1934 |
 | **How it moves** | Silent deer steps on two legs | Giant slow strides, like a stork | Limps: hoof, claw, hoof, claw | Bounds like a bull seal, swims fast |
-| **Finds you by** | The food you carry | Sitting on your doorstep and counting | Your naughty marks | Ripples from wet feet |
+| **Finds you by** | The food you carry | Sitting on your doorstep and counting | Your naughty marks | Ripples from wet feet, and the lamps you light |
 | **Ability** | Calls in a friend's voice | A whistle that lies about distance | Throws a chain | Neck through the window |
 | **You survive by** | Sharing the load | Running when the whistle is **quiet** | Being good, or being quick | Staying dry |
-| **The job** | Feed the crew and start the train | Bury his father's bones | Deliver gifts, ring in midnight | Take three photographs of it |
+| **The job** | Feed the crew and start the train | Bury his father's bones | Deliver gifts, ring in midnight | Light the harbour lamps and catch the last steamer |
 | **The kill** | The antlers come down round you like a cage | He whistles until you can't hear it | Into the basket | Dragged into the loch |
-| **Why players will like it** | "Was that you calling me?" | One backwards rule | Everyone picks how naughty to be | Your photo makes the front page |
+| **Why players will like it** | "Was that you calling me?" | One backwards rule | Everyone picks how naughty to be | Everybody runs down the pier when the horn sounds |
 
 **Nothing repeats:** no place, year, sense, ability, job or kill is shared, with each other or with quindejason's four. Two are snowy, but the Yeti has a white storm, the Wendigo has the first quiet flakes, and Krampus has a gold-lit Christmas village.
 

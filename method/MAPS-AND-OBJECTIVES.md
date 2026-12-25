@@ -31,6 +31,9 @@ Build them only from `Game/Kit` parts, so they look, sound and work the same, an
 | Group jobs | Progress is kept when you let go, and more hands are faster *(built)* |
 | One survivor left | Can always finish. Nothing needs two people *(built for the Mothman barriers)* |
 | Text | One short sentence that says what and where |
+| **The monster can't win by doing nothing** *(Brady, 25 Dec)* | No step may need the monster to show itself, or it can go afk. While it hides, the players get on with it and win |
+| **Players can win** *(Brady, 25 Dec)* | Play every objective to its end with bots before you call it done |
+| **Nobody can guard the last one** *(Brady, 24 Dec)* | Always one more on the map than is needed |
 
 Each case also needs: a **verb no other case uses**, a **rule the creature can exploit**, and a **choice under pressure**. Make each repair change the map: lights come on, a road opens, an engine gives you away.
 

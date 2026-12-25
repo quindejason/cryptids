@@ -25,7 +25,7 @@ local rad, deg, sin, cos, pi, max, min, clamp, exp, sqrt, abs = math.rad, math.d
 local X, Y, FLAT = Vector3.xAxis, Vector3.yAxis, V3(1, 0, 1)
 local TAU = pi * 2
 local NECK, TAIL = 9, 6
-local CURVE = 26 -- how many pieces the curve of the neck is measured in
+local ROD = 18 -- how many pieces the neck bends in: two for every bone
 
 local function ang(x, y, z)
 	return CFrame.Angles(rad(x or 0), rad(y or 0), rad(z or 0))
@@ -145,7 +145,7 @@ function Serpent:cut()
 	self.show = self.lastPose and 1 or 0
 	self.look, self.lookGoal, self.lookAt = V3(0, 0, 0), Vector3.zero, 0
 	self.back, self.free, self.surface, self.sniff = 0, 1, nil, 0
-	self.headAt, self.headV = nil, Vector3.zero
+	self.headAt, self.headV, self.bends = nil, Vector3.zero, nil
 	self.turn, self.bank = 0, 0
 	self.beat = 0
 	local dir = V3(-sin(self.heading), 0, -cos(self.heading))
@@ -183,45 +183,97 @@ function Serpent:point(part, offset)
 	return self.root.CFrame * self.D[part] * (self.at[part] + (offset or Vector3.zero))
 end
 
--- A curve of exactly `length` from a (leaving along da) to b (arriving along db).
-local function hose(a, da, b, db, length, lead)
-	local far = (b - a).Magnitude
-	if far > length * 0.985 then
-		b = a + (b - a).Unit * length * 0.985
+-- dir, but never more than `most` degrees away from middle.
+local function within(middle, dir, most)
+	local a = middle:Angle(dir)
+	return a > rad(most) and middle * cos(rad(most)) + (dir - middle * dir:Dot(middle)).Unit * sin(rad(most)) or dir
+end
+
+-- The neck is a rod that bends as little as it can: like a real one it shares every turn between all its bones, so it has no
+-- corner anywhere. It starts at a along da, has always the same length, and its end goes to b along db. Every piece keeps how
+-- much it is bent (self.bends) from one frame to the next, and moves on from there. If b can only be reached by a bend that is
+-- too sharp for something this thick, the head stops a little before b. Gives the ROD + 1 places, and where the head is.
+--   rest: the shape it would like to have, the S of a swan.   A few rounds of Newton's method on the rod's own equation: each bend
+--   is worth (way from here to the head) x force + moment, and force and moment are what brings the head to b.
+function Serpent:rod(a, da, b, db, fold, rounds)
+	local R = CFrame.Angles(0, self.heading, 0)
+	local h, bend = self.total / ROD, self.spec.neck
+	local goal, first, last = R:VectorToObjectSpace(b - a), R:VectorToObjectSpace(da), R:VectorToObjectSpace(db)
+	local far = goal.Magnitude
+	goal = goal / max(far, 0.01) * clamp(far, self.total * 0.6, self.total * 0.985)
+	local w, at, joint = self.bends, table.create(ROD + 1), table.create(ROD)
+	if not w then
+		w = table.create(ROD, Vector3.zero)
+		self.bends, rounds = w, 40
 	end
-	local pts, marks = table.create(CURVE + 1), table.create(CURVE + 1)
-	local function draw(s)
-		local p1, p2 = a + da * (s * lead), b - db * s
-		local sum, last = 0, a
-		pts[1], marks[1] = a, 0
-		for i = 1, CURVE do
-			local t = i / CURVE
-			local u = 1 - t
-			local p = a * (u * u * u) + p1 * (3 * u * u * t) + p2 * (3 * u * t * t) + b * (t * t * t)
-			sum += (p - last).Magnitude
-			last = p
-			pts[i + 1], marks[i + 1] = p, sum
+	local d
+	local function lay()
+		local p = Vector3.zero
+		d = first
+		at[1] = p
+		for i = 1, ROD do
+			local v = w[i]
+			local m = v.Magnitude
+			if m > 1e-5 then
+				d = CFrame.fromAxisAngle(v / m, m) * d
+			end
+			p += d * h
+			at[i + 1] = p
 		end
-		return sum
+		return p
 	end
-	local low, high = 0.02, length * 1.9
-	for _ = 1, 9 do
-		local s = (low + high) / 2
-		if draw(s) < length then
-			low = s
-		else
-			high = s
+	for _ = 1, rounds do
+		local tip = lay()
+		-- how the head moves when the pieces bend, summed over all of them
+		local soft, lever, xx, yy, zz, xy, xz, yz = bend.loose, Vector3.zero, 0, 0, 0, 0, 0, 0
+		local moved, turned = Vector3.zero, Vector3.zero
+		for i = 1, ROD do
+			local u = (i - 0.5) / ROD
+			local c = mix(bend.stiff[1], bend.stiff[2], u)
+			local r = tip - at[i]
+			joint[i] = r
+			soft += c
+			lever += r * c
+			xx += c * r.X * r.X
+			yy += c * r.Y * r.Y
+			zz += c * r.Z * r.Z
+			xy += c * r.X * r.Y
+			xz += c * r.X * r.Z
+			yz += c * r.Y * r.Z
+			local more = w[i] - X * (fold * pi / ROD * sin(TAU * u))
+			moved += more:Cross(r)
+			turned += more
+		end
+		local miss = goal - tip
+		if miss.Magnitude > 2.5 then
+			miss = miss.Unit * 2.5
+		end
+		local axis = d:Cross(last)
+		local s = axis.Magnitude
+		local off = s > 1e-4 and axis / s * min(math.atan2(s, d:Dot(last)), 0.7) or Vector3.zero
+		local ep, et = miss + moved, off + turned
+		local diag = xx + yy + zz + 0.02 - lever:Dot(lever) / soft
+		local c1 = V3(diag - xx + lever.X * lever.X / soft, lever.X * lever.Y / soft - xy, lever.X * lever.Z / soft - xz)
+		local c2 = V3(c1.Y, diag - yy + lever.Y * lever.Y / soft, lever.Y * lever.Z / soft - yz)
+		local c3 = V3(c1.Z, c2.Z, diag - zz + lever.Z * lever.Z / soft)
+		local right = ep - et:Cross(lever) / soft
+		local det = c1:Dot(c2:Cross(c3))
+		local force = abs(det) > 1e-6 and V3(right:Dot(c2:Cross(c3)), c1:Dot(right:Cross(c3)), c1:Dot(c2:Cross(right))) / det or Vector3.zero
+		local moment = (et - lever:Cross(force)) / soft
+		for i = 1, ROD do
+			local u = (i - 0.5) / ROD
+			local v = X * (fold * pi / ROD * sin(TAU * u)) + (joint[i]:Cross(force) + moment) * mix(bend.stiff[1], bend.stiff[2], u)
+			v = w[i]:Lerp(v, 0.7)
+			local most = rad(mix(bend.most[1], bend.most[2], u))
+			local m = v.Magnitude
+			w[i] = m > most and v * (most / m) or v
 		end
 	end
-	local sum = draw((low + high) / 2)
-	local i = 1
-	return function(s) -- the place s studs along it; ask from the start to the end
-		s = min(s * sum / length, sum)
-		while i < CURVE and marks[i + 1] < s do
-			i += 1
-		end
-		return pts[i]:Lerp(pts[i + 1], clamp((s - marks[i]) / max(marks[i + 1] - marks[i], 1e-4), 0, 1))
-	end, b
+	lay()
+	for i = 1, ROD + 1 do
+		at[i] = a + R:VectorToWorldSpace(at[i])
+	end
+	return at, at[ROD + 1]
 end
 
 function Serpent:update(dt)
@@ -277,6 +329,7 @@ function Serpent:update(dt)
 	end
 	self.show = ease(self.show, held and 1 or 0, 5, dt)
 	self.lastPose = held or self.lastPose
+	self.over, self.fixed = held and held.over, held and held.fixed -- a pose that reaches over a railing; one that does not look around by itself (films)
 	self.dive = ease(self.dive or 0, held and held.dive or 0, 1.7, dt) -- how deep it swims under the surface
 	local kills = self.kill > 0.01 and Curve.at(spec.Kill, self.killT or 9)
 	local function layer(name, base)
@@ -307,7 +360,7 @@ function Serpent:update(dt)
 		self.lookAt = mix(habit.every[1], habit.every[2], math.random())
 		self.lookGoal = V3((math.random() - 0.5) * 2 * habit.nod, (math.random() - 0.5) * 2 * habit.turn, (math.random() - 0.5) * 2 * habit.tilt)
 	end
-	local goal = self.lookGoal * (1 - 0.7 * mv)
+	local goal = self.fixed and Vector3.zero or self.lookGoal * (1 - 0.7 * mv)
 	local eye = self.headWorld or cf.Position + V3(0, 6, 0)
 	if self.target then
 		local d = self.target - eye
@@ -461,7 +514,7 @@ function Serpent:update(dt)
 	local out = goalAt - start
 	local nose = ahead3 * spec.nose * size
 	local free = 1
-	if self.kill < 0.5 and out.Magnitude > 0.1 then
+	if self.kill < 0.5 and not self.over and out.Magnitude > 0.1 then
 		local whole = out + nose * 0.6
 		local hit = workspace:Spherecast(start, 0.75 * size, whole, self.params)
 		if hit then
@@ -493,14 +546,17 @@ function Serpent:update(dt)
 	local toHead = (headWorld - fromWorld).Unit
 	local leave = CFrame.fromAxisAngle(chestSide, rad(rise * (1 - smooth(0.8, 0.98, far)))) * out0
 	leave = leave:Lerp(toHead, smooth(0.72, 1, far)).Unit
+	leave = within(out0, leave, spec.neck.root)
 	local arrive = (looks * ang(spec.nape * (1 - 0.6 * smooth(0.8, 1, far)), 0, 0)).LookVector
 	arrive = arrive:Lerp(toHead, smooth(0.8, 1, far) * 0.8).Unit
-	local place, stop = hose(fromWorld, leave, headWorld, arrive, self.total, spec.lead)
+	local rod, stop = self:rod(fromWorld, leave, headWorld, arrive, rad(spec.neck.fold) * (1 - smooth(0.8, 1, far)), 5)
 	headWorld = stop
 	self.headWorld = headWorld
 	local spots = table.create(NECK + 1)
 	for i = 1, NECK + 1 do
-		spots[i] = place(self.marks[i])
+		local q = clamp(self.marks[i] / self.total, 0, 1) * ROD
+		local n = min(q // 1, ROD - 1)
+		spots[i] = rod[n + 1]:Lerp(rod[n + 2], q - n)
 	end
 	local sides, dirs = table.create(NECK), table.create(NECK)
 	local across = chestSide
@@ -512,7 +568,18 @@ function Serpent:update(dt)
 		dirs[i], sides[i] = d, across
 	end
 	local d9 = dirs[NECK]
-	local want = looks.RightVector
+	-- its skull can't tip any further on the neck than this. What the one you play sees still looks where you look
+	local skull = looks
+	local sharp = d9:Angle(ahead3)
+	if sharp > rad(spec.neck.nape * 0.6) then
+		local give = rad(spec.neck.nape * 0.4)
+		local want9 = rad(spec.neck.nape * 0.6) + give * (1 - exp(-(sharp - rad(spec.neck.nape * 0.6)) / give))
+		local pivot = ahead3:Cross(d9)
+		if pivot.Magnitude > 1e-3 then
+			skull = CFrame.fromAxisAngle(pivot.Unit, sharp - want9) * looks
+		end
+	end
+	local want = skull.RightVector
 	want = want - d9 * want:Dot(d9)
 	local twist = want.Magnitude > 0.1 and math.atan2(across:Cross(want.Unit):Dot(d9), across:Dot(want.Unit)) or 0
 	if self.twist and abs(twist - self.twist) > pi then -- never the long way round
@@ -524,7 +591,7 @@ function Serpent:update(dt)
 		local side2 = CFrame.fromAxisAngle(dirs[i], self.twist * i / (NECK + 1)) * sides[i]
 		D[b.name] = CF(inv * spots[i]) * (turnBack * facing(dirs[i], side2) * b.back) * CF(-b.at)
 	end
-	D.Head = CF(inv * headWorld) * (turnBack * looks * self.face) * CF(-at.Head)
+	D.Head = CF(inv * headWorld) * (turnBack * skull * self.face) * CF(-at.Head)
 	self.eye = CF(headWorld) * looks
 	self.view = inv * self.eye -- the same, seen from the root: first person rides on this
 	local open = layer("Jaw", { spec.jaw.rest + spec.jaw.pant * (0.5 + 0.5 * sin(time * 1.9)) * (0.3 + 0.7 * run) })

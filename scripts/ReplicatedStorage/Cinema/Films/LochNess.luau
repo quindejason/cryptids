@@ -1,19 +1,18 @@
---[[ A made-up village on Loch Ness, October 1934. Every newspaper wants the first good picture of the monster.
-     In the way Brady liked El Silbón's: four long takes, one idea in each, nothing explained twice.
-       1. a photographer alone at the end of the pier puts a new bulb in his flash and walks to the edge. We look up at him
-          from the water: every step sends out a ring, and then a much bigger one comes back
-       2. over his shoulder. His flash goes off: nothing there. It goes off again. The only time the monster is seen
-       3. the darkroom, red light. His last picture comes up in the tray. Behind you is a window, and something goes past it
-       4. the bridge turns over the canal. We are in the water, come closer, rise over you and drip. You look up
+--[[ A made-up village on Loch Ness, October 1934. The bridge is out, and the last steamer can't find the pier in the mist.
+     Four long takes, one idea in each, nothing explained twice.
+       1. people with suitcases at the end of the pier. A horn, far out. The lights of a ship go by in the mist, and past
+       2. you fill a harbour lamp and light it. The light goes out over the water, and shows what has been standing there. You don't see it
+       3. a friend runs for the shore. Something under the water runs along, and is faster. On the stones it has to stop
+       4. the lamps burn, her horn blows, everybody runs down the pier. It comes up beside the planks and looks after them. Then it turns its head: you are the last one
      Config.Cryptids.LochNess.Film = the four "long" together.
-     Sounds: Flash, Snap, Splash, Drip, Dive, Lapping, Gulp (ours, art/source/loch-ness/sounds.py), and from the library
-     StepWood, FloorCreak, Pour, Ratchet, Winch, BreathIn. ]]
+     Sounds: ShipHorn, ShipHornFar, Paddles (art/source/lochside/sounds.py), Splash, Dive, Lapping, Snap (art/source/loch-ness/sounds.py),
+     and from the library Pour, FireWhoosh, StepWood, BreathIn. ]]
 local Cinema = script.Parent.Parent
 local People = require(Cinema.People)
+local Steamer = require(Cinema.Parent.Client.Steamer)
 local V3, CF, rgb = Vector3.new, CFrame.new, Color3.fromRGB
 local sin, cos, rad, max, min, clamp, exp = math.sin, math.cos, math.rad, math.max, math.min, math.clamp, math.exp
-local FLAT = V3(1, 0, 1)
-local WATER = -3
+local WATER, DECK = -3, 2.6
 local function deg(x, y, z)
 	return CFrame.Angles(rad(x or 0), rad(y or 0), rad(z or 0))
 end
@@ -22,54 +21,34 @@ return function(f, Film)
 	local ramp = Film.ramp
 	local rail = require(Cinema.Rail)(f)
 	local mix, add, breath = People.mix, People.add, People.breath
-	local Stand = People.Poses.Stand
+	local Stand, Sit = People.Poses.Stand, People.Poses.Sit
 	local props = f.map.Props
+	local ship = props.Steamer
 
 	-- who is here
-	People.castAll(f, { Reporter = "Reporter" })
-	local players = People.players(f, 4, { "Editor", "Reporter", "Editor", "Reporter" })
-	local you, friend = players[1], players[2]
+	local players = People.players(f, 4, { "Editor", "Reporter", "Agnes", "Leo" })
+	local you, friend, third, last = players[1], players[2], players[3], players[4]
 	People.prop(f, "Lantern")
-	People.prop(f, "Sheet")
-	for i = 1, 6 do
+	for i = 1, 14 do
 		People.prop(f, "Ring" .. i, "Ring")
 	end
-	for i = 1, 4 do
+	for i = 1, 5 do
 		People.prop(f, "Drop" .. i, "Drop")
 	end
-	People.copy(f, "Camera", props.Camera2)
-	do -- his hat, for when nobody wears it any more
-		local hat = f.cast.Reporter and f.cast.Reporter.model:FindFirstChildWhichIsA("Accessory")
-		for _, a in hat and f.cast.Reporter.model:GetChildren() or {} do
-			if a:IsA("Accessory") and a.AccessoryType == Enum.AccessoryType.Hat then
-				hat = a
-			end
-		end
-		if hat then
-			local h = hat.Handle:Clone()
-			for _, d in h:GetChildren() do
-				if d:IsA("JointInstance") or d:IsA("Constraint") or d:IsA("Attachment") or d:IsA("WeldConstraint") then
-					d:Destroy()
-				end
-			end
-			h.PivotOffset = CFrame.identity
-			People.copy(f, "Hat", h)
-			h:Destroy()
-		end
-	end
+	People.copy(f, "OilCan", ship.OilCan)
 	f:beast("It", "LochNess")
 
 	-- a place on the ground, or on whatever stands there under height y
 	local function on(x, z, y)
-		return f:floor(V3(x, y, z)) - f.c
+		return f:floor(V3(x, y or 5, z)) - f.c
 	end
-	-- a walk from a to b between two moments, soft at both ends: where, how many steps so far, and how much of a walk it is now
-	local function stroll(a, b, t0, t1, t)
-		local e = min(0.5, 0.45 / (t1 - t0))
+	-- a way from a to b between two moments, soft at both ends: where, how far, and how much of a walk it is now
+	local function stroll(a, b, t0, t1, t, soft)
+		local e = min(0.5, (soft or 0.45) / (t1 - t0))
 		local u = clamp((t - t0) / (t1 - t0), 0, 1)
 		local s = u < e and u * u / (2 * e) or u > 1 - e and 1 - e - (1 - u) ^ 2 / (2 * e) or u - e / 2
 		s /= 1 - e
-		return a:Lerp(b, s), (b - a).Magnitude * s / 2.45, clamp(min(u, 1 - u) / e, 0, 1)
+		return a:Lerp(b, s), (b - a).Magnitude * s, clamp(min(u, 1 - u) / e, 0, 1)
 	end
 	-- a ring that began at t0 and grows by pace studs a second
 	local function ring(name, at, t, t0, pace, strong, life)
@@ -81,330 +60,337 @@ return function(f, Film)
 		f:mark(name, "Wide", 1 + age * pace * 2)
 		f:mark(name, "Strong", strong * ramp(age, 0, 0.35) * (1 - ramp(age, life * 0.35, life)))
 	end
-	local function hold(name, who, cf, right, left, k) -- a thing in both hands
-		f:place(name, cf.Position - f.c, cf.Rotation)
-		People.reach(f, who, "Right", (cf * CF(right)).Position - f.c, k or 1)
-		People.reach(f, who, "Left", (cf * CF(left)).Position - f.c, k or 1)
-	end
-	local GRIP_R, GRIP_L = V3(0.75, 0.5, 0), V3(-0.95, 0.5, 0)
 	local HOLD = { RightShoulder = { 34, 0, 10 }, RightElbow = { 62 } } -- a lantern
+	local function lantern(who, way, t) -- hangs from the right hand
+		local m = f.cast[who] and f.cast[who].model
+		if m then
+			f:place("Lantern", m.RightHand.Position + V3(0, -0.1, 0) - f.c, CFrame.lookAlong(V3(), way) * deg(5 * sin(t * 2.4), 0, 4 * sin(t * 1.7)))
+		end
+	end
+	local function run(n) -- n = steps
+		return add(People.step(n, 1.2), { Waist = { -15 }, Neck = { 10 }, RightElbow = { 58 }, LeftElbow = { 58 } })
+	end
+	-- the harbour lamps: how bright each one is, 0 = dark
+	local function lamps(list)
+		for i = 1, 6 do
+			local light = props["Beacon" .. i].Light
+			local k = list[i] or 0
+			f:borrow(light, "Transparency", k > 0.02 and 0.1 or 1)
+			f:borrow(light.PointLight, "Enabled", k > 0.02)
+			f:borrow(light.PointLight, "Brightness", 1.5 * k)
+			f:borrow(light.Halo, "Enabled", k > 0.02)
+			f:borrow(light.Halo, "Brightness", 1.6 * k)
+		end
+	end
+	local function sail(cf, foam, spot) -- where she is, and where her searchlight points
+		f:borrow(ship, "Pivot", f.map and cf)
+		for i = 1, 2 do
+			f:borrow(ship:FindFirstChild("Foam" .. i, true).ParticleEmitter, "Enabled", foam)
+		end
+		Steamer.aim(ship, spot)
+	end
+	local home = CF(f.c)
 
-	------------------------------------------------ 1. the end of the pier
-	local LONG1 = 15.6
-	local DECK = 2.6
-	local HERE, EDGE = V3(30.6, DECK, 208.6), V3(32.6, DECK, 216)
-	local STEPS = { 10.3, 11.05, 11.8, 12.5 } -- when a foot comes down
-	local function pier(t)
-		local p, n, go = stroll(HERE, EDGE, 9.7, 12.7, t)
-		local at = on(p.X, p.Z, 6)
-		local toward = at + V3(2, 0, 20):Lerp(V3(6, 0, 20), 1 - ramp(t, 8.6, 9.8))
-		local busy = 1 - ramp(t, 6.8, 7.8) -- he looks down at his flash
-		local pose = add(mix(add(Stand, breath(t, 2)), People.step(n, 0.62), go), { Neck = { -26 * busy + 3, 0, 4 * busy }, Waist = { -5 * busy } })
-		People.stand(f, "Reporter", at, toward, pose)
-		local body = f.cast.Reporter.model.UpperTorso.CFrame
-		local cf = CFrame.lookAlong(body.Position, body.LookVector * FLAT) * CF(0.1, -1.2 + 0.05 * sin(t * 1.7), -1.45) * deg(4 + 3 * sin(n * math.pi) * go, 180, 0)
-		hold("Camera", "Reporter", cf, GRIP_L, GRIP_R)
-		if busy > 0 then -- the right hand turns the bulb in the dish
-			local turn = sin(t * 5.4) * ramp(t, 0.6, 1.4) * (1 - ramp(t, 4.6, 5.2))
-			People.reach(f, "Reporter", "Right", (cf * CF(-1.35, 2.35, 0.42) * CF(0.1 * turn, 0.05 * turn, 0)).Position - f.c, ramp(t, -1, 0) * (1 - ramp(t, 5, 6.4)))
+	------------------------------------------------ 1. she goes past
+	local LONG1 = 18
+	local function wait(t)
+		lamps({})
+		local k = clamp((t - 6) / 12, 0, 1.1)
+		local at = V3(-150 + 200 * k, WATER, 468 - 20 * k)
+		sail(home * CFrame.lookAlong(at, V3(200, 0, -20)), true, f.c + at + V3(60, 6, -90 + 150 * ramp(t, 12, 17.4)))
+		local heard = ramp(t, 10.2, 11.4) -- every head comes up when they hear her
+		local follow = at + V3(0, 6, 0)
+		local function look(from)
+			return mix({}, People.look(from, from + V3(0, 0, 20), follow, 60), heard)
 		end
-		for i, t0 in STEPS do
-			ring("Ring" .. i, V3(HERE.X + 0.6 * i, WATER + 0.12, 218.6), t, t0, 3.4, 0.3, 3.6)
+		if f.cast[you] then
+			local p = V3(24.4, DECK, 214.8)
+			People.stand(f, you, p, p + V3(1, 0, 20), add(add(add(Stand, breath(t, 1, 1 + heard)), look(p)), { Neck = { -14 * (1 - heard) } }))
 		end
-		ring("Ring5", V3(4, WATER + 0.14, 256), t, 12.9, 13, 0.5, 5)
+		if f.cast[friend] then
+			local p = V3(33, DECK, 215.2)
+			People.stand(f, friend, p, p + V3(-3, 0, 20), add(add(add(Stand, breath(t, 2)), look(p)), { Neck = { -9 * (1 - heard) } }))
+		end
+		if f.cast[third] then -- sits on a suitcase
+			local p = V3(29.2, DECK, 213.6)
+			People.stand(f, third, p, p + V3(0, 0, 20), add(add(add(Sit, breath(t, 3)), look(p)), { Neck = { -22 * (1 - heard) }, Waist = { -10 * (1 - heard) } }), { seat = 1.5 })
+		end
+		if f.cast[last] then
+			local p = V3(43.4, DECK, 214.4)
+			People.stand(f, last, p, p + V3(-4, 0, 20), add(add(Stand, breath(t, 4)), look(p)))
+		end
+		f:place("Lantern", V3(31.2, DECK + 1.32, 214.4), deg(0, 30, 0))
 	end
 
-	------------------------------------------------ 2. twice
-	local LONG2 = 15
-	local ONE, TWO = 4.5, 9.4 -- the flash
-	local GONE = TWO + 0.62
-	local BACK = 11 -- the picture comes back
-	local ROOT = V3(34.6, -6, 228.5)
-	local HATAT = V3(32.7, DECK, 212.8)
-	local function flash(t)
-		local a, b = t - ONE, t - TWO
-		return (a >= 0 and exp(-a * 9) or 0) + (b >= 0 and exp(-b * 4.5) or 0)
+	------------------------------------------------ 2. the lamp
+	local LONG2 = 15.4
+	local LIGHT = 6.6
+	local TANK = V3(36, 5.9, 209.2)
+	local THERE = V3(20, -7, 240)
+	local function lit(t) -- it catches, sinks, and then burns
+		local a = t - LIGHT
+		return a < 0 and 0 or clamp(0.55 * exp(-a * 5) + ramp(a, 0.25, 2.4) * (0.94 + 0.06 * sin(a * 9) * sin(a * 3.7)), 0, 1.1)
 	end
-	local function twice(t)
-		if t < GONE + 0.2 then
-			local at = on(EDGE.X, EDGE.Z, 6)
-			local up = max(ramp(t, 1.4, 2.7) * (1 - ramp(t, 5.2, 6)), ramp(t, 7.7, 8.6))
-			local fear = ramp(t, TWO + 0.05, TWO + 0.2)
-			local pose = add(add(Stand, breath(t, 2, 1 + up * 0.4)), { Neck = { -22 * (1 - up) * ramp(t, 5, 5.8) + 30 * fear, 0, 5 * up }, Waist = { 4 * up + 9 * fear } })
-			People.stand(f, "Reporter", at, at + V3(2, 0, 20), pose, { face = { JawDrop = 0.6 * fear, LeftEyeUpperLidRaiser = fear, RightEyeUpperLidRaiser = fear } })
-			local body = f.cast.Reporter.model.UpperTorso.CFrame
-			local low = CF(0.1, -1.2, -1.45) * deg(4, 180, 0)
-			local high = CF(0.12, 0.35, -1.5) * deg(-4, 180, 0)
-			local cf = CFrame.lookAlong(body.Position, body.LookVector * FLAT) * low:Lerp(high, up)
-			hold("Camera", "Reporter", cf, GRIP_L, GRIP_R)
-			local change = ramp(t, 5.8, 6.4) * (1 - ramp(t, 7.3, 7.8))
-			People.reach(f, "Reporter", "Right", (cf * CF(-1.35, 2.35, 0.42)).Position - f.c, change)
-			if t >= TWO - 0.02 then
-				f:put("It", ROOT, at)
-				f:pose("It", t > TWO + 0.52 and "Lunge" or "Tower")
-			elseif t < 0 then -- its run-up, far away, so that it stands still when it is needed
-				f:put("It", ROOT, at)
-				f:pose("It", "Tower")
+	local function light(t)
+		lamps({ lit(t) })
+		sail(home * CFrame.lookAlong(V3(-330, WATER, 420), V3(1, 0, 0)), false, f.c + V3(-330, 3, 300))
+		if f.cast[you] then
+			local down = ramp(t, 4.7, 5.6)
+			local back = ramp(t, LIGHT + 0.5, LIGHT + 1.7)
+			local p = V3(35.7, DECK, 205.7 - 1.2 * back)
+			local pose = add(add(Stand, breath(t, 1)), { Waist = { -9 * (1 - ramp(t, 5.4, 6.4)) - 12 * down * (1 - ramp(t, 5.5, 6.2)) }, Neck = { -16 * (1 - back) + 30 * back } })
+			local horn = ramp(t, 11.9, 13)
+			pose = add(pose, { Neck = { -20 * horn, 40 * horn }, Waist = { 0, 16 * horn } })
+			People.stand(f, you, p, p + V3(0.6, 0, 20), pose)
+			-- the tin: over the tank, and then onto the planks beside
+			local tilt = ramp(t, 0.5, 1.3) * (1 - ramp(t, 4.1, 4.7))
+			local up = CF(35.95, 5.1 + 0.62 * tilt, 207.35) * deg(34 * tilt + 3 * sin(t * 2) * tilt, 0, 0) -- its spout is on +Z
+			local set = CF(33.3, DECK, 206.9) * deg(0, 20, 0)
+			local cf = up:Lerp(set, down) + V3(0, 0.5 * sin(down * math.pi), 0)
+			f:place("OilCan", cf.Position, cf.Rotation)
+			if tilt > 0.8 then -- the oil, drop after drop
+				local tip = (cf * CF(0, 1.5, 1.04)).Position
+				for i = 1, 5 do
+					local age = (t * 2.6 + i / 5) % 1 * 0.34
+					f:place("Drop" .. i, tip - V3(0, 11 * age * age, -0.25 * age))
+				end
 			end
+			local hold = ramp(t, -1, 0) * (1 - ramp(t, 5.4, 5.8))
+			People.reach(f, you, "Right", (cf * CF(0, 1.72, 0)).Position, hold)
+			People.reach(f, you, "Left", (cf * CF(-0.1, 0.6, -0.72)).Position, hold * (1 - ramp(t, 4.6, 5)))
+			People.reach(f, you, "Right", TANK + V3(0.5, 0, -0.9), ramp(t, 5.8, 6.4) * (1 - ramp(t, LIGHT + 0.2, LIGHT + 0.9)))
 		else
-			f:place("Camera", V3(30.7, DECK + 0.62, 215), deg(0, 40, 0) * deg(84, 0, 0))
-			if f.cast.Hat then
-				local rock = exp(-max(t - BACK, 0) * 1.1) * sin((t - BACK) * 6.4)
-				f:place("Hat", HATAT + V3(0, 0.42, 0), deg(4 + 7 * rock, 30, 5 * rock))
-			end
-			ring("Ring1", V3(34.6, WATER + 0.12, 224), t, BACK - 1, 4.6, 0.4, 5.4)
-			ring("Ring2", V3(34.6, WATER + 0.12, 224), t, BACK + 0.2, 4.2, 0.3, 5)
+			f:place("OilCan", V3(33.3, DECK, 206.9), deg(0, 20, 0))
 		end
+		f:place("Lantern", V3(39.4, DECK + 1.32, 206.4), deg(0, 40, 0))
+		f:put("It", t < 5 and THERE - V3(0, 60, 0) or THERE, V3(37, 0, 207)) -- nobody sees it before the lamp does
+		f:pose("It", t < 12.6 and "Watch" or "Tower")
 	end
 
-	------------------------------------------------ 3. red light
-	local LONG3 = 15.2
-	local FLOOR = 5.5
-	local TRAY = V3(51.84, 9.5, 25.42)
-	local WINDOW = V3(51, 11.5, 15)
-	local PASS = 11.4 -- something goes by outside
-	local function red(t)
-		f:borrow(props.RedLamp, "Transparency", 0)
-		local soak = exp(-max(t, 0) * 0.35) * sin(t * 2.6)
-		f:place("Sheet", TRAY + V3(0.05 * soak, 0, 0.04 * sin(t * 1.3)), deg(0.8 * soak, 270 + 19, 1.2 * soak))
-		f:mark("Sheet", "Shown", 0.94 * ramp(t, 0.8, 4))
-		local turned = ramp(t, PASS + 1.2, PASS + 1.9)
-		if f.cast[you] then
-			local at = V3(51.8, FLOOR + 0.1, 22.5)
-			local lean = 1 - ramp(t, 6.2, 7.6)
-			local pose = add(add(Stand, breath(t, 1)), { Waist = { -20 * lean }, Neck = { -20 * lean } })
-			pose = add(pose, mix({}, People.look(at, at + V3(0, 0, 20), WINDOW, 88), turned))
-			People.stand(f, you, at, at + V3(-0.4, 0, 20), pose, { face = { LeftEyeUpperLidRaiser = turned, RightEyeUpperLidRaiser = turned } })
-			local rock = 0.06 * sin(t * 2.6)
-			for e, side in { "Left", "Right" } do
-				People.reach(f, you, side, TRAY + V3(e == 1 and 1.12 or -1.12, 0.25 + rock * (e == 1 and 1 or -1), -0.55), lean)
-			end
+	------------------------------------------------ 3. faster than you
+	local LONG3 = 13.2
+	local HIT = 5.9 -- it reaches the shallows
+	local function wake(t) -- where it is, under the water
+		return V3(24.6 + 1.2 * sin(t * 1.3), WATER + 0.14, 236 - 126 * clamp((t - 0.6) / (HIT - 0.6), 0, 1))
+	end
+	local function race(t)
+		lamps({ 1, 0, 1 })
+		sail(home * CFrame.lookAlong(V3(-330, WATER, 420), V3(1, 0, 0)), false, f.c + V3(-330, 3, 300))
+		if f.cast[friend] then
+			local LEG = 98 -- down the pier, and then over the stones to the lantern on its post
+			local way, gone, go = stroll(V3(0, 0, 0), V3(0, 0, LEG + 10), 0, 7.2, t, 0.9)
+			local p = way.Z < LEG and V3(35, DECK, 200 - way.Z) or V3(35, DECK, 102):Lerp(V3(28.6, DECK, 94.6), (way.Z - LEG) / 10)
+			local turned = ramp(t, 7, 8)
+			local at = on(p.X, p.Z, 5)
+			local toward = at + V3(-12 * ramp(way.Z, LEG - 1.5, LEG + 1.5) + 11 * turned, 0, -20 + 40 * turned)
+			local pant = ramp(t, 7.2, 8)
+			local pose = add(mix(add(add(Stand, breath(t * 1.6, 2, 1 + 2.4 * pant)), { Waist = { -14 * pant }, Neck = { 12 * pant } }), run(gone / 4.4), go), HOLD)
+			pose = add(pose, { Neck = { 0, -34 * ramp(t, 2.6, 3.2) * (1 - ramp(t, 4.4, 5)) } }) -- a look at the water
+			People.stand(f, friend, at, toward, pose, { face = { JawDrop = 0.4 * pant } })
+			lantern(friend, (toward - at) * V3(1, 0, 1), t * (1 + 2 * go))
+		else
+			f:place("Lantern", V3(28.6, DECK + 4, 94.6))
 		end
-		if f.cast[friend] then -- too close to the window
-			local at0, at1 = V3(48.2, FLOOR + 0.1, 17.6), V3(48, FLOOR + 0.1, 20.4)
-			local p, n, go = stroll(at0, at1, PASS + 0.5, PASS + 1.7, t)
-			local pose = mix(add(Stand, breath(t, 3)), People.step(-n, 0.5), go)
-			pose = add(pose, { Neck = { 6 }, Waist = { 5 * ramp(t, PASS + 0.4, PASS + 0.8) } })
-			People.stand(f, friend, p, p + V3(3.2, 0, -5), pose)
+		if t < HIT + 0.2 then
+			local p = wake(t)
+			f:put("It", V3(p.X, -6, p.Z), V3(p.X, -6, p.Z - 20))
+			f:pose("It", t < HIT - 0.9 and "Skim" or "Under")
 		end
-		if t > PASS - 1.6 then -- its neck, on the curtain
-			local x = 74 - 26 * clamp((t - PASS + 1.6) / 4.4, 0, 1)
-			f:put("It", V3(x, 9, 6.4), V3(x - 20, 9, 6.4))
-			f:pose("It", "Loom")
-		elseif t < 0 then
-			f:put("It", V3(74, 9, 6.4), V3(54, 9, 6.4))
-			f:pose("It", "Loom")
+		for i = 1, 12 do -- what it leaves behind on the water
+			local t0 = 0.6 + (HIT - 0.6) * (i - 0.5) / 12
+			ring("Ring" .. i, wake(t0), t, t0, 4.6, 0.62, 3)
 		end
+		ring("Ring13", wake(HIT) + V3(0, 0.02, 0), t, HIT, 6, 0.8, 5)
+		ring("Ring14", wake(HIT) + V3(0, 0.02, 0), t, 9.9, 3, 0.5, 4)
 	end
 
-	------------------------------------------------ 4. over the bridge
-	local LONG4 = 13.4
-	local QUAY = 1.9
-	local YOU = V3(175, QUAY, 100.5)
-	local bridge, bars = props.SwingBridge, props.CapstanBars
-	local LOOKUP, BITE = 9.7, 10.55
-	local DRIPS = { 6.5, 7.7, 8.8, 9.45 }
-	local fly4 = rail({
-		{ 0, V3(204, -1.9, 128), V3(170, 6, 88), 48 },
-		{ 3.4, V3(194.5, -1.7, 116.5), V3(172.6, 6, 94), 50 },
-		{ 5.2, V3(188.4, 1.4, 110.4), V3(174.4, 6, 98.6), 53 },
-		{ 7, V3(182.6, 11, 105.6), V3(175, 6.4, 100.4), 55 },
-		{ 8.6, V3(180.6, 14.2, 104), V3(175, 5.6, 100.4), 56, rest = true },
-		{ LONG4, V3(180.6, 14.2, 104), V3(175, 5.6, 100.4), 56, rest = true },
-	})
-	local function over(t)
-		local open, shut = bridge:GetAttribute("Open"), bridge:GetAttribute("Shut")
-		local turn = 0.12 + 0.5 * clamp(t / 10, 0, 1)
-		f:borrow(bridge, "Pivot", open:Lerp(shut, turn))
-		local round = f:was(bars, "Pivot")
-		f:borrow(bars, "Pivot", round * deg(0, -46 * t))
-		if f.cast[friend] then -- pushes a bar of the capstan
-			local a = rad(46 * t)
-			local c = V3(152, QUAY, 66)
-			local at = on(c.X + 4.6 * cos(a), c.Z + 4.6 * sin(a), 5)
-			local way = V3(-sin(a), 0, cos(a))
-			local pose = add(People.step(t * 1.5, 0.7), { Waist = { -20 }, RightShoulder = { 70, 0, 4 }, LeftShoulder = { 70, 0, -4 }, RightElbow = { 24 }, LeftElbow = { 24 } })
-			People.stand(f, friend, at, at + way * 20, pose)
-		end
-		if f.cast[you] then
-			local feel = ramp(t, DRIPS[2] + 0.5, DRIPS[2] + 1) * (1 - ramp(t, LOOKUP - 0.3, LOOKUP + 0.2))
-			local up = ramp(t, LOOKUP, LOOKUP + 0.55)
-			local toward = YOU + V3(-14, 0, -20)
-			local pose = add(add(add(Stand, breath(t, 1, 1 + up)), HOLD), { Neck = { 4 - 20 * feel + 44 * up, 26 * feel - 50 * up, 0 }, Waist = { 12 * up, -26 * up } })
-			pose = add(pose, { LeftShoulder = { 40 * feel, 0, -4 }, LeftElbow = { 96 * feel } })
-			People.stand(f, you, YOU, toward, pose, { face = { JawDrop = 0.7 * up, LeftEyeUpperLidRaiser = up, RightEyeUpperLidRaiser = up } })
-			local m = f.cast[you].model
-			f:place("Lantern", m.RightHand.Position + V3(0, -0.1, 0) - f.c, CFrame.lookAlong(V3(), (toward - YOU) * FLAT) * deg(4 * sin(t * 1.9), 0, 3 * sin(t * 1.4)))
-			for i, t0 in DRIPS do -- water falls off its chin, right in front of our eyes
-				local age = t - t0
-				local from = fly4(t0 + 0.05)
-				if age > 0 and age < 0.62 then
-					local a = (from * CF(0.25 * sin(i * 2.1), -0.75, -1.7)).Position - f.c
-					local b = m.Head.Position - f.c + V3(0.35 * cos(i * 1.7), 0, 0.35 * sin(i * 1.7))
-					local fall = a - V3(0, 24 * age * age, 0)
-					f:place("Drop" .. i, V3(a.X + (b.X - a.X) * age / 0.6, max(fall.Y, b.Y), a.Z + (b.Z - a.Z) * age / 0.6))
+	------------------------------------------------ 4. her horn
+	local LONG4 = 14.4
+	local HORN = 4.5
+	local RISE, TURN, BITE = 9, 11.5, 13.5
+	local START = { V3(34.2, DECK, 101), V3(37.4, DECK, 98.6), V3(32.6, DECK, 96.4), V3(39, DECK, 94.8) }
+	local moored, turn, away = ship:GetAttribute("Moored"), ship:GetAttribute("Turn"), ship:GetAttribute("Away")
+	local shipAt = Steamer.at
+	local function pier(t)
+		lamps({ 1, 1, 1, 1, 1, 1 })
+		sail(shipAt(ship, 0.72 + 0.28 * ramp(t, -4, LONG4 + 1)), true, f.c + V3(34 + 6 * sin(t * 0.7), 4, 176 - 60 * ramp(t, 3, 9)))
+		for i, who in players do
+			if f.cast[who] then
+				local s = START[i]
+				local go0 = HORN + 0.45 + 0.22 * i
+				local p, gone, go = stroll(s, V3(33.5 + 1.6 * (i % 3), DECK, 206), go0, go0 + 7.4 + 0.2 * i, t, 0.6)
+				local at = on(p.X, p.Z, 5)
+				local start = ramp(t, HORN + 0.1, HORN + 0.5) * (1 - go)
+				local pose = mix(add(add(Stand, breath(t, i)), { Neck = { 6 * start } }), run(gone / 4.4 + i * 0.4), go)
+				if i == 1 then
+					pose = add(pose, HOLD)
+				end
+				People.stand(f, who, at, at + V3(0.4 * (i - 2), 0, 20), pose)
+				if i == 1 then
+					lantern(who, V3(0, 0, 1), t * (1 + 2 * go))
 				end
 			end
 		end
+		f:put("It", V3(21.4, -6, 139.6), V3(60, -6, 139.6))
+		f:pose("It", t < RISE and "Under" or t < TURN and "After" or t < BITE - 0.5 and "Back" or "Take")
+		ring("Ring1", V3(24, WATER + 0.14, 141), t, RISE - 0.5, 5, 0.7, 4)
+		ring("Ring2", V3(24, WATER + 0.16, 141), t, RISE + 0.5, 4.4, 0.6, 4)
 	end
 
 	------------------------------------------------ the camera
-	local fly2a = rail({
-		{ 0, V3(27.6, 8.8, 206.8), V3(33.4, 7.8, 224), 46 },
-		{ 5, V3(28.2, 8.4, 208.4), V3(33.4, 8.2, 224), 46 },
-		{ TWO, V3(28.6, 6.9, 209.6), V3(33.2, 10.6, 221), 54, rest = true },
-		{ BACK, V3(28.6, 6.9, 209.6), V3(33.2, 10.6, 221), 54, rest = true },
-	})
-	local fly2b = rail({
-		{ BACK - 0.6, V3(31.2, 4.5, 206.2), V3(32.1, 3.3, 214), 40 },
-		{ LONG2, V3(31.7, 4.1, 207.6), V3(32.1, 3.3, 214), 40, rest = true },
-	})
 	local fly = {
 		rail({
-			{ 0, V3(33.1, 8.1, 213.8), V3(30.4, 6.9, 208.8), 39 },
-			{ 3.6, V3(32.6, 8.1, 214.6), V3(30.5, 7, 208.8), 40 },
-			{ 7.8, V3(25.2, 7.6, 222.4), V3(32, 6.8, 209.6), 48 },
-			{ 10.6, V3(20.6, 3.2, 228), V3(32.4, 4, 213.4), 52 },
-			{ 12.8, V3(19.6, 0.4, 230.4), V3(32.4, 2, 216), 55, rest = true },
-			{ LONG1, V3(19.6, 0.1, 230.4), V3(32.6, 1.8, 216), 54, rest = true },
+			{ 0, V3(25.8, 5.2, 206.6), V3(28.9, 4.9, 214.6), 46 },
+			{ 4.4, V3(25.8, 5.4, 205.9), V3(28.7, 5.2, 214.6), 48 },
+			{ 9.4, V3(26.6, 8, 204.8), V3(28.8, 6.8, 218), 50 },
+			{ 13, V3(27.8, 9.4, 206), V3(24, 6.6, 260), 44 },
+			{ LONG1, V3(28, 9.6, 207.4), V3(26, 6.6, 260), 40, rest = true },
 		}),
-		function(t)
-			if t < GONE + 0.2 then
-				return fly2a(t)
-			end
-			return fly2b(t)
-		end,
 		rail({
-			{ 0, V3(51.9, 12.1, 26.9), V3(51.84, 9.5, 25.36), 40 },
-			{ 4.8, V3(51.8, 11.8, 26.8), V3(51.84, 9.5, 25.4), 38, rest = true },
-			{ 8.4, V3(49.3, 10.5, 27.2), V3(50.6, 10.9, 17), 54 },
-			{ PASS, V3(49.3, 10.4, 26.8), V3(50.7, 11.2, 16.6), 50, rest = true },
-			{ LONG3, V3(49.5, 10.4, 25.9), V3(50.8, 11.3, 16), 46, rest = true },
+			{ 0, V3(43.4, 7.4, 205), V3(35.8, 6.5, 207.6), 46 },
+			{ 4.2, V3(43.6, 7.2, 204), V3(35.8, 6.4, 207.5), 48 },
+			{ 8.4, V3(37, 5.4, 190.6), V3(31.6, 10.2, 218), 56 },
+			{ 11, V3(36, 5.2, 189.4), V3(30.6, 10, 218), 56, rest = true },
+			{ LONG2, V3(35.6, 5.2, 190.4), V3(28.8, 9.4, 218), 51, rest = true },
 		}),
-		function(t)
-			local cf, fov = fly4(t)
-			local bite = clamp((t - BITE + 0.16) / 0.2, 0, 1) ^ 2
-			return cf * CF(0, 0, -5.4 * bite), fov + 16 * bite
-		end,
+		rail({
+			{ 0, V3(11, 0.6, 192), V3(33, 3.6, 198), 50 },
+			{ 1.6, V3(10.6, 0.2, 180), V3(34, 3.4, 186), 52 },
+			{ 5, V3(12, -0.4, 134), V3(33.6, 2.6, 130), 54 },
+			{ 7.4, V3(21, -1.1, 125), V3(30, 3.2, 98), 48 },
+			{ 9.4, V3(25.4, -1.6, 121), V3(28.6, 3.4, 94.6), 42, rest = true },
+			{ LONG3, V3(25.7, -1.9, 119.6), V3(28.6, 3.4, 94.6), 39, rest = true },
+		}),
+		rail({
+			{ 0, V3(31.4, 6.8, 87.4), V3(37, 6.4, 130), 50 },
+			{ 5.6, V3(32, 6.8, 88.6), V3(37, 7, 134), 50 },
+			{ 8.8, V3(37.4, 6.6, 113), V3(33, 7, 156), 52 },
+			{ 11.2, V3(38, 6.5, 126.4), V3(29.2, 8, 152), 55, rest = true },
+			{ 12.9, V3(36.7, 6.6, 128.6), V3(28.2, 8.1, 150), 53 },
+			{ BITE + 0.1, V3(35.9, 6.7, 129.4), V3(29, 7.6, 141), 48, rest = true }, -- too late
+			{ LONG4, V3(35.9, 6.7, 129.4), V3(29, 7.6, 141), 48, rest = true },
+		}),
 	}
 	local glow = rgb(255, 190, 104)
 
 	return {
-		{ -- 1. the end of the pier
-			long = LONG1, hand = 0.15, cam = fly[1],
+		{ -- 1. she goes past
+			long = LONG1, hand = 0.14, cam = fly[1],
 			dark = function(t)
-				return max(1 - ramp(t, 2.4, 3.6), ramp(t, LONG1 - 0.8, LONG1 - 0.1)) -- the lamps need this long to come on after the roll
+				return max(1 - ramp(t, 2.4, 3.6), ramp(t, LONG1 - 0.9, LONG1 - 0.1)) -- the lamps need this long to come on after the roll
 			end,
 			says = {
 				{ 0.5, 4.2, "Inverdhu, Scotland, <red>1934</red>" },
-				{ 6.3, 9.7, "Every newspaper wants a <red>picture</red> of it" },
-				{ 11.6, 14.6, "It feels every <red>step</red>" },
+				{ 5.4, 9.4, "The bridge is out. Nobody leaves by <red>road</red>" },
+				{ 11.6, 14.4, "One last <red>steamer</red> is out in the mist" },
+				{ 15.2, 17.6, "But she <red>cannot see</red> the shore" },
 			},
 			focus = { function(t)
-				return 4.6 + 13 * ramp(t, 4.2, 8)
-			end, 12, 0.13, 0.1 },
+				return 6 + 60 * ramp(t, 9.4, 13)
+			end, 30, 0.1, 0.08 },
 			lights = {
-				{ at = V3(36, 15.6, 214), look = V3(32, 2, 210), angle = 120, color = "lamp", power = 1.15, range = 34, flicker = "flame", shadow = true },
-				{ at = V3(24, 10, 219), look = V3(31, 6, 209), angle = 60, color = "cold", power = 0.7, range = 26, shadow = false },
+				{ at = "Lantern", color = "flame", glass = glow, full = 0.5, power = 1.7, range = 20, flicker = "flame", shadow = true },
+				{ at = V3(20, 13, 224), look = V3(31, 4, 213), angle = 70, color = "cold", power = 1.1, range = 34, shadow = false },
 			},
-			mist = { V3(34, 1, 222), V3(60, 8, 34), 26 },
-			act = pier,
-			bed = { 0.5, 0.8 },
+			mist = { V3(34, 1, 226), V3(60, 8, 34), 26 },
+			act = wait,
+			bed = { 0.5, 0.7 },
+			loops = { Lapping = 0.35, Paddles = function(t)
+				return 0.16 * ramp(t, 10, 13) * (1 - ramp(t, 15.5, 18))
+			end },
 			cues = {
-				{ 6.4, "ToldLochNessPaper", 1 }, { 11.7, "ToldLochNessStep", 1 },
-				{ STEPS[1], "StepWood", 0.5 }, { STEPS[2], "StepWood", 0.55 }, { STEPS[3], "StepWood", 0.6 }, { STEPS[4], "FloorCreak", 0.6 },
-				{ 13.4, "Dive", 0.5, { at = V3(4, 0, 256), range = 200 } },
+				{ 5.5, "ToldLochNessBridge", 1 }, { 9.3, "ShipHornFar", 0.5 }, { 11.8, "ToldLochNessMist", 1 }, { 15.3, "ToldLochNessShore", 1 },
 			},
 		},
-		{ -- 2. twice
-			long = LONG2, hand = 0.2, cam = fly[2], flash = flash,
+		{ -- 2. the lamp
+			long = LONG2, hand = 0.14, cam = fly[2],
 			dark = function(t)
-				local shut = ramp(t, GONE - 0.05, GONE + 0.03) * (1 - ramp(t, BACK, BACK + 0.9))
-				return max(1 - ramp(t, 0.1, 0.9), shut, ramp(t, LONG2 - 0.7, LONG2 - 0.1))
+				return max(1 - ramp(t, 0.1, 1), ramp(t, LONG2 - 0.9, LONG2 - 0.1))
 			end,
 			says = {
-				{ 1, 3.8, "The last <red>photographer</red>" },
-				{ 11.6, 14.4, "got <red>close enough</red>" },
+				{ 1.4, 4.4, "Find the <red>oil</red>, and light the <red>lamps</red>" },
+				{ 9.2, 12, "She is not the only one who <red>sees</red> them" },
 			},
 			focus = { function(t)
-				return t < BACK - 0.6 and 9 + 9 * ramp(t, 7.4, 8.8) or 8
-			end, 16, 0.12, 0.08 },
+				return 6 + 24 * ramp(t, 5, 8.6)
+			end, 26, 0.1, 0.1 },
 			lights = {
-				{ at = V3(36, 15.6, 214), look = V3(33, 2, 213), angle = 120, color = "lamp", power = function(t)
-					return t > GONE and 0.9 + 0.5 * sin(t * 23) * sin(t * 7.1) or 1.4
-				end, range = 32, flicker = "flame", shadow = true },
-				{ at = V3(32.8, 8.6, 218), look = V3(34.6, 8.4, 232), angle = 150, color = rgb(236, 240, 255), power = function(t)
-					return 4.5 * flash(t)
-				end, range = 60, shadow = false },
-				{ at = V3(32.2, 9.4, 219.6), color = rgb(236, 240, 255), power = function(t)
-					return 1.6 * flash(t)
-				end, range = 22, shadow = true },
+				{ at = "Lantern", color = "flame", glass = glow, full = 0.5, power = 1.6, range = 18, flicker = "flame", shadow = true },
+				{ at = V3(30, 9, 203), look = V3(36, 5, 208), angle = 80, color = "cold", power = 1.1, range = 20, shadow = false },
+				{ at = V3(16, 20, 254), look = V3(20, 6, 240), angle = 70, color = "lamp", power = function(t) -- the mist behind it lights up
+					return 1.3 * lit(t)
+				end, range = 40, shadow = false },
 			},
-			mist = { V3(34, 1, 230), V3(60, 8, 30), 26 },
-			act = twice,
+			mist = { V3(44, 2, 234), V3(70, 10, 40), 30 },
+			act = light,
 			bed = function(t)
-				return t < GONE and 0.7 * (1 - ramp(t, 6, 7.4)) or 0.5 * ramp(t, BACK, BACK + 2)
+				return 0.5 + 0.35 * ramp(t, 8, 10)
 			end,
+			loops = { Lapping = 0.35 },
 			cues = {
-				{ 1.1, "ToldLochNessLast", 1 }, { 11.7, "ToldLochNessClose", 1 },
-				{ ONE, "Flash", 0.8 }, { TWO, "Flash", 0.9 }, { 8, "BreathIn", 0.4 },
-				{ GONE - 0.1, "Snap", 1 }, { GONE + 0.35, "Splash", 0.9 }, { GONE + 0.9, "Dive", 0.6 },
+				{ 1, "Pour", 0.45 }, { 1.5, "ToldLochNessLamps", 1 }, { 5.55, "FloorCreak", 0.3 }, { LIGHT, "FireWhoosh", 0.8 },
+				{ 9.3, "ToldLochNessElse", 1 }, { 11.4, "ShipHornFar", 0.5 },
 			},
 		},
-		{ -- 3. red light
-			long = LONG3, hand = 0.12, cam = fly[3],
+		{ -- 3. faster than you
+			long = LONG3, hand = 0.2, cam = fly[3],
 			dark = function(t)
-				return max(1 - ramp(t, 0.1, 1), ramp(t, LONG3 - 0.8, LONG3 - 0.1))
+				return max(1 - ramp(t, 0.1, 0.8), ramp(t, LONG3 - 0.9, LONG3 - 0.1))
 			end,
 			says = {
-				{ 5.6, 8.6, "You need <red>three</red> more pictures" },
-				{ 9.8, 12.8, "Stay away from the <red>window</red>" },
+				{ 1.4, 4.4, "In the <red>water</red>, it is faster than you" },
+				{ 8.2, 11.2, "On <red>land</red>... you have a chance" },
 			},
-			focus = { function(t)
-				return 3 + 7.4 * ramp(t, 6, 8.6)
-			end, 5, 0.16, 0.12 },
+			focus = { 24, 30, 0.1, 0.1 },
 			lights = {
-				{ at = V3(55.4, 9.9, 25.4), color = "red", power = 1.5, range = 18, flicker = "flame", shadow = true },
-				{ at = V3(50, 12.4, 26.6), look = V3(51.4, 8, 22), angle = 110, color = "red", power = 0.45, range = 14, shadow = false },
-				{ at = V3(49, 14.4, 0), look = V3(51, 11, 16), angle = 60, color = "moon", power = 2.6, range = 34, shadow = true },
+				{ at = "Lantern", color = "flame", glass = glow, full = 0.5, power = 2.2, range = 22, flicker = "flame", shadow = true },
+				{ at = function(t)
+					return fly[3](t).Position - f.c + V3(4, 16, -6)
+				end, look = function(t)
+					return fly[3](t).Position - f.c + V3(18, -3, -4)
+				end, angle = 90, color = "moon", power = 1.5, range = 44, shadow = false },
 			},
-			act = red,
+			mist = { V3(20, 0, 130), V3(60, 7, 60), 24 },
+			act = race,
 			bed = function(t)
-				return 0.3 * (1 - ramp(t, PASS - 1.4, PASS - 0.6))
+				return 0.85 - 0.7 * ramp(t, HIT, HIT + 0.8)
 			end,
+			loops = { Lapping = 0.4 },
 			cues = {
-				{ 5.7, "ToldLochNessThree", 1 }, { 9.9, "ToldLochNessWindow", 1 }, { 0.5, "Pour", 0.18 },
-				{ PASS + 0.7, "Drip", 0.8 }, { PASS + 1.6, "Drip", 0.6 }, { PASS + 0.5, "BellySlide", 0.35 }, { PASS + 0.6, "FloorCreak", 0.5 },
+				{ 1.5, "ToldLochNessWater", 1 }, { 8.3, "ToldLochNessLand", 1 },
+				{ 2.4, "Stroke", 0.7 }, { 4, "Stroke", 0.9 }, { 5.3, "Stroke", 0.9 }, { HIT, "Splash", 0.8 }, { 9.9, "Dive", 0.5 }, { 7.6, "BreathIn", 0.4 },
+				{ 0.6, "StepWood", 0.4 }, { 1.1, "StepWood", 0.4 }, { 1.6, "StepWood", 0.4 }, { 2.1, "StepWood", 0.4 }, { 2.6, "StepWood", 0.4 }, { 3.1, "StepWood", 0.45 },
+				{ 3.6, "StepWood", 0.45 }, { 4.1, "StepWood", 0.45 }, { 4.6, "StepWood", 0.4 }, { 5.1, "StepWood", 0.4 }, { 5.6, "StepWood", 0.35 },
 			},
 		},
-		{ -- 4. over the bridge
-			long = LONG4, hand = 0.12, cam = fly[4],
+		{ -- 4. her horn
+			long = LONG4, hand = 0.18, cam = fly[4],
 			dark = function(t)
 				return max(1 - ramp(t, 0.1, 1), ramp(t, BITE, BITE + 0.06))
 			end,
 			says = {
-				{ 1, 4.2, "Then get them over the <red>bridge</red>" },
-				{ 6.9, 10.2, "If it <red>drips</red> on you, don't look up" },
+				{ 0.9, 4.4, "When you hear her <red>horn</red>... run for the <red>pier</red>" },
 			},
-			focus = { function(t)
-				return 34 - 24 * ramp(t, 3.4, 7.4)
-			end, 14, 0.12, 0.1 },
+			focus = { 30, 40, 0.1, 0.1 },
 			lights = {
-				{ at = "Lantern", color = "flame", glass = glow, full = 0.5, power = 1.9, range = 20, flicker = "flame", shadow = true },
-				{ at = V3(184, 14, 96), look = V3(174, 3, 100), angle = 70, color = "cold", power = 1.5, range = 28, shadow = false },
-				{ at = V3(156, 11, 72), look = V3(152, 3, 65), angle = 110, color = "lamp", power = 1.6, range = 24, shadow = false },
+				{ at = "Lantern", color = "flame", glass = glow, full = 0.5, power = 1.6, range = 20, flicker = "flame", shadow = true },
+				{ at = V3(30, 15, 205), look = V3(28, 5, 156), angle = 60, color = "cold", power = 6, range = 60, shadow = true },
+				{ at = V3(43, 11, 120), look = V3(29, 8.6, 135.4), angle = 42, color = "moon", power = function(t) -- its face, once it turns to you
+					return 3.8 * ramp(t, TURN - 0.2, TURN + 0.9)
+				end, range = 50, shadow = false },
 			},
-			mist = { V3(192, 0, 108), V3(50, 7, 50), 26 },
-			act = over,
+			mist = { V3(32, 1, 160), V3(50, 9, 70), 30 },
+			act = pier,
 			bed = function(t)
-				return 0.7 * (1 - ramp(t, 5.6, 7))
+				return (0.6 + 0.4 * ramp(t, 6, 9)) * (1 - 0.8 * ramp(t, TURN, TURN + 0.8)) -- it goes quiet when it has seen you
 			end,
-			loops = {},
+			loops = { Lapping = 0.35, Paddles = function(t)
+				return 0.3 + 0.3 * ramp(t, 2, 9)
+			end },
 			cues = {
-				{ 1.1, "ToldLochNessBridge", 1 }, { 7, "ToldLochNessDrip", 1 },
-				{ 0.4, "Ratchet", 0.5 }, { 2.6, "Ratchet", 0.4 }, { 4.8, "Ratchet", 0.3 }, { 5, "Splash", 0.3 },
-				{ DRIPS[1] + 0.5, "Drip", 0.8 }, { DRIPS[2] + 0.45, "Drip", 0.85 }, { DRIPS[3] + 0.45, "Drip", 0.9 }, { DRIPS[4] + 0.4, "Drip", 1 },
-				{ BITE - 0.04, "Snap", 1 }, { BITE + 0.8, "Gulp", 0.9 },
+				{ 1, "ToldLochNessHorn", 1 }, { HORN, "ShipHorn", 1 }, { RISE - 0.4, "Splash", 0.7 }, { RISE + 1, "LochNessIdle", 0.45 }, { TURN + 0.5, "BreathIn", 0.5 },
+				{ BITE - 0.04, "Snap", 1 }, { BITE + 0.5, "Splash", 0.6 },
+				{ 5.6, "StepWood", 0.5 }, { 5.9, "StepWood", 0.5 }, { 6.2, "StepWood", 0.5 }, { 6.5, "StepWood", 0.5 }, { 6.8, "StepWood", 0.45 }, { 7.1, "StepWood", 0.4 }, { 7.5, "StepWood", 0.35 }, { 7.9, "StepWood", 0.3 }, { 8.4, "StepWood", 0.25 },
 			},
 		},
 	}

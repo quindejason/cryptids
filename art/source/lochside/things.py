@@ -1033,7 +1033,7 @@ def Hearth():                                # a chimney piece with an iron rang
     s.tube([(1.6, -.5, 4.5), (1.6, -.4, 5.1), (1.6, .5, 5.1), (1.6, .7, 4.5)], .06, IRON, 5)
     for x, k in ((-3.6, COPPER), (-2.4, PAPER), (3.4, COPPER)):
         lathe(s, (x, -.3, 7.3), (0, 0, 1), [(0, .35), (.1, .3), (.2, .1), (.8, .1), (.9, .22), (1.1, .2)], k, 10)
-    note("Hearth", "block", (0, 0, 4), (10, 2.8, 8))
+    note("Hearth", "block", (0, 0, 7.8), (10, 2.8, 15.6))
     note("Hearth", "flame", (0, -1.12, 2.2), (2.0, 1.2, .1))
     return [s]
 
@@ -1056,7 +1056,7 @@ def Dresser():                               # plates and jugs, 7 wide
         for i in range(5):
             if r.random() < .85:
                 lathe(s, (-2.6 + i * 1.3, .75, z + .62), (0, -1, .18), [(0, .3), (.08, .6), (.12, .6), (.1, .35)], PAPER if (i + int(z)) % 3 else STEEL, 14)
-    note("Dresser", "block", (0, 0, 4), (7.2, 2.4, 8))
+    note("Dresser", "block", (0, 0, 6), (7.2, 2.4, 12))           # taller than it is: nobody climbs onto it from the table
     return [s]
 
 

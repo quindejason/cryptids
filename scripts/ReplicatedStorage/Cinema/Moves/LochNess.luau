@@ -10,7 +10,11 @@ local LochNess = {
 	still = { 4.6, 11.6 }, walk = { 6.2, 10 }, charge = { 9.6, 6.6 }, swim = { 5.6, 9.4 },
 	fast = { 9, 14 }, -- from here to there it goes over from looking around to charging
 	rise = { 30, 12, 42 }, -- degrees the neck leaves the chest upwards: resting, charging, swimming
-	nape = 24, lead = 0.8,
+	nape = 24,
+	-- the neck, from the chest (first number) to the head (second): how easily it bends, and the most each of its 18 pieces may bend, degrees.
+	-- fold: the S it rests in. loose: how little it cares which way the head looks.
+	-- root: the furthest it can stand up from the chest. nape: the furthest the skull can tip on it
+	neck = { stiff = { 0.6, 1.2 }, most = { 8, 12 }, fold = 50, loose = 2, root = 46, nape = 50 },
 	bend = { 13, 15, 17, 20, 22, 24, 26, 28 }, -- how sharp each piece of the back and tail can turn against the one before
 	sway = 7, idle = 2.4, breath = { 0.16, 0.07 },
 	stance = 0.56, stride = { 5.5, 0.5 }, stroke = { 7, 0.55 },
@@ -24,9 +28,14 @@ local LochNess = {
 	Poses = {
 		Still = { rooted = true, Neck = { 4.6, 9.4, 3.4 }, Head = { -8, 74, 0 }, Jaw = { 0.05 } }, -- in the roll: its head from the side, or it is only a post
 		Loom = { Neck = { 5.8, 9.2, 0 }, Head = { -7, 0, 9 }, Jaw = { 0.45 } },
-		Tower = { rooted = true, Shift = { 0, 4.6, 0 }, Chest = { 26, 0, 0 }, Neck = { 6.6, 17.4, 0.6 }, Head = { -34, 0, 9 }, Jaw = { 0.75 }, Fins = { -0.3, 0 } }, -- right over somebody, as high as it gets
+		Tower = { rooted = true, Shift = { 0, 4.6, 0 }, Chest = { 26, 0, 0 }, Neck = { 7.6, 16, 0.6 }, Head = { -34, 0, 9 }, Jaw = { 0.75 }, Fins = { -0.3, 0 } }, -- right over somebody, as high as it gets
 		Lunge = { Neck = { 10.6, 5.6, 0 }, Head = { 0, 0, -8 }, Jaw = { 1.15 }, Fins = { -0.8, 0 } },
 		Low = { Neck = { 10.4, 2.2, 0 }, Head = { 6, 0, 0 }, Jaw = { 0.05 } }, -- the neck lies flat, as when it slides through a window
+		Watch = { rooted = true, fixed = true, Shift = { 0, 4.6, 0 }, Chest = { 26, 0, 0 }, Neck = { 6.4, 16.4, 0.4 }, Head = { -12, 46, 4 }, Jaw = { 0.04 } }, -- it stands in the water and listens: the opening film
+		After = { rooted = true, fixed = true, Shift = { 0, 4.6, 0 }, Chest = { 26, 0, 0 }, Neck = { 5.6, 16.2, 3.4 }, Head = { -16, -66, 0 }, Jaw = { 0.3 } }, -- looks after somebody who runs away to its right
+		Back = { rooted = true, fixed = true, over = true, Shift = { 0, 4.6, 0 }, Chest = { 26, 0, 0 }, Neck = { 6, 13.8, -4 }, Head = { -10, 46, -8 }, Jaw = { 0.12 } }, -- and then turns to whoever is left on its left side
+		Take = { rooted = true, fixed = true, over = true, Shift = { 0, 4.6, 0 }, Chest = { 16, 0, 0 }, Neck = { 10.4, 14.2, -7.2 }, Head = { 0, 44, -10 }, Jaw = { 1.15 } }, -- and takes them
+		Skim = { dive = 3, Neck = { 11.4, 1.4, 0 }, Head = { 4, 0, 0 }, Jaw = { 0 } }, -- only its back breaks the water: the opening film
 		Under = { dive = 3.6, Neck = { 11.4, 1.4, 0 }, Head = { 4, 0, 0 }, Jaw = { 0 } }, -- its ability: all of it is under water. On land it only keeps its neck down
 	},
 	Acts = {

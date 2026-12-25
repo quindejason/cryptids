@@ -130,6 +130,10 @@ local Library = {
 	Drip = { { 94002748509654, 1.00, 0.00 } },
 	Gulp = { { 74936413050038, 1.00, 0.04, 0.06 } },
 	Lapping = { { 108776515791781, 1.00, 0.00 } }, -- small water under planks. A loop
+	-- the steamer: art/source/lochside/sounds.py
+	Paddles = { { 76943371000487, 1.00, 0.00 } }, -- a loop
+	ShipHorn = { { 117780973636493, 1.00, 11.00, 0.05, 6.5 } },
+	ShipHornFar = { { 117780973636493, 1.00, 0.00, 0.30, 10.6 } },
 	LochNessAttack = { { 137736731251481, 1.00, 0.00, 0.46 } }, -- air, neck, jaws
 	LochNessIdle = { { 108482378860915, 1.00, 0.30 } }, -- it comes up and blows, as a seal does
 	LochNessRoar = { { 102663113197092, 1.00, 0.05 } }, -- it has no roar. It hisses
@@ -196,7 +200,7 @@ local function told(film, id, lines)
 end
 told("Wendigo", 106592702842859, { "Stopped", "Some", "None", "Call", "Listen", "Dig", "Rope", "Voice" })
 told("ElSilbon", 139874264380452, { "Midnight", "Heard", "Loud", "Faint", "Behind", "Bone", "Find", "Bury" })
-told("LochNess", 121216209945276, { "Paper", "Step", "Last", "Close", "Three", "Window", "Bridge", "Drip" })
+told("LochNess", 137155510386437, { "Bridge", "Mist", "Shore", "Lamps", "Else", "Water", "Land", "Horn" })
 told("Krampus", 72582220052610, { "Village", "Same", "Seven", "Bells", "Stop", "Count", "Gifts", "Door", "Midnight", "Room" })
 people("Call", { "Here", "Where", "Help", "Run", "Wait", "Found", "Behind", "Way", "Anybody", "Dig", "Rope", "Train" }, {
 	WomanA = 103910933094456, WomanB = 75443500251733, WomanC = 99306498476889,
