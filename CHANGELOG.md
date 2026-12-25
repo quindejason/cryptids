@@ -400,3 +400,16 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Backups:** `ServerStorage.Backup_2026-12-25_Neck` (old `Serpent`, moves, film) and `Backup_2026-12-25_Steamer` (old builder, `Kit`, `Combat`, `Config`, `Start`, scenario).
 
 **Tested in play, on one PC, with three bots:** the film four times. A round with a monster that stood still, and a round as the monster in first person: two hits, a kill, blinded by the searchlight three times on the pier. The survivors won both. No script errors. **Untested:** a real player as the monster for a whole round, more than three survivors, the higher chimney blocks in a round, phones.
+
+### 2026-12-25 15:15 ET | bradyf81's Claude
+**Bigfoot, new from the ground up: body, moves, kill, map, sounds, first-person view, opening film.** In the place and in the repo. Nothing was published. Brady has a clip of the film, no verdict yet.
+- **Body and moves:** a living gorilla's face from Brady's sheet, 9 studs, uploaded as 133220259915052. `Cinema/Moves/Bigfoot`, `Cinema/Views/Bigfoot` (his own two arms). The kill: lifted, roared at, slammed into the ground, then he beats his chest.
+- **Map:** `workspace.Maps.Bigfoot` is now Widow Fork at (18000, 0, 0), 3,588 parts, 97 hiding places, built by `CinemaBuilders/Bigfoot`. Every name that `Scenarios/Bigfoot` uses is still there. Two kits: 140486883758764 and 128224142561576.
+- **Film:** `Cinema/Films/Bigfoot`, four takes, 67.6 s, "Widow Fork, USA, 1958". New looks and props in `Cinema/People`.
+- **Sounds:** 11 of our own and nine narrator lines in `Shared/Audio`.
+- **Small additions in shared files:** `Client/Score` (`Hush`: crickets fade from 95 studs and stop at 55, only for survivors, only with Bigfoot), `Client/Effects` (sounds of the slam and the kill), `Client/Steps`, `Client/Glint`, `Client/Night`, `Client/Motion`, `Cinema/Roll` (he beats his chest), `Shared/Config` (his place, film and call).
+- **`Client/Eyes`, for all monsters:** when you are dead and start to watch somebody, the camera starts level behind them. It used to keep the angle of your last look, which was up at the sky.
+- **Backups:** `ServerStorage.Backup_2026-12-25_Bigfoot` (old body, map and rows), `Backup_2026-12-25_BigfootSounds`, `Backup_2026-12-25_Eyes`.
+- **Docs:** `plan/other-four/` is new, `method/builds/bigfoot.md`, `art/source/bigfoot/README.md` with the prompts for his sounds.
+
+**Tested in play, on one PC:** the film seven times, a round as him with a kill, two rounds against him to the case file. No script errors. **Untested:** the watching camera after its change, the scenario won on the new map, every door with a player, the sounds by ear, phones, several real players.

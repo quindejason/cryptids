@@ -16,7 +16,7 @@ local Ground = {
 local Weight = {
 	Chupacabra = { "StepClaw", 0.42, 80, 1.15, 0 },
 	Mothman = { "StepClaw", 0.3, 65, 0.78, 0 },
-	Bigfoot = { "StepHeavy", 0.8, 135, 0.9, 0.16 },
+	Bigfoot = { "StepBare", 0.8, 110, 1, 0.13 }, -- bare feet, sixteen inches long
 	Yeti = { "StepHeavy", 0.8, 135, 0.78, 0.18 },
 	ElSilbon = { "StepDirt", 0.28, 40, 0.8, 0, silent = true }, -- nobody hears him walk. His whistle is all they get (Client/Score)
 	Wendigo = { "StepSnow", 0.5, 60, 0.72, 0 }, -- light for its size, and slow: it is starving

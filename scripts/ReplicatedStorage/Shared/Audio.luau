@@ -13,9 +13,6 @@ local Library = {
 	StepSnow = { { 9119310905, 5.36, 0.00 }, { 9119310356, 4.08, 0.00 }, { 9119310917, 2.17, 0.00 }, { 9119310649, 6.65, 0.00 }, { 9119310338, 4.97, 0.00 }, { 9119310368, 5.66, 0.00 } },
 	StepWood = { { 9114523345, 4.44, 0.00 }, { 9114523358, 3.66, 0.00 }, { 9114523629, 3.55, 0.00 }, { 9114523161, 3.07, 0.00 }, { 9114523351, 4.78, 0.00 } },
 	-- Voices
-	BigfootAttack = { { 9114628818, 1.52, 0.00, 1.35 }, { 9114628620, 1.13, 0.01, 0.27 }, { 9114630281, 1.28, 0.02, 0.25 } },
-	BigfootIdle = { { 9113984056, 6.34, 0.19, 2.72 }, { 9113984054, 7.19, 0.16, 2.89 }, { 9113983944, 6.31, 0.43, 2.58 } },
-	BigfootRoar = { { 9113987603, 1.16, 0.56, 1.65 }, { 9113971594, 0.79, 0.24, 2.20 } },
 	ChupacabraAttack = { { 9113989720, 1.37, 0.01, 0.74 } },
 	ChupacabraIdle = { { 9125475729, 6.54, 0.01, 0.58 }, { 9125476001, 6.32, 0.26, 0.35 }, { 9125475724, 6.77, 0.01, 1.72 }, { 9125476000, 3.24, 0.23, 0.35 } },
 	ChupacabraRoar = { { 9113985604, 2.04, 0.01, 1.01 }, { 9113985598, 2.59, 0.05, 1.61 }, { 9113985596, 3.13, 0.02, 0.96 } },
@@ -110,6 +107,18 @@ local Library = {
 	IceSlam = { { 114467550194601, 1.00, 0.00 } }, -- antlers driven into the ground
 	IceOver = { { 118132384356212, 1.00, 0.00 } }, -- frost that runs over a window
 	WendigoRoar = { { 92743549824135, 1.00, 0.15 } }, -- its own voice
+	-- Bigfoot and his forest. Made by us (art/source/bigfoot/sounds.py): two recordings, every sound in its own place
+	BarrelIn = { { 110561349755454, 1.00, 4.20, 0.30, 6.90 } }, -- a drum through a door, and what it rolls into
+	BigfootAttack = { { 132867405836837, 1.00, 38.00, 0.38, 1.24 } },
+	BigfootBeat = { { 132867405836837, 1.00, 39.30, 0.26, 2.94 } }, -- his fists on his chest, ten times: 0.26 s and then every 0.115 s
+	BigfootHowl = { { 132867405836837, 1.00, 15.00, 3.00, 12.30 } }, -- far away, over the whole valley
+	BigfootIdle = { { 132867405836837, 1.00, 28.00, 0.60, 2.95 }, { 132867405836837, 1.00, 31.20, 0.60, 3.40 }, { 132867405836837, 1.00, 34.80, 0.60, 3.00 } },
+	BigfootRoar = { { 132867405836837, 1.00, 0.00, 1.00, 4.94 }, { 132867405836837, 1.00, 5.00, 1.00, 5.16 }, { 132867405836837, 1.00, 10.40, 1.00, 4.37 } },
+	EngineDies = { { 110561349755454, 1.00, 18.60, 1.00, 10.80 } }, -- it catches, runs for seven seconds, and coughs out
+	GroundSlam = { { 110561349755454, 1.00, 32.40, 0.06, 4.00 } },
+	RoofRock = { { 110561349755454, 1.00, 11.20, 0.05, 1.24 }, { 110561349755454, 1.00, 12.50, 0.05, 1.20 }, { 110561349755454, 1.00, 13.80, 0.05, 1.30 }, { 110561349755454, 1.00, 15.20, 0.05, 3.20 } },
+	StepBare = { { 110561349755454, 1.00, 29.60, 0.05, 0.62 }, { 110561349755454, 1.00, 30.30, 0.05, 0.62 }, { 110561349755454, 1.00, 31.00, 0.05, 0.62 }, { 110561349755454, 1.00, 31.70, 0.05, 0.62 } }, -- a very big bare foot
+	TreeKnocks = { { 110561349755454, 1.00, 0.00, 0.05, 3.98 } }, -- three, a long way apart. Nobody knows who answers
 	-- Krampus and his village. Made by us (art/source/krampus/sounds.py)
 	BellsStep = { { 138170842081935, 1.00, 0.00 }, { 75841175380498, 1.25, 0.00 } }, -- one step of his
 	BellsStop = { { 133396530162698, 1.00, 0.00 } }, -- he comes closer, and at 4.4 s there is nothing
@@ -201,6 +210,7 @@ end
 told("Wendigo", 106592702842859, { "Stopped", "Some", "None", "Call", "Listen", "Dig", "Rope", "Voice" })
 told("ElSilbon", 139874264380452, { "Midnight", "Heard", "Loud", "Faint", "Behind", "Bone", "Find", "Bury" })
 told("LochNess", 137155510386437, { "Bridge", "Mist", "Shore", "Lamps", "Else", "Water", "Land", "Horn" })
+told("Bigfoot", 127751950723572, { "August", "Barefoot", "Rocks", "Barrel", "Road", "Fuel", "Dig", "Engine", "Crickets" })
 told("Krampus", 72582220052610, { "Village", "Same", "Seven", "Bells", "Stop", "Count", "Gifts", "Door", "Midnight", "Room" })
 people("Call", { "Here", "Where", "Help", "Run", "Wait", "Found", "Behind", "Way", "Anybody", "Dig", "Rope", "Train" }, {
 	WomanA = 103910933094456, WomanB = 75443500251733, WomanC = 99306498476889,

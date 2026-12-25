@@ -31,7 +31,7 @@ local Far = {
 	Lobby = { { "HouseCreak", 8, 20, 14, 34, 0.3 }, { "EerieWind", 18, 40, 20, 40, 0.35 }, { "Whisper", 45, 100, 10, 22, 0.14 }, { "MetalRumble", 60, 120, 30, 40, 0.12 } },
 	Chupacabra = { { "Coyote", 20, 48, 90, 160, 1 }, { "Owl", 24, 60, 50, 110, 0.55 }, { "HouseCreak", 18, 40, 22, 50, 0.45 }, { "EerieWind", 22, 50, 30, 70, 0.7 }, { "MetalRumble", 70, 140, 90, 150, 0.5 } },
 	Mothman = { { "Owl", 24, 60, 50, 110, 0.55 }, { "Raven", 30, 70, 40, 90, 0.6 }, { "MetalGroan", 24, 55, 80, 150, 0.8 }, { "HouseCreak", 18, 42, 22, 50, 0.45 }, { "MetalRumble", 60, 130, 90, 150, 0.6 } },
-	Bigfoot = { { "Owl", 20, 50, 50, 120, 0.6 }, { "Wolf", 35, 80, 120, 180, 0.9 }, { "Knock", 30, 70, 80, 140, 1.5, 3 }, { "Twig", 16, 40, 28, 60, 0.6 }, { "Rustle", 18, 44, 26, 55, 0.6 } },
+	Bigfoot = { { "Owl", 20, 50, 50, 120, 0.6 }, { "Wolf", 35, 80, 120, 180, 0.9 }, { "TreeKnocks", 40, 90, 90, 150, 1.3 }, { "BigfootHowl", 110, 220, 150, 190, 0.8 }, { "Twig", 16, 40, 28, 60, 0.6 }, { "Rustle", 18, 44, 26, 55, 0.6 } },
 	Yeti = { { "EerieWind", 9, 22, 24, 70, 1 }, { "IceCrack", 20, 46, 30, 90, 0.7 }, { "Avalanche", 60, 130, 150, 190, 0.9 }, { "MetalRumble", 45, 100, 70, 140, 0.6 }, { "HouseCreak", 26, 60, 24, 50, 0.4 } },
 	ElSilbon = { { "Owl", 24, 60, 50, 110, 0.55 }, { "Rustle", 18, 44, 26, 55, 0.5 }, { "HouseCreak", 18, 42, 22, 50, 0.45 }, { "EerieWind", 26, 60, 30, 70, 0.6 } },
 	Wendigo = { { "EerieWind", 14, 34, 24, 60, 0.8 }, { "Wolf", 60, 130, 130, 190, 0.6 }, { "HouseCreak", 20, 46, 24, 50, 0.5 }, { "IceCrack", 26, 60, 40, 90, 0.5 } }, -- nobody but the wind is out in this
@@ -47,7 +47,8 @@ local Behind = {
 	LochNess = { "Drip", "Rustle", "Drip", "HouseCreak" }, -- never its breath
 }
 
-local Heard = { ElSilbon = 0, Wendigo = 45, Krampus = 60, LochNess = 60 } -- from how far you hear it breathe. The others: 90
+local Heard = { ElSilbon = 0, Wendigo = 45, Krampus = 60, LochNess = 60, Bigfoot = 45 } -- from how far you hear it breathe. The others: 90
+local Hush = { Bigfoot = true } -- near him the crickets stop: quieter from 95 studs, silent at 55. His film says so
 local place, nextAt, behindAt = nil, {}, 0
 local function far(where, eye)
 	if place ~= where then
@@ -99,12 +100,15 @@ local function danger()
 	return best, who, me
 end
 
+local hushed = 0 -- 0 to 1: the crickets have stopped, because something big walks through the grass
 local function tension(eye)
 	local d, other, me = danger()
 	if not d then
+		hushed = 0
 		return
 	end
 	local survivor = me:GetAttribute("Role") == "Survivor"
+	hushed = survivor and Hush[State:GetAttribute("Cryptid")] and math.clamp((95 - d) / 40, 0, 1) or 0
 	local now = os.clock()
 	if now > checkAt then
 		checkAt = now + 0.2
@@ -363,6 +367,9 @@ function Score.step(dt)
 		elseif where == "Wendigo" and name == "Wind" then
 			volume *= 0.35 + 0.85 * gust
 		end
+		if name == "Insects" then
+			volume *= 1 - hushed
+		end
 		Sounds.loop(name, volume * (phase == "Pick" and 0.25 or 1), { story = Music[name], rate = phase == "Pick" and 5 or 0.9, speed = name == "Wind" and (storm and 1.25 or where == "Wendigo" and 0.9 + 0.3 * gust) or 1 })
 	end
 	far(where, eye)
@@ -381,6 +388,7 @@ function Score.step(dt)
 			Sounds.muffle = 0.8
 		end
 	elseif phase == "Results" then
+		hushed = 0
 		Sounds.loop("Presence", 0.5, { story = true, rate = 1.5 })
 	end
 end

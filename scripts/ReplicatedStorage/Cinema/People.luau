@@ -44,6 +44,15 @@ People.Looks.Mother = { skin = 4, wear = { { 120133353046905, T.Hair }, { 924077
 -- The newspaper people at the loch, 1934: trench coats and grey felt hats
 People.Looks.Reporter = { color = rgb(196, 148, 114), legs = rgb(44, 42, 44), wear = { { 14012017490, T.Hat }, { 76488224214653, T.Neck }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Pants = rgb(50, 48, 50), Neck = rgb(92, 34, 30) }, dye = { Shirt = rgb(200, 194, 180), Jacket = rgb(140, 118, 88) } }
 People.Looks.Editor = { skin = 4, legs = rgb(36, 34, 38), wear = { { 120133353046905, T.Hair }, { 9240776381, T.DressSkirt, true }, { 9240752338, T.Shirt, true }, { 8648380153, T.Jacket, true } }, dye = { DressSkirt = rgb(52, 50, 60), Shirt = rgb(196, 188, 176), Jacket = rgb(92, 104, 116) } }
+-- The loggers of Widow Fork, 1958: tin hats, flannel and denim
+do
+	local TIN, PANTS, RED, PLAID, BLUE, DENIM = 14449295729, 115116498363723, 14179801044, 77766329732197, 14179863455, 105923061228851
+	local L = People.Looks
+	L.Faller = { skin = 4, wear = { { TIN, T.Hat }, { PANTS, T.Pants, true }, { RED, T.Shirt, true } }, plain = { Hat = rgb(150, 152, 150), Pants = rgb(52, 58, 74) } }
+	L.Choker = { skin = 2, wear = { { TIN, T.Hat }, { BLUE, T.Shirt, true }, { DENIM, T.Pants, true }, { 13631062181, T.Face } }, plain = { Hat = rgb(150, 110, 50) } }
+	L.Bucker = { skin = 3, tall = 0.96, wear = { { TIN, T.Hat }, { PANTS, T.Pants, true }, { PLAID, T.Shirt, true } }, plain = { Hat = rgb(166, 160, 146), Pants = rgb(70, 60, 48) } }
+	L.Whistle = { skin = 1, tall = 0.94, body = 0.5, wear = { { 94099636613860, T.Hair }, { RED, T.Shirt, true }, { DENIM, T.Pants, true } } }
+end
 -- The passengers of the train in the snow, 1913: dressed for the cold, and each in one colour you can find in a storm.
 -- Who they are and how they sound: Shared/Voices. As whole avatars for the game: CinemaBuilders/Passengers.
 do
@@ -564,6 +573,21 @@ People.Props = {
 	Drop = function(m) -- of water, on its way down
 		local d = piece(m, V3(0.1, 0.24, 0.1), CF(), rgb(196, 214, 226), M.Glass, { Transparency = 0.25, Reflectance = 0.25, CastShadow = false })
 		Instance.new("SpecialMesh", d).MeshType = Enum.MeshType.Sphere
+	end,
+	Dust = function(m) -- what comes down from old boards. It falls by itself: call Emit on its emitter in a cue
+		local p = piece(m, V3(4, 0.2, 4), CF(), rgb(90, 78, 64), M.Wood, { Transparency = 1, CastShadow = false })
+		local e = Instance.new("ParticleEmitter")
+		e.Texture, e.Color, e.LightInfluence, e.Rate = "rbxasset://textures/particles/smoke_main.dds", ColorSequence.new(rgb(150, 132, 108)), 1, 0
+		e.Lifetime, e.Speed, e.SpreadAngle, e.Drag = NumberRange.new(1.2, 2.6), NumberRange.new(2, 7), Vector2.new(24, 24), 1.4
+		e.Size, e.Transparency = NumberSequence.new(0.5, 2.2), NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.62), NumberSequenceKeypoint.new(1, 1) })
+		e.Acceleration, e.EmissionDirection, e.RotSpeed, e.Parent = V3(0, -5, 0), Enum.NormalId.Bottom, NumberRange.new(-40, 40), p
+	end,
+	Sparks = function(m) -- wire on iron
+		local p = piece(m, V3(0.2, 0.2, 0.2), CF(), rgb(90, 78, 64), M.Metal, { Transparency = 1, CastShadow = false })
+		local e = Instance.new("ParticleEmitter")
+		e.Texture, e.Color, e.LightInfluence, e.LightEmission, e.Rate = "rbxasset://textures/particles/sparkles_main.dds", ColorSequence.new(rgb(255, 206, 130)), 0, 1, 0
+		e.Lifetime, e.Speed, e.SpreadAngle = NumberRange.new(0.3, 0.8), NumberRange.new(5, 13), Vector2.new(70, 70)
+		e.Size, e.Acceleration, e.EmissionDirection, e.Parent = NumberSequence.new(0.22, 0.04), V3(0, -30, 0), Enum.NormalId.Front, p
 	end,
 	Bone = function(m) -- a long one, along X, with the rings that say which note it is
 		local c = rgb(150, 132, 98)

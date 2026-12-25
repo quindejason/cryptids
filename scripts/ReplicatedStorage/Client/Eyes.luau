@@ -204,6 +204,11 @@ function Eyes.step(dt)
 				Eyes.watching = target
 				if camera.CameraSubject ~= their then
 					camera.CameraSubject = their
+					local theirs = target.PrimaryPart
+					if theirs then -- a kill ends with your eyes on the sky: start behind them, a little above
+						local ahead = theirs.CFrame.LookVector
+						camera.CFrame = CFrame.lookAlong(theirs.Position - ahead * 10 + Vector3.new(0, 4, 0), ahead + Vector3.new(0, -0.22, 0))
+					end
 				end
 			end
 		end

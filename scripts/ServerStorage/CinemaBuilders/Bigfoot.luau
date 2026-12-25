@@ -8,6 +8,7 @@
        CableBoxes       three boxes on poles.  RadioSet  the radio in the office
        Landslide        what lies on the road. Every child is one piece; when it goes, the pieces that are left stay where they are
      More, for whoever builds on it (nothing here does anything yet):
+       EmptyCan         a fuel can beside the loader, for looks
        Lure1..6         things that make a noise when somebody uses them. Kind = Iron (the cook's triangle), Whistle, Horn, Saw, Gramophone, Alarm
        Drum1..10, Tyre1..2   what he can pick up and throw. Each one is whole: its pivot is on the ground under its middle
        Knock1..8        trees he can knock on.  Print1..n  his footprints.  Den  where he sleeps.  WayOut  the end of the road
@@ -242,6 +243,15 @@ return function(centre)
 		local s = V3(wide / 7, tall / 10.4, 1)
 		local function lay()
 			has(piece, hinge, s)
+			if piece == "Door" then -- the paint of the Loch Ness doors looks like green tiles from further away: plain painted boards here
+				for _, d in b.into:GetDescendants() do
+					local skin = d.Name == "LochDoor" and d:FindFirstChildOfClass("SurfaceAppearance")
+					if skin then
+						skin:Destroy()
+						d.TextureID, d.Material, d.Color = "", M.Wood, rgb(52, 70, 54)
+					end
+				end
+			end
 			b:block(V3(wide - 0.1, tall, 0.5), hinge * CF(-wide / 2, tall / 2, 0))
 		end
 		if not name then
@@ -430,7 +440,7 @@ return function(centre)
 		bunk(cf * CF(0, 0.1, -7.2) * deg(0, -90))
 		locker(cf * CF(8.4, 0.1, -7.4) * deg(0, 180), 0.2)
 		locker(cf * CF(-8.4, 0.1, -7.4) * deg(0, 180))
-		set("Pegs", cf * CF(-6.4, 0.2, 9.3) * CF(0, 0, 0))
+		set("Pegs", cf * CF(-7.9, 0.2, 9.3) * CF(0, 0, 0))
 		has("Boots", cf * CF(-6.8, 0.1, 8.4))
 		lantern(cf * CF(12.4, 7.4, -8.2), 16, 0.8)
 	end)
@@ -562,6 +572,17 @@ return function(centre)
 			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.8), NumberSequenceKeypoint.new(1, 6) }), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.4), NumberSequenceKeypoint.new(1, 1) }), SpreadAngle = Vector2.new(9, 9), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-30, 30),
 		}, pipe)
 		hide("Loader", cf * CF(0, 0.1, 0) * deg(0, 180), V3(5, 1.7, 12), 12, true)
+		local can = game:GetService("ServerStorage").ArtKit.ItemFuel:Clone() -- an empty one, that shows what is missing. The film borrows it
+		can.Name = "EmptyCan"
+		can:ScaleTo(can:GetScale() * 2 / can:GetExtentsSize().Y)
+		for _, d in can:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch = true, false, false, false
+			end
+		end
+		can.WorldPivot = CFrame.new(can:GetBoundingBox().Position - V3(0, 1, 0))
+		can:PivotTo(b:cf(200.4, ROAD, 126.4, 30))
+		can.Parent = b.props
 	end)
 	do
 		local slide = K.put("Folder", { Name = "Landslide" }, b.props)
@@ -710,6 +731,11 @@ return function(centre)
 	local trunks = {}
 	local function redwood(name, x, z, s, r)
 		local cf = b:at(x, z, b:r(0, 360), -0.8)
+		local here, low = b:y(x, z), 0
+		for a = 0, 315, 45 do -- on a slope it goes down until no side of its foot hangs in the air
+			low = math.min(low, b:y(x + r * s * 1.25 * math.cos(math.rad(a)), z + r * s * 1.25 * math.sin(math.rad(a))) - here)
+		end
+		cf += V3(0, math.max(low, -8), 0)
 		has(name, cf, s)
 		b:block(V3(r * 1.7, 44, r * 1.7) * s, cf * CF(0, 20, 0))
 		b:block(V3(r * 1.7, 44, r * 1.7) * s, cf * CF(0, 20, 0) * deg(0, 45))

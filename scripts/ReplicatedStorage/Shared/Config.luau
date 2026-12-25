@@ -116,7 +116,8 @@ Config.Cryptids = {
 		Case = "A landslide has cut the camp off from the world.",
 		Win = "The road opened at dawn. Nobody ever went back for the tools.",
 		Lose = "The road crew found the camp empty in the spring.",
-		Film = 0, -- no film yet: only the title is shown
+		Film = 67.6, -- Cinema/Films/Bigfoot
+		Call = "BigfootBeat", -- what you hear when the roll lands on it. Without it: its roar
 	},
 	Yeti = {
 		Name = "Yeti",

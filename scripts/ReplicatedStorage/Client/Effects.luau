@@ -68,7 +68,7 @@ end
 local Blows = {
 	Chupacabra = { { 0.29, "BodyFall", 0.9, 1.1 }, { 0.83, "Flesh", 1, 1.05 }, { 1.31, "Flesh", 0.8, 1.2 }, { 1.54, "Flesh", 0.8, 0.95 }, { 1.8, "Bones", 0.9, 1.1 } },
 	Mothman = { { 0.33, "Flap", 1.2, 0.6 }, { 0.8, "Flap", 0.9, 0.5 }, { 1.78, "Bones", 1.2, 0.95 }, { 1.84, "Flesh", 0.8, 0.8 } },
-	Bigfoot = { { 0.2, "BodyFall", 0.6, 1.3 }, { 2.1, "BigHit", 1.1, 0.8 }, { 2.11, "Bones", 1.2, 0.9 }, { 2.14, "BodyFall", 1.2, 0.72 } }, -- lifted up to his face, roared at, and slammed down
+	Bigfoot = { { 0.2, "BodyFall", 0.6, 1.3 }, { 2.1, "GroundSlam", 1.3, 1 }, { 2.11, "Bones", 1.2, 0.9 }, { 2.14, "BodyFall", 1.2, 0.72 } }, -- lifted up to his face, roared at, and slammed down
 	Yeti = { { 0.27, "BodyFall", 0.6, 1.2 }, { 1.78, "Flesh", 1.2, 0.8 }, { 1.8, "Bones", 1, 0.9 } },
 	ElSilbon = { { 0.28, "BodyFall", 0.5, 1.4 }, { 1.86, "Bones", 1.2, 0.85 } }, -- and one more bone in the sack
 	Wendigo = { { 0.13, "BodyFall", 0.6, 1.35 }, { 0.42, "BodyFall", 0.9, 0.95 }, { 0.72, "IceSlam", 1.5, 1 }, { 0.78, "IceOver", 1, 1.25 }, { 1.2, "WendigoScream", 1.6, 1 } },
@@ -154,7 +154,7 @@ function On.KillStart(monster, victim)
 		elseif voice("") == "Wendigo" then -- its scream comes last
 			task.delay(0.68, iceUp, monster, victim)
 		elseif voice("") == "Bigfoot" then -- a breath in your face, then the roar
-			task.delay(0.94, Sounds.at, "BigfootRoar", rootOf(monster), 1.7, 240)
+			task.delay(0.94, Sounds.hit, "BigfootRoar", 1.7, { at = rootOf(monster), range = 240, lead = 0.3 })
 			task.delay(1, shakeFrom, rootOf(monster).Position, 60, 0.9)
 			task.delay(2.08, slamDown, monster, victim)
 		else
@@ -190,7 +190,10 @@ function On.Killed(victim, name)
 		task.delay(0.35, Sounds.at, "BodyFall", at, 0.8, 90)
 		task.delay(0.8, function()
 			local monster = View.cryptid()
-			if rootOf(monster) and voice("") ~= "Wendigo" then -- that one has already screamed
+			if rootOf(monster) and voice("") == "Bigfoot" then -- he has roared too. He beats his chest
+				Bodies.play(monster, "Beat")
+				Sounds.at("BigfootBeat", rootOf(monster), 1.2, 200)
+			elseif rootOf(monster) and voice("") ~= "Wendigo" then -- that one has already screamed
 				Bodies.play(monster, "Roar")
 				task.wait(0.4)
 				Sounds.at(voice("Roar"), rootOf(monster), 1, 260, 0.92)
@@ -255,7 +258,7 @@ end
 
 function On.Slam(position)
 	shakeFrom(position, 130, 1.4)
-	Sounds.at("BigHit", position, 1.1, 260, 0.8)
+	Sounds.at("GroundSlam", position, 1.4, 260)
 	Sounds.at("Boom", position, 1, 320, 0.7)
 	Sounds.at("RockFall", position, 0.7, 110)
 	-- a low wall of dust runs out over the ground, as far as it slows people

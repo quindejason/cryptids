@@ -13,7 +13,7 @@ local Reel = require(script.Parent:WaitForChild("Reel"))
 local State, Config = View.State, View.Config
 
 local CASES = 8 -- how many there will be; the ones that aren't built yet are sealed bays
-local Call = { ElSilbon = "Whistle", Wendigo = "Call" } -- the rest roar
+local Call = { ElSilbon = "Whistle", Wendigo = "Call", Bigfoot = "Beat" } -- the rest roar
 local Small = { LochNess = 0.72 } -- 36 studs are too long for a bay
 local Coil = { LochNess = 30 } -- and its tail lies around it, this many degrees a joint
 local Roll = { Cut = Reel.Cut, PickedAt = 2.2 }

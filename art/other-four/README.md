@@ -8,3 +8,5 @@
 | `yeti-sheet.png` | Front, side, back | A living ape: rust-red fur under frost and icicles, dark face, long tusks. No skull, no open ribs. |
 | `mothman-sheet.png` | Front, side, back, and wings open | Head sunk into the fur collar, two round red eyes, thin dark limbs, wings with four eye-spots and ragged pale edges |
 | `chupacabra-sheet.png` | Front, side, back | Olive-grey hide, bat ears, long curved spines, open jaw with fangs, legs that bend like a dog's |
+
+**Built after them:** `bigfoot-in-the-game.jpg`, `bigfoot-film.jpg` (four pictures out of his opening film), `bigfoot-map.jpg` (Widow Fork), all of 25 Dec 2026.
