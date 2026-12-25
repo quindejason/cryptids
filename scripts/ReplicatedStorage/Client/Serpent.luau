@@ -136,6 +136,7 @@ function Serpent.new(char, id)
 	self.params.FilterType = Enum.RaycastFilterType.Exclude
 	self.params.FilterDescendantsInstances = { char }
 	self.params.RespectCanCollide = true
+	self.params.IgnoreWater = true -- the ground is the bed of the loch. Without this it crawls over the water as if that were land
 	self.wetParams = RaycastParams.new()
 	self.wetParams.FilterType, self.wetParams.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
 	self.time, self.killT = math.random() * 10, nil
@@ -482,7 +483,7 @@ function Serpent:update(dt)
 	local from = D.Chest * at.Neck1 -- in the space of the root part, like everything in D
 	local fromWorld = cf * from
 	local calm = centre - dir * self.line[1].Z + V3(0, mix(G[1] + self.tall + self.line[1].Y, top + spec.float * size, wet), 0) -- where the neck starts when nothing shakes it
-	local floor = mix(G[1], top - 0.9 * size, wet)
+	local floor = mix(G[1], top + (spec.float - 0.65) * size, wet)
 	local s1, s2, s3 = spec.still, spec.walk, spec.charge
 	local ahead = mix(mix(s1[1], s2[1], mv), s3[1], run)
 	local high = mix(mix(s1[2], s2[2], mv), s3[2], run)

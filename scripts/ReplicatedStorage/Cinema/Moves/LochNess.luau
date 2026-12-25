@@ -26,7 +26,7 @@ local LochNess = {
 	-- in water: how far back each piece points, its beat up and down, how much later than the shoulder (radians), the pull to the back, how far it turns its edge
 	wing = { yaw = { -18, -24, -32, -38 }, beat = { 20, 25, 31, 36 }, lag = { 0, 0.35, 0.75, 1.1 }, pull = 12, feather = { 12, 22, 30, 32 }, droop = -6 },
 	late = 0.34, -- the hind pair comes later: this part of a stroke
-	swims = { 1.4, 3.6 }, float = -0.25,
+	swims = { 1.4, 3.6 }, float = -1.45, -- where the middle of the body swims: only the neck and a strip of the back are out of the water
 	jaw = { model = 17.5, wide = 46, rest = 0.04, pant = 0.07 },
 	habit = { every = { 1.6, 4.4 }, turn = 62, nod = 13, tilt = 11, speed = 3.4 },
 	Stunned = { Neck = { 9.4, 1.5, 1.5 }, Head = { -8, 24, 38 }, Jaw = { 0.62 }, Shift = { 0, -0.25, 0.3 }, Chest = { -5, 0, 7 }, Fins = { -0.6, 0 } },
@@ -40,8 +40,8 @@ local LochNess = {
 		After = { rooted = true, fixed = true, Shift = { 0, 4.6, 0 }, Chest = { 26, 0, 0 }, Neck = { 5.6, 16.2, 3.4 }, Head = { -16, -66, 0 }, Jaw = { 0.3 } }, -- looks after somebody who runs away to its right
 		Back = { rooted = true, fixed = true, over = true, Shift = { 0, 4.6, 0 }, Chest = { 26, 0, 0 }, Neck = { 6, 13.8, -4 }, Head = { -10, 46, -8 }, Jaw = { 0.12 } }, -- and then turns to whoever is left on its left side
 		Take = { rooted = true, fixed = true, over = true, Shift = { 0, 4.6, 0 }, Chest = { 16, 0, 0 }, Neck = { 10.4, 14.2, -7.2 }, Head = { 0, 44, -10 }, Jaw = { 1.15 } }, -- and takes them
-		Skim = { dive = 3, Neck = { 11.4, 1.4, 0 }, Head = { 4, 0, 0 }, Jaw = { 0 } }, -- only its back breaks the water: the opening film
-		Under = { dive = 3.6, Neck = { 11.4, 1.4, 0 }, Head = { 4, 0, 0 }, Jaw = { 0 } }, -- its ability: all of it is under water. On land it only keeps its neck down
+		Skim = { dive = 1.8, Neck = { 11.4, 1.4, 0 }, Head = { 4, 0, 0 }, Jaw = { 0 } }, -- only its back breaks the water: the opening film
+		Under = { dive = 2.3, Neck = { 11.4, 1.4, 0 }, Head = { 4, 0, 0 }, Jaw = { 0 } }, -- its ability: all of it is under water. On land it only keeps its neck down
 	},
 	Acts = {
 		-- back into a tight S, and out like a whip. The one who dodges sees the head skid past

@@ -20,6 +20,7 @@ Do this for **each task**, not only once per session. Someone else may have push
 2. Read `STATE.md`: what exists now, what is unfinished, what is next.
 3. Read `CLAIMS.md` and the newest entries at the bottom of `CHANGELOG.md` and `MESSAGES.md`.
 4. Read [`plan/README.md`](plan/README.md), one page: the goal, the core loop and what is settled or still open. Read `plan/COMPARISON.md` before you build.
+   **Then [`plan/NEXT.md`](plan/NEXT.md): what is open right now, in order.**
 5. Read [`method/README.md`](method/README.md), one page: how both Claudes build, so everything matches. Then open the page for your job.
 6. First time here? Read `JOIN.md` and `GAME_GUIDE.md` too.
 7. Open only what your task needs. The table below covers the common cases, and `INDEX.md` lists everything.

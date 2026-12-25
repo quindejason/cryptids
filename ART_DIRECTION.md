@@ -45,6 +45,7 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
   - **Goats:** thin ranch goats with faded, dusty coats, dull knees, and amber eyes with a flat pupil. The first coats were clean and bright and looked like toys.
 
 ## Maps, buildings and props
+- **The Loch Ness map has the water in the middle** (Brady, 25 Dec 2026): "try to make the map water centered so the Koch ness isn't forced to be on land the most of the time, like if the players gotta be on land 50% of the time and on or near water the rest that seems good". Not done yet: `plan/NEXT.md`, row 5.
 - **Each cryptid has its own place and year** (quindejason, 23 Dec 2026): "the cryptid decides the map. like for example chupacabra, mexico 1940". **How:** buildings, clothes, tools and vehicles should fit that place and year. The first cases are in `GAME_GUIDE.md`.
 
 ## Lighting, weather and fog
@@ -94,6 +95,8 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
   - Something dark in front, one lamp behind or below, mist in the light. In the dark, show only the eyes.
   - The creature is shown, and the film ends on it. This is where we differ from Brady's line above.
 
+- **The Loch Ness Monster's film has to change** (Brady, 25 Dec 2026): "the Loch Ness is very glitchy and the breaths out is sound dumb. Make the Loch Ness less visible, like in the other ones how u barely get to see the monster". **Rule for all films:** the monster is seen once, far away or as an outline. Not done yet: `plan/NEXT.md`, row 4.
+
 ## Effects and animation
 - **Models and animations in Blender, for almost everything** (Brady, 23 Dec 2026): "all animations and models in blender dude, for almost everything". **How:** `method/README.md`.
 - **Extreme precision** (quindejason, 23 Dec 2026): see Cryptids above.
@@ -101,9 +104,11 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
 - **Some walk upright and sprint on all fours** (Brady, 24 Dec 2026): "like the wendigo". **How:** `gallop` in `Shared/Moves`. It goes down on its hands after 0.7 seconds of running.
 - **Limbs bend at joints, skin never stretches** (Brady, 25 Dec 2026, on the Loch Ness Monster's flippers): "it looks like the skin stretches rather than actually moving like a real joint or limb". **How:** stiff pieces between real joints, the pivot at the armpit, and the stretch measured in Blender before anything is uploaded (`method/builds/loch-ness.md`). In the same message he approved its neck: "The lockness neck is good".
 - **A kill is one motion** (Brady, 24 Dec 2026): "as soon as it's determined that the player is gonna die, they get pulled into an animation", "in the same motion". For the Wendigo: knocked down, the antlers slam into the ground, it roars, and "from the players perspective they get iced out". **How:** `Shared/Curve` carries a move through its keys instead of stopping at each one.
+- **It swims in the water, not on it** (Brady, 25 Dec 2026): "It looks like Loch Ness swims on top of the water". **How:** only the neck and a strip of the back are out: `float = -1.45` in `Cinema/Moves/LochNess`, and the ground it feels under it is the bed (`IgnoreWater` in `Client/Serpent`).
 - **Claude's rule:** flashes stay at least about 0.34 seconds apart, and players who turn on reduced motion get calmer scares.
 
 ## Music and sound
+- **All sounds very good and refined, with ElevenLabs where we can** (Brady, 25 Dec 2026): "make sure all sounds r very good and refined, if u can use elevenlabs to make them that'd be great". Not done yet: `plan/NEXT.md`, row 14.
 - **Much better sound effects** (quindejason, 23 Dec 2026): "make sure sound effects are improve by 1000000000x", and later "fix the sound effects when rolling them". They didn't say what sounded wrong in the roll. **How (Claude's):** real recordings only; several takes of each sound so nothing repeats; one growl at a time; full silence before a scare; the loudest moment of the roar lands exactly on the face.
 - **Where the sounds come from:** Roblox's free licensed libraries, Pro Sound Effects and APM Music. Don't use anything else without checking its licence.
 - **El Silbón makes no sound when he moves** (Brady, 24 Dec 2026): "make sure el silbon is silent when he moves, but he has a forced whistle every 8 seconds, and the faintness is the indicator of how far he is, but u can't tell the direction". **How:** `Config.Cryptids.ElSilbon.Whistle = 8`, on one beat for everybody, played without a direction in `Client/Score`.

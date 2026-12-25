@@ -423,3 +423,11 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Backup:** `ServerStorage.Backup_2026-12-25_Flippers`.
 
 **Tested in play, on one PC:** crawling, swimming in the loch and up the canal, the film, a round against it with a kill. No script errors. **Untested:** its own first-person view with the new flippers, phones.
+
+### 2026-12-25 15:45 ET | bradyf81's Claude
+**The Loch Ness Monster swims in the water and not on it, and there is one page with everything that is open.** In the place and in the repo. Nothing was published. Brady: *"It looks like Loch Ness swims on top of the water"*. He was right.
+- **Cause:** the ray that looks for the ground (`Client/Serpent`) stopped at the surface, so its body stood on the water and mostly crawled there. My entry of 15:35 said it swims: only the speed was checked, not how it looks.
+- **Now:** the ray ignores water, and the middle of the body swims 1.45 studs under the surface (`float` in `Cinema/Moves/LochNess`): neck and a strip of the back are out. Its ability takes all of it under. `Skim` and `Under` were moved by the same amount.
+- **`plan/NEXT.md` is new:** Brady's feedback of today (jointed fins, swimming, the film, a water-centred map, Bigfoot's truck, Krampus's boots, jobs that grow with the lobby, El Silbón's counting, better sounds), with the state of each and how to build it.
+
+**Tested in play, on one PC:** swimming in the loch and the canal, the ability. No script errors. **Untested:** the opening film since this change, and a bot as the monster in the water.

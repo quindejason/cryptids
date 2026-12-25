@@ -5,6 +5,7 @@ Brady shared three planning files on 23 Dec 2026 ("Night Register" is their work
 | Read | When |
 |---|---|
 | This page | Always |
+| [`NEXT.md`](NEXT.md) | **First. What to do next, in order:** Brady's newest feedback, what is done, half done and not started, and how to build each open thing (25 Dec 2026) |
 | [`COMPARISON.md`](COMPARISON.md) | Before building anything: what is built, what is missing, where the plan and the built game disagree, who does what next |
 | [`ART-PROMPTS.md`](ART-PROMPTS.md) | When you need a reference image, icon or picture |
 | [`our-four/`](our-four/README.md) | Brady's four, chosen 23 Dec 2026: Wendigo, El Silbón, Krampus, Loch Ness Monster. Their maps and objectives, how hunting and killing work, and how to stop players leaving (mostly proposals) |
