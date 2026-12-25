@@ -2,14 +2,15 @@
      Four long takes, one idea in each, nothing explained twice.
        1. a logger lays his hand into a print. The camera goes up, and there are more of them, on their way into the trees
        2. inside the bunkhouse: stones on the roof, one after the other, nearer to the door. Then nothing. Then a full drum comes through the door
-       3. the road is under the hillside. You fill the loader, and far behind you somebody mends the line
-       4. the engine runs, and it is the loudest thing in the valley. It dies. The crickets sing, and then they stop
+       3. one truck stands in the yard, on blocks, its hood open. The battery goes in. The gas goes in
+       4. you drive. The engine is the loudest thing in the valley, and it dies. The crickets sing, and then they stop
      He is seen once, far away, leaning out from behind a tree. Everything else is what he does.
      Config.Cryptids.Bigfoot.Film = the four "long" together.
-     Sounds: TreeKnocks, RoofRock, BarrelIn, EngineDies (art/source/bigfoot/sounds.py), and from the library Pour, WorkSpark, Insects, BreathIn, Twig, Static.
-     Props of the map: Drum1, EmptyCan, Bunkhouse1 (its south door and its lamps), Loader, LoaderBoom, CableBox1. ]]
+     Sounds: TreeKnocks, RoofRock, BarrelIn, TruckDies (art/source/bigfoot/sounds.py), TruckRun (truck_sounds.py), and from the library Pour, Lever, Insects, Twig.
+     Props of the map: Drum1, Bunkhouse1 (its south door and its lamps), and the crew truck with its parts. Client/Truck leaves the truck alone while a film runs. ]]
 local Cinema = script.Parent.Parent
 local People = require(Cinema.People)
+local Truck = require(Cinema.Parent.Client.Truck)
 local V3, CF, rgb = Vector3.new, CFrame.new, Color3.fromRGB
 local sin, cos, rad, max, min, clamp, exp = math.sin, math.cos, math.rad, math.max, math.min, math.clamp, math.exp
 local function deg(x, y, z)
@@ -32,14 +33,11 @@ return function(f, Film)
 	People.prop(f, "Lantern")
 	People.prop(f, "Dust")
 	People.prop(f, "Splinters", "Dust")
-	People.prop(f, "Sparks")
 	People.copy(f, "Barrel", props.Drum1)
-	People.copy(f, "Can", props.EmptyCan)
 	f:beast("It", "Bigfoot")
 
 	local dust = f.cast.Dust.model:FindFirstChildWhichIsA("ParticleEmitter", true)
 	local splinters = f.cast.Splinters.model:FindFirstChildWhichIsA("ParticleEmitter", true)
-	local sparks = f.cast.Sparks.model:FindFirstChildWhichIsA("ParticleEmitter", true)
 
 	-- things of the map that the film moves, all put back when it is over
 	local bunk = scenery.Bunkhouse1
@@ -55,22 +53,47 @@ return function(f, Film)
 	if door then
 		shut = CF(f.c + HINGE) * deg(0, 84) * CF(-(f.c + HINGE)) * door.CFrame
 	end
-	local boom, boomAt = props.LoaderBoom, props.LoaderBoom:GetPivot()
-	local smoke = map:FindFirstChild("MachineSmoke", true)
-	local heads = {}
-	for _, d in scenery.Loader:GetDescendants() do
-		if d.Name == "Headlight" then
-			table.insert(heads, d)
+	-- the crew truck: where it stands, its parts, its lamps
+	local truck = props.CrewTruck
+	local home, hood = truck:GetPivot(), truck.Hood
+	local HOOD = home:ToObjectSpace(hood.CFrame)
+	local HINGE_AT, OPEN = CF(0, 6.95, -3.15), 68
+	local parts, lamps = {}, {}
+	for _, d in truck:GetDescendants() do
+		if d.Name == "Fit" then
+			local p = d:FindFirstChildWhichIsA("MeshPart", true)
+			if p then
+				parts[d:GetAttribute("Kind") .. d:GetAttribute("Order")] = { part = p, at = home:ToObjectSpace(p.CFrame), wheel = d:GetAttribute("Kind") == "Wheel" }
+			end
+		elseif d.Name == "Headlight" or d.Name == "Taillight" then
+			table.insert(lamps, d)
+		end
+	end
+	local fumes = truck.Exhaust:FindFirstChildOfClass("ParticleEmitter")
+	local function ride(cf, far, shut) -- the whole truck to a place, its wheels turned, its hood open or shut
+		f:borrow(truck, "Pivot", cf)
+		f:borrow(hood, "CFrame", cf * HINGE_AT * deg(-OPEN * shut) * HINGE_AT:Inverse() * HOOD)
+		for _, p in parts do
+			f:borrow(p.part, "CFrame", cf * p.at * (p.wheel and deg(-math.deg(far / 1.8)) or CFrame.identity))
+		end
+	end
+	local function has(missing) -- which parts are on it already
+		for name, p in parts do
+			f:borrow(p.part, "Transparency", missing[name] and 1 or 0)
 		end
 	end
 	local function headlights(k)
-		for _, h in heads do
+		for _, h in lamps do
+			local front = h.Name == "Headlight"
 			for _, l in h:GetDescendants() do
 				if l:IsA("Light") then
 					f:borrow(l, "Enabled", k > 0.02)
-					f:borrow(l, "Brightness", 2.6 * k)
+					f:borrow(l, "Brightness", (front and 9 or 1.4) * k)
+				elseif l:IsA("Beam") then
+					f:borrow(l, "Enabled", k > 0.3)
 				end
 			end
+			f:borrow(h, "Transparency", front and k == 0 and 1 or 0.1)
 			f:borrow(h, "Material", k > 0.3 and Enum.Material.Neon or Enum.Material.Glass)
 		end
 	end
@@ -89,7 +112,6 @@ return function(f, Film)
 	local LONG1 = 16
 	local PRINT = V3(-143.7, 2.75, 60.8)
 	local function find(t)
-		headlights(0)
 		local up = ramp(t, 8.4, 9.8) -- he looks where they go
 		if f.cast[you] then
 			local p = on(-146.2, 62.2) -- just close enough to touch it
@@ -131,7 +153,6 @@ return function(f, Film)
 		return CF(x, y, z) * deg(0, 24, 0) * deg(-560 * s + rock, 0, 0) * deg(0, 0, 90) * CF(0, -2, 0)
 	end
 	local function siege(t)
-		headlights(0)
 		local a = t - HIT
 		local open = a >= 0
 		for light, b in night do -- the lamps on the wall outside, the windows
@@ -173,73 +194,88 @@ return function(f, Film)
 		end
 	end
 
-	------------------------------------------------ 3. fill the loader, mend the line
+	------------------------------------------------ 3. the battery and the gas
 	local LONG3 = 14.4
-	local TANK = V3(196, 9.7, 123.6)
-	local BOX = V3(152, 7.6, 93.4)
+	local IN = 7.3 -- the battery sits
+	local MISSING = { Wheel1 = true, Headlight1 = true, Headlight2 = true } -- it still needs something
+	for i = 2, 5 do
+		MISSING["Gas can" .. i] = true
+	end
 	local function mend(t)
+		ride(home, 0, 0)
+		has(MISSING)
 		headlights(0)
-		f:borrow(boom, "Pivot", boomAt)
-		if f.cast[you] then
-			local p = on(200.6, 123.4) -- beside the tank, so that you see the can from the side
-			local pose = add(add(Stand, breath(t, 1)), { Neck = { 6 }, Waist = { 2 } })
-			People.stand(f, you, p, V3(190, 0, 122.8), pose)
-			local can = CF(198.9, 8.2, 123.1) * deg(0, 0, 62 + 3 * sin(t * 1.7)) -- tipped over towards the tank
-			f:place("Can", can.Position, can.Rotation)
-			People.reach(f, you, "Right", can.Position + V3(0.5, 0.9, -0.5), 1)
-			People.reach(f, you, "Left", can.Position + V3(0.3, 0.1, 0.5), 1)
+		local low = ramp(t, IN - 1.7, IN)
+		local battery = parts.Battery1
+		local at = (home * battery.at + V3(0, 1.5 * (1 - low) ^ 1.4, 0.7 * (1 - low))) * deg(0, 0, 4 * sin(t * 2) * (1 - low))
+		f:borrow(battery.part, "CFrame", at)
+		if f.cast[you] then -- on the running board, over the fender
+			local p = on(92, 113.7)
+			People.stand(f, you, p, V3(91.6, 0, 100), add(add(Stand, breath(t, 1)), { Waist = { -12 - 16 * low }, Neck = { -12 } }), { lift = 0.75 })
+			local box = at.Position - f.c
+			local off = ramp(t, IN + 0.5, IN + 1.2)
+			People.reach(f, you, "Right", box + V3(0.75, 0.2 + 0.5 * off, 0.2), 1)
+			People.reach(f, you, "Left", box + V3(-0.75, 0.2 + 0.5 * off, 0.2), 1)
 		end
+		local can = parts["Gas can1"]
+		local tip = 1 - ramp(t, 5.8, 7)
+		local pour = home * can.at * CF(0, 0.25 * tip, 0) * deg(0, 0, 44 * tip + 2.5 * sin(t * 1.7))
+		f:borrow(can.part, "CFrame", pour)
 		if f.cast[friend] then
-			local p = on(152.3, 96.2)
-			local pose = add(add(Stand, breath(t, 2)), { Neck = { 4 + 3 * sin(t * 1.1) } })
-			People.stand(f, friend, p, V3(152, 0, 80), pose)
-			People.reach(f, friend, "Right", BOX + V3(0.3 + 0.12 * sin(t * 5), 0.2 + 0.1 * sin(t * 7), 0.7), 1)
-			People.reach(f, friend, "Left", BOX + V3(-0.6, -0.4, 0.6), 1)
+			local p = on(97.3, 116.7)
+			People.stand(f, friend, p, V3(96.8, 0, 106), add(add(Stand, breath(t, 2)), { Neck = { -4 }, Waist = { -6 } }))
+			local c = pour.Position - f.c
+			People.reach(f, friend, "Right", c + V3(0.55, 0.5, 0.45), 1)
+			People.reach(f, friend, "Left", c + V3(-0.35, -0.25, 0.6), 1)
 		end
-		f:place("Sparks", BOX + V3(0.2, 0.2, 0.7))
-		f:place("Lantern", V3(149.4, on(149.4, 96.6).Y + 1.3, 96.6))
-		if f.cast[third] then -- in front of what used to be the road
-			local p = on(213.4, 129)
-			People.stand(f, third, p, V3(232, 0, 112), add(add(Stand, breath(t, 3)), { Neck = { 8, 10 * sin(t * 0.5) } }))
+		if f.cast[third] then -- on the other side of the engine, with the light, and looks at the trees instead
+			local p = on(90.4, 103.2)
+			local eyes = V3(91.8, 7, 110.6):Lerp(V3(60, 9, 150), ramp(t, 8, 9.2))
+			People.stand(f, third, p, V3(91, 0, 112), add(add(add(Stand, breath(t, 3)), HOLD), People.look(p, V3(91, 0, 112), eyes, 80)))
+			lantern(third, V3(0, 0, 1), t)
 		end
 	end
 
 	------------------------------------------------ 4. when the crickets stop
 	local LONG4 = 20.8
-	local START = 1.7
-	local DIES = START + 7.8
+	local DIES = 6.4
 	local STOP = 13.1 -- the narrator says "stop"
 	local PEEK = 14.3
-	local TREE, AWAY_FROM_US, TO_THE_RIGHT = V3(247, 0, 80), V3(0.72, 0, -0.69), V3(0.69, 0, 0.72) -- as the camera sees it
-	local HIM = V3(254, 22, 83)
-	local function engine(t) -- 0 to 1, as the recording has it
-		return ramp(t, START + 0.8, START + 1.4) * (1 - ramp(t, DIES, DIES + 1.6))
+	local TREE, AWAY_FROM_US, TO_THE_RIGHT = V3(-28, 0, 155), V3(-0.47, 0, 0.88), V3(-0.88, 0, -0.47) -- as the camera sees it
+	local HIM = V3(-35, 15, 154.6)
+	local function rolled(t) -- it gathers speed, and when the engine is dead it rolls on until it stands
+		local a = min(t, DIES)
+		return 3 + 8.5 * a + 0.4 * a * a + (8.5 + 0.8 * DIES) * 1.4 * (1 - exp(-max(0, t - DIES) / 1.4))
 	end
 	local function wait(t)
-		local run = engine(t)
-		local cough = run * (1 - ramp(t, DIES - 0.8, DIES + 1.2) * 0.6 * (0.5 + 0.5 * sin(t * 23)))
-		headlights(cough)
-		f:borrow(smoke, "Enabled", run > 0.3)
-		f:borrow(boom, "Pivot", boomAt * deg(0.35 * run * sin(t * 47), -5 * ramp(t, START + 2, DIES), 0.25 * run * sin(t * 39)))
+		local far = rolled(t)
+		local fast = clamp((rolled(t + 0.1) - far) / 1.2, 0, 1)
+		local run = 1 - ramp(t, DIES, DIES + 0.7)
+		local cf = Truck.along(truck, far) * CF(0, 0.08 * fast * math.noise(far / 7, 3), 0) * deg(0.9 * fast * math.noise(far / 9, 1), 0, 1.8 * fast * math.noise(far / 12, 8))
+		cf *= deg(0.12 * run * sin(t * 61), 0, 0.2 * run * sin(t * 47))
+		ride(cf, far, 1)
+		has({ ["Gas can1"] = true })
+		local k = 1 - ramp(t, DIES + 0.9, DIES + 2.3)
+		headlights(t < DIES - 0.3 and 1 or k * (0.55 + 0.45 * sin(t * 31) * sin(t * 13)))
+		f:borrow(fumes, "Enabled", t < DIES)
 		local hush = ramp(t, STOP, STOP + 0.5)
-		if f.cast[you] then
-			local p = on(203, 125.6)
-			local eyes = V3(224, 8, 112):Lerp(HIM, hush)
-			People.stand(f, you, p, V3(224, 0, 108), add(add(Stand, breath(t, 1, 1 - 0.7 * hush)), People.look(p, V3(224, 0, 108), eyes, 60)))
+		local function sit(who, seat, seed, eyes, more)
+			if f.cast[who] then
+				local s = cf * Truck.Seats[seat]
+				local p, ahead = s.Position - f.c, s.Position - f.c + s.LookVector * 10
+				local pose = add(add(People.Poses.Sit, breath(t, seed, 1 - 0.7 * hush)), People.look(p - V3(0, 2.4, 0), ahead, eyes:Lerp(HIM, hush), 75))
+				People.stand(f, who, p, ahead, more and add(pose, more) or pose, { seat = 0 })
+			end
 		end
-		if f.cast[friend] then
-			local p = on(208.6, 129.6)
-			local eyes = V3(226, 6, 116):Lerp(V3(196, 8, 122), ramp(t, DIES + 0.6, DIES + 1.3) * (1 - hush)):Lerp(HIM, hush)
-			People.stand(f, friend, p, V3(228, 0, 112), add(add(Stand, breath(t, 2, 1 - 0.7 * hush)), People.look(p, V3(228, 0, 112), eyes, 70)))
-		end
-		if f.cast[third] then
-			local p = on(203.6, 108.4)
-			local eyes = V3(224, 6, 112):Lerp(V3(196, 8, 116), ramp(t, DIES + 0.9, DIES + 1.7) * (1 - hush)):Lerp(HIM, hush)
-			People.stand(f, third, p, V3(226, 0, 100), add(add(Stand, breath(t, 3, 1 - 0.7 * hush)), People.look(p, V3(226, 0, 100), eyes, 70)))
-		end
+		local front = (cf * CF(0, 6, -22)).Position - f.c
+		local back = (cf * CF(0, 6, 40)).Position - f.c
+		sit(you, 1, 1, front, { RightShoulder = { 30 }, LeftShoulder = { 30 } })
+		sit(friend, 6, 2, back:Lerp(front, ramp(t, DIES + 0.5, DIES + 1.3)))
+		sit(third, 7, 3, front:Lerp(back, ramp(t, DIES + 1.2, DIES + 2.2)), HOLD)
+		lantern(third, cf.LookVector, t)
 		-- behind the tree, and then half of him isn't
 		local out = ramp(t, PEEK, PEEK + 1.5)
-		f:put("It", TREE + AWAY_FROM_US * 3 + TO_THE_RIGHT * (3.4 + 4.7 * out) + V3(0, 17, 0), V3(199, 0, 126))
+		f:put("It", TREE + AWAY_FROM_US * 3 + TO_THE_RIGHT * (0.8 + 5.4 * out) + V3(0, 2, 0), V3(14, 0, 90))
 		f:pose("It", "PeekRight")
 	end
 
@@ -261,20 +297,21 @@ return function(f, Film)
 			{ LONG2, V3(18.4, 7.9, 140.8), V3(25.8, 8, 154), 48, rest = true },
 		}),
 		rail({
-			{ 0, V3(209, 6.4, 137), V3(228, 6.4, 114), 52 },
-			{ 3.6, V3(208.4, 6.5, 137.6), V3(222, 6.4, 116), 52 },
-			{ 6.6, V3(203, 7.6, 138.4), V3(197.6, 7.4, 122.8), 46 },
-			{ 8.5, V3(199, 7.8, 137.8), V3(194, 7.4, 121), 45 },
-			{ 11.4, V3(187, 8, 132.4), V3(153.6, 7, 96.6), 32 },
-			{ LONG3, V3(178.6, 8, 126.4), V3(152.4, 6.8, 95.2), 24, rest = true },
+			{ 0, V3(75.6, 6.6, 131), V3(94, 8, 109), 50 },
+			{ 4.4, V3(78, 6.8, 128.4), V3(92.6, 7.6, 110), 47 },
+			{ 6.8, V3(83.6, 11.4, 116), V3(91.6, 6.9, 111), 44 },
+			{ 8.6, V3(84.2, 11.6, 117), V3(92, 6.9, 111.2), 44 },
+			{ 11.6, V3(104, 10, 118.2), V3(97, 7.4, 114.2), 44 },
+			{ LONG3, V3(104.4, 9.6, 116.4), V3(97, 7.4, 114.2), 38, rest = true },
 		}),
 		rail({
-			{ 0, V3(188, 11.6, 137), V3(214, 6.8, 111), 54 },
-			{ 7, V3(189, 11.4, 136), V3(216, 7, 109), 53 },
-			{ 12, V3(192, 10.8, 133.6), V3(222, 8, 103.6), 50, rest = true },
-			{ PEEK + 0.4, V3(197, 11, 128), V3(246, 17.6, 88), 36 },
-			{ PEEK + 2.9, V3(199, 11.2, 126), V3(253.4, 20.6, 83.2), 18, rest = true },
-			{ LONG4, V3(199, 11.2, 126), V3(253.4, 20.6, 83.2), 18, rest = true },
+			{ 0, V3(13, 4.8, 90), V3(62, 7.4, 107), 46 },
+			{ 4.4, V3(13, 5.4, 90), V3(44, 6.8, 101.4), 50 },
+			{ 7.6, V3(12.4, 7.8, 87.4), V3(15, 7, 99), 58 },
+			{ 11, V3(11.6, 10, 84.6), V3(4, 7.4, 98), 54, rest = true },
+			{ PEEK + 0.4, V3(8.4, 13.8, 88), V3(-26, 13, 148), 34 },
+			{ PEEK + 2.9, V3(7.6, 14.6, 88.4), HIM + V3(0.6, -2.4, 0), 15, rest = true },
+			{ LONG4, V3(7.6, 14.6, 88.4), HIM + V3(0.6, -2.4, 0), 15, rest = true },
 		}),
 	}
 	local glow = rgb(255, 190, 104)
@@ -290,14 +327,6 @@ return function(f, Film)
 	for i, r in ROCKS do
 		table.insert(cues2, { r[1], "RoofRock", 0.7 + 0.1 * i, { at = V3(r[2].X, 17, r[2].Z), range = 70 } })
 		table.insert(cues2, { r[1] + 0.05, fall(dust, 16) })
-	end
-	local cues3 = { { 0.7, "ToldBigfootRoad", 1 }, { 6.4, "Pour", 0.4 }, { 7.4, "ToldBigfootFuel", 1 } }
-	for i = 0, 9 do
-		local t0 = 8 + i * 0.6 + 0.2 * sin(i * 7)
-		table.insert(cues3, { t0, "WorkSpark", 0.22 })
-		table.insert(cues3, { t0, function()
-			sparks:Emit(14)
-		end })
 	end
 
 	return {
@@ -356,28 +385,28 @@ return function(f, Film)
 			loops = { FireLoop = 0.1 },
 			cues = cues2,
 		},
-		{ -- 3. fill the loader, mend the line
+		{ -- 3. the battery and the gas
 			long = LONG3, hand = 0.16, cam = fly[3],
 			dark = function(t)
 				return max(1 - ramp(t, 0.1, 1), ramp(t, LONG3 - 0.9, LONG3 - 0.1))
 			end,
 			says = {
-				{ 0.6, 4.4, "Now the road is <red>buried</red>, and the radio is dead" },
-				{ 7.3, 10.8, "Fill the <red>loader</red>, and mend the <red>line</red>" },
+				{ 0.6, 3.9, "One <red>truck</red> still stands in the yard" },
+				{ 5.2, 8.5, "Find its <red>parts</red>, and fill the <red>tank</red>" },
 			},
-			focus = { 24, 40, 0.1, 0.1 },
+			focus = { function(t)
+				return 26 - 15 * ramp(t, 4.4, 7)
+			end, 26, 0.1, 0.1 },
 			lights = {
-				{ at = "Lantern", color = "flame", glass = glow, full = 0.5, power = 1.8, range = 20, flicker = "flame", shadow = false },
-				{ at = V3(206, 22, 146), look = V3(226, 3, 114), angle = 64, color = "moon", power = function(t)
-					return 3.2 * (1 - 0.6 * ramp(t, 4, 7.6))
-				end, range = 70, shadow = true },
-				{ at = V3(202, 12, 136), look = V3(199, 7, 123), angle = 60, color = "lamp", power = 1.3, range = 34, shadow = true },
+				{ at = "Lantern", color = "flame", glass = glow, full = 0.5, power = 1.6, range = 22, flicker = "flame", shadow = true },
+				{ at = V3(72, 26, 134), look = V3(94, 5, 110), angle = 54, color = "moon", power = 2.4, range = 70, shadow = true },
+				{ at = V3(106, 13, 127), look = V3(96, 7, 113), angle = 60, color = "lamp", power = 1.1, range = 34, shadow = true },
 			},
-			mist = { V3(226, 3, 114), V3(46, 7, 40), 22 },
+			mist = { V3(80, 3, 96), V3(60, 7, 40), 18 },
 			act = mend,
 			bed = 0.7,
 			loops = { Insects = 0.24 },
-			cues = cues3,
+			cues = { { 0.7, "ToldBigfootTruck", 1 }, { 5.3, "ToldBigfootParts", 1 }, { IN, "Lever", 0.5 }, { 7.9, "Pour", 0.4 } },
 		},
 		{ -- 4. when the crickets stop
 			long = LONG4, hand = 0.14, cam = fly[4],
@@ -385,29 +414,35 @@ return function(f, Film)
 				return max(1 - ramp(t, 0.1, 1), ramp(t, LONG4 - 3.1, LONG4 - 2.95))
 			end,
 			says = {
-				{ 0.5, 2.8, "Then <red>dig</red> your way out" },
+				{ 0.6, 3.6, "Then <red>drive</red>... and don't look back" },
 				{ 5, 8.2, "But he hears every <red>engine</red> in this valley" },
 				{ 11.6, 14.4, "When the crickets <red>stop</red>... don't run" },
 			},
 			focus = { function(t)
-				return 28 + 34 * ramp(t, PEEK - 1, PEEK + 0.6)
-			end, 50, 0.1, 0.06 },
+				return 44 - 30 * ramp(t, 3, 7) + 68 * ramp(t, PEEK - 1, PEEK + 0.6)
+			end, 40, 0.1, 0.06 },
 			lights = {
-				{ at = V3(194, 26, 142), look = V3(212, 3, 116), angle = 60, color = "moon", power = 2.2, range = 60, shadow = true },
-				{ at = V3(232, 40, 112), look = V3(254, 19, 83), angle = 40, color = "moon", power = function(t) -- the moon finds him
-					return 7.5 * ramp(t, PEEK - 0.4, PEEK + 1.2)
-				end, range = 60, shadow = false },
+				{ at = "Lantern", color = "flame", glass = glow, full = 0.5, power = 1.2, range = 18, flicker = "flame", shadow = false },
+				{ at = V3(26, 30, 76), look = V3(8, 4, 98), angle = 70, color = "moon", power = 2.2, range = 70, shadow = true },
+				{ at = V3(-14, 42, 122), look = V3(-37.5, 12, 154), angle = 26, color = "moon", power = function(t) -- the moon finds him
+					return 8 * ramp(t, PEEK - 0.4, PEEK + 1.2)
+				end, range = 70, shadow = false },
 			},
-			mist = { V3(236, 4, 96), V3(50, 9, 50), 26 },
+			mist = { V3(-10, 4, 124), V3(60, 9, 50), 22 },
 			act = wait,
 			bed = function(t)
 				return 0.4 * (1 - ramp(t, STOP - 0.1, STOP + 0.15))
 			end,
-			loops = { Insects = function(t)
-				return (0.2 + 0.6 * ramp(t, DIES + 0.8, DIES + 2.6)) * (1 - ramp(t, STOP - 0.1, STOP + 0.15))
-			end },
+			loops = {
+				TruckRun = function(t)
+					return 0.5 * (0.25 + 0.75 * ramp(t, 0, DIES)) * (1 - ramp(t, DIES - 0.25, DIES + 0.1))
+				end,
+				Insects = function(t)
+					return (0.1 + 0.7 * ramp(t, DIES + 1.4, DIES + 3)) * (1 - ramp(t, STOP - 0.1, STOP + 0.15))
+				end,
+			},
 			cues = {
-				{ 0.6, "ToldBigfootDig", 1 }, { START, "EngineDies", 1 }, { 5.1, "ToldBigfootEngine", 1 }, { 11.7, "ToldBigfootCrickets", 1 }, { PEEK + 0.9, "Twig", 0.4 },
+				{ 0.7, "ToldBigfootDrive", 1 }, { DIES - 0.4, "TruckDies", 0.9 }, { 5.1, "ToldBigfootEngine", 1 }, { 11.7, "ToldBigfootCrickets", 1 }, { PEEK + 0.9, "Twig", 0.4 },
 				{ LONG4 - 2.85, "TreeKnocks", 1 },
 			},
 		},

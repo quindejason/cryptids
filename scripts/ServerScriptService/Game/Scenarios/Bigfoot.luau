@@ -245,8 +245,9 @@ return function(kit)
 	while not starter.complete do
 		task.wait(0.1)
 	end
+	kit:sound("TruckStart", truck.HoodSpot, 1.2, 280)
+	task.wait(1.6)
 	truck:SetAttribute("Running", true)
-	kit:sound("Collapse", truck.HoodSpot, 0.25, 160, 1.4)
 
 	---------------------------------------------------------------- 3. get in
 	kit:announce("It runs! Everybody in")

@@ -464,3 +464,12 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Cause and fix:** the new `PivotTo` line in `Kit:carry` from 25 Dec, 17:50 ET fixes it. Details in `LESSONS.md`, under "Bodies and animation".
 - **Tested in play, on one PC:** `Kit:carry` run on a player's character, then walking for a second, with the oil can, fuse, fuel can, windmill part, firewood, signal part, bone, wheel, battery, radiator and gas can. All moved 9.4 to 10.1 studs. Without the line, the oil can and the bone moved 0.
 - **Untested:** the pickup button itself with the new version (the Studio window was not drawing), the fan belt, spark plugs and headlight, several real players.
+
+### 2026-12-25 18:35 ET | bradyf81's Claude
+**Bigfoot's film shows the truck now.** In the Studio place and the repo.
+- **Take 3:** the crew truck on its blocks, hood open. One puts the battery in, one pours the gas, the third holds the light and looks at the trees. **Take 4:** they drive, the engine dies, the crickets stop, and he leans out from behind the redwood by the latrine. Still 67.6 seconds.
+- **New narrator lines** (same voice): "One truck still stands in the yard." "Find its parts, and fill the tank." "Then drive, and don't look back." Two lines for Krampus's boots were recorded in the same take: "One gift for every pair of boots." "Fill them all, before midnight." They replace `Door` and `Midnight` in his file, so **until his film is changed in the next step, two of his captions don't match the voice.**
+- **The truck has its own engine sound:** `TruckStart`, `TruckRun` (a loop without a seam), `TruckDies`. The mission uses the first two instead of the steamer's engine.
+- **It is olive now,** not the yellow of the machines. `Client/Truck` stands still while a film runs, because the film moves the truck.
+- **Tested in play:** the film three times with 4 survivors, then the mission to the end, no script errors. **Untested:** by ear, a phone, more than 4 people in the film.
+- **Backups:** `ServerStorage.Backup_2026-12-25_BigfootFilm`, `_BigfootFilm2`, `_BigfootFilm3`.

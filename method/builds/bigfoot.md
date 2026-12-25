@@ -22,6 +22,7 @@
 - **The kill follows his words one to one:** up, roar, down. It takes 3 s, and the lifted body hangs still while he roars.
 - **A film with one place per take,** and every take ends in black. Bigfoot is seen once, for two seconds, half hidden.
 - **Where people stand was found with rays,** not by eye: from the camera to the head, the hands and the thing they work on.
+- **The film's truck** is the real one of the map, moved with `f:borrow(truck, "Pivot", ...)` along `Truck.along`. The last take needs a clear line from the camera past the latrine to the redwood at (-28, 155): check it when something is built there.
 - **The film's right-hand pose is the left one mirrored** (`PeekRight`), because the good tree stood on the other side.
 
 ## What failed, and what fixed it

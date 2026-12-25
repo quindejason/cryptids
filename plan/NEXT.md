@@ -20,7 +20,7 @@ Brady speaks for both owners. **Never publish.** Brady's words are quoted, every
 | 5 | Loch Ness Monster: map with the water in the middle | **Not started** |
 | 6 | Bigfoot: fix the truck | **Done, 25 Dec, 17:50 ET,** in the place and pushed. Played from the first part to the drive out. No verdict from Brady yet |
 | 7 | Bigfoot: bigger map, nerfs | **Done, 25 Dec, 17:50 ET,** 690 x 690 studs, eight new places. No verdict from Brady yet |
-| 8 | Bigfoot: film to match the truck | **Not started** |
+| 8 | Bigfoot: film to match the truck | **Done, 25 Dec, 18:35 ET.** Takes 3 and 4 are at the truck, with new narrator lines. Watched in recordings. No verdict from Brady yet |
 | 9 | Krampus: fill the boots | **Objective approved, code not started.** A stand-in (survive until midnight) is in the game |
 | 10 | Krampus: is the map big enough, film to match | **Not started** |
 | 11 | One and a half times the lobby, for every monster | **Not started** |

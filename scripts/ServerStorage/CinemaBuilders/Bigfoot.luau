@@ -609,7 +609,7 @@ return function(centre)
 			p.Name, p.Size, p.CFrame, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Parent = name, p.Size * (s or 1), cf * CF(off), true, false, false, false, b.into
 			return p
 		end
-		local PAINT = rgb(198, 186, 172)
+		local PAINT = rgb(112, 150, 168) -- the picture is yellow machine paint: this makes it olive, so that nobody takes it for one of the machines
 		local function spot(name, x, y, z)
 			K.put("Part", { Name = name, Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, Size = ONE, CFrame = home * CF(x, y, z) }, truck)
 		end

@@ -48,7 +48,9 @@ require(game:GetService("ReplicatedStorage"):WaitForChild("Cinema"):WaitForChild
 Controls.start()
 Effects.start()
 RunService:BindToRenderStep("CryptidsTruck", Enum.RenderPriority.Camera.Value - 5, function(dt) -- before the camera, which may sit in it
-	Truck.step(dt, View, Sounds)
+	if Film.shot == 0 then -- a film moves it by itself
+		Truck.step(dt, View, Sounds)
+	end
 end)
 RunService:BindToRenderStep("CryptidsCamera", Enum.RenderPriority.Camera.Value + 5, function(dt)
 	Roll.step()

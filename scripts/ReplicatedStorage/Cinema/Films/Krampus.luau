@@ -402,7 +402,7 @@ return function(f, Film)
 			mist = { V3(-48, -5, 134), V3(26, 6, 30), 16 },
 			act = deliver,
 			bed = 0.4,
-			cues = { { 1, "ToldKrampusGifts", 1 }, { 6.5, "ToldKrampusDoor", 1 }, { 3.6, "StepSnow", 0.45 }, { 4.3, "StepSnow", 0.5 }, { 5, "StepSnow", 0.5 }, { 5.7, "StepSnow", 0.5 }, { 7.75, "LogDrop", 0.18 }, { LIT, "Bell", 0.3, { at = V3(-50, 1, 129), range = 90, speed = 1.7 } } },
+			cues = { { 1, "ToldKrampusGifts", 1 }, { 6.5, "ToldKrampusBoots", 1 }, { 3.6, "StepSnow", 0.45 }, { 4.3, "StepSnow", 0.5 }, { 5, "StepSnow", 0.5 }, { 5.7, "StepSnow", 0.5 }, { 7.75, "LogDrop", 0.18 }, { LIT, "Bell", 0.3, { at = V3(-50, 1, 129), range = 90, speed = 1.7 } } },
 		},
 		{ -- 4. what the basket sees
 			long = LONG4, hand = 0.1, cam = fly[4],

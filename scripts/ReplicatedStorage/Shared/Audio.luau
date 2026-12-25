@@ -114,7 +114,9 @@ local Library = {
 	BigfootHowl = { { 132867405836837, 1.00, 15.00, 3.00, 12.30 } }, -- far away, over the whole valley
 	BigfootIdle = { { 132867405836837, 1.00, 28.00, 0.60, 2.95 }, { 132867405836837, 1.00, 31.20, 0.60, 3.40 }, { 132867405836837, 1.00, 34.80, 0.60, 3.00 } },
 	BigfootRoar = { { 132867405836837, 1.00, 0.00, 1.00, 4.94 }, { 132867405836837, 1.00, 5.00, 1.00, 5.16 }, { 132867405836837, 1.00, 10.40, 1.00, 4.37 } },
-	EngineDies = { { 110561349755454, 1.00, 18.60, 1.00, 10.80 } }, -- it catches, runs for seven seconds, and coughs out
+	TruckDies = { { 110561349755454, 1.00, 25.20, 1.00, 4.20 } }, -- an engine that runs, coughs and is quiet
+	TruckRun = { { 134615770278355, 1.00, 0.00 } }, -- goes round without a seam (art/source/bigfoot/truck_sounds.py)
+	TruckStart = { { 129921642423636, 1.00, 0.00, 1.65 } }, -- the starter grinds, it catches after 1.6 seconds
 	GroundSlam = { { 110561349755454, 1.00, 32.40, 0.06, 4.00 } },
 	RoofRock = { { 110561349755454, 1.00, 11.20, 0.05, 1.24 }, { 110561349755454, 1.00, 12.50, 0.05, 1.20 }, { 110561349755454, 1.00, 13.80, 0.05, 1.30 }, { 110561349755454, 1.00, 15.20, 0.05, 3.20 } },
 	StepBare = { { 110561349755454, 1.00, 29.60, 0.05, 0.62 }, { 110561349755454, 1.00, 30.30, 0.05, 0.62 }, { 110561349755454, 1.00, 31.00, 0.05, 0.62 }, { 110561349755454, 1.00, 31.70, 0.05, 0.62 } }, -- a very big bare foot
@@ -213,8 +215,8 @@ end
 told("Wendigo", 106592702842859, { "Stopped", "Some", "None", "Call", "Listen", "Dig", "Rope", "Voice" })
 told("ElSilbon", 139874264380452, { "Midnight", "Heard", "Loud", "Faint", "Behind", "Bone", "Find", "Bury" })
 told("LochNess", 137155510386437, { "Bridge", "Mist", "Shore", "Lamps", "Else", "Water", "Land", "Horn" })
-told("Bigfoot", 127751950723572, { "August", "Barefoot", "Rocks", "Barrel", "Road", "Fuel", "Dig", "Engine", "Crickets" })
-told("Krampus", 72582220052610, { "Village", "Same", "Seven", "Bells", "Stop", "Count", "Gifts", "Door", "Midnight", "Room" })
+told("Bigfoot", 90100782789596, { "August", "Barefoot", "Rocks", "Barrel", "Truck", "Parts", "Drive", "Engine", "Crickets" })
+told("Krampus", 88995301607515, { "Village", "Same", "Seven", "Bells", "Stop", "Count", "Gifts", "Boots", "Midnight", "Room" })
 people("Call", { "Here", "Where", "Help", "Run", "Wait", "Found", "Behind", "Way", "Anybody", "Dig", "Rope", "Train" }, {
 	WomanA = 103910933094456, WomanB = 75443500251733, WomanC = 99306498476889,
 	ManA = 90858463429653, ManB = 112342568963161, ManC = 95321072723849,

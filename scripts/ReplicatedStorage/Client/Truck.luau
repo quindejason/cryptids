@@ -48,10 +48,13 @@ end
 function Truck.gone(t)
 	return t <= 0 and 0 or FAST * (t - PULL * (1 - math.exp(-t / PULL)))
 end
-function Truck.at(truck, t)
-	local list, far = way(truck), Truck.gone(t) + 2 * AXLE
+function Truck.along(truck, gone)
+	local list, far = way(truck), gone + 2 * AXLE
 	local back, front = point(list, far - AXLE), point(list, far + AXLE)
 	return CFrame.lookAt((back + front) / 2, front)
+end
+function Truck.at(truck, t)
+	return Truck.along(truck, Truck.gone(t))
 end
 
 ---------------------------------------------------------------- on each screen
@@ -165,7 +168,7 @@ function Truck.step(dt, View, Sounds)
 	end
 	if running then
 		local speed = drives and math.clamp((now - drives) / 5, 0, 1) or 0
-		Sounds.loop("CrewTruck", 1.3, { name = "Engine", at = truck.PrimaryPart, range = 280, speed = 0.78 + 0.5 * speed, rate = 3 })
+		Sounds.loop("CrewTruck", 1.3, { name = "TruckRun", at = truck.PrimaryPart, range = 280, speed = 0.92 + 0.3 * speed, rate = 3 })
 	end
 
 	-- the floodlights: on the truck, or on whoever stands about in the yard and waits
