@@ -174,7 +174,9 @@ def save(path, a):
         a = a[:, :, None]
     a8 = (a * 255 + 0.5).astype(np.uint8)
     o = oiio.ImageOutput.create(path)
-    o.open(path, oiio.ImageSpec(a8.shape[1], a8.shape[0], a8.shape[2], "uint8"))
+    spec = oiio.ImageSpec(a8.shape[1], a8.shape[0], a8.shape[2], "uint8")
+    spec.attribute("oiio:UnassociatedAlpha", 1)         # or it divides the colour by the alpha, and every half clear edge turns white
+    o.open(path, spec)
     o.write_image(a8)
     o.close()
 
