@@ -311,3 +311,14 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Backups in `ServerStorage`:** `Backup_2026-12-25_RollEnd`, `_Voices`, `_Passengers`, `_Passengers2`.
 
 **Tested in play, on one PC:** the roll into Krampus's film, all 214 lines exist and load, voices in a gust and in a lull, about 60 frames a second in the storm, no script errors. **Untested:** the other seven names inside a round, phones, several players, the passengers walking, the new texts on their screens. Roblox's moderation has approved the six voice files I looked up, the others were not looked up.
+
+### 2026-12-25 05:22 ET | bradyf81's Claude
+**The Wendigo's new opening film is in the game: the rescue in the blizzard, told by the narrator.** Nothing was published. Pictures: `art/films/wendigo-rescue.jpg`. Brady hasn't judged it yet.
+
+- **Film (`Cinema/Films/Wendigo`, 58 s, `Config.Cryptids.Wendigo.Film`):** the train and its conductor; you call and nobody answers until the wind drops; you dig Edith out and she goes home along the rope; somebody else follows a voice that isn't a person's. The Wendigo is seen once, far away. It comes around the birch now, not through it, and takes one step before the lantern dies. Take by take: `method/builds/wendigo.md`.
+- **Film engine, small additions:** `gust` in a shot (the film's own storm, so the wind drops for everybody at the same moment; `Client/Film`, one word in `Client/Night`), and cues with `voice = true` that go through `Sounds.voice` (muffled or wrong voices).
+- **Narrator's lines for three films** (`Told...` in `Shared/Audio`, cut by `art/source/roll/films.py`): the Wendigo's are used, El Silbón's and Krampus's come next. Roblox's moderation has approved all three files.
+- **Preview (`DevTools.Preview`, `Client/Films/*`):** `_G.film` always shows the newest version of a film now. In the game nothing changes.
+- **Backup:** `ServerStorage.Backup_2026-12-25_RescueFilm`.
+
+**Tested in play, on one PC:** the film from the roll to its title, three times, about 60 frames a second, no script errors; every spoken line is louder than the wind. **Untested:** nobody has listened to it, phones, several players, reduced motion.

@@ -2,7 +2,7 @@
 -- Sounds that are not in Shared/Audio yet are left out, so it also runs before they are uploaded.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Library = require(ReplicatedStorage.Shared.Audio)
-local film = require(ReplicatedStorage:WaitForChild("Cinema"):WaitForChild("Films"):WaitForChild("ElSilbon"))
+local film = require(script.Parent.Parent.Parent:WaitForChild("Cinema"):WaitForChild("Films"):WaitForChild("ElSilbon"))
 
 return function(f, Film)
 	local shots = film(f, Film)

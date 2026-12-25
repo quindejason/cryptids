@@ -1,0 +1,89 @@
+"""The narrator in the opening films: cuts his takes into lines and puts each line in its own slot.
+    blender -b -P films.py -- OUT TAKES [film ..]
+The same voice as in the roll ("Monster Narrator", README.md). TAKES has <film>-1.mp3 and <film>-2.mp3, two readings of one script;
+USE says which reading a line comes from. Writes OUT/sounds/told-<film>.wav: line n starts at n * SLOT seconds (Shared/Audio, Told)."""
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+from synth import *
+import voice, aud
+
+start(5)
+OUT, TAKES = sys.argv[sys.argv.index("--") + 1:][:2]
+ONLY = sys.argv[sys.argv.index("--") + 3:]
+SLOT = 4.0
+# every line, and about how many seconds he needs for it
+FILMS = {
+    "wendigo": {"Stopped": 1.7, "Some": 1.9, "None": 1.5, "Call": .8, "Listen": 2.2, "Dig": .8, "Rope": 1.6, "Voice": 3.0},
+    "elsilbon": {"Midnight": 1.4, "Heard": 1.0, "Loud": 2.6, "Faint": 1.1, "Behind": 1.7, "Bone": 1.9, "Find": .7, "Bury": 2.4},
+    "krampus": {"Village": 2.4, "Same": 1.3, "Seven": 1.4, "Bells": 1.3, "Stop": 1.0, "Count": .9, "Gifts": 1.5, "Door": 2.2, "Midnight": 1.8, "Room": 1.6},
+}
+USE = {}                                                        # {("wendigo", "Voice"): 2}: otherwise the calmer one, see below
+
+
+def read(path):
+    s = aud.Sound(path)
+    d = s.data()
+    d = d.mean(1) if d.ndim > 1 else d
+    return np.interp(np.arange(int(len(d) * RATE / s.specs[0])) * s.specs[0] / RATE, np.arange(len(d)), d)
+
+
+def heard(x, least=.14, floor=.03):
+    w = int(RATE * .01)
+    n = len(x) // w
+    e = np.sqrt((x[:n * w].reshape(n, w) ** 2).mean(1))
+    on = np.flatnonzero(e > e.max() * floor)
+    cut = np.flatnonzero(np.diff(on) > least / .01)
+    a, b = np.r_[on[0], on[cut + 1]] * .01, (np.r_[on[cut], on[-1]] + 1) * .01
+    return [[p, q] for p, q in zip(a, b) if q - p > .1]
+
+
+def lines(x, long):
+    """which pieces belong to which line: a line may have a pause inside, but two lines always have a longer one between them"""
+    p = heard(x)
+    best = {(0, 0): (0, None)}
+    for k in range(1, len(long) + 1):
+        for b in range(k, len(p) + 1):
+            tries = [(best[(k - 1, a)][0] + np.log((p[b - 1][1] - p[a][0]) / long[k - 1]) ** 2 - (.25 * min(1.2, p[a][0] - p[a - 1][1]) if a else 0), a)
+                     for a in range(k - 1, b) if (k - 1, a) in best]
+            if tries:
+                best[(k, b)] = min(tries)
+    out, b = [], len(p)
+    for k in range(len(long), 0, -1):
+        a = best[(k, b)][1]
+        out.append((p[a][0], p[b - 1][1]))
+        b = a
+    return out[::-1]
+
+
+def level(x, to):
+    w = int(.05 * RATE)
+    e = np.sqrt((x[:len(x) // w * w].reshape(-1, w) ** 2).mean(1))
+    return x * to / np.sqrt((e[e > e.max() * .25] ** 2).mean())
+
+
+for film, script in FILMS.items():
+    if ONLY and film not in ONLY:
+        continue
+    takes = []
+    for n in 1, 2:
+        x = read(os.path.join(TAKES, "%s-%d.mp3" % (film, n)))
+        takes.append([(x[max(0, int((a - .03) * RATE)):int((b + .14) * RATE)], b - a) for a, b in lines(x, list(script.values()))])
+    y = np.zeros(int(SLOT * len(script) * RATE))
+    for i, line in enumerate(script):
+        told = []
+        for z, long in (t[i] for t in takes):
+            f = voice.pitch(np.interp(np.arange(int(len(z) * 24000 / RATE)) * RATE / 24000, np.arange(len(z)), z), low=50)
+            f = f[f > 0]
+            told.append((long, float(np.median(f)), float(np.percentile(f, 90) / np.percentile(f, 10))))
+        calm = min((0, 1), key=lambda n: told[n][1] / 100 + told[n][2] / 2)   # low, and little melody: "the narrator should never sound excited"
+        n = USE.get((film, line), calm + 1) - 1
+        z = level(takes[n][i][0], .13)[:int((SLOT - .1) * RATE)]
+        e = int(.03 * RATE)
+        z[:e // 2] *= np.linspace(0, 1, e // 2)
+        z[-3 * e:] *= np.linspace(1, 0, 3 * e)
+        at = int((i * SLOT + .04) * RATE)
+        y[at:at + len(z)] += z
+        print("TOLD %-9s %-9s take %d | " % (film, line, n + 1) + " | ".join("%.2f s %.0f Hz %.2f" % t for t in told))
+    # the same place as in the roll: close to the microphone, chest and breath kept, and the smallest room behind him
+    y = shape(y, lambda f: bandpass(48, 15000)(f) * (1 + .22 * np.exp(-((np.maximum(f, 1) - 130) / 70) ** 2) + .25 * np.exp(-((np.maximum(f, 1) - 3200) / 1500) ** 2)))
+    save("told-" + film, room(voice.press(y, 1.6), .55, .05, 2600, ((.05, .05),)), .93)

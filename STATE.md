@@ -8,9 +8,9 @@
 - **The game is built in a Roblox Studio place that quindejason has open.** This repo has the notes, a copy of the scripts (`scripts/`) and the pictures (`art/`). The maps, props, creature models and remotes exist only in that place, so a Claude without it can read and change the code but can't run the game.
 - **The goal and next steps are in `plan/`,** added by Brady on 23 Dec 2026. **Brady's design decisions count for both owners since 24 Dec 2026** (Brady: "Jason agrees with me"). Publishing, spending and deleting still need a yes.
 - **Brady's four monsters are chosen:** Wendigo, El Silbón, Krampus and the Loch Ness Monster. Reference sheets are in `art/our-four/`, designs in `plan/our-four/`. Order of work: El Silbón (done), Wendigo (done), Krampus, Loch Ness Monster, then new bodies, maps and films for Bigfoot, Yeti, Mothman and Chupacabra.
-- **The rescue on the Wendigo's map is ready for quindejason to build** (25 Dec): map, storm, 12 lost people with bodies and voices, the conductor, players' shouts. Rules, numbers and when each line plays: `plan/our-four/1-wendigo.md`. **Brady's side now:** a new opening film for it, then the narrator in the other openings, bigger maps with hiding places for El Silbón and Krampus, then the Loch Ness Monster.
+- **The rescue on the Wendigo's map is ready for quindejason to build** (25 Dec): map, storm, 12 lost people with bodies and voices, the conductor, players' shouts. Rules, numbers and when each line plays: `plan/our-four/1-wendigo.md`. **Brady's side now:** the narrator in the other openings, bigger maps with hiding places for El Silbón and Krampus, then the Loch Ness Monster.
 - **El Silbón is in and can be rolled.** His own body, village, sounds, opening film and first-person view. Brady approved the model and loves the film. **Stand-ins for quindejason's side to replace:** his ability and his numbers. How it plugs in: `method/builds/our-place.md`. **New since Brady's notes:** he is silent and whistles every 8 seconds, without a direction.
-- **The Wendigo is in and can be rolled,** with its own body, map, storm, sounds and first-person view. Its objective is a stand-in until the rescue is built, its ability is the first version of the copied voices, and **its film still tells the old story about food.** `method/builds/wendigo.md`.
+- **The Wendigo is in and can be rolled,** with its own body, map, storm, sounds and first-person view. Its objective is a stand-in until the rescue is built, its ability is the first version of the copied voices, and its film tells the rescue (58 s, new on 25 Dec, Brady hasn't judged it yet). `method/builds/wendigo.md`.
 - **Krampus is in and can be rolled,** with body, village, sounds, a 59 s film, a chain, and a kill that ends in his basket. Its objective and ability are stand-ins too.
 - **Every monster moves with weight now** (`heft` and `gallop` in `Shared/Moves`). The older four got it too, but nobody has looked at them closely since.
 - **Brady likes Mothman's body** and wants changes to the other three: `method/README.md`.
@@ -49,7 +49,7 @@
 3. Bots win Mothman, Bigfoot and Yeti once more.
 4. **Done:** two hits and El Silbón's bones. Next: real objectives for the Wendigo and Krampus, once their proposals are settled.
 
-**Brady's side:** the Wendigo's new film now, hiding places in all maps, then the Loch Ness Monster and new versions of quindejason's four, one at a time.
+**Brady's side:** the narrator in El Silbón's and Krampus's films now, hiding places in all maps, then the Loch Ness Monster and new versions of quindejason's four, one at a time.
 
 `scripts/` matched the place exactly at 01:21 ET (63 scripts compared). Every script changed since then was written in the repo and copied into the place.
 

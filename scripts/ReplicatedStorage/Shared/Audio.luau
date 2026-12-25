@@ -175,6 +175,15 @@ local function people(kind, lines, who)
 		end
 	end
 end
+-- The narrator in the opening films: art/source/roll/films.py. One line every 4 seconds
+local function told(film, id, lines)
+	for i, line in lines do
+		Library["Told" .. film .. line] = { { id, 1.00, (i - 1) * 4, 0.04, 3.9 } }
+	end
+end
+told("Wendigo", 106592702842859, { "Stopped", "Some", "None", "Call", "Listen", "Dig", "Rope", "Voice" })
+told("ElSilbon", 139874264380452, { "Midnight", "Heard", "Loud", "Faint", "Behind", "Bone", "Find", "Bury" })
+told("Krampus", 72582220052610, { "Village", "Same", "Seven", "Bells", "Stop", "Count", "Gifts", "Door", "Midnight", "Room" })
 people("Call", { "Here", "Where", "Help", "Run", "Wait", "Found", "Behind", "Way", "Anybody", "Dig", "Rope", "Train" }, {
 	WomanA = 103910933094456, WomanB = 75443500251733, WomanC = 99306498476889,
 	ManA = 90858463429653, ManB = 112342568963161, ManC = 95321072723849,

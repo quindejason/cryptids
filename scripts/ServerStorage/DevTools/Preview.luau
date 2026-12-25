@@ -60,6 +60,7 @@ return function()
 	function _G.kit()
 		local f = Instance.new("Folder")
 		ReplicatedStorage.Shared:Clone().Parent = f
+		ReplicatedStorage.Cinema:Clone().Parent = f
 		local c = ReplicatedStorage.Client:Clone()
 		c.Parent = f
 		c.Sounds.Source = Silent

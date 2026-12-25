@@ -227,7 +227,7 @@ It copies only these recordings. **The game never records or plays back anybody'
 - **Mood:** grey-blue night, red rags, warm windows that disappear in every gust.
 
 ## Opening
-**The film in the game still tells the first idea. A new one about the rescue is next:** the train stuck in the storm, a call and an answer, somebody dug out of the snow, and a voice that isn't a person's. Told by the narrator of the roll.
+**In the game since 25 Dec 2026, 58 seconds.** The train stuck in the storm, a call that nobody answers until the wind drops, somebody dug out of the snow and sent home along the rope, and a voice that isn't a person's. Told by the narrator of the roll. Take by take: `method/builds/wendigo.md`. It teaches the rules a round needs: call, listen in a lull, dig, rope, and don't trust a voice that says the same thing twice in the same way.
 
 ## Before modelling
 - Get the paid Ojibwe or Cree review of the look, the story and the case file note.

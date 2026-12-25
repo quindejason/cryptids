@@ -19,6 +19,8 @@
        say       words under the picture; <red> marks the one that matters
        says      { { from, to, words }, .. } several lines in one long shot, each fading in and out
        cues      { { seconds, sound, loudness, { take, speed, lead, at, range } } or { seconds, function } }
+                 somebody speaking out in the snow: { voice = true, at, range, under, wrong }, see Sounds.voice
+       gust      how hard a blizzard blows, 0 a lull to 1; or function(t). Without it the storm of the map goes on
        bed       how much is left of the sounds of the night; 0 is silence (or { from, to }, or function(t))
        loops     { sound = loudness } music and machines during this shot (loudness: the same)
        mist      { place, size, how many } fog hanging in the air
@@ -273,7 +275,12 @@ function Set:sound(name, volume, o)
 			o.at = self.cast[o.at].root
 		end
 	end
-	Sounds.hit(name, volume, o)
+	if o and o.voice then
+		o.volume = volume
+		Sounds.voice(name, o.at, o)
+	else
+		Sounds.hit(name, volume, o)
+	end
 end
 function Set:jolt(power)
 	Film.shake = math.max(Film.shake, power)
@@ -658,6 +665,7 @@ function Film.camera(dt)
 	Film.black = type(dark) == "function" and dark(t) or type(dark) == "table" and math.max(dark[1] > 0 and 1 - t / dark[1] or 0, dark[2] and dark[2] > 0 and 1 - (shot.long - t) / dark[2] or 0, 0) or 0
 	Film.look, Film.bed, Film.title = shot.look or {}, now(shot.bed or 1, t, k) * (1 - Film.gone), nil
 	Film.ice = now(shot.ice or 0, t, k) -- see Lens
+	Film.gust = now(shot.gust, t, k) -- see Night
 	Film.words = shot.say or ""
 	Film.alpha = shot.say and clamp(math.min((t - (shot.sayAt or 0.3)) / 0.25, (shot.long - t) / 0.15), 0, 1) or 0
 	for _, line in shot.says or {} do
