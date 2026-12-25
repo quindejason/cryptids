@@ -21,7 +21,7 @@ local Serpent = {}
 Serpent.__index = Serpent
 
 local V3, CF, ID = Vector3.new, CFrame.new, CFrame.identity
-local rad, deg, sin, cos, pi, max, min, clamp, exp, sqrt, abs = math.rad, math.deg, math.sin, math.cos, math.pi, math.max, math.min, math.clamp, math.exp, math.sqrt, math.abs
+local rad, deg, sin, cos, asin, pi, max, min, clamp, exp, sqrt, abs = math.rad, math.deg, math.sin, math.cos, math.asin, math.pi, math.max, math.min, math.clamp, math.exp, math.sqrt, math.abs
 local X, Y, FLAT = Vector3.xAxis, Vector3.yAxis, V3(1, 0, 1)
 local TAU = pi * 2
 local NECK, TAIL = 9, 6
@@ -48,6 +48,12 @@ local function facing(dir, side)
 	side -= dir * side:Dot(dir)
 	side = side.Magnitude > 1e-3 and side.Unit or dir:Cross(Y).Unit
 	return CFrame.fromMatrix(Vector3.zero, side, side:Cross(-dir) * -1, -dir)
+end
+
+-- A flipper that points along d, with its flat side up.
+local function blade(d)
+	local z = (Y - d * d.Y).Unit
+	return CFrame.fromMatrix(Vector3.zero, d, z, d:Cross(z))
 end
 
 function Serpent.new(char, id)
@@ -108,17 +114,21 @@ function Serpent.new(char, id)
 		self.marks[i + 1] = self.total
 	end
 	self.face = facing(self.spec.face.Unit, X):Inverse()
-	-- flippers: { shoulder, bones, which way it points at rest, how long it is }
+	-- The flippers are limbs with stiff bones. at = shoulder, elbow, wrist, a joint in the hand, tip; long = from each to the next; back = undoes how it was modelled
 	self.fins = {}
 	for _, side in { -1, 1 } do
-		for _, f in { { "Flipper", 3, "Chest" }, { "Fin", 2, "Rear" } } do
-			local names, n = {}, (side < 0 and "Left" or "Right") .. f[1]
+		for _, f in { { "Flipper", 4, "Chest" }, { "Fin", 3, "Rear" } } do
+			local n = (side < 0 and "Left" or "Right") .. f[1]
+			local fin = { name = n, names = {}, on = f[3], side = side, hind = f[1] == "Fin", index = #self.fins + 1, at = {}, long = {}, back = {} }
 			for i = 1, f[2] do
-				names[i] = n .. i
+				fin.names[i], fin.at[i] = n .. i, at[n .. i]
 			end
-			local a, b = at[names[1]], at[names[f[2]]]
-			local tip = b + (b - at[names[f[2] - 1]])
-			table.insert(self.fins, { names = names, on = f[3], side = side, hind = f[1] == "Fin", index = #self.fins + 1, base = a, long = (tip - a).Magnitude, dir = (tip - a).Unit })
+			fin.at[f[2] + 1] = fin.at[f[2]] * 2 - fin.at[f[2] - 1] -- the tip has no bone: an upload loses the bones that hold no skin
+			for i = 1, f[2] do
+				local d = fin.at[i + 1] - fin.at[i]
+				fin.long[i], fin.back[i] = d.Magnitude, blade(d.Unit):Inverse()
+			end
+			table.insert(self.fins, fin)
 		end
 	end
 	self.hold = {} -- Left = the place in the world that it holds in its jaws
@@ -599,62 +609,78 @@ function Serpent:update(dt)
 
 	------------------------------------------------------------ flippers
 	local fx, fy = layer("Fins", { 0, 0 })
+	local fin, wing = spec.fin, spec.wing
 	for _, f in self.fins do
-		local s = f.side
+		local s, count, long = f.side, #f.names, f.long
 		local on = D[f.on]
-		local a = on * f.base
-		local late = f.hind and spec.late or 0
-		local p = (ph + late) % 1
-		-- on land: it plants ahead, the body goes past it, and it is lifted and thrown forward again
-		local sweep, lift = 0, 0
+		local a = on * f.at[1]
+		local p = (ph + (f.hind and spec.late or 0)) % 1
+		-- on land: it plants ahead, the body goes past it, it comes off the ground from the wrist, and is lifted and thrown forward again
+		local sweep, lift, peel = 0, 0, 0
 		if p < stance then
-			sweep = mix(1, -1, p / stance)
+			sweep, peel = mix(1, -1, p / stance), smooth(0.72, 1, p / stance)
 		else
 			local u = (p - stance) / (1 - stance)
-			sweep, lift = mix(-1, 1, smooth(0, 1, u)), sin(pi * u)
+			sweep, lift, peel = mix(-1, 1, smooth(0, 1, u)), sin(pi * u), 1 - smooth(0, 0.3, u)
 		end
-		local amount = f.hind and 0.45 or 1
-		local angle = mix(spec.fin[1], spec.fin[2], 0.5 + 0.5 * sweep * mv) * amount - (f.hind and spec.fin[3] or 0) + 28 * fx * (f.hind and 0.4 or 1) + self.turn * s * -7 * (1 - mv)
-		local raise = (lift * spec.fin[4] * mv + 26 * fy) * amount
-		-- in water: down with the flat of it, up on its edge
-		local flap = sin(TAU * p)
-		angle = mix(angle, spec.wing[1] + spec.wing[2] * cos(TAU * p) * (0.3 + 0.7 * mv) - (f.hind and 14 or 0), wet)
-		raise = mix(raise, spec.wing[3] * flap * (0.35 + 0.65 * mv) + spec.wing[4], wet)
-		local out2 = V3(s * cos(rad(angle)), 0, -sin(rad(angle)))
-		local tipDir = V3(out2.X * cos(rad(raise)), sin(rad(raise)), out2.Z * cos(rad(raise)))
+		local share = f.hind and 0.5 or 1
+		local range = f.hind and fin.hind or fin.land
 		local body = CFrame.Angles(0, wrap(self.heading - self.yaw), 0)
 		if f.hind then
 			local d = P[3] - P[4]
 			body = CFrame.Angles(0, wrap(math.atan2(-d.X, -d.Z) - self.yaw), 0)
 		end
-		local world = body * tipDir
-		if wet < 0.95 then -- its tip lies on the ground, whatever the ground does
-			local tip = cf * (a + V3(world.X, 0, world.Z) * f.long * 0.94)
-			local g = self:ground(tip).Y - 0.12 * size
+		local function way(yaw, pitch) -- yaw: forward (+) or back (-) from straight out, pitch: up
+			yaw, pitch = rad(yaw), rad(pitch)
+			return body * V3(s * cos(yaw) * cos(pitch), sin(pitch), -sin(yaw) * cos(pitch))
+		end
+		-- yaw: the shoulder swings, the elbow follows, and folds while the flipper is in the air
+		local yaw, pitch, roll = {}, {}, {}
+		yaw[1] = mix(range[1], range[2], 0.5 + 0.5 * sweep * mv) + 28 * fx * (f.hind and 0.4 or 1) + self.turn * s * -7 * (1 - mv)
+		for i = 2, count do
+			yaw[i] = yaw[i - 1] - 4 + (fin.flex[i - 1] * sweep + fin.fold[i - 1] * lift) * mv * share
+		end
+		-- pitch: down from the shoulder to the wrist, which stands just over the ground, and the hand lies flat on it, whatever the ground does
+		if wet < 0.95 then
+			local top = (cf * a).Y
+			local g = self:ground(cf * (a + way(yaw[1], 0) * (long[1] + long[2] + long[3] * 0.4) * 0.95)).Y
 			f.g = ease(f.g or g, g, 18, dt)
-			local drop = clamp((f.g - (cf * a).Y) / f.long, -0.75, 0.6)
-			local level = V3(world.X, 0, world.Z).Unit
-			local low = (level * sqrt(1 - drop * drop) + V3(0, drop + sin(rad(max(raise, 0))) * (0.55 + abs(drop)), 0)).Unit
-			world = low:Lerp(world, wet).Unit
+			local drop = f.g + (0.19 + 0.5 * peel * mv * share) * size - top
+			local e = clamp(drop * 0.4, -0.62 * long[1], 0.5 * long[1])
+			local q = clamp((drop - e) / long[2], -0.86, 0.6)
+			local hand = 0
+			for i = 3, count do
+				hand += long[i]
+			end
+			local flat = deg(asin(clamp((f.g + 0.07 * size - top - e - q * long[2]) / hand, -0.6, 0.45)))
+			pitch[1], pitch[2] = deg(asin(e / long[1])), deg(asin(q))
+			for i = 3, count do
+				pitch[i] = flat
+			end
 		end
-		local normal = Y:Lerp(body * V3(0, 0, -1), 0) -- the flat of it faces up
-		local tilt = mix(lift * 14 * mv, -flap * spec.wing[5], wet) * s
-		local function blade(d, up)
-			local z = (up - d * up:Dot(d)).Unit
-			return CFrame.fromMatrix(Vector3.zero, d, z, d:Cross(z))
+		local k = 0.35 + 0.65 * mv
+		for i = 1, count do
+			pitch[i] = (pitch[i] or 0) + fin.raise[i] * lift * mv * share + (i == 1 and 26 or 8) * fy * share
+			-- in water: a wave that runs from the shoulder to the tip. Its front edge is low on the way down and high on the way up
+			local t, much = TAU * p - wing.lag[i], k * (f.hind and 0.7 or 1)
+			yaw[i] = mix(yaw[i], wing.yaw[i] - (f.hind and 24 or 0) + wing.pull * cos(t) * much, wet)
+			pitch[i] = mix(pitch[i], wing.droop + wing.beat[i] * sin(t) * much, wet)
+			roll[i] = mix(10 * lift * mv, wing.feather[i] * cos(t) * much, wet)
 		end
-		local r = blade(world, normal) * ang(-tilt, 0, 0) * blade(f.dir, Y):Inverse()
-		D[f.names[1]] = CF(a) * r * CF(-f.base)
-		-- the tip comes a little later than the shoulder: it is flesh, not a board
-		local limp = mix((p < stance and -5 or 9 * lift) * mv, -cos(TAU * p) * spec.wing[6] * (0.4 + 0.6 * mv), wet)
-		local behind = mix(sweep * 0 + lift * -6 * mv, 0, wet)
-		for i = 2, #f.names do
-			local h = at[f.names[i]]
-			local across2 = f.dir:Cross(Y).Unit
-			D[f.names[i]] = D[f.names[i - 1]] * CF(h) * CFrame.fromAxisAngle(across2, rad(-limp)) * CFrame.Angles(0, rad(behind * s), 0) * CF(-h)
+		local joint = a
+		for i = 1, count do
+			local turn = blade(way(yaw[i], pitch[i])) * ang(roll[i] * s, 0, 0) * f.back[i]
+			D[f.names[i]] = CF(joint) * turn * CF(-f.at[i])
+			if i == 1 then -- the flesh round the shoulder goes half of the way
+				D[f.name .. "0"] = CF(a) * on.Rotation:Lerp(turn, 0.5) * CF(-f.at[1])
+			end
+			if i == 3 then
+				f.wrist = cf * joint
+			end
+			joint = D[f.names[i]] * f.at[i + 1]
 		end
 		if not f.hind and s == 1 and mv > 0.3 and wet < 0.4 and before > stance and ph < stance and self.onStep then
-			self.onStep(self, f, cf * (a + V3(world.X, world.Y, world.Z) * f.long * 0.8), speed)
+			self.onStep(self, f, f.wrist, speed)
 		elseif not f.hind and s == 1 and wet > 0.5 and mv > 0.3 and before < 0.25 and ph >= 0.25 and self.onFlap then
 			self.onFlap(self)
 		end

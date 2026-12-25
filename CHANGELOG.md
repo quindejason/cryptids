@@ -413,3 +413,13 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Docs:** `plan/other-four/` is new, `method/builds/bigfoot.md`, `art/source/bigfoot/README.md` with the prompts for his sounds.
 
 **Tested in play, on one PC:** the film seven times, a round as him with a kill, two rounds against him to the case file. No script errors. **Untested:** the watching camera after its change, the scenario won on the new map, every door with a player, the sounds by ear, phones, several real players.
+
+### 2026-12-25 15:35 ET | bradyf81's Claude
+**The Loch Ness Monster's flippers move like limbs.** In the place and in the repo. Nothing was published. Brady: *"it looks like the skin stretches rather than actually moving like a real joint or limb"*. He also said the neck is good.
+- **Body:** new skeleton and weights (`art/source/loch-ness/rig.py`), uploaded as 104732656033843. Shoulder, elbow, wrist and hand in front, hip, knee and foot behind.
+- **Movement:** the flipper part of `Client/Serpent` is new, numbers in `Cinema/Moves/LochNess`, and `CinemaBuilders/Body` has a new mark because the shoulder moved.
+- **Does it swim, and where (Brady asked):** yes. 24 studs a second in the water, 14 on land. The loch along the whole south and the canal up the east side are deep enough, about a quarter of the map. The low landing stage at the pier's east end stops it at the surface, and it has to swim round.
+- **Written down:** Brady's new rules for objectives, in `GAME_GUIDE.md`: straightforward, not easily camped, bigger maps, weaker monsters, and he sees an objective before its film is made.
+- **Backup:** `ServerStorage.Backup_2026-12-25_Flippers`.
+
+**Tested in play, on one PC:** crawling, swimming in the loch and up the canal, the film, a round against it with a kill. No script errors. **Untested:** its own first-person view with the new flippers, phones.

@@ -44,15 +44,15 @@ Inverdhu (a made-up village) on Loch Ness, Scotland, October 1934.
 - **Materials:** wet slate-blue skin, pale speckled belly, a few strands of green weed. **It shines, because it is wet,** and it is the only one of ours that does.
 - **Real animal first:** a seal's weight on land, a swan's neck in the water. Wrong part: the neck bends where it shouldn't.
 - **Eyes:** small and brown. They shine pale green in a flashlight.
-- **Rig:** its own skeleton, because it has no arms or legs. `Root`, `Spine1`–`Spine3`, `Neck1`–`Neck8`, `Head`, `Jaw`, two bones per flipper, `Tail1`–`Tail5`. This needs new movement code.
+- **Rig:** its own skeleton, because it has no arms or legs. `Spine`, `Chest`, `Rear`, `Neck1`–`Neck9`, `Head`, `Jaw`, `Tail1`–`Tail6`. **A front flipper has a shoulder, an elbow, a wrist and a hand** (`Flipper1`–`Flipper4`), a hind one a hip, a knee and a foot (`Fin1`–`Fin3`), and each has one more bone for the flesh round its root (since 25 Dec, 15:20 ET).
 - **Change from the sheet:** turn the red scratches into old pale scars. **Avoid** looking like a dinosaur film: no roar. It hisses, clicks and breathes.
 
 ## Animation, as built (25 Dec)
 Its closest real animals: **a sea turtle's flippers, a swan's neck, a heron's strike.** Small movements, nothing exaggerated.
 | Clip | What happens |
 |---|---|
-| **Swim** | Front flippers beat, back ones follow late. The neck stands out of the water, the back just shows. |
-| **Move on land** | Both front flippers reach and pull, the chest drops onto the ground after every pull, the tail drags. The head stays still while the body heaves. |
+| **Swim** | Front flippers beat like wings, in a wave from shoulder to tip, and turn their edge as they go. Back ones follow late. The neck stands out of the water, the back just shows. |
+| **Move on land** | Both front flippers reach, plant the whole hand and pull, then fold at the elbow on the way forward, the chest drops onto the ground after every pull, the tail drags. The head stays still while the body heaves. |
 | **Attack** | The neck folds back like a heron's, then one straight snap as long as the neck. Reach 13.4 studs, so it comes through doors and windows. |
 | **Stunned** | The neck falls to the ground, the jaw hangs open |
 | **Kill** | It takes you by the middle, lifts you high, shakes you, throws you up and swallows you head first, as a heron does with a fish. Your own view goes up with you, then into the dark. |

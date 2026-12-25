@@ -15,6 +15,11 @@ NECK, TAIL = 9, 6
 JOINTS = np.concatenate([np.linspace(at_px(142), at_px(612), NECK + 1), [at_px(742), at_px(860)], np.linspace(at_px(978), at_px(1492), TAIL + 1)])       # where one bone ends and the next begins
 CHAIN = ["Neck%d" % (NECK - i) for i in range(NECK)] + ["Chest", "Spine", "Rear"] + ["Tail%d" % (i + 1) for i in range(TAIL)]
 MIDS = (JOINTS[:-1] + JOINTS[1:]) / 2
+# The flippers are limbs: shoulder, elbow, wrist, and a joint in the hand. Where on the flipper (0 = where it leaves the body, 1 = its tip), and how far
+# the skin gives way on both sides of a joint: little, so that everything between two joints stays stiff. The shoulder sits inside the body.
+# The last two: how far over the flank the skin goes along with the arm, and how far behind the middle of the arm it turns. Close to the armpit, because the
+# skin there is short: turned round its middle, the arm pulled it out to six times its length.
+LIMBS = (("Flipper", FRONT, (-.03, .25, .50, .76), (.055, .06, .08), 2.9, -.46), ("Fin", HIND, (-.03, .28, .60), (.06, .08), 2.0, -.34))
 
 
 def spot(s):
@@ -32,9 +37,12 @@ def skeleton():
     J["Jaw"] = ("Head", W(0, *HINGE))
     for i in range(TAIL):
         J["Tail%d" % (i + 1)] = ("Tail%d" % i if i else "Rear", spot(JOINTS[NECK + 3 + i]))
-    for n, fin, on, ts in (("LeftFlipper", FRONT, "Chest", (0, .34, .68)), ("LeftFin", HIND, "Rear", (0, .45))):
+    for n, fin, ts, _, _, back in LIMBS:
+        n, on = "Left" + n, "Chest" if fin is FRONT else "Rear"
+        J[n + "0"] = (on, fin.point(ts[0], back))                                 # the flesh round the shoulder: it goes half of the way with the arm
         for i, t in enumerate(ts):
-            J["%s%d" % (n, i + 1)] = ("%s%d" % (n, i) if i else on, fin.point(t))
+            J["%s%d" % (n, i + 1)] = ("%s%d" % (n, i) if i else on, fin.point(t, 0 if i else back))
+        J[n + "Tip"] = ("%s%d" % (n, len(ts)), fin.point(1))
     return both_sides({n: (p, tuple(float(q) for q in h)) for n, (p, h) in J.items()})
 
 
@@ -48,20 +56,41 @@ def line_weights(s):
     return w
 
 
-def body_weights(P):
+def spread(P, E, start, far):
+    """1 on the points in start, and evenly less with the way over the skin, until 0 at the distance far."""
+    d = np.where(start, 0, 99.0)
+    long = np.linalg.norm(P[E[:, 0]] - P[E[:, 1]], axis=1)
+    a, b, l = np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]], np.r_[long, long]
+    for _ in range(200):
+        n = d.copy()
+        np.minimum.at(n, a, d[b] + l)
+        if np.abs(n - d).max() < 1e-6:
+            break
+        d = n
+    f = 1 - np.clip(d / far, 0, 1)
+    many = np.bincount(a, minlength=len(P))
+    for _ in range(14):                                                     # and without edges
+        f = np.where(start, 1, .4 * f + .6 * np.bincount(a, f[b], len(P)) / many)
+    return f
+
+
+def body_weights(P, E):
     s, ang, v = along(P)
     w = line_weights(s)
     x, y, z = P.T
     for side, k in (("Left", 1), ("Right", -1)):
-        for n, fin, c in (("Flipper", FRONT, [.17, .51, .84]), ("Fin", HIND, [.22, .72])):
+        for n, fin, ts, soft, far, _ in LIMBS:
             t, a, h, wide, thick = fin.local(x * k, y, z)
-            f = S(-.03, .17, t) * S(1.9, 1.15, np.abs(a) / wide) * S(4.5, 2.2, np.abs(h) / thick) * (x * k > .3)
+            f = spread(P, E, (t > .15) & (np.abs(a) < wide * 1.3) & (np.abs(h) < thick * 2) & (x * k > .3), far)
             for b in list(w):
-                w[b] = w[b] * (1 - f)
-            q = np.interp(t, c, np.arange(len(c)))
-            for i in range(len(c)):
-                e = np.clip(1 - np.abs(q - i), 0, 1)
-                add(w, "%s%s%d" % (side, n, i + 1), f * e * e * (3 - 2 * e))
+                w[b] = w[b] * np.clip(1 - 2 * f, 0, 1)
+            add(w, "%s%s0" % (side, n), 1 - np.abs(2 * f - 1))
+            left = np.clip(2 * f - 1, 0, 1)
+            for i in range(1, len(ts)):
+                on = S(ts[i] - soft[i - 1], ts[i] + soft[i - 1], t)
+                add(w, "%s%s%d" % (side, n, i), left * (1 - on))
+                left = left * on
+            add(w, "%s%s%d" % (side, n, len(ts)), left)
     return w
 
 
@@ -161,6 +190,23 @@ def needles(out, teeth, name, bone, like):
     return o
 
 
+def follow(o, skin):
+    """The weed lies on the skin: every point goes with the nearest point of the body."""
+    from mathutils.kdtree import KDTree
+    P, names = kit.coords(skin), {g.index: g.name for g in skin.vertex_groups}
+    tree = KDTree(len(P))
+    for i, p in enumerate(P):
+        tree.insert(p, i)
+    tree.balance()
+    near = [tree.find(p)[1] for p in kit.coords(o)]
+    w = {n: np.zeros(len(near)) for n in names.values()}
+    for i, j in enumerate(near):
+        for g in skin.data.vertices[j].groups:
+            w[names[g.group]][i] = g.weight
+    o.vertex_groups.clear()
+    dress(o, {n: v for n, v in w.items() if v.max() > 0})
+
+
 def main(out):
     bpy.ops.wm.open_mainfile(filepath=out + "/low.blend")
     paint(out, spec.SHEETS)
@@ -168,11 +214,12 @@ def main(out):
     for n, f in (("Body", body_weights), ("Head", head_weights), ("Jaw", jaw_weights)):
         o = bpy.data.objects[n]
         o.data.uv_layers.active.name = "UVMap"
-        dress(o, f(kit.coords(o)))
+        dress(o, f(kit.coords(o), np.array([e.vertices[:] for e in o.data.edges])) if n == "Body" else f(kit.coords(o)))
         parts[n] = o
     parts["Face"] = kit.join("Face", [parts.pop("Head"), parts.pop("Jaw"), needles(out, body.UPPER, "Up", "Head", bpy.data.objects["Head"]), needles(out, body.LOWER, "Low", "Jaw", bpy.data.objects["Head"])])
     parts["Hide"] = parts.pop("Body")
     parts["Hide"].name = "Hide"
+    follow(parts["Weed"], parts["Hide"])
     rig = armature(skeleton())
     for o in parts.values():
         bind(o, rig)

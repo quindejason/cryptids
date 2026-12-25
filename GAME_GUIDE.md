@@ -27,6 +27,14 @@ A one-against-many horror game. Players wait together in a lobby. One is picked 
 | Light | It is dark, and players use flashlights |
 | Start of a round | "each night starts with a cutscene" |
 
+**Added by Brady, 25 Dec 2026 (he speaks for both):**
+| Topic | Decision |
+|---|---|
+| Objectives | **Straightforward.** "its a player playing as the hunter so i think the big foot mission is a bit too complicated". One goal somebody understands at once, because a real hunter makes every round harder than bots do. |
+| Camping | "a straightforward mission that cant be easily camped by the monster": spares of everything, more than one place to finish, and waiting has to cost the monster something |
+| Balance | "we need a bigger map, more nerfs for the monster" |
+| Order of work | "before u make cutscenes run the objective by me": **Brady approves the objective first, then the film is made** |
+
 Dead by Daylight is the reference for the format only. Don't copy its characters, names, maps, powers, art or sounds.
 
 ## Proposed: the story that ties it together

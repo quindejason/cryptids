@@ -19,8 +19,13 @@ local LochNess = {
 	sway = 7, idle = 2.4, breath = { 0.16, 0.07 },
 	stance = 0.56, stride = { 5.5, 0.5 }, stroke = { 7, 0.55 },
 	heave = { 0.62, 0.5, 6 }, -- studs up, studs forward and back, degrees
-	fin = { -52, 30, 30, 34 }, -- on land: swept back, reached forward, how much further back the hind pair lies, degrees lifted
-	wing = { -14, 16, 24, -8, 26, 13 }, late = 0.34, -- in water: sweep, its swing, beat, droop, feathering, how much the tip lags
+	-- The flippers. Every list goes from the shoulder over the elbow and the wrist to the hand, in degrees.
+	-- land and hind: how far back and how far forward the shoulder swings, the front pair and the hind pair. flex: the elbow opens when it reaches and closes
+	-- when it pushes. fold: how much it is folded while it is thrown forward. raise: how far each piece is lifted then (the hand hangs down)
+	fin = { land = { -48, -6 }, hind = { -62, -34 }, flex = { 20, 6, 2 }, fold = { -26, -14, -8 }, raise = { 30, 12, -14, -10 } },
+	-- in water: how far back each piece points, its beat up and down, how much later than the shoulder (radians), the pull to the back, how far it turns its edge
+	wing = { yaw = { -18, -24, -32, -38 }, beat = { 20, 25, 31, 36 }, lag = { 0, 0.35, 0.75, 1.1 }, pull = 12, feather = { 12, 22, 30, 32 }, droop = -6 },
+	late = 0.34, -- the hind pair comes later: this part of a stroke
 	swims = { 1.4, 3.6 }, float = -0.25,
 	jaw = { model = 17.5, wide = 46, rest = 0.04, pant = 0.07 },
 	habit = { every = { 1.6, 4.4 }, turn = 62, nod = 13, tilt = 11, speed = 3.4 },

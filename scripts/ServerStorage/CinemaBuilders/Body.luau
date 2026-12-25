@@ -82,7 +82,7 @@ Specs.LochNess = {
 	tall = 3,
 	dense = 20, -- terrain water holds light bodies back to a third of their speed. This one goes through it as if it were air
 	root = V3(2, 2, 1),
-	mark = { "LeftFlipper1", V3(-1.70, -1.58, 0) }, -- the root part sits between its front flippers
+	mark = { "LeftFlipper1", V3(-1.195, -1.454, 0.289) }, -- the root part sits between its front flippers
 	rename = { Body = "Hide", RootPart = "Bones" },
 	soft = { Weed = true },
 	ghosts = { { "Neck", "Head", "Head", V3(1.2, 1.2, 2.2) }, { "Waist", "UpperTorso", "Chest", V3(2, 2, 2) } }, -- joint, part, bone, size: what other scripts look at

@@ -8,7 +8,7 @@
 ## What there is
 | Piece | Where |
 |---|---|
-| Body, weed, skeleton | `art/source/loch-ness/body.py`, `rig.py`, uploaded as 95796391999648. Measured off Brady's sheet, 50 pixels a stud |
+| Body, weed, skeleton | `art/source/loch-ness/body.py`, `rig.py`, uploaded as 104732656033843 (since 25 Dec, 15:20 ET, jointed flippers; before: 95796391999648). Measured off Brady's sheet, 50 pixels a stud |
 | How it moves | `Client/Serpent` (the code) and `Cinema/Moves/LochNess` (the numbers). Not `Client/Motion`: that one is for legs |
 | Its own view | `Cinema/Views/LochNess` with a `Ride` table: the camera sits on its head. `Cinema/Hands` (`ride`) |
 | The village, 85 pieces | `art/source/lochside/`, uploaded as 129192357121179 and 119780462654815 |
@@ -22,6 +22,15 @@ Brady: *"the neck is rlly fucked tho make the neck more smooth and no clipping i
 - **The neck is an elastic rod now** (`Client/Serpent`): both ends are given (chest and head, with the way each of them points), and the line between them takes the shape that bends least. Before, points were pushed about one by one, and two of them could fold against each other.
 - **Measured over every pose, move and the kill:** the sharpest bend between two joints is 23 degrees, and no part of it runs into another part.
 - **Two switches for a pose:** `over = true` (walls and railings don't push the neck back) and `fixed = true` (it doesn't look about by itself). A film needs both. Without them the strike in the film went another way each time.
+
+## The flippers, second version (25 Dec, afternoon)
+Brady: *"it looks like the skin stretches rather than actually moving like a real joint or limb"*. He was right: measured in Blender, the skin of the armpit was pulled to 6.2 times its length.
+- **Why:** three bones that all bent a little, the first one in the middle of the root, and weights that ran far up the flank. So the skin did the turning.
+- **Now a limb:** stiff pieces between a shoulder, an elbow, a wrist and a hand. The shoulder sits at the armpit, behind the middle of the arm. One more bone (`Flipper0`) carries the flesh round it and turns half as far. Weights fall off by the distance **over the skin**, not through the air (`spread` in `rig.py`).
+- **The movement (`Client/Serpent`):** every piece gets its own direction. On land: reach, plant the whole hand flat, push, peel off from the wrist, fold at the elbow, reach again. In water: a wave from the shoulder to the tip, and the front edge turns down on the way down. Numbers in `Cinema/Moves/LochNess`, `fin` and `wing`. Real turtles set the elbow by turning the shoulder, and twist the flipper along its length ([study](https://pmc.ncbi.nlm.nih.gov/articles/PMC3561774)).
+- **How it was checked:** the same maths in Blender for eight moments of a stroke, counting the edges that get longer than one and a half times. Worst now 3.6 for a moment at the armpit, on 284 of the body's edges instead of 770, and mostly under 2.
+- **Trap:** Roblox drops bones that hold no skin when a model is uploaded, so the tip has no bone. `Serpent` works it out.
+- **The weed copies the weights of the skin under it** (`follow`), otherwise it slides through it.
 
 ## The new objective's first version
 `Game/Scenarios/LochNess` with its numbers at the top. The design, and what is missing: `plan/our-four/4-loch-ness-monster.md`.
