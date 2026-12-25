@@ -1,12 +1,14 @@
 --[[ A made-up village on Loch Ness, October 1934. The bridge is out, and the last steamer can't find the pier in the mist.
      Four long takes, one idea in each, nothing explained twice.
        1. people with suitcases at the end of the pier. A horn, far out. The lights of a ship go by in the mist, and past
-       2. you fill a harbour lamp and light it. The light goes out over the water, and shows what has been standing there. You don't see it
+       2. you fill a harbour lamp and light it. Far out in the bright mist stands something like a post. Then it isn't there any more
        3. a friend runs for the shore. Something under the water runs along, and is faster. On the stones it has to stop
-       4. the lamps burn, her horn blows, everybody runs down the pier. It comes up beside the planks and looks after them. Then it turns its head: you are the last one
+       4. the lamps burn, her horn blows, everybody runs down the pier. You are the last one. Something drips on the planks in front of you, closer each time. You look up, and it is dark
+     Brady, 25 Dec 2026: "Make the Loch Ness less visible, like in the other ones how u barely get to see the monster". So its outline is there once,
+     far away, for three seconds. Nothing else of it is ever in the picture, and nobody hears it breathe.
      Config.Cryptids.LochNess.Film = the four "long" together.
      Sounds: ShipHorn, ShipHornFar, Paddles (art/source/lochside/sounds.py), Splash, Dive, Lapping, Snap (art/source/loch-ness/sounds.py),
-     and from the library Pour, FireWhoosh, StepWood, BreathIn. ]]
+     PlankDrop, WaterRuns, LochNessGroan (art/source/loch-ness/water.py), and from the library Pour, FireWhoosh, StepWood. ]]
 local Cinema = script.Parent.Parent
 local People = require(Cinema.People)
 local Steamer = require(Cinema.Parent.Client.Steamer)
@@ -32,9 +34,10 @@ return function(f, Film)
 	for i = 1, 14 do
 		People.prop(f, "Ring" .. i, "Ring")
 	end
-	for i = 1, 5 do
+	for i = 1, 6 do
 		People.prop(f, "Drop" .. i, "Drop")
 	end
+	People.prop(f, "Swell")
 	People.copy(f, "OilCan", ship.OilCan)
 	f:beast("It", "LochNess")
 
@@ -126,7 +129,8 @@ return function(f, Film)
 	local LONG2 = 15.4
 	local LIGHT = 6.6
 	local TANK = V3(36, 5.9, 209.2)
-	local THERE = V3(20, -7, 240)
+	local THERE = V3(12, -7, 292)
+	local GONE = 12.7
 	local function lit(t) -- it catches, sinks, and then burns
 		local a = t - LIGHT
 		return a < 0 and 0 or clamp(0.55 * exp(-a * 5) + ramp(a, 0.25, 2.4) * (0.94 + 0.06 * sin(a * 9) * sin(a * 3.7)), 0, 1.1)
@@ -163,8 +167,8 @@ return function(f, Film)
 			f:place("OilCan", V3(33.3, DECK, 206.9), deg(0, 20, 0))
 		end
 		f:place("Lantern", V3(39.4, DECK + 1.32, 206.4), deg(0, 40, 0))
-		f:put("It", t < 5 and THERE - V3(0, 60, 0) or THERE, V3(37, 0, 207)) -- nobody sees it before the lamp does
-		f:pose("It", t < 12.6 and "Watch" or "Tower")
+		f:put("It", (t < 5 or t > GONE + 1.6) and THERE - V3(0, 60, 0) or THERE - V3(0, 17 * ramp(t, GONE, GONE + 1.6) ^ 1.6, 0), V3(37, 0, 207)) -- nobody sees it before the lamp does
+		f:pose("It", "Watch")
 	end
 
 	------------------------------------------------ 3. faster than you
@@ -191,14 +195,13 @@ return function(f, Film)
 		else
 			f:place("Lantern", V3(28.6, DECK + 4, 94.6))
 		end
-		if t < HIT + 0.2 then
-			local p = wake(t)
-			f:put("It", V3(p.X, -6, p.Z), V3(p.X, -6, p.Z - 20))
-			f:pose("It", t < HIT - 0.9 and "Skim" or "Under")
+		f:put("It", V3(20, -70, 160)) -- it is not in the picture at all: only the water over it moves
+		if t < HIT then
+			f:place("Swell", wake(t) - V3(0, 1.5 * (1 - ramp(t, 0.9, 2) * (1 - ramp(t, HIT - 0.5, HIT))), 0))
 		end
 		for i = 1, 12 do -- what it leaves behind on the water
 			local t0 = 0.6 + (HIT - 0.6) * (i - 0.5) / 12
-			ring("Ring" .. i, wake(t0), t, t0, 4.6, 0.62, 3)
+			ring("Ring" .. i, wake(t0), t, t0, 4.6, 0.95, 3)
 		end
 		ring("Ring13", wake(HIT) + V3(0, 0.02, 0), t, HIT, 6, 0.8, 5)
 		ring("Ring14", wake(HIT) + V3(0, 0.02, 0), t, 9.9, 3, 0.5, 4)
@@ -207,7 +210,8 @@ return function(f, Film)
 	------------------------------------------------ 4. her horn
 	local LONG4 = 14.4
 	local HORN = 4.5
-	local RISE, TURN, BITE = 9, 11.5, 13.5
+	local RISE, BITE = 8.8, 13.24
+	local DRIPS = { { 10.1, 34.6, 138.2 }, { 10.8, 36.2, 136.6 }, { 11.4, 35.2, 135.2 }, { 11.9, 36.6, 134 }, { 12.35, 35.8, 132.8 }, { 12.7, 36.4, 131.8 } } -- when, x, z: closer to you each time
 	local START = { V3(34.2, DECK, 101), V3(37.4, DECK, 98.6), V3(32.6, DECK, 96.4), V3(39, DECK, 94.8) }
 	local moored, turn, away = ship:GetAttribute("Moored"), ship:GetAttribute("Turn"), ship:GetAttribute("Away")
 	local shipAt = Steamer.at
@@ -231,8 +235,15 @@ return function(f, Film)
 				end
 			end
 		end
-		f:put("It", V3(21.4, -6, 139.6), V3(60, -6, 139.6))
-		f:pose("It", t < RISE and "Under" or t < TURN and "After" or t < BITE - 0.5 and "Back" or "Take")
+		f:put("It", V3(21.4, t < 12.9 and -70 or -6, 134), V3(60, t < 12.9 and -70 or -6, 134)) -- beside you. A black shape for a blink, and that is all
+		f:pose("It", "Back")
+		for i, d in DRIPS do
+			local a = t - d[1]
+			if a > -0.42 and a < 0 then
+				f:place("Drop" .. i, V3(d[2], DECK + 52 * (0.42 ^ 2 - (a + 0.42) ^ 2), d[3]))
+			end
+			ring("Ring" .. 4 + i, V3(d[2], DECK + 0.07, d[3]), t, d[1], 0.7, 0.34, 1.1)
+		end
 		ring("Ring1", V3(24, WATER + 0.14, 141), t, RISE - 0.5, 5, 0.7, 4)
 		ring("Ring2", V3(24, WATER + 0.16, 141), t, RISE + 0.5, 4.4, 0.6, 4)
 	end
@@ -265,13 +276,27 @@ return function(f, Film)
 			{ 0, V3(31.4, 6.8, 87.4), V3(37, 6.4, 130), 50 },
 			{ 5.6, V3(32, 6.8, 88.6), V3(37, 7, 134), 50 },
 			{ 8.8, V3(37.4, 6.6, 113), V3(33, 7, 156), 52 },
-			{ 11.2, V3(38, 6.5, 126.4), V3(29.2, 8, 152), 55, rest = true },
-			{ 12.9, V3(36.7, 6.6, 128.6), V3(28.2, 8.1, 150), 53 },
-			{ BITE + 0.1, V3(35.9, 6.7, 129.4), V3(29, 7.6, 141), 48, rest = true }, -- too late
-			{ LONG4, V3(35.9, 6.7, 129.4), V3(29, 7.6, 141), 48, rest = true },
+			{ 10.4, V3(37.8, 6.4, 121.6), V3(36.4, 4.4, 146), 47 },
+			{ 12, V3(37.6, 6.2, 124.4), V3(36, 2.6, 136), 44, rest = true }, -- the planks, and what lies on them
+			{ 12.7, V3(37.6, 6.2, 124.7), V3(36, 2.6, 135.4), 43, rest = true },
+			{ BITE + 0.46, V3(37.8, 6, 124.8), V3(31.4, 9, 133), 48, rest = true }, -- and you look up, too late
+			{ LONG4, V3(37.8, 6, 124.8), V3(31.4, 9, 133), 48, rest = true },
 		}),
 	}
 	local glow = rgb(255, 190, 104)
+	local cues4 = {
+		{ 1, "ToldLochNessHorn", 1 }, { HORN, "ShipHorn", 1 }, { RISE - 0.4, "Splash", 0.45 }, { RISE, "WaterRuns", 0.7 }, { 9.2, "LochNessGroan", 0.6 },
+		{ BITE - 0.04, "Snap", 1 }, { BITE + 0.5, "Splash", 0.6 },
+	}
+	for i, at in { 5.6, 5.9, 6.2, 6.5, 6.8, 7.1, 7.5, 7.9, 8.4 } do
+		table.insert(cues4, { at, "StepWood", 0.55 - 0.035 * i })
+	end
+	for i, d in DRIPS do
+		table.insert(cues4, { d[1] - 0.05, "PlankDrop", 0.55 + 0.09 * i })
+	end
+	table.sort(cues4, function(a, b)
+		return a[1] < b[1]
+	end)
 
 	return {
 		{ -- 1. she goes past
@@ -317,9 +342,9 @@ return function(f, Film)
 			lights = {
 				{ at = "Lantern", color = "flame", glass = glow, full = 0.5, power = 1.6, range = 18, flicker = "flame", shadow = true },
 				{ at = V3(30, 9, 203), look = V3(36, 5, 208), angle = 80, color = "cold", power = 1.1, range = 20, shadow = false },
-				{ at = V3(16, 20, 254), look = V3(20, 6, 240), angle = 70, color = "lamp", power = function(t) -- the mist behind it lights up
-					return 1.3 * lit(t)
-				end, range = 40, shadow = false },
+				{ at = V3(16, 20, 254), look = V3(20, 6, 240), angle = 70, color = "lamp", power = function(t) -- the mist in front of it lights up
+					return 0.7 * lit(t)
+				end, range = 26, shadow = false },
 			},
 			mist = { V3(44, 2, 234), V3(70, 10, 40), 30 },
 			act = light,
@@ -358,7 +383,7 @@ return function(f, Film)
 			loops = { Lapping = 0.4 },
 			cues = {
 				{ 1.5, "ToldLochNessWater", 1 }, { 8.3, "ToldLochNessLand", 1 },
-				{ 2.4, "Stroke", 0.7 }, { 4, "Stroke", 0.9 }, { 5.3, "Stroke", 0.9 }, { HIT, "Splash", 0.8 }, { 9.9, "Dive", 0.5 }, { 7.6, "BreathIn", 0.4 },
+				{ 2.4, "Stroke", 0.7 }, { 4, "Stroke", 0.9 }, { 5.3, "Stroke", 0.9 }, { HIT, "Splash", 0.8 }, { 9.9, "Dive", 0.5 },
 				{ 0.6, "StepWood", 0.4 }, { 1.1, "StepWood", 0.4 }, { 1.6, "StepWood", 0.4 }, { 2.1, "StepWood", 0.4 }, { 2.6, "StepWood", 0.4 }, { 3.1, "StepWood", 0.45 },
 				{ 3.6, "StepWood", 0.45 }, { 4.1, "StepWood", 0.45 }, { 4.6, "StepWood", 0.4 }, { 5.1, "StepWood", 0.4 }, { 5.6, "StepWood", 0.35 },
 			},
@@ -375,23 +400,19 @@ return function(f, Film)
 			lights = {
 				{ at = "Lantern", color = "flame", glass = glow, full = 0.5, power = 1.6, range = 20, flicker = "flame", shadow = true },
 				{ at = V3(30, 15, 205), look = V3(28, 5, 156), angle = 60, color = "cold", power = 6, range = 60, shadow = true },
-				{ at = V3(43, 11, 120), look = V3(29, 8.6, 135.4), angle = 42, color = "moon", power = function(t) -- its face, once it turns to you
-					return 3.8 * ramp(t, TURN - 0.2, TURN + 0.9)
-				end, range = 50, shadow = false },
+				{ at = V3(37, 12, 131), look = V3(35.6, 2.6, 135), angle = 50, color = "moon", power = function(t) -- wet planks, and nothing above them
+					return 1.1 * ramp(t, 8.6, 10.4) * (1 - ramp(t, 12.7, 13.2))
+				end, range = 17, shadow = false },
 			},
 			mist = { V3(32, 1, 160), V3(50, 9, 70), 30 },
 			act = pier,
 			bed = function(t)
-				return (0.6 + 0.4 * ramp(t, 6, 9)) * (1 - 0.8 * ramp(t, TURN, TURN + 0.8)) -- it goes quiet when it has seen you
+				return (0.6 + 0.4 * ramp(t, 6, 9)) * (1 - 0.8 * ramp(t, 9.6, 10.8)) -- it goes quiet: only the drops are left
 			end,
 			loops = { Lapping = 0.35, Paddles = function(t)
-				return 0.3 + 0.3 * ramp(t, 2, 9)
+				return (0.3 + 0.3 * ramp(t, 2, 9)) * (1 - 0.75 * ramp(t, 9.6, 10.8))
 			end },
-			cues = {
-				{ 1, "ToldLochNessHorn", 1 }, { HORN, "ShipHorn", 1 }, { RISE - 0.4, "Splash", 0.7 }, { RISE + 1, "LochNessIdle", 0.45 }, { TURN + 0.5, "BreathIn", 0.5 },
-				{ BITE - 0.04, "Snap", 1 }, { BITE + 0.5, "Splash", 0.6 },
-				{ 5.6, "StepWood", 0.5 }, { 5.9, "StepWood", 0.5 }, { 6.2, "StepWood", 0.5 }, { 6.5, "StepWood", 0.5 }, { 6.8, "StepWood", 0.45 }, { 7.1, "StepWood", 0.4 }, { 7.5, "StepWood", 0.35 }, { 7.9, "StepWood", 0.3 }, { 8.4, "StepWood", 0.25 },
-			},
+			cues = cues4,
 		},
 	}
 end

@@ -574,6 +574,20 @@ People.Props = {
 		local d = piece(m, V3(0.1, 0.24, 0.1), CF(), rgb(196, 214, 226), M.Glass, { Transparency = 0.25, Reflectance = 0.25, CastShadow = false })
 		Instance.new("SpecialMesh", d).MeshType = Enum.MeshType.Sphere
 	end,
+	Swell = function(m) -- the water over something long that swims just below it, towards -Z. Its middle belongs on the surface
+		local d = piece(m, V3(8, 2, 24), CF(0, -0.55, 0), rgb(50, 66, 78), M.SmoothPlastic, { Reflectance = 0.03, Transparency = 0.12, CastShadow = false })
+		Instance.new("SpecialMesh", d).MeshType = Enum.MeshType.Sphere
+		for side = -1, 1, 2 do
+			for i, z in { -6, 3 } do -- foam along both flanks, and it stays behind on the water
+				local p = piece(m, V3(0.6, 0.1, 7), CF(side * (1.3 + i * 0.9), 0.12, z) * CFrame.Angles(0, side * -0.2, 0), rgb(0, 0, 0), M.SmoothPlastic, { Transparency = 1, CastShadow = false })
+				local e = Instance.new("ParticleEmitter")
+				e.Texture, e.Color, e.LightInfluence, e.Rate = "rbxasset://textures/particles/smoke_main.dds", ColorSequence.new(rgb(176, 194, 204)), 1, 34
+				e.Lifetime, e.Speed, e.SpreadAngle, e.Drag = NumberRange.new(1.4, 2.6), NumberRange.new(0.4, 1.4), Vector2.new(50, 50), 1.5
+				e.Size, e.Transparency = NumberSequence.new(0.5, 2), NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(1, 1) })
+				e.EmissionDirection, e.Shape, e.Parent = Enum.NormalId.Top, Enum.ParticleEmitterShape.Box, p
+			end
+		end
+	end,
 	Dust = function(m) -- what comes down from old boards. It falls by itself: call Emit on its emitter in a cue
 		local p = piece(m, V3(4, 0.2, 4), CF(), rgb(90, 78, 64), M.Wood, { Transparency = 1, CastShadow = false })
 		local e = Instance.new("ParticleEmitter")
