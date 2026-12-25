@@ -9,6 +9,7 @@ Two Claudes build this game. If each works its own way, the creatures, maps and 
 | A creature: body, rig, animation, ability, kill | [CREATURES.md](CREATURES.md) |
 | A map, its objectives, the round | [MAPS-AND-OBJECTIVES.md](MAPS-AND-OBJECTIVES.md) |
 | The reel, opening, reveal, endings | [CINEMATICS.md](CINEMATICS.md) |
+| Testing: any map, monster and mission part with F2 | [DEV-MENU.md](DEV-MENU.md) |
 | Logging how you built something | [builds/README.md](builds/README.md) |
 
 How things should *look* stays in `../ART_DIRECTION.md`. What we are building and in what order stays in `../plan/`.

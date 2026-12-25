@@ -1,0 +1,450 @@
+--[[ The developers' menu, the server's half. The screen is Client/Dev, opened with F2.
+     Who may use it: the admin rank of the Roblox group Zesty Bacon Studios (Brady, 25 Dec 2026), and anybody
+     in Studio. Every request is checked here. A client that asks without the rank is ignored.
+       Dev.value(name)   what the menu chose for the next round, or in Studio the attribute of the same name on this
+                         folder's parent (Game): TestCryptid, TestRole, TestSurvivors, TestBots, TestSkipCutscene,
+                         TestQuick, TestPeace, TestWatch, TestHold
+       Dev.who           the developer who pressed Start: "play as" is about them
+       Dev.cut           true = drop everything and begin the next round now (Round)
+     When the last developer leaves a server, everything they chose is forgotten. ]]
+local CollectionService = game:GetService("CollectionService")
+local GroupService = game:GetService("GroupService")
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Stats = game:GetService("Stats")
+local Config = require(ReplicatedStorage.Shared.Config)
+local Actors = require(script.Parent.Actors)
+local Combat = require(script.Parent.Combat)
+local State = ReplicatedStorage.State
+local Game = script.Parent
+
+local GROUP, RANK = 607989950, 254
+local studio = RunService:IsStudio()
+
+local Dev = { cut = false, who = nil }
+local values = {}
+local devs = {} -- player -> { God, Ready, looked at last }
+local round -- Round, once it has started
+
+local remote = Instance.new("RemoteEvent")
+remote.Name = "Dev"
+
+function Dev.value(name)
+	if values[name] ~= nil then
+		return values[name]
+	end
+	return studio and Game:GetAttribute(name) or nil
+end
+
+local function show()
+	remote:SetAttribute("Values", HttpService:JSONEncode(values))
+end
+
+local function say(player, text)
+	remote:FireClient(player, "Say", text)
+end
+
+-- Has this account the admin rank? Someone may hold several roles.
+function Dev.allowed(userId)
+	for try = 1, 4 do
+		local ok, got = pcall(GroupService.GetRolesInGroupAsync, GroupService, userId, GROUP)
+		if ok then
+			for _, role in got.Roles do
+				if role.Rank >= RANK then
+					return true
+				end
+			end
+			return false
+		end
+		task.wait(2 * try)
+	end
+	return false
+end
+
+local function join(player)
+	if (studio or Dev.allowed(player.UserId)) and player.Parent then
+		devs[player] = {}
+		player:SetAttribute("Dev", true) -- Client/Dev waits for it. It opens the menu, it gives no rights
+	end
+end
+
+-- What can be chosen for the next round. nil = back to normal.
+local function among(...)
+	local list = { ... }
+	return function(v)
+		return table.find(list, v) ~= nil
+	end
+end
+local yes = among(true, false)
+local Choices = {
+	TestCryptid = function(v)
+		return type(v) == "string" and Config.Cryptids[v] ~= nil
+	end,
+	TestRole = among("Survivor", "Cryptid"),
+	TestSurvivors = function(v)
+		return type(v) == "number" and v % 1 == 0 and v >= 1 and v < Config.MaxPlayers
+	end,
+	TestBots = yes, TestSkipCutscene = yes, TestQuick = yes, TestPeace = yes, TestWatch = yes, TestHold = yes,
+}
+
+-- A free spot on the floor next to a place.
+local function beside(at)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local ignore = {}
+	for _, a in Actors.list do
+		table.insert(ignore, a.char)
+	end
+	params.FilterDescendantsInstances, params.RespectCanCollide = ignore, true
+	for _, far in { 5, 8, 12 } do
+		for i = 0, 7 do
+			local p = at + CFrame.Angles(0, i * math.pi / 4, 0):VectorToWorldSpace(Vector3.new(0, 0, far))
+			local hit = workspace:Raycast(p + Vector3.new(0, 5, 0), Vector3.new(0, -16, 0), params)
+			if hit and hit.Normal.Y > 0.7 and not workspace:Raycast(hit.Position + Vector3.new(0, 0.5, 0), Vector3.new(0, 6, 0), params)
+				and not workspace:Raycast(at + Vector3.new(0, 3, 0), hit.Position + Vector3.new(0, 3, 0) - at - Vector3.new(0, 3, 0), params) then
+				return hit.Position
+			end
+		end
+	end
+	return at
+end
+
+local function put(actor, at, towards)
+	local floor = beside(at)
+	local look = (towards or at) - floor
+	local flat = Vector3.new(look.X, 0, look.Z)
+	round.place(actor, flat.Magnitude > 0.1 and CFrame.lookAlong(floor, flat) or CFrame.new(floor))
+end
+
+local function live(player)
+	local a = Actors.byPlayer(player)
+	if a and a.alive then
+		return a
+	end
+	say(player, "You have to be alive in a round for that")
+	return nil
+end
+
+local function hunting(player)
+	if round.kit() and Combat.live then
+		return round.kit()
+	end
+	say(player, "Wait until the hunt has begun")
+	return nil
+end
+
+-- Things that can be used now, except flares. t.part is where.
+local function lying(kit)
+	local out = {}
+	for _, t in kit.tasks do
+		if t.item and t.item ~= "Flare" and t.active then
+			table.insert(out, t)
+		end
+	end
+	return out
+end
+
+-- Goes round a list, one further each time it is asked.
+local function nextOf(d, name, list)
+	d[name] = (d[name] or 0) % math.max(1, #list) + 1
+	return list[d[name]]
+end
+
+-- Does a part of the mission the way a bot would, only without walking: it takes what is asked for, brings it, and
+-- finishes the jobs that take time. So the mission itself really runs, and what breaks here breaks for players too.
+local busy = false
+local function advance(player, kit)
+	if busy then
+		return
+	end
+	busy = true
+	local stage, goal = State:GetAttribute("Stage"), State:GetAttribute("Objective")
+	local untilTime, idle = os.clock() + 30, 0
+	while round.kit() == kit and State:GetAttribute("Stage") == stage and State:GetAttribute("Objective") == goal and os.clock() < untilTime and idle < 40 do
+		idle += 1
+		local people = Actors.survivors()
+		local me = Actors.byPlayer(player)
+		if me and table.find(people, me) then
+			table.remove(people, table.find(people, me))
+			table.insert(people, 1, me)
+		end
+		for _, a in people do
+			local did = false
+			for _, t in kit:options(a) do
+				if t.item ~= "Flare" then
+					if t.start then
+						t.finish = true -- Kit
+					else
+						t.perform(a)
+					end
+					did = true
+					break
+				end
+			end
+			if did then
+				idle = 0
+				break
+			elseif a.carrying and idle > 5 then
+				kit:letGo(a, false) -- nobody wants it any more
+			end
+		end
+		task.wait(0.12)
+	end
+	busy = false
+	if State:GetAttribute("Stage") == stage and State:GetAttribute("Objective") == goal and round.kit() == kit then
+		say(player, "That is all I can do here. The rest needs time, or somebody who walks")
+	end
+end
+
+local Commands = {}
+
+function Commands.Set(player, name, v)
+	if type(name) == "string" and Choices[name] and (v == nil or Choices[name](v)) then
+		values[name] = v
+		Dev.who = player
+		if name == "TestPeace" and Actors.cryptid() and Combat.live then
+			Actors.cryptid().frozen = v == true
+		end
+		show()
+	end
+end
+
+-- Alone, or as a watcher, it needs bots.
+function Commands.Start(player)
+	Dev.who = player
+	values.TestHold = nil
+	if #Players:GetPlayers() < Config.MinPlayers or Dev.value("TestWatch") then
+		values.TestBots = true
+	end
+	show()
+	Dev.cut = true
+end
+
+function Commands.Film()
+	Dev.film = true -- Skip
+end
+
+function Commands.Stop(player, who)
+	if hunting(player) and (who == "Survivors" or who == "Cryptid") then
+		round.decide(who)
+	end
+end
+
+function Commands.Part(player)
+	local kit = hunting(player)
+	if kit then
+		advance(player, kit)
+	end
+end
+
+function Commands.Clock(player, seconds)
+	if hunting(player) and type(seconds) == "number" and seconds >= 1 and seconds <= 3600 then
+		round.clock(seconds)
+	end
+end
+
+function Commands.Perk(player, name, on)
+	if name == "God" or name == "Ready" then
+		devs[player][name] = on == true
+		player:SetAttribute("Dev" .. name, on == true)
+	end
+end
+
+function Commands.Revive(player)
+	if hunting(player) then
+		local a = Actors.byPlayer(player)
+		if a and a.alive then
+			return say(player, "You are alive")
+		end
+		round.revive(player)
+	end
+end
+
+function Commands.Go(player, where)
+	local a, kit, d = live(player), round.kit(), devs[player]
+	if not (a and kit) then
+		return
+	end
+	if typeof(where) == "Vector3" then
+		if where == where and (where - kit.points.CryptidSpawn.Position).Magnitude < 1500 then
+			round.place(a, CFrame.new(where - Vector3.new(0, 3, 0)))
+		end
+		return
+	end
+	local at
+	if where == "Goal" then
+		local marks = {}
+		for _, p in CollectionService:GetTagged("Marker") do
+			if p:IsDescendantOf(kit.map) then
+				table.insert(marks, p)
+			end
+		end
+		at = nextOf(d, "goal", marks)
+	elseif where == "Item" then
+		local t = nextOf(d, "item", lying(kit))
+		at = t and t.part
+	elseif where == "Monster" then
+		at = Actors.cryptid() and Actors.cryptid() ~= a and Actors.cryptid().root
+	elseif where == "Person" then
+		local others = {}
+		for _, s in Actors.survivors() do
+			if s ~= a then
+				table.insert(others, s)
+			end
+		end
+		local s = nextOf(d, "person", others)
+		at = s and s.root
+	elseif where == "Start" then
+		at = kit.points.SurvivorSpawns:GetChildren()[1]
+	end
+	if at then
+		player:RequestStreamAroundAsync(at.Position, 3)
+		put(a, at.Position)
+	else
+		say(player, "There is none now")
+	end
+end
+
+function Commands.Take(player)
+	local a, kit = live(player), hunting(player)
+	if a and kit and a.role == "Survivor" then
+		local t = nextOf(devs[player], "take", lying(kit))
+		if a.carrying then
+			kit:letGo(a, false)
+		end
+		if t then
+			t.perform(a)
+		else
+			say(player, "Nothing is lying about")
+		end
+	end
+end
+
+function Commands.Flare(player)
+	local a = live(player)
+	if a and a.role == "Survivor" then
+		a.flares = 1
+		a.char:SetAttribute("Flares", 1)
+	end
+end
+
+-- me = true: it catches you. Otherwise the nearest of the others, and you stand beside it.
+function Commands.Kill(player, me)
+	local c, a = Actors.cryptid(), Actors.byPlayer(player)
+	if not (hunting(player) and c and c.alive) or c.killing then
+		return
+	end
+	local victim
+	for _, s in Actors.survivors() do
+		if (s == a) == (me == true) and not s.aboard and (not victim or (s.root.Position - c.root.Position).Magnitude < (victim.root.Position - c.root.Position).Magnitude) then
+			victim = s
+		end
+	end
+	if not victim or c == a and me then
+		return say(player, "There is nobody it could catch")
+	end
+	put(c, victim.root.Position, victim.root.Position)
+	if a and a.alive and a ~= c and a ~= victim then
+		put(a, victim.root.Position + victim.root.CFrame.RightVector * 9, victim.root.Position)
+	end
+	task.wait(0.6)
+	if victim.alive and Combat.live and not c.killing then
+		c.stunnedUntil = 0
+		Combat.kill(c, victim)
+	end
+end
+
+function Commands.Ability(player)
+	local c = Actors.cryptid()
+	if hunting(player) and c then
+		local held = c.frozen
+		c.frozen, c.abilityAt = false, 0
+		if not Combat.ability(c) then
+			say(player, "It can't right now")
+		end
+		c.frozen = held
+	end
+end
+
+-- The free camera looks at places far from the body: the map has to be there too.
+function Commands.Eye(player, at)
+	local d = devs[player]
+	if typeof(at) == "Vector3" and at == at and at.Magnitude < 1e5 then
+		if not d.eye then
+			d.eye = Instance.new("Part")
+			d.eye.Name, d.eye.Anchored, d.eye.Transparency, d.eye.Size = "DevEye", true, 1, Vector3.one
+			d.eye.CanCollide, d.eye.CanQuery, d.eye.CanTouch = false, false, false
+			d.eye.Parent = workspace
+			d.focus = player.ReplicationFocus
+		end
+		d.eye.Position = at
+		player.ReplicationFocus = d.eye
+	elseif d.eye then
+		player.ReplicationFocus = d.focus and d.focus:IsDescendantOf(workspace) and d.focus or nil
+		d.eye:Destroy()
+		d.eye = nil
+	end
+end
+
+-- Every tenth of a second, from Round.
+local told = 0
+function Dev.step()
+	if next(devs) == nil then
+		return
+	end
+	local now, server = os.clock(), workspace:GetServerTimeNow()
+	for player, d in devs do
+		local a = Actors.byPlayer(player)
+		if a and a.alive then
+			a.safe = d.God == true -- Combat, Bots
+			if d.Ready then
+				a.stamina, a.attackAt, a.abilityAt, a.effort, a.windedUntil, a.slowMissUntil = 1, math.min(a.attackAt, now), math.min(a.abilityAt, now), 0, 0, 0
+				for _, name in { "AttackReadyAt", "AbilityReadyAt" } do
+					if (a.char:GetAttribute(name) or 0) > server then
+						a.char:SetAttribute(name, 0)
+					end
+				end
+				if a.role == "Survivor" and a.flares < 1 then
+					Commands.Flare(player)
+				end
+			end
+		end
+	end
+	if now > told then
+		told = now + 1
+		remote:SetAttribute("Server", string.format("server %.1f ms, %d MB", Stats.HeartbeatTime * 1000, Stats:GetTotalMemoryUsageMb()))
+	end
+end
+
+function Dev.start(r)
+	round = r
+	remote.Parent = ReplicatedStorage.Remotes
+	show()
+	remote.OnServerEvent:Connect(function(player, name, ...)
+		if devs[player] and type(name) == "string" and Commands[name] then
+			Commands[name](player, ...)
+		end
+	end)
+	Players.PlayerAdded:Connect(join)
+	for _, p in Players:GetPlayers() do
+		task.spawn(join, p)
+	end
+	Players.PlayerRemoving:Connect(function(player)
+		local d = devs[player]
+		devs[player] = nil
+		if d and d.eye then
+			d.eye:Destroy()
+		end
+		if Dev.who == player then
+			Dev.who = nil
+		end
+		if d and next(devs) == nil then
+			table.clear(values)
+			show()
+		end
+	end)
+end
+
+return Dev

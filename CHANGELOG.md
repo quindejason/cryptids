@@ -450,3 +450,11 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Backup:** `ServerStorage.Backup_2026-12-25_Truck`.
 
 **Tested in play, on one PC, with bots:** three rounds won, one lost against a hunting Bigfoot, one as him. No script errors. Numbers and what is untested: `method/builds/bigfoot.md`.
+
+### 2026-12-25 18:10 ET | bradyf81's Claude
+**A developers' menu on F2, for the admin rank of Zesty Bacon Studios (Brady asked for it).** Any map, any monster, any number of survivors, bots on a live server, every part of a mission, kills, free camera, numbers. How to use it: `method/DEV-MENU.md`.
+- **New:** `Game/Dev`, `Client/Dev`.
+- **Changed:** `Game/Round` (what is chosen comes from `Dev.value`, a round can be cut short, somebody can come back to life), `Skip`, `Kit` (`finish`), `Combat` and `Bots` (`safe`), `Client/Controls`, `Eyes`, `Night`.
+- **Gone:** the small "Studio only" panel in the lobby (`Client/Hud`). `Remotes.TestChoice` is not used any more.
+- **Backup:** `ServerStorage.Backup_2026-12-25_Dev`.
+- **Seen on the way, not fixed:** seven pictures don't load any more. Six are the `TextureID` of `ArtKit` models (PhoneBooth, FuelPump, SupplyPile, Transformer, SnowRock) and of `Lobby.Clock`, one (81504106) is somebody's clothing.

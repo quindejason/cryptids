@@ -195,6 +195,9 @@ function Kit:station(part, o)
 				t.stop(actor)
 			end
 		end
+		if t.finish then -- a developer is in a hurry (Dev)
+			t.fraction, hands = 1, 1
+		end
 		if hands > 0 then
 			t.fraction = math.min(1, t.fraction + dt * hands ^ 0.7 / o.seconds)
 			part:SetAttribute("Work", math.round(t.fraction * 100) / 100)

@@ -29,10 +29,10 @@ Brady speaks for both owners. **Never publish.** Brady's words are quoted, every
 | 14 | All sounds, once more, with ElevenLabs | **Not started** as a round of its own |
 | 15 | Yeti, Mothman, Chupacabra from the ground up | **Not started** |
 
-| 16 | **Dev menu on F2** for the admins of the group that owns the game | **Not started, next.** Brady, 25 Dec, 17:48 ET: *"Make sure cryptids has a dev menu that admins of zesty bacon studios can use and u press f2 to access it and it should uhh allow us to test out the diff maps and monsters and test anything that needs to be tested"* |
+| 16 | **Dev menu on F2** for the admins of Zesty Bacon Studios | **Done, 25 Dec, 18:10 ET.** How to use it: `../method/DEV-MENU.md`. No verdict from Brady yet |
 | 17 | **Ready for playtesters** once the first eight monsters are fully done | Brady, same message: *"as soon as the first 8 that we are working on are fully done, make sure its ready to be published to play testers and be playtested on roblox"*. Publishing itself still needs his yes |
 
-Suggested order: 16, 8, 5, 9, 10, 11, 12, 14, 13, 15, 17. (It was 6, 7, 9, 11, 5, 8, 10, 12, 13, 14, 15.) Small ones that Brady will notice first, then the two missions he has just approved.
+Suggested order: 8, 5, 9, 10, 11, 12, 14, 13, 15, 17. (It was 6, 7, 9, 11, 5, 8, 10, 12, 13, 14, 15.) Small ones that Brady will notice first, then the two missions he has just approved.
 
 ## 4. The Loch Ness film: done
 Brady: *"in the cutscene the Loch Ness is very glitchy and the breaths out is sound dumb. Make the Loch Ness less visible, like in the other ones how u barely get to see the monster do it with this."* What it is now: `../method/builds/loch-ness.md`, "The film, third version". Change it only if he says so.

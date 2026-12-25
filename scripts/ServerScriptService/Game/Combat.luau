@@ -98,6 +98,8 @@ local function startKill(c, s)
 	end)
 end
 
+Combat.kill = startKill -- Dev
+
 -- The first catch only hurts: a short burst of speed to get away, and the monster loses a moment.
 -- After that they breathe loudly, and the next catch is the kill.
 local function hurt(c, s)
@@ -122,7 +124,7 @@ function Combat.attack(c, quiet)
 	local reach = Config.Cryptids[State:GetAttribute("Cryptid")].Reach
 	local best, bestDistance
 	for _, s in Actors.survivors() do
-		if s.beingKilled or s.aboard then -- aboard: on the steamer that takes them away (Scenarios/LochNess)
+		if s.beingKilled or s.aboard or s.safe then -- aboard: on the steamer that takes them away (Scenarios/LochNess). safe: Dev
 			continue
 		end
 		local distance, dot = facing(c, s)

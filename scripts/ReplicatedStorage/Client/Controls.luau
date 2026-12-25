@@ -64,10 +64,11 @@ end
 
 function Controls.step()
 	local playing, role, phase = View.playing(), View.role(), View.phase()
-	Inputs.Survivor.Enabled = playing and role == "Survivor"
-	Inputs.Cryptid.Enabled = playing and role == "Cryptid" and phase == "Hunt"
-	Inputs.Spectate.Enabled = View.hunting() and Eyes.watching ~= nil
-	ProximityPromptService.Enabled = playing
+	local mine = playing and not View.menu -- the developers' menu is not open
+	Inputs.Survivor.Enabled = mine and role == "Survivor"
+	Inputs.Cryptid.Enabled = mine and role == "Cryptid" and phase == "Hunt"
+	Inputs.Spectate.Enabled = View.hunting() and Eyes.watching ~= nil and not View.menu
+	ProximityPromptService.Enabled = mine
 	if not Inputs.Survivor.Enabled then
 		sprinting = false
 	elseif sprinting and not Inputs.Survivor.Sprint:GetState() then

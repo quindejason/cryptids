@@ -2,7 +2,6 @@
 local CollectionService = game:GetService("CollectionService")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
@@ -289,38 +288,6 @@ function Hud.quiet() -- no words in front of what is happening
 	announceUntil, hintUntil = 0, 0
 end
 
--- Only in Studio: choose what to test
-if RunService:IsStudio() then
-	local panel = View.group(gui, Vector2.new(0, 1), UDim2.new(0, 26, 1, -28), UDim2.fromOffset(210, 84))
-	panel.Name = "TestPanel"
-	local roles, ids = { "Random", "Survivor", "Cryptid" }, { "Random", table.unpack(Config.Order) }
-	local r, i = 1, 1
-	local function button(y)
-		local b = View.make("TextButton", { Position = UDim2.fromOffset(0, y), Size = UDim2.fromOffset(210, 28), BackgroundColor3 = View.Black, BackgroundTransparency = 0.45, BorderSizePixel = 0, FontFace = View.Plain, TextSize = 16, TextColor3 = View.Bone }, panel)
-		View.make("UICorner", { CornerRadius = UDim.new(0, 5) }, b)
-		return b
-	end
-	View.small(panel, 14, { Size = UDim2.fromOffset(210, 16), Text = "Studio only: next night", TextXAlignment = Left, TextTransparency = 0.4 })
-	local a, b = button(22), button(55)
-	local function show()
-		a.Text, b.Text = "Play as: " .. roles[r], "Cryptid: " .. ids[i]
-	end
-	local function send()
-		show()
-		ReplicatedStorage.Remotes.TestChoice:FireServer(roles[r], ids[i])
-	end
-	a.Activated:Connect(function()
-		r = r % #roles + 1
-		send()
-	end)
-	b.Activated:Connect(function()
-		i = i % #ids + 1
-		send()
-	end)
-	show()
-	Hud.panel = panel
-end
-
 local function cooldown(char, attribute)
 	return math.max(0, (char:GetAttribute(attribute) or 0) - workspace:GetServerTimeNow())
 end
@@ -366,9 +333,6 @@ function Hud.step(dt)
 	local inLobby = phase == "Waiting" or phase == "Countdown"
 
 	lobby.Visible, title.Visible = inLobby, inLobby
-	if Hud.panel then
-		Hud.panel.Visible = inLobby
-	end
 	if inLobby then
 		local here = #game:GetService("Players"):GetPlayers()
 		lobbySmall.Text = phase == "Waiting" and "THE ARCHIVE IS OPEN" or "THE NEXT CASE"

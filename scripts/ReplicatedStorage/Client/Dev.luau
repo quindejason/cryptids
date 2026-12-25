@@ -1,0 +1,473 @@
+--[[ The developers' menu: F2 opens and closes it. On a phone there is a small DEV button at the top.
+     Only for whoever the server marked as a developer (ServerScriptService/Game/Dev, which also checks every request).
+     Three pages: the next round, this round, and looking around. What only changes your own screen is done here
+     (free camera, bright, names through walls, no words), everything else is asked from the server.
+     View.menu = true while it is open: then the mouse is free, and keys don't reach the game. View.free = true: the camera flies alone. ]]
+local CollectionService = game:GetService("CollectionService")
+local HttpService = game:GetService("HttpService")
+local Lighting = game:GetService("Lighting")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Stats = game:GetService("Stats")
+local UserInputService = game:GetService("UserInputService")
+local View = require(script.Parent.View)
+local State, Config = View.State, View.Config
+
+local Dev = {}
+local player = View.player
+local Left, Right = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
+local W, H = 800, 560
+
+local ready, open = false, false
+local remote, gui, panel, status, numbers, note
+local chosen = {} -- what the server says is chosen
+local own = {} -- Free, Bright, Names, Clean: only here
+local refreshers = {}
+local noteUntil = 0
+
+local function ask(...)
+	remote:FireServer(...)
+end
+
+local function say(text)
+	note.Text = text
+	noteUntil = os.clock() + 4
+end
+
+local function refresh()
+	for _, fn in refreshers do
+		fn()
+	end
+end
+
+-- Pieces -------------------------------------------------------------------------------------------------------------
+local function button(parent, text, width, press, height)
+	local b = View.make("TextButton", {
+		Size = UDim2.fromOffset(width, height or 34), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.9, BorderSizePixel = 0,
+		FontFace = View.Plain, TextSize = 16, TextColor3 = View.Bone, Text = text, AutoButtonColor = true, TextWrapped = true,
+	}, parent)
+	View.make("UICorner", { CornerRadius = UDim.new(0, 4) }, b)
+	b.Activated:Connect(press)
+	return b
+end
+
+local function mark(b, on)
+	b.BackgroundColor3 = on and View.Red or View.Bone
+	b.BackgroundTransparency = on and 0.1 or 0.9
+end
+
+-- isOn() is asked again whenever something changes.
+local function choice(parent, text, width, isOn, press, height)
+	local b = button(parent, text, width, press, height)
+	table.insert(refreshers, function()
+		mark(b, isOn())
+	end)
+	return b
+end
+
+local function row(page, title, order)
+	local r = View.frame(page, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = order })
+	View.small(r, 15, { Size = UDim2.fromOffset(120, 34), Text = title, TextXAlignment = Left, TextTransparency = 0.35 })
+	local inner = View.frame(r, { Position = UDim2.fromOffset(126, 0), Size = UDim2.new(1, -126, 0, 0), AutomaticSize = Enum.AutomaticSize.Y })
+	View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Wraps = true, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, inner)
+	return inner
+end
+
+local function page(parent)
+	local p = View.frame(parent, { Position = UDim2.fromOffset(24, 104), Size = UDim2.new(1, -48, 1, -160), Visible = false })
+	View.make("UIListLayout", { Padding = UDim.new(0, 12), SortOrder = Enum.SortOrder.LayoutOrder }, p)
+	return p
+end
+
+-- Pages --------------------------------------------------------------------------------------------------------------
+local function set(name)
+	return function(v)
+		ask("Set", name, v)
+	end
+end
+
+local function nextRound(p)
+	local r = row(p, "MAP AND MONSTER", 1)
+	local ids = { false, table.unpack(Config.Order) }
+	for _, id in ids do
+		local info = id and Config.Cryptids[id]
+		local b = choice(r, "", 200, function()
+			return (chosen.TestCryptid or false) == id
+		end, function()
+			ask("Set", "TestCryptid", id or nil)
+		end, 50)
+		View.small(b, 18, { Position = UDim2.fromOffset(10, 6), Size = UDim2.new(1, -14, 0, 20), Text = info and info.Name or "Random", TextXAlignment = Left })
+		View.small(b, 13, { Position = UDim2.fromOffset(10, 27), Size = UDim2.new(1, -14, 0, 16), Text = info and info.Place .. ", " .. info.Year or "Like a normal round", TextXAlignment = Left, TextTransparency = 0.35, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd })
+	end
+
+	r = row(p, "PLAY AS", 2)
+	local function playing()
+		return chosen.TestWatch and "Watch" or chosen.TestRole or "Random"
+	end
+	for _, o in { { "Random", "Random" }, { "Survivor", "Survivor" }, { "Cryptid", "Monster" }, { "Watch", "Nobody, only watch" } } do
+		choice(r, o[2], o[1] == "Watch" and 160 or 100, function()
+			return playing() == o[1]
+		end, function()
+			ask("Set", "TestWatch", o[1] == "Watch" or nil)
+			ask("Set", "TestRole", (o[1] == "Survivor" or o[1] == "Cryptid") and o[1] or nil)
+		end)
+	end
+
+	r = row(p, "SURVIVORS", 3)
+	for i = 1, Config.MaxPlayers - 1 do
+		choice(r, tostring(i), 40, function()
+			return (chosen.TestSurvivors or Config.StudioSurvivorBots) == i
+		end, function()
+			ask("Set", "TestSurvivors", i)
+		end)
+	end
+	choice(r, "Fill with bots", 130, function()
+		if chosen.TestBots == nil then
+			return RunService:IsStudio()
+		end
+		return chosen.TestBots
+	end, function()
+		local on = chosen.TestBots
+		if on == nil then
+			on = RunService:IsStudio()
+		end
+		ask("Set", "TestBots", not on)
+	end)
+
+	r = row(p, "THE ROUND", 4)
+	for _, o in { { "TestSkipCutscene", "Without the film" }, { "TestQuick", "Quick start" }, { "TestPeace", "Monster stands still" }, { "TestHold", "Wait in the lobby" } } do
+		choice(r, o[2], 150, function()
+			return chosen[o[1]] == true
+		end, function()
+			ask("Set", o[1], not chosen[o[1]] or nil)
+		end)
+	end
+
+	r = row(p, "", 5)
+	local go = button(r, "START IT NOW", 306, function()
+		ask("Start")
+		Dev.toggle(false)
+	end, 42)
+	mark(go, true)
+	View.small(r, 14, { Size = UDim2.fromOffset(300, 42), Text = "Ends the round that is running, for everybody on this server", TextXAlignment = Left, TextTransparency = 0.4 })
+end
+
+local function thisRound(p)
+	local function buttons(title, order, list)
+		local r = row(p, title, order)
+		for _, o in list do
+			button(r, o[1], o[2], function()
+				ask(table.unpack(o, 3))
+			end)
+		end
+		return r
+	end
+	local function perk(r, text, width, name)
+		choice(r, text, width, function()
+			return player:GetAttribute("Dev" .. name) == true
+		end, function()
+			ask("Perk", name, not player:GetAttribute("Dev" .. name))
+		end)
+	end
+	buttons("MISSION", 1, { { "Do this part for us", 170, "Part" }, { "Survivors win", 130, "Stop", "Survivors" }, { "Monster wins", 130, "Stop", "Cryptid" } })
+	buttons("TIME", 2, { { "Skip the film", 120, "Film" }, { "10 seconds left", 130, "Clock", 10 }, { "2 minutes left", 130, "Clock", 120 }, { "12 minutes left", 130, "Clock", 720 } })
+	local me = row(p, "ME", 3)
+	perk(me, "Can't be caught", 140, "God")
+	perk(me, "Everything is ready", 160, "Ready")
+	button(me, "Back to life", 110, function()
+		ask("Revive")
+	end)
+	button(me, "A flare", 80, function()
+		ask("Flare")
+	end)
+	button(me, "Next thing", 100, function()
+		ask("Take")
+	end)
+	local m = row(p, "MONSTER", 4)
+	choice(m, "Stands still", 120, function()
+		return chosen.TestPeace == true
+	end, function()
+		ask("Set", "TestPeace", not chosen.TestPeace or nil)
+	end)
+	for _, o in { { "Use its ability", 130, "Ability" }, { "Show me a kill", 130, "Kill" }, { "Let it catch me", 130, "Kill", true } } do
+		button(m, o[1], o[2], function()
+			ask(table.unpack(o, 3))
+			if o[3] == "Kill" then
+				Dev.toggle(false)
+			end
+		end)
+	end
+	buttons("GO TO", 5, { { "Next goal", 105, "Go", "Goal" }, { "Next thing", 105, "Go", "Item" }, { "Monster", 105, "Go", "Monster" }, { "Next person", 110, "Go", "Person" }, { "The start", 105, "Go", "Start" } })
+	View.small(p, 14, { LayoutOrder = 6, Size = UDim2.new(1, 0, 0, 40), TextXAlignment = Left, TextTransparency = 0.4,
+		Text = "Do this part for us: the real mission runs, only without the walking. Everything is ready: no waiting for sprint, flare, attack and ability." })
+end
+
+local function look(p)
+	local r = row(p, "CAMERA", 1)
+	local function toggle(parent, text, width, name)
+		choice(parent, text, width, function()
+			return own[name] == true
+		end, function()
+			own[name] = not own[name]
+			refresh()
+			if name == "Free" and own.Free then
+				Dev.toggle(false)
+			end
+		end)
+	end
+	toggle(r, "Free camera", 130, "Free")
+	button(r, "Put me there", 120, function()
+		ask("Go", workspace.CurrentCamera.CFrame.Position)
+		own.Free = false
+		refresh()
+	end)
+	View.small(p, 14, { LayoutOrder = 2, Size = UDim2.new(1, 0, 0, 20), TextXAlignment = Left, TextTransparency = 0.4, Text = "W A S D to fly, E up, Q down, Shift faster. The mouse looks around while this menu is closed." })
+	r = row(p, "SEE", 3)
+	toggle(r, "Bright", 100, "Bright")
+	toggle(r, "Everyone and everything, through walls", 280, "Names")
+	toggle(r, "No words, for pictures", 170, "Clean")
+end
+
+-- Building it --------------------------------------------------------------------------------------------------------
+local function build()
+	gui = View.screen("Dev", 60)
+	panel = View.group(gui, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(W, H))
+	panel.BackgroundColor3, panel.BackgroundTransparency, panel.Visible = Color3.fromRGB(14, 13, 12), 0.06, false
+	View.make("UICorner", { CornerRadius = UDim.new(0, 8) }, panel)
+	View.make("UIStroke", { Color = View.Bone, Transparency = 0.8 }, panel)
+	-- Modal sets the mouse free in first person. It also catches clicks that miss a button.
+	View.make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", Modal = true, ZIndex = 0 }, panel)
+	View.text(panel, 26, { Position = UDim2.fromOffset(24, 14), Size = UDim2.fromOffset(200, 32), Text = "Developer", TextXAlignment = Left })
+	status = View.small(panel, 15, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -70, 0, 16), Size = UDim2.fromOffset(480, 28), TextXAlignment = Right, TextTransparency = 0.3 })
+	local close = button(panel, "X", 32, function()
+		Dev.toggle(false)
+	end, 28)
+	close.AnchorPoint, close.Position = Vector2.new(1, 0), UDim2.new(1, -24, 0, 16)
+	note = View.small(panel, 16, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 24, 1, -34), Size = UDim2.new(1, -48, 0, 20), TextXAlignment = Left, TextColor3 = View.Ember })
+	numbers = View.small(panel, 14, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 24, 1, -12), Size = UDim2.new(1, -48, 0, 18), TextXAlignment = Left, TextTransparency = 0.35, TextWrapped = false })
+
+	local pages, tabs, now = {}, {}, 1
+	local bar = View.frame(panel, { Position = UDim2.fromOffset(24, 56), Size = UDim2.new(1, -48, 0, 34) })
+	View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, bar)
+	local function show(i)
+		now = i
+		for k, p in pages do
+			p.Visible = k == now
+			mark(tabs[k], k == now)
+		end
+	end
+	for i, o in { { "Next round", nextRound }, { "This round", thisRound }, { "Look around", look } } do
+		pages[i] = page(panel)
+		o[2](pages[i])
+		tabs[i] = button(bar, o[1], 140, function()
+			show(i)
+		end)
+	end
+	show(1)
+
+	local phone = View.make("TextButton", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 6), Size = UDim2.fromOffset(58, 30), BackgroundColor3 = View.Black, BackgroundTransparency = 0.5, FontFace = View.Plain, TextSize = 15, TextColor3 = View.Bone, Text = "DEV", Visible = false }, gui)
+	View.make("UICorner", { CornerRadius = UDim.new(0, 5) }, phone)
+	phone.Activated:Connect(function()
+		Dev.toggle(not open)
+	end)
+	Dev.phone = phone
+
+	-- Its own action, before everything else, so that it works in every phase.
+	local context = View.make("InputContext", { Name = "DevInput", Priority = 3000, Sink = false }, gui)
+	local action = View.make("InputAction", { Name = "Menu", Type = Enum.InputActionType.Bool }, context)
+	View.make("InputBinding", { KeyCode = Enum.KeyCode.F2 }, action)
+	action.Pressed:Connect(function()
+		Dev.toggle(not open)
+	end)
+end
+
+function Dev.toggle(on)
+	open = on
+	View.menu = on
+	panel.Visible = on
+	if on then
+		refresh()
+	end
+end
+
+-- What only this screen shows ----------------------------------------------------------------------------------------
+local eye, pitch, yaw, eyeAt, wasFree = nil, 0, 0, 0, false
+local function free(dt)
+	local camera = workspace.CurrentCamera
+	local root = View.char() and View.char():FindFirstChild("HumanoidRootPart")
+	if own.Free ~= wasFree then
+		wasFree = own.Free
+		View.free = own.Free -- Night: no flashlight in front of it
+		if own.Free then
+			eye = camera.CFrame.Position
+			pitch, yaw = camera.CFrame:ToOrientation()
+			own.root, own.held = root, root and root.Anchored
+			if root then
+				root.Anchored = true -- the keys fly the camera, the body waits
+			end
+		else
+			camera:SetAttribute("TestEye", nil)
+			if own.root and own.root.Parent then
+				own.root.Anchored = own.held
+			end
+			own.root = nil
+			UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+			ask("Eye")
+		end
+	end
+	if not own.Free then
+		return
+	end
+	if not open then
+		UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+		local d = UserInputService:GetMouseDelta() * 0.004
+		yaw -= d.X
+		pitch = math.clamp(pitch - d.Y, -1.5, 1.5)
+		local function key(code)
+			return UserInputService:IsKeyDown(Enum.KeyCode[code]) and 1 or 0
+		end
+		local way = Vector3.new(key("D") - key("A"), key("E") - key("Q"), key("S") - key("W"))
+		if way.Magnitude > 0 then
+			eye += CFrame.fromOrientation(pitch, yaw, 0):VectorToWorldSpace(way.Unit) * dt * (key("LeftShift") == 1 and 140 or 40)
+		end
+	else
+		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+	end
+	camera:SetAttribute("TestEye", CFrame.new(eye) * CFrame.fromOrientation(pitch, yaw, 0))
+	if os.clock() > eyeAt then
+		eyeAt = os.clock() + 1
+		ask("Eye", eye) -- the map is sent for where the camera is
+	end
+end
+
+local before
+local function bright()
+	if own.Bright then
+		before = before or { Lighting.Ambient, Lighting.OutdoorAmbient }
+		Lighting.Ambient, Lighting.OutdoorAmbient = Color3.fromRGB(190, 190, 190), Color3.fromRGB(190, 190, 190)
+		Lighting.ExposureCompensation = math.max(Lighting.ExposureCompensation, 2.4) -- Night sets this one again each frame
+	elseif before then
+		Lighting.Ambient, Lighting.OutdoorAmbient = before[1], before[2]
+		before = nil
+	end
+end
+
+local signs, signsAt = {}, 0
+local function names()
+	if os.clock() < signsAt and own.Names then
+		return
+	end
+	signsAt = os.clock() + 0.5
+	local want = {}
+	if own.Names and View.map() then
+		for _, m in View.actors() do
+			if m ~= View.char() and m:GetAttribute("Alive") then
+				want[m] = { m.PrimaryPart, m:GetAttribute("Role") == "Cryptid" and "Monster" or m:GetAttribute("DisplayName"), m:GetAttribute("Role") == "Cryptid" and View.Red or View.Ember }
+			end
+		end
+		for _, tag in { "Item", "Marker" } do
+			for _, at in CollectionService:GetTagged(tag) do
+				if at:IsDescendantOf(View.map()) then
+					want[at] = { at, tag == "Item" and at.Parent.Name or at:GetAttribute("Label"), View.Bone }
+				end
+			end
+		end
+	end
+	for key, sign in signs do
+		if not want[key] then
+			for _, i in sign do
+				i:Destroy()
+			end
+			signs[key] = nil
+		end
+	end
+	for key, o in want do
+		if not signs[key] then
+			local b = View.make("BillboardGui", { Adornee = o[1], AlwaysOnTop = true, Size = UDim2.fromOffset(150, 20), LightInfluence = 0, MaxDistance = 1500 }, gui)
+			View.small(b, 14, { Size = UDim2.fromScale(1, 1), Text = o[2] or "", TextColor3 = o[3], TextStrokeTransparency = 0.4 })
+			signs[key] = { b }
+			if key:IsA("Model") then
+				table.insert(signs[key], View.make("Highlight", { Adornee = key, FillColor = o[3], FillTransparency = 0.7, OutlineColor = o[3] }, gui))
+			end
+		end
+	end
+end
+
+local shut = {}
+local function clean()
+	for _, g in player.PlayerGui:GetChildren() do
+		if own.Clean and g:IsA("ScreenGui") and g ~= gui and g.Enabled then
+			g.Enabled = false
+			shut[g] = true
+		end
+	end
+	if not own.Clean and next(shut) then
+		for g in shut do
+			g.Enabled = true
+		end
+		table.clear(shut)
+	end
+end
+
+-- Numbers ------------------------------------------------------------------------------------------------------------
+local frames, slowest, since, shown = 0, 0, 0, ""
+local function count(dt)
+	frames += 1
+	slowest = math.max(slowest, dt)
+	since += dt
+	if since < 1 then
+		return
+	end
+	local ok, drawn = pcall(function()
+		return string.format("%d draws, %.1fM triangles", Stats.SceneDrawcallCount, Stats.SceneTriangleCount / 1e6)
+	end)
+	shown = string.format("%d frames a second, slowest %d ms   |   ping %d ms   |   %d MB   |   %s   |   %s",
+		math.round(frames / since), math.round(slowest * 1000), math.round(player:GetNetworkPing() * 1000), math.round(Stats:GetTotalMemoryUsageMb()),
+		ok and drawn or "-", remote:GetAttribute("Server") or "")
+	frames, slowest, since = 0, 0, 0
+end
+
+function Dev.step(dt)
+	if not ready then
+		return
+	end
+	count(dt)
+	free(dt)
+	bright()
+	names()
+	clean()
+	Dev.phone.Visible = View.touch() and not open
+	if open then
+		local info = View.info()
+		local left = math.ceil(View.left())
+		status.Text = string.format("%s   %s   %d:%02d   %d of %d alive", info and info.Name or "Lobby", View.phase() or "", left // 60, left % 60, State:GetAttribute("Alive") or 0, State:GetAttribute("Survivors") or 0)
+		numbers.Text = shown
+		if os.clock() > noteUntil then
+			note.Text = ""
+		end
+	end
+end
+
+task.spawn(function()
+	while not player:GetAttribute("Dev") do
+		player:GetAttributeChangedSignal("Dev"):Wait()
+	end
+	remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Dev")
+	build()
+	local function values()
+		chosen = HttpService:JSONDecode(remote:GetAttribute("Values") or "{}")
+		refresh()
+	end
+	values()
+	remote:GetAttributeChangedSignal("Values"):Connect(values)
+	player:GetAttributeChangedSignal("DevGod"):Connect(refresh)
+	player:GetAttributeChangedSignal("DevReady"):Connect(refresh)
+	remote.OnClientEvent:Connect(function(kind, text)
+		if kind == "Say" then
+			say(text)
+		end
+	end)
+	ready = true
+end)
+
+return Dev

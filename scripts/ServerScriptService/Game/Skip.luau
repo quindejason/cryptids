@@ -6,6 +6,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
+local Dev = require(script.Parent.Dev)
 local State = ReplicatedStorage.State
 
 local Skip = {}
@@ -34,6 +35,7 @@ function Skip.wait(seconds)
 	local start = os.clock()
 	local last = start + seconds - Config.Title - 1 -- too late to be worth it: the title is about to come
 	table.clear(yes)
+	Dev.film = false
 	State:SetAttribute("SkipAt", 0)
 	while os.clock() < start + seconds do
 		local now = os.clock()
@@ -41,7 +43,7 @@ function Skip.wait(seconds)
 		local n, need = count()
 		State:SetAttribute("SkipYes", n)
 		State:SetAttribute("SkipNeed", open and need or 0)
-		if open and need > 0 and n >= need then
+		if open and need > 0 and n >= need or Dev.film or Dev.cut then
 			State:SetAttribute("SkipAt", workspace:GetServerTimeNow())
 			task.wait(Config.Skip.Fade)
 			break

@@ -178,11 +178,13 @@ function Eyes.step(dt)
 			camera.FieldOfView = View.ease(camera.FieldOfView, sprint and 78 or 70, 6, dt)
 			local t = os.clock() * (sprint and 13 or 8.5)
 			local amount = math.clamp(speed / 17, 0, 1) * 0.13
-			hum.CameraOffset = Vector3.new(math.sin(t / 2) * amount, math.abs(math.sin(t / 2)) * amount, 0)
+			if hum then -- a new body comes in pieces
+				hum.CameraOffset = Vector3.new(math.sin(t / 2) * amount, math.abs(math.sin(t / 2)) * amount, 0)
+			end
 		elseif alive then
 			setMode("Cryptid")
 			hum.CameraOffset = Vector3.new(1.8, View.info() and View.info().Camera.Up or 1.5, 0)
-			if View.hunting() and not View.touch() then
+			if View.hunting() and not View.touch() and not View.menu then
 				UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
 			end
 			settings().RotationType = Enum.RotationType.CameraRelative
@@ -221,8 +223,8 @@ function Eyes.step(dt)
 		camera.CameraType = kind
 	end
 
-	-- In Studio a camera can be fixed in place by hand, to take pictures while everything runs.
-	local fixed = studio and camera:GetAttribute("TestEye")
+	-- In Studio, and for developers (Dev), the camera can be put anywhere while everything runs.
+	local fixed = (studio or player:GetAttribute("Dev")) and camera:GetAttribute("TestEye")
 	if fixed then
 		camera.CameraType, camera.CFrame = Enum.CameraType.Scriptable, fixed
 		return

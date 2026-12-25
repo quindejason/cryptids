@@ -8,6 +8,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Bots = require(script.Parent.Bots)
 local Combat = require(script.Parent.Combat)
+local Dev = require(script.Parent.Dev)
 local Kit = require(script.Parent.Kit)
 local Skip = require(script.Parent.Skip)
 local State = ReplicatedStorage.State
@@ -22,9 +23,9 @@ local rng = Random.new()
 local watchPoint = nil -- part of the map that watchers stream around
 
 local studio = RunService:IsStudio()
-local function test(name)
-	return studio and Game:GetAttribute(name) or nil
-end
+local test = Dev.value -- what a developer chose with F2
+local hunt, ends = nil, 0 -- while a hunt runs: decides who won, and when the time is up
+local bodies -- while a round runs: gives somebody a body in it
 
 local function phase(name, seconds)
 	State:SetAttribute("PhaseEnds", workspace:GetServerTimeNow() + (seconds or 0))
@@ -112,9 +113,12 @@ local function playerCharacter(player)
 end
 
 -- Returns who won and the line shown at the end.
-local function hunt(id)
+local function play(id)
 	local info = Config.Cryptids[id]
-	local winner
+	local winner = Dev.cut and "Nobody" or nil
+	hunt = function(who)
+		winner = winner or who
+	end
 	Actors.onDeath = function(actor)
 		if actor.role == "Survivor" then
 			kit:letGo(actor, false)
@@ -141,7 +145,8 @@ local function hunt(id)
 		end
 	end)
 
-	phase("HeadStart", Config.Times.HeadStart)
+	local start = test("TestQuick") and 3 or Config.Times.HeadStart
+	phase("HeadStart", start)
 	for _, a in Actors.list do
 		a.root.Anchored = false
 		a.frozen = a.role == "Cryptid"
@@ -149,8 +154,8 @@ local function hunt(id)
 			task.spawn(a.role == "Cryptid" and Bots.cryptid or Bots.survivor, a, kit)
 		end
 	end
-	local untilTime = os.clock() + Config.Times.HeadStart
-	while os.clock() < untilTime and not winner do
+	ends = os.clock() + start
+	while os.clock() < ends and not winner and not Dev.cut do
 		task.wait(0.1)
 	end
 
@@ -159,15 +164,18 @@ local function hunt(id)
 	Combat.live = true
 	phase("Hunt", Config.Times.Hunt)
 	Remotes.Effect:FireAllClients("Released")
-	untilTime = os.clock() + Config.Times.Hunt
-	while os.clock() < untilTime and not winner do
+	ends = os.clock() + Config.Times.Hunt
+	while os.clock() < ends and not winner and not Dev.cut do
 		task.wait(0.1)
 	end
 	Combat.live = false
+	hunt = nil
 	if coroutine.status(scenario) ~= "dead" then
 		pcall(task.cancel, scenario)
 	end
-	if winner == "Survivors" then
+	if Dev.cut and not winner or winner == "Nobody" then
+		return "Nobody", "The case was closed early."
+	elseif winner == "Survivors" then
 		return winner, monster.gone and "The monster vanished into the dark." or info.Win
 	end
 	return "Cryptid", info.Lose
@@ -176,19 +184,24 @@ end
 function Round.playOne()
 	-- 1. Wait for enough people
 	phase("Waiting")
-	local bots = studio and Config.BotsInStudio
+	local wanted = test("TestBots")
+	local bots = wanted or wanted == nil and studio and Config.BotsInStudio
 	local need = bots and 1 or Config.MinPlayers
 	repeat
 		task.wait(0.25)
+		wanted = test("TestBots")
+		bots = wanted or wanted == nil and studio and Config.BotsInStudio
+		need = bots and 1 or Config.MinPlayers
 	until #readyPlayers() >= need and not test("TestHold")
 	phase("Countdown", Config.Times.Countdown)
 	local untilTime = os.clock() + Config.Times.Countdown
-	while os.clock() < untilTime do
+	while os.clock() < untilTime and not Dev.cut do
 		task.wait(0.25)
-		if #readyPlayers() < need then
+		if #readyPlayers() < need or test("TestHold") and not Dev.cut then
 			return
 		end
 	end
+	Dev.cut = false
 
 	-- 2. Pick the monster
 	local players = readyPlayers()
@@ -198,17 +211,24 @@ function Round.playOne()
 	local watching = test("TestWatch") -- everyone is a bot; the player only watches
 	local role = test("TestRole")
 	local monster
+	local who = table.find(players, Dev.who) and Dev.who or players[1]
 	if not watching then
-		if role == "Cryptid" or #players >= Config.MinPlayers then
-			monster = role == "Cryptid" and players[1] or pickMonster(players)
+		if role == "Survivor" and #players >= Config.MinPlayers then
+			local others = table.clone(players)
+			table.remove(others, table.find(others, who))
+			monster = pickMonster(others)
+		elseif role == "Cryptid" or #players >= Config.MinPlayers then
+			monster = role == "Cryptid" and who or pickMonster(players)
 		elseif role ~= "Survivor" and rng:NextInteger(1, 2) == 1 then
 			monster = players[1]
 		end
 	end
 	State:SetAttribute("MonsterUserId", monster and monster.UserId or -1)
 	State:SetAttribute("MonsterName", monster and monster.DisplayName or "Bot")
-	phase("Pick", Config.Times.Pick)
-	task.wait(Config.Times.Pick)
+	if not test("TestQuick") then
+		phase("Pick", Config.Times.Pick)
+		task.wait(Config.Times.Pick)
+	end
 
 	-- 3. Roll the cryptid; it decides the map
 	local id = test("TestCryptid") or Config.Order[rng:NextInteger(1, #Config.Order)]
@@ -235,7 +255,9 @@ function Round.playOne()
 		local a = Actors.add(char, "Survivor", player, name)
 		a.root.Anchored = true
 		place(a, spawns[(seat - 1) % #spawns + 1].CFrame)
+		return a
 	end
+	bodies = addSurvivor
 	-- Whoever was picked is given the creature's body in place of their own.
 	local function addCryptid(player, name)
 		local body = ReplicatedStorage.Cryptids[id]:Clone()
@@ -269,8 +291,8 @@ function Round.playOne()
 	end
 	if bots then
 		local names = { "Ruth", "Walter", "Elena", "Tomas", "June", "Harold", "Ines", "Clyde", "Pearl" }
-		local wanted = test("TestSurvivors") or Config.StudioSurvivorBots
-		while #Actors.survivors() < wanted do
+		local many = test("TestSurvivors") or Config.StudioSurvivorBots
+		while #Actors.survivors() < many do
 			local name = names[#Actors.survivors() + 1]
 			local char = Bots.person(name)
 			char.Parent = workspace
@@ -290,14 +312,14 @@ function Round.playOne()
 		kit:scatter("Flare", math.max(Config.Stun.MinFlares, math.ceil(count * Config.Stun.FlaresPerSurvivor)), map.Points.Flares)
 
 		-- 4. Cutscene
-		if not test("TestSkipCutscene") then
+		if not (test("TestSkipCutscene") or test("TestQuick") or Dev.cut) then
 			local seconds = Config.cutsceneSeconds(id)
 			phase("Cutscene", seconds)
 			Skip.wait(seconds) -- shorter when 90% want to skip it
 		end
 
 		-- 5. The hunt
-		winner, text = hunt(id)
+		winner, text = play(id)
 	end
 
 	-- 6. Results
@@ -307,10 +329,13 @@ function Round.playOne()
 	State:SetAttribute("Winner", winner)
 	State:SetAttribute("ResultText", text)
 	phase("Results", Config.Times.Results)
-	task.wait(Config.Times.Results)
+	local shown = os.clock() + Config.Times.Results
+	while os.clock() < shown and not Dev.cut do
+		task.wait(0.1)
+	end
 
 	Actors.onDeath = nil
-	kit = nil
+	kit, bodies = nil, nil
 	Actors.clear()
 	watchPoint = nil
 	for _, p in Players:GetPlayers() do
@@ -326,6 +351,39 @@ function Round.playOne()
 		State:SetAttribute(name, value)
 	end
 	task.wait(1)
+end
+
+-- For the developers' menu (Dev).
+Round.place = place
+function Round.kit()
+	return kit
+end
+function Round.decide(who)
+	if hunt then
+		hunt(who)
+	end
+end
+function Round.clock(seconds)
+	if Combat.live then
+		ends = os.clock() + seconds
+		State:SetAttribute("PhaseEnds", workspace:GetServerTimeNow() + seconds)
+	end
+end
+function Round.revive(player)
+	local old = Actors.byPlayer(player)
+	if old then
+		if old.role == "Cryptid" then
+			return
+		end
+		table.remove(Actors.list, table.find(Actors.list, old))
+		old.died:Disconnect()
+	end
+	player:LoadCharacterAsync()
+	if bodies and Combat.live and player.Character then
+		local a = bodies(player.Character, player, player.DisplayName)
+		a.root.Anchored, a.frozen = false, false
+		State:SetAttribute("Alive", #Actors.survivors())
+	end
 end
 
 local Actions = {}
@@ -386,12 +444,7 @@ function Round.start()
 			a.char:SetAttribute("Pitch", math.clamp(math.round(pitch * 20) / 20, -1.4, 1.4))
 		end
 	end)
-	if studio then
-		Remotes.TestChoice.OnServerEvent:Connect(function(_, role, id)
-			Game:SetAttribute("TestRole", (role == "Survivor" or role == "Cryptid") and role or nil)
-			Game:SetAttribute("TestCryptid", type(id) == "string" and Config.Cryptids[id] and id or nil)
-		end)
-	end
+	Dev.start(Round)
 
 	local since = 0
 	RunService.Heartbeat:Connect(function(dt)
@@ -405,6 +458,7 @@ function Round.start()
 			if kit then
 				kit:step(step)
 			end
+			Dev.step()
 		end
 	end)
 
