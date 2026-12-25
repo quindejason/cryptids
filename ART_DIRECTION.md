@@ -95,7 +95,7 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
   - Something dark in front, one lamp behind or below, mist in the light. In the dark, show only the eyes.
   - The creature is shown, and the film ends on it. This is where we differ from Brady's line above.
 
-- **The Loch Ness Monster's film has to change** (Brady, 25 Dec 2026): "the Loch Ness is very glitchy and the breaths out is sound dumb. Make the Loch Ness less visible, like in the other ones how u barely get to see the monster". **Rule for all films:** the monster is seen once, far away or as an outline. Not done yet: `plan/NEXT.md`, row 4.
+- **The Loch Ness Monster's film has to change** (Brady, 25 Dec 2026): "the Loch Ness is very glitchy and the breaths out is sound dumb. Make the Loch Ness less visible, like in the other ones how u barely get to see the monster". **Rule for all films:** the monster is seen once, far away or as an outline, and everything else is signs of it. **How:** `method/builds/loch-ness.md`, "The film, third version".
 
 ## Effects and animation
 - **Models and animations in Blender, for almost everything** (Brady, 23 Dec 2026): "all animations and models in blender dude, for almost everything". **How:** `method/README.md`.

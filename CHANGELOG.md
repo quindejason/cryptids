@@ -431,3 +431,11 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **`plan/NEXT.md` is new:** Brady's feedback of today (jointed fins, swimming, the film, a water-centred map, Bigfoot's truck, Krampus's boots, jobs that grow with the lobby, El Silbón's counting, better sounds), with the state of each and how to build it.
 
 **Tested in play, on one PC:** swimming in the loch and the canal, the ability. No script errors. **Untested:** the opening film since this change, and a bot as the monster in the water.
+
+### 2026-12-25 15:56 ET | bradyf81's Claude
+**The Loch Ness Monster's opening film shows it once, far away, and nobody hears it breathe.** In the place and in the repo. Nothing was published. Brady's note of 15:11 ET is in `ART_DIRECTION.md`.
+- `Cinema/Films/LochNess`: takes 2, 3 and 4 are staged again, same length (61 s), same narrator lines. `Cinema/People` has a new prop, `Swell` (water over something long that swims).
+- New sounds made from ElevenLabs effects: `PlankDrop`, `WaterRuns`, `LochNessGroan`. **`LochNessIdle` is another sound now,** also in the round: a groan from under the water instead of a breath.
+- How it is made: `method/builds/loch-ness.md`.
+
+**Tested:** the whole film in two real rounds, no script errors. **Untested:** by ear, on a phone.

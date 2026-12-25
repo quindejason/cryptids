@@ -16,7 +16,7 @@ Brady speaks for both owners. **Never publish.** Brady's words are quoted, every
 | 1 | Loch Ness Monster: neck | **Done, approved.** "The lockness neck is good" |
 | 2 | Loch Ness Monster: fins that bend like limbs | **Done,** in the game and pushed. Brady has the clip, no verdict yet |
 | 3 | Loch Ness Monster: it swam on top of the water | **Done,** in the game and pushed. Only the neck and a strip of its back are out of the water now |
-| 4 | Loch Ness Monster: opening film | **Not started.** Glitchy, bad breath sound, shows too much of it |
+| 4 | Loch Ness Monster: opening film | **Done, 15:55 ET,** pushed, played twice without errors. Brady has the clip, no verdict yet |
 | 5 | Loch Ness Monster: map with the water in the middle | **Not started** |
 | 6 | Bigfoot: fix the truck | **Objective approved, code not started.** The old three-step mission is still in the game |
 | 7 | Bigfoot: bigger map, nerfs | **Not started** |
@@ -29,14 +29,10 @@ Brady speaks for both owners. **Never publish.** Brady's words are quoted, every
 | 14 | All sounds, once more, with ElevenLabs | **Not started** as a round of its own |
 | 15 | Yeti, Mothman, Chupacabra from the ground up | **Not started** |
 
-Suggested order: 4, 6, 7, 9, 11, 5, 8, 10, 12, 13, 14, 15. Small ones that Brady will notice first, then the two missions he has just approved.
+Suggested order: 6, 7, 9, 11, 5, 8, 10, 12, 13, 14, 15. Small ones that Brady will notice first, then the two missions he has just approved.
 
-## 4. The Loch Ness film: `Cinema/Films/LochNess`
-Brady: *"in the cutscene the Loch Ness is very glitchy and the breaths out is sound dumb. Make the Loch Ness less visible, like in the other ones how u barely get to see the monster do it with this."*
-1. **Watch it again first.** The glitch is probably the bug of row 3: its body took the surface of the water for ground, so it jumped between crawling and swimming. That is repaired in `Client/Serpent` (`IgnoreWater`), and the film has not been looked at since. The heights of `Skim` and `Under` in `Cinema/Moves/LochNess` were adjusted by calculation, not by eye.
-2. **Take the breath out:** `LochNessIdle` in the last take (it blows like a seal), and `BreathIn` in takes 3 and 4. Use water instead: a slow heavy swell, drops falling from something tall, wood that creaks because something leans on it. Make them with ElevenLabs, about 67 credits for four versions.
-3. **Show it once.** Take 1: only rings on the water, not its shape. Take 3: the wake and one hump, no head. Take 4 is where it is seen now, close, over the railing: replace that by a neck in the mist, far behind the people on the pier, black, for about two seconds, then the lamp goes out. Look at El Silbón's film, Brady loves that one.
-4. The objective in it (light the harbour lamps, catch the last steamer) stays. The narrator lines can stay too.
+## 4. The Loch Ness film: done
+Brady: *"in the cutscene the Loch Ness is very glitchy and the breaths out is sound dumb. Make the Loch Ness less visible, like in the other ones how u barely get to see the monster do it with this."* What it is now: `../method/builds/loch-ness.md`, "The film, third version". Change it only if he says so.
 
 ## 5. The Loch Ness map: `CinemaBuilders/LochNess`
 Brady: *"try to make the map water centered so the Koch ness isn't forced to be on land the most of the time, like if the players gotta be on land 50% of the time and on or near water the rest that seems good."*
