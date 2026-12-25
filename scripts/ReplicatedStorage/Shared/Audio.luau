@@ -123,6 +123,18 @@ local Library = {
 	MusicBox = { { 105754710057987, 1.00, 0.05 } },
 	NaughtyList = { { 101877548940792, 1.00, 0.03, 0.32 } },
 	StepHoof = { { 86207700839410, 1.60, 0.00 } },
+	-- The Loch Ness Monster and its village. Made by us (art/source/loch-ness/sounds.py)
+	BellySlide = { { 77779326967742, 1.00, 0.00 }, { 132484884160752, 1.10, 0.00 } }, -- one heave over stones
+	Dive = { { 126721992202115, 1.00, 0.00 } }, -- the water closes over it
+	Drip = { { 94002748509654, 1.00, 0.00 } },
+	Gulp = { { 74936413050038, 1.00, 0.04, 0.06 } },
+	Lapping = { { 108776515791781, 1.00, 0.00 } }, -- small water under planks. A loop
+	LochNessAttack = { { 137736731251481, 1.00, 0.00, 0.46 } }, -- air, neck, jaws
+	LochNessIdle = { { 108482378860915, 1.00, 0.30 } }, -- it comes up and blows, as a seal does
+	LochNessRoar = { { 102663113197092, 1.00, 0.05 } }, -- it has no roar. It hisses
+	Snap = { { 116634684796524, 1.00, 0.00, 0.02 } },
+	Splash = { { 127296047587711, 1.00, 0.00 } },
+	Stroke = { { 99799634319320, 1.00, 0.00 } }, -- one beat of its flippers
 	-- The monster roll. Made by us (art/source/roll/); the narrator is "Monster Narrator", the voice Brady chose for everything
 	RollRide = { { 128734063801292, 1.00, 0.00 } }, -- fits Cinema/Reel second by second
 	RollHit = { { 125911570199927, 1.00, 0.00 } },

@@ -281,6 +281,25 @@ function Abilities.Krampus(c)
 	end)
 end
 
+-- A first version, quindejason's to change: in the water it sinks out of sight and is faster for 7 seconds. On land it only hisses.
+-- Pose = "Under" is what Client/Serpent draws: nothing but a wake.
+function Abilities.LochNess(c)
+	if Actors.inWater(c) then
+		c.mods.under = { add = 8, untilTime = os.clock() + 7 }
+		c.char:SetAttribute("Pose", "Under")
+		task.delay(7, function()
+			if c.char:GetAttribute("Pose") == "Under" then
+				c.char:SetAttribute("Pose", nil)
+			end
+		end)
+	else
+		c.windup = true
+		task.delay(1.6, function()
+			c.windup = nil
+		end)
+	end
+end
+
 function Combat.ability(c)
 	local now = os.clock()
 	if not canAct(c, now) or now < c.abilityAt then

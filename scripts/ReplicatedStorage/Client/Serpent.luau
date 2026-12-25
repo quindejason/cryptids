@@ -275,6 +275,7 @@ function Serpent:update(dt)
 	end
 	self.show = ease(self.show, held and 1 or 0, 5, dt)
 	self.lastPose = held or self.lastPose
+	self.dive = ease(self.dive or 0, held and held.dive or 0, 1.7, dt) -- how deep it swims under the surface
 	local kills = self.kill > 0.01 and Curve.at(spec.Kill, self.killT or 9)
 	local function layer(name, base)
 		local x, y, z = base[1], base[2] or 0, base[3] or 0
@@ -316,6 +317,10 @@ function Serpent:update(dt)
 	end
 	goal *= 1 - self.kill
 	self.look = self.look:Lerp(goal, 1 - exp(-(self.quick or habit.speed) * dt))
+	if self.gaze then -- the one you play looks where you look, at once (Cinema/Hands)
+		local l = self.gaze.LookVector
+		self.look = V3(deg(math.asin(clamp(l.Y, -1, 1))), clamp(deg(wrap(math.atan2(-l.X, -l.Z) - self.heading)), -150, 150), 0) * (1 - self.kill)
+	end
 	local hp, hy, hr = layer("Head", { 0, 0, 0 })
 	local lookYaw, lookPitch = rad(self.look.Y + hy), rad(self.look.X + hp)
 
@@ -372,7 +377,7 @@ function Serpent:update(dt)
 			G[i] = mix(G[a], G[min(a + 3, #P)], (i - a) / 3)
 		end
 	end
-	local top = self.lastSurface or 0
+	local top = (self.lastSurface or 0) - self.dive * size * wet
 	local inv = cf:Inverse()
 	-- the same line as it is drawn: with the ground, the water, the heave, and a tail that swings a little
 	local Q = table.create(#P)
@@ -519,6 +524,7 @@ function Serpent:update(dt)
 	end
 	D.Head = CF(inv * headWorld) * (turnBack * looks * self.face) * CF(-at.Head)
 	self.eye = CF(headWorld) * looks
+	self.view = inv * self.eye -- the same, seen from the root: first person rides on this
 	local open = layer("Jaw", { spec.jaw.rest + spec.jaw.pant * (0.5 + 0.5 * sin(time * 1.9)) * (0.3 + 0.7 * run) })
 	D.Jaw = D.Head * CF(at.Jaw) * ang(spec.jaw.model - spec.jaw.wide * max(open, 0), 0, 0) * CF(-at.Jaw)
 

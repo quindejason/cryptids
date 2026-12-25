@@ -7,7 +7,7 @@
      height above the ground. Each part's attribute At = where its middle sits, seen from the point the piece stands on. ]]
 local V3 = Vector3.new
 local Snow = { RoofSnow = true, Drift1 = true, Drift2 = true, SnowShelter = true, SnowGrave = true, SnowDug = true } -- nothing but snow: it takes the snow of the ground
-local Quiet = { FrostGrass = true, Fern = true, Litter = true, Icicles = true, FrostPane = true } -- too small and too many for shadows
+local Quiet = { FrostGrass = true, Fern = true, Litter = true, Icicles = true, FrostPane = true, LochHeather = true, LochBracken = true, LochTussock = true, LochReeds = true } -- too small and too many for shadows
 
 return function(model, pieces, skins)
 	local kit = game:GetService("ServerStorage"):FindFirstChild("CinemaKit") or Instance.new("Folder")

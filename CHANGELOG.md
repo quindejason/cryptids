@@ -365,3 +365,14 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **`Shared/Config`:** `Place` of our three is the same town and country. It is typed under the name after a film and stands in the case file. Bigfoot, Yeti, Mothman and Chupacabra get theirs with their new films.
 - **`Client/Story`:** the place is typed letter by letter with whole letters, because ñ takes more than one byte.
 - **Tested in play:** all three first lines, and El Silbón's title. **Untested:** the case file with the new places, phones.
+
+### 2026-12-25 09:55 ET | bradyf81's Claude
+**The Loch Ness Monster's map, sounds and first-person view are in the place. The monster can't be rolled yet:** its film, its case photo and the line in `Config.Order` are still missing. Nothing was published. Brady has seen pictures of the model and the map.
+- **Map:** `workspace.Maps.LochNess` (x = 16000), built by `CinemaBuilders/LochNess` from 85 new pieces (`ServerStorage.CinemaKit`, models 129192357121179 and 119780462654815, source in `art/source/lochside/`). 3,477 parts, 109 lights, 86 hiding places (`Props.Hide1` to `Hide86`).
+- **Sounds:** 12 of our own (`art/source/loch-ness/sounds.py`), listed in `Shared/Audio`.
+- **First person without arms:** `Cinema/Views/LochNess` has a `Ride` table, and `Cinema/Hands` (`ride`) puts the camera on the head that `Client/Serpent` moves.
+- **Water:** terrain water held the body back to 5 studs a second. Its root part has a density of 20 now (`dense` in `CinemaBuilders/Body`) and walks on the bed of the loch at full speed.
+- **In `Game/`, small and additive:** `Actors.inWater`, `Config.Cryptids.LochNess.Swim` (24 in water, 14 on land), `Abilities.LochNess` in `Combat`, and a stand-in scenario `Scenarios/LochNess`.
+- **`art/source/alpine/houses.py`:** a window above a door kept no hole. Only new exports change.
+- **Backups:** `Backup_2026-12-25_Serpent`, `Backup_2026-12-25_LochRows` (with `Hands` and `Actors`).
+- **Tested in play, on one PC:** a round starts as survivor and as the monster without errors, 60 fps at the start, swimming, crawling, a strike, a kill. A path leads to all flares, to 84 of 86 hiding places and to the items on the ground (four stand on tables, where the path finding stops). The doorstep of the last two was changed afterwards. **Untested:** the monster's speed after the last change, its sounds by ear, phones, several players.

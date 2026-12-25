@@ -196,6 +196,28 @@ Config.Cryptids.Krampus = {
 	Film = 59.2,
 }
 
+-- The Loch Ness Monster. Its numbers are a first guess from plan/our-four, quindejason's to set: 14 on land, 24 in the water (Combat's
+-- first version of the ability does the rest). It is 36 studs long. Its neck reaches through doors and windows, its body doesn't.
+Config.Cryptids.LochNess = {
+	Name = "Loch Ness Monster",
+	Called = "The Loch Ness Monster",
+	Place = "Inverdhu, Scotland",
+	Year = 1934,
+	Speed = 14,
+	Swim = 24, -- its speed when it is in the water (Actors.step)
+	Scale = 1,
+	Reach = 13.4,
+	Wide = 4,
+	Camera = { Back = 22, Up = 5 },
+	Ability = { Name = "Black Water", Cooldown = 18, Tip = "In the water you sink out of sight and swim faster. On land you only hiss" },
+	Sense = "Anybody who touches the water, or runs on wet planks, sends out rings that you feel.",
+	Case = "It lives in the loch. The loch comes all the way into the village.",
+	Note = "People have looked for it since 1933. Nobody has found it. The village, the ruin and this story are ours.",
+	Win = "Front page, every newspaper in the country. Nobody has slept near the water since.",
+	Lose = "The camera washed up in spring. There was one picture left in it.",
+	Film = 58,
+}
+
 -- Film = how many seconds the shots in Client/Films take together.
 function Config.cutsceneSeconds(id)
 	return Config.Cryptids[id].Film + Config.Title

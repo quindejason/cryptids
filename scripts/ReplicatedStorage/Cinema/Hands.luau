@@ -7,6 +7,8 @@
          require(ReplicatedStorage.Cinema.Hands).start(View, Bodies)
      Moves arrive by themselves, because start() listens to Bodies.play. Stunned and Killing are read from the body.
      Only the turn of the game's camera is used, so the camera module can stay as it is.
+     A monster without arms (the Loch Ness Monster) has a table with Ride instead: the camera sits on its own head,
+     behind the eyes, and everything it does with its neck is seen from there. Its body stays in sight.
 
      Places are in studs from the eye: x = right, y = up, -z = ahead. ]]
 local GuiService = game:GetService("GuiService")
@@ -463,6 +465,32 @@ function Hands.start(View, Bodies)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 	local mine, body, clean, wide, held = nil, nil, nil, 0, nil
+	local rode, turned, shut = nil, nil, 0
+	-- The camera on the head of a body that Client/Serpent moves. The head turned towards the mouse a frame ago, and that
+	-- is what is drawn now, so its snout never swims about in the picture.
+	local function ride(dt, char, root, spec)
+		local m, camera = Bodies.of(char), workspace.CurrentCamera
+		if not (m and m.view) then
+			return
+		end
+		clean = camera.CFrame
+		rode, m.gaze = m, clean.Rotation
+		local size, r = char:GetScale(), spec.Ride
+		local at = root.CFrame * m.view
+		local wild = max(m.kill, m.act and m.act.data.hard or 0) -- in a blow and in a kill the eye comes after the head
+		local way = CFrame.lookAlong(Vector3.zero, at.LookVector):Lerp(at.Rotation, mix(0.25, 1, wild)) -- it leans into every turn; the horizon hardly does
+		turned = (turned or way):Lerp(way, 1 - exp(-mix(90, r.Calm, wild) * dt))
+		local eye = CF(at * (V3(r.At[1], r.At[2], r.At[3]) * size)) * turned * ang(r.Tilt or 0, 0, 0)
+		if m.wet > 0.5 and m.lastSurface then -- under water its eyes stay just above it
+			eye += V3(0, max(0, m.lastSurface + r.Float - eye.Y), 0)
+		end
+		camera.CFrame, camera.Focus = eye, eye * CF(0, 0, -10)
+		wide = ease(wide, smooth(9, 22, (root.AssemblyLinearVelocity * V3(1, 0, 1)).Magnitude), 5, dt)
+		camera.FieldOfView = r.Fov + 8 * wide
+		local kill = char:GetAttribute("Killing") and m.killT or 0
+		shut = max(smooth(r.Dark - 0.25, r.Dark, kill), shut - dt * 2)
+		black.BackgroundTransparency = 1 - shut
+	end
 	local play = Bodies.play
 	function Bodies.play(char, name, speed)
 		if mine and char == body then
@@ -482,11 +510,16 @@ function Hands.start(View, Bodies)
 			mine, body, clean, wide = nil, nil, nil, 0
 			black.BackgroundTransparency = 1
 		end
+		if rode then
+			rode.gaze = nil
+			rode, turned, clean, wide, shut = nil, nil, nil, 0, 0
+			black.BackgroundTransparency = 1
+		end
 	end
 
 	-- the view's own tilt is taken off again before the camera reads the mouse, or it would add up
 	RunService:BindToRenderStep("MonsterViewBefore", Enum.RenderPriority.Camera.Value - 1, function()
-		if mine and clean then
+		if (mine or rode) and clean then
 			workspace.CurrentCamera.CFrame = clean
 		end
 	end)
@@ -495,6 +528,11 @@ function Hands.start(View, Bodies)
 		local root = char and char.PrimaryPart
 		if not (root and View.role() == "Cryptid" and View.playing() and Hands.spec(char:GetAttribute("CryptidId"))) then
 			stop()
+			return
+		end
+		local spec = Hands.spec(char:GetAttribute("CryptidId"))
+		if spec.Ride then
+			ride(dt, char, root, spec)
 			return
 		end
 		local camera = workspace.CurrentCamera

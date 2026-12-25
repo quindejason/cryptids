@@ -310,12 +310,21 @@ def walls(name, s, w, d, z0, z1, holes, strip, scale=20.0, inside=WOOD, thick=1.
             cover(s, ai, bi, z0, z1, [(h[0] - thick, *h[1:]) for h in hs], inside, (-n[0], -n[1]), 16.0)
         if core:                                         # the plain parts inside
             m = thick / 2
-            spans = []
-            t = 0.0
-            for h in sorted(hs):
-                spans += [(t, h[0], z0, z1), (h[0], h[0] + h[1], z0, h[2]), (h[0], h[0] + h[1], h[3], z1)]
-                t = h[0] + h[1]
-            spans.append((t, long, z0, z1))
+            cuts = sorted({0.0, long, *(h[0] for h in hs), *(h[0] + h[1] for h in hs)})
+            spans, open_ = [], {}                         # a window over a door, or over another window, each keep their hole
+            for p, q in zip(cuts, cuts[1:]):
+                z, now = z0, {}
+                for h in sorted((h for h in hs if h[0] < (p + q) / 2 < h[0] + h[1]), key=lambda h: h[2]):
+                    now[(z, h[2])] = p
+                    z = max(z, h[3])
+                now[(z, z1)] = p
+                for k, start in list(open_.items()):
+                    if k in now:
+                        now[k] = start
+                    else:
+                        spans.append((start, p, *k))
+                open_ = now
+            spans += [(start, long, *k) for k, start in open_.items()]
             for p, q, lo, hi in spans:
                 lo, hi = max(lo, z0), min(hi, z1)
                 if q - p > .05 and hi - lo > .05:

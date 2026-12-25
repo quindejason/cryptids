@@ -26,6 +26,7 @@ local LochNess = {
 		Loom = { Neck = { 6.4, 8.2, 0 }, Head = { -16, 0, 9 }, Jaw = { 0.45 } },
 		Lunge = { Neck = { 10.6, 5.6, 0 }, Head = { 0, 0, -8 }, Jaw = { 1.15 }, Fins = { -0.8, 0 } },
 		Low = { Neck = { 10.4, 2.2, 0 }, Head = { 6, 0, 0 }, Jaw = { 0.05 } }, -- the neck lies flat, as when it slides through a window
+		Under = { dive = 3.6, Neck = { 11.4, 1.4, 0 }, Head = { 4, 0, 0 }, Jaw = { 0 } }, -- its ability: all of it is under water. On land it only keeps its neck down
 	},
 	Acts = {
 		-- back into a tight S, and out like a whip. The one who dodges sees the head skid past

@@ -72,6 +72,7 @@ local Blows = {
 	Yeti = { { 0.27, "BodyFall", 0.6, 1.2 }, { 1.78, "Flesh", 1.2, 0.8 }, { 1.8, "Bones", 1, 0.9 } },
 	ElSilbon = { { 0.28, "BodyFall", 0.5, 1.4 }, { 1.86, "Bones", 1.2, 0.85 } }, -- and one more bone in the sack
 	Wendigo = { { 0.13, "BodyFall", 0.6, 1.35 }, { 0.42, "BodyFall", 0.9, 0.95 }, { 0.72, "IceSlam", 1.5, 1 }, { 0.78, "IceOver", 1, 1.25 }, { 1.2, "WendigoScream", 1.6, 1 } },
+	LochNess = { { 0.12, "Snap", 1.1, 1 }, { 0.5, "BodyFall", 0.4, 1.5 }, { 0.78, "Bones", 0.7, 1.1 }, { 0.96, "Bones", 0.6, 1.25 }, { 1.62, "Flap", 0.6, 1.2 }, { 1.98, "Gulp", 1.3, 1 } }, -- shaken, thrown up, and swallowed whole
 	Krampus = { { 0.06, "ChainHit", 1, 1 }, { 0.3, "BodyFall", 0.5, 1.3 }, { 1.48, "Flap", 0.9, 0.9 }, { 1.88, "LogDrop", 1.2, 0.95 }, { 1.9, "BodyFall", 1, 0.85 }, { 2.12, "Bell", 1, 1.5 } }, -- a swing over the shoulder, into the basket, and one bell
 }
 
@@ -240,7 +241,7 @@ function On.Slam(position)
 	end
 end
 
-local Move = { Chupacabra = "Pounce", Mothman = "Glide", Bigfoot = "Slam", Yeti = "Roar", Wendigo = "Call", Krampus = "Chain" }
+local Move = { Chupacabra = "Pounce", Mothman = "Glide", Bigfoot = "Slam", Yeti = "Roar", Wendigo = "Call", Krampus = "Chain", LochNess = "Hiss" }
 
 -- Krampus throws his chain. It flies out, finds somebody or doesn't, and comes back link by link.
 local Link = nil
@@ -315,6 +316,17 @@ function On.Ability(monster, id)
 		return
 	end
 	if not Move[id] then -- El Silbon only walks faster, and nobody hears it
+		return
+	end
+	if id == "LochNess" then -- in the water it is gone, and on land it hisses
+		task.delay(0.12, function()
+			if monster:GetAttribute("Pose") == "Under" then
+				Sounds.at("Dive", rootOf(monster), 0.9, 90)
+			else
+				Bodies.play(monster, "Hiss")
+				task.delay(0.8, Sounds.at, "LochNessRoar", rootOf(monster), 1.1, 160)
+			end
+		end)
 		return
 	end
 	Bodies.play(monster, Move[id])

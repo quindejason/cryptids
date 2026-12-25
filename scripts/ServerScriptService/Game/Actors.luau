@@ -161,6 +161,15 @@ local function setAttr(char, name, value)
 	end
 end
 
+-- Is there more than a puddle over its feet? Only the Loch Ness Monster asks.
+local wet = RaycastParams.new()
+wet.FilterType, wet.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
+function Actors.inWater(a)
+	local at = a.root.Position
+	local hit = workspace:Raycast(at + Vector3.new(0, 14, 0), Vector3.new(0, -24, 0), wet)
+	return hit ~= nil and hit.Material == Enum.Material.Water and hit.Position.Y > at.Y - a.hum.HipHeight - a.root.Size.Y / 2 + 1.6
+end
+
 local function survivorSpeed(a, dt, now)
 	local S = Config.Survivor
 	local moving = a.hum.MoveDirection.Magnitude > 0.1 or a.root.AssemblyLinearVelocity.Magnitude > 3
@@ -197,7 +206,8 @@ function Actors.step(dt)
 		if a.role == "Survivor" then
 			speed = survivorSpeed(a, dt, now)
 		else
-			speed = Config.Cryptids[State:GetAttribute("Cryptid")].Speed
+			local info = Config.Cryptids[State:GetAttribute("Cryptid")]
+			speed = info.Swim and Actors.inWater(a) and info.Swim or info.Speed
 			if now < a.slowMissUntil then
 				speed *= 0.55
 			end

@@ -22,6 +22,7 @@ local Beds = {
 	ElSilbon = { WetNight = 0.55, Wind = 0.18, Drone = 0.18 },
 	Wendigo = { StillCold = 0.4, Wind = 0.95, Drone = 0.2 }, -- the wind rises and falls with the storm
 	Krampus = { StillCold = 0.4, Wind = 0.1, Drone = 0.16 },
+	LochNess = { Lapping = 0.4, Drone = 0.16 }, -- the quietest of all: no wind, only water
 }
 local Music = { Drone = true, Rumble = true, LobbyDrone = true, LobbyPiano = true }
 
@@ -35,6 +36,7 @@ local Far = {
 	ElSilbon = { { "Owl", 24, 60, 50, 110, 0.55 }, { "Rustle", 18, 44, 26, 55, 0.5 }, { "HouseCreak", 18, 42, 22, 50, 0.45 }, { "EerieWind", 26, 60, 30, 70, 0.6 } },
 	Wendigo = { { "EerieWind", 14, 34, 24, 60, 0.8 }, { "Wolf", 60, 130, 130, 190, 0.6 }, { "HouseCreak", 20, 46, 24, 50, 0.5 }, { "IceCrack", 26, 60, 40, 90, 0.5 } }, -- nobody but the wind is out in this
 	Krampus = { { "Owl", 34, 80, 60, 120, 0.45 }, { "HouseCreak", 16, 40, 22, 50, 0.5 }, { "BellsStep", 50, 120, 90, 150, 0.8, 3 }, { "IceCrack", 30, 70, 40, 100, 0.45 }, { "EerieWind", 30, 70, 40, 80, 0.45 } }, -- somebody else in costume, far off
+	LochNess = { { "Drip", 9, 24, 14, 34, 0.5 }, { "Owl", 40, 90, 60, 120, 0.4 }, { "HouseCreak", 20, 46, 24, 50, 0.4 }, { "MetalGroan", 50, 110, 80, 150, 0.4 }, { "Splash", 34, 80, 70, 140, 0.5 } }, -- the bridge, and a fish. Perhaps
 }
 -- Close behind you, when it is really nowhere near. Or is it?
 local Behind = {
@@ -42,9 +44,10 @@ local Behind = {
 	Bigfoot = { "Twig", "Rustle", "Knock" }, Yeti = { "StepSnow", "IceCrack", "Whisper" },
 	ElSilbon = { "Rustle", "Whisper" }, Wendigo = { "Twig", "StepSnow", "StepSnow", "IceCrack" }, -- never its call: that always tells the truth about where it is
 	Krampus = { "StepSnow", "HouseCreak", "Whisper", "StepSnow" }, -- never his bells
+	LochNess = { "Drip", "Rustle", "Drip", "HouseCreak" }, -- never its breath
 }
 
-local Heard = { ElSilbon = 0, Wendigo = 45, Krampus = 60 } -- from how far you hear it breathe. The others: 90
+local Heard = { ElSilbon = 0, Wendigo = 45, Krampus = 60, LochNess = 60 } -- from how far you hear it breathe. The others: 90
 local place, nextAt, behindAt = nil, {}, 0
 local function far(where, eye)
 	if place ~= where then

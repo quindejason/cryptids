@@ -64,6 +64,7 @@ Specs.LochNess = {
 	serpent = true, -- no arms and legs: one skeleton in a part of its own, moved by Client/Serpent
 	scale = 1.2, -- 36 studs from nose to tail
 	tall = 3,
+	dense = 20, -- terrain water holds light bodies back to a third of their speed. This one goes through it as if it were air
 	root = V3(2, 2, 1),
 	mark = { "LeftFlipper1", V3(-1.70, -1.58, 0) }, -- the root part sits between its front flippers
 	rename = { Body = "Hide", RootPart = "Bones" },
@@ -159,6 +160,9 @@ local function build(id, file, at)
 	put("Weld", { Part0 = root, Part1 = hull, C0 = CF(s.hull[2]) }, hull)
 	for i, name in { "RightEye", "LeftEye" } do
 		put("Attachment", { Name = name }, model.Head).WorldPosition = s.serpent and model.Head.Position + s.eyes[i] or at * s.eyes[i]
+	end
+	if s.dense then
+		model.HumanoidRootPart.CustomPhysicalProperties = PhysicalProperties.new(s.dense, 0.3, 0.5)
 	end
 	put("Humanoid", {
 		RigType = Enum.HumanoidRigType.R15, AutomaticScalingEnabled = false, BreakJointsOnDeath = false, HipHeight = s.tall - s.root.Y / 2,

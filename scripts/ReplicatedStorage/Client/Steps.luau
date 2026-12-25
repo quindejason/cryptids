@@ -20,6 +20,7 @@ local Weight = {
 	Yeti = { "StepHeavy", 0.8, 135, 0.78, 0.18 },
 	ElSilbon = { "StepDirt", 0.28, 40, 0.8, 0, silent = true }, -- nobody hears him walk. His whistle is all they get (Client/Score)
 	Wendigo = { "StepSnow", 0.5, 60, 0.72, 0 }, -- light for its size, and slow: it is starving
+	LochNess = { "BellySlide", 0.6, 110, 1, 0.1, swim = "Stroke" }, -- wet weight over stones, once with every heave
 	Krampus = { "StepHeavy", 0.45, 100, 1.05, 0.08, hoof = "StepHoof", bells = "BellsStep" }, -- clack, thud, clack, thud. His right foot is a hoof
 }
 local walkers = {}
@@ -86,6 +87,12 @@ end
 
 function Bodies.onFlap(char)
 	if not quiet(char) then
+		local weight = Weight[char:GetAttribute("CryptidId")]
+		if weight and weight.swim then -- it rows. Under water you hear next to nothing
+			local under = char:GetAttribute("Pose") == "Under"
+			Sounds.at(weight.swim, char.PrimaryPart, (char == View.char() and 0.35 or 0.7) * (under and 0.25 or 1), under and 30 or 70, math.random(92, 108) / 100)
+			return
+		end
 		Sounds.at("Flap", char.PrimaryPart, char == View.char() and 0.5 or 1, 130, math.random(62, 74) / 100)
 	end
 end
