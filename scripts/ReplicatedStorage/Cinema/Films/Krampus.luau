@@ -63,16 +63,13 @@ return function(f, Film)
 	-- Krampus, as nothing but a shape. The fur keeps its picture, because the picture also cuts out the hair
 	f:beast("He", "Krampus")
 	for _, d in f.cast.He.model:GetDescendants() do
-		if d:IsA("SurfaceAppearance") then
-			if d.NormalMap ~= "" then -- his face, hands and horns: solid
-				d:Destroy()
-			else
-				d.Color = rgb(8, 8, 10)
-			end
-		elseif d:IsA("BasePart") then
+		if d:IsA("BasePart") then
+			local skin = d:FindFirstChildOfClass("SurfaceAppearance")
 			d.Color, d.Material = rgb(5, 5, 6), Enum.Material.Fabric
-			if d:IsA("MeshPart") and not (d:FindFirstChildOfClass("SurfaceAppearance") and d:FindFirstChildOfClass("SurfaceAppearance").NormalMap == "") then
-				d.TextureID = ""
+			if skin and (d.Name == "Mane" or d.Name == "Trunk" or string.find(d.Name, "Fur", 1, true)) then -- a game script may not read which pictures a skin has
+				skin.Color = rgb(8, 8, 10)
+			elseif skin then -- his face, hands and horns: solid
+				skin:Destroy()
 			end
 		end
 	end

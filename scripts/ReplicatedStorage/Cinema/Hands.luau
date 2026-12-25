@@ -366,7 +366,7 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 	self.out = ease(self.out or out, min(out, 1), out < (self.out or out) and 28 or 7, dt)
 	local eye = CF(top + offset * self.out) * rotation
 	if s.face and self.kill > 0.01 then -- it looks at the one it holds
-		eye = eye:Lerp(CFrame.lookAt(eye.Position, s.face), self.kill * 0.85)
+		eye = eye:Lerp(CFrame.lookAt(eye.Position, s.face), self.kill * 0.85 * (spec.Lets and 1 - smooth(spec.Lets - 0.25, spec.Lets - 0.05, self.killT or 0) or 1))
 	end
 	eye *= ang(cam[1] * less, cam[2] * less, cam[3] * less)
 
@@ -387,7 +387,7 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 		local d, back = V3(h[4], h[5], h[6]), V3(h[7], h[8], h[9])
 		if s.collar and spec.Grabs ~= false and n ~= spec.Holds and self.kill > 0.01 and (self.killT or 0) > 0.2 then -- the hand that grabs goes where the collar is
 			local goal = eye:PointToObjectSpace(s.collar) - d.Unit * self.hand[n .. "Long"]
-			at = at:Lerp(goal, self.kill * smooth(0.2, 0.35, self.killT) * 0.9)
+			at = at:Lerp(goal, self.kill * smooth(0.2, 0.35, self.killT) * 0.9 * (spec.Lets and 1 - smooth(spec.Lets - 0.15, spec.Lets, self.killT) or 1))
 		end
 		local slide, upper, lower = self:solve(n, base + at, V3(spec.Pole[1] * k, spec.Pole[2], spec.Pole[3]))
 		self:set(n .. "Shoulder", CF(slide) * upper)
@@ -426,7 +426,7 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 	if self.glow then
 		self.glow.CFrame = eye * CF(0, 0.2 * size, -0.4 * size)
 	end
-	local dark = s.killing and self.killT and smooth(1.72, 1.86, self.killT) or 0
+	local dark = s.killing and self.killT and smooth(-0.28, -0.14, self.killT - spec.Kill[#spec.Kill][1]) or 0
 	self.dark = max(dark, self.dark - dt * 3)
 	return eye, self.dark
 end

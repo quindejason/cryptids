@@ -1,4 +1,4 @@
---[[ The vote to skip the opening film, in the corner of the lower black bar: a key, "Skip", and one small
+--[[ The vote to skip the opening film, in the lower right corner: a key, "Skip", and one small
      mark for every yes that is needed. Press again to take it back. The server counts (Game/Skip).
      It is quiet on purpose: after a few seconds it dims, so that it never pulls the eye off the film. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -22,7 +22,7 @@ local button = View.make("TextButton", {
 local row = View.make("CanvasGroup", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, button)
 View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 9), SortOrder = Enum.SortOrder.LayoutOrder }, row)
 local cap, key = View.key(row, 24, { LayoutOrder = 1 })
-local word = View.text(row, 18, { LayoutOrder = 2, Text = "Skip", AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 24), TextWrapped = false })
+local word = View.text(row, 18, { LayoutOrder = 2, Text = "Skip", TextStrokeColor3 = View.Black, TextStrokeTransparency = 0.5, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 24), TextWrapped = false })
 local marks = View.frame(row, { LayoutOrder = 3, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 16) })
 View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 4) }, marks)
 local strokes = {}

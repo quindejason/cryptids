@@ -89,6 +89,19 @@ end
 -- The joints let go and the body crumples where it was dropped. Once it lies still it stays
 -- there, and nobody trips over it.
 local function goLimp(char)
+	local ends = char:GetAttribute("Ends")
+	if ends then -- frozen where they lie, or in a basket: nothing falls over
+		for _, d in char:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Anchored = true
+				d.CollisionGroup = "CryptidSkin"
+			end
+			if ends == "gone" and (d:IsA("BasePart") or d:IsA("Decal")) then
+				d.Transparency = 1
+			end
+		end
+		return
+	end
 	for _, d in char:GetDescendants() do
 		if d:IsA("AnimationConstraint") and d.Name ~= "Root" then
 			d.Enabled = false

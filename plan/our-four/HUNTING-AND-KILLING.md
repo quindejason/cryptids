@@ -83,7 +83,7 @@ I wouldn't bring dead players back into the same round. It weakens the kill.
 ## Fair play
 - The server decides every hit. Hits never go through walls.
 - 3 seconds of rest for the monster after each kill, so it can't chain them.
-- Every kill lasts the same 2 seconds, including bought ones.
+- Every kill lasts the same 2 seconds, including bought ones. (Krampus: 2.6, for the throw into the basket.)
 - Every ability can be seen **and** heard before it lands.
 - **No gore.** Roblox bans [graphic violence and realistic gore](https://about.roblox.com/en-au/community-standards). We cut to black before contact, aim for a [Moderate rating](https://create.roblox.com/docs/production/promotion/content-ratings) or lower, and offer gentler scares as a setting.
 
@@ -91,4 +91,5 @@ I wouldn't bring dead players back into the same round. It weakens the kill.
 - **The victim stays down.** Never standing again for a moment before the end. No ice shards on the ground. The victim's camera never flips over. The monster's hands face the way real hands would.
 - **Krampus:** *"at the end he picks them up and throws them in his basket on his back, and the body can js de spawn then but it should happen."*
 - **Bigfoot:** *"I want big foot to lift someone up in the air and roar and then slam them into the ground."* Some kills *"should be pretty brutal"*, in force and not in blood.
+- **Built for the Wendigo and Krampus the same evening.** `Victim` in a monster's `Cinema/Moves` decides the end: `ends = "still"` (they stay exactly as they lie), `ends = "gone"` with `inside` (they vanish below the rim from that second on), `long` (how many seconds the kill takes, if not 2). Krampus takes 2.6: the throw needs them.
 - **All maps** are big, with hiding places and safe spots.

@@ -53,7 +53,7 @@ function Lens.step(dt)
 				want.red = math.max(want.red, 0.34 + 0.12 * math.sin(os.clock() * 3.2))
 			end
 			if View.char():GetAttribute("BeingKilled") then
-				want.red = 1
+				want.red = 0.5 -- a frame, so they still see what it does
 			end
 			local warmth = View.char():GetAttribute("Warmth")
 			want.frost = warmth and math.clamp(1 - warmth / 0.45, 0, 1) * 0.6 or 0

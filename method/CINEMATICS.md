@@ -37,7 +37,7 @@ bradyf81's Claude went through the picture frame by frame and measured cuts and 
 4. **One strong light per shot.** Warm for safe, cold for outside. Keep red for the lock, danger and death.
 5. **Voice, caption and picture say the same thing at the same moment.** The key word is red.
 6. **Go quiet before a scare,** then land the sound's loudest moment on the exact frame with `Sounds.hit`.
-7. **Black bars, no HUD.** Everything important sits in the middle, so it works on a phone held either way.
+7. **The whole screen, no black bars, no HUD** (Brady, 24 Dec 2026). Everything important sits in the middle, so it works on a phone held either way.
 8. **Actors and camera paths come from Blender.** Studio does the light, fog, sound and text.
 9. **Comfort:** one flash at a time and never closer than 0.34 s. Reduced motion swaps slides and flashes for stills and fades, with the same length and information. Captions always available.
 10. **Load everything first.** If something is missing, show a still picture instead of an empty shot.

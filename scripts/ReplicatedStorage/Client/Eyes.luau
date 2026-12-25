@@ -5,6 +5,7 @@ local GuiService = game:GetService("GuiService")
 local RunService = game:GetService("RunService")
 local View = require(script.Parent.View)
 local Film = require(script.Parent.Film)
+local Moves = require(game:GetService("ReplicatedStorage").Shared.Moves)
 local player = View.player
 
 local Eyes = { shake = 0, watching = nil }
@@ -41,12 +42,48 @@ local function hide(char)
 	end
 end
 
+-- What somebody sees who is being killed: out of their own body, whichever way it is thrown, with their eyes on the monster as
+-- far as a neck can turn. First they are swung round to it on the spot. (Looking straight at its face turned the picture upside
+-- down whenever the face passed over them.)
+local NECK = math.rad(42)
+local tip = nil
+local function lastLook(now, char, head, face, dt)
+	local to = (face.Position - head.Position) * Vector3.new(1, 0, 1)
+	if not tip then
+		local flat = now.LookVector * Vector3.new(1, 0, 1)
+		to = to.Magnitude > 0.1 and to.Unit or flat.Unit
+		local turn = math.atan2(-flat.X, -flat.Z) - math.atan2(-to.X, -to.Z)
+		tip = { t = 0, turn = (turn + math.pi) % (2 * math.pi) - math.pi, pitch = math.asin(math.clamp(now.LookVector.Y, -1, 1)), stand = CFrame.lookAlong(Vector3.zero, to), aim = -Vector3.zAxis }
+	end
+	tip.t += dt
+	local body = (char:FindFirstChild("UpperTorso") or head).CFrame.Rotation
+	local want = body:VectorToObjectSpace((face.Position - head.Position).Unit)
+	local off = math.acos(math.clamp(-want.Z, -1, 1))
+	local axis = Vector3.new(want.Y, -want.X, 0) -- from straight ahead towards it
+	if axis.Magnitude > 0.001 then
+		local much = math.min(off, NECK) * math.clamp((2.9 - off) / 0.7, 0, 1) -- and not over their own head
+		want = CFrame.fromAxisAngle(axis.Unit, much) * -Vector3.zAxis
+	else
+		want = -Vector3.zAxis
+	end
+	tip.aim = tip.aim:Lerp(want, 1 - math.exp(-9 * dt)).Unit
+	local lying = body * CFrame.lookAlong(Vector3.zero, tip.aim)
+	if GuiService.ReducedMotionEnabled then -- the world stays level
+		lying = CFrame.lookAlong(Vector3.zero, (tip.stand.LookVector + Vector3.new(0, math.clamp(lying.LookVector.Y, -0.5, 0.9), 0)).Unit)
+	end
+	local k = math.clamp((tip.t - 0.1) / 0.16, 0, 1)
+	local left = (1 - math.clamp(tip.t / 0.3, 0, 1)) ^ 3
+	local see = CFrame.Angles(0, tip.turn * left, 0) * tip.stand:Lerp(lying, k * k * (3 - 2 * k)) * CFrame.Angles(tip.pitch * left, 0, 0)
+	return see.Rotation + now.Position:Lerp(head.Position, 1 - math.exp(-22 * dt))
+end
+
 local function setMode(new)
 	if mode == new then
 		return
 	end
 	if new == "Caught" or mode == "Caught" then
 		hide(new == "Caught" and View.char() or nil)
+		tip = nil
 	end
 	mode = new
 	local camera = workspace.CurrentCamera
@@ -92,6 +129,12 @@ local function setMode(new)
 	camera.FieldOfView = 70
 end
 
+-- In Krampus's basket: from the moment the rim closes over them.
+function Eyes.inside()
+	local spec = tip and Moves[View.State:GetAttribute("Cryptid")]
+	return spec ~= nil and spec.Victim.inside ~= nil and tip.t > spec.Victim.inside + 0.14
+end
+
 function Eyes.next()
 	watchIndex += 1
 end
@@ -123,10 +166,7 @@ function Eyes.step(dt)
 			local monster = View.cryptid()
 			local face, head = monster and monster:FindFirstChild("Head"), char:FindFirstChild("Head")
 			if face and head then
-				-- Whichever way they are thrown, they see it, and the world tips with them.
-				local up = GuiService.ReducedMotionEnabled and Vector3.yAxis or head.CFrame.UpVector
-				local goal = CFrame.lookAt(head.Position, face.Position, up)
-				camera.CFrame = camera.CFrame:Lerp(goal, 1 - math.exp(-16 * dt))
+				camera.CFrame = lastLook(camera.CFrame, char, head, face, dt)
 				camera.FieldOfView = View.ease(camera.FieldOfView, 82, 8, dt)
 				glow.CFrame = camera.CFrame * CFrame.new(0.8, 1, 0.5)
 				Eyes.shake = math.max(Eyes.shake, 0.6)

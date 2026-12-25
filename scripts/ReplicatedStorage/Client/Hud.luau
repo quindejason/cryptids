@@ -284,6 +284,9 @@ function Hud.hint(text)
 	hint.Text = text
 	hintUntil = os.clock() + 2.4
 end
+function Hud.quiet() -- no words in front of what is happening
+	announceUntil, hintUntil = 0, 0
+end
 
 -- Only in Studio: choose what to test
 if RunService:IsStudio() then

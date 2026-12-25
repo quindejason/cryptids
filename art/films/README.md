@@ -36,7 +36,7 @@ What happens in each shot, and how it is made: `method/builds/roll-and-cutscenes
 `people-lineup.jpg`: the rancher, the driver, the climber and the two loggers, in a plain test light. In the films they are only seen by lantern and flashlight.
 
 ## El Silbón and the new roll (Brady's side)
-The film was rebuilt on 24 Dec 2026 from Brady's notes. The `v2` pictures were taken in a playtest of the game's own place, with its grain and black bars. **Brady loves it** (24 Dec 2026) and had one correction, the thick shadow: see the `v3` picture. The `v2` pictures still show stand-ins for trees, thatch and instruments; the real ones are in now. How it is made: `method/builds/our-place.md`.
+The film was rebuilt on 24 Dec 2026 from Brady's notes. The `v2` pictures were taken in a playtest of the game's own place, with its grain and the black bars we had then (gone since that evening). **Brady loves it** (24 Dec 2026) and had one correction, the thick shadow: see the `v3` picture. The `v2` pictures still show stand-ins for trees, thatch and instruments; the real ones are in now. How it is made: `method/builds/our-place.md`.
 
 | File | Shot |
 |---|---|

@@ -9,8 +9,8 @@
 - **The goal and next steps are in `plan/`,** added by Brady on 23 Dec 2026. **Brady's design decisions count for both owners since 24 Dec 2026** (Brady: "Jason agrees with me"). Publishing, spending and deleting still need a yes.
 - **Brady's four monsters are chosen:** Wendigo, El Silbón, Krampus and the Loch Ness Monster. Reference sheets are in `art/our-four/`, designs in `plan/our-four/`. Order of work: El Silbón (done), Wendigo (done), Krampus, Loch Ness Monster, then new bodies, maps and films for Bigfoot, Yeti, Mothman and Chupacabra.
 - **El Silbón is in and can be rolled.** His own body, village, sounds, opening film and first-person view. Brady approved the model and loves the film. **Stand-ins for quindejason's side to replace:** his ability and his numbers. How it plugs in: `method/builds/our-place.md`. **New since Brady's notes:** he is silent and whistles every 8 seconds, without a direction.
-- **The Wendigo is in and can be rolled,** with its own body, map, sounds, film and first-person view. **Its film and kill were rebuilt from Brady's notes the same day; he hasn't seen the second version yet.** Its ability is open: Brady wants spoken calls on buttons that it can copy, instead of voice chat (`plan/our-four/1-wendigo.md`). `method/builds/wendigo.md`.
-- **Krampus is in and can be rolled, but has no film yet.** Body, village, sounds, kill and a chain. Its objective and ability are stand-ins too.
+- **The Wendigo is in and can be rolled,** with its own body, map, sounds, film and first-person view. **Its kill was redone in the evening. Its map and film will be made again for the rescue in the blizzard.** Its ability is open: Brady wants spoken calls on buttons that it can copy, instead of voice chat (`plan/our-four/1-wendigo.md`). `method/builds/wendigo.md`.
+- **Krampus is in and can be rolled,** with body, village, sounds, a 59 s film, a chain, and a kill that ends in his basket. Its objective and ability are stand-ins too.
 - **Every monster moves with weight now** (`heft` and `gallop` in `Shared/Moves`). The older four got it too, but nobody has looked at them closely since.
 - **Brady likes Mothman's body** and wants changes to the other three: `method/README.md`.
 - The game has never been published, and nobody but Claude and bots has played it.
@@ -48,7 +48,7 @@
 3. Bots win Mothman, Bigfoot and Yeti once more.
 4. **Done:** two hits and El Silbón's bones. Next: real objectives for the Wendigo and Krampus, once their proposals are settled.
 
-**Brady's side:** Krampus's film now, then the Loch Ness Monster and new versions of quindejason's four, one at a time.
+**Brady's side:** the Wendigo's blizzard map and film now, hiding places in all maps, then the Loch Ness Monster and new versions of quindejason's four, one at a time.
 
 `scripts/` matched the place exactly at 01:21 ET (63 scripts compared). Every script changed since then was written in the repo and copied into the place.
 

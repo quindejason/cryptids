@@ -5,10 +5,10 @@ WHO, ROAR = "the Wendigo", "Call"
 
 # down over somebody, both hands flat on the ground
 DOWN = {"Hips": (-49, 0, 0), "Waist": (-62, 0, 0), "Shift": (0, -.53, 0), "LeftShoulder": (86, 0, 44), "RightShoulder": (86, 0, 44), "LeftElbow": (60, 0, 0), "RightElbow": (60, 0, 0),
-        "LeftWrist": (12, 0, 0), "RightWrist": (12, 0, 0), "LeftHand": (.1, 1, 0), "RightHand": (.1, 1, 0), "Heel": (46, 0, 0), "Knees": (.75, 0, 0), "LeftStep": (.6, 1.3, 16), "RightStep": (.6, 1.3, 16)}
+        "LeftWrist": (12, 0, 0), "RightWrist": (12, 0, 0), "LeftHand": (.12, .55, 0), "RightHand": (.12, .55, 0), "Heel": (46, 0, 0), "Knees": (.75, 0, 0), "LeftStep": (.6, 1.3, 16), "RightStep": (.6, 1.3, 16)}
 
 def down(shoulder, elbow, wrist):
-    """Both hands flat on the ground (worked out with tools/pose.py's arms)."""
+    """Both hands flat on the ground, palms down (worked out with tools/plant.py)."""
     return {k + j: v for k in ("Left", "Right") for j, v in (("Shoulder", shoulder), ("Elbow", elbow), ("Wrist", wrist))}
 
 
@@ -70,19 +70,19 @@ SPEC = {
     "Kill": [
         # one motion: it runs into you with both arms, the same push throws its own head back, and the head comes down with everything it has
         (0, {"Hips": (-16, 0, 0), "Waist": (-26, 0, 0), "Head": (-6, 0, 0), "Shift": (0, -.05, 0), "LeftShoulder": (58, 0, 20), "RightShoulder": (58, 0, 20), "LeftElbow": (54, 0, 0), "RightElbow": (54, 0, 0), "LeftHand": (0, 1, 0), "RightHand": (0, 1, 0), "Jaw": (.3, 0, 0)}),
-        (.14, {"Hips": (-14, 0, 0), "Waist": (-22, 0, 0), "Head": (0, 0, 0), "Shift": (0, -.04, -.04), "LeftShoulder": (92, 0, 14), "RightShoulder": (92, 0, 14), "LeftElbow": (10, 0, 0), "RightElbow": (10, 0, 0), "LeftWrist": (44, 0, 0), "RightWrist": (44, 0, 0), "LeftHand": (0, 1, 0), "RightHand": (0, 1, 0), "Jaw": (.6, 0, 0), "RightStep": (.1, 1.2, 4)}),
-        (.46, {"Hips": (8, 0, 0), "Waist": (24, 0, 0), "Head": (36, 0, 0), "Shift": (0, .0, .06), "LeftShoulder": (138, 0, 58), "RightShoulder": (138, 0, 58), "LeftElbow": (36, 0, 0), "RightElbow": (36, 0, 0), "LeftWrist": (18, 0, 0), "RightWrist": (18, 0, 0), "LeftHand": (0, 1, 0), "RightHand": (0, 1, 0), "Jaw": (.95, 0, 0), "LeftStep": (.3, .5, 8), "RightStep": (.3, 1.2, 8)}),
-        (.70, dict(DOWN, **down((67, 28, 64), (38, 10, 2), (105, -48, 94)), Head=(-120, 0, 0), Jaw=(.1, 0, 0)), "snap"),
-        (.80, dict(DOWN, **down((74, 23, 68), (43, 11, 1), (107, -52, 98)), Hips=(-51, 0, 0), Waist=(-66, 0, 0), Head=(-124, 0, 3), Shift=(0, -.55, 0), Jaw=(0, 0, 0))),
+        (.14, {"Hips": (-14, 0, 0), "Waist": (-22, 0, 0), "Head": (0, 0, 0), "Shift": (0, -.04, -.04), "LeftShoulder": (92, 0, 14), "RightShoulder": (92, 0, 14), "LeftElbow": (12, -30, 0), "RightElbow": (12, -30, 0), "LeftWrist": (0, 0, 55), "RightWrist": (0, 0, 55), "LeftHand": (0, .6, 0), "RightHand": (0, .6, 0), "Jaw": (.6, 0, 0), "RightStep": (.1, 1.2, 4)}),
+        (.46, {"Hips": (8, 0, 0), "Waist": (24, 0, 0), "Head": (36, 0, 0), "Shift": (0, .0, .06), "LeftShoulder": (138, 0, 58), "RightShoulder": (138, 0, 58), "LeftElbow": (36, 0, 0), "RightElbow": (36, 0, 0), "LeftWrist": (0, 0, 20), "RightWrist": (0, 0, 20), "LeftHand": (.25, .6, 0), "RightHand": (.25, .6, 0), "Jaw": (.95, 0, 0), "LeftStep": (.3, .5, 8), "RightStep": (.3, 1.2, 8)}),
+        (.70, dict(DOWN, **down((75, 32, 59), (33, 0, 2), (12, 2, 63)), Head=(-120, 0, 0), Jaw=(.1, 0, 0)), "snap"),
+        (.80, dict(DOWN, **down((81, 28, 63), (39, 1, 2), (9, -1, 59)), Hips=(-51, 0, 0), Waist=(-66, 0, 0), Head=(-124, 0, 3), Shift=(0, -.55, 0), Jaw=(0, 0, 0))),
         # it tears the antlers out of the ice, and screams in your face
-        (1.06, dict(DOWN, **down((54, 38, 61), (20, 5, 2), (107, -41, 87)), Hips=(-46, 0, 0), Waist=(-54, 3, 0), Head=(-96, 0, -9), Shift=(0, -.48, 0), Jaw=(.15, 0, 0))),
-        (1.34, dict(DOWN, **down((47, 48, 48), (3, 1, 0), (111, -32, 80)), Hips=(-41, 0, 0), Waist=(-47, 0, 0), Head=(-34, 0, 4), Shift=(0, -.46, -.05), Jaw=(1, 0, 0))),
-        (1.52, dict(DOWN, **down((51, 49, 46), (6, 1, 1), (110, -32, 81)), Hips=(-42, 0, 0), Waist=(-48, -3, 0), Head=(-38, 0, -9), Shift=(0, -.465, -.05), Jaw=(1, 0, 0))),
-        (1.72, dict(DOWN, **down((45, 38, 56), (17, 4, 2), (107, -34, 83)), Hips=(-43, 0, 0), Waist=(-50, 3, 0), Head=(-42, 0, 9), Shift=(0, -.475, -.05), Jaw=(1, 0, 0))),
-        (2.0, dict(DOWN, **down((51, 34, 57), (28, 7, 2), (104, -38, 86)), Hips=(-46, 0, 0), Waist=(-52, 0, 0), Head=(-52, 0, 0), Shift=(0, -.50, -.04), Jaw=(.8, 0, 0))),
+        (1.06, dict(DOWN, **down((73, 45, 43), (12, -6, 1), (21, 9, 70)), Hips=(-46, 0, 0), Waist=(-54, 3, 0), Head=(-96, 0, -9), Shift=(0, -.48, 0), Jaw=(.15, 0, 0))),
+        (1.34, dict(DOWN, **down((64, 49, 36), (-4, -11, 0), (30, 17, 75)), Hips=(-41, 0, 0), Waist=(-47, 0, 0), Head=(-34, 0, 4), Shift=(0, -.46, -.05), Jaw=(1, 0, 0))),
+        (1.52, dict(DOWN, **down((58, 43, 44), (5, -8, 1), (26, 15, 75)), Hips=(-42, 0, 0), Waist=(-48, -3, 0), Head=(-38, 0, -9), Shift=(0, -.465, -.05), Jaw=(1, 0, 0))),
+        (1.72, dict(DOWN, **down((65, 44, 38), (9, -6, 1), (24, 13, 75)), Hips=(-43, 0, 0), Waist=(-50, 3, 0), Head=(-42, 0, 9), Shift=(0, -.475, -.05), Jaw=(1, 0, 0))),
+        (2.0, dict(DOWN, **down((62, 36, 48), (24, -1, 2), (18, 8, 72)), Hips=(-46, 0, 0), Waist=(-52, 0, 0), Head=(-52, 0, 0), Shift=(0, -.50, -.04), Jaw=(.8, 0, 0))),
     ],
     # where that puts you: { seconds, the middle of your body, where you face, where your head points }
-    "Victim": {"near": 3.6, "limp": 1.05, "astride": 1.55, "fight": (70, 46, 50), "loose": (24, 40, 30), "keys": [
+    "Victim": {"near": 3.6, "limp": 1.05, "ends": "still", "astride": 1.55, "fight": (70, 46, 50), "loose": (24, 40, 30), "keys": [
         (.12, (0, -2.9, -3.9), (0, .12, 1), (0, 1, -.12), "snap"),
         (.24, (0, -3.0, -4.7), (0, .62, .8), (0, .8, -.62)),
         (.42, (0, -5.35, -4.3), (0, 1, .06), (0, .06, -1)),

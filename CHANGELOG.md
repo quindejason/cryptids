@@ -247,3 +247,17 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **The freezes** are probably the map's models loading. The films were skipped in this test, and in a real round they give the map time to load. Not checked.
 - **Nothing in the place was changed.** Method and traps: `LESSONS.md`, Speed.
 - **Untested:** phones, weaker computers, memory, the opening films, a hunting monster, 10 real players.
+
+### 2026-12-24 19:35 ET | bradyf81's Claude
+**The Wendigo's and Krampus's kills, El Silbón's counting, a harder hit in the roll, and no black bars.** In the place and in the repo, nothing published. All from Brady's notes of this evening.
+- **Wendigo's kill:** palms flat on the ground, no ice shards. The victim stays lying where they froze: a copy nothing can move (`statue` in `Client/Bodies`), the real one is anchored under it.
+- **Krampus's kill:** by the collar, a shake, over the shoulder and into the basket, 2.6 seconds. They vanish below the rim, and their own screen goes dark in there.
+- **The victim's camera** (`Client/Eyes`, `lastLook`): turns to the monster on the spot, then follows the victim's own chest, with the eyes on the monster as far as a neck turns. It can't flip over any more, not even when hit from behind.
+- **El Silbón counts his bones** while he walks: `Counting` on his body. How to use it: `plan/our-four/2-el-silbon.md`. Sound: 75442028840326.
+- **Roll:** a heavier hit (122186383919019, 74765761430867), and room for Krampus's horns.
+- **Black bars are gone** from the films and the roll. `Client/Story` gives captions a dark edge.
+- **Krampus's film was black in a real round:** a game script may not read a `SurfaceAppearance`'s maps. It goes by part names now.
+- **Krampus's village rebuilt** with the gift cards and the church windows.
+- **Small changes in quindejason's files:** `Game/Combat` (`Ends`, `Victim.long`), `Game/Actors` (`goLimp` with `Ends`), `Client/Effects` (blows, no spikes), `Client/Hud` (`Hud.quiet`: no words during your own kill), `Client/Lens` (red at half strength during a kill, so you see it), `Client/Night` (no lamp from inside the basket).
+- **Backups:** `ServerStorage.Backup_2026-12-24_Counting`, `_NoBars`, `_Kills`, `_Kills2`, `_KrampusMap`.
+- **Tested:** both kills in real rounds, from outside and as the victim, the Wendigo also from behind. Somebody saved out of the basket stands there again (by attributes, not with a real flare). The roll and Krampus's film without bars. The hit in the roll is about twice as loud as the moment before it. **Untested:** the kills as the monster in first person since the change, reduced motion, several players, El Silbón's film without bars.

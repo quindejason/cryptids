@@ -203,10 +203,8 @@ local function letters(parent)
 		end
 		return make("TextLabel", o, into or ui.stage)
 	end
-	ui.top = frame({ Size = UDim2.fromScale(1, 0.085), ZIndex = 5 })
-	ui.low = frame({ AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0.085), ZIndex = 5 })
-	-- the gold line, with two points that face each other
-	ui.mark = frame({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.085), Size = UDim2.new(0, 60, 0.83, 0), BackgroundTransparency = 1, ZIndex = 4 })
+	-- the gold line from edge to edge, with two points that face each other. The picture fills the whole screen: no black bars
+	ui.mark = frame({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.new(0, 60, 1, 0), BackgroundTransparency = 1, ZIndex = 4 })
 	ui.line = frame({ AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.new(0, 2, 1, 0), BackgroundColor3 = GOLD, BackgroundTransparency = 0.25, ZIndex = 4 }, ui.mark)
 	ui.points = {}
 	for i = 0, 1 do
@@ -481,24 +479,16 @@ function Reel:camera(t, p, v, camera)
 		local go = still and 1 or 1 - (1 - math.clamp((t - REVEAL) / ZOOM, 0, 1)) ^ 3
 		local k = still and 0 or smooth(REVEAL + ZOOM, Reel.Cut, t) * 0.25 + smooth(PUSH, Reel.Cut, t) * 0.75
 		local head = self.head or 8.4
-		local near = self.at * CFrame.lookAt(V3(0, mix(3.6, head - 1.6, k), mix(19, 13.5, k)), V3(0, mix(head - 3.2, head - 1.5, k), 0))
+		local near = self.at * CFrame.lookAt(V3(0, mix(3.6, head - 1.6, k), mix(19, 13.5, k)), V3(0, mix(head - 3.1, head - 1.1, k), 0))
 		local jolt = still and 0 or math.exp(-(t - REVEAL) * 7) * 0.012
 		camera.CFrame = far:Lerp(near, go) * CFrame.Angles(jolt * math.sin(t * 71), jolt * math.sin(t * 57 + 1), 0)
-		camera.FieldOfView = mix(farFov, fov(mix(12.6, 8.5, k), mix(9.4, 7, k), mix(19, 13.5, k)), go)
+		camera.FieldOfView = mix(farFov, fov(mix(13.2, 9.6, k), mix(9.4, 7, k), mix(19, 13.5, k)), go)
 	end
 end
 
 function Reel:words(t)
 	local ui, still = self.ui, self.ctx.still
 	ui.black.BackgroundTransparency = t >= Reel.Cut and 0 or smooth(0, 0.3, t)
-	local tall = ui.stage.AbsoluteSize.Y > ui.stage.AbsoluteSize.X
-	if tall ~= ui.tall then -- a phone held upright: stay clear of its camera and the game's own buttons
-		ui.tall = tall
-		local bar = tall and 0.13 or 0.085
-		ui.top.Size = UDim2.fromScale(1, bar)
-		ui.mark.Position = UDim2.fromScale(0.5, bar)
-		ui.mark.Size = UDim2.new(0, 60, 0.915 - bar, 0)
-	end
 	local hot = t > LATCH and t < LATCH + 0.5
 	ui.mark.Visible = t < LATCH + 0.7
 	ui.line.BackgroundTransparency = 0.25 + 0.75 * smooth(LATCH + 0.3, LATCH + 0.7, t)

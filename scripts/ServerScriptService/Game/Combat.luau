@@ -72,15 +72,18 @@ local function startKill(c, s)
 	c.char:SetAttribute("Killing", true)
 	s.char:SetAttribute("BeingKilled", true)
 	Effect:FireAllClients("KillStart", c.char, s.char)
-	task.delay(Config.Kill.Seconds, function()
+	local victim = Moves[id].Victim
+	local seconds = victim.long or Config.Kill.Seconds
+	task.delay(seconds, function()
 		if c.killing ~= s then
 			return -- a teammate stopped it
 		end
 		if Combat.live and s.alive then
 			-- The body stays where it was let go.
-			local at = c.root.CFrame * Moves.hold(id, Config.Kill.Seconds, c.scale, CFrame.identity)
+			local at = c.root.CFrame * Moves.hold(id, seconds, c.scale, CFrame.identity)
 			local under = cast(Vector3.new(at.X, c.root.Position.Y + 1, at.Z), Vector3.new(0, -16, 0))
 			s.root.CFrame = at + Vector3.new(0, under and math.max(0, under.Position.Y + 0.7 - at.Y) or 0, 0)
+			s.char:SetAttribute("Ends", victim.ends) -- "still": they stay lying exactly like that. "gone": there is no body left
 		end
 		endKill(c, s)
 		if not Combat.live then

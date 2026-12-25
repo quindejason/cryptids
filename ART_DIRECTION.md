@@ -74,12 +74,13 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
 - **The players' part must belong to the story** (Brady, 24 Dec 2026): "does being the band have to do with the objective and plot of the map or nah". **How:** the band is who he comes for, because they played past midnight.
 - **Show the monster once, where it means something** (Brady, 24 Dec 2026, on the Wendigo's first film): "shows his silhouette too much and at random times, leave the silhouette out unless it's necessary". **How:** one silhouette in the whole film. For the Wendigo: a man carries too much food, antlers look round a tree behind him, it steps out slowly, and his lantern dies as it comes into view. Pale fog behind it, so that it is one clear black shape.
 - **Hint at how it kills** (Brady, 24 Dec 2026): "have frost come onto the screen during the opening cutscene a little bit", because its kill ices your screen over. **How:** `ice` in a shot of `Client/Film`. Every monster gets a hint of its own.
-- **A vote to skip** (Brady, 24 Dec 2026): "u need 90% to vote yes to skip". **How:** `Config.Skip`, a small key and the word "Skip" in the lower black bar, one mark for each yes it takes.
+- **No black bars** (Brady, 24 Dec 2026): "the black bars cut off krampus a bit on the top so i think we gotta not have those in the game". **How:** films and the roll fill the whole screen, captions have a dark edge of their own.
+- **A vote to skip** (Brady, 24 Dec 2026): "u need 90% to vote yes to skip". **How:** `Config.Skip`, a small key and the word "Skip" at the bottom, one mark for each yes it takes.
 - **High studio quality horror** (quindejason, 23 Dec 2026): "make the cutscenes loook 100000000x better with high studio quality horro". **How (Claude's plan, being built):** film-style camera moves, horror lighting, tight pacing, sound timed to each shot, silence before the scare, and a real scare at the end.
 - **The rules our films follow** (quindejason's Claude's choice, partly taken from `method/CINEMATICS.md`. **Nobody has approved them, and they are not quindejason's preference**):
   - One event and one strong light per shot. Warm means safe, blue means outside, red only for danger.
   - Hard cuts, slow moves inside a shot. Shots of about 1 to 3 seconds.
-  - Captions of a few words, with only the word that matters in red. Black bars, no game screens.
+  - Captions of a few words, with only the word that matters in red. No game screens.
   - Silence before the scare. Its loudest moment lands exactly on the cut to black.
   - Something dark in front, one lamp behind or below, mist in the light. In the dark, show only the eyes.
   - The creature is shown, and the film ends on it. This is where we differ from Brady's line above.

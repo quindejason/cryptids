@@ -256,6 +256,9 @@ function Night.step(dt)
 		seen[char] = true
 		local t = torches[char] or torch(char)
 		local on = char:GetAttribute("LightOn") == true and char:GetAttribute("Alive") == true and View.phase() ~= "Cutscene"
+		if head.LocalTransparencyModifier == 1 and not (char == mine and firstPerson) then -- down in the basket
+			on = false
+		end
 		local goal
 		if char == mine and firstPerson then
 			-- Held out in front, but pulled back so the lens never sinks into a wall.

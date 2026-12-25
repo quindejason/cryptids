@@ -9,7 +9,8 @@
      seen from the monster's root part. at = the middle of their body, in the model's own studs; look = where
      they face; up = where their head points; L and R = the spots on their body, in their own studs, that
      the monster's left and right hand keep hold of. near = how close it comes before it grabs.
-     snap speeds up into the key; steady goes there without slowing down.
+     snap speeds up into the key; steady goes there without slowing down. ends = what is left: "still" (they stay lying just like that)
+     or "gone" (no body); without it they crumple. long = how many seconds it takes, when it isn't Config.Kill.Seconds.
      fight and loose = the victim's arms { forward, outwards, elbow } before and after limp seconds.
      astride = how far to each side its feet go, for the ones that kneel over them.
 
@@ -341,7 +342,7 @@ function Moves.hold(id, t, scale, from)
 	local e = b.steady and k or b.snap and k ^ 2.2 or k * k * (3 - 2 * k)
 	local at = b.steady and a[2]:Lerp(b[2], k) or flow(s, z and z[2], a[2], b[2], c and c[2])
 	local cf = CFrame.lookAlong(at * scale, flow(s, z and z[3], a[3], b[3], c and c[3]), flow(s, z and z[4], a[4], b[4], c and c[4]))
-	return cf, a[5] and a[5]:Lerp(b[5], e), a[6] and a[6]:Lerp(b[6], e)
+	return cf, a[5] and a[5]:Lerp(b[5] or a[5], e), a[6] and a[6]:Lerp(b[6] or a[6], e) -- a key without a spot lets go
 end
 
 return Moves

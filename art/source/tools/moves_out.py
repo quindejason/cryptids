@@ -29,6 +29,8 @@ def flat(d):
 
 
 def value(v):
+    if isinstance(v, str):
+        return '"%s"' % v
     if v is True or v is False:
         return "true" if v else "false"
     if isinstance(v, dict):

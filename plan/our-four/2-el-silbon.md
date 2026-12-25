@@ -55,6 +55,8 @@ One backwards rule that anyone can explain in ten seconds, and that people will 
 
 **Decided by Brady, 24 Dec 2026, 18:07 ET: Count the bones, but he keeps walking.** *"el silbon should be able to walk albeit slower than normal, during the counting so tnat he has an advantage over the players while they have to stand still. And if players move they should get a highlight thru walls for a little bit so he can track them."* This changes the kneeling below.
 
+**The look and the sound of it are in the place (24 Dec, evening).** To switch it on, the server sets `body:SetAttribute("Counting", true)` on his character, and `nil` to end it. That starts his arms and the sack, his own first-person view, the bone clicks everybody hears (one every 0.9 s, the same for all) and a quieter night. The sack comes round in the first 0.8 s, so the rule should start after about 1 s. At a walk of about 9 studs a second his steps look right. **Not in it:** the rule itself, his slower speed and the highlight.
+
 **What is his ability? (Brady, 24 Dec 2026: "that's lowkey just a warning for players whats his ability?")** Proposed, not approved, from the legend: **Count the bones.** He kneels, opens the sack and counts, and everybody on the map hears the bones click. Until he is done he sees everybody who moves. Stand still and he doesn't find you. The whistle stays his weakness, the counting is his strength, and "don't move" is a rule that anybody understands at once. It would replace the count at the door above.
 
 **The dog:** untie it and it follows one person. It always barks the true way, and once, it stops him for 3 seconds. Then it hides. **It never gets hurt.**

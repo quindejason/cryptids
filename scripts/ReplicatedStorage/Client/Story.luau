@@ -16,10 +16,6 @@ local Middle = Vector2.new(0.5, 0.5)
 local gui = View.screen("Story", 20, true)
 local veil = View.frame(gui, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = View.Black })
 local light = View.frame(gui, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(255, 236, 224) })
-local function letterbox(y)
-	return View.frame(gui, { AnchorPoint = Vector2.new(0, y), Position = UDim2.fromScale(0, y), Size = UDim2.fromScale(1, 0), BackgroundColor3 = View.Black, BackgroundTransparency = 0, ZIndex = 2 })
-end
-local top, bottom = letterbox(0), letterbox(1)
 
 local middle = View.group(gui, Middle, UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(1000, 640))
 middle.ZIndex = 3
@@ -29,7 +25,8 @@ local function line(size, height, color)
 end
 local small, big, under, last = line(22, 30), line(66, 84), line(24, 70), line(19, 30)
 local rule = View.frame(middle, { AnchorPoint = Middle, BackgroundColor3 = View.Red, ZIndex = 4 })
-local caption = View.text(gui, 27, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.9425), Size = UDim2.fromScale(0.86, 0.08), TextTransparency = 1, RichText = true, ZIndex = 3 })
+local caption = View.text(gui, 27, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.905), Size = UDim2.fromScale(0.86, 0.08), TextTransparency = 1, RichText = true, ZIndex = 3 })
+local edge = View.make("UIStroke", { Color = View.Black, Thickness = 2.2, Transparency = 1 }, caption) -- the film fills the whole screen: this is what keeps the words readable
 
 local function say(label, text, alpha, color)
 	label.Text = text
@@ -206,17 +203,18 @@ local function slam(t)
 	return 1 + 0.9 * math.max(0, 1 - t / 0.13) ^ 2
 end
 
-local veilNow, boxNow, lastPhase, lastTick = 1, 0, "", nil
+local veilNow, lastPhase, lastTick = 1, "", nil
 local startFade = os.clock()
 
 function Story.step(dt)
 	local phase, left, role = View.phase(), View.left(), View.role()
 	local info = View.info()
-	local goal, box = 0, 0
+	local goal = 0
 	for _, l in { small, big, under, last, caption } do
 		l.TextTransparency = 1
 		l.TextXAlignment = Enum.TextXAlignment.Center
 	end
+	edge.Transparency = 1
 	big.TextSize = 66
 	small.Position, big.Position, under.Position, last.Position = UDim2.new(0.5, 0, 0.5, -92), UDim2.new(0.5, 0, 0.5, -20), UDim2.new(0.5, 0, 0.5, 56), UDim2.new(0.5, 0, 0.5, 112)
 	stamp.Visible, scrap.Visible, report.Visible, verdict.Visible, title.Visible = false, false, false, false, false
@@ -271,7 +269,7 @@ function Story.step(dt)
 		end
 		local t = Config.Times.Roll - left
 		if t < Roll.Cut then
-			goal, box = 1 - t / 0.7, 0.1
+			goal = 1 - t / 0.7
 			local name, age = Roll.name(t)
 			if name then
 				big.TextSize = 46
@@ -300,16 +298,15 @@ function Story.step(dt)
 			end
 		end
 	elseif phase == "Cutscene" and info then
-		box, boxNow = 0.115, 0.115
 		if Film.title then
 			goal = 1
 			card(Film.title, info)
 		else
 			goal = Film.black
 			Story.named = false
-			caption.TextSize = math.clamp(gui.AbsoluteSize.Y * 0.037, 15, 48)
 			caption.TextSize = math.clamp(gui.AbsoluteSize.X / 36, 17, 27) -- on a phone it leaves room for the vote to skip
-			say(caption, (string.gsub(string.gsub(Film.words, "<red>", '<font color="rgb(214,58,46)">'), "</red>", "</font>")), Film.alpha, View.Bone)
+			say(caption, (string.gsub(string.gsub(Film.words, "<red>", '<font color="rgb(236,72,56)">'), "</red>", "</font>")), Film.alpha, View.Bone)
+			edge.Transparency = 0.3 + 0.7 * caption.TextTransparency
 		end
 		goal = math.max(goal, Film.gone) -- enough of them want to skip it
 	elseif phase == "HeadStart" and role == "Cryptid" then
@@ -337,7 +334,7 @@ function Story.step(dt)
 			slash(t / 0.08, 560 * slam(t))
 			say(big, "You died", (t - 0.25) / 0.3, View.Bone)
 		elseif View.char():GetAttribute("BeingKilled") then
-			goal = State:GetAttribute("Cryptid") == "Wendigo" and 0 or 0.35
+			goal = State:GetAttribute("Cryptid") == "Wendigo" and 0 or Eyes.inside() and 0.94 or 0.35 -- it is dark in a basket
 		end
 	elseif phase == "Results" then
 		local t = Config.Times.Results - left
@@ -399,8 +396,6 @@ function Story.step(dt)
 		veilNow = math.max(veilNow, 1 - (os.clock() - startFade) / 1.5)
 	end
 	veil.BackgroundTransparency = 1 - veilNow
-	boxNow = View.ease(boxNow, box, 5, dt)
-	top.Size, bottom.Size = UDim2.fromScale(1, boxNow), UDim2.fromScale(1, boxNow)
 	Story.flash = math.max(0, Story.flash - dt / 2.6)
 	light.BackgroundTransparency = 1 - math.min(1, Story.flash * 1.3)
 end

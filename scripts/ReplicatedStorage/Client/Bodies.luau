@@ -105,7 +105,7 @@ local function stepMonster(char, list, dt)
 		cf += Vector3.new(0, math.max(0, floor.Y + 0.55 - cf.Position.Y), 0) -- not into a slope
 		m.hold.Left, m.hold.Right = left and cf * left, right and cf * right
 		m.target = cf * Vector3.new(0, 1.6, 0)
-		held[victim] = { cf = cf, t = t, spec = Moves[m.id].Victim }
+		held[victim] = { cf = cf, t = t, spec = Moves[m.id].Victim, rim = here.Y + 3 * m.size }
 	else
 		m.hold.Left, m.hold.Right = nil, nil
 		m.target = interest(char)
@@ -205,9 +205,79 @@ function Bodies.struggle(spec, t)
 	}
 end
 
+local function hide(char, much)
+	for _, d in char:GetDescendants() do
+		if d:IsA("BasePart") or d:IsA("Decal") then
+			d.LocalTransparencyModifier = much
+		end
+	end
+end
+
+-- Whoever froze stays lying exactly as they were in the last moment: a copy of them that nothing can move.
+local function statue(char, pose)
+	local was = char.Archivable
+	char.Archivable = true
+	local copy = char:Clone()
+	char.Archivable = was
+	for name in copy:GetAttributes() do
+		copy:SetAttribute(name, nil)
+	end
+	local from = {}
+	local function list(of) -- in the order of the copy, which leaves out what may not be copied
+		for _, d in of:GetChildren() do
+			if d.Archivable then
+				table.insert(from, d)
+				list(d)
+			end
+		end
+	end
+	list(char)
+	local to = {}
+	local function mirror(of)
+		for _, d in of:GetChildren() do
+			table.insert(to, d)
+			mirror(d)
+		end
+	end
+	mirror(copy)
+	for i, d in to do
+		if d:IsA("BasePart") then
+			local cf = from[i] and from[i].Name == d.Name and pose[from[i]]
+			d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch, d.LocalTransparencyModifier = true, false, false, false, 0
+			if cf then
+				d.CFrame = cf
+			end
+		elseif d:IsA("Decal") then
+			d.LocalTransparencyModifier = 0
+		elseif d:IsA("Highlight") and d.Name == "Ice" then
+			d.Adornee, d.Enabled, d.FillTransparency = copy, true, 0.42
+		elseif d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("Light") or d:IsA("Constraint") or d:IsA("JointInstance") or d:IsA("Animator") then
+			d:Destroy()
+		end
+	end
+	local hum = copy:FindFirstChildOfClass("Humanoid") -- it only keeps the clothes on
+	if hum then
+		hum.EvaluateStateMachine, hum.DisplayDistanceType = false, Enum.HumanoidDisplayDistanceType.None
+	end
+	copy.Name = "Frozen"
+	copy.Parent = workspace
+	return copy
+end
+
 local function stepPerson(char, dt)
 	local rig = people[char] or rigFor(char)
 	local rootJoint = rig.joints.Root
+	if char:GetAttribute("Ends") and not rig.over then
+		rig.over = true
+		if rig.pose and os.clock() - rig.posed < 1 then
+			rig.statue, rig.since = statue(char, rig.pose), os.clock()
+		end
+	end
+	if rig.statue then -- the real one is anchored somewhere underneath
+		hide(char, 1)
+		rig.statue.Parent = (char ~= View.char() or os.clock() - rig.since > 1.7) and workspace or nil -- not in their own eyes
+		return
+	end
 	if char:GetAttribute("Alive") == false then
 		if rig.grip and rootJoint then -- the server has put the body where it was dropped
 			rootJoint.Transform, rig.grip = CFrame.identity, nil
@@ -221,6 +291,29 @@ local function stepPerson(char, dt)
 		return
 	end
 	local hold = held[char]
+	if hold and hold.spec.ends == "still" and hold.t > hold.spec.limp then -- how they lie right now
+		rig.pose = {}
+		for _, d in char:GetDescendants() do
+			if d:IsA("BasePart") then
+				rig.pose[d] = d.CFrame
+			end
+		end
+		rig.posed = os.clock()
+	end
+	if hold and hold.spec.inside and hold.t > hold.spec.inside then -- in they go: what is below the rim is gone
+		rig.into = 0.4
+		for _, d in char:GetDescendants() do
+			if d:IsA("BasePart") and (hold.t > hold.spec.inside + 0.14 or d.Position.Y < hold.rim) then
+				d.LocalTransparencyModifier = 1
+			end
+		end
+	elseif rig.into and not hold then -- somebody saved them
+		rig.into -= dt
+		if rig.into < 0 then
+			rig.into = nil
+			hide(char, 0)
+		end
+	end
 	rig.caught = ease(rig.caught, hold and 1 or 0, hold and 16 or 7, dt)
 	rig.root = hold and 1 or ease(rig.root, 0, 9, dt)
 	local over = hold and {} or carry(char)
@@ -268,6 +361,9 @@ function Bodies.step(dt)
 	for _, group in { monsters, people } do
 		for char in group do
 			if not seen[char] then
+				if group == people and group[char].statue then
+					group[char].statue:Destroy()
+				end
 				group[char] = nil
 			end
 		end
