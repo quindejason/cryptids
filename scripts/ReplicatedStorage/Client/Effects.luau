@@ -68,7 +68,7 @@ end
 local Blows = {
 	Chupacabra = { { 0.29, "BodyFall", 0.9, 1.1 }, { 0.83, "Flesh", 1, 1.05 }, { 1.31, "Flesh", 0.8, 1.2 }, { 1.54, "Flesh", 0.8, 0.95 }, { 1.8, "Bones", 0.9, 1.1 } },
 	Mothman = { { 0.33, "Flap", 1.2, 0.6 }, { 0.8, "Flap", 0.9, 0.5 }, { 1.78, "Bones", 1.2, 0.95 }, { 1.84, "Flesh", 0.8, 0.8 } },
-	Bigfoot = { { 0.27, "BodyFall", 0.6, 1.3 }, { 1.8, "BigHit", 1, 0.8 }, { 1.81, "Bones", 1.2, 0.9 }, { 1.84, "BodyFall", 1.1, 0.75 } },
+	Bigfoot = { { 0.2, "BodyFall", 0.6, 1.3 }, { 2.1, "BigHit", 1.1, 0.8 }, { 2.11, "Bones", 1.2, 0.9 }, { 2.14, "BodyFall", 1.2, 0.72 } }, -- lifted up to his face, roared at, and slammed down
 	Yeti = { { 0.27, "BodyFall", 0.6, 1.2 }, { 1.78, "Flesh", 1.2, 0.8 }, { 1.8, "Bones", 1, 0.9 } },
 	ElSilbon = { { 0.28, "BodyFall", 0.5, 1.4 }, { 1.86, "Bones", 1.2, 0.85 } }, -- and one more bone in the sack
 	Wendigo = { { 0.13, "BodyFall", 0.6, 1.35 }, { 0.42, "BodyFall", 0.9, 0.95 }, { 0.72, "IceSlam", 1.5, 1 }, { 0.78, "IceOver", 1, 1.25 }, { 1.2, "WendigoScream", 1.6, 1 } },
@@ -102,6 +102,28 @@ local function iceUp(monster, victim)
 	TweenService:Create(skin, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { FillTransparency = 0.42 }):Play()
 end
 
+-- Bigfoot slams somebody into the ground: the earth jumps where they land.
+local function slamDown(monster, victim)
+	local root = rootOf(victim)
+	if not (monster:GetAttribute("Killing") and root) then
+		return
+	end
+	local at = root.Position
+	shakeFrom(at, 90, 1.5)
+	local puff = ghostPart({ Size = Vector3.new(5, 0.4, 5), CFrame = CFrame.new(at - Vector3.new(0, 0.4, 0)), Transparency = 1 })
+	local dust = View.make("ParticleEmitter", {
+		Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(104, 90, 74)), LightInfluence = 1, Rate = 0, Lifetime = NumberRange.new(0.9, 2), Drag = 4,
+		Speed = NumberRange.new(8, 20), SpreadAngle = Vector2.new(84, 84), Size = NumberSequence.new(1.8, 6.5), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 1) }), EmissionDirection = Enum.NormalId.Top,
+	}, puff)
+	local clods = View.make("ParticleEmitter", {
+		Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(Color3.fromRGB(46, 38, 30)), LightInfluence = 1, LightEmission = 0, Rate = 0, Lifetime = NumberRange.new(0.5, 1.1),
+		Speed = NumberRange.new(10, 26), SpreadAngle = Vector2.new(60, 60), Acceleration = Vector3.new(0, -60, 0), Size = NumberSequence.new(0.5, 0.2), Rotation = NumberRange.new(0, 360), EmissionDirection = Enum.NormalId.Top,
+	}, puff)
+	dust:Emit(22)
+	clods:Emit(34)
+	Debris:AddItem(puff, 3)
+end
+
 -- The first of two hits.
 function On.Hurt(monster, victim)
 	if rootOf(monster) then
@@ -131,6 +153,10 @@ function On.KillStart(monster, victim)
 			task.delay(0.25, Sounds.at, "KrampusBreath", rootOf(monster), 1.1, 70)
 		elseif voice("") == "Wendigo" then -- its scream comes last
 			task.delay(0.68, iceUp, monster, victim)
+		elseif voice("") == "Bigfoot" then -- a breath in your face, then the roar
+			task.delay(0.94, Sounds.at, "BigfootRoar", rootOf(monster), 1.7, 240)
+			task.delay(1, shakeFrom, rootOf(monster).Position, 60, 0.9)
+			task.delay(2.08, slamDown, monster, victim)
 		else
 			Sounds.at(voice("Roar"), rootOf(monster), 0.8, 150)
 		end
@@ -232,9 +258,16 @@ function On.Slam(position)
 	Sounds.at("BigHit", position, 1.1, 260, 0.8)
 	Sounds.at("Boom", position, 1, 320, 0.7)
 	Sounds.at("RockFall", position, 0.7, 110)
-	local dust = ghostPart({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(0.6, 6, 6), Color = Color3.fromRGB(120, 108, 92), Material = Enum.Material.Sand, Transparency = 0.45, CFrame = CFrame.new(position - Vector3.new(0, 3.5, 0)) * CFrame.Angles(0, 0, math.pi / 2) })
-	TweenService:Create(dust, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = Vector3.new(0.6, 84, 84), Transparency = 1 }):Play()
-	Debris:AddItem(dust, 1)
+	-- a low wall of dust runs out over the ground, as far as it slows people
+	local dust = ghostPart({ Size = Vector3.new(0.5, 7, 7), Transparency = 1, CFrame = CFrame.new(position - Vector3.new(0, 4.6, 0)) * CFrame.Angles(0, 0, math.pi / 2) })
+	local wave = View.make("ParticleEmitter", {
+		Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(108, 96, 80)), LightInfluence = 1, Rate = 0, Lifetime = NumberRange.new(0.8, 1.7), Drag = 1.6,
+		Shape = Enum.ParticleEmitterShape.Cylinder, ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface, ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward, EmissionDirection = Enum.NormalId.Right,
+		Speed = NumberRange.new(34, 62), Size = NumberSequence.new(2.4, 7), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-40, 40),
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(0.4, 0.75), NumberSequenceKeypoint.new(1, 1) }),
+	}, dust)
+	wave:Emit(110)
+	Debris:AddItem(dust, 3)
 	local me = View.char()
 	if View.role() == "Survivor" and View.alive() and me.PrimaryPart and (me.PrimaryPart.Position - position).Magnitude < 42 then
 		Hud.hint("The ground shakes. You can barely stand.")

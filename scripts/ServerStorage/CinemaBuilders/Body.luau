@@ -58,6 +58,22 @@ local Specs = {
 		hull = { V3(2.2, 6.4, 2.2), V3(0, 0.7, 0) },
 		eyes = { V3(0.252, 3.19, -3.07), V3(-0.252, 3.19, -3.07) },
 	},
+	Bigfoot = {
+		tall = 4.55,
+		tint = { fur = Color3.fromRGB(190, 174, 162), skin = Color3.fromRGB(205, 197, 191) }, -- lamps and torches make his coat paler than the sheet
+		grow = 1.15, -- the biggest one on two legs: 11 studs. All measurements here are from before that
+		root = V3(2, 2, 1),
+		mark = { "Jaw", V3(0, 3.85, -0.30) },
+		joints = {
+			Root = V3(0, 0, 0.10), Waist = V3(0, 0.85, 0.10), Neck = V3(0, 3.57, 0.02),
+			LeftHip = V3(-0.64, -0.10, 0.08), LeftKnee = V3(-0.86, -2.00, -0.02), LeftAnkle = V3(-1.10, -3.81, 0.30),
+			LeftShoulder = V3(-1.36, 2.83, 0.08), LeftElbow = V3(-1.76, 1.00, 0.24), LeftWrist = V3(-1.93, -0.57, -0.40),
+		},
+		on = { Trunk = "UpperTorso", Mane = "Head", LeftArmFur = "LeftUpperArm", RightArmFur = "RightUpperArm", LeftLegFur = "LeftUpperLeg", RightLegFur = "RightUpperLeg" },
+		soft = { Trunk = true, Mane = true, LeftArmFur = true, RightArmFur = true, LeftLegFur = true, RightLegFur = true },
+		hull = { V3(2.2, 6.4, 2.2), V3(0, 1.75, 0) },
+		eyes = { V3(0.206, 4.12, -0.88), V3(-0.206, 4.12, -0.88) },
+	},
 }
 
 Specs.LochNess = {
@@ -120,6 +136,9 @@ local function build(id, file, at)
 		p.CollisionGroup = "CryptidSkin"
 		if p:IsA("MeshPart") then
 			p.DoubleSided = s.soft[p.Name] == true
+			if s.tint and p:FindFirstChildOfClass("SurfaceAppearance") then
+				p:FindFirstChildOfClass("SurfaceAppearance").Color = s.tint[s.soft[p.Name] and "fur" or "skin"]
+			end
 		end
 		if s.hidden and s.hidden[p.Name] then
 			p.Transparency, p.CastShadow = 1, false
@@ -169,8 +188,13 @@ local function build(id, file, at)
 		DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None, HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff,
 	}, model)
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	if s.grow then
+		model:ScaleTo(s.grow)
+		model.Humanoid.HipHeight = (s.tall - s.root.Y / 2) * s.grow
+		model:PivotTo(CF(0, s.tall * s.grow, 0))
+	end
 	model:SetAttribute("CryptidId", id)
-	model:SetAttribute("Tall", s.tall)
+	model:SetAttribute("Tall", s.tall * (s.grow or 1))
 	model:SetAttribute("Pieces", count + 2)
 	raw:Destroy()
 	return model

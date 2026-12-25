@@ -1,0 +1,128 @@
+"""How Bigfoot carries himself, and everything he does. The same tables go into the game (tools/moves_out.py writes them).
+Angles as in Shared/Moves: x tips back (+) or forward (-), y turns left (+), z rolls; arms +x forward and up, +z outwards, mirrored.
+A gorilla on its hind legs: knees never straight, the trunk rolls over the foot that carries it, the long arms hang and swing late, the head hardly moves.
+He weighs as much as a small car. Nothing about him is quick until it is."""
+WHO, ROAR = "Bigfoot", "Bellow"
+
+FISTS = {"LeftHand": (1, 0, 0), "RightHand": (1, 0, 0)}
+OPEN = {"LeftHand": (0, .7, 0), "RightHand": (0, .7, 0)}
+
+
+def pair(shoulder, elbow, wrist=None, **o):
+    """Both arms alike."""
+    d = {"LeftShoulder": shoulder, "RightShoulder": shoulder, "LeftElbow": elbow, "RightElbow": elbow}
+    if wrist:
+        d.update(LeftWrist=wrist, RightWrist=wrist)
+    d.update(o)
+    return d
+
+
+def beat(t, left, deep=0):
+    """One blow of a chest beat: that hand lands, the other one is on its way out."""
+    on, off = (18, 52, 28), (32, 40, 36)
+    return (t, {"Hips": (6, 0, 0), "Waist": (12, 3 if left else -3, 0), "Head": (12, 0, 0), "Jaw": (.45, 0, 0), "LeftHand": (.45, .1, 0), "RightHand": (.45, .1, 0),
+                "LeftShoulder": on if left else off, "LeftElbow": (100 if left else 82, 0, 0), "RightShoulder": off if left else on, "RightElbow": (82 if left else 100, 0, 0)})
+
+
+GRAB_L, GRAB_R = (1.0, .35, 0), (-1.0, .35, 0)                                      # under both arms
+
+SPEC = {
+    "pace": .95, "runs": (.55, 1.4), "stride": (4.6, .30), "stance": .42, "lift": (.06, .12), "crouch": .040, "hunch": 7, "runLean": 15, "bob": 0, "sway": .034, "ball": .92, "flick": .8,
+    "heft": {"drop": .010, "surge": .005, "chest": 2.0, "roll": 1.7, "head": .9, "arm": 2.2, "lag": .12, "idle": 1.1},
+    "hipTurn": 6, "chestTurn": 6, "hipRoll": 4, "kneeOut": .30, "wide": 1.0, "breath": (.20, 2.2), "headPitch": 0, "headLoose": .10, "grip": .22, "rock": 1.0,
+    "arms": {"shoulder": (2, 0, 0), "elbow": (8, 0, 0), "wrist": (4, 0, 0), "hang": .75, "walk": 14, "run": 22, "pump": 14},
+    "habit": {"every": (1.8, 4.8), "turn": 32, "nod": 7, "tilt": 5, "speed": 3.0},
+    "jaw": {"shut": -1.5, "wide": 33, "rest": 0, "pant": .07},
+    "hang": {"Beard": ("Head", .45, 1.6, 4), "ManeFront": ("UpperTorso", .40, 1.2, 3), "ManeBack": ("UpperTorso", .12, .9, 2), "LeftMane": ("UpperTorso", .30, 1.2, 3), "RightMane": ("UpperTorso", .30, 1.2, 3),
+             "ShirtFront": ("LowerTorso", .45, 1.4, 4), "ShirtBack": ("LowerTorso", .45, 1.4, 4), "LeftFur": ("LowerTorso", .40, 1.3, 4), "RightFur": ("LowerTorso", .40, 1.3, 4)},
+    # a flare in the face: one arm across his eyes, the other one feeling for you
+    "Stunned": {"Hips": (8, 8, 0), "Waist": (14, 18, 0), "Head": (-10, 34, 8), "Shift": (0, -.05, .05), "Knees": (.4, 0, 0), "Jaw": (.55, 0, 0), "LeftStep": (.2, -.8, 8), "RightStep": (.1, .5, 0),
+                "LeftShoulder": (122, 0, -26), "LeftElbow": (96, 0, 0), "LeftHand": (.2, .6, 0), "RightShoulder": (72, 0, 26), "RightElbow": (30, 0, 0), "RightWrist": (30, 0, 0), "RightHand": (0, .8, 0)},
+    "Poses": {
+        # between two trees, not moving, looking at you from under his brow
+        "Still": {"rooted": True, "Hips": (0, 0, 0), "Waist": (-7, 0, 0), "Head": (-9, 0, 3), "Jaw": (0, 0, 0), "LeftShoulder": (4, 0, 3), "RightShoulder": (4, 0, 3), "LeftElbow": (10, 0, 0), "RightElbow": (10, 0, 0), "LeftHand": (.35, 0, 0), "RightHand": (.35, 0, 0)},
+        "Loom": dict(pair((34, 0, 8), (30, 0, 0)), Hips=(-9, 0, 0), Waist=(-20, 6, 0), Head=(-2, 0, 8), Shift=(0, -.04, 0), Jaw=(.45, 0, 0), LeftHand=(.15, .6, 0), RightHand=(.15, .6, 0)),
+        "Lunge": dict(pair((84, 0, 22), (24, 0, 0), (24, 0, 0)), Hips=(-14, 0, 0), Waist=(-20, 0, 0), Head=(16, 0, 5), Shift=(0, -.05, .06), Jaw=(1, 0, 0), **OPEN),
+        # leans out from behind a trunk, one hand on it
+        "Peek": {"Hips": (0, 0, -7), "Waist": (-8, -8, -14), "Head": (-6, 14, -10), "Shift": (-.03, -.03, 0), "Jaw": (0, 0, 0), "LeftShoulder": (86, 0, 26), "LeftElbow": (52, 0, 0), "LeftWrist": (28, 0, 0), "LeftHand": (.1, .5, 0), "RightShoulder": (4, 0, 6), "RightElbow": (14, 0, 0)},
+        # down on his knuckles to listen
+        "Listen": dict(pair((58, 0, 8), (6, 0, 0)), Hips=(-34, 0, 0), Waist=(-26, 0, 0), Head=(44, 22, 6), Shift=(0, -.17, .05), Knees=(.7, 0, 0), Jaw=(0, 0, 0), **FISTS),
+        # walking away, he looks back once
+        "Back": {"Hips": (0, -6, 0), "Waist": (-6, -30, 0), "Head": (-6, -52, 0), "Jaw": (0, 0, 0)},
+        # something heavy over his head
+        "Aloft": dict(pair((164, 0, 8), (38, 0, 0), (30, 0, 0)), Hips=(6, 0, 0), Waist=(12, 0, 0), Head=(8, 0, 0), Jaw=(.8, 0, 0), LeftHand=(.25, .3, 0), RightHand=(.25, .3, 0)),
+    },
+    "Acts": {
+        # one long arm comes round, and his whole weight behind it
+        "Swing": {"long": 1.0, "blendOut": .32, "hit": .40, "keys": [
+            (0, {}),
+            (.24, {"Hips": (3, -14, 0), "Waist": (6, -34, 0), "Head": (2, 14, 0), "Jaw": (.3, 0, 0), "RightShoulder": (84, 0, 62), "RightElbow": (54, 0, 0), "RightHand": (.1, .7, 0), "LeftShoulder": (30, 0, 8), "LeftElbow": (24, 0, 0), "RightStep": (.1, -.5, 6)}),
+            (.40, {"Hips": (-10, 20, 0), "Waist": (-22, 40, 0), "Head": (6, -14, 0), "Shift": (0, -.05, -.04), "Jaw": (.85, 0, 0), "RightShoulder": (78, 0, -26), "RightElbow": (18, 0, 0), "RightHand": (.35, .4, 0), "LeftShoulder": (-18, 0, 16), "LeftElbow": (22, 0, 0), "RightStep": (.05, 1.1, 0)}, "snap"),
+            (.56, {"Hips": (-12, 28, 2), "Waist": (-22, 50, 4), "Head": (4, -26, 0), "Shift": (-.01, -.06, -.05), "Jaw": (.6, 0, 0), "RightShoulder": (62, 0, -44), "RightElbow": (30, 0, 0), "RightHand": (.4, .3, 0), "LeftShoulder": (-20, 0, 20), "LeftElbow": (24, 0, 0), "RightStep": (.05, 1.2, 0)}),
+            (1.0, {}),
+        ]},
+        # up on his toes with both fists over his head, and down with everything he has. The ground shakes at 0.7
+        "Slam": {"long": 1.8, "blendIn": .1, "blendOut": .5, "hit": .70, "keys": [
+            (0, {}),
+            (.40, dict(pair((160, 0, 16), (44, 0, 0)), Hips=(8, 0, 0), Waist=(18, 0, 0), Head=(10, 0, 0), Shift=(0, .035, .02), Jaw=(.6, 0, 0), **FISTS)),
+            (.54, dict(pair((172, 0, 12), (52, 0, 0)), Hips=(10, 0, 0), Waist=(22, 0, 0), Head=(12, 0, 0), Shift=(0, .045, .03), Jaw=(.75, 0, 0), **FISTS)),
+            (.70, dict(pair((82, 0, 10), (4, 0, 0)), Hips=(-40, 0, 0), Waist=(-40, 0, 0), Head=(44, 0, 0), Shift=(0, -.20, .04), Knees=(.6, 0, 0), Jaw=(1, 0, 0), **FISTS), "snap"),
+            (1.10, dict(pair((80, 0, 11), (8, 0, 0)), Hips=(-37, 0, 0), Waist=(-37, 0, 0), Head=(46, 0, 0), Shift=(0, -.185, .04), Knees=(.6, 0, 0), Jaw=(.8, 0, 0), **FISTS)),
+            (1.8, {}),
+        ]},
+        # draws a breath from his knees, and lets the whole valley have it
+        "Bellow": {"long": 2.1, "blendOut": .45, "keys": [
+            (0, {}),
+            (.34, dict(pair((-6, 0, 12), (26, 0, 0)), Hips=(-9, 0, 0), Waist=(-20, 0, 0), Head=(-14, 0, 0), Shift=(0, -.05, 0), Knees=(.4, 0, 0), Jaw=(0, 0, 0), **FISTS)),
+            (.58, dict(pair((10, 0, 34), (34, 0, 0)), Hips=(3, 0, 0), Waist=(8, 0, 0), Head=(20, 0, 0), Jaw=(1, 0, 0), **OPEN), "snap"),
+            (.90, dict(pair((12, 0, 32), (36, 0, 0)), Hips=(3, 0, 0), Waist=(7, 5, 0), Head=(17, 6, 3), Jaw=(.95, 0, 0), **OPEN)),
+            (1.30, dict(pair((10, 0, 32), (36, 0, 0)), Hips=(2, 0, 0), Waist=(5, -5, 0), Head=(14, -7, -3), Jaw=(1, 0, 0), **OPEN)),
+            (1.60, dict(pair((8, 0, 22), (30, 0, 0)), Hips=(0, 0, 0), Waist=(-6, 0, 0), Head=(2, 0, 0), Jaw=(.4, 0, 0), LeftHand=(.2, .2, 0), RightHand=(.2, .2, 0))),
+            (2.1, {}),
+        ]},
+        # beats his chest with open hands, like the big males do
+        "Beat": {"long": 1.9, "blendIn": .1, "blendOut": .4, "keys": [
+            (0, {}), (.26, dict(pair((34, 36, 38), (78, 0, 0)), Hips=(6, 0, 0), Waist=(12, 0, 0), Head=(14, 0, 0), Shift=(0, .02, .01), Jaw=(.5, 0, 0), LeftHand=(.4, .1, 0), RightHand=(.4, .1, 0)))]
+            + [beat(.36 + .115 * i, i % 2 == 0) for i in range(9)] + [(1.9, {})]},
+        # bends down for whatever lies there, and throws it: an oil drum, a wheel, a rock
+        "Hurl": {"long": 2.2, "blendIn": .12, "blendOut": .45, "hit": 1.34, "keys": [
+            (0, {}),
+            (.42, dict(pair((66, 0, 4), (18, 0, 0), (10, 0, 0)), Hips=(-38, 0, 0), Waist=(-36, 0, 0), Head=(34, 0, 0), Shift=(0, -.18, .05), Knees=(.6, 0, 0), Jaw=(.1, 0, 0), LeftHand=(.25, .4, 0), RightHand=(.25, .4, 0))),
+            (.92, dict(pair((166, 0, 8), (40, 0, 0), (30, 0, 0)), Hips=(8, 0, 0), Waist=(16, 0, 0), Head=(4, 0, 0), Shift=(0, 0, .02), Jaw=(.6, 0, 0), LeftHand=(.25, .3, 0), RightHand=(.25, .3, 0))),
+            (1.16, dict(pair((178, 0, 8), (62, 0, 0), (34, 0, 0)), Hips=(12, 0, 0), Waist=(24, 0, 0), Head=(2, 0, 0), Shift=(0, -.02, .05), Jaw=(.8, 0, 0), LeftHand=(.25, .3, 0), RightHand=(.25, .3, 0), LeftStep=(.1, .2, 0))),
+            (1.34, dict(pair((96, 0, 6), (6, 0, 0), (-6, 0, 0)), Hips=(-16, 0, 0), Waist=(-28, 0, 0), Head=(26, 0, 0), Shift=(0, -.06, -.07), Jaw=(1, 0, 0), LeftHand=(0, .7, 0), RightHand=(0, .7, 0), LeftStep=(.1, 1.5, 0)), "snap"),
+            (1.56, dict(pair((58, 0, 8), (14, 0, 0)), Hips=(-20, 0, 0), Waist=(-34, 0, 0), Head=(30, 0, 0), Shift=(0, -.08, -.07), Jaw=(.7, 0, 0), LeftHand=(.1, .5, 0), RightHand=(.1, .5, 0), LeftStep=(.1, 1.5, 0))),
+            (2.2, {}),
+        ]},
+    },
+    # Both hands under your arms. Up until your face is in front of his, one roar you can feel, over his head, and down.
+    "Kill": [
+        (0, dict(pair((84, 0, 18), (10, 0, 0)), Hips=(-14, 0, 0), Waist=(-22, 0, 0), Head=(14, 0, 0), Jaw=(.5, 0, 0), **OPEN)),
+        (.20, dict(pair((62, 0, 6), (24, 0, 0)), Hips=(-16, 0, 0), Waist=(-22, 0, 0), Head=(16, 0, 0), Shift=(0, -.08, 0), Knees=(.4, 0, 0), Jaw=(.2, 0, 0), LeftHand=(.55, .1, 0), RightHand=(.55, .1, 0)), "snap"),
+        (.66, dict(pair((104, 0, 4), (20, 0, 0)), Hips=(3, 0, 0), Waist=(6, 0, 0), Head=(-2, 0, 0), Knees=(.35, 0, 0), Jaw=(.05, 0, 0), LeftHand=(.65, 0, 0), RightHand=(.65, 0, 0))),
+        (.84, dict(pair((104, 0, 4), (22, 0, 0)), Hips=(4, 0, 0), Waist=(9, 0, 0), Head=(-8, 0, 0), Knees=(.35, 0, 0), Jaw=(0, 0, 0), LeftHand=(.65, 0, 0), RightHand=(.65, 0, 0))),
+        (.98, dict(pair((104, 0, 4), (20, 0, 0)), Hips=(-6, 0, 0), Waist=(-14, 0, 0), Head=(18, 0, 0), Knees=(.4, 0, 0), Jaw=(1, 0, 0), LeftHand=(.7, 0, 0), RightHand=(.7, 0, 0)), "snap"),
+        (1.22, dict(pair((104, 0, 4), (20, 0, 0)), Hips=(-6, 0, 0), Waist=(-14, 3, 0), Head=(18, 4, 5), Knees=(.4, 0, 0), Jaw=(.92, 0, 0), LeftHand=(.7, 0, 0), RightHand=(.7, 0, 0))),
+        (1.58, dict(pair((104, 0, 4), (20, 0, 0)), Hips=(-5, 0, 0), Waist=(-13, -3, 0), Head=(17, -4, -4), Knees=(.4, 0, 0), Jaw=(1, 0, 0), LeftHand=(.7, 0, 0), RightHand=(.7, 0, 0))),
+        (1.92, dict(pair((160, 0, 6), (28, 0, 0)), Hips=(8, 0, 0), Waist=(18, 0, 0), Head=(10, 0, 0), Shift=(0, .02, .03), Knees=(.35, 0, 0), Jaw=(.5, 0, 0), LeftHand=(.75, 0, 0), RightHand=(.75, 0, 0))),
+        (2.10, dict(pair((84, 0, 6), (6, 0, 0)), Hips=(-38, 0, 0), Waist=(-40, 0, 0), Head=(22, 0, 0), Shift=(0, -.20, .03), Knees=(.6, 0, 0), Jaw=(.9, 0, 0), LeftHand=(.6, .1, 0), RightHand=(.6, .1, 0)), "snap"),
+        (2.42, dict(pair((80, 0, 8), (10, 0, 0)), Hips=(-35, 0, 0), Waist=(-37, 0, 0), Head=(14, 0, 0), Shift=(0, -.18, .03), Knees=(.6, 0, 0), Jaw=(.35, 0, 0), LeftHand=(.3, .3, 0), RightHand=(.3, .3, 0))),
+        # stays over you a moment, breathing
+        (3.0, dict(pair((36, 0, 8), (16, 0, 0)), Hips=(-13, 0, 0), Waist=(-24, 0, 0), Head=(-10, 0, 7), Shift=(0, -.05, 0), Knees=(.4, 0, 0), Jaw=(.18, 0, 0), LeftHand=(.4, 0, 0), RightHand=(.4, 0, 0))),
+    ],
+    # where that puts you: { seconds, the middle of your body, where you face, where your head points, where his left and right hand have you }
+    "Victim": {"near": 3.6, "limp": 2.1, "long": 3.0, "ends": "still", "fight": (70, 40, 52), "loose": (12, 62, 16), "keys": [
+        (.20, (0, -1.35, -3.3), (0, 0, 1), (0, 1, 0), GRAB_L, GRAB_R, "snap"),
+        (.44, (0, .60, -3.5), (0, -.12, 1), (.05, 1, .05), GRAB_L, GRAB_R),
+        (.70, (0, 2.75, -3.45), (0, -.04, 1), (-.04, 1, 0), GRAB_L, GRAB_R),
+        (.98, (0, 2.70, -3.55), (0, .05, 1), (.03, 1, -.06), GRAB_L, GRAB_R),
+        (1.22, (.05, 2.72, -3.60), (.05, .06, 1), (.06, 1, -.06), GRAB_L, GRAB_R),
+        (1.58, (-.05, 2.75, -3.55), (-.05, .04, 1), (-.06, 1, -.04), GRAB_L, GRAB_R),
+        (1.78, (0, 4.60, -2.90), (0, -.35, 1), (0, 1, .35), GRAB_L, GRAB_R),
+        (1.92, (0, 5.70, -1.90), (0, -.20, 1), (0, 1, .20), GRAB_L, GRAB_R),
+        (2.10, (0, -3.95, -4.1), (0, .90, .42), (0, .42, -.90), GRAB_L, GRAB_R, "snap"),
+        (2.20, (0, -3.72, -4.2), (0, .92, .36), (0, .36, -.92), GRAB_L, GRAB_R),
+        (2.34, (0, -4.00, -4.2), (.04, .96, .28), (0, .28, -.96)),
+        (3.0, (0, -4.00, -4.2), (.10, .96, .26), (0, .26, -.96)),
+    ]},
+}

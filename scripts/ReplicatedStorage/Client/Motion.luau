@@ -488,7 +488,7 @@ function Motion:update(dt)
 		told = smooth(0, 1, self.tally)
 		tally = told > 0 and Curve.at(count.keys, (self.clock or workspace:GetServerTimeNow()) % count.long) or nil
 	end
-	local kills = self.kill > 0.01 and spec.Kill and Curve.at(spec.Kill, self.killT or 2)
+	local kills = self.kill > 0.01 and spec.Kill and Curve.at(spec.Kill, self.killT or 99) -- over: from how it ends
 	local function layer(name, base)
 		local x, y, z = base[1], base[2], base[3]
 		local function stay(v, w)
