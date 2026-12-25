@@ -432,17 +432,19 @@ function Serpent:update(dt)
 	local facingYaw = self.heading + lookYaw
 	local looks = CFrame.Angles(0, facingYaw, 0) * CFrame.Angles(lookPitch, 0, 0) * ang(0, 0, self.look.Z * (1 - mv) * (1 - self.kill) + hr - self.bank * 0.5)
 	local ahead3 = looks.LookVector
-	if reach > 0.01 then -- it goes for something: along its own look, or straight for the one in front of it
-		local far = self.prey and (self.prey - calm).Magnitude or spec.reach * size
-		local to = self.prey and (self.prey - calm).Unit or (ahead3 + V3(0, -0.16, 0)).Unit
-		local spot = calm + to * min(far, spec.reach * size) - ahead3 * spec.mouth.Z * -0.6
-		spot = V3(spot.X, max(spot.Y, G[1] + 1 * size), spot.Z)
-		goalAt = goalAt:Lerp(spot, reach)
+	if reach > 0.01 then -- it goes for something, as far as the neck goes: level, at the height of a chest, so that the neck is straight
+		local to = V3(ahead3.X, 0, ahead3.Z).Unit
+		local y = clamp((self.target and self.target.Y or calm.Y + 1) - 1.4 * size, floor + 1.1 * size, calm.Y + 6 * size)
+		local long = spec.reach * size
+		local spot = calm + to * sqrt(max(long * long - (y - calm.Y) ^ 2, 1))
+		goalAt = goalAt:Lerp(V3(spot.X, y, spot.Z), reach)
+		looks = looks:Lerp(CFrame.lookAlong(Vector3.zero, (V3(spot.X, y, spot.Z) - calm).Unit) * ang(0, 0, hr), reach * 0.8)
+		ahead3 = looks.LookVector
 	end
 	local grip = self.hold.Left
 	self.grip = ease(self.grip, grip and 1 or 0, grip and 30 or 5, dt)
 	if grip then
-		self.lastGrip = inv * (grip.Position - looks:VectorToWorldSpace(spec.mouth * size))
+		self.lastGrip = inv * (grip - looks:VectorToWorldSpace(spec.mouth * size))
 	end
 	if self.grip > 0.01 and self.lastGrip then
 		goalAt = goalAt:Lerp(cf * self.lastGrip, self.grip)

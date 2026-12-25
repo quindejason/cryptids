@@ -5,7 +5,7 @@ local LochNess = {
 	face = V3(0, -0.3502, -0.9367), -- which way its snout points in the model
 	mouth = V3(0, -0.45, -1.75), -- the middle of its bite, seen from the joint of the head
 	nose = 3.1, -- how far the snout is ahead of that joint
-	reach = 12.2,
+	reach = 12.6,
 	-- the head: { studs ahead of the chest, height above the ground }
 	still = { 4.6, 11.6 }, walk = { 6.2, 10 }, charge = { 9.6, 6.6 }, swim = { 5.6, 9.4 },
 	fast = { 9, 14 }, -- from here to there it goes over from looking around to charging
@@ -17,7 +17,7 @@ local LochNess = {
 	heave = { 0.62, 0.5, 6 }, -- studs up, studs forward and back, degrees
 	fin = { -52, 30, 30, 34 }, -- on land: swept back, reached forward, how much further back the hind pair lies, degrees lifted
 	wing = { -14, 16, 24, -8, 26, 13 }, late = 0.34, -- in water: sweep, its swing, beat, droop, feathering, how much the tip lags
-	swims = { 1.4, 3.6 }, float = -0.75,
+	swims = { 1.4, 3.6 }, float = -0.25,
 	jaw = { model = 17.5, wide = 46, rest = 0.04, pant = 0.07 },
 	habit = { every = { 1.6, 4.4 }, turn = 62, nod = 13, tilt = 11, speed = 3.4 },
 	Stunned = { Neck = { 9.4, 1.5, 1.5 }, Head = { -8, 24, 38 }, Jaw = { 0.62 }, Shift = { 0, -0.25, 0.3 }, Chest = { -5, 0, 7 }, Fins = { -0.6, 0 } },
@@ -34,7 +34,8 @@ local LochNess = {
 			{ 0.34, { Neck = { 1.6, 9.6, 0 }, Head = { -6, 0, 0 }, Jaw = { 0.35 }, Chest = { 5, 0, 0 }, Shift = { 0, 0.1, 0.45 }, Reach = { 0 } } },
 			{ 0.46, { Neck = { 1.6, 9.6, 0 }, Head = { 0, 0, 0 }, Jaw = { 1.25 }, Chest = { -5, 0, 0 }, Shift = { 0, -0.2, -0.7 }, Reach = { 1 } }, snap = true },
 			{ 0.52, { Neck = { 1.6, 9.6, 0 }, Head = { -4, 0, 10 }, Jaw = { 0 }, Chest = { -6, 0, 0 }, Shift = { 0, -0.25, -0.8 }, Reach = { 1 } }, snap = true },
-			{ 0.8, { Neck = { 8, 4.4, 1 }, Head = { -4, 0, 16 }, Jaw = { 0.12 }, Chest = { -4, 0, 0 }, Shift = { 0, -0.15, -0.5 }, Reach = { 0.55 } } },
+			{ 0.74, { Neck = { 10.5, 2, 0.8 }, Head = { -2, 0, 16 }, Jaw = { 0.12 }, Chest = { -5, 0, 0 }, Shift = { 0, -0.2, -0.7 }, Reach = { 0.9 } } },
+			{ 1.05, { Neck = { 8.4, 6.6, 0.6 }, Head = { -4, 0, 8 }, Jaw = { 0.1 }, Chest = { 1, 0, 0 }, Shift = { 0, 0, -0.2 }, Reach = { 0 } } },
 			{ 1.5, {} },
 		} },
 		-- it has no roar. It draws itself up and hisses, with the whole throat open
