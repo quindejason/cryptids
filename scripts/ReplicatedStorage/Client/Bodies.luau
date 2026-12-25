@@ -6,6 +6,7 @@
 local Players = game:GetService("Players")
 local View = require(script.Parent.View)
 local Motion = require(script.Parent.Motion)
+local Serpent = require(script.Parent.Serpent)
 local Moves = require(script.Parent.Parent.Shared.Moves)
 
 -- extra: bodies that are not in the round (the corridor, the films).
@@ -25,7 +26,8 @@ end
 
 ---------------------------------------------------------------- cryptids
 local function monsterFor(char)
-	local m = Motion.new(char, char:GetAttribute("CryptidId") or "Person")
+	local id = char:GetAttribute("CryptidId") or "Person"
+	local m = (Moves[id].serpent and Serpent or Motion).new(char, id) -- the Loch Ness Monster has no legs
 	m.onStep = function(_, foot, position, speed)
 		if Bodies.onStep then
 			Bodies.onStep(char, foot, position, speed)
@@ -105,7 +107,7 @@ local function stepMonster(char, list, dt)
 		cf += Vector3.new(0, math.max(0, floor.Y + 0.55 - cf.Position.Y), 0) -- not into a slope
 		m.hold.Left, m.hold.Right = left and cf * left, right and cf * right
 		m.target = cf * Vector3.new(0, 1.6, 0)
-		held[victim] = { cf = cf, t = t, spec = Moves[m.id].Victim, rim = here.Y + 3 * m.size }
+		held[victim] = { cf = cf, t = t, spec = Moves[m.id].Victim, rim = here.Y + (Moves[m.id].Victim.rim or 3) * m.size }
 	else
 		m.hold.Left, m.hold.Right = nil, nil
 		m.target = interest(char)
@@ -129,6 +131,9 @@ end
 function Bodies.cut(char)
 	local m = monsters[char] or monsterFor(char)
 	m:cut()
+end
+function Bodies.of(char)
+	return monsters[char]
 end
 function Bodies.one(char, dt)
 	stepMonster(char, Bodies.crowd(), dt)

@@ -10,7 +10,7 @@ from body import step as S, FRONT, HIND, ARC, MID_, RV, RATIO, place
 from sculpt import fbm, noise, ridged
 from project import Sheet, Canvas, tone, fill
 
-DARK, DEEP, SLATE, PALE = np.array([.105, .132, .150]), np.array([.050, .062, .070]), np.array([.205, .240, .255]), np.array([.470, .462, .405])
+DARK, DEEP, SLATE, PALE = np.array([.165, .200, .222]), np.array([.088, .106, .118]), np.array([.300, .345, .362]), np.array([.585, .575, .505])     # a third lighter than the sheet: the game is dark
 WEED = [(236, .55), (262, 1.25), (330, .9), (352, .35), (392, 1.05), (418, .6), (540, .8), (712, .65), (728, 1.0), (905, .55), (925, .9), (1040, .5), (1200, .7)]    # pixel column on the sheet, and how far round from the middle of its back
 ON_SHEET = [[(612, 205), (742, 215), (812, 300), (862, 412), (780, 400), (640, 330)], [(945, 218), (1040, 232), (1200, 372), (1120, 372), (990, 300)], [(570, 283), (640, 296), (640, 380), (590, 372)], [(905, 280), (1010, 280), (1010, 372), (940, 360)]]
 
@@ -78,19 +78,19 @@ def hide(sh, P, N, fine, wide):
         hid |= inside(px, py, q)
     lum = col[:, :3].mean(1)
     use = trust * (1 - hid) * S(.45, .85, np.abs(N[:, 0])) * (1 - on) * S(.62, .34, lum) * .62
-    c = c * (1 - use)[:, None] + col[:, :3] * 1.12 * use[:, None]
+    c = c * (1 - use)[:, None] + col[:, :3] * 1.55 * use[:, None]
     d = col[:, 3] * use
     # what the lake left on it
     stain = np.zeros(len(P))
     for q, a in WEED:
         at = body.at_px(q)
         stain = np.maximum(stain, np.exp(-((s - at) / .30) ** 2) * S(a - .75, a - .1, ang) * S(a + 1.1, a + .1, ang) * (1 - on))
-    c = lay(c, np.array([.135, .150, .070]) * (1 + .5 * b3)[:, None], np.clip(stain * (1 + b2 * 1.6), 0, 1) * .62)
+    c = lay(c, np.array([.180, .200, .092]) * (1 + .5 * b3)[:, None], np.clip(stain * (1 + b2 * 1.6), 0, 1) * .62)
     scar = body.scars(x, y, z, .070)
     c = lay(c, np.array([.500, .440, .405]) * (1 + .25 * fine)[:, None], np.clip(scar * 1.5, 0, 1) * .80)
     crease = np.clip(ridged(x * 5.2, y * 5.2, z * 5.2, 321, 3) - .72, 0, 1) * 3.5
     c = tone(c, 1 + .16 * fine + .10 * wide - .22 * crease)
-    r = .27 + .07 * wide + .10 * pale + .16 * crease + .22 * stain + .12 * scar
+    r = .33 + .07 * wide + .10 * pale + .16 * crease + .22 * stain + .12 * scar
     return c, r, .008 * d + .0030 * fine - .006 * crease
 
 
@@ -132,10 +132,10 @@ def run(out, sheet):
             c = lay(c, PALE * .8, (1 - low) * spots(x, y, z, 19, 335, .42) * .45)
             lum = col[:, :3].mean(1)
             use = trust * S(.35, .8, np.abs(N[:, 0])) * S(.70, .42, lum) * .60 * (S(-.02, .03, v) if name == "Head" else S(-.13, -.17, v))
-            c = c * (1 - use)[:, None] + col[:, :3] * 1.15 * use[:, None]
+            c = c * (1 - use)[:, None] + col[:, :3] * 1.55 * use[:, None]
             grain = noise(x * 38, y * 38, z * 38, 336)                                   # small pebbled scales
             c = tone(c, 1 + .16 * fine + .12 * grain)
-            r = .29 + .10 * wide + .10 * np.clip(grain, -1, 1)
+            r = .34 + .10 * wide + .10 * np.clip(grain, -1, 1)
             H = .010 * col[:, 3] * use + .0022 * fine + .0034 * grain
             meat = np.array([.300, .125, .120])
             if name == "Head":
@@ -192,7 +192,7 @@ def weed(out):
             long = W * g.uniform(.16, .97) ** 1.25 * (1 - .75 * abs(x0 / q - .5) * 2)
             x1 = x0 + g.normal(0, q * .09)
             k = g.uniform(0, 1)
-            col = np.array([.120, .145, .045]) * (1 - k) + np.array([.330, .345, .115]) * k
+            col = np.array([.155, .185, .060]) * (1 - k) + np.array([.400, .420, .145]) * k
             if g.random() < .22:
                 col = np.array([.215, .165, .070])
             L.blade((i * q + x0, 2 + W * .05 * abs(g.normal(0, 1))), (i * q + x1, long), g.uniform(2.5, 6) * W / 1024, .8, col, z=n * .6, bend=g.normal(0, q * .05), belly=g.uniform(1, 4) * W / 1024, rib=.2, clip=box)

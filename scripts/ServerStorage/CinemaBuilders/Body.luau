@@ -60,6 +60,19 @@ local Specs = {
 	},
 }
 
+Specs.LochNess = {
+	serpent = true, -- no arms and legs: one skeleton in a part of its own, moved by Client/Serpent
+	scale = 1.2, -- 36 studs from nose to tail
+	tall = 3,
+	root = V3(2, 2, 1),
+	mark = { "LeftFlipper1", V3(-1.70, -1.58, 0) }, -- the root part sits between its front flippers
+	rename = { Body = "Hide", RootPart = "Bones" },
+	soft = { Weed = true },
+	ghosts = { { "Neck", "Head", "Head", V3(1.2, 1.2, 2.2) }, { "Waist", "UpperTorso", "Chest", V3(2, 2, 2) } }, -- joint, part, bone, size: what other scripts look at
+	hull = { V3(4, 4.4, 4), V3(0, 0.5, 0) },
+	eyes = { V3(0.53, 0.88, -0.58), V3(-0.53, 0.88, -0.58) }, -- from the joint of the head
+}
+
 local Tree = {
 	{ "Root", "LowerTorso", "HumanoidRootPart" }, { "Waist", "UpperTorso", "LowerTorso" }, { "Neck", "Head", "UpperTorso" },
 	{ "LeftHip", "LeftUpperLeg", "LowerTorso" }, { "LeftKnee", "LeftLowerLeg", "LeftUpperLeg" }, { "LeftAnkle", "LeftFoot", "LeftLowerLeg" },
@@ -80,12 +93,18 @@ end
 local function build(id, file, at)
 	local s = assert(Specs[id], "No measurements for " .. id)
 	local raw = file:Clone()
+	if s.scale then
+		raw:ScaleTo(s.scale)
+	end
 	-- everything into one flat model, moved so that the root part stands at `at`
 	local shift = at * s.mark[2] - raw:FindFirstChild(s.mark[1], true).WorldPosition
 	local model = put("Model", { Name = id })
 	local parts, count = {}, 0
 	for _, d in raw:GetDescendants() do
-		if d:IsA("MeshPart") then
+		if s.rename and s.rename[d.Name] and d:IsA("BasePart") then
+			d.Name = s.rename[d.Name]
+		end
+		if d:IsA("MeshPart") or d.Name == "Bones" then
 			table.insert(parts, d)
 		elseif d:IsA("JointInstance") or d:IsA("Motor6D") or d:IsA("LuaSourceContainer") then
 			d:Destroy()
@@ -98,13 +117,26 @@ local function build(id, file, at)
 		count += 1
 		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.Massless = false, false, false, false, true
 		p.CollisionGroup = "CryptidSkin"
-		p.DoubleSided = s.soft[p.Name] == true
+		if p:IsA("MeshPart") then
+			p.DoubleSided = s.soft[p.Name] == true
+		end
 		if s.hidden and s.hidden[p.Name] then
 			p.Transparency, p.CastShadow = 1, false
 		end
 	end
 	model.PrimaryPart = root
-	for _, j in Tree do
+	for _, g in s.ghosts or {} do
+		local bone = model.Bones:FindFirstChild(g[3], true)
+		local p = put("Part", { Name = g[2], Size = g[4], CFrame = at.Rotation + bone.WorldPosition, Transparency = 1, CastShadow = false, Massless = true, CanCollide = false, CanQuery = false, CanTouch = false }, model)
+		local a0, a1 = put("Attachment", { Name = g[1] .. "RigAttachment" }, root), put("Attachment", { Name = g[1] .. "RigAttachment" }, p)
+		a0.WorldCFrame = p.CFrame
+		put("AnimationConstraint", { Name = g[1], Attachment0 = a0, Attachment1 = a1, IsKinematic = true }, p)
+	end
+	for _, p in s.serpent and parts or {} do -- a skin only follows bones in the part it is joined to
+		local on = p.Name == "Bones" and root or model.Bones
+		put("Weld", { Part0 = on, Part1 = p, C0 = on.CFrame:ToObjectSpace(p.CFrame) }, p)
+	end
+	for _, j in s.serpent and {} or Tree do
 		local where = s.joints[j[1]]
 		if not where then
 			local left = s.joints[(j[1]:gsub("Right", "Left"))]
@@ -126,7 +158,7 @@ local function build(id, file, at)
 	}, model)
 	put("Weld", { Part0 = root, Part1 = hull, C0 = CF(s.hull[2]) }, hull)
 	for i, name in { "RightEye", "LeftEye" } do
-		put("Attachment", { Name = name }, model.Head).WorldPosition = at * s.eyes[i]
+		put("Attachment", { Name = name }, model.Head).WorldPosition = s.serpent and model.Head.Position + s.eyes[i] or at * s.eyes[i]
 	end
 	put("Humanoid", {
 		RigType = Enum.HumanoidRigType.R15, AutomaticScalingEnabled = false, BreakJointsOnDeath = false, HipHeight = s.tall - s.root.Y / 2,

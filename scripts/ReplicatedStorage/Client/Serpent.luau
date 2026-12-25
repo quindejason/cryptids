@@ -1,0 +1,617 @@
+--!native
+--[[ How a body without legs moves: the Loch Ness Monster. It answers to the same calls as Motion, so that Bodies, the films and
+     the roll can use either. Shared/Moves (Cinema/Moves/LochNess) says what it does; Moves[id].serpent picks this module.
+
+     Three things are worked out every frame, all from the root part, which sits between the front flippers:
+       the back   the chest turns towards where the root faces, as fast as something that heavy can. Everything behind it is pulled
+                  along like a chain, so the tail goes where the chest went: round the corner, not through the house.
+       the neck   first the place of the head: ahead and up for something that rests, low and far ahead for something that charges.
+                  Walls push it back. Then a curve of exactly the length of the neck from the chest to there. What it does
+                  not need folds up into an S by itself, like a swan's, and that is also what lets it shoot out like a heron's.
+       flippers   on land both front ones reach, plant and heave together, as a sea turtle's do, and the chest rises on them, slides
+                  and drops. In water they fly up and down, the hind pair a little later (Muscutt and others, 2017, on plesiosaurs).
+
+     Units are studs and degrees. In a move: Neck = { ahead, height above the ground, to the right }: where the head is; Head = { up, left, roll }
+     on top of where it looks; Jaw = { 0 shut, 1 wide open, more for a throat }; Chest = { up, left, roll }; Shift = { right, up, back } of the
+     chest; Fins = { forward 1 or back -1, lifted }; Reach = { 0-1 }: how much the head goes for the target and not for Neck. ]]
+local Moves = require(script.Parent.Parent.Shared.Moves)
+local Curve = require(script.Parent.Parent.Shared.Curve)
+
+local Serpent = {}
+Serpent.__index = Serpent
+
+local V3, CF, ID = Vector3.new, CFrame.new, CFrame.identity
+local rad, deg, sin, cos, pi, max, min, clamp, exp, sqrt, abs = math.rad, math.deg, math.sin, math.cos, math.pi, math.max, math.min, math.clamp, math.exp, math.sqrt, math.abs
+local X, Y, FLAT = Vector3.xAxis, Vector3.yAxis, V3(1, 0, 1)
+local TAU = pi * 2
+local NECK, TAIL = 9, 6
+local CURVE = 26 -- how many pieces the curve of the neck is measured in
+
+local function ang(x, y, z)
+	return CFrame.Angles(rad(x or 0), rad(y or 0), rad(z or 0))
+end
+local function smooth(a, b, x)
+	local t = clamp((x - a) / (b - a), 0, 1)
+	return t * t * (3 - 2 * t)
+end
+local function ease(a, b, speed, dt)
+	return a + (b - a) * (1 - exp(-speed * dt))
+end
+local function mix(a, b, t)
+	return a + (b - a) * t
+end
+local function wrap(a)
+	return (a + pi) % TAU - pi
+end
+-- A frame that looks along dir, with its right side as near to side as it can be.
+local function facing(dir, side)
+	side -= dir * side:Dot(dir)
+	side = side.Magnitude > 1e-3 and side.Unit or dir:Cross(Y).Unit
+	return CFrame.fromMatrix(Vector3.zero, side, side:Cross(-dir) * -1, -dir)
+end
+
+function Serpent.new(char, id)
+	local self = setmetatable({}, Serpent)
+	local root = char:WaitForChild("HumanoidRootPart")
+	self.char, self.root, self.id, self.spec = char, root, id, Moves[id]
+	self.size = char:GetScale()
+	local hum = char:FindFirstChildOfClass("Humanoid")
+	self.tall = char:GetAttribute("Tall") or hum.HipHeight + root.Size.Y / 2
+	-- one skeleton for all pieces, in a part of its own
+	local holder = char:WaitForChild("Bones")
+	local weld = holder:FindFirstChildOfClass("Weld")
+	local base = weld and weld.C0 * weld.C1:Inverse() or root.CFrame:ToObjectSpace(holder.CFrame)
+	self.bones, self.at = {}, {}
+	local function walk(of, cf, above)
+		for _, b in of:GetChildren() do
+			if b:IsA("Bone") then
+				local rest = cf * b.CFrame
+				table.insert(self.bones, { bone = b, name = b.Name, above = above, rest = rest, back = rest:Inverse() })
+				self.at[b.Name] = rest.Position
+				walk(b, rest, b.Name)
+			end
+		end
+	end
+	walk(holder, base, "Root")
+	self.D = { Root = ID }
+	-- stand-ins that other scripts look at: where its head and its chest are
+	self.ghosts = {}
+	for joint, name in { Neck = "Head", Waist = "UpperTorso" } do
+		local part = char:FindFirstChild(name)
+		local j = part and part:FindFirstChild(joint)
+		if j then
+			self.ghosts[name] = { part = part, joint = j, at = j.Attachment0.CFrame, rest = j.Attachment0.CFrame * j.Attachment1.CFrame:Inverse(), on = name == "Head" and "Head" or "Chest" }
+		end
+	end
+	local at = self.at
+	-- the middle line, from the root of the neck to the tip of the tail
+	self.line = { at.Neck1, at.Chest, at.Rear }
+	for i = 1, TAIL do
+		table.insert(self.line, at["Tail" .. i])
+	end
+	table.insert(self.line, at["Tail" .. TAIL] * 2 - at["Tail" .. TAIL - 1])
+	self.names = { "Chest", "Spine", "Rear" }
+	for i = 1, TAIL do
+		table.insert(self.names, "Tail" .. i)
+	end
+	self.long, self.along = {}, {}
+	for i = 1, #self.names do
+		local d = self.line[i] - self.line[i + 1] -- always towards the head
+		self.long[i], self.along[i] = (d * V3(0, 1, 1)).Magnitude, facing((d * V3(0, 1, 1)).Unit, X):Inverse()
+	end
+	-- the neck
+	self.neck, self.marks, self.total = {}, { 0 }, 0
+	for i = 1, NECK do
+		local a, b = at["Neck" .. i], i < NECK and at["Neck" .. i + 1] or at.Head
+		self.neck[i] = { name = "Neck" .. i, at = a, back = facing((b - a).Unit, X):Inverse() }
+		self.total += (b - a).Magnitude
+		self.marks[i + 1] = self.total
+	end
+	self.face = facing(self.spec.face.Unit, X):Inverse()
+	-- flippers: { shoulder, bones, which way it points at rest, how long it is }
+	self.fins = {}
+	for _, side in { -1, 1 } do
+		for _, f in { { "Flipper", 3, "Chest" }, { "Fin", 2, "Rear" } } do
+			local names, n = {}, (side < 0 and "Left" or "Right") .. f[1]
+			for i = 1, f[2] do
+				names[i] = n .. i
+			end
+			local a, b = at[names[1]], at[names[f[2]]]
+			local tip = b + (b - at[names[f[2] - 1]])
+			table.insert(self.fins, { names = names, on = f[3], side = side, hind = f[1] == "Fin", index = #self.fins + 1, base = a, long = (tip - a).Magnitude, dir = (tip - a).Unit })
+		end
+	end
+	self.hold = {} -- Left = the place in the world that it holds in its jaws
+	self.params = RaycastParams.new()
+	self.params.FilterType = Enum.RaycastFilterType.Exclude
+	self.params.FilterDescendantsInstances = { char }
+	self.params.RespectCanCollide = true
+	self.wetParams = RaycastParams.new()
+	self.wetParams.FilterType, self.wetParams.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
+	self.time, self.killT = math.random() * 10, nil
+	self:cut()
+	return self
+end
+
+-- Somewhere else all at once, as in a film: nothing carries over from before.
+function Serpent:cut()
+	local cf = self.root.CFrame
+	local look = cf.LookVector
+	self.yaw = math.atan2(-look.X, -look.Z)
+	self.heading, self.lastPos, self.vel, self.phase = self.yaw, cf.Position, Vector3.zero, 0
+	self.mv, self.run, self.wet, self.stun, self.kill, self.show, self.grip = 0, 0, 0, 0, 0, 0, 0
+	self.act, self.lastPose, self.killT = nil, nil, nil
+	self.look, self.lookGoal, self.lookAt = V3(0, 0, 0), Vector3.zero, 0
+	self.back, self.free, self.surface, self.sniff = 0, 1, nil, 0
+	self.headAt, self.headV = nil, Vector3.zero
+	self.turn, self.bank = 0, 0
+	self.beat = 0
+	local dir = V3(-sin(self.heading), 0, -cos(self.heading))
+	self.P, self.G = {}, {}
+	local bend = self.char:GetAttribute("Coil") or 0 -- for somewhere with little room: how far each piece is already turned
+	local p, d = cf.Position * FLAT + dir * -self.line[1].Z, -dir
+	for i = 1, #self.line do
+		self.P[i] = p
+		self.G[i] = self:ground(p).Y
+		if i <= #self.long then
+			if i > 1 and bend ~= 0 then
+				d = CFrame.Angles(0, rad(bend * (i > 3 and 1.5 or 1)), 0) * d
+			end
+			p += d * self.long[i]
+		end
+	end
+end
+
+function Serpent:ground(p)
+	local y = self.root.Position.Y - self.tall
+	local hit = workspace:Raycast(V3(p.X, y + 4.5, p.Z), V3(0, -12, 0), self.params)
+	return V3(p.X, hit and hit.Position.Y or y, p.Z), hit
+end
+
+-- Plays one of the moves in Moves[id].Acts.
+function Serpent:play(name, speed)
+	local act = self.spec.Acts[name]
+	if act then
+		self.act = { data = act, t = 0, speed = speed or 1, name = name }
+	end
+end
+
+-- Where a point of the body is right now, in the world. part = the name of a bone.
+function Serpent:point(part, offset)
+	return self.root.CFrame * self.D[part] * (self.at[part] + (offset or Vector3.zero))
+end
+
+-- A curve of exactly `length` from a (leaving along da) to b (arriving along db).
+local function hose(a, da, b, db, length, lead)
+	local far = (b - a).Magnitude
+	if far > length * 0.985 then
+		b = a + (b - a).Unit * length * 0.985
+	end
+	local pts, marks = table.create(CURVE + 1), table.create(CURVE + 1)
+	local function draw(s)
+		local p1, p2 = a + da * (s * lead), b - db * s
+		local sum, last = 0, a
+		pts[1], marks[1] = a, 0
+		for i = 1, CURVE do
+			local t = i / CURVE
+			local u = 1 - t
+			local p = a * (u * u * u) + p1 * (3 * u * u * t) + p2 * (3 * u * t * t) + b * (t * t * t)
+			sum += (p - last).Magnitude
+			last = p
+			pts[i + 1], marks[i + 1] = p, sum
+		end
+		return sum
+	end
+	local low, high = 0.02, length * 1.9
+	for _ = 1, 9 do
+		local s = (low + high) / 2
+		if draw(s) < length then
+			low = s
+		else
+			high = s
+		end
+	end
+	local sum = draw((low + high) / 2)
+	local i = 1
+	return function(s) -- the place s studs along it; ask from the start to the end
+		s = min(s * sum / length, sum)
+		while i < CURVE and marks[i + 1] < s do
+			i += 1
+		end
+		return pts[i]:Lerp(pts[i + 1], clamp((s - marks[i]) / max(marks[i + 1] - marks[i], 1e-4), 0, 1))
+	end, b
+end
+
+function Serpent:update(dt)
+	dt = min(dt, 0.06)
+	self.time += dt
+	local time, spec, size, root, char, D = self.time, self.spec, self.size, self.root, self.char, self.D
+	local cf = root.CFrame
+	local flat = cf.LookVector * FLAT
+	self.yaw = math.atan2(-flat.X, -flat.Z)
+	if ((cf.Position - self.lastPos) * FLAT).Magnitude > 9 then
+		self:cut()
+	end
+	local v = root.Anchored and (cf.Position - self.lastPos) / max(dt, 1 / 240) or root.AssemblyLinearVelocity
+	self.lastPos = cf.Position
+	self.vel = self.vel:Lerp(v * FLAT, 1 - exp(-10 * dt))
+	local speed = self.vel.Magnitude
+	if speed < 0.15 then
+		speed = 0
+	end
+
+	------------------------------------------------------------ what it is doing
+	local killing, stunned, pose = char:GetAttribute("Killing") == true, char:GetAttribute("Stunned") == true, char:GetAttribute("Pose")
+	self.kill = ease(self.kill, killing and 1 or 0, killing and 18 or 4, dt)
+	self.stun = ease(self.stun, stunned and 1 or 0, stunned and 9 or 3, dt)
+	self.killT = killing and (self.killT or 0) + dt or nil
+	self.mv = ease(self.mv, smooth(0.8, 5, speed), 6, dt)
+	self.run = ease(self.run, smooth(spec.fast[1], spec.fast[2], speed), 3.2, dt)
+	self.sniff -= dt
+	if self.sniff <= 0 then -- is it in the water?
+		self.sniff = 0.12
+		local hit = workspace:Raycast(cf.Position + V3(0, 14, 0), V3(0, -24, 0), self.wetParams)
+		self.surface = hit and hit.Material == Enum.Material.Water and hit.Position.Y or nil
+		self.wetGoal = self.surface and smooth(spec.swims[1], spec.swims[2], self.surface - self:ground(cf.Position).Y) or 0
+		self.lastSurface = self.surface or self.lastSurface
+	end
+	self.wet = ease(self.wet, self.wetGoal or 0, 2.6, dt)
+	local wet, run, mv = self.wet, self.run, self.mv
+
+	local act, doing, weight = self.act, nil, 0
+	if act then
+		act.t += dt * act.speed
+		local d = act.data
+		if act.t >= d.long then
+			self.act, act = nil, nil
+		else
+			doing = Curve.at(d.keys, act.t)
+			weight = smooth(0, d.blendIn or 0.08, act.t) * (1 - smooth(d.long - (d.blendOut or 0.3), d.long, act.t))
+		end
+	end
+	local held = pose and spec.Poses[pose]
+	if held and held.rooted and speed > 2 then
+		held = nil
+	end
+	self.show = ease(self.show, held and 1 or 0, 5, dt)
+	self.lastPose = held or self.lastPose
+	local kills = self.kill > 0.01 and Curve.at(spec.Kill, self.killT or 9)
+	local function layer(name, base)
+		local x, y, z = base[1], base[2] or 0, base[3] or 0
+		local function stay(q, w)
+			if q and w > 0 then
+				x, y, z = mix(x, q[1], w), mix(y, q[2] or 0, w), mix(z, q[3] or 0, w)
+			end
+		end
+		local function over(s, w)
+			if s and w > 0 and (s[1][name] or s[2][name]) then
+				x = mix(x, Curve.value(s, name, base, 1), w)
+				y = base[2] and mix(y, Curve.value(s, name, base, 2), w) or y
+				z = base[3] and mix(z, Curve.value(s, name, base, 3), w) or z
+			end
+		end
+		stay(self.lastPose and self.lastPose[name], self.show)
+		over(doing, weight)
+		stay(spec.Stunned[name], self.stun)
+		over(kills, self.kill)
+		return x, y, z
+	end
+
+	------------------------------------------------------------ where it looks
+	local habit = spec.habit
+	self.lookAt -= dt
+	if self.lookAt <= 0 then
+		self.lookAt = mix(habit.every[1], habit.every[2], math.random())
+		self.lookGoal = V3((math.random() - 0.5) * 2 * habit.nod, (math.random() - 0.5) * 2 * habit.turn, (math.random() - 0.5) * 2 * habit.tilt)
+	end
+	local goal = self.lookGoal * (1 - 0.7 * mv)
+	local eye = self.headWorld or cf.Position + V3(0, 6, 0)
+	if self.target then
+		local d = self.target - eye
+		local far = (d * FLAT).Magnitude
+		local yaw = wrap(math.atan2(-d.X, -d.Z) - self.heading)
+		if far > 1.5 and (abs(yaw) < rad(150) or char:GetAttribute("Role")) then
+			goal = V3(clamp(deg(math.atan2(d.Y, far)), -70, 60), clamp(deg(yaw), -128, 128), self.lookGoal.Z * 0.5)
+		end
+	end
+	goal *= 1 - self.kill
+	self.look = self.look:Lerp(goal, 1 - exp(-(self.quick or habit.speed) * dt))
+	local hp, hy, hr = layer("Head", { 0, 0, 0 })
+	local lookYaw, lookPitch = rad(self.look.Y + hy), rad(self.look.X + hp)
+
+	------------------------------------------------------------ the chest turns, and the rest follows
+	local diff = wrap(self.yaw - self.heading)
+	local rate = (1.1 + 2.4 * mv + 6 * self.kill) * (1 + 0.9 * abs(diff))
+	local step = clamp(diff * (1 - exp(-rate * dt)), -3.6 * dt, 3.6 * dt)
+	self.heading = wrap(self.heading + step)
+	self.turn = ease(self.turn, step / max(dt, 1 / 240), 6, dt)
+	self.bank = ease(self.bank, clamp(self.turn * (6 + 10 * wet), -16, 16), 5, dt)
+	local cp, cy, croll = layer("Chest", { 0, 0, 0 })
+	local sx, sy, sz = layer("Shift", { 0, 0, 0 })
+
+	-- the stroke of the flippers
+	local stride = mix(spec.stride[1] + spec.stride[2] * speed, spec.stroke[1] + spec.stroke[2] * speed, wet) * size
+	local T = clamp(stride / max(speed, 0.1), 0.62, 2.6)
+	local before = self.phase
+	if speed > 0.6 then
+		self.phase = (self.phase + dt / T) % 1
+	elseif wet > 0.5 then
+		self.phase = (self.phase + dt / 3.4) % 1 -- it treads water
+	elseif self.phase > 0.02 then
+		self.phase = self.phase > spec.stance and min(1, self.phase + dt / 1.2) % 1 or max(0, self.phase - dt / 1.5)
+	end
+	local ph, stance = self.phase, spec.stance
+	local heave = ph < stance and sin(pi * ph / stance) or 0 -- up on both flippers
+	local slide = ph >= stance and sin(pi * (ph - stance) / (1 - stance)) or 0
+	local dry = mv * (1 - wet)
+	local w = TAU * ph
+
+	local dir = V3(-sin(self.heading), 0, -cos(self.heading))
+	local P, G = self.P, self.G
+	local centre = cf.Position * FLAT
+	P[1] = centre - dir * self.line[1].Z
+	P[2] = centre - dir * self.line[2].Z
+	local last = -dir
+	for i = 3, #P do
+		local d = P[i] - P[i - 1]
+		d = d.Magnitude > 1e-3 and d.Unit or last
+		local most = rad(spec.bend[min(i - 2, #spec.bend)])
+		local off = math.atan2(last:Cross(d).Y, last:Dot(d))
+		if abs(off) > most then
+			d = CFrame.Angles(0, clamp(off, -most, most), 0) * last
+		end
+		P[i] = P[i - 1] + d * self.long[i - 1]
+		last = d
+	end
+	for i = 1, #P, 3 do -- the ground under every third joint; what lies between follows
+		G[i] = ease(G[i], self:ground(P[i]).Y, 16, dt)
+	end
+	for i = 1, #P do
+		if i % 3 ~= 1 then
+			local a = i - (i - 1) % 3
+			G[i] = mix(G[a], G[min(a + 3, #P)], (i - a) / 3)
+		end
+	end
+	local top = self.lastSurface or 0
+	local inv = cf:Inverse()
+	-- the same line as it is drawn: with the ground, the water, the heave, and a tail that swings a little
+	local Q = table.create(#P)
+	local breath = sin(time * spec.breath[1] * TAU) * spec.breath[2]
+	local dist = Vector3.zero
+	for i = 1, #P do
+		local p = P[i]
+		if i > 3 then
+			local d = P[i] - P[i - 1]
+			local a = sin(w + (i * -0.75)) * spec.sway * (mv * mix(0.55, 1, wet)) + sin(time * 0.55 - i * 0.6) * spec.idle * (1 - mv)
+			local e = CFrame.Angles(0, rad(a * (i - 3) * 0.5), 0) * d
+			dist += e - d
+		end
+		local back = (i - 1) / (#P - 1)
+		local land = G[i] + self.tall + self.line[i].Y
+		local swim = top + spec.float * size + self.line[i].Y * 0.35 + sin(w - i * 0.55) * 0.16 * size * (0.3 + mv) - back * 0.7 * size
+		local y = mix(land, swim, wet)
+		local front = max(0, 1 - (i - 1) / 3)
+		y += (heave * spec.heave[1] * dry * (0.65 + 0.35 * run) + breath * (1 - 0.6 * mv)) * front * size + sy * front * size
+		Q[i] = p + dist + V3(0, y, 0) + (dir * ((heave * 0.5 - slide * 0.35) * spec.heave[2] * dry - sz) + dir:Cross(Y) * sx) * front * size
+	end
+	local pitch = (heave * spec.heave[3] - slide * spec.heave[3] * 0.4) * dry + cp + 3 * wet * sin(w)
+	for i, name in self.names do
+		local b, f = Q[i + 1], Q[i]
+		local d = (f - b).Unit
+		local side = d:Cross(Y).Unit
+		local share = i == 1 and 1 or i == 2 and 0.6 or i == 3 and 0.3 or 0
+		local turn = facing(d, side) * ang(0, i == 1 and cy or 0, -(self.bank + croll + 2.2 * dry * sin(w * 0.5)) * share)
+		if i == 1 then
+			turn *= ang(pitch, 0, 0)
+		end
+		D[name] = CF(inv * b) * (inv.Rotation * turn * self.along[i]) * CF(-self.line[i + 1])
+	end
+
+	------------------------------------------------------------ the head
+	local at = self.at
+	local from = D.Chest * at.Neck1 -- in the space of the root part, like everything in D
+	local fromWorld = cf * from
+	local calm = centre - dir * self.line[1].Z + V3(0, mix(G[1] + self.tall + self.line[1].Y, top + spec.float * size, wet), 0) -- where the neck starts when nothing shakes it
+	local floor = mix(G[1], top - 0.9 * size, wet)
+	local s1, s2, s3 = spec.still, spec.walk, spec.charge
+	local ahead = mix(mix(s1[1], s2[1], mv), s3[1], run)
+	local high = mix(mix(s1[2], s2[2], mv), s3[2], run)
+	ahead, high = mix(ahead, spec.swim[1] + 2.5 * run, wet), mix(high, spec.swim[2] - 2 * run, wet)
+	high += sin(time * 0.62) * 0.22 * (1 - mv) + sin(time * 0.31 + 1) * 0.15
+	ahead += sin(time * 0.43 + 2) * 0.2 * (1 - mv)
+	local lookOff = clamp(self.look.Y, -128, 128)
+	-- looking down it lowers its head, looking up it stretches
+	high += clamp(self.look.X, -60, 45) * mix(0.045, 0.02, run) * (1 - self.kill)
+	local side = 0
+	ahead, high, side = layer("Neck", { ahead, high, side })
+	local reach = layer("Reach", { 0 })
+	local swing = self.heading + rad(lookOff * 0.72) * (1 - self.kill)
+	local way = V3(-sin(swing), 0, -cos(swing))
+	local goalAt = calm + way * ahead * size + way:Cross(Y) * side * size
+	goalAt = V3(goalAt.X, floor + high * size, goalAt.Z)
+	local facingYaw = self.heading + lookYaw
+	local looks = CFrame.Angles(0, facingYaw, 0) * CFrame.Angles(lookPitch, 0, 0) * ang(0, 0, self.look.Z * (1 - mv) * (1 - self.kill) + hr - self.bank * 0.5)
+	local ahead3 = looks.LookVector
+	if reach > 0.01 then -- it goes for something: along its own look, or straight for the one in front of it
+		local far = self.prey and (self.prey - calm).Magnitude or spec.reach * size
+		local to = self.prey and (self.prey - calm).Unit or (ahead3 + V3(0, -0.16, 0)).Unit
+		local spot = calm + to * min(far, spec.reach * size) - ahead3 * spec.mouth.Z * -0.6
+		spot = V3(spot.X, max(spot.Y, G[1] + 1 * size), spot.Z)
+		goalAt = goalAt:Lerp(spot, reach)
+	end
+	local grip = self.hold.Left
+	self.grip = ease(self.grip, grip and 1 or 0, grip and 30 or 5, dt)
+	if grip then
+		self.lastGrip = inv * (grip.Position - looks:VectorToWorldSpace(spec.mouth * size))
+	end
+	if self.grip > 0.01 and self.lastGrip then
+		goalAt = goalAt:Lerp(cf * self.lastGrip, self.grip)
+	end
+	-- walls and ceilings push it back; it folds up behind
+	local start = V3(calm.X, max(calm.Y, floor + 1.2 * size), calm.Z)
+	local out = goalAt - start
+	local nose = ahead3 * spec.nose * size
+	local free = 1
+	if self.kill < 0.5 and out.Magnitude > 0.1 then
+		local whole = out + nose * 0.6
+		local hit = workspace:Spherecast(start, 0.75 * size, whole, self.params)
+		if hit then
+			free = clamp((hit.Distance - 0.5 * size) / whole.Magnitude, 0.12, 1)
+		end
+		self.blocked = hit
+	end
+	self.free = ease(self.free, free, free < self.free and 26 or 4, dt)
+	goalAt = start + out * self.free
+	-- it gets there like something with a weight, except in a blow
+	local rel = goalAt - cf.Position
+	if not self.headAt then
+		self.headAt, self.headV = rel, Vector3.zero
+	end
+	local hard = max(weight * (act and act.data.hard or 0.4), self.kill)
+	local k = mix(self.sharp or 7.5, 60, hard * hard)
+	local n = max(1, math.ceil(dt * k / 0.35))
+	for _ = 1, n do
+		local h = dt / n
+		self.headV += ((rel - self.headAt) * k * k - self.headV * (2 * 0.86 * k)) * h
+		self.headAt += self.headV * h
+	end
+	local headWorld = cf.Position + self.headAt
+	-- the curve between the two
+	local rise = mix(mix(spec.rise[1], spec.rise[2], run), spec.rise[3], wet)
+	local out0 = (cf.Rotation * D.Chest.Rotation).LookVector
+	local chestSide = (cf.Rotation * D.Chest.Rotation).RightVector
+	local far = (headWorld - fromWorld).Magnitude / (self.total)
+	local toHead = (headWorld - fromWorld).Unit
+	local leave = CFrame.fromAxisAngle(chestSide, rad(rise * (1 - smooth(0.8, 0.98, far)))) * out0
+	leave = leave:Lerp(toHead, smooth(0.72, 1, far)).Unit
+	local arrive = (looks * ang(spec.nape * (1 - 0.6 * smooth(0.8, 1, far)), 0, 0)).LookVector
+	arrive = arrive:Lerp(toHead, smooth(0.8, 1, far) * 0.8).Unit
+	local place, stop = hose(fromWorld, leave, headWorld, arrive, self.total, spec.lead)
+	headWorld = stop
+	self.headWorld = headWorld
+	local spots = table.create(NECK + 1)
+	for i = 1, NECK + 1 do
+		spots[i] = place(self.marks[i])
+	end
+	local sides, dirs = table.create(NECK), table.create(NECK)
+	local across = chestSide
+	for i = 1, NECK do
+		local d = (spots[i + 1] - spots[i])
+		d = d.Magnitude > 1e-3 and d.Unit or arrive
+		across = (across - d * across:Dot(d))
+		across = across.Magnitude > 1e-3 and across.Unit or chestSide
+		dirs[i], sides[i] = d, across
+	end
+	local d9 = dirs[NECK]
+	local want = looks.RightVector
+	want = want - d9 * want:Dot(d9)
+	local twist = want.Magnitude > 0.1 and math.atan2(across:Cross(want.Unit):Dot(d9), across:Dot(want.Unit)) or 0
+	if self.twist and abs(twist - self.twist) > pi then -- never the long way round
+		twist -= TAU * math.sign(twist - self.twist)
+	end
+	self.twist = clamp(twist, -pi * 1.2, pi * 1.2)
+	local turnBack = inv.Rotation
+	for i, b in self.neck do
+		local side2 = CFrame.fromAxisAngle(dirs[i], self.twist * i / (NECK + 1)) * sides[i]
+		D[b.name] = CF(inv * spots[i]) * (turnBack * facing(dirs[i], side2) * b.back) * CF(-b.at)
+	end
+	D.Head = CF(inv * headWorld) * (turnBack * looks * self.face) * CF(-at.Head)
+	self.eye = CF(headWorld) * looks
+	local open = layer("Jaw", { spec.jaw.rest + spec.jaw.pant * (0.5 + 0.5 * sin(time * 1.9)) * (0.3 + 0.7 * run) })
+	D.Jaw = D.Head * CF(at.Jaw) * ang(spec.jaw.model - spec.jaw.wide * max(open, 0), 0, 0) * CF(-at.Jaw)
+
+	------------------------------------------------------------ flippers
+	local fx, fy = layer("Fins", { 0, 0 })
+	for _, f in self.fins do
+		local s = f.side
+		local on = D[f.on]
+		local a = on * f.base
+		local late = f.hind and spec.late or 0
+		local p = (ph + late) % 1
+		-- on land: it plants ahead, the body goes past it, and it is lifted and thrown forward again
+		local sweep, lift = 0, 0
+		if p < stance then
+			sweep = mix(1, -1, p / stance)
+		else
+			local u = (p - stance) / (1 - stance)
+			sweep, lift = mix(-1, 1, smooth(0, 1, u)), sin(pi * u)
+		end
+		local amount = f.hind and 0.45 or 1
+		local angle = mix(spec.fin[1], spec.fin[2], 0.5 + 0.5 * sweep * mv) * amount - (f.hind and spec.fin[3] or 0) + 28 * fx * (f.hind and 0.4 or 1) + self.turn * s * -7 * (1 - mv)
+		local raise = (lift * spec.fin[4] * mv + 26 * fy) * amount
+		-- in water: down with the flat of it, up on its edge
+		local flap = sin(TAU * p)
+		angle = mix(angle, spec.wing[1] + spec.wing[2] * cos(TAU * p) * (0.3 + 0.7 * mv) - (f.hind and 14 or 0), wet)
+		raise = mix(raise, spec.wing[3] * flap * (0.35 + 0.65 * mv) + spec.wing[4], wet)
+		local out2 = V3(s * cos(rad(angle)), 0, -sin(rad(angle)))
+		local tipDir = V3(out2.X * cos(rad(raise)), sin(rad(raise)), out2.Z * cos(rad(raise)))
+		local body = CFrame.Angles(0, wrap(self.heading - self.yaw), 0)
+		if f.hind then
+			local d = P[3] - P[4]
+			body = CFrame.Angles(0, wrap(math.atan2(-d.X, -d.Z) - self.yaw), 0)
+		end
+		local world = body * tipDir
+		if wet < 0.95 then -- its tip lies on the ground, whatever the ground does
+			local tip = cf * (a + V3(world.X, 0, world.Z) * f.long * 0.94)
+			local g = self:ground(tip).Y - 0.12 * size
+			f.g = ease(f.g or g, g, 18, dt)
+			local drop = clamp((f.g - (cf * a).Y) / f.long, -0.75, 0.6)
+			local level = V3(world.X, 0, world.Z).Unit
+			local low = (level * sqrt(1 - drop * drop) + V3(0, drop + sin(rad(max(raise, 0))) * (0.55 + abs(drop)), 0)).Unit
+			world = low:Lerp(world, wet).Unit
+		end
+		local normal = Y:Lerp(body * V3(0, 0, -1), 0) -- the flat of it faces up
+		local tilt = mix(lift * 14 * mv, -flap * spec.wing[5], wet) * s
+		local function blade(d, up)
+			local z = (up - d * up:Dot(d)).Unit
+			return CFrame.fromMatrix(Vector3.zero, d, z, d:Cross(z))
+		end
+		local r = blade(world, normal) * ang(-tilt, 0, 0) * blade(f.dir, Y):Inverse()
+		D[f.names[1]] = CF(a) * r * CF(-f.base)
+		-- the tip comes a little later than the shoulder: it is flesh, not a board
+		local limp = mix((p < stance and -5 or 9 * lift) * mv, -cos(TAU * p) * spec.wing[6] * (0.4 + 0.6 * mv), wet)
+		local behind = mix(sweep * 0 + lift * -6 * mv, 0, wet)
+		for i = 2, #f.names do
+			local h = at[f.names[i]]
+			local across2 = f.dir:Cross(Y).Unit
+			D[f.names[i]] = D[f.names[i - 1]] * CF(h) * CFrame.fromAxisAngle(across2, rad(-limp)) * CFrame.Angles(0, rad(behind * s), 0) * CF(-h)
+		end
+		if not f.hind and s == 1 and mv > 0.3 and wet < 0.4 and before > stance and ph < stance and self.onStep then
+			self.onStep(self, f, cf * (a + V3(world.X, world.Y, world.Z) * f.long * 0.8), speed)
+		elseif not f.hind and s == 1 and wet > 0.5 and mv > 0.3 and before < 0.25 and ph >= 0.25 and self.onFlap then
+			self.onFlap(self)
+		end
+	end
+	self:apply()
+end
+
+function Serpent:apply()
+	local D = self.D
+	local now = { Root = ID }
+	for _, b in self.bones do
+		local d = D[b.name]
+		local over = D[b.above] or ID
+		b.bone.Transform = b.back * over:Inverse() * d * b.rest
+	end
+	for _, g in self.ghosts do
+		if self.preview then
+			g.part.CFrame = self.root.CFrame * D[g.on] * g.rest
+		else
+			g.joint.Transform = g.at:Inverse() * D[g.on] * g.at
+		end
+	end
+	if self.preview then
+		local function seat(p)
+			local weld = p:FindFirstChildOfClass("Weld")
+			if weld then
+				p.CFrame = weld.Part0.CFrame * weld.C0 * weld.C1:Inverse()
+			end
+		end
+		seat(self.char.Bones)
+		for _, p in self.char:GetChildren() do
+			seat(p)
+		end
+	end
+end
+
+return Serpent
