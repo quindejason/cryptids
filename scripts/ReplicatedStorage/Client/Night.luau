@@ -152,6 +152,34 @@ local function flicker(eye)
 	end
 end
 
+-- Things the wind turns on their post, such as the head of the wind pump: slowly, and never all the way round.
+local swaying = {}
+local function sway(eye)
+	local now = os.clock()
+	for _, hub in CollectionService:GetTagged("Sways") do
+		if (hub.Position - eye).Magnitude > 260 or not hub:IsDescendantOf(workspace) then
+			continue
+		end
+		local s = swaying[hub]
+		if not s then
+			s = { hub = hub.CFrame, wide = math.rad(hub:GetAttribute("Sway") or 30), last = 0, parts = {} }
+			for _, p in hub:GetChildren() do
+				if p:IsA("BasePart") then
+					table.insert(s.parts, { part = p, at = hub.CFrame:ToObjectSpace(p.CFrame) })
+				end
+			end
+			swaying[hub] = s
+			hub.Destroying:Once(function()
+				swaying[hub] = nil
+			end)
+		end
+		local turn = (math.noise(now * 0.11, 7.3) + 0.35 * math.noise(now * 0.4, 1.7)) * 2 * s.wide
+		for _, p in s.parts do
+			p.part.CFrame = s.hub * CFrame.Angles(0, turn, 0) * p.at
+		end
+	end
+end
+
 -- Lightning behind the archive's windows, with the thunder late.
 local boltAt, bolt = os.clock() + 9, 0
 local function thunder(dt, here)
@@ -200,6 +228,7 @@ end
 function Night.step(dt)
 	local camera = workspace.CurrentCamera
 	flicker(camera.CFrame.Position)
+	sway(camera.CFrame.Position)
 	thunder(dt, View.phase() == "Waiting" or View.phase() == "Countdown")
 	local id = lookFor()
 	local role, whiteout = View.role(), State:GetAttribute("WhiteoutUntil") > workspace:GetServerTimeNow()

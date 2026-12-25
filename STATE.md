@@ -8,7 +8,7 @@
 - **The game is built in a Roblox Studio place that quindejason has open.** This repo has the notes, a copy of the scripts (`scripts/`) and the pictures (`art/`). The maps, props, creature models and remotes exist only in that place, so a Claude without it can read and change the code but can't run the game.
 - **The goal and next steps are in `plan/`,** added by Brady on 23 Dec 2026. **Brady's design decisions count for both owners since 24 Dec 2026** (Brady: "Jason agrees with me"). Publishing, spending and deleting still need a yes.
 - **Brady's four monsters are chosen:** Wendigo, El Silbón, Krampus and the Loch Ness Monster. Reference sheets are in `art/our-four/`, designs in `plan/our-four/`. Order of work: El Silbón (done), Wendigo (done), Krampus, Loch Ness Monster, then new bodies, maps and films for Bigfoot, Yeti, Mothman and Chupacabra.
-- **The rescue on the Wendigo's map is ready for quindejason to build** (25 Dec): map, storm, 12 lost people with bodies and voices, the conductor, players' shouts. Rules, numbers and when each line plays: `plan/our-four/1-wendigo.md`. **Brady's side now:** bigger maps with hiding places for El Silbón and Krampus, then the Loch Ness Monster.
+- **The rescue on the Wendigo's map is ready for quindejason to build** (25 Dec): map, storm, 12 lost people with bodies and voices, the conductor, players' shouts. Rules, numbers and when each line plays: `plan/our-four/1-wendigo.md`. **Brady's side now:** a bigger map with hiding places for Krampus (El Silbón's is done), then the Loch Ness Monster.
 - **El Silbón is in and can be rolled.** His own body, village, sounds, opening film and first-person view. Brady approved the model and loves the film. **Stand-ins for quindejason's side to replace:** his ability and his numbers. How it plugs in: `method/builds/our-place.md`. **New since Brady's notes:** he is silent and whistles every 8 seconds, without a direction.
 - **The Wendigo is in and can be rolled,** with its own body, map, storm, sounds and first-person view. Its objective is a stand-in until the rescue is built, its ability is the first version of the copied voices, and its film tells the rescue (58 s, new on 25 Dec, Brady hasn't judged it yet). `method/builds/wendigo.md`.
 - **Krampus is in and can be rolled,** with body, village, sounds, a 59 s film, a chain, and a kill that ends in his basket. Its objective and ability are stand-ins too.
@@ -32,7 +32,7 @@
 | Opening films | **Told by the narrator of the roll: El Silbón's, the Wendigo's and Krampus's** (25 Dec). **Taken out for the older four:** a round shows only the title. The old films are in `ServerStorage.Shelf`. **El Silbón's is in,** 47 s, and Brady loves it: it sets the style for the other seven. |
 | Vote to skip a film | **New.** 90% of the players in the round. Tried with one player. |
 | El Silbón | **New.** Body, moves, first-person view, kill, whistles. Played as the monster and as a survivor with bots. |
-| El Silbón's village | **New,** `workspace.Maps.ElSilbon`, 5,053 parts, with real trees, thatch, instruments and chairs. |
+| El Silbón's village | **Bigger since 25 Dec,** `workspace.Maps.ElSilbon`, 524 x 524 studs, 7,548 parts: the village, a ranch, a field, a graveyard, a hut in the water, three ways to the grave, 36 hiding places (nobody can get into them yet), `Doorstep8` to `11` not in use yet. |
 | The Wendigo and the train in the snow | **New.** `ReplicatedStorage.Cryptids.Wendigo`, `workspace.Maps.Wendigo`: 524 studs across, 7,541 parts, seen and walked through in the storm at 60 frames a second. `ReplicatedStorage.Passengers`: the 12 lost people and the conductor as avatars. Played as it and against it, with bots. |
 | Voices | **New,** `Shared/Voices`: 12 lost people, 6 voices for players with 12 lines each, the conductor, and a guess from the avatar. `Sounds.voice` makes them dull with distance and snow. **No buttons yet:** that is quindejason's side. |
 | Speed | About 60 frames a second on all four maps, on one MacBook (M3) with 10 characters. It was about 31 on Mothman. |
@@ -49,7 +49,7 @@
 3. Bots win Mothman, Bigfoot and Yeti once more.
 4. **Done:** two hits and El Silbón's bones. Next: real objectives for the Wendigo and Krampus, once their proposals are settled.
 
-**Brady's side:** bigger maps with hiding places for El Silbón and Krampus now, then the Loch Ness Monster and new versions of quindejason's four, one at a time.
+**Brady's side:** a bigger map with hiding places for Krampus now, then the Loch Ness Monster and new versions of quindejason's four, one at a time.
 
 `scripts/` matched the place exactly at 01:21 ET (63 scripts compared). Every script changed since then was written in the repo and copied into the place.
 

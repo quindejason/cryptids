@@ -249,7 +249,7 @@ function K:has(name)
 	local kit = game:GetService("ServerStorage"):FindFirstChild("CinemaKit")
 	return kit and kit:FindFirstChild(name)
 end
--- Lays a piece's parts down at cf, stretched by s. o = { tint, shadow, collide }
+-- Lays a piece's parts down at cf, stretched by s. o = { tint, shadow, collide, material (only for Plain pieces) }
 function K:piece(name, cf, s, o)
 	o = o or {}
 	for _, p in self:has(name):GetChildren() do
@@ -265,6 +265,8 @@ function K:piece(name, cf, s, o)
 		local skin = c:FindFirstChildOfClass("SurfaceAppearance")
 		if skin and o.tint then
 			skin.Color = o.tint
+		elseif o.tint and not skin then -- a piece of one colour
+			c.Color, c.Material = o.tint, o.material or c.Material
 		end
 		c.Parent = self.into
 	end
@@ -422,6 +424,51 @@ function K:sign(cf, size, text, board, ink, font, material)
 	local p = self:bit(size, cf, board, material or M.WoodPlanks)
 	local g = put("SurfaceGui", { Face = Enum.NormalId.Front, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 30, LightInfluence = 1 }, p)
 	put("TextLabel", { Size = UDim2.fromScale(0.94, 0.84), Position = UDim2.fromScale(0.03, 0.08), BackgroundTransparency = 1, TextScaled = true, Text = text, TextColor3 = ink, TextTransparency = 0.12, FontFace = Font.new("rbxasset://fonts/families/" .. (font or "RobotoCondensed") .. ".json", Enum.FontWeight.Bold) }, g)
+	return p
+end
+
+---------------------------------------------------------------- places to hide
+local EMPTY = { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }
+-- Props.Hide1..n: an invisible box, as big as the hole. cf = the middle of its floor, the way out is -Z.
+-- Kind = what it is. Out = the CFrame to step out to. Doors and lids are inside, with the CFrames Shut and Open.
+function K:hide(kind, cf, size, out)
+	self.hides = (self.hides or 0) + 1
+	local p = self:prop("Hide" .. self.hides, size, cf * CF(0, size.Y / 2, 0), rgb(255, 172, 84), M.SmoothPlastic, EMPTY)
+	p:SetAttribute("Kind", kind)
+	p:SetAttribute("Out", cf * CF(0, 0, -(out or 4)))
+	return p
+end
+-- A door or a lid that belongs to a hiding place. hinge = where it turns, open = how far (degrees about X and Y) or, for a
+-- curtain, a CFrame it moves by. ajar = how far it stands open now, 0 to 1.
+function K:lid(p, piece, hinge, open, ajar, o)
+	local before = self.into
+	self.into = p
+	self:piece(piece, hinge, o and o.size or V3(1, 1, 1), o)
+	local d = p:FindFirstChild(piece)
+	local at = hinge:ToObjectSpace(d.CFrame)
+	local function turned(t)
+		return typeof(open) == "CFrame" and hinge * CF():Lerp(open, t) * at or hinge * deg(open.X * t, open.Y * t) * at
+	end
+	d.Name = "Door"
+	d:SetAttribute("Shut", turned(0))
+	d:SetAttribute("Open", turned(1))
+	d.CFrame = turned(ajar or 0)
+	self.into = before
+	return d
+end
+function K:wardrobe(cf, ajar) -- stands on cf with its back (+Z) to a wall. 5.6 wide, 3.5 deep, 8.8 high
+	self:piece("Wardrobe", cf, V3(1, 1, 1))
+	self:block(V3(5.4, 8.8, 3.2), cf * CF(0, 4.4, 0))
+	local p = self:hide("Wardrobe", cf * CF(0, 0.65, 0), V3(4.2, 7.2, 2.4), 4)
+	self:lid(p, "WardrobeDoor", cf * CF(2.14, 0.68, -1.42), V3(0, -104, 0), ajar)
+	self:lid(p, "WardrobeDoor", cf * CF(-2.14, 0.68, -1.42) * deg(0, 180), V3(0, 104, 0))
+	return p
+end
+function K:chest(cf) -- 5.4 wide, 2.8 deep, 2.6 high
+	self:piece("Chest", cf, V3(1, 1, 1))
+	self:block(V3(5.4, 2.6, 2.8), cf * CF(0, 1.3, 0))
+	local p = self:hide("Chest", cf * CF(0, 0.45, 0), V3(4.8, 1.8, 2.4), 3.5)
+	self:lid(p, "ChestLid", cf * CF(0, 2.3, 1.4), V3(76, 0, 0), 0.04)
 	return p
 end
 

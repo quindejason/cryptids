@@ -330,3 +330,14 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Backup:** `ServerStorage.Backup_2026-12-25_Narrated`.
 
 **Tested in play, on one PC:** both films from start to title, no script errors, every line louder than what is around it. Looked at without black bars from start to end for the first time: nothing at the edges that shouldn't be seen. **Untested:** nobody has listened to them, phones, several players.
+
+### 2026-12-25 05:58 ET | bradyf81's Claude
+**El Silbón's map is bigger and has 36 hiding places.** Brady asked for big maps and places to hide. Nothing was published. A clip went to Brady, not judged yet.
+
+- **`CinemaBuilders/ElSilbon` and `Maps.ElSilbon`:** 524 x 524 studs, 7,548 parts, 59 lights (before 5,053 parts). The village, `Doorstep1` to `7`, the grave and everything the film shows are as they were. New around it: a ranch with corral and wind pump, a maize field with a scarecrow, a fisherman's hut in the water, a graveyard, a stranded boat, and two fords through the reeds to the grave. Also `Doorstep8` to `11`, `Hide1` to `Hide36`, more spots for items and flares, and his start 148 studs from the grave.
+- **Moved:** the little shrines in the houses stood in front of the back doors. They hang on the side walls now.
+- **New models (Blender, `art/source/llanos/props.py`):** 16 pieces, uploaded as 127927579379885, sorted by `CinemaBuilders/LlanosKitPieces`. `CinemaBuilders/Kit` can borrow the skins of pieces that are already there, and `CinemaBuilders/MapKit` has `hide`, `lid`, `wardrobe` and `chest` for all maps.
+- **`Client/Night`:** things tagged `Sways` turn slowly in the wind.
+- **Backups:** `ServerStorage.Backup_2026-12-25_ElSilbonMap` (the whole old map and the old builders) and `..._ElSilbonMap2` (`Client/Night`).
+
+**Tested in play, on one PC:** paths from the plaza to every hiding place, the grave, `Doorstep1` to `7` and `9` to `11`, and from his start to the village. `Doorstep8` was reachable in Edit, but not while a round ran, and I don't know why yet. About 60 frames a second at five places, no script errors. The bots won a round with the monster standing still. The opening film from start to title. **Untested:** him hunting on the bigger map, getting into the hiding places (that code doesn't exist yet), phones, several players.

@@ -1,13 +1,15 @@
 --!nocheck
 --[[ Sorts the pieces of one uploaded prop file (art/source/<map>/props.py) into ServerStorage.CinemaKit, where MapKit looks for them.
      require(this:Clone())(model, require(SidingKitPieces:Clone()))  with model = the uploaded file, loaded into the place.
-     CinemaKit.<Name> is a folder with one part for wood and metal (Solid), and one for leaves (Leaf). Attribute Tall = its
+     A third argument for a file without pictures of its own: { Solid = "Canoe", Leaf = "Reeds" } = the pieces already in
+     CinemaKit whose skins it borrows.
+     CinemaKit.<Name> is a folder with one part for wood and metal (Solid), one for leaves (Leaf) and one of a single colour (Plain). Attribute Tall = its
      height above the ground. Each part's attribute At = where its middle sits, seen from the point the piece stands on. ]]
 local V3 = Vector3.new
 local Snow = { RoofSnow = true, Drift1 = true, Drift2 = true, SnowShelter = true, SnowGrave = true, SnowDug = true } -- nothing but snow: it takes the snow of the ground
 local Quiet = { FrostGrass = true, Fern = true, Litter = true, Icicles = true, FrostPane = true } -- too small and too many for shadows
 
-return function(model, pieces)
+return function(model, pieces, skins)
 	local kit = game:GetService("ServerStorage"):FindFirstChild("CinemaKit") or Instance.new("Folder")
 	kit.Name = "CinemaKit"
 	local meshes, lost, turned, count = {}, {}, {}, 0
@@ -42,6 +44,15 @@ return function(model, pieces)
 		p.CastShadow = not Quiet[piece]
 		p:SetAttribute("At", V3(v[1], v[2], v[3]))
 		local skin = p:FindFirstChildOfClass("SurfaceAppearance")
+		if skin and skins and kind ~= "Plain" then
+			skin:Destroy()
+			skin = kit[skins[kind]][kind]:FindFirstChildOfClass("SurfaceAppearance"):Clone()
+			skin.Parent = p
+		elseif skin and kind == "Plain" then
+			skin:Destroy()
+			skin = nil
+			p.TextureID, p.Material = "", Enum.Material.Slate
+		end
 		if skin and kind == "Leaf" then
 			skin.AlphaMode = Enum.AlphaMode.Transparency
 		end

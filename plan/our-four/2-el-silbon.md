@@ -62,28 +62,53 @@ One backwards rule that anyone can explain in ten seconds, and that people will 
 **The dog:** untie it and it follows one person. It always barks the true way, and once, it stops him for 3 seconds. Then it hides. **It never gets hurt.**
 
 ## Map: the last village before the water (made up)
-A small village on the night of a dance, in the rainy season, with the plains flooded all round. About 420 x 360 studs.
+A small village on the night of a dance, in the rainy season, with the plains flooded all round. **Bigger since 25 Dec 2026** (Brady: *"all maps should be pretty big since these monsters will be pretty fast"*, with *"hiding places like in wardrobes or in holes or smth or like safe spots"*): 524 x 524 studs. The village in the middle is unchanged, the country around it is new.
 ```text
-                     NORTH
-      father's grave ==== causeway ==== flooded plain
-          (one tree)        |            (herons, reeds)
-      chapel ------------ plaza ------------ school
-          |        (dance floor, coloured     |
-          |         bulbs, one big tree)      |
-      row of houses ---- radio shop ---- ferry landing
-        (porches)                          (dog)
-                     SOUTH
+                              NORTH
+ FISHERMAN 11 --- ford -------- GRAVE -------- ford --- GRAVEYARD
+ (hut in the       (stakes,   (one tree)     (lorry in    (tombs)
+  water, he         reeds)        |           the reeds)     |
+  starts here)                causeway             \         |
+      |                           |                 \     HERONS' TREES
+      ford                        |                  ford    |
+        \  chapel ------------- plaza ------------ school --ford
+ RANCH 9 --- |            (dance floor, bulbs)        |
+ (corral,  row of houses ------ radio shop ------- ferry landing
+  pump)      |                    |                   |
+      \      '------ dry ways ----+------- dry ways --' boat
+       '----------------------- FIELD 10 -------------'
+                      (maize, scarecrow, plantains)
+                              SOUTH
 ```
 - **Landmark:** strings of coloured bulbs over an empty dance floor, a radio still playing.
 - **Mood:** warm rain, wet red earth, frogs, a full moon on flat water. **The only one of our maps that is warm.**
 - **Two ways round everything:** along the porches (dry, boards creak) or behind the houses through mud (slow, quiet).
+- **Three ways to the grave:** the causeway (short, lit, no cover), and a knee-deep ford from each side. Stakes with white rags show where the ground holds, and reeds as high as a person stand beside them.
+- **He starts among the palms in the north-west** (`CryptidSpawn`), 148 studs from the grave. Before it was 26.
+- **Landmarks to call out:** the wind pump and the gate with the skull (west), the scarecrow in the maize (south; it has his outline on purpose), the thatched boat (south-east), the lorry in the reeds and the white tombs (north-east), the hut on posts (north-west).
+
+### Hiding places
+`Props.Hide1` to `Hide36`. The way they are built is the same as on the Wendigo's map: attribute `Kind`, attribute `Out` (where somebody stands after getting out), and children named `Door` with the attributes `Shut` and `Open`. The rules are the ones in `1-wendigo.md`.
+
+| Kind | How many | Where |
+|---|---|---|
+| Wardrobe | 6 | Houses 1, 3 and 5, radio shop, school, ranch |
+| Reeds | 6 | Beside the fords, none within 45 studs of the grave |
+| Bed (under it), Chest, Jar, Canoe (turned over), Field (a hollow in the maize) | 3 each | Houses and yards, shores, the maize |
+| Latrine, Tomb (an empty one, with a lid) | 2 each | Ranch and field, graveyard |
+| Confessional, Well, Cart, Boat, Lorry | 1 each | Chapel, behind the houses, ranch, landing, north-east ford |
+
+**Good to know for the rules:** the wardrobe, latrine and confessional let somebody look out through slats. In the reeds, the maize and the boat nothing closes, so those could hide you only while you keep still. That fits his counting. It is our proposal.
+
+### Where the new places come from
+A ranch of the plains has a house with a veranda, corrals and a hut for making cheese, and people grow maize, plantain and yuca on a small field nearby ([WWF guide for the Orinoco plains](https://wwflac.awsassets.panda.org/downloads/guia-autogestion-predial-wwf-gefo_final-web_compressed.pdf), [El Diario on the ranches of Apure](https://eldiario.com/2021/09/06/trashumancia-tradicion-llanos-venezolanos-a-punto-desaparecer/)). **Our invention:** the hut on posts in the water. We found no source for one in this region. The name of the ranch is made up.
 
 ## Objectives: bring the bones home
 **Rewritten on 24 Dec 2026 after Brady's notes, and agreed by both the same day: find and bury bones, with spare ones, and nothing else.** **Built on 24 Dec 2026** in `Game/Scenarios/ElSilbon`; the numbers are at its top and free to change. The old version had notes to put in order and a puzzle in the chapel. Brady: *"Collecting bones makes sense and so does burying them, but what does notes and a chapel have to do with it?"* Both are out.
 
 **The whole job in one line, and the film shows exactly this:** take the bones from the doorsteps and bury them in his father's grave.
 
-1. **Find.** Seven doorsteps have a bone (`Doorstep1` to `Doorstep7`). A player carries one at a time.
+1. **Find.** Seven doorsteps have a bone (`Doorstep1` to `Doorstep7`). **Four more are ready since 25 Dec:** 8 the ferryman, 9 the ranch, 10 the field, 11 the fisherman. A player carries one at a time.
 2. **Bury.** Bring it to the grave and hold the button. Each bone counts by itself, so nobody waits for a full set.
 
 | Survivors | Bones to bury | Bones out there | Spare |
@@ -97,7 +122,7 @@ A small village on the night of a dance, in the rainy season, with the plains fl
 - **A guarded bone moves.** If he stays within 30 studs of one for 12 seconds without chasing anybody, it turns up at an empty doorstep instead.
 - **A dropped bone** goes back to an empty doorstep after 20 seconds.
 - **The grave is safe ground.** He can't come within 25 studs of it: it is the one place he doesn't dare to go. Players can't stay there without a bone, or after burying one, for more than 10 seconds.
-- **Two ways to the grave.** The causeway, and a shallow way through the reeds on the far side. The second way isn't built yet: that is our side's job.
+- **More than one way to the grave.** The causeway, and since 25 Dec a ford through the reeds from each side, so there are three.
 
 **The hum:** a bone hums its one note when you are within 15 studs, and the player who carries one hears it all the time. It helps to find them, and it is never a puzzle.
 **The chapel** stays as a building to hide in. It has no job.

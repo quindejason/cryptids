@@ -1,8 +1,17 @@
 --[[ El Silbon's map: the last village before the water. The Llanos, Venezuela, June 1974, the night of a dance.
      require(this)(centre) rebuilds Workspace.Maps.ElSilbon. The plan is in plan/our-four/2-el-silbon.md.
 
+     524 studs across since 25 Dec 2026. The village lies in the middle as before, because the film was made in it. Round it:
+     a ranch in the west, a field in the south, a fisherman's hut among the palms in the north west, the graveyard in the
+     north east and the herons' trees in the east. Dry banks and knee-deep ways (stakes with white rags) join them in rings.
+     Three ways lead to the grave: the causeway, and one through the reeds from either side.
+
      For the objectives, in Props:
-       Doorstep1..7   where he leaves a bone, one at each house (attribute House = its name)
+       Doorstep1..11  where he leaves a bone, one at each house (attribute House = its name). 1 to 7 are the old ones,
+                      8 the ferryman, 9 the ranch, 10 the field, 11 the fisherman
+       Hide1..n       where a survivor can hide. Kind = Wardrobe, Bed, Chest, Confessional, Well, Reeds, Canoe, Field, Latrine,
+                      Jar, Tomb, Cart, Truck or Boat. Out = the CFrame to step out to. Doors, lids and curtains are inside,
+                      with the CFrames Shut and Open. None is within 45 studs of the grave
        Niche1..7      the seven places in the chapel wall, lowest note first (attribute Note)
        Altar, Grave, Kennel, Radio (it plays), Bell (chapel), SchoolBell, Barge
      Lamps that code may switch: every "Flame" and "Bulb" part has its light inside. ]]
@@ -21,6 +30,7 @@ local T, DOOR_W, DOOR_H = 1.1, 7, 10.6 -- he is 11 tall and has to stoop, but he
 return function(centre)
 	workspace.Terrain:SetMaterialColor(Enum.Material.Brick, Color3.fromRGB(98, 64, 48))
 	local b = K.new("ElSilbon", centre or V3(), 41)
+	b.Half = 320 -- b.Edge follows further down: the old village is laid out first, exactly as it was
 
 	---------------------------------------------------------------- the ground
 	local function land(x, z) -- 0 on the village's island, larger further out in the flood
@@ -35,7 +45,35 @@ return function(centre)
 	local function street(x, z)
 		return math.min(K.toLine(x, z, -146, 50, 96, 50), K.toLine(x, z, 96, 50, 118, 100), K.toLine(x, z, -92, -22, -40, -8), K.toLine(x, z, 40, -8, 96, -26), K.toLine(x, z, 0, 40, 34, 66), K.toLine(x, z, 12, -30, 14, -140))
 	end
-	local function height(x, z)
+	-- The ways out of the village. Banks are dry, fords are knee-deep water
+	local BANKS = {
+		{ { -146, 50 }, { -164, 47 }, { -184, 46 } }, { { -14, 106 }, { -13, 128 }, { -14, 152 } }, { { 50, 102 }, { 48, 126 }, { 46, 152 } },
+		{ { -74, 190 }, { -110, 176 }, { -146, 170 }, { -176, 142 }, { -194, 98 } }, { { 74, 172 }, { 96, 146 }, { 92, 110 } },
+	}
+	local FORDS = {
+		{ { 106, -56 }, { 122, -90 }, { 116, -128 }, { 74, -162 }, { 30, -154 } }, -- the way through the reeds
+		{ { -104, -46 }, { -118, -92 }, { -132, -138 } }, { { -104, -166 }, { -58, -172 }, { -16, -158 }, { 0, -153 } },
+		{ { 119, -108 }, { 146, -126 }, { 170, -146 } }, { { 192, -134 }, { 206, -100 }, { 202, -66 } }, { { 194, -58 }, { 156, -46 }, { 124, -50 } },
+	}
+	local function along(x, z, ways)
+		local d = 1e9
+		for _, w in ways do
+			for i = 1, #w - 1 do
+				d = math.min(d, (K.toLine(x, z, w[i][1], w[i][2], w[i + 1][1], w[i + 1][2])))
+			end
+		end
+		return d
+	end
+	-- the ranch, the field, the palms, the graveyard, the herons: middle x z, half sizes
+	local LANDS = { { -214, 34, 34, 62 }, { 0, 192, 74, 40 }, { -138, -158, 32, 20 }, { 190, -154, 24, 20 }, { 202, -58, 9, 7 } }
+	local function outside(x, z)
+		local d = 1e9
+		for _, l in LANDS do
+			d = math.min(d, K.toBox(x, z, l[1], l[2], l[3], l[4]))
+		end
+		return d + math.noise(x / 21, z / 21, 9.4) * 9
+	end
+	local function height0(x, z) -- the village as it was before the map grew
 		local y = math.noise(x / 40, z / 40, 1.5) * 0.7 + math.noise(x / 11, z / 11, 6) * 0.22
 		y *= 0.25 + 0.75 * ease(20, 52, K.toBox(x, z, 0, 4, 30, 22))
 		y += 0.35 - 3.6 * ease(-5, 13, land(x, z))
@@ -45,17 +83,27 @@ return function(centre)
 		y = math.max(y, 1.7 - 5.2 * ease(12, 23, isle(x, z)))
 		return y
 	end
+	local function height(x, z)
+		local y = height0(x, z)
+		local bumps = math.noise(x / 12, z / 12, 6) * 0.25
+		y = math.max(y, 0.55 + bumps - 3.9 * ease(0, 14, outside(x, z)))
+		y = math.max(y, 0.3 + bumps - 3.7 * ease(4.5, 12, along(x, z, BANKS)))
+		return math.max(y, WATER - 0.7 - 1.7 * ease(6, 13, along(x, z, FORDS)))
+	end
 	b:terrain(height, function(x, z, y)
 		if y < WATER + 0.5 then
 			return M.Mud
 		elseif K.toBox(x, z, 0, 2, 40, 32) < 3 then
 			return M.Brick -- the plaza. Not Pavement: Mothman's town has that one, and a ground colour counts for the whole place
 		end
-		local s = street(x, z) + math.noise(x / 9, z / 9, 3) * 3
+		local s = math.min(street(x, z), along(x, z, BANKS)) + math.noise(x / 9, z / 9, 3) * 3
 		if s < 5.5 then
 			return math.noise(x / 13, z / 13, 12) > -0.1 and M.Mud or M.Ground
 		end
 		local n = math.noise(x / 17, z / 17, 7)
+		if K.toBox(x, z, 0, 192, 72, 38) < 2 or K.toBox(x, z, -206, -6, 24, 24) < 1 then
+			return n > -0.1 and M.Ground or M.Mud -- the field, and the corral that a hundred cows stood in
+		end
 		return n > 0.16 and M.Grass or (n < -0.22 and M.Mud or (n < 0 and M.Ground or M.LeafyGrass))
 	end, M.Mud, WATER)
 	-- the flood goes on to the horizon
@@ -356,12 +404,19 @@ return function(centre)
 				local s = i % 2 == 0 and 1 or -1
 				inner(at, -d / 2 + T, d / 2 - T, s * 1.5, i % 2 == 0 and 3 or -3, 13, dark(b:pick(LIME), 0.1))
 				bed(at * CF(s * (w / 2 - 3.6), 0, -d / 2 + 6) * deg(0, 0), b:pick({ rgb(110, 60, 50), rgb(60, 82, 92), rgb(120, 100, 64) }))
-				shrine(at * CF(s * 5, 0, d / 2 - 2.3), r.lit)
+				shrine(at * CF(s * (w / 2 - 2.2), 0, 4.6) * deg(0, s * 90), r.lit)
 				table_(at * CF(-s * 7, 0, -1.5) * deg(0, b:r(-10, 10)))
 				chair(at * CF(-s * 7, 0, -4.2) * deg(0, 180 + b:r(-30, 30)))
 				chair(at * CF(-s * 9.8, 0, 1.6) * deg(0, b:r(20, 70)))
 				shelf(at * CF(-s * (w / 2 - 1.9), 0, 3.4) * deg(0, 90), 5)
 				jar(at * CF(-s * (w / 2 - 2.3), 0, d / 2 - 2.6), 1.3)
+				if i % 2 == 1 then
+					b:wardrobe(at * CF(-3.75, 0, 4.7) * deg(0, 90), i == 3 and 0.2 or 0)
+				elseif i == 4 then
+					b:hide("Bed", at * CF(s * (w / 2 - 3.6), 0.05, -d / 2 + 6) * deg(0, 90), V3(7, 1.4, 3.6), 4)
+				else
+					b:chest(at * CF(4.2, 0, -5.4) * deg(0, -90))
+				end
 			end })
 		doorstep(base * CF(i % 2 == 0 and -4 or 4, 0.12, -r.d / 2 - 1.2), r.who)
 		for _ = 1, 3 do -- things that stand against a porch wall
@@ -401,6 +456,7 @@ return function(centre)
 			bed(at * CF(-w / 2 + 3.4, 0, 3) * deg(0, 0), rgb(76, 84, 72))
 			table_(at * CF(-w / 2 + 4, 0, -d / 2 + 3), 5, 2.6)
 			chair(at * CF(5, 0, 1.8) * deg(0, 10))
+			b:wardrobe(at * CF(-5.3, 0, -4.4) * deg(0, 90))
 		end })
 	b:sign(shop * CF(0, 11.95, -10.2), V3(17, 1.8, 0.2), "RADIO TÉCNICO  ·  REPARACIONES", rgb(132, 118, 84), rgb(110, 30, 24))
 	doorstep(shop * CF(0, 0.12, -11), "The radio man")
@@ -593,6 +649,15 @@ return function(centre)
 					end
 				end
 			end
+			-- where people told the priest what they had done
+			local box = at * CF(-w / 2 + 3.3, 0, -d / 2 + 5.5) * deg(0, -90)
+			b:piece("Confessional", box, V3(1, 1, 1) * 0.86, { tint = rgb(116, 104, 100) })
+			for _, x in { -2.35, 2.35 } do
+				b:block(V3(2.4, 8, 3.6), box * CF(x, 4, 0))
+			end
+			b:block(V3(7, 8, 0.4), box * CF(0, 4, 1.6))
+			local p = b:hide("Confessional", box * CF(0, 0.45, 0.1), V3(2.3, 6.8, 2.8), 4)
+			b:lid(p, "Curtain", box * CF(0, 7.3, -1.5), CF(1.05, 0, 0), 0.25, { size = V3(0.86, 0.86, 0.86), tint = rgb(84, 26, 28), material = M.Fabric })
 		end })
 	local altar = b:prop("Altar", V3(8, 3.4, 2.6), chapel * CF(0, 2.4, 14.8), rgb(128, 118, 104), M.Marble)
 	b:bit(V3(8.6, 0.12, 3), altar.CFrame * CF(0, 1.78, 0), rgb(170, 162, 146), M.Fabric)
@@ -662,6 +727,7 @@ return function(centre)
 					end
 				end
 			end
+			b:wardrobe(at * CF(2.4, 0, 6.1), 0.12)
 			b:sign(at * CF(-w / 2 + 1.3, 6.2, 0) * deg(0, -90), V3(11, 4.6, 0.2), "Hoy es viernes 14 de junio de 1974\nSi lo oyes lejos, está cerca.", rgb(24, 38, 32), rgb(180, 184, 172), "PatrickHand", M.Slate)
 		end })
 	doorstep(school * CF(-8, 0.12, -10.4), "The teacher")
@@ -681,6 +747,7 @@ return function(centre)
 		sides = { front = { doors = { -2 } }, back = { windows = { 2 } }, left = { windows = { 0 } }, right = { doors = { 0 } } },
 		inside = function(at, w, d)
 			bed(at * CF(-w / 2 + 3.3, 0, 1) * deg(0, 0), rgb(90, 74, 52))
+			b:hide("Bed", at * CF(-w / 2 + 3.3, 0.05, 1) * deg(0, -90), V3(7, 1.4, 3.6), 4)
 			table_(at * CF(3.4, 0, d / 2 - 2.6), 4, 2.4)
 		end })
 	doorstep(hut * CF(-2, 0.12, -7.6), "The ferryman")
@@ -811,6 +878,7 @@ return function(centre)
 		b:pole(well * CF(e * 2.8, 0, 0), 0.24, 8, OLD, M.Wood)
 	end
 	b:bar((well * CF(-3.2, 7.8, 0)).Position, (well * CF(3.2, 7.8, 0)).Position, 0.26, OLD, M.Wood)
+	b:hide("Well", well * CF(0, 0.5, 0), V3(3.4, 2.6, 3.4), 5)
 	-- standing water that shows the lamps upside down
 	for _ = 1, 74 do
 		local x, z = b:r(-146, 116), b:r(-46, 112)
@@ -840,31 +908,496 @@ return function(centre)
 		b:block(V3(1.6, 12, 1.6), b:at(x, z) * CF(0, 6, 0))
 	end
 	local dry = function(x, z)
-		return height(x, z) > WATER + 0.5 and street(x, z) > 11
+		return height0(x, z) > WATER + 0.5 and street(x, z) > 11
 	end
 	b:scatter(9, 7, dry, palm)
 	b:scatter(20, 8, function(x, z)
-		local y = height(x, z)
+		local y = height0(x, z)
 		return y < WATER and y > -4.5
 	end, palm)
-	b:scatter(150, 2.4, function(x, z)
-		local y = height(x, z)
-		return y < WATER + 0.5 and y > -3.6
-	end, function(x, z)
+	local function reeds(x, z)
 		b:model("Reeds", b:at(x, z, b:r(0, 360)), b:r(5, 8), { plain = function(cf)
 			for _ = 1, 9 do
 				b:bit(V3(0.12, b:r(5, 8.5), 0.24), cf * CF(b:r(-1.3, 1.3), 2.6, b:r(-1.3, 1.3)) * deg(b:r(-13, 13), b:r(0, 360), b:r(-13, 13)), dark(rgb(74, 82, 50), b:r(0, 0.4)), M.Grass)
 			end
 		end })
+	end
+	b:scatter(150, 2.4, function(x, z)
+		local y = height0(x, z)
+		return y < WATER + 0.5 and y > -3.6
+	end, reeds)
+
+	---------------------------------------------------------------- the wider country. Everything above came out exactly as it was in the small map
+	b.Edge = 262
+	local ONE = V3(1, 1, 1)
+	local taken = { { -222, 40, 30 }, { -206, -6, 24 }, { -190, 68, 9 }, { -230, 82, 13 }, { -180, 74, 7 }, { -192, 22, 9 }, { -196, -178, 15 }, { 190, -154, 27 }, { 202, -58, 13 }, { 104, -156, 14 }, { 112, 150, 20 } }
+	for _, d in b.scenery:GetChildren() do -- old palms and reeds that stand where there is a way or a house now
+		local palmBlock = d.Name == "Block" and d.Size == V3(1.6, 12, 1.6)
+		if d.Name == "Reeds" or d.Name:match("^Moriche") or palmBlock then
+			local p = (d:IsA("Model") and d:FindFirstChildWhichIsA("BasePart") or d).Position - b.centre
+			local gone = along(p.X, p.Z, BANKS) < 7 or along(p.X, p.Z, FORDS) < 6 or K.toBox(p.X, p.Z, 0, 192, 74, 40) < 3
+			gone = gone or d.Name == "Reeds" and height(p.X, p.Z) > WATER + 0.6
+			for _, t in taken do
+				gone = gone or (p.X - t[1]) ^ 2 + (p.Z - t[2]) ^ 2 < t[3] ^ 2
+			end
+			if gone then
+				d:Destroy()
+			end
+		end
+	end
+	for _, t in taken do
+		b:clear(t[1], t[2], t[3])
+	end
+	local function lamp(cf) -- a lantern on a post beside a way
+		b:pole(cf * CF(0, -2, 0) * deg(b:r(-3, 3), 0, b:r(-3, 3)), 0.26, 11, OLD, M.Wood)
+		b:beam((cf * CF(-0.3, 8.7, 0)).Position, (cf * CF(1.9, 8.7, 0)).Position, 0.24, OLD, M.Wood)
+		lantern(cf * CF(1.6, 8.6, 0), 24)
+	end
+	local function tinaja(cf)
+		b:piece("Tinaja", cf, ONE * 1.05, { tint = dark(CLAY, b:r(0.05, 0.25)), material = M.Slate })
+		b:block(V3(4.4, 5.6, 4.4), cf * CF(0, 2.8, 0))
+		b:hide("Jar", cf * CF(0, 0.5, 0), V3(3, 4.8, 3), 4.5)
+	end
+	local function latrine(cf, ajar)
+		b:piece("Latrine", cf, ONE)
+		b:block(V3(4.8, 8.4, 0.4), cf * CF(0, 4.2, 2.3))
+		for e = -1, 1, 2 do
+			b:block(V3(0.4, 8.4, 4.8), cf * CF(e * 2.3, 4.2, 0))
+		end
+		local p = b:hide("Latrine", cf * CF(0, 0.1, -0.7), V3(3.6, 6.8, 2.4), 4.5)
+		b:lid(p, "LatrineDoor", cf * CF(1.38, 0.35, -2.42), V3(0, -104, 0), ajar)
+	end
+	local function canoe(cf) -- upside down, one end on a log. Somebody fits under it
+		b:piece("Canoe", cf * CF(0, 3.9, 0) * deg(4, 0, 180), V3(1.5, 1.9, 1.15))
+		b:bar((cf * CF(-2.6, 0.4, -5.4)).Position, (cf * CF(2.6, 0.5, -5.2)).Position, 0.45, OLD, M.Wood)
+		b:block(V3(3.8, 3, 14), cf * CF(0, 1.7, 0))
+		b:hide("Canoe", cf * CF(0, 0.1, 0) * deg(0, 90), V3(9, 2.2, 3), 5)
+	end
+	local function skull(cf, s)
+		b:piece("CowSkull", cf, ONE * (s or 1), { tint = rgb(176, 166, 142), material = M.Slate })
+	end
+
+	-- 1. The ranch
+	local ranch = b:cf(-222, 1.3, 40, -90)
+	house(ranch, "RanchHouse", { w = 46, d = 20, h = 13.4, dado = rgb(122, 52, 40), lime = rgb(172, 166, 150), roof = "zinc", porch = 9, lamp = -6, swing = 15, paint = rgb(52, 74, 66),
+		sides = { front = { doors = { -10, 6 }, windows = { -18, -2, 14 } }, back = { doors = { 3 }, windows = { -14 } }, left = { doors = { 0 } }, right = { windows = { 0 } } },
+		inside = function(at, w, d)
+			inner(at, -d / 2 + T, d / 2 - T, -5.6, 0, 13.2, rgb(150, 142, 126))
+			inner(at, -d / 2 + T, d / 2 - T, 10.7, 3, 13.2, rgb(150, 142, 126))
+			-- the kitchen: a clay hearth with a pot, and the big jar of rain water
+			b:part(V3(6, 2.8, 3), at * CF(-10.6, 1.4, d / 2 - 2.8), dark(CLAY, 0.35), M.Plaster)
+			b:bit(V3(1.6, 0.3, 1.2), at * CF(-10.6, 2.9, d / 2 - 2.8), rgb(255, 110, 40), M.Neon, { Name = "Ember", Transparency = 0.2 })
+			b:flame(at * CF(-10.6, 2.9, d / 2 - 2.8), 20, 1.2, 1.6)
+			b:pole(at * CF(-10.6, 3.6, d / 2 - 2.8), 0.9, 1.3, rgb(30, 28, 28), M.Metal, nil, true)
+			tinaja(at * CF(-19.2, 0, 6.2) * deg(0, 40))
+			table_(at * CF(-13.4, 0, -2.6) * deg(0, 4), 6, 3.4)
+			chair(at * CF(-13.4, 0, -5.4) * deg(0, 172))
+			chair(at * CF(-9.4, 0, -2.2) * deg(0, 74))
+			-- the room where everybody ate
+			table_(at * CF(2.6, 0, -1.4) * deg(0, 90), 8.4, 3.6)
+			for _, c in { { -0.6, -3, -90 }, { -0.4, 0.6, -96 }, { 5.8, -3.2, 88 }, { 6.2, 1.2, 60 } } do
+				chair(at * CF(c[1], 0, c[2]) * deg(0, c[3]))
+			end
+			shrine(at * CF(8.6, 0, -6.4) * deg(0, 90), true)
+			skull(at * CF(-1.4, 8.6, d / 2 - 1.35))
+			-- the owner's room
+			bed(at * CF(19.2, 0, -3.6), rgb(74, 66, 92))
+			b:wardrobe(at * CF(14.6, 0, d / 2 - 2.95))
+			b:chest(at * CF(19.9, 0, 5.2) * deg(0, 90))
+		end })
+	doorstep(ranch * CF(6, 0.12, -11.2), "The rancher")
+	b:group("RanchYard", function()
+		-- the gate, with the skull of the first bull on it
+		local gate = b:cf(-180, 0.4, 46, -90)
+		for e = -1, 1, 2 do
+			b:pole(gate * CF(e * 6.6, -2, 0) * deg(b:r(-2, 2), 0, b:r(-2, 2)), 0.62, 15.4, OLD, M.Wood)
+		end
+		b:bar((gate * CF(-8.4, 12.6, 0)).Position, (gate * CF(8.4, 12.9, 0)).Position, 0.5, OLD, M.Wood)
+		b:sign(gate * CF(0, 11, -0.2), V3(11, 1.7, 0.24), "HATO LA QUERENCIA", rgb(92, 78, 60), rgb(196, 186, 160))
+		skull(gate * CF(0, 14.2, -0.3), 1.3)
+		lantern(gate * CF(7.7, 12.4, 0), 24)
+		-- the corral: two ways in, and a post in the middle that a bull could not pull out
+		local N, R = 14, 19
+		local function edge(i)
+			return b:at(-206 + math.cos(i / N * 2 * math.pi) * R, -6 + math.sin(i / N * 2 * math.pi) * R)
+		end
+		for i = 0, N - 1 do
+			local p, q = edge(i), edge(i + 1)
+			for e = -1, 1, 2 do
+				b:pole(CF(p.Position) * CF(e * 0.42, -1, 0) * deg(b:r(-3, 3), 0, b:r(-3, 3)), 0.3, b:r(7.6, 8.4), dark(OLD, b:r(0, 0.25)), M.Wood, nil, true)
+			end
+			local open = i == 0 or i == 5
+			local to = open and CF(p.Position) * (CFrame.lookAt(p.Position, V3(q.Position.X, p.Position.Y, q.Position.Z)).Rotation * deg(0, i == 0 and 74 or -70)) * CF(0, 0, -7.6) or q
+			for r = 1, 4 do
+				b:bar(p.Position + V3(0, r * 1.4 + b:r(-0.1, 0.1), 0), to.Position + V3(0, r * 1.4 + b:r(-0.1, 0.1), 0), b:r(0.2, 0.27), dark(OLD, b:r(0, 0.3)), M.Wood)
+			end
+			b:block(V3(0.8, 6.4, (to.Position - p.Position).Magnitude), CFrame.lookAt((p.Position + to.Position) / 2, V3(to.Position.X, (p.Position.Y + to.Position.Y) / 2, to.Position.Z)) * CF(0, 3, 0))
+		end
+		local post = b:at(-206, -6, 40)
+		b:pole(post * CF(0, -1, 0), 0.75, 8.2, rgb(70, 56, 44), M.Wood)
+		skull(post * CF(0, 6, -0.95))
+		-- the pump that lifts water for the cattle. Its head is a part of its own, so that the wind can turn it
+		local pump = b:at(-190, 68, 18, -0.2)
+		b:piece("WindPump", pump, ONE)
+		for x = -1, 1, 2 do
+			for z = -1, 1, 2 do
+				b:block(V3(0.8, 12, 0.8), pump * CF(x * 4, 6, z * 4))
+			end
+		end
+		lantern(pump * CF(1.9, 33.4, -1.9), 26)
+		local before = b.into
+		b.into = b:prop("WindWheel", V3(1, 1, 1), pump * CF(0, 39.4, 0) * deg(0, -52), rgb(90, 90, 90), M.Metal, { Transparency = 1, CanCollide = false, CanQuery = false })
+		b.into:AddTag("Sways") -- Client/Night turns it with the wind
+		b.into:SetAttribute("Sway", 34)
+		b:piece("WindWheel", b.into.CFrame, ONE)
+		b.into = before
+		local tank = b:at(-180, 76, 0, -0.3)
+		b:pole(tank, 4.3, 5.6, ZINC[1], M.CorrodedMetal)
+		for _, y in { 0.3, 2.8, 5.4 } do
+			b:pole(tank * CF(0, y, 0), 4.42, 0.24, ZINC[3], M.CorrodedMetal, nil, true)
+		end
+		b:pole(tank * CF(0, 5.62, 0), 4, 0.04, rgb(16, 22, 26), M.Glass, { Reflectance = 0.08 }, true)
+		b:bar((pump * CF(0, 2.4, 0)).Position, (tank * CF(0, 5.9, 0)).Position, 0.12, rgb(70, 60, 54), M.CorrodedMetal)
+		local trough = b:at(-196, 77, 78)
+		b:part(V3(9, 2, 2.8), trough * CF(0, 0.7, 0), rgb(98, 92, 84), M.Concrete)
+		b:bit(V3(8.4, 0.05, 2.2), trough * CF(0, 1.72, 0), rgb(18, 24, 26), M.Glass, { Reflectance = 0.08 })
+		-- the cart
+		local cart = b:at(-190, 22, 30, -0.05)
+		b:piece("OxCart", cart, ONE)
+		b:block(V3(6.6, 7.4, 9), cart * CF(0, 3.7, 0))
+		b:hide("Cart", cart * CF(0, 3.7, 0.4), V3(4.2, 3, 7.4), 8)
+		latrine(b:at(-244, 70, -120), 0.35)
 	end)
+	house(b:cf(-231, 1.2, 84, -90), "CheeseHouse", { w = 16, d = 12, h = 12, dado = rgb(140, 128, 96), roof = "palm", sides = { front = { doors = { 0 } }, back = { windows = { 0 } }, left = { doors = { 0 } }, right = { windows = { 0 } } },
+		inside = function(at, w, d)
+			for i = 0, 2 do -- the wheels of cheese that nobody took to market
+				b:part(V3(9, 0.25, 2), at * CF(0, 2.4 + i * 2.2, d / 2 - 2.2), OLD, M.WoodPlanks)
+				for x = -3.4, 3.4, 1.7 do
+					if b.rng:NextNumber() < 0.8 then
+						b:pole(at * CF(x, 2.54 + i * 2.2, d / 2 - 2.2), 0.72, b:r(0.5, 0.9), dark(rgb(176, 160, 116), b:r(0, 0.2)), M.Sandstone, nil, true)
+					end
+				end
+			end
+			table_(at * CF(2.8, 0, -1), 4, 2.6)
+		end })
+	fence({ { -180, 38 }, { -181, 20 }, { -186, 8 } })
+	fence({ { -180, 54 }, { -178, 66 } })
+	fence({ { -243, 20 }, { -246, -4 }, { -236, -24 } })
+	fence({ { -214, 96 }, { -238, 97 }, { -247, 84 } })
+
+	-- 2. The field. Maize taller than people, in rows, with two lanes cut through it
+	local ring = {}
+	for i, s in { { -26, 168 }, { -58, 204 }, { -60, 172 } } do
+		ring[i] = s
+		local cf = b:at(s[1], s[2], i * 110)
+		for k = 1, 6 do
+			local c = cf * deg(0, k * 60) * CF(0, 0, -3)
+			b:piece("Maize", b:at(c.X - b.centre.X, c.Z - b.centre.Z, b:r(0, 360), -0.1), V3(1, b:r(0.95, 1.1), 1))
+		end
+		b:hide("Field", cf, V3(3.2, 5, 3.2), 6)
+	end
+	b:group("Maize", function()
+		for x = -70, -14, 4.5 do
+			for z = 157, 225, 4.3 do
+				local px, pz = x + b:r(-0.7, 0.7), z + b:r(-0.9, 0.9)
+				local free = math.abs(px + 40) > 3 and math.abs(pz - 188) > 3 and b.rng:NextNumber() > 0.07 and (px + 40) ^ 2 + (pz - 188) ^ 2 > 60
+				for _, s in ring do
+					free = free and (px - s[1]) ^ 2 + (pz - s[2]) ^ 2 > 21
+				end
+				if free then
+					local s = b:r(0.88, 1.12)
+					b:piece("Maize", b:at(px, pz, b:r(0, 360), -0.1) * deg(b:r(-4, 4), 0, b:r(-4, 4)), V3(s, s * b:r(0.92, 1.1), s), { shadow = (math.floor(x) + math.floor(z)) % 2 == 0 })
+				end
+			end
+		end
+	end)
+	local crow = b:at(-40, 188, 4)
+	b:piece("Scarecrow", crow, ONE)
+	b:block(V3(0.7, 9, 0.7), crow * CF(0, 4.5, 0))
+	b:group("Plantains", function()
+		for x = 18, 70, 8.6 do
+			for z = 160, 198, 8.4 do
+				local px, pz = x + b:r(-1.8, 1.8), z + b:r(-1.8, 1.8)
+				if along(px, pz, BANKS) > 7 and b.rng:NextNumber() < 0.92 then
+					local foot, s = b:at(px, pz, b:r(0, 360), -0.2), b:r(0.85, 1.15)
+					b:piece("Plantain" .. b.rng:NextInteger(1, 2), foot, ONE * s)
+					b:block(V3(1.2, 7, 1.2), foot * CF(0, 3.5, 0))
+				end
+			end
+		end
+	end)
+	local shack = b:cf(2, 1.2, 214)
+	b:clear(2, 210, 16)
+	house(shack, "FieldHouse", { w = 20, d = 14, h = 12.6, dado = rgb(96, 84, 62), roof = "palm", porch = 5, lamp = 6,
+		sides = { front = { doors = { -3 }, windows = { 6 } }, back = { doors = { 4 } }, left = { windows = { 0 } }, right = { windows = { 0 } } },
+		inside = function(at, w, d)
+			bed(at * CF(-w / 2 + 3.4, 0, 1.6), rgb(112, 92, 58))
+			b:hide("Bed", at * CF(-w / 2 + 3.4, 0.05, 1.6) * deg(0, -90), V3(7, 1.4, 3.6), 4)
+			table_(at * CF(5.6, 0, -2.6), 4, 2.8)
+			chair(at * CF(5.6, 0, 0.2) * deg(0, 12))
+			shelf(at * CF(-1.2, 0, d / 2 - 1.8), 4)
+		end })
+	doorstep(shack * CF(-3, 0.12, -8.2), "The farmer")
+	tinaja(shack * CF(8.2, -0.05, -13.4))
+	latrine(b:at(27, 224, 60), 0)
+	b:group("Crib", function() -- where the maize is kept, on legs because of the rats
+		local cf = b:cf(47, 0.4, 212, -20)
+		for x = -5, 5, 5 do
+			for z = -3.4, 3.4, 6.8 do
+				b:pole(cf * CF(x, -1.5, z), 0.34, 13.2, OLD, M.Wood)
+			end
+		end
+		b:part(V3(11.4, 0.35, 8), cf * CF(0, 4, 0), OLD, M.WoodPlanks)
+		for y = 4.9, 8.6, 0.95 do
+			for z = -3.5, 3.5, 7 do
+				b:beam((cf * CF(-5.4, y, z)).Position, (cf * CF(5.4, y + b:r(-0.1, 0.1), z)).Position, 0.3, dark(OLD, b:r(0, 0.25)), M.Wood)
+			end
+			b:beam((cf * CF(5.2, y, -3.5)).Position, (cf * CF(5.2, y, 3.5)).Position, 0.3, dark(OLD, b:r(0, 0.25)), M.Wood)
+		end
+		for _ = 1, 34 do
+			b:bit(V3(1.1, 0.5, 0.5), cf * CF(b:r(-1, 4.6), 4.3 + b:r(0, 1.6), b:r(-2.8, 2.8)) * deg(b:r(0, 360), b:r(0, 360), b:r(0, 360)), dark(rgb(188, 140, 62), b:r(0, 0.4)), M.Slate, { Shape = Enum.PartType.Cylinder })
+		end
+		local a = math.atan(4.2 / 4.4)
+		for e = 0, 1 do
+			b:thatch(cf * CF(0, 15.6, 0) * deg(0, e * 180) * CFrame.Angles(-a, 0, 0), 14, 7.4, PALM)
+		end
+		b:ridge(cf * CF(0, 15.6, 0), 13, PALM)
+		for r = 0, 4 do
+			b:beam((cf * CF(-6.6 + r * 0.24, 0.5 + r * 0.85, -0.9)).Position, (cf * CF(-6.6 + r * 0.24, 0.5 + r * 0.85, 0.9)).Position, 0.2, OLD, M.Wood)
+		end
+		for e = -1, 1, 2 do
+			b:beam((cf * CF(-6.9, -0.6, e)).Position, (cf * CF(-5.5, 4.4, e)).Position, 0.24, OLD, M.Wood)
+		end
+		b:part(V3(5.6, 0.4, 2.4), cf * CF(-7.8, 2, 0) * deg(0, 0, 50), OLD, M.WoodPlanks, { Transparency = 1, CastShadow = false })
+		lantern(cf * CF(-4.4, 10.6, -4), 22)
+	end)
+
+	-- 3. The cargo boat that never left, on the mud beside the river
+	b:group("Boat", function()
+		local boat = b:cf(112, -2.6, 150, 24) * deg(1.5, 0, -7)
+		b:piece("Canoe", boat, V3(3.3, 2.7, 2.7))
+		b:part(V3(8, 0.4, 27), boat * CF(0, 1.4, 0), OLD, M.WoodPlanks)
+		for e = -1, 1, 2 do
+			b:block(V3(0.6, 5.2, 30), boat * CF(e * 4.6, 2.6, 0))
+			for _, z in { 3, 8, 13 } do
+				b:pole(boat * CF(e * 3.9, 1.4, z), 0.18, 6.6, OLD, M.Wood)
+			end
+		end
+		local a = math.atan(2.6 / 4.4)
+		for e = -1, 1, 2 do
+			b:thatch(boat * CF(0, 10.4, 8) * deg(0, e * 90) * CFrame.Angles(-a, 0, 0), 13, 5.4, PALM)
+		end
+		b:ridge(boat * CF(0, 10.4, 8) * deg(0, 90), 12, PALM)
+		for i = 1, 5 do
+			b:part(V3(b:r(1.6, 2.4), b:r(1.4, 2.2), b:r(1.6, 2.4)), boat * CF(b:r(-2, 2), 2.5, -9 + i * 2.6) * deg(0, b:r(0, 90)), dark(rgb(120, 104, 78), b:r(0, 0.3)), i % 2 == 0 and M.WoodPlanks or M.Fabric)
+		end
+		b:hide("Boat", boat * CF(0, 1.7, 9.4), V3(5, 5, 6), 9)
+		b:part(V3(3, 0.3, 13), CFrame.lookAt(b:cf(103.4, 1.4, 143).Position, b:cf(112, 2.4, 147).Position) * CF(0, 0, -1), OLD, M.WoodPlanks)
+		lantern(boat * CF(0, 9.4, 1.6), 22)
+	end)
+
+	-- 4. The palms, and the fisherman's hut that stands in the water
+	b:scatter(18, 7, function(x, z)
+		return K.toBox(x, z, -138, -158, 40, 26) < 2 and along(x, z, FORDS) > 9 and (x + 134) ^ 2 + (z + 152) ^ 2 > 150
+	end, palm)
+	b:group("FisherHut", function()
+		local hut = b:cf(-198, 2.6, -178, -90)
+		for x = -9, 9, 6 do
+			for z = -6, 7, 6.5 do
+				b:pole(hut * CF(x, -8, z) * deg(b:r(-2, 2), 0, b:r(-2, 2)), 0.36, (z ~= -6 and 18.5 or 17.2), OLD, M.Wood)
+			end
+		end
+		for x = -9.6, 9.6, 1.25 do
+			b:part(V3(1.14, 0.3, 14.8 + b:r(-0.3, 0.5)), hut * CF(x, -0.15 + b:r(-0.04, 0.04), 0.4), dark(rgb(104, 88, 70), b:r(0, 0.35)), M.WoodPlanks)
+		end
+		local cane = rgb(108, 92, 66)
+		b:panel(hut * CF(-9, 0, 7), 18, 0, 9.6, 0.4, { { 11, 4, 4, 8 } }, cane, M.WoodPlanks)
+		b:panel(hut * CF(-9, 0, 7) * deg(0, 90), 11, 0, 9.6, 0.4, {}, cane, M.WoodPlanks)
+		b:panel(hut * CF(9, 0, 7) * deg(0, 90), 11, 0, 9.6, 0.4, { { 3, 4, 4, 8 } }, cane, M.WoodPlanks)
+		b:panel(hut * CF(-9, 0, -4), 18, 0, 9.6, 0.4, { { 6, 7, 0, 9.6 } }, cane, M.WoodPlanks)
+		for i = 0, 24 do -- the canes the walls are made of
+			b:bit(V3(0.3, 9.5, 0.3), hut * CF(-9 + i * 0.75, 4.75, 7.3), dark(cane, b:r(0, 0.35)), M.Wood, { CastShadow = false })
+			if math.abs(i * 0.75 - 9.5) > 3.8 then
+				b:bit(V3(0.3, 9.5, 0.3), hut * CF(-9 + i * 0.75, 4.75, -4.3), dark(cane, b:r(0, 0.35)), M.Wood, { CastShadow = false })
+			end
+		end
+		local a = math.atan(5 / 8.4)
+		for e = 0, 1 do
+			b:thatch(hut * CF(0, 14.8, 0.5) * deg(0, e * 180) * CFrame.Angles(-a, 0, 0), 22, 10.6, PALM)
+		end
+		b:ridge(hut * CF(0, 14.8, 0.5), 21, PALM)
+		hammock((hut * CF(-8, 6.6, 1)).Position, (hut * CF(1.6, 6.6, 4.6)).Position, rgb(66, 92, 98))
+		b:chest(hut * CF(5.6, 0, 5) )
+		table_(hut * CF(-5.6, 0, 5.2), 4, 2.4)
+		-- a net hung up to dry, and fish on a line
+		local p, q = hut * CF(-9, 8.6, -6.2), hut * CF(-1, 8.6, -6.2)
+		b:cable(p.Position, q.Position, 0.7, 0.08, rgb(140, 132, 112))
+		for i = 0, 8 do
+			b:bit(V3(0.05, 5.2 - math.abs(i - 4) * 0.4, 0.05), hut * CF(-8.6 + i * 0.95, 5.7, -6.2) * deg(0, 0, b:r(-9, 9)), rgb(120, 116, 98), M.Fabric)
+			b:bit(V3(7.8, 0.05, 0.05), hut * CF(-4.9, 3.6 + i * 0.55, -6.2) * deg(0, 0, b:r(-3, 3)), rgb(120, 116, 98), M.Fabric)
+		end
+		for i = 0, 3 do
+			b:bit(V3(0.2, 1.7, 0.6), hut * CF(5 + i, 7.6, -6.2) * deg(0, b:r(-30, 30), b:r(-6, 6)), rgb(132, 128, 112), M.Slate)
+		end
+		lantern(hut * CF(3.4, 10.2, -5.6), 26)
+		-- the planks that lead to it
+		local from, to = b:cf(-170, 0.9, -166).Position, (hut * CF(0.5, 0, -7.4)).Position
+		local n = math.round((to - from).Magnitude / 1.25)
+		for i = 0, n do
+			local at = from:Lerp(to, i / n)
+			b:part(V3(5, 0.28, 1.12), CFrame.lookAt(at, to) * CF(b:r(-0.2, 0.2), -0.15 + b:r(-0.04, 0.04), 0) * deg(0, b:r(-3, 3)), dark(rgb(104, 88, 70), b:r(0, 0.35)), M.WoodPlanks)
+			if i % 6 == 3 then
+				for e = -1, 1, 2 do
+					b:pole(CFrame.lookAt(at, V3(to.X, at.Y, to.Z)) * CF(e * 2.3, -7, 0), 0.28, b:r(7.6, 9.6), dark(OLD, 0.2), M.Wood)
+				end
+			end
+		end
+		b:piece("Canoe", b:cf(-190, -0.2, -164, 40), ONE)
+	end)
+	doorstep(b:cf(-198, 2.6, -178, -90) * CF(0.5, 0.12, -5.6), "The fisherman")
+	canoe(b:at(-116, -150, 64))
+
+	-- 5. Where the village buries its people. His father does not lie here
+	b:group("Graveyard", function()
+		local PAINT = { rgb(150, 146, 136), rgb(118, 138, 146), rgb(156, 126, 116), rgb(146, 144, 120) }
+		local function cross(cf, h, color)
+			b:bit(V3(0.34, h, 0.3), cf * CF(0, h / 2, 0), color, M.Wood)
+			b:bit(V3(h * 0.55, 0.34, 0.3), cf * CF(0, h * 0.7, 0), color, M.Wood)
+		end
+		local function tomb(cf, i)
+			local c = PAINT[i % #PAINT + 1]
+			b:part(V3(4.6, 1.6, 8.4), cf * CF(0, -0.3, 0), rgb(104, 98, 90), M.Concrete)
+			if i == 3 or i == 7 then -- two of them were never filled
+				for e = -1, 1, 2 do
+					b:part(V3(0.4, 2.4, 7), cf * CF(e * 1.6, 1.7, 0), c, M.Plaster)
+					b:part(V3(3.6, 2.4, 0.4), cf * CF(0, 1.7, e * 3.3), c, M.Plaster)
+				end
+				local p = b:hide("Tomb", cf * CF(0, 0.5, 0) * deg(0, 90), V3(6.2, 2.3, 2.8), 5)
+				local shut = cf * CF(0, 3.1, 0)
+				local lid = b:part(V3(4, 0.4, 7.6), shut, dark(c, 0.1), M.Concrete, { Name = "Door" })
+				lid.Parent = p
+				lid:SetAttribute("Shut", shut)
+				lid:SetAttribute("Open", shut * CF(2.3, -0.1, 0.5) * deg(0, 9, -6))
+				lid.CFrame = shut:Lerp(lid:GetAttribute("Open"), 0.55)
+			else
+				b:part(V3(3.6, 2.5, 7), cf * CF(0, 1.75, 0), c, M.Plaster)
+				b:part(V3(4, 0.4, 7.6), cf * CF(0, 3.1, 0), dark(c, 0.1), M.Concrete)
+			end
+			cross(cf * CF(0, 3.2, 3.4) * deg(b:r(-3, 3), 0, b:r(-5, 5)), b:r(2.6, 3.8), rgb(66, 54, 44))
+			for _ = 1, b.rng:NextInteger(0, 3) do -- paper flowers
+				b:bit(V3(0.5, 0.5, 0.5), cf * CF(b:r(-1.2, 1.2), 3.5, b:r(1.6, 2.8)), b:pick({ rgb(150, 50, 60), rgb(170, 150, 80), rgb(130, 90, 130) }), M.Fabric, { Shape = Enum.PartType.Ball })
+			end
+		end
+		local i = 0
+		for r = 0, 2 do
+			for k = 0, 2 do
+				i += 1
+				tomb(b:at(176 + k * 9.4 + b:r(-0.6, 0.6), -166 + r * 12.4 + b:r(-0.6, 0.6), b:r(-5, 5)), i)
+			end
+		end
+		for _, c in { { 170, -148 }, { 206, -140 }, { 210, -150 }, { 168, -160 }, { 186, -134 }, { 198, -134 } } do
+			cross(b:at(c[1], c[2], b:r(-30, 30), -0.4) * deg(b:r(-9, 9), 0, b:r(-9, 9)), b:r(3.4, 4.8), rgb(72, 58, 46))
+		end
+		local vault = b:at(209, -165, 90, 0.2) -- one family had a house for it
+		b:part(V3(11, 1.2, 12), vault * CF(0, -0.4, 0), rgb(104, 98, 90), M.Concrete)
+		b:panel(vault * CF(-4.6, 0.2, -4.8), 9.2, 0, 9.4, 0.8, { { 2.2, 4.8, 0, 7.8 } }, PAINT[1], M.Plaster)
+		b:panel(vault * CF(-4.6, 0.2, 4.8), 9.2, 0, 9.4, 0.8, {}, PAINT[1], M.Plaster)
+		for e = -1, 1, 2 do
+			b:panel(vault * CF(e * 4.3, 0.2, 4.4) * deg(0, 90), 8.8, 0, 9.4, 0.7, {}, PAINT[1], M.Plaster)
+		end
+		b:part(V3(10.4, 0.8, 11.4), vault * CF(0, 9.9, 0), rgb(122, 116, 106), M.Concrete)
+		cross(vault * CF(0, 10.2, -4.6), 3.6, rgb(60, 52, 46))
+		b:part(V3(7, 2.6, 2.6), vault * CF(0, 1.5, 3), PAINT[1], M.Marble)
+		for k = -1, 1 do
+			b:pole(vault * CF(k * 1.7, 2.8, 2.6), 0.15, 0.7, rgb(186, 176, 150), M.SmoothPlastic, nil, true)
+		end
+		b:flame(vault * CF(0, 3.5, 2.6), 20, 1.2)
+		for _, w in { { 164, -174, 186, -178 }, { 192, -178, 212, -175 }, { 217, -172, 218, -152 }, { 163, -170, 162, -156 }, { 216, -146, 212, -132 } } do -- a wall that is mostly still standing
+			local p, q = b:at(w[1], w[2]).Position, b:at(w[3], w[4]).Position
+			b:part(V3(1.2, 4.6, (q - p).Magnitude), CFrame.lookAt((p + q) / 2, q) * CF(0, 1, 0), rgb(140, 134, 122), M.Plaster)
+			b:bit(V3(1.7, 0.4, (q - p).Magnitude + 0.3), CFrame.lookAt((p + q) / 2, q) * CF(0, 3.4, 0), rgb(116, 60, 44), M.Brick)
+		end
+		lamp(b:at(172, -141, 200))
+	end)
+
+	-- 6. The herons' trees
+	b:model("LoneTree", b:at(198, -62, 70, -0.5), 24, {})
+	b:model("LoneTree", b:at(209, -54, 200, -0.5), 19, {})
+	b:block(V3(2, 12, 2), b:at(198, -62) * CF(0, 6, 0))
+	b:block(V3(1.6, 10, 1.6), b:at(209, -54) * CF(0, 5, 0))
+	canoe(b:at(206, -68, 110))
+	local function heron(x, z, y)
+		b:piece("Heron", b:cf(x, y or WATER - 0.1, z, b:r(0, 360)), ONE * b:r(0.85, 1.1), { tint = rgb(214, 212, 202), material = M.SmoothPlastic })
+	end
+	for _, h in { { 190, -50 }, { 214, -48 }, { 196, -44 }, { 216, -62 }, { 186, -60 }, { 96, -112 }, { 52, -142 }, { -84, -154 }, { -156, -110 }, { -154, -96 }, { 40, -112 }, { -30, -108 }, { 152, -92 }, { -168, 2 } } do
+		heron(h[1], h[2])
+	end
+
+	-- 7. The ways through the water: stakes with white rags, the lorry that tried it, and high reeds to stand in
+	b:group("Stakes", function()
+		for w, way in FORDS do
+			local k = 0
+			for i = 1, #way - 1 do
+				local p, q = way[i], way[i + 1]
+				local long = math.sqrt((q[1] - p[1]) ^ 2 + (q[2] - p[2]) ^ 2)
+				local nx, nz = -(q[2] - p[2]) / long, (q[1] - p[1]) / long
+				for d = 4, long - 3, 13 do
+					k += 1
+					local e = (k % 2 == 0 and 1 or -1) * 5.4
+					local x, z = p[1] + (q[1] - p[1]) * d / long + nx * e, p[2] + (q[2] - p[2]) * d / long + nz * e
+					if height(x, z) < 0.2 then
+						local foot = b:cf(x, -4.4, z, b:r(0, 360)) * deg(b:r(-5, 5), 0, b:r(-5, 5))
+						b:pole(foot, 0.2, 8.4, dark(OLD, b:r(0, 0.2)), M.Wood, nil, true)
+						b:piece("Rag", foot * CF(0, 7.9, 0), ONE * 1.25, { tint = rgb(226, 222, 206), shadow = false })
+					end
+				end
+			end
+		end
+		for _, l in { { 100, -54, 20 }, { 123, -121, 140 }, { 78, -153, 60 }, { -111, -58, 200 }, { -126, -132, 90 }, { -98, -160, 0 }, { -150, 41, 0 }, { -20, 144, 30 }, { -140, 163, 60 }, { 100, 124, 10 } } do
+			lamp(b:at(l[1], l[2], l[3], -0.3))
+		end
+	end)
+	b:group("Lorry", function()
+		local cf = b:cf(105, -4, -157, 52) * deg(5, 0, 8)
+		b:piece("Truck", cf, ONE, { tint = rgb(142, 186, 176) })
+		b:block(V3(4.8, 5.8, 6), cf * CF(0, 2.9, -6))
+		b:block(V3(6.8, 3.4, 9.6), cf * CF(0, 1.8, 6.1))
+		for e = -1, 1, 2 do
+			b:block(V3(0.3, 3.4, 9.6), cf * CF(e * 3.3, 5, 6.1))
+		end
+		b:hide("Truck", cf * CF(0, 2.6, -1.3) * deg(0, 90), V3(3.6, 4.6, 4.8), 7)
+		local eye = b:bit(V3(0.8, 0.8, 0.2), cf * CF(2.25, 4, -7.58), rgb(255, 214, 140), M.Neon, { Name = "Bulb", Shape = Enum.PartType.Ball }) -- one lamp still burns
+		b:light(eye, rgb(255, 196, 110), 20, 1.1)
+	end)
+	for _, s in { { 134, -84 }, { 64, -176 }, { -60, -160 }, { -131, -98 }, { 31, -96 }, { 214, -102 } } do
+		b:clear(s[1], s[2], 4)
+		local cf = b:at(s[1], s[2], b:r(0, 360))
+		b:piece("ReedWall", cf, V3(1, 1.05, 1))
+		b:hide("Reeds", cf, V3(3.6, 5.4, 3.6), 5.5)
+	end
+	b:scatter(190, 2.3, function(x, z)
+		local d = along(x, z, FORDS)
+		return d > 7.5 and d < 21 and height(x, z) < WATER - 0.3
+	end, reeds)
+	b:scatter(130, 2.6, function(x, z)
+		local d = outside(x, z)
+		return d > 4 and d < 20 and height(x, z) < WATER - 0.2 and along(x, z, BANKS) > 7 and along(x, z, FORDS) > 7
+	end, reeds)
+	b:scatter(16, 9, function(x, z)
+		return height(x, z) < WATER - 0.4 and math.max(math.abs(x), math.abs(z)) > 176 and along(x, z, FORDS) > 9
+	end, palm)
+	tinaja(b:at(-64, 93, 20))
+	canoe(b:at(38, 104, 80))
 
 	---------------------------------------------------------------- where people, things and cameras go
 	for i = 1, 10 do
 		b:point(b.points.SurvivorSpawns, tostring(i), -3 + ((i - 1) % 5) * 5, i <= 5 and -1 or 6)
 	end
-	b:point(b.points, "CryptidSpawn", 14, -143)
-	b:spread("Items", { { -139, 80 }, { -121, 82 }, { -107, 82 }, { -88, 84 }, { -74, 80 }, { -56, 82 }, { -42, 84 }, { -24, 82 }, { -9, 80 }, { 10, 82 }, { 31.5, 84 }, { 47, 84 }, { -96, -30 }, { -126, -16 }, { 112, -42 }, { 112, -10 }, { 91, 99 }, { -14, -36 } })
-	b:spread("Flares", { { -92, 64 }, { -60, 104 }, { -34, 100 }, { 20, 64 }, { 58, 76 }, { 78, 60 }, { 122, 104 }, { 90, -46 }, { 82, 2 }, { 24, -44 }, { -30, 14 }, { -86, -6 }, { -96, -48 }, { 14, -62 } })
+	b:point(b.points, "CryptidSpawn", -134, -152) -- out of the palms: 150 studs from the grave, 200 from the plaza
+	b:spread("Items", { { -139, 80 }, { -121, 82 }, { -107, 82 }, { -88, 84 }, { -74, 80 }, { -56, 82 }, { -42, 84 }, { -24, 82 }, { -9, 80 }, { 10, 82 }, { 31.5, 84 }, { 47, 84 }, { -96, -30 }, { -126, -16 }, { 112, -42 }, { 112, -10 }, { 91, 99 }, { -14, -36 },
+		{ -222, 28 }, { -222, 54 }, { -196, 85 }, { 6, 215 }, { 41, 206 }, { -197, -178 }, { 184, -160 }, { -60, 200 } })
+	b:spread("Flares", { { -92, 64 }, { -60, 104 }, { -34, 100 }, { 20, 64 }, { 58, 76 }, { 78, 60 }, { 122, 104 }, { 90, -46 }, { 82, 2 }, { 24, -44 }, { -30, 14 }, { -86, -6 }, { -96, -48 }, { 14, -62 },
+		{ -188, 30 }, { -206, -8 }, { -30, 176 }, { 54, 190 }, { -140, -164 }, { 176, -140 }, { 204, -58 }, { 98, 134 } })
 	b:cameras({ { 30, 6, 34, -4, 8, -10 }, { -20, 3, 52, 40, 3, 50 }, { -80, 7, -14, -112, 15, -22 }, { 14, 5, -58, 14, 6, -150 }, { 104, 5, 92, 150, 2, 106 }, { -2, 40, 120, 0, 0, 0 } })
 	return b:finish()
 end
