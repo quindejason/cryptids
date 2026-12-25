@@ -44,8 +44,8 @@ function Blizzard.new(power)
 	for n = 0, SIDE * SIDE - 1 do
 		local p = plate("Air", V3(TILE, HIGH, TILE))
 		local flakes = emitter(p, {
-			Texture = SMOKE, Color = ColorSequence.new(rgb(222, 230, 244)), Size = NumberSequence.new(0.2), Squash = NumberSequence.new(-1.1),
-			Orientation = Enum.ParticleOrientation.VelocityParallel, Transparency = key({ 0, 1 }, { 0.14, 0.15 }, { 0.85, 0.25 }, { 1, 1 }),
+			Texture = SMOKE, Color = ColorSequence.new(rgb(176, 188, 210)), LightInfluence = 0.45, Size = NumberSequence.new(0.3, 0.3), Squash = NumberSequence.new(-1.1),
+			Orientation = Enum.ParticleOrientation.VelocityParallel, Transparency = key({ 0, 1 }, { 0.14, 0.1 }, { 0.85, 0.2 }, { 1, 1 }),
 			Lifetime = NumberRange.new(0.75, 1.1), Speed = NumberRange.new(26, 34), SpreadAngle = Vector2.new(9, 9), Acceleration = V3(0, -7, 0),
 		})
 		p.Parent = self.folder
@@ -54,13 +54,13 @@ function Blizzard.new(power)
 	-- the sheets come from a wide front, upwind of what you look at
 	self.front = plate("Front", V3(110, 30, 26))
 	self.sheets = emitter(self.front, {
-		Texture = SMOKE, Color = ColorSequence.new(rgb(176, 188, 208)), Size = NumberSequence.new(17, 27), Transparency = key({ 0, 1 }, { 0.3, 0.87 }, { 0.7, 0.89 }, { 1, 1 }),
+		Texture = SMOKE, Color = ColorSequence.new(rgb(120, 132, 154)), LightInfluence = 0.4, Size = NumberSequence.new(17, 27), Transparency = key({ 0, 1 }, { 0.3, 0.8 }, { 0.7, 0.83 }, { 1, 1 }),
 		Lifetime = NumberRange.new(1.9, 2.8), Speed = NumberRange.new(24, 34), SpreadAngle = Vector2.new(7, 5), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-16, 16),
 	})
 	self.front.Parent = self.folder
 	self.ground = plate("Ground", V3(12, 0.6, 5))
 	self.run = emitter(self.ground, {
-		Texture = SMOKE, Color = ColorSequence.new(rgb(206, 216, 232)), Size = key({ 0, 1.2 }, { 1, 5.5 }), Transparency = key({ 0, 1 }, { 0.25, 0.83 }, { 1, 1 }), Squash = NumberSequence.new(-0.5),
+		Texture = SMOKE, Color = ColorSequence.new(rgb(150, 162, 184)), LightInfluence = 0.45, Size = key({ 0, 1.2 }, { 1, 5.5 }), Transparency = key({ 0, 1 }, { 0.25, 0.83 }, { 1, 1 }), Squash = NumberSequence.new(-0.5),
 		Lifetime = NumberRange.new(0.8, 1.4), Speed = NumberRange.new(18, 30), SpreadAngle = Vector2.new(5, 2), Rotation = NumberRange.new(-8, 8), Enabled = false,
 	})
 	self.ground.Parent = self.folder
@@ -115,21 +115,21 @@ function Blizzard:step(camera, dt, gust)
 		end
 	end
 	self.eye = eye
-	local wild = 0.35 + 0.65 * gust
+	local wild = 0.5 + 0.5 * gust
 	for _, tile in self.tiles do
-		tile.flakes.Rate = 46 * wild * self.power
+		tile.flakes.Rate = 110 * wild * self.power
 		tile.flakes.Speed = NumberRange.new(16 + 26 * gust, 24 + 34 * gust)
 		if cut and tile.flakes.Enabled then
-			tile.flakes:Emit(math.floor(40 * wild * self.power))
+			tile.flakes:Emit(math.floor(90 * wild * self.power))
 		end
 	end
 	-- under a roof the sheets stay further away
 	local inside = blocked(self, eye, V3(0, 34, 0))
 	self.front.CFrame = CF(eye + ahead * (inside and 62 or 40) - WIND * 34 + V3(0, 7, 0)) * TURN
-	self.sheets.Rate = 13 * (0.3 + 0.7 * gust) * self.power
+	self.sheets.Rate = 26 * (0.35 + 0.65 * gust) * self.power
 	self.sheets.Speed = NumberRange.new(16 + 16 * gust, 24 + 22 * gust)
 	if cut then
-		self.sheets:Emit(math.floor(16 * (0.3 + 0.7 * gust) * self.power))
+		self.sheets:Emit(math.floor(32 * (0.35 + 0.65 * gust) * self.power))
 	end
 	-- streams over the snow, now here, now there
 	self.owed = math.min((self.owed or 0) + dt * (5 + 12 * gust) * self.power, 3)

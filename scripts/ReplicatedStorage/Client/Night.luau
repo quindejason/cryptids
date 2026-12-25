@@ -41,7 +41,7 @@ local Looks = {
 	Bigfoot = { mist = 1, clock = 2, moon = 1.6, ambient = rgb(19, 24, 24), outdoor = rgb(68, 80, 82), density = 0.5, haze = 6, fog = rgb(66, 78, 74), cover = 0.72, cloud = rgb(98, 112, 116), saturation = -0.3, tint = rgb(240, 248, 238), contrast = 0.12, exposure = 1.15 },
 	Yeti = { snow = 1, clock = 0.4, moon = 1.4, ambient = rgb(20, 24, 34), outdoor = rgb(56, 64, 82), density = 0.55, haze = 7, fog = rgb(92, 102, 118), cover = 0.9, cloud = rgb(120, 130, 150), saturation = -0.45, tint = rgb(230, 240, 255), contrast = 0.12, exposure = 0.45 },
 	ElSilbon = { rain = 1, diffuse = 0.25, specular = 0.8, lat = 8, clock = 1.2, moon = 3, ambient = rgb(17, 19, 24), outdoor = rgb(66, 74, 88), density = 0.42, haze = 5, fog = rgb(78, 84, 86), cover = 0.62, cloud = rgb(90, 98, 112), saturation = -0.15, tint = rgb(255, 246, 232), contrast = 0.14, exposure = 0.85, eyes = 0.25 },
-	Wendigo = { storm = 1, torch = 0.6, diffuse = 0.3, specular = 0.5, clock = 0.9, moon = 2.2, ambient = rgb(24, 28, 38), outdoor = rgb(60, 70, 90), density = 0.6, haze = 8, fog = rgb(84, 94, 112), cover = 0.95, cloud = rgb(84, 94, 114), saturation = -0.4, tint = rgb(236, 242, 255), contrast = 0.14, exposure = 0.6, eyes = 0.25 },
+	Wendigo = { storm = 1, torch = 0.6, diffuse = 0.3, specular = 0.5, clock = 0.9, moon = 2.4, ambient = rgb(28, 32, 42), outdoor = rgb(86, 96, 116), density = 0.66, haze = 10, fog = rgb(168, 178, 196), decay = rgb(110, 118, 134), cover = 0.95, cloud = rgb(84, 94, 114), saturation = -0.4, tint = rgb(236, 242, 255), contrast = 0.14, exposure = 0.6, eyes = 0.25 },
 	Krampus = { snow = 0.35, still = true, torch = 0.45, diffuse = 0.3, specular = 0.6, clock = 23.4, moon = 1.7, ambient = rgb(15, 18, 27), outdoor = rgb(40, 48, 72), density = 0.36, haze = 3.4, fog = rgb(46, 54, 78), cover = 0.72, cloud = rgb(52, 58, 76), saturation = -0.3, tint = rgb(238, 243, 255), contrast = 0.16, exposure = 0.14, eyes = 0.3 },
 }
 
@@ -187,7 +187,7 @@ local function wear()
 		moon.MoonAngularSize = look.moonSize or 11
 	end
 	air.Offset, air.Glare = 0, 0
-	air.Color, air.Decay, air.Haze = look.fog, look.fog:Lerp(rgb(0, 0, 0), 0.6), look.haze
+	air.Color, air.Decay, air.Haze = look.fog, look.decay or look.fog:Lerp(rgb(0, 0, 0), 0.6), look.haze
 	clouds.Enabled, clouds.Cover, clouds.Color = look.cover > 0, look.cover, look.cloud
 	grade.Saturation, grade.TintColor, grade.Contrast = look.saturation, look.tint, look.contrast
 	snow.Size = NumberSequence.new(look.still and 0.13 or 0.22)
@@ -226,7 +226,7 @@ function Night.step(dt)
 	local thick = look.density - (monster and 0.09 or 0)
 	if look.storm then
 		gust = shot and look.gust or Storm.gust()
-		thick = (look.density + 0.13 * gust * look.storm) * (monster and 0.93 or 1) -- it sees a little further than people do, not more
+		thick = (look.density + 0.12 * gust * look.storm) * (monster and 0.93 or 1) -- it sees a little further than people do, not more
 	end
 	now.density = View.ease(now.density, (whiteout and (monster and 0.6 or 0.86)) or thick, 2.2, dt)
 	air.Density = now.density

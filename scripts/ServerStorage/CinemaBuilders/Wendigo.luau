@@ -114,10 +114,20 @@ return function(centre)
 	workspace.Terrain:FillBlock(b:cf(66, 5.6, 122), V3(30, 13.6, 24), M.Air)
 	workspace.Terrain:FillBlock(b:cf(66, 20.4, 100), V3(16, 40, 26), M.Air)
 	do -- the tunnel through the gravel hill
-		local mid = b:cf(HILL[1], 6.2, HILL[2])
-		workspace.Terrain:FillBlock(mid, V3(18, 11.8, 18), M.Air)
+		-- wider than the boards inside, or the snow of the hill comes through them
+		local mid = b:cf(HILL[1], 7.4, HILL[2])
+		workspace.Terrain:FillBlock(mid, V3(21.5, 14.6, 21.5), M.Air)
 		for _, out in { WEST, NORTH } do
-			workspace.Terrain:FillBlock(CFrame.lookAt(mid.Position, b:cf(out[1], 6.2, out[2]).Position) * CF(0, 0, -20), V3(10.6, 11.8, 36), M.Air)
+			workspace.Terrain:FillBlock(CFrame.lookAt(mid.Position, b:cf(out[1], 7.4, out[2]).Position) * CF(0, 0, -20), V3(14.6, 14.6, 36), M.Air)
+			-- what still leans through the boards is earth, not the snow from on top of the hill
+			local one, two = b:cf(HILL[1], 0, HILL[2]).Position, CFrame.lookAt(mid.Position, b:cf(out[1], 7.4, out[2]).Position) * V3(0, 0, -25)
+			local low, high = V3(math.min(one.X, two.X) - 9, one.Y - 2, math.min(one.Z, two.Z) - 9), V3(math.max(one.X, two.X) + 9, one.Y + 13, math.max(one.Z, two.Z) + 9)
+			if math.abs(two.X - one.X) > math.abs(two.Z - one.Z) then
+				low = V3(two.X, low.Y, low.Z)
+			else
+				low = V3(low.X, low.Y, two.Z)
+			end
+			workspace.Terrain:ReplaceMaterial(Region3.new(low, high):ExpandToGrid(4), 4, M.Snow, M.Ground)
 		end
 	end
 
@@ -1161,7 +1171,11 @@ return function(centre)
 		for _, way in { { WEST, "west" }, { NORTH, "north" } } do
 			local out = b:cf(way[1][1], 0.6, way[1][2])
 			local cf = CFrame.lookAt(mid.Position, out.Position)
-			b:part(V3(9.6, 1, 62), cf * CF(0, -0.5, -31), rgb(70, 62, 56), M.Ground, { Name = "Floor" })
+			b:part(V3(9.6, 1, 29), cf * CF(0, -0.5, -14.5), rgb(70, 62, 56), M.Ground, { Name = "Floor" })
+			b:part(V3(16, 1, 11), cf * CF(0, -0.62, -34), workspace.Terrain:GetMaterialColor(M.Snow), M.Snow, { Name = "Floor" }) -- the rails come out of the snow
+			for e = -1, 1, 2 do
+				b:piece("Drift1", cf * CF(e * 6.4, -0.5, -30.5) * deg(0, 90 * e), V3(0.9, 0.8, 0.8), { shadow = false })
+			end
 			b:part(V3(10.4, 0.6, 20), cf * CF(0, 11.4, -18), dark(OLD, 0.45), M.WoodPlanks, { Name = "Roof" })
 			for e = -1, 1, 2 do
 				b:part(V3(0.5, 11.4, 20), cf * CF(e * 4.9, 5.7, -18), dark(OLD, 0.4), M.WoodPlanks)
@@ -1225,7 +1239,7 @@ return function(centre)
 		local cf = CF(b.centre + V3(f[1], b:y(f[1], f[2]) + 0.3, f[2])) * deg(0, f[3])
 		-- the ground dips here, so stand the plate on what is behind it
 		local back = cf * CF(0, 0, 9)
-		cf = CF(cf.X, b.centre.Y + b:y(back.X - b.centre.X, back.Z - b.centre.Z) - 0.4, cf.Z) * deg(0, f[3])
+		cf = CF(cf.X, b.centre.Y + b:y(back.X - b.centre.X, back.Z - b.centre.Z) - 2.3, cf.Z) * deg(0, f[3])
 		b:piece("RootPlate", cf, ONE)
 		b:block(V3(11, 10, 2), cf * CF(0, 4.7, 0.3))
 		b:block(V3(2.6, 2.8, 30), cf * CF(0, 2.4, 17))

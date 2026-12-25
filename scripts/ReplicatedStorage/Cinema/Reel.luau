@@ -28,17 +28,18 @@
      } ]]
 local Reel = {}
 Reel.__index = Reel
-Reel.Cut = 11.2 -- black from here on
+Reel.Cut = 9.0 -- black from here on: the roll ends on the name, and the monster's opening film follows (Brady, 25 Dec 2026)
 
 local V3, CF, rgb = Vector3.new, CFrame.new, Color3.fromRGB
 local M = Enum.Material
 
 -- Seconds, bays past the chosen one, bays per second.
 local KEYS = {
-	{ 0, -15, 0 }, { 0.55, -15, 0 }, { 1.55, -12, 6 }, { 2.55, -6, 6 }, { 4.55, -0.45, 1.35 },
-	{ 5.85, 0.72, 0 }, { 6.30, 0.72, 0 }, { 6.58, -0.055, 0 }, { 6.85, 0, 0 },
+	{ 0, -15, 0 }, { 0.25, -15, 0 }, { 1.05, -12.5, 6.4 }, { 1.85, -7.3, 6.4 }, { 3.25, -0.62, 1.7 },
+	{ 4.30, 0.72, 0 }, { 4.60, 0.72, 0 }, { 4.85, -0.055, 0 }, { 5.12, 0, 0 },
 }
-local MOTOR, CREEP, HOLD, PULL, LATCH, REVEAL, PUSH = 0.55, 4.55, 5.85, 6.30, 6.58, 8.0, 9.4
+local MOTOR, CREEP, HOLD, PULL, LATCH, REVEAL, PUSH = 0.25, 3.25, 4.30, 4.60, 4.85, 5.80, 8.0
+local SPEAKS = 0.6 -- the narrator's clock starts here (Brady's timing of 24 Dec 2026: 0 s, 2.2 s, the name at 5.3 s)
 local ZOOM = 0.5 -- how long the way in takes
 Reel.Marks = { Hold = HOLD, Latch = LATCH, Reveal = REVEAL, Push = PUSH }
 local SLOTS = 7
@@ -390,11 +391,8 @@ function Reel:sounds(t)
 		self.cues.ride = true
 		S.play("RollRide", 0.85, 1, math.max(0, t))
 	end
-	self:cue("loose", t, 0.75, function()
-		S.play("SayLoose", 0.95, 1)
-	end)
-	self:cue("tonight", t, 2.75, function()
-		S.play("SayTonight", 0.95, 1)
+	self:cue("open", t, SPEAKS, function() -- "One of these monsters has escaped. Let's see who takes you tonight."
+		S.play("RollOpen", 1, 1, math.max(0, t - SPEAKS))
 	end)
 	self:cue("hit", t, REVEAL - 0.04, function()
 		S.play("RollHit", 0.9, 1)
@@ -407,8 +405,8 @@ function Reel:sounds(t)
 			end
 		end
 	end)
-	self:cue("name", t, REVEAL + 0.36, function()
-		S.play("Name" .. id, 1.15, 1)
+	self:cue("name", t, SPEAKS + 5.35, function() -- only the name
+		S.play("Name" .. id, 1.15, 1, math.max(0, t - SPEAKS - 5.35))
 	end)
 end
 
@@ -514,7 +512,7 @@ function Reel:step(t, camera)
 		if self.ctx.still then -- a row of still pictures instead of a ride
 			p, v = t < HOLD and math.floor(p + 0.5) or t < PULL and 1 or 0, 0
 			if t < CREEP then
-				p = -15 + math.floor(math.min(14, (t - MOTOR) / 0.4 * 1.5))
+				p = -15 + math.floor(math.min(14, (t - MOTOR) / 0.3 * 1.5))
 			end
 		end
 		self:place(p)

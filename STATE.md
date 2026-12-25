@@ -1,6 +1,6 @@
 # Current state
 
-**As of 2026-12-24 19:36 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
+**As of 2026-12-25 03:20 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
 
 ## Read this first
 - **The work is split (quindejason, 24 Dec 2026: "Yes, split it").** Brady's side: maps, creatures, animations, opening films, the roll, look and light. quindejason's side: rounds, objectives, hunting, abilities, bots, controls, and making it run well.
@@ -8,6 +8,7 @@
 - **The game is built in a Roblox Studio place that quindejason has open.** This repo has the notes, a copy of the scripts (`scripts/`) and the pictures (`art/`). The maps, props, creature models and remotes exist only in that place, so a Claude without it can read and change the code but can't run the game.
 - **The goal and next steps are in `plan/`,** added by Brady on 23 Dec 2026. **Brady's design decisions count for both owners since 24 Dec 2026** (Brady: "Jason agrees with me"). Publishing, spending and deleting still need a yes.
 - **Brady's four monsters are chosen:** Wendigo, El Silbón, Krampus and the Loch Ness Monster. Reference sheets are in `art/our-four/`, designs in `plan/our-four/`. Order of work: El Silbón (done), Wendigo (done), Krampus, Loch Ness Monster, then new bodies, maps and films for Bigfoot, Yeti, Mothman and Chupacabra.
+- **Brady's side is paused in the middle (25 Dec, 03:20 ET). Next:** 1. upload the eight new names (`art/source/roll/narrator.py`), put their ids in `Shared/Audio`, and bring `Cinema/Reel`, `Cinema/Roll`, `Client/Story` and `Times.Roll` into Studio. 2. Voices for the lost people (`art/source/wendigo/lost.py`: nine of twelve recorded, none uploaded), then survivors' shouts, with a guide for quindejason. 3. Look at the storm in play. 4. The Wendigo's new film.
 - **El Silbón is in and can be rolled.** His own body, village, sounds, opening film and first-person view. Brady approved the model and loves the film. **Stand-ins for quindejason's side to replace:** his ability and his numbers. How it plugs in: `method/builds/our-place.md`. **New since Brady's notes:** he is silent and whistles every 8 seconds, without a direction.
 - **The Wendigo is in and can be rolled,** with its own body, map, sounds, film and first-person view. **Its kill was redone in the evening. Its map and film will be made again for the rescue in the blizzard.** Its ability is open: Brady wants spoken calls on buttons that it can copy, instead of voice chat (`plan/our-four/1-wendigo.md`). `method/builds/wendigo.md`.
 - **Krampus is in and can be rolled,** with body, village, sounds, a 59 s film, a chain, and a kill that ends in his basket. Its objective and ability are stand-ins too.
@@ -26,7 +27,7 @@
 | Lobby: the archive's reading room | Built and polished |
 | Screens: old case file look, 15 pictures | Built and polished. Not checked on a phone. |
 | Sound: 208 recordings, one mixer | Built. Levels measured by program; Claude can't hear it. |
-| The roll | A row of glass bays with a black shape in each, `Cinema/Reel`. It lands, stays 1.4 s, then goes in: the name fills the screen and a narrator calls it. The corridor before it is in `ServerStorage.Backup_2026-12-24_Rollable`. |
+| The roll | **Approved by Brady.** A row of glass bays with a black shape in each, `Cinema/Reel`. It lands, stays 1 s, then goes in: the name fills the screen and the narrator says it. **Its short ending and the new names are only in this repo, not in Studio** (`CHANGELOG.md`, 25 Dec). |
 | Cryptid models and animation | Built: four sculpted, furred bodies with real eyes, teeth and jaws, every move, and four different kills. See `method/builds/creatures.md` and the pictures in `art/creatures/`. |
 | Opening films | **Taken out for the older four:** a round shows only the title. The old films are in `ServerStorage.Shelf`. **El Silbón's is in,** 47 s, and Brady loves it: it sets the style for the other seven. |
 | Vote to skip a film | **New.** 90% of the players in the round. Tried with one player. |

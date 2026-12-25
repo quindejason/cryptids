@@ -123,19 +123,18 @@ local Library = {
 	MusicBox = { { 105754710057987, 1.00, 0.05 } },
 	NaughtyList = { { 101877548940792, 1.00, 0.03, 0.32 } },
 	StepHoof = { { 86207700839410, 1.60, 0.00 } },
-	-- The monster roll. Made by us (art/source/roll/sounds.py); the narrator is Roblox's own text to speech, reshaped
-	RollRide = { { 74765761430867, 1.00, 0.00 } }, -- fits Cinema/Reel second by second
-	RollHit = { { 122186383919019, 1.00, 0.00 } },
-	SayLoose = { { 86075715849386, 1.00, 0.00 } },
-	SayTonight = { { 94397817231506, 1.00, 0.00 } },
-	NameElSilbon = { { 125107846636012, 1.00, 0.00 } },
-	NameWendigo = { { 94348105725680, 1.00, 0.00 } },
-	NameKrampus = { { 120753943757000, 1.00, 0.00 } },
-	NameLochNess = { { 83378691198460, 1.00, 0.00 } },
-	NameBigfoot = { { 89413445385279, 1.00, 0.00 } },
-	NameYeti = { { 117307089226150, 1.00, 0.00 } },
-	NameMothman = { { 131929593168492, 1.00, 0.00 } },
-	NameChupacabra = { { 110929929516947, 1.00, 0.00 } },
+	-- The monster roll. Made by us (art/source/roll/); the narrator is "Monster Narrator", the voice Brady chose for everything
+	RollRide = { { 128734063801292, 1.00, 0.00 } }, -- fits Cinema/Reel second by second
+	RollHit = { { 125911570199927, 1.00, 0.00 } },
+	RollOpen = { { 75380075013905, 1.00, 0.00 } }, -- "One of these monsters has escaped. Let's see who takes you tonight."
+	NameElSilbon = { { 102625782437818, 1.00, 0.00 } }, -- each one: the name, the date, the time, the place
+	NameWendigo = { { 118138619306422, 1.00, 0.00 } },
+	NameKrampus = { { 113214404793439, 1.00, 0.00 } },
+	NameLochNess = { { 102371419634984, 1.00, 0.00 } },
+	NameBigfoot = { { 107523487324227, 1.00, 0.00 } },
+	NameYeti = { { 70600696357558, 1.00, 0.00 } },
+	NameMothman = { { 106376275545098, 1.00, 0.00 } },
+	NameChupacabra = { { 113450053848667, 1.00, 0.00 } },
 	-- Loops
 	BulbBuzz = { { 9116270244, 5.02, 0.00 } },
 	Chase = { { 9042674975, 0.70, 0.00 } },

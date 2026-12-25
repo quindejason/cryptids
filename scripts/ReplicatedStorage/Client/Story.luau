@@ -24,6 +24,7 @@ local function line(size, height, color)
 	return View.text(middle, size, { AnchorPoint = Middle, Size = UDim2.new(1, 0, 0, height), TextColor3 = color or View.Bone, TextTransparency = 1, ZIndex = 4 })
 end
 local small, big, under, last = line(22, 30), line(66, 84), line(24, 70), line(19, 30)
+local whose = line(15, 44) -- whose story this is, under the title
 local rule = View.frame(middle, { AnchorPoint = Middle, BackgroundColor3 = View.Red, ZIndex = 4 })
 local caption = View.text(gui, 27, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.905), Size = UDim2.fromScale(0.86, 0.08), TextTransparency = 1, RichText = true, ZIndex = 3 })
 local edge = View.make("UIStroke", { Color = View.Black, Thickness = 2.2, Transparency = 1 }, caption) -- the film fills the whole screen: this is what keeps the words readable
@@ -82,6 +83,8 @@ local function card(t, info)
 	end
 	Story.typed = typed
 	say(under, string.sub(info.Place, 1, typed), out, View.Bone)
+	whose.Position = UDim2.new(0.5, 0, 0.5, 190)
+	say(whose, info.Note or "", math.min((s - 0.9) / 0.4, out) * 0.8, View.Bone)
 end
 
 -- The pick: a name typed on a scrap of paper
@@ -210,7 +213,7 @@ function Story.step(dt)
 	local phase, left, role = View.phase(), View.left(), View.role()
 	local info = View.info()
 	local goal = 0
-	for _, l in { small, big, under, last, caption } do
+	for _, l in { small, big, under, last, whose, caption } do
 		l.TextTransparency = 1
 		l.TextXAlignment = Enum.TextXAlignment.Center
 	end
@@ -236,7 +239,7 @@ function Story.step(dt)
 		local t = Config.Times.Pick - left
 		goal = t < Roll.PickedAt and 0.45 or left < 0.35 and 1 or 0.62
 		small.Position = UDim2.new(0.5, 0, 0.5, -142)
-		say(small, "One of you is not human", t / 0.4, View.Bone)
+		say(small, "Tonight's monster", t / 0.4, View.Bone)
 		scrap.Visible = true
 		local names = {}
 		for _, p in Players:GetPlayers() do
@@ -260,13 +263,9 @@ function Story.step(dt)
 			end
 			scrapName.Text, scrapName.TextColor3 = State:GetAttribute("MonsterName"), View.InkRed
 			under.Position = UDim2.new(0.5, 0, 0.5, 134)
-			say(under, mine and "It's you." or "Do not get caught.", (t - 2.8) / 0.4, View.Bone)
+			say(under, mine and "It's you." or "", (t - 2.8) / 0.4, View.Bone)
 		end
 	elseif phase == "Roll" and info then
-		local id = State:GetAttribute("Cryptid")
-		if fileFor ~= id then
-			caseFile(id)
-		end
 		local t = Config.Times.Roll - left
 		if t < Roll.Cut then
 			goal = 1 - t / 0.7
@@ -278,24 +277,6 @@ function Story.step(dt)
 			end
 		else
 			goal = 1
-			local s = t - Roll.File
-			if s > 0 then
-				goal = 0.95
-				file.Visible = true
-				file.UIScale.Scale = 1.32 * (1 + 0.7 * math.max(0, 1 - s / 0.17) ^ 2) + 0.012 * s
-				file.Rotation = -1.6 - 7 * math.max(0, 1 - s / 0.17) ^ 2
-				small.Position = UDim2.new(0.5, 0, 0.5, -296)
-				say(small, "Tonight's case", (s - 0.2) / 0.3, View.Bone)
-			end
-			local hit = t - Roll.Stamp
-			if hit > 0 then
-				stamp.Visible = true
-				local size = slam(hit)
-				stamp.Size, stamp.Position = UDim2.fromOffset(196 * size, 86 * size), UDim2.new(0.5, 66, 0.5, Config.Cryptids[fileFor].Note and 70 or 214) -- never over the note
-				stamp.ImageTransparency = 1 - math.clamp(hit / 0.06, 0, 0.95)
-				under.Position = UDim2.new(0.5, 0, 0.5, 296)
-				say(under, info.Place .. ", " .. info.Year, (hit - 0.3) / 0.4, View.Bone)
-			end
 		end
 	elseif phase == "Cutscene" and info then
 		if Film.title then

@@ -280,3 +280,20 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **19 new Blender pieces** (`art/source/storm/`): wardrobe, chest, snow shelter, torn-out roots, hollow log, tent, ice hut, somebody buried, rope posts, rags, fire basket, ore cart.
 - **Backups:** `ServerStorage.Backup_2026-12-24_WendigoMap`, `_Whiteout` (scripts).
 - **Tested by script:** a walk from the train reaches all hiding places, lost people and fires. One round as a survivor ran without errors at 60 frames a second, but with nothing drawn, so that says little about speed. **Untested:** how it looks, how far you see, sound, phones.
+
+### 2026-12-25 03:20 ET | bradyf81's Claude
+**The roll's new sound, one narrator for everything, and fixes to the Wendigo's map. Paused in the middle, at the coordinator's request.** Nothing was published.
+
+**In Studio and here:**
+- **Roll (`Cinema/Reel`, `Shared/Audio`, `art/source/roll/`):** Brady's sound list of 25 Dec (rumble and whir, a steel click for every bay, drag, reverse whoosh, double lock, deep hit, no music). The machine steps back while the narrator talks. Brady: "the roll is perfect".
+- **Narrator:** ElevenLabs voice "Monster Narrator", the same for the roll and every film. Brady: "keep the narrator voice its perfect".
+- **Wendigo's map (`CinemaBuilders/Wendigo`, `Kit`, `StormKitPieces`):** no snow inside the tunnel, snow pieces look like the ground, roots sit deeper, better tents. Storm values (`Cinema/Blizzard`, `Client/Night`) from walking through it.
+- **Backup:** `ServerStorage.Backup_2026-12-24_Roll2`.
+
+**ONLY HERE, NOT IN STUDIO YET, not tested** (`Cinema/Reel`, `Cinema/Roll`, `Client/Story`, `Times.Roll` in `Shared/Config`):
+- The roll ends on the monster's name (9.3 s) and the opening film follows. No date, time, place or case file. The line about whose story it is moved from the case file to the film's title.
+- "One of you is not human" is now "Tonight's monster", and "Do not get caught." is gone. Brady: "thats not what the game is about".
+
+**Studio still plays an older version of the names, which Brady turned down.** The new ones are made (`narrator.py`) but not uploaded.
+
+**Untested:** the storm in play, sound on phones, several players.

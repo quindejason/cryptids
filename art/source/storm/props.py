@@ -14,8 +14,9 @@ C = lambda x0, y0, x1, y1: (x0 / 2048 + .002, y0 / 2048 + .002, x1 / 2048 - .002
 ICICLES = C(1024, 1024, 2048, 1536)
 
 
-def surface(s, g, strip, scale=26.0, flip=False, lap=1.0):
-    """A sheet of the solid picture over a grid of points g[row][column], with round normals."""
+def surface(s, g, strip, scale=26.0, flip=False, lap=1.0, sewn=False):
+    """A sheet of the solid picture over a grid of points g[row][column], with round normals. sewn: cloth in widths of two
+    columns, its grain running down the rows, as on a real tent."""
     n, m = len(g), len(g[0])
     P = [V(*p) for row in g for p in row]
     N = []
@@ -25,6 +26,10 @@ def surface(s, g, strip, scale=26.0, flip=False, lap=1.0):
             b = P[min(i + 1, n - 1) * m + j] - P[max(i - 1, 0) * m + j]
             N.append(unit(np.cross(a, b)) * (-1 if flip else 1))
     v0, v1 = strip[0] + .004, strip[1] - .004
+    down = [0.0] * (n * m)
+    for i in range(1, n):
+        for j in range(m):
+            down[i * m + j] = down[(i - 1) * m + j] + np.linalg.norm(P[i * m + j] - P[(i - 1) * m + j])
     faces, uvs = [], []
     for i in range(n - 1):
         for j in range(m - 1):
@@ -33,6 +38,9 @@ def surface(s, g, strip, scale=26.0, flip=False, lap=1.0):
                 continue
             q = q[::-1] if flip else q
             faces.append(q)
+            if sewn:
+                uvs.append(tuple((down[k] / scale + (j // 2) * .37, v0 + (v1 - v0) * ((k % m) - j // 2 * 2) / 2) for k in q))
+                continue
             uvs.append(tuple(((P[k][0] * .8 + P[k][1] * .6) / scale, v0 + (v1 - v0) * (.5 + .5 * math.sin(P[k][1] * lap + P[k][2] * lap * 1.3))) for k in q))
     s.add(P, N, faces, uvs)
 
@@ -259,7 +267,7 @@ VIEWS["HollowLog"] = ((-1, -.45, .25), (.5, -1, .4))
 
 @prop
 def Tent():                                 # canvas over a ridge pole, sagging under the snow. 13 wide, 16 deep, 10.6 high, open to -y
-    s = Shape("Tent_Solid", 7)
+    s, white = Shape("Tent_Solid", 7), Shape("Tent_Snow", 8)
     n, m = 9, 11
     skin = {}
     for e in (-1, 1):
@@ -272,14 +280,14 @@ def Tent():                                 # canvas over a ridge pole, sagging 
                 row.append(V(e * (6.2 * t) * (1 - .02 * sag), -8 + 16 * k, 10.3 - 8.5 * t - sag * .8))
             g.append(row)
         skin[e] = g
-        surface(s, g, CLOTH, 22, flip=e > 0)
-        surface(s, g, CLOTH, 22, flip=e < 0)
+        surface(s, g, CLOTH, 22, flip=e > 0, sewn=True)
+        surface(s, g, CLOTH, 22, flip=e < 0, sewn=True)
         wall = [[p + V(e * .12 * z, 0, -z * (p[2] + .1) / 1) for p in g[-1]] for z in (0, .5, 1)]
         for f in (True, False):
-            surface(s, wall, CLOTH, 22, flip=(e > 0) == f)
+            surface(s, wall, CLOTH, 22, flip=(e > 0) == f, sewn=True)
         load = [[p + V(e * .02, 0, .10 + .55 * math.sin(math.pi * min(1, i / 5)) ** .7 * math.sin(math.pi * j / (m - 1)) ** .4) for j, p in enumerate(row)] for i, row in enumerate(g[1:7])]
-        surface(s, load, SNOW, flip=e > 0)
-        heap(s, e, 4, 15, 1.7, (e * 6.9, .3, 0), 9)
+        surface(white, load, SNOW, flip=e > 0)
+        heap(white, e, 4, 15, 1.7, (e * 6.9, .3, 0), 9)
         for y in (-7.6, 0, 7.6):            # ropes and pegs
             s.tube([(e * 6.2, y, 1.75), (e * 10, y * 1.08, 0)], .05, CLOTH, 4)
             s.tube([(e * 10.1, y * 1.08, .5), (e * 9.8, y * 1.08, -.4)], .1, LOG, 5)
@@ -288,17 +296,17 @@ def Tent():                                 # canvas over a ridge pole, sagging 
     low = [V(p[0] * 1.02, 8.0, -.1) for p in top]
     mid = [(a + b) / 2 + V(0, .35, 0) for a, b in zip(top, low)]
     for f in (True, False):
-        surface(s, [top, mid, low], CLOTH, 22, flip=f)
+        surface(s, [top, mid, low], CLOTH, 22, flip=f, sewn=True)
     for e in (-1, 1):                       # the two flaps in front, tied back
         a = [V(0, -7.95, 10.2), V(e * 2.2, -8.0, 7.2), V(e * 4.3, -8.0, 4.3), V(e * 6.2, -7.95, 1.8)]
         b = [V(e * .3, -8.3, 9.4), V(e * 2.0, -8.8, 5.6), V(e * 3.9, -8.9, 3.4), V(e * 5.7, -8.2, .6)]
         c = [V(e * .5, -8.2, 9.0), V(e * 2.6, -8.5, 4.6), V(e * 4.5, -8.6, 2.3), V(e * 5.9, -8.2, 0)]
         for f in (True, False):
-            surface(s, [a, b, c], CLOTH, 22, flip=f)
+            surface(s, [a, b, c], CLOTH, 22, flip=f, sewn=True)
     s.tube([(0, -8.7, 10.2), (0, 0, 10.0), (0, 8.6, 10.2)], .16, LOG, 6)
     for y in (-8.1, 7.8):
         s.tube([(0, y, -.4), (0, y, 10.4)], .18, LOG, 6)
-    return [s]
+    return [s, white]
 
 
 VIEWS["Tent"] = ((-.5, -1, .3), (.9, .7, .5), (0, -1, .05))

@@ -4,6 +4,7 @@
      CinemaKit.<Name> is a folder with one part for wood and metal (Solid), and one for leaves (Leaf). Attribute Tall = its
      height above the ground. Each part's attribute At = where its middle sits, seen from the point the piece stands on. ]]
 local V3 = Vector3.new
+local Snow = { RoofSnow = true, Drift1 = true, Drift2 = true, SnowShelter = true, SnowGrave = true, SnowDug = true } -- nothing but snow: it takes the snow of the ground
 local Quiet = { FrostGrass = true, Fern = true, Litter = true, Icicles = true, FrostPane = true } -- too small and too many for shadows
 
 return function(model, pieces)
@@ -43,6 +44,12 @@ return function(model, pieces)
 		local skin = p:FindFirstChildOfClass("SurfaceAppearance")
 		if skin and kind == "Leaf" then
 			skin.AlphaMode = Enum.AlphaMode.Transparency
+		end
+		if Snow[piece] or kind == "Snow" then -- the same snow as the ground, so a roof and the drift under it are one thing
+			if skin then
+				skin:Destroy()
+			end
+			p.TextureID, p.Material, p.Color = "", Enum.Material.Snow, workspace.Terrain:GetMaterialColor(Enum.Material.Snow)
 		end
 		p.Parent = folder
 		folder:SetAttribute("Tall", math.max(folder:GetAttribute("Tall") or 0, v[2] + v[5] / 2))
