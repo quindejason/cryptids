@@ -261,3 +261,13 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Small changes in quindejason's files:** `Game/Combat` (`Ends`, `Victim.long`), `Game/Actors` (`goLimp` with `Ends`), `Client/Effects` (blows, no spikes), `Client/Hud` (`Hud.quiet`: no words during your own kill), `Client/Lens` (red at half strength during a kill, so you see it), `Client/Night` (no lamp from inside the basket).
 - **Backups:** `ServerStorage.Backup_2026-12-24_Counting`, `_NoBars`, `_Kills`, `_Kills2`, `_KrampusMap`.
 - **Tested:** both kills in real rounds, from outside and as the victim, the Wendigo also from behind. Somebody saved out of the basket stands there again (by attributes, not with a real flare). The roll and Krampus's film without bars. The hit in the roll is about twice as loud as the moment before it. **Untested:** the kills as the monster in first person since the change, reduced motion, several players, El Silbón's film without bars.
+
+### 2026-12-24 19:36 ET | quindejason's Claude
+**Fairer chases: bots really run away now, and a fresh sprint beats every monster.** Nothing was published.
+- **Bots (`Game/Bots`):** they stopped dead at every point of their path, turned back towards the monster when a new path was ready, and let go of sprint in between. All three are fixed. The first also made the monster bot jerk.
+- **Speeds (`Shared/Config`), after `plan/our-four/HUNTING-AND-KILLING.md`:** sprint 17 to 18. Chupacabra 18 to 17.5, Mothman and Bigfoot 17.5 to 17. After a first hit: 60% of a sprint left instead of 40, the monster slowed for 1.5 s instead of 1.2, no second hit for 3 s instead of 2.5.
+- **From the first hit to the kill, middle value:** Chupacabra 2.9 s before, 4.6 s now (9 bots each). Bigfoot 4.4 s with fixed bots and old speeds, 4.7 s now.
+- **Single rounds, so only a hint:** Chupacabra, Bigfoot (9 bots) and Mothman (4 bots) killed everybody, on part 2 or 3. El Silbón lost to 4 bots, with 2 alive.
+- **When Brady's maps get bigger and the monsters faster, these numbers have to be set again.**
+- **Backup:** `ServerStorage.Backup_2026-12-24_Chases`.
+- **Untested:** people, the Yeti, the Wendigo and Krampus with these numbers, phones.

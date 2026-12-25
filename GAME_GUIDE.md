@@ -87,8 +87,8 @@ Numbers and texts live in `ReplicatedStorage.Shared.Config`. Change them there, 
 | Hunt | 12 minutes | Three objectives per map. The amount of work grows with the number of players. |
 | Results | 12 s (8 in Studio) | A report on how the night ended |
 
-- **Survivors:** walk 10, sprint 17 for 7 seconds. Items are carried one at a time.
-- **Two hits:** the first hurts. The survivor gets 7 extra speed for 1.5 seconds and then breathes loudly, and the monster can't hit again for 2.5 seconds. The second hit starts the kill. Numbers: `Config.Hurt`.
+- **Survivors:** walk 10, sprint 18 for 7 seconds. A fresh sprint beats every monster, a walk beats none. Items are carried one at a time.
+- **Two hits:** the first hurts. The survivor gets 7 extra speed for 1.5 seconds and then breathes loudly, and the monster can't hit again for 3 seconds. The second hit starts the kill. Numbers: `Config.Hurt`.
 - **Kill:** range 8, takes 2 seconds, and a teammate's stun in that time saves the victim.
 - **Stun:** a flare, range 26, lasts 4.5 seconds, then 7 seconds of immunity. About 0.9 flares per survivor, at least 3.
 - **Bots** fill empty places in Studio only. They use the same task list as players.
@@ -96,9 +96,9 @@ Numbers and texts live in `ReplicatedStorage.Shared.Config`. Change them there, 
 ### The four cases
 | Cryptid | Speed | Ability | Sense | Objectives |
 |---|---|---|---|---|
-| Chupacabra | 18 | Pounce: leaps forward (12 s) | Drains goats to run faster, and everyone hears it | Mend the windmill, pen the goats, ring the bell until sunrise |
-| Mothman | 17.5 | Glide: rises over walls (16 s) | Sees every flashlight, however far | Fit fuses, reconnect relay boxes and broadcast the warning, close both bridge barriers within 15 s of each other |
-| Bigfoot | 17.5 | Ground slam: slows everyone near (20 s) | Hears anyone who runs, and any engine | Fuel the loader, fix the radio mast and call for help, keep the loader running until the road is clear |
+| Chupacabra | 17.5 | Pounce: leaps forward (12 s) | Drains goats to run faster, and everyone hears it | Mend the windmill, pen the goats, ring the bell until sunrise |
+| Mothman | 17 | Glide: rises over walls (16 s) | Sees every flashlight, however far | Fit fuses, reconnect relay boxes and broadcast the warning, close both bridge barriers within 15 s of each other |
+| Bigfoot | 17 | Ground slam: slows everyone near (20 s) | Hears anyone who runs, and any engine | Fuel the loader, fix the radio mast and call for help, keep the loader running until the road is clear |
 | Yeti | 17 | Whiteout: blinds the climbers (32 s) | Follows fresh footprints | Feed the fires, build the beacon, hold the light. Away from a fire you slowly freeze. |
 
 ### The roll

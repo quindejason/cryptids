@@ -66,13 +66,25 @@ local function walk(actor, goal, close, keep)
 	else
 		table.insert(points, { Position = goal, Action = Enum.PathWaypointAction.Walk })
 	end
+	-- It may have kept running while the way was worked out, so start from the point after the nearest one.
+	local first = 1
+	for i, w in points do
+		if distance(w.Position, actor.root.Position) < distance(points[first].Position, actor.root.Position) then
+			first = i
+		end
+	end
+	if first > 1 and first < #points then
+		first += 1
+	end
 	local stuck, last = 0, actor.root.Position
-	for _, w in points do
+	for i = first, #points do
+		local w = points[i]
 		if w.Action == Enum.PathWaypointAction.Jump then
 			actor.hum.Jump = true
 		end
 		local deadline = os.clock() + 2.5
-		while distance(actor.root.Position, w.Position) > 2.5 do
+		-- The faster it goes, the earlier it heads for the next point, or it would stop dead at each one.
+		while distance(actor.root.Position, w.Position) > math.clamp(actor.hum.WalkSpeed * 0.22, 2.5, 6) do
 			if not actor.alive or not keep() then
 				return false
 			end
@@ -108,6 +120,7 @@ end
 
 function Bots.survivor(actor, kit)
 	local points = kit.points.Items:GetChildren()
+	local blocked = {} -- a spot it could not get to while running away, and until when to leave it out
 	local function danger()
 		local c = Actors.cryptid()
 		if not (c and Combat.live) or os.clock() < c.stunnedUntil then
@@ -126,21 +139,34 @@ function Bots.survivor(actor, kit)
 			face(actor, c.root.Position)
 			Combat.stun(actor)
 		elseif c and not c.killing then
-			-- Run to whichever spot is furthest from it.
+			-- Run at once, straight away from it, and then to whichever spot is furthest from it. Never past it.
+			local here = actor.root.Position
+			local away = flat(here - c.root.Position)
+			away = away.Magnitude > 0.1 and away.Unit or Vector3.zAxis
+			actor.sprintHeld = true
+			actor.hum:MoveTo(here + away * 30)
 			local best, score
 			for _, p in points do
-				local s = distance(p.Position, c.root.Position) - 0.5 * distance(p.Position, actor.root.Position)
+				local way = flat(p.Position - here)
+				local s = distance(p.Position, c.root.Position) - 0.5 * way.Magnitude
+				if way.Magnitude < 25 or way.Unit:Dot(away) < -0.2 or os.clock() < (blocked[p] or 0) then
+					s -= 200
+				end
 				if not best or s > score then
 					best, score = p, s
 				end
 			end
-			actor.sprintHeld = true
 			local untilTime = os.clock() + 4
-			walk(actor, best.Position, 6, function()
-				return os.clock() < untilTime and not actor.beingKilled and not (actor.flares > 0 and (danger()))
+			local arrived = walk(actor, best.Position, 6, function()
+				actor.sprintHeld = true
+				local near, gap = danger()
+				return os.clock() < untilTime and not actor.beingKilled and not (actor.flares > 0 and near and gap < 16)
 			end)
-			actor.sprintHeld = false
+			if not arrived and os.clock() < untilTime then
+				blocked[best] = os.clock() + 8
+			end
 		else
+			actor.sprintHeld = false
 			local options = kit:options(actor)
 			if #options == 0 then
 				if actor.carrying then

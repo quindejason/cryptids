@@ -1,6 +1,6 @@
 # Current state
 
-**As of 2026-12-24 18:48 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
+**As of 2026-12-24 19:36 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
 
 ## Read this first
 - **The work is split (quindejason, 24 Dec 2026: "Yes, split it").** Brady's side: maps, creatures, animations, opening films, the roll, look and light. quindejason's side: rounds, objectives, hunting, abilities, bots, controls, and making it run well.
@@ -66,7 +66,7 @@
 ## Known problems
 - The old `Cutscene` camera points are still in the maps and their builders. Nothing uses them any more.
 - Building doors don't open. The creaks are ambience only.
-- A bot cryptid kills most bots within about 80 seconds. Bots play badly, so this says little about the balance yet.
+- **The bot monster knows where everybody is within 95 studs, through walls, and never loses a chase.** So bots still die in nearly every long round. That says little about people. Next step: let it lose sight of them.
 - **Solved: white skins.** Bigfoot, Mothman and some props were plain white in a Studio window that had been open for about 11 hours. All 14 pieces tested came up painted in a freshly started Studio. Nobody has looked at them on another device yet.
 
 ## Things only quindejason can do
