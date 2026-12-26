@@ -540,19 +540,19 @@ def frond(s, base, a, long, rise, strip, pairs=15, wide=.62, seed=0):
     s._one(work)
 
 
-def fern(s, at, n, long, seed=0, dead=.12, rise=.85):
+def fern(s, at, n, long, seed=0, dead=.12, rise=.85, pairs=15):
     r = R(seed)
     for i in range(n):
         a = 2 * math.pi * i / n + r.uniform(-.25, .25)
         old = r.random() < dead
         inner = i % 3 == 0
-        frond(s, at, a, long * r.uniform(.8, 1.15) * (.8 if inner else 1), (rise + .35 if inner else rise) * r.uniform(.85, 1.15) * (.35 if old else 1), BROWN if old else (FERN if r.random() < .7 else FERN2), seed=seed * 31 + i, wide=.17 * long)
+        frond(s, at, a, long * r.uniform(.8, 1.15) * (.8 if inner else 1), (rise + .35 if inner else rise) * r.uniform(.85, 1.15) * (.35 if old else 1), BROWN if old else (FERN if r.random() < .7 else FERN2), seed=seed * 31 + i, wide=.17 * long, pairs=pairs)
 
 
 @prop
 def Fern1():                                 # a big sword fern, 8 across, 3.6 high
     s = shp("Fern1", None, 9)
-    fern(s, (0, 0, -.1), 15, 4.3, 1)
+    fern(s, (0, 0, -.1), 14, 4.3, 1, pairs=12)
     return [s]
 
 
@@ -567,7 +567,7 @@ def Fern2():
 def FernBank():                              # five together, 13 wide
     s = shp("FernBank", None, 9)
     for i, (x, y, q) in enumerate(((-4.2, .4, 3.6), (.2, 1.0, 4.2), (4.3, -.2, 3.4), (-1.8, -2.2, 2.7), (2.4, -2.4, 2.9))):
-        fern(s, (x, y, -.15), 11, q, 20 + i)
+        fern(s, (x, y, -.15), 9, q, 20 + i, pairs=9)
     return [s]
 
 
@@ -662,8 +662,8 @@ def Sapling():                               # a young fir, green to the ground,
     s = shp("Sapling", None, 9)
     r = R(6)
     s.tube([(0, 0, -.5), (.1, 0, 7), (0, .1, 15)], [.3, .18, .03], TWIG, 6, caps=False)
-    for i in range(58):
-        t = (i + .5) / 58
+    for i in range(44):
+        t = (i + .5) / 44
         z = .7 + 13.6 * t
         long = 4.4 * (1 - t) ** .8 + .5
         a = i * 2.4 + r.uniform(-.3, .3)
@@ -829,7 +829,7 @@ def Stones():                                # a handful of them, 7 across
     for i in range(9):
         a, q = r.uniform(0, 6.28), 3 * math.sqrt(r.random())
         w = r.uniform(.6, 1.9)
-        rock(s, (w * 1.3, w, w * .8), i + 40, (q * math.cos(a), q * math.sin(a), w * .16), GREY, cuts=9, n=8, k=11)
+        rock(s, (w * 1.3, w, w * .8), i + 40, (q * math.cos(a), q * math.sin(a), w * .16), GREY, cuts=6, n=5, k=8)
     return [s]
 
 

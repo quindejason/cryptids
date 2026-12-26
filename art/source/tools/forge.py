@@ -238,6 +238,17 @@ def shade(P, N, tree, reach):
     return out[back.reshape(-1)]
 
 
+def rain(P, N, k, tree):
+    """1 where rain falls, 0 under a roof: nothing grows on the floor of a room."""
+    out, seen = np.zeros(len(P)), {}
+    for i in np.nonzero(k > .02)[0]:
+        q = tuple(np.round(P[i] * 1.5).astype(int))
+        if q not in seen:
+            seen[q] = float(tree.ray_cast(Vector(P[i] + N[i] * .1 + np.array([0, 0, .3])), Vector((.05, .03, 1)), 80)[0] is None)
+        out[i] = seen[q]
+    return out
+
+
 TURN = {                                                 # world -> the mesh's own axes, in Blender's x right, y back, z up
     0: np.eye(3),
     # Roblox sees (-x, z, y). Grain along Blender z = Roblox Y: x' = y, y' = -x, z' = z there
@@ -293,6 +304,7 @@ def finish(prop, shapes, ground=True, reach=5.0, moss=0.0, dirt=.6, deep=1.25, l
                 c = c * (1 - k)[:, None] + np.array([.20, .155, .12]) * (.35 + .65 * open_[:, None]) * k[:, None]
             if moss and surface in ("Rough", "Bark", "Stone", "Shake", "Tin"):
                 k = ease(.1, .75, N[:, 2]) * ease(.05, .5, noise(P, 4.2, 12) + .45 * noise(P, 1.3, 13) + moss - .5) * ease(.2, .6, open_)
+                k = k * rain(P, N, k, tree)
                 c = c * (1 - .85 * k)[:, None] + np.array([.33, .42, .20]) * (.85 * k)[:, None]
             c = np.clip(c, 0, 1)
             Q = P @ TURN[axis].T

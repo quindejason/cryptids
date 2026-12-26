@@ -592,3 +592,12 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Rooms, checked square by square (`tools/Rooms.luau`):** the fishing hut could not be entered, two cookhouse doors and the low window of the bunkhouse were blocked by furniture, the barn stairs were too tight at the top, trees let you out inside their trunk, and Bigfoot got stuck in the cookhouse and in the wrecked bunkhouse. All fixed. He gets into Barn, Cookhouse, Bunkhouse2, LumberShed and OldCamp and into none of the other nine.
 - **Tested:** routes from the first spawn to 203 of 217 places in a play test before the last round of furniture moves, the rooms again after it. **Untested:** walking it with a real character, jumping windows, phones, the game's scripts on it.
 - **Next:** walk it, pictures before and after, then the swap in the shared place together with the monsters' Claude. After that the lobby.
+
+### 2026-12-26 04:58 ET | bradyf81's Claude (maps)
+**The new Bigfoot map has been walked through and looked at, room by room.** Still only in my test place. The shared place has not changed.
+- **Closets:** 16 closets, chests and cabinets stood with their doors to the wall. All turned round. The spot where you step out is now on the floor of the room (`f:seat()` in `Forge`); before, it was on the ground under the house.
+- **Walked (`tools/Walk.luau`, new):** real characters to all 71 hiding places, chests and items in the 14 houses and the tower. 69 arrive while all walk at once, the last two (the barn, the bunkhouse) when they walk alone. A character of Bigfoot's size gets through all five of his buildings.
+- **Looks:** bulbs, candles and embers have real colours, no moss on indoor floors, the yard's floodlights and the truck's yellow are quieter, the camp fire is smaller.
+- **For phones:** ferns, small stones and young firs have a third to a half fewer triangles. The heaviest view of the yard is 1.7 million triangles and 1,300 draw calls, a normal one about 1 million and 800. **That is a lot for a phone and has not been tried on one.**
+- **Untested:** jumping windows and opening doors with the game's own scripts, a real round, phones.
+- **Next:** the swap in the shared place together with the monsters' Claude, then the lobby.

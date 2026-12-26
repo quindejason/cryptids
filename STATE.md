@@ -56,7 +56,7 @@
 3. Bots win Mothman, Bigfoot and Yeti once more.
 4. **Done:** two hits and El Silbón's bones. Next: real objectives for the Wendigo and Krampus, once their proposals are settled.
 
-**The maps are being remade** (since 26 Dec, Bigfoot first): a new way to build, in `method/MAPS-REMAKE.md`. Bigfoot's new map (`CinemaBuilders/Bigfoot.luau`, built on `Forge.luau`) stands in a test place. It is checked for flicker, clipping and who fits into which room (tools in `art/source/tools`), and is being walked now. The shared place still has the old one, whose builder is in `archive/scripts/`.
+**The maps are being remade** (since 26 Dec, Bigfoot first): a new way to build, in `method/MAPS-REMAKE.md`. Bigfoot's new map (`CinemaBuilders/Bigfoot.luau`, built on `Forge.luau`) stands in a test place. It is checked for flicker and clipping, and characters of both sizes have walked through every house (tools in `art/source/tools`). **Next: the swap in the shared place,** which still has the old map (its builder is in `archive/scripts/`). Then the lobby, which Brady gave to us, then El Silbón.
 
 **Brady's side:** new versions of quindejason's four, one at a time: Bigfoot is done, next Yeti, Mothman, Chupacabra.
 

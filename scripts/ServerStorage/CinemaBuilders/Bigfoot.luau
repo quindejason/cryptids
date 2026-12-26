@@ -479,6 +479,11 @@ return function(centre, id)
 			end
 		end
 		truck:SetAttribute("Fits", meshes)
+		for _, p in truck:GetDescendants() do -- its yellow is a little quieter, or it burns out between two floodlights
+			if p:IsA("MeshPart") then
+				p.Color = Color3.new(p.Color.R * 0.77, p.Color.G * 0.75, p.Color.B * 0.77)
+			end
+		end
 		spot("HoodSpot", 0, 6.4, -6.4)
 		spot("StartSpot", -3, 5.4, -1.4)
 		spot("TailSpot", 0, 4, 12.8)
@@ -513,7 +518,7 @@ return function(centre, id)
 					f:lay("YardLamp", cf)
 					b:bit(V3(0.1, 2.1, 2.1), cf * CF(0, 0, -0.76) * deg(0, 90), rgb(255, 214, 150), M.Neon, { Name = "Lens", Shape = Enum.PartType.Cylinder, CastShadow = false })
 				end)
-				K.put("SpotLight", { Face = Enum.NormalId.Front, Color = rgb(255, 226, 184), Range = 60, Brightness = 1.1, Angle = 50, Shadows = x < 0 }, p)
+				K.put("SpotLight", { Face = Enum.NormalId.Front, Color = rgb(255, 214, 170), Range = 60, Brightness = 0.75, Angle = 50, Shadows = x < 0 }, p)
 			end
 		end
 	end)
@@ -663,11 +668,12 @@ return function(centre, id)
 		local cf = b:cf(TOWER[1], TOWER[3] - 0.6, TOWER[2], 0)
 		at.Tower = cf
 		f:raise("Lookout", cf, { range = 30, bright = 1.3 })
-		b:clear(TOWER[1], TOWER[2], 17)
+		b:clear(TOWER[1], TOWER[2], 22)
+		b.into:SetAttribute("At", cf)
 		f:lamp(cf * CF(0, 58, 0), 40, 1.4, { size = 1.6, shadows = false })
 		f:hide("Tower", cf * CF(-3.4, 44.5, 9.6), V3(6, 3.2, 3), 7)
 		f:raise("Chest", cf * CF(4.4, 44.45, -5.2) * deg(0, 180))
-		f:raise("Cabinet", cf * CF(5.6, 44.45, 3) * deg(0, -90))
+		f:raise("Cabinet", cf * CF(5.6, 44.45, 3) * deg(0, 90))
 		table.insert(f.items, (cf * CF(-9.6, 44.6, 9)).Position)
 		lure("Alarm", cf * CF(-10, 47.6, -11.4), V3(2, 2, 2))
 		for _, p in { { "Boulder3", 170, -170, 60, 9 }, { "Boulder1", 213, -135.4, 10, 7 }, { "WoodPile", 175.4, -134.6, 30, 6 }, { "Crate", 196, -146, 12, 3 }, { "Drum", 184, -146, 30, 3 }, { "Fence", 208, -158.8, 96, 6 }, { "Fence", 209, -146, 88, 6 } } do
@@ -1269,6 +1275,7 @@ return function(centre, id)
 	for name, n in f.missing do
 		table.insert(missing, name .. " x" .. n)
 	end
+	f:seat()
 	f:diary()
 	return b:finish() .. (" Missing models: %s. Hides %d, boxes %d, items %d, flares %d, trees %d, runs %d, topples %d, plants %d, lures %d"):format(
 		table.concat(missing, ", "), b.hides or 0, f.boxes, #b.points.Items:GetChildren(), #flares, #trunks, loops, topples, grown, lures)

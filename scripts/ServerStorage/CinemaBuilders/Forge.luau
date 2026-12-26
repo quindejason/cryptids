@@ -114,6 +114,9 @@ function F.sort(model, pack)
 			local skin = Instance.new("SurfaceAppearance")
 			skin.ColorMap, skin.NormalMap, skin.RoughnessMap = "rbxassetid://" .. LEAF[1], "rbxassetid://" .. LEAF[2], "rbxassetid://" .. LEAF[3]
 			skin.AlphaMode = Enum.AlphaMode.Transparency
+			if prop == "Chart" then
+				skin.Color = Color3.new(0.42, 0.4, 0.36) -- old paper: under a lamp the white sheet was the brightest thing in the room
+			end
 			skin.Parent = p
 			p.Material, p.DoubleSided = M.Plastic, true
 		else
@@ -141,7 +144,7 @@ function F.sort(model, pack)
 end
 
 ---------------------------------------------------------------- on a map
-local WARM, GOLD, EMBER, CORE = rgb(255, 190, 128), rgb(255, 128, 48), rgb(255, 104, 36), rgb(46, 35, 28) -- the night look turns neon yellow, so bulbs are made redder than they should look
+local WARM, GOLD, EMBER, CORE = rgb(255, 190, 128), rgb(255, 110, 80), rgb(206, 66, 34), rgb(46, 35, 28) -- the night look turns neon yellow, so bulbs are made redder than they should look
 F.Dark = 1 -- all lamps are multiplied by this
 
 function F.on(b, packs, notes)
@@ -265,7 +268,9 @@ local function emitter(p, props)
 	return e
 end
 function F:flame(cf, size, range, bright, o) -- a small flame: candle, lantern
-	local p = self.b:bit(V3(0.12, 0.3, 0.12) * size, cf, rgb(255, 128, 48), M.Neon, { Name = "Flame", CastShadow = false })
+	local p = self.b:bit(V3(0.17, 0.46, 0.17) * size, cf * CF(0, 0.06 * size, 0), rgb(255, 94, 60), M.Neon, { Name = "Flame", CastShadow = false })
+	local drop = Instance.new("SpecialMesh") -- a drop of light, not a box
+	drop.MeshType, drop.Parent = Enum.MeshType.Sphere, p
 	local light = Instance.new("PointLight")
 	light.Color, light.Range, light.Brightness, light.Shadows = rgb(255, 152, 76), range, bright * F.Dark, (o and o.shadows) == true
 	light.Parent = p
@@ -274,7 +279,7 @@ end
 function F:fire(cf, size, range, bright) -- a real fire. size = how wide
 	local p = self.b:bit(V3(size, 0.3, size), cf, EMBER, M.Neon, { Name = "Flame", Transparency = 1, CastShadow = false })
 	local light = Instance.new("PointLight")
-	light.Color, light.Range, light.Brightness, light.Shadows = rgb(255, 128, 56), range, bright * F.Dark, true
+	light.Color, light.Range, light.Brightness, light.Shadows = rgb(255, 152, 88), range, bright * F.Dark, true
 	light.Parent = p
 	p:SetAttribute("Flicker", true)
 	for _, e in { { 10, 1.5, 3.4, 0.8 }, { 7, 0.9, 4.8, 1 } } do
@@ -342,6 +347,20 @@ function F:floorAt(at)
 	probe.FilterDescendantsInstances = { workspace.Terrain, self.b.map }
 	local hit = workspace:Raycast(at + V3(0, 1.5, 0), V3(0, -14, 0), probe)
 	return hit and hit.Position
+end
+-- once everything stands: where you come out of a hide and stand at a box is on the floor of that room, not on the ground under the house
+function F:seat()
+	for _, m in self.marks do
+		local p = m[2]
+		local out = p and typeof(p) == "Instance" and p:GetAttribute("Out")
+		if out then
+			local from = p:GetAttribute("In") or p.CFrame * CF(0, -p.Size.Y / 2, 0)
+			local floor = self:floorAt(V3(out.X, from.Y + (m[1] == "box" and 0.5 or 1), out.Z))
+			if floor then
+				p:SetAttribute("Out", CF(floor) * out.Rotation)
+			end
+		end
+	end
 end
 -- Props.Box<n>: something to search. Out = where you stand while you do
 function F:box(kind, cf, size, out)
@@ -433,7 +452,7 @@ function F:raise(name, cf, o)
 				elseif tag == "embers" then
 					self:fire(at, 0.5, 15, 0.8)
 				else
-					self:fire(at, tag == "camp" and 1.4 or 0.8, tag == "camp" and 40 or 26, tag == "camp" and 2.2 or 1.4)
+					self:fire(at, tag == "camp" and 1.4 or 0.8, tag == "camp" and 34 or 26, tag == "camp" and 1.6 or 1.4)
 				end
 			end
 		elseif kind == "smoke" then

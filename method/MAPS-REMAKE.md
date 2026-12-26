@@ -1,7 +1,7 @@
 # Remaking the maps: what we aim for and how they are built
 
 Brady, 26 Dec 2026: *"Most maps look kinda bad and are kinda broken in some places, do a map redesign and make it high ass quality."*
-Order: Bigfoot first and completely, then El Silbón, Krampus, Wendigo, Yeti, Mothman, Chupacabra. Loch Ness is shelved. The lobby stays as it is.
+Order: Bigfoot first and completely, then El Silbón, Krampus, Wendigo, Yeti, Mothman, Chupacabra. Loch Ness is shelved. **The lobby comes right after Bigfoot:** Brady gave it to us on 26 Dec ("u can take over it").
 
 ## What we take from other games
 Brady named two to look at: **Forsaken** for how a map plays, **Dead by Daylight** for how it looks and flows. We take principles, never layouts, characters or models.
@@ -49,7 +49,10 @@ Programs in `art/source`, run in Blender without a window.
 2. `local f = Forge.on(b, packs, notes)`, then `f:raise("Barn", cf)` for a thing with walls and furniture, `f:lay("Fern1", cf)` for a thing that is only looked at.
 3. **Water:** a ray hits it at the level you write, not 2 studs higher like the ground. It only shows where it is more than a stud deep and where its chunk has at least one cell of pure water (no ground in it). `K:terrain` empties the cells it has to.
 4. **The ground:** `Forge.ground{...}` fills terrain slots 40 and up with our own surfaces. Terrain only takes base materials it knows itself: Pebble and Fabric are refused. Terrain is drawn 2 studs higher than the level you fill.
-5. **Uploads (our models):** Houses 106163456567985, 95382912201732, 72676602132364. Wood 86361648704451. Gear 129632070278572, 74914456894641, 83810424900083. The ids of the surfaces are in `Forge.luau`.
+5. **Uploads (our models):** Houses 129178125780392, 71355149377844, 98261338579239. Wood 132128471796766. Gear 129632070278572, 74914456894641, 83810424900083. The ids of the surfaces are in `Forge.luau`.
+6. **Things with a front** (closets, chests, cabinets, desks) in `fork/houses.py`: at the wall in front of you (-y) turn them 180, at the back wall 0, at the +x wall -90, at the -x wall +90. Blender's x is mirrored in Roblox, so guessing gets it wrong: 16 closets once stood with their doors to the wall. The first check below shows it.
+7. **`f:seat()`** comes last in a map. It puts the spot where people step out of a closet or stand at a chest on the floor of that room. Without it the spot lies on the ground under the house.
+8. **Colours of light:** neon looks yellower than its number under this night. A bulb is rgb(255,110,80), a flame rgb(255,94,60), embers rgb(206,66,34), and the lights in them rgb(255,190,128).
 
 ## Checks, in this order, after every change
 All of them work on a test place with `ForgeKit.Track` set, so the builder writes down where every single model went (`ServerStorage.ForgeLog`).
@@ -58,6 +61,8 @@ All of them work on a test place with `ForgeKit.Track` set, so the builder write
 3. **Things in things, for the whole map:** save the place as .rbxlx, run `tools/boards.py` once (every board of every model as a box), then `tools/clash.py`. It names both things, the depth, the spot and which way to move. MapAudit can't do this for our houses, because a house is one mesh.
 4. **`tools/Rooms.luau`, in Edit, under a second:** pushes a box as big as a person and one as big as the monster through the real collision of every house and draws the floor plan: `.` both get there, `o` only a person, `c` crouched, `x` nobody. It found a hut nobody could enter (its open door blocked the porch) and stoves in front of doors.
 5. **`tools/Routes.luau`, in a play test, 25 s:** Roblox's own route finder from the first spawn to every item, flare and hiding place. Too slow for rooms.
+6. **`tools/Walk.luau`, in a play test, under a minute:** real characters walk through every house, one each, to every hiding place, chest and item. `big = true` sends one of the monster's size through his buildings. Whoever gets stuck tries again on his own; only what stays in the last lines counts.
+7. **Look into every room at night,** with and without a flashlight. That is how the closets, green moss on indoor floors and a burned out truck were found.
 
 ## Where the surfaces come from
 Brady said yes on 26 Dec 2026 to free ones from polyhaven.com and ambientcg.com. All 19 in use are from **Poly Haven, CC0** (free for any use, no credit needed). `tools/photo.py` turns them into ours: grain along one way, their own colour partly taken out so we can dye them.
