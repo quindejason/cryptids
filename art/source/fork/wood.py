@@ -26,7 +26,7 @@ def prop(f):
 
 
 def shp(name, kind=None, long=None, along=None, leaf=False):
-    s = shape.Shape(name + ("_Leaf" if leaf else "_Solid"))
+    s = shape.Shape(name + ("_" + (leaf if isinstance(leaf, str) else "Leaf") if leaf else "_Solid"))
     s.kind, s.along = kind, along
     s.long = long or forge.LONG
     return s

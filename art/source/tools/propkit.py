@@ -138,7 +138,7 @@ def picture(name, kind, one):
         t.links.new(pic("metal").outputs["Color"], b.inputs["Metallic"])
     else:
         t.links.new(c.outputs["Alpha"], b.inputs["Alpha"])
-    m.use_backface_culling = kind == "solid"
+    m.use_backface_culling = kind != "leaf"
     return m
 
 

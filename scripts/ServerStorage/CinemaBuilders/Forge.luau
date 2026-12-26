@@ -54,6 +54,7 @@ F.Surfaces = {
 }
 local TINT = { Rough = rgb(190, 214, 236), Walnut = rgb(236, 214, 184) } -- the photographs are redder than these woods should be
 local LEAF = { 135413941400217, 125330660298065, 91858540712518 } -- the sprays of the redwoods
+local RIME = { 122243313863921, 118807723484392, 114497520987534 } -- the snow on them (art/source/tirol/rime.py)
 local PREFIX = "Fork" -- the variants were made for Widow Fork first; every map uses them
 
 function F.surfaces()
@@ -130,16 +131,17 @@ function F.sort(model, pack)
 		p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.Massless = true, foot ~= nil, false, foot ~= nil, true
 		p.CollisionFidelity = foot and Enum.CollisionFidelity.PreciseConvexDecomposition or Enum.CollisionFidelity.Box
 		p.Color = Color3.new(1, 1, 1)
-		if surface == "Leaf" then
+		if surface == "Leaf" or surface == "Rime" then
 			local skin = Instance.new("SurfaceAppearance")
-			local pic = F.Pictures[prop] or F.Pictures[pack] or LEAF
+			local pic = surface == "Rime" and RIME or F.Pictures[prop] or F.Pictures[pack] or LEAF
 			skin.ColorMap, skin.NormalMap, skin.RoughnessMap = "rbxassetid://" .. pic[1], "rbxassetid://" .. pic[2], "rbxassetid://" .. pic[3]
 			skin.AlphaMode = Enum.AlphaMode.Transparency
 			if prop == "Chart" then
 				skin.Color = Color3.new(0.42, 0.4, 0.36) -- old paper: under a lamp the white sheet was the brightest thing in the room
 			end
 			skin.Parent = p
-			p.Material, p.DoubleSided = M.Plastic, true
+			p.Material, p.DoubleSided = M.Plastic, surface == "Leaf" -- snow is seen from above only
+			p.CastShadow = surface == "Leaf"
 		else
 			F.wear(p, surface)
 			if surface == "Glow" then -- it shines by itself, in the colours of the model

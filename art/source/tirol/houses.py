@@ -17,7 +17,7 @@ DW, DH = 5.4, 7.5                  # a door for people (4.5 was too narrow for r
 FLOOR = dict(Cabin=1.0, CabinB=1.0, Painted=.9, Farm=.9, Bakery=.8, Workshop=.5, Inn=.7, HayBarn=.1, Church=.6)
 FRONT = [("CornerBench", 9.1, -10.1, 0, 180), ("StubeTable", 4.3, -6.0, 0, 0), ("HeartChair", .1, -5.8, 0, 90), ("Stove", 6.9, -.6, 0, 0), ("PaintChest", -7.8, -7.5, 0, 90), ("CuckooClock", -2.7, 1.28, 5.4, 0)]
 ROOMS = {
-    "Cabin": FRONT + [("PaintWardrobe", -7.4, 5.0, 0, 90), ("KitchenRange", 7.7, 7.2, 0, -90), ("Dresser", -3.62, 2.95, 0, 180), ("TableSmall", 1.4, 8.3, 0, 0)],
+    "Cabin": FRONT + [("PaintWardrobe", -7.4, 5.1, 0, 90), ("KitchenRange", 7.7, 7.2, 0, -90), ("Dresser", -3.62, 2.95, 0, 180), ("TableSmall", 1.4, 8.3, 0, 0)],
     "CabinB": [(n, -x, y, z, 90 if n == "CornerBench" else -a) for n, x, y, z, a in FRONT] + [("PaintWardrobe", 7.4, 4.7, 0, -90), ("FarmBed", -4.75, 7.4, 0, 90), ("=hide:Bed", -4.75, 7.4, .02, 0, (7, 3.8, 1.6)), ("Stool", -.2, 9.6, 0, 10), ("BirchRod", 8.6, 8.9, 0, -90)],
     "Painted": [("CornerBench", -11.5, 1.8, 0, 0), ("StubeTable", -6.7, -2.2, 0, 0), ("HeartChair", -6.5, -6.2, 0, 176), ("TileStove", 8.0, -.75, 0, 0), ("PaintWardrobe", 8.45, -11.25, 0, 180), ("PaintChest", 3.7, -11.7, 0, 180),
                 ("MaskStand3|empty", -9.4, -11.0, 0, 150), ("CuckooClock", -11.5, -1.5, 5.8, 90),
