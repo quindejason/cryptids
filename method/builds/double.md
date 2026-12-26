@@ -52,3 +52,16 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Take 3:** the mirror stands at (-14, 100) now, because a leaning dead tree stood in the picture on the other side.
 - **Take 4:** the copy holds its lamp far out to the left, or its own body hides it exactly when the words speak of it.
 - **Still open:** the friend's white shirt burns out in take 4, although his lamp is down to 0.05. The tree before the church in take 1 covers a window.
+
+## New mission: blue doors, nests, three roads, 26 Dec 13:45 ET
+The mirrors, their stands and the generators are out of the mission (Brady: too complicated, and nothing may keep everybody in one area). Older sections above that speak of them are history.
+- **Kits:** `HollowHouses` 85267913024420 (plain doors), `BluePaint` 114329538312408 (can, brush, strokes, nest). Source `art/source/fair/hollow.py` and `paint.py`. `CinemaBuilders/PaintKit` puts the can and the brush into the WorkKit.
+- **Doors:** the builder makes `Door1..11` with `House`, `Keep` and `KeepSize`. The blue lies 0.16 in front of the trim (`SKIN`), or it can't be seen on walls with a core. Barn, stock barn and tipple have no walls to measure: their sizes are written down (`THIN`).
+- **Nests:** `Nest1..10`, `NestAt1..10` (the prompt), `NestFire1..10` (`Forge:fire`, off until it burns). The scenario takes away the ones this round doesn't use.
+- **`Client/Work`:** a stroke stage can have `lit = true`: the flame burns already when the stage begins and moves with the tool.
+- **`Game/Disguise`:** `c.burnt` = seconds that every later disguise is shorter, never under `LEAST` = 12.
+- **Seen working in the test copy, one person with bots:** painting (5.7 s), a blue door stops it, clawing the paint off, painted while it is inside; six doors in 153 s with four bots; burning a nest by hand (2.6 s played by a program with two holds, it has three now); a nest burned while it was disguised: it turned back at once and was seen by everybody; after four nests a face lasted 16 s instead of 40; roads open, results, survivors won, twice.
+- **Learned:** a hat that lies flat in the hair looked like an egg. It leans on the rim now.
+- **Error that isn't ours:** `Client/Motion:84 attempt to index nil with 'Attachment0'`, once at the start of a round, when the monster's body hasn't fully arrived. It tries again and works.
+- **Not tested:** two real clients, the third hold of the match by hand, touch and gamepad for both jobs, painting at 844x390, the film in motion, map tools (Routes, MapAudit, clipping) after the last changes, memory with ten people, a monster that really hunts during both jobs.
+- **Not built:** silence in voice chat, new voice lines, narrator, an icon of its own.
