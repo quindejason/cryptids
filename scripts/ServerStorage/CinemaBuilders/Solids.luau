@@ -15,6 +15,7 @@ local SOFT = {
 	"Thicket", "Zinc", "Thatch", "Lantern", "Mitten", "Scarf", "Boots", "Heron", "Sweets", "Garland", "Cuatro", "Costume", "Deck",
 	"Hide", "Door", "Lid", "Plates", "Suitcase", "Plunger", "Handle", "Hood", "Steamer", "Launch", "GangPlank", "Slide", "Rockfall", "DrillHole", "Parcel",
 	"OilCan", "CapstanBars", "Saw$", "Tunnel%d", "Spilled", "Lost", "Doorstep", "Grave$", "body",
+	"Sorrel", "Brush", "Sapling", "Bough", "Sticks", "Stones$", "Peg", "Candle", "Coat", "HangLamp", "Lamp$", "Triangle", "SnowShoes", "NetRack", "Chart", "Cast$", "Sacks",
 }
 local HEIGHTS = { 1.3, 2.3, 3.4, 4.6 } -- studs above the floor
 local SHELL = 12 -- wider than this both ways: a house or a hall. Its walls and doorways are built from parts, and one shape for all of it would close the doors

@@ -5,7 +5,7 @@
      local f = Forge.on(b, { "Pine" }, { Notes1, Notes2 })     b = a MapKit builder
        f:lay(name, cf, s, o)     only the model.  s = size (number or Vector3).  o = { shadow, tint, solid }
        f:raise(name, cf, o)      the model with all that goes with it: solid walls and floors, glass, lamps, signs, furniture, places to hide.
-                                 o = { s, lit = false for a dark house, soft = nothing to bump into, text = { words for its arrows } }. Returns the marks it doesn't know what to do with.
+                                 o = { s, lit = false for a dark house, bulb and glow = the colours of its lamps, soft = nothing to bump into, text = { words for its arrows } }. Returns the marks it doesn't know what to do with.
      A model's parts are called <Prop>_<Kind><axis><letter>. Kind = its surface; "Foot" before it = people bump into this mesh itself.
      axis = which way its grain runs: the mesh was turned for it, TURN turns it back. ]]
 local V3, CF, rgb = Vector3.new, CFrame.new, Color3.fromRGB
@@ -147,6 +147,7 @@ F.Dark = 1 -- all lamps are multiplied by this
 function F.on(b, packs, notes)
 	local kit = game:GetService("ServerStorage").ForgeKit
 	local self = setmetatable({ b = b, packs = {}, notes = {}, boxes = 0, items = {}, marks = {}, missing = {} }, F)
+	self.units = kit:GetAttribute("Track") and 0 -- for MapAudit: every part gets the number of the thing it belongs to (attribute Unit)
 	for _, name in packs do
 		table.insert(self.packs, kit[name])
 	end
@@ -176,6 +177,11 @@ function F:lay(name, cf, s, o)
 		return out
 	end
 	o = o or {}
+	local unit = self.unit
+	if self.units and not unit then
+		self.units += 1
+		unit = self.units
+	end
 	for _, p in source:GetChildren() do
 		local at = p:GetAttribute("At")
 		local c = p:Clone()
@@ -196,8 +202,9 @@ function F:lay(name, cf, s, o)
 		if o.soft then
 			c.CanCollide, c.CanQuery = false, false
 		end
-		if o.name then
-			c.Name = o.name
+		c.Name = o.name or name -- so that whoever looks at the map later knows what it is
+		if unit then
+			c:SetAttribute("Unit", unit)
 		end
 		c.Parent = o.into or self.b.into
 		table.insert(out, c)
@@ -327,7 +334,14 @@ local SCALE = { small = 0.7 }
 function F:raise(name, cf, o)
 	o = o or {}
 	local b, s = self.b, o.s or 1
+	local unit, before = nil, self.units and #b.into:GetChildren()
+	if self.units then
+		self.units += 1
+		unit = self.units
+	end
+	self.unit = unit
 	self:lay(name, cf, s, o)
+	self.unit = nil
 	local marks, text = {}, 0
 	local hide, box
 	local k = typeof(s) == "Vector3" and s or V3(s, s, s)
@@ -359,12 +373,12 @@ function F:raise(name, cf, o)
 			local flicker = tag:find("flicker") ~= nil
 			if tag:find("hang") then
 				self:lay("HangLamp", at)
-				self:lamp(at * CF(0, -0.5, 0), o.range or 27, (o.bright or 1) * 1.25, { flicker = flicker, off = not lit })
+				self:lamp(at * CF(0, -0.5, 0), o.range or 27, (o.bright or 1) * 1.25, { flicker = flicker, off = not lit, color = o.bulb, light = o.glow })
 			elseif tag == "bulb" then
-				self:lamp(at, o.range or 34, (o.bright or 1) * 1.6, { flicker = flicker, off = not lit })
+				self:lamp(at, o.range or 34, (o.bright or 1) * 1.6, { flicker = flicker, off = not lit, color = o.bulb, light = o.glow })
 			else
 				self:lay("Lamp", at)
-				self:lamp(at * CF(0, -0.35, -1.5), o.range or 26, (o.bright or 1) * 1.3, { flicker = flicker, off = not lit })
+				self:lamp(at * CF(0, -0.35, -1.5), o.range or 26, (o.bright or 1) * 1.3, { flicker = flicker, off = not lit, color = o.bulb, light = o.glow })
 			end
 		elseif kind == "bulb" then
 			self:lamp(at, o.range or 26, (o.bright or 1) * 1.3, { flicker = tag == "flicker", off = not lit })
@@ -450,6 +464,14 @@ function F:raise(name, cf, o)
 				elseif box then
 					self:swing(box, piece, at, deg(0, piece:sub(-1) == "2" and -104 or 104, 0), 0, "Door")
 				end
+			end
+		end
+	end
+	if unit then
+		local list = b.into:GetChildren()
+		for i = before + 1, #list do
+			if not list[i]:GetAttribute("Unit") then
+				list[i]:SetAttribute("Unit", unit)
 			end
 		end
 	end

@@ -711,14 +711,16 @@ def LumberHigh():                            # 16 long, 5 deep, 9.6 high
 @prop
 def WoodPile():                              # split logs, 9 long along x, 2.4 deep, 3.4 high: you jump over it
     h = House("WoodPile", 32); s = h.s; r = h.r
+    cut = dye("Rough", (186, 142, 106), .12)
     for z in range(5):
         for i in range(12 - z % 2):
             x = -4.1 + i * .74 + (z % 2) * .37
-            q, a = r.uniform(.31, .37), r.uniform(0, 360)
-            pts = [(q * math.cos(math.radians(a + t)), q * math.sin(math.radians(a + t))) for t in (0, 40, 80, 120, 200, 280)]
-            y = r.uniform(-.12, .12)
-            c = LOGS if i % 3 else PALE
-            s.tube([(x, -1.15 + y, .36 + z * .62), (x, 1.15 + y, .36 + z * .62)], q, c, 6)
+            q, y, zz = r.uniform(.33, .39), r.uniform(-.14, .14), .36 + z * .62
+            a, b = (x, -1.15 + y, zz), (x + r.uniform(-.05, .05), 1.15 + y, zz)
+            split = i % 3 == 2                   # one in three was split: pale all round
+            s.tube([a, b], q, PALE if split else LOGS, 5 if split else 8, caps=False)
+            for e, w in ((a, -.015), (b, .015)):
+                s.tube([(e[0], e[1] - w, e[2]), (e[0], e[1] + w, e[2])], q, cut, 5 if split else 8)
     for e in (-1, 1):
         s.tube([(e * 4.6, -.6, -1), (e * 4.7, -.6, 3.8)], .2, DARK, 6); s.tube([(e * 4.6, .6, -1), (e * 4.7, .6, 3.8)], .2, DARK, 6)
     h.solid((0, 0, 1.6), (9.2, 2.3, 3.3))

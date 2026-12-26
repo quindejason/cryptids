@@ -85,10 +85,13 @@ end
 
 ---------------------------------------------------------------- ground
 -- height(x, z) -> y, surface(x, z, y) -> material, under = the material deep down or a function(x, z), water = level
+-- b.Slots = true: surface and under give the numbers of terrain slots (Forge.ground) instead of materials. water may be a function(x, z, y) -> level or nil
 -- b.Rows = how many layers of 4 studs it writes, from -16 up: 14 reach 40. b.Skin = how deep the material of the surface goes, 9
 function K:terrain(height, surface, under, water)
 	local H = self.Half
-	water = water and water - 2 -- the engine draws a surface two studs above the level written here (measured)
+	local wet = type(water) == "function" and water
+	water = not wet and water and water - 2 -- the engine draws a surface two studs above the level written here (measured)
+	local air = self.Slots and 0 or M.Air
 	local bottom, rows, cells, STRIP, skinDeep = -16, self.Rows or 14, H / 2, 10, self.Skin or 9
 	Terrain:FillBlock(CF(self.centre + V3(0, 20, 0)), V3(H * 2 + 40, 120, H * 2 + 40), M.Air)
 	task.wait()
@@ -104,19 +107,26 @@ function K:terrain(height, surface, under, water)
 				local z = -H + (k - 0.5) * 4
 				local h = height(x, z)
 				local skin = surface(x, z, h)
+				local level = water
+				if wet then
+					level = wet(x, z, h) -- where the water really is (a ray hits it there). It only shows where it is more than a stud deep
+				end
 				h -= 2
 				local deep = type(under) == "function" and under(x, z) or under
 				for j = 1, rows do
 					local low = bottom + (j - 1) * 4
 					local fill = math.clamp((h - low) / 4, 0, 1)
+					if wet and level and fill < 0.3 and level > low and level <= low + 4 then
+						fill = 0 -- the engine shows no water in a chunk that has no cell of nothing but water
+					end
 					solid[i][j][k] = fill
-					material[i][j][k] = fill == 0 and M.Air or (h - low > skinDeep and deep or skin)
-					liquid[i][j][k] = water and low < water and fill < 1 and math.clamp((water - low) / 4, 0, 1) or 0
+					material[i][j][k] = fill == 0 and air or (h - low > skinDeep and deep or skin)
+					liquid[i][j][k] = level and low < level and fill < 1 and math.clamp((level - low) / 4, 0, 1) or 0
 				end
 			end
 		end
 		local from = self.centre + V3(-H + strip * 4, bottom, -H)
-		Terrain:WriteVoxelChannels(Region3.new(from, from + V3(STRIP * 4, rows * 4, H * 2)), 4, { SolidOccupancy = solid, SolidMaterial = material, LiquidOccupancy = liquid })
+		Terrain:WriteVoxelChannels(Region3.new(from, from + V3(STRIP * 4, rows * 4, H * 2)), 4, { SolidOccupancy = solid, [self.Slots and "SolidMaterialIndex" or "SolidMaterial"] = material, LiquidOccupancy = liquid })
 		task.wait()
 	end
 	task.wait(0.2)

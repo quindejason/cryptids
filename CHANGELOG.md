@@ -575,3 +575,10 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Tested:** all 13 houses go up without a missing piece (16 places to hide, 18 things to search). Looked at by day and by night. **Untested:** walking, jumping through windows, opening doors and lids, phones.
 - **Correction:** my entry above says 07:33 ET. That was 02:33 ET.
 - **Next:** the new map itself: ground, forest, landing, tower.
+
+### 2026-12-26 03:32 ET | bradyf81's Claude (maps)
+**The new Bigfoot map is laid out and stands in my test place.** The shared place still has the old map, so `CinemaBuilders/Bigfoot.luau` here is newer than the one in Studio until the swap. The builder of the old map is in `archive/scripts/Bigfoot-first-map.luau`.
+- **`CinemaBuilders/Bigfoot.luau` (new, on Forge):** 13 buildings (he gets into 5, the others are for people only), 48 places to hide, 20 things to search, 77 spots for items, 14 trees to push over, 64 groups of rocks, logs and fences to run round, 3 log jams with winches, signposts at the forks, 217 big trees, a creek that runs all the way down.
+- **`MapKit`:** a map can use its own ground surfaces (`b.Slots`), and water can follow a sloping creek. The engine shows no water in a chunk that has no cell of nothing but water: the kit takes care of it.
+- **`Solids`:** more names that nobody bumps into.
+- **Tested:** builds in 15 seconds without a missing model, 8,300 parts, looked at by day and night from about 20 places. **Untested:** clipping, walking, jumping windows, phones, the game's scripts on it.

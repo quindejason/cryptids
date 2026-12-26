@@ -308,7 +308,7 @@ def Hollow():                                # fire has eaten a room into its fo
             continue
         h.note("solid", d * 6.9 + V(0, 0, 6), (4.0, 2.4, 14), Z(math.degrees(a)))
     h.note("solid", (0, -6.4, 14), (6, 4, 8))
-    h.mark("hide:Tree", (0, 1.2, 0), 0, (4, 6, 3))
+    h.mark("hide:Tree", (0, 1.2, 0), 0, (4, 3.4, 6))
     return [f, s, l]
 
 
@@ -455,7 +455,7 @@ def HollowLog():                             # 30 long along x, 11 through: you 
         if math.sin(a) < -.5:
             continue
         h.note("solid", (0, 4.7 * math.cos(a), 3.8 + 4.7 * math.sin(a)), (29.5, 1.1, 4.0), X(math.degrees(a)))
-    h.mark("hide:Log", (0, 0, .2), 90, (4, 4, 6))
+    h.mark("hide:Log", (0, 0, .2), 90, (4, 6, 4.4))
     g = shp(name)
     for x in (-11, -4, 6, 11):
         fern(g, (x, r.uniform(-1, 1), 9.0), 8, 2.0, seed=int(x) + 50)
@@ -653,7 +653,7 @@ def Thicket():                               # over your head, 12 wide and 7 dee
     h = House("Thicket", 1)
     for i, (x, y) in enumerate(((-4.2, -.8), (-3.6, 2), (0, 2.6), (3.6, 2.1), (4.3, -.7), (-1.9, -2.5), (2.1, -2.6))):
         bush(s, (x, y, 0), 6.6, 5.0, 9, 30 + i, per=9, leaf=.72)
-    h.mark("hide:Thicket", (0, 0, 0), 0, (4, 5.4, 2.6))
+    h.mark("hide:Thicket", (0, 0, 0), 0, (4, 2.8, 5.2))
     return [s]
 
 

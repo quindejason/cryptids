@@ -205,7 +205,6 @@ def Cookhouse():
     h.put("Sacks", (13.8, D / 2 - 2.6, F), 0)
     h.put("Crate", (14.4, -D / 2 + 2.4, F), 8)
     h.put("Chest", (5.4, D / 2 - 2.2, F), 0)
-    h.mark("hide:Porch", (14, -D / 2 - 3.8, -.6), 0, (8, 1.4, 4))
     for x, y in ((-15.5, -6.2), (-1.5, 6.4)):
         h.mark("candle", (x + h.r.uniform(-2, 2), y, F + 3.35))
     h.mark("lamp", (-3, -3, 12), 0, tag="hang"); h.mark("lamp", (19, -2, 12), 0, tag="hang")
@@ -636,7 +635,7 @@ def Latrine():
     h.note("roof", (0, 0, 9.2), (W + 1, D + 2, .3), X(-11.3))
     h.s.box((W - .8, 2.4, 1.8), (0, D / 2 - 1.5, 1.2), h.w.inn)
     h.solid((0, D / 2 - 1.5, 1.2), (W - .8, 2.4, 1.8))
-    h.mark("hide:Latrine", (0, -.6, .3), 0, (4, 6, 2.4))
+    h.mark("hide:Latrine", (0, -.4, .3), 0, (4, 3.6, 6.4))
     return h.shapes()
 
 
