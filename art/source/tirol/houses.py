@@ -25,14 +25,14 @@ ROOMS = {
     "Farm": [("CornerBench", -13.0, -15.0, 0, 90), ("StubeTable", -8.1, -10.9, 0, 0), ("HeartChair", -4.0, -10.7, 0, -84), ("PaintChest", -11.7, -5.3, 0, 90), ("KitchenRange", -9.7, -.95, 0, 0), ("TileStove", -.6, -2.05, 0, 0),
              ("PaintWardrobe", 11.3, -2.45, 0, -90), ("FarmBed", 8.6, -12.3, 0, -90), ("CuckooClock", 1.6, .45, 5.6, 0),
              ("Hay", -7.6, 12.5, -.78, 0), ("=hide:Hay", -7.6, 12.3, -.6, 0, (5, 3.6, 3.4)), ("Trough", -8.6, 2.9, -.78, 180), ("Sacks", .8, 2.9, -.78, 180), ("Crate", -2.6, 2.7, -.78, 8)],
-    "Bakery": [("InnCounter", 1.0, -3.9, 0, 0), ("BreadShelf", -7.8, -.5, 0, 0), ("Oven", -8.2, 8.2, 0, 0), ("KneadTrough", -.9, 7.4, 0, 90), ("PaintWardrobe", -1.2, 2.95, 0, 180), ("Sacks", 11.2, 7.0, 0, -90), ("Crate", 10.8, 2.7, 0, 6), ("=lamp|lantern", 1, -7, 10.6, 0), ("=lamp|lantern", -1.4, 5.2, 10.6, 0)],
+    "Bakery": [("InnCounter", 1.0, -3.9, 0, 0), ("BreadShelf", -7.8, -.5, 0, 0), ("Oven", -8.2, 8.2, 0, 0), ("KneadTrough", .6, 10.6, 0, 0), ("PaintWardrobe", -1.2, 2.95, 0, 180), ("Sacks", 11.2, 7.0, 0, -90), ("Crate", 10.8, 2.7, 0, 6), ("=lamp|lantern", 1, -7, 10.6, 0), ("=lamp|lantern", -1.4, 5.2, 10.6, 0)],
     "Workshop": [(n, x, y, 0, a) for n, x, y, a in (("MaskStand", 1.4, -8.0, 4), ("MaskStand2|empty", 4.4, -8.5, -6), ("MaskStand3|empty", 7.4, -8.0, 0), ("MaskStand", 10.4, -8.5, 8), ("MaskStand2|empty", 13.3, -8.0, -4))]
                 + [("CarverBench", -3.2, 9.6, 0, 0), ("WorkBench", 1.2, .6, 0, 0), ("MaskWall", 15.05, -4.2, 3.2, -90), ("PaintWardrobe", -13.35, -6.6, 0, 90), ("PaintChest|hide", 13.7, 8.7, 0, -90), ("Stove", -11.4, 3.4, 0, 0), ("Stool", -2.6, 6.6, 0, 0),
                    ("BirchRod", 4.6, 10.6, 0, 0), ("=lamp|lantern", -7.7, -3.4, 13.4, 0), ("=lamp|lantern", 6.4, -3.4, 13.4, 0)],
     "Inn": [("InnCounter", -1.6, 9.1, 0, 0), ("PlateShelf", -3.2, 13.95, 3.4, 0), ("InnTable", 14.2, -9.5, 0, 90), ("Table", 4.4, -.9, 0, 0), ("Mugs", 4.4, -.9, 3.4, 0), ("HeartChair", 6.2, 1.9, 0, 12), ("HeartChair", 2.6, -3.9, 0, 170), ("Mugs", 14.2, -9.5, 3.0, 40), ("PaintChest", -4.9, -12.7, 0, 180), ("CuckooClock", 8.2, -13.95, 6, 180),
             ("TileStove", 13.0, 1.0, 0, -90), ("PaintWardrobe", 17.3, 11.7, 0, -90), ("MaskStand", -6.3, 4.6, 0, 90), ("=lamp|lantern", 4.4, -.9, 13.2, 0), ("=lamp|lantern", -1.4, 9.4, 13.2, 0), ("=lamp|lantern", 13.2, -9.5, 13.2, 0), ("=lamp|lantern", -13.9, 0, 13.2, 0),
             ("Crate", -17.6, 3.2, -.58, 4), ("Crate", -17.7, 6.2, -.58, -7), ("Crate", -17.6, 4.7, 1.12, 12), ("Sacks", -17.4, 9.6, -.58, 90)],
-    "HayBarn": [("Hay", -5.6, 1.6, 0, 90), ("=hide:Hay", -5.4, 1.6, .2, 90, (5, 3.6, 3.4)), ("WheelBarrow", 6.2, -3.4, 0, 14)],
+    "HayBarn": [("Hay", -5.8, 2.2, 0, 90), ("=hide:Hay", -5.6, 2.2, .2, 90, (5, 3.6, 3.4)), ("WheelBarrow", 6.9, -1.6, 0, 4)],
     "Church": [("Pew", e * 7.2, y, 0, 180) for y in (14.8, 19.2, 23.6, 28.0, 32.4) for e in (-1, 1)]
               + [("Altar", 0, 45.0, .55, 0), ("=hide:Altar", 0, 47.65, .55, -90, (1.5, 5.4, 3.6)), ("Confessional", -10.0, 43.6, .55, 90), ("Crib", 8.4, 46.0, .55, -14), ("Font", 9.6, 10.9, 0, 0), ("PaintChest|hide", -5.6, .6, 0, 90),
                  ("=lamp|lantern", 0, 18.9, 15.6, 0), ("=lamp|lantern", 0, 32.1, 15.6, 0), ("=lamp|lantern", 4.6, 4.6, 12.0, 0)],
@@ -185,9 +185,9 @@ def Farm():
     h.floorboards(-x + .5, x - .5, -y + .5, B - .4, F)
     h.floorboards(-x + .5, x - .5, -y + .5, B - .4, H, strip=h.t.inn)
     h.floorboards(-x + .3, x - .3, B + .5, y - .3, .12)
-    for q in (-6.5, 6.5):                                                      # posts and a beam under the hay loft
-        h.post(q, 9.2, 0, E - .6, .8)
-    h.beam((-x + .4, 9.2, E - .8), (x - .4, 9.2, E - .8), .8)
+    for q in (-2.8, 6.5):                                                      # posts and a beam under the hay loft, behind the way he comes in
+        h.post(q, 12.9, 0, E - .6, .8)
+    h.beam((-x + .4, 12.9, E - .8), (x - .4, 12.9, E - .8), .8)
     h.alp(-x, x, -y, y, E, p, over=3.6, ends=(5.2, 3.0), off=[(1, 7, 5.0, 7.4), (-1, -9, 2.6, 3.4)], seed=4)
     h.balcony((-x + 1, -y - .45), (x - 1, -y - .45), H + .1, deep=3.0, strip=h.t.out)
     h.steps_(-x + 10.6 + DW / 2, -y - .5, F, DW + 2)
@@ -201,7 +201,7 @@ def Bakery():
     h = Alm("Bakery", 305, Lime((224, 206, 172), (150, 108, 82), (84, 58, 44), (206, 190, 160), (160, 128, 98)), Timber((112, 80, 60), shut=(156, 112, 54)))
     W, D, E, F, p = 26, 25, 12.0, .8, 24
     x, y = W / 2, D / 2
-    ground(h, W, D, F, E, [hole(2.5, DW, F, F + DH, "door", leaf=88, lamp=9.6), hole(12.2, 7.6, F + 2.8, F + 7.4, "vault", shut=170)],
+    ground(h, W, D, F, E, [hole(2.5, DW, F, F + DH, "door", leaf=88, left=True, lamp=9.6), hole(12.2, 7.6, F + 2.8, F + 7.4, "vault", shut=170)],
            [hole(4.6, 3.4, F + 3.0, F + 6.8, "window", lit=True), hole(16.4, 4.0, F + 2.7, F + 6.8, "vault")],
            [hole(3.0, DW, F, F + DH, "door", leaf=80), hole(10.6, 3.2, F + 3.2, F + 6.8, "window")],
            [hole(16.6, 3.2, F + 3.2, F + 6.8, "window", lit=True)])
@@ -287,7 +287,7 @@ def HayBarn():
     x, y = W / 2, D / 2
     g = h.gable(W, E, p)
     z = 2.4
-    front, back = hole(W / 2 - 4.3, 8.6, 0, 12.9, "gap"), hole(3.2, 4.6, 0, 4.4, "gap")
+    front, back = hole(W / 2 - 5.1, 10.2, 0, 12.9, "gap"), hole(3.2, 4.6, 0, 4.4, "gap")
     h.beams((-x, -y), (x, -y), 0, z, [dict(front, high=z)]); h.boards((-x, -y), (x, -y), z, E, [dict(front, low=z)], top=g, miss=.05)
     h.beams((x, y), (-x, y), 0, z, [dict(back, high=z)]); h.boards((x, y), (-x, y), z, E, [dict(back, low=z)], top=g, miss=.05)
     h.beams((x, -y), (x, y), 0, z, start=.5); h.boards((x, -y), (x, y), z, E, miss=.06)
@@ -298,7 +298,7 @@ def HayBarn():
     h.beam((-x, 0, E - .3), (x, 0, E - .3), .7)
     h.note("floor", (0, 0, -.5), (W - 1, D - 1, 1.2))
     h.floorboards(-x + .5, x - .5, -y + .2, y - .2, .1)
-    h.note("open:mouth", (0, -y, 0), (8.6, 1.2, 12.9)); h.note("open:gap", (x - 3.2 - 2.3, y, 0), (4.6, 1.2, 4.4))
+    h.note("open:mouth", (0, -y, 0), (10.2, 1.2, 12.9)); h.note("open:gap", (x - 3.2 - 2.3, y, 0), (4.6, 1.2, 4.4))
     h.alp(-x, x, -y, y, E, p, over=2.8, ends=(3.4, 2.4), off=[(1, 3, 3.6, 4.4)], seed=1, purlins=3)
     return h.shapes()
 

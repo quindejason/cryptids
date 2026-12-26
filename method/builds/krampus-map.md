@@ -1,6 +1,6 @@
 # Krampus's village, remade
 - **Made by, and when:** bradyf81's Claude (maps), started 2026-12-26
-- **Status:** all models exported, first draft of the map script (`CinemaBuilders/Krampus`), nothing in Studio. `workspace.Maps.Krampus` is still the old village, made by `archive/scripts/Krampus-first-map.luau`.
+- **Status:** the village stands in a test copy, being walked through and checked. Not in the shared place yet. `workspace.Maps.Krampus` is still the old village, made by `archive/scripts/Krampus-first-map.luau`.
 - **What our users said about it:** Brady, 26 Dec 2026, about all maps: "Most maps look kinda bad and are kinda broken in some places, do a map redesign and make it high ass quality". And: "Ik I give u all these ideas and direction, but u can go ahead na make executive decisions based on ur your extensive research". Earlier wishes, passed on: the woodpile's logs and its lantern cut through each other, the boots look like wood.
 - **What follows is our own design, not Brady's words.**
 
@@ -20,9 +20,9 @@ The four terraces (heights 26, 14, 2, -9), where the houses stand and which way 
 - **Terrain slots 32 to 38** belong to this map (a place has slots up to 63).
 
 ## Who gets in where
-| He gets in (gates 7 x 12.5 or more) | Only people (doors 4.5 x 7.5, windows, gaps) |
+| He gets in (gates 7 x 12.5 or more) | Only people (doors 5.4 x 7.5, windows, gaps) |
 |---|---|
-| Workshop, Inn (coach passage and hall), the barn half of both farms, church, hay barns, main tunnel of the mine, covered bridge | Bakery, all cabins, both painted houses, the living half of the farms, hut, mill, forester's house, side gallery of the mine |
+| Workshop, Inn (coach passage and hall), the barn half of both farms, church, hay barns (gates 10 wide), main tunnel of the mine, covered bridge | Bakery, all cabins, both painted houses, the living half of the farms, hut, mill, forester's house, side gallery of the mine |
 
 Every house has at least two ways out, one of them a window. A house with a sign keeps its front door shut, because the boots stand there. People get in at the back or through a window.
 
@@ -36,6 +36,30 @@ Every house has at least two ways out, one of them a window. A house with a sign
 - `wild.py`: snow cave, uprooted tree, hollow trunk, fishing hut, mine carts, rails, frames.
 - `trees.py`: 21 snowy trees, rocks, drifts, logs (kit `TirolTrees`).
 - **Surfaces** (Poly Haven, CC0): Snow, SnowTrod. Ice is made in `tools/surfaces.py`.
+
+## Building it again
+1. Models: `art/source/tirol/houses.py`, `things.py`, `trees.py` through `tools/forge.py` (six minutes for the houses). Boxes to bump into, lamps, hiding places and furniture are not in the model file but in the notes it writes, `<Kit>Notes.luau`.
+2. In Studio each upload is sorted into `ServerStorage.ForgeKit` with `Forge.sort`, then `require(CinemaBuilders.Krampus)(centre, "Krampus")` builds everything in 8 seconds: about 10,800 objects, 57 hiding places, 21 things to search, 40 items, 14 things to push over, 246 lights.
+
+| Kit | Upload |
+|---|---|
+| TirolHouses, then TirolHousesB (the bakery again) into the same kit | 80515844878044, 98509410147935 |
+| TirolThings, then TirolThingsB, then TirolThingsC (the gates) into the same kit | 126932511729602, 78688983881383, 80672046485616 |
+| TirolTrees | 118043126866067 |
+| Pictures of snow (SurfTirol2) | 135858385888693 |
+
+## The edge of the map
+The three roads out (west behind the bus, east past the mill, north past the pasture) end at a mountain gate that the snow has shut, `art/source/tirol/gates.py`. They are only scenery. For one hour they were ways out with `Exit` and `Bar` parts, then Brady said that this map needs no escape, only an ending (26 Dec 2026).
+
+## Lessons
+- **When a house changes, look at what stands beside it.** Doors that moved by a stud ended behind wood stacks. `tools/Doors.luau` looks at every way in.
+- **A door's leaf needs its place too.** The bakery's wider door swung in front of the counter and shut half the shop off. `left=True` hangs it on the other post.
+- **A door for people has to be 5.4 wide, not 4.5.** As soon as a house stands crooked, routes with a radius of 1.4 no longer went through 4.5. For real avatars it was tight as well.
+- **Walk with characters, not only with boxes.** `tools/Rooms.luau` (a round body pushed through every room) said yes where real walkers got stuck: a trough in front of a wardrobe, a bed 1 stud from a wall. `tools/Walk.luau` finds that.
+- **Two windows one over the other in one wall** made an invisible wall in the door below (church tower, painted houses). `stand()` in `pueblo/clay.py` now cuts such a wall in columns.
+- **Roblox makes a precise shape out of a whole house if you let it,** and that shape can close a door. Houses carry the attribute `Model`, `Solids` leaves the mesh of that name alone.
+- **Snow:** a photo with dark cracks looks like marble under a lamp. The cracks are cut out, the bumps are flatter, lamps are weaker than on dark maps. Banks and drifts along a run belong into the ground, not into models.
+- **A tunnel shows the material of the ground above it** if there are fewer than nine studs of rock between them. The mountain is 55 to 59 high for that reason.
 
 ## Checked
 Pictures of all nine buildings, all props and trees in Blender. **Not checked:** everything else.

@@ -71,10 +71,11 @@ for _n in ("Pew", "Altar", "Grave", "Shrine", "StoneWall", "Fence", "Steps", "La
         print("NOT THERE", _n)
 
 
-import small, stube, wild                          # made new by hand: these win over the old ones
+import small, stube, wild, gates                          # made new by hand: these win over the old ones
 PROPS.update(small.SMALL)
 PROPS.update(stube.STUBE)
 PROPS.update(wild.WILD)
+PROPS.update(gates.GATES)
 YELLOW = forge.dye("Paint", (196, 138, 46), .05)
 for _n in ("Bus", "BusFlap"):                # the post buses are yellow
     def _bus(old=PROPS[_n]):

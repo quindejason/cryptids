@@ -25,7 +25,7 @@ return function(map, o)
 		for _, q in list do
 			if q[1] ~= "SurvivorSpawns 1" and not goes(me, first, q[2] + V3(0, 1.5, 0)) then
 				local near
-				for r = 1, 3 do for a = 0, 315, 45 do near = near or goes(me, first, q[2] + V3(math.cos(math.rad(a)) * r, 1.5, math.sin(math.rad(a)) * r)) and r end end
+				for r = 1, 4.5, 0.5 do for a = 0, 315, 45 do near = near or goes(me, first, q[2] + V3(math.cos(math.rad(a)) * r, 1.5, math.sin(math.rad(a)) * r)) and r end end
 				if not near or near > 1 then bad += 1 say("no way to %s at %.0f, %.1f, %.0f%s", q[1], q[2].X - c.X, q[2].Y, q[2].Z - c.Z, near and " (but " .. near .. " studs beside it)" or "") end
 			end
 		end

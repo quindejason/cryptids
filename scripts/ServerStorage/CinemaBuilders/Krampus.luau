@@ -88,12 +88,32 @@ for _, w in {
 } do
 	table.insert(WAYS, w)
 end
+-- the three roads out of the valley, as far apart as it is wide, and all of them shut by the snow: that is why nobody can leave. The gate's x and z, where its road leads (yaw), the ground
+local GATES = { { -232, 158, 90, LOW - 1 }, { 232, 108, -90, LOW }, { -104, -232, 0, TOP + 3 } }
+for _, w in { { 204, 112, 224, 108, 4 }, { 224, 108, 330, 108, 5.5 }, { -110, -198, -104, -222, 4 }, { -104, -222, -104, -330, 5.5 } } do
+	table.insert(WAYS, w)
+end
+local function leaving(x, z) -- how far beside the road out, and how far behind its gate
+	local side, behind = 1e9, 0
+	for _, e in GATES do
+		local a = math.rad(e[3])
+		local dx, dz = x - e[1], z - e[2]
+		local along, across = -math.sin(a) * dx - math.cos(a) * dz, math.abs(math.cos(a) * dx - math.sin(a) * dz)
+		if along > -12 and across < side then
+			side, behind = across, along
+		end
+	end
+	return side, behind
+end
 -- two flights of steps wherever a way climbs from one terrace to the next: x, z, the ground at the foot
 local STAIRS = { { -60, -86, LANE }, { 40, -86, LANE }, { 60, -33, MID }, { -46, -33, MID }, { 60, 45.5, LOW - 1 }, { -46, 45.5, LOW - 1 } }
 -- x, z, half sizes, height: ground made level for what is not a house
 local PADS = {
 	{ -60, -146, 16, 23, TOP }, { 8, 100, 34, 28, LOW }, { 132, 10, 14, 34, MID }, { WEST[1] - 12, WEST[2], 11, 6, FLOOR - 0.3 }, { EAST[1] + 12, EAST[2], 11, 6, FLOOR - 0.3 }, { SOUTH[1], SOUTH[2] + 9, 6, 9, FLOOR - 0.3 },
 }
+for _, e in GATES do
+	table.insert(PADS, { e[1], e[2], 15, 15, e[4] })
+end
 
 local function way(x, z, first, last) -- how far from the edge of the nearest way: below 0 you stand on it
 	local best = 1e9
@@ -223,7 +243,11 @@ local function height(x, z)
 		y += (runY(t) + wall * ease(4.2, 9.5, d) - y) * ease(20, 10.5, d) * ease(0, 0.03, t + 0.01)
 	end
 	local edge = math.max(math.abs(x), math.abs(z)) + math.noise(x / 24, z / 24, 1) * 9
-	y += 14 * ease(256, 300, edge) * ease(4, 16, K.toLine(x, z, -200, 158, -330, 158))
+	local beside, behind = leaving(x, z)
+	y += 14 * ease(256, 300, edge) * ease(4, 16, beside)
+	if beside < 34 and behind > -4 then -- high banks on both sides, from the gate on
+		y = math.max(y, y + (9 + 1.5 * math.noise(x / 9, z / 9, 31)) * ease(8.2, 13.5, beside) * ease(34, 22, beside) * ease(-3, 3, behind) * ease(300, 262, edge))
+	end
 	local wet = stream(x, z)
 	if wet < 14 then -- frozen, and deep enough to creep along
 		y -= (5.2 - 3.4 * ease(60, 120, z)) * ease(13.5, 5, wet)
@@ -259,6 +283,10 @@ return function(centre, id)
 	b.Half, b.Edge, b.Rows, b.Skin, b.Dry, b.Slots = 320, 252, 19, 5, true, true
 	Forge.surfaces()
 	local G = Forge.ground(GROUND)
+	local function banked(x, z) -- the snow they ploughed up on both sides of a gate
+		local beside, behind = leaving(x, z)
+		return beside < 38 and behind > -8
+	end
 	b:terrain(height, function(x, z, y)
 		local slide = run(x, z)
 		if slide < 4.6 then
@@ -286,12 +314,12 @@ return function(centre, id)
 			return G.Trod
 		end
 		local steep = math.abs(height(x, z + 2) - height(x, z - 2)) + math.abs(height(x + 2, z) - height(x - 2, z))
-		if steep > 5.4 then
+		if steep > 5.4 and not banked(x, z) then
 			return G.Rock
 		end
 		return G.Snow
 	end, function(x, z)
-		return ridge(x, z) > 0 and G.Rock or G.Dirt
+		return ridge(x, z) > 0 and G.Rock or banked(x, z) and G.Snow or G.Dirt
 	end)
 	local Terrain = workspace.Terrain
 	local function carve(p, q, wide, high) -- a tunnel from p to q
@@ -616,7 +644,7 @@ return function(centre, id)
 		stand("Shrine", -30, -104, 160, 0, 3)
 		stand("Shrine", -126, 146, 40, 0, 3)
 		for _, p in {
-			{ 48, -128, 90 }, { 86, -126, -90 }, { -2, 22, 0 }, { -90.6, -4, -90 }, { 111.5, -72, -90 }, { 21, 154, -90 }, { -30, 30, 4 }, { 64, 78, 90 }, { -88, 124, 90 }, { 100, 116, 90 }, { 18, -29, 176 },
+			{ 48, -128, 90 }, { 86, -126, -90 }, { -2, 22, 0 }, { -90.6, -9, -90 }, { 111.5, -82, -90 }, { 21, 154, -90 }, { -30, 30, 4 }, { 64, 78, 90 }, { -88, 124, 90 }, { 100, 110.5, 90 }, { 18, -29, 176 },
 			-- the wood yard: rows as high as he is wide, with gaps to slip through
 			{ 128, -17, 90 }, { 128, 1, 90 }, { 128, 19, 90 }, { 137, -8, 90 }, { 137, 10, 90 }, { 137, 28, 90 }, { 132.5, 37, 2 },
 		} do
@@ -652,7 +680,7 @@ return function(centre, id)
 	b:group("Lamps", function()
 		for _, p in {
 			{ -52, -99, 180 }, { 47, -99, 0 }, { 84, -99, 180 }, { -52, -49, 180 }, { 32, -49, 0 }, { 67, -62.6, 0 }, { 53, -23, 180 }, { -53, -23, 0 }, { -39, 36, 180 }, { 67, 26, 0 }, { 106, -4, 180 }, { 52, 73, 180 }, { -30, 74, 0 }, { 38, 128, 180 }, { -30, 134, 0 },
-			{ -92, -49, 0 }, { 112, 71, 180 }, { -96, 143, 0 }, { 5, -100, 180 }, { 124, -62.8, 0 }, { -84, 92, 0 }, { 20, -8.6, 180 },
+			{ -92, -49, 0 }, { 112, 71, 180 }, { -96, 143, 0 }, { 5, -100, 180 }, { 124, -62.8, 0 }, { -84, 92, 0 }, { 11.5, -9, 180 },
 		} do
 			lamp(p[1], p[2], p[3], nil, { shadows = false })
 		end
@@ -892,9 +920,9 @@ return function(centre, id)
 
 	---------------------------------------------------------------- the last bus of the evening came as far as this. One of its lights still burns
 	b:group("Bus", function()
-		local cf = b:at(-214, 161, -84, -0.7) * deg(0, 0, 2.5)
-		b:clear(-214, 161, 20)
-		b:clear(-202, 172, 14)
+		local cf = b:at(-195, 163, -84, -0.7) * deg(0, 0, 2.5)
+		b:clear(-195, 163, 20)
+		b:clear(-183, 174, 14)
 		local m = f:raise("Bus", cf)
 		for _, x in { -1, 1 } do
 			b:bit(V3(0.08, 3.1, x > 0 and 27 or 29.6), cf * CF(x * 4.2, 7.1, x > 0 and 1.6 or 0), rgb(150, 170, 190), M.Glass, { Transparency = 0.72, CastShadow = false, Name = "Window" })
@@ -920,9 +948,9 @@ return function(centre, id)
 			local q = cf * CF(c[1], 0, c[2])
 			f:lay("PuebloGoods/Trunk", b:at(q.X - b.centre.X, q.Z - b.centre.Z, i * 50, -0.15), 0.8)
 		end
-		drift(-236, 156, 1.1, 1.3)
-		drift(-218, 151, 1.2, 1.1)
-		drift(-196, 168, 0.8, 0.9)
+		drift(-216, 163, 1.1, 1.3)
+		drift(-199, 153, 1.2, 1.1)
+		drift(-177, 170, 0.8, 0.9)
 	end)
 
 	---------------------------------------------------------------- the forester's wood
@@ -969,6 +997,24 @@ return function(centre, id)
 		end
 	end
 	task.wait()
+
+	---------------------------------------------------------------- where the roads leave the valley: a gate, shut, with the snow against it
+	b:group("Gates", function()
+		for _, e in GATES do
+			local gate = b:cf(e[1], e[4] - 0.3, e[2], e[3] + 180)
+			f:raise("PassGate", gate, { words = { "GESPERRT  Closed", "Oswald", rgb(232, 224, 204) }, range = 26, bright = 1 })
+			f:raise("PassLeafL", gate * CF(6.3, 0, 0))
+			f:raise("PassLeafR", gate * CF(-6.3, 0, 0))
+			f:raise("PassDrift", gate)
+			into(b.border, function() -- nobody climbs over it, or round it over the bank
+				for _, v in { { V3(31, 44, 0.6), gate * CF(0, 14, 0.8) }, { V3(0.6, 44, 22), gate * CF(15.4, 14, 11.4) }, { V3(0.6, 44, 22), gate * CF(-15.4, 14, 11.4) } } do
+					local wall = b:part(v[1], v[2], rgb(0, 0, 0), M.SmoothPlastic)
+					wall.Name, wall.Transparency, wall.CastShadow = "Wall", 1, false
+				end
+			end)
+			b:clear(e[1], e[2], 17)
+		end
+	end)
 
 	---------------------------------------------------------------- dead spruces beside the ways: they fall across them
 	local topples = 0
@@ -1107,7 +1153,7 @@ return function(centre, id)
 			local a = i / 210 * math.pi * 2
 			local k = (265 + i % 3 * 14 + b:r(0, 10)) / math.max(math.abs(math.cos(a)), math.abs(math.sin(a)))
 			local x, z = math.clamp(math.cos(a) * k, -306, 306), math.clamp(math.sin(a) * k, -306, 306)
-			if K.toLine(x, z, -190, 158, -330, 158) > 11 and stream(x, z) > 8 then
+			if leaving(x, z) > 11 and stream(x, z) > 8 then
 				breathe()
 				f:lay(b:pick({ "FarSpruce1", "FarSpruce2", "FarSpruce1" }), b:at(x, z, b:r(0, 360), -2), b:r(0.85, 1.25) * (b:y(x, z) > 45 and 0.6 or 1), { soft = true, shadow = false })
 			end
