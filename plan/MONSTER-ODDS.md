@@ -135,4 +135,4 @@ Right after a turn you have 1 ticket while the others have many, so a boost does
 ## Tested and not tested
 - **Tested outside Studio** with the real scripts and a pretend Roblox: the shown chance is the drawn one (400,000 draws), purchases that come twice, on two servers, or while the store is down, crashes, shutdown, leaving at every point, two guaranteed at once, private servers, forbidden countries. The pass owner gets 17.9% of 1,000 whole rounds, everybody else 9.1%. The first version was also broken on purpose in six places: five were noticed, the sixth is covered by a second check.
 - **Checked in Studio, without changing the place:** that the calls exist, and that every text of the first version fits. The simple panel and the sign over the head are newer than that.
-- **Not tested:** the screen in the real game, a real data store, a real purchase, a real phone. The picture `art/ui/odds-preview-phone.png` is a drawing of the layout, not a screenshot.
+- **Not tested:** the screen in the real game, a real data store, a real purchase, a real phone. The picture `art/ui/odds-preview-phone.png` is a drawing over an older screenshot of the lobby.

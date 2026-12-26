@@ -860,3 +860,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **F2 > Results:** who won, how long, caught, got away, length of a chase, blows that hit.
 - **Monster odds:** the simpler panel from the odds thread is in. `Selling` stays false.
 - **Untested:** real people, a real phone, the sums over all servers (only in a published game), a whole bot round with El Silbón's new end.
+
+### 2026-12-26 14:14 ET | bradyf81's Claude (monster odds)
+**The odds panel has no boxes any more.** Ivory serif letters and one thin line, like the screen during a round. Brady: *"they need to be more lowk ... too dam blocky, it doesn't fit into our story at all"*. **Changed:** `Client/Odds`, preview. **Tested** with stand-ins outside Studio: every text and a press. **Untested:** in the game.

@@ -57,6 +57,7 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
 - **First person** (Brady, 23 Dec 2026): "Monster veiew should be first person". **How (Claude's):** each new body comes with arms that look right from its own eyes, and attack and kill moves made for that view. Built for El Silbón, on since 24 Dec 2026: `Cinema/Hands`. The four older bodies keep the camera behind them until their new bodies come.
 
 ## Menus and on-screen text
+- **No boxes in the lobby either** (Brady, 26 Dec 2026), about buttons with outlines and dark fills: "they need to be more lowk rn the fucking UI element is js too dam much and too dam blocky, it doesn't fit into our story at all". **How:** `View.say` (18, price paler) and `View.tag` (14, transparency 0.22) straight on the picture, one ivory line of 1 pixel at the edge, brighter under the mouse. Example: `Client/Odds`.
 - **Studio quality** (quindejason, 23 Dec 2026): "polish the uI". **How (Claude's default, not confirmed):** an old case file. Typewriter letters (Special Elite), aged paper, red ink stamps, and as little as possible on screen during the hunt.
 
 ## The roll
