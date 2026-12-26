@@ -354,6 +354,7 @@ return function(centre, id)
 		at[name] = cf
 		b:group(name, function(m)
 			m:SetAttribute("Monster", h[9])
+			m:SetAttribute("At", cf)
 			f:raise(h[1], cf, HOME[name])
 		end)
 		for _, n in notes[h[1]] do
@@ -380,12 +381,12 @@ return function(centre, id)
 	end
 	lure("Iron", at.Cookhouse * CF(-23, 6, -17.6), V3(2.4, 2.4, 1))
 	lure("Saw", at.Barn * CF(12, 4, 1.5), V3(3, 2, 3))
-	lure("Gramophone", at.Foreman * CF(-6.2, 5, -5.6), V3(1.8, 1.8, 1.8))
+	lure("Gramophone", at.Foreman * CF(-3.8, 5, -5.2), V3(1.8, 1.8, 1.8))
 
 	---------------------------------------------------------------- the yard of the camp
 	b:group("Yard", function()
 		stand("CampFire", 72, 122, 24, 0, 12)
-		stand("WaterTank", 134, 32, 12, -0.1, 10)
+		stand("WaterTank", 135, 31, 12, -0.1, 10)
 		at.Mast = stand("Mast", 182, 46, 0, -0.1, 5)
 		local board = stand("Board", 172, 98, 184, -0.1, 9)
 		f:sign(board * CF(0, 10.1, -0.36), V3(13.6, 2, 0.06), "WIDOW FORK LUMBER CO.", { bare = true, font = "Merriweather" })
@@ -395,7 +396,7 @@ return function(centre, id)
 		end
 		-- what lies about, and what you can jump over
 		for _, p in {
-			{ "LumberHigh", 34, 76, 3 }, { "LumberLow", 20, 80, 12 }, { "LumberLow", -24, 66, 84 }, { "CableReel", 146, 94, 30 }, { "WoodPile", 128, 48, 92 }, { "WoodPile", 60, 134, 78 }, { "ChopBlock", 55, 128, 20 }, { "WheelBarrow", 14, 72, 130 },
+			{ "LumberHigh", 36, 76, 3 }, { "LumberLow", 20, 79.6, 12 }, { "LumberLow", -24, 66, 84 }, { "CableReel", 146, 94, 30 }, { "WoodPile", 129, 48, 92 }, { "WoodPile", 60, 134, 78 }, { "ChopBlock", 55, 128, 20 }, { "WheelBarrow", 14, 72, 130 },
 			{ "WoodPile", 142, 132, 8 }, { "Drum", 180, 80, 10 }, { "DrumBent", 178, 76, 60 }, { "Crate", 146, 80, 12 }, { "Tyre", 120, 88, 0 }, { "SawLog", 86, 82, 4 }, { "LumberHigh", 114, 184, 176 }, { "LumberLow", 62, 186, 172 }, { "CableReel", 126, 140, 84 },
 		} do
 			if p[1] == "SawLog" then
@@ -405,7 +406,7 @@ return function(centre, id)
 				stand(p[1], p[2], p[3], p[4], -0.1, p[1]:find("Lumber") and 9 or 5)
 			end
 		end
-		for _, p in { { 4, 180, 2 }, { 46, 180, -3 }, { 78, 184, 4 }, { 176, 146, 88 }, { 177, 158, 92 }, { 84, 14, 2 }, { 96, 14, 0 }, { 108, 15, -4 }, { -4, 6, 4 }, { 30, 4, -2 }, { -34, 108, 82 }, { -34, 120, 94 } } do
+		for _, p in { { 4, 180, 2 }, { 46, 180, -3 }, { 78, 184, 4 }, { 176, 146, 88 }, { 177, 158, 92 }, { 83, 14, 2 }, { 96, 14, 0 }, { 109, 14.6, -4 }, { -4, 6, 4 }, { 30, 4, -2 }, { -34, 108, 82 }, { -34, 120, 94 } } do
 			f:raise("Fence", long(p[1], p[2], p[3], 6))
 			b:clear(p[1], p[2], 6)
 		end
@@ -449,10 +450,10 @@ return function(centre, id)
 		-- where the parts go. The first of a kind is the first one that is missing
 		local meshes = 0
 		for _, p in {
-			{ "Battery", 1, "TruckBattery", -1.75, 4.35, -4.1 }, { "Fan belt", 1, "FanBelt", 0, 4.7, -8.0 }, { "Radiator", 1, "TruckRadiator", 0, 4.75, -8.75 }, { "Spark plugs", 1, "PlugRow", 0, 5.95, -5.7 },
+			{ "Battery", 1, "TruckBattery", -1.4, 4.35, -4.75 }, { "Fan belt", 1, "FanBelt", 0, 4.7, -8.0 }, { "Radiator", 1, "TruckRadiator", 0, 4.75, -8.75 }, { "Spark plugs", 1, "PlugRow", 0, 5.95, -5.7 },
 			{ "Wheel", 1, "CrewWheel", -3.15, 1.8, -7 }, { "Wheel", 2, "CrewWheel", -3.15, 1.8, 7.4 }, { "Wheel", 3, "CrewWheel", 3.15, 1.8, -7 }, { "Wheel", 4, "CrewWheel", 3.15, 1.8, 7.4 },
 			{ "Headlight", 1, "HeadLamp", -2.75, 5.55, -9.35 }, { "Headlight", 2, "HeadLamp", 2.75, 5.55, -9.35 },
-			{ "Gas can", 1, "GasCan", -4.5, 5.3, 1.2 }, { "Gas can", 2, nil, -4.5, 5.3, 1.2 }, { "Gas can", 3, nil, -4.5, 5.3, 1.2 }, { "Gas can", 4, nil, -4.5, 5.3, 1.2 }, { "Gas can", 5, nil, -4.5, 5.3, 1.2 },
+			{ "Gas can", 1, "GasCan", -5.2, 5.3, 1.2 }, { "Gas can", 2, nil, -5.2, 5.3, 1.2 }, { "Gas can", 3, nil, -5.2, 5.3, 1.2 }, { "Gas can", 4, nil, -5.2, 5.3, 1.2 }, { "Gas can", 5, nil, -5.2, 5.3, 1.2 },
 		} do
 			local spot2 = home * CF(p[4], p[5], p[6])
 			local fit = K.put("Part", { Name = "Fit", Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, Size = ONE, CFrame = spot2 }, truck)
@@ -557,7 +558,7 @@ return function(centre, id)
 		for i, l in { { 222, -0.3, 116, 12 }, { 228, -0.2, 111.5, -9 }, { 234, -0.4, 120.5, 4 }, { 241, -0.3, 114, -14 }, { 225, 3.3, 118.5, -5 }, { 232, 3.5, 114, 10 }, { 238, 3.4, 119, -8 }, { 229.5, 6.8, 115.5, 3 } } do
 			piece("SawLog", l[1], l[2], l[3], deg(0, 90 + l[4], (i * 7 % 5) - 2), 0.86 + (i % 4) * 0.04, V3(34, 4, 4))
 		end
-		for i, l in { { 217, 0, 106 }, { 218, 0, 129 }, { 226, 3.4, 105 }, { 246, 0, 128 }, { 233, 5.6, 122.5 }, { 247, 0, 104 }, { 215, 0, 117 } } do
+		for i, l in { { 217, 0, 106 }, { 218, 0, 129 }, { 226, 3.4, 105 }, { 246, 0, 128 }, { 230.4, 5.6, 126.8 }, { 247, 0, 104 }, { 215, 0, 117 } } do
 			piece(i % 3 == 0 and "Boulder3" or i % 2 == 0 and "Boulder2" or "Boulder1", l[1], l[2] - 0.8, l[3], deg(0, i * 67), 1.05 + (i % 3) * 0.16, V3(7, 5, 7))
 		end
 		b:clear(230, 114, 24)
@@ -573,8 +574,8 @@ return function(centre, id)
 		b:clear(276, 106, 14)
 		f:raise("SawLog", long(302, 134, -24, 13, -0.2), { s = 0.74 })
 		b:clear(302, 134, 14)
-		stand("Boulder3", 264, 130, 40, -0.6, 8)
-		stand("Boulder1", 272, 134, 100, -0.5, 6)
+		stand("Boulder3", 260.4, 135.8, 40, -0.6, 8)
+		stand("Boulder1", 272, 136.4, 100, -0.5, 6)
 		lantern(b:at(310, 111), 22, 1.2)
 		stand("DrumBent", 304, 109, 40, 0, 3)
 		stand("Crate", 298, 110, 20, 0, 3)
@@ -613,7 +614,7 @@ return function(centre, id)
 		f:hide("Truck", truck * CF(0, 0.1, 10) * deg(0, 90), V3(7, 1.6, 6), 8)
 		lure("Horn", truck * CF(0, 8, -14), V3(3, 3, 3))
 		for _, p in {
-			{ "Slash", -132, -20, 20, 7 }, { "Slash", -188, -48, 70, 7 }, { "Slash", -102, 44, 40, 7 }, { "CableReel", -156, -18, 40, 5 }, { "CableReel", -150, -14, 100, 5 }, { "LumberLow", -186, 58, 20, 9 }, { "Stump2", -150, 14, 30, 6 }, { "Stump2", -196, 48, 80, 6 }, { "Stump3", -118, -8, 80, 4 },
+			{ "Slash", -132, -20, 20, 7 }, { "Slash", -188, -48, 70, 7 }, { "Slash", -102, 44, 40, 7 }, { "CableReel", -156, -18, 40, 5 }, { "CableReel", -150, -14, 100, 5 }, { "LumberLow", -184.4, 60, 20, 9 }, { "Stump2", -153, 11, 30, 6 }, { "Stump2", -196, 48, 80, 6 }, { "Stump3", -118, -8, 80, 4 },
 			{ "Stump1", -228, 4, 10, 8 }, { "Drum", -114, 32, 0, 3 }, { "Drum", -111, 34, 60, 3 }, { "ChopBlock", -140, 30, 60, 4 },
 		} do
 			stand(p[1], p[2], p[3], p[4], -0.2, p[5])
@@ -633,7 +634,7 @@ return function(centre, id)
 			local u, v = ground(cf * CF(0, 0, 14)), ground(cf * CF(0, 0, -14))
 			local mid = (u.Position + v.Position) / 2
 			f:raise("LogBridge", CFrame.lookAt(mid, v.Position) * CF(0, 0.25, 0), { s = V3(0.56, 0.72, 0.8) })
-			b:clear(p[1], p[2], 15)
+			b:clear(p[1], p[2], 21)
 		end
 	end)
 	b:group("Jams", function() -- logs that got stuck in the creek, and the winches that would pull them loose
@@ -669,7 +670,7 @@ return function(centre, id)
 		f:raise("Cabinet", cf * CF(5.6, 44.45, 3) * deg(0, -90))
 		table.insert(f.items, (cf * CF(-9.6, 44.6, 9)).Position)
 		lure("Alarm", cf * CF(-10, 47.6, -11.4), V3(2, 2, 2))
-		for _, p in { { "Boulder3", 170, -170, 60, 9 }, { "Boulder1", 212, -140, 10, 7 }, { "WoodPile", 176, -136, 30, 6 }, { "Crate", 196, -146, 12, 3 }, { "Drum", 184, -146, 30, 3 }, { "Fence", 208, -158, 96, 6 }, { "Fence", 209, -146, 88, 6 } } do
+		for _, p in { { "Boulder3", 170, -170, 60, 9 }, { "Boulder1", 213, -135.4, 10, 7 }, { "WoodPile", 175.4, -134.6, 30, 6 }, { "Crate", 196, -146, 12, 3 }, { "Drum", 184, -146, 30, 3 }, { "Fence", 208, -158.8, 96, 6 }, { "Fence", 209, -146, 88, 6 } } do
 			stand(p[1], p[2], p[3], p[4], -0.3, p[5])
 		end
 	end)
@@ -692,7 +693,7 @@ return function(centre, id)
 	b:group("NewLanding", function() -- they had only just begun here
 		stand("LogDeck", 304, -82, 96, -0.2, 18)
 		stand("Dozer", 278, -42, 40, -0.05, 12)
-		for _, p in { { "Slash", 318, -44, 20, 7 }, { "Slash", 266, -80, 80, 7 }, { "CableReel", 284, -70, 60, 5 }, { "LumberLow", 270, -62, 74, 9 }, { "Drum", 290, -40, 0, 3 }, { "ChopBlock", 312, -52, 15, 4 }, { "Stump1", 264, -34, 40, 8 }, { "Stump2", 322, -64, 10, 6 }, { "Stump2", 288, -98, 100, 6 } } do
+		for _, p in { { "Slash", 318, -44, 20, 7 }, { "Slash", 266, -80, 80, 7 }, { "CableReel", 284, -70, 60, 5 }, { "LumberLow", 270, -62, 74, 9 }, { "Drum", 290, -40, 0, 3 }, { "ChopBlock", 312, -52, 15, 4 }, { "Stump1", 261, -31, 40, 8 }, { "Stump2", 322, -64, 10, 6 }, { "Stump2", 288, -98, 100, 6 } } do
 			stand(p[1], p[2], p[3], p[4], -0.2, p[5])
 		end
 		f:raise("SawLog", long(284, -88, 30, 12, -0.1), { s = 0.8 })
@@ -711,7 +712,7 @@ return function(centre, id)
 	end)
 	b:group("FireCrew", function() -- the men who watch for smoke
 		for i, t in { { 42, 312, 200 }, { 62, 318, 180 }, { 82, 312, 158 } } do
-			local cf = stand("Tent", t[1], t[2], t[3], -0.1, 10, { lit = i ~= 1 })
+			local cf = stand("Tent", t[1], t[2], t[3], -0.1, 15, { lit = i ~= 1 })
 		end
 		stand("WaterTank", 102, 300, -20, -0.1, 10)
 		local board = stand("Board", 72, 288, 176, -0.1, 8, { s = 0.66 })
@@ -751,12 +752,12 @@ return function(centre, id)
 		lantern(b:at(-280, 12), 22, 1.1) -- somebody was here after them
 	end)
 	b:group("GoldCabin", function() -- the men who dug for gold here and left in one night. Not all of them left
-		for _, p in { { "Grave", -222, -160, 40, 4 }, { "Grave", -226, -152, 70, 4 }, { "Grave", -225, -143, 96, 4 }, { "WoodPile", -190, -166, 20, 6 }, { "ChopBlock", -186, -152, 50, 4 }, { "Boulder1", -212, -128, 30, 6 }, { "Boulder2", -206, -124, 80, 5 }, { "WheelBarrow", -190, -126, 60, 4 } } do
+		for _, p in { { "Grave", -222, -160, 40, 4 }, { "Grave", -226, -152, 70, 4 }, { "Grave", -225, -143, 96, 4 }, { "WoodPile", -190, -166, 20, 6 }, { "ChopBlock", -183, -150, 50, 4 }, { "Boulder1", -212, -128, 30, 6 }, { "Boulder2", -206, -124, 80, 5 }, { "WheelBarrow", -190, -126, 60, 4 } } do
 			stand(p[1], p[2], p[3], p[4], -0.2, p[5])
 		end
 		for i = 1, 8 do -- they threw stones at it all night
 			local a = i * 0.8
-			f:lay("Stones", lies(-198 + math.cos(a) * 17, -146 + math.sin(a) * 15, i * 50, -0.1), 0.9)
+			f:lay("Stones", lies(-198 + math.cos(a) * 19.4, -146 + math.sin(a) * 17.4, i * 50, -0.1), 0.9)
 		end
 	end)
 	b:group("Burnt", function() -- the lightning fire of '51
@@ -962,10 +963,10 @@ return function(centre, id)
 				set("Stump2", x, z, a, 14, 9, 30)
 			end,
 			function(x, z, a) -- the end of an old fence
-				set("Fence", x, z, a, -12.4, 0, 0)
+				set("Fence", x, z, a, -12.8, 0, 0)
 				set("Fence", x, z, a, 0, 0, 0)
-				set("Boulder1", x, z, a, 11, 0.4, 0, { s = 1.2 })
-				set("Stump2", x, z, a, -21, 1, 0)
+				set("Boulder1", x, z, a, 12.8, 0.4, 0, { s = 1.2 })
+				set("Stump2", x, z, a, -24.4, 1, 0)
 			end,
 			function(x, z, a) -- a wall of rock
 				set("Cliff", x, z, a, 0, 0, 0, { s = 0.8 })
@@ -1110,9 +1111,11 @@ return function(centre, id)
 	local function bare(x, z, r) -- nothing solid stands there
 		return #workspace:GetPartBoundsInRadius(b.centre + V3(x, b:y(x, z) + 1, z), r, solid) == 0
 	end
-	local grown = 0
+	local WIDE = { Fern1 = 3, Fern2 = 2.4, FernBank = 5, Sorrel = 2.3, GrassTuft = 1.5, Brush1 = 3, Brush2 = 2.6, Bough = 3.7, Sticks = 4.4, Sapling = 3, Stones = 3 } -- how far their leaves reach
+	local grown, built = 0, OverlapParams.new()
+	built.FilterType, built.RespectCanCollide, built.MaxParts = Enum.RaycastFilterType.Include, true, 1
 	local function grow(name, x, z, r, s, o)
-		if open(x, z, r) and bare(x, z, r * 0.5) then
+		if open(x, z, r) and bare(x, z, r * 0.5) and #workspace:GetPartBoundsInRadius(b.centre + V3(x, b:y(x, z) + 1.4, z), (WIDE[name] or r) * (s or 1), built) == 0 then
 			grown += 1
 			f:lay(name, lies(x, z, b:r(0, 360), -0.12), s, o or { shadow = false })
 			if grown % 150 == 0 then
@@ -1123,6 +1126,13 @@ return function(centre, id)
 		return false
 	end
 	b:group("Undergrowth", function()
+		local list = { b.props } -- what people made: no fern grows through it
+		for _, g in b.scenery:GetChildren() do
+			if not ({ Forest = 1, Cathedral = 1, Hollows = 1, Burnt = 1, Stumps = 1, Topples = 1, Undergrowth = 1 })[g.Name] then
+				table.insert(list, g)
+			end
+		end
+		built.FilterDescendantsInstances = list
 		for _, t in trunks do -- round the feet of the trees
 			local x, z = flat(t[1])
 			for i = 1, b.rng:NextInteger(3, 6) do
@@ -1224,8 +1234,8 @@ return function(centre, id)
 	end
 	b:point(b.points, "CryptidSpawn", -16, -208)
 	b:spread("Items", { -- outside. Those in the houses are added below
-		{ 26, 176 }, { 84, 92 }, { 168, 92 }, { 140, 40 }, { -120, 38 }, { -160, 22 }, { -216, 50 }, { -100, 88 }, { -176, -28 }, { -216, -150 }, { -188, -126 }, { 180, -170 }, { 200, -138 }, { -184, 182 }, { -158, 194 }, { 20, 218 }, { 110, 212 }, { 146, -72 }, { -26, -86 }, { 14, -120 }, { -206, -76 },
-		{ 34, -200 }, { 300, 110 }, { 312, 30 }, { 290, -52 }, { 310, -72 }, { 310, -166 }, { 268, -250 }, { 190, -290 }, { 14, -312 }, { -34, -312 }, { -204, -286 }, { -292, -258 }, { -304, -300 }, { -308, -124 }, { -276, 52 }, { -304, 186 }, { -250, 278 }, { -92, 306 }, { 50, 306 }, { 90, 316 }, { 176, 284 }, { 276, 270 }, { 268, 180 }, { 150, 256 },
+		{ 26, 176 }, { 84, 92 }, { 168, 92 }, { 140, 40 }, { -120, 38 }, { -160, 22 }, { -216, 50 }, { -100, 88 }, { -176, -28 }, { -216, -150 }, { -188, -126 }, { 180, -170 }, { 200, -138 }, { -184, 182 }, { -158, 194 }, { 16, 206 }, { 110, 212 }, { 146, -72 }, { -26, -86 }, { 14, -120 }, { -206, -76 },
+		{ 34, -200 }, { 300, 110 }, { 312, 30 }, { 290, -52 }, { 310, -72 }, { 310, -166 }, { 268, -250 }, { 190, -290 }, { 14, -312 }, { -34, -312 }, { -204, -286 }, { -292, -258 }, { -304, -300 }, { -308, -124 }, { -276, 52 }, { -304, 186 }, { -250, 278 }, { -84, 312 }, { 50, 306 }, { 90, 316 }, { 176, 284 }, { 270, 276 }, { 268, 180 }, { 150, 256 },
 	})
 	for _, p in f.items do
 		K.put("Part", { Name = tostring(#b.points.Items:GetChildren() + 1), Size = ONE, CFrame = CF(p), Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }, b.points.Items)
@@ -1259,6 +1269,7 @@ return function(centre, id)
 	for name, n in f.missing do
 		table.insert(missing, name .. " x" .. n)
 	end
+	f:diary()
 	return b:finish() .. (" Missing models: %s. Hides %d, boxes %d, items %d, flares %d, trees %d, runs %d, topples %d, plants %d, lures %d"):format(
 		table.concat(missing, ", "), b.hides or 0, f.boxes, #b.points.Items:GetChildren(), #flares, #trunks, loops, topples, grown, lures)
 end

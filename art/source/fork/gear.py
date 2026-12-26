@@ -758,7 +758,7 @@ def Tent():
     for e in (-1, 1):
         h.solid((e * 2.5, 0, 3.8), (.35, 12, 8.75), Y(-e * 34.8))
     h.solid((0, 6, 2.6), (7, .3, 5.2))
-    h.mark("hide:Tent", (-1.0, 1.6, .1), 0, (3, 6, 5)); h.mark("candle", (-2.6, 3.4, .7), 0)
+    h.mark("hide:Tent", (-1.0, 1.6, .1), 0, (3, 6, 5)); h.mark("candle", (-2.6, 3.4, 0), 0, tag="flame")          # it burns inside the lantern
     return h.shapes()
 
 

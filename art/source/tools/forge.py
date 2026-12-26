@@ -16,6 +16,7 @@ import bpy
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
 import shape
+import calm
 from shape import V, unit, frame
 
 Plain = shape.Shape
@@ -24,6 +25,7 @@ LONG = 3.2                  # no edge is longer than this, or there is nothing f
 ALONG = {"Rough", "Bark", "PineBark", "Tin", "Rust", "Shake"}      # surfaces with a grain
 SHADE = {}                  # prop -> dict(ground=, reach=, moss=, dirt=)
 LIMIT = 9000                # faces in one mesh
+CALM = True                 # no two boards share a surface
 
 
 def use(table):
@@ -248,6 +250,8 @@ TURN = {                                                 # world -> the mesh's o
 def finish(prop, shapes, ground=True, reach=5.0, moss=0.0, dirt=.6, deep=1.25, low=0.0):
     """Shapes of one prop -> meshes {key: object}. low = the height of the ground it stands on."""
     solid = [s for s in shapes if not s.leaf and s.p]
+    if CALM:
+        calm.calm(solid, prop, lambda v: find(v)[0] == "Green")
     groups = {}
     for s in solid:
         for k, v in split(s, s.long).items():

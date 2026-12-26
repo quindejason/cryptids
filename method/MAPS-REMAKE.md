@@ -49,7 +49,15 @@ Programs in `art/source`, run in Blender without a window.
 2. `local f = Forge.on(b, packs, notes)`, then `f:raise("Barn", cf)` for a thing with walls and furniture, `f:lay("Fern1", cf)` for a thing that is only looked at.
 3. **Water:** a ray hits it at the level you write, not 2 studs higher like the ground. It only shows where it is more than a stud deep and where its chunk has at least one cell of pure water (no ground in it). `K:terrain` empties the cells it has to.
 4. **The ground:** `Forge.ground{...}` fills terrain slots 40 and up with our own surfaces. Terrain only takes base materials it knows itself: Pebble and Fabric are refused. Terrain is drawn 2 studs higher than the level you fill.
-5. **Uploads (Creative Commons surfaces, our models):** Houses 101160472224401, 109473501751734, 123397112581871. Wood 119019039428443. Gear 131842012002104, 139970742156021, 136310784618463, 76243775529992, 110336743474578 (sort them in this order). The ids of the surfaces are in `Forge.luau`.
+5. **Uploads (our models):** Houses 106163456567985, 95382912201732, 72676602132364. Wood 86361648704451. Gear 129632070278572, 74914456894641, 83810424900083. The ids of the surfaces are in `Forge.luau`.
+
+## Checks, in this order, after every change
+All of them work on a test place with `ForgeKit.Track` set, so the builder writes down where every single model went (`ServerStorage.ForgeLog`).
+1. **Flicker** is taken out while the model is made: `tools/calm.py` (called by `forge.finish`) finds boards that lie on the same plane and look the same way, and moves the smaller one out by .024.
+2. **Furniture in walls:** `tools/settle.py` pushes every closet, bunk, lamp and shelf out of walls, rafters and other furniture and writes the new places into the notes. No new upload needed. It names what is stuck.
+3. **Things in things, for the whole map:** save the place as .rbxlx, run `tools/boards.py` once (every board of every model as a box), then `tools/clash.py`. It names both things, the depth, the spot and which way to move. MapAudit can't do this for our houses, because a house is one mesh.
+4. **`tools/Rooms.luau`, in Edit, under a second:** pushes a box as big as a person and one as big as the monster through the real collision of every house and draws the floor plan: `.` both get there, `o` only a person, `c` crouched, `x` nobody. It found a hut nobody could enter (its open door blocked the porch) and stoves in front of doors.
+5. **`tools/Routes.luau`, in a play test, 25 s:** Roblox's own route finder from the first spawn to every item, flare and hiding place. Too slow for rooms.
 
 ## Where the surfaces come from
 Brady said yes on 26 Dec 2026 to free ones from polyhaven.com and ambientcg.com. All 19 in use are from **Poly Haven, CC0** (free for any use, no credit needed). `tools/photo.py` turns them into ours: grain along one way, their own colour partly taken out so we can dye them.

@@ -148,6 +148,7 @@ function F.on(b, packs, notes)
 	local kit = game:GetService("ServerStorage").ForgeKit
 	local self = setmetatable({ b = b, packs = {}, notes = {}, boxes = 0, items = {}, marks = {}, missing = {} }, F)
 	self.units = kit:GetAttribute("Track") and 0 -- for MapAudit: every part gets the number of the thing it belongs to (attribute Unit)
+	self.log = {}
 	for _, name in packs do
 		table.insert(self.packs, kit[name])
 	end
@@ -157,6 +158,24 @@ function F.on(b, packs, notes)
 		end
 	end
 	return self
+end
+
+function F:diary() -- leaves the list of everything that was laid in ServerStorage.ForgeLog, when the kit has Track = true
+	local SS = game:GetService("ServerStorage")
+	if SS:FindFirstChild("ForgeLog") then
+		SS.ForgeLog:Destroy()
+	end
+	if not self.units then
+		return
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = "ForgeLog"
+	for i = 1, #self.log, 200 do
+		local v = Instance.new("StringValue")
+		v.Value = "FORGE#" .. table.concat(self.log, "\n", i, math.min(i + 199, #self.log))
+		v.Parent = folder
+	end
+	folder.Parent = SS
 end
 
 function F:find(name)
@@ -181,6 +200,10 @@ function F:lay(name, cf, s, o)
 	if self.units and not unit then
 		self.units += 1
 		unit = self.units
+	end
+	if self.units then -- for art/source/tools/clash.py
+		local v = typeof(s) == "Vector3" and s or V3(s or 1, s or 1, s or 1)
+		table.insert(self.log, ("%s|%s|%s|%s|%s"):format(name, tostring(unit), (o.into or self.b.into or self.b.map).Name, tostring(cf), tostring(v)))
 	end
 	for _, p in source:GetChildren() do
 		local at = p:GetAttribute("At")
@@ -330,7 +353,7 @@ function F:box(kind, cf, size, out)
 	return p
 end
 
-local SCALE = { small = 0.7 }
+local SCALE = { small = 0.7, low = V3(1, 0.86, 1) } -- low: a closet under a low roof
 function F:raise(name, cf, o)
 	o = o or {}
 	local b, s = self.b, o.s or 1
@@ -394,7 +417,9 @@ function F:raise(name, cf, o)
 			table.insert(marks[kind], { at, size, tag, p })
 		elseif kind == "candle" then
 			if lit then
-				self:lay("Candle", at * CF(0, -0.03, 0), 1, { shadow = false })
+				if tag ~= "flame" then
+					self:lay("Candle", at * CF(0, 0.02, 0), 1, { shadow = false })
+				end
 				self:flame(at * CF(0.02, 0.84, 0), 0.9, 15, 0.9)
 			end
 		elseif kind == "fire" then
@@ -432,7 +457,7 @@ function F:raise(name, cf, o)
 			table.insert(self.items, at.Position)
 		elseif kind:sub(1, 5) == "hide:" then
 			local what = kind:sub(6)
-			hide = self:hide(what, at, size, what == "Closet" and 4 or what == "Latrine" and 5.4 or size.Z / 2 + 3.2, what ~= "Closet" and what ~= "Latrine" and size.Y < 5 and CF(0, size.Y * 0.62, -size.Z / 2 + 0.2) or nil)
+			hide = self:hide(what, at, size, what == "Closet" and 4 or what == "Latrine" and 5.4 or what == "Tree" and 11.6 or size.Z / 2 + 3.2, what ~= "Closet" and what ~= "Latrine" and size.Y < 5 and CF(0, size.Y * 0.62, -size.Z / 2 + 0.2) or nil)
 		elseif kind:sub(1, 4) == "box:" then
 			box = self:box(kind:sub(5), at, size, size.Z / 2 + 2.6)
 		elseif kind == "prop" then
@@ -458,11 +483,11 @@ function F:raise(name, cf, o)
 			for _, m in list do
 				local piece, at = kind:sub(6), m[1]
 				if piece == "ClosetDoor" and hide then
-					self:swing(hide, piece, at, deg(0, 112, 0), o.ajar or b.rng:NextNumber() < 0.3 and b.rng:NextNumber(0.06, 0.2) or 0, "Door")
+					self:swing(hide, piece, at, deg(0, 112, 0), o.ajar or b.rng:NextNumber() < 0.3 and b.rng:NextNumber(0.06, 0.2) or 0, "Door", s)
 				elseif piece == "ChestLid" and box then
-					self:swing(box, piece, at, deg(82, 0, 0), 0, "Lid")
+					self:swing(box, piece, at, deg(82, 0, 0), 0, "Lid", s)
 				elseif box then
-					self:swing(box, piece, at, deg(0, piece:sub(-1) == "2" and -104 or 104, 0), 0, "Door")
+					self:swing(box, piece, at, deg(0, piece:sub(-1) == "2" and -104 or 104, 0), 0, "Door", s)
 				end
 			end
 		end

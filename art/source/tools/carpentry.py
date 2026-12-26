@@ -298,7 +298,7 @@ class House:
                     s.box((.13, .13, tall), P(x0 + wide * i / bars, 0, lo + tall / 2), w.trim, m, cut=0)
                 for i in range(1, rows):
                     s.box((wide, .13, .13), P(mid, 0, lo + tall * i / rows), w.trim, m, cut=0)
-            self.note("lit" if h.get("lit") else "pane", P(mid, 0, lo + tall / 2), (wide - .5, .1, tall - .3), m)
+            self.note("lit" if h.get("lit") else "pane", P(mid, 0, lo + tall / 2), (wide - .5, .05, tall - .3), m)
         if h.get("nailed"):                              # boards across it
             k = h["nailed"]
             for i in range(k):

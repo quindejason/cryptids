@@ -42,8 +42,10 @@ def corners(h, W, D, z0, z1, wide=.62):
                 h.plank(p, (0, 0, 1), a, n, z1 - z0, wide, .14, h.w.trim)
 
 
-def ties(h, W, D, E, every=6.2, wide=(.5, .7), skip=()):
-    """Beams across, from wall to wall, where the roof begins."""
+def ties(h, W, D, E, every=6.2, wide=(.5, .7), skip=(), up=0.0, pitch=26):
+    """Beams across, from wall to wall, where the roof begins. up: that much higher, between the rafters, so that HE gets under them."""
+    D -= 2 * up / math.tan(math.radians(pitch))
+    E += up
     k = max(1, round(W / every))
     for i in range(1, k):
         x = -W / 2 + W * i / k
@@ -107,20 +109,20 @@ def Barn():
     h.roof(-W / 2, W / 2, -D / 2, D / 2, E, p, "tin", 2.0, 1.8, holes=[(-17, -9, 5.5, 12.5, -1), (18, 23.4, 9, 14.5, 1)], miss=.0)
     # the loft over the right third, with stairs along the back
     lx, lz = 13.0, 9.2
-    h.floor(lx, W / 2 - .2, -D / 2 + .3, D / 2 - .3, lz, "y", .24, .8, holes=[(lx + .1, lx + 13.8, D / 2 - 5.0, D / 2 - .3)])
+    h.floor(lx, W / 2 - .2, -D / 2 + .3, D / 2 - .3, lz, "y", .24, .8, holes=[(lx + .1, lx + 12.3, D / 2 - 5.0, D / 2 - .3)])
     for y in (-12, -4, 4, 12):
         h.post(lx + .4, y, -.3, lz - .5, .7)
     h.beam((lx + .3, -D / 2 + .4, lz - .65), (lx + .3, D / 2 - .4, lz - .65), (.6, .8))
     h.rail((lx + .3, 12.6), (lx + .3, -4.5), lz)
-    h.rail((lx + 14.2, D / 2 - 5.2), (lx + 2.2, D / 2 - 5.2), lz)
+    h.rail((lx + 12.2, D / 2 - 5.2), (lx + 2.2, D / 2 - 5.2), lz)
     n = 11
-    for i in range(n):                                   # up from x = lx to x = lx + 13.6
+    for i in range(n):                                   # up from x = lx to x = lx + 12
         z = lz * (i + 1) / n
-        x = lx + 13.4 * (i + .5) / n
-        h.plank((x - .72, D / 2 - 4.6, z - .2), (0, 1, 0), (1, 0, 0), (0, 0, 1), 4.0, 1.45, .2, h.w.floor, back=True)
-        h.note("floor", (x, D / 2 - 2.6, z - .5), (1.35, 4, 1.0))
+        x = lx + 12 * (i + .5) / n
+        h.plank((x - .72, D / 2 - 4.6, z - .2), (0, 1, 0), (1, 0, 0), (0, 0, 1), 4.0, 1.32, .2, h.w.floor, back=True)
+        h.note("floor", (x, D / 2 - 2.6, z - .5), (1.2, 4, 1.0))
     for y in (D / 2 - 4.5, D / 2 - .8):
-        h.beam((lx - .5, y, -.5), (lx + 13.6, y, lz - .7), (.26, .9))
+        h.beam((lx - .5, y, -.5), (lx + 12.0, y, lz - .7), (.26, .9))
     # the hoist over the hatch
     h.beam((W / 2 - 3, 0, 18.6), (W / 2 + 4.6, 0, 18.6), (.6, .8))
     h.s.tube([(W / 2 + 3.8, 0, 18.2), (W / 2 + 3.8, 0, 11.4)], .07, POLES, 5)
@@ -141,8 +143,8 @@ def Barn():
     h.put("ToolWall", (-20.5, D / 2 - .6, 5), 0)
     h.put("PartsShelf", (W / 2 - 8, -D / 2 + 2.0, 0), 180)
     h.put("Drum", (W / 2 - 3, -D / 2 + 9.5, 0)); h.put("Drum", (W / 2 - 3.2, -D / 2 + 12.6, 0), 60)
-    h.put("Closet", (W / 2 - 2.4, 3, 0), 90)
-    h.put("Closet", (27.6, -14.5, lz), 180)
+    h.put("Closet", (W / 2 - 2.4, 3, 0), 90, "low")
+    h.put("Closet", (W / 2 - 2.4, -9.4, lz), 90, "low")
     h.put("Chest", (19, -13.8, lz), 180)
     h.put("Crate", (24.5, -6, lz), 20); h.put("Crate", (24.2, -6.2, lz + 2.4), 50, "small")
     h.put("LumberLow", (-24.5, -9, 0), 90)
@@ -166,16 +168,16 @@ def Cookhouse():
     k = dict(out="clap", inn="boards", miss=.015, foot=1.3)
     t = gable(0, D, E, p)
     h.wall((-W / 2, -D / 2), (W / 2, -D / 2), F, E, [win(7, 4.6, 4.6, 3.6, lit=True), win(14.5, 4.6, 4.6, 3.6, lit=True), door(24.6, F, lamp=True), win(33, 4.6, 4.6, 3.6, lit=True), vault(44, 3.9, 4.4, 4.6)], **k)
-    h.wall((W / 2, -D / 2), (W / 2, D / 2), F, E, [win(5, 4.8, 3.8, 3.2, lit=True), win(16.6, 4.8, 3.8, 3.2)], top=t, **k)
-    h.wall((W / 2, D / 2), (-W / 2, D / 2), F, E, [door(5.4, F, lamp=True), win(14.4, 5, 3.4, 3), win(27, 4.6, 4.6, 3.6), win(36, 4.6, 4.6, 3.6, nailed=3)], **k)
+    h.wall((W / 2, -D / 2), (W / 2, D / 2), F, E, [win(6.6, 4.4, 3.8, 3.2, lit=True)], top=t, **k)
+    h.wall((W / 2, D / 2), (-W / 2, D / 2), F, E, [door(5.4, F, lamp=True), win(10.8, 4.2, 3.4, 3), win(27, 4.6, 4.6, 3.6), win(36, 4.6, 4.6, 3.6, nailed=3)], **k)
     h.wall((-W / 2, D / 2), (-W / 2, -D / 2), F, E, [hole(7.5, 10.5, F, 14.2, "burst", ground=0)], top=t, **k)
     corners(h, W, D, F - 1.3, E - .2)
     h.wall((9.5, -D / 2 + .3), (9.5, D / 2 - .3), F, E, [door(3.4, F, leaf=None), vault(12, 4.0, 8.4, 3.4, tag="hatch")], out="boards", inn="boards", studs=False, miss=0, thick=.24)
     h.floor(-W / 2 + .1, W / 2 - .1, -D / 2 + .1, D / 2 - .1, F, "x", .22, .6, holes=[(-W / 2, -W / 2 + 3.4, -3, 4)], miss=.0)
-    ties(h, W, D, E, 6.75)
+    ties(h, W, D, E, 6.75, up=1.3, pitch=p)
     top = h.roof(-W / 2, W / 2, -D / 2, D / 2, E, p, "tin", 1.6, 1.6, holes=[(-W / 2 - 1.6, -W / 2 + 4.2, 4.2, 11, -1)])
-    pipe(h, 19, 4, 8, top + 1.5, .55)
-    pipe(h, -9, 2, 9, top + 2.6)
+    pipe(h, 25.8, 1.0, 14.6, top + 1.5, .55)
+    pipe(h, -2.6, 8.8, 9, top + 2.6)
     # the porch, right along the front; you can lie under it
     pd, pz = 7.5, F
     h.floor(-W / 2 + 3, W / 2 - 8, -D / 2 - pd, -D / 2 - .3, pz, "y", .2, .5)
@@ -193,23 +195,23 @@ def Cookhouse():
     h.steps((-.4, -D / 2 - pd + .1, 0), 0, 11, pz, 0)
     h.steps((W / 2 - 7.65, -D / 2 + .1, 0), 180, DW + 1.6, F, 0)
     # inside: two long tables with an aisle he fits through, the kitchen behind the wall
-    for x, y in ((-15.5, -6.2), (-15.5, 6.4), (-1.5, 6.4)):
+    for x, y in ((-15.5, -7.3), (-15.5, 7.3)):
         h.put("MessTable", (x, y, F), 0)
-    h.put("Stove", (-9, 2, F), 0, "lit")
+    h.put("Stove", (-2.6, 7.8, F), 0, "lit"); h.put("Chair", (-6.4, 5.4, F), 130); h.put("Chair", (1.6, 5.2, F), 215)
     h.put("PegShort", (4.0, -D / 2 + .5, F + 5.8), 180)
-    h.put("Range", (19, D / 2 - 3.0, F), 0)
-    h.put("KitchenTable", (18.5, -1.6, F), 90)
-    h.put("Closet", (W / 2 - 2.3, 1, F), 90)
-    h.put("Cabinet", (11.4, -9.2, F), -90)
-    h.put("PantryShelf", (W / 2 - 1.6, -8.2, F), 90)
-    h.put("Sacks", (13.8, D / 2 - 2.6, F), 0)
-    h.put("Crate", (14.4, -D / 2 + 2.4, F), 8)
+    h.put("Range", (24.5, 4.2, F), 90)
+    h.put("KitchenTable", (17.4, -1.4, F), 90)
+    h.put("Closet", (W / 2 - 2.3, -9.6, F), 90)
+    h.put("Cabinet", (13.2, -D / 2 + 1.5, F), 180)
+    h.put("PantryShelf", (10.7, 7.8, F), -90)
+    h.put("Sacks", (17.4, 5.0, F), 0)
+    h.put("Crate", (-21.6, -D / 2 - 3.4, F), 8)
     h.put("Chest", (5.4, D / 2 - 2.2, F), 0)
-    for x, y in ((-15.5, -6.2), (-1.5, 6.4)):
+    for x, y in ((-15.5, -7.3), (-15.5, 7.3)):
         h.mark("candle", (x + h.r.uniform(-2, 2), y, F + 3.35))
     h.mark("lamp", (-3, -3, 12), 0, tag="hang"); h.mark("lamp", (19, -2, 12), 0, tag="hang")
     h.mark("sign", (-5.6, -D / 2 - pd - .1, 9.6), 0, (12, 1, 1.5), tag="COOKHOUSE   WIPE YOUR BOOTS")
-    h.mark("item", (-22, 0, F)); h.mark("item", (18.5, -2.4, F + 3.4)); h.mark("item", (4, -9.6, F)); h.mark("item", (-15.5, 6.4, F + 3.3))
+    h.mark("item", (-22, 0, F)); h.mark("item", (17.4, -2.4, F + 3.4)); h.mark("item", (4, -9.6, F)); h.mark("item", (-15.5, 7.3, F + 3.3))
     h.mark("triangle", (W / 2 - 4, -D / 2 - 4.6, 7.4))
     return h.shapes()
 
@@ -260,19 +262,20 @@ def BunkStilts():
     h.rail((6.7, D / 2 + .4), (6.7, D / 2 + 4.8), F, 3.1); h.rail((6.7, D / 2 + 4.8), (-2.2, D / 2 + 4.8), F, 3.1)
     pipe(h, 0, 2.4, F + 8.6, top + 2.4)
     h.put("Stove", (0, 2.4, F), 0, "lit")
-    for x in (-19.8, -13.6, 13, 19.6):
+    for x in (-19.8, -13.6):
         h.put("Bunk", (x, D / 2 - 5.0, F), 0)
+    h.put("Bunk", (18.2, D / 2 - 2.7, F), 90)
     h.put("Bunk", (-9.4, -D / 2 + 2.7, F), 90)
     h.put("Closet", (-5.0, D / 2 - 2.2, F), 0); h.put("Closet", (W / 2 - 2.2, -D / 2 + 3, F), 90)
-    h.put("Chest", (8.6, D / 2 - 2, F), 0); h.put("Chest", (-16.7, -D / 2 + 2, F), 180)
+    h.put("Chest", (8.6, D / 2 - 2, F), 0); h.put("Chest", (-W / 2 + 1.7, -5.2, F), -90)
     h.put("PegShort", (3.9, -D / 2 + .5, F + 5.8), 180)
-    h.put("CardTable", (6.4, -2.2, F), 12)
+    h.put("CardTable", (8.6, -1.2, F), 12)
     ties(h, W, D, E, 7.6)
-    h.mark("candle", (6.6, -2.4, F + 3.25))
+    h.mark("candle", (8.8, -1.4, F + 3.25))
     h.mark("lamp", (-8, 0, E - .4), 0, tag="hang"); h.mark("lamp", (14, 0, E - .4), 0, tag="hang")
     for x in (-14, 12):
         h.mark("hide:Stilts", (x, 2, 0), 0, (8, 3.6, 5))
-    h.mark("item", (19, -5.6, F)); h.mark("item", (-19.6, -5, F)); h.mark("item", (6.4, -2.8, F + 3.2)); h.mark("item", (0, 4, 0))
+    h.mark("item", (12.8, 6.6, F)); h.mark("item", (-16.6, -3, F)); h.mark("item", (8.6, -1.8, F + 3.2)); h.mark("item", (18, -4.6, F))
     return h.shapes()
 
 
@@ -293,15 +296,15 @@ def BunkRuin():
     h.note("floor", (0, 0, F - .3), (W - .4, D - .4, .6))
     ties(h, W, D, E + .1, 7.6, skip=((-9, -1),))
     h.roof(-W / 2, W / 2, -D / 2, D / 2, E, p, "shake", 1.5, 1.4, holes=[(-11, -2.4, 3.4, 11.6, -1), (6, 11, 1.6, 6.4, 1), (17, W / 2 + 1.4, 6, 12, -1)], sag=1.5, miss=.09)
-    for a, b in (((-8, -9, 1), (-3, 1, 11.4)), ((12, -4, .8), (18, 4, 9)), ((-14, 3, .8), (-7, 5.5, 6))):    # fallen rafters
+    for a, b in (((-12.7, -8.4, .8), (-11.6, 1.8, 11)), ((12.8, -9.6, .8), (12.2, -2.6, 9.6)), ((-14, 3, .8), (-8, 7, 6))):    # fallen rafters
         h.beam(a, b, (.36, .6))
-    h.put("StoveFallen", (1, 5, F), 30)
-    h.put("Bunk", (-19.6, D / 2 - 5.2, F), 0); h.put("Bunk", (-13.4, D / 2 - 5.2, F), 0); h.put("BunkBroken", (18, 5.4, F), 25)
-    h.put("Closet", (-20.6, -8.6, F), -90); h.put("Closet", (7.4, D / 2 - 2.2, F), 0)
-    h.put("Chest", (12.6, D / 2 - 2.2, F), 0); h.put("PegRow", (11.8, -D / 2 + .5, F + 5.8), 180)
-    h.put("Boulder1", (-5.6, -1.6, F), 40); h.put("Boulder2", (14.6, -5, F), 120); h.put("Boulder2", (8, 1.6, F), 10); h.put("Boulder1", (-5, -21, -.3), 200)
+    h.put("StoveFallen", (4.4, 6.2, F), 30)
+    h.put("Bunk", (-19.6, D / 2 - 5.2, F), 0); h.put("Bunk", (-13.4, D / 2 - 5.2, F), 0); h.put("BunkBroken", (17.6, -7.0, F), 80)
+    h.put("Closet", (-20.6, -8.6, F), -90); h.put("Closet", (18.8, D / 2 - 2.2, F), 0)
+    h.put("Chest", (12.6, D / 2 - 2.2, F), 0)
+    h.put("Boulder2", (.4, -5.2, F - .5), 10); h.put("Boulder2", (8.4, -7.0, F - .1), 185); h.put("Boulder1", (31, -10, -.3), 10); h.put("Boulder1", (-5, -21, -.3), 200)
     h.mark("lamp", (-15, 0, E - .5), 0, tag="hang flicker")
-    h.mark("item", (-16, -4, F)); h.mark("item", (19.6, -8.4, F)); h.mark("item", (2, 8.4, F))
+    h.mark("item", (-16, -4, F)); h.mark("item", (20.6, 0, F)); h.mark("item", (8.8, 8.6, F))
     h.mark("sign", (9.6, -D / 2 - .5, 9.4), 0, (7, 1, 1.4), tag="KEEP OUT")
     return h.shapes()
 
@@ -332,7 +335,7 @@ def Office():
     pipe(h, 9.4, 4.4, F + 7, top + 1.8)
     h.put("RadioDesk", (3.4, D / 2 - 2.4, F), 0); h.put("Radio", (3.0, D / 2 - 2.0, F + 3.35), 0, "RadioSet"); h.put("Chair", (3.2, D / 2 - 5.4, F), 170)
     h.put("Stove", (9.4, 4.4, F), 0)
-    h.put("Desk", (7.4, -5.4, F), 180); h.put("Chair", (7.4, -2.4, F), 8)
+    h.put("Desk", (7.4, -5.4, F), 180); h.put("Chair", (12.2, -5.8, F), 80)
     h.put("Closet", (-W / 2 + 2.2, 4.4, F), -90); h.put("Cabinet", (W / 2 - 1.8, -1.0, F), 90)
     h.put("Chart", (-2.6, D / 2 - .55, F + 4.7), 0); h.put("Cast", (6.4, D / 2 - 2.2, F + 3.35), 14)
     h.put("Chest", (-W / 2 + 2.2, -2.2, F), -90)
@@ -352,7 +355,7 @@ def Shack():
     k = dict(out="batten", inn="boards", foot=1.2)
     h.wall((-W / 2, -D / 2), (W / 2, -D / 2), F, E, [door(3, F, lamp=True), win(12.4, 4, 4, 3.4, lit=True)], **k)
     h.wall((W / 2, -D / 2), (W / 2, D / 2), F, E, [vault(6, 3.7, 4.4, 4.4)], top=t, **k)
-    h.wall((W / 2, D / 2), (-W / 2, D / 2), F, E, [win(8, 4.2, 3.6, 3)], **k)
+    h.wall((W / 2, D / 2), (-W / 2, D / 2), F, E, [win(13.3, 4.2, 3.6, 3)], **k)
     h.wall((-W / 2, D / 2), (-W / 2, -D / 2), F, E, [win(6, 4.2, 3.6, 3, lit=True)], top=t, **k)
     corners(h, W, D, F - 1.2, E - .2)
     h.floor(-W / 2 + .1, W / 2 - .1, -D / 2 + .1, D / 2 - .1, F, "x", .2, .4)
@@ -361,12 +364,12 @@ def Shack():
     h.steps((-W / 2 + 5.3, -D / 2 - .3, 0), 0, 6, F, 0)
     pipe(h, -6.4, 3.6, F + 7, top + 1.6)
     h.put("Stove", (-6.4, 3.6, F), 0, "lit")
-    h.put("Bunk", (6.8, 2.4, F), 0); h.put("Closet", (.2, D / 2 - 2.0, F), 0)
-    h.put("Desk", (4.8, -5.4, F), 180); h.put("Gramophone", (6.2, -5.6, F + 3.35), 170)
+    h.put("Bunk", (5.8, D / 2 - 2.5, F), 90); h.put("Closet", (W / 2 - 2.2, -5.2, F), 90, "low")
+    h.put("Desk", (1.8, -5.6, F), 180); h.put("Gramophone", (3.2, -5.8, F + 3.35), 170)
     h.put("Chest", (-W / 2 + 2.0, -1.6, F), -90)
-    h.mark("candle", (3.2, -5.4, F + 3.35))
+    h.mark("candle", (.2, -5.6, F + 3.35))
     h.mark("sign", (-W / 2 + 5.3, -D / 2 - .45, 9.0), 0, (6.2, 1, 1.2), tag="FOREMAN")
-    h.mark("item", (4.4, -5.8, F + 3.3)); h.mark("item", (-3, 5.6, F))
+    h.mark("item", (1.4, -6.0, F + 3.3)); h.mark("item", (-1.6, 4.6, F))
     return h.shapes()
 
 
@@ -538,8 +541,8 @@ def OldCamp():
     for a, b in (((-20, -9, .4), (-8, 8, 10.6)), ((2, 11.6, 12), (6, -3, .5)), ((-3, -11, .4), (9, -10, 5.2)), ((18, 10, .4), (23, -8, 3))):
         h.beam(a, b, (.5, .8), solid=True)
     h.floor(-W / 2 + 1, -W / 2 + 16, 0, D / 2 - .6, .25, "x", .2, miss=.25, note=False)
-    h.put("RustRange", (17.6, 8.8, 0), 35); h.put("Closet", (-21.4, 9.6, .25), -90); h.put("Chest", (20.6, -9.8, 0), 90)
-    h.put("Boulder1", (3, -7, -.3), 0); h.put("Drum", (-10.6, 10.4, .25), 30, "rust")
+    h.put("RustRange", (14.6, -10.6, 0), 180); h.put("Closet", (-21.4, 9.6, .25), -90); h.put("Chest", (20.4, -8.8, 0), 90)
+    h.put("Boulder1", (0, -4.6, -.3), 0); h.put("Drum", (-10.6, 10.4, .25), 30, "rust")
     h.mark("fire", (12, 7.4, .6), tag="embers")
     h.mark("item", (14.8, 1.4, 0)); h.mark("item", (-15, 5, .25)); h.mark("item", (20, 3, 0))
     return h.shapes()
@@ -603,7 +606,7 @@ def FishHut():
     W, D, E, F = 16, 13, 13.2, 4.6
     t = gable(0, D, E, 32)
     k = dict(out="boards", inn=None, core=False, miss=.05, foot=.6)
-    h.wall((-W / 2, -D / 2), (W / 2, -D / 2), F, E, [door(2.4, F, lamp=True), win(10, F + 3.2, 3.4, 3)], **k)
+    h.wall((-W / 2, -D / 2), (W / 2, -D / 2), F, E, [door(2.4, F, lamp=True, leaf=None), win(10, F + 3.2, 3.4, 3)], **k)
     h.wall((W / 2, -D / 2), (W / 2, D / 2), F, E, [], top=t, **k)
     h.wall((W / 2, D / 2), (-W / 2, D / 2), F, E, [vault(5.8, F + 2.8, 4.4, 4.6)], **k)
     h.wall((-W / 2, D / 2), (-W / 2, -D / 2), F, E, [win(4.6, F + 3.2, 3.4, 3, lit=True)], top=t, **k)
@@ -616,8 +619,8 @@ def FishHut():
     h.rail((-W / 2 - .7, -D / 2 - 4.7), (1.6, -D / 2 - 4.7), F, 3.1)
     h.steps((5, -D / 2 - 4.8, 0), 0, 6, F, 0, .8, 1.3, rail=True)
     h.put("Bunk", (W / 2 - 2.8, 1.4, F), 0); h.put("Chest", (-W / 2 + 2, 3.6, F), -90); h.put("NetRack", (-1, D / 2 - .8, F + 4.6), 0)
-    h.put("Crate", (-5, -D / 2 - 3, F), 10)
-    h.mark("lamp", (0, 0, E), 0, tag="hang"); h.mark("item", (0, 3.6, F)); h.mark("item", (-6, -D / 2 - 2.6, F))
+    h.put("Crate", (7.4, -D / 2 - 1.9, F), 10)
+    h.mark("lamp", (0, 0, E), 0, tag="hang"); h.mark("item", (0, 3.6, F)); h.mark("item", (-7, -D / 2 - 2.6, F))
     return h.shapes()
 
 
