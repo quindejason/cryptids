@@ -23,6 +23,7 @@ local Specs = {
 		},
 		on = { Hat = "Head", Hair = "Head", Shirt = "UpperTorso", Sack = "UpperTorso", SackNeck = "UpperTorso", SackOpen = "UpperTorso", SackInside = "UpperTorso" },
 		hidden = { SackNeck = true, SackOpen = true, SackInside = true }, -- for his own view, and for the kill (Client/Motion)
+		plain = { SackInside = Color3.fromRGB(26, 20, 15) }, -- no picture on it, only this colour
 		soft = { Shirt = true, Hat = true, Hair = true, LeftLowerLeg = true, RightLowerLeg = true, LeftUpperArm = true, RightUpperArm = true, LeftUpperLeg = true, RightUpperLeg = true, LowerTorso = true, Sack = true, SackOpen = true }, -- thin cloth: seen from both sides
 		hull = { V3(1.8, 6.4, 1.8), V3(0, 0.9, 0) },
 		eyes = { V3(0.13, 4.13, -1.02), V3(-0.13, 4.13, -1.02) }, -- his right, his left
@@ -155,6 +156,9 @@ local function build(id, file, at)
 			if s.tint and p:FindFirstChildOfClass("SurfaceAppearance") then
 				p:FindFirstChildOfClass("SurfaceAppearance").Color = s.tint[s.soft[p.Name] and "fur" or "skin"]
 			end
+		end
+		if s.plain and s.plain[p.Name] then
+			p.Color, p.Material = s.plain[p.Name], Enum.Material.Fabric
 		end
 		if s.hidden and s.hidden[p.Name] then
 			p.Transparency, p.CastShadow = 1, false

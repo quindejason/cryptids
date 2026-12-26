@@ -3,7 +3,7 @@
        Swings.path(id, low)       { speed, strike, contact, to, act, path = { { time, shoulder, claws }, ... }, duck } from the middle of the
                                   body at scale 1. Times are in the animation's own seconds. nil = no arm (yet): Combat measures
                                   duck = true: it goes over whoever crouches
-       Swings.low(root, them)     true = the one in front crouches: it bends down for them ("SwingLow", low = true everywhere here)
+       Swings.low(root, them)     true = the one in front crouches or stands lower: it bends down for them ("SwingLow", low = true everywhere here)
        Swings.push(root, id, them, low)  one frame of the leap (server, for a bot)
        Swings.throw(root, id, them, low, done)  the whole leap (Client/Controls, for a player). done: the arm is furthest out.
                                   Swings.stop() ends it early
@@ -61,19 +61,19 @@ local ARMS = {
 	},
 	ElSilbon = { -- his sack: slow and wide, and whoever goes down after he has begun is under it
 		size = 1, strike = 0.56, contact = 0.725, duck = true,
-		path = {
-			{ 0.667, V3(0.9, 1.7, -1.6), V3(6.9, -0.4, -1.9) },
-			{ 0.675, V3(0.9, 1.5, -1.8), V3(6.8, -0.7, -3.6) },
-			{ 0.683, V3(0.8, 1.3, -2.1), V3(6.2, -1, -5.3) },
-			{ 0.692, V3(0.7, 1.1, -2.3), V3(5.1, -1.3, -6.8) },
-			{ 0.7, V3(0.6, 0.9, -2.5), V3(3.8, -1.6, -7.9) },
-			{ 0.708, V3(0.4, 0.6, -2.7), V3(2.2, -1.8, -8.6) },
-			{ 0.717, V3(0.2, 0.4, -2.9), V3(0.7, -2, -9) },
-			{ 0.733, V3(-0.1, 0.2, -3), V3(-1.3, -1.9, -8.9) },
-			{ 0.75, V3(-0.3, 0.1, -3), V3(-2.7, -1.7, -8.5) },
-			{ 0.767, V3(-0.5, 0, -3), V3(-4.2, -1.4, -7.9) },
-			{ 0.783, V3(-0.6, 0, -2.9), V3(-5.7, -1.1, -6.9) },
-			{ 0.8, V3(-0.7, 0, -2.9), V3(-6.8, -1, -5.4) },
+		path = { -- the shoulder 0.8 lower than read: right in front of him it would pass over people's heads
+			{ 0.667, V3(0.9, 0.9, -1.6), V3(6.9, -0.4, -1.9) },
+			{ 0.675, V3(0.9, 0.7, -1.8), V3(6.8, -0.7, -3.6) },
+			{ 0.683, V3(0.8, 0.5, -2.1), V3(6.2, -1, -5.3) },
+			{ 0.692, V3(0.7, 0.3, -2.3), V3(5.1, -1.3, -6.8) },
+			{ 0.7, V3(0.6, 0.1, -2.5), V3(3.8, -1.6, -7.9) },
+			{ 0.708, V3(0.4, -0.2, -2.7), V3(2.2, -1.8, -8.6) },
+			{ 0.717, V3(0.2, -0.4, -2.9), V3(0.7, -2, -9) },
+			{ 0.733, V3(-0.1, -0.6, -3), V3(-1.3, -1.9, -8.9) },
+			{ 0.75, V3(-0.3, -0.7, -3), V3(-2.7, -1.7, -8.5) },
+			{ 0.767, V3(-0.5, -0.8, -3), V3(-4.2, -1.4, -7.9) },
+			{ 0.783, V3(-0.6, -0.8, -2.9), V3(-5.7, -1.1, -6.9) },
+			{ 0.8, V3(-0.7, -0.8, -2.9), V3(-6.8, -1, -5.4) },
 		},
 		low = {
 			{ 0.667, V3(1, 0.3, -2.2), V3(7, -2.2, -2.4) },
@@ -172,10 +172,14 @@ local function nearest(root, them)
 	return best, near, ahead
 end
 
--- Does it strike low, because the one in front of it crouches?
+-- Does it strike low, because the one in front of it crouches, or stands further down a slope?
+local function ground(body)
+	local hum = body.Parent:FindFirstChildOfClass("Humanoid")
+	return body.Position.Y - body.Size.Y / 2 - (hum and hum.HipHeight or 0)
+end
 function Swings.low(root, them)
 	local s, far = nearest(root, them)
-	return s ~= nil and far < 16 and s:GetAttribute("Crouch") == true
+	return s ~= nil and far < 16 and (s:GetAttribute("Crouch") == true or ground(root) - ground(s.PrimaryPart) > 1)
 end
 
 -- Setting the body's velocity isn't enough: a Humanoid that stands still brakes it away within the same frame (the Yeti got 0.5

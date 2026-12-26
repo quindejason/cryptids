@@ -130,6 +130,15 @@ function Motion.new(char, id)
 			foot.home = V3(tip.X * (spec.wide or 1), -self.tall, tip.Z + self.leg * (spec.back or 0))
 			foot.height, foot.ball = tip.Y + self.tall, V3(0, 0, -(spec.ball and spec.ball * self.size or (tip.Y + self.tall) * 1.6))
 		end
+		if not foot.hand then -- how far it reaches in front of the ankle and behind it, and where the toes bend: nothing of it may sink into the ground
+			local name = f[5] < 0 and "Left" or "Right"
+			local mesh, toe = char:FindFirstChild(name .. "Foot"), self.bones[name .. "ToeBase"]
+			local mid = self.rest[name .. "Foot"]
+			if mesh and mid then
+				foot.front, foot.behind = tip.Z - mid.Z + mesh.Size.Z / 2, mid.Z + mesh.Size.Z / 2 - tip.Z
+				foot.toe = toe and V3(0, toe.at.Y + self.tall, toe.at.Z - tip.Z)
+			end
+		end
 		self.feet[i] = foot
 	end
 	self.arms = {}
@@ -144,6 +153,15 @@ function Motion.new(char, id)
 			local a, b, c = p[name .. "Shoulder"], p[name .. "Elbow"], p[name .. "Wrist"]
 			self.straight[name] = { CFrame.fromRotationBetweenVectors((b - a).Unit, -Vector3.yAxis), CFrame.fromRotationBetweenVectors((c - b).Unit, -Vector3.yAxis) }
 		end
+	end
+	local rod = spec.rod and char:FindFirstChild(spec.rod) -- something long in the right hand: its far end may not go into the ground
+	local tie = rod and rod:FindFirstChildOfClass("Weld")
+	if tie and tie.Part0 and tie.Part0.Name == "RightHand" then
+		local on = self.rest.RightHand * tie.C0 * tie.C1:Inverse()
+		local half = rod.Size / 2
+		half *= half.X > max(half.Y, half.Z) and Vector3.xAxis or half.Y > half.Z and Vector3.yAxis or Vector3.zAxis
+		local a, b = on * half, on * -half
+		self.rod = (a - p.RightWrist).Magnitude > (b - p.RightWrist).Magnitude and a or b
 	end
 	self.hold = {} -- Left, Right = a place in the world that hand holds on to
 	self.params = RaycastParams.new()
@@ -592,7 +610,19 @@ function Motion:update(dt)
 		f.turn = CFrame.Angles(0, clamp(yaw, -0.9, 0.9), 0) * ang(f.pitch * (not hoofed and spec.flick or 1) + f.heel, 0, 0)
 		local foot = inv * f.pos + step + V3(0, f.up + f.hop, 0)
 		local a = V3(0, f.height, 0)
-		f.goal = foot + CFrame.Angles(0, yaw, 0) * f.ball + f.turn * (a - f.ball)
+		local ball = CFrame.Angles(0, yaw, 0) * f.ball
+		if f.front then -- the heel, the bend of the toes and their tips
+			local low = min((f.turn * (V3(0, 0, f.behind) - f.ball)).Y, 0)
+			if f.toe then
+				local bend = clamp(-f.pitch * (not hoofed and spec.flick or 1), -10, 46) * 0.85 * (1 - air) - f.heel
+				local tips = f.toe + ang(bend, 0, 0) * V3(0, -f.toe.Y, -f.front - f.toe.Z)
+				low = min(low, (f.turn * (tips - f.ball)).Y, (f.turn * (V3(0, 0, f.toe.Z) - f.ball)).Y)
+			else
+				low = min(low, (f.turn * (V3(0, 0, -f.front) - f.ball)).Y)
+			end
+			foot += V3(0, max(0, -low - f.up - f.hop) * (1 - air), 0)
+		end
+		f.goal = foot + ball + f.turn * (a - f.ball)
 		local h = self.D.LowerTorso * self.pivot[f[1]]
 		local far = ((f.goal - h) * V3(1, 0, 1)).Magnitude
 		local most = sqrt(max(0, (self.leg * (spec.pace and 0.985 or 0.99)) ^ 2 - far * far)) -- a leg that is quite straight snaps when it bends
@@ -795,6 +825,15 @@ function Motion:update(dt)
 			self:wing(n, mix(x0, fly[1], open), mix(y0, fly[2] + beatNow * fly[4], open), mix(z0, fly[3], open))
 		end
 	end
+	if self.rod and self.act then
+		local hand = self.D.RightHand
+		local wrist = hand * self.pivot.RightWrist
+		local lift = self:rests(wrist, hand * self.rod, 0.75 * self.size)
+		if lift then
+			local on = self.D.RightLowerArm.Rotation
+			self:set("RightWrist", on:Inverse() * lift * hand.Rotation)
+		end
+	end
 	if spec.trim then
 		self:trim(layer)
 	end
@@ -816,16 +855,31 @@ end
      Fat = how far its sides bulge, on top of everybody who is in it already (attribute Sack). Kick = how much it still moves.
      Opened = the open sack instead of the shut one: the middle of its rim is at Mouth, and it faces MouthDir. ]]
 local UP, DOWN = { 0, 1, 0 }, { 0, -1, 0 }
+local SACK_THICK = 0.75 -- from the middle of its far end to the outside
 local function along(d, n)
 	local z = d:Cross(n).Unit
 	return CFrame.fromMatrix(Vector3.zero, d, z:Cross(d), z)
+end
+-- Something long hangs from at and ends at ends (seen from the root part), and is so thick around its end. The turn around at
+-- that puts it onto the ground if it would go into it, or nil. It feels for the real ground, up to a step of 1.2 studs.
+function Motion:rests(at, ends, thick)
+	local floor = self.root.CFrame:PointToObjectSpace((self:ground(self.root.CFrame * ends))).Y
+	floor = (abs(floor + self.tall) < 1.2 * self.size and floor or -self.tall) + thick
+	if ends.Y >= floor then
+		return nil
+	end
+	local arm = ends - at
+	local long = arm.Magnitude
+	local up, flat = clamp(floor - at.Y, -0.95 * long, 0.95 * long), V3(arm.X, 0, arm.Z)
+	flat = flat.Magnitude > 0.05 and flat.Unit or -Vector3.zAxis
+	return CFrame.fromRotationBetweenVectors(arm.Unit, (flat * sqrt(long * long - up * up) + V3(0, up, 0)).Unit)
 end
 -- Turns and moves a bone so that everything on it stands where want says. on = the part it grows on.
 function Motion:lay(name, on, want)
 	local p, here = self.bones[name].at, self.D[on]:Inverse() * want
 	self:bend(name, CF(here * p - p) * here.Rotation)
 end
-function Motion:sack(layer)
+function Motion:sack(layer, turns)
 	local fist = self.bones.Sack0
 	if not fist then
 		return
@@ -836,7 +890,19 @@ function Motion:sack(layer)
 		local p, carry, back = fist.at, self.spec.carry.Right, D.UpperTorso
 		local grip = D.RightHand * (self.pivot.RightWrist + carry.turn:Inverse() * (p - carry.at * size)) -- the same spot in his palm
 		local turn = along(V3(layer("SackDir", DOWN)).Unit, V3(layer("SackUp", UP))) * along((self.bones.Sack1.at - p).Unit, Vector3.yAxis):Inverse()
-		self:lay("Sack0", "UpperTorso", CF((back * p):Lerp(grip, held)) * back.Rotation:Lerp(turn, held) * CF(-p))
+		local at = (back * p):Lerp(grip, held)
+		local whole = CF(at) * back.Rotation:Lerp(turn, held) * CF(-p)
+		local far = whole -- where its far end gets to with everything bent
+		for _, name in { "Sack1", "Sack2", "Sack3" } do
+			local q = self.bones[name].at
+			far *= CF(q) * turns[name] * CF(-q)
+		end
+		local ends = far * (self.bones.Sack3.at - V3(0, 0.5 * size, 0))
+		local lift = self:rests(at, ends, SACK_THICK * size)
+		if lift then -- it lies on the ground, never in it
+			whole = CF(at) * lift * CF(-at) * whole
+		end
+		self:lay("Sack0", "UpperTorso", whole)
 	else
 		self:bend("Sack0", ID)
 	end
@@ -892,11 +958,13 @@ function Motion:trim(layer)
 		thud = hf.sack * two * thump(2 * self.phase - 2.2 * hf.lag, 1)
 		sway = hf.sack * two * cos(self.phase * TAU - 2 * hf.lag * pi)
 	end
-	self:sack(layer)
+	local turns = {}
 	for n, name in { "Sack1", "Sack2", "Sack3", "SackTail" } do
 		local bx, by, bz = layer(name, none)
-		self:bend(name, n == 1 and CF(V3(layer("SackShift", none)) * size) * ang(bx + thud * 0.75, by, bz + sway * 0.3) or n < 4 and ang(bx + thud * (0.5 + 0.25 * n), by, bz + sway * 0.3 * n) or ang(bx, by, bz))
+		turns[name] = (n == 1 and CF(V3(layer("SackShift", none)) * size) * ang(bx + thud * 0.75, by, bz + sway * 0.3) or n < 4 and ang(bx + thud * (0.5 + 0.25 * n), by, bz + sway * 0.3 * n) or ang(bx, by, bz))
+		self:bend(name, turns[name])
 	end
+	self:sack(layer, turns)
 	local hang = ID:Lerp(D.Head.Rotation:Inverse(), 0.8) -- hair hangs down, whatever the head does
 	self:bend("HairBack", hang)
 	self:bend("HairLeft", hang)

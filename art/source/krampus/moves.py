@@ -11,7 +11,7 @@ HOLD = {"Hips": (-3, 0, 0), "Waist": (-6, 4, 0), "Head": (-4, 0, 6), "Shift": (0
 GRIP = (.10, 1.0, -.55)
 
 SPEC = {
-    "pace": .92, "runs": (.6, 1.5), "stride": (4.4, .27), "stance": .36, "lift": (.07, .11), "crouch": .012, "hunch": 2, "runLean": 13, "bob": 0, "sway": .022, "ball": .88, "flick": .9,
+    "pace": .92, "runs": (.6, 1.5), "stride": (4.4, .27), "stance": .36, "lift": (.07, .11), "crouch": .012, "hunch": 2, "runLean": 13, "bob": 0, "sway": .022, "ball": .88, "flick": .9, "rod": "Birch",
     "heft": {"drop": .006, "surge": .004, "chest": 1.6, "roll": 1.0, "head": 1.0, "arm": 1.6, "lag": .10, "idle": 1.0},
     "hipTurn": 5, "chestTurn": 4, "hipRoll": 3.5, "kneeOut": .30, "wide": 1.0, "breath": (.22, 2.2), "headPitch": 0, "headLoose": .10, "grip": -.10, "rock": 1.2,
     "limp": {"side": -1, "lift": .70, "dip": .008},
