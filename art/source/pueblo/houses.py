@@ -179,7 +179,7 @@ def RadioShop():
     h.slab(-W / 2 - .8, W / 2 + .8, -D / 2 - 5.0, D / 2 + .3, F)
     h.clay((-W / 2, -D / 2), (W / 2, -D / 2), F, UP, [hole(2.6, 8.6, F, F + 12.6, "mouth", open=(100, None)), hole(15.6, 6.4, F + 2.7, F + 8.6, "window")], lost=[(13.4, F + 9.8, 1.6, 2.2), (23.6, F + 12.2, 2.0, 2.6)])
     h.clay((W / 2, -D / 2), (W / 2, D / 2), F, E + 1.2, [hole(4.4, 4.0, F + 2.6, F + 6.7, "vault")])
-    h.clay((W / 2, D / 2), (-W / 2, D / 2), F, E + 1.2, [hole(4.4, DW, F, F + DH, "door", leaf=76), hole(17, 3.4, F + 3.1, F + 6.6, "window")])
+    h.clay((W / 2, D / 2), (-W / 2, D / 2), F, E + 1.2, [hole(4.4, DW, F, F + DH, "door", leaf=None), hole(17, 3.4, F + 3.1, F + 6.6, "window")])
     h.clay((-W / 2, D / 2), (-W / 2, -D / 2), F, E + 1.2, lost=[(8, F + 4, 3.0, 2.0)])
     h.clay((-W / 2, 3.4), (W / 2, 3.4), F, E - .7, [hole(15.8, DW, F, F + DH, "door", leaf=None)], ends=(2, 2), thick=.8, foot=0)
     h.deck(-W / 2 + .5, W / 2 - .5, -D / 2 + .5, D / 2 - .5, E, .7)
