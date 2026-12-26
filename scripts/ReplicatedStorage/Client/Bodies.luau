@@ -94,6 +94,24 @@ local function victimOf(char)
 	return nil
 end
 
+-- From the feet up they are dust. k = 0 to 1. keep = the start of the name of what stays
+local function crumble(char, k, keep)
+	local low, high = math.huge, -math.huge
+	for _, d in char:GetDescendants() do
+		if d:IsA("BasePart") and d.Transparency < 1 then
+			low, high = math.min(low, d.Position.Y), math.max(high, d.Position.Y)
+		end
+	end
+	for _, d in char:GetDescendants() do
+		if d:IsA("BasePart") and not (keep and string.sub(d.Name, 1, #keep) == keep) then
+			d.LocalTransparencyModifier = math.clamp(k * 2 - (d.Position.Y - low) / math.max(high - low, 1), 0, 1)
+		elseif d:IsA("Decal") then
+			d.LocalTransparencyModifier = math.clamp(k * 2 - 1, 0, 1)
+		end
+	end
+end
+Bodies.REST = 2.6 -- so long until a monster that is at rest is gone (attribute Rest = since when)
+
 -- Krampus, when he hasn't moved for a moment, stands like one of the costumes in the village.
 local Freezes = { Krampus = 1.1 }
 
@@ -124,6 +142,10 @@ local function stepMonster(char, list, dt)
 		m.target = interest(char)
 	end
 	m:update(dt)
+	local rest = char:GetAttribute("Rest")
+	if rest then
+		crumble(char, (workspace:GetServerTimeNow() - rest) / Bodies.REST, "Sack")
+	end
 end
 
 -- Everybody who is not ground to stand on.
@@ -374,6 +396,9 @@ local function stepPerson(char, dt)
 				d.LocalTransparencyModifier = 1
 			end
 		end
+	elseif hold and hold.spec.ends == "dust" and hold.t > hold.spec.gone then -- from the feet up they are dust (Client/Effects has the dust)
+		rig.into = 0.4
+		crumble(char, (hold.t - hold.spec.gone) / 0.34)
 	elseif rig.into and not hold then -- somebody saved them
 		rig.into -= dt
 		if rig.into < 0 then

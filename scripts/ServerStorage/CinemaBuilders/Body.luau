@@ -111,7 +111,7 @@ Specs.Mothman = { -- wings of two thin sheets each, on a net of bones that Clien
 		Mane = true, Trunk = true, HipFur = true, LeftArmFur = true, RightArmFur = true, LeftLegFur = true, RightLegFur = true, LeftFore = true, LeftHind = true, LeftWingFur = true,
 		RightFore = true, RightHind = true, RightWingFur = true,
 	},
-	glow = { Eyes = { "rbxassetid://123510513948711", Color3.fromRGB(255, 44, 24), 2.2 } }, -- they shine by themselves: mask, colour, strength
+	glow = { Eyes = { "rbxassetid://123510513948711", Color3.fromRGB(255, 10, 0), 3 } }, -- they shine by themselves: mask, colour, strength
 	hull = { V3(2, 6.4, 2), V3(0, 0.8, 0) },
 	eyes = { V3(0.335, 3.17, -1.24), V3(-0.335, 3.17, -1.24) },
 }

@@ -24,6 +24,9 @@ VIEW = {
     "Run": {**both(1.30, -.98, -2.05, -.25, -.20, -.95, .55, .75, -.30, .22, .55), "Cam": (-4, 0, 0, 0, -.25, 0)},
     # both arms over his eyes
     "Stunned": {"Left": (-.42, -.10, -1.25, .95, .30, -.10, -.10, .30, -.95, .15, .5), "Right": (.52, -.42, -1.40, -.95, .35, -.10, .10, .30, -.95, .15, .5), "Cam": (-12, 10, -9, 0, -.50, .4)},
+    # in the air: his arms hang wide out of the way, so that he sees the ground. Falling, both hands reach for whoever is down there
+    "Fly": {**both(1.62, -1.02, -1.95, .22, -.42, -.88, .55, .72, -.42, .10, .9), "Cam": (0, 0, 0, 0, .1, 0)},
+    "Fall": {**both(.98, -.52, -2.45, -.12, .05, -1, .78, .58, .05, .05, 1), "Cam": (0, 0, 0, 0, 0, 0)},
     "Acts": {
         # the right one comes from far out and rakes across
         "Swing": {"long": 1.0, "blendOut": .30, "keys": [

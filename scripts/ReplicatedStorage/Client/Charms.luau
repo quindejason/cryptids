@@ -322,13 +322,41 @@ function Use.Bigfoot(who, _, time)
 	end)
 end
 
+-- The lamp is set down hard, stands there and burns, and every moth of the valley comes
+function Use.Mothman(who, at, time)
+	local K = C.Mothman
+	local function lights(m, bright)
+		local core = View.make("Part", { Name = "Core", Shape = Enum.PartType.Ball, Size = V3(0.3, 0.3, 0.3), Material = Enum.Material.Neon, Color = rgb(255, 236, 196), Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, CFrame = m:GetPivot() * CF(0, 0.82, 0) }, m)
+		local glass = View.make("Part", { Name = "Glass", Shape = Enum.PartType.Cylinder, Size = V3(0.52, 0.66, 0.66), Material = Enum.Material.Glass, Color = rgb(255, 226, 170), Transparency = 0.6, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, CFrame = m:GetPivot() * CF(0, 0.86, 0) * ANG(0, 0, math.pi / 2) }, m)
+		return View.make("PointLight", { Color = rgb(255, 222, 168), Range = bright and 50 or 10, Brightness = bright or 0.5, Shadows = false }, core), core, glass
+	end
+	throw(who, "CharmLamp", at, time, function(p)
+		local m = thing("CharmLamp")
+		if not m then
+			return
+		end
+		m:PivotTo(CF(floor(p)) * ANG(0, math.random() * 6, 0))
+		local light, core = lights(m, 2.6)
+		local air = ghost({ Transparency = 1, Size = V3(5, 4, 5), CFrame = CF(m:GetPivot().Position + V3(0, 2.4, 0)) })
+		local moths = View.make("ParticleEmitter", {
+			Texture = View.Art.Moth, FlipbookLayout = Enum.ParticleFlipbookLayout.Grid2x2, FlipbookMode = Enum.ParticleFlipbookMode.Loop, FlipbookFramerate = NumberRange.new(18, 30), FlipbookStartRandom = true,
+			Color = ColorSequence.new(rgb(238, 222, 190)), LightInfluence = 1, Rate = 14, Lifetime = NumberRange.new(0.9, 1.8), Speed = NumberRange.new(2, 6), SpreadAngle = Vector2.new(180, 180), Drag = 1.5,
+			ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume, Rotation = NumberRange.new(-60, 60), RotSpeed = NumberRange.new(-220, 220), Size = Seq(0.42, 0.42), Transparency = Seq({ Key(0, 1), Key(0.15, 0.1), Key(0.8, 0.1), Key(1, 1) }),
+		}, air)
+		Sounds.at("Clank", core, 0.7, 70, 0.9)
+		Sounds.at("FlareLit", core, 0.6, 90, 0.8)
+		table.insert(areas, { key = "CharmLamp" .. tostring(core), at = core, till = os.clock() + K.Seconds, made = { m, air }, emit = { moths }, light = light, bright = 2.6, core = core, sound = 0.25 })
+	end, lights)
+end
+
 function Charms.use(who, id, at, time)
 	if who and who.Parent and Use[id] then
 		Use[id](who, at, time)
 	end
 end
 
-function Charms.hit(monster, id, seconds)
+local drawn, drawnTill = nil, 0 -- the lamp he can't look away from
+function Charms.hit(monster, id, seconds, at)
 	if not mine(monster) then
 		return
 	end
@@ -337,11 +365,30 @@ function Charms.hit(monster, id, seconds)
 	Eyes.shake = math.max(Eyes.shake, 0.9)
 	if id == "Bigfoot" then -- white, and it comes back slowly (Client/Story)
 		Story.flash = 1.25
+	elseif id == "Mothman" then
+		drawn, drawnTill = at, os.clock() + 2.6
 	elseif id == "Krampus" then -- it goes on ringing in his ears
 		run(function(t)
 			Eyes.shake = math.max(Eyes.shake, 0.35 * math.clamp(1 - t / seconds, 0, 1) * (0.6 + 0.4 * math.sin(t * 9)))
 			return t > seconds
 		end)
+	end
+end
+
+-- With the camera (Client/Start, after Dive): his eyes go to the lamp by themselves. He can pull against it, and it lets go bit by bit
+function Charms.turn(dt)
+	local left = drawnTill - os.clock()
+	if not drawn or left < 0 or not mine(View.cryptid()) then
+		drawn = nil
+		return
+	end
+	local camera = workspace.CurrentCamera
+	local to = drawn + V3(0, 1, 0) - camera.CFrame.Position
+	if to.Magnitude > 3 then
+		local flat, facing = to * V3(1, 0, 1), camera.CFrame.LookVector * V3(1, 0, 1)
+		flat = flat.Magnitude > 3 and flat.Unit or facing.Magnitude > 0.05 and facing.Unit or V3(0, 0, -1)
+		to = flat + V3(0, math.clamp(to.Y / math.max((to * V3(1, 0, 1)).Magnitude, 0.1), -0.75, 0.6), 0) -- at his feet: down there, but never straight down
+		camera.CFrame = CF(camera.CFrame.Position) * camera.CFrame.Rotation:Lerp(CFrame.lookAlong(V3(), to), 1 - math.exp(-7 * math.min(1, left / 1.6) * dt))
 	end
 end
 
@@ -362,8 +409,11 @@ function Charms.step()
 			end
 		end
 		a.light.Brightness = a.bright * math.clamp(left / 0.8 + 1, 0, 1) * (0.86 + 0.14 * math.noise(now * 7, i))
+		if a.core then -- it goes out
+			a.core.Transparency = math.clamp(-left / 0.8, 0, 1)
+		end
 		if a.sound then
-			Sounds.loop(a.key, left > 0 and 0.8 or 0, { name = "FireLoop", at = a.at, range = 90 })
+			Sounds.loop(a.key, left > 0 and (a.sound == true and 0.8 or a.sound) or 0, { name = "FireLoop", at = a.at, range = 90 })
 		end
 		if left < -3.5 or not View.hunting() then
 			if a.sound then

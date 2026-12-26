@@ -381,9 +381,14 @@ local tight, held = 0, nil
 local gauge, gaugeFill = View.bar(box, UDim2.new(0.5, -60, 1, 28), UDim2.fromOffset(120, 6), View.Ember)
 gauge.Visible = false
 
+-- Mothman picks somebody in the air with the same brackets (Client/Dive)
+local L = View.Config.Cryptids.Mothman.Ability
+local function moth(char)
+	return char and char:GetAttribute("CryptidId") == "Mothman"
+end
 local function wants()
 	local char = View.char()
-	return View.phase() == "Hunt" and View.playing() and View.role() == "Cryptid" and char and char:GetAttribute("CryptidId") == "Krampus" and not char:GetAttribute("Killing") and char or nil
+	return View.phase() == "Hunt" and View.playing() and View.role() == "Cryptid" and char and (char:GetAttribute("CryptidId") == "Krampus" or moth(char) and char:GetAttribute("Flight")) and not char:GetAttribute("Killing") and char or nil
 end
 
 function Chain.value() -- what goes to the server with the throw
@@ -394,7 +399,8 @@ function Chain.step(dt)
 	heaving()
 	Beat.step(dt)
 	local char = wants()
-	local ready = char and (char:GetAttribute("AbilityReadyAt") or 0) <= workspace:GetServerTimeNow()
+	local flies = moth(char)
+	local ready = char and (char:GetAttribute("AbilityReadyAt") or 0) <= workspace:GetServerTimeNow() and (not flies or char:GetAttribute("Flight") == "Up")
 	if char and ready then
 		local camera = workspace.CurrentCamera
 		local eye = camera.CFrame.Position
@@ -406,14 +412,14 @@ function Chain.step(dt)
 				table.insert(people, { s, s.PrimaryPart.Position })
 			end
 		end
-		Chain.target = Flight.pick(eye, camera.CFrame.LookVector, people, A, function(p)
-			return workspace:Raycast(eye, p[2] - eye, ray) == nil
+		Chain.target = Flight.pick(eye, camera.CFrame.LookVector, people, flies and L or A, function(p)
+			return workspace:Raycast(eye, p[2] - eye, ray) == nil and not (flies and (workspace:Raycast(p[2], V3(0, 45, 0), ray) or p[1]:GetAttribute("Hiding")))
 		end, Chain.target)
 		held = nil
 	elseif char and (Chain.target or held) then -- thrown: the brackets stay on them until it is over
 		held = held or { Chain.target, os.clock() }
 		Chain.target = nil
-		local on = held[1] and held[1].Parent and held[1]:GetAttribute("ChainLeft")
+		local on = held[1] and held[1].Parent and (held[1]:GetAttribute("ChainLeft") or flies and char:GetAttribute("Flight") == "Dive")
 		local over = Chain.result and Chain.result[2] > held[2] and not on
 		if not on and os.clock() - held[2] > (over and 0.3 or A.Windup + 0.9) then
 			held = nil
@@ -437,7 +443,7 @@ function Chain.step(dt)
 			end
 			local left = who:GetAttribute("ChainLeft")
 			local snag = left and who:GetAttribute("ChainSnag")
-			word.Text, word.TextColor3 = snag and "SOMETHING IS IN THE WAY" or left and "REELING IN" or held and "LOCKED ON" or "CHAIN", snag and View.Red or color
+			word.Text, word.TextColor3 = snag and "SOMETHING IS IN THE WAY" or left and "REELING IN" or held and "LOCKED ON" or flies and "DIVE" or "CHAIN", snag and View.Red or color
 			gauge.Visible = left ~= nil
 			gaugeFill.Size = UDim2.fromScale(left or 0, 1)
 		end

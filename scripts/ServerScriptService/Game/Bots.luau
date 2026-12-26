@@ -47,6 +47,15 @@ end
 
 local Beside = { Vector3.zero, Vector3.new(4.5, -2, 0), Vector3.new(-4.5, -2, 0), Vector3.new(0, -2, 4.5), Vector3.new(0, -2, -4.5) }
 
+-- Where to put the next step: where it wants to go, or for a moment out of the circle Mothman comes down in (Game/Dive)
+local function go(actor, at)
+	local side = actor.aside
+	if side and os.clock() < side[2] then
+		at = actor.root.Position + side[1] * 20
+	end
+	actor.hum:MoveTo(at)
+end
+
 -- Walks towards goal. keep() is asked often; returning false gives up.
 local function walk(actor, goal, close, keep)
 	local hull = actor.char:FindFirstChild("Hull") -- only cryptids have one
@@ -94,7 +103,7 @@ local function walk(actor, goal, close, keep)
 			if distance(actor.root.Position, goal) < close then
 				return true
 			end
-			actor.hum:MoveTo(w.Position)
+			go(actor, w.Position)
 			task.wait(0.1)
 			if distance(actor.root.Position, last) < 0.25 then
 				stuck += 1
@@ -244,9 +253,27 @@ end
 function Bots.cryptid(actor, kit)
 	local points = kit.points.Items:GetChildren()
 	local reach = Config.Cryptids[actor.char:GetAttribute("CryptidId")].Reach * 0.68
+	local flies = actor.char:GetAttribute("CryptidId") == "Mothman"
 	while actor.alive and actor.char.Parent do
 		task.wait(0.1)
 		if actor.frozen or actor.killing or os.clock() < actor.stunnedUntil then
+			continue
+		end
+		if actor.flight then -- Mothman in the air: over somebody, and down
+			local best, far
+			for _, s in Actors.survivors() do
+				local away = distance(s.root.Position, actor.root.Position)
+				if not s.beingKilled and not s.hidden and not s.safe and (not far or away < far) and not Combat.cast(s.root.Position, Vector3.new(0, 45, 0)) then
+					best, far = s, away
+				end
+			end
+			if best then
+				actor.hum:MoveTo(best.root.Position)
+				if far < 45 and math.random() < 0.15 then
+					face(actor, best.root.Position)
+					Combat.ability(actor)
+				end
+			end
 			continue
 		end
 		local target, d
@@ -259,11 +286,13 @@ function Bots.cryptid(actor, kit)
 		if not target then
 			continue
 		end
-		if d < reach + (target.hidden and 2 or 0) then
+		-- Somebody further down a steep bank is only reached from closer by: it has to go down to them
+		local above = actor.root.Position.Y - actor.hum.HipHeight - target.root.Position.Y + target.hum.HipHeight
+		if d < reach + (target.hidden and 2 or -math.clamp(above - 2, 0, 3.5)) then
 			face(actor, spot(target))
 			Combat.attack(actor)
 		elseif d < 95 then
-			if d > 12 and d < 36 and math.random() < 0.12 then
+			if d > 12 and d < (flies and 80 or 36) and math.random() < (flies and 0.4 or 0.12) then
 				face(actor, target.root.Position)
 				Combat.ability(actor)
 			end

@@ -173,7 +173,7 @@ local function startKill(c, s)
 			local at = c.root.CFrame * Moves.hold(id, seconds, c.scale, CFrame.identity)
 			local under = cast(Vector3.new(at.X, c.root.Position.Y + 1, at.Z), Vector3.new(0, -16, 0))
 			s.root.CFrame = at + Vector3.new(0, under and math.max(0, under.Position.Y + 0.7 - at.Y) or 0, 0)
-			s.char:SetAttribute("Ends", victim.ends) -- "still": they stay lying exactly like that. "gone": there is no body left
+			s.char:SetAttribute("Ends", victim.ends) -- "still": they stay lying exactly like that. "gone", "dust": there is no body left
 		end
 		endKill(c, s)
 		if not Combat.live then
@@ -324,6 +324,9 @@ local function finish(c, w, hit, now)
 	end
 	if not hit and Combat.pull then -- Game/Hides: whoever it found in a hiding place
 		hit = Combat.pull(c)
+	end
+	if hit or not w.S.again then
+		Tally.blow(hit ~= nil)
 	end
 	if hit then
 		(hit.hurt and startKill or hurt)(c, hit)
@@ -518,27 +521,15 @@ function Abilities.Chupacabra(c)
 	end)
 end
 
-function Abilities.Mothman(c)
-	local normal = c.hum.HipHeight
-	c.gliding = true
-	c.char:SetAttribute("Gliding", true)
-	c.mods.glide = { add = 13, untilTime = os.clock() + 3.4 }
-	task.spawn(function()
-		for i = 1, 10 do
-			c.hum.HipHeight = normal + 13 * i / 10
-			task.wait(0.04)
-		end
-		task.wait(2.6)
-		for i = 9, 0, -1 do
-			c.hum.HipHeight = normal + 13 * i / 10
-			task.wait(0.04)
-		end
-		c.gliding = false
-		c.char:SetAttribute("Gliding", false)
-	end)
-end
+-- Mothman rises, and comes down on somebody (Game/Dive)
+local Dive = require(script.Parent.Dive)(Combat, { cast = cast, begins = begins, lands = lands, setReady = setReady, hurt = hurt, kill = startKill })
+Abilities.Mothman = Dive.rise
 
 local WAVE = 90 -- studs a second, like the dust in Client/Effects
+local LATE = 0.25 -- seconds: a player's jump arrives here late
+local function inAir(s)
+	return cast(s.root.Position, Vector3.new(0, -(s.hum.HipHeight + s.root.Size.Y / 2 + 0.9), 0)) == nil
+end
 function Abilities.Bigfoot(c)
 	local slam = Config.Cryptids.Bigfoot.Ability
 	c.windup = true
@@ -554,19 +545,32 @@ function Abilities.Bigfoot(c)
 		end
 		local at = c.root.Position
 		Effect:FireAllClients("Slam", at, slam.Range)
-		-- The wave of dust runs out, and slows whoever it reaches.
-		local start, done = os.clock(), {}
+		-- The wave of dust runs out, and slows whoever stands on the ground when it reaches them. Whoever jumps over it can go on running.
+		local start, reached = os.clock(), {}
 		repeat
-			local far = math.min(12 + (os.clock() - start) * WAVE, slam.Range)
+			local now = os.clock()
+			local far = math.min(12 + (now - start) * WAVE, slam.Range)
 			for _, s in Actors.survivors() do
-				if not done[s] and (s.root.Position - at).Magnitude < far then
-					done[s] = true
-					s.slowUntil = os.clock() + slam.Slow
-					s.char:SetAttribute("SlowedUntil", workspace:GetServerTimeNow() + slam.Slow) -- Client/Warn
+				if not reached[s] and (s.root.Position - at).Magnitude < far then
+					reached[s] = now
+					if not s.player and math.random() < 0.3 then -- a bot that has understood it
+						s.hum.Jump = true
+						reached[s] = 0
+					end
+				end
+				if (reached[s] or 0) > 0 then
+					if s.player and inAir(s) then
+						reached[s] = 0
+						s.char:SetAttribute("SlamOver", workspace:GetServerTimeNow() + 1.6) -- Client/Warn
+					elseif not s.player or now - reached[s] > LATE then
+						reached[s] = 0
+						s.slowUntil = now + slam.Slow
+						s.char:SetAttribute("SlowedUntil", workspace:GetServerTimeNow() + slam.Slow) -- Client/Warn
+					end
 				end
 			end
 			task.wait()
-		until far >= slam.Range or not Combat.live
+		until now - start > slam.Range / WAVE + LATE or not Combat.live
 	end)
 end
 
@@ -898,10 +902,16 @@ function Combat.ability(c, value)
 		Combat.cancel(c)
 		return false
 	end
+	if c.flight then -- in the air the same key picks somebody
+		return Dive.at(c, value)
+	end
 	if not canAct(c, now) or now < c.abilityAt or c.linked then -- one chain, one catch
 		return false
 	end
 	local id = State:GetAttribute("Cryptid")
+	if id == "Mothman" and not Dive.can(c) then
+		return false
+	end
 	c.abilityAt = now + Config.Cryptids[id].Ability.Cooldown
 	setReady(c, "AbilityReadyAt", c.abilityAt)
 	Effect:FireAllClients("Ability", c.char, id)

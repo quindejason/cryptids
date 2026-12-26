@@ -17,6 +17,8 @@ local Art = {
 	Icons = "rbxassetid://140375739851912", -- 4 x 4 cells of 128
 	Signs = "rbxassetid://129311621425573", -- 4 x 2 cells of 256, white: the signs over the doors in Krampus's village. See Art.sign
 	Glint = "rbxassetid://129573834545264", -- 128 x 128, white: an eye that throws the light back
+	Dive = "rbxassetid://106541155614794", -- 512 x 512, white: the circle where Mothman comes down (art/ui/dive.py)
+	Moth = "rbxassetid://80589259720352", -- 2 by 2, white: a small moth, four moments of a wing beat (art/ui/moth.py)
 	Shaft = "rbxassetid://100371202870290", -- 128 x 128, white: a beam seen in fog, for Beam.Texture
 	Photos = { -- 768 x 512
 		Chupacabra = "rbxassetid://100562554607850",
@@ -45,9 +47,9 @@ for i, name in cells do
 	Art.Cells[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128
 end
 -- The second sheet (art/ui/icons2.png, made by art/source/timber/charms.py): what the monsters can't stand, and a few that had only a stand-in
-Art.Second = "rbxassetid://107664702644992"
+Art.Second = "rbxassetid://112550674250637"
 Art.Sheet = {} -- name -> which picture, where it isn't Art.Icons
-for i, name in { "HandBell", "Whip", "HotFat", "Juniper", "Camera", "Crouch", "ElSilbon", "Wendigo", "Krampus" } do
+for i, name in { "HandBell", "Whip", "HotFat", "Juniper", "Camera", "Crouch", "ElSilbon", "Wendigo", "Krampus", "StormLamp" } do
 	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128, Art.Second
 end
 Art.Cells.LochNess = Art.Cells.Drop -- until its dive has an icon of its own

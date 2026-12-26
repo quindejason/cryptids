@@ -427,6 +427,7 @@ local Items = {
 	["Pot of hot fat"] = { piece = "CharmFat", s = 1 },
 	["Burning juniper"] = { piece = "CharmSmoke", s = 1 },
 	["Flash camera"] = { piece = "CharmCamera", s = 1 },
+	["Storm lamp"] = { piece = "CharmLamp", s = 1 },
 	Headlight = { piece = "ForkHeadLamp", s = 1, lie = CFrame.Angles(math.pi / 2, 0, 0) },
 	Bone = { -- the one in El Silbon's film, along X, with the rings that say which note it is
 		{ S.Cylinder, Vector3.new(1.5, 0.19, 0.19), CFrame.new(), rgb(150, 132, 98), M.Slate },
@@ -700,6 +701,23 @@ function Kit:deliver(part, name, need, action, onEach, job)
 	end
 	t.remove()
 	clear()
+end
+
+-- The mission is done, and what follows is only its ending: from here on the clock can't take it away any more (Round), he stands
+-- where he is and everybody sees him there. A kill that has begun is over first. text = what stands at the top of the screen.
+function Kit:finish(text, seconds)
+	local c = Actors.cryptid()
+	self.finished = true
+	while c.killing do
+		task.wait(0.1)
+	end
+	c.frozen = true
+	c.stunnedUntil = os.clock() + 0.6 -- whatever he was in the middle of
+	c.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + seconds) -- Client/Senses
+	State:SetAttribute("Ending", true) -- nobody has to be afraid of him any more: Client/Score
+	State:SetAttribute("Stage", State:GetAttribute("Stages"))
+	State:SetAttribute("Objective", text)
+	State:SetAttribute("ProgressMax", 0)
 end
 
 function Kit:step(dt)

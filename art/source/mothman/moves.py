@@ -52,8 +52,8 @@ SPEC = {
         "Swing": {"low": 8, "long": 1.0, "blendOut": .30, "hit": .36, "keys": [
             (0, {}),
             (.22, {"Hips": (2, 10, 0), "Waist": (6, 30, 0), "Head": (-4, -30, -14), "Shift": (0, -.04, .04), "RightShoulder": (96, 0, 52), "RightElbow": (78, 0, 0), "RightWrist": (34, 0, 0), "RightHand": (0, 1, 0), "LeftShoulder": (30, 0, 14), "LeftElbow": (50, 0, 0), "Wings": (.75, -26, 16), "LeftStep": (.1, .3, 0)}),
-            (.38, {"Hips": (-14, -12, 0), "Waist": (-26, -36, 0), "Head": (14, 30, 8), "Shift": (0, -.07, -.07), "RightShoulder": (80, 0, -24), "RightElbow": (12, 0, 0), "RightWrist": (-18, 0, 0), "RightHand": (.35, 1, 0), "LeftShoulder": (-14, 0, 20), "LeftElbow": (40, 0, 0), "Wings": (.95, 38, 4), "RightStep": (.05, 1.5, 0)}, "snap"),
-            (.58, {"Hips": (-13, -13, 0), "Waist": (-25, -40, 0), "Head": (14, 32, 8), "Shift": (0, -.065, -.07), "RightShoulder": (64, 0, -40), "RightElbow": (26, 0, 0), "RightWrist": (-22, 0, 0), "RightHand": (.5, .6, 0), "LeftShoulder": (-10, 0, 18), "LeftElbow": (40, 0, 0), "Wings": (.80, 30, 0), "RightStep": (.05, 1.5, 0)}),
+            (.38, {"Hips": (-14, -12, 0), "Waist": (-26, -36, 0), "Head": (14, 30, 8), "Shift": (0, -.07, -.07), "RightShoulder": (80, 0, -60), "RightElbow": (12, 0, 0), "RightWrist": (-18, 0, 0), "RightHand": (.35, 1, 0), "LeftShoulder": (-14, 0, 20), "LeftElbow": (40, 0, 0), "Wings": (.95, 38, 4), "RightStep": (.05, 1.5, 0)}, "snap"),
+            (.58, {"Hips": (-13, -13, 0), "Waist": (-25, -40, 0), "Head": (14, 32, 8), "Shift": (0, -.065, -.07), "RightShoulder": (62, 0, -78), "RightElbow": (26, 0, 0), "RightWrist": (-22, 0, 0), "RightHand": (.5, .6, 0), "LeftShoulder": (-10, 0, 18), "LeftElbow": (40, 0, 0), "Wings": (.80, 30, 0), "RightStep": (.05, 1.5, 0)}),
             (1.0, {}),
         ]},
         # wings up, down with everything they have, and he is gone from the ground

@@ -6,6 +6,7 @@
        Wendigo   a pot of hot fat  thrown: a patch of fire that it can only wade through
        Yeti      burning juniper   thrown: a cloud that hides whoever stands in it, and he gropes about in it
        Bigfoot   a flash camera    he sees nothing but white
+       Mothman   a storm lamp      thrown: near it he can hardly get on, his eyes turn to it, and a dive comes down on the lamp instead of on somebody
      Every one of them also makes him let go of whoever he is killing, stops what he is winding up, and can't be followed by the next one at once.
        kit.charms:use(a)          the key: a flare or the charm. Also for bots
        kit.charms:hold(a, name)   "Flare", a charm's name, or nil      kit.charms:held(a)     kit.charms:is(name) ]]
@@ -49,7 +50,7 @@ function Charms:hold(a, name)
 end
 
 -- He has just had one
-function Charms:hits(c, by)
+function Charms:hits(c, by, at)
 	local K, now = self.kind, os.clock()
 	c.charmRest = now + K.Seconds + C.Rest
 	c.stunnedUntil = math.max(c.stunnedUntil, now + C.Flinch)
@@ -59,7 +60,7 @@ function Charms:hits(c, by)
 	end
 	Combat.release(c, by)
 	Tally.tool(by, K.Name, "Worked")
-	Effect:FireAllClients("Charmed", c.char, self.id, K.Seconds)
+	Effect:FireAllClients("Charmed", c.char, self.id, K.Seconds, at)
 	if by.player then
 		self.kit:hint(by, K.Works)
 	end
@@ -150,10 +151,13 @@ function Charms:step(now)
 		if c and c.alive and inside(area.at, c.root.Position, K.Radius) then
 			if not area.felt then
 				area.felt = true
-				self:hits(c, area.by)
+				self:hits(c, area.by, area.at)
 				c.tameUntil = now
 			end
 			c.tame, c.tameUntil = K.Pace, math.max(c.tameUntil or 0, now + 0.35)
+		end
+		if K.Draws and c then
+			c.lamp, c.lampUntil = area.at, now + 0.35 -- Game/Dive
 		end
 		if K.Hides then
 			for _, s in Actors.survivors() do

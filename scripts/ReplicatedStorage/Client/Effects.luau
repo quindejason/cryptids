@@ -15,6 +15,7 @@ local Senses = require(script.Parent.Senses)
 local Lens = require(script.Parent.Lens)
 local Chain = require(script.Parent.Chain)
 local Charms = require(script.Parent.Charms)
+local Dive = require(script.Parent.Dive)
 
 local On = {}
 
@@ -98,7 +99,7 @@ end
 -- What each kill sounds like, on the frame it happens: { seconds, sound, volume, speed }.
 local Blows = {
 	Chupacabra = { { 0.29, "BodyFall", 0.9, 1.1 }, { 0.83, "Flesh", 1, 1.05 }, { 1.31, "Flesh", 0.8, 1.2 }, { 1.54, "Flesh", 0.8, 0.95 }, { 1.8, "BoneSnap", 0.9, 1.1 } },
-	Mothman = { { 0.33, "Flap", 1.2, 0.6 }, { 0.8, "Flap", 0.9, 0.5 }, { 1.78, "BoneSnap", 1.2, 0.95 }, { 1.84, "Flesh", 0.8, 0.8 } },
+	Mothman = { { 0.22, "BodyFall", 0.5, 1.3 }, { 0.86, "Flap", 1.2, 0.5 }, { 1.92, "BoneSnap", 1.1, 0.9 }, { 2.4, "Flap", 1.4, 0.6 } }, -- lifted, his wings close round them, open again: nobody there
 	Bigfoot = { { 0.2, "BodyFall", 0.6, 1.3 }, { 2.1, "GroundSlam", 0.75, 1 }, { 2.11, "BoneSnap", 1.2, 0.9 }, { 2.14, "BodyFall", 1.2, 0.72 } }, -- lifted up to his face, roared at, and slammed down
 	Yeti = { { 0.22, "BodyFall", 0.8, 1.05 }, { 1.04, "YetiSqueeze", 1, 1.1 }, { 1.5, "YetiSqueeze", 1.3, 0.9 }, { 1.52, "BoneSnap", 1.1, 0.85 }, { 2.46, "BodyFall", 1, 0.8 } }, -- a bear's hug: he squeezes twice
 	ElSilbon = { { 0.12, "SackHit", 1, 0.95 }, { 0.34, "BodyFall", 1.1, 0.9 }, { 0.64, "SackOpen", 1.2, 1 }, { 1.2, "SackDrag", 1, 1 }, { 1.94, "SackShut", 1, 1 }, { 2.62, "Bones", 0.9, 0.85 } }, -- knocked flat, the sack open, dragged in, shut, and over the shoulder
@@ -158,6 +159,42 @@ local function slamDown(monster, victim)
 	local at = root.Position
 	shakeFrom(at, 90, 1.5)
 	burst(at - Vector3.new(0, 0.4, 0), 1)
+end
+
+-- A box of dust: a cloud and flakes, for whoever crumbles in it
+local Box = Enum.ParticleEmitterShape.Box
+local function dustIn(size, cf)
+	local where = ghostPart({ Size = size, CFrame = cf, Transparency = 1 })
+	local cloud = View.make("ParticleEmitter", {
+		Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(104, 94, 82), Color3.fromRGB(58, 53, 48)), LightInfluence = 1, Rate = 0, Lifetime = NumberRange.new(0.9, 2.1), Drag = 3,
+		Shape = Box, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume, Speed = NumberRange.new(1, 6), SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, -2.5, 0), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-40, 40),
+		Size = NumberSequence.new(0.9, 3.2), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(0.4, 0.62), NumberSequenceKeypoint.new(1, 1) }),
+	}, where)
+	local flakes = View.make("ParticleEmitter", {
+		Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(126, 114, 96), Color3.fromRGB(70, 64, 56)), LightInfluence = 0.9, Rate = 0, Lifetime = NumberRange.new(1.2, 2.6), Drag = 2,
+		Shape = Box, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume, Speed = NumberRange.new(2, 11), SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, -7, 0), Rotation = NumberRange.new(0, 360),
+		Size = NumberSequence.new(0.13, 0.06), Transparency = NumberSequence.new(0, 0.7),
+	}, where)
+	return where, cloud, flakes
+end
+
+-- Mothman opens his wings again, and whoever was in them is only dust, and moths that fly up out of it.
+local function toDust(monster, victim)
+	if not (monster:GetAttribute("Killing") and rootOf(victim)) then
+		return
+	end
+	local mid = (victim:FindFirstChild("UpperTorso") or rootOf(victim)).Position
+	local where, cloud, flakes = dustIn(Vector3.new(2.2, 4.4, 1.6), CFrame.lookAlong(mid - Vector3.new(0, 0.4, 0), rootOf(monster).CFrame.LookVector))
+	local moths = View.make("ParticleEmitter", {
+		Texture = View.Art.Moth, FlipbookLayout = Enum.ParticleFlipbookLayout.Grid2x2, FlipbookMode = Enum.ParticleFlipbookMode.Loop, FlipbookFramerate = NumberRange.new(18, 30), FlipbookStartRandom = true,
+		Color = ColorSequence.new(Color3.fromRGB(222, 214, 198)), LightInfluence = 0.7, Rate = 0, Lifetime = NumberRange.new(1.6, 3.2), Drag = 0.8, Shape = Box, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume,
+		Speed = NumberRange.new(3, 8), SpreadAngle = Vector2.new(70, 70), Acceleration = Vector3.new(0, 5, 0), Rotation = NumberRange.new(-50, 50), RotSpeed = NumberRange.new(-90, 90), Size = NumberSequence.new(0.5, 0.85),
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(0.75, 0.2), NumberSequenceKeypoint.new(1, 1) }), EmissionDirection = Enum.NormalId.Top,
+	}, where)
+	cloud:Emit(30)
+	flakes:Emit(150)
+	moths:Emit(16)
+	Debris:AddItem(where, 4)
 end
 
 -- In the voice they call out with (Shared/Voices).
@@ -240,6 +277,8 @@ function On.KillStart(monster, victim)
 			task.delay(0.94, Sounds.hit, "BigfootRoar", 1, { at = rootOf(monster), range = 240, lead = 0.3 })
 			task.delay(1, shakeFrom, rootOf(monster).Position, 60, 0.9)
 			task.delay(2.08, slamDown, monster, victim)
+		elseif voice("") == "Mothman" then
+			task.delay(2.36, toDust, monster, victim)
 		elseif voice("") == "Yeti" then -- he smells you first. The roar comes with the second squeeze
 			task.delay(0.5, Sounds.at, "YetiSniff", rootOf(monster), 1.2, 70)
 			task.delay(1.42, Sounds.hit, "YetiRoar", 1, { at = rootOf(monster), range = 240, lead = 0.3 })
@@ -407,8 +446,8 @@ end
 
 -- What tonight's monster can't stand (Game/Charms)
 On.Charm = Charms.use
-function On.Charmed(monster, id, seconds)
-	Charms.hit(monster, id, seconds)
+function On.Charmed(monster, id, seconds, at)
+	Charms.hit(monster, id, seconds, at)
 	if rootOf(monster) then
 		Sounds.at(voice(voice("") == "ElSilbon" and "Attack" or "Roar"), rootOf(monster), 0.85, 200, 1.2)
 	end
@@ -432,7 +471,34 @@ function On.Slam(position, range)
 	Debris:AddItem(dust, 3)
 end
 
-local Move = { Chupacabra = "Pounce", Mothman = "Glide", Bigfoot = "Slam", Yeti = "Whiteout", Wendigo = "Call", Krampus = "Chain", LochNess = "Hiss" }
+local Move = { Chupacabra = "Pounce", Mothman = "Rise", Bigfoot = "Slam", Yeti = "Whiteout", Wendigo = "Call", Krampus = "Chain", LochNess = "Hiss" }
+
+-- Mothman picks somebody, and lands on them or beside them (Game/Dive, Client/Dive)
+function On.Dive(monster, victim)
+	if rootOf(monster) then
+		Dive.at(monster, victim)
+	end
+end
+function On.Dove(monster, at, victim)
+	Dive.done()
+	if rootOf(monster) then
+		Bodies.play(monster, "Land")
+	end
+	Sounds.at("GroundSlam", at, victim and 0.55 or 0.8, 170, 1.15)
+	Sounds.at("Flap", at, 1, 110, 0.5)
+	burst(at, victim and 0.6 or 1)
+	shakeFrom(at, 70, victim and 0.8 or 1.2)
+	if mine(monster) and not victim then
+		Hud.hint("Nobody there")
+	end
+end
+function On.Alight(monster)
+	Dive.done()
+	if rootOf(monster) then
+		Bodies.play(monster, "Land", 1.4)
+		Sounds.at("Flap", rootOf(monster), 0.7, 90, 0.55)
+	end
+end
 
 -- Krampus throws his chain (Client/Chain): it leaves his hand, and then it is over, with somebody in it or not.
 function On.Chain(monster, target, from, dir)
@@ -501,6 +567,10 @@ function On.Ability(monster, id)
 		Chain.whirl(monster, View.Config.Cryptids.Krampus.Ability.Windup + 0.35)
 		return
 	end
+	if id == "Mothman" then -- up with two beats of his wings. The scream comes when he has picked somebody
+		cast[monster] = Sounds.at("Flap", rootOf(monster), 1.4, 160, 0.5)
+		return
+	end
 	if id == "Yeti" then -- a long breath, then the roar, and everything goes white (Game/Combat)
 		local breath = Sounds.at("YetiWhiteout", rootOf(monster), 1, 320)
 		cast[monster] = breath
@@ -512,6 +582,29 @@ function On.Ability(monster, id)
 		return
 	end
 	cast[monster] = Sounds.at(id .. "Roar", rootOf(monster), 0.9, 230)
+end
+
+-- The end of El Silbón's night: he crumbles over his sack (Client/Bodies), whistles once more, very far away, and the lamps of the village burn as they should.
+function On.AtRest(monster)
+	local root = rootOf(monster)
+	if not root then
+		return
+	end
+	local foot = root.Position - Vector3.new(0, monster:GetAttribute("Tall") and monster:GetAttribute("Tall") * 0.5 or 5, 0)
+	local where, cloud, flakes = dustIn(Vector3.new(3, 1.6, 3), CFrame.new(foot + Vector3.new(0, 1, 0)))
+	Debris:AddItem(where, 7)
+	Sounds.at("ElSilbonIdle", root.Position, 0.5, 400, 0.94)
+	for _, d in View.map():GetDescendants() do
+		if d:IsA("PointLight") and d.Parent.Name == "Flame" then
+			TweenService:Create(d, TweenInfo.new(3), { Brightness = d.Brightness * 1.9, Range = math.min(60, d.Range * 1.35) }):Play()
+		end
+	end
+	for i = 0, 9 do
+		where.Position = foot + Vector3.new(0, 0.8 + 0.7 * i, 0)
+		cloud:Emit(5)
+		flakes:Emit(26)
+		task.wait(Bodies.REST / 12)
+	end
 end
 
 function On.Bell(rope)
