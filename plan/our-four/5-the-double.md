@@ -3,7 +3,7 @@
 **Brady, 26 Dec 2026:** *"Add to the list of monsters skinwalker, who's ability is to mimic one of the players characters or smth along those lines. U figure the rest out with research"*. It takes the eighth place, which the Loch Ness Monster left.
 **Later that day (passed on by the coordinator, not a quote):** the name is **Skinwalker**, not The Fetch. Follow the classic Appalachian skinwalker stories, and make it look like their modern pictures. The first body didn't convince Brady. No attack while disguised, and a visible change back, seem fair.
 
-**State, 26 Dec 14:55 ET:** playable in a test copy of the game, with bots, with the mission below. **Brady: "Mission good"** (passed on by the coordinator, 26 Dec), and the third set of sounds is good. **Still waits for Brady: the story of the film and the look of the monster, so no narrator yet.** Scripts on branch `double`, nothing in the shared place. A round with real people is missing. Everything below is our decision unless it says "Brady". Numbers are first guesses.
+**State, 26 Dec 14:55 ET:** playable in a test copy of the game, with bots, with the mission below. **Brady: "Mission good"** (passed on by the coordinator, 26 Dec), and the third set of sounds is good. **The look is good too** (Brady, passed on by the coordinator). The film is finished with the narrator. Tested with two real clients on 26 Dec. Scripts on branch `double`, ready to merge. Everything below is our decision unless it says "Brady". Numbers are first guesses.
 **Brady about the first mission (mirrors, 26 Dec 12:55 ET):** *"Idk I js think holding up the mirror is too complicated, and the objective doesn't rlly make sense. I feel like objectives that keep players kind of all in one area are unfair to the players, since it makes hunting way too easy"*. Then: *"Wait wait what happened about my rule of primary objective followed by a secondary objective followed by leave and win"*, and at 13:36: *"Wait they don't NEED an escape js a resolution of sum sort"*. The mirrors are out. We keep the three roads, because they are far apart and work.
 
 **In one line:** it wears one of you, and it never answers. While one house lets it in, every road leads back into the hollow: paint the doors blue, burn its nests, get out.
@@ -159,17 +159,17 @@ Colour: blue-grey fog, rust and dead leaves, warm bulbs only where something can
 At most 3,000 of the credits that are left, so that 5,000 stay. In layers from the approved set first. New: cracking (3), breath in, scream, arc lamp, fairground organ that is out of tune (1 loop), crickets that stop. Players: 8 lines in 6 voices, such as "Is that really you?", "Which hand is your lamp in?", "Say something!", "There's two of you!", "Get behind the blue door!".
 
 ## Film
-**Shot plan, 26 Dec 2026, 14:50 ET. Brady got six stills of it and hasn't answered yet.** `Cinema/Films/Double`, no narrator recorded. Five takes, 67.9 s, about 65 words, no mirrors any more. It is never seen as itself, and the one at the door is a copy of whoever watches, so nobody is accused before the round.
+**Finished, 26 Dec 2026, 15:42 ET, sent to Brady as a widescreen video. His opinion is open.** `Cinema/Films/Double`, `Config.Cryptids.Double.Film` = 66.7. Brady, 26 Dec (passed on by the coordinator): a film only has to show the core and what to look out for. So the words are down to ten lines, and the painted door and the nest explain themselves.
 
 | | Shows | Words |
 |---|---|---|
-| 1. The grave, 14.6 s | The newest grave, dug open from inside. The camera lifts to the church, where the light is on | Sallow Fork, Kentucky, 1962. On Tuesday they buried a man. On Friday he came home for supper |
+| 1. The grave, 13.4 s | The newest grave, dug open from inside. The camera lifts to the church, where the light is on | Sallow Fork, Kentucky, 1962. On Tuesday they buried a man. On Friday he came home for supper |
 | 2. Supper, 15.4 s | Five at a long table. Four eat, he sits with flat hands. The bulbs go out for a second and a half, and only he is left, looking at us | They set him a place, and nobody asked. He never touched his plate. By morning the hollow was empty |
-| 3. The door, 13.4 s | Somebody paints a door blue by lamplight, a friend walks in past the brush | While one house lets it in, every road leads back here. So paint the doors blue. It can't come past that |
-| 4. The nest, 8.6 s | You kneel at a nest, hold a match to the hair, it catches. Something screams behind the trees and your head turns | Then burn its nests. You will hear it scream. Then get out |
-| 5. The threshold, 15.9 s | A friend walks in through the blue door. Then you come a second time, and stop before it, the lamp in the left hand. Only the head tips over. Black, one crack | A friend can follow you in. If somebody stops at the door, look which hand holds the lamp |
+| 3. The door, 13.4 s | Somebody paints a door blue by lamplight, a friend walks in past the brush | Paint the doors blue |
+| 4. The nest, 8.6 s | You kneel at a nest, hold a match to it, it catches. Something screams behind the trees and your head turns | Burn its nests |
+| 5. The threshold, 15.9 s | A friend walks in through the blue door. Then you come a second time and stop before it, the lamp in the left hand. Only the head tips over. Black, one crack | It will look like your friend. But it holds its light in the left hand |
 
-**Before the narrator is recorded:** Brady's yes, a look at a map of Kentucky for a real Sallow Fork, and the credits (at most 3,000 for this monster).
+**Narrator:** ElevenLabs "Monster Narrator", cut by `art/source/roll/films.py` ("double") and `narrator.py`. Uploads: lines 83112226228628, name for the roll 95007951689223. Sallow Fork is a made-up town.
 
 ## Checked against Dead by Daylight and the budget, 26 Dec 14:50 ET
 Principles only, from `plan/DEAD-BY-DAYLIGHT.md`. Measured in the place, in studs.
