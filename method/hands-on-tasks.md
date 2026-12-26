@@ -55,6 +55,7 @@ Every round is two jobs now, and the second one is somewhere else and louder. Th
 | Wendigo | bring the lost to the train | the boiler has gone cold: firewood to any car (as many as are alive, 2 to 6; three piles to spare) | two throws onto the pile |
 | Yeti | find the dynamite, set it | the plunger: pull it up in strokes, push it down | stroke up, stroke down |
 | Krampus | the boots | the bells. **Waits for four hand bells on the new village map** (`Bell1..4`) | |
+| Skinwalker (branch `double`) | paint the doors blue | burn its nests, then out by one of three roads | four strokes of the brush; strike a match, hold it to the hair on both sides |
 
 - `Kit:several(list, o)`: the same job at several places, only `need` of them. When enough are done the others close by themselves.
 - A stage that finds nothing to work with on its map (El Silbón's chimes on the old map) is left out, so a map can be changed without breaking the round.
