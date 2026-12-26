@@ -5,6 +5,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Calls = require(script.Parent.Calls)
+local Voices = require(ReplicatedStorage.Shared.Voices)
+local State = ReplicatedStorage.State
 local Combat = require(script.Parent.Combat)
 
 local Bots = {}
@@ -178,8 +180,10 @@ function Bots.survivor(actor, kit)
 		else
 			actor.sprintHeld = false
 			if os.clock() > (actor.shoutAt or 0) then
-				Calls.call(actor, kit.props:FindFirstChild("Lost1") and "Anybody" or "Where")
-				actor.shoutAt = os.clock() + math.random(18, 40)
+				local lost = kit.props:FindFirstChild("Lost1") ~= nil
+				local lines = Voices.wheel(State:GetAttribute("Cryptid"), Calls.voice(actor))
+				Calls.call(actor, lost and "Anybody" or lines[math.random(math.max(1, #lines))])
+				actor.shoutAt = os.clock() + (lost and math.random(18, 40) or math.random(60, 140))
 			end
 			local options = kit:options(actor)
 			if #options == 0 then

@@ -182,7 +182,7 @@ end
 local function options(role)
 	local out = {}
 	if role == "Survivor" then
-		for _, id in Voices.Wheel[State:GetAttribute("Cryptid")] do
+		for _, id in Voices.wheel(State:GetAttribute("Cryptid"), Voices.of(View.player)) do
 			table.insert(out, { line = id, words = Line[id] })
 		end
 		return out
@@ -218,7 +218,7 @@ function close()
 	end
 end
 
-function Calls.on() -- only the Wendigo's night has voices
+function Calls.on() -- everywhere since 26 Dec 2026, only what they say is different (Shared/Voices)
 	return Voices.Wheel[State:GetAttribute("Cryptid")] ~= nil
 end
 local function start(role)

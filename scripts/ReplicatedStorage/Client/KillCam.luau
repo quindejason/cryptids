@@ -12,7 +12,7 @@ local FAR, TURN = 13.5, 9 -- studs for a body of scale 1, degrees a second
 local ray = RaycastParams.new()
 ray.FilterType, ray.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
 
-local shot, clean, last, leftAt
+local shot, own, last, leftAt
 
 local function smooth(x)
 	x = math.clamp(x, 0, 1)
@@ -58,9 +58,16 @@ end
 
 -- The camera's own idea of where it looks must stay what it was, or it would come back turned.
 RunService:BindToRenderStep("KillCamBefore", Enum.RenderPriority.Camera.Value - 2, function()
-	if clean then
-		workspace.CurrentCamera.CFrame, clean = clean, nil
+	if own then
+		workspace.CurrentCamera.CFrame, own = own, nil
 	end
+end)
+RunService:BindToRenderStep("KillCamOwn", Enum.RenderPriority.Camera.Value + 1, function() -- before Eyes and Hands put anything on top
+	local camera = workspace.CurrentCamera
+	if shot and shot.look then
+		own = CFrame.lookAlong(camera.CFrame.Position, shot.look)
+	end
+	KillCam.look = camera.CFrame.LookVector
 end)
 RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, function(dt)
 	local camera, char = workspace.CurrentCamera, View.char()
@@ -68,7 +75,10 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 	KillCam.on = on
 	if on then
 		local them = victim()
-		shot = shot or begin(char, them)
+		if not shot then
+			shot = begin(char, them)
+			shot.look = KillCam.look -- where he looked before: there he looks again afterwards, whatever the mouse did
+		end
 		leftAt = nil
 		for _, p in char:GetDescendants() do -- its whole body
 			if p:IsA("BasePart") then
@@ -87,7 +97,6 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		local room = free(shot.mid, turned.ZVector, shot.far)
 		shot.room = shot.room and math.min(shot.room + 4 * dt, room) or room
 		local goal = CFrame.new(shot.mid) * turned * CFrame.new(0, 0, math.max(3.5, shot.room))
-		clean = camera.CFrame
 		camera.CFrame = shot.from:Lerp(goal, smooth(t / OUT))
 		camera.Focus = CFrame.new(shot.mid)
 		camera.FieldOfView = shot.fov + (62 - shot.fov) * smooth(t / OUT)
@@ -99,8 +108,7 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 			shot, leftAt, last = nil, nil, nil
 			return
 		end
-		clean = camera.CFrame
-		camera.CFrame = last:Lerp(clean, smooth(t))
+		camera.CFrame = last:Lerp(camera.CFrame, smooth(t))
 	end
 end)
 

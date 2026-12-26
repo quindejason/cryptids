@@ -52,7 +52,7 @@ LEG = ([HIP + (-.10, 0, .7), HIP, KNEE, ANKLE, BALL, BALL + (0, -.8, -.1)], ["Lo
 
 
 def arm_weights(P):
-    w = fingers(P, chain(P, *ARM), "LeftHand", {n: p for n, (p, r) in FINGERS.items()}, (.18, .27))
+    w = fingers(P, chain(P, *ARM), "LeftHand", {n: list(p) + [body.claw(p, r)[0][-1]] for n, (p, r) in FINGERS.items()}, (.18, .27))   # to the tip of the claw: without that point the claws stayed with the palm when a finger bent (Brady, 26 Dec 2026)
     for i in (1, 2, 3):
         add(w, "LeftHandRing%d" % i, w.pop("LeftHandPinky%d" % i))
     return w

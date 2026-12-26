@@ -8,12 +8,12 @@ OLD = elder.load("moves")
 pair, FISTS, OPEN = OLD.pair, OLD.FISTS, OLD.OPEN
 WHO, ROAR = "Yeti", "Bellow"
 SPEC = copy.deepcopy(OLD.SPEC)
-WAIT = {"LeftHand": (.30, .25, 0), "RightHand": (.30, .25, 0)}
+WAIT = {"LeftHand": (.04, .45, 0), "RightHand": (.04, .45, 0)}
 
 SPEC.update({
     "pace": .92, "runs": (.55, 1.4), "stride": (4.3, .29), "stance": .46, "lift": (.07, .13), "crouch": .030, "hunch": 4, "runLean": 17, "sway": .058, "ball": .80, "flick": .55,
     "heft": {"drop": .013, "surge": .007, "chest": 2.4, "roll": 3.4, "head": 1.2, "arm": 2.8, "lag": .15, "idle": 1.5},
-    "hipTurn": 8, "chestTurn": 4, "hipRoll": 7, "kneeOut": .42, "wide": 1.0, "breath": (.26, 2.8), "headPitch": 0, "headLoose": .13, "grip": .26, "rock": 1.6,
+    "hipTurn": 8, "chestTurn": 4, "hipRoll": 7, "kneeOut": .42, "wide": 1.0, "breath": (.26, 2.8), "headPitch": 0, "headLoose": .13, "grip": .03, "rock": 1.6,
     "arms": {"shoulder": (14, 0, 3), "elbow": (26, 0, 0), "wrist": (-16, 0, 0), "hang": .55, "walk": 9, "run": 26, "pump": 16},
     "habit": {"every": (2.2, 5.2), "turn": 26, "nod": 12, "tilt": 6, "speed": 2.4},                              # nose up, into the wind
     "jaw": {"shut": 0, "wide": 33, "rest": .05, "pant": .10},

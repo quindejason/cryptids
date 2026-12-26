@@ -147,6 +147,7 @@ Config.Cryptids = {
 		Place = "Khangri Pass, Nepal",
 		Year = 1951,
 		Speed = 17.6, -- a bear's sprint: the fastest of all for a moment, and soon out of breath
+		Each = 0.75, -- dynamite. Half of the others: it is a long way through a snowstorm for every stick (Brady, 26 Dec 2026)
 		Scale = 1,
 		Reach = 11,
 		Wide = 2.4,

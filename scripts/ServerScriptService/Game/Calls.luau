@@ -1,4 +1,4 @@
---[[ Only on the Wendigo's night does anybody speak (Brady, 26 Dec 2026). Every other round has no voices at all.
+--[[ Players can call out in every monster's round (Brady, 26 Dec 2026). No monster but the Wendigo ever speaks.
      Everybody who calls out: players with a key (nobody needs voice chat), the lost people of the Wendigo's night, the
      conductor, and the Wendigo with somebody else's voice. Who has which voice is in Shared/Voices, the wheel and the words on
      screen are in Client/Calls.
@@ -12,7 +12,7 @@ local Storm = require(ReplicatedStorage.Shared.Storm)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
-local FAR, AGAIN = 150, 1.4 -- studs on a still night, seconds between two calls
+local FAR, AGAIN = 150, 4 -- studs on a still night, seconds between two calls
 local Bots = { Ruth = "WomanA", Walter = "ManA", Elena = "WomanB", Tomas = "ManB", June = "WomanC", Harold = "ManC", Ines = "WomanA", Clyde = "ManA", Pearl = "WomanB" }
 local Known = {}
 for _, line in Voices.Lines do
@@ -39,7 +39,7 @@ end
 
 function Calls.call(actor, line)
 	local now = os.clock()
-	if not Voices.Wheel[State:GetAttribute("Cryptid")] then -- people only call out on the Wendigo's night (Brady, 26 Dec)
+	if not Voices.Wheel[State:GetAttribute("Cryptid")] then
 		return
 	end
 	if type(line) ~= "string" or not Known[line] or actor.role ~= "Survivor" or not actor.alive or actor.beingKilled or now < (actor.callAt or 0) then

@@ -45,11 +45,30 @@ local Rules = {
 	},
 }
 
+-- The same pale cloth band round everybody's arms and legs. Somebody all in black, or with see-through clothes, is still seen in a
+-- flashlight, and everybody else looks no different to the monster than before.
+local function bands(char)
+	for _, name in { "LeftUpperArm", "RightUpperArm", "LeftLowerLeg", "RightLowerLeg" } do
+		local limb = char:FindFirstChild(name)
+		if limb and not limb:FindFirstChild("Band") then
+			local band = Instance.new("Part")
+			band.Name, band.Size, band.Color, band.Material = "Band", Vector3.new(limb.Size.X * 1.07, 0.2, limb.Size.Z * 1.07), Color3.fromRGB(206, 198, 176), Enum.Material.Fabric
+			band.CanCollide, band.CanQuery, band.CanTouch, band.Massless, band.CastShadow = false, false, false, true, false
+			local weld = Instance.new("Weld")
+			weld.Part0, weld.Part1, weld.C0, weld.Parent = limb, band, CFrame.new(0, string.find(name, "Arm") and -limb.Size.Y * 0.1 or limb.Size.Y * 0.12, 0), band
+			band.Parent = limb
+		end
+	end
+end
+
 function Avatars.load(player)
 	local ok, err = pcall(player.LoadCharacterWithAvatarRulesAsync, player, Rules)
 	if not ok and player.Parent then
 		warn("Avatars: " .. tostring(err))
 		player:LoadCharacterAsync()
+	end
+	if player.Character then
+		bands(player.Character)
 	end
 end
 
@@ -60,6 +79,7 @@ function Avatars.fit(char)
 	if not ok then
 		warn("Avatars: " .. tostring(err))
 	end
+	bands(char)
 end
 
 function Avatars.low(char, on)

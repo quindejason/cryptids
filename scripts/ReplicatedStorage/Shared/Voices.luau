@@ -1,9 +1,12 @@
 --[[ Everybody who speaks: players with a button (so nobody needs voice chat), the lost people of the Wendigo's night, and
      the train's conductor. For quindejason to plug in. The buttons, who hears it, who says what when and what the Wendigo
      may copy are his; this only knows the voices. When each line is meant: plan/our-four/1-wendigo.md, "Voices".
-       Voices.Lines                          { { id, text } .. } what players can call, eight for every night, then four
-       Voices.Wheel.Wendigo                  what is on the wheel on his night. Only calling out, never asking for
-                                             help: that is what lost people and the Wendigo say (Brady, 26 Dec 2026)
+       Voices.Lines                          { { id, text } .. } what players can call
+       Voices.Wheel.<Id>                     the eight on the wheel in that monster's round: useful ones first, then ones to say for fun
+                                             (Brady, 26 Dec 2026). On the Wendigo's night they only call out, never ask for help: that is what
+                                             lost people and the Wendigo say. All of them must work as a lie in his mouth
+       Voices.wheel(id, voice)               those of them that have a recording in this voice, filled up with Voices.General. So a line is
+                                             never on the wheel before it can be heard: add the recording in Shared/Audio, and it is there
        Voices.of(player or character)        "ManA" .. "WomanC": the attribute Voice if there is one
        Voices.Lost                           { { id, who, age } .. } twelve people from the train
        Voices.LostLines, Voices.CrewLines    { { id, text } .. }
@@ -25,8 +28,25 @@ local Voices = {
 		{ "Here", "Over here!" }, { "Where", "Where are you?" }, { "Help", "Help me!" }, { "Run", "Run!" },
 		{ "Wait", "Wait for me!" }, { "Found", "I found something!" }, { "Behind", "Behind you!" }, { "Way", "This way!" },
 		{ "Anybody", "Is anybody out there?" }, { "Dig", "Dig here!" }, { "Rope", "Follow the rope!" }, { "Train", "Get to the train!" },
+		-- from here on: 26 Dec 2026, for Brady to change
+		{ "Marco", "Marco!" }, { "Promise", "It's me, I promise!" }, { "Human", "I'm definitely human!" },
+		{ "Part", "Found a part!" }, { "Coming", "He's coming, hide!" }, { "Bear", "That is NOT a bear." }, { "Smell", "Is that smell him or you?" }, { "Feet", "Nice feet!" }, { "Slow", "Too slow, big guy!" },
+		{ "Dynamite", "Got dynamite!" }, { "Fire", "Fire in the hole!" }, { "Face", "I can't feel my face." }, { "Invited", "Who invited him?" }, { "Chill", "Chill out!" }, { "Snowball", "Missed me, snowball!" },
+		{ "Bone", "Found a bone!" }, { "Still", "Don't move!" }, { "Whistling", "Was that you whistling?" }, { "Nope", "Nope. Nope. Nope." }, { "Dog", "Somebody get the dog!" }, { "Skinny", "Can't catch me, skinny!" },
+		{ "Boots", "These boots are empty!" }, { "Costume", "That costume just moved." }, { "Good", "I was good this year, I swear!" }, { "Basket", "Not the basket!" }, { "Ugly", "Merry Christmas, ugly!" }, { "HasFeet", "That one has feet!" },
+		{ "Box", "Found the box!" }, { "Bridge", "The bridge is going!" }, { "Lights", "Lights off!" }, { "Moth", "Is that a really big moth?" }, { "Wings", "Nice wings, bug boy!" }, { "Lamp", "Go find a lamp!" },
+		{ "Goat", "Got a goat!" }, { "Shh", "Shh, goat." }, { "Hiss", "Did it just hiss?" }, { "BadDog", "Bad dog!" }, { "Owes", "That goat owes me one." }, { "Down", "Down, boy!" },
 	},
-	Wheel = { Wendigo = { "Anybody", "Where", "Here", "Way", "Rope", "Train" } },
+	General = { "Here", "Behind", "Found", "Run", "Way", "Where", "Wait", "Help" },
+	Wheel = {
+		Wendigo = { "Anybody", "Where", "Here", "Way", "Rope", "Marco", "Promise", "Human" },
+		Bigfoot = { "Here", "Behind", "Part", "Coming", "Bear", "Smell", "Feet", "Slow" },
+		Yeti = { "Here", "Behind", "Dynamite", "Fire", "Face", "Invited", "Chill", "Snowball" },
+		ElSilbon = { "Here", "Behind", "Bone", "Still", "Whistling", "Nope", "Dog", "Skinny" },
+		Krampus = { "Here", "Behind", "Boots", "Costume", "Good", "Basket", "Ugly", "HasFeet" },
+		Mothman = { "Here", "Behind", "Box", "Bridge", "Lights", "Moth", "Wings", "Lamp" },
+		Chupacabra = { "Here", "Behind", "Goat", "Shh", "Hiss", "BadDog", "Owes", "Down" },
+	},
 	Names = { "ManA", "WomanA", "ManB", "WomanB", "ManC", "WomanC" },
 	Lost = {
 		{ "Clara", "a teacher on her way home", 28 }, { "George", "sells farm machines", 45 }, { "Edith", "visiting her grandchildren", 68 },
@@ -63,6 +83,18 @@ for _, who in Voices.More do
 end
 function Voices.sound(voice, line)
 	return (Kind[voice] or "Call") .. (Speaks[voice] or voice) .. line
+end
+
+function Voices.wheel(id, voice)
+	local Audio, out = require(script.Parent.Audio), {}
+	for _, list in { Voices.Wheel[id] or {}, id == "Wendigo" and { "Train" } or Voices.General } do
+		for _, line in list do
+			if #out < 8 and not table.find(out, line) and Audio[Voices.sound(voice, line)] then
+				table.insert(out, line)
+			end
+		end
+	end
+	return out
 end
 
 function Voices.of(who)

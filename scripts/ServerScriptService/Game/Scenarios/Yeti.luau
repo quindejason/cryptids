@@ -103,7 +103,7 @@ return function(kit)
 		kit:item("Dynamite", p.CFrame)
 		table.insert(free, p) -- it can be used again, much later
 	end
-	for _ = 1, need + math.max(2, math.ceil(need / 3)) do
+	for _ = 1, need + 3 do -- so that the last one is never a long search
 		put()
 	end
 	local told = false

@@ -292,7 +292,7 @@ local Items = {
 	Radiator = { piece = "ForkTruckRadiator", s = 0.72 },
 	["Spark plugs"] = { piece = "ForkSparkPlugs", s = 1.05 },
 	Present = { piece = { "Parcel1", "Parcel2", "Parcel3" }, s = 0.92 },
-	Dynamite = { piece = "HimDynamite", s = 1 },
+	Dynamite = { piece = "HimDynamite", s = 1, flag = rgb(196, 30, 24) },
 	Headlight = { piece = "ForkHeadLamp", s = 1, lie = CFrame.Angles(math.pi / 2, 0, 0) },
 	Bone = { -- the one in El Silbon's film, along X, with the rings that say which note it is
 		{ S.Cylinder, Vector3.new(1.5, 0.19, 0.19), CFrame.new(), rgb(150, 132, 98), M.Slate },
@@ -416,6 +416,21 @@ function Kit:item(name, cf)
 		low = math.max(low, math.abs(r.XVector.Y) * s.X + math.abs(r.YVector.Y) * s.Y + math.abs(r.ZVector.Y) * s.Z)
 	end
 	model:PivotTo(cf * CFrame.new(0, low, 0) * CFrame.Angles(0, self.rng:NextNumber(0, 6), 0) * lie)
+	if Items[name].flag then -- a surveyor's flag with a small lamp, to be found in a snowstorm
+		local function part(size, at, color, material)
+			local p = Instance.new("Part")
+			p.Name, p.Size, p.CFrame, p.Color, p.Material = "Flag", size, cf * at, color, material
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+			p.Parent = model
+			return p
+		end
+		part(Vector3.new(0.1, 4.6, 0.1), CFrame.new(0.9, 2.1, 0), rgb(58, 44, 34), M.Wood)
+		part(Vector3.new(0.05, 0.8, 1.3), CFrame.new(0.9, 3.9, 0.68) * CFrame.Angles(0, 0.2, 0.06), Items[name].flag, M.Fabric)
+		local lamp = part(Vector3.new(0.24, 0.24, 0.24), CFrame.new(0.9, 4.5, 0), rgb(255, 70, 40), M.Neon)
+		lamp.Shape = Enum.PartType.Ball
+		local light = Instance.new("PointLight")
+		light.Color, light.Range, light.Brightness, light.Shadows, light.Parent = rgb(255, 70, 40), 16, 2.2, false, lamp
+	end
 	model.Parent = self.map
 	CollectionService:AddTag(model.PrimaryPart, "Item")
 	local t

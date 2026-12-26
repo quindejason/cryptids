@@ -28,7 +28,7 @@ Balance.List = {
 	{ id = "FlareSeconds", at = { "Stun", "Seconds" }, name = "Flare stops it for", from = 1, to = 10, step = 0.5, unit = "s", side = "Survivor" },
 	{ id = "Lose", at = { "Chase", "Lose" }, name = "Out of sight = lost, after", from = 0.5, to = 8, step = 0.25, unit = "s", side = "Survivor" },
 
-	{ id = "Each", own = "Each", name = "Tasks each (next round)", from = 1, to = 5, step = 0.25, side = "Monster" },
+	{ id = "Each", own = "Each", name = "Tasks each (next round)", from = 0.25, to = 5, step = 0.25, side = "Monster" },
 	{ id = "Speed", own = "Speed", name = "Speed", from = 8, to = 26, step = 0.25, side = "Monster" },
 	{ id = "Reach", own = "Reach", name = "Reach", from = 4, to = 24, step = 0.5, side = "Monster" },
 	{ id = "MissSlow", at = { "Kill", "MissSlow" }, name = "Slow after a miss", from = 0, to = 4, step = 0.1, unit = "s", side = "Monster" },

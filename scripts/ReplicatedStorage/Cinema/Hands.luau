@@ -545,7 +545,7 @@ function Hands.start(View, Bodies)
 	end
 
 	-- the view's own tilt is taken off again before the camera reads the mouse, or it would add up
-	RunService:BindToRenderStep("MonsterViewBefore", Enum.RenderPriority.Camera.Value - 1, function()
+	RunService:BindToRenderStep("MonsterViewBefore", Enum.RenderPriority.Camera.Value - 3, function()
 		if (mine or rode) and clean then
 			workspace.CurrentCamera.CFrame = clean
 		end

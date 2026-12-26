@@ -216,7 +216,9 @@ local Library = {
 local function people(kind, lines, who)
 	for name, id in who do
 		for i, line in lines do
-			Library[kind .. name .. line] = { { id, 1.00, (i - 1) * 3, 0.04, 2.9 } }
+			local takes = Library[kind .. name .. line] or {} -- a second call of people() adds another take
+			table.insert(takes, { id, 1.00, (i - 1) * 3, 0.04, 2.9 })
+			Library[kind .. name .. line] = takes
 		end
 	end
 end
