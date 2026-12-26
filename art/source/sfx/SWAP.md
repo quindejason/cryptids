@@ -1,5 +1,7 @@
 # New sounds: what to swap, what to cut
 
+**Newer versions of some of these: [`SECOND-PASS.md`](SECOND-PASS.md) and `SecondPass.luau`. Where a name is in both, that one counts.**
+
 Every effect below is new, made in ElevenLabs (Sound Effects) for this game. Brady, 26 Dec 2026: the bone pickup *"is like an eating noise"*, every sound *"should be made with elevenlabs"*, footsteps should *"depend on the surface"*, players should swim, and *"make less sound effects in some places cuz they kinda just are overwhelming"*.
 
 **How to put them in.** `NewAudio.luau` beside this file has the finished lines for `Shared/Audio`. Paste them over the lines with the same name. Several sounds share one recording and each has its own place in it, the same way as the Yeti's. The loudness is already in the gain, so volumes that say "as now" can stay.

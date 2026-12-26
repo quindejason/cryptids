@@ -582,3 +582,6 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **`MapKit`:** a map can use its own ground surfaces (`b.Slots`), and water can follow a sloping creek. The engine shows no water in a chunk that has no cell of nothing but water: the kit takes care of it.
 - **`Solids`:** more names that nobody bumps into.
 - **Tested:** builds in 15 seconds without a missing model, 8,300 parts, looked at by day and night from about 20 places. **Untested:** clipping, walking, jumping windows, phones, the game's scripts on it.
+
+### 2026-12-26 04:25 ET | bradyf81's Claude
+**Sounds, second pass, from Brady's notes on the video.** New voices for the Chupacabra, Mothman, Krampus and the Wendigo, mixed from layers, each with one mark of its own; Bigfoot got a tree knock and the Yeti cracking ice, because the two sounded alike. New screams, snow, ice and metal steps, pickups, deeper impacts, calmer breathing, and the old bass hit under the sting. Uploaded. Table and what to change: `art/source/sfx/SECOND-PASS.md`, lines: `SecondPass.luau`. Nothing in Studio, nothing published. **Checked by program, not by ear. Open:** Brady's ears, and the balance in a real round.
