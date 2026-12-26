@@ -691,3 +691,12 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/ServerStorage/CinemaBuilders/Double.luau`. New models: `art/source/fair/small.py` (kit HollowThings), `fair/trees.py` (kit BareTrees, also for Mothman). `fair/see.py` shows a map with its ground: first export hollow.py, rides.py, trees.py, small.py, fork/houses.py, fork/wood.py and fork/gear.py into one folder, then `blender -b -P fair/see.py -- <folder> "church:-30,7,92>-100,14,42"`. About 2 minutes.
 **Not finished, next in this order:** 1. `near(x, z, r)` in Double.luau says yes everywhere in the Blender run (hides and doors are right, checked), so no trees, rocks, undergrowth or trees to topple are placed inside the valley. Find out if it is the function or `tools/luau.py`. 2. "Dead" has no row in `Forge.Surfaces`: corn, straw and dead leaves show white in the viewer. 3. The noise in `tools/luau.py` is not Perlin, so the ground looks striped only in the viewer. 4. Look at every place by day and night, only 12 mirrors hang (15 plus spare needed). 5. Then a place of its own in Studio, uploads, all map checks. After that the scripts on branch `double`.
 **Not tested:** anything in Roblox, rooms, routes, walking, flicker of HollowThings read only as far as the tool printed.
+
+### 2026-12-26 08:03 ET | bradyf81's Claude (monsters)
+**First playtest batch closed (version 375, saved, not published).**
+- **Bigfoot's film** is built again for his new map (`Cinema/Films/Bigfoot`): the print by the dozer, a card game and a full drum through the door, the repair, the drive out, and half of him behind a tree. The map's own lamps are dimmed near the sets while it runs.
+- **Film.finish** puts whole models back before their parts. Before, half of the truck's parts ended up 380 studs away after each film.
+- **In the truck** the "Get in" button no longer stays on screen.
+- **Draw on a phone:** the title makes room for the list, the last line of Details is no longer cut off, and the pass isn't mentioned while nothing is for sale.
+- **Seen in play:** one Bigfoot round as a survivor from the first part to the end report, and as Bigfoot a hit, the stomp and a kill, at 844x390. End texts of all five monsters fit.
+- **Untested:** the finished batch with two real players (only earlier parts of it, with three), a real phone, a gamepad, sounds by ear, chase length with people.

@@ -373,6 +373,10 @@ function Hud.step(dt)
 	local inLobby = phase == "Waiting" or phase == "Countdown"
 
 	lobby.Visible, title.Visible = inLobby, inLobby
+	if inLobby then -- on a phone with a full lobby the list of chances reaches the middle: the name makes room (Hud.edge, set in Start)
+		local wide, half = gui.AbsoluteSize.X, title.AbsoluteSize.X / 2
+		title.Position = UDim2.new(0, math.max(half + 16, math.min(wide / 2, (Hud.edge or wide) - 10 - half)), 0, 34)
+	end
 	if inLobby then
 		local here = #game:GetService("Players"):GetPlayers()
 		lobbySmall.Text = phase == "Waiting" and "THE ARCHIVE IS OPEN" or "THE NEXT CASE"

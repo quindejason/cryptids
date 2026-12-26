@@ -205,13 +205,15 @@ local function draw(o)
 	if o.private then
 		table.insert(list, "In a private server only the rounds of this visit count. Boosts and the pass do nothing here, and none are used up.")
 	else
-		table.insert(list, "The pass is a second you in the draw, with its own tickets. In a full lobby: about twice the turns of players without it.")
-		table.insert(list, "Boosts and the pass lift nobody above " .. math.round(C.Cap * 100) .. "%, unless their free chance is higher.")
+		if o.shop or marked then -- not a word about it while nobody can have it
+			table.insert(list, "The pass is a second you in the draw, with its own tickets. In a full lobby: about twice the turns of players without it.")
+		end
+		table.insert(list, "Boosts" .. ((o.shop or marked) and " and the pass" or "") .. " lift nobody above " .. math.round(C.Cap * 100) .. "%, unless their free chance is higher.")
 		table.insert(list, "Each boost adds all your tickets once more, and stays until you have been the monster. If it didn't raise your chance, it stays longer.")
 		table.insert(list, "Surviving " .. C.Escapes .. " rounds gives you a free boost. You have " .. (o.escapes or 0) .. " of " .. C.Escapes .. ", and " .. o.boosts .. (o.boosts == 1 and " boost." or " boosts."))
 	end
 	table.insert(list, "This is the chance with the " .. o.people .. " people here now. It changes when somebody comes, goes or gets tickets. Probabilities are rounded.")
-	rules.Text = table.concat(list, "\n")
+	rules.Text = table.concat(list, "\n") .. "\n" -- the empty line is for phones: there the box comes out one line too short
 end
 
 remote.OnClientEvent:Connect(function(o)
@@ -249,6 +251,7 @@ function Odds.step()
 	panel.Visible = on and not open
 	crowd.Visible = panel.Visible
 	sheet.Visible = open
+	Odds.edge = crowd.Visible and crowd.AbsolutePosition.X or nil -- where the list begins, for the title
 end
 
 return Odds

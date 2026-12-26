@@ -84,6 +84,7 @@ RunService:BindToRenderStep("CryptidsCamera", Enum.RenderPriority.Camera.Value +
 	Night.step(dt)
 	Story.step(dt)
 	Warn.step(dt)
+	Hud.edge = Odds.edge
 	Hud.lower = Warn.shown -- the sign has the middle, the news go below it
 	Hud.step(dt)
 	Odds.step()
