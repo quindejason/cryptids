@@ -18,6 +18,7 @@ local Purse = require(script.Parent.Purse)
 local Second = require(script.Parent.Second)
 local Skip = require(script.Parent.Skip)
 local Tally = require(script.Parent.Tally)
+local Weather = require(ReplicatedStorage.Shared.Weather)
 local Ward = require(script.Parent.Ward)
 local State = ReplicatedStorage.State
 local Remotes = ReplicatedStorage.Remotes
@@ -293,6 +294,7 @@ function Round.playOne()
 
 	-- 3. Roll the cryptid
 	State:SetAttribute("Cryptid", id)
+	State:SetAttribute("Weather", test("TestWeather") or Weather.draw(id))
 	phase("Roll", Config.Times.Roll)
 	local rolled = os.clock()
 	if not map then

@@ -12,6 +12,7 @@ local Stats = game:GetService("Stats")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Balance = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Balance"))
+local Weather = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Weather"))
 local State, Config = View.State, View.Config
 
 local Dev = {}
@@ -121,6 +122,15 @@ local function nextRound(p)
 		end, 50)
 		View.small(b, 18, { Position = UDim2.fromOffset(10, 6), Size = UDim2.new(1, -14, 0, 20), Text = info and info.Name or "Random", TextXAlignment = Left })
 		View.small(b, 13, { Position = UDim2.fromOffset(10, 27), Size = UDim2.new(1, -14, 0, 16), Text = info and info.Place .. ", " .. info.Year or "Like a normal round", TextXAlignment = Left, TextTransparency = 0.35, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd })
+	end
+
+	r = row(p, "WEATHER", 2) -- a map that does not have it keeps its own
+	for _, name in { false, "Usual", "Clear", "Fog", "Rain", "Dust", "Snowfall" } do
+		choice(r, name and Weather.Names[name] or "Random", 110, function()
+			return (chosen.TestWeather or false) == name
+		end, function()
+			ask("Set", "TestWeather", name or nil)
+		end)
 	end
 
 	r = row(p, "PLAY AS", 2)
