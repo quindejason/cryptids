@@ -2,8 +2,9 @@
      The map has several ways out, far apart: parts Exit1, Exit2 .. in Props, as big as the zone you walk into. They look out of the map.
        Title = what is read over it ("the south track"), Seats = true: whoever is out stands there and can be seen (a barge). Otherwise the dark has them.
        Exit1's lamp, if there is one: a model ExitLamp1 with a part Flame. It lights up by itself when the way opens. Bar1: what stands in the way until then.
+     A mission where they open the ways themselves gives its own list, calls leave:unlock(way) for each, and leave:go({ .., shut = true }) once the first is open.
      The monster is a person, and nothing here counts on them doing anything:
-       - all ways are open at the same time, so nobody can stand at every one of them
+       - several ways are open, or can be opened, at the same time, so nobody can stand at every one of them
        - whoever waits at one of them is seen by everybody, and the way is named
        - once somebody is out the others have `holds` seconds. Whoever is out by then has won ]]
 local Actors = require(script.Parent.Actors)
@@ -35,10 +36,15 @@ local function light(way, on)
 	end
 end
 
--- early = what somebody reads who tries it before it is time
-function Leave.new(kit, early)
-	local self = setmetatable({ kit = kit, ways = {}, open = false, out = 0, told = {} }, Leave)
-	while kit.props:FindFirstChild("Exit" .. #self.ways + 1) do
+-- early = what somebody reads who tries it before it is time. ways = a list of { exit, title, lamp, bar }, or nothing: Exit1, Exit2 .. of the map
+function Leave.new(kit, early, ways)
+	local self = setmetatable({ kit = kit, early = early, ways = {}, out = 0, told = {} }, Leave)
+	for _, way in ways or {} do
+		way.near, way.rest, way.gone = 0, 0, 0
+		table.insert(self.ways, way)
+		light(way, false)
+	end
+	while not ways and kit.props:FindFirstChild("Exit" .. #self.ways + 1) do
 		local i = #self.ways + 1
 		local exit = kit.props["Exit" .. i]
 		local way = { exit = exit, title = exit:GetAttribute("Title"), lamp = kit.props:FindFirstChild("ExitLamp" .. i), bar = kit.props:FindFirstChild("Bar" .. i), near = 0, rest = 0, gone = 0 }
@@ -49,15 +55,15 @@ function Leave.new(kit, early)
 		for _, way in self.ways do
 			for _, a in Actors.survivors() do
 				if not a.aboard and inside(way.exit, a.root.Position) then
-					if self.open then
+					if way.open then
 						self:getOut(way, a)
 					elseif os.clock() > (self.told[a] or 0) then
 						self.told[a] = os.clock() + TOLD
-						kit:hint(a, early)
+						kit:hint(a, self.early)
 					end
 				end
 			end
-			if self.open then
+			if way.open then
 				self:watch(way, dt)
 			end
 		end
@@ -85,7 +91,7 @@ function Leave:getOut(way, a)
 	way.gone += 1
 	kit:progress(self.out)
 	kit:announce(a.name .. " is out")
-	if not self.leaves then
+	if not self.leaves and self.holds then
 		self.leaves = os.clock() + self.holds
 		if #Actors.survivors() > 1 then
 			task.delay(3, function()
@@ -110,24 +116,53 @@ function Leave:watch(way, dt)
 	end
 end
 
--- Opens the ways and waits until everybody is out, or the time is over. o = { stage, text, holds, closing }
+-- What bars it goes: a barrier with the attribute Gone (a CFrame) swings there, anything else is taken away
+local function clear(bar)
+	local to = bar:GetAttribute("Gone")
+	if not to then
+		bar:Destroy()
+		return
+	end
+	local from = bar:GetPivot()
+	task.spawn(function()
+		for k = 1, 30 do
+			bar:PivotTo(from:Lerp(to, (k / 30) ^ 1.6))
+			task.wait(0.05)
+		end
+	end)
+	for _, d in bar:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.CanCollide = false
+		end
+	end
+end
+
+function Leave:unlock(way)
+	if way.open then
+		return
+	end
+	local kit = self.kit
+	if way.bar then
+		clear(way.bar)
+	end
+	light(way, true)
+	kit:marker(way.exit, string.upper(string.sub(way.title, 1, 1)) .. string.sub(way.title, 2))
+	-- players only have to walk in. This one is for the bots
+	local t = kit:task(way.exit, { action = "Get out", object = way.title, range = 6, urgent = true, done = function(a)
+		self:getOut(way, a)
+	end })
+	t.prompt.Enabled = false
+	way.open = true
+end
+
+-- Opens the ways and waits until everybody is out, or the time is over. o = { stage, text, holds, closing, shut = true: only those that are open already }
 function Leave:go(o)
 	local kit = self.kit
 	self.holds, self.closing = o.holds, o.closing
 	kit:objective(o.stage or 3, o.text, #Actors.survivors(), 3)
-	for _, way in self.ways do
-		if way.bar then
-			way.bar:Destroy()
-		end
-		light(way, true)
-		kit:marker(way.exit, string.upper(string.sub(way.title, 1, 1)) .. string.sub(way.title, 2))
-		-- players only have to walk in. This one is for the bots
-		local t = kit:task(way.exit, { action = "Get out", object = way.title, range = 6, urgent = true, done = function(a)
-			self:getOut(way, a)
-		end })
-		t.prompt.Enabled = false
+	for _, way in o.shut and {} or self.ways do
+		self:unlock(way)
 	end
-	self.open = true
 	while true do
 		local left = 0
 		for _, s in Actors.survivors() do
@@ -139,7 +174,9 @@ function Leave:go(o)
 		State:SetAttribute("ProgressMax", left + self.out)
 		task.wait(0.1)
 	end
-	self.open = false
+	for _, way in self.ways do
+		way.open = false
+	end
 end
 
 return Leave

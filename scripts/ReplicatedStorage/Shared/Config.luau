@@ -181,9 +181,9 @@ Config.Cryptids = {
 		Ability = { Name = "Dive", Cooldown = 20, Windup = 0.45, Seconds = 7, High = 25, Air = 25, Climb = 30, Sink = 17, Range = 62, Lock = 15, Track = 1.1, Fall = 0.8, Radius = 4, Miss = 2.2, Land = 1,
 			Tip = "Rise, look at somebody who has no roof over them, and press again to come down on them" },
 		Sense = "You see every light under the open sky. Walls and roofs hide it, and you don't go into water.",
-		Case = "The bridge is going to fall, and nobody will listen.",
-		Win = "The bridge fell at midnight. There was no one on it.",
-		Lose = "The bridge fell at midnight.",
+		Case = "The power is out, the river is barred, and by midnight the bridges fall.",
+		Win = "The bridges fell at midnight. There was no one on them.",
+		Lose = "The bridges fell at midnight. Nobody had come over.",
 		Film = 0, -- no film yet: only the title is shown
 	},
 	Bigfoot = {

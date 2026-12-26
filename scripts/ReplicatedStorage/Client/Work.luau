@@ -522,6 +522,9 @@ Kinds.stroke = {
 		if w.grips then -- its Rest says where it is when nobody pulls
 			local f = s.lift[1] + (s.lift[2] - s.lift[1]) * math.min(1, (done + (w.p < 1 and w.p or 0)) / s.n)
 			w.grips:PivotTo(w.grips:GetAttribute("Rest") * CF(0, f, 0))
+		elseif s.swing then -- a lever on its own hinge. Once it is over it stays there
+			local f = done >= s.n and 1 or w.p
+			put(w, w.tool, CF(s.hinge) * CFrame.Angles(math.rad(s.swing[1] + (s.swing[2] - s.swing[1]) * f) + shake, 0, 0))
 		elseif s.tool then
 			put(w, w.tool, CF(p.X + shake, p.Y, 0.12) * CFrame.Angles(0, flip < 0 and pi or 0, 0) * s.hold)
 		elseif s.item then

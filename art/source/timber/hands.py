@@ -1,5 +1,5 @@
 """What you hold while you work on something with your own hands (Client/Work): a wheel nut and its brace, battery clamps, a single plug, a funnel, matches,
-a tamping rod, a small spade, and a heap that is earth or snow.
+a tamping rod, a small spade, a fuse panel with its switch, and a heap that is earth or snow.
   bf.sh timber/hands.py look [names]     pictures
   TINY=1 bf.sh timber/hands.py           HandKit.glb and its pieces. The skins come from ForkLogTruck, which is in the place already. The heap takes the ground's own.
 Everything looks along +y here, which arrives in Roblox as +Z: towards whoever does the work."""
@@ -111,6 +111,78 @@ def HandSpade():                             # its edge at the origin, down
                 s.add(q, [nn * (1 if nn[1] * want > 0 else -1)] * 4, [f], [tuple(uv[i] for i in f)])
     s.tube([(0, .02, .82), (0, .05, 1.0), (0, .06, 1.3)], [.05, .085, .085], IRON, 8)
     s.tube([(0, .06, 1.2), (0, .06, 2.1), (0, .06, 2.5), (0, .06, 2.56)], [.07, .075, .095, .06], TIMBER, 10)
+    return [s]
+
+
+def fuse(s, at):                             # a paper cartridge between two brass caps, lying along x
+    x, y, z = at
+    lathe(s, (x - .42, y, z), (1, 0, 0), [(0, .0), (.0, .15), (.02, .175), (.17, .175), (.18, .15), (.66, .15), (.67, .175), (.82, .175), (.84, .15), (.84, .0)], BRASS, 16)
+    lathe(s, (x - .235, y, z), (1, 0, 0), [(0, .155), (.0, .163), (.47, .163), (.47, .155)], PAPER, 16)
+
+
+@prop
+def HandFuse():
+    s = Shape("HandFuse_Solid", 3)
+    fuse(s, (0, 0, 0))
+    return [s]
+
+
+def panel(n, full):                          # what is behind the little door: three fuses on the left, the main switch on the right (as you see it)
+    s = Shape(n + "_Solid", 3)
+    s.box((3.5, .1, 2.75), (0, -.16, 0), BLACK)
+    for z in (-1.33, 1.33):
+        s.box((3.62, .3, .12), (0, -.05, z), IRON)
+    for x in (-1.78, 1.78):
+        s.box((.12, .3, 2.78), (x, -.05, 0), IRON)
+    for x in (-1.55, 1.55):
+        for z in (-1.12, 1.12):
+            lathe(s, (x, -.11, z), (0, 1, 0), [(0, .075), (.03, .07), (.05, .03), (.05, 0)], STEEL, 8)
+    for z in (-.8, 0, .8):                   # clips that hold a fuse, and the bars that feed them
+        for e in (-1, 1):
+            x = .62 + e * .34
+            s.box((.16, .05, .3), (x, -.085, z), BRASS)
+            for f in (-1, 1):
+                s.box((.14, .24, .035), (x, .03, z + f * .19), BRASS)
+        s.box((.5, .03, .4), (.62, -.1, z), PAPER)
+        if full:
+            fuse(s, (.62, .06, z))
+    s.box((.12, .05, 1.95), (1.2, -.09, 0), COPPER)
+    s.box((.12, .05, 1.95), (.06, -.09, 0), COPPER)
+    for z in (-.8, 0, .8):
+        s.box((.2, .045, .1), (1.07, -.09, z), COPPER)
+        s.box((.12, .045, .1), (.15, -.09, z), COPPER)
+    s.box((1.05, .07, 1.95), (-.95, -.09, .05), BOARDS)
+    for e in (-1, 1):                        # the switch: hinges below, jaws above
+        x = -.95 + e * .27
+        for f in (-1, 1):
+            s.box((.045, .3, .24), (x + f * .07, .06, -.68), BRASS)
+            s.box((.045, .26, .26), (x + f * .07, .06, .6), BRASS)
+        s.box((.24, .05, .3), (x, -.05, -.68), BRASS)
+        s.box((.24, .05, .32), (x, -.05, .6), BRASS)
+        lathe(s, (x - .12, .11, -.68), (1, 0, 0), [(0, .0), (0, .05), (.24, .05), (.24, 0)], STEEL, 8)
+        s.tube([(x, -.07, .74), (x, -.07, 1.0), (x, -.07, 1.3)], [.05, .05, .05], COPPER, 7)
+        s.tube([(x, -.07, -.82), (x, -.07, -1.0), (x, -.07, -1.3)], [.05, .05, .05], COPPER, 7)
+    return [s]
+
+
+@prop
+def HandPanel():
+    return panel("HandPanel", False)
+
+
+@prop
+def HandPanelFull():
+    return panel("HandPanelFull", True)
+
+
+@prop
+def HandKnife():                             # the two blades of the main switch and its handle. Turns round x at its foot
+    s = Shape("HandKnife_Solid", 3)
+    for e in (-1, 1):
+        s.box((.05, .13, 1.45), (e * .27, 0, .7), COPPER)
+    s.box((.72, .15, .16), (0, .02, 1.36), BLACK)
+    s.tube([(0, .06, 1.36), (0, .2, 1.4), (0, .3, 1.42)], [.05, .06, .06], STEEL, 8)
+    s.tube([(0, .28, 1.42), (0, .32, 1.42), (0, .55, 1.44), (0, .8, 1.45), (0, .86, 1.45)], [.07, .12, .1, .13, .07], YELLOW, 12)
     return [s]
 
 

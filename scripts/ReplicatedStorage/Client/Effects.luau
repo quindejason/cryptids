@@ -717,34 +717,46 @@ function On.Blast(i)
 	task.delay(1.4, Sounds.at, "RockFall", front.Position, 1.4, 420, 0.75)
 end
 
-function On.BridgeFalls()
-	local map = View.map()
-	local bridge = map and map.Props:FindFirstChild("Bridge")
-	if not bridge then
-		return
-	end
-	shakeFrom(bridge:GetPivot().Position, 420, 1.8)
-	local where = bridge:GetPivot().Position
-	Sounds.play("HorrorHit", 0.35, 0.8)
+-- Mothman's crossings, at the end of his night: every Way's model Falls comes down, from its middle outwards
+local function fall(model, first)
+	local cf, size = model:GetBoundingBox()
+	local way = size.X > size.Z and cf.RightVector or cf.LookVector
+	local long = math.max(size.X, size.Z) / 2
+	shakeFrom(cf.Position, 420, 1.8)
 	for i, s in { { "MetalGroan", 0 }, { "Collapse", 0.3 }, { "Boom", 0.7 }, { "MetalGroan", 1.1 }, { "Collapse", 1.6 }, { "BigHit", 2.1 }, { "Collapse", 2.6 } } do
-		task.delay(s[2], Sounds.at, s[1], where + Vector3.new(0, 0, (i - 4) * 9), 1.4, 700, 0.8 + i * 0.03)
+		if first or i % 3 == 2 then
+			task.delay(s[2], Sounds.at, s[1], cf.Position + way * (i - 4) * 9, 1.4, 700, 0.8 + i * 0.03)
+		end
 	end
-	local middle = map:GetPivot().Position.Z - 62
 	local parts = {}
-	for _, p in bridge:GetDescendants() do
+	for _, p in model:GetDescendants() do
 		if p:IsA("BasePart") then
 			p.CanCollide = false
-			table.insert(parts, { p = p, cf = p.CFrame, wait = math.abs(p.Position.Z - middle) / 34 + math.random() * 0.4, spin = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 1.6 })
+			table.insert(parts, { p = p, cf = p.CFrame, wait = math.abs((p.Position - cf.Position):Dot(way)) / long * 1.2 + math.random() * 0.4, spin = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 1.6 })
 		end
 	end
 	local start = os.clock()
-	while os.clock() - start < 5 and bridge.Parent do
+	while os.clock() - start < 5 and model.Parent do
 		for _, d in parts do
 			local t = math.max(0, os.clock() - start - d.wait)
-			d.p.CFrame = CFrame.new(0, -26 * t * t, 0) * d.cf * CFrame.Angles(d.spin.X * t, d.spin.Y * t, d.spin.Z * t)
+			if t > 0 then
+				d.p.CFrame = CFrame.new(0, -26 * t * t, 0) * d.cf * CFrame.Angles(d.spin.X * t, d.spin.Y * t, d.spin.Z * t)
+			end
 		end
 		task.wait()
 	end
+end
+function On.BridgeFalls()
+	local map = View.map()
+	local first = true
+	for _, d in map and map.Props:GetChildren() or {} do
+		local falls = d.Name == "Bridge" and d or d.Name:match("^Way%d") and d:FindFirstChild("Falls")
+		if falls then
+			task.spawn(fall, falls, first)
+			first = false
+		end
+	end
+	Sounds.play("HorrorHit", 0.35, 0.8)
 end
 
 Effects.blast = On.Blast -- the Yeti's film uses the same one

@@ -10,6 +10,7 @@
        pour    hold, and keep the mark in the light. A step is a quarter of the can
        fit     drag every piece to where it belongs. to = { x, y }, or on = a point of the thing itself
        stroke  hold and pull from `from` to `to`. fast = only a quick one counts (a match). grips: a model of the thing itself moves with it, lift = from so high to so high. heap: earth or snow that goes along
+               swing = { from, to }, hinge: the tool is a lever and turns there, in degrees
        beat    press at the right moment (Client/Beat)
      item = how the thing you carried is held there: { at, turn, size }. pitch = how far from above you look (degrees). seconds = how long a bot takes.
      side = from where you look, as seen from the model it belongs to (else from where you stand). face = the same, as seen from the thing itself.
@@ -85,6 +86,15 @@ return {
 	-- wood into the car, one good throw
 	Firewood = { seconds = 3, pitch = 8, stages = {
 		{ kind = "stroke", n = 2, item = { V3(0, 0, 0.2), deg(0, 0, 0), 0.7 }, from = V2(0, -0.8), to = V2(0, 0.8), limit = 9, say = "Hold and swing it up onto the pile", sound = "LogDrop", slip = "LogDrop" },
+	} },
+	-- Mothman: three fuses into their clips, the numbers say which, and the main switch up with a bang
+	Power = { seconds = 7, pitch = 4, stages = {
+		{ kind = "fit", n = 3, scene = { "HandPanel", V3(0, 0.1, -0.1), deg(0, 0, 0), 1 }, mix = true, say = "Drag each fuse to its number", sound = "FuseFit", slip = "WorkSpark", pieces = {
+			{ model = "HandFuse", sign = "15", from = V2(2.45, 0.75), to = V3(-0.62, 0.9), turn = deg(0, 0, 0), into = 0.04 },
+			{ model = "HandFuse", sign = "30", from = V2(2.45, 0.05), to = V3(-0.62, 0.1), turn = deg(0, 0, 0), into = 0.04 },
+			{ model = "HandFuse", sign = "60", from = V2(2.45, -0.65), to = V3(-0.62, -0.7), turn = deg(0, 0, 0), into = 0.04 },
+		} },
+		{ kind = "stroke", n = 1, scene = { "HandPanelFull", V3(0, 0.1, -0.1), deg(0, 0, 0), 1 }, tool = "HandKnife", swing = { 115, 0 }, hinge = V3(0.95, -0.58, 0.01), from = V2(0.95, -0.75), to = V2(0.95, 0.95), fast = 5, say = "Now throw the switch up, hard", sound = "Breaker", slip = "WorkSpark" },
 	} },
 	Buried = { seconds = 6, pitch = 56, many = true, stages = {
 		{ kind = "stroke", n = 8, tool = "Mitten", hold = CFrame.new(0, -0.75, 0.45) * deg(-28, 0, 0), size = 0.6, from = V2(-0.1, 0), to = V2(2.2, 0.1), limit = 11, heap = Snow, away = true, sides = true, say = "Hold and push the snow away", sound = "Dig", slip = "IceCrack" },
