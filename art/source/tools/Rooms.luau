@@ -30,7 +30,7 @@ return function(map, o)
 		if mon ~= nil and (not o.only or table.find(o.only, g.Name)) then
 			local cf = g:GetAttribute("At") or CFrame.new(g:GetPivot().Position)
 			local lo, hi = V3(1e9, 1e9, 1e9), V3(-1e9, -1e9, -1e9)
-			for _, p in g:GetDescendants() do if p:IsA("BasePart") and p.Name == "Solid" and p.Size.Y > 4 then local v = cf:PointToObjectSpace(p.Position) lo, hi = lo:Min(v), hi:Max(v) end end
+			for _, p in g:GetDescendants() do if p:IsA("BasePart") and p.CanCollide and (p.Name == "Solid" or p.Name == "Wall") and p.Size.Y > 4 then local v = cf:PointToObjectSpace(p.Position) lo, hi = lo:Min(v), hi:Max(v) end end
 			lo -= V3(edge, 0, edge) hi += V3(edge, 0, edge)
 			local nx, nz = math.ceil((hi.X - lo.X) / step), math.ceil((hi.Z - lo.Z) / step)
 			local base = cf.Y
@@ -39,7 +39,7 @@ return function(map, o)
 			for ix = 0, nx do for iz = 0, nz do
 				local w = cf * V3(lo.X + ix * step, 0, lo.Z + iz * step)
 				local list, y = {}, base + 13.5
-				for _ = 1, 5 do -- every floor under this point, from the top down
+				for _ = 1, 12 do -- every floor under this point, from the top down
 					local hit = workspace:Raycast(V3(w.X, y, w.Z), V3(0, base - 9 - y, 0), rp)
 					if not hit then break end
 					y = hit.Position.Y - 1.1

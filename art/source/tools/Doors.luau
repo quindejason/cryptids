@@ -14,15 +14,34 @@ return function(map, kit, models, o)
 		local cf = g:GetAttribute("At")
 		local rows = cf and kit[models[g.Name] or g.Name]
 		for _, n in rows or {} do
-			if not (n[1]:match("^open:") and n[3] < 3) then continue end
+			if not (n[1]:match("^open:") and n[3] < 5) or n[1] == "open:window" then continue end
 			local him = n[1] == "open:mouth"
 			p.Size = him and V3(9, o.wide or 4.6, o.wide or 4.6) or V3(4, 2.2, 2.2)
-			local d = n[5] < n[7] and V3(math.sign(n[2]), 0, 0) or V3(0, 0, math.sign(n[4]))
+			local d = (n[5] < n[7] or n[10] and math.abs(n[10]) > 0.5) and V3(math.sign(n[2]), 0, 0) or V3(0, 0, math.sign(n[4]))
 			local bad = {}
 			for far = 1.5, him and 9 or 6, 1.5 do
-				p.CFrame = cf * CF(V3(n[2], him and 6.8 or 3.6, n[4]) + d * far) * CFrame.Angles(0, 0, math.pi / 2)
+				p.CFrame = cf * CF(V3(n[2], him and 6.8 or math.max(3.6, n[3] + 1.6), n[4]) + d * far) * CFrame.Angles(0, 0, math.pi / 2)
 				local l = workspace:GetPartsInPart(p, op)
 				if l[1] and (l[1].Parent ~= g or o.own) then table.insert(bad, far .. " " .. l[1].Name .. " of " .. l[1].Parent.Name) end
+			end
+			-- and straight through it, its own furniture too: 4 studs before and behind it a strip has to stay free
+			local kind = n[1]:sub(6)
+			local need = ({ door = 3.3, vault = 2.4, mouth = o.wide or 4.6 })[kind]
+			if need then
+				local side = cf * CF(n[2], n[3], n[4])
+				if n[10] and math.abs(n[10]) > 0.5 then side *= CFrame.Angles(0, math.pi / 2, 0) end
+				local half = math.max(n[5], n[7]) / 2 - 0.25
+				p.Shape, p.Size = Enum.PartType.Block, V3(0.3, 2.6, 0.9)
+				for dz = -3.5, 3.5, 1 do
+					local free, most = 0, 0
+					for dx = -half, half, 0.3 do
+						p.CFrame = side * CF(dx, kind == "vault" and 1.7 or 3.6, dz)
+						free = #workspace:GetPartsInPart(p, op) == 0 and free + 0.3 or 0
+						most = math.max(most, free)
+					end
+					if most < need - 0.3 then table.insert(bad, ("only %.1f wide at %.1f"):format(most, dz)) end
+				end
+				p.Shape = Enum.PartType.Cylinder
 			end
 			if #bad > 0 then
 				local w = (cf * CF(n[2], 0, n[4])).Position
