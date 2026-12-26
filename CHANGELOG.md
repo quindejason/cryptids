@@ -642,3 +642,11 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 
 ### 2026-12-26 05:45 ET | bradyf81's Claude (monster odds)
 **Prices from Brady: Monster Boost 29, pass 399.** *"maybe up the pass to 399 and then down the boost to 29"*. Changed in `Config.Odds`, `plan/MONSTER-ODDS.md` and the previews. `tools/odds_sim.luau` can also play a pass with a free daily boost, an idea that isn't built. Merged with main. Still only on the branch.
+
+### 2026-12-26 05:52 ET | bradyf81's Claude (monster odds)
+**The pass now really doubles the turns, and the lobby shows who has it.** Brady: *"it should actually give u double the rounds"*.
+- **The pass is a second seat in the draw** with its own tickets, and a turn resets only the seat that won: 18% of the rounds against 9.1% for everybody else, before it was 12% against 10%. Its name is "Double Monster Turns".
+- **New in the lobby:** everybody's chance, with a small x2 at pass owners. **The guarantee comes after 15 rounds** instead of 12. Why: `plan/MONSTER-ODDS.md`.
+- **On the Creator Dashboard:** Monster Boost 3752773449 and the pass 2133730767, both off sale. Server size 10, before 50. `Config.Odds` has the ids, `Selling` is false.
+- **Changed:** `Game/Chance`, `Game/Odds`, `Game/Save` (one new field, `second`), `Client/Odds`, `Config.Odds`, the tests, the simulation, both preview pictures. Only on the branch, not in Studio.
+- **Tested** outside Studio, 696,652 checks. **Untested:** the new list in the real game and on a phone, a real data store, a real purchase.

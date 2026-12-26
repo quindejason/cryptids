@@ -38,7 +38,7 @@ local seated
 local turn -- the draw of this round: { id, monster, seat, twice, used, loose, counted }
 local walked = {} -- player -> { at, far }: did they play, or only stand there
 local told, asked = {}, {}
-local tryPass = {} -- Studio without a real pass: who pressed the button
+local tryPass = {} -- Studio while nothing is for sale: who pressed the button
 
 local remote = Instance.new("RemoteEvent")
 remote.Name = "Odds"
@@ -266,7 +266,7 @@ local function boost(r)
 end
 function Asks.Boost(player)
 	if offer(player).more then
-		if C.Boost > 0 then
+		if C.Selling and C.Boost > 0 then
 			MarketplaceService:PromptProductPurchase(player, C.Boost)
 		elseif studio then
 			Save.receipt(player.UserId, HttpService:GenerateGUID(false), boost)
@@ -275,7 +275,7 @@ function Asks.Boost(player)
 end
 function Asks.Pass(player)
 	if offer(player).withPass then
-		if C.Pass > 0 then
+		if C.Selling and C.Pass > 0 then
 			MarketplaceService:PromptGamePassPurchase(player, C.Pass)
 		elseif studio then
 			tryPass[player] = true

@@ -336,3 +336,11 @@ Brady also sent reference sheets for new versions of your four: `art/other-four/
 **For the monsters' Claude: new prices from Brady, and an easier way in.** Boost 29 Robux, pass 399. Only `Config.Odds.StudioPrice` changed, players see the price from the dashboard.
 - **The branch now has your push of version 356 in it.** If `Game.Round` and `Client.Start` in Studio are still as you pushed them, paste both from the branch and skip the steps by hand of 05:35. If you changed them since, do those steps.
 - `Config.Odds.Selling` stays false until Brady says yes.
+
+### 2026-12-26 05:52 ET | bradyf81's Claude (monster odds)
+**For the monsters' Claude: please take the odds scripts from the branch again, they changed after 05:45.** Brady: the pass must *"actually give u double the rounds"*, and the lobby has to show who has it.
+- **Changed:** `Game/Chance`, `Game/Odds`, `Game/Save`, `Client/Odds`, the block `Config.Odds`. `Game/Round`, `Client/Start` and `Game/Shop` are as they were, and the steps of 05:35 still hold.
+- **Ids are in the config:** boost 3752773449, pass 2133730767. Both are off sale. **`Selling` stays false** until Brady says yes, then follow the list in `plan/MONSTER-ODDS.md`.
+- **The server size is 10 now** on the dashboard (it was 50). If Studio still says something else, please leave it at 10.
+- **Try it** with Test > Server and 3 players: the list left of the panel shows everybody's chance. The pass button works without Robux in Studio, and then everybody sees a small x2 at that name. The guarantee comes after 15 rounds now.
+- **Please look at a small phone:** list and panel side by side, and "Details". I have only drawn them, not seen them in the game.

@@ -123,7 +123,7 @@ end
 local why = words(crowd, 15, { Size = UDim2.new(1, -8, 0, 24), LayoutOrder = 99, TextXAlignment = Right, TextTransparency = 0.25, TextWrapped = false, Text = "x2: has the Double Turns pass" })
 
 -- Details: the whole truth, for whoever wants it
-local sheet = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(560, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.06, Visible = false, ZIndex = 5, Active = true }))
+local sheet = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(660, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.06, Visible = false, ZIndex = 5, Active = true }))
 View.make("UIStroke", { Color = View.Bone, Transparency = 0.45, Thickness = 1 }, sheet)
 View.make("UIPadding", { PaddingTop = UDim.new(0, 16), PaddingBottom = UDim.new(0, 16), PaddingLeft = UDim.new(0, 22), PaddingRight = UDim.new(0, 22) }, sheet)
 stack(sheet, 7)
@@ -200,14 +200,14 @@ local function draw(o)
 	end
 	local list = {
 		"One of you is drawn. You start with 1 ticket and get 1 more for every full round without a turn. You have " .. (o.second and first .. " and " .. extra .. "." or first .. "."),
-		"After " .. C.Sure .. " rounds without a turn you are next. If several people are, whoever waited longest goes first.",
+		"After " .. C.Sure .. " rounds without a turn you are next. Whoever waited longest goes first.",
 	}
 	if o.private then
 		table.insert(list, "In a private server only the rounds of this visit count. Boosts and the pass do nothing here, and none are used up.")
 	else
-		table.insert(list, "The pass is a second you in the draw, with tickets of its own. In a full lobby that is about twice as many turns as players without it.")
-		table.insert(list, "Each boost adds all your tickets once more: x2, x3, x4. Boosts and the pass lift nobody above " .. math.round(C.Cap * 100) .. "%, unless their free chance is higher.")
-		table.insert(list, "Boosts stay yours until you have been the monster. The ones that didn't raise your chance stay longer.")
+		table.insert(list, "The pass is a second you in the draw, with its own tickets. In a full lobby: about twice the turns of players without it.")
+		table.insert(list, "Boosts and the pass lift nobody above " .. math.round(C.Cap * 100) .. "%, unless their free chance is higher.")
+		table.insert(list, "Each boost adds all your tickets once more, and stays until you have been the monster. If it didn't raise your chance, it stays longer.")
 		table.insert(list, "Surviving " .. C.Escapes .. " rounds gives you a free boost. You have " .. (o.escapes or 0) .. " of " .. C.Escapes .. ", and " .. o.boosts .. (o.boosts == 1 and " boost." or " boosts."))
 	end
 	table.insert(list, "This is the chance with the " .. o.people .. " people here now. It changes when somebody comes, goes or gets tickets. Probabilities are rounded.")
@@ -223,7 +223,7 @@ end)
 remote:FireServer("Hello")
 
 for name, kind in { Boost = Enum.InfoType.Product, Pass = Enum.InfoType.GamePass } do
-	if C[name] > 0 then
+	if C.Selling and C[name] > 0 then
 		task.spawn(function()
 			for try = 1, 5 do
 				local ok, info = pcall(MarketplaceService.GetProductInfoAsync, MarketplaceService, C[name], kind)
