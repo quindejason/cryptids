@@ -54,10 +54,11 @@ Left out on purpose: real nations and people, ceremonies, burial-ground stories,
 - `Routes`: 169 places, one without an exact way (an item in the fisher's hut, reachable 1.5 studs beside it).
 - `MapAudit` over the whole map: 174 places that could flicker. The big ones are fixed. On the seven groups of buildings that had them 18 are left, the largest 1.9 square studs. Not fixed: spruces of one kind have 0.6 square studs of bough in bough.
 - Looked at by night: cook car, camp, shanty, store, trapper's cabin, stable, section house, tunnel, water tank, pond, signs.
-**Not checked:** a round with the mission, bots of the game, the film, a phone, ten people.
+**Not checked:** a phone, real people.
 
 ## Lessons
-- **The route finder wants about 3.5 studs more height than `AgentHeight` says.** `Game/Bots` asks for 13.1 for him and his doors are 12.9 to 14.2, so a bot Wendigo stays outside all of them. With 8.5 he gets into all of his buildings. Players fit either way.
+- **The route finder wants about 3.5 studs more height than `AgentHeight` says.** His doors are 12.9 to 14.2 high: an agent 13.1 high stays outside all of them, one of 8.5 gets into all. **The game is fine:** his `Hull` there is 6.4 high, so `Game/Bots` asks for 8.3. The 13.1 came from the body in my test copy.
+- **A film can ask for models by name.** His looked for models called Birch4 and Spruce, and here trees are loose meshes; it also showed the invisible block in `Lost11.Mound`. The monsters' Claude fixed the film. Before a map is handed over, read `Cinema/Films/<Name>.luau` for every name it uses.
 - **It also thinks in steps of 4 studs.** The stable's gate, 9 wide with its middle on a multiple of 4, was shut for a radius of 2.45. Moved by 2 studs it was open. So put the middle of a wide gate at 4 times something plus 2, and don't turn a house by 45 degrees: its roof then shuts everything below.
 - **A second wall inside a log wall flickers** between the logs. Log walls carry only an invisible block now.
 - **Two windows one over the other in one wall** filled each other in (section house). `carpentry.wall` cuts such a wall in columns now, as `pueblo/clay.py` already did.
