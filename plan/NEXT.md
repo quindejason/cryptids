@@ -57,7 +57,8 @@ How each monster is meant to play, with sources: [`../method/monster-styles.md`]
 10. **Bigfoot's film** needs new camera places on the new map (cuts at most 180 studs apart, or the lamps are late: `../method/light-after-a-jump.md`), and a better repair scene. The others after their maps are rebuilt.
 11. El Silbón's bones as real models, own hands in first person, swimming (low priority).
 12. **Mothman,** then the **Chupacabra.** Mothman: turn the power back on at boxes around the town, the bridge comes down, cross before it falls; he never enters water; lights don't show through walls. Chupacabra: find the goats and bring them to safety. He never touches them.
-13. **Last: the finishers from the old stories** (below).
+13. **Rewards** (branch `rewards`, [`REWARDS.md`](REWARDS.md)): review, bring into the shared place, hang the three lists in the lobby. After about 20 real rounds compare what both sides earn.
+14. **Last: the finishers from the old stories** (below).
 
 ## Room for the Skinwalker in the table
 Eighth monster, own thread, design in [`our-four/5-the-double.md`](our-four/5-the-double.md). It wins by standing among you as one of you. When its numbers are set, its row goes into `../method/monster-styles.md`. No window climbing for it.

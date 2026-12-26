@@ -60,6 +60,7 @@ function Charms:hits(c, by, at)
 	end
 	Combat.release(c, by)
 	Tally.tool(by, K.Name, "Worked")
+	require(script.Parent.Purse).mark(by, "held")
 	Effect:FireAllClients("Charmed", c.char, self.id, K.Seconds, at)
 	if by.player then
 		self.kit:hint(by, K.Works)

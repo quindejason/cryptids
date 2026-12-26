@@ -139,12 +139,13 @@ for name, kind in { Boost = Enum.InfoType.Product, Pass = Enum.InfoType.GamePass
 	end
 end
 
-function Odds.step()
+function Odds.step(covered) -- covered: the looks are open (Client/Purse)
 	local phase = View.phase()
-	panel.Visible = now ~= nil and (phase == "Waiting" or phase == "Countdown")
+	local lobby = now ~= nil and (phase == "Waiting" or phase == "Countdown")
+	panel.Visible = lobby and not covered
 	dusk.Visible = panel.Visible
 	local owners = {}
-	if panel.Visible then
+	if lobby then
 		for _, one in now.all do
 			local p = one.pass and Players:GetPlayerByUserId(one.id)
 			if p then

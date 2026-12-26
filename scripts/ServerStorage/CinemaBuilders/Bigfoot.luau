@@ -286,13 +286,29 @@ local function second(b, f, G, lies, long, post, surface)
 	end, function(x, z)
 		return gorge(x, z) < 15 and -10.4 or nil
 	end, area)
-	local gone, kept = 0, {}
+	local gone, kept, felled = 0, {}, {}
 	for _, p in b.scenery:GetDescendants() do -- what stood there
 		if p:IsA("BasePart") then
 			local q = p.Position - b.centre
-			if q.X < -236 and q.Z > 130 and (gorge(q.X, q.Z) < 29 or q.X < -372 and q.Z > 150 or q.X > -330 and along(TRAIL, q.X, q.Z) < 5.5 or K.toBox(q.X, q.Z, HEAD[1] + 8, HEAD[2], 9, 9) == 0) then
+			local tree = p.Name:find("^Redwood") and q.X < -262 -- whole trees, or a crown hangs in the air. They would hide the bridge from the trail
+			if q.X < -236 and q.Z > 130 and (tree and along(TRAIL, q.X, q.Z) < 16 or gorge(q.X, q.Z) < 29 or q.X < -372 and q.Z > 150 or q.X > -330 and along(TRAIL, q.X, q.Z) < 5.5 or K.toBox(q.X, q.Z, HEAD[1] + 8, HEAD[2], 9, 9) == 0) then
+				if p.Name:find("^Redwood") then
+					table.insert(felled, V3(q.X, 0, q.Z))
+				end
 				p:Destroy()
 				gone += 1
+			end
+		end
+	end
+	for _, p in b.scenery:GetDescendants() do -- a tree is several pieces, and its crown sits a little to the side of its foot
+		if p:IsA("BasePart") and p.Name:find("^Redwood") then
+			local q = p.Position - b.centre
+			for _, v in felled do
+				if (V3(q.X, 0, q.Z) - v).Magnitude < 7 then
+					p:Destroy()
+					gone += 1
+					break
+				end
 			end
 		end
 	end
@@ -323,7 +339,7 @@ local function second(b, f, G, lies, long, post, surface)
 		for i = 1, 34 do -- fern on the rim
 			local z = 172 + i * 5.3 + b:r(-2, 2)
 			local x = -317 + b:r(-4, 4)
-			if math.abs(z - HEAD[2]) > 9 and gorge(x, z) > 28 then
+			if math.abs(z - HEAD[2]) > 15 and gorge(x, z) > 28 then
 				f:lay(b:pick({ "FernBank", "Fern1", "Fern2" }), lies(x, z, b:r(0, 360), -0.12), b:r(0.8, 1.2), { shadow = false })
 			end
 		end

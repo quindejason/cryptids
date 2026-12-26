@@ -7,6 +7,7 @@ local Moves = require(ReplicatedStorage.Shared.Moves)
 local Swings = require(ReplicatedStorage.Shared.Swings)
 local Chain = require(ReplicatedStorage.Shared.Chain)
 local Actors = require(script.Parent.Actors)
+local Purse = require(script.Parent.Purse)
 local Tally = require(script.Parent.Tally)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
@@ -94,6 +95,7 @@ function Combat.look()
 				s.char:SetAttribute("LostUntil", nil)
 			end
 		elseif s.chaseFrom and now - s.seenAt > Chase.Lose then
+			Purse.chased(s, now - s.chaseFrom)
 			chaseEnds(s, "away", now)
 			s.lostUntil = now + Chase.Quiet
 			s.char:SetAttribute("LostUntil", workspace:GetServerTimeNow() + Chase.Quiet)
@@ -186,6 +188,7 @@ local function startKill(c, s)
 				c.char:SetAttribute("Sack", (c.char:GetAttribute("Sack") or 0) + 1)
 			end
 			Effect:FireAllClients("Killed", s.char, s.name)
+			Purse.caught(c, s)
 			Actors.kill(s)
 		end
 	end)
@@ -199,6 +202,7 @@ local function hurt(c, s)
 	local H, now = Config.Hurt, os.clock()
 	chaseEnds(s, "hit", now)
 	s.hurt, s.hurtAt = true, now
+	Purse.hit(c, s)
 	if s.work then -- whatever they had their hands on
 		s.work.quit(s)
 	end
@@ -442,6 +446,7 @@ function Combat.release(c, by)
 	local victim = c.killing
 	if victim then
 		endKill(c, victim)
+		Purse.mark(by, "rescues")
 		victim.mods.escape = { add = Config.Survivor.EscapeBoost, untilTime = os.clock() + Config.Survivor.EscapeBoostSeconds }
 		Effect:FireAllClients("Saved", victim.char, victim.name, by.name)
 	end
@@ -466,6 +471,7 @@ function Combat.stun(s)
 		return false
 	end
 	Tally.tool(s, "Flare", "Worked")
+	Purse.mark(s, "held")
 	c.stunnedUntil = now + Config.Stun.Seconds
 	c.immuneUntil = c.stunnedUntil + Config.Stun.Immunity
 	c.mods = {}

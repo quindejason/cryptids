@@ -137,6 +137,28 @@ Config.Odds = {
 	StudioPrice = { Boost = 29, Pass = 399 }, -- only for trying it out in Studio. Players see the price from the dashboard
 }
 
+-- What a round pays (Game/Pay does the sum, Game/Purse writes it down, plan/REWARDS.md says why). One number for everything: what you earn also
+-- fills your level, and spending never takes a level away. The looks and their prices are in Shared/Looks.
+Config.Pay = {
+	Money = "Evidence", -- what it is called everywhere
+	Part = 20, -- for really playing, won or lost, caught early or not
+	Win = 20, -- on top for everybody on the side that won, if they did anything for it
+	Job = 20, Jobs = 5, -- each finished job, up to so many. Two people on one job share it
+	Rescue = 15, Rescues = 3,
+	Held = 5, Holds = 3, -- got away from a chase of Chase seconds, or stopped the monster with a flare or a charm
+	Chase = 8,
+	Away = 25, -- out of there alive
+	Caught = 42, -- the monster's pot for everybody it catches, shared out over the survivors there were at the start
+	Hits = 18, -- and for everybody it hits once
+	Short = 90, -- seconds: a hunt that ends sooner pays nothing for winning or getting away
+	Walk = 40, -- studs somebody has to move to have played at all
+	Half = 0.5, -- of everything, in a private server or with fewer than People players
+	People = 4, -- and only rounds with so many players count for the lists on the wall
+	First = 10, Step = 30, Most = 300, -- levels: the first comes with the first round, then 60, 90, 120 ... never more than Most
+	Level = 25, -- what every new level pays
+	Rows = 5, -- names in each list on the wall
+}
+
 Config.Order = { "Chupacabra", "Mothman", "Bigfoot", "Yeti", "ElSilbon", "Wendigo", "Krampus" }
 -- Put away for now (Brady, 26 Dec 2026: "it seems like more work than its worth"). Nothing a player sees names it any more. Its body, map,
 -- film and code all stay: to bring it back, add it to Order and Ready. See archive/loch-ness.md.
