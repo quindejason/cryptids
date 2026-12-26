@@ -56,7 +56,6 @@ return function(f, Film)
 		return f:floor(V3(x, y or 6, z)) - f.c
 	end
 	local HOLD = { RightShoulder = { 30, 0, 46 }, RightElbow = { 40 } } -- held out to the side, or nobody sees the lamp from behind
-	local HOLDS = { LeftShoulder = { 30, 0, -46 }, LeftElbow = { 40 } } -- the wrong hand
 	local function lantern(name, who, side, way, t)
 		local m = f.cast[who] and f.cast[who].model
 		if m then
@@ -147,7 +146,7 @@ return function(f, Film)
 	local STROKES = {
 		{ 1.4, 2.5, -2.4, 1.4, -2.4, 6.4 }, { 2.7, 3.7, -2.3, 1.2, -2.3, 6.6 }, { 5, 6, 2.4, 1.4, 2.4, 6.4 }, { 6.2, 7.1, 2.3, 1.2, 2.3, 6.6 }, { 7.9, 8.7, 1.6, 7.6, -0.4, 7.7 }, { 8.8, 9.7, 0.8, 7.7, -1.6, 7.6 },
 	}
-	local ENTERS = 10.6
+	local ENTERS = 11.6
 	local function paint(t)
 		local n, tip = 0, at(-2.4, 0.5, 1.4)
 		for i, s in STROKES do
@@ -163,9 +162,10 @@ return function(f, Film)
 		blue(n)
 		if f.cast[you] then
 			local walk = ramp(t, 3.8, 4.9)
-			local back = ramp(t, 10, 11.4)
-			local x = -3 + 5.4 * walk - 1.4 * ramp(t, 7.2, 7.9) + 3.2 * back
-			local far = 2.1 + 1.6 * sin(math.pi * walk) + 1.4 * back
+			local back = ramp(t, 9.8, 10.9)
+			local high = ramp(t, 7.2, 7.9) -- the last strokes are over his head: a step back, or his arm goes through his hat
+			local x = -3.5 + 4.3 * walk - 0.4 * high - 4.6 * back
+			local far = 2.1 + 1.6 * sin(math.pi * walk) + 0.8 * high + 0.9 * back
 			local p = ground(x, far)
 			local moving = (walk > 0 and walk < 1) or (back > 0 and back < 1)
 			local pose = add(moving and People.step(x / 2.7, 0.7) or add(Stand, breath(t, 1)), { LeftShoulder = { 14, 0, -10 }, LeftElbow = { 18 } })
@@ -209,7 +209,7 @@ return function(f, Film)
 		if f.cast.Twin and t > COMES then
 			local k = clamp((t - COMES) / (STOPS - COMES), 0, 1)
 			local p = ground(0, 10.5 - 8.7 * k)
-			local pose = add(k < 1 and People.step(8.7 * k / 2.7) or Stand, { LeftShoulder = { 6, 0, -50 }, LeftElbow = { 30 } }) -- held out: this lamp is what the words are about
+			local pose = add(k < 1 and People.step(8.7 * k / 2.7) or Stand, { LeftShoulder = { 42, 0, -8 }, LeftElbow = { 52 } }) -- held out: this lamp is what the words are about
 			local round = ramp(t, TURNS, TURNS + 0.55) -- only its head
 			pose = add(pose, { Neck = { 6 * round, 0, -48 * round } })
 			People.stand(f, "Twin", p, p - OUTWARD * 5, pose)
@@ -234,9 +234,9 @@ return function(f, Film)
 			{ LONG2, V3(-114.2, 8.4, -61), V3(-114.4, 6.9, -70.4), 32, rest = true },
 		}),
 		rail({
-			{ 0, at(-5.2, 5.4, 4.6), at(-2.2, 0.4, 3.6), 44 },
-			{ 3.8, at(-5.4, 7, 5.2), at(-1.6, 0.4, 4.6), 48 },
-			{ 7.4, at(-5, 11, 5.4), at(0.3, 0, 4.8), 48 },
+			{ 0, at(0.9, 6, 5), at(-2.5, 0.4, 3.8), 46 },
+			{ 3.6, at(0, 7.4, 5.4), at(-2, 0.4, 4.4), 48 },
+			{ 7, at(-4.6, 11, 5.4), at(0.3, 0, 4.8), 48 },
 			{ 11, at(-4.4, 15, 5.6), at(0.2, 0, 5), 46, rest = true },
 			{ LONG3, at(-3.6, 17.5, 5.8), at(0.2, 0, 5.4), 46, rest = true },
 		}),
@@ -296,7 +296,7 @@ return function(f, Film)
 			says = {
 				{ 0.8, 4.4, "While one house lets it in, every road leads <red>back</red> here" },
 				{ 5.4, 8.4, "So paint the doors <red>blue</red>. It can't come past that" },
-				{ 10.8, 14, "When it has nowhere left to go, <red>get out</red>" },
+				{ 10.8, 14, "Then burn its <red>nests</red>, and get out" },
 			},
 			lights = {
 				{ at = at(-8, 12, 13), look = at(0, 0, 4), angle = 60, color = "moon", power = 1, range = 40, shadow = true },

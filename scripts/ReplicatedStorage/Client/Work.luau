@@ -543,7 +543,10 @@ Kinds.stroke = {
 				put(w, m, CF(V3(from.X - 0.1, from.Y, -0.3):Lerp(V3(x, 0.1, -0.12), f)) * flat)
 			end
 		end
-		if s.flame and done >= s.n and not w.flame then
+		if s.lit and w.flame then -- it burns already when the stage begins, and goes where the match goes
+			w.flame.CFrame = w.tool.PrimaryPart.CFrame * CF(0, 1.5, 0)
+		end
+		if (s.lit or s.flame and done >= s.n) and not w.flame then
 			w.flame = View.make("Part", { Shape = Enum.PartType.Ball, Size = V3(0.16, 0.34, 0.16), Color = Color3.fromRGB(255, 190, 104), Material = Enum.Material.Neon, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }, w.stagebox)
 			View.make("PointLight", { Color = Color3.fromRGB(255, 180, 90), Range = 12, Brightness = 2.4, Shadows = false }, w.flame)
 			w.flame.CFrame = w.tool.PrimaryPart.CFrame * CF(0, 1.2, 0)

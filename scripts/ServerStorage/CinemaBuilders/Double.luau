@@ -307,6 +307,19 @@ return function(centre, id)
 				b:bit(V3(0.7, 0.7, 0.7), at.Wheel * CF(math.cos(v) * 28.3, 36 + math.sin(v) * 28.3, y * 2.95), dead and rgb(60, 44, 30) or rgb(206, 138, 70), dead and M.Glass or M.Neon, { Shape = Enum.PartType.Ball, Name = "Bulb", CastShadow = false })
 			end
 		end
+		-- its nests, out in the open and far apart: ten, and a round uses some of them (Game/Scenarios/Double)
+		for i, n in { { -72, -118 }, { 112, 232 }, { -28, 82 }, { 74, -224 }, { -150, -128 }, { -246, 108 }, { 96, -52 }, { 222, 140 }, { -118, -240 }, { 236, -168 } } do
+			local cf = stand("Nest", n[1], n[2], i * 47, 0, 6, { into = b.map.Props, name = "Nest" .. i, soft = true, shadow = false })
+			local fire = f:fire(cf * CF(0, 0.7, 0), 2.6, 26, 2.2)
+			fire.Name, fire.Parent = "NestFire" .. i, b.map.Props
+			fire.PointLight.Enabled = false
+			for _, e in fire:GetChildren() do
+				if e:IsA("ParticleEmitter") then
+					e.Enabled = false
+				end
+			end
+			ghost("NestAt" .. i, V3(4, 1.6, 4), cf * CF(0, 0.9, 0))
+		end
 		at.Merry = stand("MerryGoRound", 88, 52, 20, -0.1, 24)
 		stand("SwingBoats", 62, -78, 0, -0.1, 24)
 		at.Gate = stand("TicketGate", 0, 244, 0, -0.1, 26)
@@ -674,6 +687,14 @@ return function(centre, id)
 	for _, p in b.map:GetDescendants() do -- finish makes everything solid that looks solid: not what a hand takes away or what you walk through
 		if p:IsA("BasePart") and (p.Name == "CornRow" or p.Name == "Laurel" or p.Name == "Frame" or p.Name == "Sheet" or p.Name == "Glass") then
 			p.CanCollide, p.CanQuery = false, false
+		end
+	end
+	-- things that shared a surface with what stands beside them, and flickered (found by the maps' Claude): a hair to the side
+	for _, v in { { "Chest", -81, 5.3, 31.6, 0.06, 0.06 }, { "Frame", -94, 9.1, 54, 0, -0.06 }, { "Sheet", -94, 9, 53.6, 0, -0.06 }, { "Glass", -94, 9.1, 53.8, 0, -0.06 }, { "MessTable", -132, 4.8, -67, 0.06, 0.06 }, { "Chest", -90.6, 6.8, 201, 0.06, 0.06 } } do
+		for _, p in b.map:GetDescendants() do
+			if p:IsA("BasePart") and p.Name == v[1] and (p.Position - centre - V3(v[2], v[3], v[4])).Magnitude < 2 then
+				p.CFrame += V3(v[5], 0, v[6])
+			end
 		end
 	end
 	return text .. (" Missing models: %s. Hides %d, boxes %d, items %d, flares %d, mirrors %d, doors %d, trees %d, runs %d, topples %d"):format(

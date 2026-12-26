@@ -92,6 +92,11 @@ return {
 		{ kind = "stroke", n = 2, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(2.55, -2.4), to = V2(2.55, 2.6), limit = 15, say = "Now the other side", sound = "SheetPull", slip = "Clank" },
 		{ kind = "stroke", n = 2, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(-2.4, 3), to = V2(2.4, 3), limit = 15, say = "And over the door", sound = "SheetPull", slip = "Clank" },
 	} },
+	-- and its nests: a match, then the flame to the hair on both sides
+	Burn = { seconds = 5, pitch = 40, stages = {
+		{ kind = "stroke", n = 1, tool = "HandMatch", hold = deg(20, 0, 122), size = 1.35, scene = { "HandMatchbox", V3(0, -0.35, -0.2), deg(0, 0, 0), 1.35 }, from = V2(-1.15, -0.25), to = V2(1.15, -0.25), fast = 5, say = "Strike the match with one quick pull", sound = "FlareLit", slip = "Snap" },
+		{ kind = "stroke", n = 3, tool = "HandMatch", hold = deg(20, 0, 122), size = 1.35, sides = true, lit = true, from = V2(0.3, 0.6), to = V2(1.5, -0.7), limit = 5, say = "Hold it to the hair, on both sides", sound = "FireWhoosh", slip = "Snap" },
+	} },
 	Buried = { seconds = 6, pitch = 56, many = true, stages = {
 		{ kind = "stroke", n = 8, tool = "Mitten", hold = CFrame.new(0, -0.75, 0.45) * deg(-28, 0, 0), size = 0.6, from = V2(-0.1, 0), to = V2(2.2, 0.1), limit = 11, heap = Snow, away = true, sides = true, say = "Hold and push the snow away", sound = "Dig", slip = "IceCrack" },
 	} },

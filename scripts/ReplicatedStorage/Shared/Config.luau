@@ -304,6 +304,7 @@ Config.Cryptids.Double = {
 	Reach = 10,
 	Wide = 1.9,
 	Camera = { Back = 13, Up = 1.4 },
+	Each = 1.2, -- doors
 	Late = 45, -- seconds until the others are told that somebody is missing
 	-- Windup: folding. Long, Few: seconds as somebody else, and with three people or fewer. Back: turning back, and Rest: seconds after that until it
 	-- can strike. Crawl: studs a second while it turns. See, Learn: from how near and how long it has to look at somebody. Copy: when in the kill it
@@ -313,7 +314,7 @@ Config.Cryptids.Double = {
 	Sense = "You are a mirror image: your lamp is in the wrong hand. And you can't cross a blue door, in no shape.",
 	Case = "It can look like any of you. It holds its lamp in the left hand, and it can't follow you through a blue door.",
 	Note = "Skinwalkers belong to Navajo stories that are not ours to tell. This one comes from an internet legend about the Appalachians, and we made it up.",
-	Win = "Every door in the hollow was blue. It had nowhere left to go, and the roads led out again.",
+	Win = "The doors were blue and its nests were ash. It had nowhere left to go, and the roads led out again.",
 	Lose = "In the morning everybody was home again. Only the doors were never painted.",
 	Film = 67, -- rough version
 }

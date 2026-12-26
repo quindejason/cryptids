@@ -1,11 +1,14 @@
 --[[ Sallow Fork, Kentucky, 1962: it came to supper, and as long as one house lets it in, every road leads back into the hollow
      (plan/our-four/5-the-double.md). Find a can of blue paint, paint the front door of any house: from then on it can't get in there, in no shape.
-     When enough doors are blue it has nowhere left to go, and all three roads are open.
+     Then burn its nests: heaps of branches and its black hair, out in the open. Each one makes it scream and show itself, wherever it is, and its
+     borrowed face lasts less long from then on. When they burn it has nowhere left to go, and all three roads are open.
+     Brady's order for every monster (26 Dec 2026): a first job, a second job, then leave and win.
      Brady, 26 Dec 2026, about the mirrors that were here before: too complicated, and "objectives that keep players kind of all in one area are unfair".
      So nothing here has one place, and nothing counts on the monster doing anything:
        - eleven doors all over the map, never more than eight needed, and any of them will do. A door is seven seconds for one person alone
        - whatever is painted makes the map safer: people rest there, and a friend who can't follow you in isn't your friend
        - it can claw the paint off a door, twice a round. That takes time, everybody hears it, and everybody sees it
+       - the houses are safe by then, so the second job is outside. Three nests more than needed, over the whole map, five seconds each
        - three roads, over 300 studs apart ]]
 local Scenarios = script.Parent
 local Game = Scenarios.Parent
@@ -25,6 +28,7 @@ local NAMES = {
 local ROADS = { "Gate road", "Tipple road", "Ford" }
 local LEAST, MOST, SPARE = 4, 8, 3 -- how many doors, and how many cans more than that
 local CLAWS, CLAW = 2, 6 -- how many doors it can claw bare in a round, and how long it stands there for one
+local NESTS, SHOWN = 6, 3 -- so many seconds less of every borrowed face for each nest, and for how long everybody sees it when one burns
 local HOLDS = 75 -- how long the others have, once somebody is out
 local INSIDE, SEEN = 6, 1.5 -- somebody paints a house while it is in there: how fast it still is, and for how long it stays in sight
 local GOLD = Color3.fromRGB(255, 216, 148)
@@ -62,12 +66,12 @@ return function(kit)
 	while props:FindFirstChild("Door" .. #doors + 1) do
 		local part = props["Door" .. #doors + 1]
 		local d = { part = part, name = NAMES[part:GetAttribute("House")] or "House", keep = part:GetAttribute("Keep"), size = part:GetAttribute("KeepSize"), strokes = 0 }
-		d.wall = Ward.wall(map, d.keep, d.size)
+		d.wall = Ward.wall(map, d.keep, d.size + Vector3.new(2, 0, 2)) -- a stud before the wall, or it would stand in the door
 		d.wall.CanCollide = false
 		table.insert(doors, d)
 	end
 	local need = math.min(kit:need(LEAST, MOST), #doors - 2)
-	local blue, claws, open = 0, CLAWS, false
+	local blue, claws, painted, open = 0, CLAWS, false, false -- painted: the first job is done. open: the roads are
 
 	local function show(d, n) -- so many of the six strokes are there
 		d.strokes = n
@@ -105,13 +109,15 @@ return function(kit)
 				claws -= 1
 				unclaw(d)
 				d.blue, d.wall.CanCollide = false, false
-				blue -= 1
 				show(d, 0)
 				a.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + 4)
 				kit:sound("Collapse", d.part, 0.9, 260)
 				kit:announce("It clawed the paint off: " .. d.name)
-				kit:progress(blue)
-				paintable(d)
+				if not painted then
+					blue -= 1
+					kit:progress(blue)
+					paintable(d)
+				end
 				if claws <= 0 then
 					for _, o in doors do
 						unclaw(o)
@@ -126,7 +132,7 @@ return function(kit)
 		t = kit:task(d.part, {
 			action = "Paint it blue", object = d.name, job = "Paint", range = 10, needs = "Blue paint", why = "Find a can of blue paint first",
 			can = function(a)
-				return a.carrying == "Blue paint" and not open
+				return a.carrying == "Blue paint" and not painted
 			end,
 			step = function(n)
 				show(d, n)
@@ -156,6 +162,34 @@ return function(kit)
 	for _, d in doors do
 		show(d, 0)
 		paintable(d)
+	end
+
+	---------------------------------------------------------------- which nests lie there tonight. They do from the start, so that people wonder
+	local left, nests = {}, {}
+	while props:FindFirstChild("NestAt" .. #left + 1) do
+		table.insert(left, props["NestAt" .. #left + 1])
+	end
+	local burn = math.min(math.clamp(math.round(kit.n / 2) + 1, 2, 5), #left)
+	table.insert(nests, table.remove(left, kit.rng:NextInteger(1, #left)))
+	while #nests < burn + SPARE and #left > 0 do -- always the one furthest from those that are in already
+		local best, score = 1, -1
+		for i, p in left do
+			local far = 1e4
+			for _, q in nests do
+				far = math.min(far, (p.Position - q.Position).Magnitude)
+			end
+			if far > score then
+				best, score = i, far
+			end
+		end
+		table.insert(nests, table.remove(left, best))
+	end
+	for _, p in left do
+		for _, d in props:GetChildren() do
+			if d.Name:match("^Nest%a*(%d+)$") == p.Name:match("%d+$") then
+				d:Destroy()
+			end
+		end
 	end
 
 	---------------------------------------------------------------- the paint
@@ -237,7 +271,7 @@ return function(kit)
 	local back, nextCan, bumped, slowed = {}, 0, 0, false
 	kit:everyTick(function()
 		local now = os.clock()
-		if not open and now > nextCan then -- a can that somebody carried off for good is no reason to lose
+		if not painted and now > nextCan then -- a can that somebody carried off for good is no reason to lose
 			nextCan = now + 5
 			local there = 0
 			for _, t in kit.tasks do
@@ -257,7 +291,7 @@ return function(kit)
 						leave(a)
 					elseif now > (back[a] or 0) then
 						back[a] = now + 12
-						kit:hint(a, "This road leads back into the hollow. First it has to have nowhere to go")
+						kit:hint(a, "This road leads back into the hollow. First paint the doors and burn its nests")
 					end
 				end
 			end
@@ -268,7 +302,7 @@ return function(kit)
 		local caught = false
 		for _, d in doors do
 			if d.blue and not d.wall.CanCollide then
-				if within(d.keep, d.size, c.root.Position, 2.5) then -- painted while it was in there: it can't stay what it was, and everybody sees it until it is out
+				if within(d.keep, d.size, c.root.Position, 3.5) then -- painted while it was in there: it can't stay what it was, and everybody sees it until it is out
 					caught = true
 					if c.mask then
 						Disguise.drop(c, "blue")
@@ -293,7 +327,7 @@ return function(kit)
 	end)
 
 	---------------------------------------------------------------- the round
-	kit:objective(1, "Find blue paint and paint the doors, so it can't come in", need, 2)
+	kit:objective(1, "Find blue paint and paint the doors, so it can't come in", need, 3)
 	kit:announce("Whose lamp is in the left hand?")
 	local told = false
 	while blue < need do
@@ -308,9 +342,8 @@ return function(kit)
 		task.wait(0.25)
 	end
 
-	open = true
+	painted = true
 	for _, d in doors do
-		unclaw(d)
 		if d.paint then
 			d.paint()
 		end
@@ -327,11 +360,52 @@ return function(kit)
 			kit:letGo(a, true)
 		end
 	end
+
+	---------------------------------------------------------------- its nests
+	kit:objective(2, "Burn its nests. Any of them", burn, 3)
+	kit:announce("Now burn its nests, and it can't hide for long")
+	kit:several(nests, {
+		need = burn, label = "Nest", action = "Burn the nest", object = "It sleeps here", job = "Burn", range = 11, ring = { "FireWhoosh", 0.7, 90 },
+		done = function(part, got)
+			local i = part.Name:match("%d+$")
+			local fire = props["NestFire" .. i]
+			fire.PointLight.Enabled = true
+			for _, e in fire:GetChildren() do
+				if e:IsA("ParticleEmitter") then
+					e.Enabled = true
+				end
+			end
+			for _, p in props:GetChildren() do
+				local skin = p.Name == "Nest" .. i and p:FindFirstChildOfClass("SurfaceAppearance")
+				if skin then
+					skin.Color = Color3.fromRGB(70, 60, 56)
+				end
+			end
+			c.burnt = got * NESTS
+			if c.alive then
+				kit:sound("DoubleRoar", c.root, 1, 500)
+				c.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + SHOWN)
+				kit:hint(c, "They burned a nest. Everybody saw you, and your next face lasts " .. NESTS .. " seconds less")
+				if c.mask then
+					Disguise.drop(c, "burnt")
+				end
+			end
+			if got < burn then
+				kit:announce("The nest burns. Somebody screamed")
+			end
+		end,
+	})
+
+	---------------------------------------------------------------- the roads
+	open = true
+	for _, d in doors do
+		unclaw(d)
+	end
 	kit:sound("ArcLamp", props.ArcLamp, 1, 500)
 	local lamp = Instance.new("PointLight")
 	lamp.Color, lamp.Range, lamp.Brightness, lamp.Shadows, lamp.Parent = GOLD, 60, 3, false, ghost(props.ArcLamp.Position, map)
 	kit:announce("It has nowhere left to go. The roads are open")
-	kit:objective(2, "Get out by any road", #Actors.survivors(), 2)
+	kit:objective(3, "Get out by any road", #Actors.survivors(), 3)
 	for _, e in exits do
 		local foot = e.part.Position - Vector3.new(0, 6, 0)
 		local folder = Instance.new("Folder")

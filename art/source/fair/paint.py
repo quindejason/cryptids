@@ -136,9 +136,50 @@ def PaintBrush():
     return piece("PaintBrush", 508, make)
 
 
+TWIG = [dye("Bark", c, .10) for c in ((92, 80, 70), (116, 102, 88), (74, 62, 54))]
+MANE, FELT, PLAID = [dye("Dead", c, .05) for c in ((22, 19, 18), (34, 29, 27), (14, 12, 12))], dye("Cloth", (86, 70, 54), .06), dye("Cloth", (116, 62, 52), .10)
+
+
+@prop
+def Nest():
+    """Where it lies by day, 6 across and 1.7 high: branches laid round, its black hair in them, and a hat and a shirt it took. The second job: burn it."""
+    def make(s, r):
+        for i in range(120):                                                   # the ring, thick below and open above
+            a, k = r.uniform(0, 2 * math.pi), i / 120
+            far, z, l = 2.35 - .35 * k + r.uniform(-.35, .3), .12 + 1.15 * k + r.uniform(-.08, .1), r.uniform(1.5, 3.1)
+            p = []
+            for u in (-.5, -.2, .15, .5):
+                b = a + u * l / far
+                out = far + (.42 * abs(u) + r.uniform(-.12, .12)) + (.5 if abs(u) == .5 and r.random() < .4 else 0)
+                p.append((math.cos(b) * out, math.sin(b) * out, max(.05, z + r.uniform(-.13, .16) + (.25 if u == .5 else 0))))
+            w = r.uniform(.028, .078)
+            s.tube(p, [w, w * 1.05, w * .8, w * .35], TWIG[int(r.integers(0, 3))], 6)
+        s.tube([(0, 0, .02), (0, 0, .16), (0, 0, .30)], [2.2, 1.9, 1.1], MANE[1], 18, axis=(0, 0, 1))
+        for i in range(210):                                                  # hair: it lies in the hollow and hangs over the rim
+            a = r.uniform(0, 2 * math.pi)
+            turn, lang = r.uniform(-.9, .9), r.uniform(.5, 1.0)
+            p = []
+            for q in (0, .3, .6, .85, 1):
+                far = .25 + (2.0 + .75 * lang) * q * lang
+                b = a + turn * q
+                rim = math.exp(-((far - 2.1) / .5) ** 2)
+                z = .30 + .95 * rim * (.8 + .4 * lang) + .10 * math.sin(q * 9 + i) - (max(0, far - 2.35) * 1.3)
+                p.append((math.cos(b) * far, math.sin(b) * far, max(.04, z)))
+            w = r.uniform(.016, .034)
+            s.tube(p, [w, w * 1.2, w, w * .7, w * .2], MANE[int(r.integers(0, 3))], 4)
+        q = [(-1.15, -.75, .52), (-.1, -1.0, .46), (.3, -.05, .50), (-.8, .25, .55)]     # the shirt, thrown in
+        s.sheet([[tuple((1 - u) * ((1 - v) * q[0][c] + v * q[1][c]) + u * ((1 - v) * q[3][c] + v * q[2][c]) + (.10 * math.sin(7 * u + 4 * v) + .05 * math.sin(13 * v) if c == 2 else 0) for c in range(3)) for v in np.linspace(0, 1, 9)] for u in np.linspace(0, 1, 9)], (0, PLAID[0] + .05, 1, PLAID[1] - .05))
+        up = unit(V(-.35, -.45, 1))                                             # and a hat, leaning on the rim so that its brim shows (flat in the hair it looked like an egg)
+        m = [tuple(V(.95, .75, .95) + up * z) for z in (0, .04, .07, .12, .50, .60, .56)]
+        s.tube(m, [1.02, 1.04, 1.0, .52, .46, .36, .10], FELT, 20)
+        s.tube([tuple(V(.95, .75, .95) + up * z) for z in (.10, .13, .23, .25)], [.52, .55, .54, .50], MANE[0], 20)
+    return piece("Nest", 509, make)
+
+
 for _n in PROPS:
     forge.SHADE[_n] = dict(ground=False, moss=0, dirt=0, reach=1.0)
 VIEWS = {n: ((-.45, -1, .1), (.45, .8, .1)) for n in ("BlueL", "BlueR", "BlueTop", "BlueDoor", "BlueWindow", "BlueMouth")}
+VIEWS["Nest"] = ((-.5, -1, .55), (.7, -.8, .2))
 VIEWS["PaintCan"] = VIEWS["PaintBrush"] = ((-.5, -1, .55), (.7, -.8, .2))
 
 if __name__ == "__main__":

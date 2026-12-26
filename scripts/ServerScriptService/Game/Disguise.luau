@@ -22,6 +22,7 @@ local Effect = ReplicatedStorage.Remotes.Effect
 local A = Config.Cryptids.Double.Ability
 local Disguise = {}
 local models, shelf = {}, nil
+local LEAST = 12 -- seconds a borrowed face lasts, however many of its nests have burned (Scenarios/Double)
 
 local function hint(a, text)
 	if a.player then
@@ -325,7 +326,7 @@ function Disguise.start(kit)
 	Combat.fold = function(who, stopped) -- the end of the wind-up (Combat, Abilities.Double)
 		if not stopped and who.wants then
 			local few = #Actors.survivors() <= 3
-			if not Disguise.wear(who, who.wants, few and A.Few or A.Long) then
+			if not Disguise.wear(who, who.wants, math.max(LEAST, (few and A.Few or A.Long) - (who.burnt or 0))) then
 				who.abilityAt = os.clock() + Config.Cancel
 				ready(who, "AbilityReadyAt", who.abilityAt)
 			end
