@@ -373,7 +373,7 @@ VIEWS = {}
 
 if __name__ == "__main__":
     out, *a = sys.argv[sys.argv.index("--") + 1:]
-    write_notes(os.path.join(out, "TirolHousesNotes.luau"), by="art/source/tirol/houses.py") if False else None
-    forge.main("TirolHouses", PROPS, a, out, views=VIEWS)
+    tag = os.environ.get("TAG", "")
+    forge.main("TirolHouses" + tag, PROPS, a, out, views=VIEWS)
     if a[:1] != ["look"]:
-        write_notes(os.path.join(out, "TirolHousesNotes.luau"), by="art/source/tirol/houses.py")
+        write_notes(os.path.join(out, "TirolHouses%sNotes.luau" % tag), by="art/source/tirol/houses.py")

@@ -1,1231 +1,1192 @@
---[[ Krampus's map: a village on a slope in Tyrol, on the night of 5 December 1987. Gold windows, blue snow, wood smoke, and costumes on stands.
-     require(this)(centre) rebuilds Workspace.Maps.Krampus. The plan is in plan/our-four/3-krampus.md. The village is made up.
-     Its rule: a Christmas card with something wrong in it. Every costume stands on a post. One of them has feet.
+--!nocheck
+--[[ Krampus's map, made new on 26 Dec 2026: Glockenau, a made up village on four terraces under a silver mine. Tyrol, the night of 5 December 1987, when boots stand at every door.
+     require(this)(centre [, id]) rebuilds Workspace.Maps.Krampus (or .<id>, to try it out). How it is made: method/MAPS-REMAKE.md, the plan: method/builds/krampus-map.md.
+     The map before it: archive/scripts/Krampus-first-map.luau. The lanes, the terraces and nearly every house lie where they always lay.
+     The square with its fir is at the bottom in the south, the church in the north west at the top, the mine runs through the mountain behind it. Round the village: high pasture (north west),
+     bees, stream and mill (east), frozen pond and hay meadows (south), the road with the last bus and the forester's wood (west).
+     Buildings he can get into (attribute Monster = true, his ways in: Points.Mouths): Workshop, Inn (the coach passage, and from there the hall), the barns of both farms, Church, the hay barns, and the mine.
+     Buildings for people only: Bakery, every cabin, both painted houses, the living half of the farms, the mine's side gallery.
+     A house with a carved sign keeps its front door shut, because the boots stand there. People get in at the back or through a window.
 
-     For the objective ("Fill the boots", Scenarios/Krampus), in Props:
-       Boots1..18       the boots that wait for a present: two sets at the houses with a sign, one at the workshop and the bakery. House = the number
-                        of its door, or nil. The present that ends up in them is inside, unseen (Transparency = 1)
-       BootLight1..18   the lantern beside them, dark
-       Spilled          what lies round the sleigh in the film. The scenario takes it away and lays real presents there
-       Door1..8         the houses with a picture over the door (attribute Sign). They open round their pivot
-     and in Points: Gifts1 (sleigh), Gifts2 (inn), Gifts3 (mill), Gifts4 (hut on the pasture): six places each for a present
-       Hide1..n         where a survivor can hide. Kind = Wardrobe, Chest, Bed, Costume, Barrel, Confessional, Altar, Stall, Sleigh, Hay,
-                        HayMan, OreCart, Hut, BeeHouse, Bus, Luggage, HuntStand, Log, Roots, Snow, Bridge. Out = the CFrame to step out to.
-                        Doors and lids are inside, with the CFrames Shut and Open
-       Lamp1..8         the lamp over each of those doors, dark. Light it: Transparency = 0, and its PointLight on
-       Home1..8         the lamp in the room behind it, dark in the same way
+     In Props, for scripts:
+       Boots1..18       boots that wait for a present: two sets at the houses with a sign, one at the workshop and the bakery. House = the number of its door, or nil.
+                        The present that ends up in them is inside, unseen (Transparency = 1). Beside them stand one part Boots and one part Lantern, with the models inside
+       BootLight1..18   the flame in that lantern, dark
+       Spilled, Parcel5, Parcel6      what lies round the sleigh in the film
+       Door1..8 (Sign), Lamp1..8, Home1..8      the shut front doors (they turn round their pivot), the lamp over each, the lamp in the room behind it: both dark
+       Bell1..4         four hand bells far apart, for a second objective: stand where -Z looks and pull. Models Rope and Shell inside (Shell swings round X)
        BellRope, Bell   in the church tower.  ClockHour1..4, ClockMinute1..4  the hands, they turn round their pivot
-       SledgeStart, SledgeEnd, SledgeRun1..9   the run, from the top to the square.  Sledge1..3 stand at its top
-       Sweets1..4       the stalls and shelves with something to take
-     Lamps that code may switch: every "Flame" part has its light inside. ]]
+       SledgeStart, SledgeEnd, SledgeRun1..9, Sledge1..3     the run from the second lane down to the square
+       Sweets1..4       the stalls and the baker's counter, with something to take
+       Hide1..n, Box1..n, Topple1..n       as on every map, see Forge and method/MAPS-REMAKE.md
+     and in Points: Gifts1 (sleigh), Gifts2 (inn), Gifts3 (mill), Gifts4 (hut on the pasture): six places each for a present
+     Lamps that code may switch: every "Flame" and "Bulb" part has its light inside. ]]
 local K = require(script.Parent.MapKit)
-local Notes = table.clone(require(script.Parent.AlpineKitNotes))
-for name, list in require(script.Parent.AlmKitNotes) do
-	Notes[name] = list
-end
-local V3, CF, rgb, deg, dark, ease = Vector3.new, CFrame.new, Color3.fromRGB, K.deg, K.dark, K.ease
+local Forge = require(script.Parent.Forge)
+local V3, CF, rgb, deg, ease = Vector3.new, CFrame.new, Color3.fromRGB, K.deg, K.ease
 local M = Enum.Material
+local ONE = V3(1, 1, 1)
+local UNSEEN = { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }
+local BULBS = { rgb(255, 150, 60), rgb(255, 132, 48), rgb(255, 160, 74) }
+local PACKS = { "TirolHouses", "TirolThings", "TirolTrees", "PuebloOutside", "PineGear", "PuebloGoods", "PineWood" }
+local Notes = {}
+for _, name in PACKS do
+	for piece, rows in require(script.Parent[name]) do
+		Notes[piece] = Notes[piece] or rows -- a piece of the same name in two kits: the first one counts
+	end
+end
+Notes.MineFrame = { Notes.MineFrame[1], Notes.MineFrame[2], Notes.MineFrame[3] } -- without its lamp: not every frame has one
 
-local WARM, GOLD, EMBER = rgb(240, 136, 44), rgb(214, 104, 12), rgb(255, 96, 32) -- deep, because the night makes them paler
-local WOOD, STONE, IRON = rgb(66, 48, 36), rgb(84, 82, 80), rgb(30, 30, 33)
-local CORE = { Tower = rgb(176, 168, 154), Nave = rgb(176, 168, 154), Painted = rgb(176, 168, 154), Cabin = WOOD, Workshop = WOOD, Woodshed = WOOD, HayBarn = WOOD, BeeHouse = WOOD, HuntStand = WOOD, CoveredBridge = WOOD, MinePortal = STONE }
 local TOP, LANE, MID, LOW = 26, 14, 2, -9 -- the four steps of the slope
+local ALM, FLOOR = 36, 30 -- the high pasture, and the floor of the mine
+-- name = { model, x, z, yaw, height of the ground it stands on, half of its walls (x, z), all of it { x0, x1, z0, z1 }, he can get in, the sign over its door }
+local HOUSES = {
+	Workshop = { "Workshop", 66, -126, 180, TOP, 15.5, 11.5, { -19, 19, -16, 14 }, true },
+	Star = { "Cabin", 124, -118, 205, TOP, 9.5, 10.5, { -13, 13, -15, 13 }, false, "Star" },
+	Moon = { "Painted", 8, -80, 180, LANE, 12, 13.5, { -15.4, 15.4, -18.5, 16.3 }, false, "Moon" },
+	Bakery = { "Bakery", 96, -76, 90, LANE, 13, 12.5, { -16.4, 16.4, -17.5, 15.3 }, false },
+	Heart = { "Farm", 30, 4, -90, MID, 13.5, 15.5, { -17, 17, -20.7, 18.5 }, true, "Heart" },
+	Fish = { "CabinB", -18, 6, 90, MID, 9.5, 10.5, { -13, 13, -15, 13 }, false, "Fish" },
+	Key = { "Painted", -73, 2, -90, MID, 12, 13.5, { -15.4, 15.4, -18.5, 16.3 }, false, "Key" },
+	Inn = { "Inn", 82, 108, 90, LOW, 19.5, 14.5, { -23.3, 23.3, -20, 17.7 }, true },
+	Bell = { "Farm", -68, 116, -90, LOW, 13.5, 15.5, { -17, 17, -20.7, 18.5 }, true, "Bell" },
+	Boot = { "Cabin", 8, 151, 0, LOW, 9.5, 10.5, { -13, 13, -15, 13 }, false, "Boot" },
+	Hut = { "Cabin", -206, -208, 225, ALM, 9.5, 10.5, { -13, 13, -15, 13 }, false },
+	Mill = { "CabinB", 213.5, 30, 0, MID, 9.5, 10.5, { -13, 13, -15, 13 }, false },
+	Forester = { "Cabin", -198, 14, -90, MID, 9.5, 10.5, { -13, 13, -15, 13 }, false, "Tree" },
+	Church = { "Church", -60, -118, 180, TOP, 7.6, 7.6, { -14, 14, -11, 50.5 }, true },
+	Barn1 = { "HayBarn", -148, -216, 205, ALM - 2, 8.7, 8, { -11.5, 11.5, -11.4, 10.4 }, true },
+	Barn2 = { "HayBarn", -224, -160, -60, ALM - 1, 8.7, 8, { -11.5, 11.5, -11.4, 10.4 }, true },
+	Barn3 = { "HayBarn", 66, 230, 10, LOW - 1.2, 8.7, 8, { -11.5, 11.5, -11.4, 10.4 }, true },
+	Barn4 = { "HayBarn", 16, 212, -20, LOW - 1.2, 8.7, 8, { -11.5, 11.5, -11.4, 10.4 }, true },
+	Barn5 = { "HayBarn", 218, 190, 70, LOW - 1.2, 8.7, 8, { -11.5, 11.5, -11.4, 10.4 }, true },
+}
+local ORDER = { "Workshop", "Star", "Moon", "Bakery", "Heart", "Fish", "Key", "Inn", "Bell", "Boot", "Hut", "Mill", "Forester", "Church", "Barn1", "Barn2", "Barn3", "Barn4", "Barn5" }
+local HALL = { 50, -236 } -- the hall of the mine, between its three mouths. You can run through the mountain
+local WEST, EAST, SOUTH = { -38, -222 }, { 148, -222 }, { 50, -203 }
+local STREAM = { { 214, -330 }, { 200, -205 }, { 186, -140 }, { 184, -56 }, { 193, 30 }, { 184, 100 }, { 164, 160 } }
+local POND = { 150, 200, 32 }
+local RUN = { { -104, -56 }, { -122, -26 }, { -118, 8 }, { -100, 40 }, { -70, 70 }, { -34, 92 }, { -14, 100 } } -- the sledge run
+local MIDDLE = { 8, 100 } -- of the square
+-- the ways: from, to, and half their width. The first PAVED are the lanes of the village
+local WAYS = {
+	{ -112, -56, 122, -56, 6 }, { -60, -56, -60, -106, 5 }, { 40, -56, 40, -106, 5 }, { -60, -106, 118, -106, 5.5 }, -- up to the church and the workshop
+	{ 60, -56, 60, 62, 5.5 }, { -46, -56, -46, 62, 5 }, { -46, 32, 60, 32, 4 }, { 60, 6, 118, 6, 5 }, { 114, -30, 114, 44, 6 }, { 60, 62, 118, 62, 5 },
+	{ -50, 66, 66, 66, 7 }, { 8, 66, 8, 134, 7 }, { -46, 118, 60, 110, 7 }, { -22, 126, -60, 142, 6 }, { -60, 142, -120, 156, 6 }, { -120, 156, -190, 158, 6 },
+	{ 60, -15, 24, -15, 4 }, { 24, -15, -46, -15, 3.5 }, { -44, 112, -50, 102, 4 }, { -50, 102, -76, 97, 4.5 }, -- to the barns of the two farms
+}
+local PAVED = #WAYS
+for _, w in {
+	{ -76, 97, -97, 106, 4 }, { -97, 106, -99, 142, 4 }, { -99, 142, -106, 153, 4 }, { 96, 94, 120, 90, 4.5 }, { 120, 90, 134, 104, 4 }, -- behind the farm, and out of the inn's passage
+	{ -190, 158, -330, 158, 6 }, { -166, 156, -176, 80, 4 }, { -176, 80, -180, 12, 4 }, { -180, 12, -176, -24, 4 }, { -176, -24, -160, -70, 4 }, { -112, -56, -160, -70, 5 }, -- the road, and through the wood
+	{ -160, -70, -186, -130, 4.5 }, { -186, -130, -192, -190, 4.5 }, { -192, -190, -110, -198, 4 }, { -110, -198, -48, -204, 4 }, { -48, -204, -50, -222, 4.5 }, -- the high pasture, the mine
+	{ 2, -106, 2, -166, 4 }, { 2, -166, -48, -204, 4 }, { 2, -166, 50, -192, 4 }, { 118, -106, 150, -128, 4.5 }, { 150, -128, 164, -206, 4.5 }, { 164, -206, 160, -222, 4.5 }, { 154, -122, 152, -56, 4 },
+	{ 120, -56, 214, -56, 5 }, { 214, -56, 224, -106, 3.5 }, { 214, -56, 216, 8, 4.5 }, { 216, 8, 236, 12, 3.5 }, { 236, 12, 236, 60, 3.5 }, { 236, 60, 204, 112, 4 }, { 204, 112, 200, 172, 4 }, -- over the stream to the mill
+	{ 200, 172, 188, 226, 4 }, { 188, 226, 106, 238, 4 }, { 106, 238, 46, 208, 4 }, { 46, 208, -14, 180, 4 }, { -14, 180, -14, 136, 4.5 }, { 118, 62, 150, 72, 5 }, { 150, 72, 128, 116, 4 }, { 128, 116, 106, 168, 4 }, { 106, 168, 102, 236, 4 },
+} do
+	table.insert(WAYS, w)
+end
+-- two flights of steps wherever a way climbs from one terrace to the next: x, z, the ground at the foot
+local STAIRS = { { -60, -86, LANE }, { 40, -86, LANE }, { 60, -33, MID }, { -46, -33, MID }, { 60, 45.5, LOW - 1 }, { -46, 45.5, LOW - 1 } }
+-- x, z, half sizes, height: ground made level for what is not a house
+local PADS = {
+	{ -60, -146, 16, 23, TOP }, { 8, 100, 34, 28, LOW }, { 132, 10, 14, 34, MID }, { WEST[1] - 12, WEST[2], 11, 6, FLOOR - 0.3 }, { EAST[1] + 12, EAST[2], 11, 6, FLOOR - 0.3 }, { SOUTH[1], SOUTH[2] + 9, 6, 9, FLOOR - 0.3 },
+}
 
-return function(centre)
-	local b = K.new("Krampus", centre or V3(), 1987)
-	b.Half, b.Rows, b.Skin, b.Dry = 320, 19, 5, true -- b.Edge follows further down: the village is laid out first, exactly as it was
+local function way(x, z, first, last) -- how far from the edge of the nearest way: below 0 you stand on it
+	local best = 1e9
+	for i = first or 1, last or #WAYS do
+		local w = WAYS[i]
+		best = math.min(best, (K.toLine(x, z, w[1], w[2], w[3], w[4])) - w[5])
+	end
+	return best
+end
+local function fromHouse(h, x, z, walls) -- how far outside a house. walls: only its walls, not its roof
+	local a = math.rad(h[4])
+	local c, s, dx, dz = math.cos(a), math.sin(a), x - h[2], z - h[3]
+	local lx, lz = c * dx - s * dz, s * dx + c * dz
+	if walls and h[1] ~= "Church" then
+		return K.toBox(lx, lz, 0, 0, h[6], h[7])
+	end
+	local e = h[8]
+	return K.toBox(lx, lz, (e[1] + e[2]) / 2, (e[3] + e[4]) / 2, (e[2] - e[1]) / 2, (e[4] - e[3]) / 2)
+end
+local function anyHouse(x, z, walls)
+	local best = 1e9
+	for _, h in HOUSES do
+		best = math.min(best, (fromHouse(h, x, z, walls)))
+	end
+	return best
+end
+-- a trodden path from every door to the nearest way
+local STUBS = {}
+for _, name in ORDER do
+	local h = HOUSES[name]
+	local cf = CF(h[2], 0, h[3]) * deg(0, h[4])
+	for _, n in Notes[h[1]] do
+		local kind = n[1]
+		if (kind == "open:door" or kind == "open:mouth" or kind == "open:gap") and n[3] < 1.6 and K.toBox(n[2], n[4], 0, 0, h[6] - 2, h[7] - 2) > 0 and not (name == "Church" and n[4] > 0 and kind ~= "open:door") then
+			local d = V3(n[2], 0, n[4]) -- outwards: away from the wall it is in
+			local out = math.abs(n[2]) / h[6] > math.abs(n[4]) / h[7] and V3(math.sign(n[2]), 0, 0) or V3(0, 0, math.sign(n[4]))
+			local p, q = (cf * CF(d)).Position, (cf * CF(d + out * 7)).Position
+			table.insert(STUBS, { p.X, p.Z, q.X, q.Z, n[5] / 2 + 0.6 })
+			local best, far, to = 1e9, 34, nil
+			for _, w in WAYS do
+				local dist, t = K.toLine(q.X, q.Z, w[1], w[2], w[3], w[4])
+				if dist < best then
+					best, to = dist, { w[1] + (w[3] - w[1]) * t, w[2] + (w[4] - w[2]) * t }
+				end
+			end
+			if best < far then
+				local free = true
+				for i = 1, 8 do
+					local t = i / 8
+					free = free and anyHouse(q.X + (to[1] - q.X) * t, q.Z + (to[2] - q.Z) * t, true) > 2
+				end
+				if free then
+					table.insert(STUBS, { q.X, q.Z, to[1], to[2], math.min(n[5] / 2 + 0.6, 4) })
+				end
+			end
+		end
+	end
+end
+local function stub(x, z)
+	local best = 1e9
+	for _, w in STUBS do
+		best = math.min(best, (K.toLine(x, z, w[1], w[2], w[3], w[4])) - w[5])
+	end
+	return best
+end
+local lengths, whole = {}, 0
+for i = 1, #RUN - 1 do
+	lengths[i] = math.sqrt((RUN[i + 1][1] - RUN[i][1]) ^ 2 + (RUN[i + 1][2] - RUN[i][2]) ^ 2)
+	whole += lengths[i]
+end
+local function run(x, z) -- how far from the sledge run, and how far along it (0 to 1)
+	local best, at, before = 1e9, 0, 0
+	for i, long in lengths do
+		local d, t = K.toLine(x, z, RUN[i][1], RUN[i][2], RUN[i + 1][1], RUN[i + 1][2])
+		if d < best then
+			best, at = d, (before + t * long) / whole
+		end
+		before += long
+	end
+	return best, at
+end
+local function runY(t)
+	return LANE + (LOW + 0.4 - LANE) * (0.72 * t + 0.28 * ease(0, 1, t))
+end
+local function stream(x, z)
+	local best = 1e9
+	for i = 1, #STREAM - 1 do
+		best = math.min(best, (K.toLine(x, z, STREAM[i][1], STREAM[i][2], STREAM[i + 1][1], STREAM[i + 1][2])))
+	end
+	return best
+end
+local function pond(x, z)
+	return math.sqrt((x - POND[1]) ^ 2 + (z - POND[2]) ^ 2) + math.noise(x / 15, z / 15, 7) * 8 - POND[3]
+end
+local function ridge(x, z) -- 0 to 1: the mountain over the mine. It rises right behind the three mouths
+	return ease(-205, -211, z) * ease(-36.5, -30, x) * ease(146.5, 140, x)
+end
 
-	---------------------------------------------------------------- the ground
-	-- where a house stands: name, x, z, yaw, the height of its floor, half its width and depth
-	local HOUSES = {
-		{ "Workshop", 66, -126, 180, TOP + 0.6, 17, 13 },
-		{ "Cabin", 124, -118, 205, TOP + 0.6, 11, 12.5, "Star" },
-		{ "Painted", 8, -84, 180, LANE + 0.8, 13.5, 15, "Moon" },
-		{ "Bakery", 96, -58, 90, LANE + 0.6, 14, 13.5 },
-		{ "Farm", 30, 4, -90, MID + 0.8, 15, 17, "Heart" },
-		{ "Cabin", -18, 6, 90, MID + 0.6, 11, 12.5, "Fish" },
-		{ "Painted", -73, 2, -90, MID + 0.6, 13.5, 15, "Key" },
-		{ "Inn", 82, 108, 90, LOW + 0.8, 21, 16 },
-		{ "Farm", -68, 122, -90, LOW + 0.8, 15, 17, "Bell" },
-		{ "Cabin", 8, 151, 0, LOW + 0.6, 11, 12.5, "Boot" },
-	}
-	-- the same for what lies round the village: the hut on the high pasture, the mill, the forester
-	local ALM = 36
-	local OUTER = {
-		{ "Cabin", -206, -208, 225, ALM + 0.6, 11, 12.5 },
-		{ "Cabin", 222, 28, 0, MID + 0.8, 11, 12.5 },
-		{ "Cabin", -198, 14, -90, MID + 0.6, 11, 12.5, "Tree" },
-	}
-	local BARNS = { { -148, -216, 205, ALM - 2 }, { -224, -160, -60, ALM - 1 }, { 66, 230, 10, LOW - 1.2 }, { 16, 212, -20, LOW - 1.2 }, { 218, 190, 70, LOW - 1.2 } }
-	-- the silver mine: the middles of its three mouths and of the hall between them. You can run through it
-	local FLOOR, HALL = 30, { 50, -236 }
-	local WEST, EAST, SOUTH = { -38, -222 }, { 148, -222 }, { 50, -203 }
-	local STREAM = { { 214, -330 }, { 200, -205 }, { 186, -140 }, { 184, -56 }, { 193, 30 }, { 184, 100 }, { 164, 160 } }
-	local POND = { 150, 200, 32 }
-	local TOWER, NAVE = { -60, -118 }, { -60, -148.4 }
-	local RUN = { { -104, -56 }, { -122, -26 }, { -118, 8 }, { -100, 40 }, { -70, 70 }, { -34, 92 }, { -14, 100 } } -- the sledge run
-	local lengths, whole = {}, 0
-	for i = 1, #RUN - 1 do
-		lengths[i] = math.sqrt((RUN[i + 1][1] - RUN[i][1]) ^ 2 + (RUN[i + 1][2] - RUN[i][2]) ^ 2)
-		whole += lengths[i]
-	end
-	local function run(x, z) -- how far from the run, and how far along it (0 to 1)
-		local best, at, before = 1e9, 0, 0
-		for i, long in lengths do
-			local d, t = K.toLine(x, z, RUN[i][1], RUN[i][2], RUN[i + 1][1], RUN[i + 1][2])
-			if d < best then
-				best, at = d, (before + t * long) / whole
-			end
-			before += long
+---------------------------------------------------------------- the ground
+local function height(x, z)
+	local bend = 5 * math.noise(x / 70, 2.2) -- the edges of the terraces are not quite straight
+	local y = TOP
+	y += (LANE - TOP) * ease(-99, -73, z + bend * 0.5)
+	y += (MID - LANE) * ease(-46, -20, z + bend * 0.5)
+	y += (LOW - MID) * ease(33, 58, z + bend * 0.5)
+	y += 3 * ease(-120, -174, z) - 1.4 * ease(120, 174, z)
+	y += math.noise(x / 34, z / 34, 4) * 1.3 + math.noise(x / 11, z / 11, 8) * 0.35
+	y += 6 * ease(84, 34, math.sqrt((x + 192) ^ 2 + (z + 196) ^ 2)) -- the high pasture
+	for _, p in PADS do
+		local far = K.toBox(x, z, p[1], p[2], p[3], p[4])
+		if far < 9 then
+			y += (p[5] - y) * ease(9, 0.5, far)
 		end
-		return best, at
 	end
-	local function runY(t)
-		return LANE + (LOW + 0.4 - LANE) * (0.72 * t + 0.28 * ease(0, 1, t))
+	local s = way(x, z)
+	y += (-0.25 + 0.5 * ease(-1, 2.5, s)) * ease(7, 3, s) -- trodden down, with a soft bank on both sides
+	local d, t = run(x, z)
+	if d < 20 then
+		y += (runY(t) + 2.3 * ease(4.5, 9, d) - y) * ease(20, 9, d) * ease(0, 0.03, t + 0.01)
 	end
-	-- the ways through the village: from, to, and half their width
-	local WAYS = {
-		{ -112, -56, 120, -56, 6 }, { -60, -56, -60, -106, 5 }, { 40, -56, 40, -106, 5 }, { -60, -106, 118, -106, 5.5 }, -- up to the church and the workshop
-		{ 60, -56, 60, 62, 5.5 }, { -46, -56, -46, 62, 5 }, { -46, 32, 60, 32, 4 }, { 60, 6, 118, 6, 5 }, { 114, -30, 114, 44, 6 }, { 60, 62, 118, 62, 5 },
-		{ -50, 66, 66, 66, 7 }, { 8, 66, 8, 134, 7 }, { -46, 118, 60, 110, 7 }, { -22, 126, -120, 156, 6 }, { -120, 156, -190, 158, 6 },
-	}
-	local OLD = #WAYS
-	for _, w in {
-		{ -190, 158, -330, 158, 6 }, { -166, 156, -176, 80, 4 }, { -176, 80, -180, 12, 4 }, { -180, 12, -176, -24, 4 }, { -176, -24, -160, -70, 4 }, { -112, -56, -160, -70, 5 }, -- the road, and through the wood
-		{ -160, -70, -186, -130, 4.5 }, { -186, -130, -192, -190, 4.5 }, { -192, -190, -110, -198, 4 }, { -110, -198, -48, -204, 4 }, { -48, -204, -50, -222, 4.5 }, -- the high pasture, the mine
-		{ 2, -106, 2, -166, 4 }, { 2, -166, -48, -204, 4 }, { 2, -166, 50, -192, 4 }, { 118, -106, 150, -128, 4.5 }, { 150, -128, 164, -206, 4.5 }, { 164, -206, 160, -222, 4.5 }, { 154, -122, 152, -56, 4 },
-		{ 120, -56, 214, -56, 5 }, { 214, -56, 224, -106, 3.5 }, { 214, -56, 218, 8, 4.5 }, { 218, 6, 241, 10, 3.5 }, { 241, 10, 238, 60, 3.5 }, { 238, 60, 204, 112, 4 }, { 204, 112, 200, 172, 4 }, -- over the stream to the mill
-		{ 200, 172, 188, 226, 4 }, { 188, 226, 106, 238, 4 }, { 106, 238, 46, 208, 4 }, { 46, 208, -14, 180, 4 }, { -14, 180, -14, 136, 4.5 }, { 118, 62, 150, 72, 5 }, { 150, 72, 128, 116, 4 }, { 128, 116, 106, 168, 4 }, { 106, 168, 102, 236, 4 },
-	} do
-		table.insert(WAYS, w)
+	local edge = math.max(math.abs(x), math.abs(z)) + math.noise(x / 24, z / 24, 1) * 9
+	y += 14 * ease(256, 300, edge) * ease(4, 16, K.toLine(x, z, -200, 158, -330, 158))
+	local wet = stream(x, z)
+	if wet < 14 then -- frozen, and deep enough to creep along
+		y -= (5.2 - 3.4 * ease(60, 120, z)) * ease(13.5, 5, wet)
 	end
-	local function way(x, z, first, last)
-		local best = 1e9
-		for i = first or 1, last or #WAYS do
-			local w = WAYS[i]
-			best = math.min(best, (K.toLine(x, z, w[1], w[2], w[3], w[4])) - w[5])
+	y += (-12.4 - y) * ease(9, -1, pond(x, z))
+	for name, h in HOUSES do
+		local far = fromHouse(h, x, z, true)
+		if far < 12 then
+			y += (h[5] - 0.25 - y) * ease(12, 3, far) -- a floor lies on level ground, and three studs round it are level too
 		end
-		return best
 	end
-	local function stream(x, z)
-		local best = 1e9
-		for i = 1, #STREAM - 1 do
-			best = math.min(best, (K.toLine(x, z, STREAM[i][1], STREAM[i][2], STREAM[i + 1][1], STREAM[i + 1][2])))
-		end
-		return best
+	local up = ridge(x, z)
+	if up > 0 then
+		y += (55 + math.noise(x / 22, z / 22, 9) * 4 - y) * up
 	end
-	local function pond(x, z)
-		return math.sqrt((x - POND[1]) ^ 2 + (z - POND[2]) ^ 2) + math.noise(x / 15, z / 15, 7) * 8 - POND[3]
+	for _, q in STAIRS do -- the ground stays under the steps
+		local dx, dz = math.abs(x - q[1]), z - q[2]
+		if dx < 9 and math.abs(dz) < 17 then
+			local rise = math.clamp((12.7 - dz) / 11, 0, 1) * 6 + math.clamp((-1.7 - dz) / 11, 0, 1) * 6
+			y += (q[3] + rise - 1.1 * ease(14.5, 12, math.abs(dz)) - y) * ease(9, 5.5, dx) * ease(17, 13, math.abs(dz))
+		end
 	end
-	local function ridge(x, z) -- 0 to 1: the mountain over the mine
-		return ease(-205, -211, z) * ease(-36.5, -30, x) * ease(146.5, 140, x) -- it rises right behind the three mouths
-	end
-	local pads = {}
-	local EVERY = table.clone(HOUSES)
-	table.move(OUTER, 1, #OUTER, #EVERY + 1, EVERY)
-	for _, h in EVERY do
-		local a = math.rad(h[4])
-		local c, s = math.abs(math.cos(a)), math.abs(math.sin(a))
-		table.insert(pads, { h[2], h[3], c * h[6] + s * h[7] + 0.5, s * h[6] + c * h[7] + 0.5, h[5] - 0.5 })
-	end
-	for _, h in BARNS do
-		table.insert(pads, { h[1], h[2], 9, 9, h[4] })
-	end
-	table.insert(pads, { WEST[1] - 12, WEST[2], 11, 6, FLOOR - 0.5 })
-	table.insert(pads, { EAST[1] + 12, EAST[2], 11, 6, FLOOR - 0.5 })
-	table.insert(pads, { SOUTH[1], SOUTH[2] + 9, 6, 9, FLOOR - 0.5 })
-	table.insert(pads, { -60, -138, 17, 34, TOP + 0.1 })
-	table.insert(pads, { 8, 100, 34, 28, LOW })
-	for _, z in { -14, 10, 34 } do
-		table.insert(pads, { 138, z, 6, 10, MID })
-	end
-	-- two flights of steps wherever a way climbs from one terrace to the next: x, z, the ground at the foot
-	local STAIRS = { { -60, -86, LANE }, { 40, -86, LANE }, { 60, -33, MID }, { -46, -33, MID }, { 60, 45.5, LOW - 1 }, { -46, 45.5, LOW - 1 } }
-	local function height(x, z)
-		local bend = 5 * math.noise(x / 70, 2.2) -- the edges of the terraces are not quite straight
-		local y = TOP
-		y += (LANE - TOP) * ease(-99, -73, z + bend * 0.5)
-		y += (MID - LANE) * ease(-46, -20, z + bend * 0.5)
-		y += (LOW - MID) * ease(33, 58, z + bend * 0.5)
-		y += 3 * ease(-120, -174, z) - 1.4 * ease(120, 174, z)
-		y += math.noise(x / 34, z / 34, 4) * 1.3 + math.noise(x / 11, z / 11, 8) * 0.35
-		y += 6 * ease(84, 34, math.sqrt((x + 192) ^ 2 + (z + 196) ^ 2)) -- the high pasture
-		for _, p in pads do
-			local far = K.toBox(x, z, p[1], p[2], p[3], p[4])
-			if far < 9 then
-				y += (p[5] - y) * ease(9, 0.5, far)
-			end
-		end
-		local s = way(x, z)
-		y += (-0.25 + 0.5 * ease(-1, 2.5, s)) * ease(7, 3, s) -- trodden down, with a soft bank on both sides
-		local d, t = run(x, z)
-		if d < 20 then
-			y += (runY(t) + 2.3 * ease(4.5, 9, d) - y) * ease(20, 9, d) * ease(0, 0.03, t + 0.01)
-		end
-		local edge = math.max(math.abs(x), math.abs(z)) + math.noise(x / 24, z / 24, 1) * 9
-		y += 14 * ease(256, 300, edge) * ease(4, 16, K.toLine(x, z, -200, 158, -330, 158))
-		local wet = stream(x, z)
-		if wet < 14 then -- frozen, and deep enough to creep along
-			y -= (5.2 - 3.4 * ease(60, 120, z)) * ease(13.5, 5, wet)
-		end
-		y += (-12.4 - y) * ease(9, -1, pond(x, z))
-		local up = ridge(x, z)
-		if up > 0 then
-			y += (55 + math.noise(x / 22, z / 22, 9) * 4 - y) * up
-		end
-		for _, s in STAIRS do -- the ground stays under the steps
-			local dx, dz = math.abs(x - s[1]), z - s[2]
-			if dx < 9 and math.abs(dz) < 17 then
-				local up = math.clamp((12.7 - dz) / 11, 0, 1) * 6 + math.clamp((-1.7 - dz) / 11, 0, 1) * 6
-				y += (s[3] + up - 1.1 * ease(14.5, 12, math.abs(dz)) - y) * ease(9, 5.5, dx) * ease(17, 13, math.abs(dz))
-			end
-		end
-		for _, h in EVERY do -- no snow on their floors
-			local a = math.rad(h[4])
-			local c, k = math.abs(math.cos(a)), math.abs(math.sin(a))
-			local far = K.toBox(x, z, h[2], h[3], c * h[6] + k * h[7] - 2.4, k * h[6] + c * h[7] - 2.4)
-			y = math.min(y, h[5] - 2.4 + 2.2 * ease(0, 2.6, far) + 400 * ease(2.6, 3, far))
-		end
-		for _, r in { { TOWER[1], TOWER[2], 6, 7 }, { NAVE[1], NAVE[2], 11.6, 19 } } do
-			local far = K.toBox(x, z, r[1], r[2], r[3], r[4])
-			y = math.min(y, TOP - 1.8 + 2.2 * ease(0, 2.6, far) + 400 * ease(2.6, 3, far))
-		end
-		return math.clamp(y, -13.5, 58)
-	end
+	return math.clamp(y, -13.5, 58)
+end
+local GROUND = { -- name, surface, tint, terrain slot (32 to 39 belong to the snow maps; a place has slots up to 63)
+	{ "Snow", "Snow", rgb(204, 212, 226), 32 }, { "Trod", "SnowTrod", rgb(158, 164, 178), 33 }, { "Ice", "Ice", rgb(150, 172, 192), 34 }, { "Rock", "Rock", rgb(92, 96, 104), 35 },
+	{ "Cobble", "Stone", rgb(98, 100, 108), 36 }, { "Dirt", "Earth", rgb(88, 82, 78), 37 }, { "Frost", "Litter", rgb(128, 126, 118), 38 },
+}
+
+return function(centre, id)
+	local b = K.new(id or "Krampus", centre or V3(), 1987)
+	b.Half, b.Edge, b.Rows, b.Skin, b.Dry, b.Slots = 320, 252, 19, 5, true, true
+	Forge.surfaces()
+	local G = Forge.ground(GROUND)
 	b:terrain(height, function(x, z, y)
-		local d = run(x, z)
-		if d < 4.6 then
-			return M.Glacier
+		if run(x, z) < 4.6 then
+			return G.Ice
 		end
 		local up = ridge(x, z)
 		if up > 0.03 and up < 0.93 then
-			return M.Rock
+			return G.Rock
 		elseif stream(x, z) < 5.5 or pond(x, z) < 1 then
-			return M.Ice
+			return G.Ice
 		end
 		local ragged = math.noise(x / 9, z / 9, 3) * 2.6
-		local s = way(x, z, 1, OLD) + ragged
-		if way(x, z, OLD + 1) + ragged < -2.4 and s > 1 then -- only trodden, out here
-			return math.noise(x / 10, z / 10, 6) > -0.1 and M.Ground or M.Snow
+		local lane = way(x, z, 1, PAVED) + ragged * 0.6
+		if lane < -0.4 then -- stones look out where most people walk
+			return math.noise(x / 13, z / 13, 6) > 0.12 and G.Cobble or G.Trod
+		elseif lane < 1.4 or math.min(way(x, z, PAVED + 1), stub(x, z)) + ragged * 0.5 < 0.2 then
+			return math.noise(x / 10, z / 10, 6) > 0.34 and G.Dirt or G.Trod
 		end
-		if s < 0.2 then
-			return math.noise(x / 13, z / 13, 6) > -0.22 and M.Cobblestone or M.Ground
-		elseif s < 1.6 and math.noise(x / 8, z / 8, 2) > 0.12 then
-			return M.Ground
+		local house = anyHouse(x, z, true)
+		if house < 1 then
+			return G.Dirt
+		elseif house + ragged < 3.6 then
+			return G.Trod
 		end
-		return M.Snow
+		local steep = math.abs(height(x, z + 2) - height(x, z - 2)) + math.abs(height(x + 2, z) - height(x - 2, z))
+		if steep > 5.4 then
+			return G.Rock
+		elseif steep > 3.6 and math.noise(x / 9, z / 9, 16) > 0.05 then
+			return G.Frost -- the snow has slid off the bank
+		end
+		return G.Snow
 	end, function(x, z)
-		return ridge(x, z) > 0 and M.Rock or M.Ground
+		return ridge(x, z) > 0 and G.Rock or G.Dirt
 	end)
 	local Terrain = workspace.Terrain
 	local function carve(p, q, wide, high) -- a tunnel from p to q
 		local from, to = b:cf(p[1], FLOOR - 2, p[2]).Position, b:cf(q[1], FLOOR - 2, q[2]).Position -- the floors are parts, two studs up
 		Terrain:FillBlock(CFrame.lookAt((from + to) / 2, to) * CF(0, high / 2 + 1, 0), V3(wide, high + 2, (to - from).Magnitude), M.Air)
 	end
-	carve({ WEST[1] - 3, WEST[2] - 0.5 }, { HALL[1] - 13, HALL[2] + 2 }, 15, 14)
-	carve({ EAST[1] + 3, EAST[2] - 0.5 }, { HALL[1] + 13, HALL[2] + 2 }, 15, 14)
-	carve({ SOUTH[1], SOUTH[2] + 3 }, { HALL[1], HALL[2] + 8 }, 15, 14)
-	carve({ HALL[1] - 17, HALL[2] }, { HALL[1] + 17, HALL[2] }, 25, 15.5)
-	Terrain:SetMaterialColor(M.Cobblestone, rgb(74, 74, 80))
+	carve({ WEST[1] - 3, WEST[2] - 0.5 }, { HALL[1] - 13, HALL[2] + 2 }, 15, 15.5)
+	carve({ EAST[1] + 3, EAST[2] - 0.5 }, { HALL[1] + 13, HALL[2] + 2 }, 15, 15.5)
+	carve({ SOUTH[1], SOUTH[2] + 3 }, { HALL[1], HALL[2] + 8 }, 15, 15.5)
+	carve({ HALL[1] - 17, HALL[2] }, { HALL[1] + 17, HALL[2] }, 25, 16.5)
+	local SIDE = { { HALL[1] + 6, -218 }, { HALL[1] + 50, -215 }, { HALL[1] + 58, -224 } } -- the low gallery from the south mouth to the east one: people only
+	carve({ SIDE[1][1] - 1, SIDE[1][2] }, { SIDE[2][1] + 2, SIDE[2][2] }, 7, 8.4)
+	carve(SIDE[2], SIDE[3], 7, 8.4)
 
-	---------------------------------------------------------------- pieces
-	local ONE = V3(1, 1, 1)
-	local function flameOf(cf, range, bright, off)
-		local p = b:flame(cf, range or 15, bright or 1, 1)
-		b:bit(V3(0.62, 0.95, 0.62), cf * CF(0, 0.55, 0), rgb(255, 214, 160), M.Glass, { Transparency = 0.6, CastShadow = false })
-		p.PointLight.Shadows = false
-		if off then
-			p.Transparency, p.PointLight.Enabled = 1, false
-		end
+	local f = Forge.on(b, PACKS, { Notes })
+	local doors, at, trunks = {}, {}, {}
+
+	---------------------------------------------------------------- helpers
+	local function into(p, fn) -- everything fn makes belongs to p
+		local before = b.into
+		b.into = p
+		fn()
+		b.into = before
 		return p
 	end
-	-- Lays a piece down with everything that goes with it. Returns the marks: door, lamp, sign, flame ...
-	-- o = { s = size, lit = share of the windows with a light, off = no flames, open = you can go in, loose = nothing to bump into, core = colour inside the walls }
-	local function set(name, cf, o)
+	local function ghost(name, size, cf, more) -- a place that only code sees
+		return b:prop(name, size, cf, rgb(255, 190, 128), M.SmoothPlastic, more or UNSEEN)
+	end
+	local function thing(name, piece, cf, size, mid, o) -- what code moves: Props.<name>, a box nobody sees with the model inside. Its pivot is cf
+		local p = ghost(name, size, cf * CF(mid), o and o.more)
+		p.PivotOffset = CF(-mid)
+		f:lay(piece, cf, o and o.s or 1, { into = p })
+		return p
+	end
+	local function room(name, x, y) -- a place on the floor of a house, in Blender's measure (x to the right, y to the back)
+		return at[name] * CF(-x, 0, y)
+	end
+	local function lies(x, z, turn, lift, e) -- flat on the ground, on whatever slope there is
+		e = e or 2.5
+		local up = V3((b:y(x - e, z) - b:y(x + e, z)) / (2 * e), 1, (b:y(x, z - e) - b:y(x, z + e)) / (2 * e)).Unit
+		return CFrame.lookAlong(b.centre + V3(x, b:y(x, z) + (lift or 0), z), V3(0, 0, 1):Cross(up).Unit, up) * deg(0, turn)
+	end
+	local function stand(name, x, z, yaw, lift, r, o) -- a thing on the ground, with room round it
+		local cf = b:at(x, z, yaw, lift or -0.1)
+		b:clear(x, z, r or 4)
+		return cf, f:raise(name, cf, o)
+	end
+	local function hanging(cf, range, bright, o) -- a lantern on a hook. cf = the hook
+		f:lay("PuebloOutside/Lantern", cf)
+		return f:lamp(cf * CF(0, -1.05, 0), range or 24, bright or 1.2, o)
+	end
+	local function standing(cf, range, bright) -- a lantern on the floor
+		f:lay("PineGear/Lantern", cf, 1, { name = "Lantern" })
+		return f:flame(cf * CF(0, 0.7, 0), 1, range or 17, bright or 1.1)
+	end
+	local function line(name, x0, z0, x1, z1, o) -- a fence or a wall made of pieces 8 long. It leaves a gap where a way goes through. o = { gaps, s }
 		o = o or {}
-		local s = o.s or 1
-		b:piece(name, cf, ONE * s, o)
-		local marks = {}
-		local core = o.core or CORE[name] or rgb(176, 168, 154)
-		for _, n in Notes[name] or {} do
-			local kind, turn = n[1], n[8]
-			local at, size = cf * CF(V3(n[2], n[3], n[4]) * s), V3(n[5], n[6], n[7]) * s
-			if kind == "wall" then
-				b:part(size, at, core, core == WOOD and M.Wood or M.SmoothPlastic, { Name = "Wall" })
-			elseif kind == "roof" then
-				b:part(size, at * deg(0, 0, turn), dark(WOOD, 0.4), M.Wood, { Name = "Roof" })
-			elseif kind == "block" and not o.loose then
-				b:block(size, at)
-			elseif kind == "slope" then
-				b:block(size, at * deg(-turn))
-			elseif kind == "glow" then
-				local lit, open = b.rng:NextNumber() < (o.lit or 0.6), o.open and n[3] < 11 -- open: people can stand behind this one
-				local p = b:bit(size, at, lit and GOLD:Lerp(WARM, b:r(0, 0.5)) or rgb(16, 20, 28), lit and not open and M.Neon or M.Glass, { Name = "Window", CastShadow = false, Transparency = open and 0.45 or 0, Reflectance = lit and 0 or 0.12 })
-				if lit then
-					local out = size.X < size.Z and V3(math.sign(n[2]), 0, 0) or V3(0, 0, math.sign(n[4]))
-					local face = out.X > 0 and "Right" or out.X < 0 and "Left" or out.Z > 0 and "Back" or "Front"
-					K.put("SurfaceLight", { Face = Enum.NormalId[face], Color = WARM, Range = 17, Brightness = 1.5, Angle = 125, Shadows = false }, p)
-				end
-			elseif kind == "pane" then
-				b:bit(size, at, rgb(255, 220, 170), M.Glass, { Name = "Window", Transparency = 0.82, CastShadow = false, Reflectance = 0.05 })
-			elseif kind == "glass" then
-				-- two rows of small panes in lead, each in its own deep colour, with hardly any light behind them
-				local long = size.X > size.Z
-				local w, thin = math.max(size.X, size.Z), math.min(size.X, size.Z)
-				local function lay(u, y, wide, high, thick, color, material)
-					b:bit(long and V3(wide, high, thick) or V3(thick, high, wide), at * CF(long and u or 0, y, long and 0 or u), color, material, { Name = "Window", CastShadow = false })
-				end
-				local rows = math.max(3, math.round(size.Y / 1.7))
-				local h = size.Y / rows
-				for row = 1, rows do
-					for e = -1, 1, 2 do
-						lay(e * w / 4, (row - 0.5) * h - size.Y / 2, w / 2, h, thin, b:pick({ rgb(74, 20, 17), rgb(96, 62, 24), rgb(22, 38, 68), rgb(30, 54, 40), rgb(84, 46, 20) }), M.Neon)
-					end
-					lay(0, (row - 1) * h - size.Y / 2, w, 0.14, thin + 0.08, IRON, M.Metal)
-				end
-				lay(0, 0, 0.16, size.Y, thin + 0.08, IRON, M.Metal)
-			elseif kind == "flame" then
-				marks.flame = flameOf(at, o.range or 21, o.bright or 1.15, o.off)
-			elseif kind == "ember" then
-				local p = b:bit(size, at, EMBER, M.Neon, { Name = "Ember", CastShadow = false })
-				b:light(p, EMBER, 15, 1.1)
-			elseif kind == "smoke" then
-				local p = b:bit(ONE, at, IRON, M.SmoothPlastic, { Transparency = 1, Name = "Smoke", CastShadow = false })
-				K.put("ParticleEmitter", {
-					Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(rgb(108, 114, 128)), LightInfluence = 0.75, LightEmission = 0,
-					Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.4), NumberSequenceKeypoint.new(1, 9) }), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.1, 0.62), NumberSequenceKeypoint.new(1, 1) }),
-					Lifetime = NumberRange.new(7, 10), Rate = 2.4, Speed = NumberRange.new(2.4, 3.4), SpreadAngle = Vector2.new(7, 7), Acceleration = V3(0.55, 0.05, 0.2), RotSpeed = NumberRange.new(-14, 14), Rotation = NumberRange.new(0, 360),
-				}, p)
-			else
-				marks[kind] = marks[kind] or {}
-				table.insert(marks[kind], at * deg(0, turn))
-			end
-		end
-		return marks
-	end
-	local function has(name, cf, s, more)
-		b:piece(name, cf, typeof(s) == "Vector3" and s or ONE * (s or 1), more)
-	end
-	local function costume(cf, kind, small)
-		local s = small or 0.93
-		has("Costume" .. kind, cf, s)
-		b:block(V3(3.4, 9, 3.4) * s, cf * CF(0, 4.5 * s, -0.4))
-	end
-	local function barrel(cf, s)
-		has("Barrel", cf, s)
-		b:block(V3(2.3, 3, 2.3) * (s or 1), cf * CF(0, 1.5 * (s or 1), 0))
-	end
-	local function drift(x, z, s, y, lift)
-		has(b:pick({ "Drift1", "Drift2" }), b:at(x, z, b:r(0, 360), lift or -0.45), V3(s, y or b:r(0.7, 1.2), s), { shadow = false })
-	end
-	local function lamp(x, z, yaw, range)
-		b:clear(x, z, 2.5)
-		return set("LampPost", b:at(x, z, yaw, -0.4), { range = range or 24, bright = 1.2 })
-	end
-	local function doorLeaf(cf, open, name) -- cf = the middle of the threshold, outside along -Z
-		local hinge = cf * CF(3.45, 0, 0) * deg(0, open)
-		local at = hinge * CF(-3.45, 0, 0)
-		if not name then
-			has("DoorLeaf", at)
-			b:block(V3(6.9, 10.5, 0.5), at * CF(0, 5.25, 0))
-			return
-		end
-		local p = b:prop(name, V3(6.9, 10.5, 0.6), at * CF(0, 5.25, 0), WOOD, M.Wood, { Transparency = 1 })
-		p.PivotOffset = CF(3.45, -5.25, 0)
-		local before = b.into
-		b.into = p
-		has("DoorLeaf", at)
-		b.into = before
-	end
-	-- a dark flame that code can light
-	local function sleeper(name, cf, range, bright)
-		local before = b.into
-		b.into = b.props
-		local p = flameOf(cf, range, bright, true)
-		b.into, p.Name = before, name
-	end
-
-	---------------------------------------------------------------- the houses
-	local waiting, boots = 0, 0
-	-- boots at a door: side = how far along the wall, seen from inside
-	local function bootsAt(door, side, turn, number)
-		boots += 1
-		local cf = door * CF(side, 0.05, -1.7) * deg(0, turn)
-		has("Boots", cf)
-		local p = b:prop("Boots" .. boots, V3(4.4, 2.2, 1.6), cf * CF(0, 1.1, 0), WOOD, M.Wood, { Transparency = 1, CanCollide = false, CanQuery = false })
-		p:SetAttribute("House", number)
-		local before = b.into
-		b.into = p
-		has("Parcel" .. boots % 3 + 1, cf * CF(-0.7, 1.25, 0) * deg(0, 24, 13), 0.55)
-		b.into = before
-		for _, d in p:GetDescendants() do
-			if d:IsA("BasePart") then
-				d.Transparency = 1
-			end
-		end
-		local light = door * CF(side + math.sign(side) * 2.9, 0.05, -2)
-		has("Lantern", light)
-		sleeper("BootLight" .. boots, light * CF(0, 0.3, 0), 18, 1.3)
-	end
-	local home = {}
-	local function house(i, h)
-		local name, sign = h[1], h[8]
-		local cf = b:cf(h[2], h[5], h[3], h[4])
-		b:clear(h[2], h[3], math.max(h[6], h[7]) + 4)
-		table.insert(b.rooms, { cf * CF(0, 0.1, 0), V3(h[6] * 2 - 1.2, 11.5, h[7] * 2 - 1.2) })
-		b:group(name .. i, function()
-			local m = set(name, cf, { lit = sign and 0.6 or 0.9, open = not sign })
-			if sign then
-				waiting += 1
-				home[waiting] = cf
-				doorLeaf(m.door[1], 0, "Door" .. waiting)
-				b.props["Door" .. waiting]:SetAttribute("Sign", sign)
-				has("WallLamp", m.lamp[1])
-				sleeper("Lamp" .. waiting, m.lamp[1] * CF(0, -0.42, -1.2), 26, 1.5)
-				has("Sign" .. sign, m.sign[1])
-				-- the room behind it, for the end of the night
-				local w, d = h[6], h[7]
-				b:part(V3(w * 2 - 2, 12.2, 0.6), cf * CF(0, 6.1, 2.5), rgb(120, 92, 66), M.WoodPlanks)
-				set("TileStove", cf * CF(m.door[1].Position.X ~= 0 and (cf:PointToObjectSpace(m.door[1].Position).X > 0 and -w + 5 or w - 5) or 0, 0.1, -1.6) * deg(0, 0), { loose = false })
-				sleeper("Home" .. waiting, cf * CF(cf:PointToObjectSpace(m.door[1].Position).X, 9, -2), 24, 1.4)
-				local side = b:pick({ -4.6, 4.6 })
-				bootsAt(m.door[1], side, b:r(-14, 14), waiting)
-				bootsAt(m.door[1], -side, side * 2, waiting)
-			else
-				for k, at in m.door do
-					doorLeaf(at, k == 1 and -108 or -96)
-				end
-				if name == "Workshop" or name == "Bakery" then -- not where presents lie: that would be no way at all
-					bootsAt(m.door[1], -4.6, 7)
-				end
-			end
-		end)
-		return cf
-	end
-	for i, h in HOUSES do
-		house(i, h)
-	end
-
-	---------------------------------------------------------------- the mask carver's workshop: seven stands, and room for one more
-	local shop = b:cf(66, TOP + 0.7, -126, 180)
-	b:group("Workshop_Inside", function()
-		for i = 0, 6 do -- they look out of the window
-			costume(shop * CF(13.4 - i * 3.75, 0, 1.6 + (i % 2) * 1.2) * deg(0, b:r(-9, 9)), ({ 1, 3, 2, 1, 3, 1, 2 })[i + 1], 0.9)
-		end
-		set("WorkBench", shop * CF(6, 0, 10.2), {})
-		set("TileStove", shop * CF(-13, 0, 8.6) * deg(0, 90), {})
-		b:wardrobe(shop * CF(14.5, 0, -7.4) * deg(0, 90), 0.15)
-		local l = b:flame(shop * CF(4, 10.4, -4), 26, 1.5, 1)
-		l.PointLight.Shadows = true
-		has("Lantern", shop * CF(4, 10, -4))
-		b:beam((shop * CF(4, 11.4, -4)).Position, (shop * CF(4, 12.4, -4)).Position, 0.08, IRON, M.Metal)
-		b:flame(shop * CF(3.2, 3.6, 9.6), 13, 0.9, 1)
-	end)
-
-	---------------------------------------------------------------- the bakery, still warm
-	local bake = b:cf(96, LANE + 0.7, -58, 90)
-	b:group("Bakery_Inside", function()
-		set("Oven", bake * CF(7, 0, 9.2), {})
-		set("BreadShelf", bake * CF(-4.4, 0, 11.6), {})
-		set("BreadShelf", bake * CF(-11.6, 0, 2) * deg(0, 90), {})
-		set("Table", bake * CF(-1, 0, 1.4) * deg(0, 90), {})
-		has("Sweets", bake * CF(-6, 3.4, -9.2), 0.9)
-		b:part(V3(9, 3.4, 1.8), bake * CF(-6, 1.7, -9.2), rgb(112, 80, 54), M.WoodPlanks)
-		for i = 0, 2 do
-			has("Sack", bake * CF(11.2, i * 0.86, -1) * deg(0, 90 + b:r(-8, 8)))
-		end
-		b:block(V3(2.4, 2.6, 3.4), bake * CF(11.2, 1.3, -1))
-		b:wardrobe(bake * CF(11.5, 0, -7.6) * deg(0, 90))
-		b:chest(bake * CF(-11.6, 0, -5.2) * deg(0, -90)) -- for the flour
-		has("Lantern", bake * CF(0, 9.4, -3))
-		b:flame(bake * CF(0, 9.7, -3), 24, 1.3, 1)
-	end)
-
-	---------------------------------------------------------------- the inn: everyone has just left
-	local inn = b:cf(82, LOW + 0.9, 108, 90)
-	b:group("Inn_Inside", function()
-		for i, p in { { -13, -8, 0 }, { -13, 4, 0 }, { 0, 5, 0 }, { 13, -8, 0 } } do
-			local at = inn * CF(p[1], 0, p[2])
-			set("Table", at, {})
-			set("Settle", at * CF(0, 0, 3.2), {})
-			set("Settle", at * CF(0, 0, -3.2) * deg(0, 180), {})
-			has("Mugs", at * CF(0, 3.33, 0) * deg(0, i * 70))
-			if i ~= 3 then
-				b:flame(at * CF(b:r(-1, 1), 3.35, 0), 13, 0.8, 1)
-			end
-		end
-		set("TileStove", inn * CF(15.6, 0, 9.4) * deg(0, 0), {})
-		b:part(V3(12, 4, 1.8), inn * CF(3, 2, 12), rgb(98, 68, 46), M.WoodPlanks) -- the bar
-		for i = 0, 3 do
-			barrel(inn * CF(-1 + i * 2.6, 0, 14.2), 0.86)
-		end
-		costume(inn * CF(-17.4, 0, 12.4) * deg(0, 150), 3)
-		b:wardrobe(inn * CF(-6.3, 0, 13.4))
-		do -- the big cask is empty
-			local cask = inn * CF(15, 0, 0.6) * deg(0, 90)
-			has("BigBarrel", cask)
-			for x = -1, 1, 2 do
-				b:block(V3(0.7, 7, 9), cask * CF(x * 3, 3.6, 0))
-			end
-			b:block(V3(6.4, 0.6, 9), cask * CF(0, 7, 0))
-			b:block(V3(6.4, 7, 0.6), cask * CF(0, 3.6, 4.2))
-			b:block(V3(5.4, 0.5, 8.6), cask * CF(0, 0.8, 0))
-			local p = b:hide("Barrel", cask * CF(0, 1.1, 0.2), V3(4.2, 5, 7), 8)
-			b:lid(p, "BarrelLid", cask * CF(2.75, 3.9, -4.62), V3(0, -112, 0), 0.2)
-		end
-		has("Lantern", inn * CF(0, 9.2, -4))
-		b:flame(inn * CF(0, 9.5, -4), 28, 1.3, 1)
-	end)
-
-	---------------------------------------------------------------- the church: the clock over the village
-	b:clear(TOWER[1], TOWER[2], 14)
-	b:clear(NAVE[1], NAVE[2], 27)
-	local tower, nave = b:cf(TOWER[1], TOP + 0.6, TOWER[2], 180), b:cf(NAVE[1], TOP + 0.6, NAVE[2] - 0.2, 180)
-	table.insert(b.rooms, { tower, V3(15, 14, 17) })
-	table.insert(b.rooms, { nave, V3(27, 17, 42) })
-	b:group("Church", function()
-		local t = set("Tower", tower)
-		set("Nave", nave)
-		doorLeaf(t.door[1], -105)
-		for i, at in t.clock do
-			local face = b:bit(V3(0.12, 10, 10), at * deg(0, 90), rgb(206, 138, 70), M.Neon, { Shape = Enum.PartType.Cylinder, Name = "Clock", CastShadow = false, Transparency = 0.1 })
-			K.put("SurfaceLight", { Face = Enum.NormalId.Right, Color = rgb(255, 206, 140), Range = 36, Brightness = 1.5, Angle = 110 }, face)
-			for name, v in { ClockHour = { 2.6, 0.42, -30 }, ClockMinute = { 4.0, 0.28, 0 } } do -- eleven o'clock
-				local turn = at * CF(0, 0, -0.34) * deg(0, 0, v[3])
-				local p = b:prop(name .. i, V3(v[2], v[1] + 0.8, 0.12), turn * CF(0, v[1] / 2 - 0.4, 0), rgb(18, 16, 16), M.Metal, { CanCollide = false, CanQuery = false, CastShadow = false })
-				p.PivotOffset = CF(0, -(v[1] / 2 - 0.4), 0)
-			end
-		end
-		-- the bell, and the rope that comes down through the ceiling
-		b:part(V3(13, 0.8, 0.8), tower * CF(0, 57.4, 0), WOOD, M.Wood)
-		local kit = b:has("ChurchBell")
-		if kit then
-			local bell = kit.Solid:Clone()
-			bell.Size *= 1.35
-			bell.CFrame, bell.PivotOffset = tower * CF(bell:GetAttribute("At") * 1.35) + V3(0, 57, 0), CF(bell:GetAttribute("At") * -1.35)
-			bell.Name, bell.Parent = "Bell", b.props
-		end
-		if b:has("ChainLink") then -- the chain he throws is drawn by Client/Effects
-			local cinema = game:GetService("ReplicatedStorage").Cinema
-			if cinema:FindFirstChild("ChainLink") then
-				cinema.ChainLink:Destroy()
-			end
-			local link = b:has("ChainLink").Solid:Clone()
-			link.Name, link.Parent = "ChainLink", cinema
-		end
-		b:prop("BellRope", V3(0.34, 11.2, 0.34), tower * CF(0, 9.2, 0.5), rgb(150, 122, 84), M.Fabric, { CanCollide = false })
-		b:bit(V3(0.6, 1.2, 0.6), tower * CF(0, 4.2, 0.5), rgb(132, 34, 30), M.Fabric)
-		b:chest(tower * CF(-5.4, 0.05, 1) * deg(0, -90))
-		has("Lantern", tower * CF(5.6, 0.1, 4.6))
-		b:flame(tower * CF(5.6, 0.4, 4.6), 17, 1.2, 1)
-		for i = 0, 5 do
-			for x = -1, 1, 2 do
-				set("Pew", nave * CF(x * 7.4, 0.1, -13 + i * 4.6) * deg(0, 180) * CF(0, 0, 0), {})
-			end
-		end
-		set("Altar", nave * CF(0, 0.1, 17.6) * deg(0, 0), {})
-		b:hide("Altar", nave * CF(0, 0.1, 20.1) * deg(0, -90), V3(1.8, 4, 6), 8.5)
-		do -- where people tell the priest what they have done
-			local box = nave * CF(-9.4, 0, 18.5)
-			has("Confessional", box, 0.86, { tint = rgb(120, 104, 92) })
-			for _, x in { -2.35, 2.35 } do
-				b:block(V3(2.4, 8, 3.6), box * CF(x, 4, 0))
-			end
-			b:block(V3(7, 8, 0.4), box * CF(0, 4, 1.6))
-			local p = b:hide("Confessional", box * CF(0, 0.45, 0.1), V3(2.3, 6.8, 2.8), 4)
-			b:lid(p, "Curtain", box * CF(0, 7.3, -1.5), CF(1.05, 0, 0), 0.25, { size = ONE * 0.86, tint = rgb(84, 26, 28), material = M.Fabric })
-		end
-		for x = -1, 1, 2 do
-			b:flame(nave * CF(x * 3.4, 7.1, 17.9), 22, 1.1, 1)
-		end
-		has("BigStar", nave * CF(0, 11, 19.6), 1.4)
-		for i, z in { -10, 4 } do
-			has("Lantern", nave * CF(0, 11, z))
-			b:flame(nave * CF(0, 11.3, z), 20, 0.75, 1)
-			b:beam((nave * CF(0, 12.3, z)).Position, (nave * CF(0, 24, z)).Position, 0.06, IRON, M.Metal)
-		end
-	end)
-
-	---------------------------------------------------------------- walls, fences, steps
-	local function line(name, x0, z0, x1, z1, skip)
-		local long = math.sqrt((x1 - x0) ^ 2 + (z1 - z0) ^ 2)
-		local n = math.max(1, math.round(long / 8))
+		local far = math.sqrt((x1 - x0) ^ 2 + (z1 - z0) ^ 2)
+		local n = math.max(1, math.round(far / 8))
 		local yaw = math.deg(math.atan2(-(z1 - z0), x1 - x0))
+		local half = far / n / 2
+		local dx, dz = (x1 - x0) / far * half, (z1 - z0) / far * half
 		for i = 1, n do
 			local t = (i - 0.5) / n
 			local x, z = x0 + (x1 - x0) * t, z0 + (z1 - z0) * t
-			if not (skip and skip(x, z)) then
-				local dx, dz = (x1 - x0) / long * 3.6, (z1 - z0) / long * 3.6
-				local rise = math.deg(math.atan2(b:y(x + dx, z + dz) - b:y(x - dx, z - dz), 7.2))
-				set(name, b:at(x, z, yaw, -0.15) * deg(0, 0, rise) * CF(0, 0, 0), {})
-				b:clear(x, z, 4)
+			if not (o.gaps and o.gaps[i]) and way(x, z) > 3.2 and stub(x, z) > 2.6 then
+				local u, v = b:y(x + dx, z + dz), b:y(x - dx, z - dz)
+				local cf = b:cf(x, (u + v) / 2 + (o.lift or -0.15), z, yaw) * deg(0, 0, math.deg(math.atan2(u - v, 2 * half))) * CF(0, 0, i % 2 * 0.04) -- no two pieces of a row in one plane
+				f:raise(name, cf, { s = V3(far / n / 8, name == "Fence" and 0.84 or 1, 1) })
+				b:clear(x, z, half + 1)
 			end
 		end
 	end
-	local onWay = function(x, z)
-		return way(x, z) < 3.4
+	local function tree(name, x, z, s, o)
+		o = o or {}
+		local cf = b:at(x, z, o.yaw or b:r(0, 360), o.lift or -0.3)
+		o.s = s
+		f:raise(name, cf, o)
+		table.insert(trunks, { cf, 1.6 * s })
+		b:clear(x, z, o.room or 4)
+		return cf
 	end
-	b:group("Walls", function()
-		line("StoneWall", -106, -96, -12, -96, onWay)
-		line("StoneWall", -106, -96, -106, -166)
-		line("StoneWall", -12, -96, -12, -112, onWay)
-		line("StoneWall", -12, -122, -12, -166)
-		line("StoneWall", -100, -44, 74, -44, function(x, z)
-			return onWay(x, z)
+	local function drift(x, z, s, tall)
+		f:lay(b:pick({ "Drift1", "Drift2" }), lies(x, z, b:r(0, 360), -0.25, 4), V3(s, tall or b:r(0.7, 1.2), s), { shadow = false })
+	end
+	local function lamp(x, z, yaw, range, o)
+		b:clear(x, z, 2.5)
+		return f:raise("LampPost", b:at(x, z, yaw, -0.2), { range = range or 27, bright = 1.4, flame = 1.2, shadows = o and o.shadows })
+	end
+	local function sign(x, z, tx, tz, text) -- an arrow that points to (tx, tz). The post stands so that it is read from (x, z)
+		local d = V3(tx - x, 0, tz - z).Unit
+		local px, pz = x + d.Z * 5.5, z - d.X * 5.5
+		local cf = CFrame.fromMatrix(b.centre + V3(px, b:y(px, pz) - 0.1, pz), -d, V3(0, 1, 0))
+		b:clear(px, pz, 3)
+		f:raise("SignPost", cf, { words = { text, "Oswald", rgb(232, 224, 204) } })
+	end
+	local function out(p, cf, far) -- step out onto the ground there
+		local q = cf * CF(0, 0, -far)
+		p:SetAttribute("Out", CF(q.X, b.centre.Y + b:y(q.X - b.centre.X, q.Z - b.centre.Z), q.Z) * cf.Rotation)
+	end
+
+	---------------------------------------------------------------- the houses
+	local mouths = K.put("Folder", { Name = "Mouths" }, b.points)
+	local function mouth(name, spot, wide, high)
+		local p = K.put("Part", { Name = tostring(#mouths:GetChildren() + 1), Size = ONE, CFrame = spot, Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }, mouths)
+		p:SetAttribute("House", name)
+		p:SetAttribute("Wide", wide)
+		p:SetAttribute("High", high)
+	end
+	local boots, waiting = 0, 0
+	local function bootsAt(door, side, turn, number) -- on the snow beside the steps. side = how far along the wall
+		boots += 1
+		local spot = door * CF(side, 0, -2.4)
+		local x, z = spot.X - b.centre.X, spot.Z - b.centre.Z
+		local cf = CF(spot.X, b.centre.Y + b:y(x, z) + 0.02, spot.Z) * door.Rotation * deg(0, turn)
+		local box = { Transparency = 1, CanCollide = false, CanTouch = false, CastShadow = false } -- the mission finds it by its name with a query
+		local pair = b:part(V3(4, 3, 1.6), cf * CF(0, 1.5, 0), rgb(66, 48, 36), M.Leather, box)
+		pair.Name = "Boots"
+		f:lay("Boots", cf, 1, { into = pair, name = "Pair" })
+		local p = ghost("Boots" .. boots, V3(4.4, 2.2, 1.6), cf * CF(0, 1.1, 0))
+		p:SetAttribute("House", number)
+		for _, d in f:lay("Parcel" .. boots % 3 + 1, cf * CF(-0.7, 1.5, 0) * deg(0, 24, 13), 0.55, { into = p }) do
+			d.Transparency = 1
+		end
+		local foot = door * CF(side + math.sign(side) * 3, 0, -2.6)
+		foot = CF(foot.X, b.centre.Y + b:y(foot.X - b.centre.X, foot.Z - b.centre.Z) + 0.02, foot.Z) * door.Rotation
+		local light = b:part(V3(1, 1.8, 1), foot * CF(0, 0.9, 0), rgb(40, 40, 42), M.Metal, box)
+		light.Name = "Lantern"
+		f:lay("PineGear/Lantern", foot, 1, { into = light, name = "Glass" })
+		local flame
+		into(b.props, function()
+			flame = f:flame(foot * CF(0, 0.7, 0), 1, 18, 1.3)
 		end)
-		line("StoneWall", -4, 36, 52, 36, onWay)
-		line("StoneWall", 68, 40, 104, 40, onWay)
-	end)
-	b:group("Fences", function()
-		line("Fence", 20, -112, 44, -118, onWay)
-		line("Fence", 88, -96, 148, -90, onWay)
-		line("Fence", -132, -44, -140, 0)
-		line("Fence", -140, 0, -126, 40)
-		line("Fence", -126, 40, -92, 74)
-		line("Fence", -92, 74, -62, 92)
-		line("Fence", 72, -20, 72, 0, onWay)
-		line("Fence", 72, 14, 72, 38, onWay)
-		line("Fence", -92, 24, -56, 26, onWay)
-		line("Fence", 112, 92, 150, 86, onWay)
-		line("Fence", -40, 142, -100, 162, onWay)
-		line("Fence", 30, 140, 62, 144, onWay)
-	end)
-	b:group("Steps", function() -- two flights wherever a way climbs from one terrace to the next
+		flame.Name, flame.Transparency, flame.PointLight.Enabled = "BootLight" .. boots, 1, false
+		b:clear(x, z, 3)
+	end
+	local given = {}
+	for _, name in ORDER do
+		local h = HOUSES[name]
+		local cf = b:cf(h[2], h[5], h[3], h[4])
+		at[name] = cf
+		b:group(name, function(m)
+			m:SetAttribute("Monster", h[9])
+			m:SetAttribute("At", cf)
+			local marks = f:raise(h[1], cf, { smoke = h[1] ~= "HayBarn" })
+			given[name] = marks
+			local front
+			for _, n in Notes[h[1]] do
+				local kind = n[1]:match("^open:(%a+)$")
+				if kind then
+					local spot = cf * CF(n[2], n[3], n[4]) * (type(n[8]) == "number" and CFrame.fromMatrix(Vector3.zero, V3(n[8], n[9], n[10]), V3(n[11], n[12], n[13])) or CF())
+					table.insert(doors, { spot.X - b.centre.X, spot.Z - b.centre.Z, kind == "window" and 3.6 or n[5] / 2 + 3.5 })
+					if h[9] and n[5] > 7 and n[6] > 12 and n[3] < 2 then
+						mouth(name, spot, n[5], n[6])
+					end
+					if n[#n] == "Sign" then
+						front = spot
+					end
+				end
+			end
+			if h[10] then
+				waiting += 1
+				local door = thing("Door" .. waiting, "FrontDoor", front * CF(2.2, 0.05, 0.25), V3(4.4, 7.4, 0.4), V3(-2.2, 3.7, 0), { more = { Transparency = 1, CastShadow = false } })
+				door:SetAttribute("Sign", h[10])
+				local lit = f:raise("WallLamp", marks.doorlamp[1][1], { lit = false, range = 26, bright = 1.5, flame = 1.1 })
+				local over = lit.flame[1][4]
+				over.Name, over.Parent = "Lamp" .. waiting, b.props
+				local away = cf:PointToObjectSpace(marks.doorlamp[1][1].Position).X > cf:PointToObjectSpace(front.Position).X and -1 or 1
+				f:lay("Sign" .. h[10], front * CF(away * 4.1, 6.7, -0.5), 0.95) -- on the other side of the door than its lamp
+				local mid = cf * CF((cf:PointToObjectSpace(front.Position)).X * 0.4, 9.4, -h[7] * 0.42)
+				local bulb
+				into(b.props, function()
+					bulb = f:lamp(mid, 24, 1.5, { off = true, shadows = false })
+				end)
+				bulb.Name = "Home" .. waiting
+				local side = waiting % 2 == 0 and -4.9 or 4.9
+				bootsAt(front, side, b:r(-14, 14), waiting)
+				bootsAt(front, -side, side * 2, waiting)
+			end
+		end)
+		b:clear(h[2], h[3], 10)
+		task.wait()
+	end
+	local function firstDoor(name) -- the middle of a house's front door
+		for _, n in Notes[HOUSES[name][1]] do
+			if (n[1] == "open:door" or n[1] == "open:mouth") and n[4] < -HOUSES[name][7] + 1.5 then
+				return at[name] * CF(n[2], n[3], n[4]), n[5]
+			end
+		end
+	end
+	do -- not where presents lie: that would be no way at all
+		local door, wide = firstDoor("Workshop")
+		bootsAt(door, -wide / 2 - 3.4, 7)
+		door, wide = firstDoor("Bakery")
+		bootsAt(door, -wide / 2 - 2.8, -9)
+	end
+
+	---------------------------------------------------------------- the church: the clock over the village
+	do
+		local tower = at.Church
+		for i, m in given.Church.clock do
+			local face = m[1]
+			local dial = b:bit(V3(0.12, 6.9, 6.9), face * deg(0, 90), rgb(214, 150, 84), M.Neon, { Shape = Enum.PartType.Cylinder, Name = "Clock", CastShadow = false, Transparency = 0.08 })
+			K.put("SurfaceLight", { Face = Enum.NormalId.Right, Color = rgb(255, 206, 140), Range = 36, Brightness = 1.4, Angle = 110, Shadows = false }, dial)
+			for k = 0, 11 do
+				local long = k % 3 == 0 and 0.95 or 0.5
+				b:bit(V3(k % 3 == 0 and 0.26 or 0.16, long, 0.08), face * deg(0, 0, k * 30) * CF(0, 3.1 - long / 2, -0.09), rgb(18, 16, 16), M.Metal, { Name = "Hour", CastShadow = false })
+			end
+			for name, v in { ClockHour = { 1.9, 0.36, -30 }, ClockMinute = { 2.75, 0.24, 0 } } do -- eleven o'clock
+				local turn = face * CF(0, 0, name == "ClockHour" and -0.2 or -0.3) * deg(0, 0, v[3])
+				local p = b:prop(name .. i, V3(v[2], v[1] + 0.7, 0.08), turn * CF(0, v[1] / 2 - 0.35, 0), rgb(18, 16, 16), M.Metal, { CanCollide = false, CanQuery = false, CastShadow = false })
+				p.PivotOffset = CF(0, -(v[1] / 2 - 0.35), 0)
+			end
+		end
+		local bell = given.Church.bell[1][1]
+		thing("Bell", "ChurchBell", bell, V3(3.6, 3.4, 3.6), V3(0, -1.6, 0))
+		f:lamp(bell * CF(0, -3.9, 0), 60, 1.4, { size = 1.4, color = rgb(255, 190, 120), light = rgb(255, 206, 150) }) -- a warm light behind the bell, high up: the church, from anywhere
+		b:prop("BellRope", V3(0.3, 11.6, 0.3), given.Church.rope[1][1] * CF(0, -5.8, 0), rgb(150, 122, 84), M.Fabric, { CanCollide = false })
+		f:lay("BellPull", given.Church.rope[1][1] * CF(0, -9.6, 0), 1.3)
+		local cinema = game:GetService("ReplicatedStorage"):FindFirstChild("Cinema")
+		if cinema and not cinema:FindFirstChild("ChainLink") and b:has("ChainLink") then -- the chain he throws is drawn by Client/Effects
+			local link = b:has("ChainLink").Solid:Clone()
+			link.Name, link.Parent = "ChainLink", cinema
+		end
+	end
+
+	---------------------------------------------------------------- walls, fences, steps
+	b:group("Steps", function()
 		for _, p in STAIRS do
-			set("Steps", b:cf(p[1], p[3] + 0.1, p[2] + 7.2, 180), {})
-			set("Steps", b:cf(p[1], p[3] + 6.1, p[2] - 7.2, 180), {})
-			b:part(V3(9, 1, 3.6), b:cf(p[1], p[3] + 5.6, p[2]), STONE, M.Cobblestone)
+			f:raise("Steps", b:cf(p[1], p[3] + 0.1, p[2] + 7.2, 180))
+			f:raise("Steps", b:cf(p[1], p[3] + 6.1, p[2] - 7.2, 180))
+			Forge.wear(b:part(V3(9, 1, 3.9), b:cf(p[1], p[3] + 5.58, p[2]), rgb(150, 152, 158), M.Cobblestone, { Name = "Landing" }), "Stone")
 			b:clear(p[1], p[2], 15)
 		end
 	end)
+	b:group("Walls", function()
+		line("StoneWall", -106, -97, -78, -97)
+		line("StoneWall", -106, -97, -106, -168)
+		line("StoneWall", -44, -97, -12, -97)
+		line("StoneWall", -12, -97, -12, -166)
+		line("StoneWall", -100, -43, 74, -43, { gaps = { [9] = true, [16] = true } }) -- along the second terrace: jump down it, he has to go round
+		line("StoneWall", -4, 38, 52, 38, { gaps = { [4] = true } })
+		line("StoneWall", 68, 40, 104, 40)
+		line("StoneWall", 14, -100.4, 30, -100.4) -- over the back yard of the painted house
+		line("StoneWall", 84, 137, 112, 133, { gaps = { [2] = true } }) -- the inn's yard
+	end)
+	b:group("Fences", function()
+		line("Fence", 20, -113, 44, -118)
+		line("Fence", 98, -96, 148, -92, { gaps = { [4] = true } })
+		line("Fence", -132, -44, -140, 0, { gaps = { [3] = true } })
+		line("Fence", -140, 0, -126, 40)
+		line("Fence", -126, 40, -100, 66, { gaps = { [3] = true } })
+		line("Fence", 74, -20, 74, 0)
+		line("Fence", 74, 14, 74, 36, { gaps = { [2] = true } })
+		line("Fence", -94, 26, -56, 27)
+		line("Fence", 112, 80, 150, 84, { gaps = { [3] = true } })
+		line("Fence", -30, 150, -92, 164, { gaps = { [2] = true, [6] = true } })
+		line("Fence", 28, 141, 60, 145)
+		line("Fence", -2, -26, -34, -24)
+		line("Fence", 226, 66, 246, 96) -- round the miller's meadow
+		line("Fence", 210, 120, 214, 166, { gaps = { [3] = true } })
+		line("Fence", -10, 196, -30, 236, { gaps = { [3] = true } })
+		line("Fence", -168, -148, -176, -180, { gaps = { [2] = true } }) -- the pasture
+	end)
 
 	---------------------------------------------------------------- the square
-	local MIDDLE = { 8, 100 }
 	b:clear(MIDDLE[1], MIDDLE[2], 30)
 	b:group("Square", function()
-		local tall = 40 -- the village's fir, with candles that are bulbs
-		local base = b:at(MIDDLE[1], MIDDLE[2])
-		b:model("Spruce1", base * CF(0, -0.4, 0), tall)
-		b:model("Spruce1", base * CF(0, -0.6, 0) * deg(0, 37), tall * 0.95)
-		b:block(V3(2, 14, 2), base * CF(0, 7, 0))
-		for i = 0, 9 do
-			local a = i / 10 * math.pi * 2
-			local turn, last = b:r(0, 6.28), nil
+		local s = 0.88 -- the village's fir, with candles that are bulbs
+		local base = tree("Spruce1", MIDDLE[1], MIDDLE[2], s, { yaw = 0, room = 8 })
+		local tall = 48 * s
+		for i = 0, 8 do -- strings from the star down to the lowest boughs
 			for k = 0, 9 do
-				local y = 5 + k * 3.3
-				local r = 9.4 * (1 - y / (tall + 1)) + 0.3
-				local at = base * CF(math.cos(a + turn + k * 0.5) * r, y, math.sin(a + turn + k * 0.5) * r)
-				b:bit(ONE * 0.36, at, WARM, M.Neon, { Shape = Enum.PartType.Ball, Name = "Bulb", CastShadow = false })
-				last = at
+				local y = 4 + k * 3.8
+				local r = 10.6 * (1 - y / (tall + 1)) ^ 0.9 + 0.5
+				local a = i / 9 * math.pi * 2 + k * 0.42
+				b:bit(ONE * 0.4, base * CF(math.cos(a) * r, y, math.sin(a) * r), BULBS[(i + k) % 3 + 1], M.Neon, { Shape = Enum.PartType.Ball, Name = "Bulb", CastShadow = false })
 			end
 		end
-		for _, y in { 8, 20, 32 } do
-			b:light(b:bit(ONE * 0.2, base * CF(0, y, 0), WARM, M.Neon, { Transparency = 1 }), WARM, 34 - y * 0.4, 1.1)
+		for _, v in { { 7, 12, 34 }, { 7, -12, 34 }, { 24, 7, 30 } } do -- what they throw on the snow and on the boughs
+			local p = b:bit(ONE * 0.2, base * CF(v[2], v[1], v[2] * 0.4), BULBS[1], M.SmoothPlastic, { Transparency = 1, Name = "Glow", CastShadow = false })
+			K.put("PointLight", { Color = rgb(255, 178, 104), Range = v[3], Brightness = 1.2, Shadows = false }, p)
 		end
-		has("BigStar", base * CF(0, tall - 1.4, 0), 1.1)
+		f:raise("BigStar", base * CF(0, tall - 1.8, 0), { s = 1.1 })
 		for i, p in { { 206, 24 }, { 180, 25 }, { 154, 24 }, { 26, 23 }, { -26, 23 } } do -- the stalls look at the fir
-			local at = base * deg(0, p[1]) * CF(0, 0, p[2])
-			at = b:at(at.X - b.centre.X, at.Z - b.centre.Z, 0) * (at - at.Position).Rotation
-			set("Stall", at, { range = 19, bright = 1 })
-			has("Sweets", at * CF(0, 4.23, -2.1))
+			local q = base * deg(0, p[1]) * CF(0, 0, p[2])
+			local cf = b:at(q.X - b.centre.X, q.Z - b.centre.Z, 0) * q.Rotation
+			f:raise("Stall", cf, { range = 21, bright = 1.2 })
+			f:lay("Sweets", cf * CF(0, 4.42, -2.1))
+			b:clear(q.X - b.centre.X, q.Z - b.centre.Z, 6)
 			if i == 2 or i == 4 then -- down behind the counter
-				b:hide("Stall", at * CF(0, 0.1, 0.4) * deg(0, 90), V3(3, 3.6, 7), 8)
+				f:hide("Stall", cf * CF(0, 0.1, 0.5) * deg(0, 90), V3(3, 3.6, 7), 8)
 			end
+			if i < 4 then
+				ghost("Sweets" .. i + 1, V3(9, 2, 2), cf * CF(0, 5.2, -2.1))
+			end
+		end
+		for _, p in { { -20, 104, 74 }, { 36, 96, -96 } } do -- somewhere to sit and look at it
+			stand("Settle", p[1], p[2], p[3], -0.05, 4)
 		end
 	end)
 	b:group("Costumes", function()
-		-- in the square, along the lanes, and beside doors. Each looks at whoever comes by
-		for i, p in { { -10, 84, 200, 1 }, { -16, 90, 215, 2 }, { 26, 82, 160, 3 }, { 32, 88, 140, 1 }, { -12, 116, -30, 3 }, { 28, 120, 30, 2 }, { 52, 62, 180, 1 }, { -36, 66, 200, 3 }, { -38, 28, -80, 1 }, { 52, 24, 90, 2 }, { 52, -48, 150, 1 }, { -30, -62, 180, 3 }, { 24, -62, 190, 1 }, { 76, -34, 60, 2 }, { 88, -108, 170, 3 }, { 46, -112, 200, 1 }, { -78, -102, 180, 2 }, { 106, 24, 90, 1 }, { 104, 70, 120, 3 } } do
+		-- in the square, along the lanes, and beside doors: what the young men of the village will wear tonight. Each looks at whoever comes by. One of them has feet
+		for i, p in {
+			{ -10, 84, 200 }, { -16, 90, 215 }, { 26, 82, 160 }, { 32, 88, 140 }, { -12, 116, -30 }, { 28, 120, 30 }, { 52, 60, 180 }, { -38, 76, 200 }, { -38, 28, -80 }, { 52, 24, 90 }, { 52, -48, 150 }, { -30, -64, 180 }, { 24, -62, 190 },
+			{ 78, -34, 60 }, { 88, -114, 170 }, { 46, -113, 200 }, { -78, -102, 180 }, { 105, 26, 90 }, { 104, 70, 120 }, { 36, 116, 40, true }, { -36, -64.6, 176, true }, { 100, -113.4, 175, true }, { 105, 33, 90, true }, { -85, -102, 180, true }, { -112, 146, 200, true },
+		} do
 			b:clear(p[1], p[2], 3)
-			costume(b:at(p[1], p[2], p[3], -0.1), p[4])
-		end
-		for _, p in { { 36, 116, 40 }, { -36, -64, 180 }, { 80, -110, 175 }, { 106, 31, 90 }, { -85, -102, 180 } } do -- and some that nobody has put on
-			local cf = b:at(p[1], p[2], p[3], -0.1)
-			b:clear(p[1], p[2], 3)
-			set("MaskStand", cf, {})
-			b:hide("Costume", cf * CF(0, 0.1, -0.8), V3(3, 7, 2.2), 4)
+			f:raise("MaskStand" .. ({ "", "3", "2" })[i % 3 + 1], b:at(p[1], p[2], p[3], -0.1), { empty = not p[4], name = "Costume" .. i % 3 + 1 }) -- behind six of them there is room for somebody
 		end
 	end)
 
-	---------------------------------------------------------------- the well, the trough, the woodsheds, the churchyard
+	---------------------------------------------------------------- the well, the troughs, the wood yard, the churchyard
 	b:group("Lanes", function()
-		b:clear(-8, -56, 6)
-		set("Well", b:at(-8, -56, 14, -0.2), {})
-		set("Trough", b:at(-34, 60, 80, -0.1), {})
-		set("Trough", b:at(76, -92, 8, -0.1), {})
-		for i, z in { -14, 10, 34 } do
-			local cf = b:cf(134, MID - 0.1, z, 90)
-			b:clear(134, z, 11)
-			set("Woodshed", cf, {})
-			for k = -1, 1, 2 do
-				set("WoodStack", cf * CF(k * 4.1, 0, 2.4), {})
-			end
-			has("Stump", cf * CF(-3, 0, -7), 1)
-			has("Split", cf * CF(2.4, 0, -6.6) * deg(0, 40), 1)
+		stand("Well", -8, -50.5, 14, -0.2, 6)
+		stand("Trough", -34, 57, 170, -0.1, 5)
+		stand("Trough", 98, -98.6, 188, -0.1, 5)
+		stand("Shrine", -30, -104, 160, 0, 3)
+		stand("Shrine", -126, 146, 40, 0, 3)
+		for _, p in {
+			{ 48, -128, 90 }, { 86, -126, -90 }, { -2, 22, 0 }, { -90.6, -4, -90 }, { 111.5, -72, -90 }, { 21, 154, -90 }, { -30, 30, 4 }, { 64, 78, 90 }, { -88, 124, 90 }, { 100, 116, 90 }, { 18, -29, 176 },
+			-- the wood yard: rows as high as he is wide, with gaps to slip through
+			{ 128, -17, 90 }, { 128, 1, 90 }, { 128, 19, 90 }, { 137, -8, 90 }, { 137, 10, 90 }, { 137, 28, 90 }, { 132.5, 37, 2 },
+		} do
+			stand("WoodStack", p[1], p[2], p[3], -0.15, 5)
 		end
-		for _, p in { { 47, -128, 90 }, { 84.6, -124, -90 }, { -5, 20, 0 }, { -88.8, -4, -90 }, { 111, -52, -90 }, { 20.6, 154, -90 } } do
-			set("WoodStack", b:at(p[1], p[2], p[3], -0.1), {})
-			b:clear(p[1], p[2], 4)
-		end
-		set("Shrine", b:at(-30, -104, 160, 0), {})
-		set("Shrine", b:at(-126, 146, 40, 0), {})
+		stand("PineGear/ChopBlock", 132, -26, 40, -0.1, 3)
+		stand("WheelBarrow", 144, 20, 200, 0, 3)
+		stand("LogSnow", 146, 2, 84, -0.1, 8)
+		lamp(123, 12, 180, 26, { shadows = false })
 	end)
 	b:group("Churchyard", function()
 		for row = 0, 5 do
-			for _, x in { -100, -92, -84, -36, -28, -20 } do
+			for _, x in { -99, -91, -83, -37, -29, -21 } do
 				local z = -162 + row * 10.5
-				if b.rng:NextNumber() < 0.86 then
-					local at = b:at(x + b:r(-0.8, 0.8), z + b:r(-0.8, 0.8), 180 + b:r(-7, 7), -0.2)
-					set("Grave", at * deg(b:r(-3, 3), 0, b:r(-4, 4)), {})
-					if b.rng:NextNumber() < 0.28 then
-						b:flame(at * CF(-0.75, 1.7, -0.55), 8, 0.7, 0.7)
+				local cf = b:at(x + b:r(-0.8, 0.8), z + b:r(-0.8, 0.8), 180 + b:r(-7, 7), -0.2) * deg(b:r(-3, 3), 0, b:r(-4, 4))
+				if b.rng:NextNumber() < 0.86 and stub(x, z) > 2 then
+					f:raise("Grave", cf)
+					if b.rng:NextNumber() < 0.3 then
+						f:lay("PuebloGoods/Candle", cf * CF(0, 0.25, -1.3))
+						f:flame(cf * CF(0, 1.1, -1.3), 0.8, 9, 0.8)
 					end
 				end
 			end
 		end
-		for _, x in { -96, -24 } do
+		for _, x in { -94, -26 } do
 			for _, z in { -160, -134, -108 } do
 				b:clear(x, z, 12)
 			end
 		end
 	end)
 
-	---------------------------------------------------------------- lamps, garlands, lights over the lanes
+	---------------------------------------------------------------- lamps, garlands, signs
 	b:group("Lamps", function()
-		for _, p in { { -52, -99, 180 }, { 47, -99, 0 }, { 84, -99, 180 }, { -52, -49, 180 }, { 32, -49, 0 }, { 67, -62, 0 }, { 53, -14, 180 }, { -53, -22, 0 }, { -39, 34, 180 }, { 67, 26, 0 }, { 106, -4, 180 }, { 52, 72, 180 }, { -30, 74, 0 }, { 38, 128, 180 }, { -30, 134, 0 }, { -92, -50, 0 }, { 112, 70, 180 }, { -96, 142, 0 } } do
-			lamp(p[1], p[2], p[3])
+		for _, p in {
+			{ -52, -99, 180 }, { 47, -99, 0 }, { 84, -99, 180 }, { -52, -49, 180 }, { 32, -49, 0 }, { 67, -62.6, 0 }, { 53, -23, 180 }, { -53, -23, 0 }, { -39, 36, 180 }, { 67, 26, 0 }, { 106, -4, 180 }, { 52, 73, 180 }, { -30, 74, 0 }, { 38, 128, 180 }, { -30, 134, 0 },
+			{ -92, -49, 0 }, { 112, 71, 180 }, { -96, 143, 0 }, { 5, -100, 180 }, { 124, -62.8, 0 }, { -84, 92, 0 }, { 20, -8.6, 180 },
+		} do
+			lamp(p[1], p[2], p[3], nil, { shadows = false })
+		end
+		for _, p in { -- out here they stand further apart, and always where the way turns
+			{ -168, 150, 180 }, { -169, 76, 0 }, { -154, -62, 0 }, { -179, -136, 180 }, { -116, -190, 0 }, { 10, -160, 0 }, { 146, -120, 180 }, { 156, -64, 0 }, { 208, -48, 180 }, { 230, 66, 180 }, { 194, 178, 0 }, { 112, 232, 0 }, { -6, 172, 180 }, { 142, 78, 180 }, { 171, -200, 180 }, { -186, -24, 0 },
+		} do
+			lamp(p[1], p[2], p[3], 30, { shadows = false })
 		end
 	end)
 	b:group("Garlands", function()
-		local function across(x0, z0, y0, x1, z1, y1, sag, star)
+		local function across(x0, z0, y0, x1, z1, y1, star)
 			local p, q = b:cf(x0, y0, z0).Position, b:cf(x1, y1, z1).Position
-			b:bulbs(p, q, sag, { rgb(236, 150, 66), rgb(232, 126, 44) }, 1.7, 7, 15)
+			f:raise("Garland", CFrame.lookAt((p + q) / 2, q) * deg(0, 90), { s = V3((q - p).Magnitude / 20, 1, 1), beads = BULBS, soft = true, range = 16 })
 			if star then
-				local m = (p + q) / 2 - V3(0, sag + 4.4, 0)
-				b:piece("BigStar", CFrame.lookAt(m, m + V3(p.Z - q.Z, 0, q.X - p.X)), ONE)
+				local m = (p + q) / 2 - V3(0, 6.6, 0)
+				f:raise("BigStar", CFrame.lookAt(m, m + V3(p.Z - q.Z, 0, q.X - p.X)), { s = 0.9 })
 			end
 		end
-		across(46, -4, 20, 72, -6, 17, 3, true) -- over the way up from the square
-		across(46, 14, 20, 72, 18, 16, 3)
-		across(-57, -6, 20, -32, -2, 15, 3, true)
-		across(-57, 12, 20, -32, 12, 15, 3)
-		across(8, -69, 34, -8, -50, 25, 2)
-		across(82, -66, 26, 44, -48, 25, 3, true)
-		across(-48, 110, 12, 8, 98, 14, 5)
-		across(66, 98, 12, 10, 100, 14, 5)
-		across(66, 120, 12, 8, 138, 4, 4)
-		across(-50, 128, 12, 0, 138, 4, 4)
-		across(50, -110, 38, 40, -96, 32, 2)
+		across(47, -4, 17, 74, -6, 13, true) -- over the way up from the square
+		across(47, 12, 17, 74, 14, 13)
+		across(-58, -4, 16, -30, 0, 12.6, true)
+		across(-58, 10, 16, -30, 12, 12.6)
+		across(6, -65, 28, -14, -46, 22)
+		across(82, -66, 25, 58, -47, 21, true)
+		across(-46, 112, 5, -2, 98, 17)
+		across(66, 98, 6, 18, 102, 17)
+		across(66, 120, 6, 12, 134, 3)
+		across(-46, 124, 5, 0, 136, 3)
+	end)
+	b:group("Ways", function()
+		sign(-54, -49, -60, -80, "KIRCHE")
+		sign(66, -98, 100, -106, "BERGWERK")
+		sign(126, -49, 160, -56, "MÜHLE")
+		sign(-104, -49, -140, -62, "ALM")
+		sign(48, 73, 66, 90, "GASTHOF")
+		sign(-116, 164, -150, 158, "AUTOBUS")
 	end)
 
 	---------------------------------------------------------------- the sledge run
 	b:group("SledgeRun", function()
 		for i = 0, 26 do -- low walls of snow on both sides
-			local t = (i + 0.5) / 27 * whole
-			local k = 1
+			local t, k = (i + 0.5) / 27 * whole, 1
 			while k < #lengths and t > lengths[k] do
 				t -= lengths[k]
 				k += 1
 			end
-			local f = t / lengths[k]
-			local x, z = RUN[k][1] + (RUN[k + 1][1] - RUN[k][1]) * f, RUN[k][2] + (RUN[k + 1][2] - RUN[k][2]) * f
+			local g = t / lengths[k]
+			local x, z = RUN[k][1] + (RUN[k + 1][1] - RUN[k][1]) * g, RUN[k][2] + (RUN[k + 1][2] - RUN[k][2]) * g
 			local dx, dz = (RUN[k + 1][1] - RUN[k][1]) / lengths[k], (RUN[k + 1][2] - RUN[k][2]) / lengths[k]
 			b:clear(x, z, 11)
 			for e = -1, 1, 2 do
-				drift(x - dz * e * 8, z + dx * e * 8, 1.15, 1.5, -1)
+				if way(x - dz * e * 8, z + dx * e * 8) > 3 then
+					drift(x - dz * e * 8, z + dx * e * 8, 1.05, 1.3)
+				end
 			end
 			if i % 3 == 1 then
-				local p = b:prop("SledgeRun" .. (i + 2) // 3, ONE, b:at(x, z, 0, 1), WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false })
+				local p = ghost("SledgeRun" .. (i + 2) // 3, ONE, b:at(x, z, 0, 1))
 				p.CFrame = CFrame.lookAt(p.Position, p.Position + V3(dx, 0, dz))
-				local g = b:at(x - dz * 8.6, z + dx * 8.6, 0, 1.2) -- candles in the snow, so that you see where it goes
-				b:flame(g, 13, 0.8, 1)
+				local c = b:at(x - dz * 8.8, z + dx * 8.8, 0, 0.7) -- candles in the snow, so that you see where it goes
+				f:lay("PuebloGoods/Candle", c)
+				f:flame(c * CF(0, 0.84, 0), 0.9, 14, 0.9)
 			end
 		end
-		for i, p in { { -98, -60, 80 }, { -94, -62, 95 }, { -108, -48, 20 } } do
-			local cf = b:at(p[1], p[2], p[3], 0.05)
-			local prop = b:prop("Sledge" .. i, V3(2.2, 1.6, 5.4), cf * CF(0, 0.8, 0), WOOD, M.Wood, { Transparency = 1 })
-			local before = b.into
-			b.into = prop
-			has("Sledge", cf)
-			b.into = before
+		for i, p in { { -98, -62.4, 80 }, { -92, -64, 95 }, { -110, -48, 20 } } do
+			local cf = lies(p[1], p[2], p[3], 0.05)
+			thing("Sledge" .. i, "Sledge", cf, V3(2.2, 1.6, 5.4), V3(0, 0.8, 0), { more = { Transparency = 1, CastShadow = false } })
+			b:clear(p[1], p[2], 3)
 		end
+		ghost("SledgeStart", V3(8, 4, 4), b:at(RUN[1][1], RUN[1][2], 0, 2))
+		ghost("SledgeEnd", V3(8, 4, 4), b:at(RUN[#RUN][1], RUN[#RUN][2], 0, 2))
 	end)
 
 	---------------------------------------------------------------- St Nicholas's sleigh, tipped over where the road comes in
-	b:clear(-44, 146, 9)
+	b:clear(-44, 148, 9)
 	b:group("StNicholas", function()
-		local cf = b:at(-46, 146, 118, 1.9) * deg(0, 0, 74)
-		has("Sleigh", cf)
-		b:block(V3(5, 4.4, 9), b:at(-46, 146, 118) * CF(1.5, 2, 0))
-		b:hide("Sleigh", b:at(-46, 146, 118) * CF(1.5, 0.1, 0) * deg(0, 90), V3(8, 3.4, 4), 6)
-		b:prop("Sleigh", V3(5, 4, 9), b:at(-46, 146, 118) * CF(1.5, 2, 0), WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false })
-		local before = b.into
-		b.into = b:prop("Spilled", ONE, b:at(-38, 142), WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false })
-		for i = 0, 6 do
-			has("Parcel" .. (i % 3 + 1), b:at(-38 + b:r(-6, 7), 142 + b:r(-6, 5), b:r(0, 360), -0.1) * deg(b:r(-20, 20), 0, b:r(-20, 20)), b:r(0.7, 1))
-		end
-		b.into = before
-		drift(-52, 150, 1.3, 1)
-	end)
-
-	---------------------------------------------------------------- trees and snow
-	local open = function(gap)
-		return function(x, z)
-			return way(x, z) > gap and run(x, z) > 11 and K.toBox(x, z, 8, 100, 42, 36) > 0 and K.toBox(x, z, -59, -132, 49, 40) > 0
-		end
-	end
-	local SPOTS = { { WEST[1] - 6, WEST[2], 22 }, { EAST[1] + 12, EAST[2] + 2, 27 }, { SOUTH[1], SOUTH[2] + 14, 25 }, { -214, 160, 22 }, { -204, 176, 20 }, { -186, 172, 14 }, { 199, 20, 16 }, { 226, -112, 13 }, { 218, -98, 12 }, { 184, -56, 24 } }
-	for _, h in OUTER do
-		table.insert(SPOTS, { h[2], h[3], 26 })
-	end
-	for _, h in BARNS do
-		table.insert(SPOTS, { h[1], h[2], 14 })
-	end
-	local function spare(x, z, gap) -- nothing of the wider map is here
-		if way(x, z, OLD + 1) < gap or stream(x, z) < 8 or pond(x, z) < 4 then
-			return false
-		end
-		for _, s in SPOTS do
-			if (x - s[1]) ^ 2 + (z - s[2]) ^ 2 < s[3] ^ 2 then
-				return false
+		local foot = b:at(-46, 150, 118)
+		f:lay("Sleigh", foot * CF(0, 1.9, 0) * deg(0, 0, 74))
+		f.hidden(b, "Solid", V3(5, 4.4, 9), foot * CF(1.5, 2, 0))
+		f:hide("Sleigh", foot * CF(1.5, 0.1, 0) * deg(0, 90), V3(8, 3.4, 4), 6)
+		ghost("Sleigh", V3(5, 4, 9), foot * CF(1.5, 2, 0))
+		into(ghost("Spilled", ONE, b:at(-38, 144)), function()
+			for i = 0, 6 do
+				f:lay("Parcel" .. i % 3 + 1, b:at(-38 + b:r(-6, 7), 144 + b:r(-6, 5), b:r(0, 360), -0.1) * deg(b:r(-20, 20), 0, b:r(-20, 20)), b:r(0.8, 1.1))
 			end
+		end)
+		for i = 5, 6 do -- the film carries these two about
+			thing("Parcel" .. i, "Parcel" .. i % 3 + 1, b:at(i == 5 and -33 or -36, 147, i * 40, -0.05), V3(2.2, 1.7, 1.7), V3(0, 0.85, 0))
 		end
-		local up = ridge(x, z)
-		return up == 0 or up > 0.97
-	end
-	local hides, hide = {}, b.hide -- every hiding place out here, so that no branches hang in front of it
-	b.hide = function(...)
-		local p = hide(...)
-		table.insert(hides, p)
-		return p
-	end
-	local function tree(name, x, z, h, trunk)
-		for _, p in hides do
-			local o = p:GetAttribute("Out").Position - b.centre
-			if (x - o.X) ^ 2 + (z - o.Z) ^ 2 < (5 + h * 0.2) ^ 2 then
-				return
-			end
-		end
-		local cf = b:at(x, z, b:r(0, 360), -0.4) * deg(b:r(-2, 2), 0, b:r(-2, 2))
-		if not spare(x, z, 2.5) then
-			return
-		end
-		b:model(name, cf, h)
-		if trunk then
-			b:block(V3(trunk, 12, trunk), b:at(x, z) * CF(0, 6, 0))
-		end
-	end
-	local far = open(5)
-	b:scatter(62, 7, function(x, z)
-		return far(x, z) and (math.max(math.abs(x), math.abs(z)) > 124 or math.noise(x / 24, z / 24, 5) > 0.2)
-	end, function(x, z)
-		tree(b:pick({ "Spruce1", "Spruce2" }), x, z, b:r(24, 44), 1.6)
+		drift(-54, 153, 1.1, 1)
 	end)
-	b:scatter(26, 5, far, function(x, z)
-		tree("Spruce2", x, z, b:r(8, 15), 0.9)
-	end)
-	b.rng = Random.new(5)
-	for i = 1, 110 do -- the belt of forest round the village
-		local a = i / 110 * math.pi * 2
-		local r = 186 + b:r(0, 26)
-		local k = 1 / math.max(math.abs(math.cos(a)), math.abs(math.sin(a)))
-		local x, z = math.clamp(math.cos(a) * r * k, -212, 212), math.clamp(math.sin(a) * r * k, -212, 212)
-		if K.toLine(x, z, -120, 156, -220, 158) > 10 then
-			tree(b:pick({ "Spruce1", "Spruce2", "Spruce1" }), x, z, b:r(36, 56), 1.8)
-			b:clear(x, z, 4)
-		end
-	end
-	local soft = open(2)
-	b:scatter(90, 4.5, soft, function(x, z)
-		drift(x, z, b:r(0.8, 1.7))
-	end)
-	b:scatter(60, 2, soft, function(x, z)
-		b:model("FrostGrass", b:at(x, z, b:r(0, 360), -0.2), b:r(1.4, 2.6))
-	end)
-	for _, p in { { 50, -64 }, { 53, -65.4 }, { 100, 78 }, { 97, 76.4 }, { -84, 98 }, { 70, -108 }, { 112, -40 }, { 24, 24 } } do
-		barrel(b:at(p[1], p[2], b:r(0, 90), -0.1), b:r(0.85, 1))
-	end
+	task.wait()
 
-	---------------------------------------------------------------- round the village: from here on everything has its own chance
-	b.Edge, b.rng = 252, Random.new(1953)
-	local HAY, YELLOW = rgb(140, 108, 56), rgb(168, 124, 22)
-	local straw = { tint = HAY, material = M.Grass }
-	local function lantern(cf, range, bright) -- hangs or stands: cf = its foot
-		has("Lantern", cf)
-		return b:flame(cf * CF(0, 0.3, 0), range or 17, bright or 1.1, 1)
-	end
-	local function ground(cf) -- the same place, on the ground
-		return CF(cf.X, b.centre.Y + b:y(cf.X - b.centre.X, cf.Z - b.centre.Z), cf.Z) * cf.Rotation
-	end
-	local function out(p, cf, far) -- step out onto the ground there
-		p:SetAttribute("Out", ground(cf * CF(0, 0, -far)))
-	end
-	for _, s in SPOTS do
-		b:clear(s[1], s[2], s[3])
-	end
-
-	-- 1. The silver mine. St Barbara, who looks after miners, has her day on 4 December: yesterday
-	b:group("Mine", function()
-		local function arm(p, q, skip) -- timber every 8 studs from the mouth p to the hall q, and rails
+	---------------------------------------------------------------- the silver mine. St Barbara, who looks after miners, has her day on 4 December: yesterday
+	b:group("Mine", function(m)
+		m:SetAttribute("Monster", true)
+		local function floor(cf, size)
+			Forge.wear(b:part(size, cf, rgb(120, 116, 112), M.Ground, { Name = "Floor", CastShadow = false }), "Gravel")
+		end
+		local function arm(p, q, skip) -- frames from the mouth p to the hall q
 			local from, to = b:cf(p[1], FLOOR + 0.1, p[2]).Position, b:cf(q[1], FLOOR + 0.1, q[2]).Position
 			local long = (to - from).Magnitude
-			local n = math.round(long / 8)
+			local n = math.round(long / 9)
 			for i = 1, n do
 				local cf = CFrame.lookAt(from, to) * CF(0, 0, -(i - 0.5) * long / n)
-				b:part(V3(17, 2.4, long / n + 0.1), cf * CF(0, -1.1, 0), rgb(52, 48, 46), M.Ground)
 				if i ~= skip then
-					set("MineFrame", cf, {})
+					f:raise("MineFrame", cf)
 					if i % 3 == 1 then
-						lantern(cf * CF(4 * (i % 2 == 0 and 1 or -1), 7.4, 0), 19, 1.2)
+						hanging(cf * CF(0, 13, 0), 27, 1.3)
 					end
 				end
 			end
-			return CFrame.lookAt(from, to), long / n
+			floor(CFrame.lookAt((from + to) / 2, to) * CF(0, -1.1, 0), V3(17, 2.2, long + 1))
+			return CFrame.lookAt(from, to), long / n, n
 		end
-		local mouths = {}
-		for i, v in { { WEST, { HALL[1] - 15, HALL[2] + 2 }, 90, 5 }, { EAST, { HALL[1] + 15, HALL[2] + 2 }, -90, 6 }, { SOUTH, { HALL[1], HALL[2] + 11 }, 180 } } do
-			local p, q = v[1], v[2]
-			local cf, step = arm(p, q, v[4])
-			mouths[i] = { cf, step }
-			local m = set("MinePortal", b:cf(p[1], FLOOR, p[2], v[3]), {})
-			lantern(m.lamp[1] * CF(0, -0.6, 0), 24, 1.4)
+		local arms = {}
+		for i, v in { { WEST, { HALL[1] - 15, HALL[2] + 2 }, 5 }, { EAST, { HALL[1] + 15, HALL[2] + 2 }, 6 }, { SOUTH, { HALL[1], HALL[2] + 11 } } } do
+			local cf, step, n = arm(v[1], v[2], v[3])
+			arms[i] = { cf, step }
+			mouth("Mine", cf * CF(0, 0.2, -1) * deg(0, 180), 10.5, 13.2)
+			f:raise("MineFrame", cf * CF(0, 0, 1.4), { s = V3(1.06, 1.05, 1) }) -- the portal
+			f:lay("MineSign", cf * CF(0, 16.4, 3.6) * deg(0, 180), 1.3)
+			hanging(cf * CF(-7.6, 9.4, 3), 27, 1.5)
+			for e = -1, 1, 2 do -- rocks on both sides, so that the mountain has a mouth and not a hole
+				local q = cf * CF(e * 13.4, 0, 1.6)
+				f:raise(e == 1 and "RockSnow3" or "RockSnow1", b:at(q.X - b.centre.X, q.Z - b.centre.Z, i * 70 + e * 40, -0.8), { s = 1.25 })
+				b:clear(q.X - b.centre.X, q.Z - b.centre.Z, 8)
+			end
 			if i < 3 then -- the rails run out into the snow and stop
-				for k = -2, math.floor((q[1] - p[1]) / (i == 1 and 8 or -8)) do
-					has("MineRail", cf * CF(0, 0.08, -(k + 0.5) * 8))
+				for k = -2, math.floor(n * step / 8) - 1 do
+					f:lay("Rails", cf * CF(1.4, 0.04, -(k + 0.5) * 8))
 				end
 			end
 		end
-		for k = -2, 1 do
-			has("MineRail", b:cf(HALL[1] + k * 8 + 4, FLOOR + 0.18, HALL[2] + 2, 90))
-		end
-		-- the hall: four posts, a beam over each pair
+		-- the hall: beams over its whole width
 		local hall = b:cf(HALL[1], FLOOR + 0.1, HALL[2])
-		b:part(V3(38, 2.4, 29), hall * CF(0, -1.15, 0), rgb(52, 48, 46), M.Ground)
+		floor(hall * CF(0, -1.12, 0), V3(38, 2.2, 29))
 		for x = -1, 1, 2 do
-			for z = -1, 1, 2 do
-				b:pole(hall * CF(x * 9, 0, z * 7.4), 0.75, 14.6, dark(WOOD, 0.2), M.Wood)
-			end
-			b:part(V3(1.3, 1.3, 23), hall * CF(x * 9, 14.6, 0), dark(WOOD, 0.3), M.Wood)
-			lantern(hall * CF(x * 9, 8, -6.4), 26, 1.4)
+			f:raise("MineFrame", hall * CF(x * 9, 0, 0) * deg(0, 90), { s = V3(1.72, 1.08, 1.1) })
+			hanging(hall * CF(x * 9, 13.6, -5), 32, 1.5)
 		end
-		local function cart(cf, way_, far)
-			has("OreCart", cf)
-			for e = -1, 1, 2 do
-				b:block(V3(0.4, 3.6, 5.2), cf * CF(e * 1.9, 2.1, 0))
-				b:block(V3(4, 3.6, 0.4), cf * CF(0, 2.1, e * 2.5))
-			end
-			b:block(V3(3.8, 0.4, 5), cf * CF(0, 1, 0))
-			if way_ then
-				b:hide("OreCart", cf * CF(0, 1.3, 0) * deg(0, way_), V3(4.4, 2.6, 3.2), far or 5)
-			end
-		end
-		cart(hall * CF(-1, 0, -9.4) * deg(0, 90), 90) -- its side looks into the hall
-		cart(hall * CF(6, 0, -9.4) * deg(0, 90))
-		b:chest(hall * CF(14.4, 0, -4) * deg(0, 90)) -- tools
-		local barbara = hall * CF(-13.4, 0, -8.6) * deg(0, -140)
-		set("Shrine", barbara, { tint = rgb(150, 128, 104) }) -- dust, where it carries snow outside
+		f:raise("MineCart", hall * CF(2.6, 0.1, -10) * deg(0, 90))
+		f:raise("MineCartEmpty", hall * CF(-4.4, 0.1, -10) * deg(0, 90)) -- one of them is empty
+		f:raise("PaintChest", hall * CF(15, 0, -5) * deg(0, 90)) -- tools
+		local barbara = hall * CF(-15, 0, -8.4) * deg(0, -120)
+		f:raise("Shrine", barbara)
 		for k = -1, 1 do
-			b:flame(barbara * CF(k * 0.7, 0.3, -1.9), 9, 0.8, 0.9)
+			f:lay("PuebloGoods/Candle", barbara * CF(k * 0.9, 0, -2))
+			f:flame(barbara * CF(k * 0.9, 0.84, -2), 0.9, 10, 0.8)
 		end
-		barrel(hall * CF(13.6, 0, 8.6))
-		barrel(hall * CF(11.2, 0, 10), 0.9)
-		has("Crate", hall * CF(-12.6, 0, 9) * deg(0, 14))
-		b:block(V3(3, 3, 3), hall * CF(-12.6, 1.5, 9))
+		f:raise("PineGear/Crate", hall * CF(14.6, 0, 9.4) * deg(0, 12))
+		f:raise("PineGear/Sacks", hall * CF(-14.4, 0, 9) * deg(0, -50))
+		f:raise("PineGear/WheelBarrow", hall * CF(8, 0, 9.6) * deg(0, 70))
 		-- a niche in each long arm, where two could pass
 		for i = 1, 2 do
-			local cf, step = mouths[i][1], mouths[i][2]
+			local cf, step = arms[i][1], arms[i][2]
 			local e = i == 1 and -1 or 1 -- towards the mountain
 			local niche = cf * CF(e * 7.6, 0, -((i == 1 and 5 or 6) - 0.5) * step)
 			Terrain:FillBlock(niche * CF(0, 4, 0), V3(9, 12, 8.4), M.Air)
-			b:part(V3(11, 2.4, 10), niche * CF(0, -1.2, 0), rgb(52, 48, 46), M.Ground)
+			floor(niche * CF(0, -1.14, 0), V3(11, 2.2, 10))
 			if i == 1 then
-				b:chest(niche * CF(e * 1.4, 0, 0) * deg(0, e * 90))
-				lantern(niche * CF(e * 1.6, 0, 3), 13, 0.9)
+				f:raise("PaintChest", niche * CF(e * 1.8, 0, 0) * deg(0, e * 90))
+				standing(niche * CF(e * 1.6, 0, 3.4), 14, 1)
 			else
-				cart(niche * CF(e * 1, 0, 0), e * 90, 7)
+				f:raise("MineCartEmpty", niche * CF(e * 1.2, 0, 0))
 			end
 		end
-		cart(mouths[1][1] * CF(0, 0.1, 11), nil)
-	end)
-
-	-- 2. The high pasture. The hut is empty in winter
-	local hut = house(#HOUSES + 1, OUTER[1])
-	b:group("Hut_Inside", function()
-		local function bed(cf)
-			set("FarmBed", cf, {})
-			b:hide("Bed", cf * CF(0, 0.05, -0.3) * deg(0, 90), V3(7, 1.5, 3.8), 5)
+		-- the old gallery, five studs wide and seven high: out of the south tunnel into the east one. He can't follow
+		for i, v in { { SIDE[1], SIDE[2], 5 }, { SIDE[2], SIDE[3], 1 } } do
+			local p, q = b:cf(v[1][1], FLOOR + 0.1, v[1][2]).Position, b:cf(v[2][1], FLOOR + 0.1, v[2][2]).Position
+			local cf, long = CFrame.lookAt(p, q), (q - p).Magnitude
+			floor(cf * CF(0, -1.16 - i * 0.02, -long / 2), V3(8, 2.2, long + 6))
+			for k = 1, v[3] do
+				f:raise("MineFrameLow", cf * CF(0, 0, -(k - 0.5) * long / v[3]))
+			end
+			standing(cf * CF(2, 0, -long * 0.62), 15, 1)
 		end
-		bed(hut * CF(7.2, 0.1, 7))
-		b:wardrobe(hut * CF(-1, 0.1, 10.2), 0.1)
-		set("TileStove", hut * CF(-7.2, 0.1, 4) * deg(0, -90), {})
-		set("Table", hut * CF(4.6, 0.1, -6.4), {})
-		b:flame(hut * CF(4.6, 3.45, -6.4), 16, 1, 1)
-
-		-- the miller's house, on the other side of the stream
-		local mill = house(#HOUSES + 2, OUTER[2])
-		bed(mill * CF(7.2, 0.1, 7))
-		b:chest(mill * CF(9, 0.1, -3.4) * deg(0, 90))
-		b:pole(mill * CF(-6.4, 0.1, 5), 3, 1.6, rgb(120, 116, 110), M.Slate) -- the stones
-		b:pole(mill * CF(-6.4, 1.7, 5), 2.8, 1.3, rgb(104, 100, 95), M.Slate)
-		b:pole(mill * CF(-6.4, 3, 5), 0.4, 8.4, WOOD, M.Wood)
-		for i = 0, 3 do
-			has("Sack", mill * CF(-1.2 + (i % 2) * 2.4, i // 2 * 0.86, 9.6) * deg(0, b:r(-9, 9)))
-		end
-		b:block(V3(5, 2, 2.6), mill * CF(0, 1, 9.6))
-		lantern(mill * CF(1, 8.6, -1), 24, 1.2)
+		f:raise("MineCart", arms[1][1] * CF(1.4, 0.1, 12)) -- outside, under the sky
 	end)
+	b:clear(WEST[1] - 6, WEST[2], 18)
+	b:clear(EAST[1] + 10, EAST[2] + 2, 22)
+	b:clear(SOUTH[1], SOUTH[2] + 14, 18)
+
+	---------------------------------------------------------------- the mill, the covered bridge
 	b:group("Mill", function()
-		has("MillWheel", b:cf(199.4, MID + 4.4, 26, 180))
-		b:block(V3(3, 14, 13), b:cf(199.4, MID + 4.4, 26))
-		set("MillRace", b:cf(199.4, MID + 0.4, 14.6), {})
-		set("CoveredBridge", b:cf(184, LANE + 0.5, -56, 90), {})
-		for _, x in { 168, 200 } do
-			lantern(b:cf(x, LANE + 9.6, -56), 24, 1.3)
-			b:beam(b:cf(x, LANE + 10.9, -56).Position, b:cf(x, LANE + 12, -56).Position, 0.06, IRON, M.Metal)
+		f:raise("MillWheel", b:cf(198, MID + 4.4, 26, 180))
+		f.hidden(b, "Solid", V3(3.4, 13, 12), b:cf(198, MID + 4.4, 26))
+		f:raise("MillRace", b:cf(198, MID + 0.4, 14.6))
+		b:clear(198, 18, 12)
+		f:raise("CoveredBridge", b:cf(184, LANE + 0.5, -56, 90))
+		for _, x in { 172, 196 } do
+			hanging(b:cf(x, LANE + 13, -56), 27, 1.3)
 		end
-		b:part(V3(4, 1.6, 10), b:cf(165.4, LANE - 0.2, -56) * deg(0, 0, 5), WOOD, M.WoodPlanks)
-		b:part(V3(4, 1.6, 10), b:cf(202.6, LANE - 0.2, -56) * deg(0, 0, -5), WOOD, M.WoodPlanks)
+		for e = -1, 1, 2 do -- the ramps up to it
+			Forge.wear(b:part(V3(6, 1.2, 10.4), b:cf(184 + e * 20.6, LANE - 0.35, -56) * deg(0, 0, -e * 6), rgb(130, 118, 104), M.WoodPlanks, { Name = "Ramp" }), "Rough")
+		end
+		b:clear(184, -56, 24)
 		local under = b:at(188.6, -56, 0, 0.1)
-		out(b:hide("Bridge", under, V3(4, 4, 7), 10), under, 10)
+		out(f:hide("Bridge", under, V3(4, 4, 7), 10), under, 10)
+		stand("Trough", 226, 14.4, 8, -0.1, 5)
+		stand("WoodStack", 229, 34, 90, -0.1, 5)
 	end)
 
-	-- 3. The bees sleep. Their house has a door only the keeper uses
+	---------------------------------------------------------------- the bees sleep. Their house has a door only the keeper uses
 	b:group("BeeHouse", function()
 		local cf = b:at(226, -113, 150, -0.1)
-		set("BeeHouse", cf, {})
-		out(b:hide("BeeHouse", cf * CF(1.6, 0.35, 0.4) * deg(0, 90), V3(4.6, 5, 6), 11), cf * deg(0, 90), 10)
-		has("Stump", b:at(214, -104, 0, -0.1))
+		f:raise("BeeHouse", cf)
+		b:clear(226, -113, 13)
+		out(f:hide("BeeHouse", cf * CF(1.6, 0.35, 0.4) * deg(0, 90), V3(4.6, 5, 6), 11), cf * deg(0, 90), 10)
+		stand("StumpSnow", 212, -102, 0, 0, 3)
 	end)
 
-	-- 4. Hay barns, and hay that dried on poles and was never fetched. In the dark it looks like him
-	b:group("Barns", function()
-		for i, h in BARNS do
-			local cf = b:cf(h[1], h[4], h[2], h[3])
-			set("HayBarn", cf, {})
-			has("Hay", cf * CF(0, 0.35, 2.5), V3(1.1, i % 2 == 0 and 1.25 or 1, 1), straw)
-			b:block(V3(13, 0.6, 2.6), cf * CF(0, 0.4, -7.6) * deg(9))
-			out(b:hide("Hay", cf * CF(0, 0.5, 2), V3(5, 3.4, 3.4), 12), cf, 11)
-			if i % 2 == 1 then
-				lantern(cf * CF(4.6, 6.4, -7.2), 20, 1.1)
-			end
-		end
-	end)
-	local function hayMan(x, z, yaw)
-		local kind = b:pick({ "HayMan1", "HayMan1", "HayMan2" })
-		local s = b:r(0.9, 1.12)
-		local cf = b:at(x, z, yaw or b:r(0, 360), -0.3) * deg(b:r(-4, 4), 0, b:r(-4, 4))
-		has(kind, cf, s)
-		has(kind .. "Straw", cf, s, straw)
-		return cf
-	end
+	---------------------------------------------------------------- hay that dried on poles and was never fetched. In the dark it looks like him
 	b:group("HayMen", function()
-		local function solid(cf)
-			b:block(V3(2.6, 8, 2.6), cf * CF(0, 4, 0))
+		local function hayMan(x, z, yaw)
+			f:raise(b:pick({ "HayMan1", "HayMan1", "HayMan2" }), b:at(x, z, yaw or b:r(0, 360), -0.3) * deg(b:r(-4, 4), 0, b:r(-4, 4)), { s = b:r(0.9, 1.12) })
 		end
-		local meadow = function(x, z)
-			return spare(x, z, 3) and way(x, z) > 3 and ((x > -30 and x < 104 and z > 184 and z < 246) or (x > 204 and x < 246 and z > 74 and z < 220) or (x < -150 and z < -150))
-		end
-		b:scatter(34, 6.5, meadow, function(x, z)
-			solid(hayMan(x, z))
-		end)
-		for _, p in { { 92, 206, 60 }, { 226, 150, 40 }, { -166, -170, 120 } } do -- hollow: you can stand inside
-			local cf = hayMan(p[1], p[2], p[3])
+		for _, p in { { 92, 206, 60 }, { 226, 150, 40 }, { -166, -168, 120 } } do -- hollow: you can stand inside
+			local cf = b:at(p[1], p[2], p[3], -0.2)
+			f:lay("HayMan2", cf, V3(1.25, 1, 1.25))
 			b:clear(p[1], p[2], 5)
-			out(b:hide("HayMan", cf, V3(2.6, 6, 2.6), 4.5), cf, 4.5)
+			out(f:hide("HayMan", cf, V3(2.6, 6, 2.6), 4.5), cf, 4.5)
 		end
+		b:scatter(34, 6.5, function(x, z)
+			return way(x, z) > 3 and anyHouse(x, z) > 4 and pond(x, z) > 6 and stream(x, z) > 9 and ((x > -30 and x < 104 and z > 184 and z < 246) or (x > 204 and x < 246 and z > 74 and z < 220) or (x < -150 and z < -150))
+		end, hayMan)
 	end)
 
-	-- 5. The frozen pond, with a hut for fishing through the ice
+	---------------------------------------------------------------- the frozen pond, with a hut for fishing through the ice
 	b:group("Pond", function()
 		local cf = b:at(POND[1] + 4, POND[2] + 2, 120, -0.1)
-		b:clear(POND[1], POND[2], POND[3] + 6)
-		has("IceHut", cf)
-		for _, w in { { V3(0.4, 9, 10), 5, 4.6, 0 }, { V3(0.4, 9, 10), -5, 4.6, 0 }, { V3(10, 9, 0.4), 0, 4.6, 5 }, { V3(2.8, 9, 0.4), 3.6, 4.6, -5 }, { V3(2.8, 9, 0.4), -3.6, 4.6, -5 }, { V3(10, 0.4, 10), 0, 0.7, 0 }, { V3(11.4, 0.5, 11.8), 0, 9.3, 0 }, { V3(4.4, 1, 0.4), 0, 8.8, -5 } } do
-			b:block(w[1], cf * CF(w[2], w[3], w[4]))
-		end
-		b:block(V3(4, 0.3, 3), cf * CF(0, 0.35, -6.4) * deg(-12))
-		b:pole(cf * CF(1.6, 0.86, 0.8), 1.3, 0.08, rgb(10, 14, 20), M.Glass, { Reflectance = 0.12 }, true)
-		barrel(cf * CF(3.4, 0.9, 3.4), 0.7)
-		b:hide("Hut", cf * CF(-1, 0.9, 2), V3(5, 6, 5), 10)
-		lantern(cf * CF(-3.4, 0.9, 3.6), 15, 0.9)
-		has("Sledge", b:at(POND[1] - 12, POND[2] + 6, 40, 0))
+		f:raise("FisherHut", cf)
+		standing(cf * CF(3.4, 0.9, 3.6), 16, 1)
+		b:clear(POND[1], POND[2], 14)
+		f:lay("Sledge", b:at(POND[1] - 12, POND[2] + 6, 40, 0.05))
+		stand("SnowCave", 120, 184, 200, -0.2, 10)
+		stand("LogSnow", 172, 226, 160, -0.1, 10)
 	end)
 
-	-- 6. The last bus of the evening came as far as this. One of its lights still burns
+	---------------------------------------------------------------- the last bus of the evening came as far as this. One of its lights still burns
 	b:group("Bus", function()
 		local cf = b:at(-214, 161, -84, -0.7) * deg(0, 0, 2.5)
-		local m = set("Bus", cf, {})
-		has("BusBody", cf, 1, { tint = YELLOW, material = M.Metal })
+		b:clear(-214, 161, 20)
+		b:clear(-202, 172, 14)
+		local m = f:raise("Bus", cf)
 		for _, x in { -1, 1 } do
 			b:bit(V3(0.08, 3.1, x > 0 and 27 or 29.6), cf * CF(x * 4.2, 7.1, x > 0 and 1.6 or 0), rgb(150, 170, 190), M.Glass, { Transparency = 0.72, CastShadow = false, Name = "Window" })
 		end
 		b:bit(V3(6.4, 3.1, 0.08), cf * CF(0, 7.1, -16.35), rgb(150, 170, 190), M.Glass, { Transparency = 0.72, CastShadow = false, Name = "Window" })
-		b:sign(cf * CF(0, 9.35, -16.52), V3(3.9, 0.9, 0.1), "DORFPLATZ", rgb(16, 16, 18), rgb(236, 220, 170), "Oswald", M.SmoothPlastic)
-		b:block(V3(5, 0.5, 6), cf * CF(5.8, 1.3, -12.6) * deg(0, 0, -32))
+		f:sign(cf * CF(0, 9.35, -16.52), V3(3.9, 0.9, 0.1), "DORFPLATZ", { board = rgb(16, 16, 18), ink = rgb(236, 220, 170) })
+		f.hidden(b, "Solid", V3(5, 0.5, 6), cf * CF(5.8, 1.3, -12.6) * deg(0, 0, -32)) -- snow has blown up to its door
 		for _, z in { -6, 7 } do
-			local p = b:bit(V3(0.9, 0.16, 2.2), cf * CF(0, 9.75, z), rgb(255, 214, 150), M.Neon, { CastShadow = false, Name = "Ceiling" })
-			b:light(p, WARM, 15, 0.8)
+			f:lamp(cf * CF(0, 9.6, z), 17, 0.9, { shadows = false, size = 0.8 })
 		end
-		local beam = b:bit(V3(1.1, 1.1, 0.1), m.beam[2] * CF(0, 0, -0.1), rgb(255, 226, 170), M.Neon, { CastShadow = false, Name = "Headlight" })
-		K.put("SpotLight", { Face = Enum.NormalId.Front, Color = rgb(255, 214, 150), Range = 52, Brightness = 2.2, Angle = 62, Shadows = true }, beam)
-		local seat = b:hide("Bus", cf * CF(0, 2.85, 13.4), V3(6.4, 3, 1.8), 6)
-		seat:SetAttribute("Out", cf * CF(0, 2.85, 8) * deg(0, 0))
+		local beam = b:bit(V3(1.1, 1.1, 0.1), m.beam[2][1] * CF(0, 0, -0.1), rgb(255, 226, 170), M.Neon, { CastShadow = false, Name = "Headlight" })
+		K.put("SpotLight", { Face = Enum.NormalId.Front, Color = rgb(255, 214, 150), Range = 56, Brightness = 2.4, Angle = 62, Shadows = true }, beam)
+		local seat = f:hide("Bus", cf * CF(0, 2.85, 13.4), V3(6.4, 3, 1.8), 6)
+		seat:SetAttribute("Out", cf * CF(0, 2.85, 8))
 		-- the space for the cases, under the floor on the side away from the road
 		local side = cf * CF(-4.36, 4.72, 1.4) * deg(0, 90)
-		b:bit(V3(4.7, 2.6, 0.06), side * CF(0, -1.45, 0.02), rgb(8, 8, 9), M.SmoothPlastic, { CastShadow = false })
+		b:bit(V3(4.7, 2.6, 0.06), side * CF(0, -1.45, 0.02), rgb(8, 8, 9), M.SmoothPlastic, { CastShadow = false, Name = "Hold" })
 		local hold = cf * CF(-1.6, 1.8, 1.4) * deg(0, 90)
-		local p = b:hide("Luggage", hold, V3(4.6, 2.6, 5), 7)
+		local p = f:hide("Luggage", hold, V3(4.6, 2.6, 5), 7)
 		out(p, hold, 7)
-		b:lid(p, "BusFlap", side * CF(0, 0, -0.12), V3(82, 0, 0), 0.06, { tint = YELLOW, material = M.Metal })
+		f:swing(p, "BusFlap", side * CF(0, 0, -0.12), deg(82, 0, 0), 0.06, "Door")
 		for i, c in { { 8, -9 }, { 10.4, -7 }, { 9, -3.6 } } do -- somebody's cases
-			local at = ground(cf * CF(c[1], 0, c[2]) * deg(0, i * 50))
-			has("Crate", CF(at.Position) * deg(0, i * 50) * CF(0, -0.2, 0), 0.6)
+			local q = cf * CF(c[1], 0, c[2])
+			f:lay("PuebloGoods/Trunk", b:at(q.X - b.centre.X, q.Z - b.centre.Z, i * 50, -0.15), 0.8)
 		end
-		drift(-234, 158, 1.1, 1.3)
-		drift(-216, 152, 1.2, 1.1)
-		drift(-194, 157, 0.8, 0.9)
+		drift(-236, 156, 1.1, 1.3)
+		drift(-218, 151, 1.2, 1.1)
+		drift(-196, 168, 0.8, 0.9)
 	end)
 
-	-- 7. The forester's house, with a door that waits like the others, and his wood
-	house(#HOUSES + 3, OUTER[3])
+	---------------------------------------------------------------- the forester's wood
 	b:group("Wood", function()
 		for _, p in { { -226, -62, -70 }, { -226, 96, -110 } } do
 			local cf = b:at(p[1], p[2], p[3], -0.2)
 			b:clear(p[1], p[2], 9)
-			set("HuntStand", cf, {})
+			f:raise("HuntStand", cf)
 			K.put("TrussPart", { Name = "Ladder", Size = V3(2, 14, 2), CFrame = cf * CF(0, 6.8, -4.4), Anchored = true, Transparency = 1, CanQuery = false, CastShadow = false }, b.into) -- to climb
-			out(b:hide("HuntStand", cf * CF(0, 13.3, 0.4), V3(4.6, 3.4, 3.6), 9), cf, 9)
+			out(f:hide("HuntStand", cf * CF(0, 13.3, 0.4), V3(4.6, 3.4, 3.6), 9), cf, 9)
 		end
-		for _, f in { { -152, 30, 150 }, { -232, 52, -60 }, { 150, -174, 30 } } do -- a tree that fell over leaves a hole under its roots
-			local cf = b:at(f[1], f[2], f[3], 0)
-			local back = cf * CF(0, 0, 9)
-			cf = CF(cf.X, b.centre.Y + b:y(back.X - b.centre.X, back.Z - b.centre.Z) - 2.3, cf.Z) * deg(0, f[3])
-			has("RootPlate", cf)
-			b:block(V3(11, 10, 2), cf * CF(0, 4.7, 0.3))
-			b:block(V3(2.6, 2.8, 30), cf * CF(0, 2.4, 17))
+		for _, p in { { -152, 30, 150 }, { -232, 52, -60 }, { 150, -174, 30 } } do -- a tree that fell over leaves a hole under its roots
+			local cf = b:at(p[1], p[2], p[3], 0)
+			f:raise("Uprooted", cf * CF(0, -0.2, 0))
 			for _, z in { -5, 6, 16, 27 } do
-				local p = cf * CF(0, 0, z)
-				b:clear(p.X - b.centre.X, p.Z - b.centre.Z, z < 0 and 8 or 4)
+				local q = cf * CF(0, 0, z)
+				b:clear(q.X - b.centre.X, q.Z - b.centre.Z, z < 0 and 8 or 4)
 			end
-			local pit = ground(cf * CF(0, 0, -5))
-			out(b:hide("Roots", pit, V3(5, 4.5, 4), 7.5), pit, 7.5)
 		end
-		for _, s in { { -146, 106, 60 }, { 6, -196, 200 } } do
-			local cf = b:at(s[1], s[2], s[3], -0.3)
-			b:clear(s[1], s[2], 10)
-			has("SnowShelter", cf)
-			for k = -4, 4 do
-				b:block(V3(4, 5.4, 1.2), cf * deg(0, 180 + k * 34) * CF(0, 2.7, -5.6))
+		for _, p in { { -146, 106, 60 }, { 6, -196, 200 } } do
+			stand("SnowCave", p[1], p[2], p[3], -0.3, 10)
+		end
+		for _, p in { { -150, -20, 70 }, { -110, 214, 20 }, { 232, -186, 40 } } do
+			stand("HollowTrunk", p[1], p[2], p[3], -0.4, 10)
+		end
+		for _, p in { { -188, -6, 90 }, { -190, 34, 90 } } do
+			stand("WoodStack", p[1], p[2], p[3], -0.1, 5)
+		end
+		for _, p in { { -138, 74, 30 }, { -196, 122, 110 }, { -206, -96, 60 }, { -140, -118, 150 }, { -150, 190, 80 }, { 170, -90, 20 }, { 242, -20, 95 }, { 92, 186, 170 }, { 24, -150, 60 }, { 96, -166, 130 } } do -- logs to jump over, where there is nothing else
+			if way(p[1], p[2]) > 4 and anyHouse(p[1], p[2]) > 8 then
+				stand("LogSnow", p[1], p[2], p[3], -0.15, 11)
 			end
-			b:block(V3(8.4, 1.2, 8.4), cf * CF(0, 6.4, 0))
-			b:hide("Snow", cf * CF(0, 0.2, 0.6), V3(6, 5, 6), 9)
-		end
-		for _, s in { { -150, -20, 70 }, { -110, 214, 20 }, { 232, -190, 40 } } do
-			local cf = b:at(s[1], s[2], s[3], -0.5)
-			b:clear(s[1], s[2], 10)
-			has("HollowLog", cf, 1.2)
-			for e = -1, 1, 2 do
-				b:block(V3(17, 6.4, 0.7), cf * CF(0, 3.4, e * 3.35))
-			end
-			b:block(V3(17, 0.7, 5), cf * CF(0, 6.9, 0))
-			b:block(V3(17, 0.5, 4.4), cf * CF(0, 0.35, 0))
-			b:hide("Log", cf * CF(0, 0.6, 0) * deg(0, 90), V3(4, 5, 10), 12)
-		end
-		for _, p in { { -188, -2, 90 }, { -186, 28, 90 } } do
-			set("WoodStack", b:at(p[1], p[2], p[3], -0.1), {})
-			b:clear(p[1], p[2], 5)
 		end
 	end)
-	b:group("OuterLamps", function()
-		for _, p in { { -168, 150, 180 }, { -168, 74, 0 }, { -154, -62, 0 }, { -178, -136, 180 }, { -116, -190, 0 }, { 10, -160, 0 }, { 146, -120, 180 }, { 156, -64, 0 }, { 210, -48, 180 }, { 232, 66, 180 }, { 194, 178, 0 }, { 112, 232, 0 }, { -6, 172, 180 }, { 142, 78, 180 } } do
-			lamp(p[1], p[2], p[3], 26)
-		end
-	end)
-	-- trees
-	local wild = function(x, z)
-		return math.max(math.abs(x), math.abs(z)) > 150 and math.max(math.abs(x), math.abs(z)) < 262 and spare(x, z, 4) and way(x, z) > 5 and b:y(x, z) < 45
-	end
-	b:scatter(74, 7.5, function(x, z)
-		return wild(x, z) and (x < -130 and z > -140 or math.noise(x / 26, z / 26, 15) > 0.12)
-	end, function(x, z)
-		tree(b:pick({ "Spruce1", "Spruce2" }), x, z, b:r(26, 48), 1.7)
-	end)
-	b:scatter(40, 5, wild, function(x, z)
-		tree("Spruce2", x, z, b:r(7, 15), 0.9)
-	end)
-	b:scatter(16, 9, function(x, z) -- small ones on the mountain, against the sky
-		return ridge(x, z) > 0.98 and z > -262
-	end, function(x, z)
-		b:model(b:pick({ "Spruce1", "Spruce2" }), b:at(x, z, b:r(0, 360), -0.6), b:r(12, 26))
-	end)
-	for i = 1, 150 do -- the dark wall of forest outside
-		local a = i / 150 * math.pi * 2
-		local k = (264 + b:r(0, 34)) / math.max(math.abs(math.cos(a)), math.abs(math.sin(a)))
-		local x, z = math.clamp(math.cos(a) * k, -300, 300), math.clamp(math.sin(a) * k, -300, 300)
-		local h = b:r(38, 58)
-		if K.toLine(x, z, -190, 158, -330, 158) > 10 and stream(x, z) > 7 then
-			b:model(b:pick({ "Spruce1", "Spruce2", "Spruce1" }), b:at(x, z, b:r(0, 360), -0.6), h * (b:y(x, z) > 45 and 0.6 or 1))
+
+	---------------------------------------------------------------- four hand bells, as far apart as the map allows, none near the church
+	for i, p in { { 230, 20, 60 }, { 168, -212, 60 }, { 104, 126, -90 }, { -184, -204, 200 } } do -- the mill, the east mouth of the mine, the inn's yard, the high pasture
+		local cf, marks = stand("BellPost", p[1], p[2], p[3], -0.1, 7)
+		local rope, shell = marks.rope[1][1], marks.shell[1][1]
+		local bell = ghost("Bell" .. i, V3(1.2, 1.2, 1.2), CF(rope.X, cf.Y + 4.4, rope.Z) * cf.Rotation)
+		for name, v in { Rope = { "BellPull", rope }, Shell = { "HandBell", shell } } do
+			local model = K.put("Model", { Name = name, WorldPivot = v[2] }, bell)
+			f:lay(v[1], v[2], 1, { into = model })
 		end
 	end
-	b:scatter(110, 5, wild, function(x, z)
-		drift(x, z, b:r(0.9, 2))
+	task.wait()
+
+	---------------------------------------------------------------- dead spruces beside the ways: they fall across them
+	local topples = 0
+	local solid = OverlapParams.new()
+	solid.FilterType, solid.FilterDescendantsInstances, solid.RespectCanCollide, solid.MaxParts = Enum.RaycastFilterType.Include, { b.map }, true, 1
+	local function bare(x, z, r) -- nothing solid stands there
+		return #workspace:GetPartBoundsInRadius(b.centre + V3(x, b:y(x, z) + 1, z), r, solid) == 0
+	end
+	b:group("Topples", function()
+		local spots = {}
+		local list = {}
+		for i = PAVED + 1, #WAYS do
+			table.insert(list, i)
+		end
+		for _, i in { 16, 9, 10, 1, 4, 15, 18, 2 } do
+			table.insert(list, i)
+		end
+		for _, i in list do
+			local w = WAYS[i]
+			for _, t in topples < 14 and { 0.5, 0.3, 0.7, 0.15, 0.85 } or {} do
+				local x, z = w[1] + (w[3] - w[1]) * t, w[2] + (w[4] - w[2]) * t
+				local d = V3(w[3] - w[1], 0, w[4] - w[2]).Unit
+				local done = false
+				for side = -1, 1, 2 do
+					local px, pz = x - d.Z * side * (w[5] + 4), z + d.X * side * (w[5] + 4)
+					local ok = not done and math.max(math.abs(x), math.abs(z)) < 236 and b:free(px, pz, 4) and b:free(x, z, 1) and anyHouse(px, pz) > 5 and anyHouse(x, z) > 5 and stream(px, pz) > 9 and pond(px, pz) > 4 and math.abs(b:y(px, pz) - b:y(x, z)) < 2 and bare(px, pz, 4) and bare(x, z, 5)
+					for _, s in ok and spots or {} do
+						ok = ok and (s[1] - px) ^ 2 + (s[2] - pz) ^ 2 > 44 ^ 2
+					end
+					if ok then
+						done = true
+						topples += 1
+						table.insert(spots, { px, pz })
+						local foot = b:at(px, pz)
+						foot = CFrame.lookAt(foot.Position, V3(b.centre.X + x, foot.Y, b.centre.Z + z))
+						f:raise("ToppleSpruceFoot", foot * CF(0, -0.1, 1.2) * deg(0, topples * 70))
+						local hinge = foot * CF(0, 1.1, 0)
+						local p = b:prop("Topple" .. topples, V3(2.6, 16.6, 2.6), hinge * CF(0, 8.5, 1.2), rgb(46, 35, 28), M.Wood, { Transparency = 1, CanCollide = true, CanTouch = false, CastShadow = false })
+						p.PivotOffset = CF(0, -8.5, -1.2)
+						f:lay("ToppleSpruce", hinge * CF(0, 0, 1.2) * deg(0, topples * 70), V3(1.15, 1.06, 1.15), { into = p })
+						local tip = foot * CF(0, 0, -16)
+						local far = b.centre.Y + b:y(tip.X - b.centre.X, tip.Z - b.centre.Z) + 1.3 - (hinge.Y - 1.2) -- its top comes to lie there
+						p:SetAttribute("Fall", hinge * deg(-90 + math.deg(math.atan2(far, 15.5))))
+						b:clear(px, pz, 5)
+						b:clear(x, z, 4)
+					end
+				end
+				if done then
+					break
+				end
+			end
+		end
 	end)
-	b:scatter(70, 2, wild, function(x, z)
-		b:model("FrostGrass", b:at(x, z, b:r(0, 360), -0.2), b:r(1.4, 2.8))
+	task.wait()
+
+	---------------------------------------------------------------- the wood
+	local count = 0
+	local function breathe(n)
+		count += 1
+		if count % (n or 40) == 0 then
+			task.wait()
+		end
+	end
+	local hides = {} -- no branches hang in front of a hiding place
+	for _, p in b.props:GetChildren() do
+		if p.Name:match("^Hide%d") then
+			local o = p:GetAttribute("Out").Position - b.centre
+			table.insert(hides, { o.X, o.Z })
+		end
+	end
+	local REACH = { Spruce1 = 11, Spruce2 = 7, Spruce3 = 8, Spruce4 = 8, Larch1 = 7, Larch2 = 7, SpruceYoung = 4.4, SpruceChild = 2.2 }
+	local function grows(name, s) -- where a tree of this kind has room for its boughs
+		local r = REACH[name] * s
+		return function(x, z)
+			if way(x, z) < r - 2.6 or stub(x, z) < r - 1 or run(x, z) < r + 6 or anyHouse(x, z) < r - 2 or stream(x, z) < 8 or pond(x, z) < 5 or K.toBox(x, z, 8, 100, 38, 32) < r then
+				return false
+			end
+			local up = ridge(x, z)
+			if up > 0 and up < 0.97 then
+				return false
+			end
+			for _, h in hides do
+				if (x - h[1]) ^ 2 + (z - h[2]) ^ 2 < (r + 2) ^ 2 then
+					return false
+				end
+			end
+			return bare(x, z, math.min(r * 0.6, 4))
+		end
+	end
+	local function far(x, z)
+		return math.max(math.abs(x), math.abs(z))
+	end
+	b:group("Trees", function()
+		local function wood(many, name, s0, s1, where, gap)
+			local fits = grows(name, (s0 + s1) / 2)
+			return b:scatter(many, gap or REACH[name] * 0.62 * s0, function(x, z)
+				return far(x, z) < 262 and where(x, z) and fits(x, z)
+			end, function(x, z)
+				breathe(20)
+				tree(name, x, z, b:r(s0, s1), { room = REACH[name] * 0.5 * s0 })
+			end)
+		end
+		local village = function(x, z) -- a few big ones between the houses
+			return far(x, z) < 124 and math.noise(x / 24, z / 24, 5) > -0.1
+		end
+		wood(9, "Spruce2", 0.7, 1, village)
+		wood(5, "Spruce4", 0.7, 0.9, village)
+		wood(3, "Larch2", 0.8, 0.9, village)
+		wood(10, "SpruceYoung", 0.7, 1.2, village)
+		local forest = function(x, z) -- the forester's wood, and islands of it all round
+			return far(x, z) > 118 and (x < -130 and z > -140 or math.noise(x / 26, z / 26, 15) > 0.02)
+		end
+		wood(16, "Spruce3", 0.8, 1.05, forest)
+		wood(24, "Spruce1", 0.7, 1, forest)
+		wood(30, "Spruce4", 0.8, 1.15, forest)
+		wood(26, "Spruce2", 0.8, 1.1, forest)
+		wood(10, "Larch1", 0.8, 1, forest)
+		wood(8, "Larch2", 0.8, 1.05, forest)
+		wood(30, "SpruceYoung", 0.6, 1.2, forest)
+		wood(30, "SpruceChild", 0.7, 1.2, function(x, z)
+			return far(x, z) > 90
+		end)
+	end)
+	b:group("FarWood", function() -- the dark wall of forest outside: nobody gets there
+		for i = 1, 190 do
+			local a = i / 190 * math.pi * 2
+			local k = (258 + i % 3 * 16 + b:r(0, 10)) / math.max(math.abs(math.cos(a)), math.abs(math.sin(a)))
+			local x, z = math.clamp(math.cos(a) * k, -306, 306), math.clamp(math.sin(a) * k, -306, 306)
+			if K.toLine(x, z, -190, 158, -330, 158) > 11 and stream(x, z) > 8 then
+				breathe()
+				f:lay(b:pick({ "FarSpruce1", "FarSpruce2", "FarSpruce1" }), b:at(x, z, b:r(0, 360), -2), b:r(0.85, 1.25) * (b:y(x, z) > 45 and 0.6 or 1), { soft = true, shadow = false })
+			end
+		end
+		b:scatter(18, 9, function(x, z) -- small ones on the mountain, against the sky
+			return ridge(x, z) > 0.98 and z > -250
+		end, function(x, z)
+			f:lay(b:pick({ "FarSpruce1", "FarSpruce2" }), b:at(x, z, b:r(0, 360), -1), b:r(0.3, 0.6), { soft = true, shadow = false })
+		end)
+	end)
+	local grown = 0
+	b:group("Ground", function()
+		local function patch(many, where, make)
+			local made, tries = 0, 0
+			while made < many and tries < many * 25 do
+				tries += 1
+				local x, z = b:r(-250, 250), b:r(-250, 250)
+				if way(x, z) > 1.6 and stub(x, z) > 1.2 and run(x, z) > 9 and anyHouse(x, z, true) > 2.5 and where(x, z) and bare(x, z, 1.6) then
+					made += 1
+					grown += 1
+					breathe(80)
+					make(x, z)
+				end
+			end
+		end
+		local dry = function(x, z)
+			return stream(x, z) > 8 and pond(x, z) > 3 and (ridge(x, z) == 0 or ridge(x, z) > 0.98)
+		end
+		patch(150, function(x, z) -- against walls and beside the ways, where the wind leaves it
+			return dry(x, z) and (way(x, z) < 6 or anyHouse(x, z, true) < 7 or b.rng:NextNumber() < 0.4) and way(x, z) > 4
+		end, function(x, z)
+			drift(x, z, b:r(0.45, 0.95), b:r(0.5, 1))
+		end)
+		patch(230, function(x, z)
+			return dry(x, z) and K.toBox(x, z, 8, 100, 34, 28) > 0
+		end, function(x, z)
+			f:lay("DryStalks", lies(x, z, b:r(0, 360), -0.1), b:r(0.7, 1.4), { shadow = false })
+		end)
+		patch(34, function(x, z)
+			return dry(x, z) and far(x, z) > 80 and way(x, z) > 4 and bare(x, z, 5) and b:free(x, z, 4)
+		end, function(x, z)
+			local name = b:pick({ "RockSnow1", "RockSnow2", "RockSnow2", "RockSnow3" })
+			f:raise(name, b:at(x, z, b:r(0, 360), -0.5), { s = b:r(0.7, 1.15) })
+			b:clear(x, z, 5)
+		end)
+		patch(20, function(x, z)
+			return dry(x, z) and way(x, z) > 3 and bare(x, z, 3)
+		end, function(x, z)
+			f:raise("StumpSnow", b:at(x, z, b:r(0, 360), -0.2), { s = b:r(0.8, 1.2) })
+		end)
 	end)
 
 	---------------------------------------------------------------- what the objectives hook onto
-	for i = 5, 6 do -- the film carries these two about
-		local cf = b:at(i == 5 and -33 or -36, 146, i * 40, -0.05)
-		local prop = b:prop("Parcel" .. i, V3(2.2, 1.7, 1.7), cf * CF(0, 0.85, 0), WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false })
-		local before = b.into
-		b.into = prop
-		has("Parcel" .. (i % 3 + 1), cf)
-		b.into = before
-	end
-	local function gifts(n, cf, list) -- cf = the floor of a room, or nil for places on the ground
+	local function gifts(n, list) -- { x, z } on the ground, or places in a room
 		local folder = K.put("Folder", { Name = "Gifts" .. n }, b.points)
 		for i, p in list do
-			local at = cf and (cf * CF(p[1], 0, p[2])).Position - b.centre or V3(p[1], 0, p[2])
-			b:point(folder, tostring(i), at.X, at.Z)
+			local q = typeof(p) == "CFrame" and p.Position - b.centre or V3(p[1], 0, p[2])
+			b:point(folder, tostring(i), q.X, q.Z)
 		end
 	end
-	gifts(1, nil, { { -38, 140 }, { -34, 144 }, { -41, 148 }, { -36, 150 }, { -31, 139 }, { -43, 136 } })
-	gifts(2, inn, { { -5, -7 }, { 5, -7 }, { -6, -1 }, { 0, -1 }, { 7, -2 }, { 0, -8 } })
-	gifts(3, b:cf(OUTER[2][2], OUTER[2][5], OUTER[2][3], OUTER[2][4]), { { -7, -6 }, { -3, -7 }, { 3, -6 }, { -3, -2 }, { 2, -1 }, { 4, 2 } })
-	gifts(4, b:cf(OUTER[1][2], OUTER[1][5], OUTER[1][3], OUTER[1][4]), { { -7, -6 }, { -3, -7 }, { -4, -2 }, { 1, -1 }, { 3, 2 }, { -2, 4 } })
-	local function mark(name, size, cf)
-		return b:prop(name, size, cf, WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false })
+	gifts(1, { { -38, 142 }, { -34, 146 }, { -39, 152 }, { -34, 153 }, { -31, 141 }, { -46, 143 } })
+	gifts(2, { room("Inn", -5, -9), room("Inn", -5, -1), room("Inn", 1, -9.6), room("Inn", 8.2, -9), room("Inn", 8.6, 3.6), room("Inn", 8.8, 11) })
+	gifts(3, { room("Mill", 4.2, -7.6), room("Mill", 1.9, -2.4), room("Mill", 4.9, -3.9), room("Mill", 7.2, -1.2), room("Mill", 4, 7), room("Mill", 2, 4.4) })
+	gifts(4, { room("Hut", -4.2, -7.6), room("Hut", -1.9, -2.4), room("Hut", -4.9, -3.9), room("Hut", -7.2, -1.2), room("Hut", -4, 7), room("Hut", 2, 4.4) })
+	ghost("Sweets1", V3(9, 2, 2), room("Bakery", 1, -3.9) * CF(0, 5, 0))
+	for i, v in { { room("Bakery", -8.2, 5) * CF(0, 5, 0), 0.5, 45 }, { room("Inn", 11, 1) * CF(0, 3, 0), 0.4, 40 }, { room("Workshop", -11, 3) * CF(0, 3, 0), 0.35, 34 } } do
+		local p = ghost("Fire" .. i, ONE, v[1])
+		p:SetAttribute("Loop", "FireLoop")
+		p:SetAttribute("Volume", v[2])
+		p:SetAttribute("Range", v[3])
 	end
-	mark("SledgeStart", V3(8, 4, 4), b:at(RUN[1][1], RUN[1][2], 0, 2))
-	mark("SledgeEnd", V3(8, 4, 4), b:at(RUN[#RUN][1], RUN[#RUN][2], 0, 2))
-	mark("Sweets1", V3(9, 2, 2), bake * CF(-6, 4.2, -9.2))
-	for i, p in { { 206, 24 }, { 180, 25 }, { 154, 24 } } do
-		mark("Sweets" .. i + 1, V3(9, 2, 2), b:at(MIDDLE[1], MIDDLE[2]) * deg(0, p[1]) * CF(0, 5, p[2] - 2))
-	end
-	local function hum(name, cf, sound, volume, range)
-		local p = mark(name, ONE, cf)
-		p:SetAttribute("Loop", sound)
-		p:SetAttribute("Volume", volume)
-		p:SetAttribute("Range", range)
-	end
-	hum("Fire1", bake * CF(7, 5, 6), "FireLoop", 0.5, 45)
-	hum("Fire2", inn * CF(15.6, 3, 8), "FireLoop", 0.4, 40)
-	hum("Fire3", shop * CF(-13, 3, 8), "FireLoop", 0.35, 34)
 
 	---------------------------------------------------------------- where people, things and cameras go
 	for i = 1, 10 do
-		b:point(b.points.SurvivorSpawns, tostring(i), -34 + ((i - 1) % 5) * 5, i <= 5 and 122 or 128)
+		b:point(b.points.SurvivorSpawns, tostring(i), -34 + ((i - 1) % 5) * 5, i <= 5 and 120 or 126)
 	end
 	b:point(b.points, "CryptidSpawn", 50, -188) -- he comes out of the mountain
-	b:spread("Items", { { 58, -122 }, { 78, -117 }, { 96, -54 }, { 90, -66 }, { 76, 104 }, { 80, 114 }, { -60, -138 }, { -54, -154 }, { -60, -118 }, { 128, -10 }, { 128, 30 }, { -92, -6 }, { 0, -20 }, { 24, -26 }, { -88, 104 }, { 30, 150 }, { 128, 84 }, { -120, -80 }, { -204, -205 }, { -150, -212 }, { -190, 70 }, { 219, 30 }, { 217, -106 }, { 66, 226 }, { 214, 188 }, { -90, 168 }, { 4, -184 } })
-	b:spread("Flares", { { 20, -108 }, { 96, -112 }, { -100, -84 }, { -24, -72 }, { 110, -66 }, { 6, 26 }, { -90, 22 }, { 104, 12 }, { 42, 56 }, { -24, 80 }, { 44, 100 }, { -84, 148 }, { 46, 146 }, { 142, 60 }, { -176, 40 }, { -178, -110 }, { -100, -196 }, { 150, -160 }, { 210, -80 }, { 236, 70 }, { 110, 180 }, { 20, 196 }, { 160, -100 } })
-	b:cameras({ { 8, 8, 60, 8, 10, 100 }, { 60, 6, 70, 60, 14, -30 }, { -46, 5, -44, -60, 30, -118 }, { 40, 6, -98, 66, 6, -112 }, { -20, 14, 138, 30, 6, 90 }, { 100, 40, 160, -20, 0, -20 } })
-	for _, d in b.map:GetDescendants() do -- a dark night with small warm places in it
-		if d:IsA("Light") then
-			d.Brightness *= 0.75
-			d.Color = d.Color:Lerp(rgb(255, 138, 56), 0.5)
+	b:spread("Items", {
+		{ 60, -106 }, { 96, -88 }, { 110, -66 }, { -60, -134 }, { -54, -150 }, { 133, -14 }, { 133, 30 }, { -92, -16 }, { 0, -20 }, { 21, -3 }, { -76, 108 }, { 30, 150 }, { 128, 84 }, { -120, -80 }, { -150, -204 }, { -190, 64 }, { 217, -100 }, { 66, 222 }, { 208, 190 }, { -90, 170 },
+		{ 4, -184 }, { 230, 44 }, { 146, 214 }, { -210, -150 }, { 106, 150 },
+	})
+	for _, p in f.items do
+		K.put("Part", { Name = tostring(#b.points.Items:GetChildren() + 1), Size = ONE, CFrame = CF(p), Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }, b.points.Items)
+	end
+	local flares = {}
+	for _, w in WAYS do -- on the ways, never two close together
+		local x, z = (w[1] + w[3]) / 2, (w[2] + w[4]) / 2
+		local ok = far(x, z) < 240 and anyHouse(x, z) > 2 and bare(x, z, 1.4)
+		for _, q in flares do
+			ok = ok and (q[1] - x) ^ 2 + (q[2] - z) ^ 2 > 40 ^ 2
+		end
+		if ok then
+			table.insert(flares, { x, z })
 		end
 	end
-	return b:finish()
+	b:spread("Flares", flares)
+	b:cameras({ { 8, 8, 60, 8, 10, 100 }, { 60, 6, 70, 60, 14, -30 }, { -46, 5, -44, -60, 30, -118 }, { 40, 6, -98, 66, 6, -112 }, { -20, 14, 138, 30, 6, 90 }, { 100, 40, 160, -20, 0, -20 } })
+	b.rooms = {} -- the houses stand on level ground of their own: nothing to dig out
+	local missing = {}
+	for name, n in f.missing do
+		table.insert(missing, name .. " x" .. n)
+	end
+	f:seat()
+	f:diary()
+	return b:finish() .. (" Missing models: %s. Hides %d, boxes %d, items %d, flares %d, trees %d, topples %d, ground %d, boots %d, doors %d, mouths %d"):format(
+		table.concat(missing, ", "), b.hides or 0, f.boxes, #b.points.Items:GetChildren(), #flares, #trunks, topples, grown, boots, waiting, #mouths:GetChildren())
 end

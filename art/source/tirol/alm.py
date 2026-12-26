@@ -273,7 +273,7 @@ class Alm(Casa):
             a = h.get("leaf", 86)
             self.leaf(P(x1 - e - .02, half - .2, lo + .08), m, 1, wide - 2 * e - .06, tall - e - .12, -a, .22, solid=True)
         if h.get("lamp"):
-            self.note("lamp", P(x1 + 1.4 if h["lamp"] is True else h["lamp"], -half - .05, hi + .2), (1, 1, 1), m)
+            self.note("doorlamp" if h.get("tag") else "prop", P(x1 + 1.4 if h["lamp"] is True else h["lamp"], -half - .05, hi + .2), (1, 1, 1), m, "" if h.get("tag") else "WallLamp")
         self.note("open:" + kind, at, size, m, h.get("tag", ""))
 
     def drape(self, p, m, q, wide, tall, strip=None):

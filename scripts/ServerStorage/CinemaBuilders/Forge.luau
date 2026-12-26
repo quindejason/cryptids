@@ -205,8 +205,15 @@ function F:diary() -- leaves the list of everything that was laid in ServerStora
 	folder.Parent = SS
 end
 
-function F:find(name)
+function F:find(name) -- "PineGear/Lantern": two kits have a piece of that name, and it is this one
+	local kit, piece = name:match("^(%a+)/(.+)$")
 	for _, pack in self.packs do
+		if kit then
+			if pack.Name == kit and pack:FindFirstChild(piece) then
+				return pack[piece]
+			end
+			continue
+		end
 		local p = pack:FindFirstChild(name)
 		if p then
 			return p
@@ -252,7 +259,7 @@ function F:lay(name, cf, s, o)
 		if o.soft then
 			c.CanCollide, c.CanQuery = false, false
 		end
-		c.Name = o.name or name -- so that whoever looks at the map later knows what it is
+		c.Name = o.name or name:match("[^/]+$") -- so that whoever looks at the map later knows what it is
 		if unit then
 			c:SetAttribute("Unit", unit)
 		end
@@ -416,7 +423,7 @@ function F:raise(name, cf, o)
 	local hide, box
 	local k = typeof(s) == "Vector3" and s or V3(s, s, s)
 	local lit = o.lit ~= false
-	for _, n in self.notes[name] or {} do
+	for _, n in self.notes[name:match("[^/]+$")] or {} do
 		local kind, tag = n[1], type(n[#n]) == "string" and #n > 1 and n[#n] or ""
 		local turn = n[8] and type(n[8]) == "number" and CFrame.fromMatrix(Vector3.zero, V3(n[8], n[9], n[10]), V3(n[11], n[12], n[13])) or CF()
 		local at, size = cf * CF(V3(n[2], n[3], n[4]) * k) * turn, V3(n[5], n[6], n[7]) * k
@@ -542,6 +549,8 @@ function F:raise(name, cf, o)
 			marks.triangle = at
 		elseif kind == "item" then
 			table.insert(self.items, at.Position)
+		elseif o.empty and (kind:sub(1, 5) == "hide:" or kind:sub(1, 4) == "box:" or kind == "item") then -- only to look at
+			continue
 		elseif kind == "hide:Chest" and o.tag ~= "hide" or kind == "box:Chest" and o.tag == "hide" then -- a chest is either to search or to get into
 			continue
 		elseif kind:sub(1, 5) == "hide:" then

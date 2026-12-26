@@ -341,16 +341,15 @@ def MaskWall():
     return h.shapes()
 
 
-@prop
-def MaskStand():
+def costume(name, seed, face, wood, horns, hair, hair2, bells=5):
     """A coat of goat hair on a stand, bells round its middle, a mask on top: 8.6 high. In a row of five nobody counts. There is room to stand behind it."""
-    h = Alm("MaskStand", 411); s, r = h.s, h.r
+    h = Alm(name, seed); s, r = h.s, h.r
     for a in (45, 135):
         s.box((3.4, .4, .34), (0, .3, .17), PINE2, Z(a))
     s.box((.42, .42, 7.0), (0, .3, 3.6), PINE2); s.tube([(-1.75, .3, 6.2), (0, .3, 6.6), (1.75, .3, 6.2)], .17, PINE, 7)
     rows = ((6.75, 1.25, .5), (6.2, 1.85, .75), (4.6, 2.0, .95), (2.7, 2.15, 1.05), (1.0, 2.3, 1.1))
     A = np.linspace(-2.45, 2.45, 19)
-    loft(s, [[V(math.sin(a) * w, .3 - math.cos(a) * y, z) for a in A] for z, w, y in rows], GOAT2, (False, False), False, True)      # open at the back: that is where you stand
+    loft(s, [[V(math.sin(a) * w, .3 - math.cos(a) * y, z) for a in A] for z, w, y in rows], hair2, (False, False), False, True)      # open at the back: that is where you stand
     zz, ww, yy = [q[0] for q in rows][::-1], [q[1] for q in rows][::-1], [q[2] for q in rows][::-1]
     for k in range(10):
         z = 6.7 - k * .58
@@ -360,16 +359,31 @@ def MaskStand():
             w, y = np.interp(z, zz, ww), np.interp(z, zz, yy)
             c = V(math.sin(a) * w, .3 - math.cos(a) * y, z)
             o = unit(V(math.sin(a) * y, -math.cos(a) * w, 0))
-            tuft(s, c - o * .04, o * r.uniform(.22, .42) + V(r.uniform(-.14, .14), 0, -1), r.uniform(.9, 1.5), r.uniform(.28, .46), GOAT if r.random() < .55 else GOAT2, .3, side=(o[1], -o[0], 0), r=r)
+            tuft(s, c - o * .04, o * r.uniform(.22, .42) + V(r.uniform(-.14, .14), 0, -1), r.uniform(.9, 1.5), r.uniform(.28, .46), hair if r.random() < .55 else hair2, .3, side=(o[1], -o[0], 0), r=r)
     q = [V(math.sin(a) * 2.32, .3 - math.cos(a) * 1.30, 3.7) for a in np.linspace(-2.2, 2.2, 15)]
     s.tube(q, .15, HIDEB, 6, squash=.5)
-    for i in range(5):
-        a = -1.1 + i * .55
+    for i in range(bells):
+        a = (i - (bells - 1) / 2) * .55
         p = V(math.sin(a) * 2.42, .22 - math.cos(a) * 1.46, 3.62)
         lathe(s, p, (0, 0, -1), [(0, .1), (.12, .26), (.5, .33), (.72, .46), (.76, .38), (.5, .28)], GOLDL if i % 2 else COPPER, 12)
-    mask(s, (0, .02, 7.55), X(6), .9, 431, (LIND2, BLOODW)[0], 1, r=r)
+    mask(s, (0, .02, 7.55), X(6), .9, face, wood, horns, r=r)
     h.solid((0, -.35, 3.4), (3.6, .5, 6.4)); h.mark("hide:Costume", (0, 1.5, .1), 180, (3, 2.2, 7))
     return h.shapes()
+
+
+@prop
+def MaskStand():
+    return costume("MaskStand", 411, 431, LIND2, 1, GOAT, GOAT2)
+
+
+@prop
+def MaskStand2():                            # red, with four horns, in a grey coat
+    return costume("MaskStand2", 417, 436, BLOODW, 2, GOATW, GOAT, 3)
+
+
+@prop
+def MaskStand3():                            # fresh limewood on a brown one
+    return costume("MaskStand3", 418, 441, LIND, 1, dye("Thatch", (96, 72, 52), .18), GOAT2, 7)
 
 
 @prop
