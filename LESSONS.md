@@ -106,3 +106,4 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **Studio's recorder stops by itself at 30 seconds.** Record a longer film in two halves.
 - **`PathfindingService` finds nothing in Edit.** Every path is `NoPath` there, also across an empty field. Test paths in play.
 - **Several people who all wait for the same moment speak at the same moment.** Six lost people called at once when the wind dropped. One shared "next one may speak at" fixes it.
+- **`PathfindingService` needs about 3.5 studs more headroom than `AgentHeight`, and it works in steps of 4 studs.** A door 13.2 high is shut for an agent 10 high. A gate 9 wide can be shut for a radius of 2.45 and open when the house stands 2 studs further. Large roof parts turned by 45 degrees shut the whole room below them. A path to a point behind a wall may say "Success" and end outside.

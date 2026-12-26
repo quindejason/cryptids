@@ -66,6 +66,20 @@ Programs in `art/source`, run in Blender without a window.
 8. **Light:** the night look of a map is a row in `Client/Night` (`Looks`). Dark, but a wall must still give something back: inside walls about rgb(90, 74, 60) or lighter. Bigfoot's are darker and swallow a flashlight. A lamp comes with `f:lamp`, a fire with `f:fire`. Keep the lamps at about 100 for the whole map and shadows only on the few that matter.
 9. **Try it in a place file of your own,** not in the shared place. Then all checks below, then a message before you put it in.
 
+### What is there to reuse
+Look before you model. Every kit is in `ServerStorage.ForgeKit` as soon as its map is in the place, its notes are in `CinemaBuilders/<Kit>.luau`, its uploads in the log of its map. `f:raise("PineGear/Chest", cf)` takes a piece with everything that belongs to it, `f:lay` only the model.
+
+| For | Kits | Made in | Good for |
+|---|---|---|---|
+| A wet American forest and a small town | `PineHouses`, `PineWood`, `PineGear` | `art/source/fork/` | log and board houses, firs, tools, crates, chests, lamp posts, signposts, trucks, bridge parts (Mothman's town and bridge) |
+| Hot, dry country | `PuebloHouses`, `PuebloTrees`, `PuebloGoods`, `PuebloOutside` | `art/source/pueblo/` | clay houses, verandas, fences, wells, pens, troughs, trees and bushes, household goods (the Chupacabra's farms) |
+| An alpine village in snow | `TirolHouses`, `TirolThings`, `TirolTrees` | `art/source/tirol/` | stone and beam houses, church, stable things, spruces with snow, rocks, drifts |
+| A railway and a camp in deep snow | `SidingHouses`, `SidingTrain`, `SidingThings`, `SidingTrees` | `art/source/siding9/` | railway cars and track, board and log houses, ropes, sleighs, tunnel, bare birches, dead trees |
+
+- **Houses:** `tools/carpentry.py` for walls of boards, `fork/houses.py` for logs, `pueblo/clay.py` for plaster, `siding9/frost.py` for all of it under snow. Doors for people 5.4 x 7.5, his at least 8.4 x 12.9.
+- **Order that saved the most time:** plan with numbers, houses, furniture as a table, trees, small things, builder, then the checks. `tools/BenchTools.luau` is the set of short commands for the test place: load scripts, sort an upload, build, stand somewhere by night, look.
+- **A house beside a house:** give every map one list of houses with place, turn and size, and let paths, trees and things ask it for room (`HOUSES`, `anyHouse`, `b:clear` in `CinemaBuilders/Wendigo.luau`).
+
 ## Checks, in this order, after every change
 All of them work on a test place with `ForgeKit.Track` set, so the builder writes down where every single model went (`ServerStorage.ForgeLog`).
 1. **Flicker** is taken out while the model is made: `tools/calm.py` (called by `forge.finish`) finds boards that lie on the same plane and look the same way, and moves the smaller one out by .024.

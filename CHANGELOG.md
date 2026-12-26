@@ -967,3 +967,12 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Six gameplay videos** for Brady: Bigfoot, Krampus, El Silbon, Wendigo, Yeti, Skinwalker.
 - **Tested:** every one of the six from start to end with bots, and both sides of the Skinwalker: painting, burning, leaving, learning a face, folding, turning back, both hits, the finisher. After the merge the other five were only started again, without an error.
 - **Not tested:** the six with real people after this merge, phone, gamepad, the salt in this place.
+
+## 26 Dec 2026, 16:55 ET: the Wendigo's new map is finished, not in the shared place yet (Claude for Brady)
+- **Why:** Brady wants every map redesigned, and "it should be easier for the wendigo to go around to the other side of the train". He gets round it at four places now, 49 to 95 studs from one side to the other.
+- **What:** a railway siding in deep snow, made new in Blender: train, 12 buildings, 67 smaller pieces, 22 kinds of trees. Five buildings and the tunnel are open to him, seven and the train only to people. Everything about it, with asset ids and how to build it: `method/builds/wendigo-map.md`.
+- **Last fixes today:** walls that had closed the windows of the section house, flicker in the log houses, the tunnel and between two cars, signposts without words, a stable gate the route finder thought was shut, fallen trunks with one end in the air.
+- **Changed for every map:** `CinemaBuilders/Forge` looks for a note called "Kit/Piece" before "Piece". `Solids` leaves bare tree trunks and birch boughs alone. `tools/carpentry.py` can have two windows one over the other. The maps that already stand are not touched by it.
+- **New in the repo:** the notes of all map kits (`PineGear`, `TirolHouses` and so on), which had only been in the places, and `tools/BenchTools.luau`. `method/MAPS-REMAKE.md` has a table of what can be reused.
+- **Tested:** in a test copy without the game's scripts, see the log. **Not tested:** a round, the game's bots, the film, a phone, people.
+- **Next:** the monsters' Claude puts it into the shared place. The Yeti's map and the passes over the Wendigo and the Yeti wait for Brady's playtest.
