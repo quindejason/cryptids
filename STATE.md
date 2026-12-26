@@ -1,6 +1,6 @@
 # Current state
 
-**As of 2026-12-25 18:10 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
+**As of 2026-12-26 14:55 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
 
 ## Read this first
 - **The work is split (quindejason, 24 Dec 2026: "Yes, split it").** Brady's side: maps, creatures, animations, opening films, the roll, look and light. quindejason's side: rounds, objectives, hunting, abilities, bots, controls, and making it run well.
@@ -39,7 +39,7 @@
 | Vote to skip a film | **New.** 90% of the players in the round. Tried with one player. |
 | El Silbón | **New.** Body, moves, first-person view, kill, whistles. Played as the monster and as a survivor with bots. |
 | El Silbón's village | **Map new since 26 Dec.** `workspace.Maps.ElSilbon` at (10000, 0, 0), 6,328 parts, 524 studs across: a village on the flooded plain of Venezuela. He gets into Baker, Midwife, RadioShop, Chapel, School, Ranch and under the dance hall's roof, everything else is for people only. 37 hiding places, 14 things to search, 11 things to push over, seven chimes for the second objective. Old one: `ServerStorage.Backup_2026-12-26_ElSilbonMap`. |
-| Krampus's village | **Bigger since 25 Dec,** `workspace.Maps.Krampus`, about 500 x 500 studs to walk on, 4,640 parts: the village, a mine through the mountain, a pasture, a mill, a pond, a wood, a bus, 47 hiding places (nobody can get into them yet), `Door8` not in use yet. |
+| Krampus's village | **Map new since 26 Dec (version 440).** `workspace.Maps.Krampus` at (14000, 0, 0), 10,325 parts, 504 studs across: a Tyrolean village on four terraces under a mine, the night before St Nicholas 1987. He gets into Workshop, Inn, Church, the barn half of both farms, the hay barns and the mine, everything else is for people only. 56 hiding places, 21 things to search, 40 item spots, 14 things to push over, boots at 18 places, four hand bells `Bell1..4` for the second job, three start places for each side (attribute `Starts`). The three roads out are shut by snow. Old one: `ServerStorage.Backup_2026-12-26_KrampusMap`. |
 | The Loch Ness Monster and Inverdhu | **New since 25 Dec.** `ReplicatedStorage.Cryptids.LochNess`, `workspace.Maps.LochNess`, 3,629 parts: a village between loch, canal and burn, and a moor, 86 hiding places. Played as it and against it, with bots. |
 | Bigfoot and Widow Fork | **Map new since 26 Dec.** `ReplicatedStorage.Cryptids.Bigfoot`, `workspace.Maps.Bigfoot` at (18000, 0, 0), 8,190 parts, 690 studs across: 14 houses of single boards (he gets into Barn, Cookhouse, Bunkhouse2, LumberShed and OldCamp), 48 hiding places, 20 things to search, 77 item spots, 14 trees to push over, 3 log jams with winches. Its models are in `ServerStorage.ForgeKit`, its materials in `MaterialService` (`Fork...`), its ground in terrain slots 40 and up. The map before it is in `ServerStorage.Backup_2026-12-26_BigfootMap` with its builders and its ground, the first body and map in `Backup_2026-12-25_Bigfoot`. |
 | The Wendigo and the train in the snow | **New.** `ReplicatedStorage.Cryptids.Wendigo`, `workspace.Maps.Wendigo`: 524 studs across, 7,541 parts, seen and walked through in the storm at 60 frames a second. `ReplicatedStorage.Passengers`: the 12 lost people and the conductor as avatars. Played as it and against it, with bots. |
@@ -59,7 +59,7 @@
 3. Bots win Mothman, Bigfoot and Yeti once more.
 4. **Done:** two hits and El Silbón's bones. Next: real objectives for the Wendigo and Krampus, once their proposals are settled.
 
-**The maps are being remade** (since 26 Dec, Bigfoot first): a new way to build, in `method/MAPS-REMAKE.md`. All of it is saved, nothing is published. **Done: Bigfoot, the lobby, El Silbón** (`method/builds/el-silbon-map.md`; his film's camera spots were set for the old village and are being looked at by the monsters thread). **In progress: Krampus,** plan in `method/builds/krampus-map.md`, all models in `art/source/tirol/`, next the furniture in the houses, the upload and the map script. Then Wendigo, Yeti, Mothman, Chupacabra, one at a time. **No alcohol on any map** (Roblox can rate the game 18+ for it).
+**The maps are being remade** (since 26 Dec, Bigfoot first): a new way to build, in `method/MAPS-REMAKE.md`. All of it is saved, nothing is published. **Done: Bigfoot, the lobby, El Silbón** (`method/builds/el-silbon-map.md`), **Krampus** (`method/builds/krampus-map.md`, its film's camera spots still have to be looked at). Bigfoot also has a gorge with a rope bridge as his second way out (`Exit1`, `Bar1`, `ExitLamp1`) and 28 dead trees to push over, the lobby an oak wall with `BoardCaught`, `BoardJobs`, `BoardSurvived`. **In progress: Wendigo.** Then Yeti, Mothman, Chupacabra, one at a time. **No alcohol on any map** (Roblox can rate the game 18+ for it).
 
 **Brady's side:** new versions of quindejason's four, one at a time: Bigfoot is done, next Yeti, Mothman, Chupacabra.
 

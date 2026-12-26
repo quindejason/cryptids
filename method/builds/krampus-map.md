@@ -1,6 +1,6 @@
 # Krampus's village, remade
 - **Made by, and when:** bradyf81's Claude (maps), started 2026-12-26
-- **Status:** the village stands in a test copy, being walked through and checked. Not in the shared place yet. `workspace.Maps.Krampus` is still the old village, made by `archive/scripts/Krampus-first-map.luau`.
+- **Status:** in the shared place since version 440 (26 Dec 2026, 14:36 ET), not published. The old village is in `ServerStorage.Backup_2026-12-26_KrampusMap`, its builder also in `archive/scripts/Krampus-first-map.luau`.
 - **What our users said about it:** Brady, 26 Dec 2026, about all maps: "Most maps look kinda bad and are kinda broken in some places, do a map redesign and make it high ass quality". And: "Ik I give u all these ideas and direction, but u can go ahead na make executive decisions based on ur your extensive research". Earlier wishes, passed on: the woodpile's logs and its lantern cut through each other, the boots look like wood.
 - **What follows is our own design, not Brady's words.**
 
@@ -43,10 +43,12 @@ Every house has at least two ways out, one of them a window. A house with a sign
 
 | Kit | Upload |
 |---|---|
-| TirolHouses, then TirolHousesB (the bakery again) into the same kit | 80515844878044, 98509410147935 |
-| TirolThings, then TirolThingsB, then TirolThingsC (the gates) into the same kit | 126932511729602, 78688983881383, 80672046485616 |
-| TirolTrees | 118043126866067 |
+| TirolHouses | 83889893046546 |
+| TirolThings, then B, C (gates), D, E into the same kit | 126932511729602, 78688983881383, 80672046485616, 101612526435541, 126683045295688 |
+| TirolTrees (snow with holes) | 128387579572897 |
+| Snow on the boughs, three pictures (`Forge.RIME`) | 122243313863921, 118807723484392, 114497520987534 |
 | Pictures of snow (SurfTirol2) | 135858385888693 |
+| Scripts and notes, all in one | 81526906860234 |
 
 ## The edge of the map
 The three roads out (west behind the bus, east past the mill, north past the pasture) end at a mountain gate that the snow has shut, `art/source/tirol/gates.py`. They are only scenery. For one hour they were ways out with `Exit` and `Bar` parts, then Brady said that this map needs no escape, only an ending (26 Dec 2026).
@@ -61,5 +63,14 @@ The three roads out (west behind the bus, east past the mill, north past the pas
 - **Snow:** a photo with dark cracks looks like marble under a lamp. The cracks are cut out, the bumps are flatter, lamps are weaker than on dark maps. Banks and drifts along a run belong into the ground, not into models.
 - **A tunnel shows the material of the ground above it** if there are fewer than nine studs of rock between them. The mountain is 55 to 59 high for that reason.
 
-## Checked
-Pictures of all nine buildings, all props and trees in Blender. **Not checked:** everything else.
+- **A sheet of snow on a bough looks like cut paper from close up,** however well it is rounded. Now it is a card with a picture (`trees.py`, `rime.py`): the needles show through at the edge, there are holes, and the card is bent so that it is thick in the middle. Seen from above only, no shadow of its own.
+- **Weeds are not walls.** `Solids` made 483 dry stalks solid, because one could walk through them. Its list of soft names now has "Stalk". Read the list "made solid" for plants after every build.
+- **Two surfaces in one plane flicker.** `tools/flicker.py` finds them in the model files before the upload, `MapQA/MapAudit` in the place.
+- **`Lighting` in the shared place has an effect of its own** (`ColorCorrection`). Test pictures with a second one on top came out far too dark.
+
+## Checked (26 Dec 2026, in a test copy with the same scripts and models)
+- `Doors`: every way in is clear. `Walk`: normal characters reached 72 of 74 hiding places, boxes and items in and round the 20 buildings. The other two are items on a table by a window, which are taken from the table's front edge.
+- A body 2.2, 2.6 and 3 studs wide gets from all three dens to every mouth, every start place and all four bells. A person gets from all three start places to all 18 pairs of boots and all four bells. `Rooms`: he gets into no house that is only for people.
+- Of 319 places on foot, five are 62 to 67 studs away from the nearest thing to use, all others nearer.
+- Seen by day and at night.
+**Not checked:** a round with the mission, bots, the film, a phone, real people. 24 spots smaller than 1.3 square studs still share a plane.
