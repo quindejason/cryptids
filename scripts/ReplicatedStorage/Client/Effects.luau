@@ -101,7 +101,7 @@ local Blows = {
 	Yeti = { { 0.22, "BodyFall", 0.8, 1.05 }, { 1.04, "YetiSqueeze", 1, 1.1 }, { 1.5, "YetiSqueeze", 1.3, 0.9 }, { 1.52, "BoneSnap", 1.1, 0.85 }, { 2.46, "BodyFall", 1, 0.8 } }, -- a bear's hug: he squeezes twice
 	ElSilbon = { { 0.12, "Bones", 1, 0.9 }, { 0.34, "BodyFall", 1.1, 0.9 }, { 0.64, "SackOpen", 1.2, 1 }, { 1.2, "BodyFall", 0.5, 1.4 }, { 1.7, "BodyFall", 0.9, 1.15 }, { 1.74, "Bones", 1, 1.1 }, { 1.94, "SackOpen", 1, 1.2 }, { 2.62, "Bones", 0.9, 0.85 } }, -- knocked flat, the sack open, two heaves, shut, and over the shoulder
 	Wendigo = { { 0.13, "BodyFall", 0.6, 1.35 }, { 0.42, "BodyFall", 0.9, 0.95 }, { 0.72, "IceSlam", 1, 1 }, { 0.78, "IceOver", 1, 1.25 }, { 1.2, "WendigoScream", 0.9, 1 } },
-	Double = { { 0.12, "BodyFall", 0.4, 1.4 }, { 0.62, "BodyFall", 0.6, 1.1 }, { 1.36, "BoneSnap", 1, 1.1 }, { 1.5, "BoneSnap", 0.9, 0.9 }, { 1.68, "BoneSnap", 1.1, 0.8 } }, -- to their knees, and then it folds
+	Double = { { 0.12, "BodyFall", 0.4, 1.4 }, { 0.62, "BodyFall", 0.6, 1.1 } }, -- to their knees, and then it folds
 	LochNess = { { 0.12, "Snap", 1.1, 1 }, { 0.5, "BodyFall", 0.4, 1.5 }, { 0.78, "BoneSnap", 0.7, 1.1 }, { 0.96, "BoneSnap", 0.6, 1.25 }, { 1.62, "Swing", 0.6, 1.2 }, { 1.98, "Gulp", 1.3, 1 } }, -- shaken, thrown up, and swallowed whole
 	Krampus = { { 0.06, "ChainHit", 1, 1 }, { 0.3, "BodyFall", 0.5, 1.3 }, { 1.48, "Swing", 0.9, 0.9 }, { 1.88, "LogDrop", 1.2, 0.95 }, { 1.9, "BodyFall", 1, 0.85 }, { 2.12, "Bell", 1, 1.5 } }, -- a swing over the shoulder, into the basket, and one bell
 }
@@ -197,7 +197,7 @@ function On.Vault(char, kind)
 	end
 end
 
-local Whole = { Chupacabra = "ChupacabraKill", Mothman = "MothmanKill", Krampus = "KrampusKill" } -- one sound for the whole kill
+local Whole = { Chupacabra = "ChupacabraKill", Mothman = "MothmanKill", Krampus = "KrampusKill", Double = "DoubleKill" } -- one sound for the whole kill
 function On.Box(part, name, list)
 	require(script.Parent.Boxes).show(part, name, list)
 end

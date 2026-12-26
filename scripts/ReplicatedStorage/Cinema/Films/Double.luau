@@ -91,7 +91,7 @@ return function(f, Film)
 	end
 
 	------------------------------------------------ the light of the wheel: a ray to the mirror, and one from there to the road
-	local M, ROAD = on(30, 100), V3(0, 7, 232)
+	local M, ROAD = on(14, 100), V3(0, 7, 232)
 	local ARC = props.ArcLamp.Position - f.c
 	local HANG = M + V3(0, 5.2, 0)
 	local N = (((ARC - HANG) * FLAT).Unit + ((ROAD - HANG) * FLAT).Unit).Unit -- where the glass looks
@@ -259,11 +259,11 @@ return function(f, Film)
 	local function spot(right, far, y)
 		return M + side * right + N * far + V3(0, y, 0)
 	end
-	local G = on(-118, 90)
+	local G = V3(-118, 2.5, 96) -- the middle of the open grave, level with the ground
 	local fly = {
 		rail({
-			{ 0, G + V3(-2, 5.4, 10), G + V3(0.4, -1, 0), 50 },
-			{ 4.4, G + V3(-2.4, 5.2, 10.6), G + V3(1, -0.4, -1), 50 },
+			{ 0, G + V3(-1.6, 5.2, 7.6), G + V3(0.2, -2.2, -1), 50 },
+			{ 4.4, G + V3(-2, 5.3, 8.6), G + V3(0.4, -0.8, -2), 50 },
 			{ 9.5, G + V3(-4.4, 6.2, 14.6), V3(-108, 9, 60), 50 },
 			{ LONG1, G + V3(-5, 6.8, 16.4), V3(-105, 11, 54), 46, rest = true },
 		}),
@@ -327,7 +327,7 @@ return function(f, Film)
 			bed = function(t)
 				return t < OUT and 0.4 or 0
 			end,
-			cues = { { OUT - 0.5, "LightOff", 0.4 }, { OUT, "LightOff", 0.8 }, { OUT + 0.7, "BoneSnap", 0.6 }, { BACK, "LightOff", 0.6 }, { BACK + 1.5, "FloorCreak", 0.4 } },
+			cues = { { OUT - 0.5, "LightOff", 0.4 }, { OUT, "LightOff", 0.8 }, { OUT + 0.6, "DoubleTell", 1.6 }, { BACK, "LightOff", 0.6 }, { BACK + 1.5, "FloorCreak", 0.4 } },
 		},
 		{ -- 3. the light
 			long = LONG3, hand = 0.16, cam = fly[3],
@@ -349,8 +349,10 @@ return function(f, Film)
 				end, range = 60, shadow = false },
 			},
 			mist = { M + V3(-6, 4, 26), V3(40, 7, 60), 24 },
-			act = light, bed = 0.6, loops = { ForestNight = 0.2 },
-			cues = { { LAMP, "Lever", 0.8 }, { TURN, "FloorCreak", 0.35 } },
+			act = light, bed = 0.6, loops = { ForestNight = 0.2, MirrorTurn = function(t)
+				return t > TURN and t < TURN + 2.6 and 0.5 or 0
+			end },
+			cues = { { LAMP - 0.2, "ArcLamp", 0.6 }, { TURN + 2.6, "MirrorSet", 0.7 } },
 		},
 		{ -- 4. the glass
 			long = LONG4, hand = 0.12, cam = fly[4],
@@ -378,7 +380,7 @@ return function(f, Film)
 			loops = { ForestNight = function(t)
 				return 0.2 * (1 - ramp(t, COMES, COMES + 0.6))
 			end },
-			cues = { { TURNS - 1.2, "BoneSnap", 0.3 }, { TURNS + 0.05, "BoneSnap", 1.1 }, { TURNS + 0.3, "BoneSnap", 0.9 }, { LONG4 - 2.2, "BoneSnap", 1.3 } },
+			cues = { { TURNS - 1.4, "DoubleTell", 1 }, { TURNS, "DoubleUnfold", 1 }, { LONG4 - 2.1, "DoubleTell", 1.8 } },
 		},
 	}
 end

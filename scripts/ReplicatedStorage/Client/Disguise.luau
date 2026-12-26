@@ -83,19 +83,11 @@ local function shed(char)
 	Debris:AddItem(heap, LIES)
 end
 
-local function cracks(char, list, volume, range)
-	for _, k in list do
-		task.delay(k[1], function()
-			if char.Parent and char.PrimaryPart then
-				Sounds.at("BoneSnap", char.PrimaryPart, volume * k[2], range, k[3])
-			end
-		end)
-	end
-end
-
 function Disguise.folds(char) -- 1.6 seconds of it, heard from 60 studs
 	Bodies.play(char, "Fold")
-	cracks(char, { { 0.12, 0.7, 1.3 }, { 0.42, 1, 1.05 }, { 0.6, 0.8, 1.4 }, { 0.88, 1.1, 0.9 }, { 1.04, 0.8, 1.25 }, { 1.3, 1.2, 0.8 }, { 1.44, 0.9, 1.1 } }, 1, 60)
+	if char.PrimaryPart then
+		Sounds.at("DoubleFold", char.PrimaryPart, 1, 60)
+	end
 end
 
 function Disguise.unfolds(char, how)
@@ -107,8 +99,8 @@ function Disguise.unfolds(char, how)
 	if how ~= "flare" then -- a flare throws it back by itself (Motion, Stunned)
 		Bodies.play(char, "Unfold")
 	end
-	cracks(char, { { 0, 1.2, 0.85 }, { 0.14, 0.9, 1.2 }, { 0.3, 1, 1 }, { 0.5, 0.8, 1.35 } }, 1, 70)
 	if char.PrimaryPart then
+		Sounds.at("DoubleUnfold", char.PrimaryPart, 1, 70)
 		task.delay(0.5, Sounds.at, "DoubleRoar", char.PrimaryPart, 1, 230)
 		local far = (workspace.CurrentCamera.CFrame.Position - char.PrimaryPart.Position).Magnitude
 		Eyes.shake = math.max(Eyes.shake, 0.9 * math.clamp(1 - far / 45, 0, 1))
@@ -188,7 +180,7 @@ function Disguise.step() -- last of all, so that nobody else shows the body agai
 		fade(char, 1)
 		if now > crackAt then
 			crackAt = now + rng:NextNumber(7, 10)
-			Sounds.at("BoneSnap", mask.PrimaryPart, 0.55, 18, rng:NextNumber(1.35, 1.6))
+			Sounds.at("DoubleTell", mask.PrimaryPart, 1, 18, rng:NextNumber(0.95, 1.05))
 		end
 		if mask == View.face() then -- through its own eyes it sees none of itself, like everybody
 			for _, d in mask:GetDescendants() do

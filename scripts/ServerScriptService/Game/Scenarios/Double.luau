@@ -166,7 +166,7 @@ return function(kit)
 					d:Destroy()
 				end
 			end
-			kit:sound("Rustle", p, 1, 60)
+			kit:sound("SheetPull", p, 1, 60)
 			local t
 			t = kit:task(p, {
 				action = "Take it down", object = "Mirror", hold = 0.8, range = 8, why = "Your hands are full",
@@ -259,7 +259,7 @@ return function(kit)
 		local still = 0
 		local from = st.off
 		st.turn = kit:station(st.part, {
-			action = "Turn the mirror", object = st.line.title, seconds = 4, hold = 60, range = 9, sound = "HouseCreak",
+			action = "Turn the mirror", object = st.line.title, seconds = 4, hold = 60, range = 9, sound = "MirrorTurn",
 			by = function(t, dt)
 				local person = false
 				for a in t.workers do
@@ -291,7 +291,7 @@ return function(kit)
 					st.turn = nil
 					st.line.right += 1
 					right += 1
-					kit:sound("Clank", st.part, 1, 120, 1.3)
+					kit:sound("MirrorSet", st.part, 1, 120)
 					if stage == 1 then
 						kit:progress(right)
 					end
@@ -318,7 +318,7 @@ return function(kit)
 				st.rip = nil
 				clear(st)
 				a.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + 4)
-				kit:sound("Clank", st.part, 1, 260, 0.8)
+				kit:sound("MirrorFall", st.part, 1, 260)
 				kit:announce("It pulled out a mirror at the " .. st.line.title)
 				kit:item("Mirror", st.part.CFrame * CFrame.new(3.4, -3.9, 0))
 				if stage == 1 then
@@ -342,6 +342,7 @@ return function(kit)
 				kit:letGo(a, true)
 				st.task.remove()
 				st.task = nil
+				kit:sound("MirrorHang", st.part, 1, 90)
 				st.pieces = {}
 				for _, d in look do
 					local p = d[1]:Clone()
@@ -375,6 +376,9 @@ return function(kit)
 			return
 		end
 		l.lit = true
+		if #burning == 0 then
+			kit:sound("ArcLamp", start, 1, 320)
+		end
 		local folder = Instance.new("Folder")
 		folder.Name, folder.Parent = "Path" .. l.i, map
 		local points = { start.Position }

@@ -112,7 +112,7 @@ local function beam(x, z) -- how far from the nearest line of light, any of them
 end
 local PADS = { -- level ground: x, z, half sizes, height
 	{ 0, 0, 34, 32, 2.4 }, { 88, 52, 24, 24, 2.4 }, { -50, 130, 28, 20, 2.4 }, { 54, 130, 28, 20, 2.4 }, { 62, -78, 23, 11, 2.8 }, { 0, 246, 28, 8, 2.4 }, { -140, 78, 15, 12, 3.6 }, { -36, -122, 26, 14, 4 },
-	{ -160, 92, 6, 5, 3 }, { 120, 152, 6, 5, 3 }, { 76, -146, 6, 5, 5 },
+	{ -160, 92, 6, 5, 3 }, { 120, 152, 6, 5, 3 }, { 76, -146, 6, 5, 5 }, { -118, 96, 6, 8, 2.5 },
 }
 local function height(x, z)
 	local y = 2.6 + 4 * ease(-110, -230, z) + 2 * ease(150, 230, math.abs(x)) + math.noise(x / 46, z / 46, 4) * 2.6 + math.noise(x / 15, z / 15, 8) * 0.8
@@ -142,6 +142,11 @@ local function height(x, z)
 		local ford = nearest(FORD, x, z)
 		local bed = ford < 5 and WATER - 1 or WATER - 2.6
 		y += (bed - y) * ease(17, 6, c)
+	end
+	if math.abs(x + 118) < 2 and math.abs(z - 96) < 4 then -- the open grave (OpenGrave has its own walls of earth, and the earth it threw out lies round it)
+		y -= 10
+	elseif math.abs(x + 118) < 6 and math.abs(z - 96) < 8 then
+		y -= 0.7
 	end
 	return math.clamp(y, -13, 56)
 end
@@ -313,7 +318,7 @@ return function(centre, id)
 	local WARM = { rgb(255, 190, 110), rgb(255, 176, 96), rgb(214, 90, 60), rgb(255, 200, 130) }
 	b:group("Fair", function()
 		at.Wheel = stand("BigWheel", 0, 0, 90, -0.1, 36)
-		stand("MerryGoRound", 88, 52, 20, -0.1, 24)
+		at.Merry = stand("MerryGoRound", 88, 52, 20, -0.1, 24)
 		stand("SwingBoats", 62, -78, 0, -0.1, 24)
 		at.Gate = stand("TicketGate", 0, 244, 0, -0.1, 26)
 		for side = -1, 1, 2 do -- two blocks of stalls, back to back, with a gap to slip through
@@ -351,6 +356,10 @@ return function(centre, id)
 			ghost("ArcLamp", V3(n[5], n[6], n[7]), at.Wheel * CF(n[2], n[3], n[4]))
 		end
 	end
+	local organ = ghost("Organ", V3(1, 1, 1), at.Merry * CF(0, 6, 0)) -- out of tune, and only heard near the merry-go-round
+	organ:SetAttribute("Loop", "FairOrgan")
+	organ:SetAttribute("Volume", 0.5)
+	organ:SetAttribute("Range", 70)
 	local missionStands = K.put("Folder", { Name = "Stands" }, b.props)
 	for i, sets in LINES do
 		for _, set in sets do
@@ -399,7 +408,8 @@ return function(centre, id)
 			end
 		end
 		b:clear(-138, 80, 20)
-		stand("Grave", -118, 90, 190, -0.1, 4) -- the newest one. Somebody has dug it open again, from inside
+		b:clear(-118, 96, 8)
+		f:raise("OpenGrave", b:cf(-118, 2.5, 96, 180)) -- the newest one. Somebody has dug it open again, from inside
 		lantern(b:at(-114, 86), 18, 1)
 		for _, p in { { -158, 76, 90 }, { -144, 98, 0 }, { -131, 99, 4 } } do
 			f:raise("Fence", long(p[1], p[2], p[3], 6))

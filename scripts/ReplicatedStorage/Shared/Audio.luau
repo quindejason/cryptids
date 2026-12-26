@@ -320,6 +320,5 @@ people("Lost", { "Help", "HelpMe", "Here", "OverHere", "Snow", "Hello", "Hands",
 people("Crew", { "Back", "Warm", "One", "Two", "Three", "Four", "Last", "Board", "NotOurs", "Worse" }, { Conductor = 76514021752278 })
 
 -- The Skinwalker, until its own recordings are made (plan/our-four/5-the-double.md): knuckles and a breath in.
-Library.DoubleIdle, Library.DoubleRoar, Library.DoubleAttack = Library.BoneSnap, Library.BreathIn, Library.BreathIn
 
 return Library
