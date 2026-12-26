@@ -41,6 +41,10 @@ function Bots.person(name)
 	if shirt then -- they are white, and a torch burns them out
 		shirt.Color3 = Dyes[made % #Dyes + 1]
 	end
+	local pants = char:FindFirstChildOfClass("Pants")
+	if pants then
+		pants.Color3 = Dyes[(made + 2) % #Dyes + 1]
+	end
 	return char
 end
 

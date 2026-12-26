@@ -45,7 +45,7 @@ All of it in `Props`. Fronts are the part's front face (-Z).
 ## The new map, ready to build (26 Dec, stopped at Brady's wish: he plays the first five before the rest is made)
 
 Not started in Studio. Worked out so that whoever goes on only has to write `CinemaBuilders/Mothman.luau`, with MapKit and Forge like `CinemaBuilders/Bigfoot.luau`:
-- **Size:** `Half` 280, `Edge` 230, level ground at y 3, terrain slots of Bigfoot (40 to 51) and 52 for asphalt.
+- **Size:** `Half` 280, `Edge` 230, level ground at y 3, terrain slots of Bigfoot (40 to 51) and 61 for asphalt (52 to 60 belong to the Skinwalker since version 455).
 - **River** along x at z -158, 55 wide from bank to bank, water at -4. Everything is south of it, only the ways out are north. A wall nobody sees on both banks, open at the three ways.
 - **Ways** (town end z -131, far end z -186): rail bridge x -150 (9 wide), road bridge x 0 (16 wide, two towers with chains), footbridge x 150 (5 wide). Pieces of 6 studs for `Falls`. `Winch` and `BridgeBar` from PineGear for crank and barrier, a LampPost for `Lamp`.
 - **Main Street** along z 15: shops of the old builder (Hardware -122, Diner -80, Post Office -38, Gas 42, Theater 86, one more 128) on its north side; Office -186, Cabin -108, Shack -64, Cabin -24, Shack 36, Cabin 80, Cookhouse as church hall 180 on its south side (z about 52, yaw 0). These come from PineHouses with their hides, boxes and lamps.

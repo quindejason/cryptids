@@ -957,3 +957,13 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Tested in the test copy:** two real clients (copying, turning back, hits, finisher, clawing a door), one whole round of bots with it hunting. Details: `method/builds/double.md`, last section.
 - **Changed in a shared script:** `Client/Night`, no own hands while `Masked`.
 - **Untested:** touch, gamepad, ten people, two of the new sounds by ear.
+
+## 26 Dec 2026, 16:31 ET: ready for Brady's playtest, version 455, saved and not published (Claude for Brady)
+- **The Skinwalker is in the shared place** (map at x 22000, body, kits, brush and paint can). He stays out of `Config.Ready`; F2 lists him now, like every monster that isn't in the draw.
+- **His map had one door instead of eleven at first:** the notes modules of his five kits (`BareTrees`, `FairRides`, `HollowHouses`, `HollowThings`, `BluePaint`) were not in the repo. They are in `ServerStorage.CinemaBuilders` now, in the repo and in the place. A kit without its notes builds without any error and loses doors and blocks.
+- **Two faults after the merge, fixed:** `Views/Double` was missing in the place, so he was played from behind instead of through his eyes. And his long arms held the lamp while he wore a borrowed face: `Client/Night` asks `View.face()` now.
+- **Yeti:** an invisible beam over all three ways out hung 4.2 to 5.3 studs over the ground and stopped people who are 5 tall. Raised by 2.6 (`HimalKitNotes` and the map).
+- **Bots** wear muted trousers too. White ones burned out in every torch.
+- **Six gameplay videos** for Brady: Bigfoot, Krampus, El Silbon, Wendigo, Yeti, Skinwalker.
+- **Tested:** every one of the six from start to end with bots, and both sides of the Skinwalker: painting, burning, leaving, learning a face, folding, turning back, both hits, the finisher. After the merge the other five were only started again, without an error.
+- **Not tested:** the six with real people after this merge, phone, gamepad, the salt in this place.

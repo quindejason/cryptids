@@ -119,7 +119,8 @@ function B.play(seconds, pace, till)
 			end
 		elseif s.kind == "stroke" then
 			local flip = s.sides and i % 2 == 0 and -1 or 1
-			local f, g = Vector2.new(s.from.X * flip, s.from.Y), Vector2.new(s.to.X * flip, s.to.Y)
+			local up = s.sides and ({ 0.45, 0.45, -0.45, -0.45 })[(i - 1) % 4 + 1] or 0 -- as in Client/Work
+			local f, g = Vector2.new(s.from.X * flip, s.from.Y + up), Vector2.new(s.to.X * flip, s.to.Y + up)
 			local long = (g - f).Magnitude
 			local speed = (s.fast and s.fast * 2.4 or (s.limit or 6) * 0.6) * pace
 			local k = (t - 0.18) * speed / long

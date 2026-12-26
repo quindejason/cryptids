@@ -113,6 +113,11 @@ end
 local function nextRound(p)
 	local r = row(p, "MAP AND MONSTER", 1)
 	local ids = { false, table.unpack(Config.Order) }
+	for id in Config.Cryptids do -- one that is not in the draw yet can still be tried out here
+		if not table.find(Config.Order, id) and not table.find(Config.Archived, id) then
+			table.insert(ids, id)
+		end
+	end
 	for _, id in ids do
 		local info = id and Config.Cryptids[id]
 		local b = choice(r, "", 200, function()
