@@ -255,6 +255,31 @@ Config.Cryptids.Krampus = {
 	Film = 59.2,
 }
 
+-- The Skinwalker (in code: Double). All numbers are our first guess from plan/our-four/5-the-double.md. Not in Config.Ready: only the F2 menu starts it.
+Config.Cryptids.Double = {
+	Name = "Skinwalker",
+	Place = "Sallow Fork, Kentucky",
+	Year = 1962,
+	Speed = 17,
+	Winded = { After = 11, Speed = 12, Seconds = 4, Kill = 6 }, -- like Bigfoot's
+	Scale = 1,
+	Reach = 10,
+	Wide = 1.9,
+	Camera = { Back = 13, Up = 1.4 },
+	Late = 45, -- seconds until the others are told that somebody is missing
+	-- Windup: folding. Long, Few: seconds as somebody else, and with three people or fewer. Back: turning back, and Rest: seconds after that until it
+	-- can strike. Crawl: studs a second while it turns. See, Learn: from how near and how long it has to look at somebody. Copy: when in the kill it
+	-- becomes them, Free: seconds it stays them afterwards
+	Ability = { Name = "Borrowed face", Cooldown = 28, Windup = 1.6, Long = 40, Few = 30, Back = 1.2, Rest = 0.5, Crawl = 4, See = 45, Learn = 2.5, Copy = 1.85, Free = 20,
+		Tip = "Look at somebody until you know their face. Then fold together and stand up as them. As them you can't hit anybody. Press again to turn back" },
+	Sense = "You are a mirror image: your lamp is in the wrong hand. Glass and bright light show what you are.",
+	Case = "Your friends hold their lamp in the right hand. It holds yours in the left.",
+	Note = "Skinwalkers belong to Navajo stories that are not ours to tell. This one comes from an internet legend about the Appalachians, and we made it up.",
+	Win = "They followed the light out. Nobody looked back to see who was missing.",
+	Lose = "In the morning everybody was home again. Somebody had taken down the mirrors.",
+	Film = 0, -- no film yet: only the title is shown
+}
+
 -- The Loch Ness Monster. Its numbers are a first guess from plan/our-four, quindejason's to set: 14 on land, 24 in the water (Combat's
 -- first version of the ability does the rest). It is 36 studs long. Its neck reaches through doors and windows, its body doesn't.
 Config.Cryptids.LochNess = {

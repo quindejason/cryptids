@@ -36,7 +36,7 @@ local function strike()
 	Action:FireServer("Attack", low)
 	local S = id and Swings.path(id, low)
 	if not S or not View.alive() or (char:GetAttribute("AttackReadyAt") or 0) > workspace:GetServerTimeNow() or os.clock() < striking
-		or char:GetAttribute("Stunned") or char:GetAttribute("Killing") or char:GetAttribute("Counting") then
+		or char:GetAttribute("Stunned") or char:GetAttribute("Killing") or char:GetAttribute("Counting") or char:GetAttribute("Masked") or char:GetAttribute("Casting") then
 		return
 	end
 	striking = os.clock() + S.to / S.speed + 0.25
@@ -109,7 +109,8 @@ end
 function Controls.step()
 	local playing, role, phase = View.playing(), View.role(), View.phase()
 	local mine = playing and not View.menu -- the developers' menu is not open
-	Inputs.Survivor.Enabled = mine and role == "Survivor"
+	local face = View.face() ~= nil -- the Skinwalker as somebody else runs, crouches, calls and has a lamp like them
+	Inputs.Survivor.Enabled = mine and (role == "Survivor" or face)
 	Inputs.Cryptid.Enabled = mine and role == "Cryptid" and phase == "Hunt"
 	Inputs.Spectate.Enabled = View.hunting() and Eyes.watching ~= nil and not View.menu
 	local char = View.char()
@@ -136,7 +137,7 @@ function Controls.step()
 	end
 
 	-- Tell others how far up or down my flashlight points.
-	if playing and role == "Survivor" and os.clock() > aimAt then
+	if playing and (role == "Survivor" or face) and os.clock() > aimAt then
 		aimAt = os.clock() + 0.12
 		local pitch = math.asin(math.clamp(workspace.CurrentCamera.CFrame.LookVector.Y, -1, 1))
 		if math.abs(pitch - lastAim) > 0.05 then

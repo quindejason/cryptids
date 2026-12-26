@@ -17,6 +17,8 @@ local held = {} -- victim -> { cf, t, spec } for this frame
 
 local Gaits = { idle = "rbxassetid://507766388", walk = "rbxassetid://913402848", run = "rbxassetid://913376220" }
 
+local Own = { idle = "Idle", walk = "Walk", run = "Run" }
+
 local function deg(x, y, z)
 	return CFrame.Angles(math.rad(x or 0), math.rad(y or 0), math.rad(z or 0))
 end
@@ -172,7 +174,7 @@ local function rigFor(char)
 		rig.tracks = {}
 		for name, id in Gaits do
 			local a = Instance.new("Animation")
-			a.AnimationId = id
+			a.AnimationId = char:GetAttribute(Own[name]) or id -- the Skinwalker walks like the one it copies
 			local ok, track = pcall(rig.animator.LoadAnimation, rig.animator, a)
 			if ok then
 				track.Looped, track.Priority = true, Enum.AnimationPriority.Movement
@@ -187,6 +189,9 @@ end
 local function walk(char, rig)
 	local speed = (char.PrimaryPart.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude
 	local want = speed < 1 and "idle" or speed < 12.5 and "walk" or "run"
+	if char:GetAttribute("Stroll") then -- its place is moved for it: the end of a kill
+		speed, want = 8, "walk"
+	end
 	for name, track in rig.tracks do
 		if name == want and not track.IsPlaying then
 			track:Play(0.2)
@@ -206,7 +211,12 @@ local function carry(char)
 	if char:GetAttribute("Carrying") then -- on the left forearm, in front of them
 		over.LeftShoulder, over.LeftElbow, over.LeftWrist = deg(26, 0, -4), deg(64), deg(0)
 	end
-	if char:GetAttribute("LightOn") then
+	if char:GetAttribute("Mask") then -- a mirror image: the lamp is in its left hand
+		if char:GetAttribute("LightOn") then
+			local pitch = math.deg(char:GetAttribute("Pitch") or 0)
+			over.LeftShoulder, over.LeftElbow = deg(38 + pitch * 0.5, 0, -6), deg(44 + pitch * 0.4)
+		end
+	elseif char:GetAttribute("LightOn") then
 		over.RightShoulder, over.RightElbow = deg(38 + math.deg(char:GetAttribute("Pitch") or 0) * 0.5, 0, 6), deg(44 + math.deg(char:GetAttribute("Pitch") or 0) * 0.4)
 	end
 	local vault = char:GetAttribute("VaultFor")
@@ -423,6 +433,11 @@ function Bodies.step(dt)
 		if char:GetAttribute("Role") == "Survivor" then
 			stepPerson(char, dt)
 		end
+	end
+	local mask = View.mask()
+	if mask then
+		seen[mask] = true
+		stepPerson(mask, dt)
 	end
 	for _, group in { monsters, people } do
 		for char in group do

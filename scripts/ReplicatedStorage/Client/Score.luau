@@ -17,6 +17,7 @@ local rng = Random.new()
 local Beds = {
 	Lobby = { LobbyDrone = 0.3, LobbyPiano = 0.34, Wind = 0.12 },
 	Chupacabra = { PlainsNight = 0.4, Wind = 0.34, Drone = 0.2 },
+	Double = { ForestNight = 0.42, Wind = 0.3, Drone = 0.2 },
 	Mothman = { TownNight = 0.42, Wind = 0.4, Drone = 0.26 },
 	Bigfoot = { ForestNight = 0.46, Wind = 0.5, Drone = 0.2 },
 	Yeti = { Wind = 0.55, Blizzard = 0, Rumble = 0.3 },
@@ -35,6 +36,7 @@ local Far = {
 	Bigfoot = { { "Owl", 40, 100, 50, 120, 0.6 }, { "Wolf", 35, 80, 120, 180, 0.9 }, { "TreeKnocks", 40, 90, 90, 150, 1.3 }, { "BigfootHowl", 110, 220, 150, 190, 0.8 }, { "Twig", 32, 80, 28, 60, 0.6 }, { "Rustle", 36, 88, 26, 55, 0.6 } },
 	Yeti = { { "EerieWind", 18, 44, 24, 70, 1 }, { "IceCrack", 40, 92, 30, 90, 0.7 }, { "Avalanche", 60, 130, 150, 190, 0.7 }, { "YetiFar", 80, 170, 150, 190, 0.8 }, { "SlabCrack", 40, 100, 90, 160, 0.35 } },
 	ElSilbon = { { "Owl", 48, 120, 50, 110, 0.55 }, { "Rustle", 36, 88, 26, 55, 0.5 }, { "HouseCreak", 36, 84, 22, 50, 0.45 }, { "EerieWind", 52, 120, 30, 70, 0.6 } },
+	Double = { { "Owl", 60, 140, 50, 120, 0.5 }, { "HouseCreak", 36, 84, 22, 50, 0.45 }, { "EerieWind", 60, 130, 30, 70, 0.6 }, { "Rustle", 44, 100, 26, 55, 0.45 }, { "MetalGroan", 70, 160, 60, 130, 0.5 } }, -- the wheel, and whoever isn't there
 	Wendigo = { { "EerieWind", 28, 68, 24, 60, 0.8 }, { "Wolf", 60, 130, 130, 190, 0.6 }, { "HouseCreak", 40, 92, 24, 50, 0.5 }, { "IceCrack", 52, 120, 40, 90, 0.5 } }, -- nobody but the wind is out in this
 	Krampus = { { "Owl", 68, 160, 60, 120, 0.45 }, { "HouseCreak", 32, 80, 22, 50, 0.5 }, { "BellsStep", 50, 120, 90, 150, 0.8, 3 }, { "IceCrack", 60, 140, 40, 100, 0.45 }, { "EerieWind", 60, 140, 40, 80, 0.45 } }, -- somebody else in costume, far off
 	LochNess = { { "Drip", 9, 24, 14, 34, 0.5 }, { "Owl", 80, 180, 60, 120, 0.4 }, { "HouseCreak", 40, 92, 24, 50, 0.4 }, { "MetalGroan", 100, 220, 80, 150, 0.4 }, { "Splash", 34, 80, 70, 140, 0.5 } }, -- the bridge, and a fish. Perhaps
@@ -44,12 +46,13 @@ local Behind = {
 	Chupacabra = { "Rustle", "Twig" }, Mothman = { "Rustle", "Flap" },
 	Bigfoot = { "Twig", "Rustle", "Knock" }, Yeti = { "StepSnow", "IceCrack" },
 	ElSilbon = { "Rustle" }, Wendigo = { "Twig", "StepSnow", "StepSnow", "IceCrack" }, -- never its call: that always tells the truth about where it is
+	Double = { "Rustle", "Twig" },
 	Krampus = { "StepSnow", "HouseCreak", "StepSnow" }, -- never his bells
 	LochNess = { "Drip", "Rustle", "Drip", "HouseCreak" }, -- never its breath
 }
 
-local Heard = { ElSilbon = 0, Wendigo = 45, Krampus = 60, LochNess = 60, Bigfoot = 45 } -- from how far you hear it breathe. The others: 90
-local Hush = { Bigfoot = true } -- near him the crickets stop: quieter from 95 studs, silent at 55. His film says so
+local Heard = { ElSilbon = 0, Double = 45, Wendigo = 45, Krampus = 60, LochNess = 60, Bigfoot = 45 } -- from how far you hear it breathe. The others: 90
+local Hush = { Bigfoot = true, Double = true } -- near him the crickets stop: quieter from 95 studs, silent at 55. His film says so
 local place, nextAt, behindAt = nil, {}, 0
 local function far(where, eye)
 	if place ~= where then
@@ -102,7 +105,7 @@ local function danger()
 end
 
 -- A red edge or a heartbeat near the Wendigo would say "that voice is a lie" before anybody has listened.
-local Quiet = { Wendigo = true }
+local Quiet = { Wendigo = true, Double = true }
 function Score.secret()
 	return Quiet[State:GetAttribute("Cryptid")] == true and os.clock() - seenAt > 6
 end
@@ -160,6 +163,11 @@ local function tension(eye)
 		end
 		whistled = beat
 	end
+	-- The Skinwalker as somebody else: the music drops out around it, for everybody near. That warns them, and doesn't say who.
+	local masked = View.cryptid() ~= nil and View.cryptid():GetAttribute("Masked") == true
+	if masked and survivor then
+		seenAt = -99
+	end
 	local near = (every or Quiet[State:GetAttribute("Cryptid")]) and survivor and now - seenAt > 6 and 0 or math.clamp(1 - (d - 18) / 85, 0, 1)
 	crowd = survivor and math.max(math.clamp((near - 0.5) / 0.3, 0, 1), Warn.shown and 1 or 0) or 0 -- 60 studs; never for one that wants to stay unnoticed
 	Score.chase = (now - seenAt < 4 and d < 70) and 1 or 0
@@ -180,7 +188,7 @@ local function tension(eye)
 		if monster then
 			voiceAt = now + rng:NextNumber(4, 8) + (survivor and (1 - near) * 7 or 3)
 			local id = State:GetAttribute("Cryptid")
-			if monster:GetAttribute("Pose") ~= "Still" and Heard[id] ~= 0 then -- Krampus, standing like a costume, makes no sound at all
+			if monster:GetAttribute("Pose") ~= "Still" and not masked and Heard[id] ~= 0 then -- Krampus, standing like a costume, makes no sound at all
 				Sounds.at(id .. "Idle", monster.PrimaryPart, survivor and (winded and 1.5 or 1) or winded and 0.9 or 0.35, winded and 110 or Heard[id] or 90)
 			end
 		end

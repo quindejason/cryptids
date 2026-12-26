@@ -3,7 +3,7 @@
      conductor, and the Wendigo with somebody else's voice. Who has which voice is in Shared/Voices, the wheel and the words on
      screen are in Client/Calls.
        Calls.call(actor, line)          a survivor calls: one of Voices.Lines
-       Calls.say(sound, position, o)    anybody. o = { under, wrong, range, who = the name to show }
+       Calls.say(sound, position, o)    anybody. o = { under, wrong, range, who = the name to show, flat = the Skinwalker says it again }
        Calls.range()                    how far a voice carries right now
        Calls.onCall(actor, line)        filled in by a scenario that answers ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -27,7 +27,7 @@ end
 
 function Calls.say(sound, position, o)
 	o = o or {}
-	Effect:FireAllClients("Voice", sound, position, o.under or 0, o.wrong == true, o.range or Calls.range(), o.who)
+	Effect:FireAllClients("Voice", sound, position, o.under or 0, o.wrong == true, o.range or Calls.range(), o.who, o.flat)
 end
 
 function Calls.voice(actor)
@@ -47,7 +47,8 @@ function Calls.call(actor, line)
 	end
 	actor.callAt = now + AGAIN
 	local head = actor.char:FindFirstChild("Head") or actor.root
-	Calls.say(Voices.sound(Calls.voice(actor), line), head.Position, { who = actor.name })
+	actor.lastCall = Voices.sound(Calls.voice(actor), line) -- the Skinwalker can say it again (Game/Disguise)
+	Calls.say(actor.lastCall, head.Position, { who = actor.name })
 	if Calls.onCall then
 		task.spawn(Calls.onCall, actor, line)
 	end

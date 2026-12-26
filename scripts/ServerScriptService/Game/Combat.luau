@@ -77,7 +77,7 @@ end
 function Combat.look()
 	local c, now, Chase = Actors.cryptid(), os.clock(), Config.Chase
 	for _, s in Actors.survivors() do
-		if not (Combat.live and c and c.alive) or s.beingKilled or s.aboard then
+		if not (Combat.live and c and c.alive) or s.beingKilled or s.aboard or c.mask then
 			s.chaseFrom = nil
 			continue
 		end
@@ -99,7 +99,7 @@ function Combat.look()
 end
 
 local function canAct(c, now)
-	return Combat.live and c and c.alive and not c.frozen and not c.killing and not c.windup and not c.swing and now >= c.stunnedUntil
+	return Combat.live and c and c.alive and not c.frozen and not c.killing and not c.windup and not c.swing and not c.turning and now >= c.stunnedUntil
 end
 
 local function setReady(c, attribute, at)
@@ -133,6 +133,10 @@ local function startKill(c, s)
 	s.char:SetAttribute("BeingKilled", true)
 	Effect:FireAllClients("KillStart", c.char, s.char)
 	local victim = Moves[id].Victim
+	c.killAt = os.clock()
+	if Combat.finisher then -- Game/Disguise
+		task.spawn(Combat.finisher, c, s)
+	end
 	local seconds = victim.long or Config.Kill.Seconds
 	task.delay(seconds, function()
 		if c.killing ~= s then
@@ -152,8 +156,37 @@ local function startKill(c, s)
 		c.attackAt = os.clock() + Config.Kill.Cooldown
 		setReady(c, "AttackReadyAt", c.attackAt)
 		if s.alive then
-			Effect:FireAllClients("Killed", s.char, s.name)
+			local late = Config.Cryptids[id].Late
+			if late then
+				Combat.tell(c, s, late)
+			else
+				Effect:FireAllClients("Killed", s.char, s.name)
+			end
 			Actors.kill(s)
+		end
+	end)
+end
+
+-- The Skinwalker's round: the others hear of it after a while, or as soon as it drops that face. If nobody is left, there is nobody to keep it from.
+function Combat.tell(c, s, late)
+	s.late = true
+	for _, a in { c, s } do
+		if a.player then
+			Effect:FireClient(a.player, "Killed", s.char, s.name)
+		end
+	end
+	task.spawn(function()
+		local over = os.clock() + late
+		repeat
+			task.wait(0.2)
+		until os.clock() > over or c.maskOf ~= s or not Combat.live or not c.alive or #Actors.survivors() == 0
+		State:SetAttribute("Alive", #Actors.survivors())
+		if Combat.live then
+			for _, a in Actors.list do
+				if a.player and a ~= c and a ~= s then
+					Effect:FireClient(a.player, "Killed", nil, s.name)
+				end
+			end
 		end
 	end)
 end
@@ -328,7 +361,7 @@ end
 -- quiet: a pounce asks again and again, and only what it really catches counts.
 function Combat.attack(c, quiet, low)
 	local now = os.clock()
-	if not canAct(c, now) or now < c.attackAt or c.gliding then
+	if not canAct(c, now) or now < c.attackAt or c.gliding or c.mask then
 		return false
 	end
 	if not c.player then
@@ -372,7 +405,8 @@ function Combat.stun(s)
 	s.char:SetAttribute("Flares", s.flares)
 	local c = Actors.cryptid()
 	local hit = false
-	if c and c.alive and now >= c.immuneUntil then
+	local sure = c and c.killing and Moves[State:GetAttribute("Cryptid")].Victim.sure -- from here on nobody can stop it
+	if c and c.alive and now >= c.immuneUntil and not (sure and now - c.killAt > sure) then
 		local distance, dot = facing(s, c)
 		hit = distance <= Config.Stun.Range and dot > 0.35 and clearView(s, c)
 	end
@@ -383,6 +417,9 @@ function Combat.stun(s)
 	c.stunnedUntil = now + Config.Stun.Seconds
 	c.immuneUntil = c.stunnedUntil + Config.Stun.Immunity
 	c.mods = {}
+	if c.mask and Combat.unmask then
+		Combat.unmask(c, "flare")
+	end
 	s.stamina = math.min(1, s.stamina + Config.Stun.Breath)
 	local victim = c.killing
 	if victim then
@@ -548,6 +585,22 @@ function Abilities.ElSilbon(c)
 		if c.char.Parent then
 			c.char:SetAttribute("Counting", nil)
 			c.char:SetAttribute("CountFrom", nil) -- a flare in his face ends it early
+		end
+	end)
+end
+
+-- It folds together, and stands up as somebody else. Whose face, and everything after it: Game/Disguise.
+function Abilities.Double(c)
+	c.windup = true
+	local o = begins(c)
+	task.delay(Config.Cryptids.Double.Ability.Windup, function()
+		if o.stopped then
+			return
+		end
+		lands(c, o)
+		c.windup = nil
+		if Combat.fold then
+			Combat.fold(c, not (Combat.live and c.alive) or os.clock() < c.stunnedUntil)
 		end
 	end)
 end
@@ -812,6 +865,9 @@ function Combat.ability(c, value)
 		return false
 	end
 	if not canAct(c, now) or now < c.abilityAt or c.linked then -- one chain, one catch
+		return false
+	end
+	if Combat.ask and not Combat.ask(c, value) then -- Game/Disguise: it needs a face first, or it turns back
 		return false
 	end
 	local id = State:GetAttribute("Cryptid")

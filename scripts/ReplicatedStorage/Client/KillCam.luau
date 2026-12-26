@@ -85,6 +85,9 @@ local function begin(char, them)
 end
 
 local function whole(char) -- its whole body
+	if char:GetAttribute("Masked") then
+		return -- Client/Disguise
+	end
 	for _, p in char:GetDescendants() do
 		if p:IsA("BasePart") then
 			p.LocalTransparencyModifier = 0

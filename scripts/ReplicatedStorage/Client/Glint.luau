@@ -81,7 +81,7 @@ function Glint.step()
 		local me = View.char()
 		local lit = me and me:GetAttribute("Role") == "Survivor" and me:GetAttribute("Alive") and me:GetAttribute("LightOn")
 		local beast = View.cryptid()
-		if beast and beast.PrimaryPart then
+		if beast and beast.PrimaryPart and not beast:GetAttribute("Masked") then
 			Glint.set(beast, lit and beam(beast.PrimaryPart.Position + V3(0, 2, 0)) or 0)
 		end
 		for _, goat in CollectionService:GetTagged("Goat") do

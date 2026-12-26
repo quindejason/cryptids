@@ -88,7 +88,7 @@ local function setMode(new)
 	mode = new
 	local camera = workspace.CurrentCamera
 	local char = View.char()
-	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local hum = char and (View.face() or char):FindFirstChildOfClass("Humanoid") -- face: the Skinwalker looks out of the one it copies
 	if hum then
 		hum.CameraOffset = Vector3.zero
 	end
@@ -205,8 +205,9 @@ function Eyes.step(dt)
 				glow.CFrame = camera.CFrame * CFrame.new(0.8, 1, 0.5)
 				Eyes.shake = math.max(Eyes.shake, 0.6)
 			end
-		elseif alive and role == "Survivor" then
+		elseif alive and (role == "Survivor" or View.face() and not char:GetAttribute("Killing")) then
 			setMode("Survivor")
+			hum = View.face() and View.face():FindFirstChildOfClass("Humanoid") or hum
 			local speed = char.PrimaryPart and (char.PrimaryPart.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude or 0
 			local sprint = char:GetAttribute("Sprinting")
 			camera.FieldOfView = View.ease(camera.FieldOfView, sprint and 78 or 70, 6, dt)

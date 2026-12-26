@@ -451,6 +451,19 @@ function Hud.step(dt)
 	local flares = survivor and char:GetAttribute("Flares") or 0
 	local free = survivor and not caught and not char:GetAttribute("Seat") and not char:GetAttribute("Aboard") -- in the truck, or on the train
 	setTool("Call", free and require(script.Parent.Calls).on(), "Call", { ready = true })
+	local face = monster and View.face() -- the Skinwalker as somebody else
+	if face then
+		local kept = math.ceil(math.max(0, (char:GetAttribute("MaskUntil") or 0) - workspace:GetServerTimeNow()))
+		setTool("Call", not char:GetAttribute("Said"), "Say it again", { ready = true })
+		setTool("Drop", false, "", { ready = true })
+		setTool("Crouch", true, char:GetAttribute("Crouch") and "Stand up" or "Crouch", { ready = true, on = char:GetAttribute("Crouch") == true })
+		setTool("Sprint", true, "Run", { ready = (char:GetAttribute("Stamina") or 1) > 0.05, on = char:GetAttribute("Sprinting") })
+		setTool("Flashlight", true, "Light", { ready = true, on = face:GetAttribute("LightOn") == true })
+		setTool("Stun", false, "", { ready = true })
+		setTool("Attack", false, "", { ready = true })
+		setTool("Ability", true, "Turn back " .. kept, { ready = true, icon = "Krampus" })
+		setTool("Next", false, "", { ready = true })
+	else
 	setTool("Drop", free and char:GetAttribute("Carrying") ~= nil, "Drop", { ready = true })
 	setTool("Crouch", free and not char:GetAttribute("Hiding"), char and char:GetAttribute("Crouch") and "Stand up" or "Crouch", { ready = true, on = survivor and char:GetAttribute("Crouch") == true })
 	setTool("Sprint", free and not char:GetAttribute("Hiding"), "Run", { ready = survivor and (char:GetAttribute("Stamina") or 1) > 0.05, on = survivor and char:GetAttribute("Sprinting") })
@@ -460,8 +473,9 @@ function Hud.step(dt)
 	local attack, ability = hunting and cooldown(char, "AttackReadyAt") or 0, hunting and cooldown(char, "AbilityReadyAt") or 0
 	setTool("Attack", hunting, "Attack", { ready = attack == 0, wait = attack })
 	local counts = hunting and char:GetAttribute("Casting") == true -- the same key takes it back (Game/Combat)
-	setTool("Ability", hunting, counts and "Cancel" or info and info.Ability.Name or "", { ready = counts or ability == 0, wait = ability, icon = info and State:GetAttribute("Cryptid") })
+	setTool("Ability", hunting, counts and "Cancel" or info and info.Ability.Name or "", { ready = counts or ability == 0, wait = ability, icon = info and (Art.Cells[State:GetAttribute("Cryptid")] and State:GetAttribute("Cryptid") or "Person") })
 	setTool("Next", watching, "", { ready = true })
+	end
 	watch.Visible = watching
 	if watching then
 		watchName.Text = Eyes.watching:GetAttribute("Role") == "Cryptid" and (info and (info.Called or "The " .. info.Name) or "The cryptid") or Eyes.watching:GetAttribute("DisplayName")

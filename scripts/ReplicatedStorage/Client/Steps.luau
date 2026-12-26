@@ -27,6 +27,7 @@ local Weight = {
 	Yeti = { "StepDeep", 1, 130, 1, 0.16 },
 	ElSilbon = { "StepSilbon", 0.5, 22, 1, 0, soft = { Grass = "StepSilbonGrass", Wood = "StepSilbonWood" } }, -- hardly to be heard, and only from very close (Brady, 26 Dec 2026). His whistle is what they get (Client/Score)
 	Wendigo = { "StepSnow", 0.5, 60, 0.72, 0 }, -- light for its size, and slow: it is starving
+	Double = { "StepSilbon", 0.5, 50, 0.9, 0 }, -- hands and feet, light and quick
 	LochNess = { "BellySlide", 0.6, 110, 1, 0.1, swim = "Stroke" }, -- wet weight over stones, once with every heave
 	Krampus = { "StepHeavy", 0.45, 100, 1.05, 0.08, hoof = "StepHoof", bells = "BellsStep" }, -- clack, thud, clack, thud. His right foot is a hoof
 }
@@ -74,7 +75,7 @@ end
 function Bodies.onStep(char, foot, position, speed)
 	local root, weight = char.PrimaryPart, Weight[char:GetAttribute("CryptidId")]
 	local distance = (position - workspace.CurrentCamera.CFrame.Position).Magnitude
-	if quiet(char) or not weight or distance > weight[3] then
+	if quiet(char) or not weight or distance > weight[3] or char:GetAttribute("Masked") then
 		return
 	end
 	local mine = char == View.char()
@@ -117,7 +118,7 @@ function Steps.step(dt)
 		return
 	end
 	local eye = workspace.CurrentCamera.CFrame.Position
-	local list = View.actors("Survivor")
+	local list = View.people()
 	local me = View.char()
 	if me and me.PrimaryPart and not View.role() then
 		table.insert(list, me) -- in the lobby
@@ -139,7 +140,7 @@ function Steps.step(dt)
 		w.gone += speed * dt
 		if w.gone >= 2.6 + speed * 0.19 then
 			w.gone = 0
-			walked(char, root, hum, w, char == me)
+			walked(char, root, hum, w, char == me or char == View.face())
 		end
 	end
 	for char in walkers do

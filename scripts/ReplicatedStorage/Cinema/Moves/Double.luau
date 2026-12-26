@@ -88,7 +88,7 @@ local Double = {
 		{ 1.7, { Hips = { -34, 0, 0 }, Waist = { -44, 0, 0 }, Head = { -62, 0, 0 }, Shift = { 0, -0.4, 0.06 }, Knees = { 0.35, 0, 0 }, Heel = { 0, 0, 0 }, LeftStep = { 0, 0.35, 4 }, RightStep = { 0, 0.35, 4 }, LeftShoulder = { 58, 0, 12 }, LeftElbow = { 128, 0, 0 }, LeftWrist = { 34, 0, 0 }, LeftHand = { 0.8, 0.1, 0 }, RightShoulder = { 58, 0, 12 }, RightElbow = { 128, 0, 0 }, RightWrist = { 34, 0, 0 }, RightHand = { 0.8, 0.1, 0 } }, snap = true },
 		{ 2, { Hips = { -34, 0, 0 }, Waist = { -44, 0, 0 }, Head = { -62, 0, 0 }, Shift = { 0, -0.4, 0.06 }, Knees = { 0.35, 0, 0 }, Heel = { 0, 0, 0 }, LeftStep = { 0, 0.35, 4 }, RightStep = { 0, 0.35, 4 }, LeftShoulder = { 58, 0, 12 }, LeftElbow = { 128, 0, 0 }, LeftWrist = { 34, 0, 0 }, LeftHand = { 0.8, 0.1, 0 }, RightShoulder = { 58, 0, 12 }, RightElbow = { 128, 0, 0 }, RightWrist = { 34, 0, 0 }, RightHand = { 0.8, 0.1, 0 } } },
 	},
-	Victim = { near = 4.9, limp = 1.5, long = 3, ends = "gone", from = 5, fight = { 58, 24, 70 }, loose = { 4, 8, 12 },
+	Victim = { near = 4.9, limp = 1.5, long = 3, sure = 1.3, kneel = true, ends = "gone", from = 5, fight = { 58, 24, 70 }, loose = { 4, 8, 12 },
 		{ 0.26, V3(0, -1.9, -5.05), V3(0, 0.1, 1), V3(0, 1, -0.1), snap = true },
 		{ 0.7, V3(0, -2.4, -4.85), V3(0, 0.22, 1), V3(0, 1, -0.22) },
 		{ 1.25, V3(0, -2.4, -4.85), V3(0, 0.24, 1), V3(0, 1, -0.24) },

@@ -44,6 +44,7 @@ local Looks = {
 	Yeti = { snow = 0.5, torch = 0.55, diffuse = 0.3, specular = 0.5, eyes = 0.3, clock = 0.4, moon = 2.8, ambient = rgb(17, 21, 31), outdoor = rgb(60, 73, 104), density = 0.3, haze = 2.4, fog = rgb(116, 136, 176), cover = 0.55, cloud = rgb(70, 78, 98), saturation = -0.34, tint = rgb(234, 242, 255), contrast = 0.15, exposure = 0.38 },
 	ElSilbon = { rain = 1, diffuse = 0.25, specular = 0.8, lat = 8, clock = 1.2, moon = 3, ambient = rgb(17, 19, 24), outdoor = rgb(66, 74, 88), density = 0.42, haze = 5, fog = rgb(78, 84, 86), cover = 0.62, cloud = rgb(90, 98, 112), saturation = -0.15, tint = rgb(255, 246, 232), contrast = 0.14, exposure = 0.85, eyes = 0.25 },
 	Wendigo = { storm = 1, torch = 0.6, diffuse = 0.3, specular = 0.5, clock = 0.9, moon = 2.4, ambient = rgb(28, 32, 42), outdoor = rgb(86, 96, 116), density = 0.66, haze = 10, fog = rgb(168, 178, 196), decay = rgb(110, 118, 134), cover = 0.95, cloud = rgb(84, 94, 114), saturation = -0.4, tint = rgb(236, 242, 255), contrast = 0.14, exposure = 0.6, eyes = 0.25 },
+	Double = { mist = 1, torch = 0.8, inside = 6, diffuse = 0.3, specular = 0.4, eyes = 0.3, clock = 1.2, moon = 2, ambient = rgb(18, 21, 28), outdoor = rgb(62, 72, 90), density = 0.47, haze = 5, fog = rgb(72, 80, 96), cover = 0.66, cloud = rgb(92, 102, 124), saturation = -0.22, tint = rgb(240, 244, 255), contrast = 0.12, exposure = 1.1 },
 	LochNess = { mist = 1, still = true, torch = 0.8, diffuse = 0.3, specular = 0.9, clock = 1.1, moon = 2.2, ambient = rgb(16, 20, 23), outdoor = rgb(50, 60, 68), density = 0.56, haze = 4, fog = rgb(120, 134, 138), cover = 0.8, cloud = rgb(80, 92, 100), saturation = -0.36, tint = rgb(238, 246, 248), contrast = 0.16, exposure = 0.32, eyes = 0.25 },
 	Krampus = { snow = 0.35, still = true, torch = 0.45, diffuse = 0.3, specular = 0.6, clock = 23.4, moon = 1.7, ambient = rgb(15, 18, 27), outdoor = rgb(40, 48, 72), density = 0.36, haze = 3.4, fog = rgb(46, 54, 78), cover = 0.72, cloud = rgb(52, 58, 76), saturation = -0.3, tint = rgb(238, 243, 255), contrast = 0.16, exposure = 0.14, eyes = 0.3 },
 }
@@ -312,10 +313,11 @@ function Night.step(dt)
 	end
 
 	local seen = {}
-	local mine = View.char()
+	local mine = View.face() or View.char()
 	local holding = nil -- nil: not in first person; true or false: light on or off
-	local firstPerson = View.playing() and role == "Survivor"
-	for _, char in View.actors("Survivor") do
+	local firstPerson = View.playing() and (role == "Survivor" or View.face() ~= nil)
+	for _, char in View.people() do
+		local side = char:GetAttribute("Mask") and -1 or 1 -- the Skinwalker holds it in the left
 		local head = char:FindFirstChild("Head")
 		if not head then
 			continue
@@ -335,17 +337,17 @@ function Night.step(dt)
 		local goal
 		if char == mine and firstPerson then
 			-- Held out in front, but pulled back so the lens never sinks into a wall.
-			wallCheck.FilterDescendantsInstances = { char, held }
+			wallCheck.FilterDescendantsInstances = { View.char(), held }
 			local eye = camera.CFrame
 			local wall = workspace:Raycast(eye.Position, eye.LookVector * 3.2, wallCheck)
 			local reach = math.clamp((wall and wall.Distance or 3.2) - 0.7, 0, 1.75)
 			t.reach = View.ease(t.reach or reach, reach, 14, dt)
-			goal = eye * CFrame.new(0.82, -0.66, -t.reach) * CFrame.Angles(0.02, 0.03, 0)
+			goal = eye * CFrame.new(0.82 * side, -0.66, -t.reach) * CFrame.Angles(0.02, 0.03 * side, 0)
 			holding = on
 		else
 			local flat = char.PrimaryPart.CFrame.Rotation
-			local hand = char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm")
-			goal = CFrame.new(hand and (hand.CFrame * CFrame.new(0, hand.Name == "RightHand" and -0.15 or -0.9, 0)).Position or head.Position - Vector3.new(0, 1, 0)) * flat * CFrame.Angles(char:GetAttribute("Pitch") or 0, 0, 0)
+			local hand = side < 0 and char:FindFirstChild("LeftHand") or char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm")
+			goal = CFrame.new(hand and (hand.CFrame * CFrame.new(0, (hand.Name == "RightHand" or side < 0) and -0.15 or -0.9, 0)).Position or head.Position - Vector3.new(0, 1, 0)) * flat * CFrame.Angles(char:GetAttribute("Pitch") or 0, 0, 0)
 		end
 		-- The beam trails a little behind the hand.
 		local old = t.cf or goal
@@ -361,7 +363,7 @@ function Night.step(dt)
 			-- The light itself comes from beside your eyes, never from the lens: in a doorway or next to a cupboard the lens was
 			-- inside the wood, and then the whole room stayed dark (Brady, 26 Dec).
 			local eye = camera.CFrame
-			local out = eye:VectorToWorldSpace(Vector3.new(0.3, -0.25, -0.4))
+			local out = eye:VectorToWorldSpace(Vector3.new(0.3 * side, -0.25, -0.4))
 			t.part.CFrame = t.cf.Rotation + eye.Position + (workspace:Raycast(eye.Position, out * 1.5, wallCheck) and Vector3.zero or out)
 		else
 			for _, piece in t.list do

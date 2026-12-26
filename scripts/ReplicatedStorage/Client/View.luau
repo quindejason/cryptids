@@ -83,6 +83,24 @@ function View.cryptid()
 	return View.actors("Cryptid")[1]
 end
 
+-- The Skinwalker as somebody else (Game/Disguise): the copy it wears, or nil.
+function View.mask()
+	local c = View.cryptid()
+	local m = c and c:GetAttribute("Masked") and c:FindFirstChild("Mask")
+	return m and m.PrimaryPart and m or nil
+end
+-- And if that is me: the body that everybody takes me for.
+function View.face()
+	local c = View.player.Character
+	return c and c:GetAttribute("Masked") and View.mask() or nil
+end
+-- Everybody who looks like a person.
+function View.people()
+	local list = View.actors("Survivor")
+	table.insert(list, View.mask())
+	return list
+end
+
 function View.touch()
 	return UserInputService.PreferredInput == Enum.PreferredInput.Touch
 end

@@ -1,0 +1,146 @@
+--[[ What everybody sees and hears of the Skinwalker's borrowed face. The copy itself is made by Game/Disguise and stands inside the
+     monster's character as "Mask"; View.mask() finds it, and Bodies, Night and Steps treat it as one more person, only mirrored: its
+     lamp is in the left hand. Here: its own body goes out of sight, folding and unfolding, and the small signs that give it away.
+       breath       it is cold, everybody's breath smokes. Not the copy's
+       knuckles     one dry crack every seven to ten seconds, heard from 18 studs
+     The signs work for everybody in the round, so nothing on the screen ever says who it is. ]]
+local Debris = game:GetService("Debris")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local View = require(script.Parent.View)
+local Bodies = require(script.Parent.Bodies)
+local Eyes = require(script.Parent.Eyes)
+local Sounds = require(script.Parent.Sounds)
+
+local Disguise = {}
+local rng = Random.new()
+local gone, crackAt = nil, 0
+
+local function fade(char, much)
+	for _, d in char:GetChildren() do
+		if d:IsA("BasePart") then
+			d.LocalTransparencyModifier = much
+		end
+	end
+end
+
+-- A handful of black hair that falls where it changes: it covers the moment one body becomes the other.
+local function hair(char, many)
+	local root = char.PrimaryPart
+	if not root then
+		return
+	end
+	local at = View.make("Part", { Name = "HairFall", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = Vector3.new(2.2, 4, 2.2), CFrame = root.CFrame * CFrame.new(0, -0.8, 0) }, nil)
+	local e = View.make("ParticleEmitter", {
+		Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(9, 8, 9)), LightInfluence = 1, Rate = 0, Lifetime = NumberRange.new(0.35, 0.8), Drag = 3,
+		Speed = NumberRange.new(1, 5), SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, -9, 0), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-60, 60),
+		Size = NumberSequence.new(1.5, 0.7), Squash = NumberSequence.new(1.4), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(0.5, 0.35), NumberSequenceKeypoint.new(1, 1) }),
+	}, at)
+	at.Parent = workspace
+	e:Emit(many)
+	Debris:AddItem(at, 1.2)
+end
+
+local function cracks(char, list, volume, range)
+	for _, k in list do
+		task.delay(k[1], function()
+			if char.Parent and char.PrimaryPart then
+				Sounds.at("BoneSnap", char.PrimaryPart, volume * k[2], range, k[3])
+			end
+		end)
+	end
+end
+
+function Disguise.folds(char) -- 1.6 seconds of it, heard from 60 studs
+	Bodies.play(char, "Fold")
+	cracks(char, { { 0.12, 0.7, 1.3 }, { 0.42, 1, 1.05 }, { 0.6, 0.8, 1.4 }, { 0.88, 1.1, 0.9 }, { 1.04, 0.8, 1.25 }, { 1.3, 1.2, 0.8 }, { 1.44, 0.9, 1.1 } }, 1, 60)
+end
+
+function Disguise.unfolds(char, how)
+	if gone == char then
+		gone = nil
+	end
+	fade(char, 0)
+	hair(char, 34)
+	if how ~= "flare" then -- a flare throws it back by itself (Motion, Stunned)
+		Bodies.play(char, "Unfold")
+	end
+	cracks(char, { { 0, 1.2, 0.85 }, { 0.14, 0.9, 1.2 }, { 0.3, 1, 1 }, { 0.5, 0.8, 1.35 } }, 1, 70)
+	if char.PrimaryPart then
+		task.delay(0.5, Sounds.at, "DoubleRoar", char.PrimaryPart, 1, 230)
+		local far = (workspace.CurrentCamera.CFrame.Position - char.PrimaryPart.Position).Magnitude
+		Eyes.shake = math.max(Eyes.shake, 0.9 * math.clamp(1 - far / 45, 0, 1))
+	end
+end
+
+-- Breath in the cold.
+local puffs = {}
+local function breathe(now)
+	local seen = {}
+	for _, char in View.actors("Survivor") do
+		local head = char:FindFirstChild("Head")
+		if not head or char:GetAttribute("Alive") ~= true or char == View.char() then
+			continue
+		end
+		seen[char] = true
+		local p = puffs[char]
+		if not p or p.e.Parent == nil then
+			local at = View.make("Attachment", { Name = "Breath", Position = Vector3.new(0, -0.25, -0.62) }, head)
+			p = { nextAt = now + rng:NextNumber(0, 2.5), e = View.make("ParticleEmitter", {
+				Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(196, 204, 214)), LightInfluence = 1, Rate = 0, Lifetime = NumberRange.new(0.7, 1.2), Drag = 2.5,
+				Speed = NumberRange.new(1.6, 2.6), SpreadAngle = Vector2.new(9, 9), EmissionDirection = Enum.NormalId.Front, Acceleration = Vector3.new(0, 0.5, 0), Rotation = NumberRange.new(0, 360),
+				Size = NumberSequence.new(0.18, 0.95), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.72), NumberSequenceKeypoint.new(0.3, 0.8), NumberSequenceKeypoint.new(1, 1) }),
+			}, at) }
+			puffs[char] = p
+		end
+		if now > p.nextAt then
+			local fast = char:GetAttribute("Sprinting") == true
+			p.nextAt = now + (fast and rng:NextNumber(0.7, 1) or rng:NextNumber(2.2, 3))
+			p.e:Emit(fast and 5 or 7)
+		end
+	end
+	for char, p in puffs do
+		if not seen[char] then
+			if p.e.Parent then
+				p.e.Parent:Destroy()
+			end
+			puffs[char] = nil
+		end
+	end
+end
+
+function Disguise.step() -- last of all, so that nobody else shows the body again
+	local char, now = View.cryptid(), os.clock()
+	if not (char and char:GetAttribute("CryptidId") == "Double") then
+		gone = nil
+		if next(puffs) then
+			breathe(now)
+		end
+		return
+	end
+	breathe(now)
+	local mask = View.mask()
+	if mask then
+		if gone ~= char then
+			gone, crackAt = char, now + rng:NextNumber(7, 10)
+			Bodies.stop(char)
+			hair(char, 26)
+		end
+		fade(char, 1)
+		if now > crackAt then
+			crackAt = now + rng:NextNumber(7, 10)
+			Sounds.at("BoneSnap", mask.PrimaryPart, 0.55, 18, rng:NextNumber(1.35, 1.6))
+		end
+		if mask == View.face() then -- through its own eyes it sees none of itself, like everybody
+			for _, d in mask:GetDescendants() do
+				if d:IsA("BasePart") or d:IsA("Decal") then
+					d.LocalTransparencyModifier = View.State:GetAttribute("Phase") == "Hunt" and not char:GetAttribute("Killing") and 1 or 0
+				end
+			end
+		end
+	elseif gone then
+		gone = nil
+		fade(char, 0)
+	end
+end
+
+return Disguise

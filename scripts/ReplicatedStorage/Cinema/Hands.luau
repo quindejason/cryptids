@@ -557,6 +557,10 @@ function Hands.start(View, Bodies)
 			stop()
 			return
 		end
+		if char:GetAttribute("Masked") then -- the Skinwalker as somebody else: Client/Eyes and Client/Night show what a person sees
+			stop()
+			return
+		end
 		if char:GetAttribute("Killing") and not workspace.CurrentCamera:GetAttribute("TestEye") then -- seen from outside: Client/KillCam
 			stop()
 			return

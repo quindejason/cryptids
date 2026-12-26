@@ -162,7 +162,9 @@ function Actors.kill(actor)
 		actor.hum.Health = 0
 	end
 	if actor.role == "Survivor" then
-		State:SetAttribute("Alive", #Actors.survivors())
+		if not actor.late then -- the Skinwalker: nobody is told yet (Combat, tell)
+			State:SetAttribute("Alive", #Actors.survivors())
+		end
 		task.spawn(goLimp, actor.char)
 	end
 	if Actors.onDeath then
@@ -217,7 +219,7 @@ local above = RaycastParams.new()
 above.FilterType, above.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
 local DOWN = 1.16 -- studs their hips come down. The pose in Client/Bodies bends the legs by just as much
 function Actors.crouch(a, want)
-	if want == (a.crouch == true) or a.role ~= "Survivor" then
+	if want == (a.crouch == true) or a.role ~= "Survivor" and not a.mask then
 		return true
 	end
 	if not want then
@@ -279,8 +281,11 @@ function Actors.step(dt)
 		end
 		local held = a.frozen or a.beingKilled or a.killing or a.windup or now < a.stunnedUntil
 		local speed
-		if a.role == "Survivor" then
+		if a.role == "Survivor" or a.mask then -- mask: the Skinwalker as somebody else (Game/Disguise)
 			speed = survivorSpeed(a, dt, now)
+			if a.mask then
+				setAttr(a.char, "Winded", false)
+			end
 		else
 			local info = Config.Cryptids[State:GetAttribute("Cryptid")]
 			speed = info.Swim and Actors.inWater(a) and info.Swim or info.Speed
@@ -322,6 +327,13 @@ function Actors.step(dt)
 		if now < a.slowUntil then
 			speed *= 0.55
 		end
+		if a.turning then -- the Skinwalker unfolds
+			if now < a.turning then
+				speed = Config.Cryptids.Double.Ability.Crawl
+			else
+				a.turning = nil
+			end
+		end
 		speed *= a.pace or 1 -- on Krampus's chain, both of them
 		if held then
 			speed = 0
@@ -329,7 +341,7 @@ function Actors.step(dt)
 		if math.abs(a.hum.WalkSpeed - speed) > 0.05 then
 			a.hum.WalkSpeed = speed
 		end
-		local jump = (held or a.pace) and 0 or (a.role == "Survivor" and (a.crouch and 0 or 5) or 7)
+		local jump = (held or a.pace or a.turning) and 0 or ((a.role == "Survivor" or a.mask) and (a.crouch and 0 or 5) or 7)
 		if a.hum.JumpHeight ~= jump then
 			a.hum.JumpHeight = jump
 		end

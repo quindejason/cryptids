@@ -13,6 +13,7 @@ local Calls = require(script.Parent.Calls)
 local Senses = require(script.Parent.Senses)
 local Lens = require(script.Parent.Lens)
 local Chain = require(script.Parent.Chain)
+local Disguise = require(script.Parent.Disguise)
 
 local On = {}
 
@@ -55,12 +56,12 @@ end
 
 -- Somebody calls out there in the storm. name: Voices.sound(who, line). under: how deep in snow, 0 to 1.
 -- wrong: the Wendigo says it. who: the name on the screen.
-function On.Voice(name, position, under, wrong, range, who)
+function On.Voice(name, position, under, wrong, range, who, flat)
 	if wrong and View.role() == "Cryptid" then -- it always hears what it said itself, however far it threw the voice
 		range = math.max(range, (workspace.CurrentCamera.CFrame.Position - position).Magnitude * 1.3)
 	end
 	Calls.hear(name, position, wrong, range, who)
-	Sounds.voice(name, position, { under = under, wrong = wrong, range = range, volume = 1.5 })
+	Sounds.voice(name, position, { under = under, wrong = wrong, range = range, volume = 1.5, flat = flat })
 end
 
 -- The body is somewhere else now: black for a moment (getting on the train).
@@ -100,6 +101,7 @@ local Blows = {
 	Yeti = { { 0.22, "BodyFall", 0.8, 1.05 }, { 1.04, "YetiSqueeze", 1, 1.1 }, { 1.5, "YetiSqueeze", 1.3, 0.9 }, { 1.52, "BoneSnap", 1.1, 0.85 }, { 2.46, "BodyFall", 1, 0.8 } }, -- a bear's hug: he squeezes twice
 	ElSilbon = { { 0.28, "BodyFall", 0.5, 1.4 }, { 1.86, "BoneSnap", 1.2, 0.85 } }, -- and one more bone in the sack
 	Wendigo = { { 0.13, "BodyFall", 0.6, 1.35 }, { 0.42, "BodyFall", 0.9, 0.95 }, { 0.72, "IceSlam", 1, 1 }, { 0.78, "IceOver", 1, 1.25 }, { 1.2, "WendigoScream", 0.9, 1 } },
+	Double = { { 0.12, "BodyFall", 0.4, 1.4 }, { 0.62, "BodyFall", 0.6, 1.1 }, { 1.36, "BoneSnap", 1, 1.1 }, { 1.5, "BoneSnap", 0.9, 0.9 }, { 1.68, "BoneSnap", 1.1, 0.8 } }, -- to their knees, and then it folds
 	LochNess = { { 0.12, "Snap", 1.1, 1 }, { 0.5, "BodyFall", 0.4, 1.5 }, { 0.78, "BoneSnap", 0.7, 1.1 }, { 0.96, "BoneSnap", 0.6, 1.25 }, { 1.62, "Swing", 0.6, 1.2 }, { 1.98, "Gulp", 1.3, 1 } }, -- shaken, thrown up, and swallowed whole
 	Krampus = { { 0.06, "ChainHit", 1, 1 }, { 0.3, "BodyFall", 0.5, 1.3 }, { 1.48, "Swing", 0.9, 0.9 }, { 1.88, "LogDrop", 1.2, 0.95 }, { 1.9, "BodyFall", 1, 0.85 }, { 2.12, "Bell", 1, 1.5 } }, -- a swing over the shoulder, into the basket, and one bell
 }
@@ -245,8 +247,18 @@ function On.KillStart(monster, victim)
 	end
 end
 
+-- The Skinwalker turns back into itself, or stands up as the one it has caught.
+function On.Unmask(monster, how)
+	if rootOf(monster) then
+		Disguise.unfolds(monster, how)
+	end
+end
+function On.Copied(monster, victim)
+	Sounds.at("BreathIn", rootOf(monster), 0.8, 40, 0.8)
+end
+
 function On.Killed(victim, name)
-	if rootOf(victim) then
+	if rootOf(victim) and voice("") ~= "Double" then -- that one leaves quietly
 		local at = rootOf(victim).Position
 		task.delay(0.35, Sounds.at, "BodyFall", at, 0.8, 90)
 		task.delay(0.8, function()
@@ -388,6 +400,10 @@ function On.Ability(monster, id)
 		return
 	end
 	cast[monster] = nil
+	if id == "Double" then
+		Disguise.folds(monster)
+		return
+	end
 	if not Move[id] then -- El Silbon only walks faster, and nobody hears it
 		return
 	end
