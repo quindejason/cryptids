@@ -123,7 +123,7 @@ Config.Cryptids = {
 		Case = "A drought, and something is draining the herd.",
 		Win = "The sun came up over the ranch. The village lived.",
 		Lose = "By morning, the well was dry and the ranch was silent.",
-		Film = 0, -- no film yet: only the title is shown
+		Film = 67, -- rough version
 	},
 	Mothman = {
 		Name = "Mothman",
@@ -140,7 +140,7 @@ Config.Cryptids = {
 		Case = "The bridge is going to fall, and nobody will listen.",
 		Win = "The bridge fell at midnight. There was no one on it.",
 		Lose = "The bridge fell at midnight.",
-		Film = 0, -- no film yet: only the title is shown
+		Film = 67, -- rough version
 	},
 	Bigfoot = {
 		Name = "Bigfoot",
@@ -277,7 +277,7 @@ Config.Cryptids.Double = {
 	Note = "Skinwalkers belong to Navajo stories that are not ours to tell. This one comes from an internet legend about the Appalachians, and we made it up.",
 	Win = "They followed the light out. Nobody looked back to see who was missing.",
 	Lose = "In the morning everybody was home again. Somebody had taken down the mirrors.",
-	Film = 0, -- no film yet: only the title is shown
+	Film = 67, -- rough version
 }
 
 -- The Loch Ness Monster. Its numbers are a first guess from plan/our-four, quindejason's to set: 14 on land, 24 in the water (Combat's
