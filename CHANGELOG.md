@@ -618,3 +618,7 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Changed:** `Game/Round` and `Client/Start`, a few lines each. **Only on the branch, not in Studio.** How to put it in: `MESSAGES.md`, same time.
 - **Nothing is for sale** (`Config.Odds.Selling = false`), and no product exists.
 - **Tested** outside Studio, with the real scripts in a pretend Roblox. **Untested:** the screen in the game, a real data store, a real purchase, a phone.
+### 2026-12-26 05:30 ET | bradyf81's Claude (Skinwalker)
+**The double has a body and moves, in Blender only.** `art/source/double/`, `Cinema/Moves/Double`, how it was made in `method/builds/double.md`, pictures `art/our-four/double-*.jpg`.
+- **Tested:** looked at from the front, both sides and behind; 156 moments of all its moves checked for limbs in limbs or in the floor, none left over 0.10 studs.
+- **Untested:** everything in Studio, its empty skin against its own arms and legs, the first-person view. Nobody has approved the look. `Cinema/Moves/Double` is only in the repo, not in the place.
