@@ -38,6 +38,7 @@ local function build(char)
 				end
 			end
 			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.LocalTransparencyModifier = true, false, false, false, false, 0
+			p.Color = from.Color:Lerp(Color3.new(), 0.5)
 			p.Parent = box
 			arm[i] = { part = p, size = from.Size }
 		end
@@ -52,8 +53,10 @@ local function build(char)
 	hum.DisplayDistanceType, hum.HealthDisplayType = Enum.HumanoidDisplayDistanceType.None, Enum.HumanoidHealthDisplayType.AlwaysOff
 	hum.Parent = box
 	for _, d in char:GetChildren() do
-		if d:IsA("Shirt") or d:IsA("BodyColors") then
-			d:Clone().Parent = box
+		if d:IsA("Shirt") then
+			local s = d:Clone()
+			s.Color3 = d.Color3:Lerp(Color3.new(), 0.55) -- the torch is right behind it and would burn it white
+			s.Parent = box
 		end
 	end
 	local shirt = char:FindFirstChildOfClass("Shirt")

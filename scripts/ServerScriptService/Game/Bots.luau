@@ -21,6 +21,8 @@ local Builds = {
 	{ Torso = 86499666, RightArm = 86499698, LeftArm = 86499716, LeftLeg = 86499753, RightLeg = 86499793, Face = 86487766, HairAccessory = "62724852", Shirt = 398634295, Pants = 382538503 },
 }
 
+local Dyes = { rgb(118, 96, 74), rgb(84, 98, 84), rgb(126, 62, 54), rgb(76, 90, 112), rgb(122, 112, 88) }
+
 -- Somebody to be.
 local made = 0
 function Bots.person(name)
@@ -35,6 +37,10 @@ function Bots.person(name)
 	end
 	local char = Players:CreateHumanoidModelFromDescriptionAsync(d, Enum.HumanoidRigType.R15)
 	char.Name = name
+	local shirt = char:FindFirstChildOfClass("Shirt")
+	if shirt then -- they are white, and a torch burns them out
+		shirt.Color3 = Dyes[made % #Dyes + 1]
+	end
 	return char
 end
 
