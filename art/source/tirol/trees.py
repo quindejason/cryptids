@@ -120,34 +120,50 @@ def SpruceChild():                           # 6.5 high
 
 
 def far(name, seed, tall, wide, rows):
-    """For the slopes behind the border: skirts of dark green under skirts of snow, under 500 triangles."""
+    """For the slopes behind the border: stars of drooping boughs, dark green, each with a tongue of snow on its back. Under 900 triangles."""
     r = R(seed)
     w, g = shp(name), shp(name, "Dark")
     w.long = g.long = 40
     for i in range(rows):
-        t = i / rows
-        z, k = tall * (.05 + .95 * t), wide * (1 - t) ** .9 + .5
-        high = tall / rows * 1.75
-        n = 11
-        A = [2 * math.pi * (j + r.uniform(-.2, .2)) / n for j in range(n)]
-        q = [r.uniform(.75, 1.12) for _ in A]
-        loft(g, [[V(math.cos(a) * k * e, math.sin(a) * k * e, z - (e - .8) * k * .5) for a, e in zip(A, q)], [V(math.cos(a) * k * .12, math.sin(a) * k * .12, z + high) for a in A]], FARG, (False, False))
-        loft(w, [[V(math.cos(a) * k * e * .84, math.sin(a) * k * e * .84, z - (e - .8) * k * .5 + high * .30) for a, e in zip(A, [x * r.uniform(.80, 1.06) for x in q])], [V(math.cos(a) * k * .11, math.sin(a) * k * .11, z + high + .12) for a in A]], SNOW, (False, False))
+        t = (i / rows) ** .92
+        z, k = tall * (.04 + .96 * t), wide * (1 - t) ** .86 + .4
+        high = tall / rows * 1.9
+        n = 9 if t < .7 else 6
+        turn = r.uniform(0, 6)
+        tips = [(turn + 2 * math.pi * (j + r.uniform(-.22, .22)) / n, r.uniform(.72, 1.14)) for j in range(n)]
+        out, mid, top = [], [], []
+        for j, (a, e) in enumerate(tips):
+            b, e2 = tips[(j + 1) % n]
+            b += 2 * math.pi if b < a else 0
+            for ang, x, low in ((a, e, .52 * e), ((a + b) / 2, .56 * min(e, e2), .10)):
+                c, q = math.cos(ang), math.sin(ang)
+                out.append(V(c * k * x, q * k * x, z - low * k * .5)); mid.append(V(c * k * x * .55, q * k * x * .55, z + high * .30 - low * k * .13)); top.append(V(c * k * .07, q * k * .07, z + high))
+        loft(g, [out, mid, top], FARG, (False, False))
+        for a, e in tips:                                    # snow lies on the boughs, not between them. Some have shaken it off
+            if r.random() < .34:
+                continue
+            c, q = V(math.cos(a), math.sin(a), 0), V(-math.sin(a), math.cos(a), 0)
+            wide_ = k * r.uniform(.12, .21) + .10
+            P = lambda x, zz, side=0: c * k * e * x + q * side + V(0, 0, z + zz)
+            tip, half, root = -.52 * e * k * .5, high * .30 - .52 * e * k * .13, high * .86
+            g_ = [[P(.93, tip + .10, m * wide_ * .35) for m in (-1, 0, 1)], [P(.56, half + .16 + (.22 if m == 0 else -.05), m * wide_) for m in (-1, 0, 1)], [P(.16, root + .1, m * wide_ * .5) for m in (-1, 0, 1)]]
+            loft(w, g_, FARS, (False, False), False)
     NOTES.setdefault(name, [])
     return [w, g]
 
 
+FARS = dye("Snow", (176, 186, 206), .06)
 FARG = dye("Moss", (58, 72, 66), .16)
 
 
 @prop
 def FarSpruce1():
-    return far("FarSpruce1", 31, 44, 9, 8)
+    return far("FarSpruce1", 31, 44, 9.4, 11)
 
 
 @prop
 def FarSpruce2():
-    return far("FarSpruce2", 33, 36, 6.4, 8)
+    return far("FarSpruce2", 33, 36, 6.8, 10)
 
 
 # ------------------------------------------------------------------ larches: they lose their needles

@@ -568,7 +568,7 @@ function F:raise(name, cf, o)
 				self:lay(what, at, 1, { into = p })
 			else
 				local grow = SCALE[extra]
-				self:raise(what, at, { s = grow, tag = extra ~= "" and extra or nil, lit = o.lit, tint = nil })
+				self:raise(what, at, { s = grow, tag = extra ~= "" and extra or nil, lit = o.lit, tint = nil, empty = extra == "empty" or nil })
 			end
 		else
 			marks[kind] = marks[kind] or {}

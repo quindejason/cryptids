@@ -187,7 +187,13 @@ local function pond(x, z)
 	return math.sqrt((x - POND[1]) ^ 2 + (z - POND[2]) ^ 2) + math.noise(x / 15, z / 15, 7) * 8 - POND[3]
 end
 local function ridge(x, z) -- 0 to 1: the mountain over the mine. It rises right behind the three mouths
-	return ease(-205, -211, z) * ease(-36.5, -30, x) * ease(146.5, 140, x)
+	if z > -190 or x < -48 or x > 158 then
+		return 0
+	end
+	-- its foot is as uneven as a mountain's, and only straight beside the mouths: rock comes forward between them
+	local front = -205 + math.clamp(4 + 9 * math.noise(x / 19, 3.3) + 3 * math.noise(x / 7, 8.8), 0, 9) * ease(9, 22, math.abs(x - SOUTH[1])) * ease(-28, -16, x) * ease(138, 126, x)
+	local side = math.clamp(1.6 + 5 * math.noise(z / 15, 5.1), 0, 3.5) * ease(9, 18, math.abs(z - WEST[2]))
+	return ease(front, front - 6, z) * ease(-36.5 - side, -30 - side, x) * ease(146.5 + side, 140 + side, x)
 end
 
 ---------------------------------------------------------------- the ground
@@ -227,7 +233,8 @@ local function height(x, z)
 	end
 	local up = ridge(x, z)
 	if up > 0 then
-		y += (55 + math.noise(x / 22, z / 22, 9) * 4 - y) * up
+		local deep = math.min(-206 - z, x + 32, 142 - x) -- it goes on rising behind the first wall
+		y += (math.clamp(49 + 9 * ease(3, 34, deep) + math.noise(x / 17, z / 17, 9) * 9, 48.5, 58) - y) * up
 	end
 	for _, q in STAIRS do -- the ground stays under the steps
 		local dx, dz = math.abs(x - q[1]), z - q[2]
@@ -585,10 +592,10 @@ return function(centre, id)
 		-- in the square, along the lanes, and beside doors: what the young men of the village will wear tonight. Each looks at whoever comes by. One of them has feet
 		for i, p in {
 			{ -10, 84, 200 }, { -16, 90, 215 }, { 26, 82, 160 }, { 32, 88, 140 }, { -12, 116, -30 }, { 28, 120, 30 }, { 52, 60, 180 }, { -38, 76, 200 }, { -38, 28, -80 }, { 52, 24, 90 }, { 52, -48, 150 }, { -30, -64, 180 }, { 24, -62, 190 },
-			{ 78, -34, 60 }, { 88, -114, 170 }, { 46, -113, 200 }, { -78, -102, 180 }, { 105, 26, 90 }, { 104, 70, 120 }, { 36, 116, 40, true }, { -36, -64.6, 176, true }, { 100, -113.4, 175, true }, { 105, 33, 90, true }, { -85, -102, 180, true }, { -112, 146, 200, true },
+			{ 78, -34, 60 }, { 88, -114, 170 }, { 46, -113, 200 }, { -78, -102, 180 }, { 105, 26, 90 }, { 104, 70, 120 }, { 36, 116, 40, true }, { -36, -64.6, 176, true }, { 105, 33, 90, true }, { -112, 146, 200, true },
 		} do
 			b:clear(p[1], p[2], 3)
-			f:raise("MaskStand" .. ({ "", "3", "2" })[i % 3 + 1], b:at(p[1], p[2], p[3], -0.1), { empty = not p[4], name = "Costume" .. i % 3 + 1 }) -- behind six of them there is room for somebody
+			f:raise("MaskStand" .. ({ "", "3", "2" })[i % 3 + 1], b:at(p[1], p[2], p[3], -0.1), { empty = not p[4], name = "Costume" .. i % 3 + 1 }) -- behind four of them there is room for somebody
 		end
 	end)
 
@@ -814,6 +821,10 @@ return function(centre, id)
 			standing(cf * CF(2, 0, -long * 0.62), 15, 1)
 		end
 		f:raise("MineCart", arms[1][1] * CF(1.4, 0.1, 12)) -- outside, under the sky
+		for _, p in { { -16, -197, 172, 1.1 }, { 22, -199, 186, 0.9 }, { 82, -198, 176, 1.15 }, { 118, -199, 190, 1 }, { -40, -246, 100, 1 }, { 151, -247, 262, 1 } } do -- the rock comes through the snow
+			f:raise("CliffSnow", b:at(p[1], p[2], p[3], -2.5), { s = p[4] })
+			b:clear(p[1], p[2], 16)
+		end
 	end)
 	b:clear(WEST[1] - 6, WEST[2], 18)
 	b:clear(EAST[1] + 10, EAST[2] + 2, 22)
@@ -1076,11 +1087,21 @@ return function(centre, id)
 		wood(30, "SpruceChild", 0.7, 1.2, function(x, z)
 			return far(x, z) > 90
 		end)
+		for i = 1, 84 do -- the last row you can reach, so that nobody stands before a painted wood
+			local a = i / 84 * math.pi * 2
+			local k = b:r(243, 256) / math.max(math.abs(math.cos(a)), math.abs(math.sin(a)))
+			local x, z = math.cos(a) * k, math.sin(a) * k
+			local name = ({ "Spruce1", "Spruce4", "Spruce2", "Spruce3" })[i % 4 + 1]
+			if far(x, z) < 258 and b:free(x, z, 3) and grows(name, 0.9)(x, z) then
+				breathe(20)
+				tree(name, x, z, b:r(0.85, 1.15), { room = 5 })
+			end
+		end
 	end)
 	b:group("FarWood", function() -- the dark wall of forest outside: nobody gets there
-		for i = 1, 190 do
-			local a = i / 190 * math.pi * 2
-			local k = (258 + i % 3 * 16 + b:r(0, 10)) / math.max(math.abs(math.cos(a)), math.abs(math.sin(a)))
+		for i = 1, 210 do
+			local a = i / 210 * math.pi * 2
+			local k = (265 + i % 3 * 14 + b:r(0, 10)) / math.max(math.abs(math.cos(a)), math.abs(math.sin(a)))
 			local x, z = math.clamp(math.cos(a) * k, -306, 306), math.clamp(math.sin(a) * k, -306, 306)
 			if K.toLine(x, z, -190, 158, -330, 158) > 11 and stream(x, z) > 8 then
 				breathe()

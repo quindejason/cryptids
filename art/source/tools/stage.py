@@ -405,6 +405,16 @@ def stage(root, out, files):
                 t.links.new(pic.outputs[1], b.inputs["Alpha"]); b.inputs["Base Color"].default_value = (0, 0, 0, 1); [t.links.remove(k) for k in list(b.inputs["Base Color"].links)]
         return skins[kind]
 
+    def leaves(f):                                           # cards with a picture that has holes
+        sheet = "alpine" if f.startswith("TirolThings") else "timber"
+        if "Leaf" + sheet not in skins:
+            m = skins["Leaf" + sheet] = bpy.data.materials.new("Leaf" + sheet); m.use_nodes = True; t = m.node_tree
+            b = next(n for n in t.nodes if n.type == "BSDF_PRINCIPLED"); info = t.nodes.new("ShaderNodeObjectInfo"); mul = t.nodes.new("ShaderNodeMix"); mul.data_type, mul.blend_type = "RGBA", "MULTIPLY"; mul.inputs[0].default_value = 1
+            pic = t.nodes.new("ShaderNodeTexImage"); pic.image = bpy.data.images.load(os.path.join(out, sheet + "_leaf_color.png")); ins = [q for q in mul.inputs if q.type == "RGBA"]
+            t.links.new(pic.outputs[0], ins[0]); t.links.new(info.outputs["Color"], ins[1]); t.links.new(next(o for o in mul.outputs if o.type == "RGBA"), b.inputs["Base Color"]); b.inputs["Roughness"].default_value = .8
+            cut = t.nodes.new("ShaderNodeMath"); cut.operation = "GREATER_THAN"; cut.inputs[1].default_value = .4; t.links.new(pic.outputs[1], cut.inputs[0]); t.links.new(cut.outputs[0], b.inputs["Alpha"])
+        return skins["Leaf" + sheet]
+
     def basic(kind):
         if kind == "Ball":
             bpy.ops.mesh.primitive_uv_sphere_add(segments=16, ring_count=8, radius=.5)
@@ -435,7 +445,10 @@ def stage(root, out, files):
             kind = n.split("_")[1].rstrip("abcdefghijklmnopqrstuvwxyz") if False else re.match(r"(?:Foot)?([A-Za-z]+)\d?", n.split("_")[1]).group(1)
             neon = str(p.Material).endswith("Neon"); bare = not p.MaterialVariant and not neon
             me = meshes[n]
-            if bare:
+            if n.endswith("_Leaf") and os.path.exists(os.path.join(out, ("alpine" if f.startswith("TirolThings") else "timber") + "_leaf_color.png")):
+                if not me.materials:
+                    me.materials.append(leaves(f))
+            elif bare:
                 me = dress.setdefault(n, me.copy()); me.materials.clear(); me.materials.append(plain("Glass" if p.Transparency > .3 else "Smooth"))
             elif not me.materials:
                 k = "Glow" if neon else kind

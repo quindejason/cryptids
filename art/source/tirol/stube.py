@@ -58,6 +58,53 @@ def bun(s, x, y, r=.2, strip=None):
     lathe(s, (x, y, 0), (0, 0, 1), [(0, r * .6), (.08, r), (.24, r * 1.1), (.36, r * .7)], strip or BLUEP2, 10)
 
 
+CRUST, CRUST2, CRUMB = dye("Plaster", (150, 92, 50), .16), dye("Plaster", (112, 66, 38), .16), dye("Plaster", (206, 176, 128), .06)
+
+
+def round_loaf(s, p, k, strip=CRUST):
+    """A big round loaf with a cross cut into it, floury on top."""
+    x, y, z = p
+    lathe(s, p, (0, 0, 1), [(0, k * .72), (.07, k * .92), (.2, k), (.36, k * .93), (.5, k * .7), (.58, k * .4), (.6, .02)], strip, 14)
+    for a in (35, 125):
+        s.box((k * .72, .07, .05), (x, y, z + .565), CRUMB, Z(a))
+
+
+def long_loaf(s, p, long, m=None, strip=CRUST):
+    """A long one with slanting cuts. p = the middle of its underside, it lies along y."""
+    m = np.eye(3) if m is None else m
+    cushion(s, V(*p) + V(0, 0, .25), (.29, long / 2, .25), strip, .8, 8, 14, m)
+    for i in range(4):
+        s.box((.25, .07, .05), V(*p) + m @ V(0, (i - 1.5) * long * .17, .478), CRUMB, m @ Z(32))
+
+
+@prop
+def BreadShelf():
+    """A shelf of loaves, 7.4 wide, 2 deep, 8 high. Baked for tomorrow, and not all of it is there any more."""
+    h = Alm("BreadShelf", 431); s, r = h.s, h.r
+    for x in (-3.6, 3.6):
+        s.box((.24, 1.8, 8), (x, 0, 4), PINE, grain=2)
+    for i in range(7):
+        h.plank((-3.46 + i * .99, .9, .1), (0, 0, 1), (1, 0, 0), (0, -1, 0), 7.8, .97, .1, PINE2, back=True)
+    s.box((7.7, 2.1, .2), (0, 0, 8.1), PINE, grain=0)
+    for i in range(5):
+        z = .6 + i * 1.75
+        s.box((6.92, 1.62, .16), (0, -.05, z), PINE, grain=0); s.box((6.92, .08, .34), (0, -.88, z + .03), PINE2, grain=0)
+        x = -3.2
+        while x < 2.7 and i < 4:
+            q = r.random()
+            if q < .42:
+                k = r.uniform(.5, .62)
+                round_loaf(s, (x + k, -.1 + r.uniform(-.06, .06), z + .08), k, CRUST if r.random() < .6 else CRUST2)
+                x += 2 * k + .1
+            elif q < .86:
+                long_loaf(s, (x + .32, -.08, z + .08), r.uniform(1.3, 1.45), Z(r.uniform(-4, 4)), CRUST if r.random() < .7 else CRUST2)
+                x += .72
+            else:
+                x += .9
+    h.solid((0, 0, 4), (7.4, 2, 8))
+    return h.shapes()
+
+
 # ------------------------------------------------------------------ to hide in and to search
 @prop
 def PaintWardrobe():
