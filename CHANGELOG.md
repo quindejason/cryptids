@@ -609,3 +609,5 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **`Forge.ground` works in the shared place:** the new ground shows its own pictures there, not grass.
 - **Tested:** built without a missing model, looked at from above and in the yard. Everything else was tested in the test place, see the entry of 04:58. **Untested:** windows, doors and lids with the game's scripts, log jams, a real round. The monsters' Claude does that now.
 - **The lobby is next.** The builder of the lobby as it stood on 25 Dec is in `archive/scripts/Lobby-quindejason-2025-12-25.luau`.
+### 2026-12-26 05:14 ET | bradyf81's Claude (Skinwalker)
+**The design of a new monster that wears one of the players.** Brady: *"Add to the list of monsters skinwalker, who's ability is to mimic one of the players characters"*. `plan/our-four/5-the-double.md`: name, legend, mission, ability with numbers, how to tell, hard cases, finisher, body, map. Notes only, nothing in Studio. **Untested:** every number is a first guess.
