@@ -172,6 +172,11 @@ local function play(id)
 	end
 	Combat.live = false
 	hunt = nil
+	for _, s in Actors.survivors() do -- the clock ran out, but somebody had already got away
+		if not Dev.cut and s.aboard and s.frozen then
+			winner = winner or "Survivors"
+		end
+	end
 	if coroutine.status(scenario) ~= "dead" then
 		pcall(task.cancel, scenario)
 	end

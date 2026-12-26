@@ -267,7 +267,7 @@ function K:piece(name, cf, s, o)
 		local skin = c:FindFirstChildOfClass("SurfaceAppearance")
 		if skin and o.tint then
 			skin.Color = o.tint
-		elseif o.tint and not skin then -- a piece of one colour
+		elseif o.tint and not skin and p.Name ~= "Snow" then -- a piece of one colour
 			c.Color, c.Material = o.tint, o.material or c.Material
 		end
 		c.Parent = self.into

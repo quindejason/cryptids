@@ -143,7 +143,9 @@ function Eyes.step(dt)
 	local phase, role, alive = View.phase(), View.role(), View.alive()
 	local camera, char = workspace.CurrentCamera, View.char()
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	if alive or not role then
+	if View.out() then -- they have got away, and watch the others
+		alive, deadAt = false, deadAt or os.clock()
+	elseif alive or not role then
 		deadAt = nil
 	elseif not deadAt then
 		deadAt = os.clock()
@@ -192,7 +194,7 @@ function Eyes.step(dt)
 			setMode("Watch")
 			local list = View.actors("Survivor")
 			for i = #list, 1, -1 do
-				if not list[i]:GetAttribute("Alive") then
+				if not list[i]:GetAttribute("Alive") or list[i]:GetAttribute("Out") then
 					table.remove(list, i)
 				end
 			end

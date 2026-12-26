@@ -273,6 +273,7 @@ local Items = {
 	Radiator = { piece = "ForkTruckRadiator", s = 0.72 },
 	["Spark plugs"] = { piece = "ForkSparkPlugs", s = 1.05 },
 	Present = { piece = { "Parcel1", "Parcel2", "Parcel3" }, s = 0.92 },
+	Dynamite = { piece = "HimDynamite", s = 1 },
 	Headlight = { piece = "ForkHeadLamp", s = 1, lie = CFrame.Angles(math.pi / 2, 0, 0) },
 	Bone = { -- the one in El Silbon's film, along X, with the rings that say which note it is
 		{ S.Cylinder, Vector3.new(1.5, 0.19, 0.19), CFrame.new(), rgb(150, 132, 98), M.Slate },
@@ -296,7 +297,7 @@ local Noises = {
 	["Windmill part"] = { "GateSqueal", "Clank" }, Fuse = { "Pickup", "FuseFit" }, ["Fuel can"] = { "Pickup", "Pour" }, ["Oil can"] = { "Pickup", "Pour" },
 	Firewood = { "Pickup", "LogDrop" }, ["Signal part"] = { "Pickup", "Clank" }, Flare = { "Pickup", "Pickup" },
 	Bone = { "Pickup", "Bones" }, Battery = { "Pickup", "Clank" }, Wheel = { "LogDrop", "Ratchet" }, ["Gas can"] = { "Pickup", "Pour" }, ["Fan belt"] = { "Pickup", "Ratchet" },
-	Present = { "Pickup", "LogDrop" }, Radiator = { "Clank", "Clank" }, ["Spark plugs"] = { "Pickup", "Ratchet" }, Headlight = { "Pickup", "FuseFit" },
+	Dynamite = { "DynamiteBox", "DynamiteSet" }, Present = { "Pickup", "LogDrop" }, Radiator = { "Clank", "Clank" }, ["Spark plugs"] = { "Pickup", "Ratchet" }, Headlight = { "Pickup", "FuseFit" },
 }
 
 local function itemModel(name, anchored)

@@ -44,7 +44,7 @@ return function(model, pieces, skins)
 		p.CastShadow = not Quiet[piece]
 		p:SetAttribute("At", V3(v[1], v[2], v[3]))
 		local skin = p:FindFirstChildOfClass("SurfaceAppearance")
-		if skin and skins and kind ~= "Plain" then
+		if skin and skins and skins[kind] then
 			skin:Destroy()
 			skin = kit[skins[kind]][kind]:FindFirstChildOfClass("SurfaceAppearance"):Clone()
 			skin.Parent = p

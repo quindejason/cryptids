@@ -55,7 +55,13 @@ function View.hunting()
 end
 
 function View.playing()
-	return View.hunting() and View.alive()
+	return View.hunting() and View.alive() and not View.out()
+end
+
+-- Got away already, while the others are still in there (Scenarios/Yeti).
+function View.out()
+	local c = View.player.Character
+	return c ~= nil and c:GetAttribute("Out") == true
 end
 
 function View.map()

@@ -241,8 +241,16 @@ function Abilities.Bigfoot(c)
 	end)
 end
 
-function Abilities.Yeti(_c)
-	State:SetAttribute("WhiteoutUntil", workspace:GetServerTimeNow() + 9)
+-- He breathes in for almost a second first: whoever hears it can still look where they are going. A flare in his face stops it.
+function Abilities.Yeti(c)
+	c.windup = true
+	task.delay(0.95, function()
+		if Combat.live and c.alive and os.clock() >= c.stunnedUntil then
+			State:SetAttribute("WhiteoutUntil", workspace:GetServerTimeNow() + 9)
+		end
+		task.wait(0.7)
+		c.windup = nil
+	end)
 end
 
 -- A first version, quindejason's to change. The whistle has nothing to do with it: that is on its own beat in Client/Score.

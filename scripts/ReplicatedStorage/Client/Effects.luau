@@ -77,7 +77,7 @@ local Blows = {
 	Chupacabra = { { 0.29, "BodyFall", 0.9, 1.1 }, { 0.83, "Flesh", 1, 1.05 }, { 1.31, "Flesh", 0.8, 1.2 }, { 1.54, "Flesh", 0.8, 0.95 }, { 1.8, "Bones", 0.9, 1.1 } },
 	Mothman = { { 0.33, "Flap", 1.2, 0.6 }, { 0.8, "Flap", 0.9, 0.5 }, { 1.78, "Bones", 1.2, 0.95 }, { 1.84, "Flesh", 0.8, 0.8 } },
 	Bigfoot = { { 0.2, "BodyFall", 0.6, 1.3 }, { 2.1, "GroundSlam", 1.3, 1 }, { 2.11, "Bones", 1.2, 0.9 }, { 2.14, "BodyFall", 1.2, 0.72 } }, -- lifted up to his face, roared at, and slammed down
-	Yeti = { { 0.27, "BodyFall", 0.6, 1.2 }, { 1.78, "Flesh", 1.2, 0.8 }, { 1.8, "Bones", 1, 0.9 } },
+	Yeti = { { 0.22, "BodyFall", 0.8, 1.05 }, { 1.04, "YetiSqueeze", 1, 1.1 }, { 1.5, "YetiSqueeze", 1.3, 0.9 }, { 1.52, "Bones", 1.1, 0.85 }, { 2.46, "BodyFall", 1, 0.8 } }, -- a bear's hug: he squeezes twice
 	ElSilbon = { { 0.28, "BodyFall", 0.5, 1.4 }, { 1.86, "Bones", 1.2, 0.85 } }, -- and one more bone in the sack
 	Wendigo = { { 0.13, "BodyFall", 0.6, 1.35 }, { 0.42, "BodyFall", 0.9, 0.95 }, { 0.72, "IceSlam", 1.5, 1 }, { 0.78, "IceOver", 1, 1.25 }, { 1.2, "WendigoScream", 1.6, 1 } },
 	LochNess = { { 0.12, "Snap", 1.1, 1 }, { 0.5, "BodyFall", 0.4, 1.5 }, { 0.78, "Bones", 0.7, 1.1 }, { 0.96, "Bones", 0.6, 1.25 }, { 1.62, "Flap", 0.6, 1.2 }, { 1.98, "Gulp", 1.3, 1 } }, -- shaken, thrown up, and swallowed whole
@@ -165,6 +165,9 @@ function On.KillStart(monster, victim)
 			task.delay(0.94, Sounds.hit, "BigfootRoar", 1.7, { at = rootOf(monster), range = 240, lead = 0.3 })
 			task.delay(1, shakeFrom, rootOf(monster).Position, 60, 0.9)
 			task.delay(2.08, slamDown, monster, victim)
+		elseif voice("") == "Yeti" then -- he smells you first. The roar comes with the second squeeze
+			task.delay(0.5, Sounds.at, "YetiSniff", rootOf(monster), 1.2, 70)
+			task.delay(1.42, Sounds.hit, "YetiRoar", 1.5, { at = rootOf(monster), range = 240, lead = 0.3 })
 		else
 			Sounds.at(voice("Roar"), rootOf(monster), 0.8, 150)
 		end
@@ -285,7 +288,7 @@ function On.Slam(position)
 	end
 end
 
-local Move = { Chupacabra = "Pounce", Mothman = "Glide", Bigfoot = "Slam", Yeti = "Roar", Wendigo = "Call", Krampus = "Chain", LochNess = "Hiss" }
+local Move = { Chupacabra = "Pounce", Mothman = "Glide", Bigfoot = "Slam", Yeti = "Whiteout", Wendigo = "Call", Krampus = "Chain", LochNess = "Hiss" }
 
 -- Krampus throws his chain. It flies out, finds somebody or doesn't, and comes back link by link.
 local Link = nil
@@ -381,13 +384,19 @@ function On.Ability(monster, id)
 		Sounds.at("ChainWhirl", rootOf(monster), 1.2, 120)
 		return
 	end
+	if id == "Yeti" then -- a long breath, then the roar, and everything goes white (Game/Combat)
+		Sounds.at("YetiWhiteout", rootOf(monster), 1.5, 320)
+		task.delay(0.95, function()
+			if rootOf(monster) then
+				shakeFrom(rootOf(monster).Position, 120, 1)
+			end
+			if View.role() == "Survivor" then
+				Hud.announce("Whiteout")
+			end
+		end)
+		return
+	end
 	Sounds.at(id .. "Roar", rootOf(monster), 1.2, 230)
-	if id == "Yeti" then
-		Sounds.play("EerieHowl", 0.5)
-	end
-	if id == "Yeti" and View.role() == "Survivor" then
-		Hud.announce("Whiteout")
-	end
 end
 
 function On.Bell(rope)
@@ -415,6 +424,74 @@ function On.Ping(position, text)
 	Sounds.at("Flesh", p, 1, 120, 0.7)
 	Sounds.play("LowHit", 0.45, 0.9)
 	Debris:AddItem(p, 6)
+end
+
+-- One of the Yeti's rock slides goes up: a row of flashes along it, stones and snow thrown out over the slope, and a cloud that hangs there.
+function On.Blast(i)
+	local map = View.map()
+	local slide = map and map.Props:FindFirstChild("Slide" .. i)
+	local exit = map and map.Props:FindFirstChild("Exit" .. i)
+	if not slide or not exit then
+		return
+	end
+	local front = exit.CFrame * CFrame.new(0, -4, -16) -- -Z points out over the slope
+	local far = (workspace.CurrentCamera.CFrame.Position - front.Position).Magnitude
+	Sounds.at("BlastChain", front.Position, 1.8, 1400)
+	if far > 260 then
+		Sounds.play("Boom", 0.35, 0.6)
+	end
+	local lamp = ghostPart({ Size = Vector3.one, Transparency = 1, CFrame = front })
+	local light = View.make("PointLight", { Color = Color3.fromRGB(255, 196, 120), Range = 60, Brightness = 0, Shadows = true }, lamp)
+	local function cloud(props, at, size, count, life)
+		local p = ghostPart({ Size = size, Transparency = 1, CFrame = at })
+		local e = View.make("ParticleEmitter", { LightInfluence = 1, Rate = 0, EmissionDirection = Enum.NormalId.Front, Rotation = NumberRange.new(0, 360) }, p)
+		for k, v in props do
+			e[k] = v
+		end
+		e:Emit(count)
+		Debris:AddItem(p, life)
+	end
+	local fade = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(0.5, 0.62), NumberSequenceKeypoint.new(1, 1) })
+	for k, when in { 0.1, 0.55, 1.05, 1.5, 1.95 } do
+		task.delay(when, function()
+			local big = k == 3 -- this one brings it down
+			local at = front * CFrame.new((k % 2 * 2 - 1) * (big and 0 or 6), big and 4 or 1, big and 0 or -6 - 3 * k)
+			lamp.CFrame = at * CFrame.new(0, 3, -4)
+			light.Brightness = big and 26 or 14
+			TweenService:Create(light, TweenInfo.new(big and 0.7 or 0.32, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Brightness = 0 }):Play()
+			shakeFrom(at.Position, big and 700 or 320, big and 2.4 or 1.2)
+			-- fire for an instant, then smoke, stones and snow
+			cloud({ Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(255, 214, 140), Color3.fromRGB(170, 60, 20)), LightInfluence = 0, LightEmission = 0.8, Lifetime = NumberRange.new(0.12, 0.3), Speed = NumberRange.new(14, 40),
+				SpreadAngle = Vector2.new(70, 70), Size = NumberSequence.new(3, big and 11 or 6), Transparency = fade }, at, Vector3.new(4, 4, 1), big and 26 or 12, 1)
+			cloud({ Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(122, 122, 128), Color3.fromRGB(196, 204, 216)), Lifetime = NumberRange.new(2.4, big and 7 or 4), Speed = NumberRange.new(10, big and 54 or 30), Drag = 1.7,
+				SpreadAngle = Vector2.new(42, 34), Size = NumberSequence.new(4, big and 24 or 13), RotSpeed = NumberRange.new(-24, 24), Acceleration = Vector3.new(0, 1.2, 0), Transparency = fade }, at, Vector3.new(big and 16 or 5, 8, 2), big and 80 or 26, 8)
+			cloud({ Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(Color3.fromRGB(226, 234, 244)), Lifetime = NumberRange.new(1, 2.4), Speed = NumberRange.new(24, 70), Drag = 0.6, SpreadAngle = Vector2.new(60, 50),
+				Size = NumberSequence.new(0.5, 0.1), Acceleration = Vector3.new(0, -42, 0) }, at, Vector3.new(8, 4, 2), big and 120 or 40, 3)
+			local stones = {}
+			for n = 1, big and 26 or 8 do
+				local s = math.random() ^ 2 * (big and 3 or 1.6) + 0.5
+				local p = ghostPart({ Size = Vector3.new(s, s * (0.6 + math.random() * 0.5), s * (0.7 + math.random() * 0.6)), CFrame = at * CFrame.new(math.random(-6, 6), math.random(-2, 6), 0) * CFrame.Angles(math.random() * 6, math.random() * 6, 0), Color = Color3.fromRGB(74, 74, 80), Material = Enum.Material.Slate })
+				stones[n] = { p = p, cf = p.CFrame, v = at:VectorToWorldSpace(Vector3.new((math.random() - 0.5) * 44, 14 + math.random() * 34, -20 - math.random() * 46)), spin = Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * 14 }
+			end
+			local start = os.clock()
+			local floor = at.Position.Y - 6
+			while os.clock() - start < 2.6 do
+				local t = os.clock() - start
+				for _, d in stones do
+					local to = d.cf.Position + d.v * t + Vector3.new(0, -48 * t * t, 0)
+					if to.Y > floor then
+						d.p.CFrame = CFrame.new(to) * d.cf.Rotation * CFrame.Angles(d.spin.X * t, d.spin.Y * t, 0)
+					end
+				end
+				task.wait()
+			end
+			for _, d in stones do
+				d.p:Destroy()
+			end
+		end)
+	end
+	Debris:AddItem(lamp, 4)
+	task.delay(1.4, Sounds.at, "RockFall", front.Position, 1.4, 420, 0.75)
 end
 
 function On.BridgeFalls()

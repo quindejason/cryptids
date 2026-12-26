@@ -122,18 +122,19 @@ Config.Cryptids = {
 	},
 	Yeti = {
 		Name = "Yeti",
-		Place = "Climbing camp, Himalayas",
+		Place = "Survey camp, Himalayas",
 		Year = 1951,
 		Speed = 17,
-		Scale = 1.1,
+		Scale = 1,
 		Reach = 9.6,
-		Wide = 3.8,
+		Wide = 2.4,
 		Camera = { Back = 15.5, Up = 2 },
-		Ability = { Name = "Whiteout", Cooldown = 32, Tip = "Blind the climbers with a wall of snow" },
-		Sense = "You can follow fresh footprints in the snow.",
-		Case = "A blizzard is burying the camp, and the fires are dying.",
-		Win = "The plane saw the light. They never flew that pass again.",
-		Lose = "The tents were found cut open from the inside.",
+		Ability = { Name = "Whiteout", Cooldown = 32, Tip = "Breathe in, roar, and blind the climbers with a wall of snow" },
+		Winded = { After = 9, Speed = 13, Seconds = 4, Near = 60, Kill = 8 }, -- like Bigfoot's
+		Sense = "You can follow fresh footprints in the snow. A long chase leaves you out of breath.",
+		Case = "The slides shut every road out. Blast one open.",
+		Win = "They blew the tunnel and didn't look back.",
+		Lose = "The road out is still shut.",
 		Film = 0, -- no film yet: only the title is shown
 	},
 }

@@ -76,6 +76,22 @@ local Specs = {
 	},
 }
 
+Specs.Yeti = { -- a bear that has stood up: his head is far in front of his shoulders. art/source/yeti
+	tall = 4.6,
+	grow = 1.22, -- 11.3 studs, bent as he is
+	root = V3(2, 2, 1),
+	mark = { "Jaw", V3(0, 3.112, -1.715) },
+	joints = {
+		Root = V3(0, 0, 0.10), Waist = V3(0, 0.85, 0.22), Neck = V3(0, 3.25, -1.25),
+		LeftHip = V3(-0.92, -0.25, 0.58), LeftKnee = V3(-1.27, -2.08, 0.26), LeftAnkle = V3(-1.40, -3.653, 0.74),
+		LeftShoulder = V3(-1.58, 3.02, -0.50), LeftElbow = V3(-2.22, 0.74, -0.26), LeftWrist = V3(-2.36, -0.86, -0.90),
+	},
+	on = { Trunk = "UpperTorso", Mane = "Head", LeftArmFur = "LeftUpperArm", RightArmFur = "RightUpperArm", LeftLegFur = "LeftUpperLeg", RightLegFur = "RightUpperLeg" },
+	soft = { Trunk = true, Mane = true, LeftArmFur = true, RightArmFur = true, LeftLegFur = true, RightLegFur = true },
+	hull = { V3(2.2, 6.2, 2.2), V3(0, 1.6, 0) },
+	eyes = { V3(0.268, 3.46, -2.52), V3(-0.268, 3.46, -2.52) },
+}
+
 Specs.LochNess = {
 	serpent = true, -- no arms and legs: one skeleton in a part of its own, moved by Client/Serpent
 	scale = 1.2, -- 36 studs from nose to tail
