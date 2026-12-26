@@ -37,6 +37,30 @@ def level(x, z):
     return (q[0][0] * (1 - v) + q[1][0] * v) * (1 - u) + (q[2][0] * (1 - v) + q[3][0] * v) * u
 
 
+def fast(row, make):
+    seen = {}
+
+    def f(t, x, z):
+        a = seen.get(id(t))
+        if a is None:
+            a = seen[id(t)] = (np.array([[float(v) for v in q.list()[:row]] for q in t.list()]), t)
+        return make(a[0], x, z)
+    return f
+
+
+def lines(a, x, z):
+    d = a[:, 2:4] - a[:, :2]
+    p = np.array([x, z]) - a[:, :2]
+    t = np.clip((p * d).sum(1) / (d * d).sum(1), 0, 1)[:, None]
+    return float((np.hypot(*(p - d * t).T) - a[:, 4]).min())
+
+
+def boxes(a, x, z):
+    dx, dz = x - a[:, 0], z - a[:, 1]
+    u, v = a[:, 2] * dx - a[:, 3] * dz, a[:, 3] * dx + a[:, 2] * dz
+    return float(np.hypot(np.maximum(abs(u - a[:, 4]) - a[:, 6], 0), np.maximum(abs(v - a[:, 5]) - a[:, 7], 0)).min())
+
+
 class Hit:
     def __init__(s, p): s.Position, s.Normal, s.Distance, s.Instance = p, V3(0, 1, 0), 0, None
 
@@ -57,6 +81,8 @@ def main(out, shots):
     import bpy
     names, require, folder = stage.world(out, {k: [k] for k in KITS})
     names["Region3"] = T(new=lambda a, b: Region(a, b))
+    kit = require(folder.MapKit)
+    kit.h["nearest"], kit.h["outside"] = fast(5, lines), fast(8, boxes)
     print("SEE", luau.one(require(folder.FindFirstChild("Double"))()))
     root = names["workspace"]
     placed, lamps = stage.stage(root, out, KITS)

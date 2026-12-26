@@ -56,51 +56,59 @@ local WAYS = {
 	{ -82, 182, -76, 240, 4 }, { -76, 240, 0, 262, 4 }, { 60, 222, 70, 268, 4 }, { 70, 268, 206, 206, 4 }, { -196, 182, -226, 120, 4 }, { -226, 120, -232, 20, 4 }, { -232, 20, -206, -40, 4 },
 }
 
-local function along(list, x, z) -- how far from a line with bends
+-- lists of lines { x0, z0, x1, z1, half width } and boxes { x, z, cos, sin, middle x, middle z, half x, half z }: how far outside the nearest one you are, below 0 = on it.
+-- art/source/fair/see.py puts faster ones in their place
+local nearest = K.nearest or function(lines, x, z)
 	local best = 1e9
-	for i = 1, #list - 1 do
-		local a, c = list[i], list[i + 1]
-		best = math.min(best, (K.toLine(x, z, a[1], a[2], c[1], c[2])))
-	end
-	return best
-end
-local function way(x, z, first, last) -- how far from the edge of the nearest way: below 0 you stand on it
-	local best = 1e9
-	for i = first or 1, last or #WAYS do
-		local w = WAYS[i]
+	for _, w in lines do
 		best = math.min(best, (K.toLine(x, z, w[1], w[2], w[3], w[4])) - w[5])
 	end
 	return best
 end
-local function creek(x, z)
-	return along(CREEK, x, z)
+local outside = K.outside or function(boxes, x, z)
+	local best = 1e9
+	for _, h in boxes do
+		local dx, dz = x - h[1], z - h[2]
+		best = math.min(best, (K.toBox(h[3] * dx - h[4] * dz, h[4] * dx + h[3] * dz, h[5], h[6], h[7], h[8])))
+	end
+	return best
 end
-local function fromHouse(h, x, z)
-	local a = math.rad(h[4])
-	local c, s, dx, dz = math.cos(a), math.sin(a), x - h[2], z - h[3]
-	local lx, lz, e = c * dx - s * dz, s * dx + c * dz, h[6]
-	return K.toBox(lx, lz, (e[1] + e[2]) / 2, (e[3] + e[4]) / 2, (e[2] - e[1]) / 2, (e[4] - e[3]) / 2)
+local FORD = { WAYS[3] }
+local ROADS, STREAM, BEAMS, WALLS, ONEHOUSE = { WAYS[1], WAYS[2], WAYS[3] }, {}, {}, {}, {}
+for i = 1, #CREEK - 1 do
+	table.insert(STREAM, { CREEK[i][1], CREEK[i][2], CREEK[i + 1][1], CREEK[i + 1][2], 0 })
+end
+for i, sets in LINES do
+	for _, set in sets do
+		local px, pz = 0, 0
+		for _, p in set do
+			table.insert(BEAMS, { px, pz, p[1], p[2], 0 })
+			px, pz = p[1], p[2]
+		end
+		table.insert(BEAMS, { px, pz, ENDS[i][1], ENDS[i][2], 0 })
+	end
+end
+for _, name in ORDER do
+	local h = HOUSES[name]
+	local a, e = math.rad(h[4]), h[6]
+	local box = { h[2], h[3], math.cos(a), math.sin(a), (e[1] + e[2]) / 2, (e[3] + e[4]) / 2, (e[2] - e[1]) / 2, (e[4] - e[3]) / 2 }
+	table.insert(WALLS, box)
+	ONEHOUSE[name] = { box }
+end
+local function way(x, z)
+	return nearest(WAYS, x, z)
+end
+local function road(x, z)
+	return nearest(ROADS, x, z)
+end
+local function creek(x, z)
+	return nearest(STREAM, x, z)
 end
 local function anyHouse(x, z)
-	local best = 1e9
-	for _, name in ORDER do
-		best = math.min(best, (fromHouse(HOUSES[name], x, z)))
-	end
-	return best
+	return outside(WALLS, x, z)
 end
 local function beam(x, z) -- how far from the nearest line of light, any of them
-	local best = 1e9
-	for i, sets in LINES do
-		for _, set in sets do
-			local px, pz = 0, 0
-			for _, p in set do
-				best = math.min(best, (K.toLine(x, z, px, pz, p[1], p[2])))
-				px, pz = p[1], p[2]
-			end
-			best = math.min(best, (K.toLine(x, z, px, pz, ENDS[i][1], ENDS[i][2])))
-		end
-	end
-	return best
+	return nearest(BEAMS, x, z)
 end
 local PADS = { -- level ground: x, z, half sizes, height
 	{ 0, 0, 34, 32, 2.4 }, { 88, 52, 24, 24, 2.4 }, { -50, 130, 28, 20, 2.4 }, { 54, 130, 28, 20, 2.4 }, { 62, -78, 23, 11, 2.8 }, { 0, 246, 28, 8, 2.4 }, { -140, 78, 15, 12, 3.6 }, { -36, -122, 26, 14, 4 },
@@ -116,7 +124,7 @@ local function height(x, z)
 	end
 	for _, name in ORDER do
 		local h = HOUSES[name]
-		local far = fromHouse(h, x, z)
+		local far = outside(ONEHOUSE[name], x, z)
 		if far < 13 then
 			y += (h[5] - 0.2 - y) * ease(13, 2, far)
 		end
@@ -125,13 +133,13 @@ local function height(x, z)
 	if w < 5 and anyHouse(x, z) > 3 then
 		y += -0.3 * ease(2, -1, w)
 	end
-	local r = way(x, z, 1, 3)
+	local r = road(x, z)
 	-- the hollow: steep on every side, only the three roads and the creek go out
 	local edge = math.max(math.abs(x), math.abs(z)) + math.noise(x / 26, z / 26, 1) * 10
 	y += 40 * ease(284, 352, edge) * ease(4, 34, r) * ease(8, 34, creek(x, z))
 	local c = creek(x, z) + math.noise(x / 12, z / 12, 3) * 1.6
 	if c < 17 then
-		local ford = way(x, z, 3, 3)
+		local ford = nearest(FORD, x, z)
 		local bed = ford < 5 and WATER - 1 or WATER - 2.6
 		y += (bed - y) * ease(17, 6, c)
 	end
@@ -143,11 +151,21 @@ local GROUND = { -- name, surface, tint, terrain slot (52 to 60 are this map's)
 }
 
 return function(centre, id)
+	local known = {}
+	local function tall(x, z) -- the ground, worked out once for every spot
+		local key = x * 4096 + z
+		local y = known[key]
+		if not y then
+			y = height(x, z)
+			known[key] = y
+		end
+		return y
+	end
 	local b = K.new(id or "Double", centre or V3(), 1962)
 	b.Half, b.Edge, b.Rows, b.Skin, b.Slots = 360, 310, 19, 5, true
 	Forge.surfaces()
 	local G = Forge.ground(GROUND)
-	b:terrain(height, function(x, z, y)
+	b:terrain(tall, function(x, z, y)
 		local ragged = math.noise(x / 9, z / 9, 3) * 2.6
 		local c = creek(x, z)
 		if c < 8 and y < 20 then
@@ -155,7 +173,7 @@ return function(centre, id)
 		elseif c < 11.5 + ragged and y < 20 then
 			return math.noise(x / 7, z / 7, 2) > 0 and G.Gravel or G.Mud
 		end
-		if way(x, z, 1, 3) + ragged * 0.4 < 0.4 then
+		if road(x, z) + ragged * 0.4 < 0.4 then
 			return math.noise(x / 14, z / 14, 9) > 0.1 and G.Gravel or G.Mud
 		elseif K.toBox(x, z, 112, -182, 26, 26) + ragged < 6 then
 			return G.Coal
@@ -166,7 +184,7 @@ return function(centre, id)
 		elseif anyHouse(x, z) + ragged < 4 then
 			return G.Dirt
 		end
-		local steep = math.max(math.abs(height(x + 3, z) - height(x - 3, z)), math.abs(height(x, z + 3) - height(x, z - 3))) / 6
+		local steep = math.max(math.abs(tall(x + 4, z) - tall(x - 4, z)), math.abs(tall(x, z + 4) - tall(x, z - 4))) / 8
 		if steep > 0.95 then
 			return G.Rock
 		end
@@ -183,7 +201,7 @@ return function(centre, id)
 	end)
 
 	local notes = {}
-	for _, name in { "PineHousesNotes", "PineWoodNotes", "PineGearNotes", "PineHouses", "PineWood", "PineGear", "HollowHousesNotes", "FairRidesNotes", "BareTreesNotes", "HollowThingsNotes" } do
+	for _, name in { "PineHouses", "PineWood", "PineGear", "HollowHouses", "FairRides", "BareTrees", "HollowThings" } do
 		local s = script.Parent:FindFirstChild(name)
 		if s then
 			table.insert(notes, require(s))
@@ -493,7 +511,7 @@ return function(centre, id)
 			local a = math.pi * 2 * i / 210
 			local k = (314 + (i % 4) * 10 + b:r(0, 5)) / math.max(math.abs(math.cos(a)), math.abs(math.sin(a)))
 			local x, z = math.clamp(math.cos(a) * k, -352, 352), math.clamp(math.sin(a) * k, -352, 352)
-			if way(x, z, 1, 3) > 7 and creek(x, z) > 9 then
+			if road(x, z) > 7 and creek(x, z) > 9 then
 				tree("FarTree" .. (i % 3 + 1), x, z, b:r(0.9, 1.3), { soft = true, shadow = false })
 			end
 		end
