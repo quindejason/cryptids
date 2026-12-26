@@ -153,7 +153,7 @@ function Purse.over(winner)
 		local left = actor.char:GetAttribute("LeftBehind") == true
 		local won = survivor == (winner == "Survivors") and not actor.gone
 		d.role, d.people, d.half = actor.role, n.people, half
-		d.active = d.far >= P.Walk
+		d.active = d.far >= P.Walk or d.caught > 0 or d.jobs > 0
 		d.long = os.clock() - n.from >= P.Short
 		d.won = won
 		d.lived = survivor and actor.alive and (winner == "Survivors" and not left or actor.aboard == true)
