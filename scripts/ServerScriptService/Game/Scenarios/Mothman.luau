@@ -5,9 +5,9 @@
        - the boxes hang all over the town, there are more than are needed, and any of them counts
        - three ways over the river, far apart. One is enough, and the others can still be opened when he waits at the first
        - whoever waits at an open way is seen by everybody (Game/Leave)
-     The map: Props.Power1..n (parts, looking out of the wall), the bulbs of the town are parts called Bulb with a light in them, anywhere in Props.
+     The map: Props.Power1..n (parts, their front looks out of the wall, 3.7 x 2.8 of it is covered while somebody works there), the bulbs of the town are parts called Bulb with a light in them, anywhere in Props.
      Props.Way1..3, models with the attribute Title: Lever (a part with the crank as its child Lever, as at Bigfoot's winch), Bar (with the attribute Gone),
-     Exit (a part as big as the zone on the far side), Lamp (Flame and a light), Falls (what comes down at the end). ]]
+     Exit (a part as big as the zone on the far bank, its front away from the river, with the attribute Seats: whoever is over stands there and sees them fall), Lamp (Flame and a light), Falls (what comes down at the end). ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Scenarios = script.Parent
 local Actors = require(Scenarios.Parent.Actors)
@@ -69,7 +69,7 @@ return function(kit)
 
 	local leave = Leave.new(kit, "It is still barred. Turn the power on first", ways)
 	local need = kit:need(3, #boxes - 2)
-	kit:objective(1, "Turn the power back on at " .. need .. " boxes. Any of them", need, 3)
+	kit:objective(1, "Turn the power on at any " .. need .. " boxes", need, 3)
 	kit:several(boxes, {
 		need = need, label = "Power box", action = "Fix the fuses", object = "Power box", job = "Power", ring = { "FuseFit", 1, 110 },
 		done = function(box, got)
@@ -83,7 +83,7 @@ return function(kit)
 
 	---------------------------------------------------------------- 2. a way over the river. One is enough, the others stay possible
 	kit:announce("The power is back. Open a way over the river")
-	kit:objective(2, "Open a way over the river. Any of them", 1, 3)
+	kit:objective(2, "Open any way over the river", 0, 3)
 	local opened = 0
 	local cranks = {}
 	leave.early = "It is still barred. Turn the crank beside it"
@@ -129,6 +129,15 @@ return function(kit)
 	end
 	kit:announce("Get across! " .. string.upper(string.sub(first.title, 1, 1)) .. string.sub(first.title, 2) .. " is open")
 	leave:go({ stage = 3, text = "Get over the river", holds = HOLDS, closing = "They won't hold much longer.", shut = true })
+	kit:finish("The bridges are falling", 8, true)
+	kit:announce("Midnight. The bridges are falling")
+	for _, a in Actors.survivors() do
+		if a.aboard then -- from the far bank, with their own eyes
+			a.char:SetAttribute("Out", nil)
+			a.char:SetAttribute("Over", true)
+		end
+	end
+	task.wait(0.2)
 	Effect:FireAllClients("BridgeFalls")
-	task.wait(4.5)
+	task.wait(7.4)
 end

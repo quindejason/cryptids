@@ -705,7 +705,7 @@ end
 
 -- The mission is done, and what follows is only its ending: from here on the clock can't take it away any more (Round), he stands
 -- where he is and everybody sees him there. A kill that has begun is over first. text = what stands at the top of the screen.
-function Kit:finish(text, seconds)
+function Kit:finish(text, seconds, unseen) -- unseen = he isn't what they should look at
 	local c = Actors.cryptid()
 	self.finished = true
 	while c.killing do
@@ -713,7 +713,7 @@ function Kit:finish(text, seconds)
 	end
 	c.frozen = true
 	c.stunnedUntil = os.clock() + 0.6 -- whatever he was in the middle of
-	c.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + seconds) -- Client/Senses
+	c.char:SetAttribute("SeenUntil", unseen and 0 or workspace:GetServerTimeNow() + seconds) -- Client/Senses
 	State:SetAttribute("Ending", true) -- nobody has to be afraid of him any more: Client/Score
 	State:SetAttribute("Stage", State:GetAttribute("Stages"))
 	State:SetAttribute("Objective", text)

@@ -88,13 +88,13 @@ return {
 		{ kind = "stroke", n = 2, item = { V3(0, 0, 0.2), deg(0, 0, 0), 0.7 }, from = V2(0, -0.8), to = V2(0, 0.8), limit = 9, say = "Hold and swing it up onto the pile", sound = "LogDrop", slip = "LogDrop" },
 	} },
 	-- Mothman: three fuses into their clips, the numbers say which, and the main switch up with a bang
-	Power = { seconds = 7, pitch = 4, stages = {
+	Power = { seconds = 7, pitch = 4, face = V3(0, 0, -1), stages = {
 		{ kind = "fit", n = 3, scene = { "HandPanel", V3(0, 0.1, -0.1), deg(0, 0, 0), 1 }, mix = true, say = "Drag each fuse to its number", sound = "FuseFit", slip = "WorkSpark", pieces = {
 			{ model = "HandFuse", sign = "15", from = V2(2.45, 0.75), to = V3(-0.62, 0.9), turn = deg(0, 0, 0), into = 0.04 },
 			{ model = "HandFuse", sign = "30", from = V2(2.45, 0.05), to = V3(-0.62, 0.1), turn = deg(0, 0, 0), into = 0.04 },
 			{ model = "HandFuse", sign = "60", from = V2(2.45, -0.65), to = V3(-0.62, -0.7), turn = deg(0, 0, 0), into = 0.04 },
 		} },
-		{ kind = "stroke", n = 1, scene = { "HandPanelFull", V3(0, 0.1, -0.1), deg(0, 0, 0), 1 }, tool = "HandKnife", swing = { 115, 0 }, hinge = V3(0.95, -0.58, 0.01), from = V2(0.95, -0.75), to = V2(0.95, 0.95), fast = 5, say = "Now throw the switch up, hard", sound = "Breaker", slip = "WorkSpark" },
+		{ kind = "stroke", n = 1, scene = { "HandPanelFull", V3(0, 0.1, -0.1), deg(0, 0, 0), 1 }, tool = "HandKnife", swing = { 80, 0 }, hinge = V3(0.95, -0.58, 0.01), from = V2(1.3, -0.45), to = V2(1, 0.95), fast = 5, say = "Now throw the switch up, hard", sound = "Breaker", slip = "WorkSpark" },
 	} },
 	Buried = { seconds = 6, pitch = 56, many = true, stages = {
 		{ kind = "stroke", n = 8, tool = "Mitten", hold = CFrame.new(0, -0.75, 0.45) * deg(-28, 0, 0), size = 0.6, from = V2(-0.1, 0), to = V2(2.2, 0.1), limit = 11, heap = Snow, away = true, sides = true, say = "Hold and push the snow away", sound = "Dig", slip = "IceCrack" },

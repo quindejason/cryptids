@@ -718,12 +718,13 @@ function On.Blast(i)
 end
 
 -- Mothman's crossings, at the end of his night: every Way's model Falls comes down, from its middle outwards
+local HANGS, RUNS = 1.3, 2.2 -- so long it groans and sags, and so long the break runs along it
 local function fall(model, first)
 	local cf, size = model:GetBoundingBox()
 	local way = size.X > size.Z and cf.RightVector or cf.LookVector
 	local long = math.max(size.X, size.Z) / 2
 	shakeFrom(cf.Position, 420, 1.8)
-	for i, s in { { "MetalGroan", 0 }, { "Collapse", 0.3 }, { "Boom", 0.7 }, { "MetalGroan", 1.1 }, { "Collapse", 1.6 }, { "BigHit", 2.1 }, { "Collapse", 2.6 } } do
+	for i, s in { { "MetalGroan", 0 }, { "Collapse", 1.3 }, { "Boom", 1.7 }, { "MetalGroan", 0.7 }, { "Collapse", 2.4 }, { "BigHit", 3 }, { "Collapse", 3.5 } } do
 		if first or i % 3 == 2 then
 			task.delay(s[2], Sounds.at, s[1], cf.Position + way * (i - 4) * 9, 1.4, 700, 0.8 + i * 0.03)
 		end
@@ -732,15 +733,17 @@ local function fall(model, first)
 	for _, p in model:GetDescendants() do
 		if p:IsA("BasePart") then
 			p.CanCollide = false
-			table.insert(parts, { p = p, cf = p.CFrame, wait = math.abs((p.Position - cf.Position):Dot(way)) / long * 1.2 + math.random() * 0.4, spin = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 1.6 })
+			table.insert(parts, { p = p, cf = p.CFrame, mid = 1 - math.min(1, math.abs((p.Position - cf.Position):Dot(way)) / long), wait = HANGS + math.abs((p.Position - cf.Position):Dot(way)) / long * RUNS + math.random() * 0.4, spin = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 1.6 })
 		end
 	end
 	local start = os.clock()
-	while os.clock() - start < 5 and model.Parent do
+	while os.clock() - start < 7 and model.Parent do
+		local now = os.clock() - start
 		for _, d in parts do
-			local t = math.max(0, os.clock() - start - d.wait)
-			if t > 0 then
-				d.p.CFrame = CFrame.new(0, -26 * t * t, 0) * d.cf * CFrame.Angles(d.spin.X * t, d.spin.Y * t, d.spin.Z * t)
+			local t = math.max(0, now - d.wait)
+			if t < 3 then
+				local sag = math.min(now, d.wait) ^ 2 * d.mid * 0.7 + math.sin(now * 21 + d.mid * 9) * 0.05
+				d.p.CFrame = CFrame.new(0, -26 * t * t - sag, 0) * d.cf * CFrame.Angles(d.spin.X * t, d.spin.Y * t, d.spin.Z * t)
 			end
 		end
 		task.wait()
@@ -757,6 +760,27 @@ function On.BridgeFalls()
 		end
 	end
 	Sounds.play("HorrorHit", 0.35, 0.8)
+	local char = View.player.Character
+	if first or not (char and char:GetAttribute("Over")) then
+		return
+	end
+	local eye, best = workspace.CurrentCamera.CFrame.Position, nil -- whoever stands on the far bank turns round to the one they came over
+	for _, d in map.Props:GetChildren() do
+		local falls = d.Name:match("^Way%d") and (d:FindFirstChild("Falls") and #d.Falls:GetChildren() > 0 and d.Falls or map.Props:FindFirstChild("Bridge"))
+		local at = falls and falls:GetBoundingBox().Position
+		if at and (not best or (at - eye).Magnitude < (best - eye).Magnitude) then
+			best = at
+		end
+	end
+	local from = os.clock()
+	local run = game:GetService("RunService")
+	run:BindToRenderStep("CryptidsWitness", Enum.RenderPriority.Camera.Value - 1, function(dt)
+		local c = workspace.CurrentCamera
+		c.CFrame = CFrame.new(c.CFrame.Position) * c.CFrame.Rotation:Lerp(CFrame.lookAt(c.CFrame.Position, best).Rotation, 1 - math.exp(-7 * dt))
+		if os.clock() - from > 1.1 or not best then
+			run:UnbindFromRenderStep("CryptidsWitness")
+		end
+	end)
 end
 
 Effects.blast = On.Blast -- the Yeti's film uses the same one

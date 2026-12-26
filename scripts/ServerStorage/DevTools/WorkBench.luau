@@ -16,7 +16,7 @@ end
 
 -- Where that is done tonight, and from which side you get at it
 function B.find(name)
-	local says = ({ Bone = "Bury the bone", Present = "Fill", Dynamite = "Plant the dynamite", Buried = "Dig them out", Detonator = "Push the detonator", Winch = "Turn the winch", Firewood = "Throw in the wood", Chime = "Ring the chime" })[name]
+	local says = ({ Bone = "Bury the bone", Present = "Fill", Dynamite = "Plant the dynamite", Buried = "Dig them out", Detonator = "Push the detonator", Winch = "Turn the winch", Firewood = "Throw in the wood", Chime = "Ring the chime", Power = "Fix the fuses" })[name]
 	for _, d in workspace.ActiveMap:GetDescendants() do
 		if d:IsA("ProximityPrompt") then
 			local part = d:FindFirstAncestorWhichIsA("BasePart")
@@ -47,7 +47,7 @@ function B.at(name, H)
 	if not part then
 		return "no " .. name .. " tonight"
 	end
-	if name ~= "Buried" and name ~= "Detonator" and name ~= "Winch" and name ~= "Chime" then
+	if name ~= "Buried" and name ~= "Detonator" and name ~= "Winch" and name ~= "Power" and name ~= "Chime" then
 		game.ReplicatedStorage.Remotes.Dev:FireServer("Give", name)
 		task.wait(0.4)
 	end

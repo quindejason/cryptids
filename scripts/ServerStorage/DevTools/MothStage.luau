@@ -44,7 +44,9 @@ return function()
 		local way = Instance.new("Model")
 		way.Name = "Way" .. i
 		way:SetAttribute("Title", ({ "the rail bridge", "the road bridge", "the ferry steps" })[i])
-		local exit = part("Exit", CFrame.new(at + Vector3.new(0, 5, -8)), Vector3.new(14, 14, 8), way)
+		local far = ground(x, -106) or base + Vector3.new(x, 4, -106)
+		local exit = part("Exit", CFrame.new(far + Vector3.new(0, 6, -4)), Vector3.new(16, 14, 8), way)
+		exit:SetAttribute("Seats", true)
 		exit.Transparency, exit.CanCollide, exit.CanQuery = 1, false, false
 		local lever = part("Lever", CFrame.new(at + Vector3.new(9, 4, 6)) * CFrame.Angles(0, -math.pi / 2, 0), Vector3.new(1, 5, 1), way)
 		local winch = map.Parent.Parent and game:GetService("ServerStorage").Maps.Bigfoot.Props:FindFirstChild("Winch1")
@@ -67,8 +69,9 @@ return function()
 		lamp.Parent = way
 		local falls = Instance.new("Model")
 		falls.Name = "Falls"
-		for k = 1, i == 2 and 0 or 12 do
-			part("Plank", CFrame.new(at + Vector3.new(0, 1, -10 - k * 5)), Vector3.new(10, 0.8, 4.8), falls)
+		local a, b = at + Vector3.new(0, 0, 4), far + Vector3.new(0, 0, 2)
+		for k = 1, i == 2 and 0 or 14 do
+			part("Plank", CFrame.lookAt(a:Lerp(b, (k - 0.5) / 14), b), Vector3.new(10, 0.8, (b - a).Magnitude / 14), falls)
 		end
 		falls.Parent = way
 		way.Parent = props

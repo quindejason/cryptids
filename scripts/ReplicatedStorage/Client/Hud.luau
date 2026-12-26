@@ -350,6 +350,7 @@ local function setTool(name, shown, text, o)
 	local t, touch, b = T[name], View.touch(), Thumbs[name]
 	local wait = o.wait or 0
 	local dim = o.ready and 0 or 0.6
+	shown = shown and not State:GetAttribute("Ending") -- nothing left to press
 	if t then
 		t.box.Visible = shown and not touch
 		t.longest = wait > 0 and math.max(t.longest, wait) or 0

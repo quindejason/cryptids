@@ -34,6 +34,9 @@ local function scaled(frame)
 	fit()
 	return frame
 end
+-- The room gets darker towards that edge, so that small words can be read in front of the bright cases. No box: nobody sees where it begins
+local dusk = View.frame(gui, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromScale(0.42, 1), BackgroundColor3 = View.Black, BackgroundTransparency = 0, ZIndex = -1, Visible = false })
+View.make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.45, 0.55), NumberSequenceKeypoint.new(1, 0.25) }) }, dusk)
 local panel = scaled(View.frame(gui, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -24, 0.43, 0), Size = UDim2.fromOffset(WIDE, 0), AutomaticSize = Enum.AutomaticSize.Y, Visible = false }))
 View.frame(panel, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.35 }) -- the line
 local inner = View.frame(panel, { Size = UDim2.fromOffset(WIDE - 14, 0), AutomaticSize = Enum.AutomaticSize.Y })
@@ -139,6 +142,7 @@ end
 function Odds.step()
 	local phase = View.phase()
 	panel.Visible = now ~= nil and (phase == "Waiting" or phase == "Countdown")
+	dusk.Visible = panel.Visible
 	local owners = {}
 	if panel.Visible then
 		for _, one in now.all do
