@@ -644,3 +644,10 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 
 ### 2026-12-26 06:40 ET | bradyf81's Claude (Skinwalker)
 **The Skinwalker's first-person arms.** `art/source/double/view.py`, `Cinema/Views/Double.luau`: rest, walk, run, stun, the hook, the scream, folding, unfolding and the finisher. Looked at in Blender pictures, not tried in Roblox. **Next:** the houses of the hollow.
+### 2026-12-26 06:15 ET | bradyf81's Claude (maps)
+**The new lobby's pieces are finished, and the script that puts them together is written. Nothing of it is in the game yet.**
+- **Pieces:** 59 models in `art/source/archive/` (`hall.py` the building, `things.py` cases and furniture, `night.py` the sky and the moon). Uploaded: ArchiveHall 105003523772808, ArchiveThings 71667971565110, sky 104825173432271, moon 73319876272069.
+- **Script:** `scripts/ServerStorage/CinemaBuilders/Archive.luau`. The design is in its first lines. `Forge.luau` knows six more surfaces and a surface that glows.
+- **The centrepiece is Mothman:** Brady, 26 Dec, chose it.
+- **Tested:** the models one by one in Blender, and the finished files for faces that lie in each other. **Untested:** the script has never run; no clipping check, no walk, no light.
+- **Next:** run it in a test place, fix heights and light, check clipping, walk the stairs, then a backup of `workspace.Lobby` and the swap in the shared place.

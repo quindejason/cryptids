@@ -35,6 +35,12 @@ F.Surfaces = {
 	Creek = { M.Slate, 9, 83472297750267, 118539016681531, 87292312500863, 129519327810574 },
 	Gravel = { M.Cobblestone, 8, 124726440860407, 134443604541635, 100432284548871, 111989423936408 },
 	Cloth = { M.Fabric, 2.6, 110352259383415, 137887244134415, 129341790197775, 122293020618361 },
+	Walnut = { M.Wood, 6, 78683410742872, 137787940969207, 120525740514921, 80515972018865 }, -- from here: the lobby
+	Plaster = { M.Plaster, 10, 140106545775162, 121086532651526, 80257703060553, 140383316383935 },
+	Parquet = { M.WoodPlanks, 9, 98948001371737, 88089258931453, 75702356713344, 96915755957735 },
+	Slab = { M.Slate, 9, 94543390053724, 99201532134281, 96076524262078, 115939422761194 },
+	Leather = { M.Leather, 3, 131277993220110, 79891275252081, 94082129909988, 87950434599056 },
+	Brass = { M.Metal, 6, 134043843845416, 106926108746618, 132668533657154, 128480905662099 },
 	Green = { M.LeafyGrass, 6, 0, 0, 134370294264119, 0 }, -- fronds and leaves: their colour comes from the model alone
 }
 local TINT = { Rough = rgb(190, 214, 236) } -- the photograph is redder than this wood should be
@@ -121,6 +127,9 @@ function F.sort(model, pack)
 			p.Material, p.DoubleSided = M.Plastic, true
 		else
 			F.wear(p, surface)
+			if surface == "Glow" then -- it shines by itself, in the colours of the model
+				p.Material, p.CastShadow = M.Neon, false
+			end
 			p.Color = TINT[surface] or p.Color
 			p.DoubleSided = surface == "Green" or surface == "Cloth"
 		end

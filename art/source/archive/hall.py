@@ -522,6 +522,24 @@ def Gate():
 
 
 @prop
+def GateBack():
+    """The same arch, seen from the containment wing."""
+    h = House("GateBack", 96); s = h.s; r = h.r
+    arch(s, 14.0, 0, 8.0, 0, .3, 17.4, 9.4, SLABD, 20)
+    for i in range(17):
+        a0, a1 = math.pi * i / 17 + .006, math.pi * (i + 1) / 17 - .006
+        q = lambda a, rr, y: V(rr * math.cos(a), y, 8.0 + rr * math.sin(a))
+        def work():
+            poly(s, [q(a0, 7, -.5), q(a1, 7, -.5), q(a1, 8.3, -.5), q(a0, 8.3, -.5)], OUT, STONE)
+            poly(s, [q(a0, 7, -.5), q(a1, 7, -.5), q(a1, 7, 0), q(a0, 7, 0)], -q((a0 + a1) / 2, 1, 0) + V(0, 0, 8), STONE)
+            poly(s, [q(a0, 8.3, -.5), q(a1, 8.3, -.5), q(a1, 8.3, 0), q(a0, 8.3, 0)], q((a0 + a1) / 2, 1, 0) - V(0, 0, 8), STONE)
+        s._one(work)
+    for e in (-1, 1):
+        blocks(s, r, min(e * 7.0, e * 8.3), max(e * 7.0, e * 8.3), 0, 8.0, 0, .5, 5)
+    return h.shapes()
+
+
+@prop
 def EndBeam():
     """The heavy cornice under the great windows, 15 long, 2 high."""
     h = House("EndBeam", 92); s = h.s

@@ -157,7 +157,7 @@ def books(s, r, x0, x1, z, clear, back, depth=1.1, full=.92):
             s.box((w - .012, d, hh), (x + w / 2, back - d / 2, z + hh / 2), q, hide=((1, 1), (2, -1)), cut=0)
             if row or r.random() < .2:
                 for t in (.2, .74):
-                    zz, yy = z + hh * t, back - d - .006
+                    zz, yy = z + hh * t, back - d - .03
                     s._one(quad, s, (x + .02, yy, zz), (x + w - .03, yy, zz), (x + w - .03, yy, zz + .055), (x + .02, yy, zz + .055), OUT, BRASSD)
             x += w
 
