@@ -89,7 +89,11 @@ function Leave:getOut(way, a)
 		a.char:PivotTo(exit.CFrame * CFrame.new(3 * way.gone, -60, 0))
 	end
 	way.gone += 1
-	kit:progress(self.out)
+	if self.onOut then -- there are other ways too: the scenario counts
+		self.onOut(a)
+	else
+		kit:progress(self.out)
+	end
 	kit:announce(a.name .. " is out")
 	if not self.leaves and self.holds then
 		self.leaves = os.clock() + self.holds

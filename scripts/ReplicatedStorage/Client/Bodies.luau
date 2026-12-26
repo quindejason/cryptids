@@ -147,7 +147,7 @@ local function stepMonster(char, list, dt)
 	m:update(dt)
 	local rest = char:GetAttribute("Rest")
 	if rest then
-		crumble(char, (workspace:GetServerTimeNow() - rest) / Bodies.REST, "Sack")
+		crumble(char, (workspace:GetServerTimeNow() - rest) / Bodies.REST, m.id == "ElSilbon" and "Sack" or nil)
 	end
 end
 

@@ -69,6 +69,10 @@ Config.Hurt = {
 	Rest = 3, -- seconds before it can hit again
 }
 
+-- A second chance (Game/Second). On: 1, or 0 for the old rule, the second hit is the end. Seconds: how long the others have to find them. Hold: seconds to help
+-- somebody up. Far: at least so far from the monster. Near: while he is this close the clock waits. Safe: seconds nothing can hit them after that
+Config.Second = { On = 1, Seconds = 60, Hold = 3, Far = 130, Near = 35, Safe = 3 }
+
 Config.Stun = {
 	Range = 26,
 	Seconds = 4.5,
@@ -322,6 +326,7 @@ Config.Cryptids.Krampus = {
 	Win = "The bell rang in Saint Nicholas Day. The boots were full, and he had to go.",
 	Lose = "In the morning the boots stood empty in the snow. Nobody came to fetch them.",
 	Film = 59.2,
+	Sweets = false, -- the bowls that make somebody faster and show them to him: one feature more than the others have (method/monster-styles.md, the budget)
 }
 
 -- The Loch Ness Monster. Its numbers are a first guess from plan/our-four, quindejason's to set: 14 on land, 24 in the water (Combat's

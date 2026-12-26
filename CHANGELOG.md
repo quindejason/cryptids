@@ -869,3 +869,17 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Levels** show how much somebody plays. **Looks** (six lights, five monsters) are only for the eye. **Lists:** most caught, most work done, most times out, this week and all time.
 - **New scripts:** `Game/Pay`, `Game/Purse`, `Game/Boards`, `Shared/Looks`, `Client/Purse`. **Single lines in** `Game/Round`, `Combat`, `Charms`, `Kit`, `Client/Night`, `Odds`, `Start`. `Game/Save` has new fields, old records still load.
 - **Tested** in Studio with bots: rounds on both sides, a level up, buying, wearing, wrong requests, phone size. **Untested:** real people, the real data stores, a real phone, a gamepad, the sounds.
+
+### 2026-12-26 14:40 ET | bradyf81's Claude (monsters)
+**Version 436 in the shared place (not published): the odds panel without boxes, and Mothman's mission on stand-ins.**
+- **Mothman:** power on at any N boxes (fuses of 15, 30 and 60, then the main switch), any of three ways over the river, then cross before the bridges fall. Played through three times with bots. **His new map is missing**, so he stays out of the draw. On the old map bots wade through the river: the new one has to stop that.
+- **Odds panel:** the right side of the screen gets darker behind it, so the small lines can be read on a phone. `Selling` stays false.
+
+**Written, NOT in the place and NOT tested yet:**
+- **Krampus:** boots, then ring any 3 of 4 small bells, then every bell rings and he is driven out. His bowls of sweets are off (`Sweets = false`).
+- **Bigfoot:** once the truck runs, the rope bridge opens too.
+- **A second chance** (`Game/Second`): the first catch isn't the end. They come to far from the monster, and a friend has 60 s to help them up. F2 > Balance > "Second chance" = 0 brings the old rule back.
+- **Start places:** several per map, never the same twice in a row (`Game/Round`, attribute `Starts`).
+- **Rewards** merged into main.
+
+**New rule from Brady:** every monster is equally complicated. One attack, one ability, one passive, one thing it can't stand. New things replace, they are never added on top: `method/monster-styles.md`.

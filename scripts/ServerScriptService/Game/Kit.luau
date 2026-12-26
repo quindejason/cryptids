@@ -670,6 +670,9 @@ function Kit:several(list, o)
 				part:SetAttribute("On", true)
 				local r = o.ring
 				self:sound(r[1], part, r[2], r[3], r[4] and r[4](part))
+				if o.step then
+					o.step(part)
+				end
 			end,
 			done = function()
 				close()

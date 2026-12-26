@@ -27,6 +27,8 @@ Balance.List = {
 	{ id = "FlareBreath", at = { "Stun", "Breath" }, name = "Breath from a flare", from = 0, to = 1, step = 0.05, side = "Survivor" },
 	{ id = "FlareSeconds", at = { "Stun", "Seconds" }, name = "Flare stops it for", from = 1, to = 10, step = 0.5, unit = "s", side = "Survivor" },
 	{ id = "Charms", at = { "Charms", "PerSurvivor" }, name = "What he hates, each (next round)", from = 0, to = 2, step = 0.05, side = "Survivor" },
+	{ id = "Second", at = { "Second", "On" }, name = "Second chance (0 = off)", from = 0, to = 1, step = 1, side = "Survivor" },
+	{ id = "SecondSeconds", at = { "Second", "Seconds" }, name = "Time to find somebody", from = 15, to = 180, step = 5, unit = "s", side = "Survivor" },
 	{ id = "LastSeconds", at = { "Last", "Seconds" }, name = "Last one: first light after", from = 20, to = 240, step = 5, unit = "s", side = "Survivor" },
 	{ id = "LastHeart", at = { "Last", "Heart" }, name = "Last one: heart heard every", from = 4, to = 60, step = 1, unit = "s", side = "Survivor" },
 	{ id = "Lose", at = { "Chase", "Lose" }, name = "Out of sight = lost, after", from = 0.5, to = 8, step = 0.25, unit = "s", side = "Survivor" },

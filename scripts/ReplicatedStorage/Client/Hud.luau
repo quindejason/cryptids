@@ -236,7 +236,7 @@ local function showPrompt()
 		setPromptKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.ButtonX or View.touch() and "Tap" or Enum.KeyCode.E)
 		return
 	end
-	local ok = current ~= nil and current:IsDescendantOf(workspace) and View.playing() and current:GetAttribute("ForRole") == View.role()
+	local ok = current ~= nil and current:IsDescendantOf(workspace) and View.playing() and current:GetAttribute("ForRole") == View.role() and not View.char():GetAttribute("Taken")
 	ok = ok and not View.searching
 	promptButton.Visible = ok
 	if not ok then
@@ -447,6 +447,10 @@ function Hud.step(dt)
 		if last and not monster then -- the job can still be finished
 			still = "Or: " .. State:GetAttribute("Objective")
 		end
+		local taken = survivor and char:GetAttribute("Taken")
+		if taken then -- Game/Second
+			still = "Your friends can see where you are. " .. taken .. " seconds"
+		end
 		missing.Visible, missing.Text = still ~= "", still
 		count.Text = measured and math.floor(at / max * 100) .. "%" or at .. " of " .. max
 
@@ -459,6 +463,7 @@ function Hud.step(dt)
 			p.Visible = i <= all
 			p.ImageTransparency = i <= alive and 0.05 or 0.72
 			p.Cross.Visible = i > alive
+			p.ImageColor3 = i <= alive and i > alive - (State:GetAttribute("Held") or 0) and View.Red or View.Bone -- waiting to be found
 		end
 	end
 

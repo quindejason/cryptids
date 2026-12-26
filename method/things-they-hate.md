@@ -11,6 +11,9 @@ One per monster, found in chests or lying about, carried in place of a flare, us
 | **Wendigo** | A pot of hot fat | Thrown, 28 studs. A fire for nine seconds that it can hardly wade through | Old stories: fire and hot tallow are what works against its heart of ice |
 | **Yeti** | Burning juniper | Thrown, 26 studs. A cloud for nine seconds: whoever is in it can't be found, nor can their tracks, and he gropes | **Own idea.** The smoke is a real cleansing custom in the Himalaya. We found no story that it keeps a yeti away |
 | **Bigfoot** | A camera with a flash | A cone of 34 studs. White for some seconds, then it comes back slowly | **Own idea.** Everybody wants his picture |
+| **Mothman** | A storm lamp | Thrown, 30 studs. For nine seconds he turns to it, a dive near it goes to the lamp | **Own idea.** Witnesses saw his eyes shine in a flashlight. That he is drawn to light is a joke about moths |
+
+**One for every monster, never two** (the budget in [monster-styles.md](monster-styles.md)). A better one replaces the old one. El Silbón's chilies are real legend, but he has the whip: so they only hang by the doors. The Chupacabra still needs its one: a bucket of water.
 
 **The rules for all of them**
 - It never takes the monster out of the game: he starts back for 0.7 s, then he can move and think. It buys distance.

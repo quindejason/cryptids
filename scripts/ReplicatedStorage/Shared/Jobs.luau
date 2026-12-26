@@ -67,6 +67,8 @@ return {
 	} },
 	-- and the chime: one blow for each swing of it
 	Chime = { seconds = 5, pitch = -6, far = 5, stages = { { kind = "beat", n = 4, word = "STRIKE", say = "Strike when the mark is in the light", slip = "Bones" } } },
+	-- Krampus: a bell on a post, at its rope
+	Rope = { seconds = 5, pitch = -8, far = 5, stages = { { kind = "beat", n = 4, word = "PULL", say = "Pull when the mark is in the light", slip = "Clank" } } },
 	-- Krampus: the present into the boots, then a match for the lamp beside them
 	Present = { seconds = 6, pitch = 34, stages = {
 		{ kind = "fit", n = 1, say = "Put it into the boots", sound = "Pickup", slip = "LogDrop", pieces = { { model = "item", size = 0.52, from = V2(1.95, 0.3), to = V2(0, 0.5), into = 0.75, turn = deg(8, 20, 0) } } },

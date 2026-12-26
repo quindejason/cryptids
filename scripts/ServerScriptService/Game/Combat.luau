@@ -81,7 +81,7 @@ end
 function Combat.look()
 	local c, now, Chase = Actors.cryptid(), os.clock(), Config.Chase
 	for _, s in Actors.survivors() do
-		if not (Combat.live and c and c.alive) or s.beingKilled or s.aboard then
+		if not (Combat.live and c and c.alive) or s.beingKilled or s.aboard or s.taken then
 			s.chaseFrom = nil
 			continue
 		end
@@ -170,7 +170,8 @@ local function startKill(c, s)
 		if c.killing ~= s then
 			return -- a teammate stopped it
 		end
-		if Combat.live and s.alive then
+		local again = Combat.live and s.alive and Combat.second ~= nil and Combat.second:can(s)
+		if Combat.live and s.alive and not again then
 			-- The body stays where it was let go.
 			local at = c.root.CFrame * Moves.hold(id, seconds, c.scale, CFrame.identity)
 			local under = cast(Vector3.new(at.X, c.root.Position.Y + 1, at.Z), Vector3.new(0, -16, 0))
@@ -183,7 +184,9 @@ local function startKill(c, s)
 		end
 		c.attackAt = os.clock() + Config.Kill.Cooldown
 		setReady(c, "AttackReadyAt", c.attackAt)
-		if s.alive then
+		if again then
+			Combat.second:take(c, s)
+		elseif s.alive then
 			if victim.within then -- one more in the sack
 				c.char:SetAttribute("Sack", (c.char:GetAttribute("Sack") or 0) + 1)
 			end
@@ -195,6 +198,7 @@ local function startKill(c, s)
 end
 
 Combat.kill = startKill -- Dev
+Combat.second = nil -- while a hunt runs: Game/Second
 
 -- The first catch only hurts: a short burst of speed to get away, and the monster loses a moment.
 -- After that they breathe loudly, and the next catch is the kill.
@@ -786,7 +790,7 @@ function Abilities.Krampus(c, value)
 	local target
 	local who = type(value) == "table" and value.who
 	for _, s in Actors.survivors() do
-		if s.char == who and not s.beingKilled and not s.hidden then
+		if s.char == who and not s.beingKilled and not s.hidden and not s.taken then
 			local distance, dot = facing(c, s)
 			if distance <= A.Range + 10 and dot > 0.5 and clearView(c, s) then -- where he saw them was a moment ago
 				target = s
@@ -796,7 +800,7 @@ function Abilities.Krampus(c, value)
 	if not target and not c.player then
 		local people = {}
 		for _, s in Actors.survivors() do
-			if not s.beingKilled and not s.aboard and not s.hidden then
+			if not s.beingKilled and not s.aboard and not s.hidden and not s.taken then
 				table.insert(people, { s, s.root.Position })
 			end
 		end
@@ -856,7 +860,7 @@ function Abilities.Krampus(c, value)
 			end
 			local least
 			for _, s in Actors.survivors() do
-				if not s.beingKilled and not s.aboard and not s.hidden then
+				if not s.beingKilled and not s.aboard and not s.hidden and not s.taken then
 					local near = Chain.passes(at, to, s.root.Position)
 					if near < Chain.Near and (not least or near < least) then
 						hit, least = s, near
