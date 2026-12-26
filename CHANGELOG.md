@@ -851,3 +851,12 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-26 14:11 ET | bradyf81's Claude (monster odds)
 **The two odds items are called "2x Odds" and "Boost Odds" now,** on the buttons and on the Creator Dashboard. The pass says "Double the odds of being the monster, forever" instead of percentages (Brady). **Changed:** `Client/Odds`, `Game/Odds`, a test, the preview. **Tested** outside Studio. **Untested:** in the game.
+### 2026-12-26 14:14 ET | bradyf81's Claude (monsters)
+**Dead by Daylight research, El Silbón's end, a slam you can jump, Mothman's dive, and the numbers of every round.** Saved in the shared place as version 433, not published.
+- **`plan/DEAD-BY-DAYLIGHT.md`:** what makes it work, our eight monsters side by side with what is legend and what is ours, every mission against the list, and a plan for skill, balance and variety. **New rules 11 to 14 in `plan/NEXT.md`** (Brady).
+- **El Silbón:** the seven chimes ring, he kneels, counts his bones one last time and falls to dust. Only the sack stays.
+- **Bigfoot:** jump as the dust of his slam reaches you, and you keep running.
+- **Mothman:** dive, claw, kill and the storm lamp that draws him off. Not in the draw yet, his mission is missing.
+- **F2 > Results:** who won, how long, caught, got away, length of a chase, blows that hit.
+- **Monster odds:** the simpler panel from the odds thread is in. `Selling` stays false.
+- **Untested:** real people, a real phone, the sums over all servers (only in a published game), a whole bot round with El Silbón's new end.
