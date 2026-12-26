@@ -14,7 +14,7 @@ from carpentry import write_notes
 from houses import gable, walls, corners, ties, pipe, hole, door, win, vault, log_wall, chimney
 
 PROPS = {}
-WHITE = (178, 174, 160)                         # whitewash that coal dust has got into
+WHITE = (244, 240, 226)                         # whitewash that coal dust has got into
 CLOTH, COAL = dye("Cloth", (186, 180, 164), .08), dye("Rock", (30, 30, 32), .10)
 
 

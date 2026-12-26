@@ -146,7 +146,7 @@ local function height(x, z)
 	return math.clamp(y, -13, 56)
 end
 local GROUND = { -- name, surface, tint, terrain slot (52 to 60 are this map's)
-	{ "Grass", "Litter", rgb(92, 92, 72), 52 }, { "Leaves", "Litter", rgb(116, 92, 70), 53 }, { "Forest", "Duff", rgb(92, 84, 76), 54 }, { "Mud", "Mud", rgb(98, 96, 92), 55 }, { "Dirt", "Dirt", rgb(104, 98, 90), 56 }, { "Gravel", "Gravel", rgb(92, 92, 94), 57 },
+	{ "Grass", "Litter", rgb(92, 92, 72), 52 }, { "Leaves", "Litter", rgb(98, 88, 76), 53 }, { "Forest", "Duff", rgb(92, 84, 76), 54 }, { "Mud", "Mud", rgb(98, 96, 92), 55 }, { "Dirt", "Dirt", rgb(104, 98, 90), 56 }, { "Gravel", "Gravel", rgb(92, 92, 94), 57 },
 	{ "Creek", "Creek", rgb(96, 100, 102), 58 }, { "Coal", "Earth", rgb(48, 48, 52), 59 }, { "Rock", "Rock", rgb(98, 98, 98), 60 },
 }
 
@@ -640,6 +640,12 @@ return function(centre, id)
 	end
 	f:seat()
 	f:diary()
-	return b:finish() .. (" Missing models: %s. Hides %d, boxes %d, items %d, flares %d, mirrors %d, trees %d, runs %d, topples %d"):format(
+	local text = b:finish()
+	for _, p in b.map:GetDescendants() do -- finish makes everything solid that looks solid: not what a hand takes away or what you walk through
+		if p:IsA("BasePart") and (p.Name == "CornRow" or p.Name == "Laurel" or p.Name == "Frame" or p.Name == "Sheet" or p.Name == "Glass") then
+			p.CanCollide, p.CanQuery = false, false
+		end
+	end
+	return text .. (" Missing models: %s. Hides %d, boxes %d, items %d, flares %d, mirrors %d, trees %d, runs %d, topples %d"):format(
 		table.concat(missing, ", "), b.hides or 0, f.boxes, #b.points.Items:GetChildren(), #flares, mirrors, trees, loops, topples)
 end
