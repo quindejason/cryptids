@@ -937,3 +937,10 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-26 15:13 ET | bradyf81's Claude (sounds)
 **Brady approved the sounds for the Skinwalker's new mission** ("Skinwalker sounds r good"). They may go into the game with the next save. Only notes changed.
+
+### 2026-12-26 15:27 ET | bradyf81's Claude (Robux items)
+**Two monsters in one round, the item for it, and a menu to choose your monster: written on branch `extra-monsters`, unfinished and paused.** Usage is tight, and the first eight monsters come first.
+- Brady changed the plan at 15:08: one item only, a second monster for 299, a copy of the mission's monster. The survivors get less to do then, and no screen says so.
+- **Not in the shared place, nothing for sale, no product or pass created.**
+- **Tested:** the server scripts and the round screens compile in Studio. **Untested:** everything else. The bot rounds don't count, my test copy had no ground and everybody fell out. The lobby screens were never loaded.
+- Where to continue: `plan/ROBUX-ITEMS.md` on that branch.
