@@ -40,9 +40,9 @@ class Alm(Casa):
         self.timber = False
 
     # ------------------------------------------------------------ snow
-    def quilt(self, P, U, V_, thick, edge=(1, 1, 1, 1), round_=None, step=1.5, rough=.22, off=(), strip=SNOW, under=.45, seed=0):
+    def quilt(self, P, U, V_, thick, edge=(1, 1, 1, 1), round_=None, step=1.5, rough=.22, off=(), strip=SNOW, under=.45, seed=0, melt=(.96, 1.22, 1.04, .92)):
         """P(u, v) = the surface, up is up. U, V_ = (from, to). edge = which of the four sides (u0, u1, v0, v1) end in the open and are round.
-        off = [(u, v, ru, rv)]: here it has slid or melted away. thick = a number or f(u, v)."""
+        off = [(u, v, ru, rv)]: here it has slid or melted away; melt = where its edge begins and ends (wide = soft). thick = a number or f(u, v)."""
         r = self.r
         t = thick if callable(thick) else (lambda u, v: thick)
         e = round_ or .75
@@ -67,7 +67,7 @@ class Alm(Casa):
         T = T * np.sqrt(np.clip(1 - (1 - k) ** 2.2, 0, 1))
         for ou, ov, ru, rv in off:
             d = np.sqrt(((us[:, None] - ou) / ru) ** 2 + ((vs[None] - ov) / rv) ** 2) + .16 * n
-            T = np.where(d < 1.22, T * ease(.96, 1.22, d) - .22 * ease(1.04, .92, d), T)
+            T = np.where(d < melt[1], T * ease(melt[0], melt[1], d) - .22 * ease(melt[2], melt[3], d), T)
         q[:, :, 2] += T
         du, dv = np.gradient(q, axis=0), np.gradient(q, axis=1)
         c = np.cross(du, dv)
@@ -79,7 +79,7 @@ class Alm(Casa):
         f, uv = [], []
         for i in range(a - 1):
             for j in range(b - 1):
-                if T[i, j] < -.05 and T[i + 1, j] < -.05 and T[i, j + 1] < -.05 and T[i + 1, j + 1] < -.05:
+                if T[i, j] < -.15 and T[i + 1, j] < -.15 and T[i, j + 1] < -.15 and T[i + 1, j + 1] < -.15:
                     continue                                          # nothing left here
                 g = (i * b + j, (i + 1) * b + j, (i + 1) * b + j + 1, i * b + j + 1)
                 f.append(g[::-1] if flip else g)
