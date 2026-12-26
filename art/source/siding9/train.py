@@ -129,7 +129,7 @@ def Caboose():
     long = x1 - x0
     win = lambda at: hole(at, 2.8, F + 3.7, F + 7.2, "window", lit=True, panes=(2, 2), noshut=True)
     h.x0 = -12.4                                                       # the frame goes on under the porch
-    h.under(at=(-7.0, 6.6), rods=False)
+    h.under(at=(-7.0, 6.6), rods=False, couple=(0, 1))
     h.x0 = x0
     h.side(-1, [win(2.6), win(14.2)]); h.side(1, [win(3.0), win(14.6)])
     h.end(-1, [hole(HALF - 2.3, 4.6, F, F + 7.8, "door", leaf=None)]); h.end(1); h.boxes()

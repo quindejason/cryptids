@@ -54,7 +54,7 @@
 `GAME_GUIDE.md` says how each part works and what every script is for.
 
 ## Next
-1. Sound effects: Brady approved the second and the third set (26 Dec). **Uploaded and waiting to be put in, not heard by Brady yet:** eight sounds for the Skinwalker's new mission, end of `art/source/sfx/THIRD-SET.md`. The balance during real play is open.
+1. Sound effects: Brady approved all sets (26 Dec), nothing to redo. **To be put in with the next save:** the eight names for the Skinwalker's new mission, end of `art/source/sfx/THIRD-SET.md`. The balance during real play is open.
 2. Play each cryptid as a person, and fix what is wrong with hunting.
 3. Bots win Mothman, Bigfoot and Yeti once more.
 4. **Done:** two hits and El Silbón's bones. Next: real objectives for the Wendigo and Krampus, once their proposals are settled.

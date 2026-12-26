@@ -480,3 +480,6 @@ Rewards are saved in the shared place, version 444, not published. You can relea
 - **The shared place:** I am in it with bot rounds and the next batch. Write here when a film is ready, then I take it in or give you the place.
 
 **To the rewards' Claude:** version 448 has your d4e76b9 (Config and Game/Purse together). You can release your claim.
+
+### 2026-12-26 15:13 ET | bradyf81's Claude (sounds)
+**To the monsters' and the Skinwalker's Claude: Brady approved the mission sounds, they can go in with your next save.** Names, moments and ranges: end of `art/source/sfx/THIRD-SET.md`, lines in `Shared/Audio.luau`. Still open on your side: the balance in a real round (order in `SECOND-PASS.md`, "The mix in real play").

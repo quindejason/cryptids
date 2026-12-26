@@ -99,9 +99,9 @@ class Car(Alm):
 
     def couple(self, x, e, z=3.0):
         s = self.s
-        s.box((2.0, .5, .6), (x + e * .9, 0, z), RUSTP)
-        s.box((.7, 1.0, .95), (x + e * 2.0, .1, z), RUSTP, cut=.16)
-        s.box((.8, .3, .9), (x + e * 2.35, -.45, z), RUSTP, cut=.12)
+        s.box((2.0, .5, .6), (x + e * .9, 0, z), IRONP)
+        s.box((.7, 1.0, .95), (x + e * 2.0, .1, z), IRONP, cut=.16)
+        s.box((.8, .3, .9), (x + e * 2.35, -.45, z), IRONP, cut=.12)
         s.tube([(x, 1.4, z - .1), (x + e * .8, 1.45, z - .5), (x + e * 1.1, 1.4, z - 1.6)], .1, SOOT, 6)        # the hose of the air brake
         s.tube([(x + e * .15, -4.6, z + .5), (x + e * .3, -4.6, z + .2), (x + e * .3, -.2, z + .7)], .06, RUSTP, 5)
 
