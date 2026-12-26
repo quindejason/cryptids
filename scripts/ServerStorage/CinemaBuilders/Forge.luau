@@ -47,6 +47,9 @@ F.Surfaces = {
 	RedMud = { M.Mud, 10, 107297197734538, 100008003617967, 124999807013809, 98258340664020 },
 	Pasture = { M.Grass, 10, 112259253558012, 121671533189282, 105986360916252, 72526898065740 },
 	OldBrick = { M.Brick, 9, 102583685234917, 104969613509324, 102848564549267, 79721480141126 },
+	Snow = { M.Snow, 12, 78192231914376, 99882541925785, 127279091080471, 130094836932052 }, -- from here: Krampus's village
+	SnowTrod = { M.Snow, 9, 74831261399868, 111005643538130, 135110993960248, 134893164603743 },
+	Ice = { M.Ice, 14, 102775385036314, 118432379497854, 136469973708315, 78837460058648 },
 	Green = { M.LeafyGrass, 6, 0, 0, 134370294264119, 0 }, -- fronds and leaves: their colour comes from the model alone
 }
 local TINT = { Rough = rgb(190, 214, 236), Walnut = rgb(236, 214, 184) } -- the photographs are redder than these woods should be
@@ -90,7 +93,8 @@ local TURN = {
 	["2"] = CFrame.fromMatrix(Vector3.zero, V3(0, 1, 0), V3(-1, 0, 0), V3(0, 0, 1)),
 }
 
-F.Pictures = { -- pieces with a picture of their own instead of the redwood's leaves: colour with holes, bumps, roughness
+F.Pictures = { -- pieces, or whole kits, with a picture of their own instead of the redwood's leaves: colour with holes, bumps, roughness
+	TirolThings = { 137588031649531, 108159904837738, 128612844837713 }, -- art/source/alpine: wreaths, garlands, straw stars, lace, gingerbread
 	Puddle = { 127977585923450, 95090795578175, 104820455507011 }, -- art/source/pueblo/puddle.py
 }
 
@@ -128,7 +132,7 @@ function F.sort(model, pack)
 		p.Color = Color3.new(1, 1, 1)
 		if surface == "Leaf" then
 			local skin = Instance.new("SurfaceAppearance")
-			local pic = F.Pictures[prop] or LEAF
+			local pic = F.Pictures[prop] or F.Pictures[pack] or LEAF
 			skin.ColorMap, skin.NormalMap, skin.RoughnessMap = "rbxassetid://" .. pic[1], "rbxassetid://" .. pic[2], "rbxassetid://" .. pic[3]
 			skin.AlphaMode = Enum.AlphaMode.Transparency
 			if prop == "Chart" then
@@ -177,7 +181,7 @@ function F.on(b, packs, notes)
 	end
 	for _, list in notes do
 		for name, rows in list do
-			self.notes[name] = rows
+			self.notes[name] = self.notes[name] or rows -- two kits with a piece of the same name: the first one counts, as for the models
 		end
 	end
 	return self
@@ -393,9 +397,9 @@ function F:box(kind, cf, size, out)
 end
 
 -- doors of hiding places: how each one opens. Those of boxes turn like a cupboard's, a name that ends in 2 the other way
-local OPENS = { ClosetDoor = deg(0, 112, 0), WardrobeDoor = deg(0, 108, 0), LatrineDoor = deg(0, 106, 0), CurtainDoor = CF(1.5, 0, 0.08), TombDoor = CF(2.3, -0.1, 0.5) * deg(0, 9, -6) }
+local OPENS = { ClosetDoor = deg(0, 112, 0), WardrobeDoor = deg(0, 108, 0), PaintWardrobeDoor = deg(0, 108, 0), LatrineDoor = deg(0, 106, 0), CurtainDoor = CF(1.5, 0, 0.08), TombDoor = CF(2.3, -0.1, 0.5) * deg(0, 9, -6) }
 local AJAR = { TombDoor = 0.55 }
-local LIDS = { ChestLid = true, TrunkLid = true }
+local LIDS = { ChestLid = true, TrunkLid = true, PaintChestLid = true }
 local SCALE = { small = 0.7, low = V3(1, 0.86, 1) } -- low: a closet under a low roof
 function F:raise(name, cf, o)
 	o = o or {}
@@ -468,6 +472,21 @@ function F:raise(name, cf, o)
 				end
 				self:flame(at * CF(0.02, 0.84, 0), 0.9, 15, 0.9)
 			end
+		elseif kind == "flame" then -- a candle or a lantern that the model already has
+			local p = self:flame(at, o.flame or 1, o.range or 15, o.bright or 0.9, o)
+			if not lit then
+				p.Transparency, p.PointLight.Enabled = 1, false
+			end
+			marks.flame = marks.flame or {}
+			table.insert(marks.flame, { at, size, tag, p })
+		elseif kind == "ember" then -- what still glows behind the door of a stove
+			if lit then
+				local p = b:bit(size, at, EMBER, M.Neon, { Name = "Ember", CastShadow = false })
+				local g = Instance.new("PointLight")
+				g.Color, g.Range, g.Brightness, g.Shadows = rgb(255, 120, 60), 14, 0.8 * F.Dark, false
+				g.Parent = p
+				p:SetAttribute("Flicker", true)
+			end
 		elseif kind == "fire" then
 			if tag ~= "stove" or o.tag == "lit" then
 				if tag == "stove" then
@@ -523,6 +542,8 @@ function F:raise(name, cf, o)
 			marks.triangle = at
 		elseif kind == "item" then
 			table.insert(self.items, at.Position)
+		elseif kind == "hide:Chest" and o.tag ~= "hide" or kind == "box:Chest" and o.tag == "hide" then -- a chest is either to search or to get into
+			continue
 		elseif kind:sub(1, 5) == "hide:" then
 			local what = kind:sub(6)
 			hide = self:hide(what, at, size, what == "Closet" and 4 or what == "Latrine" and 5.4 or what == "Tree" and 11.6 or size.Z / 2 + 3.2, what ~= "Closet" and what ~= "Latrine" and size.Y < 5 and CF(0, size.Y * 0.62, -size.Z / 2 + 0.2) or nil)
@@ -552,6 +573,8 @@ function F:raise(name, cf, o)
 				local piece, at = kind:sub(6), m[1]
 				if OPENS[piece] and hide then
 					self:swing(hide, piece, at, OPENS[piece], o.ajar or AJAR[piece] or b.rng:NextNumber() < 0.3 and b.rng:NextNumber(0.06, 0.2) or 0, "Door", s)
+				elseif LIDS[piece] and o.tag == "hide" then
+					self:swing(hide, piece, at, deg(82, 0, 0), 0, "Door", s)
 				elseif LIDS[piece] and box then
 					self:swing(box, piece, at, deg(82, 0, 0), 0, "Lid", s)
 				elseif box then

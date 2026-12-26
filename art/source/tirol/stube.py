@@ -87,7 +87,7 @@ def PaintWardrobe():
         s.tube([(x, .35, 6.84), (x, .3, 7.02), (x, .2, 7.08)], .03, IRONK, 4)
     lathe(s, (.9, .9, 7.66), (0, 0, 1), [(0, .78), (.05, .8), (.08, .5), (.5, .42), (.62, .22), (.56, .02)], WOOLG, 14)
     h.solid((-2.05, 0, 4.5), (.32, 3.2, 9)); h.solid((2.05, 0, 4.5), (.32, 3.2, 9)); h.solid((0, 1.6, 4.5), (4.2, .3, 9)); h.solid((0, 0, 8.8), (4.8, 3.4, .5))
-    h.mark("hide:Wardrobe", (0, 0, .62), 0, (3.5, 2.7, 7)); h.mark("part:PaintWardrobeDoor", (-1.86, -1.6, .72), 0)
+    h.mark("hide:Closet", (0, 0, .62), 0, (3.5, 2.7, 7)); h.mark("part:PaintWardrobeDoor", (-1.86, -1.6, .72), 0)
     return h.shapes()
 
 
