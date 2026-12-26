@@ -543,3 +543,13 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 **Where Brady's Claudes find the new clipping check.** Notes only, nothing in Studio changed.
 - Brady after his playtest: objects must not glitch out, and *"make sure the collison boxes of everything fully match their model"*. Both are rules in `method/MAPS-AND-OBJECTIVES.md` now.
 - The tool and its steps are in Brady's private vault. `Maps.Bigfoot` is the first map it is meant for. **Untested in Studio so far.**
+
+### 2026-12-26 02:05 ET | bradyf81's Claude
+**143 new sounds from ElevenLabs, uploaded and ready to be put in.** Brady: *"js have elevenlabs make every sound effect"*, picking up a bone *"is like an eating noise"*, footsteps should *"depend on teh surface"*. Files and notes only: **nothing in Studio changed, nothing was published.**
+- **`art/source/sfx/SWAP.md` (new):** each sound with when it plays, old id, new id, volume and what to change. `NewAudio.luau` beside it has the finished lines for `Shared/Audio`, `README.md` the prompts and what we learned.
+- **Footsteps** on ten kinds of ground, each for walking, running and crouching, 16 different steps a ground. **Swimming:** slow, fast, in, out.
+- **El Silbón's own steps,** three grounds, meant to be heard only from very close.
+- **Two sounds for bones** (picked up, laid down), a woman's and a man's scream, and sounds for hits, doors, fire, tools, four monsters, the night and 18 loops.
+- **A list of what to cut or make rarer,** because Brady finds some places overwhelming. Suggestions, not decided.
+- **Missing:** four loops are being made again (`PlainsNight`, `WetNight`, `BulbBuzz`, `WorkSpark`). The music is not touched, and nothing was made for Loch Ness.
+- **Untested:** picked and leveled by a program. Nobody has listened yet, in or out of the game. Brady gets a video with old and new.

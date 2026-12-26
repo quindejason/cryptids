@@ -51,7 +51,7 @@
 `GAME_GUIDE.md` says how each part works and what every script is for.
 
 ## Next
-1. Sound effects: quindejason says they are "terrible". Which ones are worst is not known yet.
+1. Sound effects: quindejason says they are "terrible". **New ones for nearly everything are uploaded (26 Dec) and wait to be put into `Shared/Audio`:** `art/source/sfx/SWAP.md`. Picked by program, Brady has not heard them yet.
 2. Play each cryptid as a person, and fix what is wrong with hunting.
 3. Bots win Mothman, Bigfoot and Yeti once more.
 4. **Done:** two hits and El Silbón's bones. Next: real objectives for the Wendigo and Krampus, once their proposals are settled.
