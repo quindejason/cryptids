@@ -492,7 +492,7 @@ function Night.step(dt)
 	if held.Parent ~= parent then
 		held.Parent = parent
 	end
-	if parent and torches[mine] then -- just behind the head of the lamp, where the others see it too
+	if parent and torches[mine] and not mine:GetAttribute("Masked") then -- not with the claws of the Skinwalker (its own hands would show). Just behind the head of the lamp, where the others see it too
 		local cf = torches[mine].cf
 		Arms.put("Right", (cf * CFrame.new(0.02, -0.06, 0.66)).Position, (camera.CFrame * CFrame.new(1.9, -2.3, 0.9)).Position, 0.42)
 	end

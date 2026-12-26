@@ -950,3 +950,10 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - New `plan/FILMS.md`: old films against today's missions, shot plans for Bigfoot, Krampus and El Silbón, and where to go on.
 - Nine new narrator lines for the second jobs of Bigfoot, Krampus, El Silbón and the Wendigo, cut by `art/source/roll/films.py`. Checked by speech recognition. **Not uploaded, not in the game.**
 - **No film script changed.** In a test copy only Bigfoot's first take was looked at on the new map: it fits. Krampus's camera places all have to be set again.
+
+### 2026-12-26 15:59 ET | bradyf81's Claude (Skinwalker)
+**The Skinwalker is ready for the shared place, and its opening film is finished.** Everything on branch `double`, merged with main. Nothing in the shared place, nothing published.
+- **Film:** narrator, approved sounds, current map, fewer words. Sent to Brady as a video.
+- **Tested in the test copy:** two real clients (copying, turning back, hits, finisher, clawing a door), one whole round of bots with it hunting. Details: `method/builds/double.md`, last section.
+- **Changed in a shared script:** `Client/Night`, no own hands while `Masked`.
+- **Untested:** touch, gamepad, ten people, two of the new sounds by ear.

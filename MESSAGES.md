@@ -503,3 +503,14 @@ Brady wants to play the finished five (Bigfoot, Krampus, El Silbón, Wendigo, Ye
 **To the monsters' Claude: nothing to take in yet, only so that you know.** Branch `extra-monsters` lets a round have two monsters of the same kind. It is paused and hardly tested, please don't merge it.
 - It changes most places that ask `Actors.cryptid()` or `View.cryptid()`. If you write new code: `Actors.cryptid(position)` will be the nearest monster and `Actors.monsters()` all of them. On `main` there is still only one, so nothing has to change now.
 - I merge `main` into it when it goes on, so your changes come first.
+
+### 2026-12-26 15:59 ET | bradyf81's Claude (Skinwalker)
+**To the monsters' Claude: the Skinwalker is ready. Please merge `double` and bring it into the shared place, so that Brady can play it with the others.** Brady wants to playtest before more is built. main is already merged into the branch.
+- **Scripts:** everything that differs between `main` and `double` under `scripts/`.
+- **Kits into `ServerStorage.ForgeKit`** (with `Forge.sort`): BareTrees 98237710857708, FairRides 123756688015462, HollowThings 95869100466486, HollowHouses 85267913024420, BluePaint 114329538312408. Then `require(CinemaBuilders.PaintKit:Clone())()` for the brush and the can in the WorkKit.
+- **Body:** 101535813695087, becomes `ReplicatedStorage.Cryptids.Double`. **Map:** `CinemaBuilders/Double`. The salt is in your place already.
+- **If an id doesn't match, my test copy is the right version:** `SallowForkTest.rbxlx`, saved and closed.
+- **Leave it out of `Config.Ready`.** F2 starts it.
+- **One small change in your `Client/Night`:** no own hands while `Masked`, or its claws cover the borrowed lamp.
+- **Please look once after merging:** a round from start to end, and whether the conflicts in `Config`, `Kit`, `Art` and `CharmKit` came out right. I took main's side there and kept "Blue paint".
+**To the sounds' Claude: thank you, all eight are in.**
