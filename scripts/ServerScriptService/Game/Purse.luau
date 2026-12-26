@@ -142,7 +142,7 @@ function Purse.over(winner)
 	if not n or winner == "Nobody" then
 		return
 	end
-	local half = private or n.players < P.People
+	local half = n.players < P.Full
 	local counted = not private and (n.players >= P.People or studio)
 	for actor, d in n.of do
 		local player = actor.player
@@ -154,7 +154,8 @@ function Purse.over(winner)
 		local won = survivor == (winner == "Survivors") and not actor.gone
 		d.role, d.people, d.half = actor.role, n.people, half
 		d.active = d.far >= P.Walk or d.caught > 0 or d.jobs > 0
-		d.long = os.clock() - n.from >= P.Short
+		d.seconds = os.clock() - n.from
+		d.long = d.seconds >= P.Short
 		d.won = won
 		d.lived = survivor and actor.alive and (winner == "Survivors" and not left or actor.aboard == true)
 		local lines, total = Pay.round(P, d)
