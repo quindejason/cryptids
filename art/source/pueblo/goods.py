@@ -165,7 +165,7 @@ def Wardrobe():
         loft(s, P, c)
     lathe(s, (1.0, .9, 7.68), (0, 0, 1), [(0, .85), (.05, .9), (.09, .5), (.55, .42), (.62, .25), (.55, .02)], STRAW, 14)
     h.solid((-2.02, 0, 4.5), (.32, 3.2, 9)); h.solid((2.02, 0, 4.5), (.32, 3.2, 9)); h.solid((0, 1.55, 4.5), (4.2, .3, 9)); h.solid((0, 0, 8.8), (4.6, 3.4, .5))
-    h.mark("hide:Wardrobe", (0, 0, .62), 0, (3.5, 2.7, 7))
+    h.mark("hide:Closet", (0, 0, .62), 0, (3.5, 2.7, 7))
     h.mark("part:WardrobeDoor", (-1.84, -1.58, .72), 0)
     return h.shapes()
 
@@ -681,6 +681,14 @@ def HomeAltar():
 
 
 @prop
+def Candle():                                # one stub in the lid of a tin, .84 to the wick
+    h = House("Candle", 46); s = h.s
+    lathe(s, (0, 0, 0), (0, 0, 1), [(0, .3), (.05, .32), (.12, .34), (.11, .3), (.04, .27), (.05, .02)], IRON, 12)
+    candle(s, (0, 0, .04), .8, .13)
+    return h.shapes()
+
+
+@prop
 def Candles():                               # a tin tray of stubs, 3 wide: what people light for somebody
     h = House("Candles", 41); s = h.s; r = h.r
     s.box((3.0, 1.2, .08), (0, 0, .04), IRON, cut=0)
@@ -1020,7 +1028,7 @@ def Blackboard():                            # 11 x 5, hangs on the wall behind 
     for x in (-5.65, 5.65):
         s.box((.3, .24, 5.3), (x, -.1, 0), CEDAR)
     s.box((9, .4, .1), (0, -.35, -2.6), CEDAR); s.box((.7, .3, .22), (3, -.36, -2.45), WOOD); s.tube([(-1, -.4, -2.52), (-.6, -.36, -2.52)], .04, WHITEP, 5)
-    h.mark("words", (0, -.14, 0), 0, (10.6, 4.6, .1))
+    h.mark("words", (0, -.14, 0), 0, (10.6, .1, 4.6))
     return h.shapes()
 
 
