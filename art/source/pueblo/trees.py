@@ -1,0 +1,435 @@
+# trees.py : what grows round El Silbon's village. Rain tree, palms, mango, banana, the bare ceiba over the grave, maize, reeds, grass. All leaves are geometry: no pictures with holes, no flicker.
+#   b.sh pueblo/trees.py look [names]     pictures            b.sh pueblo/trees.py     PuebloTrees.glb and its Notes
+import sys, os, math
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fork"))
+import numpy as np
+import forge
+from forge import dye, noise
+from carpentry import House, V, unit, frame, X, Y, Z, NOTES, write_notes
+from wood import shp, grid, end, leafq, R
+
+PROPS = {}
+PALM, PALMDEAD = dye("PalmBark", (150, 140, 126), .07), dye("Thatch", (138, 118, 88), .16)
+BARK, SMOOTH, TWIG = dye("Bark", (128, 112, 98), .06), dye("Bark", (150, 146, 134), .05), dye("Bark", (104, 90, 78), .10)
+SAMAN, MANGO, MANGO2 = dye("Green", (72, 94, 50), .26), dye("Green", (52, 76, 44), .22), dye("Green", (104, 82, 52), .2)
+FAN, FAN2, FANDRY = dye("Green", (86, 108, 66), .16), dye("Green", (104, 118, 72), .16), dye("Green", (150, 124, 82), .2)
+BANANA, BANANAOLD, STALK = dye("Green", (74, 100, 50), .14), dye("Green", (116, 94, 58), .18), dye("Green", (122, 128, 78), .1)
+MAIZE, MAIZEDRY, COB = dye("Green", (112, 122, 62), .2), dye("Green", (164, 140, 88), .2), dye("Green", (180, 150, 84), .1)
+REED, HYA, BLOOM = dye("Green", (96, 108, 62), .22), dye("Green", (70, 104, 52), .18), dye("Green", (142, 122, 168), .15)
+GRASS, GRASS2, SCRUB = dye("Green", (150, 138, 88), .2), dye("Green", (110, 116, 66), .22), dye("Green", (88, 98, 58), .26)
+
+
+def prop(f):
+    PROPS[f.__name__] = f
+    return f
+
+
+def tube(s, p, r, strip, n=7):
+    s.tube([V(*q) for q in p], r, strip, n, caps=False)
+
+
+def fan(s, hub, d, rad, strip, r, n=11, spread=2.5, cup=.25, droop=.35, up=None):
+    """The leaf of a fan palm: leaflets that hang together for half their length and droop at the tips. d = the way its stalk points."""
+    d = unit(d)
+    side = np.cross(d, V(0, 0, 1) if abs(d[2]) < .95 else V(1, 0, 0))
+    side = unit(side)
+    n_ = np.cross(side, d)
+    if up is not None and n_.dot(up) < 0:
+        n_ = -n_
+    v = (strip[0] + strip[1]) / 2
+    ray = lambda a, q: hub + (d * math.cos(a) + side * math.sin(a)) * rad * q + n_ * (cup * rad * (1 - math.cos(a)) * q)
+    def work():
+        for i in range(n):
+            a0, a1, a = (-spread + 2 * spread * k / n for k in (i, i + 1, i + .5))
+            long = (1 - .22 * abs(a) / spread) * r.uniform(.88, 1.06)
+            m = .56
+            tip = ray(a, long) - V(0, 0, droop * rad * r.uniform(.6, 1.4))
+            q = [hub, ray(a0, m * .96), tip, ray(a1, m * .96)]
+            q[1] = q[1] - n_ * .05 * rad * (i % 2); q[3] = q[3] - n_ * .05 * rad * ((i + 1) % 2)
+            nn = unit(n_ * .6 + V(0, 0, .5) + (ray(a, 1) - hub) / rad * .25)
+            s.add(q, [nn] * 4, [(0, 1, 2), (0, 2, 3)], [((0, v),) * 3] * 2)
+    s._one(work)
+
+
+def palm(name, seed, tall, r0, n, stalk, rad, lean=(1.5, 0), skirt=0, swell=0.0, droop=.35, ring=1):
+    r = R(seed)
+    f, s, g = shp(name, "Foot", 9), shp(name, None, 16, along=2), shp(name, None, 9)
+    lv = ([-2.5, 0, 1.2, 4, 8, 12] if tall > 14 else [-2.5, 0, .7, 1.6, 3.4, 5.6]) + [z for z in np.arange(17, tall - 3, 6.0)] + [tall]
+    P = []
+    for z in lv:
+        t = max(0, z) / tall
+        rad0 = r0 * (1 + .55 * math.exp(-max(0, z) / 1.1) + swell * math.exp(-((t - .45) / .2) ** 2) - .22 * t)
+        P.append([V(lean[0] * t * t + rad0 * math.cos(a) * r.uniform(.96, 1.04), lean[1] * t * t + rad0 * math.sin(a) * r.uniform(.96, 1.04), z) for a in np.arange(10) * 2 * math.pi / 10])
+    P = np.array(P)
+    grid(f, P[:6], PALM); grid(s, P[5:], PALM)
+    for j in range(7):                                                  # a skirt of thin roots at its foot
+        a = j * .9 + r.uniform(-.2, .2)
+        d = V(math.cos(a), math.sin(a), 0)
+        tube(f, [d * r0 * 1.2 + V(0, 0, .5), d * r0 * 1.7 + V(0, 0, .1), d * r0 * 2.2 - V(0, 0, .5)], [.16, .13, .08], PALM, 5)
+    top = V(lean[0], lean[1], tall)
+    for i in range(n):
+        t = i / n
+        a, e = i * 2.4 + r.uniform(-.25, .25), 1.35 - 1.75 * t ** .8                       # the young ones stand, the old ones hang
+        d = V(math.cos(a) * math.cos(e), math.sin(a) * math.cos(e), math.sin(e))
+        l = stalk * r.uniform(.85, 1.1) * (.75 + .25 * t)
+        hub = top + d * l - V(0, 0, .10 * l * t)
+        tube(g, [top - V(0, 0, .5), top + d * l * .5 + V(0, 0, .06 * l), hub], [.11, .08, .05], STALK, 4)
+        fan(g, hub, d - V(0, 0, .15 + .3 * t), rad * r.uniform(.88, 1.08), (FAN2 if r.random() < .3 else FAN) if t < .86 else FANDRY, r, 11, droop=droop, up=V(0, 0, 1))
+    for i in range(skirt):                                              # dead leaves that never fell
+        a, z = i * 2.4 + r.uniform(-.3, .3), tall - .6 - i / skirt * tall * .30
+        d = V(math.cos(a), math.sin(a), 0)
+        t = z / tall
+        c = V(lean[0] * t * t, lean[1] * t * t, z)
+        hub = c + d * r.uniform(.7, 1.3) - V(0, 0, 1.2)
+        fan(g, hub, d * .28 - V(0, 0, 1), rad * r.uniform(.8, 1.05), FANDRY, r, 8, spread=1.35, droop=.12, up=d)
+    return [f, s, g]
+
+
+@prop
+def PalmA():                                 # a llanera palm, 27 high, with its skirt of dead leaves
+    return palm("PalmA", 1, 27, .62, 26, 2.6, 2.9, (2.2, .6), skirt=16)
+
+
+@prop
+def PalmB():
+    return palm("PalmB", 2, 20, .58, 24, 2.5, 2.8, (-1.4, 1.2), skirt=9)
+
+
+@prop
+def PalmC():                                 # a young one, whose leaves come down to your head
+    return palm("PalmC", 3, 8.5, .55, 20, 2.6, 2.7, (.4, 0))
+
+
+@prop
+def Moriche():                               # stands with its feet in the water, 38 high
+    return palm("Moriche", 4, 38, .85, 24, 5.6, 3.9, (2.4, -1.2), skirt=5, swell=.16, droop=.6)
+
+
+@prop
+def MoricheB():
+    return palm("MoricheB", 5, 30, .8, 22, 5.2, 3.7, (-2.6, 1.0), skirt=6, swell=.14, droop=.6)
+
+
+def limb(s, r, p, d, long, r0, strip, bend=.25, up=.0, n=4, sides=7):
+    """A crooked branch: returns where it runs, to grow the next ones on."""
+    pts, d = [V(*p)], unit(V(*d))
+    for i in range(n):
+        d = unit(d + V(*r.normal(0, bend, 3)) + V(0, 0, up))
+        pts.append(pts[-1] + d * long / n)
+    s.tube(pts, [r0 * (1 - .62 * i / n) for i in range(n + 1)], strip, sides, caps=False)
+    return pts, d
+
+
+def tuft(s, r, c, n, wide, high, leaf, strip, flat=.3):
+    """A cloud of leaves round c."""
+    for _ in range(n):
+        a, q = r.uniform(0, 6.283), math.sqrt(r.random())
+        p = c + V(math.cos(a) * q * wide, math.sin(a) * q * wide, r.uniform(-.5, .5) * high * (1.1 - q * .5))
+        b = a + r.uniform(-1.1, 1.1)
+        leafq(s, p, V(math.cos(b), math.sin(b), r.uniform(-flat, flat)), V(-math.sin(b), math.cos(b), r.uniform(-.35, .35)), leaf * r.uniform(.75, 1.25), leaf * .62, strip, leaf * .12, leaf * .06)
+
+
+@prop
+def RainTree():                              # the saman on the plaza: an umbrella 54 wide, 27 high. The whole village sat under it
+    name = "RainTree"
+    r = R(11)
+    f, s, g = shp(name, "Foot", 9), shp(name, None, 16, along=2), shp(name, None, 9)
+    k, tall = 20, 9.5
+    P = []
+    for z in (-2, 0, .8, 2, 4, 6.5, 9.5):
+        row = []
+        for j in range(k):
+            a = 2 * math.pi * j / k
+            foot = math.exp(-max(0, z) / 1.5)
+            q = 2.1 * (1 + .75 * foot * (.55 + .45 * math.cos(5 * a + .6)) + .10 * math.cos(3 * a + z * .2) + .05 * math.cos(7 * a - z * .4) + .12 * max(0, z - 6.5) / 3)
+            row.append(V(q * math.cos(a) + .04 * z, q * math.sin(a) - .05 * z, z))
+        P.append(row)
+    grid(f, P, BARK)
+    for j in range(6):                                                  # roots that run over the ground, thick and crooked, each with its own way
+        a = j * 1.05 + r.uniform(-.25, .25)
+        d, w = V(math.cos(a), math.sin(a), 0), V(-math.sin(a), math.cos(a), 0) * r.uniform(-1.6, 1.6)
+        tube(f, [d * 2.0 + V(0, 0, 1.3), d * 3.4 + V(0, 0, .45), d * 5.0 + w * .5 + V(0, 0, .16), d * 7.2 + w - V(0, 0, .5)], [.75, .5, .36, .2], BARK, 8)
+    top = V(.38, -.48, 9)
+    ends = []
+    for j in range(7):
+        a = j * .9 + r.uniform(-.2, .2)
+        p, d = limb(s, r, top + V(math.cos(a), math.sin(a), 0) * .9, V(math.cos(a), math.sin(a), .75), 15, 1.05, BARK, .13, -.06, 5, 8)
+        for i in (2, 3, 4, 5):
+            for e in (-1, 1):
+                b = a + e * r.uniform(.4, 1.1)
+                q, dd = limb(s, r, p[i], V(math.cos(b), math.sin(b), .35), r.uniform(5.5, 10), .34, TWIG, .16, -.02, 3, 5)
+                ends += [q[-1], q[-2]] if i > 2 else [q[-1]]
+    for c in ends:
+        hang = -.0045 * (c[0] ** 2 + c[1] ** 2)                         # it bows down to its edge, like a parasol
+        c = V(c[0], c[1], 24.5 + hang * 1.0 + r.uniform(-1, 1)) * .55 + c * .45
+        tuft(g, r, c, 40, 3.7, 1.9, 1.5, SAMAN)
+    return [f, s, g]
+
+
+@prop
+def Mango():                                 # dark and round, 24 across, 21 high. Nothing sees you under it
+    name = "Mango"
+    r = R(12)
+    f, s, g = shp(name, "Foot", 9), shp(name, None, 16, along=2), shp(name, None, 9)
+    P = [[V(1.25 * (1 + .6 * math.exp(-max(0, z) / .9) + .08 * math.cos(4 * a)) * math.cos(a), 1.25 * (1 + .6 * math.exp(-max(0, z) / .9) + .08 * math.cos(3 * a)) * math.sin(a), z) for a in np.arange(14) * 2 * math.pi / 14] for z in (-1.5, 0, .8, 2.4, 5, 7)]
+    grid(f, P, BARK)
+    ends = []
+    for j in range(6):
+        a = j * 1.05 + r.uniform(-.2, .2)
+        p, d = limb(s, r, V(0, 0, 6.6), V(math.cos(a), math.sin(a), r.uniform(.5, 1.3)), 10, .6, BARK, .14, 0, 4, 7)
+        for i in (2, 3, 4):
+            b = a + r.uniform(-1.2, 1.2)
+            q, _ = limb(s, r, p[i], V(math.cos(b), math.sin(b), r.uniform(-.1, .7)), 4.5, .22, TWIG, .15, 0, 2, 5)
+            ends.append(q[-1])
+    for i in range(64):                                                 # a round skin of leaves
+        a, e = i * 2.4, math.asin(-.35 + 1.33 * (i + .5) / 64)
+        c = V(math.cos(a) * math.cos(e) * 10.4, math.sin(a) * math.cos(e) * 10.4, 12.2 + 8.4 * math.sin(e)) * 1.0 + V(*r.normal(0, .5, 3))
+        for _ in range(27):
+            p = c + V(*r.normal(0, 1.15, 3))
+            o = unit(p - V(0, 0, 11))
+            w = unit(np.cross(o, V(0, 0, 1)) + V(*r.normal(0, .3, 3)))
+            leafq(g, p, unit(o * .9 - V(0, 0, r.uniform(-.2, .7)) + w * r.uniform(-.9, .9)), w, r.uniform(1.7, 2.4), 1.05, MANGO2 if r.random() < .08 else MANGO, .1, .06)
+    h = House(name, 1)
+    return [f, s, g]
+
+
+@prop
+def Ceiba():                                 # over the grave: 66 high, never a leaf since they buried him. Its roots stand like walls, you can hide between two of them
+    name = "Ceiba"
+    r = R(13)
+    f, s = shp(name, "Foot", 9), shp(name, None, 24, along=2)
+    k = 32
+    P = []
+    lean = V(2.5, 1.0, 0)
+    for z in (-3, 0, .8, 2, 3.6, 6, 9, 13):
+        row = []
+        for j in range(k):
+            a = 2 * math.pi * j / k
+            foot = math.exp(-max(0, z) / 4.2)
+            fold = max(0, math.cos(4 * a + .5)) ** 3
+            q = 3.1 * (1 + 1.5 * foot * fold - .10 * foot + .05 * math.cos(3 * a + z * .1)) * (1 - .012 * z)
+            row.append(V(q * math.cos(a), q * math.sin(a), z) + lean * (max(0, z) / 66))
+        P.append(row)
+    P = np.array(P)
+    grid(f, P[:7], SMOOTH)
+    Q = [P[6][::2]]
+    for z in (20, 30, 40, 48):
+        Q.append([V(2.7 * (1 - .012 * z) * math.cos(a) * r.uniform(.96, 1.04), 2.7 * (1 - .012 * z) * math.sin(a) * r.uniform(.96, 1.04), z) + lean * (z / 66) for a in np.arange(16) * 2 * math.pi / 16])
+    grid(s, Q, SMOOTH)
+    for j in range(4):                                                  # the walls of its roots run on over the ground
+        a = (2 * math.pi * j - .5) / 4
+        d, w = V(math.cos(a), math.sin(a), 0), V(-math.sin(a), math.cos(a), 0) * r.uniform(-3, 3)
+        tube(f, [d * 6.4 + V(0, 0, 1.2), d * 9 + w * .3 + V(0, 0, .6), d * 12.5 + w * .7 + V(0, 0, .2), d * 16 + w - V(0, 0, .6)], [.9, .7, .5, .25], SMOOTH, 8)
+    for i in range(46):                                                 # thorns
+        a, z = r.uniform(0, 6.283), r.uniform(7, 24)
+        d = V(math.cos(a), math.sin(a), 0)
+        c = lean * z / 66 + V(0, 0, z) + d * 3.0 * (1 - .012 * z)
+        tube(s, [c - d * .2, c + d * .55 + V(0, 0, .12)], [.24, .02], SMOOTH, 5)
+    top = lean * .72 + V(0, 0, 46)
+    for j in range(8):                                                  # arms that stand out flat, black in front of the moon
+        a, z = j * .785 + r.uniform(-.2, .2), (30, 47, 37, 48, 42, 46, 34, 48)[j]
+        c = lean * z / 66 + V(0, 0, z)
+        p, d = limb(s, r, c, V(math.cos(a), math.sin(a), .35 if z < 44 else .8), 21 if z < 44 else 17, 1.25, SMOOTH, .15, .03, 6, 8)
+        for i in (2, 3, 4, 5, 6):
+            for _ in range(2):
+                b = a + r.uniform(-1.4, 1.4)
+                q, dd = limb(s, r, p[i], V(math.cos(b), math.sin(b), r.uniform(0, .9)), r.uniform(6, 11), .42, SMOOTH, .24, .04, 4, 5)
+                for u in (1, 2, 3, 4):
+                    b2 = b + r.uniform(-1.2, 1.2)
+                    limb(s, r, q[u], V(math.cos(b2), math.sin(b2), r.uniform(-.1, .9)), r.uniform(2.5, 5), .14, TWIG, .28, .02, 2, 4)
+    return [f, s]
+
+
+@prop
+def Banana():                                # three stems in one clump, 11 high, leaves torn by the wind
+    name = "Banana"
+    r = R(14)
+    s, g = shp(name, "Foot", 9), shp(name, None, 9)
+    for x, y, h in ((0, 0, 7.2), (1.7, .9, 5.4), (-.9, 1.6, 4.2)):
+        tip = V(x + r.uniform(-.5, .5), y + r.uniform(-.5, .5), h)
+        tube(s, [V(x, y, -.6), V(x, y, h * .4), tip], [.52, .42, .26], STALK, 8)
+        for i in range(8):
+            a, dead = i * 2.4 + r.uniform(-.3, .3), i > 5
+            d = V(math.cos(a), math.sin(a), 0)
+            w = V(-d[1], d[0], 0)
+            l, rise = h * r.uniform(.75, .95), (1.5 - .17 * i) if not dead else -.1
+            c = lambda t: tip + d * l * (t * .9) + V(0, 0, l * (rise * .62 * t - (.62 if not dead else .85) * t * t))
+            strip = BANANAOLD if dead or r.random() < .1 else BANANA
+            v = (strip[0] + strip[1]) / 2
+            m, sags = 11, r.uniform(.25, .45) + (.5 if dead else 0)
+            wave = r.uniform(0, 6)
+            for q in range(m):                                          # from the rib to the edge, cut into strips
+                t0, t1 = .14 + .86 * q / m, .14 + .86 * (q + 1) / m
+                wide = lambda t: 1.15 * h / 7 * math.sin(math.pi * min(1, .16 + .8 * t)) ** .6
+                for e in (-1, 1):
+                    sg = lambda t: (sags + .12 * math.sin(9 * t + wave + e)) * wide(t)
+                    torn = r.random() < (.45 if dead else .28)
+                    drop = r.uniform(.15, .5) if torn else 0
+                    f = [c(t0), c(t1), c(t1 - (.028 if torn else 0)) + w * e * wide(t1) - V(0, 0, sg(t1) + drop), c(t0) + w * e * wide(t0) - V(0, 0, sg(t0) + drop * .4)]
+                    n = unit(np.cross(f[1] - f[0], f[3] - f[0]))
+                    n = n if n[2] > 0 else -n
+                    g._quad(f, unit(n + V(0, 0, .3)), [(0, v)] * 4)
+    hh = House(name, 2)
+    hh.solid((.2, .6, 3), (2.6, 2.2, 6.4))
+    return [s, g]
+
+
+def maize(s, r, x, y, tall, dry):
+    lean = V(*r.normal(0, .35, 2), 0)
+    strip = MAIZEDRY if dry else MAIZE
+    v = (strip[0] + strip[1]) / 2
+    tube(s, [V(x, y, -.2), V(x, y, tall * .5) + lean * .4, V(x, y, tall) + lean], [.09, .075, .03], STALK, 4)
+    for i in range(7):
+        z, a = tall * (.18 + .1 * i), i * 3.14 + r.uniform(-.5, .5) + (x * 7 % 3)
+        d, p = V(math.cos(a), math.sin(a), 0), V(x, y, z) + lean * z / tall
+        w, l = V(-d[1], d[0], 0) * .15, tall * r.uniform(.28, .4)
+        q = [p, p + d * l * .5 + V(0, 0, l * .32), p + d * l * .95 - V(0, 0, l * r.uniform(-.05, .4))]
+        def work():
+            s._quad([q[0] - w * .6, q[0] + w * .6, q[1] + w, q[1] - w], V(0, 0, 1), [(0, v)] * 4)
+            s.add([q[1] - w, q[1] + w, q[2]], [V(0, 0, 1)] * 3, [(0, 1, 2)], [((0, v),) * 3])
+        s._one(work)
+    if r.random() < .5:
+        p = V(x, y, tall * .5) + lean * .5
+        tube(s, [p, p + V(.18, .1, .4), p + V(.26, .14, .95)], [.09, .13, .04], COB, 5)
+
+
+@prop
+def MaizeRow():                              # 10 long, two rows, over your head: you can stand in it and not be seen
+    s = shp("MaizeRow", None, 9)
+    r = R(15)
+    for i in range(13):
+        for y in (-.9, .9):
+            if r.random() < .93:
+                maize(s, r, -4.8 + .8 * i + r.normal(0, .1), y + r.normal(0, .12), r.uniform(6.4, 8.0), r.random() < .45)
+    return [s]
+
+
+@prop
+def MaizeDown():                             # something walked through here
+    s = shp("MaizeDown", None, 9)
+    r = R(16)
+    for i in range(16):
+        a, x, y = r.normal(1.2, .35), r.uniform(-4, 4), r.uniform(-1.6, 1.6)
+        d = V(math.cos(a), math.sin(a), 0)
+        z = r.uniform(.1, .5)
+        l = r.uniform(4.5, 6.5)
+        p = V(x, y, z)
+        tube(s, [p, p + d * l * .5 + V(0, 0, .3), p + d * l], [.09, .075, .03], STALK, 4)
+        for k in range(5):
+            b = a + r.uniform(-1, 1)
+            leafq(s, p + d * l * (.2 + .17 * k) + V(0, 0, .15), V(math.cos(b), math.sin(b), .1), V(-math.sin(b), math.cos(b), 0), 2.2, .32, MAIZEDRY, .2)
+    return [s]
+
+
+def blades(s, r, n, wide, low, high, strips, thick=.07, bend=.5, dip=.15):
+    for i in range(n):
+        a, q = r.uniform(0, 6.28), wide * math.sqrt(r.random())
+        p = V(q * math.cos(a), q * math.sin(a), -dip)
+        b = a + r.uniform(-.8, .8)
+        d = V(math.cos(b), math.sin(b), 0)
+        w = V(-d[1], d[0], 0) * thick * r.uniform(.8, 1.2)
+        h = r.uniform(low, high)
+        strip = strips[int(r.random() * len(strips))]
+        v = (strip[0] + strip[1]) / 2
+        m, t = p + d * h * .12 + V(0, 0, h * .6), p + d * h * bend * r.uniform(.5, 1) + V(0, 0, h * r.uniform(.82, 1))
+        def work():
+            s._quad([p - w, p + w, m + w * .8, m - w * .8], unit(-d + V(0, 0, .8)), [(0, v)] * 4)
+            s.add([m - w * .8, m + w * .8, t], [unit(-d + V(0, 0, 1))] * 3, [(0, 1, 2)], [((0, v),) * 3])
+        s._one(work)
+
+
+@prop
+def Reeds():                                 # 6 wide, over your head, at the edge of the water
+    s = shp("Reeds", None, 9)
+    r = R(17)
+    blades(s, r, 90, 3.0, 5.0, 8.6, (REED, REED, GRASS), .085, .35, .8)
+    for i in range(9):
+        a, q = r.uniform(0, 6.28), 2.4 * math.sqrt(r.random())
+        p, h = V(q * math.cos(a), q * math.sin(a), -.8), r.uniform(6.6, 8.8)
+        tube(s, [p, p + V(.1, .1, h)], [.05, .04], STALK, 3)
+        tube(s, [p + V(.1, .1, h - .1), p + V(.12, .1, h + .1), p + V(.12, .1, h + 1.0), p + V(.12, .1, h + 1.15)], [.03, .13, .13, .02], MANGO2, 6)
+    return [s]
+
+
+@prop
+def ReedsLow():
+    s = shp("ReedsLow", None, 9)
+    blades(s, R(18), 74, 2.4, 2.2, 4.2, (REED, GRASS2), .06, .5, .8)
+    return [s]
+
+
+@prop
+def Bora():                                  # water hyacinth, a raft 7 wide. It drifts
+    s = shp("Bora", None, 9)
+    r = R(19)
+    for i in range(54):
+        a, q = r.uniform(0, 6.28), 3.4 * math.sqrt(r.random())
+        p = V(q * math.cos(a), q * math.sin(a) * .8, 0)
+        for k in range(3):
+            b = r.uniform(0, 6.28)
+            d = V(math.cos(b), math.sin(b), 0)
+            t = p + d * .3 + V(0, 0, r.uniform(.15, .75))
+            leafq(s, t, d + V(0, 0, r.uniform(.1, .7)), V(-d[1], d[0], 0), .75, .75, HYA, .05, .05)
+        if i % 6 == 0:
+            for k in range(6):
+                b = k * 1.05
+                leafq(s, p + V(0, 0, 1.0 + .07 * k), V(math.cos(b), math.sin(b), .6), V(-math.sin(b), math.cos(b), 0), .36, .26, BLOOM)
+    return [s]
+
+
+@prop
+def GrassDry():                              # the high grass of the savanna in November, 3 high
+    s = shp("GrassDry", None, 9)
+    blades(s, R(20), 80, 1.7, 1.6, 3.6, (GRASS, GRASS, GRASS2), .042, .7)
+    return [s]
+
+
+@prop
+def GrassLow():
+    s = shp("GrassLow", None, 9)
+    blades(s, R(21), 60, 1.6, .6, 1.5, (GRASS2, GRASS), .04, .8)
+    return [s]
+
+
+@prop
+def Scrub():                                 # chaparro: a crooked bush with leather leaves, 6 high
+    name = "Scrub"
+    r = R(22)
+    s, g = shp(name, None, 9), shp(name, None, 9)
+    for j in range(5):
+        a = j * 1.26 + r.uniform(-.3, .3)
+        p, _ = limb(s, r, V(.3 * math.cos(a), .3 * math.sin(a), -.3), V(math.cos(a), math.sin(a), 1.5), 5.4, .2, TWIG, .3, .05, 4, 5)
+        for i in (2, 3, 4):
+            q, _ = limb(s, r, p[i], V(*r.normal(0, 1, 2), .5), 1.8, .08, TWIG, .3, 0, 2, 4)
+            tuft(g, r, q[-1], 13, 1.0, 1.3, .95, SCRUB, .6)
+    return [s, g]
+
+
+@prop
+def ScrubHide():                             # a ring of it, 11 wide and 7 deep: you can crouch in the middle
+    name = "ScrubHide"
+    r = R(23)
+    s, g = shp(name, None, 9), shp(name, None, 9)
+    for x, y in ((-4, -.6), (-3.2, 2.2), (0, 2.8), (3.3, 2.1), (4.1, -.7), (-2, -2.6), (2.1, -2.7)):
+        for j in range(3):
+            a = j * 2.1 + r.uniform(-.4, .4)
+            p, _ = limb(s, r, V(x, y, -.3), V(math.cos(a), math.sin(a), 1.9), 5.8, .17, TWIG, .28, .05, 4, 4)
+            for i in (1, 2, 3, 4):
+                tuft(g, r, p[i] + V(*r.normal(0, .3, 3)), 11, 1.15, 1.6, 1.05, SCRUB, .6)
+    h = House(name, 3)
+    h.mark("hide:Thicket", (0, 0, 0), 0, (4, 2.8, 5.2))
+    return [s, g]
+
+
+for _n in PROPS:
+    forge.SHADE[_n] = dict(dirt=.45, reach=9.0, mud=(.26, .18, .125))
+forge.SHADE["Mango"] = dict(dirt=.4, reach=12.0, deep=1.0)
+VIEWS = {n: ((-.6, -1, .28),) for n in PROPS}
+
+if __name__ == "__main__":
+    a = sys.argv[sys.argv.index("--") + 1:]
+    tag = os.environ.get("TAG", "")
+    forge.main("PuebloTrees" + tag, PROPS, a[1:], a[0], None, VIEWS)
+    if not (a[1:] and a[1] == "look"):
+        write_notes(os.path.join(a[0], "PuebloTrees" + tag + "Notes.luau"), None, "art/source/pueblo/trees.py")

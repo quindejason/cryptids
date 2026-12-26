@@ -148,6 +148,11 @@ def text(v):
 
 
 def arith(op, a, b):
+    v = _arith(op, a, b)
+    return bool(v) if type(v).__name__ in ("bool_", "bool") else v        # numpy's own False would count as true (found by the Skinwalker's Claude)
+
+
+def _arith(op, a, b):
     if op == "+": return a + b
     if op == "-": return a - b
     if op == "*": return a * b
@@ -161,7 +166,7 @@ def arith(op, a, b):
                 raise LuaError("attempt to concatenate %s" % type(q).__name__)
         return text(a) + text(b)
     if op == "==": return a == b if type(a) in (int, float, str, bool, type(None)) or not isinstance(a, T) else a is b
-    if op == "~=": return not arith("==", a, b)
+    if op == "~=": return not _arith("==", a, b)
     if op == "<": return a < b
     if op == ">": return a > b
     if op == "<=": return a <= b

@@ -151,7 +151,7 @@ class Casa(House):
         self.s._one(work)
 
     # ------------------------------------------------------------ a wall
-    def clay(self, a, b, z0, z1, holes=(), top=None, thick=1.0, dado=3.3, foot=1.0, ends=(1, 1), lost=(), bare=.9, step=1.25, inner=True, solid=True, colors=None):
+    def clay(self, a, b, z0, z1, holes=(), top=None, thick=1.0, dado=3.3, foot=1.0, ends=(1, 1), lost=(), bare=.9, step=1.25, inner=True, solid=True, colors=None, cap=False):
         """ends: 1 = another wall stands across this end, 0 = it is free, 2 = it runs into the side of another wall.   lost = [(x, z, rx, rz)]: where lime is off, outside; a fifth value 1 = inside.
         bare = how much falls off by itself (a number of places)."""
         r, L = self.r, self.lime
@@ -303,6 +303,13 @@ class Casa(House):
                 self.frame_(h, P, m, n, d, half, z0, foot)
         if top is None:                                                   # its upper side, seen under the eaves
             self.s._quad([P(0, -half, z1), P(long, -half, z1), P(long, half, z1), P(0, half, z1)], V(0, 0, 1), [(0, MUD[0] + .25)] * 2 + [(1, MUD[0] + .25)] * 2)
+        elif cap:                                                         # a wall that ends in the open: its top, worn round
+            cs = [q for q in xs]
+            for q0, q1 in zip(cs, cs[1:]):
+                for y0, y1, k0, k1 in ((-half, 0, 0, .16), (0, half, .16, 0)):
+                    f = [P(q0, y0, high(q0) + k0), P(q1, y0, high(q1) + k0), P(q1, y1, high(q1) + k1), P(q0, y1, high(q0) + k1)]
+                    g = unit(np.cross(f[1] - f[0], f[3] - f[0]))
+                    self.s._quad(f, g if g[2] > 0 else -g, [(0, (MUD[0] + MUD[1]) / 2)] * 4)
         for q, x in ((ends[0], 0), (ends[1], long)):                       # a free end
             if q == 0:
                 self.rim([P(x, -half, z0 - foot), P(x, half, z0 - foot)], [P(x, -half, high(x)), P(x, half, high(x))], c_out, out=d * (1 if x else -1))
