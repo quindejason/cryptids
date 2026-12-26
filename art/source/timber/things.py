@@ -739,7 +739,7 @@ def SparTree():                              # a fir with its top and its branch
     for a, z in ((200, 88), (340, 84), (90, 86)):         # the blocks that the cables run through
         d = Z(a) @ V(1, 0, 0)
         s.box((.5, 1.6, 2.6), d * 2.0 + V(0, 0, z), YELLOW, Z(a))
-        lathe(s, d * 1.7 + V(0, 0, z - .3), d, [(0, .1), (.02, 1.0), (.55, 1.0), (.57, .1)], IRON, 14)
+        lathe(s, d * 1.7 + V(0, 0, z - .3), d, [(0, .1), (.02, 1.0), (.62, 1.0), (.64, .1)], IRON, 14)
         s.tube([d * 1.2 + V(0, 0, z + 2.4), d * 2.0 + V(0, 0, z + 1.2)], .1, STEEL, 5)
     for i in range(24):                                  # irons to climb it
         s.tube([(0, -1.2, 2 + i * 3.4), (0, -2.4 + i * .03, 2 + i * 3.4)], .07, IRON, 5)

@@ -15,6 +15,7 @@ import numpy as np
 import bpy
 from mathutils import Vector, Matrix
 from mathutils.bvhtree import BVHTree
+from mathutils.geometry import tessellate_polygon
 import shape
 import calm
 from shape import V, unit, frame
@@ -205,9 +206,13 @@ def split(s, long=LONG):
                         k = [(x, y), (x + 1, y), (x + 1, y + 1), (x, y + 1)]
                         box.append((np.array([G[q] for q in k]), np.array([H[q] for q in k]), row))
                 continue
-        if len(f) > 4:                                   # a many-sided end: a fan
-            for i in range(1, len(f) - 1):
-                box.append((p[[0, i, i + 1]], n[[0, i, i + 1]], row))
+        if len(f) > 4:                                   # a many-sided end: a fan, unless its outline has notches (a saw): there a fan would lie over itself
+            face = sum(np.cross(p[i] - p[0], p[i + 1] - p[0]) for i in range(1, len(f) - 1))
+            three = [(0, i, i + 1) for i in range(1, len(f) - 1)]
+            if any(np.cross(p[i] - p[0], p[j] - p[0]) @ face < -1e-9 for _, i, j in three):
+                three = [t if np.cross(p[t[1]] - p[t[0]], p[t[2]] - p[t[0]]) @ face > 0 else t[::-1] for t in tessellate_polygon([[Vector(q) for q in p]])]
+            for t in three:
+                box.append((p[list(t)], n[list(t)], row))
             continue
         box.append((p, n, row))
     return out

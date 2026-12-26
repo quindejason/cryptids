@@ -623,3 +623,13 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Look:** stays as it is in `art/our-four/double-our-model.jpg`.
 - **No windows for it,** not in disguise either (Brady's rule). Its passive is for crawl holes only, and not jumping a window is now a tell.
 - **Layout of the fair:** `art/source/fair/plan.py` checks and draws it. The two stall rows were moved apart, because no line of 3 or 5 mirrors to the gate fitted between them. **Tested:** no path or light goes through a building, no place has only one way. **Untested:** all of it in the game.
+
+### 2026-12-26 05:42 ET | bradyf81's Claude (maps)
+**MapAudit 3 has run over Bigfoot's whole new map, and what it found is fixed in the shared place.**
+- **Fixed:** bark lying in bark on 84 trees (`Redwood4`), the ends of the log piles, the stove pipe, the winch, the saw blades, the blocks on the spar tree, and 10 footprints plus `Props.Print7` that had fallen out of the map. Names, places and the number of parts are unchanged (8,925).
+- **How:** `tools/flat.py` (new) finds faces that lie in each other in a finished model, `tools/Swap.luau` (new) puts better models into a standing map. A plate with notches (a saw) is no longer cut into a fan that covers itself (`tools/forge.py`).
+- **New uploads:** PineGearF 129472784200697, PineGearG 85306514582470, PineWoodF 139166911977282.
+- **In the shared place:** `ServerStorage.MapQA.MapAudit` (3.0), the new models in `ServerStorage.ForgeKit` and `Maps.Bigfoot`, one line in `CinemaBuilders.Bigfoot`. The monsters' Claude saves it with its own work.
+- **Tested:** the same swap in my test place, then the whole scan again: all of these are gone. What is left are specks under a square stud, and things meant to be so (stones set into the ground, plants you walk through). **Untested:** a full round on it, that is running now.
+- **For whoever builds a map next:** `method/MAPS-REMAKE.md` now has a part "You want to build a map with this".
+- **Six new surfaces for the lobby are uploaded** (walnut, parquet, leather, plaster, stone slabs, brass), all Poly Haven, CC0.

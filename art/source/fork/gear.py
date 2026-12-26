@@ -383,7 +383,7 @@ def Stove():                                 # an oil drum on legs with its pipe
     for x in (-.9, .9):
         for y in (-1.5, 1.5):
             s.tube([(x, y, 1.5), (x * 1.3, y * 1.1, 0)], .1, IRON, 6)
-    s.tube([(0, 1.0, 3.4), (0, 1.0, 9.6)], .42, IRON, 10)
+    s.tube([(0, 1.0, 3.4), (0, 1.0, 9.6)], .47, IRON, 10)                # wider than the pipe of the house, which goes into it
     for z in (5.4, 7.6):
         ring(s, (0, 1.0, z), (0, 0, 1), .44, .05, IRON, 12, 4)
     s.box((4.4, 5.4, .12), (0, 0, .08), TIN)
@@ -719,8 +719,8 @@ def WoodPile():                              # split logs, 9 long along x, 2.4 d
             a, b = (x, -1.15 + y, zz), (x + r.uniform(-.05, .05), 1.15 + y, zz)
             split = i % 3 == 2                   # one in three was split: pale all round
             s.tube([a, b], q, PALE if split else LOGS, 5 if split else 8, caps=False)
-            for e, w in ((a, -.015), (b, .015)):
-                s.tube([(e[0], e[1] - w, e[2]), (e[0], e[1] + w, e[2])], q, cut, 5 if split else 8)
+            for e, w in ((a, -.03), (b, .03)):       # the pale end sits on the log, not round it
+                s.tube([(e[0], e[1] + w * .02, e[2]), (e[0], e[1] + w, e[2])], q, cut, 5 if split else 8)
     for e in (-1, 1):
         s.tube([(e * 4.6, -.6, -1), (e * 4.7, -.6, 3.8)], .2, DARK, 6); s.tube([(e * 4.6, .6, -1), (e * 4.7, .6, 3.8)], .2, DARK, 6)
     h.solid((0, 0, 1.6), (9.2, 2.3, 3.3))
@@ -851,7 +851,7 @@ def Winch():
     lathe(s, (-1.9, 0, 3.4), (1, 0, 0), [(0, .2), (.02, 1.25), (.2, 1.25), (.22, .7), (3.5, .7), (3.52, 1.25), (3.7, 1.25), (3.72, .2)], RUST, 18)
     for i in range(11):
         ring(s, (-1.5 + i * .3, 0, 3.4), (1, 0, 0), .82, .14, STEEL, 14, 4)
-    lathe(s, (1.6, 0, 3.4), (1, 0, 0), [(0, .1), (.02, 1.5), (.16, 1.5), (.18, .1)], IRON, 24)
+    lathe(s, (1.84, 0, 3.4), (1, 0, 0), [(0, .1), (.02, 1.5), (.13, 1.5), (.15, .1)], IRON, 24)
     s.tube([(-3.2, 0, 3.4), (3.2, 0, 3.4)], .18, STEEL, 8)
     h.solid((0, .4, 2.7), (5.8, 2.8, 5.4))
     h.mark("part:WinchLever", (3.1, 0, 3.4), 0); h.mark("cable", (0, .8, 3.9), 0)

@@ -28,10 +28,18 @@ SETS = {
     "Gravel": ("gray_rocks", 0, .8, 1.0, .56),
     "Dirt": ("forest_ground_04", 0, .8, 1.05, .54),
     "Cloth": ("denmin_fabric_02", 1, .0, 1.35, .66),
+    # the lobby
+    "Walnut": ("wood_table_001", 1, .15, .42, .70),
+    "Parquet": ("herringbone_parquet", 0, .35, .95, .62),
+    "Leather": ("brown_leather", 0, .15, .60, .68),
+    "Plaster": ("painted_plaster_wall", 0, .20, 1.30, .76),
+    "Slab": ("concrete_floor_02", 0, .35, .62, .66),
+    "Brass": ("concrete_floor_02", 0, .0, .45, .80),
 }
+SMOOTH = {"Brass": (.22, .30, .62), "Walnut": (.8, .22, .62), "Parquet": (1, .28, .75), "Leather": (1, .34, .70)}      # how much of the slopes is left, and between which two roughnesses it lies: polished things
 
 
-DYED = ("Rough", "Bark", "PineBark", "Tin", "Rust", "Paint", "Stone", "Gravel", "Creek", "Cloth")
+DYED = ("Rough", "Bark", "PineBark", "Tin", "Rust", "Paint", "Stone", "Gravel", "Creek", "Cloth", "Walnut", "Parquet", "Leather", "Plaster", "Slab", "Brass")
 
 
 def pick(folder, what):
@@ -77,6 +85,11 @@ if __name__ == "__main__":
             c, r = np.rot90(c, 1), np.rot90(r, 1)
             m = np.rot90(m, 1)
             m = np.stack([1 - m[:, :, 1], m[:, :, 0], m[:, :, 2]], 2)
+        if n in SMOOTH:
+            k, lo, hi = SMOOTH[n]
+            m = np.stack([.5 + (m[:, :, 0] - .5) * k, .5 + (m[:, :, 1] - .5) * k, m[:, :, 2]], 2)
+            a, b = np.percentile(r[:, :, 0], (3, 97))
+            r = lo + (hi - lo) * np.clip((r - a) / max(b - a, 1e-3), 0, 1)
         for what, a in (("color", c), ("normal", m), ("rough", r[:, :, :1])):
             kit.save(os.path.join(out, "s_%s_%s.png" % (n, what)), a)
         d = np.array([-.55, .45, .70])

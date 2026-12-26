@@ -906,7 +906,7 @@ return function(centre, id)
 			local n = math.floor((q - p).Magnitude / 5.4)
 			for i = 0, n do
 				local side = (prints % 2) * 2 - 1
-				local level = CFrame.lookAt(p:Lerp(q, i / math.max(1, n)), q) * CF(side * 0.85, 0, 0)
+				local level = CFrame.lookAlong(p:Lerp(q, i / math.max(1, n)), q - p) * CF(side * 0.85, 0, 0) -- not lookAt: the last one stands on q itself
 				local y = b:y(level.X, level.Z)
 				local e, s = 1.2, level.LookVector
 				local ahead, right = V3(s.X, (b:y(level.X + s.X * e, level.Z + s.Z * e) - y) / e, s.Z), level.RightVector

@@ -54,15 +54,31 @@ Programs in `art/source`, run in Blender without a window.
 7. **`f:seat()`** comes last in a map. It puts the spot where people step out of a closet or stand at a chest on the floor of that room. Without it the spot lies on the ground under the house.
 8. **Colours of light:** neon looks yellower than its number under this night. A bulb is rgb(255,110,80), a flame rgb(255,94,60), embers rgb(206,66,34), and the lights in them rgb(255,190,128).
 
+## You want to build a map with this
+1. **Read this page, then two examples:** `art/source/fork/houses.py` (houses) and `scripts/ServerStorage/CinemaBuilders/Bigfoot.luau` (how a map is put together).
+2. **Your own files:** `art/source/<yourmap>/` for the models, `CinemaBuilders/<YourMap>.luau` for the builder, a kit name of your own in `Forge.sort(model, "<YourKit>")`. `import forge`, `carpentry`, `shape` and the helpers in `fork/gear.py` (lathe, ring, loft, rope, chain) instead of copying them. A change to the shared tools goes through a message to the maps' Claude, because every map depends on them.
+3. **Surfaces** are there already: `F.Surfaces` in `Forge.luau` has all ids, `Forge.surfaces()` puts them into `MaterialService`. New ones: `tools/photo.py`, `tools/surfcase.py`, then a row in `F.Surfaces` and in `STUDS` of `tools/forge.py`.
+4. **A map is a Model with** `Props`, `Points`, `Border` (four invisible walls) and `Scenery`. The ground has to be terrain where people, items and monsters stand.
+5. **Names the scripts look for, the same on every map:** `Points.CryptidSpawn`, `Points.SurvivorSpawns`, `Points.Flares`, `Points.Items` (attributes `Label`, `Watch`). `Props.Hide1..n`: attributes `Kind`, `Out`, `In`, `Eye`, inside it doors with `Shut` and `Open`. `Props.Box1..n`: `Kind`, `Out`, and `Lid` or `Door` with `Shut` and `Open`. `Props.Topple1..n`: turns round its foot, attribute `Fall`. Windows to jump through need no mark, the game measures the opening. `f:hide`, `f:box` and `f:swing` in `Forge` write all of this for you.
+6. **How many:** about 14 hiding places, 14 boxes and 10 to 14 things to topple are the least; Bigfoot has 48, 20 and 14. 8 to 11 places with an outline of their own.
+7. **Which buildings the monster gets into:** about half, spread over the map, see above. Write the list into your log and tell the monsters' Claude.
+8. **Light:** the night look of a map is a row in `Client/Night` (`Looks`). Dark, but a wall must still give something back: inside walls about rgb(90, 74, 60) or lighter. Bigfoot's are darker and swallow a flashlight. A lamp comes with `f:lamp`, a fire with `f:fire`. Keep the lamps at about 100 for the whole map and shadows only on the few that matter.
+9. **Try it in a place file of your own,** not in the shared place. Then all checks below, then a message before you put it in.
+
 ## Checks, in this order, after every change
 All of them work on a test place with `ForgeKit.Track` set, so the builder writes down where every single model went (`ServerStorage.ForgeLog`).
 1. **Flicker** is taken out while the model is made: `tools/calm.py` (called by `forge.finish`) finds boards that lie on the same plane and look the same way, and moves the smaller one out by .024.
+   `tools/flat.py <folder> <Kit>` looks at the finished file and finds everything else that lies in itself: tubes, bark, saw blades. It should print 0 places, or only specks nobody sees.
 2. **Furniture in walls:** `tools/settle.py` pushes every closet, bunk, lamp and shelf out of walls, rafters and other furniture and writes the new places into the notes. No new upload needed. It names what is stuck.
 3. **Things in things, for the whole map:** save the place as .rbxlx, run `tools/boards.py` once (every board of every model as a box), then `tools/clash.py`. It names both things, the depth, the spot and which way to move. MapAudit can't do this for our houses, because a house is one mesh.
 4. **`tools/Rooms.luau`, in Edit, under a second:** pushes a box as big as a person and one as big as the monster through the real collision of every house and draws the floor plan: `.` both get there, `o` only a person, `c` crouched, `x` nobody. It found a hut nobody could enter (its open door blocked the porch) and stoves in front of doors.
 5. **`tools/Routes.luau`, in a play test, 25 s:** Roblox's own route finder from the first spawn to every item, flare and hiding place. Too slow for rooms.
 6. **`tools/Walk.luau`, in a play test, under a minute:** real characters walk through every house, one each, to every hiding place, chest and item. `big = true` sends one of the monster's size through his buildings. Whoever gets stuck tries again on his own; only what stays in the last lines counts.
-7. **Look into every room at night,** with and without a flashlight. That is how the closets, green moss on indoor floors and a burned out truck were found.
+7. **MapAudit 3** over the whole map (`ServerStorage.MapQA.MapAudit`, how-to and what it gets wrong: Brady's vault, `playbooks/no-clipping.md`). Give it `unitOf = function(p) return p:GetAttribute("Unit") or p end`. On Bigfoot 3 minutes, and it found things the others missed.
+8. **Look into every room at night,** with and without a flashlight. That is how the closets, green moss on indoor floors and a burned out truck were found.
+
+## One better model in a map that already stands
+`tools/Swap.luau`: upload the model again, `swap({ id }, "PineGear", { workspace.Maps.Bigfoot })`. Every copy gets the new mesh in its old place; names, attributes and scripts notice nothing. Works while somebody plays in the same Studio.
 
 ## Where the surfaces come from
 Brady said yes on 26 Dec 2026 to free ones from polyhaven.com and ambientcg.com. All 19 in use are from **Poly Haven, CC0** (free for any use, no credit needed). `tools/photo.py` turns them into ours: grain along one way, their own colour partly taken out so we can dye them.

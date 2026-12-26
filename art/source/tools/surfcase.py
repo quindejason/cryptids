@@ -7,7 +7,7 @@ import bpy
 import numpy as np
 import kit
 
-METAL = {"Tin": .35, "Rust": .1, "Paint": .1}
+METAL = {"Tin": .35, "Rust": .1, "Paint": .1, "Brass": .55}
 
 if __name__ == "__main__":
     out, file, *names = sys.argv[sys.argv.index("--") + 1:]
