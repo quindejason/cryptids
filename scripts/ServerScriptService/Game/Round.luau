@@ -330,7 +330,14 @@ function Round.playOne()
 	local winner, text = "Nobody", "The case file closed by itself."
 	if count > 0 and Actors.cryptid() then
 		kit = Kit.new(map, count)
-		kit:scatter("Flare", math.max(Config.Stun.MinFlares, math.ceil(count * Config.Stun.FlaresPerSurvivor)), map.Points.Flares)
+		local flares = math.max(Config.Stun.MinFlares, math.ceil(count * Config.Stun.FlaresPerSurvivor))
+		local half = flares // 2
+		for i = 1, math.max(half, #kit.boxes.all // 4) do -- half of them in chests and closets, and some more: a chest has to be worth a look
+			if kit.boxes:put("Flare") and i <= half then
+				flares -= 1
+			end
+		end
+		kit:scatter("Flare", flares, map.Points.Flares)
 
 		-- 4. Cutscene
 		if not (test("TestSkipCutscene") or test("TestQuick") or Dev.cut) then
@@ -421,7 +428,7 @@ function Actions.Sprint(a, held)
 	a.sprintHeld = held == true
 end
 function Actions.Crouch(a)
-	if a.role == "Survivor" and not a.char:GetAttribute("Seat") and not a.beingKilled then
+	if a.role == "Survivor" and not a.char:GetAttribute("Seat") and not a.beingKilled and not a.hidden then
 		a.wantLow = not a.crouch
 		if a.wantLow then
 			a.sprintHeld = false
@@ -434,8 +441,16 @@ function Actions.Light(a)
 		a.char:SetAttribute("LightOn", not a.char:GetAttribute("LightOn"))
 	end
 end
+function Actions.Hide(a) -- out of the hiding place (Game/Hides)
+	if kit and a.hidden and not a.beingKilled and os.clock() - a.hidden.since > 0.5 then
+		kit.hides:leave(a)
+	end
+end
 function Actions.Stun(a)
 	if a.role == "Survivor" then
+		if kit and a.hidden and a.flares > 0 then -- they jump out with it
+			kit.hides:leave(a)
+		end
 		Combat.stun(a)
 	end
 end
@@ -451,6 +466,11 @@ function Actions.Vault(a, kind) -- Client/Vault moves the body. Here everybody e
 		a.char:SetAttribute("VaultFor", V[kind])
 		task.delay(V[kind] + 0.1, a.char.SetAttribute, a.char, "VaultFor", nil)
 		Remotes.Effect:FireAllClients("Vault", a.char, kind)
+	end
+end
+function Actions.Box(a, slot) -- Client/Boxes: take what lies there, or close it
+	if kit and a.role == "Survivor" then
+		kit.boxes:asked(a, slot)
 	end
 end
 function Actions.Drop(a)

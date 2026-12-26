@@ -240,7 +240,7 @@ end
 
 local function survivorSpeed(a, dt, now)
 	local S = Config.Survivor
-	if a.crouch and (a.sprintHeld or not a.wantLow or a.beingKilled) then -- running gets them up
+	if a.crouch and not a.hidden and (a.sprintHeld or not a.wantLow or a.beingKilled) then -- running gets them up
 		a.wantLow = a.wantLow and not a.sprintHeld
 		Actors.crouch(a, false)
 	end

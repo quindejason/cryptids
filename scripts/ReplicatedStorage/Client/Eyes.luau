@@ -153,14 +153,14 @@ for _, signal in { UserInputService.WindowFocused, UserInputService.TextBoxFocus
 	end)
 end
 local function mouse()
-	local hold = View.playing() and not View.touch() and not View.menu and not View.calling and not View.free
+	local hold = View.playing() and not View.touch() and not View.menu and not View.calling and not View.free and not View.searching
 	if hold and not held then
 		again = 2
 	end
 	if hold then
 		UserInputService.MouseBehavior = again > 0 and Enum.MouseBehavior.Default or Enum.MouseBehavior.LockCenter
 		again = math.max(0, again - 1)
-	elseif held then
+	elseif held or View.searching then -- the camera takes it back every frame, so it has to be let go every frame
 		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 	end
 	held = hold

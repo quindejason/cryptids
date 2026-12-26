@@ -140,7 +140,7 @@ end
 local function lying(kit)
 	local out = {}
 	for _, t in kit.tasks do
-		if t.item and t.item ~= "Flare" and t.active then
+		if t.item and t.item ~= "Flare" and t.active or t.box and t.box.n > 0 and t.active then
 			table.insert(out, t)
 		end
 	end
@@ -174,7 +174,12 @@ local function advance(player, kit)
 		for _, a in people do
 			local did = false
 			for _, t in kit:options(a) do
-				if t.item ~= "Flare" then
+				if t.box then
+					did = t.give(a)
+					if did then
+						break
+					end
+				elseif t.item ~= "Flare" then
 					if t.start then
 						t.finish = true -- Kit
 					else
@@ -349,6 +354,20 @@ function Commands.Flare(player)
 	if a and a.role == "Survivor" then
 		a.flares = 1
 		a.char:SetAttribute("Flares", 1)
+	end
+end
+
+-- Puts one of everything into the chest or closet you stand at, to try it out
+function Commands.Fill(player)
+	local a, kit = live(player), hunting(player)
+	if not (a and kit) then
+		return
+	end
+	local shelf = game:GetService("ReplicatedStorage"):FindFirstChild("ItemShelf")
+	for _, thing in shelf and shelf:GetChildren() or {} do
+		kit.boxes:put(thing.Name, function(at)
+			return (at - a.root.Position).Magnitude < 8
+		end)
 	end
 end
 

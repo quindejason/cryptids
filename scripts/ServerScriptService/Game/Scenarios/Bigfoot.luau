@@ -129,17 +129,27 @@ return function(kit)
 	for i = 1, spare do
 		table.insert(list, kinds[(i - 1) % #kinds + 1])
 	end
-	for _, kind in list do
-		if #free > 0 then
+	-- Two of five lie in chests and closets (Game/Boxes), where the map has any
+	local far = function(p)
+		return ((p - middle) * Vector3.new(1, 0, 1)).Magnitude > AWAY
+	end
+	for i, kind in list do
+		if not (i % 5 < 2 and kit.boxes:put(kind, far)) and #free > 0 then
 			put(kind)
 		end
 	end
 
 	kit:objective(1, "Find the parts and fix the truck", need)
 	tell()
+	task.delay(7, function() -- Brady: "Survivor didnt know where to go to find the stuff to repair the truck"
+		for _, a in Actors.survivors() do
+			kit:hint(a, "The parts lie in the cabins, sheds and camps. Look into chests and closets too")
+		end
+	end)
 	local clear = kit:marker(truck.HoodSpot, "Crew truck")
 	local got, jobs = 0, {}
 	local function enough(kind) -- nobody should still look for one, or carry it
+		kit.boxes:clear(kind)
 		for _, t in jobs[kind] do
 			t.remove()
 		end
@@ -195,6 +205,14 @@ return function(kit)
 	-- The last parts must not become a long walk in the dark, and he must not be able to sit on them.
 	local function last()
 		local lie = {}
+		for _, b in kit.boxes:list() do
+			if (want[b.name] or 0) > 0 then
+				lie[b.name] = (lie[b.name] or 0) + 1
+				if not b.box.part:GetAttribute("Label") then
+					kit:marker(b.box.part, b.name)
+				end
+			end
+		end
 		for _, t in kit.tasks do
 			if t.item and (want[t.item] or 0) > 0 then
 				lie[t.item] = (lie[t.item] or 0) + 1

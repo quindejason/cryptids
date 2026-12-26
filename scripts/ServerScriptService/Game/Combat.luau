@@ -25,6 +25,8 @@ local function cast(from, direction)
 	return workspace:Raycast(from, direction, params)
 end
 
+Combat.cast = cast
+
 -- Where a monster looks and bites from. One that swims walks along the bed, but its neck stands four studs out of the water.
 local function mouth(a)
 	local at = a.root.Position
@@ -80,7 +82,7 @@ function Combat.look()
 			continue
 		end
 		local distance, dot = facing(c, s)
-		if distance < Chase.Near * 1.8 and (dot > -0.2 or distance < 12) and clearView(c, s) then
+		if not (s.hidden and not s.found) and distance < Chase.Near * 1.8 and (dot > -0.2 or distance < 12) and clearView(c, s) then
 			s.seenAt = now
 			if not s.chaseFrom and distance < Chase.Near and dot > 0.5 and c.root.AssemblyLinearVelocity.Magnitude > 6 then
 				s.chaseFrom, s.chaseGap = now, distance
@@ -263,6 +265,9 @@ local function finish(c, w, hit, now)
 	if Combat.showHits then
 		Combat.showHits(w.shown, hit and hit.root.Position, TOUCH)
 	end
+	if not hit and Combat.pull then -- Game/Hides: whoever it found in a hiding place
+		hit = Combat.pull(c)
+	end
 	if hit then
 		(hit.hurt and startKill or hurt)(c, hit)
 	else
@@ -337,7 +342,7 @@ function Combat.attack(c, quiet, low)
 	local reach = Config.Cryptids[State:GetAttribute("Cryptid")].Reach
 	local best, bestDistance
 	for _, s in Actors.survivors() do
-		if s.beingKilled or s.aboard or s.safe then -- aboard: on the steamer that takes them away (Scenarios/LochNess). safe: Dev
+		if s.beingKilled or s.aboard or s.safe or s.hidden then -- aboard: on the steamer that takes them away (Scenarios/LochNess). safe: Dev
 			continue
 		end
 		local distance, dot = facing(c, s)
@@ -684,7 +689,7 @@ function Abilities.Krampus(c, value)
 	local target
 	local who = type(value) == "table" and value.who
 	for _, s in Actors.survivors() do
-		if s.char == who and not s.beingKilled then
+		if s.char == who and not s.beingKilled and not s.hidden then
 			local distance, dot = facing(c, s)
 			if distance <= A.Range + 10 and dot > 0.5 and clearView(c, s) then -- where he saw them was a moment ago
 				target = s
@@ -694,7 +699,7 @@ function Abilities.Krampus(c, value)
 	if not target and not c.player then
 		local people = {}
 		for _, s in Actors.survivors() do
-			if not s.beingKilled and not s.aboard then
+			if not s.beingKilled and not s.aboard and not s.hidden then
 				table.insert(people, { s, s.root.Position })
 			end
 		end
@@ -754,7 +759,7 @@ function Abilities.Krampus(c, value)
 			end
 			local least
 			for _, s in Actors.survivors() do
-				if not s.beingKilled and not s.aboard then
+				if not s.beingKilled and not s.aboard and not s.hidden then
 					local near = Chain.passes(at, to, s.root.Position)
 					if near < Chain.Near and (not least or near < least) then
 						hit, least = s, near

@@ -7,6 +7,7 @@ end
 local Client = script.Parent
 local View = require(Client:WaitForChild("View"))
 local Bodies = require(Client:WaitForChild("Bodies"))
+local Boxes = require(Client:WaitForChild("Boxes"))
 local Calls = require(Client:WaitForChild("Calls"))
 local Chain = require(Client:WaitForChild("Chain"))
 local Controls = require(Client:WaitForChild("Controls"))
@@ -18,6 +19,7 @@ local Herd = require(Client:WaitForChild("Herd"))
 local Hud = require(Client:WaitForChild("Hud"))
 local Lens = require(Client:WaitForChild("Lens"))
 local Night = require(Client:WaitForChild("Night"))
+local Hides = require(Client:WaitForChild("Hides"))
 local Roll = require(Client:WaitForChild("Roll"))
 local Score = require(Client:WaitForChild("Score"))
 local Senses = require(Client:WaitForChild("Senses"))
@@ -25,12 +27,15 @@ local Sounds = require(Client:WaitForChild("Sounds"))
 local Steamer = require(Client:WaitForChild("Steamer"))
 local Steps = require(Client:WaitForChild("Steps"))
 local Story = require(Client:WaitForChild("Story"))
+require(Client:WaitForChild("Topples"))
 local Truck = require(Client:WaitForChild("Truck"))
 local Vault = require(Client:WaitForChild("Vault"))
 local Warn = require(Client:WaitForChild("Warn"))
 
--- What a survivor carries is held in view, since their own body is hidden.
-local function hands()
+-- What a survivor carries is held in view, since their own body is hidden. Low on the left and never more than a quarter of the picture:
+-- a big thing is held further off. It rocks with your steps.
+local held, middle, size, stride = nil, nil, nil, 0
+local function hands(dt)
 	local char = View.char()
 	local name = char and char:GetAttribute("Carrying")
 	local item = name and char:FindFirstChild(name)
@@ -39,7 +44,20 @@ local function hands()
 	end
 	local weld = item.PrimaryPart:FindFirstChildOfClass("Weld")
 	if weld and weld.Part0 then
-		weld.C0 = weld.Part0.CFrame:Inverse() * workspace.CurrentCamera.CFrame * CFrame.new(-0.85, -1.4, -2.5) * CFrame.Angles(0, math.rad(20), 0)
+		if held ~= item then
+			held = item
+			local box, extents = item:GetBoundingBox()
+			middle, size = box:ToObjectSpace(item.PrimaryPart.CFrame), extents
+		end
+		local root = char:FindFirstChild("HumanoidRootPart")
+		local speed = root and (root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude or 0
+		stride += speed * dt * 0.55
+		local rock = math.min(speed / 16, 1) * 0.06
+		local far = 2.1 + size.Magnitude * 0.5
+		local turn = size.X < size.Z * 0.5 and 78 or 28 -- a wheel shows its side, not its edge
+		weld.C0 = weld.Part0.CFrame:Inverse() * workspace.CurrentCamera.CFrame
+			* CFrame.new(-0.43 * far + math.sin(stride) * rock, -0.33 * far - size.Y / 2 - math.abs(math.cos(stride)) * rock, -far)
+			* CFrame.Angles(0, math.rad(turn), math.sin(stride) * rock * 0.5) * middle
 	end
 	for _, p in item:GetChildren() do
 		if p:IsA("BasePart") then
@@ -60,13 +78,15 @@ end)
 RunService:BindToRenderStep("CryptidsCamera", Enum.RenderPriority.Camera.Value + 5, function(dt)
 	Roll.step()
 	Eyes.step(dt)
-	hands()
+	Hides.step(dt)
+	hands(dt)
 	Night.step(dt)
 	Story.step(dt)
 	Warn.step(dt)
 	Hud.lower = Warn.shown -- the sign has the middle, the news go below it
 	Hud.step(dt)
 	Calls.step()
+	Boxes.step()
 	Lens.step(dt)
 	Senses.step()
 	Effects.step(dt)
