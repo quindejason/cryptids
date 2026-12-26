@@ -2,7 +2,7 @@
 
 Brady heard all 49 pairs of the first video. Doors, interactions (9 of 10) and ambience (8) stay as they are. What he wanted different is here. Finished lines: `SecondPass.luau`. **He has not heard these yet.**
 
-| What | His words | What it is now | What to change in the game |
+| What | His note, as passed on to me | What it is now | What to change in the game |
 |---|---|---|---|
 | Chupacabra | "frightened animal", more aggression and snarling | Fast hard throat clicks, then snarling teeth. **The only monster that clicks** | same names. `ChupacabraKill` (new, 3.4 s) instead of Attack plus Roar in `On.KillStart` |
 | Mothman | "ordinary bird screech", insect-like undertones | The power hum stutters, then a huge insect: wings, a scraped metallic shriek. No clicks | same names. `MothmanKill` (new, 3.2 s), as above |
