@@ -6,7 +6,7 @@
        Swings.push(root, id, them, low)  one frame of the leap (server, for a bot)
        Swings.throw(root, id, them, low, done)  the whole leap (Client/Controls, for a player). done: the arm is furthest out.
                                   Swings.stop() ends it early
-     The numbers were read from the running animation (method/attacks.md). Whoever changes a Swing in Cinema/Moves reads them again. ]]
+     The numbers were read from the running animation (ServerStorage.DevTools.ArmPath, method/attacks.md). Whoever changes a Swing in Cinema/Moves reads them again. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -100,23 +100,27 @@ local ARMS = {
 			{ 0.633, V3(0, -0.5, -2.2), V3(-4.4, -4.4, -0.9) },
 		},
 	},
-	Krampus = {
-		size = 1, strike = 0.3, contact = 0.6,
+	Krampus = { -- the birch, straight down in front of him. Its twigs count, so it reaches far and hits nobody beside him
+		size = 1, strike = 0.28, contact = 0.417,
 		path = {
-			{ 0.567, V3(1.3, 2.1, 0), V3(6, 0.4, -1.4) },
-			{ 0.583, V3(1.3, 2, -0.7), V3(4.7, -0.6, -3.7) },
-			{ 0.6, V3(1.3, 1.7, -1.6), V3(2.1, -2, -5.1) },
-			{ 0.617, V3(0.9, 1.1, -2.5), V3(-1.4, -3.2, -4.5) },
-			{ 0.633, V3(0.6, 0.8, -2.9), V3(-2.9, -3, -3.5) },
-			{ 0.65, V3(0.3, 0.7, -3), V3(-3.6, -2.7, -2.7) },
+			{ 0.392, V3(1.5, 1.9, -1.2), V3(2.3, 7.1, -1.4) },
+			{ 0.4, V3(1.4, 1.7, -1.6), V3(2.3, 6.5, -4.6) },
+			{ 0.408, V3(1.3, 1.4, -2), V3(1.7, 4.3, -7.7) },
+			{ 0.417, V3(1.2, 1, -2.5), V3(0.4, 0.4, -9.3) },
+			{ 0.425, V3(1.1, 0.8, -2.6), V3(-0.3, -2, -9.1) },
+			{ 0.433, V3(1.1, 0.8, -2.7), V3(-0.5, -2.9, -8.7) },
+			{ 0.45, V3(1, 0.6, -2.8), V3(-0.7, -4.1, -7.8) },
+			{ 0.467, V3(1, 0.6, -2.8), V3(-0.9, -4.9, -7.1) },
 		},
 		low = {
-			{ 0.567, V3(1.3, 1.4, -0.6), V3(6, -0.7, -1.4) },
-			{ 0.583, V3(1.3, 1.1, -1.3), V3(4.8, -2.3, -3.3) },
-			{ 0.6, V3(1.2, 0.6, -2.1), V3(2.2, -4.1, -4.2) },
-			{ 0.617, V3(0.8, -0.2, -2.8), V3(-1.2, -5, -3.2) },
-			{ 0.633, V3(0.4, -0.5, -3.1), V3(-2.6, -4.6, -2.3) },
-			{ 0.65, V3(0.2, -0.7, -3.2), V3(-3.3, -4.2, -1.6) },
+			{ 0.392, V3(1.5, 1, -1.7), V3(2.3, 5.9, -3.3) },
+			{ 0.4, V3(1.4, 0.7, -2), V3(2.3, 4.5, -6.2) },
+			{ 0.408, V3(1.3, 0.3, -2.4), V3(1.6, 1.6, -8.6) },
+			{ 0.417, V3(1.1, -0.1, -2.7), V3(0.4, -2.6, -9.1) },
+			{ 0.425, V3(1.1, -0.3, -2.8), V3(-0.3, -4.8, -8.2) },
+			{ 0.433, V3(1.1, -0.4, -2.9), V3(-0.5, -5.5, -7.6) },
+			{ 0.45, V3(1, -0.5, -2.9), V3(-0.7, -6.5, -6.5) },
+			{ 0.467, V3(1, -0.6, -2.9), V3(-0.8, -7.1, -5.5) },
 		},
 	},
 }

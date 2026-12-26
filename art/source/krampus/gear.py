@@ -96,8 +96,9 @@ def paint(out):
         kit.save(out + "/Gear_%s.png" % k, a)
 
 
-# ---------------------------------------------------------------- basket. Its axis leans back at the top edge, as on the sheet
-TOP, LOW = V(0, 1.18, 8.66), V(0, 1.72, 5.70)
+# ---------------------------------------------------------------- basket. Its axis leans back at the top edge, as on the sheet.
+# Wider and deeper than on the sheet: a grown person goes in (Brady, 26 Dec 2026). The side against his back stays where it was
+TOP, LOW = V(0, 1.56, 8.84), V(0, 1.98, 5.36)
 AX = unit(TOP - LOW)
 SIDE = V(1, 0, 0)
 BACK = unit(np.cross(AX, SIDE)) * -1
@@ -106,7 +107,7 @@ BACK = BACK if BACK[1] > 0 else -BACK
 
 def hoop(t, more=0.0, n=30, rows=None):
     """A ring of points round the basket, t = 0 at the bottom, 1 at the rim."""
-    rx, ry = np.interp(t, [0, .5, 1], [.76, .93, 1.08]) + more, np.interp(t, [0, .5, 1], [.50, .66, .82]) + more
+    rx, ry = np.interp(t, [0, .5, 1], [1.00, 1.24, 1.42]) + more, np.interp(t, [0, .5, 1], [.76, .98, 1.20]) + more
     c = LOW + (TOP - LOW) * t
     a = np.linspace(0, 2 * np.pi, n + 1)
     return c + np.outer(np.cos(a), SIDE) * rx + np.outer(np.sin(a), BACK) * ry

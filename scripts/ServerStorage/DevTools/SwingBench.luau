@@ -5,6 +5,7 @@
      A floor in the sky, and nine bots put where a case needs them. Each line: what was tried, how far away it looked on the
      monster's own screen, what the server decided, and how far it leapt. ]]
 local Bench = {}
+local NARROW = { Krampus = true } -- hits only what is in front of it
 local FLAT = Vector3.new(1, 0, 1)
 
 function Bench.server()
@@ -152,8 +153,8 @@ function Bench.suite(id)
 	case("runs, chased, just in", { 0, 6, run = 19.5, chase = true, at = reach - 1.5, want = true })
 	case("at its reach", { 0, reach, want = true })
 	case("close", { 0, 3, want = true })
-	case("half left", { -4, 5, want = true })
-	case("half right", { 4, 5, want = true })
+	case("half left", { -4, 5, want = not NARROW[id] })
+	case("half right", { 4, 5, want = not NARROW[id] })
 	case("low, 5", { 0, 5, low = true, want = true })
 	case("low, at its reach", { 0, reach - 0.5, low = true, want = true })
 	case("low, close", { 0, 3, low = true, want = true })

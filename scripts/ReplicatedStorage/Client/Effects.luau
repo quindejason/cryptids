@@ -162,6 +162,7 @@ local function scream(who, volume, range)
 end
 
 -- The first of two hits.
+local Birch = { Krampus = 1.4 } -- who strikes with twigs: a higher, thinner swish (how much faster), and a crack where it lands
 function On.Hurt(monster, victim)
 	if rootOf(monster) then
 		if not Swings.path(monster:GetAttribute("CryptidId")) then -- else the arm is already on its way
@@ -171,6 +172,9 @@ function On.Hurt(monster, victim)
 	end
 	if rootOf(victim) then
 		Sounds.hit("BodyHit", 0.8, { at = rootOf(victim), range = 90 })
+		if Birch[monster:GetAttribute("CryptidId")] then
+			Sounds.at("Twig", rootOf(victim), 0.8, 90)
+		end
 		task.delay(0.12, scream, victim, 0.6, 140)
 	end
 	if mine(victim) then
@@ -289,7 +293,8 @@ function On.Swing(monster, low, own)
 		local S = Swings.path(monster:GetAttribute("CryptidId"), low)
 		Bodies.play(monster, S and S.act or "Swing", S and S.speed)
 		Sounds.at(voice("Attack"), rootOf(monster), 0.9, 90)
-		Sounds.hit("Swing", 0.8, { at = rootOf(monster), range = 60, lead = 0.26 }) -- the swing itself
+		local thin = Birch[monster:GetAttribute("CryptidId")]
+		Sounds.hit("Swing", thin and 0.7 or 0.8, { at = rootOf(monster), range = 60, lead = 0.26, speed = thin }) -- the swing itself
 	end
 end
 

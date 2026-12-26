@@ -21,7 +21,8 @@ local function lamp(color, bright, range)
 	local at = View.make("Part", { Name = "KillLamp", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one * 0.1 }, nil)
 	return at, View.make("PointLight", { Color = color, Brightness = bright, Range = range, Shadows = false }, at), bright
 end
-local BRIGHT = { Wendigo = 0.15, Yeti = 0.3, Krampus = 0.4 } -- snow throws the light back
+local BRIGHT = { Wendigo = 0.15, Yeti = 0.3, Krampus = 1.15 } -- snow throws the light back
+local CLOSE = { Krampus = true } -- black fur on snow: the lamp hangs right before him, so that it lights him and not the ground
 local key, keyLight, keyBright = lamp(Color3.fromRGB(196, 208, 230), 0.6, 30)
 local rim, rimLight, rimBright = lamp(Color3.fromRGB(150, 178, 220), 0.75, 24)
 local function lit(much, mid)
@@ -29,10 +30,11 @@ local function lit(much, mid)
 		key.Parent, rim.Parent = much > 0 and workspace or nil, much > 0 and workspace or nil
 	end
 	if much > 0 then
-		much *= BRIGHT[View.char() and View.char():GetAttribute("CryptidId")] or 1
+		local id = View.char() and View.char():GetAttribute("CryptidId")
+		much *= BRIGHT[id] or 1
 		keyLight.Brightness, rimLight.Brightness = keyBright * much, rimBright * much
 		local cf = workspace.CurrentCamera.CFrame
-		key.Position = cf:PointToWorldSpace(Vector3.new(-6, 5, -3))
+		key.Position = CLOSE[id] and mid - cf.LookVector * 5 - cf.RightVector * 3 + Vector3.new(0, 5, 0) or cf:PointToWorldSpace(Vector3.new(-6, 5, -3))
 		rim.Position = mid + (cf.LookVector * Vector3.new(1, 0, 1)).Unit * 8 + cf.RightVector * 4 + Vector3.new(0, 7, 0)
 	end
 end

@@ -359,6 +359,9 @@ function Motion:feetStep(dt, flat, speed, T, stance, run)
 			end
 		else
 			f.pitch, f.up = ease(f.pitch, 0, 14, dt), 0
+			if self.air < 0.5 and abs(f.pos.Y - home.Y) > 0.7 then -- it came straight down from somewhere: the feet belong on the ground, not where they were up there
+				f.pos = self:ground(f.pos)
+			end
 			local off = ((f.pos - home) * V3(1, 0, 1)).Magnitude
 			local turned = abs((self.yaw - f.yaw + pi) % TAU - pi)
 			local busy = false
