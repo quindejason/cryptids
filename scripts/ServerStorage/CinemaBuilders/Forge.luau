@@ -428,7 +428,7 @@ function F:raise(name, cf, o)
 	local hide, box
 	local k = typeof(s) == "Vector3" and s or V3(s, s, s)
 	local lit = o.lit ~= false
-	for _, n in self.notes[name:match("[^/]+$")] or {} do
+	for _, n in self.notes[name] or self.notes[name:match("[^/]+$")] or {} do
 		local kind, tag = n[1], type(n[#n]) == "string" and #n > 1 and n[#n] or ""
 		local turn = n[8] and type(n[8]) == "number" and CFrame.fromMatrix(Vector3.zero, V3(n[8], n[9], n[10]), V3(n[11], n[12], n[13])) or CF()
 		local at, size = cf * CF(V3(n[2], n[3], n[4]) * k) * turn, V3(n[5], n[6], n[7]) * k

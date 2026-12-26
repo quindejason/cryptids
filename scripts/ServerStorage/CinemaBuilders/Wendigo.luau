@@ -25,7 +25,17 @@ local PACKS = { "SidingHouses", "SidingThings", "SidingTrain", "SidingTrees", "T
 local Notes = {}
 for _, name in PACKS do
 	for piece, rows in require(script.Parent[name]) do
-		Notes[piece] = Notes[piece] or rows -- a piece of the same name in two kits: the first one counts
+		Notes[piece] = Notes[piece] or rows -- a piece of the same name in two kits: the first one counts, unless it is asked for as "Kit/Piece"
+		Notes[name .. "/" .. piece] = rows
+	end
+end
+for _, rows in require(script.Parent.SidingHouses) do
+	for _, n in rows do
+		if n[1] == "core" and n[7] == 0.682 then
+			n[1], n[7] = "solid", 1 -- a log wall: the logs and the clay between them are drawn, a second wall inside them would flicker
+		elseif n[1] == "core" and n[7] == 1.2 then
+			n[7] = 1.1
+		end
 	end
 end
 for _, n in Notes.CookCar do -- what is painted on it begins beside the open door, not behind it
@@ -42,7 +52,7 @@ local HOUSES = {
 	Store = { "Store", 92, -84, 180, 1, 15, 13, { -21.7, 18, -19, 16 }, true },
 	Shanty = { "Shanty", -38, -214, 180, 1.6, 20, 15, { -22.5, 22.5, -17.5, 17.5 }, true },
 	Cookery = { "Cookery", 18, -224, 180, 1.6, 13, 9, { -15, 15, -11.5, 11.5 }, false },
-	Stable = { "Stable", 64, -196, 90, 1.6, 22, 12, { -24.5, 24.5, -14.5, 14.5 }, true },
+	Stable = { "Stable", 66, -196, 90, 1.6, 22, 12, { -24.5, 24.5, -14.5, 14.5 }, true },
 	TrapCabin = { "TrapCabin", -206, -154, 180, 1.2, 11, 8.5, { -13.5, 13.5, -11, 11 }, false },
 	BunkA = { "BunkA", -84, 57, 180, 0.9, 17, 8.5, { -19, 19, -11, 11 }, false },
 	BunkB = { "BunkB", -84, 103, 0, 0.9, 17, 8.5, { -19, 19, -11, 11 }, false },
@@ -292,6 +302,13 @@ return function(centre, id)
 		b:clear(x, z, r or 4)
 		return cf, f:raise(name, cf, o)
 	end
+	local function lying(name, x, z, yaw, lift, half) -- a trunk: it lies as the ground slopes, not level with one end in the air
+		local cf = b:at(x, z, yaw, 0)
+		local p, q = cf * CF(half, 0, 0), cf * CF(-half, 0, 0)
+		local hp, hq = b:y(p.X - b.centre.X, p.Z - b.centre.Z), b:y(q.X - b.centre.X, q.Z - b.centre.Z)
+		b:clear(x, z, half)
+		return f:raise(name, (cf + V3(0, b.centre.Y + (hp + hq) / 2 + lift - cf.Y, 0)) * CFrame.Angles(0, 0, math.atan2(hp - hq, half * 2)))
+	end
 	local function standing(cf, range, bright) -- a lantern on the floor
 		f:lay("PineGear/Lantern", cf, 1, { name = "Lantern" })
 		return f:flame(cf * CF(0, 0.7, 0), 1, range or 17, bright or 1.1)
@@ -302,6 +319,9 @@ return function(centre, id)
 		local cf = CFrame.fromMatrix(b.centre + V3(px, b:y(px, pz) - 0.1, pz), -d, V3(0, 1, 0))
 		b:clear(px, pz, 3)
 		f:raise("PineGear/SignPost", cf, { text = { text, "TRAIN" } }) -- the upper arrow points there, the lower one back
+		for i, a in { 6, -4 } do -- the same words behind, beside the post, for whoever comes back
+			f:sign(cf * CF(0, i == 1 and 7.5 or 6.1, -0.4) * CFrame.Angles(0, math.rad(a), 0) * CF(i == 1 and 1.45 or -1.45, 0, 0.11) * CFrame.Angles(0, math.pi, 0), V3(1.9, 0.62, 0.05), i == 1 and text or "TRAIN", { bare = true })
+		end
 	end
 	local THICK = { Birch1 = 1.6, Birch2 = 2.1, Birch3 = 1.35, Birch4 = 2.6, BirchClaw = 1.9, BirchYoung = 0.6, Snag1 = 1, Snag2 = 1, Black1 = 1.5, Black2 = 1.3, Black3 = 1.8, BlackYoung = 0.6, BlackDead = 1.2, Jack1 = 1.7, Jack2 = 1.4 }
 	local function tree(name, x, z, s, o)
@@ -400,7 +420,7 @@ return function(centre, id)
 	b:group("Train", function(m)
 		local on = { words = { "NORTHERN SUPPLY", PAINT[1], PAINT[2] }, range = 28, bright = 1.3 }
 		f:raise("CookCar", b:cf(36, RAIL, 0), on)
-		f:raise("BoxCar", b:cf(-5, RAIL, 0), on)
+		f:raise("BoxCar", b:cf(-5.05, RAIL + 0.05, 0.05), on) -- a hair off, or its end flickers with the cook car's
 		f:raise("StoreCar", b:cf(91, RAIL, 0), on)
 		f:raise("Caboose", b:cf(125, RAIL, 0), on)
 		f:raise("Tender", b:cf(-53.6, RAIL, 0, 180), { words = { "9", PAINT[1], PAINT[2] } })
@@ -633,7 +653,7 @@ return function(centre, id)
 		stand("IceBlock", -200, 128, 30, -0.1, 3)
 		stand("IceBlock", -214, 134, 80, -0.1, 3)
 		stand("IceStack", -197, 149, 90, -0.1, 6)
-		b:bit(V3(9, 0.1, 13), b:at(-216, 132, 20, 0.02), rgb(14, 22, 30), M.Glass, { CastShadow = false, Name = "OpenIce", Reflectance = 0.1 }) -- where they sawed it out, frozen over again
+		b:bit(V3(9, 0.1, 13), b:at(-216, 132, 20, 0.12), rgb(14, 22, 30), M.Glass, { CastShadow = false, Name = "OpenIce", Reflectance = 0.1 }) -- where they sawed it out, frozen over again
 		pile(-154, 146, 100)
 	end)
 
@@ -655,7 +675,7 @@ return function(centre, id)
 		for i, cf in { west, north } do
 			f:raise("Portal", cf, { words = { "1913", PAINT[1], rgb(40, 38, 36) } })
 			for k = 1, 3 do
-				f:raise("TunnelSet", cf * CF(0, 0, 1.2 + (k - 0.5) * 8.05))
+				f:raise("TunnelSet", cf * CF(0, 0, 1.2 + (k - 0.5) * 8.05), { s = 1 + k % 2 * 0.008 }) -- not all the same size: where they meet they would flicker
 			end
 			local q = cf * CF(0, 0, -6)
 			b:clear(q.X - b.centre.X, q.Z - b.centre.Z, 12)
@@ -735,11 +755,11 @@ return function(centre, id)
 			stand("SnowCave", p[1], p[2], p[3], -0.3, 10)
 		end
 		for _, p in { { -164, -58, 70 }, { 88, 106, 110 }, { -56, 214, 20 }, { 176, -112, 40 }, { -76, -96, 200 }, { 88, 236, 20 } } do
-			stand("HollowTrunk", p[1], p[2], p[3], -0.4, 10)
+			lying("HollowTrunk", p[1], p[2], p[3], -0.4, 7)
 		end
 		for _, p in { { 116, 84, 30 }, { -216, -20, 60 }, { -140, -112, 150 }, { -150, 200, 80 }, { 168, -46, 20 }, { 58, -96, 95 }, { 88, 182, 170 }, { -60, -84, 40 }, { 76, 74, 130 }, { -118, 96, 10 }, { 232, 100, 60 }, { -176, -200, 120 }, { -60, 146, 70 } } do -- logs to jump over
 			if way(p[1], p[2]) > 4 and anyHouse(p[1], p[2]) > 8 and fromCreek(p[1], p[2]) > 16 then
-				stand("BirchLog", p[1], p[2], p[3], -0.15, 11)
+				lying("BirchLog", p[1], p[2], p[3], -0.15, 11)
 			end
 		end
 	end)
