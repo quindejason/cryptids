@@ -136,7 +136,7 @@ local function height(x, z)
 	local r = road(x, z)
 	-- the hollow: steep on every side, only the three roads and the creek go out
 	local edge = math.max(math.abs(x), math.abs(z)) + math.noise(x / 26, z / 26, 1) * 10
-	y += 40 * ease(284, 352, edge) * ease(4, 34, r) * ease(8, 34, creek(x, z))
+	y += 50 * ease(276, 350, edge) * ease(4, 34, r) * ease(8, 34, creek(x, z))
 	local c = creek(x, z) + math.noise(x / 12, z / 12, 3) * 1.6
 	if c < 17 then
 		local ford = nearest(FORD, x, z)
@@ -436,6 +436,11 @@ return function(centre, id)
 			stand("LampPost", p[1], p[2], p[3], -0.1, 3)
 		end
 	end)
+	-- eight more mirrors stand outside, where somebody carried them out of the house and stopped
+	for _, m in { { -84, -58, 150, "SupperShed" }, { -52, 108, 200, "Fair" }, { 88, 112, 170, "Fair" }, { 98, -84, 250, "Fair" }, { 172, -84, 300, "Barn" }, { 140, 58, 160, "StockBarn" }, { -176, 6, 230, "Store" }, { 72, -186, 90, "Tipple" } } do
+		local cf = stand("Easel", m[1], m[2], m[3], -0.1, 5)
+		mirror(cf * CF(0, 4.15, -0.2) * deg(8, 0, 0), m[4])
+	end
 	b:group("Signs", function()
 		local FAIR, CHURCH, STORE, TIPPLE, SCHOOL, MILL, ROAD = { "FAIR", 0, 60 }, { "CHURCH", -98, 42 }, { "STORE", -204, 48 }, { "TIPPLE", 112, -178 }, { "SCHOOL", 148, 188 }, { "MILL", -212, -160 }, { "ROAD OUT", 0, 380 }
 		post(12, 216, ROAD, FAIR)
@@ -533,10 +538,10 @@ return function(centre, id)
 		patch(60, 4, function(x, z)
 			return way(x, z) > 4 and wood(x, z) > 0.4 and beam(x, z) > 5
 		end, { { "Laurel", 0.8, 1.2 } })
-		patch(300, 1.1, function(x, z)
+		patch(620, 1.1, function(x, z)
 			return way(x, z) > 0.6
 		end, { { "DryGrass", 0.8, 1.5 }, { "DryGrass", 0.8, 1.5 }, { "Leaves", 0.8, 1.3, 0 } })
-		patch(170, 1.2, function(x, z)
+		patch(240, 1.2, function(x, z)
 			return wood(x, z) > 0.3
 		end, { { "Leaves", 0.9, 1.5, 0 }, { "Leaves", 0.9, 1.5, 0 }, { "Sticks", 0.8, 1.2 } })
 	end)

@@ -210,6 +210,20 @@ def Sheeted():
 
 
 @prop
+def Easel():
+    """Three bare poles that carry a covered mirror outside, its middle at 4.1. Not a stand for the light: it has no wheel and no gold."""
+    h = House("Easel", 455)
+    s = h.s
+    for e in (-1, 1):
+        h.pole((e * 1.75, -.35, -.3), (e * .5, .75, 8.2), .13, .10)
+    h.pole((0, 3.0, -.3), (0, .75, 8.0), .13, .10)
+    h.pole((-1.9, .12, 1.25), (1.9, .12, 1.25), .13)
+    s.tube([(-.6, .75, 7.7), (.6, .75, 7.7)], .2, TWINE, 7)
+    h.solid((0, .6, 3), (2.8, 1.4, 6))
+    return h.shapes()
+
+
+@prop
 def Supper():
     """Five feet of table that nobody cleared: four plates, a pie with one piece gone, a jug, a candle stump. z = 0 is the table top, 6 x 2.4."""
     h = House("Supper", 461, scale=5)

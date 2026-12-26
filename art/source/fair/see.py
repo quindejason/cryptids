@@ -9,6 +9,33 @@ from stage import Inst, V3, CF, T
 from luau import index
 import luau
 
+_arith = luau.arith
+
+
+def arith(op, a, b):                                     # numpy's False counts as true in luau.py: every comparison with a place worked out by numpy said yes
+    v = _arith(op, a, b)
+    return bool(v) if isinstance(v, np.bool_) else v
+
+
+luau.arith = arith
+_g = np.random.default_rng(3); _p = np.tile(_g.permutation(256), 3); _v = _g.normal(size=(256, 3)); _v /= np.linalg.norm(_v, axis=1)[:, None]
+_p, _v = _p.tolist(), _v.tolist()
+
+
+def perlin(x, y=0, z=0):                                 # smooth, as math.noise in Studio (not the same numbers)
+    i, j, k = int(x // 1), int(y // 1), int(z // 1)
+    f, g, h = x - i, y - j, z - k
+    e = [q * q * q * (q * (q * 6 - 15) + 10) for q in (f, g, h)]
+    out = 0.0
+    for a in (0, 1):
+        for b in (0, 1):
+            for c in (0, 1):
+                w = _v[_p[_p[_p[(i + a) & 255] + ((j + b) & 255)] + ((k + c) & 255)]]
+                out += (e[0] if a else 1 - e[0]) * (e[1] if b else 1 - e[1]) * (e[2] if c else 1 - e[2]) * (w[0] * (f - a) + w[1] * (g - b) + w[2] * (h - c))
+    return out
+
+
+luau.noise = perlin
 KITS = "HollowHouses FairRides BareTrees HollowThings PineHouses PineWood PineGear".split()
 land, slots = {}, {}
 
@@ -86,6 +113,12 @@ def main(out, shots):
     print("SEE", luau.one(require(folder.FindFirstChild("Double"))()))
     root = names["workspace"]
     placed, lamps = stage.stage(root, out, KITS)
+    skin = bpy.data.materials.new("Own"); skin.use_nodes = True                       # no surface of its own (Dead): the colours of the model
+    t = skin.node_tree; c = t.nodes.new("ShaderNodeVertexColor"); c.layer_name = "Col"; q = next(k for k in t.nodes if k.type == "BSDF_PRINCIPLED")
+    t.links.new(c.outputs[0], q.inputs["Base Color"]); q.inputs["Roughness"].default_value = .9
+    for o, p in placed:
+        if p.ClassName == "MeshPart" and o.data.materials and o.data.materials[0].name == "PlainSmooth" and o.data.color_attributes:
+            o.data.materials[0] = skin
     ks = sorted({k for k, _ in land}); zs = sorted({z for _, z in land})
     n, m = len(ks), len(zs)
     P = np.array([[(-x * 4, z * 4, land[(x, z)][0]) for z in zs] for x in ks], float)
