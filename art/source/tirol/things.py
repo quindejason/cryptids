@@ -71,6 +71,18 @@ for _n in ("Pew", "Altar", "Grave", "Shrine", "StoneWall", "Fence", "Steps", "La
         print("NOT THERE", _n)
 
 
+import small                                 # made new by hand: these win over the old ones
+PROPS.update(small.SMALL)
+YELLOW = forge.dye("Paint", (196, 138, 46), .05)
+for _n in ("Bus", "BusFlap"):                # the post buses are yellow
+    def _bus(old=PROPS[_n]):
+        meadow.PLASTER, was = YELLOW, meadow.PLASTER
+        try:
+            return old()
+        finally:
+            meadow.PLASTER = was
+    PROPS[_n] = _bus
+
 forge.SHADE[""] = dict(ground=True, reach=4.0, dirt=.2, mud=(.62, .64, .68), wet=.3, low=0.0)
 VIEWS = {}
 if __name__ == "__main__":

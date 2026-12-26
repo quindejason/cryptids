@@ -284,7 +284,7 @@ def Latrine():                              # boards and a zinc roof, 4.8 wide. 
         s.box((.74, .14, 8.1 + r.uniform(-.1, .1)), (-2 + i * .8, 2.3, 4.05), OLD, Y(r.uniform(-.8, .8)), grain=2)
     for x in (-1, 1):
         s.box((.8, .14, 8.7), (x * 1.85, -2.3, 4.35), OLD, grain=2)
-    s.box((4.6, .16, 1.3), (0, -2.3, 8.2), OLD, grain=0)
+    s.box((4.6, .24, 1.3), (0, -2.3, 8.2), OLD, grain=0)
     s.box((4.4, 1.7, 1.7), (0, 1.35, .85), OLD, grain=0)
     lathe(s, (0, 1.2, 1.66), (0, 0, 1), [(0, .55), (.06, .55), (.07, .4), (.02, .38)], BRONZE, 12)
     g = [[V(x, y, 9.12 - (y + 3) * .14 + .07 * math.sin(x * 5.2)) for x in np.linspace(-2.9, 2.9, 24)] for y in (-3.1, 0, 3.0)]

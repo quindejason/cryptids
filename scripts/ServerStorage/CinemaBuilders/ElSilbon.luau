@@ -25,7 +25,7 @@ local BULBS = { rgb(255, 74, 50), rgb(255, 150, 60), rgb(60, 200, 110), rgb(255,
 
 -- name = { model, x, z, yaw, height of the ground it stands on, half of its walls (x, z), all of it { x0, x1, z0, z1 }, he can get in, whose door }
 local HOUSES = {
-	Widow = { "Widow", -134, 80, 2, 1.2, 13, 9, { -15, 15, -18, 10 }, false, "The widow" },
+	Widow = { "Widow", -139, 80, 2, 1.2, 13, 9, { -15, 15, -18, 10 }, false, "The widow" },
 	Baker = { "Baker", -98, 81, -2, 1.1, 14, 10, { -16, 16, -19, 11 }, true, "The baker" },
 	Harpist = { "Harpist", -62, 79, 1, 1.2, 13, 9, { -15, 15, -18, 10 }, false, "The harpist" },
 	Midwife = { "Midwife", -26, 81, -1, 1.1, 14, 10, { -16, 16, -19, 11 }, true, "The midwife" },
@@ -48,7 +48,7 @@ local ORDER = { "Widow", "Baker", "Harpist", "Midwife", "RanchHand", "RadioShop"
 local WAYS = {
 	{ -152, 50, -92, 51, 6 }, { -92, 51, -20, 49, 6 }, { -20, 49, 60, 50, 6 }, { 60, 50, 88, 54, 6 }, { 88, 54, 116, 101, 5 },
 	-- the lanes between the houses, and the yards behind them
-	{ -116, 52, -116, 100, 3 }, { -80, 52, -80, 98, 3 }, { -44, 52, -44, 98, 3 }, { -8, 52, -8, 98, 3 }, { 29, 52, 29, 100, 3 }, { 66, 54, 66, 98, 3 }, { -134, 100, -44, 99, 3 }, { -44, 99, 66, 100, 3 },
+	{ -119, 52, -119, 100, 3 }, { -80, 52, -80, 98, 3 }, { -44, 52, -44, 98, 3 }, { -8, 52, -8, 98, 3 }, { 29, 52, 29, 100, 3 }, { 66, 54, 66, 98, 3 }, { -134, 100, -44, 99, 3 }, { -44, 99, 66, 100, 3 },
 	-- round the plaza
 	{ -83, -22, -54, -10, 5 }, { -54, -10, -50, 30, 4 }, { -50, 30, -52, 49, 4 }, { -54, -10, -26, -26, 4 }, { -26, -26, 32, -26, 4 }, { 32, -26, 54, -10, 4 }, { 54, -10, 92, -24, 4 }, { 54, -10, 54, 30, 4 }, { 54, 30, 50, 49, 4 }, { -50, 28, 54, 28, 4 }, { 92, -24, 88, 20, 4 }, { 88, 20, 80, 52, 4 },
 	{ 26, -36, 14, -58, 4 }, { 14, -58, 14, -138, 4.5 }, { -83, -22, -100, 20, 4 }, { -100, 20, -92, 51, 4 }, { -100, 20, -138, 14, 4 }, { -138, 14, -140, 48, 4 },
@@ -472,15 +472,15 @@ return function(centre, id)
 		line("YardWall", 12, -36, 109, -24, 110, { posts = true })
 		line("YardWallLow", 10, -4, 110, 26, 110, { gaps = { [2] = true }, posts = true })
 		line("YardWall", 12, 34, 110, 42, 110, { posts = true })
-		line("YardWallLow", 10, -116.6, 92, -116.6, 104)
+		line("YardWallLow", 10, -118.5, 93, -118.5, 104)
 		line("YardWallLow", 10, -8, 92, -8, 103)
 		line("YardWallLow", 10, 28.5, 94, 28.5, 104)
-		for _, p in { { "Laundry", -134, 97, 4 }, { "LaundryB", -100, 99, -6 }, { "Laundry", -26, 99, 3 }, { "LaundryB", 10, 97, -4 } } do
+		for _, p in { { "Laundry", -138, 97, 4 }, { "LaundryB", -100, 99, -6 }, { "Laundry", -26, 99, 3 }, { "LaundryB", 10, 97, -4 } } do
 			stand(p[1], p[2], p[3], p[4], -0.1, 7, { soft = false })
 		end
 		for _, p in {
 			{ "LogStack", -62, 100, 88 }, { "LogStack", 38, 101, 4 }, { "Baskets", -120, 95, 40 }, { "Crate", -88, 96, 12 }, { "Jars", -14, 95, 160 }, { "Sacks", 24, 96, 10 }, { "Crate", 58, 97, 30 }, { "BeerCrates", 26.2, -47, 90 }, { "Oven", -98, 104.6, 0 },
-			{ "Baskets", -80, 61, 20 }, { "Jars", 28, 65, 200 }, { "Sacks", -116, 64, 84 }, { "PlazaBench", 62.6, 66, -88 }, { "Trough", -62, 24, 78 }, { "LogStack", 70, 16, 94 }, { "Crate", 33, 63, 14 }, { "HatPegs", 0, 0, 0 },
+			{ "Baskets", -80, 61, 20 }, { "Jars", 28, 65, 200 }, { "Sacks", -156, 67, 84 }, { "PlazaBench", 62.6, 66, -88 }, { "Trough", -62, 24, 78 }, { "LogStack", 70, 16, 94 }, { "Crate", 33, 63, 14 }, { "HatPegs", 0, 0, 0 },
 		} do
 			if p[1] ~= "HatPegs" then
 				stand(p[1], p[2], p[3], p[4], -0.1, p[1] == "LogStack" and 6 or 4)

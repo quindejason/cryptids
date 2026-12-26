@@ -132,13 +132,13 @@ class Casa(House):
             self.s.add(w[used], n[used], [tuple(int(i) for i in q) for q in back], [tuple((float(v[i][0]), m) for i in q) for q in t])
         return w
 
-    def rim(self, a, b, strip, out=None):
-        """A band between two rows of points, closed."""
+    def rim(self, a, b, strip, out=None, open_=False):
+        """A band between two rows of points, closed. open_ = its last side stays away: a torn hole that goes down to the floor has no rim there."""
         a, b, m = np.asarray(a), np.asarray(b), (strip[0] + strip[1]) / 2
         n = len(a)
         c = a.mean(0)
         def work():
-            for i in range(n if n > 2 else 1):                 # two points are one face, not two in one place
+            for i in range((n - 1 if open_ else n) if n > 2 else 1):                 # two points are one face, not two in one place
                 j = (i + 1) % n
                 p = [a[i], a[j], b[j], b[i]]
                 g = np.cross(p[1] - p[0], p[2] - p[0]) + np.cross(p[2] - p[0], p[3] - p[0])
@@ -246,7 +246,7 @@ class Casa(House):
                 c = q.mean(0)
                 w0 = np.array([P(x, sign * (at + float(e)), z) for (x, z), e in zip(o, dent(q))])
                 w1 = np.array([P(x, sign * (at - .17), z) for x, z in o])
-                self.rim(w0, w1, c_dado if c[1] < tz else (c_out if side == 0 else c_in), out=None)
+                self.rim(w0, w1, c_dado if c[1] < tz else (c_out if side == 0 else c_in), open_=bool(burst) and burst["low"] <= z0 + .05)
                 more = [dict(at=burst["edge"], cut=.9)] if burst else []
                 v2, t2, m2 = fill(o, more, .8, r)
                 if burst:
@@ -698,7 +698,7 @@ class Casa(House):
         for x in (0, long):
             self.pole(P(x, 0, z0 - .4), P(x, 0, high(x) - .05), .3, .27, HORCON, 8)
         if solid:
-            self.stand(holes, P, m, long, z0 - .3, z1, thick, top, high, (0, 0))
+            self.stand(holes, P, m, long, z0 - .3, z1, max(thick, .9), top, high, (0, 0))      # whoever looks for a way does not see a wall of half a stud
         return P, m
 
     def ridge(self, a, b, kind):
