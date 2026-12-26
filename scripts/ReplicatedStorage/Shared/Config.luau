@@ -107,6 +107,10 @@ Config.Charms = {
 		Name = "Flash camera", Short = "Flash", Model = "CharmCamera", Icon = "Camera", Range = 34, Wide = 0.5, After = 0.35, Seconds = 4.5, Pace = 0.7,
 		Tip = "Take his picture. The flash blinds him", Works = "Got him! Now run", Hit = "The flash! You can't see",
 	},
+	Mothman = { -- Draws: a dive within so many studs of it goes to the lamp, and his eyes turn to it
+		Name = "Storm lamp", Short = "Lamp", Model = "CharmLamp", Icon = "StormLamp", Range = 30, Wide = 0.55, Throw = true, Radius = 20, Seconds = 9, Pace = 0.45, Draws = 38,
+		Tip = "Throw it away from you. He has to go to the light", Works = "He can't leave the light alone. Run!", Hit = "The light! You can't look away",
+	},
 }
 
 -- The last survivor (Game/Last): Seconds until first light, Small more for everybody the group was short of five. Heart: he hears it so often. Burst: how long they
@@ -186,14 +190,19 @@ Config.Cryptids = {
 		Name = "Mothman",
 		Place = "Mercer Landing, West Virginia",
 		Year = 1966,
-		Speed = 17,
-		Winded = { After = 14, Speed = 12, Seconds = 4, Kill = 6 },
-		Scale = 1.12,
-		Reach = 11,
-		Wide = 3,
-		Camera = { Back = 15, Up = 1.6 },
-		Ability = { Name = "Glide", Cooldown = 16, Tip = "Rise over walls and cover ground fast" },
-		Sense = "You can see every flashlight, however far away.",
+		Speed = 16, -- on foot he is one of the slowest, and his arm is short: he hunts from the air
+		Miss = { Cooldown = 1.4, Slow = 1.2 },
+		Winded = { After = 12, Speed = 12, Seconds = 4, Kill = 6 },
+		Scale = 1,
+		Reach = 8.5,
+		Wide = 2,
+		Camera = { Back = 15, Up = 2 },
+		-- Windup: seconds until he leaves the ground. Seconds: how long he stays up. High: studs over whatever is below him. Air, Climb, Sink: studs a second ahead, up and down.
+		-- Range: how far away, over the ground, he can pick somebody. Lock: as with Krampus. Track: seconds the circle follows them. Fall: and then it stands still,
+		-- until he lands in it: somebody who stands still and then runs is just out of it, somebody who walks is not. Radius: how close to its middle he gets them. Miss, Land: seconds he can't move after nobody or somebody was hit
+		Ability = { Name = "Dive", Cooldown = 20, Windup = 0.45, Seconds = 7, High = 25, Air = 25, Climb = 30, Sink = 17, Range = 62, Lock = 15, Track = 1.1, Fall = 0.8, Radius = 4, Miss = 2.2, Land = 1,
+			Tip = "Rise, look at somebody who has no roof over them, and press again to come down on them" },
+		Sense = "You see every light under the open sky. Walls and roofs hide it, and you don't go into water.",
 		Case = "The bridge is going to fall, and nobody will listen.",
 		Win = "The bridge fell at midnight. There was no one on it.",
 		Lose = "The bridge fell at midnight.",
@@ -211,7 +220,7 @@ Config.Cryptids = {
 		Wide = 2.2,
 		Camera = { Back = 15, Up = 2.2 },
 		-- Windup: seconds until the fists land. Whoever starts within 30 studs can't run out of Range in that time (Brady, 26 Dec)
-		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Slow everyone near you", Windup = 0.4, Range = 46, Slow = 4 },
+		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Everyone near you who stands on the ground can't run for a while", Windup = 0.4, Range = 46, Slow = 4 },
 		Winded = { After = 12, Speed = 12, Seconds = 4, Kill = 8 }, -- after so many seconds of a chase (Config.Chase) he has to slow down, and for Kill seconds after a kill
 		Sense = "You hear anyone who runs, and any engine. A long chase leaves you out of breath.",
 		Case = "The road is buried and the radio is dead. One truck still stands in the yard.",
@@ -259,7 +268,7 @@ Config.Cryptids.ElSilbon = {
 	Whistle = 8, -- seconds. He makes no other sound, and he can't hold it back
 	Sense = "You whistle every eight seconds. The closer you are, the fainter they hear it.",
 	Case = "He whistles seven notes. If they sound close, he is far away.",
-	Win = "They buried the bones and rang his seven notes. The band played until morning.",
+	Win = "They buried the bones and rang his seven notes. He counted once more, and none was missing.",
 	Lose = "In the morning there was a new sack of bones to count.",
 	Film = 47.4,
 }

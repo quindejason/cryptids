@@ -21,7 +21,7 @@ local LISTS = {
 	{ part = "BoardJobs", key = "jobs", head = "MOST WORK DONE", under = "jobs finished" },
 	{ part = "BoardSurvived", key = "lived", head = "MOST TIMES OUT", under = "nights survived" },
 }
-local INK, RED = Color3.fromRGB(42, 34, 28), Color3.fromRGB(150, 26, 20)
+local INK, RED, PAPER = Color3.fromRGB(30, 24, 20), Color3.fromRGB(104, 14, 10), Color3.fromRGB(150, 143, 126) -- the lamps of the hall make it brighter
 local TYPE, SERIF = Font.new("rbxasset://fonts/families/SpecialElite.json"), Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Bold)
 local shown = {} -- list name -> { { name, value } }
 local names = {} -- userId -> name
@@ -127,8 +127,8 @@ end
 
 -- One sheet of the archive's paper, 600 x 800
 local function sheet(part, l)
-	local gui = make("SurfaceGui", { Name = "List", Face = Enum.NormalId.Front, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = Vector2.new(600, 800), LightInfluence = 0.75, MaxDistance = 120, ClipsDescendants = true }, nil)
-	local paper = make("ImageLabel", { BackgroundTransparency = 1, Image = Art.Paper, Size = UDim2.fromScale(1, 1) }, gui)
+	local gui = make("SurfaceGui", { Name = "List", Face = Enum.NormalId.Front, SizingMode = Enum.SurfaceGuiSizingMode.FixedSize, CanvasSize = Vector2.new(600, 800), LightInfluence = 1, MaxDistance = 120, ClipsDescendants = true }, nil)
+	local paper = make("ImageLabel", { BackgroundTransparency = 1, Image = Art.Paper, ImageColor3 = PAPER, Size = UDim2.fromScale(1, 1) }, gui)
 	words(paper, TYPE, 22, 50, 42, 500, 26, "ARCHIVE OF UNEXPLAINED ANIMALS").TextTransparency = 0.35
 	words(paper, SERIF, 50, 50, 70, 520, 60, l.head)
 	words(paper, TYPE, 26, 50, 128, 500, 30, l.under, RED)

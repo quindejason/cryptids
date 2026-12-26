@@ -5,7 +5,7 @@
 --   on me:           SeenUntil            he sees me through walls until then, whatever the reason
 --                    SlowedUntil          the ground shook, I am slow
 --                    LostUntil            it chased me and lost me
---                    ChainAs, ChainUntil  Krampus and his chain: "Aimed", "Broken", "Missed" or "Caught"
+--                    ChainAs, ChainUntil  Krampus and his chain: "Aimed", "Broken", "Missed" or "Caught". Mothman: "Dive", "Aside", "Broken", "Missed"
 --   in State:        WhiteoutUntil        the Yeti's snow wall
 local TweenService = game:GetService("TweenService")
 local GuiService = game:GetService("GuiService")
@@ -49,12 +49,16 @@ local Signs = {
 	Lost = { icon = "Check", color = Calm, edge = 0.12, head = "HE LOST YOU", line = "He can't see you through walls any more" },
 	Away = { icon = "Check", color = Calm, edge = 0.12, head = "YOU GOT AWAY", line = "It lost sight of you. Catch your breath and stay out of view" },
 	Aimed = { icon = "Run", high = true, color = Marked, edge = 0.2, head = "CHAIN", line = "He throws it at you. Get behind something", sound = { "Spotted", 0.4 } },
+	Dive = { icon = "Mothman", high = true, color = Marked, edge = 0.07, head = "HE IS ABOVE YOU", line = "Get under a roof, or jump aside when the circle stops", sound = { "Spotted", 0.5 } },
+	Aside = { icon = "Run", high = true, color = Marked, edge = 0.13, head = "JUMP ASIDE", line = "Out of the circle", sound = { "LowHit", 0.4 } },
 	Broken = { icon = "Check", color = Calm, edge = 0.1, head = "OUT OF ITS WAY", line = "He can't aim at you any more" },
-	Missed = { icon = "Check", color = Calm, edge = 0.1, head = "MISSED", line = "He has to pull the chain in. Go" },
+	Lured = { icon = "Check", color = Calm, edge = 0.1, head = "HE GOES FOR THE LAMP", line = "Run while he can't help it" },
+	Missed = { icon = "Check", color = Calm, edge = 0.1, head = "MISSED", line = "He needs a moment. Go" },
 	Chained = { icon = "Run", high = true, color = Marked, edge = 0.14, head = "CHAINED", line = "He pulls you in. Get something between you and him", sound = { "LowHit", 0.3 } },
 	Noticed = { icon = "Eye", high = true, color = View.Ember, edge = 0.2, head = "HE IS LOOKING", line = "If he looks for long, he finds you", sound = { "LowHit", 0.22 } },
 	Found = { icon = "Eye", high = true, color = Marked, edge = 0.45, head = "HE FOUND YOU", line = "Get out and run", sound = { "Spotted", 0.5 } },
-	Slowed = { icon = "Run", color = View.Ember, edge = 0.25, head = "SLOWED", line = "The ground shook. You can't run for a moment" },
+	Slowed = { icon = "Run", color = View.Ember, edge = 0.25, head = "SLOWED", line = "Next time jump as the dust reaches you" },
+	Jumped = { icon = "Check", color = Calm, edge = 0.1, head = "YOU JUMPED IT", line = "Keep running" },
 	Whiteout = { icon = "Eye", slash = true, color = View.Bone, edge = 0, head = "WHITEOUT", line = "You can't see him. He can still see your footprints" },
 }
 
@@ -112,7 +116,9 @@ local function pick(t)
 	local chain = me:GetAttribute("ChainAs")
 	if chain and (me:GetAttribute("ChainUntil") or 0) > t then
 		counted = false
-		return chain == "Caught" and "Chained" or chain, chain == "Aimed" and math.min(1, (me:GetAttribute("ChainUntil") - t) / 0.9) or 0
+		local A = View.Config.Cryptids.Mothman.Ability
+		local long = chain == "Aimed" and 0.9 or chain == "Dive" and A.Track or chain == "Aside" and A.Fall
+		return chain == "Caught" and "Chained" or chain, long and math.min(1, (me:GetAttribute("ChainUntil") - t) / long) or 0
 	end
 	local from, to = monster and monster:GetAttribute("CountFrom"), monster and monster:GetAttribute("CountTo")
 	local seen = me:GetAttribute("SeenUntil") or 0
@@ -147,6 +153,9 @@ local function pick(t)
 	end
 	if (now == "Safe" or now == "Stopped" or now == "Lost" or now == "Away") and os.clock() - since < 1.8 then
 		return now, 0
+	end
+	if (me:GetAttribute("SlamOver") or 0) > t then
+		return "Jumped", 0
 	end
 	local slow = me:GetAttribute("SlowedUntil") or 0
 	if slow > t then

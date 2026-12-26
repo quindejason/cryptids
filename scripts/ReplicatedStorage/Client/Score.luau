@@ -84,7 +84,7 @@ local whistled = 0
 local function danger()
 	local me = Eyes.watching or View.char()
 	local root = me and me.PrimaryPart
-	if not root then
+	if not root or State:GetAttribute("Ending") then
 		return nil
 	end
 	if me:GetAttribute("Role") == "Survivor" then

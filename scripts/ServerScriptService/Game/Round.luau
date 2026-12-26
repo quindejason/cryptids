@@ -120,6 +120,7 @@ local function play(id)
 		Purse.left(actor)
 		if actor.role == "Survivor" then
 			kit:letGo(actor, false)
+			Tally.caught(actor)
 			if #Actors.survivors() == 0 then
 				winner = winner or "Cryptid"
 			end
@@ -175,6 +176,11 @@ local function play(id)
 	if last.on and not winner and not Dev.cut and last.who.alive and not last.who.beingKilled then -- first light
 		winner = "Survivors"
 		State:SetAttribute("LastWon", true)
+	end
+	if kit.finished and not Dev.cut then -- the clock ran out during the ending
+		while not winner and coroutine.status(scenario) ~= "dead" do
+			task.wait(0.1)
+		end
 	end
 	Combat.live = false
 	hunt = nil
@@ -402,7 +408,7 @@ function Round.playOne()
 		end
 	end
 	map:Destroy()
-	for name, value in { Cryptid = "", Stage = 0, Objective = "", Progress = 0, ProgressMax = 0, Winner = "", ResultText = "", Missing = "", Lost = "", Said = "", Worse = false, WhiteoutUntil = 0, Dawn = false, Last = false, LastHeld = false, LastWon = false } do
+	for name, value in { Cryptid = "", Stage = 0, Objective = "", Progress = 0, ProgressMax = 0, Winner = "", ResultText = "", Missing = "", Lost = "", Said = "", Worse = false, WhiteoutUntil = 0, Dawn = false, Ending = false, Last = false, LastHeld = false, LastWon = false } do
 		State:SetAttribute(name, value)
 	end
 	task.wait(1)

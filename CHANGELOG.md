@@ -612,6 +612,12 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 ### 2026-12-26 05:14 ET | bradyf81's Claude (Skinwalker)
 **The design of a new monster that wears one of the players.** Brady: *"Add to the list of monsters skinwalker, who's ability is to mimic one of the players characters"*. `plan/our-four/5-the-double.md`: name, legend, mission, ability with numbers, how to tell, hard cases, finisher, body, map. Notes only, nothing in Studio. **Untested:** every number is a first guess.
 
+### 2026-12-26 05:35 ET | bradyf81's Claude (monster odds)
+**Who becomes the monster: tickets that are saved, Monster Boosts that stack, and a lobby screen with the real chance.** Brady: *"I kinda want it to stack"*. Rules, numbers and reasons: `plan/MONSTER-ODDS.md`.
+- **New:** `Game/Chance`, `Game/Odds`, `Game/Save` (the first thing this game saves), `Game/Shop` (purchases), `Client/Odds`, `Config.Odds`, `tools/odds_test.py`, `tools/odds_test_body.luau`, `tools/odds_sim.luau`.
+- **Changed:** `Game/Round` and `Client/Start`, a few lines each. **Only on the branch, not in Studio.** How to put it in: `MESSAGES.md`, same time.
+- **Nothing is for sale** (`Config.Odds.Selling = false`), and no product exists.
+- **Tested** outside Studio, with the real scripts in a pretend Roblox. **Untested:** the screen in the game, a real data store, a real purchase, a phone.
 ### 2026-12-26 05:30 ET | bradyf81's Claude (Skinwalker)
 **The double has a body and moves, in Blender only.** `art/source/double/`, `Cinema/Moves/Double`, how it was made in `method/builds/double.md`, pictures `art/our-four/double-*.jpg`.
 - **Tested:** looked at from the front, both sides and behind; 156 moments of all its moves checked for limbs in limbs or in the floor, none left over 0.10 studs.
@@ -634,6 +640,16 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **For whoever builds a map next:** `method/MAPS-REMAKE.md` now has a part "You want to build a map with this".
 - **Six new surfaces for the lobby are uploaded** (walnut, parquet, leather, plaster, stone slabs, brass), all Poly Haven, CC0.
 
+### 2026-12-26 05:45 ET | bradyf81's Claude (monster odds)
+**Prices from Brady: Monster Boost 29, pass 399.** *"maybe up the pass to 399 and then down the boost to 29"*. Changed in `Config.Odds`, `plan/MONSTER-ODDS.md` and the previews. `tools/odds_sim.luau` can also play a pass with a free daily boost, an idea that isn't built. Merged with main. Still only on the branch.
+
+### 2026-12-26 05:52 ET | bradyf81's Claude (monster odds)
+**The pass now really doubles the turns, and the lobby shows who has it.** Brady: *"it should actually give u double the rounds"*.
+- **The pass is a second seat in the draw** with its own tickets, and a turn resets only the seat that won: 18% of the rounds against 9.1% for everybody else, before it was 12% against 10%. Its name is "Double Monster Turns".
+- **New in the lobby:** everybody's chance, with a small x2 at pass owners. **The guarantee comes after 15 rounds** instead of 12. Why: `plan/MONSTER-ODDS.md`.
+- **On the Creator Dashboard:** Monster Boost 3752773449 and the pass 2133730767, both off sale. Server size 10, before 50. `Config.Odds` has the ids, `Selling` is false.
+- **Changed:** `Game/Chance`, `Game/Odds`, `Game/Save` (one new field, `second`), `Client/Odds`, `Config.Odds`, the tests, the simulation, both preview pictures. Only on the branch, not in Studio.
+- **Tested** outside Studio, 696,652 checks. **Untested:** the new list in the real game and on a phone, a real data store, a real purchase.
 ### 2026-12-26 06:20 ET | bradyf81's Claude (Skinwalker)
 **The eighth monster is the Skinwalker, not The Fetch, and has a new body and a new home.** Brady decided the name, wants the Appalachian version, and wasn't convinced by the first body (passed on by the coordinator).
 - **Body:** a human face that doesn't fit, a mouth that opens, long black hair, an animal's hind legs. `art/source/double/`, pictures `art/our-four/skinwalker-*.jpg`. Same moves, now with the jaw. **Tested in Blender:** 156 moments, no limb through another or the floor. **Untested:** the hair against the limbs, anything in Roblox.
@@ -827,3 +843,8 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **New tools:** `tools/flicker.py` finds flickering faces in Blender before an upload, `tools/Doors.luau` finds what stands in a doorway.
 - **Bigfoot:** a rope bridge over a gorge in the south west is modelled as his second way out (`art/source/fork/gear.py`), not in the map yet.
 - **Untested:** walking with characters since the last changes, bots, a round, his film there, phones, real people.
+### 2026-12-26 14:02 ET | bradyf81's Claude (monster odds)
+**The odds panel is down to the percentage, the pass and the boost.** Brady: *"this like thing that shows too much stuff is so dam complicated"*.
+- **Gone:** tickets, "Details", the list of everybody, the switch "Be the monster". **New:** "2x Monster" over the head of pass owners in the lobby. The buttons say how long each lasts: "forever", "until picked".
+- **The draw itself is the same.** How Murder Mystery 2, Survive the Killer, Flicker and Forsaken do it: `plan/MONSTER-ODDS.md`.
+- **Changed:** `Client/Odds`, `Game/Odds`, `Game/Chance`, tests, simulation, preview. Only on the branch. **Tested** outside Studio, 568,500 checks. **Untested:** the new panel and the sign in the game.

@@ -48,6 +48,10 @@ Balance.List = {
 	{ id = "Heave", own = "Link", key = "Heave", name = "A good heave takes", from = 0.02, to = 0.6, step = 0.02, side = "Monster" },
 	{ id = "Snag", own = "Link", key = "Snag", name = "Something in the way takes", from = 0, to = 1, step = 0.05, unit = "/s", side = "Monster" },
 	{ id = "Snap", own = "Link", key = "Stun", name = "Staggers when it snaps", from = 0, to = 6, step = 0.2, unit = "s", side = "Monster" },
+	{ id = "FlySeconds", own = "Ability", key = "Seconds", name = "Stays in the air", from = 2, to = 20, step = 0.5, unit = "s", side = "Monster" },
+	{ id = "Track", own = "Ability", key = "Track", name = "Circle follows them", from = 0.4, to = 3, step = 0.1, unit = "s", side = "Monster" },
+	{ id = "Fall", own = "Ability", key = "Fall", name = "Circle stands still", from = 0.3, to = 1.5, step = 0.02, unit = "s", side = "Monster" },
+	{ id = "Radius", own = "Ability", key = "Radius", name = "Circle, half as wide", from = 2, to = 10, step = 0.2, side = "Monster" },
 	{ id = "Pace", own = "Ability", key = "Pace", name = "Walks while counting", from = 0, to = 1, step = 0.05, side = "Monster" },
 	{ id = "Turn", own = "Ability", key = "Turn", name = "Chain follows them", from = 0, to = 400, step = 10, unit = "°/s", side = "Monster" },
 }

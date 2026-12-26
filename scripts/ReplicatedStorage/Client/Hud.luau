@@ -407,7 +407,7 @@ function Hud.step(dt)
 	if showCase then
 		local stage, max, at = State:GetAttribute("Stage"), State:GetAttribute("ProgressMax"), State:GetAttribute("Progress")
 		local of = State:GetAttribute("Last") and 1 or State:GetAttribute("Stages") or 3
-		part.Text = of == 1 and (monster and "STOP THEM" or "YOUR JOB") or (monster and "STOP THEM. THEY ARE ON PART " or "PART ") .. stage .. " OF " .. of
+		part.Text = of == 1 and (monster and "STOP THEM" or "YOUR JOB") or (monster and not State:GetAttribute("Ending") and "STOP THEM. THEY ARE ON PART " or "PART ") .. stage .. " OF " .. of
 		for i, s in steps do
 			s.Visible = of > 1 and i <= of
 			s.BackgroundColor3 = i < stage and View.Bone or i == stage and View.Red or View.Bone

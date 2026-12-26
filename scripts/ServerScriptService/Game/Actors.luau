@@ -124,13 +124,13 @@ end
 -- there, and nobody trips over it.
 local function goLimp(char)
 	local ends = char:GetAttribute("Ends")
-	if ends then -- frozen where they lie, or in a basket: nothing falls over
+	if ends then -- frozen where they lie, in a basket, or dust: nothing falls over
 		for _, d in char:GetDescendants() do
 			if d:IsA("BasePart") then
 				d.Anchored = true
 				d.CollisionGroup = "CryptidSkin"
 			end
-			if ends == "gone" and (d:IsA("BasePart") or d:IsA("Decal")) then
+			if ends ~= "still" and (d:IsA("BasePart") or d:IsA("Decal")) then
 				d.Transparency = 1
 			end
 		end

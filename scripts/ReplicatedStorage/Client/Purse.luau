@@ -2,7 +2,9 @@
        the lobby's left edge     your level, what you have to spend, and the button for the looks
        the looks (key L)         every light and every monster's look with its picture. A click takes it, puts it on or takes it off
        the results               under the verdict: what tonight paid and why, counted up, then the level
+     Over everybody's head in the lobby stands their level.
      The rows, the prices and the sums come from the server and Shared/Looks. Nothing is decided here. ]]
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
@@ -95,7 +97,7 @@ local rows = View.make("ScrollingFrame", {
 	ScrollBarThickness = 6, ScrollBarImageColor3 = View.Bone, ScrollBarImageTransparency = 0.5, ScrollingDirection = Enum.ScrollingDirection.Y,
 }, sheet)
 View.make("UIGridLayout", { CellSize = UDim2.fromOffset(272, 236), CellPadding = UDim2.fromOffset(12, 14), SortOrder = Enum.SortOrder.LayoutOrder }, rows)
-View.make("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 6) }, rows)
+View.make("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 40) }, rows)
 
 local function cylinder(parent, long, wide, z, color, material)
 	return View.make("Part", { Anchored = true, Shape = Enum.PartType.Cylinder, Size = Vector3.new(long, wide, wide), Color = color, Material = material, CFrame = CFrame.new(0, 0, z) * CFrame.Angles(0, math.pi / 2, 0) }, parent)
@@ -326,6 +328,34 @@ remote.OnClientEvent:Connect(function(what, o)
 end)
 remote:FireServer("Hello")
 
+-- Everybody's level over their head, only in the lobby
+local tags = {} -- player -> BillboardGui
+local function tag(on)
+	for _, p in Players:GetPlayers() do
+		local head = on and p.Character and p.Character:FindFirstChild("Head")
+		local level = p:GetAttribute("Level")
+		local b = tags[p]
+		if b and (not head or b.Adornee ~= head) then
+			b:Destroy()
+			tags[p], b = nil, nil
+		end
+		if head and level then
+			if not b then
+				b = View.make("BillboardGui", { Name = "Level", Adornee = head, Size = UDim2.fromOffset(110, 20), StudsOffsetWorldSpace = Vector3.new(0, 1.5, 0), MaxDistance = 45, LightInfluence = 0, ResetOnSpawn = false }, gui.Parent)
+				words(b, 16, { Name = "Text", Size = UDim2.fromScale(1, 1), TextWrapped = false, TextStrokeTransparency = 0.6 })
+				tags[p] = b
+			end
+			b.Text.Text = "Level " .. level
+		end
+	end
+end
+Players.PlayerRemoving:Connect(function(p)
+	if tags[p] then
+		tags[p]:Destroy()
+		tags[p] = nil
+	end
+end)
+
 function Purse.step()
 	local phase = View.phase()
 	local lobby = mine ~= nil and (phase == "Waiting" or phase == "Countdown")
@@ -333,6 +363,7 @@ function Purse.step()
 		toggle(false)
 	end
 	context.Enabled = lobby
+	tag(lobby)
 	panel.Visible, sheet.Visible = lobby and not open, open
 	Purse.open = open
 	cap.Visible = not View.touch()

@@ -1,10 +1,11 @@
 -- Venezuela, 1974: find the bones he left on the doorsteps and bury them in his father's grave.
 -- There are always more bones than are needed, a bone he guards turns up somewhere else, and he doesn't dare to
--- go near the grave. So he can't win by standing still. The design: plan/our-four/2-el-silbon.md
+-- go near the grave. So he can't win by standing still. Then his seven notes, and he can count his bones in peace: none is missing. The design: plan/our-four/2-el-silbon.md
 local Actors = require(script.Parent.Parent.Actors)
 local Combat = require(script.Parent.Parent.Combat)
 local Ward = require(script.Parent.Parent.Ward)
 local State = game:GetService("ReplicatedStorage").State
+local Effect = game:GetService("ReplicatedStorage").Remotes.Effect
 
 local DOORS = 7
 local GUARD_RANGE, GUARD_SECONDS = 30, 12 -- this close to a bone, this long, with nobody to chase
@@ -164,8 +165,7 @@ return function(kit)
 	while kit.props:FindFirstChild("Chime" .. #chimes + 1) do
 		table.insert(chimes, kit.props["Chime" .. #chimes + 1])
 	end
-	local parts = #chimes > 0 and 2 or 1
-	kit:objective(1, "Take the bones from the doorsteps and bury them in the grave", need, parts)
+	kit:objective(1, "Take the bones from the doorsteps and bury them in the grave", need, 3)
 	kit:deliver(grave, "Bone", need, "Bury the bone", function(got)
 		if got < need then
 			kit:announce(need - got == 1 and "One more bone" or need - got .. " more bones")
@@ -175,9 +175,6 @@ return function(kit)
 	---------------------------------------------------------------- 2. his whistle, given back to him
 	-- He whistles do re mi fa sol la si. A chime for each note hangs somewhere around the village, and some of them are enough, whichever you like.
 	-- Every one is heard far away, so he knows where you are: ring it and go. (Our own idea. The seven notes are the legend's.)
-	if #chimes == 0 then
-		return
-	end
 	more = 0
 	for _, b in table.clone(bones) do
 		take(b)
@@ -190,7 +187,7 @@ return function(kit)
 	local alive = #Actors.survivors()
 	local rings = math.min(#chimes, alive < 3 and 2 or alive < 6 and 3 or 4)
 	kit:announce("The bones are at rest. Now give him back his whistle")
-	kit:objective(2, "Ring " .. rings .. " of the seven chimes. Any of them", rings, 2)
+	kit:objective(2, "Ring " .. rings .. " of the seven chimes. Any of them", rings, 3)
 	kit:several(chimes, {
 		need = rings, label = "Chime", action = "Ring the chime", object = "Bone and cane", job = "Chime", range = 9,
 		ring = { "Bell", 0.55, 170, function(chime)
@@ -202,12 +199,22 @@ return function(kit)
 			end
 		end,
 	})
-	State:SetAttribute("Objective", "All seven ring. He has to listen")
-	c.frozen = true
-	c.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + 5)
+
+	---------------------------------------------------------------- 3. he is at rest
+	-- (Brady, 26 Dec 2026: a primary objective, a secondary one, and then "a resolution of sum sort".) He counts his bones once more, on his
+	-- knees wherever he is, and this time the number is right. What is left of him is the sack: Client/Bodies and Client/Effects (AtRest).
+	kit:finish("All seven ring. He has to listen", 14)
 	for _, chime in chimes do -- by themselves, from the lowest to the highest
 		kit:sound("Bell", chime, 0.8, 600, 1.3 * chime:GetAttribute("Note"))
 		task.wait(0.5)
 	end
-	task.wait(1)
+	State:SetAttribute("Objective", "He counts his bones one last time")
+	c.char:SetAttribute("Counting", true)
+	kit:hint(c, "Count them once more")
+	task.wait(4.2)
+	State:SetAttribute("Objective", "He is at rest")
+	kit:announce("None is missing. He is at rest")
+	c.char:SetAttribute("Rest", workspace:GetServerTimeNow())
+	Effect:FireAllClients("AtRest", c.char)
+	task.wait(5)
 end

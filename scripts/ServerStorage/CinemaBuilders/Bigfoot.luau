@@ -15,7 +15,10 @@
        Box1..n          things to search: Kind, Out. Door or Lid inside, with Shut and Open
        Topple1..n       a dead tree that can be pushed over: its pivot is the hinge, Fall = where the pivot goes
        Jam1..3 (Gone = where it goes when it breaks up), Winch1..3 (child Lever)     logs across the creek, and what pulls them apart
+       Exit1            the second way out, over the gorge in the south west: you walk into it, its -Z looks out of the map, Title = what players read.
+                        Bar1  what shuts it, ExitLamp1  where its light belongs, Border.Ward  the wall only he bumps into
        EmptyCan, Lure1..6 (Kind), Drum1..10, Tyre1..2 (Throw), Knock1..8, Print1..n, Den, WayOut
+     require(this)(centre, id, "gorge") only makes the gorge, its bridge and the last dead trees, on a map that stands already.
      Lamps that code may switch: every "Flame" part has its light inside. ]]
 local K = require(script.Parent.MapKit)
 local Forge = require(script.Parent.Forge)
@@ -224,12 +227,198 @@ local GROUND = { -- name, surface, tint, terrain slot (40 to 51 are this map's)
 	{ "Creek", "Creek", rgb(98, 104, 106), 46 }, { "Chips", "Chips", rgb(78, 86, 88), 47 }, { "Burnt", "Burnt", rgb(84, 88, 92), 48 }, { "Earth", "Earth", rgb(72, 80, 84), 49 }, { "Rock", "Rock", rgb(96, 102, 106), 50 }, { "Dirt", "Dirt", rgb(92, 96, 96), 51 },
 }
 
-return function(centre, id)
-	local b = K.new(id or "Bigfoot", centre or V3(), 1958)
+---------------------------------------------------------------- the second way out: a gorge in the south west with a bridge of ropes over it
+-- It is the last step, and it can be done alone on a map that stands already (only = "gorge"), so that nothing else on the map moves: the film knows its places.
+local GORGE, BANK, HEAD = { { -354, 336 }, { -350, 262 }, { -357, 198 } }, 9, { -322, 262 }
+local TRAIL = { { -254, 285 }, { -284, 270 }, { -308, 262 }, { -322, 262 } }
+local function gorge(x, z) -- how far from its middle. Narrower and wider, but not where the bridge hangs
+	local d = along(GORGE, x, z)
+	return d + (math.noise(x / 17, z / 17, 31) * 5 + math.noise(x / 6, z / 6, 7) * 1.6) * ease(12, 30, math.abs(z - HEAD[2]))
+end
+local function heightNow(x, z)
+	local y = height(x, z)
+	if x > -236 or z < 130 then
+		return y
+	end
+	local t = along(TRAIL, x, z)
+	if t < 11 and x > -330 then
+		y += (y + (BANK - y) * ease(-276, -304, x) - 0.35 * ease(4, 1, t) - y) * ease(11, 4.5, t)
+	end
+	for _, p in { { -314, 262, 8, 9 }, { -389, 262, 9, 7 } } do -- both ends of the bridge
+		local far = K.toBox(x, z, p[1], p[2], p[3], p[4])
+		y += (BANK - y) * ease(12, 1, far)
+	end
+	local g = gorge(x, z)
+	y = math.min(y, y + (-13.5 - y) * ease(27, 15, g))
+	return math.clamp(y, -13.5, 58)
+end
+local function dead(b, f, n, foot) -- a dead tree, sawn nearly through. foot = where it stands, looking where it falls
+	f:raise("ToppleFoot", foot * CF(0, -0.2, 0))
+	local hinge = foot * CF(0, 2.4, -1.2)
+	local p = b:prop("Topple" .. n, V3(2.6, 16.6, 2.6), hinge * CF(0, 8.5, 1.2), rgb(46, 35, 28), M.Wood, { Transparency = 1, CanCollide = true, CanTouch = false, CastShadow = false })
+	p.PivotOffset = CF(0, -8.5, -1.2)
+	f:lay("Topple", hinge, 1, { into = p })
+	local top = foot * CF(0, 0, -16)
+	local far = b.centre.Y + b:y(top.X - b.centre.X, top.Z - b.centre.Z) + 1.5 - (hinge.Y - 1.2) -- its top comes to lie there
+	p:SetAttribute("Fall", hinge * deg(-90 + math.deg(math.atan2(far, 15.5))))
+end
+local function second(b, f, G, lies, long, post, surface)
+	local function tree(name, x, z, s)
+		local here, low, r = b:y(x, z), 0, ({ Redwood2 = 8, Redwood3 = 5.4, Redwood4 = 3.4 })[name] * s
+		for a = 0, 315, 45 do
+			low = math.min(low, b:y(math.max(x + r * math.cos(math.rad(a)), -398), z + r * math.sin(math.rad(a))) - here)
+		end
+		f:lay(name, b:at(x, z, b:r(0, 360), math.max(math.min(low + 2.4, 0), -6) - 0.3), s, { soft = true, shadow = false })
+	end
+	local area = { -400, -240, 128, 400 }
+	b:terrain(heightNow, function(x, z, y)
+		local g, ragged = gorge(x, z), math.noise(x / 9, z / 9, 3) * 2.6
+		if g < 13 then
+			return G.Creek
+		elseif g < 26.5 then
+			return math.noise(x / 13, z / 13, 12) > -0.12 and G.Rock or G.Earth
+		elseif x > -330 and along(TRAIL, x, z) - 4 + ragged * 0.6 < 0.2 then
+			return G.Dirt
+		end
+		return surface(x, z, y)
+	end, function()
+		return G.Earth
+	end, function(x, z)
+		return gorge(x, z) < 15 and -10.4 or nil
+	end, area)
+	local gone, kept = 0, {}
+	for _, p in b.scenery:GetDescendants() do -- what stood there
+		if p:IsA("BasePart") then
+			local q = p.Position - b.centre
+			if q.X < -236 and q.Z > 130 and (gorge(q.X, q.Z) < 29 or q.X < -372 and q.Z > 150 or q.X > -330 and along(TRAIL, q.X, q.Z) < 5.5 or K.toBox(q.X, q.Z, HEAD[1] + 8, HEAD[2], 9, 9) == 0) then
+				p:Destroy()
+				gone += 1
+			end
+		end
+	end
+	for _, p in b.props:GetDescendants() do
+		if p:IsA("BasePart") and p.Position.X - b.centre.X < -236 and p.Position.Z - b.centre.Z > 130 and gorge(p.Position.X - b.centre.X, p.Position.Z - b.centre.Z) < 32 then
+			table.insert(kept, p.Name)
+		end
+	end
+	local cf = b:cf(HEAD[1], BANK, HEAD[2], 90) -- it runs west
+	b:group("RopeBridge", function()
+		f:raise("RopeBridge", cf)
+		for _, p in { { 4.9, 3.2, -30 }, { -5.1, 3.8, 24 } } do -- two posts with lamps: you see them from far away
+			f:raise("LampPost", b:at(HEAD[1] + p[2], HEAD[2] + p[1], 90 + p[3], -0.1))
+		end
+		post(-259, 291, { "Rope bridge", -322, 262 }, { "Fish hut", -66, 300 })
+		-- a fence of split rails along the edge, with gaps where somebody took the wood
+		for i, p in { { -323, 279, 88 }, { -322.6, 292, 92 }, { -324, 317, 95 }, { -324, 330, 90 }, { -322.6, 245, 91 }, { -325, 221, 99 }, { -327, 208, 97 } } do
+			f:raise("Fence", long(p[1] + 1.5, p[2], p[3], 6))
+		end
+		for i = 1, 26 do -- the dark wall of trees on the other side
+			local z = 156 + i * 8.2
+			if math.abs(z - HEAD[2]) > 13 then
+				tree(i % 3 == 0 and "Redwood2" or i % 3 == 1 and "Redwood3" or "Redwood4", -388 - (i % 2) * 6, z, b:r(0.9, 1.15))
+			else
+				tree("Redwood4", -396, z, b:r(0.9, 1.1))
+			end
+		end
+		for i = 1, 34 do -- fern on the rim
+			local z = 172 + i * 5.3 + b:r(-2, 2)
+			local x = -317 + b:r(-4, 4)
+			if math.abs(z - HEAD[2]) > 9 and gorge(x, z) > 28 then
+				f:lay(b:pick({ "FernBank", "Fern1", "Fern2" }), lies(x, z, b:r(0, 360), -0.12), b:r(0.8, 1.2), { shadow = false })
+			end
+		end
+		for _, z in { 226, 262, 300 } do
+			local q = b:bit(V3(40, 1, 44), b:cf(-350, -6, z), rgb(255, 255, 255), M.SmoothPlastic, { Name = "Bank", Transparency = 1, CastShadow = false })
+			K.put("ParticleEmitter", {
+				Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(rgb(150, 168, 164)), LightInfluence = 1, Rate = 0.9, Lifetime = NumberRange.new(16, 24), Speed = NumberRange.new(0.2, 0.6),
+				Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 12), NumberSequenceKeypoint.new(1, 24) }), Squash = NumberSequence.new(-0.9), Rotation = NumberRange.new(-8, 8),
+				Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.82), NumberSequenceKeypoint.new(0.7, 0.84), NumberSequenceKeypoint.new(1, 1) }),
+				Shape = Enum.ParticleEmitterShape.Box, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume,
+			}, q)
+		end
+	end)
+	-- what the scripts look for
+	for _, n in { "Exit1", "ExitLamp1", "Bar1" } do
+		local old = b.props:FindFirstChild(n)
+		if old then
+			old:Destroy()
+		end
+	end
+	local exit = b:prop("Exit1", V3(6.2, 12, 14), cf * CF(0, 4.5, -16), rgb(255, 190, 128), M.SmoothPlastic, UNSEEN)
+	exit:SetAttribute("Title", "Cross the rope bridge")
+	b:prop("ExitLamp1", ONE, cf * CF(0, 9, 1.4), rgb(255, 190, 128), M.SmoothPlastic, UNSEEN)
+	local bar = K.put("Model", { Name = "Bar1", WorldPivot = cf * CF(0, 0, 1.4) }, b.props)
+	local before = b.into
+	b.into = bar
+	f:raise("BridgeBar", cf * CF(0, 0, 1.4), { text = { board = "BRIDGE CLOSED" } })
+	b.into = b.border
+	-- nobody falls in: a wall along the edge that nobody sees, up to the posts of the bridge
+	local rim = { { -318, 366 }, { -324, 338 }, { -321.6, 300 }, { -321.6, HEAD[2] + 3.4 }, false, { -321.6, HEAD[2] - 3.4 }, { -321.6, 236 }, { -326, 196 }, { -334, 176 }, { -347, 166 } }
+	for i = 1, #rim - 1 do
+		local p, q = rim[i], rim[i + 1]
+		if p and q then
+			local u, v = b.centre + V3(p[1], 24, p[2]), b.centre + V3(q[1], 24, q[2])
+			b:part(V3(1, 60, (u - v).Magnitude + 0.4), CFrame.lookAt((u + v) / 2, v), rgb(0, 0, 0), M.SmoothPlastic, { Name = "Wall", Transparency = 1, CastShadow = false })
+		end
+	end
+	local ward = b:part(V3(8, 24, 1.2), cf * CF(0, 10, 3.2), rgb(0, 0, 0), M.SmoothPlastic, { Name = "Ward", Transparency = 1, CastShadow = false, CanQuery = false, CanTouch = false }) -- only he bumps into it (Game/Ward)
+	ward.CollisionGroup = "Ward"
+	K.put("PathfindingModifier", { PassThrough = true }, ward)
+	b.into = before
+
+	-- more dead trees to push over: there was one every 108 studs, and a chase needs something every 60 to 70
+	local n, standing = 0, {}
+	while b.props:FindFirstChild("Topple" .. n + 1) do
+		n += 1
+		local q = b.props["Topple" .. n].Position - b.centre
+		table.insert(standing, { q.X, q.Z })
+	end
+	local was = n
+	local solid = OverlapParams.new()
+	solid.FilterType, solid.FilterDescendantsInstances, solid.RespectCanCollide, solid.MaxParts = Enum.RaycastFilterType.Include, { b.map }, true, 1
+	local function bare(x, z, w, d, turn)
+		return #workspace:GetPartBoundsInBox(b:cf(x, b:y(x, z) + 5.5, z, turn), V3(w, 9, d), solid) == 0
+	end
+	b:group("Topples2", function()
+		for i = 9, #WAYS do
+			local w = WAYS[i]
+			local d = V3(w[3] - w[1], 0, w[4] - w[2])
+			local run = d.Magnitude
+			d = d.Unit
+			for s = 8, run - 8, 6 do
+				local x, z = w[1] + d.X * s, w[2] + d.Z * s
+				for side = -1, 1, 2 do
+					local px, pz = x - d.Z * side * (w[5] + 5), z + d.X * side * (w[5] + 5)
+					local ok = n < was + 14 and math.max(math.abs(px), math.abs(pz)) < 325 and anyHouse(px, pz) > 14 and creek(px, pz) > 17 and gorge(px, pz) > 40 and math.abs(b:y(px, pz) - b:y(x, z)) < 2.5
+					for _, q in ok and standing or {} do
+						ok = ok and (q[1] - px) ^ 2 + (q[2] - pz) ^ 2 > 62 ^ 2
+					end
+					for _, name in ok and { "CryptidSpawn" } or {} do
+						local q = b.points[name].Position - b.centre
+						ok = (q.X - px) ^ 2 + (q.Z - pz) ^ 2 > 40 ^ 2
+					end
+					local foot = ok and b:at(px, pz)
+					foot = foot and CFrame.lookAt(foot.Position, V3(b.centre.X + x, foot.Y, b.centre.Z + z))
+					local turn = foot and math.deg(math.atan2(-foot.LookVector.X, -foot.LookVector.Z))
+					local mid = foot and foot * CF(0, 0, -8) -- where it falls
+					if foot and bare(px, pz, 6, 6, turn) and bare(mid.X - b.centre.X, mid.Z - b.centre.Z, 5, 17, turn) then
+						n += 1
+						table.insert(standing, { px, pz })
+						dead(b, f, n, foot)
+					end
+				end
+			end
+		end
+	end)
+	return ("Gorge: %d parts taken away. Still there: %s. Dead trees %d, were %d."):format(gone, table.concat(kept, ", "), n, was)
+end
+
+return function(centre, id, only)
+	local b = only and K.on(workspace.Maps[id or "Bigfoot"], 1959) or K.new(id or "Bigfoot", centre or V3(), 1958)
 	b.Half, b.Edge, b.Rows, b.Skin, b.Slots = 400, 345, 19, 5, true
 	Forge.surfaces()
 	local G = Forge.ground(GROUND)
-	b:terrain(height, function(x, z, y)
+	local function surface(x, z, y)
 		local ragged = math.noise(x / 9, z / 9, 3) * 2.6
 		local c = creek(x, z)
 		if c < 7.5 and y < 34 then
@@ -259,9 +448,12 @@ return function(centre, id)
 		end
 		local n = math.noise(x / 21, z / 21, 5) + (c < 30 and 0.2 or 0)
 		return n > 0.26 and G.Moss or n < -0.24 and G.Litter or G.Duff
-	end, function()
-		return G.Earth
-	end, water)
+	end
+	if not only then
+		b:terrain(height, surface, function()
+			return G.Earth
+		end, water)
+	end
 
 	local notes = {}
 	for _, list in { require(script.Parent.PineHouses), require(script.Parent.PineWood), require(script.Parent.PineGear), MORE } do
@@ -340,6 +532,11 @@ return function(centre, id)
 		local cf = CFrame.lookAlong(b.centre + V3(x, b:y(x, z), z), face)
 		b:clear(x, z, 4)
 		f:raise("SignPost", cf, { text = { right[1], left[1] } })
+	end
+
+	if only then
+		local said = second(b, f, G, lies, long, post, surface)
+		return said .. " " .. require(script.Parent.Solids)(b.scenery.RopeBridge)
 	end
 
 	---------------------------------------------------------------- the houses
@@ -1035,13 +1232,7 @@ return function(centre, id)
 						table.insert(spots, { px, pz })
 						local foot = b:at(px, pz)
 						foot = CFrame.lookAt(foot.Position, V3(b.centre.X + x, foot.Y, b.centre.Z + z))
-						f:raise("ToppleFoot", foot * CF(0, -0.2, 0))
-						local hinge = foot * CF(0, 2.4, -1.2)
-						local p = b:prop("Topple" .. topples, V3(2.6, 16.6, 2.6), hinge * CF(0, 8.5, 1.2), rgb(46, 35, 28), M.Wood, { Transparency = 1, CanCollide = true, CanTouch = false, CastShadow = false })
-						p.PivotOffset = CF(0, -8.5, -1.2)
-						f:lay("Topple", hinge, 1, { into = p })
-						local far = ground(foot * CF(0, 0, -16)).Y + 1.5 - (hinge.Y - 1.2) -- its top comes to lie there
-						p:SetAttribute("Fall", hinge * deg(-90 + math.deg(math.atan2(far, 15.5))))
+						dead(b, f, topples, foot)
 						b:clear(px, pz, 6)
 						b:clear(x, z, 4)
 					end
@@ -1276,6 +1467,7 @@ return function(centre, id)
 		table.insert(missing, name .. " x" .. n)
 	end
 	f:seat()
+	second(b, f, G, lies, long, post, surface)
 	f:diary()
 	return b:finish() .. (" Missing models: %s. Hides %d, boxes %d, items %d, flares %d, trees %d, runs %d, topples %d, plants %d, lures %d"):format(
 		table.concat(missing, ", "), b.hides or 0, f.boxes, #b.points.Items:GetChildren(), #flares, #trunks, loops, topples, grown, lures)
