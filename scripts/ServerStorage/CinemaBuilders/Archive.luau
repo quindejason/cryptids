@@ -445,6 +445,7 @@ return function(centre, name)
 	end
 	local fire = f:fire(hm.hearth[1][1] * CF(0, -0.2, 0.2), 1.5, 12, 1.2)
 	fire.Name, fire:FindFirstChildOfClass("PointLight").Shadows = "FireGlow", false
+	fire.Parent = lobby -- Client/Score looks for it right under the lobby
 	local glow = b:bit(V3(0.4, 0.4, 0.4), hm.hearth[1][1] * CF(0, 1, -2.6), INK, M.SmoothPlastic, { Transparency = 1, CastShadow = false, Name = "HearthLight" }) -- in front of the logs, so that the chairs throw long shadows
 	put("PointLight", { Color = rgb(255, 146, 78), Range = 40, Brightness = 2, Shadows = true }, glow)
 	glow:AddTag("Flicker")
@@ -487,6 +488,7 @@ return function(centre, name)
 	raise("LongClock", at(-11.6, 0, 44.6, 0))
 	local dial = at(-11.6, 8.5, 44.6 - 1.55, 0)
 	local clock = b:bit(V3(1.9, 1.9, 0.05), dial, rgb(206, 196, 168), M.SmoothPlastic, { Name = "Clock", CastShadow = false, Transparency = 1 })
+	clock.Parent = lobby -- and for this one too
 	local face = gui(clock, 60)
 	put("UICorner", { CornerRadius = UDim.new(1, 0) }, put("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = rgb(198, 188, 160), BorderSizePixel = 0 }, face))
 	for i, n in { "XII", "III", "VI", "IX" } do
@@ -507,12 +509,6 @@ return function(centre, name)
 		raise("TableChair", cf * CF(1.8, 0, 3.2) * deg(0, i * 13 - 20))
 	end
 	raise("Bench", at(-36, 0, -37, 0)); raise("Bench", at(36, 0, -37, 0))
-	for i, c in { { -16.6, 41, 12 }, { -56, -14, 40 } } do
-		-- crates that came in today
-		if i == 1 then
-			continue
-		end
-	end
 
 	---------------------------------------------------------------- gas light
 	b.into = rooms.Hall

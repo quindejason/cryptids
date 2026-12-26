@@ -85,7 +85,7 @@ All of them work on a test place with `ForgeKit.Track` set, so the builder write
 ## Where the surfaces come from
 Brady said yes on 26 Dec 2026 to free ones from polyhaven.com and ambientcg.com. All 19 in use are from **Poly Haven, CC0** (free for any use, no credit needed). `tools/photo.py` turns them into ours: grain along one way, their own colour partly taken out so we can dye them.
 
-rough_wood, metasequoia_bark, pine_bark, rusty_metal_sheet, rusty_metal_04, green_metal_rust, brown_mud_rocks_01, brown_mud_03, mud_forest, dry_decay_leaves, forest_leaves_02, forrest_ground_01, wood_chips, burned_ground_01, mossy_rock, rock_face_03, river_small_rocks, gray_rocks, forest_ground_04 (each at `polyhaven.com/a/<name>`)
+rough_wood, metasequoia_bark, pine_bark, rusty_metal_sheet, rusty_metal_04, green_metal_rust, brown_mud_rocks_01, brown_mud_03, mud_forest, dry_decay_leaves, forest_leaves_02, forrest_ground_01, wood_chips, burned_ground_01, mossy_rock, rock_face_03, river_small_rocks, gray_rocks, forest_ground_04 (each at `polyhaven.com/a/<name>`). For the lobby: wood_table_001, herringbone_parquet, brown_leather, painted_plaster_wall, concrete_floor_02. For El Silbón: thatch_roof_angled, palm_bark, red_dirt_mud_01, leafy_grass, mossy_brick_floor
 
 ## Sources for the notes above
 Dead by Daylight: artstation.com/artwork/ZGq8wX, the 9.3.0 patch notes. Forsaken: forsaken.wiki, forsakenhub.com/forsaken-maps. 1958: nps.gov (redwood history), mentalfloss.com and cryptomundo.com on Bluff Creek. Finding your way in the dark: "Navigation and Wayfinding in a Dark Game", gamedeveloper.com.

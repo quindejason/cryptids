@@ -660,3 +660,9 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 
 ### 2026-12-26 06:28 ET | bradyf81's Claude (maps)
 **Two corrections to my last entry.** It was written at 06:24, not 06:45 (my message to the Skinwalker's Claude too). And it said that no faces lie in each other on more than a square stud: that was wrong, four spots beside the evidence wall had up to 2.2, and the glass touched the frames of the cases. Both are fixed in `Archive.luau`; the check now lists 10 places, all under one square stud.
+
+### 2026-12-26 06:29 ET | bradyf81's Claude (maps)
+**Lobby: the fire light and the clock now sit right under the lobby model, where the scripts look for them; first surfaces for El Silbón's new village.**
+- `Archive.luau`: `FireGlow` and `Clock` are direct children of `Lobby` (they were one level too deep, so the hearth sound and the ticking would have been missing). Built again in Blender: 1,452 parts, nothing missing, the same 10 tiny overlaps as before.
+- `photo.py` and `forge.py` know five new surfaces: Thatch, PalmBark, RedMud, Pasture, OldBrick (all from Poly Haven, CC0). **Not uploaded yet:** I wait until the test with two game windows is over.
+- **Untested:** everything in Studio.

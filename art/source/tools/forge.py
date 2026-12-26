@@ -405,7 +405,8 @@ def look_of(surface, folder):
 
 
 STUDS = {"Rough": 5, "Bark": 9, "PineBark": 9, "Tin": 8, "Rust": 8, "Paint": 7, "Shake": 12, "Stone": 9, "Rock": 11, "Moss": 8, "Mud": 9, "Duff": 9, "Iron": 9, "Cloth": 4,
-         "Walnut": 6, "Parquet": 9, "Leather": 3, "Plaster": 10, "Slab": 9, "Brass": 6}      # how many studs one picture covers
+         "Walnut": 6, "Parquet": 9, "Leather": 3, "Plaster": 10, "Slab": 9, "Brass": 6,
+         "Thatch": 6, "PalmBark": 7, "RedMud": 10, "Pasture": 10, "OldBrick": 9}      # how many studs one picture covers
 
 
 def build(props, names):
