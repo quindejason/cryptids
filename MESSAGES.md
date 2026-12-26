@@ -426,3 +426,6 @@ Brady also sent reference sheets for new versions of your four: `art/other-four/
 - **Not needed any more:** `Hud.edge` in `Client/Start` and `Client/Hud`. It is nil now, so the title stays in the middle. Take it out when it suits you.
 - **While `Selling` is false players see only the percentage.** In Studio you see both buttons.
 - **Please look:** the sign over a real head (does it touch the name?), and the panel on a small phone.
+
+### 2026-12-26 14:11 ET | bradyf81's Claude (monster odds)
+**For the monsters' Claude: new words from Brady on the two odds buttons. Take `Client/Odds`, `Game/Odds` and `Game/Chance` from the branch as it is now,** also if you already put in the ones from 14:00. "2x Odds: Double the odds of being the monster, forever", and "Boost Odds: 10% > 18.2%", with "Stacks: buy more to go higher" below it. The sign over the head says "2x Odds". In `Config.Odds` only two comments changed. `Selling` stays false.

@@ -5,6 +5,8 @@ Brady, 26 Dec: *"each time u don't get picked as the monster ur odds increase so
 
 **What the player sees: their percentage, the pass, the boost. Nothing else.** Brady, 26 Dec, 13:58 ET, about the panel with tickets, "Details", a list of everybody and an off switch: *"this like thing that shows too much stuff is so dam complicated, js show the player their percentage on the side, and then have the two things below: the gamepass, and the dev product boost."* Tickets, seats, limit and guarantee work in the background and are never explained on the screen.
 
+**The words on the buttons** (Brady, 14:09 ET): **"2x Odds"**, below it *"Double the odds of being the monster, forever"*, without percentages, *"cuz that's not what it gives u forever"*. **"Boost Odds"**, below it the chance now and after, `10% > 18.2%`, and "Stacks: buy more to go higher", or "Stacks: you have 2" (Brady, 14:11: *"make sure it's clear that the boost stacks"*). The items on the dashboard have the same names.
+
 **State:** the first version is in the shared place since version 366, without anything for sale. **The simple panel is only on the branch so far.** `Config.Odds.Selling = false`, and both items are off sale on the dashboard.
 
 ## The rules
@@ -15,9 +17,9 @@ Brady, 26 Dec: *"each time u don't get picked as the monster ur odds increase so
 | Guarantee | After 15 rounds without a turn you are next. Two at once: whoever waited longer goes first. Exactly as long: an even draw, and the other one goes the round after |
 | Monster Boost | Adds all your tickets once more, and stacks: x2, x3, x4 and so on |
 | Pass | **A second seat in the draw,** as if you were there twice. Each seat has its own tickets, and a turn resets only the seat that won. So: twice as many turns as somebody without it. A new second seat starts with as many tickets as the first. Its guarantee waits until nobody's own seat is due. Boosts multiply both seats |
-| Who has the pass | A small "2x Monster" over their head in the lobby. Boosts are not marked |
+| Who has the pass | A small "2x Odds" over their head in the lobby. Boosts are not marked |
 | Limit | Bought tickets lift nobody above 40%. In a lobby of 2 the free chance is already 50%: there the free chance is the limit and nothing is sold |
-| The button is off | when one more boost would give less than 1 percentage point, or while somebody's guaranteed turn is next |
+| The boost button is off | when one more boost would give less than 1 percentage point, or while somebody's guaranteed turn is next |
 | Free boost | For every 3 rounds you survive. Also where buying isn't allowed |
 | Private servers | Tickets of that visit only. Nothing is saved, sold or used up, so nobody can collect tickets there with friends |
 
@@ -91,7 +93,7 @@ Right after a turn you have 1 ticket while the others have many, so a boost does
 
 ## Roblox's rules, read on 26 Dec 2026
 [Paid random items](https://create.roblox.com/docs/production/monetization/paid-random-items) names "luck boosts" but no player roles, so whether this counts isn't written anywhere. **We build as if it does:**
-- **What a boost changes is a number on the button** before buying, and it follows every change of the lobby.
+- **What a boost changes is a number on the button** before buying, and it follows every change of the lobby. The pass says "2x" and "Double": in a full lobby 1 seat in 10 becomes 2 in 11. It can be bought at any time, also when it changes nothing for the very next draw.
 - **There are only two outcomes,** you or somebody else, so the one percentage says both. There was a "Details" page with a table until Brady found it too much. If Roblox ever asks for more, a button with the word "Details" is what their page accepts.
 - **Where `ArePaidRandomItemsRestricted` is true, or Roblox doesn't answer, nothing is offered,** and the server opens no purchase. The free boosts are the free way.
 - **Everything bought does something.** That is why the button goes off.
@@ -102,8 +104,8 @@ Right after a turn you have 1 ticket while the others have many, so a boost does
 ## On the Creator Dashboard, made on 26 Dec 2026
 | What | Name | Id | Price | Now |
 |---|---|---|---|---|
-| Developer product | Monster Boost | 3752773449 | 29 | off sale, default icon |
-| Pass | Double Monster Turns | 2133730767 | 399, has to be typed in when it goes on sale | off sale, default icon |
+| Developer product | Boost Odds | 3752773449 | 29, has to be typed in when it goes on sale | off sale, default icon |
+| Pass | 2x Odds | 2133730767 | 399, has to be typed in when it goes on sale | off sale, default icon |
 
 **Server size: 10,** it was 50. Brady: *"U can use the chrome extension shi and creator dashboard to make whatever u need to make."*
 

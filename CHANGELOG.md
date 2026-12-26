@@ -848,3 +848,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Gone:** tickets, "Details", the list of everybody, the switch "Be the monster". **New:** "2x Monster" over the head of pass owners in the lobby. The buttons say how long each lasts: "forever", "until picked".
 - **The draw itself is the same.** How Murder Mystery 2, Survive the Killer, Flicker and Forsaken do it: `plan/MONSTER-ODDS.md`.
 - **Changed:** `Client/Odds`, `Game/Odds`, `Game/Chance`, tests, simulation, preview. Only on the branch. **Tested** outside Studio, 568,500 checks. **Untested:** the new panel and the sign in the game.
+
+### 2026-12-26 14:11 ET | bradyf81's Claude (monster odds)
+**The two odds items are called "2x Odds" and "Boost Odds" now,** on the buttons and on the Creator Dashboard. The pass says "Double the odds of being the monster, forever" instead of percentages (Brady). **Changed:** `Client/Odds`, `Game/Odds`, a test, the preview. **Tested** outside Studio. **Untested:** in the game.
