@@ -2,8 +2,8 @@
      "js show the player their percentage on the side, and then have the two things below"). Whoever owns the pass has a small sign
      over their head in the lobby, so that the others know why. Every number comes from the server (Game/Odds), and it is the one
      the draw uses.
-     Roblox wants to see before every purchase what it changes, in numbers: that is the "10% > 18.2%" on the buttons. Don't take it
-     away while something is for sale. ]]
+     Roblox wants to see before every purchase what it changes, in numbers: that is "10% > 18.2%" on the boost and "2x" on the pass.
+     Don't take them away while something is for sale. The pass has no percentages: they are only true for the next draw (Brady). ]]
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -62,10 +62,10 @@ words(shade, 18, { Position = UDim2.fromOffset(0, 5), Size = UDim2.new(1, -10, 0
 local big = words(shade, 42, { Position = UDim2.fromOffset(0, 28), Size = UDim2.new(1, -10, 0, 50), TextXAlignment = Right, TextWrapped = false })
 local under = words(shade, 17, { Position = UDim2.fromOffset(0, 76), Size = UDim2.new(1, -10, 0, 26), TextXAlignment = Right, TextTransparency = 0.25, TextWrapped = false, Visible = false })
 
-local function offer(order, name)
-	local b = outlined(panel, { Name = name, Size = UDim2.fromOffset(WIDE, 56), LayoutOrder = order })
+local function offer(order, name, tall)
+	local b = outlined(panel, { Name = name, Size = UDim2.fromOffset(WIDE, tall), LayoutOrder = order })
 	local title = words(b, 19, { Position = UDim2.fromOffset(12, 7), Size = UDim2.new(1, -90, 0, 20), TextXAlignment = Left, TextWrapped = false })
-	local change = words(b, 17, { Position = UDim2.fromOffset(12, 30), Size = UDim2.new(1, -24, 0, 20), TextXAlignment = Left, TextTransparency = 0.15, TextWrapped = false })
+	local change = words(b, 17, { Position = UDim2.fromOffset(12, 30), Size = UDim2.new(1, -24, 1, -36), TextXAlignment = Left, TextYAlignment = Enum.TextYAlignment.Top, TextTransparency = 0.15 })
 	local cost = words(b, 19, { Position = UDim2.new(1, -92, 0, 7), Size = UDim2.fromOffset(80, 20), TextXAlignment = Right, TextWrapped = false })
 	b.Activated:Connect(function()
 		if b.Active then
@@ -80,7 +80,7 @@ local function offer(order, name)
 		title.TextTransparency, change.TextTransparency = on and 0 or 0.5, on and 0.15 or 0.5
 	end
 end
-local setPass, setBoost = offer(2, "Pass"), offer(3, "Boost")
+local setPass, setBoost = offer(2, "Pass", 78), offer(3, "Boost", 78)
 
 -- The sign over whoever owns the pass, only in the lobby
 local signs = {} -- player -> BillboardGui
@@ -95,7 +95,7 @@ local function sign(owners)
 		local head = p.Character and p.Character:FindFirstChild("Head")
 		if head and not signs[p] then
 			local b = View.make("BillboardGui", { Name = "PassSign", Adornee = head, Size = UDim2.fromOffset(110, 20), StudsOffsetWorldSpace = Vector3.new(0, 3, 0), MaxDistance = 45, LightInfluence = 0, ResetOnSpawn = false }, gui.Parent)
-			words(b, 15, { Size = UDim2.fromScale(1, 1), TextWrapped = false, TextStrokeTransparency = 0.6, Text = "2x Monster" })
+			words(b, 15, { Size = UDim2.fromScale(1, 1), TextWrapped = false, TextStrokeTransparency = 0.6, Text = "2x Odds" })
 			signs[p] = b
 		end
 	end
@@ -110,8 +110,9 @@ local function draw(o)
 	under.Visible = o.why ~= nil
 	under.Text = o.why == "waits" and "Somebody waited longer" or "You waited the longest"
 	local none = o.why and "Not needed for this draw" or o.chance >= C.Cap - 0.005 and "You are at the limit" or "Does nothing right now"
-	setPass(o.shop == true and not o.pass and price.Pass ~= nil, "Double Monster Turns", o.withPass and short(o.chance) .. " > " .. short(o.withPass) .. ", forever" or none, price.Pass, o.withPass ~= nil)
-	setBoost(o.shop == true and price.Boost ~= nil, "Monster Boost", o.more and short(o.chance) .. " > " .. short(o.more) .. ", until picked" or none, price.Boost, o.more ~= nil)
+	local stacks = o.boosts > 0 and "Stacks: you have " .. o.boosts or "Stacks: buy more to go higher"
+	setPass(o.shop == true and not o.pass and price.Pass ~= nil, "2x Odds", "Double the odds of being the monster, forever", price.Pass, true)
+	setBoost(o.shop == true and price.Boost ~= nil, "Boost Odds", (o.more and short(o.chance) .. " > " .. short(o.more) or none) .. "\n" .. stacks, price.Boost, o.more ~= nil)
 end
 
 remote.OnClientEvent:Connect(function(o)

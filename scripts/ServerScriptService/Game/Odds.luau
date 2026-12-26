@@ -196,14 +196,6 @@ local function sight(players, rows, chances, sure, i, all)
 		if (C.Boost > 0 or studio) and more - chances[i] >= C.Gain then
 			out.more = more
 		end
-		if (C.Pass > 0 or studio) and not r.second then
-			r.second = second(record)
-			local with = Chance.all(rows, C)[i]
-			r.second = nil
-			if with - chances[i] >= C.Gain then
-				out.withPass = with
-			end
-		end
 	end
 	return out
 end
@@ -266,7 +258,8 @@ function Asks.Boost(player)
 	end
 end
 function Asks.Pass(player)
-	if offer(player).withPass then
+	local o = offer(player)
+	if o.shop and not o.pass then -- also when it changes nothing for the next draw: it is for good
 		if C.Selling and C.Pass > 0 then
 			MarketplaceService:PromptGamePassPurchase(player, C.Pass)
 		elseif studio then

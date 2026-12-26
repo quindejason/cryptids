@@ -132,8 +132,8 @@ Config.Odds = {
 	Walk = 40, -- studs somebody has to walk in a round for it to count: not for whoever only stands there
 	Escapes = 3, -- rounds survived for one free boost
 	Selling = false, -- true: the two things below are offered in the lobby. Only with Brady's yes, and they have to be put on sale on the Creator Dashboard too
-	Boost = 3752773449, -- the developer product "Monster Boost"
-	Pass = 2133730767, -- the pass "Double Monster Turns"
+	Boost = 3752773449, -- the developer product "Boost Odds"
+	Pass = 2133730767, -- the pass "2x Odds"
 	StudioPrice = { Boost = 29, Pass = 399 }, -- only for trying it out in Studio. Players see the price from the dashboard
 }
 

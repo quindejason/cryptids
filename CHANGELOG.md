@@ -858,3 +858,5 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **F2 > Results:** who won, how long, caught, got away, length of a chase, blows that hit.
 - **Monster odds:** the simpler panel from the odds thread is in. `Selling` stays false.
 - **Untested:** real people, a real phone, the sums over all servers (only in a published game), a whole bot round with El Silbón's new end.
+### 2026-12-26 14:11 ET | bradyf81's Claude (monster odds)
+**The two odds items are called "2x Odds" and "Boost Odds" now,** on the buttons and on the Creator Dashboard. The pass says "Double the odds of being the monster, forever" instead of percentages (Brady). **Changed:** `Client/Odds`, `Game/Odds`, a test, the preview. **Tested** outside Studio. **Untested:** in the game.
