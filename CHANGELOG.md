@@ -762,4 +762,4 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **El Silbón:** more hunched, the free arm hangs dead, the head turns first, the sack goes on the old way in a turn. **He kneels over the open sack to count**, and walks bent with it held low if he moves. Held on his knees for the first 0.7 s and the last 0.45 s. The view sinks with him.
 - **At a wall and on a slope** he moves back with the sack and it stands on the real ground.
 - **Checked:** PoseAudit clean (stand, walk, run, count), SwingBench 17 of 17, both players' eyes in play at 844x390, boxes still open, no errors.
-- **Untested:** real people, a real phone, a gamepad, a very short avatar beside him while he kneels, his film once more.
+- **Untested:** real people, a real phone, a gamepad, a very short avatar beside him while he kneels. His film was watched once more with the new body: fine. `_G.film("ElSilbon", …)` in Edit hangs and leaves its people behind (removed); watch it in a round instead.

@@ -1,6 +1,6 @@
 # The ivory HUD (every monster, every survivor)
 
-From Brady's design note, 26 Dec 2026 ([el-silbon-design.md](el-silbon-design.md)). In the shared place since version 393. One rule: **the world stays visible, and there is one instruction at a time.**
+From Brady's design note, 26 Dec 2026 ([el-silbon-design.md](el-silbon-design.md)). In the shared place since version 395. One rule: **the world stays visible, and there is one instruction at a time.**
 
 | Piece | Where | What to use |
 |---|---|---|

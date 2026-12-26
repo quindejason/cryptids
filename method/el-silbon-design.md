@@ -1,6 +1,6 @@
 # El Silbon: body, hat, HUD (Brady's design note, 26 Dec 2026)
 
-**Built 26 Dec 2026, version 393** (the HUD: [hud.md](hud.md)). Left: his eyes as two white points, the amber light on the kill, listening to the sack (only if he needs it), real people.
+**Built 26 Dec 2026, version 395** (the HUD: [hud.md](hud.md)). Left: his eyes as two white points, the amber light on the kill, listening to the sack (only if he needs it), real people.
 How the body does it (`Client/Motion`, numbers in `art/source/el-silbon/moves.py`):
 - `load` presses the shoulder with the sack down, `loose` lets the free arm hang and come late, `turnLead` turns the head first, then the chest, then the hips. The sack goes on the old way in a turn (`drag`).
 - Counting has two poses, one for walking (bent, sack low) and one on his knees (`low`). He goes from one to the other by whether he moves. He is held on his knees for the first 0.7 s and the last 0.45 s (`Combat`, our choice).
