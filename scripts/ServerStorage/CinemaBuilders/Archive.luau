@@ -148,7 +148,7 @@ return function(centre, name)
 		wall(V3(1, 14.4, 94), at(e * 60.6, 7.2, 0)); wall(V3(1, 20, 98.4), at(e * 63.6, 24.9, 0)); wall(V3(3.6, 0.5, 93.6), at(e * 61.9, 14.65, 0))
 		wall(V3(52.4, 33.9, 1), at(e * 35.4, 16.95, -46.4))
 	end
-	wall(V3(121.6, 14.4, 1), at(0, 7.2, 45.6)); wall(V3(126, 20, 1), at(0, 24.9, 48.6)); wall(V3(120, 0.5, 3.6), at(0, 14.65, 46.9))
+	wall(V3(121.6, 14.3, 1), at(0, 7.15, 45.6)); wall(V3(126, 20, 1), at(0, 24.9, 48.6)); wall(V3(120, 0.5, 3.6), at(0, 14.65, 46.9))
 	wall(V3(18.2, 16.8, 1), at(0, 25.5, -46.4))
 
 	---------------------------------------------------------------- the walls of the hall
@@ -162,7 +162,7 @@ return function(centre, name)
 		raise("BayBooksB", at(x, 0, 22.5, yaw))
 		raise(e < 0 and "BayBoxes" or "BayBooksA", at(x, 0, 37.5, yaw))
 		for _, z in { -30, -15, 15, 30 } do
-			raise("Pilaster", at(x, 0, z, yaw), math.abs(z) == 15 and { s = V3(1.06, 0.995, 1.05) } or nil) -- a little in front of the wide piece in the middle
+			raise("Pilaster", at(x, 0, z, yaw), math.abs(z) == 15 and { s = V3(1.06, 0.99, 1.11) } or nil) -- a little in front of the wide piece in the middle
 		end
 		raise("EndBeam", at(x, 13.9, -37.5, yaw), { s = V3(1, 0.55, 1) })
 		for i, z in { -37, -22.5, -7.5, 7.5, 22.5, 37.5 } do
@@ -402,8 +402,8 @@ return function(centre, name)
 		plaque(m.plaque[1][1], info and string.upper(info.Name) .. ", " .. info.Year or string.upper(s[1]), s[4])
 		specimen(s[1], cf * CF(0, 2.2, 0.3), {})
 		for _, k in { -1, 1 } do
-			b:part(V3(9.2, 12.2, 0.06), cf * CF(0, 8.4, k * 4.23), rgb(170, 196, 204), M.SmoothPlastic, GLASS)
-			b:part(V3(0.06, 12.2, 8.2), cf * CF(k * 4.71, 8.4, 0), rgb(170, 196, 204), M.SmoothPlastic, GLASS)
+			b:part(V3(9.26, 12.36, 0.06), cf * CF(0, 8.4, k * 4.15), rgb(170, 196, 204), M.SmoothPlastic, GLASS)
+			b:part(V3(0.06, 12.36, 8.2), cf * CF(k * 4.64, 8.4, 0), rgb(170, 196, 204), M.SmoothPlastic, GLASS)
 		end
 		for _, q in m.casebulb do
 			b:bit(V3(1, 0.16, 1), q[1], rgb(255, 168, 120), M.Neon, { Name = "Bulb", CastShadow = false })
@@ -423,9 +423,9 @@ return function(centre, name)
 		end
 	end
 	for _, k in { -1, 1 } do
-		b:part(V3(0.06, 12.2, 8.2), broken * CF(k * 4.71, 8.4, 0), rgb(170, 196, 204), M.SmoothPlastic, GLASS)
+		b:part(V3(0.06, 12.36, 8.2), broken * CF(k * 4.64, 8.4, 0), rgb(170, 196, 204), M.SmoothPlastic, GLASS)
 	end
-	b:part(V3(9.2, 12.2, 0.06), broken * CF(0, 8.4, 4.23), rgb(170, 196, 204), M.SmoothPlastic, GLASS)
+	b:part(V3(9.26, 12.36, 0.06), broken * CF(0, 8.4, 4.15), rgb(170, 196, 204), M.SmoothPlastic, GLASS)
 	local bad = spot(broken * V3(0, 14, -2), broken * V3(0, 3, 0), 70, 17, 1.4, rgb(196, 214, 224))
 	bad.Parent:AddTag("Flicker")
 	for i = 0, 15 do -- wet feet, out of the case and across the seal, to where the players stand

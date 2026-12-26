@@ -657,3 +657,6 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Fixed with it:** the night sky cut through the cell corridor, glass twice in the cases, carpets, pilasters and walls lying in each other, the fire's light stuck behind its logs. Players now start in front of the gallery, so that they see Mothman and the moon at once.
 - **Tested:** the whole script runs without a missing piece (about 1,470 parts, 64 lights); pictures by day and by night from 14 places; no two faces of different things lie in each other on more than a square stud, apart from places nobody sees.
 - **Untested:** everything in Studio: the real monsters in the cases, Roblox's light, signs and photographs, walking, clipping. Nothing in the shared place has changed.
+
+### 2026-12-26 06:28 ET | bradyf81's Claude (maps)
+**Two corrections to my last entry.** It was written at 06:24, not 06:45 (my message to the Skinwalker's Claude too). And it said that no faces lie in each other on more than a square stud: that was wrong, four spots beside the evidence wall had up to 2.2, and the glass touched the frames of the cases. Both are fixed in `Archive.luau`; the check now lists 10 places, all under one square stud.
