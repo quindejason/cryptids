@@ -332,7 +332,7 @@ return function(centre, id)
 			local x, z = p[1], p[2]
 			local foot = b:at(x, z, 0, -0.5)
 			f.hidden(b, "Solid", V3(0.8, 15, 0.8), foot * CF(0, 7.5, 0), M.Wood)
-			b:pole(foot * CF(0, 7.6, 0), 0.34, 15.4, rgb(74, 62, 52), M.Wood)
+			b:pole(foot, 0.34, 15.4, rgb(74, 62, 52), M.Wood)
 			poles[i] = (foot * CF(0, 14.8, 0)).Position
 			b:clear(x, z, 3)
 		end
@@ -640,6 +640,17 @@ return function(centre, id)
 	end
 	f:seat()
 	f:diary()
+	local n = 0
+	for _, l in b.map.Scenery.SupperShed:GetDescendants() do -- 24 bulbs in two rows, but only four of them light the shed: with all of them it was as bright as noon
+		if l:IsA("PointLight") and l.Range > 20 then
+			n += 1
+			if n <= 24 and n % 6 ~= 3 then
+				l:Destroy()
+			else
+				l.Brightness *= 0.6
+			end
+		end
+	end
 	local text = b:finish()
 	for _, p in b.map:GetDescendants() do -- finish makes everything solid that looks solid: not what a hand takes away or what you walk through
 		if p:IsA("BasePart") and (p.Name == "CornRow" or p.Name == "Laurel" or p.Name == "Frame" or p.Name == "Sheet" or p.Name == "Glass") then
