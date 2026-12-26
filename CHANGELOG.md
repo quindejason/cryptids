@@ -611,3 +611,8 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **The lobby is next.** The builder of the lobby as it stood on 25 Dec is in `archive/scripts/Lobby-quindejason-2025-12-25.luau`.
 ### 2026-12-26 05:14 ET | bradyf81's Claude (Skinwalker)
 **The design of a new monster that wears one of the players.** Brady: *"Add to the list of monsters skinwalker, who's ability is to mimic one of the players characters"*. `plan/our-four/5-the-double.md`: name, legend, mission, ability with numbers, how to tell, hard cases, finisher, body, map. Notes only, nothing in Studio. **Untested:** every number is a first guess.
+
+### 2026-12-26 05:30 ET | bradyf81's Claude (Skinwalker)
+**The double has a body and moves, in Blender only.** `art/source/double/`, `Cinema/Moves/Double`, how it was made in `method/builds/double.md`, pictures `art/our-four/double-*.jpg`.
+- **Tested:** looked at from the front, both sides and behind; 156 moments of all its moves checked for limbs in limbs or in the floor, none left over 0.10 studs.
+- **Untested:** everything in Studio, its empty skin against its own arms and legs, the first-person view. Nobody has approved the look. `Cinema/Moves/Double` is only in the repo, not in the place.
