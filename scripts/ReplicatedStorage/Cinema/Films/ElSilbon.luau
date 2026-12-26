@@ -372,10 +372,10 @@ return function(f, Film)
 			},
 			look = { saturation = -0.25 },
 			lights = {
-				{ at = STEP + V3(10, 13, -24), look = STEP + V3(0, 1.5, 0), angle = 40, color = "cold", power = 1.1, range = 60, shadow = false },
+				{ at = STEP + V3(10, 13, -24), look = STEP + V3(0, 1.5, 0), angle = 40, color = "cold", power = 1.7, range = 60, shadow = false },
 				{ at = STEP + V3(0, 0.35, 0.75), color = "flame", power = 0.8, range = 4, flicker = "flame", shadow = false }, -- the light under the door: somebody is at home
 				{ at = STEP + V3(-0.9, 1.7, -1.9), color = "cold", power = function(t)
-					return 0.5 * ramp(t, 0.8, 2) * (1 - ramp(t, 3.4, 4.6))
+					return 0.75 * ramp(t, 0.8, 2) * (1 - ramp(t, 3.4, 4.6))
 				end, range = 4, shadow = false }, -- finds the bone
 				{ at = STEP + V3(-3, 4.6, -4), color = "lamp", power = function(t)
 					return 0.4 * ramp(t, 2.8, 4)
@@ -386,10 +386,10 @@ return function(f, Film)
 				for _, d in chairs do -- in the way of whoever comes along the wall
 					f:borrow(d, "Transparency", 1)
 				end
-				f:place("Door", STEP + V3(0, 5.4, 1.7))
+				f:place("Door", STEP + V3(-0.04, 3.52, 1.82), f.map.Props.Doorstep4.CFrame.Rotation)
 				-- his shadow slides off the wood. He has only just gone
 				if t < 3.4 then
-					f:place("HatShadow", STEP + V3(0, 5.4, 1.44))
+					f:place("HatShadow", STEP + V3(0, 5.4, 1.3))
 					f.cast.HatShadow.model:SetAttribute("Go", ramp(t, 1.4, 3.3) + 0.004 * sin(t * 3))
 				end
 				local you = players[1]
@@ -424,7 +424,7 @@ return function(f, Film)
 			end,
 			says = { { 0.9, 5.4, "<red>Bury</red> them here, and he will leave" } },
 			lights = {
-				{ at = "Lantern2", color = "flame", glass = Color3.fromRGB(255, 190, 104), full = 0.5, power = 0.75, range = 15, flicker = "flame", shadow = false },
+				{ at = "Lantern2", color = "flame", glass = Color3.fromRGB(255, 190, 104), full = 0.5, power = 0.34, range = 15, flicker = "flame", shadow = false },
 				{ at = GRAVE + V3(-22, 26, -26), look = GRAVE, angle = 70, color = "moon", power = 0.4, range = 60, shadow = false },
 			},
 			act = function(t)

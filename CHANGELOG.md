@@ -791,3 +791,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Tools:** F2 has "What he hates". `RoundBench` got `stage`, `hated` and `feel` to try things by hand.
 - **Checked:** all five through the survivor's and the monster's eyes at 844x390, saving somebody with it, finding it in a chest and swapping it for a flare, the last survivor on Bigfoot's and El Silbón's map, no errors.
 - **Untested:** real people, a real phone, a gamepad, sounds by ear. Whip and bell use stand-in sounds.
+
+### 2026-12-26 12:11 ET | bradyf81's Claude (monsters)
+**El Silbón's new village played through, and his film fits it.** Saved in the shared place, not published.
+- **Round** with six bots and a peaceful monster: 197 seconds, bones and then the chimes, no errors.
+- **Film:** all four shots stand right in the new village. The shut door with the bone in front of it is made again for the smaller doorway (`Door` in `Cinema/People`), with more light so that his shadow on it can be read. The lantern at the grave is softer on pale avatars.
+- **Untested:** real people, a hunting monster on the new village.
