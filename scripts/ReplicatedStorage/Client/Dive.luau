@@ -8,6 +8,7 @@ local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
 local Flight = require(ReplicatedStorage.Shared.Flight)
+local Hop = require(ReplicatedStorage.Shared.Hop)
 local A = View.Config.Cryptids.Mothman.Ability
 local FLAT, UP = Vector3.new(1, 0, 1), Vector3.yAxis
 local RED, HOT = Color3.fromRGB(255, 40, 20), Color3.fromRGB(255, 190, 150)
@@ -127,9 +128,7 @@ local function shore(char)
 	local go = hum and hum.MoveDirection * FLAT or Vector3.zero
 	local wet = false
 	if go.Magnitude > 0.1 and hum.FloorMaterial ~= Enum.Material.Air and hum.FloorMaterial ~= Enum.Material.Water and not root.Anchored then
-		ray.FilterDescendantsInstances = View.actors()
-		local hit = workspace:Raycast(root.Position + go.Unit * 3.5, UP * -(Flight.tall(root) + 6), ray)
-		wet = hit ~= nil and hit.Material == Enum.Material.Water
+		wet = Hop.wet(root.Position + go.Unit * 3.5, Flight.tall(root) + 6, View.actors())
 	end
 	if wet and not stop then
 		stop = View.make("LinearVelocity", { Name = "Shore", Attachment0 = View.make("Attachment", { Name = "ShoreAt" }, root), RelativeTo = Enum.ActuatorRelativeTo.World, VelocityConstraintMode = Enum.VelocityConstraintMode.Plane,
@@ -146,6 +145,11 @@ RunService.PreSimulation:Connect(function(dt)
 	if char then
 		Flight.step(char, target and target.Parent and target.PrimaryPart, View.actors(), dt)
 		shore(char)
+	end
+	local other = View.role() == "Cryptid" and View.playing() and View.char() -- the Chupacabra has the same trouble with water, and his leaps (Shared/Hop)
+	if other and other.PrimaryPart and other:GetAttribute("CryptidId") == "Chupacabra" then
+		Hop.step(other, workspace.CurrentCamera.CFrame.LookVector, View.actors())
+		shore(other)
 	end
 end)
 

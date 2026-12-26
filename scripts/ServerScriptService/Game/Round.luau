@@ -483,6 +483,9 @@ end
 local Actions = {}
 function Actions.Sprint(a, held)
 	a.sprintHeld = held == true
+	if held == true and a.leading then -- whoever starts to run lets go
+		a.leading.free()
+	end
 end
 function Actions.Crouch(a)
 	if a.role == "Survivor" and not a.char:GetAttribute("Seat") and not a.beingKilled and not a.hidden then
@@ -540,6 +543,9 @@ function Actions.Work(a, what) -- Client/Work: a step is done, a hand slipped, o
 end
 function Actions.Drop(a)
 	if kit and a.role == "Survivor" and not a.beingKilled then
+		if a.leading then
+			a.leading.free()
+		end
 		kit:letGo(a, false)
 	end
 end

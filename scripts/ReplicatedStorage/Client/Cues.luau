@@ -18,7 +18,7 @@ local LINE = 0.79 -- how far down the line stands
 -- What it says when the ability can be used. Three words at most. Not here: the ability's own name.
 local Do = {
 	ElSilbon = "Count the bones", Krampus = "Throw the chain", Wendigo = "Call with a stolen voice", Bigfoot = "Stomp the ground",
-	Yeti = "Bring the whiteout", Mothman = "Rise", Chupacabra = "Pounce",
+	Yeti = "Bring the whiteout", Mothman = "Rise", Chupacabra = "Leap three times",
 }
 local Take = { ElSilbon = "Into the sack", Krampus = "Into the basket" } -- somebody hurt is within reach
 -- Sounds of the map that survivors make, and what the monster reads. A word, never a name: it doesn't know who.

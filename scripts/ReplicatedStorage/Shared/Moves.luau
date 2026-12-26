@@ -48,7 +48,12 @@ Moves.Chupacabra = {
 			{ 0.27, { Jaw = { 0.75, 0, 0 }, Hips = { -14, 14, 0 }, Waist = { -26, 40, 0 }, RightShoulder = { 58, 0, -34 }, RightElbow = { 14, 0, 0 }, RightWrist = { -30, 0, 0 }, LeftShoulder = { -10, 0, 14 }, RightHand = { 0.5, 1, 0 }, Head = { 0, -8, 0 } }, snap = true },
 			{ 0.62, {} },
 		} },
-		Pounce = { long = 0.8, air = 0.74, blendIn = 0.05, blendOut = 0.16, keys = {
+		Fold = { long = 0.62, blendIn = 0.08, blendOut = 0.12, stand = true, keys = { -- down on all fours like a spring, before the first leap
+			{ 0, {} },
+			{ 0.3, { Jaw = { 0.3, 0, 0 }, Hips = { -24, 0, 0 }, Waist = { -14, 0, 0 }, Head = { 26, 0, 0 }, Shift = { 0, -0.24, 0.08 }, LeftShoulder = { 74, 0, 12 }, RightShoulder = { 74, 0, 12 }, LeftElbow = { 40, 0, 0 }, RightElbow = { 40, 0, 0 }, LeftHand = { 0, 1, 0 }, RightHand = { 0, 1, 0 } } },
+			{ 0.62, { Jaw = { 0.5, 0, 0 }, Hips = { -28, 0, 0 }, Waist = { -14, 0, 0 }, Head = { 28, 0, 0 }, Shift = { 0, -0.28, 0.1 }, LeftShoulder = { 78, 0, 12 }, RightShoulder = { 78, 0, 12 }, LeftElbow = { 46, 0, 0 }, RightElbow = { 46, 0, 0 }, LeftHand = { 0, 1, 0 }, RightHand = { 0, 1, 0 } } },
+		} },
+		Leap = { long = 0.8, air = 0.74, blendIn = 0.05, blendOut = 0.16, keys = {
 			{ 0, { Hips = { -8, 0, 0 }, Shift = { 0, -0.05, 0 } } },
 			{ 0.16, { Jaw = { 0.5, 0, 0 }, Hips = { -30, 0, 0 }, Waist = { 8, 0, 0 }, Head = { 6, 0, 0 }, LeftHand = { 0, 1, 0 }, RightHand = { 0, 1, 0 } } },
 			{ 0.62, { Jaw = { 1, 0, 0 }, Hips = { -44, 0, 0 }, Waist = { 0, 0, 0 }, Head = { 0, 0, 0 }, LeftHand = { 0, 1, 0 }, RightHand = { 0, 1, 0 } } },

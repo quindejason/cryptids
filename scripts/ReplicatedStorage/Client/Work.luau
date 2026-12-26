@@ -405,11 +405,19 @@ Kinds.fit = {
 		end
 		w.held = w.hold
 		local done = w.step - w.first
+		local limb = s.on and w.on.Parent and w.on.Parent:FindFirstChild(s.on, true)
 		for i, q in w.pieces do
+			if limb and not q.done then -- where its head is just now
+				local at = w.pane:PointToObjectSpace(limb:IsA("Bone") and limb.TransformedWorldCFrame.Position or limb.Position)
+				q.to = q.to:Lerp(V3(clamp(at.X, -1.5, 1.5), clamp(at.Y, -1.1, 1.3), clamp(at.Z, -1, 0.6)), 1 - math.exp(-16 * dt))
+			end
 			if q == w.grip then
 				q.at = w.at + w.off * 0.4
 				local d = (V2(q.to.X, q.to.Y) - q.at)
-				if d.Magnitude < 0.28 then -- it finds its place by itself for the last bit
+				if s.stay then
+					q.stay = math.max(0, (q.stay or 0) + (d.Magnitude < 0.55 and dt or -2 * dt))
+				end
+				if s.stay and q.stay >= s.stay or not s.stay and d.Magnitude < 0.28 then -- it finds its place by itself for the last bit
 					w.grip, q.done = nil, true
 					step(w)
 				end
@@ -436,7 +444,7 @@ Kinds.fit = {
 				own.frame.Size, own.line.Transparency, own.sign.Text = UDim2.fromOffset(px * 0.5, px * 0.5), 1, q.p.sign
 			end
 		end
-		w.part = 0
+		w.part = s.stay and w.pieces[1] and (w.pieces[1].stay or 0) / s.stay or 0
 	end,
 }
 

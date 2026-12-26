@@ -12,6 +12,7 @@
        stroke  hold and pull from `from` to `to`. fast = only a quick one counts (a match). grips: a model of the thing itself moves with it, lift = from so high to so high. heap: earth or snow that goes along
                swing = { from, to }, hinge: the tool is a lever and turns there, in degrees
        beat    press at the right moment (Client/Beat)
+     fit with on = the name of a bone, stay = seconds: the place is that part of a living thing, and the piece has to be held there so long.
      item = how the thing you carried is held there: { at, turn, size }. pitch = how far from above you look (degrees). seconds = how long a bot takes.
      side = from where you look, as seen from the model it belongs to (else from where you stand). face = the same, as seen from the thing itself.
      out = so far in front of the thing, 0.9 if not said. far = from there to your eyes. spot = the piece of it you work at.
@@ -58,6 +59,15 @@ return {
 	-- the winch at the creek: once round for every tooth, and the logs give way
 	Winch = { seconds = 9, pitch = 6, face = V3(-1, 0, 0), spot = "Lever", far = 6.4, out = 1.6, stages = {
 		{ kind = "turn", n = 6, turns = 1, at = { V2(0, 0) }, z = 0, wide = 4, grips = "Lever", say = "Hold and turn the crank round, not too fast", sound = "Lever", slip = "Clank", tick = "Ratchet" },
+	} },
+
+	-- The Chupacabra: the rope over a goat's head. It looks about, so the place moves, and you have to stay with it for a moment
+	Goat = { seconds = 3, pitch = 16, far = 4.6, out = 0.5, stages = {
+		{ kind = "fit", n = 1, on = "Head", stay = 0.7, say = "Hold the rope over its head", sound = "Pickup", slip = "Goat", pieces = { { model = "HandLoop", size = 1, from = V2(1.7, -1.1), to = V2(0, 0), turn = deg(-52, 0, 0) } } },
+	} },
+	-- and the wheel of a sluice
+	Sluice = { seconds = 9, pitch = 6, face = V3(-1, 0, 0), spot = "Lever", far = 6.4, out = 1.6, stages = {
+		{ kind = "turn", n = 6, turns = 1, at = { V2(0, 0) }, z = 0, wide = 4, grips = "Lever", say = "Hold and turn the wheel round, not too fast", sound = "Lever", slip = "Clank", tick = "Ratchet" },
 	} },
 
 	-- El Silbón: the bone goes where it lay, then earth over it

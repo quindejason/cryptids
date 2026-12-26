@@ -1,6 +1,6 @@
 --!nocheck
 --[[ Makes ReplicatedStorage.WorkKit: the tools and small things of the hands-on jobs (Shared/Jobs, Client/Work).
-     In Edit: require(this:Clone())(model)  with model = the uploaded art/source/timber/hands.py (HandKit.glb, asset 73410094280777), loaded into the place.
+     In Edit: require(this:Clone())(model)  with model = the uploaded art/source/timber/hands.py (HandKit.glb, asset 100613097709461), loaded into the place.
      Each is a Model whose Grip lies in the middle of its own drawing, so that a job can say where it goes. ]]
 local V3 = Vector3.new
 local PIECES = { -- middle x y z, size x y z: from HandKitPieces.luau, which hands.py writes
@@ -9,6 +9,7 @@ local PIECES = { -- middle x y z, size x y z: from HandKitPieces.luau, which han
 	HandMatch = { 0, 0.565, 0, 0.11, 1.13, 0.11 }, HandMatchbox = { -0.06, 0, 0.008, 1.62, 0.84, 0.315 }, HandRod = { 0, 1.63, 0, 0.33, 3.26, 0.33 },
 	HandSpade = { 0, 1.28, 0.058, 0.84, 2.56, 0.185 }, HandHeap = { 0.04, 0.209, 0.01, 1.838, 0.538, 1.736 },
 	HandFuse = { 0, 0, 0, 0.84, 0.35, 0.35 }, HandPanel = { 0, 0, 0, 3.68, 2.78, 0.42 }, HandPanelFull = { 0, 0, 0.013, 3.68, 2.78, 0.445 }, HandKnife = { 0, 0.777, 0.398, 0.72, 1.605, 0.925 },
+	HandLoop = { -0.592, -0.345, 0.019, 3.014, 2.121, 0.385 },
 }
 local SHARED = { "Sweets", "Mitten", "Boots" } -- these are in CinemaKit already
 

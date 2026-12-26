@@ -101,6 +101,13 @@ function Actors.byPlayer(player)
 	return nil
 end
 
+function Actors.chars() -- every body there is: for rays that look for walls and ground
+	local out = {}
+	for _, a in Actors.list do
+		table.insert(out, a.char)
+	end
+	return out
+end
 function Actors.survivors()
 	local out = {}
 	for _, a in Actors.list do
@@ -245,7 +252,7 @@ local function survivorSpeed(a, dt, now)
 		Actors.crouch(a, false)
 	end
 	local moving = a.hum.MoveDirection.Magnitude > 0.1 or a.root.AssemblyLinearVelocity.Magnitude > 3
-	local running = a.sprintHeld and moving and not a.working and not a.crouch
+	local running = a.sprintHeld and moving and not a.working and not a.crouch and not a.leading -- leading: a goat on a rope (Scenarios/Chupacabra)
 	if a.stamina == 0 then
 		a.puffed = true
 	elseif a.stamina >= S.SecondWind then

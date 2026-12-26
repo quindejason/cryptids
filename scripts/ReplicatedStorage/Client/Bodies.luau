@@ -43,7 +43,7 @@ local function monsterFor(char)
 	return m
 end
 
--- One of the moves in Shared/Moves: "Swing", "Roar", "Pounce", "Glide" or "Slam".
+-- One of the moves in Shared/Moves: "Swing", "Roar", "Leap", "Glide" or "Slam".
 function Bodies.play(char, name, speed)
 	if monsters[char] then
 		monsters[char]:play(name, speed)

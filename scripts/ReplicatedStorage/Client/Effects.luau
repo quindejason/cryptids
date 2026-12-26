@@ -522,7 +522,7 @@ function On.Slam(position, range)
 	Debris:AddItem(dust, 3)
 end
 
-local Move = { Chupacabra = "Pounce", Mothman = "Rise", Bigfoot = "Slam", Yeti = "Whiteout", Wendigo = "Call", Krampus = "Chain", LochNess = "Hiss" }
+local Move = { Chupacabra = "Fold", Mothman = "Rise", Bigfoot = "Slam", Yeti = "Whiteout", Wendigo = "Call", Krampus = "Chain", LochNess = "Hiss" }
 
 -- Mothman picks somebody, and lands on them or beside them (Game/Dive, Client/Dive)
 function On.Dive(monster, victim)
@@ -632,7 +632,38 @@ function On.Ability(monster, id)
 		end)
 		return
 	end
+	if id == "Chupacabra" then -- he folds down, and his claws scratch the ground
+		cast[monster] = Sounds.at("ChupacabraIdle", rootOf(monster), 1, 110, 1.25)
+		for i = 0, 2 do
+			task.delay(i * 0.15, function()
+				if rootOf(monster) and monster:GetAttribute("Hop") then
+					Sounds.at("StepClaw", rootOf(monster), 1, 90, 0.8 + 0.12 * i)
+				end
+			end)
+		end
+		return
+	end
 	cast[monster] = Sounds.at(id .. "Roar", rootOf(monster), 0.9, 230)
+end
+
+-- The Chupacabra takes off (Shared/Hop), one of three times
+function On.Leap(monster, i)
+	local root = rootOf(monster)
+	if not root then
+		return
+	end
+	local A = View.Config.Cryptids.Chupacabra.Ability
+	Bodies.play(monster, "Leap", 0.6 / A.Air)
+	Sounds.at("ChupacabraAttack", root, i == 1 and 1 or 0.6, 150, 0.95 + 0.07 * i)
+	Sounds.at("Swing", root, 0.6, 70, 0.8)
+	local foot = root.Position - Vector3.new(0, 2.4, 0)
+	burst(foot, 0.3)
+	task.wait(A.Air)
+	if rootOf(monster) then
+		Sounds.at("BodyFall", root, 0.55, 90, 1.25)
+		burst(root.Position - Vector3.new(0, 2.4, 0), 0.4)
+		shakeFrom(root.Position, 26, 0.35)
+	end
 end
 
 -- The end of El Silbón's night: he crumbles over his sack (Client/Bodies), whistles once more, very far away, and the lamps of the village burn as they should.
@@ -653,7 +684,9 @@ function On.DrivenOut(monster)
 	local foot = root.Position - Vector3.new(0, monster:GetAttribute("Tall") and monster:GetAttribute("Tall") * 0.5 or 5, 0)
 	local where, cloud, flakes = dustIn(Vector3.new(4, 2, 4), CFrame.new(foot + Vector3.new(0, 1, 0)))
 	local white = ColorSequence.new(Color3.fromRGB(214, 222, 232), Color3.fromRGB(150, 160, 174))
-	cloud.Color, flakes.Color = white, white
+	if monster:GetAttribute("CryptidId") == "Krampus" then -- snow. Elsewhere it is the dust of the ground
+		cloud.Color, flakes.Color = white, white
+	end
 	cloud.Size, flakes.Acceleration = NumberSequence.new(1.6, 5), Vector3.new(0, -3, 0)
 	Debris:AddItem(where, 8)
 	Sounds.at("Wind", root.Position, 0.9, 400, 1.3)

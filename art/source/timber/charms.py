@@ -155,10 +155,45 @@ def CharmLamp():                             # a pressure lamp of the sixties, n
     return [s]
 
 
-VIEWS.update(CharmLamp=((-.4, -1, .35), (.7, -.8, .9)), CharmBell=((-.5, -1, .25), (.6, -.8, -.35)), CharmWhip=((-.3, -.8, 1.1), (.8, .4, .7)), CharmFat=((-.4, -1, .5), (.8, .5, .9)), CharmSmoke=((-.6, -1, .4), (.8, .6, .9)),
+@prop
+def CharmSalt():                             # a poke of salt: a flour sack cut small, gathered at the neck and tied with string
+    s = Shape("CharmSalt_Solid", 3)
+    prof = [(0, .0), (.0, .32), (.05, .43), (.17, .52), (.34, .55), (.52, .51), (.68, .4), (.81, .25), (.9, .165), (.95, .155), (1.0, .185), (1.1, .28), (1.2, .36), (1.25, .375), (1.21, .32), (1.1, .2), (1.02, .08), (1.0, .0)]
+    n = 40
+    P = np.zeros((len(prof), n, 3))
+    for i, (z, w) in enumerate(prof):
+        fold = .02 + .085 * math.exp(-((z - 1.0) / .3) ** 2) if 0 < i < len(prof) - 2 and z > .3 else .008
+        for j in range(n):
+            a = j * 2 * math.pi / n
+            k = 1 + fold * (math.cos(10 * a) + .5 * math.sin(7 * a + 1)) + .03 * math.sin(2 * a + 3 * z)
+            P[i, j] = w * k * math.cos(a), w * k * math.sin(a), z + (.03 * math.sin(5 * a) if z > 1.05 else 0)
+    bark(s, P, 1, 4.0, PAPER)
+    for z, w in ((.9, .172), (.928, .176), (.956, .168)):
+        ring(s, (0, 0, z), (0, 0, 1), w, .018, WOOD, 18, 5)
+    s.tube([(.02, -.17, .93), (.1, -.28, .92), (.17, -.38, .76), (.16, -.5, .58)], [.018, .017, .016, .022], WOOD, 5)
+    s.tube([(-.02, -.17, .93), (-.09, -.29, .94), (-.13, -.42, .8), (-.18, -.5, .68)], [.018, .017, .016, .022], WOOD, 5)
+    return [s]
+
+
+@prop
+def CharmBucket():                           # a farm pail of zinc: two hoops, a dent, a wire handle with a turned grip, full of water (the splash is the game's)
+    s = Shape("CharmBucket_Solid", 3)
+    lathe(s, (0, 0, 0), (0, 0, 1), [(0, .0), (.0, .33), (.02, .355), (.07, .35), (.075, .365), (.11, .37), (.12, .36), (.5, .43), (.505, .445), (.54, .45), (.55, .438), (.86, .497), (.875, .52), (.9, .525), (.915, .51), (.905, .487), (.7, .455), (.68, .44)], TIN, 30)
+    lathe(s, (0, 0, .79), (0, 0, 1), [(0, .478), (.004, .3), (.0, .0)], BLACK, 30)
+    for e in (-1, 1):                        # the ears the handle hangs in, with their rivets
+        s.box((.05, .16, .17), (e * .5, 0, .82), TIN)
+        lathe(s, (e * .52, 0, .86), (e, 0, 0), [(0, .045), (.02, .045), (.03, .02), (.03, 0)], IRON, 10)
+        for y in (-.05, .05):
+            lathe(s, (e * .52, y, .775), (e, 0, 0), [(0, .016), (.012, .014), (.016, 0)], IRON, 7)
+    s.tube([(-.545, 0, .86), (-.55, 0, 1.05), (-.46, 0, 1.27), (-.24, 0, 1.4), (0, 0, 1.44), (.24, 0, 1.4), (.46, 0, 1.27), (.55, 0, 1.05), (.545, 0, .86)], .018, STEEL, 7)
+    s.tube([(-.17, 0, 1.415), (-.13, 0, 1.43), (0, 0, 1.44), (.13, 0, 1.43), (.17, 0, 1.415)], [.032, .048, .05, .048, .032], WOOD, 12)
+    return [s]
+
+
+VIEWS.update(CharmBucket=((-.4, -1, .5), (.8, -.5, 1)), CharmSalt=((-.4, -1, .35), (.5, -.7, 1)), CharmLamp=((-.4, -1, .35), (.7, -.8, .9)), CharmBell=((-.5, -1, .25), (.6, -.8, -.35)), CharmWhip=((-.3, -.8, 1.1), (.8, .4, .7)), CharmFat=((-.4, -1, .5), (.8, .5, .9)), CharmSmoke=((-.6, -1, .4), (.8, .6, .9)),
     CharmCamera=((-.55, -1, .35), (.7, 1, .5)))
 
-ICONS = {"CharmBell": (-.25, -1, .12), "CharmWhip": (0, -.55, 1), "CharmFat": (-.3, -1, .42), "CharmSmoke": (-.15, -1, .3), "CharmCamera": (-.25, -1, .12), "CharmLamp": (0, -1, .1)}
+ICONS = {"CharmBell": (-.25, -1, .12), "CharmWhip": (0, -.55, 1), "CharmFat": (-.3, -1, .42), "CharmSmoke": (-.15, -1, .3), "CharmCamera": (-.25, -1, .12), "CharmLamp": (0, -1, .1), "CharmSalt": (0, -1, .12), "CharmBucket": (0, -1, .3)}
 
 
 def drawn():
@@ -276,8 +311,8 @@ def icons():
         np.add.at(small, (idx[:, None], idx[None, :]), big)
         np.add.at(cnt, (idx[:, None], idx[None, :]), 1)
         cells.append(small / cnt)
-    lamp = cells.pop()                       # it came later: its cell is behind the drawn ones
-    cells += drawn() + [lamp]
+    late = cells[6 - 1:]                     # these came later: their cells are behind the drawn ones
+    cells = cells[:5] + drawn() + late
     cells += [np.zeros((128, 128))] * (12 - len(cells))
     al = np.concatenate([np.concatenate(cells[i:i + 4], 1) for i in (0, 4, 8)], 0)
     pic = np.ones((384, 512, 4))
