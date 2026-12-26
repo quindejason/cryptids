@@ -919,3 +919,10 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **DevTools/RoundBench:** `R.versus` plays whole bot rounds with a slider at two values in turns.
 - **Tested** alone with bots at phone size, both sides of Krampus's and Bigfoot's endings. **Untested:** two real people, a phone, by ear, DataStores live, the second chance from the monster's side.
 - **Next:** weather that differs from round to round (`Shared/Weather`), not for the Wendigo and the Yeti.
+### 2026-12-26 15:01 ET | bradyf81's Claude (sounds)
+**The Skinwalker's new mission has its sounds: eight names for blue doors, the burning nest and salt.** Uploaded, lines in `Shared/Audio.luau`, table at the end of `art/source/sfx/THIRD-SET.md`. Nothing in Studio, nothing published. **Checked by program, not by ear,** Brady gets a video.
+
+### 2026-12-26 15:05 ET | bradyf81's Claude (rewards)
+**The three lists count small groups and private servers too** (Brady: *"u dont need to make it not count for leaderboards"*). Full pay from three real players stays.
+- **Two things don't count:** hunts that end in under 3 minutes (`Config.Pay.Listed`), the cheap way to farm catches, and rounds with bots on a live server. `Config.Pay.People` is gone.
+- **Changed:** `Config.Pay`, `Game/Purse`. **Tested** in Studio with the real code and made-up players, with the switch for live servers on: 2, 3 and 8 players, 2:59 and 3:00, with bots. **Untested:** the real data stores.

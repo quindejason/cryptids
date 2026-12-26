@@ -26,8 +26,7 @@ local P = Config.Pay
 
 local Purse = {}
 local studio = RunService:IsStudio()
-local private = game.PrivateServerId ~= ""
-local night -- this hunt: { id, from, people (survivors at the start), players (real ones), of = { [actor] = what they did } }
+local night -- this hunt: { id, from, people (survivors at the start), players (real ones), bots (are there any), of = { [actor] = what they did } }
 local remote = Instance.new("RemoteEvent")
 remote.Name = "Purse"
 
@@ -89,7 +88,7 @@ function Purse.begin()
 		people += a.role == "Survivor" and 1 or 0
 		players += a.player and 1 or 0
 	end
-	night = { id = HttpService:GenerateGUID(false), from = os.clock(), people = people, players = players, of = {} }
+	night = { id = HttpService:GenerateGUID(false), from = os.clock(), people = people, players = players, bots = #Actors.list > players, of = {} }
 end
 
 local function log(player, way, amount, left, kind, what)
@@ -143,7 +142,7 @@ function Purse.over(winner)
 		return
 	end
 	local half = n.players < P.Full
-	local counted = not private and (n.players >= P.People or studio)
+	local counted = studio or not n.bots and os.clock() - n.from >= P.Listed -- a developer can call bots on a live server
 	for actor, d in n.of do
 		local player = actor.player
 		if actor.gone and not d.out then

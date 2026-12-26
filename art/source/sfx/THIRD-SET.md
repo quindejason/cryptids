@@ -54,3 +54,20 @@ Three new lines for the players' voices (Glass, Hand, Twins) are not recorded. T
 | The roads open | `ArcLamp` | reuse, it fits |
 | Salt: thrown, bursts, lies there | `SheetPull` faster | 1 or 2: grains on earth, 0.5 s, and a hiss when it steps in |
 **No longer used:** `MirrorHang`, `MirrorTurn`, `MirrorSet`, `MirrorFall`. **`SheetPull`** is only a stand-in now, the film doesn't need it for a sheet any more. Everything else of its own set is used as described above.
+
+## Made for the new mission (2026-12-26 15:01 ET)
+Lines are in `Shared/Audio.luau`, not in the Studio place yet. **Brady has not heard these yet.** Checked by a program, not by ear.
+| Name | What | Where |
+|---|---|---|
+| `PaintStroke` (3) | A wide wet brush on old wood, 0.8 s | each stroke, instead of `SheetPull` |
+| `DoorSafe` (1) | A latch, then one warm strum, 2.4 s. No bell | the door is done, range 200, speed 1, instead of `DinnerBell` |
+| `DoorBump` (2) | A dull stop, then a hiss, 0.95 s | it runs into a blue door, range 40, at most every 2 s |
+| `DoorClaw` (loop) | Long nails on wood | the 6 seconds of clawing, range 200 |
+| `PaintOff` (2) | Paint and splinters tear off, 1.7 s | the end of it, range 260, instead of `Collapse` |
+| `DoubleHurt` (2) | Two torn breaths in, joints cracking all through, 5.2 s | a nest burns, range 500, instead of `DoubleRoar` |
+| `SaltThrow` (2) | The bag bursts, grains on earth, 0.6 s | instead of `SheetPull` |
+| `SaltHiss` (2) | A sizzle, 1.1 s | it steps in |
+
+- **The first nest scream was thrown away:** the program put it as close to the Wendigo as to the Skinwalker. The new one sits closest to the Skinwalker (0.69 and 0.72 against 0.60 and 0.56 for the Wendigo). They are still the two most alike, so listen for that pair.
+- **`DoorSafe`:** the recorded strums sounded gloomy, so the chord is made by a program (G major, five plucked strings).
+- **Cost:** 8 prompts. 6,376 credits are left after them (26 Dec), and 5,000 stay for the narrator.
