@@ -21,9 +21,9 @@ local Specs = {
 			LeftHip = V3(-0.4, -0.3, -0.06), LeftKnee = V3(-0.56, -2.7, 0), LeftAnkle = V3(-0.62, -5.43, 0.26),
 			LeftShoulder = V3(-0.8, 2.75, -0.02), LeftElbow = V3(-1.03, 1.3, 0), LeftWrist = V3(-1.16, -0.17, -0.18),
 		},
-		on = { Hat = "Head", Hair = "Head", Shirt = "UpperTorso", Sack = "UpperTorso", SackNeck = "UpperTorso" },
-		hidden = { SackNeck = true }, -- only for his own view
-		soft = { Shirt = true, Hat = true, Hair = true, LeftLowerLeg = true, RightLowerLeg = true, LeftUpperArm = true, RightUpperArm = true, LeftUpperLeg = true, RightUpperLeg = true, LowerTorso = true, Sack = true }, -- thin cloth: seen from both sides
+		on = { Hat = "Head", Hair = "Head", Shirt = "UpperTorso", Sack = "UpperTorso", SackNeck = "UpperTorso", SackOpen = "UpperTorso", SackInside = "UpperTorso" },
+		hidden = { SackNeck = true, SackOpen = true, SackInside = true }, -- for his own view, and for the kill (Client/Motion)
+		soft = { Shirt = true, Hat = true, Hair = true, LeftLowerLeg = true, RightLowerLeg = true, LeftUpperArm = true, RightUpperArm = true, LeftUpperLeg = true, RightUpperLeg = true, LowerTorso = true, Sack = true, SackOpen = true }, -- thin cloth: seen from both sides
 		hull = { V3(1.8, 6.4, 1.8), V3(0, 0.9, 0) },
 		eyes = { V3(0.13, 4.13, -1.02), V3(-0.13, 4.13, -1.02) }, -- his right, his left
 	},

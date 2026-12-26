@@ -28,10 +28,9 @@ How each monster is meant to play, with sources: [`../method/monster-styles.md`]
 - The draw for who is the monster (`Game/Odds`, `Game/Chance`, `Game/Shop`, `Client/Odds`). **`Config.Odds.Selling` stays false** until Brady says yes.
 
 ## Open, in this order
-1. **Finish the first batch.** The maps thread is putting the new lobby into the shared place (go-ahead given 07:00 ET, see `MESSAGES.md` for whether it is done). Then: one countdown, draw and round in the new lobby. End texts of Bigfoot, Yeti and El Silbón at phone size. One whole Bigfoot round to the truck and out. Then tell Brady that it is worth publishing. The list of what nobody has tested is at the bottom.
+1. **First batch: finished** (version 375). Still missing from it: two real clients at once over the finished batch. A client takes about 2.1 GB, so only with 8 GB free.
 2. **The Skinwalker's branch `double`:** review and merge after the batch. It stays out of `Config.Ready`.
-3. **Krampus, the rest of him** (he is the proof for the others): the birch as a quick narrow lash, bigger basket, one tip line, boots spread further apart.
-   **Half done (26 Dec, 07:15 ET), not in the game yet:** the new lash is only in `art/source/krampus/moves.py` (`Swing`, hit at 0.42 s, seen in Blender pictures from the side). Still to do: the same in first person (`krampus/view.py`, `Swing`, now 1.35 s long), write both out (`tools/moves_out.py`, `tools/hands.py ... lua`), read the arm and the tip of the birch from the running animation into `Shared/Swings` (`Krampus`, `path` and `low`, contact 0.42), then `DevTools/SwingBench`. Until all of that is done, don't put any of it into the place: the blow would land somewhere else than the arm.
+3. **Krampus is done as the proof for the others** (26 Dec, 08:25 ET, version 380): narrow lash, bigger basket, taking the chain back, light on the kill. Left: a second objective (6), what he can't stand (7), real people.
 4. **El Silbón's sack and body:** `../method/monster-styles.md` and `../method/el-silbon-design.md`. His map is being rebuilt by the maps thread.
 5. **One set of hands-on tasks for everything** (`Client/Beat` is the first piece): 5 to 15 s, works with touch, you can back out, you can be hit, a mistake makes a noise. Use them for the first objectives too, not only new ones.
 6. **A second objective for every monster, and longer rounds.** Bigfoot: winch the logs off the road (`Jam1..3`, `Winch1..3` stand on the map). Wendigo: sleds. Krampus: the bells. El Silbón: chimes. Yeti: the radio. Time full rounds first, then choose the length.

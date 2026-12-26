@@ -1,12 +1,13 @@
 --[[ How every monster's arm goes when it strikes, and the leap that goes with it.
      Game/Combat hits whoever the arm touches on this way and nobody else, so the attack is what everybody sees.
-       Swings.path(id, low)       { speed, strike, contact, to, act, path = { { time, shoulder, claws }, ... } } from the middle of the
+       Swings.path(id, low)       { speed, strike, contact, to, act, path = { { time, shoulder, claws }, ... }, duck } from the middle of the
                                   body at scale 1. Times are in the animation's own seconds. nil = no arm (yet): Combat measures
+                                  duck = true: it goes over whoever crouches
        Swings.low(root, them)     true = the one in front crouches: it bends down for them ("SwingLow", low = true everywhere here)
        Swings.push(root, id, them, low)  one frame of the leap (server, for a bot)
        Swings.throw(root, id, them, low, done)  the whole leap (Client/Controls, for a player). done: the arm is furthest out.
                                   Swings.stop() ends it early
-     The numbers were read from the running animation (method/attacks.md). Whoever changes a Swing in Cinema/Moves reads them again. ]]
+     The numbers were read from the running animation (ServerStorage.DevTools.ArmPath, method/attacks.md). Whoever changes a Swing in Cinema/Moves reads them again. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -81,26 +82,35 @@ local ARMS = {
 			{ 0.442, V3(1.2, -0.8, -3.9), V3(-4.9, -5.2, -2.9) },
 		},
 	},
-	ElSilbon = {
-		size = 1, strike = 0.32, contact = 0.6,
+	ElSilbon = { -- his sack: slow and wide, and whoever goes down after he has begun is under it
+		size = 1, strike = 0.56, contact = 0.725, duck = true,
 		path = {
-			{ 0.55, V3(-0.7, 2.5, -1), V3(-4.5, 0.7, -0.8) },
-			{ 0.567, V3(-0.8, 2.3, -1.4), V3(-4.1, -0.3, -2.1) },
-			{ 0.583, V3(-0.8, 2.1, -1.9), V3(-2.8, -1.5, -3.4) },
-			{ 0.6, V3(-0.7, 1.7, -2.6), V3(-0.7, -2.5, -3.9) },
-			{ 0.617, V3(-0.3, 1.1, -3.2), V3(1.8, -2.7, -3.1) },
-			{ 0.633, V3(0, 0.9, -3.4), V3(2.8, -2.1, -2.2) },
-			{ 0.65, V3(0.1, 0.9, -3.4), V3(3.2, -1.5, -1.6) },
+			{ 0.667, V3(0.9, 1.7, -1.6), V3(6.9, -0.4, -1.9) },
+			{ 0.675, V3(0.9, 1.5, -1.8), V3(6.8, -0.7, -3.6) },
+			{ 0.683, V3(0.8, 1.3, -2.1), V3(6.2, -1, -5.3) },
+			{ 0.692, V3(0.7, 1.1, -2.3), V3(5.1, -1.3, -6.8) },
+			{ 0.7, V3(0.6, 0.9, -2.5), V3(3.8, -1.6, -7.9) },
+			{ 0.708, V3(0.4, 0.6, -2.7), V3(2.2, -1.8, -8.6) },
+			{ 0.717, V3(0.2, 0.4, -2.9), V3(0.7, -2, -9) },
+			{ 0.733, V3(-0.1, 0.2, -3), V3(-1.3, -1.9, -8.9) },
+			{ 0.75, V3(-0.3, 0.1, -3), V3(-2.7, -1.7, -8.5) },
+			{ 0.767, V3(-0.5, 0, -3), V3(-4.2, -1.4, -7.9) },
+			{ 0.783, V3(-0.6, 0, -2.9), V3(-5.7, -1.1, -6.9) },
+			{ 0.8, V3(-0.7, 0, -2.9), V3(-6.8, -1, -5.4) },
 		},
 		low = {
-			{ 0.525, V3(-0.7, 1.1, -2.2), V3(-4.6, 0.9, -0.3) },
-			{ 0.542, V3(-0.8, 0.9, -2.3), V3(-4.6, -0.1, -0.8) },
-			{ 0.558, V3(-0.8, 0.7, -2.6), V3(-4.4, -1.3, -1.4) },
-			{ 0.575, V3(-0.7, 0.3, -2.9), V3(-3.5, -2.8, -1.9) },
-			{ 0.592, V3(-0.6, -0.2, -3.2), V3(-1.9, -4.1, -2) },
-			{ 0.608, V3(-0.2, -0.8, -3.5), V3(0.3, -4.6, -1.5) },
-			{ 0.625, V3(0.2, -1.3, -3.6), V3(2.1, -3.8, -0.7) },
-			{ 0.642, V3(0.3, -1.3, -3.6), V3(2.6, -3, -0.4) },
+			{ 0.667, V3(1, 0.3, -2.2), V3(7, -2.2, -2.4) },
+			{ 0.675, V3(0.9, 0.1, -2.4), V3(6.8, -2.7, -3.8) },
+			{ 0.683, V3(0.8, -0.2, -2.5), V3(6.2, -3.2, -5.3) },
+			{ 0.692, V3(0.7, -0.4, -2.7), V3(5.1, -3.7, -6.5) },
+			{ 0.7, V3(0.5, -0.7, -2.8), V3(3.8, -4.1, -7.3) },
+			{ 0.708, V3(0.4, -1, -2.9), V3(2.3, -4.4, -7.8) },
+			{ 0.717, V3(0.1, -1.3, -3), V3(0.7, -4.6, -8.1) },
+			{ 0.733, V3(-0.2, -1.5, -3), V3(-1.2, -4.6, -7.9) },
+			{ 0.75, V3(-0.4, -1.6, -2.9), V3(-2.7, -4.3, -7.5) },
+			{ 0.767, V3(-0.6, -1.6, -2.9), V3(-4.2, -3.9, -7) },
+			{ 0.783, V3(-0.7, -1.6, -2.9), V3(-5.8, -3.6, -6.1) },
+			{ 0.8, V3(-0.8, -1.6, -2.8), V3(-6.9, -3.3, -4.8) },
 		},
 	},
 	Wendigo = {
@@ -123,28 +133,32 @@ local ARMS = {
 			{ 0.633, V3(0, -0.5, -2.2), V3(-4.4, -4.4, -0.9) },
 		},
 	},
-	Krampus = {
-		size = 1, strike = 0.3, contact = 0.6,
+	Krampus = { -- the birch, straight down in front of him. Its twigs count, so it reaches far and hits nobody beside him
+		size = 1, strike = 0.28, contact = 0.417,
 		path = {
-			{ 0.567, V3(1.3, 2.1, 0), V3(6, 0.4, -1.4) },
-			{ 0.583, V3(1.3, 2, -0.7), V3(4.7, -0.6, -3.7) },
-			{ 0.6, V3(1.3, 1.7, -1.6), V3(2.1, -2, -5.1) },
-			{ 0.617, V3(0.9, 1.1, -2.5), V3(-1.4, -3.2, -4.5) },
-			{ 0.633, V3(0.6, 0.8, -2.9), V3(-2.9, -3, -3.5) },
-			{ 0.65, V3(0.3, 0.7, -3), V3(-3.6, -2.7, -2.7) },
+			{ 0.392, V3(1.5, 1.9, -1.2), V3(2.3, 7.1, -1.4) },
+			{ 0.4, V3(1.4, 1.7, -1.6), V3(2.3, 6.5, -4.6) },
+			{ 0.408, V3(1.3, 1.4, -2), V3(1.7, 4.3, -7.7) },
+			{ 0.417, V3(1.2, 1, -2.5), V3(0.4, 0.4, -9.3) },
+			{ 0.425, V3(1.1, 0.8, -2.6), V3(-0.3, -2, -9.1) },
+			{ 0.433, V3(1.1, 0.8, -2.7), V3(-0.5, -2.9, -8.7) },
+			{ 0.45, V3(1, 0.6, -2.8), V3(-0.7, -4.1, -7.8) },
+			{ 0.467, V3(1, 0.6, -2.8), V3(-0.9, -4.9, -7.1) },
 		},
 		low = {
-			{ 0.567, V3(1.3, 1.4, -0.6), V3(6, -0.7, -1.4) },
-			{ 0.583, V3(1.3, 1.1, -1.3), V3(4.8, -2.3, -3.3) },
-			{ 0.6, V3(1.2, 0.6, -2.1), V3(2.2, -4.1, -4.2) },
-			{ 0.617, V3(0.8, -0.2, -2.8), V3(-1.2, -5, -3.2) },
-			{ 0.633, V3(0.4, -0.5, -3.1), V3(-2.6, -4.6, -2.3) },
-			{ 0.65, V3(0.2, -0.7, -3.2), V3(-3.3, -4.2, -1.6) },
+			{ 0.392, V3(1.5, 1, -1.7), V3(2.3, 5.9, -3.3) },
+			{ 0.4, V3(1.4, 0.7, -2), V3(2.3, 4.5, -6.2) },
+			{ 0.408, V3(1.3, 0.3, -2.4), V3(1.6, 1.6, -8.6) },
+			{ 0.417, V3(1.1, -0.1, -2.7), V3(0.4, -2.6, -9.1) },
+			{ 0.425, V3(1.1, -0.3, -2.8), V3(-0.3, -4.8, -8.2) },
+			{ 0.433, V3(1.1, -0.4, -2.9), V3(-0.5, -5.5, -7.6) },
+			{ 0.45, V3(1, -0.5, -2.9), V3(-0.7, -6.5, -6.5) },
+			{ 0.467, V3(1, -0.6, -2.9), V3(-0.8, -7.1, -5.5) },
 		},
 	},
 }
 local function ready(a, path)
-	local S = { size = a.size, strike = a.strike, contact = a.contact, speed = a.contact / a.strike, path = path, far = 0, to = path[#path][1] }
+	local S = { duck = a.duck and path == a.path, size = a.size, strike = a.strike, contact = a.contact, speed = a.contact / a.strike, path = path, far = 0, to = path[#path][1] }
 	for _, k in path do
 		S.far = math.max(S.far, -k[3].Z)
 		k[2] /= a.size

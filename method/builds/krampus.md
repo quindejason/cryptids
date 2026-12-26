@@ -8,7 +8,7 @@
 ## What there is
 | Piece | Where |
 |---|---|
-| Body, coat, gear (basket, chains, bells, birch), rig, moves, first-person view | `art/source/krampus/`, uploaded as 139755488022676 |
+| Body, coat, gear (basket, chains, bells, birch), rig, moves, first-person view | `art/source/krampus/`, uploaded as 96202903339798 (before the bigger basket: 139755488022676, that body is in `ServerStorage.Backup_2026-12-26_KrampusBody`) |
 | The costumes on their stands | `art/source/krampus/costumes.py`, made from his own body, uploaded as 104203315909003 |
 | The village's houses and props | `art/source/alpine/`, uploaded as 76298265802471 |
 | Mine, mill, bridge, barns, straw figures, bus | `art/source/alm/props.py`, uploaded as 87329246074839 |
@@ -27,7 +27,8 @@
 ## What makes him him
 - **The limp:** the hoof comes down like a hammer, the clawed foot is dragged after it. Both make their own sound. Brady: like the closest animal, and subtle. The animal is a goat on its hind legs.
 - **The bells:** everything he wears swings on after he has stopped. When he stands still among the costumes, all of them are silent.
-- **The kill, 2.6 s:** by the collar, a shake, over the shoulder, into the basket. The victim's own screen goes dark in there.
+- **The kill, 2.6 s:** by the collar, a shake, over the shoulder, into the basket. The victim's own screen goes dark in there. Since 26 Dec the basket is big enough for a grown person (3.0 wide, 3.9 high, 2.6 deep). His fur is black on white snow: `Client/KillCam` hangs its lamp right in front of him (`CLOSE`), or only the snow gets lit.
+- **The lash (26 Dec):** straight down in front of him, the twigs count. It lands 0.28 s after the click and reaches 11 studs; 4 studs beside him it misses. Numbers in `Shared/Swings`, read with `DevTools/ArmPath`. Checked with `DevTools/SwingBench`, 14 of 14.
 - **The joke of the map:** every costume stands on a post. One of them has feet. The film, the case photo and the hiding place `Costume` all use it.
 
 ## What failed, and what fixed it

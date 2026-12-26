@@ -25,6 +25,11 @@ def fingers():
     return b
 
 
+FIST = (-.58, -.62, 9.0)          # where his fist holds the neck of the sack: the whole sack hangs on this bone (Sack0), and swings with it
+BAG = (-1.18, .98, 7.55)          # the middle of the sack. The four SackFat bones push its sides out: the more he has caught, the fuller
+MOUTH = (-1.18, .98, 8.70)        # the open sack of the kill: the middle of its rim, facing up
+
+
 def skeleton():
     """name -> (parent, head). Left side only for pairs; the right is its mirror."""
     J = {
@@ -34,7 +39,8 @@ def skeleton():
         "Jaw": ("Head", (0, -.70, 9.93)), "LipTop": ("Head", (0, -1.09, 9.85)), "LipLow": ("Jaw", (0, -1.09, 9.79)),
         "Hat": ("Head", (0, -.80, 10.36)), "HatFront": ("Hat", (0, -1.44, 10.27)), "HatBack": ("Hat", (0, -.24, 10.27)), "HatLeft": ("Hat", (.60, -.84, 10.27)), "HatRight": ("Hat", (-.60, -.84, 10.27)),
         "HairBack": ("Head", (0, -.36, 10.15)), "HairLeft": ("Head", (.34, -.72, 10.15)), "HairRight": ("Head", (-.34, -.72, 10.15)),
-        "Sack1": ("UpperTorso", (-.72, .16, 9.36)), "Sack2": ("Sack1", (-1.02, .66, 8.45)), "Sack3": ("Sack2", (-1.16, .95, 7.45)), "SackTail": ("UpperTorso", (-.60, -.58, 9.12)),
+        "Sack0": ("UpperTorso", FIST), "Sack1": ("Sack0", (-.72, .16, 9.36)), "Sack2": ("Sack1", (-1.02, .66, 8.45)), "Sack3": ("Sack2", (-1.16, .95, 7.45)), "SackTail": ("Sack0", (-.60, -.58, 9.12)),
+        "SackFatLeft": ("Sack2", BAG), "SackFatRight": ("Sack2", BAG), "SackFatFront": ("Sack2", BAG), "SackFatBack": ("Sack2", BAG), "Open": ("UpperTorso", MOUTH),
         "ShirtFront": ("LowerTorso", (0, -.70, 6.75)), "ShirtBack": ("LowerTorso", (0, .48, 6.75)), "LeftHem": ("LeftLowerLeg", (.62, .12, 1.75)),
     }
     for n, p in fingers().items():
@@ -155,13 +161,20 @@ def weights(name, P):
         add(w, "Hat", 1 - e)
         return w
     if name == "Sack":
-        tail = (1 - S(-.42, -.05, y)) * S(7.9, 8.1, z)
-        w = split(z, [("UpperTorso", 9.46, .16), ("Sack1", 8.55, .45), ("Sack2", 7.35, .55), ("Sack3", None, 0)])
+        tail = (1 - S(-.42, -.05, y)) * np.maximum(S(7.9, 8.1, z), y < -.40)
+        w = split(z, [("Sack0", 9.46, .16), ("Sack1", 8.55, .45), ("Sack2", 7.35, .55), ("Sack3", None, 0)])
         w = {b: v * (1 - tail) for b, v in w.items()}
         dn = 1 - S(8.55, 9.20, z)
         add(w, "SackTail", tail * dn)
-        add(w, "UpperTorso", tail * (1 - dn))
+        add(w, "Sack0", tail * (1 - dn))
+        r, a = np.hypot(x - BAG[0], y - BAG[1]), np.arctan2(y - BAG[1], x - BAG[0])
+        fat = S(6.35, 7.2, z) * (1 - S(7.9, 8.8, z)) * S(.25, .8, r) * .85 * (1 - tail)
+        w = {b: v * (1 - fat) for b, v in w.items()}
+        for b, c in {"SackFatLeft": np.cos(a), "SackFatRight": -np.cos(a), "SackFatBack": np.sin(a), "SackFatFront": -np.sin(a)}.items():
+            add(w, b, fat * np.clip(c, 0, 1) ** 2)
         return w
+    if name in ("SackOpen", "SackInside"):
+        return {"Open": np.ones_like(z)}
     raise KeyError(name)
 
 
@@ -378,6 +391,36 @@ def slim(o):
         v.co.x, v.co.y = x, y
 
 
+def open_sack(sack):
+    """The same sack with its mouth pulled wide open, for the kill: without neck and strap, straightened up. And its dark inside."""
+    o = kit.copy(sack, "SackOpen")
+    kit.drop(o, lambda p: (p[:, 2] < MOUTH[2]) & ~((p[:, 1] < -.2) & (p[:, 2] > 7.9)))
+    P = kit.coords(o)
+    x, y, z = P.T
+    mx = np.interp(z, [7.6, 8.5, 9.07], [BAG[0], BAG[0] + .10, BAG[0] + .28])
+    my = np.interp(z, [7.6, 8.5, 9.07], [BAG[1], BAG[1] - .18, BAG[1] - .50])
+    r, a = np.hypot(x - mx, y - my), np.arctan2(y - my, x - mx)
+    rim = 1.16 + .09 * np.sin(3 * a + 1) + .05 * np.sin(7 * a)
+    k = S(7.3, 8.6, z)
+    r = r * (1 - k) + rim * k
+    z = MOUTH[2] - (MOUTH[2] - z) * 1.3 + k * (.10 * np.sin(2 * a) + .05 * np.sin(5 * a + 2))
+    for v, *q in zip(o.data.vertices, BAG[0] + r * np.cos(a), BAG[1] + r * np.sin(a), z):
+        v.co = q
+    i = kit.copy(o, "SackInside")
+    for v in i.data.vertices:
+        d = Vector((v.co.x - BAG[0], v.co.y - BAG[1], (v.co.z - 7.6) * .6 if v.co.z < 7.6 else 0))
+        v.co -= d.normalized() * .05
+    i.data.flip_normals()
+    m = bpy.data.materials.new("SackInside")
+    m.use_nodes = True
+    b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    b.inputs["Base Color"].default_value, b.inputs["Roughness"].default_value = (.012, .009, .007, 1), 1
+    m.diffuse_color = (.012, .009, .007, 1)
+    i.data.materials.clear()
+    i.data.materials.append(m)
+    return o, i
+
+
 def main(out):
     bpy.ops.wm.open_mainfile(filepath=out + "/low.blend")
     paint(out)
@@ -400,6 +443,10 @@ def main(out):
     h.data.materials.append(parts["Head"].data.materials[0])
     dress(h, hair_weights(kit.coords(h)))
     parts["Hair"] = h
+    for o in open_sack(parts["Sack"]):
+        o.vertex_groups.clear()
+        dress(o, weights(o.name, kit.coords(o)))
+        parts[o.name] = o
     for n in ("LeftArm", "LeftFoot", "LeftSleeve"):
         parts[n.replace("Left", "Right")] = flip_side(parts[n], n.replace("Left", "Right"))
     rig = armature(J)
@@ -426,7 +473,7 @@ def cut(o, name, keep):
 
 
 def game(out, parts, rig):
-    """The fifteen standard pieces plus shirt, hat, sack, hair, and the neck of the sack on its own."""
+    """The fifteen standard pieces plus shirt, hat, sack, hair, the sack held open, and the neck of the sack on its own."""
     T, A = parts["Trousers"], {s: parts[s + "Arm"] for s in ("Left", "Right")}
     made = [cut(T, "LowerTorso", lambda p: p[:, 2] >= 5.70)]
     for s, k in (("Left", 1), ("Right", -1)):
@@ -439,7 +486,7 @@ def game(out, parts, rig):
             c.name = c.data.name = s + b
             made.append(c)
     parts["Chest"].name = parts["Chest"].data.name = "UpperTorso"
-    made += [parts["Head"], parts["Chest"], parts["Shirt"], parts["Hat"], parts["Sack"], parts["Hair"]]
+    made += [parts["Head"], parts["Chest"], parts["Shirt"], parts["Hat"], parts["Sack"], parts["Hair"], parts["SackOpen"], parts["SackInside"]]
     made.append(cut(parts["Sack"], "SackNeck", NECK))                     # only for his own view: what his fist holds
     for o in made:
         for g in list(o.vertex_groups):                                    # only the bones a piece uses

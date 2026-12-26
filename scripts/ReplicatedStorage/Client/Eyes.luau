@@ -140,7 +140,7 @@ end
 -- In Krampus's basket: from the moment the rim closes over them.
 function Eyes.inside()
 	local spec = tip and Moves[View.State:GetAttribute("Cryptid")]
-	return spec ~= nil and spec.Victim.inside ~= nil and tip.t > spec.Victim.inside + 0.14
+	return spec ~= nil and spec.Victim.inside ~= nil and tip.t > (spec.Victim.within or spec.Victim.inside + 0.14)
 end
 
 -- The mouse is held in the middle for as long as you play, as anybody. A menu that needs clicking sets it free, and closing it takes

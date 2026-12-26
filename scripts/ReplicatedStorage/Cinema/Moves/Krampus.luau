@@ -41,12 +41,12 @@ local Krampus = {
 		Carry = { Hips = { -8, 0, 0 }, Waist = { -16, 0, 0 }, Head = { 4, 0, 0 }, LeftShoulder = { 62, 0, 6 }, LeftElbow = { 112, 0, 0 }, LeftWrist = { -14, 0, 0 }, LeftHand = { 0.9, 0, 0 }, Basket = { 5, 0, 0 } },
 	},
 	Acts = {
-		Swing = { low = 20, long = 1.35, blendOut = 0.35, hit = 0.6, keys = {
+		Swing = { low = 16, long = 1.05, blendOut = 0.3, hit = 0.42, keys = {
 			{ 0, {} },
-			{ 0.45, { Hips = { 3, -18, 0 }, Waist = { 4, -34, -6 }, Head = { -10, 12, 6 }, Shift = { 0.02, -0.02, 0.05 }, RightShoulder = { 68, 0, 79 }, RightElbow = { 13, 0, 0 }, RightWrist = { -20, 0, 0 }, LeftShoulder = { 60, 0, 6 }, LeftElbow = { 20, 0, 0 }, LeftHand = { 0, 1, 0 }, Jaw = { 0.5, 0, 0 }, RightStep = { 0.15, -0.7, 10 } } },
-			{ 0.62, { Hips = { -16, 20, 0 }, Waist = { -26, 34, 6 }, Head = { -10, -6, -5 }, Shift = { 0, -0.07, -0.08 }, RightShoulder = { 76, 0, 4 }, RightElbow = { 4, 0, 0 }, RightWrist = { -34, 0, 0 }, LeftShoulder = { -14, 0, 24 }, LeftElbow = { 34, 0, 0 }, LeftHand = { 0.1, 0.8, 0 }, Jaw = { 1, 0, 0 }, RightStep = { 0.1, 1.3, 0 } }, snap = true },
-			{ 0.82, { Hips = { -20, 38, 4 }, Waist = { -26, 52, 8 }, Head = { -8, -22, -4 }, Shift = { -0.03, -0.09, -0.12 }, RightShoulder = { 58, 0, -34 }, RightElbow = { 24, 0, 0 }, RightWrist = { -30, 0, 0 }, LeftShoulder = { -22, 0, 36 }, LeftElbow = { 30, 0, 0 }, Jaw = { 0.8, 0, 0 }, RightStep = { 0.05, 1.6, 0 }, LeftStep = { 0.1, -0.4, 0 } } },
-			{ 1.35, {} },
+			{ 0.28, { Hips = { 5, -8, 0 }, Waist = { 10, -14, -5 }, Head = { -14, 6, 4 }, Shift = { 0, -0.01, 0.05 }, RightShoulder = { 150, 0, 26 }, RightElbow = { 78, 0, 0 }, RightWrist = { 24, 0, 0 }, LeftShoulder = { 48, 0, 10 }, LeftElbow = { 34, 0, 0 }, LeftHand = { 0, 1, 0 }, Jaw = { 0.6, 0, 0 }, RightStep = { 0.12, -0.5, 6 } } },
+			{ 0.42, { Hips = { -18, 5, 0 }, Waist = { -30, 8, 3 }, Head = { 4, -4, -3 }, Shift = { 0, -0.07, -0.09 }, RightShoulder = { 84, 0, -4 }, RightElbow = { 6, 0, 0 }, RightWrist = { -30, 0, 0 }, LeftShoulder = { -18, 0, 26 }, LeftElbow = { 40, 0, 0 }, LeftHand = { 0.1, 0.8, 0 }, Jaw = { 1, 0, 0 }, RightStep = { 0.08, 1.4, 0 } }, snap = true },
+			{ 0.56, { Hips = { -22, 7, 0 }, Waist = { -36, 10, 4 }, Head = { 10, -8, -3 }, Shift = { 0, -0.09, -0.1 }, RightShoulder = { 44, 0, -10 }, RightElbow = { 10, 0, 0 }, RightWrist = { -34, 0, 0 }, LeftShoulder = { -24, 0, 32 }, LeftElbow = { 34, 0, 0 }, Jaw = { 0.8, 0, 0 }, RightStep = { 0.05, 1.5, 0 }, LeftStep = { 0.08, -0.3, 0 } } },
+			{ 1.05, {} },
 		} },
 		Shake = { long = 1.7, blendIn = 0.12, blendOut = 0.4, keys = {
 			{ 0, {} },
@@ -134,10 +134,10 @@ local Krampus = {
 		{ 1.12, V3(-0.3, 0.85, -4), V3(0.05, -0.06, 1), V3(-0.05, 1, 0.06), V3(0.1, 1, -0.55) },
 		{ 1.32, V3(0.1, -0.5, -4), V3(0.15, 0.1, 1), V3(0, 1, -0.12), V3(0.1, 1, -0.55) },
 		{ 1.5, V3(-1.5, 4.6, -2.3), V3(0.1, -0.45, 0.9), V3(0, 0.9, 0.45), V3(0.1, 1, -0.55) },
-		{ 1.62, V3(-1, 6.3, 0.3), V3(0, -0.25, 1), V3(0, 1, 0.25) },
-		{ 1.72, V3(-0.2, 5.9, 1.5), V3(0, 0, 1), V3(0, 1, 0) },
-		{ 1.9, V3(0, 2.2, 1.05), V3(0, 0.42, 0.9), V3(0, 0.9, -0.42), snap = true },
-		{ 2.6, V3(0, 1.7, 1.4), V3(0, 0.28, 1), V3(0, 1, -0.28) },
+		{ 1.62, V3(-1, 6.5, 0.5), V3(0, -0.25, 1), V3(0, 1, 0.25) },
+		{ 1.72, V3(-0.2, 6.2, 1.9), V3(0, 0, 1), V3(0, 1, 0) },
+		{ 1.9, V3(0, 2.3, 1.6), V3(0, 0.42, 0.9), V3(0, 0.9, -0.42), snap = true },
+		{ 2.6, V3(0, 1.9, 1.8), V3(0, 0.28, 1), V3(0, 1, -0.28) },
 	},
 }
 Krampus.Acts.Roar = Krampus.Acts.Shake -- the game calls every monster's call Roar

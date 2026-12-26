@@ -99,7 +99,7 @@ local Blows = {
 	Mothman = { { 0.33, "Flap", 1.2, 0.6 }, { 0.8, "Flap", 0.9, 0.5 }, { 1.78, "BoneSnap", 1.2, 0.95 }, { 1.84, "Flesh", 0.8, 0.8 } },
 	Bigfoot = { { 0.2, "BodyFall", 0.6, 1.3 }, { 2.1, "GroundSlam", 0.75, 1 }, { 2.11, "BoneSnap", 1.2, 0.9 }, { 2.14, "BodyFall", 1.2, 0.72 } }, -- lifted up to his face, roared at, and slammed down
 	Yeti = { { 0.22, "BodyFall", 0.8, 1.05 }, { 1.04, "YetiSqueeze", 1, 1.1 }, { 1.5, "YetiSqueeze", 1.3, 0.9 }, { 1.52, "BoneSnap", 1.1, 0.85 }, { 2.46, "BodyFall", 1, 0.8 } }, -- a bear's hug: he squeezes twice
-	ElSilbon = { { 0.28, "BodyFall", 0.5, 1.4 }, { 1.86, "BoneSnap", 1.2, 0.85 } }, -- and one more bone in the sack
+	ElSilbon = { { 0.12, "Bones", 1, 0.9 }, { 0.34, "BodyFall", 1.1, 0.9 }, { 0.64, "SackOpen", 1.2, 1 }, { 1.2, "BodyFall", 0.5, 1.4 }, { 1.7, "BodyFall", 0.9, 1.15 }, { 1.74, "Bones", 1, 1.1 }, { 1.94, "SackOpen", 1, 1.2 }, { 2.62, "Bones", 0.9, 0.85 } }, -- knocked flat, the sack open, two heaves, shut, and over the shoulder
 	Wendigo = { { 0.13, "BodyFall", 0.6, 1.35 }, { 0.42, "BodyFall", 0.9, 0.95 }, { 0.72, "IceSlam", 1, 1 }, { 0.78, "IceOver", 1, 1.25 }, { 1.2, "WendigoScream", 0.9, 1 } },
 	Double = { { 0.12, "BodyFall", 0.4, 1.4 }, { 0.62, "BodyFall", 0.6, 1.1 }, { 1.36, "BoneSnap", 1, 1.1 }, { 1.5, "BoneSnap", 0.9, 0.9 }, { 1.68, "BoneSnap", 1.1, 0.8 } }, -- to their knees, and then it folds
 	LochNess = { { 0.12, "Snap", 1.1, 1 }, { 0.5, "BodyFall", 0.4, 1.5 }, { 0.78, "BoneSnap", 0.7, 1.1 }, { 0.96, "BoneSnap", 0.6, 1.25 }, { 1.62, "Swing", 0.6, 1.2 }, { 1.98, "Gulp", 1.3, 1 } }, -- shaken, thrown up, and swallowed whole
@@ -164,6 +164,7 @@ local function scream(who, volume, range)
 end
 
 -- The first of two hits.
+local Birch = { Krampus = 1.4 } -- who strikes with twigs: a higher, thinner swish (how much faster), and a crack where it lands
 function On.Hurt(monster, victim)
 	if rootOf(monster) then
 		if not Swings.path(monster:GetAttribute("CryptidId")) then -- else the arm is already on its way
@@ -173,6 +174,9 @@ function On.Hurt(monster, victim)
 	end
 	if rootOf(victim) then
 		Sounds.hit("BodyHit", 0.8, { at = rootOf(victim), range = 90 })
+		if Birch[monster:GetAttribute("CryptidId")] then
+			Sounds.at("Twig", rootOf(victim), 0.8, 90)
+		end
 		task.delay(0.12, scream, victim, 0.6, 140)
 	end
 	if mine(victim) then
@@ -206,9 +210,9 @@ function On.KillStart(monster, victim)
 	if rootOf(monster) then
 		local whole = Whole[voice("")]
 		Sounds.at(whole or voice("Attack"), rootOf(monster), 1, whole and 160 or 120)
-		if voice("") == "ElSilbon" then -- he whistles in your face, and at the end you only see his lips move
+		if voice("") == "ElSilbon" then -- he whistles while he packs you in
 			local last = Sounds.hit("SilbonSoft", 0.7, { at = rootOf(monster), range = 80, speed = 1.7 })
-			task.delay(1.15, Sounds.fade, last, 0.15)
+			task.delay(1.6, Sounds.fade, last, 0.2)
 		elseif voice("") == "Krampus" then -- he looks you in the face, and shakes his head
 			task.delay(0.25, Sounds.at, "KrampusBreath", rootOf(monster), 1.1, 70)
 		elseif voice("") == "Wendigo" then -- its scream comes last
@@ -301,7 +305,12 @@ function On.Swing(monster, low, own)
 		local S = Swings.path(monster:GetAttribute("CryptidId"), low)
 		Bodies.play(monster, S and S.act or "Swing", S and S.speed)
 		Sounds.at(voice("Attack"), rootOf(monster), 0.9, 90)
-		Sounds.hit("Swing", 0.8, { at = rootOf(monster), range = 60, lead = 0.26 }) -- the swing itself
+		local thin = Birch[monster:GetAttribute("CryptidId")]
+		if monster:GetAttribute("CryptidId") == "ElSilbon" then -- the bones clack as the sack leaves his shoulder: that is the moment to duck. The fuller, the louder
+			thin = 0.72
+			Sounds.hit("Bones", 0.9 + 0.1 * math.min(monster:GetAttribute("Sack") or 0, 5), { at = rootOf(monster), range = 90, speed = 1.05 })
+		end
+		Sounds.hit("Swing", thin and 0.7 or 0.8, { at = rootOf(monster), range = 60, lead = S and math.max(0.26, S.strike * 0.92) or 0.26, speed = thin }) -- the swing itself
 	end
 end
 

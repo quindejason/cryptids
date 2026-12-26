@@ -339,6 +339,38 @@ class Body:
         up, p = self.bones[name]
         self.D[name] = self.D[up] @ mat(p=p) @ mat(r, shift) @ mat(p=-np.array(p))
 
+    def sack(self, layer, turns):
+        """El Silbon's sack off his shoulder (Held): it hangs on his right fist and points along SackDir. Fat = how full it is. Mouth, MouthDir = the open one."""
+        if "Sack0" not in self.bones:
+            return
+        up, p = self.bones["Sack0"]
+        p, carry = np.array(p), self.spec["carry"]["Right"]
+        U = self.D[up]
+
+        def local(b, M):
+            """bone() takes a turn and a shift around the bone's own place."""
+            q = np.array(self.bones[b][1])
+            L = np.linalg.inv(self.D[self.bones[b][0]]) @ M
+            return L[:3, :3], (L @ np.append(q, 1))[:3] - q
+        w = layer("Held", (0, 0, 0))[0]
+        if w > .001:
+            grip = self.p["RightWrist"] + np.array(carry["turn"]).T @ (p - np.array(carry["at"], float))        # the same spot, on his palm
+            at = self.at("RightHand", grip)
+            axis = unit(np.array(self.bones["Sack1"][1]) - p)
+            d = unit(np.array(layer("SackDir", (0, -1, 0)), float))
+            n = np.array(layer("SackUp", (0, 1, 0)), float)
+            r = basis(d, unit(n - d * n.dot(d))) @ basis(axis, unit(np.array([0, 1., 0]) - axis * axis[1])).T
+            R = slerp(U[:3, :3], r, w)
+            turns["Sack0"] = local("Sack0", mat(p=mix(self.at(up, p), at, w)) @ mat(R) @ mat(p=-p))
+        fat = layer("Fat", (0, 0, 0))[0]
+        for n, d in (("Left", (-1, 0, 0)), ("Right", (1, 0, 0)), ("Front", (0, 0, -1)), ("Back", (0, 0, 1))):
+            turns["SackFat" + n] = (None, np.array(d, float) * fat)
+        m, d = np.array(layer("Mouth", (0, 0, 0)), float), np.array(layer("MouthDir", (0, 1, 0)), float)
+        d = unit(d)
+        n = unit(np.array([1., 0, 0]) - d * d[0])
+        turns["Open"] = local("Open", mat(np.stack([n, d, np.cross(n, d)], 1), m) @ mat(p=-np.array(self.bones["Open"][1])))
+        self.open = layer("Opened", (0, 0, 0))[0]
+
     def extras(self, layer, feet, time, mv, speed, ph):
         turns = {}
         for s, sg in (("Left", 1), ("Right", -1)):
@@ -361,6 +393,7 @@ class Body:
         b = layer("Brim", (0, 0, 0))                                                 # front, back, sides: up is plus
         turns["HatFront"], turns["HatBack"] = (ang(b[0]), None), (ang(-b[1]), None)
         turns["HatLeft"], turns["HatRight"] = (ang(0, 0, -b[2]), None), (ang(0, 0, b[2]), None)
+        self.sack(layer, turns)
         for i in (1, 2, 3):
             a, b, c = layer("Sack%d" % i, (0, 0, 0))
             turns["Sack%d" % i] = (ang(a + self.jolt[0] * (.5 + .25 * i), b, c + self.jolt[1] * .3 * i), None)

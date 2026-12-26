@@ -137,7 +137,7 @@ def Bolivar():
     v = (BRZ[0] + BRZ[1]) / 2
     s.add(np.concatenate(b.p) + V(0, 0, 7.42), np.concatenate(b.n), [tuple(f) for f in b.f], [tuple((c[0], v) for c in f) for f in b.uv])
     h.solid((0, 0, 4.6), (2.9, 2.9, 5.6)); h.solid((0, 0, 9.2), (2.6, 1.6, 3.4))
-    h.mark("words", (0, -1.26, 5.0), 0, (1.6, 1.1, .1))
+    h.mark("words", (0, -1.26, 5.0), 0, (1.6, .1, 1.1))
     return h.shapes()
 
 
@@ -308,7 +308,7 @@ def Kennel():                                # empty. The chain lies in the mud
         ring(s, (p + q) / 2, X_AX if i % 2 else V(0, .3, 1), .1, .03, RUST, 7, 4); p = q
     ring(s, p + V(0, -.3, 0), (.1, .1, 1), .42, .06, LEATHER, 14, 5)
     lathe(s, (1.7, -3.4, .0), (0, 0, 1), [(0, .4), (.3, .55), (.34, .5), (.12, .36), (.1, .02)], POT, 11)
-    h.solid((0, 0, 1.7), (3.8, 4.9, 3.4)); h.mark("words", (0, -2.49, 3.55), 0, (1.5, .42, .1))
+    h.solid((0, 0, 1.7), (3.8, 4.9, 3.4)); h.mark("words", (0, -2.49, 3.55), 0, (1.5, .1, .42))
     return h.shapes()
 
 
@@ -394,7 +394,7 @@ def RanchGate():
         for k in range(4):
             ring(s, (x, 0, 12.75 - k * .24), X_AX if k % 2 else V(0, 1, 0), .15, .035, RUST, 7, 4)
     s.box((9.6, .3, 1.9), (0, 0, 10.95), WOOD, Y(-1.2), cut=.05)
-    h.mark("words", (0, -.2, 10.95), 0, (9.2, 1.6, .1))
+    h.mark("words", (0, -.2, 10.95), 0, (9.2, .1, 1.6))
     h.put("CowSkull", (0, -.5, 14.6), 0)
     h.solid((0, 0, 13.7), (18, 1, 1.6))
     return h.shapes()
@@ -1000,7 +1000,7 @@ def SignPost():                              # an arrow on a stick, 7 high, read
     h = House("SignPost", 175); s = h.s
     s.tube([(0, 0, -1.4), (.05, 0, 7.2)], [.22, .17], OLDWOOD2, 7)
     s.slab([(-2.4, -.55), (1.7, -.55), (2.5, 0), (1.7, .55), (-2.4, .55)], .16, (0, -.24, 6.0), WOOD, Y(2))
-    h.mark("words", (-.2, -.34, 6.0), 0, (3.6, .9, .1)); h.solid((0, 0, 3), (.45, .45, 8))
+    h.mark("words", (-.2, -.34, 6.0), 0, (3.6, .1, .9)); h.solid((0, 0, 3), (.45, .45, 8))
     return h.shapes()
 
 
@@ -1011,7 +1011,7 @@ def Board():                                 # a painted board to hang on a wall
         s.box((17, .16, .94), (0, -.08, -.48 + k * .96), CREAM, cut=.03)
     for x in (-7, 0, 7):
         s.box((.4, .1, 2.0), (x, .02, 0), WOOD2)
-    h.mark("words", (0, -.18, 0), 0, (16.4, 1.7, .1))
+    h.mark("words", (0, -.18, 0), 0, (16.4, .1, 1.7))
     return h.shapes()
 
 

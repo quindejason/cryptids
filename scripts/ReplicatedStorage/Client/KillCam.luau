@@ -8,6 +8,8 @@ local View = require(script.Parent.View)
 local KillCam = { on = false }
 local OUT, BACK = 0.34, 0.3 -- seconds
 local SIDES = { 68, -68, 48, -48, 92, -92, 118, -118, 24, -24 } -- degrees from behind it, the best first
+local FRONT = { 122, -122, 104, -104, 86, -86, 66, -66, 140, -140 } -- where something is only to be seen from there: the open sack
+local FROM = { ElSilbon = FRONT }
 local FAR, TURN = 13.5, 9 -- studs for a body of scale 1, degrees a second
 local ray = RaycastParams.new()
 ray.FilterType, ray.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
@@ -21,7 +23,8 @@ local function lamp(color, bright, range)
 	local at = View.make("Part", { Name = "KillLamp", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one * 0.1 }, nil)
 	return at, View.make("PointLight", { Color = color, Brightness = bright, Range = range, Shadows = false }, at), bright
 end
-local BRIGHT = { Wendigo = 0.15, Yeti = 0.3, Krampus = 0.4 } -- snow throws the light back
+local BRIGHT = { Wendigo = 0.15, Yeti = 0.3, Krampus = 1.15, ElSilbon = 0.4 } -- snow throws the light back
+local CLOSE = { Krampus = true } -- black fur on snow: the lamp hangs right before him, so that it lights him and not the ground
 local key, keyLight, keyBright = lamp(Color3.fromRGB(196, 208, 230), 0.6, 30)
 local rim, rimLight, rimBright = lamp(Color3.fromRGB(150, 178, 220), 0.75, 24)
 local function lit(much, mid)
@@ -29,10 +32,11 @@ local function lit(much, mid)
 		key.Parent, rim.Parent = much > 0 and workspace or nil, much > 0 and workspace or nil
 	end
 	if much > 0 then
-		much *= BRIGHT[View.char() and View.char():GetAttribute("CryptidId")] or 1
+		local id = View.char() and View.char():GetAttribute("CryptidId")
+		much *= BRIGHT[id] or 1
 		keyLight.Brightness, rimLight.Brightness = keyBright * much, rimBright * much
 		local cf = workspace.CurrentCamera.CFrame
-		key.Position = cf:PointToWorldSpace(Vector3.new(-6, 5, -3))
+		key.Position = CLOSE[id] and mid - cf.LookVector * 5 - cf.RightVector * 3 + Vector3.new(0, 5, 0) or cf:PointToWorldSpace(Vector3.new(-6, 5, -3))
 		rim.Position = mid + (cf.LookVector * Vector3.new(1, 0, 1)).Unit * 8 + cf.RightVector * 4 + Vector3.new(0, 7, 0)
 	end
 end
@@ -66,7 +70,7 @@ local function begin(char, them)
 	local new = { from = workspace.CurrentCamera.CFrame, at = os.clock(), fov = workspace.CurrentCamera.FieldOfView }
 	local pivot = them and root.Position:Lerp(them.PrimaryPart.Position, 0.5) or root.Position + look * 2
 	local best = -1
-	for i, side in SIDES do
+	for i, side in FROM[char:GetAttribute("CryptidId")] or SIDES do
 		local yaw = base + math.rad(side)
 		local room = free(pivot, CFrame.fromOrientation(math.rad(-13), yaw, 0).ZVector, far)
 		-- it goes on around them: there has to be room at the end of that too
@@ -75,6 +79,15 @@ local function begin(char, them)
 		local way = CFrame.fromOrientation(math.rad(-13), yaw, 0).ZVector * math.max(room - 0.5, 1)
 		if workspace:Raycast(pivot, way, leaves) or workspace:Raycast(pivot + way, -way, leaves) then
 			s -= 5
+		end
+		for _, on in { 1.2, 2.4 } do -- nor a post that comes between them later, on the way around
+			local later = CFrame.fromOrientation(math.rad(-13), yaw + math.rad(math.sign(side) * TURN * on), 0).ZVector * math.max(room - 0.5, 1)
+			if workspace:Raycast(pivot, later, leaves) then
+				s -= 1.5
+			end
+		end
+		if workspace:Raycast(new.from.Position, pivot + way - new.from.Position, leaves) then -- nor leaves in its face on the way out
+			s -= 1
 		end
 		if s > best then
 			best, new.yaw, new.side, new.far = s, yaw, math.sign(side), room

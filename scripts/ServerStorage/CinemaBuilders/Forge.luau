@@ -5,7 +5,8 @@
      local f = Forge.on(b, { "Pine" }, { Notes1, Notes2 })     b = a MapKit builder
        f:lay(name, cf, s, o)     only the model.  s = size (number or Vector3).  o = { shadow, tint, solid }
        f:raise(name, cf, o)      the model with all that goes with it: solid walls and floors, glass, lamps, signs, furniture, places to hide.
-                                 o = { s, lit = false for a dark house, bulb and glow = the colours of its lamps, soft = nothing to bump into, text = { words for its arrows } }. Returns the marks it doesn't know what to do with.
+                                 o = { s, lit = false for a dark house, bulb and glow = the colours of its lamps, soft = nothing to bump into, text = { words for its arrows }, words = { text, size of its letters' font, ink } for a board,
+                                 beads = { colours } for a string of bulbs, shadows = false for lamps that throw none }. Returns the marks it doesn't know what to do with.
      A model's parts are called <Prop>_<Kind><axis><letter>. Kind = its surface; "Foot" before it = people bump into this mesh itself.
      axis = which way its grain runs: the mesh was turned for it, TURN turns it back. ]]
 local V3, CF, rgb = Vector3.new, CFrame.new, Color3.fromRGB
@@ -386,6 +387,10 @@ function F:box(kind, cf, size, out)
 	return p
 end
 
+-- doors of hiding places: how each one opens. Those of boxes turn like a cupboard's, a name that ends in 2 the other way
+local OPENS = { ClosetDoor = deg(0, 112, 0), WardrobeDoor = deg(0, 108, 0), LatrineDoor = deg(0, 106, 0), CurtainDoor = CF(1.5, 0, 0.08), TombDoor = CF(2.3, -0.1, 0.5) * deg(0, 9, -6) }
+local AJAR = { TombDoor = 0.55 }
+local LIDS = { ChestLid = true, TrunkLid = true }
 local SCALE = { small = 0.7, low = V3(1, 0.86, 1) } -- low: a closet under a low roof
 function F:raise(name, cf, o)
 	o = o or {}
@@ -431,7 +436,10 @@ function F:raise(name, cf, o)
 				self:lay("HangLamp", at)
 				self:lamp(at * CF(0, -0.5, 0), o.range or 27, (o.bright or 1) * 1.25, { flicker = flicker, off = not lit, color = o.bulb, light = o.glow })
 			elseif tag == "bulb" then
-				self:lamp(at, o.range or 34, (o.bright or 1) * 1.6, { flicker = flicker, off = not lit, color = o.bulb, light = o.glow })
+				self:lamp(at, o.range or 34, (o.bright or 1) * 1.6, { flicker = flicker, off = not lit, color = o.bulb, light = o.glow, shadows = o.shadows })
+			elseif tag == "lantern" then
+				self:lay("Lantern", at)
+				self:lamp(at * CF(0, -1.05, 0), o.range or 30, (o.bright or 1) * 1.4, { flicker = flicker, off = not lit, color = o.bulb, light = o.glow, shadows = o.shadows })
 			else
 				self:lay("Lamp", at)
 				self:lamp(at * CF(0, -0.35, -1.5), o.range or 26, (o.bright or 1) * 1.3, { flicker = flicker, off = not lit, color = o.bulb, light = o.glow })
@@ -468,6 +476,28 @@ function F:raise(name, cf, o)
 				else
 					self:fire(at, tag == "camp" and 1.4 or 0.8, tag == "camp" and 34 or 26, tag == "camp" and 1.6 or 1.4)
 				end
+			end
+		elseif kind == "dial" then -- the lit scale of a radio
+			local p = b:bit(size, at, lit and rgb(255, 128, 72) or rgb(60, 48, 34), lit and M.Neon or M.Glass, { Name = "Dial", CastShadow = false })
+			if lit then
+				local g = Instance.new("PointLight")
+				g.Color, g.Range, g.Brightness, g.Shadows = WARM, 9, 0.8 * F.Dark, false
+				g.Parent = p
+			end
+		elseif kind == "bead" and o.beads then -- one bulb of a string. Every other one really lights the ground
+			local i = tonumber(tag) or 0
+			local n = (i - 2) / 5 + (o.first or 0)
+			local c = o.beads[n % #o.beads + 1]
+			local dead = b.rng:NextNumber() < 0.12
+			local p = b:bit(V3(0.56, 0.56, 0.56), CF(at.Position), dead and c:Lerp(Color3.new(), 0.7) or c, dead and M.Glass or M.Neon, { Name = "Bulb", Shape = Enum.PartType.Ball, CastShadow = false })
+			if not dead and n % 2 == 1 then
+				local g = Instance.new("PointLight") -- the glass is painted, what falls on the ground is nearly plain
+				g.Color, g.Range, g.Brightness, g.Shadows = c:Lerp(WARM, 0.72), o.range or 22, 1 * F.Dark, false
+				g.Parent = p
+			end
+		elseif kind == "words" then
+			if o.words then
+				self:sign(at, V3(size.X, size.Y, 0.05), o.words[1], { bare = true, font = o.words[2], ink = o.words[3] })
 			end
 		elseif kind == "smoke" then
 			if lit and o.smoke ~= false then
@@ -515,9 +545,9 @@ function F:raise(name, cf, o)
 		if type(kind) == "string" and kind:sub(1, 5) == "part:" then
 			for _, m in list do
 				local piece, at = kind:sub(6), m[1]
-				if piece == "ClosetDoor" and hide then
-					self:swing(hide, piece, at, deg(0, 112, 0), o.ajar or b.rng:NextNumber() < 0.3 and b.rng:NextNumber(0.06, 0.2) or 0, "Door", s)
-				elseif piece == "ChestLid" and box then
+				if OPENS[piece] and hide then
+					self:swing(hide, piece, at, OPENS[piece], o.ajar or AJAR[piece] or b.rng:NextNumber() < 0.3 and b.rng:NextNumber(0.06, 0.2) or 0, "Door", s)
+				elseif LIDS[piece] and box then
 					self:swing(box, piece, at, deg(82, 0, 0), 0, "Lid", s)
 				elseif box then
 					self:swing(box, piece, at, deg(0, piece:sub(-1) == "2" and -104 or 104, 0), 0, "Door", s)

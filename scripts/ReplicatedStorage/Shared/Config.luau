@@ -234,7 +234,7 @@ Config.Cryptids.Krampus = {
 	Speed = 17,
 	Scale = 1,
 	Winded = { After = 9, Speed = 12, Seconds = 4, Kill = 10 }, -- like Bigfoot's. After a kill his basket is heavy: the others get a head start
-	Reach = 10.5,
+	Reach = 11, -- the birch: far, but narrow. A step to the side is enough
 	Wide = 1.9,
 	Camera = { Back = 15, Up = 2.2 },
 	-- Range: studs, where he can lock on. Far: how much longer the chain is than that, for whoever runs from it. Lock: how many degrees beside them he may look. Speed: studs a second. Turn: degrees a second that it bends after

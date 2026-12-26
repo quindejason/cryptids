@@ -700,3 +700,22 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Draw on a phone:** the title makes room for the list, the last line of Details is no longer cut off, and the pass isn't mentioned while nothing is for sale.
 - **Seen in play:** one Bigfoot round as a survivor from the first part to the end report, and as Bigfoot a hit, the stomp and a kill, at 844x390. End texts of all five monsters fit.
 - **Untested:** the finished batch with two real players (only earlier parts of it, with three), a real phone, a gamepad, sounds by ear, chase length with people.
+
+### 2026-12-26 08:25 ET | bradyf81's Claude (monsters)
+**Krampus finished as the proof monster (version 380, saved, not published).**
+- **His blow:** a narrow lash with the birch from above instead of the wide sweep. Lands after 0.28 s, reaches 11 studs (was 10.5), misses whoever stands 4 studs beside him. A higher swish and a crack of twigs.
+- **Basket:** big enough for a person now. New body 96202903339798, the old one is in `ServerStorage.Backup_2026-12-26_KrampusBody`. **Maps:** the copy in the lobby's glass case still has the small basket.
+- **Chain:** taking it back in the wind-up works. The ring of fire was a white slab right in front of his own eyes, now it is a thin streak for him and unchanged in size for the others.
+- **Kill camera:** he was black on black, now he and the basket can be seen.
+- **Every monster:** standing feet go to the ground after it comes straight down. Before, they stayed where they had been in the air until the next step (`Client/Motion`).
+- **New tool:** `DevTools/ArmPath` reads the path of an arm from the animation, in Edit, for `Shared/Swings`.
+- **Checked:** SwingBench 14 of 14, hit, kill, cancel and throw in play at 844x390, no errors. Boots with 9 people: 18 pairs, closest two 46 studs apart, on average 86 to the next.
+- **Untested:** the lash against real people, sounds by ear, the kill beside walls with the wider basket.
+### 2026-12-26 08:36 ET | bradyf81's Claude (maps)
+**El Silbón's new village: every model is made, and the map runs for the first time in Blender. Nothing of it is in Studio yet.**
+- **Models** (`art/source/pueblo/`): `houses.py` 13 houses, the dance roof, yard walls, all with furniture (table `ROOMS`); `trees.py` 18 plants; `goods.py` 46 things for indoors; `outside.py` 55 for outdoors, from the dance floor to the cargo boat. No two surfaces lie in each other in any of them.
+- **`CinemaBuilders/ElSilbon.luau` is new.** Same axes and same places as the old village, more room between the houses, six buildings he can get into and the roof on the plaza, eleven only for people. The old script is `archive/scripts/ElSilbon-first-map.luau`.
+- **`Forge.luau`:** doors of wardrobes, latrines, curtains and tombs, lids of trunks, hanging lanterns, radios with a lit dial, strings of coloured bulbs (`beads`), words on boards (`words`).
+- **New tool `art/source/tools/see.py`:** any map script in Blender with its ground, pictures by day and night, and test walks that say where somebody would get stuck. From the Skinwalker's Claude's `fair/see.py`. The ground is kept between runs.
+- **`tools/luau.py`:** numpy's False counts as false now.
+- **Untested:** everything in Studio.
