@@ -52,7 +52,7 @@
 `GAME_GUIDE.md` says how each part works and what every script is for.
 
 ## Next
-1. Sound effects: Brady heard the first new set (26 Dec): "a significant improvement", doors and ambience best, screams and monsters weakest. **The second pass is uploaded and waits to be put in:** `art/source/sfx/SECOND-PASS.md`. He has not heard it yet. The balance during real play is open.
+1. Sound effects: Brady approved the second pass (26 Dec), `art/source/sfx/SECOND-PASS.md`. **The third set (El Silbón's sack, the Skinwalker) is uploaded and waits to be put in:** `art/source/sfx/THIRD-SET.md`. He has not heard it yet. The balance during real play is open.
 2. Play each cryptid as a person, and fix what is wrong with hunting.
 3. Bots win Mothman, Bigfoot and Yeti once more.
 4. **Done:** two hits and El Silbón's bones. Next: real objectives for the Wendigo and Krampus, once their proposals are settled.

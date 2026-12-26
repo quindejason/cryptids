@@ -1,6 +1,7 @@
 """tools/stage.py for a whole map, with the ground: the map script writes its terrain, and here that becomes a surface you can see, that answers rays and that things stand on. Grown out of fair/see.py.
   blender -b -P tools/see.py -- OUT Builder shelf=glb,glb [shelf=glb ...] [water=-0.9] [check] shot [shot ...]
   shot = name:x,height above the ground,z>x,height,z[:fov[:day|night]]      heights that start with = are heights in the map, not over the ground (name:0,=300,1>0,=0,0)
+  name@House:x,y,z>x,y,z = in that house's own measure.  A fourth word after day or night cuts away everything nearer than that (a look into a house from above: plan@Widow:0,70,.1>0,0,0:30:day:62)
   walk = name:walk:x,z>x,z      says how steep the ground is along that line, and what stands in the way of somebody 5.4 high"""
 import sys, os, math, hashlib
 import numpy as np
@@ -212,6 +213,11 @@ def main(out, builder, a):
     for s in shots:
         n, way, *more = s.split(":")
         ends = []
+        if "@" in n:                                                                  # inside a house: name@House, x,y,z in the house's own measure
+            n, h = n.split("@")
+            cf = next(k for k in root.all() if k.ClassName == "Model" and k.Name == h and k.attr.get("At") is not None).attr["At"]
+            done.append(":".join([n, ">".join(",".join("%.3f" % v for v in (cf.R @ np.array([float(v) for v in q.split(",")]) + cf.p)) for q in way.split(">")), *more]))
+            continue
         for q in way.split(">"):
             x, y, z = q.split(",")
             ends.append("%s,%.2f,%s" % (x, float(y[1:]) if y[0] == "=" else float(y) + (level(float(x), float(z)) or 0), z))

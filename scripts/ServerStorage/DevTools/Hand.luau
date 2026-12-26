@@ -161,7 +161,7 @@ function H.stand(at, look)
 	local c = lp.Character
 	local g = ground(at, { c })
 	look = (look * FLAT).Unit
-	workspace.CurrentCamera.CFrame = CFrame.lookAlong(workspace.CurrentCamera.CFrame.Position, look)
+	H.look(workspace.CurrentCamera.CFrame.Position + look * 50)
 	onto(c, g.Position, look)
 	c.PrimaryPart.AssemblyLinearVelocity = Vector3.zero
 	task.wait(0.7)
@@ -224,7 +224,7 @@ function H.kills(many)
 			H.strike()
 			task.wait(3.2)
 			table.insert(out, H.kill(3.5))
-			task.wait(0.8)
+			task.wait(4.4) -- until it can grab again
 		end
 	end
 	return table.concat(out, "\n")

@@ -15,6 +15,7 @@ import trees
 
 PROPS = {}
 NOTES.clear()
+LOGBARK, CUT, CUT2 = dye("PineBark", (134, 112, 92), .2), dye("Rough", (188, 158, 118), .12), dye("Rough", (160, 128, 92), .14)
 OLDWOOD, OLDWOOD2 = dye("Rough", (138, 120, 100), .18), dye("Rough", (110, 96, 82), .18)
 HULL, HULL2 = dye("Rough", (92, 78, 64), .16), dye("Paint", (96, 114, 110), .14)
 PALMWOOD = dye("PalmBark", (138, 128, 114), .09)
@@ -553,7 +554,10 @@ def LogStack():                              # mesquite for the fires, 8 long, 3
         for i in range(n):
             w = .29 + r.uniform(-.05, .05)
             y0 = r.uniform(-.15, .15)
-            s.tube([(-3.7 + i * .62 + k * .31, -1.1 + y0, .3 + k * .54), (-3.7 + i * .62 + k * .31 + r.uniform(-.1, .1), 1.1 + y0, .3 + k * .54)], w, (OLDWOOD2, WOOD2, DARK)[int(r.integers(0, 3))], 7)
+            p, q = V(-3.7 + i * .62 + k * .31, -1.1 + y0, .3 + k * .54), V(-3.7 + i * .62 + k * .31 + r.uniform(-.1, .1), 1.1 + y0, .3 + k * .54)
+            s.tube([p, q], w, LOGBARK, 7, caps=False)
+            for a, d in ((p, p - q), (q, q - p)):            # sawn ends, lighter than the bark
+                lathe(s, a, unit(d), [(-.02, w), (.02, w * .9), (.03, .02)], (CUT, CUT2)[int(r.integers(0, 2))], 7)
     for e in (-1, 1):
         s.tube([(e * 4.15, 0, -.8), (e * 4.2, 0, 3.6)], .2, OLDWOOD, 6)
     h.solid((0, 0, 1.4), (8.4, 2.4, 3.0))
@@ -689,17 +693,17 @@ def CargoBoat():
     h.gabled_y(-3.9, 3.9, 1.5, 12.0, 10.3, 24, "palm", over=1.0)
     for x, y, z, a in ((-2.6, 4.0, 1.75, 90), (2.3, 9.4, 1.75, 0)):
         h.put("Sacks", (x, y, z), a)
-    h.put("Crate", (2.4, 3.2, 1.75), 10); h.put("Crate", (2.6, 3.4, 3.45), -14); h.put("Crate", (-2.4, -4.0, 1.75), 30)
+    h.put("Crate", (2.4, 3.2, 1.75), 10); h.put("Crate", (2.6, 3.4, 3.45), -14); h.put("Crate", (-2.6, -7.8, 1.75), 30)
     s.tube([(0, -15.2, 7.4), (0, -13.6, 9.6)], [.3, .24], OLDWOOD2, 8)
     ring(s, (0, -12.6, 2.05), (0, 0, 1), 1.0, .14, STRING, 18, 6); ring(s, (0.05, -12.5, 2.3), (0, 0, 1), .85, .14, STRING, 18, 6)
     s.tube([(4.6, 14.6, 5.4), (6.4, 17.6, 1.2)], [.16, .12], OLDWOOD, 6)          # the rudder
     for e in (-1, 1):
         for y0, y1, x0, x1 in ((-15.5, -9, 2.2, 4.4), (-9, 0, 4.4, 5.0), (0, 9, 5.0, 4.4), (9, 15.5, 4.4, 2.2)):
             d = math.degrees(math.atan2(e * (x0 - x1), y1 - y0))
-            if not (e == -1 and y0 == -9):   # the side with the gangplank is open
+            if not (e == -1 and y0 == -9):   # here the gangplank ends on the rail: as high as you see it, not higher
                 h.solid((e * (x0 + x1) / 2, (y0 + y1) / 2, 2.8), (.6, math.hypot(y1 - y0, x1 - x0), 5.6), Z(d))
             else:
-                h.solid((e * (x0 + x1) / 2, (y0 + y1) / 2, 1.2), (.6, math.hypot(y1 - y0, x1 - x0), 2.4), Z(d))
+                h.solid((e * (x0 + x1) / 2, (y0 + y1) / 2, 2.67), (.6, math.hypot(y1 - y0, x1 - x0), 5.34), Z(d))
         for y in (1.5, 7.0, 12.0):
             h.solid((e * 4.1, y, 6), (.45, .45, 9))
     h.solid((0, -15.6, 4), (3, 1, 7)); h.solid((0, 15.6, 4), (3, 1, 7))

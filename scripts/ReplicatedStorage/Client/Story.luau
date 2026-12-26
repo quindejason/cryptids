@@ -318,7 +318,7 @@ function Story.step(dt)
 			slash(t / 0.08, 560 * slam(t))
 			say(big, "You went missing", (t - 0.25) / 0.3, View.Bone)
 		elseif View.char():GetAttribute("BeingKilled") then
-			goal = State:GetAttribute("Cryptid") == "Wendigo" and 0 or Eyes.inside() and 0.94 or 0.35 -- it is dark in a basket
+			goal = State:GetAttribute("Cryptid") == "Wendigo" and 0 or Eyes.inside() and (State:GetAttribute("Cryptid") == "ElSilbon" and 1 or 0.94) or 0.35 -- it is dark in a basket, and black in a sack
 		end
 	elseif phase == "Results" then
 		local t = Config.Times.Results - left

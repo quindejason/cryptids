@@ -522,6 +522,7 @@ def shoot(out, name, shots, lamps, size=(960, 540)):
         a, b = [np.array([float(v) for v in q.split(",")]) for q in way.split(">")]
         light_up(lamps, more[1] if len(more) > 1 else "day")
         cam.data.angle = math.radians(float(more[0]) if more and more[0] else 70)
+        cam.data.clip_start = float(more[2]) if len(more) > 2 else .1
         cam.location = B @ a
         cam.rotation_euler = Vector(B @ (b - a)).to_track_quat("-Z", "Y").to_euler()
         sc.render.filepath = os.path.join(out, "%s_%s.png" % (name, n))
