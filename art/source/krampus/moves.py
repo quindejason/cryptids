@@ -42,13 +42,13 @@ SPEC = {
         "Carry": {"Hips": (-8, 0, 0), "Waist": (-16, 0, 0), "Head": (4, 0, 0), "LeftShoulder": (62, 0, 6), "LeftElbow": (112, 0, 0), "LeftWrist": (-14, 0, 0), "LeftHand": (.9, 0, 0), "Basket": (5, 0, 0)},
     },
     "Acts": {
-        # the birch goes right back over his shoulder, and comes round flat. It is so heavy that it takes him with it
-        "Swing": {"low": 20, "long": 1.35, "blendOut": .35, "hit": .60, "keys": [
+        # the lash: the birch flicks up behind his ear and comes straight down in front of him, like a whip. Quick and narrow: whoever steps aside is out of it
+        "Swing": {"low": 16, "long": 1.05, "blendOut": .30, "hit": .42, "keys": [
             (0, {}),
-            (.45, {"Hips": (3, -18, 0), "Waist": (4, -34, -6), "Head": (-10, 12, 6), "Shift": (.02, -.02, .05), "RightShoulder": (68, 0, 79), "RightElbow": (13, 0, 0), "RightWrist": (-20, 0, 0), "LeftShoulder": (60, 0, 6), "LeftElbow": (20, 0, 0), "LeftHand": (0, 1, 0), "Jaw": (.5, 0, 0), "RightStep": (.15, -.7, 10)}),
-            (.62, {"Hips": (-16, 20, 0), "Waist": (-26, 34, 6), "Head": (-10, -6, -5), "Shift": (0, -.07, -.08), "RightShoulder": (76, 0, 4), "RightElbow": (4, 0, 0), "RightWrist": (-34, 0, 0), "LeftShoulder": (-14, 0, 24), "LeftElbow": (34, 0, 0), "LeftHand": (.1, .8, 0), "Jaw": (1, 0, 0), "RightStep": (.1, 1.3, 0)}, "snap"),
-            (.82, {"Hips": (-20, 38, 4), "Waist": (-26, 52, 8), "Head": (-8, -22, -4), "Shift": (-.03, -.09, -.12), "RightShoulder": (58, 0, -34), "RightElbow": (24, 0, 0), "RightWrist": (-30, 0, 0), "LeftShoulder": (-22, 0, 36), "LeftElbow": (30, 0, 0), "Jaw": (.8, 0, 0), "RightStep": (.05, 1.6, 0), "LeftStep": (.1, -.4, 0)}),
-            (1.35, {}),
+            (.28, {"Hips": (5, -8, 0), "Waist": (10, -14, -5), "Head": (-14, 6, 4), "Shift": (0, -.01, .05), "RightShoulder": (150, 0, 26), "RightElbow": (78, 0, 0), "RightWrist": (24, 0, 0), "LeftShoulder": (48, 0, 10), "LeftElbow": (34, 0, 0), "LeftHand": (0, 1, 0), "Jaw": (.6, 0, 0), "RightStep": (.12, -.5, 6)}),
+            (.42, {"Hips": (-18, 8, 0), "Waist": (-30, 14, 4), "Head": (4, -4, -3), "Shift": (0, -.07, -.09), "RightShoulder": (84, 0, -4), "RightElbow": (6, 0, 0), "RightWrist": (-30, 0, 0), "LeftShoulder": (-18, 0, 26), "LeftElbow": (40, 0, 0), "LeftHand": (.1, .8, 0), "Jaw": (1, 0, 0), "RightStep": (.08, 1.4, 0)}, "snap"),
+            (.56, {"Hips": (-22, 12, 0), "Waist": (-36, 20, 5), "Head": (10, -8, -3), "Shift": (0, -.09, -.10), "RightShoulder": (44, 0, -10), "RightElbow": (10, 0, 0), "RightWrist": (-34, 0, 0), "LeftShoulder": (-24, 0, 32), "LeftElbow": (34, 0, 0), "Jaw": (.8, 0, 0), "RightStep": (.05, 1.5, 0), "LeftStep": (.08, -.3, 0)}),
+            (1.05, {}),
         ]},
         # stops, and shakes himself like a wet dog until every bell on him rings
         "Shake": {"long": 1.7, "blendIn": .12, "blendOut": .4, "keys": [
