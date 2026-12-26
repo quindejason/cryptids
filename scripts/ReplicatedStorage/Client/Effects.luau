@@ -435,6 +435,13 @@ function On.Blast(i)
 		return
 	end
 	local front = exit.CFrame * CFrame.new(0, -4, -16) -- -Z points out over the slope
+	local rock -- the stones that fly are the map's own
+	for _, p in map:GetDescendants() do
+		if p:IsA("MeshPart") and p.Name == "HimRock1" and p:FindFirstChildOfClass("SurfaceAppearance") then
+			rock = p
+			break
+		end
+	end
 	local far = (workspace.CurrentCamera.CFrame.Position - front.Position).Magnitude
 	Sounds.at("BlastChain", front.Position, 1.8, 1400)
 	if far > 260 then
@@ -470,7 +477,15 @@ function On.Blast(i)
 			local stones = {}
 			for n = 1, big and 26 or 8 do
 				local s = math.random() ^ 2 * (big and 3 or 1.6) + 0.5
-				local p = ghostPart({ Size = Vector3.new(s, s * (0.6 + math.random() * 0.5), s * (0.7 + math.random() * 0.6)), CFrame = at * CFrame.new(math.random(-6, 6), math.random(-2, 6), 0) * CFrame.Angles(math.random() * 6, math.random() * 6, 0), Color = Color3.fromRGB(74, 74, 80), Material = Enum.Material.Slate })
+				local p = rock and rock:Clone() or View.make("Part", { Color = Color3.fromRGB(74, 74, 80), Material = Enum.Material.Slate })
+				p:ClearAllChildren()
+				if rock then
+					rock:FindFirstChildOfClass("SurfaceAppearance"):Clone().Parent = p
+				end
+				for key, value in { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 0, Size = Vector3.new(s, s * (0.6 + math.random() * 0.5), s * (0.7 + math.random() * 0.6)), CFrame = at * CFrame.new(math.random(-6, 6), math.random(-2, 6), 0) * CFrame.Angles(math.random() * 6, math.random() * 6, 0) } do
+					p[key] = value
+				end
+				p.Parent = workspace
 				stones[n] = { p = p, cf = p.CFrame, v = at:VectorToWorldSpace(Vector3.new((math.random() - 0.5) * 44, 14 + math.random() * 34, -20 - math.random() * 46)), spin = Vector3.new(math.random() - 0.5, math.random() - 0.5, 0) * 14 }
 			end
 			local start = os.clock()

@@ -225,11 +225,12 @@ local function told(film, id, lines)
 		Library["Told" .. film .. line] = { { id, 1.00, (i - 1) * 4, 0.04, 3.9 } }
 	end
 end
-told("Wendigo", 106592702842859, { "Stopped", "Some", "None", "Call", "Listen", "Dig", "Rope", "Voice" })
+told("Wendigo", 108700381018591, { "Stopped", "Some", "None", "Call", "Listen", "Dig", "Rope", "Voice", "Enough" })
 told("ElSilbon", 139874264380452, { "Midnight", "Heard", "Loud", "Faint", "Behind", "Bone", "Find", "Bury" })
-told("LochNess", 137155510386437, { "Bridge", "Mist", "Shore", "Lamps", "Else", "Water", "Land", "Horn" })
-told("Bigfoot", 90100782789596, { "August", "Barefoot", "Rocks", "Barrel", "Truck", "Parts", "Drive", "Engine", "Crickets" })
-told("Krampus", 88995301607515, { "Village", "Same", "Seven", "Bells", "Stop", "Count", "Gifts", "Boots", "Midnight", "Room" })
+told("LochNess", 96951662753022, { "Bridge", "Mist", "Shore", "Lamps", "Else", "Water", "Land", "Horn" })
+told("Bigfoot", 79069370160781, { "August", "Barefoot", "Rocks", "Barrel", "Truck", "Parts", "Drive", "Engine", "Crickets" })
+told("Krampus", 75687763258418, { "Village", "Same", "Seven", "Bells", "Stop", "Count", "Gifts", "Boots", "Midnight", "Room" })
+told("Yeti", 74308730265455, { "Tunnels", "Blast", "Plant", "Hears", "Prints", "Handle", "Run" })
 people("Call", { "Here", "Where", "Help", "Run", "Wait", "Found", "Behind", "Way", "Anybody", "Dig", "Rope", "Train" }, {
 	WomanA = 103910933094456, WomanB = 75443500251733, WomanC = 99306498476889,
 	ManA = 90858463429653, ManB = 112342568963161, ManC = 95321072723849,

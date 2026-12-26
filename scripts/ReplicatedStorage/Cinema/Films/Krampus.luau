@@ -420,8 +420,8 @@ return function(f, Film)
 				return max(1 - ramp(t, 0.1, 0.9), ramp(t, SHUT + 0.9, SHUT + 1.5))
 			end,
 			says = {
-				{ 0.9, 3.9, "Fill them all before <red>midnight</red>" },
-				{ 5, 7.9, "His basket still has <red>room</red>" },
+				{ 0.9, 4.5, "Fill enough of them before <red>midnight</red>, and he has to <red>go</red>" },
+				{ 5.1, 7.9, "His basket still has <red>room</red>" },
 			},
 			focus = { function(t)
 				return 4 + 11 * ramp(t, 2.6, 4.6)

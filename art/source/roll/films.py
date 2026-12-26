@@ -13,14 +13,20 @@ ONLY = sys.argv[sys.argv.index("--") + 3:]
 SLOT = 4.0
 # every line, and about how many seconds he needs for it
 FILMS = {
-    "wendigo": {"Stopped": 1.7, "Some": 1.9, "None": 1.5, "Call": .8, "Listen": 2.2, "Dig": .8, "Rope": 1.6, "Voice": 3.0},
+    "wendigo": {"Stopped": 1.7, "Some": 1.9, "None": 1.5, "Call": .8, "Listen": 2.2, "Dig": .8, "Rope": 1.6, "Voice": 3.0, "Enough": 2.85},
     "elsilbon": {"Midnight": 1.4, "Heard": 1.0, "Loud": 2.6, "Faint": 1.1, "Behind": 1.7, "Bone": 1.9, "Find": .7, "Bury": 2.4},
     "krampus": {"Village": 2.4, "Same": 1.3, "Seven": 1.4, "Bells": 1.3, "Stop": 1.0, "Count": .9, "Gifts": 1.5, "Boots": 2.2, "Midnight": 1.8, "Room": 1.6},
     "lochness": {"Bridge": 3.0, "Mist": 2.0, "Shore": 1.6, "Lamps": 2.2, "Else": 2.1, "Water": 2.0, "Land": 1.7, "Horn": 2.5},
+    "yeti": {"Tunnels": 3.4, "Blast": 2.1, "Plant": 3.0, "Hears": 1.6, "Prints": 1.8, "Handle": 2.4, "Run": 1.6},
     "bigfoot": {"August": 2.4, "Barefoot": 2.0, "Rocks": 1.7, "Barrel": 1.6, "Truck": 2.4, "Parts": 1.8, "Drive": 1.3, "Engine": 2.3, "Crickets": 2.6},
 }
-# Lines he read again when a mission had changed: later-1.mp3 and later-2.mp3. They go into the slot of the line they replace
-LATER = [("bigfoot", "Truck", 2.4), ("bigfoot", "Parts", 2.4), ("bigfoot", "Drive", 2.5), ("krampus", "Boots", 2.6), ("krampus", "Midnight", 2.2)]
+# Lines he read again: <name>-1.mp3 and <name>-2.mp3, the newest last. They go into the slot of the line they replace
+LATER = {
+    "later": [("bigfoot", "Truck", 2.4), ("bigfoot", "Parts", 2.4), ("bigfoot", "Drive", 2.5), ("krampus", "Boots", 2.6), ("krampus", "Midnight", 2.2)],
+    # Brady, 25 Dec: "why does it say he hears every engine in the valley, and why does it say if the crickets stop dont run?" Plain rules only
+    "plain": [("bigfoot", "Drive", 3.35), ("bigfoot", "Engine", 3.4), ("bigfoot", "Crickets", 2.95), ("krampus", "Midnight", 3.4), ("wendigo", "Enough", 2.85)],
+    "plainloch": [("lochness", "Else", 2.0), (None, None, 3.0)],
+}
 USE = {}                                                        # {("wendigo", "Voice"): 2}: otherwise the calmer one, see below
 
 
@@ -73,15 +79,17 @@ def cuts(name, long):
     return out
 
 
-later = cuts("later", [s for _, _, s in LATER])
+later = {name: cuts(name, [s for _, _, s in these]) for name, these in LATER.items()}
 for film, script in FILMS.items():
     if ONLY and film not in ONLY:
         continue
-    takes = cuts(film, list(script.values()))
-    for i, (of, line, _) in enumerate(LATER):
-        if of == film:
-            for n in 0, 1:
-                takes[n][list(script).index(line)] = later[n][i]
+    first = [line for line in script if (film, line) != ("wendigo", "Enough")]   # this one was only read later
+    takes = [t + [None] * (len(script) - len(first)) for t in cuts(film, [script[line] for line in first])]
+    for name, these in LATER.items():
+        for i, (of, line, _) in enumerate(these):
+            if of == film:
+                for n in 0, 1:
+                    takes[n][list(script).index(line)] = later[name][n][i]
     y = np.zeros(int(SLOT * len(script) * RATE))
     for i, line in enumerate(script):
         told = []

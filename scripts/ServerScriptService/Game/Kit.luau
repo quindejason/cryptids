@@ -73,7 +73,8 @@ end
 
 -- o = { action, object, hold, range, role, can(actor), why, done(actor), pose (held while
 -- the button is down, see Shared/Moves), begin(actor), needs (the thing you must carry: without
--- it in your hands you don't see the prompt at all), extra = true (nice to have: bots leave it alone) }
+-- it in your hands you don't see the prompt at all), extra = true (nice to have: bots leave it alone),
+-- lift (so many studs higher: a tall monster looks over what lies at its feet, and then there is no prompt) }
 function Kit:task(part, o)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = o.action
@@ -87,7 +88,13 @@ function Kit:task(part, o)
 		prompt:SetAttribute("Needs", o.needs)
 		CollectionService:AddTag(prompt, "Needs") -- Client/Controls
 	end
-	prompt.Parent = part
+	local up
+	if o.lift then
+		up = Instance.new("Attachment")
+		up.Position = Vector3.new(0, o.lift, 0)
+		up.Parent = part
+	end
+	prompt.Parent = up or part
 
 	local t = { part = part, prompt = prompt, o = o, active = true }
 	function t.allowed(actor)
@@ -130,6 +137,9 @@ function Kit:task(part, o)
 	function t.remove()
 		t.active = false
 		prompt:Destroy()
+		if up then
+			up:Destroy()
+		end
 		local i = table.find(self.tasks, t)
 		if i then
 			table.remove(self.tasks, i)

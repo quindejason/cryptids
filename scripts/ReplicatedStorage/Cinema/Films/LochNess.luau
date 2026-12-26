@@ -334,7 +334,7 @@ return function(f, Film)
 			end,
 			says = {
 				{ 1.4, 4.4, "Find the <red>oil</red>, and light the <red>lamps</red>" },
-				{ 9.2, 12, "She is not the only one who <red>sees</red> them" },
+				{ 9.2, 12, "But it <red>sees</red> every lamp you light" },
 			},
 			focus = { function(t)
 				return 6 + 24 * ramp(t, 5, 8.6)

@@ -180,7 +180,7 @@ return function(centre)
 	carve({ HALL[1] - 19, HALL[2] }, { HALL[1] + 19, HALL[2] }, 28, 17)
 	Terrain:FillBall(b:cf(HALL[1], DEN + 13, HALL[2]).Position, 13, M.Air)
 	for _, o in OUT do
-		Terrain:FillBlock(b:cf(o[1], o[4] + 8.5, o[2], o[3]) * CF(0, 0, 13), V3(20.4, 17, 27), M.Air)
+		Terrain:FillBlock(b:cf(o[1], o[4] + 8.5, o[2], o[3]) * CF(0, 0, 17), V3(20.4, 17, 35), M.Air)
 	end
 
 	---------------------------------------------------------------- pieces

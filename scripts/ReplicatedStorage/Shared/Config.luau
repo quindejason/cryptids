@@ -175,7 +175,7 @@ Config.Cryptids.Wendigo = {
 	Note = "Windigo stories belong to Algonquian-speaking peoples and are still told. The antlers come from modern horror. This version is ours.",
 	Win = "They went back out for people they had never met. The train got through.",
 	Lose = "The train was found in spring. Somebody inside was still calling.",
-	Film = 58,
+	Film = 61,
 }
 
 -- Krampus. Speed, reach and ability are a first guess from plan/our-four, quindejason's to set. His scenario is a

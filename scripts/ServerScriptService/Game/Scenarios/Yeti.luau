@@ -150,7 +150,7 @@ return function(kit)
 			return
 		end
 		h.rip = kit:task(h.part, {
-			action = "Tear it out", object = rips == 1 and "Dynamite, the last time" or "Dynamite", hold = RIP, range = 11, role = "Cryptid",
+			action = "Tear it out", object = rips == 1 and "Dynamite, the last time" or "Dynamite", hold = RIP, range = 13, lift = 6, role = "Cryptid",
 			can = function()
 				return Combat.live and h.on and not w.open and not w.lit and rips > 0
 			end,
@@ -418,6 +418,9 @@ return function(kit)
 		end
 		if out > 0 and (left == 0 or os.clock() > leaves) then
 			break
+		end
+		for _, t in kit.tasks do -- bots go for the way out now, people do as they like
+			t.o.extra = t.o.action ~= "Get out"
 		end
 		for _, w in ways do
 			if not w.open then
