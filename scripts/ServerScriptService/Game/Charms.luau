@@ -6,6 +6,7 @@
        Wendigo   a pot of hot fat  thrown: a patch of fire that it can only wade through
        Yeti      burning juniper   thrown: a cloud that hides whoever stands in it, and he gropes about in it
        Bigfoot   a flash camera    he sees nothing but white
+       Skinwalker a bag of salt thrown: a white patch it can only wade through. Whoever it looks like, the face is gone. A friend feels nothing
        Mothman   a storm lamp      thrown: near it he can hardly get on, his eyes turn to it, and a dive comes down on the lamp instead of on somebody
      Every one of them also makes him let go of whoever he is killing, stops what he is winding up, and can't be followed by the next one at once.
        kit.charms:use(a)          the key: a flare or the charm. Also for bots
@@ -53,6 +54,9 @@ end
 function Charms:hits(c, by, at)
 	local K, now = self.kind, os.clock()
 	c.charmRest = now + K.Seconds + C.Rest
+	if c.mask and Combat.unmask then -- the Skinwalker, looking like somebody
+		Combat.unmask(c, "charm")
+	end
 	c.stunnedUntil = math.max(c.stunnedUntil, now + C.Flinch)
 	c.tame, c.tameUntil = K.Pace, now + K.Seconds
 	if K.Still or K.NoAbility then

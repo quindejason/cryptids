@@ -288,6 +288,37 @@ function Use.Yeti(who, at, time)
 	end)
 end
 
+-- Salt: a white burst, and then it lies there on the ground
+function Use.Double(who, at, time)
+	local K = C.Double
+	throw(who, "CharmSalt", at, time, function(p)
+		local made, lie = {}, {}
+		local spot = ghost({ Transparency = 1, Size = V3(1, 1, 1), CFrame = CF(p + V3(0, 1, 0)) })
+		table.insert(made, spot)
+		local cloud = View.make("ParticleEmitter", { Texture = "rbxasset://textures/particles/smoke_main.dds", Rate = 0, Lifetime = NumberRange.new(0.5, 1.3), Speed = NumberRange.new(5, 13), SpreadAngle = Vector2.new(80, 80), Drag = 3,
+			Size = Seq(1.2, 6), Transparency = Seq(0.35, 1), Color = ColorSequence.new(rgb(232, 232, 226)), LightInfluence = 0.8, Rotation = NumberRange.new(0, 360) }, spot)
+		cloud:Emit(26)
+		sparks(p + V3(0, 0.6, 0), { many = 70, color = rgb(244, 244, 238), glow = 0.25, size = Seq(0.22, 0.12), speed = NumberRange.new(8, 24), life = NumberRange.new(0.4, 0.9), fall = -46 })
+		for i = 0, 18 do -- flat on whatever is there
+			local ring = i == 0 and 0 or i <= 6 and 0.4 or 0.78
+			local a = i * 2.4
+			local q = floor(p + V3(math.cos(a), 0, math.sin(a)) * ring * K.Radius)
+			if math.abs(q.Y - p.Y) < 4 then
+				local bit = ghost({ Transparency = 1, Size = V3(0.2, 0.2, 0.2), CFrame = CF(q + V3(0, 0.14 + 0.01 * (i % 5), 0)) })
+				local e = View.make("ParticleEmitter", { Texture = "rbxasset://textures/particles/smoke_main.dds", Orientation = Enum.ParticleOrientation.VelocityPerpendicular, Rate = 0, Lifetime = NumberRange.new(K.Seconds + 0.6),
+					Speed = NumberRange.new(0.002), SpreadAngle = Vector2.new(0, 0), Size = Seq({ Key(0, 1), Key(0.03, 5.4), Key(1, 5.8) }), Transparency = Seq({ Key(0, 1), Key(0.03, 0.28), Key(0.88, 0.34), Key(1, 1) }),
+					Color = ColorSequence.new(rgb(150, 150, 145)), LightInfluence = 1, Rotation = NumberRange.new(0, 360) }, bit)
+				e:Emit(1)
+				table.insert(made, bit)
+				table.insert(lie, e)
+			end
+		end
+		local light = View.make("PointLight", { Color = rgb(226, 232, 240), Range = 16, Brightness = 0.25, Shadows = false }, spot)
+		Sounds.at("SheetPull", spot, 0.8, 80, 1.5)
+		table.insert(areas, { key = "CharmSalt" .. tostring(spot), at = spot, till = os.clock() + K.Seconds, made = made, emit = lie, light = light, bright = 0.25 })
+	end)
+end
+
 function Use.Bigfoot(who, _, time)
 	local camera = thing("CharmCamera")
 	if not camera then

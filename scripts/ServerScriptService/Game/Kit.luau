@@ -441,6 +441,7 @@ local Items = {
 	["Burning juniper"] = { piece = "CharmSmoke", s = 1 },
 	["Flash camera"] = { piece = "CharmCamera", s = 1 },
 	["Storm lamp"] = { piece = "CharmLamp", s = 1 },
+	["Bag of salt"] = { piece = "CharmSalt", s = 1 },
 	Headlight = { piece = "ForkHeadLamp", s = 1, lie = CFrame.Angles(math.pi / 2, 0, 0) },
 	["Blue paint"] = { own = 1 }, -- Scenarios/Double
 	Bone = { -- the one in El Silbon's film, along X, with the rings that say which note it is

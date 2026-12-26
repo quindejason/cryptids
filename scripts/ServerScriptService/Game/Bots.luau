@@ -139,7 +139,7 @@ function Bots.survivor(actor, kit)
 	local blocked = {} -- a spot it could not get to while running away, and until when to leave it out
 	local function danger()
 		local c = Actors.cryptid()
-		if not (c and Combat.live) or os.clock() < c.stunnedUntil then
+		if not (c and Combat.live) or c.mask or os.clock() < c.stunnedUntil then -- they fall for a borrowed face too
 			return nil
 		end
 		local d = distance(c.root.Position, actor.root.Position)

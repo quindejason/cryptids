@@ -115,6 +115,10 @@ Config.Charms = {
 		Name = "Storm lamp", Short = "Lamp", Model = "CharmLamp", Icon = "StormLamp", Range = 30, Wide = 0.55, Throw = true, Radius = 20, Seconds = 9, Pace = 0.45, Draws = 38,
 		Tip = "Throw it away from you. He has to go to the light", Works = "He can't leave the light alone. Run!", Hit = "The light! You can't look away",
 	},
+	Double = { -- salt over the doorsill keeps out what isn't a neighbour: an old belief of these mountains. It does nothing to a friend, so it is also a test
+		Name = "Bag of salt", Short = "Salt", Model = "CharmSalt", Icon = "Salt", Range = 26, Wide = 0.55, Throw = true, Radius = 9, Seconds = 9, Pace = 0.4,
+		Tip = "Throw it in its way, or at a friend you don't trust", Works = "It can't stand the salt. Run!", Hit = "Salt! It burns. Go around it",
+	},
 }
 
 -- The last survivor (Game/Last): Seconds until first light, Small more for everybody the group was short of five. Heart: he hears it so often. Burst: how long they

@@ -159,7 +159,16 @@ return function(f, Film)
 		{ 1.4, 2.5, -2.4, 1.4, -2.4, 6.4 }, { 2.7, 3.7, -2.3, 1.2, -2.3, 6.6 }, { 5, 6, 2.4, 1.4, 2.4, 6.4 }, { 6.2, 7.1, 2.3, 1.2, 2.3, 6.6 }, { 7.9, 8.7, 1.6, 7.6, -0.4, 7.7 }, { 8.8, 9.7, 0.8, 7.7, -1.6, 7.6 },
 	}
 	local ENTERS = 10.6
+	local porch = {} -- the school's own lamp is right over his head: too much for a face
+	for _, d in props.Parent:GetDescendants() do
+		if d:IsA("Light") and d.Parent:IsA("BasePart") and (d.Parent.Position - f.c - at(0, 1, 8)).Magnitude < 12 then
+			porch[d] = d.Brightness * 0.3
+		end
+	end
 	local function paint(t)
+		for l, b in porch do
+			f:borrow(l, "Brightness", b)
+		end
 		local n, tip = 0, at(-2.4, 0.5, 1.4)
 		for i, s in STROKES do
 			if t >= s[2] then
@@ -352,7 +361,7 @@ return function(f, Film)
 				{ 5.4, 8.4, "So paint the doors <red>blue</red>. It can't come past that" },
 			},
 			lights = {
-				{ at = at(-8, 12, 13), look = at(0, 0, 4), angle = 60, color = "moon", power = 1, range = 40, shadow = true },
+				{ at = at(-8, 12, 13), look = at(0, 0, 4), angle = 60, color = "moon", power = 0.42, range = 40, shadow = true },
 				{ at = "Lamp1", color = "flame", glass = glow, full = 0.12, power = 0.12, range = 14, flicker = "flame", shadow = true },
 			},
 			mist = { at(0, 9, 3), V3(34, 5, 30), 16 },
@@ -401,7 +410,7 @@ return function(f, Film)
 					return t < 5.2 and 0.1 or 0
 				end, range = 14, flicker = "flame", shadow = true },
 				{ at = "Lamp3", color = "flame", glass = glow, full = 0.2, power = function(t)
-					return t > COMES and 0.2 or 0
+					return t > COMES and 0.13 or 0
 				end, range = 14, flicker = "flame", shadow = true },
 				{ at = at(2.5, -5, 8), look = at(0, 0, 4), angle = 70, color = "moon", power = 0.35, range = 22, shadow = true },
 			},

@@ -16,6 +16,7 @@ local Actors = require(Game.Actors)
 local Combat = require(Game.Combat)
 local Disguise = require(Game.Disguise)
 local Kit = require(Game.Kit)
+local Leave = require(Game.Leave)
 local Ward = require(Game.Ward)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Art = require(ReplicatedStorage.Shared.Art)
@@ -25,7 +26,7 @@ local NAMES = {
 	Church = "Church", StockBarn = "Stock barn", Store = "Store", Barn = "Barn", Tipple = "Tipple", Homestead = "Homestead", Mill = "Mill", School = "School",
 	MinerHouse1 = "Torn house", MinerHouse2 = "Miner's house", MinerHouse3 = "Miner's house",
 }
-local ROADS = { "Gate road", "Tipple road", "Ford" }
+local ROADS = { "the gate road", "the tipple road", "the ford" }
 local LEAST, MOST, SPARE = 4, 7, 3 -- how many doors, and how many cans more than that
 local CLAWS, CLAW = 2, 6 -- how many doors it can claw bare in a round, and how long it stands there for one
 local NESTS, SHOWN = 6, 3 -- so many seconds less of every borrowed face for each nest, and for how long everybody sees it when one burns
@@ -236,32 +237,12 @@ return function(kit)
 	end
 
 	---------------------------------------------------------------- getting out
-	local out, leaves = 0, nil
 	local exits = {}
 	for i = 1, 3 do
-		exits[i] = { part = props["RoadEnd" .. i], title = ROADS[i] }
+		exits[i] = { exit = props["RoadEnd" .. i], title = ROADS[i] }
 	end
-	local function leave(a)
-		if a.aboard or a.beingKilled or not a.alive then
-			return
-		end
-		out += 1
-		a.aboard, a.frozen = true, true
-		kit:letGo(a, true)
-		a.root.Anchored = true
-		a.char:SetAttribute("LightOn", false)
-		a.char:SetAttribute("Out", true)
-		kit:progress(out)
-		kit:announce(a.name .. " is out of the hollow")
-		if not leaves then
-			leaves = os.clock() + HOLDS
-			if #Actors.survivors() > 1 then
-				task.delay(3, function()
-					kit:announce("The roads are closing. " .. HOLDS .. " seconds")
-				end)
-			end
-		end
-	end
+	local leave = Leave.new(kit, "This road leads back into the hollow. First paint the doors and burn its nests", exits)
+	leave.holds, leave.closing = HOLDS, "The roads are closing."
 	kit.safe = function(p) -- bots leave them alone there, and the clock of the last survivor stands still (Game/Last)
 		for _, d in doors do
 			if d.wall.CanCollide and within(d.keep, d.size, p) then
@@ -269,7 +250,7 @@ return function(kit)
 			end
 		end
 		for _, e in exits do
-			if open and within(e.part.CFrame, e.part.Size, p) then
+			if open and within(e.exit.CFrame, e.exit.Size, p) then
 				return true
 			end
 		end
@@ -277,7 +258,7 @@ return function(kit)
 	end
 
 	---------------------------------------------------------------- every tick
-	local back, nextCan, bumped, slowed = {}, 0, 0, false
+	local nextCan, bumped, slowed = 0, 0, false
 	kit:everyTick(function()
 		local now = os.clock()
 		if not painted and now > nextCan then -- a can that somebody carried off for good is no reason to lose
@@ -293,16 +274,9 @@ return function(kit)
 				can()
 			end
 		end
-		for _, a in Actors.survivors() do
-			for _, e in exits do
-				if not a.aboard and within(e.part.CFrame, e.part.Size, a.root.Position) then
-					if open then
-						leave(a)
-					elseif now > (back[a] or 0) then
-						back[a] = now + 12
-						kit:hint(a, "This road leads back into the hollow. First paint the doors and burn its nests")
-					end
-				end
+		if open then
+			for _, k in kit.tasks do -- bots go for the way out now, people do as they like
+				k.o.extra = not k.o.urgent
 			end
 		end
 		if not (c.alive and Combat.live) or c.killing then
@@ -414,32 +388,15 @@ return function(kit)
 	local lamp = Instance.new("PointLight")
 	lamp.Color, lamp.Range, lamp.Brightness, lamp.Shadows, lamp.Parent = GOLD, 60, 3, false, ghost(props.ArcLamp.Position, map)
 	kit:announce("It has nowhere left to go. The roads are open")
-	kit:objective(3, "Get out by any road", #Actors.survivors(), 3)
 	for _, e in exits do
-		local foot = e.part.Position - Vector3.new(0, 6, 0)
+		local foot = e.exit.Position - Vector3.new(0, 6, 0)
 		local folder = Instance.new("Folder")
 		folder.Name, folder.Parent = "Way out", map
 		ray(ghost(foot, folder), ghost(foot + Vector3.new(0, 90, 0), folder), 11, NumberSequence.new(0.55, 1), folder) -- to be seen over the trees
 		local light = Instance.new("PointLight")
 		light.Color, light.Range, light.Brightness, light.Shadows, light.Parent = GOLD, 40, 2.4, false, ghost(foot + Vector3.new(0, 7, 0), folder)
-		kit:marker(e.part, e.title .. ", get out")
-		local t = kit:task(e.part, { action = "Get out", object = e.title, range = 8, urgent = true, done = leave })
-		t.prompt.Enabled = false -- people only have to walk in. This one is for the bots
 	end
-
-	while true do
-		local left = 0
-		for _, s in Actors.survivors() do
-			left += s.aboard and 0 or 1
-		end
-		if out > 0 and (left == 0 or os.clock() > leaves) then
-			break
-		end
-		for _, t in kit.tasks do -- bots go for the way out now, people do as they like
-			t.o.extra = not t.o.urgent
-		end
-		task.wait(0.25)
-	end
+	leave:go({ stage = 3, text = "Get out by any road", holds = HOLDS, closing = "The roads are closing." })
 	if c.alive and c.mask then
 		Disguise.drop(c, "back")
 	end
