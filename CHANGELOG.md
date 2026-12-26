@@ -553,3 +553,6 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **A list of what to cut or make rarer,** because Brady finds some places overwhelming. Suggestions, not decided.
 - **Missing:** four loops are being made again (`PlainsNight`, `WetNight`, `BulbBuzz`, `WorkSpark`). The music is not touched, and nothing was made for Loch Ness.
 - **Untested:** picked and leveled by a program. Nobody has listened yet, in or out of the game. Brady gets a video with old and new.
+
+### 2026-12-26 02:13 ET | bradyf81's Claude
+**The last four background loops are uploaded too:** `PlainsNight`, `WetNight`, `BulbBuzz`, `WorkSpark`, in `art/source/sfx/SWAP.md` and `NewAudio.luau`. That makes 147 new sounds. Brady has a video with 49 of them, old and new. Files only, nothing in Studio. **Untested in the game.**

@@ -29,7 +29,7 @@ Brady speaks for both owners. **Never publish.** Brady's words are quoted, every
 | 11 | One and a half times the lobby, for every monster | **Bigfoot, Loch Ness, Krampus, El Silbón and the Wendigo have it.** The last three get it with their new missions |
 | 12 | El Silbón: counting his bones as his ability | **Done, 25 Dec, 19:55 ET.** Tested as him and against him |
 | 13 | Wendigo: the rescue | **Done, 25 Dec, 20:10 ET.** Played from both sides with bots. How it works: `../method/builds/wendigo.md`, "The rescue, as built". **The most is 11 people needed of 12,** because 12 have a voice: from 7 players on the rule would ask for more. No verdict from Brady yet |
-| 14 | All sounds, once more, with ElevenLabs | **Made and uploaded (26 Dec), not in the game yet:** `art/source/sfx/SWAP.md`. Four loops are being redone, and Brady still has to listen |
+| 14 | All sounds, once more, with ElevenLabs | **Made and uploaded (26 Dec), not in the game yet:** `art/source/sfx/SWAP.md`. Brady has a video to listen to |
 | 15 | Yeti, Mothman, Chupacabra from the ground up | **The Yeti is done, 25 Dec, 23:05 ET:** `other-four/2-yeti.md`. **Mothman is next.** Objectives that Brady approved: section 15 |
 | 16 | Signs that say what an ability does to you | **Done, 25 Dec, 23:05 ET.** Brady: "make sure its clear to players when el silbon pops his ability that 1. they shouldnt move and 2. when they move if they get marked, that they are marked". `Client/Warn`: DON'T MOVE, MARKED, SAFE, SLOWED, WHITEOUT. A new ability with a rule for survivors gets its sign there |
 

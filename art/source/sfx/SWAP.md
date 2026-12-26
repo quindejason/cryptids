@@ -169,8 +169,11 @@ These are suggestions. The point is that a quiet night makes the next sound matt
 | `Wind` | wind, most maps | 9125742262 | 135801675033607 (loop, 23.0 s) | as now | same name, nothing |
 | `Blizzard` | the Yeti's whiteout and the Wendigo's gusts | 9125742262 | 87776115650170 (loop, 28.0 s) | as now | new name. Use it in place of a louder, faster Wind |
 | `ForestNight` | Bigfoot's forest | 9112837706 | 110977464051675 (loop, 23.0 s) | as now | new name, in place of Insects |
+| `PlainsNight` | the Chupacabra's farm | 9112777821 | 101255065541175 (loop, 23.0 s) | as now | new name, in place of Cicadas and Farmland |
+| `WetNight` | El Silbón's rain | 129770132632641 | 110249938484904 (loop, 23.0 s) | as now | same name, nothing |
 | `StillCold` | snow maps | 89242967941319 | 74167883777427 (loop, 28.0 s) | as now | same name, nothing |
 | `TownNight` | Mothman's town and the lobby outside | none | 115551303524199 (loop, 28.0 s) | as now | new name |
+| `BulbBuzz` | lamps | 9116270244 | 117362732303132 (loop, 13.0 s) | as now | same name, nothing |
 | `Hum` | a bone hums | 9114245570 | 92601077547030 (loop, 28.0 s) | as now | same name, nothing |
 | `MachineHum` | the fuse box | 9125970753 | 105422529400987 (loop, 28.0 s) | as now | same name, nothing |
 | `River` | the river | 9120549564 | 79886921130244 (loop, 28.0 s) | as now | same name, nothing |
@@ -178,6 +181,7 @@ These are suggestions. The point is that a quiet night makes the next sound matt
 | `Windmill` | the windmill turns | 9113969002, 9116744819 | 78627484179679 (loop, 23.0 s) | as now | same name, nothing |
 | `Winch` | cranking an engine or the detonator | 9126234500 | 140024673057598 (loop, 7.71 s) | as now | same name, nothing |
 | `WorkMetal` | working with a wrench | 9118045468 | 107261170158714 (loop, 15.48 s) | as now | same name, nothing |
+| `WorkSpark` | working on wires | 9120426781 | 118047516972870 (loop, 4.8 s) | as now | same name, nothing |
 | `Dig` | digging, in snow or earth | 9119310905, 9119310356, 9119310917, 9119310649, 9119310338, 9119310368 | 125032436603775 (loop, 12.69 s) | as now | new name, in place of StepSnow as the WorkSound |
 | `Underwater` | your head is under water | none | 100129974066033 (loop, 23.0 s) | as now | new name |
 | `Presence` | the results screen | 9112840575 | 91946391270292 (loop, 28.0 s) | as now | same name, nothing |
