@@ -44,7 +44,7 @@ def main(out):
     S = dict(SPEC)
     count, poses, acts, kill, victim, stunned, carry = [S.pop(k) for k in ("Counting", "Poses", "Acts", "Kill", "Victim", "Stunned", "carry")]
     o = ["-- How El Silbón moves, in the same units as Shared/Moves. Written by art/source/el-silbon/moves_out.py: change moves.py there, not this.",
-         "-- Step, Knees, Carry, Lips, Hat, HatSlip, Brim, Sack and SackTail are explained in Client/Motion.", "local V3 = Vector3.new", "local ElSilbon = {"]
+         "-- Step, Knees, Carry, Lips, Hat, HatSlip, Brim, Held, SackDir and SackTail are explained in Client/Motion.", "local V3 = Vector3.new", "local ElSilbon = {"]
     for k, v in S.items():
         o.append("\t%s = %s," % (k, value(v)))
     o.append("\ttrim = true, -- he has lips, a hat, a sack and loose cloth")
@@ -63,8 +63,9 @@ def main(out):
         head = ", ".join("%s = %s" % (k, num(v)) for k, v in a.items() if k != "keys")
         o.append("\t\t%s = { %s, keys = {\n%s\t\t} }," % (n, head, keys(a["keys"], "\t\t\t")))
     o.append("\t},\n\tKill = {\n%s\t}," % keys(kill, "\t\t"))
-    o.append("\tVictim = { near = %s, limp = %s, fight = %s, loose = %s," % (num(victim["near"]), num(victim["limp"]), row(victim["fight"]), row(victim["loose"])))
-    for k in victim["keys"]:
+    ks, mouth = victim.pop("keys"), victim.pop("mouth")
+    o.append("\tVictim = { %s, mouth = { %s, %s }," % (", ".join("%s = %s" % (k, '"%s"' % v if isinstance(v, str) else value(v)) for k, v in victim.items()), v3(mouth[0]), v3(mouth[1])))
+    for k in ks:
         o.append("\t\t{ %s, %s%s }," % (num(k[0]), ", ".join(v3(x) for x in k[1:6] if not isinstance(x, str)), ", snap = true" if k[-1] == "snap" else ""))
     o += ["\t},", "}", "ElSilbon.Acts.Roar = ElSilbon.Acts.Whistle -- the game calls every monster's call Roar", "return ElSilbon", ""]
     with open(out + "/ElSilbon.moves.luau", "w", encoding="utf-8", newline="\n") as f:

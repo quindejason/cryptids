@@ -32,15 +32,30 @@ function H.server()
 	function Do.victim(player, d, whole) -- the first bot that is hurt (whole = that isn't)
 		local me = player.Character
 		local root = me.PrimaryPart
+		local all = {}
 		for _, m in workspace:GetChildren() do
-			if m:GetAttribute("Role") == "Survivor" and m:GetAttribute("Alive") and (whole or m:GetAttribute("Hurt")) and not m:GetAttribute("BeingKilled") and m ~= me then
+			if m:GetAttribute("Role") == "Survivor" and m:GetAttribute("Alive") and m ~= me then
+				table.insert(all, m)
+			end
+		end
+		table.sort(all, function(a, b) -- one with a flare would use it
+			return (a:GetAttribute("Flares") or 0) < (b:GetAttribute("Flares") or 0)
+		end)
+		for _, m in all do
+			if (whole or m:GetAttribute("Hurt")) and not m:GetAttribute("BeingKilled") and m ~= me then
 				local g = ground((root.CFrame * CFrame.new(0, 0, -d)).Position, { me, m })
 				if not g then
 					return "no ground"
 				end
+				for i, other in all do -- nobody comes to help
+					if other ~= m and not other:GetAttribute("BeingKilled") then
+						other.PrimaryPart.Anchored = true
+						other:PivotTo(root.CFrame * CFrame.new(i * 6, 160, 90))
+					end
+				end
 				m.PrimaryPart.Anchored = true
 				onto(m, g.Position, -root.CFrame.LookVector * FLAT)
-				task.delay(0.6, function()
+				task.delay(1.2, function()
 					if m.PrimaryPart then
 						m.PrimaryPart.Anchored = false
 					end
@@ -207,7 +222,7 @@ function H.kills(many)
 			H.ask("victim", 3.5, true)
 			task.wait(0.2)
 			H.strike()
-			task.wait(1.7)
+			task.wait(3.2)
 			table.insert(out, H.kill(3.5))
 			task.wait(0.8)
 		end

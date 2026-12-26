@@ -125,6 +125,16 @@ local function startKill(c, s)
 	local flat = Vector3.new(there.X - here.X, 0, there.Z - here.Z)
 	local dir = flat.Magnitude > 0.1 and flat.Unit or c.root.CFrame.LookVector
 	local spot = there - dir * math.min(flat.Magnitude, Moves[id].Victim.near * c.scale)
+	local room = Moves[id].Victim.room
+	if room then -- it lays them down in front of it: with a wall close behind them it takes a step back, as far as it can
+		local from = Vector3.new(spot.X, here.Y - 2.5, spot.Z)
+		local wall = cast(from, dir * room * c.scale)
+		local short = wall and room * c.scale - (wall.Position - from).Magnitude or 0
+		if short > 0 then
+			local back = cast(from, -dir * (short + 1.2))
+			spot -= dir * math.max(0, back and math.min(short, (back.Position - from).Magnitude - 1.2) or short)
+		end
+	end
 	local floor = cast(Vector3.new(spot.X, here.Y, spot.Z), Vector3.new(0, -16, 0))
 	spot = Vector3.new(spot.X, floor and floor.Position.Y + c.hum.HipHeight + c.root.Size.Y / 2 or here.Y, spot.Z)
 	c.root.Anchored, s.root.Anchored = true, true
@@ -152,6 +162,9 @@ local function startKill(c, s)
 		c.attackAt = os.clock() + Config.Kill.Cooldown
 		setReady(c, "AttackReadyAt", c.attackAt)
 		if s.alive then
+			if victim.within then -- one more in the sack
+				c.char:SetAttribute("Sack", (c.char:GetAttribute("Sack") or 0) + 1)
+			end
 			Effect:FireAllClients("Killed", s.char, s.name)
 			Actors.kill(s)
 		end
@@ -221,7 +234,9 @@ end
 
 local function begin(c, S, low, now)
 	c.swing = { S = S, low = low, from = now, at = 1, shown = {} }
-	c.attackAt = now + S.to / S.speed + Config.Kill.MissCooldown
+	-- El Silbón's sack gets wider and heavier with everybody who is in it (Client/Motion shows it)
+	c.fuller = math.min((c.char:GetAttribute("Sack") or 0) * 0.13, 0.5)
+	c.attackAt = now + S.to / S.speed + Config.Kill.MissCooldown + c.fuller
 	setReady(c, "AttackReadyAt", c.attackAt)
 	Effect:FireAllClients("Swing", c.char, low)
 end
@@ -242,13 +257,13 @@ local function reach(c, w, cf, t, seen)
 		end
 		local hit, best
 		for _, s in Actors.survivors() do
-			if s.beingKilled or s.aboard or s.safe or s.hidden then
+			if s.beingKilled or s.aboard or s.safe or s.hidden or w.S.duck and s.char:GetAttribute("Crouch") then
 				continue
 			end
 			local at = stood(s, seen)
 			local foot = at - Vector3.new(0, s.hum.HipHeight + s.root.Size.Y / 2 - 0.8, 0)
 			local far = gap(a, b, foot, at + Vector3.new(0, s.crouch and 0.7 or 1.5, 0))
-			if far < TOUCH and (not best or far < best) and clearView(c, s) then
+			if far < TOUCH + (c.fuller or 0) and (not best or far < best) and clearView(c, s) then
 				hit, best = s, far
 			end
 		end

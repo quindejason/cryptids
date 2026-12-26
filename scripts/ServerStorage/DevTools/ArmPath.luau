@@ -2,7 +2,8 @@
        return require(game.ServerStorage.DevTools.ArmPath:Clone())("Krampus", { from = 0.3, to = 0.56, tip = "Birch" })
      It plays "Swing" and "SwingLow" on a copy of the body in steps of a hundred and twentieth of a second and prints rows
      { time, shoulder, tip }, measured from the middle of the body, ready to paste. tip: a piece in the hand whose far end counts;
-     left out, it is the end of the middle finger. left = true: the other arm. every: print each nth row. ]]
+     bone = "Sack3", off = V3: a bone that counts instead, and how far
+     from it the end is; left out, it is the end of the middle finger. left = true: the other arm. every: print each nth row. ]]
 return function(id, o)
 	local box = Instance.new("Folder") -- fresh copies, because require remembers the first reading of a script
 	for _, name in { "Shared", "Client", "Cinema" } do
@@ -21,6 +22,8 @@ return function(id, o)
 		end
 		body:PivotTo(CFrame.new(0, 3000, 0))
 		local side = o.left and "Left" or "Right"
+		local bone = o.bone and body:FindFirstChild(o.bone, true)
+		local plain = bone and bone.WorldCFrame.Rotation:Inverse()
 		local arm, hand = body[side .. "UpperArm"], body[side .. "Hand"]
 		local out = {}
 		for _, act in { "Swing", "SwingLow" } do
@@ -36,7 +39,10 @@ return function(id, o)
 				if t >= o.from - 1e-3 and t <= o.to + 1e-3 then
 					local shoulder = (arm.CFrame * arm[side .. "ShoulderRigAttachment"].CFrame).Position
 					local tip
-					if o.tip then
+					if bone then
+						local cf = bone.TransformedWorldCFrame
+						tip = cf.Position + cf.Rotation * plain * o.off
+					elseif o.tip then
 						local p = body[o.tip]
 						local s = p.Size / 2
 						local axis = s.X > s.Y and s.X > s.Z and Vector3.xAxis or s.Y > s.Z and Vector3.yAxis or Vector3.zAxis

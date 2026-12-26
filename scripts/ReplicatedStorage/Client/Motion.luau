@@ -94,7 +94,8 @@ function Motion.new(char, id)
 			while not at:IsA("BasePart") do
 				cf, at = at.CFrame * cf, at.Parent
 			end
-			local on = self.rest[at.Name]
+			local weld = at:FindFirstChildOfClass("Weld")
+			local on = self.rest[at.Name] or weld and weld.Part0 and self.rest[weld.Part0.Name] and self.rest[weld.Part0.Name] * weld.C0 * weld.C1:Inverse()
 			self.bones[d.Name] = { bone = d, q = cf.Rotation, back = cf.Rotation:Inverse(), at = on and on * cf.Position }
 		end
 	end
@@ -811,6 +812,57 @@ function Motion:bend(name, turn)
 	end
 end
 
+--[[ El Silbón's sack off his shoulder. Held = 1: it hangs on his right fist, and points along SackDir (seen from his middle).
+     Fat = how far its sides bulge, on top of everybody who is in it already (attribute Sack). Kick = how much it still moves.
+     Opened = the open sack instead of the shut one: the middle of its rim is at Mouth, and it faces MouthDir. ]]
+local UP, DOWN = { 0, 1, 0 }, { 0, -1, 0 }
+local function along(d, n)
+	local z = d:Cross(n).Unit
+	return CFrame.fromMatrix(Vector3.zero, d, z:Cross(d), z)
+end
+-- Turns and moves a bone so that everything on it stands where want says. on = the part it grows on.
+function Motion:lay(name, on, want)
+	local p, here = self.bones[name].at, self.D[on]:Inverse() * want
+	self:bend(name, CF(here * p - p) * here.Rotation)
+end
+function Motion:sack(layer)
+	local fist = self.bones.Sack0
+	if not fist then
+		return
+	end
+	local D, size, time = self.D, self.size, self.time
+	local held = layer("Held", ZERO)
+	if held > 0.001 then
+		local p, carry, back = fist.at, self.spec.carry.Right, D.UpperTorso
+		local grip = D.RightHand * (self.pivot.RightWrist + carry.turn:Inverse() * (p - carry.at * size)) -- the same spot in his palm
+		local turn = along(V3(layer("SackDir", DOWN)).Unit, V3(layer("SackUp", UP))) * along((self.bones.Sack1.at - p).Unit, Vector3.yAxis):Inverse()
+		self:lay("Sack0", "UpperTorso", CF((back * p):Lerp(grip, held)) * back.Rotation:Lerp(turn, held) * CF(-p))
+	else
+		self:bend("Sack0", ID)
+	end
+	local full = min((self.char:GetAttribute("Sack") or 0) * 0.13, 0.5)
+	local fat, kick = layer("Fat", { full, 0, 0 }), layer("Kick", ZERO)
+	fat = max(fat, full) * size
+	for i, name in { "Left", "Right", "Front", "Back" } do
+		local d = i < 3 and V3(i * 2 - 3, 0, 0) or V3(0, 0, i * 2 - 7)
+		self:bend("SackFat" .. name, CF(d * (fat + kick * 0.2 * size * max(0, sin(time * (13 + 2.3 * i) + i * 2.1)))))
+	end
+	local open = layer("Opened", ZERO) > 0.5
+	if open then
+		local d = V3(layer("MouthDir", UP)).Unit
+		self:lay("Open", "UpperTorso", CF(V3(layer("Mouth", ZERO)) * size) * along(d, Vector3.xAxis) * along(Vector3.yAxis, Vector3.xAxis):Inverse() * CF(-self.bones.Open.at))
+	end
+	if open ~= (self.opened or false) then
+		self.opened = open
+		for name, seen in { Sack = not open, SackOpen = open, SackInside = open } do
+			local p = self.char:FindFirstChild(name)
+			if p then
+				p.Transparency = seen and 0 or 1
+			end
+		end
+	end
+end
+
 -- Lips, hat, sack, hair and cloth: small things that have to follow what the body does.
 function Motion:trim(layer)
 	local none, D, p, size, time = { 0, 0, 0 }, self.D, self.pivot, self.size, self.time
@@ -840,6 +892,7 @@ function Motion:trim(layer)
 		thud = hf.sack * two * thump(2 * self.phase - 2.2 * hf.lag, 1)
 		sway = hf.sack * two * cos(self.phase * TAU - 2 * hf.lag * pi)
 	end
+	self:sack(layer)
 	for n, name in { "Sack1", "Sack2", "Sack3", "SackTail" } do
 		local bx, by, bz = layer(name, none)
 		self:bend(name, n == 1 and CF(V3(layer("SackShift", none)) * size) * ang(bx + thud * 0.75, by, bz + sway * 0.3) or n < 4 and ang(bx + thud * (0.5 + 0.25 * n), by, bz + sway * 0.3 * n) or ang(bx, by, bz))

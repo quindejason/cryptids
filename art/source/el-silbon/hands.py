@@ -11,6 +11,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
 from motion import unit, smooth, mix, sample, ang, mat, slerp
+from moves import SPEC
 
 def tally(left, grip, cam=0, side=0, open_=.2):
     """One moment of the counting (moves.py has the same moments for his body): the sack hangs open in front of him, the left hand is in it."""
@@ -27,17 +28,22 @@ VIEW = {
     "Call": {"Roar": "Whistle"},            # the game asks for a roar; he has no roar
     "Walk": {"swing": .20, "lift": .10, "side": .10, "bob": .16, "roll": .9, "stride": (5.4, .32)},
     # the free hand hangs open in front of him, the other one keeps the sack shut
-    "Rest": {"Left": (-.74, -.98, -1.62, .30, -.42, -1, -.55, .80, -.30, .18, .25), "Right": (.88, -.98, -1.34, -.80, .52, -.10, .05, .20, -1, 1, 0), "Cam": (0, 0, 0, 0, 0, 0), "Brim": (0, 0, 0), "Sack": (.02, .36, -.02, 42, 0, -34), "Bag": (0, 0, 0, 0, 0, 0)},
+    "Rest": {"Left": (-.74, -.98, -1.62, .30, -.42, -1, -.55, .80, -.30, .18, .25), "Right": (.88, -.98, -1.34, -.80, .52, -.10, .05, .20, -1, 1, 0), "Cam": (0, 0, 0, 0, 0, 0), "Brim": (0, 0, 0), "Sack": (.02, .36, -.02, 42, 0, -34), "Bag": (0, 0, 0, 0, 0, 0),
+             "Held": (0, 0, 0), "SackDir": (0, -1, 0), "Sack1": (0, 0, 0)},   # Held: the whole sack hangs on his fist and points along SackDir (as in moves.py)
     "Bag": ("Sack", "Sack1"), "Keep": ("Sack",),   # the sack itself: hidden, except while he counts what is in it
     "Run": {"Left": (-.70, -.80, -1.85, .20, -.02, -1, -.45, .90, .05, .05, .55), "Cam": (-3, 0, 0, 0, -.25, 0)},
     "Stunned": {"Left": (-.30, -.10, -1.20, .62, .62, -.30, .10, .30, -1, .05, .7), "Right": (.46, -.22, -1.10, -.58, .66, -.30, -.10, .25, -1, .10, .6), "Cam": (-14, 5, 9, 0, -.5, .2), "Brim": (-9, 0, 0)},
     "Acts": {
-        "Swing": {"long": 1.25, "blendOut": .40, "keys": [
+        "Swing": {"long": 2.0, "blendOut": .45, "keys": [
             (0, {}),
-            (.42, {"Left": (-1.55, .22, -1.05, -.30, .55, -.62, .55, .60, .50, -.05, 1), "Cam": (2, 10, 4, 0, .1, .15), "Brim": (4, 0, 0)}),
-            (.60, {"Left": (.20, -.22, -2.30, .86, -.16, -.55, -.40, .35, -.80, .12, 1), "Cam": (-4, -9, -5, 0, -.15, -.35), "Brim": (-5, 0, 0)}, "snap"),
-            (.78, {"Left": (1.02, -.62, -1.75, .92, -.40, .10, .10, .35, -.93, .55, .2), "Cam": (-5, -13, -6, 0, -.2, -.3), "Brim": (-3, 0, 0)}),
-            (1.25, {}),
+            (.20, {"Right": (1.05, -.25, -1.05, .10, .95, -.20, .30, .20, -.95, 1, 0), "Held": (1, 0, 0), "SackDir": (.40, .10, .90), "Sack1": (-22, 0, 0), "Left": (-.80, -.80, -1.60, .20, .10, -1, -.55, .80, -.10, .1, .6), "Cam": (1, -4, 0, 0, .05, .05)}),
+            (.52, {"Right": (1.75, -.05, -.55, .85, .35, .10, .20, .85, -.30, 1, 0), "Held": (1, 0, 0), "SackDir": (.45, -.30, .85), "Sack1": (-70, 0, -10), "Left": (-.55, -.55, -1.95, .45, .15, -.90, -.30, .90, .05, .05, .9), "Cam": (2, -9, -4, 0, .1, .2), "Brim": (4, 0, 0)}),
+            (.72, {"Right": (.45, -.42, -2.15, -.15, .05, -1, .20, .95, .05, 1, 0), "Held": (1, 0, 0), "SackDir": (.25, .02, -.95), "Sack1": (-84, 0, 14), "Left": (-1.5, -.9, -.7, -.5, -.3, -.6, -.5, .8, 0, .1, .8), "Cam": (-3, 6, 4, 0, -.2, -.35), "Brim": (-5, 0, 0)}, "snap"),
+            (.86, {"Right": (-1.05, -.55, -1.55, -.95, .05, -.40, -.10, .95, .10, 1, 0), "Held": (1, 0, 0), "SackDir": (-.96, -.10, -.20), "Sack1": (-84, 0, 16), "Left": (-1.7, -1.1, -.6, -.5, -.3, -.6, -.5, .8, 0, .1, .8), "Cam": (-4, 13, 6, 0, -.25, -.3), "Brim": (-4, 0, 0)}),
+            (1.15, {"Right": (-.80, -1.05, -1.35, -.60, -.55, -.50, -.40, .80, -.20, 1, 0), "Held": (1, 0, 0), "SackDir": (-.50, -.84, -.15), "Sack1": (-80, 0, -6), "Left": (-1.4, -1.2, -.7, -.4, -.3, -.8, -.5, .8, 0, .1, .6), "Cam": (-7, 9, 5, 0, -.35, -.2)}),
+            (1.36, {"Right": (.35, -1.75, -1.10, .10, -.40, -.90, .10, .90, -.40, 1, 0), "Held": (1, 0, 0), "SackDir": (.45, -.80, .40), "Sack1": (-60, 0, 0), "Left": (-1.0, -1.1, -1.1, 0, -.35, -1, -.5, .8, -.1, .1, .4), "Cam": (-4, 3, 2, 0, -.15, -.1)}),
+            (1.60, {"Right": (1.05, -.25, -1.05, .10, .95, -.20, .30, .20, -.95, 1, 0), "Held": (1, 0, 0), "SackDir": (.35, .12, .93), "Sack1": (-14, 0, 0), "Cam": (0, -3, 0, 0, 0, 0)}),
+            (2.0, {}),
         ]},
         # he lifts the brim with one finger, as if he greeted somebody, and whistles
         "Whistle": {"long": 3.6, "blendIn": .15, "blendOut": .4, "keys": [
@@ -188,7 +194,7 @@ def look(out, shots, wide=(960, 540)):
     rig = bpy.data.objects["Rig"]
     B = body()
     from rig import cut, NECK
-    keep = {"LeftArm", "RightArm", "LeftSleeve", "RightSleeve", "Hat", cut(bpy.data.objects["Sack"], "SackNeck", NECK).name}
+    keep = {"LeftArm", "RightArm", "LeftSleeve", "RightSleeve", "Hat", "Sack", cut(bpy.data.objects["Sack"], "SackNeck", NECK).name}
     for o in list(bpy.data.objects):
         if o.type == "MESH" and o.name not in keep and o.parent == rig:
             o.hide_render = True
@@ -248,6 +254,14 @@ def look(out, shots, wide=(960, 540)):
             B.D[n] = shift["Hat"] @ mat(p=p) @ mat(ang(now["Brim"][0])) @ mat(p=-p)
         for n in ("Sack1", "Sack2", "Sack3", "SackTail"):
             B.D[n] = shift["Sack"]
+        whole = bool(now["Held"][0] > .01)
+        if whole:
+            turns = {}
+            B.spec = SPEC
+            B.sack(lambda n, base: now.get(n, base), turns)
+            for n in ("Sack0", "Sack1", "Sack2", "Sack3", "SackTail", "SackFatLeft", "SackFatRight", "SackFatFront", "SackFatBack"):
+                B.bone(n, *(turns.get(n) or ((ang(*now["Sack1"]), None) if n == "Sack1" else (None, None))))
+        bpy.data.objects["Sack"].hide_render, bpy.data.objects["SackNeck"].hide_render = not whole, whole
         put_all(rig, B.D)
         e = np.array(VIEW["Eye"])
         b = (CI @ np.append(e, 1))[:3]
