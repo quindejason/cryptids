@@ -140,7 +140,7 @@ local function server(o)
 	function State:GetAttribute(n)
 		return n == "Phase" and S.phase or nil
 	end
-	local Config = { MinPlayers = 2, MaxPlayers = 10, Odds = { Sure = 12, Cap = 0.4, Gain = 0.01, Turn = 30, Walk = 40, Escapes = 3, Selling = o.selling ~= false, Boost = 111, Pass = 222 } }
+	local Config = { MinPlayers = 2, MaxPlayers = 10, Odds = { Sure = 15, Cap = 0.4, Gain = 0.01, Turn = 30, Walk = 40, Escapes = 3, Selling = o.selling ~= false, Boost = 111, Pass = 222 } }
 	local Actors = { list = {} }
 	local services = {
 		Players = Players, MarketplaceService = Market,
@@ -166,7 +166,7 @@ local function server(o)
 			end
 			table.sort(keys)
 			for _, k in keys do
-				table.insert(out, k .. "=" .. tostring(t[k]))
+				table.insert(out, k .. "=" .. tostring(type(t[k]) == "table" and #t[k] or t[k]))
 			end
 			return table.concat(out, ",")
 		end },
@@ -197,7 +197,13 @@ local function server(o)
 				return class == "RemoteEvent" and Remote or {}
 			end }, Enum, { new = function()
 				return { NextNumber = function()
-					return S.roll or math.random()
+					local x = S.roll or S.seat or math.random() -- first who, then which of their seats
+					if S.roll then
+						S.roll = nil
+					else
+						S.seat = nil
+					end
+					return x
 				end }
 			end }, nil, function() end)
 		end
@@ -262,8 +268,9 @@ local function server(o)
 				x += S.shown[p]
 			end
 		end
+		S.seat = r.seat and (r.seat == 1 and 0 or 0.99999)
 		local m = S.Odds.draw(players)
-		S.roll = nil
+		S.roll, S.seat = nil, nil
 		S.phase = "Roll"
 		pass(14)
 		if r.beforeHunt then
@@ -317,11 +324,11 @@ end
 ---------------------------------------------------------------- the arithmetic
 do
 	local Chance = SOURCES.Chance()
-	local C = { Sure = 12, Cap = 0.4, Gain = 0.01 }
+	local C = { Sure = 15, Cap = 0.4, Gain = 0.01 }
 	local function even(n)
 		local rows = {}
 		for i = 1, n do
-			rows[i] = { misses = 3, boosts = 0, pass = false, off = false }
+			rows[i] = { misses = 3, boosts = 0, off = false }
 		end
 		return rows
 	end
@@ -345,11 +352,11 @@ do
 		local n = math.random(2, 10)
 		local r = {}
 		for i = 1, n do
-			r[i] = { misses = math.random(0, 14), boosts = math.random() < 0.5 and 0 or math.random(0, 12), pass = math.random() < 0.2, off = math.random() < 0.15 }
+			r[i] = { misses = math.random(0, 17), boosts = math.random() < 0.5 and 0 or math.random(0, 12), second = math.random() < 0.3 and math.random(0, 17) or nil, off = math.random() < 0.15 }
 		end
 		if math.random() < 0.7 then
 			for _, x in r do
-				x.misses = math.min(x.misses, 11)
+				x.misses, x.second = math.min(x.misses, 14), x.second and math.min(x.second, 14)
 			end
 		end
 		local c, sure = Chance.all(r, C)
@@ -367,9 +374,9 @@ do
 			check("off means never, unless all are", not any or not x.off or c[i] == 0)
 			if not sure then
 				check("nobody is lifted above the limit", c[i] <= math.max(C.Cap, alone) + 1e-9, c[i])
-				check("without a boost never better off than in a free draw", x.boosts > 0 or x.pass or c[i] <= alone + 1e-9)
+				check("without a boost never better off than in a free draw", x.boosts > 0 or x.second or c[i] <= alone + 1e-9)
 			elseif c[i] > 0 then
-				check("only somebody who waited long enough", x.misses >= C.Sure)
+				check("only somebody who waited long enough", (x.misses >= C.Sure or (x.second or 0) >= C.Sure))
 			end
 			local more = Chance.after(r, i, C)
 			check("one more boost never makes it worse", more >= c[i] - 1e-9)
@@ -381,8 +388,34 @@ do
 			x.boosts = had
 		end
 	end
+	-- the pass: a second player, exactly
+	for _ = 1, 3000 do
+		local n = math.random(2, 9)
+		local one, two = {}, {}
+		for i = 1, n do
+			one[i] = { misses = math.random(0, 14), boosts = 0 }
+			two[i] = table.clone(one[i])
+		end
+		one[1].second = math.random(0, 14)
+		two[n + 1] = { misses = one[1].second, boosts = 0 }
+		local open = { Sure = 15, Cap = 1, Gain = 0.01 }
+		local a, b = Chance.all(one, open), Chance.all(two, open)
+		check("one with the pass = two players", near(a[1], b[1] + b[n + 1]) and near(a[2], b[2]))
+	end
+	local due = { { misses = 15, boosts = 0 }, { misses = 2, second = 17, boosts = 0 }, { misses = 3, boosts = 0 } }
+	local first, seat = Chance.all(due, C)
+	check("whose own seat is due goes before every second seat", first[1] == 1 and seat == "misses")
+	due[1].misses = 0
+	first, seat = Chance.all(due, C)
+	check("then the second seat", first[2] == 1 and seat == "second" and Chance.seat(due, 2, C, 0) == 2)
+	local seats, tries = 0, 200000
+	local r = { { misses = 2, second = 8, boosts = 3 }, { misses = 4, boosts = 0 } }
+	for _ = 1, tries do
+		seats += Chance.seat(r, 1, C, math.random()) == 2 and 1 or 0
+	end
+	check("the seat wins by its tickets: 9 of 12", math.abs(seats / tries - 0.75) < 0.005, seats / tries)
 	-- the draw hits as often as the lobby says
-	local mix = { { misses = 0, boosts = 0 }, { misses = 5, boosts = 0 }, { misses = 3, boosts = 6 }, { misses = 2, boosts = 1, pass = true }, { misses = 9, boosts = 0, off = true }, { misses = 1, boosts = 0 } }
+	local mix = { { misses = 0, boosts = 0 }, { misses = 5, boosts = 0 }, { misses = 3, boosts = 6 }, { misses = 2, boosts = 1, second = 7 }, { misses = 9, boosts = 0, off = true }, { misses = 1, boosts = 0 } }
 	local c = Chance.all(mix, C)
 	local hits, N = table.create(6, 0), 400000
 	for _ = 1, N do
@@ -467,7 +500,7 @@ do -- small lobbies, and boosts that didn't help
 end
 do -- the guarantee, two at once
 	fresh()
-	disk.User_1, disk.User_2, disk.User_3 = { misses = 12 }, { misses = 12 }, { misses = 3, boosts = 9 }
+	disk.User_1, disk.User_2, disk.User_3 = { misses = 15 }, { misses = 15 }, { misses = 3, boosts = 9 }
 	local S = server()
 	local a, b, c = S.join(1), S.join(2), S.join(3)
 	pass(2)
@@ -521,6 +554,63 @@ do -- leaving after being picked
 	end })
 	pass(10)
 	check("the whole server shut down: nothing is taken", saved(1).boosts == 3 and saved(1).misses == 6)
+end
+do -- the pass on a server: two seats, one reset, seen by everybody
+	fresh()
+	owned[1] = true
+	disk.User_1, disk.User_2 = { misses = 4, boosts = 2 }, { misses = 4 }
+	local S = server()
+	local a = S.join(1)
+	local b = S.join(2)
+	for i = 3, 10 do
+		S.join(i)
+	end
+	pass(8)
+	check("a new second seat starts with as many tickets", S.sees(a).second == 4)
+	check("the others see who has it", S.sees(b).all[1].id == 1 and S.sees(b).all[1].pass == true and #S.sees(b).all == 10)
+	local marks, sum = 0, 0
+	for i, one in S.sees(b).all do
+		marks += one.pass and 1 or 0
+		sum += one.chance
+		check("the highest chance first", i == 1 or S.sees(b).all[i - 1].chance >= one.chance)
+	end
+	check("only the pass is marked, and the list is 100%", marks == 1 and near(sum, 1))
+	S.round({ monster = b })
+	check("without a turn both seats grow", saved(1).misses == 5 and saved(1).second == 5, saved(1).second)
+	S.round({ monster = a, seat = 1 })
+	check("the first seat won: only that one starts again", saved(1).misses == 0 and saved(1).second == 6, saved(1).second)
+	S.round({ monster = a, seat = 2 })
+	check("the second seat won", saved(1).misses == 1 and saved(1).second == 0, saved(1).misses)
+	S.round({ monster = a, seat = 1, noHunt = true, beforeHunt = function()
+		S.leave(a)
+	end })
+	pass(10)
+	check("left after the draw: that seat starts again", saved(1).misses == 0 and saved(1).second == 1)
+	fresh() -- a pass that was only tried out
+	disk.User_1 = { misses = 4, second = 9 }
+	S = server()
+	a = S.join(1)
+	b = S.join(2)
+	S.join(3)
+	pass(8)
+	check("no pass, no second seat", S.sees(a).second == nil and not S.sees(b).all[1].pass)
+	S.round({ monster = b })
+	check("and its old tickets are gone", saved(1).misses == 5 and saved(1).second == nil)
+end
+do -- twice as many turns, with everything together: 10 people who stay, one has the pass
+	fresh()
+	owned[1] = true
+	local S = server()
+	for i = 1, 10 do
+		S.join(i)
+	end
+	pass(8)
+	local turns, all = 0, 1000
+	for _ = 1, all do
+		turns += S.round({ hunt = 31 }).UserId == 1 and 1 or 0
+	end
+	print(string.format("One of ten has the pass: %.1f%% of %d rounds, everybody else %.1f%%", turns / all * 100, all, (1 - turns / all) / 9 * 100))
+	check("twice as many turns as the others", math.abs(turns / all - 2 / 11) < 0.03, turns / all)
 end
 do -- a store that fails
 	fresh()
@@ -597,7 +687,7 @@ do -- countries, passes, private servers, free boosts
 	S.press(a, "Boost")
 	S.press(a, "Pass")
 	check("and the server opens no shop", #S.prompts == 0)
-	check("the pass counts double", near(S.sees(c).chance, 2 / 11) and S.sees(c).pass and S.sees(c).withPass == nil)
+	check("the pass is a second seat", near(S.sees(c).chance, 2 / 11) and S.sees(c).pass and S.sees(c).withPass == nil)
 	check("the pass shows what it changes", near(S.sees(d).withPass, 2 / 12), S.sees(d).withPass)
 	for _ = 1, 3 do
 		S.round({ monster = c, winner = "Survivors" })

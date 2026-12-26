@@ -86,7 +86,7 @@ Config.Cancel = 3 -- seconds until the next try, when a monster takes its abilit
 
 -- Who becomes the monster (Brady, 26 Dec 2026): tickets, and Monster Boosts that stack. Rules: Game/Chance. Tested with tools/odds_sim.luau.
 Config.Odds = {
-	Sure = 12, -- after so many full rounds without a turn they are next
+	Sure = 15, -- after so many full rounds without a turn they are next. Lower, and passes would fill every round with sure turns
 	Cap = 0.4, -- bought tickets lift nobody above this chance
 	Gain = 0.01, -- a boost that would give less than this can't be bought
 	Turn = 30, -- seconds of hunting until a turn counts as used
@@ -94,7 +94,7 @@ Config.Odds = {
 	Escapes = 3, -- rounds survived for one free boost
 	Selling = false, -- true: the two things below are for sale. Only with Brady's yes, and after both exist on the Creator Dashboard
 	Boost = 0, -- id of the developer product "Monster Boost"
-	Pass = 0, -- id of the pass "2x Monster Tickets"
+	Pass = 0, -- id of the pass "Double Monster Turns"
 	StudioPrice = { Boost = 29, Pass = 399 }, -- only for trying it out in Studio. Players see the price from the dashboard
 }
 

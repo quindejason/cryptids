@@ -7,20 +7,16 @@ local Chance = require("../scripts/ServerScriptService/Game/Chance")
 local ROUNDS = 20000
 local churn = false
 
--- kinds: how each player buys. "free", "pass", "one" (buys one after every turn), "max" (before every round, until a boost gives less than Gain),
--- "daily" (the pass, and a free boost every 5th round, as an idea for the pass)
+-- kinds: how each player buys. "free", "pass", "one" (buys one after every turn), "max" (before every round, until a boost gives less than Gain)
 local function run(kinds, C)
 	math.randomseed(7)
 	local rows, waits, turns, bought, sure, away = {}, {}, {}, 0, 0, {}
 	for i, k in kinds do
-		rows[i] = { misses = 0, boosts = 0, pass = k == "pass" or k == "daily", off = false }
+		rows[i] = { misses = 0, boosts = 0, second = k == "pass" and 0 or nil, off = false }
 		waits[i], turns[i] = {}, 0
 	end
-	for round = 1, ROUNDS do
+	for _ = 1, ROUNDS do
 		for i, k in kinds do
-			if k == "daily" and round % 5 == 0 then
-				rows[i].boosts += 1
-			end
 			if k == "one" and rows[i].boosts == 0 then
 				rows[i].boosts = 1
 				bought += 1
@@ -35,20 +31,30 @@ local function run(kinds, C)
 		sure += forced and 1 or 0
 		local who = Chance.pick(chances, math.random())
 		local used = Chance.used(rows, who, C)
+		local seat = Chance.seat(rows, who, C, math.random())
 		for i, r in rows do
-			if i == who then
+			if i == who and r.second then
+				turns[i] += 1
+				r.boosts -= used
+				if seat == 1 then
+					r.misses, r.second = 0, r.second + 1
+				else
+					r.misses, r.second = r.misses + 1, 0
+				end
+			elseif i == who then
 				turns[i] += 1
 				table.insert(waits[i], r.misses + 1)
 				r.misses = 0
 				r.boosts -= used
 			else
 				r.misses += 1
+				r.second = r.second and r.second + 1
 			end
 		end
 		for i, k in kinds do
 			if churn and k == "free" and math.random() < 0.25 then
 				table.insert(away, rows[i].misses)
-				rows[i] = { misses = 0, boosts = 0, pass = false, off = false }
+				rows[i] = { misses = 0, boosts = 0, off = false }
 				if math.random() < 0.5 then
 					rows[i].misses = table.remove(away, math.random(#away))
 				end
@@ -90,7 +96,7 @@ local function table_(title, C, sizes)
 	print("\n" .. title)
 	print("players | who buys            | a free player waits: average, half within, 95% within, longest | decided by the guarantee | a buyer is the monster, boosts per turn")
 	for _, n in sizes do
-		for _, s in { { "nobody", "free", 0 }, { "one, 1 boost a turn", "one", 1 }, { "one, pass", "pass", 1 }, { "one, pass + daily", "daily", 1 }, { "one, to the limit", "max", 1 }, { "all but one, 1 boost", "one", n - 1 }, { "all but one, limit", "max", n - 1 } } do
+		for _, s in { { "nobody", "free", 0 }, { "one, 1 boost a turn", "one", 1 }, { "one, pass", "pass", 1 }, { "three, pass", "pass", math.min(3, n - 1) }, { "half, pass", "pass", n // 2 }, { "all but one, pass", "pass", n - 1 }, { "one, to the limit", "max", 1 }, { "all but one, 1 boost", "one", n - 1 }, { "all but one, limit", "max", n - 1 } } do
 			local kinds = crowd(n, s[2], s[3])
 			local waits, turns, bought, sure = run(kinds, C)
 			local f = look(kinds, "free", waits, turns, bought, sure)

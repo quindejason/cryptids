@@ -1,5 +1,6 @@
 --[[ What the game remembers about a player, on every server. One record per player in the data store "Players", key User_<UserId>:
        misses     full rounds as a survivor since their last turn as the monster
+       second     the same for the second seat of whoever owns the pass, nil: as many as misses
        boosts     Monster Boosts they hold            escapes   rounds survived since the last free boost
        off        true: doesn't want to be the monster
        receipts   the purchases that are already in here       done      the last changes that are already in here
@@ -42,6 +43,7 @@ local function whole(data)
 	for name, normal in { misses = 0, boosts = 0, escapes = 0 } do
 		r[name] = type(r[name]) == "number" and math.max(0, r[name]) or normal
 	end
+	r.second = type(r.second) == "number" and math.max(0, r.second) or nil
 	r.off = r.off == true
 	r.receipts = r.receipts or {}
 	r.done = r.done or {}

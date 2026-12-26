@@ -1,8 +1,10 @@
 --[[ The lobby's right edge: your chance to be the monster, the Monster Boost, the pass, a switch for not wanting to be it, and
-     "Details" with the exact numbers. Every number comes from the server (Game/Odds), and it is the one the draw uses.
+     "Details" with the exact numbers. Next to it everybody's chance, with a small x2 at whoever owns the pass (Brady: people should
+     know why they get it less). The mark is only for the pass, not for boosts. Every number comes from the server (Game/Odds), and it is the one the draw uses.
      Roblox wants to see before every purchase what it changes, in numbers, and all outcomes together as 100%: that is the
      "18.2% > 25.0%" on the button and the table under Details. Don't take either away while something is for sale. ]]
 local MarketplaceService = game:GetService("MarketplaceService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local View = require(script.Parent.View)
@@ -95,6 +97,31 @@ switch.Activated:Connect(function()
 	end
 end)
 
+-- Everybody in the draw, left of the panel. Roblox's own player list is switched off (Controls).
+local LIST = 226
+local crowd = scaled(View.frame(gui, { AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(LIST, 0), AutomaticSize = Enum.AutomaticSize.Y, Visible = false }))
+local function beside() -- a gap of 12, measured in the size the panel really has
+	crowd.Position = UDim2.new(1, -20 - (WIDE + 12) * panel.UIScale.Scale, 0.43, 0)
+end
+panel.UIScale:GetPropertyChangedSignal("Scale"):Connect(beside)
+beside()
+stack(crowd, 0)
+View.shade(crowd, "Left")
+local people = {}
+for i = 1, View.Config.MaxPlayers do
+	local f = View.frame(crowd, { Size = UDim2.fromOffset(LIST, 24), LayoutOrder = i, Visible = false })
+	local mark = View.frame(f, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -72, 0.5, 0), Size = UDim2.fromOffset(28, 18) })
+	View.make("UIStroke", { Color = View.Bone, Transparency = 0.35, Thickness = 1 }, mark)
+	View.make("UICorner", { CornerRadius = UDim.new(0, 3) }, mark)
+	words(mark, 15, { Size = UDim2.fromScale(1, 1), Text = "x2", TextWrapped = false })
+	people[i] = {
+		frame = f, mark = mark,
+		name = words(f, 17, { Size = UDim2.new(1, -106, 1, 0), TextXAlignment = Right, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd }),
+		chance = words(f, 17, { Position = UDim2.new(1, -68, 0, 0), Size = UDim2.fromOffset(60, 24), TextXAlignment = Right, TextWrapped = false }),
+	}
+end
+local why = words(crowd, 15, { Size = UDim2.new(1, -8, 0, 24), LayoutOrder = 99, TextXAlignment = Right, TextTransparency = 0.25, TextWrapped = false, Text = "x2: has the Double Turns pass" })
+
 -- Details: the whole truth, for whoever wants it
 local sheet = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(560, 0), AutomaticSize = Enum.AutomaticSize.Y, BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.06, Visible = false, ZIndex = 5, Active = true }))
 View.make("UIStroke", { Color = View.Bone, Transparency = 0.45, Thickness = 1 }, sheet)
@@ -138,17 +165,31 @@ local function exact(x)
 	return string.format("%.4f%%", x * 100)
 end
 local function times(o)
-	return 1 + o.boosts + (o.pass and 1 or 0)
+	return 1 + o.boosts
 end
 
 local function draw(o)
 	big.Text = short(o.chance)
-	local tickets = 1 + o.misses
+	local first, extra = 1 + o.misses, o.second and 1 + o.second or 0
+	local tickets = first + extra
 	under.Text = o.why == "off" and "Turned off" or o.why == "sure" and (o.chance > 0.999 and "Your turn is next" or "You have waited longest") or o.why == "waits" and "Somebody waited longer"
 		or tickets .. (tickets == 1 and " ticket" or " tickets") .. (times(o) > 1 and "  x" .. times(o) or "")
 	local none = o.why and "No boost needed now" or o.chance >= C.Cap - 0.005 and "At the limit for now" or "No use right now"
 	setBoost(o.shop == true and price.Boost ~= nil, "Monster Boost", o.more and "x" .. times(o) + 1 .. "   " .. short(o.chance) .. " > " .. short(o.more) or none, price.Boost, o.more ~= nil)
-	setPass(o.shop == true and not o.pass and price.Pass ~= nil, "2x Tickets, forever", o.withPass and short(o.chance) .. " > " .. short(o.withPass) or none, price.Pass, o.withPass ~= nil)
+	setPass(o.shop == true and not o.pass and price.Pass ~= nil, "Double Turns, forever", o.withPass and short(o.chance) .. " > " .. short(o.withPass) or none, price.Pass, o.withPass ~= nil)
+	local marked = false
+	for i, line in people do
+		local one = o.all[i]
+		line.frame.Visible = one ~= nil
+		if one then
+			local p = Players:GetPlayerByUserId(one.id)
+			local me = p == View.player
+			line.name.Text, line.chance.Text, line.mark.Visible = me and "You" or p and p.DisplayName or "", short(one.chance), one.pass
+			line.name.TextTransparency, line.chance.TextTransparency = me and 0 or 0.25, me and 0 or 0.25
+			marked = marked or one.pass
+		end
+	end
+	why.Visible = marked
 	switchText.Text = o.off and "Be the monster: Off" or "Be the monster: On"
 	switchText.TextTransparency = o.off and 0.4 or 0
 	for i, r in { { "Now", o.chance }, { "With one more boost", o.more }, { "With the pass", o.withPass } } do
@@ -158,13 +199,14 @@ local function draw(o)
 		end
 	end
 	local list = {
-		"One of you is drawn. You start with 1 ticket and get 1 more for every full round without a turn. You have " .. tickets .. ".",
+		"One of you is drawn. You start with 1 ticket and get 1 more for every full round without a turn. You have " .. (o.second and first .. " and " .. extra .. "." or first .. "."),
 		"After " .. C.Sure .. " rounds without a turn you are next. If several people are, whoever waited longest goes first.",
 	}
 	if o.private then
 		table.insert(list, "In a private server only the rounds of this visit count. Boosts and the pass do nothing here, and none are used up.")
 	else
-		table.insert(list, "Each boost adds your tickets once more: x2, x3, x4. The pass adds them once, for good. That lifts nobody above " .. math.round(C.Cap * 100) .. "%, unless their free chance is higher.")
+		table.insert(list, "The pass is a second you in the draw, with tickets of its own. In a full lobby that is about twice as many turns as players without it.")
+		table.insert(list, "Each boost adds all your tickets once more: x2, x3, x4. Boosts and the pass lift nobody above " .. math.round(C.Cap * 100) .. "%, unless their free chance is higher.")
 		table.insert(list, "Boosts stay yours until you have been the monster. The ones that didn't raise your chance stay longer.")
 		table.insert(list, "Surviving " .. C.Escapes .. " rounds gives you a free boost. You have " .. (o.escapes or 0) .. " of " .. C.Escapes .. ", and " .. o.boosts .. (o.boosts == 1 and " boost." or " boosts."))
 	end
@@ -205,6 +247,7 @@ function Odds.step()
 	local on = now ~= nil and (phase == "Waiting" or phase == "Countdown")
 	open = open and on
 	panel.Visible = on and not open
+	crowd.Visible = panel.Visible
 	sheet.Visible = open
 end
 

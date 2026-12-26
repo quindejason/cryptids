@@ -1,13 +1,16 @@
 --[[ Who becomes the monster (Brady, 26 Dec 2026). Everybody has tickets: one, and one more for every full round without a turn. A
-     Monster Boost adds the same number of tickets once more, and they stack. Rules and arithmetic: Chance. Numbers: Config.Odds.
+     Monster Boost adds the same number of tickets once more, and they stack. The pass is a second seat in the draw, with tickets of
+     its own: twice as many turns. Rules and arithmetic: Chance. Numbers: Config.Odds.
        Odds.start(seated)     Round, once. seated() = the players the next draw is between, or nil when a developer decides
        Odds.draw(players)     Round, at the pick: the one who was drawn. The same sum the lobby shows
        Odds.loose()           Round, when the monster is let out
        Odds.over(winner)      Round, when the results come up
      When a turn is used up: only after the monster has really hunted for Config.Odds.Turn seconds, or has caught somebody before
      that. Until then nothing has been taken from anybody, so there is nothing to give back when a round is called off, a server
-     dies or everybody leaves. Then its misses go to 0, and only the boosts that really helped it are gone: whoever would have had
-     the same chance without some of them keeps those.
+     dies or everybody leaves. Then the misses of the seat that won go to 0, and only the boosts that really helped it are gone:
+     whoever would have had the same chance without some of them keeps those.
+     Everybody sees everybody's chance, and who has the pass (Brady: "so id someone gets it less they know its cuz someone else has
+     the pass").
      Whoever is drawn and leaves before that keeps their boosts, they are paid for, but their misses go to 0. Otherwise people
      would leave until they get the monster they like.
      A private server draws from the misses of that visit. It saves nothing, uses no boosts and sells none, so nobody can collect
@@ -32,7 +35,7 @@ local studio = RunService:IsStudio()
 local private = game.PrivateServerId ~= ""
 local visit = {} -- private servers: userId -> misses
 local seated
-local turn -- the draw of this round: { id, monster, used, loose, counted }
+local turn -- the draw of this round: { id, monster, seat, twice, used, loose, counted }
 local walked = {} -- player -> { at, far }: did they play, or only stand there
 local told, asked = {}, {}
 local tryPass = {} -- Studio without a real pass: who pressed the button
@@ -44,35 +47,49 @@ local function hasPass(player)
 	return tryPass[player] == true or Shop.owns(player, C.Pass)
 end
 
+-- The misses of the second seat. A new one starts with as many tickets as the first.
+local function second(record)
+	return record and (record.second or record.misses) or 0
+end
+
 local function rowsOf(players)
 	local rows = {}
 	for i, p in players do
 		local r = Save.get(p)
 		if private then
-			rows[i] = { misses = visit[p.UserId] or 0, boosts = 0, pass = false, off = r ~= nil and r.off }
+			rows[i] = { misses = visit[p.UserId] or 0, boosts = 0, off = r ~= nil and r.off }
 		else
-			rows[i] = { misses = r and r.misses or 0, boosts = r and r.boosts or 0, pass = hasPass(p), off = r ~= nil and r.off }
+			rows[i] = { misses = r and r.misses or 0, boosts = r and r.boosts or 0, second = hasPass(p) and second(r) or nil, off = r ~= nil and r.off }
 		end
 	end
 	return rows
 end
 
-local function missed(userId, id)
+local function missed(userId, id, twice)
 	if private then
 		visit[userId] = (visit[userId] or 0) + 1
 	else
 		Save.change(userId, id .. ":missed", function(r)
+			r.second = twice and second(r) + 1 or nil
 			r.misses += 1
 		end)
 	end
 end
 
-local function hadTurn(userId, id, used)
+-- Only the seat that won starts again. For the other one it was a round without a turn.
+local function hadTurn(t, used)
+	local userId = t.monster.UserId
 	if private then
 		visit[userId] = 0
 	else
-		Save.change(userId, id .. ":turn", function(r)
-			r.misses = 0
+		Save.change(userId, t.id .. ":turn", function(r)
+			if t.twice and t.seat == 2 then
+				r.misses += 1
+				r.second = 0
+			else
+				r.second = t.twice and second(r) + 1 or nil
+				r.misses = 0
+			end
 			r.boosts = math.max(0, r.boosts - used)
 		end)
 	end
@@ -81,7 +98,10 @@ end
 function Odds.draw(players)
 	local rows = rowsOf(players)
 	local i = Chance.pick((Chance.all(rows, C)), rng:NextNumber())
-	turn = { id = HttpService:GenerateGUID(false), monster = players[i], used = Chance.used(rows, i, C), loose = false, counted = false }
+	turn = {
+		id = HttpService:GenerateGUID(false), monster = players[i], seat = Chance.seat(rows, i, C, rng:NextNumber()), twice = rows[i].second ~= nil,
+		used = Chance.used(rows, i, C), loose = false, counted = false,
+	}
 	table.clear(walked)
 	return players[i]
 end
@@ -89,7 +109,7 @@ end
 local function count(t)
 	if not t.counted then
 		t.counted = true
-		hadTurn(t.monster.UserId, t.id, t.used)
+		hadTurn(t, t.used)
 	end
 end
 
@@ -122,7 +142,7 @@ function Odds.over(winner)
 	for _, a in Actors.list do
 		local p = a.player
 		if a.role == "Survivor" and p and p.Parent and walked[p] and walked[p].far >= C.Walk then
-			missed(p.UserId, t.id)
+			missed(p.UserId, t.id, hasPass(p))
 			if winner == "Survivors" and a.alive and not a.char:GetAttribute("LeftBehind") and not private then
 				Save.change(p.UserId, t.id .. ":escaped", function(r)
 					r.escapes += 1
@@ -143,7 +163,7 @@ local function left(player)
 		task.delay(4, function()
 			if not t.counted and not Save.closing and #Players:GetPlayers() > 0 then
 				t.counted = true
-				hadTurn(player.UserId, t.id, 0)
+				hadTurn(t, 0)
 			end
 		end)
 	end
@@ -162,10 +182,10 @@ local function walk()
 end
 
 -- What a player's lobby shows. nil: nothing to show.
-local function sight(players, rows, chances, sure, i)
+local function sight(players, rows, chances, sure, i, all)
 	local p, r = players[i], rows[i]
 	local record = Save.get(p)
-	local out = { chance = chances[i], boosts = r.boosts, pass = r.pass, off = r.off, misses = r.misses, private = private, people = #players, known = record ~= nil }
+	local out = { chance = chances[i], boosts = r.boosts, pass = r.second ~= nil, off = r.off, misses = r.misses, second = r.second, private = private, people = #players, all = all }
 	if record and not private then
 		out.escapes = record.escapes
 	end
@@ -176,10 +196,10 @@ local function sight(players, rows, chances, sure, i)
 		if (C.Boost > 0 or studio) and more - chances[i] >= C.Gain then
 			out.more = more
 		end
-		if (C.Pass > 0 or studio) and not r.pass then
-			r.pass = true
+		if (C.Pass > 0 or studio) and not r.second then
+			r.second = second(record)
 			local with = Chance.all(rows, C)[i]
-			r.pass = false
+			r.second = nil
 			if with - chances[i] >= C.Gain then
 				out.withPass = with
 			end
@@ -196,9 +216,22 @@ local function show()
 	if #players >= Config.MinPlayers then
 		chances, sure = Chance.all(rows, C)
 	end
+	-- For the list of everybody: the highest chance first. "pass" is only the pass, never a boost.
+	local all = {}
+	for i, p in players do
+		if chances[i] then
+			all[i] = { id = p.UserId, chance = chances[i], pass = rows[i].second ~= nil, at = i }
+		end
+	end
+	table.sort(all, function(a, b)
+		if a.chance ~= b.chance then
+			return a.chance > b.chance
+		end
+		return a.at < b.at
+	end)
 	local seen = {}
 	for i, p in players do
-		seen[p] = chances[i] and sight(players, rows, chances, sure, i) or nil
+		seen[p] = chances[i] and sight(players, rows, chances, sure, i, all) or nil
 	end
 	for _, p in Players:GetPlayers() do
 		local text = seen[p] and HttpService:JSONEncode(seen[p]) or ""
