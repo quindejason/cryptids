@@ -75,6 +75,7 @@ function Spots.find(kit, count, o)
 	end
 
 	local good = {}
+	local from = kit.points.SurvivorSpawns:GetChildren()[1].Position -- now: a round can be over before this is
 	for i = 1, TRIES do
 		local p = ground(at + Vector3.new(rng:NextNumber(-1, 1) * (half.X - 16), 0, rng:NextNumber(-1, 1) * (half.Z - 16)))
 		local cf = p and (o.wall and back(p) or not o.wall and CFrame.new(p) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0))
@@ -87,10 +88,12 @@ function Spots.find(kit, count, o)
 		end
 		if i % 70 == 0 then
 			task.wait()
+			if not kit.map.Parent then
+				return {}
+			end
 		end
 	end
 
-	local from = kit.points.SurvivorSpawns:GetChildren()[1].Position
 	local function reachable(p)
 		local way = PathfindingService:CreatePath({ AgentRadius = 1.8, AgentHeight = 5, AgentCanJump = true })
 		return pcall(way.ComputeAsync, way, from, p + Vector3.new(0, 1, 0)) and way.Status == Enum.PathStatus.Success

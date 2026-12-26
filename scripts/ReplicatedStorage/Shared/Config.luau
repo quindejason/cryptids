@@ -71,7 +71,7 @@ Config.Hurt = {
 
 -- A second chance (Game/Second). On: 1, or 0 for the old rule, the second hit is the end. Seconds: how long the others have to find them. Hold: seconds to help
 -- somebody up. Far: at least so far from the monster. Near: while he is this close the clock waits. Safe: seconds nothing can hit them after that
-Config.Second = { On = 1, Seconds = 60, Hold = 3, Far = 130, Near = 35, Safe = 3 }
+Config.Second = { On = 0, Seconds = 60, Hold = 3, Far = 130, Near = 35, Safe = 3 }
 
 Config.Stun = {
 	Range = 26,

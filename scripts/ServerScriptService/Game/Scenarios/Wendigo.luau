@@ -147,7 +147,23 @@ return function(kit)
 			place.Dug:Destroy()
 		end
 	end
-	State:SetAttribute("Lost", table.concat(names, ",", 1, #lost))
+	local function missing() -- whose voices the Wendigo can borrow: only of those who are still out there (Brady, 26 Dec 2026)
+		local out = {}
+		for _, p in lost do
+			if p.state ~= "home" then
+				table.insert(out, p)
+			end
+		end
+		return #out > 0 and out or lost
+	end
+	local function tellMissing()
+		local out = {}
+		for _, p in missing() do
+			table.insert(out, p.name)
+		end
+		State:SetAttribute("Lost", table.concat(out, ","))
+	end
+	tellMissing()
 
 	local function tell()
 		State:SetAttribute("Missing", #home > 0 and "On the train: " .. table.concat(home, ", ") or "Call out and listen for an answer")
@@ -334,6 +350,7 @@ return function(kit)
 			return
 		end
 		p.state = "home"
+		tellMissing()
 		table.insert(home, p.name)
 		sitDown(p)
 		speak(p, "Thanks", 60)
@@ -441,7 +458,7 @@ return function(kit)
 		local who, line, spot
 		if type(value) == "table" and type(value.who) == "string" and type(value.line) == "string" and typeof(value.at) == "Vector3" and value.at == value.at then
 			local ours = table.find(said, value.who .. ":" .. value.line)
-			for _, p in lost do
+			for _, p in missing() do
 				if p.name == value.who and value.line ~= "Thanks" then
 					for _, l in Voices.LostLines do
 						ours = ours or l[1] == value.line
@@ -453,7 +470,8 @@ return function(kit)
 			end
 		end
 		if not who then -- a bot, or somebody who only pressed the key
-			local p = lost[kit.rng:NextInteger(1, #lost)]
+			local list = missing()
+			local p = list[kit.rng:NextInteger(1, #list)]
 			who, line = p.name, other(Voices.Copied)
 			spot = c.root.Position + c.root.CFrame.LookVector * kit.rng:NextNumber(40, 90)
 		end
