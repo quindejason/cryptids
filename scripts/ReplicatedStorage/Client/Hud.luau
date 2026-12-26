@@ -500,6 +500,19 @@ function Hud.step(dt)
 	local free = survivor and not caught and not char:GetAttribute("Seat") and not char:GetAttribute("Aboard") -- in the truck, or on the train
 	local calm = free and not (View.touch() and char:GetAttribute("ChainLeft")) -- on a phone only the flare and the big button are left then
 	setTool("Call", calm and require(script.Parent.Calls).on(), "Call", { ready = true })
+	local face = monster and View.face() -- the Skinwalker as somebody else
+	if face then
+		local kept = math.ceil(math.max(0, (char:GetAttribute("MaskUntil") or 0) - workspace:GetServerTimeNow()))
+		setTool("Call", Config.Cryptids.Double.Ability.Calls and not char:GetAttribute("Said"), "Say it again", { ready = true })
+		setTool("Drop", false, "", { ready = true })
+		setTool("Crouch", true, char:GetAttribute("Crouch") and "Stand up" or "Crouch", { ready = true, on = char:GetAttribute("Crouch") == true })
+		setTool("Sprint", true, "Run", { ready = (char:GetAttribute("Stamina") or 1) > 0.05, on = char:GetAttribute("Sprinting") })
+		setTool("Flashlight", true, "Light", { ready = true, on = face:GetAttribute("LightOn") == true })
+		setTool("Stun", false, "", { ready = true })
+		setTool("Attack", false, "", { ready = true })
+		setTool("Ability", true, "Turn back " .. kept, { ready = true, icon = "Attack" })
+		setTool("Next", false, "", { ready = true })
+	else
 	setTool("Drop", calm and char:GetAttribute("Carrying") ~= nil, "Drop", { ready = true })
 	setTool("Crouch", calm and not char:GetAttribute("Hiding"), char and char:GetAttribute("Crouch") and "Stand up" or "Crouch", { ready = true, on = survivor and char:GetAttribute("Crouch") == true })
 	setTool("Sprint", calm and not char:GetAttribute("Hiding"), "Run", { ready = survivor and (char:GetAttribute("Stamina") or 1) > 0.05, on = survivor and char:GetAttribute("Sprinting") })
@@ -510,8 +523,9 @@ function Hud.step(dt)
 	local attack, ability = hunting and cooldown(char, "AttackReadyAt") or 0, hunting and cooldown(char, "AbilityReadyAt") or 0
 	setTool("Attack", hunting, "Attack", { ready = attack == 0, wait = attack })
 	local counts = hunting and char:GetAttribute("Casting") == true -- the same key takes it back (Game/Combat)
-	setTool("Ability", hunting, counts and "Cancel" or info and info.Ability.Name or "", { ready = counts or ability == 0, wait = ability, icon = info and State:GetAttribute("Cryptid") })
+	setTool("Ability", hunting, counts and "Cancel" or info and info.Ability.Name or "", { ready = counts or ability == 0, wait = ability, icon = info and (Art.Cells[State:GetAttribute("Cryptid")] and State:GetAttribute("Cryptid") or "Person") })
 	setTool("Next", watching, "", { ready = true })
+	end
 	watch.Visible = watching
 	if watching then
 		watchName.Text = Eyes.watching:GetAttribute("Role") == "Cryptid" and (info and (info.Called or "The " .. info.Name) or "The cryptid") or Eyes.watching:GetAttribute("DisplayName")

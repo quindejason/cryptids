@@ -28,6 +28,7 @@ local Art = {
 		ElSilbon = "rbxassetid://131700981358576", -- look for him
 		Wendigo = "rbxassetid://104011936603157", -- and for it
 		Krampus = "rbxassetid://102777328631209", -- one of them has feet
+		Double = "rbxassetid://139432272326538", -- look at the lamps
 		LochNess = "rbxassetid://71520395846691", -- the last thing his flash saw
 	},
 }
@@ -52,6 +53,7 @@ Art.Sheet = {} -- name -> which picture, where it isn't Art.Icons
 for i, name in { "HandBell", "Whip", "HotFat", "Juniper", "Camera", "Crouch", "ElSilbon", "Wendigo", "Krampus", "StormLamp", "Salt", "Bucket" } do
 	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128, Art.Second
 end
+Art.Cells.Double = Art.Cells.Person -- until it has an icon of its own
 Art.Cells.LochNess = Art.Cells.Drop -- until its dive has an icon of its own
 
 return Art

@@ -9,10 +9,12 @@ import forge
 from forge import dye
 from carpentry import *
 from carpentry import write_notes
+import wood
 from rides import panel, FAIR, RED, CREAM, GREEN, BLUE, GOLD, BLACK, SILVER, TWINE
 
 PROPS = {}
 SHEET, STONE, STRAW, HUSK = dye("Cloth", (196, 192, 180), 0), dye("Rock", (128, 126, 118), 0), dye("Dead", (150, 122, 78), .20), dye("Dead", (124, 104, 70), .22)
+EARTH, WOOD2 = dye("Mud", (112, 88, 68), .10), dye("Rough", (112, 98, 84), .14)
 SACK, SHIRT, CHINA, FOOD, CRUST = dye("Cloth", (150, 128, 94), .10), dye("Cloth", (74, 60, 52), .14), dye("Paint", (178, 176, 166), .05), dye("Paint", (110, 66, 40), .2), dye("Paint", (148, 98, 52), .16)
 
 
@@ -240,9 +242,52 @@ def Supper():
     return h.shapes()
 
 
+@prop
+def OpenGrave():
+    """A grave dug open from inside: 4 x 8 across the hole, earth thrown out on both sides, the lid of the coffin in three pieces, a helmet on the cross at the back end.
+    The front end has slid in, so whoever falls into it walks out again. The ground under it has to be dug away (the map does that)."""
+    h = House("OpenGrave", 471, scale=5)
+    s, r = h.s, h.r
+    def deep(x, y):                                        # the earth: how high it lies
+        far = max(abs(x) - 1.75, abs(y) - 3.7)
+        n = .30 * math.sin(x * 2.1 + y * 1.3) + .22 * math.sin(y * 2.9 - x * 1.7) + .12 * math.sin(x * 5.3 + y * 4.1)
+        slid = 1 - forge.ease(-4.4, 1.2, y)
+        pit = -3.5 + 3.4 * slid + n * .4
+        side = .55 if x > 0 else 1.0                       # more of it lies on the left
+        ring = max(0, 1 - abs(far - 1.3) / 2.1) ** 1.2 * 1.35 * side * (1 - .75 * slid) + n * .22 * min(1, max(0, far)) - .06 - .5 * max(0, far - 2.4)
+        k = float(np.clip((far + .22) / .42, 0, 1))
+        return pit * (1 - k) + ring * k
+    xs = np.unique(np.concatenate([np.linspace(-5.4, -2.2, 7), np.linspace(-2.1, -1.4, 5), np.linspace(-1.1, 1.1, 5), np.linspace(1.4, 2.1, 5), np.linspace(2.2, 5.4, 7)]))
+    ys = np.unique(np.concatenate([np.linspace(-7.4, -4.2, 6), np.linspace(-4.0, -3.4, 4), np.linspace(-2.9, 2.9, 11), np.linspace(3.4, 4.1, 5), np.linspace(4.3, 7.2, 6)]))
+    s.sheet([[(x, y, deep(x, y)) for x in xs] for y in ys[::-1]], (0, EARTH[0] + .05, 2, EARTH[1] - .05))
+    for i in range(26):                                    # clods
+        x, y = r.uniform(-4.4, 4.2), r.uniform(-4.6, 5.2)
+        if abs(x) > 2.2 or y > 4.2:
+            q = r.uniform(.25, .7)
+            wood.rock(s, (q * 1.3, q, q * .8), 700 + i, (x, y, deep(x, y) + q * .12), EARTH, cuts=7, n=6, k=8)
+    box = dye("Rough", (112, 84, 58), .16)
+    s.box((2.5, 5.6, .12), (0, .9, -3.05), box, X(-6))
+    for e in (-1, 1):
+        s.box((.12, 5.6, 1.1), (e * 1.25, .9, -2.6), box, X(-6))
+    for x, y, z, m, l in ((-.75, 1.9, -1.35, X(58) @ Y(12), 3.0), (.2, 2.5, -1.2, X(66) @ Y(-9), 2.6), (2.9, -.6, .75, Z(24) @ Y(14), 3.1), (-3.3, 1.2, 1.25, Z(-38) @ X(12), 2.2)):
+        s.box((.82, l, .13), (x, y, z), box, m)            # two still stand in the hole, two lie outside
+    t = Y(9) @ X(-5)
+    s.box((.4, .3, 6.4), (.3, 4.9, 2.2), WOOD2, t)
+    s.box((2.6, .26, .4), tuple(V(.3, 4.8, 2.2) + t @ V(0, 0, 1.7)), WOOD2, t @ Y(6))
+    top = V(.3, 4.9, 2.2) + t @ V(0, 0, 3.05)
+    s.tube([tuple(top + V(0, 0, z)) for z in (0, .05, .08, .5, .72, .75)], [.8, .85, .55, .5, .25, .02], RUST, 13, axis=(0, 0, 1))
+    h.solid((.3, 4.9, 2.4), (.7, .5, 5))
+    h.solid((0, -1.6, -1.95), (3.8, 6.7, .3), X(-31))       # the slope to walk out on, the bottom, and what lies round the hole
+    h.solid((0, 2.6, -3.6), (3.8, 3.0, .3))
+    for e in (-1, 1):
+        h.solid((e * 3.2, -.3, -.6), (2.7, 9.6, 2.2))
+    h.solid((0, 5.1, -.6), (9.1, 2.6, 2.2)); h.solid((0, -5.6, -.6), (9.1, 2.6, 1.2))
+    return h.shapes()
+
+
 for _n in PROPS:
     forge.SHADE[_n] = dict(moss=.25 if _n.startswith("Head") else .05, dirt=.5, reach=5.0)
-for _n in ("Sheeted", "Supper"):
+for _n in ("Sheeted", "Supper", "OpenGrave"):
     forge.SHADE[_n] = dict(moss=0, dirt=.05, reach=.12)
 VIEWS = {}
 

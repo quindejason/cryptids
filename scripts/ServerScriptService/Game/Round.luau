@@ -488,7 +488,7 @@ function Actions.Sprint(a, held)
 	end
 end
 function Actions.Crouch(a)
-	if a.role == "Survivor" and not a.char:GetAttribute("Seat") and not a.beingKilled and not a.hidden then
+	if (a.role == "Survivor" or a.mask) and not a.char:GetAttribute("Seat") and not a.beingKilled and not a.hidden then
 		a.wantLow = not a.crouch
 		if a.wantLow then
 			a.sprintHeld = false
@@ -499,6 +499,8 @@ end
 function Actions.Light(a)
 	if a.role == "Survivor" then
 		a.char:SetAttribute("LightOn", not a.char:GetAttribute("LightOn"))
+	elseif a.mask then
+		a.mask:SetAttribute("LightOn", not a.mask:GetAttribute("LightOn"))
 	end
 end
 function Actions.Hide(a) -- out of the hiding place (Game/Hides)
@@ -560,6 +562,10 @@ function Actions.Struck(a, at, seen)
 	end
 end
 function Actions.Call(a, line)
+	if a.mask then
+		require(Game.Disguise).say(a)
+		return
+	end
 	Calls.call(a, line)
 end
 function Actions.Voice(a)
@@ -597,8 +603,8 @@ function Round.start()
 	end)
 	Remotes.Aim.OnServerEvent:Connect(function(player, pitch)
 		local a = Actors.byPlayer(player)
-		if a and a.role == "Survivor" and type(pitch) == "number" and pitch == pitch then
-			a.char:SetAttribute("Pitch", math.clamp(math.round(pitch * 20) / 20, -1.4, 1.4))
+		if a and (a.role == "Survivor" or a.mask) and type(pitch) == "number" and pitch == pitch then
+			(a.mask or a.char):SetAttribute("Pitch", math.clamp(math.round(pitch * 20) / 20, -1.4, 1.4))
 		end
 	end)
 	Dev.start(Round)

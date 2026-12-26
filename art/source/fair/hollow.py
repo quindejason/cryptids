@@ -1,7 +1,7 @@
 # hollow.py : the houses of Sallow Fork, Kentucky, October 1962. A coal hollow at homecoming; everybody has just left the table.
 #   blender -b -P fair/hollow.py -- OUT look [names]   pictures        blender -b -P fair/hollow.py -- OUT   HollowHouses.glb, pieces and notes
-# IT can get into: Church, SupperShed, StockBarn, Tipple, Homestead (the open hall), MinerHouseTorn. Only people: Store, School, Mill, MinerHouse.
-# Every "mirror" mark is a covered mirror on a wall that somebody can take down.
+# IT can get into every house until somebody paints the front door blue (fair/paint.py). All of them start with plain doors.
+# Every "mirror" mark is a covered mirror on a wall: only to look at.
 # x = right, y = back, z = up, front = -y. z = 0 is the ground in front of the door.
 import sys, os, math
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -16,8 +16,6 @@ from houses import gable, walls, corners, ties, pipe, hole, door, win, vault, lo
 PROPS = {}
 WHITE = (244, 240, 226)                         # whitewash that coal dust has got into
 CLOTH, COAL = dye("Cloth", (186, 180, 164), .08), dye("Rock", (30, 30, 32), .10)
-BLUE = dye("Rough", (96, 156, 170), .14)              # the old custom of blue paint round a door: nothing that is not a person comes past it
-SAFE = ("Store", "School", "Mill", "MinerHouse")
 
 
 def prop(f):
@@ -25,19 +23,6 @@ def prop(f):
     return f
 
 
-_opening = House.opening
-
-
-def opening(self, h, *a):
-    """Houses IT can't get into show it from far away: their doors and the windows you can climb through have a blue frame."""
-    was = self.w.trim
-    if self.name in SAFE and h["kind"] in ("door", "vault"):
-        self.w.trim = BLUE
-    _opening(self, h, *a)
-    self.w.trim = was
-
-
-House.opening = opening
 
 def mirror(h, at, yaw, tag="wall"):
     """A mirror under its sheet: the wall is behind it. yaw 0 looks along -y."""

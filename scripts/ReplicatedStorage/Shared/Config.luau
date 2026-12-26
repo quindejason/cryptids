@@ -119,6 +119,10 @@ Config.Charms = {
 		Name = "Storm lamp", Short = "Lamp", Model = "CharmLamp", Icon = "StormLamp", Range = 30, Wide = 0.55, Throw = true, Radius = 20, Seconds = 9, Pace = 0.45, Draws = 38,
 		Tip = "Throw it away from you. He has to go to the light", Works = "He can't leave the light alone. Run!", Hit = "The light! You can't look away",
 	},
+	Double = { -- salt over the doorsill keeps out what isn't a neighbour: an old belief of these mountains. It does nothing to a friend, so it is also a test
+		Name = "Bag of salt", Short = "Salt", Model = "CharmSalt", Icon = "Salt", Range = 26, Wide = 0.55, Throw = true, Radius = 9, Seconds = 9, Pace = 0.4,
+		Tip = "Throw it in its way, or at a friend you don't trust", Works = "It can't stand the salt. Run!", Hit = "Salt! It burns. Go around it",
+	},
 }
 
 -- The last survivor (Game/Last): Seconds until first light, Small more for everybody the group was short of five. Heart: he hears it so often. Burst: how long they
@@ -337,6 +341,34 @@ Config.Cryptids.Krampus = {
 	Lose = "In the morning the boots stood empty in the snow. Nobody came to fetch them.",
 	Film = 59.2,
 	Sweets = false, -- the bowls that make somebody faster and show them to him: one feature more than the others have (method/monster-styles.md, the budget)
+}
+
+-- The Skinwalker (in code: Double). All numbers are our first guess from plan/our-four/5-the-double.md. Not in Config.Ready: only the F2 menu starts it.
+Config.Cryptids.Double = {
+	Name = "Skinwalker",
+	Place = "Sallow Fork, Kentucky",
+	Year = 1962,
+	Speed = 17,
+	Winded = { After = 11, Speed = 12, Seconds = 4, Kill = 6 }, -- like Bigfoot's
+	Scale = 1,
+	Reach = 10,
+	Wide = 1.9,
+	Camera = { Back = 13, Up = 1.4 },
+	Each = 1.2, -- doors
+	Late = 45, -- seconds until the others are told that somebody is missing
+	-- Windup: folding. Long, Few: seconds as somebody else, and with three people or fewer. Back: turning back, and Rest: seconds after that until it
+	-- can strike. Crawl: studs a second while it turns. See, Learn: from how near and how long it has to look at somebody. Copy: when in the kill it
+	-- becomes them, Free: seconds it stays them afterwards
+	-- Calls: may it say the last call of whoever it copies, once for every disguise? Off since 26 Dec 2026: the Wendigo is only heard, this one is only
+	-- seen (plan/DEAD-BY-DAYLIGHT.md). true brings it back, with its button. Then "never answers" in Case isn't true any more
+	Ability = { Name = "Borrowed face", Cooldown = 28, Windup = 1.6, Long = 40, Few = 30, Back = 1.2, Rest = 0.5, Crawl = 4, See = 45, Learn = 2.5, Copy = 1.85, Free = 20, Calls = false,
+		Tip = "Look at somebody until you know their face. Then fold together and stand up as them. As them you can't hit anybody. Press again to turn back" },
+	Sense = "You are a mirror image: your lamp is in the wrong hand. And you can't cross a blue door, in no shape.",
+	Case = "It can look like any of you, but it never answers. Its lamp is in the left hand, and it can't follow you through a blue door.",
+	Note = "Skinwalkers belong to Navajo stories that are not ours to tell. This one comes from an internet legend about the Appalachians, and we made it up.",
+	Win = "The doors were blue and its nests were ash. It had nowhere left to go, and the roads led out again.",
+	Lose = "In the morning everybody was home again. Only the doors were never painted.",
+	Film = 66.7,
 }
 
 -- The Loch Ness Monster. Its numbers are a first guess from plan/our-four, quindejason's to set: 14 on land, 24 in the water (Combat's

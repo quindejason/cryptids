@@ -190,6 +190,11 @@ function Sounds.voice(name, where, o)
 		wire(p, air)
 	end
 	start(p, take, math.random(97, 103) / 100, nil, holder == where and e or holder)
+	if o.flat and take[5] then -- the Skinwalker says it again: the same recording, but the end sinks
+		task.delay(take[5] * 0.5, function()
+			TweenService:Create(p, TweenInfo.new(take[5] * 0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { PlaybackSpeed = 0.8 }):Play()
+		end)
+	end
 	return p
 end
 
