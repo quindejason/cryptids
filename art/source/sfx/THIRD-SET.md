@@ -70,4 +70,4 @@ Lines are in `Shared/Audio.luau`, not in the Studio place yet. **Brady has not h
 
 - **The first nest scream was thrown away:** the program put it as close to the Wendigo as to the Skinwalker. The new one sits closest to the Skinwalker (0.69 and 0.72 against 0.60 and 0.56 for the Wendigo). They are still the two most alike, so listen for that pair.
 - **`DoorSafe`:** the recorded strums sounded gloomy, so the chord is made by a program (G major, five plucked strings).
-- **Cost:** 8 prompts.
+- **Cost:** 8 prompts. 6,376 credits are left after them (26 Dec), and 5,000 stay for the narrator.
