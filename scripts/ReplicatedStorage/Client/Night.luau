@@ -98,6 +98,27 @@ local function torch(char)
 	return torches[char]
 end
 
+-- A SpotLight is weak right in front of itself: at 16 studs the torch showed Bigfoot well, at 9 he was a black wall, and nobody could see his arms go up.
+-- So a small light goes ahead of the lens when a monster stands in the beam, the brighter the closer it is.
+local glow = View.make("Part", { Name = "TorchGlow", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = Vector3.one * 0.1 }, nil)
+local glowLight = View.make("PointLight", { Range = 16, Brightness = 0, Color = rgb(255, 236, 204), Shadows = false }, glow)
+local GLOW = 1.3
+local function shine(eye, on, strong, dt)
+	local want = 0
+	for _, m in on and View.actors("Cryptid") or {} do
+		local to = m.PrimaryPart and m.PrimaryPart.Position - eye.Position
+		if to and to.Magnitude < 20 and to.Unit:Dot(eye.LookVector) > 0.7 then
+			want = math.clamp((20 - to.Magnitude) / 8, 0, 1)
+			glow.CFrame = eye * CFrame.new(-1.6, 0.6, -math.min(3.4, to.Magnitude * 0.3)) -- away from the lamp in your own hand, or that turns pale
+		end
+	end
+	glowLight.Brightness = View.ease(glowLight.Brightness, want * GLOW * strong, 10, dt)
+	local parent = glowLight.Brightness > 0.01 and workspace or nil
+	if glow.Parent ~= parent then
+		glow.Parent = parent
+	end
+end
+
 -- The flashlight in your own hand: pieces placed behind the lens, along +Z.
 local held = Instance.new("Model")
 held.Name = "HandTorch"
@@ -272,6 +293,12 @@ function Night.step(dt)
 	now.dawn = View.ease(now.dawn, State:GetAttribute("Dawn") and 1 or 0, 0.25, dt)
 	Lighting.ClockTime = look.clock + (6.4 - look.clock) * now.dawn
 	Lighting.Brightness = look.moon + 1.6 * now.dawn
+	if now.dawn > 0.004 then -- first light: grey-blue from everywhere, a little rose in the air. wear() puts the night back
+		Lighting.Ambient = look.ambient:Lerp(rgb(74, 78, 92), now.dawn)
+		Lighting.OutdoorAmbient = look.outdoor:Lerp(rgb(126, 128, 142), now.dawn)
+		air.Color = look.fog:Lerp(rgb(158, 146, 150), 0.75 * now.dawn)
+		air.Decay = (look.decay or look.fog:Lerp(rgb(0, 0, 0), 0.6)):Lerp(rgb(148, 112, 98), 0.75 * now.dawn)
+	end
 	local thick = look.density - (monster and 0.09 or 0)
 	if look.storm then
 		gust = shot and Film.gust or Storm.gust()
@@ -280,7 +307,7 @@ function Night.step(dt)
 	now.density = View.ease(now.density, (whiteout and (monster and 0.6 or 0.86)) or thick, 2.2, dt)
 	air.Density = now.density
 	now.exposure = View.ease(now.exposure, look.exposure + (monster and (look.eyes or 0.6) or 0), 4, dt)
-	Lighting.ExposureCompensation = now.exposure + (shot and 1.5 * (Film.flash or 0) or 0)
+	Lighting.ExposureCompensation = now.exposure + 0.7 * now.dawn + (shot and 1.5 * (Film.flash or 0) or 0)
 
 	snow.Enabled, mist.Enabled = (look.snow or 0) > 0, (look.mist or 0) > 0
 	snow.Rate = whiteout and 1100 or (look.still and 110 or 330) * (look.snow or 0)
@@ -316,6 +343,7 @@ function Night.step(dt)
 	local mine = View.face() or View.char()
 	local holding = nil -- nil: not in first person; true or false: light on or off
 	local firstPerson = View.playing() and (role == "Survivor" or View.face() ~= nil)
+	local glowing = false
 	for _, char in View.people() do
 		local side = char:GetAttribute("Mask") and -1 or 1 -- the Skinwalker holds it in the left
 		local head = char:FindFirstChild("Head")
@@ -343,7 +371,7 @@ function Night.step(dt)
 			local reach = math.clamp((wall and wall.Distance or 3.2) - 0.7, 0, 1.75)
 			t.reach = View.ease(t.reach or reach, reach, 14, dt)
 			goal = eye * CFrame.new(0.82 * side, -0.66, -t.reach) * CFrame.Angles(0.02, 0.03 * side, 0)
-			holding = on
+			holding = not View.working and on or nil
 		else
 			local flat = char.PrimaryPart.CFrame.Rotation
 			local hand = side < 0 and char:FindFirstChild("LeftHand") or char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm")
@@ -380,11 +408,18 @@ function Night.step(dt)
 			end
 			t.roof = View.ease(t.roof or 0, t.under or 0, 3, dt)
 			strong *= 1 + ((look.inside or 2) - 1) * t.roof
+			t.near = View.ease(t.near or 1, View.working and 0.3 or 1, 6, dt) -- so close to it (Client/Work) the full beam burns everything white
+			strong *= t.near
+			shine(camera.CFrame, on, look.torch or 1, dt)
+			glowing = true
 		end
 		t.beam.Brightness, t.spill.Brightness = 5 * strong, 0.8 * strong
 		t.beam.Shadows = (goal.Position - camera.CFrame.Position).Magnitude < 8 -- only your own: every other shadowed beam is expensive
 	end
-	local parent = holding ~= nil and mine:GetAttribute("Carrying") ~= "Mirror" and not mine:GetAttribute("BeingKilled") and not mine:GetAttribute("Seat") and not mine:GetAttribute("Aboard") and not (mine:GetAttribute("Hiding") and not mine:GetAttribute("LightOn")) and not View.free and workspace or nil
+	if not glowing and glow.Parent then
+		shine(camera.CFrame, false, 1, dt)
+	end
+	local parent = holding ~= nil and not mine:GetAttribute("BeingKilled") and not mine:GetAttribute("Seat") and not mine:GetAttribute("Aboard") and not (mine:GetAttribute("Hiding") and not mine:GetAttribute("LightOn")) and not View.free and workspace or nil
 	if held.Parent ~= parent then
 		held.Parent = parent
 	end

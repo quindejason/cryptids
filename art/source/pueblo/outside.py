@@ -6,12 +6,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "..", k) for k in ("village", "llanos", "tools", "fork")] + [HERE]
 import numpy as np
 import importlib.util
-import forge
+import forge, shape
 from forge import dye
 import goods
 from goods import *
 from clay import Casa, Lime, HORCON, CEMENT as FLOOR, REDFLOOR, MUD
 import trees
+from wood import leafq
 
 PROPS = {}
 NOTES.clear()
@@ -19,6 +20,8 @@ LOGBARK, CUT, CUT2 = dye("PineBark", (134, 112, 92), .2), dye("Rough", (188, 158
 OLDWOOD, OLDWOOD2 = dye("Rough", (138, 120, 100), .18), dye("Rough", (110, 96, 82), .18)
 HULL, HULL2 = dye("Rough", (92, 78, 64), .16), dye("Paint", (96, 114, 110), .14)
 PALMWOOD = dye("PalmBark", (138, 128, 114), .09)
+DEADPALM, DEADPALM2 = dye("PalmBark", (96, 88, 80), .16), dye("PalmBark", (66, 60, 56), .14)
+FRONDDRY = dye("Green", (112, 92, 66), .22)
 EARTH, EARTH2 = dye("Dirt", (112, 92, 76), .12), dye("Stone", (120, 112, 102), .18)
 PINK, SKY, LEMON, CHALK = (dye("Plaster", c, .10) for c in ((190, 140, 122), (132, 160, 166), (196, 178, 128), (204, 198, 184)))
 BRZ = dye("Paint", (70, 86, 76), .18)
@@ -364,7 +367,7 @@ def Rails():                                 # a corral, 8 long along x: split p
         s.tube([(-4, e * .42, -1.5), (-4 + r.uniform(-.1, .1), e * .42, 6.6)], [.32, .26], OLDWOOD2, 8)
     for k in range(5):
         z = .75 + k * 1.15
-        s.tube([(-4.7, r.uniform(-.08, .08), z), (0, r.uniform(-.12, .12), z + r.uniform(-.16, .1)), (4.7, r.uniform(-.08, .08), z + r.uniform(-.06, .06))], [.24, .27, .22], PALMWOOD if k % 2 else OLDWOOD, 7)
+        s.tube([(-4.1, r.uniform(-.08, .08), z), (0, r.uniform(-.12, .12), z + r.uniform(-.16, .1)), (4.1, r.uniform(-.08, .08), z + r.uniform(-.06, .06))], [.24, .27, .22], PALMWOOD if k % 2 else OLDWOOD, 7)
     h.solid((0, 0, 2.9), (8.2, .8, 6))
     return h.shapes()
 
@@ -404,7 +407,8 @@ def RanchGate():
 wood = {"BARK": OLDWOOD2, "OLD": OLDWOOD, "ZINC": ZINC, "HIDE": HIDE, "BRONZE": IRON, "VARNISH": CEDAR}
 reforge("WindPump", old, [((x * 4, y * 4, 6), (.7, .7, 13)) for x in (-1, 1) for y in (-1, 1)] + [((0, 0, 1.2), (1.8, 1.8, 2.6))], dict(wood, ZINC=RUST))
 reforge("WindWheel", old, [], dict(wood, ZINC=ZINC))
-reforge("OxCart", old, [((0, 0, 3.4), (4.8, 9, 1.0)), ((-2.6, 0, 4.6), (.5, 9, 3.4)), ((2.6, 0, 4.6), (.5, 9, 3.4)), ((0, 4.4, 5.4), (5.2, .4, 4)), ((3.1, .4, 2.7), (.5, 4.0, 4.9)), ((-3.1, .4, 2.7), (.5, 4.0, 4.9)), ((0, 7.4, 3.4), (3.0, 6, .6)), ((0, 0, 7.4), (4.0, 9, .5))], wood,
+OXHIDE = dye("Leather", (86, 74, 62), .16)     # a dark ox hide: the light one glowed orange at night
+reforge("OxCart", old, [((0, 0, 3.4), (4.8, 9, 1.0)), ((-2.6, 0, 4.6), (.5, 9, 3.4)), ((2.6, 0, 4.6), (.5, 9, 3.4)), ((0, 4.4, 5.4), (5.2, .4, 4)), ((3.1, .4, 2.7), (.5, 4.0, 4.9)), ((-3.1, .4, 2.7), (.5, 4.0, 4.9)), ((0, 7.4, 3.4), (3.0, 6, .6)), ((0, 0, 7.4), (4.0, 9, .5))], dict(wood, HIDE=OXHIDE),
         marks=[("hide:Cart", (0, -.2, 4.0), 0, (4.2, 7.4, 3.0))])
 reforge("Latrine", old, [((-2.3, 0, 4.2), (.4, 4.8, 8.4)), ((2.3, 0, 4.2), (.4, 4.8, 8.4)), ((0, 2.3, 4.2), (4.8, .4, 8.4)), ((0, 1.35, .85), (4.4, 1.7, 1.7)), ((0, 0, 9.0), (5.4, 5.6, .3), X(-8))], wood,
         marks=[("hide:Latrine", (0, -.8, .1), 0, (3.7, 2.4, 6.8)), ("part:LatrineDoor", (-1.36, -2.36, .3), 0)])
@@ -422,7 +426,7 @@ def Tank():                                  # rain and river water for the catt
     for i in range(10):
         a = 2 * math.pi * i / 10
         s.box((2.9, 1.3, .9), (math.cos(a) * 4.0, math.sin(a) * 4.0, .1), STONE, Z(math.degrees(a) + 90), cut=.12)
-    lathe(s, (0, 0, .5), (0, 0, 1), [(0, 4.2), (.05, 4.35), (5.0, 4.35), (5.1, 4.45), (5.2, 4.35), (5.15, 4.2), (4.4, 4.18)], ZINC, 28)
+    lathe(s, (0, 0, .5), (0, 0, 1), [(0, 4.2), (.05, 4.35), (5.0, 4.35), (5.1, 4.45), (5.2, 4.35), (5.15, 4.2), (4.15, 4.18)], ZINC, 28)
     for z in (1.2, 3.0, 4.8):
         ring(s, (0, 0, z), (0, 0, 1), 4.37, .07, RUST, 28, 4)
     lathe(s, (0, 0, 4.86), (0, 0, 1), [(0, 4.2), (.01, .02)], WATERY, 24)
@@ -567,10 +571,10 @@ def LogStack():                              # mesquite for the fires, 8 long, 3
 @prop
 def ToppleFoot():                            # the stump under Topple: a dead palm that the flood has rotted through
     h = House("ToppleFoot", 132); s = h.s; r = h.r
-    s.tube([(0, 0, -2), (0, 0, 0), (0, 0, .8)], [1.5, 1.35, 1.2], PALMWOOD, 12)
+    s.tube([(0, 0, -2), (0, 0, 0), (0, 0, .8)], [1.5, 1.35, 1.2], DEADPALM, 12)
     for i in range(16):
         a = 2 * math.pi * i / 16
-        s.tube([(math.cos(a) * 1.3, math.sin(a) * 1.3, .1), (math.cos(a) * r.uniform(1.6, 2.6), math.sin(a) * r.uniform(1.6, 2.6), -.7)], [.14, .08], PALMWOOD, 4)
+        s.tube([(math.cos(a) * 1.3, math.sin(a) * 1.3, .1), (math.cos(a) * r.uniform(1.6, 2.6), math.sin(a) * r.uniform(1.6, 2.6), -.7)], [.14, .08], DEADPALM, 4)
         if i % 2:
             s.tube([(math.cos(a) * 1.0, math.sin(a) * 1.0, .7), (math.cos(a) * 1.05, math.sin(a) * 1.05, r.uniform(1.0, 1.5))], [.18, .04], WOOD, 4)
     h.solid((0, 0, 0), (2.2, 2.2, 1.6))
@@ -579,17 +583,36 @@ def ToppleFoot():                            # the stump under Topple: a dead pa
 
 @prop
 def Topple():
-    """The dead palm on ToppleFoot, 17 high, 2.6 through, no crown. Pushed, it turns round its (0, 0, 0) and falls along -y."""
+    """The dead palm on ToppleFoot, 17 high, 2.6 through. Pushed, it turns round its (0, 0, 0) and falls along -y."""
     h = House("Topple", 133); s = h.s; r = h.r
     c = V(0, -1.2, 0)
-    q = [c + V(0, 0, z) + V(.18 * math.sin(z * .5), .14 * math.sin(z * .4), 0) for z in np.linspace(.0, 17, 10)]
-    s.tube(q, [1.0, 1.2, 1.28, 1.25, 1.2, 1.2, 1.22, 1.2, 1.15, .95], PALMWOOD, 12)
-    for z in np.linspace(1.2, 16, 13):
-        ring(s, c + V(.18 * math.sin(z * .5), .14 * math.sin(z * .4), z), (0, 0, 1), 1.24, .07, PALMWOOD, 13, 4)
-    for i in range(11):                      # stalks of old leaves, bent
-        a = i * 2.4
+    at = lambda z: c + V(.24 * math.sin(z * .42), .2 * math.sin(z * .33), z)
+    thick = lambda z: 1.0 + .34 * math.exp(-((z - 1.6) / 2.2) ** 2) + .16 * math.sin(z * .9 + 1) * .4 - .022 * z
+    zs = np.linspace(0, 17, 15)
+    s.tube([at(z) for z in zs], [thick(z) for z in zs], DEADPALM, 13)
+    z = 1.0
+    while z < 15.4:                          # scars of old leaves: broken rings, never the same distance
+        a0, long = r.uniform(0, 6.283), r.uniform(2.2, 5.2)
+        q = [at(z + .12 * math.sin(3 * t)) + V(math.cos(a0 + t), math.sin(a0 + t), 0) * (thick(z) + .015) for t in np.linspace(0, long, 9)]
+        s.tube(q, [.02] + [r.uniform(.05, .1) for _ in q[2:]] + [.02], DEADPALM2, 4)
+        z += r.uniform(.45, 1.25)
+    for i in range(34):                      # stubs where leaves broke off, thicker toward the top
+        z, a = 16.6 - 6.2 * (i / 34) ** 1.6, i * 2.4
         o = V(math.cos(a), math.sin(a), 0)
-        s.tube([q[-1] + o * .7 - V(0, 0, .7), q[-1] + o * 1.6 + V(0, 0, .3), q[-1] + o * 2.3 - V(0, 0, 1.2)], [.18, .12, .05], OLDWOOD, 5)
+        k = r.uniform(.35, .95) * (1.15 - i / 50)
+        s.tube([at(z) + o * (thick(z) - .15), at(z + .5 * k) + o * (thick(z) + .5 * k), at(z + 1.0 * k) + o * (thick(z) + .75 * k)], [.24, .17, .06], OLDWOOD2 if i % 3 else OLDWOOD, 5)
+    for i in range(13):                      # its last leaves hang down round it, brown and torn
+        a = i * 2.4 + r.uniform(-.2, .2)
+        o, w = V(math.cos(a), math.sin(a), 0), V(-math.sin(a), math.cos(a), 0)
+        low = r.uniform(4.2, 7.2)
+        q = [at(16.4) + o * .8, at(17.0) + o * 1.7, at(16.2) + o * 2.35, at(16.2 - low * .5) + o * 2.2 + w * .2, at(16.2 - low) + o * r.uniform(1.7, 2.2) + w * r.uniform(-.5, .5)]
+        s.tube(q, [.15, .12, .09, .06, .03], OLDWOOD2, 4)
+        for k in range(15):
+            t = .8 + 3.1 * k / 15
+            m = min(3, int(t)); p_ = q[m] + (q[m + 1] - q[m]) * (t - m)
+            e = 1 if k % 2 else -1
+            d = w * e * r.uniform(.35, .8) + o * r.uniform(-.1, .35) - V(0, 0, r.uniform(.7, 1.2))
+            leafq(s, p_, d, w * .4 + o, r.uniform(1.1, 2.1), r.uniform(.16, .28), FRONDDRY, .1)
     for i in range(7):
         a = i * .9
         s.tube([c + V(math.cos(a) * .8, math.sin(a) * .8, .1), c + V(math.cos(a), math.sin(a), 0) + V(0, 0, -r.uniform(.3, .6))], [.2, .04], WOOD, 4)
@@ -969,21 +992,44 @@ def Bicycle():                               # leans on what stands at +y. The b
     return h.shapes()
 
 
-def puddle(name, seed, w, d):
-    def f():
-        h = House(name, seed); r = h.r
-        ph = r.uniform(0, 6, 4)
-        q = []
-        for a in np.linspace(0, 2 * math.pi, 29)[:-1]:
-            k = 1 + .16 * math.sin(2 * a + ph[0]) + .11 * math.sin(3 * a + ph[1]) + .06 * math.sin(7 * a + ph[2])
-            q.append((math.cos(a) * w / 2 * k, math.sin(a) * d / 2 * k))
-        h.s.slab(q, .06, (0, 0, 0), WATERY, X(-90))
-        return h.shapes()
-    f.__name__ = name
-    PROPS[name] = f
+@prop
+def PartyPost():                             # a trimmed trunk that a string of bulbs is tied to, 13.6 over the ground
+    h = House("PartyPost", 181); s = h.s; r = h.r
+    zs = np.linspace(-1.6, 13.6, 9)
+    s.tube([(.10 * math.sin(z * .4), .08 * math.sin(z * .55 + 1), z) for z in zs], [.42 - .010 * z + .03 * math.sin(z * 1.7) for z in zs], OLDWOOD, 9)
+    for z, a in ((3.1, .4), (5.6, 2.6), (8.2, 4.4), (10.4, 1.2)):        # knots
+        o = V(math.cos(a), math.sin(a), .25)
+        s.tube([V(.10 * math.sin(z * .4), 0, z) + o * .2, V(.10 * math.sin(z * .4), 0, z) + o * .56], [.17, .09], OLDWOOD2, 6)
+    for k in range(4):
+        ring(s, (-.05, .04, 12.75 + k * .13), (.04 * k - .06, .05, 1), .37, .07, STRING, 11, 5)
+    s.tube([(.3, -.1, 12.9), (.5, -.2, 12.3), (.42, -.24, 11.6)], [.05, .05, .03], STRING, 5)
+    h.solid((0, 0, 6.2), (.8, .8, 14.8))
+    return h.shapes()
 
 
-puddle("PuddleA", 171, 6.5, 4.2); puddle("PuddleB", 172, 4.0, 3.2); puddle("PuddleC", 173, 9.5, 4.6)
+@prop
+def PartyMast():                             # the middle of the dance floor: 20 high, its foot in a drum of whitewashed stones
+    h = House("PartyMast", 182); s = h.s; r = h.r
+    zs = np.linspace(0, 20, 11)
+    s.tube([(.09 * math.sin(z * .3), .07 * math.sin(z * .45 + 1), z) for z in zs], [.5 - .011 * z + .025 * math.sin(z * 1.9) for z in zs], OLDWOOD, 10)
+    for k in range(9):
+        a = 2 * math.pi * k / 9
+        s.box((.86, .52, r.uniform(.66, .82)), (math.cos(a) * .92, math.sin(a) * .92, .36), CHALK, Z(math.degrees(a) + 90 + r.uniform(-5, 5)) @ X(r.uniform(-5, 5)), cut=.12)
+    s.tube([(0, 0, -.05), (0, 0, .52)], [.86, .8], CEMENT, 10)
+    for z0, n in ((4.2, 5), (19.0, 6)):
+        for k in range(n):
+            ring(s, (.09 * math.sin(z0 * .3), .07 * math.sin(z0 * .45 + 1), z0 + k * .13), (.05 * k - .1, .04, 1), .53 - .011 * z0, .07, STRING, 12, 5)
+    h.solid((0, 0, 10), (1.0, 1.0, 20)); h.solid((0, 0, .35), (2.2, 2.2, .8))
+    return h.shapes()
+
+
+def Puddle():                                # flat, 2 x 2: the picture made by puddle.py. The builder sizes and turns it
+    s = shape.Shape("Puddle_Leaf")
+    s.add([V(-1, -1, 0), V(1, -1, 0), V(1, 1, 0), V(-1, 1, 0)], [V(0, 0, 1)] * 4, [(0, 1, 2, 3)], [((0, 0), (1, 0), (1, 1), (0, 1))])
+    return [s]
+
+
+PROPS["Puddle"] = Puddle
 
 
 @prop
@@ -1025,7 +1071,7 @@ def hole(at, wide, low, high, kind="gap", **k):
 
 for _n in PROPS:
     forge.SHADE[_n] = dict(moss=.08, dirt=.6, reach=6.0, mud=(.30, .195, .13))
-for _n in ("Lantern", "Wire", "Swing", "WindWheel", "LatrineDoor", "CowSkull", "Heron", "HatPegs", "TombDoor", "Chime", "FishLine", "Board", "Topple", "PuddleA", "PuddleB", "PuddleC"):
+for _n in ("Lantern", "Wire", "Swing", "WindWheel", "LatrineDoor", "CowSkull", "Heron", "HatPegs", "TombDoor", "Chime", "FishLine", "Board", "Topple", "Puddle"):
     forge.SHADE[_n] = dict(ground=False, moss=0, dirt=0, reach=3.0, deep=1.0)
 for _n in ("Jetty", "Footbridge", "Barge", "Canoe"):
     forge.SHADE[_n] = dict(ground=False, moss=.12, dirt=.15, reach=5.0)

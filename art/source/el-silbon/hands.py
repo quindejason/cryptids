@@ -66,6 +66,7 @@ VIEW = {
         (3.16, tally((-.46, -.30, -1.86), .10, .8, 0, .35)),
         (3.60, tally((-.32, -.68, -1.78), .55, -1.4, .5)),
     ]},
+    "Down": {"Cam": (-4, 0, 0, 0, -3.3, .3), "Brim": (-9, 0, 0)},           # on his knees over the sack
     # The Last Note. A hand on the collar, he bends down until the brim is a roof over both of them, and it goes black
     "Kill": [
         (0, {"Left": (-.35, -.35, -2.30, .20, -.10, -1, -.30, .95, 0, 0, 1), "Cam": (-6, 0, 0, 0, -.3, -.3)}),
@@ -179,7 +180,7 @@ def lua():
             out.append("\t},")
         elif k == "Counting":
             out.append("\tCounting = { long = %s, blendIn = %s, blendOut = %s, keys = {\n" % (v(x["long"]), v(x["blendIn"]), v(x["blendOut"])) + "".join("\t\t%s,\n" % key(q) for q in x["keys"]) + "\t} },")
-        elif isinstance(x, dict) and k in ("Rest", "Run", "Stunned"):
+        elif isinstance(x, dict) and k in ("Rest", "Run", "Stunned", "Down"):
             out.append("\t%s = {\n" % k + "".join("\t\t%s = %s,\n" % (n, v(q)) for n, q in x.items()) + "\t},")
         else:
             out.append("\t%s = %s," % (k, v(x)))

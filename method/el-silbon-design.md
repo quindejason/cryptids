@@ -1,6 +1,12 @@
 # El Silbon: body, hat, HUD (Brady's design note, 26 Dec 2026)
 
-Not built yet. Belongs together with the sack attack and the sack kill in [monster-styles.md](monster-styles.md): they are one job.
+**Built 26 Dec 2026, version 395** (the HUD: [hud.md](hud.md)). Left: his eyes as two white points, the amber light on the kill, listening to the sack (only if he needs it), real people.
+How the body does it (`Client/Motion`, numbers in `art/source/el-silbon/moves.py`):
+- `load` presses the shoulder with the sack down, `loose` lets the free arm hang and come late, `turnLead` turns the head first, then the chest, then the hips. The sack goes on the old way in a turn (`drag`).
+- Counting has two poses, one for walking (bent, sack low) and one on his knees (`low`). He goes from one to the other by whether he moves. He is held on his knees for the first 0.7 s and the last 0.45 s (`Combat`, our choice).
+- Both hands are placed at the rim of the sack, not turned by angles, so they never float beside it. At a wall the sack and he move back, on a slope the sack stands on the real ground (`nudge`).
+- The whistle rule is the one from the legend: loud = far, faint = near, the direction is always true.
+It belongs together with the sack attack and the sack kill in [monster-styles.md](monster-styles.md).
 Brady made this note from a [Reel of another Roblox El Silbon game](https://www.instagram.com/reel/DhUH-AoR36i/).
 **We take the ideas, never its models, words, layout or numbers.** Our own words for every title.
 

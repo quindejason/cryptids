@@ -7,6 +7,7 @@ local Bodies = require(script.Parent.Bodies)
 local Swings = require(ReplicatedStorage.Shared.Swings)
 local Eyes = require(script.Parent.Eyes)
 local Hud = require(script.Parent.Hud)
+local Cues = require(script.Parent.Cues)
 local Sounds = require(script.Parent.Sounds)
 local Story = require(script.Parent.Story)
 local Calls = require(script.Parent.Calls)
@@ -14,6 +15,7 @@ local Senses = require(script.Parent.Senses)
 local Lens = require(script.Parent.Lens)
 local Chain = require(script.Parent.Chain)
 local Disguise = require(script.Parent.Disguise)
+local Charms = require(script.Parent.Charms)
 
 local On = {}
 
@@ -52,6 +54,7 @@ On.Hint = Hud.hint
 -- Anything the server wants everyone nearby to hear.
 function On.Sound(name, position, volume, range, speed)
 	Sounds.at(name, position, volume, range, speed)
+	Cues.sound(name, position, range)
 end
 
 -- Somebody calls out there in the storm. name: Voices.sound(who, line). under: how deep in snow, 0 to 1.
@@ -90,7 +93,7 @@ function On.Released()
 		end)
 	end
 	Eyes.shake = 0.7
-	Hud.announce(View.role() == "Cryptid" and "Hunt." or "It's awake")
+	Cues.title(View.role() == "Cryptid" and "THE HUNT BEGINS" or "IT IS AWAKE")
 end
 
 -- What each kill sounds like, on the frame it happens: { seconds, sound, volume, speed }.
@@ -132,6 +135,22 @@ local function iceUp(monster, victim)
 	TweenService:Create(skin, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { FillTransparency = 0.42 }):Play()
 end
 
+-- The ground jumps there: dust and clods. big = 1 for a whole person.
+local function burst(at, big)
+	local puff = ghostPart({ Size = Vector3.new(5, 0.4, 5) * big, CFrame = CFrame.new(at), Transparency = 1 })
+	local dust = View.make("ParticleEmitter", {
+		Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(104, 90, 74)), LightInfluence = 1, Rate = 0, Lifetime = NumberRange.new(0.9, 2), Drag = 4,
+		Speed = NumberRange.new(8, 20), SpreadAngle = Vector2.new(84, 84), Size = NumberSequence.new(1.8 * big, 6.5 * big), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 1) }), EmissionDirection = Enum.NormalId.Top,
+	}, puff)
+	local clods = View.make("ParticleEmitter", {
+		Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(Color3.fromRGB(46, 38, 30)), LightInfluence = 1, LightEmission = 0, Rate = 0, Lifetime = NumberRange.new(0.5, 1.1),
+		Speed = NumberRange.new(10, 26), SpreadAngle = Vector2.new(60, 60), Acceleration = Vector3.new(0, -60, 0), Size = NumberSequence.new(0.5, 0.2), Rotation = NumberRange.new(0, 360), EmissionDirection = Enum.NormalId.Top,
+	}, puff)
+	dust:Emit(22 * big)
+	clods:Emit(34 * big)
+	Debris:AddItem(puff, 3)
+end
+
 -- Bigfoot slams somebody into the ground: the earth jumps where they land.
 local function slamDown(monster, victim)
 	local root = rootOf(victim)
@@ -140,18 +159,7 @@ local function slamDown(monster, victim)
 	end
 	local at = root.Position
 	shakeFrom(at, 90, 1.5)
-	local puff = ghostPart({ Size = Vector3.new(5, 0.4, 5), CFrame = CFrame.new(at - Vector3.new(0, 0.4, 0)), Transparency = 1 })
-	local dust = View.make("ParticleEmitter", {
-		Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(104, 90, 74)), LightInfluence = 1, Rate = 0, Lifetime = NumberRange.new(0.9, 2), Drag = 4,
-		Speed = NumberRange.new(8, 20), SpreadAngle = Vector2.new(84, 84), Size = NumberSequence.new(1.8, 6.5), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 1) }), EmissionDirection = Enum.NormalId.Top,
-	}, puff)
-	local clods = View.make("ParticleEmitter", {
-		Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(Color3.fromRGB(46, 38, 30)), LightInfluence = 1, LightEmission = 0, Rate = 0, Lifetime = NumberRange.new(0.5, 1.1),
-		Speed = NumberRange.new(10, 26), SpreadAngle = Vector2.new(60, 60), Acceleration = Vector3.new(0, -60, 0), Size = NumberSequence.new(0.5, 0.2), Rotation = NumberRange.new(0, 360), EmissionDirection = Enum.NormalId.Top,
-	}, puff)
-	dust:Emit(22)
-	clods:Emit(34)
-	Debris:AddItem(puff, 3)
+	burst(at - Vector3.new(0, 0.4, 0), 1)
 end
 
 -- In the voice they call out with (Shared/Voices).
@@ -185,6 +193,7 @@ function On.Hurt(monster, victim)
 		Lens.hitAt = os.clock()
 		Hud.announce("You're hurt. The next hit is your last.")
 	elseif mine(monster) then
+		Swings.stop()
 		Hud.hit()
 		Sounds.play("Flesh", 0.35, 0.9)
 		Hud.hint("Hurt. Catch them once more")
@@ -194,10 +203,22 @@ end
 function On.Vault(char, kind)
 	if not mine(char) and rootOf(char) then
 		require(script.Parent.Vault).sound(rootOf(char), kind)
+		Cues.heard(rootOf(char).Position, "Somebody climbs", View.Config.Survivor.Vault.Heard[kind])
 	end
 end
 
 local Whole = { Chupacabra = "ChupacabraKill", Mothman = "MothmanKill", Krampus = "KrampusKill", Double = "DoubleKill" } -- one sound for the whole kill
+function On.Work(part, name, step)
+	require(script.Parent.Work).show(part, name, step)
+end
+
+-- Somebody's hand slipped at their work (Shared/Jobs).
+local SLIP = 90
+function On.Slip(name, position, who)
+	Sounds.at(name, position, who == View.player.UserId and 0.7 or 1, SLIP)
+	Cues.heard(position, "Somebody slips", SLIP)
+end
+
 function On.Box(part, name, list)
 	require(script.Parent.Boxes).show(part, name, list)
 end
@@ -295,15 +316,37 @@ function On.Saved(victim, name, saver)
 end
 
 local mineAt = 0
-function On.Swing(monster, low, own)
+local Effects = {} -- Client/Controls puts Effects.again in: my second blow
+function On.Swing(monster, low, own, second)
 	if own then
 		mineAt = os.clock()
+	elseif second then
+		if mine(monster) and Effects.again then
+			Effects.again(monster, low)
+		end
 	elseif mine(monster) and os.clock() - mineAt < 1 then -- my own began when I clicked (Client/Controls)
 		return
 	end
 	if rootOf(monster) then
-		local S = Swings.path(monster:GetAttribute("CryptidId"), low)
+		local id = monster:GetAttribute("CryptidId")
+		local S = Swings.path(id, low, second)
 		Bodies.play(monster, S and S.act or "Swing", S and S.speed)
+		if id == "Bigfoot" then -- both fists into the ground
+			Sounds.hit("GroundSlam", 0.35, { at = rootOf(monster), range = 90, lead = S.strike, speed = 1.35 })
+			task.delay(S.strike, function()
+				local root = rootOf(monster)
+				if root and not monster:GetAttribute("Killing") then
+					burst((root.CFrame * CFrame.new(0, 0, -5)).Position - Vector3.new(0, root.Size.Y / 2 + monster.Humanoid.HipHeight - 0.4, 0), 0.5)
+					shakeFrom(root.Position, 30, 0.35)
+				end
+			end)
+		elseif id == "Yeti" and S then -- if nobody is there he slides on through the snow
+			task.delay(S.strike + 0.12, function()
+				if rootOf(monster) and not monster:GetAttribute("Killing") then
+					Sounds.at("BellySlide", rootOf(monster), 0.5, 80)
+				end
+			end)
+		end
 		Sounds.at(voice("Attack"), rootOf(monster), 0.9, 90)
 		local thin = Birch[monster:GetAttribute("CryptidId")]
 		if monster:GetAttribute("CryptidId") == "ElSilbon" then -- the bones clack as the sack leaves his shoulder: that is the moment to duck. The fuller, the louder
@@ -342,6 +385,44 @@ function On.Flare(who, hit)
 		end
 	elseif mine(who) then
 		Hud.hint("The flare missed")
+	end
+end
+
+-- Only one is left (Game/Last)
+function On.Last(char, name)
+	local role = View.role()
+	task.wait(3) -- first the name of whoever has just gone missing
+	if not View.State:GetAttribute("Last") or View.phase() ~= "Hunt" then
+		return
+	end
+	Sounds.play("Boom", 0.3, 0.7)
+	Sounds.play("Riser", 0.35)
+	if mine(char) then
+		Cues.title("YOU ARE THE LAST ONE")
+		Hud.hint("Stay alive until first light. He hears your heart")
+	elseif role == "Cryptid" then
+		Cues.title("ONE IS LEFT")
+		Hud.hint("Listen for the heart. At first light they get away")
+	else
+		Hud.hint(name .. " is the last one")
+	end
+end
+function On.Heart(char, position)
+	if rootOf(char) then
+		Sounds.at("Heartbeat", rootOf(char), 1, 260)
+	end
+	if View.role() == "Cryptid" then
+		Senses.ring(position, 26)
+		Cues.heard(position, "A heart", 2000)
+	end
+end
+
+-- What tonight's monster can't stand (Game/Charms)
+On.Charm = Charms.use
+function On.Charmed(monster, id, seconds)
+	Charms.hit(monster, id, seconds)
+	if rootOf(monster) then
+		Sounds.at(voice(voice("") == "ElSilbon" and "Attack" or "Roar"), rootOf(monster), 0.85, 200, 1.2)
 	end
 end
 
@@ -589,7 +670,7 @@ function On.BridgeFalls()
 	end
 end
 
-local Effects = { blast = On.Blast } -- the Yeti's film uses the same one
+Effects.blast = On.Blast -- the Yeti's film uses the same one
 function Effects.swing(monster, low) -- my own, at the click (Client/Controls)
 	On.Swing(monster, low, true)
 end

@@ -130,6 +130,31 @@ def tuft(s, r, c, n, wide, high, leaf, strip, flat=.3):
         leafq(s, p, V(math.cos(b), math.sin(b), r.uniform(-flat, flat)), V(-math.sin(b), math.cos(b), r.uniform(-.35, .35)), leaf * r.uniform(.75, 1.25), leaf * .62, strip, leaf * .12, leaf * .06)
 
 
+def rosette(s, r, p, o, n, long, wide, strip, spread=.9):
+    """The end of a twig: n long leaves that all start at one point and look away from the tree."""
+    o = unit(o)
+    x, y = frame(o)
+    turn = r.uniform(0, 6.283)
+    for k in range(n):
+        a = turn + 6.283 * k / n + r.uniform(-.25, .25)
+        q = x * math.cos(a) + y * math.sin(a)
+        d = unit(o * r.uniform(.25, .8) + q * spread - V(0, 0, r.uniform(.05, .45)))
+        leafq(s, p, d, np.cross(d, o) + V(1e-6, 0, 0), long * r.uniform(.75, 1.15), wide, strip, long * .16, wide * .16)
+
+
+def spray(s, r, p, d, long, pairs, leaf, wide, strip):
+    """A feathered leaf: pairs of leaflets along a stalk, one at the tip."""
+    d = unit(d)
+    w = unit(np.cross(d, V(0, 0, 1)))
+    at = lambda t: p + d * long * t - V(0, 0, long * .22 * t * t)
+    for k in range(pairs):
+        t = (k + .4) / (pairs + .3)
+        for e in (-1, 1):
+            q = unit(w * e + d * .55 - V(0, 0, r.uniform(0, .3)))
+            leafq(s, at(t), q, d, leaf * (1.1 - .35 * t) * r.uniform(.85, 1.15), wide, strip, leaf * .10, wide * .12)
+    leafq(s, at(.92), d - V(0, 0, .3), w, leaf, wide, strip, leaf * .1)
+
+
 @prop
 def RainTree():                              # the saman on the plaza: an umbrella 54 wide, 27 high. The whole village sat under it
     name = "RainTree"
@@ -163,7 +188,11 @@ def RainTree():                              # the saman on the plaza: an umbrel
     for c in ends:
         hang = -.0045 * (c[0] ** 2 + c[1] ** 2)                         # it bows down to its edge, like a parasol
         c = V(c[0], c[1], 24.5 + hang * 1.0 + r.uniform(-1, 1)) * .55 + c * .45
-        tuft(g, r, c, 40, 3.7, 1.9, 1.5, SAMAN)
+        for _ in range(11):
+            a, q = r.uniform(0, 6.283), math.sqrt(r.random())
+            p = c + V(math.cos(a) * q * 3.7, math.sin(a) * q * 3.7, r.uniform(-.8, .9) * (1.1 - q * .5))
+            b = a + r.uniform(-1, 1)
+            spray(g, r, p, V(math.cos(b), math.sin(b), r.uniform(-.1, .45)), 2.5, 3, 1.05, .52, SAMAN)
     return [f, s, g]
 
 
@@ -185,11 +214,9 @@ def Mango():                                 # dark and round, 24 across, 21 hig
     for i in range(64):                                                 # a round skin of leaves
         a, e = i * 2.4, math.asin(-.35 + 1.33 * (i + .5) / 64)
         c = V(math.cos(a) * math.cos(e) * 10.4, math.sin(a) * math.cos(e) * 10.4, 12.2 + 8.4 * math.sin(e)) * 1.0 + V(*r.normal(0, .5, 3))
-        for _ in range(27):
-            p = c + V(*r.normal(0, 1.15, 3))
-            o = unit(p - V(0, 0, 11))
-            w = unit(np.cross(o, V(0, 0, 1)) + V(*r.normal(0, .3, 3)))
-            leafq(g, p, unit(o * .9 - V(0, 0, r.uniform(-.2, .7)) + w * r.uniform(-.9, .9)), w, r.uniform(1.7, 2.4), 1.05, MANGO2 if r.random() < .08 else MANGO, .1, .06)
+        for _ in range(10):
+            p = c + V(*r.normal(0, 1.2, 3))
+            rosette(g, r, p, unit(p - V(0, 0, 11)) + V(*r.normal(0, .35, 3)), 6, 2.1, .56, MANGO2 if r.random() < .08 else MANGO)
     h = House(name, 1)
     return [f, s, g]
 
@@ -402,7 +429,9 @@ def Scrub():                                 # chaparro: a crooked bush with lea
         p, _ = limb(s, r, V(.3 * math.cos(a), .3 * math.sin(a), -.3), V(math.cos(a), math.sin(a), 1.5), 5.4, .2, TWIG, .3, .05, 4, 5)
         for i in (2, 3, 4):
             q, _ = limb(s, r, p[i], V(*r.normal(0, 1, 2), .5), 1.8, .08, TWIG, .3, 0, 2, 4)
-            tuft(g, r, q[-1], 13, 1.0, 1.3, .95, SCRUB, .6)
+            for _ in range(5):
+                c = q[-1] + V(*r.normal(0, .42, 3))
+                rosette(g, r, c, V(*r.normal(0, .5, 3)) + V(0, 0, .8), 6, .92, .40, SCRUB)
     return [s, g]
 
 
@@ -416,7 +445,8 @@ def ScrubHide():                             # a ring of it, 11 wide and 7 deep:
             a = j * 2.1 + r.uniform(-.4, .4)
             p, _ = limb(s, r, V(x, y, -.3), V(math.cos(a), math.sin(a), 1.9), 5.8, .17, TWIG, .28, .05, 4, 4)
             for i in (1, 2, 3, 4):
-                tuft(g, r, p[i] + V(*r.normal(0, .3, 3)), 11, 1.15, 1.6, 1.05, SCRUB, .6)
+                for _ in range(4):
+                    rosette(g, r, p[i] + V(*r.normal(0, .55, 3)), V(*r.normal(0, .5, 3)) + V(0, 0, .8), 6, .98, .42, SCRUB)
     h = House(name, 3)
     h.mark("hide:Thicket", (0, 0, 0), 0, (4, 2.8, 5.2))
     return [s, g]

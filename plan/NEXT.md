@@ -17,7 +17,9 @@ Brady speaks for both owners. **Never publish** without his clear yes. Playtest 
 
 How each monster is meant to play, with sources: [`../method/monster-styles.md`](../method/monster-styles.md).
 
-## Done since the playtest (in the shared place, version 389, not published)
+## Done since the playtest (in the shared place, version 418, not published)
+- **Hands-on tasks** for every job and **a second objective** for Bigfoot, El Silbón, the Wendigo and the Yeti: `../method/hands-on-tasks.md`. Whole rounds run through with bots.
+- **Own blows for Bigfoot, the Yeti and the Wendigo:** `../method/attacks.md`. SwingBench all right, seen from both sides.
 - Blows land where the arm goes and reach further. Hit marker, red flash. Executions in third person with their own light, tested at walls and slopes.
 - Hiding places (`Game/Hides`): ten kinds on Bigfoot's map. He notices you after 9 s of looking from afar, 5 s from close up, twice as fast with your light on. Then he drags you out, and you land in front of him.
 - Chests, closets and crates (`Game/Boxes`), dead trees to push over (`Game/Topples`), windows and fences to climb through (`Client/Vault`), crouching, a second wind.
@@ -30,13 +32,13 @@ How each monster is meant to play, with sources: [`../method/monster-styles.md`]
 ## Open, in this order
 1. **First batch: finished** (version 375). Still missing from it: two real clients at once over the finished batch. A client takes about 2.1 GB, so only with 8 GB free.
 2. **The Skinwalker's branch `double`:** review and merge after the batch. It stays out of `Config.Ready`.
-3. **Krampus is done as the proof for the others** (26 Dec, 08:25 ET, version 380): narrow lash, bigger basket, taking the chain back, light on the kill. Left: a second objective (6), what he can't stand (7), real people.
-4. **El Silbón's sack is done** (version 389): `../method/monster-styles.md`, `../method/attacks.md`. **Now the rest of Brady's design note** (`../method/el-silbon-design.md`): hat, loose arm, late sack, kneeling to count, the ivory HUD for every monster, fading noise signs. His map is being rebuilt by the maps thread.
-5. **One set of hands-on tasks for everything** (`Client/Beat` is the first piece): 5 to 15 s, works with touch, you can back out, you can be hit, a mistake makes a noise. Use them for the first objectives too, not only new ones.
-6. **A second objective for every monster, and longer rounds.** Bigfoot: winch the logs off the road (`Jam1..3`, `Winch1..3` stand on the map). Wendigo: sleds. Krampus: the bells. El Silbón: chimes. Yeti: the radio. Time full rounds first, then choose the length.
-7. **Things each monster can't stand,** in the chests. One buff and one drawback each. The moment of the last survivor.
+3. **Krampus is done as the proof for the others** (26 Dec, 08:25 ET, version 380): narrow lash, bigger basket, taking the chain back, light on the kill. Left: a second objective (6), real people.
+4. **El Silbón is done as far as it goes without people** (version 395): sack, body, kneeling to count, ivory HUD for every monster (`../method/hud.md`, `../method/el-silbon-design.md`). Left: two white points for eyes, amber light on the kill. His new village is in the place (version 413), a bot round and his film are checked on it.
+5. **Hands-on tasks: built** (26 Dec, 11:10 ET). Left: a real finger, a gamepad, two people at one job, and how a slip looks to a real monster.
+6. **Second objectives: built** except for Krampus, whose bells wait for `Bell1..4` on his new map. El Silbón's chimes are live with his new village (`Chime1..7`). The Yeti got no radio: dynamite and plunger are two jobs already. **Left: time rounds against a hunting monster, then choose the length.**
+7. **Things each monster can't stand: built** (`../method/things-they-hate.md`). **The last survivor: built** (`../method/last-survivor.md`). The Yeti's weak side, hair over his eyes downhill: built. All saved in version 418. Left: real people, real sounds for the whip and the bell (stand-ins now).
 8. **Balance:** measure chases (goal 20 to 40 s, half of them escape). First bots, then people. All numbers are sliders in F2 > Balance.
-9. Hiding places on the other maps, in the same way as on Bigfoot's. An answer to somebody who hides for a whole round in a building the monster can't enter.
+9. Hiding places on the other maps, in the same way as on Bigfoot's. (Hiding all round in a building he can't enter has its answer: the job doesn't get done and the time runs out for them. For the last one the clock stands still.)
 10. **Bigfoot's film** needs new camera places on the new map (cuts at most 180 studs apart, or the lamps are late: `../method/light-after-a-jump.md`), and a better repair scene. The others after their maps are rebuilt.
 11. El Silbón's bones as real models, own hands in first person, swimming (low priority).
 12. **Mothman,** then the **Chupacabra.** Mothman: turn the power back on at boxes around the town, the bridge comes down, cross before it falls; he never enters water; lights don't show through walls. Chupacabra: find the goats and bring them to safety. He never touches them.

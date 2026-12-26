@@ -13,7 +13,6 @@ local TweenService = game:GetService("TweenService")
 local Effect = game:GetService("ReplicatedStorage").Remotes.Effect
 local State = game:GetService("ReplicatedStorage").State
 
-local PUSH = 4 -- seconds at the box
 local RIPS, RIP = 2, 5 -- how many charges he can pull out in a round, and how long he stands there for one
 local LAST, FAR = 2, 110 -- when so few are missing everybody sees where the dynamite lies, and more turns up this far from him
 local AWAY = 50 -- no dynamite lies closer to a tunnel than this
@@ -179,7 +178,7 @@ return function(kit)
 	end
 	function plant(w, h)
 		h.task = kit:task(h.part, {
-			action = "Plant the dynamite", object = w.title, hold = 2.4, range = 9, needs = "Dynamite", why = "There is enough in this one",
+			action = "Plant the dynamite", object = w.title, job = "Dynamite", range = 9, needs = "Dynamite", why = "There is enough in this one",
 			can = function(a)
 				return a.carrying == "Dynamite" and not w.open and not w.lit and w.set < room
 			end,
@@ -317,35 +316,40 @@ return function(kit)
 		local part = props["Plunger" .. n]
 		local handle = part:FindFirstChild("Handle")
 		local rest = handle and handle:GetPivot()
+		if handle then
+			handle:SetAttribute("Rest", rest)
+		end
 		kit:noise(part, false)
 		while part:IsDescendantOf(workspace) do -- until the round is over
 			part:SetAttribute("Work", 0)
-			local t = kit:station(part, {
-				action = "Push the detonator", object = "Blasting box", seconds = PUSH, sound = "Winch", range = 9, why = stage == 1 and "The line is not finished" or "No tunnel has enough dynamite",
+			local pushed = false
+			local t = kit:task(part, {
+				action = "Push the detonator", object = "Blasting box", job = "Detonator", range = 9, why = stage == 1 and "The line is not finished" or "No tunnel has enough dynamite",
 				can = function()
 					return armed() and not fired
 				end,
-				onProgress = function(f)
+				step = function(n, all)
 					part:SetAttribute("On", true)
-					if handle then
-						handle:PivotTo(rest * CFrame.new(0, 0.5 * f, 0)) -- he pulls it up first
+					if handle and n < all then
+						handle:PivotTo(rest * CFrame.new(0, 0.5 * n / (all - 1), 0)) -- they pull it up first (Shared/Jobs, Detonator)
 					end
 				end,
+				done = function()
+					pushed = true
+				end,
 			})
-			while not t.complete do
+			while not pushed do
 				task.wait(0.1)
 				if not part:IsDescendantOf(workspace) then
 					return
 				end
 			end
+			t.remove()
 			fired = true
 			part:SetAttribute("On", false)
 			kit:sound("Plunger", part, 1.3, 200)
 			if handle then
-				for i = 1, 4 do
-					handle:PivotTo(rest * CFrame.new(0, 0.5 - 2.2 * i / 4, 0))
-					task.wait(0.03)
-				end
+				handle:PivotTo(rest * CFrame.new(0, -1.7, 0))
 			end
 			task.wait(0.5)
 			local names = {}

@@ -88,8 +88,16 @@ def pot(s, at, r, h, strip=POT, mouth=.55, sides=12):
     lathe(s, at, (0, 0, 1), [(0, r * .5), (h * .06, r * .58), (h * .28, r * .94), (h * .48, r), (h * .70, r * .86), (h * .86, r * mouth), (h * .93, r * mouth * .94), (h, r * mouth * 1.16), (h * .985, r * mouth * .9), (h * .80, r * mouth * .82), (h * .74, .03)], strip, sides)
 
 
-def bottle(s, p, h=1.0, strip=BROWNG):
+SODA = [dye("Paint", c, .05) for c in ((206, 104, 40), (158, 40, 36), (112, 138, 56), (196, 164, 72))]      # orange, red, lime, pineapple. The village drinks refresco, nothing else: Roblox rates a game with alcohol 18+
+
+
+def bottle(s, p, h=1.0, strip=None):
+    """A soda bottle: what is in it shows its colour, a paper label, a tin cap. With a strip of its own it is medicine or lamp oil."""
+    soda = strip is None
+    strip = strip or SODA[int(abs(p[0] * 7.3 + p[1] * 11.9)) % 4]
     lathe(s, p, (0, 0, 1), [(0, .13), (.03, .16), (h * .56, .16), (h * .74, .065), (h, .065), (h, .02)], strip, 7)
+    if soda:
+        lathe(s, V(*p) + V(0, 0, h * .16), (0, 0, 1), [(0, .172), (h * .26, .172)], CREAM, 7); lathe(s, V(*p) + V(0, 0, h - .02), (0, 0, 1), [(0, .085), (.06, .085), (.07, .02)], STEEL, 7)
 
 
 def cup(s, p, strip=CREAM, r=.17, h=.3):
@@ -132,10 +140,10 @@ def picture(s, at, m, w, h, seed, strip=GILT, robe=BLUEP):
         s.box((a, .12, b), at + m @ V(x, -.06, z), strip, m)
     s.box((w, .04, h), at + m @ V(0, -.03, 0), PAPER, m, cut=0)
     q = [(-w * .3, -h * .5), (w * .3, -h * .5), (w * .26, 0), (w * .15, h * .16), (-w * .15, h * .16), (-w * .26, 0)]
-    s.slab(q, .02, at + m @ V(0, -.06, 0), robe, m)
+    s.slab(q, .02, at + m @ V(0, -.10, 0), robe, m)
     circle = lambda r, z: [(r * math.cos(a), z + r * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 13)[:-1]]
-    s.slab(circle(w * .23, h * .26), .015, at + m @ V(0, -.06, 0), GILT, m)
-    s.slab(circle(w * .12, h * .25), .02, at + m @ V(0, -.075, 0), LEATHER, m)
+    s.slab(circle(w * .23, h * .26), .015, at + m @ V(0, -.10, 0), GILT, m)
+    s.slab(circle(w * .12, h * .25), .02, at + m @ V(0, -.14, 0), LEATHER, m)
 
 
 # ------------------------------------------------------------------ to hide in and to search
@@ -213,7 +221,7 @@ def TrunkLid():                              # reaches along -y from its hinge
     loft(s, [[f(x, a) for a in A] for x in (-2.12, -1.4, -.7, 0, .7, 1.4, 2.12)], HIDE, (False, False), False, True)
     for e in (-1, 1):
         s.slab([(f(0, a)[1], f(0, a)[2]) for a in A], .08, (e * 2.05, 0, 0), LEATHER, Z(90))
-        s.box((4.3, .1, .16), (0, -1.12 + e * 1.18, .06), IRON, cut=0)
+        s.box((4.3, .1, .16), (0, -1.12 + e * 1.18, .13), IRON, cut=0)
     for x in (-1.5, 0, 1.5):
         c = V(x, -1.12, .02)
         loft(s, [[c + (f(x, a) - c) * k + V(e * .13, 0, 0) for a in A] for e, k in ((-1, 1.005), (-1, 1.06), (1, 1.06), (1, 1.005))], WOOD, (False, False), False, True)
@@ -242,7 +250,7 @@ def Dresser():
                 lathe(s, (x, .72, z + .42), unit(V(0, -1, .28)), [(0, .2), (.03, .38), (.05, .38), (.03, .22), (.03, .01)], (CREAM, WHITEP, TEAL)[i % 3], 12)
     for x, z in ((-1.4, 6.3), (.4, 4.8), (1.5, 4.8), (1.2, 3.53)):
         cup(s, (x, .1, z), CREAM)
-    pot(s, (-1.3, -.1, 3.53), .42, .85); bottle(s, (-.3, .3, 3.53)); bottle(s, (.0, .1, 3.53), .8, GLASS)
+    pot(s, (-1.3, -.1, 3.53), .42, .85); bottle(s, (-.3, .3, 3.53)); bottle(s, (.0, .1, 3.53), .8)
     for x, z in ((-1.1, .5), (.9, .5), (-1.2, 1.7), (.6, 1.7)):
         pot(s, (x, .1, z), .36, .7, POT2)
     s.box((4.1, 1.6, .1), (0, 0, 1.62), CEDAR)
@@ -419,7 +427,7 @@ def table(name, w, d, seed, strip=WOOD, on=None):
         h = House(name, seed); s = h.s
         n = max(3, round(d / .8))
         for i in range(n):
-            h.plank((-w / 2, -d / 2 + (i + .5) * d / n - .5 * (d / n), 2.98), (1, 0, 0), (0, 1, 0), (0, 0, 1), w, d / n - .02, .16, strip if i % 2 else WOOD2, back=True, wear=.02)
+            h.plank((-w / 2, -d / 2 + (i + .5) * d / n - .5 * (d / n), 2.82), (1, 0, 0), (0, 1, 0), (0, 0, 1), w, d / n - .02, .16, strip if i % 2 else WOOD2, back=True, wear=.02)
         for x in (-1, 1):
             for y in (-1, 1):
                 s.box((.26, .26, 2.86), (x * (w / 2 - .35), y * (d / 2 - .3), 1.43), strip, cut=.04)
@@ -436,9 +444,9 @@ def table(name, w, d, seed, strip=WOOD, on=None):
 
 def supper(h, z):
     s = h.s
-    cloth(s, lambda u, v: (-1.1 + 2.2 * u, (v - .5) * 3.4, z + .03 if abs(v - .5) < .42 else z + .03 - (abs(v - .5) - .42) * 9), 6, 12, SHEET)
+    cloth(s, lambda u, v: (-1.1 + 2.2 * u, (v - .5) * 3.4, z + .05 if abs(v - .5) < .42 else z + .05 - (abs(v - .5) - .42) * 9), 6, 12, SHEET)
     for x, y in ((-.55, -.8), (.5, .75)):
-        plate(s, (x, y, z + .04)); cup(s, (x + .62, y + .1, z + .04)); s.box((.05, .5, .03), (x - .55, y, z + .06), STEEL, cut=0)
+        plate(s, (x, y, z + .08)); cup(s, (x + .62, y + .1, z + .08)); s.box((.05, .5, .06), (x - .55, y, z + .05), STEEL, cut=0)
     pot(s, (1.7, .3, z), .4, .8); bottle(s, (-1.7, .5, z))
     loft(s, [oval(.8 * k, .5 * k, z + .05 + q, 10, 2.4, (0, 0)) for k, q in ((.8, 0), (1, .1), (.85, .26), (.4, .34))], WICKER)      # a loaf
     h.mark("candle", (-1.6, -.6, z), 0)
@@ -468,7 +476,7 @@ def sugar(h, z):
 
 
 table("Table", 5.0, 3.0, 20, on=supper)
-table("TableLong", 9.0, 3.4, 21, strip=CEDAR, on=lambda h, z: [plate(h.s, (-3.4 + 1.7 * i, y, z + .02)) or cup(h.s, (-2.9 + 1.7 * i, y * .8, z + .02)) for i in range(5) for y in (-1.05, 1.05) if (i, y) != (3, 1.05)] + [pot(h.s, (0, 0, z), .55, 1.0), h.mark("candle", (2.0, 0, z), 0), h.mark("candle", (-2.2, 0, z), 0)])
+table("TableLong", 9.0, 3.4, 21, strip=CEDAR, on=lambda h, z: [plate(h.s, (-3.4 + 1.7 * i, y, z + .03)) or cup(h.s, (-2.9 + 1.7 * i, y * .8, z + .03)) for i in range(5) for y in (-1.05, 1.05) if (i, y) != (3, 1.05)] + [pot(h.s, (0, 0, z), .55, 1.0), h.mark("candle", (2.0, 0, z), 0), h.mark("candle", (-2.2, 0, z), 0)])
 table("TableSmall", 3.4, 2.4, 22, strip=TEAL, on=sugar)
 table("TableBar", 3.6, 3.6, 23, strip=OCHRE, on=dominoes)
 
@@ -560,7 +568,7 @@ def Shelf():                                 # 5 wide, 1.3 deep, 7.6 high, open,
             elif k == 1:
                 lathe(s, (x + .3, 0, z + .07), (0, 0, 1), [(0, .3), (.8, .3), (.8, .26), (.7, .02)], (REDP, TEAL, CREAM)[int(r.integers(0, 3))], 11); x += .75
             elif k == 2:
-                bottle(s, (x + .2, .1, z + .07), 1.05, GLASS if r.random() < .5 else BROWNG); x += .45
+                bottle(s, (x + .2, .1, z + .07), 1.05); x += .45
             elif k == 3:
                 lathe(s, (x + .5, 0, z + .07), (0, 0, 1), [(0, .3), (.3, .5), (.34, .48), (.08, .26), (.06, .02)], WICKER, 11); x += 1.1
             else:
@@ -638,8 +646,8 @@ def Crate():                                 # slats, 2.6 x 2 x 1.7: plantains w
 
 
 @prop
-def BeerCrates():                            # two stacks behind the bar, 3.2 wide
-    h = House("BeerCrates", 33); s = h.s; r = h.r
+def SodaCrates():                            # two stacks behind the bar, 3.2 wide
+    h = House("SodaCrates", 33); s = h.s; r = h.r
     for x, y, n in ((-.85, 0, 3), (.9, .1, 2)):
         for k in range(n):
             m, c = Z(r.uniform(-5, 5)), (REDP, OCHRE)[(k + n) % 2]
@@ -664,9 +672,9 @@ def HomeAltar():
     for x in (-1.3, 1.3):
         s.slab([(0, 0), (.95, 0), (.7, -.25), (.2, -.75), (0, -1.0)], .14, (x, .5, 3.12), CEDAR, Z(-90))
     n = 17
-    cloth(s, lambda u, v: (-1.75 + 3.5 * u, .5 - 1.28 * min(1, v * 2), 3.29 if v < .5 else 3.29 - (v - .5) * 2 * (.55 + .16 * abs(math.sin(u * n)))), 34, 4, SHEET)
+    cloth(s, lambda u, v: (-1.75 + 3.5 * u, .5 - 1.32 * min(1, v * 2), 3.32 if v < .5 else 3.32 - (v - .5) * 2 * (.55 + .16 * abs(math.sin(u * n)))), 34, 4, SHEET)
     saint(s, (0, .1, 3.3), np.eye(3), .75, 1.75, BLUEP)
-    picture(s, (0, .52, 5.9), np.eye(3), 1.3, 1.7, 2, robe=REDP)
+    picture(s, (0, .46, 5.9), np.eye(3), 1.3, 1.7, 2, robe=REDP)
     for x, k in ((-1.2, .62), (-.85, .34), (1.1, .5)):
         candle(s, (x, -.25, 3.3), k)
     h.mark("candle", (.72, -.3, 3.3), 0)
@@ -683,7 +691,7 @@ def HomeAltar():
 @prop
 def Candle():                                # one stub in the lid of a tin, .84 to the wick
     h = House("Candle", 46); s = h.s
-    lathe(s, (0, 0, 0), (0, 0, 1), [(0, .3), (.05, .32), (.12, .34), (.11, .3), (.04, .27), (.05, .02)], IRON, 12)
+    lathe(s, (0, 0, 0), (0, 0, 1), [(0, .3), (.05, .32), (.12, .34), (.11, .3), (.08, .27), (.085, .02)], IRON, 12)
     candle(s, (0, 0, .04), .8, .13)
     return h.shapes()
 
@@ -718,8 +726,8 @@ def Altar():
     for x in (-3.0, -1.0, 1.0, 3.0):
         s.box((.5, .2, 2.4), (x, -.95, 1.7), CEMENT, cut=.05)
     n = 26
-    cloth(s, lambda u, v: (-2.0 + 4.0 * u, -1.36 + (.0 if v > .5 else -.02) + max(0, (v - .5) * 2) * 2.6, 3.42 if v >= .5 else 3.42 - (.5 - v) * 2 * (1.7 + .14 * abs(math.sin(u * n)))), 40, 6, SHEET)
-    s.slab([(-.12, 0), (.12, 0), (.12, .7), (.45, .7), (.45, .94), (.12, .94), (.12, 1.4), (-.12, 1.4), (-.12, .94), (-.45, .94), (-.45, .7), (-.12, .7)], .02, (0, -1.4, 1.95), REDP)
+    cloth(s, lambda u, v: (-2.0 + 4.0 * u, -1.4 + (.0 if v > .5 else -.02) + max(0, (v - .5) * 2) * 2.6, 3.46 if v >= .5 else 3.46 - (.5 - v) * 2 * (1.7 + .14 * abs(math.sin(u * n)))), 40, 6, SHEET)
+    s.slab([(-.12, 0), (.12, 0), (.12, .7), (.45, .7), (.45, .94), (.12, .94), (.12, 1.4), (-.12, 1.4), (-.12, .94), (-.45, .94), (-.45, .7), (-.12, .7)], .03, (0, -1.5, 1.95), REDP)
     for e in (-1, 1):
         lathe(s, (e * 2.7, .2, 3.38), (0, 0, 1), [(0, .4), (.08, .42), (.16, .14), (.5, .1), (.6, .2), (.7, .1), (1.3, .08), (1.4, .22), (1.46, .2), (1.44, .02)], GILT, 11)
         candle(s, (e * 2.7, .2, 4.8), .7, .12)
@@ -803,8 +811,8 @@ def Font():                                  # the stone for holy water beside t
 @prop
 def Bell():                                  # hangs from (0, 0, 0). 2.6 across, 2.6 high. One of them hangs in the chapel, a small one by the school
     h = House("Bell", 49); s = h.s
-    lathe(s, (0, 0, -2.5), (0, 0, 1), [(0, 1.1), (.0, 1.3), (.12, 1.32), (.3, 1.16), (.75, .92), (1.4, .76), (2.0, .68), (2.3, .58), (2.45, .4), (2.5, .1)], BRONZE, 20)
-    lathe(s, (0, 0, -2.48), (0, 0, 1), [(0, 1.12), (.6, .82), (2.0, .5), (2.1, .02)], IRON, 14)
+    # one skin that goes up inside and down outside: you look into it from below
+    lathe(s, (0, 0, -2.5), (0, 0, 1), [(2.1, .04), (2.0, .5), (1.3, .62), (.6, .82), (.05, 1.14), (.0, 1.22), (.0, 1.3), (.12, 1.32), (.3, 1.16), (.75, .92), (1.4, .76), (2.0, .68), (2.3, .58), (2.45, .4), (2.5, .1)], BRONZE, 20)
     for z in (-1.9, -1.8, -.5):
         ring(s, (0, 0, z), (0, 0, 1), {-1.9: 1.0, -1.8: .97, -.5: .72}[z], .035, BRONZE, 20, 4)
     s.tube([(0, 0, -.6), (.1, 0, -2.3)], [.05, .06], IRON, 6); lathe(s, (.1, 0, -2.6), (0, 0, 1), [(0, .06), (.12, .2), (.28, .2), (.4, .05)], IRON, 9)
@@ -821,10 +829,10 @@ def radio(s, at, m, w, hh, d, body, lit, seed):
     P = [(-w / 2, 0), (w / 2, 0), (w / 2, hh - c), (w / 2 - c * .3, hh - c * .3), (w / 2 - c, hh), (-w / 2 + c, hh), (-w / 2 + c * .3, hh - c * .3), (-w / 2, hh - c)]
     s.slab(P, d, q(0, 0, 0), body, m)
     s.slab([(x * .92, .06 + z * .9) for x, z in P], .04, q(0, -d / 2 - .02, 0), CREAM if seed % 2 else OCHRE, m)
-    s.box((w * .5, .05, hh * .62), q(-w * .16, -d / 2 - .05, hh * .52), SACK, m, cut=0)
+    s.box((w * .5, .1, hh * .62), q(-w * .16, -d / 2 - .03, hh * .52), SACK, m, cut=0)
     for i in range(4):
         s.box((w * .5, .05, .04), q(-w * .16, -d / 2 - .08, hh * (.28 + .16 * i)), GILT, m, cut=0)
-    s.box((w * .24, .04, hh * .3), q(w * .27, -d / 2 - .05, hh * .66), PAPER, m, cut=0)
+    s.box((w * .24, .1, hh * .3), q(w * .27, -d / 2 - .03, hh * .66), PAPER, m, cut=0)
     for x in (.19, .35):
         lathe(s, q(w * x, -d / 2 - .03, hh * .24), m @ V(0, -1, 0), [(0, hh * .1), (.12, hh * .09), (.14, .01)], BLACKP, 9)
     return q(w * .27, -d / 2 - .09, hh * .66), (w * .22, .05, hh * .27)
@@ -846,7 +854,7 @@ def RadioShelves():
     for x in (-5, -1.7, 1.7, 5):
         s.box((.2, 1.9, 9.4), (x, 0, 4.7), WOOD)
     for i, z in enumerate((.5, 2.8, 5.1, 7.4)):
-        s.box((10.2, 1.9, .16), (0, 0, z), WOOD2)
+        s.box((10.0, 1.9, .16), (0, 0, z), WOOD2)
         for k in range(3):
             x = -4.75 + k * 3.35
             stop = x + 3.0
@@ -866,7 +874,7 @@ def RadioShelves():
                 else:
                     ring(s, (x + w / 2, .3, z + .62), unit(V(.1, 1, .25)), .45, .09, BLACKP, 14, 6); lathe(s, (x + w / 2, .3, z + .62), unit(V(.1, -1, .25)), [(0, .42), (.2, .12), (.22, .01)], SACK, 12)
                 x += w + r.uniform(.08, .3)
-    s.box((10.2, .1, 9.4), (0, .92, 4.7), WOOD2, grain=2)
+    s.box((10.36, .12, 9.5), (0, .97, 4.72), WOOD2, grain=2)
     h.solid((0, 0, 4.7), (10.3, 1.9, 9.4))
     return h.shapes()
 
@@ -1044,7 +1052,7 @@ def TeacherDesk():                           # 5.6 wide, 2.6 deep. She sits behi
         for z in (.95, 1.75, 2.55):
             s.box((1.36, .08, .68), (e * 1.95, 1.23, z), CEDAR); lathe(s, (e * 1.95, 1.27, z), (0, 1, 0), [(0, .05), (.08, .1), (.12, .02)], GILT, 7)
     s.box((2.4, .12, 2.0), (0, -1.0, 2.0), CEDAR2)
-    book(s, (-1.6, .1, 3.2), 12, REDP); book(s, (-1.6, .1, 3.35), -6, GREENP); book(s, (-1.55, .12, 3.5), 20, BLUEP); s.box((.9, 1.1, .02), (.2, .3, 3.21), PAPER, Z(8), cut=0)
+    book(s, (-1.6, .1, 3.2), 12, REDP); book(s, (-1.6, .1, 3.35), -6, GREENP); book(s, (-1.55, .12, 3.5), 20, BLUEP); s.box((.9, 1.1, .1), (.2, .3, 3.19), PAPER, Z(8), cut=0)
     lathe(s, (1.7, -.4, 3.19), (0, 0, 1), [(0, .4), (.06, .42), (.1, .08), (.4, .07), (.44, .02)], CEDAR, 11)
     G = [[V(1.7, -.4, 4.15) + V(math.cos(a) * math.cos(b), math.sin(a) * math.cos(b), math.sin(b)) * .58 for a in [2 * math.pi * i / 14 for i in range(14)]] for b in np.linspace(-1.5, 1.5, 9)]
     loft(s, G, BLUEP); ring(s, (1.7, -.4, 4.15), unit(V(.1, 1, .3)), .68, .035, GILT, 18, 4, arc=.6, start=.6)
@@ -1061,15 +1069,15 @@ def MapChart():                              # the country on a roller, 5 x 4.4,
     for z in (2.15, -2.15):
         s.tube([(-2.65, -.1, z), (2.65, -.1, z)], .09, CEDAR2, 7)
     land = [(-1.9, .9), (-1.2, 1.3), (-.9, .8), (-.3, 1.15), (.6, 1.1), (1.5, .9), (1.9, .3), (1.5, -.1), (1.6, -.7), (.9, -1.1), (.5, -1.5), (-.1, -1.0), (-.4, -.3), (-1.2, -.35), (-1.6, .1)]
-    s.slab(land[::-1], .03, (0, -.16, 0), OCHRE)
-    s.tube([(-1.2, -.2, -.1), (-.6, -.2, .0), (0, -.2, .15), (.6, -.2, .3), (1.2, -.2, .35), (1.75, -.2, .55)], [.02, .03, .04, .05, .06, .07], BLUEP, 5)
+    s.slab(land[::-1], .03, (0, -.2, 0), OCHRE)
+    s.tube([(-1.2, -.24, -.1), (-.6, -.24, .0), (0, -.24, .15), (.6, -.24, .3), (1.2, -.24, .35), (1.75, -.24, .55)], [.02, .03, .04, .05, .06, .07], BLUEP, 5)
     return h.shapes()
 
 
 # ------------------------------------------------------------------ the dance
 @prop
 def Bar():
-    """Under the palm roof: 15 wide, 2.2 deep, 3.8 high, bottles on it. People stand at -y."""
+    """Under the palm roof: 15 wide, 2.2 deep, 3.8 high, soda on it. People stand at -y."""
     h = House("Bar", 70); s = h.s; r = h.r
     for i in range(19):
         h.plank((-7.5 + i * .79, -.9, .1), (0, 0, 1), (1, 0, 0), (0, -1, 0), 3.4, .77, .14, (WOOD, WOOD2, TEAL)[int(r.integers(0, 3))], back=True, wear=.05)
@@ -1081,7 +1089,7 @@ def Bar():
         x, y = r.uniform(-7.2, 7.2), r.uniform(-.8, .9)
         if abs(x + 4.6) > 1.5:
             k = r.integers(0, 4)
-            bottle(s, (x, y, 3.75), r.uniform(.8, 1.1), BROWNG if k else GLASS) if k < 3 else cup(s, (x, y, 3.75), GLASS)
+            bottle(s, (x, y, 3.75), r.uniform(.8, 1.1)) if k < 3 else cup(s, (x, y, 3.75), GLASS)
     for i in range(12):
         bottle(s, (r.uniform(-6.8, 6.8), .2, 1.76), .95)
     lathe(s, (3.0, .2, 3.75), (0, 0, 1), [(0, .5), (.1, .7), (.5, .78), (.52, .7), (.15, .6), (.14, .02)], STEEL, 14)          # the ice has gone

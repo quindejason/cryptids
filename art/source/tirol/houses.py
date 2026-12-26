@@ -11,9 +11,45 @@ PROPS = {}
 DW, DH = 4.5, 7.5                  # a door for people. His openings are 8 x 12.8
 
 
+
+# What stands in each room: piece, x, y, z above the floor, yaw (0 = its back to the wall behind, 180 = at the front wall, 90 = at the left wall, -90 = at the right one).
+# Nothing stands within 4 studs behind a window people jump through, in a doorway, or where HE has to turn. "Piece|word" gives Forge the word (hide = you get into this chest, it is not to be searched). "=kind|tag" is a mark instead of a piece.
+FLOOR = dict(Cabin=1.0, CabinB=1.0, Painted=.9, Farm=.9, Bakery=.8, Workshop=.5, Inn=.7, HayBarn=.1, Church=.6)
+FRONT = [("CornerBench", 9.1, -10.1, 0, 180), ("StubeTable", 4.3, -6.0, 0, 0), ("HeartChair", .1, -5.8, 0, 90), ("Stove", 6.9, -.6, 0, 0), ("PaintChest", -7.8, -7.5, 0, 90), ("CuckooClock", -2.7, 1.28, 5.4, 0)]
+ROOMS = {
+    "Cabin": FRONT + [("PaintWardrobe", -7.4, 4.7, 0, 90), ("KitchenRange", 7.7, 7.2, 0, -90), ("Dresser", -3.0, 2.95, 0, 180), ("TableSmall", 1.4, 8.3, 0, 0)],
+    "CabinB": [(n, -x, y, z, 90 if n == "CornerBench" else -a) for n, x, y, z, a in FRONT] + [("PaintWardrobe", 7.4, 4.7, 0, -90), ("FarmBed", -4.75, 7.4, 0, 90), ("=hide:Bed", -4.75, 7.4, .02, 0, (7, 3.8, 1.6)), ("Stool", 1.4, 8.8, 0, 10), ("BirchRod", 8.6, 8.9, 0, -90)],
+    "Painted": [("CornerBench", -11.5, 1.8, 0, 0), ("StubeTable", -6.7, -2.2, 0, 0), ("HeartChair", -6.5, -6.2, 0, 176), ("TileStove", 8.0, -.75, 0, 0), ("PaintWardrobe", 9.1, -11.25, 0, 180), ("PaintChest", 3.9, -11.7, 0, 180),
+                ("MaskStand3|empty", -9.4, -11.0, 0, 150), ("CuckooClock", -11.5, -9.6, 5.2, 90),
+                ("KitchenRange", 8.8, 4.1, 0, 180), ("FarmBed", -8.8, 8.6, 0, 0), ("Cradle", -4.3, 10.6, 0, 6), ("Dresser", 8.8, 12.05, 0, 0), ("Stool", 10.6, 7.8, 0, 30)],
+    "Farm": [("CornerBench", -13.0, -15.0, 0, 90), ("StubeTable", -8.1, -10.9, 0, 0), ("HeartChair", -4.0, -10.7, 0, -84), ("PaintChest", -11.7, -5.3, 0, 90), ("KitchenRange", -9.7, -.95, 0, 0), ("TileStove", -.6, -2.05, 0, 0),
+             ("PaintWardrobe", 11.3, -2.45, 0, -90), ("FarmBed", 8.6, -12.3, 0, -90), ("CuckooClock", 3.0, .45, 5.6, 0),
+             ("Hay", -7.6, 12.5, -.78, 0), ("=hide:Hay", -7.6, 12.3, -.6, 0, (5, 3.6, 3.4)), ("Trough", -8.6, 2.9, -.78, 180), ("Sacks", 1.8, 2.9, -.78, 180), ("Crate", -1.6, 2.7, -.78, 8)],
+    "Bakery": [("InnCounter", 1.0, -3.9, 0, 0), ("BreadShelf", -7.8, -.5, 0, 0), ("Oven", -8.2, 8.2, 0, 0), ("KneadTrough", -.9, 7.4, 0, 90), ("PaintWardrobe", -1.2, 2.95, 0, 180), ("Sacks", 11.0, 10.6, 0, -90), ("Crate", 10.8, 2.7, 0, 6), ("=lamp|lantern", 1, -7, 10.6, 0), ("=lamp|lantern", -1.4, 5.2, 10.6, 0)],
+    "Workshop": [(n, x, y, 0, a) for n, x, y, a in (("MaskStand", 1.4, -8.0, 4), ("MaskStand2|empty", 4.4, -8.5, -6), ("MaskStand3|empty", 7.4, -8.0, 0), ("MaskStand", 10.4, -8.5, 8), ("MaskStand2|empty", 13.3, -8.0, -4))]
+                + [("CarverBench", -3.2, 9.6, 0, 0), ("WorkBench", 1.2, .6, 0, 0), ("MaskWall", 15.05, -4.2, 3.2, -90), ("PaintWardrobe", -13.35, -6.6, 0, 90), ("PaintChest|hide", 13.7, 8.7, 0, -90), ("Stove", -11.4, 3.4, 0, 0), ("Stool", -2.6, 6.6, 0, 0),
+                   ("BirchRod", 4.6, 10.6, 0, 0), ("=lamp|lantern", -7.7, -3.4, 13.4, 0), ("=lamp|lantern", 6.4, -3.4, 13.4, 0)],
+    "Inn": [("InnCounter", -1.6, 9.1, 0, 0), ("PlateShelf", -3.2, 13.95, 3.4, 0), ("InnTable", 14.2, -9.5, 0, 90), ("Table", 4.4, -.9, 0, 0), ("Mugs", 4.4, -.9, 3.4, 0), ("HeartChair", 6.2, 1.9, 0, 12), ("HeartChair", 2.6, -3.9, 0, 170), ("Mugs", 14.2, -9.5, 3.0, 40), ("PaintChest", -4.9, -12.7, 0, 180), ("CuckooClock", 8.2, -13.95, 6, 180),
+            ("TileStove", 13.0, 1.0, 0, -90), ("PaintWardrobe", 17.3, 11.7, 0, -90), ("MaskStand", -6.3, 4.6, 0, 90), ("=lamp|lantern", 4.4, -.9, 13.2, 0), ("=lamp|lantern", -1.4, 9.4, 13.2, 0), ("=lamp|lantern", 13.2, -9.5, 13.2, 0), ("=lamp|lantern", -13.9, 0, 13.2, 0),
+            ("Crate", -17.6, 3.2, -.58, 4), ("Crate", -17.7, 6.2, -.58, -7), ("Crate", -17.6, 4.7, 1.12, 12), ("Sacks", -17.4, 9.6, -.58, 90)],
+    "HayBarn": [("Hay", -5.6, 1.6, 0, 90), ("=hide:Hay", -5.4, 1.6, .2, 90, (5, 3.6, 3.4)), ("WheelBarrow", 6.2, -3.4, 0, 14)],
+    "Church": [("Pew", e * 7.2, y, 0, 180) for y in (14.8, 19.2, 23.6, 28.0, 32.4) for e in (-1, 1)]
+              + [("Altar", 0, 45.0, .55, 0), ("=hide:Altar", 0, 47.65, .55, -90, (1.5, 5.4, 3.6)), ("Confessional", -10.0, 43.6, .55, 90), ("Crib", 8.4, 46.0, .55, -14), ("Font", 9.6, 10.9, 0, 0), ("PaintChest|hide", -5.6, .6, 0, 90),
+                 ("=lamp|lantern", 0, 18.9, 15.6, 0), ("=lamp|lantern", 0, 32.1, 15.6, 0), ("=lamp|lantern", 4.6, 4.6, 12.0, 0)],
+}
+
+
 def prop(f):
-    PROPS[f.__name__] = f
-    return f
+    def g():
+        out = f()
+        for what, x, y, z, yaw, *size in ROOMS.get(f.__name__, ()):
+            at = V(x, y, FLOOR[f.__name__] + z)
+            kind, _, tag = what[1:].partition("|")
+            NOTES[f.__name__].append((kind, at, V(*(size[0] if size else (1, 1, 1))), Z(yaw), tag) if what[0] == "=" else ("prop", at, V(1, 1, 1), Z(yaw), what))
+        return out
+    g.__name__ = f.__name__
+    PROPS[f.__name__] = g
+    return g
 
 
 def hole(at, wide, low, high, kind="gap", **k):
@@ -30,7 +66,7 @@ def cabin(name, seed, wood, e, chimney, off):
     front = [hole(at(3, DW), DW, F, F + DH, "door", leaf=None, tag="Sign", lamp=at(3, DW) + DW / 2 + 3.6 * e), hole(at(11.4, 3.4), 3.4, F + 3.2, F + 7.0, "window", lit=True)]
     back = [hole(at(11.2, DW), DW, F, F + DH, "door", leaf=82), hole(at(3.4, 3.2), 3.2, F + 3.4, F + 6.8, "window")]
     far = [hole(4.4, 3.2, F + 3.2, F + 6.9, "window", lit=True)]                    # the wall away from the door
-    near = [hole(D - 9.0 - 4.0, 4.0, F + 2.6, F + 6.7, "vault")]                    # out of the front room, beside the stove
+    near = [hole(10.5, 4.0, F + 2.6, F + 6.7, "vault")]                    # out of the front room, beside the stove
     turn = lambda q: [dict(k, at=D - k["at"] - k["wide"]) for k in q]
     right, left = (far, near) if e > 0 else (turn(near), turn(far))
     for a, b, hs in (((-x, -y), (x, -y), front[:1]), ((x, -y), (x, y), []), ((x, y), (-x, y), back[:1]), ((-x, y), (-x, -y), [])):
@@ -52,13 +88,13 @@ def cabin(name, seed, wood, e, chimney, off):
 @prop
 def Cabin():
     """Dark larch, green shutters."""
-    return cabin("Cabin", 301, Timber(), 1, (4.6, 3.4), [(1, 5.6, 3.2, 4.6)])
+    return cabin("Cabin", 301, Timber(), 1, (7.9, 3.2), [(1, 5.6, 3.2, 4.6)])
 
 
 @prop
 def CabinB():
     """Older and greyer, red shutters. The mill, the forester and the hut on the pasture are built like this."""
-    return cabin("CabinB", 302, Timber((112, 92, 76), (150, 122, 94), (92, 72, 58), (128, 48, 40), (208, 190, 150), (176, 164, 144)), -1, (-4.4, 3.4), [(-1, -4.6, 2.6, 5.4)])
+    return cabin("CabinB", 302, Timber((112, 92, 76), (150, 122, 94), (92, 72, 58), (128, 48, 40), (208, 190, 150), (176, 164, 144)), -1, (-7.9, 3.2), [(-1, -4.6, 2.6, 5.4)])
 
 
 def ground(h, W, D, F, E, front=(), right=(), back=(), left=(), corners=True):
@@ -123,7 +159,7 @@ def Farm():
     x, y = W / 2, D / 2
     g = h.gable(W, E, p)
     h.clay((-x, -y), (x, -y), F, H, [hole(3.4, 3.4, F + 3.0, F + 6.9, "window", lit=True), hole(10.6, DW, F, F + DH, "door", leaf=None, tag="Sign", lamp=16.6), hole(19.6, 3.4, F + 3.0, F + 6.9, "window", lit=True)], dado=1.4, bare=0, foot=2.1)
-    h.clay((x, -y), (x, B), F, H, [hole(5.6, 4.0, F + 2.6, F + 6.7, "vault")], dado=1.4, bare=0, foot=2.1, ends=(1, 0))
+    h.clay((x, -y), (x, B), F, H, [hole(6.4, 4.0, F + 2.6, F + 6.7, "vault")], dado=1.4, bare=0, foot=2.1, ends=(1, 0))
     h.clay((-x, B), (-x, -y), F, H, [hole(5.6, 3.2, F + 3.0, F + 6.9, "window", lit=True)], dado=1.4, bare=0, foot=2.1, ends=(0, 1))
     for sx in (-1, 1):
         h.quoins(sx * x, -y, -.6, H, -sx, 1)
@@ -155,7 +191,7 @@ def Farm():
     h.alp(-x, x, -y, y, E, p, over=3.6, ends=(5.2, 3.0), off=[(1, 7, 5.0, 7.4), (-1, -9, 2.6, 3.4)], seed=4)
     h.balcony((-x + 1, -y - .45), (x - 1, -y - .45), H + .1, deep=3.0, strip=h.t.out)
     h.steps_(-x + 10.6 + DW / 2, -y - .5, F, DW + 2)
-    h.chimney_(-5.4, -3.6, F, E + 8.0)
+    h.chimney_(-5.4, -1.0, F, E + 8.0)
     return h.shapes()
 
 
@@ -167,8 +203,8 @@ def Bakery():
     x, y = W / 2, D / 2
     ground(h, W, D, F, E, [hole(3.4, DW, F, F + DH, "door", leaf=88, lamp=9.6), hole(12.2, 7.6, F + 2.8, F + 7.4, "vault", shut=170)],
            [hole(4.6, 3.4, F + 3.0, F + 6.8, "window", lit=True), hole(16.4, 4.0, F + 2.7, F + 6.8, "vault")],
-           [hole(4.0, DW, F, F + DH, "door", leaf=80), hole(16.6, 3.2, F + 3.2, F + 6.8, "window")],
-           [hole(5.0, 3.2, F + 3.2, F + 6.8, "window", lit=True), hole(16.6, 3.2, F + 3.2, F + 6.8, "window", lit=True)])
+           [hole(4.0, DW, F, F + DH, "door", leaf=80), hole(10.6, 3.2, F + 3.2, F + 6.8, "window")],
+           [hole(16.6, 3.2, F + 3.2, F + 6.8, "window", lit=True)])
     g = h.gable(W, E, p)
     for a, b in (((-x, -y), (x, -y)), ((x, y), (-x, y))):
         h.beams(a, b, E, E + .02, top=g, solid=False, high=1.05, cross=(None, None))
@@ -179,7 +215,7 @@ def Bakery():
     h.alp(-x, x, -y, y, E, p, over=3.4, ends=(5.0, 2.8), off=[(1, 3.6, 5.2, 8.6)], seed=5)
     h.steps_(-x + 3.4 + DW / 2, -y - .5, F, DW + 2)
     h.steps_(x - 4.0 - DW / 2, y + .5, F, DW + 1.2, yaw=180)
-    h.chimney_(7.4, 8.4, F, E + 9.6, wide=3.4)
+    h.chimney_(-8.2, 10.4, F, E + 9.6, wide=3.4)
     return h.shapes()
 
 
@@ -218,7 +254,7 @@ def Inn():
     x, y = W / 2, D / 2
     q = -x + 10.8                                                              # the wall between passage and hall
     ground(h, W, D, 0, H, [hole(1.6, 8.4, 0, 12.9, "mouth", open=(None, None)), hole(14.6, 3.6, F + 3.0, F + 7.2, "window", lit=True), hole(20.4, 5.0, F, F + 8.2, "door", leaf=92, lamp=27.0), hole(30.4, 3.6, F + 3.0, F + 7.2, "window", lit=True)],
-           [hole(5.0, 3.6, F + 3.0, F + 7.0, "window", lit=True), hole(12.6, 4.2, F + 2.6, F + 6.9, "vault"), hole(21.4, 3.4, F + 3.2, F + 7.0, "window")],
+           [hole(5.0, 3.6, F + 3.0, F + 7.0, "window", lit=True), hole(12.6, 4.2, F + 2.6, F + 6.9, "vault"), hole(18.6, 3.4, F + 3.2, F + 7.0, "window")],
            [hole(4.4, DW, F, F + DH, "door", leaf=84), hole(13.6, 3.4, F + 3.2, F + 7.0, "window", lit=True), hole(W - 1.6 - 8.4, 8.4, 0, 12.9, "mouth", open=(None, None))],
            [hole(12.0, 3.2, F + 4.4, F + 7.6, "window")])
     h.clay((q, -y), (q, y), 0, H - .3, [hole(6.0, 8.6, 0, 13.0, "gap")], ends=(2, 2), thick=1.0, bare=0, foot=1.2, dado=1.4)
@@ -337,7 +373,7 @@ VIEWS = {}
 
 if __name__ == "__main__":
     out, *a = sys.argv[sys.argv.index("--") + 1:]
-    write_notes(os.path.join(out, "TirolHousesNotes.luau"), by="art/source/tirol/houses.py") if False else None
-    forge.main("TirolHouses", PROPS, a, out, views=VIEWS)
+    tag = os.environ.get("TAG", "")
+    forge.main("TirolHouses" + tag, PROPS, a, out, views=VIEWS)
     if a[:1] != ["look"]:
-        write_notes(os.path.join(out, "TirolHousesNotes.luau"), by="art/source/tirol/houses.py")
+        write_notes(os.path.join(out, "TirolHouses%sNotes.luau" % tag), by="art/source/tirol/houses.py")

@@ -659,14 +659,17 @@ People.Props = {
 			piece(m, V3(0.035, 0.17, 0.17), CF(-0.13 + i * 0.13, 0, 0), rgb(48, 34, 24), M.Slate, ROUND)
 		end
 	end,
-	Door = function(m) -- a shut one, seven wide. The doors of the map stand open, because people have to run through them
-		for e = -1, 1, 2 do
-			piece(m, V3(3.46, 10.5, 0.2), CF(e * 1.75, 0, 0), rgb(116, 92, 60), M.WoodPlanks)
-			for _, y in { -3.9, 0.2, 4.2 } do
-				piece(m, V3(3.3, 0.5, 0.34), CF(e * 1.75, y, 0), rgb(84, 64, 42), M.Wood)
-			end
+	Door = function(m) -- a shut one for a doorway 4.5 wide and 7.5 high: boards, two ledges, a brace. The doors of the map stand open, because people have to run through them
+		local tone = { rgb(196, 160, 116), rgb(176, 142, 100), rgb(208, 172, 126), rgb(184, 148, 104), rgb(200, 166, 118) }
+		for i = 1, 5 do
+			local board = piece(m, V3(7.45 - (i % 2) * 0.05, 0.86, 0.16), CF((i - 3) * 0.89, 0, 0.004 * i) * UP, tone[i], M.WoodPlanks)
+			board.MaterialVariant = "ForkRough"
 		end
-		piece(m, V3(0.16, 0.9, 0.5), CF(0.4, -0.9, -0.1), rgb(40, 38, 38), M.CorrodedMetal)
+		for _, y in { -2.6, 2.5 } do
+			piece(m, V3(4.2, 0.46, 0.14), CF(0, y, -0.14), rgb(140, 110, 76), M.WoodPlanks).MaterialVariant = "ForkRough"
+		end
+		piece(m, V3(6.1, 0.4, 0.1), CF(0, -0.05, -0.12) * CFrame.Angles(0, 0, 0.88), rgb(146, 115, 80), M.WoodPlanks).MaterialVariant = "ForkRough"
+		piece(m, V3(0.12, 0.8, 0.34), CF(1.75, -0.3, -0.2), rgb(40, 38, 38), M.CorrodedMetal)
 	end,
 	Cuatro = function(m) -- held where the right hand strums. Its neck points along +X
 		local wood, dark = rgb(156, 98, 52), rgb(74, 44, 28)

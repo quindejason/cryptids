@@ -148,11 +148,44 @@ def walk(name, a, b):
     print("WALK", name, "%.0f studs:" % far, "free" if not bad else "; ".join(bad[:8]))
 
 
+def columns(part, parts, done):
+    """MapKit's terrain for one part of the columns: how high, and which slot lies on top."""
+    def terrain(b, height, surface, under=None, water=None):
+        half = b.h["Half"]
+        n = int(half / 2)
+        for i in range(part, n, parts):
+            x = -half + (i + .5) * 4
+            for k in range(n):
+                z = -half + (k + .5) * 4
+                h = luau.one(height(x, z))
+                done[(int(-half / 4) + i, int(-half / 4) + k)] = (float(h), int(luau.one(surface(x, z, h))))
+        raise SystemExit
+    return terrain
+
+
+def share(out, builder, kits, keep, parts=8):
+    """The ground takes ten minutes: eight processes do it in one or two."""
+    import subprocess
+    py = os.path.join(sys.prefix, "bin", "python.exe" if os.name == "nt" else "python3")
+    if not os.path.exists(py):
+        return False
+    way = [py, os.path.abspath(__file__), "--", out, builder] + ["%s=%s" % (k, ",".join(v)) for k, v in kits.items()]
+    jobs = [subprocess.Popen(way + ["LAND:%d/%d:%s" % (i, parts, keep)]) for i in range(parts)]
+    if any([j.wait() for j in jobs]):
+        return False
+    np.savez_compressed(keep, a=np.concatenate([np.load(keep + ".%d.npz" % i)["a"] for i in range(parts)]))
+    for i in range(parts):
+        os.remove(keep + ".%d.npz" % i)
+    return True
+
+
 def main(out, builder, a):
     global OUT
     OUT = out
-    import bpy
-    kits = dict(q.split("=", 1) for q in a if "=" in q and ">" not in q and not q.startswith("water="))
+    piece = next((q[5:].split(":", 1) for q in a if q.startswith("LAND:")), None)
+    if not piece:
+        import bpy
+    kits = dict(q.split("=", 1) for q in a if "=" in q and ">" not in q and not q.startswith(("water=", "LAND:")))
     kits = {k: v.split(",") for k, v in kits.items()}
     water = next((float(q[6:]) for q in a if q.startswith("water=")), None)
     shots = [q for q in a if ">" in q]
@@ -171,6 +204,17 @@ def main(out, builder, a):
     text = open(os.path.join(stage.BUILD, builder + ".luau"), encoding="utf8").read()   # the ground takes minutes: it is kept as long as nothing above "return function" and no surface changes
     key = hashlib.md5((text.split("\nreturn function")[0] + text.split("b:terrain(")[-1].split("b:sea(")[0]).encode()).hexdigest()[:12]
     keep = os.path.join(out, "land_%s_%s.npz" % (builder, key))
+    if piece:
+        part, parts = [int(v) for v in piece[0].split("/")]
+        got = {}
+        require(folder.MapKit).h["terrain"] = columns(part, parts, got)
+        try:
+            require(folder.FindFirstChild(builder))()
+        except SystemExit:
+            np.savez_compressed(piece[1] + ".%d.npz" % part, a=np.array([(a, b, h, m) for (a, b), (h, m) in got.items()]))
+        return
+    if not os.path.exists(keep) and "slow" not in a:
+        print("SEE the ground is new:", "done" if share(out, builder, kits, keep) else "the short way failed, now slowly")
     if os.path.exists(keep):
         q = np.load(keep)["a"]
         land.update({(int(a), int(b)): (h, int(m)) for a, b, h, m in q})

@@ -171,9 +171,9 @@ end)
 
 ---------------------------------------------------------------- the button
 local gui = View.screen("Vault", 3)
-local group = View.group(gui, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.66), UDim2.fromOffset(300, 40))
+local group = View.group(gui, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.725), UDim2.fromOffset(300, 40))
 local cap, setKey = View.key(group, 28, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0.5, -58, 0.5, 0) })
-local line = View.text(group, 20, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0.5, -48, 0.5, 0), Size = UDim2.fromOffset(240, 26), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false })
+local line = View.say(group, 20, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0.5, -48, 0.5, 0), Size = UDim2.fromOffset(240, 26), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false })
 gui.Enabled = false
 
 local seen, lookAt, pressed = nil, 0, 0
@@ -198,8 +198,8 @@ function Vault.step()
 	local char = View.char()
 	local root = char and char.PrimaryPart
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
-	local can = root and hum and not going and View.playing() and View.role() == "Survivor" and not View.menu and not root.Anchored
-		and not (char:GetAttribute("Seat") or char:GetAttribute("Aboard") or char:GetAttribute("ChainLeft") or char:GetAttribute("BeingKilled") or char:GetAttribute("Cranking"))
+	local can = root and hum and not going and View.playing() and View.role() == "Survivor" and not View.menu and not View.working and not root.Anchored
+		and not (char:GetAttribute("Seat") or char:GetAttribute("Aboard") or char:GetAttribute("ChainLeft") or char:GetAttribute("BeingKilled"))
 	if not can then
 		seen, gui.Enabled = nil, false
 		return

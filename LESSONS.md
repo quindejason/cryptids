@@ -47,6 +47,10 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 ## Flickering surfaces
 - **Two surfaces in the same place flicker.** `MapBuilders.Clipping` compares every pair of faces that overlap, found about 3,600 pairs on the maps, lobby and corridor, and moves them apart by a hair. It runs on every rebuild. Tested: 0 left everywhere after the rebuild. **Maps built with `CinemaBuilders/MapKit` never run it.** For those, Brady's Claudes use the newer check in his private vault (`playbooks/no-clipping.md`), which has not run in Studio yet.
 
+- **A floor ends 0.2 before the outer face of its wall.** When both end in one plane, the whole wall flickers.
+- **Cloth, paper and leaves are drawn from both sides.** Leave 0.05 of air behind them.
+- **`TWIN=1` before a forge run** (`art/source/tools/twin.py`) prints every pair of boards in one model that share a surface.
+
 ## Light and dark
 - **Very dark surfaces turn grey under a flashlight.** Roblox adds a grey sheen worth about 33 of 255 to everything. Keep skins and fur above about 40, warm-toned and rough.
 - **A black, dense `Atmosphere` swallows light.** Set its density to 0 indoors and wherever a lamp has to reach.
@@ -76,6 +80,10 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 
 - **A `ViewportFrame` in a `SurfaceGui` only shows from `PlayerGui`,** with `Adornee` set to the part. Inside the world it stays empty. And `PivotTo` on a model also moves the parts inside such a picture.
 - **`string.upper` and `string.split(name, "")` work on bytes.** "Silbón" comes out broken. Go through `utf8.codes`.
+
+- **Path finding looks through a wall that is only 0.5 thick.** Make the collision of thin walls 0.9.
+- **`calm.py` made boards longer** when it moved them apart (7 studs became 9.8). It scaled all directions by one factor. Fixed 26 Dec: each direction grows by the same small step.
+- **An open door leaf is solid too.** Walk every room once after the doors are in, or leave the leaf out.
 
 ## Speed
 - **Big see-through particles are the most expensive thing we had.** Eleven mist clouds of size 24 cost a third of the graphics time. Use `Atmosphere` for fog.

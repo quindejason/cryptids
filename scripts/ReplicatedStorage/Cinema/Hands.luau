@@ -206,8 +206,8 @@ function Hands.new(body, id)
 end
 
 function Hands:play(name, speed)
-	local low = name == "SwingLow" -- the same arm, lower: for somebody who crouches (Shared/Swings)
-	name = low and "Swing" or name
+	local low = name == "SwingLow" or name == "Swing2Low" -- the same arm, lower: for somebody who crouches (Shared/Swings)
+	name = low and name:sub(1, -4) or name
 	local act = self.spec.Acts[name] or self.spec.Acts[(self.spec.Call or {})[name] or ""]
 	if act then
 		self.act = { data = act, t = 0, speed = speed or 1, low = low }
@@ -293,6 +293,10 @@ function Hands:plan(dt, s)
 		self.told = smooth(0, 1, self.tally)
 		if self.told > 0 then
 			lay(Curve.at(count.keys, (self.clock or workspace:GetServerTimeNow()) % count.long), self.told)
+			self.low = ease(self.low or 0, s.speed > 1.5 and 0 or 1, 7, dt) -- standing still he is down on his knees, and sees from there
+			if spec.Down then
+				hold(spec.Down, self.told * self.low)
+			end
 		end
 	end
 	if act then

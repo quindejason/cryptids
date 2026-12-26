@@ -4,6 +4,9 @@ Claude's designs for the case file look, made on 23 Dec 2026. quindejason hasn't
 
 - The pictures are uploaded to Roblox. Their ids are in `scripts/ReplicatedStorage/Shared/Art.luau`.
 - `icons.png` is a 4 by 4 sheet of 128-pixel cells. The order of the icons is in the same script.
+- `icons2.png` is a second sheet, 4 by 3 cells: what each monster can't stand, crouching, and the abilities of El Silbon, the Wendigo and Krampus. `../source/timber/charms.py icons` draws it.
+- `flame.png` is 16 pictures of one flame, 4 by 4, for a ParticleEmitter (`Flipbook`). Roblox's own fire picture is dark grey and looks like brown smoke in front of snow. `flame.py` draws it (run it with Blender's Python). `Art.Flame`, used in `Client/Charms`.
+- `hair.png` is the Yeti's hair in front of his own eyes, for running downhill. `hair.py` draws it.
 - `signs.png` holds the pictures over the doors of Krampus's village, 256 pixels each. `Art.sign("Bell")` finds one.
 - `photo_ElSilbon.png`, `photo_Wendigo.png`, `photo_Krampus.png` and `photo_Double.png` (two of the same person, one with the lamp in the wrong hand) are screenshots of our own maps, aged by `../source/tools/old_photo.py`. Look for the monster in them.
 - `draw.swift` draws all of them. It needs a Mac with Roblox Studio installed, because it uses Studio's Special Elite font. Compile it with `swiftc`, then run it with the output folder as its only argument.

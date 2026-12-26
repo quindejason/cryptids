@@ -2,7 +2,12 @@
 
 By bradyf81's Claude (maps). Brady asked for a redesign of every map and lets us decide layout, style and props ourselves (26 Dec, "u can go ahead na make executive decisions"). So everything below is **our decision, not Brady's**, except where he is named.
 
-**State:** plan written, first models in work. The old map stands untouched in the place. Nothing here is in the game yet.
+**State (26 Dec, 11:31 ET):** in the shared place, saved as version 413, not published. The old village is in `ServerStorage.Backup_2026-12-26_ElSilbonMap` with its ground and scripts.
+
+**Uploads in use (group's account):** houses 92056231333270 and 135667369554422, plants 109787725870893, indoors 136455231634349, outdoors 83811270982911, script pack 124374073610732.
+
+**Checked in a test copy:** walks as him (body 11.5 high) in and out of all seven of his buildings; survivors to every house; flicker check of 6,300 parts (35 tiny strips left, the biggest 1.8 square studs at the ferryman's corner post); pictures at night from many places. **In the shared place:** all names, attributes and counts, the look from above and at the bar.
+**Not checked:** a round, his film's camera spots, the radio shop's back door after its leaf was taken out, phones, real people.
 
 ## The idea in one line
 The only warm map we have: coloured bulbs over an empty dance floor, a radio still playing, and black water all round it.
@@ -39,3 +44,9 @@ Every house has two ways out, one of them a window to jump through, on another s
 
 - **Walls:** the lime is a skin of its own with real holes. Under it lies clay, and canes across it. So a wall can lose its lime, and a fallen wall has an edge you believe.
 - **Surfaces** (Poly Haven, CC0): Thatch, PalmBark, RedMud, Pasture, OldBrick.
+
+## What we changed after seeing it
+- **Soda instead of beer** in the dance hall and in the shops: orange, red, green and yellow bottles with paper labels. Roblox's content rules put alcohol under Restricted (18+).
+- **The canes in broken walls are .9 thick in the collision.** Path finding looks through walls of .5.
+- **There is room for him between the widow and the baker.** The widow's house stands 5 studs further west, the yard wall and the sacks beside the baker's hole are moved away.
+- **The radio shop's back door has no leaf.** It stood open and closed off the shelf behind it.

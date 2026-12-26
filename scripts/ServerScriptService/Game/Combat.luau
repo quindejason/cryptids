@@ -7,6 +7,7 @@ local Moves = require(ReplicatedStorage.Shared.Moves)
 local Swings = require(ReplicatedStorage.Shared.Swings)
 local Chain = require(ReplicatedStorage.Shared.Chain)
 local Actors = require(script.Parent.Actors)
+local Tally = require(script.Parent.Tally)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
@@ -58,6 +59,7 @@ local function facing(a, b)
 	local look = a.root.CFrame.LookVector
 	return offset.Magnitude, flat.Unit:Dot(Vector3.new(look.X, 0, look.Z).Unit)
 end
+Combat.facing = facing
 
 -- Chases. Somebody it sees closer than Chase.Near, in front of it, is being chased. Out of its sight for Chase.Lose seconds they
 -- have got away: its senses leave them alone for a while (attribute LostUntil: Client/Senses, Client/Warn), and they get
@@ -70,6 +72,7 @@ local function chaseEnds(s, how, now)
 			log[how] += 1
 			log.seconds += long
 			table.insert(log, { how, math.round(long * 10) / 10, math.round(s.chaseGap) })
+			Tally.chase(s, how, long)
 		end
 		s.chaseFrom = nil
 	end
@@ -82,7 +85,8 @@ function Combat.look()
 			continue
 		end
 		local distance, dot = facing(c, s)
-		if not (s.hidden and not s.found) and distance < Chase.Near * 1.8 and (dot > -0.2 or distance < 12) and clearView(c, s) then
+		local smoke = now < (s.smokeUntil or 0) and distance > 8 -- Game/Charms
+		if not (s.hidden and not s.found) and not smoke and distance < Chase.Near * 1.8 and (dot > -0.2 or distance < 12) and clearView(c, s) then
 			s.seenAt = now
 			if not s.chaseFrom and distance < Chase.Near and dot > 0.5 and c.root.AssemblyLinearVelocity.Magnitude > 6 then
 				s.chaseFrom, s.chaseGap = now, distance
@@ -104,6 +108,22 @@ end
 
 local function setReady(c, attribute, at)
 	c.char:SetAttribute(attribute, workspace:GetServerTimeNow() + (at - os.clock()))
+end
+
+-- He can neither attack nor use his ability until then. onlyAbility: he can still attack
+function Combat.still(c, untilTime, onlyAbility)
+	c.attackAt, c.abilityAt = onlyAbility and c.attackAt or math.max(c.attackAt, untilTime), math.max(c.abilityAt, untilTime)
+	setReady(c, "AttackReadyAt", c.attackAt)
+	setReady(c, "AbilityReadyAt", c.abilityAt)
+end
+
+-- Nobody's senses find them for so long
+function Combat.vanish(s, seconds)
+	s.lostUntil = os.clock() + seconds
+	local untilTime = workspace:GetServerTimeNow() + seconds
+	s.char:SetAttribute("Unseen", untilTime) -- first: Client/Warn doesn't say "you got away" for this one
+	s.char:SetAttribute("LostUntil", untilTime)
+	s.char:SetAttribute("SeenUntil", nil)
 end
 
 local function endKill(c, s)
@@ -212,6 +232,9 @@ local function hurt(c, s)
 	local H, now = Config.Hurt, os.clock()
 	chaseEnds(s, "hit", now)
 	s.hurt, s.hurtAt = true, now
+	if s.work then -- whatever they had their hands on
+		s.work.quit(s)
+	end
 	s.char:SetAttribute("Hurt", true)
 	s.stamina = math.max(s.stamina, H.Stamina)
 	s.slowUntil = 0
@@ -265,13 +288,20 @@ local function gap(a, b, c, d)
 	return (a + u * s - c - v * t).Magnitude
 end
 
+local KILL = { Cooldown = 0, Slow = 0 }
+local function missed(c) -- what a blow into the air costs it
+	KILL.Cooldown, KILL.Slow = Config.Kill.MissCooldown, Config.Kill.MissSlow
+	return Config.Cryptids[c.char:GetAttribute("CryptidId")].Miss or KILL
+end
+
 local function begin(c, S, low, now)
-	c.swing = { S = S, low = low, from = now, at = 1, shown = {} }
+	c.slide = nil
+	c.swing = { S = S, low = low, from = now, at = 1, shown = {}, look = (c.root.CFrame.LookVector * Vector3.new(1, 0, 1)).Unit }
 	-- El Silbón's sack gets wider and heavier with everybody who is in it (Client/Motion shows it)
 	c.fuller = math.min((c.char:GetAttribute("Sack") or 0) * 0.13, 0.5)
-	c.attackAt = now + S.to / S.speed + Config.Kill.MissCooldown + c.fuller
+	c.attackAt = now + S.to / S.speed + missed(c).Cooldown + c.fuller
 	setReady(c, "AttackReadyAt", c.attackAt)
-	Effect:FireAllClients("Swing", c.char, low)
+	Effect:FireAllClients("Swing", c.char, low, nil, S.act:sub(1, 6) == "Swing2")
 end
 
 local function level(cf)
@@ -285,8 +315,16 @@ local function reach(c, w, cf, t, seen)
 	while path[w.at] and path[w.at][1] <= t do
 		local k = path[w.at]
 		local a, b = cf * (k[2] * size), cf * (k[3] * size)
+		local a2, b2
+		if w.S.both then
+			local over = Vector3.new(-size, size, size)
+			a2, b2 = cf * (k[2] * over), cf * (k[3] * over)
+		end
 		if Combat.showHits then
 			table.insert(w.shown, { a, b })
+			if a2 then
+				table.insert(w.shown, { a2, b2 })
+			end
 		end
 		local hit, best
 		for _, s in Actors.survivors() do
@@ -295,8 +333,12 @@ local function reach(c, w, cf, t, seen)
 			end
 			local at = stood(s, seen)
 			local foot = at - Vector3.new(0, s.hum.HipHeight + s.root.Size.Y / 2 - 0.8, 0)
-			local far = gap(a, b, foot, at + Vector3.new(0, s.crouch and 0.7 or 1.5, 0))
-			if far < TOUCH + (c.fuller or 0) and (not best or far < best) and clearView(c, s) then
+			local head = at + Vector3.new(0, s.crouch and 0.7 or 1.5, 0)
+			local far = gap(a, b, foot, head)
+			if a2 then -- the other arm, and what comes between the two: him
+				far = math.min(far, gap(a2, b2, foot, head), gap((a + a2) / 2, (b + b2) / 2, foot, head))
+			end
+			if far < TOUCH + w.S.wide + (c.fuller or 0) and (not best or far < best) and clearView(c, s) then
 				hit, best = s, far
 			end
 		end
@@ -311,23 +353,37 @@ end
 local function finish(c, w, hit, now)
 	c.swing = nil
 	if Combat.showHits then
-		Combat.showHits(w.shown, hit and hit.root.Position, TOUCH)
+		Combat.showHits(w.shown, hit and hit.root.Position, TOUCH + w.S.wide)
 	end
 	if not hit and Combat.pull then -- Game/Hides: whoever it found in a hiding place
 		hit = Combat.pull(c)
 	end
 	if hit then
 		(hit.hurt and startKill or hurt)(c, hit)
+	elseif w.S.again then
+		begin(c, Swings.path(c.char:GetAttribute("CryptidId"), w.low, true), w.low, now)
 	else
-		c.attackAt = now + Config.Kill.MissCooldown
-		c.slowMissUntil = now + Config.Kill.MissSlow
+		local m = missed(c)
+		c.attackAt = now + m.Cooldown
+		c.slowMissUntil = now + m.Slow
 		setReady(c, "AttackReadyAt", c.attackAt)
+		if w.S.slide and not c.player then
+			c.slide = { from = now, long = w.S.slide, look = w.look }
+		end
 	end
 end
 
 function Combat.swings(now) -- every frame, from Round
 	local c = Actors.cryptid()
 	local w = c and c.swing
+	if c and c.slide then -- a bot that threw itself at nobody
+		local t = (now - c.slide.from) / c.slide.long
+		if t >= 1 or c.killing or now < c.stunnedUntil then
+			c.slide = nil
+		else
+			Swings.slide(c.root, c.slide.look, t)
+		end
+	end
 	if not w then
 		return
 	end
@@ -343,7 +399,7 @@ function Combat.swings(now) -- every frame, from Round
 		return
 	end
 	if t < S.contact then
-		Swings.push(c.root, c.char:GetAttribute("CryptidId"), Actors.list, w.low)
+		Swings.push(c.root, c.char:GetAttribute("CryptidId"), Actors.list, S, w.look)
 	end
 	local hit = reach(c, w, level(c.root.CFrame), t)
 	if hit or t > S.to then
@@ -403,12 +459,22 @@ function Combat.attack(c, quiet, low)
 		return true
 	end
 	if not quiet then
-		c.attackAt = now + Config.Kill.MissCooldown
-		c.slowMissUntil = now + Config.Kill.MissSlow
+		c.attackAt = now + missed(c).Cooldown
+		c.slowMissUntil = now + missed(c).Slow
 		setReady(c, "AttackReadyAt", c.attackAt)
 		Effect:FireAllClients("Swing", c.char)
 	end
 	return false
+end
+
+-- Somebody made him let go of the one he is killing
+function Combat.release(c, by)
+	local victim = c.killing
+	if victim then
+		endKill(c, victim)
+		victim.mods.escape = { add = Config.Survivor.EscapeBoost, untilTime = os.clock() + Config.Survivor.EscapeBoostSeconds }
+		Effect:FireAllClients("Saved", victim.char, victim.name, by.name)
+	end
 end
 
 function Combat.stun(s)
@@ -426,9 +492,11 @@ function Combat.stun(s)
 		hit = distance <= Config.Stun.Range and dot > 0.35 and clearView(s, c)
 	end
 	Effect:FireAllClients("Flare", s.char, hit and c.char or nil)
+	Tally.tool(s, "Flare", "Used")
 	if not hit then
 		return false
 	end
+	Tally.tool(s, "Flare", "Worked")
 	c.stunnedUntil = now + Config.Stun.Seconds
 	c.immuneUntil = c.stunnedUntil + Config.Stun.Immunity
 	c.mods = {}
@@ -436,12 +504,7 @@ function Combat.stun(s)
 		Combat.unmask(c, "flare")
 	end
 	s.stamina = math.min(1, s.stamina + Config.Stun.Breath)
-	local victim = c.killing
-	if victim then
-		endKill(c, victim)
-		victim.mods.escape = { add = Config.Survivor.EscapeBoost, untilTime = now + Config.Survivor.EscapeBoostSeconds }
-		Effect:FireAllClients("Saved", victim.char, victim.name, s.name)
-	end
+	Combat.release(c, s)
 	return true
 end
 
@@ -562,10 +625,11 @@ function Abilities.Yeti(c)
 end
 
 -- A first version, quindejason's to change. The whistle has nothing to do with it: that is on its own beat in Client/Score.
--- He counts his bones (Brady, 24 Dec): he walks on, slower, and can't grab. Whoever moves while he counts, he sees through
+-- He counts his bones (Brady, 24 and 26 Dec): he kneels over his sack, may walk on, slower and bent, and can't grab. Whoever moves while he counts, he sees through
 -- the walls for a while. What it looks and sounds like hangs on the attribute Counting (Client/Motion, Client/Score).
 function Abilities.ElSilbon(c)
 	local FREE = 0.6 -- seconds until he can grab again, when he stops early
+	local DOWN, UP = 0.7, 0.45 -- seconds he is held on his knees when it begins, and when it ends
 	local COUNTS, FIRST, SEEN = 6.4, 1.4, 6 -- the sack comes round first: that long they have to read the sign and stop (Client/Warn)
 	local now = os.clock()
 	local over = now + COUNTS
@@ -574,11 +638,16 @@ function Abilities.ElSilbon(c)
 	c.char:SetAttribute("CountFrom", clock + FIRST)
 	c.char:SetAttribute("Counting", true)
 	local o = begins(c)
-	c.mods.count = { add = (Config.Cryptids.ElSilbon.Ability.Pace - 1) * Config.Cryptids.ElSilbon.Speed, untilTime = over }
+	local own = Config.Cryptids.ElSilbon.Speed
+	local slow = (Config.Cryptids.ElSilbon.Ability.Pace - 1) * own
+	c.mods.count = { add = -own, untilTime = over } -- down on his knees first. After that he may get up and walk while he counts
 	c.attackAt = math.max(c.attackAt, over)
 	setReady(c, "AttackReadyAt", c.attackAt)
 	task.spawn(function()
 		while os.clock() < now + FIRST and not o.stopped do
+			if c.mods.count and os.clock() > now + DOWN then
+				c.mods.count.add = slow
+			end
 			task.wait()
 		end
 		o.short = false -- from here on somebody may be marked: the full wait
@@ -588,6 +657,9 @@ function Abilities.ElSilbon(c)
 				if s.alive and not s.aboard and Vector3.new(v.X, 0, v.Z).Magnitude > 2 then
 					s.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + SEEN) -- Client/Senses
 				end
+			end
+			if c.mods.count and os.clock() > over - UP then -- and he ends it on his knees
+				c.mods.count.add = -own
 			end
 			task.wait(0.1)
 		end

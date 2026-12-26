@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Actors = require(script.Parent.Actors)
 local Config = require(ReplicatedStorage.Shared.Config)
+local Jobs = require(ReplicatedStorage.Shared.Jobs)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
@@ -25,6 +26,7 @@ function Kit.new(map, survivors)
 	}, Kit)
 	kit.boxes = require(script.Parent.Boxes).new(kit) -- chests and closets that can be searched
 	kit.hides = require(script.Parent.Hides).new(kit) -- and those you can hide in
+	kit.charms = require(script.Parent.Charms).new(kit) -- flares, and what tonight's monster can't stand
 	require(script.Parent.Topples)(kit) -- dead trees to push over behind you
 	return kit
 end
@@ -88,12 +90,17 @@ end
 -- o = { action, object, hold, range, role, can(actor), why, done(actor), pose (held while
 -- the button is down, see Shared/Moves), begin(actor), needs (the thing you must carry: without
 -- it in your hands you don't see the prompt at all), extra = true (nice to have: bots leave it alone),
+-- job (a name from Shared/Jobs: no holding of a button, they do it with their own hands), step(n, all) after each step of it,
 -- lift (so many studs higher: a tall monster looks over what lies at its feet, and then there is no prompt) }
 function Kit:task(part, o)
+	local job = o.job and Jobs[o.job]
+	if job then
+		o.hold = job.seconds -- a bot stands there that long
+	end
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = o.action
 	prompt.ObjectText = o.object or ""
-	prompt.HoldDuration = o.hold or 0
+	prompt.HoldDuration = job and 0 or o.hold or 0
 	prompt.MaxActivationDistance = o.range or 10
 	prompt.RequiresLineOfSight = false
 	prompt.Style = Enum.ProximityPromptStyle.Custom
@@ -118,6 +125,7 @@ function Kit:task(part, o)
 			and not actor.beingKilled
 			and not actor.killing
 			and actor.role == (o.role or "Survivor")
+			and (actor.player or not job or job.own or not next(t.workers)) -- a bot doesn't take it out of your hands
 			and (not o.can or o.can(actor))
 	end
 	function t.perform(actor)
@@ -148,8 +156,16 @@ function Kit:task(part, o)
 			end
 		end)
 	end
+	if job then
+		self:hands(t, job)
+	end
 	function t.remove()
 		t.active = false
+		if t.quit then
+			for a in table.clone(t.workers) do
+				t.quit(a)
+			end
+		end
 		prompt:Destroy()
 		if up then
 			up:Destroy()
@@ -162,11 +178,120 @@ function Kit:task(part, o)
 	prompt.Triggered:Connect(function(player)
 		local actor = Actors.byPlayer(player)
 		if actor then
-			t.perform(actor)
+			(t.join or t.perform)(actor)
 		end
 	end)
 	table.insert(self.tasks, t)
 	return t
+end
+
+--[[ Work with your own hands (Shared/Jobs, Client/Work). The screen says "step" when a hand has done one, "slip" when it slipped, "stop" when
+     they walk off. Here is counted, here everybody hears it, and here it ends: hurt, too far away, nothing in the hands any more.
+     Steps stay done. job.own = everybody does their own there (a grave, a tank), otherwise one goes on where the other stopped.
+     job.many = several at once, on the same steps. ]]
+local QUICK = 0.25 -- nobody does a step faster than this
+local IDLE = 8 -- who does nothing for so long makes room for the next one, so that nobody can block a job
+function Kit:hands(t, job)
+	local o, part = t.o, t.part
+	local all = 0
+	for _, s in job.stages do
+		all += s.n
+	end
+	t.workers, t.step, t.own = {}, 0, setmetatable({}, { __mode = "k" })
+	local function stage(n) -- the one that step n belongs to
+		for _, s in job.stages do
+			if n <= s.n then
+				return s
+			end
+			n -= s.n
+		end
+		return job.stages[#job.stages]
+	end
+	local function show(a, on)
+		if a.player then
+			Effect:FireClient(a.player, "Work", on and part or nil, o.job, job.own and t.own[a] or t.step)
+		end
+	end
+	function t.quit(a)
+		if t.workers[a] then
+			t.workers[a] = nil
+			if a.work == t then
+				a.work, a.working = nil, nil
+			end
+			show(a, false)
+		end
+	end
+	function t.join(a)
+		if a.work or a.hidden then
+			return
+		elseif not a.player or not t.allowed(a) then
+			return t.perform(a) -- a bot does it, anybody else is told why not
+		elseif not job.many and not job.own then
+			for other, w in table.clone(t.workers) do
+				if os.clock() - w.last < IDLE then
+					return self:hint(a, "Somebody is at it already")
+				end
+				t.quit(other)
+			end
+		end
+		t.workers[a] = { since = os.clock(), last = os.clock(), n = 0, slip = 0 }
+		t.own[a] = t.own[a] or 0
+		a.work, a.working, a.sprintHeld = t, true, false
+		show(a, true)
+	end
+	function t.asked(a, what)
+		local w, now = t.workers[a], os.clock()
+		if not w then
+			return
+		end
+		local n = job.own and t.own[a] or t.step
+		if what == "slip" then
+			if now - w.slip > 0.4 then
+				w.slip = now
+				Effect:FireAllClients("Slip", stage(n + 1).slip, part.Position, a.player.UserId)
+			end
+		elseif what == "step" and t.allowed(a) then
+			w.n, w.last = w.n + 1, now
+			if w.n * QUICK > now - w.since + 0.3 then
+				return t.quit(a) -- no hand is that quick
+			end
+			if stage(n + 1).sound then
+				self:sound(stage(n + 1).sound, part, 0.6, 45)
+			end
+			n += 1
+			if job.own then
+				t.own[a] = n
+			else
+				t.step = n
+				for other in t.workers do
+					if other ~= a then
+						show(other, true)
+					end
+				end
+			end
+			if o.step then
+				o.step(n, all)
+			end
+			if n >= all then
+				t.own[a] = nil
+				for other in table.clone(t.workers) do
+					if other == a or not job.own then
+						t.quit(other)
+					end
+				end
+				t.perform(a)
+			end
+		elseif what == "stop" then
+			t.quit(a)
+		end
+	end
+	self:everyTick(function()
+		for a in table.clone(t.workers) do
+			if not t.active or not t.allowed(a) or not part:IsDescendantOf(workspace) or (a.root.Position - part.Position).Magnitude > (o.range or 10) + 6 then
+				t.quit(a)
+			end
+		end
+	end)
 end
 
 -- A job with a length. Progress is kept if you let go, and more hands are faster.
@@ -298,6 +423,11 @@ local Items = {
 	["Spark plugs"] = { piece = "ForkSparkPlugs", s = 1.05 },
 	Present = { piece = { "Parcel1", "Parcel2", "Parcel3" }, s = 0.92 },
 	Dynamite = { piece = "HimDynamite", s = 1, flag = rgb(196, 30, 24) },
+	["Hand bell"] = { piece = "CharmBell", s = 1, lie = CFrame.Angles(0, 0, 1.36) },
+	Whip = { piece = "CharmWhip", s = 1 },
+	["Pot of hot fat"] = { piece = "CharmFat", s = 1 },
+	["Burning juniper"] = { piece = "CharmSmoke", s = 1 },
+	["Flash camera"] = { piece = "CharmCamera", s = 1 },
 	Headlight = { piece = "ForkHeadLamp", s = 1, lie = CFrame.Angles(math.pi / 2, 0, 0) },
 	Mirror = { own = 0.62, front = true, lie = CFrame.Angles(math.pi / 2, 0, 0) },
 	Bone = { -- the one in El Silbon's film, along X, with the rings that say which note it is
@@ -372,6 +502,10 @@ local function itemModel(name, anchored)
 	end
 	model.PrimaryPart = grip
 	return model
+end
+
+function Kit:has(name)
+	return Items[name] ~= nil
 end
 
 function Kit:carry(actor, name)
@@ -463,13 +597,14 @@ function Kit:item(name, cf)
 	model.Parent = self.map
 	CollectionService:AddTag(model.PrimaryPart, "Item")
 	local t
-	local isFlare = name == "Flare"
+	local tool = self.charms:is(name) -- a flare, or what he can't stand: one of them at a time, and what you had stays here instead
 	t = self:task(model.PrimaryPart, {
 		action = "Pick up", object = name, hold = 0.25,
-		why = isFlare and "You already have a flare" or "Your hands are full",
+		why = tool and "You already have one" or "Your hands are full",
 		can = function(a)
-			if isFlare then
-				return a.flares < 1
+			if tool then
+				local held = self.charms:held(a)
+				return held ~= name and (a.player ~= nil or held == nil)
 			end
 			return a.carrying == nil
 		end,
@@ -477,9 +612,12 @@ function Kit:item(name, cf)
 			self:sound("Pickup", model:GetPivot().Position, 0.8, 45)
 			t.remove()
 			model:Destroy()
-			if isFlare then
-				a.flares += 1
-				a.char:SetAttribute("Flares", a.flares)
+			if tool then
+				local had = self.charms:held(a)
+				self.charms:hold(a, name)
+				if had then
+					self:item(had, cf)
+				end
 			else
 				self:carry(a, name)
 			end
@@ -491,21 +629,70 @@ end
 
 -- Puts count items on random points, so every round is a new search.
 function Kit:scatter(name, count, folder)
-	local spots = folder:GetChildren()
+	local spots = {}
+	self.taken = self.taken or {} -- never two things on one spot, as long as there are others
+	for _, spot in folder:GetChildren() do
+		if not self.taken[spot] then
+			table.insert(spots, spot)
+		end
+	end
+	if #spots < count then
+		spots = folder:GetChildren()
+	end
 	self.rng:Shuffle(spots)
 	for i = 1, count do
 		local spot = spots[(i - 1) % #spots + 1]
+		self.taken[spot] = true
 		self:item(name, spot.CFrame)
 	end
 end
 
+-- The same job at several places far apart, and only some of them are needed: whoever wants to stop it can't stand at all of them. Second objectives
+-- are made of this. list = parts. o = { need, label (over each), action, object, job, range, ring = { sound, volume, range, speed(part) } at every step,
+-- done(part, got) }. Waits until enough are done, and closes the others.
+function Kit:several(list, o)
+	local got, open = 0, {}
+	for _, part in list do
+		self:noise(part, false)
+		local clear = self:marker(part, o.label)
+		local t
+		local function close()
+			open[part] = nil
+			t.remove()
+			clear()
+			part:SetAttribute("On", false)
+		end
+		t = self:task(part, {
+			action = o.action, object = o.object, job = o.job, range = o.range or 10,
+			step = function()
+				part:SetAttribute("On", true)
+				local r = o.ring
+				self:sound(r[1], part, r[2], r[3], r[4] and r[4](part))
+			end,
+			done = function()
+				close()
+				got += 1
+				self:progress(got)
+				o.done(part, got)
+			end,
+		})
+		open[part] = close
+	end
+	while got < o.need do
+		task.wait(0.1)
+	end
+	for _, close in table.clone(open) do
+		close()
+	end
+end
+
 -- Bring need items to part. Waits until they are all there.
-function Kit:deliver(part, name, need, action, onEach)
+function Kit:deliver(part, name, need, action, onEach, job)
 	local got = 0
 	self:progress(0)
 	local clear = self:marker(part, name .. "s go here")
 	local t = self:task(part, {
-		action = action, object = name, hold = 1.2,
+		action = action, object = name, hold = 1.2, job = job, range = job and 12 or nil,
 		why = "Find a " .. string.lower(name) .. " first",
 		can = function(a)
 			return a.carrying == name

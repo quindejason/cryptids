@@ -351,7 +351,7 @@ local function heaving()
 			pulling = nil
 		end
 		if not pulling then
-			pulling = Beat.start({ word = friend and "HELP THEM" or "HEAVE", line = friend and "Pull them off the chain when the hook is in the light" or "Press when the hook is in the light", room = 0.2, once = 0.85, press = function(good)
+			pulling = Beat.start({ word = friend and "HELP THEM" or "HEAVE", line = friend and "Pull them off the chain when the mark is in the light" or "Press when the mark is in the light", room = 0.2, once = 0.85, press = function(good)
 				Action:FireServer("Heave", good)
 			end })
 			pulling.friend = friend
@@ -376,7 +376,7 @@ for i = 0, 3 do
 		table.insert(corners, f)
 	end
 end
-local word = View.small(box, 17, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 6), Size = UDim2.fromOffset(200, 20), TextWrapped = false })
+local word = View.tag(box, 17, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 6), Size = UDim2.fromOffset(200, 20), TextWrapped = false })
 local tight, held = 0, nil
 local gauge, gaugeFill = View.bar(box, UDim2.new(0.5, -60, 1, 28), UDim2.fromOffset(120, 6), View.Ember)
 gauge.Visible = false

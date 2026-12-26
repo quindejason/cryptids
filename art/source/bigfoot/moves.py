@@ -53,13 +53,14 @@ SPEC = {
         "Aloft": dict(pair((164, 0, 8), (38, 0, 0), (30, 0, 0)), Hips=(6, 0, 0), Waist=(12, 0, 0), Head=(8, 0, 0), Jaw=(.8, 0, 0), LeftHand=(.25, .3, 0), RightHand=(.25, .3, 0)),
     },
     "Acts": {
-        # one long arm comes round, and his whole weight behind it
-        "Swing": {"low": 20, "long": 1.0, "blendOut": .32, "hit": .40, "keys": [
+        # both fists together, up over one shoulder and down like a hammer. Slow, and nobody stops it once it falls
+        "Swing": {"low": 8, "long": 1.35, "blendOut": .42, "hit": .52, "keys": [
             (0, {}),
-            (.24, {"Hips": (3, -14, 0), "Waist": (6, -34, 0), "Head": (2, 14, 0), "Jaw": (.3, 0, 0), "RightShoulder": (15, 0, 58), "RightElbow": (26, 0, 0), "RightHand": (.1, .7, 0), "LeftShoulder": (30, 0, 8), "LeftElbow": (24, 0, 0), "RightStep": (.1, -.5, 6)}),
-            (.40, {"Hips": (-16, 20, 0), "Waist": (-30, 38, 0), "Head": (20, -14, 0), "Shift": (0, -.05, -.04), "Jaw": (.85, 0, 0), "RightShoulder": (56, 0, 8), "RightElbow": (4, 0, 0), "RightHand": (.35, .4, 0), "LeftShoulder": (-18, 0, 16), "LeftElbow": (22, 0, 0), "RightStep": (.05, 1.1, 0)}, "snap"),
-            (.56, {"Hips": (-12, 28, 2), "Waist": (-22, 50, 4), "Head": (4, -26, 0), "Shift": (-.01, -.06, -.05), "Jaw": (.6, 0, 0), "RightShoulder": (46, 0, -40), "RightElbow": (30, 0, 0), "RightHand": (.4, .3, 0), "LeftShoulder": (-20, 0, 20), "LeftElbow": (24, 0, 0), "RightStep": (.05, 1.2, 0)}),
-            (1.0, {}),
+            (.30, dict(pair((146, 58, 4), (62, 0, 0)), Hips=(5, -9, 0), Waist=(14, -18, 0), Head=(6, 14, 0), Shift=(0, .02, .03), Jaw=(.45, 0, 0), RightStep=(.1, -.4, 6), **FISTS)),
+            (.40, dict(pair((156, 62, 2), (70, 0, 0)), Hips=(7, -11, 0), Waist=(18, -21, 0), Head=(4, 16, 0), Shift=(0, .025, .04), Jaw=(.6, 0, 0), RightStep=(.1, -.4, 6), **FISTS)),
+            (.54, dict(pair((74, 58, 0), (30, 0, 0)), Hips=(-24, 5, 0), Waist=(-34, 8, 0), Head=(24, -6, 0), Shift=(0, -.10, -.06), Knees=(.4, 0, 0), Jaw=(1, 0, 0), RightStep=(.05, 1.2, 0), **FISTS), "snap"),
+            (.86, dict(pair((70, 58, 0), (32, 0, 0)), Hips=(-23, 5, 0), Waist=(-32, 8, 0), Head=(24, -6, 0), Shift=(0, -.095, -.06), Knees=(.4, 0, 0), Jaw=(.7, 0, 0), RightStep=(.05, 1.2, 0), **FISTS)),
+            (1.35, {}),
         ]},
         # up on his toes with both fists over his head, and down with everything he has. The ground shakes at 0.7
         "Slam": {"long": 1.8, "blendIn": .1, "blendOut": .5, "hit": .70, "keys": [

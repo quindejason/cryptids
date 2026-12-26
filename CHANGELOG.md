@@ -756,3 +756,52 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-26 09:35 ET | bradyf81's Claude (Skinwalker), branch `double`
 **The Skinwalker's rough film has been watched and fixed, and its sounds play in a round.** The mirror shows the friend and stays black for the copy, the copy no longer floats and holds its lamp where you can see it, and no tree stands in the way of the light. The mirror's model lost a plate nobody sees in the game: new upload of FairRides 123756688015462. **Tested in the test copy:** the film as still pictures at about ten moments, the round starts after it, eight of the new sounds are loaded and playing. **Not tested:** the film in motion, sounds by ear, two real players. Nothing in the shared place, nothing published.
+### 2026-12-26 09:40 ET | bradyf81's Claude (monsters)
+**The ivory HUD for every monster, and El Silbón's body from Brady's design note. Saved in the shared place as version 393, not published.**
+- **HUD** (`method/hud.md`): new `Client/Cues`: a dot, one line that fits the moment, a title when the hunt begins, signs that stay where he heard a noise. Serif words and thin key outlines everywhere in a round.
+- **El Silbón:** more hunched, the free arm hangs dead, the head turns first, the sack goes on the old way in a turn. **He kneels over the open sack to count**, and walks bent with it held low if he moves. Held on his knees for the first 0.7 s and the last 0.45 s. The view sinks with him.
+- **At a wall and on a slope** he moves back with the sack and it stands on the real ground.
+- **Checked:** PoseAudit clean (stand, walk, run, count), SwingBench 17 of 17, both players' eyes in play at 844x390, boxes still open, no errors.
+- **Untested:** real people, a real phone, a gamepad, a very short avatar beside him while he kneels. His film was watched once more with the new body: fine. `_G.film("ElSilbon", …)` in Edit hangs and leaves its people behind (removed); watch it in a round instead.
+### 2026-12-26 11:10 ET | bradyf81's Claude (monsters)
+**Second objectives, and own blows for Bigfoot, the Yeti and the Wendigo. Saved in the shared place as version 411, not published.**
+- **Second objectives:** Bigfoot: winch two of three log jams loose before the truck can leave. Wendigo: the boiler goes cold, bring firewood to any car. El Silbón: ring chimes, at the end all seven sound and he has to listen (starts when his new village is in). Yeti: a real plunger to pull up and push down. Krampus waits for his bells. `Kit:several` is the same job at several places.
+- **Blows:** Bigfoot swings both fists down like a hammer (0.5 s). The Yeti throws himself at you and slides on if you are gone (16 studs). The Wendigo claws short, and if that misses, long with the other arm. Each miss costs its own time. New fields in `Shared/Swings`, see `method/attacks.md`.
+- **Flashlight:** a monster right in front of you was a black shape even in your beam. Fixed for all.
+- **Tools:** `DevTools/RoundBench` plays whole rounds with bots and writes down every stage.
+- **Checked:** whole rounds with six bots and a peaceful monster for all five (170 to 313 s), SwingBench right for all three, executions at walls and slopes as the Yeti, every new blow seen through the monster's and the survivor's eyes at 844x390, no errors.
+- **Untested:** real people, a real phone, a gamepad, sounds by ear. PoseAudit still finds the head half a stud into the shoulders in Bigfoot's and the Yeti's deepest bend, as in their older moves. It can't be seen in the pictures.
+
+### 2026-12-26 11:35 ET | bradyf81's Claude (maps)
+**El Silbón's new village is in the shared place. Saved as version 413, not published.**
+- **In the place:** `workspace.Maps.ElSilbon` built new at (10000, 0, 0). Changed in `CinemaBuilders`: `ElSilbon`, `Forge`, `Solids`. New: `PuebloHouses`, `PuebloTrees`, `PuebloGoods`, `PuebloOutside`, and four kits in `ServerStorage.ForgeKit`. **Backup:** `ServerStorage.Backup_2026-12-26_ElSilbonMap` (map, ground, scripts).
+- **All names for the scripts are there:** `Chime1..7` (attribute `Note` is the pitch, 1 to 1.888), `Points.Flares`, `Box1..14`, `Hide1..37`, `Topple1..11`, `Doorstep1..11`.
+- **Soda instead of beer,** because Roblox's content rules put alcohol under Restricted (18+). The same for Krampus's inn: an urn of hot chocolate, cups and jam.
+- **Krampus:** 21 trees and rocks, 30 more pieces for rooms, mine and wood, all looked at in Blender. Nothing uploaded.
+- **Tools:** `calm.py` no longer makes boards longer.
+- **Checked:** see `method/builds/el-silbon-map.md`. **Untested:** a round on the new village, his film's camera spots there, phones, real people.
+
+### 2026-12-26 12:01 ET | bradyf81's Claude (monsters)
+**One thing each monster can't stand, a moment for the last survivor, and the Yeti's weak side. Saved in the shared place as version 418, not published.**
+- **Things they can't stand** (`method/things-they-hate.md`): Krampus a hand bell, El Silbón a whip, the Wendigo a pot of hot fat, the Yeti burning juniper, Bigfoot a flash camera. In chests or lying about, one hand: a flare or this, used with the same key. Each buys distance, frees somebody he is killing, and never takes him out of the game. New: `Game/Charms`, `Client/Charms`, `CinemaBuilders/CharmKit`, `Config.Charms`.
+- **The last survivor** (`method/last-survivor.md`): when one of several is left, first light comes in 90 seconds, and whoever is alive then gets away. He hears their heart every 12 seconds. The clock stands still where he can't get at them. The sky gets light. New: `Game/Last`, `Config.Last`.
+- **Yeti:** running down a slope his hair falls over his eyes and he is slower.
+- **Fire that looks like fire:** `art/ui/flame.png`, a flame in 16 pictures, because Roblox's own looks like brown smoke in front of snow. Free for the maps too (`Art.Flame`).
+- **No alcohol:** the Yeti's thing was a jug of beer first. Roblox puts that under Restricted (18+).
+- **Tools:** F2 has "What he hates". `RoundBench` got `stage`, `hated` and `feel` to try things by hand.
+- **Checked:** all five through the survivor's and the monster's eyes at 844x390, saving somebody with it, finding it in a chest and swapping it for a flare, the last survivor on Bigfoot's and El Silbón's map, no errors.
+- **Untested:** real people, a real phone, a gamepad, sounds by ear. Whip and bell use stand-in sounds.
+
+### 2026-12-26 12:11 ET | bradyf81's Claude (monsters)
+**El Silbón's new village played through, and his film fits it.** Saved in the shared place, not published.
+- **Round** with six bots and a peaceful monster: 197 seconds, bones and then the chimes, no errors.
+- **Film:** all four shots stand right in the new village. The shut door with the bone in front of it is made again for the smaller doorway (`Door` in `Cinema/People`), with more light so that his shadow on it can be read. The lantern at the grave is softer on pale avatars.
+- **Untested:** real people, a hunting monster on the new village.
+
+### 2026-12-26 12:46 ET | bradyf81's Claude (monsters)
+**Two real windows, the first chase numbers, analytics, and Mothman's body.** Saved in the shared place, not published.
+- **Two real windows against each other:** burning fat slows the Wendigo, the bell breaks a hold of Krampus's chain, the last survivor's two screens are right. No errors.
+- **Chases** (`R.hunts` in `DevTools/RoundBench`: a bot monster against six bots, four minutes each; average seconds, got away, caught): Krampus 11 s, 5, 6. El Silbón 15 s, 18, 5. Bigfoot 23 s, 0, 4. Yeti 9 s, 1, 0. Wendigo 14 s, 10, 3. Together 34 of 52 got away. The goal is 20 to 40 seconds and about half. Bots don't loop round houses or cut corners as people do, so nothing is tuned from this alone: `Shared/Balance` and F2 have the sliders.
+- **Analytics** (`Game/Tally`): in a published server, rounds, chases and tools are counted (Creator Hub > Analytics > Explore: RoundSeconds, ChaseSeconds, ToolUsed). Nothing about who it was. Not in Studio, not in rounds with bots.
+- **Mothman's body:** built new from the sheet, `art/source/mothman`. The wings are one sheet on a net of 17 bones a side and can be open, folded or a cloak (`Client/Wings`). Old body: `ServerStorage.Backup_2026-12-26_MothmanBody`. His ability, mission and film are still the old ones, so he stays out of `Config.Ready`.
+- **Untested:** analytics in a live server, Mothman in a round.

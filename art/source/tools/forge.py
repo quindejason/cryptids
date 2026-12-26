@@ -18,6 +18,7 @@ from mathutils.bvhtree import BVHTree
 from mathutils.geometry import tessellate_polygon
 import shape
 import calm
+import twin
 from shape import V, unit, frame
 
 Plain = shape.Shape
@@ -283,6 +284,8 @@ def finish(prop, shapes, ground=True, reach=5.0, moss=0.0, dirt=.6, deep=1.25, l
     solid = [s for s in shapes if not s.leaf and s.p]
     if CALM:
         calm.calm(solid, prop, lambda v: find(v)[0] == "Green")
+    if twin.ON:
+        twin.look(prop, [x for x in solid if x.kind != "Green"])
     groups = {}
     for s in solid:
         for k, v in split(s, s.long).items():

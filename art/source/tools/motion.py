@@ -167,7 +167,7 @@ class Body:
         lo = basis(unit(A - K), n) @ basis(unit(v2), rn).T
         return self.D[base][:3, :3].T @ up, up.T @ lo, lo
 
-    def pose(self, speed=0, phase=0, act=None, t=0, pose=None, stun=0, kill=None, look=(0, 0, 0), time=0.0, k_pose=1.0, quad=0):
+    def pose(self, speed=0, phase=0, act=None, t=0, pose=None, stun=0, kill=None, look=(0, 0, 0), time=0.0, k_pose=1.0, quad=0, count=None, kneel=0, fly=0, beat=0):
         spec, G = self.spec, self.G
         self.D = {}
         run = smooth(6, 13, speed)
@@ -177,6 +177,9 @@ class Body:
         if pose:
             q = spec["Poses"][pose]
             layers.append((still(q), k_pose))
+        if count is not None:                           # counting: on his feet, and (kneel) down on the ground
+            layers.append((flow(spec["Counting"]["keys"], count), 1))
+            layers.append((flow(spec["Counting"]["Down"], count), kneel))
         if act:
             d = spec["Acts"][act]
             w = smooth(0, d.get("blendIn", .08), t) * (1 - smooth(d["long"] - d.get("blendOut", .2), d["long"], t))
@@ -200,7 +203,7 @@ class Body:
         beat, side = math.cos(2 * (ph - math.pi * stance)), math.cos(ph - math.pi * stance)
         breath = math.sin(time * spec["breath"][0] * 2 * math.pi)
         lean = run * spec["runLean"]
-        px, py, pz = layer("Hips", (-spec["hunch"] * .35 - lean * .4, 0, 0))
+        px, py, pz = layer("Hips", (-spec["hunch"] * .35 - lean * .4 + fly * spec.get("airPitch", 0), 0, 0))
         hf, gal, two = spec.get("heft", NONE), spec.get("gallop"), mv * (1 - quad)
         late = hf["lag"] * math.pi                                               # the chest follows the hips, the head the chest, the hands the arms
         flex = math.sin(ph + gal["phase"]) if gal else 0
@@ -278,9 +281,9 @@ class Body:
             if up == 0:
                 drop = max(drop, H[1] - (goal[1] + most))
             feet.append((s, sg, goal, turn, pitch - heel, heel))
-        self.set("Root", hips, shift - np.array([0, min(drop, G * .22), 0]))
+        self.set("Root", hips, shift - np.array([0, min(drop, G * .22) * (1 - fly), 0]))
         # spine and head
-        wx, wy, wz = layer("Waist", (-spec["hunch"] * .65 - lean * .6 - breath * spec["breath"][1], 0, 0))
+        wx, wy, wz = layer("Waist", (fly * spec.get("airWaist", 0) - spec["hunch"] * .65 - lean * .6 - breath * spec["breath"][1], 0, mix(*spec.get("load", (0, 0)), run)))
         hang = wx
         if gal:
             wx += quad * (gal["waist"] - flex * gal["flex"] * 1.3)
@@ -295,6 +298,12 @@ class Body:
         self.set("Neck", self.D["UpperTorso"][:3, :3].T @ steady)
         # legs
         for s, sg, goal, turn, pitch, heel in feet[:2]:
+            if fly:                                                                # off the ground: the legs trail, or reach out with their talons
+                h = self.at("LowerTorso", self.p[s + "Hip"])
+                grab = layer("Talons", (0, 0, 0))[0]
+                trail = h + np.array([sg * .08, -.62, .56 + sg * .1]) * self.leg
+                reach = h + np.array([sg * .10, -.52 + sg * .05, -.74]) * self.leg
+                goal, turn = mix(goal, mix(trail, reach, grab), fly), slerp(turn, ang(mix(-70, 38, grab)), fly)
             ko = layer("Knees", (spec.get("kneeOut", .3), 0, 0))[0]
             pole = self.D["LowerTorso"][:3, :3] @ np.array([sg * ko, 0, -1.])
             pole = mix(pole, np.array([sg * ko, 0, -1.]), .6)
@@ -310,10 +319,14 @@ class Body:
             jolt = hf["arm"] * thump(2 * phase - 1.5 * hf["lag"], run) * two
             amount = mix(arms["walk"], arms["run"], run)
             sx, sy, sz = layer(s + "Shoulder", (arms["shoulder"][0] - hang * arms["hang"] + swing * amount - jolt * .5, arms["shoulder"][1], arms["shoulder"][2] + 3 * run * two + jolt * .4 - rest * sg))
-            ex, ey, ez = layer(s + "Elbow", (arms["elbow"][0] + run * two * arms["pump"] + max(0, after if hf["arm"] else swing) * amount * (.6 if hf["arm"] else .5) + jolt, arms["elbow"][1], arms["elbow"][2]))
-            qx, qy, qz = layer(s + "Wrist", (arms["wrist"][0] - (last * hf["arm"] * 1.6 if hf["arm"] else swing * 9), arms["wrist"][1], arms["wrist"][2]))
+            if fly and "airArm" in spec:
+                w = fly * (1 - max([0] + [q[1] for q in layers]))
+                sx, sy, sz = mix(sx, spec["airArm"][0], w), mix(sy, spec["airArm"][1], w), mix(sz, spec["airArm"][2], w)
+            slack = arms.get("loose")                                              # a dead arm: the elbow hardly moves, the hand and the fingers come late
+            ex, ey, ez = layer(s + "Elbow", (arms["elbow"][0] + run * two * arms["pump"] + max(0, after if hf["arm"] else swing) * amount * (.6 if hf["arm"] else .5) * (slack[0] if slack else 1) + jolt, arms["elbow"][1], arms["elbow"][2]))
+            qx, qy, qz = layer(s + "Wrist", (arms["wrist"][0] - (last * (slack[1] if slack else hf["arm"] * 1.6) if hf["arm"] else swing * 9), arms["wrist"][1], arms["wrist"][2]))
             r1, r2, r3 = ang(sx, sy * sg, sz * sg), ang(ex, ey * sg, ez * sg), ang(qx, qy * sg, qz * sg)
-            g = layer(s + "Hand", (spec.get("grip", .25), 0, 0))
+            g = layer(s + "Hand", (spec.get("grip", .25) + (slack[2] * math.cos(ph - 5 * late) * sg * two if slack else 0), 0, 0))
             if quad > 0:
                 goal, tilt = feet[2 if s == "Left" else 3][2:4]
                 q1, q2, low = self.solve([s + "Shoulder", s + "Elbow", s + "Wrist"], "UpperTorso", goal, np.array([sg * .55, .25, 1.]))
@@ -327,11 +340,15 @@ class Body:
                     q3 = low.T @ self.D["UpperTorso"][:3, :3] @ np.array(carry["turn"], float)
                     r1, r2, r3 = [slerp(a, b, w) for a, b in ((r1, q1), (r2, q2), (r3, q3))]
                     g = [mix(g[0], carry["grip"], w), mix(g[1], 0, w), 0]
+            if count is not None:                                                  # one hand on the rim of the open sack, the other in it (Rim, Dig: seen from the middle of its mouth)
+                goal = np.array(layer("Mouth", (0, 0, 0)), float) + layer("Dig" if s == "Left" else "Rim", (0, 0, 0))
+                r1, r2, low = self.solve([s + "Shoulder", s + "Elbow", s + "Wrist"], "UpperTorso", goal, np.array(spec["Counting"]["pole"], float) * (-sg, 1, 1))
             self.set(s + "Shoulder", r1)
             self.set(s + "Elbow", r2)
             self.set(s + "Wrist", r3)
             self.grip[s] = g
         self.jolt = hf.get("sack", 0) * thump(2 * phase - 2.2 * hf["lag"], run) * two, hf.get("sack", 0) * math.cos(ph - 2 * late) * two
+        self.air = fly, beat
         self.extras(layer, feet[:2], time, mv, speed, ph)
         return self.D
 
@@ -371,6 +388,37 @@ class Body:
         turns["Open"] = local("Open", mat(np.stack([n, d, np.cross(n, d)], 1), m) @ mat(p=-np.array(self.bones["Open"][1])))
         self.open = layer("Opened", (0, 0, 0))[0]
 
+    def wings(self, layer, turns, time):
+        """Two sheets hung on a net of joints (mothman/wings.py). Wings = how far open (0 a cloak, 1 spread), beat (degrees, + = forward), lift (degrees);
+        Wrap = how far they close around whoever stands in front; LeftWing, RightWing = more of the same for one side."""
+        from wings import ALONG, ACROSS
+        W, (fly, t) = self.spec["wings"], self.air
+        o, b, l = layer("Wings", (0, 1.2 * math.sin(time * .9), 0))
+        wrap = layer("Wrap", (0, 0, 0))[0]
+        for s, sg in (("Left", -1), ("Right", 1)):
+            o1, b1, l1 = layer(s + "Wing", (0, 0, 0))
+            rest = {n: self.p_bone(s + n) for n in ALONG}
+            op = mix(o, 1, fly * (1 - layer("Tuck", (0, 0, 0))[0])) + o1
+            now = {}
+            hinge = rest["F0"]
+            for n, p in rest.items():
+                f, w = np.array(W["fold"][n]) * (sg, 1, 1), np.array(W["wrap"][n]) * (sg, 1, 1)
+                q = mix(f, p, op)
+                far = min(np.linalg.norm(p - hinge) / 13, 1)                          # the tips come late
+                wave = math.sin(2 * math.pi * t - 1.9 * far)
+                a = (b + b1) * (.45 + .55 * far) + fly * (1 - wrap) * W["beat"] * (wave if wave > 0 else -abs(wave) ** .7) * (.55 + .45 * far)
+                q = hinge + ry(sg * a) @ rz(sg * (l + l1)) @ (q - hinge)
+                now[n] = mix(q, w, wrap)
+            for n in rest:
+                def frame(P):
+                    (a, c), (d, e) = ALONG[n], ACROSS[n]
+                    u = unit(P[c] - P[a])
+                    return basis(u, unit(np.cross(u, P[e] - P[d])))
+                turns[s + n] = (frame(now) @ frame(rest).T, now[n] - rest[n])
+
+    def p_bone(self, n):
+        return np.array(self.bones[n][1], float)
+
     def extras(self, layer, feet, time, mv, speed, ph):
         turns = {}
         for s, sg in (("Left", 1), ("Right", -1)):
@@ -401,6 +449,8 @@ class Body:
         for i, (n, (part, k, wave, *jolt)) in enumerate(sorted(self.spec.get("hang", {}).items())):    # what hangs down, whatever the part it grows on does
             j, b = (jolt[0] if jolt else 0) * mv, layer(n, (0, 0, 0))
             turns[n] = (slerp(np.eye(3), self.D[part][:3, :3].T, k) @ ang(b[0] + wave * math.sin(time * 1.3 + i * 2.1) + j * math.sin(2 * ph - .9 + i * .8), b[1], b[2] + wave * math.cos(time * .9 + i) + .7 * j * math.cos(ph - .7 + i * .5)), None)
+        if "wings" in self.spec:
+            self.wings(layer, turns, time)
         for n in ("HairBack", "HairLeft", "HairRight"):
             r = self.D["Head"][:3, :3]
             turns[n] = (slerp(np.eye(3), r.T, .8), None)

@@ -23,9 +23,18 @@ def facing(d, n):
     return new @ old.T
 
 
-def tally(dig, grip, wrist, head, waist, slump=0):
-    """One moment of the counting: the sack has swung round in front of him, his left hand is in it (Dig: where, seen from his chest)."""
-    return {"Sack1": (8, 165, 0), "Sack2": (4 + slump, 0, 0), "Fist": (0, 0, -.3), "Dig": dig, "LeftHand": (grip, .2, 0), "LeftWrist": (wrist, 0, 0), "Hips": (-3, 0, 0), "Waist": waist, "Head": head}
+def tally(dig, grip, wrist, head, waist):
+    """One moment of the counting while he walks: bent, the open sack held low in front of him by its rim, his left hand in it
+    (Rim, Dig: where his hands are, seen from the middle of its mouth).
+    Opened is only just over a half: the sack opens when it has come all the way round."""
+    return {"Carry": (0, 0, 0), "Held": (1, 0, 0), "SackDir": (.1, -1, -.1), "Opened": (.53, 0, 0), "Mouth": (.25, -.9, -3.0), "MouthDir": (-.1, 1, .12), "Rim": (1.0, .25, .25), "RightWrist": (20, 0, 0), "RightHand": (.95, 0, 0),
+            "Dig": dig, "LeftHand": (grip, .2, 0), "LeftWrist": (wrist, 0, 0), "Hips": (-10, 0, 0), "Waist": waist, "Head": head, "Shift": (0, -.03, .04)}
+
+
+def low(dig, grip, wrist, head, waist):
+    """The same moment when he stands still: down on his knees over the sack, half as tall, the brim over his eyes."""
+    return {"Hips": (-20, 0, 0), "Waist": waist, "Head": head, "Shift": (0, -.49, .08), "Knees": (.6, 0, 0), "LeftStep": (.45, .8, 20), "RightStep": (.35, -1.5, 14),
+            "Mouth": (.1, -2.95, -2.8), "MouthDir": (0, 1, .15), "Rim": (1.0, .2, .4), "Dig": dig, "LeftHand": (grip, .2, 0), "LeftWrist": (wrist, 0, 0), "Brim": (-8, 0, 0)}
 
 
 # what every moment of the kill has in common: the right arm off the shoulder with the sack in its fist
@@ -35,10 +44,10 @@ KNEEL = {"Hips": (-24, 0, 0), "Waist": (-46, -4, 0), "Head": (-24, 0, 0), "Shift
 ANKLE = (-.5, -2.45, .1)
 
 SPEC = {
-    "pace": 1.0, "runs": (.7, 1.6), "stride": (5.4, .32), "stance": .34, "lift": (.07, .12), "crouch": .004, "hunch": 4, "runLean": 8, "bob": 0, "sway": .016,
+    "pace": 1.0, "runs": (.7, 1.6), "stride": (5.4, .32), "stance": .34, "lift": (.07, .12), "crouch": .004, "hunch": 17, "runLean": 13, "load": (4, -5), "turnLead": 5, "bob": 0, "sway": .016,
     "heft": {"drop": .004, "surge": .003, "chest": 1.0, "roll": .7, "head": .6, "arm": 1.4, "lag": .10, "idle": 1.0, "sack": 3},
-    "hipTurn": 5, "chestTurn": 4, "hipRoll": 2.5, "kneeOut": .14, "wide": .82, "breath": (.17, 1.1), "headPitch": -5, "headLoose": 0, "grip": .10, "rock": 1.4,
-    "arms": {"shoulder": (2, 0, 2), "elbow": (5, 0, 0), "wrist": (0, 0, 0), "hang": .85, "walk": 14, "run": 20, "pump": 20},
+    "hipTurn": 5, "chestTurn": 4, "hipRoll": 2.5, "kneeOut": .14, "wide": .82, "breath": (.17, 1.1), "headPitch": -9, "headLoose": 0, "grip": .32, "rock": 1.4,
+    "arms": {"shoulder": (2, 0, 2), "elbow": (5, 0, 0), "wrist": (0, 0, 0), "hang": .85, "walk": 12, "run": 17, "pump": 5, "loose": (.25, 11, .14)},
     "habit": {"every": (2.6, 6.5), "turn": 16, "nod": 2, "tilt": 5, "speed": 1.7},
     "jaw": {"shut": 0, "wide": 24, "rest": 0.02, "pant": 0.0},
     "carry": {"Right": {"at": (.83, 2.50, -.80), "pole": (.55, -1, .10), "turn": facing((-.78, .58, -.10), (.10, .10, -1)), "grip": .95}},
@@ -93,16 +102,26 @@ SPEC = {
     },
     # Count the bones: he keeps walking, slowly, head down over the open sack. Four bones, then the hand comes out. The game starts it with the
     # attribute Counting on his body, and the clicks come when the hand is down: at 0, .9, 1.8 and 2.7 s (Shared/Moves, Client/Score).
-    "Counting": {"long": 3.6, "blendIn": .8, "blendOut": .7, "every": .9, "pole": (-1, .1, .5), "tilt": 30, "keys": [
-        (0, tally((.20, 1.55, -1.25), .55, -30, (-34, -13, -3), (-15, -5, 0), 5)),
-        (.42, tally((.16, 1.95, -1.32), .25, -26, (-31, -12, -2), (-14, -4, 0))),
-        (.90, tally((.34, 1.50, -1.20), .55, -34, (-35, -16, 2), (-15, -7, 0), 5)),
-        (1.32, tally((.24, 1.95, -1.32), .25, -28, (-31, -14, 1), (-14, -5, 0))),
-        (1.80, tally((.10, 1.45, -1.25), .55, -30, (-36, -11, -4), (-16, -4, 0), 6)),
-        (2.22, tally((.14, 1.95, -1.35), .25, -26, (-32, -12, -2), (-14, -4, 0))),
-        (2.70, tally((.28, 1.50, -1.22), .60, -32, (-35, -14, 0), (-15, -6, 0), 5)),
-        (3.16, tally((-.02, 2.55, -1.72), .10, -14, (-24, -6, 5), (-11, -2, 0))),
-        (3.60, tally((.20, 1.55, -1.25), .55, -30, (-34, -13, -3), (-15, -5, 0), 5)),
+    "Counting": {"long": 3.6, "blendIn": .8, "blendOut": .7, "every": .9, "pole": (-1, .1, .5), "keys": [
+        (0.00, tally((-0.25, -0.35, 0.10), 0.55, -20, (-40, -13, -3), (-30, -5, 0))),
+        (0.42, tally((-0.29, 0.55, 0.10), 0.25, -20, (-34, -12, -2), (-28, -4, 0))),
+        (0.90, tally((-0.09, -0.35, 0.10), 0.55, -20, (-40, -16, 2), (-30, -6, 0))),
+        (1.32, tally((-0.21, 0.55, 0.10), 0.25, -20, (-34, -14, 1), (-28, -5, 0))),
+        (1.80, tally((-0.40, -0.35, 0.10), 0.55, -20, (-40, -11, -4), (-30, -4, 0))),
+        (2.22, tally((-0.31, 0.55, 0.10), 0.25, -20, (-34, -12, -2), (-28, -4, 0))),
+        (2.70, tally((-0.15, -0.35, 0.10), 0.60, -20, (-40, -14, 0), (-30, -5, 0))),
+        (3.16, tally((-0.47, 1.00, 0.10), 0.10, -20, (-34, -6, 5), (-28, -2, 0))),
+        (3.60, tally((-0.25, -0.35, 0.10), 0.55, -20, (-40, -13, -3), (-30, -5, 0))),
+    ], "Down": [
+        (0.00, low((-0.25, -0.35, 0.10), 0.55, -20, (-46, -13, -3), (-34, -5, 0))),
+        (0.42, low((-0.29, 0.55, 0.10), 0.25, -20, (-40, -12, -2), (-34, -4, 0))),
+        (0.90, low((-0.09, -0.35, 0.10), 0.55, -20, (-46, -16, 2), (-34, -6, 0))),
+        (1.32, low((-0.21, 0.55, 0.10), 0.25, -20, (-40, -14, 1), (-34, -5, 0))),
+        (1.80, low((-0.40, -0.35, 0.10), 0.55, -20, (-46, -11, -4), (-34, -4, 0))),
+        (2.22, low((-0.31, 0.55, 0.10), 0.25, -20, (-40, -12, -2), (-34, -4, 0))),
+        (2.70, low((-0.15, -0.35, 0.10), 0.60, -20, (-46, -14, 0), (-34, -5, 0))),
+        (3.16, low((-0.47, 1.00, 0.10), 0.10, -20, (-40, -6, 5), (-34, -2, 0))),
+        (3.60, low((-0.25, -0.35, 0.10), 0.55, -20, (-46, -13, -3), (-34, -5, 0))),
     ]},
     # Into the sack. It has knocked them flat (feet towards him); he goes down on one knee, claps the open sack on the ground, has them by the
     # ankle, two heaves, and they are in. Shut, up, over the shoulder. What is in there kicks for a while. Opened = the open sack instead of

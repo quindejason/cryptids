@@ -12,8 +12,10 @@ local Calls = require(script.Parent.Calls)
 local Combat = require(script.Parent.Combat)
 local Dev = require(script.Parent.Dev)
 local Kit = require(script.Parent.Kit)
+local Last = require(script.Parent.Last)
 local Odds = require(script.Parent.Odds)
 local Skip = require(script.Parent.Skip)
+local Tally = require(script.Parent.Tally)
 local State = ReplicatedStorage.State
 local Remotes = ReplicatedStorage.Remotes
 local Game = script.Parent
@@ -158,11 +160,18 @@ local function play(id)
 	Combat.live = true
 	Combat.chases = { hit = 0, away = 0, seconds = 0 }
 	phase("Hunt", Config.Times.Hunt)
+	Tally.begin()
 	Odds.loose()
 	Remotes.Effect:FireAllClients("Released")
 	ends = os.clock() + Config.Times.Hunt
+	local last = Last.new(kit, State:GetAttribute("Survivors"))
 	while os.clock() < ends and not winner and not Dev.cut do
-		task.wait(0.1)
+		local dt = task.wait(0.1)
+		ends = last:step(ends, os.clock(), dt)
+	end
+	if last.on and not winner and not Dev.cut and last.who.alive and not last.who.beingKilled then -- first light
+		winner = "Survivors"
+		State:SetAttribute("LastWon", true)
 	end
 	Combat.live = false
 	hunt = nil
@@ -177,7 +186,7 @@ local function play(id)
 	if Dev.cut and not winner or winner == "Nobody" then
 		return "Nobody", "The case was closed early."
 	elseif winner == "Survivors" then
-		return winner, monster.gone and "The monster vanished into the dark." or info.Win
+		return winner, monster.gone and "The monster vanished into the dark." or State:GetAttribute("LastWon") and Config.Last.Win or info.Win
 	end
 	return "Cryptid", info.Lose
 end
@@ -329,6 +338,16 @@ function Round.playOne()
 			end
 		end
 		kit:scatter("Flare", flares, map.Points.Flares)
+		local charm = Config.Charms[id] -- the one thing he can't stand. The first of them in a chest, if there are any
+		if charm then
+			local many = math.max(Config.Charms.Least, math.ceil(count * Config.Charms.PerSurvivor))
+			for _ = 1, math.ceil(many / 2) do
+				if kit.boxes:put(charm.Name) then
+					many -= 1
+				end
+			end
+			kit:scatter(charm.Name, many, map.Points.Flares)
+		end
 
 		-- 4. Cutscene
 		if not (test("TestSkipCutscene") or test("TestQuick") or Dev.cut) then
@@ -352,6 +371,7 @@ function Round.playOne()
 		end
 	end
 	Odds.over(winner)
+	Tally.over(winner)
 	for _, a in Actors.list do
 		a.frozen = true
 	end
@@ -376,7 +396,7 @@ function Round.playOne()
 		end
 	end
 	map:Destroy()
-	for name, value in { Cryptid = "", Stage = 0, Objective = "", Progress = 0, ProgressMax = 0, Winner = "", ResultText = "", Missing = "", Lost = "", Said = "", Worse = false, WhiteoutUntil = 0, Dawn = false } do
+	for name, value in { Cryptid = "", Stage = 0, Objective = "", Progress = 0, ProgressMax = 0, Winner = "", ResultText = "", Missing = "", Lost = "", Said = "", Worse = false, WhiteoutUntil = 0, Dawn = false, Last = false, LastHeld = false, LastWon = false } do
 		State:SetAttribute(name, value)
 	end
 	task.wait(1)
@@ -429,15 +449,7 @@ function Actions.Crouch(a)
 	end
 end
 function Actions.Light(a)
-	if a.carrying == "Mirror" then -- no hand free. They hold it up instead (Scenarios/Double)
-		a.showing = not a.showing
-		a.pace = a.showing and 0.5 or nil
-		a.char:SetAttribute("Showing", a.showing or nil)
-		local weld = a.carried and a.carried.PrimaryPart:FindFirstChildOfClass("Weld")
-		if weld then
-			weld.C0 = CFrame.new(0, a.showing and 0.5 or -0.35, a.showing and -1.7 or -1.35)
-		end
-	elseif a.role == "Survivor" then
+	if a.role == "Survivor" then
 		a.char:SetAttribute("LightOn", not a.char:GetAttribute("LightOn"))
 	elseif a.mask then
 		a.mask:SetAttribute("LightOn", not a.mask:GetAttribute("LightOn"))
@@ -450,10 +462,13 @@ function Actions.Hide(a) -- out of the hiding place (Game/Hides)
 end
 function Actions.Stun(a)
 	if a.role == "Survivor" then
-		if kit and a.hidden and a.flares > 0 then -- they jump out with it
+		if not kit then
+			return
+		end
+		if a.hidden and kit.charms:held(a) then -- they jump out with it
 			kit.hides:leave(a)
 		end
-		Combat.stun(a)
+		kit.charms:use(a)
 	end
 end
 function Actions.Heave(a, good)
@@ -477,6 +492,11 @@ end
 function Actions.Box(a, slot) -- Client/Boxes: take what lies there, or close it
 	if kit and a.role == "Survivor" then
 		kit.boxes:asked(a, slot)
+	end
+end
+function Actions.Work(a, what) -- Client/Work: a step is done, a hand slipped, or they stop
+	if a.work then
+		a.work.asked(a, what)
 	end
 end
 function Actions.Drop(a)

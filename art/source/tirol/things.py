@@ -64,17 +64,32 @@ def reforge(name, new=None):
 
 for _n in ("Pew", "Altar", "Grave", "Shrine", "StoneWall", "Fence", "Steps", "LampPost", "WallLamp", "Stall", "Sweets", "Parcel1", "Parcel2", "Parcel3", "Boots", "Sledge", "Sleigh", "Well", "Trough", "WoodStack",
            "TileStove", "Table", "Settle", "WorkBench", "Oven", "BreadShelf", "Mugs", "ChurchBell", "BigStar", "Hay", "HayMan1", "HayMan2", "BeeHouse", "HuntStand", "MillWheel", "MillRace", "CoveredBridge",
-           "MinePortal", "MineFrame", "MineRail", "Bus", "BusFlap", "MaskStand", "BigBarrel", "BarrelLid", "FarmBed"):
+           "MinePortal", "MineFrame", "MineRail", "Bus", "BusFlap", "MaskStand", "FarmBed", *("Sign" + q for q in ("Star", "Moon", "Heart", "Fish", "Key", "Bell", "Boot", "Tree"))):
     if _n in OLD:
         reforge(_n)
     else:
         print("NOT THERE", _n)
 
 
+import small, stube, wild                          # made new by hand: these win over the old ones
+PROPS.update(small.SMALL)
+PROPS.update(stube.STUBE)
+PROPS.update(wild.WILD)
+YELLOW = forge.dye("Paint", (196, 138, 46), .05)
+for _n in ("Bus", "BusFlap"):                # the post buses are yellow
+    def _bus(old=PROPS[_n]):
+        meadow.PLASTER, was = YELLOW, meadow.PLASTER
+        try:
+            return old()
+        finally:
+            meadow.PLASTER = was
+    PROPS[_n] = _bus
+
 forge.SHADE[""] = dict(ground=True, reach=4.0, dirt=.2, mud=(.62, .64, .68), wet=.3, low=0.0)
 VIEWS = {}
 if __name__ == "__main__":
     out, *a = sys.argv[sys.argv.index("--") + 1:]
-    forge.main("TirolThings", PROPS, a, out, "alpine", VIEWS)
+    tag = os.environ.get("TAG", "")          # TAG=B with names: a second upload for the same kit
+    forge.main("TirolThings" + tag, PROPS, a, out, "alpine", VIEWS)
     if a[:1] != ["look"]:
-        write_notes(os.path.join(out, "TirolThingsNotes.luau"), None, "art/source/tirol/things.py")
+        write_notes(os.path.join(out, "TirolThings%sNotes.luau" % tag), None, "art/source/tirol/things.py")

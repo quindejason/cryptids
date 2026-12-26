@@ -32,13 +32,14 @@ SPEC["Poses"] = {
     "Dig": {"Hips": (-10, 0, 0), "Waist": (-16, 8, 0), "Head": (20, 0, 6), "Jaw": (.9, 0, 0), "LeftShoulder": (150, 0, 14), "LeftElbow": (30, 0, 0), "LeftHand": (0, .9, 0), "RightShoulder": (60, 0, 20), "RightElbow": (20, 0, 0), "RightHand": (.1, .6, 0)},
 }
 SPEC["Acts"] = {
-    # a bear's blow: the paw goes up and out, then down across you with the claws first
-    "Swing": {"low": 20, "long": 1.05, "blendOut": .34, "hit": .42, "keys": [
+    # goes down on his haunches, and throws his whole self at you, both paws first. If nobody is there he slides on
+    "Swing": {"low": 5, "long": 1.65, "blendOut": .5, "hit": .42, "keys": [
         (0, {}),
-        (.26, {"Hips": (5, -12, 0), "Waist": (10, -26, 6), "Head": (6, 12, 0), "Jaw": (.4, 0, 0), "RightShoulder": (22, 0, 61), "RightElbow": (21, 0, 0), "RightWrist": (30, 0, 0), "RightHand": (.05, .9, 0), "LeftShoulder": (44, 0, 14), "LeftElbow": (40, 0, 0), "RightStep": (.1, -.4, 6)}),
-        (.42, {"Hips": (-14, 18, 0), "Waist": (-26, 32, -8), "Head": (12, -12, 0), "Shift": (0, -.07, -.05), "Jaw": (1, 0, 0), "RightShoulder": (75, 0, -5), "RightElbow": (4, 0, 0), "RightWrist": (-18, 0, 0), "RightHand": (.25, .7, 0), "LeftShoulder": (-10, 0, 18), "LeftElbow": (26, 0, 0), "RightStep": (.05, 1.2, 0)}, "snap"),
-        (.60, {"Hips": (-17, 24, 2), "Waist": (-30, 42, -8), "Head": (12, -22, 0), "Shift": (-.01, -.08, -.06), "Jaw": (.7, 0, 0), "RightShoulder": (34, 0, -38), "RightElbow": (22, 0, 0), "RightHand": (.35, .4, 0), "LeftShoulder": (-14, 0, 20), "LeftElbow": (26, 0, 0), "RightStep": (.05, 1.3, 0)}),
-        (1.05, {}),
+        (.20, dict(pair((-12, 0, 34), (46, 0, 0), (10, 0, 0)), Hips=(-16, 0, 0), Waist=(-14, 0, 0), Head=(26, 0, 0), Shift=(0, -.12, .06), Knees=(.6, 0, 0), Jaw=(.3, 0, 0), **OPEN)),
+        (.42, dict(pair((104, 0, -4), (5, 0, 0), (-14, 0, 0)), Hips=(-34, 0, 0), Waist=(-26, 0, 0), Head=(40, 0, 0), Shift=(0, -.10, -.12), Jaw=(1, 0, 0), LeftStep=(.05, -1.0, 4), RightStep=(.05, 1.4, 0), **OPEN), "snap"),
+        (.66, dict(pair((102, 0, 0), (10, 0, 0), (4, 0, 0)), Hips=(-36, 0, 0), Waist=(-28, 0, 0), Head=(42, 0, 0), Shift=(0, -.15, -.12), Knees=(.5, 0, 0), Jaw=(.9, 0, 0), LeftStep=(.05, -1.2, 6), RightStep=(.05, 1.5, 2), **OPEN)),
+        (1.05, dict(pair((88, 0, 8), (18, 0, 0), (12, 0, 0)), Hips=(-28, 0, 0), Waist=(-28, 0, 0), Head=(36, 0, 0), Shift=(0, -.13, -.06), Knees=(.6, 0, 0), Jaw=(.5, 0, 0), LeftStep=(.05, -.9, 6), RightStep=(.05, 1.2, 2), **OPEN)),
+        (1.65, {}),
     ]},
     # a long breath in, on his toes. Then down on both paws, and everything goes white at 0.95
     "Whiteout": {"long": 2.7, "blendIn": .15, "blendOut": .55, "hit": .95, "keys": [
