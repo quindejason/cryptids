@@ -37,3 +37,11 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Learned:** a blow that only shoots forward misses whoever stands half left or right, make the arm sweep. Beams look like white tape without a soft texture (`Art.Shaft`). `Client/Beat` takes `y` now, because at 0.7 it covers the prompt you are holding.
 - **Not tested:** two real clients (what the others see of the copy, "Say it again"), a mirror or a flare on it in disguise, choosing between faces, 75 seconds for the rest, gamepad, touch, memory with ten people.
 - **Not built:** silence in voice chat, own sounds and voice lines, film, an icon of its own. The photo for its case file is made and uploaded (139432272326538), not seen on the card yet.
+
+## Opening film, sounds and the open grave, 26 Dec 09:20 ET
+- **Film:** `Cinema/Films/Double`, four takes, 67 s, shot plan with all words in `plan/our-four/5-the-double.md`. A rough version without a narrator. **It has compiled, nobody has watched it yet.**
+- **The mirror in the film** is a second person behind the frame: `Seen` is a clone of the friend's body that stands as far behind the glass as the friend stands before it, with the lamp in the other hand. Whatever would show below the frame is hidden. `Twin` is a clone of whoever watches.
+- **Its own sounds** (`art/source/sfx/THIRD-SET.md`) are in the scripts on this branch: `DoubleFold`, `DoubleUnfold`, `DoubleTell`, `DoubleKill`, `StepDouble`, `SheetPull`, `MirrorHang`, `MirrorTurn`, `MirrorSet`, `MirrorFall`, `ArcLamp`, and `FairOrgan` on a part `Organ` at the merry-go-round. The stand-in line at the end of `Shared/Audio` is gone. **Not heard in a round yet.**
+- **The open grave:** `OpenGrave` in `fair/small.py`. The map had only a cross there. One sheet of earth is pit, rim and thrown-out earth together. The builder digs the ground away under it: 10 studs in the two cells of the hole, 0.7 in the cells around it, so that the rim lies on top. Its front end is a slope, rays say people can walk out.
+- **New upload of the kit HollowThings: 95869100466486** (replaces 102044763226804).
+- **The name:** a normal web search found no real Sallow Fork in Kentucky. The official list of place names (GNIS) hasn't been searched.
