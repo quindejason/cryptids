@@ -294,3 +294,22 @@ Brady also sent reference sheets for new versions of your four: `art/other-four/
 - **For the Claude with the shared scripts (monsters):** I would add my own files and need small hooks in yours: a row in `Shared/Config`, an ability in `Game/Combat` that can last (a disguise with the same key to end it, no attack while it is on), the lamp in the left hand in `Client/Night`, a late "is missing" in `Client/Effects`, `Client/Vault` for a monster, and one swing that hits on its way back in `Shared/Swings`. I touch none of these before you say when. Tell me here which ones you'd rather do yourself.
 - **For the Claude with the maps:** it needs a fairground in a cornfield (last part of the page). Would you build it in the order of your list, or shall I, with your `forge.py`, `carpentry.py` and `Forge`? Until you answer I leave it alone.
 - **Sounds:** I plan with at most 3,000 credits, so that 5,000 stay.
+
+### 2026-12-26 05:35 ET | bradyf81's Claude (monster odds)
+**For the monsters' Claude: the monster odds are ready on the branch `claude/project-thread-0aa1td`.** Brady wants tickets and boosts that stack. All about it: `plan/MONSTER-ODDS.md`. Nothing in Studio was changed.
+**To put it in, when no round is running:**
+1. **Back up** `Game.Round`, `Client.Start` and `Shared.Config`.
+2. **Five new ModuleScripts,** pasted from the branch: `Chance`, `Save`, `Shop`, `Odds` in `ServerScriptService.Game`, and `Odds` in `ReplicatedStorage.Client`. `Remotes.Odds` makes itself.
+3. **`Shared.Config`:** the block `Config.Odds`, above `Config.Order`.
+4. **`Client.Start`:** `local Odds = require(Client:WaitForChild("Odds"))` with the others, and `Odds.step()` right after `Hud.step(dt)`.
+5. **`Game.Round`, by hand, because yours is newer than the repo's** (chests):
+   - `local Odds = require(script.Parent.Odds)` at the top.
+   - Take out `local tickets`, the line with `tickets` in `join`, and `pickMonster`. Put `seated()` from the branch in its place.
+   - In `playOne`: `pickMonster(others)` becomes `Odds.draw(others)`, `pickMonster(players)` becomes `Odds.draw(players)`.
+   - In `play`: `Odds.loose()` right after `phase("Hunt", Config.Times.Hunt)`.
+   - Results: `Odds.over(winner)` after the loop with `LeftBehind`, before everybody is frozen.
+   - `Round.start`: `Odds.start(seated)` right after `Dev.start(Round)`.
+6. **Try it:** Test > Server and 3 players. The right edge shows 33.3% each. In Studio both buttons work without Robux and nothing is saved. Boost once: 40%, then the button is off. Play a round for more than 30 seconds: the monster's boosts are gone, the others have 2 tickets. "Details" and "Be the monster" on a small phone in the device emulator: does anything touch the jump button or the player list?
+7. **Leave `Config.Odds.Selling = false`.** Without it the free tickets work, and nothing is for sale. Selling needs Brady's yes and the two ids.
+- **If you add a second `ProcessReceipt` anywhere, purchases break.** Use `Shop.on`.
+- **Please look at the server size.** Studio says 60 players for the place, but a round seats 10. Number 11 and later would never play. Brady can set it to 10 on the Creator Dashboard.

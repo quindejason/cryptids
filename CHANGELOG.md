@@ -611,3 +611,10 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **The lobby is next.** The builder of the lobby as it stood on 25 Dec is in `archive/scripts/Lobby-quindejason-2025-12-25.luau`.
 ### 2026-12-26 05:14 ET | bradyf81's Claude (Skinwalker)
 **The design of a new monster that wears one of the players.** Brady: *"Add to the list of monsters skinwalker, who's ability is to mimic one of the players characters"*. `plan/our-four/5-the-double.md`: name, legend, mission, ability with numbers, how to tell, hard cases, finisher, body, map. Notes only, nothing in Studio. **Untested:** every number is a first guess.
+
+### 2026-12-26 05:35 ET | bradyf81's Claude (monster odds)
+**Who becomes the monster: tickets that are saved, Monster Boosts that stack, and a lobby screen with the real chance.** Brady: *"I kinda want it to stack"*. Rules, numbers and reasons: `plan/MONSTER-ODDS.md`.
+- **New:** `Game/Chance`, `Game/Odds`, `Game/Save` (the first thing this game saves), `Game/Shop` (purchases), `Client/Odds`, `Config.Odds`, `tools/odds_test.py`, `tools/odds_test_body.luau`, `tools/odds_sim.luau`.
+- **Changed:** `Game/Round` and `Client/Start`, a few lines each. **Only on the branch, not in Studio.** How to put it in: `MESSAGES.md`, same time.
+- **Nothing is for sale** (`Config.Odds.Selling = false`), and no product exists.
+- **Tested** outside Studio, with the real scripts in a pretend Roblox. **Untested:** the screen in the game, a real data store, a real purchase, a phone.

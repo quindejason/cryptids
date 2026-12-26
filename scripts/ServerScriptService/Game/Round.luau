@@ -12,6 +12,7 @@ local Calls = require(script.Parent.Calls)
 local Combat = require(script.Parent.Combat)
 local Dev = require(script.Parent.Dev)
 local Kit = require(script.Parent.Kit)
+local Odds = require(script.Parent.Odds)
 local Skip = require(script.Parent.Skip)
 local State = ReplicatedStorage.State
 local Remotes = ReplicatedStorage.Remotes
@@ -19,7 +20,6 @@ local Game = script.Parent
 
 local Round = {}
 local ready = {} -- players who have really finished loading
-local tickets = {} -- UserId -> weight; grows each night you aren't picked
 local kit = nil
 local MAP_UP = 2.5 -- seconds into the pick: the lobby has gone dark by then
 local rng = Random.new()
@@ -52,7 +52,6 @@ local function spawnInLobby(player)
 end
 
 local function join(player)
-	tickets[player.UserId] = tickets[player.UserId] or 1
 	task.spawn(Calls.join, player)
 	-- Dying in the lobby just puts you back. Dying in a round means spectating.
 	player.CharacterAdded:Connect(function(char)
@@ -76,25 +75,16 @@ local function join(player)
 	end
 end
 
--- Random, but the longer you wait for a turn the likelier it gets.
-local function pickMonster(players)
-	local total = 0
-	for _, p in players do
-		total += tickets[p.UserId] or 1
+-- Who the next draw is between, for the chances in the lobby (Odds). nil: a developer decides, or there is no draw.
+local function seated()
+	if test("TestRole") or test("TestWatch") then
+		return nil
 	end
-	local roll = rng:NextNumber(0, total)
-	local chosen = players[#players]
-	for _, p in players do
-		roll -= tickets[p.UserId] or 1
-		if roll <= 0 then
-			chosen = p
-			break
-		end
+	local players = readyPlayers()
+	while #players > Config.MaxPlayers do
+		table.remove(players)
 	end
-	for _, p in players do
-		tickets[p.UserId] = p == chosen and 1 or (tickets[p.UserId] or 1) + 1
-	end
-	return chosen
+	return players
 end
 
 -- Stands a character on a point, whatever size it is.
@@ -168,6 +158,7 @@ local function play(id)
 	Combat.live = true
 	Combat.chases = { hit = 0, away = 0, seconds = 0 }
 	phase("Hunt", Config.Times.Hunt)
+	Odds.loose()
 	Remotes.Effect:FireAllClients("Released")
 	ends = os.clock() + Config.Times.Hunt
 	while os.clock() < ends and not winner and not Dev.cut do
@@ -226,9 +217,9 @@ function Round.playOne()
 		if role == "Survivor" and #players >= Config.MinPlayers then
 			local others = table.clone(players)
 			table.remove(others, table.find(others, who))
-			monster = pickMonster(others)
+			monster = Odds.draw(others)
 		elseif role == "Cryptid" or #players >= Config.MinPlayers then
-			monster = role == "Cryptid" and who or pickMonster(players)
+			monster = role == "Cryptid" and who or Odds.draw(players)
 		elseif role ~= "Survivor" and rng:NextInteger(1, 2) == 1 then
 			monster = players[1]
 		end
@@ -353,6 +344,7 @@ function Round.playOne()
 			s.char:SetAttribute("LeftBehind", gone and not (s.aboard and s.frozen) or nil)
 		end
 	end
+	Odds.over(winner)
 	for _, a in Actors.list do
 		a.frozen = true
 	end
@@ -511,6 +503,7 @@ function Round.start()
 		end
 	end)
 	Dev.start(Round)
+	Odds.start(seated)
 
 	local since = 0
 	RunService.Heartbeat:Connect(function(dt)
