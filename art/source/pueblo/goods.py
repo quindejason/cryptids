@@ -419,7 +419,7 @@ def table(name, w, d, seed, strip=WOOD, on=None):
         h = House(name, seed); s = h.s
         n = max(3, round(d / .8))
         for i in range(n):
-            h.plank((-w / 2, -d / 2 + (i + .5) * d / n - .5 * (d / n), 2.98), (1, 0, 0), (0, 1, 0), (0, 0, 1), w, d / n - .02, .16, strip if i % 2 else WOOD2, back=True, wear=.02)
+            h.plank((-w / 2, -d / 2 + (i + .5) * d / n - .5 * (d / n), 2.82), (1, 0, 0), (0, 1, 0), (0, 0, 1), w, d / n - .02, .16, strip if i % 2 else WOOD2, back=True, wear=.02)
         for x in (-1, 1):
             for y in (-1, 1):
                 s.box((.26, .26, 2.86), (x * (w / 2 - .35), y * (d / 2 - .3), 1.43), strip, cut=.04)
@@ -436,7 +436,7 @@ def table(name, w, d, seed, strip=WOOD, on=None):
 
 def supper(h, z):
     s = h.s
-    cloth(s, lambda u, v: (-1.1 + 2.2 * u, (v - .5) * 3.4, z + .03 if abs(v - .5) < .42 else z + .03 - (abs(v - .5) - .42) * 9), 6, 12, SHEET)
+    cloth(s, lambda u, v: (-1.1 + 2.2 * u, (v - .5) * 3.4, z + .05 if abs(v - .5) < .42 else z + .05 - (abs(v - .5) - .42) * 9), 6, 12, SHEET)
     for x, y in ((-.55, -.8), (.5, .75)):
         plate(s, (x, y, z + .08)); cup(s, (x + .62, y + .1, z + .08)); s.box((.05, .5, .06), (x - .55, y, z + .05), STEEL, cut=0)
     pot(s, (1.7, .3, z), .4, .8); bottle(s, (-1.7, .5, z))
@@ -468,7 +468,7 @@ def sugar(h, z):
 
 
 table("Table", 5.0, 3.0, 20, on=supper)
-table("TableLong", 9.0, 3.4, 21, strip=CEDAR, on=lambda h, z: [plate(h.s, (-3.4 + 1.7 * i, y, z + .02)) or cup(h.s, (-2.9 + 1.7 * i, y * .8, z + .02)) for i in range(5) for y in (-1.05, 1.05) if (i, y) != (3, 1.05)] + [pot(h.s, (0, 0, z), .55, 1.0), h.mark("candle", (2.0, 0, z), 0), h.mark("candle", (-2.2, 0, z), 0)])
+table("TableLong", 9.0, 3.4, 21, strip=CEDAR, on=lambda h, z: [plate(h.s, (-3.4 + 1.7 * i, y, z + .03)) or cup(h.s, (-2.9 + 1.7 * i, y * .8, z + .03)) for i in range(5) for y in (-1.05, 1.05) if (i, y) != (3, 1.05)] + [pot(h.s, (0, 0, z), .55, 1.0), h.mark("candle", (2.0, 0, z), 0), h.mark("candle", (-2.2, 0, z), 0)])
 table("TableSmall", 3.4, 2.4, 22, strip=TEAL, on=sugar)
 table("TableBar", 3.6, 3.6, 23, strip=OCHRE, on=dominoes)
 

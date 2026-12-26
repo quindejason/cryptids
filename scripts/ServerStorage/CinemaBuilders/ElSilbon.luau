@@ -413,7 +413,7 @@ return function(centre, id)
 		end
 	end)
 	b:group("Tables", function() -- between the dance and the drinks
-		for i, p in { { -17, -24, 20 }, { 24, -25, 60 }, { 33, -31, 10 } } do
+		for i, p in { { -17, -24, 20 }, { 25, -23, 60 }, { 33.5, -31, 10 } } do
 			local cf = stand("TableBar", p[1], p[2], p[3], 0, 5)
 			for k = 0, 2 do
 				local c = cf * deg(0, k * 120 + b:r(-16, 16)) * CF(0, 0, 3.1)
@@ -452,7 +452,7 @@ return function(centre, id)
 		b:clear(74, 88, 5)
 		f:raise("Board", at.RadioShop * CF(0, 16.1, -10.7), { s = V3(1.1, 1, 1), words = { "RADIO TÉCNICO · REPARACIONES", "Oswald", rgb(150, 44, 32) } })
 		f:raise("Board", at.School * CF(-4, 10.4, -18.2), { s = V3(0.86, 0.9, 1), words = { "ESCUELA RURAL Nº 7", "Merriweather", rgb(40, 62, 96) } })
-		stand("Bicycle", -86.6, 63.6, 178, 0, 3)
+		stand("Bicycle", -86.6, 62.5, 178, 0, 3)
 		stand("OxCart", -66, 38, 74, 0, 9)
 		stand("Well", -45, 105, 16, -0.1, 6)
 		stand("JarBig", -52, 95, 20, -0.1, 3)
@@ -479,7 +479,7 @@ return function(centre, id)
 			stand(p[1], p[2], p[3], p[4], -0.1, 7, { soft = false })
 		end
 		for _, p in {
-			{ "LogStack", -62, 100, 88 }, { "LogStack", 38, 101, 4 }, { "Baskets", -120, 95, 40 }, { "Crate", -88, 96, 12 }, { "Jars", -14, 95, 160 }, { "Sacks", 24, 96, 10 }, { "Crate", 58, 97, 30 }, { "BeerCrates", 24, -47, 90 }, { "Oven", -106, 101, 0 },
+			{ "LogStack", -62, 100, 88 }, { "LogStack", 38, 101, 4 }, { "Baskets", -120, 95, 40 }, { "Crate", -88, 96, 12 }, { "Jars", -14, 95, 160 }, { "Sacks", 24, 96, 10 }, { "Crate", 58, 97, 30 }, { "BeerCrates", 26.2, -47, 90 }, { "Oven", -98, 104.6, 0 },
 			{ "Baskets", -80, 61, 20 }, { "Jars", 28, 65, 200 }, { "Sacks", -116, 64, 84 }, { "PlazaBench", 62.6, 66, -88 }, { "Trough", -62, 24, 78 }, { "LogStack", 70, 16, 94 }, { "Crate", 33, 63, 14 }, { "HatPegs", 0, 0, 0 },
 		} do
 			if p[1] ~= "HatPegs" then
@@ -512,7 +512,7 @@ return function(centre, id)
 	for _, p in { { "Mango", -58, -38, 1 }, { "Mango", 74, -20, 1 }, { "Mango", -100, 36, 0.95 }, { "Mango", 92, 30, 0.9 }, { "Mango", 8, 106, 0.8 }, { "Mango", -152, 30, 0.9 } } do
 		tree(p[1], p[2], p[3], p[4], { room = 7 })
 	end
-	for _, p in { { -150, 92 }, { -146, 98 }, { -110, 97 }, { -70, 104 }, { -34, 104 }, { 19, 104 }, { 40, 105 }, { -138, 2 }, { -96, 8 }, { 86, 64 }, { 62, 40 }, { 58, 104 }, { -120, 36 }, { 100, 14 }, { -56, 38 } } do
+	for _, p in { { -153, 95 }, { -146, 98 }, { -113, 97 }, { -70, 104 }, { -39, 104.5 }, { 19, 104 }, { 47, 106 }, { -138, 2 }, { -96, 8 }, { 86, 64 }, { 62, 40 }, { 58, 104 }, { -121, 39.5 }, { 100, 14 }, { -56, 38 } } do
 		if anyHouse(p[1], p[2]) > 2 then
 			tree("Banana", p[1], p[2], b:r(0.85, 1.15), { room = 3 })
 		end
@@ -540,7 +540,7 @@ return function(centre, id)
 			f:raise("Jetty", b:cf(117 + i * 8, 0.8 + i % 2 * 0.03, 104 + i % 2 * 0.04))
 		end
 		stand("LampPost", 121, 97.6, 90, 0, 3)
-		f:raise("LampPost", b:cf(147, -4.4, 109, 180), { s = V3(1, 1.2, 1) })
+		f:raise("LampPost", b:cf(146, -4.4, 109, 180), { s = V3(1, 1.2, 1) })
 		f:lay("Net", b:at(110, 112, 60, -0.1))
 		local p = ghost("Barge", V3(20, 1.6, 12), b:cf(157.4, WATER, 104, 2))
 		into(p, function()
@@ -648,7 +648,7 @@ return function(centre, id)
 		f:raise("Crib", crib)
 		b:clear(50, 215, 10)
 		stand("JarBig", 14, 201, 0, -0.1, 3)
-		stand("Baskets", -10, 206, 60, -0.1, 3)
+		stand("Baskets", -12.6, 205, 60, -0.1, 3)
 		stand("LogStack", 26, 208, 70, -0.1, 6)
 		stand("Trough", 60, 194, 96, -0.1, 5)
 		stand("LampPost", -8, 196, 210, -0.1, 3)
