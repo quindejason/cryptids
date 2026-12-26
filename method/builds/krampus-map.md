@@ -23,8 +23,12 @@ Every house has at least two ways out, one of them a window. A house with a sign
 `art/source/tirol/`, finished with `tools/forge.py`, notes read by `CinemaBuilders/Forge`:
 - `alm.py`: walls of squared logs and of lime, roofs under one quilt of snow with hollows where it slid off, balconies, painted window frames, shutters with hearts, icicles.
 - `houses.py`: Cabin, CabinB, Painted, Farm, Bakery, Workshop, Inn, HayBarn, Church (tower and nave).
-- `things.py`: 45 pieces of the old kits (`../alpine`, `../alm`) in the new finish under real snow, and new ones.
+- `things.py`: 45 pieces of the old kits (`../alpine`, `../alm`) in the new finish under real snow. It also collects the next three files.
+- `small.py`: boots, presents, hay and straw people, bed, cups, the hand bells of the second objective (`HandBell`, `BellPull`, `BellPost`).
+- `stube.py`: painted wardrobe and chest, stove, corner bench, cuckoo clock, carved masks and goat hair coats, the inn's counter with an urn of hot chocolate, plate shelf, carver's bench. **No beer, no bottles:** Roblox's content rules put alcohol under Restricted (18+).
+- `wild.py`: snow cave, uprooted tree, hollow trunk, fishing hut, mine carts, rails, frames.
+- `trees.py`: 21 snowy trees, rocks, drifts, logs (kit `TirolTrees`).
 - **Surfaces** (Poly Haven, CC0): Snow, SnowTrod. Ice is made in `tools/surfaces.py`.
 
 ## Checked
-Pictures of all nine buildings and 45 props in Blender. **Not checked:** everything else.
+Pictures of all nine buildings, all props and trees in Blender. **Not checked:** everything else.

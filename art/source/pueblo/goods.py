@@ -88,8 +88,16 @@ def pot(s, at, r, h, strip=POT, mouth=.55, sides=12):
     lathe(s, at, (0, 0, 1), [(0, r * .5), (h * .06, r * .58), (h * .28, r * .94), (h * .48, r), (h * .70, r * .86), (h * .86, r * mouth), (h * .93, r * mouth * .94), (h, r * mouth * 1.16), (h * .985, r * mouth * .9), (h * .80, r * mouth * .82), (h * .74, .03)], strip, sides)
 
 
-def bottle(s, p, h=1.0, strip=BROWNG):
+SODA = [dye("Paint", c, .05) for c in ((206, 104, 40), (158, 40, 36), (112, 138, 56), (196, 164, 72))]      # orange, red, lime, pineapple. The village drinks refresco, nothing else: Roblox rates a game with alcohol 18+
+
+
+def bottle(s, p, h=1.0, strip=None):
+    """A soda bottle: what is in it shows its colour, a paper label, a tin cap. With a strip of its own it is medicine or lamp oil."""
+    soda = strip is None
+    strip = strip or SODA[int(abs(p[0] * 7.3 + p[1] * 11.9)) % 4]
     lathe(s, p, (0, 0, 1), [(0, .13), (.03, .16), (h * .56, .16), (h * .74, .065), (h, .065), (h, .02)], strip, 7)
+    if soda:
+        lathe(s, V(*p) + V(0, 0, h * .16), (0, 0, 1), [(0, .172), (h * .26, .172)], CREAM, 7); lathe(s, V(*p) + V(0, 0, h - .02), (0, 0, 1), [(0, .085), (.06, .085), (.07, .02)], STEEL, 7)
 
 
 def cup(s, p, strip=CREAM, r=.17, h=.3):
@@ -242,7 +250,7 @@ def Dresser():
                 lathe(s, (x, .72, z + .42), unit(V(0, -1, .28)), [(0, .2), (.03, .38), (.05, .38), (.03, .22), (.03, .01)], (CREAM, WHITEP, TEAL)[i % 3], 12)
     for x, z in ((-1.4, 6.3), (.4, 4.8), (1.5, 4.8), (1.2, 3.53)):
         cup(s, (x, .1, z), CREAM)
-    pot(s, (-1.3, -.1, 3.53), .42, .85); bottle(s, (-.3, .3, 3.53)); bottle(s, (.0, .1, 3.53), .8, GLASS)
+    pot(s, (-1.3, -.1, 3.53), .42, .85); bottle(s, (-.3, .3, 3.53)); bottle(s, (.0, .1, 3.53), .8)
     for x, z in ((-1.1, .5), (.9, .5), (-1.2, 1.7), (.6, 1.7)):
         pot(s, (x, .1, z), .36, .7, POT2)
     s.box((4.1, 1.6, .1), (0, 0, 1.62), CEDAR)
@@ -560,7 +568,7 @@ def Shelf():                                 # 5 wide, 1.3 deep, 7.6 high, open,
             elif k == 1:
                 lathe(s, (x + .3, 0, z + .07), (0, 0, 1), [(0, .3), (.8, .3), (.8, .26), (.7, .02)], (REDP, TEAL, CREAM)[int(r.integers(0, 3))], 11); x += .75
             elif k == 2:
-                bottle(s, (x + .2, .1, z + .07), 1.05, GLASS if r.random() < .5 else BROWNG); x += .45
+                bottle(s, (x + .2, .1, z + .07), 1.05); x += .45
             elif k == 3:
                 lathe(s, (x + .5, 0, z + .07), (0, 0, 1), [(0, .3), (.3, .5), (.34, .48), (.08, .26), (.06, .02)], WICKER, 11); x += 1.1
             else:
@@ -638,8 +646,8 @@ def Crate():                                 # slats, 2.6 x 2 x 1.7: plantains w
 
 
 @prop
-def BeerCrates():                            # two stacks behind the bar, 3.2 wide
-    h = House("BeerCrates", 33); s = h.s; r = h.r
+def SodaCrates():                            # two stacks behind the bar, 3.2 wide
+    h = House("SodaCrates", 33); s = h.s; r = h.r
     for x, y, n in ((-.85, 0, 3), (.9, .1, 2)):
         for k in range(n):
             m, c = Z(r.uniform(-5, 5)), (REDP, OCHRE)[(k + n) % 2]
@@ -1069,7 +1077,7 @@ def MapChart():                              # the country on a roller, 5 x 4.4,
 # ------------------------------------------------------------------ the dance
 @prop
 def Bar():
-    """Under the palm roof: 15 wide, 2.2 deep, 3.8 high, bottles on it. People stand at -y."""
+    """Under the palm roof: 15 wide, 2.2 deep, 3.8 high, soda on it. People stand at -y."""
     h = House("Bar", 70); s = h.s; r = h.r
     for i in range(19):
         h.plank((-7.5 + i * .79, -.9, .1), (0, 0, 1), (1, 0, 0), (0, -1, 0), 3.4, .77, .14, (WOOD, WOOD2, TEAL)[int(r.integers(0, 3))], back=True, wear=.05)
@@ -1081,7 +1089,7 @@ def Bar():
         x, y = r.uniform(-7.2, 7.2), r.uniform(-.8, .9)
         if abs(x + 4.6) > 1.5:
             k = r.integers(0, 4)
-            bottle(s, (x, y, 3.75), r.uniform(.8, 1.1), BROWNG if k else GLASS) if k < 3 else cup(s, (x, y, 3.75), GLASS)
+            bottle(s, (x, y, 3.75), r.uniform(.8, 1.1)) if k < 3 else cup(s, (x, y, 3.75), GLASS)
     for i in range(12):
         bottle(s, (r.uniform(-6.8, 6.8), .2, 1.76), .95)
     lathe(s, (3.0, .2, 3.75), (0, 0, 1), [(0, .5), (.1, .7), (.5, .78), (.52, .7), (.15, .6), (.14, .02)], STEEL, 14)          # the ice has gone

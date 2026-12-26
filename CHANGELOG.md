@@ -771,3 +771,12 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Tools:** `DevTools/RoundBench` plays whole rounds with bots and writes down every stage.
 - **Checked:** whole rounds with six bots and a peaceful monster for all five (170 to 313 s), SwingBench right for all three, executions at walls and slopes as the Yeti, every new blow seen through the monster's and the survivor's eyes at 844x390, no errors.
 - **Untested:** real people, a real phone, a gamepad, sounds by ear. PoseAudit still finds the head half a stud into the shoulders in Bigfoot's and the Yeti's deepest bend, as in their older moves. It can't be seen in the pictures.
+
+### 2026-12-26 11:35 ET | bradyf81's Claude (maps)
+**El Silbón's new village is in the shared place. Saved as version 413, not published.**
+- **In the place:** `workspace.Maps.ElSilbon` built new at (10000, 0, 0). Changed in `CinemaBuilders`: `ElSilbon`, `Forge`, `Solids`. New: `PuebloHouses`, `PuebloTrees`, `PuebloGoods`, `PuebloOutside`, and four kits in `ServerStorage.ForgeKit`. **Backup:** `ServerStorage.Backup_2026-12-26_ElSilbonMap` (map, ground, scripts).
+- **All names for the scripts are there:** `Chime1..7` (attribute `Note` is the pitch, 1 to 1.888), `Points.Flares`, `Box1..14`, `Hide1..37`, `Topple1..11`, `Doorstep1..11`.
+- **Soda instead of beer,** because Roblox's content rules put alcohol under Restricted (18+). The same for Krampus's inn: an urn of hot chocolate, cups and jam.
+- **Krampus:** 21 trees and rocks, 30 more pieces for rooms, mine and wood, all looked at in Blender. Nothing uploaded.
+- **Tools:** `calm.py` no longer makes boards longer.
+- **Checked:** see `method/builds/el-silbon-map.md`. **Untested:** a round on the new village, his film's camera spots there, phones, real people.

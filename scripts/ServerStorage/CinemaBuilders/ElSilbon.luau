@@ -479,7 +479,7 @@ return function(centre, id)
 			stand(p[1], p[2], p[3], p[4], -0.1, 7, { soft = false })
 		end
 		for _, p in {
-			{ "LogStack", -62, 100, 88 }, { "LogStack", 38, 101, 4 }, { "Baskets", -120, 95, 40 }, { "Crate", -88, 96, 12 }, { "Jars", -14, 95, 160 }, { "Sacks", 24, 96, 10 }, { "Crate", 58, 97, 30 }, { "BeerCrates", 26.2, -47, 90 }, { "Oven", -98, 104.6, 0 },
+			{ "LogStack", -62, 100, 88 }, { "LogStack", 38, 101, 4 }, { "Baskets", -120, 95, 40 }, { "Crate", -88, 96, 12 }, { "Jars", -14, 95, 160 }, { "Sacks", 24, 96, 10 }, { "Crate", 58, 97, 30 }, { "SodaCrates", 26.2, -47, 90 }, { "Oven", -98, 104.6, 0 },
 			{ "Baskets", -80, 61, 20 }, { "Jars", 28, 65, 200 }, { "Sacks", -156, 67, 84 }, { "PlazaBench", 62.6, 66, -88 }, { "Trough", -62, 24, 78 }, { "LogStack", 70, 16, 94 }, { "Crate", 33, 63, 14 }, { "HatPegs", 0, 0, 0 },
 		} do
 			if p[1] ~= "HatPegs" then

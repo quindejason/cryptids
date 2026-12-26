@@ -41,7 +41,7 @@ ROOMS = {
     "CheeseHouse": [("Cheeses", 7.15, 0, 0, -90), ("CheesePress", -6.2, 4.4, 0, 90)],
     "FieldHouse": [("Cot", 7.9, 2.4, 0, 0), ("Trunk", 2.5, 5.0, 0, 0), ("TableSmall", -7.8, 5.2, 0, 90), ("Baskets", -8.0, -5.2, 0, 0), ("Crate", 8.3, -5.2, 0, 4)],
     "FishHut": [("Hammock", -4.2, 2.4, 6.8, 0), ("Trunk", -7.0, -3.7, 0, 90), ("TableSmall", 6.9, 4.6, 0, 90), ("Stool", 6.6, -4.8, 0, 0)],
-    "Caney": [("Bar", 8.6, 4.4, 0, 0), ("BeerCrates", 12, 8.0, 0, 0), ("BeerCrates", 5.4, 8.1, 0, 180), ("=radio", 5.2, 4.4, 3.76, 0), ("Lantern", -10, 0, 12.7, 0), ("Lantern", 10, 0, 12.7, 0), ("TableBar", -13, -3.0, 0, 12), ("TableBar", -4.6, 3.0, 0, -20), ("TableBar", 3.6, -4.4, 0, 40)]
+    "Caney": [("Bar", 8.6, 4.4, 0, 0), ("SodaCrates", 12, 8.0, 0, 0), ("SodaCrates", 5.4, 8.1, 0, 180), ("=radio", 5.2, 4.4, 3.76, 0), ("Lantern", -10, 0, 12.7, 0), ("Lantern", 10, 0, 12.7, 0), ("TableBar", -13, -3.0, 0, 12), ("TableBar", -4.6, 3.0, 0, -20), ("TableBar", 3.6, -4.4, 0, 40)]
              + [("Chair", x + 3.0 * math.sin(math.radians(a)) * -1, y + 3.0 * math.cos(math.radians(a)), 0, a + b) for x, y, k in ((-13, -3.0, 0), (-4.6, 3.0, 50), (3.6, -4.4, 20)) for a, b in ((k, 8), (k + 118, -12), (k + 236, 5))],
 }
 

@@ -282,21 +282,24 @@ def FarmBed():
 
 @prop
 def Mugs():
-    """Four steins of grey stone on an inn's table, two with their lids up."""
+    """Four cups of hot chocolate and a plate of gingerbread on an inn's table. Nothing here is beer: Roblox rates a game with alcohol 18+."""
     h = Alm("Mugs", 36); s = h.s
-    for i, (x, y, a) in enumerate(((-1.6, .5, 20), (-.4, -.7, 140), (1.2, .4, 250), (2.0, -.6, 60))):
-        lathe(s, (x, y, 0), (0, 0, 1), [(0, .33), (.07, .36), (.2, .335), (.8, .315), (.9, .335), (.92, .3), (.78, .27)], STONEW, 14)
-        for z in (.26, .72):
-            ring(s, (x, y, z), (0, 0, 1), .325, .022, STONEB, 14, 4)
+    COCOA, GINGER = dye("Slab", (74, 44, 30), .04), dye("Slab", (156, 96, 54), .08)
+    for i, (x, y, a) in enumerate(((-1.6, .5, 20), (-.4, -.75, 140), (1.3, .75, 250), (2.0, -.6, 60))):
+        lathe(s, (x, y, 0), (0, 0, 1), [(0, .2), (.05, .23), (.12, .31), (.5, .34), (.56, .33), (.54, .29), (.44, .28)], STONEW, 14)
+        lathe(s, (x, y, .455), (0, 0, 1), [(0, .285), (.012, .02)], COCOA, 14)
+        for z in (.2, .46):
+            ring(s, (x, y, z), (0, 0, 1), .335, .02, STONEB, 14, 4)
         d = Z(a) @ V(1, 0, 0)
-        for t in (-.7, 0, .7):                                                 # a flower painted on it, away from the handle
-            p = Z(a + 180 + t * 40) @ V(.325, 0, 0)
-            lathe(s, V(x, y, .5 + .05 * abs(t)) + p, p, [(0, .06), (.02, .05), (.025, .01)], STONEB, 6)
-        s.tube([V(x, y, .78) + d * .28, V(x, y, .76) + d * .56, V(x, y, .5) + d * .64, V(x, y, .24) + d * .54, V(x, y, .2) + d * .3], .05, STONEW, 7)
-        if i in (0, 3):
-            lathe(s, (x, y, .8), (0, 0, 1), [(0, .26), (.1, .27), (.2, .2), (.23, .02)], FOAM, 12)
-        m = frame_lid(d)
-        lathe(s, V(x, y, .94) + d * .30 + V(0, 0, .28) + d * .06, unit(d * 1 + V(0, 0, .25)), [(0, .31), (.05, .3), (.12, .12), (.2, .05), (.22, .01)], PEWTER, 12) if i in (0, 3) else lathe(s, (x, y, .93), (0, 0, 1), [(0, .335), (.05, .32), (.14, .12), (.24, .05), (.26, .01)], PEWTER, 12)
+        s.tube([V(x, y, .46) + d * .30, V(x, y, .46) + d * .5, V(x, y, .3) + d * .57, V(x, y, .15) + d * .46, V(x, y, .14) + d * .28], .045, STONEW, 7)
+        if i != 1:
+            for k in range(3):                                                  # marshmallows
+                q = V(x, y, .47) + Z(k * 130 + a) @ V(.13, 0, 0)
+                lathe(s, q, (.1, .1, 1), [(0, .055), (.02, .07), (.09, .07), (.11, .02)], FOAM, 7)
+    lathe(s, (.4, .1, 0), (0, 0, 1), [(0, .36), (.05, .68), (.08, .68), (.05, .42), (.05, .02)], STONEW, 18)
+    for i, (x, y, z, a) in enumerate(((.2, .1, .08, 10), (.62, .22, .08, 80), (.42, -.12, .15, 200), (.4, .12, .22, 130))):      # hearts of gingerbread
+        q = [(0, -.22), (.17, -.05), (.22, .07), (.17, .16), (.08, .17), (0, .1), (-.08, .17), (-.17, .16), (-.22, .07), (-.17, -.05)]
+        s.slab(q, .07, (x, y, z + .035), GINGER, Z(a) @ X(-90)); 
     return h.shapes()
 
 

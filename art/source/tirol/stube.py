@@ -16,12 +16,20 @@ LINEN, WOOLR, WOOLG, CHECK = dye("Cloth", (210, 202, 184), .06), dye("Cloth", (1
 WAXY, FIR, BERRY = dye("Plaster", (218, 204, 170), .05), dye("Green", (52, 72, 50), .22), dye("Paint", (156, 34, 30), .05)
 LIMEH = dye("Plaster", (206, 198, 182), .05)
 MOSS = dye("Green", (44, 54, 36), .25)
-BOTTLE, BOTTLE2, CLEAR = dye("Paint", (34, 48, 38), .06), dye("Paint", (70, 46, 28), .08), dye("Paint", (150, 156, 150), .05)
 GLASSG, CLAYB, TIN = dye("Paint", (46, 70, 54), .10), dye("Slab", (128, 88, 62), .12), dye("Paint", (128, 130, 132), .06)
 LIND, LIND2, BLOODW, HORN, HORN2 = dye("Walnut", (176, 130, 90), .06), dye("Walnut", (112, 70, 50), .06), dye("Paint", (108, 34, 28), .06), dye("Bark", (150, 128, 100), .10), dye("Bark", (74, 62, 54), .10)
 GOAT, GOAT2, GOATW, SHADOW = dye("Thatch", (62, 52, 46), .18), dye("Thatch", (40, 34, 32), .16), dye("Thatch", (150, 138, 120), .14), dye("Paint", (14, 12, 12), .01)
 HIDEB = dye("Leather", (74, 50, 38), .10)
+JAM = [dye("Paint", c, .05) for c in ((120, 34, 34), (170, 96, 36), (70, 40, 58), (150, 126, 60))]
 STUBE = {}
+
+
+def CUP(s, p, a=0):
+    """A stoneware cup with a blue rim, .56 high. The village drinks chocolate: Roblox rates a game with alcohol 18+."""
+    x, y, z = p
+    lathe(s, p, (0, 0, 1), [(0, .16), (.04, .18), (.1, .23), (.42, .25), (.46, .24), (.44, .2), (.1, .16), (.1, .02)], CREAM, 10); ring(s, (x, y, z + .4), (0, 0, 1), .25, .018, BLUEP, 10, 4)
+    d = Z(a) @ V(1, 0, 0)
+    s.tube([V(x, y, z + .37) + d * .22, V(x, y, z + .36) + d * .39, V(x, y, z + .14) + d * .36, V(x, y, z + .12) + d * .2], .035, CREAM, 5)
 
 
 def prop(f):
@@ -378,7 +386,7 @@ def BirchRod():                              # the rod he brings: a bundle of tw
 # ------------------------------------------------------------------ the inn, the bakery, the workshop
 @prop
 def InnCounter():
-    """The inn's bar: 12 wide, 2.6 deep, 3.6 high. Two beer taps, a tray of glasses, a bell. People stand at -y, you can crouch behind it."""
+    """The inn's bar: 12 wide, 2.6 deep, 3.6 high. A copper urn with hot chocolate, a tray of cups, a bell. People stand at -y, you can crouch behind it."""
     h = Alm("InnCounter", 413); s, r = h.s, h.r
     s.box((12.4, 2.8, .24), (0, 0, 3.5), WAL, cut=.07); s.box((12.0, .16, 3.0), (0, -1.1, 1.86), WAL2, grain=0); s.box((12.2, .3, .34), (0, -1.14, .2), DARKW)
     for e in (-1, 1):
@@ -390,13 +398,13 @@ def InnCounter():
     for x in (-5.4, 0, 5.4):
         s.tube([(x, -1.18, .75), (x, -1.5, .75)], .05, GOLDL, 5)
     s.box((11.6, 1.7, .1), (0, .2, 1.6), DARKW)
-    s.box((2.4, .9, .12), (-2.4, -.2, 3.68), TIN, cut=0)                     # the taps
+    lathe(s, (-2.4, .1, 3.62), (0, 0, 1), [(0, .5), (.12, .56), (.2, .3), (.3, .46), (.6, .72), (1.3, .76), (1.6, .6), (1.7, .64), (1.78, .6), (2.0, .3), (2.06, .1), (2.16, .14), (2.24, .02)], COPPER, 18)      # the urn with the hot chocolate
+    s.tube([(-2.4, -.56, 4.15), (-2.4, -.92, 4.15), (-2.4, -.96, 3.98)], .07, GOLDL, 7); s.box((.3, .06, .08), (-2.4, -.78, 4.27), GOLDL, cut=0)
     for e in (-1, 1):
-        lathe(s, (-2.4 + e * .6, .1, 3.72), (0, 0, 1), [(0, .22), (.1, .16), (1.3, .13), (1.45, .2), (1.6, .04)], GOLDL, 10)
-        s.tube([(-2.4 + e * .6, .05, 4.75), (-2.4 + e * .6, -.45, 4.75), (-2.4 + e * .6, -.5, 4.45)], .06, GOLDL, 6); lathe(s, (-2.4 + e * .6, -.25, 4.8), (0, 0, 1), [(0, .05), (.12, .05), (.6, .09), (.68, .03)], CREAM if e < 0 else BLUEP2, 7)
+        s.tube([(-2.4 + e * .7, .1, 4.7), (-2.4 + e * 1.0, .1, 4.8), (-2.4 + e * 1.0, .1, 4.4), (-2.4 + e * .72, .1, 4.45)], .05, GOLDL, 6)
     for i in range(7):
-        x, y = 1.4 + (i % 4) * .5 + r.uniform(-.05, .05), -.1 + (i // 4) * .55
-        lathe(s, (x, y, 3.65), (0, 0, 1), [(0, .17), (.05, .18), (.62, .21), (.62, .17), (.08, .14)], GLASSG, 9)
+        x, y = 1.3 + (i % 4) * .55 + r.uniform(-.05, .05), -.15 + (i // 4) * .6
+        CUP(s, (x, y, 3.65), r.uniform(0, 360))
     s.box((2.4, 1.4, .06), (2.1, .15, 3.62), TIN, cut=0)
     lathe(s, (4.9, -.6, 3.62), (0, 0, 1), [(0, .3), (.05, .32), (.08, .28), (.26, .2), (.32, .05), (.42, .05), (.44, .01)], GOLDL, 12)
     s.box((1.5, 1.1, .1), (-4.7, -.1, 3.67), CREAM, Z(10), cut=0); s.box((1.4, 1.0, .1), (-4.7, -.1, 3.76), REDP2, Z(10), cut=0)
@@ -405,24 +413,31 @@ def InnCounter():
 
 
 @prop
-def BottleShelf():
-    """Behind the bar, against a wall (+y): 9 wide, 1 deep, 4.6 high, hangs at z = 0. Schnapps, plates, an antler."""
-    h = Alm("BottleShelf", 414); s, r = h.s, h.r
+def PlateShelf():
+    """Behind the counter, against a wall (+y): 9 wide, 1 deep, 4.6 high, hangs at z = 0. Jam under cloth lids, cups, the good plates."""
+    h = Alm("PlateShelf", 414); s, r = h.s, h.r
     s.box((9.2, .1, 4.4), (0, -.06, 2.2), WAL2, grain=0)
     for z in (.1, 1.6, 3.1, 4.5):
         s.box((9.3 if z < 4 else 9.8, 1.0 if z < 4 else 1.2, .16), (0, -.55, z), WAL, grain=0)
-    for e in (-1, 1):
+    for e in (-1, 0, 1):
         s.box((.18, .95, 4.4), (e * 4.6, -.52, 2.3), WAL, grain=2)
     for z in (.18, 1.68, 3.18):
         x = -4.2
         while x < 4.2:
-            if z > 3 and abs(x) < 1.5:                                   # plates stand on the top shelf
-                lathe(s, (x, -.22, z + .46), unit(V(0, -1, .2)), [(0, .2), (.03, .42), (.05, .42), (.03, .24), (.03, .01)], CREAM, 12)
-                x += .45
-            elif r.random() < .62:
-                k = r.uniform(.78, 1.16)
-                lathe(s, (x, -.55 + r.uniform(-.12, .12), z), (0, 0, 1), [(0, .13), (.03, .16), (k * .56, .16), (k * .74, .06), (k, .06), (k + .06, .02)], (BOTTLE, BOTTLE2, BOTTLE, CLAYB, CLEAR, BOTTLE2, BOTTLE)[int(r.integers(0, 7))], 7)
-            x += r.uniform(.38, .9)
+            if abs(x) < .4:
+                x += .5
+                continue
+            k = r.random()
+            if z > 3:                                                          # plates stand on the top shelf
+                lathe(s, (x, -.24, z + .46), unit(V(0, -1, .2)), [(0, .2), (.03, .42), (.05, .42), (.03, .24), (.03, .01)], CREAM if k < .7 else BLUEP, 14)
+                x += r.uniform(.8, 1.05)
+            elif z > 1 and k < .55:
+                CUP(s, (x, -.6, z), r.uniform(200, 340)); x += r.uniform(.6, .9)
+            else:                                                              # a jar: what is in it, a cloth over its lid, a string
+                w, t, c = r.uniform(.2, .27), r.uniform(.5, .72), JAM[int(r.integers(0, len(JAM)))]
+                lathe(s, (x, -.6, z), (0, 0, 1), [(0, w * .8), (.04, w), (t * .8, w), (t, w * .72)], c, 9)
+                lathe(s, (x, -.6, z + t * .84), (0, 0, 1), [(0, w * 1.18), (.09, w * .86), (.14, w * .84), (.17, .02)], (CHECK, LINEN, WOOLG)[int(r.integers(0, 3))], 9)
+                x += r.uniform(.55, .95)
     h.solid((0, -.5, 2.3), (9.4, 1.0, 4.6))
     return h.shapes()
 
@@ -448,7 +463,7 @@ def InnTable():
     for x, y in ((-3.3, .6), (-1.4, -.7), (.9, .5), (3.0, -.5)):
         lathe(s, (x, y, 3.0), (0, 0, 1), [(0, .28), (.05, .5), (.07, .5), (.04, .3), (.04, .02)], CREAM, 12)
     for x, y in ((-2.4, -.4), (1.8, -.1), (.1, .8)):
-        lathe(s, (x, y, 3.0), (0, 0, 1), [(0, .17), (.05, .18), (.62, .21), (.62, .17), (.08, .14)], GLASSG, 9)
+        CUP(s, (x, y, 3.0), x * 90)
     lathe(s, (-.2, 0, 3.0), (0, 0, 1), [(0, .26), (.05, .24), (.08, .08), (.4, .06), (.44, .14), (.5, .1), (1.1, .1), (1.08, .03)], WAXY, 9); h.mark("flame", (-.2, 0, 4.12))
     h.solid((0, 0, 2.85), (9, 3, .3)); h.solid((0, 0, 1.4), (7.2, .9, 2.8)); h.solid((0, 2.9, .98), (8.6, 1.2, 1.96)); h.solid((0, -3.3, .56), (8.6, 1.6, 1.1))
     h.mark("item", (3.9, .6, 3.0))

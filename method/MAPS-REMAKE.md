@@ -48,11 +48,12 @@ Programs in `art/source`, run in Blender without a window.
 1. Export a GLB, upload it as a Model, `game:GetObjects("rbxassetid://<id>")` in Studio, then `Forge.sort(model, "PineHouses")`. Long scripts and the notes go the same way with `tools/scriptpack.py`.
 2. `local f = Forge.on(b, packs, notes)`, then `f:raise("Barn", cf)` for a thing with walls and furniture, `f:lay("Fern1", cf)` for a thing that is only looked at.
 3. **Water:** a ray hits it at the level you write, not 2 studs higher like the ground. It only shows where it is more than a stud deep and where its chunk has at least one cell of pure water (no ground in it). `K:terrain` empties the cells it has to.
-4. **The ground:** `Forge.ground{...}` fills terrain slots 40 and up with our own surfaces. Terrain only takes base materials it knows itself: Pebble and Fabric are refused. Terrain is drawn 2 studs higher than the level you fill.
+4. **The ground:** `Forge.ground{...}` fills terrain slots 40 and up with our own surfaces. Terrain only takes base materials it knows itself: Pebble and Fabric are refused. Terrain is drawn 2 studs higher than the level you fill. **Slots end at 63.** Taken: El Silbón 23 to 31, Bigfoot 40 to 51, Skinwalker 52 to 60. Free: 32 to 39 and 61 to 63, so the three snow maps share theirs.
 5. **Uploads (our models):** Houses 129178125780392, 71355149377844, 98261338579239. Wood 132128471796766. Gear 129632070278572, 74914456894641, 83810424900083. The ids of the surfaces are in `Forge.luau`.
 6. **Things with a front** (closets, chests, cabinets, desks) in `fork/houses.py`: at the wall in front of you (-y) turn them 180, at the back wall 0, at the +x wall -90, at the -x wall +90. Blender's x is mirrored in Roblox, so guessing gets it wrong: 16 closets once stood with their doors to the wall. The first check below shows it.
 7. **`f:seat()`** comes last in a map. It puts the spot where people step out of a closet or stand at a chest on the floor of that room. Without it the spot lies on the ground under the house.
 8. **Colours of light:** neon looks yellower than its number under this night. A bulb is rgb(255,110,80), a flame rgb(255,94,60), embers rgb(206,66,34), and the lights in them rgb(255,190,128).
+9. **No alcohol anywhere:** no beer, wine, spirits, taps, stills or steins with foam. Roblox's content rules list alcohol under Restricted (18+). We use soda in Venezuela and hot chocolate in Tyrol.
 
 ## You want to build a map with this
 1. **Read this page, then two examples:** `art/source/fork/houses.py` (houses) and `scripts/ServerStorage/CinemaBuilders/Bigfoot.luau` (how a map is put together).
