@@ -88,9 +88,10 @@ def tuft(s, p, d, long, wide, strip, thick=.45, side=None, sag=0.0, r=None):
     loft(s, rows, strip, (False, False))
 
 
-def snowcap(s, src, thick, strip, step=.6, steep=.42, wave=.25, seed=0, edge=1.4, low=None, box=None, sink=.10):
+def snowcap(s, src, thick, strip, step=.6, steep=.42, wave=.25, seed=0, edge=1.4, low=None, box=None, sink=.10, calm=0):
     """Snow on whatever is there already: src = shapes. It lies where a thing looks up more than `steep`, round at its edges, thinner on slopes.
-    edge = so far from its border it has its full thickness. low = nothing below this height. box = (x0, x1, y0, y1) only here."""
+    edge = so far from its border it has its full thickness. low = nothing below this height. box = (x0, x1, y0, y1) only here.
+    calm = how often its outline is smoothed: 2 closes holes and takes the spikes off, for rocks you stand in front of."""
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
     pts, faces, n = [], [], 0
@@ -114,6 +115,19 @@ def snowcap(s, src, thick, strip, step=.6, steep=.42, wave=.25, seed=0, edge=1.4
             hit, nrm, *_ = tree.ray_cast(Vector((x, y, top)), Vector((0, 0, -1)))
             if hit is not None and abs(nrm[2]) > steep and (low is None or hit[2] > low):
                 H[i, j], on[i, j], slope[i, j] = hit[2], True, abs(nrm[2])
+    for _ in range(calm):
+        P_ = np.pad(on, 1).astype(int)
+        nine = sum(P_[1 + a:nx + 1 + a, 1 + b:ny + 1 + b] for a in (-1, 0, 1) for b in (-1, 0, 1))
+        was = on.copy()
+        for i in range(nx):
+            for j in range(ny):
+                if was[i, j]:
+                    on[i, j] = nine[i, j] >= 5
+                elif nine[i, j] >= 5:
+                    near = [H[a, b] for a in (i - 1, i, i + 1) for b in (j - 1, j, j + 1) if 0 <= a < nx and 0 <= b < ny and was[a, b]]
+                    hit, nrm, *_ = tree.ray_cast(Vector((xs[i], ys[j], top)), Vector((0, 0, -1)))
+                    if hit is not None and abs(hit[2] - np.mean(near)) < step * 1.8:
+                        H[i, j], on[i, j], slope[i, j] = hit[2], True, max(steep, abs(nrm[2]))
     # where the ground jumps, the snow ends
     G = np.array([(xs[i], ys[j]) for i in range(nx) for j in range(ny)])
     out = ~on
@@ -145,7 +159,12 @@ def snowcap(s, src, thick, strip, step=.6, steep=.42, wave=.25, seed=0, edge=1.4
                     z = hit[2] if hit is not None and abs(hit[2] - m[2]) < step * 1.6 else m[2] - step * .3
                     rim[i, j] = V(w[0], w[1], z - sink)
                     c[i, j] = unit(np.mean([c[p] for p in nb], 0) + unit(V(w[0] - m[0], w[1] - m[1], .001)) * .8)
+    for _ in range(calm):
+        rim = {(i, j): (w + sum(m) / len(m)) / 2 if (m := [rim[a, b] for a in (i - 1, i, i + 1) for b in (j - 1, j, j + 1) if (a, b) != (i, j) and (a, b) in rim]) else w for (i, j), w in rim.items()}
     for p, w in rim.items():
+        if calm:                                         # back onto the ground
+            hit, nrm, *_ = tree.ray_cast(Vector((w[0], w[1], top)), Vector((0, 0, -1)))
+            w = V(w[0], w[1], hit[2] - sink if hit is not None and abs(hit[2] - w[2]) < step * 1.6 else w[2] - step * .2)
         q[p] = w
     H = np.where(on, H, q[:, :, 2])
     fs = []

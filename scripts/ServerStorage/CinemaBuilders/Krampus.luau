@@ -216,7 +216,9 @@ local function height(x, z)
 	y += (-0.25 + 0.5 * ease(-1, 2.5, s)) * ease(7, 3, s) -- trodden down, with a soft bank on both sides
 	local d, t = run(x, z)
 	if d < 20 then
-		y += (runY(t) + 2.3 * ease(4.5, 9, d) - y) * ease(20, 9, d) * ease(0, 0.03, t + 0.01)
+		local wall = 3 + 1.6 * math.noise(x / 13, z / 13, 21) -- the snow they threw up on both sides. None where a way crosses, and none at the foot, in the square
+		wall *= ease(1, 4.5, s) * ease(0.99, 0.9, t)
+		y += (runY(t) + wall * ease(4.2, 9.5, d) - y) * ease(20, 10.5, d) * ease(0, 0.03, t + 0.01)
 	end
 	local edge = math.max(math.abs(x), math.abs(z)) + math.noise(x / 24, z / 24, 1) * 9
 	y += 14 * ease(256, 300, edge) * ease(4, 16, K.toLine(x, z, -200, 158, -330, 158))
@@ -234,7 +236,7 @@ local function height(x, z)
 	local up = ridge(x, z)
 	if up > 0 then
 		local deep = math.min(-206 - z, x + 32, 142 - x) -- it goes on rising behind the first wall
-		y += (math.clamp(49 + 9 * ease(3, 34, deep) + math.noise(x / 17, z / 17, 9) * 9, 48.5, 58) - y) * up
+		y += (math.clamp(56 + 3 * ease(3, 34, deep) + math.noise(x / 17, z / 17, 9) * 6, 55.4, 59) - y) * up -- so thick that no snow looks through the ceilings of the mine
 	end
 	for _, q in STAIRS do -- the ground stays under the steps
 		local dx, dz = math.abs(x - q[1]), z - q[2]
@@ -243,7 +245,7 @@ local function height(x, z)
 			y += (q[3] + rise - 1.1 * ease(14.5, 12, math.abs(dz)) - y) * ease(9, 5.5, dx) * ease(17, 13, math.abs(dz))
 		end
 	end
-	return math.clamp(y, -13.5, 58)
+	return math.clamp(y, -13.5, 59)
 end
 local GROUND = { -- name, surface, tint, terrain slot (32 to 39 belong to the snow maps; a place has slots up to 63)
 	{ "Snow", "Snow", rgb(204, 212, 226), 32 }, { "Trod", "SnowTrod", rgb(158, 164, 178), 33 }, { "Ice", "Ice", rgb(150, 172, 192), 34 }, { "Rock", "Rock", rgb(92, 96, 104), 35 },
@@ -256,8 +258,11 @@ return function(centre, id)
 	Forge.surfaces()
 	local G = Forge.ground(GROUND)
 	b:terrain(height, function(x, z, y)
-		if run(x, z) < 4.6 then
+		local slide = run(x, z)
+		if slide < 4.6 then
 			return G.Ice
+		elseif slide < 13 and way(x, z) > 0.5 then
+			return G.Snow
 		end
 		local up = ridge(x, z)
 		if up > 0.03 and up < 0.93 then
@@ -270,7 +275,7 @@ return function(centre, id)
 		if lane < -0.4 then -- stones look out where most people walk
 			return math.noise(x / 13, z / 13, 6) > 0.12 and G.Cobble or G.Trod
 		elseif lane < 1.4 or math.min(way(x, z, PAVED + 1), stub(x, z)) + ragged * 0.5 < 0.2 then
-			return math.noise(x / 10, z / 10, 6) > 0.34 and G.Dirt or G.Trod
+			return math.noise(x / 10, z / 10, 6) > 0.5 and G.Dirt or G.Trod
 		end
 		local house = anyHouse(x, z, true)
 		if house < 1 then
@@ -281,7 +286,7 @@ return function(centre, id)
 		local steep = math.abs(height(x, z + 2) - height(x, z - 2)) + math.abs(height(x + 2, z) - height(x - 2, z))
 		if steep > 5.4 then
 			return G.Rock
-		elseif steep > 3.6 and math.noise(x / 9, z / 9, 16) > 0.05 then
+		elseif steep > 3.6 and math.noise(x / 9, z / 9, 16) > 0.24 then
 			return G.Frost -- the snow has slid off the bank
 		end
 		return G.Snow
@@ -370,7 +375,7 @@ return function(centre, id)
 		return cf
 	end
 	local function drift(x, z, s, tall)
-		f:lay(b:pick({ "Drift1", "Drift2" }), lies(x, z, b:r(0, 360), -0.25, 4), V3(s, tall or b:r(0.7, 1.2), s), { shadow = false })
+		f:lay(b:pick({ "Drift1", "Drift2" }), lies(x, z, b:r(0, 360), -0.25 - 0.35 * s, 4), V3(s, tall or b:r(0.7, 1.2), s), { shadow = false })
 	end
 	local function lamp(x, z, yaw, range, o)
 		b:clear(x, z, 2.5)
@@ -566,15 +571,15 @@ return function(centre, id)
 				b:bit(ONE * 0.4, base * CF(math.cos(a) * r, y, math.sin(a) * r), BULBS[(i + k) % 3 + 1], M.Neon, { Shape = Enum.PartType.Ball, Name = "Bulb", CastShadow = false })
 			end
 		end
-		for _, v in { { 7, 12, 34 }, { 7, -12, 34 }, { 24, 7, 30 } } do -- what they throw on the snow and on the boughs
+		for _, v in { { 9, 12, 34 }, { 9, -12, 34 }, { 24, 7, 30 } } do -- what they throw on the snow and on the boughs
 			local p = b:bit(ONE * 0.2, base * CF(v[2], v[1], v[2] * 0.4), BULBS[1], M.SmoothPlastic, { Transparency = 1, Name = "Glow", CastShadow = false })
-			K.put("PointLight", { Color = rgb(255, 178, 104), Range = v[3], Brightness = 1.2, Shadows = false }, p)
+			K.put("PointLight", { Color = rgb(255, 178, 104), Range = v[3], Brightness = 0.7, Shadows = false }, p)
 		end
 		f:raise("BigStar", base * CF(0, tall - 1.8, 0), { s = 1.1 })
 		for i, p in { { 206, 24 }, { 180, 25 }, { 154, 24 }, { 26, 23 }, { -26, 23 } } do -- the stalls look at the fir
 			local q = base * deg(0, p[1]) * CF(0, 0, p[2])
 			local cf = b:at(q.X - b.centre.X, q.Z - b.centre.Z, 0) * q.Rotation
-			f:raise("Stall", cf, { range = 21, bright = 1.2 })
+			f:raise("Stall", cf, { range = 21, bright = 0.85 })
 			f:lay("Sweets", cf * CF(0, 4.42, -2.1))
 			b:clear(q.X - b.centre.X, q.Z - b.centre.Z, 6)
 			if i == 2 or i == 4 then -- down behind the counter
@@ -591,7 +596,7 @@ return function(centre, id)
 	b:group("Costumes", function()
 		-- in the square, along the lanes, and beside doors: what the young men of the village will wear tonight. Each looks at whoever comes by. One of them has feet
 		for i, p in {
-			{ -10, 84, 200 }, { -16, 90, 215 }, { 26, 82, 160 }, { 32, 88, 140 }, { -12, 116, -30 }, { 28, 120, 30 }, { 52, 60, 180 }, { -38, 76, 200 }, { -38, 28, -80 }, { 52, 24, 90 }, { 52, -48, 150 }, { -30, -64, 180 }, { 24, -62, 190 },
+			{ -10, 84, 200 }, { -16, 90, 215 }, { 26, 82, 160 }, { 32, 88, 140 }, { -12, 116, -30 }, { 28, 120, 30 }, { 52, 60, 180 }, { -38, 28, -80 }, { 52, 24, 90 }, { 52, -48, 150 }, { -30, -64, 180 }, { 24, -62, 190 },
 			{ 78, -34, 60 }, { 88, -114, 170 }, { 46, -113, 200 }, { -78, -102, 180 }, { 105, 26, 90 }, { 104, 70, 120 }, { 36, 116, 40, true }, { -36, -64.6, 176, true }, { 105, 33, 90, true }, { -112, 146, 200, true },
 		} do
 			b:clear(p[1], p[2], 3)
@@ -674,17 +679,17 @@ return function(centre, id)
 		across(-46, 124, 5, 0, 136, 3)
 	end)
 	b:group("Ways", function()
-		sign(-54, -49, -60, -80, "KIRCHE")
-		sign(66, -98, 100, -106, "BERGWERK")
-		sign(126, -49, 160, -56, "MÜHLE")
-		sign(-104, -49, -140, -62, "ALM")
-		sign(48, 73, 66, 90, "GASTHOF")
-		sign(-116, 164, -150, 158, "AUTOBUS")
+		sign(-54, -49, -60, -80, "KIRCHE\nChurch")
+		sign(66, -98, 100, -106, "BERGWERK\nMine")
+		sign(126, -49, 160, -56, "MÜHLE\nMill")
+		sign(-104, -49, -140, -62, "ALM\nPasture")
+		sign(48, 73, 66, 90, "GASTHOF\nInn")
+		sign(-116, 164, -150, 158, "AUTOBUS\nBus")
 	end)
 
 	---------------------------------------------------------------- the sledge run
 	b:group("SledgeRun", function()
-		for i = 0, 26 do -- low walls of snow on both sides
+		for i = 0, 26 do
 			local t, k = (i + 0.5) / 27 * whole, 1
 			while k < #lengths and t > lengths[k] do
 				t -= lengths[k]
@@ -694,11 +699,6 @@ return function(centre, id)
 			local x, z = RUN[k][1] + (RUN[k + 1][1] - RUN[k][1]) * g, RUN[k][2] + (RUN[k + 1][2] - RUN[k][2]) * g
 			local dx, dz = (RUN[k + 1][1] - RUN[k][1]) / lengths[k], (RUN[k + 1][2] - RUN[k][2]) / lengths[k]
 			b:clear(x, z, 11)
-			for e = -1, 1, 2 do
-				if way(x - dz * e * 8, z + dx * e * 8) > 3 then
-					drift(x - dz * e * 8, z + dx * e * 8, 1.05, 1.3)
-				end
-			end
 			if i % 3 == 1 then
 				local p = ghost("SledgeRun" .. (i + 2) // 3, ONE, b:at(x, z, 0, 1))
 				p.CFrame = CFrame.lookAt(p.Position, p.Position + V3(dx, 0, dz))

@@ -47,8 +47,8 @@ F.Surfaces = {
 	RedMud = { M.Mud, 10, 107297197734538, 100008003617967, 124999807013809, 98258340664020 },
 	Pasture = { M.Grass, 10, 112259253558012, 121671533189282, 105986360916252, 72526898065740 },
 	OldBrick = { M.Brick, 9, 102583685234917, 104969613509324, 102848564549267, 79721480141126 },
-	Snow = { M.Snow, 12, 78192231914376, 99882541925785, 127279091080471, 130094836932052 }, -- from here: Krampus's village
-	SnowTrod = { M.Snow, 9, 74831261399868, 111005643538130, 135110993960248, 134893164603743 },
+	Snow = { M.Snow, 14, 72282329412655, 130656137223434, 127279091080471, 130094836932052 }, -- from here: Krampus's village
+	SnowTrod = { M.Snow, 11, 140492897680488, 88977233098345, 135110993960248, 134893164603743 },
 	Ice = { M.Ice, 14, 102775385036314, 118432379497854, 136469973708315, 78837460058648 },
 	Green = { M.LeafyGrass, 6, 0, 0, 134370294264119, 0 }, -- fronds and leaves: their colour comes from the model alone
 }
@@ -313,12 +313,13 @@ function F:fire(cf, size, range, bright) -- a real fire. size = how wide
 	light.Color, light.Range, light.Brightness, light.Shadows = rgb(255, 152, 88), range, bright * F.Dark, true
 	light.Parent = p
 	p:SetAttribute("Flicker", true)
-	for _, e in { { 10, 1.5, 3.4, 0.8 }, { 7, 0.9, 4.8, 1 } } do
+	local K = NumberSequenceKeypoint.new
+	for _, e in { { 5, 1.9, 0.9 }, { 4, 1.2, 1.5 } } do -- the moving flame that is in Shared/Art too (art/ui/flame.py). Roblox's own fire looks like brown smoke in front of snow
 		emitter(p, {
-			Texture = "rbxasset://textures/particles/fire_main.dds", Color = ColorSequence.new(rgb(255, 150, 60), rgb(200, 44, 10)), LightEmission = 0.7, LightInfluence = 0, Rate = e[1], Lifetime = NumberRange.new(0.4, e[4]),
-			Speed = NumberRange.new(e[3] * 0.5, e[3]), SpreadAngle = Vector2.new(9, 9), Rotation = NumberRange.new(-25, 25), RotSpeed = NumberRange.new(-40, 40), EmissionDirection = Enum.NormalId.Top,
-			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, e[2] * size), NumberSequenceKeypoint.new(0.4, e[2] * size * 0.8), NumberSequenceKeypoint.new(1, 0.1) }),
-			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(0.25, 0.15), NumberSequenceKeypoint.new(1, 1) }),
+			Texture = "rbxassetid://81631362874625", FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.Loop, FlipbookFramerate = NumberRange.new(14, 22), FlipbookStartRandom = true,
+			Rate = e[1], Lifetime = NumberRange.new(0.6, 1.1), Speed = NumberRange.new(0.25 * size, 0.5 * size * e[3]), SpreadAngle = Vector2.new(6, 6), Orientation = Enum.ParticleOrientation.FacingCameraWorldUp, EmissionDirection = Enum.NormalId.Top,
+			Size = NumberSequence.new({ K(0, 0.5 * e[2] * size), K(0.3, e[2] * size), K(0.75, 0.8 * e[2] * size), K(1, 0.3 * e[2] * size) }),
+			Transparency = NumberSequence.new({ K(0, 1), K(0.15, 0.1), K(0.7, 0.25), K(1, 1) }), Color = ColorSequence.new(rgb(255, 158, 84), rgb(255, 96, 40)), LightEmission = 0.12, LightInfluence = 0,
 		})
 	end
 	return p

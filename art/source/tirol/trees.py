@@ -218,7 +218,7 @@ def snowrock(name, size, seed, thick, **k):
     f, s = shp(name, "Foot", 30), shp(name)
     s.long = 9
     rock(f, size, seed, (0, 0, size[2] * .28), strip=ROCKG, **k)
-    snowcap(s, [f], thick, SNOW, max(size) / 15, edge=max(size) * .16, seed=seed, steep=.5, low=.2)
+    snowcap(s, [f], thick, SNOW, max(size) / 15, edge=max(size) * .16, seed=seed, steep=.5, low=.2, calm=2)
     return [f, s]
 
 
@@ -248,7 +248,7 @@ def CliffSnow():                             # 34 wide, 27 high: the edge of the
         q.name = "CliffSnow_Solid"
     s = shp("CliffSnow")
     s.long = 9
-    snowcap(s, f, 1.1, SNOW, 1.05, edge=1.6, seed=9, steep=.45, low=.5)
+    snowcap(s, f, 1.0, SNOW, .85, edge=2.2, seed=9, steep=.50, low=.5, calm=2)
     NOTES["CliffSnow"] = []
     return f + [s]
 
