@@ -78,7 +78,7 @@ def Range():
     for x in (-2.3, 2.3):
         for y in (-1.1, 1.1):
             h.s.tube([(x, y, .72), (x * 1.04, y * 1.06, .36), (x * 1.02, y * 1.04, 0)], [.17, .11, .17], IRONP, 7)
-    s.box((5.3, .16, 2.9), (0, 1.45, 4.5), SOOT); s.box((5.3, 1.3, .12), (0, .85, 5.4), IRONP); s.box((5.3, .05, .3), (0, .22, 5.3), BRASSP)
+    s.box((5.3, .16, 2.9), (0, 1.45, 4.5), SOOT); s.box((5.3, 1.3, .12), (0, .85, 5.4), IRONP); s.box((5.3, .05, .3), (0, .17, 5.3), BRASSP)
     s.tube([(-2.5, -1.86, 2.95), (2.5, -1.86, 2.95)], .07, BRASSP, 7)
     for x in (-2.4, 2.4):
         s.tube([(x, -1.6, 2.95), (x, -1.86, 2.95)], .06, BRASSP, 5)
@@ -988,7 +988,7 @@ def OrderBoard():
     h = T("OrderBoard", 69); s = h.s
     h.beam((0, 0, -1), (0, 0, 21), (.7, .7), OAK); s.box((1.4, 1.4, .3), (0, 0, 21.1), IRONP)
     for e, z in ((1, 19.6), (-1, 17.8)):
-        s.box((5.0, .16, 1.1), (e * 3.0, -.45, z), REDW, cut=.05); s.box((.5, .18, 1.12), (e * 4.8, -.45, z), WHITEP, cut=.05); s.box((1.0, .4, 1.2), (e * .3, -.4, z), IRONP)
+        s.box((5.0, .16, 1.1), (e * 3.0, -.45, z), REDW, cut=.05); s.box((.5, .24, 1.16), (e * 4.8, -.45, z), WHITEP, cut=.05); s.box((1.0, .4, 1.2), (e * .3, -.4, z), IRONP)
         h.ledge((e * .6 if e > 0 else -5.4, -.45, z + .56), (5.4 if e > 0 else -.6, -.45, z + .56), .16, .22); h.icicles((e * 1.0 if e > 0 else -5.2, -.45, z - .55), (5.2 if e > 0 else -1.0, -.45, z - .55), .8, (.3, .9))
         lathe(s, (e * .1, -.7, z - 1.4), (0, 0, 1), [(0, .3), (.05, .34), (.6, .34), (.8, .1)], SOOT, 10)
     for i in range(12):
@@ -1117,7 +1117,7 @@ def Trestle():
     """28 of the line on timber legs: z = 0 is the top of the rails, a bent in the middle that goes 15 down, footboards at the side. Lay `Track` on top? No: it has its own rails."""
     h = T("Trestle", 80); s = h.s; r = h.r
     for y in (-2.5, 2.5):
-        s.box((28, .22, .5), (0, y, -.25), RUSTP, cut=0); s.box((28, .42, .14), (0, y, -.07), STEELP, cut=.04); s.box((28, 1.3, 2.0), (0, y, -2.3), OAK, cut=.1)
+        s.box((28, .22, .4), (0, y, -.33), RUSTP, cut=0); s.box((28, .42, .14), (0, y, -.07), STEELP, cut=.04); s.box((28, 1.3, 2.0), (0, y, -2.3), OAK, cut=.1)
     for i in range(17):
         x = -13.2 + i * 1.65
         s.box((.95, 11.6, .75), (x, 0, -.94), OAK, Z(r.normal(0, .8)), cut=.1)
@@ -1161,7 +1161,7 @@ def Portal():
         for y in (-.8, 1.4):
             h.beam((e * 8.2, y, -2), (e * 7.9, y, 13.0), (1.5, 1.5), OAK, solid=True); h.beam((e * 7.9, y, 12.4), (e * 3.8, y, 17.6), (1.4, 1.4), OAK)
     for y in (-.8, 1.4):
-        h.beam((-4.6, y, 17.6), (4.6, y, 17.6), (1.4, 1.5), OAK)
+        h.beam((-4.6, y, 17.6), (4.6, y, 17.6), (1.32, 1.32), OAK)
     for i in range(6):                                                  # beams laid on each other over it
         w = 20.6 - i * 1.1
         s.box((w, 1.3, 1.24), (r.normal(0, .15), -.7 - .0 * i, 19.0 + i * 1.26), OAK, Y(r.normal(0, .3)), cut=.14)
@@ -1197,6 +1197,47 @@ def TunnelSet():
         if r.random() < .85:
             s.box((1.6, 8.1, .2), (-3.3 + i * 1.65, 0, 18.1), GREYB)
     h.icicles((-4, .7, 16.9), (4, .7, 16.9), 1.4, (.5, 3.0))
+    return h.shapes()
+
+
+@prop
+def LogHeap():
+    """Logs that wait for the train, 26 long along x, 13 deep, 8 high, stakes on both sides, snow on top. To run round."""
+    h = T("LogHeap", 88); s = h.s; r = h.r
+    for x in (-8.5, 8.5):
+        s.box((1.0, 14.0, .9), (x, 0, .3), OAK, cut=.12)
+        for e in (-1, 1):
+            h.beam((x, e * 6.6, 0), (x, e * 7.3, 5.2), (.6, .6), OAK)
+    for row, n in enumerate((6, 5, 4, 3)):
+        for i in range(n):
+            y, z = (i - (n - 1) / 2) * 2.08, 1.75 + row * 1.8
+            q = r.uniform(.94, 1.04)
+            a, b = V(-12.6 + r.uniform(-.9, .9), y, z), V(12.6 + r.uniform(-.9, .9), y + r.normal(0, .06), z)
+            s.tube([a, (a + b) / 2 + V(0, 0, r.normal(0, .05)), b], [q, q * .97, q * .93], LOGW, 14, caps=False)
+            for c, e in ((a, -1), (b, 1)):
+                lathe(s, c, (e, 0, 0), [(-.02, q * .98), (.0, q * .9), (.02, q * .55), (.0, q * .3), (.02, .01)], PALEW, 14)
+    h.quilt(lambda u, v: V(u, v, 8.05 - .09 * v * v), (-12.4, 12.4), (-3.0, 3.0), .95, round_=1.0, step=1.7)
+    for e in (-1, 1):
+        h.quilt(lambda u, v, e=e: V(u, e * (3.3 + v), 6.1 - .62 * v), (-12.2, 12.2), (0, 1.0), .5, round_=.5, step=1.9)
+        h.quilt(lambda u, v, e=e: V(u, e * (4.5 + v), 4.3 - .62 * v), (-12.2, 12.2), (0, .9), .4, round_=.4, step=1.9)
+    h.solid((0, 0, 1.7), (26.4, 12.4, 3.5)); h.solid((0, 0, 4.3), (26.4, 9.4, 2.4)); h.solid((0, 0, 6.8), (26.4, 6.6, 3.0))
+    return h.shapes()
+
+
+@prop
+def BoardHeap():
+    """Sawn boards with sticks between them, 14 long along x, 5 deep, 3.4 high, under snow: to jump over."""
+    h = T("BoardHeap", 89); s = h.s; r = h.r
+    for x in (-5, 0, 5):
+        s.box((.7, 5.4, .7), (x, 0, .2), OAK, cut=.08)
+    for k in range(5):
+        for i in range(5):
+            s.box((14 + r.uniform(-.7, .5), .92, .34), (r.normal(0, .25), -2 + i, .75 + k * .56), PALEW if r.random() < .7 else GREYB, Z(r.normal(0, .5)), cut=.04)
+        if k < 4:
+            for x in (-5.2, 0, 5.2):
+                s.box((.3, 5.0, .2), (x, 0, 1.03 + k * .56), OAK)
+    h.quilt(lambda u, v: V(u, v, 3.16), (-6.9, 6.9), (-2.4, 2.4), .75, round_=.9, step=1.5)
+    h.solid((0, 0, 1.7), (14.2, 5.0, 3.4))
     return h.shapes()
 
 

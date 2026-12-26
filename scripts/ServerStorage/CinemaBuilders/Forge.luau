@@ -513,6 +513,10 @@ function F:raise(name, cf, o)
 					self:fire(at, tag == "camp" and 1.4 or 0.8, tag == "camp" and 34 or 26, tag == "camp" and 1.6 or 1.4)
 				end
 			end
+		elseif kind == "hearth" then -- an open fire in the middle of a room, under a hole in the roof
+			if lit then
+				self:fire(at, 1.2, 34, 1.5)
+			end
 		elseif kind == "dial" then -- the lit scale of a radio
 			local p = b:bit(size, at, lit and rgb(255, 128, 72) or rgb(60, 48, 34), lit and M.Neon or M.Glass, { Name = "Dial", CastShadow = false })
 			if lit then
@@ -565,7 +569,7 @@ function F:raise(name, cf, o)
 			box = self:box(kind:sub(5), at, size, size.Z / 2 + 2.6)
 		elseif kind == "prop" then
 			local what, extra = tag:match("^([^|]+)|?(.*)$")
-			if what == "PlankDoor" then
+			if what:match("[^/]+$") == "PlankDoor" then
 				self:raise(what, at, { s = V3(size.X / 3.85, size.Y / 7.15, 1) })
 			elseif extra == "RadioSet" then
 				local p = b:prop("RadioSet", V3(3.8, 2.6, 2), at * CF(0, 1.3, 0), CORE, M.Metal, { Transparency = 1, CanCollide = false, CastShadow = false })

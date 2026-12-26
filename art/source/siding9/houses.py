@@ -12,24 +12,24 @@ PROPS = {}
 # Nothing within 4 studs behind a window people jump through, in a doorway, or where HE has to turn. "=kind|tag" is a mark instead of a piece.
 FLOOR = dict(Station=1.4, SectionHouse=1.4, Store=.7, Shanty=.2, Stable=.2, Cookery=.8, TrapCabin=.7, BunkA=.9, BunkB=.9, SawMill=.2, IceHouse=.2, TankHouse=.7)
 ROOMS = {
-    "Station": [("WaitBench", -11.0, 7.4, 0, 0), ("WaitBench", -16.6, -1.0, 0, 90), ("PotStove", -8.6, .6, 0, 0), ("PineGear/Closet", -4.4, 7.0, 0, 0), ("Telegraph", 4.0, -9.4, 0, 180), ("PineGear/Chair", 3.6, -6.0, 0, 176),
-                ("TicketDesk", -.9, -4.4, 0, 90), ("KeyBoard", 4.6, 8.45, 4.6, 0), ("PineGear/Desk", 5.2, 7.0, 0, 0), ("Baggage", 14.6, 6.4, 0, 0), ("PuebloGoods/Trunk", 15.6, -1.6, 0, -90), ("PineGear/Crate", 11.0, 7.2, 0, 6), ("Scales", 10.6, 2.6, 0, 90),
-                ("=lamp|lantern", -9.6, -.6, 10.0, 0), ("=lamp|lantern", 4.0, -1.2, 10.0, 0), ("=lamp|lantern flicker", 13.6, 1.0, 10.0, 0), ("=item", -14.2, 5.0, 0, 0), ("=item", 14.0, 3.0, 0, 0)],
-    "SectionHouse": [("Range", -6.6, 7.5, 0, 0), ("PineGear/KitchenTable", -6.4, -1.0, 0, 0), ("PineGear/Chair", -9.4, -1.0, 0, 90), ("PineGear/Chair", -6.4, -4.4, 0, 180), ("FoodShelf", -10.6, 3.4, 0, 90), ("PineGear/Bunk", 8.2, 5.8, 0, -90), ("PineGear/Closet", 4.4, 7.5, 0, 0),
+    "Station": [("WaitBench", -14.0, 7.4, 0, 0), ("WaitBench", -16.6, -1.0, 0, 90), ("PotStove", -8.6, .6, 0, 0), ("PineGear/Closet", -4.4, 7.0, 0, 0), ("Telegraph", 4.0, -9.4, 0, 180), ("PineGear/Chair", 3.6, -6.0, 0, 176),
+                ("TicketDesk", -.9, -4.4, 0, 90), ("KeyBoard", 4.6, 8.45, 4.6, 0), ("PineGear/Desk", 5.2, 7.0, 0, 0), ("Baggage", 15.6, 1.4, 0, 90), ("PuebloGoods/Trunk", 16.2, -5.6, 0, -90), ("PineGear/Crate", 16.3, 7.2, 0, 6), ("Scales", 10.6, 2.6, 0, 90),
+                ("=lamp|lantern", -9.6, -.6, 10.0, 0), ("=lamp|lantern", 4.0, -1.2, 10.0, 0), ("=lamp|lantern flicker", 13.6, 1.0, 10.0, 0), ("=item", -14.2, 5.0, 0, 0), ("=item", 11.8, -2.6, 0, 0)],
+    "SectionHouse": [("Range", -8.0, 7.5, 0, 0), ("PineGear/KitchenTable", -6.4, -1.0, 0, 0), ("PineGear/Chair", -9.4, -1.0, 0, 90), ("PineGear/Chair", -6.4, -4.4, 0, 180), ("FoodShelf", -10.6, 3.4, 0, 90), ("PineGear/Bunk", 8.2, 5.8, 0, -90), ("PineGear/Closet", 4.4, 7.5, 0, 0),
                      ("PotStove", 9.4, -3.0, 0, -90), ("LongSeat", 5.6, -8.4, 0, 180), ("=lamp|lantern", -5.8, -.6, 10.2, 0), ("=lamp|lantern", 6.0, 0, 10.2, 0), ("=item", 9.4, -6.8, 0, 0)],
-    "Store": [("StoreCounter", -7.8, 1.0, 0, 90), ("StoreShelf", -13.9, -5.4, 0, 90), ("StoreShelf", -13.9, 4.8, 0, 90), ("PotStove", 9.6, -4.6, 0, -90), ("CrateStack", 10.8, -9.6, 0, 180), ("Scales", -7.6, 5.4, 0, 0), ("PineGear/Sacks", 11.8, 10.0, 0, 0), ("PineGear/Chest", -11.4, 11.2, 0, 0, "hide"),
+    "Store": [("StoreCounter", -7.8, 1.0, 0, 90), ("StoreShelf", -13.9, -7.7, 0, 90), ("StoreShelf", -13.9, 2.2, 0, 90), ("PotStove", 9.6, -4.6, 0, -90), ("CrateStack", 10.8, -9.6, 0, 180), ("Scales", -7.6, 5.4, 0, 0), ("PineGear/Sacks", 11.8, 10.0, 0, 0), ("PineGear/Chest", -11.4, 11.2, 0, 0, "hide"),
               ("SnowShoeWall", 14.35, -1.0, 6.4, -90), ("=lamp|lantern", 0, -4.0, 13.4, 0), ("=lamp|lantern", 0, 6.4, 13.4, 0), ("=item", -11.6, .4, 0, 0), ("=item", 10.4, 1.0, 0, 0)],
-    "Shanty": [("Camboose", 0, 0, 0, 0), ("BunkRow", -8.6, 11.9, 0, 0), ("BunkRow", 11.4, 11.9, 0, 0), ("BunkRow", 16.6, .8, 0, -90), ("LongSeat", 11.6, 6.6, 0, 0), ("PineGear/Chest", 9.4, -12.6, 0, 180, "hide"), ("CrateStack", -16.0, -11.4, 0, 90), ("CoatPegs", 14.2, -14.3, 5.4, 180), ("WashRow", -9.6, -13.0, 0, 180),
+    "Shanty": [("Camboose", 0, 0, 0, 0), ("BunkRow", -8.6, 11.9, 0, 0), ("BunkRow", 11.4, 11.9, 0, 0), ("BunkRow", 16.6, .8, 0, -90), ("LongSeat", 11.6, 6.6, 0, 0), ("PineGear/Chest", 13.4, -13.2, 0, 180, "hide"), ("CrateStack", -16.0, -11.4, 0, 90), ("CoatPegs", 14.2, -14.3, 5.4, 180), ("WashRow", 2.6, -13.0, 0, 180),
                ("=lamp|lantern", -10.5, 0, 14.6, 0), ("=lamp|lantern", 10.5, 0, 14.6, 0), ("=item", 12.6, 4.2, 0, 0), ("=item", -14.6, 7.0, 0, 0)],
-    "Stable": [("Straw", -14.6, 8.6, 0, 0), ("Straw", 14.8, -8.8, 0, 90), ("TirolThings/Hay", 14.4, 8.4, 0, 0), ("=hide:Hay", 14.4, 8.2, .18, 0, (5, 3.6, 3.4)), ("TirolThings/Trough", -4.6, 10.4, 0, 0), ("TirolThings/Trough", -14.6, -10.4, 0, 180), ("HarnessWall", 4.8, -11.3, 5.2, 180), ("PineGear/WheelBarrow", 5.4, -7.6, 0, 24), ("PineGear/Sacks", 4.8, 10.4, 0, 0),
+    "Stable": [("Straw", -14.6, 8.6, 0, 0), ("Straw", 14.8, -8.8, 0, 90), ("TirolThings/Hay", 14.4, 8.4, 0, 0), ("=hide:Hay", 14.4, 8.2, .18, 0, (5, 3.6, 3.4)), ("TirolThings/Trough", -6.6, 10.4, 0, 0), ("TirolThings/Trough", -14.6, -10.4, 0, 180), ("HarnessWall", 4.8, -11.3, 5.2, 180), ("PineGear/WheelBarrow", 5.4, -7.6, 0, 24), ("PineGear/Sacks", 4.8, 10.4, 0, 0),
                ("=lamp|lantern", -10, 0, 13.4, 0), ("=lamp|lantern flicker", 10, 0, 13.4, 0), ("=item", -5.4, 6.6, 0, 0), ("=item", 6.4, 7.4, 0, 0)],
     "Cookery": [("Range", -7.6, 6.9, 0, 0), ("PineGear/PantryShelf", -11.2, 1.4, 0, 90), ("LongTable", 4.2, 1.2, 0, 0), ("FoodShelf", 10.6, 7.6, 0, 0), ("PineGear/Closet", -11.4, -5.0, 0, 90), ("WashRow", 6.6, -7.3, 0, 180), ("ChopTable", -4.6, -1.2, 0, 90), ("=lamp|lantern", -5.6, 1.2, 9.8, 0), ("=lamp|lantern", 6.0, 1.0, 9.8, 0), ("=item", 10.6, -4.6, 0, 0)],
     "TrapCabin": [("PineGear/Bunk", 7.7, 5.0, 0, -90), ("FurBoards", -2.4, 8.05, .1, 0), ("PotStove", -8.4, 1.0, 0, 90), ("PineGear/CardTable", 1.2, .4, 0, 14), ("PineGear/Chair", 3.8, .8, 0, -74), ("PineGear/Closet", -8.6, 6.2, 0, 90), ("PineGear/Chest", 8.6, -5.8, 0, -90), ("SnowShoeWall", -10.3, -3.6, 5.2, 90), ("TrapWall", 4.9, -7.7, 4.8, 180),
                   ("=lamp|lantern", .6, 0, 10.0, 0), ("=item", 1.6, .2, 3.2, 0), ("=item", 5.2, -4.6, 0, 0)],
-    "BunkA": [("PineGear/Bunk", -13.6, 5.2, 0, 0), ("PineGear/Bunk", -7.4, 5.2, 0, 0), ("PineGear/Bunk", 13.8, 5.2, 0, 0), ("PotStove", .2, 1.8, 0, 0), ("LongSeat", 6.0, 6.6, 0, 0), ("PineGear/Closet", -15.2, -3.4, 0, 90), ("CoatPegs", 9.8, -8.05, 5.4, 180), ("PineGear/CardTable", 7.6, .4, 0, 30), ("SockLine", .2, 4.6, 6.8, 0), ("PineGear/Chest", 15.2, -4.4, 0, -90, "hide"),
+    "BunkA": [("PineGear/Bunk", -13.6, 5.2, 0, 0), ("PineGear/Bunk", -9.0, 5.2, 0, 0), ("PineGear/Bunk", 13.8, 5.2, 0, 0), ("PotStove", .2, 1.8, 0, 0), ("LongSeat", 6.0, 6.6, 0, 0), ("PineGear/Closet", -15.2, -3.4, 0, 90), ("CoatPegs", 9.8, -8.05, 5.4, 180), ("PineGear/CardTable", 7.6, .4, 0, 30), ("SockLine", .2, 4.6, 6.8, 0), ("PineGear/Chest", 13.4, -7.4, 0, 180, "hide"),
               ("=lamp|lantern", -8.0, 0, 10.0, 0), ("=lamp|lantern", 8.0, 0, 10.0, 0), ("=item", -10.6, -.6, 0, 0), ("=item", 12.0, -2.0, 0, 0)],
     "SawMill": [("SawRig", -2.0, 2.0, 0, 0), ("TieStack", 17.4, -6.4, 0, 90), ("SawDust", -14.6, 8.6, 0, 0), ("PineGear/ToolWall", 15.6, 11.3, 4.4, 0), ("PineGear/WorkBench", 15.8, 9.6, 0, 0), ("=lamp|lantern", -11.0, 0, 14.6, 0), ("=lamp|lantern flicker", 11.0, 0, 14.6, 0), ("=item", 12.0, 5.2, 0, 0), ("=item", -14.0, 3.4, 0, 0)],
-    "IceHouse": [("IceStack", -8.4, 5.4, 0, 0), ("IceStack", 8.4, -5.0, 0, 180), ("IceWall", 8.6, 6.0, 0, 0), ("SawDust", -8.8, -6.4, 0, 90), ("IceTools", -11.3, -1.0, 4.6, 90), ("=lamp|lantern", 0, 0, 15.0, 0), ("=item", -4.8, -4.8, 0, 0), ("=item", 5.6, 1.4, 0, 0)],
+    "IceHouse": [("IceStack", -8.4, 5.4, 0, 0), ("IceStack", 8.4, -5.0, 0, 180), ("IceWall", 7.2, 7.4, 0, 0), ("SawDust", -8.8, -6.4, 0, 90), ("IceTools", -11.3, -1.0, 4.6, 90), ("=lamp|lantern", 0, 0, 15.0, 0), ("=item", -4.8, -4.8, 0, 0), ("=item", 5.6, 1.4, 0, 0)],
     "TankHouse": [("PotStove", 0, 1.6, 0, 0), ("CoalBox", -5.4, 3.6, 0, 60), ("PineGear/Closet", 5.4, 3.8, 0, -56), ("PineGear/Chair", 3.4, -1.0, 0, 120), ("=lamp|lantern", 0, -2.0, 11.0, 0), ("=item", -4.8, -.8, 0, 0)],
 }
 ROOMS["BunkB"] = [(n, -x, y, z, {90: -90, -90: 90}.get(a, a) if a in (90, -90) else a, *q) for n, x, y, z, a, *q in ROOMS["BunkA"]]
@@ -113,7 +113,7 @@ def SectionHouse():
     k = dict(out="clap", foot=1.6)
     up = lambda at, **q: win(at, 13.0, 3.0, 3.6, **q)
     h.four(W, D, F, E, p, [win(3.4, F + 3.2, lit=True), door(9.4, F, leaf=98, lamp=True), win(17.4, F + 3.2, lit=True), up(4.6), up(16.4, lit=True)],
-           [vault(4.6, F + 2.6), win(13.4, F + 3.4, lit=True), up(4.0), up(13.0), win(8.6, 19.2, 2.8, 3.4)],
+           [vault(1.3, F + 2.6), win(13.4, F + 3.4, lit=True), up(4.0), up(13.0), win(8.6, 19.2, 2.8, 3.4)],
            [door(12.8, F, leaf=86), win(3.6, F + 3.4), up(4.6), up(16.4)],
            [win(5.0, F + 3.4, lit=True), up(4.0, lit=True), up(13.0), win(8.6, 19.2, 2.8, 3.4, lit=True)], **k)
     h.edges(W, D, -.3, E - .1)
@@ -378,7 +378,7 @@ def SawMill():
         g = lambda q: E + 1.0 + (y - abs(q - y)) * t - .2
         h.wall(*(((x - .2, -y), (x - .2, y)) if e > 0 else ((-x + .2, y), (-x + .2, -y))), E + .8, E + .9, [], out="boards", inn=None, core=False, top=g, studs=False, miss=.04, foot=0)
     h.wall((x - .3, y - .3), (4.0, y - .3), 0, 9.4, [], out="boards", inn=None, core=False, foot=.4, miss=.05)      # one corner has a wall: tools hang there
-    h.wall((x - .3, -.6), (x - .3, y - .3), 0, 9.4, [], out="boards", inn=None, core=False, foot=.4, miss=.05)
+    h.wall((x - .34, -.6), (x - .34, y - .5), 0, 9.4, [], out="boards", inn=None, core=False, foot=.4, miss=.05)
     h.drifts((14, y + .3, 18, 5, 3.2, 180), (x + .3, 6, 11, 4.6, 2.8, 90))
     return h.shapes()
 
@@ -425,7 +425,7 @@ def TankHouse():
         l = math.dist(a, b)
         d = unit(b - a); mm = np.stack([d, V(-d[1], d[0], 0), V(0, 0, 1)], 1)
         n = V(d[1], -d[0], 0)
-        h.s.box((l + .5, 1.0, .7), mid * .97 + V(0, 0, H + .25), w.trim, mm); h.s.box((l + .5, .3, .8), mid + n * .5 + V(0, 0, T - .3), w.trim, mm)
+        h.s.box((l + .5, 1.0, .7), mid * .97 + V(0, 0, H + .25 + .03 * (i % 2)), w.trim, mm); h.s.box((l + .5, .3, .8), mid + n * .5 + V(0, 0, T - .3), w.trim, mm)
         for q in (-.28, .28):                                           # brackets that carry the drum
             p = mid * (R0 / R1) + d * l * q
             h.beam(p + n * .2 + V(0, 0, H - 2.4), p + n * 1.5 + V(0, 0, H - .1), (.35, .45), w.trim)

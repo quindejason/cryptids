@@ -271,7 +271,7 @@ def Track():
     h = Car("Track", 616, 28)
     s, r = h.s, h.r
     for y in (-2.5, 2.5):
-        s.box((28, .22, .5), (0, y, -.25), RUSTP, cut=0); s.box((28, .42, .14), (0, y, -.07), STEELP, cut=.04); s.box((28, .8, .1), (0, y, -.52), RUSTP, cut=0)
+        s.box((28, .22, .4), (0, y, -.33), RUSTP, cut=0); s.box((28, .42, .14), (0, y, -.07), STEELP, cut=.04); s.box((28, .8, .1), (0, y, -.52), RUSTP, cut=0)
     for i in range(14):
         x = -13 + i * 2
         w = r.uniform(8.4, 9.4)
