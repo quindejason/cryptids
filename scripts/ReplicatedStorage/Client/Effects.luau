@@ -14,6 +14,7 @@ local Calls = require(script.Parent.Calls)
 local Senses = require(script.Parent.Senses)
 local Lens = require(script.Parent.Lens)
 local Chain = require(script.Parent.Chain)
+local Charms = require(script.Parent.Charms)
 
 local On = {}
 
@@ -372,6 +373,44 @@ function On.Flare(who, hit)
 		end
 	elseif mine(who) then
 		Hud.hint("The flare missed")
+	end
+end
+
+-- Only one is left (Game/Last)
+function On.Last(char, name)
+	local role = View.role()
+	task.wait(3) -- first the name of whoever has just gone missing
+	if not View.State:GetAttribute("Last") or View.phase() ~= "Hunt" then
+		return
+	end
+	Sounds.play("Boom", 0.3, 0.7)
+	Sounds.play("Riser", 0.35)
+	if mine(char) then
+		Cues.title("YOU ARE THE LAST ONE")
+		Hud.hint("Stay alive until first light. He hears your heart")
+	elseif role == "Cryptid" then
+		Cues.title("ONE IS LEFT")
+		Hud.hint("Listen for the heart. At first light they get away")
+	else
+		Hud.hint(name .. " is the last one")
+	end
+end
+function On.Heart(char, position)
+	if rootOf(char) then
+		Sounds.at("Heartbeat", rootOf(char), 1, 260)
+	end
+	if View.role() == "Cryptid" then
+		Senses.ring(position, 26)
+		Cues.heard(position, "A heart", 2000)
+	end
+end
+
+-- What tonight's monster can't stand (Game/Charms)
+On.Charm = Charms.use
+function On.Charmed(monster, id, seconds)
+	Charms.hit(monster, id, seconds)
+	if rootOf(monster) then
+		Sounds.at(voice(voice("") == "ElSilbon" and "Attack" or "Roar"), rootOf(monster), 0.85, 200, 1.2)
 	end
 end
 

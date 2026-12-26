@@ -121,6 +121,10 @@ local function face(actor, target)
 	end
 end
 
+local function armed(actor)
+	return actor.flares > 0 or actor.charm ~= nil
+end
+
 function Bots.survivor(actor, kit)
 	local points = kit.points.Items:GetChildren()
 	local blocked = {} -- a spot it could not get to while running away, and until when to leave it out
@@ -138,9 +142,9 @@ function Bots.survivor(actor, kit)
 			continue
 		end
 		local c, d = danger()
-		if c and actor.flares > 0 and (c.killing or d < 16) and d < 24 then
+		if c and armed(actor) and (c.killing or d < 16) and d < 24 then
 			face(actor, c.root.Position)
-			Combat.stun(actor)
+			kit.charms:use(actor)
 		elseif c and not c.killing then
 			-- Run at once, straight away from it, and then to whichever spot is furthest from it. Never past it.
 			local here = actor.root.Position
@@ -172,7 +176,7 @@ function Bots.survivor(actor, kit)
 			local arrived = walk(actor, best.Position, 6, function()
 				actor.sprintHeld = true
 				local near, gap = danger()
-				return os.clock() < untilTime and not actor.beingKilled and not (actor.flares > 0 and near and gap < 16)
+				return os.clock() < untilTime and not actor.beingKilled and not (armed(actor) and near and gap < 16)
 			end)
 			if not arrived and os.clock() < untilTime then
 				blocked[best] = os.clock() + 8
@@ -248,7 +252,7 @@ function Bots.cryptid(actor, kit)
 		local target, d
 		for _, s in Actors.survivors() do
 			local away = distance(spot(s), actor.root.Position)
-			if not s.beingKilled and not s.safe and not (s.hidden and not s.found) and not (kit.safe and kit.safe(s.root.Position)) and (not target or away < d) then
+			if not s.beingKilled and not s.safe and not (os.clock() < (s.smokeUntil or 0) and away > 8) and not (s.hidden and not s.found) and not (kit.safe and kit.safe(s.root.Position)) and (not target or away < d) then
 				target, d = s, away
 			end
 		end

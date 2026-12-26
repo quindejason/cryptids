@@ -203,7 +203,7 @@ end
 local Steady = { RightHip = 0.4, LeftHip = 0.4, RightKnee = 0.6, LeftKnee = 0.6 }
 local function carry(char)
 	local over = {}
-	if char:GetAttribute("Carrying") then -- on the left forearm, in front of them
+	if char:GetAttribute("Carrying") or char:GetAttribute("Using") then -- on the left forearm, in front of them
 		over.LeftShoulder, over.LeftElbow, over.LeftWrist = deg(26, 0, -4), deg(64), deg(0)
 	end
 	if char:GetAttribute("LightOn") then

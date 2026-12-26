@@ -7,6 +7,53 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local LogService = game:GetService("LogService")
 local R = { log = {} }
+-- Things to try by hand, with me = the player's character:
+--   R.mon()   R.key("Stun")   R.key("Ability", "Cryptid")
+--   R.stage("Krampus", at, look, 14)   you are a survivor at that place, he stands 14 studs in front of you and doesn't move
+--   R.hated("Krampus", at, look)       you are him. R.feel(12, 4): somebody stands 12 studs ahead and has the thing he can't stand
+function R.mon()
+	for _, m in workspace:GetChildren() do
+		if m:GetAttribute("Role") == "Cryptid" then
+			return m
+		end
+	end
+end
+function R.key(action, context)
+	local a = ReplicatedStorage.Inputs[context or "Survivor"][action]
+	a:Fire(true)
+	task.wait(0.1)
+	a:Fire(false)
+end
+function R.stage(id, at, look, d)
+	local s = tostring(R.H.round(id, "Survivor", 3, true))
+	R.H.go(at, look)
+	task.wait(1)
+	local me = game.Players.LocalPlayer.Character.PrimaryPart
+	R.H.ask("monster", me.CFrame * CFrame.new(0, 3, -(d or 8)), 0, true)
+	task.wait(1)
+	R.H.look(R.mon().PrimaryPart.Position + Vector3.new(0, 1, 0))
+	task.wait(0.6)
+	return s
+end
+function R.hated(id, at, look)
+	local s = tostring(R.H.round(id, "Cryptid", 3, true))
+	R.H.go(at, look)
+	task.wait(1)
+	R.dev:FireServer("Set", "TestPeace", nil)
+	task.wait(0.3)
+	return s
+end
+function R.feel(d, seconds)
+	local me = game.Players.LocalPlayer.Character
+	R.H.ask("victim", d, true)
+	R.dev:FireServer("Charm")
+	local out, from = {}, os.clock()
+	while os.clock() - from < seconds do
+		task.wait(0.3)
+		table.insert(out, string.format("%.1f%s", me.Humanoid.WalkSpeed, me:GetAttribute("Stunned") and "s" or ""))
+	end
+	return table.concat(out, " ") .. R.errors()
+end
 
 function R.server()
 	local tools = game:GetService("ServerStorage").DevTools

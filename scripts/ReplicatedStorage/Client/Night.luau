@@ -292,6 +292,12 @@ function Night.step(dt)
 	now.dawn = View.ease(now.dawn, State:GetAttribute("Dawn") and 1 or 0, 0.25, dt)
 	Lighting.ClockTime = look.clock + (6.4 - look.clock) * now.dawn
 	Lighting.Brightness = look.moon + 1.6 * now.dawn
+	if now.dawn > 0.004 then -- first light: grey-blue from everywhere, a little rose in the air. wear() puts the night back
+		Lighting.Ambient = look.ambient:Lerp(rgb(74, 78, 92), now.dawn)
+		Lighting.OutdoorAmbient = look.outdoor:Lerp(rgb(126, 128, 142), now.dawn)
+		air.Color = look.fog:Lerp(rgb(158, 146, 150), 0.75 * now.dawn)
+		air.Decay = (look.decay or look.fog:Lerp(rgb(0, 0, 0), 0.6)):Lerp(rgb(148, 112, 98), 0.75 * now.dawn)
+	end
 	local thick = look.density - (monster and 0.09 or 0)
 	if look.storm then
 		gust = shot and Film.gust or Storm.gust()
@@ -300,7 +306,7 @@ function Night.step(dt)
 	now.density = View.ease(now.density, (whiteout and (monster and 0.6 or 0.86)) or thick, 2.2, dt)
 	air.Density = now.density
 	now.exposure = View.ease(now.exposure, look.exposure + (monster and (look.eyes or 0.6) or 0), 4, dt)
-	Lighting.ExposureCompensation = now.exposure + (shot and 1.5 * (Film.flash or 0) or 0)
+	Lighting.ExposureCompensation = now.exposure + 0.7 * now.dawn + (shot and 1.5 * (Film.flash or 0) or 0)
 
 	snow.Enabled, mist.Enabled = (look.snow or 0) > 0, (look.mist or 0) > 0
 	snow.Rate = whiteout and 1100 or (look.still and 110 or 330) * (look.snow or 0)

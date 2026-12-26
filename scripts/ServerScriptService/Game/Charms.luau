@@ -1,0 +1,168 @@
+--[[ One thing per monster that it can't stand, to find, carry and use once (Brady, 26 Dec 2026: "make more items that relate to the cryptid ... players can get
+     something or find things that slow them down so they can get away"). Numbers and words: Config.Charms. What it looks like: Client/Charms.
+     It goes where the flare goes: one hand, one key. Whoever has a flare and takes this one leaves the flare lying there, and the other way round.
+       Krampus   a hand bell       everybody within Range who is Krampus can hardly walk, also behind walls
+       El Silbon a whip            he can neither swing nor count for a while
+       Wendigo   a pot of hot fat  thrown: a patch of fire that it can only wade through
+       Yeti      burning juniper   thrown: a cloud that hides whoever stands in it, and he gropes about in it
+       Bigfoot   a flash camera    he sees nothing but white
+     Every one of them also makes him let go of whoever he is killing, stops what he is winding up, and can't be followed by the next one at once.
+       kit.charms:use(a)          the key: a flare or the charm. Also for bots
+       kit.charms:hold(a, name)   "Flare", a charm's name, or nil      kit.charms:held(a)     kit.charms:is(name) ]]
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Config = require(ReplicatedStorage.Shared.Config)
+local Actors = require(script.Parent.Actors)
+local Combat = require(script.Parent.Combat)
+local State = ReplicatedStorage.State
+local Effect = ReplicatedStorage.Remotes.Effect
+local C = Config.Charms
+local FLAT = Vector3.new(1, 0, 1)
+
+local Charms = {}
+Charms.__index = Charms
+
+function Charms.new(kit)
+	local self = setmetatable({ kit = kit, id = State:GetAttribute("Cryptid"), areas = {} }, Charms)
+	self.kind = C[self.id]
+	kit:everyTick(function()
+		self:step(os.clock())
+	end)
+	return self
+end
+
+function Charms:is(name)
+	return name == "Flare" or self.kind ~= nil and name == self.kind.Name
+end
+
+function Charms:held(a)
+	return a.charm or a.flares > 0 and "Flare" or nil
+end
+
+function Charms:hold(a, name)
+	a.flares, a.charm = name == "Flare" and 1 or 0, name ~= "Flare" and name or nil
+	a.char:SetAttribute("Flares", a.flares)
+	a.char:SetAttribute("Charm", a.charm)
+	if a.charm then
+		self.kit:hint(a, self.kind.Tip)
+	end
+end
+
+-- He has just had one
+function Charms:hits(c, by)
+	local K, now = self.kind, os.clock()
+	c.charmRest = now + K.Seconds + C.Rest
+	c.stunnedUntil = math.max(c.stunnedUntil, now + C.Flinch)
+	c.tame, c.tameUntil = K.Pace, now + K.Seconds
+	if K.Still or K.NoAbility then
+		Combat.still(c, now + K.Seconds, K.NoAbility)
+	end
+	Combat.release(c, by)
+	Effect:FireAllClients("Charmed", c.char, self.id, K.Seconds)
+	if by.player then
+		self.kit:hint(by, K.Works)
+	end
+end
+
+function Charms:use(a)
+	if not a.charm then
+		return Combat.stun(a)
+	end
+	local K, c, now = self.kind, Actors.cryptid(), os.clock()
+	if not (Combat.live and a.alive and not a.beingKilled and c and c.alive) or a.using then
+		return false
+	end
+	if now < (c.charmRest or 0) then -- it isn't lost: he has only just had one
+		self.kit:hint(a, "Not again so soon. Wait " .. math.ceil(c.charmRest - now) .. " seconds")
+		return false
+	end
+	local distance, dot = Combat.facing(a, c)
+	if not K.Throw and distance > K.Range * 1.4 then
+		self.kit:hint(a, "He is too far away")
+		return false
+	end
+	local time, at = K.After, nil
+	if K.Throw then -- at his feet if he is in front of them, else a good throw ahead
+		local from = a.root.Position + Vector3.new(0, 1.5, 0)
+		if distance <= K.Range and dot > K.Wide and Combat.clearView(a, c) then
+			time = math.clamp(distance / 36, 0.35, 0.8)
+			at = c.root.Position + c.root.AssemblyLinearVelocity * FLAT * time * 0.6
+		else
+			local look = (a.root.CFrame.LookVector * FLAT).Unit * 15
+			local wall = Combat.cast(from, look)
+			at, time = wall and wall.Position - look.Unit * 1.2 or from + look, 0.45
+		end
+		local floor = Combat.cast(at + Vector3.new(0, 1.5, 0), Vector3.new(0, -40, 0))
+		at = floor and floor.Position or at - Vector3.new(0, 4, 0)
+		time += C.Wind
+	end
+	a.using = true
+	a.charm = nil
+	a.char:SetAttribute("Charm", nil)
+	a.char:SetAttribute("Using", true) -- the arm comes up (Client/Bodies)
+	Effect:FireAllClients("Charm", a.char, self.id, at, time)
+	self.kit:noise(a.root, true)
+	task.delay(1.5, function()
+		a.using = nil
+		if a.char.Parent then
+			a.char:SetAttribute("Using", nil)
+			self.kit:noise(a.root, false)
+		end
+	end)
+	task.delay(time, function()
+		if not (Combat.live and c.alive and c.char.Parent) then
+			return
+		end
+		if K.Throw then
+			table.insert(self.areas, { at = at, by = a, till = os.clock() + K.Seconds })
+			self:step(os.clock())
+			return
+		end
+		if not a.alive or a.beingKilled then
+			return
+		end
+		local d, facing = Combat.facing(a, c)
+		if d <= K.Range and facing > K.Wide and (K.Through or Combat.clearView(a, c)) then
+			self:hits(c, a)
+		elseif a.player then
+			self.kit:hint(a, K.Missed or "It missed him")
+		end
+	end)
+	return true
+end
+
+local function inside(at, p, r)
+	local off = p - at
+	return (off * FLAT).Magnitude < r and off.Y > -6 and off.Y < 14
+end
+
+-- Ten times a second: who stands in the fire or in the smoke
+function Charms:step(now)
+	local K, c = self.kind, Actors.cryptid()
+	for i = #self.areas, 1, -1 do
+		local area = self.areas[i]
+		if now > area.till then
+			table.remove(self.areas, i)
+			continue
+		end
+		if c and c.alive and inside(area.at, c.root.Position, K.Radius) then
+			if not area.felt then
+				area.felt = true
+				self:hits(c, area.by)
+				c.tameUntil = now
+			end
+			c.tame, c.tameUntil = K.Pace, math.max(c.tameUntil or 0, now + 0.35)
+		end
+		if K.Hides then
+			for _, s in Actors.survivors() do
+				if inside(area.at, s.root.Position, K.Radius) then
+					s.smokeUntil = now + 0.3 -- Combat.look and the bots
+					if now + 1 > (s.lostUntil or 0) then
+						Combat.vanish(s, 2.5)
+					end
+				end
+			end
+		end
+	end
+end
+
+return Charms

@@ -1,0 +1,380 @@
+--[[ What it looks like when somebody uses the one thing tonight's monster can't stand. The rules are in Game/Charms, the numbers in Config.Charms.
+     The thing comes up in the left hand, the right one has the flashlight. Everybody sees it. The one who uses it sees it in front of their own eyes.
+       Charms.use(who, id, at, time)     "Charm" from the server: at = where a throw lands, time = seconds until it works
+       Charms.hit(monster, id, seconds)  "Charmed": it worked ]]
+local Debris = game:GetService("Debris")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+local View = require(script.Parent.View)
+local Eyes = require(script.Parent.Eyes)
+local Hud = require(script.Parent.Hud)
+local Sounds = require(script.Parent.Sounds)
+local Story = require(script.Parent.Story)
+local C = View.Config.Charms
+local V3, CF, ANG = Vector3.new, CFrame.new, CFrame.Angles
+local rgb = Color3.fromRGB
+local Seq, Key = NumberSequence.new, NumberSequenceKeypoint.new
+
+local Charms = {}
+local live = {} -- what moves right now: functions(t, dt) -> true when it is over
+local areas = {} -- fires and smoke
+
+local function mine(char)
+	return char ~= nil and char == View.char()
+end
+local function run(fn)
+	table.insert(live, { from = os.clock(), fn = fn })
+end
+local function ghost(props)
+	local p = View.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }, nil)
+	for k, v in props do
+		p[k] = v
+	end
+	p.Parent = workspace
+	return p
+end
+local function thing(name)
+	local m = ReplicatedStorage.WorkKit:FindFirstChild(name)
+	m = m and m:Clone()
+	if m then
+		m.Parent = workspace
+		Debris:AddItem(m, 20)
+	end
+	return m
+end
+local function ease(t)
+	t = math.clamp(t, 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
+-- Where the left hand has it. up: 0 = below the picture, 1 = held up.
+local function hand(who, up)
+	if mine(who) then
+		return workspace.CurrentCamera.CFrame * CF(-1.25, -3.2 + 2.2 * up, -2.9)
+	end
+	local root = who.PrimaryPart
+	local h = who:FindFirstChild("LeftHand") or who:FindFirstChild("Left Arm") or root
+	return root and CFrame.lookAlong(h.Position, root.CFrame.LookVector) or CF()
+end
+
+local function sparks(at, o)
+	local p = ghost({ Transparency = 1, Size = V3(0.4, 0.4, 0.4), CFrame = CF(at) })
+	local e = View.make("ParticleEmitter", {
+		Texture = o.texture or "rbxasset://textures/particles/sparkles_main.dds", Rate = 0, Lifetime = o.life or NumberRange.new(0.3, 0.8), Speed = o.speed or NumberRange.new(4, 12),
+		SpreadAngle = Vector2.new(180, 180), Size = o.size or Seq(0.4, 0), Color = ColorSequence.new(o.color), LightEmission = o.glow or 1, LightInfluence = o.glow and 1 - o.glow or 0,
+		Acceleration = V3(0, o.fall or -16, 0), Transparency = o.clear or Seq(0, 1), Drag = o.drag or 0, Rotation = NumberRange.new(0, 360),
+	}, p)
+	e:Emit(o.many)
+	Debris:AddItem(p, 4)
+	return p
+end
+
+local Use = {}
+
+function Use.Krampus(who)
+	local bell = thing("CharmBell")
+	if not bell then
+		return
+	end
+	local rung = 0
+	run(function(t)
+		local up = ease(t / 0.16) * (1 - ease((t - 1.35) / 0.25))
+		if t > 1.6 or not who.Parent then
+			bell:Destroy()
+			return true
+		end
+		local swing = math.sin(t * 21) * 0.55 * math.clamp(1.5 - t, 0, 1)
+		bell:PivotTo(hand(who, up) * CF(0, 0.75, 0) * ANG(-0.1, 0, swing) * CF(0, -1.1, 0))
+		if rung < 4 and t > 0.12 + rung * 0.3 then
+			rung += 1
+			if who.PrimaryPart then
+				Sounds.at("DinnerBell", who.PrimaryPart, 0.95 - rung * 0.13, 170, 1.18 + 0.05 * (rung % 2))
+			end
+		end
+		return false
+	end)
+end
+
+local SEGMENTS, LONG = 18, 19
+function Use.ElSilbon(who, _, time)
+	local stick = ghost({ Shape = Enum.PartType.Cylinder, Size = V3(1.5, 0.2, 0.2), Color = rgb(74, 46, 28), Material = Enum.Material.Wood })
+	local lash = {}
+	for i = 1, SEGMENTS do
+		local w = 0.26 - 0.17 * i / SEGMENTS
+		lash[i] = ghost({ Shape = Enum.PartType.Cylinder, Size = V3(1, w, w), Color = rgb(128, 84, 52), Material = Enum.Material.Leather })
+	end
+	local a, b = View.make("Attachment", { Position = V3(0, 0.22, 0) }, lash[SEGMENTS]), View.make("Attachment", { Position = V3(0, -0.22, 0) }, lash[SEGMENTS])
+	local whoosh = View.make("Trail", { Attachment0 = a, Attachment1 = b, Lifetime = 0.16, Color = ColorSequence.new(rgb(236, 226, 206)), Transparency = Seq(0.35, 1), LightInfluence = 0.3, FaceCamera = true, MinLength = 0.05 }, lash[SEGMENTS])
+	local cracked = false
+	if who.PrimaryPart then
+		Sounds.hit("Swing", 0.8, { at = who.PrimaryPart, range = 70, lead = math.max(0.1, time - 0.05), speed = 1.5 })
+	end
+	run(function(t)
+		if t > 1.15 or not who.Parent then
+			stick:Destroy()
+			for _, p in lash do
+				p:Destroy()
+			end
+			return true
+		end
+		local up = ease(t / 0.1) * (1 - ease((t - 0.95) / 0.2))
+		local h = hand(who, up) * CF(0, 0.35, 0)
+		-- the arm comes over: the stick from upright to pointing ahead
+		local tilt = math.rad(75) * (1 - ease((t - 0.05) / (time - 0.05))) - math.rad(4)
+		local grip = h * ANG(tilt, 0, 0)
+		stick.CFrame = grip * CF(0, 0, -0.6) * ANG(0, math.pi / 2, 0)
+		local from = (grip * CF(0, 0, -1.35)).Position
+		local ahead = CFrame.lookAlong(from, h.LookVector * V3(1, 0.4, 1))
+		-- A loop runs out along it: what it has passed lies straight, the rest still hangs back over the hand. When it arrives at the end, it cracks
+		local p = math.clamp(t / time, 0.02, 1)
+		local back = ease((t - time - 0.12) / 0.6)
+		local before = from
+		for i = 1, SEGMENTS do
+			local u = i / SEGMENTS
+			local x, y
+			if u <= p then
+				x, y = u, 0.35 * math.sin(u * math.pi) * (1 - p) * LONG * 0.2
+			else
+				x, y = 2 * p - u, 4.6 * math.min(1, (u - p) * 5)
+			end
+			x, y = x * LONG * (1 - 0.72 * back), y - 5 * back * u * u - 0.5 * back
+			local side = -2.6 * u * (1 - p) + math.sin(u * 9 + t * 11) * 0.3 * (1 - p + back) -- it comes from outside, over the shoulder
+			local at = (ahead * CF(side, y, -x)).Position
+			local way = at - before
+			local far = math.max(way.Magnitude, 0.05)
+			lash[i].Size = V3(far + 0.05, lash[i].Size.Y, lash[i].Size.Z)
+			lash[i].CFrame = CFrame.lookAt((before + at) / 2, at + V3(0, 0.001, 0)) * ANG(0, math.pi / 2, 0)
+			before = at
+		end
+		if not cracked and p >= 1 then
+			cracked = true
+			whoosh.Enabled = false
+			local tip = sparks(before, { many = 26, color = rgb(244, 236, 220), glow = 0.6, texture = "rbxasset://textures/particles/smoke_main.dds", size = Seq(0.9, 3), clear = Seq(0.15, 1), speed = NumberRange.new(4, 15), life = NumberRange.new(0.2, 0.5), fall = 0 })
+			Sounds.at("Snap", tip, 1, 190, 1.5)
+			Sounds.at("BoneSnap", tip, 1, 190, 1.7)
+			if mine(who) then
+				Eyes.shake = math.max(Eyes.shake, 0.3)
+			end
+		end
+		return false
+	end)
+end
+
+-- Out of the hand in an arc. land(at) when it is there.
+local function throw(who, name, at, time, land, dress)
+	local m = thing(name)
+	if not m then
+		return
+	end
+	if dress then
+		dress(m)
+	end
+	local from
+	local lift = m:GetExtentsSize().Y / 2
+	run(function(t)
+		if t > time then
+			m:Destroy()
+			land(at)
+			return true
+		end
+		if t < C.Wind then
+			local k = t / C.Wind
+			local h = hand(who, ease(k * 2)) * CF(0, -0.2, 0.5 * ease(k))
+			m:PivotTo(h * ANG(0.35 * ease(k), 0, 0))
+			from = h.Position
+		else
+			local k = (t - C.Wind) / (time - C.Wind)
+			from = from or hand(who, 1).Position
+			local p = from:Lerp(at + V3(0, lift * 0.5, 0), k) + V3(0, 4 * k * (1 - k) * (1.4 + (at - from).Magnitude * 0.1), 0)
+			m:PivotTo(CFrame.lookAlong(p, (at - from) * V3(1, 0, 1) + V3(0, 0, 0.001)) * ANG(-k * 5.4, 0, 0) * CF(0, -lift, 0))
+		end
+		return false
+	end)
+	if who.PrimaryPart then
+		Sounds.hit("Swing", 0.5, { at = who.PrimaryPart, range = 50, lead = C.Wind, speed = 1.1 })
+	end
+end
+
+local ground = RaycastParams.new()
+ground.FilterType = Enum.RaycastFilterType.Exclude
+ground.RespectCanCollide = true
+local function floor(p)
+	local ignore = {}
+	for _, role in { "Survivor", "Cryptid" } do
+		for _, m in View.actors(role) do
+			table.insert(ignore, m)
+		end
+	end
+	ground.FilterDescendantsInstances = ignore
+	local hit = workspace:Raycast(p + V3(0, 5, 0), V3(0, -14, 0), ground)
+	return hit and hit.Position or p
+end
+
+-- size = how tall a flame is, in studs
+local function fire(parent, size, rate)
+	local e = View.make("ParticleEmitter", {
+		Texture = View.Art.Flame, FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.Loop, FlipbookFramerate = NumberRange.new(14, 22), FlipbookStartRandom = true,
+		Rate = rate, Lifetime = NumberRange.new(0.5, 1), Speed = NumberRange.new(0.3 * size, 0.6 * size), SpreadAngle = Vector2.new(5, 5), Orientation = Enum.ParticleOrientation.FacingCameraWorldUp,
+		Size = Seq({ Key(0, 0.55 * size), Key(0.3, size), Key(0.75, 0.8 * size), Key(1, 0.3 * size) }), Transparency = Seq({ Key(0, 1), Key(0.15, 0.1), Key(0.7, 0.25), Key(1, 1) }),
+		Color = ColorSequence.new(rgb(255, 158, 84), rgb(255, 96, 40)), LightEmission = 0.12, LightInfluence = 0, -- more LightEmission and it is gone in front of lit snow
+	}, parent)
+	e:Emit(math.ceil(rate / 4))
+	return e
+end
+
+local function burn(at, K)
+	local made, flames = {}, {}
+	for i = 0, 12 do
+		local ring = i == 0 and 0 or i <= 4 and 0.42 or 0.82
+		local a = i * 2.4
+		local p = floor(at + V3(math.cos(a), 0, math.sin(a)) * ring * K.Radius)
+		if math.abs(p.Y - at.Y) < 5 then
+			local spot = ghost({ Transparency = 1, Size = V3(K.Radius * 0.34, 0.2, K.Radius * 0.34), CFrame = CF(p + V3(0, 1.1, 0)) })
+			table.insert(flames, fire(spot, i == 0 and 6 or 3.4 + 1.4 * math.random(), 9))
+			table.insert(made, spot)
+		end
+	end
+	local lamp = ghost({ Transparency = 1, Size = V3(1, 1, 1), CFrame = CF(at + V3(0, 3, 0)) })
+	local light = View.make("PointLight", { Color = rgb(255, 146, 58), Range = 42, Brightness = 4, Shadows = false }, lamp)
+	table.insert(made, lamp)
+	Sounds.at("FireWhoosh", lamp, 1, 150)
+	Sounds.at("BoneSnap", lamp, 0.5, 60, 0.8)
+	table.insert(areas, { key = "CharmFire" .. tostring(lamp), at = lamp, till = os.clock() + K.Seconds, made = made, emit = flames, light = light, bright = 4, sound = true })
+end
+
+local function smoke(at, K)
+	local bowl = thing("CharmSmoke")
+	local made = {}
+	if bowl then
+		bowl:PivotTo(CF(at + V3(0, 0.35, 0)) * ANG(0.5, 1, 1.15))
+		table.insert(made, bowl)
+	end
+	local cloud = ghost({ Transparency = 1, Size = V3(K.Radius * 1.5, 4, K.Radius * 1.5), CFrame = CF(at + V3(0, 2.6, 0)) })
+	local puff = {
+		Texture = "rbxasset://textures/particles/smoke_main.dds", Lifetime = NumberRange.new(2.4, 4), Speed = NumberRange.new(0.6, 2.2), SpreadAngle = Vector2.new(60, 60), Drag = 0.4, Rate = 46,
+		Size = Seq({ Key(0, 3), Key(0.3, 7), Key(1, 10) }), Transparency = Seq({ Key(0, 1), Key(0.12, 0.42), Key(0.7, 0.55), Key(1, 1) }), Color = ColorSequence.new(rgb(196, 202, 200), rgb(150, 158, 162)),
+		LightInfluence = 0.75, LightEmission = 0.05, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-14, 14), ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume, Acceleration = V3(0, 0.4, 0),
+	}
+	local e = View.make("ParticleEmitter", puff, cloud)
+	e:Emit(70)
+	local ember = ghost({ Transparency = 1, Size = V3(0.6, 0.6, 0.6), CFrame = CF(at + V3(0, 0.7, 0)) })
+	local light = View.make("PointLight", { Color = rgb(255, 120, 50), Range = 11, Brightness = 2.5, Shadows = false }, ember)
+	local rise = View.make("ParticleEmitter", puff, ember)
+	rise.Size, rise.Speed, rise.Rate, rise.SpreadAngle = Seq(1, 6), NumberRange.new(5, 9), 16, Vector2.new(14, 14)
+	table.insert(made, cloud)
+	table.insert(made, ember)
+	Sounds.at("FireOut", cloud, 1, 120, 0.8)
+	Sounds.at("BoneSnap", cloud, 0.4, 60, 0.7)
+	table.insert(areas, { key = "CharmSmoke" .. tostring(cloud), at = cloud, till = os.clock() + K.Seconds, made = made, emit = { e, rise }, light = light, bright = 2.5 })
+end
+
+function Use.Wendigo(who, at, time)
+	throw(who, "CharmFat", at, time, function(p)
+		burn(p, C.Wendigo)
+	end, function(m)
+		local lit = View.make("Attachment", { Position = V3(0.12, 0.85, -0.45) }, m.Solid)
+		fire(lit, 1.5, 14)
+		View.make("PointLight", { Color = rgb(255, 150, 64), Range = 14, Brightness = 2, Shadows = false }, lit)
+	end)
+end
+function Use.Yeti(who, at, time)
+	throw(who, "CharmSmoke", at, time, function(p)
+		smoke(p, C.Yeti)
+	end, function(m)
+		local top = View.make("Attachment", { Position = V3(0, 0.3, 0) }, m.Solid)
+		View.make("ParticleEmitter", { Texture = "rbxasset://textures/particles/smoke_main.dds", Rate = 40, Lifetime = NumberRange.new(0.5, 1), Speed = NumberRange.new(1, 3), Size = Seq(0.4, 2), Transparency = Seq(0.45, 1),
+			Color = ColorSequence.new(rgb(200, 204, 202)), LightInfluence = 0.8 }, top)
+		View.make("PointLight", { Color = rgb(255, 120, 50), Range = 7, Brightness = 1.4, Shadows = false }, top)
+	end)
+end
+
+function Use.Bigfoot(who, _, time)
+	local camera = thing("CharmCamera")
+	if not camera then
+		return
+	end
+	local gone = false
+	run(function(t)
+		if t > 1.2 or not who.Parent then
+			camera:Destroy()
+			return true
+		end
+		local up = ease(t / 0.22) * (1 - ease((t - 0.85) / 0.3))
+		if mine(who) then -- up to the eye, a little to the side, its back to them
+			camera:PivotTo(hand(who, up) * CF(0.35 * up, -0.35 + 0.2 * up, 0) * ANG(0, 0, 0.1 * (1 - up)))
+		else
+			camera:PivotTo(hand(who, 1) * CF(0, 0, -0.4))
+		end
+		if not gone and t >= time then
+			gone = true
+			local bowl = camera:GetPivot() * CF(-0.62, 1.1, -0.4)
+			local p = ghost({ Shape = Enum.PartType.Ball, Size = V3(0.7, 0.7, 0.7), Material = Enum.Material.Neon, Color = rgb(255, 252, 240), CFrame = bowl })
+			local l = View.make("PointLight", { Color = rgb(236, 242, 255), Range = 60, Brightness = 30, Shadows = false }, p)
+			TweenService:Create(l, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Brightness = 0 }):Play()
+			TweenService:Create(p, TweenInfo.new(0.2), { Transparency = 1 }):Play()
+			Debris:AddItem(p, 1)
+			Sounds.at("Flash", p, 1, 120)
+			if mine(who) then
+				Story.flash = math.max(Story.flash, 0.28)
+			end
+		end
+		return false
+	end)
+end
+
+function Charms.use(who, id, at, time)
+	if who and who.Parent and Use[id] then
+		Use[id](who, at, time)
+	end
+end
+
+function Charms.hit(monster, id, seconds)
+	if not mine(monster) then
+		return
+	end
+	local K = C[id]
+	Hud.hint(K.Hit)
+	Eyes.shake = math.max(Eyes.shake, 0.9)
+	if id == "Bigfoot" then -- white, and it comes back slowly (Client/Story)
+		Story.flash = 1.25
+	elseif id == "Krampus" then -- it goes on ringing in his ears
+		run(function(t)
+			Eyes.shake = math.max(Eyes.shake, 0.35 * math.clamp(1 - t / seconds, 0, 1) * (0.6 + 0.4 * math.sin(t * 9)))
+			return t > seconds
+		end)
+	end
+end
+
+function Charms.step()
+	local now = os.clock()
+	for i = #live, 1, -1 do
+		if live[i].fn(now - live[i].from) then
+			table.remove(live, i)
+		end
+	end
+	for i = #areas, 1, -1 do
+		local a = areas[i]
+		local left = a.till - now
+		if left < 0 and not a.out then
+			a.out = true
+			for _, e in a.emit do
+				e.Enabled = false
+			end
+		end
+		a.light.Brightness = a.bright * math.clamp(left / 0.8 + 1, 0, 1) * (0.86 + 0.14 * math.noise(now * 7, i))
+		if a.sound then
+			Sounds.loop(a.key, left > 0 and 0.8 or 0, { name = "FireLoop", at = a.at, range = 90 })
+		end
+		if left < -3.5 or not View.hunting() then
+			if a.sound then
+				Sounds.loop(a.key, 0, { name = "FireLoop", at = a.at, range = 90 })
+			end
+			for _, m in a.made do
+				m:Destroy()
+			end
+			table.remove(areas, i)
+		end
+	end
+end
+
+return Charms

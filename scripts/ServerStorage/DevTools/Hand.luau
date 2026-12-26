@@ -39,7 +39,10 @@ function H.server()
 			end
 		end
 		table.sort(all, function(a, b) -- one with a flare would use it
-			return (a:GetAttribute("Flares") or 0) < (b:GetAttribute("Flares") or 0)
+			local function armed(m)
+				return (m:GetAttribute("Flares") or 0) + (m:GetAttribute("Charm") and 1 or 0)
+			end
+			return armed(a) < armed(b)
 		end)
 		for _, m in all do
 			if (whole or m:GetAttribute("Hurt")) and not m:GetAttribute("BeingKilled") and m ~= me then

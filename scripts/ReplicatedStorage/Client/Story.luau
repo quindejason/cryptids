@@ -333,7 +333,7 @@ function Story.step(dt)
 		under.TextYAlignment = Enum.TextYAlignment.Top
 		big.TextSize = 54
 		say(small, won and "Case closed" or "Case unsolved", math.min(t - 0.2, out), won and View.Bone or Color3.fromRGB(214, 62, 50))
-		say(big, won and "The survivors won" or (info and (info.Called or "The " .. info.Name) .. " won" or "Nobody won"), math.min(t - 0.4, out), View.Bone)
+		say(big, won and (State:GetAttribute("LastWon") and "One got away" or "The survivors won") or (info and (info.Called or "The " .. info.Name) .. " won" or "Nobody won"), math.min(t - 0.4, out), View.Bone)
 		say(under, State:GetAttribute("ResultText"), math.min(t - 0.9, out), View.Bone)
 		if info and t > 0.3 then
 			if rosterFor ~= info then

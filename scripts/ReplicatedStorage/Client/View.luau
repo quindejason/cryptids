@@ -184,11 +184,16 @@ function View.image(parent, id, props)
 end
 
 function View.icon(parent, name, size, props)
-	local i = View.image(parent, Art.Icons, { Size = UDim2.fromOffset(size, size), ImageColor3 = View.Bone, ImageRectSize = Art.CellSize, ImageRectOffset = Art.Cells[name] })
+	local i = View.image(parent, Art.Sheet[name] or Art.Icons, { Size = UDim2.fromOffset(size, size), ImageColor3 = View.Bone, ImageRectSize = Art.CellSize, ImageRectOffset = Art.Cells[name] })
 	for k, v in props or {} do
 		i[k] = v
 	end
 	return i
+end
+
+-- Another icon in the same place
+function View.setIcon(image, name)
+	image.Image, image.ImageRectOffset = Art.Sheet[name] or Art.Icons, Art.Cells[name]
 end
 
 -- Darkness behind words, so they can be read over anything. Fades to nothing on

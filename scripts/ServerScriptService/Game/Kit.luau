@@ -25,6 +25,7 @@ function Kit.new(map, survivors)
 	}, Kit)
 	kit.boxes = require(script.Parent.Boxes).new(kit) -- chests and closets that can be searched
 	kit.hides = require(script.Parent.Hides).new(kit) -- and those you can hide in
+	kit.charms = require(script.Parent.Charms).new(kit) -- flares, and what tonight's monster can't stand
 	require(script.Parent.Topples)(kit) -- dead trees to push over behind you
 	return kit
 end
@@ -421,6 +422,11 @@ local Items = {
 	["Spark plugs"] = { piece = "ForkSparkPlugs", s = 1.05 },
 	Present = { piece = { "Parcel1", "Parcel2", "Parcel3" }, s = 0.92 },
 	Dynamite = { piece = "HimDynamite", s = 1, flag = rgb(196, 30, 24) },
+	["Hand bell"] = { piece = "CharmBell", s = 1, lie = CFrame.Angles(0, 0, 1.36) },
+	Whip = { piece = "CharmWhip", s = 1 },
+	["Pot of hot fat"] = { piece = "CharmFat", s = 1 },
+	["Burning juniper"] = { piece = "CharmSmoke", s = 1 },
+	["Flash camera"] = { piece = "CharmCamera", s = 1 },
 	Headlight = { piece = "ForkHeadLamp", s = 1, lie = CFrame.Angles(math.pi / 2, 0, 0) },
 	Bone = { -- the one in El Silbon's film, along X, with the rings that say which note it is
 		{ S.Cylinder, Vector3.new(1.5, 0.19, 0.19), CFrame.new(), rgb(150, 132, 98), M.Slate },
@@ -580,13 +586,14 @@ function Kit:item(name, cf)
 	model.Parent = self.map
 	CollectionService:AddTag(model.PrimaryPart, "Item")
 	local t
-	local isFlare = name == "Flare"
+	local tool = self.charms:is(name) -- a flare, or what he can't stand: one of them at a time, and what you had stays here instead
 	t = self:task(model.PrimaryPart, {
 		action = "Pick up", object = name, hold = 0.25,
-		why = isFlare and "You already have a flare" or "Your hands are full",
+		why = tool and "You already have one" or "Your hands are full",
 		can = function(a)
-			if isFlare then
-				return a.flares < 1
+			if tool then
+				local held = self.charms:held(a)
+				return held ~= name and (a.player ~= nil or held == nil)
 			end
 			return a.carrying == nil
 		end,
@@ -594,9 +601,12 @@ function Kit:item(name, cf)
 			self:sound("Pickup", model:GetPivot().Position, 0.8, 45)
 			t.remove()
 			model:Destroy()
-			if isFlare then
-				a.flares += 1
-				a.char:SetAttribute("Flares", a.flares)
+			if tool then
+				local had = self.charms:held(a)
+				self.charms:hold(a, name)
+				if had then
+					self:item(had, cf)
+				end
 			else
 				self:carry(a, name)
 			end
@@ -608,10 +618,20 @@ end
 
 -- Puts count items on random points, so every round is a new search.
 function Kit:scatter(name, count, folder)
-	local spots = folder:GetChildren()
+	local spots = {}
+	self.taken = self.taken or {} -- never two things on one spot, as long as there are others
+	for _, spot in folder:GetChildren() do
+		if not self.taken[spot] then
+			table.insert(spots, spot)
+		end
+	end
+	if #spots < count then
+		spots = folder:GetChildren()
+	end
 	self.rng:Shuffle(spots)
 	for i = 1, count do
 		local spot = spots[(i - 1) % #spots + 1]
+		self.taken[spot] = true
 		self:item(name, spot.CFrame)
 	end
 end

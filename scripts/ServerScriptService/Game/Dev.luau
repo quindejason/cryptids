@@ -140,7 +140,7 @@ end
 local function lying(kit)
 	local out = {}
 	for _, t in kit.tasks do
-		if t.item and t.item ~= "Flare" and t.active or t.box and t.box.n > 0 and t.active then
+		if t.item and not kit.charms:is(t.item) and t.active or t.box and t.box.n > 0 and t.active then
 			table.insert(out, t)
 		end
 	end
@@ -179,7 +179,7 @@ local function advance(player, kit)
 					if did then
 						break
 					end
-				elseif t.item ~= "Flare" then
+				elseif not (t.item and kit.charms:is(t.item)) then
 					if t.start then
 						t.finish = true -- Kit
 					else
@@ -359,9 +359,29 @@ end
 
 function Commands.Flare(player)
 	local a = live(player)
-	if a and a.role == "Survivor" then
-		a.flares = 1
-		a.char:SetAttribute("Flares", 1)
+	local kit = round.kit()
+	if a and kit and a.role == "Survivor" then
+		kit.charms:hold(a, "Flare")
+	end
+end
+
+function Commands.Charm(player) -- what tonight's monster can't stand
+	local a, kit = live(player), round.kit()
+	if a and a.role == "Cryptid" then -- as the monster: whoever is nearest gets one, to see it from his side
+		local near
+		for _, s in Actors.survivors() do
+			if not near or (s.root.Position - a.root.Position).Magnitude < (near.root.Position - a.root.Position).Magnitude then
+				near = s
+			end
+		end
+		a = near
+	end
+	if a and kit and kit.charms.kind then
+		local c = Actors.cryptid()
+		if c then
+			c.charmRest = 0
+		end
+		kit.charms:hold(a, kit.charms.kind.Name)
 	end
 end
 
@@ -455,7 +475,7 @@ function Dev.step()
 						a.char:SetAttribute(name, 0)
 					end
 				end
-				if a.role == "Survivor" and a.flares < 1 then
+				if a.role == "Survivor" and a.flares < 1 and not a.charm then
 					Commands.Flare(player)
 				end
 			end

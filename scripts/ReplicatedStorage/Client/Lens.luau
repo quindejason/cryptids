@@ -27,6 +27,23 @@ end
 local function frozen(t)
 	return t < 0.7 and 0 or t < 0.82 and 9 * (t - 0.7) or math.min(3, 1.08 + 1.92 * ((t - 0.82) / 1.05) ^ 1.3)
 end
+-- The Yeti's hair falls over his eyes when he runs downhill (Config Downhill): two curtains, the near one longer and slower
+local hair, fallen, swing = {}, 0, 0
+for i, o in { { 1.12, 1.15, Color3.fromRGB(74, 62, 54) }, { 1.35, 1.62, Color3.fromRGB(132, 116, 102) } } do
+	hair[i] = View.image(gui, Art.Hair, { Size = UDim2.fromScale(o[1], o[2]), AnchorPoint = Vector2.new(0.5, 0), ImageColor3 = o[3], Visible = false })
+end
+local function curtain(dt, char)
+	local down = char ~= nil and char:GetAttribute("HairDown") == true and View.phase() == "Hunt"
+	fallen = View.ease(fallen, down and 1 or 0, down and 6 or 4, dt)
+	local v = down and char.PrimaryPart and workspace.CurrentCamera.CFrame:VectorToObjectSpace(char.PrimaryPart.AssemblyLinearVelocity) or Vector3.zero
+	swing = View.ease(swing, math.clamp(-v.X / 20, -1, 1), 3, dt)
+	local t = os.clock()
+	for i, h in hair do
+		h.Visible = fallen > 0.01
+		h.Position = UDim2.fromScale(0.5 + 0.03 * swing * i + 0.008 * math.sin(t * 5.1 + i), -h.Size.Y.Scale * (1 - fallen) - 0.05 + 0.025 * math.sin(t * (8.6 - i)) * fallen)
+		h.Rotation = 2.4 * swing * i + 0.7 * math.sin(t * 4.3 + i * 2)
+	end
+end
 Lens.iced = 0
 local caughtAt
 local over = View.screen("Grain", 30, true) -- above the story screens too
@@ -97,6 +114,7 @@ function Lens.step(dt)
 	red.ImageColor3 = Color3.fromRGB(120, 8, 4):Lerp(Color3.fromRGB(196, 16, 10), flash)
 	dark.ImageTransparency, frost.ImageTransparency, red.ImageTransparency = 1 - now.dark, 1 - now.frost, 1 - now.red
 	grain.ImageTransparency = 1 - now.grain
+	curtain(dt, View.role() == "Cryptid" and not Eyes.watching and me or nil)
 	if os.clock() > moveAt then
 		moveAt = os.clock() + 1 / 18
 		grain.Position = UDim2.fromOffset(-math.random(0, 255), -math.random(0, 255))

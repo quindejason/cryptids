@@ -73,7 +73,8 @@ local function show(name)
 		return
 	end
 	local s = Signs[name]
-	icon.ImageRectOffset, icon.ImageColor3 = View.Art.Cells[s.icon], s.color
+	View.setIcon(icon, s.icon)
+	icon.ImageColor3 = s.color
 	slash.Visible, slash.BackgroundColor3 = s.slash == true, s.color
 	ringLine.Color, head.TextColor3, fill.BackgroundColor3 = s.color, s.color, s.color
 	head.Text, line.Text = s.head, s.line
@@ -140,7 +141,9 @@ local function pick(t)
 	end
 	if (me:GetAttribute("LostUntil") or 0) > t and now ~= "Away" and lostSign ~= me:GetAttribute("LostUntil") then
 		lostSign = me:GetAttribute("LostUntil")
-		return "Away", 0
+		if me:GetAttribute("Unseen") ~= lostSign then -- smoke hides them, he may still stand beside them
+			return "Away", 0
+		end
 	end
 	if (now == "Safe" or now == "Stopped" or now == "Lost" or now == "Away") and os.clock() - since < 1.8 then
 		return now, 0

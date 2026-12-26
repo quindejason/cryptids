@@ -361,15 +361,18 @@ local function setTool(name, shown, text, o)
 		t.edge.Transparency = o.on and 0.1 or 0.7
 		t.label.Text, t.label.TextTransparency = text, o.ready and 0.1 or 0.5
 		if o.icon then
-			t.pic.ImageRectOffset = Art.Cells[o.icon]
+			View.setIcon(t.pic, o.icon)
 		end
 	end
 	b.button.Visible = shown and touch
 	b.pic.ImageTransparency = wait > 0 and 0.8 or dim
 	b.number.Text = wait > 0 and tostring(math.ceil(wait)) or ""
 	b.label.TextTransparency = dim
+	if text ~= "" then
+		b.label.Text = text
+	end
 	if o.icon then
-		b.pic.ImageRectOffset = Art.Cells[o.icon]
+		View.setIcon(b.pic, o.icon)
 	end
 end
 
@@ -403,7 +406,7 @@ function Hud.step(dt)
 	case.Visible, clock.Visible = showCase, showCase
 	if showCase then
 		local stage, max, at = State:GetAttribute("Stage"), State:GetAttribute("ProgressMax"), State:GetAttribute("Progress")
-		local of = State:GetAttribute("Stages") or 3
+		local of = State:GetAttribute("Last") and 1 or State:GetAttribute("Stages") or 3
 		part.Text = of == 1 and (monster and "STOP THEM" or "YOUR JOB") or (monster and "STOP THEM. THEY ARE ON PART " or "PART ") .. stage .. " OF " .. of
 		for i, s in steps do
 			s.Visible = of > 1 and i <= of
@@ -411,6 +414,13 @@ function Hud.step(dt)
 			s.BackgroundTransparency = i <= stage and 0 or 0.75
 		end
 		local text = State:GetAttribute("Objective")
+		local last, held = State:GetAttribute("Last") == true, State:GetAttribute("LastHeld") == true -- Game/Last
+		if last then
+			part.Text = monster and "ONE IS LEFT" or "THE LAST ONE"
+			text = monster and (held and "They hide where you can't get in. The clock waits for them" or "Catch them before first light")
+				or held and "He can't get in here, so the night stands still. Get out" or "Stay alive until first light"
+			max = 0
+		end
 		if goal.Text ~= text then
 			goal.Text = text
 			goalAt = os.clock()
@@ -433,13 +443,16 @@ function Hud.step(dt)
 			tick.BackgroundTransparency = i <= at and 0 or 1
 		end
 		local still = State:GetAttribute("Missing") or "" -- what the job still needs, if it is a list
+		if last and not monster then -- the job can still be finished
+			still = "Or: " .. State:GetAttribute("Objective")
+		end
 		missing.Visible, missing.Text = still ~= "", still
 		count.Text = measured and math.floor(at / max * 100) .. "%" or at .. " of " .. max
 
 		local left = math.ceil(View.left())
-		timeLabel.Text = phase == "HeadStart" and "IT WAKES IN" or "TIME LEFT"
+		timeLabel.Text = phase == "HeadStart" and "IT WAKES IN" or last and (held and "THE CLOCK STANDS" or "FIRST LIGHT IN") or "TIME LEFT"
 		time.Text = phase == "HeadStart" and tostring(left) or string.format("%d:%02d", left // 60, left % 60)
-		time.TextColor3 = (phase == "Hunt" and left <= 60) and Color3.fromRGB(226, 74, 60) or View.Bone
+		time.TextColor3 = (phase == "Hunt" and left <= 60 and not last) and Color3.fromRGB(226, 74, 60) or View.Bone
 		local alive, all = State:GetAttribute("Alive"), State:GetAttribute("Survivors")
 		for i, p in people do
 			p.Visible = i <= all
@@ -470,7 +483,8 @@ function Hud.step(dt)
 	setTool("Crouch", calm and not char:GetAttribute("Hiding"), char and char:GetAttribute("Crouch") and "Stand up" or "Crouch", { ready = true, on = survivor and char:GetAttribute("Crouch") == true })
 	setTool("Sprint", calm and not char:GetAttribute("Hiding"), "Run", { ready = survivor and (char:GetAttribute("Stamina") or 1) > 0.05, on = survivor and char:GetAttribute("Sprinting") })
 	setTool("Flashlight", calm, "Light", { ready = true, on = survivor and char:GetAttribute("LightOn") == true })
-	setTool("Stun", free, flares > 0 and "Flare" or "No flare", { ready = flares > 0 })
+	local charm = survivor and char:GetAttribute("Charm") and Config.Charms[State:GetAttribute("Cryptid")] or nil -- what he can't stand (Game/Charms)
+	setTool("Stun", free, charm and charm.Short or flares > 0 and "Flare" or "No flare", { ready = charm ~= nil or flares > 0, icon = charm and charm.Icon or "Flare" })
 	local hunting = monster and phase == "Hunt"
 	local attack, ability = hunting and cooldown(char, "AttackReadyAt") or 0, hunting and cooldown(char, "AbilityReadyAt") or 0
 	setTool("Attack", hunting, "Attack", { ready = attack == 0, wait = attack })
@@ -500,6 +514,7 @@ function Hud.step(dt)
 
 	news.Position = UDim2.fromScale(0.5, Hud.lower and 0.51 or 0.335)
 	announce.TextTransparency = View.ease(announce.TextTransparency, os.clock() < announceUntil and View.hunting() and 0 or 1, 5, dt)
+	hints.Position = UDim2.fromScale(0.5, View.searching and 0.7 or 0.58) -- below an open chest, not across it
 	hint.TextTransparency = View.ease(hint.TextTransparency, os.clock() < hintUntil and 0 or 1, 9, dt)
 	View.banner = announce.TextTransparency < 0.9 -- Client/Calls keeps its words out of it
 	band.BackgroundTransparency, hintBand.BackgroundTransparency = announce.TextTransparency, hint.TextTransparency

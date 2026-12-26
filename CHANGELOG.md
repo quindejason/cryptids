@@ -780,3 +780,14 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Krampus:** 21 trees and rocks, 30 more pieces for rooms, mine and wood, all looked at in Blender. Nothing uploaded.
 - **Tools:** `calm.py` no longer makes boards longer.
 - **Checked:** see `method/builds/el-silbon-map.md`. **Untested:** a round on the new village, his film's camera spots there, phones, real people.
+
+### 2026-12-26 12:01 ET | bradyf81's Claude (monsters)
+**One thing each monster can't stand, a moment for the last survivor, and the Yeti's weak side. Saved in the shared place as version 418, not published.**
+- **Things they can't stand** (`method/things-they-hate.md`): Krampus a hand bell, El Silbón a whip, the Wendigo a pot of hot fat, the Yeti burning juniper, Bigfoot a flash camera. In chests or lying about, one hand: a flare or this, used with the same key. Each buys distance, frees somebody he is killing, and never takes him out of the game. New: `Game/Charms`, `Client/Charms`, `CinemaBuilders/CharmKit`, `Config.Charms`.
+- **The last survivor** (`method/last-survivor.md`): when one of several is left, first light comes in 90 seconds, and whoever is alive then gets away. He hears their heart every 12 seconds. The clock stands still where he can't get at them. The sky gets light. New: `Game/Last`, `Config.Last`.
+- **Yeti:** running down a slope his hair falls over his eyes and he is slower.
+- **Fire that looks like fire:** `art/ui/flame.png`, a flame in 16 pictures, because Roblox's own looks like brown smoke in front of snow. Free for the maps too (`Art.Flame`).
+- **No alcohol:** the Yeti's thing was a jug of beer first. Roblox puts that under Restricted (18+).
+- **Tools:** F2 has "What he hates". `RoundBench` got `stage`, `hated` and `feel` to try things by hand.
+- **Checked:** all five through the survivor's and the monster's eyes at 844x390, saving somebody with it, finding it in a chest and swapping it for a flare, the last survivor on Bigfoot's and El Silbón's map, no errors.
+- **Untested:** real people, a real phone, a gamepad, sounds by ear. Whip and bell use stand-in sounds.

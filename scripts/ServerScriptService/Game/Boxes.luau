@@ -86,15 +86,18 @@ function Boxes:take(box, a, i)
 		return false
 	end
 	local kit = self.kit
-	if name == "Flare" then
-		if a.flares >= 1 then
-			kit:hint(a, "You already have a flare")
+	if kit.charms:is(name) then -- a flare, or what tonight's monster can't stand
+		local had = kit.charms:held(a)
+		if had == name then
+			kit:hint(a, "You already have one")
 			return false
 		end
-		box.slots[i] = nil
-		box.n -= 1
-		a.flares += 1
-		a.char:SetAttribute("Flares", a.flares)
+		if had then
+			kit:shelf(had)
+		end
+		box.slots[i] = had
+		box.n -= had and 0 or 1
+		kit.charms:hold(a, name)
 	else
 		local had = a.carrying
 		if had then
@@ -201,7 +204,8 @@ function Boxes:ready(box)
 	local function use(a)
 		for i = 1, SLOTS do
 			local name = box.slots[i]
-			if name and (name == "Flare" and a.flares < 1 or name ~= "Flare" and a.carrying == nil) then
+			local tool = name and self.kit.charms:is(name)
+			if name and (tool and self.kit.charms:held(a) == nil or not tool and a.carrying == nil) then
 				return i
 			end
 		end

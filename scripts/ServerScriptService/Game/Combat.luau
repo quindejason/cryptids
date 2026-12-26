@@ -58,6 +58,7 @@ local function facing(a, b)
 	local look = a.root.CFrame.LookVector
 	return offset.Magnitude, flat.Unit:Dot(Vector3.new(look.X, 0, look.Z).Unit)
 end
+Combat.facing = facing
 
 -- Chases. Somebody it sees closer than Chase.Near, in front of it, is being chased. Out of its sight for Chase.Lose seconds they
 -- have got away: its senses leave them alone for a while (attribute LostUntil: Client/Senses, Client/Warn), and they get
@@ -82,7 +83,8 @@ function Combat.look()
 			continue
 		end
 		local distance, dot = facing(c, s)
-		if not (s.hidden and not s.found) and distance < Chase.Near * 1.8 and (dot > -0.2 or distance < 12) and clearView(c, s) then
+		local smoke = now < (s.smokeUntil or 0) and distance > 8 -- Game/Charms
+		if not (s.hidden and not s.found) and not smoke and distance < Chase.Near * 1.8 and (dot > -0.2 or distance < 12) and clearView(c, s) then
 			s.seenAt = now
 			if not s.chaseFrom and distance < Chase.Near and dot > 0.5 and c.root.AssemblyLinearVelocity.Magnitude > 6 then
 				s.chaseFrom, s.chaseGap = now, distance
@@ -104,6 +106,22 @@ end
 
 local function setReady(c, attribute, at)
 	c.char:SetAttribute(attribute, workspace:GetServerTimeNow() + (at - os.clock()))
+end
+
+-- He can neither attack nor use his ability until then. onlyAbility: he can still attack
+function Combat.still(c, untilTime, onlyAbility)
+	c.attackAt, c.abilityAt = onlyAbility and c.attackAt or math.max(c.attackAt, untilTime), math.max(c.abilityAt, untilTime)
+	setReady(c, "AttackReadyAt", c.attackAt)
+	setReady(c, "AbilityReadyAt", c.abilityAt)
+end
+
+-- Nobody's senses find them for so long
+function Combat.vanish(s, seconds)
+	s.lostUntil = os.clock() + seconds
+	local untilTime = workspace:GetServerTimeNow() + seconds
+	s.char:SetAttribute("Unseen", untilTime) -- first: Client/Warn doesn't say "you got away" for this one
+	s.char:SetAttribute("LostUntil", untilTime)
+	s.char:SetAttribute("SeenUntil", nil)
 end
 
 local function endKill(c, s)
@@ -414,6 +432,16 @@ function Combat.attack(c, quiet, low)
 	return false
 end
 
+-- Somebody made him let go of the one he is killing
+function Combat.release(c, by)
+	local victim = c.killing
+	if victim then
+		endKill(c, victim)
+		victim.mods.escape = { add = Config.Survivor.EscapeBoost, untilTime = os.clock() + Config.Survivor.EscapeBoostSeconds }
+		Effect:FireAllClients("Saved", victim.char, victim.name, by.name)
+	end
+end
+
 function Combat.stun(s)
 	if not (Combat.live and s.alive and not s.beingKilled and s.flares > 0) then
 		return false
@@ -435,12 +463,7 @@ function Combat.stun(s)
 	c.immuneUntil = c.stunnedUntil + Config.Stun.Immunity
 	c.mods = {}
 	s.stamina = math.min(1, s.stamina + Config.Stun.Breath)
-	local victim = c.killing
-	if victim then
-		endKill(c, victim)
-		victim.mods.escape = { add = Config.Survivor.EscapeBoost, untilTime = now + Config.Survivor.EscapeBoostSeconds }
-		Effect:FireAllClients("Saved", victim.char, victim.name, s.name)
-	end
+	Combat.release(c, s)
 	return true
 end
 
