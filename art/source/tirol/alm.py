@@ -231,7 +231,7 @@ class Alm(Casa):
         if kind == "tall":
             return self.tall(h, P, m, half, z0)
         e = .5 if kind == "mouth" else .34
-        deep = half * 2 + (.24 if self.timber else -.5)
+        deep = half * 2 + (.32 if self.timber else -.5)
         yy = 0 if self.timber else .1
         for x in (x0 + e / 2, x1 - e / 2):
             s.box((e, deep, tall - .01), P(x, yy, lo + tall / 2), t.frame, m)
@@ -242,8 +242,8 @@ class Alm(Casa):
             if h.get("snow", True) and kind == "window":
                 self.cap(*P(mid, -half - .18, lo + .01), wide + .5, .5, .3, m=m)
             for x in (x0 - .24, x1 + .24):                            # a frame outside, painted pale
-                s.box((.42, .14, tall + .84), P(x, -half - .06, lo + tall / 2), t.trim, m)
-            s.box((wide + 1.5, .2, .5), P(mid, -half - .08, hi + .3), t.trim, m)
+                s.box((.42, .20, tall + .84), P(x, -half - .11, lo + tall / 2), t.trim, m)
+            s.box((wide + 1.5, .26, .5), P(mid, -half - .13, hi + .3), t.trim, m)
         size, at = (wide, 1.2, tall), P(mid, 0, lo)
         if kind == "window":
             y = -half + .3
@@ -441,8 +441,8 @@ class Alm(Casa):
         z, i, r = z0, 0, self.r
         while z < z1 - .3:
             h = min(r.uniform(1.0, 1.4), z1 - z)
-            a, b = (2.0, 1.15) if i % 2 else (1.15, 2.0)
-            e = .10
+            a, b = (2.0, 1.0) if i % 2 else (1.0, 2.0)         # the short side ends inside the wall
+            e = .14
             self.s.box((a, b, h - .06), (x + sx * (a / 2 - thick / 2 - e), y + sy * (b / 2 - thick / 2 - e), z + h / 2), GRAN, cut=.12)
             z += h; i += 1
 
