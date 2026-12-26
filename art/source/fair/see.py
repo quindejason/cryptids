@@ -51,11 +51,11 @@ def write(s, region, res, channels):
     top = np.maximum(0, (solid > 0).sum(1) - 1)
     for i in range(solid.shape[0]):
         for k in range(solid.shape[2]):
-            land[(round((x0 + 2) / 4 + i), round((z0 + 2) / 4 + k))] = (h[i, k], int(mat[i, top[i, k], k]))
+            land[(round(x0 / 4) + i, round(z0 / 4) + k)] = (h[i, k], int(mat[i, top[i, k], k]))
 
 
 def level(x, z):
-    u, v = x / 4, z / 4
+    u, v = (x - 2) / 4, (z - 2) / 4
     i, k = int(np.floor(u)), int(np.floor(v))
     q = [land.get((i + a, k + b)) for a in (0, 1) for b in (0, 1)]
     if None in q:
@@ -121,7 +121,7 @@ def main(out, shots):
             o.data.materials[0] = skin
     ks = sorted({k for k, _ in land}); zs = sorted({z for _, z in land})
     n, m = len(ks), len(zs)
-    P = np.array([[(-x * 4, z * 4, land[(x, z)][0]) for z in zs] for x in ks], float)
+    P = np.array([[(-x * 4 - 2, z * 4 + 2, land[(x, z)][0]) for z in zs] for x in ks], float)
     me = bpy.data.meshes.new("Land")
     f = [(i * m + k, i * m + k + 1, (i + 1) * m + k + 1, (i + 1) * m + k) for i in range(n - 1) for k in range(m - 1)]
     me.from_pydata(P.reshape(-1, 3).tolist(), [], f)
