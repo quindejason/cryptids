@@ -210,6 +210,11 @@ local function carry(char)
 	local over = {}
 	if char:GetAttribute("Carrying") then -- on the left forearm, in front of them
 		over.LeftShoulder, over.LeftElbow, over.LeftWrist = deg(26, 0, -4), deg(64), deg(0)
+		if char:GetAttribute("Carrying") == "Mirror" then -- both arms round it
+			local up = char:GetAttribute("Showing") and 34 or 0
+			over.LeftShoulder, over.RightShoulder = deg(40 + up, 0, -10), deg(40 + up, 0, 10)
+			over.LeftElbow, over.RightElbow = deg(34), deg(34)
+		end
 	end
 	if char:GetAttribute("Mask") then -- a mirror image: the lamp is in its left hand
 		if char:GetAttribute("LightOn") then

@@ -467,7 +467,9 @@ function Hud.step(dt)
 	setTool("Drop", free and char:GetAttribute("Carrying") ~= nil, "Drop", { ready = true })
 	setTool("Crouch", free and not char:GetAttribute("Hiding"), char and char:GetAttribute("Crouch") and "Stand up" or "Crouch", { ready = true, on = survivor and char:GetAttribute("Crouch") == true })
 	setTool("Sprint", free and not char:GetAttribute("Hiding"), "Run", { ready = survivor and (char:GetAttribute("Stamina") or 1) > 0.05, on = survivor and char:GetAttribute("Sprinting") })
-	setTool("Flashlight", free, "Light", { ready = true, on = survivor and char:GetAttribute("LightOn") == true })
+	local mirror = survivor and char:GetAttribute("Carrying") == "Mirror" -- no hand for a lamp: it is held up instead (Scenarios/Double)
+	local fog = mirror and (char:GetAttribute("FogUntil") or 0) > workspace:GetServerTimeNow()
+	setTool("Flashlight", free, mirror and (fog and "Fogged" or char:GetAttribute("Showing") and "Lower it" or "Hold it up") or "Light", { ready = not fog, on = survivor and char:GetAttribute(mirror and "Showing" or "LightOn") == true })
 	setTool("Stun", free, flares > 0 and "Flare" or "No flare", { ready = flares > 0 })
 	local hunting = monster and phase == "Hunt"
 	local attack, ability = hunting and cooldown(char, "AttackReadyAt") or 0, hunting and cooldown(char, "AbilityReadyAt") or 0

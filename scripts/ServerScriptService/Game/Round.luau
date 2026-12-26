@@ -429,7 +429,15 @@ function Actions.Crouch(a)
 	end
 end
 function Actions.Light(a)
-	if a.role == "Survivor" then
+	if a.carrying == "Mirror" then -- no hand free. They hold it up instead (Scenarios/Double)
+		a.showing = not a.showing
+		a.pace = a.showing and 0.5 or nil
+		a.char:SetAttribute("Showing", a.showing or nil)
+		local weld = a.carried and a.carried.PrimaryPart:FindFirstChildOfClass("Weld")
+		if weld then
+			weld.C0 = CFrame.new(0, a.showing and 0.5 or -0.35, a.showing and -1.7 or -1.35)
+		end
+	elseif a.role == "Survivor" then
 		a.char:SetAttribute("LightOn", not a.char:GetAttribute("LightOn"))
 	elseif a.mask then
 		a.mask:SetAttribute("LightOn", not a.mask:GetAttribute("LightOn"))
