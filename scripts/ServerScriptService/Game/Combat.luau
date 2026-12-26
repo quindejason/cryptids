@@ -6,6 +6,8 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Moves = require(ReplicatedStorage.Shared.Moves)
 local Swings = require(ReplicatedStorage.Shared.Swings)
 local Chain = require(ReplicatedStorage.Shared.Chain)
+local Hop = require(ReplicatedStorage.Shared.Hop)
+local RunService = game:GetService("RunService")
 local Actors = require(script.Parent.Actors)
 local Purse = require(script.Parent.Purse)
 local Tally = require(script.Parent.Tally)
@@ -555,16 +557,54 @@ function Combat.cancel(c)
 	Effect:FireAllClients("Cancel", c.char)
 end
 
+-- Three leaps, each where he looks (Shared/Hop). He can't bite until he has landed from the last one: whoever steps aside between two of them has won time.
 function Abilities.Chupacabra(c)
-	local now = os.clock()
-	c.mods.pounce = { add = 26, untilTime = now + 0.75 }
-	task.spawn(function()
-		while os.clock() < now + 0.85 do
-			if Combat.attack(c, true) then
-				return
+	local A = Config.Cryptids.Chupacabra.Ability
+	c.windup = true
+	local o = begins(c)
+	local step
+	if not c.player then -- a bot looks at whoever is closest each time, and the server moves it
+		step = RunService.PreSimulation:Connect(function()
+			local best, far = nil, 1e4
+			for _, s in Actors.survivors() do
+				local d = (s.root.Position - c.root.Position).Magnitude
+				if d < far and not s.hidden then
+					best, far = s, d
+				end
 			end
-			task.wait(0.05)
+			Hop.step(c.char, best and best.root.Position - c.root.Position or c.root.CFrame.LookVector, Actors.chars())
+		end)
+	end
+	local function over()
+		c.char:SetAttribute("Hop", nil)
+		c.windup = nil
+		if step then
+			Hop.step(c.char, Vector3.zero, {})
+			step:Disconnect()
 		end
+	end
+	c.char:SetAttribute("Hop", workspace:GetServerTimeNow() + A.Windup)
+	task.spawn(function()
+		local began = os.clock()
+		while os.clock() < began + A.Windup do
+			if o.stopped then
+				return over()
+			end
+			task.wait()
+		end
+		lands(c, o)
+		for i = 1, A.Leaps do
+			if not (Combat.live and c.alive) or c.frozen or os.clock() < c.stunnedUntil then
+				return over()
+			end
+			Effect:FireAllClients("Leap", c.char, i)
+			while os.clock() < began + A.Windup + i * (A.Air + A.Pause) and os.clock() >= c.stunnedUntil do
+				task.wait()
+			end
+		end
+		c.char:SetAttribute("Hop", nil)
+		task.wait(A.Land)
+		over()
 	end)
 end
 

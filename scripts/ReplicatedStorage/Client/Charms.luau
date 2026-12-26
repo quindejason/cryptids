@@ -6,6 +6,7 @@ local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local View = require(script.Parent.View)
+local Arms = require(script.Parent.Arms)
 local Eyes = require(script.Parent.Eyes)
 local Hud = require(script.Parent.Hud)
 local Sounds = require(script.Parent.Sounds)
@@ -50,7 +51,10 @@ end
 -- Where the left hand has it. up: 0 = below the picture, 1 = held up.
 local function hand(who, up)
 	if mine(who) then
-		return workspace.CurrentCamera.CFrame * CF(-1.25, -3.2 + 2.2 * up, -2.9)
+		local eye = workspace.CurrentCamera.CFrame
+		local at = eye * CF(-1.25, -3.2 + 2.2 * up, -2.9)
+		Arms.put("Left", at.Position, (eye * CF(-2.7, -4.6 + 2.2 * up, -0.6)).Position, 0.62)
+		return at
 	end
 	local root = who.PrimaryPart
 	local h = who:FindFirstChild("LeftHand") or who:FindFirstChild("Left Arm") or root
@@ -354,6 +358,56 @@ function Use.Bigfoot(who, _, time)
 end
 
 -- The lamp is set down hard, stands there and burns, and every moth of the valley comes
+-- The bucket comes up, tips, and the water flies
+function Use.Chupacabra(who, _, time)
+	local K = C.Chupacabra
+	local m = thing("CharmBucket")
+	if not m then
+		return
+	end
+	local water = View.make("Part", { Name = "Water", Shape = Enum.PartType.Cylinder, Size = V3(0.03, 0.94, 0.94), Material = Enum.Material.Glass, Color = rgb(120, 150, 160), Transparency = 0.25, Reflectance = 0.18, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, CFrame = m:GetPivot() * CF(0, 0.8, 0) * ANG(0, 0, math.pi / 2) }, m)
+	local flung = false
+	run(function(t)
+		local up, tip = ease(t / (time * 0.7)), ease((t - time * 0.6) / (time * 0.55))
+		local back = ease((t - time - 0.35) / 0.4)
+		m:PivotTo(hand(who, up - back) * CF(0.45 * tip, 0.1 + 0.3 * tip, -0.9 * tip) * ANG(0.35 * up * (1 - tip) - 1.75 * tip, 0, 0) * CF(0, -0.75, 0))
+		if t > time and not flung then
+			flung = true
+			water.Transparency = 1
+			local look = who.PrimaryPart.CFrame.LookVector * V3(1, 0, 1)
+			look = look.Magnitude > 0.1 and look.Unit or V3(0, 0, -1)
+			local from = mine(who) and (workspace.CurrentCamera.CFrame * CF(-0.4, -0.7, -2.6)).Position or m:GetPivot().Position
+			local spout = ghost({ Transparency = 1, Size = V3(0.8, 0.5, 0.5), CFrame = CFrame.lookAlong(from, look + V3(0, 0.22, 0)) })
+			local drops = {
+				Texture = "rbxasset://textures/particles/smoke_main.dds", LightInfluence = 1, LightEmission = 0.1, Rate = 0, EmissionDirection = Enum.NormalId.Front, Speed = NumberRange.new(24, 46), SpreadAngle = Vector2.new(13, 9),
+				Lifetime = NumberRange.new(0.45, 0.8), Acceleration = V3(0, -52, 0), Drag = 0.8, Color = ColorSequence.new(rgb(196, 214, 222), rgb(140, 166, 178)), Rotation = NumberRange.new(0, 360),
+				Size = Seq({ Key(0, 0.25), Key(0.4, 0.75), Key(1, 1.3) }), Transparency = Seq({ Key(0, 0.35), Key(0.5, 0.55), Key(1, 1) }),
+			}
+			View.make("ParticleEmitter", drops, spout):Emit(60)
+			local beads = View.make("ParticleEmitter", drops, spout)
+			beads.Texture, beads.Size, beads.Transparency = "rbxasset://textures/particles/sparkles_main.dds", Seq(0.16, 0.1), Seq(0.1, 0.6)
+			beads:Emit(70)
+			Debris:AddItem(spout, 2)
+			Sounds.at("RunWater", spout, 1.4, 110, 0.75)
+			Sounds.at("WaterRuns", spout, 0.7, 70, 1.3)
+			task.delay(0.35, function() -- and the ground is wet
+				local p = floor(from + look * 11)
+				for i = 0, 4 do
+					local spot = ghost({ Shape = Enum.PartType.Cylinder, Size = V3(0.06, 2.4 + 2 * math.random(), 2.2 + 1.6 * math.random()), Material = Enum.Material.Glass, Color = rgb(70, 78, 82), Transparency = 0.55, Reflectance = 0.1,
+						CFrame = CF(floor(p + look * (i * 1.8 - 3.5) + V3(math.random() - 0.5, 0, math.random() - 0.5) * 3) + V3(0, 0.02, 0)) * ANG(0, 0, math.pi / 2) })
+					TweenService:Create(spot, TweenInfo.new(K.Seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Transparency = 1 }):Play()
+					Debris:AddItem(spot, K.Seconds)
+				end
+			end)
+		end
+		if t > time + 0.8 then
+			m:Destroy()
+			return true
+		end
+		return false
+	end)
+end
+
 function Use.Mothman(who, at, time)
 	local K = C.Mothman
 	local function lights(m, bright)

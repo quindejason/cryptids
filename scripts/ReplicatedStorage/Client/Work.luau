@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
+local Arms = require(script.Parent.Arms)
 local Sounds = require(script.Parent.Sounds)
 local Beat = require(script.Parent.Beat)
 local Jobs = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Jobs"))
@@ -404,11 +405,19 @@ Kinds.fit = {
 		end
 		w.held = w.hold
 		local done = w.step - w.first
+		local limb = s.on and w.on.Parent and w.on.Parent:FindFirstChild(s.on, true)
 		for i, q in w.pieces do
+			if limb and not q.done then -- where its head is just now
+				local at = w.pane:PointToObjectSpace(limb:IsA("Bone") and limb.TransformedWorldCFrame.Position or limb.Position)
+				q.to = q.to:Lerp(V3(clamp(at.X, -1.5, 1.5), clamp(at.Y, -1.1, 1.3), clamp(at.Z, -1, 0.6)), 1 - math.exp(-16 * dt))
+			end
 			if q == w.grip then
 				q.at = w.at + w.off * 0.4
 				local d = (V2(q.to.X, q.to.Y) - q.at)
-				if d.Magnitude < 0.28 then -- it finds its place by itself for the last bit
+				if s.stay then
+					q.stay = math.max(0, (q.stay or 0) + (d.Magnitude < 0.55 and dt or -2 * dt))
+				end
+				if s.stay and q.stay >= s.stay or not s.stay and d.Magnitude < 0.28 then -- it finds its place by itself for the last bit
 					w.grip, q.done = nil, true
 					step(w)
 				end
@@ -435,7 +444,7 @@ Kinds.fit = {
 				own.frame.Size, own.line.Transparency, own.sign.Text = UDim2.fromOffset(px * 0.5, px * 0.5), 1, q.p.sign
 			end
 		end
-		w.part = 0
+		w.part = s.stay and w.pieces[1] and (w.pieces[1].stay or 0) / s.stay or 0
 	end,
 }
 
@@ -859,6 +868,14 @@ local function look(dt)
 	for i, f in fills do
 		f.Size = UDim2.fromScale(i <= done and 1 or i == done + 1 and clamp(w.part or 0, 0, 1) or 0, 1)
 	end
+	if w.stage.kind ~= "beat" then -- your own hand goes where the pointer is, and closes in when it holds something. A finger covers enough: there it only comes to work
+		local at, there = w.at, w.hold or not View.touch()
+		if w.stage.kind == "stroke" and w.hold and w.here then
+			at = w.here + (w.there - w.here) * w.p
+		end
+		w.palm = (w.palm or V3(1.6, -2.6, 1)):Lerp(there and V3(clamp(at.X, -2.6, 2.6) + 0.1, clamp(at.Y, -1.7, 1.7) - 0.16, w.hold and 0.42 or 0.8) or V3(1.6, -2.9, 1), 1 - math.exp(-20 * dt))
+		Arms.put("Right", w.pane * w.palm, w.pane * V3(w.palm.X * 0.5 + 1.9, w.palm.Y - 2.6, 2.7), 0.5)
+	end
 	hand.Visible = w.stage.kind ~= "beat" and not View.touch()
 	place(hand, (onScreen(w, V3(w.at.X, w.at.Y, 0.3))))
 	local size = w.hold and 16 or 26
@@ -872,6 +889,9 @@ RunService:BindToRenderStep("CryptidsWorkBefore", Enum.RenderPriority.Camera.Val
 		workspace.CurrentCamera.CFrame = w.base
 	end
 end)
-RunService:BindToRenderStep("CryptidsWork", Enum.RenderPriority.Camera.Value + 9, look)
+RunService:BindToRenderStep("CryptidsWork", Enum.RenderPriority.Camera.Value + 9, function(dt)
+	look(dt)
+	Arms.step() -- nothing moves the camera after this
+end)
 
 return Work

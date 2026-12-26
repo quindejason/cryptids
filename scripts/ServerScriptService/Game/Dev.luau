@@ -3,7 +3,7 @@
      in Studio. Every request is checked here. A client that asks without the rank is ignored.
        Dev.value(name)   what the menu chose for the next round, or in Studio the attribute of the same name on this
                          folder's parent (Game): TestCryptid, TestRole, TestSurvivors, TestBots, TestSkipCutscene,
-                         TestQuick, TestPeace, TestWatch, TestHold
+                         TestQuick, TestPeace, TestWatch, TestHold, TestWeather
        Dev.who           the developer who pressed Start: "play as" is about them
        Dev.cut           true = drop everything and begin the next round now (Round)
      When the last developer leaves a server, everything they chose is forgotten. ]]
@@ -19,6 +19,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
 local Tally = require(script.Parent.Tally)
+local Weather = require(ReplicatedStorage.Shared.Weather)
 local State = ReplicatedStorage.State
 local Game = script.Parent
 
@@ -83,6 +84,9 @@ local yes = among(true, false)
 local Choices = {
 	TestCryptid = function(v)
 		return type(v) == "string" and Config.Cryptids[v] ~= nil
+	end,
+	TestWeather = function(v)
+		return type(v) == "string" and Weather.Names[v] ~= nil
 	end,
 	TestRole = among("Survivor", "Cryptid"),
 	TestSurvivors = function(v)

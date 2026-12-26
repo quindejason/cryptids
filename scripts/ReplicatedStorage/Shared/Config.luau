@@ -95,6 +95,10 @@ Config.Charms = {
 		Tip = "Ring it when he is close. He can hardly walk or throw", Works = "He can't stand it. Run!", Hit = "The bell! Your legs won't carry you",
 		Missed = "He was too far away",
 	},
+	Chupacabra = {
+		Name = "Bucket of water", Short = "Water", Model = "CharmBucket", Icon = "Bucket", Range = 19, Wide = 0.5, After = 0.34, Seconds = 6, Pace = 0.5, NoAbility = true,
+		Tip = "Throw the water over him. He can hardly run or leap", Works = "He can't stand water. Run!", Hit = "Water! Your legs won't carry you",
+	},
 	ElSilbon = {
 		Name = "Whip", Short = "Whip", Model = "CharmWhip", Icon = "Whip", Range = 21, Wide = 0.5, After = 0.36, Seconds = 6, Pace = 0.8, Still = true,
 		Tip = "Crack it at him. He can't strike or count for a while", Works = "He remembers the whip. Run!", Hit = "The whip! You can't lift the sack",
@@ -163,7 +167,7 @@ Config.Pay = {
 	Full = 3, -- real players a round needs to pay in full, private servers too: friends who only play together lose nothing. With fewer: Half
 	Half = 0.5,
 	Minute = 15, -- at most so much for every minute of the hunt, for each person. Otherwise friends who let themselves be caught earn three times as much as anybody else
-	People = 4, -- the lists on the wall only count rounds with so many real players, and never private servers
+	Listed = 180, -- seconds a hunt has to last to count for the lists on the wall. Small groups and private servers count too (Brady, 26 Dec 2026)
 	First = 10, Step = 30, Most = 300, -- levels: the first comes with the first round, then 60, 90, 120 ... never more than Most
 	Level = 25, -- what every new level pays
 	Rows = 5, -- names in each list on the wall
@@ -184,17 +188,21 @@ Config.Cryptids = {
 		Place = "Pozo Seco, Mexico",
 		Year = 1940,
 		Speed = 17.5,
+		Miss = { Cooldown = 1.1, Slow = 0.9 }, -- quick bites: the shortest reach of all, and the shortest rest after one that went wrong
 		Winded = { After = 12, Speed = 12, Seconds = 4, Kill = 6 },
 		Scale = 1.3,
-		Reach = 10, -- how far away somebody who runs from it may be when it strikes (Shared/Swings)
+		Reach = 7.5, -- how far away somebody who runs from it may be when it strikes (Shared/Swings)
 		Wide = 2.6, -- how wide a gap it needs
 		Camera = { Back = 12.5, Up = 1.4 },
-		Ability = { Name = "Pounce", Cooldown = 12, Tip = "Leap forward and grab whoever you reach" },
-		Sense = "Drain goats to run faster. Everyone will hear it.",
-		Case = "A drought, and something is draining the herd.",
-		Win = "The sun came up over the ranch. The village lived.",
-		Lose = "By morning, the well was dry and the ranch was silent.",
-		Film = 67, -- rough version
+		-- Three leaps (Shared/Hop). Windup: seconds until the first. Air: how long one lasts, and so how high it goes (0.6 = 8.8 studs). Speed: studs a second over the ground.
+		-- Pause: seconds on the ground between two. Land: seconds after the last until he can bite and walk
+		Ability = { Name = "Leaps", Cooldown = 18, Windup = 0.5, Leaps = 3, Air = 0.6, Speed = 40, Pause = 0.22, Land = 0.5, Tip = "Three leaps, each where you look. You can't bite until the last one is over" },
+		Trail = 14, -- seconds he smells where somebody hurt has walked (Client/Senses)
+		Sense = "You smell where somebody hurt has walked. You never go into water, and never over it.",
+		Case = "No rain for a year. Something comes at night, but it won't cross water.",
+		Win = "The water ran all night. Nothing came over it.",
+		Lose = "The ditches stayed dry, and nobody was left to open them.",
+		Film = 0, -- no film yet: only the title is shown
 	},
 	Mothman = {
 		Name = "Mothman",

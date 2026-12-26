@@ -907,5 +907,46 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Backups:** `Backup_2026-12-26_KrampusMap`, `Backup_2026-12-26_BigfootGorge`, `Backup_2026-12-26_LobbyRecords` (scripts, map and ground).
 - **Tested** in a test copy: walks with characters through all houses, ways for a body of his size, the bridge with a person and with a body of the monster's group. **Untested:** rounds, bots and film on the new village, phones, real people.
 
+### 2026-12-26 15:01 ET | bradyf81's Claude (monsters)
+**Version 444 saved in the shared place, not published.** On top of the maps thread's 440 and the rewards.
+- **Krampus** (`Scenarios/Krampus`): boots, then 3 of 4 small bells, then he is driven out and his basket stays. Sweets off (`Config.Cryptids.Krampus.Sweets`).
+- **Bigfoot:** the rope bridge opens as a second way out when the truck runs (`Game/Leave`). `Ward.join` now runs for every map in Round, parts named "Ward" get their group there. Before that the Ward stopped survivors too.
+- **Second chance** (`Game/Second`): works, **off** (`Config.Second.On = 0`). Brady: only if balance needs it.
+- **Wendigo:** seven passenger lines who are still out there, a survivor's line at most once in 60 s.
+- **El Silbón:** four bones as real models, tinted. **Mothman:** two features cut back to scenery.
+- **HUD:** the objective is never cut off after one line, no monster HUD during an ending. Whoever has left watches the others instead of blue emptiness.
+- **Lobby:** the three lists hung behind the front of the wall, now at x 55.85.
+- **DevTools/RoundBench:** `R.versus` plays whole bot rounds with a slider at two values in turns.
+- **Tested** alone with bots at phone size, both sides of Krampus's and Bigfoot's endings. **Untested:** two real people, a phone, by ear, DataStores live, the second chance from the monster's side.
+- **Next:** weather that differs from round to round (`Shared/Weather`), not for the Wendigo and the Yeti.
 ### 2026-12-26 15:01 ET | bradyf81's Claude (sounds)
 **The Skinwalker's new mission has its sounds: eight names for blue doors, the burning nest and salt.** Uploaded, lines in `Shared/Audio.luau`, table at the end of `art/source/sfx/THIRD-SET.md`. Nothing in Studio, nothing published. **Checked by program, not by ear,** Brady gets a video.
+
+### 2026-12-26 15:05 ET | bradyf81's Claude (rewards)
+**The three lists count small groups and private servers too** (Brady: *"u dont need to make it not count for leaderboards"*). Full pay from three real players stays.
+- **Two things don't count:** hunts that end in under 3 minutes (`Config.Pay.Listed`), the cheap way to farm catches, and rounds with bots on a live server. `Config.Pay.People` is gone.
+- **Changed:** `Config.Pay`, `Game/Purse`. **Tested** in Studio with the real code and made-up players, with the switch for live servers on: 2, 3 and 8 players, 2:59 and 3:00, with bots. **Untested:** the real data stores.
+
+### 2026-12-26 15:10 ET | bradyf81's Claude (monsters)
+**Version 448 saved in the shared place, not published: weather that differs from round to round.**
+- `Shared/Weather`: Bigfoot and Mothman as usual, clear, fog or rain; El Silbón light rain, clear or dust; Krampus as usual, clear, fog or snowfall. Never the same twice in a row on a map. Only light, air, particles and sound, the same for both sides. **The Wendigo and the Yeti keep theirs** (their missions need it), and films keep the weather they were made in.
+- F2 > Next round has a row to choose it. A map without a list keeps its own look, a new map gets one by adding a list.
+- **Learned:** taking the haze away makes a night darker, not clearer, because the haze is what the tree trunks stand out against. A clear night needs two to three times the moon and more light from the sky.
+- **Also in it:** the rewards thread's d4e76b9 (small groups count for the lists).
+- **Tested** by eye on all four maps at phone size. **Untested:** a weak phone, by ear, a hunt with a real person in fog.
+
+### 2026-12-26 15:13 ET | bradyf81's Claude (sounds)
+**Brady approved the sounds for the Skinwalker's new mission** ("Skinwalker sounds r good"). They may go into the game with the next save. Only notes changed.
+
+### 2026-12-26 15:27 ET | bradyf81's Claude (Robux items)
+**Two monsters in one round, the item for it, and a menu to choose your monster: written on branch `extra-monsters`, unfinished and paused.** Usage is tight, and the first eight monsters come first.
+- Brady changed the plan at 15:08: one item only, a second monster for 299, a copy of the mission's monster. The survivors get less to do then, and no screen says so.
+- **Not in the shared place, nothing for sale, no product or pass created.**
+- **Tested:** the server scripts and the round screens compile in Studio. **Untested:** everything else. The bot rounds don't count, my test copy had no ground and everybody fell out. The lobby screens were never loaded.
+- Where to continue: `plan/ROBUX-ITEMS.md` on that branch.
+
+### 2026-12-26 15:30 ET | bradyf81's Claude (films)
+**The opening films: planned, narrator recorded, then paused** (Brady: monsters, maps, skills and animations first, cutscenes and sounds after that).
+- New `plan/FILMS.md`: old films against today's missions, shot plans for Bigfoot, Krampus and El Silbón, and where to go on.
+- Nine new narrator lines for the second jobs of Bigfoot, Krampus, El Silbón and the Wendigo, cut by `art/source/roll/films.py`. Checked by speech recognition. **Not uploaded, not in the game.**
+- **No film script changed.** In a test copy only Bigfoot's first take was looked at on the new map: it fits. Krampus's camera places all have to be set again.

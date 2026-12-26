@@ -22,7 +22,8 @@
 
 - **Standing still pays nothing.** You have to walk 40 studs, do a job or catch somebody. Walking out pays nothing, unless you were caught first.
 - **Being caught early still pays,** and you get the win as well if your side wins.
-- **From three real players on it pays in full, private servers too** (the coordinator's pick, 26 Dec, Brady hasn't answered yet): the game is for friends. Two players get half, and the report says so. **The lists** only count public rounds with four or more. One setting each: `Config.Pay.Full` and `People`.
+- **From three real players on it pays in full, private servers too.** Two players get half, and the report says so (`Config.Pay.Full`).
+- **The lists count every round, small groups and private servers too** (Brady, 26 Dec: *"u dont need to make it not count for leaderboards"*). Only two things don't count: a hunt that is over in less than 3 minutes (`Listed`), because that is how friends would farm catches, and rounds with bots.
 - **A hunt pays at most 15 for each of its minutes** (`Minute`), so arranged short rounds aren't worth it. Rounds under 90 seconds pay no bonus for the win or for getting away.
 - **Levels:** all Evidence ever earned. The first level costs 10, so everybody has it after one round. Then 30 x the level, 300 at most. Every level gives 25 Evidence. Levels 5, 10 and 20 give a light nobody can buy. The level stands over your head in the lobby.
 - **Looks:** six lights (Ranger green 60, Signal red 90, North face 160, Miner's brass at level 5, Camp lantern at 10, Ship's lantern at 20) and one look for each of five monsters (250). Same outline, size, eyes and sounds. Every light is equally bright and reaches equally far.

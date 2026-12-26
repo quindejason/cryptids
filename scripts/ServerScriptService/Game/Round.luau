@@ -18,6 +18,7 @@ local Purse = require(script.Parent.Purse)
 local Second = require(script.Parent.Second)
 local Skip = require(script.Parent.Skip)
 local Tally = require(script.Parent.Tally)
+local Weather = require(ReplicatedStorage.Shared.Weather)
 local Ward = require(script.Parent.Ward)
 local State = ReplicatedStorage.State
 local Remotes = ReplicatedStorage.Remotes
@@ -293,6 +294,7 @@ function Round.playOne()
 
 	-- 3. Roll the cryptid
 	State:SetAttribute("Cryptid", id)
+	State:SetAttribute("Weather", test("TestWeather") or Weather.draw(id))
 	phase("Roll", Config.Times.Roll)
 	local rolled = os.clock()
 	if not map then
@@ -481,6 +483,9 @@ end
 local Actions = {}
 function Actions.Sprint(a, held)
 	a.sprintHeld = held == true
+	if held == true and a.leading then -- whoever starts to run lets go
+		a.leading.free()
+	end
 end
 function Actions.Crouch(a)
 	if (a.role == "Survivor" or a.mask) and not a.char:GetAttribute("Seat") and not a.beingKilled and not a.hidden then
@@ -540,6 +545,9 @@ function Actions.Work(a, what) -- Client/Work: a step is done, a hand slipped, o
 end
 function Actions.Drop(a)
 	if kit and a.role == "Survivor" and not a.beingKilled then
+		if a.leading then
+			a.leading.free()
+		end
 		kit:letGo(a, false)
 	end
 end

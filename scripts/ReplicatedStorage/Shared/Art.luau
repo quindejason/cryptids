@@ -48,9 +48,9 @@ for i, name in cells do
 	Art.Cells[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128
 end
 -- The second sheet (art/ui/icons2.png, made by art/source/timber/charms.py): what the monsters can't stand, and a few that had only a stand-in
-Art.Second = "rbxassetid://126841863893607"
+Art.Second = "rbxassetid://138928246257814"
 Art.Sheet = {} -- name -> which picture, where it isn't Art.Icons
-for i, name in { "HandBell", "Whip", "HotFat", "Juniper", "Camera", "Crouch", "ElSilbon", "Wendigo", "Krampus", "StormLamp", "Salt" } do
+for i, name in { "HandBell", "Whip", "HotFat", "Juniper", "Camera", "Crouch", "ElSilbon", "Wendigo", "Krampus", "StormLamp", "Salt", "Bucket" } do
 	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128, Art.Second
 end
 Art.Cells.Double = Art.Cells.Person -- until it has an icon of its own

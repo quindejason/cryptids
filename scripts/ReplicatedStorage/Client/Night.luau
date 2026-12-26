@@ -2,9 +2,11 @@
 local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
 local View = require(script.Parent.View)
+local Arms = require(script.Parent.Arms)
 local Film = require(script.Parent.Film)
 local Sounds = require(script.Parent.Sounds)
 local Storm = require(game:GetService("ReplicatedStorage").Shared.Storm)
+local Weather = require(game:GetService("ReplicatedStorage").Shared:WaitForChild("Weather"))
 local State = View.State
 local rgb = Color3.fromRGB
 
@@ -53,6 +55,7 @@ local now = { density = 0, exposure = 0, dawn = 0 }
 local shown, look
 local rain, storm = nil, nil
 local gust = 0
+local WIND = workspace.GlobalWind
 
 local function lookFor()
 	local phase = View.phase()
@@ -302,6 +305,11 @@ local function wear()
 	air.Color, air.Decay, air.Haze = look.fog, look.decay or look.fog:Lerp(rgb(0, 0, 0), 0.6), look.haze
 	clouds.Enabled, clouds.Cover, clouds.Color = look.cover > 0, look.cover, look.cloud
 	grade.Saturation, grade.TintColor, grade.Contrast = look.saturation, look.tint, look.contrast
+	workspace.GlobalWind = look.wind and Vector3.new(7, 0, 3) * look.wind or WIND
+	mist.Color = ColorSequence.new(look.dust or rgb(120, 130, 136))
+	mist.Speed = look.drift and NumberRange.new(12, 20) or NumberRange.new(1, 3)
+	mist.EmissionDirection = look.drift and Enum.NormalId.Right or Enum.NormalId.Bottom
+	mist.Lifetime = look.drift and NumberRange.new(2.4, 3.6) or NumberRange.new(5, 8)
 	snow.Size = NumberSequence.new(look.still and 0.13 or 0.22)
 	snow.Lifetime = look.still and NumberRange.new(6, 9) or NumberRange.new(1.8, 2.8)
 	snow.Speed = look.still and NumberRange.new(2.4, 4.2) or NumberRange.new(14, 20)
@@ -318,13 +326,15 @@ function Night.step(dt)
 	local role, whiteout = View.role(), State:GetAttribute("WhiteoutUntil") > workspace:GetServerTimeNow()
 	local monster = role == "Cryptid" and View.hunting()
 	local shot = View.phase() == "Cutscene" and Film.look
-	local key = shot and id .. Film.shot or id
+	local key = shot and id .. Film.shot or id .. tostring(View.phase() ~= "Cutscene" and State:GetAttribute("Weather"))
 	sky.CFrame = CFrame.new(camera.CFrame.Position + camera.CFrame.LookVector * Vector3.new(24, 0, 24) + Vector3.new(-14, 8, -6))
 	if shown ~= key then
 		shown = key
 		look = Looks[id] or Looks.Lobby
 		if shot then
 			look = setmetatable(table.clone(shot), { __index = look })
+		elseif View.phase() ~= "Cutscene" then -- a film brings its own weather
+			look = Weather.look(id, look)
 		end
 		wear()
 		-- the air is full of it from the first frame
@@ -354,13 +364,14 @@ function Night.step(dt)
 
 	snow.Enabled, mist.Enabled = (look.snow or 0) > 0, (look.mist or 0) > 0
 	snow.Rate = whiteout and 1100 or (look.still and 110 or 330) * (look.snow or 0)
-	mist.Rate = 2 * (look.mist or 0) -- big and see-through, so very few
+	mist.Rate = (look.drift and 5 or 2) * (look.mist or 0) -- big and see-through, so very few
 
-	if look.rain and not rain then -- it follows the camera and stops under every roof
-		rain = require(game:GetService("ReplicatedStorage").Cinema.Rain).new(look.rain)
-	elseif rain and not look.rain then
+	if rain and (not look.rain or not shot and rain.power ~= look.rain) then -- another weather
 		rain:destroy()
 		rain = nil
+	end
+	if look.rain and not rain then -- it follows the camera and stops under every roof
+		rain = require(game:GetService("ReplicatedStorage").Cinema.Rain).new(look.rain)
 	end
 	if rain then
 		rain:step(camera, dt)
@@ -480,6 +491,10 @@ function Night.step(dt)
 	local parent = holding ~= nil and not mine:GetAttribute("BeingKilled") and not mine:GetAttribute("Seat") and not mine:GetAttribute("Aboard") and not (mine:GetAttribute("Hiding") and not mine:GetAttribute("LightOn")) and not View.free and workspace or nil
 	if held.Parent ~= parent then
 		held.Parent = parent
+	end
+	if parent and torches[mine] then -- just behind the head of the lamp, where the others see it too
+		local cf = torches[mine].cf
+		Arms.put("Right", (cf * CFrame.new(0.02, -0.06, 0.66)).Position, (camera.CFrame * CFrame.new(1.9, -2.3, 0.9)).Position, 0.42)
 	end
 	lens.Material = holding and Enum.Material.Neon or Enum.Material.Glass
 	for char, t in torches do

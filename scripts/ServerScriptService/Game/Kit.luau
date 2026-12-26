@@ -438,6 +438,7 @@ local Items = {
 	["Hand bell"] = { piece = "CharmBell", s = 1, lie = CFrame.Angles(0, 0, 1.36) },
 	Whip = { piece = "CharmWhip", s = 1 },
 	["Pot of hot fat"] = { piece = "CharmFat", s = 1 },
+	["Bucket of water"] = { piece = "CharmBucket", s = 1 },
 	["Burning juniper"] = { piece = "CharmSmoke", s = 1 },
 	["Flash camera"] = { piece = "CharmCamera", s = 1 },
 	["Storm lamp"] = { piece = "CharmLamp", s = 1 },
@@ -456,7 +457,7 @@ local Items = {
 -- What each thing sounds like when it is picked up or put down, and when it is used.
 local Noises = {
 	["Windmill part"] = { "GateSqueal", "Clank" }, Fuse = { "Pickup", "FuseFit" }, ["Fuel can"] = { "Pickup", "Pour" }, ["Oil can"] = { "Pickup", "Pour" },
-	Firewood = { "Pickup", "LogDrop" }, ["Signal part"] = { "Pickup", "Clank" }, Flare = { "Pickup", "Pickup" },
+	Firewood = { "Pickup", "LogDrop" }, ["Signal part"] = { "Pickup", "Clank" }, ["Bucket of water"] = { "Pickup", "Pour" }, Flare = { "Pickup", "Pickup" },
 	Bone = { "BonePick", "BoneSet" }, ["Blue paint"] = { "Clank", "Lever" }, Battery = { "Pickup", "Clank" }, Wheel = { "LogDrop", "Ratchet" }, ["Gas can"] = { "Pickup", "Pour" }, ["Fan belt"] = { "Pickup", "Ratchet" },
 	Dynamite = { "DynamiteBox", "DynamiteSet" }, Present = { "Pickup", "LogDrop" }, Radiator = { "Clank", "Clank" }, ["Spark plugs"] = { "Pickup", "Ratchet" }, Headlight = { "Pickup", "FuseFit" },
 }

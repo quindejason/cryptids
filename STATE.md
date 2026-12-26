@@ -9,6 +9,7 @@
 - **The goal and next steps are in `plan/`,** added by Brady on 23 Dec 2026. **Brady's design decisions count for both owners since 24 Dec 2026** (Brady: "Jason agrees with me"). Publishing, spending and deleting still need a yes.
 - **Carrying on? Read [`plan/NEXT.md`](plan/NEXT.md) first** (26 Dec 2026): Brady's notes from the first playtest, what is done, what is open and in which order.
 - **An eighth monster is being made (26 Dec):** The Skinwalker (`Double` in code), which wears one of the players. Design `plan/our-four/5-the-double.md`, body, moves and tests `method/builds/double.md`. **Playable with bots in a test copy, not in the shared place** (26 Dec, 14:50 ET). **Brady approved the mission:** paint the doors blue, burn its nests, get out by one of three roads. It is only seen, never heard calling, and can't stand salt. All scripts on branch `double`, hooks listed in MESSAGES. The film (68 s, no mirrors) runs without a narrator. Missing: Brady's yes to the film and the look, then the narrator; a test with two real players; the sounds of the new mission (list in `art/source/sfx/THIRD-SET.md`).
+- **A second monster for one round (299 Robux) and choosing your monster:** unfinished on branch `extra-monsters`, paused on 26 Dec, not in the shared place, nothing for sale. `plan/ROBUX-ITEMS.md` there.
 - **Rewards are built on branch `rewards`, not in the shared place** (26 Dec, 14:27 ET): Evidence, levels, looks and three lists on the lobby's wall. Played with bots only. `plan/REWARDS.md`.
 - **Brady's four monsters are chosen:** Wendigo, El Silbón, Krampus and the Loch Ness Monster. Reference sheets are in `art/our-four/`, designs in `plan/our-four/`. Order of work: El Silbón, Wendigo, Krampus, Loch Ness Monster (all four done), then new bodies, maps and films for Bigfoot, Yeti, Mothman and Chupacabra.
 - **The Wendigo's rescue is built** (25 Dec, 20:10 ET): calls, digging, the walk home, false voices, the train. `method/builds/wendigo.md`, "The rescue, as built".
@@ -35,7 +36,7 @@
 | Sound: 208 recordings, one mixer | Built. Levels measured by program; Claude can't hear it. |
 | The roll | **Approved by Brady** ("the roll is perfect"). A row of glass bays with a black shape in each, `Cinema/Reel`. It lands, stays 1 s, then goes in: the name fills the screen, the narrator says it, and the opening film follows. 9.3 s. |
 | Cryptid models and animation | Built: four sculpted, furred bodies with real eyes, teeth and jaws, every move, and four different kills. See `method/builds/creatures.md` and the pictures in `art/creatures/`. |
-| Opening films | **Told by the narrator of the roll: all four of ours** (25 Dec). Each starts with town, country and year. Bigfoot has his since 25 Dec. **Taken out for the Yeti, Mothman and the Chupacabra:** a round shows only the title. The old films are in `ServerStorage.Shelf`. **El Silbón's is in,** 47 s, and Brady loves it: it sets the style for the other seven. |
+| Opening films | **Told by the narrator of the roll: all four of ours** (25 Dec). Each starts with town, country and year. Bigfoot has his since 25 Dec. **Taken out for the Yeti, Mothman and the Chupacabra:** a round shows only the title. The old films are in `ServerStorage.Shelf`. **El Silbón's is in,** 47 s, and Brady loves it: it sets the style for the other seven. **They don't show the second jobs yet. New versions are planned in `plan/FILMS.md`, paused until all eight monsters are done (Brady, 26 Dec).** |
 | Vote to skip a film | **New.** 90% of the players in the round. Tried with one player. |
 | El Silbón | **New.** Body, moves, first-person view, kill, whistles. Played as the monster and as a survivor with bots. |
 | El Silbón's village | **Map new since 26 Dec.** `workspace.Maps.ElSilbon` at (10000, 0, 0), 6,328 parts, 524 studs across: a village on the flooded plain of Venezuela. He gets into Baker, Midwife, RadioShop, Chapel, School, Ranch and under the dance hall's roof, everything else is for people only. 37 hiding places, 14 things to search, 11 things to push over, seven chimes for the second objective. Old one: `ServerStorage.Backup_2026-12-26_ElSilbonMap`. |
@@ -54,7 +55,7 @@
 `GAME_GUIDE.md` says how each part works and what every script is for.
 
 ## Next
-1. Sound effects: Brady approved the second and the third set (26 Dec). **Uploaded and waiting to be put in, not heard by Brady yet:** eight sounds for the Skinwalker's new mission, end of `art/source/sfx/THIRD-SET.md`. The balance during real play is open.
+1. Sound effects: Brady approved all sets (26 Dec), nothing to redo. **To be put in with the next save:** the eight names for the Skinwalker's new mission, end of `art/source/sfx/THIRD-SET.md`. The balance during real play is open.
 2. Play each cryptid as a person, and fix what is wrong with hunting.
 3. Bots win Mothman, Bigfoot and Yeti once more.
 4. **Done:** two hits and El Silbón's bones. Next: real objectives for the Wendigo and Krampus, once their proposals are settled.

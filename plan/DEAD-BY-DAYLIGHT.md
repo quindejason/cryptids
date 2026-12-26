@@ -92,7 +92,7 @@ Measured in the place on 26 Dec: distance from each spot to the next one of its 
 4. **Something to pull down, jump or hide in every 60 to 70 studs** on the Wendigo's, Yeti's, Krampus's and Mothman's maps, as in Caño Callado. For the maps thread.
 5. **Wendigo is heard, Skinwalker is seen, Chupacabra hops.**
 
-**A question for Brady, not decided:** should the first catch take you out for good? In Dead by Daylight it doesn't, here somebody caught in the second minute watches for the rest. One rescue would change that: the first time you are caught you are put somewhere far from the monster, a friend has about a minute to get you, and the second time it is over. It would replace what was agreed on 24 Dec ("nobody gets carried, hung up"), so it stays as it is until he says so.
+**Answered by Brady on 26 Dec: only if balance needs it.** It is built (`Game/Second`) and switched off. The question was: should the first catch take you out for good? In Dead by Daylight it doesn't, here somebody caught in the second minute watches for the rest. One rescue would change that: the first time you are caught you are put somewhere far from the monster, a friend has about a minute to get you, and the second time it is over.
 
 ## 5. More skill, fair for both, different every time
 
@@ -123,6 +123,6 @@ Measured in the place on 26 Dec: distance from each spot to the next one of its 
 
 | Already | Next, small | Bigger, only after a yes |
 |---|---|---|
-| Who is the monster, which map | Both sides start somewhere else: three places each, never close together | One rescue instead of being out at once (the question above) |
-| What lies in which chest, who lies where in the snow, which doorsteps have a bone | The spots of the second objective: not all of them every time, always more than needed and spread out | A night with other weather: clear moon, fog, rain. It changes how far everybody sees, and needs no explaining |
+| Who is the monster, which map | Both sides start somewhere else: three places each, never close together | One rescue instead of being out at once (built, off until the numbers ask for it) |
+| What lies in which chest, who lies where in the snow, which doorsteps have a bone | The spots of the second objective: not all of them every time, always more than needed and spread out | A night with other weather (yes from Brady, `Shared/Weather`; the Wendigo and the Yeti keep theirs) |
 | Which monster's thing turns up, and where | | |

@@ -9,6 +9,7 @@ local Sounds = require(script.Parent.Sounds)
 local Warn = require(script.Parent.Warn)
 local Moves = require(script.Parent.Parent.Shared:WaitForChild("Moves"))
 local Storm = require(script.Parent.Parent.Shared:WaitForChild("Storm"))
+local Weather = require(script.Parent.Parent.Shared:WaitForChild("Weather"))
 local State = View.State
 
 local Score = { chase = 0 } -- 0 to 1: how much of a chase this is
@@ -419,7 +420,7 @@ function Score.step(dt)
 	local where = inMap and id or "Lobby"
 	local gust = where == "Wendigo" and Storm.gust() or 0
 	local storm = where == "Yeti" and State:GetAttribute("WhiteoutUntil") > workspace:GetServerTimeNow()
-	for name, volume in Beds[where] do
+	for name, volume in inMap and Weather.beds(where, Beds[where]) or Beds[where] do
 		if where == "Yeti" and name == "Blizzard" then
 			volume = storm and 0.85 or 0
 		elseif where == "Wendigo" and name == "Wind" then
