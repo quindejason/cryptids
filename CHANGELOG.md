@@ -666,3 +666,15 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - `Archive.luau`: `FireGlow` and `Clock` are direct children of `Lobby` (they were one level too deep, so the hearth sound and the ticking would have been missing). Built again in Blender: 1,452 parts, nothing missing, the same 10 tiny overlaps as before.
 - `photo.py` and `forge.py` know five new surfaces: Thatch, PalmBark, RedMud, Pasture, OldBrick (all from Poly Haven, CC0). **Not uploaded yet:** I wait until the test with two game windows is over.
 - **Untested:** everything in Studio.
+
+### 2026-12-26 07:03 ET | bradyf81's Claude (monsters)
+**The playtest batch is in the shared place (version 366, not published): places to hide, chests, falling trees, better light at kills, quieter chases, the draw for who is the monster.**
+- **Hiding places** (`Game/Hides`, `Client/Hides`): click to hide in ten kinds of places on Bigfoot's map. He finds you after 5 to 9 seconds of looking, then drags you out with one strike. You now land in front of him (he used to leap past you). Computer-played monsters walk to the opening, not to the wall behind it.
+- **Chests, closets, crates** (`Game/Boxes`), **dead trees** you push over (`Game/Topples`), rooms that light up with the flashlight (`Client/Night`).
+- **Kills** (`Client/KillCam`): lamps of its own per map, the camera stays out of walls and slopes. Tried with five monsters.
+- **Wendigo:** no snow inside the train, faces no longer white under the lanterns, a clear view of the table while people board. **Case report:** everybody once, the right stamp when the monster wins, also after a round without a draw. **Long calls** take two lines instead of losing the second half.
+- **Sounds:** the second set with footsteps by surface. Chase music and heartbeat quieter, measured with `DevTools/Ears`. Nobody has listened to it yet.
+- **The draw** from branch `claude/project-thread-0aa1td` (`Game/Odds`, `Chance`, `Save`, `Shop`, `Client/Odds`): tickets, boost, pass, everybody's chance in the lobby. `Config.Odds.Selling` is false.
+- **Three real clients at once** (`StudioTestService`): the draw, Bigfoot against somebody in a hollow tree, Krampus's chain on another player. All three work on both screens.
+- **Plan:** `plan/NEXT.md` is new, the old one is in `archive/`.
+- **Untested:** see the end of `plan/NEXT.md`.
