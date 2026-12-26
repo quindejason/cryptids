@@ -15,7 +15,7 @@ local Weather = {}
 local State = game:GetService("ReplicatedStorage"):FindFirstChild("State")
 local rgb = Color3.fromRGB
 
-Weather.Names = { Usual = "As usual", Clear = "Clear", Fog = "Fog", Rain = "Rain", Dust = "Wind and dust", Snowfall = "Snowfall" }
+Weather.Names = { Usual = "As usual", Clear = "Clear", Fog = "Fog", Rain = "Rain", Dust = "Dust", Snowfall = "Snowfall" }
 
 -- Clear: the haze is what makes the tree trunks stand out, so without it a night only turns black. A clear night needs far more moon.
 Weather.List = {
@@ -37,10 +37,10 @@ Weather.List = {
 		{ "Dust", rain = false, mist = 2, drift = true, dust = rgb(150, 132, 108), density = 0.58, haze = 8, fog = rgb(122, 108, 90), decay = rgb(78, 66, 54), specular = 0.4, wind = 2.4, bed = { WetNight = false, Wind = 0.5 } },
 	},
 	Krampus = {
-		{ "Usual" },
-		{ "Clear", snow = false, moon = 3.4, outdoor = rgb(54, 68, 104), density = 0.26, haze = 1.8, cover = 0.2, exposure = 0.28 },
-		{ "Fog", snow = 0.15, mist = 2, outdoor = rgb(50, 58, 80), density = 0.6, haze = 9, fog = rgb(82, 92, 116), decay = rgb(48, 54, 70), cover = 0.92, bed = { Wind = 0.06 } },
-		{ "Snowfall", snow = 0.9, still = false, density = 0.48, haze = 6, fog = rgb(66, 76, 102), cover = 0.95, wind = 2, bed = { Wind = 0.34 } },
+		{ "Usual", outdoor = rgb(48, 57, 84), exposure = 0.32 }, -- the new village has fewer lamps between the houses than the old one
+		{ "Clear", snow = false, moon = 5.5, ambient = rgb(20, 26, 42), outdoor = rgb(66, 84, 128), density = 0.3, haze = 2, fog = rgb(56, 70, 104), decay = rgb(24, 30, 48), cover = 0.2, exposure = 0.62 },
+		{ "Fog", snow = 0.15, mist = 2, outdoor = rgb(62, 70, 92), density = 0.67, haze = 10, fog = rgb(120, 130, 152), decay = rgb(74, 82, 100), cover = 0.92, exposure = 0.45, bed = { Wind = 0.06 } },
+		{ "Snowfall", snow = 2.1, still = false, outdoor = rgb(54, 63, 88), density = 0.5, haze = 6, fog = rgb(92, 102, 130), decay = rgb(54, 60, 80), cover = 0.95, exposure = 0.35, wind = 2, bed = { Wind = 0.34 } },
 	},
 }
 
@@ -60,7 +60,7 @@ end
 function Weather.now(id)
 	local name = State and State:GetAttribute("Weather")
 	for _, w in Weather.List[id] or {} do
-		if w[1] == name and name ~= "Usual" then
+		if w[1] == name then
 			return w
 		end
 	end

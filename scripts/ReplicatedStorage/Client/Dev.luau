@@ -126,7 +126,7 @@ local function nextRound(p)
 
 	r = row(p, "WEATHER", 2) -- a map that does not have it keeps its own
 	for _, name in { false, "Usual", "Clear", "Fog", "Rain", "Dust", "Snowfall" } do
-		choice(r, name and Weather.Names[name] or "Random", 110, function()
+		choice(r, name and Weather.Names[name] or "Random", 78, function()
 			return (chosen.TestWeather or false) == name
 		end, function()
 			ask("Set", "TestWeather", name or nil)

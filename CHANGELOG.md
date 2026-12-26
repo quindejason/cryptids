@@ -926,3 +926,11 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 **The three lists count small groups and private servers too** (Brady: *"u dont need to make it not count for leaderboards"*). Full pay from three real players stays.
 - **Two things don't count:** hunts that end in under 3 minutes (`Config.Pay.Listed`), the cheap way to farm catches, and rounds with bots on a live server. `Config.Pay.People` is gone.
 - **Changed:** `Config.Pay`, `Game/Purse`. **Tested** in Studio with the real code and made-up players, with the switch for live servers on: 2, 3 and 8 players, 2:59 and 3:00, with bots. **Untested:** the real data stores.
+
+### 2026-12-26 15:10 ET | bradyf81's Claude (monsters)
+**Version 448 saved in the shared place, not published: weather that differs from round to round.**
+- `Shared/Weather`: Bigfoot and Mothman as usual, clear, fog or rain; El Silbón light rain, clear or dust; Krampus as usual, clear, fog or snowfall. Never the same twice in a row on a map. Only light, air, particles and sound, the same for both sides. **The Wendigo and the Yeti keep theirs** (their missions need it), and films keep the weather they were made in.
+- F2 > Next round has a row to choose it. A map without a list keeps its own look, a new map gets one by adding a list.
+- **Learned:** taking the haze away makes a night darker, not clearer, because the haze is what the tree trunks stand out against. A clear night needs two to three times the moon and more light from the sky.
+- **Also in it:** the rewards thread's d4e76b9 (small groups count for the lists).
+- **Tested** by eye on all four maps at phone size. **Untested:** a weak phone, by ear, a hunt with a real person in fog.
