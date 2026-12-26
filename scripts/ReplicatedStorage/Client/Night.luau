@@ -326,6 +326,12 @@ function Night.step(dt)
 		if head.LocalTransparencyModifier == 1 and not (char == mine and firstPerson) then -- down in the basket
 			on = false
 		end
+		-- Somebody who is caught loses the light: it flickers and dies. (It was pressed against their own body and burned them white.)
+		t.caught = char:GetAttribute("BeingKilled") and (t.caught or os.clock()) or nil
+		if t.caught and on then
+			local since = os.clock() - t.caught
+			on = since < 0.55 and math.noise(since * 19, 3.7) > -0.1
+		end
 		local goal
 		if char == mine and firstPerson then
 			-- Held out in front, but pulled back so the lens never sinks into a wall.

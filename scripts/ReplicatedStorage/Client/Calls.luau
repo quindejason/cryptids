@@ -95,7 +95,11 @@ local function stepHeard()
 		local r = size.Y * 0.31
 		local spot = Vector2.new(math.sin(angle) * r * 1.35, -math.cos(angle) * r)
 		h.arc.Position, h.arc.Rotation = UDim2.new(0.5, spot.X, 0.5, spot.Y), math.deg(angle)
-		h.box.Position = UDim2.new(0.5, spot.X * 0.93, 0.5, spot.Y - (spot.Y < 0 and -34 or 34) * size.Y / 720)
+		local y = spot.Y - (spot.Y < 0 and -34 or 34) * size.Y / 720
+		if View.banner and y > size.Y * -0.245 and y < size.Y * -0.09 then -- above the announcement, never through it
+			y = size.Y * -0.245
+		end
+		h.box.Position = UDim2.new(0.5, spot.X * 0.93, 0.5, y)
 		local clear = math.max(h.faint, 1 - math.clamp(age / 0.2, 0, 1), math.clamp((age - 2.6) / 0.8, 0, 1))
 		h.arc.BackgroundTransparency, h.name.TextTransparency, h.words.TextTransparency = clear, 0.25 + 0.75 * clear, clear
 		h.name.TextStrokeTransparency, h.words.TextStrokeTransparency = 0.6 + 0.4 * clear, 0.6 + 0.4 * clear

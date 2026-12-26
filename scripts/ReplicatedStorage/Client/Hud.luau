@@ -297,7 +297,8 @@ function Hud.announce(text)
 end
 function Hud.hint(text)
 	hint.Text = text
-	hintUntil = os.clock() + 2.4
+	hints.Size = UDim2.fromOffset(600, #text > 42 and 68 or 40) -- two lines for the long ones (they were cut off), and time to read them
+	hintUntil = os.clock() + math.max(2.4, 0.9 + #text * 0.055)
 end
 -- Only for the monster, and only when the server says that it has hit: four strokes around the middle, and gone. A miss shows nothing.
 local mark = View.group(gui, Middle, UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(120, 120))
@@ -481,6 +482,7 @@ function Hud.step(dt)
 	news.Position = UDim2.fromScale(0.5, Hud.lower and 0.51 or 0.335)
 	announce.TextTransparency = View.ease(announce.TextTransparency, os.clock() < announceUntil and View.hunting() and 0 or 1, 5, dt)
 	hint.TextTransparency = View.ease(hint.TextTransparency, os.clock() < hintUntil and 0 or 1, 9, dt)
+	View.banner = announce.TextTransparency < 0.9 -- Client/Calls keeps its words out of it
 	band.BackgroundTransparency, hintBand.BackgroundTransparency = announce.TextTransparency, hint.TextTransparency
 	for _, e in edges do
 		e.Size = UDim2.new((1 - announce.TextTransparency) * 0.9, 0, 0, 1)
