@@ -159,14 +159,15 @@ local roster, rosterFor = {}, nil
 
 local function noteWitnesses()
 	for _, char in View.actors("Survivor") do
-		if not roster[char] then
-			roster[char] = { name = char:GetAttribute("DisplayName") or "Someone" }
-		end
-		roster[char].alive = char:GetAttribute("Alive") == true
-		roster[char].left = char:GetAttribute("LeftBehind") == true
+		-- by name, not by body: somebody whose body was made again stood in the list twice, once as missing
+		local person = roster[char.Name] or { name = char:GetAttribute("DisplayName") or "Someone" }
+		roster[char.Name] = person
+		person.body = char
+		person.alive = char:GetAttribute("Alive") == true
+		person.left = char:GetAttribute("LeftBehind") == true
 	end
-	for char, person in roster do
-		if not char:IsDescendantOf(workspace) then
+	for _, person in roster do
+		if not person.body:IsDescendantOf(workspace) then
 			person.alive = false
 		end
 	end
@@ -229,6 +230,8 @@ function Story.step(dt)
 	if phase ~= lastPhase then
 		if phase == "Pick" then
 			Sounds.hit("LowHit", 0.42, { take = 1 })
+		end
+		if phase == "Pick" or lastPhase == "Results" then
 			table.clear(roster)
 			rosterFor = nil
 		end

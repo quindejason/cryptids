@@ -64,6 +64,7 @@ local function stepHeard()
 	local camera = workspace.CurrentCamera
 	local size = camera.ViewportSize
 	local now = os.clock()
+	local taken, unit = {}, size.Y / 720 -- two people calling from the same side: one line under the other
 	for i = #heard, 1, -1 do
 		local h = heard[i]
 		local age = now - h.since
@@ -99,7 +100,14 @@ local function stepHeard()
 		if View.banner and y > size.Y * -0.245 and y < size.Y * -0.09 then -- above the announcement, never through it
 			y = size.Y * -0.245
 		end
-		h.box.Position = UDim2.new(0.5, spot.X * 0.93, 0.5, y)
+		local x = spot.X * 0.93
+		for _, t in taken do
+			if math.abs(t.X - x) < 280 * unit and math.abs(t.Y - y) < 44 * unit then
+				y = t.Y + (y < 0 and -46 or 46) * unit
+			end
+		end
+		table.insert(taken, Vector2.new(x, y))
+		h.box.Position = UDim2.new(0.5, x, 0.5, y)
 		local clear = math.max(h.faint, 1 - math.clamp(age / 0.2, 0, 1), math.clamp((age - 2.6) / 0.8, 0, 1))
 		h.arc.BackgroundTransparency, h.name.TextTransparency, h.words.TextTransparency = clear, 0.25 + 0.75 * clear, clear
 		h.name.TextStrokeTransparency, h.words.TextStrokeTransparency = 0.6 + 0.4 * clear, 0.6 + 0.4 * clear

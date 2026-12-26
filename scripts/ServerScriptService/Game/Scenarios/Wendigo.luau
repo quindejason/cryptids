@@ -655,8 +655,9 @@ return function(kit)
 	kit:announce("The train leaves in " .. LEAVES .. " seconds")
 	kit:sound("TrainWhistle", props.Whistle, 1.2, 900)
 	local clears, aboard = {}, 0
-	-- where they stand in the cook car: in front of the long table, so that they see everybody they brought home
-	local STAND = { { -3, -2 }, { -3, 0.2 }, { -5.6, -2 }, { -5.6, 0.2 }, { -8.2, -2 }, { -8.2, 0.2 }, { -10.8, -1.8 }, { -10.8, 0.2 }, { -10.8, 2.2 }, { -0.4, -2.6 } }
+	-- where they stand in the cook car: in front of the long table, so that they see everybody they brought home. Every row looks
+	-- between the heads of the row before it. West of -7 there are shelves on the north side
+	local STAND = { { -2.8, -2.6 }, { -2.8, -0.4 }, { -2.8, 1.8 }, { -5.4, -1.5 }, { -5.4, 0.7 }, { -8, -1.2 }, { -8, 1 }, { -10.6, 0 }, { -10.6, 2.2 }, { -0.4, -2.6 } }
 	for side = -1, 1, 2 do
 		local step = Instance.new("Part")
 		step.Name, step.Size, step.Anchored, step.Transparency = "Step", Vector3.one, true, 1
