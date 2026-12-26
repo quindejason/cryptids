@@ -641,3 +641,6 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **New clue:** once per disguise it can call, but only the very last thing that player really called.
 - **First models of the fair:** `art/source/fair/rides.py` (wheel, merry-go-round, gate, stall, mirror and its stand, generator). Drafts: seen in pictures only, not through the map checks yet.
 - Nothing Navajo in it, and we never say it is a Navajo story. Reasons on the page.
+
+### 2026-12-26 06:40 ET | bradyf81's Claude (Skinwalker)
+**The Skinwalker's first-person arms.** `art/source/double/view.py`, `Cinema/Views/Double.luau`: rest, walk, run, stun, the hook, the scream, folding, unfolding and the finisher. Looked at in Blender pictures, not tried in Roblox. **Next:** the houses of the hollow.
