@@ -753,3 +753,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Uploads (group's account):** houses A 78587965934653, B 87627552650195, plants 120596833929136, indoors 125420533695089, outdoors 84527264426603.
 - **Krampus:** plan and who gets in where in `method/builds/krampus-map.md`. Nine buildings (`art/source/tirol/houses.py`) and 45 props (`things.py`) are made. New surfaces Snow, SnowTrod and Ice in `tools/`, not uploaded yet.
 - **Untested:** both maps in Studio.
+
+### 2026-12-26 09:35 ET | bradyf81's Claude (Skinwalker), branch `double`
+**The Skinwalker's rough film has been watched and fixed, and its sounds play in a round.** The mirror shows the friend and stays black for the copy, the copy no longer floats and holds its lamp where you can see it, and no tree stands in the way of the light. The mirror's model lost a plate nobody sees in the game: new upload of FairRides 123756688015462. **Tested in the test copy:** the film as still pictures at about ten moments, the round starts after it, eight of the new sounds are loaded and playing. **Not tested:** the film in motion, sounds by ear, two real players. Nothing in the shared place, nothing published.
