@@ -316,12 +316,15 @@ function Film.finish()
 	for _, a in old.cast do
 		Bodies.extra[a.model] = nil
 	end
+	for thing, b in old.back do -- whole things first: what belongs to them moves along, and gets its own place after that
+		if b.Pivot and thing.Parent then
+			thing:PivotTo(b.Pivot)
+		end
+	end
 	for thing, b in old.back do
 		if thing.Parent then
 			for key, value in b do
-				if key == "Pivot" then
-					thing:PivotTo(value)
-				else
+				if key ~= "Pivot" then
 					thing[key] = value
 				end
 			end
