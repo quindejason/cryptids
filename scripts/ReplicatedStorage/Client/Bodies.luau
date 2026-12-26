@@ -57,6 +57,10 @@ function Bodies.stop(char)
 	end
 end
 
+function Bodies.free(char) -- it is doing nothing special
+	return monsters[char] and monsters[char].act == nil
+end
+
 -- What its head follows. The one you play looks where you look, so it gives nobody away.
 -- Actors in a film look where they are told to.
 local function interest(char)
@@ -205,7 +209,22 @@ local function carry(char)
 	if char:GetAttribute("LightOn") then
 		over.RightShoulder, over.RightElbow = deg(38 + math.deg(char:GetAttribute("Pitch") or 0) * 0.5, 0, 6), deg(44 + math.deg(char:GetAttribute("Pitch") or 0) * 0.4)
 	end
-	if char:GetAttribute("Crouch") then -- the server lowers the hips (Actors.crouch)
+	local vault = char:GetAttribute("VaultFor")
+	if vault then -- a hand on the sill and the legs drawn up; when there is no hurry, one leg after the other (Client/Vault)
+		local k = math.clamp((workspace:GetServerTimeNow() - (char:GetAttribute("VaultAt") or 0)) / vault, 0, 1)
+		local slow = vault > 0.7
+		local function up(from, to)
+			return math.sin(math.pi * math.clamp((k - from) / (to - from), 0, 1))
+		end
+		local r, l, arm = up(0, slow and 0.75 or 0.95), up(slow and 0.25 or 0.05, 1), up(0, 0.9)
+		over.RightHip, over.RightKnee, over.RightAnkle = deg(112 * r, 0, 10 * r), deg(-112 * r), deg(-20 * r)
+		over.LeftHip, over.LeftKnee, over.LeftAnkle = deg(98 * l, 0, 16 * l), deg(-118 * l), deg(-20 * l)
+		over.LeftShoulder, over.LeftElbow = deg(38 * arm, 0, -26 * arm), deg(12 * arm)
+		if slow then
+			over.RightShoulder, over.RightElbow = deg(42 * arm, 0, 18 * arm), deg(16 * arm)
+		end
+		over.Waist, over.Neck = deg(-30 * arm, 0, -8 * arm), deg(22 * arm)
+	elseif char:GetAttribute("Crouch") then -- the server lowers the hips (Actors.crouch)
 		over.RightHip, over.LeftHip = deg(88, 0, 5), deg(62, 0, -5)
 		over.RightKnee, over.LeftKnee = deg(-128), deg(-134)
 		over.RightAnkle, over.LeftAnkle = deg(38), deg(66)

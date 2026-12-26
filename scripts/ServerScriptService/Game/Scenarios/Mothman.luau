@@ -39,7 +39,7 @@ return function(kit)
 	})
 
 	kit:objective(2, "Broadcast the warning from the radio station", 100)
-	kit:jobs({ props.Microphone }, { action = "Broadcast", object = "Microphone", seconds = 22, sound = "RadioVoices" })
+	kit:jobs({ props.Microphone }, { action = "Broadcast", object = "Microphone", seconds = 22, sound = "RadioStatic" })
 	kit:announce("The town heard you. Now close the bridge.")
 
 	-- Both barriers have to come down together, so split up.

@@ -6,7 +6,7 @@ local PhysicsService = game:GetService("PhysicsService")
 local Ward = {}
 
 local function groups()
-	for _, name in { "Monster", "Ward" } do
+	for _, name in { "Monster", "Ward", "Vault" } do
 		if not PhysicsService:IsCollisionGroupRegistered(name) then
 			PhysicsService:RegisterCollisionGroup(name)
 		end
@@ -15,7 +15,12 @@ local function groups()
 		PhysicsService:CollisionGroupSetCollidable("Ward", g.name, g.name == "Monster")
 	end
 	PhysicsService:CollisionGroupSetCollidable("Monster", "CryptidSkin", false)
+	for _, g in PhysicsService:GetRegisteredCollisionGroups() do -- somebody on their way through a window (Client/Vault)
+		PhysicsService:CollisionGroupSetCollidable("Vault", g.name, false)
+	end
 end
+
+groups()
 
 function Ward.join(char)
 	groups()

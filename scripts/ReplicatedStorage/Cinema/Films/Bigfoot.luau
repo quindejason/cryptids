@@ -7,7 +7,7 @@
           Its lights go away down the road, the crickets sing again, and then they go quiet
      He is seen once, far away, leaning out from behind a tree. Everything else is what he does.
      Config.Cryptids.Bigfoot.Film = the four "long" together.
-     Sounds: TreeKnocks, RoofRock, BarrelIn (art/source/bigfoot/sounds.py), TruckRun (truck_sounds.py), and from the library Pour, Lever, Insects, Twig.
+     Sounds: TreeKnocks, RoofRock, BarrelIn (art/source/bigfoot/sounds.py), TruckRun (truck_sounds.py), and from the library Pour, Lever, ForestNight, Twig.
      Props of the map: Drum1, Bunkhouse1 (its south door and its lamps), and the crew truck with its parts. Client/Truck leaves the truck alone while a film runs. ]]
 local Cinema = script.Parent.Parent
 local People = require(Cinema.People)
@@ -350,7 +350,7 @@ return function(f, Film)
 			mist = { V3(-126, 3, 44), V3(50, 6, 40), 24 },
 			act = find,
 			bed = 0.7,
-			loops = { Insects = 0.24 },
+			loops = { ForestNight = 0.24 },
 			cues = {
 				{ 0.9, "ToldPlacesBigfoot", 1 }, { 5.2, "ToldBigfootAugust", 1 }, { 10.9, "ToldBigfootBarefoot", 1 }, { 9.4, "Twig", 0.25 },
 			},
@@ -403,7 +403,7 @@ return function(f, Film)
 			mist = { V3(80, 3, 96), V3(60, 7, 40), 18 },
 			act = mend,
 			bed = 0.7,
-			loops = { Insects = 0.24 },
+			loops = { ForestNight = 0.24 },
 			cues = { { 0.7, "ToldBigfootTruck", 1 }, { 5.3, "ToldBigfootParts", 1 }, { IN, "Lever", 0.5 }, { 7.9, "Pour", 0.4 } },
 		},
 		{ -- 4. out, and who stays behind
@@ -435,7 +435,7 @@ return function(f, Film)
 				TruckRun = function(t)
 					return 0.5 * (0.25 + 0.75 * ramp(t, 0, PAST)) * (1 - 0.75 * ramp(t, PAST + 0.4, 9.4)) * (1 - ramp(t, 9, STOP - 0.4))
 				end,
-				Insects = function(t)
+				ForestNight = function(t)
 					return (0.1 + 0.7 * ramp(t, 8.6, 11)) * (1 - ramp(t, STOP - 0.1, STOP + 0.15))
 				end,
 			},

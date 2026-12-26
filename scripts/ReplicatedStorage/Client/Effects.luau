@@ -76,12 +76,13 @@ function On.Ripple(position)
 end
 
 function On.Released()
-	Sounds.play("HorrorHit", 0.2)
-	Sounds.play("Boom", 0.24, 0.8)
+	Sounds.play("Boom", 0.16, 0.8) -- the roar is what counts
 	local monster = View.cryptid()
 	if rootOf(monster) then
 		Bodies.play(monster, "Roar")
-		task.delay(0.5, Sounds.at, voice("Roar"), rootOf(monster), 0.7, 700, 0.9)
+		task.delay(0.5, function()
+			Sounds.at(voice("Roar"), rootOf(monster), 0.7, 700, 0.9)
+		end)
 	end
 	Eyes.shake = 0.7
 	Hud.announce(View.role() == "Cryptid" and "Hunt." or "It's awake")
@@ -89,14 +90,14 @@ end
 
 -- What each kill sounds like, on the frame it happens: { seconds, sound, volume, speed }.
 local Blows = {
-	Chupacabra = { { 0.29, "BodyFall", 0.9, 1.1 }, { 0.83, "Flesh", 1, 1.05 }, { 1.31, "Flesh", 0.8, 1.2 }, { 1.54, "Flesh", 0.8, 0.95 }, { 1.8, "Bones", 0.9, 1.1 } },
-	Mothman = { { 0.33, "Flap", 1.2, 0.6 }, { 0.8, "Flap", 0.9, 0.5 }, { 1.78, "Bones", 1.2, 0.95 }, { 1.84, "Flesh", 0.8, 0.8 } },
-	Bigfoot = { { 0.2, "BodyFall", 0.6, 1.3 }, { 2.1, "GroundSlam", 0.75, 1 }, { 2.11, "Bones", 1.2, 0.9 }, { 2.14, "BodyFall", 1.2, 0.72 } }, -- lifted up to his face, roared at, and slammed down
-	Yeti = { { 0.22, "BodyFall", 0.8, 1.05 }, { 1.04, "YetiSqueeze", 1, 1.1 }, { 1.5, "YetiSqueeze", 1.3, 0.9 }, { 1.52, "Bones", 1.1, 0.85 }, { 2.46, "BodyFall", 1, 0.8 } }, -- a bear's hug: he squeezes twice
-	ElSilbon = { { 0.28, "BodyFall", 0.5, 1.4 }, { 1.86, "Bones", 1.2, 0.85 } }, -- and one more bone in the sack
+	Chupacabra = { { 0.29, "BodyFall", 0.9, 1.1 }, { 0.83, "Flesh", 1, 1.05 }, { 1.31, "Flesh", 0.8, 1.2 }, { 1.54, "Flesh", 0.8, 0.95 }, { 1.8, "BoneSnap", 0.9, 1.1 } },
+	Mothman = { { 0.33, "Flap", 1.2, 0.6 }, { 0.8, "Flap", 0.9, 0.5 }, { 1.78, "BoneSnap", 1.2, 0.95 }, { 1.84, "Flesh", 0.8, 0.8 } },
+	Bigfoot = { { 0.2, "BodyFall", 0.6, 1.3 }, { 2.1, "GroundSlam", 0.75, 1 }, { 2.11, "BoneSnap", 1.2, 0.9 }, { 2.14, "BodyFall", 1.2, 0.72 } }, -- lifted up to his face, roared at, and slammed down
+	Yeti = { { 0.22, "BodyFall", 0.8, 1.05 }, { 1.04, "YetiSqueeze", 1, 1.1 }, { 1.5, "YetiSqueeze", 1.3, 0.9 }, { 1.52, "BoneSnap", 1.1, 0.85 }, { 2.46, "BodyFall", 1, 0.8 } }, -- a bear's hug: he squeezes twice
+	ElSilbon = { { 0.28, "BodyFall", 0.5, 1.4 }, { 1.86, "BoneSnap", 1.2, 0.85 } }, -- and one more bone in the sack
 	Wendigo = { { 0.13, "BodyFall", 0.6, 1.35 }, { 0.42, "BodyFall", 0.9, 0.95 }, { 0.72, "IceSlam", 1, 1 }, { 0.78, "IceOver", 1, 1.25 }, { 1.2, "WendigoScream", 0.9, 1 } },
-	LochNess = { { 0.12, "Snap", 1.1, 1 }, { 0.5, "BodyFall", 0.4, 1.5 }, { 0.78, "Bones", 0.7, 1.1 }, { 0.96, "Bones", 0.6, 1.25 }, { 1.62, "Flap", 0.6, 1.2 }, { 1.98, "Gulp", 1.3, 1 } }, -- shaken, thrown up, and swallowed whole
-	Krampus = { { 0.06, "ChainHit", 1, 1 }, { 0.3, "BodyFall", 0.5, 1.3 }, { 1.48, "Flap", 0.9, 0.9 }, { 1.88, "LogDrop", 1.2, 0.95 }, { 1.9, "BodyFall", 1, 0.85 }, { 2.12, "Bell", 1, 1.5 } }, -- a swing over the shoulder, into the basket, and one bell
+	LochNess = { { 0.12, "Snap", 1.1, 1 }, { 0.5, "BodyFall", 0.4, 1.5 }, { 0.78, "BoneSnap", 0.7, 1.1 }, { 0.96, "BoneSnap", 0.6, 1.25 }, { 1.62, "Swing", 0.6, 1.2 }, { 1.98, "Gulp", 1.3, 1 } }, -- shaken, thrown up, and swallowed whole
+	Krampus = { { 0.06, "ChainHit", 1, 1 }, { 0.3, "BodyFall", 0.5, 1.3 }, { 1.48, "Swing", 0.9, 0.9 }, { 1.88, "LogDrop", 1.2, 0.95 }, { 1.9, "BodyFall", 1, 0.85 }, { 2.12, "Bell", 1, 1.5 } }, -- a swing over the shoulder, into the basket, and one bell
 }
 
 -- The Wendigo drives its antlers into the ground around somebody: snow flies up, and they freeze where they lie.
@@ -147,6 +148,15 @@ local function slamDown(monster, victim)
 	Debris:AddItem(puff, 3)
 end
 
+-- In the voice they call out with (Shared/Voices).
+local function scream(who, volume, range)
+	if rootOf(who) then
+		local player = game:GetService("Players"):GetPlayerFromCharacter(who)
+		local own = who:GetAttribute("Voice") or player and player:GetAttribute("Voice") or "Man"
+		Sounds.at(string.find(own, "Woman") and "ScreamWoman" or "ScreamMan", rootOf(who), volume, range)
+	end
+end
+
 -- The first of two hits.
 function On.Hurt(monster, victim)
 	if rootOf(monster) then
@@ -156,11 +166,11 @@ function On.Hurt(monster, victim)
 		end
 	end
 	if rootOf(victim) then
-		Sounds.hit("BodyFall", 0.8, { at = rootOf(victim), range = 90, speed = 1.3 })
-		Sounds.at("Scream", rootOf(victim), 0.6, 140)
+		Sounds.hit("BodyHit", 0.8, { at = rootOf(victim), range = 90 })
+		task.delay(0.12, scream, victim, 0.6, 140)
 	end
 	if mine(victim) then
-		Sounds.play("Shock", 0.4)
+		Sounds.play("Shock", 0.25)
 		Eyes.shake = 1.3
 		Lens.hitAt = os.clock()
 		Hud.announce("You're hurt. The next hit is your last.")
@@ -168,6 +178,12 @@ function On.Hurt(monster, victim)
 		Hud.hit()
 		Sounds.play("Flesh", 0.35, 0.9)
 		Hud.hint("Hurt. Catch them once more")
+	end
+end
+
+function On.Vault(char, kind)
+	if not mine(char) and rootOf(char) then
+		require(script.Parent.Vault).sound(rootOf(char), kind)
 	end
 end
 
@@ -207,11 +223,11 @@ function On.KillStart(monster, victim)
 		end
 	end
 	if rootOf(victim) then
-		Sounds.at("Scream", rootOf(victim), 1, 260)
+		scream(victim, 1, 260)
 	end
 	if mine(victim) then
 		Hud.quiet()
-		Sounds.play("Shock", 0.55)
+		Sounds.play("Shock", 0.4)
 		Eyes.shake = 1.2
 	end
 	if not mine(monster) and not mine(victim) and victim then
@@ -263,7 +279,7 @@ function On.Swing(monster, low, own)
 		local S = Swings.path(monster:GetAttribute("CryptidId"), low)
 		Bodies.play(monster, S and S.act or "Swing", S and S.speed)
 		Sounds.at(voice("Attack"), rootOf(monster), 0.9, 90)
-		Sounds.hit("Flap", 0.9, { at = rootOf(monster), range = 60, speed = 1.35, lead = 0.26 }) -- the swing itself
+		Sounds.hit("Swing", 0.8, { at = rootOf(monster), range = 60, lead = 0.26 }) -- the swing itself
 	end
 end
 
@@ -335,6 +351,16 @@ function On.ChainEnd(monster, victim, at, wall)
 	end
 end
 
+function On.Heave(victim, good)
+	Chain.heave(victim, good)
+end
+function On.ChainOver(monster, victim, how) -- "snap", "let" (he let go, or a flare), "hit"
+	Chain.loose(monster, victim, how)
+	if how == "snap" and mine(monster) then
+		Hud.hint("The chain snapped")
+	end
+end
+
 -- He took it back (Game/Combat): nothing of the wind-up may stay, on nobody's screen.
 local cast = {} -- monster -> the sound of its wind-up
 function On.Cancel(monster)
@@ -343,7 +369,7 @@ function On.Cancel(monster)
 	Bodies.stop(monster)
 	Chain.stop(monster)
 	if mine(monster) then
-		Sounds.play("Flap", 0.25, 1.4)
+		Sounds.play("Swing", 0.25, 1.1)
 	end
 end
 

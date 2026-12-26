@@ -372,7 +372,7 @@ return function(kit)
 
 	for _, p in lost do
 		if p.kind == "Buried" then
-			p.task = kit:station(p.place, { action = "Dig them out", object = "Somebody under the snow", seconds = DIG, sound = "StepSnow", range = 9 })
+			p.task = kit:station(p.place, { action = "Dig them out", object = "Somebody under the snow", seconds = DIG, sound = "Dig", range = 9 })
 		else
 			local cf = p.place.CFrame - Vector3.new(0, 2.5, 0)
 			body(p, p.name, cf)

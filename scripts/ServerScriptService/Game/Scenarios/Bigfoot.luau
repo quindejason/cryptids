@@ -231,7 +231,7 @@ return function(kit)
 
 	---------------------------------------------------------------- 2. start it
 	truck:SetAttribute("Shut", true)
-	kit:sound("Slam", truck.HoodSpot, 0.8, 130)
+	kit:sound("HoodSlam", truck.HoodSpot, 0.8, 130)
 	kit:announce("That's all of it. Start the engine")
 	kit:objective(2, "Start the truck. He will hear it", 100)
 	kit:noise(spots.Start, false)

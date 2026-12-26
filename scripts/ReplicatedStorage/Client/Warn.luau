@@ -38,7 +38,7 @@ local buzz = View.make("HapticEffect", { Type = Enum.HapticEffectType.UINotifica
 
 -- He CAN see you while you stand still, if you are in front of him: it only keeps you from being marked (Brady, 25 Dec 2026).
 -- So no sign may say "safe" or "he can't see you".
--- icon, slash (a line through it: don't), color, edge (how strong the picture's edge is), sound
+-- icon, slash (a line through it: don't), color, edge (how strong the picture's edge is), sound, high (at the top from the start: what he does right now has to be seen)
 local Signs = {
 	Freeze = { icon = "Run", slash = true, color = View.Ember, edge = 0.42, head = "DON'T MOVE", line = "Stay still and you won't be marked", sound = { "LowHit", 0.22 } },
 	Still = { icon = "Run", slash = true, color = Calm, edge = 0.12, head = "DON'T MOVE", line = "Stay still and you won't be marked" },
@@ -48,10 +48,10 @@ local Signs = {
 	Stopped = { icon = "Check", color = Calm, edge = 0.12, head = "NOT MARKED", line = "Something made him stop counting" },
 	Lost = { icon = "Check", color = Calm, edge = 0.12, head = "HE LOST YOU", line = "He can't see you through walls any more" },
 	Away = { icon = "Check", color = Calm, edge = 0.12, head = "YOU GOT AWAY", line = "It lost sight of you. Catch your breath and stay out of view" },
-	Aimed = { icon = "Run", color = Marked, edge = 0.45, head = "CHAIN", line = "He throws it at you. Get behind something", sound = { "Spotted", 0.4 } },
+	Aimed = { icon = "Run", high = true, color = Marked, edge = 0.2, head = "CHAIN", line = "He throws it at you. Get behind something", sound = { "Spotted", 0.4 } },
 	Broken = { icon = "Check", color = Calm, edge = 0.1, head = "OUT OF ITS WAY", line = "He can't aim at you any more" },
 	Missed = { icon = "Check", color = Calm, edge = 0.1, head = "MISSED", line = "He has to pull the chain in. Go" },
-	Chained = { icon = "Run", color = Marked, edge = 0.5, head = "CAUGHT", line = "He pulls you in. Run as soon as it lets go", sound = { "LowHit", 0.3 } },
+	Chained = { icon = "Run", high = true, color = Marked, edge = 0.14, head = "CHAINED", line = "He pulls you in. Get something between you and him", sound = { "LowHit", 0.3 } },
 	Slowed = { icon = "Run", color = View.Ember, edge = 0.25, head = "SLOWED", line = "The ground shook. You can't run for a moment" },
 	Whiteout = { icon = "Eye", slash = true, color = View.Bone, edge = 0, head = "WHITEOUT", line = "You can't see him. He can still see your footprints" },
 }
@@ -155,7 +155,10 @@ function Warn.step(dt)
 	end
 	-- Once it has been read it makes itself small and goes up, so that you can see who is coming.
 	local screen = workspace.CurrentCamera.ViewportSize
-	local read = name and name ~= "Freeze" and name ~= "Aimed" and os.clock() - since > 1.3
+	local read = name and name ~= "Freeze" and (s and s.high or os.clock() - since > 1.3)
+	if s and s.high then
+		small = 0.85
+	end
 	small = View.ease(small, name and (read and 1 or 0) or small, 7, dt)
 	whole.Scale = View.touch() and 1.25 - 0.2 * small or 1 - 0.3 * small -- a phone is small enough already
 	sign.Position = UDim2.fromScale(0.5, 0.33 - (screen.X / screen.Y > 1.55 and 0.18 or 0) * small) -- on a square screen the job is in the way up there

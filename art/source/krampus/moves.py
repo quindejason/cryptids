@@ -74,6 +74,11 @@ SPEC = {
             (1.6, {"Hips": (8, 16, 0), "Waist": (10, 30, 4), "Head": (-4, -14, 0), "Shift": (0, -.08, .08), "Knees": (.5, 0, 0), "LeftShoulder": (30, 0, 26), "LeftElbow": (108, 0, 0), "LeftHand": (1, 0, 0), "RightShoulder": (20, 0, 26), "RightElbow": (46, 0, 0), "Jaw": (.7, 0, 0)}),
             (2.1, {}),
         ]},
+        # somebody is on the chain: he leans back and hauls them in, pull after pull (Client/Chain stops it when it is over)
+        "Reel": {"long": 14.0, "blendIn": .16, "blendOut": .30, "keys": [(0, {})] + [k for i in range(14) for k in (
+            (.30 + .95 * i, {"Hips": (-9, -8, 0), "Waist": (-14, -14, -2), "Head": (-4, 8, 0), "Shift": (0, -.06, -.03), "Knees": (.4, 0, 0), "LeftShoulder": (88, 0, 4), "LeftElbow": (10, 0, 0), "LeftHand": (1, 0, 0), "RightShoulder": (4, 0, 28), "RightElbow": (46, 0, 0), "Jaw": (.45, 0, 0)}),
+            (.72 + .95 * i, {"Hips": (9, 14, 0), "Waist": (11, 26, 4), "Head": (-4, -13, 0), "Shift": (0, -.09, .08), "Knees": (.5, 0, 0), "LeftShoulder": (38, 0, 24), "LeftElbow": (98, 0, 0), "LeftHand": (1, 0, 0), "RightShoulder": (20, 0, 26), "RightElbow": (46, 0, 0), "Jaw": (.8, 0, 0)}),
+        )] + [(14.0, {})]},
         # runs a claw down a list that only he can see, finds the line, taps it, and looks up
         "Name": {"long": 2.6, "blendIn": .2, "blendOut": .45, "keys": [
             (0, {}),

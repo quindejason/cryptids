@@ -16,9 +16,9 @@ local rng = Random.new()
 local Beds = {
 	Lobby = { LobbyDrone = 0.3, LobbyPiano = 0.34, Wind = 0.12 },
 	Chupacabra = { Cicadas = 0.36, Farmland = 0.45, Wind = 0.34, Drone = 0.2 },
-	Mothman = { Insects = 0.42, Wind = 0.4, Drone = 0.26 },
-	Bigfoot = { Insects = 0.46, Wind = 0.5, Drone = 0.2 },
-	Yeti = { Wind = 0.55, Rumble = 0.3 },
+	Mothman = { TownNight = 0.42, Wind = 0.4, Drone = 0.26 },
+	Bigfoot = { ForestNight = 0.46, Wind = 0.5, Drone = 0.2 },
+	Yeti = { Wind = 0.55, Blizzard = 0, Rumble = 0.3 },
 	ElSilbon = { WetNight = 0.18, Wind = 0.18, Drone = 0.18 }, -- the rain was three times as loud as the weather anywhere else (Brady: "a bit too loud"). Measured: every bed is now 25 to 65
 	Wendigo = { StillCold = 0.3, Wind = 0.6, Drone = 0.2 }, -- the wind rises and falls with the storm
 	Krampus = { StillCold = 0.4, Wind = 0.1, Drone = 0.16 },
@@ -28,22 +28,22 @@ local Music = { Drone = true, Rumble = true, LobbyDrone = true, LobbyPiano = tru
 
 -- name, seconds between (from, to), studs away (from, to), volume, how many in a row
 local Far = {
-	Lobby = { { "HouseCreak", 8, 20, 14, 34, 0.3 }, { "EerieWind", 18, 40, 20, 40, 0.35 }, { "Whisper", 45, 100, 10, 22, 0.14 }, { "MetalRumble", 60, 120, 30, 40, 0.12 } },
-	Chupacabra = { { "Coyote", 20, 48, 90, 160, 1 }, { "Owl", 24, 60, 50, 110, 0.55 }, { "HouseCreak", 18, 40, 22, 50, 0.45 }, { "EerieWind", 22, 50, 30, 70, 0.7 }, { "MetalRumble", 70, 140, 90, 150, 0.5 } },
-	Mothman = { { "Owl", 24, 60, 50, 110, 0.55 }, { "Raven", 30, 70, 40, 90, 0.6 }, { "MetalGroan", 24, 55, 80, 150, 0.8 }, { "HouseCreak", 18, 42, 22, 50, 0.45 }, { "MetalRumble", 60, 130, 90, 150, 0.6 } },
-	Bigfoot = { { "Owl", 20, 50, 50, 120, 0.6 }, { "Wolf", 35, 80, 120, 180, 0.9 }, { "TreeKnocks", 40, 90, 90, 150, 1.3 }, { "BigfootHowl", 110, 220, 150, 190, 0.8 }, { "Twig", 16, 40, 28, 60, 0.6 }, { "Rustle", 18, 44, 26, 55, 0.6 } },
-	Yeti = { { "EerieWind", 9, 22, 24, 70, 1 }, { "IceCrack", 20, 46, 30, 90, 0.7 }, { "Avalanche", 60, 130, 150, 190, 0.7 }, { "YetiFar", 80, 170, 150, 190, 0.8 }, { "SlabCrack", 40, 100, 90, 160, 0.35 } },
-	ElSilbon = { { "Owl", 24, 60, 50, 110, 0.55 }, { "Rustle", 18, 44, 26, 55, 0.5 }, { "HouseCreak", 18, 42, 22, 50, 0.45 }, { "EerieWind", 26, 60, 30, 70, 0.6 } },
-	Wendigo = { { "EerieWind", 14, 34, 24, 60, 0.8 }, { "Wolf", 60, 130, 130, 190, 0.6 }, { "HouseCreak", 20, 46, 24, 50, 0.5 }, { "IceCrack", 26, 60, 40, 90, 0.5 } }, -- nobody but the wind is out in this
-	Krampus = { { "Owl", 34, 80, 60, 120, 0.45 }, { "HouseCreak", 16, 40, 22, 50, 0.5 }, { "BellsStep", 50, 120, 90, 150, 0.8, 3 }, { "IceCrack", 30, 70, 40, 100, 0.45 }, { "EerieWind", 30, 70, 40, 80, 0.45 } }, -- somebody else in costume, far off
-	LochNess = { { "Drip", 9, 24, 14, 34, 0.5 }, { "Owl", 40, 90, 60, 120, 0.4 }, { "HouseCreak", 20, 46, 24, 50, 0.4 }, { "MetalGroan", 50, 110, 80, 150, 0.4 }, { "Splash", 34, 80, 70, 140, 0.5 } }, -- the bridge, and a fish. Perhaps
+	Lobby = { { "HouseCreak", 16, 40, 14, 34, 0.3 }, { "EerieWind", 36, 80, 20, 40, 0.35 } },
+	Chupacabra = { { "Coyote", 20, 48, 90, 160, 1 }, { "Owl", 48, 120, 50, 110, 0.55 }, { "HouseCreak", 36, 80, 22, 50, 0.45 }, { "EerieWind", 44, 100, 30, 70, 0.7 } },
+	Mothman = { { "Owl", 48, 120, 50, 110, 0.55 }, { "Raven", 30, 70, 40, 90, 0.6 }, { "MetalGroan", 48, 110, 80, 150, 0.8 }, { "HouseCreak", 36, 84, 22, 50, 0.45 } },
+	Bigfoot = { { "Owl", 40, 100, 50, 120, 0.6 }, { "Wolf", 35, 80, 120, 180, 0.9 }, { "TreeKnocks", 40, 90, 90, 150, 1.3 }, { "BigfootHowl", 110, 220, 150, 190, 0.8 }, { "Twig", 32, 80, 28, 60, 0.6 }, { "Rustle", 36, 88, 26, 55, 0.6 } },
+	Yeti = { { "EerieWind", 18, 44, 24, 70, 1 }, { "IceCrack", 40, 92, 30, 90, 0.7 }, { "Avalanche", 60, 130, 150, 190, 0.7 }, { "YetiFar", 80, 170, 150, 190, 0.8 }, { "SlabCrack", 40, 100, 90, 160, 0.35 } },
+	ElSilbon = { { "Owl", 48, 120, 50, 110, 0.55 }, { "Rustle", 36, 88, 26, 55, 0.5 }, { "HouseCreak", 36, 84, 22, 50, 0.45 }, { "EerieWind", 52, 120, 30, 70, 0.6 } },
+	Wendigo = { { "EerieWind", 28, 68, 24, 60, 0.8 }, { "Wolf", 60, 130, 130, 190, 0.6 }, { "HouseCreak", 40, 92, 24, 50, 0.5 }, { "IceCrack", 52, 120, 40, 90, 0.5 } }, -- nobody but the wind is out in this
+	Krampus = { { "Owl", 68, 160, 60, 120, 0.45 }, { "HouseCreak", 32, 80, 22, 50, 0.5 }, { "BellsStep", 50, 120, 90, 150, 0.8, 3 }, { "IceCrack", 60, 140, 40, 100, 0.45 }, { "EerieWind", 60, 140, 40, 80, 0.45 } }, -- somebody else in costume, far off
+	LochNess = { { "Drip", 9, 24, 14, 34, 0.5 }, { "Owl", 80, 180, 60, 120, 0.4 }, { "HouseCreak", 40, 92, 24, 50, 0.4 }, { "MetalGroan", 100, 220, 80, 150, 0.4 }, { "Splash", 34, 80, 70, 140, 0.5 } }, -- the bridge, and a fish. Perhaps
 }
 -- Close behind you, when it is really nowhere near. Or is it?
 local Behind = {
-	Chupacabra = { "Rustle", "Twig", "Whisper" }, Mothman = { "Rustle", "Flap", "Whisper" },
-	Bigfoot = { "Twig", "Rustle", "Knock" }, Yeti = { "StepSnow", "IceCrack", "Whisper" },
-	ElSilbon = { "Rustle", "Whisper" }, Wendigo = { "Twig", "StepSnow", "StepSnow", "IceCrack" }, -- never its call: that always tells the truth about where it is
-	Krampus = { "StepSnow", "HouseCreak", "Whisper", "StepSnow" }, -- never his bells
+	Chupacabra = { "Rustle", "Twig" }, Mothman = { "Rustle", "Flap" },
+	Bigfoot = { "Twig", "Rustle", "Knock" }, Yeti = { "StepSnow", "IceCrack" },
+	ElSilbon = { "Rustle" }, Wendigo = { "Twig", "StepSnow", "StepSnow", "IceCrack" }, -- never its call: that always tells the truth about where it is
+	Krampus = { "StepSnow", "HouseCreak", "StepSnow" }, -- never his bells
 	LochNess = { "Drip", "Rustle", "Drip", "HouseCreak" }, -- never its breath
 }
 
@@ -121,9 +121,9 @@ local function tension(eye)
 		if d < 46 and seesFrom(eye, other.PrimaryPart.Position) then
 			local toward = (other.PrimaryPart.Position - eye).Unit:Dot(workspace.CurrentCamera.CFrame.LookVector)
 			-- A sting the moment you first lay eyes on it.
-			if survivor and View.playing() and toward > 0.6 and now - math.max(seenAt, spottedAt) > 18 then
+			if survivor and View.playing() and toward > 0.6 and now - math.max(seenAt, spottedAt) > 45 then
 				spottedAt = now
-				Sounds.play("Spotted", 0.5)
+				Sounds.play("Spotted", 0.35)
 				Eyes.shake = math.max(Eyes.shake, 0.45)
 			end
 			if d < 32 or toward > 0.4 then
@@ -168,7 +168,7 @@ local function tension(eye)
 	end
 	if survivor and View.playing() then
 		if now > behindAt then
-			behindAt = now + rng:NextNumber(32, 75)
+			behindAt = now + rng:NextNumber(80, 180)
 			if d > 75 then
 				local cf = workspace.CurrentCamera.CFrame
 				local set = Behind[State:GetAttribute("Cryptid")]
@@ -231,8 +231,8 @@ local crackleAt = {}
 local function fire(key, at, volume, range)
 	Sounds.loop(key, volume, { name = "FireLoop", at = at, range = range, rate = 2.5, speed = 0.8 })
 	if os.clock() > (crackleAt[key] or 0) then
-		crackleAt[key] = os.clock() + rng:NextNumber(0.05, 0.55)
-		Sounds.at("Crackle", at, volume * rng:NextNumber(0.25, 1.1), range, rng:NextNumber(1.3, 2.6))
+		crackleAt[key] = os.clock() + rng:NextNumber(0.6, 2.5)
+		Sounds.at("Crackle", at, volume * rng:NextNumber(0.25, 1.1), range, rng:NextNumber(0.9, 1.15))
 	end
 end
 local function find(new)
@@ -348,7 +348,7 @@ local function room()
 	end
 	if clock and os.clock() > tickAt then
 		tickAt, tock = os.clock() + 1, not tock
-		Sounds.at("Switch", clock:GetPivot().Position + Vector3.new(0, 7, 0), 0.22, 60, tock and 0.62 or 0.7)
+		Sounds.at("ClockTick", clock:GetPivot().Position + Vector3.new(0, 7, 0), 0.12, 30, tock and 0.94 or 1)
 	end
 end
 
@@ -373,15 +373,15 @@ function Score.step(dt)
 	local gust = where == "Wendigo" and Storm.gust() or 0
 	local storm = where == "Yeti" and State:GetAttribute("WhiteoutUntil") > workspace:GetServerTimeNow()
 	for name, volume in Beds[where] do
-		if storm and name == "Wind" then
-			volume *= 2.6
+		if where == "Yeti" and name == "Blizzard" then
+			volume = storm and 0.85 or 0
 		elseif where == "Wendigo" and name == "Wind" then
 			volume *= 0.35 + 0.85 * gust
 		end
-		if name == "Insects" then
+		if name == "ForestNight" then
 			volume *= 1 - hushed
 		end
-		Sounds.loop(name, volume * (phase == "Pick" and 0.25 or 1), { story = Music[name], rate = phase == "Pick" and 5 or 0.9, speed = name == "Wind" and (storm and 1.25 or where == "Wendigo" and 0.9 + 0.3 * gust) or 1 })
+		Sounds.loop(name, volume * (phase == "Pick" and 0.25 or 1), { story = Music[name], rate = phase == "Pick" and 5 or 0.9, speed = name == "Wind" and (where == "Wendigo" and 0.9 + 0.3 * gust or 1) or 1 })
 	end
 	far(where, eye)
 	if inMap then

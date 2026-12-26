@@ -163,7 +163,7 @@ Combat.kill = startKill -- Dev
 local function hurt(c, s)
 	local H, now = Config.Hurt, os.clock()
 	chaseEnds(s, "hit", now)
-	s.hurt = true
+	s.hurt, s.hurtAt = true, now
 	s.char:SetAttribute("Hurt", true)
 	s.stamina = math.max(s.stamina, H.Stamina)
 	s.slowUntil = 0
@@ -562,6 +562,104 @@ end
      thrown at"). Until it leaves his hand a wall between them breaks the lock. After that it flies on its own, turns after them only so
      fast, and hits whoever it touches, or the first wall. The flight is Shared/Chain, and what is seen of it Client/Chain.
      Before this it hit at once, but only somebody who after 0.6 seconds still was within 22 studs and 16 degrees: almost never. ]]
+-- Somebody is on Krampus's chain. He walks slowly and reels them in, and hits them as always once they are near enough. They can
+-- walk sideways and heave (Client/Beat, Combat.heave). Whatever stands between the two wears the chain down fast. When its strength
+-- is gone it snaps, and he staggers. The pull is a LinearVelocity along the line only, so across it their own legs still count.
+local function link(c, s, A)
+	local L = A.Link
+	local o = begins(c) -- the same key lets go
+	o.short = false
+	local knot, pull = Instance.new("Attachment"), Instance.new("LinearVelocity")
+	knot.Name, pull.Name = "ChainKnot", "ChainPull"
+	pull.VelocityConstraintMode, pull.RelativeTo = Enum.VelocityConstraintMode.Line, Enum.ActuatorRelativeTo.World
+	pull.LineVelocity, pull.MaxForce, pull.Attachment0 = 0, 60000, knot
+	knot.Parent, pull.Parent = s.root, s.root
+	local t0 = os.clock()
+	local left, last, how = 1, t0, nil
+	s.chained, s.pace, s.hurtAt = { good = 0, nextAt = t0 + L.Hold }, 0, nil
+	c.pace, c.linked = L.Pace, true
+	local botAt = t0 + L.Hold + 0.5
+	while not how do
+		task.wait()
+		local now = os.clock()
+		local dt = math.min(now - last, 0.1)
+		last = now
+		local way = c.root.Position - s.root.Position
+		local flat = Vector3.new(way.X, 0, way.Z)
+		if o.stopped or not (Combat.live and c.alive and c.char.Parent and s.char.Parent) or now < c.stunnedUntil then
+			how = "let"
+		elseif not s.alive or s.beingKilled or s.hurtAt or s.aboard then
+			how = "hit"
+		elseif flat.Magnitude > 0.5 then
+			local dir = flat.Unit
+			local snagged = cast(s.root.Position, way) ~= nil
+			local reel = 0
+			if now - t0 >= L.Hold then
+				s.pace = L.Side
+				left -= dt * (L.Tension + (snagged and L.Snag or 0))
+				if not s.player and now >= botAt then
+					botAt = now + 0.95
+					Combat.heave(s, math.random() < 0.55)
+				end
+				reel = flat.Magnitude <= L.Near and 0 or L.Reel * (snagged and L.Slack or 1)
+				if flat.Magnitude > L.Near then -- he walks backwards: that pulls too
+					reel += math.max(0, c.root.AssemblyLinearVelocity:Dot(dir)) * 0.6
+				end
+			end
+			left -= s.chained.good * L.Heave
+			s.chained.good = 0
+			pull.LineDirection, pull.LineVelocity = dir, reel
+			local shown = math.ceil(math.max(0, left) * 50) / 50
+			if s.char:GetAttribute("ChainLeft") ~= shown then
+				s.char:SetAttribute("ChainLeft", shown)
+			end
+			if s.char:GetAttribute("ChainSnag") ~= snagged then
+				s.char:SetAttribute("ChainSnag", snagged)
+			end
+			if left <= 0 then
+				how = "snap"
+			end
+		end
+	end
+	local now = os.clock()
+	pull:Destroy()
+	knot:Destroy()
+	s.chained, s.pace, c.pace, c.linked = nil, nil, nil, nil
+	s.char:SetAttribute("ChainLeft", nil)
+	s.char:SetAttribute("ChainSnag", nil)
+	lands(c, o)
+	c.abilityAt = math.max(c.abilityAt, now + L.Rest)
+	setReady(c, "AbilityReadyAt", c.abilityAt)
+	if how == "snap" then
+		c.stunnedUntil = math.max(c.stunnedUntil, now + L.Stun)
+		c.immuneUntil = math.max(c.immuneUntil, c.stunnedUntil + 1)
+		s.mods.snap = { add = 4, untilTime = now + 2 }
+	end
+	Effect:FireAllClients("ChainOver", c.char, s.char, how)
+end
+-- They pulled at the right moment, or not (their own screen judges that: Client/Beat). A bad one costs a moment.
+-- A friend who stands beside somebody on the chain pulls too, and that counts as much as their own.
+function Combat.heave(s, good)
+	local now, on, nearest = os.clock(), s, Config.Cryptids.Krampus.Ability.Link.Help + 2
+	if not s.chained then
+		on = nil
+		for _, o in Actors.survivors() do
+			local far = o ~= s and o.chained and (o.root.Position - s.root.Position).Magnitude
+			if far and far < nearest then
+				on, nearest = o, far
+			end
+		end
+	end
+	if not on or s.beingKilled or now < (s.heaveAt or 0) or now < on.chained.nextAt then
+		return
+	end
+	s.heaveAt = now + (good and 0.45 or 0.7)
+	if good then
+		on.chained.good += 1
+	end
+	Effect:FireAllClients("Heave", on.char, good == true)
+end
+
 function Abilities.Krampus(c, value)
 	local A = Config.Cryptids.Krampus.Ability
 	local target
@@ -652,30 +750,11 @@ function Abilities.Krampus(c, value)
 		end
 		Effect:FireAllClients("ChainEnd", c.char, hit and hit.char or nil, at, wall)
 		if hit then
-			says(hit, "Caught", 1.5)
-			local here, there = c.root.Position, hit.root.Position
-			local way = Vector3.new(here.X - there.X, 0, here.Z - there.Z)
-			local pull = math.clamp(way.Magnitude - 7.5, 0, A.Drag)
-			local dirIn = way.Magnitude > 0.1 and way.Unit or Vector3.zAxis
-			local stop = cast(there, dirIn * (pull + 1.5))
-			if stop then
-				pull = math.max(0, math.min(pull, stop.Distance - 1.5))
-			end
-			local spot = there + dirIn * pull
-			local floor = cast(Vector3.new(spot.X, math.max(here.Y, there.Y) + 2, spot.Z), Vector3.new(0, -24, 0))
-			spot = Vector3.new(spot.X, floor and floor.Position.Y + hit.hum.HipHeight + hit.root.Size.Y / 2 or there.Y, spot.Z)
-			hit.root.Anchored = true
-			task.wait(0.16) -- it pulls tight
-			local long = 0.24 + pull / 60
-			if not hit.beingKilled then
-				TweenService:Create(hit.root, TweenInfo.new(long, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = CFrame.lookAt(spot, Vector3.new(here.X, spot.Y, here.Z)) }):Play()
-			end
-			task.wait(long + 0.06)
-			if not hit.beingKilled then
-				hit.root.Anchored = false
-				hit.root.AssemblyLinearVelocity = Vector3.zero
-			end
-			task.wait(0.15)
+			says(hit, "Caught", 60)
+			c.windup = nil
+			link(c, hit, A)
+			says(hit)
+			return
 		else
 			task.wait(A.Miss) -- he pulls it in
 		end
@@ -708,7 +787,7 @@ function Combat.ability(c, value)
 		Combat.cancel(c)
 		return false
 	end
-	if not canAct(c, now) or now < c.abilityAt then
+	if not canAct(c, now) or now < c.abilityAt or c.linked then -- one chain, one catch
 		return false
 	end
 	local id = State:GetAttribute("Cryptid")

@@ -315,7 +315,7 @@ local Items = {
 local Noises = {
 	["Windmill part"] = { "GateSqueal", "Clank" }, Fuse = { "Pickup", "FuseFit" }, ["Fuel can"] = { "Pickup", "Pour" }, ["Oil can"] = { "Pickup", "Pour" },
 	Firewood = { "Pickup", "LogDrop" }, ["Signal part"] = { "Pickup", "Clank" }, Flare = { "Pickup", "Pickup" },
-	Bone = { "BoneLift", "BoneLift" }, Battery = { "Pickup", "Clank" }, Wheel = { "LogDrop", "Ratchet" }, ["Gas can"] = { "Pickup", "Pour" }, ["Fan belt"] = { "Pickup", "Ratchet" },
+	Bone = { "BonePick", "BoneSet" }, Battery = { "Pickup", "Clank" }, Wheel = { "LogDrop", "Ratchet" }, ["Gas can"] = { "Pickup", "Pour" }, ["Fan belt"] = { "Pickup", "Ratchet" },
 	Dynamite = { "DynamiteBox", "DynamiteSet" }, Present = { "Pickup", "LogDrop" }, Radiator = { "Clank", "Clank" }, ["Spark plugs"] = { "Pickup", "Ratchet" }, Headlight = { "Pickup", "FuseFit" },
 }
 

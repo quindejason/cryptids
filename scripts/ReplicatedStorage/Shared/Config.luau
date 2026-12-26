@@ -40,6 +40,12 @@ Config.Survivor = {
 	Jog = 13.5, -- whoever holds sprint without any breath left still runs, slower than every monster but not much
 	SecondWind = 0.35, -- so much breath has to come back before they can sprint again
 	Crouch = 6.5,
+	-- Jumping through windows and over things (Client/Vault). Low, High: how high the sill may be. Thick: how thick the wall. Room: how wide and
+	-- high the opening has to be. Beyond: how far behind it they land. Drop: how much lower than the opening the ground may lie there. Over: how high the middle of
+	-- them passes above the sill. Fast, Medium, Slow: seconds. Straight: how straight they have to run at it for the fast way (1 = exactly).
+	-- Out: how fast they come out of the fast one. Heard: from how far. Times: that often in Forget seconds, then it is closed to them. Carry: so much longer with something in their hands
+	Vault = { Low = 1.35, High = 4.1, Thick = 2.6, Room = Vector3.new(1.7, 3.1, 0), Beyond = 1.7, Drop = 9, Over = 1.3, Reach = 3.6, Fast = 0.5, Medium = 0.9, Slow = 1.5,
+		Straight = 0.9, Out = 17, Heard = { Fast = 90, Medium = 60, Slow = 14 }, Times = 3, Forget = 40, Carry = 1.25 },
 	RecoverSeconds = 10, -- from empty to full. While jogging it takes twice as long
 	RecoverDelay = 1,
 	CarrySlow = 0.92,
@@ -218,9 +224,15 @@ Config.Cryptids.Krampus = {
 	Wide = 1.9,
 	Camera = { Back = 15, Up = 2.2 },
 	-- Range: studs, where he can lock on. Far: how much longer the chain is than that, for whoever runs from it. Lock: how many degrees beside them he may look. Speed: studs a second. Turn: degrees a second that it bends after
-	-- them. Drag: how far it pulls them in, at most. Miss: seconds until he can walk again
-	Ability = { Name = "Chain", Cooldown = 15, Windup = 0.75, Range = 48, Far = 12, Lock = 13, Speed = 105, Turn = 130, Drag = 30, Miss = 0.8,
-		Tip = "Look at somebody until the brackets close around them, then throw it. A wall stops it" },
+	-- them. Miss: seconds until he can walk again after nobody was hit.
+	-- Then somebody is ON the chain (Combat, "link"; modelled on the Deathslinger of Dead by Daylight, see method/monster-styles.md):
+	-- Hold: seconds they can't move at all. Reel: studs a second he pulls them in. Near: closer than this he can't pull them. Pace, Side: what is left of
+	-- his walk and of theirs. The chain has a strength of 1. Tension: what it loses each second by itself. Snag: and with something solid
+	-- between the two. Heave: with every good heave. Slack: how much of Reel is left with something in between. Stun: how long he staggers when it snaps.
+	-- Help: how near a friend has to stand to pull too
+	Ability = { Name = "Chain", Cooldown = 15, Windup = 0.75, Range = 48, Far = 12, Lock = 13, Speed = 105, Turn = 130, Miss = 0.8,
+		Link = { Hold = 0.6, Reel = 8, Near = 6.5, Pace = 0.5, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.16, Slack = 0.55, Stun = 2.6, Rest = 11, Help = 8 },
+		Tip = "Look at somebody until the brackets close around them, then throw it. It reels them in. Keep walls and trees out of the line, or it snaps" },
 	Sense = "Stand still and your bells are silent. You look like one of the costumes.",
 	Case = "Seven costumes stand in the village. If you count eight, run.",
 	Note = "Krampus runs are a living custom that families love. The people in costume are friends. This one is ours.",

@@ -439,6 +439,20 @@ function Actions.Stun(a)
 		Combat.stun(a)
 	end
 end
+function Actions.Heave(a, good)
+	if a.role == "Survivor" then
+		Combat.heave(a, good == true)
+	end
+end
+function Actions.Vault(a, kind) -- Client/Vault moves the body. Here everybody else hears and sees it
+	local V = Config.Survivor.Vault
+	if a.role == "Survivor" and not a.beingKilled and V.Heard[kind] then
+		a.char:SetAttribute("VaultAt", workspace:GetServerTimeNow())
+		a.char:SetAttribute("VaultFor", V[kind])
+		task.delay(V[kind] + 0.1, a.char.SetAttribute, a.char, "VaultFor", nil)
+		Remotes.Effect:FireAllClients("Vault", a.char, kind)
+	end
+end
 function Actions.Drop(a)
 	if kit and a.role == "Survivor" and not a.beingKilled then
 		kit:letGo(a, false)

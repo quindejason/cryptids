@@ -8,7 +8,9 @@ local View = require(script.Parent.View)
 local Bodies = require(script.Parent.Bodies)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
+local Beat = require(script.Parent.Beat)
 local Flight = require(ReplicatedStorage.Shared.Chain)
+local Action = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Action")
 local A = View.Config.Cryptids.Krampus.Ability
 local V3, CF, pi = Vector3.new, CFrame.new, math.pi
 
@@ -97,8 +99,19 @@ local function glow(at)
 	tail.Transparency, tail.WidthScale, tail.Parent = NumberSequence.new(0.35, 1), NumberSequence.new(1, 0.1), p
 	View.make("PointLight", { Color = Color3.fromRGB(255, 160, 90), Range = 16, Brightness = 2.4, Shadows = false }, p)
 	p.Parent = workspace
-	Debris:AddItem(p, 1.9)
+	Debris:AddItem(p, 12)
 	return p, tail
+end
+
+local function sparks()
+	local p = Instance.new("Part")
+	p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency, p.Size = "ChainSparks", true, false, false, false, 1, V3(0.4, 0.4, 0.4)
+	View.make("ParticleEmitter", {
+		Name = "Sparks", Texture = "rbxasset://textures/particles/sparkles_main.dds", Rate = 0, Lifetime = NumberRange.new(0.15, 0.5), Speed = NumberRange.new(6, 20), SpreadAngle = Vector2.new(70, 70),
+		Size = NumberSequence.new(0.22, 0), Color = ColorSequence.new(Color3.fromRGB(255, 214, 150), Color3.fromRGB(255, 110, 40)), LightEmission = 1, LightInfluence = 0, Acceleration = V3(0, -50, 0), Orientation = Enum.ParticleOrientation.VelocityParallel,
+	}, p)
+	p.Parent = workspace
+	return p
 end
 
 ---------------------------------------------------------------- the throw
@@ -107,6 +120,7 @@ local flying = {} -- monster -> what is known of its throw
 function Chain.whirl(monster, seconds)
 	local links, hand, t0 = pool(), handOf(monster), os.clock()
 	flying[monster] = nil
+	local spark, tail = glow(hand()) -- a ring of fire over his head: whoever sees it knows what is coming
 	while monster.Parent and monster.PrimaryPart and os.clock() - t0 < seconds and not flying[monster] and not monster:GetAttribute("Stunned") do
 		local t = (os.clock() - t0) / seconds
 		local a, turn = hand(), 26 * t * (0.6 + 0.6 * t)
@@ -119,8 +133,11 @@ function Chain.whirl(monster, seconds)
 		end
 		lay(links, points)
 		done(links)
+		spark.CFrame = CF(points[2])
 		task.wait()
 	end
+	tail.Enabled = false
+	Debris:AddItem(spark, 0.3)
 	clear(links)
 end
 
@@ -133,7 +150,7 @@ function Chain.throw(monster, target, from, dir)
 	flying[monster] = info
 	local links, hand = pool(), handOf(monster)
 	local at, t0, last, trail = from, os.clock(), os.clock(), 0
-	Sounds.at("Flap", monster.PrimaryPart, 1, 110)
+	Sounds.at("Swing", monster.PrimaryPart, 1, 110)
 	local own = monster == View.char()
 	if own then
 		at = hand()
@@ -168,31 +185,89 @@ function Chain.throw(monster, target, from, dir)
 		return
 	end
 	local victim = info.victim
-	if victim and victim.PrimaryPart then
-		-- round them, and tight
+	if not (victim and victim.PrimaryPart) then
+		Debris:AddItem(spark, 0.5)
+	else
+		local shine = View.make("PointLight", { Color = Color3.fromRGB(255, 170, 100), Range = 13, Brightness = 1.5, Shadows = false }, View.make("Attachment", {}, spark))
+		-- Round them, and tight. It stays until the server says how it ends (Chain.loose).
 		Sounds.at("ChainHit", victim.PrimaryPart, 1.3, 150)
 		if victim == View.char() then
 			Eyes.shake = math.max(Eyes.shake, 1.2)
 		elseif own then
 			Eyes.shake = math.max(Eyes.shake, 0.4)
 		end
-		local t1 = os.clock()
-		while os.clock() - t1 < 0.95 and victim.PrimaryPart and monster.PrimaryPart do
-			local t = os.clock() - t1
+		local t1, rattle, creak = os.clock(), nil, 0
+		local ray = RaycastParams.new()
+		ray.FilterType, ray.FilterDescendantsInstances, ray.RespectCanCollide = Enum.RaycastFilterType.Exclude, View.actors(), true
+		while not info.loose and flying[monster] == info and victim.PrimaryPart and monster.PrimaryPart and os.clock() - t1 < 60 do
+			local now = os.clock()
+			local t = now - t1
 			local cf = victim.PrimaryPart.CFrame
 			local a = hand()
 			local knot = cf.Position + (a - cf.Position).Unit * 1.1
 			local slack = 0.8 * math.max(0, 1 - t * 9)
-			lay(links, { a, a:Lerp(knot, 0.5) - V3(0, slack, 0), knot })
+			local weak = 1 - (victim:GetAttribute("ChainLeft") or 1)
+			local kick = math.max(0, 1 - (now - (info.heaved or 0)) * 4) -- a heave runs along it
+			local shiver = 0.03 + 0.10 * weak + 0.3 * kick
+			local side = (a - knot):Cross(Vector3.yAxis)
+			side = side.Magnitude > 0.01 and side.Unit or Vector3.xAxis
+			local points = { a }
+			for i = 1, 7 do
+				local k = i / 8
+				points[i + 1] = a:Lerp(knot, k) + (Vector3.yAxis * math.sin(now * 61 + i * 2.1) + side * math.cos(now * 53 + i * 1.7)) * shiver * math.sin(k * pi) - V3(0, slack * math.sin(k * pi), 0)
+			end
+			points[9] = knot
+			lay(links, points)
 			for i = 0, 8 do
 				local w = i / 9 * 2 * pi
 				put(links, cf * CF(math.cos(w) * 1.35, 0.25 + 0.3 * math.sin(w), math.sin(w) * 0.95) * CFrame.Angles(0, -w, 0))
 			end
 			done(links)
+			if spark.Parent then
+				spark.CFrame = CF(knot)
+				shine.Parent.WorldPosition = a:Lerp(knot, 0.35) + V3(0, 1.2, 0) -- both ends of it can be seen
+			end
+			-- where it saws at something, it throws sparks
+			local snag = victim:GetAttribute("ChainSnag") and workspace:Raycast(cf.Position, a - cf.Position, ray)
+			if snag then
+				info.saw = info.saw or sparks()
+				info.saw.CFrame = CFrame.lookAlong(snag.Position, snag.Normal)
+				info.saw.Sparks:Emit(2)
+			end
+			if t > 0.45 and now > creak then -- pull after pull
+				creak = now + 0.95
+				rattle = Sounds.at("ChainHit", monster.PrimaryPart, snag and 0.7 or 0.4, 90, 0.7 + 0.25 * weak)
+			end
+			if t > 0.45 and Bodies.free(monster) and not monster:GetAttribute("Stunned") then
+				Bodies.play(monster, "Reel")
+			end
 			task.wait()
 		end
-	else
-		-- nobody: it drops, and he pulls it in
+		if info.saw then
+			info.saw:Destroy()
+		end
+		spark:Destroy()
+		Bodies.stop(monster)
+		if info.loose == "snap" and victim.PrimaryPart and monster.PrimaryPart then
+			local cf = victim.PrimaryPart.CFrame
+			at = cf.Position:Lerp(hand(), 0.35)
+			Sounds.at("ChainHit", at, 1.4, 170, 1.35)
+			Sounds.at("LogDrop", at, 0.8, 90, 1.5)
+			local burst = sparks()
+			burst.CFrame = CF(at)
+			burst.Sparks:Emit(40)
+			Debris:AddItem(burst, 1)
+			if victim == View.char() or own then
+				Eyes.shake = math.max(Eyes.shake, 1)
+			end
+		elseif victim.PrimaryPart then
+			at = victim.PrimaryPart.Position
+		end
+		victim = nil
+		info.at, info.wall = at, nil
+	end
+	if monster.PrimaryPart and flying[monster] == info then
+		-- nobody (any more): it drops, and he pulls it in
 		at = info.at or at
 		if info.wall then
 			Sounds.at("ChainHit", at, 0.8, 120)
@@ -233,6 +308,59 @@ function Chain.over(monster, victim, at, wall)
 	Chain.result = { victim ~= nil, os.clock() }
 end
 
+-- The end of it for whoever was on it: "snap", "let" or "hit".
+function Chain.loose(monster, victim, how)
+	local info = flying[monster]
+	if info then
+		info.loose = how
+	end
+	Chain.result = { true, os.clock() }
+end
+function Chain.heave(victim, good)
+	for _, info in flying do
+		if info.victim == victim then
+			info.heaved = good and os.clock() or info.heaved
+		end
+	end
+	local root = victim.PrimaryPart
+	if root then
+		Sounds.at("ChainHit", root, good and 0.9 or 0.3, good and 100 or 45, good and 1.15 or 0.8)
+	end
+	if good and victim == View.char() then
+		Eyes.shake = math.max(Eyes.shake, 0.35)
+	end
+end
+
+---------------------------------------------------------------- my heaves, when I am the one on it
+local pulling = nil
+local function heaving()
+	local me = View.char()
+	local left, friend = me and me:GetAttribute("ChainLeft"), false
+	if me and me.PrimaryPart and not left and View.role() == "Survivor" then -- or somebody beside me
+		for _, s in View.actors("Survivor") do
+			if s:GetAttribute("ChainLeft") and s.PrimaryPart and (s.PrimaryPart.Position - me.PrimaryPart.Position).Magnitude < A.Link.Help then
+				left, friend = s:GetAttribute("ChainLeft"), true
+			end
+		end
+	end
+	if left and View.playing() and not me:GetAttribute("BeingKilled") then
+		if pulling and pulling.friend ~= friend then
+			Beat.stop(pulling)
+			pulling = nil
+		end
+		if not pulling then
+			pulling = Beat.start({ word = friend and "HELP THEM" or "HEAVE", line = friend and "Pull them off the chain when the hook is in the light" or "Press when the hook is in the light", room = 0.2, once = 0.85, press = function(good)
+				Action:FireServer("Heave", good)
+			end })
+			pulling.friend = friend
+		end
+		pulling.left = left
+	elseif pulling then
+		Beat.stop(pulling)
+		pulling = nil
+	end
+end
+
 ---------------------------------------------------------------- the lock, for the one who throws
 local gui = View.screen("ChainLock", 4)
 gui.IgnoreGuiInset = true
@@ -248,6 +376,8 @@ for i = 0, 3 do
 end
 local word = View.small(box, 17, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 6), Size = UDim2.fromOffset(200, 20), TextWrapped = false })
 local tight, held = 0, nil
+local gauge, gaugeFill = View.bar(box, UDim2.new(0.5, -60, 1, 28), UDim2.fromOffset(120, 6), View.Ember)
+gauge.Visible = false
 
 local function wants()
 	local char = View.char()
@@ -259,6 +389,8 @@ function Chain.value() -- what goes to the server with the throw
 end
 
 function Chain.step(dt)
+	heaving()
+	Beat.step(dt)
 	local char = wants()
 	local ready = char and (char:GetAttribute("AbilityReadyAt") or 0) <= workspace:GetServerTimeNow()
 	if char and ready then
@@ -279,8 +411,9 @@ function Chain.step(dt)
 	elseif char and (Chain.target or held) then -- thrown: the brackets stay on them until it is over
 		held = held or { Chain.target, os.clock() }
 		Chain.target = nil
-		local over = Chain.result and Chain.result[2] > held[2]
-		if os.clock() - held[2] > (over and 0 or A.Windup + 0.9) then
+		local on = held[1] and held[1].Parent and held[1]:GetAttribute("ChainLeft")
+		local over = Chain.result and Chain.result[2] > held[2] and not on
+		if not on and os.clock() - held[2] > (over and 0.3 or A.Windup + 0.9) then
 			held = nil
 		end
 	else
@@ -300,7 +433,11 @@ function Chain.step(dt)
 			for _, f in corners do
 				f.BackgroundColor3 = color
 			end
-			word.Text, word.TextColor3 = held and "LOCKED ON" or "CHAIN", color
+			local left = who:GetAttribute("ChainLeft")
+			local snag = left and who:GetAttribute("ChainSnag")
+			word.Text, word.TextColor3 = snag and "SOMETHING IS IN THE WAY" or left and "REELING IN" or held and "LOCKED ON" or "CHAIN", snag and View.Red or color
+			gauge.Visible = left ~= nil
+			gaugeFill.Size = UDim2.fromScale(left or 0, 1)
 		end
 	else
 		tight = 0

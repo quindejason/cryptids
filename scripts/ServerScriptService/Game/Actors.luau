@@ -322,13 +322,14 @@ function Actors.step(dt)
 		if now < a.slowUntil then
 			speed *= 0.55
 		end
+		speed *= a.pace or 1 -- on Krampus's chain, both of them
 		if held then
 			speed = 0
 		end
 		if math.abs(a.hum.WalkSpeed - speed) > 0.05 then
 			a.hum.WalkSpeed = speed
 		end
-		local jump = held and 0 or (a.role == "Survivor" and (a.crouch and 0 or 5) or 7)
+		local jump = (held or a.pace) and 0 or (a.role == "Survivor" and (a.crouch and 0 or 5) or 7)
 		if a.hum.JumpHeight ~= jump then
 			a.hum.JumpHeight = jump
 		end

@@ -229,7 +229,6 @@ function Story.step(dt)
 	if phase ~= lastPhase then
 		if phase == "Pick" then
 			Sounds.hit("LowHit", 0.42, { take = 1 })
-			Sounds.play("Whisper", 0.4)
 			table.clear(roster)
 			rosterFor = nil
 		end

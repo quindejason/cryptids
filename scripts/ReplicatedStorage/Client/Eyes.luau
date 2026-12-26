@@ -213,7 +213,7 @@ function Eyes.step(dt)
 			local t = os.clock() * (sprint and 13 or 8.5)
 			local amount = math.clamp(speed / 17, 0, 1) * 0.13
 			if hum then -- a new body comes in pieces
-				hum.CameraOffset = Vector3.new(math.sin(t / 2) * amount, math.abs(math.sin(t / 2)) * amount, 0)
+				hum.CameraOffset = Vector3.new(math.sin(t / 2) * amount, math.abs(math.sin(t / 2)) * amount - (Eyes.dip or 0), 0)
 			end
 		elseif alive then
 			setMode("Cryptid")
@@ -268,6 +268,9 @@ function Eyes.step(dt)
 		return
 	end
 
+	if (Eyes.lean or 0) > 0 and mode == "Survivor" then -- on the way through a window (Client/Vault)
+		camera.CFrame *= CFrame.Angles(-Eyes.lean * 0.6, 0, -Eyes.lean)
+	end
 	Eyes.shake = math.max(0, Eyes.shake - dt * 1.4)
 	if Eyes.shake > 0 then
 		local s, t = Eyes.shake * 0.05, os.clock() * 31

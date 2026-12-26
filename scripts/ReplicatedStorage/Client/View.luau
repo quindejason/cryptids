@@ -201,7 +201,7 @@ function View.key(parent, size, props)
 	local words = View.small(cap, math.round(size * 0.58), { Size = UDim2.fromScale(1, 1), TextColor3 = View.Ink, TextWrapped = false })
 	local mouse = View.icon(cap, "Mouse", math.round(size * 0.78), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = View.Ink, Visible = false })
 	local pad = View.image(cap, "", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) })
-	local names = { [Enum.KeyCode.LeftShift] = "Shift" }
+	local names = { [Enum.KeyCode.LeftShift] = "Shift", [Enum.KeyCode.LeftControl] = "Ctrl" }
 	local last
 	return cap, function(code)
 		if code == last then

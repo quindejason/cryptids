@@ -59,7 +59,7 @@ return function(kit)
 	local function move(bone, door)
 		take(bone)
 		lay(door)
-		kit:sound("Bones", door, 0.5, 60)
+		kit:sound("ElSilbonIdle", door, 0.5, 60)
 	end
 
 	for _, door in doors do
@@ -106,7 +106,7 @@ return function(kit)
 				nextAt = now + AGAIN
 				local door = free[kit.rng:NextInteger(1, #free)]
 				lay(door)
-				kit:sound("Bones", door, 0.5, 60)
+				kit:sound("ElSilbonIdle", door, 0.5, 60)
 			end
 		end
 

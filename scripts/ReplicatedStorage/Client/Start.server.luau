@@ -26,6 +26,7 @@ local Steamer = require(Client:WaitForChild("Steamer"))
 local Steps = require(Client:WaitForChild("Steps"))
 local Story = require(Client:WaitForChild("Story"))
 local Truck = require(Client:WaitForChild("Truck"))
+local Vault = require(Client:WaitForChild("Vault"))
 local Warn = require(Client:WaitForChild("Warn"))
 
 -- What a survivor carries is held in view, since their own body is hidden.
@@ -70,6 +71,7 @@ RunService:BindToRenderStep("CryptidsCamera", Enum.RenderPriority.Camera.Value +
 	Senses.step()
 	Effects.step(dt)
 	Controls.step()
+	Vault.step()
 	Steps.step(dt)
 	Steamer.step(Sounds)
 	Score.step(dt)

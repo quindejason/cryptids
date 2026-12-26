@@ -8,17 +8,24 @@ local Sounds = require(script.Parent.Sounds)
 local M = Enum.Material
 
 local Steps = {}
-local Ground = {
-	[M.Grass] = "StepGrass", [M.LeafyGrass] = "StepGrass", [M.Fabric] = "StepDirt", [M.Snow] = "StepSnow", [M.Glacier] = "StepSnow", [M.Ice] = "StepSnow",
-	[M.Ground] = "StepDirt", [M.Mud] = "StepDirt", [M.Sand] = "StepDirt", [M.Sandstone] = "StepDirt", [M.Wood] = "StepWood", [M.WoodPlanks] = "StepWood",
-}
+-- Every ground has three sounds for people: Step (walking), Run and Creep (crouching). Anything not listed is a floor.
+local Ground = {}
+for name, list in {
+	Mud = { M.Mud }, Grass = { M.Grass, M.LeafyGrass }, Dirt = { M.Ground, M.Sand, M.Sandstone }, Snow = { M.Snow, M.Glacier }, Ice = { M.Ice }, Wood = { M.Wood, M.WoodPlanks }, Water = { M.Water },
+	Stone = { M.Slate, M.Rock, M.Basalt, M.Limestone, M.Granite, M.Cobblestone, M.Concrete, M.Brick, M.Pavement, M.Asphalt, M.Salt, M.CrackedLava, M.Pebble },
+	Metal = { M.Metal, M.CorrodedMetal, M.DiamondPlate, M.Foil },
+} do
+	for _, m in list do
+		Ground[m] = name
+	end
+end
 -- The weight behind each cryptid's step: which sound, how loud, how far, how deep, how much it shakes the ground.
 local Weight = {
 	Chupacabra = { "StepClaw", 0.42, 80, 1.15, 0 },
 	Mothman = { "StepClaw", 0.3, 65, 0.78, 0 },
 	Bigfoot = { "StepBare", 0.8, 110, 1, 0.13 }, -- bare feet, sixteen inches long
 	Yeti = { "StepDeep", 1, 130, 1, 0.16 },
-	ElSilbon = { "StepDirt", 0.28, 40, 0.8, 0, silent = true }, -- nobody hears him walk. His whistle is all they get (Client/Score)
+	ElSilbon = { "StepSilbon", 0.5, 22, 1, 0, soft = { Grass = "StepSilbonGrass", Wood = "StepSilbonWood" } }, -- hardly to be heard, and only from very close (Brady, 26 Dec 2026). His whistle is what they get (Client/Score)
 	Wendigo = { "StepSnow", 0.5, 60, 0.72, 0 }, -- light for its size, and slow: it is starving
 	LochNess = { "BellySlide", 0.6, 110, 1, 0.1, swim = "Stroke" }, -- wet weight over stones, once with every heave
 	Krampus = { "StepHeavy", 0.45, 100, 1.05, 0.08, hoof = "StepHoof", bells = "BellsStep" }, -- clack, thud, clack, thud. His right foot is a hoof
@@ -33,36 +40,33 @@ local function quiet(char)
 	return (phase == "Cutscene" or phase == "Roll") and not (char and char:GetAttribute("Heard"))
 end
 
--- What is under a spot, and how it changes the step. Stone and metal are the same feet on something harder.
+-- What is under a spot: a name from Ground.
 local function under(from, depth)
 	down.FilterDescendantsInstances = View.actors()
 	local hit = workspace:Raycast(from, Vector3.new(0, -depth, 0), down)
-	local name = hit and Ground[hit.Material]
-	return hit, name or "StepWood", hit and not name and 1.3 or 1
+	return hit, hit and Ground[hit.Material] or "Floor"
 end
 
 local function walked(char, root, hum, w, mine)
-	local hit, name, pitch = under(root.Position, hum.HipHeight + root.Size.Y / 2 + 1.6)
+	local hit, name = under(root.Position, hum.HipHeight + root.Size.Y / 2 + 1.6)
 	if not hit and hum.RigType == Enum.HumanoidRigType.R15 then
 		return
 	end
 	w.left = not w.left
-	pitch *= (w.left and 0.97 or 1.03) * math.random(94, 106) / 100
-	local run = char:GetAttribute("Sprinting")
-	if char:GetAttribute("Crouch") then -- hardly to be heard
-		if mine then
-			Sounds.play(name, 0.05, pitch)
-		else
-			Sounds.at(name, root, 0.1, 14, pitch)
-		end
-		return
+	local pitch = math.random(95, 105) / 100
+	-- how, own volume, volume for the others, and how far they hear it
+	local how, own, others, far = "Step", 0.32, 0.6, 42
+	if char:GetAttribute("Crouch") then
+		how, own, others, far = "Creep", 0.16, 0.35, 14
+	elseif char:GetAttribute("Sprinting") then
+		how, own, others, far = "Run", 0.45, 1, 90
 	end
 	if mine then
-		Sounds.play(name, run and 0.3 or 0.16, pitch)
+		Sounds.play(how .. name, own, pitch)
 	else
-		Sounds.at(name, root, run and 0.7 or 0.35, run and 90 or 42, pitch)
+		Sounds.at(how .. name, root, others, far, pitch)
 	end
-	if name == "StepWood" and math.random() < 0.07 then
+	if name == "Wood" and how ~= "Creep" and math.random() < 0.07 then
 		Sounds.at("FloorCreak", root, 0.6, 40)
 	end
 end
@@ -74,18 +78,21 @@ function Bodies.onStep(char, foot, position, speed)
 		return
 	end
 	local mine = char == View.char()
-	if weight.silent and not mine then
+	local force = math.clamp(0.3 + speed / 24, 0.3, 1) * (foot.hand and 0.6 or 1) * (mine and 0.3 or 1)
+	local _, name = under(position + Vector3.new(0, 0.8, 0), 2.2)
+	local pitch = math.random(94, 106) / 100
+	if weight.soft then -- one faint step, and nothing under it
+		if not mine then
+			Sounds.at(weight.soft[name] or weight[1], root, weight[2], weight[3], pitch)
+		end
 		return
 	end
-	local force = math.clamp(0.3 + speed / 24, 0.3, 1) * (foot.hand and 0.6 or 1) * (mine and 0.3 or 1)
-	local _, name, pitch = under(position + Vector3.new(0, 0.8, 0), 2.2)
-	pitch *= math.random(93, 107) / 100
 	Sounds.at(foot.side == 1 and weight.hoof or weight[1], root, weight[2] * force, weight[3], weight[4] * pitch)
 	if weight.bells then -- they swing with every step. When he stands still there is nothing to hear
 		Sounds.at(weight.bells, root, (0.35 + 0.65 * force) * (mine and 0.5 or 1), 110, math.random(96, 104) / 100)
 	end
-	Sounds.at(name, root, 0.6 * force, 90, (weight[5] > 0 and 0.72 or 0.86) * pitch)
-	if name == "StepWood" and math.random() < 0.2 then
+	Sounds.at("Step" .. name, root, 0.6 * force, 90, (weight[5] > 0 and 0.72 or 0.86) * pitch)
+	if name == "Wood" and math.random() < 0.2 then
 		Sounds.at("FloorCreak", root, 0.8 * force, 60, 0.8)
 	end
 	if weight[5] > 0 and not mine then
