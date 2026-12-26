@@ -384,7 +384,7 @@ function Night.step(dt)
 		t.beam.Brightness, t.spill.Brightness = 5 * strong, 0.8 * strong
 		t.beam.Shadows = (goal.Position - camera.CFrame.Position).Magnitude < 8 -- only your own: every other shadowed beam is expensive
 	end
-	local parent = holding ~= nil and not mine:GetAttribute("BeingKilled") and not mine:GetAttribute("Seat") and not mine:GetAttribute("Aboard") and not (mine:GetAttribute("Hiding") and not mine:GetAttribute("LightOn")) and not View.free and workspace or nil
+	local parent = holding ~= nil and mine:GetAttribute("Carrying") ~= "Mirror" and not mine:GetAttribute("BeingKilled") and not mine:GetAttribute("Seat") and not mine:GetAttribute("Aboard") and not (mine:GetAttribute("Hiding") and not mine:GetAttribute("LightOn")) and not View.free and workspace or nil
 	if held.Parent ~= parent then
 		held.Parent = parent
 	end

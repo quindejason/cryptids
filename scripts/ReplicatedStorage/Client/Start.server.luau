@@ -36,7 +36,7 @@ local Warn = require(Client:WaitForChild("Warn"))
 
 -- What a survivor carries is held in view, since their own body is hidden. Low on the left and never more than a quarter of the picture:
 -- a big thing is held further off. It rocks with your steps.
-local held, middle, size, stride = nil, nil, nil, 0
+local held, middle, size, stride, raised = nil, nil, nil, 0, 0
 local function hands(dt)
 	local char = View.char()
 	local name = char and char:GetAttribute("Carrying")
@@ -57,8 +57,10 @@ local function hands(dt)
 		local rock = math.min(speed / 16, 1) * 0.06
 		local far = 2.1 + size.Magnitude * 0.5
 		local turn = size.X < size.Z * 0.5 and 78 or 28 -- a wheel shows its side, not its edge
+		raised = View.ease(raised, char:GetAttribute("Showing") and 1 or 0, 9, dt) -- a mirror held up at somebody: they look over the top of it
+		turn *= 1 - raised
 		weld.C0 = weld.Part0.CFrame:Inverse() * workspace.CurrentCamera.CFrame
-			* CFrame.new(-0.43 * far + math.sin(stride) * rock, -0.33 * far - size.Y / 2 - math.abs(math.cos(stride)) * rock, -far)
+			* CFrame.new((-0.43 + 0.4 * raised) * far + math.sin(stride) * rock, (-0.33 + 0.27 * raised) * far - size.Y / 2 - math.abs(math.cos(stride)) * rock, -far)
 			* CFrame.Angles(0, math.rad(turn), math.sin(stride) * rock * 0.5) * middle
 	end
 	for _, p in item:GetChildren() do

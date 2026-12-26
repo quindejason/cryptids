@@ -14,6 +14,7 @@ local Disguise = require(Game.Disguise)
 local Kit = require(Game.Kit)
 local Ward = require(Game.Ward)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Art = require(ReplicatedStorage.Shared.Art)
 local Config = require(ReplicatedStorage.Shared.Config)
 local State = ReplicatedStorage.State
 
@@ -24,7 +25,7 @@ local CRANK = 12
 local HOLDS = 75 -- how long the others have, once somebody is out
 local WIDE, SLOW, SEEN = 6, 12, 5 -- the lit path: how near its middle, how fast the monster is in it, and after how long everybody sees it
 local SHOW = { Far = 14, Look = 1.2, Stagger = 1.5, Fog = 25, Pace = 0.5 } -- a mirror held up at somebody
-local PALE, GOLD = Color3.fromRGB(176, 200, 232), Color3.fromRGB(255, 226, 170)
+local PALE, GOLD = Color3.fromRGB(176, 200, 232), Color3.fromRGB(255, 216, 148)
 
 local function flat(v)
 	return v * Vector3.new(1, 0, 1)
@@ -52,7 +53,8 @@ local function ray(from, to, wide, color, clear, parent) -- a beam of light. Ret
 	local beam = Instance.new("Beam")
 	beam.Attachment0, beam.Attachment1, beam.Width0, beam.Width1 = a, b, wide, wide
 	beam.Color, beam.Transparency = ColorSequence.new(color), NumberSequence.new(clear)
-	beam.LightEmission, beam.LightInfluence, beam.FaceCamera, beam.Segments = 1, 0, true, 1
+	beam.LightEmission, beam.LightInfluence, beam.FaceCamera, beam.Segments = 0.7, 0, true, 1
+	beam.Texture, beam.TextureMode, beam.TextureLength = Art.Shaft, Enum.TextureMode.Stretch, 1 -- soft at its edges, as in fog
 	beam.Parent = parent
 	return beam
 end
@@ -127,6 +129,11 @@ return function(kit)
 			local p = d[1]:Clone()
 			p.Size *= s
 			p.CFrame = CFrame.new(d[2].Position * s) * d[2].Rotation
+			if p.Name == "Glass" then -- no lamp while it is in your arms: the glass gathers what light there is
+				local shine = Instance.new("PointLight")
+				shine.Color, shine.Range, shine.Brightness, shine.Shadows = PALE, 22, 0.9, false
+				shine.Parent = p
+			end
 			table.insert(out, p)
 		end
 		return out
@@ -343,7 +350,9 @@ return function(kit)
 					table.insert(st.pieces, { p, d[2] })
 				end
 				st.near, st.far = ghost(st.hang.Position, st.part), ghost(st.hang.Position, st.part)
-				ray(st.near, st.far, 0.5, PALE, 0.55, st.near)
+				ray(st.near, st.far, 0.35, PALE, 0.2, st.near) -- a thin bright line, and a haze round it
+				ray(st.near, st.far, 1.5, PALE, 0.72, st.near)
+				a.char:SetAttribute("LightOn", true) -- a hand for the lamp again
 				turnTo(st, math.rad(kit.rng:NextNumber(OFF[1], OFF[2])) * (kit.rng:NextInteger(0, 1) * 2 - 1))
 				turn(st)
 				ripper(st)
@@ -380,8 +389,8 @@ return function(kit)
 		task.spawn(function() -- it runs from mirror to mirror
 			for i = 1, #points - 1 do
 				local a, b = points[i], points[i + 1]
-				ray(ghost(a, folder), ghost(b, folder), 2.2, GOLD, 0.35, folder)
-				ray(ghost(a, folder), ghost(b, folder), 7, GOLD, 0.88, folder)
+				ray(ghost(a, folder), ghost(b, folder), 1.4, GOLD, 0.25, folder)
+				ray(ghost(a, folder), ghost(b, folder), 6, GOLD, 0.72, folder)
 				local far = (b - a).Magnitude
 				if i > 1 then
 					for d = 10, far, 24 do
