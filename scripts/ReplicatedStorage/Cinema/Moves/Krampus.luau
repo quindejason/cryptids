@@ -41,10 +41,10 @@ local Krampus = {
 		Carry = { Hips = { -8, 0, 0 }, Waist = { -16, 0, 0 }, Head = { 4, 0, 0 }, LeftShoulder = { 62, 0, 6 }, LeftElbow = { 112, 0, 0 }, LeftWrist = { -14, 0, 0 }, LeftHand = { 0.9, 0, 0 }, Basket = { 5, 0, 0 } },
 	},
 	Acts = {
-		Swing = { long = 1.35, blendOut = 0.35, hit = 0.6, keys = {
+		Swing = { low = 20, long = 1.35, blendOut = 0.35, hit = 0.6, keys = {
 			{ 0, {} },
-			{ 0.45, { Hips = { 3, -18, 0 }, Waist = { 4, -34, -6 }, Head = { -10, 12, 6 }, Shift = { 0.02, -0.02, 0.05 }, RightShoulder = { 128, 0, 42 }, RightElbow = { 92, 0, 0 }, RightWrist = { -20, 0, 0 }, LeftShoulder = { 60, 0, 6 }, LeftElbow = { 20, 0, 0 }, LeftHand = { 0, 1, 0 }, Jaw = { 0.5, 0, 0 }, RightStep = { 0.15, -0.7, 10 } } },
-			{ 0.62, { Hips = { -16, 20, 0 }, Waist = { -26, 34, 6 }, Head = { -10, -6, -5 }, Shift = { 0, -0.07, -0.08 }, RightShoulder = { 84, 0, 10 }, RightElbow = { 8, 0, 0 }, RightWrist = { -34, 0, 0 }, LeftShoulder = { -14, 0, 24 }, LeftElbow = { 34, 0, 0 }, LeftHand = { 0.1, 0.8, 0 }, Jaw = { 1, 0, 0 }, RightStep = { 0.1, 1.3, 0 } }, snap = true },
+			{ 0.45, { Hips = { 3, -18, 0 }, Waist = { 4, -34, -6 }, Head = { -10, 12, 6 }, Shift = { 0.02, -0.02, 0.05 }, RightShoulder = { 68, 0, 79 }, RightElbow = { 13, 0, 0 }, RightWrist = { -20, 0, 0 }, LeftShoulder = { 60, 0, 6 }, LeftElbow = { 20, 0, 0 }, LeftHand = { 0, 1, 0 }, Jaw = { 0.5, 0, 0 }, RightStep = { 0.15, -0.7, 10 } } },
+			{ 0.62, { Hips = { -16, 20, 0 }, Waist = { -26, 34, 6 }, Head = { -10, -6, -5 }, Shift = { 0, -0.07, -0.08 }, RightShoulder = { 76, 0, 4 }, RightElbow = { 4, 0, 0 }, RightWrist = { -34, 0, 0 }, LeftShoulder = { -14, 0, 24 }, LeftElbow = { 34, 0, 0 }, LeftHand = { 0.1, 0.8, 0 }, Jaw = { 1, 0, 0 }, RightStep = { 0.1, 1.3, 0 } }, snap = true },
 			{ 0.82, { Hips = { -20, 38, 4 }, Waist = { -26, 52, 8 }, Head = { -8, -22, -4 }, Shift = { -0.03, -0.09, -0.12 }, RightShoulder = { 58, 0, -34 }, RightElbow = { 24, 0, 0 }, RightWrist = { -30, 0, 0 }, LeftShoulder = { -22, 0, 36 }, LeftElbow = { 30, 0, 0 }, Jaw = { 0.8, 0, 0 }, RightStep = { 0.05, 1.6, 0 }, LeftStep = { 0.1, -0.4, 0 } } },
 			{ 1.35, {} },
 		} },

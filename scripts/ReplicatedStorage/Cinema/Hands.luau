@@ -191,9 +191,17 @@ function Hands.new(body, id)
 end
 
 function Hands:play(name, speed)
+	local low = name == "SwingLow" -- the same arm, lower: for somebody who crouches (Shared/Swings)
+	name = low and "Swing" or name
 	local act = self.spec.Acts[name] or self.spec.Acts[(self.spec.Call or {})[name] or ""]
 	if act then
-		self.act = { data = act, t = 0, speed = speed or 1 }
+		self.act = { data = act, t = 0, speed = speed or 1, low = low }
+	end
+end
+
+function Hands:stop() -- it takes its ability back
+	if self.act then
+		self.act.quit = self.act.quit or 1
 	end
 end
 
@@ -278,7 +286,19 @@ function Hands:plan(dt, s)
 		if act.t >= d.long then
 			self.act = nil
 		else
-			lay(Curve.at(d.keys, act.t), smooth(0, d.blendIn, act.t) * (1 - smooth(d.long - d.blendOut, d.long, act.t)))
+			local w = smooth(0, d.blendIn, act.t) * (1 - smooth(d.long - d.blendOut, d.long, act.t))
+			if act.quit then
+				act.quit -= dt / 0.2
+				w *= smooth(0, 1, act.quit)
+				self.act = act.quit > 0 and act or nil
+			end
+			lay(Curve.at(d.keys, act.t), w)
+			if act.low then
+				now.Left[2] -= 0.5 * w
+				now.Right[2] -= 0.5 * w
+				cam[1] -= 14 * w
+				cam[5] -= 0.8 * w
+			end
 		end
 	end
 	hold(spec.Stunned, self.stun)
@@ -498,6 +518,13 @@ function Hands.start(View, Bodies)
 		end
 		return play(char, name, speed)
 	end
+	local quit = Bodies.stop
+	function Bodies.stop(char)
+		if mine and char == body then
+			mine:stop()
+		end
+		return quit(char)
+	end
 
 	local function stop()
 		if mine then
@@ -527,6 +554,10 @@ function Hands.start(View, Bodies)
 		local char = View.char()
 		local root = char and char.PrimaryPart
 		if not (root and View.role() == "Cryptid" and View.playing() and Hands.spec(char:GetAttribute("CryptidId"))) then
+			stop()
+			return
+		end
+		if char:GetAttribute("Killing") and not workspace.CurrentCamera:GetAttribute("TestEye") then -- seen from outside: Client/KillCam
 			stop()
 			return
 		end

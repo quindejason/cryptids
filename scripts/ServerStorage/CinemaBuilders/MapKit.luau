@@ -409,9 +409,41 @@ function K:bulbs(a, b, sag, colors, gap, every, range)
 		local dead = self.rng:NextNumber() < 0.16
 		local bulb = self:bit(V3(0.42, 0.42, 0.42), CF(p), dead and K.dark(c, 0.7) or c, dead and M.Glass or M.Neon, { Shape = Enum.PartType.Ball, Name = "Bulb" })
 		if not dead and i % every == math.floor(every / 2) then
-			self:light(bulb, c, range or 17, 0.9)
+			self:light(bulb, c:Lerp(rgb(255, 184, 104), 0.82), range or 17, 0.9) -- the glass is painted, what falls on the ground is nearly plain: a green lamp made the bricks glow green
 		end
 	end
+end
+-- A puddle (art/source/puddles): one piece with a soft edge, only on level ground, never over another one, a root or a wall.
+function K:puddle(x, z)
+	if not self:has("Puddle1") then
+		return
+	end
+	self.puddles = self.puddles or { rng = Random.new(5) }
+	local rng = self.puddles.rng
+	local r = 4.4
+	if (self.puddles.count or 0) >= 46 then
+		return
+	end
+	for _, p in self.puddles do
+		if type(p) == "table" and (p[1] - x) ^ 2 + (p[2] - z) ^ 2 < (2 * r) ^ 2 then
+			return
+		end
+	end
+	local lo, hi = math.huge, -math.huge
+	for i = 0, 8 do
+		local a, d = i * math.pi / 4, i == 0 and 0 or r * 0.55
+		local y = self:y(x + math.cos(a) * d, z + math.sin(a) * d)
+		lo, hi = math.min(lo, y), math.max(hi, y)
+	end
+	local at = self.centre + V3(x, hi, z)
+	local near = OverlapParams.new()
+	near.FilterType, near.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { self.scenery, self.props }
+	if hi - lo > 0.32 or #workspace:GetPartBoundsInBox(CF(at + V3(0, 0.7, 0)), V3(r * 1.5, 1, r * 1.5), near) > 0 then
+		return
+	end
+	table.insert(self.puddles, { x, z })
+	self.puddles.count = (self.puddles.count or 0) + 1
+	self:piece("Puddle" .. rng:NextInteger(1, 3), CF(at + V3(0, 0.03, 0)) * deg(0, rng:NextNumber(0, 360)), V3(1, 1, 1) * rng:NextNumber(0.85, 1.35), { shadow = false })
 end
 -- A small flame: a candle or an oil lamp.
 function K:flame(cf, range, brightness, size)
@@ -522,7 +554,8 @@ function K:finish()
 	for name, n in self.missing do
 		table.insert(gone, name .. " x" .. n)
 	end
-	return string.format("%s: %d parts, %d lights. Stand-ins: %s", self.map.Name, parts, lights, table.concat(gone, ", "))
+	local solids = require(script.Parent.Solids)(self.map) -- nothing that looks solid may be walked through
+	return string.format("%s: %d parts, %d lights. Stand-ins: %s. %s", self.map.Name, parts, lights, table.concat(gone, ", "), solids)
 end
 
 return K

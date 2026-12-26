@@ -1,0 +1,239 @@
+--[[ How every monster's arm goes when it strikes, and the leap that goes with it.
+     Game/Combat hits whoever the arm touches on this way and nobody else, so the attack is what everybody sees.
+       Swings.path(id, low)       { speed, strike, contact, to, act, path = { { time, shoulder, claws }, ... } } from the middle of the
+                                  body at scale 1. Times are in the animation's own seconds. nil = no arm (yet): Combat measures
+       Swings.low(root, them)     true = the one in front crouches: it bends down for them ("SwingLow", low = true everywhere here)
+       Swings.push(root, id, them, low)  one frame of the leap (server, for a bot)
+       Swings.throw(root, id, them, low, done)  the whole leap (Client/Controls, for a player). done: the arm is furthest out.
+                                  Swings.stop() ends it early
+     The numbers were read from the running animation (method/attacks.md). Whoever changes a Swing in Cinema/Moves reads them again. ]]
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local Config = require(ReplicatedStorage.Shared.Config)
+local V3 = Vector3.new
+
+local Swings = { touch = 2.1 } -- half an arm, half a person, and a little kindness
+local SPRINT_LEFT = 1 -- somebody who runs gains about this much more than the monster's own legs do before the arm is there
+
+-- size: the body these were read from. strike: seconds from the click until the arm is furthest out.
+local ARMS = {
+	Bigfoot = {
+		size = 1.15, strike = 0.3, contact = 0.383,
+		path = {
+			{ 0.342, V3(1.2, 3.5, 0.2), V3(6.1, 0.6, -1.6) },
+			{ 0.358, V3(1.4, 3.4, -0.5), V3(5.1, -0.4, -3.5) },
+			{ 0.375, V3(1.4, 3, -1.5), V3(2.8, -1.9, -4.9) },
+			{ 0.392, V3(1.2, 2.2, -2.6), V3(-0.6, -3.3, -4.8) },
+			{ 0.408, V3(0.8, 1.6, -3.2), V3(-3, -3.3, -3.3) },
+			{ 0.425, V3(0.7, 1.4, -3.3), V3(-3.9, -2.6, -2.4) },
+		},
+		low = {
+			{ 0.333, V3(1.3, 2.9, -0.5), V3(6.4, -0.2, -0.7) },
+			{ 0.35, V3(1.4, 2.7, -1.1), V3(5.7, -1.4, -2.3) },
+			{ 0.367, V3(1.5, 2.2, -1.9), V3(4.1, -3, -3.6) },
+			{ 0.383, V3(1.3, 1.4, -2.8), V3(1.4, -4.7, -3.8) },
+			{ 0.4, V3(0.8, 0.2, -3.4), V3(-2.1, -5.2, -2.3) },
+			{ 0.417, V3(0.7, 0, -3.5), V3(-3.2, -4.4, -1.5) },
+		},
+	},
+	Yeti = {
+		size = 1.22, strike = 0.32, contact = 0.4,
+		path = {
+			{ 0.342, V3(1.3, 4.2, 0.6), V3(8.1, 2.9, -1.2) },
+			{ 0.358, V3(1.4, 4.1, 0.1), V3(7.6, 2, -3.3) },
+			{ 0.375, V3(1.7, 3.9, -0.6), V3(6.2, 0.6, -5.6) },
+			{ 0.392, V3(1.8, 3.4, -1.6), V3(3.3, -1.3, -7.3) },
+			{ 0.408, V3(1.7, 2.4, -2.8), V3(-1, -3.1, -7.3) },
+			{ 0.425, V3(1.3, 1.3, -3.6), V3(-4.5, -3.3, -5.4) },
+			{ 0.442, V3(1.1, 1.1, -3.8), V3(-5.2, -3, -4.4) },
+		},
+		low = {
+			{ 0.325, V3(1.5, 3.5, -0.2), V3(8.4, 1.9, -0.5) },
+			{ 0.342, V3(1.6, 3.4, -0.5), V3(8.3, 1, -1.8) },
+			{ 0.358, V3(1.7, 3.2, -1), V3(7.7, -0.3, -3.4) },
+			{ 0.375, V3(1.9, 2.8, -1.7), V3(6.2, -2.2, -5.1) },
+			{ 0.392, V3(2, 2, -2.6), V3(3.4, -4.5, -6.1) },
+			{ 0.408, V3(1.8, 0.8, -3.4), V3(-0.8, -6.1, -5.5) },
+			{ 0.425, V3(1.3, -0.6, -3.8), V3(-4.1, -5.8, -3.7) },
+			{ 0.442, V3(1.2, -0.8, -3.9), V3(-4.9, -5.2, -2.9) },
+		},
+	},
+	ElSilbon = {
+		size = 1, strike = 0.32, contact = 0.6,
+		path = {
+			{ 0.55, V3(-0.7, 2.5, -1), V3(-4.5, 0.7, -0.8) },
+			{ 0.567, V3(-0.8, 2.3, -1.4), V3(-4.1, -0.3, -2.1) },
+			{ 0.583, V3(-0.8, 2.1, -1.9), V3(-2.8, -1.5, -3.4) },
+			{ 0.6, V3(-0.7, 1.7, -2.6), V3(-0.7, -2.5, -3.9) },
+			{ 0.617, V3(-0.3, 1.1, -3.2), V3(1.8, -2.7, -3.1) },
+			{ 0.633, V3(0, 0.9, -3.4), V3(2.8, -2.1, -2.2) },
+			{ 0.65, V3(0.1, 0.9, -3.4), V3(3.2, -1.5, -1.6) },
+		},
+		low = {
+			{ 0.525, V3(-0.7, 1.1, -2.2), V3(-4.6, 0.9, -0.3) },
+			{ 0.542, V3(-0.8, 0.9, -2.3), V3(-4.6, -0.1, -0.8) },
+			{ 0.558, V3(-0.8, 0.7, -2.6), V3(-4.4, -1.3, -1.4) },
+			{ 0.575, V3(-0.7, 0.3, -2.9), V3(-3.5, -2.8, -1.9) },
+			{ 0.592, V3(-0.6, -0.2, -3.2), V3(-1.9, -4.1, -2) },
+			{ 0.608, V3(-0.2, -0.8, -3.5), V3(0.3, -4.6, -1.5) },
+			{ 0.625, V3(0.2, -1.3, -3.6), V3(2.1, -3.8, -0.7) },
+			{ 0.642, V3(0.3, -1.3, -3.6), V3(2.6, -3, -0.4) },
+		},
+	},
+	Wendigo = {
+		size = 1, strike = 0.3, contact = 0.6,
+		path = {
+			{ 0.55, V3(0.7, 1.7, -0.1), V3(6.4, 0.7, -1.1) },
+			{ 0.567, V3(0.8, 1.6, -0.4), V3(5.6, -0.5, -3.1) },
+			{ 0.583, V3(0.8, 1.4, -0.8), V3(3.5, -2, -4.8) },
+			{ 0.6, V3(0.6, 1.2, -1.3), V3(0.3, -3.3, -5.3) },
+			{ 0.617, V3(0.3, 0.8, -1.8), V3(-3.3, -3.6, -3.6) },
+			{ 0.633, V3(0.1, 0.7, -2), V3(-4.6, -2.9, -2.1) },
+			{ 0.65, V3(0, 0.7, -2), V3(-5.2, -2.2, -1.1) },
+		},
+		low = {
+			{ 0.55, V3(0.7, 0.8, -0.6), V3(6.4, -0.6, -1.1) },
+			{ 0.567, V3(0.8, 0.7, -0.9), V3(5.5, -2.3, -2.7) },
+			{ 0.583, V3(0.7, 0.4, -1.3), V3(3.5, -4.1, -3.8) },
+			{ 0.6, V3(0.6, 0.1, -1.7), V3(0.3, -5.5, -3.8) },
+			{ 0.617, V3(0.2, -0.4, -2.1), V3(-3.1, -5.3, -2.1) },
+			{ 0.633, V3(0, -0.5, -2.2), V3(-4.4, -4.4, -0.9) },
+		},
+	},
+	Krampus = {
+		size = 1, strike = 0.3, contact = 0.6,
+		path = {
+			{ 0.567, V3(1.3, 2.1, 0), V3(6, 0.4, -1.4) },
+			{ 0.583, V3(1.3, 2, -0.7), V3(4.7, -0.6, -3.7) },
+			{ 0.6, V3(1.3, 1.7, -1.6), V3(2.1, -2, -5.1) },
+			{ 0.617, V3(0.9, 1.1, -2.5), V3(-1.4, -3.2, -4.5) },
+			{ 0.633, V3(0.6, 0.8, -2.9), V3(-2.9, -3, -3.5) },
+			{ 0.65, V3(0.3, 0.7, -3), V3(-3.6, -2.7, -2.7) },
+		},
+		low = {
+			{ 0.567, V3(1.3, 1.4, -0.6), V3(6, -0.7, -1.4) },
+			{ 0.583, V3(1.3, 1.1, -1.3), V3(4.8, -2.3, -3.3) },
+			{ 0.6, V3(1.2, 0.6, -2.1), V3(2.2, -4.1, -4.2) },
+			{ 0.617, V3(0.8, -0.2, -2.8), V3(-1.2, -5, -3.2) },
+			{ 0.633, V3(0.4, -0.5, -3.1), V3(-2.6, -4.6, -2.3) },
+			{ 0.65, V3(0.2, -0.7, -3.2), V3(-3.3, -4.2, -1.6) },
+		},
+	},
+}
+local function ready(a, path)
+	local S = { size = a.size, strike = a.strike, contact = a.contact, speed = a.contact / a.strike, path = path, far = 0, to = path[#path][1] }
+	for _, k in path do
+		S.far = math.max(S.far, -k[3].Z)
+		k[2] /= a.size
+		k[3] /= a.size
+	end
+	return S
+end
+for _, a in ARMS do
+	a.high, a.low = ready(a, a.path), ready(a, a.low)
+	a.high.act, a.low.act = "Swing", "SwingLow"
+end
+
+function Swings.path(id, low)
+	local a = ARMS[id]
+	return a and (low and a.low or a.high)
+end
+
+local function flat(v)
+	return v * V3(1, 0, 1)
+end
+-- The nearest survivor in front, how far away, and how much of that straight ahead. them: actors on the server, models on the client.
+local function nearest(root, them)
+	local look, best, near, ahead = flat(root.CFrame.LookVector).Unit, nil, math.huge, math.huge
+	for _, s in them do
+		local model = typeof(s) == "Instance" and s or s.role == "Survivor" and s.alive and s.char
+		local body = model and model.PrimaryPart
+		if body and model:GetAttribute("Alive") then
+			local to = flat(body.Position - root.Position)
+			if to.Magnitude < near and (to.Magnitude < 2 or to.Unit:Dot(look) > 0.5) then
+				best, near, ahead = model, to.Magnitude, to:Dot(look)
+			end
+		end
+	end
+	return best, near, ahead
+end
+
+-- Does it strike low, because the one in front of it crouches?
+function Swings.low(root, them)
+	local s, far = nearest(root, them)
+	return s ~= nil and far < 16 and s:GetAttribute("Crouch") == true
+end
+
+-- Setting the body's velocity isn't enough: a Humanoid that stands still brakes it away within the same frame (the Yeti got 0.5
+-- of its 2.6 studs). A constraint is stronger. Whoever isn't asked for again is let go.
+local driven = {}
+local function drive(root, v)
+	local force = root:FindFirstChild("Leap")
+	if not force then
+		local at = Instance.new("Attachment")
+		at.Name, at.Parent = "LeapAt", root
+		force = Instance.new("LinearVelocity")
+		force.Name, force.Attachment0, force.RelativeTo = "Leap", at, Enum.ActuatorRelativeTo.World
+		force.VelocityConstraintMode = Enum.VelocityConstraintMode.Plane
+		force.PrimaryTangentAxis, force.SecondaryTangentAxis = Vector3.xAxis, Vector3.zAxis
+		force.Parent = root
+	end
+	force.MaxForce = root.AssemblyMass * 6000
+	force.PlaneVelocity, force.Enabled = Vector2.new(v.X, v.Z), true
+	driven[force] = os.clock() + 0.05
+end
+RunService.PostSimulation:Connect(function()
+	for force, over in driven do
+		if os.clock() > over then
+			force.Enabled = false
+			driven[force] = nil
+		end
+	end
+end)
+
+-- One moment of the leap. It is as long as the Reach slider in the F2 menu says, and stops where the arm reaches them well: it
+-- never runs past anybody, and somebody right in front of it isn't jumped over.
+function Swings.push(root, id, them, low)
+	local hum = root.Parent and root.Parent:FindFirstChildOfClass("Humanoid")
+	if not hum or root.Anchored or hum.FloorMaterial == Enum.Material.Air or flat(root.CFrame.LookVector).Magnitude < 0.01 then
+		return
+	end
+	local S = Swings.path(id, low)
+	local look = flat(root.CFrame.LookVector).Unit
+	local _, _, ahead = nearest(root, them)
+	if ahead < S.far * 0.75 then
+		drive(root, Vector3.zero)
+		return
+	end
+	local legs = math.max(0, hum.MoveDirection:Dot(look)) * hum.WalkSpeed
+	local leap = math.max(0, Config.Cryptids[id].Reach - S.far - Swings.touch + SPRINT_LEFT) / S.strike
+	drive(root, look * (legs + leap))
+end
+
+local going
+function Swings.stop()
+	if going then
+		going:Disconnect()
+		going = nil
+	end
+end
+
+function Swings.throw(root, id, them, low, done)
+	Swings.stop()
+	local ends = os.clock() + ARMS[id].strike
+	going = RunService.PreSimulation:Connect(function()
+		local char = root.Parent
+		if not char or char:GetAttribute("Stunned") or char:GetAttribute("Killing") then
+			Swings.stop()
+			return
+		end
+		if os.clock() > ends then
+			Swings.stop()
+			done()
+			return
+		end
+		Swings.push(root, id, them, low)
+	end)
+end
+
+return Swings

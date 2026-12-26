@@ -40,7 +40,7 @@ function Storm.nextLull(when)
 end
 
 function Storm.carry(when)
-	return 1 - 0.65 * Storm.gust(when)
+	return 1 - 0.5 * Storm.gust(when)
 end
 
 return Storm

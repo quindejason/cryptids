@@ -49,10 +49,10 @@ local ElSilbon = {
 		Count = { rooted = true, Hips = { -16, 0, 0 }, Waist = { -34, -14, 0 }, Head = { -30, -30, 0 }, Shift = { 0, -0.6, 0.13 }, Knees = { 0.55, 0, 0 }, LeftStep = { 0.1, 0.1, 14 }, RightStep = { 0.1, 0.1, 14 }, LeftShoulder = { 44, 0, -30 }, LeftElbow = { 56, 0, 0 }, LeftWrist = { 10, 0, 0 }, LeftHand = { 0.35, 0.2, 0 }, Sack1 = { 6, 0, -8 }, Sack2 = { 14, 0, 0 } },
 	},
 	Acts = {
-		Swing = { long = 1.25, blendOut = 0.4, hit = 0.58, keys = {
+		Swing = { low = 40, long = 1.25, blendOut = 0.4, hit = 0.58, keys = {
 			{ 0, {} },
-			{ 0.45, { Hips = { -10, 16, 0 }, Waist = { -20, 48, 6 }, Head = { -6, -12, 0 }, Shift = { 0, -0.05, 0.02 }, LeftShoulder = { -24, 0, 50 }, LeftElbow = { 30, 0, 0 }, LeftWrist = { -18, 0, 0 }, LeftHand = { 0, 1, 0 }, Sack1 = { 0, 0, -10 }, LeftStep = { 0.1, -0.5, 10 } } },
-			{ 0.62, { Hips = { -14, -22, 0 }, Waist = { -34, -40, -4 }, Head = { -6, 10, 0 }, Shift = { 0, -0.08, -0.06 }, LeftShoulder = { 70, 0, -6 }, LeftElbow = { 4, 0, 0 }, LeftWrist = { 12, 0, 0 }, LeftHand = { 0.1, 1, 0 }, Sack1 = { 0, 0, 22 }, LeftStep = { 0.1, 0.9, 0 } }, snap = true },
+			{ 0.45, { Hips = { -10, 16, 0 }, Waist = { -20, 48, 6 }, Head = { -6, -12, 0 }, Shift = { 0, -0.05, 0.02 }, LeftShoulder = { 49, 0, 58 }, LeftElbow = { 25, 0, 0 }, LeftWrist = { -18, 0, 0 }, LeftHand = { 0, 1, 0 }, Sack1 = { 0, 0, -10 }, LeftStep = { 0.1, -0.5, 10 } } },
+			{ 0.62, { Hips = { -20, -24, 0 }, Waist = { -34, -42, -4 }, Head = { 6, 10, 0 }, Shift = { 0, -0.1, -0.12 }, LeftShoulder = { 52, 0, 9 }, LeftElbow = { 4, 0, 0 }, LeftWrist = { 12, 0, 0 }, LeftHand = { 0.1, 1, 0 }, Sack1 = { 0, 0, 22 }, LeftStep = { 0.1, 0.9, 0 } }, snap = true },
 			{ 0.8, { Hips = { -10, -36, 0 }, Waist = { -26, -62, -6 }, Head = { -8, -6, 0 }, Shift = { 0.02, -0.06, -0.06 }, LeftShoulder = { 56, 0, -34 }, LeftElbow = { 22, 0, 0 }, LeftWrist = { -14, 0, 0 }, LeftHand = { 0.45, 0.3, 0 }, Sack1 = { 0, 0, 34 }, Sack2 = { 0, 0, 12 }, LeftStep = { 0.1, 0.9, 0 } } },
 			{ 1.25, {} },
 		} },

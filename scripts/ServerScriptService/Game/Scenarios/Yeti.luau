@@ -27,7 +27,7 @@ end
 
 return function(kit)
 	local props = kit.props
-	local need = math.clamp(math.round(1.5 * (kit.n + 1)), 3, 15)
+	local need = kit:need(3, 21)
 	local enough = math.ceil(need / 3) -- in one slide
 	local room = math.min(7, enough + 2)
 

@@ -56,10 +56,10 @@ SPEC = {
     },
     "Acts": {
         # the free arm swings back low, then comes round flat at head height; the sack pulls him past if he misses
-        "Swing": {"long": 1.25, "blendOut": .40, "hit": .58, "keys": [
+        "Swing": {"low": 40, "long": 1.25, "blendOut": .40, "hit": .58, "keys": [
             (0, {}),
-            (.45, {"Hips": (-10, 16, 0), "Waist": (-20, 48, 6), "Head": (-6, -12, 0), "Shift": (0, -.05, .02), "LeftShoulder": (-24, 0, 50), "LeftElbow": (30, 0, 0), "LeftWrist": (-18, 0, 0), "LeftHand": (0, 1, 0), "Sack1": (0, 0, -10), "LeftStep": (.1, -.5, 10)}),
-            (.62, {"Hips": (-14, -22, 0), "Waist": (-34, -40, -4), "Head": (-6, 10, 0), "Shift": (0, -.08, -.06), "LeftShoulder": (70, 0, -6), "LeftElbow": (4, 0, 0), "LeftWrist": (12, 0, 0), "LeftHand": (.10, 1, 0), "Sack1": (0, 0, 22), "LeftStep": (.1, .9, 0)}, "snap"),
+            (.45, {"Hips": (-10, 16, 0), "Waist": (-20, 48, 6), "Head": (-6, -12, 0), "Shift": (0, -.05, .02), "LeftShoulder": (49, 0, 58), "LeftElbow": (25, 0, 0), "LeftWrist": (-18, 0, 0), "LeftHand": (0, 1, 0), "Sack1": (0, 0, -10), "LeftStep": (.1, -.5, 10)}),
+            (.62, {"Hips": (-20, -24, 0), "Waist": (-34, -42, -4), "Head": (6, 10, 0), "Shift": (0, -.1, -.12), "LeftShoulder": (52, 0, 9), "LeftElbow": (4, 0, 0), "LeftWrist": (12, 0, 0), "LeftHand": (.10, 1, 0), "Sack1": (0, 0, 22), "LeftStep": (.1, .9, 0)}, "snap"),
             (.80, {"Hips": (-10, -36, 0), "Waist": (-26, -62, -6), "Head": (-8, -6, 0), "Shift": (.02, -.06, -.06), "LeftShoulder": (56, 0, -34), "LeftElbow": (22, 0, 0), "LeftWrist": (-14, 0, 0), "LeftHand": (.45, .3, 0), "Sack1": (0, 0, 34), "Sack2": (0, 0, 12), "LeftStep": (.1, .9, 0)}),
             (1.25, {}),
         ]},

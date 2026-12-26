@@ -461,10 +461,10 @@ def Lantern():                              # a railwayman's lamp. The glass is 
     lathe(s, (0, 0, .98), (0, 0, 1), [(0, .26), (.05, .32), (.12, .22), (.3, .2), (.34, .28), (.42, .06)], BRASS, 12)
     for a in range(4):
         t = math.pi / 4 + a * math.pi / 2
-        s.tube([(.33 * math.cos(t), .33 * math.sin(t), .2), (.36 * math.cos(t), .36 * math.sin(t), .7), (.26 * math.cos(t), .26 * math.sin(t), 1.1)], .022, BRASS, 4, caps=False)
+        s.tube([(.33 * math.cos(t), .33 * math.sin(t), .2), (.36 * math.cos(t), .36 * math.sin(t), .7), (.26 * math.cos(t), .26 * math.sin(t), 1.1)], .034, BRASS, 6, caps=False)
     for z in (.45, .75):
-        ring(s, (0, 0, z), (0, 0, 1), .35, .02, BRASS, 12, 4)
-    ring(s, (0, 0, 1.2), (0, 1, 0), .42, .025, RUST, 10, 4, arc=.5)
+        ring(s, (0, 0, z), (0, 0, 1), .36, .03, BRASS, 14, 6)
+    ring(s, (0, 0, 1.2), (0, 1, 0), .42, .032, RUST, 12, 6, arc=.5)
     return [s]
 
 

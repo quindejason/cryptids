@@ -8,6 +8,7 @@ local Client = script.Parent
 local View = require(Client:WaitForChild("View"))
 local Bodies = require(Client:WaitForChild("Bodies"))
 local Calls = require(Client:WaitForChild("Calls"))
+local Chain = require(Client:WaitForChild("Chain"))
 local Controls = require(Client:WaitForChild("Controls"))
 local Dev = require(Client:WaitForChild("Dev"))
 local Effects = require(Client:WaitForChild("Effects"))
@@ -36,8 +37,8 @@ local function hands()
 		return
 	end
 	local weld = item.PrimaryPart:FindFirstChildOfClass("Weld")
-	if weld and char.PrimaryPart then
-		weld.C0 = char.PrimaryPart.CFrame:Inverse() * workspace.CurrentCamera.CFrame * CFrame.new(-0.85, -1.4, -2.5) * CFrame.Angles(0, math.rad(20), 0)
+	if weld and weld.Part0 then
+		weld.C0 = weld.Part0.CFrame:Inverse() * workspace.CurrentCamera.CFrame * CFrame.new(-0.85, -1.4, -2.5) * CFrame.Angles(0, math.rad(20), 0)
 	end
 	for _, p in item:GetChildren() do
 		if p:IsA("BasePart") then
@@ -47,6 +48,7 @@ local function hands()
 end
 
 require(game:GetService("ReplicatedStorage"):WaitForChild("Cinema"):WaitForChild("Hands")).start(View, Bodies) -- first person for a monster that has hands of its own
+require(script.Parent:WaitForChild("KillCam"))
 Controls.start()
 Effects.start()
 RunService:BindToRenderStep("CryptidsTruck", Enum.RenderPriority.Camera.Value - 5, function(dt) -- before the camera, which may sit in it
@@ -74,6 +76,7 @@ RunService:BindToRenderStep("CryptidsCamera", Enum.RenderPriority.Camera.Value +
 	Sounds.step(dt)
 	Dev.step(dt)
 end)
+RunService:BindToRenderStep("CryptidsChain", Enum.RenderPriority.Camera.Value + 8, Chain.step) -- after Cinema/Hands (+6) and KillCam (+7) have put the camera where he really looks from
 RunService.PreSimulation:Connect(function(dt)
 	Film.move()
 	Bodies.step(dt)

@@ -2,7 +2,7 @@
        Skip.wait(seconds)     Round calls this in place of task.wait. It comes back when the film is over,
                               or earlier when enough players of this round want to skip.
      For the screens, on State: SkipYes and SkipNeed (0 = there is no vote now), and SkipAt = the server's
-     time when the picture starts to go dark. ]]
+     time when the picture starts to go dark. SkipFor: whose votes count. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
@@ -12,15 +12,18 @@ local State = ReplicatedStorage.State
 local Skip = {}
 local open, yes = false, {}
 
--- Only people in this round count, the monster too. Bots don't, and neither does somebody who left.
+-- Only the survivors of this round count (Brady, 26 Dec: "monsters vote shouldnt be needed for skiping"). Bots don't, and
+-- neither does somebody who left. With nobody but the monster there (a test alone), the monster decides.
 local function voters()
-	local out = {}
+	local out, monster = {}, {}
 	for _, a in Actors.list do
 		if a.player and a.player.Parent then
-			table.insert(out, a.player)
+			table.insert(a.role == "Survivor" and out or monster, a.player)
 		end
 	end
-	return out
+	local alone = #out == 0
+	State:SetAttribute("SkipFor", alone and "Cryptid" or "Survivor") -- Client/Skip
+	return alone and monster or out
 end
 
 local function count()

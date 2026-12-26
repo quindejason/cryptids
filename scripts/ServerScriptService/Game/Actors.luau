@@ -2,9 +2,32 @@
 -- all of this; clients only see the attributes on each character.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
+require(ReplicatedStorage.Shared.Balance) -- the sliders of the F2 menu change Config
+local Avatars = require(script.Parent.Avatars)
 local State = ReplicatedStorage.State
 
 local Actors = { list = {}, onDeath = nil }
+
+-- A monster's simple shape (Hull) begins at its hips, so it walked through tables, boats and cupboards (Brady, 26 Dec: "make sure big
+-- foot gets stopped by things too short"). A ball at the height of its shins stops at them. What is lower than its knee it steps over.
+local STEP = 1.9
+local function shins(char)
+	local hull, root, tall = char:FindFirstChild("Hull"), char.HumanoidRootPart, char:GetAttribute("Tall")
+	if not hull or not tall or char:FindFirstChild("Shins") then
+		return
+	end
+	local wide = math.min(hull.Size.X, hull.Size.Z)
+	local p = Instance.new("Part")
+	p.Name, p.Shape, p.Size = "Shins", Enum.PartType.Ball, Vector3.one * wide
+	p.Transparency, p.CastShadow, p.Massless, p.CanQuery, p.CanTouch = 1, false, true, false, false
+	p.CustomPhysicalProperties, p.CollisionGroup = PhysicalProperties.new(0.7, 0, 0, 100, 1), hull.CollisionGroup
+	local weld = Instance.new("Weld")
+	weld.Part0, weld.Part1 = root, p
+	weld.C0 = CFrame.new(0, STEP + wide / 2 - tall, 0)
+	p.CFrame = root.CFrame * weld.C0
+	weld.Parent = p
+	p.Parent = char
+end
 
 function Actors.add(char, role, player, name)
 	local hum = char:WaitForChild("Humanoid")
@@ -48,6 +71,9 @@ function Actors.add(char, role, player, name)
 		if info and info.Swim then -- it walks along the bed and Client/Serpent draws it at the surface. The engine's own swimming can't climb a bank
 			char:SetAttribute("Swims", true) -- Client/Eyes does the same for a player
 			hum:SetStateEnabled(Enum.HumanoidStateType.Swimming, false)
+		end
+		if not (info and info.Swim) then
+			shins(char)
 		end
 		hum.MaxHealth = 1e6
 		hum.Health = 1e6
@@ -185,22 +211,57 @@ function Actors.inWater(a)
 	return Actors.surface(a) ~= nil
 end
 
+-- Down on their knees they fit under low things (Client/Bodies bends them, and the lower body is lower for the walls too).
+-- Nobody can stand up where there is something over their head.
+local above = RaycastParams.new()
+above.FilterType, above.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
+local DOWN = 1.16 -- studs their hips come down. The pose in Client/Bodies bends the legs by just as much
+function Actors.crouch(a, want)
+	if want == (a.crouch == true) or a.role ~= "Survivor" then
+		return true
+	end
+	if not want then
+		local chars = {}
+		for _, o in Actors.list do
+			table.insert(chars, o.char)
+		end
+		above.FilterDescendantsInstances = chars
+		if workspace:Spherecast(a.root.Position, 0.7, Vector3.new(0, DOWN + a.root.Size.Y / 2 + 0.4, 0), above) then
+			return false
+		end
+	end
+	a.legs = a.legs or a.hum.HipHeight
+	a.crouch = want
+	a.hum.HipHeight = want and a.legs - DOWN or a.legs
+	Avatars.low(a.char, want)
+	a.char:SetAttribute("Crouch", want or nil)
+	return true
+end
+
 local function survivorSpeed(a, dt, now)
 	local S = Config.Survivor
+	if a.crouch and (a.sprintHeld or not a.wantLow or a.beingKilled) then -- running gets them up
+		a.wantLow = a.wantLow and not a.sprintHeld
+		Actors.crouch(a, false)
+	end
 	local moving = a.hum.MoveDirection.Magnitude > 0.1 or a.root.AssemblyLinearVelocity.Magnitude > 3
-	local sprinting = a.sprintHeld and moving and a.stamina > 0 and not a.working
+	local running = a.sprintHeld and moving and not a.working and not a.crouch
+	if a.stamina == 0 then
+		a.puffed = true
+	elseif a.stamina >= S.SecondWind then
+		a.puffed = false
+	end
+	local sprinting = running and not a.puffed
 	if sprinting then
 		a.stamina = math.max(0, a.stamina - dt / S.SprintSeconds)
 		a.tired = now + S.RecoverDelay
-		if a.stamina == 0 then
-			a.sprintHeld = false
-		end
 	elseif now > a.tired then
-		a.stamina = math.min(1, a.stamina + dt / S.RecoverSeconds)
+		local lost = now < (a.lostUntil or 0) -- it doesn't know where they are: time to breathe
+		a.stamina = math.min(1, a.stamina + dt / S.RecoverSeconds * (running and 0.5 or 1) * (lost and 2 or 1))
 	end
 	setAttr(a.char, "Sprinting", sprinting)
 	setAttr(a.char, "Stamina", math.round(a.stamina * 50) / 50)
-	local speed = sprinting and S.Sprint or S.Walk
+	local speed = sprinting and S.Sprint or running and S.Jog or a.crouch and S.Crouch or S.Walk
 	if a.carrying then
 		speed *= S.CarrySlow
 	end
@@ -224,7 +285,7 @@ function Actors.step(dt)
 			local info = Config.Cryptids[State:GetAttribute("Cryptid")]
 			speed = info.Swim and Actors.inWater(a) and info.Swim or info.Speed
 			if now < a.slowMissUntil then
-				speed *= 0.55
+				speed *= 0.5
 			end
 			if info.Winded then -- a long chase takes his breath away
 				local w = info.Winded
@@ -239,7 +300,7 @@ function Actors.step(dt)
 					local chasing = false
 					if a.root.AssemblyLinearVelocity.Magnitude > 8 then
 						for _, s in Actors.survivors() do
-							chasing = chasing or not s.aboard and (s.root.Position - a.root.Position).Magnitude < w.Near
+							chasing = chasing or s.chaseFrom ~= nil -- Combat.look
 						end
 					end
 					a.effort = math.max(0, (a.effort or 0) + (chasing and dt or -dt))
@@ -267,7 +328,7 @@ function Actors.step(dt)
 		if math.abs(a.hum.WalkSpeed - speed) > 0.05 then
 			a.hum.WalkSpeed = speed
 		end
-		local jump = held and 0 or (a.role == "Survivor" and 5 or 7)
+		local jump = held and 0 or (a.role == "Survivor" and (a.crouch and 0 or 5) or 7)
 		if a.hum.JumpHeight ~= jump then
 			a.hum.JumpHeight = jump
 		end

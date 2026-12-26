@@ -8,19 +8,26 @@ local Game = script.Parent.Parent
 local Actors = require(Game.Actors)
 local Calls = require(Game.Calls)
 local Combat = require(Game.Combat)
+local Spots = require(Game.Spots)
+local Ward = require(Game.Ward)
 local Storm = require(ReplicatedStorage.Shared.Storm)
 local Voices = require(ReplicatedStorage.Shared.Voices)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
 local DIG, CALM, TURN = 5, 1.5, 1 -- seconds: dig out, talk out of hiding, turn around
-local MOST = 11 -- twelve people have a voice, and one must be left over so that nobody can guard the last one
+local MOST = 20 -- there are 24 people, and some must be left over so that nobody can guard the last one
+local ANSWERS, AT_ONCE = 125, 3 -- how near you have to call for an answer (less in a gust), and how many answer, one after another
 local SCARED, BRAVE, FEAR = 6, 14, 14 -- it frightens them for so long, then not again for so long, from so near
 local LONELY = 150 -- nobody found for so long: the next one digs out alone
 local WORSE = 360 -- when the lulls get shorter
 local QUIET = 45 -- it can't copy anybody before that, so everybody has heard a real voice first
 local LURE, NEAR, LISTENS = 100, 30, 20 -- how far it throws a voice, who counts as lured, for how long
-local SHELTER, COLD = 20, 40 -- the cook car keeps you safe for so long, and then not for so long
+-- The train is safe, he can't get in and can't hit anybody in it (Brady, 26 Dec 2026). So nobody may sit in it all night: after
+-- SHELTER seconds the conductor sends them out again, by the door that is further from him, with a head start. Then not again for COLD
+local SHELTER, SOON, COLD, START = 25, 8, 20, 4
+-- Where the cars are, from the middle of the cook car: x, half as long as it is, door = only at the end
+local CARS = { { 0, 20 }, { -41, 17.5 }, { 89, 12.5, door = 1 } }
 local FIRE, BURNS, OUT = 15, 20, 90 -- a stirred fire keeps it away: studs, seconds, and seconds until it can be lit again
 local LEAVES = 75
 local BLIND, SEES = 2.5, 9 -- the conductor's lamp at the door, once the train is about to leave
@@ -34,66 +41,110 @@ end
 return function(kit)
 	local props, points = kit.props, kit.points
 	local safe = props.Safe
-	local need = math.min(math.round(1.5 * (kit.n + 1)), MOST) -- one and a half times everybody in the round (Brady)
+	local need = kit:need(3, MOST)
 	local lost, home, said, lures = {}, {}, {}, {}
 	local begun = os.clock()
 	local foundAt, boarding = begun, false
 	local car = safe.Position -- its middle. The doors are in the long sides, north and south
 	local floor = car.Y - safe.Size.Y / 2
-	local function door(side, out) -- a spot at one of the two doors
-		return Vector3.new(car.X, out > 8 and floor - 5 or floor, car.Z + side * out)
+	local function door(side, out, which) -- a spot at one of the two doors
+		if which and which.door then
+			return Vector3.new(car.X + which[1] + which[2] + math.max(0, out - 5), out > 8 and floor - 5 or floor, car.Z)
+		end
+		return Vector3.new(car.X + (which and which[1] or 0), out > 8 and floor - 5 or floor, car.Z + side * out)
 	end
 	local function on()
 		return kit.map:IsDescendantOf(workspace)
 	end
-	local function inside(p, more)
-		local q = safe.CFrame:PointToObjectSpace(p)
-		more = more or 0
-		return math.abs(q.X) < safe.Size.X / 2 + more and math.abs(q.Z) < safe.Size.Z / 2 + more and math.abs(q.Y) < safe.Size.Y / 2 + 1
+	local function within(p, more) -- any car somebody can walk into
+		local q = p - car
+		for _, k in CARS do
+			if math.abs(q.X - k[1]) < k[2] + (more or 0) and math.abs(q.Z) < safe.Size.X / 2 + (more or 0) and math.abs(q.Y) < safe.Size.Y / 2 + 1 then
+				return k
+			end
+		end
+		return nil
+	end
+	for _, k in CARS do -- he stands in the door and can't come in
+		for side = -1, 1, 2 do
+			if not k.door then
+				Ward.wall(kit.map, CFrame.new(car.X + k[1], car.Y, car.Z + side * 5.2), Vector3.new(k[2] * 2, 14, 1.2))
+			elseif side == k.door then
+				Ward.wall(kit.map, CFrame.new(car.X + k[1] + k[2], car.Y, car.Z), Vector3.new(1.2, 14, 11))
+			end
+		end
+	end
+	if Actors.cryptid() then
+		Ward.join(Actors.cryptid().char)
 	end
 	local function conductor(line)
 		Calls.say(Voices.sound("Conductor", line), car, { range = line == "Warm" and 40 or 900, who = "The conductor" })
 	end
 
 	------------------------------------------------------------ who is lost, and where
-	local names = {}
-	for _, who in Voices.Lost do
-		table.insert(names, who[1])
+	-- Brady, 26 Dec 2026: other places every round, and more people in all with more players, not only more to save. A few hide in
+	-- a cabin or a car (those places are built for it). Everybody else lies or wanders anywhere on the map (Game/Spots).
+	local names, looks = {}, {}
+	for _, list in { Voices.Lost, Voices.More } do -- everybody with a voice of their own first
+		local some = {}
+		for _, who in list do
+			table.insert(some, who[1])
+			looks[who[1]] = list == Voices.More and who[3] or who[1]
+		end
+		kit.rng:Shuffle(some)
+		table.move(some, 1, #some, #names + 1, names)
 	end
-	kit.rng:Shuffle(names)
-	local places, taken = {}, {}
+	local many = math.min(need + math.max(2, math.ceil(need / 4)), #names)
+	local shelters, graves, taken = {}, {}, {}
+	local walker
 	for i = 1, 16 do
-		places[i] = props["Lost" .. i]
+		local place = props["Lost" .. i]
+		local kind = place:GetAttribute("Kind")
+		if kind == "Hiding" then
+			table.insert(shelters, place)
+		elseif kind == "Buried" then
+			table.insert(graves, place)
+		else
+			walker = place
+		end
 	end
-	kit.rng:Shuffle(places)
-	local function take(ok)
-		for _, place in places do
-			if not taken[place] and ok(place) then
-				taken[place] = true
-				table.insert(lost, { place = place, kind = place:GetAttribute("Kind"), name = names[#lost + 1] })
-				return true
+	kit.rng:Shuffle(shelters)
+	local function lose(place)
+		table.insert(lost, { place = place, kind = place:GetAttribute("Kind"), name = names[#lost + 1] })
+		table.insert(taken, place.Position)
+	end
+	local function new(from, cf) -- a copy of one of the map's own places, somewhere else. cf = the ground there
+		local place = from:Clone()
+		local buried = place:GetAttribute("Kind") == "Buried"
+		local at = buried and cf * CFrame.new(0, 0.4, 0) * CFrame.Angles(math.pi / 2, 0, 0) or cf * CFrame.new(0, 2.5, 0)
+		local move = at * place.CFrame:Inverse()
+		for _, d in place:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.CFrame = move * d.CFrame
 			end
 		end
-		return false
+		place.CFrame = at
+		place.Name = "LostSpot"
+		place.Parent = props
+		lose(place)
 	end
-	local many = math.min(need + (need > 5 and 2 or 1), #names)
-	take(function(p) -- an easy first one
-		return p.Name == "Lost11" or p.Name == "Lost16"
-	end)
-	for _, kind in { "Buried", "Hiding", "Wandering" } do
-		take(function(p)
-			return p:GetAttribute("Kind") == kind
-		end)
+	local ROOM = Vector3.new(7, 5, 5)
+	for _, cf in Spots.find(kit, 1, { near = { car, 125 }, away = { { car, 65 } }, size = ROOM }) do -- an easy first one
+		new(graves[1], cf)
 	end
-	for _, apart in { 90, 45, 0 } do
-		while #lost < many and take(function(p)
-			for _, l in lost do
-				if away(l.place.Position, p.Position) < apart then
-					return false
-				end
-			end
-			return true
-		end) do
+	for i = 1, math.min(#shelters, math.max(1, math.round(many * 0.3))) do
+		lose(shelters[i])
+	end
+	local out = many - #lost
+	for i, cf in Spots.find(kit, out, { apart = 50, taken = taken, away = { { car, 80 } }, size = ROOM }) do
+		new(i % 5 == 2 and walker or graves[i % #graves + 1], cf)
+	end
+	for _, place in graves do -- the map's own: only if there was no room for enough of them. No glove in the snow without somebody
+		if #lost < many then
+			lose(place)
+		else
+			place.Mound:Destroy()
+			place.Dug:Destroy()
 		end
 	end
 	State:SetAttribute("Lost", table.concat(names, ",", 1, #lost))
@@ -130,7 +181,7 @@ return function(kit)
 		p.model:PivotTo(cf + Vector3.new(0, p.hum.HipHeight + p.root.Size.Y / 2, 0))
 	end
 	local function body(p, name, cf)
-		p.model = ReplicatedStorage.Passengers[name]:Clone()
+		p.model = ReplicatedStorage.Passengers[looks[name] or name]:Clone()
 		p.hum, p.root = p.model:FindFirstChildOfClass("Humanoid"), p.model.PrimaryPart
 		p.hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
 		p.root.Anchored = true
@@ -239,12 +290,21 @@ return function(kit)
 		end
 		return posts
 	end
-	local function sitDown(p) -- six on each bench at the long table
+	local function sitDown(p) -- six on each bench at the long table, and whoever comes later stands in the open car next door
 		local i = #home
+		if i > 12 then
+			i -= 13
+			local x = (i % 2 == 0 and 1 or -1) * (7.4 + 2.6 * (i // 6))
+			p.root.Anchored = true
+			animate(p, "idle")
+			stand(p, CFrame.lookAlong(Vector3.new(car.X - 41 + x, floor, car.Z + (i // 2 % 3 - 1) * 2.7), Vector3.new(-x, 0, 0)))
+			return
+		end
 		local side = i % 2 == 1 and 1 or -1
 		p.root.Anchored = true
 		animate(p, "sit")
-		p.model:PivotTo(CFrame.lookAlong(Vector3.new(car.X + 1.4 + ((i - 1) // 2 % 6) * 2.7, floor + 1.9 + p.root.Size.Y / 2 + 0.55, car.Z + 2.4 + side * 2.1), Vector3.new(0, 0, -side)))
+		p.model:PivotTo(CFrame.lookAlong(Vector3.new(car.X + 3.6 + ((i - 1) // 2 % 6) * 2.35, -- not in front of the doors
+			 floor + 1.9 + p.root.Size.Y / 2 + 0.55, car.Z + 2.4 + side * 2.1), Vector3.new(0, 0, -side)))
 	end
 	local Count = { "One", "Two", "Three", "Four" }
 	local function walkHome(p)
@@ -338,7 +398,6 @@ return function(kit)
 				p.hum.WalkSpeed = 11
 			end)
 		end
-		p.nextAt = os.clock() + kit.rng:NextNumber(12, 40)
 	end
 
 	------------------------------------------------------------ calling and answering
@@ -351,22 +410,27 @@ return function(kit)
 		table.insert(said, 1, key) -- from now on it can say this too
 		said[7] = nil
 		State:SetAttribute("Said", table.concat(said, ","))
-		if line ~= "Anybody" and line ~= "Where" then
-			return
-		end
-		local best, near
+		-- Marco Polo (Brady, 26 Dec 2026): whoever is near enough answers, the nearest first, one after another. And silence means
+		-- something too: nobody is here
+		local from, near = actor.root.Position, {}
+		local range = math.min(Calls.range(), ANSWERS * Storm.carry())
 		for _, p in lost do
-			local d = away(p.place.Position, actor.root.Position)
-			if not p.state and d < Calls.range() and os.clock() - (p.said or -99) > 6 and (not near or d < near) then
-				best, near = p, d
+			local far = away(p.place.Position, from)
+			if not p.state and far < range and os.clock() - (p.said or -99) > 4 then
+				table.insert(near, { p, far })
 			end
 		end
-		if best then
-			best.said = os.clock()
-			task.wait(kit.rng:NextNumber(0.8, 1.6))
-			if on() and not best.state then
-				answer(best, actor.root.Position)
-			end
+		table.sort(near, function(a, b)
+			return a[2] < b[2]
+		end)
+		for i = 1, math.min(#near, AT_ONCE) do
+			local p = near[i][1]
+			p.said = os.clock()
+			task.delay(0.8 + (i - 1) * 1.5 + kit.rng:NextNumber(0, 0.5), function()
+				if on() and not p.state and not boarding then
+					answer(p, from)
+				end
+			end)
 		end
 	end
 	Combat.call = function(c, value) -- the Wendigo, with somebody's voice
@@ -408,7 +472,7 @@ return function(kit)
 	------------------------------------------------------------ safe places
 	local burning = {}
 	kit.safe = function(p) -- bots leave whoever stands there alone
-		if inside(p) then
+		if within(p) then
 			return true
 		end
 		for fire, over in burning do
@@ -462,28 +526,34 @@ return function(kit)
 	local blindAgain, warmAt, came, brightAt = 0, 0, 1, 0
 	kit:everyTick(function(dt)
 		local now, c = os.clock(), Actors.cryptid()
-		local open = false -- somebody has stayed in the car too long: now it may come in
 		for _, s in Actors.survivors() do
 			if s.frozen then
 				continue
 			end
-			local within = inside(s.root.Position)
-			s.within = within and (s.within or 0) + dt or s.within and s.within > SHELTER and s.within or nil
-			if within and s.within < 0.3 and now > warmAt and now - begun > 20 then
+			local at = within(s.root.Position)
+			local before = s.within or 0
+			s.within = at and before + dt or math.max(0, before - 1.25 * dt)
+			local again = now - (s.sent or -99) < COLD -- he has only just sent them out
+			local stay = again and 2.5 or SHELTER
+			if at and before == 0 and now > warmAt and now - begun > 20 then
 				warmAt = now + 60
 				conductor("Warm")
 			end
-			if within and s.within > SHELTER and not boarding then
-				if not s.sent then
-					s.sent = now
-					kit:hint(s, "They are still out there. Go and find them")
+			if at and not boarding and now - begun > 30 then
+				if not again and before < SHELTER - SOON and s.within >= SHELTER - SOON then
+					kit:hint(s, "The conductor: they are still out there. " .. SOON .. " more seconds, then out with you")
+				elseif s.within > stay and not s.beingKilled then
+					local side = c and c.root.Position.Z > car.Z and -1 or 1
+					s.char:PivotTo(CFrame.lookAlong(door(side, 17, at) + Vector3.new(0, s.hum.HipHeight + s.root.Size.Y / 2 + 0.6, 0), at.door and Vector3.xAxis or Vector3.new(0, 0, side)))
+					s.within, s.sent = 0, now
+					s.ahead = again and 0 or now + START
+					if s.player then
+						Effect:FireClient(s.player, "Blink", at.door and Vector3.xAxis or Vector3.new(0, 0, side))
+					end
+					kit:hint(s, again and "The conductor: not again so soon" or "The conductor sends you out. The Wendigo can't grab you for " .. START .. " seconds. Go")
 				end
-				open = true
-			elseif s.sent and now - s.sent > COLD then
-				s.sent, s.within = nil, nil
 			end
-			local ok = within and (boarding or not s.sent)
-			s.aboard = ok or not within and kit.safe(s.root.Position)
+			s.aboard = at ~= nil or now < (s.ahead or 0) or kit.safe(s.root.Position)
 			-- a voice that wasn't a person
 			for _, l in lures do
 				if now < l.over and not l.seen[s] and away(l.at, s.root.Position) < NEAR then
@@ -511,9 +581,10 @@ return function(kit)
 			end
 		end
 		if c and c.alive then
-			if inside(c.root.Position, 1.5) then
-				if not open then
-					c.char:PivotTo(CFrame.lookAlong(door(came, 19) + Vector3.new(0, c.hum.HipHeight + c.root.Size.Y / 2 + 1, 0), Vector3.new(0, 0, came)))
+			local at = within(c.root.Position, -1) -- the walls keep him out. This is only for whoever gets past them
+			if at then
+				do
+					c.char:PivotTo(CFrame.lookAlong(door(came, 19, at) + Vector3.new(0, c.hum.HipHeight + c.root.Size.Y / 2 + 1, 0), Vector3.new(0, 0, came)))
 					c.stunnedUntil = now + 1.5
 					if now > brightAt then
 						brightAt = now + 25
@@ -532,7 +603,7 @@ return function(kit)
 
 	------------------------------------------------------------ the night
 	local crew = { name = "Conductor" }
-	body(crew, "Conductor", CFrame.lookAlong(Vector3.new(car.X + 3.6, floor, car.Z + 1.6), Vector3.new(-0.3, 0, 1)))
+	body(crew, "Conductor", CFrame.lookAlong(Vector3.new(car.X - 6.5, floor, car.Z + 2.6), Vector3.new(1, 0, -0.35))) -- beside the doors, not in the way
 	conductor("Back")
 	task.spawn(function()
 		repeat
@@ -544,21 +615,20 @@ return function(kit)
 			c.char:SetAttribute("AbilityReadyAt", workspace:GetServerTimeNow() + QUIET)
 		end
 	end)
-	local worse, spokeAt = false, 0
+	local worse, spokeAt = false, os.clock() + 20
 	while #home < need do
 		task.wait(0.25)
 		local now, lull = os.clock(), Storm.gust() < 0.25
 		for _, p in lost do
 			if p.task and p.task.complete then
 				free(p)
-			elseif not p.state and now > p.nextAt and now > spokeAt and lull then
-				p.nextAt = now + kit.rng:NextNumber(25, 40)
-				spokeAt = now + kit.rng:NextNumber(3, 5) -- one after another, or nobody can tell where it came from
-				if now - begun > 240 and kit.rng:NextNumber() < 0.4 then
-					speak(p, "Hands", 60)
-				else
-					speak(p, kit.rng:NextNumber() < 0.5 and "Help" or "HelpMe")
-				end
+			end
+		end
+		if now > spokeAt and lull then -- by themselves they call only now and then (Brady). To find them, call out
+			spokeAt = now + kit.rng:NextNumber(35, 60)
+			local p = lost[kit.rng:NextInteger(1, #lost)]
+			if not p.state then
+				speak(p, other({ "Help", "HelpMe", "Hands", "Hello" }))
 			end
 		end
 		if now - foundAt > LONELY then
@@ -595,8 +665,18 @@ return function(kit)
 		kit:task(step, {
 			action = "Get on board", object = "Cook car", hold = 0.6, range = 12,
 			done = function(a)
+				-- It was the player's own computer that moved the body, and it went on doing that: it slid and got stuck in the bench
+				-- (Brady: "when the player gets on the train its a bit glitchy"). Now it stands still, and the picture goes dark for a moment
 				a.aboard, a.frozen = true, true
-				a.char:PivotTo(CFrame.lookAlong(Vector3.new(car.X - 2 + 2.4 * (aboard % 5), floor + a.hum.HipHeight + a.root.Size.Y / 2 + 0.2, car.Z - 1.6 - 1.6 * (aboard // 5)), Vector3.new(0, 0, side)))
+				kit:letGo(a, true)
+				a.root.Anchored = true
+				a.root.AssemblyLinearVelocity = Vector3.zero
+				a.char:SetAttribute("LightOn", false)
+				if a.player then
+					Effect:FireClient(a.player, "Blink", Vector3.new(0.45, -0.05, 1))
+				end
+				kit:sound("StepWood", a.root, 1, 60)
+				a.char:PivotTo(CFrame.lookAlong(Vector3.new(car.X - 2 + 2.4 * (aboard % 5), floor + a.hum.HipHeight + a.root.Size.Y / 2 + 0.2, car.Z - 1.6 - 1.6 * (aboard // 5)), Vector3.zAxis)) -- they look at the table
 				aboard += 1
 				kit:progress(aboard)
 			end,

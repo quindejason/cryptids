@@ -3,6 +3,7 @@
 -- far apart: so there is no last thing he could stand beside. What Brady approved: plan/NEXT.md, number 9.
 local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Actors = require(script.Parent.Parent.Actors)
+local Spots = require(script.Parent.Parent.Spots)
 local State = game:GetService("ReplicatedStorage").State
 local Effect = game:GetService("ReplicatedStorage").Remotes.Effect
 
@@ -18,13 +19,90 @@ local function light(flame, on, k)
 	flame.PointLight.Brightness = (on and 1.6 or 0.5) * (k or 1)
 end
 
+-- Which boots wait tonight. The map has two pairs at every house with a sign. Brady, 26 Dec 2026: far too easy, "either more spread
+-- out or a higher count per player". So now it is both: some of those, and the rest anywhere on the map, against a wall, a
+-- fence or a tree, and all of them as far from each other as they get. Returns { { boots, flame }, .. }
+local function bootsFor(kit, count)
+	local props = kit.props
+	local doors, sets = {}, {}
+	while props:FindFirstChild("Boots" .. #doors + 1) do
+		local i = #doors + 1
+		local boots = props["Boots" .. i]
+		local set = { boots = boots, flame = props["BootLight" .. i], parts = {} }
+		for _, d in workspace:GetPartBoundsInRadius(boots.Position, 5) do -- what stands there: the pair, and the lantern
+			if (d.Name == "Boots" or d.Name == "Lantern") and d:IsDescendantOf(kit.map) and not set.parts[d.Name] and d ~= boots then
+				set.parts[d.Name] = d
+			end
+		end
+		doors[i] = set
+	end
+	local template = doors[1]
+	for _, set in doors do
+		if set.parts.Boots and set.parts.Lantern then
+			template = set
+		end
+	end
+	kit.rng:Shuffle(doors)
+	local places = {}
+	for _, set in doors do -- one pair at a house, and at most half of them
+		local alone = #sets < math.floor(count / 2)
+		for _, other in sets do
+			alone = alone and (other.boots.Position - set.boots.Position).Magnitude > 40
+		end
+		if alone then
+			table.insert(sets, set)
+			table.insert(places, set.boots.Position)
+			set.used = true
+		end
+	end
+	local away = {}
+	for i = 1, #PLACES do
+		table.insert(away, { kit.points["Gifts" .. i]["1"].Position, 45 }) -- no boots where the presents lie: that would be no way at all
+	end
+	local base = template.boots.CFrame * CFrame.new(0, -1.1, 0)
+	for _, cf in Spots.find(kit, count - #sets, { apart = 45, taken = places, away = away, wall = true, size = Vector3.new(5, 3, 2.6) }) do
+		local function copy(d)
+			local new = d:Clone()
+			local move = cf * base:Inverse()
+			for _, p in { new, table.unpack(new:GetDescendants()) } do
+				if p:IsA("BasePart") then
+					p.CFrame = move * p.CFrame
+				end
+			end
+			new.Parent = kit.map
+			return new
+		end
+		local set = { boots = copy(template.boots), flame = copy(template.flame), used = true }
+		set.boots:SetAttribute("House", nil)
+		for _, d in template.parts do
+			copy(d)
+		end
+		table.insert(sets, set)
+	end
+	for _, set in doors do
+		if #sets >= count then
+			break
+		elseif not set.used then -- there wasn't room for enough of them out there
+			set.used = true
+			table.insert(sets, set)
+		end
+	end
+	for _, set in doors do
+		if not set.used then
+			set.boots:Destroy()
+			set.flame:Destroy()
+			for _, d in set.parts do
+				d:Destroy()
+			end
+		end
+	end
+	return sets
+end
+
 return function(kit)
 	local props, points = kit.props, kit.points
-	local all = {}
-	while props:FindFirstChild("Boots" .. #all + 1) do
-		table.insert(all, props["Boots" .. #all + 1])
-	end
-	local need = math.min(math.round(1.5 * (kit.n + 1)), #all - SPARE) -- one and a half times everybody in the round (Brady)
+	local need = kit:need(4, 30)
+	local all = bootsFor(kit, need + math.max(SPARE, math.ceil(need / 4)))
 
 	---------------------------------------------------------------- the presents
 	for _, name in { "Spilled", "Parcel5", "Parcel6" } do -- those were for the film
@@ -36,17 +114,33 @@ return function(kit)
 	-- fewer where they start: a round is won with a few long ways, not at the first doorstep
 	local each = math.clamp(math.ceil(need * 0.4), 3, 6)
 	local many = { each // 2 + 1, each, each - 1, each - 1 }
+	local more = need + SPARE - many[1] - many[2] - many[3] - many[4] -- a big group needs more than lie there at once
 	for i, label in PLACES do
 		local folder = points["Gifts" .. i]
 		kit:scatter("Present", many[i], folder)
+		local nextAt = 0
 		local clear = kit:marker(folder["1"], label, "")
 		kit:everyTick(function() -- a place that is empty isn't worth the way
 			if clear then
-				local left = false
+				local left, now = 0, os.clock()
 				for _, t in kit.tasks do
-					left = left or t.item == "Present" and (t.part.Position - folder["1"].Position).Magnitude < 24
+					left += t.item == "Present" and (t.part.Position - folder["1"].Position).Magnitude < 24 and 1 or 0
 				end
-				if done or not left then
+				if more > 0 and left < 2 and now > nextAt and not done then -- another one, at a place where nothing lies
+					nextAt = now + 6
+					for _, spot in folder:GetChildren() do
+						local free = true
+						for _, t in kit.tasks do
+							free = free and not (t.item == "Present" and (t.part.Position - spot.Position).Magnitude < 2.5)
+						end
+						if free then
+							more -= 1
+							kit:item("Present", spot.CFrame)
+							break
+						end
+					end
+				end
+				if done or left == 0 and more <= 0 then
 					clear()
 					clear = nil
 				end
@@ -57,8 +151,9 @@ return function(kit)
 	---------------------------------------------------------------- the boots
 	kit:objective(1, "Put a present in every pair of boots you can find", need, 1)
 	local full, houses = 0, {}
-	for i, boots in all do
-		local flame, house = props["BootLight" .. i], boots:GetAttribute("House")
+	for _, set in all do
+		local boots, flame = set.boots, set.flame
+		local house = boots:GetAttribute("House")
 		light(flame, false)
 		if house then
 			houses[house] = (houses[house] or 0) + 1

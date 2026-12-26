@@ -10,7 +10,7 @@ local Truck = require(game:GetService("ReplicatedStorage").Client.Truck)
 local State = game:GetService("ReplicatedStorage").State
 
 -- What is missing, the most important first. A small group only looks for the first few, and the rest is on the truck already.
-local PARTS = { "Battery", "Wheel", "Gas can", "Fan belt", "Wheel", "Gas can", "Radiator", "Spark plugs", "Wheel", "Gas can", "Wheel", "Gas can", "Headlight", "Headlight", "Gas can" }
+local PARTS = { "Battery", "Wheel", "Gas can", "Fan belt", "Wheel", "Gas can", "Radiator", "Spark plugs", "Wheel", "Gas can", "Wheel", "Gas can", "Headlight", "Headlight", "Gas can", "Gas can", "Gas can", "Gas can", "Gas can", "Gas can" }
 local DOES = { -- what you do with it, how long that takes, and how the list at the top of the screen calls it
 	Battery = { "Connect the battery", 2, "battery", "batteries" }, Wheel = { "Bolt on the wheel", 2.6, "wheel", "wheels" }, ["Gas can"] = { "Pour in the gas", 2.6, "gas can", "gas cans" },
 	["Fan belt"] = { "Fit the fan belt", 2, "fan belt", "fan belts" }, Radiator = { "Set in the radiator", 2.4, "radiator", "radiators" },
@@ -25,7 +25,7 @@ return function(kit)
 	local truck = kit.props.CrewTruck
 	local middle = truck:GetPivot().Position
 	local spots = { Start = truck.StartSpot, Tail = truck.TailSpot, Left = truck.LeftSpot, Right = truck.RightSpot }
-	local need = math.clamp(math.round(1.5 * (kit.n + 1)), 3, #PARTS)
+	local need = kit:need(3, #PARTS)
 
 	---------------------------------------------------------------- the floodlights
 	local near, rest, over = 0, 0, false

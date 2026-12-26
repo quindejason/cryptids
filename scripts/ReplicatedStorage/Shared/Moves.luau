@@ -307,6 +307,27 @@ for _, m in script.Parent.Parent:WaitForChild("Cinema"):WaitForChild("Moves"):Ge
 	Moves[m.Name] = require(m)
 end
 
+-- "SwingLow": the same swing with the back bent, for somebody who crouches. Swing.low = by how much. Shared/Swings has both ways.
+for _, m in Moves do
+	local swing = m.Acts and m.Acts.Swing
+	if swing and swing.low then
+		local low = table.clone(swing)
+		low.keys = {}
+		for i, k in ipairs(swing.keys) do
+			local pose = table.clone(k[2])
+			if next(pose) then
+				local w, h, s, head = pose.Waist or { 0, 0, 0 }, pose.Hips or { 0, 0, 0 }, pose.Shift or { 0, 0, 0 }, pose.Head or { 0, 0, 0 }
+				pose.Waist = { w[1] - swing.low * 0.7, w[2], w[3] }
+				pose.Hips = { h[1] - swing.low * 0.3, h[2], h[3] }
+				pose.Shift = { s[1], s[2] - 0.1, s[3] }
+				pose.Head = { head[1] + swing.low * 0.7, head[2], head[3] } -- it keeps looking at them
+			end
+			low.keys[i] = { k[1], pose, snap = k.snap }
+		end
+		m.Acts.SwingLow = low
+	end
+end
+
 local Curve = require(script.Parent.Curve)
 
 local function seat(key, scale)

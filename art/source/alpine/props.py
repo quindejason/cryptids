@@ -515,12 +515,12 @@ def parcel(name, w, d, h, strip, band):
 def Boots():                                 # three pairs on a doorstep, waiting for sweets
     s = Shape("Boots_Solid", 5)
     r = R(6)
-    for k, (x, size, strip) in enumerate(((-1.7, 1.0, WOOD), (0, .8, RED), (1.4, .62, TIMBER))):
+    for k, (x, size, strip) in enumerate(((-1.7, 1.0, PAPER), (0, .8, RED), (1.4, .62, GREEN))):
         for e in (-1, 1):
             c, t = V(x + e * .36 * size, 0, 0), Z(e * -7 + r.uniform(-5, 5))
             P = lambda a, b, c_: c + t @ (V(a, b, c_) * size)
-            s.tube([P(0, .24, .12), P(0, .2, .6), P(0, .24, 1.2), P(0, .26, 1.75)], [q * size for q in (.30, .29, .31, .36)], strip, 10, squash=1.0)
-            s.tube([P(0, .42, .24), P(0, 0, .27), P(0, -.5, .22), P(0, -.86, .17)], [q * size for q in (.24, .29, .27, .13)], strip, 9, squash=.85)
+            s.tube([P(0, .24, .12), P(0, .2, .6), P(0, .24, 1.2), P(0, .26, 1.75)], [q * size for q in (.30, .29, .31, .36)], strip, 12, squash=1.0, scale=45)
+            s.tube([P(0, .42, .24), P(0, 0, .27), P(0, -.5, .22), P(0, -.86, .17)], [q * size for q in (.24, .29, .27, .13)], strip, 12, squash=.85, scale=45)
             s.box(V(.6, .5, .13) * size, P(0, .34, .06), IRON, t)
             s.box(V(.58, .8, .09) * size, P(0, -.45, .05), IRON, t)
             ring(s, P(0, .26, 1.72), (0, 0, 1), .36 * size, .05 * size, PLASTER, 10, 5)
@@ -624,18 +624,30 @@ def Trough():                                # a hollow log with a spout, frozen
 
 @prop
 def WoodStack():                             # 8 long, 5 high, split logs with their ends out
+    # Each log keeps to its own circle and the rows lie in each other's gaps, so that nothing cuts through anything (Brady, 26 Dec 2026).
     s = Shape("WoodStack_Solid", 5)
     r = R(8)
+    q = .31                                  # half the way from one log to the next
+    s.box((8.2, 1.2, 5.1), (0, 0, 2.6), IRON)     # the dark between them. Nobody sees the wall through the pile
     for row in range(9):
-        x = -4 + r.uniform(0, .3)
-        while x < 3.8:
-            w = r.uniform(.5, .82)
-            c, a = V(x + w / 2, r.uniform(-.12, .12), .3 + row * .55), r.uniform(0, 120)
-            n = 3 if r.random() < .6 else 5
-            P = [(w * .62 * math.cos(math.radians(a + 360 * i / n)), w * .5 * math.sin(math.radians(a + 360 * i / n))) for i in range(n)]
-            s.slab(P, 1.9, c, WOOD if r.random() < .6 else TIMBER, scale=4)
-            x += w
-    for x in (-4.2, 4.2):
+        n = 13 - row % 2
+        for k in range(n):
+            c = V((k - (n - 1) / 2) * 2 * q, r.uniform(-.1, .1), .34 + row * q * 1.76)
+            m, a, w = q * r.uniform(.94, .99), r.uniform(0, 360), r.random()
+            if w < .5:                       # a whole one: bark round it, pale at both ends
+                s.tube([c - V(0, .95, 0), c + V(0, .95, 0)], m, TIMBER, 9, caps=False)
+                for y in (-.955, .955):
+                    s.tube([c + V(0, y * .98, 0), c + V(0, y, 0)], [m * .99, m * .9], WOOD, 9, scale=9)
+            else:                            # split in two or in four, with a gap between the pieces
+                many = 2 if w < .8 else 4
+                for h in range(many):
+                    t0 = 360 / many * h + a
+                    t = [math.radians(t0 + 360 / many * i / 5) for i in range(6)]
+                    mid = math.radians(t0 + 180 / many)
+                    P = [(m * .94 * math.cos(x), m * .94 * math.sin(x)) for x in t] + ([(0, 0)] if many == 4 else [])
+                    P = [(x + .035 * math.cos(mid), z + .035 * math.sin(mid)) for x, z in P]
+                    s.slab(P, 1.9 - .06 * r.random(), c, WOOD if (h + k) % 3 else TIMBER, scale=6)
+    for x in (-4.26, 4.26):
         s.box((.35, .5, 6), (x, 0, 2.6), TIMBER)
     blanket(s, (-4.2, -.95, 5.15), (8.4, 0, 0), (0, 1.9, 0), (0, 0, 1), .75, 2, over=.2)
     note("WoodStack", "block", (0, 0, 2.6), (8.6, 2, 5.6))

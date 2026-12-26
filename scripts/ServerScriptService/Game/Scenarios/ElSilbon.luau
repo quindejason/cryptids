@@ -1,9 +1,9 @@
 -- Venezuela, 1974: find the bones he left on the doorsteps and bury them in his father's grave.
 -- There are always more bones than are needed, a bone he guards turns up somewhere else, and he doesn't dare to
 -- go near the grave. So he can't win by standing still. The design: plan/our-four/2-el-silbon.md
-local PhysicsService = game:GetService("PhysicsService")
 local Actors = require(script.Parent.Parent.Actors)
 local Combat = require(script.Parent.Parent.Combat)
+local Ward = require(script.Parent.Parent.Ward)
 
 local DOORS = 7
 local GUARD_RANGE, GUARD_SECONDS = 30, 12 -- this close to a bone, this long, with nobody to chase
@@ -18,39 +18,13 @@ local function flat(a, b)
 	return ((a - b) * Vector3.new(1, 0, 1)).Magnitude
 end
 
--- A wall around the grave that only he feels.
-local function ward(map, grave)
-	local function group(name)
-		if not PhysicsService:IsCollisionGroupRegistered(name) then
-			PhysicsService:RegisterCollisionGroup(name)
-		end
-	end
-	group("Monster")
-	group("Ward")
-	for _, g in PhysicsService:GetRegisteredCollisionGroups() do
-		PhysicsService:CollisionGroupSetCollidable("Ward", g.name, g.name == "Monster")
-	end
-	PhysicsService:CollisionGroupSetCollidable("Monster", "CryptidSkin", false)
-	local wall = Instance.new("Part")
-	wall.Name, wall.Shape = "Ward", Enum.PartType.Cylinder
-	wall.Size = Vector3.new(90, GRAVE_RANGE * 2, GRAVE_RANGE * 2)
-	wall.CFrame = CFrame.new(grave.Position) * CFrame.Angles(0, 0, math.pi / 2)
-	wall.Anchored, wall.Transparency, wall.CanQuery, wall.CanTouch, wall.CastShadow = true, 1, false, false, false
-	wall.CollisionGroup = "Ward"
-	local through = Instance.new("PathfindingModifier") -- bots who carry a bone may walk in
-	through.PassThrough = true
-	through.Parent = wall
-	wall.Parent = map
-	return wall
-end
-
 return function(kit)
 	local grave = kit.props.Grave
 	local doors = {}
 	for i = 1, DOORS do
 		doors[i] = kit.props["Doorstep" .. i]
 	end
-	local need = math.round(1.5 * (kit.n + 1)) -- one and a half times everybody in the round (Brady)
+	local need = kit:need()
 	local more, nextAt = math.max(0, need + 2 - DOORS), 0 -- so many come later: there are seven doorsteps
 
 	local bones = {} -- the ones lying about: { t = its task, door = where, backAt = when a dropped one goes home }
@@ -97,9 +71,9 @@ return function(kit)
 		end
 	end
 
-	local wall = ward(kit.map, grave)
+	local wall = Ward.wall(kit.map, CFrame.new(grave.Position) * CFrame.Angles(0, 0, math.pi / 2), Vector3.new(90, GRAVE_RANGE * 2, GRAVE_RANGE * 2), Enum.PartType.Cylinder)
 	local c = Actors.cryptid()
-	c.char:FindFirstChild("Hull", true).CollisionGroup = "Monster"
+	Ward.join(c.char)
 	kit.safe = function(position)
 		return wall.CanCollide and flat(position, grave.Position) < GRAVE_RANGE
 	end

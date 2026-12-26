@@ -42,6 +42,7 @@ Art.Cells = {}
 for i, name in cells do
 	Art.Cells[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128
 end
+Art.Cells.Crouch = Art.Cells.Person -- until crouching has an icon of its own
 Art.Cells.ElSilbon = Art.Cells.Run -- until his whistle has an icon of its own
 Art.Cells.Wendigo = Art.Cells.Person -- until its call has an icon of its own
 Art.Cells.Krampus = Art.Cells.Attack -- until his chain has an icon of its own

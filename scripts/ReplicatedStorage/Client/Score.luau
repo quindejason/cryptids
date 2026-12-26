@@ -131,14 +131,14 @@ local function tension(eye)
 			end
 		end
 	end
-	-- El Silbon can't help whistling, always on the same beat for everybody. It comes from nowhere: only how
-	-- faint it is says how near he is, so until you see him nothing else may tell you.
+	-- El Silbon can't help whistling, always on the same beat for everybody. It comes from where he is, but how
+	-- loud it is lies: the fainter, the nearer. Until you see him nothing else may tell you.
 	local info = View.info()
 	local every = info and info.Whistle
 	if every then
 		local beat = workspace:GetServerTimeNow() // every
 		if beat == whistled + 1 then -- when a hunt has only just begun, wait for the next beat
-			require(game:GetService("ReplicatedStorage").Cinema.Whistle)(Sounds, survivor and d or 60)
+			require(game:GetService("ReplicatedStorage").Cinema.Whistle)(Sounds, survivor and d or 60, survivor and other.PrimaryPart or nil)
 		end
 		whistled = beat
 	end

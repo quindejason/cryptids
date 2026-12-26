@@ -1,0 +1,124 @@
+--[[ Finds places on a map that nobody chose by hand, so that every round is a new search.
+       Spots.find(kit, count, o)  up to count CFrames on the ground, upright. Yields: it takes about a second.
+         o.apart    at least so far from each other, if there is room (it gives way before the count does)
+         o.taken    positions that count as chosen already (o.apart, and spreading out)
+         o.away     { { position, studs }, .. } not closer to these than that
+         o.near     { position, studs } not further from it than that
+         o.size     how much room it needs, as a box standing on the ground
+         o.wall     true: close to a wall, a tree or a rock, with its back (+Z) to it
+     A place is good when it lies on open ground (nothing over it), is flat, dry, and free of everything solid, and when somebody can walk
+     there from where they start. The spots come spread out: each one is the furthest from the ones before.
+     Used by Scenarios/Wendigo (lost people) and Scenarios/Krampus (boots). ]]
+local PathfindingService = game:GetService("PathfindingService")
+local FLAT = Vector3.new(1, 0, 1)
+local TRIES = 420
+
+local Spots = {}
+
+local function flat(a, b)
+	return ((a - b) * FLAT).Magnitude
+end
+
+-- Half the width of the map, from the four walls around it.
+local function middle(map)
+	local lo, hi = Vector3.one * 1e6, -Vector3.one * 1e6
+	for _, wall in map.Border:GetChildren() do
+		lo, hi = lo:Min(wall.Position), hi:Max(wall.Position)
+	end
+	return (lo + hi) / 2, (hi - lo) / 2
+end
+
+function Spots.find(kit, count, o)
+	local map, rng = kit.map, kit.rng
+	local at, half = middle(map)
+	local size = o.size or Vector3.new(4, 5, 4)
+	local down = RaycastParams.new()
+	down.FilterDescendantsInstances = { workspace.Terrain, map }
+	down.FilterType = Enum.RaycastFilterType.Include
+	local solid = RaycastParams.new()
+	solid.FilterDescendantsInstances = { map }
+	solid.FilterType, solid.RespectCanCollide = Enum.RaycastFilterType.Include, true
+	local room = OverlapParams.new()
+	room.FilterDescendantsInstances = { map }
+	room.FilterType = Enum.RaycastFilterType.Include
+
+	local function ground(p)
+		local hit = workspace:Raycast(Vector3.new(p.X, at.Y + 200, p.Z), Vector3.new(0, -400, 0), down)
+		if hit and hit.Instance == workspace.Terrain and hit.Material ~= Enum.Material.Water and hit.Normal.Y > 0.93 then
+			return hit.Position
+		end
+		return nil
+	end
+	local function back(p) -- against the nearest thing that stands there
+		local best
+		for i = 1, 8 do
+			local a = i * math.pi / 4
+			local hit = workspace:Raycast(p + Vector3.new(0, 1.4, 0), Vector3.new(math.cos(a), 0, math.sin(a)) * 9, solid)
+			if hit and math.abs(hit.Normal.Y) < 0.3 and (not best or hit.Distance < best.Distance) then
+				best = hit
+			end
+		end
+		if not best then
+			return nil
+		end
+		local out = (best.Normal * FLAT).Unit
+		local foot = ground(best.Position + out * (size.Z / 2 + 0.6))
+		return foot and CFrame.lookAlong(foot, out)
+	end
+	local function free(cf)
+		for _, d in workspace:GetPartBoundsInBox(cf * CFrame.new(0, size.Y / 2 + 0.7, 0), size, room) do
+			if d.CanCollide or d.Transparency < 1 and d.Size.Y > 2 then
+				return false
+			end
+		end
+		return true
+	end
+
+	local good = {}
+	for i = 1, TRIES do
+		local p = ground(at + Vector3.new(rng:NextNumber(-1, 1) * (half.X - 16), 0, rng:NextNumber(-1, 1) * (half.Z - 16)))
+		local cf = p and (o.wall and back(p) or not o.wall and CFrame.new(p) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0))
+		local ok = cf and (not o.near or flat(cf.Position, o.near[1]) < o.near[2])
+		for _, a in ok and o.away or {} do
+			ok = ok and flat(cf.Position, a[1]) > a[2]
+		end
+		if ok and free(cf) then
+			table.insert(good, cf)
+		end
+		if i % 70 == 0 then
+			task.wait()
+		end
+	end
+
+	local from = kit.points.SurvivorSpawns:GetChildren()[1].Position
+	local function reachable(p)
+		local way = PathfindingService:CreatePath({ AgentRadius = 1.8, AgentHeight = 5, AgentCanJump = true })
+		return pcall(way.ComputeAsync, way, from, p + Vector3.new(0, 1, 0)) and way.Status == Enum.PathStatus.Success
+	end
+	local out, taken = {}, table.clone(o.taken or {})
+	local checks = count * 2 + 6
+	while #out < count and #good > 0 and checks > 0 do
+		local best, far
+		for i, cf in good do
+			local s = rng:NextNumber(150, 190) -- the first one lies anywhere, and nobody can learn the pattern
+			for _, q in taken do
+				s = math.min(s, flat(cf.Position, q))
+			end
+			if not best or s > far then
+				best, far = i, s
+			end
+		end
+		if o.apart and far < o.apart * 0.5 then
+			break
+		end
+		local cf = table.remove(good, best)
+		checks -= 1
+		if reachable(cf.Position) then
+			table.insert(out, cf)
+			table.insert(taken, cf.Position)
+		end
+	end
+	return out
+end
+
+return Spots

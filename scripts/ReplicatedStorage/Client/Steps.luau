@@ -49,6 +49,14 @@ local function walked(char, root, hum, w, mine)
 	w.left = not w.left
 	pitch *= (w.left and 0.97 or 1.03) * math.random(94, 106) / 100
 	local run = char:GetAttribute("Sprinting")
+	if char:GetAttribute("Crouch") then -- hardly to be heard
+		if mine then
+			Sounds.play(name, 0.05, pitch)
+		else
+			Sounds.at(name, root, 0.1, 14, pitch)
+		end
+		return
+	end
 	if mine then
 		Sounds.play(name, run and 0.3 or 0.16, pitch)
 	else

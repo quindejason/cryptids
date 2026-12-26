@@ -4,6 +4,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Moves = require(ReplicatedStorage.Shared.Moves)
+local Swings = require(ReplicatedStorage.Shared.Swings)
+local Chain = require(ReplicatedStorage.Shared.Chain)
 local Actors = require(script.Parent.Actors)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
@@ -55,8 +57,47 @@ local function facing(a, b)
 	return offset.Magnitude, flat.Unit:Dot(Vector3.new(look.X, 0, look.Z).Unit)
 end
 
+-- Chases. Somebody it sees closer than Chase.Near, in front of it, is being chased. Out of its sight for Chase.Lose seconds they
+-- have got away: its senses leave them alone for a while (attribute LostUntil: Client/Senses, Client/Warn), and they get
+-- their breath back faster (Actors). Combat.chases counts how they end, for the F2 menu and for setting Shared/Balance.
+Combat.chases = { hit = 0, away = 0, seconds = 0 }
+local function chaseEnds(s, how, now)
+	if s.chaseFrom then
+		local log, long = Combat.chases, now - s.chaseFrom
+		if long > 1 then
+			log[how] += 1
+			log.seconds += long
+			table.insert(log, { how, math.round(long * 10) / 10, math.round(s.chaseGap) })
+		end
+		s.chaseFrom = nil
+	end
+end
+function Combat.look()
+	local c, now, Chase = Actors.cryptid(), os.clock(), Config.Chase
+	for _, s in Actors.survivors() do
+		if not (Combat.live and c and c.alive) or s.beingKilled or s.aboard then
+			s.chaseFrom = nil
+			continue
+		end
+		local distance, dot = facing(c, s)
+		if distance < Chase.Near * 1.8 and (dot > -0.2 or distance < 12) and clearView(c, s) then
+			s.seenAt = now
+			if not s.chaseFrom and distance < Chase.Near and dot > 0.5 and c.root.AssemblyLinearVelocity.Magnitude > 6 then
+				s.chaseFrom, s.chaseGap = now, distance
+				s.lostUntil = 0
+				s.char:SetAttribute("LostUntil", nil)
+			end
+		elseif s.chaseFrom and now - s.seenAt > Chase.Lose then
+			chaseEnds(s, "away", now)
+			s.lostUntil = now + Chase.Quiet
+			s.char:SetAttribute("LostUntil", workspace:GetServerTimeNow() + Chase.Quiet)
+			s.char:SetAttribute("SeenUntil", nil)
+		end
+	end
+end
+
 local function canAct(c, now)
-	return Combat.live and c and c.alive and not c.frozen and not c.killing and not c.windup and now >= c.stunnedUntil
+	return Combat.live and c and c.alive and not c.frozen and not c.killing and not c.windup and not c.swing and now >= c.stunnedUntil
 end
 
 local function setReady(c, attribute, at)
@@ -74,6 +115,7 @@ end
 -- What a kill looks like is in Shared/Moves, and plays on every screen. Here it only closes
 -- in, and both are pinned to their places until it is over.
 local function startKill(c, s)
+	chaseEnds(s, "hit", os.clock())
 	c.killing = s
 	s.beingKilled = c
 	local id = State:GetAttribute("Cryptid")
@@ -120,6 +162,7 @@ Combat.kill = startKill -- Dev
 -- After that they breathe loudly, and the next catch is the kill.
 local function hurt(c, s)
 	local H, now = Config.Hurt, os.clock()
+	chaseEnds(s, "hit", now)
 	s.hurt = true
 	s.char:SetAttribute("Hurt", true)
 	s.stamina = math.max(s.stamina, H.Stamina)
@@ -132,10 +175,164 @@ local function hurt(c, s)
 	Effect:FireAllClients("Hurt", c.char, s.char)
 end
 
-function Combat.attack(c, quiet)
+--[[ A swing (Brady, 26 Dec: "if the arm lashes out to a certain distacen, it should actually hur tthem if it hits them").
+     Shared/Swings holds the way every monster's arm really goes, taken from the animation itself. From the click on the arm
+     moves along it here too, and whoever it touches is hit: nobody else, and only once. While it strikes the monster throws
+     itself forward (Swings.push), which is where the reach comes from.
+     A player's body arrives here about a fifth of a second late (measured in Studio, with no network at all), so for a player
+     the arm is not followed here. At the moment it is furthest out their screen says where they stood and where they saw the
+     others (Client/Controls, "Struck"). It is believed only where it fits what the server knows. ]]
+local TOUCH = Swings.touch
+local HISTORY = 0.7
+function Combat.remember(now) -- every frame, from Round
+	for _, s in Actors.survivors() do
+		local was = s.was or {}
+		s.was = was
+		table.insert(was, { now, s.root.Position })
+		while was[1][1] < now - HISTORY do
+			table.remove(was, 1)
+		end
+	end
+end
+-- Where the player says this survivor was, if they really were about there a moment ago.
+local function stood(s, seen)
+	local at = seen and seen[s.char]
+	if at then
+		for _, w in s.was or {} do
+			if (w[2] - at).Magnitude < 3 then
+				return at
+			end
+		end
+	end
+	return s.root.Position
+end
+-- The gap between two lines from a to b and from c to d.
+local function gap(a, b, c, d)
+	local u, v, w = b - a, d - c, a - c
+	local uu, uv, vv, uw, vw = u:Dot(u), u:Dot(v), v:Dot(v), u:Dot(w), v:Dot(w)
+	local D = uu * vv - uv * uv
+	local s = D > 1e-6 and math.clamp((uv * vw - vv * uw) / D, 0, 1) or 0
+	local t = math.clamp((uv * s + vw) / vv, 0, 1)
+	s = math.clamp((uv * t - uw) / uu, 0, 1)
+	return (a + u * s - c - v * t).Magnitude
+end
+
+local function begin(c, S, low, now)
+	c.swing = { S = S, low = low, from = now, at = 1, shown = {} }
+	c.attackAt = now + S.to / S.speed + Config.Kill.MissCooldown
+	setReady(c, "AttackReadyAt", c.attackAt)
+	Effect:FireAllClients("Swing", c.char, low)
+end
+
+local function level(cf)
+	local flat = cf.LookVector * Vector3.new(1, 0, 1)
+	return CFrame.lookAlong(cf.Position, flat.Magnitude > 0.01 and flat or Vector3.zAxis)
+end
+
+-- Moves the arm on to this moment of the swing. Whoever it touches first.
+local function reach(c, w, cf, t, seen)
+	local path, size = w.S.path, c.scale -- Swings keeps the paths for a body of scale 1
+	while path[w.at] and path[w.at][1] <= t do
+		local k = path[w.at]
+		local a, b = cf * (k[2] * size), cf * (k[3] * size)
+		if Combat.showHits then
+			table.insert(w.shown, { a, b })
+		end
+		local hit, best
+		for _, s in Actors.survivors() do
+			if s.beingKilled or s.aboard or s.safe or s.hidden then
+				continue
+			end
+			local at = stood(s, seen)
+			local foot = at - Vector3.new(0, s.hum.HipHeight + s.root.Size.Y / 2 - 0.8, 0)
+			local far = gap(a, b, foot, at + Vector3.new(0, s.crouch and 0.7 or 1.5, 0))
+			if far < TOUCH and (not best or far < best) and clearView(c, s) then
+				hit, best = s, far
+			end
+		end
+		w.at += 1
+		if hit then
+			return hit
+		end
+	end
+	return nil
+end
+
+local function finish(c, w, hit, now)
+	c.swing = nil
+	if Combat.showHits then
+		Combat.showHits(w.shown, hit and hit.root.Position, TOUCH)
+	end
+	if hit then
+		(hit.hurt and startKill or hurt)(c, hit)
+	else
+		c.attackAt = now + Config.Kill.MissCooldown
+		c.slowMissUntil = now + Config.Kill.MissSlow
+		setReady(c, "AttackReadyAt", c.attackAt)
+	end
+end
+
+function Combat.swings(now) -- every frame, from Round
+	local c = Actors.cryptid()
+	local w = c and c.swing
+	if not w then
+		return
+	end
+	if not (Combat.live and c.alive) or c.killing or now < c.stunnedUntil then
+		c.swing = nil
+		return
+	end
+	local S, t = w.S, (now - w.from) * w.S.speed
+	if c.player then
+		if now - w.from > S.strike + 0.5 then -- nothing came: judged from here
+			finish(c, w, reach(c, w, level(c.root.CFrame), S.to), now)
+		end
+		return
+	end
+	if t < S.contact then
+		Swings.push(c.root, c.char:GetAttribute("CryptidId"), Actors.list, w.low)
+	end
+	local hit = reach(c, w, level(c.root.CFrame), t)
+	if hit or t > S.to then
+		finish(c, w, hit, now)
+	end
+end
+
+-- From the player's own screen: where they stood when the arm was furthest out, and { character, place } of those they saw.
+function Combat.struck(c, cf, list)
+	local w, now = c.swing, os.clock()
+	if not w or not c.player or typeof(cf) ~= "CFrame" or type(list) ~= "table" or cf ~= cf or now - w.from < w.S.strike * 0.5
+		or not (Combat.live and c.alive) or c.killing or now < c.stunnedUntil then
+		return
+	end
+	local here = c.root.Position
+	local off = cf.Position - here
+	if off.Magnitude > 13 or math.abs(off.Y) > 6 or off.Magnitude > 0.5 and cast(here, off) then
+		cf = CFrame.new(here) * cf.Rotation
+	end
+	local seen = {}
+	for i = 1, math.min(#list, 10) do
+		local l = list[i]
+		if type(l) == "table" and typeof(l[1]) == "Instance" and typeof(l[2]) == "Vector3" and l[2] == l[2] then
+			seen[l[1]] = l[2]
+		end
+	end
+	finish(c, w, reach(c, w, level(cf), w.S.to, seen), now)
+end
+
+-- quiet: a pounce asks again and again, and only what it really catches counts.
+function Combat.attack(c, quiet, low)
 	local now = os.clock()
 	if not canAct(c, now) or now < c.attackAt or c.gliding then
 		return false
+	end
+	if not c.player then
+		low = Swings.low(c.root, Actors.list)
+	end
+	local S = Swings.path(c.char:GetAttribute("CryptidId"), low)
+	if S and not quiet then
+		begin(c, S, low, now)
+		return true
 	end
 	local reach = Config.Cryptids[State:GetAttribute("Cryptid")].Reach
 	local best, bestDistance
@@ -154,7 +351,7 @@ function Combat.attack(c, quiet)
 	end
 	if not quiet then
 		c.attackAt = now + Config.Kill.MissCooldown
-		c.slowMissUntil = now + 0.9
+		c.slowMissUntil = now + Config.Kill.MissSlow
 		setReady(c, "AttackReadyAt", c.attackAt)
 		Effect:FireAllClients("Swing", c.char)
 	end
@@ -181,6 +378,7 @@ function Combat.stun(s)
 	c.stunnedUntil = now + Config.Stun.Seconds
 	c.immuneUntil = c.stunnedUntil + Config.Stun.Immunity
 	c.mods = {}
+	s.stamina = math.min(1, s.stamina + Config.Stun.Breath)
 	local victim = c.killing
 	if victim then
 		endKill(c, victim)
@@ -191,6 +389,38 @@ function Combat.stun(s)
 end
 
 local Abilities = {}
+
+--[[ Every ability can be cancelled while it winds up (Brady, 26 Dec 2026): the same key again, and it is as if nothing had happened,
+     only that it takes Config.Cancel seconds until the next try. So he can pretend. Once it has left his hand it is too late.
+       local o = begins(c)      at the start of the wind-up. o.stopped = he took it back: clean up what only this ability knows of
+       lands(c, o)              the moment it can't be taken back any more. Also when a flare ends it
+     The body has the attribute Casting in between (Client/Hud says "Cancel" on the button), and every screen hears "Cancel". ]]
+local function begins(c)
+	local o = { from = os.clock(), short = true }
+	c.cast = o
+	c.char:SetAttribute("Casting", true)
+	return o
+end
+local function lands(c, o)
+	if c.cast == o then
+		c.cast = nil
+		c.char:SetAttribute("Casting", nil)
+	end
+end
+function Combat.cancel(c)
+	local o, now = c.cast, os.clock()
+	if not o or now - o.from < 0.15 then -- one key press that came twice
+		return
+	end
+	o.stopped = true
+	lands(c, o)
+	c.windup = nil
+	if o.short then
+		c.abilityAt = now + Config.Cancel
+		setReady(c, "AbilityReadyAt", c.abilityAt)
+	end
+	Effect:FireAllClients("Cancel", c.char)
+end
 
 function Abilities.Chupacabra(c)
 	local now = os.clock()
@@ -225,27 +455,47 @@ function Abilities.Mothman(c)
 	end)
 end
 
+local WAVE = 90 -- studs a second, like the dust in Client/Effects
 function Abilities.Bigfoot(c)
+	local slam = Config.Cryptids.Bigfoot.Ability
 	c.windup = true
-	task.delay(0.7, function()
+	local o = begins(c)
+	task.delay(slam.Windup, function()
+		if o.stopped then
+			return
+		end
+		lands(c, o)
 		c.windup = nil
 		if not (Combat.live and c.alive) or os.clock() < c.stunnedUntil then
 			return
 		end
-		Effect:FireAllClients("Slam", c.root.Position)
-		for _, s in Actors.survivors() do
-			if (s.root.Position - c.root.Position).Magnitude < 32 then
-				s.slowUntil = os.clock() + 3.5
-				s.char:SetAttribute("SlowedUntil", workspace:GetServerTimeNow() + 3.5) -- Client/Warn
+		local at = c.root.Position
+		Effect:FireAllClients("Slam", at, slam.Range)
+		-- The wave of dust runs out, and slows whoever it reaches.
+		local start, done = os.clock(), {}
+		repeat
+			local far = math.min(12 + (os.clock() - start) * WAVE, slam.Range)
+			for _, s in Actors.survivors() do
+				if not done[s] and (s.root.Position - at).Magnitude < far then
+					done[s] = true
+					s.slowUntil = os.clock() + slam.Slow
+					s.char:SetAttribute("SlowedUntil", workspace:GetServerTimeNow() + slam.Slow) -- Client/Warn
+				end
 			end
-		end
+			task.wait()
+		until far >= slam.Range or not Combat.live
 	end)
 end
 
 -- He breathes in for almost a second first: whoever hears it can still look where they are going. A flare in his face stops it.
 function Abilities.Yeti(c)
 	c.windup = true
+	local o = begins(c)
 	task.delay(0.95, function()
+		if o.stopped then
+			return
+		end
+		lands(c, o)
 		if Combat.live and c.alive and os.clock() >= c.stunnedUntil then
 			State:SetAttribute("WhiteoutUntil", workspace:GetServerTimeNow() + 9)
 		end
@@ -258,6 +508,7 @@ end
 -- He counts his bones (Brady, 24 Dec): he walks on, slower, and can't grab. Whoever moves while he counts, he sees through
 -- the walls for a while. What it looks and sounds like hangs on the attribute Counting (Client/Motion, Client/Score).
 function Abilities.ElSilbon(c)
+	local FREE = 0.6 -- seconds until he can grab again, when he stops early
 	local COUNTS, FIRST, SEEN = 6.4, 1.4, 6 -- the sack comes round first: that long they have to read the sign and stop (Client/Warn)
 	local now = os.clock()
 	local over = now + COUNTS
@@ -265,12 +516,16 @@ function Abilities.ElSilbon(c)
 	c.char:SetAttribute("CountTo", clock + COUNTS)
 	c.char:SetAttribute("CountFrom", clock + FIRST)
 	c.char:SetAttribute("Counting", true)
-	c.mods.count = { add = -0.3 * Config.Cryptids.ElSilbon.Speed, untilTime = over }
+	local o = begins(c)
+	c.mods.count = { add = (Config.Cryptids.ElSilbon.Ability.Pace - 1) * Config.Cryptids.ElSilbon.Speed, untilTime = over }
 	c.attackAt = math.max(c.attackAt, over)
 	setReady(c, "AttackReadyAt", c.attackAt)
 	task.spawn(function()
-		task.wait(FIRST)
-		while os.clock() < over and Combat.live and c.alive and os.clock() >= c.stunnedUntil do
+		while os.clock() < now + FIRST and not o.stopped do
+			task.wait()
+		end
+		o.short = false -- from here on somebody may be marked: the full wait
+		while not o.stopped and os.clock() < over and Combat.live and c.alive and os.clock() >= c.stunnedUntil do
 			for _, s in Actors.survivors() do
 				local v = s.root.AssemblyLinearVelocity
 				if s.alive and not s.aboard and Vector3.new(v.X, 0, v.Z).Magnitude > 2 then
@@ -279,6 +534,11 @@ function Abilities.ElSilbon(c)
 			end
 			task.wait(0.1)
 		end
+		if o.stopped and c.alive then -- he stopped by himself: his hands are free in a moment
+			c.attackAt = os.clock() + FREE
+			setReady(c, "AttackReadyAt", c.attackAt)
+		end
+		lands(c, o)
 		c.mods.count = nil
 		if c.char.Parent then
 			c.char:SetAttribute("Counting", nil)
@@ -298,40 +558,127 @@ function Abilities.Wendigo(c, value)
 	end)
 end
 
--- A first version, quindejason's to change: the chain takes the first one in front of him and drags them closer.
--- What everybody sees and hears of it is in Client/Effects (On.Ability, On.Chain).
-function Abilities.Krampus(c)
-	local REACH, DRAG, MISS = 22, 12, 1.5
-	c.windup = true
-	task.delay(0.62, function()
-		if not (Combat.live and c.alive) or os.clock() < c.stunnedUntil then
-			c.windup = nil
-			return
-		end
-		local best, bestDistance
-		for _, s in Actors.survivors() do
+--[[ Krampus locks on to somebody, whirls the chain over his head and throws it (Brady, 26 Dec 2026: "locks onto the player it's
+     thrown at"). Until it leaves his hand a wall between them breaks the lock. After that it flies on its own, turns after them only so
+     fast, and hits whoever it touches, or the first wall. The flight is Shared/Chain, and what is seen of it Client/Chain.
+     Before this it hit at once, but only somebody who after 0.6 seconds still was within 22 studs and 16 degrees: almost never. ]]
+function Abilities.Krampus(c, value)
+	local A = Config.Cryptids.Krampus.Ability
+	local target
+	local who = type(value) == "table" and value.who
+	for _, s in Actors.survivors() do
+		if s.char == who and not s.beingKilled then
 			local distance, dot = facing(c, s)
-			if not s.beingKilled and distance <= REACH and dot > 0.96 and clearView(c, s) and (not best or distance < bestDistance) then
-				best, bestDistance = s, distance
+			if distance <= A.Range + 10 and dot > 0.5 and clearView(c, s) then -- where he saw them was a moment ago
+				target = s
 			end
 		end
-		Effect:FireAllClients("Chain", c.char, best and best.char or nil)
-		if best then
-			local here, there = c.root.Position, best.root.Position
+	end
+	if not target and not c.player then
+		local people = {}
+		for _, s in Actors.survivors() do
+			if not s.beingKilled and not s.aboard then
+				table.insert(people, { s, s.root.Position })
+			end
+		end
+		target = Chain.pick(c.root.Position, c.root.CFrame.LookVector, people, A, function(p)
+			return clearView(c, p[1])
+		end)
+	end
+	local function says(s, what, seconds) -- Client/Warn
+		if s then
+			s.char:SetAttribute("ChainAs", what)
+			s.char:SetAttribute("ChainUntil", what and workspace:GetServerTimeNow() + seconds or nil)
+		end
+	end
+	local function off()
+		return not (Combat.live and c.alive and c.char.Parent) or os.clock() < c.stunnedUntil
+	end
+	c.windup = true
+	local o = begins(c)
+	says(target, "Aimed", A.Windup + 0.15)
+	task.spawn(function()
+		local t0, seen = os.clock(), os.clock()
+		while os.clock() - t0 < A.Windup do
+			task.wait()
+			if off() or o.stopped then
+				says(target)
+				lands(c, o)
+				if not o.stopped then -- if he took it back, he may already be doing something else
+					c.windup = nil
+				end
+				return
+			end
+			if target and not target.beingKilled and clearView(c, target) then
+				seen = os.clock()
+			elseif target and os.clock() - seen > 0.2 then -- behind something
+				says(target, "Broken", 1.6)
+				target = nil
+			end
+		end
+		lands(c, o)
+		local at = (c.root.CFrame * CFrame.new(-1.2, 1.2, -1.4)).Position
+		local dir = target and (target.root.Position - at).Unit or c.root.CFrame.LookVector
+		if not target and type(value) == "table" and typeof(value.look) == "Vector3" and value.look.Magnitude > 0.9 and value.look.Magnitude < 1.1 then
+			local look = value.look.Unit
+			dir = look:Dot(dir) > 0.5 and look or dir
+		end
+		Effect:FireAllClients("Chain", c.char, target and target.char or nil, at, dir)
+		local gone, hit, wall, last = 0, nil, false, os.clock()
+		while gone < A.Range + A.Far and not hit and not wall and not off() do
+			task.wait()
+			local dt = math.min(os.clock() - last, 0.1)
+			last = os.clock()
+			local to
+			to, dir = Chain.step(at, dir, target and target.root.Position, dt, A)
+			local block = cast(at, to - at)
+			if block then
+				to, wall = block.Position, true
+			end
+			local least
+			for _, s in Actors.survivors() do
+				if not s.beingKilled and not s.aboard then
+					local near = Chain.passes(at, to, s.root.Position)
+					if near < Chain.Near and (not least or near < least) then
+						hit, least = s, near
+					end
+				end
+			end
+			gone += (to - at).Magnitude
+			at = to
+		end
+		if target and target ~= hit then
+			says(target, "Missed", 1.6)
+		end
+		Effect:FireAllClients("ChainEnd", c.char, hit and hit.char or nil, at, wall)
+		if hit then
+			says(hit, "Caught", 1.5)
+			local here, there = c.root.Position, hit.root.Position
 			local way = Vector3.new(here.X - there.X, 0, here.Z - there.Z)
-			local spot = there + way.Unit * math.clamp(way.Magnitude - 7.5, 0, DRAG)
-			local floor = cast(Vector3.new(spot.X, math.max(here.Y, there.Y) + 2, spot.Z), Vector3.new(0, -24, 0))
-			spot = Vector3.new(spot.X, floor and floor.Position.Y + best.hum.HipHeight + best.root.Size.Y / 2 or there.Y, spot.Z)
-			task.wait(0.14)
-			best.root.Anchored = true
-			TweenService:Create(best.root, TweenInfo.new(0.42, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = CFrame.lookAt(spot, Vector3.new(here.X, spot.Y, here.Z)) }):Play()
-			task.wait(0.5)
-			if not best.beingKilled then
-				best.root.Anchored = false
-				best.root.AssemblyLinearVelocity = Vector3.zero
+			local pull = math.clamp(way.Magnitude - 7.5, 0, A.Drag)
+			local dirIn = way.Magnitude > 0.1 and way.Unit or Vector3.zAxis
+			local stop = cast(there, dirIn * (pull + 1.5))
+			if stop then
+				pull = math.max(0, math.min(pull, stop.Distance - 1.5))
 			end
+			local spot = there + dirIn * pull
+			local floor = cast(Vector3.new(spot.X, math.max(here.Y, there.Y) + 2, spot.Z), Vector3.new(0, -24, 0))
+			spot = Vector3.new(spot.X, floor and floor.Position.Y + hit.hum.HipHeight + hit.root.Size.Y / 2 or there.Y, spot.Z)
+			hit.root.Anchored = true
+			task.wait(0.16) -- it pulls tight
+			local long = 0.24 + pull / 60
+			if not hit.beingKilled then
+				TweenService:Create(hit.root, TweenInfo.new(long, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { CFrame = CFrame.lookAt(spot, Vector3.new(here.X, spot.Y, here.Z)) }):Play()
+			end
+			task.wait(long + 0.06)
+			if not hit.beingKilled then
+				hit.root.Anchored = false
+				hit.root.AssemblyLinearVelocity = Vector3.zero
+			end
+			task.wait(0.15)
+		else
+			task.wait(A.Miss) -- he pulls it in
 		end
-		task.wait(best and 0.2 or MISS - 0.62)
 		c.windup = nil
 	end)
 end
@@ -357,6 +704,10 @@ end
 
 function Combat.ability(c, value)
 	local now = os.clock()
+	if c.cast and c.player then
+		Combat.cancel(c)
+		return false
+	end
 	if not canAct(c, now) or now < c.abilityAt then
 		return false
 	end

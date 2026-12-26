@@ -2,7 +2,8 @@
      the train's conductor. For quindejason to plug in. The buttons, who hears it, who says what when and what the Wendigo
      may copy are his; this only knows the voices. When each line is meant: plan/our-four/1-wendigo.md, "Voices".
        Voices.Lines                          { { id, text } .. } what players can call, eight for every night, then four
-       Voices.Wheel.Wendigo                  the eight that belong on the wheel on his night
+       Voices.Wheel.Wendigo                  what is on the wheel on his night. Only calling out, never asking for
+                                             help: that is what lost people and the Wendigo say (Brady, 26 Dec 2026)
        Voices.of(player or character)        "ManA" .. "WomanC": the attribute Voice if there is one
        Voices.Lost                           { { id, who, age } .. } twelve people from the train
        Voices.LostLines, Voices.CrewLines    { { id, text } .. }
@@ -25,13 +26,19 @@ local Voices = {
 		{ "Wait", "Wait for me!" }, { "Found", "I found something!" }, { "Behind", "Behind you!" }, { "Way", "This way!" },
 		{ "Anybody", "Is anybody out there?" }, { "Dig", "Dig here!" }, { "Rope", "Follow the rope!" }, { "Train", "Get to the train!" },
 	},
-	Wheel = { Wendigo = { "Anybody", "Where", "Way", "Dig", "Rope", "Train", "Help", "Behind" } },
+	Wheel = { Wendigo = { "Anybody", "Where", "Here", "Way", "Rope", "Train" } },
 	Names = { "ManA", "WomanA", "ManB", "WomanB", "ManC", "WomanC" },
 	Lost = {
 		{ "Clara", "a teacher on her way home", 28 }, { "George", "sells farm machines", 45 }, { "Edith", "visiting her grandchildren", 68 },
 		{ "Ben", "a student", 19 }, { "Nora", "a nurse", 28 }, { "Frank", "a carpenter", 45 }, { "Agnes", "a retired baker", 68 },
 		{ "Leo", "looking for work", 19 }, { "Maggie", "a singer", 28 }, { "Henry", "a doctor", 45 }, { "Mabel", "has never missed a train", 68 },
 		{ "Arthur", "his first trip alone", 19 },
+	},
+	-- More people than voices, for a full lobby: { name, whose voice, whose looks }
+	More = {
+		{ "Rose", "Clara", "Nora" }, { "Lucy", "Nora", "Maggie" }, { "Grace", "Maggie", "Clara" }, { "Martha", "Edith", "Agnes" },
+		{ "Florence", "Agnes", "Mabel" }, { "Harriet", "Mabel", "Edith" }, { "Albert", "George", "Frank" }, { "Samuel", "Frank", "Henry" },
+		{ "Edgar", "Henry", "George" }, { "Peter", "Ben", "Leo" }, { "Jack", "Leo", "Arthur" }, { "Will", "Arthur", "Ben" },
 	},
 	LostLines = {
 		{ "Help", "HELP!" }, { "HelpMe", "Help me!" }, { "Here", "I'm over here!" }, { "OverHere", "Over here!" }, { "Snow", "I'm under the snow!" },
@@ -47,12 +54,15 @@ local Voices = {
 	},
 }
 
-local Kind = { Conductor = "Crew" }
+local Kind, Speaks = { Conductor = "Crew" }, {}
 for _, who in Voices.Lost do
 	Kind[who[1]] = "Lost"
 end
+for _, who in Voices.More do
+	Kind[who[1]], Speaks[who[1]] = "Lost", who[2]
+end
 function Voices.sound(voice, line)
-	return (Kind[voice] or "Call") .. voice .. line
+	return (Kind[voice] or "Call") .. (Speaks[voice] or voice) .. line
 end
 
 function Voices.of(who)

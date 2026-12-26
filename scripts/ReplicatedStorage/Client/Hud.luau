@@ -129,6 +129,7 @@ end
 local T = {
 	Call = tool("Survivor", "Call", 0, "Person", 58),
 	Drop = tool("Survivor", "Drop", 1, "Drop", 58),
+	Crouch = tool("Survivor", "Crouch", 2, "Crouch", 58),
 	Sprint = tool("Survivor", "Sprint", 2, "Run", 58),
 	Flashlight = tool("Survivor", "Flashlight", 3, "Flashlight", 58),
 	Stun = tool("Survivor", "Stun", 4, "Flare", 58),
@@ -170,6 +171,7 @@ local Thumbs = {
 	Stun = thumb("Survivor", "Stun", "Flare", "Flare", -178, -160, 84),
 	Flashlight = thumb("Survivor", "Flashlight", "Flashlight", "Light", -84, -204, 74),
 	Drop = thumb("Survivor", "Drop", "Drop", "Drop", -272, -118, 66),
+	Crouch = thumb("Survivor", "Crouch", "Crouch", "Crouch", -84, -290, 66),
 	Call = thumb("Survivor", "Call", "Person", "Call", -262, -204, 66),
 	Attack = thumb("Cryptid", "Attack", "Attack", "Attack", -190, -72, 98),
 	Ability = thumb("Cryptid", "Ability", "Mothman", "Ability", -90, -204, 88),
@@ -286,6 +288,29 @@ function Hud.hint(text)
 	hint.Text = text
 	hintUntil = os.clock() + 2.4
 end
+-- Only for the monster, and only when the server says that it has hit: four strokes around the middle, and gone. A miss shows nothing.
+local mark = View.group(gui, Middle, UDim2.fromScale(0.5, 0.5), UDim2.fromOffset(120, 120))
+local strokes = {}
+for i = 1, 4 do
+	strokes[i] = View.frame(mark, { AnchorPoint = Middle, Size = UDim2.fromOffset(22, 4), Rotation = i * 90 - 45, BackgroundColor3 = View.Bone, BackgroundTransparency = 1 })
+	View.make("UIStroke", { Color = View.Black, Thickness = 1.5, Transparency = 1 }, strokes[i])
+end
+local markAt, markRed = -9, false
+function Hud.hit(kill)
+	markAt, markRed = os.clock(), kill == true
+end
+local function stepMark()
+	local t = (os.clock() - markAt) / 0.42
+	for i, s in strokes do
+		local a = math.rad(i * 90 - 45)
+		local r = 17 + 13 * (1 - math.clamp(t * 4, 0, 1)) ^ 2 + 5 * math.clamp(t, 0, 1)
+		s.Position = UDim2.new(0.5, math.cos(a) * r, 0.5, math.sin(a) * r)
+		s.BackgroundColor3 = markRed and View.Ember or View.Bone
+		s.BackgroundTransparency = t < 1 and math.clamp((t - 0.55) / 0.45, 0, 1) or 1
+		s.UIStroke.Transparency = t < 1 and 0.35 + 0.65 * math.clamp((t - 0.55) / 0.45, 0, 1) or 1
+	end
+end
+
 function Hud.quiet() -- no words in front of what is happening
 	announceUntil, hintUntil = 0, 0
 end
@@ -323,6 +348,7 @@ local function setTool(name, shown, text, o)
 end
 
 function Hud.step(dt)
+	stepMark()
 	local phase, role, playing = View.phase(), View.role(), View.playing()
 	local char, info = View.char(), View.info()
 	local survivor, monster = playing and role == "Survivor", playing and role == "Cryptid"
@@ -408,15 +434,17 @@ function Hud.step(dt)
 
 	local flares = survivor and char:GetAttribute("Flares") or 0
 	local free = survivor and not caught and not char:GetAttribute("Seat")
-	setTool("Call", free, "Call", { ready = true })
+	setTool("Call", free and require(script.Parent.Calls).on(), "Call", { ready = true }) -- only on the Wendigo's night
 	setTool("Drop", free and char:GetAttribute("Carrying") ~= nil, "Drop", { ready = true })
+	setTool("Crouch", free, char and char:GetAttribute("Crouch") and "Stand up" or "Crouch", { ready = true, on = survivor and char:GetAttribute("Crouch") == true })
 	setTool("Sprint", free, "Run", { ready = survivor and (char:GetAttribute("Stamina") or 1) > 0.05, on = survivor and char:GetAttribute("Sprinting") })
 	setTool("Flashlight", free, "Light", { ready = true, on = survivor and char:GetAttribute("LightOn") == true })
 	setTool("Stun", free, flares > 0 and "Flare" or "No flare", { ready = flares > 0 })
 	local hunting = monster and phase == "Hunt"
 	local attack, ability = hunting and cooldown(char, "AttackReadyAt") or 0, hunting and cooldown(char, "AbilityReadyAt") or 0
 	setTool("Attack", hunting, "Attack", { ready = attack == 0, wait = attack })
-	setTool("Ability", hunting, info and info.Ability.Name or "", { ready = ability == 0, wait = ability, icon = info and State:GetAttribute("Cryptid") })
+	local counts = hunting and char:GetAttribute("Casting") == true -- the same key takes it back (Game/Combat)
+	setTool("Ability", hunting, counts and "Cancel" or info and info.Ability.Name or "", { ready = counts or ability == 0, wait = ability, icon = info and State:GetAttribute("Cryptid") })
 	setTool("Next", watching, "", { ready = true })
 	watch.Visible = watching
 	if watching then

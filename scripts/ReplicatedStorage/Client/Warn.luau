@@ -4,6 +4,8 @@
 --   on the monster:  CountFrom, CountTo   El Silbón counts his bones. From then until then he sees whoever moves
 --   on me:           SeenUntil            he sees me through walls until then, whatever the reason
 --                    SlowedUntil          the ground shook, I am slow
+--                    LostUntil            it chased me and lost me
+--                    ChainAs, ChainUntil  Krampus and his chain: "Aimed", "Broken", "Missed" or "Caught"
 --   in State:        WhiteoutUntil        the Yeti's snow wall
 local TweenService = game:GetService("TweenService")
 local GuiService = game:GetService("GuiService")
@@ -45,12 +47,18 @@ local Signs = {
 	Safe = { icon = "Check", color = Calm, edge = 0.12, head = "NOT MARKED", line = "You stayed still" },
 	Stopped = { icon = "Check", color = Calm, edge = 0.12, head = "NOT MARKED", line = "Something made him stop counting" },
 	Lost = { icon = "Check", color = Calm, edge = 0.12, head = "HE LOST YOU", line = "He can't see you through walls any more" },
+	Away = { icon = "Check", color = Calm, edge = 0.12, head = "YOU GOT AWAY", line = "It lost sight of you. Catch your breath and stay out of view" },
+	Aimed = { icon = "Run", color = Marked, edge = 0.45, head = "CHAIN", line = "He throws it at you. Get behind something", sound = { "Spotted", 0.4 } },
+	Broken = { icon = "Check", color = Calm, edge = 0.1, head = "OUT OF ITS WAY", line = "He can't aim at you any more" },
+	Missed = { icon = "Check", color = Calm, edge = 0.1, head = "MISSED", line = "He has to pull the chain in. Go" },
+	Chained = { icon = "Run", color = Marked, edge = 0.5, head = "CAUGHT", line = "He pulls you in. Run as soon as it lets go", sound = { "LowHit", 0.3 } },
 	Slowed = { icon = "Run", color = View.Ember, edge = 0.25, head = "SLOWED", line = "The ground shook. You can't run for a moment" },
 	Whiteout = { icon = "Eye", slash = true, color = View.Bone, edge = 0, head = "WHITEOUT", line = "You can't see him. He can still see your footprints" },
 }
 
 local now, since, strength = nil, 0, 0 -- the sign that is up, since when, and how far the edge has come in
 local small = 0 -- 0: big, in the middle. 1: read, and out of the way at the top
+local lostSign = nil -- the last time they got away, when the sign was shown
 local counted, moved, markLong = false, false, 0 -- counted: he counted while I was there. moved: and I moved
 
 local function show(name)
@@ -84,6 +92,11 @@ local function pick(t)
 		counted = false
 		return nil
 	end
+	local chain = me:GetAttribute("ChainAs")
+	if chain and (me:GetAttribute("ChainUntil") or 0) > t then
+		counted = false
+		return chain == "Caught" and "Chained" or chain, chain == "Aimed" and math.min(1, (me:GetAttribute("ChainUntil") - t) / 0.9) or 0
+	end
 	local from, to = monster and monster:GetAttribute("CountFrom"), monster and monster:GetAttribute("CountTo")
 	local seen = me:GetAttribute("SeenUntil") or 0
 	if from and t < to then
@@ -109,7 +122,11 @@ local function pick(t)
 	if now == "Marked" then
 		return "Lost", 0
 	end
-	if (now == "Safe" or now == "Stopped" or now == "Lost") and os.clock() - since < 1.8 then
+	if (me:GetAttribute("LostUntil") or 0) > t and now ~= "Away" and lostSign ~= me:GetAttribute("LostUntil") then
+		lostSign = me:GetAttribute("LostUntil")
+		return "Away", 0
+	end
+	if (now == "Safe" or now == "Stopped" or now == "Lost" or now == "Away") and os.clock() - since < 1.8 then
 		return now, 0
 	end
 	local slow = me:GetAttribute("SlowedUntil") or 0
@@ -138,7 +155,7 @@ function Warn.step(dt)
 	end
 	-- Once it has been read it makes itself small and goes up, so that you can see who is coming.
 	local screen = workspace.CurrentCamera.ViewportSize
-	local read = name and name ~= "Freeze" and os.clock() - since > 1.3
+	local read = name and name ~= "Freeze" and name ~= "Aimed" and os.clock() - since > 1.3
 	small = View.ease(small, name and (read and 1 or 0) or small, 7, dt)
 	whole.Scale = View.touch() and 1.25 - 0.2 * small or 1 - 0.3 * small -- a phone is small enough already
 	sign.Position = UDim2.fromScale(0.5, 0.33 - (screen.X / screen.Y > 1.55 and 0.18 or 0) * small) -- on a square screen the job is in the way up there

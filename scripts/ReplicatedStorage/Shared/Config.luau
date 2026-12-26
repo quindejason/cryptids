@@ -32,12 +32,16 @@ Config.Skip = { Share = 0.9, After = 1.5, Fade = 0.7 }
 -- After the opening film: the card with the year and the name.
 Config.Title = 3.4
 
+-- How a chase goes. Shared/Balance lists these numbers for the sliders in the F2 menu, and says what they aim for.
 Config.Survivor = {
-	Walk = 10,
-	Sprint = 18, -- a fresh sprint beats every monster, a tired walk beats none
-	SprintSeconds = 7, -- a full sprint
-	RecoverSeconds = 11, -- from empty to full
-	RecoverDelay = 1.2,
+	Walk = 10.5,
+	Sprint = 19.5, -- a fresh sprint beats every monster
+	SprintSeconds = 8, -- a full sprint
+	Jog = 13.5, -- whoever holds sprint without any breath left still runs, slower than every monster but not much
+	SecondWind = 0.35, -- so much breath has to come back before they can sprint again
+	Crouch = 6.5,
+	RecoverSeconds = 10, -- from empty to full. While jogging it takes twice as long
+	RecoverDelay = 1,
 	CarrySlow = 0.92,
 	EscapeBoost = 6, -- extra speed after a teammate saves you
 	EscapeBoostSeconds = 3,
@@ -47,30 +51,41 @@ Config.Kill = {
 	Seconds = 2, -- a teammate can still save the victim during this
 	Cooldown = 4,
 	MissCooldown = 1.6,
+	MissSlow = 1.4, -- seconds a missed swing slows it down: the price of a long reach
 }
 
 -- Two hits: the first one hurts, the second one starts the kill.
 Config.Hurt = {
-	Boost = 7, -- extra speed right after the first hit
-	BoostSeconds = 1.5,
-	Stamina = 0.6, -- they have at least this much of a sprint left
-	Slow = 1.5, -- seconds the monster is slowed down after it
+	Boost = 8, -- extra speed right after the first hit
+	BoostSeconds = 2.5,
+	Stamina = 1, -- they have at least this much of a sprint left
+	Slow = 2.5, -- seconds the monster is slowed down after it
 	Rest = 3, -- seconds before it can hit again
 }
 
 Config.Stun = {
 	Range = 26,
 	Seconds = 4.5,
+	Breath = 0.5, -- whoever fires one gets so much of their breath back
 	Immunity = 7, -- after a stun ends
 	FlaresPerSurvivor = 0.9, -- how many flares are on the map
 	MinFlares = 3,
 }
 
-Config.Order = { "Chupacabra", "Mothman", "Bigfoot", "Yeti", "ElSilbon", "Wendigo", "Krampus", "LochNess" }
+-- A chase: it sees somebody closer than Near. It has lost them when nothing was to be seen of them for Lose seconds. Then its
+-- senses can't find them for Quiet seconds, and their breath comes back twice as fast.
+Config.Chase = { Near = 60, Lose = 2.5, Quiet = 8 }
+
+Config.Cancel = 3 -- seconds until the next try, when a monster takes its ability back while it winds up. It never costs the full wait
+
+Config.Order = { "Chupacabra", "Mothman", "Bigfoot", "Yeti", "ElSilbon", "Wendigo", "Krampus" }
+-- Put away for now (Brady, 26 Dec 2026: "it seems like more work than its worth"). Nothing a player sees names it any more. Its body, map,
+-- film and code all stay: to bring it back, add it to Order and Ready. See archive/loch-ness.md.
+Config.Archived = { "LochNess" }
 
 -- The ones a normal round can roll. The others still have their old bodies and missions: they are sealed bays in the
 -- roll, and only the F2 menu starts them. Add a name here when its monster is finished.
-Config.Ready = { "Bigfoot", "Yeti", "ElSilbon", "Wendigo", "Krampus", "LochNess" }
+Config.Ready = { "Bigfoot", "Yeti", "ElSilbon", "Wendigo", "Krampus" }
 
 Config.Cryptids = {
 	Chupacabra = {
@@ -78,8 +93,9 @@ Config.Cryptids = {
 		Place = "Pozo Seco, Mexico",
 		Year = 1940,
 		Speed = 17.5,
+		Winded = { After = 12, Speed = 12, Seconds = 4, Kill = 6 },
 		Scale = 1.3,
-		Reach = 8.2, -- how far away it can grab somebody
+		Reach = 10, -- how far away somebody who runs from it may be when it strikes (Shared/Swings)
 		Wide = 2.6, -- how wide a gap it needs
 		Camera = { Back = 12.5, Up = 1.4 },
 		Ability = { Name = "Pounce", Cooldown = 12, Tip = "Leap forward and grab whoever you reach" },
@@ -94,8 +110,9 @@ Config.Cryptids = {
 		Place = "Mercer Landing, West Virginia",
 		Year = 1966,
 		Speed = 17,
+		Winded = { After = 14, Speed = 12, Seconds = 4, Kill = 6 },
 		Scale = 1.12,
-		Reach = 8.9,
+		Reach = 11,
 		Wide = 3,
 		Camera = { Back = 15, Up = 1.6 },
 		Ability = { Name = "Glide", Cooldown = 16, Tip = "Rise over walls and cover ground fast" },
@@ -112,11 +129,12 @@ Config.Cryptids = {
 		Year = 1958,
 		Speed = 16, -- slow and heavy, but his arms are long and he keeps going
 		Scale = 1,
-		Reach = 11,
+		Reach = 11.5,
 		Wide = 2.2,
 		Camera = { Back = 15, Up = 2.2 },
-		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Slow everyone near you" },
-		Winded = { After = 12, Speed = 13, Seconds = 4, Near = 60, Kill = 8 }, -- after so many seconds of chasing somebody nearer than Near he has to slow down, and for Kill seconds after a kill
+		-- Windup: seconds until the fists land. Whoever starts within 30 studs can't run out of Range in that time (Brady, 26 Dec)
+		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Slow everyone near you", Windup = 0.4, Range = 46, Slow = 4 },
+		Winded = { After = 12, Speed = 12, Seconds = 4, Kill = 8 }, -- after so many seconds of a chase (Config.Chase) he has to slow down, and for Kill seconds after a kill
 		Sense = "You hear anyone who runs, and any engine. A long chase leaves you out of breath.",
 		Case = "The road is buried and the radio is dead. One truck still stands in the yard.",
 		Win = "They drove out by the old road. Nobody ever went back for the tools.",
@@ -130,11 +148,11 @@ Config.Cryptids = {
 		Year = 1951,
 		Speed = 17.6, -- a bear's sprint: the fastest of all for a moment, and soon out of breath
 		Scale = 1,
-		Reach = 9.6,
+		Reach = 11,
 		Wide = 2.4,
 		Camera = { Back = 15.5, Up = 2 },
 		Ability = { Name = "Whiteout", Cooldown = 32, Tip = "Breathe in, roar, and blind the climbers with a wall of snow" },
-		Winded = { After = 6, Speed = 12, Seconds = 5, Near = 60, Kill = 8 }, -- like Bigfoot's
+		Winded = { After = 6, Speed = 12, Seconds = 5, Kill = 8 }, -- like Bigfoot's
 		Sense = "You can follow fresh footprints in the snow. A long chase leaves you out of breath.",
 		Case = "The slides shut every road out. Blast one open.",
 		Win = "They blew the tunnel and didn't look back.",
@@ -150,11 +168,13 @@ Config.Cryptids.ElSilbon = {
 	Place = "Caño Callado, Venezuela",
 	Year = 1974,
 	Speed = 16.5,
+	Winded = { After = 14, Speed = 12, Seconds = 4, Kill = 6 }, -- like Bigfoot's
 	Scale = 1,
-	Reach = 9.4,
+	Reach = 11.5, -- he throws himself after his long arm (Brady, 26 Dec: it was too short)
 	Wide = 1.8,
 	Camera = { Back = 15, Up = 2.2 },
-	Ability = { Name = "Count", Cooldown = 25, Tip = "Count your bones. They get a moment to freeze, then whoever moves is marked, and you see them through every wall. You walk slower and can't grab" },
+	Ability = { Name = "Count", Cooldown = 25, Pace = 0.5, -- Pace: how much of his speed is left while he counts
+		Tip = "Count your bones. They get a moment to freeze, then whoever moves is marked, and you see them through every wall. You walk slowly and can't grab. Press again to stop" },
 	Whistle = 8, -- seconds. He makes no other sound, and he can't hold it back
 	Sense = "You whistle every eight seconds. The closer you are, the fainter they hear it.",
 	Case = "He whistles seven notes. If they sound close, he is far away.",
@@ -169,11 +189,12 @@ Config.Cryptids.Wendigo = {
 	Place = "Siding Nine, Canada",
 	Year = 1913,
 	Speed = 17,
+	Winded = { After = 14, Speed = 12, Seconds = 4, Kill = 6 }, -- like Bigfoot's
 	Scale = 1,
-	Reach = 10, -- its arms are longer than theirs
+	Reach = 11, -- its arms are longer than theirs
 	Wide = 1.7,
 	Camera = { Back = 15, Up = 2.2 },
-	Ability = { Name = "Voices", Cooldown = 16, Tip = "Look somewhere and call from there with somebody's voice. Hold to choose whose. A ring shows you who believed it" },
+	Ability = { Name = "Voices", Cooldown = 13, Tip = "Look somewhere and call from there with somebody's voice. Hold to choose whose. A ring shows you who believed it" },
 	Sense = "Hide before you call. Whoever sees you while you speak hears that you aren't human.",
 	Case = "It copies voices. If somebody calls you from the storm, make sure it's a person.",
 	Note = "Windigo stories belong to Algonquian-speaking peoples and are still told. The antlers come from modern horror. This version is ours.",
@@ -191,11 +212,14 @@ Config.Cryptids.Krampus = {
 	Year = 1987,
 	Speed = 17,
 	Scale = 1,
-	Winded = { After = 9, Speed = 12, Seconds = 4, Near = 60, Kill = 10 }, -- like Bigfoot's. After a kill his basket is heavy: the others get a head start
-	Reach = 9.6,
+	Winded = { After = 9, Speed = 12, Seconds = 4, Kill = 10 }, -- like Bigfoot's. After a kill his basket is heavy: the others get a head start
+	Reach = 10.5,
 	Wide = 1.9,
 	Camera = { Back = 15, Up = 2.2 },
-	Ability = { Name = "Chain", Cooldown = 15, Tip = "Throw it at somebody in front of you and drag them closer. All your bells stop first" },
+	-- Range: studs, where he can lock on. Far: how much longer the chain is than that, for whoever runs from it. Lock: how many degrees beside them he may look. Speed: studs a second. Turn: degrees a second that it bends after
+	-- them. Drag: how far it pulls them in, at most. Miss: seconds until he can walk again
+	Ability = { Name = "Chain", Cooldown = 15, Windup = 0.75, Range = 48, Far = 12, Lock = 13, Speed = 105, Turn = 130, Drag = 30, Miss = 0.8,
+		Tip = "Look at somebody until the brackets close around them, then throw it. A wall stops it" },
 	Sense = "Stand still and your bells are silent. You look like one of the costumes.",
 	Case = "Seven costumes stand in the village. If you count eight, run.",
 	Note = "Krampus runs are a living custom that families love. The people in costume are friends. This one is ours.",
@@ -211,10 +235,10 @@ Config.Cryptids.LochNess = {
 	Called = "The Loch Ness Monster",
 	Place = "Inverdhu, Scotland",
 	Year = 1934,
-	Speed = 14,
+	Speed = 14.5,
 	Swim = 24, -- its speed when it is in the water (Actors.step)
 	Scale = 1,
-	Reach = 13.4,
+	Reach = 15.5,
 	Wide = 4,
 	Camera = { Back = 22, Up = 5 },
 	Ability = { Name = "Black Water", Cooldown = 18, Tip = "In the water you sink out of sight and swim faster. On land you only hiss" },
@@ -229,6 +253,12 @@ Config.Cryptids.LochNess = {
 -- Film = how many seconds the shots in Client/Films take together.
 function Config.cutsceneSeconds(id)
 	return Config.Cryptids[id].Film + Config.Title
+end
+
+-- How much there is to do: so much for everybody in the round, the monster included (Brady, 26 Dec 2026: 1.5 for each, and spread over the whole map so that people explore it).
+-- Game/Kit, Kit:need. Of = "Survivors": only they are counted.
+for _, info in Config.Cryptids do
+	info.Each = info.Each or 1.5
 end
 
 return Config

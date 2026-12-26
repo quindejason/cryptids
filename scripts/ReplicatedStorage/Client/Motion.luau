@@ -271,6 +271,12 @@ function Motion:play(name, speed)
 	end
 end
 
+function Motion:stop()
+	if self.act then
+		self.act.quit = self.act.quit or 1
+	end
+end
+
 function Motion:feetStep(dt, flat, speed, T, stance, run)
 	local spec = self.spec
 	local reach = spec.pace and mix(0.5, 0.36, run) or 0.5
@@ -474,6 +480,11 @@ function Motion:update(dt)
 		else
 			doing = Curve.at(d.keys, act.t)
 			weight = smooth(0, d.blendIn or 0.08, act.t) * (1 - smooth(d.long - (d.blendOut or 0.2), d.long, act.t))
+			if act.quit then
+				act.quit -= dt / 0.2
+				weight *= smooth(0, 1, act.quit)
+				self.act = act.quit > 0 and act or nil
+			end
 		end
 	end
 	local held = pose and spec.Poses[pose]

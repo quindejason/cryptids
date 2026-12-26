@@ -13,9 +13,7 @@ VIEW = {
     # both hands hang in front of it like a deer's forelegs, wrists up, claws down
     "Rest": {"Left": (-1.02, -.86, -1.95, .02, -.72, -.80, -.35, .55, -.75, .12, .3), "Right": (1.0, -.94, -1.82, -.02, -.72, -.80, .35, .55, -.75, .12, .3), "Cam": (0, 0, 0, 0, 0, 0), "Brim": (0, 0, 0)},
     "Run": {"Left": (-1.05, -.72, -2.15, -.02, -.25, -1, -.45, .85, -.2, .05, .7), "Right": (1.05, -.76, -2.05, .02, -.25, -1, .45, .85, -.2, .05, .7), "Cam": (-3, 0, 0, 0, -.25, 0), "Brim": (-4, 0, 0)},
-    # on all fours: the hands reach out one after the other, hit the ground, and pull it past
-    "Gallop": {"from": 11, "after": .7, "order": (.50, .63), "reach": .85, "lift": .75, "bob": .55, "pitch": 4.5, "roll": 1.2,
-               "Left": (-.95, -1.25, -2.35, .02, -.10, -1, -.35, .92, -.1, .05, .9), "Right": (.95, -1.25, -2.35, -.02, -.10, -1, .35, .92, -.1, .05, .9), "Cam": (-2, 0, 0, 0, -2.7, -.7), "Brim": (-3, 0, 0)},
+    # no all fours: it always walks upright (Brady, 26 Dec 2026)
     "Stunned": {"Left": (-.70, -.95, -1.70, .1, -.5, -1, -.3, .9, -.2, .05, 1), "Right": (.62, -1.05, -1.55, -.1, -.5, -1, .3, .9, -.2, .05, 1), "Cam": (-34, 6, 16, 0, -3.4, .4), "Brim": (-24, 0, 0)},
     "Acts": {
         "Swing": {"long": 1.2, "blendOut": .35, "keys": [

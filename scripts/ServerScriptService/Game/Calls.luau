@@ -1,4 +1,5 @@
---[[ Everybody who calls out: players with a key (nobody needs voice chat), the lost people of the Wendigo's night, the
+--[[ Only on the Wendigo's night does anybody speak (Brady, 26 Dec 2026). Every other round has no voices at all.
+     Everybody who calls out: players with a key (nobody needs voice chat), the lost people of the Wendigo's night, the
      conductor, and the Wendigo with somebody else's voice. Who has which voice is in Shared/Voices, the wheel and the words on
      screen are in Client/Calls.
        Calls.call(actor, line)          a survivor calls: one of Voices.Lines
@@ -38,6 +39,9 @@ end
 
 function Calls.call(actor, line)
 	local now = os.clock()
+	if not Voices.Wheel[State:GetAttribute("Cryptid")] then -- people only call out on the Wendigo's night (Brady, 26 Dec)
+		return
+	end
 	if type(line) ~= "string" or not Known[line] or actor.role ~= "Survivor" or not actor.alive or actor.beingKilled or now < (actor.callAt or 0) then
 		return
 	end

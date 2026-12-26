@@ -41,10 +41,10 @@ local Yeti = {
 		Dig = { Hips = { -10, 0, 0 }, Waist = { -16, 8, 0 }, Head = { 20, 0, 6 }, Jaw = { 0.9, 0, 0 }, LeftShoulder = { 150, 0, 14 }, LeftElbow = { 30, 0, 0 }, LeftHand = { 0, 0.9, 0 }, RightShoulder = { 60, 0, 20 }, RightElbow = { 20, 0, 0 }, RightHand = { 0.1, 0.6, 0 } },
 	},
 	Acts = {
-		Swing = { long = 1.05, blendOut = 0.34, hit = 0.42, keys = {
+		Swing = { low = 20, long = 1.05, blendOut = 0.34, hit = 0.42, keys = {
 			{ 0, {} },
-			{ 0.26, { Hips = { 5, -12, 0 }, Waist = { 10, -26, 6 }, Head = { 6, 12, 0 }, Jaw = { 0.4, 0, 0 }, RightShoulder = { 138, 0, 48 }, RightElbow = { 46, 0, 0 }, RightWrist = { 30, 0, 0 }, RightHand = { 0.05, 0.9, 0 }, LeftShoulder = { 44, 0, 14 }, LeftElbow = { 40, 0, 0 }, RightStep = { 0.1, -0.4, 6 } } },
-			{ 0.42, { Hips = { -14, 18, 0 }, Waist = { -26, 32, -8 }, Head = { 12, -12, 0 }, Shift = { 0, -0.07, -0.05 }, Jaw = { 1, 0, 0 }, RightShoulder = { 66, 0, -22 }, RightElbow = { 14, 0, 0 }, RightWrist = { -18, 0, 0 }, RightHand = { 0.25, 0.7, 0 }, LeftShoulder = { -10, 0, 18 }, LeftElbow = { 26, 0, 0 }, RightStep = { 0.05, 1.2, 0 } }, snap = true },
+			{ 0.26, { Hips = { 5, -12, 0 }, Waist = { 10, -26, 6 }, Head = { 6, 12, 0 }, Jaw = { 0.4, 0, 0 }, RightShoulder = { 22, 0, 61 }, RightElbow = { 21, 0, 0 }, RightWrist = { 30, 0, 0 }, RightHand = { 0.05, 0.9, 0 }, LeftShoulder = { 44, 0, 14 }, LeftElbow = { 40, 0, 0 }, RightStep = { 0.1, -0.4, 6 } } },
+			{ 0.42, { Hips = { -14, 18, 0 }, Waist = { -26, 32, -8 }, Head = { 12, -12, 0 }, Shift = { 0, -0.07, -0.05 }, Jaw = { 1, 0, 0 }, RightShoulder = { 75, 0, -5 }, RightElbow = { 4, 0, 0 }, RightWrist = { -18, 0, 0 }, RightHand = { 0.25, 0.7, 0 }, LeftShoulder = { -10, 0, 18 }, LeftElbow = { 26, 0, 0 }, RightStep = { 0.05, 1.2, 0 } }, snap = true },
 			{ 0.6, { Hips = { -17, 24, 2 }, Waist = { -30, 42, -8 }, Head = { 12, -22, 0 }, Shift = { -0.01, -0.08, -0.06 }, Jaw = { 0.7, 0, 0 }, RightShoulder = { 34, 0, -38 }, RightElbow = { 22, 0, 0 }, RightHand = { 0.35, 0.4, 0 }, LeftShoulder = { -14, 0, 20 }, LeftElbow = { 26, 0, 0 }, RightStep = { 0.05, 1.3, 0 } } },
 			{ 1.05, {} },
 		} },

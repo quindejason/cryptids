@@ -36,7 +36,7 @@ for _, bind in action:GetChildren() do
 	end
 end
 action.Pressed:Connect(function()
-	if (State:GetAttribute("SkipNeed") or 0) > 0 and View.role() then
+	if (State:GetAttribute("SkipNeed") or 0) > 0 and View.role() == State:GetAttribute("SkipFor") then
 		mine = not mine
 		litAt = os.clock()
 		Sounds.play("Type", 0.4)
@@ -59,7 +59,7 @@ function Skip.step(on)
 	if not on then
 		mine = false
 	end
-	local show = on and need > 0 and View.role() ~= nil
+	local show = on and need > 0 and View.role() == State:GetAttribute("SkipFor")
 	if need ~= wasNeed or yes ~= wasYes then
 		wasNeed, wasYes, litAt = need, yes, now
 		if need > 0 then

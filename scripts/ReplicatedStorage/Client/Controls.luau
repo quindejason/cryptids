@@ -11,6 +11,11 @@ local Inputs = ReplicatedStorage:WaitForChild("Inputs")
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local Action, Aim = Remotes:WaitForChild("Action"), Remotes:WaitForChild("Aim")
 
+local Swings = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Swings"))
+local Effects = require(script.Parent.Effects)
+local Chain = require(script.Parent.Chain)
+local striking = 0
+
 local Controls = {}
 local sprinting, lastAim, aimAt = false, 0, 0
 local resetAllowed = nil
@@ -20,6 +25,32 @@ local function sprint(on)
 		sprinting = on
 		Action:FireServer("Sprint", on)
 	end
+end
+
+-- My own swing begins at once, and throws me forward. The server judges the same arm on the same way (Game/Combat).
+local function strike()
+	local char = View.char()
+	local id = char and char:GetAttribute("CryptidId")
+	local them = View.actors("Survivor")
+	local low = char and char.PrimaryPart and Swings.low(char.PrimaryPart, them)
+	Action:FireServer("Attack", low)
+	local S = id and Swings.path(id, low)
+	if not S or not View.alive() or (char:GetAttribute("AttackReadyAt") or 0) > workspace:GetServerTimeNow() or os.clock() < striking
+		or char:GetAttribute("Stunned") or char:GetAttribute("Killing") or char:GetAttribute("Counting") then
+		return
+	end
+	striking = os.clock() + S.to / S.speed + 0.25
+	Effects.swing(char, low)
+	local root = char.PrimaryPart
+	Swings.throw(root, id, them, low, function()
+		local list = {}
+		for _, s in them do
+			if s.Parent and s.PrimaryPart and (s.PrimaryPart.Position - root.Position).Magnitude < 20 then
+				table.insert(list, { s, s.PrimaryPart.Position })
+			end
+		end
+		Action:FireServer("Struck", root.CFrame, list)
+	end)
 end
 
 function Controls.start()
@@ -37,6 +68,9 @@ function Controls.start()
 	s:WaitForChild("Stun").Pressed:Connect(function()
 		Action:FireServer("Stun")
 	end)
+	s:WaitForChild("Crouch").Pressed:Connect(function()
+		Action:FireServer("Crouch")
+	end)
 	s:WaitForChild("Drop").Pressed:Connect(function()
 		Action:FireServer("Drop")
 	end)
@@ -44,11 +78,11 @@ function Controls.start()
 		if View.calling then -- this click chooses a voice
 			return
 		end
-		Action:FireServer("Attack")
+		strike()
 	end)
 	c:WaitForChild("Ability").Pressed:Connect(function()
 		if not Calls.ability(true) then
-			Action:FireServer("Ability")
+			Action:FireServer("Ability", Chain.value())
 		end
 	end)
 	c.Ability.Released:Connect(function()

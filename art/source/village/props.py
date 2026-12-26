@@ -63,8 +63,8 @@ def Saman():
         d = V(math.cos(a), math.sin(a), 0)
         side = V(-d[1], d[0], 0)
         reach, top = r.uniform(24, 32), r.uniform(27, 32)
-        pts = [V(0, 0, 7.6) + d * 0.6, V(0, 0, 13) + d * 4 + side * r.normal(0, 0.8), V(0, 0, 19) + d * reach * 0.38 + side * r.normal(0, 1.6), V(0, 0, 24) + d * reach * 0.68 + side * r.normal(0, 2.4), V(0, 0, top) + d * reach]
-        q, w = spline(pts, [1.55, 1.3, 0.95, 0.6, 0.22], 4)
+        pts = [V(0, 0, 5.6) + d * 0.2, V(0, 0, 12.6) + d * 3.6 + side * r.normal(0, 0.8), V(0, 0, 19) + d * reach * 0.38 + side * r.normal(0, 1.6), V(0, 0, 24) + d * reach * 0.68 + side * r.normal(0, 2.4), V(0, 0, top) + d * reach]
+        q, w = spline(pts, [0.9, 1.4, 0.95, 0.6, 0.22], 4)   # they grow out of the trunk instead of sticking through its bark
         s.tube(q, w, BARK, 9, caps=False)
         tips.append(q[-1])
         for k, t in ((5, -1), (7, 1), (9, -1), (11, 1), (13, -1)):

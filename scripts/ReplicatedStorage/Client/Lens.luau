@@ -6,7 +6,8 @@ local Film = require(script.Parent.Film)
 local Score = require(script.Parent.Score)
 local Art = View.Art
 
-local Lens = { near = 0 }
+local Lens = { near = 0 } -- hitAt: when it struck me (Effects)
+local FLASH = 1.1 -- seconds until the red of a hit is down to what stays while hurt
 local gui = View.screen("Lens", 1, true)
 local function corners(color)
 	return View.image(gui, Art.Vignette, { Size = UDim2.fromScale(1, 1), ImageColor3 = color, ImageTransparency = 1 })
@@ -88,6 +89,12 @@ function Lens.step(dt)
 	for k, v in want do
 		now[k] = View.ease(now[k], v, k == "red" and 7 or 3, dt)
 	end
+	-- The hit itself (Brady, 26 Dec 2026: "redness on the screen"): red from the edges at once, and it runs off within a second, so
+	-- that the way out can be seen. The faint red that stays says "hurt" (above).
+	local hit = survivor and alive and Lens.hitAt and (os.clock() - Lens.hitAt) / FLASH or 1
+	local flash = hit < 1 and (1 - hit) ^ 1.6 or 0
+	now.red = math.max(now.red, 0.95 * flash)
+	red.ImageColor3 = Color3.fromRGB(120, 8, 4):Lerp(Color3.fromRGB(196, 16, 10), flash)
 	dark.ImageTransparency, frost.ImageTransparency, red.ImageTransparency = 1 - now.dark, 1 - now.frost, 1 - now.red
 	grain.ImageTransparency = 1 - now.grain
 	if os.clock() > moveAt then

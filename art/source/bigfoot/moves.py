@@ -54,11 +54,11 @@ SPEC = {
     },
     "Acts": {
         # one long arm comes round, and his whole weight behind it
-        "Swing": {"long": 1.0, "blendOut": .32, "hit": .40, "keys": [
+        "Swing": {"low": 20, "long": 1.0, "blendOut": .32, "hit": .40, "keys": [
             (0, {}),
-            (.24, {"Hips": (3, -14, 0), "Waist": (6, -34, 0), "Head": (2, 14, 0), "Jaw": (.3, 0, 0), "RightShoulder": (84, 0, 62), "RightElbow": (54, 0, 0), "RightHand": (.1, .7, 0), "LeftShoulder": (30, 0, 8), "LeftElbow": (24, 0, 0), "RightStep": (.1, -.5, 6)}),
-            (.40, {"Hips": (-10, 20, 0), "Waist": (-22, 40, 0), "Head": (6, -14, 0), "Shift": (0, -.05, -.04), "Jaw": (.85, 0, 0), "RightShoulder": (78, 0, -26), "RightElbow": (18, 0, 0), "RightHand": (.35, .4, 0), "LeftShoulder": (-18, 0, 16), "LeftElbow": (22, 0, 0), "RightStep": (.05, 1.1, 0)}, "snap"),
-            (.56, {"Hips": (-12, 28, 2), "Waist": (-22, 50, 4), "Head": (4, -26, 0), "Shift": (-.01, -.06, -.05), "Jaw": (.6, 0, 0), "RightShoulder": (62, 0, -44), "RightElbow": (30, 0, 0), "RightHand": (.4, .3, 0), "LeftShoulder": (-20, 0, 20), "LeftElbow": (24, 0, 0), "RightStep": (.05, 1.2, 0)}),
+            (.24, {"Hips": (3, -14, 0), "Waist": (6, -34, 0), "Head": (2, 14, 0), "Jaw": (.3, 0, 0), "RightShoulder": (15, 0, 58), "RightElbow": (26, 0, 0), "RightHand": (.1, .7, 0), "LeftShoulder": (30, 0, 8), "LeftElbow": (24, 0, 0), "RightStep": (.1, -.5, 6)}),
+            (.40, {"Hips": (-16, 20, 0), "Waist": (-30, 38, 0), "Head": (20, -14, 0), "Shift": (0, -.05, -.04), "Jaw": (.85, 0, 0), "RightShoulder": (56, 0, 8), "RightElbow": (4, 0, 0), "RightHand": (.35, .4, 0), "LeftShoulder": (-18, 0, 16), "LeftElbow": (22, 0, 0), "RightStep": (.05, 1.1, 0)}, "snap"),
+            (.56, {"Hips": (-12, 28, 2), "Waist": (-22, 50, 4), "Head": (4, -26, 0), "Shift": (-.01, -.06, -.05), "Jaw": (.6, 0, 0), "RightShoulder": (46, 0, -40), "RightElbow": (30, 0, 0), "RightHand": (.4, .3, 0), "LeftShoulder": (-20, 0, 20), "LeftElbow": (24, 0, 0), "RightStep": (.05, 1.2, 0)}),
             (1.0, {}),
         ]},
         # up on his toes with both fists over his head, and down with everything he has. The ground shakes at 0.7

@@ -77,14 +77,21 @@ local mist = View.make("ParticleEmitter", {
 	Color = ColorSequence.new(rgb(120, 130, 136)), Rate = 9, LightInfluence = 1,
 }, sky)
 
--- Flashlights: one hidden part per person, with a tight beam and a soft spill.
+-- Flashlights: one hidden part per person, with a tight beam and a soft spill, and for the others to see a lamp in their right hand.
 local torches = {}
 local function torch(char)
-	local part = View.make("Part", { Name = "Torch", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = Vector3.new(0.28, 0.28, 0.3), Material = Enum.Material.Neon, Color = rgb(255, 238, 206) }, nil)
+	local part = View.make("Part", { Name = "Torch", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = Vector3.one * 0.1 }, nil)
+	local seen = Instance.new("Model")
+	seen.Name = "TorchInHand"
+	local list = {}
+	for _, d in { { 0.95, 0.24, 0.1, rgb(74, 76, 78), Enum.Material.Metal }, { 0.3, 0.38, -0.5, rgb(84, 86, 88), Enum.Material.Metal }, { 0.04, 0.32, -0.66, rgb(255, 238, 206), Enum.Material.Neon } } do -- length, width, how far in front of the hand
+		local p = View.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Shape = Enum.PartType.Cylinder, Size = Vector3.new(d[1], d[2], d[2]), Color = d[4], Material = d[5] }, seen)
+		table.insert(list, { part = p, at = CFrame.new(0, 0, d[3]) * CFrame.Angles(0, math.pi / 2, 0) })
+	end
 	local beam = View.make("SpotLight", { Face = Enum.NormalId.Front, Angle = 46, Range = 60, Brightness = 5, Color = rgb(255, 236, 204), Shadows = true }, part)
 	local spill = View.make("SpotLight", { Face = Enum.NormalId.Front, Angle = 96, Range = 24, Brightness = 0.8, Color = rgb(255, 232, 200), Shadows = false }, part)
 	part.Parent = workspace
-	torches[char] = { part = part, beam = beam, spill = spill }
+	torches[char] = { part = part, beam = beam, spill = spill, seen = seen, list = list }
 	return torches[char]
 end
 
@@ -317,21 +324,33 @@ function Night.step(dt)
 			local reach = math.clamp((wall and wall.Distance or 3.2) - 0.7, 0, 1.75)
 			t.reach = View.ease(t.reach or reach, reach, 14, dt)
 			goal = eye * CFrame.new(0.82, -0.66, -t.reach) * CFrame.Angles(0.02, 0.03, 0)
-			t.part.Transparency = 1
 			holding = on
 		else
 			local flat = char.PrimaryPart.CFrame.Rotation
-			goal = CFrame.new(head.Position - Vector3.new(0, 0.7, 0)) * flat * CFrame.new(0.7, 0, -1.1) * CFrame.Angles(char:GetAttribute("Pitch") or 0, 0, 0)
-			t.part.Transparency = on and 0 or 1
+			local hand = char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm")
+			goal = CFrame.new(hand and (hand.CFrame * CFrame.new(0, hand.Name == "RightHand" and -0.15 or -0.9, 0)).Position or head.Position - Vector3.new(0, 1, 0)) * flat * CFrame.Angles(char:GetAttribute("Pitch") or 0, 0, 0)
 		end
 		-- The beam trails a little behind the hand.
 		local old = t.cf or goal
 		t.cf = CFrame.new(goal.Position) * old.Rotation:Lerp(goal.Rotation, 1 - math.exp(-16 * dt))
-		t.part.CFrame = t.cf
+		local shows = on and not (char == mine and firstPerson)
+		if (t.seen.Parent ~= nil) ~= shows then
+			t.seen.Parent = shows and workspace or nil
+		end
 		if char == mine and firstPerson then
 			for _, piece in pieces do
 				piece.part.CFrame = t.cf * piece.at
 			end
+			-- The light itself comes from beside your eyes, never from the lens: in a doorway or next to a cupboard the lens was
+			-- inside the wood, and then the whole room stayed dark (Brady, 26 Dec).
+			local eye = camera.CFrame
+			local out = eye:VectorToWorldSpace(Vector3.new(0.3, -0.25, -0.4))
+			t.part.CFrame = t.cf.Rotation + eye.Position + (workspace:Raycast(eye.Position, out * 1.5, wallCheck) and Vector3.zero or out)
+		else
+			for _, piece in t.list do
+				piece.part.CFrame = t.cf * piece.at
+			end
+			t.part.CFrame = t.cf * CFrame.new(0, 0, -0.75)
 		end
 		t.beam.Enabled, t.spill.Enabled = on, on
 		t.beam.Brightness, t.spill.Brightness = 5 * (look.torch or 1), 0.8 * (look.torch or 1)
@@ -345,6 +364,7 @@ function Night.step(dt)
 	for char, t in torches do
 		if not seen[char] then
 			t.part:Destroy()
+			t.seen:Destroy()
 			torches[char] = nil
 		end
 	end

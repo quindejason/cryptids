@@ -5,6 +5,7 @@ local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Actors = require(script.Parent.Actors)
+local Config = require(ReplicatedStorage.Shared.Config)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
@@ -44,6 +45,14 @@ function Kit:hint(actor, text)
 	if actor.player then
 		Effect:FireClient(actor.player, "Hint", text)
 	end
+end
+
+-- How much there is to do tonight: so much for everybody in the round, him included (Brady, 26 Dec 2026: 1.5 each, and spread over the whole map).
+-- Config.Cryptids.<Id>.Each, and Of = "Survivors" where only they are counted. The F2 menu has a slider, for the next round.
+function Kit:need(least, most)
+	local info = Config.Cryptids[State:GetAttribute("Cryptid")]
+	local n = info.Of == "Survivors" and self.n or self.n + 1
+	return math.clamp(math.round((info.Each or 1.5) * n), least or 3, most or 99)
 end
 
 -- Everyone within range hears it from that spot.
@@ -306,7 +315,7 @@ local Items = {
 local Noises = {
 	["Windmill part"] = { "GateSqueal", "Clank" }, Fuse = { "Pickup", "FuseFit" }, ["Fuel can"] = { "Pickup", "Pour" }, ["Oil can"] = { "Pickup", "Pour" },
 	Firewood = { "Pickup", "LogDrop" }, ["Signal part"] = { "Pickup", "Clank" }, Flare = { "Pickup", "Pickup" },
-	Bone = { "Pickup", "Bones" }, Battery = { "Pickup", "Clank" }, Wheel = { "LogDrop", "Ratchet" }, ["Gas can"] = { "Pickup", "Pour" }, ["Fan belt"] = { "Pickup", "Ratchet" },
+	Bone = { "BoneLift", "BoneLift" }, Battery = { "Pickup", "Clank" }, Wheel = { "LogDrop", "Ratchet" }, ["Gas can"] = { "Pickup", "Pour" }, ["Fan belt"] = { "Pickup", "Ratchet" },
 	Dynamite = { "DynamiteBox", "DynamiteSet" }, Present = { "Pickup", "LogDrop" }, Radiator = { "Clank", "Clank" }, ["Spark plugs"] = { "Pickup", "Ratchet" }, Headlight = { "Pickup", "FuseFit" },
 }
 
@@ -358,12 +367,20 @@ end
 function Kit:carry(actor, name)
 	actor.carrying = name
 	actor.char:SetAttribute("Carrying", name)
+	-- It lies in the left hand, and the arm is held out for it (Client/Bodies). The right hand has the flashlight.
 	local model = itemModel(name, false)
+	local hand = actor.char:FindFirstChild("LeftHand") or actor.char:FindFirstChild("Left Arm") or actor.root
+	model:PivotTo(CFrame.identity)
+	local low = 0
+	for _, p in model:GetChildren() do
+		local s, r = p.Size / 2, p.CFrame
+		low = math.max(low, math.abs(r.XVector.Y) * s.X + math.abs(r.YVector.Y) * s.Y + math.abs(r.ZVector.Y) * s.Z - r.Y)
+	end
 	local weld = Instance.new("Weld")
-	weld.Part0, weld.Part1 = actor.root, model.PrimaryPart
-	weld.C0 = CFrame.new(0, -0.1, -1.3) * CFrame.Angles(0, math.pi / 2, 0)
+	weld.Part0, weld.Part1 = hand, model.PrimaryPart
+	weld.C0 = CFrame.new(0, hand.Name == "LeftHand" and -0.25 or -0.9, 0) * CFrame.Angles(-math.pi / 2, 0, 0) * CFrame.new(0, low, 0)
 	weld.Parent = model.PrimaryPart
-	model:PivotTo(actor.root.CFrame * weld.C0) -- before it goes into the world, or its pieces stay behind
+	model:PivotTo(hand.CFrame * weld.C0) -- before it goes into the world, or its pieces stay behind
 	model.Parent = actor.char
 	actor.carried = model
 end

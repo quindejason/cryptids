@@ -105,13 +105,18 @@ function Sounds.play(name, volume, speed, from)
 	return p
 end
 
-local function emitter(where, range)
+local CARRIES = { [0] = 1, [0.1] = 1, [0.35] = 0.62, [0.7] = 0.36, [1] = 0.22, [1.15] = 0 } -- a voice: heard as far as its words are shown
+local function emitter(where, range, curve)
 	local holder = where
 	if typeof(where) == "Vector3" then
 		holder = View.make("Part", { Name = "SoundSpot", Anchored = true, Transparency = 1, Size = Vector3.one, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Position = where }, workspace)
 	end
 	local e = Instance.new("AudioEmitter")
-	e:SetDistanceAttenuation({ [0] = 1, [range * 0.08] = 1, [range * 0.3] = 0.5, [range * 0.6] = 0.17, [range] = 0 })
+	local fall = {}
+	for at, much in curve or { [0] = 1, [0.08] = 1, [0.3] = 0.5, [0.6] = 0.17, [1] = 0 } do
+		fall[at * range] = much
+	end
+	e:SetDistanceAttenuation(fall)
 	e.Parent = holder
 	return e, holder
 end
@@ -126,6 +131,7 @@ function Sounds.at(name, where, volume, range, speed)
 	local p = player(take, volume or 1, e)
 	wire(p, e)
 	start(p, take, speed, nil, holder == where and e or holder)
+	return p
 end
 
 -- A hit whose loudest moment lands on time: o.lead seconds from now, or at once.
@@ -164,7 +170,7 @@ function Sounds.voice(name, where, o)
 	end
 	o = o or {}
 	local range, under = o.range or 260, math.clamp(o.under or 0, 0, 1)
-	local e, holder = emitter(where, range)
+	local e, holder = emitter(where, range, CARRIES)
 	local at = typeof(where) == "Vector3" and where or where.Position
 	local far = math.clamp((workspace.CurrentCamera.CFrame.Position - at).Magnitude / range, 0, 1)
 	local p = player(take, (o.volume or 1) * (1 - 0.3 * under), e)

@@ -5,6 +5,7 @@ local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local Config = require(ReplicatedStorage.Shared.Config)
+local Avatars = require(script.Parent.Avatars)
 local Actors = require(script.Parent.Actors)
 local Bots = require(script.Parent.Bots)
 local Calls = require(script.Parent.Calls)
@@ -20,6 +21,7 @@ local Round = {}
 local ready = {} -- players who have really finished loading
 local tickets = {} -- UserId -> weight; grows each night you aren't picked
 local kit = nil
+local MAP_UP = 2.5 -- seconds into the pick: the lobby has gone dark by then
 local rng = Random.new()
 local watchPoint = nil -- part of the map that watchers stream around
 
@@ -45,7 +47,7 @@ end
 
 local function spawnInLobby(player)
 	if player.Parent then
-		player:LoadCharacterAsync()
+		Avatars.load(player)
 	end
 end
 
@@ -108,7 +110,7 @@ local function playerCharacter(player)
 	local char = player.Character
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if not hum or hum.Health <= 0 or not char:FindFirstChild("HumanoidRootPart") then
-		player:LoadCharacterAsync()
+		Avatars.load(player)
 		char = player.Character
 	end
 	return char
@@ -164,6 +166,7 @@ local function play(id)
 	local monster = Actors.cryptid()
 	monster.frozen = test("TestPeace") == true
 	Combat.live = true
+	Combat.chases = { hit = 0, away = 0, seconds = 0 }
 	phase("Hunt", Config.Times.Hunt)
 	Remotes.Effect:FireAllClients("Released")
 	ends = os.clock() + Config.Times.Hunt
@@ -232,19 +235,29 @@ function Round.playOne()
 	end
 	State:SetAttribute("MonsterUserId", monster and monster.UserId or -1)
 	State:SetAttribute("MonsterName", monster and monster.DisplayName or "Bot")
+	-- The cryptid decides the map. Nobody is told before the roll, but the map goes up while only the name card stands there:
+	-- it stops the picture for almost half a second, and the roll has to run smoothly.
+	local id = test("TestCryptid") or Config.Ready[rng:NextInteger(1, #Config.Ready)]
+	local map
+	local function raise()
+		map = ServerStorage.Maps[id]:Clone()
+		map.Name = "ActiveMap"
+		map.Parent = workspace
+	end
 	if not test("TestQuick") then
 		phase("Pick", Config.Times.Pick)
-		task.wait(Config.Times.Pick)
+		task.wait(MAP_UP)
+		raise()
+		task.wait(math.max(0, State:GetAttribute("PhaseEnds") - workspace:GetServerTimeNow()))
 	end
 
-	-- 3. Roll the cryptid; it decides the map
-	local id = test("TestCryptid") or Config.Ready[rng:NextInteger(1, #Config.Ready)]
+	-- 3. Roll the cryptid
 	State:SetAttribute("Cryptid", id)
 	phase("Roll", Config.Times.Roll)
 	local rolled = os.clock()
-	local map = ServerStorage.Maps[id]:Clone()
-	map.Name = "ActiveMap"
-	map.Parent = workspace
+	if not map then
+		raise()
+	end
 	local spawns = map.Points.SurvivorSpawns:GetChildren()
 	watchPoint = spawns[1]
 	for _, p in readyPlayers() do
@@ -303,6 +316,7 @@ function Round.playOne()
 			local name = names[#Actors.survivors() + 1]
 			local char = Bots.person(name)
 			char.Parent = workspace
+			Avatars.fit(char)
 			addSurvivor(char, nil, name)
 		end
 		if not Actors.cryptid() then
@@ -394,7 +408,7 @@ function Round.revive(player)
 		table.remove(Actors.list, table.find(Actors.list, old))
 		old.died:Disconnect()
 	end
-	player:LoadCharacterAsync()
+	Avatars.load(player)
 	if bodies and Combat.live and player.Character then
 		local a = bodies(player.Character, player, player.DisplayName)
 		a.root.Anchored, a.frozen = false, false
@@ -405,6 +419,15 @@ end
 local Actions = {}
 function Actions.Sprint(a, held)
 	a.sprintHeld = held == true
+end
+function Actions.Crouch(a)
+	if a.role == "Survivor" and not a.char:GetAttribute("Seat") and not a.beingKilled then
+		a.wantLow = not a.crouch
+		if a.wantLow then
+			a.sprintHeld = false
+			Actors.crouch(a, true)
+		end
+	end
 end
 function Actions.Light(a)
 	if a.role == "Survivor" then
@@ -421,9 +444,14 @@ function Actions.Drop(a)
 		kit:letGo(a, false)
 	end
 end
-function Actions.Attack(a)
+function Actions.Attack(a, low)
 	if a.role == "Cryptid" then
-		Combat.attack(a)
+		Combat.attack(a, false, low == true)
+	end
+end
+function Actions.Struck(a, at, seen)
+	if a.role == "Cryptid" then
+		Combat.struck(a, at, seen)
 	end
 end
 function Actions.Call(a, line)
@@ -456,10 +484,10 @@ function Round.start()
 		Actors.left(player)
 	end)
 
-	Remotes.Action.OnServerEvent:Connect(function(player, name, value)
+	Remotes.Action.OnServerEvent:Connect(function(player, name, value, more)
 		local a = Actors.byPlayer(player)
 		if a and a.alive and type(name) == "string" and Actions[name] then
-			Actions[name](a, value)
+			Actions[name](a, value, more)
 		end
 	end)
 	Remotes.Aim.OnServerEvent:Connect(function(player, pitch)
@@ -473,10 +501,16 @@ function Round.start()
 	local since = 0
 	RunService.Heartbeat:Connect(function(dt)
 		since += dt
+		if #Actors.list > 0 then
+			local now = os.clock()
+			Combat.remember(now)
+			Combat.swings(now)
+		end
 		if since >= 0.1 then
 			local step = since
 			since = 0
 			if #Actors.list > 0 then
+				Combat.look()
 				Actors.step(step)
 			end
 			if kit then

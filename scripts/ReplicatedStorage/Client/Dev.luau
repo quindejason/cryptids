@@ -1,6 +1,6 @@
 --[[ The developers' menu: F2 opens and closes it. On a phone there is a small DEV button at the top.
      Only for whoever the server marked as a developer (ServerScriptService/Game/Dev, which also checks every request).
-     Three pages: the next round, this round, and looking around. What only changes your own screen is done here
+     Four pages: the next round, this round, the numbers of a chase (Shared/Balance), and looking around. What only changes your own screen is done here
      (free camera, bright, names through walls, no words), everything else is asked from the server.
      View.menu = true while it is open: then the mouse is free, and keys don't reach the game. View.free = true: the camera flies alone. ]]
 local CollectionService = game:GetService("CollectionService")
@@ -11,6 +11,7 @@ local RunService = game:GetService("RunService")
 local Stats = game:GetService("Stats")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
+local Balance = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Balance"))
 local State, Config = View.State, View.Config
 
 local Dev = {}
@@ -20,6 +21,28 @@ local W, H = 800, 560
 
 local ready, open = false, false
 local remote, gui, panel, status, numbers, note
+-- "Show its hits": the arm's way for two seconds, as thick as it counts. Red with a ball where somebody was hit, else white.
+local function drawHits(lines, at, touch)
+	local color = at and Color3.fromRGB(255, 60, 40) or Color3.new(1, 1, 1)
+	local function part(props)
+		local p = Instance.new("Part")
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+		p.Material, p.Color, p.Transparency = Enum.Material.ForceField, color, 0.2
+		for k, v in props do
+			p[k] = v
+		end
+		p.Parent = workspace
+		game:GetService("Debris"):AddItem(p, 2)
+	end
+	for _, l in lines do
+		local long = (l[2] - l[1]).Magnitude
+		part({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(long, touch * 2, touch * 2), CFrame = CFrame.lookAt((l[1] + l[2]) / 2, l[2]) * CFrame.Angles(0, math.pi / 2, 0) })
+	end
+	if at then
+		part({ Shape = Enum.PartType.Ball, Size = Vector3.one * 1.5, Position = at, Material = Enum.Material.Neon })
+	end
+end
+
 local chosen = {} -- what the server says is chosen
 local own = {} -- Free, Bright, Names, Clean: only here
 local refreshers = {}
@@ -189,6 +212,11 @@ local function thisRound(p)
 	end, function()
 		ask("Set", "TestPeace", not chosen.TestPeace or nil)
 	end)
+	choice(m, "Show its hits", 120, function()
+		return chosen.TestHits == true
+	end, function()
+		ask("Set", "TestHits", not chosen.TestHits or nil)
+	end)
 	for _, o in { { "Use its ability", 130, "Ability" }, { "Show me a kill", 130, "Kill" }, { "Let it catch me", 130, "Kill", true } } do
 		button(m, o[1], o[2], function()
 			ask(table.unpack(o, 3))
@@ -200,6 +228,113 @@ local function thisRound(p)
 	buttons("GO TO", 5, { { "Next goal", 105, "Go", "Goal" }, { "Next thing", 105, "Go", "Item" }, { "Monster", 105, "Go", "Monster" }, { "Next person", 110, "Go", "Person" }, { "The start", 105, "Go", "Start" } })
 	View.small(p, 14, { LayoutOrder = 6, Size = UDim2.new(1, 0, 0, 40), TextXAlignment = Left, TextTransparency = 0.4,
 		Text = "Do this part for us: the real mission runs, only without the walking. Everything is ready: no waiting for sprint, flare, attack and ability." })
+end
+
+-- Sliders. Drag one, or press - and +. A changed number is orange, and a press on its name puts it back.
+local tuned = Config.Ready[1]
+local function balance(p)
+	p.UIListLayout:Destroy()
+	local top = View.frame(p, { Size = UDim2.new(1, 0, 0, 28) })
+	View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 4), SortOrder = Enum.SortOrder.LayoutOrder }, top)
+	for _, id in Config.Order do
+		local b = choice(top, Config.Cryptids[id].Name == "Loch Ness Monster" and "Loch Ness" or Config.Cryptids[id].Name, 90, function()
+			return tuned == id
+		end, function()
+			tuned = id
+			refresh()
+		end, 26)
+		b.TextSize = 14
+	end
+	local count = { Survivor = 0, Monster = 0 }
+	for _, o in Balance.List do
+		local r = View.frame(p, { Position = UDim2.fromOffset(o.side == "Monster" and 384 or 0, 36 + count[o.side] * 29), Size = UDim2.fromOffset(368, 27) })
+		count[o.side] += 1
+		local function ofWhom()
+			return o.own and tuned or ""
+		end
+		local function put(v)
+			ask("Tune", o.id, ofWhom(), v)
+		end
+		local name = button(r, o.name, 158, function()
+			put(nil)
+		end, 25)
+		name.BackgroundTransparency, name.TextXAlignment, name.TextSize = 1, Left, 14
+		local function nudge(by)
+			local v = Balance.get(o.id, ofWhom())
+			if v then
+				put(v + by * o.step)
+			end
+		end
+		local less = button(r, "-", 24, function()
+			nudge(-1)
+		end, 25)
+		less.Position = UDim2.fromOffset(160, 0)
+		local more = button(r, "+", 24, function()
+			nudge(1)
+		end, 25)
+		more.Position = UDim2.fromOffset(292, 0)
+		local rail = View.make("TextButton", { Position = UDim2.fromOffset(190, 0), Size = UDim2.fromOffset(96, 25), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, Selectable = false }, r)
+		View.frame(rail, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.new(1, 0, 0, 3), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.75 })
+		local tick = View.frame(rail, { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(2, 11), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.5 }) -- the normal number
+		local knob = View.frame(rail, { AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(12, 18), BackgroundColor3 = View.Bone, BackgroundTransparency = 0 })
+		View.make("UICorner", { CornerRadius = UDim.new(0, 3) }, knob)
+		local value = View.small(r, 15, { Position = UDim2.fromOffset(320, 0), Size = UDim2.fromOffset(48, 25), TextXAlignment = Left })
+		local dragging, sentAt = nil, 0
+		local function drag(input)
+			local v = o.from + math.clamp((input.Position.X - rail.AbsolutePosition.X) / rail.AbsoluteSize.X, 0, 1) * (o.to - o.from)
+			knob.Position = UDim2.fromScale((v - o.from) / (o.to - o.from), 0.5)
+			return v
+		end
+		rail.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				dragging = input
+				put(drag(input))
+			end
+		end)
+		UserInputService.InputChanged:Connect(function(input)
+			if dragging and (input == dragging or dragging.UserInputType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseMovement) then
+				local v = drag(input)
+				if os.clock() > sentAt then
+					sentAt = os.clock() + 0.1
+					put(v)
+				end
+			end
+		end)
+		UserInputService.InputEnded:Connect(function(input)
+			if dragging and (input == dragging or input.UserInputType == dragging.UserInputType) then
+				put(drag(input))
+				dragging = nil
+			end
+		end)
+		table.insert(refreshers, function()
+			local v, was = Balance.get(o.id, ofWhom()), Balance.normal(o.id, ofWhom())
+			r.Visible = v ~= nil
+			if v then
+				if not dragging then
+					knob.Position = UDim2.fromScale((v - o.from) / (o.to - o.from), 0.5)
+				end
+				tick.Position = UDim2.fromScale((was - o.from) / (o.to - o.from), 0.5)
+				value.Text = string.format("%g%s", v, o.unit and " " .. o.unit or "")
+				value.TextColor3 = v ~= was and View.Ember or View.Bone
+				knob.BackgroundColor3 = value.TextColor3
+			end
+		end)
+	end
+	local foot = View.frame(p, { Position = UDim2.fromOffset(0, 362), Size = UDim2.new(1, 0, 0, 40) })
+	button(foot, "All back to normal", 140, function()
+		ask("Tune")
+	end, 28)
+	-- Can be selected and copied, to send to whoever writes Config.
+	local list = View.make("TextBox", { Position = UDim2.fromOffset(152, 0), Size = UDim2.new(1, -152, 0, 40), BackgroundTransparency = 1, FontFace = View.Plain, TextSize = 13, TextColor3 = View.Bone, TextTransparency = 0.2, TextWrapped = true, TextXAlignment = Left, TextYAlignment = Enum.TextYAlignment.Top, ClearTextOnFocus = false, TextEditable = false, Text = "" }, foot)
+	table.insert(refreshers, function()
+		local text = Balance.changes()
+		list.Text = text ~= "" and "Changed: " .. text or (remote:GetAttribute("Chases") or "") .. ". Changes count at once, for everybody on this server, until it closes"
+	end)
+	State.AttributeChanged:Connect(function(name)
+		if open and name:sub(1, 5) == "Tune_" then
+			task.defer(refresh) -- after Balance has written it down
+		end
+	end)
 end
 
 local function look(p)
@@ -256,7 +391,7 @@ local function build()
 			mark(tabs[k], k == now)
 		end
 	end
-	for i, o in { { "Next round", nextRound }, { "This round", thisRound }, { "Look around", look } } do
+	for i, o in { { "Next round", nextRound }, { "This round", thisRound }, { "Balance", balance }, { "Look around", look } } do
 		pages[i] = page(panel)
 		o[2](pages[i])
 		tabs[i] = button(bar, o[1], 140, function()
@@ -462,9 +597,11 @@ task.spawn(function()
 	remote:GetAttributeChangedSignal("Values"):Connect(values)
 	player:GetAttributeChangedSignal("DevGod"):Connect(refresh)
 	player:GetAttributeChangedSignal("DevReady"):Connect(refresh)
-	remote.OnClientEvent:Connect(function(kind, text)
+	remote.OnClientEvent:Connect(function(kind, text, at, touch)
 		if kind == "Say" then
 			say(text)
+		elseif kind == "Hits" then
+			drawHits(text, at, touch)
 		end
 	end)
 	ready = true

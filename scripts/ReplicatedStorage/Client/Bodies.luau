@@ -50,6 +50,13 @@ function Bodies.play(char, name, speed)
 	end
 end
 
+-- It takes the move back: the arms go down again.
+function Bodies.stop(char)
+	if monsters[char] then
+		monsters[char]:stop()
+	end
+end
+
 -- What its head follows. The one you play looks where you look, so it gives nobody away.
 -- Actors in a film look where they are told to.
 local function interest(char)
@@ -140,15 +147,21 @@ function Bodies.one(char, dt)
 end
 
 ---------------------------------------------------------------- people
-local function rigFor(char)
-	local rig = { joints = {}, base = {}, last = {}, now = {}, caught = 0, root = 0 }
+-- A player's avatar arrives in pieces: the first joints are thrown away again when the real body has loaded. So look again now and then.
+local function joints(char, rig)
+	table.clear(rig.joints)
 	for _, d in char:GetDescendants() do
 		if d:IsA("AnimationConstraint") or d:IsA("Motor6D") then
 			rig.joints[d.Name] = d
-			rig.now[d.Name] = CFrame.identity
-			rig.base[d.Name] = CFrame.identity
+			rig.now[d.Name] = rig.now[d.Name] or CFrame.identity
+			rig.base[d.Name] = rig.base[d.Name] or CFrame.identity
 		end
 	end
+	rig.lookAgain = os.clock() + 1
+end
+local function rigFor(char)
+	local rig = { joints = {}, base = {}, last = {}, now = {}, caught = 0, root = 0 }
+	joints(char, rig)
 	rig.animator = char:FindFirstChildWhichIsA("Animator", true)
 	-- Bots have no walking script of their own.
 	if rig.animator and not Players:GetPlayerFromCharacter(char) then
@@ -182,14 +195,23 @@ local function walk(char, rig)
 	end
 end
 
--- Arms laid over the walking animation.
+-- Arms laid over the walking animation, and bent legs. Steady: how much of the walk is left out. Crouched legs still step.
+local Steady = { RightHip = 0.4, LeftHip = 0.4, RightKnee = 0.6, LeftKnee = 0.6 }
 local function carry(char)
-	if char:GetAttribute("Carrying") then
-		return { RightShoulder = deg(52), LeftShoulder = deg(52) }
-	elseif char:GetAttribute("LightOn") then
-		return { RightShoulder = deg(72 + math.deg(char:GetAttribute("Pitch") or 0) * 0.6, 0, 8) }
+	local over = {}
+	if char:GetAttribute("Carrying") then -- on the left forearm, in front of them
+		over.LeftShoulder, over.LeftElbow, over.LeftWrist = deg(26, 0, -4), deg(64), deg(0)
 	end
-	return {}
+	if char:GetAttribute("LightOn") then
+		over.RightShoulder, over.RightElbow = deg(38 + math.deg(char:GetAttribute("Pitch") or 0) * 0.5, 0, 6), deg(44 + math.deg(char:GetAttribute("Pitch") or 0) * 0.4)
+	end
+	if char:GetAttribute("Crouch") then -- the server lowers the hips (Actors.crouch)
+		over.RightHip, over.LeftHip = deg(88, 0, 5), deg(62, 0, -5)
+		over.RightKnee, over.LeftKnee = deg(-128), deg(-134)
+		over.RightAnkle, over.LeftAnkle = deg(38), deg(66)
+		over.Waist, over.Neck = deg(-20), deg(16)
+	end
+	return over
 end
 
 -- Sitting in the crew truck. The one in seat 1 drives.
@@ -287,6 +309,9 @@ end
 
 local function stepPerson(char, dt)
 	local rig = people[char] or rigFor(char)
+	if os.clock() > rig.lookAgain then
+		joints(char, rig)
+	end
 	local rootJoint = rig.joints.Root
 	if char:GetAttribute("Ends") and not rig.over then
 		rig.over = true
@@ -347,7 +372,7 @@ local function stepPerson(char, dt)
 			rig.base[name] = joint.Transform
 		end
 		rig.now[name] = rig.now[name]:Lerp(over[name] or CFrame.identity, 1 - math.exp(-11 * dt))
-		local turn = seat and rig.now[name] or rig.now[name] * rig.base[name]
+		local turn = seat and rig.now[name] or rig.now[name] * (over[name] and rig.base[name]:Lerp(CFrame.identity, Steady[name] or 0.75) or rig.base[name]) -- what is in a hand doesn't swing with every step
 		if joint ~= rootJoint and rig.caught > 0.01 then
 			turn = turn:Lerp(limbs[name] or CFrame.identity, rig.caught)
 		end

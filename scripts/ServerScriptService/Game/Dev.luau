@@ -14,6 +14,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Stats = game:GetService("Stats")
+local Balance = require(ReplicatedStorage.Shared.Balance)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
@@ -86,7 +87,7 @@ local Choices = {
 	TestSurvivors = function(v)
 		return type(v) == "number" and v % 1 == 0 and v >= 1 and v < Config.MaxPlayers
 	end,
-	TestBots = yes, TestSkipCutscene = yes, TestQuick = yes, TestPeace = yes, TestWatch = yes, TestHold = yes,
+	TestBots = yes, TestSkipCutscene = yes, TestQuick = yes, TestPeace = yes, TestWatch = yes, TestHold = yes, TestHits = yes,
 }
 
 -- A free spot on the floor next to a place.
@@ -200,6 +201,15 @@ end
 
 local Commands = {}
 
+-- Draws where the monster's arm went, and whom it touched, for the developers who are here.
+local function hits(on)
+	Combat.showHits = on and function(lines, at, touch)
+		for p in devs do
+			remote:FireClient(p, "Hits", lines, at, touch)
+		end
+	end or nil
+end
+
 function Commands.Set(player, name, v)
 	if type(name) == "string" and Choices[name] and (v == nil or Choices[name](v)) then
 		values[name] = v
@@ -207,7 +217,19 @@ function Commands.Set(player, name, v)
 		if name == "TestPeace" and Actors.cryptid() and Combat.live then
 			Actors.cryptid().frozen = v == true
 		end
+		if name == "TestHits" then
+			hits(v == true)
+		end
 		show()
+	end
+end
+
+-- The sliders. Everybody on this server plays with the new number at once.
+function Commands.Tune(_, id, monster, v)
+	if id == nil then
+		Balance.reset()
+	elseif type(id) == "string" and type(monster) == "string" then
+		Balance.set(id, monster, v)
 	end
 end
 
@@ -414,6 +436,9 @@ function Dev.step()
 	end
 	if now > told then
 		told = now + 1
+		local log = Combat.chases
+		local ended = log.hit + log.away
+		remote:SetAttribute("Chases", ended == 0 and "No chases yet this round" or string.format("Chases this round: %d, %d s on average. %d got away, %d were caught", ended, math.round(log.seconds / ended), log.away, log.hit))
 		remote:SetAttribute("Server", string.format("server %.1f ms, %d MB", Stats.HeartbeatTime * 1000, Stats:GetTotalMemoryUsageMb()))
 	end
 end
@@ -442,6 +467,8 @@ function Dev.start(r)
 		end
 		if d and next(devs) == nil then
 			table.clear(values)
+			hits(false)
+			Balance.reset()
 			show()
 		end
 	end)

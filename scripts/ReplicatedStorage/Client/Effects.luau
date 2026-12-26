@@ -4,12 +4,15 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local View = require(script.Parent.View)
 local Bodies = require(script.Parent.Bodies)
+local Swings = require(ReplicatedStorage.Shared.Swings)
 local Eyes = require(script.Parent.Eyes)
 local Hud = require(script.Parent.Hud)
 local Sounds = require(script.Parent.Sounds)
 local Story = require(script.Parent.Story)
 local Calls = require(script.Parent.Calls)
 local Senses = require(script.Parent.Senses)
+local Lens = require(script.Parent.Lens)
+local Chain = require(script.Parent.Chain)
 
 local On = {}
 
@@ -51,8 +54,20 @@ end
 -- Somebody calls out there in the storm. name: Voices.sound(who, line). under: how deep in snow, 0 to 1.
 -- wrong: the Wendigo says it. who: the name on the screen.
 function On.Voice(name, position, under, wrong, range, who)
+	if wrong and View.role() == "Cryptid" then -- it always hears what it said itself, however far it threw the voice
+		range = math.max(range, (workspace.CurrentCamera.CFrame.Position - position).Magnitude * 1.3)
+	end
 	Calls.hear(name, position, wrong, range, who)
 	Sounds.voice(name, position, { under = under, wrong = wrong, range = range, volume = 1.5 })
+end
+
+-- The body is somewhere else now: black for a moment (getting on the train).
+function On.Blink(look)
+	Story.blinkAt = os.clock()
+	local camera = workspace.CurrentCamera
+	if look then
+		camera.CFrame = CFrame.lookAlong(camera.CFrame.Position, look)
+	end
 end
 
 -- Only the Wendigo sees this: somebody went to look who called.
@@ -135,8 +150,10 @@ end
 -- The first of two hits.
 function On.Hurt(monster, victim)
 	if rootOf(monster) then
-		Bodies.play(monster, "Swing")
-		Sounds.at(voice("Attack"), rootOf(monster), 1, 110)
+		if not Swings.path(monster:GetAttribute("CryptidId")) then -- else the arm is already on its way
+			Bodies.play(monster, "Swing")
+			Sounds.at(voice("Attack"), rootOf(monster), 1, 110)
+		end
 	end
 	if rootOf(victim) then
 		Sounds.hit("BodyFall", 0.8, { at = rootOf(victim), range = 90, speed = 1.3 })
@@ -145,13 +162,20 @@ function On.Hurt(monster, victim)
 	if mine(victim) then
 		Sounds.play("Shock", 0.4)
 		Eyes.shake = 1.3
-		Hud.announce("You're hurt. The next hit kills you.")
+		Lens.hitAt = os.clock()
+		Hud.announce("You're hurt. The next hit is your last.")
 	elseif mine(monster) then
+		Hud.hit()
+		Sounds.play("Flesh", 0.35, 0.9)
 		Hud.hint("Hurt. Catch them once more")
 	end
 end
 
 function On.KillStart(monster, victim)
+	if mine(monster) then
+		Swings.stop()
+		Hud.hit(true)
+	end
 	if rootOf(monster) then
 		Sounds.at(voice("Attack"), rootOf(monster), 1, 120)
 		if voice("") == "ElSilbon" then -- he whistles in your face, and at the end you only see his lips move
@@ -213,7 +237,7 @@ function On.Killed(victim, name)
 	end
 	Sounds.play("LowHit", mine(victim) and 0.45 or 0.3, 0.8)
 	if not mine(victim) then
-		Hud.announce(name .. " is dead")
+		Hud.announce(name .. " is missing")
 	end
 end
 
@@ -228,9 +252,16 @@ function On.Saved(victim, name, saver)
 	Hud.announce(mine(victim) and saver .. " saved you. Run!" or saver .. " saved " .. name)
 end
 
-function On.Swing(monster)
+local mineAt = 0
+function On.Swing(monster, low, own)
+	if own then
+		mineAt = os.clock()
+	elseif mine(monster) and os.clock() - mineAt < 1 then -- my own began when I clicked (Client/Controls)
+		return
+	end
 	if rootOf(monster) then
-		Bodies.play(monster, "Swing")
+		local S = Swings.path(monster:GetAttribute("CryptidId"), low)
+		Bodies.play(monster, S and S.act or "Swing", S and S.speed)
 		Sounds.at(voice("Attack"), rootOf(monster), 0.9, 90)
 		Sounds.hit("Flap", 0.9, { at = rootOf(monster), range = 60, speed = 1.35, lead = 0.26 }) -- the swing itself
 	end
@@ -267,7 +298,8 @@ function On.Flare(who, hit)
 	end
 end
 
-function On.Slam(position)
+function On.Slam(position, range)
+	local far = (range or 32) / 32
 	shakeFrom(position, 130, 1.4)
 	Sounds.at("GroundSlam", position, 0.75, 260)
 	Sounds.at("Boom", position, 1, 320, 0.7)
@@ -277,80 +309,41 @@ function On.Slam(position)
 	local wave = View.make("ParticleEmitter", {
 		Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(108, 96, 80)), LightInfluence = 1, Rate = 0, Lifetime = NumberRange.new(0.8, 1.7), Drag = 1.6,
 		Shape = Enum.ParticleEmitterShape.Cylinder, ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface, ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward, EmissionDirection = Enum.NormalId.Right,
-		Speed = NumberRange.new(34, 62), Size = NumberSequence.new(2.4, 7), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-40, 40),
+		Speed = NumberRange.new(34 * far, 62 * far), Size = NumberSequence.new(2.4, 7), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-40, 40),
 		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(0.4, 0.75), NumberSequenceKeypoint.new(1, 1) }),
 	}, dust)
-	wave:Emit(110)
+	wave:Emit(110 * far)
 	Debris:AddItem(dust, 3)
 end
 
 local Move = { Chupacabra = "Pounce", Mothman = "Glide", Bigfoot = "Slam", Yeti = "Whiteout", Wendigo = "Call", Krampus = "Chain", LochNess = "Hiss" }
 
--- Krampus throws his chain. It flies out, finds somebody or doesn't, and comes back link by link.
-local Link = nil
-function On.Chain(monster, victim)
-	local from, target = rootOf(monster), rootOf(victim)
-	Link = Link or ReplicatedStorage.Cinema:FindFirstChild("ChainLink")
-	if not from or not Link then
-		return
+-- Krampus throws his chain (Client/Chain): it leaves his hand, and then it is over, with somebody in it or not.
+function On.Chain(monster, target, from, dir)
+	if rootOf(monster) then
+		Chain.throw(monster, target, from, dir)
 	end
-	local hand
-	for _, d in monster:GetDescendants() do
-		if d:IsA("Bone") and d.Name == "LeftHand" then
-			hand = d
+end
+function On.ChainEnd(monster, victim, at, wall)
+	Chain.over(monster, victim, at, wall)
+	if mine(monster) then
+		if victim then
+			Hud.hit()
+		else
+			Hud.hint(wall and "The chain hit something" or "The chain missed")
 		end
 	end
-	local links, start, far, sounded = {}, os.clock(), 22, false
-	local solid = RaycastParams.new()
-	solid.FilterType, solid.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, Bodies.crowd()
-	local hit = workspace:Raycast(from.Position, from.CFrame.LookVector * far, solid)
-	local wall = hit and hit.Distance or far
-	repeat
-		local t = os.clock() - start
-		local a = hand and hand.TransformedWorldCFrame.Position or (from.CFrame * CFrame.new(-1.6, 1.4, -1.6)).Position
-		if mine(monster) then
-			a = (workspace.CurrentCamera.CFrame * CFrame.new(-1.5, -0.9, -2.4)).Position
-		end
-		local reach = target and target.Position - a or from.CFrame.LookVector * wall
-		local out = math.clamp(t / 0.14, 0, 1) -- how much of it is out
-		if not target then
-			out *= 1 - math.clamp((t - 0.3) / 0.45, 0, 1) ^ 2
-		elseif t > 0.7 then
-			out *= 1 - math.clamp((t - 0.7) / 0.2, 0, 1)
-		end
-		if out >= 1 and not sounded then
-			sounded = true
-			Sounds.at("ChainHit", a + reach, target and 1.2 or 0.7, 130)
-			if mine(victim) then
-				Eyes.shake = math.max(Eyes.shake, 1)
-			end
-		end
-		local long = reach.Magnitude * out
-		local count = math.floor(long / 0.86)
-		local slack = target and 0.25 or 0.9
-		for i = 1, math.max(count, #links) do
-			if i > count then
-				if links[i] then
-					links[i].Transparency = 1
-				end
-				continue
-			end
-			local p = links[i]
-			if not p then
-				p = Link:Clone()
-				p.CastShadow, p.Parent = false, workspace
-				links[i] = p
-				Debris:AddItem(p, 3)
-			end
-			local k = (i - 0.5) / count
-			local sag = Vector3.new(0, -slack * 4 * k * (1 - k) + 0.12 * math.sin(k * 26 - t * 40) * (1 - k), 0)
-			p.Transparency = 0
-			p.CFrame = CFrame.lookAlong(a + reach.Unit * (k * long) + sag, reach.Unit) * CFrame.Angles(0, math.pi / 2, 0) * CFrame.Angles(i % 2 * math.pi / 2, 0, 0)
-		end
-		task.wait()
-	until t > 0.95 or not (from.Parent and (not target or target.Parent))
-	for _, p in links do
-		p:Destroy()
+end
+
+-- He took it back (Game/Combat): nothing of the wind-up may stay, on nobody's screen.
+local cast = {} -- monster -> the sound of its wind-up
+function On.Cancel(monster)
+	Sounds.fade(cast[monster], 0.12)
+	cast[monster] = nil
+	Bodies.stop(monster)
+	Chain.stop(monster)
+	if mine(monster) then
+		Sounds.play("Flap", 0.25, 1.4)
 	end
 end
 
@@ -358,6 +351,7 @@ function On.Ability(monster, id)
 	if not rootOf(monster) then
 		return
 	end
+	cast[monster] = nil
 	if not Move[id] then -- El Silbon only walks faster, and nobody hears it
 		return
 	end
@@ -372,24 +366,26 @@ function On.Ability(monster, id)
 		end)
 		return
 	end
-	Bodies.play(monster, Move[id])
+	Bodies.play(monster, Move[id], id == "Bigfoot" and 0.7 / View.Config.Cryptids.Bigfoot.Ability.Windup or id == "Krampus" and 0.62 / View.Config.Cryptids.Krampus.Ability.Windup or nil) -- the fists land when the server says so
 	if id == "Wendigo" then -- the voice comes from somewhere else (Game/Calls)
 		return
 	end
 	if id == "Krampus" then -- every bell stops, and then you hear the chain
-		Sounds.at("ChainWhirl", rootOf(monster), 1.2, 120)
+		cast[monster] = Sounds.at("ChainWhirl", rootOf(monster), 1.2, 120)
+		Chain.whirl(monster, View.Config.Cryptids.Krampus.Ability.Windup + 0.35)
 		return
 	end
 	if id == "Yeti" then -- a long breath, then the roar, and everything goes white (Game/Combat)
-		Sounds.at("YetiWhiteout", rootOf(monster), 1, 320)
+		local breath = Sounds.at("YetiWhiteout", rootOf(monster), 1, 320)
+		cast[monster] = breath
 		task.delay(0.95, function()
-			if rootOf(monster) then
+			if rootOf(monster) and cast[monster] == breath then
 				shakeFrom(rootOf(monster).Position, 120, 1)
 			end
 		end)
 		return
 	end
-	Sounds.at(id .. "Roar", rootOf(monster), 0.9, 230)
+	cast[monster] = Sounds.at(id .. "Roar", rootOf(monster), 0.9, 230)
 end
 
 function On.Bell(rope)
@@ -533,6 +529,9 @@ function On.BridgeFalls()
 end
 
 local Effects = { blast = On.Blast } -- the Yeti's film uses the same one
+function Effects.swing(monster, low) -- my own, at the click (Client/Controls)
+	On.Swing(monster, low, true)
+end
 function Effects.start()
 	ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Effect").OnClientEvent:Connect(function(name, ...)
 		if On[name] then

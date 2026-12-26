@@ -187,7 +187,7 @@ local function fillReport(info, won)
 	end)
 	for i, w in witnesses do
 		local p = people[i]
-		w.name.Text, w.fate.Text = p and p.name or "", p and (not p.alive and "killed" or p.left and "left behind" or "lived") or ""
+		w.name.Text, w.fate.Text = p and p.name or "", p and (not p.alive and "missing" or p.left and "left behind" or "lived") or ""
 		w.fate.TextColor3 = p and (not p.alive or p.left) and View.InkRed or View.Ink
 	end
 	verdict.Image = won and Art.StampClosed or Art.StampUnsolved
@@ -314,7 +314,7 @@ function Story.step(dt)
 				goal = t > 0 and 0.96 or 0
 			end
 			slash(t / 0.08, 560 * slam(t))
-			say(big, "You died", (t - 0.25) / 0.3, View.Bone)
+			say(big, "You went missing", (t - 0.25) / 0.3, View.Bone)
 		elseif View.char():GetAttribute("BeingKilled") then
 			goal = State:GetAttribute("Cryptid") == "Wendigo" and 0 or Eyes.inside() and 0.94 or 0.35 -- it is dark in a basket
 		end
@@ -323,11 +323,12 @@ function Story.step(dt)
 		local won = State:GetAttribute("Winner") == "Survivors"
 		goal = left < 0.7 and 1 or 0.84 * math.min(1, t)
 		local out = math.clamp((left - 0.2) / 0.4, 0, 1)
-		for l, y in { [small] = -96, [big] = -14, [under] = 84 } do
+		for l, y in { [small] = -96, [big] = -14, [under] = 129 } do
 			l.Position = UDim2.new(0.5, -232, 0.5, y)
-			l.Size = UDim2.fromOffset(440, l == big and 130 or l.Size.Y.Offset)
+			l.Size = UDim2.fromOffset(440, l == big and 130 or l == under and 160 or 30) -- five lines fit: the longest ending needs three
 			l.TextXAlignment = Left
 		end
+		under.TextYAlignment = Enum.TextYAlignment.Top
 		big.TextSize = 54
 		say(small, won and "Case closed" or "Case unsolved", math.min(t - 0.2, out), won and View.Bone or Color3.fromRGB(214, 62, 50))
 		say(big, won and "The survivors won" or (info and (info.Called or "The " .. info.Name) .. " won" or "Nobody won"), math.min(t - 0.4, out), View.Bone)
@@ -360,6 +361,7 @@ function Story.step(dt)
 		for _, l in { small, big, under } do
 			l.Size = UDim2.new(1, 0, 0, l == big and 110 or l == under and 70 or 30)
 		end
+		under.TextYAlignment = Enum.TextYAlignment.Center
 	end
 	if View.hunting() then
 		noteWitnesses()
@@ -373,6 +375,9 @@ function Story.step(dt)
 		veilNow = math.clamp(goal, 0, 1)
 	else
 		veilNow = View.ease(veilNow, goal, goal > veilNow and 14 or 3, dt)
+		if Story.blinkAt and os.clock() - Story.blinkAt < 0.3 then
+			veilNow = 1
+		end
 	end
 	if os.clock() - startFade < 1.5 then
 		veilNow = math.max(veilNow, 1 - (os.clock() - startFade) / 1.5)

@@ -598,7 +598,8 @@ return function(centre)
 	b:bulbs((tree * CF(0, 17, 0)).Position, posts[1], 3, BULBS, 2.2, 6, 18)
 	b:bulbs((tree * CF(0, 17, 0)).Position, posts[6], 3, BULBS, 2.2, 6, 18)
 	for k = 1, 3 do -- benches round it
-		local cf = tree * deg(0, k * 120 + 20) * CF(0, 1.1, -11)
+		local place = (tree * deg(0, k * 120 + 20) * CF(0, 0, -11)).Position - b.centre
+		local cf = CF(b.centre + V3(place.X, b:y(place.X, place.Z) - 0.1, place.Z)) * deg(0, 30 + k * 120 + 20) -- each on its own piece of ground
 		b:part(V3(7, 0.35, 1.6), cf * CF(0, 1.6, 0), rgb(96, 86, 76), M.Concrete)
 		for e = -1, 1, 2 do
 			b:part(V3(0.8, 2.4, 1.4), cf * CF(e * 2.6, 0.4, 0), rgb(90, 82, 74), M.Concrete)
@@ -885,9 +886,18 @@ return function(centre)
 		local near = street(x, z) < 8 or K.toBox(x, z, 0, 2, 44, 36) < 2
 		if near and K.toBox(x, z, 7, 2, 21, 17) > 0 and K.toBox(x, z, 2, -38, 22, 11) > 0 then
 			local y = b:y(x, z)
-			for _ = 1, b.rng:NextInteger(2, 4) do
-				local r = b:r(1.2, 3.4)
-				b:pole(b:cf(x + b:r(-2.6, 2.6), y + 0.03 + b:r(0, 0.03), z + b:r(-2, 2)), r, 0.05, rgb(34, 40, 50), M.Glass, { Transparency = 0.68, Reflectance = 0.05, CastShadow = false }, true) -- in soft light a mirror is a black hole
+			for _ = 1, b.rng:NextInteger(2, 4) do -- the draws of the old discs: everything after them stays where it stood
+				local _ = b:r(1.2, 3.4), b:r(-2.6, 2.6), b:r(0, 0.03), b:r(-2, 2)
+			end
+			b:puddle(x, z)
+		end
+	end
+	do -- and more of them where there is room, with numbers of their own
+		local rng = Random.new(9)
+		for _ = 1, 900 do
+			local x, z = rng:NextNumber(-146, 116), rng:NextNumber(-46, 112)
+			if (street(x, z) < 9 or K.toBox(x, z, 0, 2, 44, 36) < 3) and K.toBox(x, z, 7, 2, 21, 17) > 1 then
+				b:puddle(x, z)
 			end
 		end
 	end

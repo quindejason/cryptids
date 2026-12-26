@@ -40,6 +40,11 @@ Senses.ring = ring
 local ground = RaycastParams.new()
 ground.FilterType = Enum.RaycastFilterType.Include
 
+-- Whoever has just got away from it, or creeps, isn't found by hearing or by tracks (Combat.look).
+local function lost(s)
+	return s:GetAttribute("Crouch") or (s:GetAttribute("LostUntil") or 0) > workspace:GetServerTimeNow()
+end
+
 local Hunt = {}
 
 function Hunt.Mothman(used)
@@ -54,7 +59,7 @@ end
 function Hunt.Bigfoot()
 	local now = os.clock()
 	for _, s in View.actors("Survivor") do
-		if s:GetAttribute("Sprinting") and now - (lastRing[s] or 0) > 0.8 then
+		if s:GetAttribute("Sprinting") and not lost(s) and now - (lastRing[s] or 0) > 0.8 then
 			lastRing[s] = now
 			ring(s.PrimaryPart.Position, 16)
 		end
@@ -72,7 +77,7 @@ function Hunt.Yeti()
 	for _, s in View.actors("Survivor") do
 		local at = s.PrimaryPart.Position
 		local last = lastPrint[s]
-		if s:GetAttribute("Alive") and (not last or (last - at).Magnitude > 4) then
+		if s:GetAttribute("Alive") and not lost(s) and (not last or (last - at).Magnitude > 4) then
 			lastPrint[s] = at
 			ground.FilterDescendantsInstances = { workspace.Terrain, View.map() }
 			local hit = workspace:Raycast(at, Vector3.new(0, -9, 0), ground)

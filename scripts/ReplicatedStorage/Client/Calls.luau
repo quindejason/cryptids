@@ -1,4 +1,4 @@
---[[ Calling out. Hold the key and choose one of eight lines, or tap it for the first one. The Wendigo has the same wheel with other
+--[[ Calling out. Hold the key and choose a line, or tap it for the first one. The Wendigo has the same wheel with other
      people's voices. And because many people on phones play without sound: every voice is also an arc on the screen that points
      to where it came from, with the words. A real one trembles a little. A copied one stands perfectly still, and while you can
      see who is speaking, it breaks: red, shaking, and the letters come apart (Mimic).
@@ -24,7 +24,7 @@ for _, v in Voices.Names do
 		Said[Voices.sound(v, l[1])] = l[2]
 	end
 end
-for _, who in Voices.Lost do
+for _, who in Voices.Lost do -- Voices.More have the same recordings
 	for _, l in Voices.LostLines do
 		Said[Voices.sound(who[1], l[1])] = l[2]
 	end
@@ -36,7 +36,7 @@ end
 local heard = {}
 function Calls.hear(sound, position, wrong, range, who)
 	local far = (workspace.CurrentCamera.CFrame.Position - position).Magnitude
-	if not Said[sound] or far > range and not (wrong and View.role() == "Cryptid") or not View.hunting() then
+	if not Said[sound] or far > range or not View.hunting() then
 		return
 	end
 	local box = View.frame(gui, { AnchorPoint = Middle, Size = UDim2.fromOffset(300, 46) })
@@ -182,14 +182,7 @@ end
 local function options(role)
 	local out = {}
 	if role == "Survivor" then
-		local set = Voices.Wheel[State:GetAttribute("Cryptid")]
-		if not set then
-			set = {}
-			for i = 1, 8 do
-				set[i] = Voices.Lines[i][1]
-			end
-		end
-		for _, id in set do
+		for _, id in Voices.Wheel[State:GetAttribute("Cryptid")] do
 			table.insert(out, { line = id, words = Line[id] })
 		end
 		return out
@@ -225,7 +218,13 @@ function close()
 	end
 end
 
+function Calls.on() -- only the Wendigo's night has voices
+	return Voices.Wheel[State:GetAttribute("Cryptid")] ~= nil
+end
 local function start(role)
+	if not Calls.on() then
+		return
+	end
 	if open then
 		close()
 		return
@@ -239,12 +238,14 @@ local function start(role)
 		open = { look = workspace.CurrentCamera.CFrame.LookVector }
 	end
 	for i, chip in chips do
+		local a = (i - 1) / math.max(1, #list) * math.pi * 2
+		chip.button.Position = UDim2.new(0.5, math.sin(a) * 265, 0.5, -math.cos(a) * 178)
 		chip.option = list[i]
 		chip.button.Visible = list[i] ~= nil
 		chip.words.Text = list[i] and list[i].words or ""
 	end
 	heading.Text = role == "Survivor" and "CALL OUT" or "BORROW A VOICE"
-	under.Text = role == "Survivor" and "Everybody near hears it" or "It comes from where you looked"
+	under.Text = role == "Survivor" and "Everybody near hears it" or "It comes from where you looked. Let go here to cancel"
 	own.Visible = role == "Survivor"
 	middle.Size = UDim2.fromOffset(280, role == "Survivor" and 118 or 74)
 	middle.Position = UDim2.fromScale(0.5, role == "Survivor" and 0.52 or 0.49)

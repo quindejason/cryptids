@@ -225,20 +225,36 @@ local function shape(look)
 	return m
 end
 
-local function make(look, userId)
+-- Wings, swords and other big things on the back fill the picture, and hide whoever stands behind them. In the round they stay on.
+local function bare(m)
+	for _, a in m:GetChildren() do
+		local handle = a:IsA("Accessory") and a:FindFirstChild("Handle")
+		local kind = handle and a.AccessoryType
+		if handle and not handle:FindFirstChildOfClass("WrapLayer") and (kind == T.Back or kind == T.Shoulder or kind == T.Waist or kind == T.Unknown) and handle.Size.Magnitude > 2.6 then
+			a:Destroy()
+		end
+	end
+end
+
+local make
+function make(look, userId)
 	if not userId and People.Looks[look].figure then
 		return shape(People.Looks[look])
 	end
 	for _ = 1, 2 do
 		local ok, m = pcall(function()
 			if userId then
-				return Players:CreateHumanoidModelFromUserIdAsync(userId)
+				-- By its description, because somebody who plays with an old six-part body comes back with that one otherwise. That
+				-- was the black figure in the Wendigo's film: thrown away, and replaced by a body without any colour.
+				return Players:CreateHumanoidModelFromDescriptionAsync(Players:GetHumanoidDescriptionFromUserIdAsync(userId), Enum.HumanoidRigType.R15)
 			end
 			return Players:CreateHumanoidModelFromDescriptionAsync(describe(People.Looks[look]), Enum.HumanoidRigType.R15)
 		end)
 		if ok and m and m:FindFirstChild("UpperTorso") then
 			if not userId then
 				dye(m, People.Looks[look])
+			else
+				bare(m)
 			end
 			return m
 		end
@@ -246,20 +262,27 @@ local function make(look, userId)
 			m:Destroy() -- an old six-part avatar
 		end
 	end
-	-- the catalogue does not answer: a bare avatar is better than nobody
-	return Players:CreateHumanoidModelFromDescriptionAsync(Instance.new("HumanoidDescription"), Enum.HumanoidRigType.R15)
+	-- The catalogue does not answer: somebody from the village stands in for them, and without any clothes to be had at least a body
+	-- with a skin and trousers. An empty description is black all over.
+	if userId then
+		return make(look)
+	end
+	local plain = describe({ skin = People.Looks[look].skin, color = People.Looks[look].color, legs = rgb(52, 50, 56), wear = {} })
+	plain.TorsoColor, plain.LeftArmColor, plain.RightArmColor = rgb(104, 92, 78), rgb(104, 92, 78), rgb(104, 92, 78)
+	return Players:CreateHumanoidModelFromDescriptionAsync(plain, Enum.HumanoidRigType.R15)
 end
 
 People.make = make
 
 -- Several at once, because each one has to be fetched. list = { name = look, or a user id }
-function People.castAll(f, list)
+-- o = { name = the look of whoever stands in, if that user's avatar can't be had }
+function People.castAll(f, list, o)
 	local left = 0
 	for name, who in list do
 		left += 1
 		task.spawn(function()
 			local byId = type(who) == "number"
-			local ok, m = pcall(make, byId and "Hand" or who, byId and who or nil)
+			local ok, m = pcall(make, byId and (o and o[name]) or byId and "Hand" or who, byId and who or nil)
 			if ok and m and f.folder.Parent then
 				puppet(f, name, m)
 			end
@@ -294,14 +317,15 @@ function People.players(f, most, spare)
 			table.insert(ids, char:GetAttribute("UserId") or 0)
 		end
 	end
-	local list, names = {}, {}
+	local list, names, standIn = {}, {}, {}
 	for n = 1, math.clamp(#ids, 4, most) do
 		local id = ids[n] or 0
 		names[n] = "Player" .. n
 		local extra = spare or SPARE
-		list[names[n]] = id > 0 and id or extra[(n - 1) % #extra + 1]
+		standIn[names[n]] = extra[(n - 1) % #extra + 1]
+		list[names[n]] = id > 0 and id or standIn[names[n]]
 	end
-	People.castAll(f, list)
+	People.castAll(f, list, standIn)
 	for n = #names, 1, -1 do
 		if not f.cast[names[n]] then
 			table.remove(names, n)

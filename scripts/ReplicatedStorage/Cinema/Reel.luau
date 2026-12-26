@@ -389,7 +389,11 @@ function Reel:sounds(t)
 	local S, id = self.ctx.sound, self.ctx.chosen
 	if t < REVEAL and not self.cues.ride then
 		self.cues.ride = true
-		S.play("RollRide", 0.62, 1, math.max(0, t))
+		self.ride = S.play("RollRide", 0.62, 1, math.max(0, t))
+	end
+	-- the first frame of the hall takes a moment, and the ride began late by that much. Every tick has to fall on its bay
+	if self.ride and t > 0.2 and t < 1 and self.ride.IsPlaying and math.abs(self.ride.TimePosition - t) > 0.05 then
+		self.ride.TimePosition = t
 	end
 	self:cue("open", t, SPEAKS, function() -- "One of these monsters has escaped. Let's see who takes you tonight."
 		S.play("RollOpen", 0.8, 1, math.max(0, t - SPEAKS))

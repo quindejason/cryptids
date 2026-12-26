@@ -113,6 +113,14 @@ local function setMode(new)
 		player.CameraMinZoomDistance = 0.5
 		player.CameraMaxZoomDistance = far
 		player.CameraMinZoomDistance = near
+		if new == "Lobby" then -- or it stays in first person after a round, and there the mouse is locked
+			player.CameraMinZoomDistance = 10
+			task.delay(0.3, function()
+				if mode == "Lobby" then
+					player.CameraMinZoomDistance = near
+				end
+			end)
+		end
 	end
 	if new ~= "Watch" and hum then
 		camera.CameraSubject = hum
@@ -134,6 +142,30 @@ function Eyes.inside()
 	local spec = tip and Moves[View.State:GetAttribute("Cryptid")]
 	return spec ~= nil and spec.Victim.inside ~= nil and tip.t > spec.Victim.inside + 0.14
 end
+
+-- The mouse is held in the middle for as long as you play, as anybody. A menu that needs clicking sets it free, and closing it takes
+-- it back. Brady, 26 Dec 2026: as Krampus it wasn't locked. Setting the same value every frame does nothing once Windows or Roblox's own
+-- menu has let the mouse go, so after such a thing it is let go here too, for two frames, and then taken again.
+local again, held = 0, false
+for _, signal in { UserInputService.WindowFocused, UserInputService.TextBoxFocusReleased, game:GetService("GuiService").MenuClosed } do
+	signal:Connect(function()
+		again = 2
+	end)
+end
+local function mouse()
+	local hold = View.playing() and not View.touch() and not View.menu and not View.calling and not View.free
+	if hold and not held then
+		again = 2
+	end
+	if hold then
+		UserInputService.MouseBehavior = again > 0 and Enum.MouseBehavior.Default or Enum.MouseBehavior.LockCenter
+		again = math.max(0, again - 1)
+	elseif held then
+		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+	end
+	held = hold
+end
+RunService:BindToRenderStep("CryptidsMouse", Enum.RenderPriority.Last.Value, mouse) -- after everything else that has an opinion
 
 function Eyes.next()
 	watchIndex += 1
@@ -186,10 +218,14 @@ function Eyes.step(dt)
 		elseif alive then
 			setMode("Cryptid")
 			hum.CameraOffset = Vector3.new(1.8, View.info() and View.info().Camera.Up or 1.5, 0)
-			if View.hunting() and not View.touch() and not View.menu and not View.calling then
-				UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
+			-- In a kill the server has put it in its place (Combat.startKill). Its body must not follow the mouse then: the whole
+			-- picture turned with it, and at the end the one it had caught lay beside it (Brady, 26 Dec).
+			local killing = char:GetAttribute("Killing") == true
+			settings().RotationType = killing and Enum.RotationType.MovementRelative or Enum.RotationType.CameraRelative
+			if killing and char.PrimaryPart then
+				local look = char.PrimaryPart.CFrame.LookVector * Vector3.new(1, 0, 1)
+				camera.CFrame = CFrame.new(camera.CFrame.Position) * camera.CFrame.Rotation:Lerp(CFrame.lookAlong(Vector3.zero, look - Vector3.new(0, 0.12, 0)), 1 - math.exp(-16 * dt))
 			end
-			settings().RotationType = Enum.RotationType.CameraRelative
 		elseif not deadAt or os.clock() - deadAt > 1.6 then
 			setMode("Watch")
 			local list = View.actors("Survivor")

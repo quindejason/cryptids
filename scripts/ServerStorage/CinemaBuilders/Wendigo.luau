@@ -557,13 +557,15 @@ return function(centre)
 	end)
 	ramp(36, 6, 1)
 	ramp(36, 6, -1)
-	car("StoreCar", 78, 36, 10.6, worn, {}, function(_, up)
+	-- Uncoupled, seventeen studs from the cook car (its platform takes four): the second way through the train, besides the open box car. Brady, 26 Dec 2026: "it
+	-- should be easier for the wendigo to go around to the other side of the train"
+	car("StoreCar", 91, 36, 10.6, worn, {}, function(_, up)
 		for x = -1, 1, 2 do
 			b:bit(V3(0.3, 9.8, 9), up * CF(x * (WIDE / 2 + 0.4), 4.9, 0), dark(rgb(96, 38, 28), 0.35), M.WoodPlanks)
 			b:sign(up * CF(x * (WIDE / 2 + 0.28), 7.2, 11) * deg(0, -x * 90), V3(9, 1.6, 0.05), "NORTH LINE SUPPLY CO.", rgb(60, 30, 24), rgb(186, 176, 160), "SpecialElite").Transparency = 1
 		end
 	end)
-	car("Caboose", 112, 24, 9.6, red, { back = { { 2.4, 6.2, 0, 9.2 } } }, function(_, up)
+	car("Caboose", 125, 24, 9.6, red, { back = { { 2.4, 6.2, 0, 9.2 } } }, function(_, up)
 		b:part(V3(7, 3.6, 7), up * CF(0, 11.8, 0), dark(rgb(96, 38, 28), 0.3), M.WoodPlanks)
 		b:part(V3(8.2, 0.4, 8.2), up * CF(0, 13.7, 0), IRON, M.WoodPlanks)
 		snowOn(up * CF(0, 13.9, 4.1), 8.2, 8.2)
@@ -575,12 +577,12 @@ return function(centre)
 	end)
 	-- steps behind the caboose
 	for k = 1, 5 do
-		b:part(V3(1.3, 0.35, 5), b:cf(127.4 + k * 1.2, RAIL + FLOOR - 0.3 - k * 1.0, 0), OLD, M.WoodPlanks)
+		b:part(V3(1.3, 0.35, 5), b:cf(140.4 + k * 1.2, RAIL + FLOOR - 0.3 - k * 1.0, 0), OLD, M.WoodPlanks)
 	end
-	b:part(V3(8.4, 0.3, 5), CFrame.lookAt(b:cf(127, RAIL + FLOOR - 0.2, 0).Position, b:cf(134, 1.4, 0).Position) * CF(0, -0.5, -4) * deg(0, 90), OLD, M.WoodPlanks, { Transparency = 1 })
-	b:piece("Handcar", b:cf(150, RAIL, 0, 90), V3(1, 1, 1))
-	b:block(V3(7.4, 3, 5.4), b:cf(150, RAIL + 1.4, 0))
-	b:clear(150, 0, 8)
+	b:part(V3(8.4, 0.3, 5), CFrame.lookAt(b:cf(140, RAIL + FLOOR - 0.2, 0).Position, b:cf(147, 1.4, 0).Position) * CF(0, -0.5, -4) * deg(0, 90), OLD, M.WoodPlanks, { Transparency = 1 })
+	b:piece("Handcar", b:cf(163, RAIL, 0, 90), V3(1, 1, 1))
+	b:block(V3(7.4, 3, 5.4), b:cf(163, RAIL + 1.4, 0))
+	b:clear(163, 0, 8)
 
 	---------------------------------------------------------------- the company store: full to the roof, and locked
 	local store = b:cf(92, 1.5, -84, 180) -- its front looks at the train
