@@ -378,10 +378,10 @@ return function(kit)
 		if p.kind == "Buried" then
 			local ground = p.place.CFrame * CFrame.Angles(math.rad(-90), 0, 0)
 			for _, d in p.place.Mound:GetChildren() do
-				d.Transparency = 1
+				d.Transparency, d.CanCollide = 1, false
 			end
 			for _, d in p.place.Dug:GetChildren() do
-				d.Transparency = 0
+				d.Transparency = d.Name == "Solid" and 1 or 0
 			end
 			local _, yaw = ground:ToOrientation()
 			body(p, p.name, CFrame.new(p.place.Position - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, yaw, 0))

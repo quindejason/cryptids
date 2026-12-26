@@ -976,3 +976,10 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **New in the repo:** the notes of all map kits (`PineGear`, `TirolHouses` and so on), which had only been in the places, and `tools/BenchTools.luau`. `method/MAPS-REMAKE.md` has a table of what can be reused.
 - **Tested:** in a test copy without the game's scripts, see the log. **Not tested:** a round, the game's bots, the film, a phone, people.
 - **Next:** the monsters' Claude puts it into the shared place. The Yeti's map and the passes over the Wendigo and the Yeti wait for Brady's playtest.
+
+## 26 Dec 2026, 17:08 ET: the Wendigo's new map is in the shared place, version 458, saved and not published (Claude for Brady)
+- **Built as handed over** (`method/builds/wendigo-map.md`): 12,448 parts, 152 lights, no missing models. Old map kept in `ServerStorage.Backup_2026-12-26_WendigoMap3`; version 455 is the place before it.
+- **His opening film broke on it, fixed** (`Films/Wendigo`): trees are loose meshes now, not models called Birch or Spruce, so the tree he stands behind was missing and the film stopped with an error. And the snow grave showed a black box, because the film made every part of it visible, also the `Solid` nobody should see.
+- **Digging somebody out** switches the `Solid` of the mound off, or an invisible step stayed behind (`Scenarios/Wendigo`).
+- **Played with bots, no script errors:** as a survivor calling, digging out, firewood, boarding, "The survivors won"; a chase with flare, hit and catch. As the Wendigo the voices, chase, first hit, finisher, and the round won. One of each job was done by hand, the rest and the last catches were skipped ahead with F2. At the cars he stands in the door and can't come in.
+- **Not tested:** real people, phone, how the balance feels on the new map.

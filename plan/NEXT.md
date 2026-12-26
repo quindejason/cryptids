@@ -55,13 +55,14 @@ How each monster is meant to play, with sources: [`../method/monster-styles.md`]
 - **Mothman:** two more features cut back to scenery (`../method/monster-styles.md`).
 - **Not seen yet:** any of it with two real people or on a phone, the second chance from the monster's side, the picture after leaving over the bridge.
 
-## New on 26 Dec, evening (version 455, not published): **STOPPED, waiting for Brady's playtest**
+## New on 26 Dec, evening (version 458, not published; 455 is the same without the Wendigo's new map): **STOPPED, waiting for Brady's playtest**
 - Brady, 26 Dec: "I'd also rather have u stop with some usage leftover and let me play test the finished ones and give u feedback so u can take that input when finishing the unfinished monsters rather than wasting time on monsters I won't like". So build nothing new before his notes.
 - He got one gameplay video each of Bigfoot, Krampus, El Silbon, the Wendigo, the Yeti and the Skinwalker, and how to play them himself.
 - **The Skinwalker is in the shared place** (F2 only, not in `Config.Ready`). Mothman and the Chupacabra stopped at a safe point: `other-four/3-mothman.md`, the Chupacabra in `MESSAGES.md`.
 - **After his notes:** four threads with two monsters each. This one: Mothman (with his map), then a pass over Bigfoot. Maps thread: Wendigo, Yeti. Skinwalker thread: Skinwalker, El Silbon. A new one: Chupacabra, Krampus. Only this thread saves the shared place.
 - **Questions put to him:** do the Wendigo's antlers cover too much of his view, and is the Skinwalker's disguise fun to play against.
 - Films and new sounds come after all eight monsters.
+- **The Wendigo is on his new map now,** film repaired, both sides played with bots. The Yeti still has his old one.
 
 ## Open, in this order
 0. **Mothman's mission** is written and played with stand-ins (power at boxes, ways over the river, across before they fall). It waits for his new map (maps thread, `other-four/3-mothman.md`).

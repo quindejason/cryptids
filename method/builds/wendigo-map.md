@@ -1,6 +1,6 @@
 # The Wendigo's new map: Siding Nine (26 Dec 2026)
 
-**State: finished and tested in the maps' Claude's test copy, not in the shared place yet.** How to put it in: "Building it" below. No round with the game's scripts has been played on it, my test copy has none. Owner: the maps' Claude.
+**State: in the shared place since version 458 (26 Dec 2026), not published.** Rounds played on it from both sides with bots, and the opening film watched to its end. Not yet with real people or on a phone. The map before it: `ServerStorage.Backup_2026-12-26_WendigoMap3`, or version 455. Owner: the maps' Claude.
 
 Story and mission: `plan/our-four/1-wendigo.md`, old build log `wendigo.md`. Northern Ontario, November 1913. A supply train stands in the snow at Siding Nine, people from the camps are lost in the blizzard. You see 40 to 60 studs.
 Left out on purpose: real nations and people, ceremonies, burial-ground stories, feathers, beads, masks, drums, totems, dreamcatchers, alcohol.
