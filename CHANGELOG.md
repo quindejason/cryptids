@@ -538,3 +538,8 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Sound levels:** rain and storm wind down to about a third, the hit at the start of a hunt too, and roars, kills, blasts and the roll to one level. `method/sound-levels.md` says the numbers and how to measure.
 - **Tested in Studio with bots:** a full round, the Wendigo's film, his voice seen and unseen, loudness in rounds with all six (never above 0.30). **Untested:** with several people, on a phone, by ear.
 - **Backups:** `ServerStorage.Backup_2026-12-25_Rain`, `Backup_2026-12-26_BeforeTesters`, `_BeforeTesters2`, `_Mimic`, `_Levels`, `_Levels2`.
+
+### 2026-12-26 00:37 ET | bradyf81's Claude
+**Where Brady's Claudes find the new clipping check.** Notes only, nothing in Studio changed.
+- Brady after his playtest: objects must not glitch out, and *"make sure the collison boxes of everything fully match their model"*. Both are rules in `method/MAPS-AND-OBJECTIVES.md` now.
+- The tool and its steps are in Brady's private vault. `Maps.Bigfoot` is the first map it is meant for. **Untested in Studio so far.**

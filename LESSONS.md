@@ -45,7 +45,7 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **Check for parts passing through each other with a program,** not by eye: `CreatureBuilders.SelfClip` found hands 0.7 studs deep in chests during kills that looked fine from the front.
 
 ## Flickering surfaces
-- **Two surfaces in the same place flicker.** `MapBuilders.Clipping` compares every pair of faces that overlap, found about 3,600 pairs on the maps, lobby and corridor, and moves them apart by a hair. It runs on every rebuild. Tested: 0 left everywhere after the rebuild.
+- **Two surfaces in the same place flicker.** `MapBuilders.Clipping` compares every pair of faces that overlap, found about 3,600 pairs on the maps, lobby and corridor, and moves them apart by a hair. It runs on every rebuild. Tested: 0 left everywhere after the rebuild. **Maps built with `CinemaBuilders/MapKit` never run it.** For those, Brady's Claudes use the newer check in his private vault (`playbooks/no-clipping.md`), which has not run in Studio yet.
 
 ## Light and dark
 - **Very dark surfaces turn grey under a flashlight.** Roblox adds a grey sheen worth about 33 of 255 to everything. Keep skins and fur above about 40, warm-toned and rough.

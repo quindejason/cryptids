@@ -18,7 +18,8 @@ Mostly how quindejason's Claude already builds, written down so both do the same
 - 15 to 25 seconds between linked work sites.
 - The flashlight is the main light. A few weak lamps from the period lead to objectives.
 - At least twice as many item points as items, so rounds differ. Bigfoot has 18 *(built)*.
-- Simple collision blocks. Detailed models don't collide.
+- Simple collision blocks. Detailed models don't collide. **The blocks match the model:** nobody walks through a prop or stops at nothing *(Brady, 26 Dec)*.
+- **Nothing clips, flickers or floats** *(Brady, 26 Dec)*. Brady's Claudes: a map isn't done until the check in `playbooks/no-clipping.md` of Brady's private vault says it is clean. It has the first run on `Maps.Bigfoot` step by step. Everybody else: `MapBuilders.Clipping`, and walk into every kind of prop.
 
 ## Objectives
 Three stages *(built)*: **find** what is missing, **fix** something, **finish** with a tense last event.
