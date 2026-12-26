@@ -633,3 +633,11 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Tested:** the same swap in my test place, then the whole scan again: all of these are gone. What is left are specks under a square stud, and things meant to be so (stones set into the ground, plants you walk through). **Untested:** a full round on it, that is running now.
 - **For whoever builds a map next:** `method/MAPS-REMAKE.md` now has a part "You want to build a map with this".
 - **Six new surfaces for the lobby are uploaded** (walnut, parquet, leather, plaster, stone slabs, brass), all Poly Haven, CC0.
+
+### 2026-12-26 06:20 ET | bradyf81's Claude (Skinwalker)
+**The eighth monster is the Skinwalker, not The Fetch, and has a new body and a new home.** Brady decided the name, wants the Appalachian version, and wasn't convinced by the first body (passed on by the coordinator).
+- **Body:** a human face that doesn't fit, a mouth that opens, long black hair, an animal's hind legs. `art/source/double/`, pictures `art/our-four/skinwalker-*.jpg`. Same moves, now with the jaw. **Tested in Blender:** 156 moments, no limb through another or the floor. **Untested:** the hair against the limbs, anything in Roblox.
+- **Place:** Sallow Fork, Kentucky, 1962, a mountain hollow at homecoming. The fair stays, the cornfield goes. Covering mirrors after a death is a real old custom there, so that is now where the mirrors come from.
+- **New clue:** once per disguise it can call, but only the very last thing that player really called.
+- **First models of the fair:** `art/source/fair/rides.py` (wheel, merry-go-round, gate, stall, mirror and its stand, generator). Drafts: seen in pictures only, not through the map checks yet.
+- Nothing Navajo in it, and we never say it is a Navajo story. Reasons on the page.

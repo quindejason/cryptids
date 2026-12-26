@@ -37,6 +37,7 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
   - **Yeti:** a frozen giant with a cracked bone skull, hollow sockets with a cold blue point deep inside, long fangs, icicles, an open ribcage and bare backbone, a shaggy grey-white coat and mane.
   - Muted, dirty and dry on all of them. Only eyes, teeth and noses may shine.
 - **Skin never darker than about 40 of 255 on average** (Claude's rule): below that, a flashlight turns it into flat grey plastic.
+- **The Skinwalker follows the Appalachian stories** (Brady, 26 Dec 2026, passed on by the coordinator, not a quote): like the modern pictures of the Appalachian skinwalker; the first body, pale and bald with a blank face, didn't convince. **How (our reading):** a pale human face that doesn't fit (skin .56 .49 .41, rim round it, 5 degrees crooked), a grin wider than a mouth, pale discs deep in dark eye holes, long black hair over a grey, starved body with an animal's hind legs. No antlers, that is the Wendigo. Build log: `method/builds/double.md`.
 
 ## Players and other characters
 - **Everyone in a cutscene is a Roblox avatar** (Brady, 23 Dec 2026): "any character shown in a cutscene should be a roblox avatar". **How (Claude's):** normal R15 avatars, the players' own where it fits the story. Monsters keep their designed bodies, El Silbón included. This replaces the modelled actors below in our films.

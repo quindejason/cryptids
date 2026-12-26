@@ -1,4 +1,4 @@
--- How the double moves, in the same units as Shared/Moves. Written by art/source/tools/moves_out.py: change art/source/double/moves.py, not this.
+-- How the Skinwalker moves, in the same units as Shared/Moves. Written by art/source/tools/moves_out.py: change art/source/double/moves.py, not this.
 -- Everything that is not explained in Shared/Moves is explained in Client/Motion.
 local V3 = Vector3.new
 local Double = {
@@ -27,9 +27,9 @@ local Double = {
 	arms = { shoulder = { 0, 0, 3 }, elbow = { 20, 0, 0 }, wrist = { -8, 0, 0 }, hang = 0.9, walk = 7, run = 16, pump = 4 },
 	habit = { every = { 2.6, 6.5 }, turn = 34, nod = 6, tilt = 30, speed = 3.2 },
 	gallop = { from = 11, after = 0.5, wide = 1.32, reach = 0.42, order = { 0, 0.5, 0.62, 0.12 }, pitch = -13, flex = 8, waist = -7, drop = -0.07, bounce = 0.022, shift = 0.02, phase = 0.4, palm = 8, head = 4, hand = 2.28 },
-	jaw = { shut = 0, wide = 0, rest = 0, pant = 0 },
+	jaw = { shut = 0, wide = 48, rest = 0.02, pant = 0.06 },
 	trim = true, -- it has loose bits that follow the body
-	hang = { CapeBack = { "UpperTorso", 0.85, 1.4, 3 }, LeftCape = { "UpperTorso", 0.8, 1.6, 4 }, RightCape = { "UpperTorso", 0.8, 1.6, 4 } },
+	hang = { HeadMane = { "Head", 0.85, 1.6, 4 }, LeftMane = { "UpperTorso", 0.7, 1.7, 4 }, ManeBack = { "UpperTorso", 0.7, 1.5, 3 }, RightMane = { "UpperTorso", 0.7, 1.7, 4 } },
 	Stunned = { Hips = { 6, 8, 0 }, Waist = { 12, 22, 0 }, Head = { -10, 46, 20 }, Shift = { 0, -0.05, 0.06 }, Knees = { 0.3, 0, 0 }, LeftShoulder = { 40, 0, -4 }, LeftElbow = { 98, 0, 0 }, LeftWrist = { 34, 0, 0 }, LeftHand = { 0.1, 1, 0 }, RightShoulder = { 62, 0, 14 }, RightElbow = { 62, 0, 0 }, RightWrist = { -20, 0, 0 }, RightHand = { 0, 1, 0 } },
 	Poses = {
 		Still = { Waist = { -2, 0, 0 }, Head = { 0, 0, 26 } },
@@ -42,7 +42,7 @@ local Double = {
 		Swing = { low = 14, long = 1.35, blendOut = 0.35, stand = 1, hit = 0.7, keys = {
 			{ 0, {} },
 			{ 0.18, { Hips = { 2, -8, 0 }, Waist = { 4, -20, 0 }, Head = { 0, 4, 0 }, RightShoulder = { 22, 0, 40 }, RightElbow = { 58, 0, 0 }, RightWrist = { 10, 0, 0 }, RightHand = { 0.2, 0.4, 0 }, LeftShoulder = { 14, 0, 8 } } },
-			{ 0.45, { Hips = { -14, 12, 0 }, Waist = { -22, 30, 0 }, Head = { 2, -4, 0 }, Shift = { 0, -0.06, -0.05 }, RightShoulder = { 112, 0, 26 }, RightElbow = { 0, 0, 0 }, RightWrist = { -8, 0, 0 }, RightHand = { -0.1, 1, 0 }, LeftShoulder = { -8, 0, 12 }, RightStep = { 0.05, 0.9, 0 } }, snap = true },
+			{ 0.45, { Jaw = { 0.7, 0, 0 }, Hips = { -14, 12, 0 }, Waist = { -22, 30, 0 }, Head = { 2, -4, 0 }, Shift = { 0, -0.06, -0.05 }, RightShoulder = { 112, 0, 26 }, RightElbow = { 0, 0, 0 }, RightWrist = { -8, 0, 0 }, RightHand = { -0.1, 1, 0 }, LeftShoulder = { -8, 0, 12 }, RightStep = { 0.05, 0.9, 0 } }, snap = true },
 			{ 0.55, { Hips = { -14, 12, 0 }, Waist = { -22, 30, 0 }, Head = { 2, -4, 12 }, Shift = { 0, -0.06, -0.05 }, RightShoulder = { 106, 0, 20 }, RightElbow = { 2, 0, 0 }, RightWrist = { 52, 0, 0 }, RightHand = { 0.75, 0.5, 0 }, LeftShoulder = { -8, 0, 12 }, RightStep = { 0.05, 0.9, 0 } } },
 			{ 0.8, { Hips = { 2, -12, 0 }, Waist = { 4, -28, 0 }, Head = { -4, 8, 16 }, Shift = { 0, -0.04, 0.03 }, RightShoulder = { 44, 0, 18 }, RightElbow = { 84, 0, 0 }, RightWrist = { 46, 0, 0 }, RightHand = { 1, 0.2, 0 }, LeftShoulder = { 30, 0, 8 }, LeftElbow = { 34, 0, 0 }, RightStep = { 0.05, 0.5, 0 } }, snap = true },
 			{ 1.35, {} },
@@ -50,9 +50,9 @@ local Double = {
 		Crack = { long = 2.2, stand = 1, blendIn = 0.08, blendOut = 0.4, keys = {
 			{ 0, {} },
 			{ 0.3, { Hips = { 4, 0, 7 }, Waist = { 2, 0, -12 }, Head = { 0, 0, 14 }, LeftHand = { 0.9, 0, 0 }, RightHand = { 0.9, 0, 0 } }, snap = true },
-			{ 0.62, { Hips = { 4, 0, -5 }, Waist = { 8, 16, 12 }, Head = { 4, -10, -26 }, LeftShoulder = { 10, 0, 26 }, LeftElbow = { 50, 0, 0 }, LeftHand = { 1, 0, 0 }, RightShoulder = { 10, 0, 26 }, RightElbow = { 50, 0, 0 }, RightHand = { 1, 0, 0 } }, snap = true },
-			{ 0.94, { Hips = { 6, 0, 0 }, Waist = { 18, -10, 0 }, Head = { 14, 12, 48 }, LeftShoulder = { 16, 0, 44 }, LeftElbow = { 24, 0, 0 }, LeftHand = { 0, 1, 0 }, RightShoulder = { 16, 0, 44 }, RightElbow = { 24, 0, 0 }, RightHand = { 0, 1, 0 } }, snap = true },
-			{ 1.6, { Hips = { 6, 0, 0 }, Waist = { 20, 0, 0 }, Head = { 20, 0, 62 }, LeftShoulder = { 18, 0, 50 }, LeftElbow = { 16, 0, 0 }, LeftHand = { -0.1, 1, 0 }, RightShoulder = { 18, 0, 50 }, RightElbow = { 16, 0, 0 }, RightHand = { -0.1, 1, 0 } } },
+			{ 0.62, { Jaw = { 0.35, 0, 0 }, Hips = { 4, 0, -5 }, Waist = { 8, 16, 12 }, Head = { 4, -10, -26 }, LeftShoulder = { 10, 0, 26 }, LeftElbow = { 50, 0, 0 }, LeftHand = { 1, 0, 0 }, RightShoulder = { 10, 0, 26 }, RightElbow = { 50, 0, 0 }, RightHand = { 1, 0, 0 } }, snap = true },
+			{ 0.94, { Jaw = { 0.8, 0, 0 }, Hips = { 6, 0, 0 }, Waist = { 18, -10, 0 }, Head = { 14, 12, 48 }, LeftShoulder = { 16, 0, 44 }, LeftElbow = { 24, 0, 0 }, LeftHand = { 0, 1, 0 }, RightShoulder = { 16, 0, 44 }, RightElbow = { 24, 0, 0 }, RightHand = { 0, 1, 0 } }, snap = true },
+			{ 1.6, { Jaw = { 1, 0, 0 }, Hips = { 6, 0, 0 }, Waist = { 20, 0, 0 }, Head = { 20, 0, 62 }, LeftShoulder = { 18, 0, 50 }, LeftElbow = { 16, 0, 0 }, LeftHand = { -0.1, 1, 0 }, RightShoulder = { 18, 0, 50 }, RightElbow = { 16, 0, 0 }, RightHand = { -0.1, 1, 0 } } },
 			{ 1.76, { Head = { 0, 0, 0 } }, snap = true },
 			{ 2.2, {} },
 		} },
@@ -68,7 +68,7 @@ local Double = {
 			{ 0, { Hips = { -34, 0, 0 }, Waist = { -44, 0, 0 }, Head = { -62, 0, 0 }, Shift = { 0, -0.4, 0.06 }, Knees = { 0.35, 0, 0 }, Heel = { 0, 0, 0 }, LeftStep = { 0, 0.35, 4 }, RightStep = { 0, 0.35, 4 }, LeftShoulder = { 58, 0, 12 }, LeftElbow = { 128, 0, 0 }, LeftWrist = { 34, 0, 0 }, LeftHand = { 0.8, 0.1, 0 }, RightShoulder = { 58, 0, 12 }, RightElbow = { 128, 0, 0 }, RightWrist = { 34, 0, 0 }, RightHand = { 0.8, 0.1, 0 } } },
 			{ 0.25, { Hips = { -18, 0, 0 }, Waist = { -40, 0, 0 }, Head = { -60, 0, 0 }, Shift = { 0, -0.2, 0.04 }, LeftShoulder = { 62, 0, 40 }, LeftElbow = { 70, 0, 0 }, LeftHand = { 0.2, 1, 0 }, RightShoulder = { 62, 0, 40 }, RightElbow = { 70, 0, 0 }, RightHand = { 0.2, 1, 0 } }, snap = true },
 			{ 0.55, { Hips = { 2, 0, 0 }, Waist = { -10, 0, 0 }, Head = { -50, 0, 10 }, Shift = { 0, -0.04, 0 }, LeftShoulder = { 20, 0, 58 }, LeftElbow = { 26, 0, 0 }, LeftHand = { 0, 1, 0 }, RightShoulder = { 20, 0, 58 }, RightElbow = { 26, 0, 0 }, RightHand = { 0, 1, 0 } } },
-			{ 0.8, { Hips = { 4, 0, 0 }, Waist = { 12, 0, 0 }, Head = { 14, 0, -18 }, LeftShoulder = { 8, 0, 36 }, LeftElbow = { 10, 0, 0 }, LeftHand = { 0, 1, 0 }, RightShoulder = { 8, 0, 36 }, RightElbow = { 10, 0, 0 }, RightHand = { 0, 1, 0 } }, snap = true },
+			{ 0.8, { Jaw = { 1, 0, 0 }, Hips = { 4, 0, 0 }, Waist = { 12, 0, 0 }, Head = { 14, 0, -18 }, LeftShoulder = { 8, 0, 36 }, LeftElbow = { 10, 0, 0 }, LeftHand = { 0, 1, 0 }, RightShoulder = { 8, 0, 36 }, RightElbow = { 10, 0, 0 }, RightHand = { 0, 1, 0 } }, snap = true },
 			{ 1.2, {} },
 		} },
 		Squeeze = { long = 2.2, blendIn = 0.1, blendOut = 0.3, keys = {
@@ -82,8 +82,8 @@ local Double = {
 	Kill = {
 		{ 0, { Hips = { -10, 0, 0 }, Waist = { -14, 0, 0 }, Head = { 0, 0, 0 }, LeftShoulder = { 84, 0, 16 }, LeftElbow = { 10, 0, 0 }, LeftHand = { 0, 1, 0 }, RightShoulder = { 84, 0, 16 }, RightElbow = { 10, 0, 0 }, RightHand = { 0, 1, 0 } } },
 		{ 0.26, { Hips = { -12, 0, 0 }, Waist = { -26, 0, 0 }, Head = { -20, 0, 0 }, Shift = { 0, -0.09, 0.04 }, LeftShoulder = { 92, 0, -3 }, LeftElbow = { 22, 0, 0 }, LeftWrist = { 6, 0, 0 }, LeftHand = { 0.35, 0.3, 0 }, RightShoulder = { 92, 0, -3 }, RightElbow = { 22, 0, 0 }, RightWrist = { 6, 0, 0 }, RightHand = { 0.35, 0.3, 0 } }, snap = true },
-		{ 0.7, { Hips = { -14, 0, 0 }, Waist = { -34, 0, 0 }, Head = { -28, 0, 26 }, Shift = { 0, -0.13, 0.05 }, LeftShoulder = { 88, 0, -3 }, LeftElbow = { 38, 0, 0 }, LeftWrist = { 4, 0, 0 }, LeftHand = { 0.35, 0.3, 0 }, RightShoulder = { 88, 0, -3 }, RightElbow = { 38, 0, 0 }, RightWrist = { 4, 0, 0 }, RightHand = { 0.35, 0.3, 0 } } },
-		{ 1.25, { Hips = { -14, 0, 0 }, Waist = { -36, 0, 0 }, Head = { -30, 0, 32 }, Shift = { 0, -0.14, 0.05 }, LeftShoulder = { 88, 0, -3 }, LeftElbow = { 40, 0, 0 }, LeftWrist = { 4, 0, 0 }, LeftHand = { 0.35, 0.3, 0 }, RightShoulder = { 88, 0, -3 }, RightElbow = { 40, 0, 0 }, RightWrist = { 4, 0, 0 }, RightHand = { 0.35, 0.3, 0 } } },
+		{ 0.7, { Jaw = { 0.25, 0, 0 }, Hips = { -14, 0, 0 }, Waist = { -34, 0, 0 }, Head = { -28, 0, 26 }, Shift = { 0, -0.13, 0.05 }, LeftShoulder = { 88, 0, -3 }, LeftElbow = { 38, 0, 0 }, LeftWrist = { 4, 0, 0 }, LeftHand = { 0.35, 0.3, 0 }, RightShoulder = { 88, 0, -3 }, RightElbow = { 38, 0, 0 }, RightWrist = { 4, 0, 0 }, RightHand = { 0.35, 0.3, 0 } } },
+		{ 1.25, { Jaw = { 0.85, 0, 0 }, Hips = { -14, 0, 0 }, Waist = { -36, 0, 0 }, Head = { -30, 0, 32 }, Shift = { 0, -0.14, 0.05 }, LeftShoulder = { 88, 0, -3 }, LeftElbow = { 40, 0, 0 }, LeftWrist = { 4, 0, 0 }, LeftHand = { 0.35, 0.3, 0 }, RightShoulder = { 88, 0, -3 }, RightElbow = { 40, 0, 0 }, RightWrist = { 4, 0, 0 }, RightHand = { 0.35, 0.3, 0 } } },
 		{ 1.45, { Hips = { -12, 0, 5 }, Waist = { -26, 12, 0 }, Head = { -30, 0, -24 }, Shift = { 0, -0.16, 0.1 }, LeftShoulder = { 58, 0, 24 }, LeftElbow = { 56, 0, 0 }, LeftHand = { 0.7, 0.2, 0 }, RightShoulder = { 58, 0, 24 }, RightElbow = { 56, 0, 0 }, RightHand = { 0.7, 0.2, 0 } }, snap = true },
 		{ 1.7, { Hips = { -34, 0, 0 }, Waist = { -44, 0, 0 }, Head = { -62, 0, 0 }, Shift = { 0, -0.4, 0.06 }, Knees = { 0.35, 0, 0 }, Heel = { 0, 0, 0 }, LeftStep = { 0, 0.35, 4 }, RightStep = { 0, 0.35, 4 }, LeftShoulder = { 58, 0, 12 }, LeftElbow = { 128, 0, 0 }, LeftWrist = { 34, 0, 0 }, LeftHand = { 0.8, 0.1, 0 }, RightShoulder = { 58, 0, 12 }, RightElbow = { 128, 0, 0 }, RightWrist = { 34, 0, 0 }, RightHand = { 0.8, 0.1, 0 } }, snap = true },
 		{ 2, { Hips = { -34, 0, 0 }, Waist = { -44, 0, 0 }, Head = { -62, 0, 0 }, Shift = { 0, -0.4, 0.06 }, Knees = { 0.35, 0, 0 }, Heel = { 0, 0, 0 }, LeftStep = { 0, 0.35, 4 }, RightStep = { 0, 0.35, 4 }, LeftShoulder = { 58, 0, 12 }, LeftElbow = { 128, 0, 0 }, LeftWrist = { 34, 0, 0 }, LeftHand = { 0.8, 0.1, 0 }, RightShoulder = { 58, 0, 12 }, RightElbow = { 128, 0, 0 }, RightWrist = { 34, 0, 0 }, RightHand = { 0.8, 0.1, 0 } } },

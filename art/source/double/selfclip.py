@@ -12,7 +12,7 @@ a = sys.argv[sys.argv.index("--") + 1:]
 LEAST = float(a[1]) if len(a) > 1 else .10
 bpy.ops.wm.open_mainfile(filepath=a[0] + "/rigged.blend")
 rig, B = bpy.data.objects["Rig"], body()
-O = {n: bpy.data.objects[n] for n in ("Head", "Torso", "Shroud", "LeftArm", "RightArm", "LeftLeg", "RightLeg")}
+O = {n: bpy.data.objects[n] for n in ("Head", "Torso", "LeftArm", "RightArm", "LeftLeg", "RightLeg")}
 G = {}
 for n, o in O.items():                                             # the points that count: not the ones by a joint both parts share
     names = [g.name for g in o.vertex_groups]
@@ -34,7 +34,7 @@ def shape():
 
 def look():
     s = shape()
-    T = {n: BVHTree.FromPolygons(p.tolist(), t) for n, (p, t) in s.items() if n != "Shroud"}
+    T = {n: BVHTree.FromPolygons(p.tolist(), t) for n, (p, t) in s.items()}
     found = {}
     for x, y in PAIRS:
         p = s[x][0]
