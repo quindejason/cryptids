@@ -457,7 +457,11 @@ function Actions.Stun(a)
 	end
 end
 function Actions.Heave(a, good)
-	if a.role == "Survivor" then
+	if kit and kit.heave then -- Scenarios/Double
+		if a.role == "Survivor" then
+			kit.heave(a, good == true)
+		end
+	elseif a.role == "Survivor" then
 		Combat.heave(a, good == true)
 	end
 end

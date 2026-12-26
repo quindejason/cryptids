@@ -21,7 +21,7 @@ local State = ReplicatedStorage.State
 local TITLES = { "Gate road", "Tipple road", "Ford" }
 local RIPS, RIP = 2, 5 -- how many mirrors it can pull out in a round, and how long it stands there for one
 local OFF, GAIN, TRUE, STILL = { 26, 58 }, 1.5, 3, 0.35 -- a new mirror hangs so many degrees wrong. How far it turns with you, when it is right, and for how long
-local CRANK = 12
+local CRANK, GOOD, KICK = 16, 1.6, 1.2 -- seconds at the generator. A push at the right moment is worth so many more, and a bad one costs some: it kicks back, and is heard
 local HOLDS = 75 -- how long the others have, once somebody is out
 local WIDE, SLOW, SEEN = 6, 12, 5 -- the lit path: how near its middle, how fast the monster is in it, and after how long everybody sees it
 local SHOW = { Far = 14, Look = 1.2, Stagger = 1.5, Fog = 25, Pace = 0.5 } -- a mirror held up at somebody
@@ -451,6 +451,18 @@ return function(kit)
 
 	---------------------------------------------------------------- every tick
 	local light, back = 0, {}
+	local cranks = {}
+	kit.heave = function(a, good) -- at the generator (Actions.Heave)
+		for _, t in cranks do
+			if t.active and t.workers[a] and os.clock() > (a.heaveAt or 0) then
+				a.heaveAt = os.clock() + 0.35
+				t.fraction = math.clamp(t.fraction + (good and GOOD or -KICK) / CRANK, 0, 0.99)
+				if not good then
+					kit:sound("Clank", t.part, 1, 200, 0.7)
+				end
+			end
+		end
+	end
 	local function shows(a, dt, now) -- somebody holds a mirror up
 		if a.showing and (a.carrying ~= "Mirror" or a.beingKilled or a.aboard) then
 			a.showing, a.pace, a.looked = nil, nil, nil
@@ -495,6 +507,13 @@ return function(kit)
 		local now = os.clock()
 		for _, a in Actors.survivors() do
 			shows(a, dt, now)
+			local at = false
+			for _, t in cranks do
+				at = at or t.active and t.workers[a] == true
+			end
+			if a.player and (a.char:GetAttribute("Cranking") == true) ~= at then
+				a.char:SetAttribute("Cranking", at or nil)
+			end
 			for _, l in lines do
 				if inside(l, a.root.Position) and not a.aboard then
 					if l.lit then
@@ -559,7 +578,6 @@ return function(kit)
 
 	stage = 2
 	kit:objective(2, "Crank a generator. Any of the three", 0, 3)
-	local cranks = {}
 	for n = 1, 3 do
 		local part = props["Crank" .. n]
 		table.insert(marks, kit:marker(part, "Generator"))

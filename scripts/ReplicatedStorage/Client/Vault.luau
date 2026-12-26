@@ -199,7 +199,7 @@ function Vault.step()
 	local root = char and char.PrimaryPart
 	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	local can = root and hum and not going and View.playing() and View.role() == "Survivor" and not View.menu and not root.Anchored
-		and not (char:GetAttribute("Seat") or char:GetAttribute("Aboard") or char:GetAttribute("ChainLeft") or char:GetAttribute("BeingKilled"))
+		and not (char:GetAttribute("Seat") or char:GetAttribute("Aboard") or char:GetAttribute("ChainLeft") or char:GetAttribute("BeingKilled") or char:GetAttribute("Cranking"))
 	if not can then
 		seen, gui.Enabled = nil, false
 		return
