@@ -99,8 +99,13 @@ function H.round(id, role, bots, peace)
 	return `{St:GetAttribute("Phase")} {St:GetAttribute("Cryptid")} {lp.Character and lp.Character:GetAttribute("Role")} {math.floor(os.clock() - t)}s`
 end
 function H.look(at)
-	local c = workspace.CurrentCamera
-	c.CFrame = CFrame.lookAt(c.CFrame.Position, at)
+	-- Just before the camera's own step: as a monster, Client/MonsterView puts its picture back at the start of every frame
+	local c, run = workspace.CurrentCamera, game:GetService("RunService")
+	run:BindToRenderStep("HandLook", Enum.RenderPriority.Camera.Value - 1, function()
+		c.CFrame = CFrame.lookAt(c.CFrame.Position, at)
+	end)
+	task.wait(0.15)
+	run:UnbindFromRenderStep("HandLook")
 end
 function H.go(at, look)
 	dev:FireServer("Go", at)

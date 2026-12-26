@@ -547,7 +547,7 @@ return function(centre)
 		barrel(up * CF(4, 0, 17.6), 0.9)
 		sacks(up * CF(3.8, 0, 13.4) * deg(0, 90), 3)
 		for _, z in { -11, 1, 12 } do
-			local f = lantern(up * CF(0, 7.4, z), 24, 1.5)
+			local f = lantern(up * CF(0, 7.4, z), 24, 0.55) -- brighter, and the faces at the table below are white
 			f.Color = rgb(255, 196, 120)
 			b:bit(V3(0.06, 2.4, 0.06), up * CF(0, 9.8, z), IRON, M.Metal)
 		end

@@ -83,7 +83,9 @@ function On.Released()
 	if rootOf(monster) then
 		Bodies.play(monster, "Roar")
 		task.delay(0.5, function()
-			Sounds.at(voice("Roar"), rootOf(monster), 0.7, 700, 0.9)
+			if monster.Parent then -- the round can be over by now
+				Sounds.at(voice("Roar"), rootOf(monster), 0.7, 700, 0.9)
+			end
 		end)
 	end
 	Eyes.shake = 0.7

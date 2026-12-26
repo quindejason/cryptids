@@ -84,6 +84,20 @@ Config.Chase = { Near = 60, Lose = 2.5, Quiet = 8 }
 
 Config.Cancel = 3 -- seconds until the next try, when a monster takes its ability back while it winds up. It never costs the full wait
 
+-- Who becomes the monster (Brady, 26 Dec 2026): tickets, and Monster Boosts that stack. Rules: Game/Chance. Tested with tools/odds_sim.luau.
+Config.Odds = {
+	Sure = 15, -- after so many full rounds without a turn they are next. Lower, and passes would fill every round with sure turns
+	Cap = 0.4, -- bought tickets lift nobody above this chance
+	Gain = 0.01, -- a boost that would give less than this can't be bought
+	Turn = 30, -- seconds of hunting until a turn counts as used
+	Walk = 40, -- studs somebody has to walk in a round for it to count: not for whoever only stands there
+	Escapes = 3, -- rounds survived for one free boost
+	Selling = false, -- true: the two things below are offered in the lobby. Only with Brady's yes, and they have to be put on sale on the Creator Dashboard too
+	Boost = 3752773449, -- the developer product "Monster Boost"
+	Pass = 2133730767, -- the pass "Double Monster Turns"
+	StudioPrice = { Boost = 29, Pass = 399 }, -- only for trying it out in Studio. Players see the price from the dashboard
+}
+
 Config.Order = { "Chupacabra", "Mothman", "Bigfoot", "Yeti", "ElSilbon", "Wendigo", "Krampus" }
 -- Put away for now (Brady, 26 Dec 2026: "it seems like more work than its worth"). Nothing a player sees names it any more. Its body, map,
 -- film and code all stay: to bring it back, add it to Order and Ready. See archive/loch-ness.md.

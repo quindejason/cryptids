@@ -39,13 +39,15 @@ function Calls.hear(sound, position, wrong, range, who)
 	if not Said[sound] or far > range or not View.hunting() then
 		return
 	end
-	local box = View.frame(gui, { AnchorPoint = Middle, Size = UDim2.fromOffset(300, 46) })
+	local long = #Said[sound] > 32 -- two lines. In one line the second half of a long call was never seen
+	local tall = long and 70 or 46
+	local box = View.frame(gui, { AnchorPoint = Middle, Size = UDim2.fromOffset(300, tall) })
 	View.make("UIScale", { Scale = math.clamp(workspace.CurrentCamera.ViewportSize.Y / 720, 0.6, 1.8) }, box)
 	local arc = View.frame(gui, { AnchorPoint = Middle, Size = UDim2.fromOffset(86, 4), BackgroundColor3 = View.Bone, BackgroundTransparency = 0 })
 	View.make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1) }) }, arc)
 	local name = View.small(box, 14, { Size = UDim2.new(1, 0, 0, 16), Text = who and string.upper(who) or "", TextStrokeTransparency = 0.6 })
-	local words = View.text(box, 19, { Position = UDim2.fromOffset(0, 17), Size = UDim2.new(1, 0, 0, 26), Text = "“" .. Said[sound] .. "”", TextStrokeTransparency = 0.6 })
-	table.insert(heard, { box = box, arc = arc, name = name, words = words, at = position, since = os.clock(), wrong = wrong, said = "“" .. Said[sound] .. "”", faint = 0.45 * math.min(1, far / range) })
+	local words = View.text(box, 19, { Position = UDim2.fromOffset(0, 17), Size = UDim2.new(1, 0, 1, -18), TextYAlignment = Enum.TextYAlignment.Top, Text = "“" .. Said[sound] .. "”", TextStrokeTransparency = 0.6 })
+	table.insert(heard, { box = box, arc = arc, name = name, words = words, at = position, since = os.clock(), stay = long and 4.2 or 3.4, tall = tall, wrong = wrong, said = "“" .. Said[sound] .. "”", faint = 0.45 * math.min(1, far / range) })
 	if #heard > 4 then
 		heard[1].since = -99
 	end
@@ -68,7 +70,7 @@ local function stepHeard()
 	for i = #heard, 1, -1 do
 		local h = heard[i]
 		local age = now - h.since
-		if age > 3.4 or not View.hunting() then
+		if age > h.stay or not View.hunting() then
 			h.box:Destroy()
 			h.arc:Destroy()
 			table.remove(heard, i)
@@ -96,19 +98,19 @@ local function stepHeard()
 		local r = size.Y * 0.31
 		local spot = Vector2.new(math.sin(angle) * r * 1.35, -math.cos(angle) * r)
 		h.arc.Position, h.arc.Rotation = UDim2.new(0.5, spot.X, 0.5, spot.Y), math.deg(angle)
-		local y = spot.Y - (spot.Y < 0 and -34 or 34) * size.Y / 720
+		local y = spot.Y - (spot.Y < 0 and -1 or 1) * (11 + h.tall / 2) * unit
 		if View.banner and y > size.Y * -0.245 and y < size.Y * -0.09 then -- above the announcement, never through it
 			y = size.Y * -0.245
 		end
 		local x = spot.X * 0.93
 		for _, t in taken do
-			if math.abs(t.X - x) < 280 * unit and math.abs(t.Y - y) < 44 * unit then
-				y = t.Y + (y < 0 and -46 or 46) * unit
+			if math.abs(t.X - x) < 280 * unit and math.abs(t.Y - y) < (t.Z + h.tall) / 2 * unit - 2 then
+				y = t.Y + (y < 0 and -1 or 1) * (t.Z + h.tall) / 2 * unit
 			end
 		end
-		table.insert(taken, Vector2.new(x, y))
+		table.insert(taken, Vector3.new(x, y, h.tall))
 		h.box.Position = UDim2.new(0.5, x, 0.5, y)
-		local clear = math.max(h.faint, 1 - math.clamp(age / 0.2, 0, 1), math.clamp((age - 2.6) / 0.8, 0, 1))
+		local clear = math.max(h.faint, 1 - math.clamp(age / 0.2, 0, 1), math.clamp((age - h.stay + 0.8) / 0.8, 0, 1))
 		h.arc.BackgroundTransparency, h.name.TextTransparency, h.words.TextTransparency = clear, 0.25 + 0.75 * clear, clear
 		h.name.TextStrokeTransparency, h.words.TextStrokeTransparency = 0.6 + 0.4 * clear, 0.6 + 0.4 * clear
 	end
