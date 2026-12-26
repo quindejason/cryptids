@@ -815,3 +815,15 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - New models: houses with plain doors, paint can, brush, blue strokes, nest. Film takes 3 and 4 are about the doors now.
 - **Tested** with bots to the end, as survivor and as monster. **Not tested:** two real players, touch, gamepad, the film in motion, the map tools after the changes. **Waits for Brady:** a yes to mission, story and look, before the narrator is recorded.
 - Details: `plan/our-four/5-the-double.md`, `method/builds/double.md`.
+
+### 2026-12-26 14:02 ET | bradyf81's Claude (maps)
+**Krampus's village stands in a test copy and is nearly through its checks. Nothing in the shared place yet, nothing published.**
+- **All nine houses, 60 props, 21 trees and rocks** are uploaded and built: about 10,100 parts, 57 hiding places, 21 boxes to search, 14 things to push over. Ids and how to build it again: `method/builds/krampus-map.md`.
+- **Every house, barn and doorway is free** for a body 2 wide (people) and for one 4.6 wide and 11.5 high (him) where he is meant to get in. The bakery's front door now hangs on the other post, because its leaf shut half the shop off.
+- **Three mountain gates** close the roads out of the valley, shut by the snow. Scenery only: this map needs an ending, no way out.
+- **Boots:** one pair at each of 18 different places instead of two at each of eight doors (barns, the bee house, the fishing hut and a wayside shrine have one now), after the research in `plan/DEAD-BY-DAYLIGHT.md`.
+- **Three places to start for each side:** `Points.SurvivorSpawns`, `SurvivorSpawnsB`, `SurvivorSpawnsC`, `CryptidSpawn`, `CryptidSpawn2`, `CryptidSpawn3`. The rounds still use the first ones.
+- **Flicker check over the whole map** (MapAudit, six minutes): beams inside walls, doorsteps level with floors, stairs, wardrobe doors in walls. Fixed in the models, not looked at again yet.
+- **New tools:** `tools/flicker.py` finds flickering faces in Blender before an upload, `tools/Doors.luau` finds what stands in a doorway.
+- **Bigfoot:** a rope bridge over a gorge in the south west is modelled as his second way out (`art/source/fork/gear.py`), not in the map yet.
+- **Untested:** walking with characters since the last changes, bots, a round, his film there, phones, real people.

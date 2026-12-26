@@ -787,6 +787,76 @@ def LampPost():                              # 12 high, an enamel shade on an ar
 
 
 @prop
+def RopeBridge():
+    """A bridge of ropes and boards over the gorge, 56 long: it begins at (0, 0, 0) and runs to -y. People only: 5.4 between the ropes. It hangs through by 2.6 in the middle. Boards are missing, the floor you walk on is whole."""
+    h = House("RopeBridge", 91); s, r = h.s, h.r
+    L, SAG, W = 56.0, 2.6, 2.75
+    low = lambda y: -SAG * 4 * (-y / L) * (1 + y / L)                          # how deep it hangs at y
+    for y0, e in ((1.4, 1), (-L - 1.4, -1)):                                   # the posts on both banks, held back by ropes and stakes
+        for x in (-1, 1):
+            s.tube([(x * 3.5, y0 + e * .5, -3), (x * 3.4, y0, 5), (x * 3.3, y0 - e * .1, 9.4)], [.55, .5, .42], LOGS, 10)
+            for z, k in ((4.4, 4), (.5, 4), (8.4, 3)):
+                rope(s, V(x * 3.4, y0, z), (0, 0, 1), .56, k, .09)
+            q = V(x * 4.6, y0 + e * 7.5, .2)
+            s.tube([V(x * 3.4, y0, 8.4), (V(x * 3.4, y0, 8.4) + q) / 2 - V(0, 0, .35), q], .11, ROPE, 6)
+            s.tube([q + V(0, e * .5, 1.0), q - V(0, e * .6, 1.6)], [.17, .12], WOOD2, 6)
+            h.solid((x * 3.4, y0, 3.4), (1.0, 1.0, 12.4))
+        s.tube([(-4.4, y0 + .1, 8.9), (4.4, y0 + .1, 8.9)], [.3, .26], LOGS, 8)
+        s.box((6.6, 2.6, .34), (0, y0 - e * .5, -.12), WOOD2, grain=0)
+    ys = np.linspace(1.2, -L - 1.2, 27)
+    for x in (-1, 1):
+        for z0, k, th in ((4.2, .72, .13), (0, 1, .15)):                       # what the hands hold, and what the boards lie on
+            s.tube([V(x * (W + (.25 if z0 else 0) - (.12 * math.sin(math.pi * min(1, max(0, -y / L))) if z0 else 0)), y, z0 - .12 + low(min(0, max(-L, y))) * k) for y in ys], th, ROPE, 7)
+        for i in range(1, 20):                                                 # the ropes between the two
+            y = -L * i / 20 + r.uniform(-.25, .25)
+            a, c = V(x * (W + .2), y, 4.1 + low(y) * .72), V(x * W, y + r.uniform(-.3, .3), low(y) - .1)
+            s.tube([a, (a + c) / 2 + V(x * r.uniform(-.1, .16), r.uniform(-.1, .1), 0), c], .06, ROPE, 5)
+            s.box((.3, .22, .3), a, ROPE, X(r.uniform(-20, 20)), cut=.05)
+        s.tube([V(x * (W + .12), y, 2.1 + low(min(0, max(-L, y))) * .86 + .10 * math.sin(y * 1.7)) for y in ys], .06, ROPE, 5)
+    y, i, gone = -.55, 0, {9, 10, 21, 33, 34, 35, 44}
+    while y > -L + .3:
+        if i not in gone:
+            a = math.degrees(math.atan2(low(y - .5) - low(y + .5), 1.0))
+            s.box((6.3 + r.uniform(-.5, .3), .92, .2), (r.uniform(-.12, .12), y, low(y) - .02), WOOD2 if r.random() < .6 else WOOD, X(-a + r.uniform(-1.5, 1.5)) @ Z(r.uniform(-2.2, 2.2)), grain=0)
+            for x in (-W, W):
+                s.box((.34, .12, .34), (x, y, low(y) - .02), ROPE, X(-a), cut=0)
+        elif i in (10, 34):                                                    # half a board still hangs there
+            s.box((2.2, .8, .18), (-1.9, y, low(y) - .7), WOOD, Y(58), grain=0)
+        y -= 1.13; i += 1
+    n = 8
+    for i in range(n):                                                         # what carries you: whole, also where boards are missing
+        a, c = -L * i / n, -L * (i + 1) / n
+        za, zc = low(a), low(c)
+        h.solid((0, (a + c) / 2, (za + zc) / 2 - .28), (6.2, math.hypot(a - c, za - zc) + .3, .5), X(math.degrees(math.atan2(za - zc, a - c))))
+        for x in (-1, 1):
+            h.solid((x * 3.1, (a + c) / 2, (za + zc) / 2 + 4), (.4, a - c, 9))
+    for y0 in (1.2, -L - 1.2):
+        h.solid((0, y0, -.22), (6.6, 2.8, .5))
+    return h.shapes()
+
+
+@prop
+def BridgeBar():
+    """What shuts the bridge: a frame of rough boards between its posts, a cross, a chain with a lock, and a board for two lines. 5.8 wide, 5.4 high, stands on (0, 0, 0), read from +y."""
+    h = House("BridgeBar", 92); s, r = h.s, h.r
+    for z in (.9, 2.7, 4.6):
+        s.box((6.0, .22, .85), (0, r.uniform(-.03, .03), z), WOOD2, Y(r.uniform(-2, 2)), grain=0)
+    for e in (-1, 1):
+        s.box((.7, .2, 5.4), (e * 2.4, -.22, 2.7), WOOD, Y(e * 1.5), grain=2)
+        s.box((6.7, .18, .6), (0, .22 if e > 0 else .4, 2.7), WOOD if e > 0 else WOOD2, Y(e * 33), grain=0)
+    s.box((4.6, .2, 1.9), (0, .64, 3.5), CREAM, Y(-2.5), grain=0)
+    for x in (-2.0, 2.0):
+        for z in (2.9, 4.1):
+            lathe(s, (x, .74, z - x * .04), (0, 1, 0), [(0, .1), (.06, .08), (.09, .02)], IRON, 7)
+    for e in (-1, 1):
+        chain(s, V(e * 3.1, .3, 1.9 + e * .2), V(e * .3, .85, 1.35), 9, .15)
+    s.box((.62, .26, .6), (0, .9, 1.15), BRASS, cut=.06); ring(s, (0, .9, 1.5), (0, 1, 0), .22, .06, STEEL, 12, 5)
+    h.mark("sign", (0, .755, 3.5), 180, (4.2, 1, 1.6), tag="board")
+    h.solid((0, 0, 3.4), (6.2, 1.0, 7))
+    return h.shapes()
+
+
+@prop
 def CampFire():                              # stones, burnt wood, two logs to sit on: 11 across
     h = House("CampFire", 37); s = h.s; r = h.r
     import wood
@@ -1026,7 +1096,7 @@ def rusty(name, new):
 rusty("Range", "RustRange"); rusty("Drum", "RustDrum"); rusty("DrumBent", "RustDrumBent")
 for _n in PROPS:
     forge.SHADE[_n] = dict(moss=0, dirt=.12, reach=4.0, deep=1.1)
-for _n in ("WoodPile", "Fence", "SignPost", "LampPost", "Jam", "ToppleFoot", "Grave", "WaterTank", "LogBridge", "Board", "ChopBlock", "Den", "Crossed", "SparTree", "Winch"):
+for _n in ("WoodPile", "Fence", "SignPost", "LampPost", "Jam", "ToppleFoot", "Grave", "WaterTank", "LogBridge", "Board", "ChopBlock", "Den", "Crossed", "SparTree", "Winch", "RopeBridge", "BridgeBar"):
     forge.SHADE[_n] = dict(moss=.35, dirt=.4, reach=5.0)
 for _n in ("Dozer", "LogTruck", "Yarder", "Loader", "CrewTruck", "Tyre", "Drum", "DrumBent", "CableReel"):
     forge.SHADE[_n] = dict(moss=0, dirt=.5, reach=5.0)

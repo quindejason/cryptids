@@ -280,7 +280,7 @@ def KitchenRange():
         s.box((w, .12, k), (x, -1.26, z), IRONK, cut=.03); s.box((w * .5, .1, .08), (x, -1.36, z + k * .3), GOLDL, cut=0)
     for i in range(4):
         s.box((.9, .05, .06), (-1.7, -1.33, 1.75 + i * .12), SHADOW, cut=0)
-    h.mark("ember", (-1.7, -1.36, 1.95), 0, (.9, .1, .5))
+    h.mark("ember", (-1.7, -1.36, 1.95), 0, (.84, .1, .44))
     for x, y, w in ((-1.6, .2, .62), (.1, .3, .5), (1.6, -.1, .66)):
         ring(s, (x, y, 2.97), (0, 0, 1), w, .025, IRONK, 14, 4)
     lathe(s, (-1.6, .2, 2.97), (0, 0, 1), [(0, .6), (.1, .66), (.85, .66), (.88, .72), (.88, .6), (.15, .58), (.14, .02)], COPPER, 16)
@@ -449,7 +449,7 @@ def BirchRod():                              # the rod he brings: a bundle of tw
 def InnCounter():
     """The inn's bar: 12 wide, 2.6 deep, 3.6 high. A copper urn with hot chocolate, a tray of cups, a bell. People stand at -y, you can crouch behind it."""
     h = Alm("InnCounter", 413); s, r = h.s, h.r
-    s.box((12.4, 2.8, .24), (0, 0, 3.5), WAL, cut=.07); s.box((12.0, .16, 3.0), (0, -1.1, 1.86), WAL2, grain=0); s.box((12.2, .3, .34), (0, -1.14, .2), DARKW)
+    s.box((12.4, 2.8, .24), (0, 0, 3.5), WAL, cut=.07); s.box((11.7, .16, 3.0), (0, -1.1, 1.86), WAL2, grain=0); s.box((12.2, .3, .34), (0, -1.14, .2), DARKW)
     for e in (-1, 1):
         s.box((.2, 2.3, 3.2), (e * 5.9, 0, 1.8), WAL2, grain=2)
     for i in range(6):
@@ -465,8 +465,8 @@ def InnCounter():
         s.tube([(-2.4 + e * .7, .1, 4.7), (-2.4 + e * 1.0, .1, 4.8), (-2.4 + e * 1.0, .1, 4.4), (-2.4 + e * .72, .1, 4.45)], .05, GOLDL, 6)
     for i in range(7):
         x, y = 1.3 + (i % 4) * .55 + r.uniform(-.05, .05), -.15 + (i // 4) * .6
-        CUP(s, (x, y, 3.65), r.uniform(0, 360))
-    s.box((2.4, 1.4, .06), (2.1, .15, 3.62), TIN, cut=0)
+        CUP(s, (x, y, 3.70), r.uniform(0, 360))
+    s.box((2.4, 1.4, .10), (2.1, .15, 3.65), TIN, cut=0)
     lathe(s, (4.9, -.6, 3.62), (0, 0, 1), [(0, .3), (.05, .32), (.08, .28), (.26, .2), (.32, .05), (.42, .05), (.44, .01)], GOLDL, 12)
     s.box((1.5, 1.1, .1), (-4.7, -.1, 3.67), CREAM, Z(10), cut=0); s.box((1.4, 1.0, .1), (-4.7, -.1, 3.76), REDP2, Z(10), cut=0)
     h.solid((0, 0, 1.8), (12.4, 2.7, 3.6)); h.mark("item", (3.9, .1, 3.64)); h.mark("box:Counter", (3.6, 1.15, 1.9), 180, (3.4, .5, 2.6))

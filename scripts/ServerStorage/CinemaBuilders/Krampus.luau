@@ -432,7 +432,7 @@ return function(centre, id)
 	local boots, waiting = 0, 0
 	local function bootsAt(door, side, turn, number) -- on the snow beside the steps. side = how far along the wall
 		boots += 1
-		local spot = door * CF(side, 0, -2.4)
+		local spot = door * CF(side, 0, -2.85)
 		local x, z = spot.X - b.centre.X, spot.Z - b.centre.Z
 		local cf = CF(spot.X, b.centre.Y + b:y(x, z) + 0.02, spot.Z) * door.Rotation * deg(0, turn)
 		local box = { Transparency = 1, CanCollide = false, CanTouch = false, CastShadow = false } -- the mission finds it by its name with a query
@@ -444,7 +444,7 @@ return function(centre, id)
 		for _, d in f:lay("Parcel" .. boots % 3 + 1, cf * CF(-0.7, 1.5, 0) * deg(0, 24, 13), 0.55, { into = p }) do
 			d.Transparency = 1
 		end
-		local foot = door * CF(side + math.sign(side) * 3, 0, -2.6)
+		local foot = door * CF(side + math.sign(side) * 3, 0, -2.9)
 		foot = CF(foot.X, b.centre.Y + b:y(foot.X - b.centre.X, foot.Z - b.centre.Z) + 0.02, foot.Z) * door.Rotation
 		local light = b:part(V3(1, 1.8, 1), foot * CF(0, 0.9, 0), rgb(40, 40, 42), M.Metal, box)
 		light.Name = "Lantern"
@@ -455,6 +455,7 @@ return function(centre, id)
 		end)
 		flame.Name, flame.Transparency, flame.PointLight.Enabled = "BootLight" .. boots, 1, false
 		b:clear(x, z, 3)
+		b:clear(foot.X - b.centre.X, foot.Z - b.centre.Z, 3.5)
 	end
 	local given = {}
 	for _, name in ORDER do
@@ -486,7 +487,7 @@ return function(centre, id)
 			end
 			if h[10] then
 				waiting += 1
-				local door = thing("Door" .. waiting, "FrontDoor", front * CF(2.2, 0.05, 0.25), V3(4.4, 7.4, 0.4), V3(-2.2, 3.7, 0), { more = { Transparency = 1, CastShadow = false } })
+				local door = thing("Door" .. waiting, "FrontDoor", front * CF(2.32, 0.05, 0.25), V3(4.6, 7, 0.4), V3(-2.3, 3.5, 0), { s = V3(1.05, 0.957, 1), more = { Transparency = 1, CastShadow = false } })
 				door:SetAttribute("Sign", h[10])
 				local lit = f:raise("WallLamp", marks.doorlamp[1][1], { lit = false, range = 26, bright = 1.5, flame = 1.1 })
 				local over = lit.flame[1][4]
@@ -500,8 +501,11 @@ return function(centre, id)
 				end)
 				bulb.Name = "Home" .. waiting
 				local side = waiting % 2 == 0 and -4.9 or 4.9
-				bootsAt(front, side, b:r(-14, 14), waiting)
-				bootsAt(front, -side, side * 2, waiting)
+				local film = ({ Bell = V3(-50, 0, 134), Boot = V3(9, 0, 137) })[name] -- the film looks for a pair there
+				if film and ((front * CF(side, 0, -2.85)).Position - b.centre - film).Magnitude > ((front * CF(-side, 0, -2.85)).Position - b.centre - film).Magnitude then
+					side = -side
+				end
+				bootsAt(front, side, b:r(-14, 14), waiting) -- one pair a house: two at one door were one walk for two presents
 			end
 		end)
 		b:clear(h[2], h[3], 10)
@@ -519,6 +523,10 @@ return function(centre, id)
 		bootsAt(door, -wide / 2 - 3.4, 7)
 		door, wide = firstDoor("Bakery")
 		bootsAt(door, -wide / 2 - 2.8, -9)
+		for i = 1, 5 do -- whoever sleeps in the hay has put his out as well. No pair is nearer than 45 studs to the next
+			door, wide = firstDoor("Barn" .. i)
+			bootsAt(door, (i % 2 == 0 and -1 or 1) * (wide / 2 + 2.3), b:r(-12, 12))
+		end
 	end
 
 	---------------------------------------------------------------- the church: the clock over the village
@@ -555,7 +563,7 @@ return function(centre, id)
 		for _, p in STAIRS do
 			f:raise("Steps", b:cf(p[1], p[3] + 0.1, p[2] + 7.2, 180))
 			f:raise("Steps", b:cf(p[1], p[3] + 6.1, p[2] - 7.2, 180))
-			Forge.wear(b:part(V3(9, 1, 3.9), b:cf(p[1], p[3] + 5.58, p[2]), rgb(150, 152, 158), M.Cobblestone, { Name = "Landing" }), "Stone")
+			Forge.wear(b:part(V3(8.8, 1, 1.76), b:cf(p[1], p[3] + 5.58, p[2]), rgb(150, 152, 158), M.Cobblestone, { Name = "Landing" }), "Stone")
 			b:clear(p[1], p[2], 15)
 		end
 	end)
@@ -642,7 +650,7 @@ return function(centre, id)
 		stand("Trough", -34, 57, 170, -0.1, 5)
 		stand("Trough", 98, -98.6, 188, -0.1, 5)
 		stand("Shrine", -30, -104, 160, 0, 3)
-		stand("Shrine", -126, 146, 40, 0, 3)
+		bootsAt(stand("Shrine", -126, 146, 40, 0, 3) * CF(1.6, 0, 1), 1, 7) -- somebody has put a pair before the saint as well
 		for _, p in {
 			{ 48, -128, 90 }, { 86, -126, -90 }, { -2, 22, 0 }, { -90.6, -9, -90 }, { 111.5, -82, -90 }, { 21, 154, -90 }, { -30, 30, 4 }, { 64, 78, 90 }, { -88, 124, 90 }, { 100, 110.5, 90 }, { 18, -29, 176 },
 			-- the wood yard: rows as high as he is wide, with gaps to slip through
@@ -737,6 +745,7 @@ return function(centre, id)
 				local c = b:at(x - dz * 8.8, z + dx * 8.8, 0, 0.7) -- candles in the snow, so that you see where it goes
 				f:lay("PuebloGoods/Candle", c)
 				f:flame(c * CF(0, 0.84, 0), 0.9, 14, 0.9)
+				b:clear(x - dz * 8.8, z + dx * 8.8, 3.5)
 			end
 		end
 		for i, p in { { -98, -62.4, 80 }, { -92, -64, 95 }, { -110, -48, 20 } } do
@@ -796,7 +805,7 @@ return function(centre, id)
 			arms[i] = { cf, step }
 			mouth("Mine", cf * CF(0, 0.2, -1) * deg(0, 180), 10.5, 13.2)
 			f:raise("MineFrame", cf * CF(0, 0, 1.4), { s = V3(1.06, 1.05, 1) }) -- the portal
-			f:lay("MineSign", cf * CF(0, 16.4, 3.6) * deg(0, 180), 1.3)
+			f:lay("MineSign", cf * CF(0, 16.4, 3.72) * deg(0, 180), 1.3)
 			hanging(cf * CF(-7.6, 9.4, 3), 27, 1.5)
 			for e = -1, 1, 2 do -- rocks on both sides, so that the mountain has a mouth and not a hole
 				local q = cf * CF(e * 13.4, 0, 1.6)
@@ -887,6 +896,7 @@ return function(centre, id)
 		local cf = b:at(226, -113, 150, -0.1)
 		f:raise("BeeHouse", cf)
 		b:clear(226, -113, 13)
+		bootsAt(cf * CF(1.4, 0, -3.4), 1, 6)
 		out(f:hide("BeeHouse", cf * CF(1.6, 0.35, 0.4) * deg(0, 90), V3(4.6, 5, 6), 11), cf * deg(0, 90), 10)
 		stand("StumpSnow", 212, -102, 0, 0, 3)
 	end)
@@ -912,6 +922,7 @@ return function(centre, id)
 		local cf = b:at(POND[1] + 4, POND[2] + 2, 120, -0.1)
 		f:raise("FisherHut", cf)
 		standing(cf * CF(3.4, 0.9, 3.6), 16, 1)
+		bootsAt(cf * CF(3.8, 0, -5.4), 1, 8)
 		b:clear(POND[1], POND[2], 14)
 		f:lay("Sledge", b:at(POND[1] - 12, POND[2] + 6, 40, 0.05))
 		stand("SnowCave", 120, 184, 200, -0.2, 10)
@@ -933,8 +944,8 @@ return function(centre, id)
 		for _, z in { -6, 7 } do
 			f:lamp(cf * CF(0, 9.6, z), 17, 0.9, { shadows = false, size = 0.8 })
 		end
-		local beam = b:bit(V3(1.1, 1.1, 0.1), m.beam[2][1] * CF(0, 0, -0.1), rgb(255, 226, 170), M.Neon, { CastShadow = false, Name = "Headlight" })
-		K.put("SpotLight", { Face = Enum.NormalId.Front, Color = rgb(255, 214, 150), Range = 56, Brightness = 1.2, Angle = 62, Shadows = true }, beam)
+		local beam = b:bit(V3(0.05, 1.2, 1.2), m.beam[2][1] * CF(0, 0, 0.13) * deg(0, 90), rgb(206, 158, 98), M.Neon, { CastShadow = false, Name = "Headlight", Shape = Enum.PartType.Cylinder })
+		K.put("SpotLight", { Face = Enum.NormalId.Right, Color = rgb(255, 214, 150), Range = 56, Brightness = 1.2, Angle = 62, Shadows = true }, beam)
 		local seat = f:hide("Bus", cf * CF(0, 2.85, 13.4), V3(6.4, 3, 1.8), 6)
 		seat:SetAttribute("Out", cf * CF(0, 2.85, 8))
 		-- the space for the cases, under the floor on the side away from the road
@@ -1183,12 +1194,12 @@ return function(centre, id)
 			return stream(x, z) > 8 and pond(x, z) > 3 and (ridge(x, z) == 0 or ridge(x, z) > 0.98)
 		end
 		patch(150, function(x, z) -- against walls and beside the ways, where the wind leaves it
-			return dry(x, z) and (way(x, z) < 6 or anyHouse(x, z, true) < 7 or b.rng:NextNumber() < 0.4) and way(x, z) > 4
+			return dry(x, z) and (way(x, z) < 6 or anyHouse(x, z, true) < 7 or b.rng:NextNumber() < 0.4) and way(x, z) > 4 and b:free(x, z, 1.5)
 		end, function(x, z)
 			drift(x, z, b:r(0.45, 0.95), b:r(0.5, 1))
 		end)
 		patch(230, function(x, z)
-			return dry(x, z) and K.toBox(x, z, 8, 100, 34, 28) > 0
+			return dry(x, z) and K.toBox(x, z, 8, 100, 34, 28) > 0 and b:free(x, z, 0.5)
 		end, function(x, z)
 			f:lay("DryStalks", lies(x, z, b:r(0, 360), -0.1), b:r(0.7, 1.4), { shadow = false })
 		end)
@@ -1231,6 +1242,15 @@ return function(centre, id)
 		b:point(b.points.SurvivorSpawns, tostring(i), -34 + ((i - 1) % 5) * 5, i <= 5 and 120 or 126)
 	end
 	b:point(b.points, "CryptidSpawn", 50, -188) -- he comes out of the mountain
+	-- two more places to start for each side, so that no two rounds begin alike. Whoever chooses keeps 300 studs between them: A (above) goes with 1 and 2, B with 1 and 2, C with 3
+	for name, v in { SurvivorSpawnsB = { 214, 104, 4, 4 }, SurvivorSpawnsC = { -112, -200, 4, 4 } } do
+		local folder = K.put("Folder", { Name = name }, b.points)
+		for i = 1, 10 do
+			b:point(folder, tostring(i), v[1] + ((i - 1) % 5 - 2) * v[3], v[2] + (i <= 5 and 0 or v[4]))
+		end
+	end
+	b:point(b.points, "CryptidSpawn2", -190, -186) -- from the high pasture
+	b:point(b.points, "CryptidSpawn3", 150, 230) -- from the wood behind the pond
 	b:spread("Items", {
 		{ 60, -106 }, { 96, -88 }, { 110, -66 }, { -60, -134 }, { -54, -150 }, { 133, -14 }, { 133, 30 }, { -92, -16 }, { 0, -20 }, { 21, -3 }, { -76, 108 }, { 30, 150 }, { 128, 84 }, { -120, -80 }, { -150, -204 }, { -190, 64 }, { 217, -100 }, { 66, 222 }, { 208, 190 }, { -90, 170 },
 		{ 4, -184 }, { 230, 44 }, { 146, 214 }, { -210, -150 }, { 106, 150 },

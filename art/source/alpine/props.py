@@ -472,7 +472,7 @@ def Sweets():                                # what lies on a stall: gingerbread
     for i in range(6):
         x = -4 + i * 1.6
         h = 2.9 + r.uniform(-.2, .3)
-        for y in (0, .02):
+        for y in (0,):
             l.sheet([[(x - .75, y - .6, h + 1.5), (x + .75, y - .6, h + 1.5)], [(x - .75, y - .6, h), (x + .75, y - .6, h)]], HEART1 if i % 2 else HEART2, lambda *_: V(0, -1, 0))
     for i in range(3):
         x = -3.8 + i * 1.0
@@ -565,7 +565,7 @@ def Sleigh():                                # St Nicholas's: carved, red, 9 lon
     s.box((3.4, 7.6, .25), (0, .6, 1.6), WOOD)
     s.box((3.4, .25, 3.4), (0, 4.4, 3.4), RED, X(-6), scale=9)
     s.box((3.4, .25, 2.2), (0, -3.4, 2.6), RED, X(14), scale=9)
-    s.box((3.3, 2.2, 1.1), (0, 2.9, 2.2), GREEN)
+    s.box((3.2, 2.2, 1.1), (0, 2.9, 2.2), GREEN)
     swag(l, (-1.9, 4.7, 5.0), (1.9, 4.7, 5.0), .8, 1.3, (0, 1))
     swag(l, (-1.95, -3.9, 3.6), (1.95, -3.9, 3.6), .6, 1.2, (0, -1))
     note("Sleigh", "block", (0, .4, 2.2), (4.2, 9, 3.6))
@@ -675,7 +675,7 @@ def TileStove():                             # the green tiled stove in every pa
         for y in (-2.4, 2.4):
             s.box((1.0, .3, 2.0), (x, y, 1.0), WOOD)
     note("TileStove", "block", (0, 0, 4.4), (6.8, 5, 8.8))
-    note("TileStove", "ember", (0, -2.5, 2.6), (1.3, .1, 1.1))
+    note("TileStove", "ember", (0, -2.6, 2.6), (1.3, .1, 1.1))
     return [s]
 
 
@@ -744,12 +744,12 @@ def WorkBench():                             # where he carves: 9 wide, tools, s
 def Oven():                                  # the baker's: 9 x 7, its mouth looks along -y
     s = Shape("Oven_Solid", 8)
     s.box((9, 7, 4), (0, 0, 2), STONE, scale=14)
-    for i in range(6):
+    for i in range(4):
         for x in (-3.55, 3.55):
             s.box((1.9, 7, 1.0), (x, 0, 4.5 + i), PLASTER, scale=18)
-    s.box((9, 7, 2.6), (0, 0, 9.4), PLASTER, scale=18)
+    s.box((9, 7, 2.7), (0, 0, 9.35), PLASTER, scale=18)
     s.box((5.4, .5, 5), (0, 3.2, 6), STONE)
-    s.box((5.3, 6.6, .3), (0, .2, 4.05), STONE)
+    s.box((5.3, 6.0, .3), (0, .5, 4.05), STONE)
     for i in range(9):                                   # the arch
         a = math.pi * (i + .5) / 9
         s.box((1.0, 1.3, 1.1), (2.75 * math.cos(a), -3.35, 5.2 + 2.2 * math.sin(a)), RED, Y(90 - math.degrees(a)), scale=4)
