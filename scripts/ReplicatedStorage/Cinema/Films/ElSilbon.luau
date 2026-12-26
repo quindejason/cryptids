@@ -313,7 +313,7 @@ return function(f, Film)
 			end },
 			cues = {
 				{ 7.8, "Bell", 0.3, { at = V3(-90, 30, -22), range = 400 } }, { 9.6, "Bell", 0.3, { at = V3(-90, 30, -22), range = 400 } }, { 11.4, "Bell", 0.34, { at = V3(-90, 30, -22), range = 400 } },
-				{ 8.1, "ToldElSilbonMidnight", 1.4 }, { 17.1, "ToldElSilbonHeard", 1 }, { 18.75, "ToldElSilbonLoud", 1 }, -- the narrator. The band steps back for him, and he waits for the whistle
+				{ 1.2, "ToldPlacesElSilbon", 1.4 }, { 8.1, "ToldElSilbonMidnight", 1.4 }, { 17.1, "ToldElSilbonHeard", 1 }, { 18.75, "ToldElSilbonLoud", 1 }, -- the narrator. The band steps back for him, and he waits for the whistle
 				{ 10.83, "JoropoEnd", 0.85 }, { WHISTLE, "SilbonLoud", 0.85, { at = V3(14, 8, -150), range = 400 } }, { 19.4, "BreathOut", 0.6 },
 			},
 		},

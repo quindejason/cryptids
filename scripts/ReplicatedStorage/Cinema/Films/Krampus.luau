@@ -355,7 +355,7 @@ return function(f, Film)
 			mist = { V3(-14, 17, -60), V3(60, 6, 26), 26 },
 			act = doorstep,
 			bed = { 0.3, 0.7 },
-			cues = { { 6.3, "ToldKrampusVillage", 1 }, { 10.8, "ToldKrampusSame", 1 }, { 0.1, "MusicBox", 0.55 }, { 9.4, "BellsWalk", 0.1, { at = V3(-60, 30, -150), range = 400 } } },
+			cues = { { 1, "ToldPlacesKrampus", 1 }, { 6.3, "ToldKrampusVillage", 1 }, { 10.8, "ToldKrampusSame", 1 }, { 0.1, "MusicBox", 0.55 }, { 9.4, "BellsWalk", 0.1, { at = V3(-60, 30, -150), range = 400 } } },
 		},
 		{ -- 2. seven, and then eight
 			long = LONG2, hand = 0.18, cam = fly[2],

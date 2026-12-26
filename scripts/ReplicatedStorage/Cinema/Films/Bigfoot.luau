@@ -302,11 +302,11 @@ return function(f, Film)
 			{ LONG3, V3(104.4, 9.6, 116.4), V3(97, 7.4, 114.2), 38, rest = true },
 		}),
 		rail({
-			{ 0, V3(13, 4.8, 90), V3(62, 7.4, 107), 46 },
-			{ 3.6, V3(13, 5.2, 88), V3(46, 7, 102), 52 },
-			{ PAST, V3(12.6, 6.4, 84), V3(-2, 7, 94.6), 58 },
-			{ 8.6, V3(12, 7.4, 83.6), V3(-40, 6, 89), 50 },
-			{ 11.4, V3(11.2, 9.4, 84.4), V3(-62, 6, 88), 44, rest = true },
+			{ 0, V3(13, 5.4, 83.4), V3(62, 7.4, 105), 44 },
+			{ 3.6, V3(13, 5.8, 83.2), V3(46, 7, 102), 52 },
+			{ PAST, V3(10.4, 6.8, 83), V3(-2, 7, 94.6), 58 },
+			{ 8.6, V3(6.6, 8, 83.4), V3(-40, 6, 90), 48 },
+			{ 11.4, V3(6.4, 9.8, 84.4), V3(-62, 6, 89), 42, rest = true },
 			{ PEEK + 0.4, V3(8.4, 13.8, 88), V3(-26, 13, 148), 34 },
 			{ PEEK + 2.9, V3(7.6, 14.6, 88.4), HIM + V3(0.6, -2.4, 0), 15, rest = true },
 			{ LONG4, V3(7.6, 14.6, 88.4), HIM + V3(0.6, -2.4, 0), 15, rest = true },
@@ -334,7 +334,7 @@ return function(f, Film)
 				return max(1 - ramp(t, 2.4, 3.6), ramp(t, LONG1 - 0.9, LONG1 - 0.1))
 			end,
 			says = {
-				{ 0.5, 4.2, "Widow Fork, USA, <red>1958</red>" },
+				{ 0.5, 4.2, "Widow Fork, California, <red>1958</red>" },
 				{ 5.1, 9, "In August, <red>something</red> walked around the machines" },
 				{ 10.8, 14.4, "Barefoot... <red>sixteen inches</red> long" },
 			},
@@ -352,7 +352,7 @@ return function(f, Film)
 			bed = 0.7,
 			loops = { Insects = 0.24 },
 			cues = {
-				{ 5.2, "ToldBigfootAugust", 1 }, { 10.9, "ToldBigfootBarefoot", 1 }, { 9.4, "Twig", 0.25 },
+				{ 0.9, "ToldPlacesBigfoot", 1 }, { 5.2, "ToldBigfootAugust", 1 }, { 10.9, "ToldBigfootBarefoot", 1 }, { 9.4, "Twig", 0.25 },
 			},
 		},
 		{ -- 2. stones on the roof
@@ -396,7 +396,7 @@ return function(f, Film)
 				return 26 - 15 * ramp(t, 4.4, 7)
 			end, 26, 0.1, 0.1 },
 			lights = {
-				{ at = "Lantern", color = "flame", glass = glow, full = 0.5, power = 1.6, range = 22, flicker = "flame", shadow = true },
+				{ at = "Lantern", color = "flame", glass = glow, full = 0.35, power = 0.8, range = 24, flicker = "flame", shadow = true },
 				{ at = V3(72, 26, 134), look = V3(94, 5, 110), angle = 54, color = "moon", power = 2.4, range = 70, shadow = true },
 				{ at = V3(106, 13, 127), look = V3(96, 7, 113), angle = 60, color = "lamp", power = 1.1, range = 34, shadow = true },
 			},
@@ -420,7 +420,7 @@ return function(f, Film)
 				return 46 - 32 * ramp(t, 2, 6) + 50 * ramp(t, PAST + 0.4, 9) + 18 * ramp(t, PEEK - 1, PEEK + 0.6)
 			end, 40, 0.1, 0.06 },
 			lights = {
-				{ at = "Lantern", color = "flame", glass = glow, full = 0.5, power = 1.2, range = 18, flicker = "flame", shadow = false },
+				{ at = "Lantern", color = "flame", glass = glow, full = 0.3, power = 0.4, range = 18, flicker = "flame", shadow = false },
 				{ at = V3(26, 30, 76), look = V3(8, 4, 98), angle = 70, color = "moon", power = 2.2, range = 70, shadow = true },
 				{ at = V3(-14, 42, 122), look = V3(-37.5, 12, 154), angle = 26, color = "moon", power = function(t) -- the moon finds him
 					return 8 * ramp(t, PEEK - 0.4, PEEK + 1.2)

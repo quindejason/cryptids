@@ -502,3 +502,13 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **`Client/Score`, `Client/Lens`:** no heartbeat and no red edge near the Wendigo until it was seen.
 - **Tested in play with bots on one PC:** two rounds against it (4 and 6 survivors), one as it, the wheel with real key presses on both sides, a fire. No script errors. **Untested:** real players, a phone, a controller, by ear.
 - **Backup:** `ServerStorage.Backup_2026-12-25_Rescue`.
+
+### 2026-12-25 21:45 ET | bradyf81's Claude
+**The films say plainly how to win, and the narrator reads the place and the year.** In the Studio place and the repo. Nothing was published.
+- **Bigfoot, take 4:** the truck drives out and never dies. New lines `Drive`, `Engine`, `Crickets`. The lanterns are darker, the camera stands on the other side of the pole.
+- **Krampus** `Midnight`, **Loch Ness** `Else`, **Wendigo** a new `Enough` (its film is 61 s now): one line each that says the rule.
+- **`ToldPlaces<Id>`:** place and year for all eight films. Put into the five that exist. New places in `Config`: Khangri Pass, Nepal (Yeti), Mercer Landing, West Virginia (Mothman), Pozo Seco, Mexico (Chupacabra), Widow Fork, California. The first three towns are made up.
+- **Yeti:** brighter moon, flying stones made of the map's own rock, his prompt sits higher. A round of six bots against a hunting bot: two tunnels opened, nobody got out. Not balanced yet.
+- **Tested:** Bigfoot's ending and the Wendigo's third take in recordings, all new sounds load. **Untested:** by ear.
+- **For whoever works in Studio:** when its window is minimized it draws nothing, and every capture is plain grey. And an `execute_luau` that is still running when a film starts resets the camera.
+- **Backups:** `ServerStorage.Backup_2026-12-25_PlainLines`, `_Places`, `_BigfootFilm9`.

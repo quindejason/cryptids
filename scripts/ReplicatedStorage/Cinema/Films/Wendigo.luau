@@ -386,7 +386,7 @@ return function(f, Film)
 				return 1 - 0.35 * ramp(t, 3.5, 5)
 			end,
 			cues = join({
-				{ 4.4, "ToldWendigoStopped", 1 }, { 7.6, "ToldWendigoSome", 1 }, { 10.5, "ToldWendigoNone", 1 },
+				{ 0.6, "ToldPlacesWendigo", 1 }, { 4.4, "ToldWendigoStopped", 1 }, { 7.6, "ToldWendigoSome", 1 }, { 10.5, "ToldWendigoNone", 1 },
 				{ SENT, Voices.sound("Conductor", "Back"), 1.3, { voice = true, at = "Conductor", range = 200 } },
 			}, steps(SENT + 2, LONG1 - 0.2, 0.48, "Player1", 0.35, 1)),
 		},

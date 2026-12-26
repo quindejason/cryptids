@@ -33,16 +33,17 @@ Build them only from `Game/Kit` parts, so they look, sound and work the same, an
 | Text | One short sentence that says what and where |
 | **The monster can't win by doing nothing** *(Brady, 25 Dec)* | No step may need the monster to show itself, or it can go afk. While it hides, the players get on with it and win |
 | **Players can win** *(Brady, 25 Dec)* | Play every objective to its end with bots before you call it done |
+| **The monster is a person** *(Brady, 25 Dec)* | Never count on it standing somewhere, being fooled or acting like a bot. Go through every step against somebody who camps, follows one survivor, or waits at the exit. At least two places to do every step, the exit included, and something fun for the monster in each |
 | **Nobody can guard the last one** *(Brady, 24 Dec)* | Always one more on the map than is needed |
 
 Each case also needs: a **verb no other case uses**, a **rule the creature can exploit**, and a **choice under pressure**. Make each repair change the map: lights come on, a road opens, an engine gives you away.
 
 | Case | Its verb | What the creature exploits *(built)* |
 |---|---|---|
-| Chupacabra | Herd the goats | Feeds on goats to run faster |
+| Chupacabra | Find the goats and bring them to safety | Hunts the people. It never touches the goats (Brady, 25 Dec) |
 | Mothman | Bring back the light | Sees every light |
 | Bigfoot | Run loud machines | Hears running and engines |
-| Yeti | Keep fires alive | Follows footprints, and cold does the rest |
+| Yeti | Blast a tunnel open *(built)* | Hears charges being planted, follows footprints, tears charges out |
 
 ## The round
 Lobby, pick, reel, opening, head start, hunt, ending, results. `Game/Round` owns the order and `Config.Times` the lengths *(built)*. Brady's lengths differ from the built ones: see `../plan/COMPARISON.md`.

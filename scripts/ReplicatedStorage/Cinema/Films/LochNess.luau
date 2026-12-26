@@ -324,7 +324,7 @@ return function(f, Film)
 				return 0.16 * ramp(t, 10, 13) * (1 - ramp(t, 15.5, 18))
 			end },
 			cues = {
-				{ 5.5, "ToldLochNessBridge", 1 }, { 9.3, "ShipHornFar", 0.5 }, { 11.8, "ToldLochNessMist", 1 }, { 15.3, "ToldLochNessShore", 1 },
+				{ 1, "ToldPlacesLochNess", 1 }, { 5.5, "ToldLochNessBridge", 1 }, { 9.3, "ShipHornFar", 0.5 }, { 11.8, "ToldLochNessMist", 1 }, { 15.3, "ToldLochNessShore", 1 },
 			},
 		},
 		{ -- 2. the lamp

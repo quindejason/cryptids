@@ -230,6 +230,8 @@ told("ElSilbon", 139874264380452, { "Midnight", "Heard", "Loud", "Faint", "Behin
 told("LochNess", 96951662753022, { "Bridge", "Mist", "Shore", "Lamps", "Else", "Water", "Land", "Horn" })
 told("Bigfoot", 79069370160781, { "August", "Barefoot", "Rocks", "Barrel", "Truck", "Parts", "Drive", "Engine", "Crickets" })
 told("Krampus", 75687763258418, { "Village", "Same", "Seven", "Bells", "Stop", "Count", "Gifts", "Boots", "Midnight", "Room" })
+-- the place and the year, read out in every film (Brady, 25 Dec)
+told("Places", 74078468994088, { "Bigfoot", "ElSilbon", "Wendigo", "Krampus", "LochNess", "Yeti", "Mothman", "Chupacabra" })
 told("Yeti", 74308730265455, { "Tunnels", "Blast", "Plant", "Hears", "Prints", "Handle", "Run" })
 people("Call", { "Here", "Where", "Help", "Run", "Wait", "Found", "Behind", "Way", "Anybody", "Dig", "Rope", "Train" }, {
 	WomanA = 103910933094456, WomanB = 75443500251733, WomanC = 99306498476889,
