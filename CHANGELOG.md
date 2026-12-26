@@ -858,3 +858,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **F2 > Results:** who won, how long, caught, got away, length of a chase, blows that hit.
 - **Monster odds:** the simpler panel from the odds thread is in. `Selling` stays false.
 - **Untested:** real people, a real phone, the sums over all servers (only in a published game), a whole bot round with El Silbón's new end.
+
+### 2026-12-26 14:31 ET | bradyf81's Claude (sounds)
+**Brady approved the third set of sounds, nothing to redo.** The four mirror sounds are marked as unused in `Shared/Audio` (comments only) and in `art/source/sfx/THIRD-SET.md`, because the Skinwalker's mission has no mirrors any more. Nothing in Studio.

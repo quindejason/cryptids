@@ -1,6 +1,8 @@
 # Sounds, third set (26 Dec 2026): El Silbón's sack and the Skinwalker
 
-All lines are in `Shared/Audio.luau` in this repo. **They are not in the Studio place yet, and Brady has not heard them yet.** Checked by a program, not by ear.
+All lines are in `Shared/Audio.luau`. **Brady listened to all 19 on 26 Dec: they are good, nothing to redo** (passed on by the coordinator).
+
+**The mission has no mirrors any more.** `MirrorHang`, `MirrorSet`, `MirrorFall` and `MirrorTurn` are unused and stay in the file. `SheetPull` (film), `ArcLamp` and `FairOrgan` are still used.
 
 ## The sack
 | Name | What | Where |
@@ -21,10 +23,10 @@ All lines are in `Shared/Audio.luau` in this repo. **They are not in the Studio 
 | `DoubleTell` (4) | One dry knuckle, 0.07 s | in disguise, every 7 to 10 s, range 18, speed 0.95 to 1.05 |
 | `DoubleKill` (1) | 3.1 s: a hand on the shoulder, the mouth opens (0.5), it folds (1.3 to 1.85), the hair falls away (1.9), one knuckle as it walks off (2.6) | instead of the three `BoneSnap` and `BreathIn`. The two `BodyFall` stay |
 | `StepDouble` (6) | Bare hands and feet | `Client/Steps`, instead of `StepSilbon` |
-| `SheetPull` (3), `MirrorHang` (3) | The sheet comes off, the mirror goes into its stand | instead of `Rustle`, `Clank` |
-| `MirrorTurn` (loop) | Wood and dry iron | only while somebody turns it |
-| `MirrorSet` (2) | A click and a thin ring of glass | the light falls right |
-| `MirrorFall` (2) | Slams down, the glass rings and stays whole | it pulls a mirror out, range 260 |
+| `SheetPull` (3), *unused:* `MirrorHang` (3) | The sheet comes off, the mirror goes into its stand | instead of `Rustle`, `Clank` |
+| *Unused:* `MirrorTurn` (loop) | Wood and dry iron | only while somebody turns it |
+| *Unused:* `MirrorSet` (2) | A click and a thin ring of glass | the light falls right |
+| *Unused:* `MirrorFall` (2) | Slams down, the glass rings and stays whole | it pulls a mirror out, range 260 |
 | `ArcLamp` (1) | Switch, sparks, a hum that grows, 5 s | the lamp on the wheel comes on |
 | `FairOrgan` (loop) | An organ out of tune | from the fair, quiet, only near it |
 
