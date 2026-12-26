@@ -18,7 +18,7 @@ import carpentry
 from carpentry import *
 from carpentry import NOTES, write_notes
 
-MUD = dye("Mud", (150, 104, 74), .10)
+MUD = dye("Plaster", (146, 114, 88), .16)
 CANE = dye("Rough", (168, 142, 100), .22)
 CANEOLD = dye("Rough", (120, 100, 74), .22)
 LEAF, LEAFOLD, LEAFIN = dye("Thatch", (158, 138, 104), .09), dye("Thatch", (134, 120, 96), .10), dye("Thatch", (122, 100, 70), .12)
@@ -112,7 +112,7 @@ class Casa(House):
         """tri = (v, f) in the wall's own x and z. sign: which way it looks. dent(q) = how far each point stands out. bands = [(strip, which triangles)]"""
         v, f = tri
         d = dent(v)
-        w = np.array([P(q[0], at + sign * e, q[1]) for q, e in zip(v, d)])
+        w = np.array([P(q[0], sign * (at + e), q[1]) for q, e in zip(v, d)])
         n0 = unit(P(0, sign, 0) - P(0, 0, 0))
         c = np.cross(w[f[:, 1]] - w[f[:, 0]], w[f[:, 2]] - w[f[:, 0]])
         flip = c @ n0 < 0
@@ -151,7 +151,7 @@ class Casa(House):
         self.s._one(work)
 
     # ------------------------------------------------------------ a wall
-    def clay(self, a, b, z0, z1, holes=(), top=None, thick=1.0, dado=3.3, foot=1.0, ends=(1, 1), lost=(), bare=.9, step=1.7, inner=True, solid=True, colors=None):
+    def clay(self, a, b, z0, z1, holes=(), top=None, thick=1.0, dado=3.3, foot=1.0, ends=(1, 1), lost=(), bare=.9, step=1.25, inner=True, solid=True, colors=None):
         """ends: 1 = another wall stands across this end, 0 = it is free, 2 = it runs into the side of another wall.   lost = [(x, z, rx, rz)]: where lime is off, outside; a fifth value 1 = inside.
         bare = how much falls off by itself (a number of places)."""
         r, L = self.r, self.lime
@@ -496,7 +496,7 @@ class Casa(House):
                             continue
                         if top and r.random() < .025:
                             continue
-                        self.tile(P(x + r.normal(0, .015), u0 - .22 + r.normal(0, .02), .20 if top else .10), unit(X_ + U * r.normal(0, .02)), U, N, l + .34, bool(top))
+                        self.tile(P(x + r.normal(0, .015), u0 - .22 + r.normal(0, .02), .20 if top else .10), unit(X_ + U * r.normal(0, .02)), U, N, l + .34, bool(top), i == 0 or r.random() < .12)
         if under:                                                     # what one sees from below, and what keeps the sky out
             t = .02 if kind == "palm" else .06
             f = [e0, e1, r1, r0] if np.linalg.norm(r1 - r0) > .05 else [e0, e1, r0]
@@ -588,12 +588,12 @@ class Casa(House):
                     s.add(d, [n] * 5, [g], [tuple(uv[q] for q in g)])
         s._one(work)
 
-    def tile(self, p, x, u, n, long, top):
+    def tile(self, p, x, u, n, long, top, edge=True):
         """Half a pipe of burnt clay. top: it bulges up and is wider below; else it is the channel between two."""
         s, r = self.s, self.r
         strip = TILE if top else CHANNEL
         v = (strip[0] + strip[1]) / 2
-        k, e = (5, 1) if top else (3, -1)
+        k, e = (4, 1) if top else (2, -1)
         r0, r1 = (.5, .42) if top else (.40, .46)
         lift = .11 + r.normal(0, .012)
         def work():
@@ -608,7 +608,7 @@ class Casa(House):
                 g = np.cross(pts[f[1]] - pts[f[0]], pts[f[2]] - pts[f[0]])
                 fs.append(f if g.dot(nn[i] + nn[i + 1]) > 0 else f[::-1])
             s.add(pts, nrm, fs, [((0, v),) * 4 for _ in fs])
-            if top:                                                    # its edge, a thumb thick
+            if top and edge:                                           # its edge, a thumb thick
                 c = ring(p, r0 - .1, lift)
                 for i in range(k):
                     s._quad([a[i], a[i + 1], c[i + 1], c[i]], -u, [(0, v)] * 4)
@@ -626,6 +626,73 @@ class Casa(House):
         self.ridge((a - .1, yc, top), (b + .1, yc, top), kind)
         self.pole((a, yc, top - .62), (b, yc, top - .62), .26, .24, HORCON, 8)
         return top
+
+    def gabled_y(self, x0, x1, y0, y1, z, pitch, kind, over=1.4, ends=(1.0, 1.4), holes={}, **k):
+        """The same with a ridge that runs from the front to the back. holes = {-1: left slope, 1: right slope}"""
+        t = math.tan(math.radians(pitch))
+        xc, top = (x0 + x1) / 2, z + (x1 - x0) / 2 * t + .55
+        a, b = y0 - ends[0], y1 + ends[1]
+        for e, x in ((-1, x0), (1, x1)):
+            q = x + e * over
+            zz = top - abs(q - xc) * t
+            self.slope((q, a, zz), (q, b, zz), (xc, b, top), (xc, a, top), kind, holes.get(e, ()), **k)
+        self.ridge((xc, a - .1, top), (xc, b + .1, top), kind)
+        self.pole((xc, a, top - .62), (xc, b, top - .62), .26, .24, HORCON, 8)
+        return top
+
+    def deck(self, x0, x1, y0, y1, z, thick=.7, strip=None):
+        """A flat roof of cement: seen from above, from below and from the side."""
+        strip = strip or CEMENT
+        self.slab(x0, x1, y0, y1, z, thick, strip)
+        m = (strip[0] + strip[1]) / 2
+        self.s._quad([V(x0, y1, z - thick), V(x1, y1, z - thick), V(x1, y0, z - thick), V(x0, y0, z - thick)], V(0, 0, -1), [(0, m)] * 4)
+
+    def canes(self, a, b, z0, z1, holes=(), top=None, thick=.5, low=0.0, solid=True):
+        """A wall of canes set in the ground and tied across: the light falls through it. low = so high it is daubed with clay."""
+        r, s = self.r, self.s
+        a, b = V(a[0], a[1], 0), V(b[0], b[1], 0)
+        long = float(np.linalg.norm(b - a))
+        d = (b - a) / long
+        n = V(d[1], -d[0], 0)
+        m = np.stack([d, -n, V(0, 0, 1)], 1)
+        P = lambda x, y, z: a + d * x - n * y + V(0, 0, z)
+        high = top or (lambda x: z1)
+        holes = [dict(h) for h in holes]
+        for h in holes:
+            h["to"] = h["at"] + h["wide"]
+            h.setdefault("low", z0)
+        x = .15
+        while x < long - .1:
+            rr = r.uniform(.11, .17)
+            cut = [(h["low"], h["high"]) for h in holes if h["at"] - .1 < x < h["to"] + .1]
+            z = z0 - .3
+            for lo, hi in sorted(cut) + [(high(x) - r.uniform(0, .15), 0)]:
+                if lo - z > .3:
+                    lean = r.normal(0, .035)
+                    s.tube([P(x, 0, z), P(x + lean, r.normal(0, .02), lo)], [rr, rr * .92], CANE if r.random() < .62 else CANEOLD, 6)
+                z = hi
+            x += rr * 2 + r.uniform(.0, .05) + (r.uniform(.1, .5) if r.random() < .06 else 0)
+        for z in np.arange(z0 + 1.1, z1 - .4, 2.6):                       # tied across, inside and outside
+            x0 = 0.0
+            for h in sorted(holes, key=lambda h: h["at"]) + [dict(at=long, to=long, low=-99, high=99)]:
+                if not h["low"] < z < h["high"]:
+                    continue
+                if h["at"] - x0 > .5:
+                    for y in (-.22, .22):
+                        s.tube([P(x0 + .05, y, z + r.normal(0, .04)), P(h["at"] - .05, y, z + r.normal(0, .04))], .1, CANEOLD, 5)
+                x0 = h["to"]
+        for h in holes:                                                  # posts and a head round every opening
+            for x in (h["at"] - .16, h["to"] + .16):
+                self.pole(P(x, 0, z0 - .3), P(x, 0, max(h["high"] + .3, min(z1, h["high"] + .3))), .24, .22, HORCON, 8)
+            self.pole(P(h["at"] - .7, 0, h["high"] + .2), P(h["to"] + .7, 0, h["high"] + .2), .22, .2, HORCON, 8)
+            if h["low"] > z0 + .1:
+                self.pole(P(h["at"] - .3, 0, h["low"] - .16), P(h["to"] + .3, 0, h["low"] - .16), .2, .19, HORCON, 8)
+            self.note("open:" + h["kind"], P((h["at"] + h["to"]) / 2, 0, h["low"]), (h["wide"], 1.2, h["high"] - h["low"]), m, h.get("tag", ""))
+        for x in (0, long):
+            self.pole(P(x, 0, z0 - .4), P(x, 0, high(x) - .05), .3, .27, HORCON, 8)
+        if solid:
+            self.stand(holes, P, m, long, z0 - .3, z1, thick, top, high, (0, 0))
+        return P, m
 
     def ridge(self, a, b, kind):
         """What keeps the rain out along the top."""

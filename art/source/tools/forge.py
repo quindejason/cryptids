@@ -278,8 +278,8 @@ TURN = {                                                 # world -> the mesh's o
 }
 
 
-def finish(prop, shapes, ground=True, reach=5.0, moss=0.0, dirt=.6, deep=1.25, low=0.0):
-    """Shapes of one prop -> meshes {key: object}. low = the height of the ground it stands on."""
+def finish(prop, shapes, ground=True, reach=5.0, moss=0.0, dirt=.6, deep=1.25, low=0.0, mud=(.20, .155, .12), wet=0.0):
+    """Shapes of one prop -> meshes {key: object}. low = the height of the ground it stands on, mud = the colour of that ground, wet = how much rain has run down lime walls."""
     solid = [s for s in shapes if not s.leaf and s.p]
     if CALM:
         calm.calm(solid, prop, lambda v: find(v)[0] == "Green")
@@ -321,7 +321,12 @@ def finish(prop, shapes, ground=True, reach=5.0, moss=0.0, dirt=.6, deep=1.25, l
                 c = np.clip(c * (.75 + .5 * ease(-.2, 1, N[:, 2]))[:, None], 0, 1)
             elif dirt:                                     # rain throws the ground against the lowest two studs
                 k = ease(2.6, 0, P[:, 2] - low + 1.1 * noise(P, 1.6, 9)) * dirt
-                c = c * (1 - k)[:, None] + np.array([.20, .155, .12]) * (.35 + .65 * open_[:, None]) * k[:, None]
+                c = c * (1 - k)[:, None] + np.array(mud) * (.35 + .65 * open_[:, None]) * k[:, None]
+            if wet and surface == "Plaster":               # rain has run down the walls, and left them grey and green where they never dry
+                run = noise(P * np.array([1, 1, .1]), 1.5, 14) * .6 + noise(P * np.array([1, 1, .16]), 4.5, 15)
+                k = ease(.05, .75, run) * (np.abs(N[:, 2]) < .5) * wet
+                old = ease(.1, .8, noise(P, 7.5, 16) + .5 * noise(P, 2.2, 17)) * wet
+                c = c * (1 - .42 * k)[:, None] * (1 - old[:, None] * np.array([.30, .22, .30]))
             if moss and surface in ("Rough", "Bark", "Stone", "Shake", "Tin"):
                 k = ease(.1, .75, N[:, 2]) * ease(.05, .5, noise(P, 4.2, 12) + .45 * noise(P, 1.3, 13) + moss - .5) * ease(.2, .6, open_)
                 k = k * rain(P, N, k, tree)
