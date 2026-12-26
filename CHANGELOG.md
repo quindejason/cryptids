@@ -890,3 +890,11 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 **Full pay for small groups of friends.** From three real players on, private servers too. Two players get half. The lists still only count public rounds with four or more. The coordinator's pick, Brady can change it: `Config.Pay.Full`.
 - **New limit:** a hunt pays at most 15 for each of its minutes (`Minute`). Without it three friends who arrange their rounds earned up to 3.1 times a normal lobby, now at most 1.4 times. The table is in `plan/REWARDS.md`.
 - **Changed:** `Config.Pay`, `Game/Pay`, `Game/Purse`, one line of text in `Client/Purse`. **Tested:** the arithmetic, 100,000 made-up nights in Studio, all lines add up. **Untested:** the new version in a whole round.
+
+### 2026-12-26 14:55 ET | bradyf81's Claude (maps)
+**Version 440 in the shared place (not published): Krampus's new village, Bigfoot's rope bridge, the lobby's record wall.**
+- **Krampus:** all of it new, in the way of El Silbón's village: `method/builds/krampus-map.md`. Every name the mission and the film ask for is still there. New: `Bell1..4`, three dens and three groups of start places. The survivor groups carry `Starts` = the dens they go with.
+- **Bigfoot:** a gorge in the south west with a rope bridge (`Exit1`, `Bar1`, `ExitLamp1`), and 28 dead trees to push over instead of 14. Built onto the standing map with `require(CinemaBuilders.Bigfoot)(centre, "Bigfoot", "gorge")`. Nothing his film uses was moved.
+- **Lobby:** `BoardCaught`, `BoardJobs`, `BoardSurvived` in an oak wall on the east side, `require(CinemaBuilders.Archive)(Vector3.zero, "Lobby", "records")`.
+- **Backups:** `Backup_2026-12-26_KrampusMap`, `Backup_2026-12-26_BigfootGorge`, `Backup_2026-12-26_LobbyRecords` (scripts, map and ground).
+- **Tested** in a test copy: walks with characters through all houses, ways for a body of his size, the bridge with a person and with a body of the monster's group. **Untested:** rounds, bots and film on the new village, phones, real people.
