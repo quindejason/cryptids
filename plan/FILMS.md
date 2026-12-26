@@ -2,6 +2,34 @@
 
 Started 26 Dec 2026 by bradyf81's Claude (films). **What Brady asked for, 26 Dec 2026:** *"all the other new cutscenes to match the new two part objectives and monster skill sets"*, *"in the cutscene u dont need to fully specify the monster abilities, just their core mechanic and what to look out for"*, *"all the new cutscenes need the new maps and sound effexts too"*, and he wants to see them only when they are fully up to date. So nobody sends him a draft, or a version without the narrator.
 
+## Where this stands: paused on 26 Dec 2026, 15:28 ET
+**Brady, 26 Dec, 15:27 ET: first finish all eight monsters, their maps, skills, models and animations, then the cutscenes and sound effects.** So nothing goes on here until the monsters are done.
+
+**Ready:** this plan, and the new narrator lines. **Not started:** no film script, no `Film =` line, nothing in `Shared/Audio` or in the shared place has changed. The old films still play.
+
+| New line | Words | Slot |
+|---|---|---|
+| `BigfootCreek`, `BigfootWinch` | The creek is over the bridge. / Winch the logs loose. | 1, 2 |
+| `KrampusRing`, `KrampusGo` | Then ring the village bells. / And he has to go. | 3, 4 |
+| `ElSilbonHere`, `ElSilbonWhistle`, `ElSilbonRest` | Bury them here. / Then give him back his whistle. / Ring the chimes, and he will rest. | 5, 6, 7 |
+| `WendigoBoiler`, `WendigoWood` | Now the boiler has gone cold. / Bring it wood, and get on the train. | 8, 9 |
+
+Same voice as in the roll, cut by `art/source/roll/films.py` (film name `second`), checked by speech recognition: every word is right. One file with a line every 4 seconds, `told-second.wav`, on Brady's PC beside the takes. **Not uploaded yet.** It goes into `Shared/Audio` as nine sounds called `Told` + the name above, each starting at (slot - 1) x 4 seconds.
+
+**Next step, in this order:** Bigfoot, Krampus, El Silbón, then the others.
+1. Ask the monsters' Claudes whether missions or maps changed since this page. If so, correct the tables first.
+2. Make a test copy (below), upload `told-second.wav`, add the nine sounds.
+3. One film at a time: new take, new lengths, check each shot with `DevTools/Preview` on the new map, then in motion. Then its `Film =` line in `Shared/Config`.
+4. Hand it to whoever has the shared place. Brady sees it only when all of it is there: new map, new sounds, today's mission, narrator.
+
+**A test copy:** take a local place file with today's models, put the scripts of `main` and the kits into it, open it, and run `require(clone of CinemaBuilders)[Id](centre)` with the centres of the shared place (Bigfoot x 18000, Krampus x 14000, El Silbón x 10000). Bigfoot stood there, ground included, in 8 seconds. For El Silbón the kits `PuebloHouses` and `PuebloTrees` have to be loaded first. Studio needs about 3 GB, so look at the memory first. Studio's tools can't read from an address on the same PC.
+
+**Checked on the new maps**
+- **Bigfoot, take 1** still fits (print, hand and lantern seen in the test copy). Takes 2 to 4 not looked at yet.
+- **Krampus: takes 1 to 4 have to be placed again.** Boots, doors and lamps have moved. `Boots2` (8, 15, -64) with a costume on a stand beside the door of the house with the moon for take 1; the workshop's stands are at z -118 now (x 68 to 80), not in the row the carver counts; `Boots6` (-50, -8, 121) and its door lamp (-51, -1, 112) for take 3; `Boots7` (7, -8, 138) for the basket.
+- **New takes, from the middle of each map:** Bigfoot `Jam1` (-44, -6, 252), water at -4, banks at about 7, `Winch1` (-24, 8, 246) with its crank on the north side. Krampus `Bell3` (105, -5, 126) in the inn's yard, open ground to the east. El Silbón `Chime6` (164, 10, -163), dry ground, water west of it.
+- `Bones` and `BreathOut` in `Shared/Audio` are still old sounds: use the new bone sounds in El Silbón's film, and no loud breath.
+
 ## What every film has to do (Brady's rules, collected from ART_DIRECTION.md)
 1. About a minute or less. Four or five long takes, one idea in each, about three seconds for a line and a pause after it.
 2. First line: town, country, year, on the screen and read aloud.

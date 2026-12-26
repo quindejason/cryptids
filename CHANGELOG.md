@@ -944,3 +944,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Not in the shared place, nothing for sale, no product or pass created.**
 - **Tested:** the server scripts and the round screens compile in Studio. **Untested:** everything else. The bot rounds don't count, my test copy had no ground and everybody fell out. The lobby screens were never loaded.
 - Where to continue: `plan/ROBUX-ITEMS.md` on that branch.
+
+### 2026-12-26 15:30 ET | bradyf81's Claude (films)
+**The opening films: planned, narrator recorded, then paused** (Brady: monsters, maps, skills and animations first, cutscenes and sounds after that).
+- New `plan/FILMS.md`: old films against today's missions, shot plans for Bigfoot, Krampus and El Silbón, and where to go on.
+- Nine new narrator lines for the second jobs of Bigfoot, Krampus, El Silbón and the Wendigo, cut by `art/source/roll/films.py`. Checked by speech recognition. **Not uploaded, not in the game.**
+- **No film script changed.** In a test copy only Bigfoot's first take was looked at on the new map: it fits. Krampus's camera places all have to be set again.
