@@ -138,6 +138,7 @@ These set the style for everything else, and the list grows as we build. How to 
 | 23 Dec 2026 | Brady only. quindejason hasn't said. | Mothman's body | `art/creatures/mothman-front-night.jpg`, built as in `method/builds/creatures.md` | Claude's reading: one clear shape, huge eyes, pale collar against dark body, believable fuzz |
 | 24 Dec 2026 | Brady | El Silbón's model | `art/our-four/el-silbon-our-model.png`, made by `art/source/el-silbon/` | It matches the sheet from three sides, and looks real without being bloody |
 | 24 Dec 2026 | Brady: "I love the new el silbon cutscene" | El Silbón's opening film | `art/films/el-silbon-v2-1-the-dance.jpg` and the others beside it, `Cinema/Films/ElSilbon` | One idea at a time, slow takes, the band is part of the story |
+| 26 Dec 2026 | Brady: "Way better" (passed on by the project's coordinator) | El Silbón's new village, Caño Callado. **The bar for every other map** | `method/builds/el-silbon-map.md`, built by `CinemaBuilders/ElSilbon` from `art/source/pueblo/`, `workspace.Maps.ElSilbon` since version 413 | Claude's reading: every board, tile and wall is a real shape with its own surface, warm lamps lead the way, nothing cuts through anything, every house has a purpose |
 
 ## Where the art comes from
 - **Trees and plants:** free Creator Store models by Letaij (130515502281374, 127842791600963, 113109119460825) and cube3D (100678529811394, 136401077360766, 109914093904607, 82578726301533, 90939152570883), with their scripts removed.

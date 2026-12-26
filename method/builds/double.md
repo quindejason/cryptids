@@ -65,3 +65,12 @@ The mirrors, their stands and the generators are out of the mission (Brady: too 
 - **Error that isn't ours:** `Client/Motion:84 attempt to index nil with 'Attachment0'`, once at the start of a round, when the monster's body hasn't fully arrived. It tries again and works.
 - **Not tested:** two real clients, the third hold of the match by hand, touch and gamepad for both jobs, painting at 844x390, the film in motion, map tools (Routes, MapAudit, clipping) after the last changes, memory with ten people, a monster that really hunts during both jobs.
 - **Not built:** silence in voice chat, new voice lines, narrator, an icon of its own.
+
+## Film without mirrors, the bag of salt, shared exits, 26 Dec 14:50 ET
+- **Film:** the covered mirror is out of the supper, and a take at a nest is new (`People.Poses.Kneel`, a copy of `HandMatch`, a small glowing ball as its flame, `NestAt3` and its fire borrowed for the film; if a round has taken nest 3 away, the first one that is there). Seen as stills at 9 moments. **Not seen in motion.**
+- **Learned: light on a bare head.** Every lamp of the film was fine for walls and far too bright for skin. The school's own lamp hangs right over the painter, so the film borrows it down to 0.3 of its power.
+- **Bag of salt:** `CharmSalt` in `art/source/timber/charms.py`, kit CharmKit now 112915801315082 (all seven things), icons 126841863893607 (`art/ui/icons2.png`, eleventh cell). `Config.Charms.Double`, `Use.Double` in `Client/Charms`, an entry in the items of `Game/Kit` (without it the round doesn't start), and `Charms:hits` takes a borrowed face away through `Combat.unmask`.
+- **Salt on the ground** is smoke lying flat. White with a flashlight on it was a hole in the picture: it is grey now, and lets the ground through.
+- **Exits:** the three roads use `Game/Leave` now. Bots fall for a borrowed face (`Game/Bots`).
+- **Seen working:** a bot threw the salt at a monster in disguise, the disguise broke at once and the monster read "Salt! It burns". The button, its icon and the hint show.
+- **`TestPeace` freezes the monster:** no ability works then. It isn't an error.
