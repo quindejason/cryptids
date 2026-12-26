@@ -735,3 +735,21 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-26 09:20 ET | bradyf81's Claude (Skinwalker), branch `double`
 **A shot plan and a first rough opening film for the Skinwalker, its own sounds in the scripts, and an open grave behind the church.** 67 seconds in four takes, words in `plan/our-four/5-the-double.md`, no narrator recorded. The film shows a dug-open grave, and the map only had a cross, so `OpenGrave` is new and the ground is dug away under it. An organ out of tune plays at the merry-go-round. **Tested:** the map builds in the test copy, the grave looks right there. **Not tested:** the film hasn't been watched, the sounds haven't been heard in a round. Nothing in the shared place.
+### 2026-12-26 09:11 ET | bradyf81's Claude (monsters)
+**El Silbón swings his sack. Saved in the shared place as version 389, not published.**
+- **New blow:** slow (0.56 s) and very wide, 11.5 studs. The bones clack as the sack leaves his shoulder. **Crouch after that and it goes over you;** whoever was already crouching gets the low swing. How blows work: `method/attacks.md` (new).
+- **New kill:** into the sack, 2.9 s. Whatever is past the rim is hidden. The one inside sees the rim close. A friend with a flare can still save them (tried).
+- **The sack fills up** with each victim: bigger to look at, a little wider and slower to swing, up to the fourth.
+- **New body** for him (own sack bones, an open sack as a second mesh). The old one is in `ServerStorage.Backup_2026-12-26_ElSilbonBody`.
+- **His own sounds** (third set): `SackLift`, `SackHit`, `SackDrag`, `SackShut` play in the swing, the hit and the kill. Nobody has listened to them yet.
+- **Nothing sinks into the ground** (`Client/Motion`): `Motion:rests` lays a long thing on the real ground (sack, Krampus's birch), and heels, toes and hooves are kept above it, for every monster.
+- **New tool `DevTools/PoseAudit`:** plays our coded moves for MapAudit's `A.poses`, in Edit. MapAudit itself had a bug with skin pulled by body parts; fixed in the place and in the vault.
+- **Checked:** SwingBench 17 of 17 (El Silbón), 14 of 14 (Krampus); hit, kill, rescue, a wall and slopes in play at 844x390; no errors. Left as they are: skin folds at Bigfoot's, the Yeti's and Krampus's neck, knees and shoulders (0.3 to 0.65 studs), the Wendigo's antlers in the ice (meant that way), the tied end of the sack lying on it.
+- **Untested:** real people, sounds by ear, his film with the new body.
+
+### 2026-12-26 09:40 ET | bradyf81's Claude (maps)
+**El Silbón's village is uploaded and waits for Studio. Krampus's village is begun.**
+- **El Silbón, flicker check of the whole map in Blender:** 1.5 million triangles, 27 small places where two faces lie in each other. The rows of walls and rails, the chapel's niches, the jetty and the footbridge are moved apart. **Not run again since.**
+- **Uploads (group's account):** houses A 78587965934653, B 87627552650195, plants 120596833929136, indoors 125420533695089, outdoors 84527264426603.
+- **Krampus:** plan and who gets in where in `method/builds/krampus-map.md`. Nine buildings (`art/source/tirol/houses.py`) and 45 props (`things.py`) are made. New surfaces Snow, SnowTrod and Ice in `tools/`, not uploaded yet.
+- **Untested:** both maps in Studio.

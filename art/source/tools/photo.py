@@ -41,11 +41,14 @@ SETS = {
     "RedMud": ("red_dirt_mud_01", 0, .85, 1.0, .54),
     "Pasture": ("leafy_grass", 0, .80, 1.05, .54),
     "OldBrick": ("mossy_brick_floor", 0, .80, 1.25, .56),
+    # the snow of Krampus, the Wendigo and the Yeti
+    "Snow": ("snow_02", 0, .35, .62, .86),
+    "SnowTrod": ("snow_03", 0, .75, .80, .66),
 }
 SMOOTH = {"Brass": (.05, .24, .40), "Walnut": (.8, .22, .62), "Parquet": (1, .28, .75), "Leather": (1, .34, .70)}      # how much of the slopes is left, and between which two roughnesses it lies: polished things
 
 
-DYED = ("Rough", "Bark", "PineBark", "Tin", "Rust", "Paint", "Stone", "Gravel", "Creek", "Cloth", "Walnut", "Parquet", "Leather", "Plaster", "Slab", "Brass", "Thatch", "PalmBark")
+DYED = ("Rough", "Bark", "PineBark", "Tin", "Rust", "Paint", "Stone", "Gravel", "Creek", "Cloth", "Walnut", "Parquet", "Leather", "Plaster", "Slab", "Brass", "Thatch", "PalmBark", "Snow")
 
 
 def pick(folder, what):
