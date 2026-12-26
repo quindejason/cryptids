@@ -81,7 +81,7 @@ local mist = View.make("ParticleEmitter", {
 
 -- The look of somebody's light (Shared/Looks): its colours, or a lantern instead of it. No look shines further or brighter: a colour that is
 -- darker to the eye is turned up by as much.
-local Looks = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Looks"))
+local Lamps = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Looks"))
 local HANG = 0.1 -- studs a lantern hangs below the hand
 local function lantern(look, parent)
 	local from = game:GetService("ReplicatedStorage"):FindFirstChild("Lamps")
@@ -103,12 +103,12 @@ local function upright(cf) -- it hangs, however the hand turns
 end
 -- pieces: { part, at, as = "body", "dark", "head", or nil for what keeps its colour }
 local function dress(t, key, model, pieces)
-	local look = key and Looks.Lights[key] or Looks.Plain
+	local look = key and Lamps.Lights[key] or Lamps.Plain
 	if t.lantern then
 		t.lantern:Destroy()
 	end
 	t.lantern = look.kit and lantern(look, model) or nil
-	local plain = look.kit and Looks.Plain or look
+	local plain = look.kit and Lamps.Plain or look
 	for _, piece in pieces do
 		piece.part.Transparency = t.lantern and 1 or 0
 		if piece.as then
@@ -117,7 +117,7 @@ local function dress(t, key, model, pieces)
 		end
 	end
 	t.lookOf = key
-	t.color, t.even = Looks.beam(key)
+	t.color, t.even = Lamps.beam(key)
 end
 
 -- Flashlights: one hidden part per person, with a tight beam and a soft spill, and for the others to see a lamp in their right hand.

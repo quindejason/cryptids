@@ -136,7 +136,10 @@ local function thing(look)
 			end
 		end
 		local _, size = model:GetBoundingBox()
-		return model, CFrame.lookAt(Vector3.new(size.Y * 0.7, size.Y * 0.35, -size.Y * 1.25), Vector3.zero)
+		if size.Y > 0.1 then
+			return model, CFrame.lookAt(Vector3.new(size.Y * 0.7, size.Y * 0.35, -size.Y * 1.25), Vector3.zero)
+		end
+		look = Looks.Plain
 	end
 	cylinder(model, 1.15, 0.25, 0.2, look.body, look.metal)
 	for _, z in { -0.08, 0.12, 0.32, 0.72 } do
