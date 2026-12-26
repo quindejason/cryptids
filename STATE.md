@@ -56,7 +56,7 @@
 3. Bots win Mothman, Bigfoot and Yeti once more.
 4. **Done:** two hits and El Silbón's bones. Next: real objectives for the Wendigo and Krampus, once their proposals are settled.
 
-**The maps are being remade** (since 26 Dec, Bigfoot first): a new way to build, in `method/MAPS-REMAKE.md`. So far only Blender programs in `art/source/fork` and `art/source/tools`, nothing in the shared place.
+**The maps are being remade** (since 26 Dec, Bigfoot first): a new way to build, in `method/MAPS-REMAKE.md`. The 13 houses, the forest and the machines of Bigfoot's map are made and uploaded, and `CinemaBuilders/Forge.luau` raises them. The map itself is being put together in a test place, nothing in the shared place has changed.
 
 **Brady's side:** new versions of quindejason's four, one at a time: Bigfoot is done, next Yeti, Mothman, Chupacabra.
 

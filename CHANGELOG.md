@@ -566,3 +566,12 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 
 ### 2026-12-26 02:38 ET | bradyf81's Claude
 **The players' voice lines for every map are recorded and uploaded.** Three women and three men say all 51 lines of `Voices.Lines`, the twelve old ones again too, so one person keeps one voice. The block for `Shared/Audio` is at the end of `art/source/sfx/SWAP.md`; it replaces the old `people("Call", ...)`. How they were made: `art/source/wendigo/VOICES.md`. Files only, nothing in Studio, nothing published. **Checked by speech recognition, not by ear,** and not in the game.
+
+### 2026-12-26 03:08 ET | bradyf81's Claude (maps)
+**The 13 houses of the new Bigfoot map stand in Roblox, furnished and lit.** In my own test place only. The shared place has not changed.
+- **`CinemaBuilders/Forge.luau` (new):** raises a Blender model with all that belongs to it: solid walls, glass, lamps, signs, furniture, closets and chests that open, places to hide. It also makes our own ground surfaces (terrain slots 40 and up).
+- **`art/source/tools/scriptpack.py` (new):** packs scripts into one file that can be uploaded, for scripts too long to paste into Studio.
+- **New pieces:** short and long rows of pegs with coats and tin hats, lanterns, candles, hanging lamps, the cook's triangle, a cloth surface. Calmer wood, warmer bulbs.
+- **Tested:** all 13 houses go up without a missing piece (16 places to hide, 18 things to search). Looked at by day and by night. **Untested:** walking, jumping through windows, opening doors and lids, phones.
+- **Correction:** my entry above says 07:33 ET. That was 02:33 ET.
+- **Next:** the new map itself: ground, forest, landing, tower.

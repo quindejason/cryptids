@@ -932,6 +932,14 @@ forge.use({
     alp.CLOTH: ("Cloth", (112, 62, 52), .12), alp.PAPER: ("Cloth", (196, 186, 162), .08), things.FRESH: ("Rough", (196, 142, 100), .12), things.CANVAS: ("Cloth", (150, 138, 108), .08)})
 
 
+def tilt(axis, a):
+    """A turn round Roblox's x (0) or z (2), as Blender sees it."""
+    c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+    r = np.array([[1, 0, 0], [0, c, -s], [0, s, c]]) if axis == 0 else np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]])
+    w = np.array([[-1, 0, 0], [0, 0, 1], [0, 1, 0.0]])
+    return w.T @ r @ w
+
+
 def reforge(name, new=None):
     def f():
         out = [s for s in OLD[name]() if s.p]
@@ -940,8 +948,9 @@ def reforge(name, new=None):
         rows = NOTES.setdefault(new or name, [])
         rows.clear()
         for kind, p, q, roll in alp.NOTES.get(name, []):
-            kind = {"block": "solid", "slab": "solid", "post": "solid"}.get(kind, kind)
-            rows.append((kind, V(*p), V(*q), Z(roll) if kind in ("solid", "sign", "lamp", "pane") else np.eye(3), ""))
+            m = tilt(0, -roll) if kind == "slope" else tilt(2, -roll) if kind == "rampx" else tilt(0, roll) if kind == "slab" else Z(roll)
+            kind = {"block": "solid", "slab": "solid", "post": "solid", "slope": "solid", "rampx": "solid"}.get(kind, kind)
+            rows.append((kind, V(*p), V(*q), m, ""))
         return out
     f.__name__ = new or name
     PROPS[new or name] = f
@@ -951,7 +960,52 @@ for _n in ("Dozer", "LogTruck", "Load", "Yarder", "SparTree", "LinePole", "Mast"
            "RadioDesk", "Radio", "Chart", "Cast", "Lamp", "Lookout", "Loader", "LoaderBoom", "YardMast", "YardLamp", "CrewTruck", "CrewHood", "CrewWheel", "TruckBattery", "FanBelt", "TruckRadiator", "SparkPlugs", "PlugRow", "GasCan", "HeadLamp"):
     reforge(_n)
 
-reforge("Pegs", "PegRow")
+
+def coat(s, x, strip, seed, long=3.6):
+    """A work coat that hangs from a peg at (x, 0, 0), its back to a wall at +y."""
+    r = R(seed)
+    lean, ph = r.uniform(-.06, .06), r.uniform(0, 6)
+    rows = []
+    for t, w, d in ((.02, .20, .12), (.07, .30, .16), (.12, .62, .20), (.17, .86, .24), (.26, .90, .30), (.45, .84, .33), (.70, .92, .36), (.9, 1.02, .40), (1, 1.05, .40)):
+        k = []
+        for i in range(18):
+            a = 2 * math.pi * i / 18
+            f = 1 + .13 * t * math.sin(5 * a + ph) + .06 * t * math.sin(8 * a + 2 * ph)
+            k.append(V(x + math.copysign(abs(math.cos(a)) ** .8, math.cos(a)) * w * f + lean * t * long, -.42 + math.sin(a) * d * f, -long * t + (.10 * math.sin(3 * a + ph) if t == 1 else 0)))
+        rows.append(k)
+    loft(s, rows, strip, seed)
+    for e in (-1, 1):                                    # sleeves
+        q = [V(x + e * .50, -.40, -.40), V(x + e * .82, -.42, -.62), V(x + e * 1.02, -.44, -1.0), V(x + e * (1.12 + r.uniform(0, .1)), -.5, -1.8), V(x + e * (1.1 + r.uniform(-.1, .1)), -.62, -2.75)]
+        s.tube(q, [.14, .27, .29, .25, .21], strip, 10)
+    s.box((.045, .04, long * .8), (x + lean * long * .5, -.42 - .36, -long * .55), BLACKP, X(-2.6))      # the seam in front
+    for z in (.3, .5, .7):
+        s.box((.08, .05, .08), (x + .11 + lean * long * z, -.42 - .33 - .06 * z, -long * z), BLACKP)
+
+
+def tinhat(s, x):                            # a logger's tin hat, on its peg by the band
+    lathe(s, (x, -.38, -.18), unit(V(0, -.86, .42)), [(-.02, .78), (.04, .76), (.06, .50), (.36, .45), (.56, .26), (.60, .04)], STEEL, 16)
+
+
+def pegs(name, wide, what):
+    def f():
+        h = House(name, 60 + int(wide)); s = h.s
+        h.plank((-wide / 2, -.02, -.3), X_, Z_, OUT_, wide, .62, .14, WOOD2)
+        n = len(what)
+        for i, q in enumerate(what):
+            x = -wide / 2 + wide * (i + .5) / n
+            s.tube([(x, -.1, 0), (x, -.5, .1)], .06, IRON, 6)
+            if q == "hat":
+                tinhat(s, x)
+            elif q:
+                coat(s, x, {"red": WOOL, "grey": WOOL2, "tan": CANVAS}[q], 70 + i + int(wide))
+        return h.shapes()
+    f.__name__ = name
+    PROPS[name] = f
+
+
+X_, Z_, OUT_ = V(1, 0, 0), V(0, 0, 1), V(0, -1, 0)
+pegs("PegRow", 6.4, ("tan", "hat", "red"))       # origin = the middle of the board
+pegs("PegShort", 3.3, ("hat", "grey"))
 
 
 def rusty(name, new):
@@ -974,7 +1028,7 @@ for _n in ("WoodPile", "Fence", "SignPost", "LampPost", "Jam", "ToppleFoot", "Gr
     forge.SHADE[_n] = dict(moss=.35, dirt=.4, reach=5.0)
 for _n in ("Dozer", "LogTruck", "Yarder", "Loader", "CrewTruck", "Tyre", "Drum", "DrumBent", "CableReel"):
     forge.SHADE[_n] = dict(moss=0, dirt=.5, reach=5.0)
-for _n in ("Candle", "Lantern", "HangLamp", "Triangle", "ClosetDoor", "ChestLid", "CabinetDoor", "CabinetDoor2", "PlankDoor", "Pegs", "SnowShoes", "NetRack", "ToolWall", "SawWall", "Chart", "Lamp", "LoaderBoom", "CrewHood", "YardLamp", "WinchLever", "Topple", "Load", "HeadLamp", "PlugRow", "FanBelt"):
+for _n in ("PegRow", "PegShort", "Candle", "Lantern", "HangLamp", "Triangle", "ClosetDoor", "ChestLid", "CabinetDoor", "CabinetDoor2", "PlankDoor", "Pegs", "SnowShoes", "NetRack", "ToolWall", "SawWall", "Chart", "Lamp", "LoaderBoom", "CrewHood", "YardLamp", "WinchLever", "Topple", "Load", "HeadLamp", "PlugRow", "FanBelt"):
     forge.SHADE[_n] = dict(ground=False, moss=0, dirt=0, reach=3.0, deep=1.0)
 low = (-.6, -1, .5)
 VIEWS = {n: (low,) for n in PROPS}

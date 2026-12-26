@@ -27,10 +27,11 @@ SETS = {
     "Creek": ("river_small_rocks", 0, .7, 1.05, .58),
     "Gravel": ("gray_rocks", 0, .8, 1.0, .56),
     "Dirt": ("forest_ground_04", 0, .8, 1.05, .54),
+    "Cloth": ("denmin_fabric_02", 1, .0, 1.35, .66),
 }
 
 
-DYED = ("Rough", "Bark", "PineBark", "Tin", "Rust", "Paint", "Stone", "Gravel", "Creek")
+DYED = ("Rough", "Bark", "PineBark", "Tin", "Rust", "Paint", "Stone", "Gravel", "Creek", "Cloth")
 
 
 def pick(folder, what):

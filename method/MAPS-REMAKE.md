@@ -44,6 +44,12 @@ Programs in `art/source`, run in Blender without a window.
 6. **`fork/wood.py`** has the forest. Leaves near the ground are real shapes, not pictures with holes. Those flickered and smeared.
 7. **`tools/surfcase.py`** brings many surfaces to Roblox in one upload: a file with one small plate each. Load the model and read the ids off its SurfaceAppearances.
 
+## Bringing a model into Roblox
+1. Export a GLB, upload it as a Model, `game:GetObjects("rbxassetid://<id>")` in Studio, then `Forge.sort(model, "PineHouses")`. Long scripts and the notes go the same way with `tools/scriptpack.py`.
+2. `local f = Forge.on(b, packs, notes)`, then `f:raise("Barn", cf)` for a thing with walls and furniture, `f:lay("Fern1", cf)` for a thing that is only looked at.
+3. **The ground:** `Forge.ground{...}` fills terrain slots 40 and up with our own surfaces. Terrain only takes base materials it knows itself: Pebble and Fabric are refused. Terrain is drawn 2 studs higher than the level you fill.
+4. **Uploads (Creative Commons surfaces, our models):** Houses 101160472224401, 109473501751734, 123397112581871. Wood 119019039428443. Gear 131842012002104, 139970742156021, 136310784618463, 76243775529992. The ids of the surfaces are in `Forge.luau`.
+
 ## Where the surfaces come from
 Brady said yes on 26 Dec 2026 to free ones from polyhaven.com and ambientcg.com. All 19 in use are from **Poly Haven, CC0** (free for any use, no credit needed). `tools/photo.py` turns them into ours: grain along one way, their own colour partly taken out so we can dye them.
 

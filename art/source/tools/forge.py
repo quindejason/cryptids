@@ -258,7 +258,9 @@ def finish(prop, shapes, ground=True, reach=5.0, moss=0.0, dirt=.6, deep=1.25, l
             i = len(every)
             every.extend(p.tolist())
             polys.append(tuple(range(i, i + len(p))))
-    if ground:
+    if not every:
+        print("EMPTY", prop)                                # nothing but leaves, or nothing at all
+    if ground and every:
         q = np.array(every)
         lo, hi = q.min(0) - 30, q.max(0) + 30
         i = len(every)
@@ -375,7 +377,7 @@ def look_of(surface, folder):
     return m
 
 
-STUDS = {"Rough": 5, "Bark": 9, "PineBark": 9, "Tin": 8, "Rust": 8, "Paint": 7, "Shake": 12, "Stone": 9, "Rock": 11, "Moss": 8, "Mud": 9, "Duff": 9, "Iron": 9}      # how many studs one picture covers
+STUDS = {"Rough": 5, "Bark": 9, "PineBark": 9, "Tin": 8, "Rust": 8, "Paint": 7, "Shake": 12, "Stone": 9, "Rock": 11, "Moss": 8, "Mud": 9, "Duff": 9, "Iron": 9, "Cloth": 4}      # how many studs one picture covers
 
 
 def build(props, names):
