@@ -226,7 +226,7 @@ def shade(P, N, tree, reach):
         n = N[i]
         a, b = frame(n)
         m = np.stack([a, b, n], 1)
-        o = Vector(P[i] + n * .04)
+        o = Vector(P[i] + n * (.04 if abs(n[2]) > .3 else .16))   # from a wall we look out past its battens: a board's corners lie under them
         hit = 0.0
         for d in _DIRS @ m.T:
             r = tree.ray_cast(o, d, reach)

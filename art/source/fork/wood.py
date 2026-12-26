@@ -12,8 +12,8 @@ R = np.random.default_rng
 PROPS = {}
 BARK, BARK2, DEADWOOD = dye("Bark", (168, 124, 100), .05), dye("Bark", (150, 126, 110), .06), dye("Rough", (128, 116, 104), .12)
 CUT, ROT, CHAR = dye("Rough", (196, 146, 108), .05), dye("Rough", (120, 82, 58), .15), dye("Bark", (54, 50, 48), .1)
-FERN, FERN2, BROWN = dye("Green", (92, 120, 60), .22), dye("Green", (112, 134, 66), .2), dye("Green", (134, 100, 62), .22)
-LEAF, SORREL, GRASS, NEEDLE = dye("Green", (70, 96, 58), .28), dye("Green", (104, 138, 70), .2), dye("Green", (122, 126, 74), .25), dye("Green", (66, 92, 62), .22)
+FERN, FERN2, BROWN = dye("Green", (88, 108, 62), .22), dye("Green", (106, 122, 68), .2), dye("Green", (134, 100, 62), .22)
+LEAF, SORREL, GRASS, NEEDLE = dye("Green", (70, 96, 58), .28), dye("Green", (100, 126, 72), .2), dye("Green", (120, 122, 78), .25), dye("Green", (66, 92, 62), .22)
 STEM, TWIG = dye("Green", (92, 70, 48), .15), dye("Rough", (112, 94, 80), .2)
 ROCK, GREY = dye("Rock", (168, 166, 156), .05), dye("Stone", (150, 146, 138), .06)
 # cards for what is high above everybody's head: the leaf picture of ../timber/atlas.py
@@ -106,7 +106,7 @@ def rings(seed, r0, levels, tall, k=30, flutes=8, flare=.5, lean=(0, 0), top=.25
         row = []
         for j in range(k):
             a = 2 * math.pi * j / k
-            fold = deep * (1 + 2.6 * foot) * (abs(math.sin(flutes / 2 * a + f[0] + .3 * math.sin(z * .07 + f[1]))) ** .8 - .62)
+            fold = deep * max(.3, 1 - max(0, z) / 50) * (1 + 2.6 * foot) * (abs(math.sin(flutes / 2 * a + f[0] + .3 * math.sin(z * .07 + f[1]))) ** .8 - .62)
             fold += .045 * math.sin(2 * a + f[2] + z * .02) + .03 * math.sin(5 * a + f[3] - z * .05)
             q = rad * (1 + fold)
             row.append(V(q * math.cos(a) + lean[0] * t, q * math.sin(a) + lean[1] * t, z))
@@ -137,15 +137,27 @@ def crown(s, l, seed, tall, r0, low, n, reach, lean=(0, 0), rect=SPRAY, big=14.0
             g = [[at + dd * h * k + side * w * m - up * (wide * .14 * k * k + wide * .07 * (2 * m) ** 2) for m in (-.5, 0, .5)] for k in (1, .5, 0)]
             mid = c - V(0, 0, 14)
             l.sheet(g, rect, lambda x, n_: unit(np.asarray(x) - mid) + V(0, 0, .35))
+    tip = V(lean[0], lean[1], tall)                      # the leader: steep young boughs, so the stem does not end as a bare spike
+    for i in range(9):
+        c = tip - V(lean[0], lean[1], tall) * (.015 + .015 * i)
+        a = i * 2.4
+        wide = big * (.34 + .05 * i)
+        dd = unit(V(math.cos(a), math.sin(a), .9 - .16 * i))
+        side = unit(np.cross(dd, V(0, 0, 1))); up = np.cross(side, dd)
+        g = [[c - dd * wide * .1 + dd * wide * k + side * wide * .6 * m - up * wide * .12 * k * k for m in (-.5, 0, .5)] for k in (1, .5, 0)]
+        l.sheet(g, rect, lambda x, n_, mid=c - V(0, 0, 10): unit(np.asarray(x) - mid) + V(0, 0, .35))
 
 
 def redwood(name, seed, r0, tall, low, n, reach, lean=(0, 0), foot=15.0, burnt=0.0, k=30, arms=3):
     """<name>: Foot = what you bump into, up to `foot`; the stem above it; the crown."""
     f, s, l = shp(name, "Foot", 9), shp(name, None, 30, along=2), shp(name, leaf=True)
     lv = [-3.5, -1, .4, 1.6, 3.2, 5.2, 8, 11.4, foot]
-    P = rings(seed, r0, lv + [foot + 9, foot + 22, foot + 38, foot + 56, tall], tall, k, lean=lean)
+    P = rings(seed, r0, lv + [z for z in (foot + 9, foot + 22, foot + 38, foot + 56) if z < tall - 4] + [tall], tall, k, lean=lean)
+    top = P[len(lv)]                                     # here every second corner goes: put it on the line between its neighbours, or there is a step
+    top[1::2] = (top[0::2] + np.roll(top[0::2], -1, 0)) / 2
     grid(f, P[:len(lv)], BARK)
-    grid(s, P[len(lv) - 1:][:, ::2], BARK)
+    grid(s, P[len(lv) - 1:len(lv) + 1], BARK)
+    grid(s, P[len(lv):][:, ::2], BARK)
     r = R(seed)
     for j in range(5):                                   # roots that run out into the ground
         a = r.uniform(0, 6.28)
@@ -234,7 +246,7 @@ def Hollow():                                # fire has eaten a room into its fo
         z = max(0, lv[i])
         half = 3.05 * max(0, 1 - (z / peak) ** 1.5) ** .6 + .10 * math.sin(z * 2.1)
         ring_ = P[i].copy()
-        half = min(.52, max(.02, half / np.linalg.norm(ring_[c0][:2]))) if z < peak else 2 * math.pi / k * m
+        half = min(.52, max(.02, half / np.linalg.norm(ring_[c0][:2]))) if z <= peak else .02 + (2 * math.pi / k * m - .02) * min(1, (z - peak) / 9)
         for j in range(k):
             t = (j - c0 + k // 2) % k - k // 2             # -24 .. 23
             q = t / m * half if abs(t) <= m else math.copysign(half + (abs(t) - m) / (k / 2 - m) * (math.pi - half), t)
@@ -468,6 +480,10 @@ def RootWall():                              # the foot of a tree the storm pull
         a = 2 * math.pi * i / 15 + r.uniform(-.2, .2)
         d = V(math.cos(a), -.12, math.sin(a))
         root(V(0, .6 - r.uniform(0, .5), 5) + d * r.uniform(.8, 3.4), d, r.uniform(4.6, 8.5), r.uniform(.34, .85), 1)
+    for i in range(9):                                   # the knot in the middle that they all come from
+        a = i * 2.4
+        root(V(1.1 * math.cos(a), .5, 5 + 1.1 * math.sin(a)), unit(V(math.cos(a + .5), -.5, math.sin(a + .5))), r.uniform(2.4, 4.4), r.uniform(.5, .9), 1)
+    g.tube([(0, 1.2, 5), (0, .2, 5), (.1, -.35, 5)], [2.6, 1.9, .5], BARK2, 11)
     k = 26                                               # the plate of earth between the roots
     ph = r.uniform(0, 6.28, 3)
     P = [[V(q * math.cos(a) * (1 + .1 * math.sin(3 * a + ph[0])), .3 + 1.6 * (q / 7) ** 2 + .4 * math.sin(5 * a + q), max(-.8, 5 + q * math.sin(a) * (1 + .08 * math.sin(4 * a + ph[1])))) for a in [2 * math.pi * j / k for j in range(k)]] for q in (.3, 2, 4, 5.6, 6.9, 7.3)]

@@ -40,6 +40,7 @@ class Wood:
     def __init__(self, out=(132, 112, 92), inn=(120, 94, 70), frame_=(96, 76, 58), trim=None, roof=(98, 88, 80), floor=(112, 90, 70), spread=.24):
         self.out, self.inn, self.frame = dye("Rough", out, spread), dye("Rough", inn, spread * .8), dye("Rough", frame_, .14)
         self.trim = dye("Rough", trim, .10) if trim else self.frame
+        self.batten = dye("Rough", tuple(int(c * .9) for c in out), spread * .5)
         self.roof, self.floor = dye("Rough", roof, .30), dye("Rough", floor, .20)
 
 
@@ -177,7 +178,7 @@ class House:
                     for lo2, hi2, t0, t1 in spans(x - .1, x + .1, z0 - foot, high(x)):
                         if t1 or t0:
                             hi2 = min(hi2, lo2 + (hi2 - lo2) * r.uniform(.7, 1))
-                        self.plank(P(x - .17, -half - .13, lo2), up, d, n, hi2 - lo2, .34, .10, w.out, back=False)
+                        self.plank(P(x - .17, -half - .13, lo2), up, d, n, hi2 - lo2, .34, .10, w.batten, back=False)
         elif out == "clap":
             step = .92
             z = z0 - foot

@@ -347,7 +347,7 @@ def Office():
 @prop
 def Shack():
     """20 x 16, only people: the foreman's. A door in front, a low window on the right."""
-    h = House("Shack", 61, Wood((128, 116, 100), (142, 114, 86), (98, 78, 58), trim=(120, 60, 46), roof=(98, 90, 84)))
+    h = House("Shack", 61, Wood((128, 116, 100), (142, 114, 86), (98, 78, 58), trim=(112, 72, 58), roof=(98, 90, 84)))
     W, D, E, p, F = 20, 16, 9.4, 36, .8
     t = gable(0, D, E, p)
     k = dict(out="batten", inn="boards", foot=1.2)
@@ -549,7 +549,7 @@ def OldCamp():
 @prop
 def Powder():
     """14 x 12 of stone under an iron roof, only people: one door with a yard of its own wall. The dynamite."""
-    h = House("Powder", 97, Wood((112, 96, 80), (118, 96, 76), (92, 74, 58), trim=(120, 44, 32)))
+    h = House("Powder", 97, Wood((112, 96, 80), (118, 96, 76), (92, 74, 58), trim=(116, 58, 46)))
     W, D, E = 14, 12, 8.6
     r = np.random.default_rng(4)
     def stones(a, b, z0, top, holes=(), thick=1.1):
