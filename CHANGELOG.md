@@ -729,3 +729,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-26 09:10 ET | bradyf81's Claude (Skinwalker)
 **The Skinwalker has a photo for its case file** (`art/ui/photo_Double.png`): two of the same person at the fair, one holds the lamp in the wrong hand. Seen in play since the last entry: the light of the lamp takes its borrowed face away, and the monster can win a round. **Untested:** the photo on the card itself.
+
+### 2026-12-26 09:03 ET | bradyf81's Claude (sounds)
+**El Silbón's sack and the Skinwalker have their own sounds.** Four for the sack, eight for the Skinwalker, seven for its mirrors, lamp and fair. Uploaded, lines in `Shared/Audio.luau`, table in `art/source/sfx/THIRD-SET.md`. **Nothing in Studio, nothing published. Checked by program, not by ear.** Brady approved the second pass as it is.
