@@ -74,6 +74,7 @@ def PilasterUp():
     s.box((1.5, .95, .3), (0, -.47, 16.9), WAL, hide=((1, 1),), cut=.06)
     s.box((1.3, .8, 1.0), (0, -.4, 17.5), WAL2, hide=((1, 1),), cut=.04)
     s.box((1.6, 1.3, .9), (0, -.65, 18.45), WAL, hide=((1, 1),), cut=.1)
+    h.solid((0, -.4, 9.4), (1.5, 1.0, 18.8))
     return h.shapes()
 
 
@@ -166,6 +167,9 @@ def UpperWindow():
         lathe(s, (x1 - e * .6, -1.3, 6.05), UP, [(0, .62), (.1, .66), (.25, .62)], GOLD, 12)
     upper_top(s)
     h.mark("night", (0, 2.4, 9.5), 0, (12, 1, 17))
+    h.solid((0, -.3, 1.5), (2 * W, 1.1, 3.0)); h.solid((0, .15, 10), (2 * W, .7, 14))
+    for e in (-1, 1):
+        h.solid((e * 5.2, -1.2, 8.2), (1.9, .5, 16.2))
     return h.shapes()
 
 
@@ -443,7 +447,14 @@ def spiral(name, sx):
                 i = 0 if w < 0 else 5
                 poly(s, [V(inner[i][0], inner[i][1], z0), lo[i], top[i], inner[i]], (w * -sx * math.sin(t), w * math.cos(t), 0), IRON)
         s._one(work)
-        h.solid((sx * 3.5, -.2, 14.7), (6.2, 6.6, .6))
+        def slab(a, w, r0, side):                                                # the landing, as boxes that end exactly where the last step ends
+            t = math.radians(a)
+            d, q = V(sx * math.cos(t), math.sin(t), 0), V(-sx * math.sin(t), math.cos(t), 0)
+            r1 = 6.62 / math.cos(t) - (0 if side == 0 else .3)
+            h.solid(d * (r0 + r1) / 2 + q * side * w / 2 + V(0, 0, 14.7), (r1 - r0, w, .6), np.stack([d, V(-math.sin(t), sx * math.cos(t), 0), UP], 1))
+        slab(330, 1.5, .4, 1); slab(392, 1.5, .4, -1)
+        for a in (344, 351, 358, 365, 372, 379):
+            slab(a, 1.0, 1.9, 0)
         t = math.radians(32)                                                     # the rail on the open side of the landing
         p0, p1 = P(.6, 32, 15), V(sx * 6.4, 6.4 * math.tan(t), 15)
         for k in range(8):
@@ -572,6 +583,7 @@ def CaseWall():
         s.box((.7, .5, 10.4), (x, -.25, 8.0), WAL2, hide=((1, 1),), cut=.05)
         s.box((.3, .1, 9.6), (x, -.54, 8.0), WAL, hide=((1, 1),), cut=.02)
     mould(s, (-W, 0, 12.9 + .3), (W, 0, 12.9 + .3), [(0, 0), (.5, 0), (.7, .3), (.7, .7), (0, .7)], WAL)
+    h.solid((0, -.05, 6.9), (2 * W, .8, 13.8))
     return h.shapes()
 
 

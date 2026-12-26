@@ -162,9 +162,9 @@ return function(centre, name)
 		raise("BayBooksB", at(x, 0, 22.5, yaw))
 		raise(e < 0 and "BayBoxes" or "BayBooksA", at(x, 0, 37.5, yaw))
 		for _, z in { -30, -15, 15, 30 } do
-			raise("Pilaster", at(x, 0, z, yaw), math.abs(z) == 15 and { s = V3(1.06, 0.99, 1.11) } or nil) -- a little in front of the wide piece in the middle
+			raise("Pilaster", at(x, 0, z, yaw), math.abs(z) == 15 and { s = V3(1.06, 1.035, 1.11) } or nil) -- a little in front of the wide piece in the middle
 		end
-		raise("EndBeam", at(x, 13.9, -37.5, yaw), { s = V3(1, 0.55, 1) })
+		raise("EndBeam", at(x, 13.94, -37.5, yaw), { s = V3(1, 0.55, 1) })
 		for i, z in { -37, -22.5, -7.5, 7.5, 22.5, 37.5 } do
 			local what = ({ "UpperWindow", "UpperBooks", "UpperWindow", "UpperWindow", "UpperBoxes", "UpperBooks" })[i]
 			local m = raise(what, at(x, 15, z, yaw), i == 1 and { s = V3(0.93, 1, 1) } or nil)
@@ -182,7 +182,7 @@ return function(centre, name)
 		raise("BayBooksA", at(e * 22.5, 0, 45, SOUTH)); raise("BayBooksB", at(e * 37.5, 0, 45, SOUTH))
 		raise("BayBoxes", at(e * 51.7, 0, 45, SOUTH), { s = V3(WIDE, 1, 1) })
 		for _, k in { 15, 30, 45 } do
-			raise("Pilaster", at(e * k, 0, 45, SOUTH))
+			raise("Pilaster", at(e * k, 0, 45, SOUTH), k == 15 and { s = V3(1, 1.035, 1.03) } or nil)
 			raise("PilasterUp", at(e * k, 15, 45, SOUTH))
 		end
 		for i, k in { 7.5, 22.5, 37.5, 52 } do
@@ -198,7 +198,7 @@ return function(centre, name)
 		for i, k in { 22.5, 37.5, 51.8 } do
 			raise("EndBeam", at(e * k, 13.9, -45, NORTH), { s = V3(i == 3 and 0.9 or 1, 0.55, 1) })
 			art(raise("UpperPlain", at(e * k, 15, -45, NORTH), i == 3 and { s = V3(0.88, 1, 1) } or nil))
-			raise("PilasterUp", at(e * (k - 7.5), 15, -45, NORTH))
+			raise("PilasterUp", at(e * (k - (i == 3 and 7.4 or 7.5)), 14.97, -45, NORTH))
 		end
 	end
 	raise("PilasterUp", at(0, 15, 45, SOUTH))
@@ -291,7 +291,7 @@ return function(centre, name)
 			raise("Beam", at(e * 49.1, 32, z, 90))
 			raise("SideCeiling", at(e * 60, 34, z, yaw))
 		end
-		raise(e < 0 and "SpiralE" or "SpiralW", at(e * 41.35, 0, 22.5))
+		raise(e < 0 and "SpiralW" or "SpiralE", at(e * 41.35, 0, 22.5)) -- their landings point at the gallery
 	end
 	ground(V3(120, 0.9, 15), at(0, 14.55, 37.5), "Walnut", DECK, "Deck")
 
@@ -512,10 +512,10 @@ return function(centre, name)
 
 	---------------------------------------------------------------- gas light
 	b.into = rooms.Hall
-	for i, s in { { -60 + 2.36, -30, WEST }, { -60 + 2.36, 30, WEST }, { 60 - 2.36, -30, EAST }, { 60 - 2.36, 30, EAST }, { -60 + 2.36, 15, WEST }, { 60 - 2.36, 15, EAST } } do
+	for i, s in { { -60 + 1.99, -30, WEST }, { -60 + 1.99, 30, WEST }, { 60 - 1.99, -30, EAST }, { 60 - 1.99, 30, EAST }, { -60 + 2.2, 15, WEST }, { 60 - 2.2, 15, EAST } } do
 		gas(raise("Sconce", at(s[1], 8.6, s[2], s[3])), 1.25, 20, i == 4)
 	end
-	for _, s in { { -30, 45 - 2.36 }, { 30, 45 - 2.36 }, { -7.4, 45 - 1.62 }, { 7.4, 45 - 1.62 } } do
+	for _, s in { { -30, 45 - 1.99 }, { 30, 45 - 1.99 }, { -7.4, 45 - 1.62 }, { 7.4, 45 - 1.62 } } do
 		gas(raise("Sconce", at(s[1], 8.6, s[2], 0)), 1.1, 19)
 	end
 	for _, m in { { -13.1, 10, -45 + 1.36 }, { 13.1, 10, -45 + 1.36 } } do

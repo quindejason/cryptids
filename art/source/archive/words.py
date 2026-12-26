@@ -171,7 +171,7 @@ def boxes(s, r, x0, x1, z, clear, back, depth=1.2):
         hh = clear * r.uniform(.62, .9)
         c = [CARD, GREY, SPINES[4], SPINES[1]][int(r.integers(4))]
         s.box((w - .04, depth, hh), (x + w / 2, back - depth / 2, z + hh / 2), c, hide=((1, 1), (2, -1)), cut=.02)
-        yy = back - depth - .008
+        yy = back - depth - .026
         s._one(quad, s, (x + w * .24, yy, z + hh * .45), (x + w * .76, yy, z + hh * .45), (x + w * .76, yy, z + hh * .75), (x + w * .24, yy, z + hh * .75), OUT, LINEN)
         x += w
 
