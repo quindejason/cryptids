@@ -520,3 +520,12 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Tested:** six bots against a hunting bot Yeti, 11 charges in 159 seconds, two tunnels open at 222, two got out, survivors won. Bots do not prove that it is fair for people.
 - **`method/film-videos.md`, `art/source/tools/film_video.py`, `film_dark.py`:** how a film becomes a widescreen and a vertical video. Used for El Silbón and the Wendigo, Brady wants to advertise with them.
 - **Backup:** `ServerStorage.Backup_2026-12-25_YetiFilm1`.
+
+### 2026-12-25 23:10 ET | bradyf81's Claude
+**Everybody sees what a monster's ability means for them.** Brady: *"make sure its clear to players when el silbon pops his ability that 1. they shouldnt move and 2. when they move if they get marked, that they are marked"*. In the Studio place and the repo. Nothing was published.
+- **`Client/Warn` (new):** one big sign in one place, with a symbol, a sound, a buzz on phones and pads, and a coloured edge of the picture. After 1.3 seconds it makes itself small and goes up. DON'T MOVE, MARKED (as long as it lasts), SAFE, HE LOST YOU, SLOWED (Bigfoot), WHITEOUT (Yeti). MARKED comes up for every monster that sees somebody through walls (`SeenUntil`).
+- **El Silbón's count:** 1.4 seconds to react instead of 0.8, then 5 seconds of counting. The first bone click is the moment from which moving counts. Attributes on his body: `CountFrom`, `CountTo`.
+- **Bigfoot and the Yeti are less alike:** Bigfoot 16 fast with a reach of 11, tired after 12 seconds. The Yeti 17.6 fast, tired after 6 seconds, then 12 for 5 seconds. First guesses.
+- **The Yeti's film is finished,** and his pages are written: `plan/other-four/2-yeti.md`, `method/builds/yeti.md`.
+- **Tested in Studio:** each sign seen on the screen, a survivor standing still and one moving, no script errors. **Untested:** on a real phone, by ear, with people.
+- **Backups:** `ServerStorage.Backup_2026-12-25_YetiFilm2`, `_YetiFilm3`, `_Warn` to `_Warn4`, `_Speeds`.

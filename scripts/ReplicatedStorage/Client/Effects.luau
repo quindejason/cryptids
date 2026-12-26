@@ -282,10 +282,6 @@ function On.Slam(position)
 	}, dust)
 	wave:Emit(110)
 	Debris:AddItem(dust, 3)
-	local me = View.char()
-	if View.role() == "Survivor" and View.alive() and me.PrimaryPart and (me.PrimaryPart.Position - position).Magnitude < 42 then
-		Hud.hint("The ground shakes. You can barely stand.")
-	end
 end
 
 local Move = { Chupacabra = "Pounce", Mothman = "Glide", Bigfoot = "Slam", Yeti = "Whiteout", Wendigo = "Call", Krampus = "Chain", LochNess = "Hiss" }
@@ -389,9 +385,6 @@ function On.Ability(monster, id)
 		task.delay(0.95, function()
 			if rootOf(monster) then
 				shakeFrom(rootOf(monster).Position, 120, 1)
-			end
-			if View.role() == "Survivor" then
-				Hud.announce("Whiteout")
 			end
 		end)
 		return

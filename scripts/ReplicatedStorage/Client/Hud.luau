@@ -439,6 +439,7 @@ function Hud.step(dt)
 		end
 	end
 
+	news.Position = UDim2.fromScale(0.5, Hud.lower and 0.51 or 0.335)
 	announce.TextTransparency = View.ease(announce.TextTransparency, os.clock() < announceUntil and View.hunting() and 0 or 1, 5, dt)
 	hint.TextTransparency = View.ease(hint.TextTransparency, os.clock() < hintUntil and 0 or 1, 9, dt)
 	band.BackgroundTransparency, hintBand.BackgroundTransparency = announce.TextTransparency, hint.TextTransparency

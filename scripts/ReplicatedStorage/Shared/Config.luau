@@ -106,13 +106,13 @@ Config.Cryptids = {
 		Called = "Bigfoot",
 		Place = "Widow Fork, California",
 		Year = 1958,
-		Speed = 17,
+		Speed = 16, -- slow and heavy, but his arms are long and he keeps going
 		Scale = 1,
-		Reach = 9.6,
+		Reach = 11,
 		Wide = 2.2,
 		Camera = { Back = 15, Up = 2.2 },
 		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Slow everyone near you" },
-		Winded = { After = 9, Speed = 13, Seconds = 4, Near = 60, Kill = 8 }, -- after so many seconds of chasing somebody nearer than Near he has to slow down, and for Kill seconds after a kill
+		Winded = { After = 12, Speed = 13, Seconds = 4, Near = 60, Kill = 8 }, -- after so many seconds of chasing somebody nearer than Near he has to slow down, and for Kill seconds after a kill
 		Sense = "You hear anyone who runs, and any engine. A long chase leaves you out of breath.",
 		Case = "The road is buried and the radio is dead. One truck still stands in the yard.",
 		Win = "They drove out by the old road. Nobody ever went back for the tools.",
@@ -124,13 +124,13 @@ Config.Cryptids = {
 		Name = "Yeti",
 		Place = "Khangri Pass, Nepal",
 		Year = 1951,
-		Speed = 17,
+		Speed = 17.6, -- a bear's sprint: the fastest of all for a moment, and soon out of breath
 		Scale = 1,
 		Reach = 9.6,
 		Wide = 2.4,
 		Camera = { Back = 15.5, Up = 2 },
 		Ability = { Name = "Whiteout", Cooldown = 32, Tip = "Breathe in, roar, and blind the climbers with a wall of snow" },
-		Winded = { After = 9, Speed = 13, Seconds = 4, Near = 60, Kill = 8 }, -- like Bigfoot's
+		Winded = { After = 6, Speed = 12, Seconds = 5, Near = 60, Kill = 8 }, -- like Bigfoot's
 		Sense = "You can follow fresh footprints in the snow. A long chase leaves you out of breath.",
 		Case = "The slides shut every road out. Blast one open.",
 		Win = "They blew the tunnel and didn't look back.",
@@ -150,7 +150,7 @@ Config.Cryptids.ElSilbon = {
 	Reach = 9.4,
 	Wide = 1.8,
 	Camera = { Back = 15, Up = 2.2 },
-	Ability = { Name = "Count", Cooldown = 25, Tip = "Count your bones for six seconds. You walk slower and can't grab, but you see whoever moves, through every wall" },
+	Ability = { Name = "Count", Cooldown = 25, Tip = "Count your bones. They get a moment to freeze, then you see whoever moves, through every wall. You walk slower and can't grab" },
 	Whistle = 8, -- seconds. He makes no other sound, and he can't hold it back
 	Sense = "You whistle every eight seconds. The closer you are, the fainter they hear it.",
 	Case = "He whistles seven notes. If they sound close, he is far away.",

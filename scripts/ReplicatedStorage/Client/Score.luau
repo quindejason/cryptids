@@ -197,7 +197,7 @@ local function bones(dt)
 	if not since then
 		since = os.clock()
 		Sounds.hit("SackOpen", 0.8)
-	elseif beat ~= clicked and os.clock() - since > tally.blendIn * 0.8 then
+	elseif beat ~= clicked and workspace:GetServerTimeNow() >= (monster:GetAttribute("CountFrom") or 0) then -- the first click: from now on he sees whoever moves
 		Sounds.hit("BoneCount", 0.9, { take = beat % 7 + 1 }) -- they climb like his seven notes
 	end
 	clicked = beat

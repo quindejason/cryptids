@@ -30,7 +30,8 @@ Brady speaks for both owners. **Never publish.** Brady's words are quoted, every
 | 12 | El Silbón: counting his bones as his ability | **Done, 25 Dec, 19:55 ET.** Tested as him and against him |
 | 13 | Wendigo: the rescue | **Done, 25 Dec, 20:10 ET.** Played from both sides with bots. How it works: `../method/builds/wendigo.md`, "The rescue, as built". **The most is 11 people needed of 12,** because 12 have a voice: from 7 players on the rule would ask for more. No verdict from Brady yet |
 | 14 | All sounds, once more, with ElevenLabs | **Not started** as a round of its own |
-| 15 | Yeti, Mothman, Chupacabra from the ground up | **Working on the Yeti.** Objectives: section 15. Brady has read them on 25 Dec and said nothing against them so far |
+| 15 | Yeti, Mothman, Chupacabra from the ground up | **The Yeti is done, 25 Dec, 23:05 ET:** `other-four/2-yeti.md`. **Mothman is next.** Objectives that Brady approved: section 15 |
+| 16 | Signs that say what an ability does to you | **Done, 25 Dec, 23:05 ET.** Brady: "make sure its clear to players when el silbon pops his ability that 1. they shouldnt move and 2. when they move if they get marked, that they are marked". `Client/Warn`: DON'T MOVE, MARKED, SAFE, SLOWED, WHITEOUT. A new ability with a rule for survivors gets its sign there |
 
 | 16 | **Dev menu on F2** for the admins of Zesty Bacon Studios | **Done, 25 Dec, 18:10 ET.** How to use it: `../method/DEV-MENU.md`. No verdict from Brady yet |
 | 17 | **Ready for playtesters** once the first eight monsters are fully done | Brady, same message: *"as soon as the first 8 that we are working on are fully done, make sure its ready to be published to play testers and be playtested on roblox"*. Publishing itself still needs his yes |
@@ -70,7 +71,7 @@ Brady: *"its cooler if you have to find parts to repair the truck or something t
 - **Test it as a player:** a round as him against bots, and a round against him. Are most survivors still alive when half of the parts are in?
 
 ## 8. Bigfoot's film: `Cinema/Films/Bigfoot`, 67.6 s
-Takes 1 and 2 (the print by the bulldozer, the rocks and the barrel) stay. **Take 3 changes:** the truck with its hood open, one person puts the battery in, one pours gas. One idea: this truck is your way out. **Take 4** can stay as it is: the engine coughs and dies, the crickets stop, he leans out from behind a tree once. New narrator lines for `Road`, `Fuel` and `Dig` in the voice "Monster Narrator", for example: "One truck still stands in the yard. Find its parts. Fill the tank. Then drive, and do not look back."
+**Done, see `../method/builds/bigfoot.md`:** takes 3 and 4 are at the truck, it drives out and they win. Nothing in the film may say that the engine dies or that you must not run.
 
 ## 9. Krampus: "Fill the boots": done
 **How it is built: `../method/builds/krampus.md`, "Fill the boots".** What follows is the plan.
@@ -92,7 +93,8 @@ Brady said *"I like it, as long as the map is big enough that ppl can actually d
 | Scenario | Now | With the rule |
 |---|---|---|
 | `Wendigo` | done, up to 11 of 12 | 12 have a voice |
-| `Chupacabra`, `Mothman`, `Yeti` | half of the survivors plus one, 2 to 6 | quindejason's scenarios. Tell him, or change them when they are rebuilt |
+| `Yeti` | done, 3 to 15 | |
+| `Chupacabra`, `Mothman` | half of the survivors plus one, 2 to 6 | Change it when they are rebuilt |
 
 If the rounds get too long (a hunt lasts 720 seconds), shorten the time per thing, not the number: Brady chose the number.
 
@@ -104,8 +106,8 @@ Go through every monster, map and film with your ears or with the loudness tools
 
 ## 15. The last three
 **The objectives, as Brady was told them on 25 Dec.** He asked to keep going until all eight are done, so build them, and change them if he objects.
-- **Yeti:** plant dynamite all over the mountain, then blow it and bury him in an avalanche.
-- **Mothman:** crank up the town's air raid sirens, so that everybody gets out before the bridge falls. Every siren is loud and gives you away.
-- **Chupacabra:** find the lost goats and lead them home to the barn before he drinks them.
+- **Yeti: done.** Three blocked tunnels, dynamite opens them.
+- **Mothman (approved by Brady, 25 Dec):** restore the power at boxes around the town, the bridge opens, cross it before it falls. He gets tired after a glide.
+- **Chupacabra (approved, with a change):** find the goats and bring them to safety. **He never eats, drains or touches them,** he hunts the players. His second ability is open. Proposed to Brady, no answer yet: he smells whoever is hurt or leading a goat nearby.
 
 Bodies: the Yeti moves like a bear standing up. Mothman has a moth's wings and an owl's stillness, and Brady likes the look of quindejason's. The Chupacabra is a sick, hairless coyote. For each: objective, body, moves, kill, map, sounds, roll, and the film last. The order for plugging a monster in is in `../method/builds/our-place.md`.

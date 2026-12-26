@@ -64,10 +64,21 @@ return function(f, Film)
 		end
 	end
 	local PRINTS = 24
-	local one = map.Scenery:FindFirstChild("HimPrint", true)
-	for n = 1, one and PRINTS or 0 do
-		local m = People.copy(f, "Step" .. n, one)
-		m:ScaleTo(0.32)
+	do -- a boot print: sole and heel, pressed blue-grey into the snow. Toes to +Z
+		local boot = Instance.new("Model")
+		for _, w in { { 0.56, 0.94, 0.3 }, { 0.46, 0.46, -0.5 } } do
+			local d = Instance.new("Part")
+			d.Size, d.CFrame = V3(w[1], 0.05, w[2]), CF(0, 0, w[3])
+			d.Color, d.Material, d.CastShadow = rgb(84, 98, 126), Enum.Material.Sand, false
+			local round = Instance.new("SpecialMesh")
+			round.MeshType, round.Parent = Enum.MeshType.Sphere, d
+			d.Parent = boot
+		end
+		boot.WorldPivot = CFrame.identity
+		for n = 1, PRINTS do
+			People.copy(f, "Step" .. n, boot)
+		end
+		boot:Destroy()
 	end
 
 	local function on(x, z, y)
@@ -106,6 +117,8 @@ return function(f, Film)
 	local ROAR = 8.2
 	local G = hole.Position - f.c - V3(0, 1.2, 0) -- the ground at the hole
 	local BOX = V3(G.X + 3, 0, G.Z + 3.1)
+	local LIES = hole.Charge:GetPivot() -- as it lies in the round. Its wires reach far to one side, so its middle is not the sticks
+	local STICKS = LIES:PointToObjectSpace(V3(hole.Position.X, LIES.Y, hole.Position.Z))
 	local function plant(t)
 		local ground = on(BOX.X, BOX.Z)
 		if f.cast.Crate then
@@ -113,10 +126,11 @@ return function(f, Film)
 		end
 		local at0 = ground + V3(0, 1.9, 0) -- in the box
 		local at1 = V3(G.X + 1.7, G.Y + 3.1, G.Z + 0.6) -- in front of him
-		local at2 = V3(G.X, G.Y + 0.9, G.Z) -- in the rock
+		local at2 = V3(G.X, LIES.Y - f.c.Y, G.Z) -- in the rock
 		local a, b = ramp(t, 2.4, 4), ramp(t, 4.6, 6.6)
 		local at = at0:Lerp(at1, a):Lerp(at2 + V3(0, 0.9 * (1 - ramp(t, 5.8, 6.6)), 0), b)
-		f:place("Charge", at, deg(0, 90) * deg(70 * a * (1 - b), 0, 0))
+		local turned = LIES.Rotation * deg(0, 0, 60 * a * (1 - b))
+		f:place("Charge", at - turned * STICKS, turned)
 		local heard = ramp(t, ROAR + 0.5, ROAR + 1.1)
 		if f.cast[you] then
 			local p = on(G.X + 3.1, G.Z + 0.1)
@@ -145,14 +159,14 @@ return function(f, Film)
 			People.stand(f, you, on(x, LINE), V3(x + 10, 0, LINE), add(add(People.step(x / 2.7, 0.9), COLD), { RightShoulder = { 20, 0, 6 }, RightElbow = { 40 } }))
 			lantern(you, V3(1, 0, 0), t)
 		end
-		for n = 1, one and PRINTS or 0 do
+		for n = 1, PRINTS do
 			local px = X0 - 11 + 2.7 * n
 			if px < x - 0.4 then
 				local side = n % 2 == 0 and 0.42 or -0.42
 				local w = f.c + V3(px, 9, LINE + side)
 				local hit = workspace:Raycast(w, V3(0, -12, 0), f.params)
 				if hit then
-					f:place("Step" .. n, hit.Position - f.c + hit.Normal * 0.02, CFrame.fromMatrix(Vector3.zero, hit.Normal:Cross(V3(-1, 0, 0)).Unit * -1, hit.Normal) * deg(0, side * 14, 0))
+					f:place("Step" .. n, hit.Position - f.c + hit.Normal * 0.005, CFrame.fromMatrix(Vector3.zero, hit.Normal:Cross(V3(-1, 0, 0)).Unit * -1, hit.Normal) * deg(0, side * 14, 0))
 				end
 			end
 		end
@@ -268,8 +282,8 @@ return function(f, Film)
 			},
 			focus = { 30, 34, 0.1, 0.1 },
 			lights = {
-				{ at = "Lantern", color = "flame", glass = glow, full = 1.2, power = 1.7, range = 26, flicker = "flame", shadow = true },
-				{ at = V3(-236, 34, 236), look = V3(-282, 8, 210), angle = 62, color = "moon", power = 2.6, range = 90, shadow = true },
+				{ at = "Lantern", color = "flame", glass = glow, full = 1, power = 0.9, range = 24, flicker = "flame", shadow = true },
+				{ at = V3(-236, 34, 236), look = V3(-282, 8, 210), angle = 62, color = "moon", power = 0.95, range = 90, shadow = true },
 			},
 			mist = { V3(-262, 5, 210), V3(40, 6, 40), 16 },
 			act = blocked,
@@ -290,8 +304,8 @@ return function(f, Film)
 				return 8 + 6 * ramp(t, 8, 11)
 			end, 14, 0.15, 0.12 },
 			lights = {
-				{ at = "Lantern", color = "flame", glass = glow, full = 0.7, power = 1.1, range = 22, flicker = "flame", shadow = true },
-				{ at = V3(-236, 30, 170), look = V3(-262, 4, 198), angle = 50, color = "moon", power = 2.2, range = 70, shadow = true },
+				{ at = "Lantern", color = "flame", glass = glow, full = 0.7, power = 0.7, range = 20, flicker = "flame", shadow = true },
+				{ at = V3(-236, 30, 170), look = V3(-262, 4, 198), angle = 50, color = "moon", power = 0.8, range = 70, shadow = true },
 			},
 			mist = { V3(-238, 6, 204), V3(40, 6, 50), 18 },
 			act = plant,
@@ -313,9 +327,9 @@ return function(f, Film)
 				return 10 + 14 * ramp(t, 3, 7)
 			end, 16, 0.2, 0.14 },
 			lights = {
-				{ at = "Lantern", color = "flame", glass = glow, full = 1.4, power = 2.2, range = 34, flicker = "flame", shadow = true },
+				{ at = "Lantern", color = "flame", glass = glow, full = 1, power = 1.1, range = 30, flicker = "flame", shadow = true },
 				{ at = V3(-206, 22, 180), look = V3(-176, 3, 205), angle = 52, color = "moon", power = function(t) -- a cloud goes over the moon just as he comes
-					return 2.4 - 1.9 * ramp(t, COMES - 0.6, COMES + 1.2)
+					return 1 - 0.75 * ramp(t, COMES - 0.6, COMES + 1.2)
 				end, range = 70, shadow = true },
 			},
 			mist = { V3(-150, 6, 205), V3(50, 8, 40), 20 },
@@ -342,10 +356,10 @@ return function(f, Film)
 				return 9 + 50 * ramp(t, PUSH, PUSH + 0.8)
 			end, 30, 0.12, 0.14 },
 			lights = {
-				{ at = "Lantern", color = "flame", glass = glow, full = 1, power = 1.5, range = 28, flicker = "flame", shadow = true },
-				{ at = V3(-196, 26, 190), look = V3(-216, 7, 212), angle = 56, color = "moon", power = 2.4, range = 70, shadow = true },
+				{ at = "Lantern", color = "flame", glass = glow, full = 1, power = 0.9, range = 26, flicker = "flame", shadow = true },
+				{ at = V3(-196, 26, 190), look = V3(-216, 7, 212), angle = 56, color = "moon", power = 0.85, range = 70, shadow = true },
 				{ at = V3(-292, 13, 210), color = "lamp", power = function(t) -- the way out is lit from the other side
-					return 5 * ramp(t, OPEN + 0.8, OPEN + 3)
+					return 1.9 * ramp(t, OPEN + 0.8, OPEN + 3)
 				end, range = 44, shadow = false },
 			},
 			mist = { V3(-250, 5, 210), V3(60, 6, 40), 14 },

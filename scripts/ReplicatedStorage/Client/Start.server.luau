@@ -25,6 +25,7 @@ local Steamer = require(Client:WaitForChild("Steamer"))
 local Steps = require(Client:WaitForChild("Steps"))
 local Story = require(Client:WaitForChild("Story"))
 local Truck = require(Client:WaitForChild("Truck"))
+local Warn = require(Client:WaitForChild("Warn"))
 
 -- What a survivor carries is held in view, since their own body is hidden.
 local function hands()
@@ -59,6 +60,8 @@ RunService:BindToRenderStep("CryptidsCamera", Enum.RenderPriority.Camera.Value +
 	hands()
 	Night.step(dt)
 	Story.step(dt)
+	Warn.step(dt)
+	Hud.lower = Warn.shown -- the sign has the middle, the news go below it
 	Hud.step(dt)
 	Calls.step()
 	Lens.step(dt)

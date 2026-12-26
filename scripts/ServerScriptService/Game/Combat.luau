@@ -236,6 +236,7 @@ function Abilities.Bigfoot(c)
 		for _, s in Actors.survivors() do
 			if (s.root.Position - c.root.Position).Magnitude < 32 then
 				s.slowUntil = os.clock() + 3.5
+				s.char:SetAttribute("SlowedUntil", workspace:GetServerTimeNow() + 3.5) -- Client/Warn
 			end
 		end
 	end)
@@ -257,30 +258,23 @@ end
 -- He counts his bones (Brady, 24 Dec): he walks on, slower, and can't grab. Whoever moves while he counts, he sees through
 -- the walls for a while. What it looks and sounds like hangs on the attribute Counting (Client/Motion, Client/Score).
 function Abilities.ElSilbon(c)
-	local COUNTS, FIRST, SEEN = 6, 0.8, 6 -- the sack comes round first: that long they have to stop
+	local COUNTS, FIRST, SEEN = 6.4, 1.4, 6 -- the sack comes round first: that long they have to read the sign and stop (Client/Warn)
 	local now = os.clock()
 	local over = now + COUNTS
+	local clock = workspace:GetServerTimeNow()
+	c.char:SetAttribute("CountTo", clock + COUNTS)
+	c.char:SetAttribute("CountFrom", clock + FIRST)
 	c.char:SetAttribute("Counting", true)
 	c.mods.count = { add = -0.3 * Config.Cryptids.ElSilbon.Speed, untilTime = over }
 	c.attackAt = math.max(c.attackAt, over)
 	setReady(c, "AttackReadyAt", c.attackAt)
-	for _, s in Actors.survivors() do
-		if s.player then
-			Effect:FireClient(s.player, "Hint", "He is counting. Don't move")
-		end
-	end
 	task.spawn(function()
 		task.wait(FIRST)
-		local caught = {}
 		while os.clock() < over and Combat.live and c.alive and os.clock() >= c.stunnedUntil do
 			for _, s in Actors.survivors() do
 				local v = s.root.AssemblyLinearVelocity
 				if s.alive and not s.aboard and Vector3.new(v.X, 0, v.Z).Magnitude > 2 then
 					s.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + SEEN) -- Client/Senses
-					if s.player and not caught[s] then
-						Effect:FireClient(s.player, "Hint", "He heard you move")
-					end
-					caught[s] = true
 				end
 			end
 			task.wait(0.1)
@@ -288,6 +282,7 @@ function Abilities.ElSilbon(c)
 		c.mods.count = nil
 		if c.char.Parent then
 			c.char:SetAttribute("Counting", nil)
+			c.char:SetAttribute("CountFrom", nil) -- a flare in his face ends it early
 		end
 	end)
 end
