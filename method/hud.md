@@ -14,4 +14,8 @@ From Brady's design note, 26 Dec 2026 ([el-silbon-design.md](el-silbon-design.md
 
 **During a kill** every hint, sign and the dot are hidden.
 
+**A label that wraps** gets its height from `TextService:GetTextBoundsAsync`. `AutomaticSize` cut off the second line of the objective (26 Dec).
+
+**Looking at it:** Studio's screenshot tool leaves out every BillboardGui with `AlwaysOnTop`, so markers over doors and exits are missing in its pictures although players see them. Photograph the real window for those.
+
 Untested: a real phone, a gamepad.

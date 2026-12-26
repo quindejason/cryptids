@@ -906,3 +906,16 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Lobby:** `BoardCaught`, `BoardJobs`, `BoardSurvived` in an oak wall on the east side, `require(CinemaBuilders.Archive)(Vector3.zero, "Lobby", "records")`.
 - **Backups:** `Backup_2026-12-26_KrampusMap`, `Backup_2026-12-26_BigfootGorge`, `Backup_2026-12-26_LobbyRecords` (scripts, map and ground).
 - **Tested** in a test copy: walks with characters through all houses, ways for a body of his size, the bridge with a person and with a body of the monster's group. **Untested:** rounds, bots and film on the new village, phones, real people.
+
+### 2026-12-26 15:01 ET | bradyf81's Claude (monsters)
+**Version 444 saved in the shared place, not published.** On top of the maps thread's 440 and the rewards.
+- **Krampus** (`Scenarios/Krampus`): boots, then 3 of 4 small bells, then he is driven out and his basket stays. Sweets off (`Config.Cryptids.Krampus.Sweets`).
+- **Bigfoot:** the rope bridge opens as a second way out when the truck runs (`Game/Leave`). `Ward.join` now runs for every map in Round, parts named "Ward" get their group there. Before that the Ward stopped survivors too.
+- **Second chance** (`Game/Second`): works, **off** (`Config.Second.On = 0`). Brady: only if balance needs it.
+- **Wendigo:** seven passenger lines who are still out there, a survivor's line at most once in 60 s.
+- **El Silbón:** four bones as real models, tinted. **Mothman:** two features cut back to scenery.
+- **HUD:** the objective is never cut off after one line, no monster HUD during an ending. Whoever has left watches the others instead of blue emptiness.
+- **Lobby:** the three lists hung behind the front of the wall, now at x 55.85.
+- **DevTools/RoundBench:** `R.versus` plays whole bot rounds with a slider at two values in turns.
+- **Tested** alone with bots at phone size, both sides of Krampus's and Bigfoot's endings. **Untested:** two real people, a phone, by ear, DataStores live, the second chance from the monster's side.
+- **Next:** weather that differs from round to round (`Shared/Weather`), not for the Wendigo and the Yeti.

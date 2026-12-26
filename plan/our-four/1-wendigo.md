@@ -133,7 +133,7 @@ This is its whole hunt: it can hardly see you either, so it makes you come to it
 | | |
 |---|---|
 | **What it does** | It picks a voice and a line from its own wheel. The voice comes from any spot up to 100 studs away that it looks at. It stands still for 1.2 s. 13 s wait (was 16; Brady, 26 Dec 2026) |
-| **Which voices** | The lost people of this round, also those who are already safe. And survivors, but **only lines that somebody has already called tonight** |
+| **Which voices** | Changed 26 Dec (Brady: the passengers survivors are trying to rescue, "and maybe some player voicelines"): seven lines of passengers **who are still out there**, and at most one line a survivor has already called tonight. A survivor's voice once in 60 s (`Voices.Friend`) |
 | **What it can't copy** | The conductor, and "Thank you" |
 | **What it gets for it** | If a survivor comes within 30 studs of that spot in the next 20 s, it sees a ripple there. Otherwise it would never know if it worked |
 | **When** | Not in the first 45 s, so everybody has heard a real one first |

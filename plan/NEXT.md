@@ -44,21 +44,32 @@ How each monster is meant to play, with sources: [`../method/monster-styles.md`]
 
 **Decided on 26 Dec** (Brady leaves balance to us: fair and fun for both sides, not complicated): **a second chance after the first catch** (`Game/Second`, written, not tested, can be switched off). **The Wendigo is only heard, the Skinwalker only seen:** nothing to build for the Wendigo, it never takes a shape. The Skinwalker must never call out. **Weather: later.**
 
+**Brady's answers, 26 Dec, about 14:40 ET (in his words, shortened by the coordinator):** the second chance "only if it's necessary for balancing", so it is **switched off** (`Config.Second.On = 0`, F2 > Balance turns it on for the next hunt) until numbers show survivors need it. The Wendigo copies the lost passengers "and maybe some player voicelines": passengers first, a player's line rarely (`Voices.Friend`, once in 60 s). Weather may change, except where a mission needs one: **the Wendigo and the Yeti keep theirs.**
+
+## New on 26 Dec, afternoon (version 444, not published)
+- **Krampus on his new village:** boots, then 3 of 4 small bells (hands-on, `Jobs.Rope`), then he is driven out and only the basket stays. Seen from both sides. His handful of sweets is off (`Config.Cryptids.Krampus.Sweets`), he had one feature too many.
+- **Bigfoot's rope bridge** as a second way out once the truck runs (`Game/Leave`). The map part `Ward` lets people through and stops him. `Ward.join` is called for every map in Round now.
+- **Start places:** `SurvivorSpawns`, `B`, `C` with the attribute `Starts`, never the same twice in a row.
+- **El Silbón's bones:** four real models (`CinemaKit/Bone...`, built in Blender from metaballs).
+- **Rewards** are in: Evidence, levels, looks, three lists in the lobby.
+- **Mothman:** two more features cut back to scenery (`../method/monster-styles.md`).
+- **Not seen yet:** any of it with two real people or on a phone, the second chance from the monster's side, the picture after leaving over the bridge.
+
 ## Open, in this order
-0. **Missions that don't keep to rule 11 or 12 yet.** Krampus: four small bells far apart (`Bell1..4`, on his new map), then they drive him out. Mothman: power at boxes, then ways over the river, then cross before they fall. Bigfoot: the rope bridge as a second way out (`Exit1`, `Bar1`, in the maps thread). Then three start places per side, and changing spots for the second job.
+0. **Mothman's mission** is written and played with stand-ins (power at boxes, ways over the river, across before they fall). It waits for his new map (maps thread, `other-four/3-mothman.md`).
 1. **First batch: finished** (version 375). Still missing from it: two real clients at once over the finished batch. A client takes about 2.1 GB, so only with 8 GB free.
 2. **The Skinwalker's branch `double`:** review and merge after the batch. It stays out of `Config.Ready`.
 3. **Krampus is done as the proof for the others** (26 Dec, 08:25 ET, version 380): narrow lash, bigger basket, taking the chain back, light on the kill. Left: a second objective (6), real people.
 4. **El Silbón is done as far as it goes without people** (version 395): sack, body, kneeling to count, ivory HUD for every monster (`../method/hud.md`, `../method/el-silbon-design.md`). Left: two white points for eyes, amber light on the kill. His new village is in the place (version 413), a bot round and his film are checked on it.
 5. **Hands-on tasks: built** (26 Dec, 11:10 ET). Left: a real finger, a gamepad, two people at one job, and how a slip looks to a real monster.
-6. **Second objectives: built** except for Krampus, whose bells wait for `Bell1..4` on his new map. El Silbón's chimes are live with his new village (`Chime1..7`). The Yeti got no radio: dynamite and plunger are two jobs already. **Left: time rounds against a hunting monster, then choose the length.**
+6. **Second objectives: built** for all. El Silbón's chimes are live with his new village (`Chime1..7`). The Yeti got no radio: dynamite and plunger are two jobs already. **Left: time rounds against a hunting monster, then choose the length.**
 7. **Things each monster can't stand: built** (`../method/things-they-hate.md`). **The last survivor: built** (`../method/last-survivor.md`). The Yeti's weak side, hair over his eyes downhill: built. All saved in version 418. Left: real people, real sounds for the whip and the bell (stand-ins now).
 8. **Balance:** measure chases (goal 20 to 40 s, half of them escape). First bots, then people. All numbers are sliders in F2 > Balance.
 9. Hiding places on the other maps, in the same way as on Bigfoot's. (Hiding all round in a building he can't enter has its answer: the job doesn't get done and the time runs out for them. For the last one the clock stands still.)
 10. **Bigfoot's film** needs new camera places on the new map (cuts at most 180 studs apart, or the lamps are late: `../method/light-after-a-jump.md`), and a better repair scene. The others after their maps are rebuilt.
-11. El Silbón's bones as real models, own hands in first person, swimming (low priority).
+11. Own hands in first person, swimming (low priority).
 12. **Mothman,** then the **Chupacabra.** Mothman: turn the power back on at boxes around the town, the bridge comes down, cross before it falls; he never enters water; lights don't show through walls. Chupacabra: find the goats and bring them to safety. He never touches them.
-13. **Rewards** (branch `rewards`, [`REWARDS.md`](REWARDS.md)): review, bring into the shared place, hang the three lists in the lobby. After about 20 real rounds compare what both sides earn.
+13. **Rewards** ([`REWARDS.md`](REWARDS.md)): in the place. After about 20 real rounds compare what both sides earn.
 14. **Last: the finishers from the old stories** (below).
 
 ## Room for the Skinwalker in the table
