@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from alm import *
 
 PROPS = {}
-DW, DH = 4.5, 7.5                  # a door for people. His openings are 8 x 12.8
+DW, DH = 5.4, 7.5                  # a door for people (4.5 was too narrow for routes with a radius of 1.4 as soon as the house stood crooked). His openings are 8 x 12.8
 
 
 
@@ -17,15 +17,15 @@ DW, DH = 4.5, 7.5                  # a door for people. His openings are 8 x 12.
 FLOOR = dict(Cabin=1.0, CabinB=1.0, Painted=.9, Farm=.9, Bakery=.8, Workshop=.5, Inn=.7, HayBarn=.1, Church=.6)
 FRONT = [("CornerBench", 9.1, -10.1, 0, 180), ("StubeTable", 4.3, -6.0, 0, 0), ("HeartChair", .1, -5.8, 0, 90), ("Stove", 6.9, -.6, 0, 0), ("PaintChest", -7.8, -7.5, 0, 90), ("CuckooClock", -2.7, 1.28, 5.4, 0)]
 ROOMS = {
-    "Cabin": FRONT + [("PaintWardrobe", -7.4, 4.7, 0, 90), ("KitchenRange", 7.7, 7.2, 0, -90), ("Dresser", -3.0, 2.95, 0, 180), ("TableSmall", 1.4, 8.3, 0, 0)],
-    "CabinB": [(n, -x, y, z, 90 if n == "CornerBench" else -a) for n, x, y, z, a in FRONT] + [("PaintWardrobe", 7.4, 4.7, 0, -90), ("FarmBed", -4.75, 7.4, 0, 90), ("=hide:Bed", -4.75, 7.4, .02, 0, (7, 3.8, 1.6)), ("Stool", 1.4, 8.8, 0, 10), ("BirchRod", 8.6, 8.9, 0, -90)],
+    "Cabin": FRONT + [("PaintWardrobe", -7.4, 4.7, 0, 90), ("KitchenRange", 7.7, 7.2, 0, -90), ("Dresser", -3.7, 2.95, 0, 180), ("TableSmall", 1.4, 8.3, 0, 0)],
+    "CabinB": [(n, -x, y, z, 90 if n == "CornerBench" else -a) for n, x, y, z, a in FRONT] + [("PaintWardrobe", 7.4, 4.7, 0, -90), ("FarmBed", -4.75, 7.4, 0, 90), ("=hide:Bed", -4.75, 7.4, .02, 0, (7, 3.8, 1.6)), ("Stool", -.2, 9.6, 0, 10), ("BirchRod", 8.6, 8.9, 0, -90)],
     "Painted": [("CornerBench", -11.5, 1.8, 0, 0), ("StubeTable", -6.7, -2.2, 0, 0), ("HeartChair", -6.5, -6.2, 0, 176), ("TileStove", 8.0, -.75, 0, 0), ("PaintWardrobe", 9.1, -11.25, 0, 180), ("PaintChest", 3.9, -11.7, 0, 180),
                 ("MaskStand3|empty", -9.4, -11.0, 0, 150), ("CuckooClock", -11.5, -9.6, 5.2, 90),
                 ("KitchenRange", 8.8, 4.1, 0, 180), ("FarmBed", -8.8, 8.6, 0, 0), ("Cradle", -4.3, 10.6, 0, 6), ("Dresser", 8.8, 12.05, 0, 0), ("Stool", 10.6, 7.8, 0, 30)],
     "Farm": [("CornerBench", -13.0, -15.0, 0, 90), ("StubeTable", -8.1, -10.9, 0, 0), ("HeartChair", -4.0, -10.7, 0, -84), ("PaintChest", -11.7, -5.3, 0, 90), ("KitchenRange", -9.7, -.95, 0, 0), ("TileStove", -.6, -2.05, 0, 0),
-             ("PaintWardrobe", 11.3, -2.45, 0, -90), ("FarmBed", 8.6, -12.3, 0, -90), ("CuckooClock", 3.0, .45, 5.6, 0),
-             ("Hay", -7.6, 12.5, -.78, 0), ("=hide:Hay", -7.6, 12.3, -.6, 0, (5, 3.6, 3.4)), ("Trough", -8.6, 2.9, -.78, 180), ("Sacks", 1.8, 2.9, -.78, 180), ("Crate", -1.6, 2.7, -.78, 8)],
-    "Bakery": [("InnCounter", 1.0, -3.9, 0, 0), ("BreadShelf", -7.8, -.5, 0, 0), ("Oven", -8.2, 8.2, 0, 0), ("KneadTrough", -.9, 7.4, 0, 90), ("PaintWardrobe", -1.2, 2.95, 0, 180), ("Sacks", 11.0, 10.6, 0, -90), ("Crate", 10.8, 2.7, 0, 6), ("=lamp|lantern", 1, -7, 10.6, 0), ("=lamp|lantern", -1.4, 5.2, 10.6, 0)],
+             ("PaintWardrobe", 11.3, -2.45, 0, -90), ("FarmBed", 8.6, -12.3, 0, -90), ("CuckooClock", 1.6, .45, 5.6, 0),
+             ("Hay", -7.6, 12.5, -.78, 0), ("=hide:Hay", -7.6, 12.3, -.6, 0, (5, 3.6, 3.4)), ("Trough", -8.6, 2.9, -.78, 180), ("Sacks", .8, 2.9, -.78, 180), ("Crate", -2.6, 2.7, -.78, 8)],
+    "Bakery": [("InnCounter", 1.0, -3.9, 0, 0), ("BreadShelf", -7.8, -.5, 0, 0), ("Oven", -8.2, 8.2, 0, 0), ("KneadTrough", -.9, 7.4, 0, 90), ("PaintWardrobe", -1.2, 2.95, 0, 180), ("Sacks", 11.2, 7.0, 0, -90), ("Crate", 10.8, 2.7, 0, 6), ("=lamp|lantern", 1, -7, 10.6, 0), ("=lamp|lantern", -1.4, 5.2, 10.6, 0)],
     "Workshop": [(n, x, y, 0, a) for n, x, y, a in (("MaskStand", 1.4, -8.0, 4), ("MaskStand2|empty", 4.4, -8.5, -6), ("MaskStand3|empty", 7.4, -8.0, 0), ("MaskStand", 10.4, -8.5, 8), ("MaskStand2|empty", 13.3, -8.0, -4))]
                 + [("CarverBench", -3.2, 9.6, 0, 0), ("WorkBench", 1.2, .6, 0, 0), ("MaskWall", 15.05, -4.2, 3.2, -90), ("PaintWardrobe", -13.35, -6.6, 0, 90), ("PaintChest|hide", 13.7, 8.7, 0, -90), ("Stove", -11.4, 3.4, 0, 0), ("Stool", -2.6, 6.6, 0, 0),
                    ("BirchRod", 4.6, 10.6, 0, 0), ("=lamp|lantern", -7.7, -3.4, 13.4, 0), ("=lamp|lantern", 6.4, -3.4, 13.4, 0)],
@@ -124,7 +124,7 @@ def Painted():
     h = Alm("Painted", 303, Lime((226, 220, 206), (164, 150, 130), (86, 60, 46), (208, 196, 172), (168, 150, 126)), Timber((96, 70, 54), shut=(58, 88, 74)))
     W, D, E, F, p, H = 24, 27, 19.6, .9, 23, 11.0
     x, y = W / 2, D / 2
-    fr = [hole(4.6, DW, F, F + DH, "door", leaf=None, tag="Sign", lamp=11.0), hole(14.2, 3.6, F + 3.0, F + 7.0, "window", lit=True, noshut=True)]
+    fr = [hole(4.6, DW, F, F + DH, "door", leaf=None, tag="Sign", lamp=11.6), hole(14.2, 3.6, F + 3.0, F + 7.0, "window", lit=True, noshut=True)]
     up = [(4.0, 3.2), (10.4, 3.2), (16.8, 3.2)]
     P = h.wallframe((-x, -y), (x, -y))[5]
     ground(h, W, D, F, E, fr + [hole(a, w, H + 2.6, H + 6.4, "window", lit=i != 1, shut=172) for i, (a, w) in enumerate(up)],
@@ -138,8 +138,8 @@ def Painted():
     Q = h.wallframe((-x, y), (-x, -y))[5]
     h.painted(Q, .5, 6.0, 9.0, F + 3.4, F + 6.8); h.painted(Q, .5, 17.6, 20.8, F + 3.0, F + 6.9, 1)
     q = P(4.6 + DW / 2, 0, F + DH + 1.0)
-    h.plate(P, [(4.0, F + DH + .7), (9.7, F + DH + .7), (9.9, F + DH + 1.2), (3.8, F + DH + 1.2)], OCHRE, .64)
-    h.plate(P, [(6.85 + 1.5 * math.cos(a), F + DH + 1.25 + 1.25 * math.sin(a)) for a in np.linspace(0, math.pi, 9)], REDP, .64)
+    h.plate(P, [(4.0, F + DH + .7), (5.2 + DW, F + DH + .7), (5.4 + DW, F + DH + 1.2), (3.8, F + DH + 1.2)], OCHRE, .64)
+    h.plate(P, [(4.6 + DW / 2 + 1.5 * math.cos(a), F + DH + 1.25 + 1.25 * math.sin(a)) for a in np.linspace(0, math.pi, 9)], REDP, .64)
     h.clay((x, 2.2), (-x, 2.2), F, H - .3, [hole(9.6, DW, F, F + DH, "gap")], ends=(2, 2), thick=.8, foot=0, bare=0, dado=None)
     h.floorboards(-x + .5, x - .5, -y + .5, y - .5, F)
     h.floorboards(-x + .5, x - .5, -y + .5, y - .5, H, strip=h.t.inn)
@@ -158,7 +158,7 @@ def Farm():
     W, D, E, F, p, H, B = 27, 31, 17.4, .9, 22, 10.6, 1.0                      # B = where the barn begins
     x, y = W / 2, D / 2
     g = h.gable(W, E, p)
-    h.clay((-x, -y), (x, -y), F, H, [hole(3.4, 3.4, F + 3.0, F + 6.9, "window", lit=True), hole(10.6, DW, F, F + DH, "door", leaf=None, tag="Sign", lamp=16.6), hole(19.6, 3.4, F + 3.0, F + 6.9, "window", lit=True)], dado=1.4, bare=0, foot=2.1)
+    h.clay((-x, -y), (x, -y), F, H, [hole(3.4, 3.4, F + 3.0, F + 6.9, "window", lit=True), hole(10.6, DW, F, F + DH, "door", leaf=None, tag="Sign", lamp=17.2), hole(19.6, 3.4, F + 3.0, F + 6.9, "window", lit=True)], dado=1.4, bare=0, foot=2.1)
     h.clay((x, -y), (x, B), F, H, [hole(6.4, 4.0, F + 2.6, F + 6.7, "vault")], dado=1.4, bare=0, foot=2.1, ends=(1, 0))
     h.clay((-x, B), (-x, -y), F, H, [hole(5.6, 3.2, F + 3.0, F + 6.9, "window", lit=True)], dado=1.4, bare=0, foot=2.1, ends=(0, 1))
     for sx in (-1, 1):
@@ -201,9 +201,9 @@ def Bakery():
     h = Alm("Bakery", 305, Lime((224, 206, 172), (150, 108, 82), (84, 58, 44), (206, 190, 160), (160, 128, 98)), Timber((112, 80, 60), shut=(156, 112, 54)))
     W, D, E, F, p = 26, 25, 12.0, .8, 24
     x, y = W / 2, D / 2
-    ground(h, W, D, F, E, [hole(3.4, DW, F, F + DH, "door", leaf=88, lamp=9.6), hole(12.2, 7.6, F + 2.8, F + 7.4, "vault", shut=170)],
+    ground(h, W, D, F, E, [hole(2.5, DW, F, F + DH, "door", leaf=88, lamp=9.6), hole(12.2, 7.6, F + 2.8, F + 7.4, "vault", shut=170)],
            [hole(4.6, 3.4, F + 3.0, F + 6.8, "window", lit=True), hole(16.4, 4.0, F + 2.7, F + 6.8, "vault")],
-           [hole(4.0, DW, F, F + DH, "door", leaf=80), hole(10.6, 3.2, F + 3.2, F + 6.8, "window")],
+           [hole(3.0, DW, F, F + DH, "door", leaf=80), hole(10.6, 3.2, F + 3.2, F + 6.8, "window")],
            [hole(16.6, 3.2, F + 3.2, F + 6.8, "window", lit=True)])
     g = h.gable(W, E, p)
     for a, b in (((-x, -y), (x, -y)), ((x, y), (-x, y))):
@@ -213,8 +213,8 @@ def Bakery():
     h.slab(-x + .5, x - .5, .4, y - .5, F, deep=1.6, strip=GRAN)
     h.floorboards(-x + .5, x - .5, -y + .5, y - .5, E + .1, strip=h.t.inn)
     h.alp(-x, x, -y, y, E, p, over=3.4, ends=(5.0, 2.8), off=[(1, 3.6, 5.2, 8.6)], seed=5)
-    h.steps_(-x + 3.4 + DW / 2, -y - .5, F, DW + 2)
-    h.steps_(x - 4.0 - DW / 2, y + .5, F, DW + 1.2, yaw=180)
+    h.steps_(-x + 2.5 + DW / 2, -y - .5, F, DW + 2)
+    h.steps_(x - 3.0 - DW / 2, y + .5, F, DW + 1.2, yaw=180)
     h.chimney_(-8.2, 10.4, F, E + 9.6, wide=3.4)
     return h.shapes()
 
@@ -227,7 +227,7 @@ def Workshop():
     x, y = W / 2, D / 2
     g = h.gable(W, E, p)
     fr = [hole(3.6, 8.4, F, F + 12.9, "mouth", open=(166, 158)), hole(16.4, 10.4, F + 3.0, F + 8.2, "window", lit=True, panes=(6, 3), shut=172, noshut=True)]
-    ba = [hole(3.6, DW, F, F + DH, "door", leaf=84, lamp=9.8), hole(17, 3.4, F + 3.2, F + 7.0, "window")]
+    ba = [hole(3.6, DW, F, F + DH, "door", leaf=84, lamp=10.4), hole(17, 3.4, F + 3.2, F + 7.0, "window")]
     ri = [hole(13.4, 4.2, F + 2.7, F + 6.9, "vault")]
     le = [hole(9.4, 3.4, F + 3.2, F + 7.0, "window", lit=True)]
     for a, b, hs in (((-x, -y), (x, -y), fr[:1]), ((x, -y), (x, y), []), ((x, y), (-x, y), ba[:1]), ((-x, y), (-x, -y), [])):
@@ -253,7 +253,7 @@ def Inn():
     W, D, E, F, p, H = 39, 29, 24.2, .7, 21, 15.2
     x, y = W / 2, D / 2
     q = -x + 10.8                                                              # the wall between passage and hall
-    ground(h, W, D, 0, H, [hole(1.6, 8.4, 0, 12.9, "mouth", open=(None, None)), hole(14.6, 3.6, F + 3.0, F + 7.2, "window", lit=True), hole(20.4, 5.0, F, F + 8.2, "door", leaf=92, lamp=27.0), hole(30.4, 3.6, F + 3.0, F + 7.2, "window", lit=True)],
+    ground(h, W, D, 0, H, [hole(1.6, 8.4, 0, 12.9, "mouth", open=(None, None)), hole(14.6, 3.6, F + 3.0, F + 7.2, "window", lit=True), hole(20.4, DW, F, F + 8.2, "door", leaf=92, lamp=27.0), hole(30.4, 3.6, F + 3.0, F + 7.2, "window", lit=True)],
            [hole(5.0, 3.6, F + 3.0, F + 7.0, "window", lit=True), hole(12.6, 4.2, F + 2.6, F + 6.9, "vault"), hole(18.6, 3.4, F + 3.2, F + 7.0, "window")],
            [hole(4.4, DW, F, F + DH, "door", leaf=84), hole(13.6, 3.4, F + 3.2, F + 7.0, "window", lit=True), hole(W - 1.6 - 8.4, 8.4, 0, 12.9, "mouth", open=(None, None))],
            [hole(12.0, 3.2, F + 4.4, F + 7.6, "window")])

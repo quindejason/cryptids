@@ -251,7 +251,7 @@ local function height(x, z)
 end
 local GROUND = { -- name, surface, tint, terrain slot (32 to 39 belong to the snow maps; a place has slots up to 63)
 	{ "Snow", "Snow", rgb(204, 212, 226), 32 }, { "Trod", "SnowTrod", rgb(158, 164, 178), 33 }, { "Ice", "Ice", rgb(150, 172, 192), 34 }, { "Rock", "Rock", rgb(92, 96, 104), 35 },
-	{ "Cobble", "Stone", rgb(98, 100, 108), 36 }, { "Dirt", "Earth", rgb(88, 82, 78), 37 }, { "Frost", "Litter", rgb(128, 126, 118), 38 },
+	{ "Cobble", "Stone", rgb(98, 100, 108), 36 }, { "Dirt", "Earth", rgb(70, 68, 70), 37 }, { "Frost", "Litter", rgb(128, 126, 118), 38 },
 }
 
 return function(centre, id)
@@ -277,7 +277,7 @@ return function(centre, id)
 		if lane < -0.4 then -- stones look out where most people walk
 			return math.noise(x / 13, z / 13, 6) > 0.12 and G.Cobble or G.Trod
 		elseif lane < 1.4 or math.min(way(x, z, PAVED + 1), stub(x, z)) + ragged * 0.5 < 0.2 then
-			return math.noise(x / 10, z / 10, 6) > 0.5 and G.Dirt or G.Trod
+			return G.Trod
 		end
 		local house = anyHouse(x, z, true)
 		if house < 1 then
@@ -288,8 +288,6 @@ return function(centre, id)
 		local steep = math.abs(height(x, z + 2) - height(x, z - 2)) + math.abs(height(x + 2, z) - height(x - 2, z))
 		if steep > 5.4 then
 			return G.Rock
-		elseif steep > 3.6 and math.noise(x / 9, z / 9, 16) > 0.24 then
-			return G.Frost -- the snow has slid off the bank
 		end
 		return G.Snow
 	end, function(x, z)
@@ -685,12 +683,12 @@ return function(centre, id)
 		across(-46, 124, 5, 0, 136, 3)
 	end)
 	b:group("Ways", function()
-		sign(-54, -49, -60, -80, "KIRCHE\nChurch")
-		sign(66, -98, 100, -106, "BERGWERK\nMine")
-		sign(126, -49, 160, -56, "MÜHLE\nMill")
-		sign(-104, -49, -140, -62, "ALM\nPasture")
-		sign(48, 73, 66, 90, "GASTHOF\nInn")
-		sign(-116, 164, -150, 158, "AUTOBUS\nBus")
+		sign(-54, -49, -60, -80, "KIRCHE  Church")
+		sign(66, -98, 100, -106, "BERGWERK  Mine")
+		sign(126, -49, 160, -56, "MÜHLE  Mill")
+		sign(-104, -49, -140, -62, "ALM  Pasture")
+		sign(48, 73, 66, 90, "GASTHOF  Inn")
+		sign(-116, 164, -150, 158, "AUTOBUS  Bus")
 	end)
 
 	---------------------------------------------------------------- the sledge run
@@ -908,7 +906,7 @@ return function(centre, id)
 			f:lamp(cf * CF(0, 9.6, z), 17, 0.9, { shadows = false, size = 0.8 })
 		end
 		local beam = b:bit(V3(1.1, 1.1, 0.1), m.beam[2][1] * CF(0, 0, -0.1), rgb(255, 226, 170), M.Neon, { CastShadow = false, Name = "Headlight" })
-		K.put("SpotLight", { Face = Enum.NormalId.Front, Color = rgb(255, 214, 150), Range = 56, Brightness = 2.4, Angle = 62, Shadows = true }, beam)
+		K.put("SpotLight", { Face = Enum.NormalId.Front, Color = rgb(255, 214, 150), Range = 56, Brightness = 1.2, Angle = 62, Shadows = true }, beam)
 		local seat = f:hide("Bus", cf * CF(0, 2.85, 13.4), V3(6.4, 3, 1.8), 6)
 		seat:SetAttribute("Out", cf * CF(0, 2.85, 8))
 		-- the space for the cases, under the floor on the side away from the road
