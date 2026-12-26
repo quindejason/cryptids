@@ -282,15 +282,15 @@ return function(centre, id)
 			m:SetAttribute("Monster", h[7])
 			m:SetAttribute("At", cf)
 			marks = f:raise(h[1], cf, name == "MinerHouse1" and { lit = false } or {})
-			for _, s in marks.supper or {} do -- the meal is still on the table: one set every six feet
-				local n = math.max(1, math.floor(s[2].X / 6))
+			for _, s in marks.supper or {} do -- the meal is still on the long tables: one set every six feet. The kitchen tables have their own things
+				local n = s[2].X < 9 and 0 or math.floor(s[2].X / 6)
 				for i = 1, n do
-					f:lay("Supper", s[1] * CF((i - (n + 1) / 2) * 6, 0, 0) * deg(0, i % 2 * 180), 1, { soft = true })
+					f:lay("Supper", s[1] * CF((i - (n + 1) / 2) * 6.9, 0, 0) * deg(0, i % 2 * 180), 1, { soft = true })
 				end
 			end
 		end)
 		for _, s in marks.mirror or {} do
-			mirror(s[1], name)
+			mirror(s[1] * CF(0, 0, -0.42), name) -- clear of the boards behind it
 		end
 		for _, n in f.notes[h[1]] or {} do
 			local kind = n[1]:match("^open:(%a+)$")

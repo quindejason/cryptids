@@ -253,7 +253,7 @@ def TicketGate():
                 panel(s, [m0, m1, (m0 + m1) / 2 + V(0, 0, -1.1)], .05, CCLOTH if q % 2 else RCLOTH)
         h.note("roof", (bx, 0, E + 1.4), (W + 1, D + 1, .4))
         s.tube([top, top + V(0, 0, 1.0), top + V(0, 0, 1.5), top + V(0, 0, 2.6)], [.12, .12, .3, .03], GOLD, 7)
-        h.mark("lamp", (bx, -D / 2 - .5, 8.2), 0, tag="hang")
+        h.mark("lamp", (bx, 0, E - .9), 0, tag="hang")          # inside the booth, its cord goes up into the roof
     n = 16                                                                             # the arch
     q = [V(-13.2 + 26.4 * i / n, 0, 15.4 + 4.2 * sin(pi * i / n)) for i in range(n + 1)]
     for i in range(n):
@@ -381,7 +381,9 @@ def Crank():
     s.tube([(-2.6, .2, 1.5), (-3.6, .4, .5), (-4.6, .3, .08), (-6.4, .8, .07)], .10, BLACK, 6)
     h.solid((-.2, 0, 1.6), (5.6, 2.6, 3.2))
     h.mark("needle", (-1.4, -.74, 3.8), 0, (.7, .1, .7)); h.mark("grip", (3.0, 0, 2.6), 90)
-    h.mark("lamp", (-1.4, 0, 4.7), 0, tag="hang")
+    h.beam((-2.7, 1.3, .5), (-2.7, 1.3, 7.7), .3, h.w.frame)                        # a post with an arm for its lamp, over the gauge
+    h.beam((-2.85, 1.45, 7.35), (-1.2, -.8, 7.35), .24, h.w.frame); h.beam((-2.7, 1.3, 6.1), (-2.0, .35, 7.3), .2, h.w.frame)
+    h.mark("lamp", (-1.4, -.55, 5.7), 0, tag="hang")
     return h.shapes()
 
 

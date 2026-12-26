@@ -151,7 +151,7 @@ def SupperShed():
         h.beam((-W / 2, y, E - .2), (W / 2, y, E - .2), (.5, .7))
     h.roof(-W / 2, W / 2, -D / 2, D / 2, E + .34, p, "tin", 2.0, 1.6, holes=[(4, 9.5, 5, 11, 1)], miss=.02)
     for x, y in ((-14, -7), (4.5, -7), (-14, 7), (4.5, 7)):
-        h.put("MessTable", (x, y, 0), 0); h.mark("supper", (x, y, 3.3), 0, (12, 2.6, 1)); h.mark("candle", (x + h.r.uniform(-3, 3), y, 3.35))
+        h.put("MessTable", (x, y, 0), 0); h.mark("supper", (x, y, 3.3), 0, (12, 2.6, 1)); h.mark("candle", (x + h.r.uniform(-3, 3), y - .75, 3.35))
     h.put("KitchenTable", (W / 2 - 4, 0, 0), 90); h.put("Closet", (W / 2 - 3.4, 9.6, 0), -90); h.put("Chest", (W / 2 - 3.4, -9.6, 0), -90)
     for y in (-D / 2 + 1, D / 2 - 1):
         for a, b in zip(np.linspace(-W / 2 + 1, W / 2 - 1, 5)[:-1], np.linspace(-W / 2 + 1, W / 2 - 1, 5)[1:]):
@@ -358,7 +358,7 @@ def miner(name, seed, torn):
     h.put("Stove", (5.6, 5.2, F), 0, "" if torn else "lit")
     h.put("Closet", (W / 2 - 2.3, -D / 2 + 3.0, F) if not torn else (-W / 2 + 2.3, -D / 2 + 3.0, F), -90 if not torn else 90)
     h.put("Bunk", (-W / 2 + 3.4, -.6, F), 0) if not torn else h.put("BunkBroken", (-W / 2 + 4, 0, F), 80)
-    h.put("Chest", (-W / 2 + 6.6, -D / 2 + 2.0, F), 180) if not torn else h.put("Chest", (1.4, D / 2 - 2.0, F), 0)
+    h.put("Chest", (-W / 2 + 5.6, -D / 2 + 2.0, F), 180) if not torn else h.put("Chest", (1.4, D / 2 - 2.0, F), 0)
     h.put("KitchenTable", (4.4, -2.8, F), 0); h.mark("supper", (4.4, -2.8, F + 3.3), 0, (7, 2.8, 1)); h.mark("candle", (3, -2.8, F + 3.3))
     mirror(h, (-3.95, 6.4 - 9.6 - 2, F + 4.7) if not torn else (-3.4, D / 2 - .75, F + 4.7), -90 if not torn else 0)
     h.mark("lamp", (5, -1, E - .4), 0, tag="hang" if not torn else "hang flicker")
@@ -435,7 +435,7 @@ def Mill():
                 e = min(L, q + r.uniform(1.2, 2.4))
                 h.s.box((e - q - .06, 1.1 + r.uniform(-.1, .2), .9), a + d * (q + e) / 2 + V(0, 0, -1.6 + .92 * row), STONES, Z(ang + r.normal(0, 1)), cut=.12)
                 q = e
-    h.wall((-W / 2, -D / 2), (W / 2, -D / 2), F, E, [win(3, F + 3, 3.4, 3.4, lit=True), door(12, F, lamp=True), hole(7.2, 4.2, U + .1, U + 7, "gap", tag="hatch")], **k)
+    h.wall((-W / 2, -D / 2), (W / 2, -D / 2), F, E, [win(3, F + 3, 3.4, 3.4, lit=True), door(12, F, lamp=True, leaf=140), hole(7.2, 4.2, U + .1, U + 7, "gap", tag="hatch")], **k)
     h.wall((W / 2, -D / 2), (W / 2, D / 2), F, E, [win(3, F + 3, 3.4, 3.4), win(11, U + 3, 3.4, 3.4)], top=t, **k)
     h.wall((W / 2, D / 2), (-W / 2, D / 2), F, E, [vault(4, F + 2.6, 4.4, 4.8), win(13, U + 3, 3.4, 3.4, broken=True)], **k)
     h.wall((-W / 2, D / 2), (-W / 2, -D / 2), F, E, [win(7, U + 3, 3.4, 3.4, lit=True)], top=t, **k)
@@ -468,7 +468,7 @@ def Mill():
     h.s.tube([(x - 2.6, 0, 3.4), (-W / 2 + 1, 0, 3.4)], .55, IRON, 10); h.post(x - 2.7, 0, -4, 3.0, 1.0)
     h.solid((x, 0, 3.4), (3.6, 10.4, 14))
     h.steps((-W / 2 + 14.25, -D / 2 - .5, 0), 0, 6, F, 0)
-    h.put("Sacks", (7.6, -5.4, F), 90); h.put("Closet", (W / 2 - 2.4, 3.4, F), -90); h.put("Chest", (W / 2 - 2.2, 3, U), -90); h.put("Sacks", (1.8, -7.0, U), 0); h.put("Closet", (-W / 2 + 2.4, -5.6, U), 90)
+    h.put("Sacks", (7.6, -5.4, F), 90); h.put("Closet", (W / 2 - 2.4, 4.4, F), -90, "low"); h.put("Chest", (W / 2 - 2.2, 3, U), -90); h.put("Sacks", (1.8, -7.0, U), 0); h.put("Closet", (-W / 2 + 2.4, -5.6, U), 90)
     mirror(h, (W / 2 - .75, -4.6 + 13 - 10, U + 4.8), -90)
     h.mark("lamp", (3, -2, U - 1.4), 0, tag="hang"); h.mark("lamp", (0, 0, E - .2), 0, tag="hang")
     h.mark("sign", (-W / 2 + 14.2, -D / 2 - .5, 18.2 - .4), 0, (9, 1, 1.2), tag="GRIST MILL")
