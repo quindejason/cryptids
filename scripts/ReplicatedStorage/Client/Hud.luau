@@ -495,7 +495,7 @@ function Hud.step(dt)
 		setTool("Flashlight", true, "Light", { ready = true, on = face:GetAttribute("LightOn") == true })
 		setTool("Stun", false, "", { ready = true })
 		setTool("Attack", false, "", { ready = true })
-		setTool("Ability", true, "Turn back " .. kept, { ready = true, icon = "Krampus" })
+		setTool("Ability", true, "Turn back " .. kept, { ready = true, icon = "Attack" })
 		setTool("Next", false, "", { ready = true })
 	else
 	setTool("Drop", calm and char:GetAttribute("Carrying") ~= nil, "Drop", { ready = true })

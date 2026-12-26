@@ -74,3 +74,6 @@ The mirrors, their stands and the generators are out of the mission (Brady: too 
 - **Exits:** the three roads use `Game/Leave` now. Bots fall for a borrowed face (`Game/Bots`).
 - **Seen working:** a bot threw the salt at a monster in disguise, the disguise broke at once and the monster read "Salt! It burns". The button, its icon and the hint show.
 - **`TestPeace` freezes the monster:** no ability works then. It isn't an error.
+- **A whole round after the merge (14:55 ET, three bots and one person, the monster stood still):** six doors in 123 s, three nests by 173 s, out by the roads, the 75 seconds ran and the survivors won. No errors.
+- **Second chance:** caught, the copy stood up and walked off, the victim came to somewhere else with the whole body to be seen. One catch, with a bot.
+- **Not tested:** two real clients, touch and gamepad, the film in motion, a monster that hunts through a whole round.
