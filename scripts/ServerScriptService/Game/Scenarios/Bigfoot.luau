@@ -274,7 +274,7 @@ return function(kit)
 		leaves = leaves or os.clock() + WAITS
 	end
 	for _, spot in { spots.Tail, spots.Left, spots.Right } do
-		table.insert(boards, kit:task(spot, { action = "Get in", object = "Crew truck", hold = 0.5, range = 10, done = getIn }))
+		table.insert(boards, kit:task(spot, { action = "Get in", object = "Crew truck", hold = 0.5, range = 10, urgent = true, done = getIn }))
 	end
 	while true do
 		task.wait(0.1)

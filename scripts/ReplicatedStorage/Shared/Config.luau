@@ -135,7 +135,7 @@ Config.Cryptids = {
 		Case = "The slides shut every road out. Blast one open.",
 		Win = "They blew the tunnel and didn't look back.",
 		Lose = "The road out is still shut.",
-		Film = 0, -- no film yet: only the title is shown
+		Film = 60, -- Cinema/Films/Yeti
 	},
 }
 

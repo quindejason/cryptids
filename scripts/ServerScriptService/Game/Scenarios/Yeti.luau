@@ -306,7 +306,7 @@ return function(kit)
 		w.open = true
 		tell()
 		-- players only have to walk in. This one is for the bots
-		local t = kit:task(w.exit, { action = "Get out", object = w.title, range = 6, done = function(a)
+		local t = kit:task(w.exit, { action = "Get out", object = w.title, range = 6, urgent = true, done = function(a)
 			getOut(w, a)
 		end })
 		t.prompt.Enabled = false
@@ -420,7 +420,7 @@ return function(kit)
 			break
 		end
 		for _, t in kit.tasks do -- bots go for the way out now, people do as they like
-			t.o.extra = t.o.action ~= "Get out"
+			t.o.extra = not t.o.urgent
 		end
 		for _, w in ways do
 			if not w.open then

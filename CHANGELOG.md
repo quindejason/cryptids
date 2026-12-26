@@ -512,3 +512,11 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Tested:** Bigfoot's ending and the Wendigo's third take in recordings, all new sounds load. **Untested:** by ear.
 - **For whoever works in Studio:** when its window is minimized it draws nothing, and every capture is plain grey. And an `execute_luau` that is still running when a film starts resets the camera.
 - **Backups:** `ServerStorage.Backup_2026-12-25_PlainLines`, `_Places`, `_BigfootFilm9`.
+
+### 2026-12-25 22:45 ET | bradyf81's Claude
+**The Yeti has a first opening film, bots know the way out, and films can be saved as videos for ads.** Scripts are in the Studio place and the repo. Nothing was published.
+- **`Cinema/Films/Yeti`:** four takes, 60 seconds. The blocked tunnel, dynamite into the wall and a roar far away, footprints that he walks along, the handle, the blast and the run into the tunnel. It plays without script errors, the picture is not reviewed yet.
+- **`Game/Bots`:** a task with `urgent = true` is the way out. Bots run for the nearest one, also when they flee, unless he stands between. Set in the Yeti's and Bigfoot's scenarios.
+- **Tested:** six bots against a hunting bot Yeti, 11 charges in 159 seconds, two tunnels open at 222, two got out, survivors won. Bots do not prove that it is fair for people.
+- **`method/film-videos.md`, `art/source/tools/film_video.py`, `film_dark.py`:** how a film becomes a widescreen and a vertical video. Used for El Silbón and the Wendigo, Brady wants to advertise with them.
+- **Backup:** `ServerStorage.Backup_2026-12-25_YetiFilm1`.

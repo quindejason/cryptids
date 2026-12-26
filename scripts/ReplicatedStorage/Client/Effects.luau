@@ -539,7 +539,7 @@ function On.BridgeFalls()
 	end
 end
 
-local Effects = {}
+local Effects = { blast = On.Blast } -- the Yeti's film uses the same one
 function Effects.start()
 	ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Effect").OnClientEvent:Connect(function(name, ...)
 		if On[name] then

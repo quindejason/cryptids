@@ -157,6 +157,15 @@ function Bots.survivor(actor, kit)
 					best, score = p, s
 				end
 			end
+			for _, t in kit:options(actor) do -- the way out, unless it stands in between
+				local way = flat(t.part.Position - here)
+				if t.o.urgent and (way.Magnitude < 20 or way.Unit:Dot(away) > -0.35) and os.clock() > (blocked[t.part] or 0) then
+					local s = 400 - way.Magnitude
+					if s > score then
+						best, score = t.part, s
+					end
+				end
+			end
 			local untilTime = os.clock() + 4
 			local arrived = walk(actor, best.Position, 6, function()
 				actor.sprintHeld = true
@@ -187,7 +196,14 @@ function Bots.survivor(actor, kit)
 				return distance(a.part.Position, actor.root.Position) < distance(b.part.Position, actor.root.Position)
 			end)
 			local t = options[math.random(math.min(2, #options))]
+			for _, o in options do -- when there is a way out they run for the nearest one
+				if o.o.urgent then
+					t = o
+					break
+				end
+			end
 			local arrived = walk(actor, t.part.Position, 6, function()
+				actor.sprintHeld = t.o.urgent == true
 				return t.allowed(actor) and not danger()
 			end)
 			if not arrived or not t.allowed(actor) then
