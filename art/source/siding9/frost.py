@@ -12,6 +12,7 @@ sys.path[:0] = [HERE]
 from cars import *
 from cars import _keep
 from carpentry import Wood
+from soft import loft
 
 
 def load(name, *path):
@@ -31,7 +32,7 @@ MW, MH = 8.4, 12.9
 LOGW = dye("Bark", (150, 132, 118), .16)                                # peeled logs, grey from two winters
 CHINK = dye("Mud", (150, 140, 124), .12)                                # moss and clay between them
 TAR = dye("Cloth", (58, 58, 62), .08)                                   # tar paper
-SAWDUST = dye("Chips", (206, 178, 138), .10)
+SAWDUST = dye("Chips", (176, 164, 150), .10)
 GLASSY = dye("Ice", (176, 204, 222), .06)
 
 
@@ -234,12 +235,30 @@ class Frost(Car):
             top = lambda u, v: (high + .4) * (max(0, 1 - (abs(u) / (long / 2)) ** 2.2 - abs(v / deep) ** 2.6 * .9) ** 1.25 * 1.12 - .07) - (.5 if (2 * u / long) ** 2 + (v / deep) ** 2 > 1.18 else 0)
             self.quilt(f, (-long / 2, long / 2), (-deep, 0), top, edge=(0, 0, 0, 0), step=1.15, rough=.2, seed=i + 3)
 
+    def heap(self, x, y, z, w, d, tall, strip=None, seed=0, rows=8, n=22, yaw=0, dent=0.0, flat=0.0):
+        """Something poured or blown together: w x d, `tall` high, a ragged round foot that runs out softly. dent = how far its middle is dug out. flat = 1 makes it a plate with round edges."""
+        r = R(seed + 11)
+        f = r.uniform(0, 6.28, 5)
+        m = Z(yaw)
+        P = []
+        for i in range(rows + 1):
+            k = i / rows                                                 # 0 at the foot, 1 in the middle
+            q = []
+            for j in range(n):
+                a = 2 * math.pi * j / n
+                e = 1 + (.09 * math.sin(2 * a + f[0]) + .08 * math.sin(3 * a + f[1]) + .05 * math.sin(5 * a + f[2])) * (1 - k * .5)
+                u = max(.02, 1 - k)
+                rise = math.sin(math.pi / 2 * k) ** (1.7 - flat * 1.2)
+                rise *= 1 - dent * math.exp(-(u / .42) ** 4)
+                rise *= 1 + .10 * math.sin(3 * a + f[3]) * math.sin(math.pi * k) + .05 * math.sin(5 * a + f[4]) * math.sin(math.pi * k)
+                q.append(V(x, y, z) + m @ V(math.cos(a) * w / 2 * e * u, math.sin(a) * d / 2 * e * u, tall * rise))
+            P.append(q)
+        loft(self.s, P, SNOW if strip is None else strip, (False, True))
+
     def patch(self, x, y, z, w, d, thick=.6, yaw=0, seed=1):
         """A flat heap of blown snow with a ragged round edge, on a floor or a deck."""
-        m = Z(yaw)
-        f = lambda u, v: V(x, y, z) + m @ V(u, v, 0)
-        q = lambda u, v: (2 * u / w) ** 2 + (2 * v / d) ** 2 + .22 * math.sin(3 * math.atan2(v / d, u / w) + seed) + .1 * math.sin(7 * math.atan2(v / d, u / w) + seed * 2)
-        self.quilt(f, (-w * .62, w * .62), (-d * .62, d * .62), lambda u, v: thick * (1.0 - q(u, v)) if q(u, v) > .9 else thick * (1 - max(0, q(u, v)) ** 1.6 * .88), edge=(0, 0, 0, 0), step=max(.6, min(w, d) / 7), rough=.25, seed=seed)
+        big = max(w, d)
+        self.heap(x, y, z, w * 1.06, d * 1.06, thick, None, seed, 5 if thick < .7 else 7, 16 if big < 5 else 22, yaw, flat=.7 if thick < .7 else .2)
 
     def ribs(self, x0, x1, y0, y1, z0, z1, every=3.6, holes=()):
         """Posts of the frame on the inside of a barn's long walls."""

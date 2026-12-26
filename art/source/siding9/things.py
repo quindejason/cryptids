@@ -13,8 +13,9 @@ DARKW, PINE, PALEW = dye("Rough", (100, 78, 60), .14), dye("Rough", (156, 124, 9
 ROPE, REDRAG = dye("Cloth", (170, 146, 108), .08), dye("Cloth", (168, 30, 26), .06)
 TENTC, BLANK1, BLANK2, LINEN = dye("Cloth", (188, 180, 162), .06), dye("Cloth", (122, 52, 46), .07), dye("Cloth", (74, 84, 100), .07), dye("Cloth", (196, 188, 172), .05)
 STRAWC, FURC, FUR2, HIDE = dye("Thatch", (206, 180, 116), .16), dye("Cloth", (112, 80, 56), .16), dye("Cloth", (150, 118, 86), .14), dye("Cloth", (196, 164, 126), .08)
-ICEB, TINW, COAL_, LEATH = dye("Ice", (190, 214, 232), .06), dye("Paint", (186, 190, 192), .06), dye("Rock", (40, 40, 44), .3), dye("Cloth", (74, 52, 40), .08)
-GOLDL, PAPER = dye("Paint", (206, 170, 96), .05), dye("Cloth", (206, 196, 170), .07)
+ICEB, TINW, COAL_, LEATH = dye("Ice", (226, 226, 222), .06), dye("Paint", (186, 190, 192), .06), dye("Rock", (40, 40, 44), .3), dye("Cloth", (74, 52, 40), .08)
+SAWD = dye("Chips", (176, 164, 150), .12)
+GOLDL, PAPER = dye("Paint", (206, 170, 96), .05), dye("Paint", (206, 196, 170), .06)
 storm.LOG, storm.CLOTH, storm.SNOW, storm.RUST, storm.IRON = LOGW, ROPE, SNOW, RUSTP, IRONP
 
 
@@ -259,7 +260,7 @@ def CrewBunk():
     s.box((6.6, 2.6, 1.9), (0, 0, .95), PINE); s.box((6.7, 2.7, .14), (0, 0, 1.95), DARKW)
     for x in (-1.7, 1.7):
         s.box((2.9, .08, 1.3), (x, -1.33, .95), DARKW, cut=.04); s.box((.5, .1, .1), (x, -1.4, 1.35), BRASSP)
-    cushion(s, V(.1, 0, 2.25), (3.15, 1.2, .3), LINEN, .3, 7, 16); cushion(s, V(-.5, 0, 2.38), (2.6, 1.28, .3), BLANK1, .3, 7, 16, dent=.1); cushion(s, V(2.6, 0, 2.62), (.55, .9, .28), LINEN, .55, 7, 12)
+    cushion(s, V(.1, 0, 2.25), (3.15, 1.2, .3), LINEN, .3, 7, 16); cushion(s, V(-.5, 0, 2.38), (2.6, 1.28, .3), BLANK1, .48, 7, 16); cushion(s, V(2.6, 0, 2.62), (.55, .9, .28), LINEN, .55, 7, 12)
     s.box((.16, 2.6, 1.9), (3.32, 0, 2.2), DARKW)
     h.solid((0, 0, 1.2), (6.6, 2.6, 2.4))
     return h.shapes()
@@ -300,7 +301,7 @@ def Telegraph():
     s.box((1.3, .8, .12), (.3, -.35, 3.16), PINE); s.box((.7, .2, .1), (.3, -.35, 3.32), BRASSP); s.tube([(.62, -.35, 3.34), (.62, -.35, 3.5)], .11, SOOT, 10); s.tube([(.0, -.35, 3.24), (.0, -.35, 3.44)], .07, BRASSP, 8)
     s.box((1.0, .7, .12), (1.7, .2, 3.16), PINE); s.tube([(1.45, .2, 3.2), (1.45, .2, 3.6)], .13, BLANK1, 10); s.tube([(1.75, .2, 3.2), (1.75, .2, 3.6)], .13, BLANK1, 10); s.box((.9, .16, .1), (1.75, .2, 3.68), BRASSP)
     for i in range(3):
-        lathe(s, (-2.2 + i * .62, .65, 3.1), (0, 0, 1), [(0, .24), (.03, .26), (.7, .26), (.74, .22), (.74, .01)], dye("Ice", (150, 186, 186), .06), 12)
+        lathe(s, (-2.2 + i * .62, .65, 3.1), (0, 0, 1), [(0, .24), (.03, .26), (.7, .26), (.74, .22), (.74, .01)], dye("Paint", (118, 138, 138), .06), 12)
     s.box((1.2, 1.5, .03), (-.9, -.3, 3.12), PAPER, Z(-9)); s.box((.8, 1.1, .03), (-1.8, -.5, 3.12), PAPER, Z(16)); s.tube([(-1.1, -.5, 3.17), (-.5, .1, 3.2)], .03, DARKW, 5)
     h.solid((0, 0, 1.55), (5.4, 2.2, 3.1)); h.mark("candle", (2.3, -.6, 3.1))
     return h.shapes()
@@ -392,7 +393,7 @@ def StoreCounter():
     for i in range(3):
         for j in range(4):
             s.tube([(-4.05 + j * .3, -.72 - i * .02, 3.9 + i * .22), (-4.05 + j * .3, -.62, 3.9 + i * .22)], .08, LINEN, 8)
-    s.box((1.5, 1.1, .1), (2.4, -.1, 3.56), PAPER, Z(12)); lathe(s, (4.4, .1, 3.5), (0, 0, 1), [(0, .5), (.04, .54), (1.2, .54), (1.3, .4), (1.4, .4), (1.42, .1)], dye("Ice", (168, 196, 196), .05), 16)
+    s.box((1.5, 1.1, .1), (2.4, -.1, 3.56), PAPER, Z(12)); lathe(s, (4.4, .1, 3.5), (0, 0, 1), [(0, .5), (.04, .54), (1.2, .54), (1.3, .4), (1.4, .4), (1.42, .1)], dye("Paint", (150, 166, 166), .05), 16)
     h.solid((0, -.1, 1.75), (12, 2.2, 3.5)); h.mark("candle", (.6, .2, 3.5))
     return h.shapes()
 
@@ -490,12 +491,12 @@ def BunkRow():
         boards_(h, -7, 7, -2.2, 2.4, z, PINE, along="y", wide=1.1)
         for i in range(3):
             x = -4.67 + i * 4.67
-            n = 26 if k == 0 else 14
+            n = 22 if k == 0 else 16
             for _ in range(n):
                 a = r.uniform(0, 6.28)
-                tuft(s, V(x + r.uniform(-1.9, 1.9), r.uniform(-1.8, 2.0), z + .06), V(math.cos(a), math.sin(a), r.uniform(.05, .3)), r.uniform(.6, 1.1), r.uniform(.12, .3), dye("Green", (92, 104, 72), .2), r=r)
+                tuft(s, V(x + r.uniform(-1.9, 1.9), r.uniform(-1.8, 2.0), z + .06), V(math.cos(a), math.sin(a), r.uniform(.05, .3)), r.uniform(1.0, 1.7), r.uniform(.3, .6), dye("Green", (56, 64, 50), .2), r=r)
             if (i + k) % 3 != 1:
-                cushion(s, V(x + r.uniform(-.1, .1), -.4, z + .34), (1.9, 1.7, .3), (BLANK1, BLANK2, FURC)[(i + k * 2) % 3], .32, 7, 16, Z(r.normal(0, 3)), dent=.25)
+                cushion(s, V(x + r.uniform(-.1, .1), -.4, z + .34), (1.9, 1.7, .3), (BLANK1, BLANK2, FURC)[(i + k * 2) % 3], .48, 7, 16, Z(r.normal(0, 3)))
                 cushion(s, V(x, 1.75, z + .42), (1.2, .45, .3), LINEN, .55, 7, 12)
         h.solid((0, 0, z - .1), (14.2, 4.8, .8))
     for x in (-7, -2.33, 2.33, 7):
@@ -522,7 +523,7 @@ def HarnessWall():
     """On a stable's wall, 6 wide: collars, reins, a horse blanket."""
     h = T("HarnessWall", 33); s = h.s
     s.box((6.2, .2, .5), (0, -.1, 2.0), DARKW)
-    for x in (-2.3, -.8):
+    for x in (-2.35, -.45):
         ring(s, (x, -.42, .7), (0, 1, 0), .82, .2, LEATH, 18, 7, squash=.8); ring(s, (x, -.56, .7), (0, 1, 0), .9, .05, BRASSP, 18, 5)
         s.tube([(x, 0, 1.75), (x, -.5, 1.85)], .07, DARKW, 6)
     for i in range(4):
@@ -540,7 +541,7 @@ def FurBoards():
         m = X(-9) @ Y(h.r.normal(0, 3))
         P = lambda a, y, z: V(x, -.95, 0) + m @ V(a, y, z)
         out = [(-w * .45, 0), (w * .45, 0), (w * .5, t * .6), (w * .3, t * .9), (0, t), (-w * .3, t * .9), (-w * .5, t * .6)]
-        s.slab([(a, z) for a, z in out], .12, P(0, 0, 0), PALEW, m @ X(90))
+        s.slab([(a, z) for a, z in out], .12, P(0, 0, 0), PALEW, m)
         loft(s, [[P(math.cos(a) * w * k, -.12 + math.sin(a) * .09, z) for a in [2 * math.pi * j / 12 for j in range(12)]] for z, k in ((.5, .50), (1.0, .62), (t * .45, .60), (t * .75, .50), (t * .9, .28), (t * .97, .1))], strip)
         s.tube([P(0, -.14, .6), P(.05, -.2, -.0)], [.12, .05], strip, 6)
     h.solid((0, -.5, 2.4), (6, 1, 4.8))
@@ -553,7 +554,7 @@ def TrapWall():
     h = T("TrapWall", 35); s = h.s
     s.box((4.2, .16, .5), (0, -.08, 1.6), DARKW)
     for i, x in enumerate((-1.5, -.3, .8)):
-        s.tube([(x, -.2, 1.6), (x + .05, -.22, .4 - i * .2)], .045, RUSTP, 5); z = -.2 - i * .2
+        s.tube([(x, -.2, 1.6), (x + .05, -.22, .4 - (i % 2) * 1.15)], .045, RUSTP, 5); z = -.2 - (i % 2) * 1.15
         for e in (-1, 1):
             ring(s, (x + .05, -.22, z), (0, 1, 0), .5, .05, RUSTP, 14, 5, arc=.46, start=.12 + (math.pi if e > 0 else 0))
         s.box((1.3, .1, .16), (x + .05, -.24, z), RUSTP); s.box((.36, .06, .36), (x + .05, -.28, z), RUSTP)
@@ -572,7 +573,7 @@ def SawRig():
     c = V(1.0, 1.5, 2.7)                                                # the blade
     n = 44
     q = [(2.5 * (1 + (.055 if i % 2 else -.02)) * math.cos(2 * math.pi * (i + (.35 if i % 2 else 0)) / n), 2.5 * (1 + (.055 if i % 2 else -.02)) * math.sin(2 * math.pi * (i + (.35 if i % 2 else 0)) / n)) for i in range(n)]
-    s.slab(q, .1, c, STEELP, X(90)); lathe(s, c - V(0, .16, 0), (0, 1, 0), [(0, .55), (.05, .6), (.3, .6), (.36, .5)], IRONP, 14)
+    s.slab(q, .1, c, STEELP); lathe(s, c - V(0, .16, 0), (0, 1, 0), [(0, .55), (.05, .6), (.3, .6), (.36, .5)], IRONP, 14)
     s.tube([c, c + V(0, 3.4, 0)], .16, STEELP, 8)
     for y in (2.6, 4.4):
         h.beam((-1.4, y, .4), (3.4, y, .4), (.7, .7), OAK); s.box((.9, .6, 2.1), (1.0, y, 1.6), OAK); s.box((.8, .7, .4), (1.0, y, 2.75), IRONP)
@@ -608,12 +609,7 @@ def TieStack():
 @prop
 def SawDust():
     h = T("SawDust", 38)
-    h.patch(0, 0, .0, 9.0, 6.4, 2.0, seed=3)
-    for q in range(len(h.s.uv)):                                        # snow's shape in the colour of fresh wood
-        pass
-    c = (SAWDUST[0] + SAWDUST[1]) / 2
-    h.s.uv = [tuple((u, c) for u, _ in t) for t in h.s.uv]
-    h.solid((0, 0, .4), (4.6, 3.0, .8))
+    h.heap(0, 0, -.04, 8.4, 6.2, 1.9, SAWD, 3); h.solid((0, 0, .4), (4.6, 3.0, .8))
     return h.shapes()
 
 
@@ -627,9 +623,7 @@ def IceStack():
                 if k == 1 and (i, j) == (2, 0):
                     continue
                 s.box((2.28, 2.1, 1.7), (-2.35 + i * 2.35 + r.normal(0, .05), -1.1 + j * 2.2 + r.normal(0, .05), .88 + k * 1.76), ICEB, Z(r.normal(0, 1.6)), cut=.14)
-    h.patch(-.6, .4, 3.48, 5.6, 3.6, .36, seed=5)
-    c = (SAWDUST[0] + SAWDUST[1]) / 2
-    h.s.uv = [tuple((u, c if abs(v - (SNOW[0] + SNOW[1]) / 2) < 1e-6 else v) for u, v in t) for t in h.s.uv]
+    h.heap(-.9, .3, 3.46, 4.2, 3.2, .5, SAWD, 5)
     h.solid((0, 0, 1.75), (7.0, 4.4, 3.5))
     return h.shapes()
 
@@ -652,7 +646,7 @@ def IceTools():
     """On a wall: a long ice saw, tongs, a pike pole."""
     h = T("IceTools", 41); s = h.s
     s.box((4.4, .16, .5), (0, -.08, 2.2), DARKW)
-    s.slab([(-.12, 0), (.42, .2), (.3, 5.0), (-.12, 5.2)], .06, (-1.4, -.22, -2.9), STEELP, X(90)); s.tube([(-1.9, -.22, 2.5), (-.9, -.22, 2.5)], .09, PALEW, 7)
+    s.slab([(-.12, 0), (.42, .2), (.3, 5.0), (-.12, 5.2)], .06, (-1.4, -.22, -2.9), STEELP); s.tube([(-1.9, -.22, 2.5), (-.9, -.22, 2.5)], .09, PALEW, 7)
     for e in (-1, 1):
         s.tube([(.2, -.24, 2.0), (.2 + e * .7, -.24, .9), (.2 + e * .8, -.24, -.2), (.2 + e * .25, -.24, -.7)], [.05, .06, .06, .02], IRONP, 6)
     s.tube([(1.7, -.2, -4.2), (1.7, -.2, 3.6)], .08, PALEW, 7); s.tube([(1.7, -.2, 3.6), (1.7, -.2, 4.2)], [.07, .01], IRONP, 6); s.tube([(1.7, -.2, 3.7), (2.1, -.2, 3.9), (2.1, -.2, 3.5)], [.05, .04, .01], IRONP, 5)
@@ -687,8 +681,40 @@ def _storm(name, kit=storm, new=None, notes=()):
     PROPS[f.__name__] = f
 
 
-_storm("RopePost", notes=[("solid", (0, 0, 3), (.6, .6, 6.4))])
-_storm("SnowGrave", new="Mound"); _storm("SnowDug", new="Dug")
+@prop
+def RopePost():
+    """What a rope is tied to, 6.4 high: the knot sits at z = 4.9."""
+    h = T("RopePost", 49); s = h.s
+    h.pole((0, 0, -1.4), (.08, .03, 6.4), .3, .25, LOGW, 9)
+    for i in range(4):
+        ring(s, (.06, .02, 4.66 + i * .17), (.06 * (-1) ** i, .05, 1), .34, .1, ROPE, 14, 6)
+    q, w = spline([(.3, -.2, 4.8), (.5, -.3, 4.4), (.42, -.26, 3.8), (.56, -.3, 3.3)], [.08, .08, .07, .05], 4); s.tube(q, w, ROPE, 6)
+    h.cap(.08, .03, 6.36, .5, .5, .42); h.heap(0, 0, -.2, 2.9, 2.6, .95, None, 6)
+    h.solid((0, 0, 3), (.6, .6, 6.8))
+    return h.shapes()
+
+
+@prop
+def Mound():
+    """Snow over somebody, 8.4 x 5: a mitten and the end of a scarf look out."""
+    h = T("Mound", 50); s = h.s
+    h.heap(0, 0, -.1, 8.6, 5.4, 1.75, None, 4, dent=.0, rows=9, n=26); h.heap(2.6, .6, -.1, 3.6, 3.0, 1.1, None, 9)
+    cushion(s, V(-2.1, -1.55, 1.05), (.34, .2, .42), REDRAG, .6, 7, 12, X(30) @ Y(-20)); cushion(s, V(-1.78, -1.62, 1.0), (.12, .13, .24), REDRAG, .7, 6, 10, X(30) @ Y(30)); ring(s, (-2.05, -1.38, .72), (.3, .5, 1), .3, .09, BLANK2, 12, 6)
+    P = [[V(1.3 + .5 * i / 6 * 2.2, -1.75 - .16 * i - .04 * math.sin(i * 1.4), 1.02 - .165 * i + .05 * math.sin(i * 1.9)) + V(.1, -.05, 0) * 0 + V(-.28 + .56 * j, .1 * j, .0) for j in (0, 1)] for i in range(7)]
+    loft(s, P, BLANK2, (False, False), False, True)
+    h.solid((0, 0, .55), (6.6, 3.8, 1.5))
+    return h.shapes()
+
+
+@prop
+def Dug():
+    """The same heap after digging: a hollow the size of a person, lumps of snow round it."""
+    h = T("Dug", 51)
+    h.heap(0, 0, -.1, 9.6, 6.6, 1.3, None, 4, dent=.96, rows=10, n=28)
+    for i, (x, y, k) in enumerate(((-4.6, -2.0, 1.7), (-3.2, -3.6, 1.3), (3.4, -3.3, 1.9), (5.0, .8, 1.5), (4.0, 2.8, 1.2), (-4.9, 1.6, 1.4))):
+        h.heap(x, y, -.1, k * 1.3, k, k * .5, None, i, rows=5, n=12, flat=.8)
+    return h.shapes()
+
 
 
 @prop
@@ -921,7 +947,7 @@ def TentSnow():
             h.solid((e * (gap + W) / 2 * 1.0, v, 2.6), (W - gap, .3, 5.4))
     h.quilt(lambda u, v: f(max(-1, min(1, u / W)), v) + V(0, 0, .04), (-W * .98, W * .98), (-D + .1, D - .1), lambda u, v: .55 + .5 * abs(u / W), round_=.8, step=1.3, off=[(-3.0, -4.6, 2.0, 2.4)], seed=17)
     h.note("roof", (-W / 2, 0, 7.0), (8.4, 2 * D, .4), Y(-math.degrees(math.atan2(H - Eh, W)))); h.note("roof", (W / 2, 0, 7.0), (8.4, 2 * D, .4), Y(math.degrees(math.atan2(H - Eh, W))))
-    s.box((2.9, 6.6, .3), (-4.2, 2.2, 1.4), PINE); legs(h, (-5.4, -3.0), (-.8, 5.2), 1.3, .2); cushion(s, V(-4.2, 2.2, 1.8), (1.4, 3.2, .32), BLANK2, .3, 7, 16, dent=.2); cushion(s, V(-4.2, 5.0, 2.2), (1.1, .5, .3), LINEN, .55, 6, 12)
+    s.box((2.9, 6.6, .3), (-4.2, 2.2, 1.4), PINE); legs(h, (-5.4, -3.0), (-.8, 5.2), 1.3, .2); cushion(s, V(-4.2, 2.2, 1.8), (1.4, 3.2, .32), BLANK2, .48, 7, 16); cushion(s, V(-4.2, 5.0, 2.2), (1.1, .5, .3), LINEN, .55, 6, 12)
     h.solid((-4.2, 2.2, 1.0), (2.9, 6.6, 2.0))
     s.box((2.2, 1.6, 1.5), (4.6, 5.2, .75), PALEW, Z(6)); h.solid((4.6, 5.2, .75), (2.2, 1.6, 1.5)); h.mark("item", (3.6, .6, .1)); h.mark("lamp", (0, -1.0, H - 1.0), tag="lantern")
     h.patch(-W - .8, -4, -.3, 5, 6, 1.6, seed=18); h.patch(W + .9, 2, -.3, 5, 9, 1.9, seed=19)
@@ -1001,7 +1027,7 @@ def WayBoard():
     for i, (z, e, a) in enumerate(((6.4, 1, 4), (4.9, -1, -5))):
         m = Y(a * .4) @ Z(a)
         q = [(-2.6, -.62), (2.0, -.62), (2.9, 0), (2.0, .62), (-2.6, .62)] if e > 0 else [(2.6, -.62), (2.6, .62), (-2.0, .62), (-2.9, 0), (-2.0, -.62)]
-        s.slab(q, .16, (e * .5, -.34, z), PALEW, m @ X(90)); h.note("sign", V(e * .3, -.43, z) , (4.4, .05, .95), m, "arrow")
+        s.slab(q, .16, (e * .5, -.34, z), PALEW, m); h.note("sign", V(e * .3, -.43, z) , (4.4, .05, .95), m, "arrow")
         h.ledge(V(-2.0 + e * .5, -.34, z + .62), V(2.0 + e * .5, -.34, z + .62), .16, .24)
     h.cap(.05, 0, 7.55, .46, .46, .36); h.patch(0, 0, -.1, 3.2, 2.8, .8, seed=29); h.solid((0, 0, 3.8), (.7, .7, 7.6))
     return h.shapes()
@@ -1021,7 +1047,7 @@ def SplitPile():
             n = r.integers(3, 6)
             a0 = r.uniform(0, 6)
             q = [(math.cos(a0 + 2 * math.pi * i / n) * w * .5, math.sin(a0 + 2 * math.pi * i / n) * w * .5) for i in range(n)]
-            s.slab(q, 2.6 + r.uniform(-.2, .2), (x + w / 2, r.normal(0, .05), z), PALEW if r.random() < .7 else LOGW, X(90))
+            s.slab(q, 2.6 + r.uniform(-.2, .2), (x + w / 2, r.normal(0, .05), z), PALEW if r.random() < .7 else LOGW)
             x += w + .03
         z += .60
     h.quilt(lambda u, v: V(u, v, 4.5), (-4.6, 4.6), (-1.3, 1.3), .8, round_=.8, step=1.4); h.patch(0, 1.8, -.3, 10, 3.4, 1.4, seed=31)
