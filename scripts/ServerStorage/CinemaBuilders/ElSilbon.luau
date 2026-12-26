@@ -119,7 +119,7 @@ local function isle(x, z) -- his grave, and the tree behind it
 end
 
 ---------------------------------------------------------------- the ground
-local function height(x, z)
+local function level(x, z) -- without the puddles
 	local n = math.noise(x / 40, z / 40, 1.5) * 0.7 + math.noise(x / 11, z / 11, 6) * 0.24
 	local y = 0.55 + n - 4 * ease(-4, 14, village(x, z))
 	y -= 9 * ease(38, 20, (K.toLine(x, z, 128, 240, 212, 10))) -- the river itself
@@ -146,9 +146,56 @@ local function height(x, z)
 	end
 	return math.clamp(y, -13.5, 20)
 end
-local GROUND = { -- name, surface, tint, terrain slot (61 to 71 are this map's)
-	{ "Pasture", "Pasture", rgb(120, 122, 92), 61 }, { "Dry", "Pasture", rgb(146, 130, 90), 62 }, { "RedMud", "RedMud", rgb(122, 104, 92), 63 }, { "Mud", "Mud", rgb(112, 96, 84), 64 }, { "MudWet", "MudWet", rgb(96, 84, 74), 65 },
-	{ "Dirt", "Dirt", rgb(132, 112, 94), 66 }, { "Earth", "Earth", rgb(112, 92, 78), 67 }, { "Brick", "OldBrick", rgb(132, 112, 100), 68 }, { "Litter", "Litter", rgb(110, 98, 78), 69 },
+-- Rain stands in the ruts: the ground is made level there, and a picture with a soft, wet shore lies on it
+local PUDDLES = {} -- x, z, radius, level of the water
+do
+	local rng = Random.new(5)
+	for _ = 1, 1600 do
+		if #PUDDLES < 24 then
+			local w = WAYS[rng:NextInteger(1, 36)]
+			local t, e = rng:NextNumber(), rng:NextNumber(-1, 1) * w[5] * 0.6
+			local d = V3(w[3] - w[1], 0, w[4] - w[2]).Unit
+			local x, z, r = w[1] + (w[3] - w[1]) * t - d.Z * e, w[2] + (w[4] - w[2]) * t + d.X * e, rng:NextNumber(5, 8.5)
+			local lo, hi = math.huge, -math.huge
+			for i = 0, 8 do
+				local a, far = i * math.pi / 4, i == 0 and 0 or r
+				local y = level(x + math.cos(a) * far, z + math.sin(a) * far)
+				lo, hi = math.min(lo, y), math.max(hi, y)
+			end
+			local ok = hi - lo < 0.3 and lo > WATER + 1.3 and K.toBox(x, z, 7, 2, 21, 17) > r and anyHouse(x, z) > r + 1
+			for _, p in PUDDLES do
+				ok = ok and (p[1] - x) ^ 2 + (p[2] - z) ^ 2 > 24 ^ 2
+			end
+			if ok then
+				table.insert(PUDDLES, { x, z, r, (lo + hi) / 2 })
+			end
+		end
+	end
+end
+local function puddle(x, z) -- below 0: inside one
+	local best, which = 1e9, nil
+	for _, p in PUDDLES do
+		local d = math.sqrt((x - p[1]) ^ 2 + (z - p[2]) ^ 2)
+		if d < p[3] + 6 then
+			d -= p[3]
+			if d < best then
+				best, which = d, p
+			end
+		end
+	end
+	return best, which
+end
+local function height(x, z)
+	local y = level(x, z)
+	local d, p = puddle(x, z)
+	if p and d < 5 then
+		y += (p[4] - y) * ease(5, 1, d)
+	end
+	return y
+end
+local GROUND = { -- name, surface, tint, terrain slot (23 to 31 are this map's; a place has slots up to 63)
+	{ "Pasture", "Pasture", rgb(78, 84, 70), 23 }, { "Dry", "Pasture", rgb(98, 92, 74), 24 }, { "RedMud", "RedMud", rgb(62, 64, 68), 25 }, { "Mud", "Mud", rgb(84, 76, 70), 26 }, { "MudWet", "MudWet", rgb(74, 68, 62), 27 },
+	{ "Dirt", "Dirt", rgb(84, 80, 76), 28 }, { "Earth", "Earth", rgb(82, 74, 68), 29 }, { "Brick", "OldBrick", rgb(92, 86, 84), 30 }, { "Litter", "Litter", rgb(78, 74, 64), 31 },
 }
 
 return function(centre, id)
@@ -319,7 +366,7 @@ return function(centre, id)
 	---------------------------------------------------------------- the plaza: they were dancing until eleven
 	b:group("Plaza", function()
 		local floor = b:cf(7, 1, 2)
-		f:raise("DanceFloor", floor)
+		f:raise("DanceFloor", floor, { tint = rgb(150, 146, 142) })
 		b:clear(7, 2, 27)
 		f:raise("Stage", b:cf(37.5, 1.15, 2, 90))
 		b:clear(38, 2, 9)
@@ -335,12 +382,11 @@ return function(centre, id)
 		f:lay("Garland", b:at(36, 24, 0, 8)) -- one end came down
 		-- strings of bulbs from a mast in the middle to six posts
 		local mid = floor * CF(0, 0.9, 0)
-		b:pole(mid, 0.34, 20, rgb(96, 82, 66), M.Wood)
-		b:pole(mid, 0.9, 0.7, rgb(110, 98, 84), M.Concrete)
+		f:raise("PartyMast", mid)
 		local top = (mid * CF(0, 19.6, 0)).Position
 		for i, p in { { -16, -17 }, { 7, -18.5 }, { 27, -18 }, { 27, 22.5 }, { 7, 22.5 }, { -16, 21 } } do
 			local foot = b:at(p[1], p[2], 0, -1.4)
-			b:pole(foot, 0.3, 13.6, rgb(104, 90, 72), M.Wood)
+			f:raise("PartyPost", foot * deg(0, i * 70))
 			b:clear(p[1], p[2], 2)
 			local q = (foot * CF(0, 13.2, 0)).Position
 			local far = (q - top).Magnitude
@@ -483,18 +529,12 @@ return function(centre, id)
 		ghost("Altar", V3(8, 4, 3), at.Chapel * CF(0, 3.4, 15.6))
 		thing("Bell", "Bell", given.Chapel.bell[1][1], V3(2.4, 2.6, 2.4), V3(0, -1.3, 0))
 		thing("SchoolBell", "Bell", at.School * CF(9, 9.4, -16.6), V3(1.2, 1.3, 1.2), V3(0, -0.6, 0), { s = 0.5 })
-		f:lamp(given.Chapel.bell[1][1] * CF(0, -3.5, 0), 60, 1.3, { size = 1.3, color = rgb(230, 220, 190), light = rgb(236, 226, 200), shadows = false }) -- a white light behind the bell, high up: the chapel, from anywhere
-		f:lamp(at.Chapel * CF(0, 11, 6), 34, 1.1, { size = 0.01 })
+		f:lamp(given.Chapel.bell[1][1] * CF(0, -3.5, 0), 60, 1.3, { size = 1.3, color = rgb(230, 220, 190), light = rgb(236, 226, 200) }) -- a white light behind the bell, high up: the chapel, from anywhere
+		f:lamp(at.Chapel * CF(0, 11, 6), 26, 0.6, { size = 0.01 })
 		b:sign(at.School * CF(10, 7, -3.6), ONE, "", BULBS[1], BULBS[1]):Destroy()
 	end
 
 	---------------------------------------------------------------- the ferry
-	b:group("Ferry", function()
-		line("Jetty", 8, 113, 104, 145, 104, { lift = 0 })
-	end)
-	for _, d in b.scenery.Ferry:GetDescendants() do -- its boards lie level, whatever the ground under it does
-		d:Destroy()
-	end
 	b:group("Landing", function()
 		for i = 0, 3 do
 			f:raise("Jetty", b:cf(117 + i * 8, 0.55 + i % 2 * 0.03, 104 + i % 2 * 0.04))
@@ -562,7 +602,7 @@ return function(centre, id)
 		b:clear(-186, 72, 8)
 		local wheel = thing("WindWheel", "WindWheel", pump * CF(0, 39.4, 0) * deg(0, -52), ONE, V3(0, 0, 0))
 		wheel:SetAttribute("Sway", 34)
-		wheel:SetAttribute("Loop", "Creak")
+		wheel:SetAttribute("Loop", "HouseCreak")
 		wheel:SetAttribute("Volume", 0.35)
 		wheel:SetAttribute("Range", 70)
 		for _, p in {
@@ -863,30 +903,17 @@ return function(centre, id)
 			return way(x, z) > 3.4 and K.toBox(x, z, 0, 192, 72, 40) > 0 and isle(x, z) > 24 and bare(x, z, 3)
 		end, { { "Scrub", 0.7, 1.1 } })
 	end)
-	b:group("Puddles", function() -- dark water in the ruts, only where the ground is level
-		local rng, list = Random.new(5), {}
-		for _ = 1, 1400 do
-			if #list < 26 then
-				local w = WAYS[rng:NextInteger(1, 36)]
-				local t, e = rng:NextNumber(), rng:NextNumber(-1, 1) * w[5] * 0.7
-				local d = V3(w[3] - w[1], 0, w[4] - w[2]).Unit
-				local x, z = w[1] + (w[3] - w[1]) * t - d.Z * e, w[2] + (w[4] - w[2]) * t + d.X * e
-				local kind = b.pick(b, { "PuddleA", "PuddleB", "PuddleB", "PuddleC" })
-				local r = kind == "PuddleC" and 4.6 or 3
-				local lo, hi = math.huge, -math.huge
-				for i = 0, 8 do
-					local a, far = i * math.pi / 4, i == 0 and 0 or r * 0.8
-					local y = b:y(x + math.cos(a) * far, z + math.sin(a) * far)
-					lo, hi = math.min(lo, y), math.max(hi, y)
-				end
-				local ok = hi - lo < 0.16 and lo > WATER + 0.5 and bare(x, z, r) and K.toBox(x, z, 7, 2, 21, 17) > r and anyHouse(x, z) > r * 0.7
-				for _, p in list do
-					ok = ok and (p[1] - x) ^ 2 + (p[2] - z) ^ 2 > 12 ^ 2
-				end
-				if ok then
-					table.insert(list, { x, z })
-					f:lay(kind, b:cf(x, hi + 0.01, z, rng:NextNumber(0, 360)), 1, { shadow = false })
-				end
+	b:group("Puddles", function()
+		local any = OverlapParams.new()
+		any.FilterType, any.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { b.map }
+		for i, p in PUDDLES do
+			local free = true
+			for _, q in workspace:GetPartBoundsInRadius(b.centre + V3(p[1], b:y(p[1], p[2]) + 1, p[2]), p[3] * 0.66, any) do
+				free = free and (q.MaterialVariant == "ForkGreen" or q.Transparency == 1)
+			end
+			if free then -- a bench must not stand in one
+				local wide = p[3] * 1.35
+				f:lay("Puddle", b:cf(p[1], p[4] + 0.05 + i % 3 * 0.01, p[2], i * 77), V3(wide, 1, wide * (0.62 + i * 0.37 % 0.3)), { shadow = false })
 			end
 		end
 	end)
@@ -914,6 +941,27 @@ return function(centre, id)
 	b:spread("Flares", flares)
 	b:cameras({ { 30, 7, 40, -4, 8, -10 }, { -20, 4, 52, 44, 3, 52 }, { -66, 8, -8, -112, 15, -22 }, { 14, 5, -70, 14, 6, -152 }, { 104, 6, 92, 150, 2, 106 }, { -2, 44, 130, 0, 0, 0 } })
 	b.rooms = {} -- the houses stand on level ground of their own: nothing to dig out
+	-- Seen in the game's own light: lime throws every flame back, so candles in rooms are weak; leaves and dry grass are darker than their paint
+	local LEAVES = { GrassDry = rgb(140, 138, 132), GrassLow = rgb(140, 138, 132), RainTree = rgb(150, 158, 156), Mango = rgb(150, 160, 160), Reeds = rgb(150, 150, 146), ReedsLow = rgb(150, 150, 146), Scrub = rgb(150, 152, 148), Banana = rgb(165, 170, 165), MaizeRow = rgb(160, 156, 150) }
+	for _, p in b.map:GetDescendants() do
+		if p:IsA("MeshPart") and LEAVES[p.Name] and p.MaterialVariant == "ForkGreen" then
+			p.Color = LEAVES[p.Name]
+		end
+	end
+	for _, l in b.scenery.Plaza:GetDescendants() do
+		if l:IsA("PointLight") and l.Range == 22 then -- twenty bulbs over white tiles
+			l.Brightness = 0.55
+		end
+	end
+	for _, house in b.scenery:GetChildren() do
+		for _, l in house:GetAttribute("At") and house:GetDescendants() or {} do
+			if l:IsA("PointLight") and l.Range == 15 then
+				l.Range, l.Brightness = 12, 0.4
+			elseif l:IsA("PointLight") and l.Range == 34 then
+				l.Range, l.Brightness = 30, 1.15
+			end
+		end
+	end
 	local missing = {}
 	for name, n in f.missing do
 		table.insert(missing, name .. " x" .. n)

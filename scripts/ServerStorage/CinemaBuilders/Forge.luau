@@ -90,6 +90,10 @@ local TURN = {
 	["2"] = CFrame.fromMatrix(Vector3.zero, V3(0, 1, 0), V3(-1, 0, 0), V3(0, 0, 1)),
 }
 
+F.Pictures = { -- pieces with a picture of their own instead of the redwood's leaves: colour with holes, bumps, roughness
+	Puddle = { 127977585923450, 95090795578175, 104820455507011 }, -- art/source/pueblo/puddle.py
+}
+
 function F.sort(model, pack)
 	local storage = game:GetService("ServerStorage")
 	local kit = storage:FindFirstChild("ForgeKit") or Instance.new("Folder")
@@ -124,7 +128,8 @@ function F.sort(model, pack)
 		p.Color = Color3.new(1, 1, 1)
 		if surface == "Leaf" then
 			local skin = Instance.new("SurfaceAppearance")
-			skin.ColorMap, skin.NormalMap, skin.RoughnessMap = "rbxassetid://" .. LEAF[1], "rbxassetid://" .. LEAF[2], "rbxassetid://" .. LEAF[3]
+			local pic = F.Pictures[prop] or LEAF
+			skin.ColorMap, skin.NormalMap, skin.RoughnessMap = "rbxassetid://" .. pic[1], "rbxassetid://" .. pic[2], "rbxassetid://" .. pic[3]
 			skin.AlphaMode = Enum.AlphaMode.Transparency
 			if prop == "Chart" then
 				skin.Color = Color3.new(0.42, 0.4, 0.36) -- old paper: under a lamp the white sheet was the brightest thing in the room
