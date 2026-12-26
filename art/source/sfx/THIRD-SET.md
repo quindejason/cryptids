@@ -40,3 +40,17 @@ A sound-text model compared all eight monsters. All 15 Skinwalker sounds sat nea
 
 ## Open
 Three new lines for the players' voices (Glass, Hand, Twins) are not recorded. The six voices came from one long take each, so the same person can't simply be called back.
+
+## Wanted for the new mission of the Skinwalker (26 Dec 14:50 ET)
+| What happens | Now (stand-in) | Wanted |
+|---|---|---|
+| A brush stroke on a door frame, about 0.8 s | `SheetPull` | 3: a wet, wide brush on old wood |
+| The door is done | `DinnerBell` | 1: short and warm, "safe now", heard by everybody. No bell: Krampus has the bells |
+| It bumps against a blue door | nothing | 2: a dull stop and a hiss, 40 studs, at most every 2 s |
+| It claws the paint off, 6 s | `Collapse` at the end | a loop of nails on wood, heard far, and an end where the paint comes off |
+| The match is struck, the hair catches | `FlareLit`, `FireWhoosh` | reuse, they fit |
+| A nest burns on | nothing | `FireLoop` is enough |
+| It screams when a nest burns, 500 studs, wherever it is | `DoubleRoar` | 2: longer than the roar, hurt, breathed in like all of its sounds |
+| The roads open | `ArcLamp` | reuse, it fits |
+| Salt: thrown, bursts, lies there | `SheetPull` faster | 1 or 2: grains on earth, 0.5 s, and a hiss when it steps in |
+**No longer used:** `MirrorHang`, `MirrorTurn`, `MirrorSet`, `MirrorFall`. **`SheetPull`** is only a stand-in now, the film doesn't need it for a sheet any more. Everything else of its own set is used as described above.

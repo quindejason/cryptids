@@ -3,10 +3,10 @@
 **Brady, 26 Dec 2026:** *"Add to the list of monsters skinwalker, who's ability is to mimic one of the players characters or smth along those lines. U figure the rest out with research"*. It takes the eighth place, which the Loch Ness Monster left.
 **Later that day (passed on by the coordinator, not a quote):** the name is **Skinwalker**, not The Fetch. Follow the classic Appalachian skinwalker stories, and make it look like their modern pictures. The first body didn't convince Brady. No attack while disguised, and a visible change back, seem fair.
 
-**State, 26 Dec 13:45 ET:** playable from start to end in a test copy of the game, with bots, with the new mission below. Scripts on branch `double`, nothing in the shared place. A round with real people is missing, and Brady hasn't said yes to the mission, the story and the look yet (so no narrator). Everything below is our decision unless it says "Brady". Numbers are first guesses.
+**State, 26 Dec 14:55 ET:** playable in a test copy of the game, with bots, with the mission below. **Brady: "Mission good"** (passed on by the coordinator, 26 Dec), and the third set of sounds is good. **Still waits for Brady: the story of the film and the look of the monster, so no narrator yet.** Scripts on branch `double`, nothing in the shared place. A round with real people is missing. Everything below is our decision unless it says "Brady". Numbers are first guesses.
 **Brady about the first mission (mirrors, 26 Dec 12:55 ET):** *"Idk I js think holding up the mirror is too complicated, and the objective doesn't rlly make sense. I feel like objectives that keep players kind of all in one area are unfair to the players, since it makes hunting way too easy"*. Then: *"Wait wait what happened about my rule of primary objective followed by a secondary objective followed by leave and win"*, and at 13:36: *"Wait they don't NEED an escape js a resolution of sum sort"*. The mirrors are out. We keep the three roads, because they are far apart and work.
 
-**In one line:** it wears one of you, and it calls with your voice. While one house lets it in, every road leads back into the hollow: paint the doors blue, burn its nests, get out.
+**In one line:** it wears one of you, and it never answers. While one house lets it in, every road leads back into the hollow: paint the doors blue, burn its nests, get out.
 
 ## What it is, and what it isn't
 **This is our own story in the style of the Appalachian internet legend.** The word comes from the Navajo (Diné), where it means something else, and many Navajo people don't want it used for fun. The Appalachian version is a few years old and comes from the internet. So: nothing Navajo in it. No ceremony, pelt, skull, paint, symbol, word or person, no "curse", and we never claim it is a Navajo story. No "feral mountain people" either: the people of the hollow are ordinary, and they are the ones who are missing.
@@ -16,16 +16,16 @@
 | Nearly a person, but wrong: too thin, limbs too long, runs on all fours and stands up | Pictures of the "Appalachian skinwalker", the pale crawler | The body, the run on its hands |
 | Lank, patchy black hair, stooped, long hands | The same pictures, several artists | The mane down its spine |
 | Eyes that throw the light back | The same, and trail camera pictures | Pale discs deep in the holes of its face |
-| It copies the voice of somebody you know, to bring you out | Told in nearly every version | It repeats a call of the player it copies |
+| It copies the voice of somebody you know, to bring you out | Told in nearly every version | Switched off (`Ability.Calls` in Config): voices belong to the Wendigo, the Skinwalker is only seen. The coordinator's decision, 26 Dec |
 | "If you hear your name in the woods, no you didn't." Don't whistle at night. Don't answer | Lists on the internet, no old source found | The rules on the loading card, and real advice in the game |
 | The woods go quiet when it is near | The pale crawler | Crickets and dogs stop |
 | Antlers, a deer skull | Often mixed in from the Wendigo | **Left out.** We have a Wendigo |
-| **After a death all mirrors in the house are covered with sheets** until the burial | Real, old Appalachian custom, written down several times | The film's second take, and sheets in some rooms |
+| **After a death all mirrors in the house are covered with sheets** until the burial | Real, old Appalachian custom, written down several times | Only sheets in some rooms. The mission and the film have no mirrors any more |
 | **Doors, window frames and porch ceilings painted blue** keep a spirit out ("haint blue") | A real tradition of the **Gullah Geechee** on the coast of Georgia and South Carolina. How it began is disputed, and we found no source for the Appalachians | The first job. If anybody asks, we say whose it is |
 
 ## Place and story
 **Sallow Fork, Kentucky, 1962** (made up; one web search turned up no such town, check a map of Kentucky before the narrator is recorded). A narrow hollow with steep wooded sides: one road in, a creek, a coal tipple, a white church. It is homecoming week, when everybody who moved away comes back, and there is a small fair on the flat ground by the church.
-Somebody walked out of the woods who had been dead a week. The families had covered their mirrors, as you do after a death, so nobody saw what sat down at the table with them. Now the lamps still burn, the food is on the tables and the people are gone. **Whoever drives out of the hollow comes back into it.** That lasts as long as one house lets it in.
+Somebody walked out of the woods who had been dead a week. They set him a place at the table, and nobody asked. He never touched his plate. Now the lamps still burn, the food is on the tables and the people are gone. **Whoever drives out of the hollow comes back into it.** That lasts as long as one house lets it in.
 Different from Bigfoot's redwood camp: a village and a fair instead of a camp, bare autumn trees and fog instead of giant trunks, a church and a wheel against the sky.
 
 ## The mission
@@ -35,7 +35,7 @@ Different from Bigfoot's redwood camp: a village and a fair instead of a camp, b
 
 | | |
 |---|---|
-| Doors | 11 houses all over the map. Needed: 1.2 times the lobby, the monster counted, 4 to 8. Three cans more than doors. A door is about 6 seconds for one person |
+| Doors | 11 houses all over the map, 10 in the job: three miners' houses stood 40 studs apart, so the middle one is out. Needed: 1.2 times the lobby, the monster counted, 4 to 7. Three cans more than doors. A door is about 6 seconds for one person |
 | Nests | 10 places over the whole map. Needed: half the survivors and one, 2 to 5. **Three more than needed lie there**, always picked as far from each other as possible. 3 to 5 seconds, nothing to carry |
 | What a nest does | The scream, 500 studs. Everybody sees it for 3 seconds. If it is disguised, it turns back at once. **Every borrowed face after that lasts 6 seconds less** (40, or 30 with three people left; never under 12) |
 | Why this order | The doors give you places to rest first. Then the work goes outside, where it is dangerous, and the monster gets weaker with every nest: the end is a chase and not a guessing game |
@@ -44,7 +44,7 @@ Different from Bigfoot's redwood camp: a village and a fair instead of a camp, b
 ### Against a clever player
 | It does | What stops it |
 |---|---|
-| Waits at one door | Ten others, and any of them counts |
+| Waits at one door | Nine others, and any of them counts |
 | Claws the paint off | Twice a round, 6 seconds, everybody hears and sees it. The door can be painted again |
 | Is in the house when it is painted | It is slowed to 6 and seen until it is out, and can't come back in |
 | Waits at one nest | Three more than needed, as far apart as the map allows. Somebody else burns another, and it is shown |
@@ -60,13 +60,14 @@ Different from Bigfoot's redwood camp: a village and a fair instead of a camp, b
 | Speed 17, out of breath after 11 s, then 12 for 4 s | Like the others |
 | **Blow: the hook** | One long arm shoots out past you, harmless, and **sweeps back across its front**. It counts at 0.60 s, reach 10. 14 of 14 on the test bench hit where the arm is. Answer: step in towards it or sideways. Running straight away is the wrong answer. A miss slows it for 1.4 s |
 | **Passive: thin.** Buff | It is no wider than a person and fits through every door, also those that are too small for the others. **Never through windows:** they belong to the survivors (Brady's rule). Crawl holes are dropped: the map has none, and a door says the same with nothing to learn |
-| Drawback | It can't cross **a blue door**, not in disguise either: ask your friend to step inside. And its nests: each one that burns shortens the disguise |
+| Drawback | It can't cross **a blue door**, not in disguise either: ask your friend to step inside |
+| **Can't stand: a bag of salt** | Found in chests or lying about, carried in place of a flare, thrown 26 studs. A white patch 9 studs round for 9 seconds: 40 % of its speed in it, and a borrowed face is gone at once. **A friend feels nothing, so it is also a test.** Salt on the doorsill against witches and haints is told in the Appalachians; what we found are mostly popular pages, not a scholar's collection |
 
 ### The ability: a borrowed face
 1. **Learn a face.** Look at a survivor within 45 studs for 2.5 seconds in all. The others are grey in the choice.
 2. **Hold** the key to choose, **tap** for the last one. It folds together for 1.6 s: loud cracking, heard from 60 studs. Whoever sees it knows. On the ground stays **a flat heap of its black hair** for 60 seconds, as evidence (it was to be an empty husk, but nothing of ours may look like somebody's skin).
 3. **Now it is that person:** body, clothes, accessories, walk, run, lamp. The same sizes and hit shape as everybody. It can crouch and switch the lamp. It **can't hit, carry or jump a window**, and that last one is also a tell: ask it to follow you through one.
-   **Once per disguise it can call:** it plays the last call that player really made, in that player's voice, exactly the same, only the end goes flat. Our own recorded lines, never anybody's microphone. If that player hasn't called yet, it has nothing to say.
+   **It says nothing in disguise.** (Built, but off: once per disguise it could repeat the last call that player made. `Ability.Calls = true` in Config brings it back.)
 4. **The same key turns it back:** 1.2 s. The body jerks upright, the arms fall down too long, it screams. It hardly moves meanwhile (4 studs/s), and its first blow comes 0.5 s later at the earliest.
 5. 40 seconds at most (6 less for every nest that burned), then it turns back by itself. 28 seconds until the next time, 3 if it took it back while folding.
 
@@ -78,10 +79,9 @@ Different from Bigfoot's redwood camp: a village and a fair instead of a camp, b
 | Look | **It is a mirror image: the lamp is in its left hand.** Everybody else carries it in the right | A close look, about 40 studs by night |
 | Look | It is cold, everybody's breath smokes. **Its breath doesn't** | 15 studs |
 | Listen | One dry knuckle crack every 7 to 10 s | 18 studs |
-| Listen | **It only says what your friend has already said.** The same call twice, the second one flat at the end: that wasn't your friend | You have to listen |
-| Ask | Call out (`C`): a real friend can answer with something new. It can't | You are heard 150 studs away |
+| Ask | **It never answers.** Call out (`C`): a real friend can | You are heard 150 studs away |
 | Test | A blue door. A friend can follow you in | You have to be at one |
-| Test | A flare: its shape breaks and it is stunned for 4.5 s. At a friend it does nothing and is gone | A flare |
+| Test | A flare or a bag of salt: its shape breaks. At a friend it does nothing and is gone | A flare, or the salt |
 | World | Crickets and a far dog. They stop within 40 studs of it, disguised or not | You have to notice |
 
 The left hand must work for everybody: it is said in one line at the start and on the death screen, and never by the HUD during a round.
@@ -128,9 +128,9 @@ Pictures: `art/our-four/skinwalker-body.jpg`, `-face`, `-moves`, `-scream`. Buil
 ## Checked against the others
 | | Lies with | Your answer |
 |---|---|---|
-| Wendigo | a voice, from far away, never seen, any line it likes | don't follow voices |
+| Wendigo | a voice, from far away, only heard | don't follow voices |
 | Krampus | standing still among costumes | count them |
-| **The Skinwalker** | **a body, close up, that can only repeat** | **listen for the same words twice, look at the lamp, go through a blue door** |
+| **The Skinwalker** | **a body, close up, only seen** | **look which hand has the lamp, go through a blue door, throw salt** |
 
 **Verbs no other mission has:** paint, and burn. The Yeti also has three ways out. What is new: the first job makes the map safer for you, the second makes the monster weaker, and both are seen by everybody.
 
@@ -159,16 +159,28 @@ Colour: blue-grey fog, rust and dead leaves, warm bulbs only where something can
 At most 3,000 of the credits that are left, so that 5,000 stay. In layers from the approved set first. New: cracking (3), breath in, scream, arc lamp, fairground organ that is out of tune (1 loop), crickets that stop. Players: 8 lines in 6 voices, such as "Is that really you?", "Which hand is your lamp in?", "Say something!", "There's two of you!", "Get behind the blue door!".
 
 ## Film
-**Shot plan, 26 Dec 2026. Our decision, Brady hasn't seen it.** The coordinator said to start with what is cheap to change, so there is a rough version in `Cinema/Films/Double` and no narrator recorded. Four takes, 67 s, about 65 words. It is never seen as itself, and the one in front of the glass is a copy of whoever watches, so nobody is accused before the round.
+**Shot plan, 26 Dec 2026, 14:50 ET. Brady got six stills of it and hasn't answered yet.** `Cinema/Films/Double`, no narrator recorded. Five takes, 67.9 s, about 65 words, no mirrors any more. It is never seen as itself, and the one at the door is a copy of whoever watches, so nobody is accused before the round.
 
 | | Shows | Words |
 |---|---|---|
-| 1. The grave, 15 s | The newest grave, dug open from inside. The camera lifts to the church, where the light is on | Sallow Fork, Kentucky, 1962. On Tuesday they buried a man. On Friday he came home for supper |
-| 2. Supper, 18 s | Five at a long table. Four eat, he sits with flat hands. Behind him a covered mirror. The bulbs go out for a second and a half, and only he is left, looking at us | The mirrors were covered, as they are after a death. So nobody saw what sat down with them. By morning the hollow was empty |
-| 3. The door, 15.5 s | Somebody paints a door blue by lamplight, a friend walks in past the brush | While one house lets it in, every road leads back here. So paint the doors blue. It can't come past that. Then burn its nests, and get out |
-| 4. The threshold, 18.5 s | A friend walks in through the blue door. Then you come a second time, and stop before it, the lamp in the left hand. Only the head tips over. Black, one crack | A friend can follow you in. If somebody stops at the door, look which hand holds the lamp |
+| 1. The grave, 14.6 s | The newest grave, dug open from inside. The camera lifts to the church, where the light is on | Sallow Fork, Kentucky, 1962. On Tuesday they buried a man. On Friday he came home for supper |
+| 2. Supper, 15.4 s | Five at a long table. Four eat, he sits with flat hands. The bulbs go out for a second and a half, and only he is left, looking at us | They set him a place, and nobody asked. He never touched his plate. By morning the hollow was empty |
+| 3. The door, 13.4 s | Somebody paints a door blue by lamplight, a friend walks in past the brush | While one house lets it in, every road leads back here. So paint the doors blue. It can't come past that |
+| 4. The nest, 8.6 s | You kneel at a nest, hold a match to the hair, it catches. Something screams behind the trees and your head turns | Then burn its nests. You will hear it scream. Then get out |
+| 5. The threshold, 15.9 s | A friend walks in through the blue door. Then you come a second time, and stop before it, the lamp in the left hand. Only the head tips over. Black, one crack | A friend can follow you in. If somebody stops at the door, look which hand holds the lamp |
 
 **Before the narrator is recorded:** Brady's yes, a look at a map of Kentucky for a real Sallow Fork, and the credits (at most 3,000 for this monster).
+
+## Checked against Dead by Daylight and the budget, 26 Dec 14:50 ET
+Principles only, from `plan/DEAD-BY-DAYLIGHT.md`. Measured in the place, in studs.
+| | Found | |
+|---|---|---|
+| Nests | The nearest two 79 apart, the ones a round picks never closer than 143. 1.6 to 2.5 times as many as needed | Good |
+| Roads | 502 to 546 apart | Good |
+| Doors | 125 and more apart, except three miners' houses at 40 | Fixed: the middle one is out. 10 for 7 |
+| Things to use in a chase | 48 windows, 13 things to pull down, 29 hiding places. Half of the map has one within 35, 90 % within 73 | The southeast corner and the east edge are thin |
+**The budget of `method/monster-styles.md`:** hook, borrowed face, thin with blue doors as its price. It had nothing it can't stand, so it was **one under**. The bag of salt fills that, and it fits now. The nests are the mission, not a second drawback.
+**Second chance (`Game/Second`):** whoever is caught first lives on and everybody is told at once, so the free face after a first catch fools nobody. It still works at the last catch.
 
 ## Still to check
 **Brady, 26 Dec 13:41 ET, about all monsters:** *"make sure u rlly researching dead by daylight and using it as inspo"*. The monsters thread writes that research down for everybody. Then compare: how far apart the doors and nests are, how many spare ones, what guarding is worth, how long chases last. Principles only, not their characters or exact mechanics.

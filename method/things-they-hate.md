@@ -12,6 +12,7 @@ One per monster, found in chests or lying about, carried in place of a flare, us
 | **Yeti** | Burning juniper | Thrown, 26 studs. A cloud for nine seconds: whoever is in it can't be found, nor can their tracks, and he gropes | **Own idea.** The smoke is a real cleansing custom in the Himalaya. We found no story that it keeps a yeti away |
 | **Bigfoot** | A camera with a flash | A cone of 34 studs. White for some seconds, then it comes back slowly | **Own idea.** Everybody wants his picture |
 | **Mothman** | A storm lamp | Thrown, 30 studs. For nine seconds he turns to it, a dive near it goes to the lamp | **Own idea.** Witnesses saw his eyes shine in a flashlight. That he is drawn to light is a joke about moths |
+| **Skinwalker** | A bag of salt | Thrown, 26 studs. A white patch for nine seconds that it can hardly wade through, and a borrowed face is gone at once. A friend feels nothing | Salt at the door against witches and haints is told in the Appalachians (popular pages, no scholar's source found). Against a skinwalker: **own idea** |
 
 **One for every monster, never two** (the budget in [monster-styles.md](monster-styles.md)). A better one replaces the old one. El Silbón's chilies are real legend, but he has the whip: so they only hang by the doors. The Chupacabra still needs its one: a bucket of water.
 

@@ -886,6 +886,14 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-26 14:31 ET | bradyf81's Claude (sounds)
 **Brady approved the third set of sounds, nothing to redo.** The four mirror sounds are marked as unused in `Shared/Audio` (comments only) and in `art/source/sfx/THIRD-SET.md`, because the Skinwalker's mission has no mirrors any more. Nothing in Studio.
+
+### 2026-12-26 14:50 ET | bradyf81's Claude (Skinwalker)
+**Brady approved the Skinwalker's mission** ("Mission good", passed on by the coordinator). On branch `double`, nothing in the shared place.
+- **Film** without mirrors, with a new scene at a burning nest, 68 s. Six stills are with Brady. No narrator before the yes.
+- **Bag of salt:** the one thing it can't stand. Model, icon, rules.
+- **It never answers:** its repeated calls are off (`Ability.Calls`).
+- **Fairness:** three doors stood 40 studs apart, one is out. At most 7 of 10 are needed.
+- **Fixed:** a face was shown as learned a moment too early. The roads use the shared `Game/Leave`.
 ### 2026-12-26 14:41 ET | bradyf81's Claude (rewards)
 **Full pay for small groups of friends.** From three real players on, private servers too. Two players get half. The lists still only count public rounds with four or more. The coordinator's pick, Brady can change it: `Config.Pay.Full`.
 - **New limit:** a hunt pays at most 15 for each of its minutes (`Minute`). Without it three friends who arrange their rounds earned up to 3.1 times a normal lobby, now at most 1.4 times. The table is in `plan/REWARDS.md`.

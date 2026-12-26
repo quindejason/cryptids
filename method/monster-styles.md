@@ -28,7 +28,7 @@ Brady, 26 Dec 2026: the monsters "all slap you, and their ability just makes the
 | Krampus | 1 | 1, but the longest: lock on, throw, reel in, heave, a friend helps, trees break it | looks like a costume / his bells | hand bell | **One over:** the bowls of sweets (faster, but he sees you) |
 | Mothman | 1 | 1 | sees lights / light draws him | storm lamp | **Half over:** he also never touches water |
 | Chupacabra | 1 | the old one | the old one | **none** | **Under:** the hop, smells the hurt / afraid of water, a bucket of water. Water twice, like the Wendigo's fire |
-| Skinwalker | 1 | 1 | as thin as a person / lamps show it | to be checked on its branch | Its own thread |
+| Skinwalker | 1 | 1 | as thin as a person / blue doors | bag of salt (on branch `double`) | **Fits.** It was one under until the salt |
 
 ## The table
 
