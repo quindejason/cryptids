@@ -44,7 +44,7 @@ return function(map, look)
 		if p:IsA("BasePart") and not p.CanCollide and p.Transparency < 0.9 and p.Material ~= Enum.Material.Neon and not named(SOFT, p) then
 			local s = p.Size
 			local wide, high = math.max(s.X, s.Z), math.max(s.X, s.Y, s.Z)
-			local leaves = p:IsA("MeshPart") and p.DoubleSided and p:FindFirstChildOfClass("SurfaceAppearance") and p:FindFirstChildOfClass("SurfaceAppearance").AlphaMode == Enum.AlphaMode.Transparency
+			local leaves = p:IsA("MeshPart") and p:FindFirstChildOfClass("SurfaceAppearance") and p:FindFirstChildOfClass("SurfaceAppearance").AlphaMode == Enum.AlphaMode.Transparency
 			local shell = math.min(s.X, s.Z) > SHELL and (p.Name:find("Barn") or not named(OPEN, p)) or p.Parent:GetAttribute("Model") == p.Name
 			if high > 1.2 and wide > 0.4 and not leaves and not shell then
 				table.insert(list, p)

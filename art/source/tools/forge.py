@@ -62,7 +62,7 @@ class Forge(Plain):
 
     @property
     def leaf(self):
-        return self.name.endswith("_Leaf")
+        return self.name.endswith(("_Leaf", "_Rime"))              # Rime = the snow on a bough: cards too, seen from above only
 
     def add(self, pts, nrm, faces, uvs):
         if self.deep == 0:
@@ -346,8 +346,9 @@ def finish(prop, shapes, ground=True, reach=5.0, moss=0.0, dirt=.6, deep=1.25, l
             made[key] = mesh(prop + "_" + key, Q, M, count, c)
     for s in shapes:
         if s.leaf and s.p:
-            made["Leaf"] = Plain.mesh(s)
-            made["Leaf"].name = prop + "_Leaf"
+            card = s.name[-4:]
+            made[card] = Plain.mesh(s)
+            made[card].name = prop + "_" + card
     return made
 
 
@@ -499,7 +500,7 @@ def shoot(file, made, out, skin, views, size=700):
         lo, hi = np.full(3, 1e9), np.full(3, -1e9)
         for key, o in obs.items():
             axis = next((int(ch) for ch in key if ch.isdigit()), 0)
-            if key != "Leaf":
+            if key not in ("Leaf", "Rime"):
                 o.data.materials.clear()
                 o.data.materials.append(look_of(key.rstrip("bcdefgh").rstrip("012"), out))
                 o.matrix_world = Matrix(TURN[axis].T.tolist()).to_4x4()
@@ -507,8 +508,8 @@ def shoot(file, made, out, skin, views, size=700):
                 import propkit
                 if not o.data.materials:
                     propkit.OUT = out
-                    o.data.materials.append(bpy.data.materials.get(skin.title() + "Leaf") or propkit.picture(skin, "leaf", None))
-            a = kit.coords(o) @ (TURN[axis] if key != "Leaf" else np.eye(3))
+                    o.data.materials.append(bpy.data.materials.get(skin.title() + key) or propkit.picture(skin, key.lower(), None))
+            a = kit.coords(o) @ (TURN[axis] if key not in ("Leaf", "Rime") else np.eye(3))
             lo, hi = np.minimum(lo, a.min(0)), np.maximum(hi, a.max(0))
         for m, o2 in made.items():
             for o in o2.values():

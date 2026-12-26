@@ -1,6 +1,6 @@
 # trees.py : the winter wood round Krampus's village: spruces under snow, bare larches, stumps, rocks and logs with snow on them, drifts. Kit TirolTrees. Also meant for the Wendigo and the Yeti.
 #   b.sh tirol/trees.py look [names]     pictures            b.sh tirol/trees.py     TirolTrees.glb and its Notes
-# The boughs carry the picture of the redwoods' sprays (Forge.LEAF); the snow on them is a shape of its own.
+# The boughs carry the picture of the redwoods' sprays (Forge.LEAF), the snow on them a picture made from it (Forge.RIME, tirol/rime.py).
 import sys, os, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "..", "tools"), os.path.join(HERE, "..", "fork"), os.path.join(HERE, "..", "fair")]
@@ -39,19 +39,17 @@ def bough(w, l, r, c, a, long, wide, droop, snow, rect, rows=4):
     l.sheet(g, rect, lambda x, n_: unit(np.asarray(x) - mid) + V(0, 0, .45))
     if snow <= 0:
         return
-    f = r.uniform(0, 6.28)
-    out = []
-    for t, k in ((.07, .30), (.20, .72), (.34, .62), (.48, 1.0), (.62, .66), (.76, .80), (.93, .26)):       # it lies in lumps, the green looks out between them
-        half = .235 * k * (1 + .25 * math.sin(t * 9 + f))
-        up = snow * (.55 + .45 * k) * (1 + .2 * math.sin(t * 7 + f * 2))
-        out.append([P(t, -half, -.05), P(t, -half * .62, up * .78), P(t, .04, up), P(t, half * .62, up * .8), P(t, half, -.05)])
-    first, last = P(.03, 0, .02), P(1.0, 0, .02)
-    loft(w, [[first] * 5] + out + [[last] * 5], SNOW, (False, False), False)
+    # its picture has the holes and the ragged edge (tirol/rime.py), the card has the height: thick in the middle, and down to the twigs at its rim
+    f, u = r.uniform(0, 6.28), (rect[2], rect[1] * 4, rect[0], min(1, rect[3] * 4))      # turned round, so that its face looks up
+    rows = 6 if long > 5 else 4
+    up = lambda t, m: .05 + snow * 1.25 * max(0, 1 - (2.1 * abs(m)) ** 2.4) * min(1, 6 * (1 - t) + .15, 5 * t + .2) * (1 + .35 * math.sin(t * 11 + f) + .2 * math.sin(m * 17 + f * 2))
+    g = [[P(t, m, up(t, m)) for m in (.5, .24, 0, -.24, -.5)] for t in np.linspace(1, 0, rows)]
+    w.sheet(g, u, lambda x, n_: unit(n_ * (1 if n_[2] > 0 else -1) + V(0, 0, .8)))
 
 
 def spruce(name, seed, tall, wide, n, low=.05, snow=.42, r0=None, lean=(0, 0), whorl=5, bark=SPRUCE, thick=1.0):
     """tall, wide = how far the lowest boughs reach. Boughs sit in rings of `whorl`, that is what makes it a spruce."""
-    f, s, w, l = shp(name, "Foot", 5), shp(name, None, 24, along=2), shp(name), shp(name, leaf=True)
+    f, s, w, l, q_ = shp(name, "Foot", 5), shp(name, None, 24, along=2), shp(name), shp(name, leaf=True), shp(name, leaf="Rime")
     w.long = 9
     r = R(seed)
     r0 = r0 or tall * .0165 + .12
@@ -72,7 +70,7 @@ def spruce(name, seed, tall, wide, n, low=.05, snow=.42, r0=None, lean=(0, 0), w
             c = at(t) + V(0, 0, z)
             long = reach * r.uniform(.82, 1.12)
             q = r.random()
-            bough(w, l, r, c, a, long * 1.04, long * r.uniform(.60, .74) + .5, long * (.62 - .30 * (1 - k)) * r.uniform(.75, 1.2) * thick, snow * (0 if q < .13 else r.uniform(.7, 1.25)) * (.55 + .45 * k), BOUGH if q < .55 else SPRAY, 4 if long > 5 else 3)
+            bough(q_, l, r, c, a, long * 1.04, long * r.uniform(.60, .74) + .5, long * (.62 - .30 * (1 - k)) * r.uniform(.75, 1.2) * thick, snow * (0 if q < .13 else r.uniform(.7, 1.25)) * (.55 + .45 * k), BOUGH if q < .55 else SPRAY, 4 if long > 5 else 3)
             if long > 6.5:                                 # the bare wood you see from below
                 d = V(math.cos(a), math.sin(a), 0)
                 s.tube([c + d * r0 * .5, c + d * long * .42 - V(0, 0, long * .20)], [.05 + long * .012, .03], SPRUCE2, 4, caps=False)
@@ -84,9 +82,10 @@ def spruce(name, seed, tall, wide, n, low=.05, snow=.42, r0=None, lean=(0, 0), w
         side = unit(np.cross(d, V(0, 0, 1))); up = np.cross(side, d)
         g = [[c + d * long * k + side * long * .6 * m for m in (-.5, 0, .5)] for k in (1, .5, 0)]
         l.sheet(g, SPRAY, lambda x, n_, mid=c - V(0, 0, 6): unit(np.asarray(x) - mid) + V(0, 0, .3))
-    lathe(w, at(1.0) - V(0, 0, .5), (0, 0, 1), [(0, .30), (.35, .24), (.8, .10), (1.0, .02)], SNOW, 7)
+    if tall > 20:
+        lathe(w, at(1.0) - V(0, 0, .4), (0, 0, 1), [(0, .16), (.35, .15), (.7, .07), (.8, .01)], SNOW, 7)
     NOTES.setdefault(name, [])
-    return [f, s, w, l]
+    return [f, s, w, l, q_]
 
 
 @prop
@@ -116,7 +115,7 @@ def SpruceYoung():                           # 13 high, buried to its hem. You s
 
 @prop
 def SpruceChild():                           # 6.5 high
-    return spruce("SpruceChild", 25, 6.5, 2.9, 20, .06, .5, r0=.16, thick=1.2)
+    return spruce("SpruceChild", 25, 6.5, 2.9, 26, .06, .4, r0=.11, thick=1.2)
 
 
 def far(name, seed, tall, wide, rows):
