@@ -22,7 +22,8 @@
 
 - **Standing still pays nothing.** You have to walk 40 studs, do a job or catch somebody. Walking out pays nothing, unless you were caught first.
 - **Being caught early still pays,** and you get the win as well if your side wins.
-- **Fewer than four people, or a private server: half, and nothing for the lists.** The report says so. Rounds under 90 seconds pay no bonus for the win.
+- **From three real players on it pays in full, private servers too** (the coordinator's pick, 26 Dec, Brady hasn't answered yet): the game is for friends. Two players get half, and the report says so. **The lists** only count public rounds with four or more. One setting each: `Config.Pay.Full` and `People`.
+- **A hunt pays at most 15 for each of its minutes** (`Minute`), so arranged short rounds aren't worth it. Rounds under 90 seconds pay no bonus for the win or for getting away.
 - **Levels:** all Evidence ever earned. The first level costs 10, so everybody has it after one round. Then 30 x the level, 300 at most. Every level gives 25 Evidence. Levels 5, 10 and 20 give a light nobody can buy. The level stands over your head in the lobby.
 - **Looks:** six lights (Ranger green 60, Signal red 90, North face 160, Miner's brass at level 5, Camp lantern at 10, Ship's lantern at 20) and one look for each of five monsters (250). Same outline, size, eyes and sounds. Every light is equally bright and reaches equally far.
 - **The lists** in the lobby: most caught, most work done, most times out, each for this week (new on Monday, 00:00 UTC) and all time, the first five.
@@ -37,6 +38,17 @@ Simulation, 6,000 rounds for each setting, against made-up but reasoned players:
 | 60 % | 72 | 78 | 44 | 70 | 0.97 |
 
 It is the same from 3 to 9 survivors. Level 5 comes after about 4 rounds, level 10 after about 20 (3 hours), level 20 after about 64 (10 hours). **Check it against real rounds** (`Game/Tally`) once people have played. All numbers are in `Config.Pay`.
+
+**Three friends who arrange it,** against a normal lobby of eight (7 a minute for each person, waiting included):
+
+| What they do | Without the limit | With 15 a minute |
+|---|---|---|
+| Let themselves be caught at once | 2.4x | 0.9x |
+| Caught just after 90 seconds | 2.3x | 1.1x |
+| A job, a rescue, then caught | 2.7x | 1.4x |
+| The whole mission while the monster stands by | 3.1x | 1.4x |
+
+In the normal lobby the limit takes about 2 from a survivor and 6 from a monster on average, because very short rounds pay less.
 
 **Where the numbers come from:** Forsaken pays both sides, and the caught ones a little ([source](https://allthings.how/forsaken-how-to-get-player-points/)). Flee the Facility pays for each thing you do ([source](https://flee-the-facility.pages.dev/)). Murder Mystery 2 has a limit for each round ([source](https://progameguides.com/roblox/how-to-farm-coins-in-roblox-murder-mystery-2/)). Dead by Daylight has four categories with a cap ([source](https://deadbydaylight.wiki.gg/wiki/Score_Events)). Roblox on economies: [guide](https://create.roblox.com/docs/en-us/production/game-design/balance-virtual-economies).
 

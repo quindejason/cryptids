@@ -156,8 +156,10 @@ Config.Pay = {
 	Hits = 18, -- and for everybody it hits once
 	Short = 90, -- seconds: a hunt that ends sooner pays nothing for winning or getting away
 	Walk = 40, -- studs somebody has to move to have played at all
-	Half = 0.5, -- of everything, in a private server or with fewer than People players
-	People = 4, -- and only rounds with so many players count for the lists on the wall
+	Full = 3, -- real players a round needs to pay in full, private servers too: friends who only play together lose nothing. With fewer: Half
+	Half = 0.5,
+	Minute = 15, -- at most so much for every minute of the hunt, for each person. Otherwise friends who let themselves be caught earn three times as much as anybody else
+	People = 4, -- the lists on the wall only count rounds with so many real players, and never private servers
 	First = 10, Step = 30, Most = 300, -- levels: the first comes with the first round, then 60, 90, 120 ... never more than Most
 	Level = 25, -- what every new level pays
 	Rows = 5, -- names in each list on the wall

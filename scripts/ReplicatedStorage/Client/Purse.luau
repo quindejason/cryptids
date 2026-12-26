@@ -314,7 +314,7 @@ local function report(t)
 			text ..= "     New: " .. Looks.get(new).Name
 		end
 	end
-	lower.Text = tonight.half and text .. "     Small group: half" or text
+	lower.Text = tonight.half and text .. "     Two players: half" or text
 	if said and level > said then
 		Sounds.play("Stamp", 0.8)
 	end

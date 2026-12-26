@@ -1,12 +1,13 @@
 --[[ What a round is worth, as plain arithmetic: nothing here knows a player, a clock or the store. Numbers: Config.Pay.
        Pay.round(P, d)      -> lines { { text, amount } }, total
-         d = { role, active, jobs, rescues, held, hits, caught, lived, won, people (survivors at the start), long, half }
+         d = { role, active, jobs, rescues, held, hits, caught, lived, won, people (survivors at the start), long, half, seconds (how long the hunt was) }
        Pay.level(P, xp)     -> level, what is filled of the next one, how much that one takes
      The rules behind it (plan/REWARDS.md):
        - Doing something pays, on both sides, won or lost. Standing around pays nothing at all.
        - The monster's catches share one pot, however many people there are: otherwise a full lobby would pay it twice what anybody else gets,
          and there is a pass that gives more turns as the monster.
-       - Winning in the first moments (somebody left, friends who give up) pays only for what was done. ]]
+       - Winning in the first moments (somebody left, friends who give up) pays only for what was done.
+       - A night pays at most P.Minute for each of its minutes. In a normal round that is hardly ever reached. It is there for rounds friends arrange. ]]
 local Pay = {}
 
 local function capped(many, most)
@@ -46,6 +47,19 @@ function Pay.round(P, d)
 	end
 	if d.won and did and d.long then
 		add("Your side won", P.Win)
+	end
+	local most = d.seconds and math.floor(P.Minute * d.seconds / 60) or total
+	if total > most then -- a short night: every line gets smaller by as much, and together they are exactly what is paid
+		local sum, before, out = 0, 0, {}
+		for _, line in lines do
+			sum += line[2]
+			local upTo = math.floor(most * sum / total)
+			if upTo > before then
+				table.insert(out, { line[1], upTo - before })
+			end
+			before = upTo
+		end
+		return out, most
 	end
 	return lines, total
 end
