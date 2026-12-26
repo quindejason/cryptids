@@ -243,7 +243,7 @@ function On.KillStart(monster, victim)
 		Eyes.shake = 1.2
 	end
 	if not mine(monster) and not mine(victim) and victim then
-		Hud.announce((victim:GetAttribute("DisplayName") or "Someone") .. " has been caught. A flare can save them.")
+		Hud.announce((voice("") ~= "Double" and victim:GetAttribute("DisplayName") or "Someone") .. " has been caught. A flare can save them.")
 	end
 end
 

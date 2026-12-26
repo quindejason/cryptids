@@ -93,7 +93,7 @@ SPEC = {
         (2.0, dict(FOLDED)),
     ],
     # it stays on its knees and looks after itself. "gone": there is nobody there when the others come
-    "Victim": {"near": 4.9, "limp": 1.5, "long": 3, "ends": "gone", "from": 5, "fight": (58, 24, 70), "loose": (4, 8, 12), "keys": [
+    "Victim": {"near": 4.9, "limp": 1.5, "long": 3, "sure": 1.3, "kneel": True, "ends": "gone", "from": 5, "fight": (58, 24, 70), "loose": (4, 8, 12), "keys": [
         (.26, (0, -1.9, -5.05), (0, .10, 1), (0, 1, -.10), "snap"),
         (.70, (0, -2.40, -4.85), (0, .22, 1), (0, 1, -.22)),
         (1.25, (0, -2.40, -4.85), (0, .24, 1), (0, 1, -.24)),

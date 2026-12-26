@@ -270,6 +270,9 @@ end
 --[[ The finisher: it folds over whoever kneels before it, and they stand up again and walk off (Shared/Moves has its body until then).
      Whoever is caught is only reported missing after a while (Config, Late). ]]
 local function finisher(c, s)
+	if c.mask then
+		Disguise.drop(c, "back")
+	end
 	task.wait(A.Copy)
 	if c.killing ~= s or not face(s) then
 		return
