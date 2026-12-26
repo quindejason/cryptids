@@ -22,7 +22,7 @@ All of it in `Props`. Fronts are the part's front face (-Z).
 
 | Name | How many | What it is |
 |---|---|---|
-| `Power1..n` | At least 14, for 10 needed at most | A part, 3.4 x 3 x 0.8, front out of the wall, middle 4.4 above the ground. Somebody working covers 3.7 x 2.8 of it. **At least 60 studs apart,** all over the town, none on the far bank. The box on it is ours (`Client/Work`): put only the pipe and the meter around it |
+| `Power1..n` | At least 14. The mission never asks for more than two fewer than there are | A part, 3.4 x 3 x 0.8, front out of the wall, middle 4.4 above the ground. Somebody working covers 3.7 x 2.8 of it. **At least 60 studs apart,** all over the town, none on the far bank. The box on it is ours (`Client/Work`): put only the pipe and the meter around it |
 | Parts called `Bulb`, with a light | Everywhere | Street lamps, windows, signs. Off at the start. Each belongs to the nearest box, so spread them evenly. **Not every place gets one:** he sees people in the light |
 | `Way1..3` | 3, far apart (120 studs or more) | A model with the attribute `Title` in small letters: "the rail bridge", "the road bridge", "the ferry steps". Inside: the rows below |
 | `Lever` | One each | A part of 1 x 5 x 1, on the town side beside the barrier, with the crank model `Lever` in it, like `Winch1` at Bigfoot's |

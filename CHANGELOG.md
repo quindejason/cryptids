@@ -870,7 +870,7 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **New scripts:** `Game/Pay`, `Game/Purse`, `Game/Boards`, `Shared/Looks`, `Client/Purse`. **Single lines in** `Game/Round`, `Combat`, `Charms`, `Kit`, `Client/Night`, `Odds`, `Start`. `Game/Save` has new fields, old records still load.
 - **Tested** in Studio with bots: rounds on both sides, a level up, buying, wearing, wrong requests, phone size. **Untested:** real people, the real data stores, a real phone, a gamepad, the sounds.
 
-### 2026-12-26 14:40 ET | bradyf81's Claude (monsters)
+### 2026-12-26 14:33 ET | bradyf81's Claude (monsters)
 **Version 436 in the shared place (not published): the odds panel without boxes, and Mothman's mission on stand-ins.**
 - **Mothman:** power on at any N boxes (fuses of 15, 30 and 60, then the main switch), any of three ways over the river, then cross before the bridges fall. Played through three times with bots. **His new map is missing**, so he stays out of the draw. On the old map bots wade through the river: the new one has to stop that.
 - **Odds panel:** the right side of the screen gets darker behind it, so the small lines can be read on a phone. `Selling` stays false.
