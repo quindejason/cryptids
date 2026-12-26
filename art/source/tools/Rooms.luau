@@ -20,8 +20,9 @@ return function(map, o)
 	end
 	local tall, wide = o.tall or 11.5, o.wide or 5
 	local round = Enum.PartType.Cylinder          -- as round as a person is: a square one gets stuck in every house that stands crooked
-	local stand = probe(V3(4.0, 2, 2), round)     -- 1.2 to 5.2 above the floor: legs step over what is lower
-	local bent = probe(V3(2.4, 2, 2), round)      -- 1.2 to 3.6
+	local me = o.person or 2                      -- 2 = he fits through; 3.4 = bots find the way too (PathfindingService with a radius of 1.4)
+	local stand = probe(V3(4.0, me, me), round)     -- 1.2 to 5.2 above the floor: legs step over what is lower
+	local bent = probe(V3(2.4, me, me), round)      -- 1.2 to 3.6
 	local him = probe(V3(tall - 2.2, wide, wide), Enum.PartType.Cylinder)
 	local function free(p, at) p.CFrame = at return #workspace:GetPartsInPart(p, op) == 0 end
 	for _, g in map.Scenery:GetChildren() do

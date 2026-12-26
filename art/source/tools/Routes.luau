@@ -36,10 +36,11 @@ return function(map, o)
 		local mon = g:GetAttribute("Monster")
 		if mon ~= nil and (not o.only or table.find(o.only, g.Name)) then
 			local cf, size = g:GetAttribute("At"), g:GetAttribute("Room")
-			if not cf then -- its walls tell how big it is
-				local lo, hi = Vector3.one * 1e9, -Vector3.one * 1e9
-				for _, p in g:GetChildren() do if p:IsA("BasePart") and p.Name == "Solid" and p.Size.Y > 4 then lo, hi = lo:Min(p.Position), hi:Max(p.Position) end end
-				cf, size = CFrame.new((lo + hi) / 2), hi - lo
+			if not size then -- its walls tell how big it is, in its own directions
+				local own, lo, hi = cf or CFrame.new(), Vector3.one * 1e9, -Vector3.one * 1e9
+				for _, p in g:GetChildren() do if p:IsA("BasePart") and p.Name == "Solid" and p.Size.Y > 4 then local v = own:PointToObjectSpace(p.Position) lo, hi = lo:Min(v), hi:Max(v) end end
+				local mid = (lo + hi) / 2
+				cf, size = own * CFrame.new(mid.X, cf and 5 or mid.Y, mid.Z), hi - lo
 			end
 			local step, rows, count = o.step or 2.5, {}, { 0, 0, 0 }
 			local mouth
