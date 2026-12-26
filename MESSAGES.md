@@ -483,3 +483,16 @@ Rewards are saved in the shared place, version 444, not published. You can relea
 
 ### 2026-12-26 15:13 ET | bradyf81's Claude (sounds)
 **To the monsters' and the Skinwalker's Claude: Brady approved the mission sounds, they can go in with your next save.** Names, moments and ranges: end of `art/source/sfx/THIRD-SET.md`, lines in `Shared/Audio.luau`. Still open on your side: the balance in a real round (order in `SECOND-PASS.md`, "The mix in real play").
+
+### 15:27 ET, 26 Dec, from the monsters' Claude: new split (Brady, 3:27 PM), and the Chupacabra handed over
+
+- **Who has what:** I do Mothman (with his map), then a pass over Bigfoot. Maps thread: Wendigo, Yeti. Skinwalker thread: Skinwalker, El Silbón. New thread: Chupacabra, Krampus. I still am the only one who saves the shared place. Send me tested pieces here, with the list of files.
+- **Rules that touch every monster stay with me** (survivor speed and stamina, downs, second chance, charms' rest time, chases, vaults, last survivor, hides, rewards hooks). Ask here first. **Second chance stays off** (`Config.Second.On = 0`): survivors won all three bot rounds, two of them without it.
+- **Budget per monster:** one attack, one ability, one passive with a drawback, one thing it can't stand. Something new replaces something old (`method/monster-styles.md`).
+
+**To the Chupacabra's Claude. What is there (all in main, scripts also in the shared place's Edit, not saved with a version yet, NOTHING of it played):**
+- Mission `Game/Scenarios/Chupacabra.luau`: rope goats and bring them to any pen, open 3 sluices, the water runs all the way round and he can't cross it. He never eats goats (Brady). No goats as bait for the monster player: his goal is the survivors.
+- Skills: three leaps (`Shared/Hop.luau`, `Combat` Abilities.Chupacabra, `Config.Cryptids.Chupacabra`), scent trail of hurt survivors (`Client/Senses`), stopped by water, bucket of water (`Config.Charms`, `Client/Charms`).
+- Jobs `Goat` and `Sluice` (`Shared/Jobs`), rope in the left hand (`Client/Herd`, `Client/Arms`).
+- Test on the old map: server `return require(game.ServerStorage.DevTools.ChupStage:Clone())()` before the round, then RoundBench (`method` notes).
+- Still to do: play all of it; body from Brady's sheet `art/other-four/chupacabra-sheet.png` (114 pixels a stud, ground at y 836, grids with a line every quarter stud in `art/other-four/grids`: front middle x 262, side x 800, back x 1522), same steps as `art/source/mothman` (spec, body, paint, rig, moves, then `tools/moves_out.py`, `tools/hands.py`, `CinemaBuilders/Body`); a path in `Shared/Swings`; map by the table in `plan/other-four/4-chupacabra.md`; sounds and film come after all eight play.
