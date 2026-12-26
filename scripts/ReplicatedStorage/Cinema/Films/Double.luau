@@ -55,6 +55,8 @@ return function(f, Film)
 	for _, d in f.cast.Mirror.model:GetDescendants() do
 		if d.Name == "Glass" then
 			glass = d
+		elseif d.Name == "Frame" and math.min(d.Size.X, d.Size.Y, d.Size.Z) < 0.2 then
+			d.Transparency = 1 -- its wooden back: the other side of the glass is a place of its own here
 		elseif d.Name == "Sheet" then
 			for _, p in d:IsA("BasePart") and { d } or d:GetDescendants() do
 				if p:IsA("BasePart") then
@@ -68,8 +70,8 @@ return function(f, Film)
 	local function on(x, z, y)
 		return f:floor(V3(x, y or 6, z)) - f.c
 	end
-	local HOLD = { RightShoulder = { 34, 0, 10 }, RightElbow = { 62 } }
-	local HOLDS = { LeftShoulder = { 34, 0, -10 }, LeftElbow = { 62 } } -- the wrong hand
+	local HOLD = { RightShoulder = { 30, 0, 46 }, RightElbow = { 40 } } -- held out to the side, or nobody sees the lamp from behind
+	local HOLDS = { LeftShoulder = { 30, 0, -46 }, LeftElbow = { 40 } } -- the wrong hand
 	local function lantern(name, who, side, way, t)
 		local m = f.cast[who] and f.cast[who].model
 		if m then
@@ -91,7 +93,7 @@ return function(f, Film)
 	end
 
 	------------------------------------------------ the light of the wheel: a ray to the mirror, and one from there to the road
-	local M, ROAD = on(14, 100), V3(0, 7, 232)
+	local M, ROAD = on(-14, 100), V3(0, 7, 232)
 	local ARC = props.ArcLamp.Position - f.c
 	local HANG = M + V3(0, 5.2, 0)
 	local N = (((ARC - HANG) * FLAT).Unit + ((ROAD - HANG) * FLAT).Unit).Unit -- where the glass looks
@@ -141,7 +143,7 @@ return function(f, Film)
 	local OUT, BACK = 10.6, 12.1 -- the lights
 	local FLOOR, BENCH = 2.6, 1.95
 	local TABLE = V3(-113.5, FLOOR, -67)
-	local SEATS = { { "Mother", -3.4, -3.4 }, { "Baker", 3.3, -3.4 }, { "Him", 0, -3.4 }, { "Old", -4, 3.4 }, { "Guest", 3.8, 3.4 } }
+	local SEATS = { { "Mother", -4.2, -3.4 }, { "Baker", 3.4, -3.4 }, { "Him", -0.9, -3.4 }, { "Old", -4, 3.4 }, { "Guest", 3.8, 3.4 } }
 	local lamps
 	local function power(t)
 		if t < OUT then
@@ -155,7 +157,7 @@ return function(f, Film)
 		for light, b in lamps do
 			f:borrow(light, "Brightness", b * 0.45 * power(t))
 		end
-		f:place("Covered", V3(-116.6, FLOOR + 2.9, -75.4), CFrame.lookAlong(V3(), V3(-0.15, -0.1, 1)))
+		f:place("Covered", V3(-114.7, FLOOR + 3.6, -76.2), CFrame.lookAlong(V3(), V3(-0.15, -0.1, 1)))
 		for i, s in SEATS do
 			local him = s[1] == "Him"
 			if him or t < (OUT + BACK) / 2 then
@@ -167,7 +169,7 @@ return function(f, Film)
 					pose = add(Sit, { RightShoulder = { 10 }, LeftShoulder = { 10 }, RightElbow = { 22 }, LeftElbow = { 22 }, Neck = { -16 + 20 * up, 0, 9 * up } })
 				else -- the others eat, and now and then one of them looks at him
 					local eat = max(0, sin(t * 1.1 + i * 2)) ^ 3
-					local eyes = sin(t * 0.5 + i * 1.9) > 0.35 and TABLE + V3(0, 4.6, -3.4) or TABLE + V3(s[2] * 0.5, 3.4, 0)
+					local eyes = sin(t * 0.5 + i * 1.9) > 0.35 and TABLE + V3(-0.9, 4.6, -3.4) or TABLE + V3(s[2] * 0.5, 3.4, 0)
 					pose = add(add(add(Sit, breath(t, i)), People.look(p, toward, eyes, 60)), { RightShoulder = { 26 * eat }, RightElbow = { 52 * eat }, Waist = { -6 * eat } })
 				end
 				People.stand(f, s[1], p, toward, pose, { seat = BENCH })
@@ -217,11 +219,18 @@ return function(f, Film)
 	local AT, NEAR = -0.8, 3.4 -- in front of the glass: this far left, this near
 	local function look(t)
 		shine(0, 0)
+		for _, name in { "Twin", "Seen" } do -- a Humanoid makes its body solid again every frame, and then the ray that looks for the ground finds the body itself
+			for _, d in f.cast[name] and f.cast[name].model:GetChildren() or {} do
+				if d:IsA("BasePart") then
+					d.CanCollide = false
+				end
+			end
+		end
 		mirror(0)
 		local away = ramp(t, GOES, GOES + 1.5)
 		local here = ramp(t, COMES, COMES + 1.7)
 		glass.Color = rgb(6, 7, 9)
-		glass.Transparency = 0.12 + 0.5 * (1 - ramp(t, GOES + 0.3, GOES + 1.3))
+		glass.Transparency = 0.04 + 0.76 * (1 - ramp(t, GOES + 0.3, GOES + 1.3))
 		local face = HANG + V3(0, 0.4, 0)
 		if f.cast[you] then
 			local p = before(3.5, 0.2)
@@ -247,9 +256,9 @@ return function(f, Film)
 		end
 		if f.cast.Twin and here > 0 then
 			local p = before(AT - 7 * (1 - here), NEAR + 1.5 * (1 - here))
-			local pose = add(here < 1 and People.step(7 * here / 2.7) or Stand, HOLDS)
+			local pose = add(here < 1 and People.step(7 * here / 2.7) or Stand, { LeftShoulder = { -8, 0, -62 }, LeftElbow = { 6 } }) -- far out: this lamp is what the words are about
 			local round = ramp(t, TURNS, TURNS + 0.55) -- only its head
-			pose = add(pose, { Neck = { 0, 150 * round, 10 * round } })
+			pose = add(pose, { Neck = { 6 * round, -140 * round, -8 * round } })
 			People.stand(f, "Twin", p, here < 1 and p + side * 5 or HANG, pose)
 			lantern("Lamp3", "Twin", "Left", -N, 0)
 		end
@@ -258,6 +267,9 @@ return function(f, Film)
 	------------------------------------------------ the camera
 	local function spot(right, far, y)
 		return M + side * right + N * far + V3(0, y, 0)
+	end
+	local function down(z, far, y) -- z = towards the road
+		return M + V3(0, y, z) + N * far
 	end
 	local G = V3(-118, 2.5, 96) -- the middle of the open grave, level with the ground
 	local fly = {
@@ -270,24 +282,24 @@ return function(f, Film)
 		rail({
 			{ 0, V3(-104, 9.6, -46), V3(-113, 6.6, -68), 46 },
 			{ 5, V3(-108.4, 8.8, -51), V3(-113.4, 6.6, -69), 44 },
-			{ OUT - 0.4, V3(-112.4, 8.2, -55.4), V3(-113.5, 6.7, -70), 40, rest = true },
-			{ BACK, V3(-112.6, 8.1, -55.8), V3(-113.5, 6.7, -70), 40, rest = true },
-			{ LONG2, V3(-113.2, 7.4, -61), V3(-113.5, 6.9, -70.4), 34, rest = true },
+			{ OUT - 0.4, V3(-113.4, 9, -55.4), V3(-114, 6.7, -70), 40, rest = true },
+			{ BACK, V3(-113.5, 9, -55.8), V3(-114, 6.7, -70), 40, rest = true },
+			{ LONG2, V3(-114.2, 8.4, -61), V3(-114.4, 6.9, -70.4), 32, rest = true },
 		}),
 		rail({
-			{ 0, spot(7, 5.5, 5.6), HANG + V3(-6, 1.6, -10), 56 },
-			{ LAMP, spot(6.6, 6.2, 5.8), HANG + V3(-7, 3, -14), 54, rest = true },
-			{ TURN + 1.4, spot(5, 8, 6.4), HANG, 52 },
-			{ TURN + 4, spot(3, 7, 7.4), HANG + V3(-7, 0, 26), 58 },
-			{ LONG3, spot(2, 5.5, 9.4), HANG + V3(-10, -1, 44), 50, rest = true },
+			{ 0, down(7, 5.5, 5.6), HANG + N * 6 + V3(0, 1.6, -10), 56 },
+			{ LAMP, down(6.6, 6.2, 5.8), HANG + N * 5 + V3(0, 3, -14), 54, rest = true },
+			{ TURN + 1.4, down(5, 8, 6.4), HANG, 52 },
+			{ TURN + 4, down(3, 7, 7.4), HANG + N * 5 + V3(0, 0, 26), 58 },
+			{ LONG3, down(2, 5.5, 9.4), HANG + N * 6 + V3(0, -1, 44), 50, rest = true },
 		}),
 		rail({
 			{ 0, spot(3.2, 10.6, 5.7), HANG + side * -0.4, 48 },
 			{ 4.6, spot(3.2, 9.8, 5.6), HANG + side * -0.3, 46, rest = true },
 			{ COMES + 2, spot(3.2, 9.5, 5.6), HANG + side * -0.4, 44, rest = true },
-			{ TURNS - 0.2, spot(2.8, 7.6, 5.4), HANG + side * -0.5, 40, rest = true },
-			{ TURNS + 1.6, spot(2.4, 7.2, 5.4), spot(-0.8, 3.4, 5), 30, rest = true },
-			{ LONG4, spot(2.4, 7.2, 5.4), spot(-0.8, 3.4, 5), 30, rest = true },
+			{ TURNS - 0.2, spot(2.2, 10.4, 5.6), HANG + side * -1.7, 44, rest = true },
+			{ TURNS + 1.6, spot(1.6, 8.4, 5), spot(-1.3, 3.4, 5.2), 38, rest = true },
+			{ LONG4, spot(1.6, 8.4, 5), spot(-1.3, 3.4, 5.2), 38, rest = true },
 		}),
 	}
 	local glow = rgb(255, 190, 104)
@@ -304,6 +316,7 @@ return function(f, Film)
 			},
 			lights = {
 				{ at = V3(-142, 26, 112), look = G, angle = 60, color = "moon", power = 1.5, range = 80, shadow = true },
+				{ at = V3(-98, 9, 46), color = glow, power = 2, range = 30, shadow = true }, -- behind the windows of the church
 			},
 			mist = { V3(-112, 4, 74), V3(50, 5, 40), 24 },
 			act = grave, bed = 0.6, loops = { ForestNight = 0.2 }, cues = {},
@@ -319,8 +332,8 @@ return function(f, Film)
 				{ 14, 17, "By morning the hollow was <red>empty</red>" },
 			},
 			lights = {
-				{ at = V3(-112, 12.4, -64), color = "lamp", power = function(t)
-					return 0.8 * power(t)
+				{ at = V3(-113, 12.6, -67), color = "lamp", power = function(t)
+					return 0.5 * power(t)
 				end, range = 26, shadow = true },
 			},
 			act = supper,
@@ -342,13 +355,13 @@ return function(f, Film)
 			lights = {
 				{ at = function() return HANG + N * 6 + V3(0, 5, 0) end, look = HANG, angle = 80, color = "moon", power = 0.7, range = 30, shadow = true },
 				{ at = function() return HANG + N * 0.6 end, color = glow, power = function(t)
-					return 1.4 * ramp(t, LAMP + 0.2, LAMP + 0.5)
+					return 0.45 * ramp(t, LAMP + 0.2, LAMP + 0.5)
 				end, range = 16, shadow = false },
-				{ at = function() return HANG + V3(-3, 3, 14) end, look = ROAD, angle = 34, color = glow, power = function(t)
+				{ at = function() return HANG + N * 3 + V3(0, 3, 14) end, look = ROAD, angle = 34, color = glow, power = function(t)
 					return 1.6 * ramp(t, TURN + 1.6, TURN + 2.6)
 				end, range = 60, shadow = false },
 			},
-			mist = { M + V3(-6, 4, 26), V3(40, 7, 60), 24 },
+			mist = { M + N * 6 + V3(0, 4, 26), V3(40, 7, 60), 24 },
 			act = light, bed = 0.6, loops = { ForestNight = 0.2, MirrorTurn = function(t)
 				return t > TURN and t < TURN + 2.6 and 0.5 or 0
 			end },
@@ -365,12 +378,12 @@ return function(f, Film)
 				{ 11.6, 14.2, "...look which <red>hand</red> holds the lamp" },
 			},
 			lights = {
-				{ at = "Lamp1", color = "flame", glass = glow, full = 0.4, power = 0.5, range = 14, flicker = "flame", shadow = true },
-				{ at = "Lamp2", color = "flame", glass = glow, full = 0.4, power = function(t)
-					return t < GOES and 0.5 or 0
+				{ at = "Lamp1", color = "flame", glass = glow, full = 0.05, power = 0.05, range = 14, flicker = "flame", shadow = true },
+				{ at = "Lamp2", color = "flame", glass = glow, full = 0.3, power = function(t)
+					return t < GOES and 0.3 or 0
 				end, range = 7, shadow = false },
-				{ at = "Lamp3", color = "flame", glass = glow, full = 0.4, power = 0.5, range = 14, flicker = "flame", shadow = true },
-				{ at = function() return spot(6, 11, 13) end, look = HANG, angle = 60, color = "moon", power = 0.8, range = 40, shadow = true },
+				{ at = "Lamp3", color = "flame", glass = glow, full = 0.15, power = 0.15, range = 14, flicker = "flame", shadow = true },
+				{ at = function() return spot(6, 11, 13) end, look = HANG, angle = 60, color = "moon", power = 0.3, range = 40, shadow = true },
 			},
 			mist = { M - N * 14 + V3(0, 4, 0), V3(20, 6, 40), 14 },
 			act = look,

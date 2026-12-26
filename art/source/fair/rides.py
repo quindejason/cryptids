@@ -335,7 +335,7 @@ def TallMirror():
     s = h.s
     W, H = 1.28, 2.45
     s.box((2 * W, .10, 2 * H), (0, .10, 0), h.w.frame)
-    s.box((2 * W - .1, .05, 2 * H - .1), (0, -.02, 0), SILVER)
+    # no silver plate here: the glass covers it anyway, and in the film somebody stands behind the glass
     for e in (-1, 1):
         s.tube([(e * W, 0, -H), (e * W, 0, H)], .17, GOLD, 8)
         s.tube([(-W, 0, e * H), (W, 0, e * H)], .17, GOLD, 8)
