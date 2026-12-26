@@ -9,6 +9,7 @@
 - **The goal and next steps are in `plan/`,** added by Brady on 23 Dec 2026. **Brady's design decisions count for both owners since 24 Dec 2026** (Brady: "Jason agrees with me"). Publishing, spending and deleting still need a yes.
 - **Carrying on? Read [`plan/NEXT.md`](plan/NEXT.md) first** (26 Dec 2026): Brady's notes from the first playtest, what is done, what is open and in which order.
 - **An eighth monster is being made (26 Dec):** The Skinwalker (`Double` in code), which wears one of the players. Design `plan/our-four/5-the-double.md`, body and moves `method/builds/double.md`. Map layout `art/source/fair/plan.py`. **Playable from start to end with bots in a test copy, not in the shared place** (26 Dec, 13:45 ET). Mission: paint the doors blue, burn its nests, get out by one of three roads (the mirrors are gone, Brady found them too complicated); all scripts on branch `double`, hooks listed in MESSAGES. Its own sounds are in, and a rough 67 s film runs. Missing: a test with two real players, narrator and last polish of the film (wait for Brady's yes to look and mission), new voice lines.
+- **Rewards are built on branch `rewards`, not in the shared place** (26 Dec, 14:27 ET): Evidence, levels, looks and three lists on the lobby's wall. Played with bots only. `plan/REWARDS.md`.
 - **Brady's four monsters are chosen:** Wendigo, El Silbón, Krampus and the Loch Ness Monster. Reference sheets are in `art/our-four/`, designs in `plan/our-four/`. Order of work: El Silbón, Wendigo, Krampus, Loch Ness Monster (all four done), then new bodies, maps and films for Bigfoot, Yeti, Mothman and Chupacabra.
 - **The Wendigo's rescue is built** (25 Dec, 20:10 ET): calls, digging, the walk home, false voices, the train. `method/builds/wendigo.md`, "The rescue, as built".
 - **El Silbón is in and can be rolled.** His own body, village, sounds, opening film and first-person view. Brady approved the model and loves the film. **Stand-ins for quindejason's side to replace:** his ability and his numbers. How it plugs in: `method/builds/our-place.md`. **New since Brady's notes:** he is silent and whistles every 8 seconds, without a direction.
@@ -53,7 +54,7 @@
 `GAME_GUIDE.md` says how each part works and what every script is for.
 
 ## Next
-1. Sound effects: Brady approved the second pass (26 Dec), `art/source/sfx/SECOND-PASS.md`. **The third set (El Silbón's sack, the Skinwalker) is uploaded and waits to be put in:** `art/source/sfx/THIRD-SET.md`. He has not heard it yet. The balance during real play is open.
+1. Sound effects: Brady approved the second and the third set (26 Dec), `art/source/sfx/SECOND-PASS.md` and `THIRD-SET.md`. **Next:** one batch for the Skinwalker's new mission, when its thread has sent the list. The balance during real play is open.
 2. Play each cryptid as a person, and fix what is wrong with hunting.
 3. Bots win Mothman, Bigfoot and Yeti once more.
 4. **Done:** two hits and El Silbón's bones. Next: real objectives for the Wendigo and Krampus, once their proposals are settled.

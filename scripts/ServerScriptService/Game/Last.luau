@@ -35,7 +35,7 @@ function Last:reaches(p)
 	if self.known[key] == nil then
 		local hull = self.monster.char:FindFirstChild("Hull")
 		local size = hull and hull.Size or Vector3.new(3, 10, 3)
-		local path = PathfindingService:CreatePath({ AgentRadius = size.X / 2 + 0.2, AgentHeight = size.Y + 1, AgentCanJump = true, WaypointSpacing = 12 })
+		local path = PathfindingService:CreatePath({ AgentRadius = size.X / 2 + 0.2, AgentHeight = size.Y + 1, AgentCanJump = true, WaypointSpacing = 12, Costs = State:GetAttribute("Cryptid") == "Mothman" and { Water = math.huge } or nil })
 		local found = false
 		for _, offset in Beside do
 			if not found and (offset == Vector3.zero or not Combat.cast(p, offset)) then

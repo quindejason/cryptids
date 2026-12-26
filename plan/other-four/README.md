@@ -5,7 +5,7 @@ Bigfoot, the Yeti, Mothman and the Chupacabra were built first by quindejason's 
 |---|---|---|
 | 1 | [`1-bigfoot.md`](1-bigfoot.md) | In the game since 25 Dec 2026 |
 | 2 | [`2-yeti.md`](2-yeti.md) | In the game since 25 Dec 2026, with a new mission |
-| 3 | Mothman | Next |
+| 3 | [`3-mothman.md`](3-mothman.md) | Body, dive and mission are in. Waits for his map |
 | 4 | Chupacabra | |
 
 What holds for all eight: `../our-four/LOOK.md`, `../our-four/HUNTING-AND-KILLING.md`. Brady's sheets: `../../art/other-four/`.

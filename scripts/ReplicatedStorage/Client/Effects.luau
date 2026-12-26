@@ -321,25 +321,76 @@ function On.Copied(monster, victim)
 	Sounds.at("BreathIn", rootOf(monster), 0.8, 40, 0.8)
 end
 
+local function boast()
+	local monster = View.cryptid()
+	if rootOf(monster) and voice("") == "Bigfoot" then -- he has roared too. He beats his chest
+		Bodies.play(monster, "Beat")
+		Sounds.at("BigfootBeat", rootOf(monster), 1.2, 200)
+	elseif rootOf(monster) and voice("") ~= "Wendigo" then -- that one has already screamed
+		Bodies.play(monster, "Roar")
+		task.wait(0.4)
+		Sounds.at(voice("Roar"), rootOf(monster), 1, 260, 0.92)
+	end
+end
 function On.Killed(victim, name)
 	if rootOf(victim) and voice("") ~= "Double" then -- that one leaves quietly
 		local at = rootOf(victim).Position
 		task.delay(0.35, Sounds.at, "BodyFall", at, 0.8, 90)
-		task.delay(0.8, function()
-			local monster = View.cryptid()
-			if rootOf(monster) and voice("") == "Bigfoot" then -- he has roared too. He beats his chest
-				Bodies.play(monster, "Beat")
-				Sounds.at("BigfootBeat", rootOf(monster), 1.2, 200)
-			elseif rootOf(monster) and voice("") ~= "Wendigo" then -- that one has already screamed
-				Bodies.play(monster, "Roar")
-				task.wait(0.4)
-				Sounds.at(voice("Roar"), rootOf(monster), 1, 260, 0.92)
-			end
-		end)
+		task.delay(0.8, boast)
 	end
 	Sounds.play("LowHit", mine(victim) and 0.45 or 0.3, 0.8)
 	if not mine(victim) then
 		Hud.announce(name .. " is missing")
+	end
+end
+
+-- Caught, but not for the last time (Game/Second): black, and then somewhere else
+function On.Taken(victim, name)
+	local skin = victim and victim:FindFirstChild("Ice")
+	if skin then
+		skin:Destroy()
+	end
+	task.delay(0.8, boast)
+	if not mine(victim) then
+		Hud.announce(name .. " is missing")
+		task.wait(3.2)
+		if View.role() == "Survivor" and victim:GetAttribute("Taken") then
+			Hud.announce(name .. " is still alive. Go and find them")
+			Sounds.play("BreathIn", 0.4)
+		elseif mine(View.cryptid()) and victim:GetAttribute("Taken") then
+			Hud.hint(name .. " got away once more. The others will go and look")
+		end
+		return
+	end
+	local black = View.make("Frame", { BackgroundColor3 = Color3.new(), BorderSizePixel = 0, Size = UDim2.fromScale(1, 1), ZIndex = 50 }, View.screen("Taken", 40, true))
+	Sounds.play("LowHit", 0.4, 0.8)
+	local root, from = rootOf(victim), rootOf(victim).Position
+	local began = os.clock()
+	repeat
+		task.wait()
+	until os.clock() - began > 5 or not root.Parent or (root.Position - from).Magnitude > 20
+	local run = game:GetService("RunService")
+	run:BindToRenderStep("CryptidsWake", Enum.RenderPriority.Camera.Value - 1, function()
+		if root.Parent then
+			workspace.CurrentCamera.CFrame = CFrame.lookAlong(root.Position, root.CFrame.LookVector)
+		end
+	end)
+	task.wait(0.5)
+	run:UnbindFromRenderStep("CryptidsWake")
+	Sounds.play("BreathIn", 0.7)
+	Cues.title("YOU ARE STILL ALIVE")
+	Hud.hint("Stay calm. You can't get up alone, but the others see where you are")
+	local fade = TweenService:Create(black, TweenInfo.new(1.6), { BackgroundTransparency = 1 })
+	fade:Play()
+	fade.Completed:Wait()
+	black.Parent:Destroy()
+end
+function On.Found(victim, name, by)
+	if mine(victim) then
+		Sounds.play("BreathIn", 0.7)
+		Hud.announce(by .. " found you. Next time it is over")
+	else
+		Hud.announce(by .. " found " .. name)
 	end
 end
 
@@ -601,6 +652,94 @@ function On.Ability(monster, id)
 end
 
 -- The end of El Silbón's night: he crumbles over his sack (Client/Bodies), whistles once more, very far away, and the lamps of the village burn as they should.
+local function brighten() -- every lamp takes a breath
+	for _, d in View.map():GetDescendants() do
+		if d:IsA("PointLight") and d.Parent.Name == "Flame" then
+			TweenService:Create(d, TweenInfo.new(3), { Brightness = d.Brightness * 1.9, Range = math.min(60, d.Range * 1.35) }):Play()
+		end
+	end
+end
+
+-- Krampus: the snow whirls up around him, and when it has settled only his basket is left, on its side
+function On.DrivenOut(monster)
+	local root = rootOf(monster)
+	if not root then
+		return
+	end
+	local foot = root.Position - Vector3.new(0, monster:GetAttribute("Tall") and monster:GetAttribute("Tall") * 0.5 or 5, 0)
+	local where, cloud, flakes = dustIn(Vector3.new(4, 2, 4), CFrame.new(foot + Vector3.new(0, 1, 0)))
+	local white = ColorSequence.new(Color3.fromRGB(214, 222, 232), Color3.fromRGB(150, 160, 174))
+	cloud.Color, flakes.Color = white, white
+	cloud.Size, flakes.Acceleration = NumberSequence.new(1.6, 5), Vector3.new(0, -3, 0)
+	Debris:AddItem(where, 8)
+	Sounds.at("Wind", root.Position, 0.9, 400, 1.3)
+	Sounds.at(voice("Roar"), root.Position, 0.8, 420, 1.15)
+	brighten()
+	local basket = monster:FindFirstChild("Basket")
+	local left = basket and basket:Clone()
+	if left then
+		for _, d in left:GetChildren() do
+			if d:IsA("JointInstance") or d:IsA("WeldConstraint") or d:IsA("Constraint") then
+				d:Destroy()
+			end
+		end
+		left.Anchored, left.CanCollide, left.CanQuery, left.CanTouch, left.LocalTransparencyModifier = true, false, false, false, 1
+		left.Parent = workspace
+		Debris:AddItem(left, 40)
+	end
+	for i = 0, 11 do
+		local turn = i * 0.9
+		where.Position = foot + Vector3.new(math.cos(turn) * 2.2, 0.8 + 0.75 * i, math.sin(turn) * 2.2)
+		cloud:Emit(9)
+		flakes:Emit(34)
+		if left and i == 5 then
+			local from = basket.CFrame
+			local rp = RaycastParams.new()
+			rp.FilterDescendantsInstances = View.actors()
+			local hit = workspace:Raycast(from.Position, Vector3.new(0, -30, 0), rp)
+			local ground = hit and hit.Position or foot
+			local to = CFrame.new(ground + Vector3.new(0, math.min(left.Size.X, left.Size.Z) * 0.42, 0)) * CFrame.Angles(0, select(2, from:ToOrientation()), 0) * CFrame.Angles(math.rad(86), 0, math.rad(9))
+			left.LocalTransparencyModifier = 0
+			basket.Transparency = 1
+			task.spawn(function()
+				local began = os.clock()
+				repeat
+					local k = math.min(1, (os.clock() - began) / 0.62)
+					left.CFrame = CFrame.new(from.Position:Lerp(to.Position, k * k)) * from.Rotation:Lerp(to.Rotation, k * k)
+					task.wait()
+				until k >= 1
+				Sounds.at("LogDrop", to.Position, 0.9, 200, 0.9)
+			end)
+		end
+		task.wait(Bodies.REST / 12)
+	end
+end
+
+-- One of the small bells on its post: the shell swings, the rope goes down and comes back
+function On.PostBell(bell)
+	local shell, rope = bell and bell:FindFirstChild("Shell"), bell and bell:FindFirstChild("Rope")
+	if not shell or bell:GetAttribute("Swings") then
+		return
+	end
+	bell:SetAttribute("Swings", true)
+	local rest, hang = shell:GetPivot(), rope and rope:GetPivot()
+	local began = os.clock()
+	repeat
+		local t = os.clock() - began
+		local fade = math.max(0, 1 - t / 1.5)
+		shell:PivotTo(rest * CFrame.Angles(math.sin(t * 9) * 0.75 * fade, 0, 0))
+		if rope then
+			rope:PivotTo(hang * CFrame.new(0, -0.45 * math.max(0, math.sin(t * 9)) * fade, 0))
+		end
+		task.wait()
+	until t >= 1.5 or not bell.Parent
+	shell:PivotTo(rest)
+	if rope then
+		rope:PivotTo(hang)
+	end
+	bell:SetAttribute("Swings", nil)
+end
+
 function On.AtRest(monster)
 	local root = rootOf(monster)
 	if not root then
@@ -610,11 +749,7 @@ function On.AtRest(monster)
 	local where, cloud, flakes = dustIn(Vector3.new(3, 1.6, 3), CFrame.new(foot + Vector3.new(0, 1, 0)))
 	Debris:AddItem(where, 7)
 	Sounds.at("ElSilbonIdle", root.Position, 0.5, 400, 0.94)
-	for _, d in View.map():GetDescendants() do
-		if d:IsA("PointLight") and d.Parent.Name == "Flame" then
-			TweenService:Create(d, TweenInfo.new(3), { Brightness = d.Brightness * 1.9, Range = math.min(60, d.Range * 1.35) }):Play()
-		end
-	end
+	brighten()
 	for i = 0, 9 do
 		where.Position = foot + Vector3.new(0, 0.8 + 0.7 * i, 0)
 		cloud:Emit(5)
@@ -733,34 +868,70 @@ function On.Blast(i)
 	task.delay(1.4, Sounds.at, "RockFall", front.Position, 1.4, 420, 0.75)
 end
 
-function On.BridgeFalls()
-	local map = View.map()
-	local bridge = map and map.Props:FindFirstChild("Bridge")
-	if not bridge then
-		return
+-- Mothman's crossings, at the end of his night: every Way's model Falls comes down, from its middle outwards
+local HANGS, RUNS = 1.3, 2.2 -- so long it groans and sags, and so long the break runs along it
+local function fall(model, first)
+	local cf, size = model:GetBoundingBox()
+	local way = size.X > size.Z and cf.RightVector or cf.LookVector
+	local long = math.max(size.X, size.Z) / 2
+	shakeFrom(cf.Position, 420, 1.8)
+	for i, s in { { "MetalGroan", 0 }, { "Collapse", 1.3 }, { "Boom", 1.7 }, { "MetalGroan", 0.7 }, { "Collapse", 2.4 }, { "BigHit", 3 }, { "Collapse", 3.5 } } do
+		if first or i % 3 == 2 then
+			task.delay(s[2], Sounds.at, s[1], cf.Position + way * (i - 4) * 9, 1.4, 700, 0.8 + i * 0.03)
+		end
 	end
-	shakeFrom(bridge:GetPivot().Position, 420, 1.8)
-	local where = bridge:GetPivot().Position
-	Sounds.play("HorrorHit", 0.35, 0.8)
-	for i, s in { { "MetalGroan", 0 }, { "Collapse", 0.3 }, { "Boom", 0.7 }, { "MetalGroan", 1.1 }, { "Collapse", 1.6 }, { "BigHit", 2.1 }, { "Collapse", 2.6 } } do
-		task.delay(s[2], Sounds.at, s[1], where + Vector3.new(0, 0, (i - 4) * 9), 1.4, 700, 0.8 + i * 0.03)
-	end
-	local middle = map:GetPivot().Position.Z - 62
 	local parts = {}
-	for _, p in bridge:GetDescendants() do
+	for _, p in model:GetDescendants() do
 		if p:IsA("BasePart") then
 			p.CanCollide = false
-			table.insert(parts, { p = p, cf = p.CFrame, wait = math.abs(p.Position.Z - middle) / 34 + math.random() * 0.4, spin = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 1.6 })
+			table.insert(parts, { p = p, cf = p.CFrame, mid = 1 - math.min(1, math.abs((p.Position - cf.Position):Dot(way)) / long), wait = HANGS + math.abs((p.Position - cf.Position):Dot(way)) / long * RUNS + math.random() * 0.4, spin = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 1.6 })
 		end
 	end
 	local start = os.clock()
-	while os.clock() - start < 5 and bridge.Parent do
+	while os.clock() - start < 7 and model.Parent do
+		local now = os.clock() - start
 		for _, d in parts do
-			local t = math.max(0, os.clock() - start - d.wait)
-			d.p.CFrame = CFrame.new(0, -26 * t * t, 0) * d.cf * CFrame.Angles(d.spin.X * t, d.spin.Y * t, d.spin.Z * t)
+			local t = math.max(0, now - d.wait)
+			if t < 3 then
+				local sag = math.min(now, d.wait) ^ 2 * d.mid * 0.7 + math.sin(now * 21 + d.mid * 9) * 0.05
+				d.p.CFrame = CFrame.new(0, -26 * t * t - sag, 0) * d.cf * CFrame.Angles(d.spin.X * t, d.spin.Y * t, d.spin.Z * t)
+			end
 		end
 		task.wait()
 	end
+end
+function On.BridgeFalls()
+	local map = View.map()
+	local first = true
+	for _, d in map and map.Props:GetChildren() or {} do
+		local falls = d.Name == "Bridge" and d or d.Name:match("^Way%d") and d:FindFirstChild("Falls")
+		if falls then
+			task.spawn(fall, falls, first)
+			first = false
+		end
+	end
+	Sounds.play("HorrorHit", 0.35, 0.8)
+	local char = View.player.Character
+	if first or not (char and char:GetAttribute("Over")) then
+		return
+	end
+	local eye, best = workspace.CurrentCamera.CFrame.Position, nil -- whoever stands on the far bank turns round to the one they came over
+	for _, d in map.Props:GetChildren() do
+		local falls = d.Name:match("^Way%d") and (d:FindFirstChild("Falls") and #d.Falls:GetChildren() > 0 and d.Falls or map.Props:FindFirstChild("Bridge"))
+		local at = falls and falls:GetBoundingBox().Position
+		if at and (not best or (at - eye).Magnitude < (best - eye).Magnitude) then
+			best = at
+		end
+	end
+	local from = os.clock()
+	local run = game:GetService("RunService")
+	run:BindToRenderStep("CryptidsWitness", Enum.RenderPriority.Camera.Value - 1, function(dt)
+		local c = workspace.CurrentCamera
+		c.CFrame = CFrame.new(c.CFrame.Position) * c.CFrame.Rotation:Lerp(CFrame.lookAt(c.CFrame.Position, best).Rotation, 1 - math.exp(-7 * dt))
+		if os.clock() - from > 1.1 or not best then
+			run:UnbindFromRenderStep("CryptidsWitness")
+		end
+	end)
 end
 
 Effects.blast = On.Blast -- the Yeti's film uses the same one

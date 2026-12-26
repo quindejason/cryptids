@@ -3,6 +3,9 @@
        second     the same for the second seat of whoever owns the pass, nil: as many as misses
        boosts     Monster Boosts they hold            escapes   rounds survived since the last free boost
        off        true: doesn't want to be the monster
+       purse      what they have to spend       xp   all they ever earned in rounds: their level (Game/Purse)
+       owns       { [look] = true }             light, skins = { [monster] = look }: what they wear
+       caught, jobs, lived    all time          week = { n, caught, jobs, lived }: the same for week number n
        receipts   the purchases that are already in here       done      the last changes that are already in here
        Save.get(player)               the record as it is now, or nil while it hasn't been read yet. Never write into it
        Save.change(userId, id, fn)    fn(record) changes it. id: a name nobody else uses, so that no change can happen twice
@@ -40,11 +43,15 @@ end
 
 local function whole(data)
 	local r = type(data) == "table" and copy(data) or {}
-	for name, normal in { misses = 0, boosts = 0, escapes = 0 } do
+	for name, normal in { misses = 0, boosts = 0, escapes = 0, purse = 0, xp = 0, caught = 0, jobs = 0, lived = 0 } do
 		r[name] = type(r[name]) == "number" and math.max(0, r[name]) or normal
 	end
 	r.second = type(r.second) == "number" and math.max(0, r.second) or nil
 	r.off = r.off == true
+	for _, name in { "owns", "skins", "week" } do
+		r[name] = type(r[name]) == "table" and r[name] or {}
+	end
+	r.light = type(r.light) == "string" and r.light or nil
 	r.receipts = r.receipts or {}
 	r.done = r.done or {}
 	return r

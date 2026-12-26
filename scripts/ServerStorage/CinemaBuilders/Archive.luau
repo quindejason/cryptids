@@ -33,7 +33,8 @@ end
 -- which way a wall looks: the room lies on its -Z side
 local NORTH, SOUTH, WEST, EAST = 180, 0, -90, 90
 
-return function(centre, name)
+-- only = "records": nothing is built again, the wall with the three boards comes into the lobby that stands
+return function(centre, name, only)
 	centre, name = centre or Vector3.zero, name or "Lobby"
 	local function find(path) -- the bench has no game around it
 		local at = ReplicatedStorage
@@ -45,13 +46,13 @@ return function(centre, name)
 	local Config = find({ "Shared", "Config" }) and require(find({ "Shared", "Config" }))
 	local Art = find({ "Shared", "Art" }) and require(find({ "Shared", "Art" }))
 	local old = workspace:FindFirstChild(name)
-	if old then
+	if old and not only then
 		old:Destroy()
 	end
-	local lobby = put("Model", { Name = name, ModelStreamingMode = Enum.ModelStreamingMode.Persistent, WorldPivot = CF(centre) })
+	local lobby = only and old or put("Model", { Name = name, ModelStreamingMode = Enum.ModelStreamingMode.Persistent, WorldPivot = CF(centre) })
 	local rooms = {}
 	for _, n in { "Hall", "Gallery", "Roof", "Cases", "Furniture", "Wing", "Shell" } do
-		rooms[n] = put("Model", { Name = n }, lobby)
+		rooms[n] = lobby:FindFirstChild(n) or put("Model", { Name = n }, lobby)
 	end
 	local b = setmetatable({ centre = centre, rng = Random.new(5), map = lobby, into = lobby, scenery = lobby, props = lobby, missing = {} }, MapKit)
 	local f = Forge.on(b, { "Archive" }, { require(script.Parent.ArchiveHall), require(script.Parent.ArchiveThings) })
@@ -80,6 +81,29 @@ return function(centre, name)
 		local dir = to - from
 		local p = b:bit(V3(0.2, 0.2, 0.2), CFrame.lookAt(from, to, math.abs(dir.Unit.Y) > 0.98 and Vector3.zAxis or Vector3.yAxis), INK, M.Metal, { Transparency = 1, CastShadow = false, Name = "Beam" })
 		return put("SpotLight", { Face = Enum.NormalId.Front, Angle = angle, Range = range, Brightness = bright, Color = color, Shadows = shadows == true }, p)
+	end
+	local function records() -- who did best: three sheets. The rewards script writes on every part with these names, their fronts are read from the west
+		for i, m in raise("RecordWall", at(57.55, 0, 30, EAST)).picture do
+			b:bit(V3(2.4, 0.08, 0.2), m[1], rgb(255, 150, 104), M.Neon, { Name = "Bulb", CastShadow = false })
+			spot(m[1].Position, m[1] * V3(0, -5, 0.9), 118, 12, 1.5, WARM)
+		end
+		for i, n in { "BoardCaught", "BoardJobs", "BoardSurvived" } do
+			b:part(V3(6, 8, 0.1), at(56, 6.3, 30 + (i - 2) * 6.8, 90), PAPER, M.SmoothPlastic, { Name = n, Transparency = 1, CanCollide = false, CanTouch = false, CastShadow = false }).Parent = lobby
+		end
+	end
+	if only == "records" then
+		if lobby:FindFirstChild("Records") then
+			lobby.Records:Destroy()
+		end
+		for _, p in lobby:GetDescendants() do -- the wall lamp that hung there, and the wall from the last time
+			if p:IsA("BasePart") and (p.Name:find("^Board%u") or p.Name == "RecordWall" or (p.Position - (centre + V3(58, 8.6, 30))).Magnitude < 3 and p.Size.Magnitude < 6) then
+				p:Destroy()
+			end
+		end
+		b.into = b:group("Records", function()
+			records()
+		end)
+		return "Records: " .. #b.into:GetDescendants()
 	end
 	local function gas(marks, bright, range, flicker) -- the glass bells of gas lamps: only the first carries the light of all
 		for i, m in marks.gas or {} do
@@ -475,14 +499,7 @@ return function(centre, name)
 		local glow = put("PointLight", { Color = rgb(120, 214, 150), Range = 5, Brightness = 0.5, Shadows = false }, l.Parent)
 		return l
 	end
-	-- who did best: three sheets. The rewards script writes on every part with these names, their fronts are read from the west
-	for i, m in raise("RecordWall", at(57.55, 0, 30, EAST)).picture do
-		b:bit(V3(2.4, 0.08, 0.2), m[1], rgb(255, 150, 104), M.Neon, { Name = "Bulb", CastShadow = false })
-		spot(m[1].Position, m[1] * V3(0, -5, 0.9), 118, 12, 1.5, WARM)
-	end
-	for i, n in { "BoardCaught", "BoardJobs", "BoardSurvived" } do
-		b:part(V3(6, 8, 0.1), at(56, 6.3, 30 + (i - 2) * 6.8, 90), PAPER, M.SmoothPlastic, { Name = n, Transparency = 1, CanCollide = false, CanTouch = false, CastShadow = false }).Parent = lobby
-	end
+	records()
 
 	raise("Desk", at(47.6, 0, 0, EAST))
 	raise("TableChair", at(51.4, 0, 0.6, EAST + 10) * deg(0, 0))

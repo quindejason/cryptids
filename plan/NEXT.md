@@ -18,6 +18,7 @@ Brady speaks for both owners. **Never publish** without his clear yes. Playtest 
 12. **No job may keep everybody in one place** (Brady, 26 Dec: "objectives that keep players kind of all in one area are unfair to the players, since it makes hunting way too easy"). Spots at least 70 studs apart, always more than needed, also for the way out. And no tool that has to be explained.
 13. **More skill, but nothing to learn first** (Brady, 26 Dec: "rlly rlly make this game balanced and fun for both teams, with replayability and more skill involved", "But do this without over complicating the game, so it's still fun for ppl js tryna join and play with their friends"). Depth goes into timing, moving and reading the monster. No new keys, bars or rules.
 14. **Dead by Daylight is the model** (Brady, 26 Dec), each monster with its own blow, ability and passive, **and true to its legend.** If the two disagree, the legend wins. What we took and what not: [`DEAD-BY-DAYLIGHT.md`](DEAD-BY-DAYLIGHT.md).
+15. **Every monster is equally complicated** (Brady, 26 Dec): one attack, one ability, one passive with its price, one thing it can't stand. New things replace something. Table of who is over or under: `../method/monster-styles.md`.
 
 How each monster is meant to play, with sources: [`../method/monster-styles.md`](../method/monster-styles.md).
 
@@ -41,7 +42,7 @@ How each monster is meant to play, with sources: [`../method/monster-styles.md`]
 - **Numbers of every real round:** `Game/Tally`, F2 > Results. Sums for all servers since the last publish in the data store "Rounds", nothing about who played. **Tune nothing before about 20 real rounds with a monster.** Never run in a published server yet.
 - **Monster odds panel:** only the percentage, pass and boost below it. Seen at 844x390. Not locked in by Brady: the old one is in `ServerStorage.Backup_2026-12-26_Odds2` and in git before the merge "simpler monster odds panel".
 
-**Waits for Brady's answer:** a second chance after the first catch; the Wendigo only heard and the Skinwalker only seen; weather.
+**Decided on 26 Dec** (Brady leaves balance to us: fair and fun for both sides, not complicated): **a second chance after the first catch** (`Game/Second`, written, not tested, can be switched off). **The Wendigo is only heard, the Skinwalker only seen:** nothing to build for the Wendigo, it never takes a shape. The Skinwalker must never call out. **Weather: later.**
 
 ## Open, in this order
 0. **Missions that don't keep to rule 11 or 12 yet.** Krampus: four small bells far apart (`Bell1..4`, on his new map), then they drive him out. Mothman: power at boxes, then ways over the river, then cross before they fall. Bigfoot: the rope bridge as a second way out (`Exit1`, `Bar1`, in the maps thread). Then three start places per side, and changing spots for the second job.
@@ -57,7 +58,8 @@ How each monster is meant to play, with sources: [`../method/monster-styles.md`]
 10. **Bigfoot's film** needs new camera places on the new map (cuts at most 180 studs apart, or the lamps are late: `../method/light-after-a-jump.md`), and a better repair scene. The others after their maps are rebuilt.
 11. El Silbón's bones as real models, own hands in first person, swimming (low priority).
 12. **Mothman,** then the **Chupacabra.** Mothman: turn the power back on at boxes around the town, the bridge comes down, cross before it falls; he never enters water; lights don't show through walls. Chupacabra: find the goats and bring them to safety. He never touches them.
-13. **Last: the finishers from the old stories** (below).
+13. **Rewards** (branch `rewards`, [`REWARDS.md`](REWARDS.md)): review, bring into the shared place, hang the three lists in the lobby. After about 20 real rounds compare what both sides earn.
+14. **Last: the finishers from the old stories** (below).
 
 ## Room for the Skinwalker in the table
 Eighth monster, own thread, design in [`our-four/5-the-double.md`](our-four/5-the-double.md). It wins by standing among you as one of you. When its numbers are set, its row goes into `../method/monster-styles.md`. No window climbing for it.

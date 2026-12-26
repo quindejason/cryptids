@@ -675,13 +675,16 @@ do -- countries, passes, private servers, free boosts
 		S.join(i)
 	end
 	pass(8)
-	check("where it isn't allowed nothing is offered", not S.sees(a).shop and not S.sees(a).more and not S.sees(a).withPass)
+	check("where it isn't allowed nothing is offered", not S.sees(a).shop and not S.sees(a).more)
 	check("nor while Roblox hasn't answered", not S.sees(b).shop)
 	S.press(a, "Boost")
 	S.press(a, "Pass")
 	check("and the server opens no shop", #S.prompts == 0)
-	check("the pass is a second seat", near(S.sees(c).chance, 2 / 11) and S.sees(c).pass and S.sees(c).withPass == nil)
-	check("the pass shows what it changes", near(S.sees(d).withPass, 2 / 12), S.sees(d).withPass)
+	check("the pass is a second seat", near(S.sees(c).chance, 2 / 11) and S.sees(c).pass)
+	S.press(c, "Pass")
+	check("whoever owns the pass can't buy it again", #S.prompts == 0)
+	S.press(d, "Pass")
+	check("the others can", #S.prompts == 1 and S.prompts[1].p == d and S.prompts[1].id == 222)
 	for _ = 1, 3 do
 		S.round({ monster = c, winner = "Survivors" })
 	end

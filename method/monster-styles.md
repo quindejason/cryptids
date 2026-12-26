@@ -9,6 +9,27 @@ Brady, 26 Dec 2026: the monsters "all slap you, and their ability just makes the
 - **Teach it in one line,** at the start of the round and on the death screen.
 - **Aim: a good player gets away in about half of all chases,** and a chase lasts 20 to 40 seconds. Bots can't prove that. Measure it with people.
 
+**The budget: the same for every monster.** (Brady, 26 Dec 2026: how complicated they are has to be consistent across the monsters. El Silbón shouldn't have a bunch of features while the rest don't, and it should never get too complicated.)
+
+| One attack | One active ability | One passive that balances | One thing it can't stand |
+|---|---|---|---|
+| One button. What follows by itself (the Wendigo's second claw) is still one | One button, one sign, one answer that takes timing | One sentence with a buff and its price. Not two of them | One object, picked up and used like a flare. See [things-they-hate.md](things-they-hate.md) |
+
+**Anything new replaces something. It is never added on top.** What a legend offers beyond that becomes scenery (dried chilies by the doors in Caño Callado), a sound, or a line of the narrator. The same for every monster and so not counted: breath, chases, windows, hiding, flares, things to pull down, the mission.
+
+**Checked on 26 Dec 2026, nothing cut yet:**
+
+| | Attack | Ability | Passive | Can't stand | Result |
+|---|---|---|---|---|---|
+| Bigfoot | 1 | 1 | hears who runs / everybody hears him | camera | **One over:** knocking on a tree is a second tool against him |
+| Yeti | 1 | 1 | footprints / blind downhill | juniper | Fits |
+| Wendigo | 1 | 1 | hard to see in a gust / fire | hot fat | Fits. Its item and its drawback are the same idea, fire, and that is good |
+| El Silbón | 1 | 1 | quiet steps / his whistle | whip | **Half over:** the sack gets slower and wider with everybody in it. Nobody is told |
+| Krampus | 1 | 1, but the longest: lock on, throw, reel in, heave, a friend helps, trees break it | looks like a costume / his bells | hand bell | **One over:** the bowls of sweets (faster, but he sees you) |
+| Mothman | 1 | 1 | sees lights / light draws him | storm lamp | **Half over:** he also never touches water |
+| Chupacabra | 1 | the old one | the old one | **none** | **Under:** the hop, smells the hurt / afraid of water, a bucket of water. Water twice, like the Wendigo's fire |
+| Skinwalker | 1 | 1 | as thin as a person / lamps show it | to be checked on its branch | Its own thread |
+
 ## The table
 
 Built = in the game. Everything else is the plan, in the order it is built: Krampus first, as the proof (done).

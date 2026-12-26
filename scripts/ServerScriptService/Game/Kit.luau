@@ -7,6 +7,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Actors = require(script.Parent.Actors)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Jobs = require(ReplicatedStorage.Shared.Jobs)
+local Purse = require(script.Parent.Purse)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
@@ -90,6 +91,7 @@ end
 -- o = { action, object, hold, range, role, can(actor), why, done(actor), pose (held while
 -- the button is down, see Shared/Moves), begin(actor), needs (the thing you must carry: without
 -- it in your hands you don't see the prompt at all), extra = true (nice to have: bots leave it alone),
+-- counts = true (work without hands of its own that pays all the same, see Purse. Everything with a job counts anyway),
 -- job (a name from Shared/Jobs: no holding of a button, they do it with their own hands), step(n, all) after each step of it,
 -- lift (so many studs higher: a tall monster looks over what lies at its feet, and then there is no prompt) }
 function Kit:task(part, o)
@@ -131,6 +133,9 @@ function Kit:task(part, o)
 	function t.perform(actor)
 		if t.allowed(actor) then
 			t.settle(actor)
+			if (job or o.counts) and not o.extra and not o.urgent and actor.role == "Survivor" then
+				Purse.job(t, actor)
+			end
 			o.done(actor)
 		elseif t.active and o.why and actor.role == (o.role or "Survivor") then
 			self:hint(actor, o.why)
@@ -252,6 +257,8 @@ function Kit:hands(t, job)
 			end
 		elseif what == "step" and t.allowed(a) then
 			w.n, w.last = w.n + 1, now
+			t.did = t.did or {}
+			t.did[a] = (t.did[a] or 0) + 1
 			if w.n * QUICK > now - w.since + 0.3 then
 				return t.quit(a) -- no hand is that quick
 			end
@@ -342,6 +349,8 @@ function Kit:station(part, o)
 			end
 			if t.allowed(actor) and (actor.root.Position - part.Position).Magnitude < (o.range or 10) + 6 then
 				hands += 1
+				t.did = t.did or {}
+				t.did[actor] = (t.did[actor] or 0) + dt
 			else
 				t.stop(actor)
 			end
@@ -356,6 +365,9 @@ function Kit:station(part, o)
 				o.onProgress(t.fraction)
 			end
 			if t.fraction >= 1 then
+				if t.did then
+					Purse.job(t)
+				end
 				for _, actor in Actors.list do
 					if t.workers[actor] then
 						t.stop(actor)
@@ -669,6 +681,9 @@ function Kit:several(list, o)
 				part:SetAttribute("On", true)
 				local r = o.ring
 				self:sound(r[1], part, r[2], r[3], r[4] and r[4](part))
+				if o.step then
+					o.step(part)
+				end
 			end,
 			done = function()
 				close()
@@ -693,7 +708,7 @@ function Kit:deliver(part, name, need, action, onEach, job)
 	self:progress(0)
 	local clear = self:marker(part, name .. "s go here")
 	local t = self:task(part, {
-		action = action, object = name, hold = 1.2, job = job, range = job and 12 or nil,
+		action = action, object = name, hold = 1.2, job = job, counts = true, range = job and 12 or nil,
 		why = "Find a " .. string.lower(name) .. " first",
 		can = function(a)
 			return a.carrying == name
@@ -716,7 +731,7 @@ end
 
 -- The mission is done, and what follows is only its ending: from here on the clock can't take it away any more (Round), he stands
 -- where he is and everybody sees him there. A kill that has begun is over first. text = what stands at the top of the screen.
-function Kit:finish(text, seconds)
+function Kit:finish(text, seconds, unseen) -- unseen = he isn't what they should look at
 	local c = Actors.cryptid()
 	self.finished = true
 	while c.killing do
@@ -724,7 +739,7 @@ function Kit:finish(text, seconds)
 	end
 	c.frozen = true
 	c.stunnedUntil = os.clock() + 0.6 -- whatever he was in the middle of
-	c.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + seconds) -- Client/Senses
+	c.char:SetAttribute("SeenUntil", unseen and 0 or workspace:GetServerTimeNow() + seconds) -- Client/Senses
 	State:SetAttribute("Ending", true) -- nobody has to be afraid of him any more: Client/Score
 	State:SetAttribute("Stage", State:GetAttribute("Stages"))
 	State:SetAttribute("Objective", text)

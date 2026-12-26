@@ -858,3 +858,31 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **F2 > Results:** who won, how long, caught, got away, length of a chase, blows that hit.
 - **Monster odds:** the simpler panel from the odds thread is in. `Selling` stays false.
 - **Untested:** real people, a real phone, the sums over all servers (only in a published game), a whole bot round with El Silbón's new end.
+### 2026-12-26 14:11 ET | bradyf81's Claude (monster odds)
+**The two odds items are called "2x Odds" and "Boost Odds" now,** on the buttons and on the Creator Dashboard. The pass says "Double the odds of being the monster, forever" instead of percentages (Brady). **Changed:** `Client/Odds`, `Game/Odds`, a test, the preview. **Tested** outside Studio. **Untested:** in the game.
+
+### 2026-12-26 14:14 ET | bradyf81's Claude (monster odds)
+**The odds panel has no boxes any more.** Ivory serif letters and one thin line, like the screen during a round. Brady: *"they need to be more lowk ... too dam blocky, it doesn't fit into our story at all"*. **Changed:** `Client/Odds`, preview. **Tested** with stand-ins outside Studio: every text and a press. **Untested:** in the game.
+### 2026-12-26 14:27 ET | bradyf81's Claude (rewards)
+**A currency, levels, looks to unlock and three lists for the lobby's wall** (Brady, 26 Dec), on branch `rewards`, not in the shared place yet. All of it: `plan/REWARDS.md`.
+- **Evidence** is paid after each round, for both sides: going in, jobs, saving somebody, shaking the monster off, getting away, catches, the win. Standing still pays nothing.
+- **Levels** show how much somebody plays. **Looks** (six lights, five monsters) are only for the eye. **Lists:** most caught, most work done, most times out, this week and all time.
+- **New scripts:** `Game/Pay`, `Game/Purse`, `Game/Boards`, `Shared/Looks`, `Client/Purse`. **Single lines in** `Game/Round`, `Combat`, `Charms`, `Kit`, `Client/Night`, `Odds`, `Start`. `Game/Save` has new fields, old records still load.
+- **Tested** in Studio with bots: rounds on both sides, a level up, buying, wearing, wrong requests, phone size. **Untested:** real people, the real data stores, a real phone, a gamepad, the sounds.
+
+### 2026-12-26 14:33 ET | bradyf81's Claude (monsters)
+**Version 436 in the shared place (not published): the odds panel without boxes, and Mothman's mission on stand-ins.**
+- **Mothman:** power on at any N boxes (fuses of 15, 30 and 60, then the main switch), any of three ways over the river, then cross before the bridges fall. Played through three times with bots. **His new map is missing**, so he stays out of the draw. On the old map bots wade through the river: the new one has to stop that.
+- **Odds panel:** the right side of the screen gets darker behind it, so the small lines can be read on a phone. `Selling` stays false.
+
+**Written, NOT in the place and NOT tested yet:**
+- **Krampus:** boots, then ring any 3 of 4 small bells, then every bell rings and he is driven out. His bowls of sweets are off (`Sweets = false`).
+- **Bigfoot:** once the truck runs, the rope bridge opens too.
+- **A second chance** (`Game/Second`): the first catch isn't the end. They come to far from the monster, and a friend has 60 s to help them up. F2 > Balance > "Second chance" = 0 brings the old rule back.
+- **Start places:** several per map, never the same twice in a row (`Game/Round`, attribute `Starts`).
+- **Rewards** merged into main.
+
+**New rule from Brady:** every monster is equally complicated. One attack, one ability, one passive, one thing it can't stand. New things replace, they are never added on top: `method/monster-styles.md`.
+
+### 2026-12-26 14:31 ET | bradyf81's Claude (sounds)
+**Brady approved the third set of sounds, nothing to redo.** The four mirror sounds are marked as unused in `Shared/Audio` (comments only) and in `art/source/sfx/THIRD-SET.md`, because the Skinwalker's mission has no mirrors any more. Nothing in Studio.

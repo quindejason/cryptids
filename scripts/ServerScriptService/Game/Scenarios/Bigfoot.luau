@@ -1,11 +1,13 @@
 --[[ Widow Fork, California, 1958: one crew truck still stands in the yard, with its hood open. Find its parts, fill the tank, start it, get in, and drive.
      (Brady: "its cooler if you have to find parts to repair the truck or something to escape, and once you find all the parts and the gas and repair the car
      and get in, u win". "if u have 4 players u only need like 6 parts for the car, and if u have 8 u need 12".)
+     A second way out since 26 Dec 2026: once the engine runs the rope bridge over the gorge is open too, 460 studs from the truck. Nobody can stand at both.
      It never needs the monster, and he can't win by waiting: there are more parts than are needed, no two of a kind lie close together, and the floodlights
      over the truck blind him when he stays in the yard. The truck itself is Client/Truck and CinemaBuilders/Bigfoot. ]]
 local Scenarios = script.Parent
 local Actors = require(Scenarios.Parent.Actors)
 local Combat = require(Scenarios.Parent.Combat)
+local Leave = require(Scenarios.Parent.Leave)
 local Truck = require(game:GetService("ReplicatedStorage").Client.Truck)
 local State = game:GetService("ReplicatedStorage").State
 
@@ -58,6 +60,9 @@ return function(kit)
 			kit:sound("Static", truck.PrimaryPart, 1, 150)
 		end
 	end)
+
+	local leave = Leave.new(kit, "The rope bridge is closed. Fix the truck first") -- Exit1, if the map has it
+	local bridge = leave.ways[1]
 
 	---------------------------------------------------------------- 1. find the parts
 	local want = {}
@@ -317,12 +322,27 @@ return function(kit)
 	truck:SetAttribute("Running", true)
 
 	---------------------------------------------------------------- 4. get in
-	kit:announce("It runs! Everybody in")
-	kit:objective(loose > 0 and 4 or 3, "Get in the truck", #Actors.survivors(), loose > 0 and 4 or 3)
+	kit:announce(bridge and "It runs! Get in, or run for the rope bridge" or "It runs! Everybody in")
+	kit:objective(loose > 0 and 4 or 3, bridge and "Get in the truck, or over the rope bridge" or "Get in the truck", #Actors.survivors(), loose > 0 and 4 or 3)
 	local aboard, leaves, boards = 0, nil, {}
 	kit.safe = function(p) -- bots leave the people in it alone
 		local q = truck:GetPivot():PointToObjectSpace(p)
 		return math.abs(q.X) < 4.2 and math.abs(q.Z) < 13.5 and q.Y > 3
+	end
+	local function first() -- somebody is safe: from now on the others have so long, wherever they go
+		if not leaves then
+			leaves = os.clock() + WAITS
+			if #Actors.survivors() > 1 then
+				kit:announce("The truck leaves in " .. WAITS .. " seconds")
+			end
+		end
+	end
+	leave.onOut = function()
+		kit:progress(aboard + leave.out)
+		first()
+	end
+	if bridge then
+		leave:unlock(bridge)
 	end
 	local function getIn(a)
 		aboard += 1
@@ -334,11 +354,8 @@ return function(kit)
 		a.char:SetAttribute("LightOn", false)
 		a.char:PivotTo(truck:GetPivot() * Truck.Seats[a.seat])
 		kit:sound("StepWood", a.root, 1, 60)
-		kit:progress(aboard)
-		if aboard == 1 and #Actors.survivors() > 1 then
-			kit:announce("The truck leaves in " .. WAITS .. " seconds")
-		end
-		leaves = leaves or os.clock() + WAITS
+		kit:progress(aboard + leave.out)
+		first()
 	end
 	for _, spot in { spots.Tail, spots.Left, spots.Right } do
 		table.insert(boards, kit:task(spot, { action = "Get in", object = "Crew truck", hold = 0.5, range = 10, urgent = true, done = getIn }))
@@ -349,7 +366,7 @@ return function(kit)
 		for _, s in Actors.survivors() do
 			out += s.aboard and 0 or 1
 		end
-		if aboard > 0 and (out == 0 or os.clock() > leaves) then
+		if leaves and (out == 0 or os.clock() > leaves) then
 			break
 		end
 	end
@@ -357,6 +374,14 @@ return function(kit)
 	---------------------------------------------------------------- and away
 	over = true
 	clear()
+	for _, way in leave.ways do
+		way.open = false
+	end
+	if aboard == 0 then -- everybody went over the bridge, and the truck stays where it is
+		State:SetAttribute("Objective", "Everybody is over the gorge")
+		task.wait(2)
+		return
+	end
 	truck:SetAttribute("Watch", false)
 	for _, t in boards do
 		t.remove()

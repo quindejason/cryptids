@@ -69,6 +69,10 @@ Config.Hurt = {
 	Rest = 3, -- seconds before it can hit again
 }
 
+-- A second chance (Game/Second). On: 1, or 0 for the old rule, the second hit is the end. Seconds: how long the others have to find them. Hold: seconds to help
+-- somebody up. Far: at least so far from the monster. Near: while he is this close the clock waits. Safe: seconds nothing can hit them after that
+Config.Second = { On = 1, Seconds = 60, Hold = 3, Far = 130, Near = 35, Safe = 3 }
+
 Config.Stun = {
 	Range = 26,
 	Seconds = 4.5,
@@ -132,9 +136,31 @@ Config.Odds = {
 	Walk = 40, -- studs somebody has to walk in a round for it to count: not for whoever only stands there
 	Escapes = 3, -- rounds survived for one free boost
 	Selling = false, -- true: the two things below are offered in the lobby. Only with Brady's yes, and they have to be put on sale on the Creator Dashboard too
-	Boost = 3752773449, -- the developer product "Monster Boost"
-	Pass = 2133730767, -- the pass "Double Monster Turns"
+	Boost = 3752773449, -- the developer product "Boost Odds"
+	Pass = 2133730767, -- the pass "2x Odds"
 	StudioPrice = { Boost = 29, Pass = 399 }, -- only for trying it out in Studio. Players see the price from the dashboard
+}
+
+-- What a round pays (Game/Pay does the sum, Game/Purse writes it down, plan/REWARDS.md says why). One number for everything: what you earn also
+-- fills your level, and spending never takes a level away. The looks and their prices are in Shared/Looks.
+Config.Pay = {
+	Money = "Evidence", -- what it is called everywhere
+	Part = 20, -- for really playing, won or lost, caught early or not
+	Win = 20, -- on top for everybody on the side that won, if they did anything for it
+	Job = 20, Jobs = 5, -- each finished job, up to so many. Two people on one job share it
+	Rescue = 15, Rescues = 3,
+	Held = 5, Holds = 3, -- got away from a chase of Chase seconds, or stopped the monster with a flare or a charm
+	Chase = 8,
+	Away = 25, -- out of there alive
+	Caught = 42, -- the monster's pot for everybody it catches, shared out over the survivors there were at the start
+	Hits = 18, -- and for everybody it hits once
+	Short = 90, -- seconds: a hunt that ends sooner pays nothing for winning or getting away
+	Walk = 40, -- studs somebody has to move to have played at all
+	Half = 0.5, -- of everything, in a private server or with fewer than People players
+	People = 4, -- and only rounds with so many players count for the lists on the wall
+	First = 10, Step = 30, Most = 300, -- levels: the first comes with the first round, then 60, 90, 120 ... never more than Most
+	Level = 25, -- what every new level pays
+	Rows = 5, -- names in each list on the wall
 }
 
 Config.Order = { "Chupacabra", "Mothman", "Bigfoot", "Yeti", "ElSilbon", "Wendigo", "Krampus" }
@@ -181,10 +207,10 @@ Config.Cryptids = {
 		Ability = { Name = "Dive", Cooldown = 20, Windup = 0.45, Seconds = 7, High = 25, Air = 25, Climb = 30, Sink = 17, Range = 62, Lock = 15, Track = 1.1, Fall = 0.8, Radius = 4, Miss = 2.2, Land = 1,
 			Tip = "Rise, look at somebody who has no roof over them, and press again to come down on them" },
 		Sense = "You see every light under the open sky. Walls and roofs hide it, and you don't go into water.",
-		Case = "The bridge is going to fall, and nobody will listen.",
-		Win = "The bridge fell at midnight. There was no one on it.",
-		Lose = "The bridge fell at midnight.",
-		Film = 67, -- rough version
+		Case = "The power is out, the river is barred, and by midnight the bridges fall.",
+		Win = "The bridges fell at midnight. There was no one on them.",
+		Lose = "The bridges fell at midnight. Nobody had come over.",
+		Film = 0, -- no film yet: only the title is shown
 	},
 	Bigfoot = {
 		Name = "Bigfoot",
@@ -300,6 +326,7 @@ Config.Cryptids.Krampus = {
 	Win = "The bell rang in Saint Nicholas Day. The boots were full, and he had to go.",
 	Lose = "In the morning the boots stood empty in the snow. Nobody came to fetch them.",
 	Film = 59.2,
+	Sweets = false, -- the bowls that make somebody faster and show them to him: one feature more than the others have (method/monster-styles.md, the budget)
 }
 
 -- The Skinwalker (in code: Double). All numbers are our first guess from plan/our-four/5-the-double.md. Not in Config.Ready: only the F2 menu starts it.

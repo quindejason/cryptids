@@ -1,6 +1,7 @@
--- Glockenau, 5 December 1987: fill the boots at the doors before midnight. The last ones ring the church bell, and he has to go.
+-- Glockenau, 5 December 1987: fill the boots at the doors, then ring the small bells, and he has to go.
 -- Any present fits any boots, there are more boots and more presents than anybody needs, and the presents lie in four places
--- far apart: so there is no last thing he could stand beside. What Brady approved: plan/NEXT.md, number 9.
+-- far apart: so there is no last thing he could stand beside. Bells, whips and noise drive the wild ones out
+-- of the villages in the winter nights: that is what these runs are for. What Brady approved: plan/NEXT.md, numbers 9 and 11.
 local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Actors = require(script.Parent.Parent.Actors)
 local Spots = require(script.Parent.Parent.Spots)
@@ -110,7 +111,7 @@ return function(kit)
 			props[name]:Destroy()
 		end
 	end
-	local done, open = false, {}
+	local done, struck, open = false, false, {}
 	-- fewer where they start: a round is won with a few long ways, not at the first doorstep
 	local each = math.clamp(math.ceil(need * 0.4), 3, 6)
 	local many = { each // 2 + 1, each, each - 1, each - 1 }
@@ -149,7 +150,12 @@ return function(kit)
 	end
 
 	---------------------------------------------------------------- the boots
-	kit:objective(1, "Put a present in every pair of boots you can find", need, 1)
+	local bells = {}
+	while props:FindFirstChild("Bell" .. #bells + 1) do
+		table.insert(bells, props["Bell" .. #bells + 1])
+	end
+	local parts = #bells > 0 and 3 or 1
+	kit:objective(1, "Put a present in every pair of boots you can find", need, parts)
 	local full, houses = 0, {}
 	for _, set in all do
 		local boots, flame = set.boots, set.flame
@@ -209,7 +215,7 @@ return function(kit)
 	end
 	local wind = 0
 	kit:everyTick(function()
-		if os.clock() > wind and not done then
+		if os.clock() > wind and not struck then
 			wind = os.clock() + 1
 			local left = (State:GetAttribute("PhaseEnds") or 0) - workspace:GetServerTimeNow()
 			local gone = math.clamp(1 - left / Config.Times.Hunt, 0, 1)
@@ -220,7 +226,7 @@ return function(kit)
 	end)
 
 	---------------------------------------------------------------- sweets: the one risk to choose
-	for i = 1, 4 do
+	for i = 1, Config.Cryptids.Krampus.Sweets and 4 or 0 do
 		local bowl, again = props["Sweets" .. i], 0
 		kit:task(bowl, {
 			action = "Eat some", object = "Sweets: fast, but he sees you", hold = 0.4, range = 9, extra = true, why = "Nothing left here for now",
@@ -241,23 +247,63 @@ return function(kit)
 		task.wait(0.1)
 	end
 
-	---------------------------------------------------------------- the bell
 	done = true
 	for _, close in open do
 		close()
 	end
+	for _, s in Actors.survivors() do
+		if s.carrying then
+			kit:letGo(s, true)
+		end
+	end
+
+	---------------------------------------------------------------- 2. the bells
+	-- Four on posts, as far apart as the village allows, and one or two are always spare. Everybody hears who rings, he too.
+	if #bells > 0 then
+		local rings = math.min(#bells, #Actors.survivors() < 3 and 2 or 3)
+		kit:announce("All the boots are full. Now ring him out of the village")
+		kit:objective(2, "Ring any " .. rings .. " of the " .. #bells .. " small bells", rings, parts)
+		kit:several(bells, {
+			need = rings, label = "Bell", action = "Ring the bell", object = "Bell on a post", job = "Rope", range = 9,
+			ring = { "Bell", 0.7, 260, function()
+				return 1.45
+			end },
+			step = function(bell)
+				Effect:FireAllClients("PostBell", bell)
+			end,
+			done = function(_, got)
+				if got < rings then
+					kit:announce(rings - got == 1 and "One more bell" or rings - got .. " more bells")
+				end
+			end,
+		})
+	end
+
+	---------------------------------------------------------------- 3. he has to go
+	struck = true
 	for _, h in hands do
 		h[1]:PivotTo(h[2] * CFrame.Angles(0, 0, h[3]))
 	end
+	kit:finish("Every bell rings. He has to go", 12)
+	kit:announce("Every bell in the valley rings by itself")
 	local c = Actors.cryptid()
-	if c then
-		c.frozen = true
-		c.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + 6)
-	end
-	State:SetAttribute("Objective", "The bell rings. He has to go")
-	kit:announce("The church bell rings by itself. He has to go")
-	for _ = 1, 3 do
-		Effect:FireAllClients("Bell", props.BellRope)
+	c.stunnedUntil = os.clock() + 9 -- he bends down under it
+	kit:hint(c, "The bells! You can't stay")
+	for i = 1, 5 do
+		if i % 2 == 1 then
+			Effect:FireAllClients("Bell", props.BellRope)
+		end
+		for k, bell in bells do
+			task.delay(k * 0.19, function()
+				kit:sound("Bell", bell, 0.6, 500, 1.45 + k * 0.06)
+				Effect:FireAllClients("PostBell", bell)
+			end)
+		end
+		if i == 3 then
+			State:SetAttribute("Objective", "He is gone")
+			c.char:SetAttribute("Rest", workspace:GetServerTimeNow())
+			Effect:FireAllClients("DrivenOut", c.char)
+		end
 		task.wait(1.6)
 	end
 end

@@ -10,6 +10,7 @@
        pour    hold, and keep the mark in the light. A step is a quarter of the can
        fit     drag every piece to where it belongs. to = { x, y }, or on = a point of the thing itself
        stroke  hold and pull from `from` to `to`. fast = only a quick one counts (a match). grips: a model of the thing itself moves with it, lift = from so high to so high. heap: earth or snow that goes along
+               swing = { from, to }, hinge: the tool is a lever and turns there, in degrees
        beat    press at the right moment (Client/Beat)
      item = how the thing you carried is held there: { at, turn, size }. pitch = how far from above you look (degrees). seconds = how long a bot takes.
      side = from where you look, as seen from the model it belongs to (else from where you stand). face = the same, as seen from the thing itself.
@@ -66,6 +67,8 @@ return {
 	} },
 	-- and the chime: one blow for each swing of it
 	Chime = { seconds = 5, pitch = -6, far = 5, stages = { { kind = "beat", n = 4, word = "STRIKE", say = "Strike when the mark is in the light", slip = "Bones" } } },
+	-- Krampus: a bell on a post, at its rope
+	Rope = { seconds = 5, pitch = -8, far = 5, stages = { { kind = "beat", n = 4, word = "PULL", say = "Pull when the mark is in the light", slip = "Clank" } } },
 	-- Krampus: the present into the boots, then a match for the lamp beside them
 	Present = { seconds = 6, pitch = 34, stages = {
 		{ kind = "fit", n = 1, say = "Put it into the boots", sound = "Pickup", slip = "LogDrop", pieces = { { model = "item", size = 0.52, from = V2(1.95, 0.3), to = V2(0, 0.5), into = 0.75, turn = deg(8, 20, 0) } } },
@@ -96,6 +99,15 @@ return {
 	Burn = { seconds = 5, pitch = 40, stages = {
 		{ kind = "stroke", n = 1, tool = "HandMatch", hold = deg(20, 0, 122), size = 1.35, scene = { "HandMatchbox", V3(0, -0.35, -0.2), deg(0, 0, 0), 1.35 }, from = V2(-1.15, -0.25), to = V2(1.15, -0.25), fast = 5, say = "Strike the match with one quick pull", sound = "FlareLit", slip = "Snap" },
 		{ kind = "stroke", n = 3, tool = "HandMatch", hold = deg(20, 0, 122), size = 1.35, sides = true, lit = true, from = V2(0.3, 0.6), to = V2(1.5, -0.7), limit = 5, say = "Hold it to the hair, on both sides", sound = "FireWhoosh", slip = "Snap" },
+	} },
+	-- Mothman: three fuses into their clips, the numbers say which, and the main switch up with a bang
+	Power = { seconds = 7, pitch = 4, face = V3(0, 0, -1), stages = {
+		{ kind = "fit", n = 3, scene = { "HandPanel", V3(0, 0.1, -0.1), deg(0, 0, 0), 1 }, mix = true, say = "Drag each fuse to its number", sound = "FuseFit", slip = "WorkSpark", pieces = {
+			{ model = "HandFuse", sign = "15", from = V2(2.45, 0.75), to = V3(-0.62, 0.9), turn = deg(0, 0, 0), into = 0.04 },
+			{ model = "HandFuse", sign = "30", from = V2(2.45, 0.05), to = V3(-0.62, 0.1), turn = deg(0, 0, 0), into = 0.04 },
+			{ model = "HandFuse", sign = "60", from = V2(2.45, -0.65), to = V3(-0.62, -0.7), turn = deg(0, 0, 0), into = 0.04 },
+		} },
+		{ kind = "stroke", n = 1, scene = { "HandPanelFull", V3(0, 0.1, -0.1), deg(0, 0, 0), 1 }, tool = "HandKnife", swing = { 80, 0 }, hinge = V3(0.95, -0.58, 0.01), from = V2(1.3, -0.45), to = V2(1, 0.95), fast = 5, say = "Now throw the switch up, hard", sound = "Breaker", slip = "WorkSpark" },
 	} },
 	Buried = { seconds = 6, pitch = 56, many = true, stages = {
 		{ kind = "stroke", n = 8, tool = "Mitten", hold = CFrame.new(0, -0.75, 0.45) * deg(-28, 0, 0), size = 0.6, from = V2(-0.1, 0), to = V2(2.2, 0.1), limit = 11, heap = Snow, away = true, sides = true, say = "Hold and push the snow away", sound = "Dig", slip = "IceCrack" },

@@ -118,6 +118,9 @@ Bodies.REST = 2.6 -- so long until a monster that is at rest is gone (attribute 
 local Freezes = { Krampus = 1.1 }
 
 local function stepMonster(char, list, dt)
+	if not monsters[char] and not (Moves[char:GetAttribute("CryptidId") or "Person"].serpent or Motion.whole(char)) then
+		return
+	end
 	local m = monsters[char] or monsterFor(char)
 	if Freezes[m.id] and char:GetAttribute("Role") then
 		local at = m.root.Position
@@ -146,7 +149,7 @@ local function stepMonster(char, list, dt)
 	m:update(dt)
 	local rest = char:GetAttribute("Rest")
 	if rest then
-		crumble(char, (workspace:GetServerTimeNow() - rest) / Bodies.REST, "Sack")
+		crumble(char, (workspace:GetServerTimeNow() - rest) / Bodies.REST, m.id == "ElSilbon" and "Sack" or nil)
 	end
 end
 

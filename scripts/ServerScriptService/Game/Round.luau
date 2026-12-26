@@ -14,6 +14,8 @@ local Dev = require(script.Parent.Dev)
 local Kit = require(script.Parent.Kit)
 local Last = require(script.Parent.Last)
 local Odds = require(script.Parent.Odds)
+local Purse = require(script.Parent.Purse)
+local Second = require(script.Parent.Second)
 local Skip = require(script.Parent.Skip)
 local Tally = require(script.Parent.Tally)
 local State = ReplicatedStorage.State
@@ -116,6 +118,7 @@ local function play(id)
 		winner = winner or who
 	end
 	Actors.onDeath = function(actor)
+		Purse.left(actor)
 		if actor.role == "Survivor" then
 			kit:letGo(actor, false)
 			Tally.caught(actor)
@@ -133,6 +136,8 @@ local function play(id)
 		winner = "Survivors"
 	end
 
+	Combat.second = Second.new(kit)
+	State:SetAttribute("Held", 0)
 	local scenario = task.spawn(function()
 		local ok, err = xpcall(require(Game.Scenarios[id]), debug.traceback, kit)
 		if ok then
@@ -163,6 +168,7 @@ local function play(id)
 	phase("Hunt", Config.Times.Hunt)
 	Tally.begin()
 	Odds.loose()
+	Purse.begin()
 	Remotes.Effect:FireAllClients("Released")
 	ends = os.clock() + Config.Times.Hunt
 	local last = Last.new(kit, State:GetAttribute("Survivors"))
@@ -179,7 +185,7 @@ local function play(id)
 			task.wait(0.1)
 		end
 	end
-	Combat.live = false
+	Combat.live, Combat.second = false, nil
 	hunt = nil
 	for _, s in Actors.survivors() do -- the clock ran out, but somebody had already got away
 		if not Dev.cut and s.aboard and s.frozen then
@@ -195,6 +201,30 @@ local function play(id)
 		return winner, monster.gone and "The monster vanished into the dark." or State:GetAttribute("LastWon") and Config.Last.Win or info.Win
 	end
 	return "Cryptid", info.Lose
+end
+
+-- Where both sides start. A map can have several places for the survivors (SurvivorSpawns, SurvivorSpawnsB, C ..). Each says in its attribute Starts
+-- which dens of the monster are far enough away ("CryptidSpawn,CryptidSpawn2"). Never the same place twice in a row.
+local before = {} -- map name -> the group of the last round there
+local function starts(map)
+	local points, groups = map.Points, {}
+	for _, d in points:GetChildren() do
+		if string.sub(d.Name, 1, 14) == "SurvivorSpawns" and #d:GetChildren() > 0 then
+			table.insert(groups, d)
+		end
+	end
+	for i = #groups, 1, -1 do
+		if #groups > 1 and groups[i].Name == before[map:GetAttribute("Id") or State:GetAttribute("Cryptid")] then
+			table.remove(groups, i)
+		end
+	end
+	local group = groups[math.random(#groups)]
+	before[map:GetAttribute("Id") or State:GetAttribute("Cryptid")] = group.Name
+	local dens = {}
+	for name in string.gmatch(group:GetAttribute("Starts") or "CryptidSpawn", "[%w_]+") do
+		table.insert(dens, points:FindFirstChild(name))
+	end
+	return group:GetChildren(), dens[math.random(math.max(1, #dens))] or points.CryptidSpawn
 end
 
 function Round.playOne()
@@ -264,7 +294,7 @@ function Round.playOne()
 	if not map then
 		raise()
 	end
-	local spawns = map.Points.SurvivorSpawns:GetChildren()
+	local spawns, den = starts(map)
 	watchPoint = spawns[1]
 	for _, p in readyPlayers() do
 		p.ReplicationFocus = watchPoint
@@ -280,6 +310,7 @@ function Round.playOne()
 		seat += 1
 		local a = Actors.add(char, "Survivor", player, name)
 		a.root.Anchored = true
+		Purse.dress(a, id)
 		place(a, spawns[(seat - 1) % #spawns + 1].CFrame)
 		return a
 	end
@@ -292,7 +323,8 @@ function Round.playOne()
 		body.Parent = workspace
 		local a = Actors.add(body, "Cryptid", player, name)
 		a.scale = body:GetScale()
-		place(a, map.Points.CryptidSpawn.CFrame)
+		Purse.dress(a, id)
+		place(a, den.CFrame)
 		if player then
 			local old = player.Character
 			player.Character = body
@@ -377,6 +409,7 @@ function Round.playOne()
 		end
 	end
 	Odds.over(winner)
+	Purse.over(winner)
 	Tally.over(winner)
 	for _, a in Actors.list do
 		a.frozen = true
@@ -564,6 +597,7 @@ function Round.start()
 	end)
 	Dev.start(Round)
 	Odds.start(seated)
+	Purse.start()
 
 	local since = 0
 	RunService.Heartbeat:Connect(function(dt)

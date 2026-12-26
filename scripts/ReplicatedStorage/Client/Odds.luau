@@ -2,8 +2,10 @@
      "js show the player their percentage on the side, and then have the two things below"). Whoever owns the pass has a small sign
      over their head in the lobby, so that the others know why. Every number comes from the server (Game/Odds), and it is the one
      the draw uses.
-     Roblox wants to see before every purchase what it changes, in numbers: that is the "10% > 18.2%" on the buttons. Don't take it
-     away while something is for sale. ]]
+     It looks like the rest of the screen in a round (Hud): ivory letters straight on the picture and one thin line. No boxes, Brady:
+     "they need to be more lowk ... too dam blocky, it doesnt fit into our story at all".
+     Roblox wants to see before every purchase what it changes, in numbers: that is "10% > 18.2%" on the boost and "2x" on the pass.
+     Don't take them away while something is for sale. The pass has no percentages: they are only true for the next draw (Brady). ]]
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,10 +16,9 @@ local C = View.Config.Odds
 local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Odds")
 
 local Odds = {}
-local Serif = Font.new("rbxasset://fonts/families/Merriweather.json")
 local ROBUX = utf8.char(0xE002)
-local Left, Right = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
-local WIDE = 268
+local Right = Enum.TextXAlignment.Right
+local WIDE = 226
 local now -- what the server said last
 local price = {} -- Boost, Pass: what this player would pay, or nil
 
@@ -33,40 +34,35 @@ local function scaled(frame)
 	fit()
 	return frame
 end
-local function words(parent, size, props)
-	local l = View.text(parent, size, props)
-	l.FontFace = Serif
-	return l
-end
-local function outlined(parent, props)
-	local b = View.make("TextButton", { Text = "", AutoButtonColor = false, BackgroundColor3 = View.Black, BackgroundTransparency = 0.25, BorderSizePixel = 0 }, nil)
-	for k, v in props do
-		b[k] = v
+-- The room gets darker towards that edge, so that small words can be read in front of the bright cases. No box: nobody sees where it begins
+local dusk = View.frame(gui, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromScale(0.42, 1), BackgroundColor3 = View.Black, BackgroundTransparency = 0, ZIndex = -1, Visible = false })
+View.make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.45, 0.55), NumberSequenceKeypoint.new(1, 0.25) }) }, dusk)
+local panel = scaled(View.frame(gui, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -24, 0.43, 0), Size = UDim2.fromOffset(WIDE, 0), AutomaticSize = Enum.AutomaticSize.Y, Visible = false }))
+View.frame(panel, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.35 }) -- the line
+local inner = View.frame(panel, { Size = UDim2.fromOffset(WIDE - 14, 0), AutomaticSize = Enum.AutomaticSize.Y })
+View.make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, inner)
+View.tag(inner, 14, { Size = UDim2.new(1, 0, 0, 18), LayoutOrder = 1, TextXAlignment = Right, TextTransparency = 0.3, TextWrapped = false, Text = "Chance to be the monster" })
+local big = View.say(inner, 34, { Size = UDim2.new(1, 0, 0, 40), LayoutOrder = 2, TextXAlignment = Right, TextWrapped = false })
+local under = View.tag(inner, 14, { Size = UDim2.new(1, 0, 0, 18), LayoutOrder = 3, TextXAlignment = Right, TextTransparency = 0.3, TextWrapped = false, Visible = false })
+
+-- Something to buy: its name and price, and below it, quieter, what it does. All of it can be pressed.
+local function offer(order, name)
+	local b = View.make("TextButton", { Name = name, Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 70), LayoutOrder = order, Visible = false }, inner)
+	local title = View.say(b, 18, { Position = UDim2.fromOffset(0, 12), Size = UDim2.new(1, 0, 0, 22), TextXAlignment = Right, TextWrapped = false, RichText = true })
+	local what = View.tag(b, 14, { Position = UDim2.fromOffset(0, 34), Size = UDim2.new(1, 0, 0, 36), TextXAlignment = Right, TextYAlignment = Enum.TextYAlignment.Top })
+	local over = false
+	local function light()
+		title.TextTransparency = not b.Active and 0.55 or over and 0 or 0.05
+		what.TextTransparency = not b.Active and 0.6 or over and 0 or 0.22
 	end
-	local edge = View.make("UIStroke", { Color = View.Bone, Transparency = 0.45, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
-	View.make("UICorner", { CornerRadius = UDim.new(0, 3) }, b)
 	b.MouseEnter:Connect(function()
-		edge.Transparency = 0.05
+		over = true
+		light()
 	end)
 	b.MouseLeave:Connect(function()
-		edge.Transparency = 0.45
+		over = false
+		light()
 	end)
-	b.Parent = parent
-	return b
-end
-
-local panel = scaled(View.frame(gui, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -20, 0.43, 0), Size = UDim2.fromOffset(WIDE, 0), AutomaticSize = Enum.AutomaticSize.Y, Visible = false }))
-View.make("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, panel)
-local shade = View.shade(View.frame(panel, { Size = UDim2.fromOffset(WIDE, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 1 }), "Left")
-words(shade, 18, { Position = UDim2.fromOffset(0, 5), Size = UDim2.new(1, -10, 0, 22), TextXAlignment = Right, TextTransparency = 0.2, Text = "Chance to be the monster" })
-local big = words(shade, 42, { Position = UDim2.fromOffset(0, 28), Size = UDim2.new(1, -10, 0, 50), TextXAlignment = Right, TextWrapped = false })
-local under = words(shade, 17, { Position = UDim2.fromOffset(0, 76), Size = UDim2.new(1, -10, 0, 26), TextXAlignment = Right, TextTransparency = 0.25, TextWrapped = false, Visible = false })
-
-local function offer(order, name)
-	local b = outlined(panel, { Name = name, Size = UDim2.fromOffset(WIDE, 56), LayoutOrder = order })
-	local title = words(b, 19, { Position = UDim2.fromOffset(12, 7), Size = UDim2.new(1, -90, 0, 20), TextXAlignment = Left, TextWrapped = false })
-	local change = words(b, 17, { Position = UDim2.fromOffset(12, 30), Size = UDim2.new(1, -24, 0, 20), TextXAlignment = Left, TextTransparency = 0.15, TextWrapped = false })
-	local cost = words(b, 19, { Position = UDim2.new(1, -92, 0, 7), Size = UDim2.fromOffset(80, 20), TextXAlignment = Right, TextWrapped = false })
 	b.Activated:Connect(function()
 		if b.Active then
 			Sounds.play("Type", 0.4)
@@ -74,13 +70,13 @@ local function offer(order, name)
 		end
 	end)
 	return function(shown, text, line, robux, on)
-		b.Visible = shown
-		title.Text, change.Text, cost.Text = text, line, on and ROBUX .. robux or ""
-		b.Active = on
-		title.TextTransparency, change.TextTransparency = on and 0 or 0.5, on and 0.15 or 0.5
+		b.Visible, b.Active = shown, on
+		title.Text = on and text .. '<font transparency="0.35">    ' .. ROBUX .. (robux or "") .. "</font>" or text
+		what.Text = line
+		light()
 	end
 end
-local setPass, setBoost = offer(2, "Pass"), offer(3, "Boost")
+local setPass, setBoost = offer(4, "Pass"), offer(5, "Boost")
 
 -- The sign over whoever owns the pass, only in the lobby
 local signs = {} -- player -> BillboardGui
@@ -95,7 +91,7 @@ local function sign(owners)
 		local head = p.Character and p.Character:FindFirstChild("Head")
 		if head and not signs[p] then
 			local b = View.make("BillboardGui", { Name = "PassSign", Adornee = head, Size = UDim2.fromOffset(110, 20), StudsOffsetWorldSpace = Vector3.new(0, 3, 0), MaxDistance = 45, LightInfluence = 0, ResetOnSpawn = false }, gui.Parent)
-			words(b, 15, { Size = UDim2.fromScale(1, 1), TextWrapped = false, TextStrokeTransparency = 0.6, Text = "2x Monster" })
+			View.tag(b, 14, { Size = UDim2.fromScale(1, 1), TextWrapped = false, Text = "2x Odds" })
 			signs[p] = b
 		end
 	end
@@ -110,8 +106,9 @@ local function draw(o)
 	under.Visible = o.why ~= nil
 	under.Text = o.why == "waits" and "Somebody waited longer" or "You waited the longest"
 	local none = o.why and "Not needed for this draw" or o.chance >= C.Cap - 0.005 and "You are at the limit" or "Does nothing right now"
-	setPass(o.shop == true and not o.pass and price.Pass ~= nil, "Double Monster Turns", o.withPass and short(o.chance) .. " > " .. short(o.withPass) .. ", forever" or none, price.Pass, o.withPass ~= nil)
-	setBoost(o.shop == true and price.Boost ~= nil, "Monster Boost", o.more and short(o.chance) .. " > " .. short(o.more) .. ", until picked" or none, price.Boost, o.more ~= nil)
+	local stacks = o.boosts > 0 and "\nStacks: you have " .. o.boosts or o.more and "\nStacks: buy more to go higher" or ""
+	setPass(o.shop == true and not o.pass and price.Pass ~= nil, "2x Odds", "Double the odds of being\nthe monster, forever", price.Pass, true)
+	setBoost(o.shop == true and price.Boost ~= nil, "Boost Odds", (o.more and short(o.chance) .. " > " .. short(o.more) or none) .. stacks, price.Boost, o.more ~= nil)
 end
 
 remote.OnClientEvent:Connect(function(o)
@@ -142,11 +139,13 @@ for name, kind in { Boost = Enum.InfoType.Product, Pass = Enum.InfoType.GamePass
 	end
 end
 
-function Odds.step()
+function Odds.step(covered) -- covered: the looks are open (Client/Purse)
 	local phase = View.phase()
-	panel.Visible = now ~= nil and (phase == "Waiting" or phase == "Countdown")
+	local lobby = now ~= nil and (phase == "Waiting" or phase == "Countdown")
+	panel.Visible = lobby and not covered
+	dusk.Visible = panel.Visible
 	local owners = {}
-	if panel.Visible then
+	if lobby then
 		for _, one in now.all do
 			local p = one.pass and Players:GetPlayerByUserId(one.id)
 			if p then

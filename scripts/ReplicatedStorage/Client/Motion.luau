@@ -68,6 +68,17 @@ local Tree = {
 	{ "RightShoulder", "RightUpperArm", "UpperTorso" }, { "RightElbow", "RightLowerArm", "RightUpperArm" }, { "RightWrist", "RightHand", "RightLowerArm" },
 }
 
+-- All joints are there? At the start of a round a body arrives piece by piece.
+function Motion.whole(char)
+	local n = 0
+	for _, d in char:GetDescendants() do
+		if d:IsA("AnimationConstraint") and d.Attachment0 and d.Attachment1 then
+			n += 1
+		end
+	end
+	return n >= #Tree and char:FindFirstChild("HumanoidRootPart") ~= nil
+end
+
 function Motion.new(char, id)
 	local self = setmetatable({}, Motion)
 	local root = char:WaitForChild("HumanoidRootPart")
