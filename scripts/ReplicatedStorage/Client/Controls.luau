@@ -54,6 +54,10 @@ end
 local function strike()
 	local char = View.char()
 	local id = char and char:GetAttribute("CryptidId")
+	if char and char:GetAttribute("Flight") then -- in the air both keys do the same
+		Action:FireServer("Ability", Chain.value())
+		return
+	end
 	local them = View.actors("Survivor")
 	local low = char and char.PrimaryPart and Swings.low(char.PrimaryPart, them)
 	Action:FireServer("Attack", low)

@@ -25,6 +25,7 @@
 | Part | State |
 |---|---|
 | Round: lobby, random pick, roll, opening, hunt, results | Built. Bots have played rounds with the cryptid awake on all four maps, before the new openings went in. |
+| Who becomes the monster: a chance that rises until you are picked, a pass for twice the turns, boosts that stack | **In the place since version 366, nothing for sale.** The simpler panel (percentage, pass, boost) is on a branch. Server size is 10. `plan/MONSTER-ODDS.md` |
 | Four maps and four scenarios | Stand-ins until Brady's are ready. The newest house pass is taken out. Bots have won Chupacabra again; the other three have not been won again since the rebuild. |
 | Two hits | **New,** for all monsters: the first hurts, the second starts the kill. Seen in bot rounds with El Silbón and the Chupacabra, and played as El Silbón. |
 | El Silbón's objective | **New,** the real one: 7 bones on doorsteps, bury 3 to 5. Bots won it with the monster still and with it hunting. |

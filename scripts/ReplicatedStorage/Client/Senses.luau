@@ -47,9 +47,26 @@ end
 
 local Hunt = {}
 
+-- Lights, but only what he could really see: under the open sky, and nothing solid in between (Brady, 26 Dec 2026: seeing them through walls was too much).
+local lit, litAt = {}, 0
+local clear = RaycastParams.new()
+clear.FilterType, clear.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
 function Hunt.Mothman(used)
+	local now = os.clock()
+	if now - litAt > 0.12 then
+		litAt = now
+		table.clear(lit)
+		clear.FilterDescendantsInstances = View.actors()
+		local eye = workspace.CurrentCamera.CFrame.Position
+		for _, s in View.actors("Survivor") do
+			if s:GetAttribute("Alive") and s:GetAttribute("LightOn") and not lost(s) and not s:GetAttribute("Hiding") then
+				local head = s.PrimaryPart.Position + Vector3.new(0, 1.5, 0)
+				lit[s] = not workspace:Raycast(head, Vector3.new(0, 45, 0), clear) and not workspace:Raycast(eye, head - eye, clear)
+			end
+		end
+	end
 	for _, s in View.actors("Survivor") do
-		if s:GetAttribute("Alive") and s:GetAttribute("LightOn") then
+		if lit[s] then
 			glow(s, Color3.fromRGB(255, 226, 170), 0.65)
 			used[s] = true
 		end
@@ -116,14 +133,14 @@ function Senses.step()
 	local role = View.role()
 	if View.playing() and role then
 		for _, a in View.actors(role == "Survivor" and "Cryptid" or "Survivor") do
-			if (a:GetAttribute("SeenUntil") or 0) > workspace:GetServerTimeNow() and a:GetAttribute("Alive") then
-				glow(a, Color3.fromRGB(255, 96, 60), 0.6)
+			if (a:GetAttribute("SeenUntil") or 0) > workspace:GetServerTimeNow() and a:GetAttribute("Alive") and not a:GetAttribute("Rest") then
+				glow(a, Color3.fromRGB(255, 96, 60), View.State:GetAttribute("Ending") and 1 or 0.6) -- the ending is worth seeing: only the line around him
 				used[a] = true
 			end
 		end
 	end
 	for target, h in glows do
-		if not used[target] then
+		if not used[target] or target:GetAttribute("BeingKilled") then -- a kill is seen as it is, not through his wings
 			h:Destroy()
 			glows[target] = nil
 		end

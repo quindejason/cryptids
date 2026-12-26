@@ -8,6 +8,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
+local Chain = require(script.Parent.Chain)
 local Inputs = ReplicatedStorage:WaitForChild("Inputs")
 local Middle = Vector2.new(0.5, 0.5)
 
@@ -82,12 +83,25 @@ end
 local used, wasReady, readyAt, wasCasting = {}, false, 0, false -- used: how often this player has used each ability since they came
 -- What the monster could do now: action, words, words above, how much is left (0 to 1)
 local function moment(char, id)
+	if View.State:GetAttribute("Ending") then -- it is over for him, there is nothing left to press
+		return nil
+	end
 	local t = workspace:GetServerTimeNow()
 	local casting = char:GetAttribute("Casting") == true
 	if casting and not wasCasting then
 		used[id] = (used[id] or 0) + 1
 	end
 	wasCasting = casting
+	if char:GetAttribute("Flight") then -- Mothman in the air
+		if char:GetAttribute("Flight") == "Up" then
+			local left = math.clamp(((char:GetAttribute("FlightEnds") or t) - t) / View.info().Ability.Seconds, 0, 1)
+			if Chain.target then
+				return "Ability", "Come down on them", nil, left
+			end
+			return "Ability", "Look at somebody without a roof", nil, left
+		end
+		return nil
+	end
 	if char:GetAttribute("Counting") then
 		local from, to = char:GetAttribute("CountFrom") or t, char:GetAttribute("CountTo") or t
 		if t < from then

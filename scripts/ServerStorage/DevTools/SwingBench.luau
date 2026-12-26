@@ -6,7 +6,7 @@
      monster's own screen, what the server decided, and how far it leapt. ]]
 local Bench = {}
 local DUCK = { ElSilbon = true } -- goes over whoever crouches after it has begun
-local NARROW = { Krampus = true, Bigfoot = true } -- hits only what is in front of it
+local NARROW = { Krampus = true, Bigfoot = true, Mothman = true } -- hits only what is in front of it
 local FLAT = Vector3.new(1, 0, 1)
 
 function Bench.server()

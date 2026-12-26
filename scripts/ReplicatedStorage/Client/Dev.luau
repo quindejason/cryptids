@@ -1,6 +1,6 @@
 --[[ The developers' menu: F2 opens and closes it. On a phone there is a small DEV button at the top.
      Only for whoever the server marked as a developer (ServerScriptService/Game/Dev, which also checks every request).
-     Four pages: the next round, this round, the numbers of a chase (Shared/Balance), and looking around. What only changes your own screen is done here
+     Five pages: the next round, this round, the numbers of a chase (Shared/Balance), how the rounds ended (Game/Tally), and looking around. What only changes your own screen is done here
      (free camera, bright, names through walls, no words), everything else is asked from the server.
      View.menu = true while it is open: then the mouse is free, and keys don't reach the game. View.free = true: the camera flies alone. ]]
 local CollectionService = game:GetService("CollectionService")
@@ -340,6 +340,77 @@ local function balance(p)
 	end)
 end
 
+-- How the rounds ended. Above: all servers since the last publish, only rounds with nothing but people in them. Below: the last ones on this server.
+local Columns = { { "", 150 }, { "Rounds", 70 }, { "Monster won", 105 }, { "Length", 80 }, { "Caught", 90 }, { "Got away", 90 }, { "A chase", 80 }, { "Blows hit", 80 } }
+local function rounds(p)
+	local lines = {}
+	local function line(i)
+		if not lines[i] then
+			local r = View.frame(p, { Size = UDim2.new(1, 0, 0, 20), LayoutOrder = i })
+			local x, cells = 0, {}
+			for n, c in Columns do
+				cells[n] = View.small(r, 15, { Position = UDim2.fromOffset(x, 0), Size = UDim2.fromOffset(c[2], 20), TextXAlignment = Left, TextWrapped = false })
+				x += c[2]
+			end
+			lines[i] = { box = r, cells = cells }
+		end
+		return lines[i]
+	end
+	p.UIListLayout.Padding = UDim.new(0, 5)
+	local function percent(a, b)
+		return b > 0 and math.round(a / b * 100) .. " %" or "-"
+	end
+	local function clock(s)
+		return string.format("%d:%02d", s // 60, s % 60)
+	end
+	local function draw()
+		local data = HttpService:JSONDecode(remote:GetAttribute("Rounds") or "{}")
+		local n = 0
+		local function put(texts, faint)
+			n += 1
+			local l = line(n)
+			l.box.Visible = true
+			for i, cell in l.cells do
+				cell.Text, cell.TextTransparency = texts[i] or "", faint and 0.4 or 0
+			end
+		end
+		local function name(id)
+			return Config.Cryptids[id] and Config.Cryptids[id].Name or id
+		end
+		local head = {}
+		for i, c in Columns do
+			head[i] = c[1]
+		end
+		head[1] = "ALL SERVERS"
+		put(head, true)
+		for _, t in data.all or {} do
+			local ended = t.away + t.hit
+			put({ name(t.id), tostring(t.rounds), percent(t.won, t.rounds), clock(t.seconds // t.rounds), percent(t.caught, t.survivors), percent(t.away, ended), ended > 0 and math.round(t.chase / ended) .. " s" or "-", percent(t.struck, t.blows) })
+		end
+		if #(data.all or {}) == 0 then
+			put({ data.note or "No rounds yet" }, true)
+			lines[n].cells[1].Size = UDim2.fromOffset(700, 20)
+		end
+		put({}, true)
+		head[1], head[2] = "THIS SERVER", ""
+		put(head, true)
+		for _, r in data.here or {} do
+			local ended = r.away + r.hit
+			put({ name(r.id), r.how, r.winner == "Cryptid" and "Monster" or "Survivors", clock(r.seconds), r.caught .. " of " .. r.survivors, r.away .. " of " .. ended, ended > 0 and math.round(r.chase / ended) .. " s" or "-", percent(r.struck, r.blows) })
+		end
+		for i = n + 1, #lines do
+			lines[i].box.Visible = false
+		end
+	end
+	remote:GetAttributeChangedSignal("Rounds"):Connect(draw)
+	p:GetPropertyChangedSignal("Visible"):Connect(function()
+		if p.Visible then
+			ask("Rounds")
+		end
+	end)
+	draw()
+end
+
 local function look(p)
 	local r = row(p, "CAMERA", 1)
 	local function toggle(parent, text, width, name)
@@ -394,7 +465,7 @@ local function build()
 			mark(tabs[k], k == now)
 		end
 	end
-	for i, o in { { "Next round", nextRound }, { "This round", thisRound }, { "Balance", balance }, { "Look around", look } } do
+	for i, o in { { "Next round", nextRound }, { "This round", thisRound }, { "Balance", balance }, { "Results", rounds }, { "Look around", look } } do
 		pages[i] = page(panel)
 		o[2](pages[i])
 		tabs[i] = button(bar, o[1], 140, function()

@@ -56,6 +56,8 @@ def layers(q):
         now["Cam"][0] -= w.get("dip", 1) * thump(2 * v - .15, run)
         now["Cam"][3] += .10 * math.sin(ph)
         now["Cam"][2] += w["roll"] * math.sin(ph)
+    elif name in ("Fly", "Fall"):
+        lay(still(VIEW[name]), 1)
     elif name == "Stunned":
         lay(still(VIEW["Stunned"]), 1)
     elif name == "Kill":
@@ -135,7 +137,7 @@ def lua():
             for n, a in x.items():
                 out.append("\t\t%s = { long = %s, blendIn = %s, blendOut = %s, keys = {\n" % (n, v(a["long"]), v(a.get("blendIn", .08)), v(a.get("blendOut", .2))) + "".join("\t\t\t%s,\n" % key(q) for q in a["keys"]) + "\t\t} },")
             out.append("\t},")
-        elif isinstance(x, dict) and k in ("Rest", "Run", "Stunned"):
+        elif isinstance(x, dict) and k in ("Rest", "Run", "Stunned", "Fly", "Fall"):
             out.append("\t%s = {\n" % k + "".join("\t\t%s = %s,\n" % (n, v(q)) for n, q in x.items()) + "\t},")
         else:
             out.append("\t%s = %s," % (k, v(x)))

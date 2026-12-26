@@ -1,5 +1,5 @@
 """One thing per monster that it can't stand (method/things-they-hate.md): Krampus a hand bell, El Silbon a whip, the Wendigo a pot of hot fat,
-the Yeti a bowl of burning juniper, Bigfoot a press camera with a flash.
+the Yeti a bowl of burning juniper, Bigfoot a press camera with a flash, Mothman a lamp he has to fly to.
   bf.sh timber/charms.py look [names]     pictures
   TINY=1 bf.sh timber/charms.py           CharmKit.glb and its pieces. The skins come from ForkLogTruck, which is in the place already.
   bf.sh timber/charms.py icons            icons.png for the button, white on nothing, 128 pixels each
@@ -128,10 +128,37 @@ def CharmCamera():                           # a press camera of the fifties, no
     return [s]
 
 
-VIEWS.update(CharmBell=((-.5, -1, .25), (.6, -.8, -.35)), CharmWhip=((-.3, -.8, 1.1), (.8, .4, .7)), CharmFat=((-.4, -1, .5), (.8, .5, .9)), CharmSmoke=((-.6, -1, .4), (.8, .6, .9)),
+@prop
+def CharmLamp():                             # a pressure lamp of the sixties, no real make: tank, pump, four wires, a mantle, a wide vented hood (glass and light are the game's)
+    s = Shape("CharmLamp_Solid", 3)
+    lathe(s, (0, 0, 0), (0, 0, 1), [(0, .0), (.0, .4), (.03, .43), (.07, .42), (.3, .42), (.38, .38), (.43, .26), (.46, .2), (.54, .2), (.56, .0)], GREEN, 26)
+    ring(s, (0, 0, .05), (0, 0, 1), .425, .02, STEEL, 26, 5)
+    ring(s, (0, 0, .32), (0, 0, 1), .418, .014, BRASS, 26, 5)
+    lathe(s, (.24, -.24, .36), (.45, -.45, .75), [(0, .07), (.05, .07), (.06, .035), (.16, .03), (.17, .075), (.2, .085), (.23, .06), (.24, 0)], BRASS, 14)      # the pump
+    lathe(s, (-.22, -.3, .4), (-.2, -.4, .8), [(0, .06), (.07, .065), (.1, .05), (.11, 0)], BRASS, 12)                                                       # where it is filled
+    lathe(s, (.16, .0, .5), (1, 0, 0), [(0, .03), (.24, .03), (.25, .09), (.3, .09), (.31, 0)], BLACK, 12)                                                    # the valve
+    lathe(s, (0, 0, .54), (0, 0, 1), [(0, .3), (.03, .34), (.05, .34), (.06, .0)], STEEL, 24)
+    lathe(s, (0, 0, .58), (0, 0, 1), [(0, .06), (.1, .05), (.12, .085), (.2, .115), (.3, .11), (.38, .07), (.42, .04), (.5, .035), (.52, 0)], PAPER, 14)      # the mantle
+    for i in range(4):
+        a = math.pi / 4 + i * math.pi / 2
+        c, k = math.cos(a), math.sin(a)
+        s.tube([(.345 * c, .345 * k, .56), (.355 * c, .355 * k, .8), (.345 * c, .345 * k, 1.12)], [.013, .013, .013], STEEL, 5)
+    ring(s, (0, 0, .84), (0, 0, 1), .36, .011, STEEL, 24, 5)
+    lathe(s, (0, 0, 1.1), (0, 0, 1), [(0, .36), (.0, .5), (.02, .53), (.06, .5), (.13, .4), (.17, .32), (.18, .24), (.24, .23), (.26, .29), (.29, .28), (.36, .16), (.39, .07), (.4, .0)], GREEN, 28)
+    lathe(s, (0, 0, 1.095), (0, 0, 1), [(0, .0), (.0, .36)][::-1], STEEL, 24)
+    for i in range(12):                      # the vents
+        a = i * math.pi / 6
+        s.box((.05, .02, .045), (.236 * math.cos(a), .236 * math.sin(a), 1.31), BLACK)
+    lathe(s, (0, 0, 1.49), (0, 0, 1), [(0, .05), (.04, .05), (.07, .03), (.08, 0)], BRASS, 10)
+    s.tube([(-.5, 0, 1.12), (-.56, 0, 1.3), (-.46, 0, 1.6), (-.2, 0, 1.8), (0, 0, 1.84), (.2, 0, 1.8), (.46, 0, 1.6), (.56, 0, 1.3), (.5, 0, 1.12)], .02, STEEL, 6)
+    s.tube([(-.16, 0, 1.815), (-.12, 0, 1.83), (0, 0, 1.84), (.12, 0, 1.83), (.16, 0, 1.815)], [.035, .05, .052, .05, .035], WOOD, 10)
+    return [s]
+
+
+VIEWS.update(CharmLamp=((-.4, -1, .35), (.7, -.8, .9)), CharmBell=((-.5, -1, .25), (.6, -.8, -.35)), CharmWhip=((-.3, -.8, 1.1), (.8, .4, .7)), CharmFat=((-.4, -1, .5), (.8, .5, .9)), CharmSmoke=((-.6, -1, .4), (.8, .6, .9)),
     CharmCamera=((-.55, -1, .35), (.7, 1, .5)))
 
-ICONS = {"CharmBell": (-.25, -1, .12), "CharmWhip": (0, -.55, 1), "CharmFat": (-.3, -1, .42), "CharmSmoke": (-.15, -1, .3), "CharmCamera": (-.25, -1, .12)}
+ICONS = {"CharmBell": (-.25, -1, .12), "CharmWhip": (0, -.55, 1), "CharmFat": (-.3, -1, .42), "CharmSmoke": (-.15, -1, .3), "CharmCamera": (-.25, -1, .12), "CharmLamp": (0, -1, .1)}
 
 
 def drawn():
@@ -249,7 +276,8 @@ def icons():
         np.add.at(small, (idx[:, None], idx[None, :]), big)
         np.add.at(cnt, (idx[:, None], idx[None, :]), 1)
         cells.append(small / cnt)
-    cells += drawn()
+    lamp = cells.pop()                       # it came later: its cell is behind the drawn ones
+    cells += drawn() + [lamp]
     cells += [np.zeros((128, 128))] * (12 - len(cells))
     al = np.concatenate([np.concatenate(cells[i:i + 4], 1) for i in (0, 4, 8)], 0)
     pic = np.ones((384, 512, 4))

@@ -47,8 +47,8 @@ local Mothman = {
 		Swing = { low = 8, long = 1, blendOut = 0.3, hit = 0.36, keys = {
 			{ 0, {} },
 			{ 0.22, { Hips = { 2, 10, 0 }, Waist = { 6, 30, 0 }, Head = { -4, -30, -14 }, Shift = { 0, -0.04, 0.04 }, RightShoulder = { 96, 0, 52 }, RightElbow = { 78, 0, 0 }, RightWrist = { 34, 0, 0 }, RightHand = { 0, 1, 0 }, LeftShoulder = { 30, 0, 14 }, LeftElbow = { 50, 0, 0 }, Wings = { 0.75, -26, 16 }, LeftStep = { 0.1, 0.3, 0 } } },
-			{ 0.38, { Hips = { -14, -12, 0 }, Waist = { -26, -36, 0 }, Head = { 14, 30, 8 }, Shift = { 0, -0.07, -0.07 }, RightShoulder = { 80, 0, -24 }, RightElbow = { 12, 0, 0 }, RightWrist = { -18, 0, 0 }, RightHand = { 0.35, 1, 0 }, LeftShoulder = { -14, 0, 20 }, LeftElbow = { 40, 0, 0 }, Wings = { 0.95, 38, 4 }, RightStep = { 0.05, 1.5, 0 } }, snap = true },
-			{ 0.58, { Hips = { -13, -13, 0 }, Waist = { -25, -40, 0 }, Head = { 14, 32, 8 }, Shift = { 0, -0.065, -0.07 }, RightShoulder = { 64, 0, -40 }, RightElbow = { 26, 0, 0 }, RightWrist = { -22, 0, 0 }, RightHand = { 0.5, 0.6, 0 }, LeftShoulder = { -10, 0, 18 }, LeftElbow = { 40, 0, 0 }, Wings = { 0.8, 30, 0 }, RightStep = { 0.05, 1.5, 0 } } },
+			{ 0.38, { Hips = { -14, -12, 0 }, Waist = { -26, -36, 0 }, Head = { 14, 30, 8 }, Shift = { 0, -0.07, -0.07 }, RightShoulder = { 80, 0, -60 }, RightElbow = { 12, 0, 0 }, RightWrist = { -18, 0, 0 }, RightHand = { 0.35, 1, 0 }, LeftShoulder = { -14, 0, 20 }, LeftElbow = { 40, 0, 0 }, Wings = { 0.95, 38, 4 }, RightStep = { 0.05, 1.5, 0 } }, snap = true },
+			{ 0.58, { Hips = { -13, -13, 0 }, Waist = { -25, -40, 0 }, Head = { 14, 32, 8 }, Shift = { 0, -0.065, -0.07 }, RightShoulder = { 62, 0, -78 }, RightElbow = { 26, 0, 0 }, RightWrist = { -22, 0, 0 }, RightHand = { 0.5, 0.6, 0 }, LeftShoulder = { -10, 0, 18 }, LeftElbow = { 40, 0, 0 }, Wings = { 0.8, 30, 0 }, RightStep = { 0.05, 1.5, 0 } } },
 			{ 1, {} },
 		} },
 		Rise = { long = 1.1, blendIn = 0.06, blendOut = 0.3, hit = 0.42, keys = {

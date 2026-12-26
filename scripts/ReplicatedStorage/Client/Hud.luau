@@ -407,7 +407,7 @@ function Hud.step(dt)
 	if showCase then
 		local stage, max, at = State:GetAttribute("Stage"), State:GetAttribute("ProgressMax"), State:GetAttribute("Progress")
 		local of = State:GetAttribute("Last") and 1 or State:GetAttribute("Stages") or 3
-		part.Text = of == 1 and (monster and "STOP THEM" or "YOUR JOB") or (monster and "STOP THEM. THEY ARE ON PART " or "PART ") .. stage .. " OF " .. of
+		part.Text = of == 1 and (monster and "STOP THEM" or "YOUR JOB") or (monster and not State:GetAttribute("Ending") and "STOP THEM. THEY ARE ON PART " or "PART ") .. stage .. " OF " .. of
 		for i, s in steps do
 			s.Visible = of > 1 and i <= of
 			s.BackgroundColor3 = i < stage and View.Bone or i == stage and View.Red or View.Bone
@@ -482,7 +482,7 @@ function Hud.step(dt)
 	local face = monster and View.face() -- the Skinwalker as somebody else
 	if face then
 		local kept = math.ceil(math.max(0, (char:GetAttribute("MaskUntil") or 0) - workspace:GetServerTimeNow()))
-		setTool("Call", not char:GetAttribute("Said"), "Say it again", { ready = true })
+		setTool("Call", Config.Cryptids.Double.Ability.Calls and not char:GetAttribute("Said"), "Say it again", { ready = true })
 		setTool("Drop", false, "", { ready = true })
 		setTool("Crouch", true, char:GetAttribute("Crouch") and "Stand up" or "Crouch", { ready = true, on = char:GetAttribute("Crouch") == true })
 		setTool("Sprint", true, "Run", { ready = (char:GetAttribute("Stamina") or 1) > 0.05, on = char:GetAttribute("Sprinting") })

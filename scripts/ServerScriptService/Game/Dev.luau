@@ -18,6 +18,7 @@ local Balance = require(ReplicatedStorage.Shared.Balance)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
+local Tally = require(script.Parent.Tally)
 local State = ReplicatedStorage.State
 local Game = script.Parent
 
@@ -438,6 +439,10 @@ function Commands.Ability(player)
 end
 
 -- The free camera looks at places far from the body: the map has to be there too.
+function Commands.Rounds()
+	remote:SetAttribute("Rounds", HttpService:JSONEncode(Tally.report()))
+end
+local Harmless = { Eye = true, Rounds = true, Set = true, Start = true, Film = true }
 function Commands.Eye(player, at)
 	local d = devs[player]
 	if typeof(at) == "Vector3" and at == at and at.Magnitude < 1e5 then
@@ -501,6 +506,9 @@ function Dev.start(r)
 	show()
 	remote.OnServerEvent:Connect(function(player, name, ...)
 		if devs[player] and type(name) == "string" and Commands[name] then
+			if not Harmless[name] then
+				Tally.touched = true -- a round somebody helped along says nothing about balance
+			end
 			Commands[name](player, ...)
 		end
 	end)

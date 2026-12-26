@@ -1,0 +1,145 @@
+--[[ The last part of a mission: leave, and win. (Brady, 26 Dec 2026: "primary objective followed by a secondary objective followed by leave and win".)
+     The map has several ways out, far apart: parts Exit1, Exit2 .. in Props, as big as the zone you walk into. They look out of the map.
+       Title = what is read over it ("the south track"), Seats = true: whoever is out stands there and can be seen (a barge). Otherwise the dark has them.
+       Exit1's lamp, if there is one: a model ExitLamp1 with a part Flame. It lights up by itself when the way opens. Bar1: what stands in the way until then.
+     The monster is a person, and nothing here counts on them doing anything:
+       - all ways are open at the same time, so nobody can stand at every one of them
+       - whoever waits at one of them is seen by everybody, and the way is named
+       - once somebody is out the others have `holds` seconds. Whoever is out by then has won ]]
+local Actors = require(script.Parent.Actors)
+local Combat = require(script.Parent.Combat)
+local State = game:GetService("ReplicatedStorage").State
+
+local NEAR, PATIENCE, SEEN, REST = 45, 7, 6, 12 -- waiting at a way out
+local TOLD = 6
+
+local Leave = {}
+Leave.__index = Leave
+
+local function flat(v)
+	return (v * Vector3.new(1, 0, 1)).Magnitude
+end
+
+local function inside(part, p)
+	local q, half = part.CFrame:PointToObjectSpace(p), part.Size / 2
+	return math.abs(q.X) < half.X and math.abs(q.Y) < half.Y and math.abs(q.Z) < half.Z
+end
+
+local function light(way, on)
+	for _, d in way.lamp and way.lamp:GetDescendants() or {} do
+		if d.Name == "Flame" then
+			d.Transparency = on and 0 or 1
+		elseif d:IsA("Light") then
+			d.Enabled = on
+		end
+	end
+end
+
+-- early = what somebody reads who tries it before it is time
+function Leave.new(kit, early)
+	local self = setmetatable({ kit = kit, ways = {}, open = false, out = 0, told = {} }, Leave)
+	while kit.props:FindFirstChild("Exit" .. #self.ways + 1) do
+		local i = #self.ways + 1
+		local exit = kit.props["Exit" .. i]
+		local way = { exit = exit, title = exit:GetAttribute("Title"), lamp = kit.props:FindFirstChild("ExitLamp" .. i), bar = kit.props:FindFirstChild("Bar" .. i), near = 0, rest = 0, gone = 0 }
+		table.insert(self.ways, way)
+		light(way, false)
+	end
+	kit:everyTick(function(dt)
+		for _, way in self.ways do
+			for _, a in Actors.survivors() do
+				if not a.aboard and inside(way.exit, a.root.Position) then
+					if self.open then
+						self:getOut(way, a)
+					elseif os.clock() > (self.told[a] or 0) then
+						self.told[a] = os.clock() + TOLD
+						kit:hint(a, early)
+					end
+				end
+			end
+			if self.open then
+				self:watch(way, dt)
+			end
+		end
+	end)
+	return self
+end
+
+function Leave:getOut(way, a)
+	if a.aboard or a.beingKilled or not a.alive then
+		return
+	end
+	local kit, exit = self.kit, way.exit
+	self.out += 1
+	a.aboard, a.frozen = true, true
+	kit:letGo(a, true)
+	a.root.Anchored = true
+	a.char:SetAttribute("LightOn", false)
+	a.char:SetAttribute("Out", true) -- Client/Eyes: from here on they watch the others
+	if exit:GetAttribute("Seats") then
+		local x, z = way.gone % 4, way.gone // 4
+		a.char:PivotTo(exit.CFrame * CFrame.new(-4.5 + 3 * x, a.root.Position.Y - exit.Position.Y, -2.5 + 2.5 * z))
+	else
+		a.char:PivotTo(exit.CFrame * CFrame.new(3 * way.gone, -60, 0))
+	end
+	way.gone += 1
+	kit:progress(self.out)
+	kit:announce(a.name .. " is out")
+	if not self.leaves then
+		self.leaves = os.clock() + self.holds
+		if #Actors.survivors() > 1 then
+			task.delay(3, function()
+				kit:announce(self.closing .. " " .. self.holds .. " seconds")
+			end)
+		end
+	end
+end
+
+-- Waiting at a way out shows everybody where they wait
+function Leave:watch(way, dt)
+	local c, now = Actors.cryptid(), os.clock()
+	if not (c and c.alive and Combat.live) or c.killing or now < way.rest or now < c.stunnedUntil then
+		return
+	end
+	way.near = flat(c.root.Position - way.exit.Position) < NEAR and way.near + dt or math.max(0, way.near - 2 * dt)
+	if way.near >= PATIENCE then
+		way.near, way.rest = 0, now + REST
+		c.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + SEEN) -- Client/Senses
+		self.kit:hint(c, "They can see you waiting here")
+		self.kit:announce("Danger at " .. way.title)
+	end
+end
+
+-- Opens the ways and waits until everybody is out, or the time is over. o = { stage, text, holds, closing }
+function Leave:go(o)
+	local kit = self.kit
+	self.holds, self.closing = o.holds, o.closing
+	kit:objective(o.stage or 3, o.text, #Actors.survivors(), 3)
+	for _, way in self.ways do
+		if way.bar then
+			way.bar:Destroy()
+		end
+		light(way, true)
+		kit:marker(way.exit, string.upper(string.sub(way.title, 1, 1)) .. string.sub(way.title, 2))
+		-- players only have to walk in. This one is for the bots
+		local t = kit:task(way.exit, { action = "Get out", object = way.title, range = 6, urgent = true, done = function(a)
+			self:getOut(way, a)
+		end })
+		t.prompt.Enabled = false
+	end
+	self.open = true
+	while true do
+		local left = 0
+		for _, s in Actors.survivors() do
+			left += s.aboard and 0 or 1
+		end
+		if self.out > 0 and (left == 0 or os.clock() > self.leaves) then
+			break
+		end
+		State:SetAttribute("ProgressMax", left + self.out)
+		task.wait(0.1)
+	end
+	self.open = false
+end
+
+return Leave

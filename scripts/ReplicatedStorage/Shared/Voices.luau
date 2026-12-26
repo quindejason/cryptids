@@ -46,7 +46,7 @@ local Voices = {
 		ElSilbon = { "Here", "Behind", "Bone", "Still", "Whistling", "Nope", "Dog", "Skinny" },
 		Krampus = { "Here", "Behind", "Boots", "Costume", "Good", "Basket", "Ugly", "HasFeet" },
 		Mothman = { "Here", "Behind", "Box", "Bridge", "Lights", "Moth", "Wings", "Lamp" },
-		Double = { "Here", "Behind", "Paint", "Hand", "Twins", "Promise", "Human", "Marco" }, -- every one of them is a lie in its mouth
+		Double = { "Here", "Behind", "Paint", "Hand", "Twins", "Promise", "Human", "Marco" }, -- questions first: it never answers
 		Chupacabra = { "Here", "Behind", "Goat", "Shh", "Hiss", "BadDog", "Owes", "Down" },
 	},
 	Names = { "ManA", "WomanA", "ManB", "WomanB", "ManC", "WomanC" },

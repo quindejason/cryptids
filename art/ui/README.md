@@ -10,3 +10,5 @@ Claude's designs for the case file look, made on 23 Dec 2026. quindejason hasn't
 - `signs.png` holds the pictures over the doors of Krampus's village, 256 pixels each. `Art.sign("Bell")` finds one.
 - `photo_ElSilbon.png`, `photo_Wendigo.png`, `photo_Krampus.png` and `photo_Double.png` (two of the same person, one with the lamp in the wrong hand) are screenshots of our own maps, aged by `../source/tools/old_photo.py`. Look for the monster in them.
 - `draw.swift` draws all of them. It needs a Mac with Roblox Studio installed, because it uses Studio's Special Elite font. Compile it with `swiftc`, then run it with the output folder as its only argument.
+
+- `dive.png` is the circle on the ground where Mothman comes down, `moth.png` four moths, 2 by 2, for his body falling to dust. `dive.py` and `moth.py` draw them (Blender's Python).

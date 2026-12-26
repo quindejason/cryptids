@@ -139,7 +139,7 @@ class Alm(Casa):
         step = (z1 - z0) / rows
         z, i = z0 - start * step, 0
         while z < hi - .15:
-            lo_, hi_ = max(z, z0), min(z + step, z1 if top is None else 1e9)
+            lo_, hi_ = max(z, z0 + (.05 if start else 0)), min(z + step, z1 - (.05 if start else 0) if top is None else 1e9)
             if hi_ - lo_ < .12:
                 z += step; i += 1
                 continue
@@ -224,26 +224,26 @@ class Alm(Casa):
                         if g.dot(np.sum(ring(0, 0), 0) / 4 - f[0]) + .001 < 0:
                             g = -g
                         s._quad(f, g, [(0, (strip[0] + strip[1]) / 2)] * 4)
-        if floor:                                                     # a stone to step over, flat
-            s.box((wide, half * 2 + .3, .5), P(mid, 0, z0 - .245), GRAN, m)
+        if floor and h.get("stone", True):                            # a stone to step over, a finger higher than the floor
+            s.box((wide, half * 2 + .3, .5), P(mid, 0, z0 - .17), GRAN, m)
         if kind == "gap":
             return
         if kind == "tall":
             return self.tall(h, P, m, half, z0)
         e = .5 if kind == "mouth" else .34
-        deep = half * 2 + (.24 if self.timber else -.5)
+        deep = half * 2 + (.32 if self.timber else -.5)
         yy = 0 if self.timber else .1
         for x in (x0 + e / 2, x1 - e / 2):
             s.box((e, deep, tall - .01), P(x, yy, lo + tall / 2), t.frame, m)
         s.box((wide - .02, deep + .04, e), P(mid, yy, hi - e / 2), t.frame, m)
         if kind in ("window", "vault"):
             s.box((wide - .02, deep + .04, .2), P(mid, yy, lo + .1), t.frame, m)
-            s.box((wide + .7, .8, .22), P(mid, -half - .1, lo - .1), t.frame if self.timber else GRAN, m)
+            s.box((wide + .7, .8, .22), P(mid, -half - .1, lo - .06), t.frame if self.timber else GRAN, m)
             if h.get("snow", True) and kind == "window":
                 self.cap(*P(mid, -half - .18, lo + .01), wide + .5, .5, .3, m=m)
             for x in (x0 - .24, x1 + .24):                            # a frame outside, painted pale
-                s.box((.42, .14, tall + .84), P(x, -half - .06, lo + tall / 2), t.trim, m)
-            s.box((wide + 1.5, .2, .5), P(mid, -half - .08, hi + .3), t.trim, m)
+                s.box((.42, .20, tall + .84), P(x, -half - .11, lo + tall / 2), t.trim, m)
+            s.box((wide + 1.5, .26, .5), P(mid, -half - .13, hi + .3), t.trim, m)
         size, at = (wide, 1.2, tall), P(mid, 0, lo)
         if kind == "window":
             y = -half + .3
@@ -382,7 +382,7 @@ class Alm(Casa):
         for f in ks:                                                  # the purlins carry it, and stand out at both ends
             x = xc + half * f
             zz = top - abs(f) * half * tan - .30 - .42
-            s.box((.72, yb - ya - .7, .84), (x, (ya + yb) / 2, zz), t.frame)
+            s.box((.58 if abs(f) > .99 else .72, yb - ya - .7, .84), (x, (ya + yb) / 2, zz), t.frame)      # over a wall: thinner than the wall, or the two flicker
             if braces and abs(f) < .99:
                 for y, e in ((y0 - .4, -1), (y1 + .4, 1)):
                     self.beam((x, y, zz - 2.5), (x, y + e * (1.9 if e < 0 else 1.2), zz - .45), .42, t.frame)
@@ -441,8 +441,8 @@ class Alm(Casa):
         z, i, r = z0, 0, self.r
         while z < z1 - .3:
             h = min(r.uniform(1.0, 1.4), z1 - z)
-            a, b = (2.0, 1.15) if i % 2 else (1.15, 2.0)
-            e = .10
+            a, b = (2.0, 1.0) if i % 2 else (1.0, 2.0)         # the short side ends inside the wall
+            e = .14
             self.s.box((a, b, h - .06), (x + sx * (a / 2 - thick / 2 - e), y + sy * (b / 2 - thick / 2 - e), z + h / 2), GRAN, cut=.12)
             z += h; i += 1
 
@@ -454,7 +454,7 @@ class Alm(Casa):
         for h in holes:
             parts = [w for x0, x1 in parts for w in ((x0, min(x1, h["at"])), (max(x0, h["at"] + h["wide"]), x1)) if w[1] - w[0] > .2]
         for x0, x1 in parts:
-            s.box((x1 - x0, thick - .24, z1 - z0), P((x0 + x1) / 2, 0, (z0 + z1) / 2), LIMEFOOT, m, cut=.05)
+            s.box((x1 - x0, thick - .24, z1 - z0), P((x0 + x1) / 2, 0, (z0 + z1) / 2 - .06), LIMEFOOT, m, cut=.05)
             for side in (-1,):
                 z = z0
                 while z < z1 - .25:
@@ -551,7 +551,7 @@ class Alm(Casa):
         o = half + .13
         A, B, C = OCHRE, REDP, GREENP
         w = x1 - x0
-        for x, e in ((x0 - .46, -1), (x1 + .46, 1)):
+        for x, e in ((x0 - .52, -1), (x1 + .52, 1)):
             self.plate(P, [(x, z0 - .5), (x + e * .62, z0 - .5), (x + e * .62, z0 - .1), (x + e * .5, z0), (x + e * .5, z1 + .2), (x + e * .7, z1 + .5), (x, z1 + .5)], A, o)
         self.plate(P, [(x0 - 1.3, z0 - .95), (x1 + 1.3, z0 - .95), (x1 + 1.1, z0 - .5), (x0 - 1.1, z0 - .5)], B, o)
         self.plate(P, [(x0 - .3, z0 - 1.0), ((x0 + x1) / 2, z0 - 2.0), (x1 + .3, z0 - 1.0)], C if kind else A, o)

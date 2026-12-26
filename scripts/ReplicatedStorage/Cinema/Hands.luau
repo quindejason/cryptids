@@ -320,6 +320,16 @@ function Hands:plan(dt, s)
 			end
 		end
 	end
+	if spec.Fly then -- off the ground (Mothman): the horizon leans into every turn, and falling he reaches for whoever is down there
+		self.fly = ease(self.fly or 0, s.flight and 1 or 0, 5, dt)
+		self.fall = ease(self.fall or 0, s.flight == "Fall" and 1 or 0, 12, dt)
+		if not act or act.t > 0.5 then
+			hold(spec.Fly, self.fly)
+		end
+		hold(spec.Fall, self.fall)
+		cam[3] += clamp(self.lag.X, -2, 2) * 3 * self.fly * still
+		cam[5] += sin(t * 1.7) * 0.12 * self.fly * still
+	end
 	hold(spec.Stunned, self.stun)
 	if self.stun > 0.05 then
 		for _, n in { "Left", "Right" } do
@@ -617,7 +627,7 @@ function Hands.start(View, Bodies)
 				p.LocalTransparencyModifier = 1
 			end
 		end
-		local s = { speed = (root.AssemblyLinearVelocity * V3(1, 0, 1)).Magnitude, stunned = char:GetAttribute("Stunned") == true, killing = char:GetAttribute("Killing") == true, counting = char:GetAttribute("Counting") == true, full = math.min((char:GetAttribute("Sack") or 0) * 0.13, 0.5), still = GuiService.ReducedMotionEnabled }
+		local s = { speed = (root.AssemblyLinearVelocity * V3(1, 0, 1)).Magnitude, stunned = char:GetAttribute("Stunned") == true, killing = char:GetAttribute("Killing") == true, counting = char:GetAttribute("Counting") == true, flight = char:GetAttribute("Flight") and (char:GetAttribute("DiveAt") and "Fall" or "Up"), full = math.min((char:GetAttribute("Sack") or 0) * 0.13, 0.5), still = GuiService.ReducedMotionEnabled }
 		if s.killing then
 			for _, v in View.actors("Survivor") do
 				local head = v:GetAttribute("BeingKilled") and v:FindFirstChild("Head")
@@ -637,6 +647,14 @@ function Hands.start(View, Bodies)
 		clean = camera.CFrame
 		local view = camera.ViewportSize
 		local eye, dark = mine:step(dt, root.CFrame, char:GetAttribute("Tall"), clean.Rotation, s, view.X / view.Y)
+		local rest = char:GetAttribute("Rest")
+		if rest then -- he is at rest: his own hands go, the sack stays (Client/Bodies does the same with his body)
+			for _, p in mine.rig:GetChildren() do
+				if p:IsA("BasePart") and not (mine.bag and p == mine.bag.part) then
+					p.LocalTransparencyModifier = math.max(p.LocalTransparencyModifier, clamp((workspace:GetServerTimeNow() - rest) / 2.2, 0, 1))
+				end
+			end
+		end
 		camera.CFrame = eye
 		camera.Focus = eye * CF(0, 0, -10)
 		wide = ease(wide, smooth(9, 17, s.speed), 5, dt)

@@ -165,12 +165,12 @@ def BeeHouse():                              # the hives stand in the wall, each
             s.box((1.8, .4, 2.1), (x, -d / 2 - .1, z), boards[(i * 5 + row * 3) % 6], scale=6)
             s.box((1.1, .12, .3), (x, -d / 2 - .32, z - .75), IRON)
             s.box((1.5, .5, .12), (x, -d / 2 - .45, z - .95), WOOD)
-            l.sheet([[(x - .55, -d / 2 - .33, z + .85), (x + .55, -d / 2 - .33, z + .85)], [(x - .55, -d / 2 - .33, z - .25), (x + .55, -d / 2 - .33, z - .25)]], (HEART1, STAR, HEART2)[(i + row) % 3], lambda *_: V(0, -1, 0))
+            l.sheet([[(x - .55, -d / 2 - .37, z + .85), (x + .55, -d / 2 - .37, z + .85)], [(x - .55, -d / 2 - .37, z - .25), (x + .55, -d / 2 - .37, z - .25)]], (HEART1, STAR, HEART2)[(i + row) % 3], lambda *_: V(0, -1, 0))
     s.box((w, .4, 2.3), (0, -d / 2, .95), TIMBER, scale=9)
     s.box((w, .4, 1.4), (0, -d / 2, 7.9), TIMBER, scale=9)
     s.box((w, .4, h), (0, d / 2, h / 2), TIMBER, scale=9)
     s.box((.4, d, h), (-w / 2, 0, h / 2), TIMBER, scale=9)
-    s.box((.4, 1.5, h), (w / 2, -d / 2 + .75, h / 2), TIMBER, scale=9)
+    s.box((.4, 1.5, 7.4), (w / 2, -d / 2 + .75, 3.7), TIMBER, scale=9)
     s.box((.4, d, h - 7.4), (w / 2, 0, (h + 7.4) / 2), TIMBER, scale=9)
     s.box((.5, .5, 7.5), (w / 2, -d / 2 + 1.7, 3.7), WOOD, scale=9)
     floor_("BeeHouse", s, w, d, .3, TIMBER, .3)
@@ -293,7 +293,7 @@ def CoveredBridge():                         # a road with a roof: 36 long along
         s.box((w - .6, 1.44, .3), (0, -d / 2 + .75 + i * 1.5, -.15 + r.uniform(-.03, .03)), TIMBER, Z(r.uniform(-.6, .6)), scale=11)
     for x in (-1, 1):
         s.box((1.0, d, 1.3), (x * w / 2, 0, -.7), WOOD, scale=12, grain=1)
-        s.box((.8, d + .6, .9), (x * w / 2, 0, h - .3), WOOD, scale=12, grain=1)
+        s.box((.9, d + .6, .9), (x * w / 2, 0, h - .3), WOOD, scale=12, grain=1)
         s.box((.5, d, .5), (x * w / 2, 0, 5.0), WOOD, scale=12, grain=1)
         for i in range(7):
             y = -d / 2 + .5 + i * (d - 1) / 6
@@ -304,7 +304,7 @@ def CoveredBridge():                         # a road with a roof: 36 long along
                     s.box((.42, .5, math.hypot((d - 1) / 6, h - 1.4)), (x * (w / 2 + .05 * e), y, h / 2), TIMBER, X(e * math.degrees(math.atan2((d - 1) / 6, h - 1.4))), scale=9, grain=2)
         for i in range(28):                  # boards up to the chest
             y = -d / 2 + 1 + i * (d - 2) / 27
-            s.box((.2, 1.2, 4.6 + r.uniform(-.15, .1)), (x * (w / 2 + .3), y, 2.5), TIMBER, X(r.uniform(-.7, .7)), scale=9, grain=2)
+            s.box((.2, 1.2, 4.6 + r.uniform(-.15, .1)), (x * (w / 2 + .35), y, 2.5), TIMBER, X(r.uniform(-.7, .7)), scale=9, grain=2)
         note("CoveredBridge", "block", (x * (w / 2 + .1), 0, 2.5), (.8, d, 5))
         for y in (-d / 2 + .5, 0, d / 2 - .5):
             note("CoveredBridge", "block", (x * w / 2, y, h / 2), (.9, .9, h))
@@ -456,7 +456,8 @@ def Bus():                                   # the post bus, 33 long, 8.6 wide, 
     for y in (-1, 1):
         s.tube([(-4.35, y * 14.9, 1.9), (-3.5, y * 16.5, 1.9), (0, y * 16.85, 1.9), (3.5, y * 16.5, 1.9), (4.35, y * 14.9, 1.9)], .24, IRON, 6, squash=.7)
     for x in (-1, 1):
-        lathe(s, (x * 2.7, -16.45, 3.5), (0, -1, 0), [(0, .72), (.16, .7), (.2, .58), (.1, .3), (.08, 0)], BRASS, 16)
+        lathe(s, (x * 2.7, -16.45, 3.5), (0, -1, 0), [(0, .74), (.2, .74), (.24, .68), (.2, .62), (.1, .62)], BRASS, 18)
+        lathe(s, (x * 2.7, -16.45, 3.5), (0, -1, 0), [(.12, .62), (.17, .02)], ICE if "ICE" in globals() else SNOW, 18)
         lathe(s, (x * 2.9, 16.4, 3.4), (0, 1, 0), [(0, .32), (.15, .3), (.18, 0)], RED, 10)
         s.tube([(x * 3.4, -16.2, 6.4), (x * 5.0, -17.0, 6.8)], .06, IRON, 5)
         s.box((.12, .5, 1.1), (x * 5.05, -17.0, 6.8), IRON, Z(-x * 60))
@@ -489,7 +490,7 @@ def Bus():                                   # the post bus, 33 long, 8.6 wide, 
         s.tube([(x * 1.3, -10, 8.9), (x * 1.3, 13, 8.9)], .07, BRASS, 5)
     s.tube([(-2.4, -11.2, 2.8), (-2.4, -11.2, 9.6)], .08, BRASS, 6)
     # snow on the roof, and against the windows
-    top = [[ins(p, t) * V(.985, .99, 1) + V(0, 0, TOP + .1 + 1.15 * math.sin(t * math.pi / 2) + 1.3 * min(1, t * 2.4) * (1 + .12 * math.sin(p[1] * .5 + p[0] * (1 - t)))) for p in P] for t in (.1, .3, .5, .7, .88, 1.0)]
+    top = [[ins(p, t) * V(.985, .99, 1) + V(0, 0, TOP + .1 + 1.15 * math.sin(t * math.pi / 2) - .16 + 1.2 * math.sqrt(1 - (1 - min(1, (t - .05) / .22)) ** 2) * (1 + .12 * math.sin(p[1] * .5 + p[0] * (1 - t)))) for p in P] for t in (.05, .058, .075, .11, .17, .27, .42, .6, .78, .92, 1.0)]
     loft(s, top, SNOW, 30)
     icicles(s, (W + .1, -13, TOP - .1), (W + .1, 13, TOP - .1), r, 1.1, .7)
     icicles(s, (-W - .1, -10, TOP - .1), (-W - .1, 13, TOP - .1), r, 1.1, .7)
