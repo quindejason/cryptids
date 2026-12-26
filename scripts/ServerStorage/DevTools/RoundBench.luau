@@ -184,4 +184,54 @@ function R.versus(list, slider, values, times, bots)
 	return "running"
 end
 
+-- One monster against two, bots only, in turns. cases = a list of { name, monsters, survivors, { slider = value } }.
+--   R.pack("ElSilbon", { { "one", 1, 9 }, { "two", 2, 8, { PackWork = 0.65 } } }, 3)
+-- R.log as above, and at the end of every line the chases: how many ended with a blow, how many got away, and their seconds.
+function R.pack(id, cases, times, limit)
+	table.clear(R.log)
+	task.spawn(function()
+		for _ = 1, times do
+			for _, case in cases do
+				R.dev:FireServer("Tune")
+				for slider, value in case[4] or {} do
+					R.dev:FireServer("Tune", slider, "", value)
+				end
+				for k, v in { TestCryptid = id, TestWatch = true, TestMonsters = case[2], TestSurvivors = case[3], TestBots = true, TestSkipCutscene = true, TestQuick = true, TestPeace = false } do
+					R.dev:FireServer("Set", k, v)
+				end
+				task.wait(0.5)
+				R.dev:FireServer("Start")
+				repeat
+					task.wait(0.5)
+				until State:GetAttribute("Phase") == "Hunt"
+				local began, alive, lost, parts, stage = os.clock(), State:GetAttribute("Alive"), {}, {}, nil
+				while State:GetAttribute("Phase") == "Hunt" do
+					local t = math.round(os.clock() - began)
+					if State:GetAttribute("Alive") < alive then
+						alive = State:GetAttribute("Alive")
+						table.insert(lost, t)
+					end
+					if State:GetAttribute("Stage") ~= stage then
+						stage = State:GetAttribute("Stage")
+						table.insert(parts, `{stage} ({State:GetAttribute("ProgressMax")}) at {t}`)
+					end
+					if limit and t > limit then
+						R.dev:FireServer("Stop", "Survivors")
+					end
+					task.wait(0.25)
+				end
+				table.insert(R.log, `{case[1]}: {State:GetAttribute("Winner")} {math.round(os.clock() - began)} s, left {State:GetAttribute("Alive")} of {State:GetAttribute("Survivors")}, missing at {table.concat(lost, " ")}; part {table.concat(parts, ", ")}; work {State:GetAttribute("Progress")}/{State:GetAttribute("ProgressMax")}; {R.dev:GetAttribute("Chases")}`)
+				repeat
+					task.wait(0.5)
+				until State:GetAttribute("Phase") ~= "Results"
+			end
+		end
+		R.dev:FireServer("Tune")
+		R.dev:FireServer("Set", "TestWatch", nil)
+		R.dev:FireServer("Set", "TestMonsters", nil)
+		table.insert(R.log, "ALL DONE")
+	end)
+	return "running"
+end
+
 return R

@@ -171,7 +171,7 @@ local function sight(player, players, coming)
 		table.insert(out.people, { id = p.UserId, name = p.DisplayName })
 	end
 	if w then
-		out.said, out.who = w.said, w.guest.DisplayName
+		out.said, out.who, out.whoId = w.said, w.guest.DisplayName, w.guest.UserId
 	end
 	if w and w.said == "yes" then
 		local all = line()
@@ -187,7 +187,7 @@ local function sight(player, players, coming)
 	end
 	out.rests = rests and not private or nil
 	if coming then
-		out.coming = coming.guest.DisplayName
+		out.coming, out.me = coming.guest.DisplayName, coming.guest == player or nil
 	end
 	return out
 end
@@ -242,14 +242,15 @@ function Asks.Answer(player, yes)
 		refused[player][buyer.UserId] = (refused[player][buyer.UserId] or 0) + 1
 	end
 end
-function Asks.Leave(player) -- the picked one has changed their mind, or the buyer wants to keep it for later
+function Asks.Leave(player, whose) -- "mine": the buyer wants to keep it for later. Else the picked one has changed their mind
+	if whose == "mine" then
+		wishes[player] = nil
+		return
+	end
 	for buyer, w in wishes do
 		if w.guest == player and w.said == "yes" and buyer ~= player then
 			w.said = "no"
 		end
-	end
-	if wishes[player] then
-		wishes[player] = nil
 	end
 end
 
