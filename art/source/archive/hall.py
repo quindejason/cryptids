@@ -210,7 +210,7 @@ def coffers(name, deep, nx, ny):
                     P, Q, N = V(cx + p[0], cy + p[1], -.3), V(cx + q[0], cy + q[1], -.3), V(n[0], n[1], 0)
                     d = unit(Q - P)
                     s._one(quad, s, P, Q, Q + N * k + V(0, 0, .26) - d * k, P + N * k + V(0, 0, .26) + d * k, N - UP, WAL)
-                lathe(s, (cx, cy, -.02), (0, 0, -1), [(0, .5), (.1, .46), (.16, .22), (.3, .2), (.36, .03)], BRASSD, 10)
+                lathe(s, (cx, cy, -.02), (0, 0, -1), [(0, .5), (.06, .52), (.12, .46), (.16, .3), (.2, .22), (.28, .22), (.34, .15), (.37, .01)], BRASSD, 16)
         return h.shapes()
     f.__name__ = name
     prop(f)
@@ -229,7 +229,7 @@ def edge(name, long, seed, gap=0):
         mould(s, (-L, 0, 0), (L, 0, 0), prof, WAL2, ends=(False, False))
         n = max(1, round(long / 1.875))
         for i in range(n):                                            # small iron rosettes along the rim
-            lathe(s, (-L + long * (i + .5) / n, -.19, -1.1), OUT, [(0, .27), (.05, .26), (.07, .16), (.14, .13), (.17, .02)], BRASSD, 8)
+            lathe(s, (-L + long * (i + .5) / n, -.19, -1.1), OUT, [(0, .27), (.04, .27), (.07, .2), (.1, .16), (.15, .12), (.17, .01)], BRASSD, 12)
         runs = [(-L, L)] if not gap else [(-L, -gap / 2), (gap / 2, L)]
         for a, b in runs:
             y = .12
@@ -244,7 +244,7 @@ def edge(name, long, seed, gap=0):
                     ring(s, (x + (b - a) / m / 2 if i < m - 1 else x, y, 3.05) if i < m - 1 else (x, y, 3.05), OUT, .2, .045, IRON, 8, 4)
             for x in ([a + .16, b - .16] if gap else []):
                 s.box((.32, .32, 3.7), (x, y, 1.95), IRON, cut=.05)
-                lathe(s, (x, y, 3.8), UP, [(0, .2), (.08, .2), (.2, .3), (.42, .26), (.56, .04)], BRASS, 10)
+                lathe(s, (x, y, 3.8), UP, [(0, .22), (.08, .22), (.13, .14), (.19, .19), (.27, .27), (.36, .29), (.45, .25), (.52, .14), (.56, .01)], BRASS, 14)
             h.solid(((a + b) / 2, y, 1.8), (b - a, .4, 3.6))
         return h.shapes()
     f.__name__ = name
@@ -396,7 +396,7 @@ def spiral(name, sx):
         n, a0, da, R1 = 20, 78.0, 12.6, 6.0
         lathe(s, (0, 0, 0), UP, [(0, .9), (.3, .9), (.4, .7), (.7, .66), (.8, .42)], IRONL, 14)
         s.tube([(0, 0, .8), (0, 0, 18.6)], .36, IRON, 12, caps=False)
-        lathe(s, (0, 0, 18.6), UP, [(0, .44), (.1, .44), (.2, .3), (.4, .52), (.8, .5), (1.05, .06)], BRASS, 12)
+        lathe(s, (0, 0, 18.6), UP, [(0, .46), (.1, .46), (.18, .26), (.26, .24), (.32, .32), (.44, .46), (.6, .53), (.76, .5), (.9, .38), (1.0, .2), (1.05, .01)], BRASS, 18)
         rail = []
         for i in range(n):
             a, z = a0 + da * i, .75 * (i + 1)
@@ -424,7 +424,7 @@ def spiral(name, sx):
         strap(s, b, [V(sx * math.cos(math.radians(a)), math.sin(math.radians(a)), 0) for a in A], UP, 1.0, .1, IRONL, ends=True)
         q = P(R1 - .12, a0 + 1, 0)
         s.box((.4, .4, 4.2), q + V(0, 0, 2.1), IRON, cut=.06)
-        lathe(s, q + V(0, 0, 4.2), UP, [(0, .26), (.08, .26), (.2, .36), (.5, .32), (.68, .05)], BRASS, 10)
+        lathe(s, q + V(0, 0, 4.2), UP, [(0, .27), (.08, .27), (.13, .17), (.2, .2), (.29, .31), (.4, .35), (.5, .33), (.6, .23), (.67, .1), (.69, .01)], BRASS, 16)
         e0, e1 = a0 + da * n, a0 + da * n + 56                                  # the landing, drawn out to the edge of the gallery
         def work():
             z1, z0 = 15.0, 14.72
@@ -612,9 +612,12 @@ def Portal():
     return h.shapes()
 
 
+GOUGE, STONEL = dye("Slab", (44, 40, 37), .10), dye("Slab", (176, 170, 158), .2)
+
+
 @prop
 def Seal():
-    """The seal in the floor, 13 across the middle: brass let into stone, and three deep scratches."""
+    """The seal in the floor, 13 across the middle: brass let into stone, and four deep scratches."""
     h = House("Seal", 95); s = h.s
     z = .05
     def ring_(r0, r1, zz, strip, n=64):
@@ -638,13 +641,18 @@ def Seal():
         a = 90 - 360 * i / len(text)
         m = Z(a - 90) @ X(-90)
         letters(s, c, V(10.8 * math.cos(math.radians(a)), 10.8 * math.sin(math.radians(a)), z), 1.7, BRASS, m, .07)
-    for i in range(3):                                                # claws
-        q = [V(-3.0 + i * 1.5 + .5 * math.sin(t * 2), 5.5 - 9.5 * t, z + .062) for t in np.linspace(0, 1, 9)]
-        wd = [.02, .2, .3, .34, .32, .28, .2, .12, .02]
-        def work():
-            for (p, a), (o, b) in zip(zip(q, wd), zip(q[1:], wd[1:])):
-                poly(s, [p + V(-a, 0, 0), p + V(a, 0, 0), o + V(b, 0, 0), o + V(-b, 0, 0)], UP, BLACK)
-        s._one(work)
+    r = np.random.default_rng(7)
+    for i in range(4):                                                # claws: a pale, chipped edge with the dark cut inside it
+        long, x0 = (7.4, 9.6, 9.0, 6.6)[i], -3.4 + i * 1.25
+        T = np.linspace(0, 1, 23)
+        mid = [V(x0 + .9 * t * t + .5 * math.sin(t * 2), 5.2 - (0, -.5, -.3, .6)[i] - long * t, 0) for t in T]
+        deep = [.17 * math.sin(math.pi * min(1, .06 + t * .97)) ** .6 for t in T]
+        for lift, wide, strip in ((.074, lambda k: deep[k] + .05 + r.uniform(0, .10), STONEL), (.101, lambda k: deep[k] * r.uniform(.75, 1.0), GOUGE)):
+            L, R_ = [m + V(-wide(k), 0, z + lift) for k, m in enumerate(mid)], [m + V(wide(k), 0, z + lift) for k, m in enumerate(mid)]
+            def work():
+                for k in range(len(mid) - 1):
+                    poly(s, [L[k], R_[k], R_[k + 1], L[k + 1]], UP, strip)
+            s._one(work)
     return h.shapes()
 
 

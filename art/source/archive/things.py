@@ -33,6 +33,7 @@ def leg(s, x, y, z, strip=WALD, r=.18):
 
 
 # ------------------------------------------------------------------ the tall cases
+KNOB = [(0, .27), (.07, .27), (.12, .15), (.18, .13), (.22, .17), (.28, .235), (.36, .27), (.45, .265), (.54, .21), (.60, .13), (.635, .01)]
 CW, CD, CB, CH = 9.8, 8.8, 2.2, 14.6          # outside width and depth, height of the plinth, height of its glass top
 
 
@@ -86,11 +87,11 @@ def TallCase():
     s.box((CW + .1, CD + .1, .3), (0, 0, CH + .15), WAL2, cut=.06)                  # the lid
     for a in (0, 90, 180, 270):
         m, w, d = Z(a), (CW if a % 180 == 0 else CD), (CD if a % 180 == 0 else CW)
-        mould(s, m @ V(-w / 2 - .05, -d / 2 - .05, CH + .3), m @ V(w / 2 + .05, -d / 2 - .05, CH + .3), [(0, 0), (.1, 0), (.34, .3), (.34, .6), (0, .8), (-.6, .9)], WAL, out=m @ OUT)
+        mould(s, m @ V(-w / 2 - .05, -d / 2 - .05, CH + .3), m @ V(w / 2 + .05, -d / 2 - .05, CH + .3), [(0, 0), (.1, 0), (.34, .3), (.34, .6), (0, .8), (-.6, .9)], WAL, out=m @ OUT, ends=(False, False), mitre=1)
     s.box((CW - .9, CD - .9, .3), (0, 0, CH + .95), WAL2, hide=((2, -1),), cut=.06)
     for x in (-W, W):
         for y in (-D, D):
-            lathe(s, (x, y, CH + 1.0), UP, [(0, .24), (.1, .26), (.2, .12), (.34, .24), (.5, .2), (.66, .03)], BRASS, 10)
+            lathe(s, (x, y, CH + 1.0), UP, KNOB, BRASS, 16)
     for x in (-2.2, 2.2):                                                             # two lamps under the lid
         lathe(s, (x, -2.6, CH), (0, 0, -1), [(0, .5), (.1, .52), (.36, .7), (.4, .62), (.12, .3)], BRASSD, 14)
         h.mark("casebulb", (x, -2.6, CH - .3), 0, (.7, .7, .2))
@@ -145,7 +146,7 @@ def BrokenCase():
     s.box((CW + .1, CD + .1, .3), (0, 0, CH + .2), WAL2, m, cut=.06)
     for a in (0, 90, 180, 270):
         q, w, d = Z(a), (CW if a % 180 == 0 else CD), (CD if a % 180 == 0 else CW)
-        mould(s, V(0, 0, CH + .2) + m @ q @ V(-w / 2 - .05, -d / 2 - .05, .15), V(0, 0, CH + .2) + m @ q @ V(w / 2 + .05, -d / 2 - .05, .15), [(0, 0), (.1, 0), (.34, .3), (.34, .6), (0, .8), (-.6, .9)], WAL, out=m @ q @ OUT, up=m @ UP)
+        mould(s, V(0, 0, CH + .2) + m @ q @ V(-w / 2 - .05, -d / 2 - .05, .15), V(0, 0, CH + .2) + m @ q @ V(w / 2 + .05, -d / 2 - .05, .15), [(0, 0), (.1, 0), (.34, .3), (.34, .6), (0, .8), (-.6, .9)], WAL, out=m @ q @ OUT, up=m @ UP, ends=(False, False), mitre=1)
     s.box((CW - .9, CD - .9, .3), V(0, 0, CH + .2) + m @ V(0, 0, .8), WAL2, m, hide=((2, -1),), cut=.06)
     s.tube([(-1.4, .4, CB + .4), (-1.2, .2, CB + 2.6), (-.6, .1, CB + 3.0)], .07, IRON, 6)                 # what held it
     s.tube([(1.4, .4, CB + .4), (1.7, .7, CB + 1.4), (2.4, .4, CB + 1.7)], .07, IRON, 6)

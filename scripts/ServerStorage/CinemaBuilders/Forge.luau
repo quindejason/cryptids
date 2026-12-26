@@ -40,10 +40,15 @@ F.Surfaces = {
 	Parquet = { M.WoodPlanks, 9, 98948001371737, 88089258931453, 75702356713344, 96915755957735 },
 	Slab = { M.Slate, 9, 94543390053724, 99201532134281, 96076524262078, 115939422761194 },
 	Leather = { M.Leather, 3, 131277993220110, 79891275252081, 94082129909988, 87950434599056 },
-	Brass = { M.Metal, 6, 134043843845416, 106926108746618, 132668533657154, 128480905662099 },
+	Brass = { M.Metal, 6, 112689794049219, 107242435630385, 106943159622453, 105294752059002 },
+	Thatch = { M.Wood, 6, 120946087325814, 113564333385889, 108806305128754, 105763842400792 }, -- from here: El Silbon's village
+	PalmBark = { M.Wood, 7, 98840336462901, 90308917392790, 98530144597864, 126318324908816 },
+	RedMud = { M.Mud, 10, 107297197734538, 100008003617967, 124999807013809, 98258340664020 },
+	Pasture = { M.Grass, 10, 112259253558012, 121671533189282, 105986360916252, 72526898065740 },
+	OldBrick = { M.Brick, 9, 102583685234917, 104969613509324, 102848564549267, 79721480141126 },
 	Green = { M.LeafyGrass, 6, 0, 0, 134370294264119, 0 }, -- fronds and leaves: their colour comes from the model alone
 }
-local TINT = { Rough = rgb(190, 214, 236) } -- the photograph is redder than this wood should be
+local TINT = { Rough = rgb(190, 214, 236), Walnut = rgb(236, 214, 184) } -- the photographs are redder than these woods should be
 local LEAF = { 135413941400217, 125330660298065, 91858540712518 } -- the sprays of the redwoods
 local PREFIX = "Fork" -- the variants were made for Widow Fork first; every map uses them
 

@@ -34,7 +34,7 @@ SETS = {
     "Leather": ("brown_leather", 0, .15, .60, .68),
     "Plaster": ("painted_plaster_wall", 0, .20, 1.30, .76),
     "Slab": ("concrete_floor_02", 0, .35, .62, .66),
-    "Brass": ("concrete_floor_02", 0, .0, .45, .80),
+    "Brass": ("concrete_floor_02", 0, .0, .16, .84),
     # El Silbon's village
     "Thatch": ("thatch_roof_angled", 1, .15, 1.30, .62),
     "PalmBark": ("palm_bark", 1, .45, 1.15, .62),
@@ -42,7 +42,7 @@ SETS = {
     "Pasture": ("leafy_grass", 0, .80, 1.05, .54),
     "OldBrick": ("mossy_brick_floor", 0, .80, 1.25, .56),
 }
-SMOOTH = {"Brass": (.22, .30, .62), "Walnut": (.8, .22, .62), "Parquet": (1, .28, .75), "Leather": (1, .34, .70)}      # how much of the slopes is left, and between which two roughnesses it lies: polished things
+SMOOTH = {"Brass": (.05, .24, .40), "Walnut": (.8, .22, .62), "Parquet": (1, .28, .75), "Leather": (1, .34, .70)}      # how much of the slopes is left, and between which two roughnesses it lies: polished things
 
 
 DYED = ("Rough", "Bark", "PineBark", "Tin", "Rust", "Paint", "Stone", "Gravel", "Creek", "Cloth", "Walnut", "Parquet", "Leather", "Plaster", "Slab", "Brass", "Thatch", "PalmBark")

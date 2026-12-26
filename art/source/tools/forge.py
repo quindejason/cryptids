@@ -213,10 +213,24 @@ def split(s, long=LONG):
             if any(np.cross(p[i] - p[0], p[j] - p[0]) @ face < -1e-9 for _, i, j in three):
                 three = [t if np.cross(p[t[1]] - p[t[0]], p[t[2]] - p[t[0]]) @ face > 0 else t[::-1] for t in tessellate_polygon([[Vector(q) for q in p]])]
             for t in three:
-                box.append((p[list(t)], n[list(t)], row))
+                box.extend((*q, row) for q in small(p[list(t)], n[list(t)], long * 1.3))
+            continue
+        if len(f) == 3:
+            box.extend((*q, row) for q in small(p, n, long * 1.3))
             continue
         box.append((p, n, row))
     return out
+
+
+def small(p, n, long):
+    """A triangle, halved across its longest edge until none is too long: a corner that lies in the dark must not darken a whole wall."""
+    e = [np.linalg.norm(p[(i + 1) % 3] - p[i]) for i in range(3)]
+    i = int(np.argmax(e))
+    if e[i] <= long:
+        return [(p, n)]
+    a, b, c = i, (i + 1) % 3, (i + 2) % 3
+    m, k = (p[a] + p[b]) / 2, unit(n[a] + n[b])
+    return small(np.array([p[a], m, p[c]]), np.array([n[a], k, n[c]]), long) + small(np.array([m, p[b], p[c]]), np.array([k, n[b], n[c]]), long)
 
 
 LOOK = False

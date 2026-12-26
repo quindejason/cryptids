@@ -320,7 +320,7 @@ return function(centre, name)
 
 	---------------------------------------------------------------- the middle of the hall
 	b.into = rooms.Hall
-	raise("Seal", at(0, 0, 0))
+	raise("Seal", at(0, 0, 0), { shadow = false })
 	local function carpet(size, cf, color, trim)
 		local p = b:part(size, cf, trim, M.Fabric, { Name = "Runner", CastShadow = false, CanCollide = false })
 		Forge.wear(p, "Cloth")
@@ -376,7 +376,7 @@ return function(centre, name)
 	end
 
 	b.into = rooms.Cases
-	specimen("Mothman", at(0, 24, -2, 180), { float = true, scale = 1.25, shadow = true })
+	specimen("Mothman", at(0, 28.5, -2, 180), { float = true, scale = 1.25, shadow = true })
 	for _, e in { -1, 1 } do
 		for _, z in { -5, 1 } do
 			f:lay("MothChain", at(e * 5, 27, z), V3(1, 1, 1))
@@ -419,7 +419,7 @@ return function(centre, name)
 	local bm = raise("BrokenCase", broken, { noglass = true })
 	for _, n in { "CaseTeeth", "Shards" } do
 		for _, p in f:lay(n, n == "Shards" and broken * CF(0, 0, -4.6) or broken) do
-			p.Material, p.MaterialVariant, p.Transparency, p.Reflectance, p.Color, p.CastShadow = M.SmoothPlastic, "", 0.45, 0.12, rgb(214, 232, 236), false
+			p.Material, p.MaterialVariant, p.Transparency, p.Reflectance, p.Color, p.CastShadow = M.SmoothPlastic, "", 0.62, 0.1, rgb(178, 206, 210), false
 		end
 	end
 	for _, k in { -1, 1 } do
@@ -542,6 +542,9 @@ return function(centre, name)
 		for k, c in m.cell do
 			if c[3] == "broken" then
 				words(c[1] * CF(0, -0.6, -1.3), V3(6, 3, 0.1), "WHO SIGNED\nTHIS ONE OUT?", rgb(150, 138, 116), 40, { bold = true })
+				local cold = b:bit(V3(0.2, 0.2, 0.2), c[1] * CF(0, 2.6, 0.4), INK, M.Metal, { Transparency = 1, CastShadow = false, Name = "CellLight" })
+				put("PointLight", { Color = rgb(170, 206, 214), Range = 11, Brightness = 1.6, Shadows = false }, cold)
+				cold:AddTag("Flicker")
 			end
 		end
 	end
@@ -549,7 +552,11 @@ return function(centre, name)
 	words(at(0, 14.2 - 1.7, -107.45, 180) * CF(0, 1.2, 0), V3(12, 1, 0.1), "", INK, 10)
 	for i, l in { { -8.4, 11.4, -62.6, WEST }, { 8.4, 11.4, -77.6, EAST }, { -8.4, 11.4, -92.6, WEST }, { 7.6, 13.4, -107.5, 180 } } do
 		local m = raise("AlarmLamp", at(l[1], l[2], l[3], l[4]))
-		lamp(m.alarm[1][1], V3(0.5, 0.5, 0.5), rgb(255, 34, 20), rgb(255, 36, 20), 24, i == 1 and 2.4 or 1.7, { flicker = i == 3 })
+		if i == 1 then -- the first still has its ordinary bulb: cold here, red further in
+			lamp(m.alarm[1][1], V3(0.5, 0.5, 0.5), rgb(206, 226, 232), rgb(186, 212, 224), 22, 1.3, { flicker = true })
+		else
+			lamp(m.alarm[1][1], V3(0.5, 0.5, 0.5), rgb(255, 34, 20), rgb(255, 36, 20), 24, 1.6, { flicker = i == 3 })
+		end
 	end
 	raise("Crate", at(-5.6, 0, -53, 8)); raise("Crate", at(-5.9, 3.25, -53.3, -6), { s = 0.8 }); raise("Crate", at(6, 0, -100.5, -14))
 	local mist = b:bit(V3(16, 0.4, 56), at(0, 0.6, -78), INK, M.Metal, { Transparency = 1, CastShadow = false, Name = "Mist" })
