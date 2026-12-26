@@ -38,12 +38,13 @@ SPEC = {
     },
     "Acts": {
         # the hook: one long arm goes out past you, open and harmless, and comes back shut
-        "Swing": {"low": 14, "long": 1.35, "blendOut": .35, "stand": 1, "hit": .70, "keys": [
+        "Swing": {"low": 14, "long": 1.35, "blendOut": .35, "stand": 1, "hit": .62, "keys": [
             (0, {}),
             (.18, {"Hips": (2, -8, 0), "Waist": (4, -20, 0), "Head": (0, 4, 0), "RightShoulder": (22, 0, 40), "RightElbow": (58, 0, 0), "RightWrist": (10, 0, 0), "RightHand": (.2, .4, 0), "LeftShoulder": (14, 0, 8)}),
-            (.45, {"Jaw": (.7, 0, 0), "Hips": (-14, 12, 0), "Waist": (-22, 30, 0), "Head": (2, -4, 0), "Shift": (0, -.06, -.05), "RightShoulder": (112, 0, 26), "RightElbow": (0, 0, 0), "RightWrist": (-8, 0, 0), "RightHand": (-.1, 1, 0), "LeftShoulder": (-8, 0, 12), "RightStep": (.05, .9, 0)}, "snap"),
-            (.55, {"Hips": (-14, 12, 0), "Waist": (-22, 30, 0), "Head": (2, -4, 12), "Shift": (0, -.06, -.05), "RightShoulder": (106, 0, 20), "RightElbow": (2, 0, 0), "RightWrist": (52, 0, 0), "RightHand": (.75, .5, 0), "LeftShoulder": (-8, 0, 12), "RightStep": (.05, .9, 0)}),
-            (.80, {"Hips": (2, -12, 0), "Waist": (4, -28, 0), "Head": (-4, 8, 16), "Shift": (0, -.04, .03), "RightShoulder": (44, 0, 18), "RightElbow": (84, 0, 0), "RightWrist": (46, 0, 0), "RightHand": (1, .2, 0), "LeftShoulder": (30, 0, 8), "LeftElbow": (34, 0, 0), "RightStep": (.05, .5, 0)}, "snap"),
+            (.45, {"Jaw": (.7, 0, 0), "Hips": (-14, 12, 0), "Waist": (-22, 44, 0), "Head": (2, -4, 0), "Shift": (0, -.06, -.05), "RightShoulder": (112, 0, 26), "RightElbow": (0, 0, 0), "RightWrist": (-8, 0, 0), "RightHand": (-.1, 1, 0), "LeftShoulder": (-8, 0, 12), "RightStep": (.05, .9, 0)}, "snap"),
+            (.55, {"Hips": (-14, 12, 0), "Waist": (-22, 44, 0), "Head": (2, -4, 12), "Shift": (0, -.06, -.05), "RightShoulder": (106, 0, 20), "RightElbow": (2, 0, 0), "RightWrist": (52, 0, 0), "RightHand": (.75, .5, 0), "LeftShoulder": (-8, 0, 12), "RightStep": (.05, .9, 0)}),
+            (.70, {"Hips": (-10, 0, 0), "Waist": (-14, -14, 0), "Head": (-1, 2, 14), "Shift": (0, -.05, -.01), "RightShoulder": (88, 0, 26), "RightElbow": (16, 0, 0), "RightWrist": (52, 0, 0), "RightHand": (.9, .35, 0), "LeftShoulder": (10, 0, 10), "LeftElbow": (16, 0, 0), "RightStep": (.05, .7, 0)}),
+            (.86, {"Hips": (2, -12, 0), "Waist": (4, -28, 0), "Head": (-4, 8, 16), "Shift": (0, -.04, .03), "RightShoulder": (44, 0, 18), "RightElbow": (84, 0, 0), "RightWrist": (46, 0, 0), "RightHand": (1, .2, 0), "LeftShoulder": (30, 0, 8), "LeftElbow": (34, 0, 0), "RightStep": (.05, .5, 0)}, "snap"),
             (1.35, {}),
         ]},
         # its voice is its joints: from the hips up, one after the other, each a crack
