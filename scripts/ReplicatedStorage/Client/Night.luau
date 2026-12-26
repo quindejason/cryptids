@@ -2,6 +2,7 @@
 local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
 local View = require(script.Parent.View)
+local Arms = require(script.Parent.Arms)
 local Film = require(script.Parent.Film)
 local Sounds = require(script.Parent.Sounds)
 local Storm = require(game:GetService("ReplicatedStorage").Shared.Storm)
@@ -488,6 +489,10 @@ function Night.step(dt)
 	local parent = holding ~= nil and not mine:GetAttribute("BeingKilled") and not mine:GetAttribute("Seat") and not mine:GetAttribute("Aboard") and not (mine:GetAttribute("Hiding") and not mine:GetAttribute("LightOn")) and not View.free and workspace or nil
 	if held.Parent ~= parent then
 		held.Parent = parent
+	end
+	if parent and torches[mine] then -- just behind the head of the lamp, where the others see it too
+		local cf = torches[mine].cf
+		Arms.put("Right", (cf * CFrame.new(0.02, -0.06, 0.66)).Position, (camera.CFrame * CFrame.new(1.9, -2.3, 0.9)).Position, 0.42)
 	end
 	lens.Material = holding and Enum.Material.Neon or Enum.Material.Glass
 	for char, t in torches do

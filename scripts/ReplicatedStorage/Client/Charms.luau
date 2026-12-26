@@ -6,6 +6,7 @@ local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local View = require(script.Parent.View)
+local Arms = require(script.Parent.Arms)
 local Eyes = require(script.Parent.Eyes)
 local Hud = require(script.Parent.Hud)
 local Sounds = require(script.Parent.Sounds)
@@ -50,7 +51,10 @@ end
 -- Where the left hand has it. up: 0 = below the picture, 1 = held up.
 local function hand(who, up)
 	if mine(who) then
-		return workspace.CurrentCamera.CFrame * CF(-1.25, -3.2 + 2.2 * up, -2.9)
+		local eye = workspace.CurrentCamera.CFrame
+		local at = eye * CF(-1.25, -3.2 + 2.2 * up, -2.9)
+		Arms.put("Left", at.Position, (eye * CF(-2.7, -4.6 + 2.2 * up, -0.6)).Position, 0.62)
+		return at
 	end
 	local root = who.PrimaryPart
 	local h = who:FindFirstChild("LeftHand") or who:FindFirstChild("Left Arm") or root
