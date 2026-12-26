@@ -75,6 +75,24 @@ local function beam(p)
 	return smooth(0.9, 0.955, to.Unit:Dot(camera.LookVector)) * (1 - smooth(52, 84, to.Magnitude))
 end
 
+-- Mothman's eyes are dark until a light falls on them, as the first witnesses told it. Then they burn for a moment longer than the light does.
+local ember, emberOf = 0, nil
+local function embers(beast, light)
+	local eyes = beast:FindFirstChild("Eyes")
+	local skin = eyes and eyes:FindFirstChildOfClass("SurfaceAppearance")
+	if not skin then
+		return
+	end
+	if emberOf ~= beast then
+		emberOf, ember = beast, 0
+	end
+	ember = View.ease(ember, light, light > ember and 14 or 1.6, 1 / 60)
+	local want = 0.12 + 3.2 * ember
+	if math.abs(skin.EmissiveStrength - want) > 0.03 then
+		skin.EmissiveStrength = want
+	end
+end
+
 function Glint.step()
 	local phase = View.phase()
 	if phase == "HeadStart" or phase == "Hunt" then
@@ -82,7 +100,11 @@ function Glint.step()
 		local lit = me and me:GetAttribute("Role") == "Survivor" and me:GetAttribute("Alive") and me:GetAttribute("LightOn")
 		local beast = View.cryptid()
 		if beast and beast.PrimaryPart then
-			Glint.set(beast, lit and beam(beast.PrimaryPart.Position + V3(0, 2, 0)) or 0)
+			local light = lit and beam(beast.PrimaryPart.Position + V3(0, 2, 0)) or 0
+			Glint.set(beast, light)
+			if beast:GetAttribute("CryptidId") == "Mothman" then
+				embers(beast, light)
+			end
 		end
 		for _, goat in CollectionService:GetTagged("Goat") do
 			if goat.PrimaryPart and goat:IsDescendantOf(workspace) then

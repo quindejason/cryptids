@@ -270,7 +270,8 @@ local function find(new)
 	table.insert(things.fires, props:FindFirstChild("Beacon"))
 	table.insert(things.radios, props:FindFirstChild("RadioSet"))
 	table.insert(things.radios, props:FindFirstChild("Microphone"))
-	local lamps = props:FindFirstChild("Lamps")
+	things.river = State:GetAttribute("Cryptid") == "Mothman"
+	local lamps = things.river and props or props:FindFirstChild("Lamps")
 	for _, d in lamps and lamps:GetDescendants() or {} do
 		if d.Name == "Bulb" and d:IsA("BasePart") then
 			table.insert(things.bulbs, d)
@@ -279,7 +280,6 @@ local function find(new)
 	local rotor = props:FindFirstChild("Rotor")
 	things.windmill = rotor and rotor.PrimaryPart
 	things.engine, things.power = props:FindFirstChild("LoaderTank"), props:FindFirstChild("FuseBox")
-	things.river = State:GetAttribute("Cryptid") == "Mothman"
 end
 local bank = View.make("Part", { Name = "RiverSound", Anchored = true, Transparency = 1, Size = Vector3.one, CanCollide = false, CanQuery = false, CanTouch = false }, workspace)
 local engineSpeed, goatAt = 0.4, 0
@@ -304,8 +304,28 @@ local function machines(dt, eye)
 		Sounds.loop("Loop" .. i, p:GetAttribute("Volume") or 0.5, { name = p:GetAttribute("Loop"), at = p, range = p:GetAttribute("Range") or 60 })
 	end
 	local buzzing = 0
+	local beast = things.river and View.cryptid() -- Mothman: lamps flicker and radios crackle where he is
+	local him = beast and beast.PrimaryPart and beast.PrimaryPart.Position
+	for i, r in him and things.radios or {} do
+		local near = math.clamp(1 - ((r.Position - him).Magnitude - 15) / 50, 0, 1)
+		Sounds.loop("RadioNear" .. i, 0.7 * near, { name = "RadioStatic", at = r, range = 80, speed = 1.15 })
+	end
 	for i, b in things.bulbs do
 		local l = b:FindFirstChildWhichIsA("Light")
+		if him and l then
+			local near = l.Enabled and math.clamp(1 - ((b.Position - him).Magnitude - 12) / 34, 0, 1) or 0
+			local was = b:GetAttribute("Bright")
+			if near > 0 then
+				if not was then
+					was = l.Brightness
+					b:SetAttribute("Bright", was)
+				end
+				l.Brightness = was * (1 - near * math.clamp(0.55 + 1.1 * math.noise(os.clock() * 9, i * 3.7), 0, 1))
+			elseif was then
+				l.Brightness = was
+				b:SetAttribute("Bright", nil)
+			end
+		end
 		if l and l.Enabled and buzzing < 4 and (b.Position - eye).Magnitude < 34 then
 			buzzing += 1
 			Sounds.loop("Bulb" .. i, 0.3, { name = "BulbBuzz", at = b, range = 34 })
