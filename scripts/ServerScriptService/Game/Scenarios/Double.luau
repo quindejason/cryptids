@@ -92,6 +92,9 @@ return function(kit)
 	end
 	local paintable
 	local function unclaw(d)
+		if c.char:GetAttribute("Clawing") == d.part.Name then
+			c.char:SetAttribute("Clawing", nil)
+		end
 		if d.claw then
 			d.claw.remove()
 			d.claw = nil
@@ -112,7 +115,7 @@ return function(kit)
 				d.blue, d.wall.CanCollide = false, false
 				show(d, 0)
 				a.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + 4)
-				kit:sound("Collapse", d.part, 0.9, 260)
+				kit:sound("PaintOff", d.part, 1, 260)
 				kit:announce("It clawed the paint off: " .. d.name)
 				if not painted then
 					blue -= 1
@@ -126,6 +129,12 @@ return function(kit)
 				end
 			end,
 		})
+		d.claw.prompt.PromptButtonHoldBegan:Connect(function() -- everybody near hears the nails (Client/Disguise)
+			c.char:SetAttribute("Clawing", d.part.Name)
+		end)
+		d.claw.prompt.PromptButtonHoldEnded:Connect(function()
+			c.char:SetAttribute("Clawing", nil)
+		end)
 	end
 	function paintable(d)
 		local clear = kit:marker(d.part, d.name, "Blue paint")
@@ -146,7 +155,7 @@ return function(kit)
 				d.blue = true
 				blue += 1
 				show(d, 6)
-				kit:sound("DinnerBell", d.part, 0.5, 200, 1.2)
+				kit:sound("DoorSafe", d.part, 0.8, 200)
 				kit:progress(blue)
 				if blue < need then
 					kit:announce(d.name .. " is blue. " .. (need - blue == 1 and "One more door" or need - blue .. " more doors"))
@@ -258,7 +267,7 @@ return function(kit)
 	end
 
 	---------------------------------------------------------------- every tick
-	local nextCan, bumped, slowed = 0, 0, false
+	local nextCan, bumped, thuds, slowed = 0, 0, 0, false
 	kit:everyTick(function()
 		local now = os.clock()
 		if not painted and now > nextCan then -- a can that somebody carried off for good is no reason to lose
@@ -298,6 +307,9 @@ return function(kit)
 				else
 					d.wall.CanCollide = true
 				end
+			elseif d.blue and now > thuds and c.root.AssemblyLinearVelocity.Magnitude > 1 and (d.part.Position - c.root.Position).Magnitude < 5.5 then
+				thuds = now + 2
+				kit:sound("DoorBump", d.part, 0.9, 40)
 			elseif d.blue and now > bumped and (d.part.Position - c.root.Position).Magnitude < 7 then
 				bumped = now + 14
 				kit:hint(c, c.mask and "A blue door. You can't follow them in" or claws > 0 and "A blue door. You can't go in, but you can claw the paint off" or "A blue door. You can't go in")
@@ -366,7 +378,7 @@ return function(kit)
 			end
 			c.burnt = got * NESTS
 			if c.alive then
-				kit:sound("DoubleRoar", c.root, 1, 500)
+				kit:sound("DoubleHurt", c.root, 1, 500)
 				c.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + SHOWN)
 				kit:hint(c, "They burned a nest. Everybody saw you, and your next face lasts " .. NESTS .. " seconds less")
 				if c.mask then

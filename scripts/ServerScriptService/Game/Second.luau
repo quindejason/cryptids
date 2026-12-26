@@ -1,7 +1,8 @@
 --[[ A second chance. Whoever is caught for the first time isn't out: the monster drags them off, and they come to somewhere far away from it, too
      weak to get up. The others see where, and have Config.Second.Seconds to help them up. The second time it is over.
      (Our decision of 26 Dec 2026, after Dead by Daylight: somebody caught in the second minute shouldn't watch for the rest. Before that the second
-     hit was the end, Brady, 24 Dec. Config.Second.On = 0 brings that rule back, also with the slider in F2 > Balance.)
+     hit was the end, Brady, 24 Dec. Brady, 26 Dec: "only if it's necessary for balancing". So it is off, Config.Second.On = 0, until rounds with
+     and without it say otherwise. The slider in F2 > Balance switches it on from the next hunt.)
        Second.new(kit)      Round, when a hunt is set up          self:can(s)        is this catch not the last one?
        self:take(c, s)      Combat, when a kill is over
      The monster isn't told where they are, can't hit them there, and while he stands close the clock waits: camping wins him nothing.
@@ -29,6 +30,9 @@ end
 function Second.new(kit)
 	local self = setmetatable({ kit = kit, places = {}, held = {} }, Second)
 	task.spawn(function()
+		if C.On < 1 then
+			return -- switched on during a hunt it counts from the next one
+		end
 		self.places = Spots.find(kit, PLACES, { apart = 60, wall = true })
 	end)
 	kit:everyTick(function(dt)

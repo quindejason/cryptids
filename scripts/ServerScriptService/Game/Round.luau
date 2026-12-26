@@ -18,6 +18,7 @@ local Purse = require(script.Parent.Purse)
 local Second = require(script.Parent.Second)
 local Skip = require(script.Parent.Skip)
 local Tally = require(script.Parent.Tally)
+local Ward = require(script.Parent.Ward)
 local State = ReplicatedStorage.State
 local Remotes = ReplicatedStorage.Remotes
 local Game = script.Parent
@@ -136,6 +137,9 @@ local function play(id)
 		winner = "Survivors"
 	end
 
+	if Actors.cryptid() then
+		Ward.join(Actors.cryptid().char, kit.map) -- a map can bring wards of its own: Bigfoot's rope bridge
+	end
 	Combat.second = Second.new(kit)
 	State:SetAttribute("Held", 0)
 	local scenario = task.spawn(function()

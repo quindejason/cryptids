@@ -100,7 +100,9 @@ function Disguise.unfolds(char, how)
 	end
 	if char.PrimaryPart then
 		Sounds.at("DoubleUnfold", char.PrimaryPart, 1, 70)
-		task.delay(0.5, Sounds.at, "DoubleRoar", char.PrimaryPart, 1, 230)
+		if how ~= "burnt" then -- then it screams already (Scenarios/Double)
+			task.delay(0.5, Sounds.at, "DoubleRoar", char.PrimaryPart, 1, 230)
+		end
 		local far = (workspace.CurrentCamera.CFrame.Position - char.PrimaryPart.Position).Magnitude
 		Eyes.shake = math.max(Eyes.shake, 0.9 * math.clamp(1 - far / 45, 0, 1))
 	end
@@ -152,6 +154,10 @@ function Disguise.step() -- last of all, so that nobody else shows the body agai
 		return
 	end
 	breathe(now)
+	local clawed = char:GetAttribute("Clawing")
+	if clawed and char.PrimaryPart then
+		Sounds.loop("DoorClaw", 0.9, { at = char.PrimaryPart, range = 200, rate = 6 })
+	end
 	local mask = View.mask()
 	if mask then
 		if gone ~= char then

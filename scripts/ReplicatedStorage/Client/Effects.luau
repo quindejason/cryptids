@@ -513,6 +513,9 @@ function On.Charmed(monster, id, seconds, at)
 	Charms.hit(monster, id, seconds, at)
 	if rootOf(monster) then
 		Sounds.at(voice(voice("") == "ElSilbon" and "Attack" or "Roar"), rootOf(monster), 0.85, 200, 1.2)
+		if voice("") == "Double" then -- salt on bare skin
+			Sounds.at("SaltHiss", rootOf(monster), 0.9, 90)
+		end
 	end
 end
 
@@ -676,7 +679,7 @@ function On.DrivenOut(monster)
 	Sounds.at(voice("Roar"), root.Position, 0.8, 420, 1.15)
 	brighten()
 	local basket = monster:FindFirstChild("Basket")
-	local left = basket and basket:Clone()
+	local left = basket and View.role() ~= "Cryptid" and basket:Clone() -- on his own back it would fall through the picture
 	if left then
 		for _, d in left:GetChildren() do
 			if d:IsA("JointInstance") or d:IsA("WeldConstraint") or d:IsA("Constraint") then

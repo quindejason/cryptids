@@ -314,7 +314,7 @@ function Use.Double(who, at, time)
 			end
 		end
 		local light = View.make("PointLight", { Color = rgb(226, 232, 240), Range = 16, Brightness = 0.25, Shadows = false }, spot)
-		Sounds.at("SheetPull", spot, 0.8, 80, 1.5)
+		Sounds.at("SaltThrow", spot, 0.9, 80)
 		table.insert(areas, { key = "CharmSalt" .. tostring(spot), at = spot, till = os.clock() + K.Seconds, made = made, emit = lie, light = light, bright = 0.25 })
 	end)
 end

@@ -227,7 +227,7 @@ function Eyes.step(dt)
 				local look = char.PrimaryPart.CFrame.LookVector * Vector3.new(1, 0, 1)
 				camera.CFrame = CFrame.new(camera.CFrame.Position) * camera.CFrame.Rotation:Lerp(CFrame.lookAlong(Vector3.zero, look - Vector3.new(0, 0.12, 0)), 1 - math.exp(-16 * dt))
 			end
-		elseif not deadAt or os.clock() - deadAt > 1.6 then
+		elseif not deadAt or os.clock() - deadAt > 1.6 or char and char:GetAttribute("Below") then
 			setMode("Watch")
 			local list = View.actors("Survivor")
 			for i = #list, 1, -1 do

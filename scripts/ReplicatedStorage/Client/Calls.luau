@@ -126,6 +126,8 @@ local heading = View.tag(wheel, 20, { AnchorPoint = Middle, Position = UDim2.fro
 local under = View.tag(wheel, 15, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.515), Size = UDim2.fromOffset(270, 18), TextTransparency = 0.15 })
 local chips, open, openedAt, over = {}, nil, 0, nil
 local close
+local friend = -99 -- when the Wendigo last spoke like one of the players
+local count = 1
 
 local function choose(i)
 	local o = chips[i].option
@@ -144,6 +146,7 @@ local function choose(i)
 		local params = RaycastParams.new()
 		params.FilterDescendantsInstances = { View.char() }
 		local hit = workspace:Raycast(camera.CFrame.Position, open.look * 140, params)
+		friend = o.friend and os.clock() or friend
 		Action:FireServer("Ability", { who = o.who, line = o.line, at = hit and hit.Position or root.Position + open.look * 90 })
 	end
 	close()
@@ -222,17 +225,9 @@ local function options(role)
 		end)
 		return out
 	end
-	local calls = string.split(State:GetAttribute("Said") or "", ",") -- what somebody has already called tonight
-	for i = 1, math.min(3, #calls) do
-		local who, line = string.match(calls[i], "^(%w+):(%w+)$")
-		if who then
-			local place = table.find(Voices.Names, who)
-			table.insert(out, { who = who, line = line, words = (place % 2 == 1 and "A man" or "A woman") .. ": " .. Line[line] })
-		end
-	end
 	local names, kinds = string.split(State:GetAttribute("Lost") or "", ","), shuffled(Voices.Copied)
 	local from = math.random(#names)
-	for i = 1, 8 - #out do
+	for i = 1, 7 do
 		local name, line = names[(from + i) % #names + 1], kinds[(i - 1) % #kinds + 1]
 		if name ~= "" then
 			for _, l in Voices.LostLines do
@@ -241,6 +236,12 @@ local function options(role)
 				end
 			end
 		end
+	end
+	-- the last one is what a player called tonight, and not often
+	local calls = string.split(State:GetAttribute("Said") or "", ",")
+	local who, line = string.match(calls[math.random(#calls)], "^(%w+):(%w+)$")
+	if who and os.clock() - friend > Voices.Friend then
+		table.insert(out, { who = who, line = line, friend = true, words = (table.find(Voices.Names, who) % 2 == 1 and "A man" or "A woman") .. ": " .. Line[line] })
 	end
 	return out
 end
@@ -268,6 +269,7 @@ local function start(role)
 		return
 	end
 	local list = options(role)
+	count = #list
 	open, openedAt, over, View.calling = role, os.clock(), nil, true
 	if role == "Cryptid" then
 		open = { look = workspace.CurrentCamera.CFrame.LookVector, faces = State:GetAttribute("Cryptid") == "Double" }
@@ -281,7 +283,7 @@ local function start(role)
 	end
 	local faces = role == "Cryptid" and open.faces
 	heading.Text = role == "Survivor" and "CALL OUT" or faces and "BORROW A FACE" or "BORROW A VOICE"
-	under.Text = role == "Survivor" and "Everybody near hears it" or faces and "Whoever sees you fold will know" or "It comes from where you looked. Let go here to cancel"
+	under.Text = role == "Survivor" and "Everybody near hears it" or faces and "Whoever sees you fold will know" or "It comes from where you looked"
 	own.Visible = role == "Survivor"
 	middle.Size = UDim2.fromOffset(280, role == "Survivor" and 118 or 74)
 	middle.Position = UDim2.fromScale(0.5, role == "Survivor" and 0.52 or 0.49)
@@ -304,7 +306,7 @@ local function stop() -- the key goes up: what the mouse points at, or for a sho
 			close()
 			return
 		end
-		choose(open == "Survivor" and 1 or math.random(4))
+		choose(open == "Survivor" and 1 or math.random(math.max(1, count)))
 	else
 		close()
 	end

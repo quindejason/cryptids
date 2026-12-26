@@ -91,9 +91,9 @@ return {
 	} },
 	-- The Skinwalker: blue paint round a front door. Left, right, then over it. You stand back far enough to see the whole door
 	Paint = { seconds = 7, pitch = 0, face = V3(0, 0, -1), far = 7.4, out = 0.45, stages = {
-		{ kind = "stroke", n = 2, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(-2.55, -2.4), to = V2(-2.55, 2.6), limit = 15, say = "Hold and draw the brush up the frame", sound = "SheetPull", slip = "Clank" },
-		{ kind = "stroke", n = 2, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(2.55, -2.4), to = V2(2.55, 2.6), limit = 15, say = "Now the other side", sound = "SheetPull", slip = "Clank" },
-		{ kind = "stroke", n = 2, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(-2.4, 3), to = V2(2.4, 3), limit = 15, say = "And over the door", sound = "SheetPull", slip = "Clank" },
+		{ kind = "stroke", n = 2, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(-2.55, -2.4), to = V2(-2.55, 2.6), limit = 15, say = "Hold and draw the brush up the frame", sound = "PaintStroke", slip = "Clank" },
+		{ kind = "stroke", n = 2, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(2.55, -2.4), to = V2(2.55, 2.6), limit = 15, say = "Now the other side", sound = "PaintStroke", slip = "Clank" },
+		{ kind = "stroke", n = 2, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(-2.4, 3), to = V2(2.4, 3), limit = 15, say = "And over the door", sound = "PaintStroke", slip = "Clank" },
 	} },
 	-- and its nests: a match, then the flame to the hair on both sides
 	Burn = { seconds = 5, pitch = 40, stages = {

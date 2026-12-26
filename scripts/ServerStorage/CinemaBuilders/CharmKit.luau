@@ -8,13 +8,20 @@ local PIECES = { -- middle x y z, size x y z: from CharmKitPieces.luau, which ch
 	CharmSmoke = { 0, 0.589, 0, 1.378, 1.178, 1.1 }, CharmCamera = { -0.222, 0.728, -0.185, 1.485, 1.466, 1.03 },
 	CharmLamp = { 0, 0.945, 0, 1.155, 1.889, 1.06 }, CharmSalt = { -0.005, 0.64, -0.004, 1.151, 1.28, 1.068 },
 }
+local BONES = { -- El Silbón's father's: art/source/timber/bones.py, BoneKit.glb. Give this script that asset instead
+	BoneThigh = { -0.013, 0.027, 0.048, 1.930, 0.386, 0.643 }, BoneArm = { 0.060, 0.014, -0.012, 2.039, 0.312, 0.425 },
+	BoneRibs = { -0.012, 0.068, -0.063, 1.382, 0.509, 1.481 }, BoneBack = { 0.009, 0.153, 0.001, 1.990, 0.727, 0.911 },
+}
 
 return function(box)
 	local kept = game:GetService("ServerStorage").CinemaKit
 	local kit = game:GetService("ReplicatedStorage").WorkKit
 	local skin = kept.ForkLogTruck.Solid:FindFirstChildOfClass("SurfaceAppearance")
-	local lost = {}
-	for name, v in PIECES do
+	local lost, bones = {}, false
+	for _, d in box:GetDescendants() do
+		bones = bones or d.Name:sub(1, 4) == "Bone"
+	end
+	for name, v in bones and BONES or PIECES do
 		local mesh
 		for _, d in box:GetDescendants() do
 			if d:IsA("MeshPart") and d.Name:gsub("%W", "_") == name .. "_Solid" then
@@ -25,7 +32,7 @@ return function(box)
 			table.insert(lost, name)
 			continue
 		end
-		for _, home in { kept, kit } do
+		for _, home in bones and { kept } or { kept, kit } do
 			local m, grip = Instance.new("Model"), Instance.new("Part")
 			m.Name, grip.Name, grip.Size, grip.Transparency, grip.CFrame = name, "Grip", V3(0.1, 0.1, 0.1), 1, CFrame.identity
 			local p = mesh:Clone()

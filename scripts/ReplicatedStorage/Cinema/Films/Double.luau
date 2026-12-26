@@ -366,7 +366,7 @@ return function(f, Film)
 			},
 			mist = { at(0, 9, 3), V3(34, 5, 30), 16 },
 			act = paint, bed = 0.6, loops = { ForestNight = 0.2 },
-			cues = { { 1.4, "SheetPull", 0.4 }, { 2.7, "SheetPull", 0.4 }, { 5, "SheetPull", 0.4 }, { 6.2, "SheetPull", 0.4 }, { 7.9, "SheetPull", 0.4 }, { 8.8, "SheetPull", 0.4 }, { 9.9, "DinnerBell", 0.35 } },
+			cues = { { 1.4, "PaintStroke", 0.4 }, { 2.7, "PaintStroke", 0.4 }, { 5, "PaintStroke", 0.4 }, { 6.2, "PaintStroke", 0.4 }, { 7.9, "PaintStroke", 0.4 }, { 8.8, "PaintStroke", 0.4 }, { 9.9, "DoorSafe", 0.4 } },
 		},
 		{ -- 4. the nest
 			long = LONG4, hand = 0.2, cam = fly[4],
@@ -393,7 +393,7 @@ return function(f, Film)
 			end, FireLoop = function(t)
 				return 0.5 * burning(t)
 			end },
-			cues = { { LIT, "FlareLit", 0.35 }, { BURNS, "FireWhoosh", 0.7 }, { SCREAM, "DoubleRoar", 0.55 } },
+			cues = { { LIT, "FlareLit", 0.35 }, { BURNS, "FireWhoosh", 0.7 }, { SCREAM, "DoubleHurt", 0.6 } },
 		},
 		{ -- 5. the threshold
 			long = LONG5, hand = 0.12, cam = fly[5],

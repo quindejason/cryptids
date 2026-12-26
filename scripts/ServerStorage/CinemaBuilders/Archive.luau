@@ -88,7 +88,7 @@ return function(centre, name, only)
 			spot(m[1].Position, m[1] * V3(0, -5, 0.9), 118, 12, 1.5, WARM)
 		end
 		for i, n in { "BoardCaught", "BoardJobs", "BoardSurvived" } do
-			b:part(V3(6, 8, 0.1), at(56, 6.3, 30 + (i - 2) * 6.8, 90), PAPER, M.SmoothPlastic, { Name = n, Transparency = 1, CanCollide = false, CanTouch = false, CastShadow = false }).Parent = lobby
+			b:part(V3(6, 8, 0.1), at(55.85, 6.3, 30 + (i - 2) * 6.8, 90), PAPER, M.SmoothPlastic, { Name = n, Transparency = 1, CanCollide = false, CanTouch = false, CastShadow = false }).Parent = lobby
 		end
 	end
 	if only == "records" then

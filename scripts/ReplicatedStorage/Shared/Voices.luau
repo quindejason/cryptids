@@ -67,6 +67,8 @@ local Voices = {
 		{ "Hello", "Hello? Is somebody there?" }, { "Hands", "I can't feel my hands." }, { "Leave", "Don't leave me!" }, { "Way", "Which way?" },
 		{ "Light", "I can see the light!" }, { "Thanks", "Thank you. Oh, thank you." },
 	},
+	-- The Wendigo borrows the voices of the passengers they came for. A player's own call only once in so many seconds (Brady, 26 Dec 2026)
+	Friend = 60,
 	-- what the Wendigo may say with a lost person's voice: everything but "Thank you"
 	Copied = { "Help", "HelpMe", "Here", "OverHere", "Snow", "Hello", "Hands", "Leave", "Way", "Light" },
 	CrewLines = {

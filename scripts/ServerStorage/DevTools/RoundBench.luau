@@ -140,4 +140,48 @@ function R.hunts(list, limit, bots)
 	return "running"
 end
 
+-- Whole rounds of bots against bots with a slider of F2 > Balance at different values, in turns, so that nothing else changes. You only watch.
+--   R.versus({ "Krampus" }, "Second", { 0, 1 }, 2, 6)     every monster, every value, two rounds each, six survivors
+-- R.log: value, who won, how long, how many were left, and when somebody went missing. Bots prove nothing about people: read it as a comparison.
+function R.versus(list, slider, values, times, bots)
+	table.clear(R.log)
+	task.spawn(function()
+		for _ = 1, times do
+			for _, id in list do
+				for _, value in values do
+					R.dev:FireServer("Tune", slider, "", value)
+					for k, v in { TestCryptid = id, TestWatch = true, TestSurvivors = bots, TestBots = true, TestSkipCutscene = true, TestQuick = true, TestPeace = false } do
+						R.dev:FireServer("Set", k, v)
+					end
+					task.wait(0.5)
+					R.dev:FireServer("Start")
+					repeat
+						task.wait(0.5)
+					until State:GetAttribute("Phase") == "Hunt" and State:GetAttribute("Cryptid") == id
+					local began, alive, lost, held, most = os.clock(), State:GetAttribute("Alive"), {}, 0, 0
+					while State:GetAttribute("Phase") == "Hunt" do
+						if State:GetAttribute("Alive") < alive then
+							alive = State:GetAttribute("Alive")
+							table.insert(lost, math.round(os.clock() - began))
+						end
+						if (State:GetAttribute("Held") or 0) > held then
+							most += 1
+						end
+						held = State:GetAttribute("Held") or 0
+						task.wait(0.25)
+					end
+					table.insert(R.log, `{id} {slider}={value}: {math.round(os.clock() - began)} s, stage {State:GetAttribute("Stage")}/{State:GetAttribute("Stages")}, left {State:GetAttribute("Alive")} of {State:GetAttribute("Survivors")}, missing at {table.concat(lost, " ")}, held {most}. {State:GetAttribute("ResultText")}`)
+					repeat
+						task.wait(0.5)
+					until State:GetAttribute("Phase") ~= "Results"
+				end
+			end
+		end
+		R.dev:FireServer("Tune", slider, "", nil)
+		R.dev:FireServer("Set", "TestWatch", nil)
+		table.insert(R.log, "ALL DONE")
+	end)
+	return "running"
+end
+
 return R
