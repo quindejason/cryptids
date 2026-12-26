@@ -3,7 +3,7 @@
 **Brady, 26 Dec 2026:** *"Add to the list of monsters skinwalker, who's ability is to mimic one of the players characters or smth along those lines. U figure the rest out with research"*. It takes the eighth place, which the Loch Ness Monster left.
 **Later that day (passed on by the coordinator, not a quote):** the name is **Skinwalker**, not The Fetch. Follow the classic Appalachian skinwalker stories, and make it look like their modern pictures. The first body didn't convince Brady. No attack while disguised, and a visible change back, seem fair.
 
-**State:** design and body done, nothing in Studio. Everything below is our decision unless it says "Brady". Numbers are first guesses, checked by sums, not by people.
+**State, 26 Dec 09:00 ET:** playable from start to end in a test copy of the game, with bots. Scripts on branch `double`, nothing in the shared place. Own sounds, film, and a round with real people are missing. Everything below is our decision unless it says "Brady". Numbers are first guesses, checked by sums, not by people.
 
 **In one line:** it wears one of you, and it calls with your voice. The hollow lets nobody out, mirrors bend the light that shows the way, and in a mirror the thing can't pretend.
 
@@ -29,17 +29,17 @@ Different from Bigfoot's redwood camp: a village and a fair instead of a camp, b
 ## The mission
 **1. Bring the mirrors.** They hang and stand under white sheets in the houses, the church and the school. Pull the sheet off by hand, take the mirror down, and carry it to an empty stand. Any mirror fits any stand.
 **2. Turn the light.** Grab the frame and turn it with the mouse, stick or finger until its light falls on the next stand. When a line is right, it stays, and you hear it click.
-**3. Light the lamp and follow it.** Crank one of three generators by hand (keep the needle in the green, 12 s alone, 7 s with two). The arc lamp on the big wheel comes on, and every finished line burns a bright path through the fog. Run along it. Whoever reaches the road is out. The first one out starts 75 seconds for the rest.
+**3. Light the lamp and follow it.** Crank one of three generators by hand: hold on, and push when the hook is in the light. 16 s without a good push, about 8 s with good ones, a bad one kicks back and is heard. More hands are faster. The arc lamp on the big wheel comes on, and every finished line burns a bright path through the fog. Run along it. Whoever reaches the road is out. The first one out starts 75 seconds for the rest.
 
 | | |
 |---|---|
 | How many | One and a half times the lobby, the monster counted: 4 need 6, 6 need 9, 8 need 12, 10 need 15. A third more hang in the houses, at least 2 |
 | Lines | Three, to three different roads. Each has a third of the stands, so when enough mirrors hang at least one line is whole. With 15 mirrors: 5 a line |
 | Per person | One mirror at a time. Carrying: 0.92 speed like everything else, both hands full, so **no flashlight** |
-| Hands-on | Hang it in (0.8 s), turn it (3 to 6 s, by hand), crank (12 s) |
+| Hands-on | Hang it in (0.8 s), turn it (3 to 6 s, by hand), crank (8 to 16 s) |
 | Length to aim for | 8 to 10 minutes with real people |
 
-**The mirror is also the tool.** While you carry one, hold the button and look at somebody within 14 studs for 1.2 seconds. A person looks back at you. If it is the double, the glass goes black, its shape breaks and it staggers for 1.5 seconds. It takes both hands and you walk at half speed. After that the glass is fogged for 25 seconds.
+**The mirror is also the tool.** While you carry one, the light key holds it up. Look at somebody within 14 studs for 1.2 seconds. A person looks back at you. If it is the double, the glass goes black, its shape breaks and it staggers for 1.5 seconds. It takes both hands and you walk at half speed. After that the glass is fogged for 25 seconds.
 
 ### Against a clever player
 | It does | What stops it |
@@ -58,13 +58,13 @@ Different from Bigfoot's redwood camp: a village and a fair instead of a camp, b
 | | |
 |---|---|
 | Speed 17, out of breath after 11 s, then 12 for 4 s | Like the others |
-| **Blow: the hook** | One long arm shoots out past you, harmless, and **hits on the way back**. Reach 10. Out 0.45 s, back 0.25 s. Answer: step in towards it or sideways. Running straight away is the wrong answer. A miss slows it for 1.4 s |
-| **Passive: it folds.** Buff | It gets through crawl holes, the only monster that can. 2.2 s, bones creaking, and the same hole is closed to it for 30 s. **Never through windows:** they belong to the survivors (Brady's rule) |
-| Drawback | Glass. A mirror held at it, or standing in the light of the lamp, breaks its shape |
+| **Blow: the hook** | One long arm shoots out past you, harmless, and **sweeps back across its front**. It counts at 0.60 s, reach 10. 14 of 14 on the test bench hit where the arm is. Answer: step in towards it or sideways. Running straight away is the wrong answer. A miss slows it for 1.4 s |
+| **Passive: thin.** Buff | It is no wider than a person and fits through every door, also those that are too small for the others. **Never through windows:** they belong to the survivors (Brady's rule). Crawl holes are dropped: the map has none, and a door says the same with nothing to learn |
+| Drawback | Glass. A mirror held at it, or standing in the light of the lamp, breaks its shape. And it can't cross **a blue door frame** (store, school, mill, two miners' houses), not in disguise either: ask your friend to step inside |
 
 ### The ability: a borrowed face
 1. **Learn a face.** Look at a survivor within 45 studs for 2.5 seconds in all. The others are grey in the choice.
-2. **Hold** the key to choose, **tap** for the last one. It folds together for 1.6 s: loud cracking, heard from 60 studs. Whoever sees it knows. On the ground stays **an empty, crumpled husk** for 60 seconds, as evidence.
+2. **Hold** the key to choose, **tap** for the last one. It folds together for 1.6 s: loud cracking, heard from 60 studs. Whoever sees it knows. On the ground stays **a flat heap of its black hair** for 60 seconds, as evidence (it was to be an empty husk, but nothing of ours may look like somebody's skin).
 3. **Now it is that person:** body, clothes, accessories, walk, run, lamp. The same sizes and hit shape as everybody. It can crouch and switch the lamp. It **can't hit, carry or jump a window**, and that last one is also a tell: ask it to follow you through one.
    **Once per disguise it can call:** it plays the last call that player really made, in that player's voice, exactly the same, only the end goes flat. Our own recorded lines, never anybody's microphone. If that player hasn't called yet, it has nothing to say.
 4. **The same key turns it back:** 1.2 s. The body jerks upright, the arms fall down too long, it screams. It hardly moves meanwhile (4 studs/s), and its first blow comes 0.5 s later at the earliest.
@@ -89,7 +89,7 @@ The left hand must work for everybody: it is said in one line at the start and o
 ## The hard cases
 | Case | Rule |
 |---|---|
-| Real avatars | `Humanoid:GetAppliedDescription()` of the living character, built once at the start of the round for everybody and kept hidden, because clothes take seconds to load. If somebody's clothes do not load, that face is simply not on offer |
+| Real avatars | The copy is a clone of the living character, made when the face is learned, so clothes and walk are already loaded |
 | Name | No names float over anybody in a hunt already. While it is disguised, everything that reads `DisplayName` near it gets the copied name |
 | Voice chat | Other people must not hear the monster's own microphone from the borrowed body. It is silent for survivors in every round with this monster. Its text chat too. **Has to be built and tested on a live server** |
 | Friends on a call | Nobody can stop "where are you?". So the disguise must also work in the ten seconds before anybody asks: at a distance, in fog, between the trees, when people are busy. The rest of its strength (folding, the hook) needs no lie. **Compare win rates of groups and strangers in the first playtest** |

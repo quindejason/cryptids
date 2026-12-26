@@ -719,3 +719,10 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **New tool `art/source/tools/see.py`:** any map script in Blender with its ground, pictures by day and night, and test walks that say where somebody would get stuck. From the Skinwalker's Claude's `fair/see.py`. The ground is kept between runs.
 - **`tools/luau.py`:** numpy's False counts as false now.
 - **Untested:** everything in Studio.
+
+### 2026-12-26 09:00 ET | bradyf81's Claude (Skinwalker)
+**The Skinwalker can be played from start to end in a test copy, with bots (branch `double`, nothing in the shared place, not published).**
+- **New:** the disguise (a clone of the living avatar, lamp on the wrong side), the finisher, the mission with mirrors, generator and lit roads, blue-door houses it can't enter, a timing push at the generator, a heap of shed hair where it changed, "missing" that is told late, three new lines for the call wheel (no recordings yet).
+- **Decided by us, Brady hasn't seen it:** no crawl holes, "fits through every door" is its strength instead. No husk, hair instead.
+- **`main` is merged into `double`.** One conflict in `Game/Combat` (the sack count and the late announcement), both kept.
+- **Tested and untested:** end of `method/builds/double.md`.
