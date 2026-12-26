@@ -158,8 +158,17 @@ Colour: blue-grey fog, rust and dead leaves, warm bulbs only where something can
 ## Sounds and voices
 At most 3,000 of the credits that are left, so that 5,000 stay. In layers from the approved set first. New: cracking (3), breath in, scream, hanging a mirror, turning a frame, crank, arc lamp, fairground organ that is out of tune (1 loop), crickets that stop. Players: 8 lines in 6 voices, such as "Is that really you?", "Which hand is your lamp in?", "Say something!", "There's two of you!", "I've got a mirror!".
 
-## Film, after Brady has said yes to the mission
-Four takes, about 60 s. First line: "Sallow Fork, Kentucky, 1962". A woman hangs a sheet over a mirror. Somebody at the edge of the woods calls her name, in the voice of the man who sits at the table behind her. The road out, and the same church again. Two friends with lamps, one in the wrong hand. The sheet slips, and in the glass one of them isn't there. The thing itself is never seen whole, one outline at most.
+## Film
+**Shot plan, 26 Dec 2026. Our decision, Brady hasn't seen it.** The coordinator said to start with what is cheap to change, so there is a rough version in `Cinema/Films/Double` and no narrator recorded. Four takes, 67 s, about 65 words. It is never seen as itself, and the one in front of the glass is a copy of whoever watches, so nobody is accused before the round.
+
+| | Shows | Words |
+|---|---|---|
+| 1. The grave, 15 s | The newest grave, dug open from inside. The camera lifts to the church, where the light is on | Sallow Fork, Kentucky, 1962. On Tuesday they buried a man. On Friday he came home for supper |
+| 2. Supper, 18 s | Five at a long table. Four eat, he sits with flat hands. Behind him a covered mirror. The bulbs go out for a second and a half, and only he is left, looking at us | The mirrors were covered, as they are after a death. So nobody saw what sat down with them. By morning the hollow was empty |
+| 3. The light, 15.5 s | The lamp on the wheel comes on, you turn the mirror, its light runs down the road, two people run along it | Every road leads back here. Only light shows the way. Hang the mirrors, turn them. Light the lamp, and follow it out |
+| 4. The glass, 18.5 s | A friend stands before the glass and looks back. He goes, somebody else steps up, and it is you a second time. The glass stays black, the lamp is in the left hand. Then only the head turns round. Black, one crack | Show a friend the glass, and the friend looks back. If it stays black, look which hand holds the lamp |
+
+**Before the narrator is recorded:** Brady's yes, a look at a map of Kentucky for a real Sallow Fork, and the credits (at most 3,000 for this monster).
 
 ## Order of work
 1. This page. 2. Body, rig, moves, hook, folding, finisher in Blender, checked for clipping. 3. The disguise alone in a test place with two real clients. 4. The mission. 5. The map. 6. Sounds, film, narrator.

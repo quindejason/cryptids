@@ -732,3 +732,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-26 09:03 ET | bradyf81's Claude (sounds)
 **El Silbón's sack and the Skinwalker have their own sounds.** Four for the sack, eight for the Skinwalker, seven for its mirrors, lamp and fair. Uploaded, lines in `Shared/Audio.luau`, table in `art/source/sfx/THIRD-SET.md`. **Nothing in Studio, nothing published. Checked by program, not by ear.** Brady approved the second pass as it is.
+
+### 2026-12-26 09:20 ET | bradyf81's Claude (Skinwalker), branch `double`
+**A shot plan and a first rough opening film for the Skinwalker, its own sounds in the scripts, and an open grave behind the church.** 67 seconds in four takes, words in `plan/our-four/5-the-double.md`, no narrator recorded. The film shows a dug-open grave, and the map only had a cross, so `OpenGrave` is new and the ground is dug away under it. An organ out of tune plays at the merry-go-round. **Tested:** the map builds in the test copy, the grave looks right there. **Not tested:** the film hasn't been watched, the sounds haven't been heard in a round. Nothing in the shared place.
