@@ -14,6 +14,10 @@ Brady speaks for both owners. **Never publish** without his clear yes. Playtest 
 8. **Any ability can be taken back** with the same key.
 9. **Loch Ness is archived.** No other water monster in its place.
 10. Brady, 26 Dec: "u can go ahead na make executive decisions based on ur your extensive research". Decide abilities, objectives, balance and looks, write down why, tell him in the next result. Money, publishing and anything that can't be undone still go to him.
+11. **Every mission has three parts: a first job, a second job, and an end** (Brady, 26 Dec: "primary objective followed by a secondary objective followed by leave and win", then: "they don't NEED an escape js a resolution of sum sort"). Bigfoot, Wendigo, Yeti and Mothman: get away. El Silbón: laid to rest. Krampus: driven out by the bells. Brady said yes to those two.
+12. **No job may keep everybody in one place** (Brady, 26 Dec: "objectives that keep players kind of all in one area are unfair to the players, since it makes hunting way too easy"). Spots at least 70 studs apart, always more than needed, also for the way out. And no tool that has to be explained.
+13. **More skill, but nothing to learn first** (Brady, 26 Dec: "rlly rlly make this game balanced and fun for both teams, with replayability and more skill involved", "But do this without over complicating the game, so it's still fun for ppl js tryna join and play with their friends"). Depth goes into timing, moving and reading the monster. No new keys, bars or rules.
+14. **Dead by Daylight is the model** (Brady, 26 Dec), each monster with its own blow, ability and passive, **and true to its legend.** If the two disagree, the legend wins. What we took and what not: [`DEAD-BY-DAYLIGHT.md`](DEAD-BY-DAYLIGHT.md).
 
 How each monster is meant to play, with sources: [`../method/monster-styles.md`](../method/monster-styles.md).
 
@@ -29,7 +33,18 @@ How each monster is meant to play, with sources: [`../method/monster-styles.md`]
 - Sounds: second set in, footsteps by surface, chase music quieter. Measured with `DevTools/Ears`, **never heard by a person of ours.**
 - The draw for who is the monster (`Game/Odds`, `Game/Chance`, `Game/Shop`, `Client/Odds`). **`Config.Odds.Selling` stays false** until Brady says yes.
 
+## New on 26 Dec, afternoon (version 433, not published)
+- **El Silbón's end:** the chimes ring from low to high, he kneels, counts once more, and falls to dust. `Kit:finish`, `Bodies.crumble`, `State.Ending` (no red screen, no heartbeat, no buttons for him any more). Seen from both sides. A whole bot round with it is still missing.
+- **Bigfoot's slam can be jumped:** the dust runs outward, whoever is in the air when it passes keeps running. Six tries of six as planned. Not looked at: whether people can read the dust.
+- **Mothman:** dive, claw, kill, storm lamp (`Game/Dive`, `Client/Dive`, `Shared/Flight`). Running out of the circle in time saves you, 6 of 6. **His mission is missing, so he stays out of `Config.Ready`.**
+- **`Game/Leave`:** ways out for any map: `Exit1..n` (attributes Title, Seats), `Bar1..n`, `ExitLamp1..n`. Used by nobody yet. For Mothman and Bigfoot's rope bridge.
+- **Numbers of every real round:** `Game/Tally`, F2 > Results. Sums for all servers since the last publish in the data store "Rounds", nothing about who played. **Tune nothing before about 20 real rounds with a monster.** Never run in a published server yet.
+- **Monster odds panel:** only the percentage, pass and boost below it. Seen at 844x390. Not locked in by Brady: the old one is in `ServerStorage.Backup_2026-12-26_Odds2` and in git before the merge "simpler monster odds panel".
+
+**Waits for Brady's answer:** a second chance after the first catch; the Wendigo only heard and the Skinwalker only seen; weather.
+
 ## Open, in this order
+0. **Missions that don't keep to rule 11 or 12 yet.** Krampus: four small bells far apart (`Bell1..4`, on his new map), then they drive him out. Mothman: power at boxes, then ways over the river, then cross before they fall. Bigfoot: the rope bridge as a second way out (`Exit1`, `Bar1`, in the maps thread). Then three start places per side, and changing spots for the second job.
 1. **First batch: finished** (version 375). Still missing from it: two real clients at once over the finished batch. A client takes about 2.1 GB, so only with 8 GB free.
 2. **The Skinwalker's branch `double`:** review and merge after the batch. It stays out of `Config.Ready`.
 3. **Krampus is done as the proof for the others** (26 Dec, 08:25 ET, version 380): narrow lash, bigger basket, taking the chain back, light on the kill. Left: a second objective (6), real people.

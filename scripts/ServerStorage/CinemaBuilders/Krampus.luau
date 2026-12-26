@@ -805,7 +805,7 @@ return function(centre, id)
 			arms[i] = { cf, step }
 			mouth("Mine", cf * CF(0, 0.2, -1) * deg(0, 180), 10.5, 13.2)
 			f:raise("MineFrame", cf * CF(0, 0, 1.4), { s = V3(1.06, 1.05, 1) }) -- the portal
-			f:lay("MineSign", cf * CF(0, 16.4, 3.72) * deg(0, 180), 1.3)
+			f:lay("MineSign", cf * CF(0, 16.4, 3.95) * deg(0, 180), 1.3)
 			hanging(cf * CF(-7.6, 9.4, 3), 27, 1.5)
 			for e = -1, 1, 2 do -- rocks on both sides, so that the mountain has a mouth and not a hole
 				local q = cf * CF(e * 13.4, 0, 1.6)
@@ -1016,7 +1016,9 @@ return function(centre, id)
 			f:raise("PassGate", gate, { words = { "GESPERRT  Closed", "Oswald", rgb(232, 224, 204) }, range = 26, bright = 1 })
 			f:raise("PassLeafL", gate * CF(6.3, 0, 0))
 			f:raise("PassLeafR", gate * CF(-6.3, 0, 0))
-			f:raise("PassDrift", gate)
+			for _, p in f:lay("PassDrift", gate) do -- as high as a person: whoever could walk into it would be gone from sight
+				p.CollisionFidelity, p.CanCollide, p.CanQuery = Enum.CollisionFidelity.PreciseConvexDecomposition, true, true
+			end
 			into(b.border, function() -- nobody climbs over it, or round it over the bank
 				for _, v in { { V3(31, 44, 0.6), gate * CF(0, 14, 0.8) }, { V3(0.6, 44, 22), gate * CF(15.4, 14, 11.4) }, { V3(0.6, 44, 22), gate * CF(-15.4, 14, 11.4) } } do
 					local wall = b:part(v[1], v[2], rgb(0, 0, 0), M.SmoothPlastic)
