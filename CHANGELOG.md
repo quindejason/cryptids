@@ -616,3 +616,10 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 **The double has a body and moves, in Blender only.** `art/source/double/`, `Cinema/Moves/Double`, how it was made in `method/builds/double.md`, pictures `art/our-four/double-*.jpg`.
 - **Tested:** looked at from the front, both sides and behind; 156 moments of all its moves checked for limbs in limbs or in the floor, none left over 0.10 studs.
 - **Untested:** everything in Studio, its empty skin against its own arms and legs, the first-person view. Nobody has approved the look. `Cinema/Moves/Double` is only in the repo, not in the place.
+
+### 2026-12-26 05:40 ET | bradyf81's Claude (The Fetch)
+**The eighth monster is called The Fetch, and its map has a layout.** Brady, 26 Dec: "Ik I give u all these ideas and direction, but u can go ahead na make executive decisions based on ur your extensive research". So we decided, and say why here:
+- **Name: The Fetch.** The Irish legend is exactly this: a double of somebody living. Skinwalkers are something many Navajo people don't want used for fun. Brady can change it.
+- **Look:** stays as it is in `art/our-four/double-our-model.jpg`.
+- **No windows for it,** not in disguise either (Brady's rule). Its passive is for crawl holes only, and not jumping a window is now a tell.
+- **Layout of the fair:** `art/source/fair/plan.py` checks and draws it. The two stall rows were moved apart, because no line of 3 or 5 mirrors to the gate fitted between them. **Tested:** no path or light goes through a building, no place has only one way. **Untested:** all of it in the game.

@@ -9,7 +9,7 @@
 - **Waiting (Brady's decision):** matches start with 4 people in public servers. New players go to a server about to start, or else to the match closest to its end. [How](KEEPING-PLAYERS.md)
 - **Look:** match Brady's sheets, with less fresh blood. [Look](LOOK.md)
 
-**An eighth monster, in design since 26 Dec 2026:** [the double](5-the-double.md) (Skinwalker or The Fetch, Brady decides the name). It wears one of the players.
+**An eighth monster, since 26 Dec 2026:** [The Fetch](5-the-double.md) (The Fetch). It wears one of the players.
 
 | | [Wendigo](1-wendigo.md) | [El Silbón](2-el-silbon.md) | [Krampus](3-krampus.md) | [Loch Ness Monster](4-loch-ness-monster.md) |
 |---|---|---|---|---|
