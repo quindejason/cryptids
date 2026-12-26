@@ -74,7 +74,9 @@ It is the biggest name we have: [3.6 million US searches a year](https://www.nbc
 | **What the others see** | It kneels with its back to them, antlers down, very still. Then it looks up. |
 | **Reel jumpscare** | **Still:** the bay is full of bare branches. **Loom:** two of the branches turn. **Lunge:** the skull hits the glass and the antlers crack it on both sides. |
 
-## The rescue, ready to build
+## The rescue
+**Built on 25 Dec 2026, 20:10 ET. What is different from this plan, and all numbers as they are: `../../method/builds/wendigo.md`, "The rescue, as built".** The table "How many" is out: Brady's rule of one and a half times the lobby came later.
+
 **Brady decided what it is. The rules and numbers are Claude's proposal,** worked out from the size of the map (524 studs), your speeds (walk 10, sprint 18, Wendigo 17) and a hunt of 720 s. Change any of them after playing.
 
 **On screen:** "Find the lost passengers · 1 of 4 safe". Then "Get on the train".

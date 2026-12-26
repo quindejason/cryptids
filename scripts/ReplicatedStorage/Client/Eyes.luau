@@ -184,7 +184,7 @@ function Eyes.step(dt)
 		elseif alive then
 			setMode("Cryptid")
 			hum.CameraOffset = Vector3.new(1.8, View.info() and View.info().Camera.Up or 1.5, 0)
-			if View.hunting() and not View.touch() and not View.menu then
+			if View.hunting() and not View.touch() and not View.menu and not View.calling then
 				UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
 			end
 			settings().RotationType = Enum.RotationType.CameraRelative

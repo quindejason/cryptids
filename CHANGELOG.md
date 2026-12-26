@@ -492,3 +492,13 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **`Game/Kit`, `Client/Hud`:** a list as `piece`, `extra` tasks, markers for whoever carries something.
 - **Tested in play, on one PC with bots:** Krampus with 5 and with 9 survivors, both won; as Krampus to his win screen; the sweets with the E key (speed 10 to 16 for 5 seconds); the film three times. El Silbón as him, and a whole round against him with 5 survivors: 9 of 9 bones, 3 lived. Loch Ness's film once on its new map, every shot still fits. No script errors. **Untested:** real players, a phone, by ear.
 - **Backups:** `ServerStorage.Backup_2026-12-25_KrampusBoots` to `_KrampusBoots3`, `_KrampusFilm`, `_KrampusFilm2_Count`, `_KrampusFilm3`.
+
+### 2026-12-25 20:12 ET | bradyf81's Claude
+**The Wendigo's rescue is in the game.** In the Studio place and the repo. Nothing was published.
+- **Survivors:** call, listen, dig people out or talk them out of hiding, and they walk home along the ropes and sit down in the cook car. Then the train leaves. All numbers: `method/builds/wendigo.md`, "The rescue, as built".
+- **New: `Game/Calls` and `Client/Calls`.** A wheel of eight calls on every map (`C`, D-pad up, a button on phones), and every voice as words and an arc on the screen. New input `Inputs.Survivor.Call`.
+- **The Wendigo's ability** throws a voice to where it looks. `Combat.ability(c, value)` passes a second value on, `Combat.call` is filled in by the scenario.
+- **`left behind` on the case file** for whoever is alive but not on the train, the steamer or the truck (`Round`, `Client/Story`).
+- **`Client/Score`, `Client/Lens`:** no heartbeat and no red edge near the Wendigo until it was seen.
+- **Tested in play with bots on one PC:** two rounds against it (4 and 6 survivors), one as it, the wheel with real key presses on both sides, a fire. No script errors. **Untested:** real players, a phone, a controller, by ear.
+- **Backup:** `ServerStorage.Backup_2026-12-25_Rescue`.

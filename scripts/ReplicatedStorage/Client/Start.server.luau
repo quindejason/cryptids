@@ -7,6 +7,7 @@ end
 local Client = script.Parent
 local View = require(Client:WaitForChild("View"))
 local Bodies = require(Client:WaitForChild("Bodies"))
+local Calls = require(Client:WaitForChild("Calls"))
 local Controls = require(Client:WaitForChild("Controls"))
 local Dev = require(Client:WaitForChild("Dev"))
 local Effects = require(Client:WaitForChild("Effects"))
@@ -59,6 +60,7 @@ RunService:BindToRenderStep("CryptidsCamera", Enum.RenderPriority.Camera.Value +
 	Night.step(dt)
 	Story.step(dt)
 	Hud.step(dt)
+	Calls.step()
 	Lens.step(dt)
 	Senses.step()
 	Effects.step(dt)

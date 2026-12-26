@@ -163,6 +163,7 @@ local function noteWitnesses()
 			roster[char] = { name = char:GetAttribute("DisplayName") or "Someone" }
 		end
 		roster[char].alive = char:GetAttribute("Alive") == true
+		roster[char].left = char:GetAttribute("LeftBehind") == true
 	end
 	for char, person in roster do
 		if not char:IsDescendantOf(workspace) then
@@ -186,8 +187,8 @@ local function fillReport(info, won)
 	end)
 	for i, w in witnesses do
 		local p = people[i]
-		w.name.Text, w.fate.Text = p and p.name or "", p and (p.alive and "lived" or "killed") or ""
-		w.fate.TextColor3 = p and not p.alive and View.InkRed or View.Ink
+		w.name.Text, w.fate.Text = p and p.name or "", p and (not p.alive and "killed" or p.left and "left behind" or "lived") or ""
+		w.fate.TextColor3 = p and (not p.alive or p.left) and View.InkRed or View.Ink
 	end
 	verdict.Image = won and Art.StampClosed or Art.StampUnsolved
 end

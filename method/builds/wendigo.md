@@ -1,6 +1,6 @@
 # The Wendigo: body, siding, film and sounds
 - **Made by, and when:** bradyf81's Claude, 24 Dec 2026
-- **Status:** **in the game and can be rolled since 24 Dec 2026, 12:05 ET.** Brady has the clip but hasn't said anything about it yet. Its objective, ability and numbers are stand-ins for quindejason's side
+- **Status:** **in the game and can be rolled since 24 Dec 2026, 12:05 ET.** Brady has the clip but hasn't said anything about it yet. Since 20:10 ET on 25 Dec the rescue is its objective, with its own calls as its ability
 - **Goal and references:** `plan/our-four/1-wendigo.md`, `art/our-four/wendigo-sheet.png`
 - **Pictures:** `art/our-four/wendigo-in-the-game.jpg`, `art/films/wendigo-rescue.jpg`
 - **How things plug in:** `method/builds/our-place.md`. Only what is different here is below
@@ -39,10 +39,28 @@ One motion, 2 seconds: `Moves/Wendigo`, `Effects` (`Blows.Wendigo`, `iceUp`), `L
 - **Measured in a clip from the game:** voices stand 10 to 20 dB above the storm up to about 50 studs. A gust hides the Wendigo completely at 40 studs, a lull shows it clearly.
 - **What failed:** shadowed scarves and long coats that came out black, because their picture is dark. `plain` (one colour, no picture) instead of `dye` (tint). Skirts are short on avatars, so the legs wear the colour of the skirt.
 
+## The rescue, as built
+**25 Dec 2026.** `Game/Scenarios/Wendigo` (the night), `Game/Calls` (who calls, how far), `Client/Calls` (the wheel, the words on screen). Numbers are at the top of the scenario.
+| | |
+|---|---|
+| **How many** | One and a half times everybody in the round, at most 11. Two more are out there than needed |
+| **Calling** | `C`, D-pad up, or the button on a phone. A tap calls "Is anybody out there?", holding opens eight lines (mouse, 1 to 8, stick or finger). On every map, others within 150 studs hear and read it. The voice is a guess from the body, and can be changed in the middle of the wheel |
+| **Words on screen** | Every voice is an arc at the side it came from, with the words. A real one trembles a little, a copy stands still, and a copied player has no name. So nobody needs sound to play, and careful eyes can spot a lie |
+| **Getting home** | Along the rope that is the shortest way from there, then up the ramp, then they sit down at the table. The way to the first post is a path (`PathfindingService`), after that straight from post to post |
+| **The Wendigo near them** | Within 14 studs they stand still for 6 s and scream, then not again for 14 s |
+| **Its voices** | Tap: a random lost person, 40 to 90 studs ahead. Hold: up to three calls that players have made tonight, and five lost people. Where it looks, up to 100 studs. Not in the first 45 s. A ring shows it who came within 30 studs |
+| **Cook car** | It is thrown out at once. Survivors are safe for 20 s, then for 40 s not at all |
+| **Fires** | Hold `E`: 20 s within 15 studs it can't hit you. Then the fire is out for 90 s |
+| **The end** | The conductor calls, the lamps go out one after another, 75 s to get on board. Its door has a lamp that blinds the Wendigo for 2.5 s every 9 s. At least one has to be on it. Everybody else is "left behind" |
+
+**No red edge and no heartbeat near it,** until it has been seen in the last 6 seconds (`Score.secret`). They would say "that voice is a lie" before anybody has listened.
+
+**Played with bots:** 4 survivors: 8 of 8 home. As the Wendigo: a survivor killed at a false voice, and the conductor says "That wasn't one of ours". 6 survivors: 11 of 11 home after 3 minutes, four of six dead. Bots know where everybody is, so real rounds will take longer. **Not tested:** real players, a phone, a controller, by ear, hiding (nothing uses `Hide1` to `28` yet).
+
 ## Things to hook objectives onto
 **The rescue uses `Lost1` to `16`, `Hide1` to `28`, `Fire1` to `3`, `Safe` and `Points.Ropes`: see the plan. The list below is from the first idea.**
 
-In `Maps.Wendigo.Props`: `Food1` to `Food6`, `CookPot`, `Bowl1` to `Bowl3`, `Crew1` to `Crew3`, `WoodBlock`, `Pump`, `Brake1` to `Brake3`, `StoreDoor`, `DinnerBell`, `Whistle`. `Boiler` and `CookStove` only make sound. The stand-in is `Game/Scenarios/Wendigo` ("Stay alive until the train leaves"). Its ability is `Abilities.Wendigo` in `Game/Combat`: it stands still for 1.2 s and a voice says "hello" or "I'm here".
+In `Maps.Wendigo.Props`: `Food1` to `Food6`, `CookPot`, `Bowl1` to `Bowl3`, `Crew1` to `Crew3`, `WoodBlock`, `Pump`, `Brake1` to `Brake3`, `StoreDoor`, `DinnerBell`, `Whistle`. `Boiler` and `CookStove` only make sound. Only `Whistle` is used now.
 
 ## Kept out on purpose
 No tribal symbols, clothes, feathers, masks or ceremonies, no "curse", no real nation, person or case. The hair at its hips is its own fur. The case file says whose stories these are (`Note` in `Config.Cryptids.Wendigo`), and the stamp keeps clear of that line. It copies the game's own call lines and never anybody's voice chat. **Still to do: pay an Ojibwe or Cree reader before release.**

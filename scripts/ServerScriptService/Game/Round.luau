@@ -7,6 +7,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Bots = require(script.Parent.Bots)
+local Calls = require(script.Parent.Calls)
 local Combat = require(script.Parent.Combat)
 local Dev = require(script.Parent.Dev)
 local Kit = require(script.Parent.Kit)
@@ -50,6 +51,7 @@ end
 
 local function join(player)
 	tickets[player.UserId] = tickets[player.UserId] or 1
+	task.spawn(Calls.join, player)
 	-- Dying in the lobby just puts you back. Dying in a round means spectating.
 	player.CharacterAdded:Connect(function(char)
 		char:WaitForChild("Humanoid").Died:Once(function()
@@ -323,6 +325,15 @@ function Round.playOne()
 	end
 
 	-- 6. Results
+	if winner == "Survivors" then -- a train, a steamer or a truck left, and somebody wasn't on it
+		local gone = false
+		for _, s in Actors.survivors() do
+			gone = gone or s.aboard and s.frozen
+		end
+		for _, s in Actors.survivors() do
+			s.char:SetAttribute("LeftBehind", gone and not (s.aboard and s.frozen) or nil)
+		end
+	end
 	for _, a in Actors.list do
 		a.frozen = true
 	end
@@ -334,7 +345,7 @@ function Round.playOne()
 		task.wait(0.1)
 	end
 
-	Actors.onDeath = nil
+	Actors.onDeath, Calls.onCall, Combat.call = nil, nil, nil
 	kit, bodies = nil, nil
 	Actors.clear()
 	watchPoint = nil
@@ -347,7 +358,7 @@ function Round.playOne()
 		end
 	end
 	map:Destroy()
-	for name, value in { Cryptid = "", Stage = 0, Objective = "", Progress = 0, ProgressMax = 0, Winner = "", ResultText = "", Missing = "", WhiteoutUntil = 0, Dawn = false } do
+	for name, value in { Cryptid = "", Stage = 0, Objective = "", Progress = 0, ProgressMax = 0, Winner = "", ResultText = "", Missing = "", Lost = "", Said = "", Worse = false, WhiteoutUntil = 0, Dawn = false } do
 		State:SetAttribute(name, value)
 	end
 	task.wait(1)
@@ -410,9 +421,17 @@ function Actions.Attack(a)
 		Combat.attack(a)
 	end
 end
-function Actions.Ability(a)
+function Actions.Call(a, line)
+	Calls.call(a, line)
+end
+function Actions.Voice(a)
+	if a.player then
+		Calls.change(a.player)
+	end
+end
+function Actions.Ability(a, value)
 	if a.role == "Cryptid" then
-		Combat.ability(a)
+		Combat.ability(a, value)
 	end
 end
 

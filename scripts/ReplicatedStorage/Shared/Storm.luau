@@ -8,6 +8,7 @@
      For the rescue: voices carry far in a lull and hardly at all in a gust. Storm.carry() is how far, 1 = as usual. ]]
 local Storm = {}
 Storm.WIND = Vector3.new(-0.94, 0, -0.34)
+local State = game:GetService("ReplicatedStorage"):FindFirstChild("State")
 local ROUND = 34 -- seconds from one gust to the next
 
 local function smooth(x)
@@ -20,6 +21,9 @@ function Storm.gust(when)
 	local n = math.floor(when / ROUND)
 	local t = when - n * ROUND
 	local calm = 12 + 5 * math.noise(n * 0.37, 4.5) -- 9 to 15 seconds in which you can hear somebody
+	if State and State:GetAttribute("Worse") then -- late in the night (Scenarios/Wendigo)
+		calm *= 0.6
+	end
 	local top = 0.86 + 0.26 * math.noise(n * 0.61, 9.5)
 	local body = smooth((t - calm) / 4) * (1 - smooth((t - ROUND + 4) / 4))
 	return math.clamp(body * top + 0.07 * math.noise(when * 0.7, 1.5) * (0.4 + body), 0, 1)

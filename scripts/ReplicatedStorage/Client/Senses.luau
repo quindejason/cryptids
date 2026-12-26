@@ -35,6 +35,8 @@ local function ring(position, size)
 	t:Play()
 end
 
+Senses.ring = ring
+
 local ground = RaycastParams.new()
 ground.FilterType = Enum.RaycastFilterType.Include
 

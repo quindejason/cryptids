@@ -100,6 +100,12 @@ local function danger()
 	return best, who, me
 end
 
+-- A red edge or a heartbeat near the Wendigo would say "that voice is a lie" before anybody has listened.
+local Quiet = { Wendigo = true }
+function Score.secret()
+	return Quiet[State:GetAttribute("Cryptid")] == true and os.clock() - seenAt > 6
+end
+
 local hushed = 0 -- 0 to 1: the crickets have stopped, because something big walks through the grass
 local function tension(eye)
 	local d, other, me = danger()
@@ -136,7 +142,7 @@ local function tension(eye)
 		end
 		whistled = beat
 	end
-	local near = every and survivor and now - seenAt > 6 and 0 or math.clamp(1 - (d - 18) / 85, 0, 1)
+	local near = (every or Quiet[State:GetAttribute("Cryptid")]) and survivor and now - seenAt > 6 and 0 or math.clamp(1 - (d - 18) / 85, 0, 1)
 	Score.chase = (now - seenAt < 4 and d < 70) and 1 or 0
 	Sounds.loop("Tension", near * near * (survivor and 0.75 or 0.3) * (1 - 0.6 * Score.chase), { story = true, rate = 1 })
 	Sounds.loop("Chase", Score.chase * (survivor and 0.8 or 0.5), { story = true, rate = Score.chase == 1 and 2.4 or 0.7 })

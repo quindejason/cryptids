@@ -3,6 +3,7 @@
 local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
 local Film = require(script.Parent.Film)
+local Score = require(script.Parent.Score)
 local Art = View.Art
 
 local Lens = { near = 0 }
@@ -47,6 +48,9 @@ function Lens.step(dt)
 			local monster, me = View.cryptid(), View.char().PrimaryPart
 			if phase == "Hunt" and monster and me then
 				Lens.near = math.clamp(1 - ((monster.PrimaryPart.Position - me.Position).Magnitude - 12) / 62, 0, 1)
+				if Score.secret() then
+					Lens.near = 0
+				end
 			end
 			want.red = Lens.near * (0.45 + 0.3 * math.abs(math.sin(os.clock() * (2.4 + 2 * Lens.near))))
 			if View.char():GetAttribute("Hurt") then -- the next hit kills

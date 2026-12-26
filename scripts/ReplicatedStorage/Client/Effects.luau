@@ -8,6 +8,8 @@ local Eyes = require(script.Parent.Eyes)
 local Hud = require(script.Parent.Hud)
 local Sounds = require(script.Parent.Sounds)
 local Story = require(script.Parent.Story)
+local Calls = require(script.Parent.Calls)
+local Senses = require(script.Parent.Senses)
 
 local On = {}
 
@@ -47,9 +49,15 @@ function On.Sound(name, position, volume, range, speed)
 end
 
 -- Somebody calls out there in the storm. name: Voices.sound(who, line). under: how deep in snow, 0 to 1.
--- wrong: the Wendigo says it.
-function On.Voice(name, position, under, wrong, range)
+-- wrong: the Wendigo says it. who: the name on the screen.
+function On.Voice(name, position, under, wrong, range, who)
+	Calls.hear(name, position, wrong, range, who)
 	Sounds.voice(name, position, { under = under, wrong = wrong, range = range, volume = 1.5 })
+end
+
+-- Only the Wendigo sees this: somebody went to look who called.
+function On.Ripple(position)
+	Senses.ring(position, 44)
 end
 
 function On.Released()
@@ -366,8 +374,7 @@ function On.Ability(monster, id)
 		return
 	end
 	Bodies.play(monster, Move[id])
-	if id == "Wendigo" then -- what you hear is a friend
-		task.delay(0.5, Sounds.at, "WendigoCall", rootOf(monster), 1.2, 260)
+	if id == "Wendigo" then -- the voice comes from somewhere else (Game/Calls)
 		return
 	end
 	if id == "Krampus" then -- every bell stops, and then you hear the chain

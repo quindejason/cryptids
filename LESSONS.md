@@ -96,3 +96,5 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **Record what was packed right after `Sync` says "written".** Otherwise the next `Sync` believes somebody changed the script in Studio and leaves it alone.
 - **A film must not name numbered props of a map that is still changing.** Look for the nearest one to a spot. In Krampus's film the present went to the wrong house after three doors were added.
 - **Studio's recorder stops by itself at 30 seconds.** Record a longer film in two halves.
+- **`PathfindingService` finds nothing in Edit.** Every path is `NoPath` there, also across an empty field. Test paths in play.
+- **Several people who all wait for the same moment speak at the same moment.** Six lost people called at once when the wind dropped. One shared "next one may speak at" fixes it.

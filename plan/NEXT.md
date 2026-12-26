@@ -17,17 +17,17 @@ Brady speaks for both owners. **Never publish.** Brady's words are quoted, every
 | 2 | Loch Ness Monster: fins that bend like limbs | **Done,** in the game and pushed. Brady has the clip, no verdict yet |
 | 3 | Loch Ness Monster: it swam on top of the water | **Done,** in the game and pushed. Only the neck and a strip of its back are out of the water now |
 | 4 | Loch Ness Monster: opening film | **Done, 15:55 ET,** pushed, played twice without errors. Brady has the clip, no verdict yet |
-| 5 | Loch Ness Monster: map with the water in the middle | **Done, 25 Dec, 19:00 ET.** Of the ground you can walk on, 33% is within 15 studs of water, 46% within 20 and 52% within 25 (the goal was half within 15). 18 lamps. Played to the win screen with bots. **Open:** whoever is ashore when the steamer leaves still counts as "lived", the same as with the Bigfoot truck. No verdict from Brady yet |
+| 5 | Loch Ness Monster: map with the water in the middle | **Done, 25 Dec, 19:00 ET.** Of the ground you can walk on, 33% is within 15 studs of water, 46% within 20 and 52% within 25 (the goal was half within 15). 18 lamps. Played to the win screen with bots. Whoever is ashore when the steamer leaves is "left behind" on the case file (also with the truck and the train). No verdict from Brady yet |
 | 6 | Bigfoot: fix the truck | **Done, 25 Dec, 17:50 ET,** in the place and pushed. Played from the first part to the drive out. No verdict from Brady yet |
 | 7 | Bigfoot: bigger map, nerfs | **Done, 25 Dec, 17:50 ET,** 690 x 690 studs, eight new places. No verdict from Brady yet |
 | 8 | Bigfoot: film to match the truck | **Done, 25 Dec, 18:35 ET.** Takes 3 and 4 are at the truck, with new narrator lines. Watched in recordings. No verdict from Brady yet |
 | 9 | Krampus: fill the boots | **Done, 25 Dec, 19:55 ET.** Presents, 18 pairs of boots, the church bell, sweets, the tower clock. No verdict from Brady yet |
 | 10 | Krampus: is the map big enough, film to match | **Done, 25 Dec, 19:55 ET.** The size stayed, he got slower after a chase. With 5 survivors 3 lived, with 9 survivors 5 (bots). Film takes 3 and 4 are about the boots |
-| 11 | One and a half times the lobby, for every monster | **Bigfoot, Loch Ness, Krampus and El Silbón have it.** The other four get it when their missions are built |
+| 11 | One and a half times the lobby, for every monster | **Bigfoot, Loch Ness, Krampus, El Silbón and the Wendigo have it.** The last three get it with their new missions |
 | 12 | El Silbón: counting his bones as his ability | **Done, 25 Dec, 19:55 ET.** Tested as him and against him |
-| 13 | Wendigo: the rescue | **Half done.** Film, voices and map are in, the rescue is not. The game says "stay alive until the train leaves" |
+| 13 | Wendigo: the rescue | **Done, 25 Dec, 20:10 ET.** Played from both sides with bots. How it works: `../method/builds/wendigo.md`, "The rescue, as built". **The most is 11 people needed of 12,** because 12 have a voice: from 7 players on the rule would ask for more. No verdict from Brady yet |
 | 14 | All sounds, once more, with ElevenLabs | **Not started** as a round of its own |
-| 15 | Yeti, Mothman, Chupacabra from the ground up | **Not started** |
+| 15 | Yeti, Mothman, Chupacabra from the ground up | **Working on the Yeti.** Objectives: section 15. Brady has read them on 25 Dec and said nothing against them so far |
 
 | 16 | **Dev menu on F2** for the admins of Zesty Bacon Studios | **Done, 25 Dec, 18:10 ET.** How to use it: `../method/DEV-MENU.md`. No verdict from Brady yet |
 | 17 | **Ready for playtesters** once the first eight monsters are fully done | Brady, same message: *"as soon as the first 8 that we are working on are fully done, make sure its ready to be published to play testers and be playtested on roblox"*. Publishing itself still needs his yes |
@@ -88,7 +88,7 @@ Brady said *"I like it, as long as the map is big enough that ppl can actually d
 ## 11. The size of the job for the others
 | Scenario | Now | With the rule |
 |---|---|---|
-| `Wendigo` | nothing to do yet | 6 to 15 people. 12 have a voice |
+| `Wendigo` | done, up to 11 of 12 | 12 have a voice |
 | `Chupacabra`, `Mothman`, `Yeti` | half of the survivors plus one, 2 to 6 | quindejason's scenarios. Tell him, or change them when they are rebuilt |
 
 If the rounds get too long (a hunt lasts 720 seconds), shorten the time per thing, not the number: Brady chose the number.
@@ -100,4 +100,9 @@ What it is: `our-four/2-el-silbon.md`, "Abilities". Numbers at the top of `Comba
 Go through every monster, map and film with your ears or with the loudness tools, and replace what is weak with ElevenLabs sound effects (four versions per try, choose one). quindejason said on 24 Dec that the sound effects are "just terrible", and Brady called the breath in the Loch Ness film dumb. **Start with:** breaths of all monsters, footsteps, the library sounds that are still in use (`Pour`, `FireWhoosh`, `StepWood`, `BreathIn`, `BreathOut`), doors, kills. The narrator, the names in the roll and the roll itself are approved: don't touch them.
 
 ## 15. The last three
-Yeti (moves like a bear standing up), Mothman (a moth's wings, an owl's stillness, Brady likes the look of quindejason's), Chupacabra (a sick, hairless coyote). For each: write the objective in five lines, **show it to Brady, wait for his yes,** then body, moves, kill, map, sounds, roll, and the film last. The order for plugging a monster in is in `../method/builds/our-place.md`.
+**The objectives, as Brady was told them on 25 Dec.** He asked to keep going until all eight are done, so build them, and change them if he objects.
+- **Yeti:** plant dynamite all over the mountain, then blow it and bury him in an avalanche.
+- **Mothman:** crank up the town's air raid sirens, so that everybody gets out before the bridge falls. Every siren is loud and gives you away.
+- **Chupacabra:** find the lost goats and lead them home to the barn before he drinks them.
+
+Bodies: the Yeti moves like a bear standing up. Mothman has a moth's wings and an owl's stillness, and Brady likes the look of quindejason's. The Chupacabra is a sick, hairless coyote. For each: objective, body, moves, kill, map, sounds, roll, and the film last. The order for plugging a monster in is in `../method/builds/our-place.md`.

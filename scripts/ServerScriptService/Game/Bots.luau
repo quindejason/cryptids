@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
+local Calls = require(script.Parent.Calls)
 local Combat = require(script.Parent.Combat)
 
 local Bots = {}
@@ -167,6 +168,10 @@ function Bots.survivor(actor, kit)
 			end
 		else
 			actor.sprintHeld = false
+			if os.clock() > (actor.shoutAt or 0) then
+				Calls.call(actor, kit.props:FindFirstChild("Lost1") and "Anybody" or "Where")
+				actor.shoutAt = os.clock() + math.random(18, 40)
+			end
 			local options = kit:options(actor)
 			if #options == 0 then
 				if actor.carrying then

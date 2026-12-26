@@ -127,6 +127,7 @@ local function tool(context, action, order, icon, size)
 	return { box = box, edge = edge, pic = pic, wait = wait, number = number, label = words, longest = 0 }
 end
 local T = {
+	Call = tool("Survivor", "Call", 0, "Person", 58),
 	Drop = tool("Survivor", "Drop", 1, "Drop", 58),
 	Sprint = tool("Survivor", "Sprint", 2, "Run", 58),
 	Flashlight = tool("Survivor", "Flashlight", 3, "Flashlight", 58),
@@ -169,6 +170,7 @@ local Thumbs = {
 	Stun = thumb("Survivor", "Stun", "Flare", "Flare", -178, -160, 84),
 	Flashlight = thumb("Survivor", "Flashlight", "Flashlight", "Light", -84, -204, 74),
 	Drop = thumb("Survivor", "Drop", "Drop", "Drop", -272, -118, 66),
+	Call = thumb("Survivor", "Call", "Person", "Call", -262, -204, 66),
 	Attack = thumb("Cryptid", "Attack", "Attack", "Attack", -190, -72, 98),
 	Ability = thumb("Cryptid", "Ability", "Mothman", "Ability", -90, -204, 88),
 	Next = thumb("Spectate", "Next", "Eye", "Next", -90, -204, 80),
@@ -406,6 +408,7 @@ function Hud.step(dt)
 
 	local flares = survivor and char:GetAttribute("Flares") or 0
 	local free = survivor and not caught and not char:GetAttribute("Seat")
+	setTool("Call", free, "Call", { ready = true })
 	setTool("Drop", free and char:GetAttribute("Carrying") ~= nil, "Drop", { ready = true })
 	setTool("Sprint", free, "Run", { ready = survivor and (char:GetAttribute("Stamina") or 1) > 0.05, on = survivor and char:GetAttribute("Sprinting") })
 	setTool("Flashlight", free, "Light", { ready = true, on = survivor and char:GetAttribute("LightOn") == true })

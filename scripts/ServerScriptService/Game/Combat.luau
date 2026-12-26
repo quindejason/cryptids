@@ -284,8 +284,11 @@ function Abilities.ElSilbon(c)
 	end)
 end
 
--- A first version, quindejason's to change: it stands still while it calls. The voice itself is in Client/Effects.
-function Abilities.Wendigo(c)
+-- It stands still while it calls. Whose voice, and from where: Combat.call, filled in by Scenarios/Wendigo.
+function Abilities.Wendigo(c, value)
+	if Combat.call then
+		Combat.call(c, value)
+	end
 	c.windup = true
 	task.delay(1.2, function()
 		c.windup = nil
@@ -349,7 +352,7 @@ function Abilities.LochNess(c)
 	end
 end
 
-function Combat.ability(c)
+function Combat.ability(c, value)
 	local now = os.clock()
 	if not canAct(c, now) or now < c.abilityAt then
 		return false
@@ -358,7 +361,7 @@ function Combat.ability(c)
 	c.abilityAt = now + Config.Cryptids[id].Ability.Cooldown
 	setReady(c, "AbilityReadyAt", c.abilityAt)
 	Effect:FireAllClients("Ability", c.char, id)
-	Abilities[id](c)
+	Abilities[id](c, value)
 	return true
 end
 

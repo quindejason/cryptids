@@ -158,8 +158,7 @@ Config.Cryptids.ElSilbon = {
 	Film = 47.4,
 }
 
--- The Wendigo. Speed, reach and ability are a first guess from plan/our-four, quindejason's to set. Its scenario is a
--- stand-in ("stay alive") until the food is built.
+-- The Wendigo. Speed, reach and ability are a first guess from plan/our-four, quindejason's to set.
 Config.Cryptids.Wendigo = {
 	Name = "Wendigo",
 	Place = "Siding Nine, Canada",
@@ -169,7 +168,7 @@ Config.Cryptids.Wendigo = {
 	Reach = 10, -- its arms are longer than theirs
 	Wide = 1.7,
 	Camera = { Back = 15, Up = 2.2 },
-	Ability = { Name = "Call", Cooldown = 16, Tip = "A friend's voice from where you stand. You can't move while you call" },
+	Ability = { Name = "Voices", Cooldown = 16, Tip = "Look somewhere and call from there with somebody's voice. Hold to choose whose. A ring shows you who believed it" },
 	Sense = "You see a little further through the storm than they do. Make them come to you.",
 	Case = "It copies voices. If somebody calls you from the storm, make sure it's a person.",
 	Note = "Windigo stories belong to Algonquian-speaking peoples and are still told. The antlers come from modern horror. This version is ours.",

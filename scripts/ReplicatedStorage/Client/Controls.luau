@@ -6,6 +6,7 @@ local StarterGui = game:GetService("StarterGui")
 local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
+local Calls = require(script.Parent.Calls)
 local Inputs = ReplicatedStorage:WaitForChild("Inputs")
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local Action, Aim = Remotes:WaitForChild("Action"), Remotes:WaitForChild("Aim")
@@ -40,11 +41,20 @@ function Controls.start()
 		Action:FireServer("Drop")
 	end)
 	c:WaitForChild("Attack").Pressed:Connect(function()
+		if View.calling then -- this click chooses a voice
+			return
+		end
 		Action:FireServer("Attack")
 	end)
 	c:WaitForChild("Ability").Pressed:Connect(function()
-		Action:FireServer("Ability")
+		if not Calls.ability(true) then
+			Action:FireServer("Ability")
+		end
 	end)
+	c.Ability.Released:Connect(function()
+		Calls.ability(false)
+	end)
+	Calls.start()
 	Inputs:WaitForChild("Spectate"):WaitForChild("Next").Pressed:Connect(Eyes.next)
 
 	for _, kind in { Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.Health, Enum.CoreGuiType.Backpack, Enum.CoreGuiType.EmotesMenu } do
