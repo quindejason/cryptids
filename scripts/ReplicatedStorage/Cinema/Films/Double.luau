@@ -1,5 +1,6 @@
 --[[ Sallow Fork, a made-up coal hollow in Kentucky, October 1962. Somebody they had buried came to supper.
-     Rough version: places, times and words can still change. No narrator yet, so the words stand under the picture alone.
+     Told by the narrator of the roll (Told.. in Shared/Audio). The words say only what it is and what to look out for (Brady, 26 Dec 2026): it looks
+     like your friend, and it holds its light in the wrong hand. Doors and nests are shown, the round itself says how many.
        1. the newest grave, dug open from inside, and the church with its light on
        2. supper for homecoming week. He sits among them and doesn't eat. The lights go out for a moment, and only he is left
        3. you paint a front door blue, stroke by stroke, and a friend goes in with his lamp
@@ -49,7 +50,7 @@ return function(f, Film)
 	People.copy(f, "Match", kit.HandMatch)
 	local spark = Instance.new("Model") -- the flame on the match
 	local ball = Instance.new("Part")
-	ball.Shape, ball.Size, ball.Color, ball.Material = Enum.PartType.Ball, V3(0.26, 0.26, 0.26), rgb(255, 176, 84), Enum.Material.Neon
+	ball.Shape, ball.Size, ball.Color, ball.Material = Enum.PartType.Ball, V3(0.26, 0.26, 0.26), rgb(236, 112, 30), Enum.Material.Neon
 	ball.Anchored, ball.CanCollide, ball.CanQuery, ball.CanTouch, ball.CastShadow, ball.Parent = true, false, false, false, false, spark
 	spark.PrimaryPart = ball
 	People.copy(f, "Spark", spark)
@@ -109,7 +110,7 @@ return function(f, Film)
 	end
 
 	------------------------------------------------ 1. the grave
-	local LONG1 = 14.6
+	local LONG1 = 13.4
 	local function grave()
 		blue(0)
 	end
@@ -131,7 +132,7 @@ return function(f, Film)
 		blue(0)
 		lamps = lamps or shed_lamps()
 		for light, b in lamps do
-			f:borrow(light, "Brightness", b * 0.45 * power(t))
+			f:borrow(light, "Brightness", b * 0.24 * power(t))
 		end
 		for i, s in SEATS do
 			local him = s[1] == "Him"
@@ -319,37 +320,37 @@ return function(f, Film)
 				return max(1 - ramp(t, 2.4, 3.6), ramp(t, LONG1 - 0.9, LONG1 - 0.1))
 			end,
 			says = {
-				{ 0.5, 4.4, "Sallow Fork, Kentucky, <red>1962</red>" },
+				{ 0.6, 4.9, "Sallow Fork, Kentucky, <red>1962</red>" },
 				{ 5.4, 8.6, "On Tuesday they <red>buried</red> a man" },
-				{ 10.2, 13.8, "On Friday he came home for <red>supper</red>" },
+				{ 9.4, 12.6, "On Friday he came home for <red>supper</red>" },
 			},
 			lights = {
 				{ at = V3(-142, 26, 112), look = G, angle = 60, color = "moon", power = 1.5, range = 80, shadow = true },
 				{ at = V3(-98, 9, 46), color = glow, power = 2, range = 30, shadow = true }, -- behind the windows of the church
 			},
 			mist = { V3(-112, 4, 74), V3(50, 5, 40), 24 },
-			act = grave, bed = 0.6, loops = { ForestNight = 0.2 }, cues = {},
+			act = grave, bed = 0.6, loops = { ForestNight = 0.2 }, cues = { { 0.9, "ToldDoublePlace", 1 }, { 5.7, "ToldDoubleBuried", 1 }, { 9.7, "ToldDoubleSupper", 1 } },
 		},
 		{ -- 2. supper
 			long = LONG2, hand = 0.16, cam = fly[2],
 			dark = function(t)
-				return max(1 - ramp(t, 0.1, 1), ramp(t, LONG2 - 0.7, LONG2 - 0.1), t > OUT and t < BACK and 0.92 or 0)
+				return max(1 - ramp(t, 0.5, 1.3), ramp(t, LONG2 - 0.7, LONG2 - 0.1), t > OUT and t < BACK and 0.92 or 0)
 			end,
 			says = {
-				{ 1.2, 4.2, "They set him a place, and nobody <red>asked</red>" },
-				{ 5.2, 8.4, "He never touched his <red>plate</red>" },
+				{ 1.4, 4.6, "They set him a place, and nobody <red>asked</red>" },
+				{ 5.4, 8.4, "He never touched his <red>plate</red>" },
 				{ 12, 14.7, "By morning the hollow was <red>empty</red>" },
 			},
 			lights = {
 				{ at = V3(-113, 12.6, -67), color = "lamp", power = function(t)
-					return 0.5 * power(t)
+					return 0.24 * power(t)
 				end, range = 26, shadow = true },
 			},
 			act = supper,
 			bed = function(t)
 				return t < OUT and 0.4 or 0
 			end,
-			cues = { { OUT - 0.5, "LightOff", 0.4 }, { OUT, "LightOff", 0.8 }, { OUT + 0.6, "DoubleTell", 1.6 }, { BACK, "LightOff", 0.6 }, { BACK + 1.5, "FloorCreak", 0.4 } },
+			cues = { { 1.7, "ToldDoubleAsked", 1 }, { 5.7, "ToldDoublePlate", 1 }, { 12.3, "ToldDoubleEmpty", 1 }, { OUT - 0.5, "LightOff", 0.4 }, { OUT, "LightOff", 0.8 }, { OUT + 0.6, "DoubleTell", 1.6 }, { BACK, "LightOff", 0.6 }, { BACK + 1.5, "FloorCreak", 0.4 } },
 		},
 		{ -- 3. the door
 			long = LONG3, hand = 0.16, cam = fly[3],
@@ -357,8 +358,7 @@ return function(f, Film)
 				return max(1 - ramp(t, 0.1, 1), ramp(t, LONG3 - 0.9, LONG3 - 0.1))
 			end,
 			says = {
-				{ 0.8, 4.4, "While one house lets it in, every road leads <red>back</red> here" },
-				{ 5.4, 8.4, "So paint the doors <red>blue</red>. It can't come past that" },
+				{ 2.2, 5.2, "Paint the doors <red>blue</red>" },
 			},
 			lights = {
 				{ at = at(-8, 12, 13), look = at(0, 0, 4), angle = 60, color = "moon", power = 0.42, range = 40, shadow = true },
@@ -366,7 +366,7 @@ return function(f, Film)
 			},
 			mist = { at(0, 9, 3), V3(34, 5, 30), 16 },
 			act = paint, bed = 0.6, loops = { ForestNight = 0.2 },
-			cues = { { 1.4, "PaintStroke", 0.4 }, { 2.7, "PaintStroke", 0.4 }, { 5, "PaintStroke", 0.4 }, { 6.2, "PaintStroke", 0.4 }, { 7.9, "PaintStroke", 0.4 }, { 8.8, "PaintStroke", 0.4 }, { 9.9, "DoorSafe", 0.4 } },
+			cues = { { 2.5, "ToldDoubleBlue", 1 }, { 1.4, "PaintStroke", 0.4 }, { 2.7, "PaintStroke", 0.4 }, { 5, "PaintStroke", 0.4 }, { 6.2, "PaintStroke", 0.4 }, { 7.9, "PaintStroke", 0.4 }, { 8.8, "PaintStroke", 0.4 }, { 9.9, "DoorSafe", 0.4 } },
 		},
 		{ -- 4. the nest
 			long = LONG4, hand = 0.2, cam = fly[4],
@@ -374,8 +374,7 @@ return function(f, Film)
 				return max(1 - ramp(t, 0.1, 0.8), ramp(t, LONG4 - 0.7, LONG4 - 0.1))
 			end,
 			says = {
-				{ 0.6, 3.6, "Then burn its <red>nests</red>" },
-				{ 5, 8, "You will hear it <red>scream</red>. Then get out" },
+				{ 0.6, 3.6, "Burn its <red>nests</red>" },
 			},
 			lights = {
 				{ at = N + V3(10, 16, -8), look = N, angle = 60, color = "moon", power = 1.4, range = 40, shadow = true },
@@ -393,7 +392,7 @@ return function(f, Film)
 			end, FireLoop = function(t)
 				return 0.5 * burning(t)
 			end },
-			cues = { { LIT, "FlareLit", 0.35 }, { BURNS, "FireWhoosh", 0.7 }, { SCREAM, "DoubleHurt", 0.6 } },
+			cues = { { 0.9, "ToldDoubleNests", 1 }, { LIT, "FlareLit", 0.35 }, { BURNS, "FireWhoosh", 0.7 }, { SCREAM, "DoubleHurt", 0.6 } },
 		},
 		{ -- 5. the threshold
 			long = LONG5, hand = 0.12, cam = fly[5],
@@ -401,9 +400,8 @@ return function(f, Film)
 				return max(1 - ramp(t, 0.1, 1), ramp(t, LONG5 - 2.1, LONG5 - 2))
 			end,
 			says = {
-				{ 1, 4.4, "A friend can follow you <red>in</red>" },
-				{ 7.4, 9.6, "If somebody stops at the door..." },
-				{ 10.2, 13, "...look which <red>hand</red> holds the lamp" },
+				{ 5.6, 8.4, "It will look like your <red>friend</red>" },
+				{ 9.2, 12.4, "But it holds its light in the <red>left</red> hand" },
 			},
 			lights = {
 				{ at = "Lamp1", color = "flame", glass = glow, full = 0.1, power = function(t)
@@ -422,7 +420,7 @@ return function(f, Film)
 			loops = { ForestNight = function(t)
 				return 0.2 * (1 - ramp(t, COMES, COMES + 0.6))
 			end },
-			cues = { { TURNS - 1.4, "DoubleTell", 1 }, { TURNS, "DoubleUnfold", 1 }, { LONG5 - 1.9, "DoubleTell", 1.8 } },
+			cues = { { 5.9, "ToldDoubleFriend", 1 }, { 9.5, "ToldDoubleHand", 1 }, { TURNS - 1.4, "DoubleTell", 1 }, { TURNS, "DoubleUnfold", 1 }, { LONG5 - 1.9, "DoubleTell", 1.8 } },
 		},
 	}
 end

@@ -211,6 +211,7 @@ local Library = {
 	NameBigfoot = { { 119988725282695, 0.85, 0.00 } },
 	NameYeti = { { 85027753673049, 0.87, 0.00 } },
 	NameMothman = { { 76618049488714, 0.59, 0.00 } },
+	NameDouble = { { 95007951689223, 0.85, 0.00 } },
 	NameChupacabra = { { 99725175659203, 0.82, 0.00 } },
 	-- Loops
 	BulbBuzz = { { 117362732303132, 0.53, 0.00 } }, -- a loop
@@ -312,6 +313,7 @@ end
 told("Wendigo", 108700381018591, { "Stopped", "Some", "None", "Call", "Listen", "Dig", "Rope", "Voice", "Enough" })
 told("ElSilbon", 139874264380452, { "Midnight", "Heard", "Loud", "Faint", "Behind", "Bone", "Find", "Bury" })
 told("LochNess", 96951662753022, { "Bridge", "Mist", "Shore", "Lamps", "Else", "Water", "Land", "Horn" })
+told("Double", 83112226228628, { "Place", "Buried", "Supper", "Asked", "Plate", "Empty", "Blue", "Nests", "Friend", "Hand" })
 told("Bigfoot", 79069370160781, { "August", "Barefoot", "Rocks", "Barrel", "Truck", "Parts", "Drive", "Engine", "Crickets" })
 told("Krampus", 75687763258418, { "Village", "Same", "Seven", "Bells", "Stop", "Count", "Gifts", "Boots", "Midnight", "Room" })
 -- the place and the year, read out in every film (Brady, 25 Dec)

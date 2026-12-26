@@ -21,6 +21,7 @@ NAMES = {
     "Bigfoot": ("names-2.mp3", 9.14, 1.88, (.20, .72), (1.00, 1.55), 3.0),
     "Yeti": ("names-2.mp3", 6.77, 1.64, (.08, .72), (.90, 1.50), 3.0),
     "Mothman": ("names-1.mp3", 19.26, 1.50, (.05, .63), (.80, 1.42), 3.0),
+    "Double": ("skin-1.mp3", .12, 2.42, (.60, 1.50), (1.80, 2.36), 2.8),      # "The Skinwalker"
     "Chupacabra": ("names-1.mp3", 21.61, 1.71, (.55, 1.05), (1.14, 1.60), 2.6),
 }
 # Brady heard the first ones 40% longer than he had said them: "a bit slightly too dragged out and slow". Now nearly as he said them
@@ -142,5 +143,7 @@ for file, order in LINES.items():
         finish("name-" + name.lower(), [(0, who)], 1.6)                 # all the roll needs: it ends on the name (Brady, 25 Dec 2026)
         finish("case-" + name.lower(), [(0, level(day, .125)), (b - a, level(hour, .125)), (c - a, level(where, .125))], 1.6)   # kept, unused
         print(name, "name %.2f  date %.2f  time %.2f  place %.2f  end %.2f" % (len(who) / RATE, a, b, c, c + len(where) / RATE))
+if not ONLY or "Double" in ONLY:
+    finish("name-double", [(0, level(savored("Double"), .15))], 1.6)
 if not ONLY or "ElSilbon" in ONLY:                                       # the same name without its l, for Brady to compare
     finish("only-elsilbon-seebon", [(0, level(savored("ElSilbon-seebon"), .15))], 1.6)

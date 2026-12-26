@@ -20,6 +20,7 @@ FILMS = {
     # the place and the year of every film, read out (Brady, 25 Dec). The two that are still to come are in it already
     "places": {"Bigfoot": 3.5, "ElSilbon": 3.5, "Wendigo": 3.3, "Krampus": 3.1, "LochNess": 3.2, "Yeti": 3.4, "Mothman": 3.9, "Chupacabra": 3.0},
     "yeti": {"Tunnels": 3.4, "Blast": 2.1, "Plant": 3.0, "Hears": 1.6, "Prints": 1.8, "Handle": 2.4, "Run": 1.6},
+    "double": {"Place": 3.85, "Buried": 2.2, "Supper": 2.45, "Asked": 2.6, "Plate": 1.46, "Empty": 2.3, "Blue": 1.24, "Nests": 1.1, "Friend": 1.4, "Hand": 2.4},
     "bigfoot": {"August": 2.4, "Barefoot": 2.0, "Rocks": 1.7, "Barrel": 1.6, "Truck": 2.4, "Parts": 1.8, "Drive": 1.3, "Engine": 2.3, "Crickets": 2.6},
 }
 # Lines he read again: <name>-1.mp3 and <name>-2.mp3, the newest last. They go into the slot of the line they replace
