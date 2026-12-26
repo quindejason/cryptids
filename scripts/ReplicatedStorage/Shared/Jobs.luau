@@ -86,6 +86,12 @@ return {
 	Firewood = { seconds = 3, pitch = 8, stages = {
 		{ kind = "stroke", n = 2, item = { V3(0, 0, 0.2), deg(0, 0, 0), 0.7 }, from = V2(0, -0.8), to = V2(0, 0.8), limit = 9, say = "Hold and swing it up onto the pile", sound = "LogDrop", slip = "LogDrop" },
 	} },
+	-- The Skinwalker: blue paint round a front door. Left, right, then over it. You stand back far enough to see the whole door
+	Paint = { seconds = 7, pitch = 0, face = V3(0, 0, -1), far = 7.4, out = 0.45, stages = {
+		{ kind = "stroke", n = 2, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(-2.55, -2.4), to = V2(-2.55, 2.6), limit = 15, say = "Hold and draw the brush up the frame", sound = "SheetPull", slip = "Clank" },
+		{ kind = "stroke", n = 2, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(2.55, -2.4), to = V2(2.55, 2.6), limit = 15, say = "Now the other side", sound = "SheetPull", slip = "Clank" },
+		{ kind = "stroke", n = 2, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(-2.4, 3), to = V2(2.4, 3), limit = 15, say = "And over the door", sound = "SheetPull", slip = "Clank" },
+	} },
 	Buried = { seconds = 6, pitch = 56, many = true, stages = {
 		{ kind = "stroke", n = 8, tool = "Mitten", hold = CFrame.new(0, -0.75, 0.45) * deg(-28, 0, 0), size = 0.6, from = V2(-0.1, 0), to = V2(2.2, 0.1), limit = 11, heap = Snow, away = true, sides = true, say = "Hold and push the snow away", sound = "Dig", slip = "IceCrack" },
 	} },

@@ -35,7 +35,7 @@ local Voices = {
 		{ "Bone", "Found a bone!" }, { "Still", "Don't move!" }, { "Whistling", "Was that you whistling?" }, { "Nope", "Nope. Nope. Nope." }, { "Dog", "Somebody get the dog!" }, { "Skinny", "Can't catch me, skinny!" },
 		{ "Boots", "These boots are empty!" }, { "Costume", "That costume just moved." }, { "Good", "I was good this year, I swear!" }, { "Basket", "Not the basket!" }, { "Ugly", "Merry Christmas, ugly!" }, { "HasFeet", "That one has feet!" },
 		{ "Box", "Found the box!" }, { "Bridge", "The bridge is going!" }, { "Lights", "Lights off!" }, { "Moth", "Is that a really big moth?" }, { "Wings", "Nice wings, bug boy!" }, { "Lamp", "Go find a lamp!" },
-		{ "Glass", "Found a mirror!" }, { "Hand", "Which hand is your lamp in?" }, { "Twins", "Why are there two of you?" },
+		{ "Paint", "Found some paint!" }, { "Hand", "Which hand is your lamp in?" }, { "Twins", "Why are there two of you?" },
 		{ "Goat", "Got a goat!" }, { "Shh", "Shh, goat." }, { "Hiss", "Did it just hiss?" }, { "BadDog", "Bad dog!" }, { "Owes", "That goat owes me one." }, { "Down", "Down, boy!" },
 	},
 	General = { "Here", "Behind", "Found", "Run", "Way", "Where", "Wait", "Help" },
@@ -46,7 +46,7 @@ local Voices = {
 		ElSilbon = { "Here", "Behind", "Bone", "Still", "Whistling", "Nope", "Dog", "Skinny" },
 		Krampus = { "Here", "Behind", "Boots", "Costume", "Good", "Basket", "Ugly", "HasFeet" },
 		Mothman = { "Here", "Behind", "Box", "Bridge", "Lights", "Moth", "Wings", "Lamp" },
-		Double = { "Here", "Behind", "Glass", "Hand", "Twins", "Promise", "Human", "Marco" }, -- every one of them is a lie in its mouth
+		Double = { "Here", "Behind", "Paint", "Hand", "Twins", "Promise", "Human", "Marco" }, -- every one of them is a lie in its mouth
 		Chupacabra = { "Here", "Behind", "Goat", "Shh", "Hiss", "BadDog", "Owes", "Down" },
 	},
 	Names = { "ManA", "WomanA", "ManB", "WomanB", "ManC", "WomanC" },

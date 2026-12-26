@@ -2,14 +2,13 @@
      Rough version: places, times and words can still change. No narrator yet, so the words stand under the picture alone.
        1. the newest grave, dug open from inside, and the church with its light on
        2. supper for homecoming week. He sits among them. The mirror behind him is covered. The lights go out for a moment, and only he is left
-       3. the lamp on the big wheel comes on, you turn the mirror, and its light runs down the road: that is the way out
-       4. a friend stands before the glass and looks back. Then you stand there a second time, and the glass stays black
-     It is never seen as itself. The one in front of the glass is a copy of you, never of somebody else, so nobody is accused before the round.
+       3. you paint a front door blue, stroke by stroke, and a friend goes in with his lamp
+       4. from inside that house: the friend steps over the threshold to us. Then you come up the path a second time, and stop at the blue
+     It is never seen as itself. The one at the door is a copy of you, never of somebody else, so nobody is accused before the round.
      Config.Cryptids.Double.Film = the four "long" together.
-     From the map: Props.Mirror1 (its Frame, Glass and Sheet are copied), Props.Stands (one that has a stand in it), Props.ArcLamp, the shed's lamps. ]]
+     From the map: Props.Mirror1 (covered, behind him at supper), the Props.Door<n> of the school with its blue strokes, the shed's lamps. The brush and the can: WorkKit. ]]
 local Cinema = script.Parent.Parent
 local People = require(Cinema.People)
-local Art = require(Cinema.Parent.Shared.Art)
 local V3, CF, rgb = Vector3.new, CFrame.new, Color3.fromRGB
 local sin, rad, max, clamp = math.sin, math.rad, math.max, math.clamp
 local FLAT = V3(1, 0, 1)
@@ -21,11 +20,11 @@ return function(f, Film)
 	local Stand, Sit = People.Poses.Stand, People.Poses.Sit
 	local props, scenery = f.map.Props, f.map.Scenery
 
-	-- who is here. Him: the one they had buried. Seen: what the glass shows of the friend. Twin: you, once more
+	-- who is here. Him: the one they had buried. Twin: you, once more
 	local players = People.players(f, 4, { "Hand", "Walker", "Baker", "Neighbour" })
 	local you, friend, third = players[1], players[2], players[3]
 	People.castAll(f, { Mother = "Mother", Baker = "Baker", Old = "Midwife", Guest = "Walker", Him = "Navvy" })
-	for name, of in { Twin = you, Seen = friend } do -- the same people again: a copy of what stands there already
+	for name, of in { Twin = you } do -- the same people again: a copy of what stands there already
 		local from = f.cast[of]
 		if from then
 			local m = from.model:Clone()
@@ -43,29 +42,15 @@ return function(f, Film)
 	People.prop(f, "Lamp2", "Lantern")
 	People.prop(f, "Lamp3", "Lantern")
 	People.copy(f, "Covered", props.Mirror1)
-	People.copy(f, "Mirror", props.Mirror1)
-	for _, q in props.Stands:GetChildren() do
-		local s = q:FindFirstChildWhichIsA("PVInstance")
-		if s then
-			People.copy(f, "Stand", q)
-			break
+	local kit = game:GetService("ReplicatedStorage").WorkKit
+	People.copy(f, "Brush", kit.HandBrush)
+	People.copy(f, "Can", kit.PaintCan)
+	local door
+	for _, p in props:GetChildren() do
+		if p:GetAttribute("House") == "School" and p.Name:match("^Door%d+$") then
+			door = p
 		end
 	end
-	local glass
-	for _, d in f.cast.Mirror.model:GetDescendants() do
-		if d.Name == "Glass" then
-			glass = d
-		elseif d.Name == "Frame" and math.min(d.Size.X, d.Size.Y, d.Size.Z) < 0.2 then
-			d.Transparency = 1 -- its wooden back: the other side of the glass is a place of its own here
-		elseif d.Name == "Sheet" then
-			for _, p in d:IsA("BasePart") and { d } or d:GetDescendants() do
-				if p:IsA("BasePart") then
-					p.Transparency = 1
-				end
-			end
-		end
-	end
-	glass.Reflectance = 0
 
 	local function on(x, z, y)
 		return f:floor(V3(x, y or 6, z)) - f.c
@@ -92,50 +77,29 @@ return function(f, Film)
 		return list
 	end
 
-	------------------------------------------------ the light of the wheel: a ray to the mirror, and one from there to the road
-	local M, ROAD = on(-14, 100), V3(0, 7, 232)
-	local ARC = props.ArcLamp.Position - f.c
-	local HANG = M + V3(0, 5.2, 0)
-	local N = (((ARC - HANG) * FLAT).Unit + ((ROAD - HANG) * FLAT).Unit).Unit -- where the glass looks
-	local rays = {}
-	for i, r in { { ARC, HANG }, { HANG, ROAD } } do
-		for n, wide in { 0.7, 4.5 } do
-			local p = Instance.new("Part")
-			p.Name, p.Size, p.Transparency, p.Anchored = "Ray", V3(0.1, 0.1, 0.1), 1, true
-			p.CanCollide, p.CanQuery, p.CanTouch, p.CFrame = false, false, false, CF(f.c + r[1])
-			local a, b, beam = Instance.new("Attachment"), Instance.new("Attachment"), Instance.new("Beam")
-			a.Parent, b.Parent = p, p
-			beam.Attachment0, beam.Attachment1, beam.Width0, beam.Width1, beam.FaceCamera, beam.Segments = a, b, wide, wide, true, 1
-			beam.Color, beam.LightEmission, beam.LightInfluence, beam.Enabled = ColorSequence.new(rgb(255, 216, 148)), 0.7, 0, false
-			beam.Texture, beam.TextureMode, beam.TextureLength = Art.Shaft, Enum.TextureMode.Stretch, 1
-			beam.Parent, p.Parent = p, f.folder
-			table.insert(rays, { beam = beam, b = b, way = r[2] - r[1], leg = i, thin = n == 1 })
-		end
+	------------------------------------------------ the school's front door
+	local FOOT = door.CFrame * CF(0, -3.75, 0) - f.c
+	local OUTWARD, RIGHT = FOOT.LookVector, -FOOT.RightVector -- out of the house, and to the right of whoever stands before the door
+	FOOT = FOOT.Position
+	local function at(right, far, up) -- a place before the door (far < 0: inside the house)
+		return FOOT + RIGHT * right + OUTWARD * far + V3(0, up or 0, 0)
 	end
-	local function shine(one, two, turned) -- how far each ray has come, 0 to 1. turned = degrees the mirror is still off
-		for _, r in rays do
-			local k = r.leg == 1 and one or two
-			r.beam.Enabled = k > 0.01
-			local way = r.way
-			if r.leg == 2 and turned then
-				way = CFrame.Angles(0, rad(turned * 2), 0):VectorToWorldSpace(way)
-			end
-			r.b.Position = way * k
-			r.beam.Transparency = NumberSequence.new(r.thin and 0.35 or 0.8)
-		end
+	local function ground(right, far)
+		local p = at(right, far)
+		return on(p.X, p.Z, p.Y + 2)
 	end
-	local function mirror(turned) -- on its stand
-		local cf = CFrame.lookAlong(V3(), N) * CFrame.Angles(0, rad(turned or 0), 0)
-		f:place("Mirror", HANG, cf)
-		if f.cast.Stand then
-			f:place("Stand", M, CFrame.lookAlong(V3(), N))
+	local function blue(n) -- so many of the six strokes
+		for _, p in door:GetChildren() do
+			local i = p.Name == "BlueL" and 0 or p.Name == "BlueR" and 1 or p.Name == "BlueTop" and 2 or nil
+			local k = i and clamp(n - i * 2, 0, 2) / 2 or n >= 6 and 1 or 0
+			f:borrow(p, "Transparency", k >= 1 and 0 or k > 0 and 0.55 or 1)
 		end
 	end
 
 	------------------------------------------------ 1. the grave
 	local LONG1 = 15
 	local function grave()
-		shine(0, 0)
+		blue(0)
 	end
 
 	------------------------------------------------ 2. supper
@@ -152,7 +116,7 @@ return function(f, Film)
 		return t < BACK and 0 or 0.8
 	end
 	local function supper(t)
-		shine(0, 0)
+		blue(0)
 		lamps = lamps or shed_lamps()
 		for light, b in lamps do
 			f:borrow(light, "Brightness", b * 0.45 * power(t))
@@ -177,100 +141,83 @@ return function(f, Film)
 		end
 	end
 
-	------------------------------------------------ 3. the light
+	------------------------------------------------ 3. the door
 	local LONG3 = 15.5
-	local LAMP, TURN = 3.4, 6 -- the lamp comes on, you begin to turn
-	local side = N:Cross(V3(0, 1, 0)) * -1 -- to the right, as seen from in front of the glass
-	local function before(right, far) -- a place in front of the glass
-		local p = M + side * right + N * far
-		return on(p.X, p.Z, p.Y + 1)
-	end
-	local function light(t)
-		local off = 26 * (1 - ramp(t, TURN, TURN + 2.6))
-		mirror(off)
-		glass.Color, glass.Transparency = rgb(255, 232, 190), 0.1
-		shine(clamp((t - LAMP) / 0.35, 0, 1), clamp((t - LAMP - 0.35) / 0.5, 0, 1), off)
-		if f.cast[you] then -- both hands on the frame
-			local p = before(2.6, 0.9)
-			local pose = add(add(Stand, breath(t, 1)), { Waist = { -8 } })
-			People.stand(f, you, p, HANG, pose)
-			local edge = CF(HANG) * CFrame.lookAlong(V3(), N) * CFrame.Angles(0, rad(off), 0)
-			local grip = (edge * CF(-1.4, -0.4, -0.2)).Position
-			if (grip - p).Magnitude > ((edge * CF(1.4, -0.4, -0.2)).Position - p).Magnitude then
-				grip = (edge * CF(1.4, -0.4, -0.2)).Position
+	-- the strokes: when, from where to where (to the right, up)
+	local STROKES = {
+		{ 1.4, 2.5, -2.4, 1.4, -2.4, 6.4 }, { 2.7, 3.7, -2.3, 1.2, -2.3, 6.6 }, { 5, 6, 2.4, 1.4, 2.4, 6.4 }, { 6.2, 7.1, 2.3, 1.2, 2.3, 6.6 }, { 7.9, 8.7, 1.6, 7.6, -0.4, 7.7 }, { 8.8, 9.7, 0.8, 7.7, -1.6, 7.6 },
+	}
+	local ENTERS = 10.6
+	local function paint(t)
+		local n, tip = 0, at(-2.4, 0.5, 1.4)
+		for i, s in STROKES do
+			if t >= s[2] then
+				n = i
 			end
-			People.reach(f, you, "Right", grip, 1)
-			People.reach(f, you, "Left", grip + V3(0, 0.9, 0), 1)
+			local k = ramp(t, s[1], s[2])
+			if t >= s[1] - 0.35 then
+				local a, b = at(s[3], 0.5, s[4]), at(s[5], 0.5, s[6])
+				tip = tip:Lerp(a:Lerp(b, k), ramp(t, s[1] - 0.35, s[1]))
+			end
 		end
-		-- the others see it, and run along it
-		for i, who in { friend, third } do
-			local run = max(0, t - TURN - 2.4 - i * 0.5)
-			local gone = 14 * run + 20
-			local way = ((ROAD - HANG) * FLAT).Unit
-			local p = M + way * gone + way:Cross(V3(0, 1, 0)) * (i == 1 and 3 or -3)
-			local pose = run > 0 and add(People.step(gone / 3.4, 1.35), { Waist = { -12 }, RightElbow = { 50 }, LeftElbow = { 50 } }) or add(add(Stand, breath(t, i)), HOLD)
-			People.stand(f, who, V3(p.X, 6, p.Z), p + way * 9, pose)
+		blue(n)
+		if f.cast[you] then
+			local walk = ramp(t, 3.8, 4.9)
+			local back = ramp(t, 10, 11.4)
+			local x = -3 + 5.4 * walk - 1.4 * ramp(t, 7.2, 7.9) + 3.2 * back
+			local far = 2.1 + 1.6 * sin(math.pi * walk) + 1.4 * back
+			local p = ground(x, far)
+			local moving = (walk > 0 and walk < 1) or (back > 0 and back < 1)
+			local pose = add(moving and People.step(x / 2.7, 0.7) or add(Stand, breath(t, 1)), { LeftShoulder = { 14, 0, -10 }, LeftElbow = { 18 } })
+			People.stand(f, you, p, back > 0 and p + (at(0, 0) - p) * FLAT or p - OUTWARD, pose)
+			local hand = tip + OUTWARD * 1.25 + V3(0, -1.1, 0)
+			local m = f.cast[you].model
+			if back < 0.6 then
+				People.reach(f, you, "Right", hand, 1 - back / 0.6)
+			end
+			local h = m.RightHand.Position - f.c
+			local dir = back > 0 and V3(0, 1, 0) or (tip - h).Unit
+			f:place("Brush", h + dir * 1.7, CFrame.fromMatrix(V3(), RIGHT, dir - RIGHT * dir:Dot(RIGHT)))
+			f:place("Can", m.LeftHand.Position + V3(0, -1.1, 0) - f.c, CF())
+		end
+		if f.cast[friend] and t > ENTERS - 2 then -- he goes in with his lamp, and nothing happens to him
+			local k = clamp((t - ENTERS + 2) / 5.6, 0, 1)
+			local far = 11 - 19 * k
+			local p = ground(-0.2, far)
+			People.stand(f, friend, p, p - OUTWARD * 5, add(People.step(19 * k / 2.7), HOLD))
+			lantern("Lamp1", friend, "Right", -OUTWARD, t)
 		end
 	end
 
-	------------------------------------------------ 4. the glass
+	------------------------------------------------ 4. the threshold, seen from inside
 	local LONG4 = 18.5
-	local GOES, COMES, TURNS = 5.4, 6.6, 14.6 -- the friend goes, somebody comes, and it turns round
-	local AT, NEAR = -0.8, 3.4 -- in front of the glass: this far left, this near
-	local function look(t)
-		shine(0, 0)
-		for _, name in { "Twin", "Seen" } do -- a Humanoid makes its body solid again every frame, and then the ray that looks for the ground finds the body itself
-			for _, d in f.cast[name] and f.cast[name].model:GetChildren() or {} do
-				if d:IsA("BasePart") then
-					d.CanCollide = false
-				end
+	local COMES, STOPS, TURNS = 6.4, 9.2, 14.6 -- somebody comes up the path, stops at the blue, and its head turns round
+	local function threshold(t)
+		blue(6)
+		for _, d in f.cast.Twin and f.cast.Twin.model:GetChildren() or {} do -- a Humanoid makes its body solid again every frame, and then the ray that looks for the ground finds the body itself
+			if d:IsA("BasePart") then
+				d.CanCollide = false
 			end
 		end
-		mirror(0)
-		local away = ramp(t, GOES, GOES + 1.5)
-		local here = ramp(t, COMES, COMES + 1.7)
-		glass.Color = rgb(6, 7, 9)
-		glass.Transparency = 0.04 + 0.76 * (1 - ramp(t, GOES + 0.3, GOES + 1.3))
-		local face = HANG + V3(0, 0.4, 0)
-		if f.cast[you] then
-			local p = before(3.5, 0.2)
-			local spot = before(AT, NEAR)
-			People.stand(f, you, p, spot, add(add(Stand, breath(t, 1)), People.look(p, spot, spot + V3(0, 4.6, 0), 60)))
-			People.reach(f, you, "Right", HANG + side * 1.45 + V3(0, 0.3, 0), 1)
+		if f.cast[friend] and t < 6 then
+			local k = ramp(t, 0.4, 4.6)
+			local p = ground(-0.1 - 3.6 * max(0, k - 0.6) / 0.4, 9 - 13.5 * k)
+			local pose = add(add(k < 1 and k > 0 and People.step(13.5 * k / 2.7) or add(Stand, breath(t, 2)), HOLD), {})
+			People.stand(f, friend, p, p - OUTWARD * 5 - RIGHT * (k > 0.6 and 3 or 0), pose)
+			lantern("Lamp1", friend, "Right", -OUTWARD, t)
 		end
-		if f.cast[friend] and away < 1 then
-			local p = before(AT - 7 * away, NEAR + 1.5 * away)
-			local toward = away > 0 and p - side * 5 or HANG
-			local pose = add(add(away > 0 and People.step(7 * away / 2.7) or add(Stand, breath(t, 2)), HOLD), { Neck = { 0, away == 0 and 7 * sin(t * 1.3) or 0 } })
-			People.stand(f, friend, p, toward, pose)
-			lantern("Lamp1", friend, "Right", -N, t)
-			-- the same behind the glass, the other way round. What would show under the frame is left out
-			local q = p - N * (2 * NEAR)
-			local m = People.stand(f, "Seen", q, q + N, add(add(add(Stand, breath(t, 2)), HOLDS), { Neck = { 0, -7 * sin(t * 1.3) } }), { lift = p.Y - on(q.X, q.Z, q.Y + 1).Y })
-			lantern("Lamp2", "Seen", "Left", N, t)
-			for _, d in m.model:GetDescendants() do
-				if d:IsA("BasePart") and d.Name ~= "HumanoidRootPart" and d.Name ~= "CollisionPart" then
-					d.LocalTransparencyModifier = (away > 0 or d.Position.Y - f.c.Y < p.Y + 1.5) and 1 or 0
-				end
-			end
-		end
-		if f.cast.Twin and here > 0 then
-			local p = before(AT - 7 * (1 - here), NEAR + 1.5 * (1 - here))
-			local pose = add(here < 1 and People.step(7 * here / 2.7) or Stand, { LeftShoulder = { -8, 0, -62 }, LeftElbow = { 6 } }) -- far out: this lamp is what the words are about
+		if f.cast.Twin and t > COMES then
+			local k = clamp((t - COMES) / (STOPS - COMES), 0, 1)
+			local p = ground(0, 10.5 - 8.7 * k)
+			local pose = add(k < 1 and People.step(8.7 * k / 2.7) or Stand, { LeftShoulder = { 6, 0, -50 }, LeftElbow = { 30 } }) -- held out: this lamp is what the words are about
 			local round = ramp(t, TURNS, TURNS + 0.55) -- only its head
-			pose = add(pose, { Neck = { 6 * round, -140 * round, -8 * round } })
-			People.stand(f, "Twin", p, here < 1 and p + side * 5 or HANG, pose)
-			lantern("Lamp3", "Twin", "Left", -N, 0)
+			pose = add(pose, { Neck = { 6 * round, 0, -48 * round } })
+			People.stand(f, "Twin", p, p - OUTWARD * 5, pose)
+			lantern("Lamp3", "Twin", "Left", -OUTWARD, 0)
 		end
 	end
 
 	------------------------------------------------ the camera
-	local function spot(right, far, y)
-		return M + side * right + N * far + V3(0, y, 0)
-	end
-	local function down(z, far, y) -- z = towards the road
-		return M + V3(0, y, z) + N * far
-	end
 	local G = V3(-118, 2.5, 96) -- the middle of the open grave, level with the ground
 	local fly = {
 		rail({
@@ -287,19 +234,18 @@ return function(f, Film)
 			{ LONG2, V3(-114.2, 8.4, -61), V3(-114.4, 6.9, -70.4), 32, rest = true },
 		}),
 		rail({
-			{ 0, down(7, 5.5, 5.6), HANG + N * 6 + V3(0, 1.6, -10), 56 },
-			{ LAMP, down(6.6, 6.2, 5.8), HANG + N * 5 + V3(0, 3, -14), 54, rest = true },
-			{ TURN + 1.4, down(5, 8, 6.4), HANG, 52 },
-			{ TURN + 4, down(3, 7, 7.4), HANG + N * 5 + V3(0, 0, 26), 58 },
-			{ LONG3, down(2, 5.5, 9.4), HANG + N * 6 + V3(0, -1, 44), 50, rest = true },
+			{ 0, at(-5.2, 5.4, 4.6), at(-2.2, 0.4, 3.6), 44 },
+			{ 3.8, at(-5.4, 7, 5.2), at(-1.6, 0.4, 4.6), 48 },
+			{ 7.4, at(-5, 11, 5.4), at(0.3, 0, 4.8), 48 },
+			{ 11, at(-4.4, 15, 5.6), at(0.2, 0, 5), 46, rest = true },
+			{ LONG3, at(-3.6, 17.5, 5.8), at(0.2, 0, 5.4), 46, rest = true },
 		}),
 		rail({
-			{ 0, spot(3.2, 10.6, 5.7), HANG + side * -0.4, 48 },
-			{ 4.6, spot(3.2, 9.8, 5.6), HANG + side * -0.3, 46, rest = true },
-			{ COMES + 2, spot(3.2, 9.5, 5.6), HANG + side * -0.4, 44, rest = true },
-			{ TURNS - 0.2, spot(2.2, 10.4, 5.6), HANG + side * -1.7, 44, rest = true },
-			{ TURNS + 1.6, spot(1.6, 8.4, 5), spot(-1.3, 3.4, 5.2), 38, rest = true },
-			{ LONG4, spot(1.6, 8.4, 5), spot(-1.3, 3.4, 5.2), 38, rest = true },
+			{ 0, at(1.5, -8.6, 5), at(0, 2, 4.6), 52 },
+			{ 5, at(1.1, -8, 5), at(0, 2, 4.5), 48, rest = true },
+			{ STOPS, at(0.8, -7.2, 5), at(0, 2, 4.3), 44, rest = true },
+			{ TURNS - 0.2, at(0.4, -5.4, 5), at(0.1, 2, 4.4), 42, rest = true },
+			{ LONG4, at(0.3, -4.6, 5), at(0, 2, 4.8), 38, rest = true },
 		}),
 	}
 	local glow = rgb(255, 190, 104)
@@ -342,51 +288,45 @@ return function(f, Film)
 			end,
 			cues = { { OUT - 0.5, "LightOff", 0.4 }, { OUT, "LightOff", 0.8 }, { OUT + 0.6, "DoubleTell", 1.6 }, { BACK, "LightOff", 0.6 }, { BACK + 1.5, "FloorCreak", 0.4 } },
 		},
-		{ -- 3. the light
+		{ -- 3. the door
 			long = LONG3, hand = 0.16, cam = fly[3],
 			dark = function(t)
 				return max(1 - ramp(t, 0.1, 1), ramp(t, LONG3 - 0.9, LONG3 - 0.1))
 			end,
 			says = {
-				{ 0.8, 3.6, "Every road leads <red>back</red> here" },
-				{ 5.2, 8.6, "Only <red>light</red> shows the way. Hang the mirrors, turn them" },
-				{ 10.4, 14, "Light the lamp, and <red>follow</red> it out" },
+				{ 0.8, 4.4, "While one house lets it in, every road leads <red>back</red> here" },
+				{ 5.4, 8.4, "So paint the doors <red>blue</red>. It can't come past that" },
+				{ 10.8, 14, "When it has nowhere left to go, <red>get out</red>" },
 			},
 			lights = {
-				{ at = function() return HANG + N * 6 + V3(0, 5, 0) end, look = HANG, angle = 80, color = "moon", power = 0.7, range = 30, shadow = true },
-				{ at = function() return HANG + N * 0.6 end, color = glow, power = function(t)
-					return 0.45 * ramp(t, LAMP + 0.2, LAMP + 0.5)
-				end, range = 16, shadow = false },
-				{ at = function() return HANG + N * 3 + V3(0, 3, 14) end, look = ROAD, angle = 34, color = glow, power = function(t)
-					return 1.6 * ramp(t, TURN + 1.6, TURN + 2.6)
-				end, range = 60, shadow = false },
+				{ at = at(-8, 12, 13), look = at(0, 0, 4), angle = 60, color = "moon", power = 1, range = 40, shadow = true },
+				{ at = "Lamp1", color = "flame", glass = glow, full = 0.12, power = 0.12, range = 14, flicker = "flame", shadow = true },
 			},
-			mist = { M + N * 6 + V3(0, 4, 26), V3(40, 7, 60), 24 },
-			act = light, bed = 0.6, loops = { ForestNight = 0.2, MirrorTurn = function(t)
-				return t > TURN and t < TURN + 2.6 and 0.5 or 0
-			end },
-			cues = { { LAMP - 0.2, "ArcLamp", 0.6 }, { TURN + 2.6, "MirrorSet", 0.7 } },
+			mist = { at(0, 9, 3), V3(34, 5, 30), 16 },
+			act = paint, bed = 0.6, loops = { ForestNight = 0.2 },
+			cues = { { 1.4, "SheetPull", 0.4 }, { 2.7, "SheetPull", 0.4 }, { 5, "SheetPull", 0.4 }, { 6.2, "SheetPull", 0.4 }, { 7.9, "SheetPull", 0.4 }, { 8.8, "SheetPull", 0.4 }, { 9.9, "DinnerBell", 0.35 } },
 		},
-		{ -- 4. the glass
+		{ -- 4. the threshold
 			long = LONG4, hand = 0.12, cam = fly[4],
 			dark = function(t)
 				return max(1 - ramp(t, 0.1, 1), ramp(t, LONG4 - 2.3, LONG4 - 2.2))
 			end,
 			says = {
-				{ 1, 4.6, "Show a friend the glass, and the friend looks <red>back</red>" },
-				{ 8.4, 11, "If it stays <red>black</red>..." },
-				{ 11.6, 14.2, "...look which <red>hand</red> holds the lamp" },
+				{ 1, 4.4, "A friend can follow you <red>in</red>" },
+				{ 8.8, 11.2, "If somebody stops at the door..." },
+				{ 11.8, 14.4, "...look which <red>hand</red> holds the lamp" },
 			},
 			lights = {
-				{ at = "Lamp1", color = "flame", glass = glow, full = 0.05, power = 0.05, range = 14, flicker = "flame", shadow = true },
-				{ at = "Lamp2", color = "flame", glass = glow, full = 0.3, power = function(t)
-					return t < GOES and 0.3 or 0
-				end, range = 7, shadow = false },
-				{ at = "Lamp3", color = "flame", glass = glow, full = 0.15, power = 0.15, range = 14, flicker = "flame", shadow = true },
-				{ at = function() return spot(6, 11, 13) end, look = HANG, angle = 60, color = "moon", power = 0.3, range = 40, shadow = true },
+				{ at = "Lamp1", color = "flame", glass = glow, full = 0.1, power = function(t)
+					return t < 6 and 0.1 or 0
+				end, range = 14, flicker = "flame", shadow = true },
+				{ at = "Lamp3", color = "flame", glass = glow, full = 0.2, power = function(t)
+					return t > COMES and 0.2 or 0
+				end, range = 14, flicker = "flame", shadow = true },
+				{ at = at(2.5, -5, 8), look = at(0, 0, 4), angle = 70, color = "moon", power = 0.35, range = 22, shadow = true },
 			},
-			mist = { M - N * 14 + V3(0, 4, 0), V3(20, 6, 40), 14 },
-			act = look,
+			mist = { at(0, 9, 3), V3(26, 5, 26), 12 },
+			act = threshold,
 			bed = function(t)
 				return 0.6 * (1 - ramp(t, COMES, COMES + 1.5))
 			end,

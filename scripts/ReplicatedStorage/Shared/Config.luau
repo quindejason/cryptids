@@ -310,11 +310,11 @@ Config.Cryptids.Double = {
 	-- becomes them, Free: seconds it stays them afterwards
 	Ability = { Name = "Borrowed face", Cooldown = 28, Windup = 1.6, Long = 40, Few = 30, Back = 1.2, Rest = 0.5, Crawl = 4, See = 45, Learn = 2.5, Copy = 1.85, Free = 20,
 		Tip = "Look at somebody until you know their face. Then fold together and stand up as them. As them you can't hit anybody. Press again to turn back" },
-	Sense = "You are a mirror image: your lamp is in the wrong hand. Glass and bright light show what you are.",
-	Case = "Your friends hold their lamp in the right hand. It holds yours in the left.",
+	Sense = "You are a mirror image: your lamp is in the wrong hand. And you can't cross a blue door, in no shape.",
+	Case = "It can look like any of you. It holds its lamp in the left hand, and it can't follow you through a blue door.",
 	Note = "Skinwalkers belong to Navajo stories that are not ours to tell. This one comes from an internet legend about the Appalachians, and we made it up.",
-	Win = "They followed the light out. Nobody looked back to see who was missing.",
-	Lose = "In the morning everybody was home again. Somebody had taken down the mirrors.",
+	Win = "Every door in the hollow was blue. It had nowhere left to go, and the roads led out again.",
+	Lose = "In the morning everybody was home again. Only the doors were never painted.",
 	Film = 67, -- rough version
 }
 

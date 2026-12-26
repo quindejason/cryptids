@@ -8,7 +8,6 @@
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local View = require(script.Parent.View)
-local Beat = require(script.Parent.Beat)
 local Bodies = require(script.Parent.Bodies)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
@@ -143,23 +142,7 @@ local function breathe(now)
 	end
 end
 
-local pushing
-local function crank() -- at the generator (Scenarios/Double): a push at the right moment is worth more
-	local me = View.char()
-	local on = me ~= nil and View.playing() and me:GetAttribute("Cranking") == true
-	if on and not pushing then
-		pushing = Beat.start({ word = "PUSH", line = "Push when the hook is in the light", room = 0.22, once = 0.95, y = 0.5, press = function(good)
-			Action:FireServer("Heave", good)
-			Sounds.play("Lever", good and 0.5 or 0.2, good and 1.3 or 0.7)
-		end })
-	elseif pushing and not on then
-		Beat.stop(pushing)
-		pushing = nil
-	end
-end
-
 function Disguise.step() -- last of all, so that nobody else shows the body again
-	crank()
 	local char, now = View.cryptid(), os.clock()
 	if not (char and char:GetAttribute("CryptidId") == "Double") then
 		gone = nil

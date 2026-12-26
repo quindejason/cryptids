@@ -1,16 +1,16 @@
 --!nocheck
 --[[ The Skinwalker's map: Sallow Fork, a made-up coal hollow in Kentucky, one night in October 1962. Homecoming week, a small fair, the supper still on the tables, nobody there.
-     require(this)(centre [, id]) builds Workspace.Maps.Double (or .<id>, to try it out). Places, paths, cranks and mirror stands come from art/source/fair/plan.py (z here = -y there),
-     and no line of light goes through a house. What each place is for: plan/our-four/5-the-double.md.
-     Buildings it can get into (attribute Monster = true): Church, SupperShed, StockBarn, Barn, Tipple, Homestead, MinerHouse1. Only people: Store, School, Mill, MinerHouse2, MinerHouse3.
+     require(this)(centre [, id]) builds Workspace.Maps.Double (or .<id>, to try it out). Where the places and paths are: art/source/fair/plan.py (z here = -y there).
+     What each place is for: plan/our-four/5-the-double.md.
 
      For Game/Scenarios/Double, in Props:
-       Mirror1..n       a covered mirror on a wall. Its pivot is the middle of the mirror, it looks along its -Z. Inside: "Frame", "Glass", "Sheet". Out = where you stand
-       Stand<line>_<k>_<n>  where a mirror goes: line 1 Gate, 2 Farm, 3 River; k = how many stands that line has (2 to 5); n = which one from the lamp. Hang = where the mirror's middle goes.
-                        The builder makes all of them; the scenario keeps the set for this lobby and calls Destroy on the others
-       ArcLamp          where the light starts.  RoadEnd1..3  where each line ends: whoever reaches it is out
-       Crank1..3        the generators. Needle, Grip = CFrames on them
-       Bulb..           lamps with a "Flame" part have their light inside ]]
+       Door1..11        the front door of a house: whoever paints it blue shuts the house against it. Its -Z looks out of the house. House = its name, Keep and KeepSize = the
+                        walls round the whole house (a CFrame and a size). Inside, unseen until somebody paints: "BlueL", "BlueR", "BlueTop" = the three strokes on this door,
+                        "Blue" = all the other doors and windows of the house. The supper shed has no walls and no door
+       RoadEnd1..3      the ends of the three roads: whoever reaches one is out
+       ArcLamp          the lamp on the big wheel. It comes on when the roads are open
+       Bulb..           lamps with a "Flame" part have their light inside
+     A mirror under its sheet hangs in many rooms. It is only to look at, and for the film (Props.Mirror1..n) ]]
 local K = require(script.Parent.MapKit)
 local Forge = require(script.Parent.Forge)
 local V3, CF, rgb, deg, ease = Vector3.new, CFrame.new, Color3.fromRGB, K.deg, K.ease
@@ -34,14 +34,7 @@ local HOUSES = {
 	School = { "School", 148, 188, 0, 4, { -18, 26, -12, 11 }, false },
 }
 local ORDER = { "Church", "SupperShed", "StockBarn", "Store", "Barn", "Tipple", "Homestead", "Mill", "MinerHouse1", "MinerHouse2", "MinerHouse3", "School" }
--- the stands of every line, for 2, 3, 4 and 5 mirrors: plan.py, fair-lines.txt
-local LINES = {
-	{ { { 19, 111 }, { -14, 189 } }, { { 10, 75 }, { -28, 160 }, { 5, 215 } }, { { 28, 61 }, { 21, 129 }, { -21, 179 }, { 7, 231 } }, { { -12, 70 }, { 17, 104 }, { 5, 170 }, { 53, 195 }, { 50, 255 } } },
-	{ { { 106, -35 }, { 183, -133 } }, { { 103, 6 }, { 169, -54 }, { 240, -69 } }, { { 76, -45 }, { 117, -123 }, { 191, -125 }, { 239, -162 } }, { { 34, -52 }, { 101, -65 }, { 123, -111 }, { 191, -156 }, { 256, -115 } } },
-	{ { { -111, -12 }, { -198, -88 } }, { { -98, -3 }, { -138, -34 }, { -233, -31 } }, { { -41, -28 }, { -115, -19 }, { -179, -65 }, { -251, -56 } }, { { -41, 13 }, { -109, -36 }, { -156, -28 }, { -224, -55 }, { -263, -35 } } },
-}
 local ENDS = { { 0, 304 }, { 304, -150 }, { -304, -96 } }
-local CRANKS = { { -160, 92, 30 }, { 120, 152, -30 }, { 76, -146, 160 } }
 local WATER = -1.2
 local CREEK = { { -226, -360 }, { -238, -250 }, { -232, -168 }, { -250, -120 }, { -282, -60 }, { -286, 40 }, { -262, 140 }, { -258, 230 }, { -236, 360 } }
 -- the ways: from, to, half their width. The first three are the roads
@@ -74,19 +67,9 @@ local outside = K.outside or function(boxes, x, z)
 	return best
 end
 local FORD = { WAYS[3] }
-local ROADS, STREAM, BEAMS, WALLS, ONEHOUSE = { WAYS[1], WAYS[2], WAYS[3] }, {}, {}, {}, {}
+local ROADS, STREAM, WALLS, ONEHOUSE = { WAYS[1], WAYS[2], WAYS[3] }, {}, {}, {}
 for i = 1, #CREEK - 1 do
 	table.insert(STREAM, { CREEK[i][1], CREEK[i][2], CREEK[i + 1][1], CREEK[i + 1][2], 0 })
-end
-for i, sets in LINES do
-	for _, set in sets do
-		local px, pz = 0, 0
-		for _, p in set do
-			table.insert(BEAMS, { px, pz, p[1], p[2], 0 })
-			px, pz = p[1], p[2]
-		end
-		table.insert(BEAMS, { px, pz, ENDS[i][1], ENDS[i][2], 0 })
-	end
 end
 for _, name in ORDER do
 	local h = HOUSES[name]
@@ -107,12 +90,9 @@ end
 local function anyHouse(x, z)
 	return outside(WALLS, x, z)
 end
-local function beam(x, z) -- how far from the nearest line of light, any of them
-	return nearest(BEAMS, x, z)
-end
 local PADS = { -- level ground: x, z, half sizes, height
 	{ 0, 0, 34, 32, 2.4 }, { 88, 52, 24, 24, 2.4 }, { -50, 130, 28, 20, 2.4 }, { 54, 130, 28, 20, 2.4 }, { 62, -78, 23, 11, 2.8 }, { 0, 246, 28, 8, 2.4 }, { -140, 78, 15, 12, 3.6 }, { -36, -122, 26, 14, 4 },
-	{ -160, 92, 6, 5, 3 }, { 120, 152, 6, 5, 3 }, { 76, -146, 6, 5, 5 }, { -118, 96, 6, 8, 2.5 },
+	 { -118, 96, 6, 8, 2.5 },
 }
 local function height(x, z)
 	local y = 2.6 + 4 * ease(-110, -230, z) + 2 * ease(150, 230, math.abs(x)) + math.noise(x / 46, z / 46, 4) * 2.6 + math.noise(x / 15, z / 15, 8) * 0.8
@@ -206,14 +186,14 @@ return function(centre, id)
 	end)
 
 	local notes = {}
-	for _, name in { "PineHouses", "PineWood", "PineGear", "HollowHouses", "FairRides", "BareTrees", "HollowThings" } do
+	for _, name in { "PineHouses", "PineWood", "PineGear", "HollowHouses", "FairRides", "BareTrees", "HollowThings", "BluePaint" } do
 		local s = script.Parent:FindFirstChild(name)
 		if s then
 			table.insert(notes, require(s))
 		end
 	end
-	local f = Forge.on(b, { "HollowHouses", "FairRides", "BareTrees", "HollowThings", "PineHouses", "PineWood", "PineGear" }, notes)
-	local at, hides = {}, {}
+	local f = Forge.on(b, { "HollowHouses", "FairRides", "BareTrees", "HollowThings", "PineHouses", "PineWood", "PineGear", "BluePaint" }, notes)
+	local at, hides, openings = {}, {}, {}
 
 	---------------------------------------------------------------- helpers
 	local function flat(cf)
@@ -302,6 +282,8 @@ return function(centre, id)
 			if kind then
 				local spot = cf * CF(n[2], n[3], n[4]) * (type(n[8]) == "number" and CFrame.fromMatrix(Vector3.zero, V3(n[8], n[9], n[10]), V3(n[11], n[12], n[13])) or CF())
 				local x, z = flat(spot)
+				openings[name] = openings[name] or {}
+				table.insert(openings[name], { kind, spot, n[5], n[6], n[2] })
 				table.insert(doors, { x, z, kind == "window" and 3.6 or n[5] / 2 + 3.5 })
 				if h[7] and (kind == "mouth" or kind == "burst" or kind == "gap") and n[5] >= 7 and n[3] < 2 then
 					local p = K.put("Part", { Name = tostring(#mouths:GetChildren() + 1), Size = ONE, CFrame = spot, Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }, mouths)
@@ -318,6 +300,13 @@ return function(centre, id)
 	local WARM = { rgb(255, 190, 110), rgb(255, 176, 96), rgb(214, 90, 60), rgb(255, 200, 130) }
 	b:group("Fair", function()
 		at.Wheel = stand("BigWheel", 0, 0, 90, -0.1, 36)
+		for i = 0, 23 do -- bulbs on its rim, most of them dead: people find their way by it, so it has to be seen from everywhere
+			local v = math.rad(i * 15 + 4)
+			for y = -1, 1, 2 do
+				local dead = (i * 7 + y) % 5 == 0
+				b:bit(V3(0.7, 0.7, 0.7), at.Wheel * CF(math.cos(v) * 28.3, 36 + math.sin(v) * 28.3, y * 2.95), dead and rgb(60, 44, 30) or rgb(206, 138, 70), dead and M.Glass or M.Neon, { Shape = Enum.PartType.Ball, Name = "Bulb", CastShadow = false })
+			end
+		end
 		at.Merry = stand("MerryGoRound", 88, 52, 20, -0.1, 24)
 		stand("SwingBoats", 62, -78, 0, -0.1, 24)
 		at.Gate = stand("TicketGate", 0, 244, 0, -0.1, 26)
@@ -344,7 +333,10 @@ return function(centre, id)
 		for _, w in { { 1, 2 }, { 3, 4 }, { 5, 6 }, { 1, 4 }, { 3, 6 }, { 7, 8 }, { 7, 2 } } do
 			b:bulbs(poles[w[1]], poles[w[2]], 1.4, WARM, 3.4, 6, 24)
 		end
-		for _, p in { { "CardTable", -34, 48, 20, 4 }, { "Crate", 40, 30, 40, 3 }, { "Crate", 43, 26, 70, 3 }, { "Drum", -40, 20, 0, 3 }, { "WheelBarrow", 36, 90, 140, 4 }, { "Sacks", -60, 100, 40, 4 }, { "WoodPile", 100, 92, 6, 7 }, { "Fence", 38, -30, 40, 7 }, { "Fence", -44, -44, -30, 7 } } do
+		for _, p in { { "CardTable", -34, 48, 20, 4 }, { "Crate", 40, 30, 40, 3 }, { "Crate", 43, 26, 70, 3 }, { "Drum", -40, 20, 0, 3 }, { "WheelBarrow", 36, 90, 140, 4 }, { "Sacks", -60, 100, 40, 4 }, { "WoodPile", 100, 92, 6, 7 }, { "Fence", 38, -30, 40, 7 }, { "Fence", -44, -44, -30, 7 },
+			-- the open grass between the wheel, the merry-go-round and the miners' houses: every 40 to 60 studs something to jump or to run round
+			{ "Fence", -50, 80, 14, 7 }, { "WoodPile", -46, 104, 80, 6 }, { "Crate", -70, 134, 25, 3 }, { "Drum", -73, 131, 0, 3 }, { "Fence", -98, 150, 80, 7 }, { "WheelBarrow", -122, 150, 210, 4 }, { "WoodPile", -58, 172, 10, 6 },
+			{ "Fence", 52, 82, -20, 7 }, { "WoodPile", 44, 104, 96, 6 }, { "Fence", 96, 100, 70, 7 }, { "Crate", 118, 78, 12, 3 }, { "Drum", 121, 81, 0, 3 }, { "Fence", 62, 10, 84, 7 }, { "WoodPile", 46, -58, 30, 6 }, { "WheelBarrow", 90, 176, 70, 4 }, { "Fence", 40, 180, 8, 7 } } do
 			stand(p[1], p[2], p[3], p[4], -0.1, p[5])
 		end
 	end)
@@ -360,42 +352,8 @@ return function(centre, id)
 	organ:SetAttribute("Loop", "FairOrgan")
 	organ:SetAttribute("Volume", 0.5)
 	organ:SetAttribute("Range", 70)
-	local missionStands = K.put("Folder", { Name = "Stands" }, b.props)
-	for i, sets in LINES do
-		for _, set in sets do
-			for n, p in set do
-				local before = set[n - 1] or { 0, 0 }
-				local after = set[n + 1] or ENDS[i]
-				local here, from, to = V3(p[1], 0, p[2]), V3(before[1], 0, before[2]), V3(after[1], 0, after[2])
-				local look = (from - here).Unit + (to - here).Unit -- a mirror looks between where the light comes from and where it goes
-				local cf = CFrame.lookAlong(b.centre + V3(p[1], b:y(p[1], p[2]) - 0.1, p[2]), look)
-				local q = b:prop(("Stand%d_%d_%d"):format(i, #set, n), V3(4, 8, 4), cf * CF(0, 4, 0), rgb(46, 35, 28), M.Wood, UNSEEN)
-				q.PivotOffset = CF(0, -4, 0)
-				q.Parent = missionStands
-				q:SetAttribute("Line", i)
-				q:SetAttribute("Set", #set)
-				q:SetAttribute("Place", n)
-				q:SetAttribute("Hang", cf * CF(0, 5.2, 0))
-				q:SetAttribute("Aim", CFrame.lookAlong(cf.Position, look))
-				if #set == (b.Show or 3) then -- to look at: the set for a lobby of six. The scenario lays the others itself, from ForgeKit
-					f:lay("MirrorStand", cf, 1, { into = q })
-				end
-				b:clear(p[1], p[2], 6)
-			end
-		end
-		ghost("RoadEnd" .. i, V3(26, 16, 26), b:at(ENDS[i][1], ENDS[i][2], 0, 6))
-	end
-	for i, p in CRANKS do
-		local cf = b:at(p[1], p[2], p[3], -0.1)
-		b:clear(p[1], p[2], 8)
-		local q = b:prop("Crank" .. i, V3(6, 5, 3), cf * CF(0, 2.5, 0), rgb(46, 35, 28), M.Metal, UNSEEN)
-		q.PivotOffset = CF(0, -2.5, 0)
-		local marks
-		b:group("Generator" .. i, function()
-			marks = f:raise("Crank", cf)
-		end)
-		q:SetAttribute("Needle", marks.needle and marks.needle[1][1])
-		q:SetAttribute("Grip", marks.grip and marks.grip[1][1])
+	for i, p in ENDS do
+		ghost("RoadEnd" .. i, V3(26, 16, 26), b:at(p[1], p[2], 0, 6))
 	end
 
 	---------------------------------------------------------------- round the houses
@@ -442,15 +400,10 @@ return function(centre, id)
 				stand(p[1], p[2], p[3], p[4], -0.1, p[5])
 			end
 		end
-		for _, p in { { -82, 60, 0 }, { -152, 30, 90 }, { 132, 34, 0 }, { -176, 170, 0 }, { 124, 176, 0 }, { 196, -60, 90 }, { -186, -118, 0 }, { 40, -178, 0 } } do
+		for _, p in { { -82, 60, 0 }, { -152, 30, 90 }, { 132, 34, 0 }, { -176, 170, 0 }, { 124, 176, 0 }, { 196, -60, 90 }, { -186, -118, 0 }, { 40, -178, 0 }, { 130, -160, 0 } } do
 			stand("LampPost", p[1], p[2], p[3], -0.1, 3)
 		end
 	end)
-	-- eight more mirrors stand outside, where somebody carried them out of the house and stopped
-	for _, m in { { -84, -58, 150, "SupperShed" }, { -52, 108, 200, "Fair" }, { 88, 112, 170, "Fair" }, { 98, -84, 250, "Fair" }, { 172, -84, 300, "Barn" }, { 140, 58, 160, "StockBarn" }, { -176, 6, 230, "Store" }, { 72, -186, 90, "Tipple" } } do
-		local cf = stand("Easel", m[1], m[2], m[3], -0.1, 5)
-		mirror(cf * CF(0, 4.15, -0.2) * deg(8, 0, 0), m[4])
-	end
 	b:group("Signs", function()
 		local FAIR, CHURCH, STORE, TIPPLE, SCHOOL, MILL, ROAD = { "FAIR", 0, 60 }, { "CHURCH", -98, 42 }, { "STORE", -204, 48 }, { "TIPPLE", 112, -178 }, { "SCHOOL", 148, 188 }, { "MILL", -212, -160 }, { "ROAD OUT", 0, 380 }
 		post(12, 216, ROAD, FAIR)
@@ -487,7 +440,7 @@ return function(centre, id)
 	local trees, loops = 0, 0
 	b:group("Runs", function() -- rocks and fallen trunks, never in a line of light
 		b:scatter(26, 15, function(x, z)
-			return math.max(math.abs(x), math.abs(z)) < 280 and anyHouse(x, z) > 16 and way(x, z) > 7 and way(x, z) < 34 and creek(x, z) > 26 and beam(x, z) > 14 and not near(x, z, 16)
+			return math.max(math.abs(x), math.abs(z)) < 280 and anyHouse(x, z) > 16 and way(x, z) > 7 and way(x, z) < 34 and creek(x, z) > 26 and not near(x, z, 16)
 		end, function(x, z)
 			loops += 1
 			local a = b:r(0, 360)
@@ -516,7 +469,7 @@ return function(centre, id)
 			end
 		end
 		b:scatter(230, 6.5, function(x, z)
-			return way(x, z) > 5 and creek(x, z) > 12 and anyHouse(x, z) > 9 and beam(x, z) > 7 and not near(x, z, 8) and math.max(math.abs(x), math.abs(z)) < 306 and b.rng:NextNumber() < 0.05 + wood(x, z)
+			return way(x, z) > 5 and creek(x, z) > 12 and anyHouse(x, z) > 9 and not near(x, z, 8) and math.max(math.abs(x), math.abs(z)) < 306 and b.rng:NextNumber() < 0.05 + wood(x, z)
 		end, function(x, z)
 			local k = b:r(0, 1)
 			local name = creek(x, z) < 34 and k < 0.6 and "Sycamore" or k < 0.24 and "Oak1" or k < 0.44 and "Oak2" or k < 0.62 and "Poplar1" or k < 0.78 and "Poplar2" or k < 0.9 and "Young1" or "Young2"
@@ -546,7 +499,7 @@ return function(centre, id)
 			end)
 		end
 		patch(60, 4, function(x, z)
-			return way(x, z) > 4 and wood(x, z) > 0.4 and beam(x, z) > 5
+			return way(x, z) > 4 and wood(x, z) > 0.4
 		end, { { "Laurel", 0.8, 1.2 } })
 		patch(620, 1.1, function(x, z)
 			return way(x, z) > 0.6
@@ -579,7 +532,7 @@ return function(centre, id)
 				local d, done = V3(w[3] - w[1], 0, w[4] - w[2]).Unit, false
 				for side = -1, 1, 2 do
 					local px, pz = x - d.Z * side * (w[5] + 5), z + d.X * side * (w[5] + 5)
-					local ok = not done and b:free(px, pz, 5) and anyHouse(px, pz) > 14 and creek(px, pz) > 17 and beam(px, pz) > 6 and beam(x, z) > 4 and not near(px, pz, 8)
+					local ok = not done and b:free(px, pz, 5) and anyHouse(px, pz) > 14 and creek(px, pz) > 17 and not near(px, pz, 8)
 					for _, s in spots do
 						ok = ok and (s[1] - px) ^ 2 + (s[2] - pz) ^ 2 > 60 ^ 2
 					end
@@ -650,19 +603,60 @@ return function(centre, id)
 	end
 	f:seat()
 	f:diary()
-	for _, g in b.map.Scenery:GetChildren() do -- the houses with blue doors: Scenarios/Double puts a Ward (a wall only the monster feels) exactly round their walls
-		if g:GetAttribute("Monster") == false then
-			local at, lo, hi = g:GetAttribute("At"), V3(1e9, 1e9, 1e9), V3(-1e9, -1e9, -1e9)
-			for _, p in g:GetChildren() do
-				if p.Name == "Wall" then
-					local v = at:ToObjectSpace(p.CFrame)
-					for _, s in { p.Size / 2, -p.Size / 2 } do
-						lo, hi = lo:Min(v * s), hi:Max(v * s)
+	-- the doors that can be painted. FRONT = which one is the front door, by its place in the house's own notes; else the first one
+	local FRONT = { Church = 33.35, Homestead = 5.5, Barn = -31 }
+	local SKIN = 0.16 -- half a wall with a core: the boards outside lie so much further out than on a thin one
+	local INNER = { Homestead = true } -- its rooms open on a hall without doors: those doors are painted as well
+	local BLUE = { door = { "BlueDoor", 4.5, 7.5 }, gap = { "BlueDoor", 4.5, 7.5 }, window = { "BlueWindow", 4.4, 4.8 }, vault = { "BlueWindow", 4.4, 4.8 }, crawl = { "BlueWindow", 4.4, 4.8 }, mouth = { "BlueMouth", 9, 13.2 }, burst = { "BlueMouth", 9, 13.2 } }
+	-- Thin walls of single boards have no "Wall" parts: their houses by hand, from the ground plan of the model (width, depth, from, to)
+	local THIN = { StockBarn = { 46, 24, -1, 20 }, Barn = { 62, 36, -1, 24 }, Tipple = { 34, 18, 14, 32 } }
+	local painted = 0
+	for _, name in ORDER do
+		local g, lo, hi = b.map.Scenery[name], V3(1e9, 1e9, 1e9), V3(-1e9, -1e9, -1e9)
+		for _, p in g:GetChildren() do
+			if p.Name == "Wall" then
+				local v = at[name]:ToObjectSpace(p.CFrame)
+				for x = -1, 1, 2 do
+					for y = -1, 1, 2 do
+						for z = -1, 1, 2 do
+							local q = v * (p.Size / 2 * V3(x, y, z))
+							lo, hi = lo:Min(q), hi:Max(q)
+						end
 					end
 				end
 			end
-			g:SetAttribute("Keep", at * CF((lo + hi) / 2))
-			g:SetAttribute("KeepSize", hi - lo)
+		end
+		local thin = THIN[name]
+		if thin then
+			lo, hi = V3(-thin[1] / 2, thin[3], -thin[2] / 2), V3(thin[1] / 2, thin[4], thin[2] / 2)
+		end
+		local front
+		for _, o in openings[name] or {} do
+			if o[1] == "door" and (not front or FRONT[name] and math.abs(o[5] - FRONT[name]) < 0.1) then
+				front = o
+			end
+		end
+		if name == "SupperShed" or not front then
+			continue
+		end
+		painted += 1
+		local door = b:prop("Door" .. painted, V3(4.5, 7.5, 1), front[2] * CF(0, 3.75, 0), rgb(74, 150, 172), M.SmoothPlastic, UNSEEN)
+		door:SetAttribute("House", name)
+		door:SetAttribute("Keep", at[name] * CF((lo + hi) / 2))
+		door:SetAttribute("KeepSize", hi - lo)
+		for _, piece in { "BlueL", "BlueR", "BlueTop" } do
+			f:lay(piece, front[2] * CF(0, 0, thin and 0 or -SKIN), 1, { into = door, name = piece, soft = true, shadow = false })
+		end
+		for _, o in openings[name] do
+			local q = at[name]:PointToObjectSpace(o[2].Position)
+			local edge = math.min(math.abs(q.X - lo.X), math.abs(q.X - hi.X), math.abs(q.Z - lo.Z), math.abs(q.Z - hi.Z)) < 1.6
+			local as = BLUE[o[1]]
+			if o ~= front and as and (edge or INNER[name]) then
+				f:lay(as[1], o[2] * CF(0, 0, thin and 0 or edge and -SKIN or -0.12), V3(o[3] / as[2], o[4] / as[3], 1), { into = door, name = "Blue", soft = true, shadow = false })
+			end
+		end
+		for _, p in door:GetChildren() do
+			p.Transparency = 1
 		end
 	end
 	local n = 0
@@ -682,6 +676,6 @@ return function(centre, id)
 			p.CanCollide, p.CanQuery = false, false
 		end
 	end
-	return text .. (" Missing models: %s. Hides %d, boxes %d, items %d, flares %d, mirrors %d, trees %d, runs %d, topples %d"):format(
-		table.concat(missing, ", "), b.hides or 0, f.boxes, #b.points.Items:GetChildren(), #flares, mirrors, trees, loops, topples)
+	return text .. (" Missing models: %s. Hides %d, boxes %d, items %d, flares %d, mirrors %d, doors %d, trees %d, runs %d, topples %d"):format(
+		table.concat(missing, ", "), b.hides or 0, f.boxes, #b.points.Items:GetChildren(), #flares, mirrors, painted, trees, loops, topples)
 end

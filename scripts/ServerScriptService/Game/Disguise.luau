@@ -6,7 +6,7 @@
      Everything else in the game goes on using the same actor.
        Disguise.start(kit)        everybody gets a FaceId; the monster's body gets Face<id> = 0..1, how well it knows that face
        Disguise.wear(c, s, long)  at once. c.mask = the copy, c.maskOf = the actor
-       Disguise.drop(c, how)      "back" (it wants to), "time", "glass" (a mirror), "light" (the lamp), "flare"
+       Disguise.drop(c, how)      "back" (it wants to), "time", "blue" (somebody painted the house it was in), "flare"
        Disguise.say(c)            the last thing that player really called, once for every disguise ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
