@@ -1,4 +1,4 @@
-"""The fairground as numbers. Places, paths, generators and mirror lines, checked and drawn before anything is modelled.
+"""Sallow Fork as numbers (the names in PLACES are older than the story: plan/our-four/5-the-double.md says what stands there now). Places, paths, generators and mirror lines, checked and drawn before anything is modelled.
   blender -b -P plan.py -- OUT : OUT/fair-plan.png, and OUT/fair-lines.txt with the stands. Studs, x = east, y = north, middle = the big wheel."""
 import sys, os
 import numpy as np

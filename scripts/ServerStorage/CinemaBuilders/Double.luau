@@ -1,0 +1,622 @@
+--!nocheck
+--[[ The Skinwalker's map: Sallow Fork, a made-up coal hollow in Kentucky, one night in October 1962. Homecoming week, a small fair, the supper still on the tables, nobody there.
+     require(this)(centre [, id]) builds Workspace.Maps.Double (or .<id>, to try it out). Places, paths, cranks and mirror stands come from art/source/fair/plan.py (z here = -y there),
+     and no line of light goes through a house. What each place is for: plan/our-four/5-the-double.md.
+     Buildings it can get into (attribute Monster = true): Church, SupperShed, StockBarn, Barn, Tipple, Homestead, MinerHouse1. Only people: Store, School, Mill, MinerHouse2, MinerHouse3.
+
+     For Game/Scenarios/Double, in Props:
+       Mirror1..n       a covered mirror on a wall. Its pivot is the middle of the mirror, it looks along its -Z. Inside: "Frame", "Glass", "Sheet". Out = where you stand
+       Stand<line>_<k>_<n>  where a mirror goes: line 1 Gate, 2 Farm, 3 River; k = how many stands that line has (2 to 5); n = which one from the lamp. Hang = where the mirror's middle goes.
+                        The builder makes all of them; the scenario keeps the set for this lobby and calls Destroy on the others
+       ArcLamp          where the light starts.  RoadEnd1..3  where each line ends: whoever reaches it is out
+       Crank1..3        the generators. Needle, Grip = CFrames on them
+       Bulb..           lamps with a "Flame" part have their light inside ]]
+local K = require(script.Parent.MapKit)
+local Forge = require(script.Parent.Forge)
+local V3, CF, rgb, deg, ease = Vector3.new, CFrame.new, Color3.fromRGB, K.deg, K.ease
+local M = Enum.Material
+local ONE = V3(1, 1, 1)
+local UNSEEN = { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }
+
+-- name = { model, x, z, yaw, height of the ground it stands on, its walls { x0, x1, z0, z1 } as seen from itself, it can get in }
+local HOUSES = {
+	Church = { "Church", -102, 42, 0, 3.4, { -28, 36, -14, 14 }, true },
+	SupperShed = { "SupperShed", -118, -74, 180, 2.6, { -26, 26, -16, 16 }, true },
+	StockBarn = { "StockBarn", 178, 28, 0, 2.8, { -28, 28, -13, 13 }, true },
+	Store = { "Store", -206, 46, -90, 3.4, { -26, 26, -21, 14 }, false },
+	Barn = { "Barn", 206, -98, 180, 5, { -36, 33, -20, 27 }, true },
+	Tipple = { "Tipple", 112, -180, 180, 6.5, { -28, 28, -27, 35 }, true },
+	Homestead = { "Homestead", -36, -174, 0, 6.5, { -36, 36, -12, 12 }, true },
+	Mill = { "Mill", -212, -160, 0, 2.4, { -14, 18, -12, 11 }, false },
+	MinerHouse1 = { "MinerHouseTorn", -178, 204, 0, 4.4, { -18, 17, -16, 10 }, true },
+	MinerHouse2 = { "MinerHouse", -138, 210, 0, 4.8, { -17, 17, -17, 11 }, false },
+	MinerHouse3 = { "MinerHouse", -98, 208, 0, 4.4, { -17, 17, -17, 11 }, false },
+	School = { "School", 148, 188, 0, 4, { -18, 26, -12, 11 }, false },
+}
+local ORDER = { "Church", "SupperShed", "StockBarn", "Store", "Barn", "Tipple", "Homestead", "Mill", "MinerHouse1", "MinerHouse2", "MinerHouse3", "School" }
+-- the stands of every line, for 2, 3, 4 and 5 mirrors: plan.py, fair-lines.txt
+local LINES = {
+	{ { { 19, 111 }, { -14, 189 } }, { { 10, 75 }, { -28, 160 }, { 5, 215 } }, { { 28, 61 }, { 21, 129 }, { -21, 179 }, { 7, 231 } }, { { -12, 70 }, { 17, 104 }, { 5, 170 }, { 53, 195 }, { 50, 255 } } },
+	{ { { 106, -35 }, { 183, -133 } }, { { 103, 6 }, { 169, -54 }, { 240, -69 } }, { { 76, -45 }, { 117, -123 }, { 191, -125 }, { 239, -162 } }, { { 34, -52 }, { 101, -65 }, { 123, -111 }, { 191, -156 }, { 256, -115 } } },
+	{ { { -111, -12 }, { -198, -88 } }, { { -98, -3 }, { -138, -34 }, { -233, -31 } }, { { -41, -28 }, { -115, -19 }, { -179, -65 }, { -251, -56 } }, { { -41, 13 }, { -109, -36 }, { -156, -28 }, { -224, -55 }, { -263, -35 } } },
+}
+local ENDS = { { 0, 304 }, { 304, -150 }, { -304, -96 } }
+local CRANKS = { { -160, 92, 30 }, { 120, 152, -30 }, { 76, -146, 160 } }
+local WATER = -1.2
+local CREEK = { { -226, -360 }, { -238, -250 }, { -232, -168 }, { -250, -120 }, { -282, -60 }, { -286, 40 }, { -262, 140 }, { -258, 230 }, { -236, 360 } }
+-- the ways: from, to, half their width. The first three are the roads
+local WAYS = {
+	{ 0, 226, 0, 380, 8 }, { 222, -70, 380, -186, 8 }, { -206, -112, -380, -120, 8 },
+	{ 0, 226, 0, 160, 6 }, { 0, 160, 0, 40, 6 }, { 0, 60, -58, 44, 4.5 }, { 34, 4, 62, 44, 4.5 }, { -26, 160, 0, 160, 5 }, { 0, 160, 28, 160, 5 }, { 0, 100, -26, 104, 4 }, { 0, 100, 28, 104, 4 }, { -34, -14, -96, -52, 4.5 }, { 30, -16, 56, -56, 4.5 }, { 0, -20, -20, -80, 4 }, { -20, -80, -36, -154, 4 },
+	{ -138, 38, -176, 44, 4.5 }, { -74, 66, -78, 112, 4 }, { -78, 112, -80, 152, 4 }, { -104, 14, -112, -50, 4.5 }, { 112, 44, 146, 30, 4.5 }, { 92, 78, 82, 112, 4.5 }, { 82, -88, 110, -148, 4 }, { 84, -70, 160, -84, 4.5 }, { 208, 14, 214, -66, 4.5 },
+	{ 172, -118, 142, -160, 4.5 }, { 84, -178, 20, -196, 4.5 }, { 20, -196, -36, -196, 4 }, { -36, -154, -36, -196, 4 }, { -52, -154, -104, -98, 4.5 }, { -148, -80, -206, -112, 4.5 }, { -206, -112, -206, -174, 4 }, { -182, 14, -206, -40, 4.5 }, { -206, -40, -206, -112, 4.5 },
+	{ -182, 80, -158, 178, 4.5 }, { -196, 182, -82, 182, 5 }, { -82, 182, -26, 216, 4.5 }, { -26, 216, 0, 226, 5 }, { -80, 152, -82, 182, 4 }, { 0, 226, 60, 222, 4.5 }, { 60, 222, 148, 170, 4.5 }, { 148, 170, 190, 120, 4.5 }, { 190, 120, 208, 28, 4.5 }, { 82, 144, 112, 170, 4.5 },
+	-- a ring through the woods behind the houses
+	{ 148, 170, 206, 206, 4 }, { 206, 206, 262, 150, 4 }, { 262, 150, 264, 40, 4 }, { 264, 40, 252, -92, 4 }, { 142, -214, 60, -250, 4 }, { 60, -250, -60, -256, 4 }, { -60, -256, -170, -236, 4 }, { -170, -236, -206, -174, 4 }, { -36, -196, -60, -256, 4 }, { 142, -160, 142, -214, 4 }, { 206, -130, 142, -214, 4 },
+	{ -82, 182, -76, 240, 4 }, { -76, 240, 0, 262, 4 }, { 60, 222, 70, 268, 4 }, { 70, 268, 206, 206, 4 }, { -196, 182, -226, 120, 4 }, { -226, 120, -232, 20, 4 }, { -232, 20, -206, -40, 4 },
+}
+
+local function along(list, x, z) -- how far from a line with bends
+	local best = 1e9
+	for i = 1, #list - 1 do
+		local a, c = list[i], list[i + 1]
+		best = math.min(best, (K.toLine(x, z, a[1], a[2], c[1], c[2])))
+	end
+	return best
+end
+local function way(x, z, first, last) -- how far from the edge of the nearest way: below 0 you stand on it
+	local best = 1e9
+	for i = first or 1, last or #WAYS do
+		local w = WAYS[i]
+		best = math.min(best, (K.toLine(x, z, w[1], w[2], w[3], w[4])) - w[5])
+	end
+	return best
+end
+local function creek(x, z)
+	return along(CREEK, x, z)
+end
+local function fromHouse(h, x, z)
+	local a = math.rad(h[4])
+	local c, s, dx, dz = math.cos(a), math.sin(a), x - h[2], z - h[3]
+	local lx, lz, e = c * dx - s * dz, s * dx + c * dz, h[6]
+	return K.toBox(lx, lz, (e[1] + e[2]) / 2, (e[3] + e[4]) / 2, (e[2] - e[1]) / 2, (e[4] - e[3]) / 2)
+end
+local function anyHouse(x, z)
+	local best = 1e9
+	for _, name in ORDER do
+		best = math.min(best, (fromHouse(HOUSES[name], x, z)))
+	end
+	return best
+end
+local function beam(x, z) -- how far from the nearest line of light, any of them
+	local best = 1e9
+	for i, sets in LINES do
+		for _, set in sets do
+			local px, pz = 0, 0
+			for _, p in set do
+				best = math.min(best, (K.toLine(x, z, px, pz, p[1], p[2])))
+				px, pz = p[1], p[2]
+			end
+			best = math.min(best, (K.toLine(x, z, px, pz, ENDS[i][1], ENDS[i][2])))
+		end
+	end
+	return best
+end
+local PADS = { -- level ground: x, z, half sizes, height
+	{ 0, 0, 34, 32, 2.4 }, { 88, 52, 24, 24, 2.4 }, { -50, 130, 28, 20, 2.4 }, { 54, 130, 28, 20, 2.4 }, { 62, -78, 23, 11, 2.8 }, { 0, 246, 28, 8, 2.4 }, { -140, 78, 15, 12, 3.6 }, { -36, -122, 26, 14, 4 },
+	{ -160, 92, 6, 5, 3 }, { 120, 152, 6, 5, 3 }, { 76, -146, 6, 5, 5 },
+}
+local function height(x, z)
+	local y = 2.6 + 4 * ease(-110, -230, z) + 2 * ease(150, 230, math.abs(x)) + math.noise(x / 46, z / 46, 4) * 2.6 + math.noise(x / 15, z / 15, 8) * 0.8
+	for _, p in PADS do
+		local far = K.toBox(x, z, p[1], p[2], p[3], p[4])
+		if far < 12 then
+			y += (p[5] - y) * ease(12, 1, far)
+		end
+	end
+	for _, name in ORDER do
+		local h = HOUSES[name]
+		local far = fromHouse(h, x, z)
+		if far < 13 then
+			y += (h[5] - 0.2 - y) * ease(13, 2, far)
+		end
+	end
+	local w = way(x, z)
+	if w < 5 and anyHouse(x, z) > 3 then
+		y += -0.3 * ease(2, -1, w)
+	end
+	local r = way(x, z, 1, 3)
+	-- the hollow: steep on every side, only the three roads and the creek go out
+	local edge = math.max(math.abs(x), math.abs(z)) + math.noise(x / 26, z / 26, 1) * 10
+	y += 40 * ease(284, 352, edge) * ease(4, 34, r) * ease(8, 34, creek(x, z))
+	local c = creek(x, z) + math.noise(x / 12, z / 12, 3) * 1.6
+	if c < 17 then
+		local ford = way(x, z, 3, 3)
+		local bed = ford < 5 and WATER - 1 or WATER - 2.6
+		y += (bed - y) * ease(17, 6, c)
+	end
+	return math.clamp(y, -13, 56)
+end
+local GROUND = { -- name, surface, tint, terrain slot (52 to 60 are this map's)
+	{ "Grass", "Litter", rgb(92, 92, 72), 52 }, { "Leaves", "Litter", rgb(116, 92, 70), 53 }, { "Forest", "Duff", rgb(92, 84, 76), 54 }, { "Mud", "Mud", rgb(98, 96, 92), 55 }, { "Dirt", "Dirt", rgb(104, 98, 90), 56 }, { "Gravel", "Gravel", rgb(92, 92, 94), 57 },
+	{ "Creek", "Creek", rgb(96, 100, 102), 58 }, { "Coal", "Earth", rgb(48, 48, 52), 59 }, { "Rock", "Rock", rgb(98, 98, 98), 60 },
+}
+
+return function(centre, id)
+	local b = K.new(id or "Double", centre or V3(), 1962)
+	b.Half, b.Edge, b.Rows, b.Skin, b.Slots = 360, 310, 19, 5, true
+	Forge.surfaces()
+	local G = Forge.ground(GROUND)
+	b:terrain(height, function(x, z, y)
+		local ragged = math.noise(x / 9, z / 9, 3) * 2.6
+		local c = creek(x, z)
+		if c < 8 and y < 20 then
+			return G.Creek
+		elseif c < 11.5 + ragged and y < 20 then
+			return math.noise(x / 7, z / 7, 2) > 0 and G.Gravel or G.Mud
+		end
+		if way(x, z, 1, 3) + ragged * 0.4 < 0.4 then
+			return math.noise(x / 14, z / 14, 9) > 0.1 and G.Gravel or G.Mud
+		elseif K.toBox(x, z, 112, -182, 26, 26) + ragged < 6 then
+			return G.Coal
+		elseif way(x, z) + ragged * 0.6 < 0.2 then
+			return G.Dirt
+		elseif math.sqrt(x * x + z * z) + ragged * 2 < 32 or K.toBox(x, z, 88, 52, 20, 20) + ragged < 4 or K.toBox(x, z, 0, 130, 78, 22) + ragged < 2 then
+			return math.noise(x / 10, z / 10, 6) > 0 and G.Mud or G.Dirt
+		elseif anyHouse(x, z) + ragged < 4 then
+			return G.Dirt
+		end
+		local steep = math.max(math.abs(height(x + 3, z) - height(x - 3, z)), math.abs(height(x, z + 3) - height(x, z - 3))) / 6
+		if steep > 0.95 then
+			return G.Rock
+		end
+		local out = math.max(math.abs(x), math.abs(z)) > 235 or z < -205
+		local n = math.noise(x / 21, z / 21, 5)
+		if out then
+			return n > 0.05 and G.Leaves or G.Forest
+		end
+		return n > 0.16 and G.Leaves or G.Grass
+	end, function()
+		return G.Rock
+	end, function(x, z)
+		return creek(x, z) < 17 and WATER or nil
+	end)
+
+	local notes = {}
+	for _, name in { "PineHousesNotes", "PineWoodNotes", "PineGearNotes", "PineHouses", "PineWood", "PineGear", "HollowHousesNotes", "FairRidesNotes", "BareTreesNotes", "HollowThingsNotes" } do
+		local s = script.Parent:FindFirstChild(name)
+		if s then
+			table.insert(notes, require(s))
+		end
+	end
+	local f = Forge.on(b, { "HollowHouses", "FairRides", "BareTrees", "HollowThings", "PineHouses", "PineWood", "PineGear" }, notes)
+	local at, hides = {}, {}
+
+	---------------------------------------------------------------- helpers
+	local function flat(cf)
+		return cf.X - b.centre.X, cf.Z - b.centre.Z
+	end
+	local function ground(cf)
+		return CF(cf.X, b.centre.Y + b:y(flat(cf)), cf.Z) * cf.Rotation
+	end
+	local function lies(x, z, turn, lift, e) -- flat on the ground, on whatever slope there is
+		e = e or 2.5
+		local up = V3((b:y(x - e, z) - b:y(x + e, z)) / (2 * e), 1, (b:y(x, z - e) - b:y(x, z + e)) / (2 * e)).Unit
+		return CFrame.lookAlong(b.centre + V3(x, b:y(x, z) + lift, z), V3(0, 0, 1):Cross(up).Unit, up) * deg(0, turn)
+	end
+	local function long(x, z, turn, half, lift) -- something long that lies on the slope with both its ends
+		local cf = b:cf(x, 0, z, turn)
+		local u, v = ground(cf * CF(half, 0, 0)).Position, ground(cf * CF(-half, 0, 0)).Position
+		local mid = math.max((u.Y + v.Y) / 2, b.centre.Y + b:y(x, z) - 0.6)
+		return CFrame.lookAt(V3(cf.X, mid, cf.Z), V3(cf.X, mid, cf.Z) + (u - v)) * deg(0, 90) * CF(0, lift or 0, 0)
+	end
+	local function stand(name, x, z, yaw, lift, r, o)
+		local cf = b:at(x, z, yaw, lift or -0.1)
+		b:clear(x, z, r or 4)
+		return cf, f:raise(name, cf, o)
+	end
+	local function ghost(name, size, cf)
+		return b:prop(name, size, cf, rgb(255, 190, 128), M.SmoothPlastic, UNSEEN)
+	end
+	local function lantern(cf, range, bright)
+		f:lay("Lantern", cf)
+		return f:flame(cf * CF(0, 0.85, 0), 0.9, range or 20, bright or 1.2)
+	end
+	local function post(x, z, right, left) -- a signpost, { text, x, z } on either side, read from the way
+		local best, px, pz = 1e9, x, z - 1
+		for _, w in WAYS do
+			local d, t = K.toLine(x, z, w[1], w[2], w[3], w[4])
+			if d < best then
+				best, px, pz = d, w[1] + (w[3] - w[1]) * t, w[2] + (w[4] - w[2]) * t
+			end
+		end
+		local function look(one, two)
+			local a = (V3(one[2] - x, 0, one[3] - z).Unit - V3(two[2] - x, 0, two[3] - z).Unit).Unit
+			return V3(a.Z, 0, -a.X)
+		end
+		local face = look(right, left)
+		if face:Dot(V3(px - x, 0, pz - z)) < 0 then
+			right, left = left, right
+			face = look(right, left)
+		end
+		b:clear(x, z, 4)
+		f:raise("SignPost", CFrame.lookAlong(b.centre + V3(x, b:y(x, z), z), face), { text = { right[1], left[1] } })
+	end
+
+	---------------------------------------------------------------- the houses, and the mirrors in them
+	local mirrors, doors = 0, {}
+	local function mirror(cf, house) -- cf = its middle, it looks along -Z. The wall is behind it
+		mirrors += 1
+		local p = b:prop("Mirror" .. mirrors, V3(2.9, 5.4, 0.5), cf, rgb(46, 35, 28), M.Wood, UNSEEN)
+		p:SetAttribute("House", house)
+		p:SetAttribute("Out", ground(cf * CF(0, 0, -3.2)))
+		f:lay("TallMirror", cf, 1, { into = p, name = "Frame", soft = true })
+		b:bit(V3(2.26, 4.6, 0.04), cf * CF(0, 0, -0.06), rgb(166, 178, 184), M.Glass, { Name = "Glass", Reflectance = 0.5, CastShadow = false }).Parent = p
+		f:lay("Sheeted", cf, 1, { into = p, name = "Sheet", soft = true })
+	end
+	local mouths = K.put("Folder", { Name = "Mouths" }, b.points)
+	for _, name in ORDER do
+		local h = HOUSES[name]
+		local cf = b:cf(h[2], h[5], h[3], h[4])
+		at[name] = cf
+		local marks
+		b:group(name, function(m)
+			m:SetAttribute("Monster", h[7])
+			m:SetAttribute("At", cf)
+			marks = f:raise(h[1], cf, name == "MinerHouse1" and { lit = false } or {})
+			for _, s in marks.supper or {} do -- the meal is still on the table: one set every six feet
+				local n = math.max(1, math.floor(s[2].X / 6))
+				for i = 1, n do
+					f:lay("Supper", s[1] * CF((i - (n + 1) / 2) * 6, 0, 0) * deg(0, i % 2 * 180), 1, { soft = true })
+				end
+			end
+		end)
+		for _, s in marks.mirror or {} do
+			mirror(s[1], name)
+		end
+		for _, n in f.notes[h[1]] or {} do
+			local kind = n[1]:match("^open:(%a+)$")
+			if kind then
+				local spot = cf * CF(n[2], n[3], n[4]) * (type(n[8]) == "number" and CFrame.fromMatrix(Vector3.zero, V3(n[8], n[9], n[10]), V3(n[11], n[12], n[13])) or CF())
+				local x, z = flat(spot)
+				table.insert(doors, { x, z, kind == "window" and 3.6 or n[5] / 2 + 3.5 })
+				if h[7] and (kind == "mouth" or kind == "burst" or kind == "gap") and n[5] >= 7 and n[3] < 2 then
+					local p = K.put("Part", { Name = tostring(#mouths:GetChildren() + 1), Size = ONE, CFrame = spot, Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }, mouths)
+					p:SetAttribute("House", name)
+					p:SetAttribute("Wide", n[5])
+					p:SetAttribute("High", n[6])
+				end
+			end
+		end
+		task.wait()
+	end
+
+	---------------------------------------------------------------- the fair
+	local WARM = { rgb(255, 190, 110), rgb(255, 176, 96), rgb(214, 90, 60), rgb(255, 200, 130) }
+	b:group("Fair", function()
+		at.Wheel = stand("BigWheel", 0, 0, 90, -0.1, 36)
+		stand("MerryGoRound", 88, 52, 20, -0.1, 24)
+		stand("SwingBoats", 62, -78, 0, -0.1, 24)
+		at.Gate = stand("TicketGate", 0, 244, 0, -0.1, 26)
+		for side = -1, 1, 2 do -- two blocks of stalls, back to back, with a gap to slip through
+			for i = -1, 1 do
+				stand("Stall", 52 * side + i * 17.6, 138.4, 180, -0.1, 9)
+			end
+			for i = -1, 1, 2 do
+				stand("Stall", 52 * side + i * 10.6, 122, 0, -0.1, 9)
+			end
+			stand("Crate", 52 * side - 1, 130.6, 24, -0.1, 3)
+			stand("Sacks", 52 * side + 26, 129, 80, -0.1, 3)
+		end
+		-- strings of bulbs over the lane, from pole to pole
+		local poles = {}
+		for i, p in { { -22, 154 }, { 22, 154 }, { -22, 104 }, { 22, 104 }, { -24, 56 }, { 24, 56 }, { -24, 206 }, { 24, 206 } } do
+			local x, z = p[1], p[2]
+			local foot = b:at(x, z, 0, -0.5)
+			f.hidden(b, "Solid", V3(0.8, 15, 0.8), foot * CF(0, 7.5, 0), M.Wood)
+			b:pole(foot * CF(0, 7.6, 0), 0.34, 15.4, rgb(74, 62, 52), M.Wood)
+			poles[i] = (foot * CF(0, 14.8, 0)).Position
+			b:clear(x, z, 3)
+		end
+		for _, w in { { 1, 2 }, { 3, 4 }, { 5, 6 }, { 1, 4 }, { 3, 6 }, { 7, 8 }, { 7, 2 } } do
+			b:bulbs(poles[w[1]], poles[w[2]], 1.4, WARM, 3.4, 6, 24)
+		end
+		for _, p in { { "CardTable", -34, 48, 20, 4 }, { "Crate", 40, 30, 40, 3 }, { "Crate", 43, 26, 70, 3 }, { "Drum", -40, 20, 0, 3 }, { "WheelBarrow", 36, 90, 140, 4 }, { "Sacks", -60, 100, 40, 4 }, { "WoodPile", 100, 92, 6, 7 }, { "Fence", 38, -30, 40, 7 }, { "Fence", -44, -44, -30, 7 } } do
+			stand(p[1], p[2], p[3], p[4], -0.1, p[5])
+		end
+	end)
+
+	---------------------------------------------------------------- what the mission needs
+	local arc = f.notes.BigWheel and f.notes.BigWheel
+	for _, n in arc or {} do
+		if n[1] == "arc" then
+			ghost("ArcLamp", V3(n[5], n[6], n[7]), at.Wheel * CF(n[2], n[3], n[4]))
+		end
+	end
+	local missionStands = K.put("Folder", { Name = "Stands" }, b.props)
+	for i, sets in LINES do
+		for _, set in sets do
+			for n, p in set do
+				local before = set[n - 1] or { 0, 0 }
+				local after = set[n + 1] or ENDS[i]
+				local here, from, to = V3(p[1], 0, p[2]), V3(before[1], 0, before[2]), V3(after[1], 0, after[2])
+				local look = (from - here).Unit + (to - here).Unit -- a mirror looks between where the light comes from and where it goes
+				local cf = CFrame.lookAlong(b.centre + V3(p[1], b:y(p[1], p[2]) - 0.1, p[2]), look)
+				local q = b:prop(("Stand%d_%d_%d"):format(i, #set, n), V3(4, 8, 4), cf * CF(0, 4, 0), rgb(46, 35, 28), M.Wood, UNSEEN)
+				q.PivotOffset = CF(0, -4, 0)
+				q.Parent = missionStands
+				q:SetAttribute("Line", i)
+				q:SetAttribute("Set", #set)
+				q:SetAttribute("Place", n)
+				q:SetAttribute("Hang", cf * CF(0, 5.2, 0))
+				q:SetAttribute("Aim", CFrame.lookAlong(cf.Position, look))
+				if #set == (b.Show or 3) then -- to look at: the set for a lobby of six. The scenario lays the others itself, from ForgeKit
+					f:lay("MirrorStand", cf, 1, { into = q })
+				end
+				b:clear(p[1], p[2], 6)
+			end
+		end
+		ghost("RoadEnd" .. i, V3(26, 16, 26), b:at(ENDS[i][1], ENDS[i][2], 0, 6))
+	end
+	for i, p in CRANKS do
+		local cf = b:at(p[1], p[2], p[3], -0.1)
+		b:clear(p[1], p[2], 8)
+		local q = b:prop("Crank" .. i, V3(6, 5, 3), cf * CF(0, 2.5, 0), rgb(46, 35, 28), M.Metal, UNSEEN)
+		q.PivotOffset = CF(0, -2.5, 0)
+		local marks
+		b:group("Generator" .. i, function()
+			marks = f:raise("Crank", cf)
+		end)
+		q:SetAttribute("Needle", marks.needle and marks.needle[1][1])
+		q:SetAttribute("Grip", marks.grip and marks.grip[1][1])
+	end
+
+	---------------------------------------------------------------- round the houses
+	b:group("Yards", function()
+		-- the graveyard behind the church
+		for i = 0, 12 do
+			local x, z = -151 + (i % 5) * 6.4 + (i // 5) * 1.3, 72 + (i // 5) * 8
+			if anyHouse(x, z) > 2 then
+				f:raise("Headstone" .. (i == 7 and 3 or i % 2 + 1), b:at(x, z, 180 + (i * 37) % 17 - 8, -0.15))
+			end
+		end
+		b:clear(-138, 80, 20)
+		stand("Grave", -118, 90, 190, -0.1, 4) -- the newest one. Somebody has dug it open again, from inside
+		lantern(b:at(-114, 86), 18, 1)
+		for _, p in { { -158, 76, 90 }, { -144, 98, 0 }, { -131, 99, 4 } } do
+			f:raise("Fence", long(p[1], p[2], p[3], 6))
+		end
+		-- the corn patch in front of the first homestead, and what stands in it
+		at.Scarecrow = stand("Scarecrow", -44, -122, 174, -0.1, 5)
+		for row = 0, 3 do
+			for i = 0, 6 do
+				local x, z = -66 + i * 8.6 + row % 2 * 3, -134 + row * 7
+				if way(x, z) > 2.5 and (x + 44) ^ 2 + (z + 122) ^ 2 > 24 then
+					f:lay("CornRow", b:at(x, z, (i * 53 + row * 31) % 24 - 12, -0.2), 0.9 + (i * 7 + row) % 4 * 0.07, { soft = true })
+					b:clear(x, z, 3.4)
+				end
+			end
+		end
+		-- over the creek: the swinging bridge, beside the ford
+		at.Bridge = b:cf(-272, 1.2, -76, 24)
+		f:raise("FootBridge", at.Bridge)
+		b:clear(-272, -76, 28)
+		-- drums, wood, fences: something to jump over or run round everywhere
+		for _, p in {
+			{ "WoodPile", -72, 22, 90, 6 }, { "Fence", -84, 78, 20, 7 }, { "WoodPile", -148, -50, 6, 6 }, { "Fence", -88, -98, 0, 7 }, { "Fence", -75, -98, 0, 7 }, { "WheelBarrow", -146, -100, 60, 4 }, { "Drum", 146, 48, 0, 3 }, { "Fence", 176, 52, 0, 7 }, { "Fence", 189, 52, 0, 7 }, { "Sacks", 210, 40, 30, 4 },
+			{ "Crate", -178, 68, 20, 3 }, { "Drum", -178, 26, 0, 3 }, { "Drum", -181, 23, 40, 3 }, { "WoodPile", -222, 84, 0, 7 }, { "RustDrum", 84, -200, 0, 3 }, { "RustDrumBent", 146, -196, 60, 3 }, { "WheelBarrow", 86, -166, 200, 4 }, { "WoodPile", -84, -170, 90, 6 }, { "ChopBlock", 6, -160, 20, 4 },
+			{ "Fence", -10, -146, 90, 7 }, { "Sacks", -190, -140, 60, 4 }, { "WoodPile", -158, 180, 90, 6 }, { "Fence", -118, 180, 90, 7 }, { "WheelBarrow", -72, 200, 120, 4 }, { "WoodPile", 118, 206, 0, 7 }, { "Fence", 176, 170, 0, 7 }, { "Fence", 189, 168, 14, 7 }, { "Crate", 166, -68, 20, 3 }, { "WoodPile", 244, -108, 88, 6 },
+		} do
+			if p[1] == "Fence" then
+				f:raise("Fence", long(p[2], p[3], p[4], 6))
+				b:clear(p[2], p[3], 7)
+			else
+				stand(p[1], p[2], p[3], p[4], -0.1, p[5])
+			end
+		end
+		for _, p in { { -82, 60, 0 }, { -152, 30, 90 }, { 132, 34, 0 }, { -176, 170, 0 }, { 124, 176, 0 }, { 196, -60, 90 }, { -186, -118, 0 }, { 40, -178, 0 } } do
+			stand("LampPost", p[1], p[2], p[3], -0.1, 3)
+		end
+	end)
+	b:group("Signs", function()
+		local FAIR, CHURCH, STORE, TIPPLE, SCHOOL, MILL, ROAD = { "FAIR", 0, 60 }, { "CHURCH", -98, 42 }, { "STORE", -204, 48 }, { "TIPPLE", 112, -178 }, { "SCHOOL", 148, 188 }, { "MILL", -212, -160 }, { "ROAD OUT", 0, 380 }
+		post(12, 216, ROAD, FAIR)
+		post(-156, 36, STORE, CHURCH)
+		post(74, 228, SCHOOL, ROAD)
+		post(134, -138, TIPPLE, { "ROAD OUT", 380, -186 })
+		post(-196, -102, MILL, { "ROAD OUT", -380, -120 })
+		post(6, -186, TIPPLE, { "OLD HOMESTEAD", -36, -174 })
+		post(200, 112, SCHOOL, { "STOCK BARN", 178, 28 })
+	end)
+
+	---------------------------------------------------------------- what grows here
+	for _, m in f.marks do
+		if m[1] == "hide" then
+			table.insert(hides, m[2]:GetAttribute("Out").Position - b.centre)
+		end
+	end
+	local function near(x, z, r)
+		for _, h in hides do
+			if (x - h.X) ^ 2 + (z - h.Z) ^ 2 < r * r then
+				return true
+			end
+		end
+		for _, d in doors do
+			if (x - d[1]) ^ 2 + (z - d[2]) ^ 2 < (d[3] + r * 0.4) ^ 2 then
+				return true
+			end
+		end
+		return false
+	end
+	local function wood(x, z) -- 0 in the village, 1 under the trees
+		return math.max(ease(206, 262, math.max(math.abs(x), math.abs(z))), ease(0.1, 0.4, math.noise(x / 44, z / 44, 31)) * 0.7)
+	end
+	local trees, loops = 0, 0
+	b:group("Runs", function() -- rocks and fallen trunks, never in a line of light
+		b:scatter(26, 15, function(x, z)
+			return math.max(math.abs(x), math.abs(z)) < 280 and anyHouse(x, z) > 16 and way(x, z) > 7 and way(x, z) < 34 and creek(x, z) > 26 and beam(x, z) > 14 and not near(x, z, 16)
+		end, function(x, z)
+			loops += 1
+			local a = b:r(0, 360)
+			local function set(name, dx, dz, turn, lift, o)
+				local u, v = flat(b:cf(x, 0, z, a) * CF(dx, 0, dz))
+				f:raise(name, name:find("Log") and long(u, v, a + turn, 10, lift) or b:at(u, v, a + turn, lift), o)
+			end
+			if loops % 3 == 0 then
+				set("SawLog", 0, 0, 0, -0.2, { s = 0.7 })
+				set("Boulder3", 14, 1, 40, -0.7)
+			elseif loops % 3 == 1 then
+				set("Boulder3", -6, -3, 20, -0.7)
+				set("Boulder1", 6.6, 3, 60, -0.7, { s = 1.2 })
+			else
+				set("Boulder1", -7, 0, 0, -0.7, { s = 1.2 })
+				set("HollowLog", 8, 5, 74, -0.6, { s = 0.7 })
+			end
+		end)
+	end)
+	b:group("Forest", function()
+		local function tree(name, x, z, s, o)
+			trees += 1
+			f:lay(name, b:at(x, z, b:r(0, 360), -0.5), s, o)
+			if trees % 40 == 0 then
+				task.wait()
+			end
+		end
+		b:scatter(230, 6.5, function(x, z)
+			return way(x, z) > 5 and creek(x, z) > 12 and anyHouse(x, z) > 9 and beam(x, z) > 7 and not near(x, z, 8) and math.max(math.abs(x), math.abs(z)) < 306 and b.rng:NextNumber() < 0.05 + wood(x, z)
+		end, function(x, z)
+			local k = b:r(0, 1)
+			local name = creek(x, z) < 34 and k < 0.6 and "Sycamore" or k < 0.24 and "Oak1" or k < 0.44 and "Oak2" or k < 0.62 and "Poplar1" or k < 0.78 and "Poplar2" or k < 0.9 and "Young1" or "Young2"
+			tree(name, x, z, b:r(0.82, 1.2))
+		end)
+		for i = 1, 210 do -- the woods on the slopes, outside the invisible wall
+			local a = math.pi * 2 * i / 210
+			local k = (314 + (i % 4) * 10 + b:r(0, 5)) / math.max(math.abs(math.cos(a)), math.abs(math.sin(a)))
+			local x, z = math.clamp(math.cos(a) * k, -352, 352), math.clamp(math.sin(a) * k, -352, 352)
+			if way(x, z, 1, 3) > 7 and creek(x, z) > 9 then
+				tree("FarTree" .. (i % 3 + 1), x, z, b:r(0.9, 1.3), { soft = true, shadow = false })
+			end
+		end
+	end)
+	b:group("Undergrowth", function()
+		local grown = 0
+		local function patch(many, gap, where, list)
+			b:scatter(many, gap, function(x, z)
+				return creek(x, z) > 10 and anyHouse(x, z) > 1.5 and not near(x, z, 3) and math.max(math.abs(x), math.abs(z)) < 316 and where(x, z)
+			end, function(x, z)
+				grown += 1
+				local p = b:pick(list)
+				f:lay(p[1], lies(x, z, b:r(0, 360), p[4] or -0.1), b:r(p[2], p[3]), { shadow = false })
+				if grown % 100 == 0 then
+					task.wait()
+				end
+			end)
+		end
+		patch(60, 4, function(x, z)
+			return way(x, z) > 4 and wood(x, z) > 0.4 and beam(x, z) > 5
+		end, { { "Laurel", 0.8, 1.2 } })
+		patch(300, 1.1, function(x, z)
+			return way(x, z) > 0.6
+		end, { { "DryGrass", 0.8, 1.5 }, { "DryGrass", 0.8, 1.5 }, { "Leaves", 0.8, 1.3, 0 } })
+		patch(170, 1.2, function(x, z)
+			return wood(x, z) > 0.3
+		end, { { "Leaves", 0.9, 1.5, 0 }, { "Leaves", 0.9, 1.5, 0 }, { "Sticks", 0.8, 1.2 } })
+	end)
+	b:group("Creek", function()
+		for i = 1, #CREEK - 1 do
+			local a, c = CREEK[i], CREEK[i + 1]
+			local far = V3(c[1] - a[1], 0, c[2] - a[2])
+			local n = math.round(far.Magnitude / 12)
+			for j = 0, n - 1 do
+				local u = V3(a[1], 0, a[2]) + far * ((j + b:r(0.1, 0.9)) / n) + far.Unit:Cross(V3(0, 1, 0)) * (b.rng:NextNumber() < 0.5 and -1 or 1) * b:r(6, 11)
+				if math.max(math.abs(u.X), math.abs(u.Z)) < 350 and way(u.X, u.Z) > 2 and b:free(u.X, u.Z, 2) then
+					f:lay(b:pick({ "Boulder1", "Boulder2", "Boulder2", "Stones", "Stones" }), lies(u.X, u.Z, b:r(0, 360), -0.5), b:r(0.6, 1.1))
+				end
+			end
+		end
+	end)
+
+	---------------------------------------------------------------- dead trees to push over, beside the ways
+	local topples, spots = 0, {}
+	b:group("Topples", function()
+		for i = 4, #WAYS do
+			local w = WAYS[i]
+			for _, t in topples < 13 and { 0.5, 0.3, 0.7 } or {} do
+				local x, z = w[1] + (w[3] - w[1]) * t, w[2] + (w[4] - w[2]) * t
+				local d, done = V3(w[3] - w[1], 0, w[4] - w[2]).Unit, false
+				for side = -1, 1, 2 do
+					local px, pz = x - d.Z * side * (w[5] + 5), z + d.X * side * (w[5] + 5)
+					local ok = not done and b:free(px, pz, 5) and anyHouse(px, pz) > 14 and creek(px, pz) > 17 and beam(px, pz) > 6 and beam(x, z) > 4 and not near(px, pz, 8)
+					for _, s in spots do
+						ok = ok and (s[1] - px) ^ 2 + (s[2] - pz) ^ 2 > 60 ^ 2
+					end
+					if ok then
+						done = true
+						topples += 1
+						table.insert(spots, { px, pz })
+						local foot = b:at(px, pz)
+						foot = CFrame.lookAt(foot.Position, V3(b.centre.X + x, foot.Y, b.centre.Z + z))
+						f:raise("ToppleFoot", foot * CF(0, -0.2, 0))
+						local hinge = foot * CF(0, 2.4, -1.2)
+						local p = b:prop("Topple" .. topples, V3(2.6, 16.6, 2.6), hinge * CF(0, 8.5, 1.2), rgb(46, 35, 28), M.Wood, { Transparency = 1, CanCollide = true, CanTouch = false, CastShadow = false })
+						p.PivotOffset = CF(0, -8.5, -1.2)
+						f:lay("Topple", hinge, 1, { into = p })
+						local far = ground(foot * CF(0, 0, -16)).Y + 1.5 - (hinge.Y - 1.2)
+						p:SetAttribute("Fall", hinge * deg(-90 + math.deg(math.atan2(far, 15.5))))
+						b:clear(px, pz, 6)
+					end
+				end
+				if done then
+					break
+				end
+			end
+		end
+	end)
+
+	---------------------------------------------------------------- where people, things and cameras go
+	for i = 1, 10 do
+		local a = i / 10 * math.pi * 2
+		b:point(b.points.SurvivorSpawns, tostring(i), math.cos(a) * 8, 196 + math.sin(a) * 8)
+	end
+	b:point(b.points, "CryptidSpawn", -60, -246)
+	b:spread("Items", {
+		{ -36, 40 }, { 44, 26 }, { 98, 88 }, { 46, -96 }, { -26, 112 }, { 26, 112 }, { -84, 130 }, { 86, 132 }, { -130, 24 }, { -150, 96 }, { -186, 76 }, { -222, 6 }, { -150, -98 }, { -92, -104 }, { -10, -140 }, { -78, -190 }, { 76, -204 }, { 150, -190 }, { 170, -62 },
+		{ 240, -130 }, { 214, 40 }, { 160, 60 }, { 180, 196 }, { 116, 190 }, { 60, 250 }, { -60, 220 }, { -200, 194 }, { -190, -186 }, { -232, -120 }, { 262, 90 }, { 256, -20 }, { 0, -236 }, { -130, -240 }, { 210, 200 }, { 110, 240 },
+	})
+	for _, p in f.items do
+		K.put("Part", { Name = tostring(#b.points.Items:GetChildren() + 1), Size = ONE, CFrame = CF(p), Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }, b.points.Items)
+	end
+	local flares = {}
+	for _, w in WAYS do
+		local x, z = (w[1] + w[3]) / 2, (w[2] + w[4]) / 2
+		local ok = math.max(math.abs(x), math.abs(z)) < 290 and creek(x, z) > 14 and anyHouse(x, z) > 2
+		for _, q in flares do
+			ok = ok and (q[1] - x) ^ 2 + (q[2] - z) ^ 2 > 44 ^ 2
+		end
+		if ok then
+			table.insert(flares, { x, z })
+		end
+	end
+	b:spread("Flares", flares)
+	b:cameras({ { 0, 8, 226, 0, 30, 0 }, { -40, 7, 84, -100, 14, 42 }, { 60, 9, -30, 0, 34, 0 }, { -20, 6, -100, -44, 6, -124 }, { 150, 8, -130, 112, 24, -180 }, { -150, 6, 160, -138, 8, 210 } })
+	b:group("Mist", function() -- it fills the hollow, thickest at the creek and in the corn
+		for _, p in { { -250, -120 }, { -284, -20 }, { -270, 100 }, { -36, -122 }, { 0, 40 }, { -140, 70 }, { 130, 100 }, { 0, 200 }, { 180, -30 }, { 40, -230 }, { -150, 150 }, { -90, -20 }, { 220, 180 }, { 100, -110 } } do
+			local q = b:bit(V3(70, 1, 50), b:at(p[1], p[2], 0, 3), rgb(255, 255, 255), M.SmoothPlastic, { Name = "Bank", Transparency = 1, CastShadow = false })
+			K.put("ParticleEmitter", {
+				Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(rgb(150, 160, 172)), LightInfluence = 1, Rate = 0.8, Lifetime = NumberRange.new(16, 24), Speed = NumberRange.new(0.2, 0.7),
+				Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 14), NumberSequenceKeypoint.new(0.5, 24), NumberSequenceKeypoint.new(1, 30) }), Squash = NumberSequence.new(-0.9), Rotation = NumberRange.new(-8, 8), RotSpeed = NumberRange.new(-2, 2),
+				Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.86), NumberSequenceKeypoint.new(0.7, 0.88), NumberSequenceKeypoint.new(1, 1) }),
+				Shape = Enum.ParticleEmitterShape.Box, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume,
+			}, q)
+		end
+	end)
+	b.rooms = {}
+	local missing = {}
+	for name, n in f.missing do
+		table.insert(missing, name .. " x" .. n)
+	end
+	f:seat()
+	f:diary()
+	return b:finish() .. (" Missing models: %s. Hides %d, boxes %d, items %d, flares %d, mirrors %d, trees %d, runs %d, topples %d"):format(
+		table.concat(missing, ", "), b.hides or 0, f.boxes, #b.points.Items:GetChildren(), #flares, mirrors, trees, loops, topples)
+end

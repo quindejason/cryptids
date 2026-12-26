@@ -1,4 +1,4 @@
-# rides.py : what stands on the fairground, October 1936: the rides, the gate, the stalls, and the things the mission needs.
+# rides.py : what stands on the fairground, October 1962: the rides, the gate, the stalls, and the things the mission needs.
 #   blender -b -P fair/rides.py -- OUT look [names]   pictures        blender -b -P fair/rides.py -- OUT   FairRides.glb, pieces and notes
 # x = right, y = back, z = up, front = -y. z = 0 is the ground.
 import sys, os, math
