@@ -122,6 +122,7 @@ def cover(sh, n, P, N, soft=None, sharp=4.0):
     nx, ny, nz = N.T
     out = []
     for view, w in (("front", np.clip(-ny, 0, 1)), ("back", np.clip(ny, 0, 1))):
+        view = view if view in sh.sp.MID else "front"                                # wings hide his back: it gets the front's skin
         c, t = sh.look(n, view, x, z, soft)
         c2, t2 = sh.look(n, view, -x, z, soft)
         k = (t2 * (1 - t))[:, None]

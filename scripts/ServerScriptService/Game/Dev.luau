@@ -486,6 +486,11 @@ function Dev.step()
 		local log = Combat.chases
 		local ended = log.hit + log.away
 		remote:SetAttribute("Chases", ended == 0 and "No chases yet this round" or string.format("Chases this round: %d, %d s on average. %d got away, %d were caught", ended, math.round(log.seconds / ended), log.away, log.hit))
+		local all = {} -- DevTools/RoundBench hunts()
+		for i, one in ipairs(log) do
+			all[i] = one[1] .. " " .. one[2]
+		end
+		remote:SetAttribute("ChaseLog", table.concat(all, ", "))
 		remote:SetAttribute("Server", string.format("server %.1f ms, %d MB", Stats.HeartbeatTime * 1000, Stats:GetTotalMemoryUsageMb()))
 	end
 end

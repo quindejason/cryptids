@@ -93,6 +93,29 @@ Specs.Yeti = { -- a bear that has stood up: his head is far in front of his shou
 	eyes = { V3(0.268, 3.46, -2.52), V3(-0.268, 3.46, -2.52) },
 }
 
+Specs.Mothman = { -- wings of two thin sheets each, on a net of bones that Client/Wings moves. art/source/mothman
+	tall = 6.05,
+	root = V3(2, 2, 1),
+	mark = { "ManeBack", V3(0, 2.35, 0.45) },
+	rename = { Fore = "LeftFore", Hind = "LeftHind" }, -- a mesh comes in under the name it was first given in Blender
+	joints = {
+		Root = V3(0, 0, -0.10), Waist = V3(0, 0.65, -0.28), Neck = V3(0, 2.45, -0.42),
+		LeftHip = V3(-0.44, 0.03, -0.27), LeftKnee = V3(-0.765, -1.99, -0.22), LeftAnkle = V3(-0.93, -5.07, 0.13),
+		LeftShoulder = V3(-1.02, 2.01, -0.28), LeftElbow = V3(-1.50, 0.57, -0.08), LeftWrist = V3(-1.88, -1.35, -0.86),
+	},
+	on = {
+		Eyes = "Head", Mane = "Head", Trunk = "UpperTorso", HipFur = "LowerTorso", LeftArmFur = "LeftUpperArm", RightArmFur = "RightUpperArm", LeftLegFur = "LeftUpperLeg", RightLegFur = "RightUpperLeg",
+		LeftFore = "UpperTorso", LeftHind = "UpperTorso", LeftWingFur = "UpperTorso", RightFore = "UpperTorso", RightHind = "UpperTorso", RightWingFur = "UpperTorso",
+	},
+	soft = {
+		Mane = true, Trunk = true, HipFur = true, LeftArmFur = true, RightArmFur = true, LeftLegFur = true, RightLegFur = true, LeftFore = true, LeftHind = true, LeftWingFur = true,
+		RightFore = true, RightHind = true, RightWingFur = true,
+	},
+	glow = { Eyes = { "rbxassetid://123510513948711", Color3.fromRGB(255, 44, 24), 2.2 } }, -- they shine by themselves: mask, colour, strength
+	hull = { V3(2, 6.4, 2), V3(0, 0.8, 0) },
+	eyes = { V3(0.335, 3.17, -1.24), V3(-0.335, 3.17, -1.24) },
+}
+
 Specs.LochNess = {
 	serpent = true, -- no arms and legs: one skeleton in a part of its own, moved by Client/Serpent
 	scale = 1.2, -- 36 studs from nose to tail
@@ -156,6 +179,11 @@ local function build(id, file, at)
 			if s.tint and p:FindFirstChildOfClass("SurfaceAppearance") then
 				p:FindFirstChildOfClass("SurfaceAppearance").Color = s.tint[s.soft[p.Name] and "fur" or "skin"]
 			end
+		end
+		local shine = s.glow and s.glow[p.Name]
+		if shine then
+			local skin = p:FindFirstChildOfClass("SurfaceAppearance")
+			skin.EmissiveMaskContent, skin.EmissiveTint, skin.EmissiveStrength = Content.fromUri(shine[1]), shine[2], shine[3]
 		end
 		if s.plain and s.plain[p.Name] then
 			p.Color, p.Material = s.plain[p.Name], Enum.Material.Fabric

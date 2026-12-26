@@ -121,4 +121,23 @@ function R.play(list, limit, bots, role)
 	return "running"
 end
 
+-- A bot hunts six bots. You stand at the edge and nobody touches you. R.log: how every chase ended and after how many seconds, and how the round stood.
+function R.hunts(list, limit, bots)
+	table.clear(R.log)
+	task.spawn(function()
+		for _, id in list do
+			R.H.round(id, "Survivor", (bots or 6) + 1, false) -- with "peace" he would stay where he is, even when it is taken back later
+			R.dev:FireServer("Perk", "God", true)
+			local began = os.clock()
+			while os.clock() - began < limit and State:GetAttribute("Phase") == "Hunt" and State:GetAttribute("Alive") > 1 do
+				task.wait(0.5)
+			end
+			task.wait(1.5)
+			table.insert(R.log, `{id} {math.round(os.clock() - began)}s, alive {State:GetAttribute("Alive")} of {State:GetAttribute("Survivors")}, {R.now()}\n   {R.dev:GetAttribute("Chases")}\n   {R.dev:GetAttribute("ChaseLog")}`)
+		end
+		table.insert(R.log, "ALL DONE")
+	end)
+	return "running"
+end
+
 return R

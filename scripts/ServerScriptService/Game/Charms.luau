@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
+local Tally = require(script.Parent.Tally)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 local C = Config.Charms
@@ -57,6 +58,7 @@ function Charms:hits(c, by)
 		Combat.still(c, now + K.Seconds, K.NoAbility)
 	end
 	Combat.release(c, by)
+	Tally.tool(by, K.Name, "Worked")
 	Effect:FireAllClients("Charmed", c.char, self.id, K.Seconds)
 	if by.player then
 		self.kit:hint(by, K.Works)
@@ -96,6 +98,7 @@ function Charms:use(a)
 		time += C.Wind
 	end
 	a.using = true
+	Tally.tool(a, K.Name, "Used")
 	a.charm = nil
 	a.char:SetAttribute("Charm", nil)
 	a.char:SetAttribute("Using", true) -- the arm comes up (Client/Bodies)

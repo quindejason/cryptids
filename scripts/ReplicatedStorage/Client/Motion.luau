@@ -7,6 +7,8 @@
      x tips back (+) or forward (-), y turns left (+) or right (-), z rolls. Arms, hands and
      wings are written once and mirrored. What each creature does is listed in Shared/Moves.
 
+     Wings are explained in Client/Wings. Talons = { 1 = in the air his feet reach forward instead of trailing }.
+
      Only for the ones that ask for it (El Silbón): rock = degrees it sways while standing; wade = 0-1, how much it
      lifts its feet like a bird in water; carry = a hand that keeps hold of something on its own back; trim = lips, hat,
      sack and loose cloth. In a pose: LeftStep and RightStep = { out, forward, turned out } in studs, where the foot stands;
@@ -29,6 +31,7 @@
      head = how far it lifts its head to look ahead. limp = { side = -1 left or 1 right, lift, dip }: that foot is dragged, and the body sinks when it lands on it. ]]
 local Moves = require(script.Parent.Parent.Shared.Moves)
 local Curve = require(script.Parent.Parent.Shared.Curve)
+local Wings = require(script.Parent.Wings)
 
 local Motion = {}
 Motion.__index = Motion
@@ -273,15 +276,6 @@ function Motion:hand(side, grip, fan)
 	curl(self, side, "Index", mix(8, 62, grip) - 14 * fan + wave, mix(12, 58, grip), mix(8, 40, grip), 13 * fan)
 	curl(self, side, "Middle", mix(10, 66, grip) - 16 * fan - wave, mix(14, 60, grip), mix(8, 42, grip), 0)
 	curl(self, side, "Ring", mix(12, 70, grip) - 14 * fan + wave, mix(16, 62, grip), mix(8, 42, grip), -13 * fan)
-end
-
-function Motion:wing(n, x, y, z)
-	for s, side in { [-1] = "Left", [1] = "Right" } do
-		local b = self.bones[side .. "Wing" .. n]
-		if b then
-			b.bone.Transform = b.back * ang(x, y * s, z * s) * b.q
-		end
-	end
 end
 
 -- Plays one of the moves in Moves[id].Acts.
@@ -741,8 +735,10 @@ function Motion:update(dt)
 		if air > 0.01 then
 			local h = self.D.LowerTorso * self.pivot[f[1]]
 			local kick = flying and sin(time * 5 + f.side * 1.1) * 0.06 or 0
-			local trail = h + V3(f.side * 0.08, -0.62 + kick, 0.56 + f.side * 0.1) * self.leg * V3(1, 1, 1)
-			goal, turn = goal:Lerp(trail, air), turn:Lerp(ang(-70, 0, 0), air)
+			local trail = h + V3(f.side * 0.08, -0.62 + kick, 0.56 + f.side * 0.1) * self.leg
+			local grab = layer("Talons", ZERO) -- or both feet come first
+			trail = trail:Lerp(h + V3(f.side * 0.1, -0.52 + f.side * 0.05, -0.74) * self.leg, grab)
+			goal, turn = goal:Lerp(trail, air), turn:Lerp(ang(mix(-70, 38, grab), 0, 0), air)
 		end
 		local knee = layer("Knees", { spec.kneeOut or 0.3, 0, 0 })
 		local pole = self.D.LowerTorso:VectorToWorldSpace(V3(f.side * knee, -0.2 * quad, -1))
@@ -838,27 +834,7 @@ function Motion:update(dt)
 
 	------------------------------------------------------------ wings
 	if spec.wings then
-		local open = max(air, 0)
-		local w = spec.wings
-		local flap = time * TAU * w.beat
-		local beats = math.floor(flap / TAU)
-		if beats ~= self.beats then
-			self.beats = beats
-			if open > 0.4 and self.onFlap then
-				self.onFlap(self)
-			end
-		end
-		local drift = sin(time * 0.9) * 2.5 * (1 - open) + sin(ph * 2) * 4 * two
-		local twitch = max(0, sin(time * 0.71 + 1) - 0.965) * 420 * (1 - open)
-		for n = 1, 4 do
-			local rest, fly = w.fold[n], w.fly[n]
-			local lag = (n - 1) * 0.55
-			local x0, y0, z0 = layer("Wing" .. n, { rest[1], rest[2] + drift + twitch * (n == 1 and 1 or 0.4), rest[3] - drift * 0.6 })
-			local beatNow = sin(flap - lag)
-			-- it pulls down hard and floats back up
-			beatNow = beatNow > 0 and beatNow or -abs(beatNow) ^ 0.7
-			self:wing(n, mix(x0, fly[1], open), mix(y0, fly[2] + beatNow * fly[4], open), mix(z0, fly[3], open))
-		end
+		Wings.step(self, layer, max(air, 0), run * (self.moving and 1 or 0) * mv, sin(ph * 2) * 2.5 * two)
 	end
 	if self.rod and self.act then
 		local hand = self.D.RightHand

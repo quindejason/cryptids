@@ -15,6 +15,7 @@ local Kit = require(script.Parent.Kit)
 local Last = require(script.Parent.Last)
 local Odds = require(script.Parent.Odds)
 local Skip = require(script.Parent.Skip)
+local Tally = require(script.Parent.Tally)
 local State = ReplicatedStorage.State
 local Remotes = ReplicatedStorage.Remotes
 local Game = script.Parent
@@ -159,6 +160,7 @@ local function play(id)
 	Combat.live = true
 	Combat.chases = { hit = 0, away = 0, seconds = 0 }
 	phase("Hunt", Config.Times.Hunt)
+	Tally.begin()
 	Odds.loose()
 	Remotes.Effect:FireAllClients("Released")
 	ends = os.clock() + Config.Times.Hunt
@@ -369,6 +371,7 @@ function Round.playOne()
 		end
 	end
 	Odds.over(winner)
+	Tally.over(winner)
 	for _, a in Actors.list do
 		a.frozen = true
 	end

@@ -7,6 +7,7 @@ local Moves = require(ReplicatedStorage.Shared.Moves)
 local Swings = require(ReplicatedStorage.Shared.Swings)
 local Chain = require(ReplicatedStorage.Shared.Chain)
 local Actors = require(script.Parent.Actors)
+local Tally = require(script.Parent.Tally)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
@@ -71,6 +72,7 @@ local function chaseEnds(s, how, now)
 			log[how] += 1
 			log.seconds += long
 			table.insert(log, { how, math.round(long * 10) / 10, math.round(s.chaseGap) })
+			Tally.chase(s, how, long)
 		end
 		s.chaseFrom = nil
 	end
@@ -456,9 +458,11 @@ function Combat.stun(s)
 		hit = distance <= Config.Stun.Range and dot > 0.35 and clearView(s, c)
 	end
 	Effect:FireAllClients("Flare", s.char, hit and c.char or nil)
+	Tally.tool(s, "Flare", "Used")
 	if not hit then
 		return false
 	end
+	Tally.tool(s, "Flare", "Worked")
 	c.stunnedUntil = now + Config.Stun.Seconds
 	c.immuneUntil = c.stunnedUntil + Config.Stun.Immunity
 	c.mods = {}

@@ -797,3 +797,11 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Round** with six bots and a peaceful monster: 197 seconds, bones and then the chimes, no errors.
 - **Film:** all four shots stand right in the new village. The shut door with the bone in front of it is made again for the smaller doorway (`Door` in `Cinema/People`), with more light so that his shadow on it can be read. The lantern at the grave is softer on pale avatars.
 - **Untested:** real people, a hunting monster on the new village.
+
+### 2026-12-26 12:46 ET | bradyf81's Claude (monsters)
+**Two real windows, the first chase numbers, analytics, and Mothman's body.** Saved in the shared place, not published.
+- **Two real windows against each other:** burning fat slows the Wendigo, the bell breaks a hold of Krampus's chain, the last survivor's two screens are right. No errors.
+- **Chases** (`R.hunts` in `DevTools/RoundBench`: a bot monster against six bots, four minutes each; average seconds, got away, caught): Krampus 11 s, 5, 6. El Silbón 15 s, 18, 5. Bigfoot 23 s, 0, 4. Yeti 9 s, 1, 0. Wendigo 14 s, 10, 3. Together 34 of 52 got away. The goal is 20 to 40 seconds and about half. Bots don't loop round houses or cut corners as people do, so nothing is tuned from this alone: `Shared/Balance` and F2 have the sliders.
+- **Analytics** (`Game/Tally`): in a published server, rounds, chases and tools are counted (Creator Hub > Analytics > Explore: RoundSeconds, ChaseSeconds, ToolUsed). Nothing about who it was. Not in Studio, not in rounds with bots.
+- **Mothman's body:** built new from the sheet, `art/source/mothman`. The wings are one sheet on a net of 17 bones a side and can be open, folded or a cloak (`Client/Wings`). Old body: `ServerStorage.Backup_2026-12-26_MothmanBody`. His ability, mission and film are still the old ones, so he stays out of `Config.Ready`.
+- **Untested:** analytics in a live server, Mothman in a round.
