@@ -23,7 +23,7 @@ from shape import V, unit, frame
 Plain = shape.Shape
 STRIPS = []                 # (v0, v1, surface, dye, spread)
 LONG = 3.2                  # no edge is longer than this, or there is nothing for the shade to hold on to
-ALONG = {"Rough", "Bark", "PineBark", "Tin", "Rust", "Shake", "Walnut"}      # surfaces with a grain
+ALONG = {"Rough", "Bark", "PineBark", "Tin", "Rust", "Shake", "Walnut", "Thatch", "PalmBark"}      # surfaces with a grain
 SHADE = {}                  # prop -> dict(ground=, reach=, moss=, dirt=)
 PAINT = {}                  # prop -> colours(P) for its Glow: what shines by itself, such as the sky behind a window
 LIMIT = 9000                # faces in one mesh
