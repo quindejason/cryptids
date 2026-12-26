@@ -22,3 +22,9 @@ Made with **ElevenLabs Voice Design v4** (guidance 50%) on 25 Dec 2026, on Brady
 - **People pause inside a line** ("Hello? ... Is somebody there?"). Cutting at every pause goes wrong, so `people.py` finds the cuts that fit the expected lengths best.
 - **Speech recognition doesn't understand shouting.** Listen instead.
 - **Names:** nobody is called like one of the bots (Ruth, Walter, Elena, Tomas, June, Harold, Ines, Clyde, Pearl).
+
+## The players' voices, second version (26 Dec 2026)
+Brady wants lines to say for fun on every map, so WomanA to C and ManA to C are recorded again with all 51 lines of `Voices.Lines`. Voice Design v4, guidance 50 %, two descriptions, 974 credits each. Ids: `art/source/sfx/SWAP.md`.
+- **Description:** "A real woman of about 26, playing outside at night with her friends while something hunts them. Ordinary, clear, slightly low voice, natural American accent, not an actor. She says one short line at a time, with a full second of silence after each: shouted callouts, and dry, nervous jokes. Raw, believable. Clean studio recording, no wind, no music, no echo." For the men: "relaxed" instead of "slightly low".
+- **The script may have 1,000 characters.** One line per paragraph instead of `[long pause]` saves enough for 51 lines, and the pauses are still long enough to cut.
+- **Checked:** speech recognition understood 50 of 51 lines ("Got a goat!" comes out as "Gotta go"). Nobody has listened yet.

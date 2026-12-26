@@ -185,3 +185,23 @@ These are suggestions. The point is that a quiet night makes the next sound matt
 | `Dig` | digging, in snow or earth | 9119310905, 9119310356, 9119310917, 9119310649, 9119310338, 9119310368 | 125032436603775 (loop, 12.69 s) | as now | new name, in place of StepSnow as the WorkSound |
 | `Underwater` | your head is under water | none | 100129974066033 (loop, 23.0 s) | as now | new name |
 | `Presence` | the results screen | 9112840575 | 91946391270292 (loop, 28.0 s) | as now | same name, nothing |
+
+## The players' voice lines
+
+All 51 lines of `Voices.Lines` in six **new** voices, 26 Dec 2026. The old twelve are in here too, so that one person has one voice: put this **in place of** the old `people("Call", ...)` in `Shared/Audio`, don't add it as another take. A line every 3 seconds, none longer than 2.2, same loudness as before.
+
+| Voice | Take | Id |
+|---|---|---|
+| WomanA | 1 | 139222094269993 |
+| WomanB | 1 | 137188440054330 |
+| WomanC | 1 | 134567807796871 |
+| ManA | 1 | 113612287476135 |
+| ManB | 1 | 93177612816692 |
+| ManC | 1 | 76904140547075 |
+
+```lua
+people("Call", { "Here", "Where", "Help", "Run", "Wait", "Found", "Behind", "Way", "Anybody", "Dig", "Rope", "Train", "Marco", "Promise", "Human", "Part", "Coming", "Bear", "Smell", "Feet", "Slow", "Dynamite", "Fire", "Face", "Invited", "Chill", "Snowball", "Bone", "Still", "Whistling", "Nope", "Dog", "Skinny", "Boots", "Costume", "Good", "Basket", "Ugly", "HasFeet", "Box", "Bridge", "Lights", "Moth", "Wings", "Lamp", "Goat", "Shh", "Hiss", "BadDog", "Owes", "Down" }, {
+	WomanA = 139222094269993, WomanB = 137188440054330, WomanC = 134567807796871,
+	ManA = 113612287476135, ManB = 93177612816692, ManC = 76904140547075,
+})
+```

@@ -563,3 +563,6 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **`art/source/tools`:** `forge.py` (finishes every model), `carpentry.py` (houses from single boards), `photo.py` and `surfcase.py` (surfaces), `surfaces.py` (painted ones, a fallback). **`art/source/fork`:** `houses.py` (13 buildings), `wood.py` (redwoods, a hollow tree, stumps, logs, ferns, brush, rocks).
 - **Tested:** a house, a tree, a rock and a fern stand in my own test place, by day, by night and in lamp light. The surfaces are sharp at any distance. **Untested:** everything else, and phones.
 - **Next:** furniture and machines, the program that raises a house in Studio with its solid parts, then the map itself.
+
+### 2026-12-26 02:38 ET | bradyf81's Claude
+**The players' voice lines for every map are recorded and uploaded.** Three women and three men say all 51 lines of `Voices.Lines`, the twelve old ones again too, so one person keeps one voice. The block for `Shared/Audio` is at the end of `art/source/sfx/SWAP.md`; it replaces the old `people("Call", ...)`. How they were made: `art/source/wendigo/VOICES.md`. Files only, nothing in Studio, nothing published. **Checked by speech recognition, not by ear,** and not in the game.
