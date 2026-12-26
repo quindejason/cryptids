@@ -120,7 +120,7 @@ return function(kit)
 	end)
 
 	-- Stage 1: find the missing parts
-	local need = math.clamp(math.ceil(kit.n / 2) + 1, 2, 6)
+	local need = math.clamp(math.ceil((kit.n / 2 + 1) * kit.ease), 2, 6)
 	kit:objective(1, "Find the missing windmill parts and bring them to the windmill", need)
 	kit:scatter("Windmill part", need + 1, points.Items)
 	kit:deliver(props.WindmillBase, "Windmill part", need, "Fit the part")
@@ -141,7 +141,7 @@ return function(kit)
 		end
 		return c
 	end
-	local wanted = math.clamp(kit.n, 2, 5)
+	local wanted = math.clamp(math.round(kit.n * kit.ease), 2, 5)
 	kit:objective(2, "Lead goats into the corral before it drains them", wanted)
 	for _, g in goats do
 		if not g.alive then

@@ -74,8 +74,8 @@ return function(kit)
 			end
 		end
 	end
-	if Actors.cryptid() then
-		Ward.join(Actors.cryptid().char)
+	for _, c in Actors.monsters() do
+		Ward.join(c.char)
 	end
 	local function conductor(line)
 		Calls.say(Voices.sound("Conductor", line), car, { range = line == "Warm" and 40 or 900, who = "The conductor" })
@@ -242,7 +242,7 @@ return function(kit)
 		return nil
 	end
 	local function frighten(p)
-		local c = Actors.cryptid()
+		local c = Actors.cryptid(p.root.Position)
 		if not (c and c.alive and Combat.live) or os.clock() < (p.braveAt or 0) or away(c.root.Position, p.root.Position) > FEAR then
 			return
 		end
@@ -488,7 +488,7 @@ return function(kit)
 			end
 		end
 		Calls.say(Voices.sound(who, line), at, { wrong = true, who = name })
-		table.insert(lures, { at = at, over = os.clock() + LISTENS, seen = {} })
+		table.insert(lures, { at = at, by = c, over = os.clock() + LISTENS, seen = {} })
 	end
 
 	------------------------------------------------------------ safe places
@@ -545,10 +545,11 @@ return function(kit)
 		})
 	end
 
-	local blindAgain, warmAt, came, brightAt = 0, 0, 1, 0
+	local blindAgain, warmAt, came, brightAt = 0, 0, {}, 0 -- came: from which side each of them came to the train
 	kit:everyTick(function(dt)
-		local now, c = os.clock(), Actors.cryptid()
+		local now = os.clock()
 		for _, s in Actors.survivors() do
+			local c = Actors.cryptid(s.root.Position)
 			if s.frozen then
 				continue
 			end
@@ -580,8 +581,8 @@ return function(kit)
 			for _, l in lures do
 				if now < l.over and not l.seen[s] and away(l.at, s.root.Position) < NEAR then
 					l.seen[s] = true
-					if c and c.player then
-						Effect:FireClient(c.player, "Ripple", l.at)
+					if l.by and l.by.player then
+						Effect:FireClient(l.by.player, "Ripple", l.at)
 					end
 				end
 				if l.seen[s] and s.hurt and not s.fooled and now < l.over + 5 then
@@ -602,11 +603,11 @@ return function(kit)
 				end
 			end
 		end
-		if c and c.alive then
+		for _, c in Actors.monsters() do
 			local at = within(c.root.Position, -1) -- the walls keep him out. This is only for whoever gets past them
 			if at then
 				do
-					c.char:PivotTo(CFrame.lookAlong(door(came, 19, at) + Vector3.new(0, c.hum.HipHeight + c.root.Size.Y / 2 + 1, 0), Vector3.new(0, 0, came)))
+					c.char:PivotTo(CFrame.lookAlong(door(came[c] or 1, 19, at) + Vector3.new(0, c.hum.HipHeight + c.root.Size.Y / 2 + 1, 0), Vector3.new(0, 0, came[c] or 1)))
 					c.stunnedUntil = now + 1.5
 					if now > brightAt then
 						brightAt = now + 25
@@ -614,9 +615,9 @@ return function(kit)
 					end
 				end
 			else
-				came = c.root.Position.Z > car.Z and 1 or -1
+				came[c] = c.root.Position.Z > car.Z and 1 or -1
 			end
-			if boarding and now > blindAgain and not c.killing and now >= c.stunnedUntil and away(c.root.Position, door(came, 8)) < 17 then
+			if boarding and now > blindAgain and not c.killing and now >= c.stunnedUntil and away(c.root.Position, door(came[c] or 1, 8)) < 17 then
 				c.stunnedUntil, blindAgain = now + BLIND, now + SEES
 				kit:hint(c, "The conductor's lamp blinds you")
 			end
@@ -631,8 +632,7 @@ return function(kit)
 		repeat
 			task.wait(0.2)
 		until Combat.live or not on()
-		local c = Actors.cryptid()
-		if c and on() then
+		for _, c in on() and Actors.monsters() or {} do
 			c.abilityAt = os.clock() + QUIET
 			c.char:SetAttribute("AbilityReadyAt", workspace:GetServerTimeNow() + QUIET)
 		end

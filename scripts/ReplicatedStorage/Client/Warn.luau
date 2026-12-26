@@ -99,6 +99,11 @@ end
 -- Which sign, and how much of its time is left (1 to 0).
 local function pick(t)
 	local me, monster = View.char(), View.cryptid()
+	for _, m in View.actors("Cryptid") do -- whoever of them counts right now
+		if (m:GetAttribute("CountTo") or 0) > t and m:GetAttribute("CountFrom") then
+			monster = m
+		end
+	end
 	if not (View.playing() and View.role() == "Survivor") or me:GetAttribute("BeingKilled") then
 		counted = false
 		return nil

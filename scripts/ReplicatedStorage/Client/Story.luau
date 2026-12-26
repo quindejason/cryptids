@@ -257,7 +257,7 @@ function Story.step(dt)
 			scrapName.Text, scrapName.TextColor3 = names[tick % #names + 1], View.Ink
 			Story.clawed = false
 		else
-			local mine = State:GetAttribute("MonsterUserId") == View.player.UserId
+			local mine = State:GetAttribute("MonsterUserId") == View.player.UserId or State:GetAttribute("SecondUserId") == View.player.UserId
 			if not Story.clawed then
 				Story.clawed = true
 				Sounds.hit("Breaker", 0.6, { speed = 0.6 })

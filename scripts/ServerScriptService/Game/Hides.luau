@@ -79,7 +79,7 @@ end
 function Hides:enter(h, a)
 	local now = os.clock()
 	local inside, eye = h.part:GetAttribute("In"), h.part:GetAttribute("Eye")
-	local c = Actors.cryptid()
+	local c = Actors.cryptid(a.root.Position)
 	h.who, a.hidden, a.found, a.frozen, a.sprintHeld = a, h, nil, true, false
 	h.since = now
 	a.noticed = Combat.live and c and c.alive and now - (a.seenAt or 0) < 1 and (c.root.Position - a.root.Position).Magnitude < 70 and 0.75 or 0
@@ -207,7 +207,7 @@ local function noticed(a, by)
 end
 
 function Hides:step(dt)
-	local c, now = Actors.cryptid(), os.clock()
+	local all, now = Actors.monsters(), os.clock()
 	for _, h in self.all do
 		local a = h.who
 		if not a then
@@ -218,10 +218,14 @@ function Hides:step(dt)
 			a.char:SetAttribute("Hiding", nil)
 			continue
 		end
-		local awake = Combat.live and c and c.alive and not c.frozen and now >= c.stunnedUntil
-		local looks, far = false, nil
-		if awake then
-			looks, far = sees(c, h, SEES)
+		local looks, far, c = false, nil, nil -- c: the one who looks at it, from closest by
+		for _, m in Combat.live and all or {} do
+			if not m.frozen and now >= m.stunnedUntil then
+				local seen, d = sees(m, h, SEES)
+				if seen and (not looks or d < far) then
+					looks, far, c = true, d, m
+				end
+			end
 		end
 		if looks then
 			noticed(a, dt / (far < 15 and 5 or 9) * (a.char:GetAttribute("LightOn") and 2 or 1))
@@ -231,7 +235,9 @@ function Hides:step(dt)
 		if a.noticed >= 1 and not a.found then
 			a.found = true
 			a.char:SetAttribute("Found", true)
-			self.kit:hint(c, "Somebody is hiding there. Strike to drag them out")
+			if c then
+				self.kit:hint(c, "Somebody is hiding there. Strike to drag them out")
+			end
 		end
 		if a.found then
 			if looks then

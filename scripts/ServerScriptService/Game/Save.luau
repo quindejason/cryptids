@@ -3,6 +3,7 @@
        second     the same for the second seat of whoever owns the pass, nil: as many as misses
        boosts     Monster Boosts they hold            escapes   rounds survived since the last free boost
        off        true: doesn't want to be the monster
+       extra      second monsters they have bought and not used yet (Game/Pack)       pick   the monster they have equipped, nil: the roll decides (Game/Choice)
        purse      what they have to spend       xp   all they ever earned in rounds: their level (Game/Purse)
        owns       { [look] = true }             light, skins = { [monster] = look }: what they wear
        caught, jobs, lived    all time          week = { n, caught, jobs, lived }: the same for week number n
@@ -43,7 +44,7 @@ end
 
 local function whole(data)
 	local r = type(data) == "table" and copy(data) or {}
-	for name, normal in { misses = 0, boosts = 0, escapes = 0, purse = 0, xp = 0, caught = 0, jobs = 0, lived = 0 } do
+	for name, normal in { misses = 0, boosts = 0, escapes = 0, purse = 0, xp = 0, caught = 0, jobs = 0, lived = 0, extra = 0 } do
 		r[name] = type(r[name]) == "number" and math.max(0, r[name]) or normal
 	end
 	r.second = type(r.second) == "number" and math.max(0, r.second) or nil
@@ -52,6 +53,7 @@ local function whole(data)
 		r[name] = type(r[name]) == "table" and r[name] or {}
 	end
 	r.light = type(r.light) == "string" and r.light or nil
+	r.pick = type(r.pick) == "string" and r.pick or nil
 	r.receipts = r.receipts or {}
 	r.done = r.done or {}
 	return r

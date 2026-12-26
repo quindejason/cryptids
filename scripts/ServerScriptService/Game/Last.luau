@@ -57,7 +57,7 @@ function Last:sheltered(s)
 	if s.aboard or self.kit.safe and self.kit.safe(p) then
 		return true
 	end
-	local c = self.monster
+	local c = Actors.cryptid(p)
 	if (c.root.Position - p).Magnitude < Config.Cryptids[State:GetAttribute("Cryptid")].Reach and Combat.clearView(c, s) then
 		return false
 	end

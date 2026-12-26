@@ -144,6 +144,11 @@ local function nextRound(p)
 			ask("Set", "TestSurvivors", i)
 		end)
 	end
+	choice(r, "Two monsters", 120, function()
+		return chosen.TestMonsters == 2
+	end, function()
+		ask("Set", "TestMonsters", chosen.TestMonsters ~= 2 and 2 or nil)
+	end)
 	choice(r, "Fill with bots", 130, function()
 		if chosen.TestBots == nil then
 			return RunService:IsStudio()
@@ -385,7 +390,7 @@ local function rounds(p)
 		put(head, true)
 		for _, t in data.all or {} do
 			local ended = t.away + t.hit
-			put({ name(t.id), tostring(t.rounds), percent(t.won, t.rounds), clock(t.seconds // t.rounds), percent(t.caught, t.survivors), percent(t.away, ended), ended > 0 and math.round(t.chase / ended) .. " s" or "-", percent(t.struck, t.blows) })
+			put({ name(t.id) .. (t.monsters == 2 and " x2" or ""), tostring(t.rounds), percent(t.won, t.rounds), clock(t.seconds // t.rounds), percent(t.caught, t.survivors), percent(t.away, ended), ended > 0 and math.round(t.chase / ended) .. " s" or "-", percent(t.struck, t.blows) })
 		end
 		if #(data.all or {}) == 0 then
 			put({ data.note or "No rounds yet" }, true)
@@ -396,7 +401,7 @@ local function rounds(p)
 		put(head, true)
 		for _, r in data.here or {} do
 			local ended = r.away + r.hit
-			put({ name(r.id), r.how, r.winner == "Cryptid" and "Monster" or "Survivors", clock(r.seconds), r.caught .. " of " .. r.survivors, r.away .. " of " .. ended, ended > 0 and math.round(r.chase / ended) .. " s" or "-", percent(r.struck, r.blows) })
+			put({ name(r.id) .. (r.monsters == 2 and " x2" or ""), r.how, r.winner == "Cryptid" and "Monster" or "Survivors", clock(r.seconds), r.caught .. " of " .. r.survivors, r.away .. " of " .. ended, ended > 0 and math.round(r.chase / ended) .. " s" or "-", percent(r.struck, r.blows) })
 		end
 		for i = n + 1, #lines do
 			lines[i].box.Visible = false

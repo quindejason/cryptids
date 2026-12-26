@@ -138,7 +138,7 @@ function Bots.survivor(actor, kit)
 	local points = kit.points.Items:GetChildren()
 	local blocked = {} -- a spot it could not get to while running away, and until when to leave it out
 	local function danger()
-		local c = Actors.cryptid()
+		local c = Actors.cryptid(actor.root.Position)
 		if not (c and Combat.live) or os.clock() < c.stunnedUntil then
 			return nil
 		end
@@ -276,13 +276,20 @@ function Bots.cryptid(actor, kit)
 			end
 			continue
 		end
-		local target, d
+		local target, d, score
 		for _, s in Actors.survivors() do
 			local away = distance(spot(s), actor.root.Position)
-			if not s.beingKilled and not s.safe and not (os.clock() < (s.smokeUntil or 0) and away > 8) and not (s.hidden and not s.found) and not (kit.safe and kit.safe(s.root.Position)) and (not target or away < d) then
-				target, d = s, away
+			local cost = away
+			for _, m in Actors.monsters() do -- two of them: Config.Pack.Bots = 1 share the people out, -1 both go for the same one
+				if m ~= actor and m.target == s and away > 25 then
+					cost += 60 * Config.Pack.Bots
+				end
+			end
+			if not s.beingKilled and not s.safe and not (os.clock() < (s.smokeUntil or 0) and away > 8) and not (s.hidden and not s.found) and not (kit.safe and kit.safe(s.root.Position)) and (not target or cost < score) then
+				target, d, score = s, away, cost
 			end
 		end
+		actor.target = target
 		if not target then
 			continue
 		end

@@ -9,11 +9,13 @@ local Avatars = require(script.Parent.Avatars)
 local Actors = require(script.Parent.Actors)
 local Bots = require(script.Parent.Bots)
 local Calls = require(script.Parent.Calls)
+local Choice = require(script.Parent.Choice)
 local Combat = require(script.Parent.Combat)
 local Dev = require(script.Parent.Dev)
 local Kit = require(script.Parent.Kit)
 local Last = require(script.Parent.Last)
 local Odds = require(script.Parent.Odds)
+local Pack = require(script.Parent.Pack)
 local Purse = require(script.Parent.Purse)
 local Second = require(script.Parent.Second)
 local Skip = require(script.Parent.Skip)
@@ -89,6 +91,10 @@ local function seated()
 	while #players > Config.MaxPlayers do
 		table.remove(players)
 	end
+	local extra = table.find(players, Pack.next(players))
+	if extra then -- they are a monster anyway, and not in the draw
+		table.remove(players, extra)
+	end
 	return players
 end
 
@@ -126,19 +132,19 @@ local function play(id)
 			if #Actors.survivors() == 0 then
 				winner = winner or "Cryptid"
 			end
-		else
+		elseif #Actors.monsters() == 0 then
 			winner = winner or "Survivors"
 		end
 	end
 	-- Someone may have left during the cutscene.
 	if #Actors.survivors() == 0 then
 		winner = "Cryptid"
-	elseif not Actors.cryptid().alive then
+	elseif #Actors.monsters() == 0 then
 		winner = "Survivors"
 	end
 
-	if Actors.cryptid() then
-		Ward.join(Actors.cryptid().char, kit.map) -- a map can bring wards of its own: Bigfoot's rope bridge
+	for _, c in Actors.monsters() do
+		Ward.join(c.char, kit.map) -- a map can bring wards of its own: Bigfoot's rope bridge
 	end
 	Combat.second = Second.new(kit)
 	State:SetAttribute("Held", 0)
@@ -165,13 +171,15 @@ local function play(id)
 		task.wait(0.1)
 	end
 
-	local monster = Actors.cryptid()
-	monster.frozen = test("TestPeace") == true
+	for _, c in Actors.monsters() do
+		c.frozen = test("TestPeace") == true
+	end
 	Combat.live = true
 	Combat.chases = { hit = 0, away = 0, seconds = 0 }
 	phase("Hunt", Config.Times.Hunt)
 	Tally.begin()
 	Odds.loose()
+	Pack.loose()
 	Purse.begin()
 	Remotes.Effect:FireAllClients("Released")
 	ends = os.clock() + Config.Times.Hunt
@@ -202,7 +210,7 @@ local function play(id)
 	if Dev.cut and not winner or winner == "Nobody" then
 		return "Nobody", "The case was closed early."
 	elseif winner == "Survivors" then
-		return winner, monster.gone and "The monster vanished into the dark." or State:GetAttribute("LastWon") and Config.Last.Win or info.Win
+		return winner, #Actors.monsters() == 0 and "The monster vanished into the dark." or State:GetAttribute("LastWon") and Config.Last.Win or info.Win
 	end
 	return "Cryptid", info.Lose
 end
@@ -228,7 +236,35 @@ local function starts(map)
 	for name in string.gmatch(group:GetAttribute("Starts") or "CryptidSpawn", "[%w_]+") do
 		table.insert(dens, points:FindFirstChild(name))
 	end
-	return group:GetChildren(), dens[math.random(math.max(1, #dens))] or points.CryptidSpawn
+	if #dens == 0 then
+		dens[1] = points.CryptidSpawn
+	end
+	return group:GetChildren(), table.remove(dens, math.random(#dens)), dens
+end
+
+-- Where the second monster starts: another den that is far enough from the survivors, or a free spot on the floor beside the first.
+local function secondDen(den, others)
+	if #others > 0 then
+		return others[math.random(#others)].CFrame
+	end
+	local params = RaycastParams.new()
+	params.FilterType, params.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
+	local chars = {}
+	for _, a in Actors.list do
+		table.insert(chars, a.char)
+	end
+	params.FilterDescendantsInstances = chars
+	for _, far in { 10, 7, 14 } do
+		for i = 0, 7 do
+			local way = CFrame.Angles(0, (i + 0.5) * math.pi / 4, 0):VectorToWorldSpace(Vector3.new(0, 0, far))
+			local from = den.Position + Vector3.new(0, 3, 0)
+			local floor = not workspace:Spherecast(from, 2, way, params) and workspace:Raycast(from + way, Vector3.new(0, -12, 0), params)
+			if floor and floor.Normal.Y > 0.7 and floor.Material ~= Enum.Material.Water and not workspace:Raycast(floor.Position + Vector3.new(0, 0.5, 0), Vector3.new(0, 10, 0), params) then
+				return den.CFrame.Rotation + floor.Position
+			end
+		end
+	end
+	return den.CFrame
 end
 
 function Round.playOne()
@@ -261,23 +297,29 @@ function Round.playOne()
 	local watching = test("TestWatch") -- everyone is a bot; the player only watches
 	local role = test("TestRole")
 	local monster
+	local extra = Pack.seat(players) -- somebody bought a second monster, and this is who plays it. They are not in the draw, and keep their tickets
+	local drawn = table.clone(players)
+	if extra then
+		table.remove(drawn, table.find(drawn, extra))
+	end
 	local who = table.find(players, Dev.who) and Dev.who or players[1]
 	if not watching then
 		if role == "Survivor" and #players >= Config.MinPlayers then
-			local others = table.clone(players)
+			local others = table.clone(drawn)
 			table.remove(others, table.find(others, who))
 			monster = Odds.draw(others)
 		elseif role == "Cryptid" or #players >= Config.MinPlayers then
-			monster = role == "Cryptid" and who or Odds.draw(players)
+			monster = role == "Cryptid" and who or Odds.draw(drawn)
 		elseif role ~= "Survivor" and rng:NextInteger(1, 2) == 1 then
 			monster = players[1]
 		end
 	end
 	State:SetAttribute("MonsterUserId", monster and monster.UserId or -1)
-	State:SetAttribute("MonsterName", monster and monster.DisplayName or "Bot")
+	State:SetAttribute("SecondUserId", extra and extra.UserId or nil)
+	State:SetAttribute("MonsterName", (monster and monster.DisplayName or "Bot") .. (extra and " & " .. extra.DisplayName or ""))
 	-- The cryptid decides the map. Nobody is told before the roll, but the map goes up while only the name card stands there:
 	-- it stops the picture for almost half a second, and the roll has to run smoothly.
-	local id = test("TestCryptid") or Config.Ready[rng:NextInteger(1, #Config.Ready)]
+	local id = test("TestCryptid") or Choice.of(monster) or Config.Ready[rng:NextInteger(1, #Config.Ready)]
 	local map
 	local function raise()
 		map = ServerStorage.Maps[id]:Clone()
@@ -298,7 +340,7 @@ function Round.playOne()
 	if not map then
 		raise()
 	end
-	local spawns, den = starts(map)
+	local spawns, den, dens = starts(map)
 	watchPoint = spawns[1]
 	for _, p in readyPlayers() do
 		p.ReplicationFocus = watchPoint
@@ -328,7 +370,7 @@ function Round.playOne()
 		local a = Actors.add(body, "Cryptid", player, name)
 		a.scale = body:GetScale()
 		Purse.dress(a, id)
-		place(a, den.CFrame)
+		place(a, #Actors.monsters() > 1 and secondDen(den, dens) or den.CFrame)
 		if player then
 			local old = player.Character
 			player.Character = body
@@ -341,7 +383,7 @@ function Round.playOne()
 	task.wait(math.max(0, Config.Times.Roll - (os.clock() - rolled)))
 	if not watching then
 		for _, p in players do
-			if p.Parent and p == monster then
+			if p.Parent and (p == monster or p == extra) then
 				addCryptid(p, p.DisplayName)
 			elseif p.Parent then
 				local char = playerCharacter(p)
@@ -364,6 +406,9 @@ function Round.playOne()
 		if not Actors.cryptid() then
 			addCryptid(nil, "Bot")
 		end
+		while #Actors.monsters() < (test("TestMonsters") or 1) do
+			addCryptid(nil, "Bot 2")
+		end
 	end
 
 	local count = #Actors.survivors()
@@ -371,7 +416,7 @@ function Round.playOne()
 	State:SetAttribute("Alive", count)
 	local winner, text = "Nobody", "The case file closed by itself."
 	if count > 0 and Actors.cryptid() then
-		kit = Kit.new(map, count)
+		kit = Kit.new(map, count, #Actors.monsters() > 1 and Config.Pack.Work or 1)
 		local flares = math.max(Config.Stun.MinFlares, math.ceil(count * Config.Stun.FlaresPerSurvivor))
 		local half = flares // 2
 		for i = 1, math.max(half, #kit.boxes.all // 4) do -- half of them in chests and closets, and some more: a chest has to be worth a look
@@ -413,6 +458,7 @@ function Round.playOne()
 		end
 	end
 	Odds.over(winner)
+	Pack.over(winner)
 	Purse.over(winner)
 	Tally.over(winner)
 	for _, a in Actors.list do
@@ -595,6 +641,8 @@ function Round.start()
 	end)
 	Dev.start(Round)
 	Odds.start(seated)
+	Pack.start(readyPlayers)
+	Choice.start()
 	Purse.start()
 
 	local since = 0

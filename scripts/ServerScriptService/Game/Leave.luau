@@ -108,7 +108,7 @@ end
 
 -- Waiting at a way out shows everybody where they wait
 function Leave:watch(way, dt)
-	local c, now = Actors.cryptid(), os.clock()
+	local c, now = Actors.cryptid(way.exit.Position), os.clock()
 	if not (c and c.alive and Combat.live) or c.killing or now < way.rest or now < c.stunnedUntil then
 		return
 	end

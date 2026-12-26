@@ -90,7 +90,7 @@ return function(kit)
 			for _, q in lying do
 				s = math.min(s, (free[i].Position - q).Magnitude)
 			end
-			if (not from or flat(free[i].Position - from) > FAR) and (not best or s > score) then
+			if (not from or Actors.far(free[i].Position, FAR)) and (not best or s > score) then
 				best, score = i, s
 			end
 		end
@@ -117,8 +117,7 @@ return function(kit)
 			end
 		end
 		if missing > 0 and loose <= missing then
-			local c = Actors.cryptid()
-			put(c and c.root.Position)
+			put(true)
 		end
 		if missing > 0 and missing <= LAST and not told then
 			told = true
@@ -128,8 +127,7 @@ return function(kit)
 
 	---------------------------------------------------------------- the drill holes
 	local function hears(text)
-		local c = Actors.cryptid()
-		if c and c.alive then
+		for _, c in Actors.monsters() do
 			kit:hint(c, text)
 		end
 	end
@@ -246,8 +244,9 @@ return function(kit)
 	end
 
 	kit:everyTick(function(dt)
-		local c, now = Actors.cryptid(), os.clock()
+		local now = os.clock()
 		for _, w in ways do
+			local c = Actors.cryptid(w.exit.Position)
 			if not w.open then
 				continue
 			end
@@ -283,11 +282,12 @@ return function(kit)
 		Effect:FireAllClients("Blast", w.i)
 		task.wait(1.1) -- five charges, one after the other. The third one brings it down
 		local at = w.exit.CFrame * CFrame.new(0, 0, -18)
-		local c = Actors.cryptid()
-		if c and c.alive and not c.killing and (c.root.Position - at.Position).Magnitude < BLOWN then
-			c.stunnedUntil = math.max(c.stunnedUntil, os.clock() + THROWN)
-			c.mods = {}
-			kit:hint(c, "The blast throws you down")
+		for _, c in Actors.monsters() do
+			if not c.killing and (c.root.Position - at.Position).Magnitude < BLOWN then
+				c.stunnedUntil = math.max(c.stunnedUntil, os.clock() + THROWN)
+				c.mods = {}
+				kit:hint(c, "The blast throws you down")
+			end
 		end
 		for _, h in w.holes do
 			show(h, false)
@@ -455,8 +455,7 @@ return function(kit)
 		pcall(task.cancel, t)
 	end
 	State:SetAttribute("Missing", "")
-	local c = Actors.cryptid()
-	if c and c.alive then -- he has lost them, and he says so
+	for _, c in Actors.monsters() do -- he has lost them, and he says so
 		c.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + 5)
 		kit:sound("YetiRoar", c.root, 1, 700)
 	end

@@ -31,6 +31,10 @@ Balance.List = {
 	{ id = "SecondSeconds", at = { "Second", "Seconds" }, name = "Time to find somebody", from = 15, to = 180, step = 5, unit = "s", side = "Survivor" },
 	{ id = "LastSeconds", at = { "Last", "Seconds" }, name = "Last one: first light after", from = 20, to = 240, step = 5, unit = "s", side = "Survivor" },
 	{ id = "LastHeart", at = { "Last", "Heart" }, name = "Last one: heart heard every", from = 4, to = 60, step = 1, unit = "s", side = "Survivor" },
+	{ id = "PackWork", at = { "Pack", "Work" }, name = "Two monsters: part of the work (next round)", from = 0.2, to = 1, step = 0.05, side = "Survivor" },
+	{ id = "PackSpare", at = { "Pack", "Spare" }, name = "Two monsters: safe after a hit", from = 0, to = 8, step = 0.5, unit = "s", side = "Survivor" },
+	{ id = "PackWait", at = { "Pack", "Wait" }, name = "Two monsters: ability takes longer", from = 1, to = 3, step = 0.1, side = "Survivor" },
+	{ id = "PackBots", at = { "Pack", "Bots" }, name = "Two bots: 1 = spread, -1 = together", from = -1, to = 1, step = 1, side = "Survivor" },
 	{ id = "Lose", at = { "Chase", "Lose" }, name = "Out of sight = lost, after", from = 0.5, to = 8, step = 0.25, unit = "s", side = "Survivor" },
 
 	{ id = "Each", own = "Each", name = "Tasks each (next round)", from = 0.25, to = 5, step = 0.25, side = "Monster" },

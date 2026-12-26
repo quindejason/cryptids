@@ -44,7 +44,6 @@ return function(kit)
 	end
 	-- An empty doorstep, away from him if there is one.
 	local function empty(mustBeFar)
-		local c = Actors.cryptid()
 		local far, near = {}, {}
 		for _, door in doors do
 			local free = true
@@ -52,7 +51,7 @@ return function(kit)
 				free = free and b.door ~= door
 			end
 			if free then
-				table.insert(c and flat(c.root.Position, door.Position) < GUARD_RANGE * 1.5 and near or far, door)
+				table.insert(Actors.far(door.Position, GUARD_RANGE * 1.5) and far or near, door)
 			end
 		end
 		local from = #far > 0 and far or not mustBeFar and near or far
@@ -74,15 +73,17 @@ return function(kit)
 	end
 
 	local wall = Ward.wall(kit.map, CFrame.new(grave.Position) * CFrame.Angles(0, 0, math.pi / 2), Vector3.new(90, GRAVE_RANGE * 2, GRAVE_RANGE * 2), Enum.PartType.Cylinder)
-	local c = Actors.cryptid()
-	Ward.join(c.char)
+	for _, m in Actors.monsters() do
+		Ward.join(m.char)
+	end
 	kit.safe = function(position)
 		return wall.CanCollide and flat(position, grave.Position) < GRAVE_RANGE
 	end
 
 	local stayed, warned, told = {}, {}, 0 -- how long each of them has been hiding at the grave
 	kit:everyTick(function(dt)
-		local now, here = os.clock(), c.root.Position
+		local now, c = os.clock(), Actors.cryptid(grave.Position) -- whoever is closest to the grave
+		local here = c.root.Position
 		for i = #bones, 1, -1 do -- somebody picked it up
 			if not bones[i].t.active then
 				table.remove(bones, i)
@@ -112,9 +113,15 @@ return function(kit)
 			end
 		end
 
-		local chasing = c.killing ~= nil
-		for _, s in Actors.survivors() do
-			chasing = chasing or flat(s.root.Position, here) < CHASE_RANGE and Combat.clearView(c, s)
+		local idle = {} -- those who hunt nobody
+		for _, m in Actors.monsters() do
+			local chasing = m.killing ~= nil
+			for _, s in Actors.survivors() do
+				chasing = chasing or flat(s.root.Position, m.root.Position) < CHASE_RANGE and Combat.clearView(m, s)
+			end
+			if not chasing then
+				table.insert(idle, m)
+			end
 		end
 		for _, b in table.clone(bones) do
 			if b.backAt then
@@ -124,9 +131,13 @@ return function(kit)
 				end
 				continue
 			end
-			if flat(b.door.Position, here) > GUARD_RANGE then
+			local guarded = false
+			for _, m in idle do
+				guarded = guarded or flat(b.door.Position, m.root.Position) <= GUARD_RANGE
+			end
+			if Actors.far(b.door.Position, GUARD_RANGE) then
 				b.guarded = 0
-			elseif Combat.live and not chasing then
+			elseif Combat.live and guarded then
 				b.guarded += dt
 				local door = b.guarded > GUARD_SECONDS and empty(true)
 				if door then
@@ -185,7 +196,7 @@ return function(kit)
 		end
 	end
 	local alive = #Actors.survivors()
-	local rings = math.min(#chimes, alive < 3 and 2 or alive < 6 and 3 or 4)
+	local rings = math.min(#chimes, math.max(2, math.round((alive < 3 and 2 or alive < 6 and 3 or 4) * kit.ease)))
 	kit:announce("The bones are at rest. Now give him back his whistle")
 	kit:objective(2, "Ring " .. rings .. " of the seven chimes. Any of them", rings, 3)
 	kit:several(chimes, {
@@ -209,12 +220,16 @@ return function(kit)
 		task.wait(0.5)
 	end
 	State:SetAttribute("Objective", "He counts his bones one last time")
-	c.char:SetAttribute("Counting", true)
-	kit:hint(c, "Count them once more")
+	for _, c in Actors.monsters() do
+		c.char:SetAttribute("Counting", true)
+		kit:hint(c, "Count them once more")
+	end
 	task.wait(4.2)
 	State:SetAttribute("Objective", "He is at rest")
 	kit:announce("None is missing. He is at rest")
-	c.char:SetAttribute("Rest", workspace:GetServerTimeNow())
-	Effect:FireAllClients("AtRest", c.char)
+	for _, c in Actors.monsters() do
+		c.char:SetAttribute("Rest", workspace:GetServerTimeNow())
+		Effect:FireAllClients("AtRest", c.char)
+	end
 	task.wait(5)
 end

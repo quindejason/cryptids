@@ -14,12 +14,14 @@ local Effect = ReplicatedStorage.Remotes.Effect
 local Kit = {}
 Kit.__index = Kit
 
-function Kit.new(map, survivors)
+-- ease = a part of the work, when two monsters hunt (Config.Pack.Work). Nothing on the screen says so (Brady, 26 Dec 2026)
+function Kit.new(map, survivors, ease)
 	local kit = setmetatable({
 		map = map,
 		props = map.Props,
 		points = map.Points,
 		n = survivors,
+		ease = ease or 1,
 		tasks = {},
 		ticks = {},
 		rng = Random.new(),
@@ -59,7 +61,7 @@ end
 function Kit:need(least, most)
 	local info = Config.Cryptids[State:GetAttribute("Cryptid")]
 	local n = info.Of == "Survivors" and self.n or self.n + 1
-	return math.clamp(math.round((info.Each or 1.5) * n), least or 3, most or 99)
+	return math.clamp(math.round((info.Each or 1.5) * n * self.ease), least or 3, most or 99)
 end
 
 -- Everyone within range hears it from that spot.
@@ -713,14 +715,15 @@ end
 -- The mission is done, and what follows is only its ending: from here on the clock can't take it away any more (Round), he stands
 -- where he is and everybody sees him there. A kill that has begun is over first. text = what stands at the top of the screen.
 function Kit:finish(text, seconds, unseen) -- unseen = he isn't what they should look at
-	local c = Actors.cryptid()
 	self.finished = true
-	while c.killing do
-		task.wait(0.1)
+	for _, c in Actors.monsters() do
+		while c.killing do
+			task.wait(0.1)
+		end
+		c.frozen = true
+		c.stunnedUntil = os.clock() + 0.6 -- whatever he was in the middle of
+		c.char:SetAttribute("SeenUntil", unseen and 0 or workspace:GetServerTimeNow() + seconds) -- Client/Senses
 	end
-	c.frozen = true
-	c.stunnedUntil = os.clock() + 0.6 -- whatever he was in the middle of
-	c.char:SetAttribute("SeenUntil", unseen and 0 or workspace:GetServerTimeNow() + seconds) -- Client/Senses
 	State:SetAttribute("Ending", true) -- nobody has to be afraid of him any more: Client/Score
 	State:SetAttribute("Stage", State:GetAttribute("Stages"))
 	State:SetAttribute("Objective", text)

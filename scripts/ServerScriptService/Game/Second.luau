@@ -165,7 +165,6 @@ function Second:step(dt)
 	if #self.held == 0 or self.kit.finished then
 		return
 	end
-	local c = Actors.cryptid()
 	local hopeless = #free() == 0
 	for _, h in table.clone(self.held) do
 		local s = h.s
@@ -173,6 +172,7 @@ function Second:step(dt)
 			self:done(h)
 			continue
 		end
+		local c = Actors.cryptid(h.part and h.part.Position)
 		if h.part and flat(c.root.Position, h.part.Position) > C.Near then
 			h.left -= dt
 		end
@@ -186,7 +186,7 @@ function Second:step(dt)
 			self:done(h)
 			s.safe = h.safe
 			s.char:SetAttribute("Ends", "gone") -- nobody finds a body
-			Purse.caught(c, s)
+			Purse.caught(s.chaser or c, s)
 			self.kit:announce(s.name .. " can't be found anymore")
 			Actors.kill(s)
 		end

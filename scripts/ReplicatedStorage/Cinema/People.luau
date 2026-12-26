@@ -313,10 +313,10 @@ end
 -- Player1 is always whoever is watching: on every screen the best place in the picture is your own.
 function People.players(f, most, spare)
 	local state = game:GetService("ReplicatedStorage"):FindFirstChild("State")
-	local monster = state and state:GetAttribute("MonsterUserId")
+	local monster, second = state and state:GetAttribute("MonsterUserId"), state and state:GetAttribute("SecondUserId")
 	local ids, seen = {}, {}
 	for _, p in Players:GetPlayers() do
-		if p.UserId ~= monster then
+		if p.UserId ~= monster and p.UserId ~= second then
 			seen[p.UserId] = true
 			table.insert(ids, p == Players.LocalPlayer and 1 or #ids + 1, p.UserId)
 		end

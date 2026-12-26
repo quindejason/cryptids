@@ -286,9 +286,10 @@ return function(kit)
 	end
 	kit:finish("Every bell rings. He has to go", 12)
 	kit:announce("Every bell in the valley rings by itself")
-	local c = Actors.cryptid()
-	c.stunnedUntil = os.clock() + 9 -- he bends down under it
-	kit:hint(c, "The bells! You can't stay")
+	for _, c in Actors.monsters() do
+		c.stunnedUntil = os.clock() + 9 -- he bends down under it
+		kit:hint(c, "The bells! You can't stay")
+	end
 	for i = 1, 5 do
 		if i % 2 == 1 then
 			Effect:FireAllClients("Bell", props.BellRope)
@@ -301,8 +302,10 @@ return function(kit)
 		end
 		if i == 3 then
 			State:SetAttribute("Objective", "He is gone")
-			c.char:SetAttribute("Rest", workspace:GetServerTimeNow())
-			Effect:FireAllClients("DrivenOut", c.char)
+			for _, c in Actors.monsters() do
+				c.char:SetAttribute("Rest", workspace:GetServerTimeNow())
+				Effect:FireAllClients("DrivenOut", c.char)
+			end
 		end
 		task.wait(1.6)
 	end

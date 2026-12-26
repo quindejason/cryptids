@@ -83,10 +83,9 @@ end
 
 function On.Released()
 	Sounds.play("Boom", 0.16, 0.8) -- the roar is what counts
-	local monster = View.cryptid()
-	if rootOf(monster) then
+	for i, monster in View.actors("Cryptid") do
 		Bodies.play(monster, "Roar")
-		task.delay(0.5, function()
+		task.delay(0.5 + (i - 1) * 1.1, function() -- the second one answers
 			if monster.Parent then -- the round can be over by now
 				Sounds.at(voice("Roar"), rootOf(monster), 0.7, 700, 0.9)
 			end
@@ -309,8 +308,8 @@ function On.KillStart(monster, victim)
 	end
 end
 
-local function boast()
-	local monster = View.cryptid()
+local function boast(at)
+	local monster = View.cryptid(at)
 	if rootOf(monster) and voice("") == "Bigfoot" then -- he has roared too. He beats his chest
 		Bodies.play(monster, "Beat")
 		Sounds.at("BigfootBeat", rootOf(monster), 1.2, 200)
@@ -324,7 +323,7 @@ function On.Killed(victim, name)
 	if rootOf(victim) then
 		local at = rootOf(victim).Position
 		task.delay(0.35, Sounds.at, "BodyFall", at, 0.8, 90)
-		task.delay(0.8, boast)
+		task.delay(0.8, boast, at)
 	end
 	Sounds.play("LowHit", mine(victim) and 0.45 or 0.3, 0.8)
 	if not mine(victim) then
@@ -338,7 +337,7 @@ function On.Taken(victim, name)
 	if skin then
 		skin:Destroy()
 	end
-	task.delay(0.8, boast)
+	task.delay(0.8, boast, rootOf(victim) and rootOf(victim).Position)
 	if not mine(victim) then
 		Hud.announce(name .. " is missing")
 		task.wait(3.2)
@@ -463,6 +462,17 @@ function On.Flare(who, hit)
 		end
 	elseif mine(who) then
 		Hud.hint("The flare missed")
+	end
+end
+
+-- The same flare blinded the other monster too
+function On.Dazzled(monster)
+	if rootOf(monster) then
+		Sounds.at(voice(voice("") == "ElSilbon" and "Attack" or "Roar"), rootOf(monster), 0.85, 200, 1.3)
+	end
+	if mine(monster) then
+		Story.flash = 1
+		Eyes.shake = 1
 	end
 end
 

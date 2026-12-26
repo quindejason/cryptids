@@ -122,7 +122,31 @@ function Hunt.Chupacabra(used)
 	end
 end
 
+-- Two monsters: each always knows where the other one is. Only the name, small and quiet.
+local mate
+local function other(on)
+	local who
+	for _, m in on and View.actors("Cryptid") or {} do
+		if m ~= View.char() and m:GetAttribute("Alive") then
+			who = m
+		end
+	end
+	if not who then
+		if mate then
+			mate.Enabled = false
+		end
+		return
+	end
+	if not mate then
+		mate = View.make("BillboardGui", { Name = "Mate", AlwaysOnTop = true, LightInfluence = 0, Size = UDim2.fromOffset(160, 22), StudsOffsetWorldSpace = Vector3.new(0, 5, 0), ResetOnSpawn = false }, View.player:WaitForChild("PlayerGui"))
+		View.tag(mate, 15, { Name = "Text", Size = UDim2.fromScale(1, 1), TextWrapped = false, TextTransparency = 0.2 })
+	end
+	mate.Enabled, mate.Adornee = true, who.PrimaryPart
+	mate.Text.Text = who:GetAttribute("DisplayName") or ""
+end
+
 function Senses.step()
+	other(View.hunting() and View.role() == "Cryptid" and View.alive())
 	local used = {}
 	local id = View.State:GetAttribute("Cryptid")
 	local on = View.phase() == "Hunt" and View.role() == "Cryptid" and View.alive()

@@ -172,7 +172,7 @@ function Truck.step(dt, View, Sounds)
 	end
 
 	-- the floodlights: on the truck, or on whoever stands about in the yard and waits
-	local him = truck:GetAttribute("Watch") and View.cryptid()
+	local him = truck:GetAttribute("Watch") and View.cryptid(truck:GetPivot().Position)
 	for i, y in m.yard do
 		local want = y[2]
 		if him and him.PrimaryPart then

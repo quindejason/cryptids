@@ -71,7 +71,7 @@ function Charms:use(a)
 	if not a.charm then
 		return Combat.stun(a)
 	end
-	local K, c, now = self.kind, Actors.cryptid(), os.clock()
+	local K, c, now = self.kind, Actors.cryptid(a.root.Position), os.clock()
 	if not (Combat.live and a.alive and not a.beingKilled and c and c.alive) or a.using then
 		return false
 	end
@@ -114,21 +114,26 @@ function Charms:use(a)
 		end
 	end)
 	task.delay(time, function()
-		if not (Combat.live and c.alive and c.char.Parent) then
+		if not (Combat.live and #Actors.monsters() > 0) then
 			return
 		end
 		if K.Throw then
-			table.insert(self.areas, { at = at, by = a, till = os.clock() + K.Seconds })
+			table.insert(self.areas, { at = at, by = a, felt = {}, till = os.clock() + K.Seconds })
 			self:step(os.clock())
 			return
 		end
 		if not a.alive or a.beingKilled then
 			return
 		end
-		local d, facing = Combat.facing(a, c)
-		if d <= K.Range and facing > K.Wide and (K.Through or Combat.clearView(a, c)) then
-			self:hits(c, a)
-		elseif a.player then
+		local worked = false
+		for _, m in Actors.monsters() do
+			local d, facing = Combat.facing(a, m)
+			if d <= K.Range and facing > K.Wide and os.clock() >= (m.charmRest or 0) and (K.Through or Combat.clearView(a, m)) then
+				self:hits(m, a)
+				worked = true
+			end
+		end
+		if not worked and a.player then
 			self.kit:hint(a, K.Missed or "It missed him")
 		end
 	end)
@@ -142,23 +147,25 @@ end
 
 -- Ten times a second: who stands in the fire or in the smoke
 function Charms:step(now)
-	local K, c = self.kind, Actors.cryptid()
+	local K = self.kind
 	for i = #self.areas, 1, -1 do
 		local area = self.areas[i]
 		if now > area.till then
 			table.remove(self.areas, i)
 			continue
 		end
-		if c and c.alive and inside(area.at, c.root.Position, K.Radius) then
-			if not area.felt then
-				area.felt = true
-				self:hits(c, area.by, area.at)
-				c.tameUntil = now
+		for _, c in Actors.monsters() do
+			if inside(area.at, c.root.Position, K.Radius) then
+				if not area.felt[c] then
+					area.felt[c] = true
+					self:hits(c, area.by, area.at)
+					c.tameUntil = now
+				end
+				c.tame, c.tameUntil = K.Pace, math.max(c.tameUntil or 0, now + 0.35)
 			end
-			c.tame, c.tameUntil = K.Pace, math.max(c.tameUntil or 0, now + 0.35)
-		end
-		if K.Draws and c then
-			c.lamp, c.lampUntil = area.at, now + 0.35 -- Game/Dive
+			if K.Draws then
+				c.lamp, c.lampUntil = area.at, now + 0.35 -- Game/Dive
+			end
 		end
 		if K.Hides then
 			for _, s in Actors.survivors() do

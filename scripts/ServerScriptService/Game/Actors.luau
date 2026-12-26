@@ -111,13 +111,38 @@ function Actors.survivors()
 	return out
 end
 
-function Actors.cryptid()
+-- Every monster that is still in the round. A bought round has two of the same kind (Game/Pack).
+function Actors.monsters()
+	local out = {}
 	for _, a in Actors.list do
-		if a.role == "Cryptid" then
-			return a
+		if a.role == "Cryptid" and a.alive then
+			table.insert(out, a)
 		end
 	end
-	return nil
+	return out
+end
+-- The monster. If there are several: the one nearest to that place. Without a place the one who was drawn, or whoever is left of them.
+function Actors.cryptid(near)
+	local best, far
+	for _, a in Actors.list do
+		if a.role == "Cryptid" then
+			local d = (a.alive and 0 or 1e6) + (near and (a.root.Position - near).Magnitude or 0)
+			if not best or d < far then
+				best, far = a, d
+			end
+		end
+	end
+	return best
+end
+
+-- Is no monster closer to that place than this?
+function Actors.far(place, d)
+	for _, a in Actors.monsters() do
+		if ((a.root.Position - place) * Vector3.new(1, 0, 1)).Magnitude < d then
+			return false
+		end
+	end
+	return true
 end
 
 -- The joints let go and the body crumples where it was dropped. Once it lies still it stays
@@ -315,7 +340,7 @@ function Actors.step(dt)
 					local chasing = false
 					if a.root.AssemblyLinearVelocity.Magnitude > 8 then
 						for _, s in Actors.survivors() do
-							chasing = chasing or s.chaseFrom ~= nil -- Combat.look
+							chasing = chasing or s.chaseFrom ~= nil and s.chaser == a -- Combat.look
 						end
 					end
 					a.effort = math.max(0, (a.effort or 0) + (chasing and dt or -dt))

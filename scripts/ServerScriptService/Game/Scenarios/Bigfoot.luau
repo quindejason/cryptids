@@ -32,7 +32,7 @@ return function(kit)
 	---------------------------------------------------------------- the floodlights
 	local near, rest, over = 0, 0, false
 	kit:everyTick(function(dt)
-		local c, now = Actors.cryptid(), os.clock()
+		local c, now = Actors.cryptid(middle), os.clock()
 		if over or not (c and c.alive and Combat.live) then
 			return
 		end
@@ -229,12 +229,10 @@ return function(kit)
 				end
 			end
 		end
-		local c = Actors.cryptid()
 		for kind, n in want do
 			if n > 0 and (lie[kind] or 0) <= n and #free > 0 then
-				local from = c and c.root.Position or middle
 				for i = 1, #free do
-					if (free[i].Position - from).Magnitude > FAR then
+					if Actors.far(free[i].Position, FAR) then
 						kit:item(kind, table.remove(free, i).CFrame)
 						break
 					end
@@ -398,8 +396,7 @@ return function(kit)
 	local set = workspace:GetServerTimeNow()
 	truck:SetAttribute("Drives", set)
 	task.delay(2.4, function() -- he has lost them, and he knows it
-		local c = Actors.cryptid()
-		if c and c.alive then
+		for _, c in Actors.monsters() do
 			c.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + ROLLS)
 			kit:sound("BigfootRoar", c.root, 1, 320)
 		end
