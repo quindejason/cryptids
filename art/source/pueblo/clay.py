@@ -21,7 +21,7 @@ from carpentry import NOTES, write_notes
 MUD = dye("Mud", (150, 104, 74), .10)
 CANE = dye("Rough", (168, 142, 100), .22)
 CANEOLD = dye("Rough", (120, 100, 74), .22)
-LEAF, LEAFOLD, LEAFIN = dye("Thatch", (176, 152, 108), .22), dye("Thatch", (138, 124, 98), .24), dye("Thatch", (122, 100, 70), .16)
+LEAF, LEAFOLD, LEAFIN = dye("Thatch", (158, 138, 104), .09), dye("Thatch", (134, 120, 96), .10), dye("Thatch", (122, 100, 70), .12)
 TILE, CHANNEL = dye("Slab", (178, 96, 64), .26), dye("Slab", (134, 74, 52), .20)
 CEMENT = dye("Slab", (150, 142, 132), .10)
 REDFLOOR = dye("Slab", (142, 74, 58), .12)
@@ -224,7 +224,6 @@ class Casa(House):
                 off.append([tuple(k) for k in q])
             marks = [dict(at=o, cut=.9) for o in cut + off]
             if dado:
-                wob = lambda x: .05 * math.sin(x * .9 + self.r.bit_generator.seed_seq.entropy % 7) if False else 0
                 for z in (tz, tz + .2):
                     marks.append(dict(at=[(x0, z), (x1, z)], closed=False))
             v, t, mid = fill(line, marks, step, r)
@@ -392,7 +391,7 @@ class Casa(House):
                     s.tube([q(.02), q(.1), q(.14), q(.18), q(.32), q(.5), q(.68), q(.82), q(.86), q(.9), q(.98)], [.1, .1, .15, .085, .075, .13, .075, .085, .15, .1, .1], w.trim, 7)
                 s.box((wide - .4, .2, .2), P(mid, c, lo + tall * .5), w.trim, m)
                 self.note("solid", P(mid, c, lo + tall / 2), (wide, .3, tall), m)
-                self.note("lit" if h.get("lit") else "dim", P(mid, half - .3, lo + tall / 2), (wide - .3, .05, tall - .3), m)
+                self.note("lit" if h.get("lit") else "pane", P(mid, half - .3, lo + tall / 2), (wide - .3, .05, tall - .3), m)
             a = h.get("shut", 112 if kind == "vault" else 100)          # shutters: 0 = closed
             for e in (-1, 1):
                 if h.get("noshut") or (h.get("one") and e != h["one"]):
@@ -477,9 +476,9 @@ class Casa(House):
                 u0 = long * i / rows
                 x = left(u0) - r.uniform(0, .5)
                 while x < right(u0) - .1:
-                    wd = r.uniform(.8, 1.3)
+                    wd = r.uniform(.9, 1.7)
                     if shut(x + wd / 2, u0 + .7) and not (near(x + wd / 2, u0 + .7) and r.random() < .3):
-                        self.tuft(P, x, min(x + wd, right(u0) + .3), u0, long / rows, i == 0 and fringe, r.random() < .3, right, left, long)
+                        self.tuft(P, x, min(x + wd, right(u0) + .3), max(0, u0 + r.uniform(-.3, .3)) if i else 0, long / rows, i == 0 and fringe, r.random() < .3, right, left, long)
                     x += wd
         elif kind == "tile":
             step, rows = .98, max(3, round(long / 1.5))
@@ -558,29 +557,35 @@ class Casa(House):
                         self.note("roof", P((a + b) / 2, (u0 + u1) / 2, .1), (b - a, u1 - u0, .5), m)
 
     def tuft(self, P, x0, x1, u0, step, eave, old, right, left, full):
-        """A handful of palm leaf: thick and ragged below, thin above."""
+        """A handful of palm leaf: blades that lie over each other, each with its own ragged end, thick below and thin above."""
         s, r = self.s, self.r
         strip = LEAFOLD if old else LEAF
         v = (strip[0] + strip[1]) / 2
-        k = 3
+        k = 3 if not eave else 4
         u1 = min(u0 + step * 1.95, full + .05)
-        xs = np.linspace(x0, x1, k + 1)
-        thick = r.uniform(.24, .36)
-        low = u0 - r.uniform(.02, .3, k + 1) - (r.uniform(.2, .75, k + 1) if eave else 0)
-        ups = np.array([min(max(q, left(u1) - .1), right(u1) + .1) for q in xs])
-        droop = (-.3 if eave else -.02) + r.uniform(-.05, .05, k + 1)
+        thick = r.uniform(.22, .34)
+        skew = r.normal(0, .09)
+        w = (x1 - x0) / k
+        lim = lambda x, u: min(max(x, left(max(u, 0)) - .35), right(max(u, 0)) + .35)
         def work():
             for i in range(k):
-                notch = r.uniform(.05, .3)
-                a, b = P(xs[i], low[i], thick + droop[i]), P(xs[i + 1] - .03, low[i + 1] + notch, thick + droop[i + 1])
-                c, d = P(ups[i + 1], u1, .05), P(ups[i], u1, .05)
-                n = unit(np.cross(b - a, d - a))
+                a, b = x0 + w * i - r.uniform(.02, .1), x0 + w * (i + 1) + r.uniform(.0, .12)
+                low = u0 - (r.uniform(.35, 1.25) if eave else r.uniform(.0, .5))
+                h = thick + r.uniform(-.05, .05) - (.34 if eave else 0)
+                tip = r.uniform(.25, .75)
+                e0, e1 = low + r.uniform(.12, .5), low + r.uniform(.12, .5)
+                f = [P(lim(a, e0), e0, h), P(lim(a + (b - a) * tip, low), low, h - .05), P(lim(b, e1), e1, h - .02), P(lim(b + skew, u1), u1, .06), P(lim(a + skew, u1), u1, .04)]
+                n = unit(np.cross(f[2] - f[0], f[4] - f[0]))
                 n = n if n[2] > 0 else -n
-                s._quad([a, b, c, d], n, [(0, v), (0, v), (u1 - u0, v), (u1 - u0, v)])
-                e, f = P(xs[i], low[i] + .25, .0 + droop[i] * .8), P(xs[i + 1] - .03, low[i + 1] + notch + .25, .0 + droop[i + 1] * .8)
-                n = unit(np.cross(b - a, e - a))
-                n = n if n.dot(P(0, -1) - P(0, 0)) > 0 else -n
-                s._quad([a, b, f, e], n, [(0, v), (0, v), (.4, v), (.4, v)])
+                g = tuple(range(5)) if np.cross(f[1] - f[0], f[2] - f[0]) @ n > 0 else tuple(range(5))[::-1]
+                uv = [(e0, v), (low, v), (e1, v), (u1, v), (u1, v)]
+                s.add(f, [n] * 5, [g], [tuple(uv[q] for q in g)])
+                if eave or r.random() < .55:                          # what one sees of it from below
+                    d = [f[0], f[1], f[2], P(lim(b, e1 + .4), e1 + .4, .0 - (.3 if eave else 0)), P(lim(a, e0 + .4), e0 + .4, .0 - (.3 if eave else 0))]
+                    n = unit(P(0, -1, -.5) - P(0, 0, 0))
+                    g = tuple(range(5)) if np.cross(d[1] - d[0], d[2] - d[0]) @ n > 0 else tuple(range(5))[::-1]
+                    uv = [(0, v), (0, v), (0, v), (.5, v), (.5, v)]
+                    s.add(d, [n] * 5, [g], [tuple(uv[q] for q in g)])
         s._one(work)
 
     def tile(self, p, x, u, n, long, top):

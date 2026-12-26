@@ -36,7 +36,7 @@ end
      A shot in a film can change any of these, and also lat (turns the sky, so that the moon
      hangs where the shot needs it) and moonSize. ]]
 local Looks = {
-	Lobby = { indoors = true, clock = 0, moon = 0, ambient = rgb(11, 11, 14), outdoor = rgb(8, 9, 14), density = 0, haze = 0, fog = rgb(30, 30, 36), cover = 0, cloud = rgb(0, 0, 0), saturation = -0.32, tint = rgb(240, 246, 240), contrast = 0.16, exposure = 0.6 },
+	Lobby = { indoors = true, clock = 0, moon = 0, ambient = rgb(11, 11, 14), outdoor = rgb(8, 9, 14), density = 0, haze = 0, fog = rgb(30, 30, 36), cover = 0, cloud = rgb(0, 0, 0), saturation = 0, tint = rgb(255, 248, 238), contrast = 0.12, exposure = 0.6 },
 	Hall = { indoors = true, clock = 0, moon = 0, ambient = rgb(5, 5, 7), outdoor = rgb(0, 0, 0), density = 0, haze = 0, fog = rgb(0, 0, 0), cover = 0, cloud = rgb(0, 0, 0), saturation = -0.32, tint = rgb(234, 244, 238), contrast = 0.16, exposure = 0.7 },
 	Chupacabra = { clock = 1.4, moon = 1.8, ambient = rgb(24, 25, 34), outdoor = rgb(68, 74, 102), density = 0.46, haze = 5, fog = rgb(70, 66, 74), cover = 0.62, cloud = rgb(120, 124, 150), saturation = -0.2, tint = rgb(255, 246, 234), contrast = 0.12, exposure = 0.75 },
 	Mothman = { mist = 1, clock = 0.6, moon = 1.6, ambient = rgb(20, 25, 32), outdoor = rgb(66, 80, 94), density = 0.5, haze = 6, fog = rgb(70, 82, 88), cover = 0.78, cloud = rgb(96, 112, 126), saturation = -0.34, tint = rgb(236, 246, 248), contrast = 0.12, exposure = 1 },

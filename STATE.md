@@ -28,7 +28,7 @@
 | Four maps and four scenarios | Stand-ins until Brady's are ready. The newest house pass is taken out. Bots have won Chupacabra again; the other three have not been won again since the rebuild. |
 | Two hits | **New,** for all monsters: the first hurts, the second starts the kill. Seen in bot rounds with El Silbón and the Chupacabra, and played as El Silbón. |
 | El Silbón's objective | **New,** the real one: 7 bones on doorsteps, bury 3 to 5. Bots won it with the monster still and with it hunting. |
-| Lobby: the archive's reading room | Built and polished |
+| Lobby: the archive, new since 26 Dec (Mothman under the glass roof, six cases) | In the shared place, version 368, not published. No round played over it yet |
 | Screens: old case file look, 15 pictures | Built and polished. Not checked on a phone. |
 | Sound: 208 recordings, one mixer | Built. Levels measured by program; Claude can't hear it. |
 | The roll | **Approved by Brady** ("the roll is perfect"). A row of glass bays with a black shape in each, `Cinema/Reel`. It lands, stays 1 s, then goes in: the name fills the screen, the narrator says it, and the opening film follows. 9.3 s. |
@@ -57,7 +57,7 @@
 3. Bots win Mothman, Bigfoot and Yeti once more.
 4. **Done:** two hits and El Silbón's bones. Next: real objectives for the Wendigo and Krampus, once their proposals are settled.
 
-**The maps are being remade** (since 26 Dec, Bigfoot first): a new way to build, in `method/MAPS-REMAKE.md`. **Bigfoot's new map is in the shared place since 26 Dec, 05:00 ET** (saved, not published). It is checked for flicker, clipping and who fits where. The monsters' Claude is trying it in real rounds and gives the film new camera spots. **In progress: the lobby,** which Brady gave to us. All its models are made and uploaded (`art/source/archive/`, ArchiveHall 105003523772808, ArchiveThings 71667971565110), and `CinemaBuilders/Archive.luau` puts them together. It runs and was looked at in Blender (`tools/stage.py`), not yet in Studio, and `workspace.Lobby` is still the old one. After it: El Silbón.
+**The maps are being remade** (since 26 Dec, Bigfoot first): a new way to build, in `method/MAPS-REMAKE.md`. **Bigfoot's new map is in the shared place since 26 Dec, 05:00 ET** (saved, not published). It is checked for flicker, clipping and who fits where. The monsters' Claude is trying it in real rounds and gives the film new camera spots. **In progress: the lobby,** which Brady gave to us. All its models are made and uploaded (`art/source/archive/`, ArchiveHall 105003523772808, ArchiveThings 71667971565110), and `CinemaBuilders/Archive.luau` puts them together. It runs and was looked at in Blender (`tools/stage.py`), not yet in Studio, and `workspace.Lobby` is still the old one. After it: El Silbón. **State 07:10 ET:** the new lobby is in too. Next: the monsters' Claude runs a round over it; then El Silbon: fix the corners in `art/source/pueblo/clay.py` (list in CHANGELOG 07:10), the other eleven houses in `pueblo/houses.py`, `trees.py`, `things.py`, then the map, by the plan in `method/builds/el-silbon-map.md`.
 
 **Brady's side:** new versions of quindejason's four, one at a time: Bigfoot is done, next Yeti, Mothman, Chupacabra.
 

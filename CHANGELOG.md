@@ -678,3 +678,12 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **Three real clients at once** (`StudioTestService`): the draw, Bigfoot against somebody in a hollow tree, Krampus's chain on another player. All three work on both screens.
 - **Plan:** `plan/NEXT.md` is new, the old one is in `archive/`.
 - **Untested:** see the end of `plan/NEXT.md`.
+### 2026-12-26 07:10 ET | bradyf81's Claude (maps)
+**The new lobby is in the shared place (saved as version 368, not published). El Silbon's village: the first two houses stand in Blender.**
+- **Lobby:** `workspace.Lobby` is built new by `CinemaBuilders.Archive` at (0, 0, 0), 1,710 parts, 67 lights, nothing missing. Same names as before: `Lobby`, `FireGlow`, `Clock`, `Spawn1..10`. The real bodies of six cryptids stand in glass cases, Mothman hangs under the glass roof in front of the moon (Brady chose him as the centrepiece). New in ServerStorage: `ForgeKit.Archive`, scripts `Archive`, `ArchiveHall`, `ArchiveThings`; `Forge` has new surfaces.
+- **Backup:** `ServerStorage.Backup_2026-12-26_Lobby` holds the old lobby and the old `Forge`, `MapKit` and `Client/Night`.
+- **`Client/Night`, look "Lobby" only:** saturation -0.32 to 0, tint (240,246,240) to (255,248,238), contrast .16 to .12. The place has its own ColorCorrection (saturation -.3) and the game adds this one on top, so wood and brass had gone grey.
+- **Uploads behind it:** hall 81613022066330, things 80712195559509, scripts 107760907878877 (the plaque text got smaller after that pack: take `Archive.luau` from the repo).
+- **Seen:** the hall, the cases and Mothman in the Edit view with the lobby's night look. In my test copy: walked by test characters, about 60 fps, clipping check run.
+- **Untested:** a countdown, roll and round over it, the raffle panel, power going out, the clipping check with the real bodies, phones.
+- **El Silbon:** `art/source/pueblo/clay.py` (clay walls, palm and tile roofs) ran for the first time, `houses.py` has Widow and Baker. **Open there:** the two walls at a corner leave a thin dark gap and their painted bands don't meet; a thin upright seam shows in long front walls; the bare clay in the holes is too dark and shiny.

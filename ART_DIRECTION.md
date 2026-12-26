@@ -165,3 +165,6 @@ Answers go under the topics above. Then delete the question.
 
 ## Taste shown in another game (background only)
 For the lobby of [fnaf-company](https://github.com/quindejason/fnaf-company/blob/main/ART_DIRECTION.md), quindejason chose a realistic, scary look over a cartoony one: night, thick fog, a few flickering lights, muted colours, and a slow, creepy drone for music. **These are not decisions for Cryptids.** Use them to ask better questions, not to skip asking.
+
+### Lobby centrepiece (26 Dec 2026, Brady)
+Brady settled it, told to me by the project's coordinator: **Mothman is the centrepiece of the lobby.** How: his own body at 1.25 of his size, hung on chains at (0, 28.5, -2) under the glass roof, the moon (image 73319876272069) right behind him, the other six in glass cases in a half circle below. The warm look of the hall is my own default, not Brady's word.

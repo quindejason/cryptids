@@ -392,7 +392,7 @@ return function(centre, name)
 		{ "Chupacabra", 29.4, 4, "FOUND STANDING. NOT A DROP LEFT IN THE HERD." },
 	}
 	local function plaque(cf, title, text)
-		words(cf, V3(4, 1.1, 0.04), "<b>" .. title .. "</b>\n" .. text, rgb(30, 22, 14), 17)
+		words(cf, V3(4, 1.1, 0.04), "<b>" .. title:gsub("ó", "Ó") .. "</b>\n" .. text, rgb(30, 22, 14), 14)
 	end
 	local GLASS = { CastShadow = false, CanTouch = false, Transparency = 0.9, Reflectance = 0.06, Name = "Glass" }
 	for i, s in stands do
