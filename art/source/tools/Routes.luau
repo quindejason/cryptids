@@ -25,7 +25,7 @@ return function(map, o)
 		for _, q in list do
 			if q[1] ~= "SurvivorSpawns 1" and not goes(me, first, q[2] + V3(0, 1.5, 0)) then
 				local near
-				for r = 1, 3 do for a = 0, 315, 45 do near = near or goes(me, first, q[2] + V3(math.cos(math.rad(a)) * r, 1.5, math.sin(math.rad(a)) * r)) and r end end
+				for r = 1, 4.5, 0.5 do for a = 0, 315, 45 do near = near or goes(me, first, q[2] + V3(math.cos(math.rad(a)) * r, 1.5, math.sin(math.rad(a)) * r)) and r end end
 				if not near or near > 1 then bad += 1 say("no way to %s at %.0f, %.1f, %.0f%s", q[1], q[2].X - c.X, q[2].Y, q[2].Z - c.Z, near and " (but " .. near .. " studs beside it)" or "") end
 			end
 		end
@@ -36,10 +36,11 @@ return function(map, o)
 		local mon = g:GetAttribute("Monster")
 		if mon ~= nil and (not o.only or table.find(o.only, g.Name)) then
 			local cf, size = g:GetAttribute("At"), g:GetAttribute("Room")
-			if not cf then -- its walls tell how big it is
-				local lo, hi = Vector3.one * 1e9, -Vector3.one * 1e9
-				for _, p in g:GetChildren() do if p:IsA("BasePart") and p.Name == "Solid" and p.Size.Y > 4 then lo, hi = lo:Min(p.Position), hi:Max(p.Position) end end
-				cf, size = CFrame.new((lo + hi) / 2), hi - lo
+			if not size then -- its walls tell how big it is, in its own directions
+				local own, lo, hi = cf or CFrame.new(), Vector3.one * 1e9, -Vector3.one * 1e9
+				for _, p in g:GetChildren() do if p:IsA("BasePart") and p.Name == "Solid" and p.Size.Y > 4 then local v = own:PointToObjectSpace(p.Position) lo, hi = lo:Min(v), hi:Max(v) end end
+				local mid = (lo + hi) / 2
+				cf, size = own * CFrame.new(mid.X, cf and 5 or mid.Y, mid.Z), hi - lo
 			end
 			local step, rows, count = o.step or 2.5, {}, { 0, 0, 0 }
 			local mouth

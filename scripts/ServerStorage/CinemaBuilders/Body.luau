@@ -21,9 +21,10 @@ local Specs = {
 			LeftHip = V3(-0.4, -0.3, -0.06), LeftKnee = V3(-0.56, -2.7, 0), LeftAnkle = V3(-0.62, -5.43, 0.26),
 			LeftShoulder = V3(-0.8, 2.75, -0.02), LeftElbow = V3(-1.03, 1.3, 0), LeftWrist = V3(-1.16, -0.17, -0.18),
 		},
-		on = { Hat = "Head", Hair = "Head", Shirt = "UpperTorso", Sack = "UpperTorso", SackNeck = "UpperTorso" },
-		hidden = { SackNeck = true }, -- only for his own view
-		soft = { Shirt = true, Hat = true, Hair = true, LeftLowerLeg = true, RightLowerLeg = true, LeftUpperArm = true, RightUpperArm = true, LeftUpperLeg = true, RightUpperLeg = true, LowerTorso = true, Sack = true }, -- thin cloth: seen from both sides
+		on = { Hat = "Head", Hair = "Head", Shirt = "UpperTorso", Sack = "UpperTorso", SackNeck = "UpperTorso", SackOpen = "UpperTorso", SackInside = "UpperTorso" },
+		hidden = { SackNeck = true, SackOpen = true, SackInside = true }, -- for his own view, and for the kill (Client/Motion)
+		plain = { SackInside = Color3.fromRGB(26, 20, 15) }, -- no picture on it, only this colour
+		soft = { Shirt = true, Hat = true, Hair = true, LeftLowerLeg = true, RightLowerLeg = true, LeftUpperArm = true, RightUpperArm = true, LeftUpperLeg = true, RightUpperLeg = true, LowerTorso = true, Sack = true, SackOpen = true }, -- thin cloth: seen from both sides
 		hull = { V3(1.8, 6.4, 1.8), V3(0, 0.9, 0) },
 		eyes = { V3(0.13, 4.13, -1.02), V3(-0.13, 4.13, -1.02) }, -- his right, his left
 	},
@@ -92,6 +93,29 @@ Specs.Yeti = { -- a bear that has stood up: his head is far in front of his shou
 	eyes = { V3(0.268, 3.46, -2.52), V3(-0.268, 3.46, -2.52) },
 }
 
+Specs.Mothman = { -- wings of two thin sheets each, on a net of bones that Client/Wings moves. art/source/mothman
+	tall = 6.05,
+	root = V3(2, 2, 1),
+	mark = { "ManeBack", V3(0, 2.35, 0.45) },
+	rename = { Fore = "LeftFore", Hind = "LeftHind" }, -- a mesh comes in under the name it was first given in Blender
+	joints = {
+		Root = V3(0, 0, -0.10), Waist = V3(0, 0.65, -0.28), Neck = V3(0, 2.45, -0.42),
+		LeftHip = V3(-0.44, 0.03, -0.27), LeftKnee = V3(-0.765, -1.99, -0.22), LeftAnkle = V3(-0.93, -5.07, 0.13),
+		LeftShoulder = V3(-1.02, 2.01, -0.28), LeftElbow = V3(-1.50, 0.57, -0.08), LeftWrist = V3(-1.88, -1.35, -0.86),
+	},
+	on = {
+		Eyes = "Head", Mane = "Head", Trunk = "UpperTorso", HipFur = "LowerTorso", LeftArmFur = "LeftUpperArm", RightArmFur = "RightUpperArm", LeftLegFur = "LeftUpperLeg", RightLegFur = "RightUpperLeg",
+		LeftFore = "UpperTorso", LeftHind = "UpperTorso", LeftWingFur = "UpperTorso", RightFore = "UpperTorso", RightHind = "UpperTorso", RightWingFur = "UpperTorso",
+	},
+	soft = {
+		Mane = true, Trunk = true, HipFur = true, LeftArmFur = true, RightArmFur = true, LeftLegFur = true, RightLegFur = true, LeftFore = true, LeftHind = true, LeftWingFur = true,
+		RightFore = true, RightHind = true, RightWingFur = true,
+	},
+	glow = { Eyes = { "rbxassetid://123510513948711", Color3.fromRGB(255, 44, 24), 2.2 } }, -- they shine by themselves: mask, colour, strength
+	hull = { V3(2, 6.4, 2), V3(0, 0.8, 0) },
+	eyes = { V3(0.335, 3.17, -1.24), V3(-0.335, 3.17, -1.24) },
+}
+
 Specs.LochNess = {
 	serpent = true, -- no arms and legs: one skeleton in a part of its own, moved by Client/Serpent
 	scale = 1.2, -- 36 studs from nose to tail
@@ -155,6 +179,14 @@ local function build(id, file, at)
 			if s.tint and p:FindFirstChildOfClass("SurfaceAppearance") then
 				p:FindFirstChildOfClass("SurfaceAppearance").Color = s.tint[s.soft[p.Name] and "fur" or "skin"]
 			end
+		end
+		local shine = s.glow and s.glow[p.Name]
+		if shine then
+			local skin = p:FindFirstChildOfClass("SurfaceAppearance")
+			skin.EmissiveMaskContent, skin.EmissiveTint, skin.EmissiveStrength = Content.fromUri(shine[1]), shine[2], shine[3]
+		end
+		if s.plain and s.plain[p.Name] then
+			p.Color, p.Material = s.plain[p.Name], Enum.Material.Fabric
 		end
 		if s.hidden and s.hidden[p.Name] then
 			p.Transparency, p.CastShadow = 1, false

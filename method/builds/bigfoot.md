@@ -22,7 +22,10 @@
 - **The kill follows his words one to one:** up, roar, down. It takes 3 s, and the lifted body hangs still while he roars.
 - **A film with one place per take,** and every take ends in black. Bigfoot is seen once, for two seconds, half hidden.
 - **Where people stand was found with rays,** not by eye: from the camera to the head, the hands and the thing they work on.
-- **The film's truck** is the real one of the map, moved with `f:borrow(truck, "Pivot", ...)` along `Truck.along`. The last take needs a clear line from the camera past the latrine to the redwood at (-28, 155): check it when something is built there.
+- **The film's truck** is the real one of the map, moved with `f:borrow(truck, "Pivot", ...)` along `Truck.along`. Since 26 Dec it stands on the new map: 1. a print in front of the dozer at (-143.7, 60.8), 2. three men at cards in Bunkhouse 1, a full drum comes through the south door, 3. the repair at the truck's own place, 4. the truck drives past the camera and over the bridge, and he leans out from behind the hollow redwood at (-81.7, 118.1). The last take needs a clear line from about (5, 88) along the road to that tree: check it when something is built there.
+- **The map's own lamps burn faces white** when a film stands next to them. `dim(take, k)` turns down those around each set, only while the film runs.
+- **Parts of a moved model must be put back after the model** (`Film.finish`, 26 Dec). They were put back in any order, so half of the truck's parts flew 380 studs away, in play after each film and, worse, in the place itself after each `_G.tidy()` of a preview in Edit. Now whole things first, then parts. After previews in Edit, look whether the borrowed models are whole before saving.
+- **A `local` must stand above the function that uses it.** `dim` read two tables that were declared below it: nil, an error in each frame, and three takes without people, while a still in Edit looked fine from another call. After each recording read the errors in LogService too.
 - **The film's right-hand pose is the left one mirrored** (`PeekRight`), because the good tree stood on the other side.
 
 ## What failed, and what fixed it

@@ -78,6 +78,41 @@ Config.Stun = {
 	MinFlares = 3,
 }
 
+--[[ One thing per monster that it can't stand (Game/Charms). PerSurvivor, Least = how many are on the map. Rest: seconds after one has worked before the next can.
+     Flinch: he starts back for so long. Wind: before a throw leaves the hand.
+     Name on the screen, Short under the button, Model in CinemaKit and WorkKit, Icon in Shared/Art. Range in studs, Wide = how far off the middle still counts
+     (1 = dead ahead, -1 = anywhere), Through = also behind walls. After = seconds from the key until it works. Seconds = how long. Pace = what is left of his speed.
+     Still = he can't attack or use his ability. NoAbility = only the second. Throw = it lands on the ground and works Radius studs around. Hides = whoever stands in it can't be found.
+     Folklore: El Silbon's whip and the Windigo's fire and hot fat are in the old stories. The bell, the camera and the smoke against these three are our own idea. ]]
+Config.Charms = {
+	PerSurvivor = 0.35, Least = 2, Rest = 10, Flinch = 0.7, Wind = 0.25,
+	Krampus = {
+		Name = "Hand bell", Short = "Bell", Model = "CharmBell", Icon = "HandBell", Range = 38, Wide = -1, Through = true, After = 0.3, Seconds = 5, Pace = 0.45, NoAbility = true,
+		Tip = "Ring it when he is close. He can hardly walk or throw", Works = "He can't stand it. Run!", Hit = "The bell! Your legs won't carry you",
+		Missed = "He was too far away",
+	},
+	ElSilbon = {
+		Name = "Whip", Short = "Whip", Model = "CharmWhip", Icon = "Whip", Range = 21, Wide = 0.5, After = 0.36, Seconds = 6, Pace = 0.8, Still = true,
+		Tip = "Crack it at him. He can't strike or count for a while", Works = "He remembers the whip. Run!", Hit = "The whip! You can't lift the sack",
+	},
+	Wendigo = {
+		Name = "Pot of hot fat", Short = "Hot fat", Model = "CharmFat", Icon = "HotFat", Range = 28, Wide = 0.55, Throw = true, Radius = 8.5, Seconds = 9, Pace = 0.38,
+		Tip = "Throw it in its way. It hates the fire", Works = "It hates the fire. Run!", Hit = "Fire! Go around it",
+	},
+	Yeti = {
+		Name = "Burning juniper", Short = "Smoke", Model = "CharmSmoke", Icon = "Juniper", Range = 26, Wide = 0.55, Throw = true, Radius = 13, Seconds = 9, Pace = 0.6, Hides = true,
+		Tip = "Throw it. In the smoke he can't find you", Works = "He has lost you in the smoke", Hit = "Smoke! You can't see their tracks",
+	},
+	Bigfoot = {
+		Name = "Flash camera", Short = "Flash", Model = "CharmCamera", Icon = "Camera", Range = 34, Wide = 0.5, After = 0.35, Seconds = 4.5, Pace = 0.7,
+		Tip = "Take his picture. The flash blinds him", Works = "Got him! Now run", Hit = "The flash! You can't see",
+	},
+}
+
+-- The last survivor (Game/Last): Seconds until first light, Small more for everybody the group was short of five. Heart: he hears it so often. Burst: how long they
+-- are faster at first. Patience: so many looks in a row before the clock stands still. Dawn: the sky gets lighter for the last seconds.
+Config.Last = { Seconds = 90, Small = 10, Heart = 12, Burst = 3, Patience = 3, Dawn = 22, Win = "First light came, and somebody was still there to see it." }
+
 -- A chase: it sees somebody closer than Near. It has lost them when nothing was to be seen of them for Lose seconds. Then its
 -- senses can't find them for Quiet seconds, and their breath comes back twice as fast.
 Config.Chase = { Near = 60, Lose = 2.5, Quiet = 8 }
@@ -148,6 +183,7 @@ Config.Cryptids = {
 		Place = "Widow Fork, California",
 		Year = 1958,
 		Speed = 16, -- slow and heavy, but his arms are long and he keeps going
+		Miss = { Cooldown = 1.9, Slow = 1.7 }, -- a blow into the air: seconds until the next, seconds he walks slowly. Without it: Config.Kill
 		Scale = 1,
 		Reach = 11.5,
 		Wide = 2.2,
@@ -168,13 +204,15 @@ Config.Cryptids = {
 		Year = 1951,
 		Speed = 17.6, -- a bear's sprint: the fastest of all for a moment, and soon out of breath
 		Each = 0.75, -- dynamite. Half of the others: it is a long way through a snowstorm for every stick (Brady, 26 Dec 2026)
+		Miss = { Cooldown = 2.2, Slow = 2 }, -- he lies in the snow
 		Scale = 1,
-		Reach = 11,
+		Reach = 16, -- he throws himself at you. A step to the side, late, and he slides past
 		Wide = 2.4,
 		Camera = { Back = 15.5, Up = 2 },
 		Ability = { Name = "Whiteout", Cooldown = 32, Tip = "Breathe in, roar, and blind the climbers with a wall of snow" },
 		Winded = { After = 6, Speed = 12, Seconds = 5, Kill = 8 }, -- like Bigfoot's
-		Sense = "You can follow fresh footprints in the snow. A long chase leaves you out of breath.",
+		Downhill = { Steep = 0.17, Pace = 0.85, Stay = 0.7 }, -- his weak side, from the old stories: run downhill and his long hair falls over his eyes. Steep = studs down for each stud ahead (0.17 = 10 degrees). Stay: seconds it takes him to shake it off
+		Sense = "You can follow fresh footprints in the snow. Downhill your hair falls over your eyes.",
 		Case = "The slides shut every road out. Blast one open.",
 		Win = "They blew the tunnel and didn't look back.",
 		Lose = "The road out is still shut.",
@@ -199,7 +237,7 @@ Config.Cryptids.ElSilbon = {
 	Whistle = 8, -- seconds. He makes no other sound, and he can't hold it back
 	Sense = "You whistle every eight seconds. The closer you are, the fainter they hear it.",
 	Case = "He whistles seven notes. If they sound close, he is far away.",
-	Win = "They buried the last bone. The band played until morning.",
+	Win = "They buried the bones and rang his seven notes. The band played until morning.",
 	Lose = "In the morning there was a new sack of bones to count.",
 	Film = 47.4,
 }
@@ -234,7 +272,7 @@ Config.Cryptids.Krampus = {
 	Speed = 17,
 	Scale = 1,
 	Winded = { After = 9, Speed = 12, Seconds = 4, Kill = 10 }, -- like Bigfoot's. After a kill his basket is heavy: the others get a head start
-	Reach = 10.5,
+	Reach = 11, -- the birch: far, but narrow. A step to the side is enough
 	Wide = 1.9,
 	Camera = { Back = 15, Up = 2.2 },
 	-- Range: studs, where he can lock on. Far: how much longer the chain is than that, for whoever runs from it. Lock: how many degrees beside them he may look. Speed: studs a second. Turn: degrees a second that it bends after

@@ -6,6 +6,7 @@ local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
+local Cues = require(script.Parent.Cues)
 local State, Config, Art = View.State, View.Config, View.Art
 local Inputs = ReplicatedStorage:WaitForChild("Inputs")
 
@@ -22,19 +23,19 @@ end
 -- Top left: what to do
 local case = View.group(gui, Vector2.zero, UDim2.fromOffset(26, 64), UDim2.fromOffset(500, 130))
 local card = View.shade(View.frame(case, { Size = UDim2.fromOffset(500, 0), AutomaticSize = Enum.AutomaticSize.Y }), "Right")
-View.frame(card, { Size = UDim2.new(0, 3, 1, 0), BackgroundColor3 = View.Red, BackgroundTransparency = 0 })
+View.frame(card, { Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.35 })
 local inner = View.frame(card, { Position = UDim2.fromOffset(18, 0), Size = UDim2.fromOffset(440, 0), AutomaticSize = Enum.AutomaticSize.Y })
 View.make("UIPadding", { PaddingTop = UDim.new(0, 12), PaddingBottom = UDim.new(0, 13) }, inner)
 list(inner, Enum.FillDirection.Vertical, 7, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Top)
 local head = View.frame(inner, { Size = UDim2.fromOffset(440, 16), LayoutOrder = 1 })
 list(head, Enum.FillDirection.Horizontal, 5, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
-local part = View.small(head, 15, { Size = UDim2.fromOffset(0, 16), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, TextXAlignment = Left, TextTransparency = 0.25 })
+local part = View.tag(head, 15, { Size = UDim2.fromOffset(0, 16), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, TextXAlignment = Left, TextTransparency = 0.25 })
 View.frame(head, { Size = UDim2.fromOffset(6, 1), LayoutOrder = 1 })
 local steps = {}
 for i = 1, 3 do
 	steps[i] = View.frame(head, { Size = UDim2.fromOffset(26, 4), LayoutOrder = i + 1, BackgroundTransparency = 0 })
 end
-local goal = View.text(inner, 24, { Size = UDim2.fromOffset(440, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2, TextXAlignment = Left, TextYAlignment = Top })
+local goal = View.say(inner, 24, { Size = UDim2.fromOffset(440, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2, TextXAlignment = Left, TextYAlignment = Top })
 local progress = View.frame(inner, { Size = UDim2.fromOffset(440, 18), LayoutOrder = 3 })
 list(progress, Enum.FillDirection.Horizontal, 5, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
 local ticks = {}
@@ -43,16 +44,16 @@ for i = 1, 15 do
 	View.make("UIStroke", { Color = View.Bone, Transparency = 0.45 }, ticks[i])
 end
 local goalBar, goalFill = View.bar(progress, UDim2.new(), UDim2.fromOffset(260, 6), View.Bone)
-local count = View.small(progress, 18, { LayoutOrder = 20, Size = UDim2.fromOffset(90, 18), TextXAlignment = Left })
+local count = View.tag(progress, 18, { LayoutOrder = 20, Size = UDim2.fromOffset(90, 18), TextXAlignment = Left })
 View.make("UIPadding", { PaddingLeft = UDim.new(0, 6) }, count)
-local missing = View.small(inner, 16, { LayoutOrder = 4, Size = UDim2.fromOffset(440, 0), AutomaticSize = Enum.AutomaticSize.Y, TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.2 })
+local missing = View.tag(inner, 16, { LayoutOrder = 4, Size = UDim2.fromOffset(440, 0), AutomaticSize = Enum.AutomaticSize.Y, TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.2 })
 local goalAt, goalShown = 0, 0
 
 -- Top right: time and who is left
 local clock = View.group(gui, Vector2.new(1, 0), UDim2.new(1, -26, 0, 18), UDim2.fromOffset(330, 100))
 View.shade(View.frame(clock, { Size = UDim2.fromScale(1, 1) }), "Left")
-local timeLabel = View.small(clock, 14, { Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, -16, 0, 15), TextXAlignment = Right, TextTransparency = 0.3 })
-local time = View.text(clock, 40, { Position = UDim2.fromOffset(0, 29), Size = UDim2.new(1, -16, 0, 38), TextXAlignment = Right })
+local timeLabel = View.tag(clock, 14, { Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, -16, 0, 15), TextXAlignment = Right, TextTransparency = 0.3 })
+local time = View.say(clock, 40, { Position = UDim2.fromOffset(0, 29), Size = UDim2.new(1, -16, 0, 38), TextXAlignment = Right })
 local row = View.frame(clock, { Position = UDim2.fromOffset(0, 71), Size = UDim2.new(1, -16, 0, 20) })
 list(row, Enum.FillDirection.Horizontal, 4, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Center)
 local people = {}
@@ -69,10 +70,10 @@ for i = 0, 1 do
 	edges[i + 1] = View.frame(news, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, i), Size = UDim2.fromOffset(0, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.4 })
 	View.make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1) }) }, edges[i + 1])
 end
-local announce = View.text(news, 29, { Size = UDim2.fromScale(1, 1), TextTransparency = 1 })
+local announce = View.say(news, 29, { Size = UDim2.fromScale(1, 1), TextTransparency = 1 })
 local hints = View.group(gui, Middle, UDim2.fromScale(0.5, 0.58), UDim2.fromOffset(560, 40))
 local hintBand = View.shade(View.frame(hints, { Size = UDim2.fromScale(1, 1) }), "Both")
-local hint = View.text(hints, 21, { Size = UDim2.fromScale(1, 1), TextTransparency = 1 })
+local hint = View.say(hints, 21, { Size = UDim2.fromScale(1, 1), TextTransparency = 1 })
 
 -- The lobby: the name of the game, and a note about the next case
 local title = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 34), UDim2.fromOffset(470, 130))
@@ -100,20 +101,20 @@ local function gauge(icon, y, color)
 end
 local breath, breathFill = gauge("Run", 36, View.Bone)
 local cold, coldFill = gauge("Flame", 12, View.Ember)
-local coldText = View.text(body, 18, { Position = UDim2.fromOffset(-60, -14), Size = UDim2.fromOffset(420, 22) })
+local coldText = View.say(body, 18, { Position = UDim2.fromOffset(-60, -14), Size = UDim2.fromOffset(420, 22) })
 
 -- Bottom right: what you can do, and with which key
 local tools = View.group(gui, Vector2.new(1, 1), UDim2.new(1, -28, 1, -24), UDim2.fromOffset(460, 104))
 list(tools, Enum.FillDirection.Horizontal, 14, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Bottom)
 local function tool(context, action, order, icon, size)
 	local box = View.frame(tools, { Name = action, Size = UDim2.fromOffset(size + 12, size + 34), LayoutOrder = order })
-	local tile = View.frame(box, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(size, size), BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.38 })
+	local tile = View.frame(box, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(size, size), BackgroundColor3 = View.Black, BackgroundTransparency = 0.72 })
 	View.make("UICorner", { CornerRadius = UDim.new(0, 9) }, tile)
-	local edge = View.make("UIStroke", { Color = View.Bone, Transparency = 0.7, Thickness = 1.5 }, tile)
+	local edge = View.make("UIStroke", { Color = View.Bone, Transparency = 0.7, Thickness = 1 }, tile)
 	local pic = View.icon(tile, icon, math.round(size * 0.56), { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.46) })
 	local wait = View.frame(tile, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0), BackgroundColor3 = View.Black, BackgroundTransparency = 0.3 })
 	View.make("UICorner", { CornerRadius = UDim.new(0, 9) }, wait)
-	local number = View.small(tile, 28, { Size = UDim2.fromScale(1, 0.92) })
+	local number = View.tag(tile, 28, { Size = UDim2.fromScale(1, 0.92) })
 	local cap, setKey = View.key(tile, 21, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 1) })
 	cap.ZIndex = 3
 	local act = Inputs:WaitForChild(context):WaitForChild(action)
@@ -123,7 +124,7 @@ local function tool(context, action, order, icon, size)
 	end
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(name)
 	name()
-	local words = View.small(box, 15, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.fromOffset(130, 16), TextWrapped = false })
+	local words = View.tag(box, 15, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.fromOffset(130, 16), TextWrapped = false })
 	return { box = box, edge = edge, pic = pic, wait = wait, number = number, label = words, longest = 0 }
 end
 local T = {
@@ -133,8 +134,8 @@ local T = {
 	Sprint = tool("Survivor", "Sprint", 2, "Run", 58),
 	Flashlight = tool("Survivor", "Flashlight", 3, "Flashlight", 58),
 	Stun = tool("Survivor", "Stun", 4, "Flare", 58),
-	Ability = tool("Cryptid", "Ability", 5, "Mothman", 74),
-	Attack = tool("Cryptid", "Attack", 6, "Attack", 74),
+	Ability = tool("Cryptid", "Ability", 5, "Mothman", 58),
+	Attack = tool("Cryptid", "Attack", 6, "Attack", 58),
 }
 
 -- Watching someone else
@@ -143,12 +144,12 @@ View.shade(View.frame(watch, { Size = UDim2.fromScale(1, 1) }), "Both")
 local watchHead = View.frame(watch, { Position = UDim2.fromOffset(0, 9), Size = UDim2.new(1, 0, 0, 18) })
 list(watchHead, Enum.FillDirection.Horizontal, 7, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
 View.icon(watchHead, "Eye", 18, { ImageTransparency = 0.25 })
-View.small(watchHead, 14, { Size = UDim2.fromOffset(62, 16), Text = "WATCHING", TextTransparency = 0.25, LayoutOrder = 1 })
-local watchName = View.text(watch, 27, { Position = UDim2.fromOffset(0, 29), Size = UDim2.new(1, 0, 0, 30) })
+View.tag(watchHead, 14, { Size = UDim2.fromOffset(92, 16), Text = "WATCHING", TextTransparency = 0.25, LayoutOrder = 1 })
+local watchName = View.say(watch, 27, { Position = UDim2.fromOffset(0, 29), Size = UDim2.new(1, 0, 0, 30) })
 local watchFoot = View.frame(watch, { Position = UDim2.fromOffset(0, 62), Size = UDim2.new(1, 0, 0, 22) })
 list(watchFoot, Enum.FillDirection.Horizontal, 8, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
 local _, setWatchKey = View.key(watchFoot, 20, {})
-View.small(watchFoot, 15, { Size = UDim2.fromOffset(84, 18), Text = "Someone else", TextXAlignment = Left, LayoutOrder = 1 })
+View.tag(watchFoot, 15, { Size = UDim2.fromOffset(116, 18), Text = "Someone else", TextXAlignment = Left, LayoutOrder = 1 })
 
 -- Thumb buttons for phones, above and left of the jump button
 local thumbs = View.group(gui, Vector2.new(1, 1), UDim2.new(1, 0, 1, 0), UDim2.fromOffset(340, 340))
@@ -160,8 +161,8 @@ local function thumb(context, action, icon, text, x, y, size)
 	View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, b)
 	View.make("UIStroke", { Color = View.Bone, Transparency = 0.45, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 	local pic = View.icon(b, icon, math.round(size * 0.48), { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.42) })
-	local words = View.small(b, 13, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.78), Size = UDim2.new(1, 0, 0, 14), Text = text, TextWrapped = false })
-	local number = View.small(b, 26, { Size = UDim2.fromScale(1, 0.86) })
+	local words = View.tag(b, 13, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.78), Size = UDim2.new(1, 0, 0, 14), Text = text, TextWrapped = false })
+	local number = View.tag(b, 26, { Size = UDim2.fromScale(1, 0.86) })
 	Inputs[context][action]:WaitForChild("Touch").UIButton = b
 	Hud.touchButtons[action] = b
 	return { button = b, pic = pic, label = words, number = number }
@@ -179,17 +180,17 @@ local Thumbs = {
 }
 
 -- Prompts
-local promptBox = View.group(gui, Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0.655), UDim2.fromOffset(520, 84))
+local promptBox = View.group(gui, Vector2.new(0.5, 0.37), UDim2.new(0.5, 0, 0.79, 0), UDim2.fromOffset(520, 84), 0.7)
 local promptButton = View.make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, AutoButtonColor = false, Text = "", Visible = false }, promptBox)
-View.shade(View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) }), "Both")
+View.shade(View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) }), "Soft")
 local promptRow = View.frame(promptButton, { Size = UDim2.new(1, 0, 0, 62) })
 list(promptRow, Enum.FillDirection.Horizontal, 14, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
-local _, setPromptKey = View.key(promptRow, 38, {})
+local _, setPromptKey = View.key(promptRow, 32, {})
 local promptWords = View.frame(promptRow, { Size = UDim2.fromOffset(0, 44), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = 1 })
 list(promptWords, Enum.FillDirection.Vertical, 1, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
-local promptText = View.text(promptWords, 23, { Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, TextXAlignment = Left })
-local promptObject = View.small(promptWords, 16, { Size = UDim2.fromOffset(0, 17), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, TextXAlignment = Left, TextTransparency = 0.3, LayoutOrder = 1 })
-local promptBar, promptFill = View.bar(promptButton, UDim2.new(0.5, -130, 0, 68), UDim2.fromOffset(260, 6), View.Red)
+local promptText = View.say(promptWords, 23, { Size = UDim2.fromOffset(0, 24), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, TextXAlignment = Left })
+local promptObject = View.tag(promptWords, 16, { Size = UDim2.fromOffset(0, 17), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, TextXAlignment = Left, TextTransparency = 0.3, LayoutOrder = 1 })
+local promptBar, promptFill = View.bar(promptButton, UDim2.new(0.5, -110, 0, 64), UDim2.fromOffset(220, 3), View.Bone)
 local current, holdStart
 
 ProximityPromptService.PromptShown:Connect(function(prompt)
@@ -228,6 +229,7 @@ promptButton.InputEnded:Connect(function(input)
 end)
 
 local function showPrompt()
+	Cues.busy = false
 	if View.leave and View.playing() then -- out of a hiding place (Client/Hides)
 		promptButton.Visible, promptBar.Visible = true, false
 		promptText.Text, promptObject.Text, promptObject.Visible = View.leave.text, View.leave.object, View.leave.object ~= ""
@@ -240,6 +242,7 @@ local function showPrompt()
 	if not ok then
 		return
 	end
+	Cues.busy = true -- its own line makes room
 	promptText.Text, promptObject.Text = current.ActionText, current.ObjectText
 	promptObject.Visible = current.ObjectText ~= ""
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
@@ -264,8 +267,8 @@ local function addMarker(at)
 	local dot = View.frame(b, { AnchorPoint = Middle, Position = UDim2.fromOffset(110, 12), Size = UDim2.fromOffset(9, 9), Rotation = 45, BackgroundColor3 = View.Red, BackgroundTransparency = 0 })
 	local ring = View.frame(b, { AnchorPoint = Middle, Position = UDim2.fromOffset(110, 12), Size = UDim2.fromOffset(16, 16), Rotation = 45 })
 	View.make("UIStroke", { Color = View.Bone, Transparency = 0.25, Thickness = 1.5 }, ring)
-	local label = View.small(b, 16, { Position = UDim2.fromOffset(0, 27), Size = UDim2.fromOffset(220, 17), TextStrokeTransparency = 0.6 })
-	local far = View.small(b, 14, { Position = UDim2.fromOffset(0, 44), Size = UDim2.fromOffset(220, 15), TextTransparency = 0.3, TextStrokeTransparency = 0.7 })
+	local label = View.tag(b, 16, { Position = UDim2.fromOffset(0, 27), Size = UDim2.fromOffset(220, 17), TextStrokeTransparency = 0.6 })
+	local far = View.tag(b, 14, { Position = UDim2.fromOffset(0, 44), Size = UDim2.fromOffset(220, 15), TextTransparency = 0.3, TextStrokeTransparency = 0.7 })
 	markers[at] = { gui = b, label = label, far = far, dot = dot }
 end
 local function dropMarker(at)
@@ -295,7 +298,12 @@ function Hud.announce(text)
 	announce.Text = text
 	announceUntil = os.clock() + 4.5
 end
+local later -- a line that came while your hands were busy (Client/Work): it would lie across the picture
 function Hud.hint(text)
+	if View.working then
+		later = { text, os.clock() }
+		return
+	end
 	hint.Text = text
 	hints.Size = UDim2.fromOffset(600, #text > 42 and 68 or 40) -- two lines for the long ones (they were cut off), and time to read them
 	hintUntil = os.clock() + math.max(2.4, 0.9 + #text * 0.055)
@@ -312,6 +320,12 @@ function Hud.hit(kill)
 	markAt, markRed = os.clock(), kill == true
 end
 local function stepMark()
+	if later and not View.working then
+		if os.clock() - later[2] < 9 then
+			Hud.hint(later[1])
+		end
+		later = nil
+	end
 	local t = (os.clock() - markAt) / 0.42
 	for i, s in strokes do
 		local a = math.rad(i * 90 - 45)
@@ -347,15 +361,18 @@ local function setTool(name, shown, text, o)
 		t.edge.Transparency = o.on and 0.1 or 0.7
 		t.label.Text, t.label.TextTransparency = text, o.ready and 0.1 or 0.5
 		if o.icon then
-			t.pic.ImageRectOffset = Art.Cells[o.icon]
+			View.setIcon(t.pic, o.icon)
 		end
 	end
 	b.button.Visible = shown and touch
 	b.pic.ImageTransparency = wait > 0 and 0.8 or dim
 	b.number.Text = wait > 0 and tostring(math.ceil(wait)) or ""
 	b.label.TextTransparency = dim
+	if text ~= "" then
+		b.label.Text = text
+	end
 	if o.icon then
-		b.pic.ImageRectOffset = Art.Cells[o.icon]
+		View.setIcon(b.pic, o.icon)
 	end
 end
 
@@ -373,6 +390,10 @@ function Hud.step(dt)
 	local inLobby = phase == "Waiting" or phase == "Countdown"
 
 	lobby.Visible, title.Visible = inLobby, inLobby
+	if inLobby then -- on a phone with a full lobby the list of chances reaches the middle: the name makes room (Hud.edge, set in Start)
+		local wide, half = gui.AbsoluteSize.X, title.AbsoluteSize.X / 2
+		title.Position = UDim2.new(0, math.max(half + 16, math.min(wide / 2, (Hud.edge or wide) - 10 - half)), 0, 34)
+	end
 	if inLobby then
 		local here = #game:GetService("Players"):GetPlayers()
 		lobbySmall.Text = phase == "Waiting" and "THE ARCHIVE IS OPEN" or "THE NEXT CASE"
@@ -385,7 +406,7 @@ function Hud.step(dt)
 	case.Visible, clock.Visible = showCase, showCase
 	if showCase then
 		local stage, max, at = State:GetAttribute("Stage"), State:GetAttribute("ProgressMax"), State:GetAttribute("Progress")
-		local of = State:GetAttribute("Stages") or 3
+		local of = State:GetAttribute("Last") and 1 or State:GetAttribute("Stages") or 3
 		part.Text = of == 1 and (monster and "STOP THEM" or "YOUR JOB") or (monster and "STOP THEM. THEY ARE ON PART " or "PART ") .. stage .. " OF " .. of
 		for i, s in steps do
 			s.Visible = of > 1 and i <= of
@@ -393,6 +414,13 @@ function Hud.step(dt)
 			s.BackgroundTransparency = i <= stage and 0 or 0.75
 		end
 		local text = State:GetAttribute("Objective")
+		local last, held = State:GetAttribute("Last") == true, State:GetAttribute("LastHeld") == true -- Game/Last
+		if last then
+			part.Text = monster and "ONE IS LEFT" or "THE LAST ONE"
+			text = monster and (held and "They hide where you can't get in. The clock waits for them" or "Catch them before first light")
+				or held and "He can't get in here, so the night stands still. Get out" or "Stay alive until first light"
+			max = 0
+		end
 		if goal.Text ~= text then
 			goal.Text = text
 			goalAt = os.clock()
@@ -415,13 +443,16 @@ function Hud.step(dt)
 			tick.BackgroundTransparency = i <= at and 0 or 1
 		end
 		local still = State:GetAttribute("Missing") or "" -- what the job still needs, if it is a list
+		if last and not monster then -- the job can still be finished
+			still = "Or: " .. State:GetAttribute("Objective")
+		end
 		missing.Visible, missing.Text = still ~= "", still
 		count.Text = measured and math.floor(at / max * 100) .. "%" or at .. " of " .. max
 
 		local left = math.ceil(View.left())
-		timeLabel.Text = phase == "HeadStart" and "IT WAKES IN" or "TIME LEFT"
+		timeLabel.Text = phase == "HeadStart" and "IT WAKES IN" or last and (held and "THE CLOCK STANDS" or "FIRST LIGHT IN") or "TIME LEFT"
 		time.Text = phase == "HeadStart" and tostring(left) or string.format("%d:%02d", left // 60, left % 60)
-		time.TextColor3 = (phase == "Hunt" and left <= 60) and Color3.fromRGB(226, 74, 60) or View.Bone
+		time.TextColor3 = (phase == "Hunt" and left <= 60 and not last) and Color3.fromRGB(226, 74, 60) or View.Bone
 		local alive, all = State:GetAttribute("Alive"), State:GetAttribute("Survivors")
 		for i, p in people do
 			p.Visible = i <= all
@@ -446,12 +477,14 @@ function Hud.step(dt)
 
 	local flares = survivor and char:GetAttribute("Flares") or 0
 	local free = survivor and not caught and not char:GetAttribute("Seat") and not char:GetAttribute("Aboard") -- in the truck, or on the train
-	setTool("Call", free and require(script.Parent.Calls).on(), "Call", { ready = true })
-	setTool("Drop", free and char:GetAttribute("Carrying") ~= nil, "Drop", { ready = true })
-	setTool("Crouch", free and not char:GetAttribute("Hiding"), char and char:GetAttribute("Crouch") and "Stand up" or "Crouch", { ready = true, on = survivor and char:GetAttribute("Crouch") == true })
-	setTool("Sprint", free and not char:GetAttribute("Hiding"), "Run", { ready = survivor and (char:GetAttribute("Stamina") or 1) > 0.05, on = survivor and char:GetAttribute("Sprinting") })
-	setTool("Flashlight", free, "Light", { ready = true, on = survivor and char:GetAttribute("LightOn") == true })
-	setTool("Stun", free, flares > 0 and "Flare" or "No flare", { ready = flares > 0 })
+	local calm = free and not (View.touch() and char:GetAttribute("ChainLeft")) -- on a phone only the flare and the big button are left then
+	setTool("Call", calm and require(script.Parent.Calls).on(), "Call", { ready = true })
+	setTool("Drop", calm and char:GetAttribute("Carrying") ~= nil, "Drop", { ready = true })
+	setTool("Crouch", calm and not char:GetAttribute("Hiding"), char and char:GetAttribute("Crouch") and "Stand up" or "Crouch", { ready = true, on = survivor and char:GetAttribute("Crouch") == true })
+	setTool("Sprint", calm and not char:GetAttribute("Hiding"), "Run", { ready = survivor and (char:GetAttribute("Stamina") or 1) > 0.05, on = survivor and char:GetAttribute("Sprinting") })
+	setTool("Flashlight", calm, "Light", { ready = true, on = survivor and char:GetAttribute("LightOn") == true })
+	local charm = survivor and char:GetAttribute("Charm") and Config.Charms[State:GetAttribute("Cryptid")] or nil -- what he can't stand (Game/Charms)
+	setTool("Stun", free, charm and charm.Short or flares > 0 and "Flare" or "No flare", { ready = charm ~= nil or flares > 0, icon = charm and charm.Icon or "Flare" })
 	local hunting = monster and phase == "Hunt"
 	local attack, ability = hunting and cooldown(char, "AttackReadyAt") or 0, hunting and cooldown(char, "AbilityReadyAt") or 0
 	setTool("Attack", hunting, "Attack", { ready = attack == 0, wait = attack })
@@ -481,6 +514,7 @@ function Hud.step(dt)
 
 	news.Position = UDim2.fromScale(0.5, Hud.lower and 0.51 or 0.335)
 	announce.TextTransparency = View.ease(announce.TextTransparency, os.clock() < announceUntil and View.hunting() and 0 or 1, 5, dt)
+	hints.Position = UDim2.fromScale(0.5, View.searching and 0.7 or 0.58) -- below an open chest, not across it
 	hint.TextTransparency = View.ease(hint.TextTransparency, os.clock() < hintUntil and 0 or 1, 9, dt)
 	View.banner = announce.TextTransparency < 0.9 -- Client/Calls keeps its words out of it
 	band.BackgroundTransparency, hintBand.BackgroundTransparency = announce.TextTransparency, hint.TextTransparency

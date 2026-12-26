@@ -163,11 +163,11 @@ local function tension(eye)
 	local near = (every or Quiet[State:GetAttribute("Cryptid")]) and survivor and now - seenAt > 6 and 0 or math.clamp(1 - (d - 18) / 85, 0, 1)
 	crowd = survivor and math.max(math.clamp((near - 0.5) / 0.3, 0, 1), Warn.shown and 1 or 0) or 0 -- 60 studs; never for one that wants to stay unnoticed
 	Score.chase = (now - seenAt < 4 and d < 70) and 1 or 0
-	Sounds.loop("Tension", near * near * (survivor and 0.75 or 0.3) * (1 - 0.6 * Score.chase), { story = true, rate = 1 })
-	Sounds.loop("Chase", Score.chase * (survivor and 0.8 or 0.5), { story = true, rate = Score.chase == 1 and 2.4 or 0.7 })
+	Sounds.loop("Tension", near * near * (survivor and 0.6 or 0.3) * (1 - 0.9 * Score.chase), { story = true, rate = 1 })
+	Sounds.loop("Chase", Score.chase * (survivor and 0.5 or 0.36), { story = true, rate = Score.chase == 1 and 2.4 or 0.7 })
 	if survivor then
 		local heart = near > 0 and math.clamp(1 - (d - 12) / 66, 0, 1) or 0
-		Sounds.loop("Heartbeat", heart * 0.95, { speed = 0.9 + heart * 0.55, story = true, rate = 3 })
+		Sounds.loop("Heartbeat", heart * 0.6, { speed = 0.9 + heart * 0.55, story = true, rate = 3 })
 	end
 	-- It breathes and mutters, more often the closer it is.
 	local winded = View.cryptid() and View.cryptid():GetAttribute("Winded") == true

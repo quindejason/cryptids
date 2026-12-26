@@ -10,6 +10,8 @@ One file per asset or group. **Log it in the same session you build it,** so the
 | [roll-and-cutscenes.md](roll-and-cutscenes.md) | The corridor roll, openings and results | same |
 | [our-place.md](our-place.md) | The glass-bay roll, El Silbón's village, body, film and sounds, and how they plug in | bradyf81's Claude |
 | [double.md](double.md) | The eighth monster that copies players: body, paint, skeleton, moves | bradyf81's Claude |
+| [el-silbon-map.md](el-silbon-map.md) | El Silbón's village, remade | bradyf81's Claude |
+| [krampus-map.md](krampus-map.md) | Krampus's village, remade | bradyf81's Claude |
 
 ## Copy this for each new asset
 ```

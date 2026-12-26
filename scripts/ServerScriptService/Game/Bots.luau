@@ -121,6 +121,10 @@ local function face(actor, target)
 	end
 end
 
+local function armed(actor)
+	return actor.flares > 0 or actor.charm ~= nil
+end
+
 function Bots.survivor(actor, kit)
 	local points = kit.points.Items:GetChildren()
 	local blocked = {} -- a spot it could not get to while running away, and until when to leave it out
@@ -138,9 +142,9 @@ function Bots.survivor(actor, kit)
 			continue
 		end
 		local c, d = danger()
-		if c and actor.flares > 0 and (c.killing or d < 16) and d < 24 then
+		if c and armed(actor) and (c.killing or d < 16) and d < 24 then
 			face(actor, c.root.Position)
-			Combat.stun(actor)
+			kit.charms:use(actor)
 		elseif c and not c.killing then
 			-- Run at once, straight away from it, and then to whichever spot is furthest from it. Never past it.
 			local here = actor.root.Position
@@ -172,7 +176,7 @@ function Bots.survivor(actor, kit)
 			local arrived = walk(actor, best.Position, 6, function()
 				actor.sprintHeld = true
 				local near, gap = danger()
-				return os.clock() < untilTime and not actor.beingKilled and not (actor.flares > 0 and near and gap < 16)
+				return os.clock() < untilTime and not actor.beingKilled and not (armed(actor) and near and gap < 16)
 			end)
 			if not arrived and os.clock() < untilTime then
 				blocked[best] = os.clock() + 8
@@ -227,6 +231,16 @@ function Bots.survivor(actor, kit)
 	end
 end
 
+-- Where it has to go to get at somebody: to the gap of their hiding place, not into the trunk or the wall they stand behind
+local function spot(s)
+	local eye = s.hidden and s.hidden.part:GetAttribute("Eye")
+	if not eye then
+		return s.root.Position
+	end
+	local look = eye.LookVector * Vector3.new(1, 0, 1)
+	return eye.Position + (look.Magnitude > 0.05 and look.Unit or Vector3.zero) * 2
+end
+
 function Bots.cryptid(actor, kit)
 	local points = kit.points.Items:GetChildren()
 	local reach = Config.Cryptids[actor.char:GetAttribute("CryptidId")].Reach * 0.68
@@ -237,27 +251,27 @@ function Bots.cryptid(actor, kit)
 		end
 		local target, d
 		for _, s in Actors.survivors() do
-			local away = distance(s.root.Position, actor.root.Position)
-			if not s.beingKilled and not s.safe and not (s.hidden and not s.found) and not (kit.safe and kit.safe(s.root.Position)) and (not target or away < d) then
+			local away = distance(spot(s), actor.root.Position)
+			if not s.beingKilled and not s.safe and not (os.clock() < (s.smokeUntil or 0) and away > 8) and not (s.hidden and not s.found) and not (kit.safe and kit.safe(s.root.Position)) and (not target or away < d) then
 				target, d = s, away
 			end
 		end
 		if not target then
 			continue
 		end
-		if d < reach + (target.hidden and 5 or 0) then -- it can't come closer than the wall of a hiding place
-			face(actor, target.root.Position)
+		if d < reach + (target.hidden and 2 or 0) then
+			face(actor, spot(target))
 			Combat.attack(actor)
 		elseif d < 95 then
 			if d > 12 and d < 36 and math.random() < 0.12 then
 				face(actor, target.root.Position)
 				Combat.ability(actor)
 			end
-			if d < 30 and Combat.clearView(actor, target) then
-				actor.hum:MoveTo(target.root.Position + target.root.AssemblyLinearVelocity * 0.2)
+			if d < 30 and (target.hidden or Combat.clearView(actor, target)) then
+				actor.hum:MoveTo(spot(target) + target.root.AssemblyLinearVelocity * 0.2)
 			else
 				local untilTime = os.clock() + 1.2
-				walk(actor, target.root.Position, 4, function()
+				walk(actor, spot(target), 4, function()
 					return os.clock() < untilTime and target.alive and not actor.killing
 				end)
 			end

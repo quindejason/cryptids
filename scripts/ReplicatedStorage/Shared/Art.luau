@@ -7,6 +7,8 @@ local Art = {
 	Clip = "rbxassetid://99916354740918", -- 96 x 240
 	Claws = "rbxassetid://118374481826685", -- 512 x 512
 	Vignette = "rbxassetid://104579300187518",
+	Flame = "rbxassetid://81631362874625", -- 16 pictures of a flame, 4 by 4 (art/ui/flame.py)
+	Hair = "rbxassetid://135029112998528", -- 1024 x 512, the Yeti's own (art/ui/hair.py)
 	Frost = { "rbxassetid://99534452909114", "rbxassetid://140341894753588", "rbxassetid://113046589184621" }, -- 1024 x 576: ice that grows in from the edges
 	Grain = "rbxassetid://131777081310696", -- 256 x 256, tiles
 	StampOpen = "rbxassetid://101694792904221", -- 512 x 224
@@ -42,10 +44,12 @@ Art.Cells = {}
 for i, name in cells do
 	Art.Cells[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128
 end
-Art.Cells.Crouch = Art.Cells.Person -- until crouching has an icon of its own
-Art.Cells.ElSilbon = Art.Cells.Run -- until his whistle has an icon of its own
-Art.Cells.Wendigo = Art.Cells.Person -- until its call has an icon of its own
-Art.Cells.Krampus = Art.Cells.Attack -- until his chain has an icon of its own
+-- The second sheet (art/ui/icons2.png, made by art/source/timber/charms.py): what the monsters can't stand, and a few that had only a stand-in
+Art.Second = "rbxassetid://107664702644992"
+Art.Sheet = {} -- name -> which picture, where it isn't Art.Icons
+for i, name in { "HandBell", "Whip", "HotFat", "Juniper", "Camera", "Crouch", "ElSilbon", "Wendigo", "Krampus" } do
+	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128, Art.Second
+end
 Art.Cells.LochNess = Art.Cells.Drop -- until its dive has an icon of its own
 
 return Art

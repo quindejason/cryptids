@@ -48,12 +48,19 @@ local Wendigo = {
 			{ 4.7, { Hips = { -8, 0, 2 }, Waist = { -17, -4, 4 }, Head = { -10, -4, 12 }, Shift = { 0, -0.05, 0 }, RightShoulder = { 58, 0, 40 }, RightElbow = { 38, 0, 0 }, RightWrist = { -12, 0, 0 }, RightHand = { 0.3, 1, 0 }, LeftShoulder = { 24, 0, 12 }, LeftElbow = { 34, 0, 0 }, LeftHand = { 0.2, 1, 0 } } },
 			{ 7, { Hips = { -10, 0, 0 }, Waist = { -22, 0, 0 }, Head = { -12, 0, 0 }, LeftShoulder = { 26, 0, 18 }, RightShoulder = { 26, 0, 18 }, LeftElbow = { 32, 0, 0 }, RightElbow = { 32, 0, 0 }, LeftHand = { 0.2, 1, 0 }, RightHand = { 0.2, 1, 0 } } },
 		} },
-		Swing = { low = 20, long = 1.2, blendOut = 0.35, stand = 1, hit = 0.58, keys = {
+		Swing = { low = 20, long = 1, blendOut = 0.4, stand = 1, hit = 0.34, keys = {
 			{ 0, {} },
-			{ 0.44, { Hips = { -6, -16, 0 }, Waist = { -12, -44, -6 }, Head = { -8, 10, 8 }, Shift = { 0, -0.05, 0.04 }, RightShoulder = { 65, 0, 66 }, RightElbow = { 17, 0, 0 }, RightWrist = { -14, 0, 0 }, RightHand = { 0, 1, 0 }, LeftShoulder = { 46, 0, 8 }, LeftElbow = { 24, 0, 0 }, LeftHand = { 0.1, 0.7, 0 }, Jaw = { 0.2, 0, 0 }, RightStep = { 0.15, -0.5, 8 } } },
-			{ 0.62, { Hips = { -16, 20, 0 }, Waist = { -30, 40, 5 }, Head = { -14, -8, -6 }, Shift = { 0, -0.09, -0.06 }, RightShoulder = { 56, 0, 0 }, RightElbow = { 4, 0, 0 }, RightWrist = { 16, 0, 0 }, RightHand = { 0.15, 1, 0 }, LeftShoulder = { -10, 0, 22 }, LeftElbow = { 30, 0, 0 }, Jaw = { 1, 0, 0 }, RightStep = { 0.1, 1, 0 } }, snap = true },
-			{ 0.8, { Hips = { -12, 34, 0 }, Waist = { -24, 62, 6 }, Head = { -10, -20, -4 }, Shift = { 0, -0.07, -0.06 }, RightShoulder = { 64, 0, -36 }, RightElbow = { 26, 0, 0 }, RightWrist = { -16, 0, 0 }, RightHand = { 0.55, 0.4, 0 }, LeftShoulder = { -14, 0, 24 }, LeftElbow = { 34, 0, 0 }, Jaw = { 0.7, 0, 0 }, RightStep = { 0.1, 1, 0 } } },
-			{ 1.2, {} },
+			{ 0.2, { Hips = { -4, -10, 0 }, Waist = { -10, -28, -4 }, Head = { -6, 8, 6 }, Shift = { 0, -0.04, 0.02 }, RightShoulder = { 72, 0, 50 }, RightElbow = { 62, 0, 0 }, RightWrist = { -14, 0, 0 }, RightHand = { 0, 1, 0 }, LeftShoulder = { 36, 0, 8 }, LeftElbow = { 30, 0, 0 }, LeftHand = { 0.1, 0.7, 0 }, Jaw = { 0.2, 0, 0 } } },
+			{ 0.34, { Hips = { -12, 14, 0 }, Waist = { -24, 26, 4 }, Head = { -12, -6, -4 }, Shift = { 0, -0.07, -0.03 }, RightShoulder = { 62, 0, 2 }, RightElbow = { 26, 0, 0 }, RightWrist = { 14, 0, 0 }, RightHand = { 0.15, 1, 0 }, LeftShoulder = { 10, 0, 26 }, LeftElbow = { 30, 0, 0 }, LeftHand = { 0, 1, 0 }, Jaw = { 0.8, 0, 0 }, RightStep = { 0.1, 0.6, 0 } }, snap = true },
+			{ 0.5, { Hips = { -10, 26, 0 }, Waist = { -20, 46, 5 }, Head = { -10, -18, -4 }, Shift = { 0, -0.06, -0.02 }, RightShoulder = { 52, 0, -34 }, RightElbow = { 44, 0, 0 }, RightHand = { 0.4, 0.5, 0 }, LeftShoulder = { 40, 0, 52 }, LeftElbow = { 20, 0, 0 }, LeftWrist = { -14, 0, 0 }, LeftHand = { 0, 1, 0 }, Jaw = { 0.6, 0, 0 }, RightStep = { 0.1, 0.6, 0 } } },
+			{ 1, {} },
+		} },
+		Swing2 = { low = 20, long = 1.35, blendIn = 0.02, blendOut = 0.45, stand = 1, hit = 0.36, keys = {
+			{ 0, { Hips = { -10, 26, 0 }, Waist = { -20, 46, 5 }, Head = { -10, -18, -4 }, Shift = { 0, -0.06, -0.02 }, RightShoulder = { 52, 0, -34 }, RightElbow = { 44, 0, 0 }, RightHand = { 0.4, 0.5, 0 }, LeftShoulder = { 40, 0, 52 }, LeftElbow = { 20, 0, 0 }, LeftWrist = { -14, 0, 0 }, LeftHand = { 0, 1, 0 }, Jaw = { 0.6, 0, 0 }, RightStep = { 0.1, 0.6, 0 } } },
+			{ 0.2, { Hips = { -6, 24, 0 }, Waist = { -12, 54, 6 }, Head = { -8, -22, -8 }, Shift = { 0, -0.05, 0.03 }, LeftShoulder = { 65, 0, 68 }, LeftElbow = { 15, 0, 0 }, LeftWrist = { -14, 0, 0 }, LeftHand = { 0, 1, 0 }, RightShoulder = { 30, 0, -4 }, RightElbow = { 36, 0, 0 }, RightHand = { 0.2, 0.7, 0 }, Jaw = { 0.3, 0, 0 }, LeftStep = { 0.12, -0.5, 6 } } },
+			{ 0.38, { Hips = { -18, -20, 0 }, Waist = { -32, -42, -5 }, Head = { -14, 8, 6 }, Shift = { 0, -0.1, -0.08 }, LeftShoulder = { 58, 0, 0 }, LeftElbow = { 3, 0, 0 }, LeftWrist = { 16, 0, 0 }, LeftHand = { 0.1, 1, 0 }, RightShoulder = { -10, 0, 22 }, RightElbow = { 30, 0, 0 }, Jaw = { 1, 0, 0 }, LeftStep = { 0.1, 1.3, 0 } }, snap = true },
+			{ 0.58, { Hips = { -13, -34, 0 }, Waist = { -26, -62, -6 }, Head = { -10, 20, 4 }, Shift = { 0, -0.08, -0.07 }, LeftShoulder = { 62, 0, -36 }, LeftElbow = { 24, 0, 0 }, LeftWrist = { -16, 0, 0 }, LeftHand = { 0.5, 0.4, 0 }, RightShoulder = { -14, 0, 24 }, RightElbow = { 34, 0, 0 }, Jaw = { 0.7, 0, 0 }, LeftStep = { 0.1, 1.3, 0 } } },
+			{ 1.35, {} },
 		} },
 		Call = { long = 3.2, stand = 1, blendIn = 0.1, blendOut = 0.5, keys = {
 			{ 0, {} },

@@ -18,6 +18,8 @@ View.InkRed = Color3.fromRGB(150, 26, 20)
 View.Ember = Color3.fromRGB(230, 146, 70)
 View.Black = Color3.fromRGB(0, 0, 0)
 View.Font = Font.new("rbxasset://fonts/families/SpecialElite.json")
+View.Serif = Font.new("rbxasset://fonts/families/Merriweather.json")
+View.SerifBold = Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Bold)
 View.Plain = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.Bold)
 
 local State, Art = View.State, View.Art
@@ -84,7 +86,7 @@ function View.cryptid()
 end
 
 function View.touch()
-	return UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	return UserInputService.PreferredInput == Enum.PreferredInput.Touch or View.player:GetAttribute("AsTouch") == true -- AsTouch: to look at the phone screen in Studio
 end
 
 function View.make(class, props, parent)
@@ -103,13 +105,13 @@ function View.screen(name, order, full)
 	}, View.player:WaitForChild("PlayerGui"))
 end
 
--- A group that grows and shrinks with the screen, around its anchor.
+-- A group that grows and shrinks with the screen, around its anchor. least: never smaller than that, for what has to be read on a phone.
 local scales = {}
 local function rescale()
 	local size = workspace.CurrentCamera.ViewportSize
 	local s = math.clamp(math.min(size.Y / 720, size.X / 1000), 0.5, 1.8)
 	for _, scale in scales do
-		scale.Scale = s
+		scale.Scale = math.max(s, scale:GetAttribute("Least") or 0)
 	end
 end
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(rescale)
@@ -123,9 +125,11 @@ function View.frame(parent, props)
 	return f
 end
 
-function View.group(parent, anchor, position, size)
+function View.group(parent, anchor, position, size, least)
 	local f = View.frame(parent, { AnchorPoint = anchor, Position = position, Size = size })
-	table.insert(scales, View.make("UIScale", {}, f))
+	local scale = View.make("UIScale", {}, f)
+	scale:SetAttribute("Least", least)
+	table.insert(scales, scale)
 	rescale()
 	return f
 end
@@ -152,6 +156,24 @@ function View.small(parent, size, props)
 	return label(parent, View.Plain, size, props)
 end
 
+-- Ivory letters straight on the picture, for everything during the hunt: say for words, tag for small labels. The typewriter
+-- (text, small) belongs to paper and to the films.
+local function edged(l)
+	local line = View.make("UIStroke", { Color = View.Black, Thickness = 1.2 }, l)
+	local function fade() -- comes and goes with the letters
+		line.Transparency = 0.55 + 0.45 * l.TextTransparency
+	end
+	fade()
+	l:GetPropertyChangedSignal("TextTransparency"):Connect(fade)
+	return l
+end
+function View.say(parent, size, props)
+	return edged(label(parent, View.Serif, size, props))
+end
+function View.tag(parent, size, props)
+	return edged(label(parent, View.SerifBold, size, props))
+end
+
 function View.image(parent, id, props)
 	local i = View.make("ImageLabel", { BackgroundTransparency = 1, Image = id }, nil)
 	for k, v in props do
@@ -162,11 +184,16 @@ function View.image(parent, id, props)
 end
 
 function View.icon(parent, name, size, props)
-	local i = View.image(parent, Art.Icons, { Size = UDim2.fromOffset(size, size), ImageColor3 = View.Bone, ImageRectSize = Art.CellSize, ImageRectOffset = Art.Cells[name] })
+	local i = View.image(parent, Art.Sheet[name] or Art.Icons, { Size = UDim2.fromOffset(size, size), ImageColor3 = View.Bone, ImageRectSize = Art.CellSize, ImageRectOffset = Art.Cells[name] })
 	for k, v in props or {} do
 		i[k] = v
 	end
 	return i
+end
+
+-- Another icon in the same place
+function View.setIcon(image, name)
+	image.Image, image.ImageRectOffset = Art.Sheet[name] or Art.Icons, Art.Cells[name]
 end
 
 -- Darkness behind words, so they can be read over anything. Fades to nothing on
@@ -174,6 +201,7 @@ end
 local Fades = {
 	Right = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.32), NumberSequenceKeypoint.new(0.5, 0.52), NumberSequenceKeypoint.new(1, 1) }),
 	Left = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.52), NumberSequenceKeypoint.new(1, 0.32) }),
+	Soft = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.35, 0.66), NumberSequenceKeypoint.new(0.65, 0.66), NumberSequenceKeypoint.new(1, 1) }),
 	Both = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.35), NumberSequenceKeypoint.new(0.7, 0.35), NumberSequenceKeypoint.new(1, 1) }),
 }
 function View.shade(frame, side)
@@ -189,17 +217,16 @@ function View.bar(parent, position, size, color)
 	return back, fill
 end
 
--- A little key cap. set() takes words, a gamepad button, or the left mouse button.
+-- A key: a thin outline and its name. set() takes words, a gamepad button, or the left mouse button.
 function View.key(parent, size, props)
-	local cap = View.frame(parent, { Size = UDim2.fromOffset(size, size), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0 })
+	local cap = View.frame(parent, { Size = UDim2.fromOffset(size, size), BackgroundColor3 = View.Black, BackgroundTransparency = 0.6 })
 	for k, v in props do
 		cap[k] = v
 	end
-	View.make("UIGradient", { Rotation = 90, Color = ColorSequence.new(View.Bone, Color3.fromRGB(176, 166, 144)) }, cap)
 	View.make("UICorner", { CornerRadius = UDim.new(0, math.round(size * 0.2)) }, cap)
-	View.make("UIStroke", { Color = View.Black, Transparency = 0.3, Thickness = 1.5 }, cap)
-	local words = View.small(cap, math.round(size * 0.58), { Size = UDim2.fromScale(1, 1), TextColor3 = View.Ink, TextWrapped = false })
-	local mouse = View.icon(cap, "Mouse", math.round(size * 0.78), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = View.Ink, Visible = false })
+	local line = View.make("UIStroke", { Color = View.Bone, Transparency = 0.15, Thickness = 1.2 }, cap)
+	local words = label(cap, View.SerifBold, math.round(size * 0.52), { Size = UDim2.fromScale(1, 1), TextWrapped = false })
+	local mouse = View.icon(cap, "Mouse", math.round(size * 0.78), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Visible = false })
 	local pad = View.image(cap, "", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) })
 	local names = { [Enum.KeyCode.LeftShift] = "Shift", [Enum.KeyCode.LeftControl] = "Ctrl" }
 	local last
@@ -219,8 +246,8 @@ function View.key(parent, size, props)
 		end
 		mouse.Visible = code == Enum.KeyCode.MouseLeftButton
 		words.Text, pad.Image = word, picture
-		cap.BackgroundTransparency = picture ~= "" and 1 or 0
-		cap.Size = UDim2.fromOffset(math.max(size, #word * size * 0.3 + size * 0.5), size)
+		cap.BackgroundTransparency, line.Enabled = picture ~= "" and 1 or 0.6, picture == ""
+		cap.Size = UDim2.fromOffset(math.max(size, #word * size * 0.34 + size * 0.5), size)
 	end
 end
 

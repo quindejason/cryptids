@@ -57,7 +57,7 @@ return function(map, o)
 				local from = m:GetPivot().Position
 				local done = false
 				-- a thing on a table is reached from the floor beside it
-				for _, d in o.big and { { 0, 0 } } or { { 0, 0 }, { 3, 0 }, { -3, 0 }, { 0, 3 }, { 0, -3 }, { 3, 3 }, { -3, 3 }, { 3, -3 }, { -3, -3 } } do
+				for _, d in o.big and { { 0, 0 } } or { { 0, 0 }, { 3, 0 }, { -3, 0 }, { 0, 3 }, { 0, -3 }, { 3, 3 }, { -3, 3 }, { 3, -3 }, { -3, -3 }, { 4.6, 0 }, { -4.6, 0 }, { 0, 4.6 }, { 0, -4.6 } } do
 					local spot = goal
 					if not g[1]:find("%a") then
 						local hit = workspace:Raycast(goal + V3(d[1], 1.5, d[2]), V3(0, -9, 0), rp)

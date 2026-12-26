@@ -34,12 +34,22 @@ SETS = {
     "Leather": ("brown_leather", 0, .15, .60, .68),
     "Plaster": ("painted_plaster_wall", 0, .20, 1.30, .76),
     "Slab": ("concrete_floor_02", 0, .35, .62, .66),
-    "Brass": ("concrete_floor_02", 0, .0, .45, .80),
+    "Brass": ("concrete_floor_02", 0, .0, .16, .84),
+    # El Silbon's village
+    "Thatch": ("thatch_roof_angled", 1, .15, 1.30, .62),
+    "PalmBark": ("palm_bark", 1, .45, 1.15, .62),
+    "RedMud": ("red_dirt_mud_01", 0, .85, 1.0, .54),
+    "Pasture": ("leafy_grass", 0, .80, 1.05, .54),
+    "OldBrick": ("mossy_brick_floor", 0, .80, 1.25, .56),
+    # the snow of Krampus, the Wendigo and the Yeti
+    "Snow": ("snow_02", 0, .20, .26, .74),
+    "SnowTrod": ("snow_03", 0, .45, .34, .66),
 }
-SMOOTH = {"Brass": (.22, .30, .62), "Walnut": (.8, .22, .62), "Parquet": (1, .28, .75), "Leather": (1, .34, .70)}      # how much of the slopes is left, and between which two roughnesses it lies: polished things
+SMOOTH = {"Brass": (.05, .24, .40), "Walnut": (.8, .22, .62), "Parquet": (1, .28, .75), "Leather": (1, .34, .70)}      # how much of the slopes is left, and between which two roughnesses it lies: polished things
 
+CALM = {"Snow": .55, "SnowTrod": .5}      # how much of its slopes is left: the scans are deeper than snow looks at night
 
-DYED = ("Rough", "Bark", "PineBark", "Tin", "Rust", "Paint", "Stone", "Gravel", "Creek", "Cloth", "Walnut", "Parquet", "Leather", "Plaster", "Slab", "Brass")
+DYED = ("Rough", "Bark", "PineBark", "Tin", "Rust", "Paint", "Stone", "Gravel", "Creek", "Cloth", "Walnut", "Parquet", "Leather", "Plaster", "Slab", "Brass", "Thatch", "PalmBark", "Snow")
 
 
 def pick(folder, what):
@@ -81,10 +91,15 @@ if __name__ == "__main__":
         q = 1 + (q - 1) * contrast
         c = np.clip(q * bright, 0, None)
         c = np.where(c > .8, .8 + .2 * np.tanh((c - .8) / .2), c)
+        if n == "Snow":                                     # its dark cracks look like marble from close by
+            c = np.maximum(c, bright * .93)
         if turn:                                            # the grain ran along v. x' = y: a quarter turn of picture and of its slopes
             c, r = np.rot90(c, 1), np.rot90(r, 1)
             m = np.rot90(m, 1)
             m = np.stack([1 - m[:, :, 1], m[:, :, 0], m[:, :, 2]], 2)
+        if n in CALM:
+            k = CALM[n]
+            m = np.stack([.5 + (m[:, :, 0] - .5) * k, .5 + (m[:, :, 1] - .5) * k, 1 - (1 - m[:, :, 2]) * k * k], 2)
         if n in SMOOTH:
             k, lo, hi = SMOOTH[n]
             m = np.stack([.5 + (m[:, :, 0] - .5) * k, .5 + (m[:, :, 1] - .5) * k, m[:, :, 2]], 2)

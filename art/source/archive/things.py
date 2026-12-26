@@ -33,6 +33,7 @@ def leg(s, x, y, z, strip=WALD, r=.18):
 
 
 # ------------------------------------------------------------------ the tall cases
+KNOB = [(0, .27), (.07, .27), (.12, .15), (.18, .13), (.22, .17), (.28, .235), (.36, .27), (.45, .265), (.54, .21), (.60, .13), (.635, .01)]
 CW, CD, CB, CH = 9.8, 8.8, 2.2, 14.6          # outside width and depth, height of the plinth, height of its glass top
 
 
@@ -48,7 +49,7 @@ def plinth(s, h):
             panel(k.s, -w / 2 + i * u + .04, -w / 2 + (i + 1) * u - .04, .52, CB - .32, 0, WAL, WAL2, .24, .12)
         for p, n, f, uv, d_ in zip(k.s.p, k.s.n, chunks(k.s), chunks(k.s, "uv"), range(10 ** 6)):
             s.add([m @ (q + V(0, -d / 2, 0)) for q in p], [m @ q for q in n], [tuple(i - f[1] for i in g) for g in f[0]], uv[0])
-        s.box((w + .3, .3, .3), m @ V(0, -d / 2, CB - .15), WAL, m, cut=.06)
+        s.box((w + (.3 if a % 180 == 0 else -.3), .3, .3), m @ V(0, -d / 2, CB - .15), WAL, m, cut=.06, hide=() if a % 180 == 0 else ((0, 1), (0, -1)))
     s.box((CW - .3, CD - .3, .1), (0, 0, CB - .05), VELVET, hide=((2, -1),), cut=0)
     h.solid((0, 0, CB / 2), (CW + .3, CD + .3, CB))
 
@@ -86,14 +87,14 @@ def TallCase():
     s.box((CW + .1, CD + .1, .3), (0, 0, CH + .15), WAL2, cut=.06)                  # the lid
     for a in (0, 90, 180, 270):
         m, w, d = Z(a), (CW if a % 180 == 0 else CD), (CD if a % 180 == 0 else CW)
-        mould(s, m @ V(-w / 2 - .05, -d / 2 - .05, CH + .3), m @ V(w / 2 + .05, -d / 2 - .05, CH + .3), [(0, 0), (.1, 0), (.34, .3), (.34, .6), (0, .8), (-.6, .9)], WAL, out=m @ OUT)
+        mould(s, m @ V(-w / 2 - .05, -d / 2 - .05, CH + .3), m @ V(w / 2 + .05, -d / 2 - .05, CH + .3), [(0, 0), (.1, 0), (.34, .3), (.34, .6), (0, .8), (-.6, .9)], WAL, out=m @ OUT, ends=(False, False), mitre=1)
     s.box((CW - .9, CD - .9, .3), (0, 0, CH + .95), WAL2, hide=((2, -1),), cut=.06)
     for x in (-W, W):
         for y in (-D, D):
-            lathe(s, (x, y, CH + 1.0), UP, [(0, .24), (.1, .26), (.2, .12), (.34, .24), (.5, .2), (.66, .03)], BRASS, 10)
+            lathe(s, (x, y, CH + 1.0), UP, KNOB, BRASS, 16)
     for x in (-2.2, 2.2):                                                             # two lamps under the lid
         lathe(s, (x, -2.6, CH), (0, 0, -1), [(0, .5), (.1, .52), (.36, .7), (.4, .62), (.12, .3)], BRASSD, 14)
-        h.mark("bulb", (x, -2.6, CH - .3), 0, (.7, .7, .2))
+        h.mark("casebulb", (x, -2.6, CH - .3), 0, (.7, .7, .2))
     s.box((4.6, .1, 1.3), (0, -CD / 2 - .21, 1.2), BRASS, cut=.03, hide=((1, 1),))      # its plate
     for x in (-2.1, 2.1):
         lathe(s, (x, -CD / 2 - .26, 1.2), OUT, [(0, .08), (.04, .05)], BRASSD, 6)
@@ -145,22 +146,8 @@ def BrokenCase():
     s.box((CW + .1, CD + .1, .3), (0, 0, CH + .2), WAL2, m, cut=.06)
     for a in (0, 90, 180, 270):
         q, w, d = Z(a), (CW if a % 180 == 0 else CD), (CD if a % 180 == 0 else CW)
-        mould(s, V(0, 0, CH + .2) + m @ q @ V(-w / 2 - .05, -d / 2 - .05, .15), V(0, 0, CH + .2) + m @ q @ V(w / 2 + .05, -d / 2 - .05, .15), [(0, 0), (.1, 0), (.34, .3), (.34, .6), (0, .8), (-.6, .9)], WAL, out=m @ q @ OUT, up=m @ UP)
+        mould(s, V(0, 0, CH + .2) + m @ q @ V(-w / 2 - .05, -d / 2 - .05, .15), V(0, 0, CH + .2) + m @ q @ V(w / 2 + .05, -d / 2 - .05, .15), [(0, 0), (.1, 0), (.34, .3), (.34, .6), (0, .8), (-.6, .9)], WAL, out=m @ q @ OUT, up=m @ UP, ends=(False, False), mitre=1)
     s.box((CW - .9, CD - .9, .3), V(0, 0, CH + .2) + m @ V(0, 0, .8), WAL2, m, hide=((2, -1),), cut=.06)
-    # teeth of glass along the rim, all of them leaning out
-    for i in range(15):
-        x = -W + .4 + i * (2 * W - .8) / 14
-        t = r.uniform(.5, 2.4) * (1.25 - .7 * math.exp(-(x / 2.4) ** 2))
-        w = r.uniform(.3, .5)
-        for a, b in ((CB + .15, 1),):
-            k = [V(x - w, -D, a), V(x + w, -D, a), V(x + r.uniform(-.2, .4), -D - r.uniform(0, .3), a + t)]
-            def work():
-                for o in (-1, 1):
-                    poly(s, [q + V(0, o * .035, 0) for q in k], (0, o, 0), SHARD)
-                for g in range(3):
-                    u, v = k[g], k[(g + 1) % 3]
-                    poly(s, [u + V(0, -.035, 0), v + V(0, -.035, 0), v + V(0, .035, 0), u + V(0, .035, 0)], (u + v) / 2 - sum(k) / 3, SHARD)
-            s._one(work)
     s.tube([(-1.4, .4, CB + .4), (-1.2, .2, CB + 2.6), (-.6, .1, CB + 3.0)], .07, IRON, 6)                 # what held it
     s.tube([(1.4, .4, CB + .4), (1.7, .7, CB + 1.4), (2.4, .4, CB + 1.7)], .07, IRON, 6)
     for x in (-1.4, 1.4):
@@ -173,6 +160,45 @@ def BrokenCase():
         h.mark("pane", (x, 0, (CH + CB) / 2), 90, (2 * D - .2, .1, CH - CB - .3))
     h.mark("stand", (0, 0, CB), 0)
     h.solid((0, 0, CH + .6), (CW + .2, CD + .2, 1.1), m)
+    return h.shapes()
+
+
+@prop
+def CaseTeeth():
+    """What is left of the glass in the eighth case: splinters in its frame, the longest at the corners. Same place as BrokenCase."""
+    h = House("CaseTeeth", 106); s = h.s; r = h.r
+    W, D = CW / 2 - .14, CD / 2 - .12
+    def tooth(p, along, up, w, t):
+        """A splinter that stands on the frame at p: `w` wide, `t` long, never the same shape twice."""
+        q = [p - along * w * .5, p + along * w * .5, p + along * w * r.uniform(-.1, .5) + up * t * r.uniform(.45, .75), p + along * w * r.uniform(-.5, .5) + up * t, p - along * w * r.uniform(.35, .6) + up * t * r.uniform(.2, .5)]
+        lean = V(0, -1, 0) * t * r.uniform(0, .10)
+        q = [k + lean * (0 if i < 2 else 1) for i, k in enumerate(q)]
+        n = unit(np.cross(along, up))
+        c = sum(q) / 5
+        def work():
+            for o in (-1, 1):
+                poly(s, [k + n * o * .035 for k in q], n * o, SHARD)
+            for i in range(5):
+                u, v = q[i], q[(i + 1) % 5]
+                poly(s, [u - n * .035, v - n * .035, v + n * .035, u + n * .035], (u + v) / 2 - c, SHARD)
+        s._one(work)
+    x = -W + .1
+    while x < W - .5:                                                  # along the foot
+        w = r.uniform(.35, 1.5)
+        edge = abs(x + w / 2) / W
+        tooth(V(x + w / 2, -D, CB + .16), RIGHT, UP, w * .96, (.25 + r.uniform(0, 1.1) + 3.6 * edge ** 4) * (.6 + .4 * w))
+        x += w * r.uniform(1.0, 1.35)
+    z = CB + 3.4
+    while z < 6.8:                                                     # up the left post, and hanging from the top
+        w = r.uniform(.5, 1.4)
+        tooth(V(-W - .1 - max(0, z - 5.5) * .2, -D - .1 - max(0, z - 5.5) * .3, z + w / 2), UP, RIGHT, w, r.uniform(.3, 1.5))
+        z += w * 1.2
+    x = -W + .3
+    while x < W - .6:
+        w = r.uniform(.4, 1.3)
+        if r.random() < .6:
+            tooth(V(x + w / 2, -D, CH - .02), -RIGHT, -UP, w, r.uniform(.3, 1.3) * (1 + 1.2 * (abs(x) / W) ** 3))
+        x += w * 1.15
     return h.shapes()
 
 
@@ -257,7 +283,7 @@ def HearthWall():
     # on the mantel
     lathe(s, (-5.6, -2.4, 9.68), UP, [(0, .5), (.1, .52), (.2, .2), (1.3, .14), (1.4, .34), (1.5, .3), (1.5, .14), (2.6, .13), (2.62, .02)], BRASS, 12)
     lathe(s, (-4.3, -2.3, 9.68), UP, [(0, .42), (.1, .44), (.2, .17), (.8, .12), (.9, .3), (1.0, .26), (1.0, .13), (1.7, .12), (1.72, .02)], BRASS, 12)
-    h.mark("candle", (-5.6, -2.4, 12.3), 0); h.mark("candle", (-4.3, -2.3, 11.42), 0)
+    h.mark("wick", (-5.6, -2.4, 12.3), 0); h.mark("wick", (-4.3, -2.3, 11.42), 0)
     for i, z in enumerate((0, .27, .5, .78)):
         book(s, (4.4 + .05 * i, -2.2, 9.68 + z), 8 * (-1) ** i, SPINES[i * 2], (1.7, 1.2, (.27, .23, .28, .2)[i]))
     # logs, irons, tools
@@ -281,7 +307,7 @@ def HearthWall():
     s.tube([(-4.6, -2.9, .9), (-4.6, -4.9, .9), (4.4, -4.9, .9), (4.4, -2.9, .9)], .1, BRASS, 6)
     for x in np.linspace(-4.6, 4.4, 13):
         s.tube([(x, -4.9, .3), (x, -4.9, .9)], .05, BRASSD, 5, caps=False)
-    h.mark("fire", (0, -1.5, 1.7), 0, (4, 2, 2), "stove")
+    h.mark("hearth", (0, -1.5, 1.7), 0, (4, 2, 2))
     h.solid((0, -1.3, 11.5), (16, 2.8, 4.8)); h.solid((-5.6, -1.5, 4.6), (4.0, 3.2, 9.2)); h.solid((5.6, -1.5, 4.6), (4.0, 3.2, 9.2)); h.solid((0, -.9, 3), (7.4, 1.8, 6))
     h.solid((0, -3.2, .15), (16, 6.4, .3)); h.solid((-.1, -4.1, .8), (9.2, 1.8, 1.4)); h.solid((5.6, -4.6, 2.2), (1.2, 1.2, 4.2)); h.solid((0, -.2, 7), (30, .5, 14))
     return h.shapes()
@@ -315,6 +341,17 @@ def EvidenceWall():
     mould(s, (-W, 0, 12.95), (W, 0, 12.95), [(0, 0), (.6, 0), (2.4, .3), (2.4, .95), (0, .95)], WAL)
     # the map, and what hangs round it
     s._one(quad, s, (-3.2, -.17, 5.4), (3.2, -.17, 5.4), (3.2, -.17, 11.6), (-3.2, -.17, 11.6), OUT, MAPS)
+    def line(q, w, strip):
+        for a, b in zip(q, q[1:]):
+            d = unit(b - a); t = V(-d[2], 0, d[0]) * w / 2
+            s._one(quad, s, a - t, b - t, b + t, a + t, OUT, strip)
+    for i in range(1, 6):                                             # a grid, coasts, a river
+        x, z = -3.2 + 6.4 * i / 6, 5.4 + 6.2 * i / 6
+        line([V(x, -.186, 5.45), V(x, -.186, 11.55)], .025, BRASSD); line([V(-3.15, -.187, z), V(3.15, -.187, z)], .025, BRASSD)
+    for cx, cz, q, k, f in ((-1.5, 9.3, 1.25, 5, .3), (1.6, 9.2, 1.35, 4, 1.2), (.2, 6.7, 1.0, 6, 2.0), (-2.2, 6.2, .5, 3, .2), (2.5, 6.4, .55, 4, .9)):
+        c = [V(cx + q * (1 + .22 * math.sin(k * t + f) + .12 * math.sin(9 * t + 2 * f)) * math.cos(t), -.19, cz + q * .8 * (1 + .2 * math.sin(3 * t + f) + .1 * math.sin(11 * t)) * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 41)]
+        line(c, .055, BLACK)
+        line([V(cx, -.192, cz) + (p - V(cx, -.19, cz)) * .72 * V(1, 0, 1) for p in c], .025, BLACK)
     pins = []
     for i, (x, z) in enumerate(((-2.0, 10.3), (-1.0, 8.2), (.4, 9.6), (1.9, 10.6), (2.3, 7.6), (.2, 6.6), (-2.3, 6.4))):
         pins.append(V(x, -.32, z))
@@ -325,7 +362,7 @@ def EvidenceWall():
         c = V(x, -.18 - .006 * i, z)
         s._one(quad, s, c + m @ V(-w / 2, 0, -l / 2), c + m @ V(w / 2, 0, -l / 2), c + m @ V(w / 2, 0, l / 2), c + m @ V(-w / 2, 0, l / 2), OUT, [LINEN, WHITE, PAPER][i % 3])
         if i < 8:
-            h.mark("part:Photo", c + V(0, -.01, .08), 0, (w - .25, 1, l - .4), str(round(a, 1)))
+            h.mark("part:Photo", c + V(0, -.055, .08), 0, (w - .25, 1, l - .4), str(round(a, 1)))
         pins.append(c + V(0, -.14, l / 2 - .12))
     for q in pins:
         lathe(s, q + V(0, .14, 0), OUT, [(0, .03), (.1, .03), (.1, .09), (.2, .08), (.22, .02)], RED, 7)
@@ -360,7 +397,7 @@ def Armchair():
     for e in (-1, 1):
         s.box((.7, 3.5, 1.5), (e * 1.85, -.1, 1.9), OXL, cut=.18)
         s.tube([(e * 1.95, -1.9, 2.85), (e * 1.95, 1.5, 2.95)], .48, OXL, 12)
-        lathe(s, (e * 1.95, -1.88, 2.85), OUT, [(0, .46), (.05, .46), (.07, .3), (.1, .12), (.11, .02)], BRASSD, 12)
+        lathe(s, (e * 1.95, -1.91, 2.85), OUT, [(0, .46), (.05, .46), (.07, .3), (.1, .12), (.11, .02)], BRASSD, 12)
         pillow(s, (.75, 1.5, 2.6), (e * 1.8, 1.25, 4.4), OXL, X(-12) @ Y(e * -4), 4)
     h.solid((0, .1, 1.1), (4.4, 4.0, 2.2)); h.solid((0, 1.65, 3.6), (4.2, 1.2, 4.6), m); h.solid((-1.95, -.1, 2.4), (.9, 3.7, 1.8)); h.solid((1.95, -.1, 2.4), (.9, 3.7, 1.8))
     return h.shapes()
@@ -398,7 +435,7 @@ def TableChair():
     s.box((1.9, 1.9, .2), (0, 0, 1.95), WAL2, cut=.06)
     pillow(s, (1.7, 1.7, .3), (0, 0, 2.12), OXL, None, 6, 7, 14)
     m = X(-7)
-    s.box((1.7, .2, .5), (0, 1.04, 4.15), WAL, m, cut=.07); s.box((1.6, .16, .3), (0, .87, 2.95), WAL, m, cut=.05)
+    s.box((1.7, .28, .5), (0, 1.04, 4.15), WAL, m, cut=.07); s.box((1.6, .16, .3), (0, .87, 2.95), WAL, m, cut=.05)
     for x in (-.45, -.15, .15, .45):
         s.tube([(x, .88, 3.0), (x, 1.02, 4.0)], .06, WAL2, 5, caps=False)
     h.solid((0, 0, 1.15), (1.9, 1.9, 2.3)); h.solid((0, .98, 3.3), (1.8, .35, 2.2), m)
@@ -420,7 +457,7 @@ def BankersLamp():
     for e in (-1, 1):
         lathe(s, (e * .94, -.02, 1.45), (e, 0, 0), [(0, .1), (.05, .12), (.1, .03)], BRASS, 8)
     s.tube([(.3, 0, 1.2), (.3, 0, .85)], .015, BRASS, 4)
-    h.mark("lamp", (0, 0, 1.28), 0, (1.4, .2, .2), "bankers")
+    h.mark("bankers", (0, 0, 1.28), 0, (1.4, .2, .2)); h.solid((0, 0, .85), (1.7, .8, 1.7))
     return h.shapes()
 
 
@@ -441,7 +478,7 @@ def Globe():
         d = V(math.cos(a), math.sin(a), 0)
         s.tube([c + d * 1.95, c + d * 1.9 + V(0, 0, -1.0), d * 1.0 + V(0, 0, 1.4), d * 1.3 + V(0, 0, .5), d * 1.8 + V(0, 0, .06)], [.12, .15, .17, .15, .12], WALD, 7)
     lathe(s, (0, 0, 1.1), UP, [(0, .1), (.1, 1.05), (.25, 1.05), (.3, .3), (.5, .16), (.85, .12)], WALD, 14)
-    h.solid((0, 0, 2.8), (3.4, 3.4, 5.4))
+    h.solid((0, 0, 3.6), (3.4, 3.4, .5)); h.solid((0, 0, 3.8), (2.5, 2.5, 3.2)); h.solid((0, 0, 1.0), (2.4, 2.4, 2.0))
     return h.shapes()
 
 
@@ -500,8 +537,6 @@ def Desk():
     mug(s, (1.6, 1.0, 2.88), CREAM)
     s.tube([(-1.6, 1.0, 2.98), (-.9, 1.4, 2.98)], .035, BRASS, 5); ring(s, (-1.85, .86, 2.99), UP, .28, .04, BRASS, 14, 5)      # a magnifying glass
     lathe(s, (-1.0, -1.3, 2.88), UP, [(0, .22), (.05, .24), (.3, .2), (.34, .1), (.4, .1)], BLACK, 10)                          # ink
-    h.put("BankersLamp", (-1.9, -1.2, 2.87), 0)
-    h.put("Typewriter", (.6, -.1, 2.87), 180)
     h.solid((0, 0, 1.43), (8.0, 4.0, 2.86))
     return h.shapes()
 
@@ -525,7 +560,8 @@ def Typewriter():
     s._one(quad, s, (-.6, .40, 1.05), (-.6, .62, 1.95), (.6, .62, 1.95), (.6, .40, 1.05), (0, -1, .25), LINEN); s._one(quad, s, (-.6, .43, 1.05), (-.6, .65, 1.95), (.6, .65, 1.95), (.6, .43, 1.05), (0, 1, -.25), LINEN)
     for i in range(6):
         z = 1.35 + i * .085
-        s._one(quad, s, (-.48, .40 + (z - 1.05) * .2444 - .012, z), (.48 - .13 * (i % 3), .40 + (z - 1.05) * .2444 - .012, z), (.48 - .13 * (i % 3), .40 + (z - 1.03) * .2444 - .012, z + .02), (-.48, .40 + (z - 1.03) * .2444 - .012, z + .02), (0, -1, .25), BLACK)
+        s._one(quad, s, (-.48, .40 + (z - 1.05) * .2444 - .024, z), (.48 - .13 * (i % 3), .40 + (z - 1.05) * .2444 - .024, z), (.48 - .13 * (i % 3), .40 + (z - 1.03) * .2444 - .024, z + .02), (-.48, .40 + (z - 1.03) * .2444 - .024, z + .02), (0, -1, .25), BLACK)
+    h.solid((0, 0, .55), (2.1, 1.9, 1.1))
     return h.shapes()
 
 
@@ -570,7 +606,7 @@ def FilingCabinet():
         s.tube([(-.25, -1.3 - out, z - .05), (-.25, -1.42 - out, z - .1), (.25, -1.42 - out, z - .1), (.25, -1.3 - out, z - .05)], .045, STEEL, 5)
         if out:
             for k in range(7):
-                s.box((1.5, .06, .3), (0, -1.36 - k * .11, z + .68), [CARD, LINEN, SPINES[7]][k % 3], X(-6 + 3 * (k % 4)), cut=0)
+                s.box((1.5, .06, .3), (0, -1.36 - k * .11, z + .68), [PAPER, LINEN, SPINES[7]][k % 3], X(-6 + 3 * (k % 4)), cut=0)
     h.solid((0, 0, 2.7), (2.0, 2.5, 5.4))
     return h.shapes()
 
@@ -631,7 +667,7 @@ def Sconce():
     s.tube([(0, -.1, 0), (0, -.7, -.35), (0, -1.2, -.2), (0, -1.3, .25)], .08, BRASS, 7)
     ring(s, (0, -.62, .02), RIGHT, .24, .045, BRASS, 12, 5)
     lathe(s, (0, -1.3, .25), UP, [(0, .1), (.06, .34), (.12, .36), (.18, .2)], BRASS, 12)
-    h.mark("lamp", (0, -1.3, .95), 0, (.7, .7, 1.2), "gas")
+    h.mark("gas", (0, -1.3, .95), 0, (.7, .7, 1.2))
     return h.shapes()
 
 
@@ -648,7 +684,7 @@ def Pendant():
         s.tube([d * .4 + V(0, 0, .1), d * 1.6 + V(0, 0, -.35), d * 3.0], .07, BRASS, 6)
         s.tube([V(0, 0, 3.6), d * 3.0 + V(0, 0, .1)], .035, IRON, 4)
         lathe(s, d * 3.0 + V(0, 0, .1), UP, [(0, .12), (.08, .34), (.16, .36), (.22, .2)], BRASS, 12)
-        h.mark("lamp", d * 3.0 + V(0, 0, .85), 0, (.7, .7, 1.1), "gas" if i % 2 == 0 else "dim")
+        h.mark("gas", d * 3.0 + V(0, 0, .85), 0, (.7, .7, 1.1))
     return h.shapes()
 
 
@@ -673,7 +709,7 @@ def MothChain():
 def wing(name, seed, broken):
     def f():
         h = House(name, seed); s = h.s; r = h.r
-        X0, SP = 9.0, 8.0
+        X0, SP = 9.0, 9.2
         A = np.linspace(0, math.pi, 21)
         for a, b in zip(A, A[1:]):                                       # a round ceiling
             p, q = V(X0 * math.cos(a), 0, SP + 7.0 * math.sin(a)), V(X0 * math.cos(b), 0, SP + 7.0 * math.sin(b))
@@ -685,41 +721,41 @@ def wing(name, seed, broken):
         for e in (-1, 1):
             m = Z(-90 * e)                                               # this side's wall looks along -e x
             k = House("tmp", 2)
-            arch(k.s, 9.0, 0, 5.2, 0, 3.2, SP + .02, 7.5, SLABD, 14, SLABD)
-            blocks(k.s, r, -5.5, -4.55, 0, 5.2, 0, .3, 4); blocks(k.s, r, 4.55, 5.5, 0, 5.2, 0, .3, 4)
+            arch(k.s, 7.4, 0, 4.4, 0, 3.2, SP + .02, 7.5, SLABD, 14, SLABD)
+            blocks(k.s, r, -4.65, -3.75, 0, 4.4, 0, .3, 3); blocks(k.s, r, 3.75, 4.65, 0, 4.4, 0, .3, 3)
             for i in range(13):
                 a0, a1 = math.pi * i / 13 + .008, math.pi * (i + 1) / 13 - .008
-                q = lambda a, rr, y: V(rr * math.cos(a), y, 5.2 + rr * math.sin(a))
-                k.s._one(poly, k.s, [q(a0, 4.5, -.3), q(a1, 4.5, -.3), q(a1, 5.5, -.3), q(a0, 5.5, -.3)], OUT, STONE)
-                k.s._one(poly, k.s, [q(a0, 4.5, -.3), q(a1, 4.5, -.3), q(a1, 4.5, 0), q(a0, 4.5, 0)], -q((a0 + a1) / 2, 1, 0) + V(0, 0, 5.2), STONE)
-                k.s._one(poly, k.s, [q(a0, 5.5, -.3), q(a1, 5.5, -.3), q(a1, 5.5, 0), q(a0, 5.5, 0)], q((a0 + a1) / 2, 1, 0) - V(0, 0, 5.2), STONE)
+                q = lambda a, rr, y: V(rr * math.cos(a), y, 4.4 + rr * math.sin(a))
+                k.s._one(poly, k.s, [q(a0, 3.7, -.3), q(a1, 3.7, -.3), q(a1, 4.6, -.3), q(a0, 4.6, -.3)], OUT, STONE)
+                k.s._one(poly, k.s, [q(a0, 3.7, -.3), q(a1, 3.7, -.3), q(a1, 3.7, 0), q(a0, 3.7, 0)], -q((a0 + a1) / 2, 1, 0) + V(0, 0, 4.4), STONE)
+                k.s._one(poly, k.s, [q(a0, 4.6, -.3), q(a1, 4.6, -.3), q(a1, 4.6, 0), q(a0, 4.6, 0)], q((a0 + a1) / 2, 1, 0) - V(0, 0, 4.4), STONE)
             hurt = broken and e < 0
             for i in range(13):                                          # bars
-                x = -4.2 + i * .7
-                top = 5.2 + math.sqrt(20.25 - x * x) - .02
+                x = -3.36 + i * .56
+                top = 4.4 + math.sqrt(13.69 - x * x) - .02
                 if hurt and 3 <= i <= 9:
                     b = 1 - abs(i - 6) / 4
                     k.s.tube([(x, .8, 0), (x, .8 - .3 * b, 1.4), (x + (x) * .25, .8 - 2.4 * b, 3.0)], .13, IRON, 6)
-                    k.s.tube([(x, .8, top), (x, .8 - .2 * b, 8.0 - .2 * abs(i - 6)), (x + x * .2, .8 - 1.7 * b, 6.9)], .13, IRON, 6)
+                    k.s.tube([(x, .8, top), (x, .8 - .2 * b, 7.0 - .2 * abs(i - 6)), (x + x * .2, .8 - 1.7 * b, 5.9)], .13, IRON, 6)
                 else:
                     k.s.tube([(x, .8, 0), (x, .8, top)], .13, IRON, 6, caps=False)
-            for z in ((1.2, 4.4, 7.4) if not hurt else (8.6,)):
-                w = 4.5 if z < 5.2 else math.sqrt(20.25 - (z - 5.2) ** 2)
+            for z in ((1.1, 3.7, 6.2) if not hurt else (7.2,)):
+                w = 3.7 if z < 4.4 else math.sqrt(13.69 - (z - 4.4) ** 2)
                 k.s.box((2 * w, .2, .4), (0, .8, z), IRON, cut=.03)
             if not hurt:
-                k.s.box((1.1, .7, 1.4), (1.0, .7, 4.0), IRONL, cut=.06); lathe(k.s, (1.0, .35, 4.1), OUT, [(0, .2), (.05, .2), (.06, .08), (.02, .03)], BRASSD, 10)
+                k.s.box((1.1, .7, 1.4), (.9, .7, 3.3), IRONL, cut=.06); lathe(k.s, (.9, .35, 3.4), OUT, [(0, .2), (.05, .2), (.06, .08), (.02, .03)], BRASSD, 10)
             k.s._one(quad, k.s, (-7.5, 3.18, 0), (7.5, 3.18, 0), (7.5, 3.18, 10), (-7.5, 3.18, 10), OUT, BLACK)
             for p, n, fc, uv in zip(k.s.p, k.s.n, chunks(k.s), chunks(k.s, "uv")):
                 s.add([m @ (q + V(0, -X0, 0)) + 0 for q in p] if False else [V(e * X0, 0, 0) + m @ q for q in p], [m @ q for q in n], [tuple(i - fc[1] for i in g) for g in fc[0]], uv[0])
             h.solid((e * (X0 + (3.0 if hurt else .9)), 0, 8), (.6, 15, 16))
-            for y in (-6.3, 6.3):
-                h.solid((e * (X0 + 1.5), y, 5), (3.2, 2.6, 10))
+            for y in (-5.6, 5.6):
+                h.solid((e * (X0 + 1.5), y, 5), (3.2, 3.8, 10))
             h.mark("cell", (e * (X0 + 1.6), 0, 5), 90 * e, (8, 1, 8), "broken" if hurt else "")
-        for x, z, q in ((3.0, 14.1, .3), (3.7, 13.7, .18), (-3.4, 14.0, .22)):          # pipes along the ceiling
+        for x, z, q in ((3.0, 15.3, .3), (3.7, 14.9, .18), (-3.4, 15.2, .22)):          # pipes along the ceiling
             s.tube([(x, -7.5, z), (x, 7.5, z)], q, IRONL if q > .2 else BRASSD, 9, caps=False)
             for y in (-3.7, 3.8):
                 lathe(s, (x, y - .15, z), (0, 1, 0), [(0, q + .02), (0.01, q + .1), (.3, q + .1), (.31, q + .02)], IRON, 9)
-        h.solid((0, 0, 15.6), (18, 15, 1))
+        h.solid((0, 0, 16.8), (18, 15, 1))
         return h.shapes()
     f.__name__ = name
     prop(f)
@@ -733,8 +769,8 @@ wing("WingBroken", 152, True)
 def VaultDoor():
     """The end of the wing: a wall 18 wide with a round steel door, 11 across. It has been hit from the other side."""
     h = House("VaultDoor", 153); s = h.s; r = h.r
-    s._one(quad, s, (-9, 0, 0), (9, 0, 0), (9, 0, 15.2), (-9, 0, 15.2), OUT, SLABD)
-    c = V(0, 0, 6.4)
+    s._one(quad, s, (-9, 0, 0), (9, 0, 0), (9, 0, 16.4), (-9, 0, 16.4), OUT, SLABD)
+    c = V(0, 0, 6.6)
     lathe(s, c, OUT, [(0, 6.5), (.7, 6.5), (.9, 6.2), (.9, 5.7), (.4, 5.6)], IRONL, 40)
     lathe(s, c, OUT, [(.3, 5.55), (1.2, 5.5), (1.5, 5.1), (1.5, 4.2), (1.2, 4.0), (1.2, 1.9), (1.5, 1.7), (1.8, 1.4), (1.8, .05)], STEEL, 40)
     for i in range(16):
@@ -752,13 +788,13 @@ def VaultDoor():
     for z in (3.4, 9.4):
         s.box((2.2, 1.4, 1.8), (6.6, -1.0, z), IRON, cut=.14); s.tube([(6.9, -1.9, z - 1.1), (6.9, -1.9, z + 1.1)], .34, STEEL, 10)
     for x, z, q in ((-2.6, 8.6, .8), (-1.7, 9.6, .6), (-3.1, 7.4, .5)):          # dents, pushed out
-        pillow(s, (q * 2, 1.0, q * 1.7), c * 0 + V(x, -1.25, z), STEEL, None, 2.2, 7, 12)
+        pillow(s, (q * 3, .7, q * 2.6), V(x, -1.2, z + .2), STEEL, Y(20 * x), 2.0, 9, 14)
     for i in range(9):                                                 # yellow and black along the foot
         x = -8 + i * 2
         s._one(quad, s, (x - .9, -.03, .1), (x + .1, -.03, .1), (x + .9, -.03, 1.1), (x - .1, -.03, 1.1), OUT, GOLD if i % 2 else BLACK) if False else None
-    letters(s, "SEALED 1962", (0, -.04, 13.75), 1.15, BONE, thick=.05)
+    letters(s, "SEALED 1962", (0, -.04, 14.1), 1.15, BONE, thick=.05)
     letters(s, "DO NOT OPEN. IT KNOCKS BACK.", (0, -.04, -9), .1, BONE, thick=.05) if False else None
-    h.mark("words", (0, -.1, 14.7), 0, (12, 1, 1))
+    h.mark("words", (0, -.1, 15.2), 0, (12, 1, 1))
     h.solid((0, -.6, 7.6), (18, 2.4, 15.2)); h.solid((0, -1.8, 6.4), (4.4, 2.2, 4.4))
     return h.shapes()
 
@@ -773,7 +809,7 @@ def AlarmLamp():
         q = [V(math.cos(t) * .42, -.45 - math.sin(t) * .75, 0) for t in np.linspace(0, math.pi, 9)]
         s.tube([Y(a) @ p for p in q], .035, IRON, 5)
     ring(s, (0, -.8, 0), OUT, .41, .035, IRON, 14, 4)
-    h.mark("lamp", (0, -.75, 0), 0, (.5, .5, .5), "alarm")
+    h.mark("alarm", (0, -.75, 0), 0, (.5, .5, .5))
     return h.shapes()
 
 
@@ -782,9 +818,9 @@ def Crate():
     """A shipping crate, 4 x 3 x 3, that nobody has opened."""
     h = House("Crate", 155); s = h.s; r = h.r
     for a, w, d in ((0, 4, 3), (180, 4, 3), (90, 3, 4), (270, 3, 4)):
-        m = Z(a)
+        m, k = Z(a), .14 if w == 4 else 0                             # the long boards end behind the short ones
         for i in range(4):
-            h.plank(m @ V(-w / 2, -d / 2 + .1, .05 + i * .74), m @ RIGHT, UP, m @ OUT, w, .72, .14, CARD, wear=.01)
+            h.plank(m @ V(-w / 2 + k, -d / 2 + .1, .05 + i * .74), m @ RIGHT, UP, m @ OUT, w - 2 * k, .72, .14, CARD, wear=.01)
         for x in (-w / 2 + .2, w / 2 - .2):
             s.box((.42, .16, 3.0), m @ V(x, -d / 2 - .1, 1.5), WAL2, m, cut=.04)
     for i in range(4):

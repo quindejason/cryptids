@@ -60,7 +60,7 @@ def shot(path, view, at=(0, 0, 5.41), high=1024 / 90.2, size=(440, 900), lens=No
     if not cam:
         cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam"))
         sc.collection.objects.link(cam)
-    d = Vector({"front": (0, -1, 0), "back": (0, 1, 0), "right": (-1, 0, 0), "left": (1, 0, 0), "three": (-.75, -1, .12), "three2": (.75, -1, .12), "low": (.35, -1, -.32), "rear": (-.6, 1, .15)}.get(view, view)).normalized()
+    d = Vector({"front": (0, -1, 0), "back": (0, 1, 0), "right": (-1, 0, 0), "left": (1, 0, 0), "three": (-.75, -1, .12), "three2": (.75, -1, .12), "low": (.35, -1, -.32), "rear": (-.6, 1, .15), "top": (0, -.02, 1)}.get(view, view)).normalized()
     if lens:
         cam.data.type, cam.data.lens = "PERSP", lens
         dist = high * lens / 36 * max(size) / size[1]

@@ -16,9 +16,10 @@ local SOFT = {
 	"Hide", "Door", "Lid", "Plates", "Suitcase", "Plunger", "Handle", "Hood", "Steamer", "Launch", "GangPlank", "Slide", "Rockfall", "DrillHole", "Parcel",
 	"OilCan", "CapstanBars", "Saw$", "Tunnel%d", "Spilled", "Lost", "Doorstep", "Grave$", "body",
 	"Sorrel", "Brush", "Sapling", "Bough", "Sticks", "Stones$", "Peg", "Candle", "Coat", "HangLamp", "Lamp$", "Triangle", "SnowShoes", "NetRack", "Chart", "Cast$", "Sacks",
+	"Banana", "Bora", "Scrub", "Laundry", "Stake$", "Wire$", "Net$", "Chime$", "Puddle", "Swing$", "HatPegs", "FishLine", "Hammock", "WindWheel", "StepStone", "Maracas", "Bone",
 }
 local HEIGHTS = { 1.3, 2.3, 3.4, 4.6 } -- studs above the floor
-local SHELL = 12 -- wider than this both ways: a house or a hall. Its walls and doorways are built from parts, and one shape for all of it would close the doors
+local SHELL = 12 -- wider than this both ways, or named in the attribute Model of its group: a house or a hall. Its walls and doorways are built from parts, and one shape for all of it would close the doors
 local OPEN = { "Rock", "Serac", "Tent", "Stump", "Chorten", "Slash", "RootDisc", "Fallen", "Hay" } -- big, but not a house
 
 local function named(list, p)
@@ -44,7 +45,7 @@ return function(map, look)
 			local s = p.Size
 			local wide, high = math.max(s.X, s.Z), math.max(s.X, s.Y, s.Z)
 			local leaves = p:IsA("MeshPart") and p.DoubleSided and p:FindFirstChildOfClass("SurfaceAppearance") and p:FindFirstChildOfClass("SurfaceAppearance").AlphaMode == Enum.AlphaMode.Transparency
-			local shell = math.min(s.X, s.Z) > SHELL and not named(OPEN, p)
+			local shell = math.min(s.X, s.Z) > SHELL and (p.Name:find("Barn") or not named(OPEN, p)) or p.Parent:GetAttribute("Model") == p.Name
 			if high > 1.2 and wide > 0.4 and not leaves and not shell then
 				table.insert(list, p)
 			end

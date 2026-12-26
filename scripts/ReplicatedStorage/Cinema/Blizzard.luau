@@ -91,9 +91,25 @@ local function blocked(self, from, way)
 end
 
 local TURN = CFrame.lookAlong(Vector3.zero, WIND)
+local CORNERS = { V3(0, 0, 0), V3(7, 0, 7), V3(-7, 0, 7), V3(7, 0, -7), V3(-7, 0, -7) }
 local function place(self, tile, at)
 	local mid = V3(at.X + tile.x, at.Y + 3, at.Z + tile.z)
 	tile.part.CFrame = CF(mid) * TURN
+	-- Under a roof nothing blows through the room either: a car is narrower than a box, and flakes from the box beside it flew right across
+	if self.inside then
+		local way = self.eye - mid
+		local along = way:Dot(WIND)
+		if along > -12 and along < 75 and ((way - WIND * along) * V3(1, 0, 1)).Magnitude < 17 then
+			tile.flakes.Enabled = false
+			return
+		end
+		for _, off in CORNERS do -- the box is wider than a train car, and its middle hangs above the roof
+			if blocked(self, V3(mid.X, self.eye.Y, mid.Z) + off, V3(0, 34, 0)) then
+				tile.flakes.Enabled = false
+				return
+			end
+		end
+	end
 	tile.flakes.Enabled = not blocked(self, mid, V3(0, 34, 0)) and not blocked(self, mid - V3(0, 2, 0), WIND * 24)
 end
 
@@ -101,7 +117,9 @@ function Blizzard:step(camera, dt, gust)
 	local eye = camera.CFrame.Position
 	local ahead = camera.CFrame.LookVector * V3(1, 0, 1)
 	local at = eye + ahead * 18 - WIND * 14
-	local cut = not self.eye or (eye - self.eye).Magnitude > 9 -- another picture: nothing left over from the last place
+	local inside = blocked(self, eye, V3(0, 34, 0))
+	local cut = not self.eye or (eye - self.eye).Magnitude > 9 or inside and not self.inside -- another picture: nothing left over from the last place
+	self.eye, self.inside = eye, inside
 	if cut then
 		for _, tile in self.tiles do
 			tile.flakes:Clear()
@@ -114,7 +132,6 @@ function Blizzard:step(camera, dt, gust)
 			place(self, self.tiles[self.turn], at)
 		end
 	end
-	self.eye = eye
 	local wild = 0.5 + 0.5 * gust
 	for _, tile in self.tiles do
 		tile.flakes.Rate = 160 * wild * self.power
@@ -124,7 +141,6 @@ function Blizzard:step(camera, dt, gust)
 		end
 	end
 	-- under a roof the sheets stay further away
-	local inside = blocked(self, eye, V3(0, 34, 0))
 	self.front.CFrame = CF(eye + ahead * (inside and 62 or 40) - WIND * 34 + V3(0, 7, 0)) * TURN
 	self.sheets.Rate = 26 * (0.35 + 0.65 * gust) * self.power
 	self.sheets.Speed = NumberRange.new(16 + 16 * gust, 24 + 22 * gust)

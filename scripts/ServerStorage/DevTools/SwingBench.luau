@@ -5,6 +5,8 @@
      A floor in the sky, and nine bots put where a case needs them. Each line: what was tried, how far away it looked on the
      monster's own screen, what the server decided, and how far it leapt. ]]
 local Bench = {}
+local DUCK = { ElSilbon = true } -- goes over whoever crouches after it has begun
+local NARROW = { Krampus = true, Bigfoot = true } -- hits only what is in front of it
 local FLAT = Vector3.new(1, 0, 1)
 
 function Bench.server()
@@ -57,6 +59,10 @@ function Bench.server()
 			end
 		end
 		return nil
+	end
+	function Do.duck(_, name)
+		workspace[name].Humanoid.HipHeight = tall[workspace[name]] - 1.16
+		workspace[name]:SetAttribute("Crouch", true)
 	end
 	function Do.run(_, name, velocity)
 		local m = workspace[name]
@@ -132,11 +138,14 @@ function Bench.suite(id)
 			end
 		end)
 		attack:Fire(true)
+		if o.duck then
+			task.delay(o.duck, put.InvokeServer, put, "duck", who)
+		end
 		task.wait()
 		attack:Fire(false)
-		task.wait(0.32)
+		task.wait(math.max(0.32, require(game.ReplicatedStorage.Shared.Swings).path(id).strike + 0.02) + (id == "Wendigo" and 0.6 or 0)) -- its second claw
 		local leapt = (root.Position - from).Magnitude
-		task.wait(0.8)
+		task.wait(1.3)
 		hits:Disconnect()
 		if moving then
 			moving:UnbindFromRenderStep("SwingBench")
@@ -152,11 +161,16 @@ function Bench.suite(id)
 	case("runs, chased, just in", { 0, 6, run = 19.5, chase = true, at = reach - 1.5, want = true })
 	case("at its reach", { 0, reach, want = true })
 	case("close", { 0, 3, want = true })
-	case("half left", { -4, 5, want = true })
-	case("half right", { 4, 5, want = true })
+	case("half left", { -4, 5, want = not NARROW[id] })
+	case("half right", { 4, 5, want = not NARROW[id] })
 	case("low, 5", { 0, 5, low = true, want = true })
 	case("low, at its reach", { 0, reach - 0.5, low = true, want = true })
 	case("low, close", { 0, 3, low = true, want = true })
+	if DUCK[id] then
+		case("ducks in time", { 0, 5, duck = 0.3 })
+		case("ducks in time, close", { 0, 3, duck = 0.45 })
+		case("ducks too late", { 0, 5, duck = 1, want = true })
+	end
 	return table.concat(out, "\n")
 end
 

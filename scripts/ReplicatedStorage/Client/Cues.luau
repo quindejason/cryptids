@@ -1,0 +1,224 @@
+--[[ The quiet part of the screen (Brady's note of 26 Dec, method/el-silbon-design.md). The same for every monster, in ivory letters:
+       a dot in the middle · one line that fits the moment, with its key in a thin outline · a wide title when the hunt begins ·
+       a small sign where the monster heard something, with how far it is. The sign stays where the noise was and fades. It never follows anybody.
+     Cues.title(text)                    a title that is gone after a second and a half
+     Cues.heard(position, words, range)  only a monster sees it, and only within the range in which it is also heard
+     Cues.sound(name, position, range)   the same for a sound of the map: see Known
+     What survivors do with their hands is the prompt in Client/Hud, on the same spot. ]]
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local View = require(script.Parent.View)
+local Inputs = ReplicatedStorage:WaitForChild("Inputs")
+local Middle = Vector2.new(0.5, 0.5)
+
+local Cues = {}
+local LINE = 0.79 -- how far down the line stands
+
+-- What it says when the ability can be used. Three words at most. Not here: the ability's own name.
+local Do = {
+	ElSilbon = "Count the bones", Krampus = "Throw the chain", Wendigo = "Call with a stolen voice", Bigfoot = "Stomp the ground",
+	Yeti = "Bring the whiteout", Mothman = "Rise", Chupacabra = "Pounce",
+}
+local Take = { ElSilbon = "Into the sack", Krampus = "Into the basket" } -- somebody hurt is within reach
+-- Sounds of the map that survivors make, and what the monster reads. A word, never a name: it doesn't know who.
+local Known = {
+	FloorCreak = "Something opens", LogDrop = "A tree falls", GateSqueal = "A gate", Lever = "A lever", HoodSlam = "Metal", Breaker = "A switch", Static = "A radio",
+	DynamiteSet = "Somebody digs in the snow", Plunger = "A plunger", FireWhoosh = "A fire is lit", FireOut = "A fire goes out", Pickup = "Something is picked up",
+	RockFall = "Stones", TruckStart = "An engine", Bell = "Bells",
+}
+local LEARNED = 4 -- used that often: from then on the line only shows for a moment
+
+local gui = View.screen("Cues", 4)
+
+---------------------------------------------------------------- the dot
+local dot = View.frame(gui, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(4, 4), BackgroundColor3 = View.Bone })
+View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, dot)
+local dotEdge = View.make("UIStroke", { Color = View.Black, Thickness = 1, Transparency = 1 }, dot)
+
+---------------------------------------------------------------- the title
+local title = View.say(View.group(gui, Middle, UDim2.fromScale(0.5, 0.27), UDim2.fromOffset(900, 50), 0.62), 34, { Size = UDim2.fromScale(1, 1), TextTransparency = 1, TextWrapped = false })
+local titleAt = -99
+local function wide(text) -- letters far apart
+	local out = {}
+	for _, code in utf8.codes(text) do
+		table.insert(out, code == 32 and "  " or utf8.char(code))
+	end
+	return table.concat(out, " ")
+end
+function Cues.title(text)
+	title.Text, titleAt = wide(text), os.clock()
+end
+
+---------------------------------------------------------------- the line
+local group = View.group(gui, Middle, UDim2.fromScale(0.5, LINE), UDim2.fromOffset(560, 90), 0.7)
+local canvas = View.make("CanvasGroup", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, GroupTransparency = 1 }, group)
+View.shade(View.frame(canvas, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 0, 0, 52) }), "Soft")
+local row = View.frame(canvas, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, 0, 0, 40) })
+View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 12), HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, row)
+local cap, setKey = View.key(row, 30, {})
+local words = View.say(row, 23, { Size = UDim2.fromOffset(0, 30), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, LayoutOrder = 1 })
+local above = View.say(canvas, 17, { Size = UDim2.new(1, 0, 0, 20), TextTransparency = 0.15, TextWrapped = false })
+local bar, fill = View.bar(canvas, UDim2.new(0.5, -90, 1, -14), UDim2.fromOffset(180, 2), View.Bone)
+fill.AnchorPoint, fill.Position = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0)
+
+local ray = RaycastParams.new()
+ray.RespectCanCollide = true
+-- Who stands in front of it, close enough for a blow and not behind a wall: the line may never give away somebody it can't see.
+local function near(char, reach)
+	local camera = workspace.CurrentCamera.CFrame
+	local best, far = nil, reach
+	for _, s in View.actors("Survivor") do
+		local way = s.PrimaryPart.Position - char.PrimaryPart.Position
+		if s:GetAttribute("Alive") and not s:GetAttribute("Hiding") and way.Magnitude < far and (way * Vector3.new(1, 0, 1)).Unit:Dot((camera.LookVector * Vector3.new(1, 0, 1)).Unit) > 0.6 then
+			ray.FilterDescendantsInstances = { char, s }
+			if not workspace:Raycast(camera.Position, s.PrimaryPart.Position - camera.Position, ray) then
+				best, far = s, way.Magnitude
+			end
+		end
+	end
+	return best
+end
+
+local used, wasReady, readyAt, wasCasting = {}, false, 0, false -- used: how often this player has used each ability since they came
+-- What the monster could do now: action, words, words above, how much is left (0 to 1)
+local function moment(char, id)
+	local t = workspace:GetServerTimeNow()
+	local casting = char:GetAttribute("Casting") == true
+	if casting and not wasCasting then
+		used[id] = (used[id] or 0) + 1
+	end
+	wasCasting = casting
+	if char:GetAttribute("Counting") then
+		local from, to = char:GetAttribute("CountFrom") or t, char:GetAttribute("CountTo") or t
+		if t < from then
+			return "Ability", "Stop", "The sack comes down", 1
+		end
+		return "Ability", "Stop", "Whoever moves now is marked", math.clamp((to - t) / math.max(0.1, to - from), 0, 1)
+	elseif casting then
+		return "Ability", "Take it back"
+	end
+	local info = View.info()
+	if (char:GetAttribute("AttackReadyAt") or 0) <= t then
+		local who = near(char, info.Reach + 4)
+		if who then
+			return "Attack", who:GetAttribute("Hurt") and (Take[id] or "Finish it") or "Strike"
+		end
+	end
+	local ready = (char:GetAttribute("AbilityReadyAt") or 0) <= t
+	if ready and not wasReady then
+		readyAt = os.clock()
+	end
+	wasReady = ready
+	if ready and ((used[id] or 0) < LEARNED or os.clock() - readyAt < 3) then
+		return "Ability", Do[id] or info.Ability.Name
+	end
+	return nil
+end
+
+---------------------------------------------------------------- where it heard something
+local heard = {}
+local STAY = 3.6
+function Cues.heard(position, text, range)
+	if View.role() ~= "Cryptid" or View.phase() ~= "Hunt" or not View.playing() then
+		return
+	end
+	local far = (workspace.CurrentCamera.CFrame.Position - position).Magnitude
+	if far > range or far < 9 then
+		return
+	end
+	for _, h in heard do
+		if h.text == text and (h.at - position).Magnitude < 14 then -- the same thing goes on: the old sign stays where it is
+			h.since = math.max(h.since, os.clock() - 0.5)
+			return
+		end
+	end
+	local box = View.group(gui, Middle, UDim2.new(), UDim2.fromOffset(240, 64), 0.74)
+	local arcs = {}
+	for i = 1, 2 do
+		local ring = View.frame(box, { AnchorPoint = Middle, Position = UDim2.fromOffset(120, 12), Size = UDim2.fromOffset(i * 10 - 3, i * 10 - 3) })
+		View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, ring)
+		arcs[i] = View.make("UIStroke", { Color = View.Bone, Thickness = 1.5 }, ring)
+	end
+	table.insert(heard, {
+		box = box, arcs = arcs, at = position, text = text, since = os.clock(), faint = 0.3 * far / range, -- far away is fainter
+		words = View.say(box, 17, { Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 0, 20), Text = text, TextWrapped = false }),
+		far = View.tag(box, 14, { Position = UDim2.fromOffset(0, 46), Size = UDim2.new(1, 0, 0, 16), Text = math.max(5, math.round(far / 3.2 / 5) * 5) .. " m" }),
+	})
+	if #heard > 4 then
+		heard[1].since = -99
+	end
+end
+function Cues.sound(name, position, range)
+	if Known[name] then
+		Cues.heard(position, Known[name], range)
+	end
+end
+
+local function stepHeard()
+	local camera = workspace.CurrentCamera
+	local size = gui.AbsoluteSize
+	local gone = not View.playing() or View.char():GetAttribute("Killing")
+	for i = #heard, 1, -1 do
+		local h = heard[i]
+		local age = os.clock() - h.since
+		if age > STAY or gone then
+			h.box:Destroy()
+			table.remove(heard, i)
+			continue
+		end
+		-- in the picture it stands on the spot; outside of it, at the edge on that side
+		local way = camera.CFrame:PointToObjectSpace(h.at)
+		local tan = math.tan(math.rad(camera.FieldOfView / 2))
+		local deep = math.max(-way.Z, 0.1)
+		local x, y = way.X / (deep * tan) * size.Y / 2, -way.Y / (deep * tan) * size.Y / 2
+		if way.Z > -1 then
+			x, y = way.X >= 0 and 1e4 or -1e4, 0
+		end
+		local mx, my = size.X * 0.36, size.Y * 0.2
+		h.box.Position = UDim2.new(0.5, math.clamp(x, -mx, mx), 0.5, math.clamp(y, -my, my))
+		local clear = math.max(h.faint, 1 - math.clamp(age / 0.15, 0, 1), math.clamp((age - 1.2) / (STAY - 1.2), 0, 1))
+		h.words.TextTransparency, h.far.TextTransparency = clear, 0.25 + 0.75 * clear
+		for n, a in h.arcs do
+			a.Transparency = math.min(1, clear + (n == 2 and 0.35 or 0))
+		end
+	end
+end
+
+---------------------------------------------------------------- every frame
+local lookAt, now, said, over, left = 0, nil, "", "", nil
+function Cues.step(dt)
+	local char, role = View.char(), View.role()
+	local playing = View.playing() and not char:GetAttribute("BeingKilled") and not char:GetAttribute("Killing")
+	local monster = playing and role == "Cryptid" and View.phase() == "Hunt"
+	if os.clock() > lookAt then
+		lookAt = os.clock() + 0.08
+		now = nil
+		if monster and not char:GetAttribute("Stunned") and not View.searching and not View.calling and not Cues.busy then
+			local act, text, high, much = moment(char, View.State:GetAttribute("Cryptid"))
+			if act then
+				now, said, over, left = act, text, high or "", much
+				setKey(Inputs.Cryptid[act][UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and "Gamepad" or "Keyboard"].KeyCode)
+			end
+		end
+	end
+	if now and monster then
+		words.Text, above.Text = said, over
+		cap.Visible = not View.touch()
+		bar.Visible = left ~= nil
+		fill.Size = UDim2.fromScale(left or 0, 1)
+	end
+	canvas.GroupTransparency = View.ease(canvas.GroupTransparency, now and monster and 0 or 1, now and 14 or 9, dt)
+	group.Visible = canvas.GroupTransparency < 0.98
+	local counting = monster and char:GetAttribute("Counting")
+	if now or counting then -- while he counts, his hands and the sack are down there
+		group.Position = UDim2.fromScale(0.5, counting and 0.63 or LINE)
+	end
+	local seen = playing and (role == "Survivor" or monster) and not char:GetAttribute("Hiding") and not View.searching and not View.calling and not counting
+	dot.BackgroundTransparency = View.ease(dot.BackgroundTransparency, seen and ((now or Cues.busy) and 0.1 or 0.45) or 1, 12, dt)
+	dotEdge.Transparency = 0.5 + 0.5 * dot.BackgroundTransparency
+	local age = os.clock() - titleAt
+	title.TextTransparency = View.hunting() and math.clamp(math.max(1 - age / 0.25, (age - 1.5) / 0.5), 0, 1) or 1
+	stepHeard()
+end
+
+return Cues

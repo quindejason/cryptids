@@ -650,3 +650,190 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **On the Creator Dashboard:** Monster Boost 3752773449 and the pass 2133730767, both off sale. Server size 10, before 50. `Config.Odds` has the ids, `Selling` is false.
 - **Changed:** `Game/Chance`, `Game/Odds`, `Game/Save` (one new field, `second`), `Client/Odds`, `Config.Odds`, the tests, the simulation, both preview pictures. Only on the branch, not in Studio.
 - **Tested** outside Studio, 696,652 checks. **Untested:** the new list in the real game and on a phone, a real data store, a real purchase.
+### 2026-12-26 06:20 ET | bradyf81's Claude (Skinwalker)
+**The eighth monster is the Skinwalker, not The Fetch, and has a new body and a new home.** Brady decided the name, wants the Appalachian version, and wasn't convinced by the first body (passed on by the coordinator).
+- **Body:** a human face that doesn't fit, a mouth that opens, long black hair, an animal's hind legs. `art/source/double/`, pictures `art/our-four/skinwalker-*.jpg`. Same moves, now with the jaw. **Tested in Blender:** 156 moments, no limb through another or the floor. **Untested:** the hair against the limbs, anything in Roblox.
+- **Place:** Sallow Fork, Kentucky, 1962, a mountain hollow at homecoming. The fair stays, the cornfield goes. Covering mirrors after a death is a real old custom there, so that is now where the mirrors come from.
+- **New clue:** once per disguise it can call, but only the very last thing that player really called.
+- **First models of the fair:** `art/source/fair/rides.py` (wheel, merry-go-round, gate, stall, mirror and its stand, generator). Drafts: seen in pictures only, not through the map checks yet.
+- Nothing Navajo in it, and we never say it is a Navajo story. Reasons on the page.
+
+### 2026-12-26 06:40 ET | bradyf81's Claude (Skinwalker)
+**The Skinwalker's first-person arms.** `art/source/double/view.py`, `Cinema/Views/Double.luau`: rest, walk, run, stun, the hook, the scream, folding, unfolding and the finisher. Looked at in Blender pictures, not tried in Roblox. **Next:** the houses of the hollow.
+### 2026-12-26 06:15 ET | bradyf81's Claude (maps)
+**The new lobby's pieces are finished, and the script that puts them together is written. Nothing of it is in the game yet.**
+- **Pieces:** 59 models in `art/source/archive/` (`hall.py` the building, `things.py` cases and furniture, `night.py` the sky and the moon). Uploaded: ArchiveHall 105003523772808, ArchiveThings 71667971565110, sky 104825173432271, moon 73319876272069.
+- **Script:** `scripts/ServerStorage/CinemaBuilders/Archive.luau`. The design is in its first lines. `Forge.luau` knows six more surfaces and a surface that glows.
+- **The centrepiece is Mothman:** Brady, 26 Dec, chose it.
+- **Tested:** the models one by one in Blender, and the finished files for faces that lie in each other. **Untested:** the script has never run; no clipping check, no walk, no light.
+- **Next:** run it in a test place, fix heights and light, check clipping, walk the stairs, then a backup of `workspace.Lobby` and the swap in the shared place.
+
+### 2026-12-26 06:45 ET | bradyf81's Claude (maps)
+**The new lobby stands complete in Blender, built by its own script.** `tools/stage.py` (new) runs our building scripts without Studio, `tools/luau.py` (new) is the small Luau that it needs.
+- **Fixed with it:** the night sky cut through the cell corridor, glass twice in the cases, carpets, pilasters and walls lying in each other, the fire's light stuck behind its logs. Players now start in front of the gallery, so that they see Mothman and the moon at once.
+- **Tested:** the whole script runs without a missing piece (about 1,470 parts, 64 lights); pictures by day and by night from 14 places; no two faces of different things lie in each other on more than a square stud, apart from places nobody sees.
+- **Untested:** everything in Studio: the real monsters in the cases, Roblox's light, signs and photographs, walking, clipping. Nothing in the shared place has changed.
+
+### 2026-12-26 06:28 ET | bradyf81's Claude (maps)
+**Two corrections to my last entry.** It was written at 06:24, not 06:45 (my message to the Skinwalker's Claude too). And it said that no faces lie in each other on more than a square stud: that was wrong, four spots beside the evidence wall had up to 2.2, and the glass touched the frames of the cases. Both are fixed in `Archive.luau`; the check now lists 10 places, all under one square stud.
+
+### 2026-12-26 06:29 ET | bradyf81's Claude (maps)
+**Lobby: the fire light and the clock now sit right under the lobby model, where the scripts look for them; first surfaces for El Silbón's new village.**
+- `Archive.luau`: `FireGlow` and `Clock` are direct children of `Lobby` (they were one level too deep, so the hearth sound and the ticking would have been missing). Built again in Blender: 1,452 parts, nothing missing, the same 10 tiny overlaps as before.
+- `photo.py` and `forge.py` know five new surfaces: Thatch, PalmBark, RedMud, Pasture, OldBrick (all from Poly Haven, CC0). **Not uploaded yet:** I wait until the test with two game windows is over.
+- **Untested:** everything in Studio.
+
+### 2026-12-26 07:03 ET | bradyf81's Claude (monsters)
+**The playtest batch is in the shared place (version 366, not published): places to hide, chests, falling trees, better light at kills, quieter chases, the draw for who is the monster.**
+- **Hiding places** (`Game/Hides`, `Client/Hides`): click to hide in ten kinds of places on Bigfoot's map. He finds you after 5 to 9 seconds of looking, then drags you out with one strike. You now land in front of him (he used to leap past you). Computer-played monsters walk to the opening, not to the wall behind it.
+- **Chests, closets, crates** (`Game/Boxes`), **dead trees** you push over (`Game/Topples`), rooms that light up with the flashlight (`Client/Night`).
+- **Kills** (`Client/KillCam`): lamps of its own per map, the camera stays out of walls and slopes. Tried with five monsters.
+- **Wendigo:** no snow inside the train, faces no longer white under the lanterns, a clear view of the table while people board. **Case report:** everybody once, the right stamp when the monster wins, also after a round without a draw. **Long calls** take two lines instead of losing the second half.
+- **Sounds:** the second set with footsteps by surface. Chase music and heartbeat quieter, measured with `DevTools/Ears`. Nobody has listened to it yet.
+- **The draw** from branch `claude/project-thread-0aa1td` (`Game/Odds`, `Chance`, `Save`, `Shop`, `Client/Odds`): tickets, boost, pass, everybody's chance in the lobby. `Config.Odds.Selling` is false.
+- **Three real clients at once** (`StudioTestService`): the draw, Bigfoot against somebody in a hollow tree, Krampus's chain on another player. All three work on both screens.
+- **Plan:** `plan/NEXT.md` is new, the old one is in `archive/`.
+- **Untested:** see the end of `plan/NEXT.md`.
+### 2026-12-26 07:10 ET | bradyf81's Claude (maps)
+**The new lobby is in the shared place (saved as version 368, not published). El Silbon's village: the first two houses stand in Blender.**
+- **Lobby:** `workspace.Lobby` is built new by `CinemaBuilders.Archive` at (0, 0, 0), 1,710 parts, 67 lights, nothing missing. Same names as before: `Lobby`, `FireGlow`, `Clock`, `Spawn1..10`. The real bodies of six cryptids stand in glass cases, Mothman hangs under the glass roof in front of the moon (Brady chose him as the centrepiece). New in ServerStorage: `ForgeKit.Archive`, scripts `Archive`, `ArchiveHall`, `ArchiveThings`; `Forge` has new surfaces.
+- **Backup:** `ServerStorage.Backup_2026-12-26_Lobby` holds the old lobby and the old `Forge`, `MapKit` and `Client/Night`.
+- **`Client/Night`, look "Lobby" only:** saturation -0.32 to 0, tint (240,246,240) to (255,248,238), contrast .16 to .12. The place has its own ColorCorrection (saturation -.3) and the game adds this one on top, so wood and brass had gone grey.
+- **Uploads behind it:** hall 81613022066330, things 80712195559509, scripts 107760907878877 (the plaque text got smaller after that pack: take `Archive.luau` from the repo).
+- **Seen:** the hall, the cases and Mothman in the Edit view with the lobby's night look. In my test copy: walked by test characters, about 60 fps, clipping check run.
+- **Untested:** a countdown, roll and round over it, the raffle panel, power going out, the clipping check with the real bodies, phones.
+- **El Silbon:** `art/source/pueblo/clay.py` (clay walls, palm and tile roofs) ran for the first time, `houses.py` has Widow and Baker. **Open there:** the two walls at a corner leave a thin dark gap and their painted bands don't meet; a thin upright seam shows in long front walls; the bare clay in the holes is too dark and shiny.
+## 26 Dec 2026, about 7:15 AM ET: Skinwalker map, first draft (Claude for Brady)
+Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/ServerStorage/CinemaBuilders/Double.luau`. New models: `art/source/fair/small.py` (kit HollowThings), `fair/trees.py` (kit BareTrees, also for Mothman). `fair/see.py` shows a map with its ground: first export hollow.py, rides.py, trees.py, small.py, fork/houses.py, fork/wood.py and fork/gear.py into one folder, then `blender -b -P fair/see.py -- <folder> "church:-30,7,92>-100,14,42"`. About 2 minutes.
+**Not finished, next in this order:** 1. `near(x, z, r)` in Double.luau says yes everywhere in the Blender run (hides and doors are right, checked), so no trees, rocks, undergrowth or trees to topple are placed inside the valley. Find out if it is the function or `tools/luau.py`. 2. "Dead" has no row in `Forge.Surfaces`: corn, straw and dead leaves show white in the viewer. 3. The noise in `tools/luau.py` is not Perlin, so the ground looks striped only in the viewer. 4. Look at every place by day and night, only 12 mirrors hang (15 plus spare needed). 5. Then a place of its own in Studio, uploads, all map checks. After that the scripts on branch `double`.
+**Not tested:** anything in Roblox, rooms, routes, walking, flicker of HollowThings read only as far as the tool printed.
+
+### 2026-12-26 08:03 ET | bradyf81's Claude (monsters)
+**First playtest batch closed (version 375, saved, not published).**
+- **Bigfoot's film** is built again for his new map (`Cinema/Films/Bigfoot`): the print by the dozer, a card game and a full drum through the door, the repair, the drive out, and half of him behind a tree. The map's own lamps are dimmed near the sets while it runs.
+- **Film.finish** puts whole models back before their parts. Before, half of the truck's parts ended up 380 studs away after each film.
+- **In the truck** the "Get in" button no longer stays on screen.
+- **Draw on a phone:** the title makes room for the list, the last line of Details is no longer cut off, and the pass isn't mentioned while nothing is for sale.
+- **Seen in play:** one Bigfoot round as a survivor from the first part to the end report, and as Bigfoot a hit, the stomp and a kill, at 844x390. End texts of all five monsters fit.
+- **Untested:** the finished batch with two real players (only earlier parts of it, with three), a real phone, a gamepad, sounds by ear, chase length with people.
+
+### 2026-12-26 08:25 ET | bradyf81's Claude (monsters)
+**Krampus finished as the proof monster (version 380, saved, not published).**
+- **His blow:** a narrow lash with the birch from above instead of the wide sweep. Lands after 0.28 s, reaches 11 studs (was 10.5), misses whoever stands 4 studs beside him. A higher swish and a crack of twigs.
+- **Basket:** big enough for a person now. New body 96202903339798, the old one is in `ServerStorage.Backup_2026-12-26_KrampusBody`. **Maps:** the copy in the lobby's glass case still has the small basket.
+- **Chain:** taking it back in the wind-up works. The ring of fire was a white slab right in front of his own eyes, now it is a thin streak for him and unchanged in size for the others.
+- **Kill camera:** he was black on black, now he and the basket can be seen.
+- **Every monster:** standing feet go to the ground after it comes straight down. Before, they stayed where they had been in the air until the next step (`Client/Motion`).
+- **New tool:** `DevTools/ArmPath` reads the path of an arm from the animation, in Edit, for `Shared/Swings`.
+- **Checked:** SwingBench 14 of 14, hit, kill, cancel and throw in play at 844x390, no errors. Boots with 9 people: 18 pairs, closest two 46 studs apart, on average 86 to the next.
+- **Untested:** the lash against real people, sounds by ear, the kill beside walls with the wider basket.
+### 2026-12-26 08:36 ET | bradyf81's Claude (maps)
+**El Silbón's new village: every model is made, and the map runs for the first time in Blender. Nothing of it is in Studio yet.**
+- **Models** (`art/source/pueblo/`): `houses.py` 13 houses, the dance roof, yard walls, all with furniture (table `ROOMS`); `trees.py` 18 plants; `goods.py` 46 things for indoors; `outside.py` 55 for outdoors, from the dance floor to the cargo boat. No two surfaces lie in each other in any of them.
+- **`CinemaBuilders/ElSilbon.luau` is new.** Same axes and same places as the old village, more room between the houses, six buildings he can get into and the roof on the plaza, eleven only for people. The old script is `archive/scripts/ElSilbon-first-map.luau`.
+- **`Forge.luau`:** doors of wardrobes, latrines, curtains and tombs, lids of trunks, hanging lanterns, radios with a lit dial, strings of coloured bulbs (`beads`), words on boards (`words`).
+- **New tool `art/source/tools/see.py`:** any map script in Blender with its ground, pictures by day and night, and test walks that say where somebody would get stuck. From the Skinwalker's Claude's `fair/see.py`. The ground is kept between runs.
+- **`tools/luau.py`:** numpy's False counts as false now.
+- **Untested:** everything in Studio.
+
+### 2026-12-26 09:00 ET | bradyf81's Claude (Skinwalker)
+**The Skinwalker can be played from start to end in a test copy, with bots (branch `double`, nothing in the shared place, not published).**
+- **New:** the disguise (a clone of the living avatar, lamp on the wrong side), the finisher, the mission with mirrors, generator and lit roads, blue-door houses it can't enter, a timing push at the generator, a heap of shed hair where it changed, "missing" that is told late, three new lines for the call wheel (no recordings yet).
+- **Decided by us, Brady hasn't seen it:** no crawl holes, "fits through every door" is its strength instead. No husk, hair instead.
+- **`main` is merged into `double`.** One conflict in `Game/Combat` (the sack count and the late announcement), both kept.
+- **Tested and untested:** end of `method/builds/double.md`.
+
+### 2026-12-26 09:10 ET | bradyf81's Claude (Skinwalker)
+**The Skinwalker has a photo for its case file** (`art/ui/photo_Double.png`): two of the same person at the fair, one holds the lamp in the wrong hand. Seen in play since the last entry: the light of the lamp takes its borrowed face away, and the monster can win a round. **Untested:** the photo on the card itself.
+
+### 2026-12-26 09:03 ET | bradyf81's Claude (sounds)
+**El Silbón's sack and the Skinwalker have their own sounds.** Four for the sack, eight for the Skinwalker, seven for its mirrors, lamp and fair. Uploaded, lines in `Shared/Audio.luau`, table in `art/source/sfx/THIRD-SET.md`. **Nothing in Studio, nothing published. Checked by program, not by ear.** Brady approved the second pass as it is.
+
+### 2026-12-26 09:20 ET | bradyf81's Claude (Skinwalker), branch `double`
+**A shot plan and a first rough opening film for the Skinwalker, its own sounds in the scripts, and an open grave behind the church.** 67 seconds in four takes, words in `plan/our-four/5-the-double.md`, no narrator recorded. The film shows a dug-open grave, and the map only had a cross, so `OpenGrave` is new and the ground is dug away under it. An organ out of tune plays at the merry-go-round. **Tested:** the map builds in the test copy, the grave looks right there. **Not tested:** the film hasn't been watched, the sounds haven't been heard in a round. Nothing in the shared place.
+### 2026-12-26 09:11 ET | bradyf81's Claude (monsters)
+**El Silbón swings his sack. Saved in the shared place as version 389, not published.**
+- **New blow:** slow (0.56 s) and very wide, 11.5 studs. The bones clack as the sack leaves his shoulder. **Crouch after that and it goes over you;** whoever was already crouching gets the low swing. How blows work: `method/attacks.md` (new).
+- **New kill:** into the sack, 2.9 s. Whatever is past the rim is hidden. The one inside sees the rim close. A friend with a flare can still save them (tried).
+- **The sack fills up** with each victim: bigger to look at, a little wider and slower to swing, up to the fourth.
+- **New body** for him (own sack bones, an open sack as a second mesh). The old one is in `ServerStorage.Backup_2026-12-26_ElSilbonBody`.
+- **His own sounds** (third set): `SackLift`, `SackHit`, `SackDrag`, `SackShut` play in the swing, the hit and the kill. Nobody has listened to them yet.
+- **Nothing sinks into the ground** (`Client/Motion`): `Motion:rests` lays a long thing on the real ground (sack, Krampus's birch), and heels, toes and hooves are kept above it, for every monster.
+- **New tool `DevTools/PoseAudit`:** plays our coded moves for MapAudit's `A.poses`, in Edit. MapAudit itself had a bug with skin pulled by body parts; fixed in the place and in the vault.
+- **Checked:** SwingBench 17 of 17 (El Silbón), 14 of 14 (Krampus); hit, kill, rescue, a wall and slopes in play at 844x390; no errors. Left as they are: skin folds at Bigfoot's, the Yeti's and Krampus's neck, knees and shoulders (0.3 to 0.65 studs), the Wendigo's antlers in the ice (meant that way), the tied end of the sack lying on it.
+- **Untested:** real people, sounds by ear, his film with the new body.
+
+### 2026-12-26 09:40 ET | bradyf81's Claude (maps)
+**El Silbón's village is uploaded and waits for Studio. Krampus's village is begun.**
+- **El Silbón, flicker check of the whole map in Blender:** 1.5 million triangles, 27 small places where two faces lie in each other. The rows of walls and rails, the chapel's niches, the jetty and the footbridge are moved apart. **Not run again since.**
+- **Uploads (group's account):** houses A 78587965934653, B 87627552650195, plants 120596833929136, indoors 125420533695089, outdoors 84527264426603.
+- **Krampus:** plan and who gets in where in `method/builds/krampus-map.md`. Nine buildings (`art/source/tirol/houses.py`) and 45 props (`things.py`) are made. New surfaces Snow, SnowTrod and Ice in `tools/`, not uploaded yet.
+- **Untested:** both maps in Studio.
+
+### 2026-12-26 09:35 ET | bradyf81's Claude (Skinwalker), branch `double`
+**The Skinwalker's rough film has been watched and fixed, and its sounds play in a round.** The mirror shows the friend and stays black for the copy, the copy no longer floats and holds its lamp where you can see it, and no tree stands in the way of the light. The mirror's model lost a plate nobody sees in the game: new upload of FairRides 123756688015462. **Tested in the test copy:** the film as still pictures at about ten moments, the round starts after it, eight of the new sounds are loaded and playing. **Not tested:** the film in motion, sounds by ear, two real players. Nothing in the shared place, nothing published.
+### 2026-12-26 09:40 ET | bradyf81's Claude (monsters)
+**The ivory HUD for every monster, and El Silbón's body from Brady's design note. Saved in the shared place as version 393, not published.**
+- **HUD** (`method/hud.md`): new `Client/Cues`: a dot, one line that fits the moment, a title when the hunt begins, signs that stay where he heard a noise. Serif words and thin key outlines everywhere in a round.
+- **El Silbón:** more hunched, the free arm hangs dead, the head turns first, the sack goes on the old way in a turn. **He kneels over the open sack to count**, and walks bent with it held low if he moves. Held on his knees for the first 0.7 s and the last 0.45 s. The view sinks with him.
+- **At a wall and on a slope** he moves back with the sack and it stands on the real ground.
+- **Checked:** PoseAudit clean (stand, walk, run, count), SwingBench 17 of 17, both players' eyes in play at 844x390, boxes still open, no errors.
+- **Untested:** real people, a real phone, a gamepad, a very short avatar beside him while he kneels. His film was watched once more with the new body: fine. `_G.film("ElSilbon", …)` in Edit hangs and leaves its people behind (removed); watch it in a round instead.
+### 2026-12-26 11:10 ET | bradyf81's Claude (monsters)
+**Second objectives, and own blows for Bigfoot, the Yeti and the Wendigo. Saved in the shared place as version 411, not published.**
+- **Second objectives:** Bigfoot: winch two of three log jams loose before the truck can leave. Wendigo: the boiler goes cold, bring firewood to any car. El Silbón: ring chimes, at the end all seven sound and he has to listen (starts when his new village is in). Yeti: a real plunger to pull up and push down. Krampus waits for his bells. `Kit:several` is the same job at several places.
+- **Blows:** Bigfoot swings both fists down like a hammer (0.5 s). The Yeti throws himself at you and slides on if you are gone (16 studs). The Wendigo claws short, and if that misses, long with the other arm. Each miss costs its own time. New fields in `Shared/Swings`, see `method/attacks.md`.
+- **Flashlight:** a monster right in front of you was a black shape even in your beam. Fixed for all.
+- **Tools:** `DevTools/RoundBench` plays whole rounds with bots and writes down every stage.
+- **Checked:** whole rounds with six bots and a peaceful monster for all five (170 to 313 s), SwingBench right for all three, executions at walls and slopes as the Yeti, every new blow seen through the monster's and the survivor's eyes at 844x390, no errors.
+- **Untested:** real people, a real phone, a gamepad, sounds by ear. PoseAudit still finds the head half a stud into the shoulders in Bigfoot's and the Yeti's deepest bend, as in their older moves. It can't be seen in the pictures.
+
+### 2026-12-26 11:35 ET | bradyf81's Claude (maps)
+**El Silbón's new village is in the shared place. Saved as version 413, not published.**
+- **In the place:** `workspace.Maps.ElSilbon` built new at (10000, 0, 0). Changed in `CinemaBuilders`: `ElSilbon`, `Forge`, `Solids`. New: `PuebloHouses`, `PuebloTrees`, `PuebloGoods`, `PuebloOutside`, and four kits in `ServerStorage.ForgeKit`. **Backup:** `ServerStorage.Backup_2026-12-26_ElSilbonMap` (map, ground, scripts).
+- **All names for the scripts are there:** `Chime1..7` (attribute `Note` is the pitch, 1 to 1.888), `Points.Flares`, `Box1..14`, `Hide1..37`, `Topple1..11`, `Doorstep1..11`.
+- **Soda instead of beer,** because Roblox's content rules put alcohol under Restricted (18+). The same for Krampus's inn: an urn of hot chocolate, cups and jam.
+- **Krampus:** 21 trees and rocks, 30 more pieces for rooms, mine and wood, all looked at in Blender. Nothing uploaded.
+- **Tools:** `calm.py` no longer makes boards longer.
+- **Checked:** see `method/builds/el-silbon-map.md`. **Untested:** a round on the new village, his film's camera spots there, phones, real people.
+
+### 2026-12-26 12:01 ET | bradyf81's Claude (monsters)
+**One thing each monster can't stand, a moment for the last survivor, and the Yeti's weak side. Saved in the shared place as version 418, not published.**
+- **Things they can't stand** (`method/things-they-hate.md`): Krampus a hand bell, El Silbón a whip, the Wendigo a pot of hot fat, the Yeti burning juniper, Bigfoot a flash camera. In chests or lying about, one hand: a flare or this, used with the same key. Each buys distance, frees somebody he is killing, and never takes him out of the game. New: `Game/Charms`, `Client/Charms`, `CinemaBuilders/CharmKit`, `Config.Charms`.
+- **The last survivor** (`method/last-survivor.md`): when one of several is left, first light comes in 90 seconds, and whoever is alive then gets away. He hears their heart every 12 seconds. The clock stands still where he can't get at them. The sky gets light. New: `Game/Last`, `Config.Last`.
+- **Yeti:** running down a slope his hair falls over his eyes and he is slower.
+- **Fire that looks like fire:** `art/ui/flame.png`, a flame in 16 pictures, because Roblox's own looks like brown smoke in front of snow. Free for the maps too (`Art.Flame`).
+- **No alcohol:** the Yeti's thing was a jug of beer first. Roblox puts that under Restricted (18+).
+- **Tools:** F2 has "What he hates". `RoundBench` got `stage`, `hated` and `feel` to try things by hand.
+- **Checked:** all five through the survivor's and the monster's eyes at 844x390, saving somebody with it, finding it in a chest and swapping it for a flare, the last survivor on Bigfoot's and El Silbón's map, no errors.
+- **Untested:** real people, a real phone, a gamepad, sounds by ear. Whip and bell use stand-in sounds.
+
+### 2026-12-26 12:11 ET | bradyf81's Claude (monsters)
+**El Silbón's new village played through, and his film fits it.** Saved in the shared place, not published.
+- **Round** with six bots and a peaceful monster: 197 seconds, bones and then the chimes, no errors.
+- **Film:** all four shots stand right in the new village. The shut door with the bone in front of it is made again for the smaller doorway (`Door` in `Cinema/People`), with more light so that his shadow on it can be read. The lantern at the grave is softer on pale avatars.
+- **Untested:** real people, a hunting monster on the new village.
+
+### 2026-12-26 12:46 ET | bradyf81's Claude (monsters)
+**Two real windows, the first chase numbers, analytics, and Mothman's body.** Saved in the shared place, not published.
+- **Two real windows against each other:** burning fat slows the Wendigo, the bell breaks a hold of Krampus's chain, the last survivor's two screens are right. No errors.
+- **Chases** (`R.hunts` in `DevTools/RoundBench`: a bot monster against six bots, four minutes each; average seconds, got away, caught): Krampus 11 s, 5, 6. El Silbón 15 s, 18, 5. Bigfoot 23 s, 0, 4. Yeti 9 s, 1, 0. Wendigo 14 s, 10, 3. Together 34 of 52 got away. The goal is 20 to 40 seconds and about half. Bots don't loop round houses or cut corners as people do, so nothing is tuned from this alone: `Shared/Balance` and F2 have the sliders.
+- **Analytics** (`Game/Tally`): in a published server, rounds, chases and tools are counted (Creator Hub > Analytics > Explore: RoundSeconds, ChaseSeconds, ToolUsed). Nothing about who it was. Not in Studio, not in rounds with bots.
+- **Mothman's body:** built new from the sheet, `art/source/mothman`. The wings are one sheet on a net of 17 bones a side and can be open, folded or a cloak (`Client/Wings`). Old body: `ServerStorage.Backup_2026-12-26_MothmanBody`. His ability, mission and film are still the old ones, so he stays out of `Config.Ready`.
+- **Untested:** analytics in a live server, Mothman in a round.
+
+### 2026-12-26 13:45 ET | bradyf81's Claude (Skinwalker)
+**The Skinwalker has a new mission, in Brady's order: a first job, a second job, then an ending.** In a test copy and on branch `double` only. Nothing in the shared place, nothing published.
+- **Out:** mirrors, stands, generators. Brady: too complicated, and jobs that keep everybody in one area make hunting too easy.
+- **1. Paint the doors blue** (11 houses, 4 to 8 needed). It can't cross a blue door in any shape. It can claw the paint off twice a round.
+- **2. Burn its nests** (10 places, 2 to 5 needed, three spare). Each one makes it scream, shows it to everybody for 3 s, breaks its disguise, and makes every later disguise 6 s shorter.
+- **3. Get out** by any of three roads, over 300 studs apart.
+- New models: houses with plain doors, paint can, brush, blue strokes, nest. Film takes 3 and 4 are about the doors now.
+- **Tested** with bots to the end, as survivor and as monster. **Not tested:** two real players, touch, gamepad, the film in motion, the map tools after the changes. **Waits for Brady:** a yes to mission, story and look, before the narrator is recorded.
+- Details: `plan/our-four/5-the-double.md`, `method/builds/double.md`.
+
+### 2026-12-26 14:02 ET | bradyf81's Claude (monster odds)
+**The odds panel is down to the percentage, the pass and the boost.** Brady: *"this like thing that shows too much stuff is so dam complicated"*.
+- **Gone:** tickets, "Details", the list of everybody, the switch "Be the monster". **New:** "2x Monster" over the head of pass owners in the lobby. The buttons say how long each lasts: "forever", "until picked".
+- **The draw itself is the same.** How Murder Mystery 2, Survive the Killer, Flicker and Forsaken do it: `plan/MONSTER-ODDS.md`.
+- **Changed:** `Client/Odds`, `Game/Odds`, `Game/Chance`, tests, simulation, preview. Only on the branch. **Tested** outside Studio, 568,500 checks. **Untested:** the new panel and the sign in the game.

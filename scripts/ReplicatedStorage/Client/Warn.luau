@@ -29,8 +29,8 @@ local ringLine = View.make("UIStroke", { Thickness = 5, Color = View.Bone }, dis
 local size = View.make("UIScale", {}, disc)
 local icon = View.icon(disc, "Run", 58, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5) })
 local slash = View.frame(disc, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -4, 0, 7), Rotation = 45, BackgroundTransparency = 0, ZIndex = 3 })
-local head = View.small(all, 44, { Position = UDim2.fromOffset(0, 104), Size = UDim2.new(1, 0, 0, 40), TextWrapped = false })
-local line = View.text(all, 20, { Position = UDim2.fromOffset(0, 144), Size = UDim2.new(1, 0, 0, 22), TextWrapped = false })
+local head = View.tag(all, 44, { Position = UDim2.fromOffset(0, 104), Size = UDim2.new(1, 0, 0, 40), TextWrapped = false })
+local line = View.say(all, 20, { Position = UDim2.fromOffset(0, 144), Size = UDim2.new(1, 0, 0, 22), TextWrapped = false })
 local bar, fill = View.bar(all, UDim2.new(0.5, -130, 0, 172), UDim2.fromOffset(260, 6), View.Bone)
 fill.AnchorPoint, fill.Position = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0)
 
@@ -73,7 +73,8 @@ local function show(name)
 		return
 	end
 	local s = Signs[name]
-	icon.ImageRectOffset, icon.ImageColor3 = View.Art.Cells[s.icon], s.color
+	View.setIcon(icon, s.icon)
+	icon.ImageColor3 = s.color
 	slash.Visible, slash.BackgroundColor3 = s.slash == true, s.color
 	ringLine.Color, head.TextColor3, fill.BackgroundColor3 = s.color, s.color, s.color
 	head.Text, line.Text = s.head, s.line
@@ -140,7 +141,9 @@ local function pick(t)
 	end
 	if (me:GetAttribute("LostUntil") or 0) > t and now ~= "Away" and lostSign ~= me:GetAttribute("LostUntil") then
 		lostSign = me:GetAttribute("LostUntil")
-		return "Away", 0
+		if me:GetAttribute("Unseen") ~= lostSign then -- smoke hides them, he may still stand beside them
+			return "Away", 0
+		end
 	end
 	if (now == "Safe" or now == "Stopped" or now == "Lost" or now == "Away") and os.clock() - since < 1.8 then
 		return now, 0

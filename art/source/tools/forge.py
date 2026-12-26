@@ -18,12 +18,13 @@ from mathutils.bvhtree import BVHTree
 from mathutils.geometry import tessellate_polygon
 import shape
 import calm
+import twin
 from shape import V, unit, frame
 
 Plain = shape.Shape
 STRIPS = []                 # (v0, v1, surface, dye, spread)
 LONG = 3.2                  # no edge is longer than this, or there is nothing for the shade to hold on to
-ALONG = {"Rough", "Bark", "PineBark", "Tin", "Rust", "Shake", "Walnut"}      # surfaces with a grain
+ALONG = {"Rough", "Bark", "PineBark", "Tin", "Rust", "Shake", "Walnut", "Thatch", "PalmBark"}      # surfaces with a grain
 SHADE = {}                  # prop -> dict(ground=, reach=, moss=, dirt=)
 PAINT = {}                  # prop -> colours(P) for its Glow: what shines by itself, such as the sky behind a window
 LIMIT = 9000                # faces in one mesh
@@ -213,10 +214,24 @@ def split(s, long=LONG):
             if any(np.cross(p[i] - p[0], p[j] - p[0]) @ face < -1e-9 for _, i, j in three):
                 three = [t if np.cross(p[t[1]] - p[t[0]], p[t[2]] - p[t[0]]) @ face > 0 else t[::-1] for t in tessellate_polygon([[Vector(q) for q in p]])]
             for t in three:
-                box.append((p[list(t)], n[list(t)], row))
+                box.extend((*q, row) for q in small(p[list(t)], n[list(t)], long * 1.3))
+            continue
+        if len(f) == 3:
+            box.extend((*q, row) for q in small(p, n, long * 1.3))
             continue
         box.append((p, n, row))
     return out
+
+
+def small(p, n, long):
+    """A triangle, halved across its longest edge until none is too long: a corner that lies in the dark must not darken a whole wall."""
+    e = [np.linalg.norm(p[(i + 1) % 3] - p[i]) for i in range(3)]
+    i = int(np.argmax(e))
+    if e[i] <= long:
+        return [(p, n)]
+    a, b, c = i, (i + 1) % 3, (i + 2) % 3
+    m, k = (p[a] + p[b]) / 2, unit(n[a] + n[b])
+    return small(np.array([p[a], m, p[c]]), np.array([n[a], k, n[c]]), long) + small(np.array([m, p[b], p[c]]), np.array([k, n[b], n[c]]), long)
 
 
 LOOK = False
@@ -264,11 +279,13 @@ TURN = {                                                 # world -> the mesh's o
 }
 
 
-def finish(prop, shapes, ground=True, reach=5.0, moss=0.0, dirt=.6, deep=1.25, low=0.0):
-    """Shapes of one prop -> meshes {key: object}. low = the height of the ground it stands on."""
+def finish(prop, shapes, ground=True, reach=5.0, moss=0.0, dirt=.6, deep=1.25, low=0.0, mud=(.20, .155, .12), wet=0.0):
+    """Shapes of one prop -> meshes {key: object}. low = the height of the ground it stands on, mud = the colour of that ground, wet = how much rain has run down lime walls."""
     solid = [s for s in shapes if not s.leaf and s.p]
     if CALM:
         calm.calm(solid, prop, lambda v: find(v)[0] == "Green")
+    if twin.ON:
+        twin.look(prop, [x for x in solid if x.kind != "Green"])
     groups = {}
     for s in solid:
         for k, v in split(s, s.long).items():
@@ -305,9 +322,17 @@ def finish(prop, shapes, ground=True, reach=5.0, moss=0.0, dirt=.6, deep=1.25, l
             c = c * (1 + .07 * noise(P, 1.7, 3) + .07 * noise(P, 6, 4))[:, None]
             if surface == "Green":                       # leaves: lighter where they are young, no dirt
                 c = np.clip(c * (.75 + .5 * ease(-.2, 1, N[:, 2]))[:, None], 0, 1)
+            elif surface in ("Snow", "Ice"):             # light goes through it: its shade is pale and blue
+                k = np.clip(open_, 0, 1)[:, None]
+                c = dye * (np.array([.50, .58, .74]) * (1 - k) + k) * (1 + .03 * noise(P, 2.6, 3))[:, None]
             elif dirt:                                     # rain throws the ground against the lowest two studs
                 k = ease(2.6, 0, P[:, 2] - low + 1.1 * noise(P, 1.6, 9)) * dirt
-                c = c * (1 - k)[:, None] + np.array([.20, .155, .12]) * (.35 + .65 * open_[:, None]) * k[:, None]
+                c = c * (1 - k)[:, None] + np.array(mud) * (.35 + .65 * open_[:, None]) * k[:, None]
+            if wet and surface == "Plaster":               # rain has run down the walls, and left them grey and green where they never dry
+                run = noise(P * np.array([1, 1, .1]), 1.5, 14) * .6 + noise(P * np.array([1, 1, .16]), 4.5, 15)
+                k = ease(.05, .75, run) * (np.abs(N[:, 2]) < .5) * wet
+                old = ease(.1, .8, noise(P, 7.5, 16) + .5 * noise(P, 2.2, 17)) * wet
+                c = c * (1 - .42 * k)[:, None] * (1 - old[:, None] * np.array([.30, .22, .30]))
             if moss and surface in ("Rough", "Bark", "Stone", "Shake", "Tin"):
                 k = ease(.1, .75, N[:, 2]) * ease(.05, .5, noise(P, 4.2, 12) + .45 * noise(P, 1.3, 13) + moss - .5) * ease(.2, .6, open_)
                 k = k * rain(P, N, k, tree)
@@ -405,7 +430,8 @@ def look_of(surface, folder):
 
 
 STUDS = {"Rough": 5, "Bark": 9, "PineBark": 9, "Tin": 8, "Rust": 8, "Paint": 7, "Shake": 12, "Stone": 9, "Rock": 11, "Moss": 8, "Mud": 9, "Duff": 9, "Iron": 9, "Cloth": 4,
-         "Walnut": 6, "Parquet": 9, "Leather": 3, "Plaster": 10, "Slab": 9, "Brass": 6}      # how many studs one picture covers
+         "Walnut": 6, "Parquet": 9, "Leather": 3, "Plaster": 10, "Slab": 9, "Brass": 6,
+         "Thatch": 6, "PalmBark": 7, "RedMud": 10, "Pasture": 10, "OldBrick": 9, "Snow": 12, "SnowTrod": 9, "Ice": 14}      # how many studs one picture covers
 
 
 def build(props, names):

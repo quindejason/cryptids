@@ -23,18 +23,31 @@ def facing(d, n):
     return new @ old.T
 
 
-def tally(dig, grip, wrist, head, waist, slump=0):
-    """One moment of the counting: the sack has swung round in front of him, his left hand is in it (Dig: where, seen from his chest)."""
-    return {"Sack1": (8, 165, 0), "Sack2": (4 + slump, 0, 0), "Fist": (0, 0, -.3), "Dig": dig, "LeftHand": (grip, .2, 0), "LeftWrist": (wrist, 0, 0), "Hips": (-3, 0, 0), "Waist": waist, "Head": head}
+def tally(dig, grip, wrist, head, waist):
+    """One moment of the counting while he walks: bent, the open sack held low in front of him by its rim, his left hand in it
+    (Rim, Dig: where his hands are, seen from the middle of its mouth).
+    Opened is only just over a half: the sack opens when it has come all the way round."""
+    return {"Carry": (0, 0, 0), "Held": (1, 0, 0), "SackDir": (.1, -1, -.1), "Opened": (.53, 0, 0), "Mouth": (.25, -.9, -3.0), "MouthDir": (-.1, 1, .12), "Rim": (1.0, .25, .25), "RightWrist": (20, 0, 0), "RightHand": (.95, 0, 0),
+            "Dig": dig, "LeftHand": (grip, .2, 0), "LeftWrist": (wrist, 0, 0), "Hips": (-10, 0, 0), "Waist": waist, "Head": head, "Shift": (0, -.03, .04)}
 
 
-LOW = {"Hips": (-24, 0, 0), "Waist": (-34, 0, 0)}
+def low(dig, grip, wrist, head, waist):
+    """The same moment when he stands still: down on his knees over the sack, half as tall, the brim over his eyes."""
+    return {"Hips": (-20, 0, 0), "Waist": waist, "Head": head, "Shift": (0, -.49, .08), "Knees": (.6, 0, 0), "LeftStep": (.45, .8, 20), "RightStep": (.35, -1.5, 14),
+            "Mouth": (.1, -2.95, -2.8), "MouthDir": (0, 1, .15), "Rim": (1.0, .2, .4), "Dig": dig, "LeftHand": (grip, .2, 0), "LeftWrist": (wrist, 0, 0), "Brim": (-8, 0, 0)}
+
+
+# what every moment of the kill has in common: the right arm off the shoulder with the sack in its fist
+DOWN = {"Carry": (0, 0, 0), "RightElbow": (14, 0, 0), "RightWrist": (0, 0, 0), "RightHand": (.95, 0, 0), "LeftElbow": (16, 0, 0), "LeftWrist": (0, 0, 0), "LeftHand": (.1, .7, 0),
+        "Mouth": (0, -5.0, -2.9), "MouthDir": (0, .12, -1)}
+KNEEL = {"Hips": (-24, 0, 0), "Waist": (-46, -4, 0), "Head": (-24, 0, 0), "Shift": (0, -.40, .10), "Knees": (.5, 0, 0), "LeftStep": (.35, 1.0, 18), "RightStep": (.35, -1.0, 14)}
+ANKLE = (-.5, -2.45, .1)
 
 SPEC = {
-    "pace": 1.0, "runs": (.7, 1.6), "stride": (5.4, .32), "stance": .34, "lift": (.07, .12), "crouch": .004, "hunch": 4, "runLean": 8, "bob": 0, "sway": .016,
+    "pace": 1.0, "runs": (.7, 1.6), "stride": (5.4, .32), "stance": .34, "lift": (.07, .12), "crouch": .004, "hunch": 17, "runLean": 13, "load": (4, -5), "turnLead": 5, "bob": 0, "sway": .016,
     "heft": {"drop": .004, "surge": .003, "chest": 1.0, "roll": .7, "head": .6, "arm": 1.4, "lag": .10, "idle": 1.0, "sack": 3},
-    "hipTurn": 5, "chestTurn": 4, "hipRoll": 2.5, "kneeOut": .14, "wide": .82, "breath": (.17, 1.1), "headPitch": -5, "headLoose": 0, "grip": .10, "rock": 1.4,
-    "arms": {"shoulder": (2, 0, 2), "elbow": (5, 0, 0), "wrist": (0, 0, 0), "hang": .85, "walk": 14, "run": 20, "pump": 20},
+    "hipTurn": 5, "chestTurn": 4, "hipRoll": 2.5, "kneeOut": .14, "wide": .82, "breath": (.17, 1.1), "headPitch": -9, "headLoose": 0, "grip": .32, "rock": 1.4,
+    "arms": {"shoulder": (2, 0, 2), "elbow": (5, 0, 0), "wrist": (0, 0, 0), "hang": .85, "walk": 12, "run": 17, "pump": 5, "loose": (.25, 11, .14)},
     "habit": {"every": (2.6, 6.5), "turn": 16, "nod": 2, "tilt": 5, "speed": 1.7},
     "jaw": {"shut": 0, "wide": 24, "rest": 0.02, "pant": 0.0},
     "carry": {"Right": {"at": (.83, 2.50, -.80), "pole": (.55, -1, .10), "turn": facing((-.78, .58, -.10), (.10, .10, -1)), "grip": .95}},
@@ -55,13 +68,23 @@ SPEC = {
                   "LeftShoulder": (44, 0, -30), "LeftElbow": (56, 0, 0), "LeftWrist": (10, 0, 0), "LeftHand": (.35, .2, 0), "Sack1": (6, 0, -8), "Sack2": (14, 0, 0)},
     },
     "Acts": {
-        # the free arm swings back low, then comes round flat at head height; the sack pulls him past if he misses
-        "Swing": {"low": 40, "long": 1.25, "blendOut": .40, "hit": .58, "keys": [
+        # The sack: off the shoulder and far back (the bones clack), then round flat at the height of a head, and it pulls him along.
+        # Whoever crouches once he has begun is under it. Held = the sack hangs on his fist, SackDir = where it points.
+        "Swing": {"low": 26, "long": 2.0, "blendIn": .10, "blendOut": .45, "hit": .72, "keys": [
             (0, {}),
-            (.45, {"Hips": (-10, 16, 0), "Waist": (-20, 48, 6), "Head": (-6, -12, 0), "Shift": (0, -.05, .02), "LeftShoulder": (49, 0, 58), "LeftElbow": (25, 0, 0), "LeftWrist": (-18, 0, 0), "LeftHand": (0, 1, 0), "Sack1": (0, 0, -10), "LeftStep": (.1, -.5, 10)}),
-            (.62, {"Hips": (-20, -24, 0), "Waist": (-34, -42, -4), "Head": (6, 10, 0), "Shift": (0, -.1, -.12), "LeftShoulder": (52, 0, 9), "LeftElbow": (4, 0, 0), "LeftWrist": (12, 0, 0), "LeftHand": (.10, 1, 0), "Sack1": (0, 0, 22), "LeftStep": (.1, .9, 0)}, "snap"),
-            (.80, {"Hips": (-10, -36, 0), "Waist": (-26, -62, -6), "Head": (-8, -6, 0), "Shift": (.02, -.06, -.06), "LeftShoulder": (56, 0, -34), "LeftElbow": (22, 0, 0), "LeftWrist": (-14, 0, 0), "LeftHand": (.45, .3, 0), "Sack1": (0, 0, 34), "Sack2": (0, 0, 12), "LeftStep": (.1, .9, 0)}),
-            (1.25, {}),
+            (.20, {"Hips": (-4, -10, 0), "Waist": (-6, -22, 0), "Head": (-8, 6, 0), "Carry": (0, 0, 0), "RightShoulder": (96, 0, 34), "RightElbow": (74, 0, 0), "RightWrist": (0, 0, 0), "RightHand": (.95, 0, 0),
+                   "Held": (1, 0, 0), "SackDir": (.40, .10, .90), "Sack1": (-22, 0, 0), "LeftShoulder": (26, 0, 14), "LeftElbow": (18, 0, 0), "LeftHand": (.1, .6, 0)}),
+            (.52, {"Hips": (-12, -26, 0), "Waist": (-22, -50, -4), "Head": (-10, 16, 0), "Shift": (.02, -.05, .05), "Carry": (0, 0, 0), "RightShoulder": (62, 0, 78), "RightElbow": (16, 0, 0), "RightWrist": (0, 0, 0), "RightHand": (.95, 0, 0),
+                   "Held": (1, 0, 0), "SackDir": (.45, -.30, .85), "Sack1": (-70, 0, -10), "Sack2": (0, 0, -8), "LeftShoulder": (62, 0, 10), "LeftElbow": (20, 0, 0), "LeftHand": (.05, .9, 0), "LeftStep": (.1, .7, 6), "RightStep": (.2, -.5, 24)}),
+            (.72, {"Hips": (-26, 16, 0), "Waist": (-46, 22, 4), "Head": (-6, -8, 0), "Shift": (0, -.12, -.06), "Carry": (0, 0, 0), "RightShoulder": (120, 0, 24), "RightElbow": (6, 0, 0), "RightWrist": (0, 0, 0), "RightHand": (.95, 0, 0),
+                   "Held": (1, 0, 0), "SackDir": (.35, .02, -.92), "Sack1": (-84, 0, 14), "Sack2": (0, 0, 10), "LeftShoulder": (-24, 0, 34), "LeftElbow": (24, 0, 0), "LeftHand": (.1, .8, 0), "LeftStep": (.1, .9, 6), "RightStep": (.2, -.6, 24)}, "snap"),
+            (.86, {"Hips": (-27, 32, 0), "Waist": (-48, 46, 6), "Head": (-8, -20, 0), "Shift": (-.03, -.13, -.06), "Carry": (0, 0, 0), "RightShoulder": (104, 0, -18), "RightElbow": (14, 0, 0), "RightWrist": (0, 0, 0), "RightHand": (.95, 0, 0),
+                   "Held": (1, 0, 0), "SackDir": (-.96, -.12, -.10), "Sack1": (-84, 0, 16), "Sack2": (0, 0, 12), "LeftShoulder": (-40, 0, 40), "LeftElbow": (30, 0, 0), "LeftHand": (.1, .8, 0), "LeftStep": (.1, .9, 6), "RightStep": (.2, -.6, 24)}),
+            (1.15, {"Hips": (-24, 28, 0), "Waist": (-46, 38, 8), "Head": (-10, -14, 0), "Shift": (-.03, -.15, -.05), "Carry": (0, 0, 0), "RightShoulder": (52, 0, -22), "RightElbow": (12, 0, 0), "RightWrist": (0, 0, 0), "RightHand": (.95, 0, 0),
+                   "Held": (1, 0, 0), "SackDir": (-.55, -.80, .10), "Sack1": (-80, 0, -6), "Sack2": (0, 0, -6), "LeftShoulder": (-16, 0, 40), "LeftElbow": (30, 0, 0), "LeftHand": (.1, .6, 0), "LeftStep": (.1, .9, 6), "RightStep": (.2, -.6, 24)}),
+            (1.60, {"Hips": (-6, 0, 0), "Waist": (-14, -14, 0), "Head": (-10, 4, 0), "Carry": (0, 0, 0), "RightShoulder": (112, 0, 34), "RightElbow": (84, 0, 0), "RightWrist": (0, 0, 0), "RightHand": (.95, 0, 0),
+                   "Held": (1, 0, 0), "SackDir": (.35, .12, .93), "Sack1": (-14, 0, 0), "LeftShoulder": (10, 0, 14), "LeftElbow": (16, 0, 0)}),
+            (2.0, {}),
         ]},
         # seven notes; the body leans into each, and only the mouth comes out of the hat's shadow
         "Whistle": {"long": 3.6, "blendIn": .15, "blendOut": .4, "keys": [
@@ -79,34 +102,55 @@ SPEC = {
     },
     # Count the bones: he keeps walking, slowly, head down over the open sack. Four bones, then the hand comes out. The game starts it with the
     # attribute Counting on his body, and the clicks come when the hand is down: at 0, .9, 1.8 and 2.7 s (Shared/Moves, Client/Score).
-    "Counting": {"long": 3.6, "blendIn": .8, "blendOut": .7, "every": .9, "pole": (-1, .1, .5), "tilt": 30, "keys": [
-        (0, tally((.20, 1.55, -1.25), .55, -30, (-34, -13, -3), (-15, -5, 0), 5)),
-        (.42, tally((.16, 1.95, -1.32), .25, -26, (-31, -12, -2), (-14, -4, 0))),
-        (.90, tally((.34, 1.50, -1.20), .55, -34, (-35, -16, 2), (-15, -7, 0), 5)),
-        (1.32, tally((.24, 1.95, -1.32), .25, -28, (-31, -14, 1), (-14, -5, 0))),
-        (1.80, tally((.10, 1.45, -1.25), .55, -30, (-36, -11, -4), (-16, -4, 0), 6)),
-        (2.22, tally((.14, 1.95, -1.35), .25, -26, (-32, -12, -2), (-14, -4, 0))),
-        (2.70, tally((.28, 1.50, -1.22), .60, -32, (-35, -14, 0), (-15, -6, 0), 5)),
-        (3.16, tally((-.02, 2.55, -1.72), .10, -14, (-24, -6, 5), (-11, -2, 0))),
-        (3.60, tally((.20, 1.55, -1.25), .55, -30, (-34, -13, -3), (-15, -5, 0), 5)),
+    "Counting": {"long": 3.6, "blendIn": .8, "blendOut": .7, "every": .9, "pole": (-1, .1, .5), "keys": [
+        (0.00, tally((-0.25, -0.35, 0.10), 0.55, -20, (-40, -13, -3), (-30, -5, 0))),
+        (0.42, tally((-0.29, 0.55, 0.10), 0.25, -20, (-34, -12, -2), (-28, -4, 0))),
+        (0.90, tally((-0.09, -0.35, 0.10), 0.55, -20, (-40, -16, 2), (-30, -6, 0))),
+        (1.32, tally((-0.21, 0.55, 0.10), 0.25, -20, (-34, -14, 1), (-28, -5, 0))),
+        (1.80, tally((-0.40, -0.35, 0.10), 0.55, -20, (-40, -11, -4), (-30, -4, 0))),
+        (2.22, tally((-0.31, 0.55, 0.10), 0.25, -20, (-34, -12, -2), (-28, -4, 0))),
+        (2.70, tally((-0.15, -0.35, 0.10), 0.60, -20, (-40, -14, 0), (-30, -5, 0))),
+        (3.16, tally((-0.47, 1.00, 0.10), 0.10, -20, (-34, -6, 5), (-28, -2, 0))),
+        (3.60, tally((-0.25, -0.35, 0.10), 0.55, -20, (-40, -13, -3), (-30, -5, 0))),
+    ], "Down": [
+        (0.00, low((-0.25, -0.35, 0.10), 0.55, -20, (-46, -13, -3), (-34, -5, 0))),
+        (0.42, low((-0.29, 0.55, 0.10), 0.25, -20, (-40, -12, -2), (-34, -4, 0))),
+        (0.90, low((-0.09, -0.35, 0.10), 0.55, -20, (-46, -16, 2), (-34, -6, 0))),
+        (1.32, low((-0.21, 0.55, 0.10), 0.25, -20, (-40, -14, 1), (-34, -5, 0))),
+        (1.80, low((-0.40, -0.35, 0.10), 0.55, -20, (-46, -11, -4), (-34, -4, 0))),
+        (2.22, low((-0.31, 0.55, 0.10), 0.25, -20, (-40, -12, -2), (-34, -4, 0))),
+        (2.70, low((-0.15, -0.35, 0.10), 0.60, -20, (-46, -14, 0), (-34, -5, 0))),
+        (3.16, low((-0.47, 1.00, 0.10), 0.10, -20, (-40, -6, 5), (-34, -2, 0))),
+        (3.60, low((-0.25, -0.35, 0.10), 0.55, -20, (-46, -13, -3), (-34, -5, 0))),
     ]},
-    # The Last Note: a hand on the collar turns you round, he bends until the brim is a roof over you, and whistles. Then it goes black.
+    # Into the sack. It has knocked them flat (feet towards him); he goes down on one knee, claps the open sack on the ground, has them by the
+    # ankle, two heaves, and they are in. Shut, up, over the shoulder. What is in there kicks for a while. Opened = the open sack instead of
+    # the shut one, at Mouth, facing MouthDir (from the middle of his body). Fat = how far it bulges, Kick = how much it still moves.
     "Kill": [
-        (0, {"Hips": (-10, 0, 0), "Waist": (-20, 0, 0), "LeftShoulder": (66, 0, 10), "LeftElbow": (10, 0, 0), "LeftWrist": (8, 0, 0), "LeftHand": (0, 1, 0), "Head": (-10, 0, 0)}),
-        (.30, {"Hips": (-14, -8, 0), "Waist": (-30, -10, 0), "LeftShoulder": (58, 0, 0), "LeftElbow": (22, 0, 0), "LeftWrist": (4, 0, 0), "LeftHand": (.85, 0, 0), "Head": (-12, 0, 0), "Shift": (0, -.05, 0)}, "snap"),
-        (.75, {"Hips": (-24, -4, 0), "Waist": (-44, -4, 0), "LeftShoulder": (70, 0, 0), "LeftElbow": (40, 0, 0), "LeftWrist": (8, 0, 0), "LeftHand": (.9, 0, 0), "Head": (-20, 0, 6), "Shift": (0, -.16, .06), "Lips": (.6, 0, 0)}),
-        (1.20, {"Hips": (-28, 0, 0), "Waist": (-54, 0, 0), "LeftShoulder": (78, 0, 0), "LeftElbow": (52, 0, 0), "LeftWrist": (10, 0, 0), "LeftHand": (.9, 0, 0), "Head": (-26, 0, -6), "Shift": (0, -.22, .08), "Lips": (1, 0, 0), "Jaw": (.12, 0, 0), "Knees": (.4, 0, 0)}),
-        (1.62, {"Hips": (-28, 0, 0), "Waist": (-54, 0, 0), "LeftShoulder": (80, 0, 0), "LeftElbow": (56, 0, 0), "LeftWrist": (10, 0, 0), "LeftHand": (.9, 0, 0), "Head": (-28, 0, 0), "Shift": (0, -.21, .08), "Lips": (.2, 0, 0), "Jaw": (.30, 0, 0), "Knees": (.4, 0, 0)}),
-        (2.0, {"Hips": (-28, 0, 0), "Waist": (-54, 0, 0), "LeftShoulder": (82, 0, 0), "LeftElbow": (60, 0, 0), "LeftWrist": (10, 0, 0), "LeftHand": (.9, 0, 0), "Head": (-31, 0, 0), "Shift": (0, -.20, .08), "Lips": (0, 0, 0), "Jaw": (.05, 0, 0), "Brim": (-10, 0, 0), "Knees": (.4, 0, 0)}, "snap"),
+        (0, dict(DOWN, Held=(1, 0, 0), SackDir=(-.75, -.45, -.45), Hips=(-22, 22, 0), Waist=(-40, 30, 4), Head=(-6, -10, 0), Shift=(0, -.10, -.03), RightShoulder=(84, 0, -8), LeftShoulder=(-20, 0, 36))),
+        (.30, dict(DOWN, Held=(1, 0, 0), SackDir=(-.45, -.85, -.25), Hips=(-22, 14, 0), Waist=(-42, 16, 4), Head=(-8, -4, 0), Shift=(0, -.14, 0), RightShoulder=(70, 0, -4), LeftShoulder=(10, 0, 30))),
+        (.62, dict(DOWN, **KNEEL, Held=(1, 0, 0), SackDir=(-.1, -.95, -.35), RightShoulder=(78, 0, 4), LeftShoulder=(50, 0, 18)), "snap"),
+        (.66, dict(DOWN, **KNEEL, Held=(1, 0, 0), SackDir=(-.1, -.95, -.35), Opened=(1, 0, 0), RightShoulder=(66, 0, 10), LeftShoulder=(70, 0, 8), LeftHand=(.2, .8, 0))),
+        (.98, dict(DOWN, **KNEEL, Held=(1, 0, 0), SackDir=(-.1, -.95, -.35), Opened=(1, 0, 0), RightShoulder=(62, 0, 12), LeftShoulder=(96, 0, 0), LeftHand=(.9, 0, 0))),
+        (1.24, dict(DOWN, **dict(KNEEL, Waist=(-34, -12, 0), Shift=(0, -.36, .13)), Held=(1, 0, 0), SackDir=(-.1, -.95, -.35), Opened=(1, 0, 0), RightShoulder=(62, 0, 12), LeftShoulder=(60, 0, 10), LeftHand=(.9, 0, 0)), "snap"),
+        (1.42, dict(DOWN, **KNEEL, Held=(1, 0, 0), SackDir=(-.1, -.95, -.35), Opened=(1, 0, 0), RightShoulder=(62, 0, 12), LeftShoulder=(84, 0, 4), LeftHand=(.9, 0, 0))),
+        (1.72, dict(DOWN, **dict(KNEEL, Waist=(-30, -14, 0), Shift=(0, -.34, .14)), Held=(1, 0, 0), SackDir=(-.1, -.95, -.35), Opened=(1, 0, 0), RightShoulder=(60, 0, 8), LeftShoulder=(58, 0, -6), LeftHand=(.9, 0, 0)), "snap"),
+        (1.92, dict(DOWN, **dict(KNEEL, Waist=(-40, 0, 0), Shift=(0, -.34, .10)), Held=(1, 0, 0), SackDir=(.05, -.30, .95), Sack1=(-84, 0, 0), Opened=(1, 0, 0), RightShoulder=(66, 0, -6), LeftShoulder=(66, 0, -6), LeftHand=(.9, 0, 0), Fat=(.5, 0, 0), Kick=(1, 0, 0))),
+        (1.96, dict(DOWN, **dict(KNEEL, Waist=(-38, 0, 0), Shift=(0, -.33, .10)), Held=(1, 0, 0), SackDir=(.05, -.30, .95), Sack1=(-84, 0, 0), RightShoulder=(66, 0, -6), LeftShoulder=(66, 0, -6), LeftHand=(.9, 0, 0), Fat=(.5, 0, 0), Kick=(1, 0, 0))),
+        (2.25, dict(DOWN, Hips=(-12, 0, 0), Waist=(-26, 10, 0), Head=(-16, 0, 0), Shift=(0, -.10, .04), Held=(1, 0, 0), SackDir=(.25, -.93, .25), Sack1=(-84, 0, 0), RightShoulder=(74, 0, 6), LeftShoulder=(40, 0, 8), Fat=(.45, 0, 0), Kick=(1, 0, 0))),
+        (2.55, dict(DOWN, Hips=(-4, -8, 0), Waist=(-8, -18, 0), Head=(-10, 6, 0), Held=(1, 0, 0), SackDir=(.40, .05, .91), Sack1=(-20, 0, 0), RightShoulder=(108, 0, 34), RightElbow=(80, 0, 0), LeftShoulder=(16, 0, 16), Fat=(.40, 0, 0), Kick=(.8, 0, 0))),
+        (2.9, {"Fat": (.35, 0, 0), "Kick": (.5, 0, 0)}),
     ],
-    # where that puts you: { seconds, the middle of your body, where you face, where your head points, the spot his left hand holds }.
-    # You are turned to face him and end up under the hat.
-    "Victim": {"near": 3.7, "limp": 1.76, "fight": (74, 10, 84), "loose": (4, 8, 12), "keys": [
-        (.30, (-.05, -3.05, -3.80), (0, 0, 1), (0, 1, 0), (.30, 1.05, -.45), "snap"),
-        (.75, (0, -3.00, -3.70), (0, 0, 1), (.04, 1, -.06), (.30, 1.05, -.45)),
-        (1.20, (.03, -3.00, -3.62), (0, .06, 1), (-.05, 1, -.10), (.30, 1.05, -.45)),
-        (1.62, (-.03, -3.02, -3.60), (0, .06, 1), (.05, 1, -.10), (.30, 1.05, -.45)),
-        (1.84, (0, -3.05, -3.56), (0, .10, 1), (0, 1, -.14), (.30, 1.05, -.45), "snap"),
-        (2.0, (0, -3.25, -3.60), (0, .06, 1), (.10, 1, -.08), (.30, 1.05, -.45)),
+    # where that puts you: { seconds, the middle of your body, where you face, where your head points, the spot his left hand holds (your ankle) }.
+    # mouth: past this edge you are gone. room: how much free ground he needs in front of him
+    "Victim": {"near": 4.4, "limp": 9, "long": 2.9, "ends": "gone", "inside": .98, "within": 1.76, "mouth": ((0, -5.0, -2.9), (0, .12, -1)), "room": 8.4, "fight": (58, 30, 66), "loose": (24, 26, 16), "keys": [
+        (.14, (.1, -2.3, -5.0), (0, .45, .9), (0, .9, -.45), "snap"),
+        (.36, (0, -5.3, -6.1), (0, 1, .10), (0, .10, -1), "snap"),
+        (.70, (0, -5.4, -6.1), (0, 1, .06), (.05, .06, -1)),
+        (.96, (0, -5.4, -6.1), (0, 1, .06), (-.05, .06, -1), ANKLE),
+        (1.24, (.06, -5.3, -4.4), (.08, 1, .06), (.08, .08, -1), ANKLE, "snap"),
+        (1.42, (0, -5.35, -4.5), (-.08, 1, .06), (-.08, .08, -1), ANKLE),
+        (1.72, (0, -5.0, -.3), (0, 1, .06), (0, .10, -1), ANKLE, "snap"),
+        (2.9, (0, -5.0, -.3), (0, 1, .06), (0, .10, -1)),
     ]},
 }

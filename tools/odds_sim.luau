@@ -12,7 +12,7 @@ local function run(kinds, C)
 	math.randomseed(7)
 	local rows, waits, turns, bought, sure, away = {}, {}, {}, 0, 0, {}
 	for i, k in kinds do
-		rows[i] = { misses = 0, boosts = 0, second = k == "pass" and 0 or nil, off = false }
+		rows[i] = { misses = 0, boosts = 0, second = k == "pass" and 0 or nil }
 		waits[i], turns[i] = {}, 0
 	end
 	for _ = 1, ROUNDS do
@@ -54,7 +54,7 @@ local function run(kinds, C)
 		for i, k in kinds do
 			if churn and k == "free" and math.random() < 0.25 then
 				table.insert(away, rows[i].misses)
-				rows[i] = { misses = 0, boosts = 0, off = false }
+				rows[i] = { misses = 0, boosts = 0 }
 				if math.random() < 0.5 then
 					rows[i].misses = table.remove(away, math.random(#away))
 				end

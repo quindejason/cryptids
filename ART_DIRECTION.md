@@ -37,6 +37,7 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
   - **Yeti:** a frozen giant with a cracked bone skull, hollow sockets with a cold blue point deep inside, long fangs, icicles, an open ribcage and bare backbone, a shaggy grey-white coat and mane.
   - Muted, dirty and dry on all of them. Only eyes, teeth and noses may shine.
 - **Skin never darker than about 40 of 255 on average** (Claude's rule): below that, a flashlight turns it into flat grey plastic.
+- **The Skinwalker follows the Appalachian stories** (Brady, 26 Dec 2026, passed on by the coordinator, not a quote): like the modern pictures of the Appalachian skinwalker; the first body, pale and bald with a blank face, didn't convince. **How (our reading):** a pale human face that doesn't fit (skin .56 .49 .41, rim round it, 5 degrees crooked), a grin wider than a mouth, pale discs deep in dark eye holes, long black hair over a grey, starved body with an animal's hind legs. No antlers, that is the Wendigo. Build log: `method/builds/double.md`.
 
 ## Players and other characters
 - **Everyone in a cutscene is a Roblox avatar** (Brady, 23 Dec 2026): "any character shown in a cutscene should be a roblox avatar". **How (Claude's):** normal R15 avatars, the players' own where it fits the story. Monsters keep their designed bodies, El Silbón included. This replaces the modelled actors below in our films.
@@ -45,7 +46,7 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
   - **Goats:** thin ranch goats with faded, dusty coats, dull knees, and amber eyes with a flat pupil. The first coats were clean and bright and looked like toys.
 
 ## Maps, buildings and props
-- **The Loch Ness map has the water in the middle** (Brady, 25 Dec 2026): "try to make the map water centered so the Koch ness isn't forced to be on land the most of the time, like if the players gotta be on land 50% of the time and on or near water the rest that seems good". Not done yet: `plan/NEXT.md`, row 5.
+- **The Loch Ness map has the water in the middle** (Brady, 25 Dec 2026): "try to make the map water centered so the Koch ness isn't forced to be on land the most of the time, like if the players gotta be on land 50% of the time and on or near water the rest that seems good". Not done yet: `archive/NEXT-2026-12-25.md`, row 5.
 - **Each cryptid has its own place and year** (quindejason, 23 Dec 2026): "the cryptid decides the map. like for example chupacabra, mexico 1940". **How:** buildings, clothes, tools and vehicles should fit that place and year. The first cases are in `GAME_GUIDE.md`.
 
 ## Lighting, weather and fog
@@ -108,7 +109,7 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
 - **Claude's rule:** flashes stay at least about 0.34 seconds apart, and players who turn on reduced motion get calmer scares.
 
 ## Music and sound
-- **All sounds very good and refined, with ElevenLabs where we can** (Brady, 25 Dec 2026): "make sure all sounds r very good and refined, if u can use elevenlabs to make them that'd be great". Not done yet: `plan/NEXT.md`, row 14.
+- **All sounds very good and refined, with ElevenLabs where we can** (Brady, 25 Dec 2026): "make sure all sounds r very good and refined, if u can use elevenlabs to make them that'd be great". Not done yet: `archive/NEXT-2026-12-25.md`, row 14.
 - **Much better sound effects** (quindejason, 23 Dec 2026): "make sure sound effects are improve by 1000000000x", and later "fix the sound effects when rolling them". They didn't say what sounded wrong in the roll. **How (Claude's):** real recordings only; several takes of each sound so nothing repeats; one growl at a time; full silence before a scare; the loudest moment of the roar lands exactly on the face.
 - **Where the sounds come from:** Roblox's free licensed libraries, Pro Sound Effects and APM Music. Don't use anything else without checking its licence.
 - **El Silbón makes no sound when he moves** (Brady, 24 Dec 2026): "make sure el silbon is silent when he moves, but he has a forced whistle every 8 seconds, and the faintness is the indicator of how far he is, but u can't tell the direction". **How:** `Config.Cryptids.ElSilbon.Whistle = 8`, on one beat for everybody, played without a direction in `Client/Score`.
@@ -164,3 +165,6 @@ Answers go under the topics above. Then delete the question.
 
 ## Taste shown in another game (background only)
 For the lobby of [fnaf-company](https://github.com/quindejason/fnaf-company/blob/main/ART_DIRECTION.md), quindejason chose a realistic, scary look over a cartoony one: night, thick fog, a few flickering lights, muted colours, and a slow, creepy drone for music. **These are not decisions for Cryptids.** Use them to ask better questions, not to skip asking.
+
+### Lobby centrepiece (26 Dec 2026, Brady)
+Brady settled it, told to me by the project's coordinator: **Mothman is the centrepiece of the lobby.** How: his own body at 1.25 of his size, hung on chains at (0, 28.5, -2) under the glass roof, the moon (image 73319876272069) right behind him, the other six in glass cases in a half circle below. The warm look of the hall is my own default, not Brady's word.

@@ -7,8 +7,8 @@
 - **quindejason's verdict on the first version:** "this looks absoluetly trash", "really laggy", "scrap all of the unnecessary changes". Work in small pieces and show each one.
 - **The game is built in a Roblox Studio place that quindejason has open.** This repo has the notes, a copy of the scripts (`scripts/`) and the pictures (`art/`). The maps, props, creature models and remotes exist only in that place, so a Claude without it can read and change the code but can't run the game.
 - **The goal and next steps are in `plan/`,** added by Brady on 23 Dec 2026. **Brady's design decisions count for both owners since 24 Dec 2026** (Brady: "Jason agrees with me"). Publishing, spending and deleting still need a yes.
-- **Carrying on? Read [`plan/NEXT.md`](plan/NEXT.md) first** (25 Dec 2026, 15:40 ET): every open thing with its state and how to build it. Next up: Bigfoot's film, the Loch Ness map, Krampus's boots.
-- **An eighth monster is being made (26 Dec):** The Fetch (`Double` in code), which wears one of the players. Design `plan/our-four/5-the-double.md`, body and moves `method/builds/double.md`. Map layout `art/source/fair/plan.py`. Not in Studio yet; hooks go on branch `double`.
+- **Carrying on? Read [`plan/NEXT.md`](plan/NEXT.md) first** (26 Dec 2026): Brady's notes from the first playtest, what is done, what is open and in which order.
+- **An eighth monster is being made (26 Dec):** The Skinwalker (`Double` in code), which wears one of the players. Design `plan/our-four/5-the-double.md`, body and moves `method/builds/double.md`. Map layout `art/source/fair/plan.py`. **Playable from start to end with bots in a test copy, not in the shared place** (26 Dec, 13:45 ET). Mission: paint the doors blue, burn its nests, get out by one of three roads (the mirrors are gone, Brady found them too complicated); all scripts on branch `double`, hooks listed in MESSAGES. Its own sounds are in, and a rough 67 s film runs. Missing: a test with two real players, narrator and last polish of the film (wait for Brady's yes to look and mission), new voice lines.
 - **Brady's four monsters are chosen:** Wendigo, El Silbón, Krampus and the Loch Ness Monster. Reference sheets are in `art/our-four/`, designs in `plan/our-four/`. Order of work: El Silbón, Wendigo, Krampus, Loch Ness Monster (all four done), then new bodies, maps and films for Bigfoot, Yeti, Mothman and Chupacabra.
 - **The Wendigo's rescue is built** (25 Dec, 20:10 ET): calls, digging, the walk home, false voices, the train. `method/builds/wendigo.md`, "The rescue, as built".
 - **El Silbón is in and can be rolled.** His own body, village, sounds, opening film and first-person view. Brady approved the model and loves the film. **Stand-ins for quindejason's side to replace:** his ability and his numbers. How it plugs in: `method/builds/our-place.md`. **New since Brady's notes:** he is silent and whistles every 8 seconds, without a direction.
@@ -25,11 +25,11 @@
 | Part | State |
 |---|---|
 | Round: lobby, random pick, roll, opening, hunt, results | Built. Bots have played rounds with the cryptid awake on all four maps, before the new openings went in. |
-| Who becomes the monster: saved tickets, boosts that stack, a pass for twice the turns, everybody's chance in the lobby | **On a branch, not in the place yet** (26 Dec). Both items exist on the dashboard, off sale. Server size is 10. `plan/MONSTER-ODDS.md` |
+| Who becomes the monster: a chance that rises until you are picked, a pass for twice the turns, boosts that stack | **In the place since version 366, nothing for sale.** The simpler panel (percentage, pass, boost) is on a branch. Server size is 10. `plan/MONSTER-ODDS.md` |
 | Four maps and four scenarios | Stand-ins until Brady's are ready. The newest house pass is taken out. Bots have won Chupacabra again; the other three have not been won again since the rebuild. |
 | Two hits | **New,** for all monsters: the first hurts, the second starts the kill. Seen in bot rounds with El Silbón and the Chupacabra, and played as El Silbón. |
 | El Silbón's objective | **New,** the real one: 7 bones on doorsteps, bury 3 to 5. Bots won it with the monster still and with it hunting. |
-| Lobby: the archive's reading room | Built and polished |
+| Lobby: the archive, new since 26 Dec (Mothman under the glass roof, six cases) | In the shared place, version 368, not published. No round played over it yet |
 | Screens: old case file look, 15 pictures | Built and polished. Not checked on a phone. |
 | Sound: 208 recordings, one mixer | Built. Levels measured by program; Claude can't hear it. |
 | The roll | **Approved by Brady** ("the roll is perfect"). A row of glass bays with a black shape in each, `Cinema/Reel`. It lands, stays 1 s, then goes in: the name fills the screen, the narrator says it, and the opening film follows. 9.3 s. |
@@ -37,7 +37,7 @@
 | Opening films | **Told by the narrator of the roll: all four of ours** (25 Dec). Each starts with town, country and year. Bigfoot has his since 25 Dec. **Taken out for the Yeti, Mothman and the Chupacabra:** a round shows only the title. The old films are in `ServerStorage.Shelf`. **El Silbón's is in,** 47 s, and Brady loves it: it sets the style for the other seven. |
 | Vote to skip a film | **New.** 90% of the players in the round. Tried with one player. |
 | El Silbón | **New.** Body, moves, first-person view, kill, whistles. Played as the monster and as a survivor with bots. |
-| El Silbón's village | **Bigger since 25 Dec,** `workspace.Maps.ElSilbon`, 524 x 524 studs, 7,548 parts: the village, a ranch, a field, a graveyard, a hut in the water, three ways to the grave, 36 hiding places (nobody can get into them yet), `Doorstep8` to `11` not in use yet. |
+| El Silbón's village | **Map new since 26 Dec.** `workspace.Maps.ElSilbon` at (10000, 0, 0), 6,328 parts, 524 studs across: a village on the flooded plain of Venezuela. He gets into Baker, Midwife, RadioShop, Chapel, School, Ranch and under the dance hall's roof, everything else is for people only. 37 hiding places, 14 things to search, 11 things to push over, seven chimes for the second objective. Old one: `ServerStorage.Backup_2026-12-26_ElSilbonMap`. |
 | Krampus's village | **Bigger since 25 Dec,** `workspace.Maps.Krampus`, about 500 x 500 studs to walk on, 4,640 parts: the village, a mine through the mountain, a pasture, a mill, a pond, a wood, a bus, 47 hiding places (nobody can get into them yet), `Door8` not in use yet. |
 | The Loch Ness Monster and Inverdhu | **New since 25 Dec.** `ReplicatedStorage.Cryptids.LochNess`, `workspace.Maps.LochNess`, 3,629 parts: a village between loch, canal and burn, and a moor, 86 hiding places. Played as it and against it, with bots. |
 | Bigfoot and Widow Fork | **Map new since 26 Dec.** `ReplicatedStorage.Cryptids.Bigfoot`, `workspace.Maps.Bigfoot` at (18000, 0, 0), 8,190 parts, 690 studs across: 14 houses of single boards (he gets into Barn, Cookhouse, Bunkhouse2, LumberShed and OldCamp), 48 hiding places, 20 things to search, 77 item spots, 14 trees to push over, 3 log jams with winches. Its models are in `ServerStorage.ForgeKit`, its materials in `MaterialService` (`Fork...`), its ground in terrain slots 40 and up. The map before it is in `ServerStorage.Backup_2026-12-26_BigfootMap` with its builders and its ground, the first body and map in `Backup_2026-12-25_Bigfoot`. |
@@ -53,12 +53,12 @@
 `GAME_GUIDE.md` says how each part works and what every script is for.
 
 ## Next
-1. Sound effects: Brady heard the first new set (26 Dec): "a significant improvement", doors and ambience best, screams and monsters weakest. **The second pass is uploaded and waits to be put in:** `art/source/sfx/SECOND-PASS.md`. He has not heard it yet. The balance during real play is open.
+1. Sound effects: Brady approved the second pass (26 Dec), `art/source/sfx/SECOND-PASS.md`. **The third set (El Silbón's sack, the Skinwalker) is uploaded and waits to be put in:** `art/source/sfx/THIRD-SET.md`. He has not heard it yet. The balance during real play is open.
 2. Play each cryptid as a person, and fix what is wrong with hunting.
 3. Bots win Mothman, Bigfoot and Yeti once more.
 4. **Done:** two hits and El Silbón's bones. Next: real objectives for the Wendigo and Krampus, once their proposals are settled.
 
-**The maps are being remade** (since 26 Dec, Bigfoot first): a new way to build, in `method/MAPS-REMAKE.md`. **Bigfoot's new map is in the shared place since 26 Dec, 05:00 ET** (saved, not published). It is checked for flicker, clipping and who fits where. The monsters' Claude is trying it in real rounds and gives the film new camera spots. **Next: the lobby,** which Brady gave to us, then El Silbón.
+**The maps are being remade** (since 26 Dec, Bigfoot first): a new way to build, in `method/MAPS-REMAKE.md`. All of it is saved, nothing is published. **Done: Bigfoot, the lobby, El Silbón** (`method/builds/el-silbon-map.md`; his film's camera spots were set for the old village and are being looked at by the monsters thread). **In progress: Krampus,** plan in `method/builds/krampus-map.md`, all models in `art/source/tirol/`, next the furniture in the houses, the upload and the map script. Then Wendigo, Yeti, Mothman, Chupacabra, one at a time. **No alcohol on any map** (Roblox can rate the game 18+ for it).
 
 **Brady's side:** new versions of quindejason's four, one at a time: Bigfoot is done, next Yeti, Mothman, Chupacabra.
 

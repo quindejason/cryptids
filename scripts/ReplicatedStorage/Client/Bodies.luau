@@ -118,7 +118,7 @@ local function stepMonster(char, list, dt)
 		cf += Vector3.new(0, math.max(0, floor.Y + 0.55 - cf.Position.Y), 0) -- not into a slope
 		m.hold.Left, m.hold.Right = left and cf * left, right and cf * right
 		m.target = cf * Vector3.new(0, 1.6, 0)
-		held[victim] = { cf = cf, t = t, spec = Moves[m.id].Victim, rim = here.Y + (Moves[m.id].Victim.rim or 3) * m.size }
+		held[victim] = { cf = cf, t = t, spec = Moves[m.id].Victim, rim = here.Y + (Moves[m.id].Victim.rim or 3) * m.size, here = here, size = m.size }
 	else
 		m.hold.Left, m.hold.Right = nil, nil
 		m.target = interest(char)
@@ -203,7 +203,7 @@ end
 local Steady = { RightHip = 0.4, LeftHip = 0.4, RightKnee = 0.6, LeftKnee = 0.6 }
 local function carry(char)
 	local over = {}
-	if char:GetAttribute("Carrying") then -- on the left forearm, in front of them
+	if char:GetAttribute("Carrying") or char:GetAttribute("Using") then -- on the left forearm, in front of them
 		over.LeftShoulder, over.LeftElbow, over.LeftWrist = deg(26, 0, -4), deg(64), deg(0)
 	end
 	if char:GetAttribute("LightOn") then
@@ -367,8 +367,10 @@ local function stepPerson(char, dt)
 	end
 	if hold and hold.spec.inside and hold.t > hold.spec.inside then -- in they go: what is below the rim is gone
 		rig.into = 0.4
+		local mouth, gone = hold.spec.mouth, hold.t > (hold.spec.within or hold.spec.inside + 0.14)
+		local rim, way = mouth and hold.here * (mouth[1] * hold.size), mouth and hold.here:VectorToWorldSpace(mouth[2])
 		for _, d in char:GetDescendants() do
-			if d:IsA("BasePart") and (hold.t > hold.spec.inside + 0.14 or d.Position.Y < hold.rim) then
+			if d:IsA("BasePart") and (gone or mouth and (d.Position - rim):Dot(way) < 0 or not mouth and d.Position.Y < hold.rim) then
 				d.LocalTransparencyModifier = 1
 			end
 		end

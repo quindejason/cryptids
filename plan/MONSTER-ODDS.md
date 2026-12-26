@@ -3,7 +3,9 @@
 
 Brady, 26 Dec: *"each time u don't get picked as the monster ur odds increase somehow, but also how a Robux item will allow odds to increase, cuz I've seen games do this"*, and about the first design: *"I love this but I kinda want it to stack, is there a way to make it so u can keep buying boosts that stack?"* About the first pass: *"I mean it should actually give u double the rounds, and that's why it should be more expensive, like 399. It should also show who in ur lobby has it so id someone gets it less they know its cuz someone else has the pass."* Everything else on this page is our proposal. This replaces the ticket numbers in `originals/BUILD.md` part 5.
 
-**State:** written and tested outside Studio. **Not in the shared place yet, and nothing is for sale:** `Config.Odds.Selling = false`, and both items are off sale on the dashboard.
+**What the player sees: their percentage, the pass, the boost. Nothing else.** Brady, 26 Dec, 13:58 ET, about the panel with tickets, "Details", a list of everybody and an off switch: *"this like thing that shows too much stuff is so dam complicated, js show the player their percentage on the side, and then have the two things below: the gamepass, and the dev product boost."* Tickets, seats, limit and guarantee work in the background and are never explained on the screen.
+
+**State:** the first version is in the shared place since version 366, without anything for sale. **The simple panel is only on the branch so far.** `Config.Odds.Selling = false`, and both items are off sale on the dashboard.
 
 ## The rules
 | What | How it works |
@@ -13,10 +15,9 @@ Brady, 26 Dec: *"each time u don't get picked as the monster ur odds increase so
 | Guarantee | After 15 rounds without a turn you are next. Two at once: whoever waited longer goes first. Exactly as long: an even draw, and the other one goes the round after |
 | Monster Boost | Adds all your tickets once more, and stacks: x2, x3, x4 and so on |
 | Pass | **A second seat in the draw,** as if you were there twice. Each seat has its own tickets, and a turn resets only the seat that won. So: twice as many turns as somebody without it. A new second seat starts with as many tickets as the first. Its guarantee waits until nobody's own seat is due. Boosts multiply both seats |
-| Who has the pass | The lobby lists everybody with their chance, and a small x2 at whoever owns the pass. Boosts are not marked |
+| Who has the pass | A small "2x Monster" over their head in the lobby. Boosts are not marked |
 | Limit | Bought tickets lift nobody above 40%. In a lobby of 2 the free chance is already 50%: there the free chance is the limit and nothing is sold |
 | The button is off | when one more boost would give less than 1 percentage point, or while somebody's guaranteed turn is next |
-| "Be the monster: Off" | You aren't drawn. Your tickets wait. If everybody has it off, everybody is drawn |
 | Free boost | For every 3 rounds you survive. Also where buying isn't allowed |
 | Private servers | Tickets of that visit only. Nothing is saved, sold or used up, so nobody can collect tickets there with friends |
 
@@ -74,19 +75,27 @@ Right after a turn you have 1 ticket while the others have many, so a boost does
 - **Pass 399 Robux.** 18% of the rounds, for good. No daily boost on top, it isn't needed any more.
 - **Guarantee 15, a free boost for 3 rounds survived, no limit on boosts held:** decided by us from the simulation. Brady, 05:31 ET: *"u can go ahead na make executive decisions based on ur your extensive research"*.
 
-## What others do
-- [Flicker](https://robloxflicker.fandom.com/wiki/Gamepasses) sells "2x Murderer & Investigator Chance" for 599 Robux and six more role passes for 249 to 499.
-- Murder Mystery 2 is described as [showing the chance and raising it until you are picked](https://devforum.roblox.com/t/how-do-chance-of-murderer-percentages-work/825298).
-- Forsaken gives the turn to [whoever has the most "Malice"](https://www.forsakenhub.com/blog/forsaken-complete-game-mechanics-guide-2026), earned by playing, with a setting for not being the killer.
-- We found none that sells a boost that stacks.
+## What others do, looked up on 26 Dec 2026
+| Game | How the role is drawn | What is sold for it |
+|---|---|---|
+| Murder Mystery 2 | The lobby [shows one percentage. It rises every round you aren't picked](https://bloop.gg/blog/what-is-mm2) and [goes back to about 2% after a turn](https://devforum.roblox.com/t/how-do-chance-of-murderer-percentages-work/825298) (a player's account, not the maker's) | We found nothing that raises it. They sell knives, pets, a radio and Elite |
+| Survive the Killer | [Plain luck every round, waiting doesn't help](https://en.namu.wiki/w/Survive%20the%20Killer!) | Pass ["3x Killer Chance"](https://www.rolimons.com/gamepass/8067562), 799 Robux |
+| Flicker | Not found | [Seven passes that double a role](https://robloxflicker.fandom.com/wiki/Gamepasses), 249 to 599. "2x Murderer & Investigator Chance" is 599 |
+| Forsaken | [Whoever has the most "Malice"](https://www.forsakenhub.com/faq), earned by playing | Nothing for it |
+| Smaller games: [Puppet](https://www.rolimons.com/gamepass/9380998), [Dog](https://www.rolimons.com/gamepass/29555697), [Escape The Darkness](https://www.rolimons.com/gamepass/35192441) | Not found | Pass "x2 Killer Chance", 125 to 149 |
+
+- **Ours is Murder Mystery's percentage with Survive the Killer's pass:** it climbs until you are picked, and a pass doubles it for good.
+- **399 for double fits:** big games take 599 to 799, small ones 125 to 149.
+- **A boost that stacks is our own.** We found no game that sells one, so nobody has proven yet that it sells.
+- **A lesson from both:** they show a number and a name, never how it is worked out.
 
 ## Roblox's rules, read on 26 Dec 2026
 [Paid random items](https://create.roblox.com/docs/production/monetization/paid-random-items) names "luck boosts" but no player roles, so whether this counts isn't written anywhere. **We build as if it does:**
 - **What a boost changes is a number on the button** before buying, and it follows every change of the lobby.
-- **Both outcomes together are 100%** under "Details": you, and somebody else.
+- **There are only two outcomes,** you or somebody else, so the one percentage says both. There was a "Details" page with a table until Brady found it too much. If Roblox ever asks for more, a button with the word "Details" is what their page accepts.
 - **Where `ArePaidRandomItemsRestricted` is true, or Roblox doesn't answer, nothing is offered,** and the server opens no purchase. The free boosts are the free way.
 - **Everything bought does something.** That is why the button goes off.
-- **What doesn't fit perfectly:** the chance can still move between buying and the draw, when somebody joins or boosts. The screen says so. And a boost bought in the last moment counts for the next draw.
+- **What doesn't fit perfectly:** the chance can still move between buying and the draw, when somebody joins or boosts. And a boost bought in the last moment counts for the next draw.
 - **Listed products are also sold outside the game,** where no odds are shown. So both must stay **unlisted**.
 - **The maturity questionnaire** has to say that the game has paid random items.
 
@@ -122,6 +131,6 @@ Right after a turn you have 1 ticket while the others have many, so a boost does
 `Odds.give(player, id, many)` gives boosts as a reward.
 
 ## Tested and not tested
-- **Tested outside Studio** with the real scripts and a pretend Roblox: the shown chance is the drawn one (400,000 draws), purchases that come twice, on two servers, or while the store is down, crashes, shutdown, leaving at every point, two guaranteed at once, everybody off, private servers, forbidden countries. The pass owner gets 17.9% of 1,000 whole rounds, everybody else 9.1%. The first version was also broken on purpose in six places: five were noticed, the sixth is covered by a second check.
-- **Checked in Studio, without changing the place:** that the calls exist, and that every text of the first version fits. The list of everybody and the wider Details are newer than that.
-- **Not tested:** the screen in the real game, a real data store, a real purchase, a real phone. The pictures `art/ui/odds-preview-*.png` are drawings of the layout, not screenshots.
+- **Tested outside Studio** with the real scripts and a pretend Roblox: the shown chance is the drawn one (400,000 draws), purchases that come twice, on two servers, or while the store is down, crashes, shutdown, leaving at every point, two guaranteed at once, private servers, forbidden countries. The pass owner gets 17.9% of 1,000 whole rounds, everybody else 9.1%. The first version was also broken on purpose in six places: five were noticed, the sixth is covered by a second check.
+- **Checked in Studio, without changing the place:** that the calls exist, and that every text of the first version fits. The simple panel and the sign over the head are newer than that.
+- **Not tested:** the screen in the real game, a real data store, a real purchase, a real phone. The picture `art/ui/odds-preview-phone.png` is a drawing of the layout, not a screenshot.

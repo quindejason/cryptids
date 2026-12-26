@@ -1,14 +1,15 @@
 --[[ A made-up logging camp among the redwoods of northern California, August 1958. Something walks round the machines at night.
      Four long takes, one idea in each, nothing explained twice.
        1. a logger lays his hand into a print. The camera goes up, and there are more of them, on their way into the trees
-       2. inside the bunkhouse: stones on the roof, one after the other, nearer to the door. Then nothing. Then a full drum comes through the door
+       2. inside the bunkhouse, over a game of cards: stones on the roof, one after the other, nearer to the door, and the lamps swing.
+          Then nothing. Then a full drum comes through the door
        3. one truck stands in the yard, on blocks, its hood open. The battery goes in. The gas goes in
        4. you drive out, and that is how you win. The truck never dies: Brady asked "dont you win once u get in the truck?"
           Its lights go away down the road, the crickets sing again, and then they go quiet
-     He is seen once, far away, leaning out from behind a tree. Everything else is what he does.
+     He is seen once, far away, a dark shape that leans out from behind a tree. Everything else is what he does.
      Config.Cryptids.Bigfoot.Film = the four "long" together.
      Sounds: TreeKnocks, RoofRock, BarrelIn (art/source/bigfoot/sounds.py), TruckRun (truck_sounds.py), and from the library Pour, Lever, ForestNight, Twig.
-     Props of the map: Drum1, Bunkhouse1 (its south door and its lamps), and the crew truck with its parts. Client/Truck leaves the truck alone while a film runs. ]]
+     Props of the map: Drum1, Bunkhouse1 (its south door, its two hanging lamps, the card table), and the crew truck with its parts. Client/Truck leaves the truck alone while a film runs. ]]
 local Cinema = script.Parent.Parent
 local People = require(Cinema.People)
 local Truck = require(Cinema.Parent.Client.Truck)
@@ -42,45 +43,98 @@ return function(f, Film)
 
 	-- things of the map that the film moves, all put back when it is over
 	local bunk = scenery.Bunkhouse1
-	local door, night, shut = nil, {}, nil
+	-- the south door stands open to the porch in the game. Here it is shut, until something comes through it
+	local DOOR, HINGE = V3(23.5, 12.2, 161.2), V3(23.86, 12.2, 159.3)
+	local door, swing = {}, {}
 	for _, d in bunk:GetDescendants() do
-		if d.Name == "LochDoor" and (d.Position - f.c - V3(22.5, 9.3, 157)).Magnitude < 2 then
-			door = d
-		elseif d:IsA("Light") and (d.Parent.Position - f.c - V3(26, 9, 144)).Magnitude < 22 then
-			night[d] = d.Brightness
+		if d:IsA("BasePart") then
+			if d.Name == "PlankDoor" and (d.Position - f.c - DOOR).Magnitude < 2 then
+				door[d] = d.CFrame
+			elseif d.Name == "HangLamp" or d.Name == "Flame" and d.Position.Y - f.c.Y > 16.5 then
+				local x = d.Position.X - f.c.X
+				swing[d] = { cf = d.CFrame, from = f.c + V3(x > 19 and 30 or 8, 19.6, 150), late = x > 19 and 0.7 or 0 }
+			end
 		end
 	end
-	local HINGE = V3(22.5, 9.3, 153.6)
-	if door then
-		shut = CF(f.c + HINGE) * deg(0, 84) * CF(-(f.c + HINGE)) * door.CFrame
+	-- The map's own lamps are made for walking around. Next to a face they burn it white, so each take turns down those around it
+	local function lamps_near(at, far)
+		local list = {}
+		for _, d in map:GetDescendants() do
+			if d:IsA("Light") and not d:FindFirstAncestor("CrewTruck") then
+				local p = d.Parent
+				local place = p:IsA("Attachment") and p.WorldPosition or p:IsA("BasePart") and p.Position
+				if place and (place - f.c - at).Magnitude < far then
+					list[d] = d.Brightness
+				end
+			end
+		end
+		return list
+	end
+	local SETS, around = { { V3(-143, 8, 66), 46 }, { V3(20, 14, 150), 32 }, { V3(100, 12, 108), 42 } }, {}
+	local function dim(take, k)
+		around[take] = around[take] or lamps_near(SETS[take][1], SETS[take][2]) -- looked up when the take begins: by then all of them are there
+		for light, b in around[take] do
+			f:borrow(light, "Brightness", b * k)
+		end
 	end
 	-- the crew truck: where it stands, its parts, its lamps
 	local truck = props.CrewTruck
 	local home, hood = truck:GetPivot(), truck.Hood
 	local HOOD = home:ToObjectSpace(hood.CFrame)
 	local HINGE_AT, OPEN = CF(0, 6.95, -3.15), 68
-	local parts, lamps = {}, {}
-	for _, d in truck:GetDescendants() do
-		if d.Name == "Fit" then
-			local p = d:FindFirstChildWhichIsA("MeshPart", true)
-			if p then
-				parts[d:GetAttribute("Kind") .. d:GetAttribute("Order")] = { part = p, at = home:ToObjectSpace(p.CFrame), wheel = d:GetAttribute("Kind") == "Wheel" }
+	local parts, lamps, meshes, places = {}, {}, 0, {}
+	local function gather()
+		meshes = 0
+		table.clear(lamps)
+		for _, d in truck:GetDescendants() do
+			if d.Name == "Fit" then
+				local all = {} -- a battery is five meshes, a headlight three
+				for _, p in d:GetDescendants() do
+					if p:IsA("BasePart") then
+						places[p] = places[p] or home:ToObjectSpace(p.CFrame) -- whatever is new here still lies where the server put it
+						table.insert(all, { part = p, at = places[p] })
+						meshes += p:IsA("MeshPart") and 1 or 0
+					end
+				end
+				local name = d:GetAttribute("Kind") .. d:GetAttribute("Order")
+				if all[1] and not (parts[name] and #parts[name].all >= #all) then
+					parts[name] = { all = all, wheel = d:GetAttribute("Kind") == "Wheel" }
+				end
+			elseif d.Name == "Headlight" or d.Name == "Taillight" then
+				table.insert(lamps, d)
 			end
-		elseif d.Name == "Headlight" or d.Name == "Taillight" then
-			table.insert(lamps, d)
+		end
+	end
+	gather()
+	-- The film is made ready while the map is still on its way, and some parts of the truck come last
+	local function complete()
+		if meshes < (truck:GetAttribute("Fits") or 0) then
+			gather()
 		end
 	end
 	local fumes = truck.Exhaust:FindFirstChildOfClass("ParticleEmitter")
 	local function ride(cf, far, shut) -- the whole truck to a place, its wheels turned, its hood open or shut
+		complete()
 		f:borrow(truck, "Pivot", cf)
 		f:borrow(hood, "CFrame", cf * HINGE_AT * deg(-OPEN * shut) * HINGE_AT:Inverse() * HOOD)
 		for _, p in parts do
-			f:borrow(p.part, "CFrame", cf * p.at * (p.wheel and deg(-math.deg(far / 1.8)) or CFrame.identity))
+			for _, q in p.all do
+				f:borrow(q.part, "CFrame", cf * q.at * (p.wheel and deg(-math.deg(far / 1.8)) or CFrame.identity))
+			end
 		end
 	end
 	local function has(missing) -- which parts are on it already
 		for name, p in parts do
-			f:borrow(p.part, "Transparency", missing[name] and 1 or 0)
+			for _, q in p.all do
+				f:borrow(q.part, "Transparency", missing[name] and 1 or 0)
+			end
+		end
+	end
+	local function carry(name, cf) -- a part away from its place, in one piece: cf is where its first mesh is
+		local p = parts[name]
+		local move = cf * (home * p.all[1].at):Inverse()
+		for _, q in p.all do
+			f:borrow(q.part, "CFrame", move * home * q.at)
 		end
 	end
 	local function headlights(k)
@@ -89,7 +143,7 @@ return function(f, Film)
 			for _, l in h:GetDescendants() do
 				if l:IsA("Light") then
 					f:borrow(l, "Enabled", k > 0.02)
-					f:borrow(l, "Brightness", (front and 9 or 1.4) * k)
+					f:borrow(l, "Brightness", (front and 3.6 or 1) * k)
 				elseif l:IsA("Beam") then
 					f:borrow(l, "Enabled", k > 0.3)
 				end
@@ -113,6 +167,7 @@ return function(f, Film)
 	local LONG1 = 16
 	local PRINT = V3(-143.7, 2.75, 60.8)
 	local function find(t)
+		dim(1, 0.16)
 		local up = ramp(t, 8.4, 9.8) -- he looks where they go
 		if f.cast[you] then
 			local p = on(-146.2, 62.2) -- just close enough to touch it
@@ -133,40 +188,60 @@ return function(f, Film)
 	------------------------------------------------ 2. stones on the roof
 	local LONG2 = 16.4
 	local HIT = 9.7 -- the drum
-	local ROCKS = { { 2.2, V3(30, 0, 140) }, { 3.9, V3(21, 0, 144.6) }, { 5.3, V3(22.6, 0, 148) }, { 6.5, V3(25, 0, 151.4) } }
-	local FLOOR = 4.1
-	-- the drum: through the door, down, up once, and then it rolls until it leans on a bunk
+	local ROCKS = { { 2.2, V3(8, 0, 146) }, { 3.9, V3(12.5, 0, 148) }, { 5.3, V3(17, 0, 153) }, { 6.5, V3(21, 0, 156) } }
+	for _, r in ROCKS do -- right under the boards of the roof, whose ridge is over z = 150
+		r[2] += V3(0, 22.8 - 0.65 * math.abs(r[2].Z - 150), 0)
+	end
+	local FLOOR = 8.6
+	-- the drum: end first through the door, down, up once, and then it rolls until it lies in front of the stove
 	local function drum(t)
 		local a = t - HIT
 		if a < 0 then
 			return nil
 		end
-		local s = 1 - exp(-a * 2.3)
-		local x, z = 26 - 4.2 * s, 158 - 9 * s
-		local y = FLOOR + 1.35
+		local s = 1 - exp(-a * 2.6)
+		local x, z = 22.2 - 5.3 * s, 161 - 6.8 * s
+		local y = FLOOR + 1.36
 		if a < 0.34 then
-			y += 3.4 * (1 - (a / 0.34) ^ 2)
+			y += 2.1 * (1 - (a / 0.34) ^ 2)
 		elseif a < 0.86 then
 			local u = (a - 0.34) / 0.52
-			y += 4 * 0.9 * u * (1 - u)
+			y += 4 * 0.8 * u * (1 - u)
 		end
 		local rock = 7 * exp(-max(0, a - 2) * 0.9) * sin(a * 3.4) * ramp(a, 1.6, 2.2)
-		return CF(x, y, z) * deg(0, 24, 0) * deg(-560 * s + rock, 0, 0) * deg(0, 0, 90) * CF(0, -2, 0)
+		return CF(x, y, z) * deg(0, 84 * (1 - ramp(a, 0.05, 0.6)), 0) * deg(-420 * s + rock, 0, 0) * deg(0, 0, 90)
 	end
+	local function hips(who) -- how high a chair somebody would sit on who stands
+		return f.cast[who].high - 1
+	end
+	local STOOL = 1.75
 	local function siege(t)
 		local a = t - HIT
 		local open = a >= 0
-		for light, b in night do -- the lamps on the wall outside, the windows
-			f:borrow(light, "Brightness", b * (open and 0 or 0.25))
+		dim(2, open and 0.5 * (1 - 0.2 * ramp(a, 0, 0.3)) or 0.5)
+		-- the door: shut, and then it hits the wall and hangs from one hinge
+		local way = -80
+		if open then
+			way = -80 - 88 * (1 - exp(-a * 14) * math.cos(a * 17)) - 5 * sin(a * 2.3) * exp(-a * 0.5)
 		end
-		-- the door: shut, and then in pieces on the floor
-		if door then
-			local cf = shut
-			if open then
-				local s = 1 - exp(-a * 5)
-				cf = CF(f.c + V3(27.4 + 1.8 * s, FLOOR + 5.2 - 4.9 * min(1, (a / 0.42) ^ 2), 153.6 - 5.6 * s)) * deg(-86 * min(1, a / 0.42), 20 * s, 0) * CF(-shut.Position) * shut
+		local lean = open and 5 * ramp(a, 0.1, 0.3) or 0
+		local turn = CF(f.c + HINGE) * deg(0, way, 0) * deg(lean, 0, 0) * CF(-(f.c + HINGE))
+		for part, cf in door do
+			f:borrow(part, "CFrame", turn * cf)
+		end
+		-- every stone sets the lamps swinging
+		local rocking = 0
+		for i, r in ROCKS do
+			if t > r[1] then
+				rocking += (3.5 + 1.2 * i) * exp(-(t - r[1]) * 0.7) * sin((t - r[1]) * 3.6)
 			end
-			f:borrow(door, "CFrame", cf)
+		end
+		if open then
+			rocking += 17 * exp(-a * 0.45) * sin(a * 3.6)
+		end
+		for part, l in swing do
+			local k = rocking * (1 - 0.35 * l.late)
+			f:borrow(part, "CFrame", CF(l.from) * deg(k * 0.5, 0, k) * CF(-l.from) * l.cf)
 		end
 		local lie = drum(t)
 		if lie then
@@ -177,21 +252,34 @@ return function(f, Film)
 		for _, r in ROCKS do
 			at = t >= r[1] - 0.1 and r[2] or at
 		end
-		f:place("Dust", V3(at.X, 15.4, at.Z))
-		f:place("Splinters", V3(26, 8, 152.6), deg(90, 0, 0))
-		local jump = ramp(t, HIT, HIT + 0.16)
-		local eyes = V3(at.X, 16, at.Z):Lerp(V3(26, 9, 155), ramp(t, 7.4, 8.4))
-		if f.cast[you] then -- in the middle of the room with the lantern
-			local p = V3(23.2, FLOOR, 143.2):Lerp(V3(24.6, FLOOR, 140.6), jump)
-			local pose = add(add(add(Stand, breath(t, 1, 1.6)), HOLD), People.look(p, V3(26, 0, 154), eyes, 70))
-			pose = add(pose, { Waist = { 12 * jump }, LeftShoulder = { 84 * jump, 0, -10 * jump }, LeftElbow = { 60 * jump }, RightKnee = { -26 * jump }, LeftKnee = { -20 * jump }, RightHip = { 22 * jump }, LeftHip = { -4 * jump } })
-			People.stand(f, you, p, V3(26, 0, 154), pose)
-			lantern(you, V3(0.4, 0, 1), t)
+		f:place("Dust", at)
+		f:place("Splinters", V3(22, 12.6, 158.6), deg(90, 0, 0))
+		local jump = ramp(t, HIT + 0.05, HIT + 0.42)
+		local eyes = at:Lerp(V3(22, 12.4, 160), ramp(t, 7.2, 8.2))
+		local Away = { LeftShoulder = { 74, 0, -12 }, LeftElbow = { 66 }, RightShoulder = { 58, 0, 12 }, RightElbow = { 74 }, Waist = { 10 }, RightKnee = { -30 }, LeftKnee = { -16 }, RightHip = { 26, 0, 6 }, LeftHip = { -6, 0, -8 } }
+		local function player(who, seat, off, table_, seed) -- sits at the cards, and is gone from there when the drum comes
+			if not f.cast[who] then
+				return
+			end
+			local p = seat:Lerp(off, jump)
+			local pose = mix(add(People.Poses.Sit, { RightShoulder = { 16 }, LeftShoulder = { 14 } }), add(Stand, Away), jump)
+			pose = add(add(pose, breath(t, seed, 1.6)), People.look(p, table_:Lerp(V3(22, 0, 160), jump), eyes, 80))
+			local toward = table_:Lerp(V3(22, 0, 160), jump)
+			if jump < 1 then
+				People.stand(f, who, p, toward, pose, { seat = STOOL + (hips(who) - STOOL) * jump })
+			else
+				People.stand(f, who, p, toward, pose)
+			end
 		end
-		if f.cast[friend] then -- sits up on his bunk
-			local p = V3(30.4, FLOOR, 141.4):Lerp(V3(31.6, FLOOR, 139.8), jump)
-			local pose = add(add(add(Stand, breath(t, 2, 1.6)), People.look(p, V3(24, 0, 152), eyes, 70)), { Waist = { 10 * jump }, RightShoulder = { 96 * jump }, LeftShoulder = { 92 * jump }, RightElbow = { 80 * jump }, LeftElbow = { 84 * jump } })
-			People.stand(f, friend, p, V3(24, 0, 152), pose)
+		local TABLE = V3(13.4, 0, 148.8)
+		player(you, V3(13.9, FLOOR, 152.2), V3(10.8, FLOOR, 154.2), TABLE, 1)
+		player(friend, V3(16.4, FLOOR, 147), V3(18.4, FLOOR, 145.2), TABLE, 2)
+		if f.cast[third] then -- on his feet since the first stone, with the lantern
+			local p = V3(21.6, FLOOR, 147.6):Lerp(V3(22.4, FLOOR, 145.4), jump)
+			local pose = add(add(add(Stand, breath(t, 3, 1.6)), HOLD), People.look(p, V3(21, 0, 160), eyes, 70))
+			pose = add(pose, { Waist = { 12 * jump }, LeftShoulder = { 84 * jump, 0, -10 * jump }, LeftElbow = { 60 * jump }, RightKnee = { -26 * jump }, RightHip = { 22 * jump } })
+			People.stand(f, third, p, V3(21, 0, 160), pose)
+			lantern(third, V3(-0.2, 0, 1), t)
 		end
 	end
 
@@ -203,13 +291,14 @@ return function(f, Film)
 		MISSING["Gas can" .. i] = true
 	end
 	local function mend(t)
+		dim(3, 0.3)
 		ride(home, 0, 0)
 		has(MISSING)
 		headlights(0)
 		local low = ramp(t, IN - 1.7, IN)
 		local battery = parts.Battery1
-		local at = (home * battery.at + V3(0, 1.5 * (1 - low) ^ 1.4, 0.7 * (1 - low))) * deg(0, 0, 4 * sin(t * 2) * (1 - low))
-		f:borrow(battery.part, "CFrame", at)
+		local at = (home * battery.all[1].at + V3(0, 1.5 * (1 - low) ^ 1.4, 0.7 * (1 - low))) * deg(0, 0, 4 * sin(t * 2) * (1 - low))
+		carry("Battery1", at)
 		if f.cast[you] then -- on the running board, over the fender
 			local p = on(92, 113.7)
 			People.stand(f, you, p, V3(91.6, 0, 100), add(add(Stand, breath(t, 1)), { Waist = { -12 - 16 * low }, Neck = { -12 } }), { lift = 0.75 })
@@ -220,8 +309,8 @@ return function(f, Film)
 		end
 		local can = parts["Gas can1"]
 		local tip = 1 - ramp(t, 5.8, 7)
-		local pour = home * can.at * CF(0, 0.25 * tip, 0) * deg(0, 0, 44 * tip + 2.5 * sin(t * 1.7))
-		f:borrow(can.part, "CFrame", pour)
+		local pour = home * can.all[1].at * CF(0, 0.25 * tip, 0) * deg(0, 0, 44 * tip + 2.5 * sin(t * 1.7))
+		carry("Gas can1", pour)
 		if f.cast[friend] then
 			local p = on(97.3, 116.7)
 			People.stand(f, friend, p, V3(96.8, 0, 106), add(add(Stand, breath(t, 2)), { Neck = { -4 }, Waist = { -6 } }))
@@ -242,8 +331,8 @@ return function(f, Film)
 	local PAST = 6.6 -- the truck drives past us
 	local STOP = 12.7 -- the narrator says "quiet"
 	local PEEK = 14.3
-	local TREE, AWAY_FROM_US, TO_THE_RIGHT = V3(-28, 0, 155), V3(-0.47, 0, 0.88), V3(-0.88, 0, -0.47) -- as the camera sees it
-	local HIM = V3(-35, 15, 154.6)
+	local TREE, AWAY_FROM_US, TO_THE_RIGHT = V3(-81.7, 4, 118.1), V3(-0.944, 0, 0.329), V3(-0.329, 0, -0.944) -- as the camera sees it
+	local HIM = TREE + AWAY_FROM_US * 3 + TO_THE_RIGHT * 3.4 + V3(0, 7.4, 0)
 	local function rolled(t) -- it gathers speed and does not stop
 		return 3 + 10 * t + 0.7 * t * t
 	end
@@ -253,6 +342,7 @@ return function(f, Film)
 		local cf = Truck.along(truck, far) * CF(0, 0.08 * fast * math.noise(far / 7, 3), 0) * deg(0.9 * fast * math.noise(far / 9, 1), 0, 1.8 * fast * math.noise(far / 12, 8))
 		cf *= deg(0.12 * sin(t * 61), 0, 0.2 * sin(t * 47))
 		ride(cf, far, 1)
+		f:borrow(props:FindFirstChild("Drum4"), "Transparency", 1) -- it would stand half in the picture
 		has({ ["Gas can1"] = true })
 		headlights(1)
 		f:borrow(fumes, "Enabled", true)
@@ -272,7 +362,7 @@ return function(f, Film)
 		lantern(third, cf.LookVector, t)
 		-- behind the tree, and then half of him isn't
 		local out = ramp(t, PEEK, PEEK + 1.5)
-		f:put("It", TREE + AWAY_FROM_US * 3 + TO_THE_RIGHT * (0.8 + 5.4 * out) + V3(0, 2, 0), V3(14, 0, 90))
+		f:put("It", TREE + AWAY_FROM_US * 9 + TO_THE_RIGHT * (5.6 * out - 4.4) + V3(0, 1, 0), V3(4, 0, 88.5))
 		f:pose("It", "PeekRight")
 	end
 
@@ -281,35 +371,36 @@ return function(f, Film)
 		rail({
 			{ 0, V3(-142.8, 4.5, 66), V3(-143.8, 3, 60.9), 46 },
 			{ 4.6, V3(-143.2, 4.7, 66.4), V3(-143.8, 3, 60.8), 46 },
-			{ 8.6, V3(-144.8, 5.9, 67.8), V3(-142.6, 3.2, 59.8), 50 },
-			{ 12.6, V3(-149.4, 13.4, 73.4), V3(-131.6, 3.8, 53), 54 },
-			{ LONG1, V3(-150.6, 15.4, 75.4), V3(-129, 4.4, 50), 52, rest = true },
+			{ 8.6, V3(-143.4, 6, 68.4), V3(-142.2, 3.4, 59.6), 50 },
+			{ 12.6, V3(-142.6, 12, 73.4), V3(-134.4, 3.6, 55), 54 },
+			{ LONG1, V3(-142.2, 13.4, 74.6), V3(-131.4, 4, 52.4), 52, rest = true },
 		}),
 		rail({
-			{ 0, V3(16.6, 7.8, 138.6), V3(26, 10.4, 146), 62 },
-			{ 4.6, V3(16.8, 7.8, 138.8), V3(24.4, 10.8, 149), 62 },
-			{ 6.8, V3(17, 7.8, 139), V3(24.8, 11, 152), 60 },
-			{ 9.2, V3(17.6, 7.8, 139.8), V3(25.6, 9, 154), 54, rest = true },
-			{ HIT + 0.4, V3(17.2, 7.7, 139.2), V3(24.6, 7.4, 152), 58, rest = true },
-			{ LONG2, V3(18.4, 7.9, 140.8), V3(25.8, 8, 154), 48, rest = true },
+			{ 0, V3(5, 12.6, 143.2), V3(13.4, 14.6, 150.6), 60 },
+			{ 4.6, V3(5.2, 12.6, 143.4), V3(15, 14.8, 152.6), 60 },
+			{ 6.8, V3(5.4, 12.6, 143.5), V3(17.4, 14.2, 155), 58 },
+			{ 9.2, V3(5.9, 12.5, 143.9), V3(19.2, 12, 156.6), 52, rest = true },
+			{ HIT + 0.4, V3(5.5, 12.5, 143.5), V3(18, 11, 155.6), 56, rest = true },
+			{ LONG2, V3(6.6, 12.4, 144.6), V3(19.6, 11.6, 157), 47, rest = true },
 		}),
 		rail({
 			{ 0, V3(75.6, 6.6, 131), V3(94, 8, 109), 50 },
 			{ 4.4, V3(78, 6.8, 128.4), V3(92.6, 7.6, 110), 47 },
 			{ 6.8, V3(83.6, 11.4, 116), V3(91.6, 6.9, 111), 44 },
 			{ 8.6, V3(84.2, 11.6, 117), V3(92, 6.9, 111.2), 44 },
-			{ 11.6, V3(104, 10, 118.2), V3(97, 7.4, 114.2), 44 },
+			{ 10.2, V3(95.4, 13.6, 122.6), V3(95, 6.9, 112.6), 46 },
+			{ 11.6, V3(103.4, 11, 119.8), V3(97, 7.4, 114.2), 44 },
 			{ LONG3, V3(104.4, 9.6, 116.4), V3(97, 7.4, 114.2), 38, rest = true },
 		}),
 		rail({
-			{ 0, V3(13, 5.4, 83.4), V3(62, 7.4, 105), 44 },
-			{ 3.6, V3(13, 5.8, 83.2), V3(46, 7, 102), 52 },
-			{ PAST, V3(10.4, 6.8, 83), V3(-2, 7, 94.6), 58 },
-			{ 8.6, V3(6.6, 8, 83.4), V3(-40, 6, 90), 48 },
-			{ 11.4, V3(6.4, 9.8, 84.4), V3(-62, 6, 89), 42, rest = true },
-			{ PEEK + 0.4, V3(8.4, 13.8, 88), V3(-26, 13, 148), 34 },
-			{ PEEK + 2.9, V3(7.6, 14.6, 88.4), HIM + V3(0.6, -2.4, 0), 15, rest = true },
-			{ LONG4, V3(7.6, 14.6, 88.4), HIM + V3(0.6, -2.4, 0), 15, rest = true },
+			{ 0, V3(5, 5.4, 88.6), V3(62, 7.4, 105.6), 44 },
+			{ 3.6, V3(4.6, 5.6, 88.4), V3(46, 7, 102), 52 },
+			{ PAST, V3(2.4, 6.4, 86.6), V3(-9, 7, 93.6), 58 },
+			{ 8.6, V3(2.6, 7.4, 87), V3(-40, 6, 91), 48 },
+			{ 11.4, V3(3.6, 8.6, 88), V3(-62, 6, 91), 42, rest = true },
+			{ PEEK + 0.4, V3(4, 10.4, 88.4), HIM + V3(4, 0, 0), 28 },
+			{ PEEK + 2.9, V3(4, 10.6, 88.5), HIM, 14, rest = true },
+			{ LONG4, V3(4, 10.6, 88.5), HIM, 14, rest = true },
 		}),
 	}
 	local glow = rgb(255, 190, 104)
@@ -323,7 +414,7 @@ return function(f, Film)
 		{ 3, "ToldBigfootRocks", 1 }, { HIT - 0.3, "BarrelIn", 1.3 }, { HIT, fall(splinters, 60) }, { HIT + 0.35, "Boom", 0.5 }, { HIT + 3, "ToldBigfootBarrel", 1 },
 	}
 	for i, r in ROCKS do
-		table.insert(cues2, { r[1], "RoofRock", 0.7 + 0.1 * i, { at = V3(r[2].X, 17, r[2].Z), range = 70 } })
+		table.insert(cues2, { r[1], "RoofRock", 0.7 + 0.1 * i, { at = r[2] + V3(0, 2, 0), range = 70 } })
 		table.insert(cues2, { r[1] + 0.05, fall(dust, 16) })
 	end
 
@@ -342,9 +433,9 @@ return function(f, Film)
 				return 5 + 26 * ramp(t, 8.6, 12)
 			end, 22, 0.1, 0.12 },
 			lights = {
-				{ at = "Lantern", color = "flame", glass = glow, full = 0.5, power = 0.7, range = 20, flicker = "flame", shadow = true },
+				{ at = "Lantern", color = "flame", glass = glow, full = 0.5, power = 0.42, range = 20, flicker = "flame", shadow = true },
 				{ at = V3(-162, 26, 78), look = V3(-130, 3, 52), angle = 58, color = "moon", power = function(t)
-					return 0.7 + 1.7 * ramp(t, 8.4, 11.6)
+					return 0.45 + 0.8 * ramp(t, 8.4, 11.6)
 				end, range = 70, shadow = true },
 			},
 			mist = { V3(-126, 3, 44), V3(50, 6, 40), 24 },
@@ -367,15 +458,15 @@ return function(f, Film)
 			focus = { 13, 14, 0.1, 0.1 },
 			lights = {
 				{ at = "Lantern", color = "flame", glass = glow, full = 0.5, power = function(t) -- the wind of the door blows it out
-					return 1.9 * (t < HIT and 1 or max(0, 1 - (t - HIT) / 0.25))
+					return 0.6 * (t < HIT and 1 or max(0, 1 - (t - HIT) / 0.25))
 				end, range = 26, flicker = "flame", shadow = true },
-				{ at = V3(26, 7, 145.4), color = "flame", power = 0.7, range = 13, flicker = "flame", shadow = false }, -- the stove
-				{ at = V3(30, 15, 172), look = V3(22, 4.6, 146), angle = 44, color = "moon", power = function(t)
-					return t < HIT and 0 or 7 * ramp(t, HIT, HIT + 0.2)
+				{ at = V3(21.4, 10.8, 148.6), color = "flame", power = 1.1, range = 16, flicker = "flame", shadow = false }, -- the stove
+				{ at = V3(26, 20, 180), look = V3(18, 9, 152), angle = 40, color = "moon", power = function(t)
+					return t < HIT and 0 or 9 * ramp(t, HIT, HIT + 0.2)
 				end, range = 60, shadow = true },
-				{ at = V3(12, 12, 138), look = V3(24, 6, 150), angle = 80, color = "cold", power = 0.7, range = 26, shadow = false },
+				{ at = V3(4, 15, 142.4), look = V3(17, 10, 153), angle = 90, color = "cold", power = 0.35, range = 30, shadow = false },
 			},
-			mist = { V3(26, 4, 162), V3(26, 6, 10), 14 },
+			mist = { V3(22, 11, 166), V3(20, 6, 8), 14 },
 			act = siege,
 			bed = function(t)
 				return 0.35 - 0.25 * ramp(t, 7, 8.4)
@@ -396,9 +487,9 @@ return function(f, Film)
 				return 26 - 15 * ramp(t, 4.4, 7)
 			end, 26, 0.1, 0.1 },
 			lights = {
-				{ at = "Lantern", color = "flame", glass = glow, full = 0.35, power = 0.8, range = 24, flicker = "flame", shadow = true },
-				{ at = V3(72, 26, 134), look = V3(94, 5, 110), angle = 54, color = "moon", power = 2.4, range = 70, shadow = true },
-				{ at = V3(106, 13, 127), look = V3(96, 7, 113), angle = 60, color = "lamp", power = 1.1, range = 34, shadow = true },
+				{ at = "Lantern", color = "flame", glass = glow, full = 0.25, power = 0.26, range = 24, flicker = "flame", shadow = true },
+				{ at = V3(72, 26, 134), look = V3(94, 5, 110), angle = 54, color = "moon", power = 0.7, range = 70, shadow = true },
+				{ at = V3(106, 13, 127), look = V3(96, 7, 113), angle = 60, color = "lamp", power = 0.5, range = 34, shadow = true },
 			},
 			mist = { V3(80, 3, 96), V3(60, 7, 40), 18 },
 			act = mend,
@@ -422,11 +513,11 @@ return function(f, Film)
 			lights = {
 				{ at = "Lantern", color = "flame", glass = glow, full = 0.3, power = 0.4, range = 18, flicker = "flame", shadow = false },
 				{ at = V3(26, 30, 76), look = V3(8, 4, 98), angle = 70, color = "moon", power = 2.2, range = 70, shadow = true },
-				{ at = V3(-14, 42, 122), look = V3(-37.5, 12, 154), angle = 26, color = "moon", power = function(t) -- the moon finds him
-					return 8 * ramp(t, PEEK - 0.4, PEEK + 1.2)
+				{ at = V3(-108, 34, 98), look = HIM, angle = 34, color = "moon", power = function(t) -- the moon is behind him: an edge, and no face
+					return 7 * ramp(t, PEEK - 0.4, PEEK + 1.2)
 				end, range = 70, shadow = false },
 			},
-			mist = { V3(-10, 4, 124), V3(60, 9, 50), 22 },
+			mist = { V3(-104, 8, 112), V3(30, 14, 40), 26 },
 			act = wait,
 			bed = function(t)
 				return 0.4 * (1 - ramp(t, STOP - 0.1, STOP + 0.15))

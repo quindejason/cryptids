@@ -8,9 +8,12 @@ local Client = script.Parent
 local View = require(Client:WaitForChild("View"))
 local Bodies = require(Client:WaitForChild("Bodies"))
 local Boxes = require(Client:WaitForChild("Boxes"))
+local Work = require(Client:WaitForChild("Work"))
 local Calls = require(Client:WaitForChild("Calls"))
 local Chain = require(Client:WaitForChild("Chain"))
+local Charms = require(Client:WaitForChild("Charms"))
 local Controls = require(Client:WaitForChild("Controls"))
+local Cues = require(Client:WaitForChild("Cues"))
 local Dev = require(Client:WaitForChild("Dev"))
 local Effects = require(Client:WaitForChild("Effects"))
 local Eyes = require(Client:WaitForChild("Eyes"))
@@ -62,7 +65,7 @@ local function hands(dt)
 	end
 	for _, p in item:GetChildren() do
 		if p:IsA("BasePart") then
-			p.LocalTransparencyModifier = 0
+			p.LocalTransparencyModifier = View.working and 1 or 0 -- Client/Work shows its own
 		end
 	end
 end
@@ -84,11 +87,14 @@ RunService:BindToRenderStep("CryptidsCamera", Enum.RenderPriority.Camera.Value +
 	Night.step(dt)
 	Story.step(dt)
 	Warn.step(dt)
+	Hud.edge = Odds.edge
 	Hud.lower = Warn.shown -- the sign has the middle, the news go below it
 	Hud.step(dt)
+	Cues.step(dt)
 	Odds.step()
 	Calls.step()
 	Boxes.step()
+	Work.step(dt)
 	Lens.step(dt)
 	Senses.step()
 	Effects.step(dt)
@@ -100,7 +106,10 @@ RunService:BindToRenderStep("CryptidsCamera", Enum.RenderPriority.Camera.Value +
 	Sounds.step(dt)
 	Dev.step(dt)
 end)
-RunService:BindToRenderStep("CryptidsChain", Enum.RenderPriority.Camera.Value + 8, Chain.step) -- after Cinema/Hands (+6) and KillCam (+7) have put the camera where he really looks from
+RunService:BindToRenderStep("CryptidsChain", Enum.RenderPriority.Camera.Value + 8, function(dt)
+	Chain.step(dt)
+	Charms.step()
+end) -- after Cinema/Hands (+6) and KillCam (+7) have put the camera where he really looks from
 RunService.PreSimulation:Connect(function(dt)
 	Film.move()
 	Bodies.step(dt)

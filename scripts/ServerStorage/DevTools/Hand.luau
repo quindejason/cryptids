@@ -32,15 +32,33 @@ function H.server()
 	function Do.victim(player, d, whole) -- the first bot that is hurt (whole = that isn't)
 		local me = player.Character
 		local root = me.PrimaryPart
+		local all = {}
 		for _, m in workspace:GetChildren() do
-			if m:GetAttribute("Role") == "Survivor" and m:GetAttribute("Alive") and (whole or m:GetAttribute("Hurt")) and not m:GetAttribute("BeingKilled") and m ~= me then
+			if m:GetAttribute("Role") == "Survivor" and m:GetAttribute("Alive") and m ~= me then
+				table.insert(all, m)
+			end
+		end
+		table.sort(all, function(a, b) -- one with a flare would use it
+			local function armed(m)
+				return (m:GetAttribute("Flares") or 0) + (m:GetAttribute("Charm") and 1 or 0)
+			end
+			return armed(a) < armed(b)
+		end)
+		for _, m in all do
+			if (whole or m:GetAttribute("Hurt")) and not m:GetAttribute("BeingKilled") and m ~= me then
 				local g = ground((root.CFrame * CFrame.new(0, 0, -d)).Position, { me, m })
 				if not g then
 					return "no ground"
 				end
+				for i, other in all do -- nobody comes to help
+					if other ~= m and not other:GetAttribute("BeingKilled") then
+						other.PrimaryPart.Anchored = true
+						other:PivotTo(root.CFrame * CFrame.new(i * 6, 160, 90))
+					end
+				end
 				m.PrimaryPart.Anchored = true
 				onto(m, g.Position, -root.CFrame.LookVector * FLAT)
-				task.delay(0.6, function()
+				task.delay(1.2, function()
 					if m.PrimaryPart then
 						m.PrimaryPart.Anchored = false
 					end
@@ -99,8 +117,13 @@ function H.round(id, role, bots, peace)
 	return `{St:GetAttribute("Phase")} {St:GetAttribute("Cryptid")} {lp.Character and lp.Character:GetAttribute("Role")} {math.floor(os.clock() - t)}s`
 end
 function H.look(at)
-	local c = workspace.CurrentCamera
-	c.CFrame = CFrame.lookAt(c.CFrame.Position, at)
+	-- Just before the camera's own step: as a monster, Client/MonsterView puts its picture back at the start of every frame
+	local c, run = workspace.CurrentCamera, game:GetService("RunService")
+	run:BindToRenderStep("HandLook", Enum.RenderPriority.Camera.Value - 1, function()
+		c.CFrame = CFrame.lookAt(c.CFrame.Position, at)
+	end)
+	task.wait(0.15)
+	run:UnbindFromRenderStep("HandLook")
 end
 function H.go(at, look)
 	dev:FireServer("Go", at)
@@ -141,7 +164,7 @@ function H.stand(at, look)
 	local c = lp.Character
 	local g = ground(at, { c })
 	look = (look * FLAT).Unit
-	workspace.CurrentCamera.CFrame = CFrame.lookAlong(workspace.CurrentCamera.CFrame.Position, look)
+	H.look(workspace.CurrentCamera.CFrame.Position + look * 50)
 	onto(c, g.Position, look)
 	c.PrimaryPart.AssemblyLinearVelocity = Vector3.zero
 	task.wait(0.7)
@@ -202,9 +225,9 @@ function H.kills(many)
 			H.ask("victim", 3.5, true)
 			task.wait(0.2)
 			H.strike()
-			task.wait(1.7)
+			task.wait(3.2)
 			table.insert(out, H.kill(3.5))
-			task.wait(0.8)
+			task.wait(4.4) -- until it can grab again
 		end
 	end
 	return table.concat(out, "\n")

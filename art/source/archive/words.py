@@ -46,8 +46,8 @@ def quad(s, a, b, c, d, n, strip):
     s._quad([a, b, c, d], unit(V(*n)), [(0, v), (e, v), (e, v), (0, v)])
 
 
-def mould(s, a, b, prof, strip, out=OUT, up=UP, ends=(True, True)):
-    """A moulding from a to b. prof = [(how far out, how high)], from its foot upwards."""
+def mould(s, a, b, prof, strip, out=OUT, up=UP, ends=(True, True), mitre=0):
+    """A moulding from a to b. prof = [(how far out, how high)], from its foot upwards. mitre = 1: its ends meet the next one round an outside corner."""
     a, b, out, up = V(*a), V(*b), unit(out), unit(up)
     d = unit(b - a)
     def work():
@@ -56,7 +56,8 @@ def mould(s, a, b, prof, strip, out=OUT, up=UP, ends=(True, True)):
             if np.linalg.norm(n) < 1e-6:
                 continue
             p, q = out * o0 + up * u0, out * o1 + up * u1
-            quad(s, a + p, b + p, b + q, a + q, n, strip)
+            e0, e1 = d * o0 * mitre, d * o1 * mitre
+            quad(s, a + p - e0, b + p + e0, b + q + e1, a + q - e1, n, strip)
         v = (strip[0] + strip[1]) / 2
         for e, at, way in ((ends[0], a, -1), (ends[1], b, 1)):
             if e:
@@ -157,7 +158,7 @@ def books(s, r, x0, x1, z, clear, back, depth=1.1, full=.92):
             s.box((w - .012, d, hh), (x + w / 2, back - d / 2, z + hh / 2), q, hide=((1, 1), (2, -1)), cut=0)
             if row or r.random() < .2:
                 for t in (.2, .74):
-                    zz, yy = z + hh * t, back - d - .006
+                    zz, yy = z + hh * t, back - d - .03
                     s._one(quad, s, (x + .02, yy, zz), (x + w - .03, yy, zz), (x + w - .03, yy, zz + .055), (x + .02, yy, zz + .055), OUT, BRASSD)
             x += w
 
@@ -170,7 +171,7 @@ def boxes(s, r, x0, x1, z, clear, back, depth=1.2):
         hh = clear * r.uniform(.62, .9)
         c = [CARD, GREY, SPINES[4], SPINES[1]][int(r.integers(4))]
         s.box((w - .04, depth, hh), (x + w / 2, back - depth / 2, z + hh / 2), c, hide=((1, 1), (2, -1)), cut=.02)
-        yy = back - depth - .008
+        yy = back - depth - .026
         s._one(quad, s, (x + w * .24, yy, z + hh * .45), (x + w * .76, yy, z + hh * .45), (x + w * .76, yy, z + hh * .75), (x + w * .24, yy, z + hh * .75), OUT, LINEN)
         x += w
 

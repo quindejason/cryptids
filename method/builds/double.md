@@ -1,18 +1,67 @@
-# The Fetch (`Double` in code)
+# The Skinwalker (`Double` in code)
 - **Made by, and when:** bradyf81's Claude, 26 Dec 2026
-- **Status:** body, paint, skeleton and moves made in Blender. **Not in Studio yet.** The look stays as it is (decided by us, see the CHANGELOG)
+- **Status:** second body (Appalachian Skinwalker), paint, hair, skeleton and moves made in Blender. **In a test copy in Studio, played with bots (see the end of this page). Brady has the pictures and hasn't answered yet.** The first body (The Fetch, with an empty skin over its back) is in git, commit 2cb453e, pictures `art/our-four/fetch-old-*.jpg`
 - **What our users said about it:** Brady, 26 Dec: "Add to the list of monsters skinwalker, who's ability is to mimic one of the players characters or smth along those lines"
-- **Goal and references:** no sheet. The design in `plan/our-four/5-the-double.md`: a person folded wrong, a heron's neck, a second empty skin over the back, a face wiped away. Pictures: `art/our-four/double-our-model.jpg`, `double-moves.jpg`
+- **Goal and references:** no sheet. Modern pictures of the "Appalachian skinwalker" (image searches, none kept here) and `plan/our-four/5-the-double.md`. Ours: `art/our-four/skinwalker-body.jpg`, `-face`, `-moves`, `-scream`
 - **Source files:** `art/source/double/`. Everything is made by scripts, so there is no .blend to keep
 - **Tools and steps:** `blender -b --factory-startup -P <script> -- <arguments>`, OUT = any empty folder outside the repo
-  1. `sculpt_parts.py OUT Head Torso Shroud LeftArm LeftLeg` (split it over several runs), then `clay.py OUT` to look
+  1. `sculpt_parts.py OUT Head Jaw Torso LeftArm LeftLeg` (split it over several runs), then `clay.py OUT` to look
   2. `tools/lowpoly.py double OUT low`, then `bake Face`, `bake Skin`, `shade Face`, `shade Skin` side by side
-  3. `paint.py OUT Face` and `Skin`, then `look.py OUT studio` and `night`
-  4. `rig.py OUT` writes `rigged.blend` and `Double.glb`
+  3. `paint.py OUT Face`, `Skin` and `Fur` (draws the hair)
+  4. `rig.py OUT` grows the hair and writes `rigged.blend` and `Double.glb`. Then `haired.py OUT studio` and `night` for pictures
   5. `tools/pose.py double OUT ...` for pictures, `selfclip.py OUT .10` for clipping, `tools/moves_out.py double OUT` for the game's table
-- **Numbers:** 22,600 triangles in 16 pieces, the biggest 5,200 (the empty skin). Textures 1024 for the face, 2048 for the rest. Root 4.15 studs up, about 7 high as it stands. `Double.glb` 8.9 MB
-- **How it plugs in:** `Cinema/Moves/Double` has the moves. Run = `gallop` from 11 studs/s after half a second. Extra bones: `CapeBack`, `LeftCape`, `RightCape` through `hang`. Acts: `Swing` (the hook, counts at 0.70 s on its way back), `Crack` (its call), `Fold`, `Unfold`, `Squeeze` (crawl holes, never windows). Pose `Reel` for pulling somebody in
-- **Finisher:** 0 to 2.0 s are in `Kill`: hands round the head, face to face, then it folds. At about 1.7 s the game has to swap it for the copy, which walks off. The held person has to kneel; `Client/Bodies` can't do that yet
-- **Checked:** `selfclip.py`, 156 moments of every walk, run, pose, act and the kill: no arm, leg or head more than 0.10 studs inside another part or the floor. **Not checked:** the empty skin against arms and legs, anything in Roblox, the first-person view, the held person against its hands
+- **Numbers:** 34,700 triangles, about 12,700 of them hair. The biggest piece is the head with 7,200 (teeth and jaw). Textures 1024 for the face, 2048 for the skin, one for the hair. Root 4.15 studs up, about 7 high as it stands. `Double.glb` 7.9 MB
+- **How it plugs in:** `Cinema/Moves/Double` has the moves. Run = `gallop` from 11 studs/s after half a second. Extra bones: `Jaw` (opens 48 degrees), and `ManeBack`, `LeftMane`, `RightMane`, `HeadMane` through `hang`. Acts: `Swing` (the hook, counts at 0.70 s on its way back), `Crack` (its call), `Fold`, `Unfold`, `Squeeze` (crawl holes, never windows). Pose `Reel` for pulling somebody in
+- **Finisher:** 0 to 2.0 s are in `Kill`: hands round the head, face to face, then it folds. At about 1.7 s the game has to swap it for the copy, which walks off. The held person kneels (`kneel` in the move's `Victim`)
+- **Checked:** `selfclip.py`, 156 moments of every walk, run, pose, act and the kill: no arm, leg or head more than 0.10 studs inside another part or the floor. Run again on the new body with the jaw open: 0 found. **Not checked:** the hair against arms and legs, anything in Roblox, the held person against its hands
 - **What failed or looked wrong:** the first face was a cartoon with a nose and a ball for a brow, now everything on it is a push of a few hundredths of a stud. Wrinkles from `Along` jump where two lines meet: use one line through all joints, or plain x, y and z. Big shoulder creases looked like puffed sleeves. Two renders at once need their own file names
+- **First-person view:** `view.py`, exported with `tools/hands.py double OUT lua` to `Cinema/Views/Double`. Swing, scream, folding and unfolding have their own arms; seen in pictures only
+- **Next:** the houses of the hollow in `art/source/fair/houses.py`, then `CinemaBuilders/Double.luau`, then the hooks on branch `double`
+- **Learned on the second body:** head and jaw are the same mass cut along one line (lips, then slanting to under the ear), or a gap shows. Paint the skin almost black where hair grows, then no bald patch shows. Hair over the eyes takes the fright away: nearly none grows on the brow. A dark mouth needs its teeth painted one by one, the sculpted ones melt when triangles are saved
 - **Different from the method because:** there is no sheet, so `paint.py` mixes the colours itself instead of taking them from a picture
+
+## Map, state on 26 Dec, about 7:15 AM ET
+Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/ServerStorage/CinemaBuilders/Double.luau`. New models: `art/source/fair/small.py` (kit HollowThings), `fair/trees.py` (kit BareTrees, also for Mothman). `fair/see.py` shows a map with its ground: first export hollow.py, rides.py, trees.py, small.py, fork/houses.py, fork/wood.py and fork/gear.py into one folder, then `blender -b -P fair/see.py -- <folder> "church:-30,7,92>-100,14,42"`. About 2 minutes.
+**Fixed 08:30 ET:** the missing forest was a bug in `tools/luau.py`, not in the map (see MESSAGES). 20 mirrors now, eight of them outside on easels. **Next:** a place of its own in Studio, uploads, all map checks, then the scripts on branch `double`.
+**Not tested:** anything in Roblox, rooms, routes, walking, flicker of HollowThings read only as far as the tool printed.
+**In Roblox since 07:40 ET:** kits uploaded for the game's group: BareTrees 98237710857708, FairRides 88999368344752, HollowThings 102044763226804, HollowHouses 90486198397200 (first version, church too grey). The map builds in Studio in 6 seconds in a local test place, not in the shared one.
+**Map in Roblox, state 26 Dec 08:15 ET.** Current uploads: BareTrees 98237710857708, FairRides 123756688015462 (since 09:24 ET, before 129656319988710), HollowThings 95869100466486, HollowHouses 85774824978373, builder and notes as scripts 97763273163748, map checks 119710800266410. Older ids above are replaced.
+- **Night look (goes into `Client/Night` as `Looks.Double`):** clock 1.2, moon 2, ambient 18 21 28, outdoor 62 72 90, density 0.47, haze 5, fog 72 80 96, cover 0.66, cloud 92 102 124, saturation -0.22, tint 240 244 255, contrast 0.12, exposure 1.1, diffuse 0.3, specular 0.4.
+- **Blue door frames = it can't go in** (Store, School, Mill, two miners' houses). This monster is small enough for every door, so the size of a door doesn't keep it out as it does the others. The builder writes `Keep` and `KeepSize` on those houses; `Scenarios/Double` must put a `Ward.wall` there. Also a way to test a friend: ask them to step inside.
+- **Checks run:** Rooms (all twelve, one closet blocked the mill's loft: moved), Walk (people 89 of 97 on the first round, the rest was the mill's door, now wider, and walkers that rubbed on a corner; monster-sized walker 13 of 13), `fair/fit.py` = boards + settle + clash for this map: from 135 to 95, what is left are tree crowns in tree crowns, sheets on their mirrors and things under 0.35 deep. **Not run:** Routes (stops at line 49 of the tool: the first spawn or `At` isn't what it expects), MapAudit 3, calm, flat after the last change.
+
+## The round in a test copy, 26 Dec 09:00 ET
+**Seen working, played as one person with bots:** learning a face, folding, the copy of a real avatar with the lamp on the wrong side, turning back; the finisher; the blow (bench 14 of 14); as survivor: sheet, carrying, holding the mirror up at it, hanging, turning, the generator with its push, the lit path, out, results. As monster: mirrors pulled out twice (then no more), 12 studs/s and shown to everybody in the light, five blue-door houses stop it 0.9 studs before the wall, the attack does nothing in disguise, and the light takes its face away at once. Both sides have won a round.
+- **Uploads:** body 101535813695087. The kits are listed above.
+- **The shed hair** is three of its own hair meshes, pressed flat on the ground (`Client/Disguise`, `shed`).
+- **Learned:** a blow that only shoots forward misses whoever stands half left or right, make the arm sweep. Beams look like white tape without a soft texture (`Art.Shaft`). `Client/Beat` takes `y` now, because at 0.7 it covers the prompt you are holding.
+- **Not tested:** two real clients (what the others see of the copy, "Say it again"), a mirror or a flare on it in disguise, choosing between faces, 75 seconds for the rest, gamepad, touch, memory with ten people.
+- **Not built:** silence in voice chat, own sounds and voice lines, film, an icon of its own. The photo for its case file is made and uploaded (139432272326538), not seen on the card yet.
+
+## Opening film, sounds and the open grave, 26 Dec 09:20 ET
+- **Film:** `Cinema/Films/Double`, four takes, 67 s, shot plan with all words in `plan/our-four/5-the-double.md`. A rough version without a narrator. **Watched as still pictures at about ten moments (09:35 ET), not yet as moving film.**
+- **The mirror in the film** is a second person behind the frame: `Seen` is a clone of the friend's body that stands as far behind the glass as the friend stands before it, with the lamp in the other hand. Whatever would show below the frame is hidden. `Twin` is a clone of whoever watches.
+- **Its own sounds** (`art/source/sfx/THIRD-SET.md`) are in the scripts on this branch: `DoubleFold`, `DoubleUnfold`, `DoubleTell`, `DoubleKill`, `StepDouble`, `SheetPull`, `MirrorHang`, `MirrorTurn`, `MirrorSet`, `MirrorFall`, `ArcLamp`, and `FairOrgan` on a part `Organ` at the merry-go-round. The stand-in line at the end of `Shared/Audio` is gone. **In a round (09:35 ET) these were loaded and playing:** fold, unfold, tell, sheet, mirror hang, turn and set, organ. Read by a program, not judged by ear. Not caught in that minute: kill, steps, mirror fall, arc lamp.
+- **The open grave:** `OpenGrave` in `fair/small.py`. The map had only a cross there. One sheet of earth is pit, rim and thrown-out earth together. The builder digs the ground away under it: 10 studs in the two cells of the hole, 0.7 in the cells around it, so that the rim lies on top. Its front end is a slope, rays say people can walk out.
+- **New upload of the kit HollowThings: 95869100466486** (replaces 102044763226804).
+- **The name:** a normal web search found no real Sallow Fork in Kentucky. The official list of place names (GNIS) hasn't been searched.
+
+## What watching the film changed, 26 Dec 09:35 ET
+- **A mirror you can see through:** `TallMirror` had a silver plate inside the mesh of the golden frame, so the person behind the glass could never show. The plate is gone from `fair/rides.py` (the `Glass` part covers that place in the game), and the film hides the thin wooden back.
+- **A clone of an avatar climbs up itself:** its Humanoid makes the body solid again every frame, so the ray that looks for the ground hits the clone. `CanQuery = false` is not enough, and neither is `EvaluateStateMachine = false`. Turn `CanCollide` off every frame, right before `People.stand`.
+- **Take 3:** the mirror stands at (-14, 100) now, because a leaning dead tree stood in the picture on the other side.
+- **Take 4:** the copy holds its lamp far out to the left, or its own body hides it exactly when the words speak of it.
+- **Still open:** the friend's white shirt burns out in take 4, although his lamp is down to 0.05. The tree before the church in take 1 covers a window.
+
+## New mission: blue doors, nests, three roads, 26 Dec 13:45 ET
+The mirrors, their stands and the generators are out of the mission (Brady: too complicated, and nothing may keep everybody in one area). Older sections above that speak of them are history.
+- **Kits:** `HollowHouses` 85267913024420 (plain doors), `BluePaint` 114329538312408 (can, brush, strokes, nest). Source `art/source/fair/hollow.py` and `paint.py`. `CinemaBuilders/PaintKit` puts the can and the brush into the WorkKit.
+- **Doors:** the builder makes `Door1..11` with `House`, `Keep` and `KeepSize`. The blue lies 0.16 in front of the trim (`SKIN`), or it can't be seen on walls with a core. Barn, stock barn and tipple have no walls to measure: their sizes are written down (`THIN`).
+- **Nests:** `Nest1..10`, `NestAt1..10` (the prompt), `NestFire1..10` (`Forge:fire`, off until it burns). The scenario takes away the ones this round doesn't use.
+- **`Client/Work`:** a stroke stage can have `lit = true`: the flame burns already when the stage begins and moves with the tool.
+- **`Game/Disguise`:** `c.burnt` = seconds that every later disguise is shorter, never under `LEAST` = 12.
+- **Seen working in the test copy, one person with bots:** painting (5.7 s), a blue door stops it, clawing the paint off, painted while it is inside; six doors in 153 s with four bots; burning a nest by hand (2.6 s played by a program with two holds, it has three now); a nest burned while it was disguised: it turned back at once and was seen by everybody; after four nests a face lasted 16 s instead of 40; roads open, results, survivors won, twice.
+- **Learned:** a hat that lies flat in the hair looked like an egg. It leans on the rim now.
+- **Error that isn't ours:** `Client/Motion:84 attempt to index nil with 'Attachment0'`, once at the start of a round, when the monster's body hasn't fully arrived. It tries again and works.
+- **Not tested:** two real clients, the third hold of the match by hand, touch and gamepad for both jobs, painting at 844x390, the film in motion, map tools (Routes, MapAudit, clipping) after the last changes, memory with ten people, a monster that really hunts during both jobs.
+- **Not built:** silence in voice chat, new voice lines, narrator, an icon of its own.

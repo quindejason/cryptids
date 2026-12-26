@@ -111,7 +111,33 @@ function Hides:enter(h, a)
 	end)
 end
 
-function Hides:leave(a)
+-- Dragged out: they land in front of whoever pulled, not behind its back, wherever the way out of the hiding place is. nil: no room.
+local room = OverlapParams.new()
+room.FilterType, room.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
+local function before(c, a)
+	local bodies = {}
+	for _, b in Actors.list do
+		table.insert(bodies, b.char)
+	end
+	room.FilterDescendantsInstances = bodies
+	local look = c.root.CFrame.LookVector * Vector3.new(1, 0, 1)
+	look = look.Magnitude > 0.05 and look.Unit or Vector3.zAxis
+	for _, far in { 5, 3.8 } do
+		for _, turn in { 0, 25, -25, 50, -50, 75, -75 } do
+			local way = CFrame.Angles(0, math.rad(turn), 0) * look * far
+			local from = c.root.Position + Vector3.new(0, 1, 0)
+			local floor = not Combat.cast(from, way) and Combat.cast(from + way, Vector3.new(0, -14, 0))
+			if floor and math.abs(floor.Position.Y - (c.root.Position.Y - c.root.Size.Y / 2 - c.hum.HipHeight)) < 3 then
+				if #workspace:GetPartBoundsInBox(CFrame.new(floor.Position + Vector3.new(0, 3.4, 0)), Vector3.new(2.4, 4.6, 2.4), room) == 0 then
+					return floor.Position, way.Unit
+				end
+			end
+		end
+	end
+	return nil
+end
+
+function Hides:leave(a, puller)
 	local h = a.hidden
 	if not h then
 		return
@@ -124,10 +150,14 @@ function Hides:leave(a)
 	end
 	door(h)
 	a.wantLow = false
+	local spot, away
+	if puller then
+		spot, away = before(puller, a)
+	end
 	local floor = Combat.cast(out.Position + Vector3.new(0, 3, 0), Vector3.new(0, -8, 0))
 	a.legs = a.legs or a.hum.HipHeight
-	local at = Vector3.new(out.X, (floor and floor.Position.Y or out.Y) + a.legs + a.root.Size.Y / 2 + 0.1, out.Z)
-	a.root.CFrame = CFrame.lookAlong(at, flatLook(h.part:GetAttribute("Eye")))
+	spot = spot or Vector3.new(out.X, floor and floor.Position.Y or out.Y, out.Z)
+	a.root.CFrame = CFrame.lookAlong(spot + Vector3.new(0, a.legs + a.root.Size.Y / 2 + 0.1, 0), away or flatLook(h.part:GetAttribute("Eye")))
 	Actors.crouch(a, false)
 	a.root.Anchored = false
 	a.root.AssemblyLinearVelocity = Vector3.zero
@@ -223,7 +253,7 @@ function Hides:pull(c)
 		local a = h.who
 		if a and a.alive and (sees(c, h, reach) or beside(c, h, reach)) then
 			if a.found then
-				self:leave(a)
+				self:leave(a, c)
 				return a
 			end
 			noticed(a, 0.5)

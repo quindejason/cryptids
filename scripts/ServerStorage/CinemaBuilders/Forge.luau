@@ -5,7 +5,8 @@
      local f = Forge.on(b, { "Pine" }, { Notes1, Notes2 })     b = a MapKit builder
        f:lay(name, cf, s, o)     only the model.  s = size (number or Vector3).  o = { shadow, tint, solid }
        f:raise(name, cf, o)      the model with all that goes with it: solid walls and floors, glass, lamps, signs, furniture, places to hide.
-                                 o = { s, lit = false for a dark house, bulb and glow = the colours of its lamps, soft = nothing to bump into, text = { words for its arrows } }. Returns the marks it doesn't know what to do with.
+                                 o = { s, lit = false for a dark house, bulb and glow = the colours of its lamps, soft = nothing to bump into, text = { words for its arrows }, words = { text, size of its letters' font, ink } for a board,
+                                 beads = { colours } for a string of bulbs, shadows = false for lamps that throw none }. Returns the marks it doesn't know what to do with.
      A model's parts are called <Prop>_<Kind><axis><letter>. Kind = its surface; "Foot" before it = people bump into this mesh itself.
      axis = which way its grain runs: the mesh was turned for it, TURN turns it back. ]]
 local V3, CF, rgb = Vector3.new, CFrame.new, Color3.fromRGB
@@ -35,9 +36,23 @@ F.Surfaces = {
 	Creek = { M.Slate, 9, 83472297750267, 118539016681531, 87292312500863, 129519327810574 },
 	Gravel = { M.Cobblestone, 8, 124726440860407, 134443604541635, 100432284548871, 111989423936408 },
 	Cloth = { M.Fabric, 2.6, 110352259383415, 137887244134415, 129341790197775, 122293020618361 },
+	Walnut = { M.Wood, 6, 78683410742872, 137787940969207, 120525740514921, 80515972018865 }, -- from here: the lobby
+	Plaster = { M.Plaster, 10, 140106545775162, 121086532651526, 80257703060553, 140383316383935 },
+	Parquet = { M.WoodPlanks, 9, 98948001371737, 88089258931453, 75702356713344, 96915755957735 },
+	Slab = { M.Slate, 9, 94543390053724, 99201532134281, 96076524262078, 115939422761194 },
+	Leather = { M.Leather, 3, 131277993220110, 79891275252081, 94082129909988, 87950434599056 },
+	Brass = { M.Metal, 6, 112689794049219, 107242435630385, 106943159622453, 105294752059002 },
+	Thatch = { M.Wood, 6, 120946087325814, 113564333385889, 108806305128754, 105763842400792 }, -- from here: El Silbon's village
+	PalmBark = { M.Wood, 7, 98840336462901, 90308917392790, 98530144597864, 126318324908816 },
+	RedMud = { M.Mud, 10, 107297197734538, 100008003617967, 124999807013809, 98258340664020 },
+	Pasture = { M.Grass, 10, 112259253558012, 121671533189282, 105986360916252, 72526898065740 },
+	OldBrick = { M.Brick, 9, 102583685234917, 104969613509324, 102848564549267, 79721480141126 },
+	Snow = { M.Snow, 14, 72282329412655, 130656137223434, 127279091080471, 130094836932052 }, -- from here: Krampus's village
+	SnowTrod = { M.Snow, 11, 140492897680488, 88977233098345, 135110993960248, 134893164603743 },
+	Ice = { M.Ice, 14, 102775385036314, 118432379497854, 136469973708315, 78837460058648 },
 	Green = { M.LeafyGrass, 6, 0, 0, 134370294264119, 0 }, -- fronds and leaves: their colour comes from the model alone
 }
-local TINT = { Rough = rgb(190, 214, 236) } -- the photograph is redder than this wood should be
+local TINT = { Rough = rgb(190, 214, 236), Walnut = rgb(236, 214, 184) } -- the photographs are redder than these woods should be
 local LEAF = { 135413941400217, 125330660298065, 91858540712518 } -- the sprays of the redwoods
 local PREFIX = "Fork" -- the variants were made for Widow Fork first; every map uses them
 
@@ -78,6 +93,11 @@ local TURN = {
 	["2"] = CFrame.fromMatrix(Vector3.zero, V3(0, 1, 0), V3(-1, 0, 0), V3(0, 0, 1)),
 }
 
+F.Pictures = { -- pieces, or whole kits, with a picture of their own instead of the redwood's leaves: colour with holes, bumps, roughness
+	TirolThings = { 137588031649531, 108159904837738, 128612844837713 }, -- art/source/alpine: wreaths, garlands, straw stars, lace, gingerbread
+	Puddle = { 127977585923450, 95090795578175, 104820455507011 }, -- art/source/pueblo/puddle.py
+}
+
 function F.sort(model, pack)
 	local storage = game:GetService("ServerStorage")
 	local kit = storage:FindFirstChild("ForgeKit") or Instance.new("Folder")
@@ -112,7 +132,8 @@ function F.sort(model, pack)
 		p.Color = Color3.new(1, 1, 1)
 		if surface == "Leaf" then
 			local skin = Instance.new("SurfaceAppearance")
-			skin.ColorMap, skin.NormalMap, skin.RoughnessMap = "rbxassetid://" .. LEAF[1], "rbxassetid://" .. LEAF[2], "rbxassetid://" .. LEAF[3]
+			local pic = F.Pictures[prop] or F.Pictures[pack] or LEAF
+			skin.ColorMap, skin.NormalMap, skin.RoughnessMap = "rbxassetid://" .. pic[1], "rbxassetid://" .. pic[2], "rbxassetid://" .. pic[3]
 			skin.AlphaMode = Enum.AlphaMode.Transparency
 			if prop == "Chart" then
 				skin.Color = Color3.new(0.42, 0.4, 0.36) -- old paper: under a lamp the white sheet was the brightest thing in the room
@@ -121,6 +142,9 @@ function F.sort(model, pack)
 			p.Material, p.DoubleSided = M.Plastic, true
 		else
 			F.wear(p, surface)
+			if surface == "Glow" then -- it shines by itself, in the colours of the model
+				p.Material, p.CastShadow = M.Neon, false
+			end
 			p.Color = TINT[surface] or p.Color
 			p.DoubleSided = surface == "Green" or surface == "Cloth"
 		end
@@ -157,7 +181,7 @@ function F.on(b, packs, notes)
 	end
 	for _, list in notes do
 		for name, rows in list do
-			self.notes[name] = rows
+			self.notes[name] = self.notes[name] or rows -- two kits with a piece of the same name: the first one counts, as for the models
 		end
 	end
 	return self
@@ -181,8 +205,15 @@ function F:diary() -- leaves the list of everything that was laid in ServerStora
 	folder.Parent = SS
 end
 
-function F:find(name)
+function F:find(name) -- "PineGear/Lantern": two kits have a piece of that name, and it is this one
+	local kit, piece = name:match("^(%a+)/(.+)$")
 	for _, pack in self.packs do
+		if kit then
+			if pack.Name == kit and pack:FindFirstChild(piece) then
+				return pack[piece]
+			end
+			continue
+		end
 		local p = pack:FindFirstChild(name)
 		if p then
 			return p
@@ -228,7 +259,7 @@ function F:lay(name, cf, s, o)
 		if o.soft then
 			c.CanCollide, c.CanQuery = false, false
 		end
-		c.Name = o.name or name -- so that whoever looks at the map later knows what it is
+		c.Name = o.name or name:match("[^/]+$") -- so that whoever looks at the map later knows what it is
 		if unit then
 			c:SetAttribute("Unit", unit)
 		end
@@ -282,12 +313,13 @@ function F:fire(cf, size, range, bright) -- a real fire. size = how wide
 	light.Color, light.Range, light.Brightness, light.Shadows = rgb(255, 152, 88), range, bright * F.Dark, true
 	light.Parent = p
 	p:SetAttribute("Flicker", true)
-	for _, e in { { 10, 1.5, 3.4, 0.8 }, { 7, 0.9, 4.8, 1 } } do
+	local K = NumberSequenceKeypoint.new
+	for _, e in { { 5, 1.9, 0.9 }, { 4, 1.2, 1.5 } } do -- the moving flame that is in Shared/Art too (art/ui/flame.py). Roblox's own fire looks like brown smoke in front of snow
 		emitter(p, {
-			Texture = "rbxasset://textures/particles/fire_main.dds", Color = ColorSequence.new(rgb(255, 150, 60), rgb(200, 44, 10)), LightEmission = 0.7, LightInfluence = 0, Rate = e[1], Lifetime = NumberRange.new(0.4, e[4]),
-			Speed = NumberRange.new(e[3] * 0.5, e[3]), SpreadAngle = Vector2.new(9, 9), Rotation = NumberRange.new(-25, 25), RotSpeed = NumberRange.new(-40, 40), EmissionDirection = Enum.NormalId.Top,
-			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, e[2] * size), NumberSequenceKeypoint.new(0.4, e[2] * size * 0.8), NumberSequenceKeypoint.new(1, 0.1) }),
-			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(0.25, 0.15), NumberSequenceKeypoint.new(1, 1) }),
+			Texture = "rbxassetid://81631362874625", FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.Loop, FlipbookFramerate = NumberRange.new(14, 22), FlipbookStartRandom = true,
+			Rate = e[1], Lifetime = NumberRange.new(0.6, 1.1), Speed = NumberRange.new(0.25 * size, 0.5 * size * e[3]), SpreadAngle = Vector2.new(6, 6), Orientation = Enum.ParticleOrientation.FacingCameraWorldUp, EmissionDirection = Enum.NormalId.Top,
+			Size = NumberSequence.new({ K(0, 0.5 * e[2] * size), K(0.3, e[2] * size), K(0.75, 0.8 * e[2] * size), K(1, 0.3 * e[2] * size) }),
+			Transparency = NumberSequence.new({ K(0, 1), K(0.15, 0.1), K(0.7, 0.25), K(1, 1) }), Color = ColorSequence.new(rgb(255, 158, 84), rgb(255, 96, 40)), LightEmission = 0.12, LightInfluence = 0,
 		})
 	end
 	return p
@@ -372,6 +404,10 @@ function F:box(kind, cf, size, out)
 	return p
 end
 
+-- doors of hiding places: how each one opens. Those of boxes turn like a cupboard's, a name that ends in 2 the other way
+local OPENS = { ClosetDoor = deg(0, 112, 0), WardrobeDoor = deg(0, 108, 0), PaintWardrobeDoor = deg(0, 108, 0), LatrineDoor = deg(0, 106, 0), CurtainDoor = CF(1.5, 0, 0.08), TombDoor = CF(2.3, -0.1, 0.5) * deg(0, 9, -6) }
+local AJAR = { TombDoor = 0.55 }
+local LIDS = { ChestLid = true, TrunkLid = true, PaintChestLid = true }
 local SCALE = { small = 0.7, low = V3(1, 0.86, 1) } -- low: a closet under a low roof
 function F:raise(name, cf, o)
 	o = o or {}
@@ -388,7 +424,7 @@ function F:raise(name, cf, o)
 	local hide, box
 	local k = typeof(s) == "Vector3" and s or V3(s, s, s)
 	local lit = o.lit ~= false
-	for _, n in self.notes[name] or {} do
+	for _, n in self.notes[name:match("[^/]+$")] or {} do
 		local kind, tag = n[1], type(n[#n]) == "string" and #n > 1 and n[#n] or ""
 		local turn = n[8] and type(n[8]) == "number" and CFrame.fromMatrix(Vector3.zero, V3(n[8], n[9], n[10]), V3(n[11], n[12], n[13])) or CF()
 		local at, size = cf * CF(V3(n[2], n[3], n[4]) * k) * turn, V3(n[5], n[6], n[7]) * k
@@ -417,7 +453,10 @@ function F:raise(name, cf, o)
 				self:lay("HangLamp", at)
 				self:lamp(at * CF(0, -0.5, 0), o.range or 27, (o.bright or 1) * 1.25, { flicker = flicker, off = not lit, color = o.bulb, light = o.glow })
 			elseif tag == "bulb" then
-				self:lamp(at, o.range or 34, (o.bright or 1) * 1.6, { flicker = flicker, off = not lit, color = o.bulb, light = o.glow })
+				self:lamp(at, o.range or 34, (o.bright or 1) * 1.6, { flicker = flicker, off = not lit, color = o.bulb, light = o.glow, shadows = o.shadows })
+			elseif tag == "lantern" then
+				self:lay("Lantern", at)
+				self:lamp(at * CF(0, -1.05, 0), o.range or 30, (o.bright or 1) * 1.4, { flicker = flicker, off = not lit, color = o.bulb, light = o.glow, shadows = o.shadows })
 			else
 				self:lay("Lamp", at)
 				self:lamp(at * CF(0, -0.35, -1.5), o.range or 26, (o.bright or 1) * 1.3, { flicker = flicker, off = not lit, color = o.bulb, light = o.glow })
@@ -441,6 +480,21 @@ function F:raise(name, cf, o)
 				end
 				self:flame(at * CF(0.02, 0.84, 0), 0.9, 15, 0.9)
 			end
+		elseif kind == "flame" then -- a candle or a lantern that the model already has
+			local p = self:flame(at, o.flame or 1, o.range or 15, o.bright or 0.9, o)
+			if not lit then
+				p.Transparency, p.PointLight.Enabled = 1, false
+			end
+			marks.flame = marks.flame or {}
+			table.insert(marks.flame, { at, size, tag, p })
+		elseif kind == "ember" then -- what still glows behind the door of a stove
+			if lit then
+				local p = b:bit(size, at, EMBER, M.Neon, { Name = "Ember", CastShadow = false })
+				local g = Instance.new("PointLight")
+				g.Color, g.Range, g.Brightness, g.Shadows = rgb(255, 120, 60), 14, 0.8 * F.Dark, false
+				g.Parent = p
+				p:SetAttribute("Flicker", true)
+			end
 		elseif kind == "fire" then
 			if tag ~= "stove" or o.tag == "lit" then
 				if tag == "stove" then
@@ -454,6 +508,28 @@ function F:raise(name, cf, o)
 				else
 					self:fire(at, tag == "camp" and 1.4 or 0.8, tag == "camp" and 34 or 26, tag == "camp" and 1.6 or 1.4)
 				end
+			end
+		elseif kind == "dial" then -- the lit scale of a radio
+			local p = b:bit(size, at, lit and rgb(255, 128, 72) or rgb(60, 48, 34), lit and M.Neon or M.Glass, { Name = "Dial", CastShadow = false })
+			if lit then
+				local g = Instance.new("PointLight")
+				g.Color, g.Range, g.Brightness, g.Shadows = WARM, 9, 0.8 * F.Dark, false
+				g.Parent = p
+			end
+		elseif kind == "bead" and o.beads then -- one bulb of a string. Every other one really lights the ground
+			local i = tonumber(tag) or 0
+			local n = (i - 2) / 5 + (o.first or 0)
+			local c = o.beads[n % #o.beads + 1]
+			local dead = b.rng:NextNumber() < 0.12
+			local p = b:bit(V3(0.56, 0.56, 0.56), CF(at.Position), dead and c:Lerp(Color3.new(), 0.7) or c, dead and M.Glass or M.Neon, { Name = "Bulb", Shape = Enum.PartType.Ball, CastShadow = false })
+			if not dead and n % 2 == 1 then
+				local g = Instance.new("PointLight") -- the glass is painted, what falls on the ground is nearly plain
+				g.Color, g.Range, g.Brightness, g.Shadows = c:Lerp(WARM, 0.72), o.range or 22, 1 * F.Dark, false
+				g.Parent = p
+			end
+		elseif kind == "words" then
+			if o.words then
+				self:sign(at, V3(size.X, size.Y, 0.05), o.words[1], { bare = true, font = o.words[2], ink = o.words[3] })
 			end
 		elseif kind == "smoke" then
 			if lit and o.smoke ~= false then
@@ -474,9 +550,13 @@ function F:raise(name, cf, o)
 			marks.triangle = at
 		elseif kind == "item" then
 			table.insert(self.items, at.Position)
+		elseif o.empty and (kind:sub(1, 5) == "hide:" or kind:sub(1, 4) == "box:" or kind == "item") then -- only to look at
+			continue
+		elseif kind == "hide:Chest" and o.tag ~= "hide" or kind == "box:Chest" and o.tag == "hide" then -- a chest is either to search or to get into
+			continue
 		elseif kind:sub(1, 5) == "hide:" then
 			local what = kind:sub(6)
-			hide = self:hide(what, at, size, what == "Closet" and 4 or what == "Latrine" and 5.4 or what == "Tree" and 11.6 or size.Z / 2 + 3.2, what ~= "Closet" and what ~= "Latrine" and size.Y < 5 and CF(0, size.Y * 0.62, -size.Z / 2 + 0.2) or nil)
+			hide = self:hide(what, at, size, what == "Closet" and 4 or what == "Latrine" and 5.4 or what == "Tree" and 11.6 or size.Z / 2 + (what == "Bed" and 2.1 or 3.2), what ~= "Closet" and what ~= "Latrine" and size.Y < 5 and CF(0, size.Y * 0.62, -size.Z / 2 + 0.2) or nil)
 		elseif kind:sub(1, 4) == "box:" then
 			box = self:box(kind:sub(5), at, size, size.Z / 2 + 2.6)
 		elseif kind == "prop" then
@@ -489,7 +569,7 @@ function F:raise(name, cf, o)
 				self:lay(what, at, 1, { into = p })
 			else
 				local grow = SCALE[extra]
-				self:raise(what, at, { s = grow, tag = extra ~= "" and extra or nil, lit = o.lit, tint = nil })
+				self:raise(what, at, { s = grow, tag = extra ~= "" and extra or nil, lit = o.lit, tint = nil, empty = extra == "empty" or nil })
 			end
 		else
 			marks[kind] = marks[kind] or {}
@@ -501,9 +581,11 @@ function F:raise(name, cf, o)
 		if type(kind) == "string" and kind:sub(1, 5) == "part:" then
 			for _, m in list do
 				local piece, at = kind:sub(6), m[1]
-				if piece == "ClosetDoor" and hide then
-					self:swing(hide, piece, at, deg(0, 112, 0), o.ajar or b.rng:NextNumber() < 0.3 and b.rng:NextNumber(0.06, 0.2) or 0, "Door", s)
-				elseif piece == "ChestLid" and box then
+				if OPENS[piece] and hide then
+					self:swing(hide, piece, at, OPENS[piece], o.ajar or AJAR[piece] or b.rng:NextNumber() < 0.3 and b.rng:NextNumber(0.06, 0.2) or 0, "Door", s)
+				elseif LIDS[piece] and o.tag == "hide" then
+					self:swing(hide, piece, at, deg(82, 0, 0), 0, "Door", s)
+				elseif LIDS[piece] and box then
 					self:swing(box, piece, at, deg(82, 0, 0), 0, "Lid", s)
 				elseif box then
 					self:swing(box, piece, at, deg(0, piece:sub(-1) == "2" and -104 or 104, 0), 0, "Door", s)

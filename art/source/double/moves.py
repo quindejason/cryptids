@@ -1,7 +1,7 @@
-"""How the double carries itself, and everything it does. The same tables go into the game (tools/moves_out.py writes them).
+"""How the Skinwalker carries itself, and everything it does. The same tables go into the game (tools/moves_out.py writes them).
 Angles as in Shared/Moves: x tips back (+) or forward (-), y turns left (+), z rolls; arms +x forward and up, +z outwards, mirrored.
 It is a body that nobody showed it how to use. Joints go one after the other, never together, and it stops a moment too long."""
-WHO, ROAR = "the double", "Crack"
+WHO, ROAR = "the Skinwalker", "Crack"
 
 
 def pair(**k):
@@ -20,16 +20,16 @@ SPEC = {
     "arms": {"shoulder": (0, 0, 3), "elbow": (20, 0, 0), "wrist": (-8, 0, 0), "hang": .9, "walk": 7, "run": 16, "pump": 4},
     "habit": {"every": (2.6, 6.5), "turn": 34, "nod": 6, "tilt": 30, "speed": 3.2},                               # the head goes over onto its side, slowly, like somebody who tries to remember you
     "gallop": {"from": 11, "after": .5, "wide": 1.32, "reach": .42, "order": (0, .50, .62, .12), "pitch": -13, "flex": 8, "waist": -7, "drop": -.07, "bounce": .022, "shift": .02, "phase": .4, "palm": 8, "head": 4, "hand": 2.28},
-    "jaw": {"shut": 0, "wide": 0, "rest": 0, "pant": 0},
-    "hang": {"CapeBack": ("UpperTorso", .85, 1.4, 3), "LeftCape": ("UpperTorso", .80, 1.6, 4), "RightCape": ("UpperTorso", .80, 1.6, 4)},
-    # glass and light: it covers the face it hasn't got
+    "jaw": {"shut": 0, "wide": 48, "rest": .02, "pant": .06},
+    "hang": {"ManeBack": ("UpperTorso", .70, 1.5, 3), "LeftMane": ("UpperTorso", .70, 1.7, 4), "RightMane": ("UpperTorso", .70, 1.7, 4), "HeadMane": ("Head", .85, 1.6, 4)},
+    # glass and light: it covers the face that isn't its own
     "Stunned": {
         "Hips": (6, 8, 0), "Waist": (12, 22, 0), "Head": (-10, 46, 20), "Shift": (0, -.05, .06), "Knees": (.3, 0, 0),
         "LeftShoulder": (40, 0, -4), "LeftElbow": (98, 0, 0), "LeftWrist": (34, 0, 0), "LeftHand": (.1, 1, 0), "RightShoulder": (62, 0, 14), "RightElbow": (62, 0, 0), "RightWrist": (-20, 0, 0), "RightHand": (0, 1, 0),
     },
     "Poses": {
         "Still": {"Waist": (-2, 0, 0), "Head": (0, 0, 26)},
-        # bends down and puts its blank face close to yours
+        # bends down and puts its borrowed face close to yours
         "Loom": dict({"Hips": (-10, 0, 0), "Waist": (-20, 0, 0), "Head": (-6, 0, 34), "Shift": (0, -.05, .03)}, **pair(Shoulder=(34, 0, 8), Elbow=(22, 0, 0), Hand=(.1, .7, 0))),
         "Lunge": dict({"Hips": (-16, 0, 0), "Waist": (-20, 0, 0), "Head": (2, 0, 0), "Shift": (0, -.07, .06), "Knees": (.35, 0, 0)}, **pair(Shoulder=(84, 0, 16), Elbow=(14, 0, 0), Wrist=(16, 0, 0), Hand=(0, 1, 0))),
         "Folded": dict(FOLDED, rooted=True),
@@ -41,7 +41,7 @@ SPEC = {
         "Swing": {"low": 14, "long": 1.35, "blendOut": .35, "stand": 1, "hit": .70, "keys": [
             (0, {}),
             (.18, {"Hips": (2, -8, 0), "Waist": (4, -20, 0), "Head": (0, 4, 0), "RightShoulder": (22, 0, 40), "RightElbow": (58, 0, 0), "RightWrist": (10, 0, 0), "RightHand": (.2, .4, 0), "LeftShoulder": (14, 0, 8)}),
-            (.45, {"Hips": (-14, 12, 0), "Waist": (-22, 30, 0), "Head": (2, -4, 0), "Shift": (0, -.06, -.05), "RightShoulder": (112, 0, 26), "RightElbow": (0, 0, 0), "RightWrist": (-8, 0, 0), "RightHand": (-.1, 1, 0), "LeftShoulder": (-8, 0, 12), "RightStep": (.05, .9, 0)}, "snap"),
+            (.45, {"Jaw": (.7, 0, 0), "Hips": (-14, 12, 0), "Waist": (-22, 30, 0), "Head": (2, -4, 0), "Shift": (0, -.06, -.05), "RightShoulder": (112, 0, 26), "RightElbow": (0, 0, 0), "RightWrist": (-8, 0, 0), "RightHand": (-.1, 1, 0), "LeftShoulder": (-8, 0, 12), "RightStep": (.05, .9, 0)}, "snap"),
             (.55, {"Hips": (-14, 12, 0), "Waist": (-22, 30, 0), "Head": (2, -4, 12), "Shift": (0, -.06, -.05), "RightShoulder": (106, 0, 20), "RightElbow": (2, 0, 0), "RightWrist": (52, 0, 0), "RightHand": (.75, .5, 0), "LeftShoulder": (-8, 0, 12), "RightStep": (.05, .9, 0)}),
             (.80, {"Hips": (2, -12, 0), "Waist": (4, -28, 0), "Head": (-4, 8, 16), "Shift": (0, -.04, .03), "RightShoulder": (44, 0, 18), "RightElbow": (84, 0, 0), "RightWrist": (46, 0, 0), "RightHand": (1, .2, 0), "LeftShoulder": (30, 0, 8), "LeftElbow": (34, 0, 0), "RightStep": (.05, .5, 0)}, "snap"),
             (1.35, {}),
@@ -50,9 +50,9 @@ SPEC = {
         "Crack": {"long": 2.2, "stand": 1, "blendIn": .08, "blendOut": .4, "keys": [
             (0, {}),
             (.30, dict({"Hips": (4, 0, 7), "Waist": (2, 0, -12), "Head": (0, 0, 14)}, **pair(Hand=(.9, 0, 0))), "snap"),
-            (.62, dict({"Hips": (4, 0, -5), "Waist": (8, 16, 12), "Head": (4, -10, -26)}, **pair(Shoulder=(10, 0, 26), Elbow=(50, 0, 0), Hand=(1, 0, 0))), "snap"),
-            (.94, dict({"Hips": (6, 0, 0), "Waist": (18, -10, 0), "Head": (14, 12, 48)}, **pair(Shoulder=(16, 0, 44), Elbow=(24, 0, 0), Hand=(0, 1, 0))), "snap"),
-            (1.60, dict({"Hips": (6, 0, 0), "Waist": (20, 0, 0), "Head": (20, 0, 62)}, **pair(Shoulder=(18, 0, 50), Elbow=(16, 0, 0), Hand=(-.1, 1, 0)))),
+            (.62, dict({"Jaw": (.35, 0, 0), "Hips": (4, 0, -5), "Waist": (8, 16, 12), "Head": (4, -10, -26)}, **pair(Shoulder=(10, 0, 26), Elbow=(50, 0, 0), Hand=(1, 0, 0))), "snap"),
+            (.94, dict({"Jaw": (.8, 0, 0), "Hips": (6, 0, 0), "Waist": (18, -10, 0), "Head": (14, 12, 48)}, **pair(Shoulder=(16, 0, 44), Elbow=(24, 0, 0), Hand=(0, 1, 0))), "snap"),
+            (1.60, dict({"Jaw": (1, 0, 0), "Hips": (6, 0, 0), "Waist": (20, 0, 0), "Head": (20, 0, 62)}, **pair(Shoulder=(18, 0, 50), Elbow=(16, 0, 0), Hand=(-.1, 1, 0)))),
             (1.76, {"Head": (0, 0, 0)}, "snap"),
             (2.2, {}),
         ]},
@@ -70,7 +70,7 @@ SPEC = {
             (0, FOLDED),
             (.25, dict({"Hips": (-18, 0, 0), "Waist": (-40, 0, 0), "Head": (-60, 0, 0), "Shift": (0, -.20, .04)}, **pair(Shoulder=(62, 0, 40), Elbow=(70, 0, 0), Hand=(.2, 1, 0))), "snap"),
             (.55, dict({"Hips": (2, 0, 0), "Waist": (-10, 0, 0), "Head": (-50, 0, 10), "Shift": (0, -.04, 0)}, **pair(Shoulder=(20, 0, 58), Elbow=(26, 0, 0), Hand=(0, 1, 0)))),
-            (.80, dict({"Hips": (4, 0, 0), "Waist": (12, 0, 0), "Head": (14, 0, -18)}, **pair(Shoulder=(8, 0, 36), Elbow=(10, 0, 0), Hand=(0, 1, 0))), "snap"),
+            (.80, dict({"Jaw": (1, 0, 0), "Hips": (4, 0, 0), "Waist": (12, 0, 0), "Head": (14, 0, -18)}, **pair(Shoulder=(8, 0, 36), Elbow=(10, 0, 0), Hand=(0, 1, 0))), "snap"),
             (1.2, {}),
         ]},
         # through a crawl hole (never a window): arms, then the neck, then the rest is pulled after them
@@ -86,8 +86,8 @@ SPEC = {
     "Kill": [
         (0, dict({"Hips": (-10, 0, 0), "Waist": (-14, 0, 0), "Head": (0, 0, 0)}, **pair(Shoulder=(84, 0, 16), Elbow=(10, 0, 0), Hand=(0, 1, 0)))),
         (.26, dict({"Hips": (-12, 0, 0), "Waist": (-26, 0, 0), "Head": (-20, 0, 0), "Shift": (0, -.09, .04)}, **pair(Shoulder=(92, 0, -3), Elbow=(22, 0, 0), Wrist=(6, 0, 0), Hand=(.35, .3, 0))), "snap"),
-        (.70, dict({"Hips": (-14, 0, 0), "Waist": (-34, 0, 0), "Head": (-28, 0, 26), "Shift": (0, -.13, .05)}, **pair(Shoulder=(88, 0, -3), Elbow=(38, 0, 0), Wrist=(4, 0, 0), Hand=(.35, .3, 0)))),
-        (1.25, dict({"Hips": (-14, 0, 0), "Waist": (-36, 0, 0), "Head": (-30, 0, 32), "Shift": (0, -.14, .05)}, **pair(Shoulder=(88, 0, -3), Elbow=(40, 0, 0), Wrist=(4, 0, 0), Hand=(.35, .3, 0)))),
+        (.70, dict({"Jaw": (.25, 0, 0), "Hips": (-14, 0, 0), "Waist": (-34, 0, 0), "Head": (-28, 0, 26), "Shift": (0, -.13, .05)}, **pair(Shoulder=(88, 0, -3), Elbow=(38, 0, 0), Wrist=(4, 0, 0), Hand=(.35, .3, 0)))),
+        (1.25, dict({"Jaw": (.85, 0, 0), "Hips": (-14, 0, 0), "Waist": (-36, 0, 0), "Head": (-30, 0, 32), "Shift": (0, -.14, .05)}, **pair(Shoulder=(88, 0, -3), Elbow=(40, 0, 0), Wrist=(4, 0, 0), Hand=(.35, .3, 0)))),
         (1.45, dict({"Hips": (-12, 0, 5), "Waist": (-26, 12, 0), "Head": (-30, 0, -24), "Shift": (0, -.16, .10)}, **pair(Shoulder=(58, 0, 24), Elbow=(56, 0, 0), Hand=(.7, .2, 0))), "snap"),
         (1.70, dict(FOLDED), "snap"),
         (2.0, dict(FOLDED)),

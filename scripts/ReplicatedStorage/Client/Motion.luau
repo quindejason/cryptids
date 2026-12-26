@@ -7,13 +7,17 @@
      x tips back (+) or forward (-), y turns left (+) or right (-), z rolls. Arms, hands and
      wings are written once and mirrored. What each creature does is listed in Shared/Moves.
 
+     Wings are explained in Client/Wings. Talons = { 1 = in the air his feet reach forward instead of trailing }.
+
      Only for the ones that ask for it (El Silbón): rock = degrees it sways while standing; wade = 0-1, how much it
      lifts its feet like a bird in water; carry = a hand that keeps hold of something on its own back; trim = lips, hat,
      sack and loose cloth. In a pose: LeftStep and RightStep = { out, forward, turned out } in studs, where the foot stands;
      Knees = { how far they point out }; Carry = { 1 while that hand holds on }; Lips = { pushed forward }; Hat and HatSlip =
      how the hat is turned and moved; Brim = { front, back, sides }, up is plus; Sack1 to Sack3 and SackTail;
-     Counting = a move that goes round and round while the body has the attribute Counting, Dig = where its free hand
-     is then, Fist and SackShift = how far the hand on the sack and the sack itself have moved.
+     Counting = a move that goes round and round while the body has the attribute Counting, Down = the same on his knees, when he stands
+     still; Rim and Dig = where his hands are then, seen from the Mouth of the open sack; Fist and SackShift = how far the hand on the sack and the sack itself have moved.
+     load = degrees one shoulder is higher when he stands, and when he runs; turnLead = how far the head goes ahead in a turn (hips last, sack after
+     them); arms.loose = { elbow 0-1, degrees the wrist trails, how much the fingers do }: an arm that hangs dead, and opens when he is close.
      For legs with a hoof (the Wendigo): ball = how far in front of the ankle the foot turns, flick = how much of the usual
      heel lift it uses, and in a pose Heel = { degrees the long foot lies back, to sit low }. hang = { bone = { part, 0-1, sway } }: loose fur that hangs down whatever that part does; ears twitch.
      For bells, chains and a basket (Krampus): a fourth number in hang = degrees it swings with every step, and a pose or move may turn any
@@ -27,6 +31,7 @@
      head = how far it lifts its head to look ahead. limp = { side = -1 left or 1 right, lift, dip }: that foot is dragged, and the body sinks when it lands on it. ]]
 local Moves = require(script.Parent.Parent.Shared.Moves)
 local Curve = require(script.Parent.Parent.Shared.Curve)
+local Wings = require(script.Parent.Wings)
 
 local Motion = {}
 Motion.__index = Motion
@@ -94,7 +99,8 @@ function Motion.new(char, id)
 			while not at:IsA("BasePart") do
 				cf, at = at.CFrame * cf, at.Parent
 			end
-			local on = self.rest[at.Name]
+			local weld = at:FindFirstChildOfClass("Weld")
+			local on = self.rest[at.Name] or weld and weld.Part0 and self.rest[weld.Part0.Name] and self.rest[weld.Part0.Name] * weld.C0 * weld.C1:Inverse()
 			self.bones[d.Name] = { bone = d, q = cf.Rotation, back = cf.Rotation:Inverse(), at = on and on * cf.Position }
 		end
 	end
@@ -129,6 +135,15 @@ function Motion.new(char, id)
 			foot.home = V3(tip.X * (spec.wide or 1), -self.tall, tip.Z + self.leg * (spec.back or 0))
 			foot.height, foot.ball = tip.Y + self.tall, V3(0, 0, -(spec.ball and spec.ball * self.size or (tip.Y + self.tall) * 1.6))
 		end
+		if not foot.hand then -- how far it reaches in front of the ankle and behind it, and where the toes bend: nothing of it may sink into the ground
+			local name = f[5] < 0 and "Left" or "Right"
+			local mesh, toe = char:FindFirstChild(name .. "Foot"), self.bones[name .. "ToeBase"]
+			local mid = self.rest[name .. "Foot"]
+			if mesh and mid then
+				foot.front, foot.behind = tip.Z - mid.Z + mesh.Size.Z / 2, mid.Z + mesh.Size.Z / 2 - tip.Z
+				foot.toe = toe and V3(0, toe.at.Y + self.tall, toe.at.Z - tip.Z)
+			end
+		end
 		self.feet[i] = foot
 	end
 	self.arms = {}
@@ -143,6 +158,15 @@ function Motion.new(char, id)
 			local a, b, c = p[name .. "Shoulder"], p[name .. "Elbow"], p[name .. "Wrist"]
 			self.straight[name] = { CFrame.fromRotationBetweenVectors((b - a).Unit, -Vector3.yAxis), CFrame.fromRotationBetweenVectors((c - b).Unit, -Vector3.yAxis) }
 		end
+	end
+	local rod = spec.rod and char:FindFirstChild(spec.rod) -- something long in the right hand: its far end may not go into the ground
+	local tie = rod and rod:FindFirstChildOfClass("Weld")
+	if tie and tie.Part0 and tie.Part0.Name == "RightHand" then
+		local on = self.rest.RightHand * tie.C0 * tie.C1:Inverse()
+		local half = rod.Size / 2
+		half *= half.X > max(half.Y, half.Z) and Vector3.xAxis or half.Y > half.Z and Vector3.yAxis or Vector3.zAxis
+		local a, b = on * half, on * -half
+		self.rod = (a - p.RightWrist).Magnitude > (b - p.RightWrist).Magnitude and a or b
 	end
 	self.hold = {} -- Left, Right = a place in the world that hand holds on to
 	self.params = RaycastParams.new()
@@ -254,15 +278,6 @@ function Motion:hand(side, grip, fan)
 	curl(self, side, "Ring", mix(12, 70, grip) - 14 * fan + wave, mix(16, 62, grip), mix(8, 42, grip), -13 * fan)
 end
 
-function Motion:wing(n, x, y, z)
-	for s, side in { [-1] = "Left", [1] = "Right" } do
-		local b = self.bones[side .. "Wing" .. n]
-		if b then
-			b.bone.Transform = b.back * ang(x, y * s, z * s) * b.q
-		end
-	end
-end
-
 -- Plays one of the moves in Moves[id].Acts.
 function Motion:play(name, speed)
 	local act = self.spec.Acts[name]
@@ -359,6 +374,9 @@ function Motion:feetStep(dt, flat, speed, T, stance, run)
 			end
 		else
 			f.pitch, f.up = ease(f.pitch, 0, 14, dt), 0
+			if self.air < 0.5 and abs(f.pos.Y - home.Y) > 0.7 then -- it came straight down from somewhere: the feet belong on the ground, not where they were up there
+				f.pos = self:ground(f.pos)
+			end
 			local off = ((f.pos - home) * V3(1, 0, 1)).Magnitude
 			local turned = abs((self.yaw - f.yaw + pi) % TAU - pi)
 			local busy = false
@@ -401,6 +419,7 @@ end
 
 function Motion:update(dt)
 	dt = min(dt, 0.06)
+	self.dt = dt
 	self.time += dt
 	local time = self.time
 	local char, root, spec = self.char, self.root, self.spec
@@ -493,11 +512,14 @@ function Motion:update(dt)
 	end
 	self.show = ease(self.show, held and 1 or 0, 10, dt)
 	self.lastPose = held or self.lastPose
-	local count, tally, told = spec.Counting, nil, 0
+	local count, tally, kneels, told = spec.Counting, nil, nil, 0
 	if count then -- he counts the bones in his sack while he walks, on the same beat for everybody
 		self.tally = clamp((self.tally or 0) + dt / (char:GetAttribute("Counting") and count.blendIn or -count.blendOut), 0, 1)
 		told = smooth(0, 1, self.tally)
-		tally = told > 0 and Curve.at(count.keys, (self.clock or workspace:GetServerTimeNow()) % count.long) or nil
+		local at = (self.clock or workspace:GetServerTimeNow()) % count.long
+		tally = told > 0 and Curve.at(count.keys, at) or nil
+		self.low = ease(self.low or 0, self.moving and 0 or 1, 7, dt) -- standing still he goes down on his knees over it
+		kneels = tally and count.Down and Curve.at(count.Down, at)
 	end
 	local kills = self.kill > 0.01 and spec.Kill and Curve.at(spec.Kill, self.killT or 99) -- over: from how it ends
 	local function layer(name, base)
@@ -515,6 +537,7 @@ function Motion:update(dt)
 		end
 		stay(self.lastPose and self.lastPose[name], self.show)
 		over(tally, told)
+		over(kneels, told * (self.low or 0))
 		over(doing, weight)
 		stay(spec.Stunned[name], self.stun)
 		over(kills, self.kill)
@@ -540,11 +563,29 @@ function Motion:update(dt)
 	local flex = gal and sin(ph + gal.phase) or 0
 	local px, py, pz = layer("Hips", { -spec.hunch * 0.35 - self.lean * 0.4, 0, 0 })
 	local ox, oy, oz = layer("Shift", { 0, 0, 0 })
+	if tally then -- the sack in front of him comes closer at a wall, and stands on the ground there is
+		local mouth, size = V3(layer("Mouth", ZERO)), self.size
+		local from, out = cf * V3(mouth.X * size, 0, 0), cf.LookVector * ((1.3 - mouth.Z) * size)
+		local wall = workspace:Raycast(from, out, self.params) or workspace:Raycast(from - V3(0, 3 * size, 0), out, self.params)
+		local back = wall and min(out.Magnitude - wall.Distance, 1.7 * size) or 0
+		local spot = cf * (V3(mouth.X, 0, mouth.Z) * size + V3(0, 0, back))
+		local floor = (self:ground(spot)).Y - (cf.Position.Y - G)
+		local rise = clamp(floor, -1.3 * size, size)
+		local want = V3(0, rise > 0 and rise or rise * (self.low or 0), back) * told
+		self.nudge = (self.nudge or want):Lerp(want, 1 - exp(-12 * dt))
+		oy += max(self.nudge.Y, 0) * 0.6 / G -- and he moves back with it
+		oz += self.nudge.Z * 0.75 / G
+	else
+		self.nudge = nil
+	end
 	local two = mv * (1 - quad) * (1 - air)
 	local step, late = 2 * self.phase, hf.lag * pi -- the chest follows the hips, the head the chest, the hands the arms
 	local rest = math.tanh(2.5 * sin(time * 0.5)) * still * hf.idle -- stands on one leg for a while, then on the other
 	px += quad * (gal and gal.pitch + flex * gal.flex or 0) + air * (spec.airPitch or -20)
-	py += -spec.hipTurn * cos(ph) * two
+	-- a turn begins with the head, then the ribs, and the hips come last
+	self.lead = ease(self.lead or 0, clamp(self.yawRate * (spec.turnLead or 0), -20, 20) * (1 - self.stun) * (1 - self.kill), 7, dt)
+	local lead = self.lead * (1 - weight)
+	py += -spec.hipTurn * cos(ph) * two - lead * 0.4
 	pz += (spec.hipRoll * side + self.bank * 0.5) * two + self.bank * quad * 0.7 + rest
 	local rock = (spec.rock or 0) * still
 	pz += rock * 0.35 * sin(time * 0.9)
@@ -588,7 +629,19 @@ function Motion:update(dt)
 		f.turn = CFrame.Angles(0, clamp(yaw, -0.9, 0.9), 0) * ang(f.pitch * (not hoofed and spec.flick or 1) + f.heel, 0, 0)
 		local foot = inv * f.pos + step + V3(0, f.up + f.hop, 0)
 		local a = V3(0, f.height, 0)
-		f.goal = foot + CFrame.Angles(0, yaw, 0) * f.ball + f.turn * (a - f.ball)
+		local ball = CFrame.Angles(0, yaw, 0) * f.ball
+		if f.front then -- the heel, the bend of the toes and their tips
+			local low = min((f.turn * (V3(0, 0, f.behind) - f.ball)).Y, 0)
+			if f.toe then
+				local bend = clamp(-f.pitch * (not hoofed and spec.flick or 1), -10, 46) * 0.85 * (1 - air) - f.heel
+				local tips = f.toe + ang(bend, 0, 0) * V3(0, -f.toe.Y, -f.front - f.toe.Z)
+				low = min(low, (f.turn * (tips - f.ball)).Y, (f.turn * (V3(0, 0, f.toe.Z) - f.ball)).Y)
+			else
+				low = min(low, (f.turn * (V3(0, 0, -f.front) - f.ball)).Y)
+			end
+			foot += V3(0, max(0, -low - f.up - f.hop) * (1 - air), 0)
+		end
+		f.goal = foot + ball + f.turn * (a - f.ball)
 		local h = self.D.LowerTorso * self.pivot[f[1]]
 		local far = ((f.goal - h) * V3(1, 0, 1)).Magnitude
 		local most = sqrt(max(0, (self.leg * (spec.pace and 0.985 or 0.99)) ^ 2 - far * far)) -- a leg that is quite straight snaps when it bends
@@ -601,11 +654,13 @@ function Motion:update(dt)
 
 	------------------------------------------------------------ spine and head
 	local shake = self.stun * sin(time * 24) * 3
-	local wx, wy, wz = layer("Waist", { -spec.hunch * 0.65 - self.lean * 0.6 - breath * spec.breath[2], 0, 0 })
+	local load = spec.load and mix(spec.load[1], spec.load[2], run) or 0 -- one shoulder carries: high while he stands, pressed down when he runs
+	local wx, wy, wz = layer("Waist", { -spec.hunch * 0.65 - self.lean * 0.6 - breath * spec.breath[2], 0, load })
 	local hangs = wx
 	wx += quad * (gal and gal.waist - flex * gal.flex * 1.3 or 0) + air * (spec.airWaist or -12) - hf.chest * thump(step - hf.lag, run) * two
 	wy += (spec.hipTurn + spec.chestTurn) * cos(ph - late) * two + shake
 	wz += rock * sin(time * 0.9 - 0.5) - (spec.hipRoll * 1.4 + hf.roll) * cos(ph - pi * stance - late) * two - rest * 1.6
+	wy += lead * 0.5
 	wy += self.look.Y * (spec.waistLook or 0) -- people turn their shoulders along with their head
 	self:set("Waist", ang(wx, wy, wz))
 	self:watch(dt, flat)
@@ -613,7 +668,7 @@ function Motion:update(dt)
 	self.told = ease(self.told or 0, char:GetAttribute("LookAt") and 1 or 0, 14, dt)
 	hx, hy = mix(hx, self.look.X, self.told), mix(hy, self.look.Y, self.told) -- in a film it looks where it is told, whatever the pose
 	local steady = ang(hx - (spec.heft and hf.head * thump(step - 2 * hf.lag, run) or run * 2 * beat) * two + quad * (gal and gal.head or 0),
-		hy + hf.head * 0.4 * cos(ph - 2 * late) * two, hz + self.bank * 0.3 - hf.roll * 0.7 * cos(ph - pi * stance - 2 * late) * two)
+		hy + lead + hf.head * 0.4 * cos(ph - 2 * late) * two, hz + self.bank * 0.3 - hf.roll * 0.7 * cos(ph - pi * stance - 2 * late) * two)
 	local loose = layer("HeadLoose", { spec.headLoose or 0.12, 0, 0 })
 	local nod = self.D.UpperTorso.Rotation:Inverse() * steady:Lerp(self.D.UpperTorso.Rotation, clamp(loose, 0, 1))
 	local skull = self.bones.Skull
@@ -680,8 +735,10 @@ function Motion:update(dt)
 		if air > 0.01 then
 			local h = self.D.LowerTorso * self.pivot[f[1]]
 			local kick = flying and sin(time * 5 + f.side * 1.1) * 0.06 or 0
-			local trail = h + V3(f.side * 0.08, -0.62 + kick, 0.56 + f.side * 0.1) * self.leg * V3(1, 1, 1)
-			goal, turn = goal:Lerp(trail, air), turn:Lerp(ang(-70, 0, 0), air)
+			local trail = h + V3(f.side * 0.08, -0.62 + kick, 0.56 + f.side * 0.1) * self.leg
+			local grab = layer("Talons", ZERO) -- or both feet come first
+			trail = trail:Lerp(h + V3(f.side * 0.1, -0.52 + f.side * 0.05, -0.74) * self.leg, grab)
+			goal, turn = goal:Lerp(trail, air), turn:Lerp(ang(mix(-70, 38, grab), 0, 0), air)
 		end
 		local knee = layer("Knees", { spec.kneeOut or 0.3, 0, 0 })
 		local pole = self.D.LowerTorso:VectorToWorldSpace(V3(f.side * knee, -0.2 * quad, -1))
@@ -712,8 +769,9 @@ function Motion:update(dt)
 		local jolt = hf.arm * thump(step - 1.5 * hf.lag, run) * two
 		local amount = mix(arms.walk, arms.run, run)
 		local sx, sy, sz = layer(name .. "Shoulder", { arms.shoulder[1] - (spec.heft and hangs or wx) * arms.hang + swing * amount + breath * 1.2 * still - jolt * 0.5, arms.shoulder[2], arms.shoulder[3] + 3 * run * two + jolt * 0.4 - rest * s })
-		local ex, ey, ez = layer(name .. "Elbow", { arms.elbow[1] + run * two * arms.pump + (spec.heft and (0.5 + 0.5 * after) * 0.5 * two or max(0, swing) * 0.5) * amount + jolt, arms.elbow[2], arms.elbow[3] })
-		local rx, ry, rz = layer(name .. "Wrist", { arms.wrist[1] - (spec.heft and last * hf.arm * 1.6 or swing * 9), arms.wrist[2], arms.wrist[3] })
+		local slack = arms.loose -- a dead arm: the elbow hardly moves, the hand and the fingers come late
+		local ex, ey, ez = layer(name .. "Elbow", { arms.elbow[1] + run * two * arms.pump + (spec.heft and (0.5 + 0.5 * after) * 0.5 * two or max(0, swing) * 0.5) * amount * (slack and slack[1] or 1) + jolt, arms.elbow[2], arms.elbow[3] })
+		local rx, ry, rz = layer(name .. "Wrist", { arms.wrist[1] - (spec.heft and last * (slack and slack[2] or hf.arm * 1.6) or swing * 9), arms.wrist[2], arms.wrist[3] })
 		if air > 0.01 and spec.airArm then
 			local a = spec.airArm
 			sx, sy, sz = mix(sx, a[1] + sin(time * 5.2 + s) * 5, air * (1 - weight)), mix(sy, a[2], air * (1 - weight)), mix(sz, a[3], air * (1 - weight))
@@ -735,7 +793,15 @@ function Motion:update(dt)
 			local q1, q2, low = self:solve(f, goal, V3(s * 0.55, 0.25, 1))
 			r1, r2, r3 = r1:Lerp(q1, quad), r2:Lerp(q2, quad), r3:Lerp(low:Inverse() * tilt, quad)
 		end
-		local grip, fan = layer(name .. "Hand", { spec.grip or 0.25, 0, 0 })
+		local loose = spec.grip or 0.25
+		local wide = 0
+		if slack then -- and it opens when he is about to have somebody
+			local near = i == 1 and self.target and (self.target - cf.Position).Magnitude < 17 * self.size and run or 0
+			self.near = i == 1 and ease(self.near or 0, near, 5, dt) or self.near
+			wide = i == 1 and self.near or 0
+			loose = mix(loose + slack[3] * s * cos(ph - 5 * late) * two, 0, wide)
+		end
+		local grip, fan = layer(name .. "Hand", { loose, 0.9 * wide, 0 })
 		local arm, hold = self.arms[name], self.hold[name]
 		local carry = spec.carry and spec.carry[name]
 		if carry then -- keeps hold of the sack, whatever the back does
@@ -747,11 +813,10 @@ function Motion:update(dt)
 				grip, fan = mix(grip, carry.grip, w), mix(fan, 0, w)
 			end
 		end
-		if name == "Left" and tally then -- the free hand goes into the open sack
+		if tally then -- one hand on the rim of the open sack, the free one in it
 			local w = told * (1 - weight) * (1 - self.stun) * (1 - self.kill)
-			local back = self.D.UpperTorso
-			local q1, q2, low = self:solve(arm, back * (V3(layer("Dig", ZERO)) * self.size), back:VectorToWorldSpace(count.pole))
-			r1, r2, r3 = r1:Lerp(q1, w), r2:Lerp(q2, w), r3:Lerp(low:Inverse() * back.Rotation * count.turn * r3, w)
+			local q1, q2 = self:solve(arm, (V3(layer("Mouth", ZERO)) + V3(layer(i == 1 and "Dig" or "Rim", ZERO))) * self.size + self.nudge, count.pole * V3(-s, 1, 1))
+			r1, r2 = r1:Lerp(q1, w), r2:Lerp(q2, w)
 		end
 		-- a hand that holds somebody goes exactly where they are
 		arm.k = ease(arm.k or 0, hold and 1 or 0, hold and 20 or 9, dt)
@@ -769,26 +834,15 @@ function Motion:update(dt)
 
 	------------------------------------------------------------ wings
 	if spec.wings then
-		local open = max(air, 0)
-		local w = spec.wings
-		local flap = time * TAU * w.beat
-		local beats = math.floor(flap / TAU)
-		if beats ~= self.beats then
-			self.beats = beats
-			if open > 0.4 and self.onFlap then
-				self.onFlap(self)
-			end
-		end
-		local drift = sin(time * 0.9) * 2.5 * (1 - open) + sin(ph * 2) * 4 * two
-		local twitch = max(0, sin(time * 0.71 + 1) - 0.965) * 420 * (1 - open)
-		for n = 1, 4 do
-			local rest, fly = w.fold[n], w.fly[n]
-			local lag = (n - 1) * 0.55
-			local x0, y0, z0 = layer("Wing" .. n, { rest[1], rest[2] + drift + twitch * (n == 1 and 1 or 0.4), rest[3] - drift * 0.6 })
-			local beatNow = sin(flap - lag)
-			-- it pulls down hard and floats back up
-			beatNow = beatNow > 0 and beatNow or -abs(beatNow) ^ 0.7
-			self:wing(n, mix(x0, fly[1], open), mix(y0, fly[2] + beatNow * fly[4], open), mix(z0, fly[3], open))
+		Wings.step(self, layer, max(air, 0), run * (self.moving and 1 or 0) * mv, sin(ph * 2) * 2.5 * two)
+	end
+	if self.rod and self.act then
+		local hand = self.D.RightHand
+		local wrist = hand * self.pivot.RightWrist
+		local lift = self:rests(wrist, hand * self.rod, 0.75 * self.size)
+		if lift then
+			local on = self.D.RightLowerArm.Rotation
+			self:set("RightWrist", on:Inverse() * lift * hand.Rotation)
 		end
 	end
 	if spec.trim then
@@ -805,6 +859,84 @@ function Motion:bend(name, turn)
 	local b = self.bones[name]
 	if b then
 		b.bone.Transform = b.back * turn * b.q
+	end
+end
+
+--[[ El Silbón's sack off his shoulder. Held = 1: it hangs on his right fist, and points along SackDir (seen from his middle).
+     Fat = how far its sides bulge, on top of everybody who is in it already (attribute Sack). Kick = how much it still moves.
+     Opened = the open sack instead of the shut one: the middle of its rim is at Mouth, and it faces MouthDir. ]]
+local UP, DOWN = { 0, 1, 0 }, { 0, -1, 0 }
+local SACK_THICK = 0.75 -- from the middle of its far end to the outside
+local function along(d, n)
+	local z = d:Cross(n).Unit
+	return CFrame.fromMatrix(Vector3.zero, d, z:Cross(d), z)
+end
+-- Something long hangs from at and ends at ends (seen from the root part), and is so thick around its end. The turn around at
+-- that puts it onto the ground if it would go into it, or nil. It feels for the real ground, up to a step of 1.2 studs.
+function Motion:rests(at, ends, thick)
+	local floor = self.root.CFrame:PointToObjectSpace((self:ground(self.root.CFrame * ends))).Y
+	floor = (abs(floor + self.tall) < 1.2 * self.size and floor or -self.tall) + thick
+	if ends.Y >= floor then
+		return nil
+	end
+	local arm = ends - at
+	local long = arm.Magnitude
+	local up, flat = clamp(floor - at.Y, -0.95 * long, 0.95 * long), V3(arm.X, 0, arm.Z)
+	flat = flat.Magnitude > 0.05 and flat.Unit or -Vector3.zAxis
+	return CFrame.fromRotationBetweenVectors(arm.Unit, (flat * sqrt(long * long - up * up) + V3(0, up, 0)).Unit)
+end
+-- Turns and moves a bone so that everything on it stands where want says. on = the part it grows on.
+function Motion:lay(name, on, want)
+	local p, here = self.bones[name].at, self.D[on]:Inverse() * want
+	self:bend(name, CF(here * p - p) * here.Rotation)
+end
+function Motion:sack(layer, turns)
+	local fist = self.bones.Sack0
+	if not fist then
+		return
+	end
+	local D, size, time = self.D, self.size, self.time
+	local held = layer("Held", ZERO)
+	if held > 0.001 then
+		local p, carry, back = fist.at, self.spec.carry.Right, D.UpperTorso
+		local grip = D.RightHand * (self.pivot.RightWrist + carry.turn:Inverse() * (p - carry.at * size)) -- the same spot in his palm
+		local turn = along(V3(layer("SackDir", DOWN)).Unit, V3(layer("SackUp", UP))) * along((self.bones.Sack1.at - p).Unit, Vector3.yAxis):Inverse()
+		local at = (back * p):Lerp(grip, held)
+		local whole = CF(at) * back.Rotation:Lerp(turn, held) * CF(-p)
+		local far = whole -- where its far end gets to with everything bent
+		for _, name in { "Sack1", "Sack2", "Sack3" } do
+			local q = self.bones[name].at
+			far *= CF(q) * turns[name] * CF(-q)
+		end
+		local ends = far * (self.bones.Sack3.at - V3(0, 0.5 * size, 0))
+		local lift = self:rests(at, ends, SACK_THICK * size)
+		if lift then -- it lies on the ground, never in it
+			whole = CF(at) * lift * CF(-at) * whole
+		end
+		self:lay("Sack0", "UpperTorso", whole)
+	else
+		self:bend("Sack0", ID)
+	end
+	local full = min((self.char:GetAttribute("Sack") or 0) * 0.13, 0.5)
+	local fat, kick = layer("Fat", { full, 0, 0 }), layer("Kick", ZERO)
+	fat = max(fat, full) * size
+	for i, name in { "Left", "Right", "Front", "Back" } do
+		local d = i < 3 and V3(i * 2 - 3, 0, 0) or V3(0, 0, i * 2 - 7)
+		self:bend("SackFat" .. name, CF(d * (fat + kick * 0.2 * size * max(0, sin(time * (13 + 2.3 * i) + i * 2.1)))))
+	end
+	local open = layer("Opened", ZERO) > 0.5
+	if open then
+		local d = V3(layer("MouthDir", UP)).Unit
+		self:lay("Open", "UpperTorso", CF(V3(layer("Mouth", ZERO)) * size + (self.nudge or Vector3.zero)) * along(d, Vector3.xAxis) * along(Vector3.yAxis, Vector3.xAxis):Inverse() * CF(-self.bones.Open.at))
+	end
+	if open ~= (self.opened or false) then
+		self.opened = open
+		for name, seen in { Sack = not open, SackOpen = open, SackInside = open } do
+			local p = self.char:FindFirstChild(name)
+			if p then
+				p.Transparency = seen and 0 or 1
+			end
+		end
 	end
 end
 
@@ -837,10 +969,21 @@ function Motion:trim(layer)
 		thud = hf.sack * two * thump(2 * self.phase - 2.2 * hf.lag, 1)
 		sway = hf.sack * two * cos(self.phase * TAU - 2 * hf.lag * pi)
 	end
+	local drag = 0 -- and goes on the old way when he turns
+	if self.spec.turnLead then
+		local dt = self.dt or 1 / 60
+		local pull = clamp(-self.yawRate * 11, -34, 34)
+		self.dragV = ((self.dragV or 0) + (pull - (self.drag or 0)) * 60 * dt) * exp(-6 * dt)
+		self.drag = clamp((self.drag or 0) + self.dragV * dt, -45, 45)
+		drag = self.drag * (1 - layer("Held", none))
+	end
+	local turns = {}
 	for n, name in { "Sack1", "Sack2", "Sack3", "SackTail" } do
 		local bx, by, bz = layer(name, none)
-		self:bend(name, n == 1 and CF(V3(layer("SackShift", none)) * size) * ang(bx + thud * 0.75, by, bz + sway * 0.3) or n < 4 and ang(bx + thud * (0.5 + 0.25 * n), by, bz + sway * 0.3 * n) or ang(bx, by, bz))
+		turns[name] = (n == 1 and CF(V3(layer("SackShift", none)) * size) * ang(bx + thud * 0.75, by + drag * 0.4, bz + sway * 0.3 + drag * 0.25) or n < 4 and ang(bx + thud * (0.5 + 0.25 * n), by + drag * 0.2, bz + sway * 0.3 * n + drag * 0.15) or ang(bx, by, bz))
+		self:bend(name, turns[name])
 	end
+	self:sack(layer, turns)
 	local hang = ID:Lerp(D.Head.Rotation:Inverse(), 0.8) -- hair hangs down, whatever the head does
 	self:bend("HairBack", hang)
 	self:bend("HairLeft", hang)

@@ -287,6 +287,21 @@ function Actors.step(dt)
 			if now < a.slowMissUntil then
 				speed *= 0.5
 			end
+			if now < (a.tameUntil or 0) then -- what he can't stand (Game/Charms)
+				speed *= a.tame
+			end
+			if info.Downhill then
+				local v = a.root.AssemblyLinearVelocity
+				local ahead = (v * Vector3.new(1, 0, 1)).Magnitude
+				local steep = ahead > 7 and -v.Y / ahead or 0
+				a.steep = (a.steep or 0) + (math.clamp(steep, -0.6, 0.6) - (a.steep or 0)) * math.min(1, dt * 5) -- not for one step or a jump
+				if a.steep > info.Downhill.Steep then
+					a.hairUntil = now + info.Downhill.Stay
+				end
+				local down = now < (a.hairUntil or 0)
+				speed *= down and info.Downhill.Pace or 1
+				setAttr(a.char, "HairDown", down)
+			end
 			if info.Winded then -- a long chase takes his breath away
 				local w = info.Winded
 				if a.killing then
@@ -319,6 +334,7 @@ function Actors.step(dt)
 				a.mods[name] = nil
 			end
 		end
+		speed = math.max(speed, 0)
 		if now < a.slowUntil then
 			speed *= 0.55
 		end

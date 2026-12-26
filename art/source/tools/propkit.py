@@ -75,9 +75,45 @@ def ring(s, at, axis, r, thick, strip, sides=18, around=6, squash=1.0, arc=1.0, 
 
 
 def lathe(s, at, axis, profile, strip, sides=14, scale=None):
-    """A turned piece: profile = [(distance along axis, radius), ...]."""
-    axis = unit(axis)
-    s.tube([V(*at) + axis * t for t, _ in profile], [r for _, r in profile], strip, sides, scale=scale, axis=axis)
+    """A turned piece: profile = [(distance along axis, radius), ...]. Round where the profile bends gently, sharp where it turns by more than 50 degrees."""
+    axis, at = unit(axis), V(*at)
+    a = np.cross(axis, (0, 0, 1) if abs(axis[2]) < .9 else (1, 0, 0))
+    a = unit(a)
+    b = np.cross(axis, a)
+    q = [np.array(p, float) for p in profile]
+    v = (strip[0] + strip[1]) / 2
+    A = [2 * math.pi * i / sides for i in range(sides + 1)]
+    ring = lambda p: [at + axis * p[0] + (a * math.cos(t) + b * math.sin(t)) * p[1] for t in A]
+    face = lambda n: [unit((a * math.cos(t) + b * math.sin(t)) * n[0] + axis * n[1]) for t in A]
+    norms = [np.array([y[0] - x[0], x[1] - y[1]]) for x, y in zip(q, q[1:])]
+    norms = [n / (np.linalg.norm(n) + 1e-9) * (1 if q[-1][0] >= q[0][0] else -1) for n in norms]
+
+    def at_(i, j):                                          # the normal of step i at point j
+        n = norms[i]
+        o = norms[j - 1] if j == i else (norms[j] if j < len(norms) else None)
+        if j == i and i == 0:
+            o = None
+        return n if o is None or n @ o < .64 else (n + o) / (np.linalg.norm(n + o) + 1e-9)
+
+    def work():
+        for i in range(len(q) - 1):
+            if np.linalg.norm(q[i + 1] - q[i]) < 1e-6:
+                continue
+            pts, nrm = ring(q[i]) + ring(q[i + 1]), face(at_(i, i)) + face(at_(i, i + 1))
+            fs = []
+            for k in range(sides):
+                f = (k, k + 1, sides + 2 + k, sides + 1 + k)
+                g = np.cross(pts[f[2]] - pts[f[0]], pts[f[3]] - pts[f[1]])
+                fs.append(f if g @ (nrm[f[0]] + nrm[f[2]]) > 0 else f[::-1])
+            s.add(pts, nrm, fs, [tuple((q[i][0] if j <= sides else q[i + 1][0], v) for j in f) for f in fs])
+        for p, way in ((q[0], -1), (q[-1], 1)):
+            if p[1] > .02:
+                pts = ring(p)[:-1]
+                n = axis * way * (1 if q[-1][0] >= q[0][0] else -1)
+                g = np.cross(pts[1] - pts[0], pts[2] - pts[0])
+                f = tuple(range(sides)) if g @ n > 0 else tuple(range(sides))[::-1]
+                s.add(pts, [n] * sides, [f], [tuple((float(pts[j] @ a), v) for j in f)])
+    (s._one(work) if hasattr(s, "_one") else work())
 
 
 def picture(name, kind, one):

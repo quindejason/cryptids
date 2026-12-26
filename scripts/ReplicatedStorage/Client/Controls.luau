@@ -27,6 +27,29 @@ local function sprint(on)
 	end
 end
 
+-- The arm goes, I leap with it, and when it is furthest out the server hears where everybody stood on my screen.
+local function throw(char, id, them, S)
+	local root = char.PrimaryPart
+	striking = os.clock() + S.to / S.speed + 0.25
+	Swings.throw(root, id, them, S, function()
+		local list = {}
+		for _, s in them do
+			if s.Parent and s.PrimaryPart and (s.PrimaryPart.Position - root.Position).Magnitude < 20 then
+				table.insert(list, { s, s.PrimaryPart.Position })
+			end
+		end
+		Action:FireServer("Struck", root.CFrame, list)
+	end)
+end
+-- The second blow follows by itself when the first hit nobody (the Wendigo). The server says so.
+function Effects.again(char, low)
+	local id = char:GetAttribute("CryptidId")
+	local S = Swings.path(id, low, true)
+	if S and char == View.char() and View.alive() then
+		throw(char, id, View.actors("Survivor"), S)
+	end
+end
+
 -- My own swing begins at once, and throws me forward. The server judges the same arm on the same way (Game/Combat).
 local function strike()
 	local char = View.char()
@@ -39,18 +62,8 @@ local function strike()
 		or char:GetAttribute("Stunned") or char:GetAttribute("Killing") or char:GetAttribute("Counting") then
 		return
 	end
-	striking = os.clock() + S.to / S.speed + 0.25
 	Effects.swing(char, low)
-	local root = char.PrimaryPart
-	Swings.throw(root, id, them, low, function()
-		local list = {}
-		for _, s in them do
-			if s.Parent and s.PrimaryPart and (s.PrimaryPart.Position - root.Position).Magnitude < 20 then
-				table.insert(list, { s, s.PrimaryPart.Position })
-			end
-		end
-		Action:FireServer("Struck", root.CFrame, list)
-	end)
+	throw(char, id, them, S)
 end
 
 function Controls.start()
@@ -113,7 +126,7 @@ function Controls.step()
 	Inputs.Cryptid.Enabled = mine and role == "Cryptid" and phase == "Hunt"
 	Inputs.Spectate.Enabled = View.hunting() and Eyes.watching ~= nil and not View.menu
 	local char = View.char()
-	ProximityPromptService.Enabled = mine and not (char and (char:GetAttribute("Aboard") or char:GetAttribute("Hiding")))
+	ProximityPromptService.Enabled = mine and not View.working and os.clock() - (View.workedAt or 0) > 0.2 and not (char and (char:GetAttribute("Aboard") or char:GetAttribute("Seat") or char:GetAttribute("Hiding")))
 	if not Inputs.Survivor.Enabled then
 		sprinting = false
 	elseif sprinting and not Inputs.Survivor.Sprint:GetState() then

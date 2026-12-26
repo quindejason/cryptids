@@ -9,7 +9,7 @@
      that. Until then nothing has been taken from anybody, so there is nothing to give back when a round is called off, a server
      dies or everybody leaves. Then the misses of the seat that won go to 0, and only the boosts that really helped it are gone:
      whoever would have had the same chance without some of them keeps those.
-     Everybody sees everybody's chance, and who has the pass (Brady: "so id someone gets it less they know its cuz someone else has
+     In the lobby everybody sees who has the pass (Brady: "so id someone gets it less they know its cuz someone else has
      the pass").
      Whoever is drawn and leaves before that keeps their boosts, they are paid for, but their misses go to 0. Otherwise people
      would leave until they get the monster they like.
@@ -57,9 +57,9 @@ local function rowsOf(players)
 	for i, p in players do
 		local r = Save.get(p)
 		if private then
-			rows[i] = { misses = visit[p.UserId] or 0, boosts = 0, off = r ~= nil and r.off }
+			rows[i] = { misses = visit[p.UserId] or 0, boosts = 0 }
 		else
-			rows[i] = { misses = r and r.misses or 0, boosts = r and r.boosts or 0, second = hasPass(p) and second(r) or nil, off = r ~= nil and r.off }
+			rows[i] = { misses = r and r.misses or 0, boosts = r and r.boosts or 0, second = hasPass(p) and second(r) or nil }
 		end
 	end
 	return rows
@@ -185,12 +185,12 @@ end
 local function sight(players, rows, chances, sure, i, all)
 	local p, r = players[i], rows[i]
 	local record = Save.get(p)
-	local out = { chance = chances[i], boosts = r.boosts, pass = r.second ~= nil, off = r.off, misses = r.misses, second = r.second, private = private, people = #players, all = all }
+	local out = { chance = chances[i], boosts = r.boosts, pass = r.second ~= nil, misses = r.misses, second = r.second, private = private, people = #players, all = all }
 	if record and not private then
 		out.escapes = record.escapes
 	end
-	out.why = r.off and chances[i] == 0 and "off" or sure and (chances[i] > 0 and "sure" or "waits") or nil
-	if (C.Selling or studio) and not private and record and not r.off and Shop.lucky(p) then
+	out.why = sure and (chances[i] > 0 and "sure" or "waits") or nil
+	if (C.Selling or studio) and not private and record and Shop.lucky(p) then
 		out.shop = true
 		local more = Chance.after(rows, i, C)
 		if (C.Boost > 0 or studio) and more - chances[i] >= C.Gain then
@@ -216,7 +216,7 @@ local function show()
 	if #players >= Config.MinPlayers then
 		chances, sure = Chance.all(rows, C)
 	end
-	-- For the list of everybody: the highest chance first. "pass" is only the pass, never a boost.
+	-- Who has the pass, for the sign over their head, and everybody's chance. "pass" is only the pass, never a boost.
 	local all = {}
 	for i, p in players do
 		if chances[i] then
@@ -246,14 +246,6 @@ end
 local Asks = {}
 function Asks.Hello(player) -- their screen is ready
 	told[player] = nil
-end
-function Asks.Off(player, off)
-	if type(off) == "boolean" and Save.get(player) then
-		Save.change(player.UserId, HttpService:GenerateGUID(false), function(r)
-			r.off = off
-		end)
-		show()
-	end
 end
 -- The offer is worked out again here: what they saw may be half a second old, and a client can ask for anything.
 local function offer(player)

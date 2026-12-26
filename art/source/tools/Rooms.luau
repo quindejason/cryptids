@@ -2,13 +2,14 @@
 	(The probes don't collide themselves: a part that collides is found by the other probes, CanQuery = false or not.)
 	return require(...)(workspace.Maps.<Map>, { tall = 11.5, wide = 5, only = { "Barn" } })     tall and wide = how much room the monster takes
 	It pushes a real box through the real collision, from the open ground round the house into every room and up every stair.
-	Per level of a house one drawing:  "." both get there   "o" only a person   "c" a person, but only crouched   "M" only the monster   "x" free floor nobody gets to   "#" no room to stand   " " no floor ]]
+	Per level of a house one drawing:  "." both get there   "o" only a person   "c" a person, but only crouched   "M" only the monster   "x" free floor nobody gets to   "^" on top of furniture   "#" no room to stand   " " no floor ]]
 local V3 = Vector3.new
 return function(map, o)
 	o = o or {}
 	local out = {}
 	local function say(...) table.insert(out, string.format(...)) end
 	local step, edge = o.step or 1.25, 9
+	local UP = CFrame.Angles(0, 0, math.pi / 2)
 	local rp = RaycastParams.new() rp.RespectCanCollide, rp.IgnoreWater = true, true
 	local op = OverlapParams.new() op.RespectCanCollide, op.MaxParts = true, 1
 	local function probe(size, shape)
@@ -18,8 +19,10 @@ return function(map, o)
 		return p
 	end
 	local tall, wide = o.tall or 11.5, o.wide or 5
-	local stand = probe(V3(1.9, 4.0, 1.9))        -- 1.2 to 5.2 above the floor: legs step over what is lower
-	local bent = probe(V3(1.9, 2.4, 1.9))         -- 1.2 to 3.6
+	local round = Enum.PartType.Cylinder          -- as round as a person is: a square one gets stuck in every house that stands crooked
+	local me = o.person or 2                      -- 2 = he fits through; 3.4 = bots find the way too (PathfindingService with a radius of 1.4)
+	local stand = probe(V3(4.0, me, me), round)     -- 1.2 to 5.2 above the floor: legs step over what is lower
+	local bent = probe(V3(2.4, me, me), round)      -- 1.2 to 3.6
 	local him = probe(V3(tall - 2.2, wide, wide), Enum.PartType.Cylinder)
 	local function free(p, at) p.CFrame = at return #workspace:GetPartsInPart(p, op) == 0 end
 	for _, g in map.Scenery:GetChildren() do
@@ -42,8 +45,8 @@ return function(map, o)
 					y = hit.Position.Y - 1.1
 					if hit.Normal.Y > 0.6 and hit.Distance > 0.05 then
 						local f = hit.Position
-						local s = free(stand, CFrame.new(f + V3(0, 3.2, 0)))
-						local n = { y = f.Y, s = s, c = s or free(bent, CFrame.new(f + V3(0, 2.4, 0))), m = free(him, CFrame.new(f + V3(0, 1.8 + (tall - 2.2) / 2, 0)) * CFrame.Angles(0, 0, math.pi / 2)) }
+						local s = free(stand, CFrame.new(f + V3(0, 3.25, 0)) * UP)
+						local n = { y = f.Y, s = s, c = s or free(bent, CFrame.new(f + V3(0, 2.45, 0)) * UP), m = free(him, CFrame.new(f + V3(0, 1.8 + (tall - 2.2) / 2, 0)) * UP) }
 						table.insert(list, n)
 						all += 1
 					end
@@ -80,8 +83,8 @@ return function(map, o)
 					for ix = 0, nx do
 						local char = " "
 						for _, n in cells[ix * 1000 + iz] do if n.level == k then
-							char = n.walk and n.his and "." or n.walk and "o" or n.his and "M" or n.crawl and "c" or (n.s or n.c) and "x" or "#"
-							if ix > inx and iz > inx and ix < nx - inx and iz < nz - inx and (n.s or n.c) then count[1] += 1 count[2] += (n.walk or n.crawl) and 1 or 0 count[3] += n.his and 1 or 0 count[4] += n.walk and 1 or 0 end
+							char = n.walk and n.his and "." or n.walk and "o" or n.his and "M" or n.crawl and "c" or (n.s or n.c) and (n.y - base > 1.9 and n.y - base < 6 and "^" or "x") or "#"
+							if ix > inx and iz > inx and ix < nx - inx and iz < nz - inx and (n.s or n.c) and char ~= "^" then count[1] += 1 count[2] += (n.walk or n.crawl) and 1 or 0 count[3] += n.his and 1 or 0 count[4] += n.walk and 1 or 0 end
 							break
 						end end
 						table.insert(row, char)

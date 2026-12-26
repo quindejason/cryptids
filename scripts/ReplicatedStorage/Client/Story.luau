@@ -159,14 +159,15 @@ local roster, rosterFor = {}, nil
 
 local function noteWitnesses()
 	for _, char in View.actors("Survivor") do
-		if not roster[char] then
-			roster[char] = { name = char:GetAttribute("DisplayName") or "Someone" }
-		end
-		roster[char].alive = char:GetAttribute("Alive") == true
-		roster[char].left = char:GetAttribute("LeftBehind") == true
+		-- by name, not by body: somebody whose body was made again stood in the list twice, once as missing
+		local person = roster[char.Name] or { name = char:GetAttribute("DisplayName") or "Someone" }
+		roster[char.Name] = person
+		person.body = char
+		person.alive = char:GetAttribute("Alive") == true
+		person.left = char:GetAttribute("LeftBehind") == true
 	end
-	for char, person in roster do
-		if not char:IsDescendantOf(workspace) then
+	for _, person in roster do
+		if not person.body:IsDescendantOf(workspace) then
 			person.alive = false
 		end
 	end
@@ -229,6 +230,8 @@ function Story.step(dt)
 	if phase ~= lastPhase then
 		if phase == "Pick" then
 			Sounds.hit("LowHit", 0.42, { take = 1 })
+		end
+		if phase == "Pick" or lastPhase == "Results" then
 			table.clear(roster)
 			rosterFor = nil
 		end
@@ -315,7 +318,7 @@ function Story.step(dt)
 			slash(t / 0.08, 560 * slam(t))
 			say(big, "You went missing", (t - 0.25) / 0.3, View.Bone)
 		elseif View.char():GetAttribute("BeingKilled") then
-			goal = State:GetAttribute("Cryptid") == "Wendigo" and 0 or Eyes.inside() and 0.94 or 0.35 -- it is dark in a basket
+			goal = State:GetAttribute("Cryptid") == "Wendigo" and 0 or Eyes.inside() and (State:GetAttribute("Cryptid") == "ElSilbon" and 1 or 0.94) or 0.35 -- it is dark in a basket, and black in a sack
 		end
 	elseif phase == "Results" then
 		local t = Config.Times.Results - left
@@ -330,7 +333,7 @@ function Story.step(dt)
 		under.TextYAlignment = Enum.TextYAlignment.Top
 		big.TextSize = 54
 		say(small, won and "Case closed" or "Case unsolved", math.min(t - 0.2, out), won and View.Bone or Color3.fromRGB(214, 62, 50))
-		say(big, won and "The survivors won" or (info and (info.Called or "The " .. info.Name) .. " won" or "Nobody won"), math.min(t - 0.4, out), View.Bone)
+		say(big, won and (State:GetAttribute("LastWon") and "One got away" or "The survivors won") or (info and (info.Called or "The " .. info.Name) .. " won" or "Nobody won"), math.min(t - 0.4, out), View.Bone)
 		say(under, State:GetAttribute("ResultText"), math.min(t - 0.9, out), View.Bone)
 		if info and t > 0.3 then
 			if rosterFor ~= info then

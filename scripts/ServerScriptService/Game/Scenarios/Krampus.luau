@@ -161,7 +161,7 @@ return function(kit)
 		local clear = kit:marker(boots, "Empty boots", "Present")
 		local t
 		t = kit:task(boots, {
-			action = "Fill", object = "Empty boots", hold = 1.5, range = 9, needs = "Present", why = "Find a present first",
+			action = "Fill", object = "Empty boots", job = "Present", range = 9, needs = "Present", why = "Find a present first",
 			can = function(a)
 				return a.carrying == "Present"
 			end,

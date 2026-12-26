@@ -4,6 +4,7 @@
 local Actors = require(script.Parent.Parent.Actors)
 local Combat = require(script.Parent.Parent.Combat)
 local Ward = require(script.Parent.Parent.Ward)
+local State = game:GetService("ReplicatedStorage").State
 
 local DOORS = 7
 local GUARD_RANGE, GUARD_SECONDS = 30, 12 -- this close to a bone, this long, with nobody to chase
@@ -159,10 +160,54 @@ return function(kit)
 		end
 	end)
 
-	kit:objective(1, "Take the bones from the doorsteps and bury them in the grave", need, 1)
+	local chimes = {}
+	while kit.props:FindFirstChild("Chime" .. #chimes + 1) do
+		table.insert(chimes, kit.props["Chime" .. #chimes + 1])
+	end
+	local parts = #chimes > 0 and 2 or 1
+	kit:objective(1, "Take the bones from the doorsteps and bury them in the grave", need, parts)
 	kit:deliver(grave, "Bone", need, "Bury the bone", function(got)
 		if got < need then
 			kit:announce(need - got == 1 and "One more bone" or need - got .. " more bones")
 		end
-	end)
+	end, "Bone")
+
+	---------------------------------------------------------------- 2. his whistle, given back to him
+	-- He whistles do re mi fa sol la si. A chime for each note hangs somewhere around the village, and some of them are enough, whichever you like.
+	-- Every one is heard far away, so he knows where you are: ring it and go. (Our own idea. The seven notes are the legend's.)
+	if #chimes == 0 then
+		return
+	end
+	more = 0
+	for _, b in table.clone(bones) do
+		take(b)
+	end
+	for _, s in Actors.survivors() do
+		if s.carrying then
+			kit:letGo(s, true)
+		end
+	end
+	local alive = #Actors.survivors()
+	local rings = math.min(#chimes, alive < 3 and 2 or alive < 6 and 3 or 4)
+	kit:announce("The bones are at rest. Now give him back his whistle")
+	kit:objective(2, "Ring " .. rings .. " of the seven chimes. Any of them", rings, 2)
+	kit:several(chimes, {
+		need = rings, label = "Chime", action = "Ring the chime", object = "Bone and cane", job = "Chime", range = 9,
+		ring = { "Bell", 0.55, 170, function(chime)
+			return 1.3 * chime:GetAttribute("Note")
+		end },
+		done = function(_, got)
+			if got < rings then
+				kit:announce(rings - got == 1 and "One more chime" or rings - got .. " more chimes")
+			end
+		end,
+	})
+	State:SetAttribute("Objective", "All seven ring. He has to listen")
+	c.frozen = true
+	c.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + 5)
+	for _, chime in chimes do -- by themselves, from the lowest to the highest
+		kit:sound("Bell", chime, 0.8, 600, 1.3 * chime:GetAttribute("Note"))
+		task.wait(0.5)
+	end
+	task.wait(1)
 end

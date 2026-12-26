@@ -114,12 +114,14 @@ def calm(shapes, name="", skip=None, rounds=16):
             busy |= {small, large}
             N = np.array([r[0] for r in rows])
             if len(rows) > 1 and (N @ N.T).min() < -.3 or turn > 9:         # one lies round the other: it grows a little
-                u, w, v = np.linalg.svd(N, full_matrices=False)
-                span = v[w > .15 * w[0]]
                 q = np.concatenate([p for s, k in ((shapes[small[0]], small[1]),) for i, p in zip(s.ids, s.p) if i == k])
-                mid = (q.min(0) + q.max(0)) / 2
-                reach = min(max((q - mid) @ n) for n in N)
-                move[small] = (mid, span, 1 + (GAP - min(min(r[1] for r in rows), 0)) * 1.05 / max(reach, .02))
+                mid, axes = (q.min(0) + q.max(0)) / 2, []                     # every way by the same small step, not by the same factor: a long rail must not get longer by a third
+                for n in N:
+                    n = n - sum((n @ d) * d for d in axes)
+                    if np.linalg.norm(n) > .3:
+                        axes.append(n / np.linalg.norm(n))
+                step = (GAP - min(min(r[1] for r in rows), 0)) * 1.05
+                move[small] = (mid, [(d, step / max(((q - mid) @ d).max(), .02)) for d in axes])
                 continue
             n, ahead, _ = max(rows, key=lambda r: r[2])
             who, step = small, n * (GAP - ahead)
@@ -134,7 +136,7 @@ def calm(shapes, name="", skip=None, rounds=16):
                     continue
                 if isinstance(m, tuple):
                     d = s.p[k] - m[0]
-                    s.p[k] = s.p[k] + (d @ m[1].T @ m[1]) * (m[2] - 1)
+                    s.p[k] = s.p[k] + sum(np.outer(d @ a, a) * f for a, f in m[1])
                 else:
                     s.p[k] = s.p[k] + m
     left = clashes(shapes, skip)

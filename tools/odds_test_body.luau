@@ -328,7 +328,7 @@ do
 	local function even(n)
 		local rows = {}
 		for i = 1, n do
-			rows[i] = { misses = 3, boosts = 0, off = false }
+			rows[i] = { misses = 3, boosts = 0 }
 		end
 		return rows
 	end
@@ -352,7 +352,7 @@ do
 		local n = math.random(2, 10)
 		local r = {}
 		for i = 1, n do
-			r[i] = { misses = math.random(0, 17), boosts = math.random() < 0.5 and 0 or math.random(0, 12), second = math.random() < 0.3 and math.random(0, 17) or nil, off = math.random() < 0.15 }
+			r[i] = { misses = math.random(0, 17), boosts = math.random() < 0.5 and 0 or math.random(0, 12), second = math.random() < 0.3 and math.random(0, 17) or nil }
 		end
 		if math.random() < 0.7 then
 			for _, x in r do
@@ -360,18 +360,16 @@ do
 			end
 		end
 		local c, sure = Chance.all(r, C)
-		local sum, free, any = 0, 0, false
+		local sum, free = 0, 0
 		for i, x in r do
 			sum += c[i]
-			any = any or not x.off
 		end
 		for _, x in r do
-			free += (not any or not x.off) and 1 + x.misses or 0
+			free += 1 + x.misses
 		end
 		check("together 100%", math.abs(sum - 1) < 1e-9, sum)
 		for i, x in r do
 			local alone = (1 + x.misses) / free
-			check("off means never, unless all are", not any or not x.off or c[i] == 0)
 			if not sure then
 				check("nobody is lifted above the limit", c[i] <= math.max(C.Cap, alone) + 1e-9, c[i])
 				check("without a boost never better off than in a free draw", x.boosts > 0 or x.second or c[i] <= alone + 1e-9)
@@ -415,7 +413,7 @@ do
 	end
 	check("the seat wins by its tickets: 9 of 12", math.abs(seats / tries - 0.75) < 0.005, seats / tries)
 	-- the draw hits as often as the lobby says
-	local mix = { { misses = 0, boosts = 0 }, { misses = 5, boosts = 0 }, { misses = 3, boosts = 6 }, { misses = 2, boosts = 1, second = 7 }, { misses = 9, boosts = 0, off = true }, { misses = 1, boosts = 0 } }
+	local mix = { { misses = 0, boosts = 0 }, { misses = 5, boosts = 0 }, { misses = 3, boosts = 6 }, { misses = 2, boosts = 1, second = 7 }, { misses = 9, boosts = 0 }, { misses = 1, boosts = 0 } }
 	local c = Chance.all(mix, C)
 	local hits, N = table.create(6, 0), 400000
 	for _ = 1, N do
@@ -511,24 +509,19 @@ do -- the guarantee, two at once
 	S.round({})
 	check("and then the raffle goes on", S.sees(c).chance > 0 and saved(3).boosts == 9)
 end
-do -- turning it off
+do -- the switch is gone: an old "off" in a record means nothing any more
 	fresh()
+	disk.User_1 = { off = true }
 	local S = server()
-	local a, b, c = S.join(1), S.join(2), S.join(3)
+	local a = S.join(1)
+	S.join(2)
+	S.join(3)
 	pass(2)
 	S.press(a, "Off", true)
-	pass(4)
-	check("off: 0%, and written down", S.sees(a).chance == 0 and saved(1).off == true)
-	check("the others share it", near(S.sees(b).chance, 0.5))
-	S.press(b, "Off", true)
-	S.press(c, "Off", true)
-	pass(1)
-	check("everybody off: an even draw", near(S.sees(a).chance, 1 / 3))
-	S.press(a, "Off", "nonsense")
 	S.press(a, "Constructor", 1)
 	S.press(a, 5)
 	pass(1)
-	check("nonsense from a client changes nothing", S.sees(a).off == true)
+	check("everybody is in the draw, and nonsense from a client changes nothing", near(S.sees(a).chance, 1 / 3))
 end
 do -- leaving after being picked
 	fresh()

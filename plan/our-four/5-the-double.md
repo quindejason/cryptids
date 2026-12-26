@@ -1,60 +1,56 @@
-# The Fetch (in code: Double)
+# The Skinwalker (in code: `Double`)
 
 **Brady, 26 Dec 2026:** *"Add to the list of monsters skinwalker, who's ability is to mimic one of the players characters or smth along those lines. U figure the rest out with research"*. It takes the eighth place, which the Loch Ness Monster left.
+**Later that day (passed on by the coordinator, not a quote):** the name is **Skinwalker**, not The Fetch. Follow the classic Appalachian skinwalker stories, and make it look like their modern pictures. The first body didn't convince Brady. No attack while disguised, and a visible change back, seem fair.
 
-**State:** design. Everything below is our proposal unless it says "Brady". Numbers are first guesses, checked by sums, not by people. In code it is called `Double`, so that the name can change without touching a script.
+**State, 26 Dec 13:45 ET:** playable from start to end in a test copy of the game, with bots, with the new mission below. Scripts on branch `double`, nothing in the shared place. A round with real people is missing, and Brady hasn't said yes to the mission, the story and the look yet (so no narrator). Everything below is our decision unless it says "Brady". Numbers are first guesses.
+**Brady about the first mission (mirrors, 26 Dec 12:55 ET):** *"Idk I js think holding up the mirror is too complicated, and the objective doesn't rlly make sense. I feel like objectives that keep players kind of all in one area are unfair to the players, since it makes hunting way too easy"*. Then: *"Wait wait what happened about my rule of primary objective followed by a secondary objective followed by leave and win"*, and at 13:36: *"Wait they don't NEED an escape js a resolution of sum sort"*. The mirrors are out. We keep the three roads, because they are far apart and work.
 
-**In one line:** it wears one of you. The way out is lost, mirrors bend light to show it, and in a mirror the thing can't pretend.
+**In one line:** it wears one of you, and it calls with your voice. While one house lets it in, every road leads back into the hollow: paint the doors blue, burn its nests, get out.
 
-## The name: The Fetch
-**Decided 26 Dec 2026** by Brady's Claudes, after Brady wrote: "u can go ahead na make executive decisions based on ur your extensive research". Brady's own word for it was Skinwalker, and Brady can still change it. The reasons are below. So the place is Ireland, October 1936.
+## What it is, and what it isn't
+**This is our own story in the style of the Appalachian internet legend.** The word comes from the Navajo (Diné), where it means something else, and many Navajo people don't want it used for fun. The Appalachian version is a few years old and comes from the internet. So: nothing Navajo in it. No ceremony, pelt, skull, paint, symbol, word or person, no "curse", and we never claim it is a Navajo story. No "feral mountain people" either: the people of the hollow are ordinary, and they are the ones who are missing.
 
-| | Skinwalker | The Fetch (our advice) |
+| What people tell and draw | Where from | What we do with it |
 |---|---|---|
-| What it is | A living Navajo belief about a harmful witch who takes the shape of **animals** | An old Irish story: the exact **double of a living person**. Seen in the evening, it means that person's death |
-| Fits a monster that copies players? | Not really. The copying comes from internet horror | Exactly |
-| Risk | Many Navajo people don't want it used. Adrienne Keene (Cherokee Nation) on outsiders and these stories: "these are not things that need or should be discussed by outsiders" | A living folklore too, but told openly and printed since the 1820s |
-| Reach | Very well known, and at least two Roblox games already carry the name | Hardly anybody knows it, no Roblox game of that name turned up. The roll and the film have to teach it |
-
-**Whatever the name:** nothing Navajo in it. No desert, hogan, animal pelt, skull, paint, ceremony, language or "curse". The story, the place and the body below work under both names. Only the name, the place line, the note on the case file and the narrator's lines change, so those are recorded last.
-
-## The legend
-| What the sources say | Status | What we do with it |
-|---|---|---|
-| A fetch is the double of somebody alive. Morning: long life. Evening: death | Attested | It copies the living. It is always night |
-| The stray sod: step on the wrong piece of ground after dark and you can't find the way out of a field you know. Wearing your coat inside out helps | Attested, also in the Irish schools' collection of the 1930s | Why nobody can leave: every way through the corn leads back in |
-| Mirrors show it, light holds it | **Ours** | The mission and its weakness |
+| Nearly a person, but wrong: too thin, limbs too long, runs on all fours and stands up | Pictures of the "Appalachian skinwalker", the pale crawler | The body, the run on its hands |
+| Lank, patchy black hair, stooped, long hands | The same pictures, several artists | The mane down its spine |
+| Eyes that throw the light back | The same, and trail camera pictures | Pale discs deep in the holes of its face |
+| It copies the voice of somebody you know, to bring you out | Told in nearly every version | It repeats a call of the player it copies |
+| "If you hear your name in the woods, no you didn't." Don't whistle at night. Don't answer | Lists on the internet, no old source found | The rules on the loading card, and real advice in the game |
+| The woods go quiet when it is near | The pale crawler | Crickets and dogs stop |
+| Antlers, a deer skull | Often mixed in from the Wendigo | **Left out.** We have a Wendigo |
+| **After a death all mirrors in the house are covered with sheets** until the burial | Real, old Appalachian custom, written down several times | The film's second take, and sheets in some rooms |
+| **Doors, window frames and porch ceilings painted blue** keep a spirit out ("haint blue") | A real tradition of the **Gullah Geechee** on the coast of Georgia and South Carolina. How it began is disputed, and we found no source for the Appalachians | The first job. If anybody asks, we say whose it is |
 
 ## Place and story
-A travelling fair on a field, Ireland, October 1936 (with the name Skinwalker: the same fair in a made-up county of Ohio). A made-up village, name to be checked against real ones. The people have gone. The corn stands all round. **Whoever walks into it comes out at the fair again.** Only light shows the true way.
-
-No "freak show", no fortune teller, no jokes about Travellers or Roma. The fair is rides, stalls, mirrors, animals' stalls and a dance tent.
+**Sallow Fork, Kentucky, 1962** (made up; one web search turned up no such town, check a map of Kentucky before the narrator is recorded). A narrow hollow with steep wooded sides: one road in, a creek, a coal tipple, a white church. It is homecoming week, when everybody who moved away comes back, and there is a small fair on the flat ground by the church.
+Somebody walked out of the woods who had been dead a week. The families had covered their mirrors, as you do after a death, so nobody saw what sat down at the table with them. Now the lamps still burn, the food is on the tables and the people are gone. **Whoever drives out of the hollow comes back into it.** That lasts as long as one house lets it in.
+Different from Bigfoot's redwood camp: a village and a fair instead of a camp, bare autumn trees and fog instead of giant trunks, a church and a wheel against the sky.
 
 ## The mission
-**1. Bring the mirrors.** The Mirror House was taken apart. Its tall mirrors lie all over the fairground. Carry one to an empty stand, any mirror fits any stand, and hang it in.
-**2. Turn the light.** Grab the frame and turn it with the mouse, stick or finger until its light falls on the next stand. When a line is right, it stays, and you hear it click.
-**3. Light the lamp and follow it.** Crank one of three generators by hand (keep the needle in the green, 12 s alone, 7 s with two). The arc lamp on the big wheel comes on, and every finished line burns a bright path through the corn. Run along it. Whoever reaches the road is out. The first one out starts 75 seconds for the rest.
+**1. Paint the doors blue.** Find a can of paint, take it to the front door of any house and paint it with four strokes. From then on it can't get in there, in no shape.
+**2. Burn its nests.** Heaps of branches and its black hair, with a hat and a shirt it took, out in the open. Strike a match, hold it to the hair on both sides. It burns, and the thing screams wherever it is.
+**3. Get out** by any of three roads. The first one out starts 75 seconds for the rest.
 
 | | |
 |---|---|
-| How many | One and a half times the lobby, the monster counted: 4 need 6, 6 need 9, 8 need 12, 10 need 15. A third more lie around, at least 2 |
-| Lines | Three, to three different roads. Each has a third of the stands, so when enough mirrors hang at least one line is whole. With 15 mirrors: 5 a line |
-| Per person | One mirror at a time. Carrying: 0.92 speed like everything else, both hands full, so **no flashlight** |
-| Hands-on | Hang it in (0.8 s), turn it (3 to 6 s, by hand), crank (12 s) |
-| Length to aim for | 8 to 10 minutes with real people |
-
-**The mirror is also the tool.** While you carry one, hold the button and look at somebody within 14 studs for 1.2 seconds. A person looks back at you. If it is the double, the glass goes black, its shape breaks and it staggers for 1.5 seconds. It takes both hands and you walk at half speed. After that the glass is fogged for 25 seconds.
+| Doors | 11 houses all over the map. Needed: 1.2 times the lobby, the monster counted, 4 to 8. Three cans more than doors. A door is about 6 seconds for one person |
+| Nests | 10 places over the whole map. Needed: half the survivors and one, 2 to 5. **Three more than needed lie there**, always picked as far from each other as possible. 3 to 5 seconds, nothing to carry |
+| What a nest does | The scream, 500 studs. Everybody sees it for 3 seconds. If it is disguised, it turns back at once. **Every borrowed face after that lasts 6 seconds less** (40, or 30 with three people left; never under 12) |
+| Why this order | The doors give you places to rest first. Then the work goes outside, where it is dangerous, and the monster gets weaker with every nest: the end is a chase and not a guessing game |
+| Length | With five bots and a monster that does nothing: about 2.5 minutes for the doors, 1 for the nests, 1 for the road. Real people: aim for 8 to 10 minutes |
 
 ### Against a clever player
 | It does | What stops it |
 |---|---|
-| Waits at one line | There are two more, and it can't see which one people work on |
-| Waits at a generator | Three of them, each lights the lamp |
-| Waits on a lit path | In the light it has no borrowed face, walks at 12, and after 5 seconds everybody sees it |
-| Knocks mirrors down | Twice a round, 5 seconds each, everybody hears the glass and sees it. The mirror only falls out, it doesn't break |
-| Turns a finished mirror away | Not possible. A finished line stays |
-| Goes afk, or hides as a person all round | The work goes on without it, and they win |
-| Pretends to help | It can't touch a mirror. Somebody who never carries one is worth a second look |
+| Waits at one door | Ten others, and any of them counts |
+| Claws the paint off | Twice a round, 6 seconds, everybody hears and sees it. The door can be painted again |
+| Is in the house when it is painted | It is slowed to 6 and seen until it is out, and can't come back in |
+| Waits at one nest | Three more than needed, as far apart as the map allows. Somebody else burns another, and it is shown |
+| Waits at a road | Two more, over 300 studs away |
+| Goes afk, or hides as a person all round | The work goes on without it, and they win (played to the end like that) |
+| Pretends to help | It can't paint and can't light a match. Somebody who never does either is worth a second look |
 
 **Fun for it:** picking the right face at the right moment, walking along with a group, being the one who "guards" the door, watching two friends run from each other.
 
@@ -62,16 +58,17 @@ No "freak show", no fortune teller, no jokes about Travellers or Roma. The fair 
 | | |
 |---|---|
 | Speed 17, out of breath after 11 s, then 12 for 4 s | Like the others |
-| **Blow: the hook** | One long arm shoots out past you, harmless, and **hits on the way back**. Reach 10. Out 0.45 s, back 0.25 s. Answer: step in towards it or sideways. Running straight away is the wrong answer. A miss slows it for 1.4 s |
-| **Passive: it folds.** Buff | It gets through crawl holes, the only monster that can. 2.2 s, bones creaking, and the same hole is closed to it for 30 s. **Never through windows:** they belong to the survivors (Brady's rule) |
-| Drawback | Glass. A mirror held at it, or standing in the light of the lamp, breaks its shape |
+| **Blow: the hook** | One long arm shoots out past you, harmless, and **sweeps back across its front**. It counts at 0.60 s, reach 10. 14 of 14 on the test bench hit where the arm is. Answer: step in towards it or sideways. Running straight away is the wrong answer. A miss slows it for 1.4 s |
+| **Passive: thin.** Buff | It is no wider than a person and fits through every door, also those that are too small for the others. **Never through windows:** they belong to the survivors (Brady's rule). Crawl holes are dropped: the map has none, and a door says the same with nothing to learn |
+| Drawback | It can't cross **a blue door**, not in disguise either: ask your friend to step inside. And its nests: each one that burns shortens the disguise |
 
 ### The ability: a borrowed face
 1. **Learn a face.** Look at a survivor within 45 studs for 2.5 seconds in all. The others are grey in the choice.
-2. **Hold** the key to choose, **tap** for the last one. It folds together for 1.6 s: loud cracking, heard from 60 studs. Whoever sees it knows. On the ground stays **an empty, crumpled husk** for 60 seconds, as evidence.
-3. **Now it is that person:** body, clothes, accessories, walk, run, lamp. The same sizes and hit shape as everybody. It can crouch and switch the lamp. It **can't hit, carry, call out or jump a window**, and that last one is also a tell: ask it to follow you through one.
+2. **Hold** the key to choose, **tap** for the last one. It folds together for 1.6 s: loud cracking, heard from 60 studs. Whoever sees it knows. On the ground stays **a flat heap of its black hair** for 60 seconds, as evidence (it was to be an empty husk, but nothing of ours may look like somebody's skin).
+3. **Now it is that person:** body, clothes, accessories, walk, run, lamp. The same sizes and hit shape as everybody. It can crouch and switch the lamp. It **can't hit, carry or jump a window**, and that last one is also a tell: ask it to follow you through one.
+   **Once per disguise it can call:** it plays the last call that player really made, in that player's voice, exactly the same, only the end goes flat. Our own recorded lines, never anybody's microphone. If that player hasn't called yet, it has nothing to say.
 4. **The same key turns it back:** 1.2 s. The body jerks upright, the arms fall down too long, it screams. It hardly moves meanwhile (4 studs/s), and its first blow comes 0.5 s later at the earliest.
-5. 40 seconds at most, then it turns back by itself. 28 seconds until the next time, 3 if it took it back while folding.
+5. 40 seconds at most (6 less for every nest that burned), then it turns back by itself. 28 seconds until the next time, 3 if it took it back while folding.
 
 **What it gains, in numbers.** It stands 5 studs from you and turns back. You need 0.4 s to understand, then sprint at 19.5: you are 16 studs ahead when it can move. Fresh, you get away. Without breath you only jog at 13.5, you are 11 ahead, and it has you within a second or two. **So the disguise never gives a free hit. It wins by choosing the moment.** What it runs in disguise is missing from its breath afterwards.
 
@@ -81,20 +78,21 @@ No "freak show", no fortune teller, no jokes about Travellers or Roma. The fair 
 | Look | **It is a mirror image: the lamp is in its left hand.** Everybody else carries it in the right | A close look, about 40 studs by night |
 | Look | It is cold, everybody's breath smokes. **Its breath doesn't** | 15 studs |
 | Listen | One dry knuckle crack every 7 to 10 s | 18 studs |
-| Ask | **It never answers.** Call out (`C`), a real friend calls back | You are heard 150 studs away |
-| Test | The mirror | Both hands, half speed, 1.2 s |
+| Listen | **It only says what your friend has already said.** The same call twice, the second one flat at the end: that wasn't your friend | You have to listen |
+| Ask | Call out (`C`): a real friend can answer with something new. It can't | You are heard 150 studs away |
+| Test | A blue door. A friend can follow you in | You have to be at one |
 | Test | A flare: its shape breaks and it is stunned for 4.5 s. At a friend it does nothing and is gone | A flare |
-| World | Crows sit in the corn and on the roofs. They go quiet within 40 studs of it, disguised or not | You have to notice |
+| World | Crickets and a far dog. They stop within 40 studs of it, disguised or not | You have to notice |
 
 The left hand must work for everybody: it is said in one line at the start and on the death screen, and never by the HUD during a round.
 
 ## The hard cases
 | Case | Rule |
 |---|---|
-| Real avatars | `Humanoid:GetAppliedDescription()` of the living character, built once at the start of the round for everybody and kept hidden, because clothes take seconds to load. If somebody's clothes do not load, that face is simply not on offer |
+| Real avatars | The copy is a clone of the living character, made when the face is learned, so clothes and walk are already loaded |
 | Name | No names float over anybody in a hunt already. While it is disguised, everything that reads `DisplayName` near it gets the copied name |
 | Voice chat | Other people must not hear the monster's own microphone from the borrowed body. It is silent for survivors in every round with this monster. Its text chat too. **Has to be built and tested on a live server** |
-| Friends on a call | Nobody can stop "where are you?". So the disguise must also work in the ten seconds before anybody asks: at a distance, in fog, in the corn, when people are busy. The rest of its strength (folding, the hook) needs no lie. **Compare win rates of groups and strangers in the first playtest** |
+| Friends on a call | Nobody can stop "where are you?". So the disguise must also work in the ten seconds before anybody asks: at a distance, in fog, between the trees, when people are busy. The rest of its strength (folding, the hook) needs no lie. **Compare win rates of groups and strangers in the first playtest** |
 | Two of the same side by side | Allowed. It is the best moment of the game, and the left hand settles it. The choice shows a mark when the real one is within 60 studs of it |
 | Somebody caught | Is announced for every other monster at once. **Here only after 45 s, or when it drops that face.** So for a moment nobody knows whether that friend is still a friend |
 | The copied person leaves or is caught while copied | It keeps the look until it turns back |
@@ -108,48 +106,79 @@ The left hand must work for everybody: it is said in one line at the start and o
 | s | |
 |---|---|
 | 0 | It lays one long hand on your shoulder from behind and turns you round, almost gently |
-| 0.5 | You sink to your knees. It bends down to your height, face to face, and its blank face begins to look like something |
-| 1.3 | It folds in on itself, its loose skin closes round it like a coat. **Until here a flare saves you** |
-| 1.9 | The coat falls away. **You are standing there.** The copy straightens its jacket and tilts its head |
+| 0.5 | You sink to your knees. It bends down to your height, face to face, and its mouth opens much too far |
+| 1.3 | It folds in on itself, its hair closes over it. **Until here a flare saves you** |
+| 1.9 | The hair falls away. **You are standing there.** The copy straightens its jacket and tilts its head |
 | 2.4 | It turns and walks off with your lamp, in its left hand. The camera stays low behind the one who kneels. Dark |
 
 Third person. Nothing is taken off the victim, no blood. The body is gone afterwards, and the card says "You went missing". It wears that face for the next 20 seconds for free.
 
 ## Body
-**Silhouette:** a person folded wrong. Standing 8.6 studs, but always stooped to about 7. Knuckles almost on the ground, the neck reaching forward like a heron's, a hump of loose, empty skin over the shoulders that hangs down the back like a wet coat. In a doorway: a coat on a hook, until it unfolds.
-- **Face:** smooth and unfinished, like a thumb pressed into clay. Two shallow dents with a pale shine far inside, a seam where a mouth would be. It opens only for the scream.
-- **Skin:** pale grey-yellow like old candle wax, darker in the folds. Dry. No wounds, no stitches, no blood.
-- **Hands:** four long joints. The left arm is a little longer than the right.
-- **Moves:** too carefully, as if it had read how walking works. Then all at once, on knuckles. Joints bend a little too far and stop.
-- **Not like the others:** no antlers or fur (Wendigo), no hat, sack or straight height (El Silbón), no ape or bear, no wings, no dog.
-- **Sound that is only his:** knuckles cracking one after another like a hand making a fist, then a breath **in**.
+Pictures: `art/our-four/skinwalker-body.jpg`, `-face`, `-moves`, `-scream`. Build log: `method/builds/double.md`.
+**At first glance:** a pale face that grins, hanging in black hair, much too low.
+- **Shape:** 8.6 studs unfolded, always stooped to about 7. Arms down to the shins, an animal's hind legs with the heel high off the ground, ribs, an empty belly, a long thin neck held out in front.
+- **Face:** a human face that doesn't belong to it. It ends in a rim, sits five degrees crooked, one eye hole has slipped, and the grin goes further round than a mouth does. Deep in the holes two pale discs throw the light back.
+- **Mouth:** opens 48 degrees, only for the scream, the blow and the end.
+- **Hair:** long, black and greasy from the crown over the back, on the backs of arms and legs. The skin between is grey, dry and dark.
+- **Moves:** too carefully, as if it had read how walking works. Then all at once, on its hands.
+- **Not like the others:** no antlers, no skull, no hooves (Wendigo), no hat or sack (El Silbón), no ape's bulk (Bigfoot), no dog's head (Chupacabra).
+- **Sound that is only its:** knuckles cracking one after another like a hand making a fist, then a breath **in**.
+- **Not gory:** no blood, no stitches, no wounds, and nobody's skin comes off on screen.
 
 ## Checked against the others
 | | Lies with | Your answer |
 |---|---|---|
-| Wendigo | a voice, from far away, never seen | don't follow voices |
+| Wendigo | a voice, from far away, never seen, any line it likes | don't follow voices |
 | Krampus | standing still among costumes | count them |
-| **The double** | **a body, close up, that never speaks** | **look, ask, show it a mirror** |
+| **The Skinwalker** | **a body, close up, that can only repeat** | **listen for the same words twice, look at the lamp, go through a blue door** |
 
-Its three neighbours in the missions: the Yeti also has three ways out, and Bigfoot also has things to carry. New here: what you carry protects you and tests your friends, you aim light by hand, and the exits are paths you see grow. If it still feels like the Yeti in a playtest, the generators go first.
+**Verbs no other mission has:** paint, and burn. The Yeti also has three ways out. What is new: the first job makes the map safer for you, the second makes the monster weaker, and both are seen by everybody.
 
 ## Map
-**Layout: `art/source/fair/plan.py`**, picture `art/our-four/fetch-fair-plan.png`: 15 places, their paths, three cranks at least 285 studs from each other and 165 from the wheel, and a solved line of mirrors to every road for 2, 3, 4 and 5 mirrors. No line goes through a building. The Fetch's Claude builds it, the maps' Claude looks it over.
+**Layout: `art/source/fair/plan.py`**, picture `art/our-four/skinwalker-map-plan.png`. The places and paths stay as they were; only what stands there changed from an Irish cornfield to a hollow. (The plan still draws the lines of mirrors of the first mission. They are not built any more.) We build it, the maps' Claude looks it over.
+About 620 x 620 studs, steep wooded slopes all round, fog on the ground, a creek along the west. **Landmark:** the big wheel with the arc lamp. Second one: the white church tower. Third: the coal tipple.
 
-About 620 x 620 studs, corn on all sides. Landmark: the big wheel with the arc lamp, visible everywhere. **Places:** big wheel, Mirror House (empty frames, a small maze with two ways out), merry-go-round, midway with stalls to jump over, dance tent, swing boats, animals' stalls, wagons of the fair people, ticket gate, farm with a barn, threshing machine, scarecrow field. Three roads: gate, farm, river. Corn 7 studs high: hides a crouching survivor completely, and rustles for anybody who runs.
-Colour: green-black corn, a sick yellow sky glow, warm bulbs only where something can be done.
+| In `plan.py` | Is now |
+|---|---|
+| Big wheel, Merry-go-round, Midway west and east, Swing boats, Ticket gate | The homecoming fair, as planned |
+| Mirror House | **The church** with its graveyard |
+| Dance tent | Supper shed: long tables, food still on them |
+| Animals' stalls | Stock barn |
+| Wagons | The company store |
+| Barn | Barn |
+| Threshing machine | **Coal tipple** on its legs |
+| Scarecrow field | The first homestead, with a corn patch and a scarecrow |
+| Boathouse | Grist mill and a swinging footbridge |
+| Hay ricks | A row of three miners' houses |
+| Pump and cart | One-room school |
+| Roads: Gate, Farm, River | The mouth of the hollow, the tipple road, the ford |
+
+Colour: blue-grey fog, rust and dead leaves, warm bulbs only where something can be done. Blue doors are the one cold, clear colour, so you see from far away which house is safe. A burning nest is the only big fire.
 
 ## Sounds and voices
-At most 3,000 of the credits that are left, so that 5,000 stay. In layers from the approved set first. New: cracking (3), breath in, scream, hanging a mirror, turning a frame, crank, arc lamp, fairground organ that is out of tune (1 loop), crows. Players: 8 lines in 6 voices, such as "Is that really you?", "Which hand is your lamp in?", "Say something!", "There's two of you!", "I've got a mirror!".
+At most 3,000 of the credits that are left, so that 5,000 stay. In layers from the approved set first. New: cracking (3), breath in, scream, arc lamp, fairground organ that is out of tune (1 loop), crickets that stop. Players: 8 lines in 6 voices, such as "Is that really you?", "Which hand is your lamp in?", "Say something!", "There's two of you!", "Get behind the blue door!".
 
-## Film, after Brady has said yes to the mission
-Four takes, about 60 s. The corn and somebody walking into it, and out of it again at the same gate. A mirror is carried, in it a second person who isn't there. Two friends with lamps, one in the wrong hand. The lamp, the path, and at the end one of you too many on the road. It is never seen whole.
+## Film
+**Shot plan, 26 Dec 2026. Our decision, Brady hasn't seen it.** The coordinator said to start with what is cheap to change, so there is a rough version in `Cinema/Films/Double` and no narrator recorded. Four takes, 67 s, about 65 words. It is never seen as itself, and the one in front of the glass is a copy of whoever watches, so nobody is accused before the round.
+
+| | Shows | Words |
+|---|---|---|
+| 1. The grave, 15 s | The newest grave, dug open from inside. The camera lifts to the church, where the light is on | Sallow Fork, Kentucky, 1962. On Tuesday they buried a man. On Friday he came home for supper |
+| 2. Supper, 18 s | Five at a long table. Four eat, he sits with flat hands. Behind him a covered mirror. The bulbs go out for a second and a half, and only he is left, looking at us | The mirrors were covered, as they are after a death. So nobody saw what sat down with them. By morning the hollow was empty |
+| 3. The door, 15.5 s | Somebody paints a door blue by lamplight, a friend walks in past the brush | While one house lets it in, every road leads back here. So paint the doors blue. It can't come past that. Then burn its nests, and get out |
+| 4. The threshold, 18.5 s | A friend walks in through the blue door. Then you come a second time, and stop before it, the lamp in the left hand. Only the head tips over. Black, one crack | A friend can follow you in. If somebody stops at the door, look which hand holds the lamp |
+
+**Before the narrator is recorded:** Brady's yes, a look at a map of Kentucky for a real Sallow Fork, and the credits (at most 3,000 for this monster).
+
+## Still to check
+**Brady, 26 Dec 13:41 ET, about all monsters:** *"make sure u rlly researching dead by daylight and using it as inspo"*. The monsters thread writes that research down for everybody. Then compare: how far apart the doors and nests are, how many spare ones, what guarding is worth, how long chases last. Principles only, not their characters or exact mechanics.
 
 ## Order of work
 1. This page. 2. Body, rig, moves, hook, folding, finisher in Blender, checked for clipping. 3. The disguise alone in a test place with two real clients. 4. The mission. 5. The map. 6. Sounds, film, narrator.
 
 ## Sources
 Skin-walkers: [Wikipedia, with Keene's words](https://en.wikipedia.org/wiki/Skin-walker), [National Geographic on the Rowling debate](https://www.nationalgeographic.com/adventure/article/160311-history-of-magic-in-north-america-jk-rowling-native-american-stereotypes). We could not open Keene's own post, and found no Navajo author on this directly.
-Fetch: [Wikipedia](https://en.wikipedia.org/wiki/Fetch_(folklore)). Stray sod: [Wikipedia](https://en.wikipedia.org/wiki/Stray_sod), [schools' collection, Cavan](https://duchas.ie/en/cbes/5044784/5037752).
+Blue doors (haint blue): [Wikipedia](https://en.wikipedia.org/wiki/Haint_blue), [Snopes](https://www.snopes.com/articles/463906/southerners-paint-porch-ceilings-blue/), [Atlas Obscura](https://atlasobscura.com/places/haint-blue-porch-ceilings), [The Awl](https://www.theawl.com/2018/01/haint-blue-the-ghost-tricking-color-of-southern-homes-and-gullah-folktales/).
+Appalachia, read ourselves: [National Geographic on "haunted Appalachia" and what folklorists think of it](https://www.nationalgeographic.com/culture/article/real-haunted-appalachia-folktales), [Dazed on skinwalkers on TikTok](https://www.dazeddigital.com/life-culture/article/50931/1/skinwalkers-the-creepy-creatures-terrifying-tiktok), [the pale crawler](https://www.urbanlegendsmysteryandmyth.com/2025/11/the-internets-most-terrifying-new.html). Only as a search summary: [covered mirrors](https://blindpigandtheacorn.com/mirrors-in-appalachia/), [an old time burial](https://www.appalachianhistory.net/2023/07/an-old-time-appalachian-burial.html). Pictures: image searches for "appalachian skinwalker"; we keep none of them here, they belong to their artists.
 Games: [Among Us, Shapeshifter](https://www.innersloth.com/role-peek-the-shapeshifter/) (limited time, visible change, evidence, and "two of the same Crewmate in one room" is the fun part). [Team Fortress 2, spy checks](https://wiki.teamfortress.com/wiki/Spy-check) (can't attack without losing the disguise, cheap tests for everybody). [Lethal Company, Masked](https://nichegamer.com/lethal-company-masks-masked-guide) (arms held out: a sign in the body, not in the interface). [A fan's disguise killer for Dead by Daylight](https://forums.bhvr.com/dead-by-daylight/discussion/200517/disguising-as-survivor-killer-concept) (read as a search summary only, like the pages on Team Fortress 2, Lethal Company, the fetch and the stray sod).
 Roblox: [Humanoid](https://create.roblox.com/docs/reference/engine/classes/Humanoid).

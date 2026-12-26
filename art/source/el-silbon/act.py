@@ -130,6 +130,8 @@ def main(a):
             continue
         do = read(q)
         put_all(rig, B.pose(**do))
+        for n, on in (("Sack", B.open < .5), ("SackOpen", B.open >= .5), ("SackInside", B.open >= .5)):
+            bpy.data.objects[n].hide_render = not on
         if man and "kill" in do:
             held(man, stand, do["kill"])
         views = view.split("+")

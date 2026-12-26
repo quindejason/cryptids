@@ -15,7 +15,7 @@ local Voices = require(ReplicatedStorage.Shared.Voices)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
-local DIG, CALM, TURN = 5, 1.5, 1 -- seconds: dig out, talk out of hiding, turn around
+local CALM, TURN = 1.5, 1 -- seconds: talk out of hiding, turn around
 local MOST = 20 -- there are 24 people, and some must be left over so that nobody can guard the last one
 local ANSWERS, AT_ONCE = 125, 3 -- how near you have to call for an answer (less in a gust), and how many answer, one after another
 local SCARED, BRAVE, FEAR = 6, 14, 14 -- it frightens them for so long, then not again for so long, from so near
@@ -152,7 +152,7 @@ return function(kit)
 	local function tell()
 		State:SetAttribute("Missing", #home > 0 and "On the train: " .. table.concat(home, ", ") or "Call out and listen for an answer")
 	end
-	kit:objective(1, "Find the lost passengers and send them back to the train", need, 2)
+	kit:objective(1, "Find the lost passengers and send them back to the train", need, 3)
 	tell()
 
 	------------------------------------------------------------ bodies and voices
@@ -338,7 +338,9 @@ return function(kit)
 		sitDown(p)
 		speak(p, "Thanks", 60)
 		if not boarding then
-			kit:progress(math.min(#home, need))
+			if State:GetAttribute("Stage") == 1 then -- those who come later are welcome, but the bar belongs to the wood by then
+				kit:progress(math.min(#home, need))
+			end
 			tell()
 			if need - #home == 1 then
 				conductor("Last")
@@ -372,7 +374,9 @@ return function(kit)
 
 	for _, p in lost do
 		if p.kind == "Buried" then
-			p.task = kit:station(p.place, { action = "Dig them out", object = "Somebody under the snow", seconds = DIG, sound = "Dig", range = 9 })
+			p.task = kit:task(p.place, { action = "Dig them out", object = "Somebody under the snow", job = "Buried", range = 9, done = function()
+				free(p)
+			end })
 		else
 			local cf = p.place.CFrame - Vector3.new(0, 2.5, 0)
 			body(p, p.name, cf)
@@ -619,11 +623,6 @@ return function(kit)
 	while #home < need do
 		task.wait(0.25)
 		local now, lull = os.clock(), Storm.gust() < 0.25
-		for _, p in lost do
-			if p.task and p.task.complete then
-				free(p)
-			end
-		end
 		if now > spokeAt and lull then -- by themselves they call only now and then (Brady). To find them, call out
 			spokeAt = now + kit.rng:NextNumber(35, 60)
 			local p = lost[kit.rng:NextInteger(1, #lost)]
@@ -647,16 +646,90 @@ return function(kit)
 		end
 	end
 
+	------------------------------------------------------------ wood for the boiler
+	-- While they searched, the engine went cold. The wood lies far out, and it can be thrown into any car from either side: he can stand at one of them,
+	-- and the train itself is still safe. (Our own idea: wood was carried along the whole way in those years.)
+	local alive = #Actors.survivors()
+	local logs, stacked = math.clamp(alive, 2, 6), 0
+	kit:objective(2, "Bring firewood to the train. Any car", logs, 3)
+	kit:announce("The boiler has gone cold. It needs wood")
+	kit:sound("Steam", props.Whistle, 0.8, 200)
+	local piles, throws = {}, {}
+	for _, cf in Spots.find(kit, logs + 3, { apart = 55, away = { { car, 95 } }, near = { car, 240 }, size = Vector3.new(4, 4, 4) }) do
+		local t = kit:item("Firewood", cf)
+		table.insert(piles, { t = t, clear = kit:marker(t.part, "Firewood", "") })
+	end
+	kit.onDrop = function(name, t)
+		if name == "Firewood" then
+			table.insert(piles, { t = t, clear = kit:marker(t.part, "Firewood", "") })
+		end
+	end
+	for _, which in CARS do
+		for side = -1, which.door and -1 or 1, 2 do
+			local spot = Instance.new("Part")
+			spot.Name, spot.Size, spot.Anchored, spot.Transparency = "WoodSpot", Vector3.one, true, 1
+			spot.CanCollide, spot.CanQuery, spot.CanTouch = false, false, false
+			spot.Position = door(side, 5.4, which) + Vector3.new(0, 1.6, 0)
+			spot.Parent = kit.map
+			local clear = kit:marker(spot, "Wood goes here", "Firewood")
+			local t = kit:task(spot, {
+				action = "Throw in the wood", object = "Boiler wood", job = "Firewood", range = 11, needs = "Firewood", why = "Find firewood first",
+				can = function(a)
+					return a.carrying == "Firewood"
+				end,
+				done = function(a)
+					kit:letGo(a, true)
+					stacked += 1
+					kit:progress(stacked)
+					if stacked < logs then
+						kit:announce(logs - stacked == 1 and "One more piece of wood" or logs - stacked .. " more pieces of wood")
+					end
+				end,
+			})
+			table.insert(throws, function()
+				t.remove()
+				clear()
+				spot:Destroy()
+			end)
+		end
+	end
+	while stacked < logs do
+		task.wait(0.1)
+		for i = #piles, 1, -1 do
+			if not piles[i].t.active then -- somebody has it
+				piles[i].clear()
+				table.remove(piles, i)
+			end
+		end
+	end
+	kit.onDrop = nil
+	for _, close in throws do
+		close()
+	end
+	for _, p in piles do
+		local model = p.t.part.Parent
+		p.clear()
+		p.t.remove()
+		model:Destroy()
+	end
+	for _, s in Actors.survivors() do
+		if s.carrying == "Firewood" then
+			kit:letGo(s, true)
+		end
+	end
+	kit:sound("FireWhoosh", props.Whistle, 1, 200)
+
 	------------------------------------------------------------ all aboard
 	boarding = true
 	conductor("Board")
 	State:SetAttribute("Missing", "")
-	kit:objective(2, "Get on the train", #Actors.survivors(), 2)
+	kit:objective(3, "Get on the train", #Actors.survivors(), 3)
 	kit:announce("The train leaves in " .. LEAVES .. " seconds")
 	kit:sound("TrainWhistle", props.Whistle, 1.2, 900)
 	local clears, aboard = {}, 0
-	-- where they stand in the cook car: in front of the long table, so that they see everybody they brought home
-	local STAND = { { -3, -2 }, { -3, 0.2 }, { -5.6, -2 }, { -5.6, 0.2 }, { -8.2, -2 }, { -8.2, 0.2 }, { -10.8, -1.8 }, { -10.8, 0.2 }, { -10.8, 2.2 }, { -0.4, -2.6 } }
+	-- where they stand in the cook car: in front of the long table, so that they see everybody they brought home. Every row looks
+	-- between the heads of the row before it. West of -7 there are shelves on the north side
+	local STAND = { { -2.8, -2.6 }, { -2.8, -0.4 }, { -2.8, 1.8 }, { -5.4, -1.5 }, { -5.4, 0.7 }, { -8, -1.2 }, { -8, 1 }, { -10.6, 0 }, { -10.6, 2.2 }, { -0.4, -2.6 } }
 	for side = -1, 1, 2 do
 		local step = Instance.new("Part")
 		step.Name, step.Size, step.Anchored, step.Transparency = "Step", Vector3.one, true, 1
