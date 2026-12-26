@@ -441,15 +441,7 @@ local Items = {
 	["Flash camera"] = { piece = "CharmCamera", s = 1 },
 	["Storm lamp"] = { piece = "CharmLamp", s = 1 },
 	Headlight = { piece = "ForkHeadLamp", s = 1, lie = CFrame.Angles(math.pi / 2, 0, 0) },
-	Bone = { -- the one in El Silbon's film, along X, with the rings that say which note it is
-		{ S.Cylinder, Vector3.new(1.5, 0.19, 0.19), CFrame.new(), rgb(150, 132, 98), M.Slate },
-		{ S.Ball, Vector3.one * 0.34, CFrame.new(0.76, 0, 0.1), rgb(150, 132, 98), M.Slate },
-		{ S.Ball, Vector3.one * 0.34, CFrame.new(0.76, 0, -0.1), rgb(150, 132, 98), M.Slate },
-		{ S.Ball, Vector3.one * 0.32, CFrame.new(-0.76, 0, 0.1), rgb(150, 132, 98), M.Slate },
-		{ S.Ball, Vector3.one * 0.32, CFrame.new(-0.76, 0, -0.1), rgb(150, 132, 98), M.Slate },
-		{ S.Cylinder, Vector3.new(0.06, 0.23, 0.23), CFrame.new(0.2, 0, 0), rgb(48, 34, 24), M.Slate },
-		{ S.Cylinder, Vector3.new(0.06, 0.23, 0.23), CFrame.new(-0.05, 0, 0), rgb(48, 34, 24), M.Slate },
-	},
+	Bone = { piece = { "BoneThigh", "BoneArm", "BoneRibs", "BoneBack" }, s = 1, tint = rgb(206, 178, 134) }, -- art/source/timber/bones.py
 	Flare = {
 		{ S.Cylinder, Vector3.new(1.3, 0.3, 0.3), CFrame.new(), rgb(158, 34, 26), M.Plastic },
 		{ S.Cylinder, Vector3.new(0.42, 0.31, 0.31), CFrame.new(-0.1, 0, 0), rgb(206, 190, 150), M.Cardboard },
