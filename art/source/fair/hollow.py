@@ -80,17 +80,20 @@ def Church():
     x = -W / 2 - T - .35
     e = 24.0
     q = dict(out="clap", inn="boards", studs=False, miss=.0, foot=1.3)
-    louver = lambda: hole(3.2, 3.6, 18, 22.6, "gap")
-    h.wall((x - T, -T), (x + T, -T), F, e, [win(3.4, 10.5, 3.2, 4), louver()], **q)
-    h.wall((x + T, -T), (x + T, T), F, e, [hole(T - 2.25, 4.5, F, F + 7.5, "gap"), louver()], **q)
-    h.wall((x + T, T), (x - T, T), F, e, [win(3.4, 10.5, 3.2, 4), louver()], **q)
-    h.wall((x - T, T), (x - T, -T), F, e, [door(T - 2.25, F, lamp=True), louver()], **q)
+    h.wall((x - T, -T), (x + T, -T), F, e, [win(3.4, 10.5, 3.2, 4)], **q)
+    h.wall((x + T, -T), (x + T, T), F, e, [hole(T - 2.25, 4.5, F, F + 7.5, "gap")], **q)
+    h.wall((x + T, T), (x - T, T), F, e, [win(3.4, 10.5, 3.2, 4)], **q)
+    h.wall((x - T, T), (x - T, -T), F, e, [door(T - 2.25, F, lamp=True)], **q)
     h.floor(x - T + .1, x + T + .1, -T + .1, T - .1, F, "x", .22, .6)
     h.floor(x - T + .1, x + T - .1, -T + .1, T - .1, 16.6, "x", .22, .5)
     for i in range(4):                                       # louvres of the belfry
         m = Z(90 * i)
+        h.s.box((3.6, .14, 4.6), m @ V(0, -T - .40, 0) + V(x, 0, 20.3), IRON, m)
+        for q in (-2.0, 2.0):
+            h.s.box((.5, .5, 5.2), m @ V(q, -T - .46, 0) + V(x, 0, 20.3), h.w.trim, m)
+        h.s.box((4.9, .6, .4), m @ V(0, -T - .5, 0) + V(x, 0, 22.9), h.w.trim, m)
         for j in range(6):
-            c = m @ V(0, -T, 0) + V(x, 0, 18.5 + .72 * j)
+            c = m @ V(0, -T - .56, 0) + V(x, 0, 18.4 + .74 * j)
             h.s.box((3.5, .5, .12), c, h.w.trim, m @ X(38))
     h.s.box((2 * T + 1.3, 2 * T + 1.3, .5), (x, 0, e + .1), h.w.trim)
     cone(h, x, 0, e + .3, 36, T)
@@ -231,15 +234,15 @@ def Tipple():
     k = dict(out="tin", inn=None, core=False, miss=.03)
     t = gable(0, D, E, p)
     h.wall((-W / 2, -D / 2), (W / 2, -D / 2), F, E, [win(6, F + 3.4, 4.4, 3.4, broken=True), win(22, F + 3.4, 4.4, 3.4)], **k)
-    h.wall((W / 2, -D / 2), (W / 2, D / 2), F, E, [door(2.2, F, lamp=True, leaf=None)], top=t, **k)
+    h.wall((W / 2 - .04, -D / 2 + .04), (W / 2 - .04, D / 2 - .04), F, E, [door(2.2, F, lamp=True, leaf=None)], top=t, **k)
     h.wall((W / 2, D / 2), (-W / 2, D / 2), F, E, [hole(12, 8, F + 4.2, F + 10.4, "gap"), win(25, F + 3.4, 4.4, 3.4)], **k)
-    h.wall((-W / 2, D / 2), (-W / 2, -D / 2), F, E, [door(11.2, F, leaf=None)], top=t, **k)
+    h.wall((-W / 2 + .04, D / 2 - .04), (-W / 2 + .04, -D / 2 + .04), F, E, [door(11.2, F, leaf=None)], top=t, **k)
     h.floor(-W / 2, W / 2, -D / 2, D / 2, F, "x", .26, .7, holes=[(-6, 2, 1.0, 6.4)])
     h.rail((-6.2, .8), (2.2, .8), F, 3.2); h.rail((-6.2, .8), (-6.2, 6.6), F, 3.2); h.rail((2.2, .8), (2.2, 6.6), F, 3.2); h.rail((-6.2, 6.6), (2.2, 6.6), F, 3.2)
     top = h.roof(-W / 2, W / 2, -D / 2, D / 2, E + .34, p, "tin", 1.4, 1.4, holes=[(6, 11, 2, 7, -1)])
     # the raised middle with the wheel
-    h.wall((-7, -3.6), (3, -3.6), 30.2, 36, out="tin", inn=None, core=False, miss=0); h.wall((3, -3.6), (3, 3.6), 30.2, 36, out="tin", inn=None, core=False, miss=0, top=gable(0, 7.2, 36, 28))
-    h.wall((3, 3.6), (-7, 3.6), 30.2, 36, out="tin", inn=None, core=False, miss=0); h.wall((-7, 3.6), (-7, -3.6), 30.2, 36, out="tin", inn=None, core=False, miss=0, top=gable(0, 7.2, 36, 28))
+    h.wall((-7, -3.6), (3, -3.6), 30.2, 36, out="tin", inn=None, core=False, miss=0); h.wall((2.96, -3.56), (2.96, 3.56), 30.2, 36, out="tin", inn=None, core=False, miss=0, top=gable(0, 7.12, 36, 28))
+    h.wall((3, 3.6), (-7, 3.6), 30.2, 36, out="tin", inn=None, core=False, miss=0); h.wall((-6.96, 3.56), (-6.96, -3.56), 30.2, 36, out="tin", inn=None, core=False, miss=0, top=gable(0, 7.12, 36, 28))
     h.roof(-7, 3, -3.6, 3.6, 36.3, 28, "tin", .9, .9)
     # the chute up the hill at the back
     a, b = V(-2, D / 2 - .5, F + 5.4), V(-2, D / 2 + 26, 32)
@@ -416,8 +419,8 @@ def Mill():
                 e = min(L, q + r.uniform(1.2, 2.4))
                 h.s.box((e - q - .06, 1.1 + r.uniform(-.1, .2), .9), a + d * (q + e) / 2 + V(0, 0, -1.6 + .92 * row), STONES, Z(ang + r.normal(0, 1)), cut=.12)
                 q = e
-    h.wall((-W / 2, -D / 2), (W / 2, -D / 2), F, E, [win(3, F + 3, 3.4, 3.4, lit=True), door(12, F, lamp=True), hole(12.2, 4.2, U + .1, U + 7, "gap", tag="hatch")], **k)
-    h.wall((W / 2, -D / 2), (W / 2, D / 2), F, E, [win(7, F + 3, 3.4, 3.4), win(7, U + 3, 3.4, 3.4)], top=t, **k)
+    h.wall((-W / 2, -D / 2), (W / 2, -D / 2), F, E, [win(3, F + 3, 3.4, 3.4, lit=True), door(12, F, lamp=True), hole(7.2, 4.2, U + .1, U + 7, "gap", tag="hatch")], **k)
+    h.wall((W / 2, -D / 2), (W / 2, D / 2), F, E, [win(3, F + 3, 3.4, 3.4), win(11, U + 3, 3.4, 3.4)], top=t, **k)
     h.wall((W / 2, D / 2), (-W / 2, D / 2), F, E, [vault(4, F + 2.6, 4.4, 4.8), win(13, U + 3, 3.4, 3.4, broken=True)], **k)
     h.wall((-W / 2, D / 2), (-W / 2, -D / 2), F, E, [win(7, U + 3, 3.4, 3.4, lit=True)], top=t, **k)
     corners(h, W, D, F - .2, E - .2)
