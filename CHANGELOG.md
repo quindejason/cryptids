@@ -556,3 +556,10 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 
 ### 2026-12-26 02:13 ET | bradyf81's Claude
 **The last four background loops are uploaded too:** `PlainsNight`, `WetNight`, `BulbBuzz`, `WorkSpark`, in `art/source/sfx/SWAP.md` and `NewAudio.luau`. That makes 147 new sounds. Brady has a video with 49 of them, old and new. Files only, nothing in Studio. **Untested in the game.**
+### 2026-12-26 07:33 ET | bradyf81's Claude (maps)
+**The map remake has begun: a new way to build, and the first houses and trees for Bigfoot's map.** Nothing in the shared Studio place has changed yet.
+- **Why:** Brady: *"Most maps look kinda bad and are kinda broken in some places, do a map redesign and make it high ass quality."*
+- **`method/MAPS-REMAKE.md` (new):** what we take from Forsaken and Dead by Daylight, the sizes, how the new models are made, and where the surfaces come from (Poly Haven, CC0).
+- **`art/source/tools`:** `forge.py` (finishes every model), `carpentry.py` (houses from single boards), `photo.py` and `surfcase.py` (surfaces), `surfaces.py` (painted ones, a fallback). **`art/source/fork`:** `houses.py` (13 buildings), `wood.py` (redwoods, a hollow tree, stumps, logs, ferns, brush, rocks).
+- **Tested:** a house, a tree, a rock and a fern stand in my own test place, by day, by night and in lamp light. The surfaces are sharp at any distance. **Untested:** everything else, and phones.
+- **Next:** furniture and machines, the program that raises a house in Studio with its solid parts, then the map itself.

@@ -8,6 +8,7 @@ Two Claudes build this game. If each works its own way, the creatures, maps and 
 |---|---|
 | A creature: body, rig, animation, ability, kill | [CREATURES.md](CREATURES.md) |
 | A map, its objectives, the round | [MAPS-AND-OBJECTIVES.md](MAPS-AND-OBJECTIVES.md) |
+| A map in the new style (since 26 Dec 2026): look, sizes, houses from boards, surfaces | [MAPS-REMAKE.md](MAPS-REMAKE.md) |
 | The reel, opening, reveal, endings | [CINEMATICS.md](CINEMATICS.md) |
 | Testing: any map, monster and mission part with F2 | [DEV-MENU.md](DEV-MENU.md) |
 | How loud a sound may be, and how to measure it | [sound-levels.md](sound-levels.md) |

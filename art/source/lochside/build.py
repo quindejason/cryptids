@@ -28,6 +28,10 @@ def put(name, s, l, make, at=(0, 0, 0), yaw=0.0):
         for p, n in zip(src.p, src.n):
             dst.p.append(p @ m.T + at)
             dst.n.append(n @ m.T)
+        if hasattr(src, "ids"):                          # tools/forge.py: which faces are one board, and boards with a colour of their own
+            dst.ids += [i + dst.id for i in src.ids]
+            dst.dyes.update({i + dst.id: c for i, c in src.dyes.items()})
+            dst.id += src.id
         dst.f += [tuple(i + dst.count for i in f) for f in src.f]
         dst.uv += src.uv
         dst.count += src.count
