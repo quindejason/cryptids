@@ -179,6 +179,9 @@ local function hurt(c, s)
 	local H, now = Config.Hurt, os.clock()
 	chaseEnds(s, "hit", now)
 	s.hurt, s.hurtAt = true, now
+	if s.work then -- whatever they had their hands on
+		s.work.quit(s)
+	end
 	s.char:SetAttribute("Hurt", true)
 	s.stamina = math.max(s.stamina, H.Stamina)
 	s.slowUntil = 0

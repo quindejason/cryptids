@@ -349,6 +349,14 @@ function Commands.Take(player)
 	end
 end
 
+function Commands.Give(player, name) -- into your hands, from nowhere (DevTools/WorkBench)
+	local a, kit = live(player), hunting(player)
+	if a and kit and a.role == "Survivor" and kit:has(name) then
+		kit:empty(a)
+		kit:carry(a, name)
+	end
+end
+
 function Commands.Flare(player)
 	local a = live(player)
 	if a and a.role == "Survivor" then

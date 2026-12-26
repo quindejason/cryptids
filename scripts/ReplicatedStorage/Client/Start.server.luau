@@ -8,6 +8,7 @@ local Client = script.Parent
 local View = require(Client:WaitForChild("View"))
 local Bodies = require(Client:WaitForChild("Bodies"))
 local Boxes = require(Client:WaitForChild("Boxes"))
+local Work = require(Client:WaitForChild("Work"))
 local Calls = require(Client:WaitForChild("Calls"))
 local Chain = require(Client:WaitForChild("Chain"))
 local Controls = require(Client:WaitForChild("Controls"))
@@ -63,7 +64,7 @@ local function hands(dt)
 	end
 	for _, p in item:GetChildren() do
 		if p:IsA("BasePart") then
-			p.LocalTransparencyModifier = 0
+			p.LocalTransparencyModifier = View.working and 1 or 0 -- Client/Work shows its own
 		end
 	end
 end
@@ -92,6 +93,7 @@ RunService:BindToRenderStep("CryptidsCamera", Enum.RenderPriority.Camera.Value +
 	Odds.step()
 	Calls.step()
 	Boxes.step()
+	Work.step(dt)
 	Lens.step(dt)
 	Senses.step()
 	Effects.step(dt)

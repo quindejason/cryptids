@@ -1,0 +1,75 @@
+--[[ Everything a survivor does with their own hands (Brady, 26 Dec 2026: "more interactive", like the tasks in Among Us: 5 to 15 seconds, with a finger too).
+     Kit:task(part, { job = "Wheel", .. }) starts one, Client/Work shows it, Game/Kit counts the steps.
+     The rules are the same for all of them, so nobody has to learn them twice:
+       - you lean in close, so you see less of what is behind you. You still hear it
+       - hurrying slips. A slip can be heard 90 studs away, and costs a moment
+       - walk away and it stops. What is done stays done, for the next one too
+     A job = stages, one after the other. A stage = kind, n steps, say (what to do), sound for a step, slip for a mistake. Places are studs on a pane in front
+     of your eyes: x to the right, y up, z towards you.
+       turn    hold and go round each of `at`. turns: so often. tool, piece: from WorkKit
+       pour    hold, and keep the hook in the light. A step is a quarter of the can
+       fit     drag every piece to where it belongs. to = { x, y }, or on = a point of the thing itself
+       stroke  hold and pull from `from` to `to`. fast = only a quick one counts (a match). heap: earth or snow that goes along
+       beat    press at the right moment (Client/Beat)
+     item = how the thing you carried is held there: { at, turn, size }. pitch = how far from above you look (degrees). seconds = how long a bot takes.
+     side = from where you look, as seen from the model it belongs to (else from where you stand). out = so far in front of the thing, 0.9 if not said.
+     many = several people at once, and every step of each counts. own = everybody does their own there. lay = the piece of the first stage lies there, and goes in by sink with every step. ]]
+local V2, V3 = Vector2.new, Vector3.new
+local function deg(x, y, z)
+	return CFrame.Angles(math.rad(x), math.rad(y), math.rad(z))
+end
+local function aim(y, z) -- its own up goes along y, its front looks along z
+	y = y.Unit
+	local x = y:Cross(z).Unit
+	return CFrame.fromMatrix(V3(), x, y, x:Cross(y))
+end
+local Earth, Snow = { Enum.Material.Mud, Color3.fromRGB(108, 74, 50) }, { Enum.Material.Snow, Color3.fromRGB(214, 224, 236) }
+local Nuts = { kind = "turn", turns = 1.5, tool = "HandBrace", piece = "HandNut", say = "Hold and turn it tight, not too fast", sound = "Lever", slip = "Clank", tick = "Ratchet" }
+local function nuts(z, at, more)
+	local s = table.clone(Nuts)
+	s.at, s.n, s.z = at, #at, z
+	for k, v in more or {} do
+		s[k] = v
+	end
+	return s
+end
+
+return {
+	Wheel = { seconds = 7, pitch = 6, item = { V3(0, 0, 0), deg(0, 90, 0), 0.82 }, stages = { nuts(0.42, { V2(0, 0.56), V2(0, -0.56), V2(-0.56, 0), V2(0.56, 0) }) } },
+	Radiator = { seconds = 6, pitch = 10, side = V3(0, 0, -1), item = { V3(0, 0, 0), deg(0, 0, 0), 1 }, stages = { nuts(0.35, { V2(-0.95, 0.86), V2(0.95, -0.5), V2(0.95, 0.86) }) } },
+	Headlight = { seconds = 4, pitch = 4, item = { V3(0, 0.15, 0), deg(0, 180, 0), 1.35 }, stages = { nuts(0.35, { V2(-0.98, -0.4), V2(0.98, -0.4) }) } },
+	["Spark plugs"] = { seconds = 6, pitch = 46, side = V3(-0.35, 0, -1), stages = { nuts(0.1, { V2(-1.35, 0), V2(-0.45, 0), V2(0.45, 0), V2(1.35, 0) }, { piece = "HandPlug", turns = 1.2, say = "Screw each plug in, not too fast" }) } },
+	Battery = { seconds = 5, pitch = 58, out = 2.3, side = V3(-0.35, 0, -1), item = { V3(0, 0.05, 0), deg(50, 90, 0), 1.2 }, stages = {
+		{ kind = "fit", n = 2, say = "Drag each clamp to its own pole", sound = "FuseFit", slip = "WorkSpark", mix = true, cable = true, pieces = {
+			{ model = "HandClampA", tint = Color3.fromRGB(255, 96, 78), sign = "+", from = V2(-1.75, -0.35), on = V3(-0.3, 0.42, 0.46), turn = deg(52, 180, 0) },
+			{ model = "HandClampB", tint = Color3.fromRGB(150, 150, 156), sign = "–", from = V2(1.75, -0.35), on = V3(-0.3, 0.42, -0.46), turn = deg(52, 180, 0) },
+		} },
+	} },
+	["Fan belt"] = { seconds = 5, pitch = 8, side = V3(0, 0, -1), out = 2.1, stages = {
+		{ kind = "stroke", n = 4, scene = { "HandFunnel", V3(0, 0.75, -0.9), deg(90, 0, 0), 0.8 }, item = { V3(-0.15, -0.35, 0.35), deg(0, 0, 0), 0.9 }, from = V2(0, -0.6), to = V2(0, 0.75), limit = 5, say = "Hold and pull it over the pulley, slowly", sound = "Ratchet", slip = "Clank", tick = "Ratchet" },
+	} },
+	["Gas can"] = { seconds = 7, pitch = 12, own = true, stages = {
+		{ kind = "pour", n = 4, long = 1.35, item = { V3(0.95, 0.55, 0), deg(0, 0, 0), 0.95 }, say = "Hold, and keep the hook in the light", sound = "Pour", slip = "Splash" },
+	} },
+	Engine = { seconds = 6, pitch = 0, stages = { { kind = "beat", n = 5, word = "START", say = "Press when the hook is in the light", sound = "Winch", slip = "Boom" } } },
+
+	-- El Silbón: the bone goes where it lay, then earth over it
+	Bone = { seconds = 7, pitch = 58, own = true, stages = {
+		{ kind = "fit", n = 1, say = "Lay it where it belongs", sound = "BoneSet", slip = "Bones", ghost = true, pieces = { { model = "item", size = 1.15, from = V2(1.9, -0.7), to = V2(0, 0.1), turn = deg(0, 0, 24) } } },
+		{ kind = "stroke", n = 3, tool = "HandSpade", hold = aim(V3(0.72, 0.3, 0.62), V3(-0.55, 0.25, 0.8)), from = V2(1.9, 0), to = V2(0.25, 0), limit = 6.5, heap = Earth, lay = true, spread = 0.55, say = "Hold and push the earth over it", sound = "Dig", slip = "Clank" },
+	} },
+	-- Krampus: the present into the boots, then a match for the lamp beside them
+	Present = { seconds = 6, pitch = 34, stages = {
+		{ kind = "fit", n = 1, say = "Put it into the boots", sound = "Pickup", slip = "LogDrop", pieces = { { model = "item", size = 0.52, from = V2(1.95, 0.3), to = V2(0, 0.5), into = 0.75, turn = deg(8, 20, 0) } } },
+		{ kind = "stroke", n = 1, tool = "HandMatch", hold = deg(20, 0, 122), size = 1.35, scene = { "HandMatchbox", V3(0, -0.35, -0.2), deg(0, 0, 0), 1.35 }, from = V2(-1.15, -0.25), to = V2(1.15, -0.25), fast = 5, flame = true, lay = true, say = "Strike the match with one quick pull", sound = "FlareLit", slip = "Snap" },
+	} },
+	-- The Yeti: the charge into the hole, then tamp it down. Gently
+	Dynamite = { seconds = 7, pitch = 52, stages = {
+		{ kind = "fit", n = 1, say = "Push the charge into the hole", sound = "DynamiteBox", slip = "LogDrop", pieces = { { model = "item", size = 0.68, from = V2(1.8, -0.3), to = V2(0, 0.15), into = 0.9, turn = aim(V3(0, 0.62, 0.79), V3(0, -0.79, 0.62)) * deg(0, 0, 90) } } },
+		{ kind = "stroke", n = 3, tool = "HandRod", hold = aim(V3(0, 0.62, 0.79), V3(0, -0.79, 0.62)), from = V2(0, 1.25), to = V2(0, 0.2), limit = 4, lay = true, sink = 0.16, say = "Hold and press it home. Gently", sound = "Lever", slip = "Clank" },
+	} },
+	-- The Wendigo: somebody lies under it
+	Buried = { seconds = 6, pitch = 56, many = true, stages = {
+		{ kind = "stroke", n = 8, tool = "Mitten", hold = CFrame.new(0, -0.75, 0.45) * deg(-28, 0, 0), size = 0.6, from = V2(-0.1, 0), to = V2(2.2, 0.1), limit = 11, heap = Snow, away = true, sides = true, say = "Hold and push the snow away", sound = "Dig", slip = "IceCrack" },
+	} },
+}

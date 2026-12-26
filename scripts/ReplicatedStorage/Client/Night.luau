@@ -341,7 +341,7 @@ function Night.step(dt)
 			local reach = math.clamp((wall and wall.Distance or 3.2) - 0.7, 0, 1.75)
 			t.reach = View.ease(t.reach or reach, reach, 14, dt)
 			goal = eye * CFrame.new(0.82, -0.66, -t.reach) * CFrame.Angles(0.02, 0.03, 0)
-			holding = on
+			holding = not View.working and on or nil
 		else
 			local flat = char.PrimaryPart.CFrame.Rotation
 			local hand = char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm")
@@ -378,6 +378,8 @@ function Night.step(dt)
 			end
 			t.roof = View.ease(t.roof or 0, t.under or 0, 3, dt)
 			strong *= 1 + ((look.inside or 2) - 1) * t.roof
+			t.near = View.ease(t.near or 1, View.working and 0.3 or 1, 6, dt) -- so close to it (Client/Work) the full beam burns everything white
+			strong *= t.near
 		end
 		t.beam.Brightness, t.spill.Brightness = 5 * strong, 0.8 * strong
 		t.beam.Shadows = (goal.Position - camera.CFrame.Position).Magnitude < 8 -- only your own: every other shadowed beam is expensive

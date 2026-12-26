@@ -15,7 +15,7 @@ local Voices = require(ReplicatedStorage.Shared.Voices)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
-local DIG, CALM, TURN = 5, 1.5, 1 -- seconds: dig out, talk out of hiding, turn around
+local CALM, TURN = 1.5, 1 -- seconds: talk out of hiding, turn around
 local MOST = 20 -- there are 24 people, and some must be left over so that nobody can guard the last one
 local ANSWERS, AT_ONCE = 125, 3 -- how near you have to call for an answer (less in a gust), and how many answer, one after another
 local SCARED, BRAVE, FEAR = 6, 14, 14 -- it frightens them for so long, then not again for so long, from so near
@@ -372,7 +372,9 @@ return function(kit)
 
 	for _, p in lost do
 		if p.kind == "Buried" then
-			p.task = kit:station(p.place, { action = "Dig them out", object = "Somebody under the snow", seconds = DIG, sound = "Dig", range = 9 })
+			p.task = kit:task(p.place, { action = "Dig them out", object = "Somebody under the snow", job = "Buried", range = 9, done = function()
+				free(p)
+			end })
 		else
 			local cf = p.place.CFrame - Vector3.new(0, 2.5, 0)
 			body(p, p.name, cf)
@@ -619,11 +621,6 @@ return function(kit)
 	while #home < need do
 		task.wait(0.25)
 		local now, lull = os.clock(), Storm.gust() < 0.25
-		for _, p in lost do
-			if p.task and p.task.complete then
-				free(p)
-			end
-		end
 		if now > spokeAt and lull then -- by themselves they call only now and then (Brady). To find them, call out
 			spokeAt = now + kit.rng:NextNumber(35, 60)
 			local p = lost[kit.rng:NextInteger(1, #lost)]

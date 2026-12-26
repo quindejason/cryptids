@@ -164,5 +164,5 @@ return function(kit)
 		if got < need then
 			kit:announce(need - got == 1 and "One more bone" or need - got .. " more bones")
 		end
-	end)
+	end, "Bone")
 end

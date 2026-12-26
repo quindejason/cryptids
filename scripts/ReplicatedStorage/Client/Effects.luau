@@ -199,6 +199,17 @@ function On.Vault(char, kind)
 end
 
 local Whole = { Chupacabra = "ChupacabraKill", Mothman = "MothmanKill", Krampus = "KrampusKill" } -- one sound for the whole kill
+function On.Work(part, name, step)
+	require(script.Parent.Work).show(part, name, step)
+end
+
+-- Somebody's hand slipped at their work (Shared/Jobs).
+local SLIP = 90
+function On.Slip(name, position, who)
+	Sounds.at(name, position, who == View.player.UserId and 0.7 or 1, SLIP)
+	Cues.heard(position, "Somebody slips", SLIP)
+end
+
 function On.Box(part, name, list)
 	require(script.Parent.Boxes).show(part, name, list)
 end

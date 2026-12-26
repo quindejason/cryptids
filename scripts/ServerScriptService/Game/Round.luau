@@ -465,6 +465,11 @@ function Actions.Box(a, slot) -- Client/Boxes: take what lies there, or close it
 		kit.boxes:asked(a, slot)
 	end
 end
+function Actions.Work(a, what) -- Client/Work: a step is done, a hand slipped, or they stop
+	if a.work then
+		a.work.asked(a, what)
+	end
+end
 function Actions.Drop(a)
 	if kit and a.role == "Survivor" and not a.beingKilled then
 		kit:letGo(a, false)

@@ -179,7 +179,7 @@ return function(kit)
 	end
 	function plant(w, h)
 		h.task = kit:task(h.part, {
-			action = "Plant the dynamite", object = w.title, hold = 2.4, range = 9, needs = "Dynamite", why = "There is enough in this one",
+			action = "Plant the dynamite", object = w.title, job = "Dynamite", range = 9, needs = "Dynamite", why = "There is enough in this one",
 			can = function(a)
 				return a.carrying == "Dynamite" and not w.open and not w.lit and w.set < room
 			end,

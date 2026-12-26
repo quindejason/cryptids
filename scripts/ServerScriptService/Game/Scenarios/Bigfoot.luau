@@ -11,13 +11,13 @@ local State = game:GetService("ReplicatedStorage").State
 
 -- What is missing, the most important first. A small group only looks for the first few, and the rest is on the truck already.
 local PARTS = { "Battery", "Wheel", "Gas can", "Fan belt", "Wheel", "Gas can", "Radiator", "Spark plugs", "Wheel", "Gas can", "Wheel", "Gas can", "Headlight", "Headlight", "Gas can", "Gas can", "Gas can", "Gas can", "Gas can", "Gas can" }
-local DOES = { -- what you do with it, how long that takes, and how the list at the top of the screen calls it
-	Battery = { "Connect the battery", 2, "battery", "batteries" }, Wheel = { "Bolt on the wheel", 2.6, "wheel", "wheels" }, ["Gas can"] = { "Pour in the gas", 2.6, "gas can", "gas cans" },
-	["Fan belt"] = { "Fit the fan belt", 2, "fan belt", "fan belts" }, Radiator = { "Set in the radiator", 2.4, "radiator", "radiators" },
-	["Spark plugs"] = { "Screw in the spark plugs", 2.4, "spark plugs", "spark plugs" }, Headlight = { "Fit the headlight", 1.8, "headlight", "headlights" },
+local DOES = { -- what you do with it (how: Shared/Jobs), and how the list at the top of the screen calls it
+	Battery = { "Connect the battery", "battery", "batteries" }, Wheel = { "Bolt on the wheel", "wheel", "wheels" }, ["Gas can"] = { "Pour in the gas", "gas can", "gas cans" },
+	["Fan belt"] = { "Fit the fan belt", "fan belt", "fan belts" }, Radiator = { "Set in the radiator", "radiator", "radiators" },
+	["Spark plugs"] = { "Screw in the spark plugs", "spark plugs", "spark plugs" }, Headlight = { "Fit the headlight", "headlight", "headlights" },
 }
 local AWAY = 60 -- no part lies closer to the truck than this
-local START, WAITS, ROLLS = 5, 40, 9 -- to start it, how long it waits once somebody is in, and how long everybody watches it drive
+local WAITS, ROLLS = 40, 9 -- how long it waits once somebody is in, and how long everybody watches it drive
 local LAST, FAR = 2, 110 -- when so few are missing everybody sees where they lie, and there is always one more than needed, this far from him
 local NEAR, PATIENCE, BLIND, SEEN, REST = 45, 8, 2.5, 5, 15 -- the floodlights
 
@@ -87,7 +87,7 @@ return function(kit)
 			local n = want[kind] or 0
 			if n > 0 and not seen[kind] then
 				seen[kind] = true
-				table.insert(out, n == 1 and DOES[kind][3] or n .. "\u{A0}" .. DOES[kind][4])
+				table.insert(out, n == 1 and DOES[kind][2] or n .. "\u{A0}" .. DOES[kind][3])
 			end
 		end
 		State:SetAttribute("Missing", #out > 0 and "Still missing: " .. table.concat(out, ", ") or "")
@@ -177,7 +177,7 @@ return function(kit)
 			local at = all[i]
 			local t
 			t = kit:task(at, {
-				action = DOES[kind][1], object = "Crew truck", hold = DOES[kind][2], range = 9, needs = kind,
+				action = DOES[kind][1], object = "Crew truck", job = kind, range = 9, needs = kind,
 				can = function(a)
 					return a.carrying == kind
 				end,
@@ -253,16 +253,24 @@ return function(kit)
 	kit:announce("That's all of it. Start the engine")
 	kit:objective(2, "Start the truck. He will hear it", 100)
 	kit:noise(spots.Start, false)
-	local starter = kit:station(spots.Start, {
-		action = "Start the engine", object = "Crew truck", seconds = START, sound = "Winch", range = 10,
-		onProgress = function(f)
-			kit:progress(100 * f)
+	local runs = false
+	local starter
+	starter = kit:task(spots.Start, {
+		action = "Start the engine", object = "Crew truck", job = "Engine", range = 10,
+		step = function(n, all)
+			kit:progress(100 * n / all)
+			kit:sound("Winch", spots.Start, 1, 200) -- the starter turns, and he hears it
 			spots.Start:SetAttribute("On", true)
 		end,
+		done = function()
+			runs = true
+			starter.remove()
+		end,
 	})
-	while not starter.complete do
+	while not runs do
 		task.wait(0.1)
 	end
+	kit:progress(100)
 	kit:sound("TruckStart", truck.HoodSpot, 1.2, 280)
 	task.wait(1.6)
 	truck:SetAttribute("Running", true)
