@@ -382,7 +382,7 @@ return function(kit)
 			body(p, p.name, cf)
 			p.out = p.kind == "Wandering" -- nothing muffles them, wherever they are
 			p.task = kit:task(p.root, {
-				action = p.kind == "Hiding" and "It's safe. Come out" or "Turn them around", object = p.name, hold = p.kind == "Hiding" and CALM or TURN, range = 9,
+				action = p.kind == "Hiding" and "It's safe. Come out" or "Turn them around", object = p.name, hold = p.kind == "Hiding" and CALM or TURN, range = 9, counts = true,
 				done = function()
 					free(p)
 				end,

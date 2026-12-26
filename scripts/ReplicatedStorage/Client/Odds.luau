@@ -98,7 +98,7 @@ switch.Activated:Connect(function()
 end)
 
 -- Everybody in the draw, left of the panel. Roblox's own player list is switched off (Controls).
-local LIST = 226
+local LIST = 262
 local crowd = scaled(View.frame(gui, { AnchorPoint = Vector2.new(1, 0.5), Size = UDim2.fromOffset(LIST, 0), AutomaticSize = Enum.AutomaticSize.Y, Visible = false }))
 local function beside() -- a gap of 12, measured in the size the panel really has
 	crowd.Position = UDim2.new(1, -20 - (WIDE + 12) * panel.UIScale.Scale, 0.43, 0)
@@ -116,7 +116,7 @@ for i = 1, View.Config.MaxPlayers do
 	words(mark, 15, { Size = UDim2.fromScale(1, 1), Text = "x2", TextWrapped = false })
 	people[i] = {
 		frame = f, mark = mark,
-		name = words(f, 17, { Size = UDim2.new(1, -106, 1, 0), TextXAlignment = Right, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd }),
+		name = words(f, 17, { Size = UDim2.new(1, -106, 1, 0), RichText = true, TextXAlignment = Right, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd }),
 		chance = words(f, 17, { Position = UDim2.new(1, -68, 0, 0), Size = UDim2.fromOffset(60, 24), TextXAlignment = Right, TextWrapped = false }),
 	}
 end
@@ -184,7 +184,9 @@ local function draw(o)
 		if one then
 			local p = Players:GetPlayerByUserId(one.id)
 			local me = p == View.player
-			line.name.Text, line.chance.Text, line.mark.Visible = me and "You" or p and p.DisplayName or "", short(one.chance), one.pass
+			local level = p and p:GetAttribute("Level") -- how much they have played (Game/Purse). Nothing in the draw looks at it
+			line.name.Text = (level and '<font transparency="0.5">Lv ' .. level .. "</font>  " or "") .. (me and "You" or p and string.gsub(string.gsub(p.DisplayName, "&", "&amp;"), "<", "&lt;") or "")
+			line.chance.Text, line.mark.Visible = short(one.chance), one.pass
 			line.name.TextTransparency, line.chance.TextTransparency = me and 0 or 0.25, me and 0 or 0.25
 			marked = marked or one.pass
 		end
@@ -244,9 +246,9 @@ for name, kind in { Boost = Enum.InfoType.Product, Pass = Enum.InfoType.GamePass
 	end
 end
 
-function Odds.step()
+function Odds.step(covered) -- covered: the looks lie over it (Client/Purse)
 	local phase = View.phase()
-	local on = now ~= nil and (phase == "Waiting" or phase == "Countdown")
+	local on = now ~= nil and not covered and (phase == "Waiting" or phase == "Countdown")
 	open = open and on
 	panel.Visible = on and not open
 	crowd.Visible = panel.Visible

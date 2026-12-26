@@ -79,6 +79,47 @@ local mist = View.make("ParticleEmitter", {
 	Color = ColorSequence.new(rgb(120, 130, 136)), Rate = 9, LightInfluence = 1,
 }, sky)
 
+-- The look of somebody's light (Shared/Looks): its colours, or a lantern instead of it. No look shines further or brighter: a colour that is
+-- darker to the eye is turned up by as much.
+local Looks = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Looks"))
+local HANG = 0.1 -- studs a lantern hangs below the hand
+local function lantern(look, parent)
+	local from = game:GetService("ReplicatedStorage"):FindFirstChild("Lamps")
+	from = from and from:FindFirstChild(look.kit)
+	from = from and from:FindFirstChildWhichIsA("BasePart")
+	if not from then
+		return nil
+	end
+	local p = from:Clone()
+	p.Name = "Lantern"
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+	p.Size = from.Size * (look.long / from.Size.Y)
+	p.Parent = parent
+	return p
+end
+local function upright(cf) -- it hangs, however the hand turns
+	local x, z = cf.LookVector.X, cf.LookVector.Z
+	return CFrame.new(cf.Position) * CFrame.Angles(0, math.atan2(-x, -z), 0)
+end
+-- pieces: { part, at, as = "body", "dark", "head", or nil for what keeps its colour }
+local function dress(t, key, model, pieces)
+	local look = key and Looks.Lights[key] or Looks.Plain
+	if t.lantern then
+		t.lantern:Destroy()
+	end
+	t.lantern = look.kit and lantern(look, model) or nil
+	local plain = look.kit and Looks.Plain or look
+	for _, piece in pieces do
+		piece.part.Transparency = t.lantern and 1 or 0
+		if piece.as then
+			piece.part.Color = plain[piece.as]
+			piece.part.Material = plain.metal
+		end
+	end
+	t.lookOf = key
+	t.color, t.even = Looks.beam(key)
+end
+
 -- Flashlights: one hidden part per person, with a tight beam and a soft spill, and for the others to see a lamp in their right hand.
 local torches = {}
 local function torch(char)
@@ -88,12 +129,13 @@ local function torch(char)
 	local list = {}
 	for _, d in { { 0.95, 0.24, 0.1, rgb(74, 76, 78), Enum.Material.Metal }, { 0.3, 0.38, -0.5, rgb(84, 86, 88), Enum.Material.Metal }, { 0.04, 0.32, -0.66, rgb(255, 238, 206), Enum.Material.Neon } } do -- length, width, how far in front of the hand
 		local p = View.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Shape = Enum.PartType.Cylinder, Size = Vector3.new(d[1], d[2], d[2]), Color = d[4], Material = d[5] }, seen)
-		table.insert(list, { part = p, at = CFrame.new(0, 0, d[3]) * CFrame.Angles(0, math.pi / 2, 0) })
+		table.insert(list, { part = p, at = CFrame.new(0, 0, d[3]) * CFrame.Angles(0, math.pi / 2, 0), as = ({ "body", "head" })[#list + 1] })
 	end
 	local beam = View.make("SpotLight", { Face = Enum.NormalId.Front, Angle = 46, Range = 60, Brightness = 5, Color = rgb(255, 236, 204), Shadows = true }, part)
 	local spill = View.make("SpotLight", { Face = Enum.NormalId.Front, Angle = 96, Range = 24, Brightness = 0.8, Color = rgb(255, 232, 200), Shadows = false }, part)
 	part.Parent = workspace
 	torches[char] = { part = part, beam = beam, spill = spill, seen = seen, list = list }
+	dress(torches[char], nil, seen, list)
 	return torches[char]
 end
 
@@ -121,7 +163,8 @@ end
 -- The flashlight in your own hand: pieces placed behind the lens, along +Z.
 local held = Instance.new("Model")
 held.Name = "HandTorch"
-local pieces = {}
+local pieces, mineLook = {}, {}
+local AS = { "body", "dark", "dark", "dark", "dark", "head", "head" }
 for _, d in {
 	{ 1.15, 0.25, 0.98, rgb(74, 76, 78), Enum.Material.Metal }, -- length, width, distance behind the lens
 	{ 0.1, 0.3, 1.52, rgb(38, 38, 40), Enum.Material.Metal },
@@ -134,7 +177,7 @@ for _, d in {
 	{ 0.05, 0.42, 0.02, rgb(255, 238, 206), Enum.Material.Neon },
 } do
 	local p = View.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Shape = Enum.PartType.Cylinder, Size = Vector3.new(d[1], d[2], d[2]), Color = d[4], Material = d[5] }, held)
-	table.insert(pieces, { part = p, at = CFrame.new(0, 0, d[3]) * CFrame.Angles(0, math.pi / 2, 0) })
+	table.insert(pieces, { part = p, at = CFrame.new(0, 0, d[3]) * CFrame.Angles(0, math.pi / 2, 0), as = AS[#pieces + 1] })
 end
 local lens = pieces[#pieces].part
 local button = View.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = Vector3.new(0.09, 0.07, 0.2), Color = rgb(120, 30, 24), Material = Enum.Material.Plastic }, held)
@@ -350,6 +393,14 @@ function Night.step(dt)
 		end
 		seen[char] = true
 		local t = torches[char] or torch(char)
+		local lamp = char:GetAttribute("Lamp")
+		if t.lookOf ~= lamp then
+			dress(t, lamp, t.seen, t.list)
+			t.beam.Color, t.spill.Color = t.color, t.color
+		end
+		if char == mine and (mineLook.lookOf ~= lamp or not mineLook.color) then
+			dress(mineLook, lamp, held, pieces)
+		end
 		local on = char:GetAttribute("LightOn") == true and char:GetAttribute("Alive") == true and View.phase() ~= "Cutscene"
 		if head.LocalTransparencyModifier == 1 and not (char == mine and firstPerson) then -- down in the basket
 			on = false
@@ -386,6 +437,9 @@ function Night.step(dt)
 			for _, piece in pieces do
 				piece.part.CFrame = t.cf * piece.at
 			end
+			if mineLook.lantern then
+				mineLook.lantern.CFrame = upright(t.cf) * CFrame.new(0, 0.22 - mineLook.lantern.Size.Y / 2, 0.1)
+			end
 			-- The light itself comes from beside your eyes, never from the lens: in a doorway or next to a cupboard the lens was
 			-- inside the wood, and then the whole room stayed dark (Brady, 26 Dec).
 			local eye = camera.CFrame
@@ -394,6 +448,9 @@ function Night.step(dt)
 		else
 			for _, piece in t.list do
 				piece.part.CFrame = t.cf * piece.at
+			end
+			if t.lantern then
+				t.lantern.CFrame = upright(t.cf) * CFrame.new(0, -HANG - t.lantern.Size.Y / 2, 0)
 			end
 			t.part.CFrame = t.cf * CFrame.new(0, 0, -0.75)
 		end
@@ -411,6 +468,7 @@ function Night.step(dt)
 			shine(camera.CFrame, on, look.torch or 1, dt)
 			glowing = true
 		end
+		strong *= t.even
 		t.beam.Brightness, t.spill.Brightness = 5 * strong, 0.8 * strong
 		t.beam.Shadows = (goal.Position - camera.CFrame.Position).Magnitude < 8 -- only your own: every other shadowed beam is expensive
 	end

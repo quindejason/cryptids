@@ -14,6 +14,7 @@ local Dev = require(script.Parent.Dev)
 local Kit = require(script.Parent.Kit)
 local Last = require(script.Parent.Last)
 local Odds = require(script.Parent.Odds)
+local Purse = require(script.Parent.Purse)
 local Skip = require(script.Parent.Skip)
 local Tally = require(script.Parent.Tally)
 local State = ReplicatedStorage.State
@@ -116,6 +117,7 @@ local function play(id)
 		winner = winner or who
 	end
 	Actors.onDeath = function(actor)
+		Purse.left(actor)
 		if actor.role == "Survivor" then
 			kit:letGo(actor, false)
 			if #Actors.survivors() == 0 then
@@ -162,6 +164,7 @@ local function play(id)
 	phase("Hunt", Config.Times.Hunt)
 	Tally.begin()
 	Odds.loose()
+	Purse.begin()
 	Remotes.Effect:FireAllClients("Released")
 	ends = os.clock() + Config.Times.Hunt
 	local last = Last.new(kit, State:GetAttribute("Survivors"))
@@ -274,6 +277,7 @@ function Round.playOne()
 		seat += 1
 		local a = Actors.add(char, "Survivor", player, name)
 		a.root.Anchored = true
+		Purse.dress(a, id)
 		place(a, spawns[(seat - 1) % #spawns + 1].CFrame)
 		return a
 	end
@@ -286,6 +290,7 @@ function Round.playOne()
 		body.Parent = workspace
 		local a = Actors.add(body, "Cryptid", player, name)
 		a.scale = body:GetScale()
+		Purse.dress(a, id)
 		place(a, map.Points.CryptidSpawn.CFrame)
 		if player then
 			local old = player.Character
@@ -371,6 +376,7 @@ function Round.playOne()
 		end
 	end
 	Odds.over(winner)
+	Purse.over(winner)
 	Tally.over(winner)
 	for _, a in Actors.list do
 		a.frozen = true
@@ -552,6 +558,7 @@ function Round.start()
 	end)
 	Dev.start(Round)
 	Odds.start(seated)
+	Purse.start()
 
 	local since = 0
 	RunService.Heartbeat:Connect(function(dt)

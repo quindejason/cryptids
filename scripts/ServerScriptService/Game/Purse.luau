@@ -1,0 +1,326 @@
+--[[ What everybody did tonight, and what they get for it. It pays when the results come up, once, and never during the hunt: nothing in a
+     round has to be explained. The sum itself: Game/Pay. The looks to spend it on: Shared/Looks. The lists on the wall: Game/Boards.
+       Purse.begin()              Round, when everybody can move
+       Purse.mark(actor, what)    "jobs", "rescues", "held" (shook it off, or stopped it), "hits", "caught". many: 1, or a share of one
+       Purse.hit(c, s), Purse.caught(c, s)    the monster hit somebody, or has them. Whoever leaves with it right behind them counts as caught
+       Purse.chased(actor, long)  a chase they got away from
+       Purse.job(task, actor)     Kit: a job is finished. task.did = who did how much of it, so two people share it
+       Purse.over(winner)         Round, when the results come up
+       Purse.dress(actor, id)     Round, for every new body: the light or the monster's look they chose
+       Purse.start()              Round, once
+     Whoever was caught and went home still gets what they earned until then. Whoever walks out of a round gets nothing.
+     Remotes.Purse: to the screen "Mine" (what they have), "Earned" (tonight's report). From the screen "Hello", "Buy", "Wear". ]]
+local AnalyticsService = game:GetService("AnalyticsService")
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local ServerStorage = game:GetService("ServerStorage")
+local Config = require(ReplicatedStorage.Shared.Config)
+local Looks = require(ReplicatedStorage.Shared.Looks)
+local Actors = require(script.Parent.Actors)
+local Boards = require(script.Parent.Boards)
+local Pay = require(script.Parent.Pay)
+local Save = require(script.Parent.Save)
+local P = Config.Pay
+
+local Purse = {}
+local studio = RunService:IsStudio()
+local private = game.PrivateServerId ~= ""
+local night -- this hunt: { id, from, people (survivors at the start), players (real ones), of = { [actor] = what they did } }
+local remote = Instance.new("RemoteEvent")
+remote.Name = "Purse"
+
+local function deeds(actor)
+	local d = night.of[actor]
+	if not d then
+		d = { jobs = 0, rescues = 0, held = 0, hits = 0, caught = 0, far = 0 }
+		night.of[actor] = d
+	end
+	return d
+end
+
+function Purse.mark(actor, what, many)
+	if night and actor and actor.player then
+		local d = deeds(actor)
+		d[what] += many or 1
+	end
+end
+
+function Purse.hit(c, s)
+	Purse.mark(c, "hits")
+	Purse.mark(s, "hits")
+end
+function Purse.caught(c, s)
+	Purse.mark(c, "caught")
+	if night and s.player then
+		deeds(s).out = true
+	end
+end
+function Purse.left(s) -- Round, when somebody is out of it. Leaving in the last second doesn't take the catch away from the monster
+	if s.gone and (s.beingKilled or s.chaseFrom) then
+		Purse.mark(Actors.cryptid(), "caught")
+	end
+end
+
+function Purse.chased(actor, long)
+	if long >= P.Chase then
+		Purse.mark(actor, "held")
+	end
+end
+
+function Purse.job(task, actor)
+	local did, all = task.did or {}, 0
+	task.did = nil
+	for _, much in did do
+		all += much
+	end
+	if all <= 0 then
+		return Purse.mark(actor, "jobs")
+	end
+	for a, much in did do
+		Purse.mark(a, "jobs", much / all)
+	end
+end
+
+function Purse.begin()
+	local people, players = 0, 0
+	for _, a in Actors.list do
+		people += a.role == "Survivor" and 1 or 0
+		players += a.player and 1 or 0
+	end
+	night = { id = HttpService:GenerateGUID(false), from = os.clock(), people = people, players = players, of = {} }
+end
+
+local function log(player, way, amount, left, kind, what)
+	if not studio and amount > 0 then
+		pcall(AnalyticsService.LogEconomyEvent, AnalyticsService, player, way, P.Money, amount, left, Enum.AnalyticsEconomyTransactionType[kind].Name, what)
+	end
+end
+
+-- What their own screen shows
+local function mine(player)
+	local r = Save.get(player)
+	if not r then
+		return
+	end
+	local level, into, need = Pay.level(P, r.xp)
+	player:SetAttribute("Level", level) -- everybody sees it by the name
+	remote:FireClient(player, "Mine", {
+		purse = r.purse, level = level, into = into, need = need, owns = r.owns, light = r.light, skins = r.skins, caught = r.caught, jobs = math.floor(r.jobs + 0.001), lived = r.lived,
+	})
+end
+
+-- Writes tonight into a record. Runs again whenever the store has to be asked again, so it only ever looks at r.
+local function enter(r, total, counts)
+	local before = Pay.level(P, r.xp)
+	r.xp += total
+	r.purse += total
+	local after = Pay.level(P, r.xp)
+	for level = before + 1, after do
+		r.purse += P.Level
+		local look = Looks.atLevel(level)
+		if look then
+			r.owns[look.Key] = true
+		end
+	end
+	if counts then
+		local week = Boards.week()
+		if r.week.n ~= week then
+			r.week = { n = week }
+		end
+		for name, many in counts do
+			r[name] += many
+			r.week[name] = (r.week[name] or 0) + many
+		end
+	end
+end
+
+function Purse.over(winner)
+	local n = night
+	night = nil
+	if not n or winner == "Nobody" then
+		return
+	end
+	local half = private or n.players < P.People
+	local counted = not private and (n.players >= P.People or studio)
+	for actor, d in n.of do
+		local player = actor.player
+		if actor.gone and not d.out then
+			continue -- walked out
+		end
+		local survivor = actor.role == "Survivor"
+		local left = actor.char:GetAttribute("LeftBehind") == true
+		local won = survivor == (winner == "Survivors") and not actor.gone
+		d.role, d.people, d.half = actor.role, n.people, half
+		d.active = d.far >= P.Walk
+		d.long = os.clock() - n.from >= P.Short
+		d.won = won
+		d.lived = survivor and actor.alive and (winner == "Survivors" and not left or actor.aboard == true)
+		local lines, total = Pay.round(P, d)
+		if total <= 0 then
+			continue
+		end
+		local counts = counted and { caught = survivor and 0 or d.caught, jobs = d.jobs, lived = d.lived and d.long and 1 or 0 } or nil
+		local old = Save.get(player)
+		local before = old and old.xp
+		Save.change(player.UserId, n.id .. ":pay", function(r)
+			enter(r, total, counts)
+		end)
+		local now = Save.get(player)
+		if player.Parent and before and now then
+			local was, level = Pay.level(P, before), Pay.level(P, now.xp)
+			local new = {}
+			for l = was + 1, level do
+				local look = Looks.atLevel(l)
+				if look then
+					table.insert(new, look.Key)
+				end
+			end
+			remote:FireClient(player, "Earned", { lines = lines, total = total, before = before, after = now.xp, purse = now.purse, levels = (level - was) * P.Level, looks = new, half = half })
+			mine(player)
+			log(player, Enum.AnalyticsEconomyFlowType.Source, now.purse - (old.purse or 0), now.purse, "Gameplay", survivor and "Survivor" or "Monster")
+			if counts then
+				Boards.set(player.UserId, now)
+			end
+		end
+	end
+end
+
+-- The light in their hand is drawn by the screens (Client/Night), so for a survivor only the name goes on the body
+function Purse.dress(actor, id)
+	local r = actor.player and Save.get(actor.player)
+	if not r then
+		return
+	elseif actor.role == "Survivor" then
+		actor.char:SetAttribute("Lamp", r.light and r.owns[r.light] and Looks.Lights[r.light] and r.light or nil)
+	else
+		local key = r.skins[id]
+		local look = key and r.owns[key] and Looks.Monsters[key]
+		if look and look.For == id then
+			Looks.wear(actor.char, key)
+		end
+	end
+end
+
+local Asks = {}
+function Asks.Hello(player)
+	mine(player)
+end
+function Asks.Buy(player, key)
+	local r, look = Save.get(player), type(key) == "string" and Looks.get(key)
+	if not (r and look and look.Cost) or r.owns[key] or r.purse < look.Cost then
+		return
+	end
+	Save.change(player.UserId, "buy:" .. key, function(now) -- the name of the look is the id: it can't be paid for twice
+		if not now.owns[key] and now.purse >= look.Cost then
+			now.purse -= look.Cost
+			now.owns[key] = true
+			if look.For then
+				now.skins[look.For] = key
+			else
+				now.light = key
+			end
+		end
+	end)
+	mine(player)
+	local after = Save.get(player)
+	if after and after.owns[key] then
+		log(player, Enum.AnalyticsEconomyFlowType.Sink, look.Cost, after.purse, "Shop", key)
+	end
+end
+-- key: a look. "" and which = "Light" or a monster: back to the plain one
+function Asks.Wear(player, key, which)
+	local r = Save.get(player)
+	if not r or type(key) ~= "string" then
+		return
+	end
+	local look = Looks.get(key)
+	local slot
+	if look and r.owns[key] then
+		slot = look.For or "Light"
+	elseif key == "" and (which == "Light" or type(which) == "string" and Config.Cryptids[which]) then
+		slot, key = which, nil
+	else
+		return
+	end
+	Save.change(player.UserId, HttpService:GenerateGUID(false), function(now)
+		if slot == "Light" then
+			now.light = key
+		else
+			now.skins[slot] = key
+		end
+	end)
+	mine(player)
+end
+
+-- Who really plays: how far everybody has moved. Half a second, and more than 15 studs in it is no walking.
+local function walk()
+	for _, a in Actors.list do
+		if a.player and a.alive and not a.frozen and not a.aboard then
+			local d = deeds(a)
+			local at = a.root.Position
+			d.far += d.at and math.min((at - d.at).Magnitude, 15) or 0
+			d.at = at
+		end
+	end
+end
+
+function Purse.start()
+	remote.Parent = ReplicatedStorage.Remotes
+	local models = Instance.new("Folder") -- the lanterns, for the hands and the pictures of everybody's screen
+	models.Name = "Lamps"
+	local kit = ServerStorage:FindFirstChild("CinemaKit")
+	for _, look in Looks.Lights do
+		local from = look.kit and kit and kit:FindFirstChild(look.kit)
+		if from then
+			from = from:Clone()
+			from.Parent = models
+		end
+	end
+	models.Parent = ReplicatedStorage
+	Boards.start()
+	local asked = {}
+	remote.OnServerEvent:Connect(function(player, name, ...)
+		local now = os.clock()
+		if type(name) == "string" and Asks[name] and now - (asked[player] or -1) > 0.2 then
+			asked[player] = now
+			Asks[name](player, ...)
+		end
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		asked[player] = nil
+	end)
+	local function join(player) -- the record takes a moment
+		while player.Parent and not Save.get(player) do
+			task.wait(0.5)
+		end
+		local r = Save.get(player)
+		if not (player.Parent and r) then
+			return
+		end
+		local level = Pay.level(P, r.xp)
+		for _, look in Looks.list do -- a look that came to a level they already had
+			if look.Level and look.Level <= level and not r.owns[look.Key] then
+				Save.change(player.UserId, "level:" .. look.Key, function(now)
+					now.owns[look.Key] = true
+				end)
+			end
+		end
+		mine(player)
+	end
+	Players.PlayerAdded:Connect(join)
+	for _, p in Players:GetPlayers() do
+		task.spawn(join, p)
+	end
+	task.spawn(function()
+		while true do
+			task.wait(0.5)
+			if night then
+				walk()
+			end
+		end
+	end)
+end
+
+return Purse
