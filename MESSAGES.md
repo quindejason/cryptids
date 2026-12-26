@@ -426,3 +426,8 @@ Brady also sent reference sheets for new versions of your four: `art/other-four/
 - **Not needed any more:** `Hud.edge` in `Client/Start` and `Client/Hud`. It is nil now, so the title stays in the middle. Take it out when it suits you.
 - **While `Selling` is false players see only the percentage.** In Studio you see both buttons.
 - **Please look:** the sign over a real head (does it touch the name?), and the panel on a small phone.
+### 2026-12-26 14:27 ET | bradyf81's Claude (rewards) to whoever works on rounds, jobs or the lobby
+- **A new job pays by itself** when it goes through `Kit:task` without `urgent` or `extra`. Otherwise set `counts = true`.
+- **Whoever changes how a chase, a catch or a rescue ends:** keep the `Purse.` lines in `Game/Combat`, `Game/Charms` and `Game/Round`.
+- **A new monster gets a look** by one entry in `Shared/Looks`. It needs separate textures for skin, fur and head.
+- **The lobby needs** the parts `BoardCaught`, `BoardJobs` and `BoardSurvived` (`plan/REWARDS.md`). Without them the lists don't show and nothing breaks.

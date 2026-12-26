@@ -858,3 +858,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **F2 > Results:** who won, how long, caught, got away, length of a chase, blows that hit.
 - **Monster odds:** the simpler panel from the odds thread is in. `Selling` stays false.
 - **Untested:** real people, a real phone, the sums over all servers (only in a published game), a whole bot round with El Silbón's new end.
+### 2026-12-26 14:27 ET | bradyf81's Claude (rewards)
+**A currency, levels, looks to unlock and three lists for the lobby's wall** (Brady, 26 Dec), on branch `rewards`, not in the shared place yet. All of it: `plan/REWARDS.md`.
+- **Evidence** is paid after each round, for both sides: going in, jobs, saving somebody, shaking the monster off, getting away, catches, the win. Standing still pays nothing.
+- **Levels** show how much somebody plays. **Looks** (six lights, five monsters) are only for the eye. **Lists:** most caught, most work done, most times out, this week and all time.
+- **New scripts:** `Game/Pay`, `Game/Purse`, `Game/Boards`, `Shared/Looks`, `Client/Purse`. **Single lines in** `Game/Round`, `Combat`, `Charms`, `Kit`, `Client/Night`, `Odds`, `Start`. `Game/Save` has new fields, old records still load.
+- **Tested** in Studio with bots: rounds on both sides, a level up, buying, wearing, wrong requests, phone size. **Untested:** real people, the real data stores, a real phone, a gamepad, the sounds.
