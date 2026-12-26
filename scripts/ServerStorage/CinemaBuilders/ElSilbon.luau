@@ -105,14 +105,14 @@ local function anyHouse(x, z, walls)
 	return best
 end
 local function village(x, z) -- 0 on the village's island, larger further out in the flood
-	return K.toBox(x, z, -16, 27, 134, 85) + math.noise(x / 27, z / 27, 4.2) * 12
+	return K.toBox(x, z, -16, 27, 128, 78) - 6 + math.noise(x / 58, z / 58, 11.3) * 20 + math.noise(x / 23, z / 23, 4.2) * 11
 end
 local function lands(x, z)
 	local d = 1e9
 	for _, l in LANDS do
 		d = math.min(d, K.toBox(x, z, l[1], l[2], l[3], l[4]))
 	end
-	return d + math.noise(x / 21, z / 21, 9.4) * 9
+	return d - 1 + math.noise(x / 40, z / 40, 9.4) * 11 + math.noise(x / 17, z / 17, 2.6) * 7
 end
 local function isle(x, z) -- his grave, and the tree behind it
 	return (K.toLine(x, z, 14, -150, 24, -178)) + math.noise(x / 9, z / 9, 8) * 4
@@ -174,7 +174,7 @@ return function(centre, id)
 			return math.noise(x / 13, z / 13, 12) > 0.3 and G.RedMud or G.Dirt
 		elseif anyHouse(x, z) + ragged < 3.4 then
 			return math.noise(x / 9, z / 9, 16) > 0.1 and G.RedMud or G.Dirt
-		elseif K.toBox(x, z, 0, 192, 72, 38) < 2 or K.toBox(x, z, -204, -14, 22, 22) < 1 then
+		elseif K.toBox(x, z, 0, 192, 68, 34) + ragged < 3 or (x + 204) ^ 2 + (z + 14) ^ 2 < (23 + ragged) ^ 2 then
 			return math.noise(x / 10, z / 10, 6) > 0.1 and G.RedMud or G.Earth -- the field, and the corral that a hundred cows stood in
 		elseif isle(x, z) < 26 then
 			return isle(x, z) + ragged < 11 and G.RedMud or G.Dry
@@ -234,7 +234,7 @@ return function(centre, id)
 				local half = far / n / 2
 				local dx, dz = (x1 - x0) / far * half, (z1 - z0) / far * half
 				local u, v = b:y(x + dx, z + dz), b:y(x - dx, z - dz)
-				local cf = b:cf(x, (u + v) / 2 + (o.lift or -0.15), z, yaw) * deg(0, 0, math.deg(math.atan2(u - v, 2 * half)))
+				local cf = b:cf(x, (u + v) / 2 + (o.lift or -0.15), z, yaw) * deg(0, 0, math.deg(math.atan2(u - v, 2 * half))) * CF(0, 0, i % 2 * 0.04) -- no two pieces of a row in one plane: their ends overlap a little
 				f:raise(o.other and o.other[i] or name, cf, { s = V3(far / n / long, 1, 1) })
 				b:clear(x, z, half + 1)
 			end
@@ -266,6 +266,12 @@ return function(centre, id)
 		RadioShop = { bulb = rgb(120, 220, 190), glow = rgb(170, 236, 214), bright = 1.1 },
 	}
 	local mouths = K.put("Folder", { Name = "Mouths" }, b.points)
+	local function mouth(name, spot, wide, high)
+		local p = K.put("Part", { Name = tostring(#mouths:GetChildren() + 1), Size = ONE, CFrame = spot, Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }, mouths)
+		p:SetAttribute("House", name)
+		p:SetAttribute("Wide", wide)
+		p:SetAttribute("High", high)
+	end
 	local given = {}
 	for _, name in ORDER do
 		local h = HOUSES[name]
@@ -282,15 +288,15 @@ return function(centre, id)
 				local spot = cf * CF(n[2], n[3], n[4]) * (type(n[8]) == "number" and CFrame.fromMatrix(Vector3.zero, V3(n[8], n[9], n[10]), V3(n[11], n[12], n[13])) or CF())
 				table.insert(doors, { spot.X - b.centre.X, spot.Z - b.centre.Z, kind == "window" and 3.6 or n[5] / 2 + 3.5 })
 				if h[9] and n[5] > 7 and n[6] > 12 and n[3] < 2 then
-					local p = K.put("Part", { Name = tostring(#mouths:GetChildren() + 1), Size = ONE, CFrame = spot, Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }, mouths)
-					p:SetAttribute("House", name)
-					p:SetAttribute("Wide", n[5])
-					p:SetAttribute("High", n[6])
+					mouth(name, spot, n[5], n[6])
 				end
 			end
 		end
 		b:clear(h[2], h[3], 10)
 		task.wait()
+	end
+	for e = -1, 1, 2 do -- the hall of the ranch goes right through it
+		mouth("Ranch", at.Ranch * CF(0, 0.5, e * 11) * deg(0, e < 0 and 0 or 180), 9.2, 13)
 	end
 	-- where he leaves the bones: a stone in front of every door
 	local steps = 0
@@ -353,7 +359,7 @@ return function(centre, id)
 		end
 		f:lay("Swing", rain * CF(9.4, 14.2, -9.8) * deg(0, 40))
 		stand("Bolivar", 2, 35.5, 180, -0.35, 7, { words = { "BOLÍVAR\n1783 · 1830", "Merriweather", rgb(196, 190, 160) } })
-		for _, p in { { -9, 35, 180 }, { 15, 35, 180 }, { -46, 16, 90 }, { 49, 18, -90 }, { -20, 28.5, 8 }, { 48.5, -14, -92 } } do
+		for _, p in { { -9, 35, 180 }, { 15, 35, 180 }, { -42, 17, 90 }, { 48, 18, -90 }, { -20, 28.5, 8 }, { 48.5, -14, -92 } } do
 			stand("PlazaBench", p[1], p[2], p[3], 0, 4)
 		end
 		for _, p in { { -14, 33, 20 }, { 34, 32, 200 }, { -52, -20, 130 }, { 52, -24, 250 } } do
@@ -406,11 +412,11 @@ return function(centre, id)
 		stand("JarBig", -52, 95, 20, -0.1, 3)
 		local dog = stand("Kennel", 80, 74, 205, -0.05, 5, { words = { "NEGRO", "PatrickHand", rgb(60, 40, 30) } })
 		ghost("Kennel", V3(4, 0.4, 5), dog * CF(0, 0.3, 0))
-		sign(-90, 51, -83, 0, "CAPILLA")
-		sign(80, 50, 92, -10, "ESCUELA")
-		sign(-146, 50, -200, 47, "EL HATO")
-		sign(-14, 112, -14, 150, "LA SIEMBRA")
-		sign(16, -58, 14, -100, "NO PASE")
+		sign(-83, 42.5, -83, 0, "CAPILLA")
+		sign(79, 41, 92, -10, "ESCUELA")
+		sign(-146, 51.6, -200, 48.6, "EL HATO")
+		sign(-13, 112, -13, 150, "LA SIEMBRA")
+		sign(13.6, -58, 13.6, -100, "NO PASE")
 	end)
 	b:group("Yards", function()
 		-- behind the houses: walls you jump, gaps you run through, sheets you only see feet under
@@ -427,7 +433,7 @@ return function(centre, id)
 			stand(p[1], p[2], p[3], p[4], -0.1, 7, { soft = false })
 		end
 		for _, p in {
-			{ "LogStack", -62, 100, 88 }, { "LogStack", 47, 101, 4 }, { "Baskets", -120, 95, 40 }, { "Crate", -88, 96, 12 }, { "Jars", -14, 95, 160 }, { "Sacks", 24, 96, 10 }, { "Crate", 58, 97, 30 }, { "BeerCrates", 24, -47, 90 }, { "Oven", -106, 101, 0 },
+			{ "LogStack", -62, 100, 88 }, { "LogStack", 38, 101, 4 }, { "Baskets", -120, 95, 40 }, { "Crate", -88, 96, 12 }, { "Jars", -14, 95, 160 }, { "Sacks", 24, 96, 10 }, { "Crate", 58, 97, 30 }, { "BeerCrates", 24, -47, 90 }, { "Oven", -106, 101, 0 },
 			{ "Baskets", -80, 61, 20 }, { "Jars", 28, 65, 200 }, { "Sacks", -116, 64, 84 }, { "PlazaBench", 62.6, 66, -88 }, { "Trough", -62, 24, 78 }, { "LogStack", 70, 16, 94 }, { "Crate", 33, 63, 14 }, { "HatPegs", 0, 0, 0 },
 		} do
 			if p[1] ~= "HatPegs" then
@@ -457,7 +463,7 @@ return function(centre, id)
 		stand("CanoeOver", 70, 34, 70, -0.1, 9)
 		stand("PlazaBench", 84, -10, -80, 0, 4)
 	end)
-	for _, p in { { "Mango", -68, -26, 1.05 }, { "Mango", 74, -20, 1 }, { "Mango", -100, 36, 0.95 }, { "Mango", 92, 30, 0.9 }, { "Mango", 8, 106, 0.8 }, { "Mango", -152, 30, 0.9 } } do
+	for _, p in { { "Mango", -58, -38, 1 }, { "Mango", 74, -20, 1 }, { "Mango", -100, 36, 0.95 }, { "Mango", 92, 30, 0.9 }, { "Mango", 8, 106, 0.8 }, { "Mango", -152, 30, 0.9 } } do
 		tree(p[1], p[2], p[3], p[4], { room = 7 })
 	end
 	for _, p in { { -150, 92 }, { -146, 98 }, { -110, 97 }, { -70, 104 }, { -34, 104 }, { 19, 104 }, { 40, 105 }, { -138, 2 }, { -96, 8 }, { 86, 64 }, { 62, 40 }, { 58, 104 }, { -120, 36 }, { 100, 14 }, { -56, 38 } } do
@@ -470,14 +476,14 @@ return function(centre, id)
 	do
 		local NOTES = { "A3", "C4", "D4", "E4", "F4", "A4", "C5" }
 		for i, m in given.Chapel.niche do
-			local p = thing("Niche" .. i, "Niche", m[1], V3(1.7, 2.2, 0.5), V3(0, 0, -0.2))
+			local p = thing("Niche" .. i, "Niche", m[1] * CF(0, 0, -0.05), V3(1.7, 2.2, 0.5), V3(0, 0, -0.2))
 			p:SetAttribute("Note", NOTES[i])
 			p:SetAttribute("Rings", i)
 		end
 		ghost("Altar", V3(8, 4, 3), at.Chapel * CF(0, 3.4, 15.6))
 		thing("Bell", "Bell", given.Chapel.bell[1][1], V3(2.4, 2.6, 2.4), V3(0, -1.3, 0))
 		thing("SchoolBell", "Bell", at.School * CF(9, 9.4, -16.6), V3(1.2, 1.3, 1.2), V3(0, -0.6, 0), { s = 0.5 })
-		f:lamp(at.Chapel * CF(0, 21.4, -23.4), 60, 1.5, { size = 1.4, color = rgb(230, 220, 190), light = rgb(236, 226, 200), shadows = false }) -- a white light high up: the chapel, from anywhere
+		f:lamp(given.Chapel.bell[1][1] * CF(0, -3.5, 0), 60, 1.3, { size = 1.3, color = rgb(230, 220, 190), light = rgb(236, 226, 200), shadows = false }) -- a white light behind the bell, high up: the chapel, from anywhere
 		f:lamp(at.Chapel * CF(0, 11, 6), 34, 1.1, { size = 0.01 })
 		b:sign(at.School * CF(10, 7, -3.6), ONE, "", BULBS[1], BULBS[1]):Destroy()
 	end
@@ -491,9 +497,9 @@ return function(centre, id)
 	end
 	b:group("Landing", function()
 		for i = 0, 3 do
-			f:raise("Jetty", b:cf(117 + i * 8, 0.55, 104))
+			f:raise("Jetty", b:cf(117 + i * 8, 0.55 + i % 2 * 0.03, 104 + i % 2 * 0.04))
 		end
-		stand("LampPost", 114, 98.6, 90, 0, 3)
+		stand("LampPost", 121, 97.6, 90, 0, 3)
 		f:raise("LampPost", b:cf(147, -4.4, 109, 180), { s = V3(1, 1.2, 1) })
 		f:lay("Net", b:at(110, 112, 60, -0.1))
 		local p = ghost("Barge", V3(20, 1.6, 12), b:cf(157.4, WATER, 104, 2))
@@ -560,7 +566,7 @@ return function(centre, id)
 		wheel:SetAttribute("Volume", 0.35)
 		wheel:SetAttribute("Range", 70)
 		for _, p in {
-			{ "Tank", -204, 72, 0, 6 }, { "Trough", -204, 80.6, 4, 5 }, { "OxCart", -192, 24, 24, 9 }, { "Saddle", -198, 58, 80, 3 }, { "LogStack", -206, 94, 4, 6 }, { "Crate", -220, 72, 14, 3 }, { "Baskets", -220, 97, 0, 3 }, { "JarBig", -236, 12, 0, 3 },
+			{ "Tank", -204, 72, 0, 6 }, { "Trough", -204, 80.6, 4, 5 }, { "OxCart", -192, 24, 24, 9 }, { "Saddle", -198, 58, 80, 3 }, { "LogStack", -206, 94, 4, 6 }, { "Crate", -220, 72, 14, 3 }, { "Baskets", -220, 97, 0, 3 }, { "JarBig", -237, 9.5, 0, 3 },
 			{ "LampPost", -198, 36, 250, 3 }, { "LampPost", -212, 81, 70, 3 },
 		} do
 			stand(p[1], p[2], p[3], p[4], -0.1, p[5])
@@ -614,7 +620,7 @@ return function(centre, id)
 	b:group("CargoBoat", function()
 		local boat = b:cf(112, -1.5, 154, 204) * deg(1, 0, 4)
 		f:raise("CargoBoat", boat)
-		local p, q = b:at(97, 158, 0, 0.1).Position, (boat * CF(5.4, 2.7, -4.6)).Position
+		local p, q = b:at(97, 158, 0, 0.1).Position, (boat * CF(5.5, 5.4, -4.6)).Position -- it ends on the rail: you jump down into the boat, and climb back out
 		f:raise("Footbridge", CFrame.lookAt((p + q) / 2, q) * deg(0, 90), { s = V3((q - p).Magnitude / 8, 1, 0.8) })
 		b:clear(112, 154, 18)
 		stand("LampPost", 92, 140, 80, -0.1, 3)
@@ -630,7 +636,7 @@ return function(centre, id)
 		local n = 3
 		for i = 1, n do
 			local u, v = p:Lerp(q, (i - 1) / n), p:Lerp(q, i / n)
-			f:raise("Footbridge", CFrame.lookAt((u + v) / 2, v) * deg(0, 90), { s = V3((v - u).Magnitude / 8, 1, 1) })
+			f:raise("Footbridge", CFrame.lookAt((u + v) / 2, v) * deg(0, 90) * CF(0, i % 2 * 0.03, i % 2 * 0.05), { s = V3((v - u).Magnitude / 8, 1, 1) })
 		end
 		f:raise("Canoe", b:cf(-188, WATER - 0.45, -164, 40))
 		stand("Net", -160, -150, 30, -0.1, 4)
@@ -720,9 +726,9 @@ return function(centre, id)
 	end
 	b:group("Topples", function()
 		local spots = {}
-		for _, i in { 1, 27, 31, 35, 37, 40, 42, 44, 47, 50, 51, 53, 55, 57, 58, 60, 16, 21, 24, 30 } do
+		for _, i in { 1, 25, 27, 31, 34, 36, 38, 40, 42, 44, 46, 47, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 16, 21, 22, 24, 28, 30, 3 } do
 			local w = WAYS[i]
-			for _, t in w and topples < 12 and { 0.5, 0.3, 0.7 } or {} do
+			for _, t in w and topples < 13 and { 0.5, 0.3, 0.7, 0.15, 0.85 } or {} do
 				local x, z = w[1] + (w[3] - w[1]) * t, w[2] + (w[4] - w[2]) * t
 				local d = V3(w[3] - w[1], 0, w[4] - w[2]).Unit
 				local done = false
@@ -730,7 +736,7 @@ return function(centre, id)
 					local px, pz = x - d.Z * side * (w[5] + 4), z + d.X * side * (w[5] + 4)
 					local ok = not done and b:free(px, pz, 4) and b:free(x, z, 1) and anyHouse(px, pz) > 6 and anyHouse(x, z) > 6 and b:y(px, pz) > WATER + 0.6 and bare(px, pz, 4) and bare(x, z, 5)
 					for _, s in ok and spots or {} do
-						ok = ok and (s[1] - px) ^ 2 + (s[2] - pz) ^ 2 > 50 ^ 2
+						ok = ok and (s[1] - px) ^ 2 + (s[2] - pz) ^ 2 > 40 ^ 2
 					end
 					if ok then
 						done = true

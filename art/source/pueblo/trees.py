@@ -261,10 +261,10 @@ def Banana():                                # three stems in one clump, 11 high
             wave = r.uniform(0, 6)
             for q in range(m):                                          # from the rib to the edge, cut into strips
                 t0, t1 = .14 + .86 * q / m, .14 + .86 * (q + 1) / m
-                wide = lambda t: 1.15 * h / 7 * math.sin(math.pi * min(1, .16 + .8 * t)) ** .6
+                wide = lambda t: (.55 if dead else 1.15) * h / 7 * math.sin(math.pi * min(1, .16 + .8 * t)) ** .6      # a dead one has rolled itself up
                 for e in (-1, 1):
                     sg = lambda t: (sags + .12 * math.sin(9 * t + wave + e)) * wide(t)
-                    torn = r.random() < (.45 if dead else .28)
+                    torn = r.random() < (.7 if dead else .28)
                     drop = r.uniform(.15, .5) if torn else 0
                     f = [c(t0), c(t1), c(t1 - (.028 if torn else 0)) + w * e * wide(t1) - V(0, 0, sg(t1) + drop), c(t0) + w * e * wide(t0) - V(0, 0, sg(t0) + drop * .4)]
                     n = unit(np.cross(f[1] - f[0], f[3] - f[0]))
