@@ -327,7 +327,7 @@ Config.Cryptids.Double = {
 	Note = "Skinwalkers belong to Navajo stories that are not ours to tell. This one comes from an internet legend about the Appalachians, and we made it up.",
 	Win = "The doors were blue and its nests were ash. It had nowhere left to go, and the roads led out again.",
 	Lose = "In the morning everybody was home again. Only the doors were never painted.",
-	Film = 67, -- rough version
+	Film = 67.9, -- rough version
 }
 
 -- The Loch Ness Monster. Its numbers are a first guess from plan/our-four, quindejason's to set: 14 on land, 24 in the water (Combat's

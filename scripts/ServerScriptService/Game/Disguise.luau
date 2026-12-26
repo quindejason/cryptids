@@ -240,7 +240,7 @@ local function learn(c, dt)
 			c.lastFace = c.lastFace or best
 			hint(c, "You can look like " .. best.name .. " now")
 		end
-		c.char:SetAttribute("Face" .. best.char:GetAttribute("FaceId"), math.round(t / A.Learn * 20) / 20)
+		c.char:SetAttribute("Face" .. best.char:GetAttribute("FaceId"), math.floor(t / A.Learn * 20) / 20)
 	end
 end
 

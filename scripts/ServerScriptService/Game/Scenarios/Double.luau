@@ -5,7 +5,7 @@
      Brady's order for every monster (26 Dec 2026): a first job, a second job, then leave and win.
      Brady, 26 Dec 2026, about the mirrors that were here before: too complicated, and "objectives that keep players kind of all in one area are unfair".
      So nothing here has one place, and nothing counts on the monster doing anything:
-       - eleven doors all over the map, never more than eight needed, and any of them will do. A door is seven seconds for one person alone
+       - ten doors all over the map, never more than seven needed, and any of them will do. A door is seven seconds for one person alone
        - whatever is painted makes the map safer: people rest there, and a friend who can't follow you in isn't your friend
        - it can claw the paint off a door, twice a round. That takes time, everybody hears it, and everybody sees it
        - the houses are safe by then, so the second job is outside. Three nests more than needed, over the whole map, five seconds each
@@ -26,7 +26,7 @@ local NAMES = {
 	MinerHouse1 = "Torn house", MinerHouse2 = "Miner's house", MinerHouse3 = "Miner's house",
 }
 local ROADS = { "Gate road", "Tipple road", "Ford" }
-local LEAST, MOST, SPARE = 4, 8, 3 -- how many doors, and how many cans more than that
+local LEAST, MOST, SPARE = 4, 7, 3 -- how many doors, and how many cans more than that
 local CLAWS, CLAW = 2, 6 -- how many doors it can claw bare in a round, and how long it stands there for one
 local NESTS, SHOWN = 6, 3 -- so many seconds less of every borrowed face for each nest, and for how long everybody sees it when one burns
 local HOLDS = 75 -- how long the others have, once somebody is out
@@ -161,6 +161,15 @@ return function(kit)
 	end
 	for _, d in doors do
 		show(d, 0)
+	end
+	for i, d in doors do -- the miners' houses stand 40 studs apart: the middle one stays as it is, or one monster could guard three doors (plan/DEAD-BY-DAYLIGHT.md, 1.3)
+		if d.part:GetAttribute("House") == "MinerHouse2" then
+			d.wall:Destroy()
+			table.remove(doors, i)
+			break
+		end
+	end
+	for _, d in doors do
 		paintable(d)
 	end
 
