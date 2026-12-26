@@ -367,7 +367,7 @@ def Rails():                                 # a corral, 8 long along x: split p
         s.tube([(-4, e * .42, -1.5), (-4 + r.uniform(-.1, .1), e * .42, 6.6)], [.32, .26], OLDWOOD2, 8)
     for k in range(5):
         z = .75 + k * 1.15
-        s.tube([(-4.7, r.uniform(-.08, .08), z), (0, r.uniform(-.12, .12), z + r.uniform(-.16, .1)), (4.7, r.uniform(-.08, .08), z + r.uniform(-.06, .06))], [.24, .27, .22], PALMWOOD if k % 2 else OLDWOOD, 7)
+        s.tube([(-4.1, r.uniform(-.08, .08), z), (0, r.uniform(-.12, .12), z + r.uniform(-.16, .1)), (4.1, r.uniform(-.08, .08), z + r.uniform(-.06, .06))], [.24, .27, .22], PALMWOOD if k % 2 else OLDWOOD, 7)
     h.solid((0, 0, 2.9), (8.2, .8, 6))
     return h.shapes()
 
@@ -426,7 +426,7 @@ def Tank():                                  # rain and river water for the catt
     for i in range(10):
         a = 2 * math.pi * i / 10
         s.box((2.9, 1.3, .9), (math.cos(a) * 4.0, math.sin(a) * 4.0, .1), STONE, Z(math.degrees(a) + 90), cut=.12)
-    lathe(s, (0, 0, .5), (0, 0, 1), [(0, 4.2), (.05, 4.35), (5.0, 4.35), (5.1, 4.45), (5.2, 4.35), (5.15, 4.2), (4.4, 4.18)], ZINC, 28)
+    lathe(s, (0, 0, .5), (0, 0, 1), [(0, 4.2), (.05, 4.35), (5.0, 4.35), (5.1, 4.45), (5.2, 4.35), (5.15, 4.2), (4.15, 4.18)], ZINC, 28)
     for z in (1.2, 3.0, 4.8):
         ring(s, (0, 0, z), (0, 0, 1), 4.37, .07, RUST, 28, 4)
     lathe(s, (0, 0, 4.86), (0, 0, 1), [(0, 4.2), (.01, .02)], WATERY, 24)

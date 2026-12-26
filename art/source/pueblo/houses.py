@@ -20,11 +20,11 @@ ROOMS = {
               ("Stool", -5.6, 1.4, 0, 0), ("Lantern", 1, -1.5, 13.4, 0)],
     "Harpist": [("Harp", 1.4, 2.0, 0, -24), ("Stool", 2.6, 5.4, 0, 0), ("HarpBench", 10.9, -2.2, 0, -90), ("HarpHalf", 10.7, 7.9, 0, 0), ("Cuatro", -1.76, 4.6, 4.6, 90), ("Hammock", -7.75, 2.4, 7.4, 0), ("Trunk", -4.9, 7.2, 0, 0),
                 ("TableSmall", -10.6, -7.0, 0, 0), ("Jars", -11.2, 7.2, 0, 0)],
-    "Midwife": [("IronBed", 1.9, -5.9, 0, 180), ("Cradle", -8.6, 7.6, 0, 4), ("Dresser", 12.5, -3.2, 0, -90), ("Table", 9.3, 1.5, 0, 0), ("Chair", 9.0, -1.2, 0, 170), ("HomeAltar", 2.7, 8.95, 0, 0), ("Jars", -12.2, 8.2, 0, 0),
+    "Midwife": [("IronBed", 1.9, -5.9, 0, 180), ("Cradle", -8.6, 7.6, 0, 4), ("Dresser", 12.5, -3.2, 0, -90), ("Table", 9.3, 1.5, 0, 0), ("Chair", 9.0, 4.2, 0, -8), ("HomeAltar", 2.7, 8.95, 0, 0), ("Jars", -12.2, 8.2, 0, 0),
                 ("WaterStand", 12.2, -8.4, 0, 0)],
     "RanchHand": [("Cot", -11.8, -5.0, 0, 180), ("Wardrobe", -11.8, 5.2, 0, 90), ("Table", -5.8, -1.6, 0, 88), ("Chair", -3.2, -1.4, 0, -80), ("Saddle", 2.6, 7.2, 0, 0), ("HatPegs", -7.6, 8.45, 6.2, 0),
                   ("Hammock", 9.6, -4.45, 7.6, 27), ("Hearth", 9.6, 7.2, 0, 0), ("Stool", 11.6, 2.6, 0, 0)],
-    "RadioShop": [("RadioShelves", -4.4, 1.95, 0, 0), ("Counter", -4.4, -2.4, 0, 0), ("=radio", -2.4, -2.4, 3.52, 6), ("Crate", 10.9, 1.3, 0, 6), ("Crate", 11.0, 1.2, 1.7, -10), ("Cot", -8.8, 7.9, 0, 90), ("TableSmall", -10.4, 5.0, 0, 90),
+    "RadioShop": [("RadioShelves", -4.4, 1.95, 0, 0), ("Counter", -4.4, -2.4, 0, 0), ("=radio", -2.4, -2.4, 3.52, 6), ("Crate", 10.9, 1.3, 0, 6), ("Crate", 11.0, 1.2, 1.7, -10), ("Cot", -8.8, 7.9, 0, 90), ("TableSmall", -10.4, 5.05, 0, 0),
                   ("Shelf", 0, 8.8, 0, 0), ("Wardrobe", 10.8, 6.5, 0, -90)],
     "Chapel": [("Altar", 0, 15.6, .5, 0), ("Crucifix", 0, 21.15, 14.6, 0), ("Confessional", -10.4, -16.4, 0, 90), ("Font", 6.6, -17.6, 0, 0), ("Candles", -6.4, 18.4, .5, 0), ("Candles", 6.4, 18.4, .5, 0), ("HomeAltar", 11.6, -18.2, 0, -90)]
               + [("Pew", 7.5, y, 0, a) for y, a in ((-12.6, 1), (-7.2, 0), (-1.8, -2), (3.6, 0))] + [("Pew", -7.5, y, 0, a) for y, a in ((-7.2, 0), (-1.8, 1), (3.6, -7))]
@@ -92,7 +92,7 @@ def Widow():
     """House 1. Low and blue: she still puts out two plates. Door in front, a window to jump through at the back."""
     h = Casa("Widow", 201, Lime((206, 200, 184), (72, 106, 128), (64, 96, 112), (190, 180, 158)))
     W, D, E, F = 26, 18, 10.6, .5
-    h.slab(-W / 2 - .8, W / 2 + .8, -D / 2 - 8.0, D / 2 + .5, F)
+    h.slab(-W / 2 - .8, W / 2 + .8, -D / 2 - 8.0, D / 2 + .3, F)
     h.four(W, D, E, 36, front=[hole(4.2, DW, F, F + DH, "door", leaf=84), hole(16.6, 3.8, F + 2.9, F + 6.9, "window", lit=True)],
            back=[hole(5.2, 4.0, F + 2.6, F + 6.7, "vault")], right=[hole(7, 3.4, F + 3.1, F + 6.6, "window")], z0=F, lost={"front": [(23.8, F + 1.4, 1.8, 1.6), (12.6, F + 6.2, 1.5, 1.1)], "left": [(10, F + 3, 3.0, 2.0)]})
     h.clay((1.6, -D / 2), (1.6, D / 2), F, E - .2, [hole(10.4, DW, F, F + DH, "door", leaf=None)], ends=(2, 2), thick=.8, foot=0, bare=.8)
@@ -107,7 +107,7 @@ def Baker():
     """House 2. The rain took its right end, the canes stand out. He comes in there."""
     h = Casa("Baker", 202, Lime((212, 184, 142), (142, 74, 56), (110, 66, 48), (196, 176, 140)))
     W, D, E, F = 28, 20, 13.8, .5
-    h.slab(-W / 2 - .8, W / 2 + .8, -D / 2 - 8.0, D / 2 + .5, F)
+    h.slab(-W / 2 - .8, W / 2 + .8, -D / 2 - 8.0, D / 2 + .3, F)
     h.four(W, D, E, 30, front=[hole(4.0, DW, F, F + DH, "door", leaf=80), hole(12.0, 4.0, F + 2.6, F + 6.7, "vault")],
            right=[hole(5.4, 8.4, F, F + 12.6, "burst")], back=[hole(17, 4.4, F, F + DH, "door", leaf=None)], z0=F, lost={"front": [(24, F + 2, 2.4, 2.0), (20.6, F + 9.6, 2.2, 1.3)]})
     ties(h, W, D, E + .6)
@@ -121,7 +121,7 @@ def Harpist():
     """House 3. Four slopes of palm come down low all round; a gallery on two sides. The harp stands in the front room."""
     h = Casa("Harpist", 203, Lime((198, 204, 176), (78, 104, 74), (72, 90, 58), (188, 184, 156)))
     W, D, E, F = 26, 18, 10.6, .5
-    h.slab(-W / 2 - .8, W / 2 + .8, -D / 2 - 8.0, D / 2 + .5, F)
+    h.slab(-W / 2 - .8, W / 2 + .8, -D / 2 - 8.0, D / 2 + .3, F)
     h.four(W, D, E, 0, front=[hole(6.0, 3.8, F + 2.6, F + 6.7, "vault"), hole(17.4, DW, F, F + DH, "door", leaf=78)],
            back=[hole(4.6, DW, F, F + DH, "door", leaf=None), hole(17, 3.4, F + 3.1, F + 6.6, "window")],
            left=[hole(7, 3.4, F + 3.1, F + 6.6, "window", lit=True)], z0=F, lost={"front": [(13.4, F + 1.2, 1.9, 1.2)], "right": [(12, F + 2.6, 2.6, 2.2)]})
@@ -137,7 +137,7 @@ def Midwife():
     """House 4. The whole left end lies in the yard. Everybody in the village was born in here."""
     h = Casa("Midwife", 204, Lime((206, 164, 146), (104, 60, 68), (82, 62, 70), (198, 180, 156)))
     W, D, E, F = 28, 20, 13.8, .5
-    h.slab(-W / 2 - .8, W / 2 + .8, -D / 2 - 8.0, D / 2 + .5, F)
+    h.slab(-W / 2 - .8, W / 2 + .8, -D / 2 - 8.0, D / 2 + .3, F)
     h.four(W, D, E, 30, front=[hole(9.6, 3.6, F + 3, F + 7, "window"), hole(18.4, DW, F, F + DH, "door", leaf=82)],
            left=[hole(5.8, 8.4, F, F + 12.6, "burst")], back=[hole(3.6, 4.0, F + 2.6, F + 6.7, "vault"), hole(15, DW, F, F + DH, "door", leaf=None)],
            z0=F, lost={"front": [(3.6, F + 2.2, 2.4, 1.8), (4.4, F + 9.4, 2.4, 1.5)], "back": [(23.5, F + 5, 2.4, 2.6)]})
@@ -153,7 +153,7 @@ def RanchHand():
     """House 5. Half house, half shade: the right third is only a roof on trunks, with low walls to jump and a hammock."""
     h = Casa("RanchHand", 205, Lime((204, 170, 108), (96, 76, 112), (90, 72, 98), (192, 172, 128)))
     W, D, E, F = 28, 18, 10.6, .5
-    h.slab(-W / 2 - .8, W / 2 + .8, -D / 2 - 8.0, D / 2 + .5, F)
+    h.slab(-W / 2 - .8, W / 2 + .8, -D / 2 - 8.0, D / 2 + .3, F)
     x = 5.0
     h.clay((-W / 2, -D / 2), (x, -D / 2), F, E, [hole(3.0, 3.6, F + 3, F + 7, "window"), hole(11, DW, F, F + DH, "door", leaf=80)], lost=[(8.6, F + 1.6, 1.6, 1.4)])
     h.clay((x, -D / 2), (x, D / 2), F, E, [hole(9.4, DW, F, F + DH, "door", leaf=None)])
@@ -176,7 +176,7 @@ def RadioShop():
     """A flat front of the fifties, turquoise once. Half the shutter hangs open, and inside a radio still plays."""
     h = Casa("RadioShop", 206, Lime((112, 164, 158), (70, 78, 84), (148, 62, 46), (188, 192, 172), frame_=(96, 90, 80)))
     W, D, E, F, UP = 26, 20, 14.0, .5, 17.6
-    h.slab(-W / 2 - .8, W / 2 + .8, -D / 2 - 5.0, D / 2 + .5, F)
+    h.slab(-W / 2 - .8, W / 2 + .8, -D / 2 - 5.0, D / 2 + .3, F)
     h.clay((-W / 2, -D / 2), (W / 2, -D / 2), F, UP, [hole(2.6, 8.6, F, F + 12.6, "mouth", open=(100, None)), hole(15.6, 6.4, F + 2.7, F + 8.6, "window")], lost=[(13.4, F + 9.8, 1.6, 2.2), (23.6, F + 12.2, 2.0, 2.6)])
     h.clay((W / 2, -D / 2), (W / 2, D / 2), F, E + 1.2, [hole(4.4, 4.0, F + 2.6, F + 6.7, "vault")])
     h.clay((W / 2, D / 2), (-W / 2, D / 2), F, E + 1.2, [hole(4.4, DW, F, F + DH, "door", leaf=76), hole(17, 3.4, F + 3.1, F + 6.6, "window")])
@@ -249,7 +249,7 @@ def School():
     """Escuela Rural No. 7. One long room, its right end fell in with the flood; the teacher's room at the left is only for people."""
     h = Casa("School", 208, Lime((206, 200, 176), (62, 84, 122), (60, 78, 104), (196, 190, 160)))
     W, D, E, F = 46, 20, 13.8, .5
-    h.slab(-W / 2 - .8, W / 2 + .8, -D / 2 - 8.0, D / 2 + .5, F)
+    h.slab(-W / 2 - .8, W / 2 + .8, -D / 2 - 8.0, D / 2 + .3, F)
     win = lambda at, **q: hole(at, 4.2, F + 3.0, F + 7.2, "window", **q)
     h.four(W, D, E, 28, front=[win(3.4), hole(12.6, DW, F, F + DH, "door", leaf=82), win(20.4, lit=True), hole(28.4, DW, F, F + DH, "door", leaf=84), win(36.4)],
            back=[win(3.6), hole(12, 4.2, F + 2.6, F + 6.8, "vault"), win(21, lit=True), hole(27.6, DW, F, F + DH, "door", leaf=None), hole(38, 4.0, F + 2.6, F + 6.7, "vault")],
@@ -289,7 +289,7 @@ def Ferryman():
     """He took everybody across, and he won't open. Canes, palm, a bench under the porch."""
     h = Casa("Ferryman", 210, Lime())
     W, D, E, F = 17, 14, 10.2, .4
-    h.slab(-W / 2 - .6, W / 2 + .6, -D / 2 - 6.2, D / 2 + .5, F, 2.6, REDFLOOR)
+    h.slab(-W / 2 - .6, W / 2 + .6, -D / 2 - 6.2, D / 2 + .3, F, 2.6, REDFLOOR)
     h.canes((-W / 2, -D / 2), (W / 2, -D / 2), F, E, [hole(9, DW, F, F + DH, "door")])
     h.canes((W / 2, -D / 2), (W / 2, D / 2), F, E, [hole(5, 4.0, F + 2.6, F + 6.7, "vault")])
     h.canes((W / 2, D / 2), (-W / 2, D / 2), F, E, [hole(8, DW, F, F + DH, "door")])
@@ -303,7 +303,7 @@ def Ferryman():
 def CheeseHouse():
     h = Casa("CheeseHouse", 211, Lime((196, 186, 150), (128, 112, 74)))
     W, D, E, F = 17, 13, 10.4, .4
-    h.slab(-W / 2 - .6, W / 2 + .6, -D / 2 - 1.2, D / 2 + .5, F)
+    h.slab(-W / 2 - .6, W / 2 + .6, -D / 2 - 1.2, D / 2 + .3, F)
     top = lambda q: E + (D / 2 - abs(q - D / 2)) * math.tan(math.radians(38))
     h.clay((-W / 2, -D / 2), (W / 2, -D / 2), F, E, [hole(6.2, DW, F, F + DH, "door", leaf=76)], bare=2)
     h.clay((W / 2, D / 2), (-W / 2, D / 2), F, E, [hole(6, 4.0, F + 2.6, F + 6.7, "vault")], bare=2)
@@ -318,7 +318,7 @@ def FieldHouse():
     """Where they slept at harvest. Canes above, clay as high as the flood came."""
     h = Casa("FieldHouse", 212, Lime((178, 158, 118), (96, 84, 62)))
     W, D, E, F = 20, 14, 10.4, .4
-    h.slab(-W / 2 - .6, W / 2 + .6, -D / 2 - 6.4, D / 2 + .5, F, 2.6, REDFLOOR)
+    h.slab(-W / 2 - .6, W / 2 + .6, -D / 2 - 6.4, D / 2 + .3, F, 2.6, REDFLOOR)
     top = lambda q: E + (D / 2 - abs(q - D / 2)) * math.tan(math.radians(36))
     h.canes((-W / 2, -D / 2), (W / 2, -D / 2), F, E, [hole(4, DW, F, F + DH, "door"), hole(12.6, 3.6, F + 2.8, F + 6.7, "vault")])
     h.clay((W / 2, -D / 2), (W / 2, D / 2), F, E, top=top, bare=3)

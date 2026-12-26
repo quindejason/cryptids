@@ -162,7 +162,7 @@ do
 				local y = level(x + math.cos(a) * far, z + math.sin(a) * far)
 				lo, hi = math.min(lo, y), math.max(hi, y)
 			end
-			local ok = hi - lo < 0.3 and lo > WATER + 1.3 and K.toBox(x, z, 7, 2, 21, 17) > r and anyHouse(x, z) > r + 1
+			local ok = hi - lo < 0.3 and lo > WATER + 1.3 and K.toBox(x, z, 7, 2, 21, 17) > r and anyHouse(x, z) > r + 6 -- the ground is levelled 5 studs further than the water
 			for _, p in PUDDLES do
 				ok = ok and (p[1] - x) ^ 2 + (p[2] - z) ^ 2 > 24 ^ 2
 			end
@@ -537,7 +537,7 @@ return function(centre, id)
 	---------------------------------------------------------------- the ferry
 	b:group("Landing", function()
 		for i = 0, 3 do
-			f:raise("Jetty", b:cf(117 + i * 8, 0.55 + i % 2 * 0.03, 104 + i % 2 * 0.04))
+			f:raise("Jetty", b:cf(117 + i * 8, 0.8 + i % 2 * 0.03, 104 + i % 2 * 0.04))
 		end
 		stand("LampPost", 121, 97.6, 90, 0, 3)
 		f:raise("LampPost", b:cf(147, -4.4, 109, 180), { s = V3(1, 1.2, 1) })
@@ -908,7 +908,7 @@ return function(centre, id)
 		any.FilterType, any.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { b.map }
 		for i, p in PUDDLES do
 			local free = true
-			for _, q in workspace:GetPartBoundsInRadius(b.centre + V3(p[1], b:y(p[1], p[2]) + 1, p[2]), p[3] * 0.66, any) do
+			for _, q in workspace:GetPartBoundsInRadius(b.centre + V3(p[1], b:y(p[1], p[2]) + 1, p[2]), p[3] * 0.8, any) do
 				free = free and (q.MaterialVariant == "ForkGreen" or q.Transparency == 1)
 			end
 			if free then -- a bench must not stand in one

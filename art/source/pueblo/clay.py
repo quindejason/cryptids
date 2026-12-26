@@ -138,7 +138,7 @@ class Casa(House):
         n = len(a)
         c = a.mean(0)
         def work():
-            for i in range(n):
+            for i in range(n if n > 2 else 1):                 # two points are one face, not two in one place
                 j = (i + 1) % n
                 p = [a[i], a[j], b[j], b[i]]
                 g = np.cross(p[1] - p[0], p[2] - p[0]) + np.cross(p[2] - p[0], p[3] - p[0])
