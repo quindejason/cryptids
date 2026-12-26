@@ -21,11 +21,14 @@ local mine -- what the server said last
 local open = false
 
 local gui = View.screen("Purse", 7)
-local function scaled(frame) -- as in Client/Odds: larger on a phone than the rest
+local function scaled(frame, wide, high) -- as in Client/Odds: larger on a phone than the rest. wide, high: what it may take at most, less where the screen ends
 	local scale = View.make("UIScale", {}, frame)
 	local function fit()
 		local size = workspace.CurrentCamera.ViewportSize
-		scale.Scale = math.clamp(math.min(size.Y / 720, size.X / 1100), 0.62, 1.7)
+		scale.Scale = math.clamp(math.min(size.Y / 720, size.X / 1100), 0.85, 1.7)
+		if wide then
+			frame.Size = UDim2.fromOffset(math.min(wide, size.X / scale.Scale - 16), math.min(high, size.Y / scale.Scale - 16))
+		end
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
 	fit()
@@ -86,7 +89,7 @@ words(opener, 19, { Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -60,
 local cap, setKey = View.key(opener, 26, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0) })
 
 -- The looks
-local sheet = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(900, 560), BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.06, Active = true, Visible = false }))
+local sheet = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(900, 560), BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.06, Active = true, Visible = false }), 900, 560)
 View.make("UIStroke", { Color = View.Bone, Transparency = 0.45, Thickness = 1 }, sheet)
 local sheetMoney = words(sheet, 22, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -84, 0, 22), Size = UDim2.fromOffset(300, 30), TextXAlignment = Right, TextWrapped = false })
 local close = button(sheet, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 14), Size = UDim2.fromOffset(46, 46) })
@@ -96,7 +99,7 @@ local rows = View.make("ScrollingFrame", {
 	BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(20, 78), Size = UDim2.new(1, -40, 1, -128), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
 	ScrollBarThickness = 6, ScrollBarImageColor3 = View.Bone, ScrollBarImageTransparency = 0.5, ScrollingDirection = Enum.ScrollingDirection.Y,
 }, sheet)
-View.make("UIGridLayout", { CellSize = UDim2.fromOffset(272, 236), CellPadding = UDim2.fromOffset(12, 14), SortOrder = Enum.SortOrder.LayoutOrder }, rows)
+View.make("UIGridLayout", { CellSize = UDim2.new(1 / 3, -12, 0, 242), CellPadding = UDim2.fromOffset(12, 14), SortOrder = Enum.SortOrder.LayoutOrder }, rows)
 View.make("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 40) }, rows)
 
 local function cylinder(parent, long, wide, z, color, material)
@@ -165,7 +168,7 @@ local function card(look, i)
 		title.Text = look.Name .. "  (" .. View.Config.Cryptids[look.For].Name .. ")"
 	end
 	words(f, 14, { Position = UDim2.fromOffset(12, 151), Size = UDim2.new(1, -24, 0, 36), TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.25, Text = look.Line })
-	local b = button(f, { Position = UDim2.new(0, 10, 1, -44), Size = UDim2.new(1, -20, 0, 36) })
+	local b = button(f, { Position = UDim2.new(0, 10, 1, -50), Size = UDim2.new(1, -20, 0, 42) })
 	local text = words(b, 17, { Size = UDim2.fromScale(1, 1), TextWrapped = false })
 	local c = { look = look, picture = picture, camera = camera, button = b, text = text, edge = edge }
 	b.Activated:Connect(function()
