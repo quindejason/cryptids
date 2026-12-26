@@ -1203,7 +1203,7 @@ return function(centre, id)
 		patch(230, function(x, z)
 			return dry(x, z) and K.toBox(x, z, 8, 100, 34, 28) > 0 and b:free(x, z, 0.5)
 		end, function(x, z)
-			f:lay("DryStalks", lies(x, z, b:r(0, 360), -0.1), b:r(0.7, 1.4), { shadow = false })
+			f:lay("DryStalks", lies(x, z, b:r(0, 360), -0.1), b:r(0.7, 1.4), { shadow = false, soft = true })
 		end)
 		patch(34, function(x, z)
 			return dry(x, z) and far(x, z) > 80 and way(x, z) > 4 and bare(x, z, 5) and b:free(x, z, 4)
@@ -1245,8 +1245,10 @@ return function(centre, id)
 	end
 	b:point(b.points, "CryptidSpawn", 50, -188) -- he comes out of the mountain
 	-- two more places to start for each side, so that no two rounds begin alike. Whoever chooses keeps 300 studs between them: A (above) goes with 1 and 2, B with 1 and 2, C with 3
-	for name, v in { SurvivorSpawnsB = { 214, 104, 4, 4 }, SurvivorSpawnsC = { -112, -200, 4, 4 } } do
+	b.points.SurvivorSpawns:SetAttribute("Starts", "CryptidSpawn,CryptidSpawn2") -- where he may start when they start here. The rounds read it
+	for name, v in { SurvivorSpawnsB = { 214, 104, 4, 4, "CryptidSpawn,CryptidSpawn2" }, SurvivorSpawnsC = { -112, -200, 4, 4, "CryptidSpawn3" } } do
 		local folder = K.put("Folder", { Name = name }, b.points)
+		folder:SetAttribute("Starts", v[5])
 		for i = 1, 10 do
 			b:point(folder, tostring(i), v[1] + ((i - 1) % 5 - 2) * v[3], v[2] + (i <= 5 and 0 or v[4]))
 		end

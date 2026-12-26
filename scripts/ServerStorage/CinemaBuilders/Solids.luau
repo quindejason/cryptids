@@ -14,7 +14,7 @@ local SOFT = {
 	"Straw", "Litter", "Rope", "Flag", "Fringe", "Curtain", "Rag", "Water", "Smoke", "Flame", "Ember", "Cable", "Glow", "Lens", "Bulb", "MineRail", "Wing", "Window",
 	"Thicket", "Zinc", "Thatch", "Lantern", "Mitten", "Scarf", "Boots", "Heron", "Sweets", "Garland", "Cuatro", "Costume", "Deck",
 	"Hide", "Door", "Lid", "Plates", "Suitcase", "Plunger", "Handle", "Hood", "Steamer", "Launch", "GangPlank", "Slide", "Rockfall", "DrillHole", "Parcel",
-	"OilCan", "CapstanBars", "Saw$", "Tunnel%d", "Spilled", "Lost", "Doorstep", "Grave$", "body",
+	"OilCan", "CapstanBars", "Saw$", "Tunnel%d", "Spilled", "Lost", "Doorstep", "Grave$", "body", "Stalk",
 	"Sorrel", "Brush", "Sapling", "Bough", "Sticks", "Stones$", "Peg", "Candle", "Coat", "HangLamp", "Lamp$", "Triangle", "SnowShoes", "NetRack", "Chart", "Cast$", "Sacks",
 	"Banana", "Bora", "Scrub", "Laundry", "Stake$", "Wire$", "Net$", "Chime$", "Puddle", "Swing$", "HatPegs", "FishLine", "Hammock", "WindWheel", "StepStone", "Maracas", "Bone",
 }

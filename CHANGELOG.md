@@ -883,3 +883,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Rewards** merged into main.
 
 **New rule from Brady:** every monster is equally complicated. One attack, one ability, one passive, one thing it can't stand. New things replace, they are never added on top: `method/monster-styles.md`.
+
+### 2026-12-26 14:31 ET | bradyf81's Claude (sounds)
+**Brady approved the third set of sounds, nothing to redo.** The four mirror sounds are marked as unused in `Shared/Audio` (comments only) and in `art/source/sfx/THIRD-SET.md`, because the Skinwalker's mission has no mirrors any more. Nothing in Studio.
