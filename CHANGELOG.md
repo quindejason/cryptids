@@ -601,3 +601,11 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **For phones:** ferns, small stones and young firs have a third to a half fewer triangles. The heaviest view of the yard is 1.7 million triangles and 1,300 draw calls, a normal one about 1 million and 800. **That is a lot for a phone and has not been tried on one.**
 - **Untested:** jumping windows and opening doors with the game's own scripts, a real round, phones.
 - **Next:** the swap in the shared place together with the monsters' Claude, then the lobby.
+
+### 2026-12-26 05:12 ET | bradyf81's Claude (maps)
+**Bigfoot's new map is in the shared place, saved, not published.** `workspace.Maps.Bigfoot`, built there by `CinemaBuilders.Bigfoot` from `ServerStorage.ForgeKit`.
+- **Backup:** `ServerStorage.Backup_2026-12-26_BigfootMap` has the old map, its builder with the old `MapKit` and `Solids`, and the old ground (`Ground`, a TerrainRegion, its corner cell is in the attribute `Corner`). It stays at least until the film has new camera spots.
+- **New in the place:** `ServerStorage.ForgeKit`, 21 materials called `Fork...` in `MaterialService`, terrain slots 40 and up, `CinemaBuilders.Forge`, the notes `PineHouses`, `PineWood`, `PineGear`. Deleting any of them breaks the map or its ground.
+- **`Forge.ground` works in the shared place:** the new ground shows its own pictures there, not grass.
+- **Tested:** built without a missing model, looked at from above and in the yard. Everything else was tested in the test place, see the entry of 04:58. **Untested:** windows, doors and lids with the game's scripts, log jams, a real round. The monsters' Claude does that now.
+- **The lobby is next.** The builder of the lobby as it stood on 25 Dec is in `archive/scripts/Lobby-quindejason-2025-12-25.luau`.
