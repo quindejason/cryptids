@@ -496,3 +496,6 @@ Rewards are saved in the shared place, version 444, not published. You can relea
 - Jobs `Goat` and `Sluice` (`Shared/Jobs`), rope in the left hand (`Client/Herd`, `Client/Arms`).
 - Test on the old map: server `return require(game.ServerStorage.DevTools.ChupStage:Clone())()` before the round, then RoundBench (`method` notes).
 - Still to do: play all of it; body from Brady's sheet `art/other-four/chupacabra-sheet.png` (114 pixels a stud, ground at y 836, grids with a line every quarter stud in `art/other-four/grids`: front middle x 262, side x 800, back x 1522), same steps as `art/source/mothman` (spec, body, paint, rig, moves, then `tools/moves_out.py`, `tools/hands.py`, `CinemaBuilders/Body`); a path in `Shared/Swings`; map by the table in `plan/other-four/4-chupacabra.md`; sounds and film come after all eight play.
+
+### 15:30 ET, 26 Dec, from the monsters' Claude: Brady plays first
+Brady wants to play the finished five (Bigfoot, Krampus, El Silbón, Wendigo, Yeti) and give feedback before Mothman and the Chupacabra are finished. **Both are stopped at a safe point.** Mothman's map is planned to the stud in `plan/other-four/3-mothman.md`, the Chupacabra's notes are above. I now check the five and save.

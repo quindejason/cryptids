@@ -41,3 +41,16 @@ All of it in `Props`. Fronts are the part's front face (-Z).
 - **Starts:** three groups `SurvivorSpawns`, `B`, `C` on the town side, each with `Starts` = the dens it goes with (`CryptidSpawn`, `CryptidSpawn2`, ..).
 
 **What it should feel like:** a dark town that gets lighter with every box, and something big that crosses the sky whenever you leave a roof.
+
+## The new map, ready to build (26 Dec, stopped at Brady's wish: he plays the first five before the rest is made)
+
+Not started in Studio. Worked out so that whoever goes on only has to write `CinemaBuilders/Mothman.luau`, with MapKit and Forge like `CinemaBuilders/Bigfoot.luau`:
+- **Size:** `Half` 280, `Edge` 230, level ground at y 3, terrain slots of Bigfoot (40 to 51) and 52 for asphalt.
+- **River** along x at z -158, 55 wide from bank to bank, water at -4. Everything is south of it, only the ways out are north. A wall nobody sees on both banks, open at the three ways.
+- **Ways** (town end z -131, far end z -186): rail bridge x -150 (9 wide), road bridge x 0 (16 wide, two towers with chains), footbridge x 150 (5 wide). Pieces of 6 studs for `Falls`. `Winch` and `BridgeBar` from PineGear for crank and barrier, a LampPost for `Lamp`.
+- **Main Street** along z 15: shops of the old builder (Hardware -122, Diner -80, Post Office -38, Gas 42, Theater 86, one more 128) on its north side; Office -186, Cabin -108, Shack -64, Cabin -24, Shack 36, Cabin 80, Cookhouse as church hall 180 on its south side (z about 52, yaw 0). These come from PineHouses with their hides, boxes and lamps.
+- **By the river:** LumberShed as freight shed (-112, -78, yaw 90), Barn as warehouse (-46, -76, 180, he gets in), brick power station (62, -76), FishHut (96, -106), FuelShed (130, -70), Lookout (-196, -70).
+- **South:** road z 120; BunkStilts farm (-60, 152), Barn (-196 to -117, 145 to 192), radio station (60, 150) with Mast, two bunkers (150, 165) and (190, 150), OldCamp (30, 196).
+- **18 power boxes** on LinePoles at (-196,-112) (-84,-116) (28,-112) (204,-112) (-136,-36) (-20,-38) (96,-36) (200,-26) (-206,30) (58,32) (-130,104) (-10,104) (110,106) (206,112) (-205,200) (-96,190) (84,190) (206,205).
+- **Lamps:** after building, every lamp and lit window that isn't an oil lantern becomes a dark `Bulb`; the scenario has to look for them in the whole map, not only in Props.
+- **Starts:** survivors at (-30,92), (170,-20), (-176,-16); dens at (196,208), (-206,170), (28,-118).
