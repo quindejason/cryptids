@@ -319,6 +319,9 @@ def finish(prop, shapes, ground=True, reach=5.0, moss=0.0, dirt=.6, deep=1.25, l
             c = c * (1 + .07 * noise(P, 1.7, 3) + .07 * noise(P, 6, 4))[:, None]
             if surface == "Green":                       # leaves: lighter where they are young, no dirt
                 c = np.clip(c * (.75 + .5 * ease(-.2, 1, N[:, 2]))[:, None], 0, 1)
+            elif surface in ("Snow", "Ice"):             # light goes through it: its shade is pale and blue
+                k = np.clip(open_, 0, 1)[:, None]
+                c = dye * (np.array([.50, .58, .74]) * (1 - k) + k) * (1 + .03 * noise(P, 2.6, 3))[:, None]
             elif dirt:                                     # rain throws the ground against the lowest two studs
                 k = ease(2.6, 0, P[:, 2] - low + 1.1 * noise(P, 1.6, 9)) * dirt
                 c = c * (1 - k)[:, None] + np.array(mud) * (.35 + .65 * open_[:, None]) * k[:, None]
@@ -425,7 +428,7 @@ def look_of(surface, folder):
 
 STUDS = {"Rough": 5, "Bark": 9, "PineBark": 9, "Tin": 8, "Rust": 8, "Paint": 7, "Shake": 12, "Stone": 9, "Rock": 11, "Moss": 8, "Mud": 9, "Duff": 9, "Iron": 9, "Cloth": 4,
          "Walnut": 6, "Parquet": 9, "Leather": 3, "Plaster": 10, "Slab": 9, "Brass": 6,
-         "Thatch": 6, "PalmBark": 7, "RedMud": 10, "Pasture": 10, "OldBrick": 9}      # how many studs one picture covers
+         "Thatch": 6, "PalmBark": 7, "RedMud": 10, "Pasture": 10, "OldBrick": 9, "Snow": 12, "SnowTrod": 9, "Ice": 14}      # how many studs one picture covers
 
 
 def build(props, names):

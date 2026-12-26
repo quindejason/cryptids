@@ -35,7 +35,7 @@ Every house has two ways out, one of them a window to jump through, on another s
 - **Room for the second objective:** `Chime1..7`, chimes of bone and cane, one at each of seven places far apart.
 
 ## How it is made
-`art/source/pueblo/`: `clay.py` (walls of clay and cane, roofs of palm and tile), `houses.py`, `trees.py`, `things.py`. Finished with `tools/forge.py`, notes read by `CinemaBuilders/Forge`. The map is `CinemaBuilders/ElSilbon.luau` (the old one moves to `archive/` when the new one is in).
+`art/source/pueblo/`: `clay.py` (walls of clay and cane, roofs of palm and tile), `houses.py`, `trees.py`, `goods.py` (indoors), `outside.py` (outdoors). Finished with `tools/forge.py`, notes read by `CinemaBuilders/Forge`. The map is `CinemaBuilders/ElSilbon.luau` (the old one moves to `archive/` when the new one is in).
 
 - **Walls:** the lime is a skin of its own with real holes. Under it lies clay, and canes across it. So a wall can lose its lime, and a fallen wall has an edge you believe.
 - **Surfaces** (Poly Haven, CC0): Thatch, PalmBark, RedMud, Pasture, OldBrick.

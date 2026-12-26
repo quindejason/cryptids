@@ -256,6 +256,24 @@ def Stone():
 
 
 @surface
+def Ice():
+    """Black ice of a pond: long cracks with frost in them, bubbles, and blown snow that has frozen on."""
+    g = Noise(77)
+    y, x = np.mgrid[0:N, 0:N].astype(np.float32)
+    line = lambda a, w: np.exp(-(a / w) ** 2)
+    a, b, c_ = g(2.2, 2.2, 1.35), g(3.4, 3.4, 1.3), g(7, 7, 1.25)
+    crack = np.clip(line(a, .020) + .7 * line(b, .022) * step(-.4, .5, a) + .35 * line(c_, .03) * step(.2, 1, b), 0, 1)
+    veil = np.clip(.5 * line(a, .16) + .35 * line(b, .14), 0, 1)
+    d, _ = spots(g.r, 260, 9, .3)
+    bubble = step(1, .75, d) * step(0, .8, g(3, 3))
+    frost = step(.35, 1.5, g(4, 4, 1.4) + .35 * g(40, 40, 1.1))
+    c = mix(rgb(112, 136, 150) * np.ones((N, N, 1)), rgb(140, 164, 176), step(-1.2, 1.6, g(3, 3)))
+    c = mix(c, rgb(206, 220, 230), np.clip(.55 * veil + .8 * crack + .5 * bubble, 0, 1))
+    c = mix(c, rgb(226, 232, 240), frost * .75)
+    return c, normal_of(.5 * frost + .35 * crack + .1 * g(6, 6), .8), np.clip(.16 + .62 * frost + .35 * crack + .15 * veil, .08, 1)
+
+
+@surface
 def Shake():
     """Split shakes on a roof, eight rows, each of another width: they run down the slope (along v), the rows along u."""
     g = Noise(82)

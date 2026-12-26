@@ -746,3 +746,10 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **New tool `DevTools/PoseAudit`:** plays our coded moves for MapAudit's `A.poses`, in Edit. MapAudit itself had a bug with skin pulled by body parts; fixed in the place and in the vault.
 - **Checked:** SwingBench 17 of 17 (El Silbón), 14 of 14 (Krampus); hit, kill, rescue, a wall and slopes in play at 844x390; no errors. Left as they are: skin folds at Bigfoot's, the Yeti's and Krampus's neck, knees and shoulders (0.3 to 0.65 studs), the Wendigo's antlers in the ice (meant that way), the tied end of the sack lying on it.
 - **Untested:** real people, sounds by ear, his film with the new body.
+
+### 2026-12-26 09:40 ET | bradyf81's Claude (maps)
+**El Silbón's village is uploaded and waits for Studio. Krampus's village is begun.**
+- **El Silbón, flicker check of the whole map in Blender:** 1.5 million triangles, 27 small places where two faces lie in each other. The rows of walls and rails, the chapel's niches, the jetty and the footbridge are moved apart. **Not run again since.**
+- **Uploads (group's account):** houses A 78587965934653, B 87627552650195, plants 120596833929136, indoors 125420533695089, outdoors 84527264426603.
+- **Krampus:** plan and who gets in where in `method/builds/krampus-map.md`. Nine buildings (`art/source/tirol/houses.py`) and 45 props (`things.py`) are made. New surfaces Snow, SnowTrod and Ice in `tools/`, not uploaded yet.
+- **Untested:** both maps in Studio.
