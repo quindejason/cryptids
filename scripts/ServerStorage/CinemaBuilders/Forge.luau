@@ -556,7 +556,7 @@ function F:raise(name, cf, o)
 			continue
 		elseif kind:sub(1, 5) == "hide:" then
 			local what = kind:sub(6)
-			hide = self:hide(what, at, size, what == "Closet" and 4 or what == "Latrine" and 5.4 or what == "Tree" and 11.6 or size.Z / 2 + 3.2, what ~= "Closet" and what ~= "Latrine" and size.Y < 5 and CF(0, size.Y * 0.62, -size.Z / 2 + 0.2) or nil)
+			hide = self:hide(what, at, size, what == "Closet" and 4 or what == "Latrine" and 5.4 or what == "Tree" and 11.6 or size.Z / 2 + (what == "Bed" and 2.1 or 3.2), what ~= "Closet" and what ~= "Latrine" and size.Y < 5 and CF(0, size.Y * 0.62, -size.Z / 2 + 0.2) or nil)
 		elseif kind:sub(1, 4) == "box:" then
 			box = self:box(kind:sub(5), at, size, size.Z / 2 + 2.6)
 		elseif kind == "prop" then
