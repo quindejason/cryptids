@@ -24,6 +24,7 @@ local Art = {
 		ElSilbon = "rbxassetid://131700981358576", -- look for him
 		Wendigo = "rbxassetid://104011936603157", -- and for it
 		Krampus = "rbxassetid://102777328631209", -- one of them has feet
+		Double = "rbxassetid://139432272326538", -- look at the lamps
 		LochNess = "rbxassetid://71520395846691", -- the last thing his flash saw
 	},
 }
@@ -46,6 +47,7 @@ Art.Cells.Crouch = Art.Cells.Person -- until crouching has an icon of its own
 Art.Cells.ElSilbon = Art.Cells.Run -- until his whistle has an icon of its own
 Art.Cells.Wendigo = Art.Cells.Person -- until its call has an icon of its own
 Art.Cells.Krampus = Art.Cells.Attack -- until his chain has an icon of its own
+Art.Cells.Double = Art.Cells.Person
 Art.Cells.LochNess = Art.Cells.Drop -- until its dive has an icon of its own
 
 return Art
