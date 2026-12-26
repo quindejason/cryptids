@@ -934,3 +934,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Learned:** taking the haze away makes a night darker, not clearer, because the haze is what the tree trunks stand out against. A clear night needs two to three times the moon and more light from the sky.
 - **Also in it:** the rewards thread's d4e76b9 (small groups count for the lists).
 - **Tested** by eye on all four maps at phone size. **Untested:** a weak phone, by ear, a hunt with a real person in fog.
+
+### 2026-12-26 15:13 ET | bradyf81's Claude (sounds)
+**Brady approved the sounds for the Skinwalker's new mission** ("Skinwalker sounds r good"). They may go into the game with the next save. Only notes changed.
