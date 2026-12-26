@@ -2,6 +2,7 @@
      monster's character as "Mask"; View.mask() finds it, and Bodies, Night and Steps treat it as one more person, only mirrored: its
      lamp is in the left hand. Here: its own body goes out of sight, folding and unfolding, and the small signs that give it away.
        breath       it is cold, everybody's breath smokes. Not the copy's
+       shed hair    where it became somebody, a flat heap of its black hair lies for a minute
        knuckles     one dry crack every seven to ten seconds, heard from 18 studs
      The signs work for everybody in the round, so nothing on the screen ever says who it is. ]]
 local Debris = game:GetService("Debris")
@@ -41,6 +42,45 @@ local function hair(char, many)
 	at.Parent = workspace
 	e:Emit(many)
 	Debris:AddItem(at, 1.2)
+end
+
+-- What it leaves where it folded, for whoever comes by later. Its own hair, pressed flat to the ground.
+local HEAP, LIES = { { "Mane", 3.4, 0.5, 3.1, 0, 0 }, { "LeftArmHair", 1.5, 3.4, 0.35, 1, 0.5 }, { "RightArmHair", 1.4, 3.2, 0.3, -0.9, -0.7 } }, 60
+local ground = RaycastParams.new()
+ground.FilterType, ground.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
+local function shed(char)
+	local root = char.PrimaryPart
+	local others = {}
+	for _, role in { "Survivor", "Cryptid" } do
+		for _, c in View.actors(role) do
+			table.insert(others, c)
+		end
+	end
+	ground.FilterDescendantsInstances = others
+	local floor = root and workspace:Raycast(root.Position, Vector3.new(0, -12, 0), ground)
+	if not floor then
+		return
+	end
+	local heap = View.make("Model", { Name = "ShedHair" }, nil)
+	local base = CFrame.new(floor.Position) * CFrame.fromRotationBetweenVectors(Vector3.yAxis, floor.Normal) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0)
+	for _, h in HEAP do
+		local from = char:FindFirstChild(h[1])
+		if from then
+			local p = from:Clone()
+			for _, d in p:GetChildren() do
+				if not d:IsA("SurfaceAppearance") then
+					d:Destroy()
+				end
+			end
+			local flat = h[1] == "Mane"
+			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.LocalTransparencyModifier = true, false, false, false, false, 0
+			p.Size = Vector3.new(h[2], h[3], h[4])
+			p.CFrame = base * CFrame.new(h[5], flat and 0.2 or 0.12, h[6]) * CFrame.Angles(flat and 0 or math.pi / 2, 0, rng:NextNumber(-0.6, 0.6) * (flat and 0 or 1))
+			p.Parent = heap
+		end
+	end
+	heap.Parent = workspace
+	Debris:AddItem(heap, LIES)
 end
 
 local function cracks(char, list, volume, range)
@@ -143,6 +183,7 @@ function Disguise.step() -- last of all, so that nobody else shows the body agai
 			gone, crackAt = char, now + rng:NextNumber(7, 10)
 			Bodies.stop(char)
 			hair(char, 26)
+			shed(char)
 		end
 		fade(char, 1)
 		if now > crackAt then
