@@ -557,6 +557,17 @@ local function shine(self, shot, t, k)
 	end
 end
 
+-- Studio needs 2.3 seconds to work out the lamps of a place the camera has jumped to from more than about 200 studs
+-- away; until then every lamp there is dark (measured 26 Dec 2026, method/light-after-a-jump.md). So the camera goes
+-- ahead wherever the picture is black anyway: to the film while the roll ends, to the player while the title stands there.
+local LIT = 2.1 -- seconds into the film. The first picture comes up after that, and the place and the year are heard in the dark
+function Film.ahead(camera)
+	local shot = set and set.shots[1]
+	if shot then
+		camera.CFrame = shot.cam and shot.cam(0, 0) or CFrame.lookAt(set.c + mix(shot.eye, 0), set.c + mix(shot.at, 0))
+	end
+end
+
 local function hide(self)
 	for _, char in View.actors() do
 		self.hidden[char] = true
@@ -609,13 +620,17 @@ function Film.camera(dt)
 	end
 	carry(self, dt)
 	table.clear(Film.loops)
+	local camera = workspace.CurrentCamera
 	if not shot then -- it is over: a moment of nothing, then the title
 		Film.title, Film.words, Film.alpha, Film.black, Film.bed, Film.look = t, "", 0, 1, 0, nil
 		self.lens.Enabled = false
+		local char = View.player.Character
+		if char and char.PrimaryPart then
+			camera.CFrame = char.PrimaryPart.CFrame + V3(0, 1.5, 0)
+		end
 		return
 	end
 	local k = t / shot.long
-	local camera = workspace.CurrentCamera
 	local still = GuiService.ReducedMotionEnabled
 	local cf, fov
 	if shot.cam then
@@ -670,6 +685,9 @@ function Film.camera(dt)
 	Film.flash = shot.flash and shot.flash(t) or 0
 	local dark = shot.dark
 	Film.black = type(dark) == "function" and dark(t) or type(dark) == "table" and math.max(dark[1] > 0 and 1 - t / dark[1] or 0, dark[2] and dark[2] > 0 and 1 - (shot.long - t) / dark[2] or 0, 0) or 0
+	if i == 1 then
+		Film.black = math.max(Film.black, 1 - Film.ramp(t, LIT, LIT + 1.3))
+	end
 	Film.look, Film.bed, Film.title = shot.look or {}, now(shot.bed or 1, t, k) * (1 - Film.gone), nil
 	Film.ice = now(shot.ice or 0, t, k) -- see Lens
 	Film.gust = now(shot.gust, t, k) -- see Night

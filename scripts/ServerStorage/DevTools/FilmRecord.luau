@@ -6,6 +6,8 @@
        R.pick("ElSilbon")   the next rounds are this one     R.upright(true)   vertical, false = wide
        R.go(2)              starts a round and waits until 2 seconds are left before the roll. R.go(2, "Roll"): before the film
        R.till(22)           waits for second 22 of the film, R.over() for its end
+       R.clean(true)     no captions and no narrator, for whoever edits. Every other sound stays
+       R.show(32.5)      the film stands still at that second, to look at it (R.show() lets it go on)
        R.keys            where a vertical film looks:
                             { film time, x in the wide picture -1..1, how much wider, keep the top edge 0..1 } ]]
 local R = {}
@@ -57,6 +59,11 @@ function R.upright(on)
 	for _, m in story:GetChildren() do
 		if m:IsA("GuiObject") and m:FindFirstChildOfClass("UIScale") and m ~= caption then
 			m.Rotation = on and -90 or 0
+			for _, l in m:GetChildren() do -- the small print under the title breaks its lines inside the narrow picture
+				if l:IsA("TextLabel") and l.TextSize == 15 then
+					l.Size = on and UDim2.fromOffset(430, 90) or UDim2.new(1, 0, 0, 44)
+				end
+			end
 		end
 	end
 end
@@ -135,6 +142,42 @@ function R.till(film)
 	end)
 	return R.at()
 end
+function R.show(film) -- the picture stands still at this second, to look at it. Only while the film really runs. R.show() lets it go on
+	if R.stay then
+		R.stay:Disconnect()
+		R.stay = nil
+	end
+	if film then
+		local info = Config.Cryptids[S:GetAttribute("Cryptid")]
+		R.stay = RunService.PreRender:Connect(function()
+			S:SetAttribute("PhaseEnds", workspace:GetServerTimeNow() + info.Film + Config.Title - film)
+		end)
+	end
+end
+-- Without captions and narrator. The narrator is every sound called Told.. in Shared/Audio.
+local told = {}
+for name, takes in require(game.ReplicatedStorage.Shared.Audio) do
+	if string.sub(name, 1, 4) == "Told" then
+		for _, take in takes do
+			told["rbxassetid://" .. take[1]] = true
+		end
+	end
+end
+game:GetService("SoundService"):WaitForChild("SoundRack").ChildAdded:Connect(function(p)
+	if R.bare and p:IsA("AudioPlayer") and told[p.Asset] then
+		p.Volume = 0
+	end
+end)
+function R.clean(on)
+	R.bare = on
+	caption.Visible = not on
+end
+caption:GetPropertyChangedSignal("Visible"):Connect(function()
+	if R.bare and caption.Visible then
+		caption.Visible = false
+	end
+end)
+
 function R.over()
 	return hold(function()
 		return S:GetAttribute("Phase") == "HeadStart"

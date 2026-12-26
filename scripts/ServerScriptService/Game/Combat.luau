@@ -565,6 +565,19 @@ end
 -- Somebody is on Krampus's chain. He walks slowly and reels them in, and hits them as always once they are near enough. They can
 -- walk sideways and heave (Client/Beat, Combat.heave). Whatever stands between the two wears the chain down fast. When its strength
 -- is gone it snaps, and he staggers. The pull is a LinearVelocity along the line only, so across it their own legs still count.
+-- Pushes a body one way for a moment, whoever moves it (a player's own body too).
+local function shove(root, dir, speed, seconds)
+	local at, push = Instance.new("Attachment"), Instance.new("LinearVelocity")
+	at.Name, push.Name = "ShoveAt", "Shove"
+	push.VelocityConstraintMode, push.RelativeTo = Enum.VelocityConstraintMode.Line, Enum.ActuatorRelativeTo.World
+	push.LineDirection, push.LineVelocity, push.MaxForce, push.Attachment0 = dir, speed, 60000, at
+	at.Parent, push.Parent = root, root
+	task.delay(seconds, function()
+		push:Destroy()
+		at:Destroy()
+	end)
+end
+
 local function link(c, s, A)
 	local L = A.Link
 	local o = begins(c) -- the same key lets go
@@ -634,6 +647,12 @@ local function link(c, s, A)
 		c.stunnedUntil = math.max(c.stunnedUntil, now + L.Stun)
 		c.immuneUntil = math.max(c.immuneUntil, c.stunnedUntil + 1)
 		s.mods.snap = { add = 4, untilTime = now + 2 }
+		-- the chain was tight: he goes over backwards, away from them
+		local away = c.root.Position - s.root.Position
+		away = Vector3.new(away.X, 0, away.Z)
+		if away.Magnitude > 0.1 then
+			shove(c.root, away.Unit, L.Back / 0.4, 0.4)
+		end
 	end
 	Effect:FireAllClients("ChainOver", c.char, s.char, how)
 end

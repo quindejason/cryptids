@@ -8,6 +8,7 @@ local Client = ReplicatedStorage:WaitForChild("Client")
 local View = require(Client:WaitForChild("View"))
 local Bodies = require(Client:WaitForChild("Bodies"))
 local Eyes = require(Client:WaitForChild("Eyes"))
+local Film = require(Client:WaitForChild("Film"))
 local Sounds = require(Client:WaitForChild("Sounds"))
 local Reel = require(script.Parent:WaitForChild("Reel"))
 local State, Config = View.State, View.Config
@@ -76,6 +77,9 @@ end
 function Eyes.direct(camera)
 	if reel and chosen then
 		reel:step(clock, camera)
+		if clock >= Reel.Cut then -- black: the lamps of the film need time to come on
+			Film.ahead(camera)
+		end
 	end
 end
 

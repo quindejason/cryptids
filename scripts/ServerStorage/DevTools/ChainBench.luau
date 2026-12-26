@@ -3,7 +3,11 @@
        1. Server:  require(game.ServerStorage.DevTools.ChainBench:Clone()).server()
        2. Client:  a round as Krampus with bots, then
                    local B = require(game.ReplicatedStorage:WaitForChild("ChainBench"))
-                   return B.throw(34, false)      distance, wall: every third of a second "time:distance:strength", and how it ended ]]
+                   return B.throw(34, false)      distance, wall: every third of a second "time:distance:strength", and how it ended
+       3. The other end: a round as Survivor with at least one other bot, Krampus a bot too (TestPeace keeps him still), then
+                   return B.caught(32, { walled = 3, press = true, friend = true })
+                       walled: a post this wide between the two.  press: hit the bar in time, on the real button
+                       friend: another bot hangs on the chain and I stand beside it ]]
 local Bench = {}
 
 function Bench.server()
@@ -12,7 +16,11 @@ function Bench.server()
 	local f = Instance.new("RemoteFunction")
 	f.Name, f.Parent = "ChainBenchPut", game.ReplicatedStorage
 	local floor, wall
-	f.OnServerInvoke = function(player, far, walled)
+	local put
+	f.OnServerInvoke = function(player, far, walled, friend)
+		if player.Character:GetAttribute("Role") == "Survivor" then
+			return put(player, far, walled, friend)
+		end
 		local me = player.Character
 		if not (floor and floor.Parent) then
 			floor = Instance.new("Part")
@@ -54,6 +62,109 @@ function Bench.server()
 		end
 		return one and one.Name
 	end
+	put = function(player, far, walled, friend) -- I am the one he throws at, or I stand beside them
+		local me, monster = player.Character, workspace:FindFirstChild("Cryptid")
+		if not (floor and floor.Parent) then
+			floor = Instance.new("Part")
+			floor.Name, floor.Anchored, floor.Size, floor.Material = "TestFloor", true, Vector3.new(500, 2, 500), Enum.Material.Snow
+			floor.Position = workspace.ActiveMap:GetPivot().Position + Vector3.new(0, 300, 0)
+			floor.Parent = workspace
+		end
+		if wall then
+			wall:Destroy()
+			wall = nil
+		end
+		local at = floor.Position + Vector3.new(0, 1, 0)
+		local function tall(m)
+			return Vector3.new(0, m.Humanoid.HipHeight + m.PrimaryPart.Size.Y / 2, 0)
+		end
+		local one
+		for i, m in workspace:GetChildren() do
+			if m:IsA("Model") and m ~= me and m:GetAttribute("Role") == "Survivor" and m:GetAttribute("Alive") then
+				m.PrimaryPart.Anchored = true
+				if friend and not one then
+					one = m
+					m:PivotTo(CFrame.new(at + tall(m)))
+				else
+					m:PivotTo(CFrame.new(at + Vector3.new(200, 5, 200 - i * 2)))
+				end
+			end
+		end
+		me:PivotTo(CFrame.new(at + tall(me) + (friend and Vector3.new(4, 0, 0) or Vector3.zero)))
+		monster:PivotTo(CFrame.lookAt(at + tall(monster) + Vector3.new(0, 0, -far), at + tall(monster)))
+		local who = one or me
+		local c
+		c = who:GetAttributeChangedSignal("ChainLeft"):Connect(function()
+			c:Disconnect()
+			if one then
+				one.PrimaryPart.Anchored = false
+			end
+			if walled then
+				task.wait(0.8)
+				wall = Instance.new("Part")
+				wall.Anchored, wall.Size, wall.Material = true, Vector3.new(walled, 14, 2), Enum.Material.Wood
+				wall.Position = monster.PrimaryPart.Position:Lerp(who.PrimaryPart.Position, 0.5)
+				wall.Parent = workspace
+			end
+		end)
+		return who.Name
+	end
+end
+
+function Bench.caught(far, o)
+	o = o or {}
+	local player = game.Players.LocalPlayer
+	local name = game.ReplicatedStorage.ChainBenchPut:InvokeServer(far, o.walled, o.friend)
+	local me, them, monster = player.Character, workspace:WaitForChild(name), workspace.Cryptid
+	local press = game.ReplicatedStorage.Inputs:WaitForChild("Hands").Press
+	local gui = player.PlayerGui.Beat
+	local lit, hook
+	for _, f in gui:GetDescendants() do
+		if f:IsA("Frame") and f.ZIndex == 3 and f.Size.X.Offset == 6 then
+			hook = f
+			for _, g in f.Parent:GetChildren() do
+				if g:IsA("Frame") and g ~= f then
+					lit = g
+				end
+			end
+		end
+	end
+	local out, ended, from, presses = {}, nil, os.clock(), 0
+	local c = game.ReplicatedStorage.Remotes.Effect.OnClientEvent:Connect(function(what, a, b, d)
+		if what == "ChainOver" then
+			ended = d
+			table.insert(out, string.format("[%.1f over %s]", os.clock() - from, tostring(d)))
+		elseif what == "Heave" then
+			table.insert(out, string.format("[%.1f %s]", os.clock() - from, b and "good" or "bad"))
+		elseif what == "ChainEnd" and not b then
+			ended = "missed"
+		end
+	end)
+	workspace.CurrentCamera.CFrame = CFrame.lookAt(workspace.CurrentCamera.CFrame.Position, monster.PrimaryPart.Position)
+	task.wait(0.6) -- until my body has arrived there
+	workspace.CurrentCamera.CFrame = CFrame.lookAt(workspace.CurrentCamera.CFrame.Position, monster.PrimaryPart.Position)
+	task.wait(0.2)
+	game.ReplicatedStorage.Remotes.Dev:FireServer("Ability")
+	local last, waits, word = 0, 0, nil
+	while not ended and os.clock() - from < (o.seconds or 14) do
+		local t = os.clock()
+		local left = them:GetAttribute("ChainLeft")
+		if left and t - last > 0.33 then
+			last = t
+			table.insert(out, string.format("%.1f:%.0f:%.2f%s", t - from, (them.PrimaryPart.Position - monster.PrimaryPart.Position).Magnitude, left, them:GetAttribute("ChainSnag") and "!" or ""))
+		end
+		if o.press and gui.Enabled and t > waits and math.abs(hook.Position.X.Scale - lit.Position.X.Scale) < 0.06 then
+			waits, presses = t + 0.55, presses + 1
+			press:Fire(true)
+			task.wait(0.03)
+			press:Fire(false)
+		end
+		task.wait()
+	end
+	task.wait(0.4)
+	c:Disconnect()
+	local stunned = monster:GetAttribute("Stunned")
+	return string.format("%s from %d studs%s: %s, %d presses, stunned %s, bar still open %s: %s", o.friend and "a friend" or "I", far, o.walled and (", post " .. o.walled .. " wide") or "", tostring(ended), presses, tostring(stunned), tostring(gui.Enabled), table.concat(out, " "))
 end
 
 function Bench.throw(far, walled, seconds)

@@ -53,7 +53,7 @@ function Lens.step(dt)
 					Lens.near = 0
 				end
 			end
-			want.red = Lens.near * (0.45 + 0.3 * math.abs(math.sin(os.clock() * (2.4 + 2 * Lens.near))))
+			want.red = Lens.near * (0.2 + 0.16 * math.abs(math.sin(os.clock() * (2.4 + 2 * Lens.near))))
 			if View.char():GetAttribute("Hurt") then -- the next hit kills
 				want.red = math.max(want.red, 0.34 + 0.12 * math.sin(os.clock() * 3.2))
 			end

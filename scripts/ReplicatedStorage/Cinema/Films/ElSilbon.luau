@@ -136,7 +136,7 @@ return function(f, Film)
 		end
 	end
 
-	local COUPLES = { { V3(1, 1.35, 6), "Man1", "Woman1" }, { V3(13.4, 1.35, -4.6), "Man2", "Woman2" } }
+	local COUPLES = { { V3(1, 1.35, 6), "Man1", "Woman1" }, { V3(15.6, 1.35, -4.6), "Man2", "Woman2" } }
 	for i = 5, #players, 2 do -- whoever is not in the band dances
 		table.insert(COUPLES, { V3(({ 14.5, 0, 6 })[(i - 3) / 2] or 7, 1.35, ({ 8.8, -6, -8.4 })[(i - 3) / 2] or 10.5), players[i], players[i + 1] })
 	end
@@ -144,11 +144,11 @@ return function(f, Film)
 		for i, c in COUPLES do
 			local stop = 12.7 + (i * 0.37) % 1
 			local w, play = clock(t, stop, 2.1)
-			local spin = w * 84 + i * 100
+			local spin = w * 84 + i * 100 + (i == 2 and 109 or 0) -- so that these two end side by side, behind the old woman
 			for side = 1, 2 do
 				local who = c[side + 1]
 				if who then
-					local dir = (deg(0, spin + (side == 2 and 180 or 0)) * CF(0, 0, 1.45)).Position
+					local dir = (deg(0, spin + (side == 2 and 180 or 0)) * CF(0, 0, 1.65 + 0.65 * (1 - play))).Position
 					local at, toward = c[1] + dir, c[1] - dir * 3
 					local n = w * BEAT * 2 + side + i * 0.5
 					-- they hold each other by one hand; the other is on the hip or at the skirt
@@ -232,6 +232,14 @@ return function(f, Film)
 	------------------------------------------------ the bone, and what to do with it
 	local STEP = (f.map.Props.Doorstep4.CFrame * CF(0, 0.12, 0)).Position - f.c
 	local GRAVE = f.map.Props.Grave.Position - f.c
+	local chairs, horn = {}, {}
+	for _, d in f.map:GetDescendants() do
+		if d:IsA("BasePart") and d.Name == "Chair" and (d.Position - f.c - STEP - V3(4.5, 1.5, -1)).Magnitude < 4 then
+			table.insert(chairs, d)
+		elseif d:IsA("Part") and d.Parent.Name == "Stage" and d.Material == Enum.Material.Metal and d.Shape == Enum.PartType.Cylinder and d.Size.X < 0.4 then
+			table.insert(horn, d)
+		end
+	end
 	local TAKE = 4.9 -- when a hand closes round it
 
 	local fly = {
@@ -297,6 +305,9 @@ return function(f, Film)
 				end, range = 12, flicker = "flame", shadow = false },
 			},
 			act = function(t)
+				for _, d in horn do -- the loudspeaker over the stage: from here only a pale disc, so it stays in the dark
+					f:borrow(d, "Color", Color3.fromRGB(34, 32, 30))
+				end
 				burn(1 - 0.66 * ramp(t, 12.4, 13.6) - 0.1 * ramp(t, 12.5, 12.6) * (1 - ramp(t, 12.7, 12.9)))
 				band(t)
 				dance(t)
@@ -372,6 +383,9 @@ return function(f, Film)
 			},
 			act = function(t)
 				burn(0.06)
+				for _, d in chairs do -- in the way of whoever comes along the wall
+					f:borrow(d, "Transparency", 1)
+				end
 				f:place("Door", STEP + V3(0, 5.4, 1.7))
 				-- his shadow slides off the wood. He has only just gone
 				if t < 3.4 then
@@ -406,7 +420,7 @@ return function(f, Film)
 				return fly[4](t)
 			end,
 			dark = function(t)
-				return max(1 - ramp(t, 0, 0.45), ramp(t, 7.4, 8.4))
+				return max(1 - ramp(t, 0.5, 1.2), ramp(t, 7.4, 8.4)) -- 235 studs from the shot before: the lamps come on after 0.35 seconds
 			end,
 			says = { { 0.9, 5.4, "<red>Bury</red> them here, and he will leave" } },
 			lights = {
@@ -416,7 +430,7 @@ return function(f, Film)
 			act = function(t)
 				burn(0.3)
 				snuff((t - 4) / 3.2)
-				local ring = { { V3(0.5, 0, 2.6), 0 }, { V3(-3, 0, 1.2), 1 }, { V3(3.3, 0, 0.9), 2 }, { V3(-2.2, 0, 4.2), 3, true } }
+				local ring = { { V3(0.5, 0, 3), 0 }, { V3(-4.2, 0, 1), 1 }, { V3(4.6, 0, 0.7), 2 }, { V3(-2.6, 0, 6.6), 3, true } }
 				for i, r in ring do
 					local who = players[i]
 					if who then

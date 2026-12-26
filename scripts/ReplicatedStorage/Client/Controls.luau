@@ -112,7 +112,8 @@ function Controls.step()
 	Inputs.Survivor.Enabled = mine and role == "Survivor"
 	Inputs.Cryptid.Enabled = mine and role == "Cryptid" and phase == "Hunt"
 	Inputs.Spectate.Enabled = View.hunting() and Eyes.watching ~= nil and not View.menu
-	ProximityPromptService.Enabled = mine
+	local char = View.char()
+	ProximityPromptService.Enabled = mine and not (char and char:GetAttribute("Aboard"))
 	if not Inputs.Survivor.Enabled then
 		sprinting = false
 	elseif sprinting and not Inputs.Survivor.Sprint:GetState() then

@@ -231,7 +231,7 @@ Config.Cryptids.Krampus = {
 	-- between the two. Heave: with every good heave. Slack: how much of Reel is left with something in between. Stun: how long he staggers when it snaps.
 	-- Help: how near a friend has to stand to pull too
 	Ability = { Name = "Chain", Cooldown = 15, Windup = 0.75, Range = 48, Far = 12, Lock = 13, Speed = 105, Turn = 130, Miss = 0.8,
-		Link = { Hold = 0.6, Reel = 8, Near = 6.5, Pace = 0.5, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.16, Slack = 0.55, Stun = 2.6, Rest = 11, Help = 8 },
+		Link = { Hold = 0.6, Reel = 8, Near = 6.5, Pace = 0.5, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.16, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 11, Help = 8 },
 		Tip = "Look at somebody until the brackets close around them, then throw it. It reels them in. Keep walls and trees out of the line, or it snaps" },
 	Sense = "Stand still and your bells are silent. You look like one of the costumes.",
 	Case = "Seven costumes stand in the village. If you count eight, run.",

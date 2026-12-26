@@ -15,7 +15,7 @@ local rng = Random.new()
 
 local Beds = {
 	Lobby = { LobbyDrone = 0.3, LobbyPiano = 0.34, Wind = 0.12 },
-	Chupacabra = { Cicadas = 0.36, Farmland = 0.45, Wind = 0.34, Drone = 0.2 },
+	Chupacabra = { PlainsNight = 0.4, Wind = 0.34, Drone = 0.2 },
 	Mothman = { TownNight = 0.42, Wind = 0.4, Drone = 0.26 },
 	Bigfoot = { ForestNight = 0.46, Wind = 0.5, Drone = 0.2 },
 	Yeti = { Wind = 0.55, Blizzard = 0, Rumble = 0.3 },

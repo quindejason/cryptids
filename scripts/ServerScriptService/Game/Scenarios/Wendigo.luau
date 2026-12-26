@@ -655,6 +655,8 @@ return function(kit)
 	kit:announce("The train leaves in " .. LEAVES .. " seconds")
 	kit:sound("TrainWhistle", props.Whistle, 1.2, 900)
 	local clears, aboard = {}, 0
+	-- where they stand in the cook car: in front of the long table, so that they see everybody they brought home
+	local STAND = { { -3, -2 }, { -3, 0.2 }, { -5.6, -2 }, { -5.6, 0.2 }, { -8.2, -2 }, { -8.2, 0.2 }, { -10.8, -1.8 }, { -10.8, 0.2 }, { -10.8, 2.2 }, { -0.4, -2.6 } }
 	for side = -1, 1, 2 do
 		local step = Instance.new("Part")
 		step.Name, step.Size, step.Anchored, step.Transparency = "Step", Vector3.one, true, 1
@@ -673,10 +675,14 @@ return function(kit)
 				a.root.AssemblyLinearVelocity = Vector3.zero
 				a.char:SetAttribute("LightOn", false)
 				if a.player then
-					Effect:FireClient(a.player, "Blink", Vector3.new(0.45, -0.05, 1))
+					Effect:FireClient(a.player, "Blink", Vector3.new(1, -0.06, 0.3))
 				end
 				kit:sound("StepWood", a.root, 1, 60)
-				a.char:PivotTo(CFrame.lookAlong(Vector3.new(car.X - 2 + 2.4 * (aboard % 5), floor + a.hum.HipHeight + a.root.Size.Y / 2 + 0.2, car.Z - 1.6 - 1.6 * (aboard // 5)), Vector3.zAxis)) -- they look at the table
+				local spot = STAND[aboard % #STAND + 1]
+				local at = Vector3.new(car.X + spot[1], floor + a.hum.HipHeight + a.root.Size.Y / 2, car.Z + spot[2])
+				a.char:PivotTo(CFrame.lookAt(at, Vector3.new(car.X + 8, at.Y, car.Z + 2.4)))
+				a.char:SetAttribute("Aboard", true)
+				kit:hint(a, "You are safe. The train leaves when everybody is on it")
 				aboard += 1
 				kit:progress(aboard)
 			end,

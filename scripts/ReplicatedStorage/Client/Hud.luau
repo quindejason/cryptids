@@ -433,7 +433,7 @@ function Hud.step(dt)
 	end
 
 	local flares = survivor and char:GetAttribute("Flares") or 0
-	local free = survivor and not caught and not char:GetAttribute("Seat")
+	local free = survivor and not caught and not char:GetAttribute("Seat") and not char:GetAttribute("Aboard") -- in the truck, or on the train
 	setTool("Call", free and require(script.Parent.Calls).on(), "Call", { ready = true })
 	setTool("Drop", free and char:GetAttribute("Carrying") ~= nil, "Drop", { ready = true })
 	setTool("Crouch", free, char and char:GetAttribute("Crouch") and "Stand up" or "Crouch", { ready = true, on = survivor and char:GetAttribute("Crouch") == true })

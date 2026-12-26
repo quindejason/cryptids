@@ -16,7 +16,7 @@ Built = in the game. Everything else is the plan, in the order it is built: Kram
 | Monster | How he wins | His blow | His ability | Not being found | Winning the chase | Beating the ability | Buff / drawback |
 |---|---|---|---|---|---|---|---|
 | **Krampus** | Catches you from far away and reels you in | The birch: a quick narrow lash, 11 studs, hardly any wind-up | **The chain (built).** He locks on, whirls it, throws it. It pulls you in | Bells ring with every step. Silent bells: count the costumes, there is one too many | Windows and market stalls. Step sideways from the lash | Behind something before he throws. On it: heave in time, get a tree in the line. **A friend beside you pulls too (built)** | Stands still and looks like a costume / his bells |
-| **El Silbón** | Decides when you may move | A slow sweep of a very long arm, the widest of all | **He counts his bones.** Whoever moves is marked (built) | His whistle: quiet means near (built) | Duck under the sweep once it has begun. He can't follow through a window | Stand still. A friend far away moves on purpose and draws him off. A flare stops the count | Steps barely heard, only very close (built) / the whistle gives him away |
+| **El Silbón** | Decides when you may move | **His sack**, swung slowly and very wide; the bones clack in the wind-up (wanted, see below) | **He counts his bones.** Whoever moves is marked (built) | His whistle: quiet means near (built) | Duck under the sweep once it has begun. He can't follow through a window | Stand still. A friend far away moves on purpose and draws him off. A flare stops the count | Steps barely heard, only very close (built) / the whistle gives him away |
 | **Wendigo** | Lies to you | Two claws: a short one, then a long one if the first missed | **Your friends' voices (built)** | Follow lights, not voices: he has none | Step back from the first claw, then sideways from the second. The train is safe (built) | Ask back. Blink your light twice, a friend blinks back, he can't. Seen face to face his voice breaks (built) | Hard to see in a gust / fire makes him slow |
 | **Bigfoot** | Takes the ground and your cover away | Both fists from above: slow, heavy, the longest wind-up | **The stomp.** Whoever stands on the ground is slowed (built) | The crickets stop when he is near (built). Crawl under porches | He breaks what you pull down, but it costs him time. Low gaps stop him | **Jump as the stomp lands.** A friend knocks on a tree and he turns | Breaks through obstacles / everybody hears him coming |
 | **Yeti** | Follows your track and waits in the white | A long lunge, and he slides on if he misses | **Whiteout.** You see nothing, he sees fresh footprints (built) | Rock, ice and planks keep no prints. Step into old ones | Let him lunge and turn away late. Run downhill: his hair falls over his eyes | Stand on rock until it clears. Split up: two tracks, one Yeti | Strong in deep snow / nearly blind downhill |
@@ -26,6 +26,17 @@ Built = in the game. Everything else is the plan, in the order it is built: Kram
 **For every monster:** windows and fences to jump (built), hiding on your knees (built), flares (built, limited), calling out (built). Still to come: things to pull down behind you, a sidestep that costs breath, a stone or bottle whose noise leads him somewhere else, bandaging a friend, and one thing per map that this monster can't stand.
 
 **Things they can't stand** (*own idea* = we found no old story that says so): El Silbón a barking dog, a whip, chili. Wendigo fire and hot fat. Yeti a jug of chang. Chupacabra a bucket of water. Krampus Saint Nicholas's hand bell (*own idea*). Bigfoot a camera flash (*own idea*). Mothman a bright lamp (*own idea*).
+
+## El Silbon's sack, wanted by Brady (26 Dec), not built yet
+
+His body, hat and HUD: [el-silbon-design.md](el-silbon-design.md).
+
+- He attacks with the sack, not the hand. The clack of the bones in the wind-up is the sign. Crouching at the right moment ducks it. The hit area follows the sack itself. A miss drags the heavy sack and leaves him open for a moment.
+- The sack has weight and lags behind his arm. It must not go through his body, the ground or walls, and he counts his bones from this same sack.
+- **The sack fills with everybody he catches** (approved): later swings are wider and louder, and a little slower. Measure whether that is fair.
+- **Kill:** he knocks you down with the sack, opens it against the ground, drags you in, closes it, swings it back over his shoulder. About 3 seconds, and he can walk again while it goes up. The body is hidden once it is inside, so that no avatar pokes through; the sack bulges and twitches for a moment. Thud, drag, cloth, bones. Third-person camera like the others.
+- Still to decide: whether a friend can save somebody during a kill this short.
+- **No dodge button** (recommended to Brady, he is thinking about it): one dodge for everything would make all monsters play the same. Each monster gets its own answer instead. The sidestep in the list above is on hold until then.
 
 ## Krampus's chain, as built
 

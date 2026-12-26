@@ -177,7 +177,7 @@ local Library = {
 	NameMothman = { { 76618049488714, 0.59, 0.00 } },
 	NameChupacabra = { { 99725175659203, 0.82, 0.00 } },
 	-- Loops
-	BulbBuzz = { { 9116270244, 5.02, 0.00 } },
+	BulbBuzz = { { 117362732303132, 0.53, 0.00 } }, -- a loop
 	Chase = { { 9042674975, 0.70, 0.00 } },
 	Cicadas = { { 9112810051, 10.00, 0.00 } },
 	Dread = { { 1837892414, 0.75, 0.00 } },
@@ -198,11 +198,12 @@ local Library = {
 	Steam = { { 132593255141473, 1.00, 0.00 } },
 	StillCold = { { 74167883777427, 0.50, 0.00 } }, -- a loop
 	Tension = { { 1843848499, 0.86, 0.00 } },
-	WetNight = { { 129770132632641, 2.20, 0.00 } },
+	WetNight = { { 110249938484904, 2.10, 0.00 } }, -- a loop
+	PlainsNight = { { 101255065541175, 0.66, 0.00 } }, -- a loop
 	Wind = { { 135801675033607, 0.93, 0.00 } }, -- a loop
 	Windmill = { { 78627484179679, 0.52, 0.00 } }, -- a loop
 	WorkMetal = { { 107261170158714, 1.78, 0.00 } }, -- a loop
-	WorkSpark = { { 9120426781, 2.00, 0.00 } },
+	WorkSpark = { { 118047516972870, 0.90, 0.00 } }, -- a loop
 	-- New names of 26 Dec 2026, like most of the others made in ElevenLabs: art/source/sfx/SWAP.md says what each is for
 	StepMud = { { 105871056001489, 1.42, 0.00, 0.08, 0.51 }, { 105871056001489, 1.24, 0.80, 0.04, 0.40 }, { 105871056001489, 2.27, 1.50, 0.01, 0.23 }, { 105871056001489, 2.27, 2.00, 0.00, 0.31 }, { 105871056001489, 2.03, 2.60, 0.03, 0.37 }, { 105871056001489, 2.49, 3.20, 0.08, 0.34 } },
 	RunMud = { { 105871056001489, 2.20, 3.80, 0.41, 0.58 }, { 105871056001489, 2.00, 4.60, 0.04, 0.24 }, { 105871056001489, 1.63, 5.10, 0.02, 0.39 }, { 105871056001489, 2.21, 5.80, 0.05, 0.37 }, { 105871056001489, 2.71, 6.40, 0.02, 0.23 }, { 105871056001489, 2.24, 6.90, 0.01, 0.37 } },
@@ -280,9 +281,9 @@ told("Krampus", 75687763258418, { "Village", "Same", "Seven", "Bells", "Stop", "
 -- the place and the year, read out in every film (Brady, 25 Dec)
 told("Places", 74078468994088, { "Bigfoot", "ElSilbon", "Wendigo", "Krampus", "LochNess", "Yeti", "Mothman", "Chupacabra" })
 told("Yeti", 74308730265455, { "Tunnels", "Blast", "Plant", "Hears", "Prints", "Handle", "Run" })
-people("Call", { "Here", "Where", "Help", "Run", "Wait", "Found", "Behind", "Way", "Anybody", "Dig", "Rope", "Train" }, {
-	WomanA = 103910933094456, WomanB = 75443500251733, WomanC = 99306498476889,
-	ManA = 90858463429653, ManB = 112342568963161, ManC = 95321072723849,
+people("Call", { "Here", "Where", "Help", "Run", "Wait", "Found", "Behind", "Way", "Anybody", "Dig", "Rope", "Train", "Marco", "Promise", "Human", "Part", "Coming", "Bear", "Smell", "Feet", "Slow", "Dynamite", "Fire", "Face", "Invited", "Chill", "Snowball", "Bone", "Still", "Whistling", "Nope", "Dog", "Skinny", "Boots", "Costume", "Good", "Basket", "Ugly", "HasFeet", "Box", "Bridge", "Lights", "Moth", "Wings", "Lamp", "Goat", "Shh", "Hiss", "BadDog", "Owes", "Down" }, {
+	WomanA = 139222094269993, WomanB = 137188440054330, WomanC = 134567807796871,
+	ManA = 113612287476135, ManB = 93177612816692, ManC = 76904140547075,
 })
 people("Lost", { "Help", "HelpMe", "Here", "OverHere", "Snow", "Hello", "Hands", "Leave", "Way", "Light", "Thanks" }, {
 	Clara = 101683339387610, Nora = 106299631789214, Maggie = 83241514550567,

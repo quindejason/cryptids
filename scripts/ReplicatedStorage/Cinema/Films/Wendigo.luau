@@ -25,7 +25,7 @@ return function(f, Film)
 	local Stand, Sit, Kneel = People.Poses.Stand, People.Poses.Sit, People.Poses.Kneel
 
 	-- who is here
-	People.castAll(f, { Conductor = "Conductor", Edith = "Edith" })
+	People.castAll(f, { Conductor = "Conductor", Edith = "Lost" })
 	local players = People.players(f, 10, { "Fireman", "Cook", "Navvy", "Brakeman" })
 	for _, id in { "Lantern", "Lantern2", "Lantern3", "Lantern4" } do
 		People.prop(f, id, "Lantern")
@@ -226,7 +226,7 @@ return function(f, Film)
 	end
 	local function dig(t)
 		local open = ramp(t, 0.4, 4.2)
-		local g = buried(0.35 + 2.3 * open, ramp(t, 0.2, 3.4))
+		local g = buried(0.35 + 3.6 * open, ramp(t, 0.2, 3.4))
 		local work = 1 - ramp(t, FREE - 0.3, FREE + 0.4)
 		local rise = ramp(t, UP, UP + 1.6)
 		local hands, holding = V3(g.X - 1.75, g.Y + 2.5 + 1.1 * rise, g.Z + 1.3), ramp(t, FREE + 0.2, UP - 0.2) * (1 - ramp(t, UP + 1.9, UP + 2.6))
@@ -234,22 +234,22 @@ return function(f, Film)
 		for i = 1, 2 do
 			local who = players[i]
 			if who then
-				local x, z = i == 1 and -1.9 or 2.5, i == 1 and 3.3 or 3
+				local x, z = i == 1 and -2.1 or 2.9, i == 1 and 2.5 or 2.2
 				local at = V3(g.X + x, 0, g.Z + z)
 				local w = t * 6.2 + i * 1.9
 				local stand = ramp(t, UP - 0.1, UP + 1.1)
-				local pose = mix(add(Kneel, { Waist = { -16 + 7 * sin(w * 0.5) } }), add(Stand, breath(t, i, 1.5)), stand)
-				pose = add(pose, { Neck = { -14 * (1 - stand), 0 } })
+				local pose = mix(add(Kneel, { Waist = { -30 * work - 4 + 6 * work * sin(w * 0.5) } }), add(Stand, breath(t, i, 1.5)), stand)
+				pose = add(pose, { Neck = { 12 * (1 - stand), 0 } })
 				local see = V3(g.X, g.Y + 1 + 3.2 * rise, g.Z)
 				local toward = V3(g.X, 0, g.Z - 0.6):Lerp(V3(-24, 0, -66), ramp(t, AWAY + 0.5 + i * 0.35, AWAY + 1.9 + i * 0.35)) -- both watch her go
 				if i == 1 then
 					local show = ramp(t, AWAY - 1, AWAY - 0.2) -- there, along the rope
 					pose = add(pose, mix({}, People.look(at, toward, V3(-24, 5, -66), 85), show * 0.8))
 				end
-				People.stand(f, who, on(at.X, at.Z, 3.2), toward, pose)
+				People.stand(f, who, on(at.X, at.Z, 3.2), toward, pose, { lift = -1.05 * (1 - stand) * (0.4 + 0.6 * work) }) -- on their knees they sink into the snow, or their hands would dig in the air
 				for k, side in { "Right", "Left" } do
 					local p = w + (k == 1 and 0 or math.pi)
-					local scoop = V3(g.X + x * 0.55 + (k == 1 and -0.55 or 0.55), g.Y + 1.3 - 0.9 * open + 0.75 * max(sin(p), 0), g.Z + 1.2 + 0.8 * cos(p))
+					local scoop = V3(g.X + x * 0.8 + (k == 1 and 0.6 or -0.6), g.Y + 0.7 - 0.6 * open + 1.1 * max(sin(p), 0), g.Z + 0.8 + 0.7 * cos(p))
 					People.reach(f, who, side, scoop, work)
 				end
 				if i == 1 and f.cast.Edith and t > FREE then -- take my hand
@@ -319,7 +319,7 @@ return function(f, Film)
 		f:place("Trunk", on(TREE.X, TREE.Z, 5) + V3(0, foot - 1, 0), deg(0, 40))
 		if t > 4 then
 			local lean, one = ramp(t, PEEK, PEEK + 1.4), ramp(t, 10.7, 12.7)
-			local at = TREE + V3(1.1 + 3.9 * lean + 2 * one, 0, -5.6 + 2.2 * lean + 1.8 * one) -- round the trunk, never through it
+			local at = TREE + V3(1.1 + 2.3 * lean + 0.9 * one, 0, -5.6 + 1.6 * lean + 0.6 * one) -- round the trunk, never through it
 			f:put("It", on(at.X, at.Z, 5), at + V3(0, 0, 20))
 			f:look("It", p + V3(0, 5, 0))
 			f:shine("It", 0.7 * ramp(t, 11, 11.7))

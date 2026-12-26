@@ -19,32 +19,35 @@ local FLAT = V3(1, 0, 1)
 local People = {}
 
 ---------------------------------------------------------------- who there is, dressed from the catalogue
+-- legs = the colour of the feet where trousers cover the rest: leather, or everybody walks barefoot.
 -- wear = { asset, kind, layered }. plain = an accessory that loses its picture and gets one colour.
 local SKIN = { rgb(150, 102, 74), rgb(178, 126, 94), rgb(122, 82, 60), rgb(196, 148, 114) }
 People.Looks = {
-	Midwife = { skin = 2, tall = 0.9, body = 0.55, wear = { { 15988497472, T.Hair }, { 16010913044, T.DressSkirt, true } }, dye = { DressSkirt = rgb(120, 104, 100), Hair = rgb(78, 75, 72) } },
+	Midwife = { skin = 2, tall = 0.9, body = 0.55, wear = { { 15988497472, T.Hair }, { 16010913044, T.DressSkirt, true } }, plain = { Hair = rgb(128, 122, 116) }, dye = { DressSkirt = rgb(120, 104, 100) } },
 	Widow = { skin = 1, tall = 0.88, body = 0.5, wear = { { 134988931540034, T.Hair }, { 118785782812532, T.DressSkirt, true } } },
-	Baker = { skin = 1, wear = { { 75068237690215, T.Hat }, { 130659623784466, T.Shirt, true }, { 115116498363723, T.Pants, true } }, plain = { Hat = rgb(74, 58, 44) }, dye = { Shirt = rgb(176, 166, 148) } },
-	Hand = { skin = 3, wear = { { 75068237690215, T.Hat }, { 135539682492601, T.Shirt, true }, { 115116498363723, T.Pants, true } }, plain = { Hat = rgb(156, 132, 92) }, dye = { Shirt = rgb(150, 120, 96) } },
+	Baker = { skin = 1, legs = rgb(84, 58, 42), wear = { { 75068237690215, T.Hat }, { 130659623784466, T.Shirt, true }, { 115116498363723, T.Pants, true } }, plain = { Hat = rgb(74, 58, 44) }, dye = { Shirt = rgb(176, 166, 148) } },
+	Hand = { skin = 3, legs = rgb(84, 58, 42), wear = { { 75068237690215, T.Hat }, { 135539682492601, T.Shirt, true }, { 115116498363723, T.Pants, true } }, plain = { Hat = rgb(156, 132, 92) }, dye = { Shirt = rgb(150, 120, 96) } },
 	Dancer = { skin = 2, wear = { { 118410743444986, T.Hair }, { 9240776381, T.DressSkirt, true }, { 9240752338, T.Shirt, true } }, dye = { DressSkirt = rgb(196, 78, 58), Shirt = rgb(186, 174, 156) } },
-	Walker = { skin = 2, wear = { { 130659623784466, T.Shirt, true }, { 115116498363723, T.Pants, true } }, plain = { Pants = rgb(96, 82, 64) }, dye = { Shirt = rgb(168, 150, 124) } },
+	Walker = { skin = 2, legs = rgb(84, 58, 42), wear = { { 94099636613860, T.Hair }, { 130659623784466, T.Shirt, true }, { 115116498363723, T.Pants, true } }, plain = { Pants = rgb(176, 158, 130) }, dye = { Shirt = rgb(168, 150, 124) } },
 	-- El Silbón himself, never in the light: his own body, or its outline (CinemaBuilders/Figure) until that is in the place
 	Tall = { figure = "ElSilbon", size = 1.22 },
 	Sister = { skin = 4, wear = { { 120133353046905, T.Hair }, { 9240776381, T.DressSkirt, true }, { 9240752338, T.Shirt, true } }, dye = { DressSkirt = rgb(214, 164, 70), Shirt = rgb(180, 166, 150) } },
 }
 -- The crew of the siding, 1913: wool, caps and no colour
-People.Looks.Navvy = { skin = 4, wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(46, 42, 40), Pants = rgb(58, 52, 48) }, dye = { Shirt = rgb(150, 140, 122), Jacket = rgb(104, 84, 68) } }
-People.Looks.Fireman = { skin = 2, wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(70, 60, 50), Pants = rgb(44, 44, 50) }, dye = { Shirt = rgb(92, 62, 52), Jacket = rgb(80, 86, 96) } }
-People.Looks.Cook = { skin = 4, wear = { { 120133353046905, T.Hair }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Pants = rgb(50, 44, 46) }, dye = { Shirt = rgb(170, 158, 140), Jacket = rgb(132, 112, 98) } }
-People.Looks.Brakeman = { skin = 1, wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(34, 36, 44), Pants = rgb(74, 66, 58) }, dye = { Shirt = rgb(120, 118, 110), Jacket = rgb(78, 58, 52) } }
+People.Looks.Navvy = { skin = 4, legs = rgb(66, 50, 40), wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(92, 84, 78), Pants = rgb(122, 108, 96) }, dye = { Shirt = rgb(150, 140, 122), Jacket = rgb(104, 84, 68) } }
+People.Looks.Fireman = { skin = 2, legs = rgb(66, 50, 40), wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(112, 94, 76), Pants = rgb(104, 106, 118) }, dye = { Shirt = rgb(92, 62, 52), Jacket = rgb(80, 86, 96) } }
+People.Looks.Cook = { skin = 4, legs = rgb(66, 50, 40), wear = { { 120133353046905, T.Hair }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Pants = rgb(118, 100, 92) }, dye = { Shirt = rgb(170, 158, 140), Jacket = rgb(132, 112, 98) } }
+People.Looks.Brakeman = { skin = 1, legs = rgb(66, 50, 40), wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(84, 88, 104), Pants = rgb(126, 112, 98) }, dye = { Shirt = rgb(120, 118, 110), Jacket = rgb(78, 58, 52) } }
+-- The one they dig out. Not Edith's own coat from the round: up close its torn hem is black teeth in the snow
+People.Looks.Lost = { color = rgb(222, 178, 146), tall = 0.9, body = 0.55, legs = rgb(120, 104, 112), wear = { { 15988497472, T.Hair }, { 9240776381, T.DressSkirt, true }, { 9240752338, T.Shirt, true }, { 8648380153, T.Jacket, true }, { 76488224214653, T.Neck } }, plain = { Hair = rgb(150, 145, 140), Neck = rgb(200, 188, 206) }, dye = { DressSkirt = rgb(150, 128, 150), Shirt = rgb(180, 170, 156), Jacket = rgb(178, 146, 206) } }
 -- The village in Tyrol, 1987: loden green, wool and felt hats
-People.Looks.Carver = { skin = 4, wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(48, 58, 44), Pants = rgb(66, 50, 38) }, dye = { Shirt = rgb(186, 172, 150), Jacket = rgb(84, 108, 82) } }
-People.Looks.Neighbour = { skin = 4, wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(58, 52, 50), Pants = rgb(48, 50, 58) }, dye = { Shirt = rgb(150, 66, 54), Jacket = rgb(108, 104, 108) } }
+People.Looks.Carver = { skin = 4, legs = rgb(66, 50, 40), wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(48, 58, 44), Pants = rgb(66, 50, 38) }, dye = { Shirt = rgb(186, 172, 150), Jacket = rgb(84, 108, 82) } }
+People.Looks.Neighbour = { skin = 4, legs = rgb(66, 50, 40), wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(58, 52, 50), Pants = rgb(48, 50, 58) }, dye = { Shirt = rgb(150, 66, 54), Jacket = rgb(108, 104, 108) } }
 People.Looks.Mother = { skin = 4, wear = { { 120133353046905, T.Hair }, { 9240776381, T.DressSkirt, true }, { 9240752338, T.Shirt, true }, { 8648380153, T.Jacket, true } }, dye = { DressSkirt = rgb(150, 60, 56), Shirt = rgb(190, 180, 164), Jacket = rgb(96, 110, 92) } }
 -- The survey camp under Khangri, 1951: wool caps, heavy jackets in rust, green and blue
-People.Looks.Surveyor = { skin = 4, wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(92, 70, 52), Pants = rgb(62, 56, 48) }, dye = { Shirt = rgb(170, 156, 134), Jacket = rgb(150, 78, 48) } }
-People.Looks.Porter = { skin = 1, wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(132, 44, 40), Pants = rgb(54, 48, 46) }, dye = { Shirt = rgb(150, 120, 84), Jacket = rgb(84, 92, 74) } }
-People.Looks.Climber = { skin = 2, wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(58, 62, 72), Pants = rgb(70, 64, 56) }, dye = { Shirt = rgb(176, 166, 148), Jacket = rgb(70, 92, 122) } }
+People.Looks.Surveyor = { skin = 4, legs = rgb(66, 50, 40), wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(92, 70, 52), Pants = rgb(62, 56, 48) }, dye = { Shirt = rgb(170, 156, 134), Jacket = rgb(150, 78, 48) } }
+People.Looks.Porter = { skin = 1, legs = rgb(66, 50, 40), wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(132, 44, 40), Pants = rgb(54, 48, 46) }, dye = { Shirt = rgb(150, 120, 84), Jacket = rgb(84, 92, 74) } }
+People.Looks.Climber = { skin = 2, legs = rgb(66, 50, 40), wear = { { 75068237690215, T.Hat }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Hat = rgb(58, 62, 72), Pants = rgb(70, 64, 56) }, dye = { Shirt = rgb(176, 166, 148), Jacket = rgb(70, 92, 122) } }
 -- The newspaper people at the loch, 1934: trench coats and grey felt hats
 People.Looks.Reporter = { color = rgb(196, 148, 114), legs = rgb(44, 42, 44), wear = { { 14012017490, T.Hat }, { 76488224214653, T.Neck }, { 115116498363723, T.Pants, true }, { 130659623784466, T.Shirt, true }, { 8648380153, T.Jacket, true } }, plain = { Pants = rgb(50, 48, 50), Neck = rgb(92, 34, 30) }, dye = { Shirt = rgb(200, 194, 180), Jacket = rgb(140, 118, 88) } }
 People.Looks.Editor = { skin = 4, legs = rgb(36, 34, 38), wear = { { 120133353046905, T.Hair }, { 9240776381, T.DressSkirt, true }, { 9240752338, T.Shirt, true }, { 8648380153, T.Jacket, true } }, dye = { DressSkirt = rgb(52, 50, 60), Shirt = rgb(196, 188, 176), Jacket = rgb(92, 104, 116) } }
@@ -52,10 +55,10 @@ People.Looks.Editor = { skin = 4, legs = rgb(36, 34, 38), wear = { { 12013335304
 do
 	local TIN, PANTS, RED, PLAID, BLUE, DENIM = 14449295729, 115116498363723, 14179801044, 77766329732197, 14179863455, 105923061228851
 	local L = People.Looks
-	L.Faller = { skin = 4, wear = { { TIN, T.Hat }, { PANTS, T.Pants, true }, { RED, T.Shirt, true } }, plain = { Hat = rgb(150, 152, 150), Pants = rgb(52, 58, 74) } }
-	L.Choker = { skin = 2, wear = { { TIN, T.Hat }, { BLUE, T.Shirt, true }, { DENIM, T.Pants, true }, { 13631062181, T.Face } }, plain = { Hat = rgb(150, 110, 50) } }
-	L.Bucker = { skin = 3, tall = 0.96, wear = { { TIN, T.Hat }, { PANTS, T.Pants, true }, { PLAID, T.Shirt, true } }, plain = { Hat = rgb(166, 160, 146), Pants = rgb(70, 60, 48) } }
-	L.Whistle = { skin = 1, tall = 0.94, body = 0.5, wear = { { 94099636613860, T.Hair }, { RED, T.Shirt, true }, { DENIM, T.Pants, true } } }
+	L.Faller = { skin = 4, legs = rgb(66, 50, 40), wear = { { TIN, T.Hat }, { PANTS, T.Pants, true }, { RED, T.Shirt, true } }, plain = { Hat = rgb(150, 152, 150), Pants = rgb(52, 58, 74) } }
+	L.Choker = { skin = 2, legs = rgb(66, 50, 40), wear = { { TIN, T.Hat }, { BLUE, T.Shirt, true }, { DENIM, T.Pants, true }, { 13631062181, T.Face } }, plain = { Hat = rgb(150, 110, 50) } }
+	L.Bucker = { skin = 3, legs = rgb(66, 50, 40), tall = 0.96, wear = { { TIN, T.Hat }, { PANTS, T.Pants, true }, { PLAID, T.Shirt, true } }, plain = { Hat = rgb(166, 160, 146), Pants = rgb(70, 60, 48) } }
+	L.Whistle = { skin = 1, legs = rgb(66, 50, 40), tall = 0.94, body = 0.5, wear = { { 94099636613860, T.Hair }, { RED, T.Shirt, true }, { DENIM, T.Pants, true } } }
 end
 -- The passengers of the train in the snow, 1913: dressed for the cold, and each in one colour you can find in a storm.
 -- Who they are and how they sound: Shared/Voices. As whole avatars for the game: CinemaBuilders/Passengers.
@@ -120,7 +123,13 @@ local function dye(model, look)
 			local kind = a.AccessoryType.Name
 			local plain, tint = look.plain and look.plain[kind], look.dye and look.dye[kind]
 			local mesh = handle:FindFirstChildOfClass("SpecialMesh")
-			if plain then
+			local cloth = handle:FindFirstChildOfClass("SurfaceAppearance")
+			if plain and kind == "Pants" and cloth then
+				-- These trousers are painted black underneath. Without their picture they are a black hole in the film (and once were, in the
+				-- Wendigo's), so they keep it and only lean towards the colour.
+				local most = math.max(plain.R, plain.G, plain.B, 0.01)
+				cloth.Color = Color3.new(plain.R / most, plain.G / most, plain.B / most)
+			elseif plain then
 				if mesh then
 					mesh.TextureId = ""
 				else
@@ -131,7 +140,7 @@ local function dye(model, look)
 						s:Destroy()
 					end
 				end
-				handle.Color, handle.Material = plain, M.Fabric
+				handle.Color, handle.Material = plain, kind == "Hair" and M.SmoothPlastic or M.Fabric
 			elseif tint then
 				local s = handle:FindFirstChildOfClass("SurfaceAppearance")
 				if s then

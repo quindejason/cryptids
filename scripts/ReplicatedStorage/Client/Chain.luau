@@ -92,11 +92,11 @@ local function glow(at)
 	local p = Instance.new("Part")
 	p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency, p.Size, p.CFrame = "ChainGlow", true, false, false, false, 1, V3(0.4, 0.4, 0.4), CF(at)
 	local top, low = Instance.new("Attachment"), Instance.new("Attachment")
-	top.Position, low.Position, top.Parent, low.Parent = V3(0, 0.28, 0), V3(0, -0.28, 0), p, p
+	top.Position, low.Position, top.Parent, low.Parent = V3(0, 0.13, 0), V3(0, -0.13, 0), p, p
 	local tail = Instance.new("Trail")
-	tail.Attachment0, tail.Attachment1, tail.Lifetime, tail.LightEmission, tail.LightInfluence, tail.FaceCamera = top, low, 0.4, 0.8, 0, true
-	tail.Color = ColorSequence.new(Color3.fromRGB(255, 190, 120), Color3.fromRGB(190, 60, 20))
-	tail.Transparency, tail.WidthScale, tail.Parent = NumberSequence.new(0.35, 1), NumberSequence.new(1, 0.1), p
+	tail.Attachment0, tail.Attachment1, tail.Lifetime, tail.LightEmission, tail.LightInfluence, tail.FaceCamera = top, low, 0.32, 1, 0, true
+	tail.Color = ColorSequence.new(Color3.fromRGB(255, 118, 30), Color3.fromRGB(150, 24, 4))
+	tail.Transparency, tail.WidthScale, tail.Parent = NumberSequence.new(0.1, 1), NumberSequence.new(1, 0.25), p
 	View.make("PointLight", { Color = Color3.fromRGB(255, 160, 90), Range = 16, Brightness = 2.4, Shadows = false }, p)
 	p.Parent = workspace
 	Debris:AddItem(p, 12)
@@ -108,7 +108,7 @@ local function sparks()
 	p.Name, p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Transparency, p.Size = "ChainSparks", true, false, false, false, 1, V3(0.4, 0.4, 0.4)
 	View.make("ParticleEmitter", {
 		Name = "Sparks", Texture = "rbxasset://textures/particles/sparkles_main.dds", Rate = 0, Lifetime = NumberRange.new(0.15, 0.5), Speed = NumberRange.new(6, 20), SpreadAngle = Vector2.new(70, 70),
-		Size = NumberSequence.new(0.22, 0), Color = ColorSequence.new(Color3.fromRGB(255, 214, 150), Color3.fromRGB(255, 110, 40)), LightEmission = 1, LightInfluence = 0, Acceleration = V3(0, -50, 0), Orientation = Enum.ParticleOrientation.VelocityParallel,
+		Size = NumberSequence.new(0.13, 0.02), Squash = NumberSequence.new(3), Color = ColorSequence.new(Color3.fromRGB(255, 214, 150), Color3.fromRGB(255, 110, 40)), LightEmission = 1, LightInfluence = 0, Acceleration = V3(0, -50, 0), Orientation = Enum.ParticleOrientation.VelocityParallel,
 	}, p)
 	p.Parent = workspace
 	return p
@@ -123,17 +123,19 @@ function Chain.whirl(monster, seconds)
 	local spark, tail = glow(hand()) -- a ring of fire over his head: whoever sees it knows what is coming
 	while monster.Parent and monster.PrimaryPart and os.clock() - t0 < seconds and not flying[monster] and not monster:GetAttribute("Stunned") do
 		local t = (os.clock() - t0) / seconds
-		local a, turn = hand(), 26 * t * (0.6 + 0.6 * t)
-		local r = 1 + 1.3 * math.min(1, t * 2.4)
-		local flat = monster == View.char() and workspace.CurrentCamera.CFrame.Rotation or monster.PrimaryPart.CFrame.Rotation
+		local a, turn = hand(), 17 * t * (0.6 + 0.6 * t)
+		local own = monster == View.char()
+		local r = (own and 1 or 1.4) + (own and 1.3 or 2.4) * math.min(1, t * 2.4)
+		local flat = own and workspace.CurrentCamera.CFrame.Rotation or monster.PrimaryPart.CFrame.Rotation
+		flat *= CFrame.Angles(math.rad(own and 12 or 38), 0, 0) -- leaning, so that it is a ring and not a line for whoever stands in front of him
 		local points = { a }
 		for i = 0, 5 do -- an arc that drags behind the hand
 			local w = turn - i * 0.42
-			table.insert(points, a + V3(0, 0.7 + 0.12 * i, 0) + flat * V3(math.cos(w) * r * (0.35 + 0.13 * i), 0, math.sin(w) * r * (0.35 + 0.13 * i)))
+			table.insert(points, a + V3(0, (own and 0.7 or 1.6) + 0.12 * i, 0) + flat * V3(math.cos(w) * r * (0.35 + 0.13 * i), 0, math.sin(w) * r * (0.35 + 0.13 * i)))
 		end
 		lay(links, points)
 		done(links)
-		spark.CFrame = CF(points[2])
+		spark.CFrame = CF(points[#points]) -- the end of it, that goes the widest way round
 		task.wait()
 	end
 	tail.Enabled = false

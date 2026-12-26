@@ -37,7 +37,9 @@ end
 
 -- "Roar", "Attack" or "Idle" in the voice of tonight's cryptid.
 local function voice(kind)
-	return View.State:GetAttribute("Cryptid") .. kind
+	local monster = View.cryptid()
+	local id = View.State:GetAttribute("Cryptid")
+	return ((id == nil or id == "") and monster and monster:GetAttribute("CryptidId") or id or "") .. kind
 end
 
 function On.Announce(text)
