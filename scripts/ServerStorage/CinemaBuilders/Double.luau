@@ -640,6 +640,21 @@ return function(centre, id)
 	end
 	f:seat()
 	f:diary()
+	for _, g in b.map.Scenery:GetChildren() do -- the houses with blue doors: Scenarios/Double puts a Ward (a wall only the monster feels) exactly round their walls
+		if g:GetAttribute("Monster") == false then
+			local at, lo, hi = g:GetAttribute("At"), V3(1e9, 1e9, 1e9), V3(-1e9, -1e9, -1e9)
+			for _, p in g:GetChildren() do
+				if p.Name == "Wall" then
+					local v = at:ToObjectSpace(p.CFrame)
+					for _, s in { p.Size / 2, -p.Size / 2 } do
+						lo, hi = lo:Min(v * s), hi:Max(v * s)
+					end
+				end
+			end
+			g:SetAttribute("Keep", at * CF((lo + hi) / 2))
+			g:SetAttribute("KeepSize", hi - lo)
+		end
+	end
 	local n = 0
 	for _, l in b.map.Scenery.SupperShed:GetDescendants() do -- 24 bulbs in two rows, but only four of them light the shed: with all of them it was as bright as noon
 		if l:IsA("PointLight") and l.Range > 20 then

@@ -16,12 +16,28 @@ from houses import gable, walls, corners, ties, pipe, hole, door, win, vault, lo
 PROPS = {}
 WHITE = (244, 240, 226)                         # whitewash that coal dust has got into
 CLOTH, COAL = dye("Cloth", (186, 180, 164), .08), dye("Rock", (30, 30, 32), .10)
+BLUE = dye("Rough", (96, 156, 170), .14)              # the old custom of blue paint round a door: nothing that is not a person comes past it
+SAFE = ("Store", "School", "Mill", "MinerHouse")
 
 
 def prop(f):
     PROPS[f.__name__] = f
     return f
 
+
+_opening = House.opening
+
+
+def opening(self, h, *a):
+    """Houses IT can't get into show it from far away: their doors and the windows you can climb through have a blue frame."""
+    was = self.w.trim
+    if self.name in SAFE and h["kind"] in ("door", "vault"):
+        self.w.trim = BLUE
+    _opening(self, h, *a)
+    self.w.trim = was
+
+
+House.opening = opening
 
 def mirror(h, at, yaw, tag="wall"):
     """A mirror under its sheet: the wall is behind it. yaw 0 looks along -y."""
@@ -452,7 +468,7 @@ def Mill():
     h.s.tube([(x - 2.6, 0, 3.4), (-W / 2 + 1, 0, 3.4)], .55, IRON, 10); h.post(x - 2.7, 0, -4, 3.0, 1.0)
     h.solid((x, 0, 3.4), (3.6, 10.4, 14))
     h.steps((-W / 2 + 14.25, -D / 2 - .5, 0), 0, 6, F, 0)
-    h.put("Sacks", (7.6, -5.4, F), 90); h.put("Closet", (W / 2 - 2.4, 3.4, F), -90); h.put("Chest", (W / 2 - 2.2, 3, U), -90); h.put("Sacks", (-6, -4.6, U), 0); h.put("Closet", (-W / 2 + 2.4, -5.6 + 8.0, U), 90)
+    h.put("Sacks", (7.6, -5.4, F), 90); h.put("Closet", (W / 2 - 2.4, 3.4, F), -90); h.put("Chest", (W / 2 - 2.2, 3, U), -90); h.put("Sacks", (1.8, -7.0, U), 0); h.put("Closet", (-W / 2 + 2.4, -5.6, U), 90)
     mirror(h, (W / 2 - .75, -4.6 + 13 - 10, U + 4.8), -90)
     h.mark("lamp", (3, -2, U - 1.4), 0, tag="hang"); h.mark("lamp", (0, 0, E - .2), 0, tag="hang")
     h.mark("sign", (-W / 2 + 14.2, -D / 2 - .5, 18.2 - .4), 0, (9, 1, 1.2), tag="GRIST MILL")
