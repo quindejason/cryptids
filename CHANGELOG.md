@@ -726,3 +726,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Decided by us, Brady hasn't seen it:** no crawl holes, "fits through every door" is its strength instead. No husk, hair instead.
 - **`main` is merged into `double`.** One conflict in `Game/Combat` (the sack count and the late announcement), both kept.
 - **Tested and untested:** end of `method/builds/double.md`.
+
+### 2026-12-26 09:10 ET | bradyf81's Claude (Skinwalker)
+**The Skinwalker has a photo for its case file** (`art/ui/photo_Double.png`): two of the same person at the fair, one holds the lamp in the wrong hand. Seen in play since the last entry: the light of the lamp takes its borrowed face away, and the monster can win a round. **Untested:** the photo on the card itself.
