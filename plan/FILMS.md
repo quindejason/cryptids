@@ -28,6 +28,7 @@ Same voice as in the roll, cut by `art/source/roll/films.py` (film name `second`
 - **Bigfoot, take 1** still fits (print, hand and lantern seen in the test copy). Takes 2 to 4 not looked at yet.
 - **Krampus: takes 1 to 4 have to be placed again.** Boots, doors and lamps have moved. `Boots2` (8, 15, -64) with a costume on a stand beside the door of the house with the moon for take 1; the workshop's stands are at z -118 now (x 68 to 80), not in the row the carver counts; `Boots6` (-50, -8, 121) and its door lamp (-51, -1, 112) for take 3; `Boots7` (7, -8, 138) for the basket.
 - **New takes, from the middle of each map:** Bigfoot `Jam1` (-44, -6, 252), water at -4, banks at about 7, `Winch1` (-24, 8, 246) with its crank on the north side. Krampus `Bell3` (105, -5, 126) in the inn's yard, open ground to the east. El Silbón `Chime6` (164, 10, -163), dry ground, water west of it.
+- **From the maps' Claude (26 Dec):** Bigfoot, Krampus and El Silbón stay as they are, only start places are added. Wendigo is not final: the rope "Camp", `Lost11` near (-15.5, -92.5), the open strip x -35 to 30, z -135 to -8 and the cook car are kept for the film. Engine and tender move about 16 studs west, so the train gets a second gap. The Yeti comes after it, then Mothman and the Chupacabra. The spots our films use were sent to that Claude.
 - `Bones` and `BreathOut` in `Shared/Audio` are still old sounds: use the new bone sounds in El Silbón's film, and no loud breath.
 
 ## What every film has to do (Brady's rules, collected from ART_DIRECTION.md)
