@@ -475,6 +475,15 @@ return function(centre, name)
 		local glow = put("PointLight", { Color = rgb(120, 214, 150), Range = 5, Brightness = 0.5, Shadows = false }, l.Parent)
 		return l
 	end
+	-- who did best: three sheets. The rewards script writes on every part with these names, their fronts are read from the west
+	for i, m in raise("RecordWall", at(57.55, 0, 30, EAST)).picture do
+		b:bit(V3(2.4, 0.08, 0.2), m[1], rgb(255, 150, 104), M.Neon, { Name = "Bulb", CastShadow = false })
+		spot(m[1].Position, m[1] * V3(0, -5, 0.9), 118, 12, 1.5, WARM)
+	end
+	for i, n in { "BoardCaught", "BoardJobs", "BoardSurvived" } do
+		b:part(V3(6, 8, 0.1), at(56, 6.3, 30 + (i - 2) * 6.8, 90), PAPER, M.SmoothPlastic, { Name = n, Transparency = 1, CanCollide = false, CanTouch = false, CastShadow = false }).Parent = lobby
+	end
+
 	raise("Desk", at(47.6, 0, 0, EAST))
 	raise("TableChair", at(51.4, 0, 0.6, EAST + 10) * deg(0, 0))
 	raise("Typewriter", at(47.6, 2.87, 0.6, EAST + 180))
@@ -512,8 +521,8 @@ return function(centre, name)
 
 	---------------------------------------------------------------- gas light
 	b.into = rooms.Hall
-	for i, s in { { -60 + 1.99, -30, WEST }, { -60 + 1.99, 30, WEST }, { 60 - 1.99, -30, EAST }, { 60 - 1.99, 30, EAST }, { -60 + 2.2, 15, WEST }, { 60 - 2.2, 15, EAST } } do
-		gas(raise("Sconce", at(s[1], 8.6, s[2], s[3])), 1.25, 20, i == 4)
+	for i, s in { { -60 + 1.99, -30, WEST }, { -60 + 1.99, 30, WEST }, { 60 - 1.99, -30, EAST }, { -60 + 2.2, 15, WEST }, { 60 - 2.2, 15, EAST } } do
+		gas(raise("Sconce", at(s[1], 8.6, s[2], s[3])), 1.25, 20, i == 3)
 	end
 	for _, s in { { -30, 45 - 1.99 }, { 30, 45 - 1.99 }, { -7.4, 45 - 1.62 }, { 7.4, 45 - 1.62 } } do
 		gas(raise("Sconce", at(s[1], 8.6, s[2], 0)), 1.1, 19)

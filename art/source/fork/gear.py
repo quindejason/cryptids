@@ -851,7 +851,7 @@ def BridgeBar():
     for e in (-1, 1):
         chain(s, V(e * 3.1, .3, 1.9 + e * .2), V(e * .3, .85, 1.35), 9, .15)
     s.box((.62, .26, .6), (0, .9, 1.15), BRASS, cut=.06); ring(s, (0, .9, 1.5), (0, 1, 0), .22, .06, STEEL, 12, 5)
-    h.mark("sign", (0, .755, 3.5), 180, (4.2, 1, 1.6), tag="board")
+    h.mark("sign", (0, .755, 3.5), 180, (4.2, 1, 1.6), tag="BRIDGE CLOSED")
     h.solid((0, 0, 3.4), (6.2, 1.0, 7))
     return h.shapes()
 

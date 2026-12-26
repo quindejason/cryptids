@@ -65,6 +65,16 @@ function K.new(id, centre, seed)
 	return self
 end
 
+-- A map that stands already, to change something in it. Give it the same centre, and a seed of your own: the numbers of the first build are gone.
+function K.on(map, seed)
+	local self = setmetatable({ centre = map.WorldPivot.Position, seed = seed, rng = Random.new(seed), map = map, missing = {}, rooms = {}, keep = {} }, K)
+	for _, name in { "Scenery", "Props", "Points", "Border", "Cutscene" } do
+		self[name:lower()] = map:FindFirstChild(name) or put("Folder", { Name = name }, map)
+	end
+	self.into = self.scenery
+	return self
+end
+
 -- Everything made inside fn lands in one model.
 function K:group(name, fn)
 	local before = self.into
@@ -87,24 +97,28 @@ end
 -- height(x, z) -> y, surface(x, z, y) -> material, under = the material deep down or a function(x, z), water = level
 -- b.Slots = true: surface and under give the numbers of terrain slots (Forge.ground) instead of materials. water may be a function(x, z, y) -> level or nil
 -- b.Rows = how many layers of 4 studs it writes, from -16 up: 14 reach 40. b.Skin = how deep the material of the surface goes, 9
-function K:terrain(height, surface, under, water)
+-- area = { x0, x1, z0, z1 }: only this piece again, in steps of 4 from the edge
+function K:terrain(height, surface, under, water, area)
 	local H = self.Half
+	area = area or { -H, H, -H, H }
 	local wet = type(water) == "function" and water
 	water = not wet and water and water - 2 -- the engine draws a surface two studs above the level written here (measured)
 	local air = self.Slots and 0 or M.Air
-	local bottom, rows, cells, STRIP, skinDeep = -16, self.Rows or 14, H / 2, 10, self.Skin or 9
-	Terrain:FillBlock(CF(self.centre + V3(0, 20, 0)), V3(H * 2 + 40, 120, H * 2 + 40), M.Air)
+	local bottom, rows, cells, skinDeep = -16, self.Rows or 14, (area[4] - area[3]) / 4, self.Skin or 9
+	local STRIP, across, rim = 10, (area[2] - area[1]) / 4, area[1] == -H and area[2] == H and 40 or 0
+	Terrain:FillBlock(CF(self.centre + V3((area[1] + area[2]) / 2, 20, (area[3] + area[4]) / 2)), V3(area[2] - area[1] + rim, 120, area[4] - area[3] + rim), M.Air)
 	task.wait()
-	for strip = 0, cells - 1, STRIP do
+	for strip = 0, across - 1, STRIP do
 		local solid, material, liquid = {}, {}, {}
-		for i = 1, STRIP do
+		local wide = math.min(STRIP, across - strip)
+		for i = 1, wide do
 			solid[i], material[i], liquid[i] = {}, {}, {}
 			for j = 1, rows do
 				solid[i][j], material[i][j], liquid[i][j] = table.create(cells), table.create(cells), table.create(cells)
 			end
-			local x = -H + (strip + i - 0.5) * 4
+			local x = area[1] + (strip + i - 0.5) * 4
 			for k = 1, cells do
-				local z = -H + (k - 0.5) * 4
+				local z = area[3] + (k - 0.5) * 4
 				local h = height(x, z)
 				local skin = surface(x, z, h)
 				local level = water
@@ -125,8 +139,8 @@ function K:terrain(height, surface, under, water)
 				end
 			end
 		end
-		local from = self.centre + V3(-H + strip * 4, bottom, -H)
-		Terrain:WriteVoxelChannels(Region3.new(from, from + V3(STRIP * 4, rows * 4, H * 2)), 4, { SolidOccupancy = solid, [self.Slots and "SolidMaterialIndex" or "SolidMaterial"] = material, LiquidOccupancy = liquid })
+		local from = self.centre + V3(area[1] + strip * 4, bottom, area[3])
+		Terrain:WriteVoxelChannels(Region3.new(from, from + V3(wide * 4, rows * 4, area[4] - area[3])), 4, { SolidOccupancy = solid, [self.Slots and "SolidMaterialIndex" or "SolidMaterial"] = material, LiquidOccupancy = liquid })
 		task.wait()
 	end
 	task.wait(0.2)

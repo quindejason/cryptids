@@ -377,6 +377,38 @@ def EvidenceWall():
     return h.shapes()
 
 
+@prop
+def RecordWall():
+    """Who did best: an oak wall with three framed sheets, 21.8 wide, 12.6 high, 1.5 deep. It stands on its own in front of the shelves; (0, 0, 0) = the middle of its foot, at its back.
+    The sheets are 6 by 8, their middles at x -6.8, 0, 6.8 and 6.3 high, 1.55 in front of its back: the game puts its own parts there."""
+    h = House("RecordWall", 145); s = h.s
+    W, D = 10.9, 1.2
+    s.box((2 * W - .3, D, 11.4), (0, -D / 2, 5.9), WALX, hide=((2, 1), (2, -1), (1, -1)), cut=0)
+    s.box((2 * W + .3, D + .5, .55), (0, -(D + .5) / 2, .275), WALD, hide=((2, -1),), cut=.07)
+    for x in (-W + .42, -3.4, 3.4, W - .42):                                   # four posts
+        w = .84 if abs(x) > 5 else .7
+        s.box((w, D + .28, 10.95), (x, -(D + .28) / 2, 6.02), WAL2, hide=((2, 1), (2, -1)), cut=.05)
+        s.box((w + .2, .2, .5), (x, -D - .36, .8), WAL, hide=((1, 1),), cut=.05)
+        s.box((w + .2, .2, .34), (x, -D - .36, 11.2), WAL, hide=((1, 1),), cut=.05)
+    for x, a, b in ((-6.8, -10.06, -3.75), (0, -3.05, 3.05), (6.8, 3.75, 10.06)):
+        panel(s, a + .02, b - .02, .56, 1.96, -D, WAL, WAL2, .3, .2)
+        s._one(quad, s, (a, -D - .02, 2.0), (b, -D - .02, 2.0), (b, -D - .02, 11.5), (a, -D - .02, 11.5), OUT, WALD)
+        frame_(s, x, 6.3, min(b - a, 6.3) + .02 if x == 0 else 6.32, 8.5, -D - .03, .3, BRASSD)
+        s._one(quad, s, (x - 2.98, -D - .1, 2.36), (x + 2.98, -D - .1, 2.36), (x + 2.98, -D - .1, 10.24), (x - 2.98, -D - .1, 10.24), OUT, LINEN)
+        s.tube([(x, -D - .02, 11.0), (x, -D - 1.1, 11.28), (x, -D - 1.55, 11.1)], .06, BRASS, 6)   # a lamp over each
+        s.tube([(x - 1.3, -D - 1.6, 11.06), (x + 1.3, -D - 1.6, 11.06)], .19, BRASS, 8)
+        h.mark("picture", (x, -D - 1.6, 10.8), 0)
+    s.box((2 * W + .1, D + .4, .6), (0, -(D + .4) / 2, 11.75), WAL2, hide=((2, 1), (2, -1)), cut=.04)
+    mould(s, (-W, -D - .38, 12.03), (W, -D - .38, 12.03), [(0, 0), (.14, .04), (.42, .32), (.42, .5), (0, .5)], WAL, mitre=1, ends=(False, False))
+    for e in (-1, 1):
+        mould(s, (e * W, -D - .38, 12.03) if e > 0 else (e * W, 0, 12.03), (e * W, 0, 12.03) if e > 0 else (e * W, -D - .38, 12.03), [(0, 0), (.14, .04), (.42, .32), (.42, .5), (0, .5)], WAL, out=(e, 0, 0), ends=(e < 0, e > 0))
+    s.box((2 * W, D + .38, .16), (0, -(D + .38) / 2, 12.45), WAL, hide=((2, -1),), cut=0)
+    s.box((5.6, .1, .5), (0, -D - .45, 11.75), BRASS, cut=.03, hide=((1, 1),))
+    letters(s, "FIELD RECORDS", (0, -D - .5, 11.75), .34, BLACK, thick=.04)
+    h.solid((0, -.8, 6.3), (2 * W + .3, 1.6, 12.6))
+    return h.shapes()
+
+
 # ------------------------------------------------------------------ furniture
 @prop
 def Armchair():
@@ -834,7 +866,7 @@ def Crate():
 SHADES = {n: dict(ground=False, moss=0, dirt=0, reach=3.0, deep=1.0) for n in ("BankersLamp", "Typewriter", "Sconce", "Pendant", "GasGlass", "MothChain", "AlarmLamp", "WetPrint", "Shards")}
 low = (-.6, -1, .35)
 VIEWS = {n: (low,) for n in PROPS}
-VIEWS.update({"HearthWall": ((-.2, -1, .1),), "EvidenceWall": ((-.2, -1, .1),), "Desk": ((.5, 1, .5),), "WingBay": ((-.02, -1, 0),), "WingBroken": ((.5, -1, .02),), "VaultDoor": ((-.25, -1, .05),), "Shards": ((0, -.7, 1),), "WetPrint": ((0, -.5, 1),),
+VIEWS.update({"HearthWall": ((-.2, -1, .1),), "EvidenceWall": ((-.2, -1, .1),), "RecordWall": ((-.35, -1, .12),), "Desk": ((.5, 1, .5),), "WingBay": ((-.02, -1, 0),), "WingBroken": ((.5, -1, .02),), "VaultDoor": ((-.25, -1, .05),), "Shards": ((0, -.7, 1),), "WetPrint": ((0, -.5, 1),),
               "Projector": ((-1, -.7, .2),), "BankersLamp": ((-.5, -1, .1),), "TallCase": ((-.5, -1, .1),), "BrokenCase": ((-.5, -1, .1),)})
 
 if __name__ == "__main__":
