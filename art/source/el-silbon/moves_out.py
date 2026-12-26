@@ -53,8 +53,8 @@ def main(out):
         o.append("\t\t%s = { at = %s, pole = %s, grip = %s, turn = CFrame.new(0, 0, 0, %s) }," % (side, v3(c["at"]), v3(c["pole"]), num(c["grip"]), ", ".join(num(x) for x in np.array(c["turn"]).flatten())))
     o.append("\t},")
     o.append("\tStunned = %s," % flat(stunned))
-    o.append("\tCounting = { long = %s, every = %s, blendIn = %s, blendOut = %s, pole = %s, turn = CFrame.Angles(math.rad(%s), 0, 0), keys = {\n%s\t} }," % (
-        *[num(count[k]) for k in ("long", "every", "blendIn", "blendOut")], v3(count["pole"]), num(count["tilt"]), keys(count["keys"], "\t\t")))
+    o.append("\tCounting = { long = %s, every = %s, blendIn = %s, blendOut = %s, pole = %s, keys = {\n%s\t}, Down = {\n%s\t} }," % (
+        *[num(count[k]) for k in ("long", "every", "blendIn", "blendOut")], v3(count["pole"]), keys(count["keys"], "\t\t"), keys(count["Down"], "\t\t")))
     o.append("\tPoses = {")
     for n, p in poses.items():
         o.append("\t\t%s = %s," % (n, flat(p)))

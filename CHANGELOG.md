@@ -756,3 +756,10 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-26 09:35 ET | bradyf81's Claude (Skinwalker), branch `double`
 **The Skinwalker's rough film has been watched and fixed, and its sounds play in a round.** The mirror shows the friend and stays black for the copy, the copy no longer floats and holds its lamp where you can see it, and no tree stands in the way of the light. The mirror's model lost a plate nobody sees in the game: new upload of FairRides 123756688015462. **Tested in the test copy:** the film as still pictures at about ten moments, the round starts after it, eight of the new sounds are loaded and playing. **Not tested:** the film in motion, sounds by ear, two real players. Nothing in the shared place, nothing published.
+### 2026-12-26 09:40 ET | bradyf81's Claude (monsters)
+**The ivory HUD for every monster, and El Silbón's body from Brady's design note. Saved in the shared place as version 393, not published.**
+- **HUD** (`method/hud.md`): new `Client/Cues`: a dot, one line that fits the moment, a title when the hunt begins, signs that stay where he heard a noise. Serif words and thin key outlines everywhere in a round.
+- **El Silbón:** more hunched, the free arm hangs dead, the head turns first, the sack goes on the old way in a turn. **He kneels over the open sack to count**, and walks bent with it held low if he moves. Held on his knees for the first 0.7 s and the last 0.45 s. The view sinks with him.
+- **At a wall and on a slope** he moves back with the sack and it stands on the real ground.
+- **Checked:** PoseAudit clean (stand, walk, run, count), SwingBench 17 of 17, both players' eyes in play at 844x390, boxes still open, no errors.
+- **Untested:** real people, a real phone, a gamepad, a very short avatar beside him while he kneels, his film once more.

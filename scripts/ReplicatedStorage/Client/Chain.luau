@@ -376,7 +376,7 @@ for i = 0, 3 do
 		table.insert(corners, f)
 	end
 end
-local word = View.small(box, 17, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 6), Size = UDim2.fromOffset(200, 20), TextWrapped = false })
+local word = View.tag(box, 17, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 1, 6), Size = UDim2.fromOffset(200, 20), TextWrapped = false })
 local tight, held = 0, nil
 local gauge, gaugeFill = View.bar(box, UDim2.new(0.5, -60, 1, 28), UDim2.fromOffset(120, 6), View.Ember)
 gauge.Visible = false

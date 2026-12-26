@@ -525,10 +525,11 @@ function Abilities.Yeti(c)
 end
 
 -- A first version, quindejason's to change. The whistle has nothing to do with it: that is on its own beat in Client/Score.
--- He counts his bones (Brady, 24 Dec): he walks on, slower, and can't grab. Whoever moves while he counts, he sees through
+-- He counts his bones (Brady, 24 and 26 Dec): he kneels over his sack, may walk on, slower and bent, and can't grab. Whoever moves while he counts, he sees through
 -- the walls for a while. What it looks and sounds like hangs on the attribute Counting (Client/Motion, Client/Score).
 function Abilities.ElSilbon(c)
 	local FREE = 0.6 -- seconds until he can grab again, when he stops early
+	local DOWN, UP = 0.7, 0.45 -- seconds he is held on his knees when it begins, and when it ends
 	local COUNTS, FIRST, SEEN = 6.4, 1.4, 6 -- the sack comes round first: that long they have to read the sign and stop (Client/Warn)
 	local now = os.clock()
 	local over = now + COUNTS
@@ -537,11 +538,16 @@ function Abilities.ElSilbon(c)
 	c.char:SetAttribute("CountFrom", clock + FIRST)
 	c.char:SetAttribute("Counting", true)
 	local o = begins(c)
-	c.mods.count = { add = (Config.Cryptids.ElSilbon.Ability.Pace - 1) * Config.Cryptids.ElSilbon.Speed, untilTime = over }
+	local own = Config.Cryptids.ElSilbon.Speed
+	local slow = (Config.Cryptids.ElSilbon.Ability.Pace - 1) * own
+	c.mods.count = { add = -own, untilTime = over } -- down on his knees first. After that he may get up and walk while he counts
 	c.attackAt = math.max(c.attackAt, over)
 	setReady(c, "AttackReadyAt", c.attackAt)
 	task.spawn(function()
 		while os.clock() < now + FIRST and not o.stopped do
+			if c.mods.count and os.clock() > now + DOWN then
+				c.mods.count.add = slow
+			end
 			task.wait()
 		end
 		o.short = false -- from here on somebody may be marked: the full wait
@@ -551,6 +557,9 @@ function Abilities.ElSilbon(c)
 				if s.alive and not s.aboard and Vector3.new(v.X, 0, v.Z).Magnitude > 2 then
 					s.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + SEEN) -- Client/Senses
 				end
+			end
+			if c.mods.count and os.clock() > over - UP then -- and he ends it on his knees
+				c.mods.count.add = -own
 			end
 			task.wait(0.1)
 		end

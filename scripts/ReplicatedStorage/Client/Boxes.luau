@@ -19,8 +19,8 @@ local tray = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -150), UD
 local board = View.frame(tray, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(16, 14, 12), BackgroundTransparency = 0.16 })
 View.make("UICorner", { CornerRadius = UDim.new(0, 8) }, board)
 View.make("UIStroke", { Color = View.Bone, Transparency = 0.7, Thickness = 1.5 }, board)
-local title = View.small(board, 20, { Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -60, 0, 36), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false })
-local foot = View.small(board, 15, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -4), Size = UDim2.new(1, 0, 0, 22), TextTransparency = 0.25, TextWrapped = false })
+local title = View.tag(board, 20, { Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -60, 0, 36), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false })
+local foot = View.tag(board, 15, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -4), Size = UDim2.new(1, 0, 0, 22), TextTransparency = 0.25, TextWrapped = false })
 local close = View.make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, -4), Size = UDim2.fromOffset(48, 44), BackgroundTransparency = 1, Text = "" }, board)
 View.icon(close, "Cross", 18, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
 
@@ -51,7 +51,7 @@ for i = 1, SLOTS do
 	View.make("UICorner", { CornerRadius = UDim.new(0, 6) }, b)
 	local edge = View.make("UIStroke", { Color = View.Bone, Transparency = 0.85, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 	local view = View.make("ViewportFrame", { Size = UDim2.new(1, -6, 1, -20), Position = UDim2.fromOffset(3, 2), BackgroundTransparency = 1, Ambient = Color3.fromRGB(150, 142, 130), LightColor = Color3.fromRGB(255, 240, 214), LightDirection = Vector3.new(-1, -1.4, -0.6) }, b)
-	local words = View.small(b, 14, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -3), Size = UDim2.new(1, 0, 0, 16), TextWrapped = false })
+	local words = View.tag(b, 14, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -3), Size = UDim2.new(1, 0, 0, 16), TextWrapped = false })
 	slots[i] = { button = b, view = view, words = words, edge = edge, name = "" }
 	b.Activated:Connect(function()
 		if current and slots[i].name ~= "" then

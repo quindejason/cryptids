@@ -167,7 +167,7 @@ class Body:
         lo = basis(unit(A - K), n) @ basis(unit(v2), rn).T
         return self.D[base][:3, :3].T @ up, up.T @ lo, lo
 
-    def pose(self, speed=0, phase=0, act=None, t=0, pose=None, stun=0, kill=None, look=(0, 0, 0), time=0.0, k_pose=1.0, quad=0):
+    def pose(self, speed=0, phase=0, act=None, t=0, pose=None, stun=0, kill=None, look=(0, 0, 0), time=0.0, k_pose=1.0, quad=0, count=None, kneel=0):
         spec, G = self.spec, self.G
         self.D = {}
         run = smooth(6, 13, speed)
@@ -177,6 +177,9 @@ class Body:
         if pose:
             q = spec["Poses"][pose]
             layers.append((still(q), k_pose))
+        if count is not None:                           # counting: on his feet, and (kneel) down on the ground
+            layers.append((flow(spec["Counting"]["keys"], count), 1))
+            layers.append((flow(spec["Counting"]["Down"], count), kneel))
         if act:
             d = spec["Acts"][act]
             w = smooth(0, d.get("blendIn", .08), t) * (1 - smooth(d["long"] - d.get("blendOut", .2), d["long"], t))
@@ -280,7 +283,7 @@ class Body:
             feet.append((s, sg, goal, turn, pitch - heel, heel))
         self.set("Root", hips, shift - np.array([0, min(drop, G * .22), 0]))
         # spine and head
-        wx, wy, wz = layer("Waist", (-spec["hunch"] * .65 - lean * .6 - breath * spec["breath"][1], 0, 0))
+        wx, wy, wz = layer("Waist", (-spec["hunch"] * .65 - lean * .6 - breath * spec["breath"][1], 0, mix(*spec.get("load", (0, 0)), run)))
         hang = wx
         if gal:
             wx += quad * (gal["waist"] - flex * gal["flex"] * 1.3)
@@ -310,10 +313,11 @@ class Body:
             jolt = hf["arm"] * thump(2 * phase - 1.5 * hf["lag"], run) * two
             amount = mix(arms["walk"], arms["run"], run)
             sx, sy, sz = layer(s + "Shoulder", (arms["shoulder"][0] - hang * arms["hang"] + swing * amount - jolt * .5, arms["shoulder"][1], arms["shoulder"][2] + 3 * run * two + jolt * .4 - rest * sg))
-            ex, ey, ez = layer(s + "Elbow", (arms["elbow"][0] + run * two * arms["pump"] + max(0, after if hf["arm"] else swing) * amount * (.6 if hf["arm"] else .5) + jolt, arms["elbow"][1], arms["elbow"][2]))
-            qx, qy, qz = layer(s + "Wrist", (arms["wrist"][0] - (last * hf["arm"] * 1.6 if hf["arm"] else swing * 9), arms["wrist"][1], arms["wrist"][2]))
+            slack = arms.get("loose")                                              # a dead arm: the elbow hardly moves, the hand and the fingers come late
+            ex, ey, ez = layer(s + "Elbow", (arms["elbow"][0] + run * two * arms["pump"] + max(0, after if hf["arm"] else swing) * amount * (.6 if hf["arm"] else .5) * (slack[0] if slack else 1) + jolt, arms["elbow"][1], arms["elbow"][2]))
+            qx, qy, qz = layer(s + "Wrist", (arms["wrist"][0] - (last * (slack[1] if slack else hf["arm"] * 1.6) if hf["arm"] else swing * 9), arms["wrist"][1], arms["wrist"][2]))
             r1, r2, r3 = ang(sx, sy * sg, sz * sg), ang(ex, ey * sg, ez * sg), ang(qx, qy * sg, qz * sg)
-            g = layer(s + "Hand", (spec.get("grip", .25), 0, 0))
+            g = layer(s + "Hand", (spec.get("grip", .25) + (slack[2] * math.cos(ph - 5 * late) * sg * two if slack else 0), 0, 0))
             if quad > 0:
                 goal, tilt = feet[2 if s == "Left" else 3][2:4]
                 q1, q2, low = self.solve([s + "Shoulder", s + "Elbow", s + "Wrist"], "UpperTorso", goal, np.array([sg * .55, .25, 1.]))
@@ -327,6 +331,9 @@ class Body:
                     q3 = low.T @ self.D["UpperTorso"][:3, :3] @ np.array(carry["turn"], float)
                     r1, r2, r3 = [slerp(a, b, w) for a, b in ((r1, q1), (r2, q2), (r3, q3))]
                     g = [mix(g[0], carry["grip"], w), mix(g[1], 0, w), 0]
+            if count is not None:                                                  # one hand on the rim of the open sack, the other in it (Rim, Dig: seen from the middle of its mouth)
+                goal = np.array(layer("Mouth", (0, 0, 0)), float) + layer("Dig" if s == "Left" else "Rim", (0, 0, 0))
+                r1, r2, low = self.solve([s + "Shoulder", s + "Elbow", s + "Wrist"], "UpperTorso", goal, np.array(spec["Counting"]["pole"], float) * (-sg, 1, 1))
             self.set(s + "Shoulder", r1)
             self.set(s + "Elbow", r2)
             self.set(s + "Wrist", r3)

@@ -29,8 +29,8 @@ local ringLine = View.make("UIStroke", { Thickness = 5, Color = View.Bone }, dis
 local size = View.make("UIScale", {}, disc)
 local icon = View.icon(disc, "Run", 58, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5) })
 local slash = View.frame(disc, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -4, 0, 7), Rotation = 45, BackgroundTransparency = 0, ZIndex = 3 })
-local head = View.small(all, 44, { Position = UDim2.fromOffset(0, 104), Size = UDim2.new(1, 0, 0, 40), TextWrapped = false })
-local line = View.text(all, 20, { Position = UDim2.fromOffset(0, 144), Size = UDim2.new(1, 0, 0, 22), TextWrapped = false })
+local head = View.tag(all, 44, { Position = UDim2.fromOffset(0, 104), Size = UDim2.new(1, 0, 0, 40), TextWrapped = false })
+local line = View.say(all, 20, { Position = UDim2.fromOffset(0, 144), Size = UDim2.new(1, 0, 0, 22), TextWrapped = false })
 local bar, fill = View.bar(all, UDim2.new(0.5, -130, 0, 172), UDim2.fromOffset(260, 6), View.Bone)
 fill.AnchorPoint, fill.Position = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0)
 

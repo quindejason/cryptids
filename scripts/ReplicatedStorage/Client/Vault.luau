@@ -171,9 +171,9 @@ end)
 
 ---------------------------------------------------------------- the button
 local gui = View.screen("Vault", 3)
-local group = View.group(gui, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.66), UDim2.fromOffset(300, 40))
+local group = View.group(gui, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.725), UDim2.fromOffset(300, 40))
 local cap, setKey = View.key(group, 28, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0.5, -58, 0.5, 0) })
-local line = View.text(group, 20, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0.5, -48, 0.5, 0), Size = UDim2.fromOffset(240, 26), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false })
+local line = View.say(group, 20, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0.5, -48, 0.5, 0), Size = UDim2.fromOffset(240, 26), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false })
 gui.Enabled = false
 
 local seen, lookAt, pressed = nil, 0, 0

@@ -293,6 +293,10 @@ function Hands:plan(dt, s)
 		self.told = smooth(0, 1, self.tally)
 		if self.told > 0 then
 			lay(Curve.at(count.keys, (self.clock or workspace:GetServerTimeNow()) % count.long), self.told)
+			self.low = ease(self.low or 0, s.speed > 1.5 and 0 or 1, 7, dt) -- standing still he is down on his knees, and sees from there
+			if spec.Down then
+				hold(spec.Down, self.told * self.low)
+			end
 		end
 	end
 	if act then

@@ -7,6 +7,7 @@ local Bodies = require(script.Parent.Bodies)
 local Swings = require(ReplicatedStorage.Shared.Swings)
 local Eyes = require(script.Parent.Eyes)
 local Hud = require(script.Parent.Hud)
+local Cues = require(script.Parent.Cues)
 local Sounds = require(script.Parent.Sounds)
 local Story = require(script.Parent.Story)
 local Calls = require(script.Parent.Calls)
@@ -51,6 +52,7 @@ On.Hint = Hud.hint
 -- Anything the server wants everyone nearby to hear.
 function On.Sound(name, position, volume, range, speed)
 	Sounds.at(name, position, volume, range, speed)
+	Cues.sound(name, position, range)
 end
 
 -- Somebody calls out there in the storm. name: Voices.sound(who, line). under: how deep in snow, 0 to 1.
@@ -89,7 +91,7 @@ function On.Released()
 		end)
 	end
 	Eyes.shake = 0.7
-	Hud.announce(View.role() == "Cryptid" and "Hunt." or "It's awake")
+	Cues.title(View.role() == "Cryptid" and "THE HUNT BEGINS" or "IT IS AWAKE")
 end
 
 -- What each kill sounds like, on the frame it happens: { seconds, sound, volume, speed }.
@@ -192,6 +194,7 @@ end
 function On.Vault(char, kind)
 	if not mine(char) and rootOf(char) then
 		require(script.Parent.Vault).sound(rootOf(char), kind)
+		Cues.heard(rootOf(char).Position, "Somebody climbs", View.Config.Survivor.Vault.Heard[kind])
 	end
 end
 

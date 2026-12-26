@@ -319,6 +319,7 @@ function Actors.step(dt)
 				a.mods[name] = nil
 			end
 		end
+		speed = math.max(speed, 0)
 		if now < a.slowUntil then
 			speed *= 0.55
 		end
