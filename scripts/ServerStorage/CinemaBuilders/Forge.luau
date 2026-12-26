@@ -136,7 +136,9 @@ function F.sort(model, pack)
 			local pic = surface == "Rime" and RIME or F.Pictures[prop] or F.Pictures[pack] or LEAF
 			skin.ColorMap, skin.NormalMap, skin.RoughnessMap = "rbxassetid://" .. pic[1], "rbxassetid://" .. pic[2], "rbxassetid://" .. pic[3]
 			skin.AlphaMode = Enum.AlphaMode.Transparency
-			if prop == "Chart" then
+			if surface == "Rime" then
+				skin.Color = Color3.new(0.76, 0.79, 0.86) -- under the bulbs of a Christmas tree it was whiter than the lamps
+			elseif prop == "Chart" then
 				skin.Color = Color3.new(0.42, 0.4, 0.36) -- old paper: under a lamp the white sheet was the brightest thing in the room
 			end
 			skin.Parent = p
