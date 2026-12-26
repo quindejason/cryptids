@@ -150,8 +150,8 @@ fields.PeopleHead.TextTransparency = 0.35
 local witnesses = {}
 for i = 1, 10 do
 	local x, y = 34 + ((i - 1) % 2) * 190, 331 + ((i - 1) // 2) * 27
-	local name = View.text(reportPaper, 17, { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(112, 22), TextColor3 = View.Ink, TextXAlignment = Left, TextTruncate = Enum.TextTruncate.AtEnd, TextWrapped = false })
-	local fate = View.text(reportPaper, 17, { Position = UDim2.fromOffset(x + 116, y), Size = UDim2.fromOffset(66, 22), TextXAlignment = Left })
+	local name = View.text(reportPaper, 17, { Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(88, 22), TextColor3 = View.Ink, TextXAlignment = Left, TextTruncate = Enum.TextTruncate.AtEnd, TextWrapped = false })
+	local fate = View.text(reportPaper, 15, { Position = UDim2.fromOffset(x + 92, y + 1), Size = UDim2.fromOffset(94, 22), TextXAlignment = Left, TextWrapped = false }) -- "left behind" is the longest
 	witnesses[i] = { name = name, fate = fate }
 end
 local verdict = View.image(reportPaper, Art.StampClosed, { AnchorPoint = Middle, Position = UDim2.fromOffset(222, 528), ImageColor3 = View.InkRed, Rotation = -5, Visible = false })

@@ -23,8 +23,9 @@ from shape import V, unit, frame
 Plain = shape.Shape
 STRIPS = []                 # (v0, v1, surface, dye, spread)
 LONG = 3.2                  # no edge is longer than this, or there is nothing for the shade to hold on to
-ALONG = {"Rough", "Bark", "PineBark", "Tin", "Rust", "Shake"}      # surfaces with a grain
+ALONG = {"Rough", "Bark", "PineBark", "Tin", "Rust", "Shake", "Walnut"}      # surfaces with a grain
 SHADE = {}                  # prop -> dict(ground=, reach=, moss=, dirt=)
+PAINT = {}                  # prop -> colours(P) for its Glow: what shines by itself, such as the sky behind a window
 LIMIT = 9000                # faces in one mesh
 CALM = True                 # no two boards share a surface
 
@@ -311,6 +312,8 @@ def finish(prop, shapes, ground=True, reach=5.0, moss=0.0, dirt=.6, deep=1.25, l
                 k = ease(.1, .75, N[:, 2]) * ease(.05, .5, noise(P, 4.2, 12) + .45 * noise(P, 1.3, 13) + moss - .5) * ease(.2, .6, open_)
                 k = k * rain(P, N, k, tree)
                 c = c * (1 - .85 * k)[:, None] + np.array([.33, .42, .20]) * (.85 * k)[:, None]
+            if surface == "Glow":                        # light has no shade on it
+                c = PAINT[prop](P) if prop in PAINT else dye
             c = np.clip(c, 0, 1)
             Q = P @ TURN[axis].T
             M = N @ TURN[axis].T
@@ -386,6 +389,9 @@ def look_of(surface, folder):
     if not os.path.exists(os.path.join(folder, "s_%s_color.png" % surface)):      # one of Roblox's own materials
         t.links.new(col.outputs[0], b.inputs["Base Color"])
         b.inputs["Roughness"].default_value = .85
+        if surface == "Glow":
+            t.links.new(col.outputs[0], b.inputs["Emission Color"])
+            b.inputs["Emission Strength"].default_value = 1
         return m
     t.links.new(pic("color", False).outputs[0], ins[0])
     t.links.new(col.outputs[0], ins[1])
@@ -394,11 +400,12 @@ def look_of(surface, folder):
     t.links.new(pic("normal", True).outputs[0], nm.inputs["Color"])
     t.links.new(nm.outputs[0], b.inputs["Normal"])
     t.links.new(pic("rough", True).outputs[0], b.inputs["Roughness"])
-    b.inputs["Metallic"].default_value = .25 if surface in ("Tin", "Iron") else 0
+    b.inputs["Metallic"].default_value = .25 if surface in ("Tin", "Iron") else .55 if surface == "Brass" else 0
     return m
 
 
-STUDS = {"Rough": 5, "Bark": 9, "PineBark": 9, "Tin": 8, "Rust": 8, "Paint": 7, "Shake": 12, "Stone": 9, "Rock": 11, "Moss": 8, "Mud": 9, "Duff": 9, "Iron": 9, "Cloth": 4}      # how many studs one picture covers
+STUDS = {"Rough": 5, "Bark": 9, "PineBark": 9, "Tin": 8, "Rust": 8, "Paint": 7, "Shake": 12, "Stone": 9, "Rock": 11, "Moss": 8, "Mud": 9, "Duff": 9, "Iron": 9, "Cloth": 4,
+         "Walnut": 6, "Parquet": 9, "Leather": 3, "Plaster": 10, "Slab": 9, "Brass": 6}      # how many studs one picture covers
 
 
 def build(props, names):

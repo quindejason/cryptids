@@ -11,8 +11,31 @@ local SIDES = { 68, -68, 48, -48, 92, -92, 118, -118, 24, -24 } -- degrees from 
 local FAR, TURN = 13.5, 9 -- studs for a body of scale 1, degrees a second
 local ray = RaycastParams.new()
 ray.FilterType, ray.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
+local leaves = RaycastParams.new() -- branches don't stop it, but nobody sees through them
+leaves.FilterType = Enum.RaycastFilterType.Exclude
 
 local shot, own, last, leftAt
+
+-- The night is too dark to see what it does. Two lamps only this player sees: moonlight from beside the camera, and a stronger one behind them that draws their outline.
+local function lamp(color, bright, range)
+	local at = View.make("Part", { Name = "KillLamp", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one * 0.1 }, nil)
+	return at, View.make("PointLight", { Color = color, Brightness = bright, Range = range, Shadows = false }, at), bright
+end
+local BRIGHT = { Wendigo = 0.15, Yeti = 0.3, Krampus = 0.4 } -- snow throws the light back
+local key, keyLight, keyBright = lamp(Color3.fromRGB(196, 208, 230), 0.6, 30)
+local rim, rimLight, rimBright = lamp(Color3.fromRGB(150, 178, 220), 0.75, 24)
+local function lit(much, mid)
+	if (key.Parent ~= nil) ~= (much > 0) then
+		key.Parent, rim.Parent = much > 0 and workspace or nil, much > 0 and workspace or nil
+	end
+	if much > 0 then
+		much *= BRIGHT[View.char() and View.char():GetAttribute("CryptidId")] or 1
+		keyLight.Brightness, rimLight.Brightness = keyBright * much, rimBright * much
+		local cf = workspace.CurrentCamera.CFrame
+		key.Position = cf:PointToWorldSpace(Vector3.new(-6, 5, -3))
+		rim.Position = mid + (cf.LookVector * Vector3.new(1, 0, 1)).Unit * 8 + cf.RightVector * 4 + Vector3.new(0, 7, 0)
+	end
+end
 
 local function smooth(x)
 	x = math.clamp(x, 0, 1)
@@ -39,6 +62,7 @@ local function begin(char, them)
 	local base = math.atan2(-look.X, -look.Z)
 	local far = FAR * char:GetScale()
 	ray.FilterDescendantsInstances = { View.actors(), char }
+	leaves.FilterDescendantsInstances = ray.FilterDescendantsInstances
 	local new = { from = workspace.CurrentCamera.CFrame, at = os.clock(), fov = workspace.CurrentCamera.FieldOfView }
 	local pivot = them and root.Position:Lerp(them.PrimaryPart.Position, 0.5) or root.Position + look * 2
 	local best = -1
@@ -48,12 +72,24 @@ local function begin(char, them)
 		-- it goes on around them: there has to be room at the end of that too
 		room = math.min(room, free(pivot, CFrame.fromOrientation(math.rad(-13), yaw + math.rad(math.sign(side) * TURN * 2), 0).ZVector, far))
 		local s = math.min(room, far * 0.92) - i * 0.12
+		local way = CFrame.fromOrientation(math.rad(-13), yaw, 0).ZVector * math.max(room - 0.5, 1)
+		if workspace:Raycast(pivot, way, leaves) or workspace:Raycast(pivot + way, -way, leaves) then
+			s -= 5
+		end
 		if s > best then
 			best, new.yaw, new.side, new.far = s, yaw, math.sign(side), room
 		end
 	end
 	new.far = math.max(5, new.far - 0.5)
 	return new
+end
+
+local function whole(char) -- its whole body
+	for _, p in char:GetDescendants() do
+		if p:IsA("BasePart") then
+			p.LocalTransparencyModifier = 0
+		end
+	end
 end
 
 -- The camera's own idea of where it looks must stay what it was, or it would come back turned.
@@ -72,7 +108,7 @@ end)
 RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, function(dt)
 	local camera, char = workspace.CurrentCamera, View.char()
 	local on = char ~= nil and char.PrimaryPart ~= nil and View.role() == "Cryptid" and View.playing() and char:GetAttribute("Killing") == true and not camera:GetAttribute("TestEye")
-	KillCam.on = on
+	KillCam.on = on or shot ~= nil and os.clock() - (leftAt or os.clock()) < BACK * 0.6 -- the arms before its eyes come back when the camera is nearly there
 	if on then
 		local them = victim()
 		if not shot then
@@ -80,11 +116,7 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 			shot.look = KillCam.look -- where he looked before: there he looks again afterwards, whatever the mouse did
 		end
 		leftAt = nil
-		for _, p in char:GetDescendants() do -- its whole body
-			if p:IsA("BasePart") then
-				p.LocalTransparencyModifier = 0
-			end
-		end
+		whole(char)
 		local root = char.PrimaryPart
 		local mid = root.Position + root.CFrame.LookVector * 1.6 * char:GetScale()
 		if them then
@@ -101,14 +133,20 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		camera.Focus = CFrame.new(shot.mid)
 		camera.FieldOfView = shot.fov + (62 - shot.fov) * smooth(t / OUT)
 		last = camera.CFrame
+		lit(smooth(t / OUT), shot.mid)
 	elseif shot then -- back into its eyes
 		leftAt = leftAt or os.clock()
 		local t = (os.clock() - leftAt) / BACK
+		if t < 0.6 and char then
+			whole(char)
+		end
 		if t >= 1 or not View.playing() or not last then
 			shot, leftAt, last = nil, nil, nil
+			lit(0)
 			return
 		end
 		camera.CFrame = last:Lerp(camera.CFrame, smooth(t))
+		lit(1 - smooth(t), shot.mid)
 	end
 end)
 

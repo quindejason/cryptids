@@ -87,7 +87,7 @@ return function(kit)
 			local n = want[kind] or 0
 			if n > 0 and not seen[kind] then
 				seen[kind] = true
-				table.insert(out, n == 1 and DOES[kind][3] or n .. " " .. DOES[kind][4])
+				table.insert(out, n == 1 and DOES[kind][3] or n .. "\u{A0}" .. DOES[kind][4])
 			end
 		end
 		State:SetAttribute("Missing", #out > 0 and "Still missing: " .. table.concat(out, ", ") or "")
