@@ -133,7 +133,7 @@ end
 local heard = {}
 local STAY = 3.6
 function Cues.heard(position, text, range)
-	if View.role() ~= "Cryptid" or View.phase() ~= "Hunt" or not View.playing() then
+	if View.role() ~= "Cryptid" or View.phase() ~= "Hunt" or not View.playing() or View.State:GetAttribute("Ending") then
 		return
 	end
 	local far = (workspace.CurrentCamera.CFrame.Position - position).Magnitude

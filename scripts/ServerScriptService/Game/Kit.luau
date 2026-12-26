@@ -441,7 +441,7 @@ local Items = {
 	["Flash camera"] = { piece = "CharmCamera", s = 1 },
 	["Storm lamp"] = { piece = "CharmLamp", s = 1 },
 	Headlight = { piece = "ForkHeadLamp", s = 1, lie = CFrame.Angles(math.pi / 2, 0, 0) },
-	Bone = { piece = { "BoneThigh", "BoneArm", "BoneRibs", "BoneBack" }, s = 1, tint = rgb(206, 178, 134) }, -- art/source/timber/bones.py
+	Bone = { piece = { "BoneThigh", "BoneArm", "BoneRibs", "BoneBack" }, s = 1, tint = rgb(216, 198, 166) }, -- art/source/timber/bones.py
 	Flare = {
 		{ S.Cylinder, Vector3.new(1.3, 0.3, 0.3), CFrame.new(), rgb(158, 34, 26), M.Plastic },
 		{ S.Cylinder, Vector3.new(0.42, 0.31, 0.31), CFrame.new(-0.1, 0, 0), rgb(206, 190, 150), M.Cardboard },

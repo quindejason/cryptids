@@ -86,6 +86,7 @@ function Leave:getOut(way, a)
 		local x, z = way.gone % 4, way.gone // 4
 		a.char:PivotTo(exit.CFrame * CFrame.new(-4.5 + 3 * x, a.root.Position.Y - exit.Position.Y, -2.5 + 2.5 * z))
 	else
+		a.char:SetAttribute("Below", true) -- nothing to see down there: Client/Eyes looks at the others at once
 		a.char:PivotTo(exit.CFrame * CFrame.new(3 * way.gone, -60, 0))
 	end
 	way.gone += 1

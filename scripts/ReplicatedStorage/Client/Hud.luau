@@ -2,6 +2,7 @@
 local CollectionService = game:GetService("CollectionService")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TextService = game:GetService("TextService")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
@@ -32,10 +33,10 @@ list(head, Enum.FillDirection.Horizontal, 5, Enum.HorizontalAlignment.Left, Enum
 local part = View.tag(head, 15, { Size = UDim2.fromOffset(0, 16), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, TextXAlignment = Left, TextTransparency = 0.25 })
 View.frame(head, { Size = UDim2.fromOffset(6, 1), LayoutOrder = 1 })
 local steps = {}
-for i = 1, 3 do
+for i = 1, 4 do
 	steps[i] = View.frame(head, { Size = UDim2.fromOffset(26, 4), LayoutOrder = i + 1, BackgroundTransparency = 0 })
 end
-local goal = View.say(inner, 24, { Size = UDim2.fromOffset(440, 0), AutomaticSize = Enum.AutomaticSize.Y, LayoutOrder = 2, TextXAlignment = Left, TextYAlignment = Top })
+local goal = View.say(inner, 24, { Size = UDim2.fromOffset(440, 30), LayoutOrder = 2, TextXAlignment = Left, TextYAlignment = Top })
 local progress = View.frame(inner, { Size = UDim2.fromOffset(440, 18), LayoutOrder = 3 })
 list(progress, Enum.FillDirection.Horizontal, 5, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
 local ticks = {}
@@ -422,9 +423,20 @@ function Hud.step(dt)
 				or held and "He can't get in here, so the night stands still. Get out" or "Stay alive until first light"
 			max = 0
 		end
+		if monster and State:GetAttribute("Ending") then
+			text = "Your hunt is over"
+		end
 		if goal.Text ~= text then
 			goal.Text = text
 			goalAt = os.clock()
+			task.spawn(function() -- AutomaticSize sometimes kept one line for a text of two, and the second was cut off
+				local ask = Instance.new("GetTextBoundsParams")
+				ask.Text, ask.Font, ask.Size, ask.Width = text, goal.FontFace, 24, 436
+				local ok, size = pcall(TextService.GetTextBoundsAsync, TextService, ask)
+				if goal.Text == text then
+					goal.Size = UDim2.fromOffset(440, ok and math.ceil(size.Y) + 2 or #text > 40 and 58 or 30)
+				end
+			end)
 		end
 		local typed = (os.clock() - goalAt) * 34 -- new orders are typed out
 		goal.MaxVisibleGraphemes = typed < #text and math.floor(typed) or -1
@@ -446,6 +458,9 @@ function Hud.step(dt)
 		local still = State:GetAttribute("Missing") or "" -- what the job still needs, if it is a list
 		if last and not monster then -- the job can still be finished
 			still = "Or: " .. State:GetAttribute("Objective")
+		end
+		if monster and State:GetAttribute("Cryptid") == "Wendigo" then
+			still = "" -- there it is advice for the others
 		end
 		local taken = survivor and char:GetAttribute("Taken")
 		if taken then -- Game/Second

@@ -261,7 +261,7 @@ local function start(role)
 		chip.words.Text = list[i] and list[i].words or ""
 	end
 	heading.Text = role == "Survivor" and "CALL OUT" or "BORROW A VOICE"
-	under.Text = role == "Survivor" and "Everybody near hears it" or "It comes from where you looked. Let go here to cancel"
+	under.Text = role == "Survivor" and "Everybody near hears it" or "It comes from where you looked"
 	own.Visible = role == "Survivor"
 	middle.Size = UDim2.fromOffset(280, role == "Survivor" and 118 or 74)
 	middle.Position = UDim2.fromScale(0.5, role == "Survivor" and 0.52 or 0.49)
