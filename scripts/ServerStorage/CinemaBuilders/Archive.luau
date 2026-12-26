@@ -145,11 +145,11 @@ return function(centre, name)
 		return b:part(size, cf, WALL, M.WoodPlanks, { Name = "Wall", CanTouch = false })
 	end
 	for _, e in { -1, 1 } do
-		wall(V3(1, 15, 94), at(e * 60.6, 7.5, 0)); wall(V3(1, 20, 98), at(e * 63.6, 24.9, 0)); wall(V3(3, 0.6, 94), at(e * 61.6, 14.7, 0))
-		wall(V3(52.4, 34, 1), at(e * 35.4, 17, -46.4))
+		wall(V3(1, 14.4, 94), at(e * 60.6, 7.2, 0)); wall(V3(1, 20, 98.4), at(e * 63.6, 24.9, 0)); wall(V3(3.6, 0.5, 93.6), at(e * 61.9, 14.65, 0))
+		wall(V3(52.4, 33.9, 1), at(e * 35.4, 16.95, -46.4))
 	end
-	wall(V3(122, 15, 1), at(0, 7.5, 45.6)); wall(V3(128, 20, 1), at(0, 24.9, 48.6)); wall(V3(122, 0.6, 3), at(0, 14.7, 46.6))
-	wall(V3(18.6, 17, 1), at(0, 25.7, -46.4))
+	wall(V3(121.6, 14.4, 1), at(0, 7.2, 45.6)); wall(V3(126, 20, 1), at(0, 24.9, 48.6)); wall(V3(120, 0.5, 3.6), at(0, 14.65, 46.9))
+	wall(V3(18.2, 16.8, 1), at(0, 25.5, -46.4))
 
 	---------------------------------------------------------------- the walls of the hall
 	b.into = rooms.Hall
@@ -162,7 +162,7 @@ return function(centre, name)
 		raise("BayBooksB", at(x, 0, 22.5, yaw))
 		raise(e < 0 and "BayBoxes" or "BayBooksA", at(x, 0, 37.5, yaw))
 		for _, z in { -30, -15, 15, 30 } do
-			raise("Pilaster", at(x, 0, z, yaw))
+			raise("Pilaster", at(x, 0, z, yaw), math.abs(z) == 15 and { s = V3(1.06, 0.995, 1.05) } or nil) -- a little in front of the wide piece in the middle
 		end
 		raise("EndBeam", at(x, 13.9, -37.5, yaw), { s = V3(1, 0.55, 1) })
 		for i, z in { -37, -22.5, -7.5, 7.5, 22.5, 37.5 } do
@@ -204,7 +204,10 @@ return function(centre, name)
 	raise("PilasterUp", at(0, 15, 45, SOUTH))
 	raise("Portal", at(0, 0, 45, SOUTH))
 	raise("Gate", at(0, 0, -45, NORTH))
-	raise("GateBack", at(0, 0, -47.6, SOUTH))
+	for _, x in { -5, 5 } do
+		spot(centre + V3(x, 16.2, -41.4), centre + V3(x * 0.8, 20.6, -45), 96, 12, 1.6, WARM)
+	end
+	raise("GateBack", at(0, 0, -47.66, SOUTH), { s = V3(1.012, 1.006, 1) })
 	raise("EndBeam", at(-7.5, 32, -45, NORTH)); raise("EndBeam", at(7.5, 32, -45, NORTH))
 
 	-- the open cases, four on each side of the gate
@@ -269,8 +272,8 @@ return function(centre, name)
 			raise("Coffer12", at(e * 60, 14, z, yaw))
 			raise(i == 4 and "EdgeGap" or "Edge15", at(e * 48, 15, z, yaw))
 		end
-		raise("Edge12", at(e * 54, 15, -30, 0))
-		raise("Edge3", at(e * 46.5, 15, 30, 0))
+		raise("Edge12", at(e * 54, 14.96, -30, 0))
+		raise("Edge3", at(e * 46.5, 14.96, 30, 0))
 		for _, x in { 7.5, 22.5, 37.5 } do
 			raise("Coffer15", at(e * x, 14, 45, 0)); raise("Edge15", at(e * x, 15, 30, 0))
 		end
@@ -302,8 +305,8 @@ return function(centre, name)
 		raise("VaultBay", at(0, 34, z), { s = K, shadow = false })
 	end
 	raise("Gable", at(0, 34, -45.6, NORTH), { s = K }); raise("Gable", at(0, 34, 45.6, SOUTH), { s = K })
-	night(at(0, 52, -66, 180), 156, 78, 0, 1, 1.5)
-	local moon = b:part(V3(48, 48, 0.2), at(0, 45, -62, 180), INK, M.SmoothPlastic, { Transparency = 1, CastShadow = false, CanCollide = false, CanQuery = false, CanTouch = false, Name = "Moon" })
+	night(at(0, 55, -66, 180), 156, 70, 0, 1, 1.5) -- it ends above the wing
+	local moon = b:part(V3(62, 62, 0.2), at(0, 50, -62, 180), INK, M.SmoothPlastic, { Transparency = 1, CastShadow = false, CanCollide = false, CanQuery = false, CanTouch = false, Name = "Moon" })
 	put("ImageLabel", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Image = DISC }, gui(moon, 20, 1.5))
 	night(at(0, 50, 62, 0), 130, 60, 0, 0.26, 1)
 	night(at(-62, 49, 0, WEST), 126, 32, 0, 0.26, 1); night(at(62, 49, 0, EAST), 126, 32, 0.76, 1, 1)
@@ -321,7 +324,7 @@ return function(centre, name)
 	local function carpet(size, cf, color, trim)
 		local p = b:part(size, cf, trim, M.Fabric, { Name = "Runner", CastShadow = false, CanCollide = false })
 		Forge.wear(p, "Cloth")
-		local q = b:part(size - V3(0.9, -0.03, 0.9), cf, color, M.Fabric, { Name = "Runner", CastShadow = false, CanCollide = false })
+		local q = b:part(size + V3(-0.9, 0.1, -0.9), cf, color, M.Fabric, { Name = "Runner", CastShadow = false, CanCollide = false })
 		Forge.wear(q, "Cloth")
 	end
 	carpet(V3(8, 0.08, 30.4), at(0, 0.03, 28.6), rgb(112, 32, 32), rgb(150, 116, 62))
@@ -331,7 +334,13 @@ return function(centre, name)
 		o = o or {}
 		local source = find({ "Cryptids", id })
 		if not source then -- a stand-in, for the bench
-			local size = ({ Mothman = V3(26, 13, 6), Chupacabra = V3(4.7, 5.2, 6.7), ElSilbon = V3(3.8, 11, 4.3), Wendigo = V3(4.1, 11.2, 3.6), Krampus = V3(6.5, 10.3, 7.4), Bigfoot = V3(6.1, 11, 3.4), Yeti = V3(8.2, 11.4, 6.4) })[id]
+			if id == "Mothman" then
+				for _, e in { -1, 1 } do
+					b:bit(V3(13, 9, 0.6), cf * CF(e * 8.5, 2, 0) * deg(0, e * 12, e * 14), rgb(40, 36, 34), M.Fabric, { Name = "SpecimenMothman" })
+				end
+				return b:bit(V3(5, 15, 5), cf, rgb(40, 36, 34), M.Fabric, { Name = "SpecimenMothman" })
+			end
+			local size = ({ Chupacabra = V3(4.7, 5.2, 6.7), ElSilbon = V3(3.8, 11, 4.3), Wendigo = V3(4.1, 11.2, 3.6), Krampus = V3(6.5, 10.3, 7.4), Bigfoot = V3(6.1, 11, 3.4), Yeti = V3(8.2, 11.4, 6.4) })[id]
 			return b:bit(size, cf * CF(0, o.float and 0 or size.Y / 2, 0), rgb(40, 36, 34), M.Fabric, { Name = "Specimen" .. id })
 		end
 		local body = source:Clone()
@@ -367,7 +376,7 @@ return function(centre, name)
 	end
 
 	b.into = rooms.Cases
-	specimen("Mothman", at(0, 23, -2, 180), { float = true, scale = 1.25, shadow = true })
+	specimen("Mothman", at(0, 24, -2, 180), { float = true, scale = 1.25, shadow = true })
 	for _, e in { -1, 1 } do
 		for _, z in { -5, 1 } do
 			f:lay("MothChain", at(e * 5, 27, z), V3(1, 1, 1))
@@ -388,13 +397,13 @@ return function(centre, name)
 	local GLASS = { CastShadow = false, CanTouch = false, Transparency = 0.9, Reflectance = 0.06, Name = "Glass" }
 	for i, s in stands do
 		local cf = CFrame.lookAt(centre + V3(s[2], 0, s[3]), centre + V3(0, 0, 18))
-		local m = raise("TallCase", cf)
+		local m = raise("TallCase", cf, { noglass = true })
 		local info = Config and Config.Cryptids[s[1]]
 		plaque(m.plaque[1][1], info and string.upper(info.Name) .. ", " .. info.Year or string.upper(s[1]), s[4])
 		specimen(s[1], cf * CF(0, 2.2, 0.3), {})
 		for _, k in { -1, 1 } do
-			b:part(V3(9.3, 12.2, 0.1), cf * CF(0, 8.4, k * 4.28), rgb(170, 196, 204), M.SmoothPlastic, GLASS)
-			b:part(V3(0.1, 12.2, 8.3), cf * CF(k * 4.78, 8.4, 0), rgb(170, 196, 204), M.SmoothPlastic, GLASS)
+			b:part(V3(9.2, 12.2, 0.06), cf * CF(0, 8.4, k * 4.23), rgb(170, 196, 204), M.SmoothPlastic, GLASS)
+			b:part(V3(0.06, 12.2, 8.2), cf * CF(k * 4.71, 8.4, 0), rgb(170, 196, 204), M.SmoothPlastic, GLASS)
 		end
 		for _, q in m.casebulb do
 			b:bit(V3(1, 0.16, 1), q[1], rgb(255, 168, 120), M.Neon, { Name = "Bulb", CastShadow = false })
@@ -407,22 +416,22 @@ return function(centre, name)
 	end
 	-- the eighth
 	local broken = at(0, 0, -28, 0) * deg(0, 180)
-	local bm = raise("BrokenCase", broken)
+	local bm = raise("BrokenCase", broken, { noglass = true })
 	for _, n in { "CaseTeeth", "Shards" } do
 		for _, p in f:lay(n, n == "Shards" and broken * CF(0, 0, -4.6) or broken) do
 			p.Material, p.MaterialVariant, p.Transparency, p.Reflectance, p.Color, p.CastShadow = M.SmoothPlastic, "", 0.45, 0.12, rgb(214, 232, 236), false
 		end
 	end
 	for _, k in { -1, 1 } do
-		b:part(V3(0.1, 12.2, 8.3), broken * CF(k * 4.78, 8.4, 0), rgb(170, 196, 204), M.SmoothPlastic, GLASS)
+		b:part(V3(0.06, 12.2, 8.2), broken * CF(k * 4.71, 8.4, 0), rgb(170, 196, 204), M.SmoothPlastic, GLASS)
 	end
-	b:part(V3(9.3, 12.2, 0.1), broken * CF(0, 8.4, 4.28), rgb(170, 196, 204), M.SmoothPlastic, GLASS)
+	b:part(V3(9.2, 12.2, 0.06), broken * CF(0, 8.4, 4.23), rgb(170, 196, 204), M.SmoothPlastic, GLASS)
 	local bad = spot(broken * V3(0, 14, -2), broken * V3(0, 3, 0), 70, 17, 1.4, rgb(196, 214, 224))
 	bad.Parent:AddTag("Flicker")
 	for i = 0, 15 do -- wet feet, out of the case and across the seal, to where the players stand
 		local z = -21 + i * 2.7
 		local fade = i / 15
-		for _, p in f:lay("WetPrint", at((i % 2 == 0 and 0.75 or -0.75) + math.sin(i * 0.5) * 0.9, 0.09, z, 180 + math.cos(i * 0.5) * -9), i % 2 == 0 and 1.15 or V3(-1.15, 1.15, 1.15)) do
+		for _, p in f:lay("WetPrint", at((i % 2 == 0 and 0.75 or -0.75) + math.sin(i * 0.5) * 0.9, z > -13.5 and 0.17 or 0.04, z, 180 + math.cos(i * 0.5) * -9), i % 2 == 0 and 1.15 or V3(-1.15, 1.15, 1.15)) do
 			p.Material, p.MaterialVariant, p.Reflectance, p.Transparency, p.Color, p.CastShadow = M.SmoothPlastic, "", 0.2, 0.2 + 0.55 * fade, rgb(16, 15, 15), false
 		end
 	end
@@ -434,8 +443,11 @@ return function(centre, name)
 	for _, c in hm.wick do
 		f:flame(c[1] * CF(0, 0.1, 0), 0.8, 9, 0.5)
 	end
-	local fire = f:fire(hm.hearth[1][1] * CF(0, -0.2, 0.2), 1.5, 38, 1.9)
-	fire.Name = "FireGlow"
+	local fire = f:fire(hm.hearth[1][1] * CF(0, -0.2, 0.2), 1.5, 12, 1.2)
+	fire.Name, fire:FindFirstChildOfClass("PointLight").Shadows = "FireGlow", false
+	local glow = b:bit(V3(0.4, 0.4, 0.4), hm.hearth[1][1] * CF(0, 1, -2.6), INK, M.SmoothPlastic, { Transparency = 1, CastShadow = false, Name = "HearthLight" }) -- in front of the logs, so that the chairs throw long shadows
+	put("PointLight", { Color = rgb(255, 146, 78), Range = 40, Brightness = 2, Shadows = true }, glow)
+	glow:AddTag("Flicker")
 	for _, z in { -5.4, 5.4 } do
 		raise("Armchair", CFrame.lookAt(centre + V3(-46.6, 0, z), centre + V3(-55, 0, z * 0.3)))
 	end
@@ -556,7 +568,7 @@ return function(centre, name)
 		Shape = Enum.ParticleEmitterShape.Box, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume, Color = ColorSequence.new(rgb(255, 226, 180)), LightInfluence = 1,
 		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.5), NumberSequenceKeypoint.new(0.7, 0.5), NumberSequenceKeypoint.new(1, 1) }) }, dust)
 	for i = 1, 10 do
-		put("SpawnLocation", { Name = "Spawn" .. i, Size = V3(3, 0.2, 3), CFrame = at(((i - 1) % 5 - 2) * 4.4, 0.1, 28.5 + math.floor((i - 1) / 5) * 5), Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, Duration = 0 }, lobby)
+		put("SpawnLocation", { Name = "Spawn" .. i, Size = V3(3, 0.2, 3), CFrame = at(((i - 1) % 5 - 2) * 4.4, 0.1, 22.5 + math.floor((i - 1) / 5) * 5), Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, Duration = 0 }, lobby)
 	end
 
 	for _, n in rooms do

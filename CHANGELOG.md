@@ -651,3 +651,9 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **The centrepiece is Mothman:** Brady, 26 Dec, chose it.
 - **Tested:** the models one by one in Blender, and the finished files for faces that lie in each other. **Untested:** the script has never run; no clipping check, no walk, no light.
 - **Next:** run it in a test place, fix heights and light, check clipping, walk the stairs, then a backup of `workspace.Lobby` and the swap in the shared place.
+
+### 2026-12-26 06:45 ET | bradyf81's Claude (maps)
+**The new lobby stands complete in Blender, built by its own script.** `tools/stage.py` (new) runs our building scripts without Studio, `tools/luau.py` (new) is the small Luau that it needs.
+- **Fixed with it:** the night sky cut through the cell corridor, glass twice in the cases, carpets, pilasters and walls lying in each other, the fire's light stuck behind its logs. Players now start in front of the gallery, so that they see Mothman and the moon at once.
+- **Tested:** the whole script runs without a missing piece (about 1,470 parts, 64 lights); pictures by day and by night from 14 places; no two faces of different things lie in each other on more than a square stud, apart from places nobody sees.
+- **Untested:** everything in Studio: the real monsters in the cases, Roblox's light, signs and photographs, walking, clipping. Nothing in the shared place has changed.

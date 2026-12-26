@@ -57,7 +57,7 @@
 3. Bots win Mothman, Bigfoot and Yeti once more.
 4. **Done:** two hits and El Silbón's bones. Next: real objectives for the Wendigo and Krampus, once their proposals are settled.
 
-**The maps are being remade** (since 26 Dec, Bigfoot first): a new way to build, in `method/MAPS-REMAKE.md`. **Bigfoot's new map is in the shared place since 26 Dec, 05:00 ET** (saved, not published). It is checked for flicker, clipping and who fits where. The monsters' Claude is trying it in real rounds and gives the film new camera spots. **In progress: the lobby,** which Brady gave to us. All its models are made and uploaded (`art/source/archive/`, ArchiveHall 105003523772808, ArchiveThings 71667971565110), and `CinemaBuilders/Archive.luau` puts them together. That script has not run yet, and `workspace.Lobby` is still the old one. After it: El Silbón.
+**The maps are being remade** (since 26 Dec, Bigfoot first): a new way to build, in `method/MAPS-REMAKE.md`. **Bigfoot's new map is in the shared place since 26 Dec, 05:00 ET** (saved, not published). It is checked for flicker, clipping and who fits where. The monsters' Claude is trying it in real rounds and gives the film new camera spots. **In progress: the lobby,** which Brady gave to us. All its models are made and uploaded (`art/source/archive/`, ArchiveHall 105003523772808, ArchiveThings 71667971565110), and `CinemaBuilders/Archive.luau` puts them together. It runs and was looked at in Blender (`tools/stage.py`), not yet in Studio, and `workspace.Lobby` is still the old one. After it: El Silbón.
 
 **Brady's side:** new versions of quindejason's four, one at a time: Bigfoot is done, next Yeti, Mothman, Chupacabra.
 
