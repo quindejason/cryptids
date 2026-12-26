@@ -51,8 +51,10 @@ function Kit:sound(name, at, volume, range, speed)
 	Effect:FireAllClients("Sound", name, typeof(at) == "Instance" and at.Position or at, volume or 0.8, range or 70, speed)
 end
 
-function Kit:marker(part, label)
+-- carrying = only for who has this in their hands. "" = only for empty hands.
+function Kit:marker(part, label, carrying)
 	part:SetAttribute("Label", label)
+	part:SetAttribute("MarkerFor", carrying)
 	CollectionService:AddTag(part, "Marker")
 	return function()
 		CollectionService:RemoveTag(part, "Marker")
@@ -71,7 +73,7 @@ end
 
 -- o = { action, object, hold, range, role, can(actor), why, done(actor), pose (held while
 -- the button is down, see Shared/Moves), begin(actor), needs (the thing you must carry: without
--- it in your hands you don't see the prompt at all) }
+-- it in your hands you don't see the prompt at all), extra = true (nice to have: bots leave it alone) }
 function Kit:task(part, o)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = o.action
@@ -270,6 +272,7 @@ local Items = {
 	["Fan belt"] = { piece = "ForkFanBelt", s = 0.9, lie = CFrame.Angles(math.pi / 2, 0, 0) },
 	Radiator = { piece = "ForkTruckRadiator", s = 0.72 },
 	["Spark plugs"] = { piece = "ForkSparkPlugs", s = 1.05 },
+	Present = { piece = { "Parcel1", "Parcel2", "Parcel3" }, s = 0.92 },
 	Headlight = { piece = "ForkHeadLamp", s = 1, lie = CFrame.Angles(math.pi / 2, 0, 0) },
 	Bone = { -- the one in El Silbon's film, along X, with the rings that say which note it is
 		{ S.Cylinder, Vector3.new(1.5, 0.19, 0.19), CFrame.new(), rgb(150, 132, 98), M.Slate },
@@ -293,7 +296,7 @@ local Noises = {
 	["Windmill part"] = { "GateSqueal", "Clank" }, Fuse = { "Pickup", "FuseFit" }, ["Fuel can"] = { "Pickup", "Pour" }, ["Oil can"] = { "Pickup", "Pour" },
 	Firewood = { "Pickup", "LogDrop" }, ["Signal part"] = { "Pickup", "Clank" }, Flare = { "Pickup", "Pickup" },
 	Bone = { "Pickup", "Bones" }, Battery = { "Pickup", "Clank" }, Wheel = { "LogDrop", "Ratchet" }, ["Gas can"] = { "Pickup", "Pour" }, ["Fan belt"] = { "Pickup", "Ratchet" },
-	Radiator = { "Clank", "Clank" }, ["Spark plugs"] = { "Pickup", "Ratchet" }, Headlight = { "Pickup", "FuseFit" },
+	Present = { "Pickup", "LogDrop" }, Radiator = { "Clank", "Clank" }, ["Spark plugs"] = { "Pickup", "Ratchet" }, Headlight = { "Pickup", "FuseFit" },
 }
 
 local function itemModel(name, anchored)
@@ -313,7 +316,8 @@ local function itemModel(name, anchored)
 		p.CFrame = o.turn * at.Rotation:Inverse() * p.CFrame.Rotation
 		table.insert(pieces, p)
 	elseif o.piece then
-		local p = ServerStorage.CinemaKit[o.piece].Solid:Clone()
+		local piece = type(o.piece) == "table" and o.piece[math.random(#o.piece)] or o.piece
+		local p = ServerStorage.CinemaKit[piece].Solid:Clone()
 		p.Size *= o.s
 		p.CFrame = CFrame.identity
 		if o.tint then
@@ -460,7 +464,7 @@ end
 function Kit:options(actor)
 	local out = {}
 	for _, t in self.tasks do
-		if t.allowed(actor) and t.part:IsDescendantOf(workspace) then
+		if not t.o.extra and t.allowed(actor) and t.part:IsDescendantOf(workspace) then
 			table.insert(out, t)
 		end
 	end

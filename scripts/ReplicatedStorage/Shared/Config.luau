@@ -149,7 +149,7 @@ Config.Cryptids.ElSilbon = {
 	Reach = 9.4,
 	Wide = 1.8,
 	Camera = { Back = 15, Up = 2.2 },
-	Ability = { Name = "Stride", Cooldown = 18, Tip = "Giant steps. You can't grab until they end" },
+	Ability = { Name = "Count", Cooldown = 25, Tip = "Count your bones for six seconds. You walk slower and can't grab, but you see whoever moves, through every wall" },
 	Whistle = 8, -- seconds. He makes no other sound, and he can't hold it back
 	Sense = "You whistle every eight seconds. The closer you are, the fainter they hear it.",
 	Case = "He whistles seven notes. If they sound close, he is far away.",
@@ -187,6 +187,7 @@ Config.Cryptids.Krampus = {
 	Year = 1987,
 	Speed = 17,
 	Scale = 1,
+	Winded = { After = 9, Speed = 12, Seconds = 4, Near = 60, Kill = 10 }, -- like Bigfoot's. After a kill his basket is heavy: the others get a head start
 	Reach = 9.6,
 	Wide = 1.9,
 	Camera = { Back = 15, Up = 2.2 },
@@ -194,8 +195,8 @@ Config.Cryptids.Krampus = {
 	Sense = "Stand still and your bells are silent. You look like one of the costumes.",
 	Case = "Seven costumes stand in the village. If you count eight, run.",
 	Note = "Krampus runs are a living custom that families love. The people in costume are friends. This one is ours.",
-	Win = "The bells rang in Saint Nicholas Day. Every door was open.",
-	Lose = "In the morning the boots were full. Nobody came to fetch them.",
+	Win = "The bell rang in Saint Nicholas Day. The boots were full, and he had to go.",
+	Lose = "In the morning the boots stood empty in the snow. Nobody came to fetch them.",
 	Film = 59.2,
 }
 

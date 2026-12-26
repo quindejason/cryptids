@@ -93,3 +93,6 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **In Edit, `InsertService:LoadAsset(id)` works for models of the group.** So one `execute_luau` call can fetch the packed scripts, run `Sync` and rebuild a map.
 - **`TestPeace` freezes the monster** and a player's monster turns to where the camera looks. In a bite test turn `TestPeace` off, and hold the body's facing every frame, or every try is a miss that says nothing.
 - **Footbridges have an invisible railing that blocks sight.** Whatever attacks from below has to look over it (`raised` in `Game/Combat`).
+- **Record what was packed right after `Sync` says "written".** Otherwise the next `Sync` believes somebody changed the script in Studio and leaves it alone.
+- **A film must not name numbered props of a map that is still changing.** Look for the nearest one to a spot. In Krampus's film the present went to the wrong house after three doors were added.
+- **Studio's recorder stops by itself at 30 seconds.** Record a longer film in two halves.

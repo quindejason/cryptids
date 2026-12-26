@@ -50,10 +50,12 @@ One backwards rule that anyone can explain in ten seconds, and that people will 
 |---|---|---|---|
 | **Sense: Count** | He sits on a doorstep for 4 s and learns **how many** people are inside | Bones click, slowly, on the other side of the door | **Knock back.** Then he can't enter for 8 s, but he knows someone is there. Or stay silent and hope. |
 | **Rule: Whistle** | **Brady, 24 Dec 2026, built:** he makes no sound when he moves, and he can't help whistling every 8 seconds. No direction, only near or far. | **Loud means far, faint means near.** A picture on screen should show the same, for players without sound. | When it fades, move away and break his line of sight |
-| **Ability: Stride** | For 7 s he takes giant steps at speed 23. He can't attack during it, or for 1 s after. 18 s wait. **A stand-in.** | Nothing: he is silent | The next whistle |
+| **Ability: Stride** | For 7 s he takes giant steps at speed 23. He can't attack during it, or for 1 s after. 18 s wait. **Gone since 25 Dec, 19:55 ET,** the counting took its place |  |  |
 | **Speed** | 16.5 | Nothing but the whistle | The dog |
 
 **Decided by Brady, 24 Dec 2026, 18:07 ET: Count the bones, but he keeps walking.** *"el silbon should be able to walk albeit slower than normal, during the counting so tnat he has an advantage over the players while they have to stand still. And if players move they should get a highlight thru walls for a little bit so he can track them."* This changes the kneeling below.
+
+**Built, 25 Dec, 19:55 ET** (`Combat.Abilities.ElSilbon`): he counts for 6 s at 0.7 of his speed (11.6) and can't grab. From 0.8 s on, whoever moves faster than 2 studs a second is seen through walls until 6 s after their last step. He waits 25 s. Survivors read "He is counting. Don't move", and "He heard you move" when it got them. **Tested** as him: four walking bots were marked, and the marks ran out in time. Against him: he counted four times and somebody who stood still was never marked.
 
 **The look and the sound of it are in the place (24 Dec, evening).** To switch it on, the server sets `body:SetAttribute("Counting", true)` on his character, and `nil` to end it. That starts his arms and the sack, his own first-person view, the bone clicks everybody hears (one every 0.9 s, the same for all) and a quieter night. The sack comes round in the first 0.8 s, so the rule should start after about 1 s. At a walk of about 9 studs a second his steps look right. **Not in it:** the rule itself, his slower speed and the highlight.
 

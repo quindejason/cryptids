@@ -10,6 +10,7 @@ local GUARD_RANGE, GUARD_SECONDS = 30, 12 -- this close to a bone, this long, wi
 local CHASE_RANGE = 45
 local DROPPED_SECONDS = 20 -- then a dropped bone goes back to a doorstep
 local GRAVE_RANGE = 25 -- he can't come closer than this
+local LYING, AGAIN, ALONE = 5, 6, 40 -- fewer bones than this on the doorsteps: he leaves another, not sooner than this, where nobody is this near
 local STAY_SECONDS, WARN_SECONDS = 10, 5 -- how long somebody without a bone can hide there
 local Notes = { 1, 1.122, 1.26, 1.335, 1.498, 1.682, 1.888 } -- do re mi
 
@@ -49,7 +50,8 @@ return function(kit)
 	for i = 1, DOORS do
 		doors[i] = kit.props["Doorstep" .. i]
 	end
-	local need = kit.n <= 3 and 3 or kit.n <= 7 and 4 or 5
+	local need = math.round(1.5 * (kit.n + 1)) -- one and a half times everybody in the round (Brady)
+	local more, nextAt = math.max(0, need + 2 - DOORS), 0 -- so many come later: there are seven doorsteps
 
 	local bones = {} -- the ones lying about: { t = its task, door = where, backAt = when a dropped one goes home }
 	local function lay(door)
@@ -108,6 +110,29 @@ return function(kit)
 		for i = #bones, 1, -1 do -- somebody picked it up
 			if not bones[i].t.active then
 				table.remove(bones, i)
+			end
+		end
+
+		if more > 0 and #bones < LYING and now > nextAt then
+			local free = {}
+			for _, door in doors do
+				local alone = true
+				for _, b in bones do
+					alone = alone and b.door ~= door
+				end
+				for _, s in Actors.survivors() do
+					alone = alone and flat(s.root.Position, door.Position) > ALONE
+				end
+				if alone then
+					table.insert(free, door)
+				end
+			end
+			if #free > 0 then
+				more -= 1
+				nextAt = now + AGAIN
+				local door = free[kit.rng:NextInteger(1, #free)]
+				lay(door)
+				kit:sound("Bones", door, 0.5, 60)
 			end
 		end
 

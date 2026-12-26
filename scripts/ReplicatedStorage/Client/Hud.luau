@@ -424,8 +424,10 @@ function Hud.step(dt)
 	end
 
 	local pulse = 13 + 3 * math.sin(os.clock() * 3)
+	local hands = char and char:GetAttribute("Carrying") or ""
 	for at, m in markers do
-		m.gui.Enabled = survivor or (watching and role ~= "Cryptid")
+		local whose = at:GetAttribute("MarkerFor") -- see Kit:marker
+		m.gui.Enabled = survivor and (whose == nil or whose == hands) or (watching and role ~= "Cryptid")
 		if m.gui.Enabled then
 			local d = (workspace.CurrentCamera.CFrame.Position - at.Position).Magnitude
 			m.label.Text = at:GetAttribute("Label") or ""

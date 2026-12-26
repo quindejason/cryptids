@@ -49,7 +49,8 @@ Every player picks how naughty to be. Kicking a door open saves you two seconds 
 ## Abilities
 | | What it does | How you know | What you do |
 |---|---|---|---|
-| **Sense: The List** | Three marks and your name is read out. He sees you through walls for 6 s, then your marks are wiped. | Your marks show on screen, and a bell rings for each | **A mark for:** kicking a door in, taking sweets for a burst of speed, throwing a snowball to distract him. **Lose one by:** delivering a parcel or bandaging a friend. |
+| **Sense** | He sees whoever ate sweets, through walls, for 5 s | It says so on the sweets | Eat them only when you need them |
+| **Winded** | After 9 s of chasing he slows down to 12 for 4 s | He pants | Hold out, then get out of sight |
 | **Ability: Chain** | Reaches 22 studs and drags you 12 studs towards him. It doesn't hurt you. 15 s wait. A miss costs him 1.5 s. | **All the bells stop,** then the chain whirls | Get a corner, a door or a sledge between you |
 | **Speed** | 17 | Bells from 60 studs | Take the sledge run |
 
@@ -106,12 +107,16 @@ Steep lanes between timber houses, from the church at the top to the square at t
 - **Straw figures:** a [Heumandl](https://www.komoot.com/highlight/6362051) is a post with crossbars, hung with cut grass to dry, about as tall as a small person. **Our invention:** that some are still out in December, and that they are hollow.
 - **The bee house:** painted boards on beehives are known [from Carinthia and Carniola, 1758 to about 1900](https://sammlung.volkskundemuseum.at/topic/view/303190). We found no source for Tyrol. Ours carry the pictures of the houses' shutters. Ask the reader from Tyrol or Salzburg about it.
 
-## Objectives: make it to midnight
-1. **Find.** St Nicholas's sledge has tipped over. Gather the parcels from the lanes, 2 to 6 depending on the size of the crew.
-2. **Fix.** Each parcel has a picture that matches a sign over a door. Deliver it, a hand takes it, and **a lamp goes on over that door for the rest of the round.** You light the village up as you go.
-3. **Finish.** Ring the church bell three times. Each pull is loud. On the third it is midnight, St Nicholas Day, and **every door in the village swings open.** Get inside any of them within 30 seconds.
+## Objective: fill the boots (approved by Brady, 25 Dec 2026)
+*"I like it, as long as the map is big enough that ppl can actually do this without getting all killed."*
+1. **Take a present.** They lie at the tipped sleigh, the inn, the mill and the hut on the high pasture, most of them at the sleigh. One each.
+2. **Put it into any empty pair of boots** at a door. The lantern beside them goes from a glimmer to a bright light. When both pairs of a house are full, the lamp over its door goes on for the rest of the round.
+3. **The last pair rings the church bell** by itself. Krampus has to go, everybody alive has won. There is no last place he could guard.
+- **How many:** one and a half times everybody in the round, up to 15 of the 18 pairs.
+- **Sweets** on four stalls: 5 seconds a lot faster, and he sees you through walls for the same 5 seconds.
+- **The tower clock** shows the time that is left, from eleven to midnight.
 
-**It exploits:** impatience. **Choice under pressure:** he is close and the door is shut. Two quiet seconds, or kick it? **Alone:** two parcels, and one bell pull is enough.
+**It replaced** the parcels with pictures for certain doors, the three pulls on the bell and the list with three marks. Those ideas are in the history of this file.
 
 ## Opening, about 18 seconds
 Snow falls past gold windows. Boots line a doorstep, waiting for sweets. Costumes hang in a row in a workshop: seven stands, seven masks. Bells outside. The shot returns to the workshop, and there are eight.

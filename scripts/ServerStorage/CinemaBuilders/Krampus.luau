@@ -2,15 +2,18 @@
      require(this)(centre) rebuilds Workspace.Maps.Krampus. The plan is in plan/our-four/3-krampus.md. The village is made up.
      Its rule: a Christmas card with something wrong in it. Every costume stands on a post. One of them has feet.
 
-     For the objectives, in Props (nothing here does anything yet):
-       Sleigh           St Nicholas's sleigh, tipped over.  Parcel1..6  what fell out of it, in the lanes
-       Door1..7         the houses that wait for a parcel. Attribute Sign = the picture over the door. They open round their pivot
-       Door8, Lamp8, Home8   the same for the forester's house in the wood, sign Tree: nothing needs it yet
+     For the objective ("Fill the boots", Scenarios/Krampus), in Props:
+       Boots1..18       the boots that wait for a present: two sets at the houses with a sign, one at the workshop and the bakery. House = the number
+                        of its door, or nil. The present that ends up in them is inside, unseen (Transparency = 1)
+       BootLight1..18   the lantern beside them, dark
+       Spilled          what lies round the sleigh in the film. The scenario takes it away and lays real presents there
+       Door1..8         the houses with a picture over the door (attribute Sign). They open round their pivot
+     and in Points: Gifts1 (sleigh), Gifts2 (inn), Gifts3 (mill), Gifts4 (hut on the pasture): six places each for a present
        Hide1..n         where a survivor can hide. Kind = Wardrobe, Chest, Bed, Costume, Barrel, Confessional, Altar, Stall, Sleigh, Hay,
                         HayMan, OreCart, Hut, BeeHouse, Bus, Luggage, HuntStand, Log, Roots, Snow, Bridge. Out = the CFrame to step out to.
                         Doors and lids are inside, with the CFrames Shut and Open
-       Lamp1..7         the lamp over each of those doors, dark. Light it: Transparency = 0, and its PointLight on
-       Home1..7         the lamp in the room behind it, dark in the same way
+       Lamp1..8         the lamp over each of those doors, dark. Light it: Transparency = 0, and its PointLight on
+       Home1..8         the lamp in the room behind it, dark in the same way
        BellRope, Bell   in the church tower.  ClockHour1..4, ClockMinute1..4  the hands, they turn round their pivot
        SledgeStart, SledgeEnd, SledgeRun1..9   the run, from the top to the square.  Sledge1..3 stand at its top
        Sweets1..4       the stalls and shelves with something to take
@@ -343,7 +346,27 @@ return function(centre)
 	end
 
 	---------------------------------------------------------------- the houses
-	local waiting = 0
+	local waiting, boots = 0, 0
+	-- boots at a door: side = how far along the wall, seen from inside
+	local function bootsAt(door, side, turn, number)
+		boots += 1
+		local cf = door * CF(side, 0.05, -1.7) * deg(0, turn)
+		has("Boots", cf)
+		local p = b:prop("Boots" .. boots, V3(4.4, 2.2, 1.6), cf * CF(0, 1.1, 0), WOOD, M.Wood, { Transparency = 1, CanCollide = false, CanQuery = false })
+		p:SetAttribute("House", number)
+		local before = b.into
+		b.into = p
+		has("Parcel" .. boots % 3 + 1, cf * CF(-0.7, 1.25, 0) * deg(0, 24, 13), 0.55)
+		b.into = before
+		for _, d in p:GetDescendants() do
+			if d:IsA("BasePart") then
+				d.Transparency = 1
+			end
+		end
+		local light = door * CF(side + math.sign(side) * 2.9, 0.05, -2)
+		has("Lantern", light)
+		sleeper("BootLight" .. boots, light * CF(0, 0.3, 0), 18, 1.3)
+	end
 	local home = {}
 	local function house(i, h)
 		local name, sign = h[1], h[8]
@@ -365,10 +388,15 @@ return function(centre)
 				b:part(V3(w * 2 - 2, 12.2, 0.6), cf * CF(0, 6.1, 2.5), rgb(120, 92, 66), M.WoodPlanks)
 				set("TileStove", cf * CF(m.door[1].Position.X ~= 0 and (cf:PointToObjectSpace(m.door[1].Position).X > 0 and -w + 5 or w - 5) or 0, 0.1, -1.6) * deg(0, 0), { loose = false })
 				sleeper("Home" .. waiting, cf * CF(cf:PointToObjectSpace(m.door[1].Position).X, 9, -2), 24, 1.4)
-				has("Boots", m.door[1] * CF(b:pick({ -4.6, 4.6 }), 0.05, -1.7) * deg(0, b:r(-14, 14)))
+				local side = b:pick({ -4.6, 4.6 })
+				bootsAt(m.door[1], side, b:r(-14, 14), waiting)
+				bootsAt(m.door[1], -side, side * 2, waiting)
 			else
 				for k, at in m.door do
 					doorLeaf(at, k == 1 and -108 or -96)
+				end
+				if name == "Workshop" or name == "Bakery" then -- not where presents lie: that would be no way at all
+					bootsAt(m.door[1], -4.6, 7)
 				end
 			end
 		end)
@@ -731,9 +759,12 @@ return function(centre)
 		b:block(V3(5, 4.4, 9), b:at(-46, 146, 118) * CF(1.5, 2, 0))
 		b:hide("Sleigh", b:at(-46, 146, 118) * CF(1.5, 0.1, 0) * deg(0, 90), V3(8, 3.4, 4), 6)
 		b:prop("Sleigh", V3(5, 4, 9), b:at(-46, 146, 118) * CF(1.5, 2, 0), WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false })
+		local before = b.into
+		b.into = b:prop("Spilled", ONE, b:at(-38, 142), WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false })
 		for i = 0, 6 do
 			has("Parcel" .. (i % 3 + 1), b:at(-38 + b:r(-6, 7), 142 + b:r(-6, 5), b:r(0, 360), -0.1) * deg(b:r(-20, 20), 0, b:r(-20, 20)), b:r(0.7, 1))
 		end
+		b.into = before
 		drift(-52, 150, 1.3, 1)
 	end)
 
@@ -1144,18 +1175,25 @@ return function(centre)
 	end)
 
 	---------------------------------------------------------------- what the objectives hook onto
-	for i, p in { { -20, 62, 20 }, { 70, 50, 60 }, { -40, 20, 100 }, { 118, -8, 30 }, { 16, -50, 140 }, { 100, -100, 10 } } do
-		local cf = b:at(p[1], p[2], p[3], -0.05)
+	for i = 5, 6 do -- the film carries these two about
+		local cf = b:at(i == 5 and -33 or -36, 146, i * 40, -0.05)
 		local prop = b:prop("Parcel" .. i, V3(2.2, 1.7, 1.7), cf * CF(0, 0.85, 0), WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false })
-		prop:SetAttribute("Sign", HOUSES[({ 2, 3, 5, 6, 7, 9 })[i]][8])
 		local before = b.into
 		b.into = prop
 		has("Parcel" .. (i % 3 + 1), cf)
-		local tag = require(game:GetService("ReplicatedStorage").Cinema.Tag)(prop:GetAttribute("Sign"))
-		tag.CFrame = cf * CF(0.35, 2.15, -0.3) * deg(-8, 38, 6)
-		tag.Parent = prop
 		b.into = before
 	end
+	local function gifts(n, cf, list) -- cf = the floor of a room, or nil for places on the ground
+		local folder = K.put("Folder", { Name = "Gifts" .. n }, b.points)
+		for i, p in list do
+			local at = cf and (cf * CF(p[1], 0, p[2])).Position - b.centre or V3(p[1], 0, p[2])
+			b:point(folder, tostring(i), at.X, at.Z)
+		end
+	end
+	gifts(1, nil, { { -38, 140 }, { -34, 144 }, { -41, 148 }, { -36, 150 }, { -31, 139 }, { -43, 136 } })
+	gifts(2, inn, { { -5, -7 }, { 5, -7 }, { -6, -1 }, { 0, -1 }, { 7, -2 }, { 0, -8 } })
+	gifts(3, b:cf(OUTER[2][2], OUTER[2][5], OUTER[2][3], OUTER[2][4]), { { -7, -6 }, { -3, -7 }, { 3, -6 }, { -3, -2 }, { 2, -1 }, { 4, 2 } })
+	gifts(4, b:cf(OUTER[1][2], OUTER[1][5], OUTER[1][3], OUTER[1][4]), { { -7, -6 }, { -3, -7 }, { -4, -2 }, { 1, -1 }, { 3, 2 }, { -2, 4 } })
 	local function mark(name, size, cf)
 		return b:prop(name, size, cf, WARM, M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false })
 	end

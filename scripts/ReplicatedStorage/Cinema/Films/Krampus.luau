@@ -3,7 +3,7 @@
        1. boots on a doorstep, waiting for sweets, and a village that dresses up as its monster
        2. the mask carver counts: seven costumes. Bells come closer outside, and stop. He looks round, and we see it at the
           floor: a post, a post, a post, and two feet. The only time Krampus is seen, and only as an outline
-       3. Saint Nicholas's sleigh lies on its side. You bring a gift to the door with the same sign, and a lamp goes on
+       3. Saint Nicholas's sleigh lies on its side. You put one gift into the boots at a door, and the lantern beside them goes on
        4. more gifts, and we look out of the basket they are in. It is his basket, and the lid comes down: what his kill looks like
      Config.Cryptids.Krampus.Film = the four "long" together.
      Sounds: MusicBox, BellsStop, BellsWalk, NaughtyList, ChainHit (ours, art/source/krampus/sounds.py), and from the library
@@ -32,20 +32,9 @@ return function(f, Film)
 		People.prop(f, id)
 	end
 	People.prop(f, "Lantern2", "Lantern")
-	People.copy(f, "Gift1", props.Parcel6)
+	People.copy(f, "Gift1", props.Parcel6):ScaleTo(0.6)
 	People.copy(f, "Gift2", props.Parcel5):ScaleTo(0.62)
 	People.copy(f, "Gift3", props.Parcel6):ScaleTo(0.5)
-	for _, id in { "Gift1", "Gift2", "Gift3" } do -- the map ties a card to every gift. Here they have to say something else
-		for _, d in f.cast[id].model:GetDescendants() do
-			if d.Name == "Tag" then
-				d:Destroy()
-			end
-		end
-	end
-	for id, sign in { Tag1 = "Bell", Tag3 = "Boot" } do
-		People.copy(f, id, require(Cinema.Tag)(sign))
-	end
-	f.cast.Tag3.model:ScaleTo(0.7)
 	-- one more costume, in front of the first door: its pieces lie loose on the map
 	do
 		local m, foot = Instance.new("Model"), V3(24, 0, -62)
@@ -188,12 +177,36 @@ return function(f, Film)
 		end
 	end
 
-	------------------------------------------------ 3. the door with the same sign
+	-- where a gift ends up in a pair of boots (the map has one in them that nobody sees yet)
+	local function inBoots(boots)
+		for _, d in boots:GetDescendants() do
+			if d:IsA("BasePart") then
+				return d.CFrame
+			end
+		end
+		return boots.CFrame
+	end
+	local function bootsAt(x, z) -- the pair nearest to this place, and the lantern beside it. Their numbers change with the map
+		local best, far
+		for _, p in props:GetChildren() do
+			local d = p.Name:match("^Boots%d+$") and ((p.Position - f.c - V3(x, 0, z)) * FLAT).Magnitude
+			if d and (not far or d < far) then
+				best, far = p, d
+			end
+		end
+		return best, props["BootLight" .. best.Name:match("%d+")]
+	end
+
+	------------------------------------------------ 3. a gift for a pair of boots
 	local LONG3 = 13.2
-	local LIT = 9 -- the lamp over the door goes on
+	local LIT = 8.7 -- the lantern beside the boots goes on, and a moment later the lamp over the door
+	local DOOR = 10.5
 	local GIFT = V3(-43.6, 0, 138.7)
-	local STEP = V3(-49.4, 0, 129.6)
-	local flame6, flame7 = props.Lamp6, props.Lamp7
+	local Pair6, Light6 = bootsAt(-50, 134) -- to the right of that door
+	local Pair7, Light7 = bootsAt(9, 137)
+	local NEST = inBoots(Pair6)
+	local STEP = NEST.Position - f.c
+	local flame6, flame7 = props.Lamp6, Light7
 	local function lit(flame, k)
 		f:borrow(flame, "Transparency", 1 - k)
 		local l = flame:FindFirstChildWhichIsA("Light")
@@ -202,8 +215,9 @@ return function(f, Film)
 		end
 	end
 	local function deliver(t)
-		lit(flame6, t > LIT and 1 or 0)
-		local from, to = on(GIFT.X - 1.5, GIFT.Z + 2, -6), on(STEP.X + 2.2, STEP.Z - 0.2, -6)
+		lit(Light6, t > LIT and 1 or 0)
+		lit(flame6, t > DOOR and 1 or 0)
+		local from, to = on(GIFT.X - 1.5, GIFT.Z + 2, -6), on(STEP.X + 2.5, STEP.Z + 0.1, -6)
 		local ground = on(GIFT.X, GIFT.Z, -6)
 		local lift, down = ramp(t, 1.9, 3.2), ramp(t, 6.8, 7.8)
 		local p, n, go = stroll(from, to, 3.3, 6.6, t)
@@ -214,21 +228,18 @@ return function(f, Film)
 		if f.cast[you] then
 			local bend = max(1 - lift, down * (1 - ramp(t, 7.8, 8.6)))
 			local pose = mix(add(Stand, breath(t, 1)), People.step(n, 0.7), go)
-			pose = mix(pose, Kneel, bend)
-			pose = add(pose, { Waist = { -12 * bend }, Neck = { -6 * bend + 30 * ramp(t, LIT, LIT + 0.8), 14 * ramp(t, LIT, LIT + 0.8) } })
+			pose = mix(pose, Kneel, bend * (t < 5 and 1 or 0.72)) -- the boots are higher than the snow
+			pose = add(pose, { Waist = { -12 * bend - 40 * (1 - lift) }, Neck = { -6 * bend + 14 * (1 - lift) + 30 * ramp(t, LIT, LIT + 0.8), 14 * ramp(t, LIT, LIT + 0.8) } })
 			local free = ramp(t, 7.75, 8.3)
 			pose = add(pose, mix(HUG, {}, free))
 			People.stand(f, you, p, p + dir * 20, pose, { face = { LeftLipCornerPuller = 0.7 * ramp(t, LIT, LIT + 0.6), RightLipCornerPuller = 0.7 * ramp(t, LIT, LIT + 0.6) } })
 			local body = f.cast[you].model.UpperTorso.CFrame
-			local held = CFrame.lookAlong(body.Position, dir) * CF(0, -0.75, -1.45) * deg(0, 0, 2 * sin(n * math.pi) * go)
-			local a = CF(f.c + ground + V3(0, 0.85, 0)) * CFrame.lookAlong(V3(), dir)
-			local b = CF(f.c + on(STEP.X, STEP.Z, -6) + V3(0, 0.85, 0)) * CFrame.lookAlong(V3(), V3(-1, 0, 0))
-			local box = a:Lerp(held, lift):Lerp(b, down)
+			local held = CFrame.lookAlong(body.Position, dir) * CF(0, -0.62, -1.15) * deg(0, 0, 2 * sin(n * math.pi) * go)
+			local a = CF(f.c + ground + V3(0, 0.52, 0)) * CFrame.lookAlong(V3(), dir)
+			local box = a:Lerp(held, lift):Lerp(NEST, down)
 			f:place("Gift1", box.Position - f.c, box.Rotation)
-			local card = box * CF(0.35, 1.3, -0.3) * deg(-8, -38, 6)
-			f:place("Tag1", card.Position - f.c, card.Rotation)
 			for e, side in { "Left", "Right" } do
-				People.reach(f, you, side, (box * CF(e == 1 and -1.05 or 1.05, -0.1, 0.1)).Position - f.c, ramp(t, 0.8, 1.8) * (1 - free))
+				People.reach(f, you, side, (box * CF(e == 1 and -0.62 or 0.62, -0.05, 0.1)).Position - f.c, ramp(t, 0.8, 1.8) * (1 - free))
 			end
 		end
 		if f.cast[friend] then -- somebody holds the light
@@ -242,7 +253,7 @@ return function(f, Film)
 	local LONG4 = 10.4
 	local LAMP7, QUIET, SHUT = 6.2, 7.7, 8.25
 	local EYE = V3(5.4, -6.9, 121)
-	local IN = CFrame.lookAlong(EYE, V3(-0.05, 0.34, 1)) -- the basket lies with its mouth towards the door
+	local IN = CFrame.lookAlong(EYE, V3(-0.05, 0.28, 1)) -- the basket lies with its mouth towards the door
 	local other = players[3] or "Neighbour"
 	local function basket(t)
 		lit(flame7, t > LAMP7 and 1 or 0)
@@ -253,7 +264,8 @@ return function(f, Film)
 		f:place("Lid", lid.Position, lid.Rotation)
 		f:place("Gift2", (IN * CF(-0.95, -1.05, -1.7)).Position, IN.Rotation * deg(8, 24, 12))
 		local who = f.cast[friend] and friend or "Neighbour"
-		local from, to = on(5, 125.3, -6), on(4.4, 135.6, -5)
+		local nest = inBoots(Pair7)
+		local from, to = on(5, 125.3, -6), on(nest.X - f.c.X - 0.4, nest.Z - f.c.Z - 2, -5)
 		local p, n, go = stroll(from, to, 3, 5.2, t)
 		p = on(p.X, p.Z, -5)
 		local take, away = ramp(t, 0.7, 1.7), ramp(t, 1.7, 2.7)
@@ -271,12 +283,10 @@ return function(f, Film)
 			local box = CF(f.c) * inside
 			box = box:Lerp(held, away)
 			f:place("Gift3", box.Position - f.c, box.Rotation)
-			local card = box * CF(0.15, 0.72, 0) * deg(-6, 20, 5)
-			f:place("Tag3", card.Position - f.c, card.Rotation)
 			People.reach(f, who, "Right", (box * CF(0.5, 0.05, 0)).Position - f.c, take)
 			People.reach(f, who, "Left", (box * CF(-0.5, 0.05, 0)).Position - f.c, min(take, away))
 		else
-			f:place("Gift3", on(4.2, 137.2, -5) + V3(0, 0.43, 0), deg(0, 14))
+			f:place("Gift3", nest.Position - f.c, nest.Rotation)
 		end
 		if f.cast[other] and other ~= who then
 			local q, m, step = stroll(V3(17, 0, 128), V3(-6, 0, 130.5), 0, 7.4, t)
@@ -307,12 +317,12 @@ return function(f, Film)
 			{ LONG2, V3(75.6, 29.2, -116), V3(78.3, 34.2, -127.2), 47, rest = true },
 		}),
 		rail({
-			{ 0, V3(-40.4, -7, 135.4), V3(-43.8, -7.5, 139), 42 },
-			{ 1.8, V3(-40.1, -6.8, 135.2), V3(-43.9, -7.1, 139), 44 },
+			{ 0, V3(-39.6, -6.6, 135), V3(-43.9, -8.2, 139), 44 },
+			{ 1.8, V3(-39.5, -6.4, 135), V3(-44, -7.7, 139), 45 },
 			{ 3.2, V3(-39.4, -6, 136), V3(-44.8, -5.8, 139), 47 },
 			{ 5.2, V3(-39.6, -5, 138.4), V3(-47.2, -4.4, 133.4), 48 },
-			{ 7.6, V3(-41.6, -4, 140.4), V3(-49.6, -2, 130), 49 },
-			{ 11.8, V3(-44, -0.6, 141.6), V3(-49.4, 3.5, 131.2), 56, rest = true },
+			{ 9.3, V3(-42.6, -4.6, 139.6), V3(-49.8, -5.6, 134.2), 47 },
+			{ 12.1, V3(-44, -0.6, 141.6), V3(-49.4, 3.5, 131.2), 56, rest = true },
 			{ LONG3, V3(-44, -0.6, 141.6), V3(-49.4, 3.5, 131.2), 56, rest = true },
 		}),
 		function(t)
@@ -380,14 +390,14 @@ return function(f, Film)
 				{ 18.6, "NaughtyList", 0.5, { at = "He", range = 60 } },
 			},
 		},
-		{ -- 3. the door with the same sign
+		{ -- 3. a gift for a pair of boots
 			long = LONG3, hand = 0.15, cam = fly[3],
 			dark = function(t)
 				return max(1 - ramp(t, 0.1, 0.9), ramp(t, LONG3 - 0.7, LONG3 - 0.1))
 			end,
 			says = {
 				{ 0.9, 3.9, "The gifts never <red>arrived</red>" },
-				{ 6.4, 10.8, "Each one belongs to a door with its <red>sign</red>" },
+				{ 6.4, 10.8, "One gift for every pair of <red>boots</red>" },
 			},
 			focus = { function(t)
 				return 5.6 + 6.4 * ramp(t, 3.2, 6)
@@ -396,13 +406,13 @@ return function(f, Film)
 				{ at = "Lantern", color = "flame", glass = glow, full = 0.5, power = 0.9, range = 15, flicker = "flame", shadow = false },
 				{ at = V3(-37, -1, 131), look = V3(-44, -8, 139), angle = 80, color = "lamp", power = 0.6, range = 24, shadow = false },
 				{ at = V3(-46.4, 3.4, 127), look = V3(-50, -6, 130), angle = 110, color = "lamp", power = function(t)
-					return 1.1 * ramp(t, LIT, LIT + 0.12)
+					return 1.1 * ramp(t, DOOR, DOOR + 0.12)
 				end, range = 22, shadow = false },
 			},
 			mist = { V3(-48, -5, 134), V3(26, 6, 30), 16 },
 			act = deliver,
 			bed = 0.4,
-			cues = { { 1, "ToldKrampusGifts", 1 }, { 6.5, "ToldKrampusBoots", 1 }, { 3.6, "StepSnow", 0.45 }, { 4.3, "StepSnow", 0.5 }, { 5, "StepSnow", 0.5 }, { 5.7, "StepSnow", 0.5 }, { 7.75, "LogDrop", 0.18 }, { LIT, "Bell", 0.3, { at = V3(-50, 1, 129), range = 90, speed = 1.7 } } },
+			cues = { { 1, "ToldKrampusGifts", 1 }, { 6.5, "ToldKrampusBoots", 1 }, { 3.6, "StepSnow", 0.45 }, { 4.3, "StepSnow", 0.5 }, { 5, "StepSnow", 0.5 }, { 5.7, "StepSnow", 0.5 }, { 7.75, "LogDrop", 0.18 }, { LIT, "Bell", 0.3, { at = V3(-50, -6, 134), range = 90, speed = 1.7 } } },
 		},
 		{ -- 4. what the basket sees
 			long = LONG4, hand = 0.1, cam = fly[4],
@@ -410,7 +420,7 @@ return function(f, Film)
 				return max(1 - ramp(t, 0.1, 0.9), ramp(t, SHUT + 0.9, SHUT + 1.5))
 			end,
 			says = {
-				{ 0.9, 3.9, "Light them all before <red>midnight</red>" },
+				{ 0.9, 3.9, "Fill them all before <red>midnight</red>" },
 				{ 5, 7.9, "His basket still has <red>room</red>" },
 			},
 			focus = { function(t)
@@ -421,7 +431,7 @@ return function(f, Film)
 				{ at = V3(8, -4.4, 123), look = V3(5, -4.6, 126), angle = 90, color = "lamp", power = function(t)
 					return 0.7 * (1 - ramp(t, 2.6, 4))
 				end, range = 10, shadow = false },
-				{ at = V3(-1, 3.4, 134.6), look = V3(4, -6, 137), angle = 110, color = "lamp", power = function(t)
+				{ at = V3(12, 1, 132.6), look = V3(8, -7, 137), angle = 110, color = "lamp", power = function(t)
 					return 1.2 * ramp(t, LAMP7, LAMP7 + 0.12)
 				end, range = 24, shadow = false },
 			},
@@ -432,7 +442,7 @@ return function(f, Film)
 			end,
 			cues = {
 				{ 1, "ToldKrampusMidnight", 1 }, { 5.1, "ToldKrampusRoom", 1 },
-				{ LAMP7, "Bell", 0.25, { at = V3(0, 1, 137), range = 90, speed = 1.7 } },
+				{ LAMP7, "Bell", 0.25, { at = V3(9, -6, 137), range = 90, speed = 1.7 } },
 				{ QUIET - 4.4, "BellsStop", 0.8 },
 				{ SHUT - 0.1, "ChainHit", 0.5 }, { SHUT + 0.32, "LogDrop", 0.9 }, { SHUT + 1.4, "Bell", 0.8 },
 			},

@@ -21,10 +21,10 @@ Brady speaks for both owners. **Never publish.** Brady's words are quoted, every
 | 6 | Bigfoot: fix the truck | **Done, 25 Dec, 17:50 ET,** in the place and pushed. Played from the first part to the drive out. No verdict from Brady yet |
 | 7 | Bigfoot: bigger map, nerfs | **Done, 25 Dec, 17:50 ET,** 690 x 690 studs, eight new places. No verdict from Brady yet |
 | 8 | Bigfoot: film to match the truck | **Done, 25 Dec, 18:35 ET.** Takes 3 and 4 are at the truck, with new narrator lines. Watched in recordings. No verdict from Brady yet |
-| 9 | Krampus: fill the boots | **Objective approved, code not started.** A stand-in (survive until midnight) is in the game |
-| 10 | Krampus: is the map big enough, film to match | **Not started** |
-| 11 | One and a half times the lobby, for every monster | **Not started** |
-| 12 | El Silbón: counting his bones as his ability | **Half done.** Moves and sounds are in, the rule is not |
+| 9 | Krampus: fill the boots | **Done, 25 Dec, 19:55 ET.** Presents, 18 pairs of boots, the church bell, sweets, the tower clock. No verdict from Brady yet |
+| 10 | Krampus: is the map big enough, film to match | **Done, 25 Dec, 19:55 ET.** The size stayed, he got slower after a chase. With 5 survivors 3 lived, with 9 survivors 5 (bots). Film takes 3 and 4 are about the boots |
+| 11 | One and a half times the lobby, for every monster | **Bigfoot, Loch Ness, Krampus and El Silbón have it.** The other four get it when their missions are built |
+| 12 | El Silbón: counting his bones as his ability | **Done, 25 Dec, 19:55 ET.** Tested as him and against him |
 | 13 | Wendigo: the rescue | **Half done.** Film, voices and map are in, the rescue is not. The game says "stay alive until the train leaves" |
 | 14 | All sounds, once more, with ElevenLabs | **Not started** as a round of its own |
 | 15 | Yeti, Mothman, Chupacabra from the ground up | **Not started** |
@@ -69,7 +69,9 @@ Brady: *"its cooler if you have to find parts to repair the truck or something t
 ## 8. Bigfoot's film: `Cinema/Films/Bigfoot`, 67.6 s
 Takes 1 and 2 (the print by the bulldozer, the rocks and the barrel) stay. **Take 3 changes:** the truck with its hood open, one person puts the battery in, one pours gas. One idea: this truck is your way out. **Take 4** can stay as it is: the engine coughs and dies, the crickets stop, he leans out from behind a tree once. New narrator lines for `Road`, `Fuel` and `Dig` in the voice "Monster Narrator", for example: "One truck still stands in the yard. Find its parts. Fill the tank. Then drive, and do not look back."
 
-## 9. Krampus: "Fill the boots"
+## 9. Krampus: "Fill the boots": done
+**How it is built: `../method/builds/krampus.md`, "Fill the boots".** What follows is the plan.
+
 Brady said *"I like it, as long as the map is big enough that ppl can actually do this without getting all killed."* This is what he read:
 > On December 5th the kids of the village leave their boots at the door for Saint Nicholas. You grab a present, run it to any house with boots outside, and drop it in. Fill enough houses before midnight, the church bell rings, Krampus has to leave, and you win.
 1. **Presents** lie in three or four places at once (the tipped sleigh, the inn, the mill, the hut on the pasture), never all in one, and there are always more than needed. One per person at a time.
@@ -79,22 +81,20 @@ Brady said *"I like it, as long as the map is big enough that ppl can actually d
 5. **Sweets,** as the one risk to choose: a burst of speed, but he sees you for 5 seconds. This replaces the naughty list with its three marks.
 6. **His ability stays:** the chain, 22 studs, pulls you 12, 15 seconds, all bells stop before it.
 
-## 10. Krampus: map and film
+## 10. Krampus: map and film: done
 - The village is about 500 x 500 studs to walk on. Play a round against him as soon as row 9 works. If people die before half of the boots are full, make it bigger the way row 7 describes, and slow him down.
 - **Film (`Cinema/Films/Krampus`, 59.2 s):** the third take is about parcels and doors with signs (`Gifts`, `Door`), the last about midnight (`Midnight`). Show one person dropping a present into boots, and the lantern going on. New lines only where the old ones speak of signs or ringing the bell.
 
 ## 11. The size of the job for the others
 | Scenario | Now | With the rule |
 |---|---|---|
-| `ElSilbon` | 3, 4 or 5 bones | 6 to 15 bones. Check how many doorsteps with bones the map has |
-| `LochNess` | 3, 4 or 5 lamps out of 6 | See row 5 |
 | `Wendigo` | nothing to do yet | 6 to 15 people. 12 have a voice |
 | `Chupacabra`, `Mothman`, `Yeti` | half of the survivors plus one, 2 to 6 | quindejason's scenarios. Tell him, or change them when they are rebuilt |
 
 If the rounds get too long (a hunt lasts 720 seconds), shorten the time per thing, not the number: Brady chose the number.
 
-## 12. El Silbón counts his bones
-Brady, 24 Dec: he can *"still move while counting his bones, just a bit slower than he normally moves, and if anyone moves during the counting they get highlighted through walls and el silbon can see them thru walls for like 6 seconds"*. In the game he still has the stand-in, `Stride`. The look and the sound are ready: set `Counting` to `true` on his character, `nil` to stop. Details in `our-four/2-el-silbon.md` under "Abilities". What is missing is in `Combat.Abilities.ElSilbon`: 6 seconds, his speed times 0.7, he can't hit during it, whoever moves after the first 0.8 seconds is marked for him for 6 seconds. 25 seconds wait.
+## 12. El Silbón counts his bones: done
+What it is: `our-four/2-el-silbon.md`, "Abilities". Numbers at the top of `Combat.Abilities.ElSilbon`.
 
 ## 14. Sounds
 Go through every monster, map and film with your ears or with the loudness tools, and replace what is weak with ElevenLabs sound effects (four versions per try, choose one). quindejason said on 24 Dec that the sound effects are "just terrible", and Brady called the breath in the Loch Ness film dumb. **Start with:** breaths of all monsters, footsteps, the library sounds that are still in use (`Pour`, `FireWhoosh`, `StepWood`, `BreathIn`, `BreathOut`), doors, kills. The narrator, the names in the roll and the roll itself are approved: don't touch them.

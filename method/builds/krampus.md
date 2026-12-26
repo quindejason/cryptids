@@ -1,6 +1,6 @@
 # Krampus: body, village, costumes, film and sounds
 - **Made by, and when:** bradyf81's Claude, 24 and 25 Dec 2026
-- **Status:** **in the game and can be rolled.** Brady had his kill changed on 24 Dec ("he picks them up and throws them in his basket"). No verdict yet on the bigger map or on his film with the narrator. His objective, ability and numbers are stand-ins for quindejason's side
+- **Status:** **in the game and can be rolled.** Brady had his kill changed on 24 Dec ("he picks them up and throws them in his basket"). No verdict yet on the bigger map or on his film with the narrator. Since 25 Dec, 19:55 ET with his own mission, "Fill the boots"
 - **Goal and references:** `plan/our-four/3-krampus.md`, `art/our-four/krampus-sheet.png`
 - **Pictures:** `art/our-four/krampus-map.jpg`, `art/ui/photo_Krampus.png` (his case photo: a row of costumes, and the last one has feet)
 - **How things plug in:** `method/builds/our-place.md`. Only what is different here is below
@@ -12,10 +12,17 @@
 | The costumes on their stands | `art/source/krampus/costumes.py`, made from his own body, uploaded as 104203315909003 |
 | The village's houses and props | `art/source/alpine/`, uploaded as 76298265802471 |
 | Mine, mill, bridge, barns, straw figures, bus | `art/source/alm/props.py`, uploaded as 87329246074839 |
-| The map, 4,640 parts, at (14000, 0, 0) | `CinemaBuilders/Krampus`. `require(copy)(Vector3.new(14000, 0, 0))` builds it again in about 2 seconds |
+| The map, 4,751 parts, at (14000, 0, 0) | `CinemaBuilders/Krampus`. `require(copy)(Vector3.new(14000, 0, 0))` builds it again in about 2 seconds |
 | The film, four long takes, 59 s | `Cinema/Films/Krampus`, told by the narrator of the roll |
 | Sounds: bells that ring with his steps and stop, birch, chain, roar | `art/source/krampus/sounds.py`. Ids in `Shared/Audio` |
 | Signs of the doors and on the gifts | `art/ui/signs.png`, `Art.Signs`, `Cinema/Tag` |
+
+## Fill the boots
+`Game/Scenarios/Krampus`. What the players do is in the plan, this is how it is made.
+- **In the map** (`bootsAt` in `CinemaBuilders/Krampus`): `Props.Boots1` to `Boots18` with the attribute `House` and a hidden small parcel inside, `BootLight1` to `18`, `Points.Gifts1` to `4` with six places each. **The numbers move when the map changes,** so the film looks for the pair nearest to a spot.
+- **How many presents:** about half of what is needed plus one at the sleigh, fewer at the other three. So the first trips meet and the last ones spread out.
+- **Balance, bots only:** the first version was won in under 90 seconds. With presents spread out and him slowed down: 5 survivors won in about 2:10 and 3 lived, 9 survivors won in about 3:30 and 5 lived. As him, hunting by script, I caught all four with 4 of 8 pairs full. Real players will be slower and die more, so look at this first in a playtest.
+- **New in `Game/Kit`:** `piece` can be a list (one of them at random), a task can be `extra` (bots leave it alone), `Kit:marker(part, label, carrying)` shows a marker only to whoever carries that thing (`""` = empty hands).
 
 ## What makes him him
 - **The limp:** the hoof comes down like a hammer, the clawed foot is dragged after it. Both make their own sound. Brady: like the closest animal, and subtle. The animal is a goat on its hind legs.
