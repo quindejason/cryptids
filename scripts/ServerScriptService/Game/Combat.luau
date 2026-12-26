@@ -29,15 +29,24 @@ local function mouth(a)
 	local top = a.char:GetAttribute("Swims") and Actors.surface(a)
 	return top and Vector3.new(at.X, math.max(at.Y, top + 4.5), at.Z) or at
 end
+-- The neck rises to look over a railing or a quay, up to twelve studs over the water, if there is nothing above it.
+local function raised(a, y)
+	local at = mouth(a)
+	local up = math.min(y - at.Y, 8)
+	if at ~= a.root.Position and up > 0 and not cast(at, Vector3.new(0, up, 0)) then
+		return at + Vector3.new(0, up, 0)
+	end
+	return at
+end
 local function clearView(a, b)
-	local from = mouth(a)
-	return cast(from, b.root.Position - from) == nil
+	local from, to = raised(a, b.root.Position.Y + 1.5), raised(b, a.root.Position.Y + 1.5)
+	return cast(from, to - from) == nil
 end
 Combat.clearView = clearView
 
 -- How far apart they are on the ground, and whether b is in front of a.
 local function facing(a, b)
-	local offset = b.root.Position - mouth(a)
+	local offset = mouth(b) - mouth(a)
 	local flat = Vector3.new(offset.X, 0, offset.Z)
 	if flat.Magnitude < 0.1 then
 		return offset.Magnitude, 1

@@ -13,7 +13,7 @@
 | Its own view | `Cinema/Views/LochNess` with a `Ride` table: the camera sits on its head. `Cinema/Hands` (`ride`) |
 | The village, 85 pieces | `art/source/lochside/`, uploaded as 129192357121179 and 119780462654815 |
 | The steamer, six lamps, oil tin, suitcases | `art/source/lochside/steamer.py`, `hand.py`, `halo.py` (the glow round a light), uploaded as 104939044111518 and 134661612216455. `Client/Steamer` moves her, her searchlight and her foam |
-| The map, 3,629 parts, at (16000, 0, 0) | `CinemaBuilders/LochNess`. `require(copy)(Vector3.new(16000, 0, 0))` builds it again in about 2 seconds |
+| The map, 3,943 parts, the water in the middle since 25 Dec (`WET`, `POOLS`, `SPANS`), at (16000, 0, 0) | `CinemaBuilders/LochNess`. `require(copy)(Vector3.new(16000, 0, 0))` builds it again in about 2 seconds |
 | The film, four long takes, 61 s | `Cinema/Films/LochNess` |
 | Sounds: 13 of our own | `art/source/loch-ness/sounds.py`. Her horn and her wheels: `art/source/lochside/sounds.py`, with the ElevenLabs prompts. Ids in `Shared/Audio` |
 

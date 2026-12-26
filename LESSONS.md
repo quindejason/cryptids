@@ -91,3 +91,5 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **A monster that gets stuck on banks and slides back is tripping.** `Humanoid:GetState()` says `FallingDown`. Turn that state off, on the server and on the player's own client. Making the slope gentler did not help.
 - **Deep water and `Humanoid` swimming:** in the `Swimming` state a heavy body can't climb out. With `Swimming` off it walks on the bed at full speed and climbs any bank.
 - **In Edit, `InsertService:LoadAsset(id)` works for models of the group.** So one `execute_luau` call can fetch the packed scripts, run `Sync` and rebuild a map.
+- **`TestPeace` freezes the monster** and a player's monster turns to where the camera looks. In a bite test turn `TestPeace` off, and hold the body's facing every frame, or every try is a miss that says nothing.
+- **Footbridges have an invisible railing that blocks sight.** Whatever attacks from below has to look over it (`raised` in `Game/Combat`).
