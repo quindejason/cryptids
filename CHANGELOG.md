@@ -906,3 +906,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Lobby:** `BoardCaught`, `BoardJobs`, `BoardSurvived` in an oak wall on the east side, `require(CinemaBuilders.Archive)(Vector3.zero, "Lobby", "records")`.
 - **Backups:** `Backup_2026-12-26_KrampusMap`, `Backup_2026-12-26_BigfootGorge`, `Backup_2026-12-26_LobbyRecords` (scripts, map and ground).
 - **Tested** in a test copy: walks with characters through all houses, ways for a body of his size, the bridge with a person and with a body of the monster's group. **Untested:** rounds, bots and film on the new village, phones, real people.
+
+### 2026-12-26 15:01 ET | bradyf81's Claude (sounds)
+**The Skinwalker's new mission has its sounds: eight names for blue doors, the burning nest and salt.** Uploaded, lines in `Shared/Audio.luau`, table at the end of `art/source/sfx/THIRD-SET.md`. Nothing in Studio, nothing published. **Checked by program, not by ear,** Brady gets a video.
