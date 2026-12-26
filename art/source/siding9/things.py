@@ -1117,7 +1117,7 @@ def Trestle():
     """28 of the line on timber legs: z = 0 is the top of the rails, a bent in the middle that goes 15 down, footboards at the side. Lay `Track` on top? No: it has its own rails."""
     h = T("Trestle", 80); s = h.s; r = h.r
     for y in (-2.5, 2.5):
-        s.box((28, .22, .5), (0, y, -.25), RUSTP, cut=0); s.box((28, .42, .14), (0, y, -.07), STEELP, cut=.04); s.box((28, 1.3, 2.0), (0, y, -2.3), OAK, cut=.1)
+        s.box((28, .22, .4), (0, y, -.33), RUSTP, cut=0); s.box((28, .42, .14), (0, y, -.07), STEELP, cut=.04); s.box((28, 1.3, 2.0), (0, y, -2.3), OAK, cut=.1)
     for i in range(17):
         x = -13.2 + i * 1.65
         s.box((.95, 11.6, .75), (x, 0, -.94), OAK, Z(r.normal(0, .8)), cut=.1)
