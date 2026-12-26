@@ -325,7 +325,17 @@ class Casa(House):
         flat = z1 if not top else min(high(.01), high(long - .01), z1)
         x = -thick / 2 if ends[0] == 1 else 0.0
         end = long + (thick / 2 if ends[1] == 1 else 0)
-        for h in sorted(holes, key=lambda h: h["at"]):
+        side = sorted(holes, key=lambda h: h["at"])
+        if any(a["to"] > b["at"] + .01 for a, b in zip(side, side[1:])) and all(h["kind"] != "burst" for h in holes):      # one over the other: in columns
+            cuts = sorted({x, end} | {min(max(e, x), end) for h in holes for e in (h["at"], h["to"])})
+            for x0, x1 in zip(cuts, cuts[1:]):
+                z = z0
+                for lo, hi in sorted((h["low"], h["high"]) for h in holes if h["at"] < (x0 + x1) / 2 < h["to"]):
+                    lay(x0, x1, z, lo)
+                    z = max(z, hi)
+                lay(x0, x1, z, flat)
+            side, x = [], end
+        for h in side:
             if h["kind"] == "burst":
                 e = np.array(h["edge"])
                 c = e[:, 0].mean()

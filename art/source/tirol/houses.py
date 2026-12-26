@@ -17,11 +17,11 @@ DW, DH = 4.5, 7.5                  # a door for people. His openings are 8 x 12.
 FLOOR = dict(Cabin=1.0, CabinB=1.0, Painted=.9, Farm=.9, Bakery=.8, Workshop=.5, Inn=.7, HayBarn=.1, Church=.6)
 FRONT = [("CornerBench", 9.1, -10.1, 0, 180), ("StubeTable", 4.3, -6.0, 0, 0), ("HeartChair", .1, -5.8, 0, 90), ("Stove", 6.9, -.6, 0, 0), ("PaintChest", -7.8, -7.5, 0, 90), ("CuckooClock", -2.7, 1.28, 5.4, 0)]
 ROOMS = {
-    "Cabin": FRONT + [("PaintWardrobe", -7.4, 4.7, 0, 90), ("KitchenRange", 7.7, 7.2, 0, -90), ("Dresser", -3.0, 2.95, 0, 180), ("TableSmall", 1.4, 8.3, 0, 0), ("Stool", 1.2, 5.9, 0, 20)],
+    "Cabin": FRONT + [("PaintWardrobe", -7.4, 4.7, 0, 90), ("KitchenRange", 7.7, 7.2, 0, -90), ("Dresser", -3.0, 2.95, 0, 180), ("TableSmall", 1.4, 8.3, 0, 0)],
     "CabinB": [(n, -x, y, z, 90 if n == "CornerBench" else -a) for n, x, y, z, a in FRONT] + [("PaintWardrobe", 7.4, 4.7, 0, -90), ("FarmBed", -4.75, 7.4, 0, 90), ("=hide:Bed", -4.75, 7.4, .02, 0, (7, 3.8, 1.6)), ("Stool", 1.4, 8.8, 0, 10), ("BirchRod", 8.6, 8.9, 0, -90)],
     "Painted": [("CornerBench", -11.5, 1.8, 0, 0), ("StubeTable", -6.7, -2.2, 0, 0), ("HeartChair", -6.5, -6.2, 0, 176), ("TileStove", 8.0, -.75, 0, 0), ("PaintWardrobe", 9.1, -11.25, 0, 180), ("PaintChest", 3.9, -11.7, 0, 180),
                 ("MaskStand3|empty", -9.4, -11.0, 0, 150), ("CuckooClock", -11.5, -9.6, 5.2, 90),
-                ("KitchenRange", 8.8, 4.1, 0, 180), ("FarmBed", -8.8, 8.6, 0, 0), ("Cradle", -4.3, 10.6, 0, 6), ("Dresser", 8.8, 12.05, 0, 0), ("Stool", 5.2, 8.0, 0, 30)],
+                ("KitchenRange", 8.8, 4.1, 0, 180), ("FarmBed", -8.8, 8.6, 0, 0), ("Cradle", -4.3, 10.6, 0, 6), ("Dresser", 8.8, 12.05, 0, 0), ("Stool", 10.6, 7.8, 0, 30)],
     "Farm": [("CornerBench", -13.0, -15.0, 0, 90), ("StubeTable", -8.1, -10.9, 0, 0), ("HeartChair", -4.0, -10.7, 0, -84), ("PaintChest", -11.7, -5.3, 0, 90), ("KitchenRange", -9.7, -.95, 0, 0), ("TileStove", -.6, -2.05, 0, 0),
              ("PaintWardrobe", 11.3, -2.45, 0, -90), ("FarmBed", 8.6, -12.3, 0, -90), ("CuckooClock", 3.0, .45, 5.6, 0),
              ("Hay", -7.6, 12.5, -.78, 0), ("=hide:Hay", -7.6, 12.3, -.6, 0, (5, 3.6, 3.4)), ("Trough", -8.6, 2.9, -.78, 180), ("Sacks", 1.8, 2.9, -.78, 180), ("Crate", -1.6, 2.7, -.78, 8)],
@@ -33,7 +33,7 @@ ROOMS = {
             ("TileStove", 13.0, 1.0, 0, -90), ("PaintWardrobe", 17.3, 11.7, 0, -90), ("MaskStand", -6.3, 4.6, 0, 90), ("=lamp|lantern", 4.4, -.9, 13.2, 0), ("=lamp|lantern", -1.4, 9.4, 13.2, 0), ("=lamp|lantern", 13.2, -9.5, 13.2, 0), ("=lamp|lantern", -13.9, 0, 13.2, 0),
             ("Crate", -17.6, 3.2, -.58, 4), ("Crate", -17.7, 6.2, -.58, -7), ("Crate", -17.6, 4.7, 1.12, 12), ("Sacks", -17.4, 9.6, -.58, 90)],
     "HayBarn": [("Hay", -5.6, 1.6, 0, 90), ("=hide:Hay", -5.4, 1.6, .2, 90, (5, 3.6, 3.4)), ("WheelBarrow", 6.2, -3.4, 0, 14)],
-    "Church": [("Pew", e * 6.7, y, 0, 180) for y in (14.8, 19.2, 23.6, 28.0, 32.4) for e in (-1, 1)]
+    "Church": [("Pew", e * 7.2, y, 0, 180) for y in (14.8, 19.2, 23.6, 28.0, 32.4) for e in (-1, 1)]
               + [("Altar", 0, 45.0, .55, 0), ("=hide:Altar", 0, 47.65, .55, -90, (1.5, 5.4, 3.6)), ("Confessional", -10.0, 43.6, .55, 90), ("Crib", 8.4, 46.0, .55, -14), ("Font", 9.6, 10.9, 0, 0), ("PaintChest|hide", -5.6, .6, 0, 90),
                  ("=lamp|lantern", 0, 18.9, 15.6, 0), ("=lamp|lantern", 0, 32.1, 15.6, 0), ("=lamp|lantern", 4.6, 4.6, 12.0, 0)],
 }

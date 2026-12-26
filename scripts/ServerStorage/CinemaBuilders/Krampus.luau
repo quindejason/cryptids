@@ -61,6 +61,8 @@ local HOUSES = {
 	Barn4 = { "HayBarn", 16, 212, -20, LOW - 1.2, 8.7, 8, { -11.5, 11.5, -11.4, 10.4 }, true },
 	Barn5 = { "HayBarn", 218, 190, 70, LOW - 1.2, 8.7, 8, { -11.5, 11.5, -11.4, 10.4 }, true },
 }
+-- how high the snow lies at their walls. No doorstep is higher than 0.95: everybody gets up
+local SNOWED = { Cabin = 0.15, CabinB = 0.15, Painted = 0.1, Bakery = 0, Farm = -0.05, Inn = -0.1 }
 local ORDER = { "Workshop", "Star", "Moon", "Bakery", "Heart", "Fish", "Key", "Inn", "Bell", "Boot", "Hut", "Mill", "Forester", "Church", "Barn1", "Barn2", "Barn3", "Barn4", "Barn5" }
 local HALL = { 50, -236 } -- the hall of the mine, between its three mouths. You can run through the mountain
 local WEST, EAST, SOUTH = { -38, -222 }, { 148, -222 }, { 50, -203 }
@@ -230,7 +232,7 @@ local function height(x, z)
 	for name, h in HOUSES do
 		local far = fromHouse(h, x, z, true)
 		if far < 12 then
-			y += (h[5] - 0.25 - y) * ease(12, 3, far) -- a floor lies on level ground, and three studs round it are level too
+			y += (h[5] + (SNOWED[h[1]] or -0.25) - y) * ease(12, 3, far) -- a floor lies on level ground, and three studs round it are level too
 		end
 	end
 	local up = ridge(x, z)
@@ -436,7 +438,11 @@ return function(centre, id)
 		b:group(name, function(m)
 			m:SetAttribute("Monster", h[9])
 			m:SetAttribute("At", cf)
+			m:SetAttribute("Model", h[1])
 			local marks = f:raise(h[1], cf, { smoke = h[1] ~= "HayBarn" })
+			if h[1] == "HayBarn" then -- you see its big door from far away
+				hanging(cf * CF(-5.4, 11.3, 0), 26, 1.4)
+			end
 			given[name] = marks
 			local front
 			for _, n in Notes[h[1]] do
