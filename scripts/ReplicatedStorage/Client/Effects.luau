@@ -189,13 +189,19 @@ function On.Vault(char, kind)
 	end
 end
 
+local Whole = { Chupacabra = "ChupacabraKill", Mothman = "MothmanKill", Krampus = "KrampusKill" } -- one sound for the whole kill
+function On.Box(part, name, list)
+	require(script.Parent.Boxes).show(part, name, list)
+end
+
 function On.KillStart(monster, victim)
 	if mine(monster) then
 		Swings.stop()
 		Hud.hit(true)
 	end
 	if rootOf(monster) then
-		Sounds.at(voice("Attack"), rootOf(monster), 1, 120)
+		local whole = Whole[voice("")]
+		Sounds.at(whole or voice("Attack"), rootOf(monster), 1, whole and 160 or 120)
 		if voice("") == "ElSilbon" then -- he whistles in your face, and at the end you only see his lips move
 			local last = Sounds.hit("SilbonSoft", 0.7, { at = rootOf(monster), range = 80, speed = 1.7 })
 			task.delay(1.15, Sounds.fade, last, 0.15)
@@ -210,7 +216,7 @@ function On.KillStart(monster, victim)
 		elseif voice("") == "Yeti" then -- he smells you first. The roar comes with the second squeeze
 			task.delay(0.5, Sounds.at, "YetiSniff", rootOf(monster), 1.2, 70)
 			task.delay(1.42, Sounds.hit, "YetiRoar", 1, { at = rootOf(monster), range = 240, lead = 0.3 })
-		else
+		elseif not whole then
 			Sounds.at(voice("Roar"), rootOf(monster), 0.8, 150)
 		end
 		for _, blow in Blows[View.State:GetAttribute("Cryptid")] do

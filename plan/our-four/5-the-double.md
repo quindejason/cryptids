@@ -1,4 +1,4 @@
-# The double: "Skinwalker" or "The Fetch"
+# The Fetch (in code: Double)
 
 **Brady, 26 Dec 2026:** *"Add to the list of monsters skinwalker, who's ability is to mimic one of the players characters or smth along those lines. U figure the rest out with research"*. It takes the eighth place, which the Loch Ness Monster left.
 
@@ -6,7 +6,9 @@
 
 **In one line:** it wears one of you. The way out is lost, mirrors bend light to show it, and in a mirror the thing can't pretend.
 
-## The name: Brady decides
+## The name: The Fetch
+**Decided 26 Dec 2026** by Brady's Claudes, after Brady wrote: "u can go ahead na make executive decisions based on ur your extensive research". Brady's own word for it was Skinwalker, and Brady can still change it. The reasons are below. So the place is Ireland, October 1936.
+
 | | Skinwalker | The Fetch (our advice) |
 |---|---|---|
 | What it is | A living Navajo belief about a harmful witch who takes the shape of **animals** | An old Irish story: the exact **double of a living person**. Seen in the evening, it means that person's death |
@@ -61,13 +63,13 @@ No "freak show", no fortune teller, no jokes about Travellers or Roma. The fair 
 |---|---|
 | Speed 17, out of breath after 11 s, then 12 for 4 s | Like the others |
 | **Blow: the hook** | One long arm shoots out past you, harmless, and **hits on the way back**. Reach 10. Out 0.45 s, back 0.25 s. Answer: step in towards it or sideways. Running straight away is the wrong answer. A miss slows it for 1.4 s |
-| **Passive: it folds.** Buff | It gets through windows and crawl holes, the only monster that can. 2.2 s, bones creaking, and the same opening is closed to it for 30 s |
+| **Passive: it folds.** Buff | It gets through crawl holes, the only monster that can. 2.2 s, bones creaking, and the same hole is closed to it for 30 s. **Never through windows:** they belong to the survivors (Brady's rule) |
 | Drawback | Glass. A mirror held at it, or standing in the light of the lamp, breaks its shape |
 
 ### The ability: a borrowed face
 1. **Learn a face.** Look at a survivor within 45 studs for 2.5 seconds in all. The others are grey in the choice.
 2. **Hold** the key to choose, **tap** for the last one. It folds together for 1.6 s: loud cracking, heard from 60 studs. Whoever sees it knows. On the ground stays **an empty, crumpled husk** for 60 seconds, as evidence.
-3. **Now it is that person:** body, clothes, accessories, walk, run, lamp. The same sizes and hit shape as everybody. It can crouch, jump windows and switch the lamp. It **can't hit, carry or call out**.
+3. **Now it is that person:** body, clothes, accessories, walk, run, lamp. The same sizes and hit shape as everybody. It can crouch and switch the lamp. It **can't hit, carry, call out or jump a window**, and that last one is also a tell: ask it to follow you through one.
 4. **The same key turns it back:** 1.2 s. The body jerks upright, the arms fall down too long, it screams. It hardly moves meanwhile (4 studs/s), and its first blow comes 0.5 s later at the earliest.
 5. 40 seconds at most, then it turns back by itself. 28 seconds until the next time, 3 if it took it back while folding.
 
@@ -131,7 +133,9 @@ Third person. Nothing is taken off the victim, no blood. The body is gone afterw
 
 Its three neighbours in the missions: the Yeti also has three ways out, and Bigfoot also has things to carry. New here: what you carry protects you and tests your friends, you aim light by hand, and the exits are paths you see grow. If it still feels like the Yeti in a playtest, the generators go first.
 
-## Map (to be agreed with the maps' Claude, who may build it)
+## Map
+**Layout: `art/source/fair/plan.py`**, picture `art/our-four/fetch-fair-plan.png`: 15 places, their paths, three cranks at least 285 studs from each other and 165 from the wheel, and a solved line of mirrors to every road for 2, 3, 4 and 5 mirrors. No line goes through a building. The Fetch's Claude builds it, the maps' Claude looks it over.
+
 About 620 x 620 studs, corn on all sides. Landmark: the big wheel with the arc lamp, visible everywhere. **Places:** big wheel, Mirror House (empty frames, a small maze with two ways out), merry-go-round, midway with stalls to jump over, dance tent, swing boats, animals' stalls, wagons of the fair people, ticket gate, farm with a barn, threshing machine, scarecrow field. Three roads: gate, farm, river. Corn 7 studs high: hides a crouching survivor completely, and rustles for anybody who runs.
 Colour: green-black corn, a sick yellow sky glow, warm bulbs only where something can be done.
 

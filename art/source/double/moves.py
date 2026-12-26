@@ -73,7 +73,7 @@ SPEC = {
             (.80, dict({"Hips": (4, 0, 0), "Waist": (12, 0, 0), "Head": (14, 0, -18)}, **pair(Shoulder=(8, 0, 36), Elbow=(10, 0, 0), Hand=(0, 1, 0))), "snap"),
             (1.2, {}),
         ]},
-        # through a window or a crawl hole: arms, then the neck, then the rest is pulled after them
+        # through a crawl hole (never a window): arms, then the neck, then the rest is pulled after them
         "Squeeze": {"long": 2.2, "blendIn": .1, "blendOut": .3, "keys": [
             (0, {}),
             (.45, dict({"Hips": (-26, 0, 0), "Waist": (-34, 0, 0), "Head": (4, 0, 0), "Shift": (0, -.18, .02)}, **pair(Shoulder=(118, 0, -4), Elbow=(4, 0, 0), Hand=(0, .8, 0)))),

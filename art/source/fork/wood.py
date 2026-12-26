@@ -151,7 +151,7 @@ def crown(s, l, seed, tall, r0, low, n, reach, lean=(0, 0), rect=SPRAY, big=14.0
 def redwood(name, seed, r0, tall, low, n, reach, lean=(0, 0), foot=15.0, burnt=0.0, k=30, arms=3):
     """<name>: Foot = what you bump into, up to `foot`; the stem above it; the crown."""
     f, s, l = shp(name, "Foot", 9), shp(name, None, 30, along=2), shp(name, leaf=True)
-    lv = [-3.5, -1, .4, 1.6, 3.2, 5.2, 8, 11.4, foot]
+    lv = [z for z in (-3.5, -1, .4, 1.6, 3.2, 5.2, 8, 11.4) if z < foot - .5] + [foot]
     P = rings(seed, r0, lv + [z for z in (foot + 9, foot + 22, foot + 38, foot + 56) if z < tall - 4] + [tall], tall, k, lean=lean)
     top = P[len(lv)]                                     # here every second corner goes: put it on the line between its neighbours, or there is a step
     top[1::2] = (top[0::2] + np.roll(top[0::2], -1, 0)) / 2

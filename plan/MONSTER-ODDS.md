@@ -56,11 +56,12 @@ Right after a turn you have 1 ticket while the others have many, so a boost does
 - **No limit on how many boosts one can hold.** At most 5 instead of no limit moved the free wait in a full lobby by less than half a round, because the 40% already do the work.
 - **The pass is worth less than its name sounds.** Tickets go back to 1 after every turn, so over an evening in a full lobby its owner is the monster in 12% of the rounds instead of 10%. In a changing lobby it is about 18%. That is why it is called "2x Monster Tickets" and never "2x chance".
 
-## Decided by us, and why
-Brady, 26 Dec, 05:31 ET: *"u can go ahead na make executive decisions based on ur your extensive research"*. So these are settled until a playtest or Brady says otherwise:
-- **Boost 49 Robux.** From an even full lobby to the limit takes five, 245 Robux.
-- **Pass 249 instead of 399.** It does as much as one boost every turn, so it pays off after about five turns. At 399 it would be eight, for something that moves an evening from 10% to 12%. Flicker takes 249 to 599, for a game people already know.
-- **Limit 40%, guarantee 12, a free boost for 3 rounds survived, no limit on boosts held:** the simulation above.
+## Prices and limits
+**Brady, 26 Dec, 05:35 ET,** about our 49, 249 and 40%: *"Yes sounds good, maybe up the pass to 399 and then down the boost to 29."*
+- **Boost 29 Robux.** From an even full lobby to the limit takes five, 145 Robux.
+- **Pass 399 Robux.** It does as much as one boost every turn, so by itself it pays off after 14 turns as the monster. That is about 115 rounds in a full lobby and 65 with six players. **As a pure bargain the boost wins.**
+- **Open, asked on 26 Dec:** an extra for the pass. Our proposal is one free boost a day, given after the first full round of that day. The 40% stay. By itself that makes up the 399 after 14 days of play. Simulated with a free boost every 5 rounds: its owner is the monster in 13.9% of the rounds of a full lobby instead of 12.0%, and a free player waits 10.4 rounds instead of 10.2. **Not built.**
+- **Guarantee 12, a free boost for 3 rounds survived, no limit on boosts held:** decided by us from the simulation. Brady, 05:31 ET: *"u can go ahead na make executive decisions based on ur your extensive research"*.
 
 ## What others do
 - [Flicker](https://robloxflicker.fandom.com/wiki/Gamepasses) sells "2x Murderer & Investigator Chance" for 599 Robux and six more role passes for 249 to 499.
@@ -81,8 +82,8 @@ Brady, 26 Dec, 05:31 ET: *"u can go ahead na make executive decisions based on u
 ## What Brady has to create (Creator Hub, Monetization)
 | What | Name | Price | Description | Icon |
 |---|---|---|---|---|
-| Developer product | Monster Boost | 49 | Adds your tickets once more for the next monster draw. Stacks. Stays until you have been the monster. Exact chance is shown in the lobby. | A clawed hand holding one old paper ticket |
-| Pass | 2x Monster Tickets | 249 | Your tickets always count double in the monster draw. Boosts come on top. Public servers only. Exact chance is shown in the lobby. | Two old paper tickets, torn by claws |
+| Developer product | Monster Boost | 29 | Adds your tickets once more for the next monster draw. Stacks. Stays until you have been the monster. Exact chance is shown in the lobby. | A clawed hand holding one old paper ticket |
+| Pass | 2x Monster Tickets | 399 | Your tickets always count double in the monster draw. Boosts come on top. Public servers only. Exact chance is shown in the lobby. | Two old paper tickets, torn by claws |
 
 Leave both **unlisted**, and free trials and price tests off at first. Then their ids go into `Config.Odds.Boost` and `Pass`, and `Selling` becomes true.
 

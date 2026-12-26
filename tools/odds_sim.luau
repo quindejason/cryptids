@@ -7,16 +7,20 @@ local Chance = require("../scripts/ServerScriptService/Game/Chance")
 local ROUNDS = 20000
 local churn = false
 
--- kinds: how each player buys. "free", "pass", "one" (buys one after every turn), "max" (before every round, until a boost gives less than Gain)
+-- kinds: how each player buys. "free", "pass", "one" (buys one after every turn), "max" (before every round, until a boost gives less than Gain),
+-- "daily" (the pass, and a free boost every 5th round, as an idea for the pass)
 local function run(kinds, C)
 	math.randomseed(7)
 	local rows, waits, turns, bought, sure, away = {}, {}, {}, 0, 0, {}
 	for i, k in kinds do
-		rows[i] = { misses = 0, boosts = 0, pass = k == "pass", off = false }
+		rows[i] = { misses = 0, boosts = 0, pass = k == "pass" or k == "daily", off = false }
 		waits[i], turns[i] = {}, 0
 	end
-	for _ = 1, ROUNDS do
+	for round = 1, ROUNDS do
 		for i, k in kinds do
+			if k == "daily" and round % 5 == 0 then
+				rows[i].boosts += 1
+			end
 			if k == "one" and rows[i].boosts == 0 then
 				rows[i].boosts = 1
 				bought += 1
@@ -86,7 +90,7 @@ local function table_(title, C, sizes)
 	print("\n" .. title)
 	print("players | who buys            | a free player waits: average, half within, 95% within, longest | decided by the guarantee | a buyer is the monster, boosts per turn")
 	for _, n in sizes do
-		for _, s in { { "nobody", "free", 0 }, { "one, 1 boost a turn", "one", 1 }, { "one, pass", "pass", 1 }, { "one, to the limit", "max", 1 }, { "all but one, 1 boost", "one", n - 1 }, { "all but one, limit", "max", n - 1 } } do
+		for _, s in { { "nobody", "free", 0 }, { "one, 1 boost a turn", "one", 1 }, { "one, pass", "pass", 1 }, { "one, pass + daily", "daily", 1 }, { "one, to the limit", "max", 1 }, { "all but one, 1 boost", "one", n - 1 }, { "all but one, limit", "max", n - 1 } } do
 			local kinds = crowd(n, s[2], s[3])
 			local waits, turns, bought, sure = run(kinds, C)
 			local f = look(kinds, "free", waits, turns, bought, sure)

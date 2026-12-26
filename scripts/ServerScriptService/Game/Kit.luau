@@ -13,7 +13,7 @@ local Kit = {}
 Kit.__index = Kit
 
 function Kit.new(map, survivors)
-	return setmetatable({
+	local kit = setmetatable({
 		map = map,
 		props = map.Props,
 		points = map.Points,
@@ -22,6 +22,10 @@ function Kit.new(map, survivors)
 		ticks = {},
 		rng = Random.new(),
 	}, Kit)
+	kit.boxes = require(script.Parent.Boxes).new(kit) -- chests and closets that can be searched
+	kit.hides = require(script.Parent.Hides).new(kit) -- and those you can hide in
+	require(script.Parent.Topples)(kit) -- dead trees to push over behind you
+	return kit
 end
 
 -- What the survivors see at the top of the screen. of = how many parts the whole job has: 3, unless you say so.
@@ -385,18 +389,32 @@ function Kit:carry(actor, name)
 	actor.carried = model
 end
 
--- used = true when it was delivered; otherwise it lands on the ground.
-function Kit:letGo(actor, used)
-	local name = actor.carrying
-	if not name then
-		return
+-- One of every kind that lies in a box, for the pictures in Client/Boxes.
+function Kit:shelf(name)
+	local shelf = ReplicatedStorage:FindFirstChild("ItemShelf") or Instance.new("Folder")
+	shelf.Name, shelf.Parent = "ItemShelf", ReplicatedStorage
+	if not shelf:FindFirstChild(name) then
+		itemModel(name, true).Parent = shelf
 	end
+end
+
+-- Nothing in the hands any more, and nothing on the ground either.
+function Kit:empty(actor)
 	actor.carrying = nil
 	actor.char:SetAttribute("Carrying", nil)
 	if actor.carried then
 		actor.carried:Destroy()
 		actor.carried = nil
 	end
+end
+
+-- used = true when it was delivered; otherwise it lands on the ground.
+function Kit:letGo(actor, used)
+	local name = actor.carrying
+	if not name then
+		return
+	end
+	self:empty(actor)
 	self:sound(Noises[name][used and 2 or 1], actor.root, used and 0.8 or 0.7, used and 90 or 45)
 	if not used then
 		local t = self:item(name, CFrame.new(actor.root.Position - Vector3.new(0, actor.hum.HipHeight + 0.9, 0)))

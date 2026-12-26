@@ -238,14 +238,14 @@ function Bots.cryptid(actor, kit)
 		local target, d
 		for _, s in Actors.survivors() do
 			local away = distance(s.root.Position, actor.root.Position)
-			if not s.beingKilled and not s.safe and not (kit.safe and kit.safe(s.root.Position)) and (not target or away < d) then
+			if not s.beingKilled and not s.safe and not (s.hidden and not s.found) and not (kit.safe and kit.safe(s.root.Position)) and (not target or away < d) then
 				target, d = s, away
 			end
 		end
 		if not target then
 			continue
 		end
-		if d < reach then
+		if d < reach + (target.hidden and 5 or 0) then -- it can't come closer than the wall of a hiding place
 			face(actor, target.root.Position)
 			Combat.attack(actor)
 		elseif d < 95 then

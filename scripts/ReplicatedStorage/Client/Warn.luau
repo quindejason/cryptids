@@ -52,6 +52,8 @@ local Signs = {
 	Broken = { icon = "Check", color = Calm, edge = 0.1, head = "OUT OF ITS WAY", line = "He can't aim at you any more" },
 	Missed = { icon = "Check", color = Calm, edge = 0.1, head = "MISSED", line = "He has to pull the chain in. Go" },
 	Chained = { icon = "Run", high = true, color = Marked, edge = 0.14, head = "CHAINED", line = "He pulls you in. Get something between you and him", sound = { "LowHit", 0.3 } },
+	Noticed = { icon = "Eye", high = true, color = View.Ember, edge = 0.2, head = "HE IS LOOKING", line = "If he looks for long, he finds you", sound = { "LowHit", 0.22 } },
+	Found = { icon = "Eye", high = true, color = Marked, edge = 0.45, head = "HE FOUND YOU", line = "Get out and run", sound = { "Spotted", 0.5 } },
 	Slowed = { icon = "Run", color = View.Ember, edge = 0.25, head = "SLOWED", line = "The ground shook. You can't run for a moment" },
 	Whiteout = { icon = "Eye", slash = true, color = View.Bone, edge = 0, head = "WHITEOUT", line = "You can't see him. He can still see your footprints" },
 }
@@ -80,7 +82,11 @@ local function show(name)
 		TweenService:Create(size, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
 	end
 	if s.sound and not (before == "Caught" and name == "Marked") then
-		Sounds.play(s.sound[1], s.sound[2])
+		if s.sound[1] == "Spotted" then
+			Sounds.spotted(s.sound[2])
+		else
+			Sounds.play(s.sound[1], s.sound[2])
+		end
 		buzz:Play()
 	end
 end
@@ -90,6 +96,16 @@ local function pick(t)
 	local me, monster = View.char(), View.cryptid()
 	if not (View.playing() and View.role() == "Survivor") or me:GetAttribute("BeingKilled") then
 		counted = false
+		return nil
+	end
+	if me:GetAttribute("Hiding") then
+		if me:GetAttribute("Found") then
+			return "Found", 0
+		end
+		local much = me:GetAttribute("Noticed") or 0
+		if much > (now == "Noticed" and 0.12 or 0.3) then
+			return "Noticed", much
+		end
 		return nil
 	end
 	local chain = me:GetAttribute("ChainAs")

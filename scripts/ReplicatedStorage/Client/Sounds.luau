@@ -160,6 +160,14 @@ function Sounds.hit(name, volume, o)
 	return p
 end
 
+-- You have been seen, or you see it: the sting, and under it the deep hit that lands on its loudest moment.
+function Sounds.spotted(volume)
+	local n, low = math.random(#Library.Spotted), Library.SpottedLow[1][4]
+	local lead = Library.Spotted[n][4]
+	Sounds.hit("Spotted", volume, { take = n, lead = lead })
+	task.delay(math.max(0, lead - low), Sounds.hit, "SpottedLow", volume, { lead = low })
+end
+
 -- Somebody calling, out in a storm. o.under: 0 in the open .. 1 deep in snow. o.wrong: it isn't a person who says it.
 -- Snow and distance take the high notes away, so a call that sounds clear is close. What isn't a person sounds exactly like
 -- one, until you see it (Mimic). o.broken: a function, 0 to 1, for a film.

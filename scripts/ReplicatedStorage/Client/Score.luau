@@ -6,6 +6,7 @@ local Eyes = require(script.Parent.Eyes)
 local Film = require(script.Parent.Film)
 local Herd = require(script.Parent.Herd)
 local Sounds = require(script.Parent.Sounds)
+local Warn = require(script.Parent.Warn)
 local Moves = require(script.Parent.Parent.Shared:WaitForChild("Moves"))
 local Storm = require(script.Parent.Parent.Shared:WaitForChild("Storm"))
 local State = View.State
@@ -106,11 +107,28 @@ function Score.secret()
 	return Quiet[State:GetAttribute("Cryptid")] == true and os.clock() - seenAt > 6
 end
 
+-- Your own breath. The same loop for a whole chase gets on everybody's nerves (Brady, 26 Dec 2026): after four seconds it
+-- goes down to less than half, and once it has stopped it stays away for twelve seconds.
+local panting, rested = nil, 0
+local function breath(want, now)
+	if want < 0.02 then
+		if panting then
+			panting, rested = nil, now + 12
+		end
+		return 0
+	elseif now < rested then
+		return 0
+	end
+	panting = panting or now
+	return want * (1 - 0.55 * math.clamp((now - panting - 4) / 1.5, 0, 1))
+end
+
+local crowd = 0 -- 0 to 1: how far wind, rain and drones step back, because the monster is near or a warning stands there
 local hushed = 0 -- 0 to 1: the crickets have stopped, because something big walks through the grass
 local function tension(eye)
 	local d, other, me = danger()
 	if not d then
-		hushed = 0
+		hushed, crowd = 0, 0
 		return
 	end
 	local survivor = me:GetAttribute("Role") == "Survivor"
@@ -123,7 +141,7 @@ local function tension(eye)
 			-- A sting the moment you first lay eyes on it.
 			if survivor and View.playing() and toward > 0.6 and now - math.max(seenAt, spottedAt) > 45 then
 				spottedAt = now
-				Sounds.play("Spotted", 0.35)
+				Sounds.spotted(0.35)
 				Eyes.shake = math.max(Eyes.shake, 0.45)
 			end
 			if d < 32 or toward > 0.4 then
@@ -143,6 +161,7 @@ local function tension(eye)
 		whistled = beat
 	end
 	local near = (every or Quiet[State:GetAttribute("Cryptid")]) and survivor and now - seenAt > 6 and 0 or math.clamp(1 - (d - 18) / 85, 0, 1)
+	crowd = survivor and math.max(math.clamp((near - 0.5) / 0.3, 0, 1), Warn.shown and 1 or 0) or 0 -- 60 studs; never for one that wants to stay unnoticed
 	Score.chase = (now - seenAt < 4 and d < 70) and 1 or 0
 	Sounds.loop("Tension", near * near * (survivor and 0.75 or 0.3) * (1 - 0.6 * Score.chase), { story = true, rate = 1 })
 	Sounds.loop("Chase", Score.chase * (survivor and 0.8 or 0.5), { story = true, rate = Score.chase == 1 and 2.4 or 0.7 })
@@ -177,7 +196,7 @@ local function tension(eye)
 			end
 		end
 		local stamina = me:GetAttribute("Stamina") or 1
-		Sounds.loop("Pant", math.max(math.clamp((0.45 - stamina) / 0.45, 0, 1) * 0.6, me:GetAttribute("Hurt") and 0.34 or 0), { story = true, rate = 1.4, speed = 1.08 })
+		Sounds.loop("Pant", breath(math.max(math.clamp((0.45 - stamina) / 0.45, 0, 1) * 0.6, me:GetAttribute("Hurt") and 0.34 or 0), now), { story = true, rate = 1.4, speed = 1.08 })
 	end
 end
 
@@ -381,6 +400,7 @@ function Score.step(dt)
 		if name == "ForestNight" then
 			volume *= 1 - hushed
 		end
+		volume *= 1 - 0.5 * crowd
 		Sounds.loop(name, volume * (phase == "Pick" and 0.25 or 1), { story = Music[name], rate = phase == "Pick" and 5 or 0.9, speed = name == "Wind" and (where == "Wendigo" and 0.9 + 0.3 * gust or 1) or 1 })
 	end
 	far(where, eye)
@@ -399,7 +419,7 @@ function Score.step(dt)
 			Sounds.muffle = 0.8
 		end
 	elseif phase == "Results" then
-		hushed = 0
+		hushed, crowd = 0, 0
 		Sounds.loop("Presence", 0.5, { story = true, rate = 1.5 })
 	end
 end

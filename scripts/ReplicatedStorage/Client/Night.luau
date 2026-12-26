@@ -31,6 +31,8 @@ end
      snow, mist            how much of it falls or drifts, 1 = as usual. still: no wind, large flakes that take their time
      storm                 a blizzard (Cinema/Blizzard) that comes in gusts, 1 = the Wendigo's. It thickens the air by itself
      torch                 how strong the flashlights are, 1 = as usual. Less where the ground is white
+     inside                how many times stronger your own one gets under a roof, like eyes that get used to the dark. Old wood
+                           swallows nearly all of it: at 1 a room stayed black next to a bright yard (measured 26 Dec 2026)
      A shot in a film can change any of these, and also lat (turns the sky, so that the moon
      hangs where the shot needs it) and moonSize. ]]
 local Looks = {
@@ -38,7 +40,7 @@ local Looks = {
 	Hall = { indoors = true, clock = 0, moon = 0, ambient = rgb(5, 5, 7), outdoor = rgb(0, 0, 0), density = 0, haze = 0, fog = rgb(0, 0, 0), cover = 0, cloud = rgb(0, 0, 0), saturation = -0.32, tint = rgb(234, 244, 238), contrast = 0.16, exposure = 0.7 },
 	Chupacabra = { clock = 1.4, moon = 1.8, ambient = rgb(24, 25, 34), outdoor = rgb(68, 74, 102), density = 0.46, haze = 5, fog = rgb(70, 66, 74), cover = 0.62, cloud = rgb(120, 124, 150), saturation = -0.2, tint = rgb(255, 246, 234), contrast = 0.12, exposure = 0.75 },
 	Mothman = { mist = 1, clock = 0.6, moon = 1.6, ambient = rgb(20, 25, 32), outdoor = rgb(66, 80, 94), density = 0.5, haze = 6, fog = rgb(70, 82, 88), cover = 0.78, cloud = rgb(96, 112, 126), saturation = -0.34, tint = rgb(236, 246, 248), contrast = 0.12, exposure = 1 },
-	Bigfoot = { mist = 1, torch = 0.6, diffuse = 0.3, specular = 0.4, eyes = 0.3, clock = 2, moon = 1.6, ambient = rgb(19, 24, 24), outdoor = rgb(68, 80, 82), density = 0.5, haze = 6, fog = rgb(66, 78, 74), cover = 0.72, cloud = rgb(98, 112, 116), saturation = -0.3, tint = rgb(240, 248, 238), contrast = 0.12, exposure = 1.15 },
+	Bigfoot = { mist = 1, torch = 0.8, inside = 8, diffuse = 0.3, specular = 0.4, eyes = 0.3, clock = 2, moon = 1.6, ambient = rgb(19, 24, 24), outdoor = rgb(68, 80, 82), density = 0.5, haze = 6, fog = rgb(66, 78, 74), cover = 0.72, cloud = rgb(98, 112, 116), saturation = -0.3, tint = rgb(240, 248, 238), contrast = 0.12, exposure = 1.15 },
 	Yeti = { snow = 0.5, torch = 0.55, diffuse = 0.3, specular = 0.5, eyes = 0.3, clock = 0.4, moon = 2.8, ambient = rgb(17, 21, 31), outdoor = rgb(60, 73, 104), density = 0.3, haze = 2.4, fog = rgb(116, 136, 176), cover = 0.55, cloud = rgb(70, 78, 98), saturation = -0.34, tint = rgb(234, 242, 255), contrast = 0.15, exposure = 0.38 },
 	ElSilbon = { rain = 1, diffuse = 0.25, specular = 0.8, lat = 8, clock = 1.2, moon = 3, ambient = rgb(17, 19, 24), outdoor = rgb(66, 74, 88), density = 0.42, haze = 5, fog = rgb(78, 84, 86), cover = 0.62, cloud = rgb(90, 98, 112), saturation = -0.15, tint = rgb(255, 246, 232), contrast = 0.14, exposure = 0.85, eyes = 0.25 },
 	Wendigo = { storm = 1, torch = 0.6, diffuse = 0.3, specular = 0.5, clock = 0.9, moon = 2.4, ambient = rgb(28, 32, 42), outdoor = rgb(86, 96, 116), density = 0.66, haze = 10, fog = rgb(168, 178, 196), decay = rgb(110, 118, 134), cover = 0.95, cloud = rgb(84, 94, 114), saturation = -0.4, tint = rgb(236, 242, 255), contrast = 0.14, exposure = 0.6, eyes = 0.25 },
@@ -118,6 +120,15 @@ local button = View.make("Part", { Anchored = true, CanCollide = false, CanQuery
 table.insert(pieces, { part = button, at = CFrame.new(0, 0.15, 0.58) })
 local wallCheck = RaycastParams.new()
 wallCheck.FilterType = Enum.RaycastFilterType.Exclude
+
+-- Is there a roof over you? Trees and wires are none.
+local roofs = RaycastParams.new()
+roofs.FilterType, roofs.RespectCanCollide = Enum.RaycastFilterType.Include, true
+local function roofCheck()
+	local map = View.map()
+	roofs.FilterDescendantsInstances = { map:FindFirstChild("Scenery") or map, map:FindFirstChild("Props") }
+	return roofs
+end
 
 -- The cryptid sees a little better in the dark than people do.
 local nightEye = View.make("PointLight", { Color = rgb(150, 160, 190), Range = 46, Brightness = 0.55, Shadows = false, Enabled = false }, View.make("Part", { Name = "NightEye", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one }, workspace))
@@ -353,10 +364,19 @@ function Night.step(dt)
 			t.part.CFrame = t.cf * CFrame.new(0, 0, -0.75)
 		end
 		t.beam.Enabled, t.spill.Enabled = on, on
-		t.beam.Brightness, t.spill.Brightness = 5 * (look.torch or 1), 0.8 * (look.torch or 1)
+		local strong = look.torch or 1
+		if char == mine and firstPerson then
+			if os.clock() > (t.roofAt or 0) then
+				t.roofAt = os.clock() + 0.15
+				t.under = View.map() and workspace:Raycast(camera.CFrame.Position, Vector3.new(0, 26, 0), roofCheck()) and 1 or 0
+			end
+			t.roof = View.ease(t.roof or 0, t.under or 0, 3, dt)
+			strong *= 1 + ((look.inside or 2) - 1) * t.roof
+		end
+		t.beam.Brightness, t.spill.Brightness = 5 * strong, 0.8 * strong
 		t.beam.Shadows = (goal.Position - camera.CFrame.Position).Magnitude < 8 -- only your own: every other shadowed beam is expensive
 	end
-	local parent = holding ~= nil and not mine:GetAttribute("BeingKilled") and not mine:GetAttribute("Seat") and not mine:GetAttribute("Aboard") and not View.free and workspace or nil
+	local parent = holding ~= nil and not mine:GetAttribute("BeingKilled") and not mine:GetAttribute("Seat") and not mine:GetAttribute("Aboard") and not (mine:GetAttribute("Hiding") and not mine:GetAttribute("LightOn")) and not View.free and workspace or nil
 	if held.Parent ~= parent then
 		held.Parent = parent
 	end

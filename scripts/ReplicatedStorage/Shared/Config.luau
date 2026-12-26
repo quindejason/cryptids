@@ -95,7 +95,7 @@ Config.Odds = {
 	Selling = false, -- true: the two things below are for sale. Only with Brady's yes, and after both exist on the Creator Dashboard
 	Boost = 0, -- id of the developer product "Monster Boost"
 	Pass = 0, -- id of the pass "2x Monster Tickets"
-	StudioPrice = { Boost = 49, Pass = 249 }, -- only for trying it out in Studio. Players see the price from the dashboard
+	StudioPrice = { Boost = 29, Pass = 399 }, -- only for trying it out in Studio. Players see the price from the dashboard
 }
 
 Config.Order = { "Chupacabra", "Mothman", "Bigfoot", "Yeti", "ElSilbon", "Wendigo", "Krampus" }

@@ -213,6 +213,10 @@ ProximityPromptService.PromptButtonHoldEnded:Connect(function(prompt)
 	end
 end)
 promptButton.InputBegan:Connect(function(input)
+	if View.leave and View.playing() and input.UserInputType == Enum.UserInputType.Touch then
+		View.leave.go()
+		return
+	end
 	if current and input.UserInputType == Enum.UserInputType.Touch then
 		current:InputHoldBegin()
 	end
@@ -224,7 +228,14 @@ promptButton.InputEnded:Connect(function(input)
 end)
 
 local function showPrompt()
+	if View.leave and View.playing() then -- out of a hiding place (Client/Hides)
+		promptButton.Visible, promptBar.Visible = true, false
+		promptText.Text, promptObject.Text, promptObject.Visible = View.leave.text, View.leave.object, View.leave.object ~= ""
+		setPromptKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.ButtonX or View.touch() and "Tap" or Enum.KeyCode.E)
+		return
+	end
 	local ok = current ~= nil and current:IsDescendantOf(workspace) and View.playing() and current:GetAttribute("ForRole") == View.role()
+	ok = ok and not View.searching
 	promptButton.Visible = ok
 	if not ok then
 		return
@@ -436,8 +447,8 @@ function Hud.step(dt)
 	local free = survivor and not caught and not char:GetAttribute("Seat") and not char:GetAttribute("Aboard") -- in the truck, or on the train
 	setTool("Call", free and require(script.Parent.Calls).on(), "Call", { ready = true })
 	setTool("Drop", free and char:GetAttribute("Carrying") ~= nil, "Drop", { ready = true })
-	setTool("Crouch", free, char and char:GetAttribute("Crouch") and "Stand up" or "Crouch", { ready = true, on = survivor and char:GetAttribute("Crouch") == true })
-	setTool("Sprint", free, "Run", { ready = survivor and (char:GetAttribute("Stamina") or 1) > 0.05, on = survivor and char:GetAttribute("Sprinting") })
+	setTool("Crouch", free and not char:GetAttribute("Hiding"), char and char:GetAttribute("Crouch") and "Stand up" or "Crouch", { ready = true, on = survivor and char:GetAttribute("Crouch") == true })
+	setTool("Sprint", free and not char:GetAttribute("Hiding"), "Run", { ready = survivor and (char:GetAttribute("Stamina") or 1) > 0.05, on = survivor and char:GetAttribute("Sprinting") })
 	setTool("Flashlight", free, "Light", { ready = true, on = survivor and char:GetAttribute("LightOn") == true })
 	setTool("Stun", free, flares > 0 and "Flare" or "No flare", { ready = flares > 0 })
 	local hunting = monster and phase == "Hunt"
