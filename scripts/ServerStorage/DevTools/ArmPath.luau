@@ -3,7 +3,7 @@
      It plays "Swing" and "SwingLow" on a copy of the body in steps of a hundred and twentieth of a second and prints rows
      { time, shoulder, tip }, measured from the middle of the body, ready to paste. tip: a piece in the hand whose far end counts;
      bone = "Sack3", off = V3: a bone that counts instead, and how far
-     from it the end is; left out, it is the end of the middle finger. left = true: the other arm. every: print each nth row. ]]
+     from it the end is; left out, it is the end of the middle finger. left = true: the other arm. act = "Swing2": another blow. every: print each nth row. ]]
 return function(id, o)
 	local box = Instance.new("Folder") -- fresh copies, because require remembers the first reading of a script
 	for _, name in { "Shared", "Client", "Cinema" } do
@@ -26,7 +26,7 @@ return function(id, o)
 		local plain = bone and bone.WorldCFrame.Rotation:Inverse()
 		local arm, hand = body[side .. "UpperArm"], body[side .. "Hand"]
 		local out = {}
-		for _, act in { "Swing", "SwingLow" } do
+		for _, act in { o.act or "Swing", (o.act or "Swing") .. "Low" } do
 			local m = Motion.new(body, id)
 			m.preview, m.time = true, 0
 			m:play(act, 1)

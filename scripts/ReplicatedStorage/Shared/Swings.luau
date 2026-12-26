@@ -1,12 +1,19 @@
 --[[ How every monster's arm goes when it strikes, and the leap that goes with it.
      Game/Combat hits whoever the arm touches on this way and nobody else, so the attack is what everybody sees.
-       Swings.path(id, low)       { speed, strike, contact, to, act, path = { { time, shoulder, claws }, ... }, duck } from the middle of the
-                                  body at scale 1. Times are in the animation's own seconds. nil = no arm (yet): Combat measures
-                                  duck = true: it goes over whoever crouches
+       Swings.path(id, low, second)  { speed, strike, contact, to, act, path = { { time, shoulder, claws }, ... } } from the middle of the
+                                  body at scale 1. Times are in the animation's own seconds. nil = no arm (yet): Combat measures. And if it is so:
+                                  duck = true    it goes over whoever crouches
+                                  both = true    the other arm does the same on its side
+                                  wide = studs   thicker than an arm
+                                  part = 0.75    it gets only so much of Reach
+                                  fixed = true   it leaps where it looked at the click, and can't turn any more
+                                  slide = secs   if it hits nobody it goes on sliding for so long
+                                  again = true   if it hits nobody the second blow follows by itself: ARMS.<Id>2
        Swings.low(root, them)     true = the one in front crouches or stands lower: it bends down for them ("SwingLow", low = true everywhere here)
-       Swings.push(root, id, them, low)  one frame of the leap (server, for a bot)
-       Swings.throw(root, id, them, low, done)  the whole leap (Client/Controls, for a player). done: the arm is furthest out.
+       Swings.push(root, id, them, S, look)  one frame of the leap (server, for a bot)
+       Swings.throw(root, id, them, S, done)  the whole leap (Client/Controls, for a player). done: the arm is furthest out.
                                   Swings.stop() ends it early
+       Swings.slide(root, look, t)  one frame of sliding on, t = 0..1 of the way through it
      The numbers were read from the running animation (ServerStorage.DevTools.ArmPath, method/attacks.md). Whoever changes a Swing in Cinema/Moves reads them again. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -18,45 +25,46 @@ local SPRINT_LEFT = 1 -- somebody who runs gains about this much more than the m
 
 -- size: the body these were read from. strike: seconds from the click until the arm is furthest out.
 local ARMS = {
-	Bigfoot = {
-		size = 1.15, strike = 0.3, contact = 0.383,
+	Bigfoot = { -- both fists together, like a hammer. Long to see coming, and no way out from under it. x = 0: two arms, one blow
+		size = 1.15, strike = 0.5, contact = 0.533, wide = 0.6,
 		path = {
-			{ 0.342, V3(1.2, 3.5, 0.2), V3(6.1, 0.6, -1.6) },
-			{ 0.358, V3(1.4, 3.4, -0.5), V3(5.1, -0.4, -3.5) },
-			{ 0.375, V3(1.4, 3, -1.5), V3(2.8, -1.9, -4.9) },
-			{ 0.392, V3(1.2, 2.2, -2.6), V3(-0.6, -3.3, -4.8) },
-			{ 0.408, V3(0.8, 1.6, -3.2), V3(-3, -3.3, -3.3) },
-			{ 0.425, V3(0.7, 1.4, -3.3), V3(-3.9, -2.6, -2.4) },
+			{ 0.5, V3(0, 2.9, 0), V3(0, 6.2, -2.9) },
+			{ 0.508, V3(0, 2.8, -0.6), V3(0, 5.2, -4.3) },
+			{ 0.517, V3(0, 2.5, -1.1), V3(0, 3.7, -5.6) },
+			{ 0.525, V3(0, 2.2, -1.7), V3(0, 1.7, -6.3) },
+			{ 0.533, V3(0, 1.7, -2.3), V3(0, -0.7, -6.3) },
+			{ 0.542, V3(0, 1.1, -2.8), V3(0, -2.6, -5.4) },
 		},
 		low = {
-			{ 0.333, V3(1.3, 2.9, -0.5), V3(6.4, -0.2, -0.7) },
-			{ 0.35, V3(1.4, 2.7, -1.1), V3(5.7, -1.4, -2.3) },
-			{ 0.367, V3(1.5, 2.2, -1.9), V3(4.1, -3, -3.6) },
-			{ 0.383, V3(1.3, 1.4, -2.8), V3(1.4, -4.7, -3.8) },
-			{ 0.4, V3(0.8, 0.2, -3.4), V3(-2.1, -5.2, -2.3) },
-			{ 0.417, V3(0.7, 0, -3.5), V3(-3.2, -4.4, -1.5) },
+			{ 0.5, V3(0, 2.4, -0.4), V3(0, 5.2, -3.7) },
+			{ 0.508, V3(0, 2.2, -0.9), V3(0, 4.1, -5) },
+			{ 0.517, V3(0, 1.9, -1.5), V3(0, 2.4, -6) },
+			{ 0.525, V3(0, 1.4, -2), V3(0, 0.3, -6.5) },
+			{ 0.533, V3(0, 0.9, -2.5), V3(0, -2.1, -6.1) },
+			{ 0.542, V3(0, 0.3, -2.9), V3(0, -3.8, -5) },
 		},
 	},
-	Yeti = {
-		size = 1.22, strike = 0.32, contact = 0.4,
+	Yeti = { -- he throws himself at you, both paws first, and slides on if you are not there any more
+		size = 1.22, strike = 0.4, contact = 0.425, both = true, wide = 0.4, fixed = true, slide = 0.6,
 		path = {
-			{ 0.342, V3(1.3, 4.2, 0.6), V3(8.1, 2.9, -1.2) },
-			{ 0.358, V3(1.4, 4.1, 0.1), V3(7.6, 2, -3.3) },
-			{ 0.375, V3(1.7, 3.9, -0.6), V3(6.2, 0.6, -5.6) },
-			{ 0.392, V3(1.8, 3.4, -1.6), V3(3.3, -1.3, -7.3) },
-			{ 0.408, V3(1.7, 2.4, -2.8), V3(-1, -3.1, -7.3) },
-			{ 0.425, V3(1.3, 1.3, -3.6), V3(-4.5, -3.3, -5.4) },
-			{ 0.442, V3(1.1, 1.1, -3.8), V3(-5.2, -3, -4.4) },
+			{ 0.358, V3(1.9, 1.6, -2.7), V3(4.5, -4.1, -4.5) },
+			{ 0.375, V3(1.9, 1.4, -2.9), V3(4.1, -4.3, -5.5) },
+			{ 0.392, V3(1.9, 1.2, -3.2), V3(3.6, -4.4, -6.6) },
+			{ 0.4, V3(1.9, 1.1, -3.4), V3(3.3, -4.3, -7.2) },
+			{ 0.408, V3(1.9, 1, -3.5), V3(2.9, -4.2, -7.8) },
+			{ 0.417, V3(1.9, 0.8, -3.7), V3(2.5, -4, -8.5) },
+			{ 0.425, V3(1.9, 0.8, -3.7), V3(2.3, -3.9, -8.7) },
+			{ 0.45, V3(1.9, 0.7, -3.7), V3(2.3, -4, -8.7) },
 		},
 		low = {
-			{ 0.325, V3(1.5, 3.5, -0.2), V3(8.4, 1.9, -0.5) },
-			{ 0.342, V3(1.6, 3.4, -0.5), V3(8.3, 1, -1.8) },
-			{ 0.358, V3(1.7, 3.2, -1), V3(7.7, -0.3, -3.4) },
-			{ 0.375, V3(1.9, 2.8, -1.7), V3(6.2, -2.2, -5.1) },
-			{ 0.392, V3(2, 2, -2.6), V3(3.4, -4.5, -6.1) },
-			{ 0.408, V3(1.8, 0.8, -3.4), V3(-0.8, -6.1, -5.5) },
-			{ 0.425, V3(1.3, -0.6, -3.8), V3(-4.1, -5.8, -3.7) },
-			{ 0.442, V3(1.2, -0.8, -3.9), V3(-4.9, -5.2, -2.9) },
+			{ 0.358, V3(1.9, 0.8, -2.8), V3(4.5, -5, -4.2) },
+			{ 0.375, V3(1.9, 0.6, -3), V3(4.2, -5.3, -5.1) },
+			{ 0.392, V3(1.9, 0.4, -3.3), V3(3.6, -5.4, -6.2) },
+			{ 0.4, V3(1.9, 0.3, -3.4), V3(3.3, -5.4, -6.8) },
+			{ 0.408, V3(1.9, 0.2, -3.6), V3(2.9, -5.3, -7.5) },
+			{ 0.417, V3(1.9, 0, -3.7), V3(2.5, -5.2, -8.1) },
+			{ 0.425, V3(1.9, 0, -3.8), V3(2.3, -5.1, -8.4) },
+			{ 0.45, V3(1.9, -0.1, -3.8), V3(2.4, -5.2, -8.3) },
 		},
 	},
 	ElSilbon = { -- his sack: slow and wide, and whoever goes down after he has begun is under it
@@ -90,24 +98,52 @@ local ARMS = {
 			{ 0.8, V3(-0.8, -1.6, -2.8), V3(-6.9, -3.3, -4.8) },
 		},
 	},
-	Wendigo = {
-		size = 1, strike = 0.3, contact = 0.6,
+	Wendigo = { -- a short claw, quick. If it hits nobody the long one comes out of the same turn
+		size = 1, strike = 0.28, contact = 0.325, part = 0.75, again = true,
 		path = {
-			{ 0.55, V3(0.7, 1.7, -0.1), V3(6.4, 0.7, -1.1) },
-			{ 0.567, V3(0.8, 1.6, -0.4), V3(5.6, -0.5, -3.1) },
-			{ 0.583, V3(0.8, 1.4, -0.8), V3(3.5, -2, -4.8) },
-			{ 0.6, V3(0.6, 1.2, -1.3), V3(0.3, -3.3, -5.3) },
-			{ 0.617, V3(0.3, 0.8, -1.8), V3(-3.3, -3.6, -3.6) },
-			{ 0.633, V3(0.1, 0.7, -2), V3(-4.6, -2.9, -2.1) },
-			{ 0.65, V3(0, 0.7, -2), V3(-5.2, -2.2, -1.1) },
+			{ 0.283, V3(1, 1.6, -0.3), V3(4.6, 2.9, -3.1) },
+			{ 0.292, V3(0.9, 1.6, -0.4), V3(4.2, 2.5, -3.8) },
+			{ 0.3, V3(0.9, 1.5, -0.6), V3(3.7, 1.9, -4.6) },
+			{ 0.308, V3(0.8, 1.4, -0.8), V3(2.9, 1.3, -5.3) },
+			{ 0.317, V3(0.7, 1.3, -1), V3(1.9, 0.6, -5.8) },
+			{ 0.325, V3(0.6, 1.2, -1.2), V3(0.5, -0.2, -6.1) },
+			{ 0.333, V3(0.4, 1.1, -1.4), V3(-1, -0.9, -5.9) },
+			{ 0.342, V3(0.2, 1, -1.5), V3(-2.5, -1.4, -5.3) },
+			{ 0.358, V3(0.1, 1, -1.5), V3(-3.7, -1.3, -4.4) },
 		},
 		low = {
-			{ 0.55, V3(0.7, 0.8, -0.6), V3(6.4, -0.6, -1.1) },
-			{ 0.567, V3(0.8, 0.7, -0.9), V3(5.5, -2.3, -2.7) },
-			{ 0.583, V3(0.7, 0.4, -1.3), V3(3.5, -4.1, -3.8) },
-			{ 0.6, V3(0.6, 0.1, -1.7), V3(0.3, -5.5, -3.8) },
-			{ 0.617, V3(0.2, -0.4, -2.1), V3(-3.1, -5.3, -2.1) },
-			{ 0.633, V3(0, -0.5, -2.2), V3(-4.4, -4.4, -0.9) },
+			{ 0.283, V3(1, 0.7, -0.7), V3(4.6, 1, -3.8) },
+			{ 0.292, V3(0.9, 0.7, -0.9), V3(4.2, 0.3, -4.4) },
+			{ 0.3, V3(0.9, 0.6, -1), V3(3.7, -0.4, -4.9) },
+			{ 0.308, V3(0.8, 0.4, -1.2), V3(2.9, -1.2, -5.4) },
+			{ 0.317, V3(0.7, 0.3, -1.4), V3(1.9, -2, -5.7) },
+			{ 0.325, V3(0.5, 0.2, -1.5), V3(0.5, -2.9, -5.7) },
+			{ 0.333, V3(0.4, 0, -1.7), V3(-1, -3.5, -5.3) },
+			{ 0.342, V3(0.2, -0.1, -1.8), V3(-2.4, -3.8, -4.5) },
+			{ 0.358, V3(0, -0.2, -1.8), V3(-3.6, -3.5, -3.7) },
+		},
+	},
+	Wendigo2 = { -- the other arm, all of it
+		size = 1, strike = 0.38, contact = 0.358,
+		path = {
+			{ 0.325, V3(-1, 1.4, -0.6), V3(-6.2, -0.1, -1.8) },
+			{ 0.333, V3(-1, 1.3, -0.8), V3(-5.6, -0.9, -3.1) },
+			{ 0.342, V3(-0.9, 1.1, -1.1), V3(-4.5, -1.8, -4.2) },
+			{ 0.35, V3(-0.7, 1, -1.4), V3(-3, -2.7, -4.9) },
+			{ 0.358, V3(-0.5, 0.8, -1.6), V3(-1.1, -3.5, -5.2) },
+			{ 0.367, V3(-0.3, 0.7, -1.8), V3(1, -3.9, -4.9) },
+			{ 0.375, V3(0, 0.5, -2), V3(3, -3.9, -3.8) },
+			{ 0.392, V3(0.3, 0.4, -2), V3(4.6, -3.2, -2.2) },
+		},
+		low = {
+			{ 0.325, V3(-1, 0.5, -1), V3(-6.2, -1.5, -1.6) },
+			{ 0.333, V3(-1, 0.3, -1.2), V3(-5.6, -2.6, -2.5) },
+			{ 0.342, V3(-0.9, 0.1, -1.4), V3(-4.5, -3.7, -3.3) },
+			{ 0.35, V3(-0.7, -0.1, -1.7), V3(-3, -4.8, -3.8) },
+			{ 0.358, V3(-0.5, -0.3, -1.9), V3(-1.2, -5.5, -3.8) },
+			{ 0.367, V3(-0.3, -0.5, -2), V3(0.8, -5.9, -3.3) },
+			{ 0.375, V3(0, -0.7, -2.1), V3(2.8, -5.6, -2.3) },
+			{ 0.392, V3(0.3, -0.8, -2.1), V3(4.4, -4.5, -0.9) },
 		},
 	},
 	Krampus = { -- the birch, straight down in front of him. Its twigs count, so it reaches far and hits nobody beside him
@@ -135,7 +171,7 @@ local ARMS = {
 	},
 }
 local function ready(a, path)
-	local S = { duck = a.duck and path == a.path, size = a.size, strike = a.strike, contact = a.contact, speed = a.contact / a.strike, path = path, far = 0, to = path[#path][1] }
+	local S = { duck = a.duck and path == a.path, both = a.both, wide = a.wide or 0, part = a.part or 1, fixed = a.fixed, slide = a.slide, again = a.again, size = a.size, strike = a.strike, contact = a.contact, speed = a.contact / a.strike, path = path, far = 0, to = path[#path][1] }
 	for _, k in path do
 		S.far = math.max(S.far, -k[3].Z)
 		k[2] /= a.size
@@ -143,13 +179,14 @@ local function ready(a, path)
 	end
 	return S
 end
-for _, a in ARMS do
+for id, a in ARMS do
 	a.high, a.low = ready(a, a.path), ready(a, a.low)
-	a.high.act, a.low.act = "Swing", "SwingLow"
+	a.high.act = id:sub(-1) == "2" and "Swing2" or "Swing"
+	a.low.act = a.high.act .. "Low"
 end
 
-function Swings.path(id, low)
-	local a = ARMS[id]
+function Swings.path(id, low, second)
+	local a = ARMS[second and id .. "2" or id]
 	return a and (low and a.low or a.high)
 end
 
@@ -211,21 +248,27 @@ end)
 
 -- One moment of the leap. It is as long as the Reach slider in the F2 menu says, and stops where the arm reaches them well: it
 -- never runs past anybody, and somebody right in front of it isn't jumped over.
-function Swings.push(root, id, them, low)
+function Swings.push(root, id, them, S, look)
 	local hum = root.Parent and root.Parent:FindFirstChildOfClass("Humanoid")
 	if not hum or root.Anchored or hum.FloorMaterial == Enum.Material.Air or flat(root.CFrame.LookVector).Magnitude < 0.01 then
 		return
 	end
-	local S = Swings.path(id, low)
-	local look = flat(root.CFrame.LookVector).Unit
+	look = S.fixed and look or flat(root.CFrame.LookVector).Unit
 	local _, _, ahead = nearest(root, them)
 	if ahead < S.far * 0.75 then
 		drive(root, Vector3.zero)
 		return
 	end
 	local legs = math.max(0, hum.MoveDirection:Dot(look)) * hum.WalkSpeed
-	local leap = math.max(0, Config.Cryptids[id].Reach - S.far - Swings.touch + SPRINT_LEFT) / S.strike
+	local leap = math.max(0, Config.Cryptids[id].Reach * S.part - S.far - Swings.touch + SPRINT_LEFT) / S.strike
 	drive(root, look * (legs + leap))
+end
+
+local SLIDE = 21
+function Swings.slide(root, look, t)
+	if not root.Anchored then
+		drive(root, look * SLIDE * (1 - t) ^ 1.4)
+	end
 end
 
 local going
@@ -236,21 +279,33 @@ function Swings.stop()
 	end
 end
 
-function Swings.throw(root, id, them, low, done)
+function Swings.throw(root, id, them, S, done)
 	Swings.stop()
-	local ends = os.clock() + ARMS[id].strike
+	local ends, look, over = os.clock() + S.strike, flat(root.CFrame.LookVector).Unit, nil
 	going = RunService.PreSimulation:Connect(function()
 		local char = root.Parent
 		if not char or char:GetAttribute("Stunned") or char:GetAttribute("Killing") then
 			Swings.stop()
 			return
 		end
+		if over then -- until the server says that it hit somebody (Client/Effects stops it), or it is slow again
+			local t = (os.clock() - ends) / S.slide
+			if t >= 1 then
+				Swings.stop()
+			else
+				Swings.slide(root, look, t)
+			end
+			return
+		end
 		if os.clock() > ends then
-			Swings.stop()
+			over = S.slide ~= nil
+			if not over then
+				Swings.stop()
+			end
 			done()
 			return
 		end
-		Swings.push(root, id, them, low)
+		Swings.push(root, id, them, S, look)
 	end)
 end
 

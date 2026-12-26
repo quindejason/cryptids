@@ -308,8 +308,8 @@ for _, m in script.Parent.Parent:WaitForChild("Cinema"):WaitForChild("Moves"):Ge
 end
 
 -- "SwingLow": the same swing with the back bent, for somebody who crouches. Swing.low = by how much. Shared/Swings has both ways.
-for _, m in Moves do
-	local swing = m.Acts and m.Acts.Swing
+local function bend(m, name)
+	local swing = m.Acts and m.Acts[name]
 	if swing and swing.low then
 		local low = table.clone(swing)
 		low.keys = {}
@@ -324,8 +324,12 @@ for _, m in Moves do
 			end
 			low.keys[i] = { k[1], pose, snap = k.snap }
 		end
-		m.Acts.SwingLow = low
+		m.Acts[name .. "Low"] = low
 	end
+end
+for _, m in Moves do
+	bend(m, "Swing")
+	bend(m, "Swing2")
 end
 
 local Curve = require(script.Parent.Curve)

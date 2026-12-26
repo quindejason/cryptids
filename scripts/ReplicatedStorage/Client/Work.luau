@@ -98,7 +98,7 @@ local function reach(w, dt)
 			w.at = V2(clamp(w.at.X + s.X * 2.6 * dt, -2.6, 2.6), clamp(w.at.Y + s.Y * 2.6 * dt, -1.6, 1.6))
 			return w.at, UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, Enum.KeyCode.ButtonR2)
 		elseif stage.kind == "turn" then
-			return stage.at[w.i] + s * 0.9, s.Magnitude > 0.5
+			return (stage.at[w.i] or stage.at[1]) + s * 0.72 * (stage.wide or 1.25), s.Magnitude > 0.5
 		elseif stage.kind == "stroke" then -- the stick lies on the way of the pull: from one end to the other
 			local way = w.there - w.here
 			local k = clamp(s:Dot(way.Unit) / 1.7 + 0.5, 0, 1)
@@ -193,6 +193,10 @@ local Kinds = {}
 Kinds.turn = {
 	begin = function(w, s)
 		w.pieces = {}
+		w.grips = s.grips and w.on:FindFirstChild(s.grips)
+		if w.grips then
+			return
+		end
 		for i, at in s.at do
 			w.pieces[i] = thing(w, s.piece, 0.78)
 		end
@@ -201,10 +205,10 @@ Kinds.turn = {
 	step = function(w, s, dt)
 		local done = w.step - w.first
 		w.i = math.min(done + 1, s.n)
-		local z, at = s.z, s.at[w.i]
+		local z, at, wide = s.z, s.at[w.i] or s.at[1], s.wide or 1.25
 		local v = w.at - at
 		local a = math.atan2(v.Y, v.X)
-		if w.hold and v.Magnitude > 0.12 and v.Magnitude < 2.2 and done < s.n and os.clock() > w.waits then
+		if w.hold and v.Magnitude > 0.1 * wide and v.Magnitude < math.max(2.2, wide * 0.8) and done < s.n and os.clock() > w.waits then
 			if w.last then
 				local d = (w.last - a + pi) % (2 * pi) - pi -- with the clock
 				d = clamp(d, -1, 1)
@@ -233,11 +237,17 @@ Kinds.turn = {
 		local shake = os.clock() < w.waits and math.sin(os.clock() * 70) * 0.05 or 0
 		w.arm = View.ease(w.arm or 0.6, w.hands and (w.arm or 0) + ((-w.hands - pi / 2 - (w.arm or 0) + pi) % (2 * pi) - pi) or 0.6, 18, dt)
 		put(w, w.tool, CF(at.X + shake, at.Y, z + 0.34 * (1 - k) + 0.05) * CFrame.Angles(0, 0, w.arm))
+		if w.grips then -- a crank: its handle goes where your hand goes, round its own spindle
+			local rest = w.grips:GetAttribute("Rest")
+			w.crank = View.ease(w.crank or 0, w.hands and (w.crank or 0) + ((-w.hands - pi / 2 - (w.crank or 0) + pi) % (2 * pi) - pi) or w.crank or 0, 20, dt)
+			local face = w.pane.Rotation
+			w.grips:PivotTo(CFrame.new(rest.Position) * (face * CFrame.Angles(0, 0, w.crank + shake) * face:Inverse()) * rest.Rotation)
+		end
 		w.part = k
 		local c, px = onScreen(w, V3(at.X, at.Y, z + 0.3))
 		rings[1].frame.Visible = done < s.n
 		place(rings[1].frame, c)
-		rings[1].frame.Size = UDim2.fromOffset(px * 1.25, px * 1.25)
+		rings[1].frame.Size = UDim2.fromOffset(px * wide, px * wide)
 		if k >= 1 and done < s.n and not w.next then
 			step(w)
 		end
@@ -436,7 +446,8 @@ Kinds.stroke = {
 			w.thing = thing(w, s.scene[1], s.scene[4])
 			put(w, w.thing, CF(s.scene[2]) * s.scene[3])
 		end
-		w.tool = s.tool and thing(w, s.tool, s.size) or thing(w, "item", s.item and s.item[3])
+		w.grips = s.grips and w.on:FindFirstChild(s.grips)
+		w.tool = not s.grips and (s.tool and thing(w, s.tool, s.size) or thing(w, "item", s.item and s.item[3])) or nil
 		if s.lay then
 			local p = w.job.stages[1].pieces[1]
 			w.laid = thing(w, p.model, p.size)
@@ -508,9 +519,12 @@ Kinds.stroke = {
 		end
 		local p = from + way * w.p
 		local shake = os.clock() < w.waits and math.sin(os.clock() * 70) * 0.05 or 0
-		if s.tool then
+		if w.grips then -- its Rest says where it is when nobody pulls
+			local f = s.lift[1] + (s.lift[2] - s.lift[1]) * math.min(1, (done + (w.p < 1 and w.p or 0)) / s.n)
+			w.grips:PivotTo(w.grips:GetAttribute("Rest") * CF(0, f, 0))
+		elseif s.tool then
 			put(w, w.tool, CF(p.X + shake, p.Y, 0.12) * CFrame.Angles(0, flip < 0 and pi or 0, 0) * s.hold)
-		else
+		elseif s.item then
 			local i = s.item
 			put(w, w.tool, CF(p.X + shake + i[1].X, p.Y + i[1].Y, i[1].Z) * i[2])
 		end
@@ -722,13 +736,15 @@ function Work.show(part, name, done)
 	w.part, w.roll = 0, (w.seed % 1 - 0.5) * 2.4
 	w.base = workspace.CurrentCamera.CFrame
 	w.item = char:FindFirstChild(char:GetAttribute("Carrying") or "")
-	local spot = part.Position + (job.lift and V3(0, job.lift, 0) or V3())
+	local spot = (job.spot and part:FindFirstChild(job.spot) or part).Position + (job.lift and V3(0, job.lift, 0) or V3())
 	local eye = workspace.CurrentCamera.CFrame.Position
 	local flat = (eye - spot) * V3(1, 0, 1)
 	flat = flat.Magnitude > 0.2 and flat.Unit or -root.CFrame.LookVector
 	local owner = job.side and part:FindFirstAncestorOfClass("Model")
 	if owner then
 		flat = owner:GetPivot():VectorToWorldSpace(job.side.Unit)
+	elseif job.face then
+		flat = part.CFrame:VectorToWorldSpace(job.face)
 	end
 	local up = math.rad(job.pitch or 10)
 	local way = flat * math.cos(up) + V3(0, math.sin(up), 0)
@@ -737,8 +753,8 @@ function Work.show(part, name, done)
 	local rp = RaycastParams.new()
 	rp.FilterDescendantsInstances = { char }
 	rp.RespectCanCollide = true
-	local hit = workspace:Raycast(w.pane.Position, way * (FAR + 0.4), rp)
-	w.far = hit and math.max(2.6, hit.Distance - 0.4) or FAR
+	local hit = workspace:Raycast(w.pane.Position, way * ((job.far or FAR) + 0.4), rp)
+	w.far = hit and math.max(2.6, hit.Distance - 0.4) or job.far or FAR
 	w.eye = w.pane * CF(0, 0, w.far)
 	w.twigs = between(w, part)
 	w.own = {} -- your body, your torch and what you carry: not in this picture

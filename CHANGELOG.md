@@ -763,3 +763,11 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **At a wall and on a slope** he moves back with the sack and it stands on the real ground.
 - **Checked:** PoseAudit clean (stand, walk, run, count), SwingBench 17 of 17, both players' eyes in play at 844x390, boxes still open, no errors.
 - **Untested:** real people, a real phone, a gamepad, a very short avatar beside him while he kneels. His film was watched once more with the new body: fine. `_G.film("ElSilbon", …)` in Edit hangs and leaves its people behind (removed); watch it in a round instead.
+### 2026-12-26 11:10 ET | bradyf81's Claude (monsters)
+**Second objectives, and own blows for Bigfoot, the Yeti and the Wendigo. Saved in the shared place as version 411, not published.**
+- **Second objectives:** Bigfoot: winch two of three log jams loose before the truck can leave. Wendigo: the boiler goes cold, bring firewood to any car. El Silbón: ring chimes, at the end all seven sound and he has to listen (starts when his new village is in). Yeti: a real plunger to pull up and push down. Krampus waits for his bells. `Kit:several` is the same job at several places.
+- **Blows:** Bigfoot swings both fists down like a hammer (0.5 s). The Yeti throws himself at you and slides on if you are gone (16 studs). The Wendigo claws short, and if that misses, long with the other arm. Each miss costs its own time. New fields in `Shared/Swings`, see `method/attacks.md`.
+- **Flashlight:** a monster right in front of you was a black shape even in your beam. Fixed for all.
+- **Tools:** `DevTools/RoundBench` plays whole rounds with bots and writes down every stage.
+- **Checked:** whole rounds with six bots and a peaceful monster for all five (170 to 313 s), SwingBench right for all three, executions at walls and slopes as the Yeti, every new blow seen through the monster's and the survivor's eyes at 844x390, no errors.
+- **Untested:** real people, a real phone, a gamepad, sounds by ear. PoseAudit still finds the head half a stud into the shoulders in Bigfoot's and the Yeti's deepest bend, as in their older moves. It can't be seen in the pictures.

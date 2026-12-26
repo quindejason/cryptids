@@ -19,3 +19,6 @@ It was the reason why the dance floor of El Silbon's film jumped from black to b
 2. A film opens in the dark: place and year are heard first, the picture comes up from 2.1 to 3.4 seconds.
 3. Cuts inside a film stay within 180 studs, or have 2.3 seconds of black.
 4. A hall or stage that needs light at once stands close to where the camera was before (the roll's hall hangs right under the lobby).
+
+## A flashlight is weak right in front of itself
+Seen 26 Dec 2026: with the torch on him, Bigfoot was well lit at 16 studs and a black wall at 9, so nobody could see his arms go up. Shadows had nothing to do with it (the same with `Shadows = false`), and a brighter or wider `SpotLight` hardly helped. A small `PointLight` (range 16, brightness 1.3 times the map's torch) a few studs ahead of the eye does it. `Client/Night`, `shine`: only while a monster is in the beam and closer than 20 studs. Place it away from the lamp in your own hand, or that turns pale.

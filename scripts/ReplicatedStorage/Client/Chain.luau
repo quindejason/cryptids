@@ -351,7 +351,7 @@ local function heaving()
 			pulling = nil
 		end
 		if not pulling then
-			pulling = Beat.start({ word = friend and "HELP THEM" or "HEAVE", line = friend and "Pull them off the chain when the hook is in the light" or "Press when the hook is in the light", room = 0.2, once = 0.85, press = function(good)
+			pulling = Beat.start({ word = friend and "HELP THEM" or "HEAVE", line = friend and "Pull them off the chain when the mark is in the light" or "Press when the mark is in the light", room = 0.2, once = 0.85, press = function(good)
 				Action:FireServer("Heave", good)
 			end })
 			pulling.friend = friend

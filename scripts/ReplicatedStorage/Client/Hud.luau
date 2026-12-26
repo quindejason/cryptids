@@ -298,7 +298,12 @@ function Hud.announce(text)
 	announce.Text = text
 	announceUntil = os.clock() + 4.5
 end
+local later -- a line that came while your hands were busy (Client/Work): it would lie across the picture
 function Hud.hint(text)
+	if View.working then
+		later = { text, os.clock() }
+		return
+	end
 	hint.Text = text
 	hints.Size = UDim2.fromOffset(600, #text > 42 and 68 or 40) -- two lines for the long ones (they were cut off), and time to read them
 	hintUntil = os.clock() + math.max(2.4, 0.9 + #text * 0.055)
@@ -315,6 +320,12 @@ function Hud.hit(kill)
 	markAt, markRed = os.clock(), kill == true
 end
 local function stepMark()
+	if later and not View.working then
+		if os.clock() - later[2] < 9 then
+			Hud.hint(later[1])
+		end
+		later = nil
+	end
 	local t = (os.clock() - markAt) / 0.42
 	for i, s in strokes do
 		local a = math.rad(i * 90 - 45)

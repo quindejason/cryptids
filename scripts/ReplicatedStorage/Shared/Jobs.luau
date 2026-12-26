@@ -6,13 +6,14 @@
        - walk away and it stops. What is done stays done, for the next one too
      A job = stages, one after the other. A stage = kind, n steps, say (what to do), sound for a step, slip for a mistake. Places are studs on a pane in front
      of your eyes: x to the right, y up, z towards you.
-       turn    hold and go round each of `at`. turns: so often. tool, piece: from WorkKit
-       pour    hold, and keep the hook in the light. A step is a quarter of the can
+       turn    hold and go round each of `at`. turns: so often. tool, piece: from WorkKit. grips = a crank of the thing itself, wide = how big its circle is
+       pour    hold, and keep the mark in the light. A step is a quarter of the can
        fit     drag every piece to where it belongs. to = { x, y }, or on = a point of the thing itself
-       stroke  hold and pull from `from` to `to`. fast = only a quick one counts (a match). heap: earth or snow that goes along
+       stroke  hold and pull from `from` to `to`. fast = only a quick one counts (a match). grips: a model of the thing itself moves with it, lift = from so high to so high. heap: earth or snow that goes along
        beat    press at the right moment (Client/Beat)
      item = how the thing you carried is held there: { at, turn, size }. pitch = how far from above you look (degrees). seconds = how long a bot takes.
-     side = from where you look, as seen from the model it belongs to (else from where you stand). out = so far in front of the thing, 0.9 if not said.
+     side = from where you look, as seen from the model it belongs to (else from where you stand). face = the same, as seen from the thing itself.
+     out = so far in front of the thing, 0.9 if not said. far = from there to your eyes. spot = the piece of it you work at.
      many = several people at once, and every step of each counts. own = everybody does their own there. lay = the piece of the first stage lies there, and goes in by sink with every step. ]]
 local V2, V3 = Vector2.new, Vector3.new
 local function deg(x, y, z)
@@ -49,15 +50,22 @@ return {
 		{ kind = "stroke", n = 4, scene = { "HandFunnel", V3(0, 0.75, -0.9), deg(90, 0, 0), 0.8 }, item = { V3(-0.15, -0.35, 0.35), deg(0, 0, 0), 0.9 }, from = V2(0, -0.6), to = V2(0, 0.75), limit = 5, say = "Hold and pull it over the pulley, slowly", sound = "Ratchet", slip = "Clank", tick = "Ratchet" },
 	} },
 	["Gas can"] = { seconds = 7, pitch = 12, own = true, stages = {
-		{ kind = "pour", n = 4, long = 1.35, item = { V3(0.95, 0.55, 0), deg(0, 0, 0), 0.95 }, say = "Hold, and keep the hook in the light", sound = "Pour", slip = "Splash" },
+		{ kind = "pour", n = 4, long = 1.35, item = { V3(0.95, 0.55, 0), deg(0, 0, 0), 0.95 }, say = "Hold, and keep the mark in the light", sound = "Pour", slip = "Splash" },
 	} },
-	Engine = { seconds = 6, pitch = 0, stages = { { kind = "beat", n = 5, word = "START", say = "Press when the hook is in the light", sound = "Winch", slip = "Boom" } } },
+	Engine = { seconds = 6, pitch = 0, stages = { { kind = "beat", n = 5, word = "START", say = "Press when the mark is in the light", sound = "Winch", slip = "Boom" } } },
+
+	-- the winch at the creek: once round for every tooth, and the logs give way
+	Winch = { seconds = 9, pitch = 6, face = V3(-1, 0, 0), spot = "Lever", far = 6.4, out = 1.6, stages = {
+		{ kind = "turn", n = 6, turns = 1, at = { V2(0, 0) }, z = 0, wide = 4, grips = "Lever", say = "Hold and turn the crank round, not too fast", sound = "Lever", slip = "Clank", tick = "Ratchet" },
+	} },
 
 	-- El Silbón: the bone goes where it lay, then earth over it
 	Bone = { seconds = 7, pitch = 58, own = true, stages = {
 		{ kind = "fit", n = 1, say = "Lay it where it belongs", sound = "BoneSet", slip = "Bones", ghost = true, pieces = { { model = "item", size = 1.15, from = V2(1.9, -0.7), to = V2(0, 0.1), turn = deg(0, 0, 24) } } },
 		{ kind = "stroke", n = 3, tool = "HandSpade", hold = aim(V3(0.72, 0.3, 0.62), V3(-0.55, 0.25, 0.8)), from = V2(1.9, 0), to = V2(0.25, 0), limit = 6.5, heap = Earth, lay = true, spread = 0.55, say = "Hold and push the earth over it", sound = "Dig", slip = "Clank" },
 	} },
+	-- and the chime: one blow for each swing of it
+	Chime = { seconds = 5, pitch = -6, far = 5, stages = { { kind = "beat", n = 4, word = "STRIKE", say = "Strike when the mark is in the light", slip = "Bones" } } },
 	-- Krampus: the present into the boots, then a match for the lamp beside them
 	Present = { seconds = 6, pitch = 34, stages = {
 		{ kind = "fit", n = 1, say = "Put it into the boots", sound = "Pickup", slip = "LogDrop", pieces = { { model = "item", size = 0.52, from = V2(1.95, 0.3), to = V2(0, 0.5), into = 0.75, turn = deg(8, 20, 0) } } },
@@ -68,7 +76,16 @@ return {
 		{ kind = "fit", n = 1, say = "Push the charge into the hole", sound = "DynamiteBox", slip = "LogDrop", pieces = { { model = "item", size = 0.68, from = V2(1.8, -0.3), to = V2(0, 0.15), into = 0.9, turn = aim(V3(0, 0.62, 0.79), V3(0, -0.79, 0.62)) * deg(0, 0, 90) } } },
 		{ kind = "stroke", n = 3, tool = "HandRod", hold = aim(V3(0, 0.62, 0.79), V3(0, -0.79, 0.62)), from = V2(0, 1.25), to = V2(0, 0.2), limit = 4, lay = true, sink = 0.16, say = "Hold and press it home. Gently", sound = "Lever", slip = "Clank" },
 	} },
+	-- and the blasting box: the handle comes up tooth by tooth, then all your weight on it
+	Detonator = { seconds = 5, pitch = 12, lift = 3, stages = {
+		{ kind = "stroke", n = 3, grips = "Handle", lift = { 0, 0.5 }, from = V2(0, 0.4), to = V2(0, 1.5), limit = 4.5, say = "Hold and pull the handle up. Gently", sound = "Lever", slip = "Clank", tick = "Ratchet" },
+		{ kind = "stroke", n = 1, grips = "Handle", lift = { 0.5, -1.7 }, from = V2(0, 1.4), to = V2(0, -0.7), fast = 5, say = "Now push it down, hard", sound = "Plunger", slip = "Clank" },
+	} },
 	-- The Wendigo: somebody lies under it
+	-- wood into the car, one good throw
+	Firewood = { seconds = 3, pitch = 8, stages = {
+		{ kind = "stroke", n = 2, item = { V3(0, 0, 0.2), deg(0, 0, 0), 0.7 }, from = V2(0, -0.8), to = V2(0, 0.8), limit = 9, say = "Hold and swing it up onto the pile", sound = "LogDrop", slip = "LogDrop" },
+	} },
 	Buried = { seconds = 6, pitch = 56, many = true, stages = {
 		{ kind = "stroke", n = 8, tool = "Mitten", hold = CFrame.new(0, -0.75, 0.45) * deg(-28, 0, 0), size = 0.6, from = V2(-0.1, 0), to = V2(2.2, 0.1), limit = 11, heap = Snow, away = true, sides = true, say = "Hold and push the snow away", sound = "Dig", slip = "IceCrack" },
 	} },

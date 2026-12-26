@@ -123,7 +123,7 @@ function Kit:task(part, o)
 			and not actor.beingKilled
 			and not actor.killing
 			and actor.role == (o.role or "Survivor")
-			and (actor.player or not t.workers or not next(t.workers) or job.own) -- a bot doesn't take it out of your hands
+			and (actor.player or not job or job.own or not next(t.workers)) -- a bot doesn't take it out of your hands
 			and (not o.can or o.can(actor))
 	end
 	function t.perform(actor)
@@ -253,7 +253,9 @@ function Kit:hands(t, job)
 			if w.n * QUICK > now - w.since + 0.3 then
 				return t.quit(a) -- no hand is that quick
 			end
-			self:sound(stage(n + 1).sound, part, 0.6, 45)
+			if stage(n + 1).sound then
+				self:sound(stage(n + 1).sound, part, 0.6, 45)
+			end
 			n += 1
 			if job.own then
 				t.own[a] = n
@@ -611,6 +613,45 @@ function Kit:scatter(name, count, folder)
 	for i = 1, count do
 		local spot = spots[(i - 1) % #spots + 1]
 		self:item(name, spot.CFrame)
+	end
+end
+
+-- The same job at several places far apart, and only some of them are needed: whoever wants to stop it can't stand at all of them. Second objectives
+-- are made of this. list = parts. o = { need, label (over each), action, object, job, range, ring = { sound, volume, range, speed(part) } at every step,
+-- done(part, got) }. Waits until enough are done, and closes the others.
+function Kit:several(list, o)
+	local got, open = 0, {}
+	for _, part in list do
+		self:noise(part, false)
+		local clear = self:marker(part, o.label)
+		local t
+		local function close()
+			open[part] = nil
+			t.remove()
+			clear()
+			part:SetAttribute("On", false)
+		end
+		t = self:task(part, {
+			action = o.action, object = o.object, job = o.job, range = o.range or 10,
+			step = function()
+				part:SetAttribute("On", true)
+				local r = o.ring
+				self:sound(r[1], part, r[2], r[3], r[4] and r[4](part))
+			end,
+			done = function()
+				close()
+				got += 1
+				self:progress(got)
+				o.done(part, got)
+			end,
+		})
+		open[part] = close
+	end
+	while got < o.need do
+		task.wait(0.1)
+	end
+	for _, close in table.clone(open) do
+		close()
 	end
 end
 

@@ -142,6 +142,9 @@ return function(kit)
 	kit:objective(1, "Find the parts and fix the truck", need)
 	tell()
 	task.delay(7, function() -- Brady: "Survivor didnt know where to go to find the stuff to repair the truck"
+		if State:GetAttribute("Stage") ~= 1 then
+			return
+		end
 		for _, a in Actors.survivors() do
 			kit:hint(a, "The parts lie in the cabins, sheds and camps. Look into chests and closets too")
 		end
@@ -247,11 +250,49 @@ return function(kit)
 	end
 	State:SetAttribute("Missing", "")
 
-	---------------------------------------------------------------- 2. start it
+	---------------------------------------------------------------- 2. the logs in the creek
+	-- They dam the creek up against the only bridge. Three heaps, far apart, and one is always spare: he can't stand at all of them.
+	-- Whoever winches is loud and stands at the water for ten seconds, so it wants a second pair of eyes.
+	local winches = {}
+	for i = 1, 3 do
+		local winch = kit.props:FindFirstChild("Winch" .. i)
+		if winch and kit.props:FindFirstChild("Jam" .. i) then
+			winch.Lever:SetAttribute("Rest", winch.Lever.CFrame) -- Client/Work turns it
+			table.insert(winches, winch)
+		end
+	end
+	local loose = math.min(#winches, #Actors.survivors() > 2 and 2 or 1)
+	if loose > 0 then
+		kit:announce("The creek is over the bridge. Winch the logs loose")
+		kit:objective(2, loose == 1 and "Winch a log jam loose. Any of them" or "Winch " .. loose .. " log jams loose. Any of them", loose, 4)
+		kit:several(winches, {
+			need = loose, label = "Log jam", action = "Turn the winch", object = "Log jam", job = "Winch", ring = { "Crank", 1, 170 },
+			done = function(winch, got)
+				local jam = kit.props["Jam" .. winch.Name:match("%d+")]
+				kit:sound("Collapse", jam, 1, 260)
+				kit:sound("Splash", jam, 1, 200)
+				local from, gone = jam:GetPivot(), jam:GetAttribute("Gone")
+				task.spawn(function() -- it gives way, tips, and the water takes it down
+					for k = 1, 24 do
+						local f = (k / 24) ^ 1.8
+						jam:PivotTo(from:Lerp(gone, f) * CFrame.Angles(0.35 * f, 0, 0.12 * math.sin(k * 1.3) * (1 - f)))
+						task.wait(0.05)
+					end
+					jam:Destroy()
+				end)
+				if got < loose then
+					kit:announce("One is loose. The water is falling")
+				end
+			end,
+		})
+		task.wait(1.6)
+	end
+
+	---------------------------------------------------------------- 3. start it
 	truck:SetAttribute("Shut", true)
 	kit:sound("HoodSlam", truck.HoodSpot, 0.8, 130)
-	kit:announce("That's all of it. Start the engine")
-	kit:objective(2, "Start the truck. He will hear it", 100)
+	kit:announce("The bridge is clear. Start the engine")
+	kit:objective(loose > 0 and 3 or 2, "Start the truck. He will hear it", 100, loose > 0 and 4 or 3)
 	kit:noise(spots.Start, false)
 	local runs = false
 	local starter
@@ -259,7 +300,7 @@ return function(kit)
 		action = "Start the engine", object = "Crew truck", job = "Engine", range = 10,
 		step = function(n, all)
 			kit:progress(100 * n / all)
-			kit:sound("Winch", spots.Start, 1, 200) -- the starter turns, and he hears it
+			kit:sound("Crank", spots.Start, 1, 200) -- the starter turns, and he hears it
 			spots.Start:SetAttribute("On", true)
 		end,
 		done = function()
@@ -275,9 +316,9 @@ return function(kit)
 	task.wait(1.6)
 	truck:SetAttribute("Running", true)
 
-	---------------------------------------------------------------- 3. get in
+	---------------------------------------------------------------- 4. get in
 	kit:announce("It runs! Everybody in")
-	kit:objective(3, "Get in the truck", #Actors.survivors())
+	kit:objective(loose > 0 and 4 or 3, "Get in the truck", #Actors.survivors(), loose > 0 and 4 or 3)
 	local aboard, leaves, boards = 0, nil, {}
 	kit.safe = function(p) -- bots leave the people in it alone
 		local q = truck:GetPivot():PointToObjectSpace(p)

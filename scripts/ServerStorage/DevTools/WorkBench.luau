@@ -1,7 +1,7 @@
 --[[ Does the work of Shared/Jobs with a hand of its own, for looking at it and for timing it. On the client of a playtest, once you are at it:
        local B = require(WorkBench)   B.play(12, 1)   -> how it went: every step with its second. pace 1 = calm, 2 = in a hurry (it should slip)
        B.at("Wheel") with H = DevTools/Hand: takes what is needed, goes there and begins. Bigfoot: the kind of part, El Silbon: "Bone", Krampus: "Present",
-                                      Yeti: "Dynamite", Wendigo: "Buried"
+                                      Yeti: "Dynamite", "Detonator", Wendigo: "Buried"
        B.hold(x, y, holds)            the hand stays there: for pictures       B.free()   your own hand again ]]
 local player = game:GetService("Players").LocalPlayer
 local Jobs = require(game.ReplicatedStorage.Shared.Jobs)
@@ -16,7 +16,7 @@ end
 
 -- Where that is done tonight, and from which side you get at it
 function B.find(name)
-	local says = ({ Bone = "Bury the bone", Present = "Fill", Dynamite = "Plant the dynamite", Buried = "Dig them out" })[name]
+	local says = ({ Bone = "Bury the bone", Present = "Fill", Dynamite = "Plant the dynamite", Buried = "Dig them out", Detonator = "Push the detonator", Winch = "Turn the winch", Firewood = "Throw in the wood", Chime = "Ring the chime" })[name]
 	for _, d in workspace.ActiveMap:GetDescendants() do
 		if d:IsA("ProximityPrompt") then
 			local part = d:FindFirstAncestorWhichIsA("BasePart")
@@ -47,7 +47,7 @@ function B.at(name, H)
 	if not part then
 		return "no " .. name .. " tonight"
 	end
-	if name ~= "Buried" then
+	if name ~= "Buried" and name ~= "Detonator" and name ~= "Winch" and name ~= "Chime" then
 		game.ReplicatedStorage.Remotes.Dev:FireServer("Give", name)
 		task.wait(0.4)
 	end
@@ -92,7 +92,8 @@ function B.play(seconds, pace, till)
 			B.hold(0, 0, false)
 		elseif s.kind == "turn" then
 			a -= dt * 7 * pace
-			B.hold(s.at[i].X + math.cos(a) * 0.8, s.at[i].Y + math.sin(a) * 0.8, true)
+			local c, r = s.at[i] or s.at[1], 0.62 * (s.wide or 1.25)
+			B.hold(c.X + math.cos(a) * r, c.Y + math.sin(a) * r, true)
 		elseif s.kind == "pour" then -- a person sees the light and follows it. This one follows it on the screen, too
 			local track
 			for _, d in gui:GetDescendants() do

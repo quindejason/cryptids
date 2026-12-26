@@ -6,7 +6,7 @@
      monster's own screen, what the server decided, and how far it leapt. ]]
 local Bench = {}
 local DUCK = { ElSilbon = true } -- goes over whoever crouches after it has begun
-local NARROW = { Krampus = true } -- hits only what is in front of it
+local NARROW = { Krampus = true, Bigfoot = true } -- hits only what is in front of it
 local FLAT = Vector3.new(1, 0, 1)
 
 function Bench.server()
@@ -143,9 +143,9 @@ function Bench.suite(id)
 		end
 		task.wait()
 		attack:Fire(false)
-		task.wait(math.max(0.32, require(game.ReplicatedStorage.Shared.Swings).path(id).strike + 0.02))
+		task.wait(math.max(0.32, require(game.ReplicatedStorage.Shared.Swings).path(id).strike + 0.02) + (id == "Wendigo" and 0.6 or 0)) -- its second claw
 		local leapt = (root.Position - from).Magnitude
-		task.wait(0.8)
+		task.wait(1.3)
 		hits:Disconnect()
 		if moving then
 			moving:UnbindFromRenderStep("SwingBench")

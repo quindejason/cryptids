@@ -148,6 +148,7 @@ Config.Cryptids = {
 		Place = "Widow Fork, California",
 		Year = 1958,
 		Speed = 16, -- slow and heavy, but his arms are long and he keeps going
+		Miss = { Cooldown = 1.9, Slow = 1.7 }, -- a blow into the air: seconds until the next, seconds he walks slowly. Without it: Config.Kill
 		Scale = 1,
 		Reach = 11.5,
 		Wide = 2.2,
@@ -168,8 +169,9 @@ Config.Cryptids = {
 		Year = 1951,
 		Speed = 17.6, -- a bear's sprint: the fastest of all for a moment, and soon out of breath
 		Each = 0.75, -- dynamite. Half of the others: it is a long way through a snowstorm for every stick (Brady, 26 Dec 2026)
+		Miss = { Cooldown = 2.2, Slow = 2 }, -- he lies in the snow
 		Scale = 1,
-		Reach = 11,
+		Reach = 16, -- he throws himself at you. A step to the side, late, and he slides past
 		Wide = 2.4,
 		Camera = { Back = 15.5, Up = 2 },
 		Ability = { Name = "Whiteout", Cooldown = 32, Tip = "Breathe in, roar, and blind the climbers with a wall of snow" },
@@ -199,7 +201,7 @@ Config.Cryptids.ElSilbon = {
 	Whistle = 8, -- seconds. He makes no other sound, and he can't hold it back
 	Sense = "You whistle every eight seconds. The closer you are, the fainter they hear it.",
 	Case = "He whistles seven notes. If they sound close, he is far away.",
-	Win = "They buried the last bone. The band played until morning.",
+	Win = "They buried the bones and rang his seven notes. The band played until morning.",
 	Lose = "In the morning there was a new sack of bones to count.",
 	Film = 47.4,
 }

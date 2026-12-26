@@ -44,3 +44,20 @@ A scenario only says `kit:task(part, { action = "Bolt on the wheel", job = "Whee
 Among Us tasks are short, wordless and different from each other (https://bo3.gg/articles/full-list-of-among-us-tasks-detailed-guide).
 Dead by Daylight makes the miss loud, which is why people sweat over a generator. We took the small different movements from one, the loud mistake
 from the other, and left out the window over the screen: ours happens in the world, in first person.
+
+## The second objectives
+Every round is two jobs now, and the second one is somewhere else and louder. The monster knows where, too, so there is always more than one place for it.
+
+| Monster | First | Second | Kinds of work |
+|---|---|---|---|
+| Bigfoot | find the parts, fix the truck | winch log jams off the creek (2 of 3), then start the truck and drive | crank round and round; the jam sinks into the water |
+| El Silbón | bury the bones | ring chimes (2 to 4 of 7, by the number of players). At the end all seven ring and he has to stand and listen | strike in the light |
+| Wendigo | bring the lost to the train | the boiler has gone cold: firewood to any car (as many as are alive, 2 to 6; three piles to spare) | two throws onto the pile |
+| Yeti | find the dynamite, set it | the plunger: pull it up in strokes, push it down | stroke up, stroke down |
+| Krampus | the boots | the bells. **Waits for four hand bells on the new village map** (`Bell1..4`) | |
+
+- `Kit:several(list, o)`: the same job at several places, only `need` of them. When enough are done the others close by themselves.
+- A stage that finds nothing to work with on its map (El Silbón's chimes on the old map) is left out, so a map can be changed without breaking the round.
+- `DevTools/RoundBench`: whole rounds with bots from one line, for all monsters, with times for every stage and the errors of both sides.
+
+**Whole rounds with six bots and a peaceful monster (26 Dec 2026).** This is only the time the work takes, not a real hunt: Krampus 170 s, Yeti 217 s, El Silbón 183 s, Bigfoot 313 s, Wendigo 269 s.

@@ -235,13 +235,20 @@ local function gap(a, b, c, d)
 	return (a + u * s - c - v * t).Magnitude
 end
 
+local KILL = { Cooldown = 0, Slow = 0 }
+local function missed(c) -- what a blow into the air costs it
+	KILL.Cooldown, KILL.Slow = Config.Kill.MissCooldown, Config.Kill.MissSlow
+	return Config.Cryptids[c.char:GetAttribute("CryptidId")].Miss or KILL
+end
+
 local function begin(c, S, low, now)
-	c.swing = { S = S, low = low, from = now, at = 1, shown = {} }
+	c.slide = nil
+	c.swing = { S = S, low = low, from = now, at = 1, shown = {}, look = (c.root.CFrame.LookVector * Vector3.new(1, 0, 1)).Unit }
 	-- El Silbón's sack gets wider and heavier with everybody who is in it (Client/Motion shows it)
 	c.fuller = math.min((c.char:GetAttribute("Sack") or 0) * 0.13, 0.5)
-	c.attackAt = now + S.to / S.speed + Config.Kill.MissCooldown + c.fuller
+	c.attackAt = now + S.to / S.speed + missed(c).Cooldown + c.fuller
 	setReady(c, "AttackReadyAt", c.attackAt)
-	Effect:FireAllClients("Swing", c.char, low)
+	Effect:FireAllClients("Swing", c.char, low, nil, S.act:sub(1, 6) == "Swing2")
 end
 
 local function level(cf)
@@ -255,8 +262,16 @@ local function reach(c, w, cf, t, seen)
 	while path[w.at] and path[w.at][1] <= t do
 		local k = path[w.at]
 		local a, b = cf * (k[2] * size), cf * (k[3] * size)
+		local a2, b2
+		if w.S.both then
+			local over = Vector3.new(-size, size, size)
+			a2, b2 = cf * (k[2] * over), cf * (k[3] * over)
+		end
 		if Combat.showHits then
 			table.insert(w.shown, { a, b })
+			if a2 then
+				table.insert(w.shown, { a2, b2 })
+			end
 		end
 		local hit, best
 		for _, s in Actors.survivors() do
@@ -265,8 +280,12 @@ local function reach(c, w, cf, t, seen)
 			end
 			local at = stood(s, seen)
 			local foot = at - Vector3.new(0, s.hum.HipHeight + s.root.Size.Y / 2 - 0.8, 0)
-			local far = gap(a, b, foot, at + Vector3.new(0, s.crouch and 0.7 or 1.5, 0))
-			if far < TOUCH + (c.fuller or 0) and (not best or far < best) and clearView(c, s) then
+			local head = at + Vector3.new(0, s.crouch and 0.7 or 1.5, 0)
+			local far = gap(a, b, foot, head)
+			if a2 then -- the other arm, and what comes between the two: him
+				far = math.min(far, gap(a2, b2, foot, head), gap((a + a2) / 2, (b + b2) / 2, foot, head))
+			end
+			if far < TOUCH + w.S.wide + (c.fuller or 0) and (not best or far < best) and clearView(c, s) then
 				hit, best = s, far
 			end
 		end
@@ -281,23 +300,37 @@ end
 local function finish(c, w, hit, now)
 	c.swing = nil
 	if Combat.showHits then
-		Combat.showHits(w.shown, hit and hit.root.Position, TOUCH)
+		Combat.showHits(w.shown, hit and hit.root.Position, TOUCH + w.S.wide)
 	end
 	if not hit and Combat.pull then -- Game/Hides: whoever it found in a hiding place
 		hit = Combat.pull(c)
 	end
 	if hit then
 		(hit.hurt and startKill or hurt)(c, hit)
+	elseif w.S.again then
+		begin(c, Swings.path(c.char:GetAttribute("CryptidId"), w.low, true), w.low, now)
 	else
-		c.attackAt = now + Config.Kill.MissCooldown
-		c.slowMissUntil = now + Config.Kill.MissSlow
+		local m = missed(c)
+		c.attackAt = now + m.Cooldown
+		c.slowMissUntil = now + m.Slow
 		setReady(c, "AttackReadyAt", c.attackAt)
+		if w.S.slide and not c.player then
+			c.slide = { from = now, long = w.S.slide, look = w.look }
+		end
 	end
 end
 
 function Combat.swings(now) -- every frame, from Round
 	local c = Actors.cryptid()
 	local w = c and c.swing
+	if c and c.slide then -- a bot that threw itself at nobody
+		local t = (now - c.slide.from) / c.slide.long
+		if t >= 1 or c.killing or now < c.stunnedUntil then
+			c.slide = nil
+		else
+			Swings.slide(c.root, c.slide.look, t)
+		end
+	end
 	if not w then
 		return
 	end
@@ -313,7 +346,7 @@ function Combat.swings(now) -- every frame, from Round
 		return
 	end
 	if t < S.contact then
-		Swings.push(c.root, c.char:GetAttribute("CryptidId"), Actors.list, w.low)
+		Swings.push(c.root, c.char:GetAttribute("CryptidId"), Actors.list, S, w.look)
 	end
 	local hit = reach(c, w, level(c.root.CFrame), t)
 	if hit or t > S.to then
@@ -373,8 +406,8 @@ function Combat.attack(c, quiet, low)
 		return true
 	end
 	if not quiet then
-		c.attackAt = now + Config.Kill.MissCooldown
-		c.slowMissUntil = now + Config.Kill.MissSlow
+		c.attackAt = now + missed(c).Cooldown
+		c.slowMissUntil = now + missed(c).Slow
 		setReady(c, "AttackReadyAt", c.attackAt)
 		Effect:FireAllClients("Swing", c.char)
 	end
