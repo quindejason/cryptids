@@ -138,9 +138,11 @@ This is its whole hunt: it can hardly see you either, so it makes you come to it
 | **What it gets for it** | If a survivor comes within 30 studs of that spot in the next 20 s, it sees a ripple there. Otherwise it would never know if it worked |
 | **When** | Not in the first 45 s, so everybody has heard a real one first |
 
+**Brady, 25 Dec 2026:** *"if you see the wendigo and hes mimicking a voice ONLY IF YOU SEE HIM it gets creepily distorted"*, and *"stop spamming the same im over here line"*. Built (`Client/Mimic`): a copied voice sounds exactly like the person. The moment you see him (on your screen, nothing solid between, closer than 95 studs in a lull and 30 in a gust) it breaks: lower, torn, stuck on pieces of words, and the words on your screen break with it. Each player's own screen decides, so the one who looks knows and the one beside them doesn't. He has ten lines, and nobody says what was said in the last three calls.
+
 **How to tell a fake. Every one of these has to be true every time, or it feels like cheating:**
-1. **It is a little too low and sounds hollow** (`wrong = true` does that).
-2. **It says a line in exactly the same way every time.** People never do (also done for you).
+1. **You see who says it, and it breaks.** So he has to hide before he calls, and you have to look before you walk.
+2. **Its arc on the screen stands perfectly still.** A person's trembles.
 3. **It is never dull.** "I'm under the snow!" in a clear voice is a lie.
 4. **The list doesn't fit.** Whoever is on the train can't be out there.
 5. **A real survivor's call shows a name above it. A copied one doesn't.**

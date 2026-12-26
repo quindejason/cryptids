@@ -12,7 +12,7 @@ local Sounds = require(Client:WaitForChild("Sounds"))
 local Reel = require(script.Parent:WaitForChild("Reel"))
 local State, Config = View.State, View.Config
 
-local CASES = 8 -- how many there will be; the ones that aren't built yet are sealed bays
+local CASES = 8 -- how many there will be; the ones that aren't ready yet (Config.Ready) are sealed bays
 local Call = { ElSilbon = "Whistle", Wendigo = "Call", Bigfoot = "Beat" } -- the rest roar
 local Small = { LochNess = 0.72 } -- 36 studs are too long for a bay
 local Coil = { LochNess = 30 } -- and its tail lies around it, this many degrees a joint
@@ -46,7 +46,7 @@ local function raise()
 	return Reel.new({
 		hall = ReplicatedStorage:WaitForChild("ReelHall"),
 		at = Vector3.new(70, -90, 0), -- right under the lobby, where the light is worked out before we get there
-		chosen = Config.Order[1], ids = Config.Order, closed = math.max(0, CASES - #Config.Order),
+		chosen = Config.Ready[1], ids = Config.Ready, closed = math.max(0, CASES - #Config.Ready),
 		info = function(which)
 			return Config.Cryptids[which]
 		end,

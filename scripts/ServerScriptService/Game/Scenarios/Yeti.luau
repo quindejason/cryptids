@@ -454,7 +454,7 @@ return function(kit)
 	local c = Actors.cryptid()
 	if c and c.alive then -- he has lost them, and he says so
 		c.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + 5)
-		kit:sound("YetiRoar", c.root, 1.6, 700)
+		kit:sound("YetiRoar", c.root, 1, 700)
 	end
 	task.wait(3.5)
 end

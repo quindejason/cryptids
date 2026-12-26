@@ -34,14 +34,16 @@ fill.AnchorPoint, fill.Position = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0)
 
 local buzz = View.make("HapticEffect", { Type = Enum.HapticEffectType.UINotification }, workspace)
 
+-- He CAN see you while you stand still, if you are in front of him: it only keeps you from being marked (Brady, 25 Dec 2026).
+-- So no sign may say "safe" or "he can't see you".
 -- icon, slash (a line through it: don't), color, edge (how strong the picture's edge is), sound
 local Signs = {
-	Freeze = { icon = "Run", slash = true, color = View.Ember, edge = 0.42, head = "DON'T MOVE", line = "He is about to count. He will see whoever moves", sound = { "LowHit", 0.8 } },
-	Still = { icon = "Run", slash = true, color = Calm, edge = 0.12, head = "DON'T MOVE", line = "You are standing still. He can't see you" },
-	Caught = { icon = "Eye", color = Marked, edge = 0.5, head = "MARKED", line = "He saw you move. Stand still", sound = { "Spotted", 0.9 } },
-	Marked = { icon = "Eye", color = Marked, edge = 0.36, head = "MARKED", line = "He sees you through walls. Get away", sound = { "Spotted", 0.6 } },
-	Safe = { icon = "Check", color = Calm, edge = 0.12, head = "SAFE", line = "You stood still. He didn't see you" },
-	Stopped = { icon = "Check", color = Calm, edge = 0.12, head = "SAFE", line = "Something made him stop counting" },
+	Freeze = { icon = "Run", slash = true, color = View.Ember, edge = 0.42, head = "DON'T MOVE", line = "Stay still and you won't be marked", sound = { "LowHit", 0.22 } },
+	Still = { icon = "Run", slash = true, color = Calm, edge = 0.12, head = "DON'T MOVE", line = "Stay still and you won't be marked" },
+	Caught = { icon = "Eye", color = Marked, edge = 0.5, head = "MARKED", line = "You moved. He sees you through walls", sound = { "Spotted", 0.5 } },
+	Marked = { icon = "Eye", color = Marked, edge = 0.36, head = "MARKED", line = "He sees you through walls. Get away", sound = { "Spotted", 0.4 } },
+	Safe = { icon = "Check", color = Calm, edge = 0.12, head = "NOT MARKED", line = "You stayed still" },
+	Stopped = { icon = "Check", color = Calm, edge = 0.12, head = "NOT MARKED", line = "Something made him stop counting" },
 	Lost = { icon = "Check", color = Calm, edge = 0.12, head = "HE LOST YOU", line = "He can't see you through walls any more" },
 	Slowed = { icon = "Run", color = View.Ember, edge = 0.25, head = "SLOWED", line = "The ground shook. You can't run for a moment" },
 	Whiteout = { icon = "Eye", slash = true, color = View.Bone, edge = 0, head = "WHITEOUT", line = "You can't see him. He can still see your footprints" },

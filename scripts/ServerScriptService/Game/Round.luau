@@ -238,7 +238,7 @@ function Round.playOne()
 	end
 
 	-- 3. Roll the cryptid; it decides the map
-	local id = test("TestCryptid") or Config.Order[rng:NextInteger(1, #Config.Order)]
+	local id = test("TestCryptid") or Config.Ready[rng:NextInteger(1, #Config.Ready)]
 	State:SetAttribute("Cryptid", id)
 	phase("Roll", Config.Times.Roll)
 	local rolled = os.clock()

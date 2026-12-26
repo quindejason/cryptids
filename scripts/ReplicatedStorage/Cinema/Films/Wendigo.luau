@@ -3,7 +3,7 @@
        1. the train, hardly to be seen; a lantern somebody dropped; the conductor sends you out
        2. you call, and nobody answers. Then the wind drops, and somebody does
        3. you dig her out, and the rope leads her home
-       4. a friend of yours follows a voice into the trees. It says everything exactly the same way twice. The only time the
+       4. a friend of yours follows a voice into the trees. It sounds like a person until it is seen, then it breaks. The only time the
           Wendigo is seen: far away, among trees that look like antlers, and the lantern dies as it steps out
      Config.Cryptids.Wendigo.Film = the four "long" together.
      The storm in here is the film's own (gust in every shot), so that everybody sees it drop at the same moment.
@@ -288,9 +288,16 @@ return function(f, Film)
 
 	------------------------------------------------ 4. a voice
 	local LONG4 = 14.4
-	local FIRST, AGAIN, PEEK, OUT = 1.1, 8.2, 8.9, 11.9
+	local FIRST, AGAIN, PEEK, OUT = 1.1, 8.6, 8.7, 11.9
 	local TREE = V3(15.4, 0, -131)
 	local friend = players[3] or "Conductor"
+	local function breaking(from, to) -- seconds after it begins to speak
+		local began
+		return { voice = true, wrong = true, at = TREE + V3(4, 8, 0), range = 170, broken = function()
+			began = began or os.clock()
+			return ramp(os.clock() - began, from, to)
+		end }
+	end
 	local function follow(t)
 		f:borrow(lost, "Pivot", CF(f.c - V3(0, 400, 0)))
 		for _, d in dark do
@@ -483,16 +490,17 @@ return function(f, Film)
 				return 0.22 - 0.16 * ramp(t, 6, 8)
 			end,
 			cues = join(steps(2.8, 5.2, 0.62, friend, 0.35, 0.95), {
-				{ FIRST, Voices.sound("Ben", "Here"), 1.9, { voice = true, wrong = true, at = TREE + V3(4, 8, 0), range = 170 } },
+				{ FIRST, Voices.sound("Ben", "Hello"), 1.9, { voice = true, at = TREE + V3(4, 8, 0), range = 170 } },
 				{ 4.4, "ToldWendigoVoice", 1 },
-				{ AGAIN, Voices.sound("Ben", "Here"), 1.9, { voice = true, wrong = true, at = TREE + V3(4, 8, 0), range = 170 } },
+				{ AGAIN, Voices.sound("Ben", "Light"), 1.9, breaking(0.45, 0.9) }, -- the voice is a person's until you see whose it is
+				{ 10.85, Voices.sound("Ben", "HelpMe"), 1.9, breaking(0, 0.01) },
 				{ PEEK + 0.45, function()
 					f:play("It", "Peek")
 				end },
 				{ PEEK + 1, "WendigoIdle", 0.5, { at = "It", range = 110 } },
 				{ 10.1, "IceOver", 0.35 }, { 11.3, "StepSnow", 0.9, { at = "It", range = 110, speed = 0.62 } },
 				{ OUT, "FireOut", 0.55 },
-				{ OUT + 1.2, Voices.sound("Ben", "Here"), 1.4, { voice = true, wrong = true, at = V3(12, 6, -84), range = 60 } }, -- right behind you
+				{ OUT + 1.2, Voices.sound("Ben", "Leave"), 1.4, { voice = true, at = V3(12, 6, -84), range = 60 } }, -- right behind you, and in the dark it is a person again
 			}),
 		},
 	}

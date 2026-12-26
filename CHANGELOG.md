@@ -529,3 +529,12 @@ Append-only: newest at the bottom, US Eastern time. Each entry says what changed
 - **The Yeti's film is finished,** and his pages are written: `plan/other-four/2-yeti.md`, `method/builds/yeti.md`.
 - **Tested in Studio:** each sign seen on the screen, a survivor standing still and one moving, no script errors. **Untested:** on a real phone, by ear, with people.
 - **Backups:** `ServerStorage.Backup_2026-12-25_YetiFilm2`, `_YetiFilm3`, `_Warn` to `_Warn4`, `_Speeds`.
+
+### 2026-12-25 23:55 ET | bradyf81's Claude
+**Ready for the first playtesters, a new voice for the Wendigo, and even sound levels.** In the Studio place and the repo. **Brady published version 315 at 23:43 ET, the first one for playtesters.** The quieter storm wind and roll came after it, in version 316, saved and not published.
+- **`Config.Ready`:** the monsters that a normal round can roll: Bigfoot, Yeti, El Silbón, Wendigo, Krampus, Loch Ness. Mothman and Chupacabra are closed bays and only start from F2. Add a name when its monster is finished.
+- **The Wendigo's voice** (`Client/Mimic`, new), Brady: *"ONLY IF YOU SEE HIM it gets creepily distorted"*. A copied voice sounds like the person until you see him, then it breaks, for you alone. Ten lines instead of five, never one of the last three, for him and for lost people. His film uses four different ones.
+- **El Silbón's signs are true now:** he can see you, standing still only keeps you from being marked. "Stay still and you won't be marked", "NOT MARKED".
+- **Sound levels:** rain and storm wind down to about a third, the hit at the start of a hunt too, and roars, kills, blasts and the roll to one level. `method/sound-levels.md` says the numbers and how to measure.
+- **Tested in Studio with bots:** a full round, the Wendigo's film, his voice seen and unseen, loudness in rounds with all six (never above 0.30). **Untested:** with several people, on a phone, by ear.
+- **Backups:** `ServerStorage.Backup_2026-12-25_Rain`, `Backup_2026-12-26_BeforeTesters`, `_BeforeTesters2`, `_Mimic`, `_Levels`, `_Levels2`.

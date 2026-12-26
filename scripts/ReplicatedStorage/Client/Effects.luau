@@ -61,12 +61,12 @@ function On.Ripple(position)
 end
 
 function On.Released()
-	Sounds.play("HorrorHit", 0.6)
-	Sounds.play("Boom", 0.7, 0.8)
+	Sounds.play("HorrorHit", 0.2)
+	Sounds.play("Boom", 0.24, 0.8)
 	local monster = View.cryptid()
 	if rootOf(monster) then
 		Bodies.play(monster, "Roar")
-		task.delay(0.5, Sounds.at, voice("Roar"), rootOf(monster), 1.6, 700, 0.9)
+		task.delay(0.5, Sounds.at, voice("Roar"), rootOf(monster), 0.7, 700, 0.9)
 	end
 	Eyes.shake = 0.7
 	Hud.announce(View.role() == "Cryptid" and "Hunt." or "It's awake")
@@ -76,10 +76,10 @@ end
 local Blows = {
 	Chupacabra = { { 0.29, "BodyFall", 0.9, 1.1 }, { 0.83, "Flesh", 1, 1.05 }, { 1.31, "Flesh", 0.8, 1.2 }, { 1.54, "Flesh", 0.8, 0.95 }, { 1.8, "Bones", 0.9, 1.1 } },
 	Mothman = { { 0.33, "Flap", 1.2, 0.6 }, { 0.8, "Flap", 0.9, 0.5 }, { 1.78, "Bones", 1.2, 0.95 }, { 1.84, "Flesh", 0.8, 0.8 } },
-	Bigfoot = { { 0.2, "BodyFall", 0.6, 1.3 }, { 2.1, "GroundSlam", 1.3, 1 }, { 2.11, "Bones", 1.2, 0.9 }, { 2.14, "BodyFall", 1.2, 0.72 } }, -- lifted up to his face, roared at, and slammed down
+	Bigfoot = { { 0.2, "BodyFall", 0.6, 1.3 }, { 2.1, "GroundSlam", 0.75, 1 }, { 2.11, "Bones", 1.2, 0.9 }, { 2.14, "BodyFall", 1.2, 0.72 } }, -- lifted up to his face, roared at, and slammed down
 	Yeti = { { 0.22, "BodyFall", 0.8, 1.05 }, { 1.04, "YetiSqueeze", 1, 1.1 }, { 1.5, "YetiSqueeze", 1.3, 0.9 }, { 1.52, "Bones", 1.1, 0.85 }, { 2.46, "BodyFall", 1, 0.8 } }, -- a bear's hug: he squeezes twice
 	ElSilbon = { { 0.28, "BodyFall", 0.5, 1.4 }, { 1.86, "Bones", 1.2, 0.85 } }, -- and one more bone in the sack
-	Wendigo = { { 0.13, "BodyFall", 0.6, 1.35 }, { 0.42, "BodyFall", 0.9, 0.95 }, { 0.72, "IceSlam", 1.5, 1 }, { 0.78, "IceOver", 1, 1.25 }, { 1.2, "WendigoScream", 1.6, 1 } },
+	Wendigo = { { 0.13, "BodyFall", 0.6, 1.35 }, { 0.42, "BodyFall", 0.9, 0.95 }, { 0.72, "IceSlam", 1, 1 }, { 0.78, "IceOver", 1, 1.25 }, { 1.2, "WendigoScream", 0.9, 1 } },
 	LochNess = { { 0.12, "Snap", 1.1, 1 }, { 0.5, "BodyFall", 0.4, 1.5 }, { 0.78, "Bones", 0.7, 1.1 }, { 0.96, "Bones", 0.6, 1.25 }, { 1.62, "Flap", 0.6, 1.2 }, { 1.98, "Gulp", 1.3, 1 } }, -- shaken, thrown up, and swallowed whole
 	Krampus = { { 0.06, "ChainHit", 1, 1 }, { 0.3, "BodyFall", 0.5, 1.3 }, { 1.48, "Flap", 0.9, 0.9 }, { 1.88, "LogDrop", 1.2, 0.95 }, { 1.9, "BodyFall", 1, 0.85 }, { 2.12, "Bell", 1, 1.5 } }, -- a swing over the shoulder, into the basket, and one bell
 }
@@ -143,7 +143,7 @@ function On.Hurt(monster, victim)
 		Sounds.at("Scream", rootOf(victim), 0.6, 140)
 	end
 	if mine(victim) then
-		Sounds.play("Shock", 0.6)
+		Sounds.play("Shock", 0.4)
 		Eyes.shake = 1.3
 		Hud.announce("You're hurt. The next hit kills you.")
 	elseif mine(monster) then
@@ -162,12 +162,12 @@ function On.KillStart(monster, victim)
 		elseif voice("") == "Wendigo" then -- its scream comes last
 			task.delay(0.68, iceUp, monster, victim)
 		elseif voice("") == "Bigfoot" then -- a breath in your face, then the roar
-			task.delay(0.94, Sounds.hit, "BigfootRoar", 1.7, { at = rootOf(monster), range = 240, lead = 0.3 })
+			task.delay(0.94, Sounds.hit, "BigfootRoar", 1, { at = rootOf(monster), range = 240, lead = 0.3 })
 			task.delay(1, shakeFrom, rootOf(monster).Position, 60, 0.9)
 			task.delay(2.08, slamDown, monster, victim)
 		elseif voice("") == "Yeti" then -- he smells you first. The roar comes with the second squeeze
 			task.delay(0.5, Sounds.at, "YetiSniff", rootOf(monster), 1.2, 70)
-			task.delay(1.42, Sounds.hit, "YetiRoar", 1.5, { at = rootOf(monster), range = 240, lead = 0.3 })
+			task.delay(1.42, Sounds.hit, "YetiRoar", 1, { at = rootOf(monster), range = 240, lead = 0.3 })
 		else
 			Sounds.at(voice("Roar"), rootOf(monster), 0.8, 150)
 		end
@@ -187,7 +187,7 @@ function On.KillStart(monster, victim)
 	end
 	if mine(victim) then
 		Hud.quiet()
-		Sounds.play("Shock", 0.9)
+		Sounds.play("Shock", 0.55)
 		Eyes.shake = 1.2
 	end
 	if not mine(monster) and not mine(victim) and victim then
@@ -211,7 +211,7 @@ function On.Killed(victim, name)
 			end
 		end)
 	end
-	Sounds.play("LowHit", mine(victim) and 0.8 or 0.5, 0.8)
+	Sounds.play("LowHit", mine(victim) and 0.45 or 0.3, 0.8)
 	if not mine(victim) then
 		Hud.announce(name .. " is dead")
 	end
@@ -256,7 +256,7 @@ function On.Flare(who, hit)
 	Sounds.at("FireOut", p, 0.7, 70, 1.4)
 	if hit then
 		if rootOf(hit) then
-			Sounds.at(voice(voice("") == "ElSilbon" and "Attack" or "Roar"), rootOf(hit), 1.1, 200, 1.25)
+			Sounds.at(voice(voice("") == "ElSilbon" and "Attack" or "Roar"), rootOf(hit), 0.85, 200, 1.25)
 		end
 		if mine(hit) then
 			Story.flash = 1
@@ -269,7 +269,7 @@ end
 
 function On.Slam(position)
 	shakeFrom(position, 130, 1.4)
-	Sounds.at("GroundSlam", position, 1.4, 260)
+	Sounds.at("GroundSlam", position, 0.75, 260)
 	Sounds.at("Boom", position, 1, 320, 0.7)
 	Sounds.at("RockFall", position, 0.7, 110)
 	-- a low wall of dust runs out over the ground, as far as it slows people
@@ -381,7 +381,7 @@ function On.Ability(monster, id)
 		return
 	end
 	if id == "Yeti" then -- a long breath, then the roar, and everything goes white (Game/Combat)
-		Sounds.at("YetiWhiteout", rootOf(monster), 1.5, 320)
+		Sounds.at("YetiWhiteout", rootOf(monster), 1, 320)
 		task.delay(0.95, function()
 			if rootOf(monster) then
 				shakeFrom(rootOf(monster).Position, 120, 1)
@@ -389,7 +389,7 @@ function On.Ability(monster, id)
 		end)
 		return
 	end
-	Sounds.at(id .. "Roar", rootOf(monster), 1.2, 230)
+	Sounds.at(id .. "Roar", rootOf(monster), 0.9, 230)
 end
 
 function On.Bell(rope)
@@ -415,7 +415,7 @@ function On.Ping(position, text)
 	View.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.6, 0.6), Rotation = 45, BackgroundColor3 = View.Red, BorderSizePixel = 0 }, b)
 	Sounds.at("Goat", p, 1.5, 320, 0.7)
 	Sounds.at("Flesh", p, 1, 120, 0.7)
-	Sounds.play("LowHit", 0.45, 0.9)
+	Sounds.play("LowHit", 0.3, 0.9)
 	Debris:AddItem(p, 6)
 end
 
@@ -436,7 +436,7 @@ function On.Blast(i)
 		end
 	end
 	local far = (workspace.CurrentCamera.CFrame.Position - front.Position).Magnitude
-	Sounds.at("BlastChain", front.Position, 1.8, 1400)
+	Sounds.at("BlastChain", front.Position, 1, 1400)
 	if far > 260 then
 		Sounds.play("Boom", 0.35, 0.6)
 	end
@@ -510,7 +510,7 @@ function On.BridgeFalls()
 	end
 	shakeFrom(bridge:GetPivot().Position, 420, 1.8)
 	local where = bridge:GetPivot().Position
-	Sounds.play("HorrorHit", 0.6, 0.8)
+	Sounds.play("HorrorHit", 0.35, 0.8)
 	for i, s in { { "MetalGroan", 0 }, { "Collapse", 0.3 }, { "Boom", 0.7 }, { "MetalGroan", 1.1 }, { "Collapse", 1.6 }, { "BigHit", 2.1 }, { "Collapse", 2.6 } } do
 		task.delay(s[2], Sounds.at, s[1], where + Vector3.new(0, 0, (i - 4) * 9), 1.4, 700, 0.8 + i * 0.03)
 	end

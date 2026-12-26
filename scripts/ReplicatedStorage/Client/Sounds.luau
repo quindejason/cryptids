@@ -1,11 +1,14 @@
 -- The sound engine. One-shots play flat or from a place. Loops are asked for every
 -- frame and fade away when nobody asks any more. Everything passes one limiter, so
 -- a scream on top of a crash never crackles. What plays when is in Score and Steps.
+-- How loud, measured (rms, volume times recording): the narrator 0.25, weather 0.03 to 0.06, a sting or a warning 0.05 to 0.1,
+-- a roar or a blast right beside you 0.3 at most. Brady found a hit at 0.34 "way too loud". plan: method/sound-levels.md
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local View = require(script.Parent.View)
+local Mimic = require(script.Parent:WaitForChild("Mimic"))
 local Library = require(script.Parent.Parent.Shared:WaitForChild("Audio"))
 
 -- hush: 1 silences the world for this frame. muffle: 1 is like hands over your ears.
@@ -152,8 +155,8 @@ function Sounds.hit(name, volume, o)
 end
 
 -- Somebody calling, out in a storm. o.under: 0 in the open .. 1 deep in snow. o.wrong: it isn't a person who says it.
--- Snow and distance take the high notes away, so a call that sounds clear is close. A person never says a line exactly
--- the same way twice. What isn't a person always does, a little too low, and as if from inside something.
+-- Snow and distance take the high notes away, so a call that sounds clear is close. What isn't a person sounds exactly like
+-- one, until you see it (Mimic). o.broken: a function, 0 to 1, for a film.
 function Sounds.voice(name, where, o)
 	local take = where and pick(name)
 	if not take then
@@ -168,15 +171,11 @@ function Sounds.voice(name, where, o)
 	local air = View.make("AudioFilter", { FilterType = Enum.AudioFilterType.Lowpass12dB, Frequency = math.max(420, 14000 * 0.16 ^ far * 0.1 ^ under) }, e)
 	wire(air, e)
 	if o.wrong then
-		local hollow = View.make("AudioReverb", { DecayTime = 0.9, WetLevel = -9, DryLevel = 0 }, e)
-		local low = View.make("AudioPitchShifter", { Pitch = 0.94 }, e)
-		wire(p, low)
-		wire(low, hollow)
-		wire(hollow, air)
+		Mimic.wire(p, air, o.broken or Mimic.seen)
 	else
 		wire(p, air)
 	end
-	start(p, take, o.wrong and 1 or math.random(97, 103) / 100, nil, holder == where and e or holder)
+	start(p, take, math.random(97, 103) / 100, nil, holder == where and e or holder)
 	return p
 end
 

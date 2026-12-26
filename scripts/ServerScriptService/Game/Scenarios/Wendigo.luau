@@ -143,9 +143,25 @@ return function(kit)
 		local under = not p.out and p.place:GetAttribute("Muffle") or 0
 		Calls.say(Voices.sound(p.name, line), p.out and p.root.Position or p.place.Position, { under = under, range = range, who = p.name })
 	end
+	-- Brady, 25 Dec 2026: "stop spamming the same im over here line". So nobody repeats what was said just before, not a lost
+	-- person and not the Wendigo.
+	local before = {}
+	local function other(list)
+		local left = {}
+		for _, line in list do
+			if not table.find(before, line) then
+				table.insert(left, line)
+			end
+		end
+		local line = #left > 0 and left[kit.rng:NextInteger(1, #left)] or list[kit.rng:NextInteger(1, #list)]
+		table.insert(before, 1, line)
+		before[4] = nil
+		return line
+	end
+	local Clear = { "Here", "OverHere", "HelpMe", "Help", "Leave", "Light", "Hands" }
 	local function answer(p, from)
 		local far = away(p.place.Position, from)
-		speak(p, far > 90 and "Hello" or p.kind == "Buried" and "Snow" or kit.rng:NextNumber() < 0.5 and "Here" or "OverHere")
+		speak(p, far > 90 and other({ "Hello", "Help" }) or p.kind == "Buried" and other({ "Snow", "HelpMe", "Hands" }) or other(Clear))
 	end
 
 	------------------------------------------------------------ the way home
@@ -370,7 +386,7 @@ return function(kit)
 		end
 		if not who then -- a bot, or somebody who only pressed the key
 			local p = lost[kit.rng:NextInteger(1, #lost)]
-			who, line = p.name, ({ "Here", "OverHere", "Help", "HelpMe" })[kit.rng:NextInteger(1, 4)]
+			who, line = p.name, other(Voices.Copied)
 			spot = c.root.Position + c.root.CFrame.LookVector * kit.rng:NextNumber(40, 90)
 		end
 		local way = (spot - c.root.Position) * FLAT

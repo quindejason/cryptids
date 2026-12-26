@@ -389,13 +389,13 @@ function Reel:sounds(t)
 	local S, id = self.ctx.sound, self.ctx.chosen
 	if t < REVEAL and not self.cues.ride then
 		self.cues.ride = true
-		S.play("RollRide", 0.85, 1, math.max(0, t))
+		S.play("RollRide", 0.62, 1, math.max(0, t))
 	end
 	self:cue("open", t, SPEAKS, function() -- "One of these monsters has escaped. Let's see who takes you tonight."
-		S.play("RollOpen", 1, 1, math.max(0, t - SPEAKS))
+		S.play("RollOpen", 0.8, 1, math.max(0, t - SPEAKS))
 	end)
 	self:cue("hit", t, REVEAL - 0.04, function()
-		S.play("RollHit", 0.9, 1)
+		S.play("RollHit", 0.6, 1)
 	end)
 	self:cue("roar", t, REVEAL + 0.1, function()
 		S.hit(self.ctx.info(id).Call or (id .. "Roar"), 0.35, { lead = 0.3 }) -- far under the narrator

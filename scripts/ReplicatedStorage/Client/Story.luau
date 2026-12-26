@@ -64,8 +64,8 @@ local function card(t, info)
 	end
 	if t > TITLE_AT and not Story.named then
 		Story.named = true
-		Sounds.hit("Boom", 0.95, { speed = 0.66 })
-		Sounds.hit("HorrorHit", 0.5, { take = 2, speed = 0.72 })
+		Sounds.hit("Boom", 0.7, { speed = 0.66 })
+		Sounds.hit("HorrorHit", 0.35, { take = 2, speed = 0.72 })
 	end
 	local s = t - TITLE_AT
 	local out = math.clamp((Config.Title - t) / 0.45, 0, 1)
@@ -228,7 +228,7 @@ function Story.step(dt)
 	rule.BackgroundTransparency, claws.ImageTransparency = 1, 1
 	if phase ~= lastPhase then
 		if phase == "Pick" then
-			Sounds.hit("LowHit", 0.7, { take = 1 })
+			Sounds.hit("LowHit", 0.42, { take = 1 })
 			Sounds.play("Whisper", 0.4)
 			table.clear(roster)
 			rosterFor = nil
@@ -258,8 +258,8 @@ function Story.step(dt)
 			local mine = State:GetAttribute("MonsterUserId") == View.player.UserId
 			if not Story.clawed then
 				Story.clawed = true
-				Sounds.hit("Breaker", 1, { speed = 0.6 })
-				Sounds.hit("HorrorHit", 0.7)
+				Sounds.hit("Breaker", 0.6, { speed = 0.6 })
+				Sounds.hit("HorrorHit", 0.4)
 				Sounds.hit("Flesh", 0.6, { speed = 1.1 })
 			end
 			scrapName.Text, scrapName.TextColor3 = State:GetAttribute("MonsterName"), View.InkRed
@@ -305,8 +305,8 @@ function Story.step(dt)
 			goal = 0.96
 			if not Story.diedAt then
 				Story.diedAt = os.clock()
-				Sounds.hit("Boom", 0.9, { speed = 0.7 })
-				Sounds.hit("HorrorHit", 0.6, { speed = 0.7 })
+				Sounds.hit("Boom", 0.65, { speed = 0.7 })
+				Sounds.hit("HorrorHit", 0.4, { speed = 0.7 })
 			end
 			local t = os.clock() - Story.diedAt
 			if State:GetAttribute("Cryptid") == "Wendigo" then -- first the ice closes

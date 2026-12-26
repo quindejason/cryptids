@@ -38,6 +38,8 @@ local Voices = {
 		{ "Hello", "Hello? Is somebody there?" }, { "Hands", "I can't feel my hands." }, { "Leave", "Don't leave me!" }, { "Way", "Which way?" },
 		{ "Light", "I can see the light!" }, { "Thanks", "Thank you. Oh, thank you." },
 	},
+	-- what the Wendigo may say with a lost person's voice: everything but "Thank you"
+	Copied = { "Help", "HelpMe", "Here", "OverHere", "Snow", "Hello", "Hands", "Leave", "Way", "Light" },
 	CrewLines = {
 		{ "Back", "Bring them back to the train!" }, { "Warm", "Come in, quick, get warm." }, { "One", "That's one safe." }, { "Two", "That's two safe." },
 		{ "Three", "That's three safe." }, { "Four", "That's four safe." }, { "Last", "Only one more!" },

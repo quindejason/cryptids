@@ -18,9 +18,9 @@ local Beds = {
 	Chupacabra = { Cicadas = 0.36, Farmland = 0.45, Wind = 0.34, Drone = 0.2 },
 	Mothman = { Insects = 0.42, Wind = 0.4, Drone = 0.26 },
 	Bigfoot = { Insects = 0.46, Wind = 0.5, Drone = 0.2 },
-	Yeti = { Wind = 1.15, Rumble = 0.34 },
-	ElSilbon = { WetNight = 0.55, Wind = 0.18, Drone = 0.18 },
-	Wendigo = { StillCold = 0.4, Wind = 0.95, Drone = 0.2 }, -- the wind rises and falls with the storm
+	Yeti = { Wind = 0.55, Rumble = 0.3 },
+	ElSilbon = { WetNight = 0.18, Wind = 0.18, Drone = 0.18 }, -- the rain was three times as loud as the weather anywhere else (Brady: "a bit too loud"). Measured: every bed is now 25 to 65
+	Wendigo = { StillCold = 0.3, Wind = 0.6, Drone = 0.2 }, -- the wind rises and falls with the storm
 	Krampus = { StillCold = 0.4, Wind = 0.1, Drone = 0.16 },
 	LochNess = { Lapping = 0.4, Drone = 0.16 }, -- the quietest of all: no wind, only water
 }
@@ -123,7 +123,7 @@ local function tension(eye)
 			-- A sting the moment you first lay eyes on it.
 			if survivor and View.playing() and toward > 0.6 and now - math.max(seenAt, spottedAt) > 18 then
 				spottedAt = now
-				Sounds.play("Spotted", 0.75)
+				Sounds.play("Spotted", 0.5)
 				Eyes.shake = math.max(Eyes.shake, 0.45)
 			end
 			if d < 32 or toward > 0.4 then
@@ -196,9 +196,9 @@ local function bones(dt)
 	local beat = workspace:GetServerTimeNow() // tally.every
 	if not since then
 		since = os.clock()
-		Sounds.hit("SackOpen", 0.8)
+		Sounds.hit("SackOpen", 0.5)
 	elseif beat ~= clicked and workspace:GetServerTimeNow() >= (monster:GetAttribute("CountFrom") or 0) then -- the first click: from now on he sees whoever moves
-		Sounds.hit("BoneCount", 0.9, { take = beat % 7 + 1 }) -- they climb like his seven notes
+		Sounds.hit("BoneCount", 0.5, { take = beat % 7 + 1 }) -- they climb like his seven notes
 	end
 	clicked = beat
 end

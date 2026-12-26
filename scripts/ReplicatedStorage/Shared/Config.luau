@@ -68,6 +68,10 @@ Config.Stun = {
 
 Config.Order = { "Chupacabra", "Mothman", "Bigfoot", "Yeti", "ElSilbon", "Wendigo", "Krampus", "LochNess" }
 
+-- The ones a normal round can roll. The others still have their old bodies and missions: they are sealed bays in the
+-- roll, and only the F2 menu starts them. Add a name here when its monster is finished.
+Config.Ready = { "Bigfoot", "Yeti", "ElSilbon", "Wendigo", "Krampus", "LochNess" }
+
 Config.Cryptids = {
 	Chupacabra = {
 		Name = "Chupacabra",
@@ -150,7 +154,7 @@ Config.Cryptids.ElSilbon = {
 	Reach = 9.4,
 	Wide = 1.8,
 	Camera = { Back = 15, Up = 2.2 },
-	Ability = { Name = "Count", Cooldown = 25, Tip = "Count your bones. They get a moment to freeze, then you see whoever moves, through every wall. You walk slower and can't grab" },
+	Ability = { Name = "Count", Cooldown = 25, Tip = "Count your bones. They get a moment to freeze, then whoever moves is marked, and you see them through every wall. You walk slower and can't grab" },
 	Whistle = 8, -- seconds. He makes no other sound, and he can't hold it back
 	Sense = "You whistle every eight seconds. The closer you are, the fainter they hear it.",
 	Case = "He whistles seven notes. If they sound close, he is far away.",
@@ -170,7 +174,7 @@ Config.Cryptids.Wendigo = {
 	Wide = 1.7,
 	Camera = { Back = 15, Up = 2.2 },
 	Ability = { Name = "Voices", Cooldown = 16, Tip = "Look somewhere and call from there with somebody's voice. Hold to choose whose. A ring shows you who believed it" },
-	Sense = "You see a little further through the storm than they do. Make them come to you.",
+	Sense = "Hide before you call. Whoever sees you while you speak hears that you aren't human.",
 	Case = "It copies voices. If somebody calls you from the storm, make sure it's a person.",
 	Note = "Windigo stories belong to Algonquian-speaking peoples and are still told. The antlers come from modern horror. This version is ours.",
 	Win = "They went back out for people they had never met. The train got through.",

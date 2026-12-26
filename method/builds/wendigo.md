@@ -22,6 +22,8 @@
 3. **30.6-43.6** "Dig them out." Two of you dig, a face, a hand, she's on her feet and thanks you. "The rope will lead them home", and she walks off along it, toward the lit windows.
 4. **43.6-58** Somebody else, alone, hears "I'm over here!" and follows. "But not every voice out there... is a person." The voice says it again in exactly the same way. Antlers come around a birch far away, a claw on the bark, one step. The lantern gasps and dies, frost at the edges, black. Then the voice once more, right behind you.
 
+**Take 4 since 26 Dec 2026:** four different lines instead of "I'm over here!" again and again. "Hello? Is somebody there?", then "I can see the light!", which breaks as he leans out from behind the birch, "Help me!" broken all the way, and in the dark, close behind, "Don't leave me!" as a clean voice again.
+
 **How it plugs in:** `gust` in a shot is the film's own storm (0 a lull, 1 full, or a function of the time), so everybody sees the wind drop at the same moment. A cue with `voice = true` is a person out in the snow: it goes through `Sounds.voice`, with `under` (muffled) and `wrong` (the copy). The narrator's lines are `Told<Film><Line>` in `Shared/Audio`, cut by `art/source/roll/films.py`.
 
 **Before that:** the second film (24 Dec, about food, `art/films/wendigo-v2.jpg`) is in git, commit `2cc194c`.
@@ -35,7 +37,7 @@ One motion, 2 seconds: `Moves/Wendigo`, `Effects` (`Blows.Wendigo`, `iceUp`), `L
 **For the rescue, 25 Dec 2026.** Picture: `art/our-four/wendigo-passengers.jpg`.
 - **`ReplicatedStorage.Passengers`:** 12 lost people and the conductor as whole avatars with a Humanoid, made by `CinemaBuilders/Passengers` from the looks in `Cinema/People`. Each wears one colour that stands out in a storm. The films use the same looks.
 - **Voices:** 19 recordings, one for each person, `art/source/wendigo/VOICES.md`. Which line plays when: `plan/our-four/1-wendigo.md`.
-- **`Sounds.voice`** takes the high notes away with distance and snow, and lowers and hollows the Wendigo's copies.
+- **`Sounds.voice`** takes the high notes away with distance and snow, and hands the Wendigo's copies to `Client/Mimic`, which breaks them for whoever sees him. Broken is measured as loud as unbroken.
 - **Measured in a clip from the game:** voices stand 10 to 20 dB above the storm up to about 50 studs. A gust hides the Wendigo completely at 40 studs, a lull shows it clearly.
 - **What failed:** shadowed scarves and long coats that came out black, because their picture is dark. `plain` (one colour, no picture) instead of `dye` (tint). Skirts are short on avatars, so the legs wear the colour of the skirt.
 

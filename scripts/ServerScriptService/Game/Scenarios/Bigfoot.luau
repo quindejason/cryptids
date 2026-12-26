@@ -309,7 +309,7 @@ return function(kit)
 		local c = Actors.cryptid()
 		if c and c.alive then
 			c.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + ROLLS)
-			kit:sound("BigfootRoar", c.root, 1.7, 320)
+			kit:sound("BigfootRoar", c.root, 1, 320)
 		end
 	end)
 	task.spawn(function() -- where they really are, for everything that asks the server

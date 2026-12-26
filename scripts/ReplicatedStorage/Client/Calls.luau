@@ -1,12 +1,14 @@
 --[[ Calling out. Hold the key and choose one of eight lines, or tap it for the first one. The Wendigo has the same wheel with other
      people's voices. And because many people on phones play without sound: every voice is also an arc on the screen that points
-     to where it came from, with the words. A real one trembles a little. A copied one stands perfectly still.
+     to where it came from, with the words. A real one trembles a little. A copied one stands perfectly still, and while you can
+     see who is speaking, it breaks: red, shaking, and the letters come apart (Mimic).
      The server's half is Game/Calls. Who has which voice: Shared/Voices. ]]
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
+local Mimic = require(script.Parent.Mimic)
 local Voices = require(View.State.Parent.Shared.Voices)
 local State = View.State
 local Inputs, Action = ReplicatedStorage:WaitForChild("Inputs"), ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Action")
@@ -43,10 +45,19 @@ function Calls.hear(sound, position, wrong, range, who)
 	View.make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1) }) }, arc)
 	local name = View.small(box, 14, { Size = UDim2.new(1, 0, 0, 16), Text = who and string.upper(who) or "", TextStrokeTransparency = 0.6 })
 	local words = View.text(box, 19, { Position = UDim2.fromOffset(0, 17), Size = UDim2.new(1, 0, 0, 26), Text = "“" .. Said[sound] .. "”", TextStrokeTransparency = 0.6 })
-	table.insert(heard, { box = box, arc = arc, name = name, words = words, at = position, since = os.clock(), wrong = wrong, faint = 0.45 * math.min(1, far / range) })
+	table.insert(heard, { box = box, arc = arc, name = name, words = words, at = position, since = os.clock(), wrong = wrong, said = "“" .. Said[sound] .. "”", faint = 0.45 * math.min(1, far / range) })
 	if #heard > 4 then
 		heard[1].since = -99
 	end
+end
+
+local function come(text) -- apart
+	local out = {}
+	for _, code in utf8.codes(text) do
+		local letter = utf8.char(code)
+		table.insert(out, letter:match("%a") and math.random() < 0.3 and string.rep(letter, math.random(0, 3)) or letter)
+	end
+	return table.concat(out)
 end
 
 local function stepHeard()
@@ -66,6 +77,20 @@ local function stepHeard()
 		local angle = math.atan2(way.X, -way.Z)
 		if not h.wrong then
 			angle += 0.045 * math.noise(now * 7, h.since % 97)
+		else
+			h.broken = View.role() == "Survivor" and age < 2.6 and Mimic.seen() > 0.5 or false
+			local beat = now // 0.09
+			if h.broken and h.beat ~= beat and not GuiService.ReducedMotionEnabled then
+				h.beat = beat
+				h.words.Text = come(h.said)
+			elseif not h.broken and h.beat then
+				h.beat, h.words.Text = nil, h.said
+			end
+			local color = h.broken and View.Ember or View.Bone
+			h.words.TextColor3, h.name.TextColor3, h.arc.BackgroundColor3 = color, color, color
+			if h.broken and not GuiService.ReducedMotionEnabled then
+				angle += 0.09 * math.noise(now * 21, h.since % 97)
+			end
 		end
 		local r = size.Y * 0.31
 		local spot = Vector2.new(math.sin(angle) * r * 1.35, -math.cos(angle) * r)
@@ -148,6 +173,12 @@ for _, l in Voices.LostLines do
 	Line[l[1]] = Line[l[1]] or l[2]
 end
 
+local function shuffled(list)
+	list = table.clone(list)
+	Random.new():Shuffle(list)
+	return list
+end
+
 local function options(role)
 	local out = {}
 	if role == "Survivor" then
@@ -171,7 +202,7 @@ local function options(role)
 			table.insert(out, { who = who, line = line, words = (place % 2 == 1 and "A man" or "A woman") .. ": " .. Line[line] })
 		end
 	end
-	local names, kinds = string.split(State:GetAttribute("Lost") or "", ","), { "HelpMe", "Here", "Help", "OverHere", "Hello" }
+	local names, kinds = string.split(State:GetAttribute("Lost") or "", ","), shuffled(Voices.Copied)
 	local from = math.random(#names)
 	for i = 1, 8 - #out do
 		local name, line = names[(from + i) % #names + 1], kinds[(i - 1) % #kinds + 1]
