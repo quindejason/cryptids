@@ -170,8 +170,8 @@ return {
 	-- the blasting box beside a tunnel, about twenty seconds: clamp the line on, wind it until it has power, pull the handle up, and all your weight on it
 	BlastingBox = { seconds = 20, pitch = 14, lift = 3, face = V3(0, 0, -1), stages = {
 		{ kind = "fit", n = 2, say = "Clamp the line to the box", sound = "FuseFit", slip = "WorkSpark", mix = true, cable = true, pieces = {
-			{ model = "HandClampA", tint = Color3.fromRGB(255, 96, 78), sign = "+", from = V2(-1.8, -0.1), to = V2(-0.68, -0.95), turn = deg(40, 180, 0) },
-			{ model = "HandClampB", tint = Color3.fromRGB(150, 150, 156), sign = "–", from = V2(1.8, -0.1), to = V2(0.68, -0.95), turn = deg(40, 180, 0) },
+			{ model = "HandClampA", tint = Color3.fromRGB(255, 96, 78), sign = "+", from = V2(-1.8, -0.1), to = V2(-0.69, -1.08), turn = deg(40, 180, 0) },
+			{ model = "HandClampB", tint = Color3.fromRGB(150, 150, 156), sign = "–", from = V2(1.8, -0.1), to = V2(0.69, -1.08), turn = deg(40, 180, 0) },
 		} },
 		{ kind = "beat", n = 9, word = "WIND", say = "Wind it when the mark is in the light", sound = "Winch", slip = "Clank" },
 		{ kind = "stroke", n = 4, grips = "Handle", lift = { 0, 0.5 }, from = V2(0, 0.4), to = V2(0, 1.5), limit = 4.5, say = "Hold and pull the handle up. Gently", sound = "Lever", slip = "Clank", tick = "Ratchet" },

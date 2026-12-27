@@ -379,7 +379,7 @@ return function(centre, id)
 			end
 			b:block(V3(22, 1, 44), cf * CF(0, -0.5, 18), { Name = "Floor", Transparency = 1 })
 			b:block(V3(20, 18, 1), cf * CF(0, 8, 37), { Name = "Wall", Transparency = 1 })
-			local glow = b:bit(V3(18, 16, 0.4), cf * CF(0, 8, 38), rgb(92, 112, 142), M.Neon, { Name = "Daylight", CastShadow = false, Transparency = 0.25 }) -- the far end: moonlight on snow
+			local glow = b:bit(V3(18, 16, 0.4), cf * CF(0, 8, 38), rgb(150, 160, 174), M.Neon, { Name = "Daylight", CastShadow = false }) -- the far end: moonlight on snow
 			b:light(glow, rgb(170, 196, 232), 26, 1.2)
 		end)
 		local q = cf * CF(0, 0, -10)

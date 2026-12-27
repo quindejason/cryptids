@@ -49,7 +49,7 @@ local function through(i)
 		local fell, foot = false, 0.2
 		stage.each(function(t)
 			for k, r in riders do
-				local pace = 6.2 + (k * 3 % 5) * 0.35
+				local pace = 4.4 + (k * 3 % 5) * 0.3
 				local beat = t * 9 + k * 1.9
 				r[1]:PivotTo((r[2] + way.LookVector * -pace * t) * CF(0, 0.28 * math.abs(math.sin(beat)), 0) * ANG(-0.2, 0.05 * math.sin(beat), 0.05 * math.cos(beat)))
 			end
