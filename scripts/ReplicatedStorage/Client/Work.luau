@@ -899,7 +899,8 @@ local function look(dt)
 		if w.stage.kind == "stroke" and w.hold and w.here then
 			at = w.here + (w.there - w.here) * w.p
 		end
-		w.palm = (w.palm or V3(1.6, -2.6, 1)):Lerp(there and V3(clamp(at.X, -2.6, 2.6) + 0.1, clamp(at.Y, -1.7, 1.7) - 0.16, w.hold and 0.42 or 0.8) or V3(1.6, -2.9, 1), 1 - math.exp(-20 * dt))
+		local g = w.stage.grasp or V3() -- the handle, where the thing is held by it
+		w.palm = (w.palm or V3(1.6, -2.6, 1)):Lerp(there and V3(clamp(at.X, -2.6, 2.6) + 0.1, clamp(at.Y, -1.7, w.stage.grasp and 2.6 or 1.7) - 0.16, w.hold and 0.42 or 0.8) + g or V3(1.6, -2.9, 1), 1 - math.exp(-20 * dt))
 		Arms.put("Right", w.pane * w.palm, w.pane * V3(w.palm.X * 0.5 + 1.9, w.palm.Y - 2.6, 2.7), 0.5)
 	end
 	hand.Visible = w.stage.kind ~= "beat" and not View.touch()
