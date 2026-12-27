@@ -152,7 +152,7 @@ SPEC = {
     # when he begins to see whoever moves: the click comes when he knocks on a bone in the sack, every 1.6 s (Client/Motion, Client/Score).
     # hold: where a bone sits in his left hand, from the wrist (studs, degrees). shown: from when to when in each beat. inside: what sticks out of the sack
     "Counting": {"long": 4.8, "blendIn": .7, "blendOut": .6, "every": 1.6, "pole": (-1, -.6, .3), "hold": (.16, -.62, -.62, 0, 0, 0), "shown": (9, 9), "bones": [],
-                 "inside": [("BoneThigh", 1.05, (-.35, -.25, .25, 8, 0, 16)), ("BoneArm", 1.0, (.30, -.30, .30, 14, 30, -20)), ("BoneRibs", .9, (.25, -.30, -.30, -10, 40, -8)), ("BoneArm", .95, (-.10, -.45, -.35, -18, 80, 6))],
+                 "inside": [("BoneThigh", 1.05, (-.38, -.62, .25, 8, 0, 20)), ("BoneArm", 1.0, (.34, -.62, .30, 14, 30, -24)), ("BoneRibs", .9, (.28, -.60, -.30, -10, 40, -8)), ("BoneArm", .95, (-.14, -.75, -.38, -18, 80, 10))],
                  "keys": beats(tally, (-2.45, 2.75, -.55), 1), "Down": beats(low, (-2.0, 2.35, -.15), 1)},
     # Into the sack. It has knocked them flat (feet towards him); he goes down on one knee, claps the open sack on the ground, has them by the
     # ankle, two heaves, and they are in. Shut, up, over the shoulder. What is in there kicks for a while. Opened = the open sack instead of
