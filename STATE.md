@@ -4,6 +4,7 @@
 
 ## Read this first
 - **All six missions are being rebuilt at the same time** (Brady, 26 Dec, evening): tasks all over the map in any order, two final places, a closing film. Shape, shared pieces and how to use them: [`plan/TASKS-ANYWHERE.md`](plan/TASKS-ANYWHERE.md). One Claude per monster in its own test copy, handed over through `MESSAGES.md`. **The Wendigo's, Bigfoot's, Krampus's and El Silbón's are in the shared place, live since 27 Dec, with the Skinwalker's.** His older notes on firewood, the baskets and the walk back to the train no longer hold.
+- **All tasks are simple now** (27 Dec, on `main`, not in the shared place yet): hold E, or one of three small mini-games in one dial, view always free, nothing hovers on slopes. Brady approved the mini-games. Bots and one tester only. `method/hands-on-tasks.md`.
 - **The work is split (quindejason, 24 Dec 2026: "Yes, split it").** Brady's side: maps, creatures, animations, opening films, the roll, look and light. quindejason's side: rounds, objectives, hunting, abilities, bots, controls, and making it run well.
 - **quindejason's verdict on the first version:** "this looks absoluetly trash", "really laggy", "scrap all of the unnecessary changes". Work in small pieces and show each one.
 - **The game is built in a Roblox Studio place that quindejason has open.** This repo has the notes, a copy of the scripts (`scripts/`) and the pictures (`art/`). The maps, props, creature models and remotes exist only in that place, so a Claude without it can read and change the code but can't run the game.

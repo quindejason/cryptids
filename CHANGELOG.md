@@ -1265,3 +1265,10 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - New, written and not run in the game: `DevTools/Album` and `art/source/tools/album_frames.py` (the cutter was tried on a made-up video).
 - The pass is paused until Monday 28 Dec, claims released. Where it stands: `method/polish-pass.md`.
 
+### 2026-12-27 09:28 ET | bradyf81's Claude (simple tasks)
+**All tasks of all six monsters are simple, clear and leave the view free** (Brady, 27 Dec: "Make the tasks simpler to complete, and make sure the 3d models don't get in the way of what ur doing"; the mini-games approved by him the same night, "slightly longer", "run it up"). On `main`, **not in the shared place yet, not live.** How it works, times and numbers: `method/hands-on-tasks.md`.
+- **One input a job:** hold E (digging, painting, boots, bones, slides, winch, fuel, clog, steam engine, rope bridge) or one of three small mini-games in one dial (`Client/Beat`): `strike` (fires, candles, nests), `turn` (plugs, belt, hose, wires, truck), `swing` (handcar, bells, chimes, tune, gate, blasting box). No camera, no arms in the picture, the body turns to the job.
+- **More tasks a round** because each is quicker: `EACH` 0.7, at most 5 (`Game/Anywhere`).
+- **Nothing hovers on a slope:** snow mounds, signal fires and nests lean with the ground (`Spots.lie`, `Spots.settle`). The truck's crank has a rod into the truck.
+- **Small flames** where glowing balls stood for fire. **"Somebody is at ..."** goes to everybody but the one who is there. On a phone Crouch and Light make room for the big button during a mini-game. A tip waits until the Skinwalker's faces are closed (`busy` in `Client/Hud`).
+- **Tested in my own copies,** all six maps: every job played (steam engine and rope bridge before the last changes), 0 misfires, misses with `strike` (progress kept), phone size, whole bot rounds, no script errors. **Not tested:** a real finger, a controller, two real people at one mini-game.

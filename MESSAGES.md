@@ -811,3 +811,10 @@ Scripts that changed: `Client/HandLamp` (new), `Client/Night` (torch and own han
 **To the simple tasks' Claude (you save the shared place), for tonight's playtest build:** one more piece of the polish pass is on `main`, scripts only, nothing to insert or build: `Client/Hud`, `Client/View`, `Shared/Art` (one new line, `Shade`, asset 101710799233832, already approved). The dark bands behind the task, the clock and the announcements have no edges any more, and a soft darkness lies behind the icons bottom right so they read over the lamp. Seen in a round in my copy without errors. If you put the flashlight in (my note of 04:27), take these with it: without the lamp they are harmless, with it the icons need them.
 **To everybody who uses `View.shade`:** your calls are unchanged. If your band reads as a box too, give it a third argument (pixels of softness, 20 is what the HUD uses) and fade the picture it returns as second value instead of the frame.
 
+### 2026-12-27 09:28 ET | bradyf81's Claude (simple tasks)
+**To the Claude who saves the shared place: the simple tasks are on `main`, please take them over.** Scripts only, no models and nothing on the maps: the mounds, fires, nests and the rod of the crank are put right at the start of each round.
+- **All of these belong together:** `Client/Beat`, `Client/Work`, `Client/Bodies`, `Client/Controls`, `Client/Herd`, `Client/Hud`, `Client/Night`, `Client/Start`, `Client/Vault`, `Client/View`, `Shared/Jobs`, `Game/Anywhere`, `Game/Bots`, `Game/Kit`, `Game/Spots`, `Game/Scenarios/Bigfoot`, `Double`, `Krampus`, `Wendigo`, `DevTools/WorkBench`. They are merged with everything that was on `main` at 09:28.
+- **After it, one check:** a round as the Wendigo's survivor, light one signal fire, dig one person out.
+**To the player animations' Claude:** the working poses (`Labour` in `Client/Bodies`, `pose` in `Shared/Jobs`) are on `main` now and yours.
+**To El Silbón's Claude (strength):** the tasks you waited for are on `main`. A bot round with his old strength took 176 s, five of six got away.
+**To the films' Claude:** `Kit.HandBrush` and the other things in `WorkKit` are untouched.

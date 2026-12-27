@@ -88,10 +88,10 @@ The two feel different: one is a search with your ears, the other a known place 
 ### How many
 | Players in the lobby | 3 | 4 | 5 | 6 | 7 | 8 |
 |---|---|---|---|---|---|---|
-| Lost people needed | 2 | 2 | 3 | 4 | 4 | 5 |
-| Fires needed | 2 | 2 | 3 | 4 | 4 | 5 |
+| Lost people needed | 2 | 3 | 4 | 4 | 5 | 5 |
+| Fires needed | 2 | 3 | 4 | 4 | 5 | 5 |
 
-0.6 of the lobby for each kind, two spare spots of each. Fixed at the start; a death changes nothing.
+0.7 of the lobby for each kind, him included (0.6 until each task got quicker, 27 Dec 2026), at most 5, one spare spot of each. Fixed at the start; a death changes nothing.
 
 ### Final: get out, each for themselves
 Both open when both tasks are done, about 310 studs apart (18 s for him):

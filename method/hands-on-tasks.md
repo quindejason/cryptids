@@ -7,14 +7,23 @@ One system for every job a survivor does with their hands. Rebuilt on 27 Dec 202
 So: no camera of its own, no tool and no hand in the picture, no dragging or circling. The first version (camera leans in, five kinds of small games) is gone. Don't bring it back.
 
 ## What the player gets
-1. `E` at the spot. **The view stays theirs:** they look around freely and hear the monster.
+1. `E` at the spot. **The view stays theirs:** they look around freely and hear the monster. Nothing in the game may turn the view during a job.
 2. **One input for the whole job, one of two:**
-   - **Hold:** keep `E` (a finger, a button) down, a bar fills. Let go and it stops, press again and it goes on.
-   - **Tap:** press when the mark is in the bright part, 4 to 9 times. A miss is heard by the monster.
+   - **Hold:** digging, painting, filling, pouring. Keep `E` (a finger, a button) down, a bar fills. Let go and it stops, press again and it goes on.
+   - **A mini-game:** one button, one small dial low on the screen, 5 to 11 good presses. A miss is heard by the monster and costs a moment, never what is done.
 3. The body turns to the job and does one clean movement (dig, turn, pull, push, paint, strike), seen by everybody.
 4. **Out of it at once:** let go, `E`, walk away, or be hit. What is done stays done.
 
-**Times:** 3.5 to 6 s for a job, 9 to 11 s for a final. One person can do each of them.
+**The three mini-games** (`Client/Beat`, chosen with `game = "..."` in `Shared/Jobs`; how much is lit and how fast: `ROOM` and `ONCE` in `Client/Work`):
+| `game` | What you see | For |
+|---|---|---|
+| `strike` | a ring shrinks onto another, a match | fires, candles, nests |
+| `turn` | a mark goes round a screw, press in the light | plugs, belts, hoses, wires, a crank |
+| `swing` | a lever swings, press at each end | handcar, bells, chimes, gate, blasting box |
+
+**Brady, 27 Dec 2026:** digging as holding E "is good"; "lighting fires or screwing should have some sort of like, mini game, js not over complicated and ez to do, and not so immersive u dont know if a monster is running up on u". Then, from the clip: "Make the mini game slightly longer", "I like the idea that u can move ur camera while doing the mini game it seems good run it up".
+
+**Times:** 4 to 5.5 s for a job, 8.5 to 11 s for a final. One person can do each of them.
 
 ## Where things are
 | What | File |
@@ -52,28 +61,28 @@ A scenario only says `kit:task(part, { action = "Turn the winch", job = "Winch",
 ## The jobs, played on 27 Dec 2026
 | Monster | Job | Input | Seconds |
 |---|---|---|---|
-| Wendigo | dig out the lost / signal fire | hold / tap | 3.5 / 5.6 |
-| | steam engine / handcar | hold / tap | 11 / 10 |
-| Krampus | boots / shrine | hold / tap | 4.5 / 3 |
-| | big bell | tap | 9.6 |
-| Skinwalker | paint / burn the nest | hold / tap | 5 / 3.2 |
-| | road gate | tap | 9.9 |
-| El Silbón | bury a bone / chime | hold / tap | 4.5 / 3 to 5 |
-| | his tune | tap | 5 to 7 |
-| Yeti | blast the slide / wires | hold / tap | 5 / 3.1 |
-| | blasting box | tap | about 10 |
-| Bigfoot | winch / five pump repairs | hold / tap | 5 / 3 to 5.5 |
-| | truck / rope bridge | tap / hold | 10 to 11 / 11 |
+| Wendigo | dig out the lost / signal fire | hold / strike | 3.5 / 4.5 |
+| | steam engine / handcar | hold / swing | 11 / 9.3 |
+| Krampus | boots / shrine | hold / strike | 4.5 / 4.5 |
+| | big bell | swing | 9.3 |
+| Skinwalker | paint / burn the nest | hold / strike | 5.1 / 4.5 |
+| | road gate | swing | 9.3 |
+| El Silbón | bury a bone / chime | hold / swing | 4.6 / 5.5 |
+| | his tune | swing | 6.5 |
+| Yeti | blast the slide / wires | hold / turn | 5.1 / 4.6 |
+| | blasting box | swing | 9.3 |
+| Bigfoot | winch, fuel, clog / belt, plugs, hose | hold / turn | 5 / 4.4 to 4.8 |
+| | truck / rope bridge | turn / hold | 8.4 / 11 |
+
+These are the times of `WorkBench`, which never misses. A person needs a little longer.
+
+**Whole rounds, six bots and a hunting bot, 27 Dec 2026** (`RoundBench.whole`, one or two rounds each, before = the old tasks): Wendigo 143 and 169 s (196), Krampus 165 and 142 (241), Skinwalker 209 and 234, El Silbón 176 (173 to 207), Yeti 186, Bigfoot 173. Bots know every place and never look around, so people take much longer. If rounds feel short, raise `EACH` or `MOST` in `Game/Anywhere`, not the length of a job.
 
 - `Kit:several(list, o)`: the same job at several places, only `need` of them. When enough are done the others close by themselves.
 - `DevTools/RoundBench`: whole rounds with bots from one line, with times for every part and the errors of both sides.
 
-## Where this stands (27 Dec 2026, 08:00 UTC, stopped in the middle: usage limit). Branch `tasks-simple`, not on `main`
-**Mini-games** (Brady, 27 Dec 2026: digging by holding E is good, "lighting fires or screwing should have some sort of like, mini game, js not over complicated and ez to do, and not so immersive u dont know if a monster is running up on u"). `Client/Beat` has three kinds in one small dial, low on the screen, one button for all: `strike` (rings meet, a match), `turn` (a mark goes round a screw), `swing` (a lever, press at each end). A job picks one with `game = "..."` in `Shared/Jobs`; how much is lit and how fast is `ROOM` and `ONCE` in `Client/Work`.
-- **Approved by Brady, 27 Dec 2026, 03:27 EST,** from the clip of the screw one: "Make the mini game slightly longer", "I like the idea that u can move ur camera while doing the mini game it seems good run it up". **Nothing in the game may turn the view during a job.**
-- Written into every job it fits, about 6 s each: strike = SignalFire, Shrine, Burn. turn = PumpPlugs, PumpBelt, PumpHose, Wires, TruckStart. swing = HandCar, BigBell, Rope, BlastingBox, RoadGate, Chime, Tune. PumpFuel and PumpClog are held now. **Not run in Studio yet**, so the times in the table above are the old ones.
-- Not tried: a miss in the new dials, phone size, gamepad. `WorkBench` has a new `B.gaps(0.25)` that lists what hangs over the ground, not run either.
+## Things on a slope
+Brady, 27 Dec 2026: the snow mound "is not flush with the surface it's always flat and then that makes it hover sometimes". `Spots.lie` leans a thing with the ground and sinks it until no edge is free, `Spots.settle` does the same at the start of a round for what a map was built with. Used for the mounds, the signal fires and the Skinwalker's nests. **After every new thing on uneven ground:** `WorkBench.gaps(0.25)` on the server lists what stands free. Look at each line, it also finds things that hang on purpose. All six maps are clean.
 
-**Things on a slope** (Brady: the snow mound "is not flush with the surface"). `Spots.lie` leans a thing with the ground and sinks it until no edge is free, `Spots.settle` does it for what stands on the map already. Mounds: seen before and after at a spot of about 20 degrees, good. Bumpy spots are left out now (`lies` in `Spots.find`): not measured. Signal fires 1, 2 and 6 had one side in the air: fixed, seen once in play, not measured. **Still to check the same way:** graves, nests, boots, rock slides on the other maps.
-
-**Still open:** round length with `EACH` 0.7, at most 5 (`Game/Anywhere`), against 269 s quiet and 196 s with a hunting Wendigo; one video of all six monsters' tasks; hand-over in `MESSAGES.md`, `CHANGELOG.md`, `STATE.md`; the claim in `CLAIMS.md` is still held.
+## Not tried
+A real finger on a real phone, a controller, and two real people at one mini-game. Misses were tried with `strike` only, the other two use the same code.
