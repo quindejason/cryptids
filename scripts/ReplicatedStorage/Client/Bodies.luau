@@ -42,6 +42,14 @@ local function monsterFor(char)
 	end
 	m.preview = Bodies.preview -- while editing, parts are put in place directly
 	monsters[char] = m
+	-- Joints can arrive before the bones do (seen with El Silbón's sack, 27 Dec 2026: nobody moved any more, for the whole round). Then it is built again.
+	local late
+	late = char.DescendantAdded:Connect(function(d)
+		if d:IsA("Bone") and monsters[char] == m then
+			monsters[char] = nil
+			late:Disconnect()
+		end
+	end)
 	return m
 end
 

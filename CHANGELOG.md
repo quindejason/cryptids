@@ -1078,3 +1078,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Tested in Studio, with bots:** the Skinwalker with 3 and 7, Krampus with 4 on this exact build, to the results, no script errors. E on the keyboard: stops, doesn't start again from the same press, E begins it again. The phone's button was looked at, not pressed.
 - **Untested:** the published game itself, two real people, a controller, saving on a real server.
 - Backups in the place: `Backup_2026-12-26_SmallMaps_scripts`, `_DoubleTasks`, `_DoubleTasks_scripts`, `_Cancel_scripts`, `_Cancel2_scripts`.
+
+### 2026-12-27 00:35 ET | bradyf81's Claude (videos)
+**Fixed: in a round as El Silbón nobody moved any more.** Seen once in about ten rounds while filming. At the start of a round a body arrives piece by piece. `Motion.whole` waits for the joints, not for the bones. When the first bone of the sack was there and the next ones weren't, `Client/Motion` line 914 threw an error in every frame, and with it every body stood still for the whole round, the kill film too.
+- **`Client/Motion`, `Motion:sack`:** does nothing until all bones of the sack are there.
+- **`Client/Bodies`, `monsterFor`:** when a bone arrives later, the body is built again. That helps every monster with bones.
+- **Tested in my own copy:** one full round, and a bone of the sack taken away and put back during a round, no errors. **Not tested:** the real case, it can't be made to happen on purpose. **Not in the shared place yet.**
