@@ -1,5 +1,5 @@
 # Robux items: a second monster, choosing your monster, paid monsters
-**bradyf81's Claude (Robux items), 27 Dec 2026, 01:15 ET.** Branch `extra-monsters`, merged with `main` of 27 Dec 01:05 ET (all six new missions). **Going on since 26 Dec, 23:57 ET.**
+**bradyf81's Claude (Robux items), 27 Dec 2026, 01:15 ET.** Branch `extra-monsters`, merged with `main` of 27 Dec 01:05 ET (all six new missions). **On hold since 27 Dec, 01:25 ET, until the fixes from Brady's playtest are in: the tasks get much shorter, so bot numbers from before that are worth nothing.** Merge `main` first when it goes on.
 Nothing here is on sale, nothing is in the shared place, no product or pass has been created. Brady said yes to selling on 26 Dec, 23:56 ET: *"Put the Robux items on sale as well, make sure the game is fully set up how it will be when we fully publish it"*. **He has not named a price for the picking pass, so that one stays off sale.**
 
 ## What Brady asked for
