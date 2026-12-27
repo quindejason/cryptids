@@ -1,6 +1,6 @@
 # The Yeti's new map: Khangri Pass (26 Dec 2026)
 
-**State: built whole in Blender with `tools/see.py`, on branch `yeti-mission`. Not yet in Studio, not in the shared place.** Owner: the Yeti's Claude (bradyf81). The old map stays: builder `CinemaBuilders/Yeti`, mission `archive/scripts/Yeti-first-mission.luau`, and before the new one goes in, a copy of the old `Maps.Yeti` into `ServerStorage.MapBackup`.
+**State (27 Dec 2026, 00:30 ET): finished and played in my own test copy, whole rounds from both sides with bots. Not in the shared place yet.** Owner: the Yeti's Claude (bradyf81). The old map stays: builder `CinemaBuilders/Yeti`, mission `archive/scripts/Yeti-first-mission.luau`, and before the new one goes in, a copy of the old `Maps.Yeti` into `ServerStorage.MapBackup`.
 
 Mission and plot: [`../../plan/other-four/2-yeti-tasks.md`](../../plan/other-four/2-yeti-tasks.md). The legend and what we leave out: [`2-yeti.md`](../../plan/other-four/2-yeti.md).
 
@@ -24,9 +24,14 @@ Mission and plot: [`../../plan/other-four/2-yeti-tasks.md`](../../plan/other-fou
 - 35 places to hide, 16 to search, 72 items, 40 flares, 14 things to push over, 142 trees, 6,357 parts, 184 lights.
 
 ## Building it
-1. Kits: `KhangriHouses` and `KhangriThings` (asset ids: below), and from the maps before it `TirolThings`, `TirolTrees`, `SidingThings`, `SidingTrees`, `PineGear`, `PuebloGoods`, `PineWood` (ids in `wendigo-map.md` and `../MAPS-REMAKE.md`).
-2. `require(ServerStorage.CinemaBuilders.Khangri:Clone())(centre)`.
-3. `require(ServerStorage.CinemaBuilders.KhangriHands:Clone())()` for the stick in your hand.
+1. Back up the old map: a copy of `Maps.Yeti` into `ServerStorage.MapBackup`. The new one stands where the old one stood, centre (0, 0, 3000).
+2. Kits, sorted into `ForgeKit` like the others: `KhangriHouses` = **127758497172973** (27 Dec, the one before it, 129969900763607, has stoves in doorways), `KhangriThings` = **107611979528025**. From the maps before it: `TirolThings`, `TirolTrees`, `SidingThings`, `SidingTrees`, `PineGear`, `PuebloGoods`, `PineWood` (ids in `wendigo-map.md` and `../MAPS-REMAKE.md`). Their notes are the modules `CinemaBuilders/KhangriHouses` and `CinemaBuilders/KhangriThings`.
+3. `require(ServerStorage.CinemaBuilders.Khangri:Clone())(Vector3.new(0, 0, 3000), "Yeti")`. Expect about 6,500 parts, 181 lights, no stand-ins, no missing models, 35 hides, 16 to search, 72 items, 40 flares, 14 to push over.
+4. `require(ServerStorage.CinemaBuilders.KhangriHands:Clone())()` for the stick in your hand.
+5. Icons of the markers: 96826384499301, already in `Shared/Art`.
+
+## The rooms, arranged again (27 Dec)
+Seen from above with the roofs cut away, stoves, a wardrobe and a closet stood in doorways or before escape windows, a bunk went through a wall. Now every door, its open leaf and every window you can climb out of has free room. `SherpaB` got its stove and chimney on the long wall, some windows moved. The whole map was checked for things in things with `see.py ... clash`. Left on purpose: stoves in their own chimneys, straw against walls, boughs over rocks and walls, wires in their clamps.
 
 ## Models: `art/source/khangri/`
 `houses.py` (8 houses and the table `ROOMS`; a change of furniture needs only new notes) and `things.py` (poles, joint boards, slides, plugs, portal, tunnel frames, flags, field walls, ice). Rocks are `fork/wood.py`'s with the surface "Stone": the first ones had a zigzag in the texture. Ice is one pale colour in split blocks: two strong tones looked like candy.

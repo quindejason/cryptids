@@ -54,7 +54,7 @@ Every round is two jobs now, and the second one is somewhere else and louder. Th
 | Bigfoot (new, 26 Dec evening) | winch log jams loose and mend pumps, in any order | crank the truck, or let the rope bridge down | crank round 12 times; five different repairs (belt, fuel, plugs, hose, twigs), then pull the starter in the light |
 | El Silbón | bury a bone in any of six graves | ring chimes. The end: his whole tune on seven bells, twice, at the chapel or the school | strike in the light |
 | Wendigo (new, 26 Dec evening) | dig out the lost and light signal fires, in any order | engine: coal and lever, or handcar: ice and pumping | three logs, a match, hold it to the bark, blow (14 s). Digging 10 s, the two ways out 20 s |
-| Yeti | find the dynamite, set it | the plunger: pull it up in strokes, push it down | stroke up, stroke down |
+| Yeti (new, 26 Dec evening) | blast slides off the line and join the wires on the poles, in any order | the blasting box at one of two tunnels | two sticks into the cracks, a match, hold it to the fuse (6 to 10 s); two wires to their clamps, turn the nuts (8 s); clamp, wind up in the light, pull, push (15 to 19 s) |
 | Krampus (new, 26 Dec evening) | boots with a present beside them and shrines of Saint Nicholas, in any order | the big bell, at the church or at the mine | six gifts into six boots (11 s); a match and a candle, three times (12 s); fourteen pulls at a rope (19 s) |
 | Mothman | power at the boxes | open the ways over the river, then cross | hang the lines on the right hooks, then the lever (`Power`) |
 | Skinwalker (branch `double`) | paint the doors blue | burn its nests, then out by one of three roads | four strokes of the brush; strike a match, hold it to the hair on both sides |
