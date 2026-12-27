@@ -234,6 +234,29 @@ local function starts(map)
 	return group:GetChildren(), dens[math.random(math.max(1, #dens))] or points.CryptidSpawn
 end
 
+-- A den has a place, but most of them looked out of the map: the first thing the monster saw were the far trees behind the edge. It begins with the map in
+-- front of it, in the direction closest to the middle where nothing stands before its eyes.
+local function inward(map, cf)
+	local at, flat = cf.Position, Vector3.new(1, 0, 1)
+	local way = (map:GetPivot().Position - at) * flat
+	if way.Magnitude < 20 then
+		return cf
+	end
+	local best, far = way.Unit, -1
+	for _, turn in { 0, 12, -12, 25, -25, 40, -40 } do
+		local look = CFrame.Angles(0, math.rad(turn), 0):VectorToWorldSpace(way.Unit)
+		local hit = workspace:Raycast(at + Vector3.new(0, 6, 0), look * 70)
+		local free = hit and hit.Distance or 70
+		if free > far + 1 then
+			best, far = look, free
+		end
+		if far >= 60 then
+			break
+		end
+	end
+	return CFrame.lookAlong(at, best)
+end
+
 function Round.playOne()
 	-- 1. Wait for enough people
 	phase("Waiting")
@@ -343,7 +366,7 @@ function Round.playOne()
 		local a = Actors.add(body, "Cryptid", player, name)
 		a.scale = body:GetScale()
 		Purse.dress(a, id)
-		place(a, den.CFrame)
+		place(a, inward(map, den.CFrame))
 		if player then
 			local old = player.Character
 			player.Character = body

@@ -535,7 +535,10 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 	for name, e in self.extra do
 		local o = now[name] or spec[name]
 		local place = CF(-base) * e.rest
-		if name == "Hat" then -- tips around the top of the head
+		if name == "Hat" and spec.Tilt then -- antlers grow above and behind the eyes and lean over them: only their points reach into the picture. Tilt = { up, back, degrees, and where they grow from: x, y, z }
+			local t = spec.Tilt
+			e.part.CFrame = eye * CF(V3(0, t[1], t[2]) * size) * ang(t[3] + now.Brim[1] - self.lag.Y * 0.8, 0, self.lag.X * 0.5) * CF(V3(-t[4], -t[5], -t[6]) * size) * place
+		elseif name == "Hat" then -- tips around the top of the head
 			local tip = CF(0, 0.3 * size, 0.4 * size)
 			e.part.CFrame = eye * CF(V3(o[1], o[2], o[3]) * size) * tip * ang(now.Brim[1] - self.lag.Y * 0.8, 0, self.lag.X * 0.5) * tip:Inverse() * place
 		else -- hangs from the fist that holds it, and falls out of sight when it lets go

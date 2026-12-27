@@ -4,6 +4,7 @@ return {
 	Height = 8.5,
 	Ahead = 1.5,
 	Hat = { 0, 0.02, -2.1 },
+	Tilt = { 0.9, 1.1, -96, 0, 0.11, 1.06 },
 	Pole = { 0.9, -1, 0.35 },
 	Extra = { Hat = "Antlers" },
 	Grabs = false,
