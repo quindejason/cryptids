@@ -146,7 +146,7 @@ return function(kit)
 		for _, d in fire.Fire:GetDescendants() do
 			if d:IsA("Light") then
 				d.Enabled, d.Range = much > 0, 34 + 26 * much
-				d.Brightness = 4.5 * much
+				d.Brightness = 2.7 * much
 			elseif d:IsA("ParticleEmitter") then
 				d.Enabled = much > 0
 				d.TimeScale = 0.7 + 0.3 * much

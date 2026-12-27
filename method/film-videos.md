@@ -17,3 +17,4 @@ Made for Brady on 26 Dec 2026: 45 to 60 seconds per monster, both sides, a capti
 3. Record at most 27 seconds at a time. Look at a sheet of small stills before the next take, it shows faults no test finds: a third-person view, a white shirt, a beam in a doorway.
 4. Cut with `art/source/tools/reel_video.py` (Blender, 1280 x 644, 2200 kbit, under 20 MB).
 5. Say what is a bot, and give two or three things to judge.
+6. **Markers over the world are missing in every recording and screenshot.** `Reel.marks(true)` draws a copy of them.

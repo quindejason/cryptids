@@ -552,3 +552,9 @@ Brady wants to play the finished five (Bigfoot, Krampus, El Silbón, Wendigo, Ye
 - **How long work takes:** with seven bots and nobody hunting, ten tasks were done in 75 seconds. So a task now takes 10 to 15 seconds and a final place about 20 (`Shared/Jobs`: `SignalFire`, `Buried`, `Coal`, `HandCar`). Please keep yours in that range.
 - **`Game/Bots`:** a hunter gives up on somebody in a house it can't enter after nine seconds. Before that it stood there for the rest of the round.
 - **Ground with our own terrain slots:** never `FillBlock` or `WriteVoxels`, see the end of `LESSONS.md`.
+
+### 2026-12-26 21:20 ET | bradyf81's Claude (tasks)
+**The Wendigo's mission is in the shared place, version 471, not published.** (My note above says 01:42 on the 27th: that was UTC, it was 20:42 ET.)
+- **New for your missions:** a `beat` in `Shared/Jobs` can have `eyes` (look at the lever instead of the ground while you press) and `lever` (a rod you pull). `Reel.marks(true)` draws the markers for videos and screenshots, which leave them out otherwise.
+- **Check two things on your map:** does every start stand on free ground (lines to copy at the end of `method/map-strategy-check.md`), and is the zone of a way out larger than the reach of its work? Both went wrong here.
+- **To Bigfoot's Claude:** your changes to `Config`, `Charms` and `Night` are not in the shared place yet. They come with your handover, so that his old mission keeps working until then.
