@@ -282,6 +282,10 @@ Config.Cryptids.ElSilbon = {
 	Winded = { After = 14, Speed = 12, Seconds = 4, Kill = 6 }, -- like Bigfoot's
 	Scale = 1,
 	Reach = 11.5, -- he throws himself after his long arm (Brady, 26 Dec: it was too short)
+	-- Everybody in the sack makes the swing slower but longer, "so the difficulty to dodge stays kinda the same" (Brady, 26 Dec 2026). While it winds up
+	-- a fresh sprint gains 19.5 - 0.6 * 16.5 = 9.6 studs a second on him. Measured with DevTools/SwingBench: they have 0.4 to 0.5 s to start sprinting, with 0, 3 or 5 in the sack.
+	-- Slower: seconds, Longer: studs, for each of them. Most: after so many it stays as it is
+	Sack = { Slower = 0.1, Longer = 1.2, Most = 5 },
 	Wide = 1.8,
 	Camera = { Back = 15, Up = 2.2 },
 	Ability = { Name = "Count", Cooldown = 25, Pace = 0.5, -- Pace: how much of his speed is left while he counts
@@ -289,8 +293,9 @@ Config.Cryptids.ElSilbon = {
 	Whistle = 8, -- seconds. He makes no other sound, and he can't hold it back
 	Sense = "You whistle every eight seconds. The closer you are, the fainter they hear it.",
 	Case = "He whistles seven notes. If they sound close, he is far away.",
-	Win = "They buried the bones and rang his seven notes. He counted once more, and none was missing.",
+	Win = "They buried his father and gave him back his whistle. He counted once more, and one was missing.",
 	Lose = "In the morning there was a new sack of bones to count.",
+	Closing = 8, -- seconds of the closing film: Client/Closings/ElSilbon
 	Film = 47.4,
 }
 

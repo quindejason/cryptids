@@ -303,7 +303,9 @@ function Bots.cryptid(actor, kit)
 		end
 		-- Somebody further down a steep bank is only reached from closer by: it has to go down to them
 		local above = target and actor.root.Position.Y - actor.hum.HipHeight - target.root.Position.Y + target.hum.HipHeight or 0
-		if target and d < reach + (target.hidden and 2 or -math.clamp(above - 2, 0, 3.5)) then
+		-- El Silbón's swing is slow: a fresh sprint gets out of it. So he runs after them until their breath is gone, as a person would learn to
+		local outruns = target and Config.Cryptids[actor.char:GetAttribute("CryptidId")].Sack and not target.hidden and target.root.AssemblyLinearVelocity:Dot(flat(target.root.Position - actor.root.Position).Unit) > actor.hum.WalkSpeed
+		if target and not outruns and d < reach + (target.hidden and 2 or -math.clamp(above - 2, 0, 3.5)) then
 			face(actor, spot(target))
 			Combat.attack(actor)
 		elseif target and d < 95 then

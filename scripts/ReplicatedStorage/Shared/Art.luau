@@ -62,6 +62,11 @@ end
 for i, name in { "Boots", "Present", "Candle", "Shrine" } do
 	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) * 128, 0), "rbxassetid://92076174493204"
 end
+-- The fourth (art/ui/icons_pueblo.png): what there is to do in El Silbón's village
+Art.Pueblo = "rbxassetid://113506925120764"
+for i, name in { "Bone", "Chime", "Grave", "Tune" } do
+	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) * 128, 0), Art.Pueblo
+end
 Art.Cells.Double = Art.Cells.Person -- until it has an icon of its own
 Art.Cells.LochNess = Art.Cells.Drop -- until its dive has an icon of its own
 

@@ -119,3 +119,6 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **Raycasts miss most meshes of a map** (`CanQuery` is off). To see whether something new stands in a wall, compare the boxes themselves with the separating axis test.
 - **Pictures from Studio leave out every marker that is always on top.** Ask by script whether it is there.
 - **A closing or opening film near many lamps burns out:** snow, bulbs and a cloud of light particles add up to white. Dim the lamps round the shot and use `LightInfluence = 0` for the cloud.
+- **A test copy can carry an older body than the shared place** (26 Dec 2026). El Silbón knelt over nothing: his sack had no `Sack0` bone and no open sack. Read mesh ids and bones in the shared place and compare before you judge a pose.
+- **A body that turns to dust from the feet up leaves a hat hanging in the air.** Let it sink while it dissolves: `Bodies.crumble` and a `PivotTo` downwards. The feet stay on the ground by themselves, so he collapses.
+- **For a film, one bone per `Kit:shelf` name is enough:** `ReplicatedStorage.ItemShelf.Bone` is there on every client as soon as the scenario has called it.

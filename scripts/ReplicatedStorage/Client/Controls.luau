@@ -44,7 +44,7 @@ end
 -- The second blow follows by itself when the first hit nobody (the Wendigo). The server says so.
 function Effects.again(char, low)
 	local id = char:GetAttribute("CryptidId")
-	local S = Swings.path(id, low, true)
+	local S = Swings.path(id, low, true, char:GetAttribute("Sack"))
 	if S and char == View.char() and View.alive() then
 		throw(char, id, View.actors("Survivor"), S)
 	end
@@ -61,7 +61,7 @@ local function strike()
 	local them = View.actors("Survivor")
 	local low = char and char.PrimaryPart and Swings.low(char.PrimaryPart, them)
 	Action:FireServer("Attack", low)
-	local S = id and Swings.path(id, low)
+	local S = id and Swings.path(id, low, false, char:GetAttribute("Sack"))
 	if not S or not View.alive() or (char:GetAttribute("AttackReadyAt") or 0) > workspace:GetServerTimeNow() or os.clock() < striking
 		or char:GetAttribute("Stunned") or char:GetAttribute("Killing") or char:GetAttribute("Counting") or char:GetAttribute("Masked") or char:GetAttribute("Casting") then
 		return

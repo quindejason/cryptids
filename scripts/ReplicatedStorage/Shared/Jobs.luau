@@ -102,12 +102,17 @@ return {
 	} },
 
 	-- El Silbón: the bone goes where it lay, then earth over it
-	Bone = { seconds = 7, pitch = 58, own = true, stages = {
+	Bone = { seconds = 11, pitch = 58, own = true, stages = {
 		{ kind = "fit", n = 1, say = "Lay it where it belongs", sound = "BoneSet", slip = "Bones", ghost = true, pieces = { { model = "item", size = 1.15, from = V2(1.9, -0.7), to = V2(0, 0.1), turn = deg(0, 0, 24) } } },
-		{ kind = "stroke", n = 3, tool = "HandSpade", hold = aim(V3(0.72, 0.3, 0.62), V3(-0.55, 0.25, 0.8)), from = V2(1.9, 0), to = V2(0.25, 0), limit = 6.5, heap = Earth, lay = true, spread = 0.55, say = "Hold and push the earth over it", sound = "Dig", slip = "Clank" },
+		{ kind = "stroke", n = 6, tool = "HandSpade", hold = aim(V3(0.72, 0.3, 0.62), V3(-0.55, 0.25, 0.8)), from = V2(1.9, 0), to = V2(0.25, 0), limit = 6.5, heap = Earth, lay = true, spread = 0.55, say = "Hold and push the earth over it", sound = "Dig", slip = "Clank" },
 	} },
 	-- and the chime: one blow for each swing of it
-	Chime = { seconds = 5, pitch = -6, far = 5, stages = { { kind = "beat", n = 4, word = "STRIKE", say = "Strike when the mark is in the light", slip = "Bones" } } },
+	Chime = { seconds = 10, pitch = -6, far = 5, stages = { { kind = "beat", n = 7, word = "STRIKE", say = "Strike when the mark is in the light", slip = "Bones" } } },
+	-- and his whole tune at the end, twice, on seven small bells. The first time it only makes him listen
+	Tune = { seconds = 20, pitch = 2, far = 5.4, stages = {
+		{ kind = "beat", n = 7, word = "RING", say = "Ring his seven notes", slip = "Clank" },
+		{ kind = "beat", n = 7, word = "RING", say = "Once more. He is listening", slip = "Clank" },
+	} },
 	-- Krampus: a bell on a post, at its rope
 	Rope = { seconds = 5, pitch = -8, far = 5, stages = { { kind = "beat", n = 4, word = "PULL", say = "Pull when the mark is in the light", slip = "Clank" } } },
 	-- Krampus: what belongs into the boots on Saint Nicholas' eve. The present, an apple, a gingerbread heart

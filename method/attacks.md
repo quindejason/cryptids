@@ -6,7 +6,7 @@ Brady, 26 Dec 2026: "if the arm lashes out to a certain distacen, it should actu
 - `strike` = seconds from the click until contact, `contact` = when that is in the animation. The animation plays `contact / strike` times as fast.
 - Every blow comes with a short leap (`Swings.push`). `Config.Cryptids.X.Reach` says how far the blow gets with the leap.
 - **High or low:** if the nearest person in front crouches, or stands more than a stud lower, the back bends (`SwingLow`, made from `Swing.low` in `Shared/Moves`).
-- `duck = true` (El Silbón): the high swing goes over whoever is on their knees when it arrives. Somebody who already crouches at the click gets the low one. So crouching works only as an answer, not as a habit.
+- `deep = true` (El Silbón): the blow sweeps from above his head down to the ground, so going down on your knees or jumping doesn't help. The answer is to **sprint out of reach while he winds up**. `Config.Cryptids.X.Sack = { Slower, Longer, Most }` makes every body in the sack add wind-up and reach together; `Swings.path(id, low, second, sack)` gives the blow with that sack. (Until 26 Dec 2026 you could duck under him. Brady: "idk if el Silbon attack should be easily duckable".)
 
 ## What a blow can be told (`Shared/Swings`)
 | Field | Means | Who has it |
@@ -22,7 +22,7 @@ Brady, 26 Dec 2026: "if the arm lashes out to a certain distacen, it should actu
 
 ## After every change to a swing
 1. In Edit: `require(game.ServerStorage.DevTools.ArmPath:Clone())(id, { from=, to=, every= })` prints new rows. `act = "Swing2"` for a second blow, `left = true` for the other arm, `tip = "Birch"` for a thing in the hand, `bone = "Sack3", off = Vector3` for a point on a bone. Paste them into `Shared/Swings`.
-2. In a playtest `DevTools/SwingBench`: 14 cases, 17 with ducking. All of them have to be right.
+2. In a playtest `DevTools/SwingBench`: 13 cases; for El Silbón also `B.suite(id, sack, "run")` in a new round, who sprints away and who doesn't. All of them have to be right.
 3. In Edit `DevTools/PoseAudit`: no limb through another, nothing under the floor. It plays our coded moves for MapAudit.
 4. With `DevTools/Hand`: `H.kills(3)` for walls, and slopes by hand. Look at it as the monster, as the one who is hit, and from the side.
 
@@ -34,9 +34,11 @@ Brady, 26 Dec 2026: "if the arm lashes out to a certain distacen, it should actu
 | Yeti | 0.40 s | 16 | he throws himself forward, both paws. The direction is fixed at the click, and he slides on for 0.6 s if nobody is there. A miss costs 2.2 s |
 | Wendigo, first claw | 0.28 s | 8 | short, from its right to its left |
 | Wendigo, second claw | 0.38 s | 11 | comes by itself when the first hit nobody: long, from its left to its right |
-| **El Silbón** | **0.56 s**, twice the others | 11.5 | very wide, from his right to his left |
+| **El Silbón** | **0.95 s**, 0.1 more for each body in the sack (up to 5) | 11.5, 1.2 more for each | very wide, from his right to his left, down to the ground. **0.4 to 0.5 s to start sprinting,** with 0, 3 or 5 in the sack |
 
 ## Learned on the way
 - The segment starts at the shoulder. For a tall monster it passes over people right in front of it. El Silbón's shoulder is 0.8 lower in the table than in the animation.
 - A test that places people exactly on the level says nothing about the edge of a plaza: 0.8 studs of difference already turned a high swing into a low one.
+- **"Equally hard to dodge" has to be measured.** By the sums, 0.12 s more wind-up paid for 1 stud more reach. In the bench the full sack left 0.65 s to react and the empty one 0.3. `SwingBench` takes your own cases: `B.suite("ElSilbon", 5, { { "late", { 0, 7, run = 19.5, late = 0.45, chase = true } } })`.
+- **A test copy can carry an old body.** The skeleton of the sack was missing and the swing still passed every case, because the server only looks at `Shared/Swings`. Compare the bones with the shared place before you judge a picture.
 - A bot keeps running and lights flares. `Hand` picks one without a flare and sends the others away.

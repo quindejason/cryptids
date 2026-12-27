@@ -52,7 +52,7 @@ Every round is two jobs now, and the second one is somewhere else and louder. Th
 | Monster | First | Second | Kinds of work |
 |---|---|---|---|
 | Bigfoot (new, 26 Dec evening) | winch log jams loose and mend pumps, in any order | crank the truck, or let the rope bridge down | crank round 12 times; five different repairs (belt, fuel, plugs, hose, twigs), then pull the starter in the light |
-| El Silbón | bury the bones | ring chimes (2 to 4 of 7, by the number of players). At the end all seven ring and he has to stand and listen | strike in the light |
+| El Silbón | bury a bone in any of six graves | ring chimes. The end: his whole tune on seven bells, twice, at the chapel or the school | strike in the light |
 | Wendigo (new, 26 Dec evening) | dig out the lost and light signal fires, in any order | engine: coal and lever, or handcar: ice and pumping | three logs, a match, hold it to the bark, blow (14 s). Digging 10 s, the two ways out 20 s |
 | Yeti | find the dynamite, set it | the plunger: pull it up in strokes, push it down | stroke up, stroke down |
 | Krampus (new, 26 Dec evening) | boots with a present beside them and shrines of Saint Nicholas, in any order | the big bell, at the church or at the mine | six gifts into six boots (11 s); a match and a candle, three times (12 s); fourteen pulls at a rope (19 s) |

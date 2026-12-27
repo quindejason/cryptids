@@ -338,7 +338,7 @@ local function reach(c, w, cf, t, seen)
 		end
 		local hit, best
 		for _, s in Actors.survivors() do
-			if s.beingKilled or s.aboard or s.safe or s.hidden or w.S.duck and s.char:GetAttribute("Crouch") then
+			if s.beingKilled or s.aboard or s.safe or s.hidden then
 				continue
 			end
 			local at = stood(s, seen)
@@ -347,6 +347,10 @@ local function reach(c, w, cf, t, seen)
 			local far = gap(a, b, foot, head)
 			if a2 then -- the other arm, and what comes between the two: him
 				far = math.min(far, gap(a2, b2, foot, head), gap((a + a2) / 2, (b + b2) / 2, foot, head))
+			end
+			local k2 = w.S.other and w.S.other[w.at]
+			if k2 then -- a sack as high as a person: going down doesn't help
+				far = math.min(far, gap(cf * (k2[2] * size), cf * (k2[3] * size), foot, head))
 			end
 			if far < TOUCH + w.S.wide + (c.fuller or 0) and (not best or far < best) and clearView(c, s) then
 				hit, best = s, far
@@ -374,7 +378,7 @@ local function finish(c, w, hit, now)
 	if hit then
 		(hit.hurt and startKill or hurt)(c, hit)
 	elseif w.S.again then
-		begin(c, Swings.path(c.char:GetAttribute("CryptidId"), w.low, true), w.low, now)
+		begin(c, Swings.path(c.char:GetAttribute("CryptidId"), w.low, true, c.char:GetAttribute("Sack")), w.low, now)
 	else
 		local m = missed(c)
 		c.attackAt = now + m.Cooldown
@@ -451,7 +455,7 @@ function Combat.attack(c, quiet, low)
 	if not c.player then
 		low = Swings.low(c.root, Actors.list)
 	end
-	local S = Swings.path(c.char:GetAttribute("CryptidId"), low)
+	local S = Swings.path(c.char:GetAttribute("CryptidId"), low, false, c.char:GetAttribute("Sack"))
 	if S and not quiet then
 		begin(c, S, low, now)
 		return true
