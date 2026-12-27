@@ -11,7 +11,7 @@
        fit     drag every piece to where it belongs. to = { x, y }, or on = a point of the thing itself
        stroke  hold and pull from `from` to `to`. fast = only a quick one counts (a match). grips: a model of the thing itself moves with it, lift = from so high to so high. heap: earth or snow that goes along
                swing = { from, to }, hinge: the tool is a lever and turns there, in degrees
-       beat    press at the right moment (Client/Beat)
+       beat    press at the right moment (Client/Beat). eyes = { how much higher you look, how far from above, how far away }: when this part is done somewhere else. lever: a rod from WorkKit that you pull
      fit with on = the name of a bone, stay = seconds: the place is that part of a living thing, and the piece has to be held there so long.
      item = how the thing you carried is held there: { at, turn, size }. pitch = how far from above you look (degrees). seconds = how long a bot takes.
      side = from where you look, as seen from the model it belongs to (else from where you stand). face = the same, as seen from the thing itself.
@@ -139,12 +139,12 @@ return {
 	-- the engine: coal under the boiler, then the lever until she has steam
 	Coal = { seconds = 21, pitch = 34, face = V3(0, 0, 1), many = true, stages = {
 		{ kind = "stroke", n = 12, tool = "HandSpade", hold = aim(V3(0.72, 0.3, 0.62), V3(-0.55, 0.25, 0.8)), from = V2(1.9, -0.5), to = V2(-0.2, 0.3), limit = 8, heap = { Enum.Material.Slate, Color3.fromRGB(26, 25, 27) }, spread = 1.1, say = "Hold and shovel the coal over", sound = "Dig", slip = "Clank" },
-		{ kind = "beat", n = 8, word = "PULL", say = "Pull the lever when the mark is in the light", sound = "Steam", slip = "Clank" },
+		{ kind = "beat", n = 8, word = "PULL", eyes = V3(3.6, 6, 4.2), lever = "HandRod", say = "Pull the lever when the mark is in the light", sound = "Steam", slip = "Clank" },
 	} },
 	-- the handcar: it is frozen to the rails, then pump until it rolls
 	HandCar = { seconds = 21, pitch = 40, many = true, stages = {
 		{ kind = "stroke", n = 12, tool = "Mitten", hold = CFrame.new(0, -0.75, 0.45) * deg(-28, 0, 0), size = 0.6, from = V2(-0.1, 0), to = V2(2.2, 0.1), limit = 11, heap = Snow, away = true, sides = true, say = "Hold and push the ice away", sound = "IceCrack", slip = "Clank" },
-		{ kind = "beat", n = 8, word = "PUMP", say = "Pump when the mark is in the light", sound = "Winch", slip = "Clank" },
+		{ kind = "beat", n = 8, word = "PUMP", eyes = V3(1.5, 16, 4.6), say = "Pump when the mark is in the light", sound = "Winch", slip = "Clank" },
 	} },
 	-- and somebody lies under the snow: Buried, below
 	-- The Skinwalker: blue paint round a front door. Left, right, then over it. You stand back far enough to see the whole door

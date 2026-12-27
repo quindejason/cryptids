@@ -581,6 +581,17 @@ Kinds.stroke = {
 
 Kinds.beat = {
 	begin = function(w, s)
+		if s.eyes then -- from here on you look at something else: the lever, not the ice
+			local up = math.rad(s.eyes.Y)
+			local way = w.flat * math.cos(up) + V3(0, math.sin(up), 0)
+			w.turned, w.was = os.clock(), w.eye
+			for _, d in w.twigs or {} do -- what stood in front of your nose is what you look at now
+				d.LocalTransparencyModifier = 0
+			end
+			w.twigs = nil
+			w.to = CFrame.lookAlong(w.spot + V3(0, s.eyes.X, 0) + way * ((w.job.out or OUT) + s.eyes.Z), -way)
+		end
+		w.lever = s.lever and thing(w, s.lever) or nil
 		w.beat = Beat.start({ word = s.word, line = s.say, room = 0.22, once = 0.95, press = function(good)
 			if now == w and not w.next then
 				if good then
@@ -593,6 +604,7 @@ Kinds.beat = {
 	end,
 	step = function(w, s)
 		w.beat.left = (w.step - w.first) / s.n
+		w.nod = os.clock()
 		w.part = 0
 	end,
 	finish = function(w)
@@ -763,6 +775,7 @@ function Work.show(part, name, done)
 	end
 	local up = math.rad(job.pitch or 10)
 	local way = flat * math.cos(up) + V3(0, math.sin(up), 0)
+	w.spot, w.flat = spot, flat
 	w.pane = CFrame.lookAlong(spot + way * (job.out or OUT), -way)
 	-- a wall, or a hood, just behind your head
 	local rp = RaycastParams.new()
@@ -835,6 +848,18 @@ local function look(dt)
 	local k = w.k * w.k * (3 - 2 * w.k)
 	w.base = w.base.Rotation + camera.CFrame.Position
 	local breath = CF(0.012 * math.sin(os.clock() * 1.7), 0.016 * math.sin(os.clock() * 2.3), 0)
+	if w.to then
+		local t = math.clamp((os.clock() - w.turned) / 0.6, 0, 1)
+		w.eye = w.was:Lerp(w.to, t * t * (3 - 2 * t))
+	end
+	local nod = w.nod and math.clamp((os.clock() - w.nod) / 0.55, 0, 1) or 1 -- your weight goes into the lever
+	breath *= CF(0, -0.32 * math.sin(nod * math.pi), 0) * CFrame.Angles(-0.05 * math.sin(nod * math.pi), 0, 0)
+	if w.lever and w.lever.Parent and w.to then -- it stands in front of you, and comes over when you pull
+		local foot = w.to * CF(0.75, -2.5, -3.2) * CFrame.Angles(math.rad(-16 + 42 * math.sin(nod * math.pi)), 0, math.rad(6))
+		w.lever:PivotTo(foot * CF(0, 1.5, 0))
+		local grip = foot * V3(0, 2.75, 0.1)
+		Arms.put("Right", grip, w.to * V3(1.5, -2.6, -0.2), 0.5)
+	end
 	camera.CFrame = camera.CFrame:Lerp(w.eye * breath, k)
 	camera.FieldOfView += (FOV - camera.FieldOfView) * k
 	if w ~= now then

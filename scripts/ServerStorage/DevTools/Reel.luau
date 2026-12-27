@@ -3,7 +3,7 @@
        Client, after RoundBench:  _G.V = require(game.ReplicatedStorage.Reel)
      V.hunt({ seconds = 24, ability = 5 })     as the monster: runs after the nearest survivor, hits, uses the ability after so many seconds
      V.run({ seconds = 20, to = { p1, p2 }, back = 6 })  as a survivor: runs from place to place, looks back after so many seconds, spare = key pressed when he is close
-     V.follow(route, { speed })                walks a route, looking where it goes ]]
+     V.marks(true)                             markers over the world in the picture too: the recorder leaves them out by itself ]]
 local V = {}
 local Run, Paths = game:GetService("RunService"), game:GetService("PathfindingService")
 local lp, Rep = game.Players.LocalPlayer, game.ReplicatedStorage
@@ -151,6 +151,61 @@ function V.run(o)
 	aim = nil
 	V.eye(false)
 	return table.concat(log, ", ") .. " place " .. n
+end
+-- The recorder and screen_capture leave out every BillboardGui that is AlwaysOnTop, that is all markers of the game. This draws a copy of them flat
+-- on the screen, at the same place, as long as it is on.
+function V.marks(on)
+	Run:UnbindFromRenderStep("ReelMarks")
+	local old = lp.PlayerGui:FindFirstChild("ReelMarks")
+	if old then
+		old:Destroy()
+	end
+	if not on then
+		return
+	end
+	local gui = Instance.new("ScreenGui")
+	gui.Name, gui.IgnoreGuiInset, gui.ResetOnSpawn, gui.DisplayOrder, gui.Parent = "ReelMarks", true, false, -5, lp.PlayerGui
+	local mine, scan = {}, 0
+	Run:BindToRenderStep("ReelMarks", Enum.RenderPriority.Last.Value, function()
+		local c = workspace.CurrentCamera
+		if os.clock() - scan > 0.5 then
+			scan = os.clock()
+			for _, root in { workspace, lp.PlayerGui } do
+				for _, b in root:GetDescendants() do
+					if b:IsA("BillboardGui") and b.AlwaysOnTop and not mine[b] then
+						local f = Instance.new("Frame")
+						f.BackgroundTransparency, f.AnchorPoint, f.Parent = 1, Vector2.new(0.5, 0.5), gui
+						mine[b] = f
+					end
+				end
+			end
+		end
+		for b, f in mine do
+			local on = b.Adornee or b.Parent
+			if not b:IsDescendantOf(game) or not on then
+				f:Destroy()
+				mine[b] = nil
+				continue
+			end
+			local at = on:IsA("Attachment") and on.WorldPosition or on:IsA("PVInstance") and on:GetPivot().Position
+			local p, seen = Vector3.zero, false
+			if at then
+				p, seen = c:WorldToViewportPoint(at + b.StudsOffsetWorldSpace + c.CFrame:VectorToWorldSpace(b.StudsOffset))
+			end
+			f.Visible = seen and b.Enabled and (b.MaxDistance <= 0 or p.Z < b.MaxDistance)
+			if f.Visible then
+				local k = c.ViewportSize.Y / (2 * p.Z * math.tan(math.rad(c.FieldOfView / 2))) -- points for one stud
+				f.Size = UDim2.fromOffset(b.Size.X.Offset + b.Size.X.Scale * k, b.Size.Y.Offset + b.Size.Y.Scale * k)
+				f.Position = UDim2.fromOffset(p.X, p.Y)
+				f:ClearAllChildren()
+				for _, x in b:GetChildren() do
+					if x:IsA("GuiObject") or x:IsA("UIBase") then
+						x:Clone().Parent = f
+					end
+				end
+			end
+		end
+	end)
 end
 function V.look(at)
 	aim = at
