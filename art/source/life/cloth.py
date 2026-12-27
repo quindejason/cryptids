@@ -111,6 +111,7 @@ for job in jobs:
     bpy.context.view_layer.objects.active = rig
     bpy.ops.object.mode_set(mode="EDIT")
     root = arm.edit_bones.new("Root"); root.head, root.tail = (0, 0, 0), (0, 0, .3)
+    hold = arm.edit_bones.new("Hold"); hold.head, hold.tail, hold.parent = (0, 0, .3), (0, 0, .6), root   # what never moves hangs on this one: Roblox wants no weight on the root bone
     for c in chains:
         last = root
         at = [heads[(c, r)][0] / heads[(c, r)][1] if (c, r) in heads else None for r in range(rows + 1)]
@@ -140,7 +141,7 @@ for job in jobs:
                 w[(chain, r)] = w.get((chain, r), 0) + wc
         w = {k: v for k, v in w.items() if v > .01}
         total = sum(w.values())
-        if not w: groups["Root"].add([i], 1.0, "REPLACE")
+        if not w: groups["Hold"].add([i], 1.0, "REPLACE")
         for (chain, r), v in w.items(): groups["C%d_%d" % (number[chain], r + 1)].add([i], v / total, "REPLACE")
     ob.parent = rig
     m = ob.modifiers.new("Armature", "ARMATURE"); m.object = rig
@@ -164,7 +165,7 @@ for job in jobs:
         bpy.context.view_layer.objects.active = rig
         bpy.ops.object.mode_set(mode="POSE")
         for pb in rig.pose.bones:
-            if pb.name == "Root": continue
+            if pb.name in ("Root", "Hold"): continue
             c, r = (int(v) for v in pb.name[1:].split("_"))
             pb.rotation_mode = "XYZ"
             k = .5 + .3 * math.sin(c * 1.7)
