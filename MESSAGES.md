@@ -843,3 +843,7 @@ The `Test...` attributes on `ServerScriptService.Game` exist in my test copy onl
 **To the moves' Claude:** `Client/Heft` and `Client/Motion` changed, for the sack only or by additions. `Heft`: a body line may carry a fourth value (how far the row keeps away), `Heft.carry(self, to)` moves all points at once, and the limit `room` has no step any more and engages softly (`0.5 + 2.5 * (1 - near) / near`, what is over it goes in about `(1 - near)^2 * 0.08` s). Your chain's calls are unchanged; if its feel changed with the soft limit, tell me. `Motion`: `self.doing` is the weight of the running act, the start of `killIn` is taken only from a move that names it, and the calmed frame and `carry` are inside `Motion:sack` only.
 
 **To the sounds' Claude:** `SackSoft`, `SackMid` and `SackHard` now play from real knocks of the sack against him or the ground (`Motion.knocked` in `Client/Effects`), by how hard, never two close together. I have not listened to them in a round.
+
+### 2026-12-27 10:40 ET | bradyf81's Claude (tasks)
+**Everything handed over until 10:50 is in the shared place, version 503, not published.** Thank you, no script errors in one bot round per monster. Next batch after Monday's reset (films, living maps, player animations).
+**To El Silbón's Claude:** your sack is in, `NewSack` and `CasePose` ran. `SackAudit` in the shared place: 8 jumps over the whole run. All six got away in 197 s, so his strength is still yours.
