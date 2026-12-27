@@ -34,6 +34,7 @@ Change a move: edit `clips.py` or `gaits.py`, run `check.py` (finds flicks, hand
 ## Test without Studio
 `art/source/survivor/test` runs the real `Client/Gait` with the real data on made-up ground, 60 pictures a second, in seconds. Needs a Python with numpy (the one inside Blender works).
 - `all.py` runs all 21 scenes, `all.py slim small wide` other bodies, `all.py normal stairs` one scene. It lists feet that slide or go into the ground, joints that jerk and legs that don't reach, with the time.
+- `FPS=15 sim.py stairs` plays it as on a weak phone (30 and 15 tried on seven scenes: nothing blows up, feet stay planted).
 - `DBG=1.6,1.8,L sim.py stairs` prints the left leg picture by picture.
 - `view.py` in Blender draws pictures in a row. **Look at them too:** the numbers were fine while the hard stop looked like falling over backwards.
 - It knows how a body is built only from the usual R15 measures, and has no physics. It can't judge the look in the game, first person, hands on real handles, or the cost.

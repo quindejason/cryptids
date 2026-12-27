@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from luau import *
 from roblox import *
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../../scripts')).replace('\\', '/') + '/ReplicatedStorage'
-S = 5.4 / 5.1; FPS = 60
+S = 5.4 / 5.1; FPS = float(os.environ.get('FPS', 60))  # FPS=15: a weak phone
 class Mod:  # script.Parent.Parent.Shared.Acts
     def __init__(s, path): s.__dict__['path'] = path
     def __getattr__(s, k):
@@ -142,7 +142,7 @@ def run(name, G=None, dt=1 / FPS):
                 lastfoot[i] = (fw, sole, heel, toe) if state else None
             if len(frames) % 1 == 0: frames.append({'t': round(t, 3), 'leg': li, 'key': gait['key'], 'parts': {k: [round(x, 4) for x in (p.X, p.Y, p.Z) + p.m] for k, p in W.items() if k != 'HumanoidRootPart'}})
     boxes = [[b.size.X, b.size.Y, b.size.Z, b.cf.X, b.cf.Y, b.cf.Z, *b.cf.m] for b in w.boxes]
-    os.makedirs(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out'), exist_ok=True); json.dump({'boxes': boxes, 'sizes': {k: [p.Size.X, p.Size.Y, p.Size.Z] for k, p in P.items()}, 'frames': frames}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f"out/{name}{os.environ.get('BODY', '')}.json"), 'w'))
+    os.makedirs(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out'), exist_ok=True); json.dump({'boxes': boxes, 'sizes': {k: [p.Size.X, p.Size.Y, p.Size.Z] for k, p in P.items()}, 'frames': frames}, open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f"out/{name}{os.environ.get('BODY', '')}{'' if FPS == 60 else int(FPS)}.json"), 'w'))
     n = len(frames); print(f'== {name}: {n} pictures, not a number {bad["nan"]}, steps heard {len(steps)}, rays a picture {w.rays / max(n, 1):.1f}')
     for k in ('slide', 'ground', 'reach', 'snap'):
         b = sorted(bad[k], key=lambda x: -(x[0] / 9 + x[1] / .16) if k == 'snap' else -x[0]); print(f'   {k:7} {len(b):4}  worst: ' + '  '.join(map(str, b[:5])))
