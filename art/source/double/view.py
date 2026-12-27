@@ -33,7 +33,7 @@ VIEW = {
         ]},
         # it folds up: first one hand lies over its own face, the fingers wide apart, then the other one across it, and it is dark.
         # (Until 27 Dec 2026 both came up side by side, and looked like two legs hanging into the picture.)
-        "Fold": {"long": 1.6, "blendOut": .01, "keys": [
+        "Fold": {"long": 2.4, "blendOut": .4, "keys": [
             (0, {}),
             (.42, {"Left": (-.95, -.62, -1.2, .62, .78, -.05, -.10, .10, -1, .12, 1), "Right": (1.05, -.86, -1.55, -.35, .30, -.90, .35, .75, -.45, .25, .8), "Cam": (-9, 5, 6, 0, -.5, .1)}),
             (.92, {"Left": (-.80, -.48, -.92, .86, .50, .0, -.05, .05, -1, .10, 1), "Right": (.90, -.32, -1.06, -.88, .46, 0, .05, .05, -1, .10, 1), "Cam": (-22, 0, -3, 0, -1.4, .15)}),

@@ -325,9 +325,10 @@ function H.watch(eye)
 		local c, cam = lp.Character, workspace.CurrentCamera
 		local f = CFrame.lookAlong(c.PrimaryPart.Position, Vector3.xAxis)
 		cam.CFrame, cam.FieldOfView = CFrame.lookAt(f * eye, f * Vector3.new(0, -0.8, 0)), 50
+		local mask = c:GetAttribute("Masked") and c:FindFirstChild("Mask") -- the Skinwalker as somebody else: only the copy
 		for _, p in c:GetDescendants() do
 			if p:IsA("BasePart") then
-				p.LocalTransparencyModifier = 0
+				p.LocalTransparencyModifier = mask and not p:IsDescendantOf(mask) and 1 or 0
 			end
 		end
 		lamp.CFrame = cam.CFrame * CFrame.new(3, 4, 0)
