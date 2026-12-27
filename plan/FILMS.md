@@ -2,34 +2,37 @@
 
 Started 26 Dec 2026 by bradyf81's Claude (films). **What Brady asked for, 26 Dec 2026:** *"all the other new cutscenes to match the new two part objectives and monster skill sets"*, *"in the cutscene u dont need to fully specify the monster abilities, just their core mechanic and what to look out for"*, *"all the new cutscenes need the new maps and sound effexts too"*, and he wants to see them only when they are fully up to date. So nobody sends him a draft, or a version without the narrator.
 
-## Where this stands: paused on 26 Dec 2026, 15:28 ET
-**Brady, 26 Dec, 15:27 ET: first finish all eight monsters, their maps, skills, models and animations, then the cutscenes and sound effects.** So nothing goes on here until the monsters are done.
+## Where this stands: written on branch `films`, none of it run yet (27 Dec 2026, 01:50 ET)
+Brady, 27 Dec: all six in the game, polished, then one publish. Order: El Silbón, Bigfoot, Wendigo, Krampus, Yeti, then a check of the Skinwalker's film.
 
-**Ready:** this plan, and the new narrator lines. **Not started:** no film script, no `Film =` line, nothing in `Shared/Audio` or in the shared place has changed. The old films still play.
+**On `main`, and seen in a round with seven real avatars:** the start of El Silbón's film (band on the new stage, dancers hold hands).
+**On branch `films`, written from the map files, never run:** everything in this table. It comes to `main` film by film, after its test.
 
-| New line | Words | Slot |
+| Film | New in it | Seconds |
 |---|---|---|
-| `BigfootCreek`, `BigfootWinch` | The creek is over the bridge. / Winch the logs loose. | 1, 2 |
-| `KrampusRing`, `KrampusGo` | Then ring the village bells. / And he has to go. | 3, 4 |
-| `ElSilbonHere`, `ElSilbonWhistle`, `ElSilbonRest` | Bury them here. / Then give him back his whistle. / Ring the chimes, and he will rest. | 5, 6, 7 |
-| `WendigoBoiler`, `WendigoWood` | Now the boiler has gone cold. / Bring it wood, and get on the train. | 8, 9 |
+| El Silbón | grave, a chime, his seven notes on the chapel's bells | 57.6 |
+| Bigfoot | the road under water, a winch pulls the logs loose, the flood falls (`Falls` in `Shared/Config`, moved by `Game/Round`), the drive out | 68.2 |
+| Wendigo | signal fire, engine | 67.8 |
+| Krampus | a saint's shrine, the bell in the church tower | 67.4 |
+| Yeti | shut tunnel, a slide is blasted, wires on a pole, prints, plunger and run, all on the new map | 59.8 |
+| Skinwalker | nothing. To check: clipping, late loading | 66.7 |
 
-Same voice as in the roll, cut by `art/source/roll/films.py` (film name `second`), checked by speech recognition: every word is right. One file with a line every 4 seconds, `told-second.wav`, on Brady's PC beside the takes. **Not uploaded yet.** It goes into `Shared/Audio` as nine sounds called `Told` + the name above, each starting at (slot - 1) x 4 seconds.
+**Each test:** all takes frozen at several times, real avatars of different sizes (`FilmGuests`), the map still loading, nobody and no camera inside anything, the film skipped halfway, the seconds in `Shared/Config` are the sum of the takes.
 
-**Next step, in this order:** Bigfoot, Krampus, El Silbón, then the others.
-1. Ask the monsters' Claudes whether missions or maps changed since this page. If so, correct the tables first.
-2. Make a test copy (below), upload `told-second.wav`, add the nine sounds.
-3. One film at a time: new take, new lengths, check each shot with `DevTools/Preview` on the new map, then in motion. Then its `Film =` line in `Shared/Config`.
-4. Hand it to whoever has the shared place. Brady sees it only when all of it is there: new map, new sounds, today's mission, narrator.
+**Narrator, recorded and cut, not uploaded** (`told-second-b.wav` on Brady's PC, a line every 4 seconds, film name `""`): BigfootCreek (not used), BigfootWinch, KrampusRing, KrampusGo, ElSilbonHere, ElSilbonWhistle, ElSilbonChimes, ElSilbonRest. Studio's tools may only upload from a folder Brady shares with them, and he has been asked.
 
-**A test copy:** take a local place file with today's models, put the scripts of `main` and the kits into it, open it, and run `require(clone of CinemaBuilders)[Id](centre)` with the centres of the shared place (Bigfoot x 18000, Krampus x 14000, El Silbón x 10000). Bigfoot stood there, ground included, in 8 seconds. For El Silbón the kits `PuebloHouses` and `PuebloTrees` have to be loaded first. Studio needs about 3 GB, so look at the memory first. Studio's tools can't read from an address on the same PC.
+**Narrator, still to record,** after Brady has seen El Silbón's film:
+| Sound | Words |
+|---|---|
+| `ToldBigfootDammed` | Now the creek is dammed, and the road is under water |
+| `ToldBigfootPumps` | And get the pumps running |
+| `ToldWendigoFires` | Light the signal fires |
+| `ToldWendigoEngine` | Then get the engine running, and get out |
+| `ToldKrampusShrines` | Light the saint's shrines |
+| `ToldYetiSlides` | Blast the slides off the line |
+| `ToldYetiWires` | Join the torn wires |
 
-**Checked on the new maps**
-- **Bigfoot, take 1** still fits (print, hand and lantern seen in the test copy). Takes 2 to 4 not looked at yet.
-- **Krampus: takes 1 to 4 have to be placed again.** Boots, doors and lamps have moved. `Boots2` (8, 15, -64) with a costume on a stand beside the door of the house with the moon for take 1; the workshop's stands are at z -118 now (x 68 to 80), not in the row the carver counts; `Boots6` (-50, -8, 121) and its door lamp (-51, -1, 112) for take 3; `Boots7` (7, -8, 138) for the basket.
-- **New takes, from the middle of each map:** Bigfoot `Jam1` (-44, -6, 252), water at -4, banks at about 7, `Winch1` (-24, 8, 246) with its crank on the north side. Krampus `Bell3` (105, -5, 126) in the inn's yard, open ground to the east. El Silbón `Chime6` (164, 10, -163), dry ground, water west of it.
-- **From the maps' Claude (26 Dec):** Bigfoot, Krampus and El Silbón stay as they are, only start places are added. The Wendigo's new map is final too (`method/builds/wendigo-map.md`), check first that it is in the shared place: the rope "Camp", `Lost11` near (-15.5, -92.5), the open strip x -35 to 30, z -135 to -8 and the cook car are kept for the film. Engine and tender stand 16 studs further west, so the train has a second gap. The Yeti's map is not started and waits for Brady's playtest. The spots our films use were sent to that Claude.
-- `Bones` and `BreathOut` in `Shared/Audio` are still old sounds: use the new bone sounds in El Silbón's film, and no loud breath.
+Until then a missing line only leaves a warning in the output.
 
 ## What every film has to do (Brady's rules, collected from ART_DIRECTION.md)
 1. About a minute or less. Four or five long takes, one idea in each, about three seconds for a line and a pause after it.
@@ -41,7 +44,7 @@ Same voice as in the roll, cut by `art/source/roll/films.py` (film name `second`
 7. Players and people are Roblox avatars. "Missing", never "killed". No alcohol, no loud breathing out.
 8. No black bars, no cut you notice, nothing that appears late, nothing that goes through a wall.
 
-## Old film against today's game
+## Old film against today's game (26 Dec, before the missions of 27 Dec. The table on top is right)
 | Film | Right today, stays | Wrong or missing | Seconds |
 |---|---|---|---|
 | Bigfoot | print, stones and drum, battery and gas, the drive out, the crickets, the look round the redwood | **the second job:** the creek is over the bridge, winch two of three log jams loose | 67.6 → 64 |
@@ -51,7 +54,7 @@ Same voice as in the roll, cut by `art/source/roll/films.py` (film name `second`
 | Yeti | dynamite, plunger, run for the tunnel: still the mission | new map, new sounds | 60 |
 | Mothman | no film of its own yet. This film's Claude makes it (agreed with the monsters' Claude, 26 Dec) | everything: power at the boxes, one of three ways over the river, across before they fall | about 60 |
 
-## Shot plans
+## Shot plans (26 Dec, the scripts in `Cinema/Films` are newer)
 ### Bigfoot: he hunts by ear. Look out for: the crickets go quiet
 | Take | Picture | Narrator |
 |---|---|---|
