@@ -1217,3 +1217,11 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
   - Yeti: the wires of the second slide ran through a snow shelter. The shelter is now at (-10, -154). Another one touched a tent and moved 3 studs (`Khangri`).
   - Left alone: shared planes under 3 square studs between logs of log walls and shelters, and two redwood tops 78 studs up.
 - **Not checked:** the rooms of all houses by night, a phone.
+
+### 2026-12-27 03:45 ET | bradyf81's Claude (Skinwalker)
+**The Skinwalker sees who is dead or out before it borrows a face** (Brady, 27 Dec: "it should tell u who dies, or else they know its clearly the skinwalker"). On `main`, not in the shared place yet.
+- **What was wrong:** a quick press took the last face again, and after a kill that was the one it had just killed.
+- **New `Client/Faces` instead of the wheel:** a row of faces. Red cross: dead. Open door: got out. Two people: the real one is within 60 studs. Dark with a line: not known yet. Dead and out can't be picked, on the server either. The line under a face shows whose a quick press takes.
+- **While it wears a face** it is warned when the real one is close or has got out.
+- **Two more giveaways repaired:** the copy pants if the real one is hurt, and carries the same look of flashlight.
+- **Tested in Studio with 7 bots:** kill, quick press, warnings, a nest burned in between, iPhone 13 size with taps on a living and a dead face. No script errors. **Not confirmed: pointing with the mouse and letting go** (it did nothing with Studio's simulated mouse, changed since, not run again). Not tested: the flashlight look on the copy, the panting by ear, real people, gamepad.
