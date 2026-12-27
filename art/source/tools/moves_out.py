@@ -47,6 +47,7 @@ def keys(ks, tab):
 def main(out):
     S = dict(SPEC)
     poses, acts, kill, victim, stunned = [S.pop(k) for k in ("Poses", "Acts", "Kill", "Victim", "Stunned")]
+    lift = S.pop("Lift", None)
     carry, hang, trim = S.pop("carry", {}), S.pop("hang", {}), S.pop("trim", True)
     ID = spec.NAME
     o = ["-- How %s moves, in the same units as Shared/Moves. Written by art/source/tools/moves_out.py: change art/source/%s/moves.py, not this." % (WHO, ARGS[0]),
@@ -72,6 +73,8 @@ def main(out):
         head = ", ".join("%s = %s" % (k, num(v)) for k, v in a.items() if k != "keys")
         o.append("\t\t%s = { %s, keys = {\n%s\t\t} }," % (n, head, keys(a["keys"], "\t\t\t")))
     o.append("\t},\n\tKill = {\n%s\t}," % keys(kill, "\t\t"))
+    if lift:
+        o.append("\tLift = { %s }, -- how high he takes them: { seconds, studs }, as far as there is room above (Moves.lift)" % ", ".join(row(k) for k in lift))
     o.append("\tVictim = { " + ", ".join("%s = %s" % (k, value(v)) for k, v in victim.items() if k != "keys") + ",")
     for k in victim["keys"]:
         o.append("\t\t{ %s, %s%s }," % (num(k[0]), ", ".join(v3(x) for x in k[1:6] if not isinstance(x, str)), ", snap = true" if k[-1] == "snap" else ""))

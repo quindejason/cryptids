@@ -8,7 +8,7 @@ if "--" in sys.argv and os.path.basename(sys.argv[sys.argv.index("-P") + 1] if "
     sys.path[:0] = [HERE, os.path.join(HERE, "..", sys.argv[sys.argv.index("--") + 1])]
 import kit, bpy, spec
 from mathutils import Matrix, Vector
-from motion import Body, PART, seat
+from motion import Body, PART, seat, lifted
 from moves import SPEC
 from rig import skeleton
 
@@ -79,6 +79,7 @@ def held(obs, rest, t):
     if ks[0][0] > 0:                                                            # from where they stood, in front of it
         ks = [(0, (0, 3 - G, -SPEC["Victim"].get("from", 6)), (0, 0, 1), (0, 1, 0))] + list(ks)
     at, look, up = seat(ks, t)
+    at = at + np.array([0, lifted(SPEC, t), 0])
     f = look / np.linalg.norm(look)
     r = np.cross(f, up)
     r /= np.linalg.norm(r)

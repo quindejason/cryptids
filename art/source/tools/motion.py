@@ -112,6 +112,12 @@ def seat(keys, t):
     return [np.array(read(s, n, (0, 0, 0)), float) for n in ("at", "look", "up")]
 
 
+def lifted(spec, t):
+    """How high he has taken them, t seconds into a kill (Moves.lift in the game)."""
+    ks = spec.get("Lift")
+    return read(flow([(k[0], {"h": (k[1], 0, 0)}) for k in ks], t), "h", (0, 0, 0))[0] if ks and t is not None else 0
+
+
 def still(pose):
     return {"a": pose, "b": pose, "k": 0, "h": 0, "snap": False, "hard": False, "z": None, "hz": None, "c": None, "hc": None}
 
@@ -225,7 +231,9 @@ class Body:
             y -= limp["dip"] * G * max(0, -side * limp["side"]) * mv * (1 - .5 * run)
         rock = spec.get("rock", 0) * (1 - mv)                                    # sways where it stands, like a palm
         pz += rock * .35 * math.sin(time * .9)
-        shift = np.array([x + ox * G, y + oy * G, z + oz * G])
+        up_ = lifted(spec, kill)
+        aloft = smooth(0, 1.6, up_)
+        shift = np.array([x + ox * G, y + oy * G + up_, z + oz * G])
         hips = ang(px, py, pz)
         self.set("Root", hips, shift)
         # feet
@@ -281,7 +289,7 @@ class Body:
             if up == 0:
                 drop = max(drop, H[1] - (goal[1] + most))
             feet.append((s, sg, goal, turn, pitch - heel, heel))
-        self.set("Root", hips, shift - np.array([0, min(drop, G * .22) * (1 - fly), 0]))
+        self.set("Root", hips, shift - np.array([0, min(drop, G * .22) * (1 - max(fly, aloft)), 0]))
         # spine and head
         wx, wy, wz = layer("Waist", (fly * spec.get("airWaist", 0) - spec["hunch"] * .65 - lean * .6 - breath * spec["breath"][1], 0, mix(*spec.get("load", (0, 0)), run)))
         hang = wx
@@ -298,6 +306,10 @@ class Body:
         self.set("Neck", self.D["UpperTorso"][:3, :3].T @ steady)
         # legs
         for s, sg, goal, turn, pitch, heel in feet[:2]:
+            if aloft:                                                              # with somebody in his hands: they hang under him and tread the air
+                h = self.at("LowerTorso", self.p[s + "Hip"])
+                kick = math.sin(kill * 9 + sg * 1.4) * .07
+                goal, turn = mix(goal, h + np.array([sg * .10, -.80 + kick, .22 + sg * .10 - kick]) * self.leg, aloft), slerp(turn, ang(-46), aloft)
             if fly:                                                                # off the ground: the legs trail, or reach out with their talons
                 h = self.at("LowerTorso", self.p[s + "Hip"])
                 grab = layer("Talons", (0, 0, 0))[0]

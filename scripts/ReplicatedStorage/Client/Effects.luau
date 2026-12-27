@@ -107,7 +107,7 @@ end
 -- What each kill sounds like, on the frame it happens: { seconds, sound, volume, speed }.
 local Blows = {
 	Chupacabra = { { 0.29, "BodyFall", 0.9, 1.1 }, { 0.83, "Flesh", 1, 1.05 }, { 1.31, "Flesh", 0.8, 1.2 }, { 1.54, "Flesh", 0.8, 0.95 }, { 1.8, "BoneSnap", 0.9, 1.1 } },
-	Mothman = { { 0.22, "BodyFall", 0.5, 1.3 }, { 0.86, "Flap", 1.2, 0.5 }, { 1.92, "BoneSnap", 1.1, 0.9 }, { 2.4, "Flap", 1.4, 0.6 } }, -- lifted, his wings close round them, open again: nobody there
+	Mothman = { { 0.22, "BodyFall", 0.5, 1.3 }, { 0.74, "Flap", 1.4, 0.5 }, { 1.26, "Flap", 1.1, 0.58 }, { 2.36, "BoneSnap", 1.1, 0.9 }, { 2.82, "Flap", 1.4, 0.6 }, { 3.32, "BodyFall", 0.6, 0.8 } }, -- up with two beats, his wings close round them, open again: nobody there
 	Bigfoot = { { 0.2, "BodyFall", 0.6, 1.3 }, { 2.1, "GroundSlam", 0.75, 1 }, { 2.11, "BoneSnap", 1.2, 0.9 }, { 2.14, "BodyFall", 1.2, 0.72 } }, -- lifted up to his face, roared at, and slammed down
 	Yeti = { { 0.22, "BodyFall", 0.8, 1.05 }, { 1.04, "YetiSqueeze", 1, 1.1 }, { 1.5, "YetiSqueeze", 1.3, 0.9 }, { 1.52, "BoneSnap", 1.1, 0.85 }, { 2.46, "BodyFall", 1, 0.8 } }, -- a bear's hug: he squeezes twice
 	ElSilbon = { { 0.12, "SackHit", 1, 0.95 }, { 0.34, "BodyFall", 1.1, 0.9 }, { 0.64, "SackOpen", 1.2, 1 }, { 1.2, "SackDrag", 1, 1 }, { 1.94, "SackShut", 1, 1 }, { 2.62, "Bones", 0.9, 0.85 } }, -- knocked flat, the sack open, dragged in, shut, and over the shoulder
@@ -307,7 +307,7 @@ function On.KillStart(monster, victim)
 			on(1, shakeFrom, rootOf(monster).Position, 60, 0.9)
 			on(2.08, slamDown, monster, victim)
 		elseif voice("") == "Mothman" then
-			on(2.36, toDust, monster, victim)
+			on(2.78, toDust, monster, victim)
 		elseif voice("") == "Yeti" then -- he smells you first. The roar comes with the second squeeze
 			on(0.5, Sounds.at, "YetiSniff", rootOf(monster), 1.2, 70)
 			on(1.42, Sounds.hit, "YetiRoar", 1, { at = rootOf(monster), range = 240, lead = 0.3 })

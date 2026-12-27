@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local GuiService = game:GetService("GuiService")
 local View = require(script.Parent.View)
 
+local Bodies = require(script.Parent.Bodies)
 local KillCam = { on = false }
 local OUT, BACK = 0.55, 0.45 -- seconds out of its eyes, and back into them
 local AROUND, HOME = 0.95, 0.8 -- seconds from behind it to the side, and, before the end, back behind it
@@ -275,7 +276,8 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		local mid = root.Position + root.CFrame.LookVector * 1.6 * char:GetScale()
 		if them then
 			local head = them:FindFirstChild("Head") or them.PrimaryPart
-			mid = root.Position:Lerp(head.Position, 0.5)
+			local up = Bodies.of(char)
+			mid = (root.Position + Vector3.new(0, up and up.lift or 0, 0)):Lerp(head.Position, 0.5) -- Mothman takes them up into the air
 			mid = Vector3.new(mid.X, math.max(mid.Y, root.Position.Y - 0.5 * char:GetScale()), mid.Z) -- or its head is cut off when it stands up from them
 		end
 		shot.mid = shot.mid and shot.mid:Lerp(mid, 1 - math.exp(-7 * dt)) or mid

@@ -5,7 +5,7 @@
        - your view stays your own. No tool and no arm in front of your eyes
        - a task takes 3.5 to 5 seconds held, 5 to 6 as a mini-game (Brady: "slightly longer"), a last one about 10. What is done stays done
      A job = seconds (how long holding takes; for taps: how long a bot takes), tap = the word on the button, say = one short line under it (taps only: a held one
-     shows its own prompt), pose = how the body works (Labour in Client/Bodies: Dig, Turn, Pull, Hands, Push, Paint, Strike, Shovel), slip = the sound of a miss,
+     shows its own prompt), pose = how the body works (Labour in Client/Bodies: Dig, Turn, Pull, Hands, Push, Paint, Strike, Shovel, Phone), slip = the sound of a miss,
      many = several at once, faster. own = everybody does their own there.
      stages = what is seen, one after the other, on a pane in front of the thing: x to the right, y up, z towards you, in studs. n = steps, sound for each step.
        turn    nuts or plugs (piece) at each of `at`, or a crank of the thing itself (grips). turns = so often round
@@ -107,8 +107,15 @@ return {
 	Burn = { seconds = 6, tap = "STRIKE", game = "strike", say = "Press when the rings meet", pose = "Hands", slip = "Snap", pitch = 40, stages = { { kind = "glow", n = 5, sound = "FlareLit", at = { V3(-0.9, -0.3, -0.5), V3(0, 0, -0.5), V3(0.9, 0.2, -0.5), V3(-0.3, 0.6, -0.5), V3(0.4, -0.6, -0.5) } } } },
 	RoadGate = { seconds = 11, tap = "PUSH", game = "swing", say = "Press at each end", pose = "Push", many = true, face = FRONT, stages = { none(3, "ChainHit"), none(7, "GateSqueal") } }, -- first the chain (CHAIN in Scenarios/Double)
 
+	---------------------------------------------------------------- Mothman: the box on the pole, a ringing phone, the bridge
+	Power = { seconds = 6, tap = "TURN", game = "turn", say = "Press in the light", pose = "Hands", face = FRONT, pitch = 0, out = 0, stages = {
+		{ kind = "turn", n = 3, turns = 1.5, piece = "HandPlugFuse", at = { V2(-0.7, 0.38), V2(0, 0.38), V2(0.7, 0.38) }, z = 0, sound = "FuseFit" },
+		none(1), -- the scenario throws the switch
+	} },
+	Phone = { seconds = 4.5, pose = "Phone", face = FRONT, stages = { none(1) } }, -- the handset goes to the ear by itself (Client/Town)
+	BridgeSwitch = { seconds = 11, tap = "PULL", game = "swing", say = "Press at each end", pose = "Pull", many = true, face = FRONT, stages = { none(10, "Lever") } },
+
 	---------------------------------------------------------------- not in the draw at the moment
 	Goat = { seconds = 2.5, pose = "Hands", stages = { none(1, "Pickup") } },
 	Sluice = { seconds = 5, pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(6) } },
-	Power = { seconds = 5, pose = "Hands", face = FRONT, stages = { none(3, "FuseFit"), none(1, "Breaker") } },
 }

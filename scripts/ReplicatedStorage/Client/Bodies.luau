@@ -217,6 +217,20 @@ local function stepMonster(char, list, dt)
 	if victim then
 		local here, t = m.root.CFrame, m.killT or 0
 		local at, left, right = Moves.hold(m.id, t, m.size, here:ToObjectSpace(victim.PrimaryPart.CFrame))
+		local spec = Moves[m.id]
+		if spec.Lift then
+			if not m.liftOf then -- under a low roof it stays on the ground
+				m.liftOf = true
+				local most = 0
+				for _, k in spec.Lift do
+					most = math.max(most, k[2] * m.size)
+				end
+				local over = workspace:Raycast(here.Position, Vector3.new(0, 40, 0), m.params)
+				m.room = over and math.clamp((over.Distance - 7.5 * m.size) / most, 0, 1) or 1
+				m.room = m.room > 0.3 and m.room or 0
+			end
+			at += Vector3.new(0, Moves.lift(m.id, t) * m.size * m.room, 0)
+		end
 		local cf = here * at
 		local floor = m:ground(cf.Position)
 		cf += Vector3.new(0, math.max(0, floor.Y + 0.55 - cf.Position.Y), 0) -- not into a slope
@@ -224,7 +238,7 @@ local function stepMonster(char, list, dt)
 		m.target = cf * Vector3.new(0, 1.6, 0)
 		held[victim] = { cf = cf, t = t, spec = Moves[m.id].Victim, rim = here.Y + (Moves[m.id].Victim.rim or 3) * m.size, here = here, size = m.size }
 	else
-		m.hold.Left, m.hold.Right = nil, nil
+		m.hold.Left, m.hold.Right, m.liftOf = nil, nil, nil
 		m.target = interest(char)
 	end
 	m.heard = char:GetAttribute("CountFrom") and marked(char) or nil
@@ -346,6 +360,11 @@ local Labour = {
 	Strike = function(t) -- one blow after the other
 		local a = math.max(0, sin(t * 5)) ^ 2
 		return { Waist = deg(-4 - 8 * a, 10 - 22 * a), RightShoulder = deg(126 - 62 * a, 0, 10), RightElbow = deg(64 - 50 * a) }
+	end,
+	Phone = function(t) -- the handset at the left ear, the other hand on the box; they turn half away and look over their shoulder: he could be anywhere
+		local a, b = sin(t * 0.9), sin(t * 1.7 + 1)
+		return { Waist = deg(-7 + 2 * b, 16 * a, 3 * a), Neck = deg(-6 + 4 * b, 30 * a, 9), LeftShoulder = deg(62 + 2 * b, 0, -26), LeftElbow = deg(132), LeftWrist = deg(-6),
+			RightShoulder = deg(64 + 3 * a, 0, 6), RightElbow = deg(26 - 4 * a), RightHip = deg(8, 0, 4), LeftHip = deg(-5, 0, -4), RightKnee = deg(-10) }
 	end,
 	Shovel = function(t) -- from the side, and over
 		local a = sin(t * 4.5)

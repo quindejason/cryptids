@@ -313,6 +313,25 @@ function Moves.hold(id, t, scale, from)
 	return cf, a[5] and a[5]:Lerp(b[5] or a[5], e), a[6] and a[6]:Lerp(b[6] or a[6], e) -- a key without a spot lets go
 end
 
+-- How high it has lifted them off the ground, t seconds into a kill (Lift = { { seconds, studs }, .. } next to Kill). Whoever draws the two of them adds it to
+-- both, times how much room there is above them (Client/Bodies).
+function Moves.lift(id, t)
+	local keys = Moves[id].Lift
+	if not keys or t <= keys[1][1] then
+		return 0
+	end
+	local n = 1
+	for i, k in ipairs(keys) do
+		if k[1] <= t then
+			n = i
+		end
+	end
+	local a, b, z, c = keys[n], keys[n + 1] or keys[n], keys[n - 1], keys[n + 2]
+	local span = b[1] - a[1]
+	local k = span > 0 and math.clamp((t - a[1]) / span, 0, 1) or 0
+	return Curve.number({ a[2], b[2], k, h = span, hb = z and a[1] - z[1], ha = c and c[1] - b[1] }, z and z[2], a[2], b[2], c and c[2])
+end
+
 --[[ How fast a finisher goes by (Brady, 27 Dec 2026: "make the finishers a bit slower so the player can actually appreciate what's happening").
      The keys of Kill and Victim stay as they are, only the clock that reads them slows down: { from, to, rate } in the seconds of the keys.
      Slow where there is something to see (lifted up, face to face, the top of the throw), at full speed where it strikes, so blows stay hard.
@@ -327,6 +346,7 @@ local PACE = {
 	Wendigo = { { 0.18, 0.48, 0.55 }, { 0.84, 1.9, 0.76 } },
 	Double = { { 0.3, 1.22, 0.62 }, { 1.72, 2.1, 0.62 } },
 	ElSilbon = { { 0.42, 0.94, 0.62 }, { 1.28, 1.58, 0.5 }, { 1.98, 2.5, 0.72 } },
+	Mothman = { { 0.36, 0.62, 0.7 }, { 1.02, 1.72, 0.62 }, { 1.86, 2.22, 0.7 } },
 }
 local STEP, RAMP = 0.01, 0.08
 local clocks = {}

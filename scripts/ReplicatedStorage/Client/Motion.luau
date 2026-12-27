@@ -667,7 +667,10 @@ function Motion:update(dt)
 	-- weight drifts from foot to foot while it stands there
 	x += sin(time * 0.43) * 0.012 * G * still
 	local hipTurn = ang(px, py, pz)
-	local shift = V3(x + ox * G, y + oy * G, z + oz * G)
+	-- in a finisher it may take them up with it (Moves.lift). Broken off, it comes down as fast as it lets go
+	self.lift = spec.Lift and self.kill > 0.01 and Moves.lift(self.id, self.killT or self.killEnd or 0) * self.size * (self.room or 1) * (killing and 1 or self.kill) or 0
+	local aloft = smooth(0, 1.6 * self.size, self.lift)
+	local shift = V3(x + ox * G, y + oy * G + self.lift, z + oz * G)
 	self:set("Root", hipTurn, shift)
 
 	-- never higher than the planted feet allow
@@ -707,7 +710,7 @@ function Motion:update(dt)
 			drop = max(drop, h.Y - (f.goal.Y + most))
 		end
 	end
-	self.dip = ease(self.dip, min(drop, G * (spec.pace and (self.moving or mv > 0.05) and 0.08 or 0.22)) * (1 - air), drop > self.dip and (spec.pace and 24 or 40) or (spec.pace and 6 or 10), dt)
+	self.dip = ease(self.dip, min(drop, G * (spec.pace and (self.moving or mv > 0.05) and 0.08 or 0.22)) * (1 - max(air, aloft)), drop > self.dip and (spec.pace and 24 or 40) or (spec.pace and 6 or 10), dt)
 	self:set("Root", hipTurn, shift - V3(0, self.dip, 0))
 
 	------------------------------------------------------------ spine and head
@@ -813,6 +816,10 @@ function Motion:update(dt)
 			local grab = layer("Talons", ZERO) -- or both feet come first
 			trail = trail:Lerp(h + V3(f.side * 0.1, -0.52 + f.side * 0.05, -0.74) * self.leg, grab)
 			goal, turn = goal:Lerp(trail, air), turn:Lerp(ang(mix(-70, 38, grab), 0, 0), air)
+		end
+		if aloft > 0.01 then -- with somebody in its hands: the legs hang under it and tread the air
+			local h, kick = self.D.LowerTorso * self.pivot[f[1]], sin((self.killT or 0) * 9 + f.side * 1.4) * 0.07
+			goal, turn = goal:Lerp(h + V3(f.side * 0.1, -0.8 + kick, 0.22 + f.side * 0.1 - kick) * self.leg, aloft), turn:Lerp(ang(-46, 0, 0), aloft)
 		end
 		local knee = layer("Knees", { spec.kneeOut or 0.3, 0, 0 })
 		local pole = self.D.LowerTorso:VectorToWorldSpace(V3(f.side * knee, -0.2 * quad, -1))
