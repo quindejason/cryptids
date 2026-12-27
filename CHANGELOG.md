@@ -1070,3 +1070,19 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-27 00:07 ET | bradyf81's Claude (monster odds)
 **Prompts for new icons, for Brady to make with ChatGPT:** four shop items, two sheets of 24 symbols (tools, abilities, weaknesses, all tasks), game icon and thumbnail. `plan/ART-PROMPTS.md` parts 4 and 5, pictures to attach in `art/ui/prompts/`. Nothing in the game changed. New symbols for a mission until then: add them to the list there, so that they come out in the same style.
+### 2026-12-27 00:25 ET | bradyf81's Claude (tasks)
+**Published for Brady's playtest: version 488**, 00:15 ET, to the existing game, its visibility and settings untouched. Brady gave the yes for both owners ("Yes it's all good to publish Jason gave permission").
+- **In the draw:** Bigfoot, El Silbón, Wendigo, Krampus, Skinwalker. The Yeti is out until his new mission is in.
+- **Maps that fit the lobby** (Brady: "make the map grow with the size of the lobby"): with 3 or 4 people the Wendigo's and Bigfoot's rounds use a part of the map, from 5 on all of it. `Game/Fit`, `CinemaBuilders/SmallMaps`, how to use it: `method/map-strategy-check.md`.
+- **E cancels a task** (Brady: "have walk away to cancel but also have a prompt on the screen"): under every task and at an open chest stands `E Cancel`, X on a controller, a round button on a phone. `View.quit`, used by `Client/Work` and `Client/Boxes`, so every mission has it by itself.
+- **The Skinwalker's new mission is in the place** and in `Config.Order` and `Config.Ready`.
+- **Films off** for the Wendigo and Krampus, they told the old missions.
+- **Tested in Studio, with bots:** the Skinwalker with 3 and 7, Krampus with 4 on this exact build, to the results, no script errors. E on the keyboard: stops, doesn't start again from the same press, E begins it again. The phone's button was looked at, not pressed.
+- **Untested:** the published game itself, two real people, a controller, saving on a real server.
+- Backups in the place: `Backup_2026-12-26_SmallMaps_scripts`, `_DoubleTasks`, `_DoubleTasks_scripts`, `_Cancel_scripts`, `_Cancel2_scripts`.
+
+### 2026-12-27 00:35 ET | bradyf81's Claude (videos)
+**Fixed: in a round as El Silbón nobody moved any more.** Seen once in about ten rounds while filming. At the start of a round a body arrives piece by piece. `Motion.whole` waits for the joints, not for the bones. When the first bone of the sack was there and the next ones weren't, `Client/Motion` line 914 threw an error in every frame, and with it every body stood still for the whole round, the kill film too.
+- **`Client/Motion`, `Motion:sack`:** does nothing until all bones of the sack are there.
+- **`Client/Bodies`, `monsterFor`:** when a bone arrives later, the body is built again. That helps every monster with bones.
+- **Tested in my own copy:** one full round, and a bone of the sack taken away and put back during a round, no errors. **Not tested:** the real case, it can't be made to happen on purpose. **Not in the shared place yet.**
