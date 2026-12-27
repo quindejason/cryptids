@@ -335,9 +335,9 @@ return function(f, Film)
 		}),
 		rail({
 			-- in front of the altar: it reaches to 5.9 studs, and behind its edge the picture was nothing but altar cloth (27 Dec)
-			{ 0, TUNE + V3(-5.2, -1, 3.2), TUNE + V3(2, -1.2, -0.3), 58, rest = true },
-			{ 5.6, TUNE + V3(-4.9, -1.5, 1.6), TUNE + V3(2, -1, -0.2), 54 },
-			{ 8.6, TUNE + V3(-4.6, -1.7, 0.9), TUNE + V3(2, -0.8, 0), 50, rest = true },
+			{ 0, TUNE + V3(-5.2, -2.4, 3.2), TUNE + V3(2, -1.2, -0.3), 58, rest = true },
+			{ 5.6, TUNE + V3(-4.9, -2.8, 1.6), TUNE + V3(2, -1, -0.2), 55 },
+			{ 8.6, TUNE + V3(-4.6, -3, 0.9), TUNE + V3(2, -0.8, 0), 52, rest = true },
 		}),
 	}
 
