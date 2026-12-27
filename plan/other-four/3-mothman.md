@@ -1,21 +1,44 @@
 # Mothman: "Mercer Landing"
-Mercer Landing (a made-up town), West Virginia, December 1966. The power is out, the crossings over the river are barred, and at midnight they fall.
+Mercer Landing (a made-up town), West Virginia, December 1966. The power is out, nobody has been warned, and before morning the bridges over the river fall.
 
-**In the game since 26 Dec 2026, but not in the draw:** body, dive, claw, kill, storm lamp, and the whole mission on stand-ins (`DevTools/MothStage`). **Missing: his new map, the film, the statue in the lobby, a check of his own side of the mission.** Brady's sheet: [`../../art/other-four/mothman-sheet.png`](../../art/other-four/mothman-sheet.png). He is Brady's favourite.
+**State, 27 Dec 2026, 03:00 ET: being finished** (Brady: all of the first eight). There since 26 Dec: body, dive, claw, kill, storm lamp. New now: the mission below, his map, closing film, then the opening film. Brady's sheet: [`../../art/other-four/mothman-sheet.png`](../../art/other-four/mothman-sheet.png). He is Brady's favourite.
 
-**In one line:** turn the power on, open a way over the river, get across before the bridges fall, and keep out of the open sky.
+**In one line:** lights on, answer the phones, let down a bridge, get across before it falls. And keep out of the open sky.
+
+## The plot
+He is only seen where something terrible is about to happen. Tonight it is the bridges. The power is out, so nobody sees the cracks and nobody can let the bridges down, and the town is asleep. So: put the power back on street by street, pick up the ringing phones so that the operator's warning gets through to every street, then lower one of the two bridges and get over before it goes.
 
 ## The legend
 | What the sources say | What we do with it |
 |---|---|
 | [First seen on 15 November 1966 by an abandoned wartime explosives plant outside Point Pleasant](https://www.legendsofamerica.com/west-virginia-mothman/) | Year and season. The plant's grassy bunkers are the best landmark there is |
-| Grey, wings, straight up, as fast as a car, eyes that shine red in a light | The dive. Still to come: eyes dark until a light hits them, radios that buzz when he is near |
-| [The Silver Bridge fell on 15 December 1967. 46 people died](https://en.wikipedia.org/wiki/Mothman) | **A real disaster, so with respect:** our town, our bridges, nobody dies on them, no names, no copy of the Silver Bridge |
+| Grey, wings, straight up, as fast as a car, eyes that shine red in a light | The dive. The claw from under the wing |
+| Seen as a warning: [the Silver Bridge fell on 15 December 1967. 46 people died](https://en.wikipedia.org/wiki/Mothman) | The whole plot. **A real disaster, so with respect:** our town, our bridges, nobody dies on them, no names, no copy of the Silver Bridge |
+| Radios, televisions and telephones that buzz and squeal are part of the later tellings (Keel's book). We haven't checked it against a source of 1966 | The phones: they ring clean, and squeal when he is close. A warning for whoever listens |
 
-## The mission (`Scenarios/Mothman`)
-1. **Turn the power on** at any N boxes: put fuses in, throw the main switch. The lamps around that box come on.
-2. **Open a way over the river,** any of three: turn the crank until the barrier is up. The others can still be opened later.
-3. **Get across.** Once the first is over, the others have 45 seconds. Then the bridges fall, and whoever is over watches it from the far bank.
+## The mission (`Scenarios/Mothman`), shape of [`../TASKS-ANYWHERE.md`](../TASKS-ANYWHERE.md)
+| | What you do | How it feels | When it is done |
+|---|---|---|---|
+| **Task 1: power boxes,** by eye | `E`, then three presses in the light: a fuse each (4 s) | A pole with a grey box, a dead lamp over it | The lamps and windows of that street come on, one after the other |
+| **Task 2: ringing phones,** by ear | Hold `E` (4 s) | Booths, a wall phone on a porch, one in the gas station. You hear it before you see it | It stops ringing, the houses round it light up, a car drives off |
+| **Last: lower a bridge,** exactly two, 300 studs apart | Hold `E` at the switch (10 s). Red lamps flash, a bell rings, the bridge comes down as long as you hold | Needs the power, so it makes sense that it comes last | You walk over. Once the first is over, the others have 60 s |
+| **Then** | The bridges fall, behind whoever got over | | Closing film: the bridge goes down, he rises out of the dust and is gone |
+
+Tasks: `need` of each by lobby size (2 to 5), one spare of each. 14 power boxes and 12 phones on the map, tonight's are chosen near the start in a small lobby.
+
+**Against a clever one:** two bridges 300 studs apart, what is lowered stays lowered, whoever waits at one is shown (`Game/Leave`). He can't dive at anybody under a roof, and every task has a roof within 25 studs.
+
+## His budget
+| | |
+|---|---|
+| **Attack** | One claw from under the wing, short reach (8.5) |
+| **Ability: the dive** | He rises, picks somebody under the open sky, and comes down on a circle. The circle follows you, then stops: run out of it |
+| **Passive** | He sees whoever stands in the light of a lamp under the open sky / the same light holds his eyes, and a roof stops him |
+| **Can't stand** | A storm lamp, thrown: for nine seconds he has to go to it |
+
+So every box you finish helps you see and helps him see you. That is the choice of this map.
+
+**Below: the first plan of the map (26 Dec). Where it differs from the above, the above counts:** two ways instead of three.
 
 ## What the map needs
 All of it in `Props`. Fronts are the part's front face (-Z).

@@ -172,7 +172,7 @@ local function startKill(c, s)
 	if Combat.finisher then -- Game/Disguise
 		task.spawn(Combat.finisher, c, s)
 	end
-	local seconds = victim.long or Config.Kill.Seconds
+	local seconds = Moves.seconds(id)
 	task.delay(seconds, function()
 		if c.killing ~= s then
 			return -- a teammate stopped it
@@ -180,7 +180,7 @@ local function startKill(c, s)
 		local again = Combat.live and s.alive and Combat.second ~= nil and Combat.second:can(s)
 		if Combat.live and s.alive and not again then
 			-- The body stays where it was let go.
-			local at = c.root.CFrame * Moves.hold(id, seconds, c.scale, CFrame.identity)
+			local at = c.root.CFrame * Moves.hold(id, Moves.clock(id, seconds), c.scale, CFrame.identity)
 			local under = cast(Vector3.new(at.X, c.root.Position.Y + 1, at.Z), Vector3.new(0, -16, 0))
 			s.root.CFrame = at + Vector3.new(0, under and math.max(0, under.Position.Y + 0.7 - at.Y) or 0, 0)
 			s.char:SetAttribute("Ends", victim.ends) -- "still": they stay lying exactly like that. "gone", "dust": there is no body left
@@ -508,7 +508,9 @@ function Combat.stun(s)
 	s.char:SetAttribute("Flares", s.flares)
 	local c = Actors.cryptid()
 	local hit = false
-	local sure = c and c.killing and Moves[State:GetAttribute("Cryptid")].Victim.sure -- from here on nobody can stop it
+	local kind = State:GetAttribute("Cryptid")
+	local sure = c and c.killing and Moves[kind].Victim.sure
+	sure = sure and Moves.real(kind, sure) -- from here on nobody can stop it
 	if c and c.alive and now >= c.immuneUntil and not (sure and now - c.killAt > sure) then
 		local distance, dot = facing(s, c)
 		hit = distance <= Config.Stun.Range and dot > 0.35 and clearView(s, c)

@@ -22,6 +22,7 @@ local V3, CF, ID = Vector3.new, CFrame.new, CFrame.identity
 local rad, sin, cos, exp, clamp, min, max, sqrt, abs = math.rad, math.sin, math.cos, math.exp, math.clamp, math.min, math.max, math.sqrt, math.abs
 local Views = script.Parent:WaitForChild("Views")
 local Curve = require(script.Parent.Parent:WaitForChild("Shared"):WaitForChild("Curve"))
+local Pace = require(script.Parent.Parent.Shared:WaitForChild("Moves"))
 
 local function ang(x, y, z)
 	return CFrame.Angles(rad(x), rad(y), rad(z))
@@ -211,12 +212,14 @@ function Hands.new(body, id)
 	return self
 end
 
+local FLOW = 0.15 -- seconds, see Hands:flow
 function Hands:play(name, speed)
 	local low = name == "SwingLow" or name == "Swing2Low" -- the same arm, lower: for somebody who crouches (Shared/Swings)
 	name = low and name:sub(1, -4) or name
 	local act = self.spec.Acts[name] or self.spec.Acts[(self.spec.Call or {})[name] or ""]
 	if act then
 		self.act = { data = act, t = 0, speed = speed or 1, low = low }
+		self.joins = true
 	end
 end
 
@@ -244,7 +247,8 @@ function Hands:plan(dt, s)
 	self.phase = (self.phase + speed * dt / (spec.Walk.stride[1] + spec.Walk.stride[2] * speed) / self.size) % 1
 	self.stun = ease(self.stun, s.stunned and 1 or 0, s.stunned and 14 or 5, dt)
 	self.kill = ease(self.kill, s.killing and 1 or 0, s.killing and 18 or 6, dt)
-	self.killT = s.killing and (self.killT or 0) + dt or (self.kill > 0.02 and self.killT or nil)
+	self.killFor = s.killing and (self.killFor or 0) + dt or nil
+	self.killT = s.killing and Pace.clock(self.id, self.killFor) or (self.kill > 0.02 and self.killT or nil)
 
 	local now = {}
 	for n, v in spec.Rest do
@@ -377,7 +381,37 @@ function Hands:plan(dt, s)
 	if self.killT and self.kill > 0.01 then
 		lay(Curve.at(spec.Kill, self.killT), self.kill)
 	end
+	self:flow(now, dt)
 	return now
+end
+
+-- A move that cuts into another one starts from where the hands and the view were, as in Client/Motion.
+function Hands:flow(now, dt)
+	if self.joins and self.drawn then
+		self.gaps = {}
+		for n, v in now do
+			local r = {}
+			for i = 1, #v do
+				r[i] = (self.drawn[n][i] or v[i]) - v[i]
+			end
+			self.gaps[n] = r
+		end
+		self.sinceCut = 0
+	end
+	self.joins = nil
+	self.sinceCut = (self.sinceCut or 1) + dt
+	local left = 1 - smooth(0, FLOW, self.sinceCut)
+	if left > 0 and self.gaps then
+		for n, v in now do
+			for i = 1, #v do
+				v[i] += self.gaps[n][i] * left
+			end
+		end
+	end
+	self.drawn = {}
+	for n, v in now do
+		self.drawn[n] = table.clone(v)
+	end
 end
 
 -- Bends an arm so that its wrist lands on target. Everything is measured in the body.

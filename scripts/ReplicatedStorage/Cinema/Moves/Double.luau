@@ -57,7 +57,7 @@ local Double = {
 			{ 1.76, { Head = { 0, 0, 0 } }, snap = true },
 			{ 2.2, {} },
 		} },
-		Fold = { long = 1.6, stand = 1, blendOut = 0.01, keys = {
+		Fold = { long = 2.4, stand = 1, blendOut = 0.4, keys = {
 			{ 0, {} },
 			{ 0.35, { Hips = { 4, 0, 0 }, Waist = { 12, 0, 0 }, Head = { 10, 0, 30 }, LeftShoulder = { 20, 0, 34 }, LeftElbow = { 30, 0, 0 }, LeftHand = { 0, 1, 0 }, RightShoulder = { 20, 0, 34 }, RightElbow = { 30, 0, 0 }, RightHand = { 0, 1, 0 } } },
 			{ 0.7, { Hips = { -10, 0, 4 }, Waist = { -26, 14, 0 }, Head = { -20, 0, -20 }, Shift = { 0, -0.12, 0.03 }, LeftShoulder = { 60, 0, 20 }, LeftElbow = { 60, 0, 0 }, LeftHand = { 0.6, 0.3, 0 }, RightShoulder = { 60, 0, 20 }, RightElbow = { 60, 0, 0 }, RightHand = { 0.6, 0.3, 0 } }, snap = true },

@@ -130,6 +130,7 @@ function Motion.new(char, id)
 	self.vel, self.yawRate, self.lastCF, self.moving = Vector3.zero, 0, root.CFrame, false
 	self.mv, self.quad, self.air, self.stun, self.kill, self.show, self.lean, self.bank, self.dip, self.nose = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 	self.look, self.lookGoal, self.lookAt = Vector3.zero, Vector3.zero, 0
+	self.drawnAs, self.gaps = {}, {}
 	self.feel, self.feelV = Vector3.zero, Vector3.zero
 	self.feet = {}
 	local spec = self.spec
@@ -206,6 +207,7 @@ function Motion:cut()
 	self.vel, self.yawRate, self.lastCF, self.lastYaw, self.moving = Vector3.zero, 0, self.root.CFrame, nil, false
 	self.mv, self.quad, self.air, self.stun, self.kill, self.show, self.lean, self.bank, self.dip, self.nose = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 	self.act, self.lastPose, self.killT, self.look = nil, nil, nil, Vector3.zero
+	self.drawnAs, self.gaps, self.joins, self.killEnd, self.killFor = {}, {}, nil, nil, nil
 	self.arms.Left.k, self.arms.Right.k, self.heldNow = 0, 0, nil
 	self:reset()
 end
@@ -294,8 +296,10 @@ function Motion:hand(side, grip, fan)
 	curl(self, side, "Ring", mix(12, 70, grip) - 14 * fan + wave, mix(16, 62, grip), mix(8, 42, grip), -13 * fan)
 end
 
+local FLOW = 0.17 -- seconds. Whenever a new move, pose or kill cuts into another one, what is left of the difference fades out in that time (Brady, 27 Dec 2026: "animations transition smoothly into eachother")
 -- Plays one of the moves in Moves[id].Acts.
 function Motion:play(name, speed)
+	self.joins = true
 	local act = self.spec.Acts[name]
 	if act then
 		self.act = { data = act, t = 0, speed = speed or 1, name = name }
@@ -322,6 +326,7 @@ function Motion:feetStep(dt, flat, speed, T, stance, run)
 	local reach = spec.pace and mix(0.5, 0.36, run) or 0.5
 	local hoof = spec.hoof
 	local pos = self.root.Position
+	self.astride = ease(self.astride or 0, self.kill > 0.2 and spec.Victim.astride and 1 or 0, 14, dt)
 	for i, f in self.feet do
 		if f.hand and self.quad < 0.05 then
 			f.pos, f.swing = self:ground(flat * f.home), nil
@@ -335,7 +340,7 @@ function Motion:feetStep(dt, flat, speed, T, stance, run)
 		local home = flat * f.home
 		local wide = self.kill > 0.2 and spec.Victim.astride
 		if wide and not f.hand then -- it stands over the one it has caught, not on them
-			home = flat * V3(f.side * max(abs(f.home.X), wide * self.size), f.home.Y, f.home.Z)
+			home = flat * V3(f.side * mix(abs(f.home.X), max(abs(f.home.X), wide * self.size), self.astride), f.home.Y, f.home.Z)
 		end
 		local lift = self.tall * mix(spec.lift[1], spec.lift[2], run) * (f.hand and 0.8 or 1)
 		if spec.limp and f.side == spec.limp.side then
@@ -390,8 +395,8 @@ function Motion:feetStep(dt, flat, speed, T, stance, run)
 				f.land = home + f.swing.off
 			end
 			if f.swing.t >= 1 then
+				f.pos, f.yaw, f.up = self:ground(f.land), self.yaw, 0 -- where it was going. It used to be `home`, and the foot jumped there; from here it takes a small step
 				f.swing = nil
-				f.pos, f.yaw, f.pitch, f.up = self:ground(home), self.yaw, 0, 0
 				if self.onStep then
 					self.onStep(self, f, f.pos, 2)
 				end
@@ -484,7 +489,12 @@ function Motion:update(dt)
 	local pose = char:GetAttribute("Pose")
 	self.kill = ease(self.kill, killing and 1 or 0, killing and 16 or 6, dt)
 	self.stun = ease(self.stun, stunned and 1 or 0, stunned and 18 or 5, dt)
-	self.killT = killing and (self.killT or 0) + dt or nil
+	if killing and not self.killT and self.kill > 0.02 then
+		self.joins = true
+	end
+	self.killFor = killing and (self.killFor or 0) + dt or nil
+	self.killT = killing and Moves.clock(self.id, self.killFor) or nil
+	self.killEnd = self.killT or self.killEnd -- broken off, it lets go from where it was, not from how it would have ended
 	local _, floor = self:ground(cf.Position)
 	local leap = self.act and self.act.data.air and sin(clamp(self.act.t / self.act.data.air, 0, 1) * pi) or 0
 	local high = flying or (not floor and not root.Anchored)
@@ -513,6 +523,9 @@ function Motion:update(dt)
 	end
 	local ph = self.phase * TAU
 	self:feetStep(dt, flat, speed, T, stance, run)
+	for _, f in self.feet do -- from one step into the next, or to a stop, the foot turns instead of jumping
+		f.tilt = ease(f.tilt or f.pitch, f.pitch, 38, dt)
+	end
 
 	------------------------------------------------------------ the move being played
 	local act, doing, weight = self.act, nil, 0
@@ -538,6 +551,9 @@ function Motion:update(dt)
 		held = nil
 	end
 	self.show = ease(self.show, held and 1 or 0, 10, dt)
+	if held and held ~= self.lastPose and self.show > 0.02 then
+		self.joins = true
+	end
 	self.lastPose = held or self.lastPose
 	local count, tally, kneels, told = spec.Counting, nil, nil, 0
 	if count then -- he counts the bones in his sack while he walks, on the same beat for everybody
@@ -551,7 +567,10 @@ function Motion:update(dt)
 		self.low = ease(self.low or 0, self.moving and 0 or 1, self.moving and 6 or 4.5, dt) -- standing still he goes down on his heels over it
 		kneels = tally and count.Down and Curve.at(count.Down, at)
 	end
-	local kills = self.kill > 0.01 and spec.Kill and Curve.at(spec.Kill, self.killT or 99) -- over: from how it ends
+	local kills = self.kill > 0.01 and spec.Kill and Curve.at(spec.Kill, self.killT or self.killEnd or 99) -- over: from how it ends
+	self.joining, self.joins = self.joins, nil
+	self.sinceCut = self.joining and 0 or (self.sinceCut or 1) + dt
+	self.left = 1 - smooth(0, FLOW, self.sinceCut) -- was = every number as it was drawn last, rests = what still fades out of it
 	local function layer(name, base)
 		local x, y, z = base[1], base[2], base[3]
 		local function stay(v, w)
@@ -571,6 +590,15 @@ function Motion:update(dt)
 		over(doing, weight)
 		stay(spec.Stunned[name], self.stun)
 		over(kills, self.kill)
+		local w, left = self.drawnAs[name], self.left
+		if self.joining then
+			self.gaps[name] = w and V3(w.X - x, w.Y - y, w.Z - z) or nil
+		end
+		local r = left > 0 and self.gaps[name]
+		if r then
+			x, y, z = x + r.X * left, y + r.Y * left, z + r.Z * left
+		end
+		self.drawnAs[name] = V3(x, y, z)
 		return x, y, z
 	end
 
@@ -656,14 +684,14 @@ function Motion:update(dt)
 		f.step, f.hop = step, ease(f.hop or 0, min(rate * 0.07, 0.55 * self.size), 22, dt) -- and lifts it to get there
 		yaw -= f.side * rad(open) * still
 		f.heel = layer("Heel", { 0, 0, 0 })
-		f.turn = CFrame.Angles(0, clamp(yaw, -0.9, 0.9), 0) * ang(f.pitch * (not hoofed and spec.flick or 1) + f.heel, 0, 0)
+		f.turn = CFrame.Angles(0, clamp(yaw, -0.9, 0.9), 0) * ang(f.tilt * (not hoofed and spec.flick or 1) + f.heel, 0, 0)
 		local foot = inv * f.pos + step + V3(0, f.up + f.hop, 0)
 		local a = V3(0, f.height, 0)
 		local ball = CFrame.Angles(0, yaw, 0) * f.ball
 		if f.front then -- the heel, the bend of the toes and their tips
 			local low = min((f.turn * (V3(0, 0, f.behind) - f.ball)).Y, 0)
 			if f.toe then
-				local bend = clamp(-f.pitch * (not hoofed and spec.flick or 1), -10, 46) * 0.85 * (1 - air) - f.heel
+				local bend = clamp(-f.tilt * (not hoofed and spec.flick or 1), -10, 46) * 0.85 * (1 - air) - f.heel
 				local tips = f.toe + ang(bend, 0, 0) * V3(0, -f.toe.Y, -f.front - f.toe.Z)
 				low = min(low, (f.turn * (tips - f.ball)).Y, (f.turn * (V3(0, 0, f.toe.Z) - f.ball)).Y)
 			else
@@ -802,7 +830,7 @@ function Motion:update(dt)
 		self:set(f[3], shin:Inverse() * turn)
 		local toe = self.bones[f.side < 0 and "LeftToeBase" or "RightToeBase"]
 		if toe then
-			toe.bone.Transform = toe.back * ang(clamp(-f.pitch * (not hoofed and spec.flick or 1), -10, 46) * 0.85 * (1 - air) - f.heel, 0, 0) * toe.q
+			toe.bone.Transform = toe.back * ang(clamp(-f.tilt * (not hoofed and spec.flick or 1), -10, 46) * 0.85 * (1 - air) - f.heel, 0, 0) * toe.q
 		end
 	end
 
@@ -831,7 +859,7 @@ function Motion:update(dt)
 		local f = self.feet[i + 2]
 		if f and quad > 0.02 then
 			local foot = inv * f.pos + V3(0, f.up or 0, 0)
-			local turned = gal.palm + (f.pitch or 0) * 1.1 -- it rolls off over its fingers
+			local turned = gal.palm + (f.tilt or 0) * 1.1 -- it rolls off over its fingers
 			local tilt = ang(turned, 0, 0)
 			local goal = foot + V3(0, gal.hand and max(self.arm * 0.07, gal.hand * self.size * cos(rad(turned))) or f.height, 0)
 			local lead = leap > 0 and V3(s * 0.1, 0.1, -1.15) * self.arm + self.D.UpperTorso * self.pivot[f[1]] or goal

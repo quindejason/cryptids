@@ -37,7 +37,7 @@ return function(id, moves, o)
 		local root, clips, playing = double.HumanoidRootPart, {}, nil
 		for _, name in moves do
 			local act = spec.Acts[name]
-			local long = act and act.long or name == "Kill" and spec.Victim.long or 2.4
+			local long = act and act.long or name == "Kill" and require(box.Shared.Moves).seconds(id) or 2.4
 			local speed = name == "Walk" and 8 or name == "Run" and 16 or 0
 			local m, at
 			local function start()

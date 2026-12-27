@@ -313,4 +313,73 @@ function Moves.hold(id, t, scale, from)
 	return cf, a[5] and a[5]:Lerp(b[5] or a[5], e), a[6] and a[6]:Lerp(b[6] or a[6], e) -- a key without a spot lets go
 end
 
+--[[ How fast a finisher goes by (Brady, 27 Dec 2026: "make the finishers a bit slower so the player can actually appreciate what's happening").
+     The keys of Kill and Victim stay as they are, only the clock that reads them slows down: { from, to, rate } in the seconds of the keys.
+     Slow where there is something to see (lifted up, face to face, the top of the throw), at full speed where it strikes, so blows stay hard.
+     Whoever needs a moment of a kill asks here:
+       Moves.clock(id, real)   how far the keys are, so many real seconds after the grab
+       Moves.real(id, at)      the real second in which that key comes
+       Moves.seconds(id)       how long the whole finisher really takes ]]
+local PACE = {
+	Bigfoot = { { 0.72, 1.55, 0.66 }, { 1.7, 1.94, 0.45 }, { 2.16, 2.6, 0.68 } },
+	Yeti = { { 0.56, 0.96, 0.55 }, { 1.08, 1.4, 0.52 }, { 1.54, 2.02, 0.6 } },
+	Krampus = { { 0.4, 1.14, 0.68 }, { 1.48, 1.74, 0.5 }, { 2.08, 2.45, 0.75 } },
+	Wendigo = { { 0.18, 0.48, 0.55 }, { 0.84, 1.9, 0.76 } },
+	Double = { { 0.3, 1.22, 0.62 }, { 1.72, 2.1, 0.62 } },
+	ElSilbon = { { 0.42, 0.94, 0.62 }, { 1.28, 1.58, 0.5 }, { 1.98, 2.5, 0.72 } },
+}
+local STEP, RAMP = 0.01, 0.08
+local clocks = {}
+local function long(id)
+	return Moves[id].Victim.long or require(script.Parent.Config).Kill.Seconds
+end
+local function clockOf(id) -- [n] = the real second in which the keys are at (n - 1) * STEP
+	local c = clocks[id]
+	if not c then
+		c = { 0 }
+		for n = 1, math.ceil(long(id) / STEP) do
+			local at, rate = (n - 0.5) * STEP, 1
+			for _, w in PACE[id] or {} do
+				local k = math.clamp(math.min(at - w[1], w[2] - at) / RAMP, 0, 1)
+				rate = math.min(rate, 1 + (w[3] - 1) * k * k * (3 - 2 * k))
+			end
+			c[n + 1] = c[n] + STEP / rate
+		end
+		clocks[id] = c
+	end
+	return c
+end
+function Moves.real(id, at)
+	local c = clockOf(id)
+	local last = (#c - 1) * STEP
+	if at >= last then
+		return c[#c] + at - last
+	end
+	local n = math.max(at, 0) / STEP
+	local i = math.floor(n)
+	return c[i + 1] + (c[i + 2] - c[i + 1]) * (n - i)
+end
+function Moves.clock(id, real)
+	local c = clockOf(id)
+	if real >= c[#c] then
+		return (#c - 1) * STEP + real - c[#c]
+	end
+	local a, b = 1, #c
+	while b - a > 1 do
+		local m = (a + b) // 2
+		if c[m] <= real then
+			a = m
+		else
+			b = m
+		end
+	end
+	return (a - 1 + math.max(0, real - c[a]) / (c[b] - c[a])) * STEP
+end
+function Moves.seconds(id)
+	return Moves.real(id, long(id))
+end
+function Moves.slower(id) -- how many seconds longer than its keys
+	return Moves.seconds(id) - long(id)
+end
+
 return Moves

@@ -96,6 +96,7 @@ function View.face()
 	local c = View.player.Character
 	return c and c:GetAttribute("Masked") and View.mask() or nil
 end
+-- View.away: while Client/KillCam looks at the monster from outside, how much of its own body its player sees, 0 to 1. Otherwise nil.
 -- Everybody who looks like a person.
 function View.people()
 	local list = View.actors("Survivor")

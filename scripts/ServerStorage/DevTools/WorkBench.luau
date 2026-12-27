@@ -182,6 +182,45 @@ function B.show(name, H)
 	return string.format("%s (%s) %s | body off by %.0f degrees at most | after it: pose %s, turning %s", name, text, tostring(ok and said or "ERROR " .. tostring(said)), worst, tostring(left:GetAttribute("Working")), tostring(left.Humanoid.AutoRotate))
 end
 
+-- On the server: what hangs in the air. Every visible piece near a thing to do whose foot is near the ground: how far a corner of it is over whatever is
+-- below, with nothing else of the same thing under it. B.gaps(0.25) = the worst first, more than that. A list to look at, not a verdict: a lamp hangs too
+function B.gaps(least)
+	local map, out, seen = workspace.ActiveMap, {}, {}
+	for _, prompt in map:GetDescendants() do
+		local part = prompt:IsA("ProximityPrompt") and prompt.Parent
+		if part and part:IsA("BasePart") and not part.Name:find("^Hide") and not part.Name:find("^Box") then
+			for _, d in workspace:GetPartBoundsInRadius(part.Position, 6) do
+				if not seen[d] and d:IsDescendantOf(map) and d.Transparency < 1 and d.Size.Magnitude > 0.6 and not d:FindFirstAncestorWhichIsA("Humanoid") then
+					seen[d] = true
+					local cf, half = d.CFrame, d.Size / 2
+					local up = Vector3.new(math.abs(cf.RightVector.Y) * half.X, math.abs(cf.UpVector.Y) * half.Y, math.abs(cf.LookVector.Y) * half.Z)
+					local foot = cf.Y - up.X - up.Y - up.Z
+					local wide = Vector3.new(math.abs(cf.RightVector.X) * half.X + math.abs(cf.LookVector.X) * half.Z, 0, math.abs(cf.RightVector.Z) * half.X + math.abs(cf.LookVector.Z) * half.Z) * 0.75
+					local rp = RaycastParams.new()
+					rp.FilterDescendantsInstances = { d }
+					local worst, best = 0, 99
+					for a = 0, 7 do
+						local at = Vector3.new(cf.X + math.cos(a * math.pi / 4) * wide.X, foot + 0.3, cf.Z + math.sin(a * math.pi / 4) * wide.Z)
+						local hit = workspace:Raycast(at + Vector3.new(0, 0.7, 0), Vector3.new(0, -6, 0), rp)
+						local gap = hit and foot - hit.Position.Y or 5
+						worst, best = math.max(worst, gap), math.min(best, gap)
+					end
+					if worst > (least or 0.25) and best < 0.8 then
+						table.insert(out, { worst, string.format("%.2f (other side %.2f) %s %s of %s at %.0f,%.0f", worst, best, d.Name, tostring(d.Size // 0.1 / 10), part.Name, cf.X, cf.Z) })
+					end
+				end
+			end
+		end
+	end
+	table.sort(out, function(a, b)
+		return a[1] > b[1]
+	end)
+	for i, o in out do
+		out[i] = o[2]
+	end
+	return out
+end
+
 -- On the server: the bots leave the work to you
 function B.still()
 	local on = true

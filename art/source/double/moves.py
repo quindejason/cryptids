@@ -58,7 +58,8 @@ SPEC = {
             (2.2, {}),
         ]},
         # puts the face on: folds up to the size of a person. At the end the game shows the copy instead
-        "Fold": {"long": 1.6, "stand": 1, "blendOut": .01, "keys": [
+        # it stays folded until the copy is there: that comes a moment after 1.6 s over the internet, and it stood up for that moment
+        "Fold": {"long": 2.4, "stand": 1, "blendOut": .4, "keys": [
             (0, {}),
             (.35, dict({"Hips": (4, 0, 0), "Waist": (12, 0, 0), "Head": (10, 0, 30)}, **pair(Shoulder=(20, 0, 34), Elbow=(30, 0, 0), Hand=(0, 1, 0)))),
             (.70, dict({"Hips": (-10, 0, 4), "Waist": (-26, 14, 0), "Head": (-20, 0, -20), "Shift": (0, -.12, .03)}, **pair(Shoulder=(60, 0, 20), Elbow=(60, 0, 0), Hand=(.6, .3, 0))), "snap"),

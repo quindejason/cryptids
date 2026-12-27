@@ -407,7 +407,7 @@ function Night.step(dt)
 	local seen = {}
 	local mine = View.face() or View.char()
 	local holding = nil -- nil: not in first person; true or false: light on or off
-	local firstPerson = View.playing() and not Eyes.shot and (role == "Survivor" or View.face() ~= nil)
+	local firstPerson = View.playing() and not Eyes.shot and not View.away and (role == "Survivor" or View.face() ~= nil)
 	local glowing = false
 	for _, char in View.people() do
 		local side = char:GetAttribute("Mask") and -1 or 1 -- the Skinwalker holds it in the left

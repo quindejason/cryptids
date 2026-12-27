@@ -359,9 +359,13 @@ function Hud.announce(text)
 	announce.Text = text
 	announceUntil = os.clock() + 4.5
 end
-local later -- a line that came while your hands were busy (Client/Work): it would lie across the picture
+local later -- a line that came while your hands were busy (Client/Work), or in a finisher, on both sides of it: it would lie across the picture
+local function busy()
+	local char = View.char()
+	return View.tapping ~= nil or View.away ~= nil or char ~= nil and (char:GetAttribute("BeingKilled") or char:GetAttribute("Killing")) or false
+end
 function Hud.hint(text)
-	if View.tapping then
+	if busy() then
 		later = { text, os.clock() }
 		return
 	end
@@ -381,8 +385,12 @@ function Hud.hit(kill)
 	markAt, markRed = os.clock(), kill == true
 end
 local function stepMark()
-	if later and not View.tapping then
-		if os.clock() - later[2] < 9 then
+	local char = View.char()
+	if char and (char:GetAttribute("BeingKilled") or char:GetAttribute("Killing")) then
+		hintUntil = 0 -- and one that was there already goes
+	end
+	if later and not busy() then
+		if os.clock() - later[2] < 9 and View.alive() then
 			Hud.hint(later[1])
 		end
 		later = nil
