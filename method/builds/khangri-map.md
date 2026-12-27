@@ -21,7 +21,7 @@ Mission and plot: [`../../plan/other-four/2-yeti-tasks.md`](../../plan/other-fou
 - What isn't there yet is unseen and keeps its real look in the attributes `T` (transparency) and `C` (can collide).
 - `Props.Tunnel1, 2` (front to the valley; `Shut`, `Open`), `Bar1, 2`, `Exit1, 2` (attribute `Title`), `ExitLamp1, 2`, `Lights1, 2`, `Plunger1, 2` with `Handle`. 1 = east, 2 = west.
 - `Points.Den`, three starts for people with the starts of his that go with them (attribute `Starts`), as on every map.
-- 35 places to hide, 16 to search, 72 items, 37 flares, 14 things to push over, 162 trees, 6,553 parts, 184 lights.
+- 35 places to hide, 16 to search, 72 items, 40 flares, 14 things to push over, 142 trees, 6,357 parts, 184 lights.
 
 ## Building it
 1. Kits: `KhangriHouses` and `KhangriThings` (asset ids: below), and from the maps before it `TirolThings`, `TirolTrees`, `SidingThings`, `SidingTrees`, `PineGear`, `PuebloGoods`, `PineWood` (ids in `wendigo-map.md` and `../MAPS-REMAKE.md`).
