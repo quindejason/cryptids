@@ -205,7 +205,7 @@ function Motion:cut()
 	self.vel, self.yawRate, self.lastCF, self.lastYaw, self.moving = Vector3.zero, 0, self.root.CFrame, nil, false
 	self.mv, self.quad, self.air, self.stun, self.kill, self.show, self.lean, self.bank, self.dip, self.nose = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 	self.act, self.lastPose, self.killT, self.look = nil, nil, nil, Vector3.zero
-	self.arms.Left.k, self.arms.Right.k = 0, 0
+	self.arms.Left.k, self.arms.Right.k, self.heldNow = 0, 0, nil
 	self:reset()
 end
 
@@ -940,7 +940,9 @@ function Motion:sack(layer, turns)
 		return
 	end
 	local D, size, time = self.D, self.size, self.time
-	local held = layer("Held", ZERO)
+	local held, dt = layer("Held", ZERO), self.dt or 1 / 60
+	held = self.heldNow and clamp(held, self.heldNow - 6 * dt, self.heldNow + 12 * dt) or held -- it is heavy: it never flies from his shoulder to his hand, or back, in a frame or two
+	self.heldNow = held
 	if held > 0.001 then
 		local p, carry, back = fist.at, self.spec.carry.Right, D.UpperTorso
 		local grip = D.RightHand * (self.pivot.RightWrist + carry.turn:Inverse() * (p - carry.at * size)) -- the same spot in his palm

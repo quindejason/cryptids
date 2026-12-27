@@ -74,9 +74,9 @@ SPEC = {
     "jaw": {"shut": 0, "wide": 24, "rest": 0.02, "pant": 0.0},
     "carry": {"Right": {"at": (.83, 2.50, -.80), "pole": (.55, -1, .10), "turn": facing((-.78, .58, -.10), (.10, .10, -1)), "grip": .95}},
     "Stunned": {
-        "Hips": (-16, 0, 0), "Waist": (-30, 10, 0), "Head": (-34, 8, 16), "Shift": (0, -.10, .03), "Carry": (0, 0, 0), "Knees": (.35, 0, 0),
-        "LeftShoulder": (104, 0, 40), "RightShoulder": (104, 0, 40), "LeftElbow": (128, 0, -18), "RightElbow": (128, 0, -18), "LeftWrist": (-10, 0, 0), "RightWrist": (-10, 0, 0),
-        "LeftHand": (.05, .5, 0), "RightHand": (.05, .5, 0), "Hat": (-16, 0, -20), "HatSlip": (.10, -.05, -.10), "Sack1": (0, 0, 14), "Jaw": (.75, 0, 0),
+        "Hips": (-16, 0, 0), "Waist": (-30, 10, 0), "Head": (-34, 8, 16), "Shift": (0, -.10, .03), "Knees": (.35, 0, 0),
+        "Carry": (1, 0, 0), "Held": (0, 0, 0),  # one arm over his eyes, the other never lets go of the sack
+        "LeftShoulder": (104, 0, 40), "LeftElbow": (128, 0, -18), "LeftWrist": (-10, 0, 0), "LeftHand": (.05, .5, 0), "Hat": (-16, 0, -20), "HatSlip": (.10, -.05, -.10), "Sack1": (0, 0, 14), "Jaw": (.75, 0, 0),
     },
     "Poses": {
         # in the glass bay: too tall for it, bent under the frame
