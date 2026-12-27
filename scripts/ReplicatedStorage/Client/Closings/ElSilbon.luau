@@ -20,6 +20,7 @@ function Films.Out(stage)
 	local him = actor(stage, stage.at(X, Y, Z), stage.at(X, Y, Z - 20))
 	him:SetAttribute("LookAt", stage.at(X, Y + 1, Z - 4))
 	him:SetAttribute("Counting", true)
+	him:SetAttribute("CountFrom", workspace:GetServerTimeNow())
 	for _ = 1, 45 do -- he is down already when the picture comes
 		Bodies.one(him, 1 / 30)
 	end
@@ -29,7 +30,7 @@ function Films.Out(stage)
 	local clicked, burst = 0, false
 	Sounds.hit("SackOpen", 0.5)
 	stage.each(function(t)
-		if t < BURST and math.floor(t / 0.62) > clicked then -- slower than he counts in the hunt, and then there is no next one
+		if t < BURST and math.floor(t / 1.6) + 1 > clicked then -- each time a bone drops back. The third time his hand is in the sack, and then there is no next one
 			clicked += 1
 			if clicked <= 4 then
 				Sounds.hit("BoneCount", 0.7, { take = clicked })
