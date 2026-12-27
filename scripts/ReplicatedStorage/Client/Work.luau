@@ -209,16 +209,22 @@ Kinds.glow = {
 	begin = function(w, s)
 		w.flames = {}
 		for i, at in s.at do
-			local p = View.make("Part", { Shape = Enum.PartType.Ball, Size = V3(0.16, 0.34, 0.16), Color = Color3.fromRGB(255, 190, 104), Material = Enum.Material.Neon, Transparency = 1, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, CFrame = w.pane * CF(at) }, w.box)
-			w.flames[i] = { p, View.make("PointLight", { Color = Color3.fromRGB(255, 180, 90), Range = 11, Brightness = 0, Shadows = false }, p), at }
+			local p = View.make("Part", { Size = V3(0.1, 0.1, 0.1), Transparency = 1, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, CFrame = CF((w.pane * CF(at)).Position) }, w.box)
+			local flame = View.make("ParticleEmitter", { -- the flame of the big fires, small
+				Texture = "rbxassetid://81631362874625", FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4, FlipbookMode = Enum.ParticleFlipbookMode.Loop, FlipbookFramerate = NumberRange.new(14, 22), FlipbookStartRandom = true,
+				Rate = 9, Lifetime = NumberRange.new(0.35, 0.6), Speed = NumberRange.new(0.3, 0.6), EmissionDirection = Enum.NormalId.Top, LightEmission = 0.3, Enabled = false,
+				Color = ColorSequence.new(Color3.fromRGB(255, 176, 96), Color3.fromRGB(255, 104, 44)),
+				Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(0.3, 0.8), NumberSequenceKeypoint.new(1, 0.3) }),
+				Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.15, 0.1), NumberSequenceKeypoint.new(0.7, 0.25), NumberSequenceKeypoint.new(1, 1) }),
+			}, p)
+			w.flames[i] = { flame, View.make("PointLight", { Color = Color3.fromRGB(255, 180, 90), Range = 11, Brightness = 0, Shadows = false }, p), at }
 		end
 	end,
 	step = function(w, _, done, flow)
 		for i, f in w.flames do
 			local k = i <= done and 1 or i == done + 1 and flow or 0
 			local flicker = 1 + 0.14 * math.sin(os.clock() * 17 + i * 2)
-			f[1].Transparency = k > 0.05 and 0 or 1
-			f[1].Size = V3(0.16, 0.36 * flicker, 0.16) * (0.4 + 0.9 * k)
+			f[1].Enabled = k > 0.05
 			f[2].Brightness = 1.6 * k * flicker
 		end
 	end,

@@ -202,7 +202,7 @@ function B.gaps(least)
 					for a = 0, 7 do
 						local at = Vector3.new(cf.X + math.cos(a * math.pi / 4) * wide.X, foot + 0.3, cf.Z + math.sin(a * math.pi / 4) * wide.Z)
 						local hit = workspace:Raycast(at + Vector3.new(0, 0.7, 0), Vector3.new(0, -6, 0), rp)
-						local gap = hit and foot - hit.Position.Y or 5
+						local gap = hit and foot - hit.Position.Y or -1 -- nothing hit: it began in the ground
 						worst, best = math.max(worst, gap), math.min(best, gap)
 					end
 					if worst > (least or 0.25) and best < 0.8 then

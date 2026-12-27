@@ -365,7 +365,7 @@ end
 local later -- a line that came while your hands were busy (Client/Work), or in a finisher, on both sides of it: it would lie across the picture
 local function busy()
 	local char = View.char()
-	return View.tapping ~= nil or View.away ~= nil or char ~= nil and (char:GetAttribute("BeingKilled") or char:GetAttribute("Killing")) or false
+	return View.tapping ~= nil or View.calling or View.away ~= nil or char ~= nil and (char:GetAttribute("BeingKilled") or char:GetAttribute("Killing")) or false
 end
 function Hud.hint(text)
 	if busy() then

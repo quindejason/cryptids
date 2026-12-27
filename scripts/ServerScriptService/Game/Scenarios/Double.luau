@@ -13,6 +13,7 @@ local Anywhere = require(Game.Anywhere)
 local Combat = require(Game.Combat)
 local Disguise = require(Game.Disguise)
 local Leave = require(Game.Leave)
+local Spots = require(Game.Spots)
 local Ward = require(Game.Ward)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Art = require(ReplicatedStorage.Shared.Art)
@@ -238,6 +239,15 @@ return function(kit)
 		end
 	end
 	for _, at in chosen.NestAt do
+		local ground, parts = Spots.under(at.Position), { at }
+		for _, d in props:GetChildren() do
+			if d.Name:match("^Nest%a*(%d+)$") == at.Name:match("%d+$") and d ~= at then
+				table.insert(parts, d)
+			end
+		end
+		if ground then -- the tenth one lies on a slope and had one side in the air
+			Spots.settle(parts, CFrame.new(ground), Vector3.new(6.2, 0, 6.2))
+		end
 		local clear = kit:marker(at, "Nest", nil, "Nest", true)
 		local t
 		t = kit:task(at, {
