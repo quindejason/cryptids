@@ -2,6 +2,7 @@
      "there should never be ONE area the players need to return to"). First used by Scenarios/Wendigo. The why and the numbers: plan/TASKS-ANYWHERE.md.
 
        local jobs = Anywhere.new(kit, "Find the lost. Light the fires", { { icon = "Person" }, { icon = "Flame" } })
+       a fourth value { each = , most = } where a round would be too short with the usual number (the Wendigo, Krampus). The map needs most + 1 places of each kind
        jobs.need          so many of each kind tonight. It follows the size of the lobby at the start and never changes when somebody dies
        jobs.spares        put so many more on the map than that, so nobody can guard the last one
        jobs:close(i, fn)  what to do with what is left of kind i once enough of it is done
@@ -32,10 +33,11 @@ local NEAR, ALONE, AGAIN = 90, 45, 20 -- the scent: studs, seconds without anybo
 local Anywhere = {}
 Anywhere.__index = Anywhere
 
-function Anywhere.new(kit, text, kinds)
-	local self = setmetatable({ kit = kit, kinds = kinds, spares = SPARES, need = math.clamp(math.round(EACH * (kit.n + 1)), LEAST, MOST) }, Anywhere)
+function Anywhere.new(kit, text, kinds, o)
+	local self = setmetatable({ kit = kit, kinds = kinds, spares = SPARES, need = math.clamp(math.round((o and o.each or EACH) * (kit.n + 1)), LEAST, o and o.most or MOST) }, Anywhere)
 	for _, k in kinds do
 		k.got = 0
+		k.need = k.each and math.clamp(math.round(k.each * (kit.n + 1)), LEAST, k.most) or self.need -- a kind of which there are more than of the other
 	end
 	kit:objective(1, text, 0, 2)
 	self:tell()
@@ -45,7 +47,7 @@ end
 function Anywhere:tell()
 	local out = {}
 	for _, k in self.kinds do
-		table.insert(out, k.icon .. "," .. k.got .. "," .. self.need)
+		table.insert(out, k.icon .. "," .. k.got .. "," .. k.need)
 	end
 	State:SetAttribute("Tasks", table.concat(out, ";"))
 end
@@ -56,7 +58,7 @@ end
 
 function Anywhere:did(i, at)
 	local k = self.kinds[i]
-	if k.got >= self.need then
+	if k.got >= k.need then
 		return
 	end
 	k.got += 1
@@ -65,7 +67,7 @@ function Anywhere:did(i, at)
 	if c and c.player and at then
 		Effect:FireClient(c.player, "Ripple", at)
 	end
-	if k.got == self.need and k.close then
+	if k.got == k.need and k.close then
 		k.close()
 	end
 end
@@ -76,7 +78,7 @@ function Anywhere:wait()
 		task.wait(0.1)
 		left = 0
 		for _, k in self.kinds do
-			left += self.need - k.got
+			left += k.need - k.got
 		end
 	until left == 0
 	State:SetAttribute("Tasks", "")

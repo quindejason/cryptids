@@ -56,7 +56,7 @@ end
 
 return function(kit)
 	local props, points = kit.props, kit.points
-	local jobs = Anywhere.new(kit, "Fill the boots. Light the shrines", { { icon = "Boots" }, { icon = "Shrine" } })
+	local jobs = Anywhere.new(kit, "Fill the boots. Light the shrines", { { icon = "Boots" }, { icon = "Shrine" } }, { each = 0.95, most = 7 }) -- 13 places of each on the map. Brady wants longer rounds
 	for _, name in { "Spilled", "Parcel5", "Parcel6" } do -- those were for the film
 		if props:FindFirstChild(name) then
 			props[name]:Destroy()
