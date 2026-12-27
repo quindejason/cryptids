@@ -1358,3 +1358,12 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **The Wendigo's antlers in its own view** (`Cinema/Hands`, `Views/Wendigo.Tilt`, `art/source/wendigo/view.py`): their cut ends hung in the middle of the picture as two black stumps. They now grow above and behind the eyes and only the points reach into the upper corners.
 - **Seen working:** start, run, hop and swing as both, El Silbón's count while he walks (7 marked). No script errors.
 - **Not tested:** the stunned view with the new antlers, the new start on the four maps that are not in tonight's draw, real players, controller, a real phone. Backups: `2026-12-27_WendigoView`, `2026-12-27_AntlerSway`.
+### 2026-12-27 17:50 ET | bradyf81's Claude (polish)
+**The critic's pass on the Wendigo and El Silbón, first four fixes: lobby and task card without boxes** (Brady, 27 Dec 16:32: "doing the ai pass cuz someone could tell our game was ai"). The ranked list: `method/polish-pass.md`, entry of 17:50.
+- **The lobby's left edge** (`Client/Purse`): was a dark band with an outlined button. Now like the right edge (`Client/Odds`): ivory letters straight on the picture, one thin line, a hairline for the level, "Looks and voice" as words with its key, a line runs out under them under the mouse.
+- **Your own level over your head is gone** (`Client/Purse`, `tag`): it floated in the middle of your own view. The others' stay.
+- **The name CRYPTIDS in the lobby** (`Client/Hud`): it stood there the whole time, across the hall's own sign or the moth under the roof. It greets you for five seconds and fades in two. To have it back for good: take the three `titleSince` lines out.
+- **What is counted top left is a tally** (`Client/Hud`, `tally`): strokes as in a notebook, pale while open, full when done, instead of small outlined boxes. Both kinds (the two jobs and the counted goal).
+- **Seen in a round** in my own copy (the Wendigo's map and the lobby, 3 bots, no errors on either side, PC and phone size). **Not seen:** more than 4 strokes, the counted goal, the mouse over the words, a controller.
+- Scripts only: `Client/Hud`, `Client/Purse`. Nothing to build in Edit.
+
