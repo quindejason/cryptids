@@ -62,7 +62,7 @@ def reforge(name, new=None):
     PROPS[new or name] = f
 
 
-for _n in ("Pew", "Altar", "Grave", "Shrine", "StoneWall", "Fence", "Steps", "LampPost", "WallLamp", "Stall", "Sweets", "Parcel1", "Parcel2", "Parcel3", "Boots", "Sledge", "Sleigh", "Well", "Trough", "WoodStack",
+for _n in ("Pew", "Altar", "Grave", "Shrine", "StoneWall", "Fence", "Steps", "LampPost", "WallLamp", "Stall", "Sweets", "Parcel1", "Parcel2", "Parcel3", "Boots", "BootsGiven", "Sledge", "Sleigh", "Well", "Trough", "WoodStack",
            "TileStove", "Table", "Settle", "WorkBench", "Oven", "BreadShelf", "Mugs", "ChurchBell", "BigStar", "Hay", "HayMan1", "HayMan2", "BeeHouse", "HuntStand", "MillWheel", "MillRace", "CoveredBridge",
            "MinePortal", "MineFrame", "MineRail", "Bus", "BusFlap", "MaskStand", "FarmBed", *("Sign" + q for q in ("Star", "Moon", "Heart", "Fish", "Key", "Bell", "Boot", "Tree"))):
     if _n in OLD:
@@ -71,11 +71,12 @@ for _n in ("Pew", "Altar", "Grave", "Shrine", "StoneWall", "Fence", "Steps", "La
         print("NOT THERE", _n)
 
 
-import small, stube, wild, gates                          # made new by hand: these win over the old ones
+import small, stube, wild, gates, saint                          # made new by hand: these win over the old ones
 PROPS.update(small.SMALL)
 PROPS.update(stube.STUBE)
 PROPS.update(wild.WILD)
 PROPS.update(gates.GATES)
+PROPS.update(saint.SAINT)
 YELLOW = forge.dye("Paint", (196, 138, 46), .05)
 for _n in ("Bus", "BusFlap"):                # the post buses are yellow
     def _bus(old=PROPS[_n]):
@@ -87,7 +88,7 @@ for _n in ("Bus", "BusFlap"):                # the post buses are yellow
     PROPS[_n] = _bus
 
 forge.SHADE[""] = dict(ground=True, reach=4.0, dirt=.2, mud=(.62, .64, .68), wet=.3, low=0.0)
-VIEWS = {}
+VIEWS = {"NickShrine": ((0, -7, 5.4, 0, 0, 5.0), (3.4, -4.6, 5.2, 0, 0, 5.0), (-6, -11, 6.5, 0, 0, 4.4))}
 if __name__ == "__main__":
     out, *a = sys.argv[sys.argv.index("--") + 1:]
     tag = os.environ.get("TAG", "")          # TAG=B with names: a second upload for the same kit

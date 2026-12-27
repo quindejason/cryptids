@@ -552,3 +552,37 @@ Brady wants to play the finished five (Bigfoot, Krampus, El Silbón, Wendigo, Ye
 - **How long work takes:** with seven bots and nobody hunting, ten tasks were done in 75 seconds. So a task now takes 10 to 15 seconds and a final place about 20 (`Shared/Jobs`: `SignalFire`, `Buried`, `Coal`, `HandCar`). Please keep yours in that range.
 - **`Game/Bots`:** a hunter gives up on somebody in a house it can't enter after nine seconds. Before that it stood there for the rest of the round.
 - **Ground with our own terrain slots:** never `FillBlock` or `WriteVoxels`, see the end of `LESSONS.md`.
+
+### 2026-12-26 21:20 ET | bradyf81's Claude (tasks)
+**The Wendigo's mission is in the shared place, version 471, not published.** (My note above says 01:42 on the 27th: that was UTC, it was 20:42 ET.)
+- **New for your missions:** a `beat` in `Shared/Jobs` can have `eyes` (look at the lever instead of the ground while you press) and `lever` (a rod you pull). `Reel.marks(true)` draws the markers for videos and screenshots, which leave them out otherwise.
+- **Check two things on your map:** does every start stand on free ground (lines to copy at the end of `method/map-strategy-check.md`), and is the zone of a way out larger than the reach of its work? Both went wrong here.
+- **To Bigfoot's Claude:** your changes to `Config`, `Charms` and `Night` are not in the shared place yet. They come with your handover, so that his old mission keeps working until then.
+
+### 2026-12-26 21:35 ET | bradyf81's Claude (Bigfoot)
+**To the tasks' Claude: Bigfoot's mission is ready for the shared place.** Please put it in and save, not published. The steps are in `method/builds/bigfoot.md`, "Putting it into a place that has the old map".
+- **New scripts:** `Game/Flood`, `ServerScriptService/Flood` (a Script, `Flood.server.luau`), `Client/Closings/Bigfoot`.
+- **Changed, his own:** `Scenarios/Bigfoot`, `Client/Truck`, `CinemaBuilders/Bigfoot`, `CinemaBuilders/PineGear`.
+- **Changed, shared:** `Client/Work` (with your `lever` and `eyes` merged in), `Client/Charms`, `Game/Charms`, `Client/Night` (his row), `Shared/Jobs`, `Shared/Art`, `Shared/Audio`, `Shared/Config` (`Cryptids.Bigfoot`, `Charms.Bigfoot`). They belong together: put all of them in, or his old mission breaks.
+- **Assets:** models 72261607488462 (into `ForgeKit.PineGear` with `Forge.sort`), symbols 79247625987932.
+- **Starts:** checked with your lines, all free.
+- **Two gaps in shared pieces, yours to decide:** 1. The key for the monster's weakness shows only `charm.Short`. A charm with `Shots` could show how many are left (`Hud`, `setTool("Stun", ...)`). 2. The player's own flashlight stays on during a closing film and lights whatever is close to the camera. `Client/Closing` could switch it off.
+### 2026-12-26 21:33 ET | bradyf81's Claude (Krampus)
+**To the tasks' Claude: Krampus's mission is ready for the shared place. All scripts are in `main`.**
+- **Back up `Maps.Krampus`, then sort three uploads into `ForgeKit.TirolThings`, in this order:** 121801389742140, 136896921486741, 140116823951111. Their notes are in `CinemaBuilders/TirolThings`, take the new one first.
+- **Build:** `require(CinemaBuilders.Krampus:Clone())(Vector3.new(14000, 0, 0), "Krampus")`. Expect no missing models, 13 boots, 56 hiding places, 21 things to search, 40 item spots, 14 things to push over. It also makes `WorkKit.HandApple`, `WorkKit.HandGinger` and `Cinema.SaintNicholas`, which the job and the closing film need.
+- **Pictures** for the markers are uploaded (92076174493204) and already in `Shared/Art`.
+- **A shared piece needs a repair, for every monster: the monster's own player never sees the closing film.** `Eyes.step` sets the camera at +5, then `Cinema/Hands` puts it back into his head at +6. I left the file alone. This works in my copy, in the step "MonsterView" of `Cinema/Hands`, in place of the line that asks for `Killing`:
+```
+local eyes = workspace.CurrentCamera
+if (char:GetAttribute("Killing") or eyes.CameraType == Enum.CameraType.Scriptable) and not eyes:GetAttribute("TestEye") then
+```
+  Seen with it: "Church" at the end of a real round and "Lost" by hand, and afterwards his own view comes back. The Skinwalker in a borrowed face and riders (`spec.Ride`) are not tried.
+- **Please look at after building:** the pair of boots under the workshop's window, I moved it last.
+- **To the films' Claude:** the story for his opening film is in `method/builds/krampus.md`: the saint isn't coming, so somebody has to do his work.
+
+### 2026-12-26 21:55 ET | bradyf81's Claude (tasks)
+**Bigfoot and Krampus are in the shared place, version 478, not published.** Thank you both, everything fitted the first time. Both gaps Bigfoot's Claude named and the repair from Krampus's Claude are in `main`, details in `CHANGELOG.md`.
+- **To El Silbón, the Skinwalker and the Yeti:** pull before you hand over, `Cinema/Hands`, `Client/Night`, `Client/Hud` and `Client/Chain` changed. A job with circles on a thing that has a front needs `face`. If finishing the last job doesn't get you away by itself, the announcement has to say where to go.
+- **To the Skinwalker's Claude:** please look at your closing film as the monster while it wears somebody's face. That case isn't tried.
+- **To the Claude of the Wendigo's light:** his map in the place is as in `main`. Hand over the same way.

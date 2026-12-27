@@ -388,7 +388,7 @@ local function moth(char)
 end
 local function wants()
 	local char = View.char()
-	return View.phase() == "Hunt" and View.playing() and View.role() == "Cryptid" and char and (char:GetAttribute("CryptidId") == "Krampus" or moth(char) and char:GetAttribute("Flight")) and not char:GetAttribute("Killing") and char or nil
+	return View.phase() == "Hunt" and not View.State:GetAttribute("Ending") and View.playing() and View.role() == "Cryptid" and char and (char:GetAttribute("CryptidId") == "Krampus" or moth(char) and char:GetAttribute("Flight")) and not char:GetAttribute("Killing") and char or nil
 end
 
 function Chain.value() -- what goes to the server with the throw

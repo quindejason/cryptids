@@ -94,8 +94,14 @@ return function(map)
 		end)
 		b.into = before
 		for _, d in p.Fire:GetDescendants() do
-			if d:IsA("Light") or d:IsA("ParticleEmitter") then
-				d.Enabled = false
+			if d:IsA("ParticleEmitter") then -- a camp fire looks pale through the storm. This one has to be seen from far away
+				local k = d.Size.Keypoints
+				d.Color = ColorSequence.new(rgb(255, 156, 66), rgb(255, 78, 26))
+				d.LightEmission, d.Brightness, d.Rate = 0.5, 2, d.Rate * 1.9
+				d.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, k[1].Value * 0.75), NumberSequenceKeypoint.new(0.3, k[2].Value * 0.75), NumberSequenceKeypoint.new(1, k[#k].Value * 0.6) })
+				d.Lifetime, d.Speed, d.Enabled = NumberRange.new(0.7, 1.3), NumberRange.new(d.Speed.Min * 2.6, d.Speed.Max * 2.6), false
+			elseif d:IsA("Light") then
+				d.Color, d.Enabled = rgb(255, 132, 58), false
 			end
 		end
 	end
@@ -132,9 +138,9 @@ return function(map)
 	local lit = b:prop("StepLamp", V3(0.3, 0.3, 0.3), b:cf(-63.6, 10.6, 5.6), rgb(255, 172, 84), Enum.Material.SmoothPlastic, UNSEEN) -- the glow of the firebox on the coal
 	K.put("PointLight", { Color = rgb(255, 160, 84), Brightness = 1.6, Range = 15, Shadows = false }, lit)
 	b:prop("CartPlace", V3(1, 1, 1), b:cf(CART, 4.6, 0), rgb(255, 172, 84), Enum.Material.SmoothPlastic, UNSEEN)
-	b:prop("ExitCart", V3(15, 11, 15), b:cf(CART, 6, 0), rgb(255, 172, 84), Enum.Material.SmoothPlastic, UNSEEN)
+	b:prop("ExitCart", V3(26, 11, 22), b:cf(CART, 6, 0), rgb(255, 172, 84), Enum.Material.SmoothPlastic, UNSEEN)
 	b:prop("CoalPlace", V3(1, 1, 1), b:cf(-63.6, 5.2, 4.6), rgb(255, 172, 84), Enum.Material.SmoothPlastic, UNSEEN)
-	b:prop("ExitTrain", V3(18, 14, 21), b:cf(-66, 7.5, 0), rgb(255, 172, 84), Enum.Material.SmoothPlastic, UNSEEN)
+	b:prop("ExitTrain", V3(24, 14, 28), b:cf(-66, 7.5, 0), rgb(255, 172, 84), Enum.Material.SmoothPlastic, UNSEEN)
 	-- the line goes on through a cutting in the hill, or it would end in the snow twenty studs behind the handcar (its closing film looks that way)
 	-- (only with the voxel channels: FillBlock and WriteVoxels turn the ground of our own slots into plain grass for studs around)
 	local region = Region3.new(b.centre + V3(240, -12, -24), b.centre + V3(300, 48, 24))

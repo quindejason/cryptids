@@ -1,6 +1,6 @@
 # Tasks all over the map, in any order
 
-**State, 26 Dec 2026, 20:25 ET: being built for all six.** Brady said yes to the tasks (19:53 ET) and to building all six at once (20:12 ET). The shared pieces below exist. The Wendigo runs on them: played through as a survivor over both ways out, with the closing film and the end screen, no errors, but against a monster that held still; whole rounds from both sides come next, so numbers can still move. Replaces "a first job, a second job, and an end" (rule 11 in `NEXT.md`).
+**State, 26 Dec 2026, 20:25 ET: being built for all six.** Brady said yes to the tasks (19:53 ET) and to building all six at once (20:12 ET). The shared pieces below exist. The Wendigo runs on them and is in the shared place since version 471 (21:20 ET), played from both sides with bots: rounds of 3 to 4 minutes with 2 and 7 survivors. Not with people yet, so numbers can still move. Replaces "a first job, a second job, and an end" (rule 11 in `NEXT.md`).
 
 ## The shape of a mission, the same for every monster
 1. **Two kinds of work, all over the map, in any order.** `need` of each, **one spare** of each ("only have 1 spare for each task, cuz 3 is js impossible for one monster to manage", Brady).

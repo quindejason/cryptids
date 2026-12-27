@@ -1,19 +1,19 @@
--- Venezuela, 1974: find the bones he left on the doorsteps and bury them in his father's grave.
--- There are always more bones than are needed, a bone he guards turns up somewhere else, and he doesn't dare to
--- go near the grave. So he can't win by standing still. Then his seven notes, and he can count his bones in peace: none is missing. The design: plan/our-four/2-el-silbon.md
-local Actors = require(script.Parent.Parent.Actors)
-local Combat = require(script.Parent.Parent.Combat)
-local Ward = require(script.Parent.Parent.Ward)
+-- Venezuela, 1974. He killed his father, and for that he carries bones for ever: his father's, and those of everybody he has taken. The sack never gets empty.
+-- Only his father's bones keep him cursed, and those are the ones he leaves on doorsteps.
+-- Two kinds of work all over the village, in any order (Game/Anywhere, plan/TASKS-ANYWHERE.md): bring one of those bones to the closest of six graves, or ring a
+-- chime and give him back a note of his whistle. Then one of them plays his whole tune, in the chapel or behind the school. He has to stop and count, his father is
+-- missing, the sack bursts and he is dust: Client/Closings/ElSilbon. All who are still alive have won.
+-- Brady, 26 Dec 2026: his sack stays full whatever they bury ("or it doesn't make sense how he has a full sack and does his ability").
+-- The design: plan/our-four/2-el-silbon.md
+local Game = script.Parent.Parent
+local Actors = require(Game.Actors)
+local Anywhere = require(Game.Anywhere)
 local State = game:GetService("ReplicatedStorage").State
-local Effect = game:GetService("ReplicatedStorage").Remotes.Effect
 
-local DOORS = 7
-local GUARD_RANGE, GUARD_SECONDS = 30, 12 -- this close to a bone, this long, with nobody to chase
-local CHASE_RANGE = 45
-local DROPPED_SECONDS = 20 -- then a dropped bone goes back to a doorstep
-local GRAVE_RANGE = 25 -- he can't come closer than this
-local LYING, AGAIN, ALONE = 5, 6, 40 -- fewer bones than this on the doorsteps: he leaves another, not sooner than this, where nobody is this near
-local STAY_SECONDS, WARN_SECONDS = 10, 5 -- how long somebody without a bone can hide there
+local DROPPED_SECONDS = 25 -- then a dropped bone goes back to its doorstep
+local WIDE = { [3] = 190, [4] = 200, [5] = 235 } -- so big is the part of the village they need, by the size of the lobby. Bigger lobbies: all of it
+local APART = 58 -- two places of tonight are never closer
+local GRAVE = { 40, 145 } -- from a doorstep to its closest grave
 local Notes = { 1, 1.122, 1.26, 1.335, 1.498, 1.682, 1.888 } -- do re mi
 
 local function flat(a, b)
@@ -21,200 +21,208 @@ local function flat(a, b)
 end
 
 return function(kit)
-	local grave = kit.props.Grave
-	local doors = {}
-	for i = 1, DOORS do
-		doors[i] = kit.props["Doorstep" .. i]
+	local props = kit.props
+	local function all(name)
+		local list = {}
+		while props:FindFirstChild(name .. #list + 1) do
+			table.insert(list, props[name .. #list + 1])
+		end
+		return list
 	end
-	local need = kit:need()
-	local more, nextAt = math.max(0, need + 2 - DOORS), 0 -- so many come later: there are seven doorsteps
+	local graves, tunes = all("Grave"), all("Tune")
+	local jobs = Anywhere.new(kit, "Bury his father's bones. Ring the chimes", { { icon = "Bone" }, { icon = "Chime" } })
+	kit:shelf("Bone") -- the closing film breaks his sack open
+	local many = jobs.need + jobs.spares
 
-	local bones = {} -- the ones lying about: { t = its task, door = where, backAt = when a dropped one goes home }
-	local function lay(door)
-		local i = table.find(doors, door)
-		local t = kit:item("Bone", door.CFrame * CFrame.new(0, door.Size.Y / 2, 0))
-		t.part:SetAttribute("Note", Notes[i])
-		table.insert(bones, { t = t, door = door, guarded = 0 })
-	end
-	local function take(bone)
-		table.remove(bones, table.find(bones, bone))
-		local model = bone.t.part.Parent
-		bone.t.remove()
-		model:Destroy()
-	end
-	-- An empty doorstep, away from him if there is one.
-	local function empty(mustBeFar)
-		local c = Actors.cryptid()
-		local far, near = {}, {}
-		for _, door in doors do
-			local free = true
-			for _, b in bones do
-				free = free and b.door ~= door
+	------------------------------------------------------------ tonight's places
+	-- Spread out, but in a small lobby all in one part of the village: then he finds people, and they don't walk for ever
+	local doors, chimes = {}, {}
+	do
+		local usable = {}
+		for _, door in all("Doorstep") do
+			local near = math.huge
+			for _, g in graves do
+				near = math.min(near, flat(g.Position, door.Position))
 			end
-			if free then
-				table.insert(c and flat(c.root.Position, door.Position) < GUARD_RANGE * 1.5 and near or far, door)
+			if near > GRAVE[1] and near < GRAVE[2] then
+				table.insert(usable, door)
 			end
 		end
-		local from = #far > 0 and far or not mustBeFar and near or far
-		return #from > 0 and from[kit.rng:NextInteger(1, #from)] or nil
-	end
-	local function move(bone, door)
-		take(bone)
-		lay(door)
-		kit:sound("ElSilbonIdle", door, 0.5, 60)
+		local rest, middle = all("Chime"), kit.map.WorldPivot.Position
+		local wide = WIDE[kit.n + 1] or 1e3
+		for try = 1, 900 do
+			local apart = APART * math.max(0.4, 1 - math.max(0, try - 500) / 500) -- found nothing? then a little closer together
+			local at = middle + Vector3.new(kit.rng:NextNumber(-90, 90), 0, kit.rng:NextNumber(-60, 90))
+			local taken = {}
+			local function some(from)
+				local out = {}
+				from = table.clone(from)
+				kit.rng:Shuffle(from)
+				for _, p in from do
+					local ok = #out < many and flat(p.Position, at) < wide
+					for _, q in ok and taken or {} do
+						ok = ok and flat(p.Position, q.Position) > apart
+					end
+					if ok then
+						table.insert(out, p)
+						table.insert(taken, p)
+					end
+				end
+				return out
+			end
+			chimes, doors = some(rest), some(usable)
+			if #chimes == many and #doors == many then
+				break
+			end
+		end
 	end
 
+	------------------------------------------------------------ 1. his father's bones, into the closest grave
+	local bones = {} -- the ones lying about: { t = its task, door = whose doorstep, backAt = when a dropped one goes home, clear }
+	local home = {} -- who carries one: the doorstep it is from
+	local open = {} -- places where there is still work
+	local function lying(t, door, backAt)
+		t.part:SetAttribute("Note", Notes[(table.find(doors, door) or 1) % 7 + 1])
+		table.insert(bones, { t = t, door = door, backAt = backAt, at = t.part.Position, clear = kit:marker(t.part, "A bone", "", "Bone", true) })
+	end
+	local function lay(door)
+		lying(kit:item("Bone", door.CFrame * CFrame.new(0, door.Size.Y / 2, 0)), door)
+	end
+	local function lift(b) -- it is gone from there
+		table.remove(bones, table.find(bones, b))
+		b.clear()
+		if b.t.active then
+			local model = b.t.part.Parent
+			b.t.remove()
+			model:Destroy()
+		end
+	end
 	for _, door in doors do
 		lay(door)
 	end
 	kit.onDrop = function(name, t)
 		if name == "Bone" then
-			table.insert(bones, { t = t, backAt = os.clock() + DROPPED_SECONDS, guarded = 0 })
-		end
-	end
-
-	local wall = Ward.wall(kit.map, CFrame.new(grave.Position) * CFrame.Angles(0, 0, math.pi / 2), Vector3.new(90, GRAVE_RANGE * 2, GRAVE_RANGE * 2), Enum.PartType.Cylinder)
-	local c = Actors.cryptid()
-	Ward.join(c.char)
-	kit.safe = function(position)
-		return wall.CanCollide and flat(position, grave.Position) < GRAVE_RANGE
-	end
-
-	local stayed, warned, told = {}, {}, 0 -- how long each of them has been hiding at the grave
-	kit:everyTick(function(dt)
-		local now, here = os.clock(), c.root.Position
-		for i = #bones, 1, -1 do -- somebody picked it up
-			if not bones[i].t.active then
-				table.remove(bones, i)
-			end
-		end
-
-		if more > 0 and #bones < LYING and now > nextAt then
-			local free = {}
-			for _, door in doors do
-				local alone = true
-				for _, b in bones do
-					alone = alone and b.door ~= door
+			local best, near = doors[1], math.huge
+			for s, door in home do -- whoever has none any more
+				if s.carrying ~= "Bone" then
+					local d = flat(s.root.Position, t.part.Position)
+					if d < near then
+						best, near = door, d
+					end
 				end
+			end
+			lying(t, best, os.clock() + DROPPED_SECONDS)
+		end
+	end
+	kit:everyTick(function()
+		for i = #bones, 1, -1 do
+			local b = bones[i]
+			if not b.t.active then -- somebody picked it up
+				lift(b)
+				local best, near
 				for _, s in Actors.survivors() do
-					alone = alone and flat(s.root.Position, door.Position) > ALONE
+					local d = s.carrying == "Bone" and flat(s.root.Position, b.at)
+					if d and (not near or d < near) then
+						best, near = s, d
+					end
 				end
-				if alone then
-					table.insert(free, door)
+				if best then
+					home[best] = b.door
+					kit:hint(best, "Bury it in any open grave")
 				end
-			end
-			if #free > 0 then
-				more -= 1
-				nextAt = now + AGAIN
-				local door = free[kit.rng:NextInteger(1, #free)]
-				lay(door)
-				kit:sound("ElSilbonIdle", door, 0.5, 60)
+			elseif b.backAt and os.clock() > b.backAt then
+				lift(b)
+				lay(b.door)
 			end
 		end
-
-		local chasing = c.killing ~= nil
-		for _, s in Actors.survivors() do
-			chasing = chasing or flat(s.root.Position, here) < CHASE_RANGE and Combat.clearView(c, s)
+	end)
+	local dug = {}
+	for _, grave in graves do
+		local clear = kit:marker(grave, "Bury it here", "Bone", "Grave")
+		local t = kit:task(grave, { action = "Bury the bone", object = "Open grave", job = "Bone", needs = "Bone", range = 12, why = "Find one of his father's bones first",
+			can = function(a)
+				return a.carrying == "Bone"
+			end,
+			done = function(a)
+				kit:letGo(a, true)
+				home[a] = nil
+				jobs:did(1, grave.Position)
+			end })
+		table.insert(dug, function()
+			clear()
+			t.remove()
+		end)
+	end
+	jobs:close(1, function()
+		kit:announce("His father's bones are at rest")
+		for _, shut in dug do
+			shut()
 		end
 		for _, b in table.clone(bones) do
-			if b.backAt then
-				local door = now > b.backAt and empty(false)
-				if door then
-					move(b, door)
-				end
-				continue
-			end
-			if flat(b.door.Position, here) > GUARD_RANGE then
-				b.guarded = 0
-			elseif Combat.live and not chasing then
-				b.guarded += dt
-				local door = b.guarded > GUARD_SECONDS and empty(true)
-				if door then
-					move(b, door)
-				end
-			end
+			lift(b)
 		end
-
-		local hiding = false
 		for _, s in Actors.survivors() do
-			local inside = flat(s.root.Position, grave.Position) < GRAVE_RANGE
-			local t = math.max(0, (stayed[s] or 0) + (inside and not s.carrying and dt or -dt))
-			stayed[s] = t
-			if t == 0 then
-				warned[s] = nil
-			elseif t > WARN_SECONDS and not warned[s] then
-				warned[s] = true
-				kit:hint(s, "You can't hide here. Find another bone")
+			if s.carrying == "Bone" then
+				kit:empty(s)
 			end
-			hiding = hiding or inside and t > STAY_SECONDS
-		end
-		local away = flat(here, grave.Position)
-		if hiding and wall.CanCollide then
-			wall.CanCollide = false
-			kit:announce("Someone hid at the grave too long. He can come in")
-		elseif not hiding and not wall.CanCollide and away > GRAVE_RANGE + 3 then
-			wall.CanCollide = true
-		end
-		if wall.CanCollide and away < GRAVE_RANGE + 3 and now > told then
-			told = now + 8
-			kit:hint(c, "Your father's grave. You don't dare go closer")
 		end
 	end)
 
-	local chimes = {}
-	while kit.props:FindFirstChild("Chime" .. #chimes + 1) do
-		table.insert(chimes, kit.props["Chime" .. #chimes + 1])
-	end
-	kit:objective(1, "Take the bones from the doorsteps and bury them in the grave", need, 3)
-	kit:deliver(grave, "Bone", need, "Bury the bone", function(got)
-		if got < need then
-			kit:announce(need - got == 1 and "One more bone" or need - got .. " more bones")
+	------------------------------------------------------------ 2. a chime for each note of his whistle
+	for _, chime in chimes do
+		kit:noise(chime, false)
+		local clear = kit:marker(chime, "Chime", nil, "Chime", true)
+		local t
+		open[chime] = function()
+			open[chime] = nil
+			clear()
+			t.remove()
+			chime:SetAttribute("On", false)
 		end
-	end, "Bone")
+		t = kit:task(chime, { action = "Ring the chime", object = "Bone and cane", job = "Chime", range = 9,
+			step = function() -- whichever it is, it gives him his next note
+				chime:SetAttribute("On", true)
+				kit:sound("Bell", chime, 0.55, 170, 1.3 * Notes[math.min(jobs.kinds[2].got + 1, 7)])
+			end,
+			done = function()
+				open[chime]()
+				jobs:did(2, chime.Position)
+			end })
+	end
+	jobs:close(2, function()
+		kit:announce("He has his notes back")
+		for _, shut in table.clone(open) do
+			shut()
+		end
+	end)
 
-	---------------------------------------------------------------- 2. his whistle, given back to him
-	-- He whistles do re mi fa sol la si. A chime for each note hangs somewhere around the village, and some of them are enough, whichever you like.
-	-- Every one is heard far away, so he knows where you are: ring it and go. (Our own idea. The seven notes are the legend's.)
-	more = 0
-	for _, b in table.clone(bones) do
-		take(b)
+	kit.haunts = function() -- where a bot looks for people
+		local out = {}
+		for _, b in bones do
+			table.insert(out, b.at)
+		end
+		for chime in open do
+			table.insert(out, chime.Position)
+		end
+		return out
 	end
-	for _, s in Actors.survivors() do
-		if s.carrying then
-			kit:letGo(s, true)
+	Anywhere.scent(kit)
+	jobs:wait()
+
+	------------------------------------------------------------ his whole tune. One player is enough, and either place will do
+	local function note(part)
+		return function(n)
+			kit:sound("Bell", part, 0.8, 500, 1.3 * Notes[(n - 1) % 7 + 1])
 		end
 	end
-	local alive = #Actors.survivors()
-	local rings = math.min(#chimes, alive < 3 and 2 or alive < 6 and 3 or 4)
-	kit:announce("The bones are at rest. Now give him back his whistle")
-	kit:objective(2, "Ring " .. rings .. " of the seven chimes. Any of them", rings, 3)
-	kit:several(chimes, {
-		need = rings, label = "Chime", action = "Ring the chime", object = "Bone and cane", job = "Chime", range = 9,
-		ring = { "Bell", 0.55, 170, function(chime)
-			return 1.3 * chime:GetAttribute("Note")
-		end },
-		done = function(_, got)
-			if got < rings then
-				kit:announce(rings - got == 1 and "One more chime" or rings - got .. " more chimes")
-			end
-		end,
+	Anywhere.deed(kit, "Play his tune, at the chapel or the school", {
+		{ part = tunes[1], title = "the chapel", label = "Chapel", icon = "Tune", job = "Tune", action = "Play his tune", said = "He hears his own tune", step = note(tunes[1]) },
+		{ part = tunes[2], title = "the school", label = "School", icon = "Tune", job = "Tune", action = "Play his tune", said = "He hears his own tune", step = note(tunes[2]) },
 	})
-
-	---------------------------------------------------------------- 3. he is at rest
-	-- (Brady, 26 Dec 2026: a primary objective, a secondary one, and then "a resolution of sum sort".) He counts his bones once more, on his
-	-- knees wherever he is, and this time the number is right. What is left of him is the sack: Client/Bodies and Client/Effects (AtRest).
-	kit:finish("All seven ring. He has to listen", 14)
-	for _, chime in chimes do -- by themselves, from the lowest to the highest
-		kit:sound("Bell", chime, 0.8, 600, 1.3 * chime:GetAttribute("Note"))
-		task.wait(0.5)
+	kit:finish("He has to stop and listen", 5)
+	for i, n in Notes do -- both of them answer, from the lowest to the highest
+		kit:sound("Bell", tunes[i % 2 + 1], 0.8, 700, 1.3 * n)
+		task.wait(0.32)
 	end
-	State:SetAttribute("Objective", "He counts his bones one last time")
-	c.char:SetAttribute("Counting", true)
-	kit:hint(c, "Count them once more")
-	task.wait(4.2)
-	State:SetAttribute("Objective", "He is at rest")
-	kit:announce("None is missing. He is at rest")
-	c.char:SetAttribute("Rest", workspace:GetServerTimeNow())
-	Effect:FireAllClients("AtRest", c.char)
-	task.wait(5)
+	State:SetAttribute("Objective", "")
 end

@@ -75,7 +75,7 @@ function Films.Lost(stage)
 	table.sort(windows, function(a, b)
 		return math.abs(a.Position.X - middle) > math.abs(b.Position.X - middle)
 	end)
-	stage.monster(stage.at(45, 1.2, 14.5), stage.at(36, 1.2, 40))
+	stage.monster(stage.at(48.4, 1.2, 17), stage.at(36, 1.2, 40))
 	local out, called = 0, 0
 	stage.each(function(t)
 		while out < #windows and out < #windows * math.clamp((t - 0.6) / 3.6, 0, 1) do

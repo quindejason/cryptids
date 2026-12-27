@@ -112,6 +112,7 @@ local function crumble(char, k, keep)
 		end
 	end
 end
+Bodies.crumble = crumble
 Bodies.REST = 2.6 -- so long until a monster that is at rest is gone (attribute Rest = since when)
 
 -- Krampus, when he hasn't moved for a moment, stands like one of the costumes in the village.

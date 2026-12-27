@@ -426,7 +426,7 @@ function On.Swing(monster, low, own, second)
 	end
 	if rootOf(monster) then
 		local id = monster:GetAttribute("CryptidId")
-		local S = Swings.path(id, low, second)
+		local S = Swings.path(id, low, second, monster:GetAttribute("Sack"))
 		Bodies.play(monster, S and S.act or "Swing", S and S.speed)
 		if id == "Bigfoot" then -- both fists into the ground
 			Sounds.hit("GroundSlam", 0.35, { at = rootOf(monster), range = 90, lead = S.strike, speed = 1.35 })
@@ -446,7 +446,7 @@ function On.Swing(monster, low, own, second)
 		end
 		Sounds.at(voice("Attack"), rootOf(monster), 0.9, 90)
 		local thin = Birch[monster:GetAttribute("CryptidId")]
-		if monster:GetAttribute("CryptidId") == "ElSilbon" then -- the bones clack as the sack leaves his shoulder: that is the moment to duck. The fuller, the louder
+		if monster:GetAttribute("CryptidId") == "ElSilbon" then -- the bones clack as the sack leaves his shoulder: that is the moment to run. The fuller, the louder
 			thin = 0.72
 			Sounds.hit("SackLift", 0.9 + 0.1 * math.min(monster:GetAttribute("Sack") or 0, 5), { at = rootOf(monster), range = 90, speed = 1 })
 		end

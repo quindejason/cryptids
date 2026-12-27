@@ -47,6 +47,7 @@ How each monster is meant to play, with sources: [`../method/monster-styles.md`]
 **Brady's answers, 26 Dec, about 14:40 ET (in his words, shortened by the coordinator):** the second chance "only if it's necessary for balancing", so it is **switched off** (`Config.Second.On = 0`, F2 > Balance turns it on for the next hunt) until numbers show survivors need it. The Wendigo copies the lost passengers "and maybe some player voicelines": passengers first, a player's line rarely (`Voices.Friend`, once in 60 s). Weather may change, except where a mission needs one: **the Wendigo and the Yeti keep theirs.**
 
 ## New on 26 Dec, afternoon (version 444, not published)
+- **Krampus's next mission is built, in `main`, and waits to go into the shared place** (26 Dec, evening): boots and shrines in any order, then one big bell of two. It replaces the line below. To watch when people play: can he guard both bells (246 studs apart), and is he too strong against two survivors (he won both bot rounds).
 - **Krampus on his new village:** boots, then 3 of 4 small bells (hands-on, `Jobs.Rope`), then he is driven out and only the basket stays. Seen from both sides. His handful of sweets is off (`Config.Cryptids.Krampus.Sweets`), he had one feature too many.
 - **Bigfoot's rope bridge** as a second way out once the truck runs (`Game/Leave`). The map part `Ward` lets people through and stops him. `Ward.join` is called for every map in Round now.
 - **Start places:** `SurvivorSpawns`, `B`, `C` with the attribute `Starts`, never the same twice in a row.
@@ -75,7 +76,7 @@ How each monster is meant to play, with sources: [`../method/monster-styles.md`]
 7. **Things each monster can't stand: built** (`../method/things-they-hate.md`). **The last survivor: built** (`../method/last-survivor.md`). The Yeti's weak side, hair over his eyes downhill: built. All saved in version 418. Left: real people, real sounds for the whip and the bell (stand-ins now).
 8. **Balance:** measure chases (goal 20 to 40 s, half of them escape). First bots, then people. All numbers are sliders in F2 > Balance.
 9. Hiding places on the other maps, in the same way as on Bigfoot's. (Hiding all round in a building he can't enter has its answer: the job doesn't get done and the time runs out for them. For the last one the clock stands still.)
-10. **Bigfoot's film** needs new camera places on the new map (cuts at most 180 studs apart, or the lamps are late: `../method/light-after-a-jump.md`), and a better repair scene. The others after their maps are rebuilt.
+10. **Bigfoot's opening film** has to tell the new mission (the flood, the pumps, two ways out). It is off until Brady has played (`Config.Cryptids.Bigfoot.Film = 0`). It also needs new camera places on the new map (cuts at most 180 studs apart, or the lamps are late: `../method/light-after-a-jump.md`), and a better repair scene. The others after their maps are rebuilt.
 11. Own hands in first person, swimming (low priority).
 12. **Mothman,** then the **Chupacabra.** Mothman: turn the power back on at boxes around the town, the bridge comes down, cross before it falls; he never enters water; lights don't show through walls. Chupacabra: find the goats and bring them to safety. He never touches them.
 13. **Rewards** ([`REWARDS.md`](REWARDS.md)): in the place. After about 20 real rounds compare what both sides earn.

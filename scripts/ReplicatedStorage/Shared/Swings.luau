@@ -1,8 +1,10 @@
 --[[ How every monster's arm goes when it strikes, and the leap that goes with it.
      Game/Combat hits whoever the arm touches on this way and nobody else, so the attack is what everybody sees.
-       Swings.path(id, low, second)  { speed, strike, contact, to, act, path = { { time, shoulder, claws }, ... } } from the middle of the
+       Swings.path(id, low, second, sack)  { speed, strike, contact, to, act, path = { { time, shoulder, claws }, ... } } from the middle of the
                                   body at scale 1. Times are in the animation's own seconds. nil = no arm (yet): Combat measures. And if it is so:
-                                  duck = true    it goes over whoever crouches
+                                  deep = true    crouching doesn't help: it fills the whole height, from the high way to the low one
+                                  pace = 0.6     so much of his own speed is left while the arm winds up. That is what lets a sprint get out of its way
+                                  sack           how many are in his sack: every one makes it slower and longer (Config.Cryptids.<Id>.Sack)
                                   both = true    the other arm does the same on its side
                                   wide = studs   thicker than an arm
                                   part = 0.75    it gets only so much of Reach
@@ -90,8 +92,8 @@ local ARMS = {
 			{ 0.45, V3(1.9, -0.1, -3.8), V3(2.4, -5.2, -8.3) },
 		},
 	},
-	ElSilbon = { -- his sack: slow and wide, and whoever goes down after he has begun is under it
-		size = 1, strike = 0.56, contact = 0.725, duck = true,
+	ElSilbon = { -- his sack: slow, heavy and very wide. You don't get under it: you run out of its way while it winds up (Brady, 26 Dec 2026)
+		size = 1, strike = 0.95, contact = 0.725, deep = true, pace = 0.6,
 		path = { -- the shoulder 0.8 lower than read: right in front of him it would pass over people's heads
 			{ 0.667, V3(0.9, 0.9, -1.6), V3(6.9, -0.4, -1.9) },
 			{ 0.675, V3(0.9, 0.7, -1.8), V3(6.8, -0.7, -3.6) },
@@ -217,7 +219,7 @@ local ARMS = {
 	},
 }
 local function ready(a, path)
-	local S = { duck = a.duck and path == a.path, both = a.both, wide = a.wide or 0, part = a.part or 1, fixed = a.fixed, slide = a.slide, again = a.again, size = a.size, strike = a.strike, contact = a.contact, speed = a.contact / a.strike, path = path, far = 0, to = path[#path][1] }
+	local S = { pace = a.pace or 1, more = 0, both = a.both, wide = a.wide or 0, part = a.part or 1, fixed = a.fixed, slide = a.slide, again = a.again, size = a.size, strike = a.strike, contact = a.contact, speed = a.contact / a.strike, path = path, far = 0, to = path[#path][1] }
 	for _, k in path do
 		S.far = math.max(S.far, -k[3].Z)
 		k[2] /= a.size
@@ -229,11 +231,24 @@ for id, a in ARMS do
 	a.high, a.low = ready(a, a.path), ready(a, a.low)
 	a.high.act = id:sub(-1) == "2" and "Swing2" or "Swing"
 	a.low.act = a.high.act .. "Low"
+	if a.deep then -- both ways have the same times, row by row
+		a.high.other, a.low.other = a.low.path, a.high.path
+	end
 end
 
-function Swings.path(id, low, second)
+function Swings.path(id, low, second, sack)
 	local a = ARMS[second and id .. "2" or id]
-	return a and (low and a.low or a.high)
+	local S = a and (low and a.low or a.high)
+	local full = S and Config.Cryptids[id].Sack
+	if not full or not sack or sack < 1 then
+		return S
+	end
+	local n = math.min(sack, full.Most)
+	S = table.clone(S)
+	S.strike += n * full.Slower
+	S.more = n * full.Longer
+	S.speed = S.contact / S.strike
+	return S
 end
 
 local function flat(v)
@@ -305,8 +320,8 @@ function Swings.push(root, id, them, S, look)
 		drive(root, Vector3.zero)
 		return
 	end
-	local legs = math.max(0, hum.MoveDirection:Dot(look)) * hum.WalkSpeed
-	local leap = math.max(0, Config.Cryptids[id].Reach * S.part - S.far - Swings.touch + SPRINT_LEFT) / S.strike
+	local legs = math.max(0, hum.MoveDirection:Dot(look)) * hum.WalkSpeed * S.pace
+	local leap = math.max(0, Config.Cryptids[id].Reach * S.part + S.more - S.far - Swings.touch + SPRINT_LEFT) / S.strike
 	drive(root, look * (legs + leap))
 end
 
