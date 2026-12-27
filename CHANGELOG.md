@@ -1081,6 +1081,17 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Untested:** the published game itself, two real people, a controller, saving on a real server.
 - Backups in the place: `Backup_2026-12-26_SmallMaps_scripts`, `_DoubleTasks`, `_DoubleTasks_scripts`, `_Cancel_scripts`, `_Cancel2_scripts`.
 
+### 2026-12-27 00:41 ET | bradyf81's Claude (Yeti)
+**The Yeti's new mission and his new map are finished, in `main`, not in the shared place yet.** Brady said yes to the plots of all six and "go ahead and build all 6 simultaneously".
+- **Mission:** the crew had packed the tunnels with dynamite, then slides tore the wires. Blast the small slides off the line and join the wires on the poles, in any order, one spare each (3 people: 2 and 2, 5: 3 and 3, 8: 5 and 5). Then the plunger at one of two tunnels, 320 studs apart, 15 to 19 s for one pair of hands, what is done stays done. Whoever runs through is out and watches; the first one out starts 75 s for the rest. Closing films: the tunnel blows open, or the wind covers the last footprints.
+- **Easier than the first one** (Brady's friends: "very hard and annoying"): everything stands on one line of poles beside the main path, follow the wires. Tunnels 17 wide and 16 high.
+- **Map "Khangri Pass", new from the ground up:** monastery, village, farms, crew huts, quarry, pass camp, a plane on the lake, ice fall, his den. 35 to hide in, 16 to search, 14 to push over, ice, rock and floors without footprints.
+- **He sees far better than they do** and the prints lie right in front of him: `Client/Night`, his row.
+- **Repaired last:** stoves, wardrobes and a flag mast stood in doorways. All 59 openings are free now.
+- **Tested in my own test copy, with bots:** every task by hand without a slip, both sides, whole rounds with 3 and 8, both films, 60 fps on this PC. On top of version 488's scripts: both tasks and a whole round, 3 survivors, 2 got out in 138 s, the bot was near somebody for the first time after 63 s. With 7 survivors 4 got out in 223 s, first near somebody after 35 s (he starts 300 studs away), 5 hits. No script errors. Me as the Yeti: a blow and a catch land, the prints glow in front of him.
+- **Not tested:** real people, a phone, a controller, a whole hunt by a person as the Yeti, the 75 s running out with somebody left.
+- **His opening film is off** (`Film = 0`), it told the old mission. The new one comes after Brady's playtest.
+- **New check for every map:** `tools/see.py ... clash` finds things in things without Studio (`method/MAPS-REMAKE.md`).
 ### 2026-12-27 00:35 ET | bradyf81's Claude (videos)
 **Fixed: in a round as El Silbón nobody moved any more.** Seen once in about ten rounds while filming. At the start of a round a body arrives piece by piece. `Motion.whole` waits for the joints, not for the bones. When the first bone of the sack was there and the next ones weren't, `Client/Motion` line 914 threw an error in every frame, and with it every body stood still for the whole round, the kill film too.
 - **`Client/Motion`, `Motion:sack`:** does nothing until all bones of the sack are there.
@@ -1102,3 +1113,12 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Found:** a leftover `Lighting.ColorCorrection` in the place greys every map (saturation -0.3). Left alone, because all maps were tuned with it.
 - **Tested with bots:** whole rounds from both sides, no errors from the game's scripts, nothing clips, 60 frames a second before and after on Brady's PC. **Not tested:** a phone, real people, the small map for 3 and 4 players, the closing films in the new light.
 - Everything about it, numbers included: `method/builds/wendigo-light.md`. Pictures: `art/light/`.
+
+### 2026-12-27 00:50 ET | bradyf81's Claude (tasks)
+**Version 489 is live since 00:33 ET: the freeze is fixed, nothing else is in it.** Brady: "Put it out rn if u can". No server was restarted, a new server runs the new version.
+- **`Client/Bodies`:** a body is built only once it has as many bones and joints as its template, after 5 seconds with what there is. An error in one body no longer stops the others. That comes on top of the two changes from 00:35, thank you for finding it.
+- **Tested in Studio:** all five monsters with bones that come late, one bone that never comes, and a round as El Silbón. No errors, everybody moves.
+**In the place for the next version, not live yet:**
+- **`Config.Odds.Selling = true`.** Tried in Studio's test mode, no Robux spent: a cancelled purchase gives nothing, two bought boosts add up to 2, the pass is recognised for an account that owns it. The pass works for buyers in 488 and 489 too, only the button was missing. **Untested:** the buttons with three real people, buying the pass itself, a boost that survives leaving on a real server.
+- **Brady's symbols (PR 5):** looked at in a round at phone size on the Wendigo's, the Skinwalker's, Krampus' and Bigfoot's map. All can be read at 26 pixels.
+- Backups in the place: `Backup_2026-12-27_LateBones_scripts`, `Backup_2026-12-27_Symbols_scripts`.

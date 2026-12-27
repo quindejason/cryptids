@@ -105,7 +105,9 @@ function Anywhere.final(kit, places, done)
 					return
 				end
 				open[place]()
-				kit:announce(place.said)
+				if place.said then
+					kit:announce(place.said)
+				end
 				if place.sound then
 					kit:sound(place.sound, place.part, 1.3, 900)
 				end

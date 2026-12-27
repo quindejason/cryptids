@@ -1,6 +1,8 @@
 # The Yeti: "Khangri Pass"
 Khangri Pass (a made-up valley) in the Himalayas, Nepal, November 1951. A survey crew came to blast the old roads open.
 
+**27 Dec 2026: there is a newer mission and a new map**, [`2-yeti-tasks.md`](2-yeti-tasks.md) and [`../../method/builds/khangri-map.md`](../../method/builds/khangri-map.md). Below is the first version. The legend and the creature still hold.
+
 **In the game since 25 Dec 2026 and can be rolled:** a new body, moves, kill, map, sounds, first-person view, mission and opening film. How it was made: [`../../method/builds/yeti.md`](../../method/builds/yeti.md). No verdict from Brady yet on any of it.
 
 **Brady on the first Yeti, 23 Dec:** *"yeti and big foot dont look like how i would imagine them"*. **On our first mission, an avalanche that buries him, 25 Dec:** *"no bruh how are u gonna bury a moving player controlled target. It should be that a tunnel or road is blocked and you need to plant dynamite to open thee way out."* That is what is built.

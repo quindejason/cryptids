@@ -595,6 +595,116 @@ def check(placed, near=.018, least=.12):
     print("STAGE", n, "places where faces lie in each other")
 
 
+def clash(placed, least=.25):
+    """Things that stick into each other: every loose piece of every mesh as a box, then how deep the boxes of two different things are in each other."""
+    from boxes import axes, sat
+    C, H, X, W, seen = [], [], [], [], {}
+    for k, (o, p) in enumerate(placed):
+        if p.Name in ("Night", "Moon"):
+            continue
+        me = o.data
+        if me.name not in seen:
+            n = len(me.vertices); v = np.empty(n * 3, np.float32); me.vertices.foreach_get("co", v); v = v.reshape(-1, 3)
+            e = np.empty(len(me.edges) * 2, np.int32); me.edges.foreach_get("vertices", e); e = e.reshape(-1, 2)
+            _, same = np.unique(np.round(v, 3), axis=0, return_inverse=True); same = same.reshape(-1)
+            root = np.arange(same.max() + 1)
+            a, b = same[e[:, 0]], same[e[:, 1]]
+            while True:                                       # the pieces that hang together
+                low = np.minimum(root[a], root[b]); was = root.copy()
+                np.minimum.at(root, a, low); np.minimum.at(root, b, low); root = root[root]
+                if (root == was).all():
+                    break
+            lab = root[same]; order = np.argsort(lab, kind="stable"); cut = np.flatnonzero(np.diff(lab[order])) + 1
+            seen[me.name] = [v[i] for i in np.split(order, cut) if len(i) >= 4]
+        m = np.array(o.matrix_world)
+        for q in seen[me.name]:
+            q = q @ m[:3, :3].T + m[:3, 3]
+            if np.ptp(q, axis=0).max() < .5:
+                continue
+            b = axes(np.asarray(q[:: max(1, len(q) // 400)], float))
+            if b is not None and b[2].min() > .02:
+                C.append(b[0]); X.append(b[1]); H.append(b[2]); W.append(k)
+    C, X, H, W = np.array(C), np.array(X), np.array(H), np.array(W)
+    R = np.einsum("nij,ni->nj", np.abs(X), H); lo, hi = C - R, C + R
+    unit = [p.attr.get("Unit") or "p%d" % i for i, (o, p) in enumerate(placed)]
+    order = np.argsort(lo[:, 0]); L = lo[order, 0]; found = {}
+    for a, i in enumerate(order):
+        j = order[a + 1:np.searchsorted(L, hi[i, 0])]
+        j = j[(lo[j] < hi[i]).all(1) & (hi[j] > lo[i]).all(1)]
+        j = j[[unit[W[q]] != unit[W[i]] for q in j]] if len(j) else j
+        if not len(j):
+            continue
+        d = sat(np.repeat(C[i][None], len(j), 0), np.repeat(X[i][None], len(j), 0), np.repeat(H[i][None], len(j), 0), C[j], X[j], H[j])
+        for q, deep in zip(j, d):
+            if deep > least:
+                f = tuple(sorted((unit[W[i]], unit[W[q]]), key=str)); mid = (np.maximum(lo[i], lo[q]) + np.minimum(hi[i], hi[q])) / 2
+                if deep > found.get(f, [0])[0]:
+                    found[f] = [float(deep), W[i], W[q], B.T @ mid]
+    from mathutils.bvhtree import BVHTree
+    trees = {}
+
+    def tree(k):                                              # the real faces of one part, in the world
+        if k not in trees:
+            o = placed[k][0]; me = o.data; me.calc_loop_triangles(); m = np.array(o.matrix_world)
+            v = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get("co", v); v = v.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
+            t = np.empty(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get("vertices", t); t = t.reshape(-1, 3)
+            trees[k] = BVHTree.FromPolygons([tuple(q) for q in v.tolist()], t.tolist()), v[t]
+        return trees[k]
+    big = {}                                                  # a hollow house is one box from outside: there the walls count, not the box
+    for k, h in zip(W, H):
+        big[k] = max(big.get(k, 0), h.min())
+    members = {}
+    for k in range(len(placed)):
+        members.setdefault(unit[k], []).append(k)
+    shell = {u for u, l in members.items() if max(big.get(k, 0) for k in l) > 3.2}
+    def through(house, thing, by=None):                        # how far a thing reaches through the walls of a house, if it is moved by so much
+        worst = None
+        for a in members[house]:
+            for b in members[thing]:
+                V0 = tree(b)[1] + (0 if by is None else by)
+                if by is None:
+                    tb = tree(b)[0]
+                else:
+                    tb = BVHTree.FromPolygons([tuple(q) for q in V0.reshape(-1, 3).tolist()], np.arange(len(V0) * 3).reshape(-1, 3).tolist())
+                hits = tree(a)[0].overlap(tb)
+                if not hits:
+                    continue
+                T3 = tree(a)[1][[q[0] for q in hits]]; nn = np.cross(T3[:, 1] - T3[:, 0], T3[:, 2] - T3[:, 0]); nn /= np.linalg.norm(nn, axis=1)[:, None] + 1e-9
+                wall = np.abs(nn[:, 2]) < .5
+                if not wall.any():
+                    continue
+                V = V0[[q[1] for q in hits]][wall].reshape(-1, 3); T3, nn = T3[wall], nn[wall]
+                w = np.repeat(np.arange(len(T3)), 3); d = np.einsum("ni,ni->n", V - T3[w, 0], nn[w])
+                e = np.minimum(-d.reshape(-1, 3).min(1), d.reshape(-1, 3).max(1)); q = int(np.argmax(e))
+                if worst is None or e[q] > worst[0]:
+                    worst = [float(e[q]), a, b, B.T @ T3[q].mean(0)]
+        return worst
+    ways = {}
+    for f in [f for f in found if f[0] in shell or f[1] in shell]:
+        house, thing = (f[0], f[1]) if f[0] in shell else (f[1], f[0])
+        worst = through(house, thing)
+        if worst is None or worst[0] < least:
+            del found[f]
+        else:
+            found[f] = worst
+            hn, tn = (placed[members[u][0]][1].Name.split("_")[0] for u in (house, thing))
+            if (hn, tn) not in ways and thing not in shell:     # the shortest way out, in the measure of the house
+                M = placed[members[house][0]][1].CFrame.R; ways[hn, tn] = "no way out"
+                for r in (.2, .4, .6, .8, 1, 1.3, 1.6, 2, 2.5):
+                    got = min(((through(house, thing, B @ (M @ np.array([np.cos(g) * r, 0, np.sin(g) * r]))) or [0])[0], k, g) for k, g in enumerate(np.arange(8) * np.pi / 4))
+                    if got[0] < .12:
+                        ways[hn, tn] = "%+.1f, %+.1f" % (np.cos(got[2]) * r, np.sin(got[2]) * r); break
+    for (a, b), w in ways.items():
+        print("WAY %-14s in %-12s move by %s" % (b, a, w))
+    kinds = {}
+    for deep, i, j, at in found.values():
+        k = tuple(sorted((placed[i][1].Name.split("_")[0], placed[j][1].Name.split("_")[0]))); kinds.setdefault(k, []).append((deep, at))
+    print("CLASH", len(C), "pieces,", len(found), "pairs deeper than", least, "in", len(kinds), "kinds")
+    for (a, b), l in sorted(kinds.items(), key=lambda q: -max(z[0] for z in q[1])):
+        l.sort(key=lambda z: -z[0])
+        print("CLASH %-16s %-16s %3dx  %s" % (a, b, len(l), "  ".join("%.2f at (%.0f, %.0f, %.0f)" % (d, *q) for d, q in l[:4])))
+
+
 if __name__ == "__main__":
     a = sys.argv[sys.argv.index("--") + 1:]
     out, builder, kit = a[0], a[1], a[2]
