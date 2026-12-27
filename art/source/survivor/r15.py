@@ -158,6 +158,24 @@ def leg_ik(P, side):
     return hipat, T, knee, C, at, F
 
 
+def arm_ik(v, s, out):
+    """The wrist at v, seen from the shoulder in the chest's space. The elbow is a hinge half a stud beside the shoulder, along its own axis: so the bend
+    follows from the distance alone, and what is left is to turn the whole arm about the line to the hand until the elbow hangs down and out."""
+    off, x, y = BODY["elbow"][0] * s, -BODY["elbow"][1], -BODY["wrist"][1]
+    r = min(max(math.sqrt(max(v @ v - off * off, 0)), abs(x - y) + .12), (x + y) * .9985)
+    bend = math.pi - math.acos(min(max((x * x + y * y - r * r) / (2 * x * y), -1), 1))
+    hand = np.array([off, -x - y * math.cos(bend), -y * math.sin(bend)])
+    a, b = unit(hand), unit(v)
+    c = np.cross(a, b)
+    T = from_rotvec(unit(c) * math.atan2(np.linalg.norm(c), a @ b)) if np.linalg.norm(c) > 1e-6 else np.eye(3)
+    o = math.radians(out)
+    pole = np.array([s * math.sin(o), -math.cos(o), .5 * math.cos(o)])
+    e = T @ np.array([off, -x, 0])
+    e, q = e - b * (e @ b), pole - b * (pole @ b)
+    T = from_rotvec(b * math.atan2(np.cross(e, q) @ b, e @ q)) @ T
+    return T, rot(math.degrees(bend), 0, 0)
+
+
 def solve(clip, t):
     loop = clip.get("loop") and clip["long"]
     g = lambda n: curve(clip[n], t, loop) if n in clip else np.atleast_1d(np.array(REST[n], float))
@@ -182,23 +200,7 @@ def solve(clip, t):
         if hold > 0:
             at = g(p + "hand")
             at = P.waist + P.C @ at if clip.get(p + "in") == "chest" else at
-            # the arm is a hinge that hangs half a stud beside the shoulder: turn it until the wrist is there
-            off = BODY["elbow"] * (s, 1, 1)
-            up = np.array([0, off[1], 0]); low = BODY["wrist"]
-            v = P.C.T @ (at - sh)
-            out = math.radians(g(p + "out")[0])
-            pole = np.array([s * math.sin(out), -math.cos(out) * .35, math.cos(out)])      # the elbow points back, down and out
-            guess, bend, T = v - np.array([off[0], 0, 0]), 0, np.eye(3)
-            for _ in range(8):
-                u, side, yy, bend = two_bone(guess, -up[1], -low[1], pole)
-                X = -side if side[0] < 0 else side
-                T = np.stack([X, yy, np.cross(X, yy)], 1)
-                e = T @ off
-                best = min((T @ rot(q * math.degrees(bend), 0, 0) for q in (1, -1)), key=lambda M: np.linalg.norm(e + M @ low - v))
-                end = e + best @ low
-                guess = guess + (v - end)
-            q = T.T @ best
-            A2, E2 = T, q
+            A2, E2 = arm_ik(P.C.T @ (at - sh), s, g(p + "out")[0])
             A, E = mix_rot(A, A2, hold), mix_rot(E, E2, hold)
         P.J[n + "Shoulder"], P.J[n + "Elbow"], P.J[n + "Wrist"] = A, E, W
         U = P.C @ A

@@ -1,7 +1,8 @@
-"""The moves for the game:  python export.py REPO   writes scripts/ReplicatedStorage/Cinema/Acts/<Set>.luau, one script for each set in clips.SETS.
+"""The moves for the game:  blender -b --factory-startup --python export.py -- REPO   writes scripts/ReplicatedStorage/Cinema/Acts/<Set>.luau, one script for each set in clips.SETS.
 A move is 30 pictures a second (a stride 32 pictures), 40 numbers each, two bytes a number, as text. Shared/Acts reads it."""
 import sys, os, base64
 import numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from r15 import FPS, LEG, solve, rotvec, curve
 import clips
 
@@ -25,6 +26,14 @@ def bake(clip):
         t = clip["long"] * i / n
         rows.append(frame(solve(clip, t), clip, t))
     a = np.array(rows)
+    turns = [3, 6, 9, 12, 16, 19, 23, 29, 36]      # the same turn can be written two ways round: the one that is nearer to the picture before
+    for i in range(1, len(a)):
+        for j in turns:
+            v, w = a[i, j:j + 3], np.linalg.norm(a[i, j:j + 3])
+            if w > 2.2:
+                o = v * (1 - 2 * np.pi / w)
+                if np.linalg.norm(o - a[i - 1, j:j + 3]) < np.linalg.norm(v - a[i - 1, j:j + 3]):
+                    a[i, j:j + 3] = o
     assert a.shape[1] == NUMBERS and np.isfinite(a).all()
     q = np.clip(np.round(a * 5000), -32767, 32767).astype("<i2")
     return len(rows), base64.b64encode(q.tobytes()).decode()
@@ -48,4 +57,4 @@ def main(repo):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(sys.argv[sys.argv.index("--") + 1])

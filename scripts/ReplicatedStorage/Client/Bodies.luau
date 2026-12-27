@@ -1,13 +1,13 @@
 --[[ How bodies move, worked out on each player's own screen. The cryptids are driven by
-     Motion, and so are the people in the films (attribute Person). Survivors keep the normal
-     walking animation, with a flashlight arm laid over it.
+     Motion, and so are the people in the films (attribute Person). Survivors are driven by
+     Client/Gait; here they get into the truck, are hit, and are caught.
      Whoever is caught goes where the monster carries them: only what you see moves, their
      real place (the hidden root part) stays put until the server decides how it ends. ]]
-local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local View = require(script.Parent.View)
 local Motion = require(script.Parent.Motion)
 local Serpent = require(script.Parent.Serpent)
+local Gait = require(script.Parent.Gait)
 local Moves = require(script.Parent.Parent.Shared.Moves)
 local Impact = require(script.Parent.Parent.Shared.Impact)
 
@@ -16,10 +16,6 @@ local Impact = require(script.Parent.Parent.Shared.Impact)
 local Bodies = { extra = {} }
 local monsters, people = {}, {}
 local held = {} -- victim -> { cf, t, spec } for this frame
-
-local Gaits = { idle = "rbxassetid://507766388", walk = "rbxassetid://913402848", run = "rbxassetid://913376220" }
-
-local Own = { idle = "Idle", walk = "Walk", run = "Run" }
 
 local function deg(x, y, z)
 	return CFrame.Angles(math.rad(x or 0), math.rad(y or 0), math.rad(z or 0))
@@ -267,134 +263,16 @@ local function joints(char, rig)
 		if d:IsA("AnimationConstraint") or d:IsA("Motor6D") then
 			rig.joints[d.Name] = d
 			rig.now[d.Name] = rig.now[d.Name] or CFrame.identity
-			rig.base[d.Name] = rig.base[d.Name] or CFrame.identity
 		end
 	end
 	rig.lookAgain = os.clock() + 1
 end
 local function rigFor(char)
-	local rig = { joints = {}, base = {}, last = {}, now = {}, caught = 0, root = 0 }
+	local rig = { joints = {}, now = {}, caught = 0, root = 0 }
 	joints(char, rig)
 	rig.animator = char:FindFirstChildWhichIsA("Animator", true)
-	-- Bots have no walking script of their own.
-	if rig.animator and not Players:GetPlayerFromCharacter(char) then
-		rig.tracks = {}
-		for name, id in Gaits do
-			local a = Instance.new("Animation")
-			a.AnimationId = char:GetAttribute(Own[name]) or id -- the Skinwalker walks like the one it copies
-			local ok, track = pcall(rig.animator.LoadAnimation, rig.animator, a)
-			if ok then
-				track.Looped, track.Priority = true, Enum.AnimationPriority.Movement
-				rig.tracks[name] = track
-			end
-		end
-	end
 	people[char] = rig
 	return rig
-end
-
-local function walk(char, rig)
-	local speed = (char.PrimaryPart.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude
-	local want = speed < 1 and "idle" or speed < 12.5 and "walk" or "run"
-	if char:GetAttribute("Stroll") then -- its place is moved for it: the end of a kill
-		speed, want = 8, "walk"
-	end
-	for name, track in rig.tracks do
-		if name == want and not track.IsPlaying then
-			track:Play(0.2)
-		elseif name ~= want and track.IsPlaying then
-			track:Stop(0.2)
-		end
-	end
-	if want ~= "idle" and rig.tracks[want] then
-		rig.tracks[want]:AdjustSpeed(speed / (want == "walk" and 9 or 16))
-	end
-end
-
--- Arms laid over the walking animation, and bent legs. Steady: how much of the walk is left out. Crouched legs still step.
--- At work (Shared/Jobs, pose): plain, slow movements that can be told apart from thirty studs away. The server says who works, and turns them to it.
-local sin, cos = math.sin, math.cos
-local Labour = {
-	Dig = function(t, leg) -- down on one knee, one hand after the other
-		local a, b = sin(t * 8), sin(t * 8 + 2.8)
-		return { Root = CFrame.new(0, -leg * 0.5, 0), Waist = deg(-40 + 3 * a, 8 * a), Neck = deg(14), RightHip = deg(86, 0, 8), RightKnee = deg(-84), RightAnkle = deg(-2), LeftHip = deg(2, 0, -6), LeftKnee = deg(-92), LeftAnkle = deg(-38),
-			RightShoulder = deg(66 + 26 * a, 0, 4 + 14 * a), LeftShoulder = deg(66 + 26 * b, 0, -4 - 14 * b), RightElbow = deg(24 - 18 * a), LeftElbow = deg(24 - 18 * b) }
-	end,
-	Turn = function(t) -- both hands round with a crank
-		local a, b = sin(t * 6), cos(t * 6)
-		return { Waist = deg(-14 + 6 * a), Neck = deg(6), RightHip = deg(14, 0, 4), LeftHip = deg(-8, 0, -4), RightKnee = deg(-14),
-			RightShoulder = deg(62 + 20 * a, 0, -8), LeftShoulder = deg(62 + 20 * a, 0, 8), RightElbow = deg(34 + 24 * b), LeftElbow = deg(34 + 24 * b) }
-	end,
-	Pull = function(t) -- down on a rope or a lever, with the whole back
-		local a = 0.5 + 0.5 * sin(t * 4.5)
-		return { Waist = deg(4 - 26 * a), Neck = deg(12 * a), RightHip = deg(16 * a, 0, 5), LeftHip = deg(12 * a, 0, -5), RightKnee = deg(-26 * a), LeftKnee = deg(-24 * a),
-			RightShoulder = deg(138 - 82 * a, 0, -5), LeftShoulder = deg(128 - 78 * a, 0, 5), RightElbow = deg(18 + 46 * a), LeftElbow = deg(22 + 46 * a) }
-	end,
-	Hands = function(t) -- small things in front of them
-		local a, b = sin(t * 5), sin(t * 5 + 1.9)
-		return { Waist = deg(-16 + 2 * a, 4 * b), Neck = deg(-6), RightShoulder = deg(52 + 9 * a, 0, -8 + 6 * b), LeftShoulder = deg(48 + 9 * b, 0, 8 - 6 * a), RightElbow = deg(52 + 14 * b), LeftElbow = deg(56 + 14 * a) }
-	end,
-	Push = function(t) -- the shoulder against it
-		local a = 0.5 + 0.5 * sin(t * 4)
-		return { Waist = deg(-18 - 8 * a), Neck = deg(14), RightHip = deg(34, 0, 4), LeftHip = deg(-20 - 6 * a, 0, -4), RightKnee = deg(-30), LeftKnee = deg(-12),
-			RightShoulder = deg(88 + 5 * a, 0, -6), LeftShoulder = deg(88 + 5 * a, 0, 6), RightElbow = deg(30 - 22 * a), LeftElbow = deg(30 - 22 * a) }
-	end,
-	Paint = function(t) -- long strokes up and down
-		local a = sin(t * 4)
-		return { Waist = deg(-4 + 5 * a), Neck = deg(8 + 10 * a), RightShoulder = deg(100 + 42 * a, 0, 4), RightElbow = deg(24 - 10 * a) }
-	end,
-	Strike = function(t) -- one blow after the other
-		local a = math.max(0, sin(t * 5)) ^ 2
-		return { Waist = deg(-4 - 8 * a, 10 - 22 * a), RightShoulder = deg(126 - 62 * a, 0, 10), RightElbow = deg(64 - 50 * a) }
-	end,
-	Shovel = function(t) -- from the side, and over
-		local a = sin(t * 4.5)
-		return { Waist = deg(-26 - 8 * a, 30 * a), Neck = deg(10, -16 * a), RightHip = deg(26, 0, 6), LeftHip = deg(6, 0, -6), RightKnee = deg(-30), LeftKnee = deg(-18),
-			RightShoulder = deg(56 + 14 * a, 0, -4), LeftShoulder = deg(66 + 14 * a, 0, 10), RightElbow = deg(38), LeftElbow = deg(18) }
-	end,
-}
-local Steady = { RightHip = 0.4, LeftHip = 0.4, RightKnee = 0.6, LeftKnee = 0.6 }
-local function carry(char)
-	local over = {}
-	if char:GetAttribute("Carrying") or char:GetAttribute("Using") then -- on the left forearm, in front of them
-		over.LeftShoulder, over.LeftElbow, over.LeftWrist = deg(26, 0, -4), deg(64), deg(0)
-	end
-	if char:GetAttribute("Mask") then -- a mirror image: the lamp is in its left hand
-		if char:GetAttribute("LightOn") then
-			local pitch = math.deg(char:GetAttribute("Pitch") or 0)
-			over.LeftShoulder, over.LeftElbow = deg(38 + pitch * 0.5, 0, -6), deg(44 + pitch * 0.4)
-		end
-	elseif char:GetAttribute("LightOn") then
-		over.RightShoulder, over.RightElbow = deg(38 + math.deg(char:GetAttribute("Pitch") or 0) * 0.5, 0, 6), deg(44 + math.deg(char:GetAttribute("Pitch") or 0) * 0.4)
-	end
-	local work = Labour[char:GetAttribute("Working") or ""]
-	if work and not char:GetAttribute("Crouch") then
-		for name, turn in work(os.clock() + #char.Name, char.Humanoid.HipHeight) do
-			over[name] = turn
-		end
-	end
-	local vault = char:GetAttribute("VaultFor")
-	if vault then -- a hand on the sill and the legs drawn up; when there is no hurry, one leg after the other (Client/Vault)
-		local k = math.clamp((workspace:GetServerTimeNow() - (char:GetAttribute("VaultAt") or 0)) / vault, 0, 1)
-		local slow = vault > 0.7
-		local function up(from, to)
-			return math.sin(math.pi * math.clamp((k - from) / (to - from), 0, 1))
-		end
-		local r, l, arm = up(0, slow and 0.75 or 0.95), up(slow and 0.25 or 0.05, 1), up(0, 0.9)
-		over.RightHip, over.RightKnee, over.RightAnkle = deg(112 * r, 0, 10 * r), deg(-112 * r), deg(-20 * r)
-		over.LeftHip, over.LeftKnee, over.LeftAnkle = deg(98 * l, 0, 16 * l), deg(-118 * l), deg(-20 * l)
-		over.LeftShoulder, over.LeftElbow = deg(38 * arm, 0, -26 * arm), deg(12 * arm)
-		if slow then
-			over.RightShoulder, over.RightElbow = deg(42 * arm, 0, 18 * arm), deg(16 * arm)
-		end
-		over.Waist, over.Neck = deg(-30 * arm, 0, -8 * arm), deg(22 * arm)
-	elseif char:GetAttribute("Crouch") then -- the server lowers the hips (Actors.crouch)
-		over.RightHip, over.LeftHip = deg(88, 0, 5), deg(62, 0, -5)
-		over.RightKnee, over.LeftKnee = deg(-128), deg(-134)
-		over.RightAnkle, over.LeftAnkle = deg(38), deg(66)
-		over.Waist, over.Neck = deg(-20), deg(16)
-	end
-	return over
 end
 
 -- Sitting in the crew truck. The one in seat 1 drives.
@@ -501,56 +379,6 @@ local function statue(char, pose)
 end
 
 ---------------------------------------------------------------- the first hit
--- Which joints and how long the legs are, once for every body: all avatars are built differently.
-local function legsOf(char, rig)
-	local function at(part, name)
-		local p = char:FindFirstChild(part)
-		local a = p and p:FindFirstChild(name .. "RigAttachment")
-		return a and a.Position
-	end
-	local legs = {}
-	for i, side in { "Left", "Right" } do
-		local hip, a, b, c, d = at("LowerTorso", side .. "Hip"), at(side .. "UpperLeg", side .. "Hip"), at(side .. "UpperLeg", side .. "Knee"), at(side .. "LowerLeg", side .. "Knee"), at(side .. "LowerLeg", side .. "Ankle")
-		if not (hip and a and b and c and d) then
-			return nil
-		end
-		legs[i] = { side = side, hip = hip, long = b - a, low = d - c, x = (b - a).Magnitude, y = (d - c).Magnitude }
-	end
-	rig.legs = legs
-	return legs
-end
-
--- The feet stay on the ground while the body is thrown, and step after it: hip and knee are bent so that the ankle is where it has to be.
-local function stumble(char, rig, blow, pose, still)
-	local root = rig.joints.Root
-	local legs = rig.legs or legsOf(char, rig)
-	if not root or not legs or still < 0.01 then
-		return
-	end
-	local a0 = root:IsA("Motor6D") and root.C0 or root.Attachment0.CFrame
-	local a1 = root:IsA("Motor6D") and root.C1 or root.Attachment1.CFrame
-	local hips, rest = a0 * root.Transform * a1:Inverse(), a0 * a1:Inverse()
-	for i, leg in legs do
-		local f = pose.feet[i]
-		local goal = rest * leg.hip + leg.long + leg.low + pose.d * f[1] + Vector3.new(0, f[2], 0)
-		local v = hips:PointToObjectSpace(goal) - leg.hip
-		local r = math.clamp(v.Magnitude, math.abs(leg.x - leg.y) + 0.05, (leg.x + leg.y) * 0.998)
-		local knee = math.pi - math.acos(math.clamp((leg.x ^ 2 + leg.y ^ 2 - r * r) / (2 * leg.x * leg.y), -1, 1))
-		local ahead = math.acos(math.clamp((leg.x ^ 2 + r * r - leg.y ^ 2) / (2 * leg.x * r), -1, 1))
-		local roll, pitch = math.atan2(v.X, -v.Y), math.atan2(-v.Z, Vector3.new(v.X, v.Y, 0).Magnitude)
-		local hip = CFrame.Angles(0, 0, roll) * CFrame.Angles(pitch + ahead, 0, 0)
-		local bent = CFrame.Angles(-knee, 0, 0)
-		local flat = (hips.Rotation * hip * bent):Inverse() -- the sole stays level
-		for name, cf in { Hip = hip, Knee = bent, Ankle = flat } do
-			local joint = rig.joints[leg.side .. name]
-			if joint then
-				joint.Transform = joint.Transform:Lerp(cf, still)
-				rig.last[leg.side .. name] = joint.Transform
-			end
-		end
-	end
-end
-
 local JUMPY = RaycastParams.new()
 JUMPY.FilterType, JUMPY.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
 -- The first hit lands on this body. dir: Impact.aim. Returns how far it can stumble: not into a wall, and not out over an edge.
@@ -605,9 +433,6 @@ local function stepPerson(char, dt)
 		end
 		return
 	end
-	if rig.tracks then
-		walk(char, rig)
-	end
 	if rig.animator and rig.animator.EvaluationThrottled then
 		return
 	end
@@ -655,22 +480,40 @@ local function stepPerson(char, dt)
 			blow.still = ease(blow.still or (v.Magnitude < 3 and 1 or 0), v.Magnitude < 3 and 1 or 0, 14, dt)
 			still = bound and 0 or blow.still
 			pose = Impact.pose(blow, t, char.PrimaryPart.CFrame, blow.tall, still)
+			pose.still = still
 			frozen = since > Impact.POP and since < Impact.POP + blow.n.stop
 			if bound then
 				pose.root = CFrame.identity
 			end
 		end
 	end
-	local over = hold and {} or seat and sit(char, seat) or carry(char)
 	local limbs = hold and Bodies.struggle(hold.spec, hold.t) or rig.limbs or {}
 	rig.limbs = limbs
+	local turns
+	if seat then
+		turns = sit(char, seat)
+		rig.sat = 1
+	elseif not (hold and rig.caught > 0.97 and rig.turns) then -- held tight: the struggle is all there is
+		rig.gait = rig.gait or Gait.new(char, rig.joints)
+		turns = rig.gait and Gait.step(rig.gait, frozen and 0 or dt, pose)
+		rig.turns = turns
+	else
+		turns = rig.turns
+	end
+	if not turns then -- a body without arms or legs keeps what Roblox does with it
+		return
+	end
+	rig.sat = not seat and rig.sat and rig.sat > 0.01 and rig.sat * math.exp(-9 * dt) or seat and 1 or nil
 	for name, joint in rig.joints do
-		-- Only take a new starting pose when the animation has written one.
-		if joint.Transform ~= rig.last[name] and not (frozen and rig.base[name]) then
-			rig.base[name] = joint.Transform
+		local turn = turns[name] or CFrame.identity
+		if seat then
+			rig.now[name] = rig.now[name]:Lerp(turn, 1 - math.exp(-11 * dt))
+			turn = rig.now[name]
+		elseif rig.sat then -- out of the truck
+			turn = turn:Lerp(rig.now[name], rig.sat)
+		else
+			rig.now[name] = turn
 		end
-		rig.now[name] = rig.now[name]:Lerp(over[name] or CFrame.identity, 1 - math.exp(-11 * dt))
-		local turn = seat and rig.now[name] or rig.now[name] * (over[name] and rig.base[name]:Lerp(CFrame.identity, Steady[name] or 0.75) or rig.base[name]) -- what is in a hand doesn't swing with every step
 		if joint ~= rootJoint and rig.caught > 0.01 then
 			turn = turn:Lerp(limbs[name] or CFrame.identity, rig.caught)
 		end
@@ -681,21 +524,7 @@ local function stepPerson(char, dt)
 			end
 			turn = turn:Lerp(rig.grip or CFrame.identity, rig.root)
 		end
-		if pose then
-			if joint == rootJoint then
-				local at = joint:IsA("Motor6D") and joint.C0 or joint.Attachment0.CFrame
-				turn = at:Inverse() * pose.root * at * turn
-			elseif pose.arms[name] then
-				turn = turn:Lerp(pose.arms[name], pose.armed)
-			elseif pose.over[name] then
-				turn = pose.over[name] * turn
-			end
-		end
 		joint.Transform = turn
-		rig.last[name] = joint.Transform
-	end
-	if pose then
-		stumble(char, rig, blow, pose, still * pose.stand)
 	end
 end
 

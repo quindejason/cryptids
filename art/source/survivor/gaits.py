@@ -1,5 +1,5 @@
 """Walking, running and sneaking, written from how people really move (joint angles over one stride, Perry & Burnfield; Novacheck 1998 for running).
-Time runs from 0 to 1 over one stride: the left foot lands at 0, the right one at .5. stride = studs of ground covered in it, stand = how much of it a foot is down."""
+Time runs from 0 to 1 over one stride: the left foot lands at 0, the right one at .5. stride = studs of ground covered in it, stand = how much of it a foot is down: while it is, it goes back as fast as the ground."""
 import math
 
 
@@ -46,11 +46,11 @@ def legs(wide, toe, land, off, stand, sole, swing):
     for k, z, y, a in swing:
         f.append((stand + (1 - stand) * k, (-wide, y, z)))
         s.append((stand + (1 - stand) * k, (a, toe, 0)))
-    return {"lfoot": f, "lsole": s, "rfoot": other(f, (-1, 1, 1)), "rsole": other(s, (1, -1, -1))}
+    return {"stride": (off - land) / stand, "stand": stand, "lfoot": f, "lsole": s, "rfoot": other(f, (-1, 1, 1)), "rsole": other(s, (1, -1, -1))}
 
 
 # light on their feet, bent a little, ready to run: 10.5 studs a second is a jog for somebody this size
-Jog = dict(long=1, loop=True, stride=5.6, stand=.40, **legs(.46, 4, -1.02, 1.12, .40, (6, -42), [(.20, 1.35, .72, -78), (.45, .45, .88, -52), (.70, -.72, .62, -8), (.90, -1.22, .22, 14)]))
+Jog = dict(long=1, loop=True, **legs(.46, 4, -1.04, 1.12, .355, (6, -42), [(.20, 1.35, .72, -78), (.45, .45, .88, -52), (.70, -.72, .62, -8), (.90, -1.22, .22, 14)]))
 Jog.update({
     "hips": add(wave((0, -.20, 0), (0, .085, 0), .47, 2), wave((0, 0, 0), (-.05, 0, 0), .20), wave((0, 0, 0), (0, 0, -.03), .30, 2)),
     "turn": add(wave((-6, 0, 0), (0, -7, 0), .97), wave((0, 0, 0), (1.2, 0, 0), .10, 2), wave((0, 0, 0), (0, 0, -3.5), .20)),
@@ -61,7 +61,7 @@ Jog.update({
     "lwrist": wave((6, 0, 0), (-8, 0, 0), .10), "rwrist": wave((6, 0, 0), (8, 0, 0), .10),
 })
 # for their life
-Sprint = dict(long=1, loop=True, stride=8.6, stand=.27, **legs(.38, 2, -.98, 1.30, .27, (-6, -52), [(.16, 1.75, .95, -95), (.36, 1.05, 1.42, -88), (.60, -.55, 1.22, -22), (.82, -1.62, .66, 12), (.94, -1.38, .22, 4)]))
+Sprint = dict(long=1, loop=True, **legs(.38, 2, -1.02, 1.34, .25, (-6, -52), [(.16, 1.75, .95, -95), (.36, 1.05, 1.42, -88), (.60, -.55, 1.22, -22), (.82, -1.62, .66, 12), (.94, -1.38, .22, 4)]))
 Sprint.update({
     "hips": add(wave((0, -.17, -.06), (0, .13, 0), .40, 2), wave((0, 0, 0), (-.03, 0, 0), .14)),
     "turn": add(wave((-13, 0, 0), (0, -11, 0), .94), wave((0, 0, 0), (1.6, 0, 0), .05, 2), wave((0, 0, 0), (0, 0, -4), .14)),
@@ -72,7 +72,7 @@ Sprint.update({
     "lwrist": wave((8, 0, 0), (-10, 0, 0), .08), "rwrist": wave((8, 0, 0), (10, 0, 0), .08),
 })
 # slow: something in their arms, or a friend beside them
-Walk = dict(long=1, loop=True, stride=4.3, stand=.60, **legs(.48, 6, -1.08, 1.12, .60, (16, -34), [(.22, .95, .36, -44), (.50, -.15, .26, -14), (.80, -1.12, .22, 14)]))
+Walk = dict(long=1, loop=True, **legs(.48, 6, -1.12, 1.14, .59, (16, -34), [(.22, .95, .36, -44), (.50, -.15, .26, -14), (.80, -1.12, .22, 14)]))
 Walk.update({
     "hips": add(wave((0, -.13, 0), (0, .045, 0), .30, 2), wave((0, 0, 0), (-.09, 0, 0), .30)),
     "turn": add(wave((-2, 0, 0), (0, -7, 0), .98), wave((0, 0, 0), (0, 0, -3.5), .15)),
@@ -83,7 +83,7 @@ Walk.update({
 })
 # low, on the balls of their feet, every step placed. The game lowers the root by 1.16 studs when they crouch: hips are seen from that lower root
 CROUCH = 1.16
-Creep = dict(long=1, loop=True, stride=3.7, stand=.62, low=CROUCH, **legs(.52, 12, -1.0, .98, .62, (4, -40), [(.22, .95, .42, -52), (.52, -.20, .52, -26), (.82, -1.06, .24, 2)]))
+Creep = dict(long=1, loop=True, low=CROUCH, **legs(.52, 12, -1.18, 1.12, .52, (4, -40), [(.22, .95, .42, -52), (.52, -.20, .52, -26), (.82, -1.06, .24, 2)]))
 Creep.update({
     "hips": add(wave((0, .04, .30), (0, .045, 0), .30, 2), wave((0, 0, 0), (-.10, 0, 0), .30)),
     "turn": add(wave((-24, 0, 0), (0, -8, 0), .98), wave((0, 0, 0), (0, 0, -4), .15)),

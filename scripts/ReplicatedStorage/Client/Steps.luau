@@ -1,8 +1,9 @@
 -- Footsteps for everyone in the round. The ground under each foot decides the sound, so
--- you can hear someone leave the grass for a wooden floor. A cryptid's steps come from
--- Motion, on the very frame a foot or claw touches down.
+-- you can hear someone leave the grass for a wooden floor. Everybody's steps come on the very
+-- frame a foot or claw touches down: a cryptid's from Motion, a survivor's from Gait.
 local View = require(script.Parent.View)
 local Bodies = require(script.Parent.Bodies)
+local Gait = require(script.Parent.Gait)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
 local M = Enum.Material
@@ -31,7 +32,7 @@ local Weight = {
 	LochNess = { "BellySlide", 0.6, 110, 1, 0.1, swim = "Stroke" }, -- wet weight over stones, once with every heave
 	Krampus = { "StepHeavy", 0.45, 100, 1.05, 0.08, hoof = "StepHoof", bells = "BellsStep" }, -- clack, thud, clack, thud. His right foot is a hoof
 }
-local walkers = {}
+local gone = 0
 local down = RaycastParams.new()
 down.FilterType = Enum.RaycastFilterType.Exclude
 
@@ -48,12 +49,11 @@ local function under(from, depth)
 	return hit, hit and Ground[hit.Material] or "Floor"
 end
 
-local function walked(char, root, hum, w, mine)
-	local hit, name = under(root.Position, hum.HipHeight + root.Size.Y / 2 + 1.6)
+local function walked(char, root, hum, at, mine)
+	local hit, name = under(at or root.Position, at and 1.6 or hum.HipHeight + root.Size.Y / 2 + 1.6)
 	if not hit and hum.RigType == Enum.HumanoidRigType.R15 then
 		return
 	end
-	w.left = not w.left
 	local pitch = math.random(95, 105) / 100
 	-- how, own volume, volume for the others, and how far they hear it
 	local how, own, others, far = "Step", 0.32, 0.6, 42
@@ -69,6 +69,22 @@ local function walked(char, root, hum, w, mine)
 	end
 	if name == "Wood" and how ~= "Creep" and math.random() < 0.07 then
 		Sounds.at("FloorCreak", root, 0.6, 40)
+	end
+end
+
+-- A survivor's foot is down. at: where. how: "Step", "Settle" (they only shift their feet: nobody else hears that) or "Land"
+function Gait.onFoot(char, _, at, how)
+	local root, hum = char.PrimaryPart, char:FindFirstChildOfClass("Humanoid")
+	if quiet(char) or not (root and hum) or char:GetAttribute("BeingKilled") or char:GetAttribute("Hiding") then
+		return
+	end
+	local mine = char == View.char() or char == View.face()
+	at += Vector3.new(0, 0.8, 0)
+	if how == "Step" then
+		walked(char, root, hum, at, mine)
+	elseif mine then
+		local _, name = under(at, 1.6)
+		Sounds.play((how == "Land" and "Run" or "Creep") .. name, how == "Land" and 0.6 or 0.07, math.random(92, 104) / 100)
 	end
 end
 
@@ -117,36 +133,16 @@ function Steps.step(dt)
 	if quiet() then
 		return
 	end
-	local eye = workspace.CurrentCamera.CFrame.Position
-	local list = View.people()
-	local me = View.char()
-	if me and me.PrimaryPart and not View.role() then
-		table.insert(list, me) -- in the lobby
+	local me = not View.role() and View.char() -- in the lobby they walk like anywhere on Roblox
+	local root, hum = me and me.PrimaryPart, me and me:FindFirstChildOfClass("Humanoid")
+	if not (hum and root) then
+		return
 	end
-	local seen = {}
-	for _, char in list do
-		local root, hum = char.PrimaryPart, char:FindFirstChildOfClass("Humanoid")
-		local distance = root and (root.Position - eye).Magnitude or math.huge
-		if not (hum and distance < 135) or char:GetAttribute("Alive") == false then
-			continue
-		end
-		local w = walkers[char] or { gone = 0, left = false }
-		walkers[char], seen[char] = w, true
-		local speed = (root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude
-		if speed < 1.5 then
-			w.gone = 1.4 -- the first step comes soon after setting off
-			continue
-		end
-		w.gone += speed * dt
-		if w.gone >= 2.6 + speed * 0.19 then
-			w.gone = 0
-			walked(char, root, hum, w, char == me or char == View.face())
-		end
-	end
-	for char in walkers do
-		if not seen[char] then
-			walkers[char] = nil
-		end
+	local speed = (root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude
+	gone = speed < 1.5 and 1.4 or gone + speed * dt -- the first step comes soon after setting off
+	if gone >= 2.6 + speed * 0.19 then
+		gone = 0
+		walked(me, root, hum, nil, true)
 	end
 end
 

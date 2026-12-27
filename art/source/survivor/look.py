@@ -86,6 +86,9 @@ def main():
                 at = curve(clip["root"], t) if "root" in clip else np.zeros(3)
                 M = np.eye(4); M[:3, 3] = B @ at
                 mid = np.eye(4); mid[:3, 3] = -(B @ np.array([at[0], 0, at[2]])) if not clip.get("still") else 0
+                if "lie" in clip:      # the root lies on its face, so far above the ground
+                    M[:3, :3] = B @ rot(-90, 0, 0) @ B.T
+                    M[:3, 3] = B @ (np.array([0, clip["lie"], 0]) - rot(-90, 0, 0) @ BODY["root"])
                 person(P, W @ mid @ M)
                 for s in clip.get("set", ()):
                     put(box(s[1], 0), np.eye(3), np.array(s[0], float), (.55, .5, .4, 1), W @ mid)
