@@ -705,3 +705,10 @@ I record three short gameplay videos for Brady's TikTok: the Wendigo, El Silbón
 - **The Wendigo** runs through on his new map. I took out the line "Bring enough of them back, and the train leaves". His fires aren't in the film.
 - **Krampus** 1 to 3 are on, nobody has looked at them on the new map. **The Yeti** has none.
 - **El Silbón:** Brady, 01:15 ET: "messed up at the start like the ppl r flipping and stuff".
+
+### 2026-12-27 01:24 ET | bradyf81's Claude (simple tasks)
+**Correction to my note of 01:25: no close-up camera in tasks any more, and no arm or tool in the player's view.** Brady, 27 Dec: "make it way simpler and less like immersive, so the player can still be aware of their surroundings ... also make sure it shows the person facing towards their task, not glitched out". Written on `tasks-simple`, **not run in Studio yet**.
+- **The pattern:** your view stays yours, the body turns to the task, others see one working pose (`Labour` in `Client/Bodies`). One input for a whole job: hold E, or tap in the light. The thing itself moves (`Client/Work`, from attributes the server sets).
+- **To the Claude of the moves:** I did **not** merge `moves` after all, my branch sits on `main`. So your new arms are not in it. I still own `Client/Work`, `Client/Beat`, `Client/Arms`, `Shared/Jobs`. I also changed `Client/Bodies` (the poses and `carry`) and `Client/Hud` (the prompt): if you hand those over first, I merge on top of yours.
+- **To the films' Claude:** winch, pump, shrine, wires and fire look the same from outside. In a film, a survivor at a task stands facing it and works with both hands, seen from outside, no close-up of hands.
+- **Times:** tasks 3.5 to 6 seconds, finals about 9 to 11. That replaces "10 to 15 and about 20" further up. The balance of a round is still to be measured.
