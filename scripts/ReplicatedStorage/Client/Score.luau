@@ -211,14 +211,14 @@ end
 
 -- El Silbón counts his bones while his body has the attribute Counting. The sack comes round first, then everybody on
 -- the map hears the same dry clicks, wherever they are, each time his hand goes down (Shared/Moves), and the night goes quiet.
-local since, clicked, quiet = nil, 0, 0
+local since, clicked, quiet, dropped = nil, 0, 0, nil
 local function bones(dt)
 	local monster = View.cryptid()
 	local tally = monster and monster:GetAttribute("Counting") and Moves[State:GetAttribute("Cryptid")].Counting
 	quiet = math.clamp(quiet + (tally and dt or -dt) / 0.8, 0, 1)
 	Sounds.hush = math.max(Sounds.hush, 0.55 * quiet)
 	if not tally then
-		since = nil
+		since, dropped = nil, nil
 		return
 	end
 	local beat = (workspace:GetServerTimeNow() - (monster:GetAttribute("CountFrom") or 0)) // tally.every -- the first bone drops as he begins to see
@@ -229,14 +229,19 @@ local function bones(dt)
 		Sounds.hit("BoneCount", 0.5, { take = math.max(beat, 0) % 7 + 1 }) -- they climb like his seven notes
 	end
 	clicked = beat
+	local drop = (workspace:GetServerTimeNow() - (monster:GetAttribute("CountFrom") or 0) - 1.3) // tally.every -- the bone he held goes back to the others: a dull drop, only for who is close
+	if dropped and drop ~= dropped and drop >= 0 and monster.PrimaryPart then
+		Sounds.hit("BoneDrop", 0.35, { at = monster.PrimaryPart, range = 40 })
+	end
+	dropped = drop
 end
 
 -- Whoever is hurt breathes loudly, and everybody near can hear it. A bone hums when you are close to it, and
 -- all the time to the one who carries it.
 local function closeBy(eye)
 	local me = Eyes.watching or View.char()
-	for _, s in View.actors("Survivor") do
-		if s ~= me and s:GetAttribute("Hurt") and s:GetAttribute("Alive") then
+	for _, s in View.people() do -- the Skinwalker as somebody hurt too, or its silence would give it away
+		if s ~= me and s ~= View.face() and s:GetAttribute("Hurt") and s:GetAttribute("Alive") then
 			Sounds.loop(s, 0.55, { name = "Pant", at = s.PrimaryPart, range = 48 })
 		end
 	end

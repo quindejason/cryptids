@@ -373,10 +373,10 @@ Config.Cryptids.Double = {
 	Late = 45, -- seconds until the others are told that somebody is missing
 	-- Windup: folding. Long, Few: seconds as somebody else, and with three people or fewer. Back: turning back, and Rest: seconds after that until it
 	-- can strike. Crawl: studs a second while it turns. See, Learn: from how near and how long it has to look at somebody. Copy: when in the kill it
-	-- becomes them, Free: seconds it stays them afterwards
+	-- becomes them, Free: seconds it stays them afterwards. Near: studs, closer than that the real one can meet the borrowed one
 	-- Calls: may it say the last call of whoever it copies, once for every disguise? Off since 26 Dec 2026: the Wendigo is only heard, this one is only
 	-- seen (plan/DEAD-BY-DAYLIGHT.md). true brings it back, with its button. Then "never answers" in Case isn't true any more
-	Ability = { Name = "Borrowed face", Cooldown = 28, Windup = 1.6, Long = 40, Few = 30, Back = 1.2, Rest = 0.5, Crawl = 4, See = 45, Learn = 2.5, Copy = 1.85, Free = 20, Calls = false,
+	Ability = { Name = "Borrowed face", Cooldown = 28, Windup = 1.6, Long = 40, Few = 30, Back = 1.2, Rest = 0.5, Crawl = 4, See = 45, Learn = 2.5, Copy = 1.85, Free = 20, Near = 60, Calls = false,
 		Tip = "Look at somebody until you know their face. Then fold together and stand up as them. As them you can't hit anybody. Press again to turn back" },
 	Sense = "You are a mirror image: your lamp is in the wrong hand. And you can't cross a blue door, in no shape.",
 	Case = "It can look like any of you, but it never answers. Its lamp is in the left hand, and it can't follow you through a blue door.",

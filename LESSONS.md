@@ -158,3 +158,20 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **Player.ReplicationFocus replaces the character** as the middle of what is loaded. Set it back to nil when the round begins.
 - **After a jump across the map wait a moment before a picture:** the light isn't computed yet, and the flashlight looks broken.
 - **A hidden part of a skinned body that turns visible for the first time makes the whole body vanish** for about a quarter of a second. `ContentProvider:PreloadAsync` doesn't help. Show it once when the body is built, out of sight (`self.warm` in `Client/Motion`).
+
+## Bodies, blows and water (27 Dec 2026)
+- **A camera that is tilted past straight down turns the body round,** and every blow then goes backwards. Clamp the sum of the player's own look and your tilt (`Cinema/Hands`).
+- **Test bumping with the real W key.** A script that sets the speed every step pushes two bodies into each other far deeper than a player can.
+- **A dev perk stays on across rounds.** With God on, bots ignore you and rules skip you. Switch it off before you judge a bot.
+- **Water shows by the ray, not by the terrain's numbers:** El Silbón's flood lies so thin that a limit of 90% water found none.
+
+## Things a monster holds, with weight (27 Dec 2026, tested in a test copy)
+- **Bones lie in the part the skin is welded to,** not in the mesh part that shows them. Look for them there, also in a copy made for his own view.
+- **`execute_luau` of the Studio MCP has its own copies of the modules.** A `require` there is not the game's module, so patching the game from it does nothing. `_G` stays between calls. To change what runs, change the script and start Play again.
+- **AnimationConstraints do not move parts in Edit.** A bench in Edit has to set bones itself.
+- **On uneven frames the way a body moved and the frame's time do not fit** (0.16 studs in 29 ms, then 0.47 in 10 ms). Anything simulated from his root shakes by that. Hang it in a frame that follows the root in about 0.05 s, and move it along at once when he is put somewhere else. True for others' bodies and for one's own view.
+- **A limit with a step is a jump.** Make it continuous, and let it engage softly while the move holds the thing loosely.
+- **A held thing must not change its mode (open, shut) while another move swings it.** Wait for the swing, and open only as far as it already hangs that way. Bots do such things in every round, players rarely: test with bots.
+- **Mix two directions by turning, at a limited speed,** not by a straight blend: the blend goes through zero and flips.
+- **Measure jumps by real frame time** (speed change per 1/60 s), and judge a fast blow by its frames in a row: a blow and the short stop at a hit look like jumps in numbers.
+- **Studio's video capture stops at 30 seconds.** A long `user_keyboard_input` call reports an error after a few seconds and still plays all its keys; wait for them with a script. A left click by `keyPress` with `MouseLeftButton` arrived as input, but I did not see a swing from it: `user_mouse_input` works, with `x` and `y` in every call.

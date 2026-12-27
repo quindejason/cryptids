@@ -82,6 +82,10 @@ end
 function Bodies.free(char) -- it is doing nothing special
 	return monsters[char] and monsters[char].act == nil
 end
+function Bodies.doing(char) -- the name of the move it is in
+	local m = monsters[char]
+	return m and m.act and m.act.name or nil
+end
 
 -- What its head follows. The one you play looks where you look, so it gives nobody away.
 -- Actors in a film look where they are told to.
@@ -291,6 +295,10 @@ local function sit(char, seat)
 	return pose
 end
 
+local TUCK = {
+	Waist = deg(30), Neck = deg(26), RightShoulder = deg(64, 0, -6), LeftShoulder = deg(64, 0, 6), RightElbow = deg(96), LeftElbow = deg(96),
+	RightHip = deg(116, 0, 3), LeftHip = deg(116, 0, -3), RightKnee = deg(-126), LeftKnee = deg(-126), RightAnkle = deg(-10), LeftAnkle = deg(-10),
+}
 -- How someone fights while they are held, and how they hang once they stop.
 function Bodies.struggle(spec, t)
 	local limp = math.clamp((t - spec.limp + 0.08) / 0.3, 0, 1)
@@ -309,7 +317,7 @@ function Bodies.struggle(spec, t)
 	end
 	local f, l = spec.fight, spec.loose
 	local up, out, bend = f[1] + (l[1] - f[1]) * limp, f[2] + (l[2] - f[2]) * limp, f[3] + (l[3] - f[3]) * limp
-	return {
+	local pose = {
 		Waist = deg(8 * wild + 7 * a, 0, 8 * b), Neck = deg(22 * wild - 8 * limp, 16 * b, 30 * limp),
 		RightShoulder = deg(up + 20 * a, 0, out + 8 * b), LeftShoulder = deg(up - 20 * b, 0, -out - 8 * a),
 		RightElbow = deg(bend + 18 * b), LeftElbow = deg(bend - 18 * a),
@@ -317,6 +325,17 @@ function Bodies.struggle(spec, t)
 		RightKnee = deg(-34 * wild - 26 * b - 14 * limp), LeftKnee = deg(-34 * wild + 26 * b - 6 * limp),
 		RightAnkle = deg(-20), LeftAnkle = deg(-20),
 	}
+	if spec.tuck then -- thrown into something that is only just big enough: knees to the chest, arms round them, head down
+		local k = math.clamp((t - spec.tuck[1]) / (spec.tuck[2] - spec.tuck[1]), 0, 1)
+		k = k * k * (3 - 2 * k)
+		if k > 0 then
+			local jolt = math.sin(t * 23) * 3 * (1 - k) -- still kicking on the way in
+			for name, to in TUCK do
+				pose[name] = pose[name]:Lerp(to * deg(jolt), k)
+			end
+		end
+	end
+	return pose
 end
 
 local function hide(char, much)
@@ -446,7 +465,7 @@ local function stepPerson(char, dt)
 		end
 		rig.posed = os.clock()
 	end
-	if hold and hold.spec.inside and hold.t > hold.spec.inside then -- in they go: what is below the rim is gone
+	if hold and hold.spec.inside and not hold.spec.real and hold.t > hold.spec.inside then -- in they go: what is below the rim is gone. real: it is big enough, they are seen going in and nothing is hidden
 		rig.into = 0.4
 		local mouth, gone = hold.spec.mouth, hold.t > (hold.spec.within or hold.spec.inside + 0.14)
 		local rim, way = mouth and hold.here * (mouth[1] * hold.size), mouth and hold.here:VectorToWorldSpace(mouth[2])

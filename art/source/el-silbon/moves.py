@@ -29,8 +29,8 @@ def facing(d, n):
 def tally(hand, dip=0., head=(-6, 0, 0), waist=(-27, 0, 0), grip=.8, point=UPRIGHT, face=FACING):
     """One moment of the counting while he walks: tall and thin, the open sack hangs from his right fist beside him, and his left hand takes
     out a bone, holds it upright beside his face and lets it drop. Dig: his left wrist, seen from the middle of the sack's mouth.
-    Opened is over a half when he is half way down: the shut sack hangs straight under his hand then, and so does the open one."""
-    return {"Carry": (0, 0, 0), "Held": (1, 0, 0), "SackDir": (.1, -1, -.1), "Opened": (.95, 0, 0), "Mouth": (1.05, -1.0 - dip, -1.75), "MouthDir": (-.28, 1, .05), "Rim": (.75, .35, .55), "RightWrist": (20, 0, 0), "RightHand": (.95, 0, 0),
+    The sack opens by itself in the last part of the way down (Client/Sack): it comes off his shoulder first."""
+    return {"Carry": (0, 0, 0), "Held": (1, 0, 0), "Lead": (1, 0, 0), "SackDir": (.1, -1, -.1), "Mouth": (1.05, -1.0 - dip, -1.75), "MouthDir": (-.28, 1, .05), "Rim": (.75, .35, .55), "RightWrist": (20, 0, 0), "RightHand": (.95, 0, 0),
             "Dig": hand, "LeftPoint": point, "LeftFace": face, "LeftHand": (grip, 0, 0), "Hips": (-9, 0, 0), "Waist": waist, "Head": head, "Shift": (0, -.02, .03), "Brim": (7, 0, 0)}
 
 
@@ -71,14 +71,29 @@ def home(**more):
     the shoulder, never over his head. It lands on his back, and he gives a little under the weight."""
     arm = {"RightWrist": (0, 0, 0), "RightHand": (.95, 0, 0)}
     return [(t, dict(k, **arm, **more)) for t, k in (
-        (.27, {"Hips": (-14, 8, 0), "Waist": (-30, 6, 0), "Head": (-10, -4, 0), "Shift": (0, -.08, -.02), "Carry": (0, 0, 0), "Held": (1, 0, 0), "SackDir": (.35, -.93, -.05), "Sack1": (-70, 0, 0), "RightShoulder": (34, 0, 14), "RightElbow": (24, 0, 0), "LeftShoulder": (4, 0, 22), "LeftElbow": (20, 0, 0)}),
-        (.47, {"Hips": (-8, -4, 0), "Waist": (-18, -14, 0), "Head": (-10, 6, 0), "Shift": (0, -.05, 0), "Carry": (.35, 0, 0), "Held": (1, 0, 0), "SackDir": (.90, -.42, .20), "Sack1": (-50, 0, 0), "RightShoulder": (52, 0, 16), "RightElbow": (70, 0, 0), "LeftShoulder": (10, 0, 14), "LeftElbow": (16, 0, 0)}),
-        (.72, {"Hips": (-5, -2, 0), "Waist": (-15, -5, 0), "Head": (-10, 2, 0), "Shift": (0, -.05, .02), "Carry": (1, 0, 0), "Held": (.35, 0, 0), "SackDir": (.55, .05, .85), "Sack1": (-14, 0, 0)}),
+        (.27, {"Lead": (.8, 0, 0), "Hips": (-14, 8, 0), "Waist": (-30, 6, 0), "Head": (-10, -4, 0), "Shift": (0, -.08, -.02), "Carry": (0, 0, 0), "Held": (1, 0, 0), "SackDir": (.35, -.93, -.05), "Sack1": (-70, 0, 0), "RightShoulder": (34, 0, 14), "RightElbow": (24, 0, 0), "LeftShoulder": (4, 0, 22), "LeftElbow": (20, 0, 0)}),
+        (.47, {"Lead": (.9, 0, 0), "Hips": (-8, -4, 0), "Waist": (-18, -14, 0), "Head": (-10, 6, 0), "Shift": (0, -.05, 0), "Carry": (.35, 0, 0), "Held": (1, 0, 0), "SackDir": (.90, -.42, .20), "Sack1": (-50, 0, 0), "RightShoulder": (52, 0, 16), "RightElbow": (70, 0, 0), "LeftShoulder": (10, 0, 14), "LeftElbow": (16, 0, 0)}),
+        (.72, {"Lead": (.7, 0, 0), "Hips": (-5, -2, 0), "Waist": (-15, -5, 0), "Head": (-10, 2, 0), "Shift": (0, -.05, .02), "Carry": (1, 0, 0), "Held": (.35, 0, 0), "SackDir": (.55, .05, .85), "Sack1": (-14, 0, 0)}),
         (.82, {"Hips": (-4, 0, 0), "Waist": (-15, 0, 0), "Shift": (0, -.06, .02), "Carry": (1, 0, 0), "Held": (0, 0, 0), "Sack1": (6, 0, 0)}))]
 
 
+def bag():
+    """His sack as Client/Sack and motion.py want it, in the game's axes. fist = where his fist has it (the bone Sack0), bottom = its lowest point as built, radii = how thick it is around its five
+    points, loose and stiff = how it follows (Client/Heft), knot = from his fist to where it is tied, short = how long the open sack is, of the shut one,
+    at and open = how far down its two rings of bones sit and how wide they open, RimA and RimB = which way the sack runs there, then which way each of
+    its eight bones points."""
+    from sack import rings, axes, AT, OPEN
+    C = np.array([[-1, 0, 0], [0, 0, 1], [0, 1, 0]], float)
+    out = {"fist": (.58, 2.95, -.62), "bottom": (1.16, .25, .97), "radii": (.12, .30, .62, .92, .72), "loose": 11, "stiff": .72, "knot": .466, "short": .74, "at": AT, "open": OPEN}
+    r = rings()
+    for n, a in axes().items():
+        out[n] = tuple(np.concatenate([C @ a] + [C @ r["%s%d" % (n, j)][2] for j in range(8)]).round(4))
+    return out
+
+
 SPEC = {
-    "pace": 1.0, "runs": (.7, 1.6), "stride": (5.4, .32), "stance": .34, "lift": (.07, .12), "crouch": .004, "hunch": 17, "runLean": 13, "load": (4, -5), "turnLead": 5, "bob": 0, "sway": .016,
+    "bag": bag(),
+    "pace": 1.0, "runs": (.7, 1.6), "stride": (5.4, .32), "stance": .34, "lift": (.07, .12), "crouch": .004, "hunch": 17, "runLean": 13, "load": (4, -5), "turnLead": 5, "killIn": .32, "bob": 0, "sway": .016,
     "heft": {"drop": .004, "surge": .003, "chest": 1.0, "roll": .7, "head": .6, "arm": 1.4, "lag": .10, "idle": 1.0, "sack": 3},
     "hipTurn": 5, "chestTurn": 4, "hipRoll": 2.5, "kneeOut": .14, "wide": .82, "breath": (.17, 1.1), "headPitch": -9, "headLoose": 0, "grip": .32, "rock": 1.4,
     "arms": {"shoulder": (2, 0, 2), "elbow": (5, 0, 0), "wrist": (0, 0, 0), "hang": .85, "walk": 12, "run": 17, "pump": 5, "loose": (.25, 11, .14)},
@@ -108,13 +123,13 @@ SPEC = {
             (0, {}),
             (.20, {"Hips": (-4, -10, 0), "Waist": (-6, -22, 0), "Head": (-8, 6, 0), "Carry": (0, 0, 0), "RightShoulder": (96, 0, 34), "RightElbow": (74, 0, 0), "RightWrist": (0, 0, 0), "RightHand": (.95, 0, 0),
                    "Held": (1, 0, 0), "SackDir": (.40, .10, .90), "Sack1": (-22, 0, 0), "LeftShoulder": (26, 0, 14), "LeftElbow": (18, 0, 0), "LeftHand": (.1, .6, 0)}),
-            (.52, {"Hips": (-12, -26, 0), "Waist": (-22, -50, -4), "Head": (-10, 16, 0), "Shift": (.02, -.05, .05), "Carry": (0, 0, 0), "RightShoulder": (62, 0, 78), "RightElbow": (16, 0, 0), "RightWrist": (0, 0, 0), "RightHand": (.95, 0, 0),
+            (.52, {"Exact": (.5, 0, 0), "Hips": (-12, -26, 0), "Waist": (-22, -50, -4), "Head": (-10, 16, 0), "Shift": (.02, -.05, .05), "Carry": (0, 0, 0), "RightShoulder": (62, 0, 78), "RightElbow": (16, 0, 0), "RightWrist": (0, 0, 0), "RightHand": (.95, 0, 0),
                    "Held": (1, 0, 0), "SackDir": (.45, -.30, .85), "Sack1": (-70, 0, -10), "Sack2": (0, 0, -8), "LeftShoulder": (62, 0, 10), "LeftElbow": (20, 0, 0), "LeftHand": (.05, .9, 0), "LeftStep": (.1, .7, 6), "RightStep": (.2, -.5, 24)}),
-            (.72, {"Hips": (-26, 16, 0), "Waist": (-46, 22, 4), "Head": (-6, -8, 0), "Shift": (0, -.12, -.06), "Carry": (0, 0, 0), "RightShoulder": (120, 0, 24), "RightElbow": (6, 0, 0), "RightWrist": (0, 0, 0), "RightHand": (.95, 0, 0),
+            (.72, {"Exact": (1.6, 0, 0), "Hips": (-26, 16, 0), "Waist": (-46, 22, 4), "Head": (-6, -8, 0), "Shift": (0, -.12, -.06), "Carry": (0, 0, 0), "RightShoulder": (120, 0, 24), "RightElbow": (6, 0, 0), "RightWrist": (0, 0, 0), "RightHand": (.95, 0, 0),
                    "Held": (1, 0, 0), "SackDir": (.35, .02, -.92), "Sack1": (-84, 0, 14), "Sack2": (0, 0, 10), "LeftShoulder": (-24, 0, 34), "LeftElbow": (24, 0, 0), "LeftHand": (.1, .8, 0), "LeftStep": (.1, .9, 6), "RightStep": (.2, -.6, 24)}, "snap"),
-            (.86, {"Hips": (-27, 32, 0), "Waist": (-48, 46, 6), "Head": (-8, -20, 0), "Shift": (-.03, -.13, -.06), "Carry": (0, 0, 0), "RightShoulder": (104, 0, -18), "RightElbow": (14, 0, 0), "RightWrist": (0, 0, 0), "RightHand": (.95, 0, 0),
+            (.86, {"Exact": (1.6, 0, 0), "Hips": (-27, 32, 0), "Waist": (-48, 46, 6), "Head": (-8, -20, 0), "Shift": (-.03, -.13, -.06), "Carry": (0, 0, 0), "RightShoulder": (104, 0, -18), "RightElbow": (14, 0, 0), "RightWrist": (0, 0, 0), "RightHand": (.95, 0, 0),
                    "Held": (1, 0, 0), "SackDir": (-.96, -.12, -.10), "Sack1": (-84, 0, 16), "Sack2": (0, 0, 12), "LeftShoulder": (-40, 0, 40), "LeftElbow": (30, 0, 0), "LeftHand": (.1, .8, 0), "LeftStep": (.1, .9, 6), "RightStep": (.2, -.6, 24)}),
-            (1.15, {"Hips": (-24, 28, 0), "Waist": (-46, 38, 8), "Head": (-10, -14, 0), "Shift": (-.03, -.15, -.05), "Carry": (0, 0, 0), "RightShoulder": (52, 0, -22), "RightElbow": (12, 0, 0), "RightWrist": (0, 0, 0), "RightHand": (.95, 0, 0),
+            (1.15, {"Lead": (.5, 0, 0), "Hips": (-24, 28, 0), "Waist": (-46, 38, 8), "Head": (-10, -14, 0), "Shift": (-.03, -.15, -.05), "Carry": (0, 0, 0), "RightShoulder": (52, 0, -22), "RightElbow": (12, 0, 0), "RightWrist": (0, 0, 0), "RightHand": (.95, 0, 0),
                    "Held": (1, 0, 0), "SackDir": (-.55, -.80, .10), "Sack1": (-80, 0, -6), "Sack2": (0, 0, -6), "LeftShoulder": (-16, 0, 40), "LeftElbow": (30, 0, 0), "LeftHand": (.1, .6, 0), "LeftStep": (.1, .9, 6), "RightStep": (.2, -.6, 24)}),
         ] + [(1.15 + t, k) for t, k in home()] + [
             (2.1, {}),
@@ -143,15 +158,15 @@ SPEC = {
     # ankle, two heaves, and they are in. Shut, up, over the shoulder. What is in there kicks for a while. Opened = the open sack instead of
     # the shut one, at Mouth, facing MouthDir (from the middle of his body). Fat = how far it bulges, Kick = how much it still moves.
     "Kill": [
-        (0, dict(DOWN, Held=(1, 0, 0), SackDir=(-.75, -.45, -.45), Hips=(-22, 22, 0), Waist=(-40, 30, 4), Head=(-6, -10, 0), Shift=(0, -.10, -.03), RightShoulder=(84, 0, -8), LeftShoulder=(-20, 0, 36))),
-        (.30, dict(DOWN, Held=(1, 0, 0), SackDir=(-.45, -.85, -.25), Hips=(-22, 14, 0), Waist=(-42, 16, 4), Head=(-8, -4, 0), Shift=(0, -.14, 0), RightShoulder=(70, 0, -4), LeftShoulder=(10, 0, 30))),
-        (.62, dict(DOWN, **KNEEL, Held=(1, 0, 0), SackDir=(-.1, -.95, -.35), RightShoulder=(78, 0, 4), LeftShoulder=(50, 0, 18)), "snap"),
+        (0, dict(DOWN, Held=(1, 0, 0), Lead=(.7, 0, 0), SackDir=(-.75, -.45, -.45), Hips=(-22, 22, 0), Waist=(-40, 30, 4), Head=(-6, -10, 0), Shift=(0, -.10, -.03), RightShoulder=(84, 0, -8), LeftShoulder=(-20, 0, 36))),
+        (.30, dict(DOWN, Held=(1, 0, 0), Lead=(.8, 0, 0), SackDir=(-.45, -.85, -.25), Hips=(-22, 14, 0), Waist=(-42, 16, 4), Head=(-8, -4, 0), Shift=(0, -.14, 0), RightShoulder=(70, 0, -4), LeftShoulder=(10, 0, 30))),
+        (.62, dict(DOWN, **KNEEL, Held=(1, 0, 0), SackDir=(-.1, -.95, -.35), Opened=(.8, 0, 0), RightShoulder=(78, 0, 4), LeftShoulder=(50, 0, 18)), "snap"),
         (.66, dict(DOWN, **KNEEL, Held=(1, 0, 0), SackDir=(-.1, -.95, -.35), Opened=(1, 0, 0), RightShoulder=(66, 0, 10), LeftShoulder=(70, 0, 8), LeftHand=(.2, .8, 0))),
         (.98, dict(DOWN, **KNEEL, Held=(1, 0, 0), SackDir=(-.1, -.95, -.35), Opened=(1, 0, 0), RightShoulder=(62, 0, 12), LeftShoulder=(96, 0, 0), LeftHand=(.9, 0, 0))),
         (1.24, dict(DOWN, **dict(KNEEL, Waist=(-34, -12, 0), Shift=(0, -.36, .13)), Held=(1, 0, 0), SackDir=(-.1, -.95, -.35), Opened=(1, 0, 0), RightShoulder=(62, 0, 12), LeftShoulder=(60, 0, 10), LeftHand=(.9, 0, 0)), "snap"),
         (1.42, dict(DOWN, **KNEEL, Held=(1, 0, 0), SackDir=(-.1, -.95, -.35), Opened=(1, 0, 0), RightShoulder=(62, 0, 12), LeftShoulder=(84, 0, 4), LeftHand=(.9, 0, 0))),
         (1.72, dict(DOWN, **dict(KNEEL, Waist=(-30, -14, 0), Shift=(0, -.34, .14)), Held=(1, 0, 0), SackDir=(-.1, -.95, -.35), Opened=(1, 0, 0), RightShoulder=(60, 0, 8), LeftShoulder=(58, 0, -6), LeftHand=(.9, 0, 0)), "snap"),
-        (1.92, dict(DOWN, **dict(KNEEL, Waist=(-40, 0, 0), Shift=(0, -.34, .10)), Held=(1, 0, 0), SackDir=(.05, -.30, .95), Sack1=(-84, 0, 0), Opened=(1, 0, 0), RightShoulder=(66, 0, -6), LeftShoulder=(66, 0, -6), LeftHand=(.9, 0, 0), Fat=(.5, 0, 0), Kick=(1, 0, 0))),
+        (1.92, dict(DOWN, **dict(KNEEL, Waist=(-40, 0, 0), Shift=(0, -.34, .10)), Held=(1, 0, 0), SackDir=(.05, -.30, .95), Sack1=(-84, 0, 0), Opened=(.25, 0, 0), RightShoulder=(66, 0, -6), LeftShoulder=(66, 0, -6), LeftHand=(.9, 0, 0), Fat=(.5, 0, 0), Kick=(1, 0, 0))),
         (1.96, dict(DOWN, **dict(KNEEL, Waist=(-38, 0, 0), Shift=(0, -.33, .10)), Held=(1, 0, 0), SackDir=(.05, -.30, .95), Sack1=(-84, 0, 0), RightShoulder=(66, 0, -6), LeftShoulder=(66, 0, -6), LeftHand=(.9, 0, 0), Fat=(.5, 0, 0), Kick=(1, 0, 0))),
     ] + [(1.98 + t, k) for t, k in home(Fat=(.42, 0, 0), Kick=(.8, 0, 0))] + [
         (2.9, {"Fat": (.35, 0, 0), "Kick": (.5, 0, 0)}),

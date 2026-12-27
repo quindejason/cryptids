@@ -98,6 +98,7 @@ The left hand must work for everybody: it is said in one line at the start and o
 | Voice chat | Other people must not hear the monster's own microphone from the borrowed body. It is silent for survivors in every round with this monster. Its text chat too. **Has to be built and tested on a live server** |
 | Friends on a call | Nobody can stop "where are you?". So the disguise must also work in the ten seconds before anybody asks: at a distance, in fog, between the trees, when people are busy. The rest of its strength (folding, the hook) needs no lie. **Compare win rates of groups and strangers in the first playtest** |
 | Two of the same side by side | Allowed. It is the best moment of the game, and the left hand settles it. The choice shows a mark when the real one is within 60 studs of it |
+| Somebody dead or out | **Can't be picked, and is never what a quick press takes** (Brady, 27 Dec: "it should tell u who dies, or else they know its clearly the skinwalker"). They stay in the row of faces with a red cross or an open door. Only right after a kill it wears the dead one's face by itself, before anybody knows |
 | Somebody caught | Is announced for every other monster at once. **Here only after 45 s, or when it drops that face.** So for a moment nobody knows whether that friend is still a friend |
 | The copied person leaves or is caught while copied | It keeps the look until it turns back |
 | Few survivors | With 3 survivors only two others can be copied. Disguise 30 s instead of 40 |

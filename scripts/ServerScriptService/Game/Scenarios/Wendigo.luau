@@ -43,8 +43,8 @@ end
 return function(kit)
 	local props, points = kit.props, kit.points
 	local safe = props.Safe
-	local jobs = Anywhere.new(kit, "Find the lost. Light the signal fires", { { icon = "Lost" }, { icon = "SignalFire" } })
-	local need = jobs.need
+	local jobs = Anywhere.new(kit, "Find the lost. Light the signal fires", { { icon = "Lost", each = 1.1, most = 8 }, { icon = "SignalFire" } }, { each = 0.83, most = 6 }) -- 7 fires on the map, so the rest of a longer round (Brady) is more people
+	local need, souls = jobs.need, jobs.kinds[1].need
 	local lost, said, lures = {}, {}, {}
 	local begun = os.clock()
 	local foundAt, leaving = begun, false
@@ -174,7 +174,7 @@ return function(kit)
 		kit.rng:Shuffle(some)
 		table.move(some, 1, #some, #names + 1, names)
 	end
-	local many = math.min(need + jobs.spares, #names)
+	local many = math.min(souls + jobs.spares, #names)
 	local graves, taken = {}, {}
 	local walker
 	for i = 1, 16 do
@@ -471,8 +471,8 @@ return function(kit)
 		end
 		State:SetAttribute("Missing", "")
 		local got = jobs.kinds[1].got + 1
-		if got < need then
-			conductor(need - got == 1 and "Last" or Count[got] or "One")
+		if got < souls and (Count[got] or souls - got == 1) then -- he has no line for five, six and seven
+			conductor(souls - got == 1 and "Last" or Count[got])
 		end
 		jobs:did(1, p.place.Position)
 	end
@@ -739,7 +739,7 @@ return function(kit)
 					speak(p, other({ "Help", "HelpMe", "Hands", "Hello" }))
 				end
 			end
-			if now - foundAt > LONELY and jobs.kinds[1].got < need then -- nobody should walk about for long and find nothing
+			if now - foundAt > LONELY and jobs.kinds[1].got < souls then -- nobody should walk about for long and find nothing
 				foundAt = now
 				local best, near
 				for _, p in lost do

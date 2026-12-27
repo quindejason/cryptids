@@ -70,7 +70,7 @@ end
 local function walk(actor, goal, close, keep)
 	local hull = actor.char:FindFirstChild("Hull") -- only cryptids have one
 	local path = PathfindingService:CreatePath({ AgentRadius = hull and hull.Size.X / 2 + 0.4 or 2, AgentHeight = hull and hull.Size.Y + 1.9 or 5, AgentCanJump = true, WaypointSpacing = 5,
-		Costs = actor.role == "Cryptid" and { Hearth = 60 } or nil }) -- a fire that burns high (Game/Hearth)
+		Costs = actor.role == "Cryptid" and { Hearth = 60, Shore = math.huge, Water = math.huge } or nil }) -- a fire that burns high (Game/Hearth)
 	-- Things on tables and walls are reached from beside them.
 	local found = false
 	for _, offset in Beside do
@@ -303,7 +303,7 @@ function Bots.cryptid(actor, kit)
 				target, d = s, away
 			end
 		end
-		if not target or d > 20 or target ~= at then
+		if not target or d > 20 or target ~= at or target.numb or target.char:GetAttribute("Soaked") then -- (somebody in the water has to come out of it soon: Game/Shore)
 			at, since = target, os.clock()
 		elseif os.clock() - since > 9 then
 			shunned[target], at = os.clock() + 25, nil

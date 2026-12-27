@@ -96,7 +96,7 @@ local function face(s)
 end
 
 local function solid(c, on) -- its own shape bumps into walls, or the copy's
-	for _, name in { "Hull", "Shins" } do
+	for _, name in { "Hull", "Shins", "Space" } do
 		local p = c.char:FindFirstChild(name)
 		if p then
 			p.CanCollide = on
@@ -120,7 +120,8 @@ function Disguise.wear(c, s, long)
 		box.CollisionGroup = hull.CollisionGroup -- Game/Ward still keeps it out
 		solid(c, false)
 	end
-	for name, value in { Mask = true, Alive = true, LightOn = true, Pitch = 0, FaceId = s.char:GetAttribute("FaceId") } do
+	-- Lamp: the look of their flashlight, if they have one. Hurt: they pant, so it does too
+	for name, value in { Mask = true, Alive = true, LightOn = true, Pitch = 0, FaceId = s.char:GetAttribute("FaceId"), Lamp = s.char:GetAttribute("Lamp"), Hurt = s.char:GetAttribute("Hurt") } do
 		m:SetAttribute(name, value)
 	end
 	c.mask, c.maskOf, c.maskUntil, c.said = m, s, os.clock() + long, false
@@ -178,8 +179,31 @@ function Disguise.say(c)
 	Calls.say(s.lastCall, head.Position, { who = s.name, flat = true })
 end
 
+-- A face it knows, of somebody who is still here. Whoever is dead or got out was announced: that face would give it away at once
+-- (Brady, 27 Dec 2026). Right after a kill it wears theirs without asking, before anybody knows (finisher).
 local function known(c, s)
-	return s and (c.faces[s] or 0) >= A.Learn and models[s] ~= nil
+	return s and (c.faces[s] or 0) >= A.Learn and models[s] ~= nil and s.alive and not s.aboard and not s.char:GetAttribute("Out") and s.char:IsDescendantOf(workspace)
+end
+
+-- Whose it takes when it doesn't choose: the last one again, but rather somebody who isn't close by. Then whoever is farthest away.
+local function offer(c)
+	local best, far
+	for s in c.faces do
+		if known(c, s) then
+			local d = (s.root.Position - c.root.Position).Magnitude
+			if d >= A.Near and s == c.lastFace then
+				d = math.huge
+			end
+			if not far or d > far then
+				best, far = s, d
+			end
+		end
+	end
+	c.offered = best
+	local id = best and best.char:GetAttribute("FaceId")
+	if c.char:GetAttribute("NextFace") ~= id then
+		c.char:SetAttribute("NextFace", id)
+	end
 end
 
 -- May it fold now? nil or a face it doesn't know: no, and the wait doesn't begin.
@@ -188,7 +212,10 @@ local function ask(c, value)
 		Disguise.drop(c, "back")
 		return false
 	end
-	local want = c.lastFace
+	if not known(c, c.offered) then
+		offer(c)
+	end
+	local want = c.offered
 	if type(value) == "table" and type(value.face) == "number" then
 		want = nil
 		for s in c.faces do
@@ -198,16 +225,6 @@ local function ask(c, value)
 		end
 	end
 	if not known(c, want) then
-		want = nil
-		if not (type(value) == "table" and value.face) then
-			for s in c.faces do
-				if known(c, s) then
-					want = s
-				end
-			end
-		end
-	end
-	if not want then
 		hint(c, "Look at somebody first, until you know their face")
 		return false
 	end
@@ -238,7 +255,6 @@ local function learn(c, dt)
 				c.faces[best] = 0
 				return
 			end
-			c.lastFace = c.lastFace or best
 			if not c.killing then -- not across the finisher
 				hint(c, "You can look like " .. best.name .. " now")
 			end
@@ -263,6 +279,10 @@ end
 
 function Disguise.step(c, dt)
 	learn(c, dt)
+	if os.clock() > (c.offerAt or 0) then
+		c.offerAt = os.clock() + 0.5
+		offer(c)
+	end
 	if c.mask then
 		follow(c)
 		if os.clock() > c.maskUntil and not c.killing then
@@ -328,8 +348,12 @@ function Disguise.start(kit)
 	Combat.ask, Combat.finisher = ask, finisher
 	Combat.fold = function(who, stopped) -- the end of the wind-up (Combat, Abilities.Double)
 		if not stopped and who.wants then
+			if not known(who, who.wants) then -- they got out while it folded
+				hint(who, who.wants.name .. " is gone")
+				who.wants = nil
+			end
 			local few = #Actors.survivors() <= 3
-			if not Disguise.wear(who, who.wants, math.max(LEAST, (few and A.Few or A.Long) * (1 - (who.burnt or 0)))) then
+			if not who.wants or not Disguise.wear(who, who.wants, math.max(LEAST, (few and A.Few or A.Long) * (1 - (who.burnt or 0)))) then
 				who.abilityAt = os.clock() + Config.Cancel
 				ready(who, "AbilityReadyAt", who.abilityAt)
 			end

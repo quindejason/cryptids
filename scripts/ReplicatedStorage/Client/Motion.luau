@@ -32,6 +32,7 @@
 local Moves = require(script.Parent.Parent.Shared.Moves)
 local Curve = require(script.Parent.Parent.Shared.Curve)
 local Wings = require(script.Parent.Wings)
+local Sack = require(script.Parent.Sack)
 
 local Motion = {}
 Motion.__index = Motion
@@ -116,7 +117,7 @@ function Motion.new(char, id)
 			end
 			local weld = at:FindFirstChildOfClass("Weld")
 			local on = self.rest[at.Name] or weld and weld.Part0 and self.rest[weld.Part0.Name] and self.rest[weld.Part0.Name] * weld.C0 * weld.C1:Inverse()
-			self.bones[d.Name] = { bone = d, q = cf.Rotation, back = cf.Rotation:Inverse(), at = on and on * cf.Position }
+			self.bones[d.Name] = { bone = d, q = cf.Rotation, back = cf.Rotation:Inverse(), at = on and on * cf.Position, up = d.Parent:IsA("Bone") and d.Parent.Name or nil }
 		end
 	end
 	self.size = char:GetScale()
@@ -296,6 +297,7 @@ function Motion:hand(side, grip, fan)
 	curl(self, side, "Ring", mix(12, 70, grip) - 14 * fan + wave, mix(16, 62, grip), mix(8, 42, grip), -13 * fan)
 end
 
+local UNDER = {}
 local FLOW = 0.17 -- seconds. Whenever a new move, pose or kill cuts into another one, what is left of the difference fades out in that time (Brady, 27 Dec 2026: "animations transition smoothly into eachother")
 -- Plays one of the moves in Moves[id].Acts.
 function Motion:play(name, speed)
@@ -487,12 +489,16 @@ function Motion:update(dt)
 	local stunned = char:GetAttribute("Stunned") == true
 	local flying = char:GetAttribute("Gliding") == true
 	local pose = char:GetAttribute("Pose")
-	self.kill = ease(self.kill, killing and 1 or 0, killing and 16 or 6, dt)
+	self.killFor = killing and (self.killFor or 0) + dt or nil
+	if killing and spec.killIn then -- a body that has far to go into its finisher (a sack off its shoulder) gets there in this time, slow out and slow in
+		self.kill = max(self.kill, smooth(0, spec.killIn, self.killFor))
+	else
+		self.kill = ease(self.kill, killing and 1 or 0, killing and 16 or 6, dt)
+	end
 	self.stun = ease(self.stun, stunned and 1 or 0, stunned and 18 or 5, dt)
 	if killing and not self.killT and self.kill > 0.02 then
 		self.joins = true
 	end
-	self.killFor = killing and (self.killFor or 0) + dt or nil
 	self.killT = killing and Moves.clock(self.id, self.killFor) or nil
 	self.killEnd = self.killT or self.killEnd -- broken off, it lets go from where it was, not from how it would have ended
 	local _, floor = self:ground(cf.Position)
@@ -564,11 +570,13 @@ function Motion:update(dt)
 		self.warm = self.warm and self.warm > 0 and self.warm - dt or nil
 		self:bonesOut(at, told)
 		tally = told > 0 and Curve.at(count.keys, at) or nil
-		self.low = ease(self.low or 0, self.moving and 0 or 1, self.moving and 6 or 4.5, dt) -- standing still he goes down on his heels over it
+		-- standing still he goes down on his heels over it. Eased twice: he starts to go down slowly, a body doesn't drop in the frame its feet stop
+		self.lowTo = ease(self.lowTo or 0, self.moving and 0 or 1, self.moving and 7 or 5.5, dt)
+		self.low = ease(self.low or 0, self.lowTo, 11, dt)
 		kneels = tally and count.Down and Curve.at(count.Down, at)
 	end
 	local kills = self.kill > 0.01 and spec.Kill and Curve.at(spec.Kill, self.killT or self.killEnd or 99) -- over: from how it ends
-	self.joining, self.joins = self.joins, nil
+	self.joining, self.joins, self.doing = self.joins, nil, weight
 	self.sinceCut = self.joining and 0 or (self.sinceCut or 1) + dt
 	self.left = 1 - smooth(0, FLOW, self.sinceCut) -- was = every number as it was drawn last, rests = what still fades out of it
 	local function layer(name, base)
@@ -580,7 +588,10 @@ function Motion:update(dt)
 		end
 		local function over(s, w)
 			if s and w > 0 and (s[1][name] or s[2][name]) then
-				local a, b, c = Curve.value(s, name, base, 1), Curve.value(s, name, base, 2), Curve.value(s, name, base, 3)
+				-- A key that says nothing about this joint means "as it is under this move", not "at rest": or the joint would jump
+				-- at the first key that does speak, whenever something else still holds it (he swings while he still kneels over the sack)
+				UNDER[1], UNDER[2], UNDER[3] = x, y, z
+				local a, b, c = Curve.value(s, name, UNDER, 1), Curve.value(s, name, UNDER, 2), Curve.value(s, name, UNDER, 3)
 				x, y, z = mix(x, a, w), mix(y, b, w), mix(z, c, w)
 			end
 		end
@@ -940,11 +951,8 @@ function Motion:bend(name, turn)
 	end
 end
 
---[[ El Silbón's sack off his shoulder. Held = 1: it hangs on his right fist, and points along SackDir (seen from his middle).
-     Fat = how far its sides bulge, on top of everybody who is in it already (attribute Sack). Kick = how much it still moves.
-     Opened = the open sack instead of the shut one: the middle of its rim is at Mouth, and it faces MouthDir. ]]
-local UP, BEHIND = { 0, 1, 0 }, { 0.4, 0.1, 0.9 } -- as it lies on his shoulder: so it never turns over on its way to his hand or back
-local SACK_THICK = 0.75 -- from the middle of its far end to the outside
+-- As his sack lies on his shoulder: so it never turns over on its way to his hand or back.
+local UP, BEHIND = { 0, 1, 0 }, { 0.4, 0.1, 0.9 }
 -- Something long hangs from at and ends at ends (seen from the root part), and is so thick around its end. The turn around at
 -- that puts it onto the ground if it would go into it, or nil. It feels for the real ground, up to a step of 1.2 studs.
 function Motion:rests(at, ends, thick)
@@ -964,69 +972,89 @@ function Motion:lay(name, on, want)
 	local p, here = self.bones[name].at, self.D[on]:Inverse() * want
 	self:bend(name, CF(here * p - p) * here.Rotation)
 end
+--[[ El Silbón's sack has weight: Client/Sack lets it hang from his fist, swing on and come to rest, and opens its mouth. Nothing is
+     swapped any more. The move says: Held = 1: it hangs from his right fist and points along SackDir (seen from his middle), its back to
+     SackUp, bent by Sack1 to Sack3. Lead = how much the move holds it there against its weight, Exact = 1: within half a stud, around the
+     hit (Shared/Swings decides the hit from the same move). Opened = how far its mouth is open: the middle of it is at Mouth then and
+     faces MouthDir. Fat = how far its sides bulge, on top of everybody who is in it already (attribute Sack). ]]
+local DEEP = CF(0, -60, 0)
 function Motion:sack(layer, turns)
-	local fist = self.bones.Sack0
-	if not (fist and self.bones.Sack3) then -- the rest may still be on its way
+	local sack = self.bag
+	if sack == nil then
+		sack = Sack.new(self.bones, self.spec.bag, self.size) or false
+		self.bag = sack
+	end
+	if not sack then -- a body with the old sack, or none
 		return
 	end
-	local D, size, time = self.D, self.size, self.time
-	local held, dt = layer("Held", ZERO), self.dt or 1 / 60
-	held = self.heldNow and clamp(held, self.heldNow - 6 * dt, self.heldNow + 12 * dt) or held -- it is heavy: it never flies from his shoulder to his hand, or back, in a frame or two
-	self.heldNow = held
-	if held > 0.001 or layer("Carry", { 1, 0, 0 }) < 0.999 then
-		local p, carry, back = fist.at, self.spec.carry.Right, D.UpperTorso
-		local grip = D.RightHand * (self.pivot.RightWrist + carry.turn:Inverse() * (p - carry.at * size)) -- the same spot in his palm
-		local turn = along(V3(layer("SackDir", BEHIND)).Unit, V3(layer("SackUp", UP))) * along((self.bones.Sack1.at - p).Unit, Vector3.yAxis):Inverse()
-		local at = grip -- his hand never leaves its neck, only the way it hangs changes on the way to his back
-		local whole = CF(at) * back.Rotation:Lerp(turn, held) * CF(-p)
-		local far = whole -- where its far end gets to with everything bent
-		for _, name in { "Sack1", "Sack2", "Sack3" } do
-			local q = self.bones[name].at
-			far *= CF(q) * turns[name] * CF(-q)
-		end
-		local ends = far * (self.bones.Sack3.at - V3(0, 0.5 * size, 0))
-		local lift = self:rests(at, ends, SACK_THICK * size)
-		if lift then -- it lies on the ground, never in it
-			whole = CF(at) * lift * CF(-at) * whole
-		end
-		self:lay("Sack0", "UpperTorso", whole)
+	local D, size, p = self.D, self.size, self.pivot
+	-- The world it hangs in is his body with the unevenness taken out. Somebody else's body arrives in uneven steps (measured on a
+	-- bot at an even walk: 0.41 and 0.14 studs a frame in turns). Hung in the real world the sack takes no part in that, so it
+	-- shook against his back by a quarter of a stud. Hung here it is drawn with every step he is drawn with, and still feels
+	-- every real start, stop and turn, a twentieth of a second late.
+	local now, calm, was = self.root.CFrame, self.calm, self.rootWas
+	local step = min(self.dt or 1 / 60, 0.1)
+	if not calm or not was or self.still then
+		calm = now
+	elseif (now.Position - was.Position).Magnitude > max(0.9 * size, 55 * step) then
+		-- faster than anybody walks or runs: he was put there (a finisher, a lunge that arrives in pieces: measured 1 to 2 studs
+		-- in one frame and none in the next). It goes with him as it is
+		local to = now * was:Inverse()
+		sack.heft:carry(to)
+		calm = to * calm
 	else
-		self:bend("Sack0", ID)
+		calm = calm:Lerp(now, 1 - exp(-step / 0.05))
 	end
-	local full = min((self.char:GetAttribute("Sack") or 0) * 0.13, 0.5)
-	local fat, kick = layer("Fat", { full, 0, 0 }), layer("Kick", ZERO)
-	fat = max(fat, full) * size
-	for i, name in { "Left", "Right", "Front", "Back" } do
-		local d = i < 3 and V3(i * 2 - 3, 0, 0) or V3(0, 0, i * 2 - 7)
-		self:bend("SackFat" .. name, CF(d * (fat + kick * 0.2 * size * max(0, sin(time * (13 + 2.3 * i) + i * 2.1)))))
+	self.calm, self.rootWas = calm, now
+	local W = calm
+	local carry = self.spec.carry.Right
+	local w = self.bagIn
+	if not w then
+		w = { bends = {}, bodies = {} }
+		self.bagIn = w
 	end
-	local open = layer("Opened", ZERO) > 0.5
-	if open then
-		local d = V3(layer("MouthDir", UP)).Unit
-		local mouth = V3(layer("Mouth", ZERO)) * size + (self.nudge or Vector3.zero)
-		local told = self.nudge and smooth(0, 1, self.tally or 0) or 1
-		if told < 1 then -- on its way to the ground and back it hangs on his hand, right where the shut one was
-			local wrist = D.RightHand * self.pivot.RightWrist
-			mouth = (wrist - V3(layer("Rim", ZERO)) * size / max(told, 0.3)):Lerp(mouth, smooth(0.5, 1, told))
+	w.root, w.joined, w.lies = W, D.UpperTorso, D.UpperTorso
+	w.fist = D.RightHand * (p.RightWrist + carry.turn:Inverse() * (sack.rest[1] - carry.at * size)) -- the same spot in his palm
+	w.held, w.lead, w.exact = (layer("Held", ZERO)), (layer("Lead", ZERO)), (layer("Exact", ZERO))
+	w.dir, w.up = V3(layer("SackDir", BEHIND)), V3(layer("SackUp", UP))
+	w.bends[1], w.bends[2], w.bends[3] = turns.Sack1, turns.Sack2, turns.Sack3
+	local told = self.spec.Counting and smooth(0, 1, self.tally or 0) or 0
+	-- to count, it comes off his shoulder first and opens on the way down. Never while he swings it: counting can start in the
+	-- middle of a swing (a bot does it in every round), and a sack that opened there flicked its loose end a stud a frame, measured
+	-- three times in one round, as his fist passed over its mouth. A move that opens it itself (the finisher) says so with Opened
+	-- And only as far as it already hangs from his fist the way it will hang open: after a swing it first has to come down from
+	-- his shoulder. Opened on the way, its mouth went round with the tumbling neck (45 degrees in a frame, the end 0.85 studs)
+	local hangs = if self.still then 1 else smooth(-0.1, 0.6, sack.faces or 1)
+	w.open = max(smooth(0.6, 1, told) * (1 - (self.doing or 0)) * hangs, layer("Opened", ZERO) / 0.95)
+	w.mouth, w.out = V3(layer("Mouth", ZERO)) * size + (self.nudge or Vector3.zero), V3(layer("MouthDir", UP))
+	local under = sack.heft.x and sack.heft.x[5] or W * sack.rest[5]
+	w.floor = self:ground(under:Lerp(W * w.mouth, sack.k)).Y
+	local function line(i, a, b, r, k)
+		local t = w.bodies[i]
+		if not t then
+			t = {}
+			w.bodies[i] = t
 		end
-		local want = CF(mouth) * along(d, Vector3.xAxis) * along(Vector3.yAxis, Vector3.xAxis):Inverse() * CF(-self.bones.Open.at)
-		self:lay("Open", "UpperTorso", want)
-		for i, b in self.pile or {} do -- what sticks out of it
-			b.weld.C0 = (D.UpperTorso * self.rest.UpperTorso):Inverse() * want * CF(self.bones.Open.at) * Motion.inside(self.spec.Counting.inside[i], size)
-		end
+		t[1], t[2], t[3], t[4] = W * a, W * b, r * size, k or 1
 	end
-	local early = self.warm ~= nil
-	if early and not open then
-		self:lay("Open", "UpperTorso", CF(0, -60, 0))
+	line(1, D.LowerTorso * V3(0, -0.3 * size, 0), D.UpperTorso * V3(0, 2.4 * size, 0), 0.5)
+	line(2, D.Head * V3(0, 3.6 * size, -0.4 * size), D.Head * V3(0, 4.3 * size, -0.5 * size), 0.55)
+	-- His legs: only while he carries it. A swing is drawn to pass in front of him as he stands; a leg that strides into that path
+	-- would catch the sack for a few frames and then let it fly round (measured: 1.7 studs in one frame). It goes on through instead.
+	local legs = 1 - (self.doing or 0)
+	for i, side in { "Left", "Right" } do
+		local knee = D[side .. "UpperLeg"] * p[side .. "Knee"]
+		line(1 + 2 * i, D.LowerTorso * p[side .. "Hip"], knee, 0.3, legs)
+		line(2 + 2 * i, knee, D[side .. "LowerLeg"] * p[side .. "Ankle"], 0.22, legs)
 	end
-	if open ~= (self.opened or false) or early ~= (self.early or false) then
-		self.opened, self.early = open, early
-		for name, seen in { Sack = not open, SackOpen = open or early, SackInside = open or early } do
-			local p = self.char:FindFirstChild(name)
-			if p then
-				p.Transparency = seen and 0 or 1
-			end
-		end
+	w.count, w.fat, w.still = self.char:GetAttribute("Sack") or 0, (layer("Fat", ZERO)), self.still -- still: one picture is wanted (CasePose), so it is worked out until it hangs
+	sack:step(min(self.dt or 1 / 60, 0.1), w)
+	local seen = sack.k > 0.45 -- what sticks out of it: deep in the bag until its mouth is open
+	for i, b in self.pile or {} do
+		b.weld.C0 = seen and (D.UpperTorso * self.rest.UpperTorso):Inverse() * sack.inside * Motion.inside(self.spec.Counting.inside[i], size) or DEEP
+	end
+	if Motion.knocked and sack.knock > 0 then
+		Motion.knocked(self, sack.knock, sack.knockAt)
 	end
 end
 
@@ -1054,7 +1082,6 @@ function Motion.inside(b, size)
 	local v = b[3]
 	return CF(V3(v[1], v[2], v[3]) * size) * ang(v[4], v[5], v[6]) * CFrame.Angles(0, 0, pi / 2)
 end
-local DEEP = CF(0, -60, 0)
 function Motion:bonesOut(at, told)
 	local count, char = self.spec.Counting, self.char
 	if not count.hold then
@@ -1093,9 +1120,10 @@ function Motion:bonesOut(at, told)
 		b.part.Transparency = (i == which or self.warm) and 0 or 1
 		b.weld.C0 = (self.warm and DEEP or ID) * b.c0
 	end
+	local seen = self.bag and self.bag.k > 0.45
 	for _, b in self.pile do
-		b.part.Transparency = (self.opened or self.warm) and 0 or 1
-		b.weld.C0 = self.opened and b.weld.C0 or DEEP
+		b.part.Transparency = (seen or self.warm) and 0 or 1
+		b.weld.C0 = seen and b.weld.C0 or DEEP
 	end
 end
 
@@ -1121,28 +1149,13 @@ function Motion:trim(layer)
 	self:bend("HatBack", ang(-back))
 	self:bend("HatLeft", ang(0, 0, -sides))
 	self:bend("HatRight", ang(0, 0, sides))
-	local hf = self.spec.heft
-	local thud, sway = 0, 0
-	if hf and hf.sack then -- what he carries lands after he does
-		local two = self.mv * (1 - self.air)
-		thud = hf.sack * two * thump(2 * self.phase - 2.2 * hf.lag, 1)
-		sway = hf.sack * two * cos(self.phase * TAU - 2 * hf.lag * pi)
+	if self.spec.bag then -- his sack: the move only bends it, its weight does the rest (Client/Sack)
+		local turns = {}
+		for _, name in { "Sack1", "Sack2", "Sack3" } do
+			turns[name] = ang(layer(name, none))
+		end
+		self:sack(layer, turns)
 	end
-	local drag = 0 -- and goes on the old way when he turns
-	if self.spec.turnLead then
-		local dt = self.dt or 1 / 60
-		local pull = clamp(-self.yawRate * 11, -34, 34)
-		self.dragV = ((self.dragV or 0) + (pull - (self.drag or 0)) * 60 * dt) * exp(-6 * dt)
-		self.drag = clamp((self.drag or 0) + self.dragV * dt, -45, 45)
-		drag = self.drag * (1 - layer("Held", none))
-	end
-	local turns = {}
-	for n, name in { "Sack1", "Sack2", "Sack3", "SackTail" } do
-		local bx, by, bz = layer(name, none)
-		turns[name] = (n == 1 and CF(V3(layer("SackShift", none)) * size) * ang(bx + thud * 0.75, by + drag * 0.4, bz + sway * 0.3 + drag * 0.25) or n < 4 and ang(bx + thud * (0.5 + 0.25 * n), by + drag * 0.2, bz + sway * 0.3 * n + drag * 0.15) or ang(bx, by, bz))
-		self:bend(name, turns[name])
-	end
-	self:sack(layer, turns)
 	local hang = ID:Lerp(D.Head.Rotation:Inverse(), 0.8) -- hair hangs down, whatever the head does
 	self:bend("HairBack", hang)
 	self:bend("HairLeft", hang)

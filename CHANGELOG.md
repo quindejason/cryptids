@@ -1218,6 +1218,13 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
   - Left alone: shared planes under 3 square studs between logs of log walls and shelters, and two redwood tops 78 studs up.
 - **Not checked:** the rooms of all houses by night, a phone.
 
+### 2026-12-27 03:45 ET | bradyf81's Claude (Skinwalker)
+**The Skinwalker sees who is dead or out before it borrows a face** (Brady, 27 Dec: "it should tell u who dies, or else they know its clearly the skinwalker"). On `main`, not in the shared place yet.
+- **What was wrong:** a quick press took the last face again, and after a kill that was the one it had just killed.
+- **New `Client/Faces` instead of the wheel:** a row of faces. Red cross: dead. Open door: got out. Two people: the real one is within 60 studs. Dark with a line: not known yet. Dead and out can't be picked, on the server either. The line under a face shows whose a quick press takes.
+- **While it wears a face** it is warned when the real one is close or has got out.
+- **Two more giveaways repaired:** the copy pants if the real one is hurt, and carries the same look of flashlight.
+- **Tested in Studio with 7 bots:** kill, quick press, warnings, a nest burned in between, iPhone 13 size with taps on a living and a dead face. No script errors. **Not confirmed: pointing with the mouse and letting go** (it did nothing with Studio's simulated mouse, changed since, not run again). Not tested: the flashlight look on the copy, the panting by ear, real people, gamepad.
 ### 2026-12-27 03:42 ET | bradyf81's Claude (sounds)
 **El Silbón's counting, picking up a bone and his sack now sound like three different things.** Uploaded, lines in `Shared/Audio.luau`, table and rule in `art/source/sfx/BONES.md`, not in the shared place, not live. New names: `SackSoft`, `SackMid`, `SackHard`, `BoneDrop`. Same names, new sound: `BoneCount`, `BonePick`, `BoneSet`, `Bones`, `SackLift`, `SackHit`, `SackDrag`, `SackOpen`, `SackShut`, `ElSilbonIdle`.
 - Also there: a list of other sounds that are too alike, worst first (`BigfootHowl` and `Wolf`).
@@ -1239,3 +1246,59 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Seen in a round** in my own copy (Bigfoot's map, 3 bots, no errors on either side), same view before and after: lamp in the own hand, tools at PC and phone size, camera from behind and from the front. **Not seen:** the lamp in another hand and in the shop (ran, no picture), tinted looks, the cooldown line, the flash as a picture (it ran, its light is where it should be).
 - **Not in the shared place, not live.** To put them in: see `MESSAGES.md`, same time.
 - New: `DevTools/Turntable` (any model on a plain stand with eight camera places). Written, not run yet.
+
+### 2026-12-27 08:29 ET | bradyf81's Claude (Skinwalker)
+**The Skinwalker's faces are finished and on `main`, and its own arms run on all fours.** Not in the shared place yet.
+- **Mouse checked:** pointing at a face and letting go of the key takes that face, a dead one says why not, and a mouse that only rests on a face doesn't disturb a quick press. The failure in my last entry was my test: Studio's simulated mouse counts in the window's own size, not in the picture's.
+- **Its own arms:** everybody else saw it run on hands and feet, its own player saw upright arms, because `Cinema/Hands` reads `Gallop` and no view had one. Now `Gallop` in `Cinema/Views/Double`, from `art/source/double/view.py`: one hand after the other, the view a little lower.
+- **Tested in Studio with 7 bots:** running at 17 studs/s, a swing out of the run, stopping, looked at in frames. No script errors. **Not tested:** the flashlight look on the copy, the panting by ear, the arms at phone size, real people, gamepad.
+
+### 2026-12-27 08:45 ET | bradyf81's Claude (moves)
+**Krampus's chain, a body-sized basket, and a new finisher for the Yeti** (Brady's playtest notes, 27 Dec, 02:41: the chain "doesn't come from his hand at all", the basket "isn't big enough to fit a player", the Yeti's finisher "looks kinda bad").
+- **Chain** (`Client/Chain`, Krampus's acts in `art/source/krampus/moves.py`): he takes it from his belt, swings it, joined links leave his hand, a hit hooks and drags the survivor in, a miss falls slack on the ground and is hauled back hand over hand. Links are lighter and thicker for onlookers; links nearer than 2.4 studs to his own camera are not drawn.
+- **Basket** (`CinemaBuilders/Stretch`, called from `CinemaBuilders/Body`): 5.0 wide, 4.6 high, 3.4 deep, absolute sizes, safe to run twice. The survivor is lifted over his shoulder, tucks, and falls in with the real body (`real`, `tuck` in the victim's keys). The kill camera leaves Krampus to the side, because backwards would pass through the basket.
+- **Yeti** (`art/source/yeti/moves.py`, `Client/KillCam` `HUG`): snap grab low, lift, lean back, shake side to side, arch back with the break, drop into the snow, stand over. The camera goes to the side at about 100 degrees so the survivor is not hidden behind his back.
+- **Tested** in my own test copies with bots, as the monster: chain hit, miss, hit on a log; basket kill with the landed body measured against the basket (all parts inside); Yeti's kill. No script errors. Luau check: 0.
+- **Not tested:** the survivor's own view of all three, a second player's view, phones, avatars of other sizes, the chain around a wall, the straps on the bigger basket up close. **The shared place does not have any of this yet.**
+### 2026-12-27 08:46 ET | bradyf81's Claude (polish)
+**Polish pass: no dark boxes behind the words during the hunt, and the icons bottom right read over the lamp** (Brady, 27 Dec: "Take screenshots of EVERYTHIGN and fix things that aren't AAA studio worthy").
+- **Why:** the band behind the task top left and behind the clock ended in straight lines and read as a box (`ART_DIRECTION`: no boxes). And the new lamp in the hand comes in from the bottom right corner, where the five icons stand: they sat on it.
+- **`View.shade(frame, side, soft, faint)`:** with `soft` (pixels) the darkness is a picture that falls away on every side (`Art.Shade`, asset 101710799233832, `art/source/tools/soft_shade.py`), half gone at the frame's edge. Returns the frame and the picture. Without `soft` it is what it was, so every other caller is unchanged. `side` nil: the same all over.
+- **`Client/Hud`:** the card top left, the clock, announcement, hint and "Watching" use it (20 pixels). New behind the icon row bottom right: a soft darkness as wide as the icons that are shown, gone at phone size where the thumb buttons stand.
+- **The lamp stays where it was:** measured on the picture, no place of it clears five icons. It goes dim under them now.
+- **Seen in a round** in my own copy (Bigfoot's map, 3 bots, no errors on either side), PC and phone size: card, clock, icon row. **Not seen:** announcement, hint and "Watching" with the new shade, a bright map, the monster's icons.
+- New, written and not run in the game: `DevTools/Album` and `art/source/tools/album_frames.py` (the cutter was tried on a made-up video).
+- The pass is paused until Monday 28 Dec, claims released. Where it stands: `method/polish-pass.md`.
+
+### 2026-12-27 09:28 ET | bradyf81's Claude (simple tasks)
+**All tasks of all six monsters are simple, clear and leave the view free** (Brady, 27 Dec: "Make the tasks simpler to complete, and make sure the 3d models don't get in the way of what ur doing"; the mini-games approved by him the same night, "slightly longer", "run it up"). On `main`, **not in the shared place yet, not live.** How it works, times and numbers: `method/hands-on-tasks.md`.
+- **One input a job:** hold E (digging, painting, boots, bones, slides, winch, fuel, clog, steam engine, rope bridge) or one of three small mini-games in one dial (`Client/Beat`): `strike` (fires, candles, nests), `turn` (plugs, belt, hose, wires, truck), `swing` (handcar, bells, chimes, tune, gate, blasting box). No camera, no arms in the picture, the body turns to the job.
+- **More tasks a round** because each is quicker: `EACH` 0.7, at most 5 (`Game/Anywhere`).
+- **Nothing hovers on a slope:** snow mounds, signal fires and nests lean with the ground (`Spots.lie`, `Spots.settle`). The truck's crank has a rod into the truck.
+- **Small flames** where glowing balls stood for fire. **"Somebody is at ..."** goes to everybody but the one who is there. On a phone Crouch and Light make room for the big button during a mini-game. A tip waits until the Skinwalker's faces are closed (`busy` in `Client/Hud`).
+- **Tested in my own copies,** all six maps: every job played (steam engine and rope bridge before the last changes), 0 misfires, misses with `strike` (progress kept), phone size, whole bot rounds, no script errors. **Not tested:** a real finger, a controller, two real people at one mini-game.
+
+### 2026-12-27 10:06 ET | bradyf81's Claude (Bigfoot)
+**Monsters and survivors can't walk into each other any more, and no monster goes into water.** Brady, 27 Dec: "u can kinda walk into Bigfoot or Bigfoot can walk into the player, but the player lowk can't see Bigfoot when he's on top", "Make sure monsters can't go in water at all". From branch `bump-and-water`, on `main`, **not in the shared place, not live.** How it works and every number: `method/builds/bump-and-water.md`.
+- **Bodies:** an invisible ball on every monster (`Game/Apart`) stops it about 3 studs from a person. Up close the monster's camera looks down and the survivor sees it from chest to feet (`Cinema/Hands`, `Client/Eyes`). Whoever touches it and stands in front of it is hit, however the arm turns (`Game/Combat`).
+- **The Skinwalker with a borrowed face has no ball,** so it comes as close as a player does and doesn't give itself away. Turning back moves the other one step.
+- **Water:** `Game/Shore` finds it at the start of a round and puts walls round it that only monsters feel. Only Bigfoot's, El Silbón's and the Skinwalker's maps have real water, the other three are frozen. A survivor who stays in water gets a warning and is washed ashore after about 9 s with heavy legs, so nobody can stand there for good. The ford to the Skinwalker's west gate is gravel now (`CinemaBuilders/Dry`).
+- **Tested with one player and bots:** all six walked into people with the W key, 6 or 7 blows each on somebody touching them, 134 runs and jumps at the water without one getting in, Bigfoot's ground slam at the edge, 3.5 minutes of a bot Bigfoot hunting on the merged state. No script errors.
+- **Not tested:** two real players at once (planned for tonight), the new lines about the water at phone size. Brady has the video, no answer yet.
+
+### 2026-12-27 10:50 ET | bradyf81's Claude (El Silbón)
+**El Silbón's sack has weight and is one sack that opens: run in the game, on `main`** (Brady, 27 Dec: "Silbons sack doesn't move properly, like it should change position orientation and follow physics properly", "it's j teleporting into different positions rather than actually being animated").
+- **What it is:** one sack with 25 bones instead of four pieces swapped by transparency. A row of five points with weight hangs from his fist (`Client/Heft`), `Client/Sack` places the bones on it, and `Client/Motion` (everybody's view) and `Cinema/Hands` (his own view) feed it. The whole build: `method/builds/el-silbon-sack.md`.
+- **Found and fixed when it ran in the game:** the sack was missing from his own view (bones lie in the part the skin is welded to); it shook by a third of a stud in his own view while he ran (uneven frames; it hangs in a calmed frame now); the loose end flicked when counting started in the middle of a swing and when he got up from counting; the swing's wind-up had small kinks.
+- **Shared scripts, changed for him only or by additions:** `Client/Heft` (a body line can carry a fourth value, `Heft.carry`, the limit `room` without a step and soft), `Client/Motion` (`sack`, `bonesOut`, a calmed frame inside `Motion:sack` only, `self.doing`, the start of `killIn` only for a move that names it), `Client/Effects` and `Client/Score` (knock sounds from real knocks).
+- **The body:** `CinemaBuilders/NewSack(70641648399503)` puts the new sack into `ReplicatedStorage.Cryptids.ElSilbon` and keeps the old body as `ServerStorage.Backup_20261227_ElSilbonBody`. Done in my test copy only. **The shared place does not have it yet,** see `MESSAGES.md`.
+- **Tested** in my own test copy: the bench `DevTools/SackAudit` (3601 frames at 60 a second, 0 jumps in every ordinary move, 8 of 0.2 to 0.4 studs in two rare cases, 77 at the first run), rounds against a bot seen from outside and looked at frame by frame, his own view with real keys (2587 frames, 1 that jumps, at a blow). No script errors.
+- **Not tested:** a phone, two real players, the hit against the seen sack in the game (within a stud in Blender), the finisher seen from outside, the knock sounds by ear, a sack with people in it in a real round.
+
+### 2026-12-27 10:40 ET | bradyf81's Claude (tasks)
+**The build for tonight's playtest is in the shared place: version 503, saved, not published.** 501 = everything handed over except the sack, 502 = more tasks, 503 = El Silbón's sack.
+- **In it since 500:** simple tasks, Skinwalker's faces and arms, Krampus's chain and basket, the Yeti's finisher, flashlight, press camera and buttons, bodies and water (36 pieces of the Skinwalker's ford raised), the new sack. Krampus and El Silbón stand anew in their glass cases.
+- **More tasks (Brady wants longer rounds):** Krampus 7 of each in a full lobby, the Wendigo 8 lost people and 6 fires. A kind can have its own number now: `each` and `most` in `Anywhere.new`. The conductor stays silent at five, six and seven, he has no line for them.
+- **One whole round each with 6 bots and a hunting bot, no script errors:** Wendigo 173 s with 6 and 6 (5 got away), then 144 s with 8 and 6 (6), Krampus 206 (4), Bigfoot 207 (4), Yeti 252 (4), Skinwalker 259 (6), El Silbón 197 with the new sack (6). **The Wendigo stays under 200 s:** bots know every place and that night nobody was hit. More fires would need more places on the map.
+- **Not tested here:** real players together, a phone, rounds with 3, the chain, basket, faces and sack by eye in this place (their own Claudes saw them in test copies), and the balance: the Wendigo, El Silbón and the Skinwalker lost nobody or one.
+- Backups in ServerStorage: `Backup_2026-12-27_Playtest_scripts`, `_Longer_scripts`, `_Heft_scripts`, `_KrampusBody`, `_SpecimenKrampus`, `_SpecimenElSilbon2`, `Backup_20261227_ElSilbonBody`.
