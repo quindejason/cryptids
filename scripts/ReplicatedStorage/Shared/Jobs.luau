@@ -116,15 +116,20 @@ return {
 	} },
 	-- and somebody lies under the snow: Buried, below
 	-- The Skinwalker: blue paint round a front door. Left, right, then over it. You stand back far enough to see the whole door
-	Paint = { seconds = 7, pitch = 0, face = V3(0, 0, -1), far = 7.4, out = 0.45, stages = {
-		{ kind = "stroke", n = 2, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(-2.55, -2.4), to = V2(-2.55, 2.6), limit = 15, say = "Hold and draw the brush up the frame", sound = "PaintStroke", slip = "Clank" },
-		{ kind = "stroke", n = 2, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(2.55, -2.4), to = V2(2.55, 2.6), limit = 15, say = "Now the other side", sound = "PaintStroke", slip = "Clank" },
-		{ kind = "stroke", n = 2, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(-2.4, 3), to = V2(2.4, 3), limit = 15, say = "And over the door", sound = "PaintStroke", slip = "Clank" },
+	Paint = { seconds = 10, pitch = 0, face = V3(0, 0, -1), far = 7.4, out = 0.45, stages = {
+		{ kind = "stroke", n = 3, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(-2.55, -2.4), to = V2(-2.55, 2.6), limit = 13, say = "Hold and draw the brush up the frame", sound = "PaintStroke", slip = "Clank" },
+		{ kind = "stroke", n = 3, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(2.55, -2.4), to = V2(2.55, 2.6), limit = 13, say = "Now the other side", sound = "PaintStroke", slip = "Clank" },
+		{ kind = "stroke", n = 3, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(-2.4, 3), to = V2(2.4, 3), limit = 13, say = "And over the door", sound = "PaintStroke", slip = "Clank" },
 	} },
-	-- and its nests: a match, then the flame to the hair on both sides
-	Burn = { seconds = 5, pitch = 40, stages = {
+	-- its nests: a match, then the flame to the hair, slowly, on both sides
+	Burn = { seconds = 9, pitch = 40, stages = {
 		{ kind = "stroke", n = 1, tool = "HandMatch", hold = deg(20, 0, 122), size = 1.35, scene = { "HandMatchbox", V3(0, -0.35, -0.2), deg(0, 0, 0), 1.35 }, from = V2(-1.15, -0.25), to = V2(1.15, -0.25), fast = 5, say = "Strike the match with one quick pull", sound = "FlareLit", slip = "Snap" },
-		{ kind = "stroke", n = 3, tool = "HandMatch", hold = deg(20, 0, 122), size = 1.35, sides = true, lit = true, from = V2(0.3, 0.6), to = V2(1.5, -0.7), limit = 5, say = "Hold it to the hair, on both sides", sound = "FireWhoosh", slip = "Snap" },
+		{ kind = "stroke", n = 5, tool = "HandMatch", hold = deg(20, 0, 122), size = 1.35, sides = true, lit = true, from = V2(0.3, 0.6), to = V2(1.5, -0.7), limit = 3.2, say = "Slowly along the hair, on both sides", sound = "FireWhoosh", slip = "Snap" },
+	} },
+	-- and the gate over a road: the chain out from between the bars, then your shoulder against it. Scenarios/Double moves the gate
+	RoadGate = { seconds = 18, pitch = 4, face = V3(0, 0, -1), out = 1, many = true, stages = {
+		{ kind = "stroke", n = 8, tool = "HandChain", hold = deg(0, 0, 0), size = 0.8, from = V2(-0.7, 0.35), to = V2(1.7, -0.45), limit = 6, say = "Hold and pull the chain through", sound = "ChainHit", slip = "Clank", tick = "Ratchet" },
+		{ kind = "beat", n = 6, word = "PUSH", say = "Push when the mark is in the light", sound = "GateSqueal", slip = "Clank" },
 	} },
 	-- Mothman: three fuses into their clips, the numbers say which, and the main switch up with a bang
 	Power = { seconds = 7, pitch = 4, face = V3(0, 0, -1), stages = {
