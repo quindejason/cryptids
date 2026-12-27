@@ -8,7 +8,7 @@
               "Rag"    one end tied, the rest free: it hangs in a lull and streams in a gust
               "Plant"  stands on its foot: it leans with the gusts, and shakes when somebody runs through it
               "Turn"   turns round an axle. Windy = with the wind, otherwise always
-              "Cloth"  a mesh with bones B1..Bn from where it is held to its free end (art/source/life): every bone lags behind the one before
+              "Cloth"  a mesh with bones C<chain>_<row> from where it is held to its free end (art/source/life/cloth.py). Ax = the line it is held along, none = tied at one point; Sheet = its chains lie side by side
        G      a number: pieces with the same one move as one thing
        Piv    where it hangs or stands, Ax its line, axle or the way it points: both in the piece's own space, so a map can stand anywhere
        Len    studs from there to its weight (a plant: its height)      Give   how easily the wind takes it, 0 to 1
@@ -34,7 +34,7 @@ local RUNS = 13 -- studs a second. Walking is 10.5, a sprint 19.5, a hunter 16 a
 
 local grid, live, frame, since = {}, {}, 0, 1
 Sway.cost, Sway.moved = 0, 0 -- seconds of the last frame and how many pieces it moved: for measuring
-local bones = {} -- cloth with bones, see below
+
 
 local function seedOf(p)
 	return (p.X * 12.9898 + p.Z * 78.233 + p.Y * 3.7) % 97
@@ -46,7 +46,7 @@ end
 function Sway.clear()
 	table.clear(grid)
 	table.clear(live)
-	table.clear(bones)
+
 end
 
 function Sway.begin(map)
@@ -79,13 +79,40 @@ function Sway.begin(map)
 				it.w = 2 * math.pi * 2.3 / math.sqrt(math.max(it.len, 1)) -- a stalk of 4 studs: once a second. A clump of 9: slower
 				it.damp = 0.2
 			elseif kind == "Cloth" then
-				it.bones = {}
-				for i = 1, 40 do
-					local b = part:FindFirstChild("B" .. i, true)
-					if not b then
-						break
+				-- Every bone is a link. What it turns about, in the cloth's own space: h = the line it is held along (a rag tied at one point: the level
+				-- line across it), d = where it runs to, n = square to both. And the same two axes as the bone itself sees them, for Bone.Transform
+				local hinge, up = part:GetAttribute("Ax"), cf:VectorToObjectSpace(UP)
+				it.links, it.sheet, it.edge = {}, part:GetAttribute("Sheet"), hinge ~= nil
+				local rows = {}
+				for _, b in part:GetDescendants() do
+					local chain, row = string.match(b.Name, "^C(%d+)_(%d+)$")
+					if chain and b:IsA("Bone") then
+						b.Transform = CFrame.identity
+						local kid, d = b:FindFirstChildWhichIsA("Bone"), nil
+						if kid then
+							d = kid.WorldPosition - b.WorldPosition
+						elseif b.Parent:IsA("Bone") and b.Parent.Name ~= "Root" then
+							d = b.WorldPosition - b.Parent.WorldPosition
+						end
+						d = cf:VectorToObjectSpace(d and d.Magnitude > 0.01 and d.Unit or -UP)
+						local h = hinge and hinge - d * hinge:Dot(d) or up:Cross(d)
+						h = h.Magnitude > 0.05 and h.Unit or (math.abs(d.X) < 0.9 and Vector3.xAxis or Vector3.zAxis):Cross(d).Unit
+						local n = h:Cross(d)
+						local back = cf:ToObjectSpace(b.WorldCFrame).Rotation:Inverse()
+						chain, row = tonumber(chain), tonumber(row)
+						rows[chain] = math.max(rows[chain] or 0, row)
+						table.insert(it.links, {
+							bone = b, chain = chain, row = row, at = b.WorldPosition, h = h, n = n, d = d, hl = back * h, ql = back * (hinge and d or n),
+							p = 0, q = 0, vp = 0, vq = 0, w = 6 + 3.5 * row,
+						})
 					end
-					table.insert(it.bones, { bone = b, a = 0, b = 0, va = 0, vb = 0 })
+				end
+				for _, l in it.links do -- the first link takes most of the turn, the last ones flutter most
+					local all = 0
+					for r = 1, rows[l.chain] do
+						all += 0.5 ^ r
+					end
+					l.share, l.gain = 0.5 ^ l.row / all, 0.45 + 0.55 * l.row / rows[l.chain]
 				end
 			end
 			local c = key(at)
@@ -140,6 +167,18 @@ local function brush(it, list, now)
 				it.vx += r.way.X * kick
 				it.vz += r.way.Z * kick
 				it.hit = now
+			end
+		elseif it.kind == "Cloth" then -- only the links somebody runs through
+			if off.Magnitude < 24 then
+				local cf = it.parts[1].CFrame
+				for _, l in it.links do
+					local gap = (l.at - r.at) * FLAT
+					if gap.Magnitude < r.reach + 0.9 and r.top > l.at.Y - 2 and r.low < l.at.Y + 0.5 then
+						local push = cf:VectorToObjectSpace(r.way):Dot(l.n)
+						l.vp += (math.abs(push) > 0.2 and math.sign(push) or 1) * math.min(9, r.fast * 0.5) * l.share * 2
+						it.hit = now
+					end
+				end
 			end
 		elseif it.kind == "Span" and it.give > 0.3 then -- cloth on a line. A wire overhead isn't reached
 			local along = math.abs(off:Dot(it.axis))
@@ -221,21 +260,30 @@ local function move(it, dt, t, clock, out, n)
 	return n
 end
 
--- Cloth with bones. Each bone is a link of a chain that the wind drags along: it wants to point where the wind and its own weight pull, and it
--- gets there later than the bone before. So a wave runs down the cloth by itself, and no two pieces do the same.
+-- Cloth with bones. The wind and the cloth's own weight add up to one pull, and every link turns towards it: the first one most, the next ones
+-- a little further, each later than the one before. So a wave runs down the cloth, it hangs when the air is still and streams in a gust, and no
+-- two pieces do the same. A sheet's chains lie side by side and pass the wave on to each other; flags on a string each go their own way.
 local function drape(it, dt, t, clock)
 	local s = Wind.at(it.at, t)
-	local part = it.parts[1]
-	local dir = part.CFrame:VectorToObjectSpace(Wind.dir) -- in the cloth's own space
-	local n = #it.bones
-	for i, link in it.bones do
-		local k = i / n -- 0 where it is held, 1 at the free end
-		local quick = 3 + 5 * s
-		local a = it.give * (s * s * 1.1 * dir.X + s * 0.5 * Wind.flutter(it.seed + i * 1.7, clock - k * 0.35, quick)) -- forward and back
-		local b = it.give * (s * s * 1.1 * dir.Z + s * 0.4 * Wind.flutter(it.seed + 20 + i * 1.3, clock - k * 0.35, quick * 0.8)) -- to the sides
-		link.a, link.va = spring(link.a, link.va, a * (0.4 + 0.6 * k), 9 + 6 * k, 0.3, dt)
-		link.b, link.vb = spring(link.b, link.vb, b * (0.4 + 0.6 * k), 9 + 6 * k, 0.3, dt)
-		link.bone.Transform = CFrame.Angles(link.b, 0, -link.a)
+	local cf = it.parts[1].CFrame
+	local dir, down = cf:VectorToObjectSpace(Wind.dir), cf:VectorToObjectSpace(-UP)
+	local force = it.give * 2.4 * s * s
+	local pull = dir * force + down
+	local quick, wave = 2.5 + 5 * s, it.give * (0.05 + 0.3 * s)
+	for _, l in it.links do
+		local lag = l.row * 0.22 + (it.sheet and l.chain * 0.13 or 0)
+		local seed = it.seed + (it.sheet and 0 or l.chain * 1.7)
+		local far = pull:Dot(l.d)
+		local goal = math.atan2(pull:Dot(l.n), far + 0.15) * l.share + wave * l.gain * Wind.flutter(seed, clock - lag, quick)
+		local side
+		if it.edge then -- held along a line: it twists a little when the wind comes along that line
+			side = 0.3 * force / (1 + force) * dir:Dot(l.h) * l.share + wave * 0.6 * l.gain * Wind.flutter(seed + 31, clock - lag, quick * 0.7)
+		else -- tied at a point: it swings round to point downwind
+			side = -math.clamp(math.atan2(pull:Dot(l.h), math.abs(far) + 0.15), -0.7, 0.7) * l.share + wave * 0.8 * l.gain * Wind.flutter(seed + 31, clock - lag, quick * 0.7)
+		end
+		l.p, l.vp = spring(l.p, l.vp, goal, l.w, 0.32, dt)
+		l.q, l.vq = spring(l.q, l.vq, side, l.w, 0.32, dt)
+		l.bone.Transform = CFrame.fromAxisAngle(l.hl, l.p) * CFrame.fromAxisAngle(l.ql, l.q)
 	end
 end
 
