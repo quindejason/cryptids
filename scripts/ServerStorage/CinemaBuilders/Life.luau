@@ -33,7 +33,7 @@ local Life = {}
 
 function Life.clear(map)
 	local n = 0
-	for _, r in map.Props:GetChildren() do
+	for _, r in map:FindFirstChild("Props") and map.Props:GetChildren() or {} do
 		if r:GetAttribute("LifeMade") then
 			r:Destroy()
 		end
