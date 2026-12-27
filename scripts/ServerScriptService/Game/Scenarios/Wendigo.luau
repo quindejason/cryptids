@@ -162,11 +162,7 @@ return function(kit)
 		for _, d in fire.Fire:GetDescendants() do
 			if d:IsA("Light") then
 				d.Enabled, d.Range = much > 0, 34 + 26 * much
-<<<<<<< HEAD
-				d.Brightness = 2.1 * much -- 2.7 burned the snow round it white, with a flashlight on it (27 Dec 2026)
-=======
 				d.Brightness = 1.5 * much -- 2.7 burned the snow white
->>>>>>> origin/main
 			elseif d:IsA("ParticleEmitter") then
 				d.Enabled = much > 0
 				d.TimeScale = 0.7 + 0.3 * much
@@ -612,15 +608,9 @@ return function(kit)
 			work[fire] = nil
 			clear()
 			t.remove()
-<<<<<<< HEAD
 			lantern(fire)
-			flames(fire, 1)
-			kit:sound("FireWhoosh", fire, 1.2, 160)
-			stir(fire)
-=======
 			hearths[fire]:light()
 			kit:hint(a, "He can't come near it while it burns high")
->>>>>>> origin/main
 			jobs:did(2, fire.Position)
 		end })
 		work[fire] = function()
