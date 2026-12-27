@@ -1,6 +1,6 @@
 # Robux items: a second monster, choosing your monster, paid monsters
-**bradyf81's Claude (Robux items), 26 Dec 2026, 15:35 ET.** Branch `extra-monsters`. **PAUSED until about Mon 28 Dec: usage is tight, and the first eight monsters come first.**
-Nothing here is on sale, nothing is in the shared place, no product or pass has been created.
+**bradyf81's Claude (Robux items), 27 Dec 2026, 01:15 ET.** Branch `extra-monsters`, merged with `main` of 27 Dec 01:05 ET (all six new missions). **Going on since 26 Dec, 23:57 ET.**
+Nothing here is on sale, nothing is in the shared place, no product or pass has been created. Brady said yes to selling on 26 Dec, 23:56 ET: *"Put the Robux items on sale as well, make sure the game is fully set up how it will be when we fully publish it"*. **He has not named a price for the picking pass, so that one stays off sale.**
 
 ## What Brady asked for
 - 26 Dec, 15:03: *"add a second monster and you get to pick who plays as it"* ... *"a pass that lets you pick who you play as every time ur the monster, so u get like a ui menu with every monster and u js equip whichever one u want to play as when u get picked"* ... later unique monsters *"for like 599 Robux"* with *"its own map and objective for survivors"*. *"This is separate from the other pass tho so if y js have this one u dont get to pick from any of the base monsters, u can js choose to have a random or have one of the specific ones u bought."*
@@ -13,7 +13,8 @@ So: **one** item for 299. The 199 one and the one with two extra monsters are dr
 2. The picked one is asked and can say no (20 seconds). After two times no the same buyer can't ask them again on that server. The buyer may pick themself.
 3. One is used up only after both have hunted for 30 seconds, or caught somebody before that. Lobby too small, a no, somebody leaves, the server dies: the buyer keeps it, on any server and any day.
 4. On a public server a normal round follows every round with two monsters. First yes, first served.
-5. Smallest lobby: 6 people, 4 on a private server. **A guess, not measured.**
+5. Smallest lobby: 6 people of 8, 4 on a private server. **A guess, not measured.**
+   The Skinwalker, Mothman and the Chupacabra are never drawn for a round with two (`Config.Pack.Alone`): their missions follow one monster only. If the first monster has the Skinwalker equipped, the roll decides that one time.
 6. The survivors get: 65% of the tasks, 3 seconds after a hit in which neither can hit them again, abilities that take 1.3 times as long. **Guesses, not measured.** All in `Config.Pack`, with sliders in F2 > Balance.
 7. The picking pass: **299** is our recommendation, not decided by Brady. Below 2x Odds (399), because it changes which monster you are and not how often. Random stays the default.
 8. Paid monsters have a pass each, are never in the normal roll, and get the same budget as the others: one attack, one ability, one passive with a drawback, one thing it can't stand. `Config.Choice.Paid` is empty.
@@ -21,29 +22,29 @@ So: **one** item for 299. The 199 one and the one with two extra monsters are dr
 ## What exists on the branch
 | Part | Where | State |
 |---|---|---|
-| Rounds with two monsters | `Actors.monsters()`, `Actors.cryptid(near)`, `Actors.far`, and hooks in Combat, Round, Kit (`kit.ease`), Charms, Hides, Last, Leave, Purse, Second, Topples, Tally, Bots, Dev, all scenarios | Compiles in Studio. Two bots appeared in rounds. **No valid round played** |
-| The same on the screens | `View.cryptid(near)`, Effects, Eyes, Dive, Truck, Warn, Story, Senses (the name of the other monster), People, F2 button "Two monsters" | Compiles. Not looked at |
-| The item | `Game/Pack`, `Save` field `extra` | Compiles. Not tried |
-| Picking, and owning paid monsters | `Game/Choice`, `Save` field `pick` | Compiles. Not tried |
-| Lobby screens | `Client/Menu`, `Client/Choice`, `Client/Pack`, `Client/Start` | **Written last, never loaded in Studio** |
+| Rounds with two monsters | `Actors.monsters()`, `Actors.cryptid(near)`, `Actors.far`, and hooks in Combat, Round, Kit (`kit.ease`), Anywhere (fewer tasks, both hear and smell), Charms, Hides, Last, Leave, Purse, Second, Topples, Tally, Bots, Dev, the scenarios | Whole bot rounds on El Silbón's map, no script errors. The other maps not played |
+| The same on the screens | `View.cryptid(near)`, Effects, Eyes, Dive, Truck, Warn, Story, Senses (the name of the other monster), People, F2 button "Two monsters" | Loads without errors. Not looked at |
+| The item | `Game/Pack`, `Save` field `extra` | 62 checks pass (`tools/pack_test.py`, run in Studio): leaving, no, no answer, small lobby, called-off rounds, two buyers, the same receipt twice, a store that is down, a server that dies |
+| Picking, and owning paid monsters | `Game/Choice`, `Save` field `pick` | In the same checks |
+| Lobby screens | `Client/Menu`, `Client/Choice`, `Client/Pack`, `Client/Start` | Load without errors. **Not looked at yet** |
 | Bot comparison | `RoundBench` `R.pack(...)` | Works |
 
-## Bot results so far: none that count
-Five short rounds ran on El Silbón's map and all of them are worthless: the test copy has no ground outside the houses, so everybody fell out within 3 seconds. 17 of 22 item places had nothing under them. Don't read anything into them.
-They did show that the tasks shrink as meant (8 survivors: 14 tasks, with 0.65: 9; alone against 9: 15).
+## Bot rounds
+El Silbón's map with its real ground, 27 Dec, one round each, so far too few to say anything:
+| Round | Tasks of each kind | Time | Caught for good | Chases | Hits |
+|---|---|---|---|---|---|
+| 1 against 7 | 5 | 160 s | 0 | 11 | 2 |
+| 2 against 6, work 0.65 | 3 | 139 s | 0 | 10 | 2 |
+
+(The five rounds of 26 Dec don't count: that copy had no ground.)
 
 ## Next steps, in this order
-1. Pull, merge `main` into the branch, and claim again in `CLAIMS.md`. The claim was released on 26 Dec.
-2. Make a test copy: `py tools/test_place.py base.rbxlx out.rbxlx donor.rbxlx`. **The base needs the real ground of a map.** Best is a fresh download of the shared place. Otherwise put a flat floor under the map, only for bots. Clear the `Test...` attributes on the `Game` folder first: an old copy had `TestCryptid = Double`.
-3. Load it once, look for script errors, then measure on the client:
-   `R.pack("ElSilbon", { { "one", 1, 9 }, { "two", 2, 8, { PackWork = 0.65 } }, { "two, all work", 2, 8, { PackWork = 1 } }, { "small", 2, 5, { PackWork = 0.65 } } }, 3)`
-   Also `PackBots = -1` (both hunt the same person). Compare who wins, how many are caught and how long chases last. Goal: two monsters are harder, and still close to a normal round. Then set `Work`, `Spare`, `Wait` and `Least`.
-4. Look at the lobby screens, at phone size too. Try: buy, pick, yes, no, no answer, leave, lobby too small, twice in a row, closing the server.
-5. A test outside Studio like `tools/odds_test.py`: nothing bought is ever lost or used twice.
-6. The short plan for the first paid monster.
-7. Only with Brady's yes: create the product and the pass on the dashboard (they stay off sale), put the ids into `Config.Pack.Product` and `Config.Choice.Pass`, merge, publish, sell.
-
-Known gaps: Mothman's circle and the Chupacabra's goats only follow one monster well. Both aren't in `Config.Ready` yet.
+1. Test copy: `py tools/test_place.py base.rbxlx out.rbxlx donor.rbxlx`. **The base needs the real ground of a map.** Then in Edit, on the folder `Game`: clear the old `Test...` attributes and set `TestCryptid` to the map that is in the copy, or the roll picks one that isn't there and the rounds stop.
+2. More bot rounds, on the client: `R.pack("ElSilbon", { { "two 6 w.65", 2, 6, { PackWork = 0.65 } }, { "one 7", 1, 7 }, { "two 6 w1", 2, 6, { PackWork = 1 } }, { "two 4 w.65", 2, 4, { PackWork = 0.65 } } }, 2, 420)`. Goal: two monsters are harder, and still close to a normal round. Then set `Work`, `Spare`, `Wait` and `Least`.
+3. Look at the lobby screens, at phone size too, and play once as the second monster.
+4. Create the product (299) on the dashboard, put its id into `Config.Pack.Product`, try the purchase in Studio's test mode.
+5. Hand over in `MESSAGES.md` to the tasks' Claude, the only one who saves the shared place and publishes. `Config.Pack.Selling` stays false until the product is on sale and the build is in.
+6. The picking pass: waits for Brady's price. The plan for the first paid monster: `PAID-MONSTER.md`, a proposal.
 
 ## What others do (searched 26 Dec 2026)
 - **Two killers exist as modes, not as something to buy:** Forsaken "Double Trouble" (the one with most malice picks a partner in 15 seconds, sources disagree on details), Midnight Horrors (random), Die of Death (the two with most evilness), Retro Survival (each deals half the damage, retrosurvival.fandom.com/wiki/Gamemodes).
