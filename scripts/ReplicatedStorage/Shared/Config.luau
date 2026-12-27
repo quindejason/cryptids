@@ -114,7 +114,7 @@ Config.Charms = {
 	},
 	Bigfoot = {
 		Name = "Flash camera", Short = "Flash", Model = "CharmCamera", Icon = "Camera", Range = 34, Wide = 0.5, After = 0.35,
-		Shots = 3, Seconds = 2.6, Pace = 0.7, Rest = 5, Flinch = 0, Flash = 0.85, -- three weak ones in one camera (Brady, 26 Dec 2026). Flash = how white his screen goes
+		Shots = 3, Seconds = 2.6, Pace = 0.7, Rest = 5, Flinch = 0, Flash = 0.85, Blind = 1.3, -- three weak ones in one camera (Brady, 26 Dec 2026). Flash = how white his screen goes, Blind = seconds in which he hits nobody
 		Tip = "Take his picture. The flash blinds him", Works = "Got him! Now run", Hit = "The flash! You can't see",
 	},
 	Mothman = { -- Draws: a dive within so many studs of it goes to the lamp, and his eyes turn to it

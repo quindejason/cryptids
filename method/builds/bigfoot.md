@@ -98,6 +98,6 @@ From 524 to 690 studs across, 137 hiding places, 51 places for parts. A ring pat
 - **A loose place on a map hides what it belongs to.** `Client/Work` hid the pump round the spot you work at, because the spot's nearest model was the whole map. `whole = true` on the job keeps the parent in the picture.
 - **Put a crank in front of the visible shell, not of the collision box:** the truck's bumper stands 1.6 studs further out than its solid part.
 - **A camera of a closing film stood in a tree, one in the truck bed.** Send the film to a running round (`Remotes.Effect:FireAllClients("Closing", ...)`) and look at 1, 3 and 5 seconds.
-- **Two headlamps of 16 burned the yard white** as soon as the truck ran. 7 now.
+- **Two headlamps of 16 burned the yard white** as soon as the truck ran. 1.6 now.
 
 **Tested, on one PC:** every job by hand, both ways out, the 75 seconds, the case file; a whole round with 3 bots (work 106 s, everybody out after 151 s, he stood still); the camera from both sides; him wading. **Not tested:** people, phone, gamepad, the sounds by ear.

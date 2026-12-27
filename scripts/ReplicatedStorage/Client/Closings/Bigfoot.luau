@@ -72,7 +72,7 @@ function Films.Dawn(stage)
 	local home = stage.map.Props.CrewTruck:GetPivot()
 	for _, r in stage.riders({ CF() }, 0) do
 		local hum = r[1]:FindFirstChildOfClass("Humanoid")
-		r[1]:PivotTo(home * CF(4.6, 0.1 + hum.HipHeight + r[1].PrimaryPart.Size.Y / 2, -18) * ANG(0, 0.3, 0))
+		r[1]:PivotTo(home * CF(8.3, 0.1 + hum.HipHeight + r[1].PrimaryPart.Size.Y / 2, -18.5) * ANG(0, 0.45, 0))
 	end
 	local him = stage.monster((home * CF(-4, 0.2, -38)).Position, (home * CF(4, 0, -18)).Position)
 	local fog = stage.cloud(stage.point(V3(14, 4, 4), (home * CF(-4, 4, -35)).Position), Color3.fromRGB(150, 160, 160), 0, 20, 4, 3)

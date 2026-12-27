@@ -75,6 +75,10 @@ function Charms:hits(c, by, at)
 	end
 	c.stunnedUntil = math.max(c.stunnedUntil, now + (K.Flinch or C.Flinch))
 	c.tame, c.tameUntil = K.Pace, now + K.Seconds
+	if K.Blind then -- he runs on, but strikes nobody he can't see. A blow that is on its way goes past them
+		c.swing = nil
+		Combat.still(c, now + K.Blind)
+	end
 	if K.Still or K.NoAbility then
 		Combat.still(c, now + K.Seconds, K.NoAbility)
 	end
