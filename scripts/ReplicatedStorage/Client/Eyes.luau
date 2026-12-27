@@ -341,16 +341,17 @@ function Eyes.step(dt)
 		return
 	end
 
-	if tipped ~= CFrame.identity then
-		camera.CFrame *= tipped
-	end
+	-- all of it goes into "tipped", so that CryptidsUntip takes it off again. Laid on by itself the lean added up, frame by frame: whoever climbed over something looked at the ground
 	if (Eyes.lean or 0) > 0 and mode == "Survivor" then -- on the way through a window (Client/Vault)
-		camera.CFrame *= CFrame.Angles(-Eyes.lean * 0.6, 0, -Eyes.lean)
+		tipped *= CFrame.Angles(-Eyes.lean * 0.6, 0, -Eyes.lean)
 	end
 	Eyes.shake = math.max(0, Eyes.shake - dt * 1.4)
 	if Eyes.shake > 0 then
 		local s, t = Eyes.shake * 0.05, os.clock() * 31
-		camera.CFrame *= CFrame.Angles(math.noise(t, 1) * s, math.noise(t, 7) * s, math.noise(t, 13) * s)
+		tipped *= CFrame.Angles(math.noise(t, 1) * s, math.noise(t, 7) * s, math.noise(t, 13) * s)
+	end
+	if tipped ~= CFrame.identity then
+		camera.CFrame *= tipped
 	end
 end
 
