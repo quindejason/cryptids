@@ -281,7 +281,7 @@ function Round.playOne()
 	State:SetAttribute("MonsterName", monster and monster.DisplayName or "Bot")
 	-- The cryptid decides the map. Nobody is told before the roll, but the map goes up while only the name card stands there:
 	-- it stops the picture for almost half a second, and the roll has to run smoothly.
-	local pool = Config.pool(State:GetAttribute("OnlyPlaytest"))
+	local pool = Config.pool(test("TestPlaytest"))
 	local id = test("TestCryptid") or pool[rng:NextInteger(1, #pool)]
 	local map, fit
 	local crowd = #players
