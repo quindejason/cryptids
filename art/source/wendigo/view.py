@@ -4,6 +4,7 @@ VIEW = {
     "Eye": (0, 2.72, -1.62),                # in the body: from the root part
     "Height": 8.5, "Ahead": 1.5,            # where the camera is in the game: above the ground, and in front of the root part
     "Hat": (0, .02, -2.1),                 # how far the antlers are moved, so that their points hang into the corners of the picture
+    "Tilt": (.9, 1.1, -96, 0, .11, 1.06),   # they grow above and behind the eyes and lean over them (up, back, degrees, and where they grow from): without it their cut ends hung in the middle of the picture
     "Pole": (.9, -1, .35),
     "Extra": {"Hat": "Antlers"},
     "Grabs": False,                         # its hands are flat on the ground in the kill, not on somebody's collar
