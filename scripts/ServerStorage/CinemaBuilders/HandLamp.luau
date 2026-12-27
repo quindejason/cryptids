@@ -1,5 +1,5 @@
 --!nocheck
---[[ Puts the flashlight (art/source/timber/handlamp.py, HandLamp.glb) where the game looks for it: ReplicatedStorage.WorkKit.HandLamp,
+--[[ Puts the flashlight (art/source/timber/handlamp.py, HandLamp.glb, asset 85547874028539) where the game looks for it: ReplicatedStorage.WorkKit.HandLamp,
      a model of five meshes with the glass at 0, 0, 0, looking along -Z (Client/HandLamp).
      In Edit: require(this:Clone())(model)  with model = the asset, loaded into the place. ]]
 local V3 = Vector3.new
