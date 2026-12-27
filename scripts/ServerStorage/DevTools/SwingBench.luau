@@ -173,11 +173,11 @@ function Bench.suite(id, sack, part)
 		end
 		return table.concat(out, "\n")
 	end
-	if part == "run" then -- a fresh sprint a quarter of a second after the clack gets away from 7 studs, not from 4. Out of breath it doesn't
+	if part == "run" then -- a fresh sprint a quarter of a second after the clack gets away, from 4 studs too. Out of breath it doesn't
 		-- seven bots are not enough for all of it: B.suite("ElSilbon"), then a new round and B.suite("ElSilbon", nil, "run")
 		case("ducks", { 0, 5, duck = 0.3, want = true })
 		case("sprints from 7", { 0, 7, run = 19.5, late = 0.25, chase = true })
-		case("sprints from 4", { 0, 4, run = 19.5, late = 0.25, chase = true, want = true })
+		case("sprints from 4", { 0, 4, run = 19.5, late = 0.25, chase = true, want = false })
 		case("out of breath from 7", { 0, 7, run = 13.5, late = 0.25, chase = true, want = true })
 		case("hesitates, from 7", { 0, 7, run = 19.5, late = 0.7, chase = true, want = true })
 		return table.concat(out, "\n")

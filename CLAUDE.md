@@ -4,6 +4,8 @@ This repo is the home of **Cryptids**, a game owned by **quindejason**. It is th
 
 **Owner's rule (quindejason, 23 Dec 2026):** *"only work from the repo version, u will constantly update it."* Pull before you work, push after every working change, and never rely on an old copy or on something that only exists in a chat.
 
+**Brady's Claudes:** before any work, pull Brady's private notes (`bradyf81/private-Vault`) and run the page `CHECKS.md` there by yourself, at every stage (Brady, 26 Dec 2026). This repo is public: copy nothing from it. **Everybody else:** the same ground is covered by "What every part of the plan has to pass" in [`plan/README.md`](plan/README.md).
+
 ## The routine: every Claude, every piece of work, no exceptions
 Do this for **each task**, not only once per session. Someone else may have pushed or claimed something since you last looked.
 

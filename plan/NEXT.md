@@ -35,7 +35,7 @@ How each monster is meant to play, with sources: [`../method/monster-styles.md`]
 - The draw for who is the monster (`Game/Odds`, `Game/Chance`, `Game/Shop`, `Client/Odds`). **`Config.Odds.Selling` stays false** until Brady says yes.
 
 ## New on 26 Dec, afternoon (version 433, not published)
-- **El Silbón's end:** the chimes ring from low to high, he kneels, counts once more, and falls to dust. `Kit:finish`, `Bodies.crumble`, `State.Ending` (no red screen, no heartbeat, no buttons for him any more). Seen from both sides. A whole bot round with it is still missing.
+- **El Silbón's end:** since 26 Dec, evening: somebody plays his whole tune at the chapel or the school, he has to listen, then the closing film: he counts once more, the sack bursts, he is dust. Whole bot rounds and both sides played. Notes: `our-four/2-el-silbon.md`.
 - **Bigfoot's slam can be jumped:** the dust runs outward, whoever is in the air when it passes keeps running. Six tries of six as planned. Not looked at: whether people can read the dust.
 - **Mothman:** dive, claw, kill, storm lamp (`Game/Dive`, `Client/Dive`, `Shared/Flight`). Running out of the circle in time saves you, 6 of 6. **His mission is missing, so he stays out of `Config.Ready`.**
 - **`Game/Leave`:** ways out for any map: `Exit1..n` (attributes Title, Seats), `Bar1..n`, `ExitLamp1..n`. Used by nobody yet. For Mothman and Bigfoot's rope bridge.
@@ -72,7 +72,7 @@ How each monster is meant to play, with sources: [`../method/monster-styles.md`]
 3. **Krampus is done as the proof for the others** (26 Dec, 08:25 ET, version 380): narrow lash, bigger basket, taking the chain back, light on the kill. Left: a second objective (6), real people.
 4. **El Silbón is done as far as it goes without people** (version 395): sack, body, kneeling to count, ivory HUD for every monster (`../method/hud.md`, `../method/el-silbon-design.md`). Left: two white points for eyes, amber light on the kill. His new village is in the place (version 413), a bot round and his film are checked on it.
 5. **Hands-on tasks: built** (26 Dec, 11:10 ET). Left: a real finger, a gamepad, two people at one job, and how a slip looks to a real monster.
-6. **Second objectives: built** for all. El Silbón's chimes are live with his new village (`Chime1..7`). The Yeti got no radio: dynamite and plunger are two jobs already. **Left: time rounds against a hunting monster, then choose the length.**
+6. **Second objectives: built** for all. El Silbón's mission is new since the evening of 26 Dec (six graves, nine chimes, the tune), handed over. The Yeti got no radio: dynamite and plunger are two jobs already. **Left: time rounds against a hunting monster, then choose the length.**
 7. **Things each monster can't stand: built** (`../method/things-they-hate.md`). **The last survivor: built** (`../method/last-survivor.md`). The Yeti's weak side, hair over his eyes downhill: built. All saved in version 418. Left: real people, real sounds for the whip and the bell (stand-ins now).
 8. **Balance:** measure chases (goal 20 to 40 s, half of them escape). First bots, then people. All numbers are sliders in F2 > Balance.
 9. Hiding places on the other maps, in the same way as on Bigfoot's. (Hiding all round in a building he can't enter has its answer: the job doesn't get done and the time runs out for them. For the last one the clock stands still.)

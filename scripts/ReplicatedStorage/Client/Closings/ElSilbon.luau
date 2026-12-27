@@ -95,8 +95,16 @@ function Films.Lost(stage)
 	local shelf = ReplicatedStorage:FindFirstChild("ItemShelf")
 	local bone = shelf and shelf:FindFirstChild("Bone")
 	local there = false -- the one of the mission may still lie on it
-	for _, p in workspace:GetPartBoundsInRadius(step.Position, 2.5) do
-		there = there or bone ~= nil and p.Name ~= "Doorstep4" and bone:FindFirstChild(p.Name) ~= nil
+	for _, m in stage.map:GetChildren() do
+		local grip = m.Name == "Bone" and m:FindFirstChild("Grip")
+		if grip and (grip.Position - step.Position).Magnitude < 4 then
+			there = true
+			for _, d in m:GetDescendants() do -- the little light over things you can pick up
+				if d:IsA("BillboardGui") then
+					d:Destroy()
+				end
+			end
+		end
 	end
 	if bone and not there then
 		local m = stage.own(bone:Clone())

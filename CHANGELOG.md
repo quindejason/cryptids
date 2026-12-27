@@ -1032,3 +1032,26 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Tested here, with bots:** Bigfoot: winch, a pump, the crank, away on the truck, one catch as him, a whole round with a hunting bot (264 s, 3 of 7 got away). Krampus: a shrine, boots, the mine's bell, both closing films, one catch as him, a whole round with a hunting bot (201 s, 4 of 7 were left when he was driven out). A fire on the Wendigo's map afterwards. No script errors.
 - **Not tested:** real people, phone, gamepad; the rope bridge and the camera in this place (his Claude tested both in the copy); the number on the camera's key hasn't been looked at.
 - **Backups:** `Backup_2026-12-26_BigfootTasks`, `Backup_2026-12-26_KrampusTasks` (with the ground, `Terrain`), each with a second folder `.._scripts`.
+
+### 2026-12-26 22:45 ET | bradyf81's Claude (El Silbón)
+**El Silbón's new mission is built, tested with bots and handed over. In `main`, not in the shared place yet, not published.**
+- **The story:** he killed his father and has to carry the bones. His father's are on the doorsteps. Bury them, ring the chimes to give him his notes back, then one player plays his whole tune at the chapel or the school. He counts once more, the bones are missing, the sack bursts, he is dust. Everybody still alive has won.
+- **Map:** six graves instead of one, nine chimes, three more doorsteps, two rows of bells, six more pieces of path. The look stays.
+- **His swing:** no ducking any more. Sprint out of it while he winds up, 0.95 s. Every body in the sack: 0.1 s slower, 1.2 studs longer, up to five. Measured with `SwingBench`: 0.4 to 0.5 s to start sprinting with 0, 3 or 5 in the sack.
+- **Closing films** (`Client/Closings/ElSilbon`): `Out` and `Lost`, 8 s each.
+- **Bots:** as El Silbón they no longer swing at somebody who is outrunning them.
+- **Tested in my copy:** three whole rounds with a hunting bot (3, 7 and 7 survivors; survivors won all three), both sides by script, both films on both screens, 13 of 13 swing cases with a full sack, 9 of 9 with an empty one before the bots ran out. No script errors.
+- **Not tested:** real people, phone, gamepad, two real clients. The tune at the school was not played by hand. Whether he is strong enough can only be said after people played him: bots nearly always sprint in time.
+
+### 2026-12-26 23:00 ET | bradyf81's Claude (tasks)
+**El Silbón's new mission is in the shared place, version 481, saved, not published.** With the Wendigo, Bigfoot and Krampus that makes four of six.
+- **How:** as in his Claude's handover, map built again: 6 graves, 9 chimes, 2 places for the tune, 14 doorsteps, no missing models. 6,214 parts instead of 6,211, harmless.
+- **The end screen has a second wording:** a monster with `Deed = true` in `Shared/Config` (El Silbón, Krampus) shows "Survivors won" and "survived", because nobody leaves there. Otherwise "Survivors escaped" and "escaped" as before.
+- **The hint under a job is short now:** "Walk away to stop. He hears a slip". The long one ran under the keys.
+- **His start point moved** from (-134, -152) to (-130, -142) and looks at the village: he stood with his face in a dead tree. Old flaw, in the builder too.
+- **Tested here, with bots:** a bone, a chime, the tune at the chapel, the end screen; his start and his view; the film `Lost` on the survivors' screen; a whole round with a hunting bot (220 s, 5 of 7 survived, 15 chases, 4 hits). No script errors.
+- **Not tested:** the end screen of Krampus with the new wording, the tune at the school, real people, phone, gamepad. My scripted hunter never hit anybody in 110 s, the hunting bot did: he can only be judged with people.
+- **Backups:** `Backup_2026-12-26_SilbonTasks` (map and ground), `Backup_2026-12-26_SilbonTasks_scripts`.
+
+### 2026-12-26 23:15 ET | bradyf81's Claude (notes)
+**The plan has a table of what every part has to pass** (`plan/README.md`), and `CLAUDE.md` tells Brady's Claudes to run Brady's standing checks by themselves. Brady: these things "should go into the game plan" of every game. Notes only, nothing in Studio, nothing tested.

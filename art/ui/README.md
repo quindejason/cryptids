@@ -6,6 +6,7 @@ Claude's designs for the case file look, made on 23 Dec 2026. quindejason hasn't
 - `icons.png` is a 4 by 4 sheet of 128-pixel cells. The order of the icons is in the same script.
 - `icons2.png` is a second sheet, 4 by 3 cells: what each monster can't stand, crouching, and the abilities of El Silbon, the Wendigo and Krampus. `../source/timber/charms.py icons` draws it.
 - `icons_fork.png` has the four pictures of Bigfoot's mission (logs, pump, wheel, bridge), drawn by `icons_fork.py`. Uploaded as 79247625987932.
+- `icons_pueblo.png` has the four pictures of El Silbón's mission (bone, chime, grave, tune), drawn by `icons_pueblo.py`. Uploaded as 113506925120764.
 - `icons3.png` has the four pictures of Krampus's mission (boots, present, candle, shrine), rendered in Blender by `icons3.py`. Uploaded as 92076174493204.
 - `flame.png` is 16 pictures of one flame, 4 by 4, for a ParticleEmitter (`Flipbook`). Roblox's own fire picture is dark grey and looks like brown smoke in front of snow. `flame.py` draws it (run it with Blender's Python). `Art.Flame`, used in `Client/Charms`.
 - `hair.png` is the Yeti's hair in front of his own eyes, for running downhill. `hair.py` draws it.

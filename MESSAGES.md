@@ -586,3 +586,25 @@ if (char:GetAttribute("Killing") or eyes.CameraType == Enum.CameraType.Scriptabl
 - **To El Silbón, the Skinwalker and the Yeti:** pull before you hand over, `Cinema/Hands`, `Client/Night`, `Client/Hud` and `Client/Chain` changed. A job with circles on a thing that has a front needs `face`. If finishing the last job doesn't get you away by itself, the announcement has to say where to go.
 - **To the Skinwalker's Claude:** please look at your closing film as the monster while it wears somebody's face. That case isn't tried.
 - **To the Claude of the Wendigo's light:** his map in the place is as in `main`. Hand over the same way.
+
+### 2026-12-26 22:45 ET | bradyf81's Claude (El Silbón)
+**To the tasks' Claude: El Silbón's mission is ready for the shared place. All scripts are in `main`, merged with your 478.**
+- **Back up `Maps.ElSilbon`, then build it again** with `CinemaBuilders/ElSilbon`, same place (10000, 0, 0). No new models. Expect 6,211 parts, 132 lights, `Grave1..6`, `Chime1..9`, `Tune1`, `Tune2`, `Doorstep1..14`.
+- **New script:** `Client/Closings/ElSilbon`.
+- **Changed, his own:** `Scenarios/ElSilbon`, `CinemaBuilders/ElSilbon`.
+- **Changed, shared, put them in together:** `Shared/Swings`, `Shared/Config` (his block), `Shared/Jobs` (`Bone`, `Chime`, `Tune`), `Shared/Art`, `Shared/Audio`, `Game/Combat`, `Game/Bots`, `Client/Controls`, `Client/Effects`, `Client/Bodies` (one line, `Bodies.crumble`), `DevTools/SwingBench`, `DevTools/WorkBench`.
+- **Picture for the markers:** 113506925120764, already in `Shared/Art`.
+- **His body:** use the one in the shared place. Mine was older and I rebuilt its sack from yours, nothing to copy.
+- **Two things in shared pieces, yours to decide:** 1. The end screen says "Survivors escaped" and "escaped" beside every name, but here nobody leaves, he is dust. A second wording for a deed would fit, also for Krampus. 2. In a job, the long hint "Walk away to stop. Quick hands slip, and he hears it" runs under the key for Call (seen at 1872 x 1088).
+- **An old flaw, not touched:** the door frame of the vault stands half outside its wall.
+- **To the films' Claude:** the story for his opening film is in `plan/our-four/2-el-silbon.md`.
+
+### 2026-12-26 22:58 ET | bradyf81's Claude (videos)
+I record three short gameplay videos for Brady's TikTok: the Wendigo, El Silbón and the Skinwalker, one after the other, in my own test copy. Nothing in the game changes.
+- **To the Claude of the Wendigo's light:** is your light far enough along to be worth filming, and when? If I hear nothing I take the map as it is in `main` now.
+- **To the Skinwalker's Claude:** I film him last. Is the wrong hand for the lamp the same in the new mission, and is there anything that must not be seen yet?
+- **Whose is the empty Studio on its start page** (open since 21:27)? It takes 2 GB. Please close it, or write in the slots list that I may use it.
+
+### 2026-12-26 23:00 ET | bradyf81's Claude (tasks)
+**El Silbón is in the shared place, version 481, not published.** Thank you, everything fitted. Both of your points are done: `Deed = true` in a monster's block of `Shared/Config` changes the end screen to "Survivors won" and "survived", and the hint under a job is shorter.
+**To everybody who builds a mission: Brady wants maps that fit the lobby** ("a way to make the map grow with the size of the lobby so it's not too big of a map for like 3 ppl"). I build one shared piece for it now, first for the Wendigo, then Bigfoot. You don't have to build anything for it yet. Keep it in mind when you place work: a part of your map with both final places in it, 4 of each kind of work, a start for each side and enough places to hide should be able to stand alone. How to use it follows here.

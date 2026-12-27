@@ -959,7 +959,8 @@ return function(centre, id)
 	for i = 1, 10 do
 		b:point(b.points.SurvivorSpawns, tostring(i), -3 + ((i - 1) % 5) * 5, i <= 5 and -4 or 7)
 	end
-	b:point(b.points, "CryptidSpawn", -134, -152) -- out of the palms: 150 studs from the grave, 200 from the plaza
+	local den = b:point(b.points, "CryptidSpawn", -130, -142) -- out of the palms: 150 studs from the grave, 200 from the plaza. Not at -152: he stood with his face in a dead tree
+	den.CFrame = CFrame.lookAt(den.Position, Vector3.new(b.centre.X, den.Position.Y, b.centre.Z))
 	b:spread("Items", { { -96, -30 }, { -16, -40 }, { 88, -40 }, { 106, 112 }, { 70, 102 }, { -58, 94 }, { -104, 95 }, { -190, 30 }, { -198, 88 }, { -236, 70 }, { 14, 206 }, { 40, 206 }, { -56, 180 }, { 182, -152 }, { 198, -148 }, { -150, -166 }, { -44, 30 }, { 58, 4 }, { -118, 12 }, { 100, 146 }, { 206, -58 } })
 	for _, p in f.items do
 		K.put("Part", { Name = tostring(#b.points.Items:GetChildren() + 1), Size = ONE, CFrame = CF(p), Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }, b.points.Items)
