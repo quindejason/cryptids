@@ -68,6 +68,13 @@ local function out(i)
 				d:Destroy()
 			end
 		end
+		for _, d in stage.map:GetDescendants() do -- they walk right under the lamps, and those are bright enough for the whole road
+			local p = d:IsA("Light") and d.Parent
+			p = p and p:IsA("Attachment") and p.Parent or p
+			if p and p:IsA("BasePart") and (p.Position - road.Position).Magnitude < 34 then
+				d.Brightness = math.min(d.Brightness, 0.45)
+			end
+		end
 		local away = {}
 		for _, char in View.actors("Survivor") do
 			if char:GetAttribute("Out") then
