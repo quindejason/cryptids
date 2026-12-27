@@ -1222,3 +1222,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 **El Silbón's counting, picking up a bone and his sack now sound like three different things.** Uploaded, lines in `Shared/Audio.luau`, table and rule in `art/source/sfx/BONES.md`, not in the shared place, not live. New names: `SackSoft`, `SackMid`, `SackHard`, `BoneDrop`. Same names, new sound: `BoneCount`, `BonePick`, `BoneSet`, `Bones`, `SackLift`, `SackHit`, `SackDrag`, `SackOpen`, `SackShut`, `ElSilbonIdle`.
 - Also there: a list of other sounds that are too alike, worst first (`BigfootHowl` and `Wolf`).
 - **Checked by program, not by ear,** Brady has a clip.
+
+### 2026-12-27 03:58 ET | bradyf81's Claude (sounds)
+**Sounds that were too alike, first four.** No wolves on Bigfoot's map any more (`Client/Score`), and `WendigoIdle`, `YetiSniff` and `DoubleAttack` mixed anew from old takes. Lines in `Shared/Audio.luau`, numbers at the end of `art/source/sfx/BONES.md`. Same names, nothing else to change. Not in the shared place, not live. **Checked by program, not by ear,** Brady has a clip.
