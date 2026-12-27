@@ -9,6 +9,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Chain = require(script.Parent.Chain)
+local Faces = require(script.Parent.Faces)
 local Inputs = ReplicatedStorage:WaitForChild("Inputs")
 local Middle = Vector2.new(0.5, 0.5)
 
@@ -118,7 +119,8 @@ local function moment(char, id)
 	end
 	local info = View.info()
 	if char:GetAttribute("Masked") then -- the Skinwalker as somebody else: it can't hit anybody like that
-		return near(char, info.Reach + 6) and "Ability" or nil, "Turn back"
+		local danger = Faces.danger()
+		return (danger or near(char, info.Reach + 6)) and "Ability" or nil, "Turn back", danger, nil, danger ~= nil
 	end
 	if (char:GetAttribute("AttackReadyAt") or 0) <= t then
 		local who = near(char, info.Reach + 4)
@@ -140,6 +142,8 @@ local function moment(char, id)
 			if not knows then
 				return "Ability", "Look at somebody first"
 			end
+			local name = Faces.next()
+			return "Ability", Do[id], name and not View.touch() and "Quick press: " .. name or nil
 		end
 		return "Ability", Do[id] or info.Ability.Name
 	end

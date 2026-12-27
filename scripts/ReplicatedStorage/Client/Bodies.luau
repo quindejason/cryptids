@@ -86,6 +86,10 @@ end
 function Bodies.free(char) -- it is doing nothing special
 	return monsters[char] and monsters[char].act == nil
 end
+function Bodies.doing(char) -- the name of the move it is in
+	local m = monsters[char]
+	return m and m.act and m.act.name or nil
+end
 
 -- What its head follows. The one you play looks where you look, so it gives nobody away.
 -- Actors in a film look where they are told to.
@@ -312,6 +316,47 @@ local function walk(char, rig)
 end
 
 -- Arms laid over the walking animation, and bent legs. Steady: how much of the walk is left out. Crouched legs still step.
+-- At work (Shared/Jobs, pose): plain, slow movements that can be told apart from thirty studs away. The server says who works, and turns them to it.
+local sin, cos = math.sin, math.cos
+local Labour = {
+	Dig = function(t, leg) -- down on one knee, one hand after the other
+		local a, b = sin(t * 8), sin(t * 8 + 2.8)
+		return { Root = CFrame.new(0, -leg * 0.5, 0), Waist = deg(-40 + 3 * a, 8 * a), Neck = deg(14), RightHip = deg(86, 0, 8), RightKnee = deg(-84), RightAnkle = deg(-2), LeftHip = deg(2, 0, -6), LeftKnee = deg(-92), LeftAnkle = deg(-38),
+			RightShoulder = deg(66 + 26 * a, 0, 4 + 14 * a), LeftShoulder = deg(66 + 26 * b, 0, -4 - 14 * b), RightElbow = deg(24 - 18 * a), LeftElbow = deg(24 - 18 * b) }
+	end,
+	Turn = function(t) -- both hands round with a crank
+		local a, b = sin(t * 6), cos(t * 6)
+		return { Waist = deg(-14 + 6 * a), Neck = deg(6), RightHip = deg(14, 0, 4), LeftHip = deg(-8, 0, -4), RightKnee = deg(-14),
+			RightShoulder = deg(62 + 20 * a, 0, -8), LeftShoulder = deg(62 + 20 * a, 0, 8), RightElbow = deg(34 + 24 * b), LeftElbow = deg(34 + 24 * b) }
+	end,
+	Pull = function(t) -- down on a rope or a lever, with the whole back
+		local a = 0.5 + 0.5 * sin(t * 4.5)
+		return { Waist = deg(4 - 26 * a), Neck = deg(12 * a), RightHip = deg(16 * a, 0, 5), LeftHip = deg(12 * a, 0, -5), RightKnee = deg(-26 * a), LeftKnee = deg(-24 * a),
+			RightShoulder = deg(138 - 82 * a, 0, -5), LeftShoulder = deg(128 - 78 * a, 0, 5), RightElbow = deg(18 + 46 * a), LeftElbow = deg(22 + 46 * a) }
+	end,
+	Hands = function(t) -- small things in front of them
+		local a, b = sin(t * 5), sin(t * 5 + 1.9)
+		return { Waist = deg(-16 + 2 * a, 4 * b), Neck = deg(-6), RightShoulder = deg(52 + 9 * a, 0, -8 + 6 * b), LeftShoulder = deg(48 + 9 * b, 0, 8 - 6 * a), RightElbow = deg(52 + 14 * b), LeftElbow = deg(56 + 14 * a) }
+	end,
+	Push = function(t) -- the shoulder against it
+		local a = 0.5 + 0.5 * sin(t * 4)
+		return { Waist = deg(-18 - 8 * a), Neck = deg(14), RightHip = deg(34, 0, 4), LeftHip = deg(-20 - 6 * a, 0, -4), RightKnee = deg(-30), LeftKnee = deg(-12),
+			RightShoulder = deg(88 + 5 * a, 0, -6), LeftShoulder = deg(88 + 5 * a, 0, 6), RightElbow = deg(30 - 22 * a), LeftElbow = deg(30 - 22 * a) }
+	end,
+	Paint = function(t) -- long strokes up and down
+		local a = sin(t * 4)
+		return { Waist = deg(-4 + 5 * a), Neck = deg(8 + 10 * a), RightShoulder = deg(100 + 42 * a, 0, 4), RightElbow = deg(24 - 10 * a) }
+	end,
+	Strike = function(t) -- one blow after the other
+		local a = math.max(0, sin(t * 5)) ^ 2
+		return { Waist = deg(-4 - 8 * a, 10 - 22 * a), RightShoulder = deg(126 - 62 * a, 0, 10), RightElbow = deg(64 - 50 * a) }
+	end,
+	Shovel = function(t) -- from the side, and over
+		local a = sin(t * 4.5)
+		return { Waist = deg(-26 - 8 * a, 30 * a), Neck = deg(10, -16 * a), RightHip = deg(26, 0, 6), LeftHip = deg(6, 0, -6), RightKnee = deg(-30), LeftKnee = deg(-18),
+			RightShoulder = deg(56 + 14 * a, 0, -4), LeftShoulder = deg(66 + 14 * a, 0, 10), RightElbow = deg(38), LeftElbow = deg(18) }
+	end,
+}
 local Steady = { RightHip = 0.4, LeftHip = 0.4, RightKnee = 0.6, LeftKnee = 0.6 }
 local function carry(char)
 	local over = {}
@@ -325,6 +370,12 @@ local function carry(char)
 		end
 	elseif char:GetAttribute("LightOn") then
 		over.RightShoulder, over.RightElbow = deg(38 + math.deg(char:GetAttribute("Pitch") or 0) * 0.5, 0, 6), deg(44 + math.deg(char:GetAttribute("Pitch") or 0) * 0.4)
+	end
+	local work = Labour[char:GetAttribute("Working") or ""]
+	if work and not char:GetAttribute("Crouch") then
+		for name, turn in work(os.clock() + #char.Name, char.Humanoid.HipHeight) do
+			over[name] = turn
+		end
 	end
 	local vault = char:GetAttribute("VaultFor")
 	if vault then -- a hand on the sill and the legs drawn up; when there is no hurry, one leg after the other (Client/Vault)
@@ -366,6 +417,10 @@ local function sit(char, seat)
 	return pose
 end
 
+local TUCK = {
+	Waist = deg(30), Neck = deg(26), RightShoulder = deg(64, 0, -6), LeftShoulder = deg(64, 0, 6), RightElbow = deg(96), LeftElbow = deg(96),
+	RightHip = deg(116, 0, 3), LeftHip = deg(116, 0, -3), RightKnee = deg(-126), LeftKnee = deg(-126), RightAnkle = deg(-10), LeftAnkle = deg(-10),
+}
 -- How someone fights while they are held, and how they hang once they stop.
 function Bodies.struggle(spec, t)
 	local limp = math.clamp((t - spec.limp + 0.08) / 0.3, 0, 1)
@@ -384,7 +439,7 @@ function Bodies.struggle(spec, t)
 	end
 	local f, l = spec.fight, spec.loose
 	local up, out, bend = f[1] + (l[1] - f[1]) * limp, f[2] + (l[2] - f[2]) * limp, f[3] + (l[3] - f[3]) * limp
-	return {
+	local pose = {
 		Waist = deg(8 * wild + 7 * a, 0, 8 * b), Neck = deg(22 * wild - 8 * limp, 16 * b, 30 * limp),
 		RightShoulder = deg(up + 20 * a, 0, out + 8 * b), LeftShoulder = deg(up - 20 * b, 0, -out - 8 * a),
 		RightElbow = deg(bend + 18 * b), LeftElbow = deg(bend - 18 * a),
@@ -392,6 +447,17 @@ function Bodies.struggle(spec, t)
 		RightKnee = deg(-34 * wild - 26 * b - 14 * limp), LeftKnee = deg(-34 * wild + 26 * b - 6 * limp),
 		RightAnkle = deg(-20), LeftAnkle = deg(-20),
 	}
+	if spec.tuck then -- thrown into something that is only just big enough: knees to the chest, arms round them, head down
+		local k = math.clamp((t - spec.tuck[1]) / (spec.tuck[2] - spec.tuck[1]), 0, 1)
+		k = k * k * (3 - 2 * k)
+		if k > 0 then
+			local jolt = math.sin(t * 23) * 3 * (1 - k) -- still kicking on the way in
+			for name, to in TUCK do
+				pose[name] = pose[name]:Lerp(to * deg(jolt), k)
+			end
+		end
+	end
+	return pose
 end
 
 local function hide(char, much)
@@ -574,7 +640,7 @@ local function stepPerson(char, dt)
 		end
 		rig.posed = os.clock()
 	end
-	if hold and hold.spec.inside and hold.t > hold.spec.inside then -- in they go: what is below the rim is gone
+	if hold and hold.spec.inside and not hold.spec.real and hold.t > hold.spec.inside then -- in they go: what is below the rim is gone. real: it is big enough, they are seen going in and nothing is hidden
 		rig.into = 0.4
 		local mouth, gone = hold.spec.mouth, hold.t > (hold.spec.within or hold.spec.inside + 0.14)
 		local rim, way = mouth and hold.here * (mouth[1] * hold.size), mouth and hold.here:VectorToWorldSpace(mouth[2])

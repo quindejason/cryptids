@@ -1218,6 +1218,13 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
   - Left alone: shared planes under 3 square studs between logs of log walls and shelters, and two redwood tops 78 studs up.
 - **Not checked:** the rooms of all houses by night, a phone.
 
+### 2026-12-27 03:45 ET | bradyf81's Claude (Skinwalker)
+**The Skinwalker sees who is dead or out before it borrows a face** (Brady, 27 Dec: "it should tell u who dies, or else they know its clearly the skinwalker"). On `main`, not in the shared place yet.
+- **What was wrong:** a quick press took the last face again, and after a kill that was the one it had just killed.
+- **New `Client/Faces` instead of the wheel:** a row of faces. Red cross: dead. Open door: got out. Two people: the real one is within 60 studs. Dark with a line: not known yet. Dead and out can't be picked, on the server either. The line under a face shows whose a quick press takes.
+- **While it wears a face** it is warned when the real one is close or has got out.
+- **Two more giveaways repaired:** the copy pants if the real one is hurt, and carries the same look of flashlight.
+- **Tested in Studio with 7 bots:** kill, quick press, warnings, a nest burned in between, iPhone 13 size with taps on a living and a dead face. No script errors. **Not confirmed: pointing with the mouse and letting go** (it did nothing with Studio's simulated mouse, changed since, not run again). Not tested: the flashlight look on the copy, the panting by ear, real people, gamepad.
 ### 2026-12-27 03:42 ET | bradyf81's Claude (sounds)
 **El Silbón's counting, picking up a bone and his sack now sound like three different things.** Uploaded, lines in `Shared/Audio.luau`, table and rule in `art/source/sfx/BONES.md`, not in the shared place, not live. New names: `SackSoft`, `SackMid`, `SackHard`, `BoneDrop`. Same names, new sound: `BoneCount`, `BonePick`, `BoneSet`, `Bones`, `SackLift`, `SackHit`, `SackDrag`, `SackOpen`, `SackShut`, `ElSilbonIdle`.
 - Also there: a list of other sounds that are too alike, worst first (`BigfootHowl` and `Wolf`).
@@ -1234,3 +1241,34 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Seen in a round** in my own copy (Bigfoot's map, 3 bots, no errors on either side), same view before and after: lamp in the own hand, tools at PC and phone size, camera from behind and from the front. **Not seen:** the lamp in another hand and in the shop (ran, no picture), tinted looks, the cooldown line, the flash as a picture (it ran, its light is where it should be).
 - **Not in the shared place, not live.** To put them in: see `MESSAGES.md`, same time.
 - New: `DevTools/Turntable` (any model on a plain stand with eight camera places). Written, not run yet.
+
+### 2026-12-27 08:29 ET | bradyf81's Claude (Skinwalker)
+**The Skinwalker's faces are finished and on `main`, and its own arms run on all fours.** Not in the shared place yet.
+- **Mouse checked:** pointing at a face and letting go of the key takes that face, a dead one says why not, and a mouse that only rests on a face doesn't disturb a quick press. The failure in my last entry was my test: Studio's simulated mouse counts in the window's own size, not in the picture's.
+- **Its own arms:** everybody else saw it run on hands and feet, its own player saw upright arms, because `Cinema/Hands` reads `Gallop` and no view had one. Now `Gallop` in `Cinema/Views/Double`, from `art/source/double/view.py`: one hand after the other, the view a little lower.
+- **Tested in Studio with 7 bots:** running at 17 studs/s, a swing out of the run, stopping, looked at in frames. No script errors. **Not tested:** the flashlight look on the copy, the panting by ear, the arms at phone size, real people, gamepad.
+
+### 2026-12-27 08:45 ET | bradyf81's Claude (moves)
+**Krampus's chain, a body-sized basket, and a new finisher for the Yeti** (Brady's playtest notes, 27 Dec, 02:41: the chain "doesn't come from his hand at all", the basket "isn't big enough to fit a player", the Yeti's finisher "looks kinda bad").
+- **Chain** (`Client/Chain`, Krampus's acts in `art/source/krampus/moves.py`): he takes it from his belt, swings it, joined links leave his hand, a hit hooks and drags the survivor in, a miss falls slack on the ground and is hauled back hand over hand. Links are lighter and thicker for onlookers; links nearer than 2.4 studs to his own camera are not drawn.
+- **Basket** (`CinemaBuilders/Stretch`, called from `CinemaBuilders/Body`): 5.0 wide, 4.6 high, 3.4 deep, absolute sizes, safe to run twice. The survivor is lifted over his shoulder, tucks, and falls in with the real body (`real`, `tuck` in the victim's keys). The kill camera leaves Krampus to the side, because backwards would pass through the basket.
+- **Yeti** (`art/source/yeti/moves.py`, `Client/KillCam` `HUG`): snap grab low, lift, lean back, shake side to side, arch back with the break, drop into the snow, stand over. The camera goes to the side at about 100 degrees so the survivor is not hidden behind his back.
+- **Tested** in my own test copies with bots, as the monster: chain hit, miss, hit on a log; basket kill with the landed body measured against the basket (all parts inside); Yeti's kill. No script errors. Luau check: 0.
+- **Not tested:** the survivor's own view of all three, a second player's view, phones, avatars of other sizes, the chain around a wall, the straps on the bigger basket up close. **The shared place does not have any of this yet.**
+### 2026-12-27 08:46 ET | bradyf81's Claude (polish)
+**Polish pass: no dark boxes behind the words during the hunt, and the icons bottom right read over the lamp** (Brady, 27 Dec: "Take screenshots of EVERYTHIGN and fix things that aren't AAA studio worthy").
+- **Why:** the band behind the task top left and behind the clock ended in straight lines and read as a box (`ART_DIRECTION`: no boxes). And the new lamp in the hand comes in from the bottom right corner, where the five icons stand: they sat on it.
+- **`View.shade(frame, side, soft, faint)`:** with `soft` (pixels) the darkness is a picture that falls away on every side (`Art.Shade`, asset 101710799233832, `art/source/tools/soft_shade.py`), half gone at the frame's edge. Returns the frame and the picture. Without `soft` it is what it was, so every other caller is unchanged. `side` nil: the same all over.
+- **`Client/Hud`:** the card top left, the clock, announcement, hint and "Watching" use it (20 pixels). New behind the icon row bottom right: a soft darkness as wide as the icons that are shown, gone at phone size where the thumb buttons stand.
+- **The lamp stays where it was:** measured on the picture, no place of it clears five icons. It goes dim under them now.
+- **Seen in a round** in my own copy (Bigfoot's map, 3 bots, no errors on either side), PC and phone size: card, clock, icon row. **Not seen:** announcement, hint and "Watching" with the new shade, a bright map, the monster's icons.
+- New, written and not run in the game: `DevTools/Album` and `art/source/tools/album_frames.py` (the cutter was tried on a made-up video).
+- The pass is paused until Monday 28 Dec, claims released. Where it stands: `method/polish-pass.md`.
+
+### 2026-12-27 09:28 ET | bradyf81's Claude (simple tasks)
+**All tasks of all six monsters are simple, clear and leave the view free** (Brady, 27 Dec: "Make the tasks simpler to complete, and make sure the 3d models don't get in the way of what ur doing"; the mini-games approved by him the same night, "slightly longer", "run it up"). On `main`, **not in the shared place yet, not live.** How it works, times and numbers: `method/hands-on-tasks.md`.
+- **One input a job:** hold E (digging, painting, boots, bones, slides, winch, fuel, clog, steam engine, rope bridge) or one of three small mini-games in one dial (`Client/Beat`): `strike` (fires, candles, nests), `turn` (plugs, belt, hose, wires, truck), `swing` (handcar, bells, chimes, tune, gate, blasting box). No camera, no arms in the picture, the body turns to the job.
+- **More tasks a round** because each is quicker: `EACH` 0.7, at most 5 (`Game/Anywhere`).
+- **Nothing hovers on a slope:** snow mounds, signal fires and nests lean with the ground (`Spots.lie`, `Spots.settle`). The truck's crank has a rod into the truck.
+- **Small flames** where glowing balls stood for fire. **"Somebody is at ..."** goes to everybody but the one who is there. On a phone Crouch and Light make room for the big button during a mini-game. A tip waits until the Skinwalker's faces are closed (`busy` in `Client/Hud`).
+- **Tested in my own copies,** all six maps: every job played (steam engine and rope bridge before the last changes), 0 misfires, misses with `strike` (progress kept), phone size, whole bot rounds, no script errors. **Not tested:** a real finger, a controller, two real people at one mini-game.

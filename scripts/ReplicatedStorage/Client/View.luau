@@ -223,7 +223,20 @@ local Fades = {
 	Soft = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.35, 0.66), NumberSequenceKeypoint.new(0.65, 0.66), NumberSequenceKeypoint.new(1, 1) }),
 	Both = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.35), NumberSequenceKeypoint.new(0.7, 0.35), NumberSequenceKeypoint.new(1, 1) }),
 }
-function View.shade(frame, side)
+-- soft (pixels): no edge anywhere. A band that ends in a straight line reads as a box, so here the darkness is a picture that falls away on
+-- every side as well (Art.Shade): half gone at the frame's own edge, nothing left `soft` pixels beyond it. faint: how clear it is at its
+-- darkest. Returns the frame and the picture (fade the picture's ImageTransparency, not the frame).
+function View.shade(frame, side, soft, faint)
+	if soft then
+		local cloud = View.image(frame, Art.Shade, {
+			Name = "Shade", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, soft * 2, 1, soft * 2), ZIndex = 0,
+			ImageColor3 = View.Black, ImageTransparency = faint or 0, ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(96, 96, 160, 160), SliceScale = soft * 2 / 96,
+		})
+		if side then -- nil: the same all over, only the picture's own soft sides
+			View.make("UIGradient", { Transparency = Fades[side] }, cloud)
+		end
+		return frame, cloud
+	end
 	frame.BackgroundColor3, frame.BackgroundTransparency = View.Black, 0
 	View.make("UIGradient", { Transparency = Fades[side] }, frame)
 	return frame
@@ -243,8 +256,8 @@ function View.quit(parent, word, y)
 	View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, row)
 	local _, set = View.key(row, 24, { LayoutOrder = 1 })
 	View.tag(row, 17, { LayoutOrder = 2, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 24), Text = word, TextWrapped = false })
-	return function()
-		row.Visible = not View.touch()
+	return function(no)
+		row.Visible = not no and not View.touch()
 		set(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.ButtonX or Enum.KeyCode.E)
 	end
 end

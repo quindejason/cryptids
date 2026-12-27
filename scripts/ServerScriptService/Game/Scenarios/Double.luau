@@ -13,6 +13,7 @@ local Anywhere = require(Game.Anywhere)
 local Combat = require(Game.Combat)
 local Disguise = require(Game.Disguise)
 local Leave = require(Game.Leave)
+local Spots = require(Game.Spots)
 local Ward = require(Game.Ward)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Art = require(ReplicatedStorage.Shared.Art)
@@ -25,7 +26,7 @@ local NAMES = {
 local ROADS = { "the south road", "the tipple road", "the ford" }
 local CLAWS, CLAW = 2, 6 -- how many doors it can claw bare in a round, and how long it stands there for one
 local SHORTER, SHOWN = 0.4, 3 -- once the last nest burns its borrowed faces last so much less (each nest a part of that), and for how long everybody sees it when one burns
-local CHAIN = 11 -- so many steps of the job are for the chain (Shared/Jobs, RoadGate)
+local CHAIN = 3 -- so many steps of the job are for the chain (Shared/Jobs, RoadGate)
 local HOLDS = 75 -- how long the others have, once somebody is out
 local INSIDE, SEEN = 6, 1.5 -- somebody paints a house while it is in there: how fast it still is, and for how long it stays in sight
 local SAME, OTHER = 125, 75 -- so far apart: two doors or two nests, a door and a nest
@@ -238,6 +239,15 @@ return function(kit)
 		end
 	end
 	for _, at in chosen.NestAt do
+		local ground, parts = Spots.under(at.Position), { at }
+		for _, d in props:GetChildren() do
+			if d.Name:match("^Nest%a*(%d+)$") == at.Name:match("%d+$") and d ~= at then
+				table.insert(parts, d)
+			end
+		end
+		if ground then -- the tenth one lies on a slope and had one side in the air
+			Spots.settle(parts, CFrame.new(ground), Vector3.new(6.2, 0, 6.2))
+		end
 		local clear = kit:marker(at, "Nest", nil, "Nest", true)
 		local t
 		t = kit:task(at, {

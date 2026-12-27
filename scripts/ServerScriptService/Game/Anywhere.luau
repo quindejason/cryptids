@@ -18,13 +18,14 @@
 
      Anywhere.scent(kit)  nobody wants a monster that walks round an empty wood ("I felt lost as the Wendigo"). When it has had nobody near for a while it
                           gets a rough direction to the nearest one who doesn't hide. No distance, and it doesn't follow them (Client/Senses.scent) ]]
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
-local EACH, LEAST = 0.6, 2 -- of each kind, for everybody in the lobby, him included: 3 and 4 people 2, 5 people 3, 6 and 7 people 4, 8 people 5
+local EACH, LEAST, MOST = 0.7, 2, 5 -- of each kind, for everybody in the lobby, him included: 3 people 2, 4 people 3, 5 and 6 people 4, 7 and 8 people 5. Was 0.6 until each task got twice as quick (27 Dec 2026). The maps have 6 places of a kind, one is the spare
 local SPARES = 1 -- Brady, 26 Dec 2026: "only have 1 spare for each task, cuz 3 is js impossible for one monster to manage"
 local NEAR, ALONE, AGAIN = 90, 45, 20 -- the scent: studs, seconds without anybody that near, seconds until the next one
 
@@ -32,7 +33,7 @@ local Anywhere = {}
 Anywhere.__index = Anywhere
 
 function Anywhere.new(kit, text, kinds)
-	local self = setmetatable({ kit = kit, kinds = kinds, spares = SPARES, need = math.max(LEAST, math.round(EACH * (kit.n + 1))) }, Anywhere)
+	local self = setmetatable({ kit = kit, kinds = kinds, spares = SPARES, need = math.clamp(math.round(EACH * (kit.n + 1)), LEAST, MOST) }, Anywhere)
 	for _, k in kinds do
 		k.got = 0
 	end
@@ -94,7 +95,12 @@ function Anywhere.final(kit, places, done)
 				end
 				if not told and n >= all * 0.35 then
 					told = true
-					kit:announce("Somebody is at " .. place.title)
+					for _, p in Players:GetPlayers() do -- for the others: across the picture of who does it, it is only in the way
+						local mine = Actors.byPlayer(p)
+						if not (mine and t.workers[mine]) then
+							Effect:FireClient(p, "Announce", "Somebody is at " .. place.title)
+						end
+					end
 				end
 				if place.step then
 					place.step(n, all)

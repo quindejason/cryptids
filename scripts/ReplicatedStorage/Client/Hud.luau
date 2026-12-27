@@ -23,7 +23,10 @@ end
 
 -- Top left: what to do
 local case = View.group(gui, Vector2.zero, UDim2.fromOffset(26, 64), UDim2.fromOffset(500, 130))
-local card = View.shade(View.frame(case, { Size = UDim2.fromOffset(500, 0), AutomaticSize = Enum.AutomaticSize.Y }), "Right")
+-- The darkness behind the words has no edge (polish pass, 27 Dec: a band that ends in a straight line reads as a box; ART_DIRECTION: no boxes).
+local SOFT, FAINT = 20, 0.12
+local card = View.frame(case, { Size = UDim2.fromOffset(500, 0), AutomaticSize = Enum.AutomaticSize.Y })
+View.shade(View.frame(card, { Size = UDim2.fromScale(1, 1) }), "Right", SOFT, FAINT) -- in a frame of its own: the card takes its height from what is in it
 View.frame(card, { Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.35 })
 local inner = View.frame(card, { Position = UDim2.fromOffset(18, 0), Size = UDim2.fromOffset(440, 0), AutomaticSize = Enum.AutomaticSize.Y })
 View.make("UIPadding", { PaddingTop = UDim.new(0, 12), PaddingBottom = UDim.new(0, 13) }, inner)
@@ -97,7 +100,7 @@ local goalAt, goalShown = 0, 0
 
 -- Top right: time and who is left
 local clock = View.group(gui, Vector2.new(1, 0), UDim2.new(1, -26, 0, 18), UDim2.fromOffset(330, 100))
-View.shade(View.frame(clock, { Size = UDim2.fromScale(1, 1) }), "Left")
+View.shade(View.frame(clock, { Size = UDim2.fromScale(1, 1) }), "Left", SOFT, FAINT)
 local timeLabel = View.tag(clock, 14, { Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, -16, 0, 15), TextXAlignment = Right, TextTransparency = 0.3 })
 local time = View.say(clock, 40, { Position = UDim2.fromOffset(0, 29), Size = UDim2.new(1, -16, 0, 38), TextXAlignment = Right })
 local row = View.frame(clock, { Position = UDim2.fromOffset(0, 71), Size = UDim2.new(1, -16, 0, 20) })
@@ -110,7 +113,7 @@ end
 
 -- Middle: announcements (low enough to clear a long objective on the left) and hints
 local news = View.group(gui, Middle, UDim2.fromScale(0.5, 0.335), UDim2.fromOffset(860, 62))
-local band = View.shade(View.frame(news, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) }), "Both")
+local _, band = View.shade(View.frame(news, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) }), "Both", SOFT, 1)
 local edges = {}
 for i = 0, 1 do
 	edges[i + 1] = View.frame(news, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, i), Size = UDim2.fromOffset(0, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.4 })
@@ -118,7 +121,7 @@ for i = 0, 1 do
 end
 local announce = View.say(news, 29, { Size = UDim2.fromScale(1, 1), TextTransparency = 1 })
 local hints = View.group(gui, Middle, UDim2.fromScale(0.5, 0.58), UDim2.fromOffset(560, 40))
-local hintBand = View.shade(View.frame(hints, { Size = UDim2.fromScale(1, 1) }), "Both")
+local _, hintBand = View.shade(View.frame(hints, { Size = UDim2.fromScale(1, 1) }), "Both", SOFT, 1)
 local hint = View.say(hints, 21, { Size = UDim2.fromScale(1, 1), TextTransparency = 1 })
 
 -- The lobby: the name of the game, and a note about the next case
@@ -152,6 +155,12 @@ local coldText = View.say(body, 18, { Position = UDim2.fromOffset(-60, -14), Siz
 -- Bottom right: what you can do, and with which key. Nothing is boxed (Brady, 27 Dec: fix what isn't AAA; ART_DIRECTION: no boxes): the
 -- picture stands on the scene with a shadow of its own, under it the key and one word. While it recovers, the picture fades, the seconds
 -- stand in its place and a hairline runs out under it.
+-- The lamp in your own hand comes into the picture from this corner, and the pictures sat on it (polish pass, 27 Dec). So a soft darkness
+-- lies behind the row, as wide as what is shown and with no edge: on the dark ground it is not seen, the lamp under it goes dim.
+local toolsUnder = View.group(gui, Vector2.new(1, 1), UDim2.new(1, -28, 1, -24), UDim2.fromOffset(460, 104))
+toolsUnder.ZIndex = 0
+local toolsDark = View.frame(toolsUnder, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(0, 104) })
+local _, toolsCloud = View.shade(toolsDark, nil, 26, 1)
 local tools = View.group(gui, Vector2.new(1, 1), UDim2.new(1, -28, 1, -24), UDim2.fromOffset(460, 104))
 list(tools, Enum.FillDirection.Horizontal, 14, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Bottom)
 local function tool(context, action, order, icon, size)
@@ -189,7 +198,7 @@ local T = {
 
 -- Watching someone else
 local watch = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -30), UDim2.fromOffset(560, 92))
-View.shade(View.frame(watch, { Size = UDim2.fromScale(1, 1) }), "Both")
+View.shade(View.frame(watch, { Size = UDim2.fromScale(1, 1) }), "Both", SOFT, FAINT)
 local watchHead = View.frame(watch, { Position = UDim2.fromOffset(0, 9), Size = UDim2.new(1, 0, 0, 18) })
 list(watchHead, Enum.FillDirection.Horizontal, 7, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
 View.icon(watchHead, "Eye", 18, { ImageTransparency = 0.25 })
@@ -268,6 +277,7 @@ promptButton.InputBegan:Connect(function(input)
 		return
 	end
 	if current and input.UserInputType == Enum.UserInputType.Touch then
+		View.finger = input
 		current:InputHoldBegin()
 	end
 end)
@@ -285,8 +295,10 @@ local function showPrompt()
 		setPromptKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.ButtonX or View.touch() and "Tap" or Enum.KeyCode.E)
 		return
 	end
+	local current = View.holding or current -- what you hold stays, wherever you look
 	local ok = current ~= nil and current:IsDescendantOf(workspace) and View.playing() and current:GetAttribute("ForRole") == View.role() and not View.char():GetAttribute("Taken")
-	ok = ok and not View.searching
+	View.prompting = ok -- one thing to press at a time: no other hint beside it (Client/Vault)
+	ok = ok and not View.searching and not View.tapping
 	promptButton.Visible = ok
 	if not ok then
 		return
@@ -294,15 +306,26 @@ local function showPrompt()
 	Cues.busy = true -- its own line makes room
 	promptText.Text, promptObject.Text = current.ActionText, current.ObjectText
 	promptObject.Visible = current.ObjectText ~= ""
+	local job = current:GetAttribute("Job") == true -- you keep it down for as long as you work (Game/Kit)
+	local busy = job and View.holding ~= nil
+	if job then
+		promptObject.Text, promptObject.Visible = not busy and "Hold" or View.char().Humanoid.MoveDirection.Magnitude > 0.1 and "Stand still" or "Keep holding", true
+	end
+	promptObject.TextTransparency = job and 0 or 0.3
+	promptText.TextColor3 = busy and Color3.fromRGB(150, 214, 186) or View.Bone
+	promptBar.Size, promptBar.Position = UDim2.fromOffset(job and 300 or 220, job and 10 or 3), UDim2.new(0.5, job and -150 or -110, 0, 64)
+	promptFill.BackgroundColor3 = busy and Color3.fromRGB(150, 214, 186) or View.Bone
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
-	setPromptKey(pad and current.GamepadKeyCode or View.touch() and "Tap" or current.KeyboardKeyCode)
+	setPromptKey(pad and current.GamepadKeyCode or View.touch() and (job and "Hold" or "Tap") or current.KeyboardKeyCode)
 	local fraction = 0
-	if current:GetAttribute("Station") then
+	if job then
+		fraction = View.char():GetAttribute("WorkDone") or current:GetAttribute("Work") or 0
+	elseif current:GetAttribute("Station") then
 		fraction = current.Parent:GetAttribute("Work") or 0
 	elseif holdStart and current.HoldDuration > 0 then
 		fraction = (os.clock() - holdStart) / current.HoldDuration
 	end
-	promptBar.Visible = current:GetAttribute("Station") == true or (holdStart ~= nil and current.HoldDuration > 0.2)
+	promptBar.Visible = job and (busy or fraction > 0) or current:GetAttribute("Station") == true or (holdStart ~= nil and current.HoldDuration > 0.2)
 	promptFill.Size = UDim2.fromScale(math.clamp(fraction, 0, 1), 1)
 end
 
@@ -351,7 +374,7 @@ end
 local later -- a line that came while your hands were busy (Client/Work), or in a finisher, on both sides of it: it would lie across the picture
 local function busy()
 	local char = View.char()
-	return View.working or View.away ~= nil or char ~= nil and (char:GetAttribute("BeingKilled") or char:GetAttribute("Killing")) or false
+	return View.tapping ~= nil or View.calling or View.away ~= nil or char ~= nil and (char:GetAttribute("BeingKilled") or char:GetAttribute("Killing")) or false
 end
 function Hud.hint(text)
 	if busy() then
@@ -424,7 +447,7 @@ local function setTool(name, shown, text, o)
 			View.setIcon(t.shade, o.icon)
 		end
 	end
-	b.button.Visible = shown and touch
+	b.button.Visible = shown and touch and not (View.tapping and (name == "Crouch" or name == "Flashlight")) -- the big button of a mini-game (Client/Beat) lies there
 	b.pic.ImageTransparency = wait > 0 and 0.8 or dim
 	b.number.Text = wait > 0 and tostring(math.ceil(wait)) or ""
 	b.label.TextTransparency = dim
@@ -619,10 +642,20 @@ function Hud.step(dt)
 	hints.Position = UDim2.fromScale(0.5, View.searching and 0.7 or 0.58) -- below an open chest, not across it
 	hint.TextTransparency = View.ease(hint.TextTransparency, os.clock() < hintUntil and 0 or 1, 9, dt)
 	View.banner = announce.TextTransparency < 0.9 -- Client/Calls keeps its words out of it
-	band.BackgroundTransparency, hintBand.BackgroundTransparency = announce.TextTransparency, hint.TextTransparency
+	band.ImageTransparency, hintBand.ImageTransparency = FAINT + (1 - FAINT) * announce.TextTransparency, FAINT + (1 - FAINT) * hint.TextTransparency
 	for _, e in edges do
 		e.Size = UDim2.new((1 - announce.TextTransparency) * 0.9, 0, 0, 1)
 	end
+	local wide = -14 -- the darkness behind the tools, bottom right: as wide as the pictures that are shown
+	for _, t in T do
+		if t.box.Visible then
+			wide += t.box.Size.X.Offset + 14
+		end
+	end
+	if wide > 0 then
+		toolsDark.Size = UDim2.fromOffset(wide, 104)
+	end
+	toolsCloud.ImageTransparency = View.ease(toolsCloud.ImageTransparency, wide > 0 and 0.5 or 1, 8, dt)
 	showPrompt()
 end
 

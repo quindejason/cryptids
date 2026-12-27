@@ -290,7 +290,7 @@ local function rope(goat, model)
 		goat.rope = r
 	end
 	local to = palm.Position
-	if char == View.char() and not View.working then
+	if char == View.char() then
 		local eye = workspace.CurrentCamera.CFrame
 		to = (eye * CFrame.new(-0.95, -0.92, -2.1)).Position
 		Arms.put("Left", to, (eye * CFrame.new(-1.9, -2.6, -0.4)).Position, 0.46)
