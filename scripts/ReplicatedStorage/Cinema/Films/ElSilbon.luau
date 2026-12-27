@@ -335,9 +335,9 @@ return function(f, Film)
 		}),
 		rail({
 			-- in front of the altar: it reaches to 5.9 studs, and behind its edge the picture was nothing but altar cloth (27 Dec)
-			{ 0, TUNE + V3(-5.2, -2.4, 3.2), TUNE + V3(2, -1.2, -0.3), 58, rest = true },
-			{ 5.6, TUNE + V3(-4.9, -2.8, 1.6), TUNE + V3(2, -1, -0.2), 55 },
-			{ 8.6, TUNE + V3(-4.6, -3, 0.9), TUNE + V3(2, -0.8, 0), 52, rest = true },
+			{ 0, TUNE + V3(-5.2, -3.3, -1.9), TUNE + V3(2, -1, -1.1), 60, rest = true }, -- low and opposite the player: from the side the far bells hang across the face
+			{ 5.6, TUNE + V3(-5, -3.3, 1.3), TUNE + V3(2, -0.9, 1.2), 57 },
+			{ 8.6, TUNE + V3(-4.7, -3.2, 1.9), TUNE + V3(2, -0.8, 1.7), 53, rest = true },
 		}),
 	}
 
@@ -562,7 +562,7 @@ return function(f, Film)
 				{ 6.2, 8.4, "And he will <red>rest</red>" },
 			},
 			lights = {
-				{ at = TUNE + V3(-6.8, 1.6, 0), color = "flame", power = 0.5, range = 18, flicker = "flame", shadow = false }, -- the candles on the altar
+				{ at = TUNE + V3(-6.8, 1.6, 0), color = "flame", power = 0.28, range = 18, flicker = "flame", shadow = false }, -- the candles on the altar
 				{ at = TUNE + V3(20, 8, 0), look = TUNE + V3(0, -2, 0), angle = 60, color = "moon", power = 0.8, range = 44, shadow = false }, -- through the open door
 			},
 			act = function(t)
