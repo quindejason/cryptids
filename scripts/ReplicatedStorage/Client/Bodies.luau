@@ -86,6 +86,10 @@ end
 function Bodies.free(char) -- it is doing nothing special
 	return monsters[char] and monsters[char].act == nil
 end
+function Bodies.doing(char) -- the name of the move it is in
+	local m = monsters[char]
+	return m and m.act and m.act.name or nil
+end
 
 -- What its head follows. The one you play looks where you look, so it gives nobody away.
 -- Actors in a film look where they are told to.

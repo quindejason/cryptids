@@ -18,7 +18,7 @@ local A = View.Config.Cryptids.Krampus.Ability
 local V3, CF, pi = Vector3.new, CFrame.new, math.pi
 
 local Chain = {}
-local GAP = 0.86 -- from one link to the next
+local GAP, THICK = 0.69, 0.8 -- from one link to the next, and their size: the same links as in the coil on his belt
 local ROW = 14 -- points of the rope between his hand and the hook
 local WHIRL, TURNS = 3.1, 2.12 -- studs of chain he swings, and how often round before he lets go: the last bit is forwards and up
 local BACK = 2.1 -- seconds until all of it is on his belt again
@@ -47,7 +47,7 @@ local function put(links, cf, scale)
 		links[links.used] = p
 	end
 	p.Transparency = 0
-	p.Size = Link.Size * (scale or 1)
+	p.Size = Link.Size * (scale or THICK)
 	p.CFrame = cf
 end
 local function done(links)
@@ -75,7 +75,7 @@ local function lay(links, points)
 			side -= dir * side:Dot(dir) -- carried along the line, so that no link flips over where it goes straight up
 			side = side.Magnitude > 0.05 and side.Unit or dir:Cross(Vector3.xAxis).Unit
 			local at = rest
-			while at < long and n < 90 do
+			while at < long and n < 120 do
 				n += 1
 				put(links, CFrame.lookAlong(points[i] + dir * at, dir, side) * CFrame.Angles(0, pi / 2, 0) * CFrame.Angles(n % 2 * pi / 2, 0, 0))
 				at += GAP
@@ -129,19 +129,28 @@ end
 local ARM = { Left = { "Root", "Waist", "LeftShoulder", "LeftElbow", "LeftWrist" }, Right = { "Root", "Waist", "RightShoulder", "RightElbow", "RightWrist" } }
 local HIP = { "Root" }
 local function drawn(monster) -- in his own eyes the arms are a copy of them (Cinema/Hands)
-	local copy = monster == View.char() and workspace.CurrentCamera:FindFirstChild("MonsterHands")
-	return copy and copy:FindFirstChild("HumanoidRootPart") and copy or monster, copy and true or false
+	local camera = workspace.CurrentCamera
+	local copy = monster == View.char() and camera:FindFirstChild("MonsterHands")
+	local root = copy and copy:FindFirstChild("HumanoidRootPart")
+	if root and (camera.CFrame.Position - root.Position).Magnitude < 9 * monster:GetScale() then -- not while a film or a kill looks at him from outside
+		return copy, true
+	end
+	return monster, false
 end
 local function handOf(monster, side)
 	local model = drawn(monster)
 	local cf, r = along(model, ARM[side])
-	return cf and (cf * r.palm[side]).Position or (monster.PrimaryPart.CFrame * CF(side == "Left" and -1.6 or 1.6, 1.4, -1.6)).Position
+	if cf then
+		return (cf * r.palm[side]).Position
+	end
+	local part = model:FindFirstChild(side .. "Hand") -- a body that isn't whole yet: the part itself, a frame late
+	return part and part.Position or (monster.PrimaryPart.CFrame * CF(side == "Left" and -1.6 or 1.6, 1.4, -1.6)).Position
 end
 local HOOKED = V3(-1.25, 0.35, -0.75) -- where it hangs on his belt, beside his left hip, for a body of scale 1
 local function hipOf(monster)
 	local _, own = drawn(monster)
 	if own then
-		return (workspace.CurrentCamera.CFrame * CF(-1, -2.5, -0.5)).Position
+		return (workspace.CurrentCamera.CFrame * CF(-1.5, -3.4, -0.4)).Position -- below the picture: the loose chain between hand and belt stays out of his face
 	end
 	local cf = along(monster, HIP)
 	return cf and (cf * CF(HOOKED * monster:GetScale())).Position or monster.PrimaryPart.Position
@@ -159,7 +168,7 @@ local function wear(monster)
 	local list, size = {}, monster:GetScale()
 	coils[monster] = list
 	for i = 0, COIL do
-		local p = newLink(i == COIL and 1.5 or 0.8)
+		local p = newLink(i == COIL and 1.5 or THICK)
 		if not p then
 			return
 		end
@@ -261,7 +270,7 @@ function Chain.whirl(monster, seconds)
 	end
 	local own = monster == View.char()
 	local spark, tail, light = glow(points[ROW], own)
-	local c = { links = {}, rope = Heft.new(points, radii, { Stiff = 0, Drag = 0.9, Loose = 13, Tight = 34, Damp = 0.8, Rounds = 10 }), spark = spark, tail = tail, light = light, own = own, long = A.Windup, limit = seconds + 0.2, tip = points[ROW], floors = {}, turn = 0 }
+	local c = { links = { used = 0 }, rope = Heft.new(points, radii, { Stiff = 0, Drag = 0.9, Loose = 13, Tight = 34, Damp = 0.8, Rounds = 10 }), spark = spark, tail = tail, light = light, own = own, long = A.Windup, limit = seconds + 0.2, tip = points[ROW], floors = {}, turn = 0 }
 	flying[monster] = c
 	phase(c, "whirl")
 	pay(c, 0.4)
@@ -494,9 +503,11 @@ local function stepChain(monster, c, dt)
 			c.gone = (c.gone or 0) + dt / 0.18
 		end
 	end
-	if hauling and Bodies.free(monster) and not monster:GetAttribute("Stunned") then
-		Bodies.play(monster, "Reel")
-		c.reels = true
+	if hauling and not monster:GetAttribute("Stunned") then
+		local doing = Bodies.doing(monster)
+		if doing == nil or doing == "Chain" then -- not while he lashes out with the birch
+			Bodies.play(monster, "Reel", c.phase == "held" and 0.63 or 1) -- somebody who fights on the other end makes it slow work
+		end
 	end
 	if c.kick and x then
 		for i = 2, ROW do
@@ -534,7 +545,7 @@ local function stepChain(monster, c, dt)
 	c.light.Brightness += (bright - c.light.Brightness) * (1 - math.exp(-6 * dt))
 	coil(monster, 1 - math.clamp((c.out + 4) / 34, 0.1, 0.9))
 	if c.gone and c.gone >= 1 or c.phase == "back" and c.t > 6 then
-		if c.reels then
+		if Bodies.doing(monster) == "Reel" then
 			Bodies.stop(monster)
 		end
 		finish(monster)
