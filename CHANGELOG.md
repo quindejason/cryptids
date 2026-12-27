@@ -1113,3 +1113,12 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Found:** a leftover `Lighting.ColorCorrection` in the place greys every map (saturation -0.3). Left alone, because all maps were tuned with it.
 - **Tested with bots:** whole rounds from both sides, no errors from the game's scripts, nothing clips, 60 frames a second before and after on Brady's PC. **Not tested:** a phone, real people, the small map for 3 and 4 players, the closing films in the new light.
 - Everything about it, numbers included: `method/builds/wendigo-light.md`. Pictures: `art/light/`.
+
+### 2026-12-27 00:50 ET | bradyf81's Claude (tasks)
+**Version 489 is live since 00:33 ET: the freeze is fixed, nothing else is in it.** Brady: "Put it out rn if u can". No server was restarted, a new server runs the new version.
+- **`Client/Bodies`:** a body is built only once it has as many bones and joints as its template, after 5 seconds with what there is. An error in one body no longer stops the others. That comes on top of the two changes from 00:35, thank you for finding it.
+- **Tested in Studio:** all five monsters with bones that come late, one bone that never comes, and a round as El Silbón. No errors, everybody moves.
+**In the place for the next version, not live yet:**
+- **`Config.Odds.Selling = true`.** Tried in Studio's test mode, no Robux spent: a cancelled purchase gives nothing, two bought boosts add up to 2, the pass is recognised for an account that owns it. The pass works for buyers in 488 and 489 too, only the button was missing. **Untested:** the buttons with three real people, buying the pass itself, a boost that survives leaving on a real server.
+- **Brady's symbols (PR 5):** looked at in a round at phone size on the Wendigo's, the Skinwalker's, Krampus' and Bigfoot's map. All can be read at 26 pixels.
+- Backups in the place: `Backup_2026-12-27_LateBones_scripts`, `Backup_2026-12-27_Symbols_scripts`.

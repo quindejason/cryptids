@@ -146,7 +146,7 @@ Config.Odds = {
 	Turn = 30, -- seconds of hunting until a turn counts as used
 	Walk = 40, -- studs somebody has to walk in a round for it to count: not for whoever only stands there
 	Escapes = 3, -- rounds survived for one free boost
-	Selling = false, -- true: the two things below are offered in the lobby. Only with Brady's yes, and they have to be put on sale on the Creator Dashboard too
+	Selling = true, -- the two things below are offered in the lobby (on sale since 27 Dec 2026, Brady said yes). false hides both buttons
 	Boost = 3752773449, -- the developer product "Boost Odds"
 	Pass = 2133730767, -- the pass "2x Odds"
 	StudioPrice = { Boost = 29, Pass = 399 }, -- only for trying it out in Studio. Players see the price from the dashboard
