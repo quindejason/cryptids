@@ -125,3 +125,10 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 
 - **`TestPeace` also switches `Combat.live` off** (26 Dec 2026): clawing, waiting at a gate and everything else that asks for it seem broken. Turn it off before you test what a monster can do besides hitting.
 - **Record the end of a round once as a video and look at a sheet of stills.** Three faults of the Skinwalker's ending (somebody left behind walked out in the film, a white body, a name listed twice) had passed every test by numbers.
+
+## Uploading pictures to Roblox without a file picker (27 Dec 2026, tested)
+- **Studio's `open_cloud_invoke` uploads files from Brady's PC:** `POST /assets/v1/assets`, `assetType` "Image", the group as creator, then ask `/assets/v1/operations/<id>` for the asset id. The file has to be in a folder Studio may read. Nothing in the open place changes.
+- **Icon and thumbnails of the game:** `PATCH /assets/v1/assets/<placeId>?updateMask=icon` or `previews`, `bodyEncoding` "multipart". `previews` replaces the whole list. Read the old ids first and write them down.
+- **Passes and products** need other permissions there. Use the dashboard.
+- **A pass can't be hidden** from Roblox's own Shop, a product can.
+- **From 3:2 to 16:9 without cutting heads or feet:** stretch only the outer edges, more and more towards the rim. Mirrored edges look like a pattern.

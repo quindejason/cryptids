@@ -53,7 +53,7 @@ STYLE: realistic, muted, near-black blue night with weak warm lamps, light fog, 
 DO NOT include: any creature, blood, bodies, text, captions, numbers, logos, modern vehicles or modern equipment.
 ```
 
-## 4. Icons for the whole game (27 Dec 2026, waiting for Brady)
+## 4. Icons for the whole game (27 Dec 2026, **done**: Brady's pictures are in `art/ui/chatgpt/`)
 Brady, 27 Dec 2026: *"if u need icons for any ui stuff or for gamepasses or dev products or WHATVWER give me a prompt to make whatever u need with chat"*. One picture to attach for each prompt, in `art/ui/prompts/`. **These replace the older icon and thumbnail prompts.**
 **Left out on purpose:** the looks shop shows the real models, and levels and Evidence are only text. Cross, check mark, clock and mouse button stay plain interface signs.
 **When the pictures are back:** symbol sheets are cut into cells, black becomes transparent, 128 pixels each, new sheets and cells in `Shared/Art`. The names in the code stay the same.
@@ -115,7 +115,7 @@ Row 6: wide paintbrush with dripping paint; nest of tangled branches; gate locke
 DO NOT include: text, letters, numbers, grid lines, boxes, shadows, color or gradients.
 ```
 
-## 5. Game icon and thumbnail. Attach `4-game.jpg`
+## 5. Game icon and thumbnail (**done**, Brady then chose tubes and a chase instead). Attach `4-game.jpg`
 ```
 Use the attached picture as reference: five monsters from my game and one of its maps. Keep the monsters as designed.
 

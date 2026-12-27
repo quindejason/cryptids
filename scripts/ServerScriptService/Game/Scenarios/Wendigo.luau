@@ -43,7 +43,7 @@ end
 return function(kit)
 	local props, points = kit.props, kit.points
 	local safe = props.Safe
-	local jobs = Anywhere.new(kit, "Find the lost. Light the signal fires", { { icon = "Person" }, { icon = "Flame" } })
+	local jobs = Anywhere.new(kit, "Find the lost. Light the signal fires", { { icon = "Lost" }, { icon = "SignalFire" } })
 	local need = jobs.need
 	local lost, said, lures = {}, {}, {}
 	local begun = os.clock()
@@ -611,7 +611,7 @@ return function(kit)
 	end
 	local work = {}
 	for _, fire in signals do
-		local clear = kit:marker(fire, "Signal fire", nil, "Flame", true) -- he sees them too: where there is work, somebody comes
+		local clear = kit:marker(fire, "Signal fire", nil, "SignalFire", true) -- he sees them too: where there is work, somebody comes
 		local t
 		t = kit:task(fire, { action = "Light the signal", object = "Signal fire", job = "SignalFire", range = 9, done = function()
 			work[fire] = nil
@@ -755,7 +755,7 @@ return function(kit)
 					end
 				end
 				if best then
-					best.unmark = kit:marker(best.place, "Somebody waves", nil, "Person")
+					best.unmark = kit:marker(best.place, "Somebody waves", nil, "Lost")
 					kit:announce("Somebody waves a lantern")
 					speak(best, "Light", 300)
 					task.delay(WAVES, best.unmark)
@@ -780,8 +780,8 @@ return function(kit)
 	local cart = { exit = props.ExitCart, title = "the handcar" }
 	local leave = Leave.new(kit, nil, { train, cart })
 	Anywhere.final(kit, {
-		{ part = props.CoalPlace, title = "the engine", label = "Engine", icon = "Flame", job = "Coal", action = "Get steam up", said = "The engine has steam", sound = "TrainWhistle", way = train },
-		{ part = props.CartPlace, title = "the handcar", label = "Handcar", icon = "Run", job = "HandCar", action = "Free the handcar", said = "The handcar rolls", sound = "Winch", way = cart },
+		{ part = props.CoalPlace, title = "the engine", label = "Engine", icon = "Engine", job = "Coal", action = "Get steam up", said = "The engine has steam", sound = "TrainWhistle", way = train },
+		{ part = props.CartPlace, title = "the handcar", label = "Handcar", icon = "Handcar", job = "HandCar", action = "Free the handcar", said = "The handcar rolls", sound = "Winch", way = cart },
 	}, function(place)
 		leave:unlock(place.way)
 	end)

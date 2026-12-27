@@ -17,3 +17,9 @@ Claude's designs for the case file look, made on 23 Dec 2026. quindejason hasn't
 - `dive.png` is the circle on the ground where Mothman comes down, `moth.png` four moths, 2 by 2, for his body falling to dust. `dive.py` and `moth.py` draw them (Blender's Python).
 - `item_boost.png` and `item_double.png` are the icons of the two Robux items on the Creator Dashboard. `item_icons.py` cuts them from `../our-four/wendigo-sheet.png`.
 - `prompts/`: one picture to attach to each ChatGPT prompt in `../../plan/ART-PROMPTS.md`, parts 4 and 5.
+
+## Brady's pictures (ChatGPT, 27 Dec 2026)
+- `chatgpt/`: the originals as Brady sent them. Spares there: the Wendigo in the tube (second choice for the icon), hiding from El Silbón (too dark for the page, good for posts).
+- `symbols1.png`, `symbols2.png`: the game's symbols, 4 by 6 cells of 128. `symbols.py` cuts them. The order is at the end of `Shared/Art.luau`.
+- `game/`: what is on the game's page and on the items. `icon.png`, `thumbnail1` to `3`, `shop_boost.png`, `shop_double.png`. Not used yet: `shop_second.png` (second monster), `shop_choose.png` (choosing a monster), `spare_*`.
+- `game/before-2026-12-27/`: the old icon and thumbnail.
