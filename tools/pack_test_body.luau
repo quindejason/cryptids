@@ -179,7 +179,7 @@ local function server(o)
 		local guest = S.Pack.seat(players)
 		local first
 		for _, p in players do
-			first = first or p ~= guest and p
+			first = p ~= guest and p or first -- the last one to come, never the buyer
 		end
 		S.phase = "Roll"
 		pass(14)

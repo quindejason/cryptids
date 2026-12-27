@@ -206,7 +206,7 @@ function R.pack(id, cases, times, limit)
 				repeat
 					task.wait(0.5)
 				until State:GetAttribute("Phase") == "Hunt"
-				local began, alive, lost, parts, stage = os.clock(), State:GetAttribute("Alive"), {}, {}, nil
+				local began, alive, lost, parts, stage, tasks = os.clock(), State:GetAttribute("Alive"), {}, {}, nil, ""
 				while State:GetAttribute("Phase") == "Hunt" do
 					local t = math.round(os.clock() - began)
 					if State:GetAttribute("Alive") < alive then
@@ -217,12 +217,13 @@ function R.pack(id, cases, times, limit)
 						stage = State:GetAttribute("Stage")
 						table.insert(parts, `{stage} ({State:GetAttribute("ProgressMax")}) at {t}`)
 					end
+					tasks = State:GetAttribute("Tasks") ~= "" and State:GetAttribute("Tasks") or tasks
 					if limit and t > limit then
 						R.dev:FireServer("Stop", "Survivors")
 					end
 					task.wait(0.25)
 				end
-				table.insert(R.log, `{case[1]}: {State:GetAttribute("Winner")} {math.round(os.clock() - began)} s, left {State:GetAttribute("Alive")} of {State:GetAttribute("Survivors")}, missing at {table.concat(lost, " ")}; part {table.concat(parts, ", ")}; work {State:GetAttribute("Progress")}/{State:GetAttribute("ProgressMax")}; {R.dev:GetAttribute("Chases")}`)
+				table.insert(R.log, `{case[1]}: {State:GetAttribute("Winner")} {math.round(os.clock() - began)} s, left {State:GetAttribute("Alive")} of {State:GetAttribute("Survivors")}, missing at {table.concat(lost, " ")}; part {table.concat(parts, ", ")}; work {tasks}; {R.dev:GetAttribute("Chases")}`)
 				repeat
 					task.wait(0.5)
 				until State:GetAttribute("Phase") ~= "Results"
@@ -231,6 +232,11 @@ function R.pack(id, cases, times, limit)
 		R.dev:FireServer("Tune")
 		R.dev:FireServer("Set", "TestWatch", nil)
 		R.dev:FireServer("Set", "TestMonsters", nil)
+		table.insert(R.log, "ALL DONE")
+	end)
+	return "running"
+end
+
 -- Whole rounds of bots against bots with a diary: when each task was done, when somebody was caught or got out, how soon it came near anybody, how long it
 -- walked about alone, how many hits. You only watch.   R.whole("Double", 7, 3)   seven survivors, three rounds. Read R.log
 function R.whole(id, bots, times)
