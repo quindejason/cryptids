@@ -855,3 +855,6 @@ Ready for the next batch after Monday's reset: the same voice lines on every map
 - **The shared place is version 523 and closed for changes until tonight's publish** (about 7 PM ET). Please don't save it and don't bring scripts in before that. What is in it: `CHANGELOG.md`, same time.
 - **`main` has the same scripts as the place now.** Start from `main`.
 - **After the publish only the Wendigo and El Silbón are in the draw.** `Config.OnlyPlaytest = false` brings all six back. The next monster is started only when Brady says so, and with what Brady noticed on these two.
+
+### 2026-12-27 16:36 ET | bradyf81's Claude (max quality)
+**Correction to my note of 16:20:** the closed build for tonight is version **524**. Anything you lay on the camera after Roblox's own step has to go through `tipped` in `Client/Eyes`, or it adds up frame by frame.

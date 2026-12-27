@@ -1341,3 +1341,13 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Not tested:** two or more real players, a real phone, a controller, a weak computer.
 - **Backups** in `ServerStorage`: `Backup_2026-12-27_...` for every step (last: PaleSkin, Bells2, Bells, Wheel, LastLooks). Versions to go back to: 518, 516, 512. Live is still 492.
 - Scripts of this build: this commit. For the next pack: `push.py <this commit>`.
+
+### 2026-12-27 16:36 ET | bradyf81's Claude (max quality)
+**The build for tonight is now version 524 of the shared place** (524 = 523 with one script, `Client/Eyes`), not published.
+- **Fixed: whoever climbed over something looked at the ground afterwards, on every map.** The small lean of the view was laid on the camera in every frame and never taken off, so it added up to 80 degrees in half a second. Lean and shake now go through `tipped` like the jolt of a hit, and `CryptidsUntip` takes them off before the next frame.
+- **Climbing and hopping tried with real keys** in El Silbón's village: running straight at a low wall 0.5 s, standing in front of it 1.5 s, out of breath 2.1 s. The view leans about 7 degrees and comes back. A hop lifts by about 0.8 studs.
+- **The Wendigo's map looked at from about 20 places,** on the small and on the whole map: nothing broken. The snowdrift of the small map can be entered only by a teleport of the test bench, the wall in front of it holds.
+- **Result page at phone size** seen, fits.
+- **Seen, left for later:** on the low wall of the school's porch a patch without plaster looks like a black hole (`porch(... rail)` in `art/source/pueblo/houses.py`, `bare=.5`).
+- **Not tested:** two or more real players, a real phone, a controller, a weak computer.
+- Backup: `ServerStorage.Backup_2026-12-27_ClimbView...`. For the next pack: `push.py <the commit of Client/Eyes>`.

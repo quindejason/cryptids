@@ -191,3 +191,5 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **Never `require` a client screen module from `execute_luau`.** It builds a second copy of the whole screen over the first.
 - **`user_mouse_input` counts y from under the top bar** (58 less than in the screenshot). Or give it the path of the button.
 - **A bench with "peace" also freezes a monster you play yourself.** Its ability then does nothing.
+- **Roblox's camera reads its own last picture before it adds the mouse.** Every tilt laid on `camera.CFrame` has to come off again before the next frame, or it adds up: a lean of 5 degrees turned the view to the ground in half a second. Log the pitch while the move runs, a single picture doesn't show it.
+- **Try every move of a player once with real keys.** The benches call the move and never saw this.
