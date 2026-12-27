@@ -8,6 +8,7 @@
 local Game = script.Parent.Parent
 local Actors = require(Game.Actors)
 local Anywhere = require(Game.Anywhere)
+local Roosts = require(Game.Roosts)
 local ReplicatedStorage, ServerStorage = game:GetService("ReplicatedStorage"), game:GetService("ServerStorage")
 local State = ReplicatedStorage.State
 
@@ -208,6 +209,7 @@ return function(kit)
 		end
 	end)
 
+	Roosts(kit) -- the egrets asleep in the shallows fly off where somebody runs: a sign for both sides
 	kit.haunts = function() -- where a bot looks for people
 		local out = {}
 		for _, b in bones do
