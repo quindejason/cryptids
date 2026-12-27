@@ -280,8 +280,8 @@ return function(f, Film)
 	------------------------------------------------ 3. the road under water
 	local LONG3 = 5.6
 	local function flooded(t)
-		dim(3, 0.5)
-		for i, r in { { you, V3(-15.6, 0, 94), 1 }, { friend, V3(-13.4, 0, 88.6), 2 } } do
+		dim(3, 0.3)
+		for i, r in { { you, V3(-12, 0, 98.4), 1 }, { friend, V3(-12.2, 0, 88.8), 2 } } do
 			if f.cast[r[1]] then
 				local p = on(r[2].X, r[2].Z)
 				local eyes = V3(-44, 1, 88):Lerp(V3(-58, 5, 84), ramp(t, 1.5, 3.5))
@@ -338,7 +338,7 @@ return function(f, Film)
 			People.reach(f, you, "Left", handle, 1 - back)
 		end
 		if f.cast[friend] then -- at the bank, with the light, watching the logs
-			local p = on(-22.4, 5.4)
+			local p = on(-19.4, -2.2)
 			local toward = V3(-41, 0, 20)
 			People.stand(f, friend, p, toward, add(add(add(Stand, breath(t, 2)), HOLD), { Waist = { 8 * ramp(t, LOOSE, LOOSE + 0.3) } }))
 			lantern(friend, (toward - p).Unit * V3(1, 0, 1), t)
@@ -407,9 +407,11 @@ return function(f, Film)
 			{ LONG3, V3(-5.4, 7.8, 97.6), V3(-36, 2.6, 88), 48, rest = true },
 		}),
 		rail({
-			{ 0, V3(-6.2, 11.2, 5.6), V3(-22, 5.4, 11), 54, rest = true },
-			{ LOOSE, V3(-6.8, 11.4, 6.2), V3(-25, 4.4, 13), 52 },
-			{ LONG4, V3(-8, 11.8, 7), V3(-34, 1.6, 18), 50, rest = true },
+			-- from upstream: the crank on the left, the lantern on the right, the logs and the water between them
+			{ 0, V3(-9.6, 9.4, -8), V3(-31, 3.4, 12.6), 50, rest = true },
+			{ 2, V3(-10.6, 9.4, -7), V3(-32, 3, 13.6), 50 },
+			{ LOOSE - 0.4, V3(-20, 8.5, 1.9), V3(-40, 0.4, 20), 52 }, -- between the two of them, and nothing is in front of the logs when they go
+			{ LONG4, V3(-20.9, 8.7, 2.9), V3(-41, -1.4, 20.5), 50, rest = true },
 		}),
 		rail({
 			{ 0, V3(5, 5.4, 88.6), V3(62, 7.4, 105.6), 44 },
@@ -479,7 +481,7 @@ return function(f, Film)
 				{ at = "Lantern", color = "flame", glass = glow, full = 0.5, power = function(t) -- the wind of the door blows it out
 					return 0.6 * (t < HIT and 1 or max(0, 1 - (t - HIT) / 0.25))
 				end, range = 26, flicker = "flame", shadow = true },
-				{ at = V3(21.4, 10.8, 148.6), color = "flame", power = 1.1, range = 16, flicker = "flame", shadow = false }, -- the stove
+				{ at = V3(21.4, 10.8, 148.6), color = "flame", power = 0.75, range = 16, flicker = "flame", shadow = false }, -- the stove
 				{ at = V3(26, 20, 180), look = V3(18, 9, 152), angle = 40, color = "moon", power = function(t)
 					return t < HIT and 0 or 9 * ramp(t, HIT, HIT + 0.2)
 				end, range = 60, shadow = true },
@@ -501,7 +503,7 @@ return function(f, Film)
 			says = { { 0.7, 4.9, "Now the creek is <red>dammed</red>, and the road is under water" } },
 			focus = { 26, 30, 0.1, 0.06 },
 			lights = {
-				{ at = "Lantern", color = "flame", glass = glow, full = 0.4, power = 0.5, range = 22, flicker = "flame", shadow = true },
+				{ at = "Lantern", color = "flame", glass = glow, full = 0.4, power = 0.28, range = 22, flicker = "flame", shadow = true },
 				{ at = V3(-74, 34, 70), look = V3(-34, 2, 90), angle = 60, color = "moon", power = 2.4, range = 90, shadow = false }, -- from behind: it lies on the water
 			},
 			mist = { V3(-46, 3, 88), V3(50, 5, 40), 14 },
@@ -520,11 +522,12 @@ return function(f, Film)
 				{ 6, 8.6, "And get the <red>pumps</red> running" },
 			},
 			focus = { function(t)
-				return 14 + 20 * ramp(t, LOOSE - 0.6, LOOSE + 0.6)
+				return 14 + 12 * ramp(t, 2, LOOSE - 0.4)
 			end, 24, 0.1, 0.08 },
 			lights = {
-				{ at = "Lantern", color = "flame", glass = glow, full = 0.4, power = 0.6, range = 26, flicker = "flame", shadow = true },
-				{ at = V3(-66, 30, 0), look = V3(-34, 1, 18), angle = 56, color = "moon", power = 2.6, range = 80, shadow = true },
+				{ at = "Lantern", color = "flame", glass = glow, full = 0.4, power = 0.4, range = 26, flicker = "flame", shadow = true },
+				{ at = V3(-66, 30, 0), look = V3(-34, 1, 18), angle = 60, color = "moon", power = 4, range = 90, shadow = false },
+				{ at = V3(-28, 15, 2), look = V3(-41, 0, 20), angle = 80, color = "moon", power = 2.6, range = 46, shadow = true },
 				{ at = V3(-6, 13, -2), look = V3(-17, 6, 8), angle = 60, color = "lamp", power = 0.4, range = 26, shadow = false },
 			},
 			mist = { V3(-42, 2, 22), V3(40, 4, 40), 14 },

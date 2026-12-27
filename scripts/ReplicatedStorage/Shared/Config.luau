@@ -249,7 +249,7 @@ Config.Cryptids = {
 		Win = "By morning the creek ran free. Nobody ever went back for the tools.",
 		Lose = "The road crew found the camp empty in the spring.",
 		Film = 68.2, -- Cinema/Films/Bigfoot
-		Falls = { { 42.9, 0.35, 4 }, { 47.3, 1, 0.3 } }, -- second of the film, how much of the flood is gone then, seconds it takes. When the film is over it is all back
+		Falls = { { 42.9, 0.75, 4.2 }, { 47.3, 1, 0.3 } }, -- second of the film, how much of the flood is gone then, seconds it takes. When the film is over it is all back
 		Closing = 7, -- Client/Closings/Bigfoot
 		Call = "BigfootBeat", -- what you hear when the roll lands on it. Without it: its roar
 	},
