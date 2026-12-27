@@ -212,7 +212,7 @@ function Hands:play(name, speed)
 	local act = self.spec.Acts[name] or self.spec.Acts[(self.spec.Call or {})[name] or ""]
 	if act then
 		self.act = { data = act, t = 0, speed = speed or 1, low = low }
-		self.cut = true
+		self.joins = true
 	end
 end
 
@@ -377,24 +377,24 @@ end
 
 -- A move that cuts into another one starts from where the hands and the view were, as in Client/Motion.
 function Hands:flow(now, dt)
-	if self.cut and self.drawn then
-		self.rests = {}
+	if self.joins and self.drawn then
+		self.gaps = {}
 		for n, v in now do
 			local r = {}
 			for i = 1, #v do
 				r[i] = (self.drawn[n][i] or v[i]) - v[i]
 			end
-			self.rests[n] = r
+			self.gaps[n] = r
 		end
 		self.sinceCut = 0
 	end
-	self.cut = nil
+	self.joins = nil
 	self.sinceCut = (self.sinceCut or 1) + dt
 	local left = 1 - smooth(0, FLOW, self.sinceCut)
-	if left > 0 and self.rests then
+	if left > 0 and self.gaps then
 		for n, v in now do
 			for i = 1, #v do
-				v[i] += self.rests[n][i] * left
+				v[i] += self.gaps[n][i] * left
 			end
 		end
 	end

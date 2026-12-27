@@ -153,7 +153,7 @@ function Serpent:cut()
 	self.mv, self.run, self.wet, self.stun, self.kill, self.grip = 0, 0, 0, 0, 0, 0
 	local pose = self.char:GetAttribute("Pose") -- whoever appears in a pose is in it at once, and in the water at once
 	self.act, self.lastPose, self.killT, self.fresh = nil, pose and self.spec.Poses[pose], nil, true
-	self.was, self.rests = {}, {}
+	self.drawnAs, self.gaps = {}, {}
 	self.show = self.lastPose and 1 or 0
 	self.look, self.lookGoal, self.lookAt = V3(0, 0, 0), Vector3.zero, 0
 	self.back, self.free, self.surface, self.sniff = 0, 1, nil, 0
@@ -187,7 +187,7 @@ function Serpent:play(name, speed)
 	local act = self.spec.Acts[name]
 	if act then
 		self.act = { data = act, t = 0, speed = speed or 1, name = name }
-		self.cut = true
+		self.joins = true
 	end
 end
 
@@ -345,9 +345,9 @@ function Serpent:update(dt)
 	self.over, self.fixed = held and held.over, held and held.fixed -- a pose that reaches over a railing; one that does not look around by itself (films)
 	self.dive = ease(self.dive or 0, held and held.dive or 0, 1.7, dt) -- how deep it swims under the surface
 	local kills = self.kill > 0.01 and Curve.at(spec.Kill, self.killT or 9)
-	self.cuts, self.cut = self.cut, nil
-	self.sinceCut = self.cuts and 0 or (self.sinceCut or 1) + dt
-	self.was, self.rests = self.was or {}, self.rests or {}
+	self.joining, self.joins = self.joins, nil
+	self.sinceCut = self.joining and 0 or (self.sinceCut or 1) + dt
+	self.drawnAs, self.gaps = self.drawnAs or {}, self.gaps or {}
 	self.left = 1 - smooth(0, 0.17, self.sinceCut)
 	local function layer(name, base)
 		local x, y, z = base[1], base[2] or 0, base[3] or 0
@@ -367,15 +367,15 @@ function Serpent:update(dt)
 		over(doing, weight)
 		stay(spec.Stunned[name], self.stun)
 		over(kills, self.kill)
-		local w, left = self.was[name], self.left -- as in Client/Motion: a move that cuts into another one starts from where the body was
-		if self.cuts then
-			self.rests[name] = w and Vector3.new(w.X - x, w.Y - y, w.Z - z) or nil
+		local w, left = self.drawnAs[name], self.left -- as in Client/Motion: a move that cuts into another one starts from where the body was
+		if self.joining then
+			self.gaps[name] = w and Vector3.new(w.X - x, w.Y - y, w.Z - z) or nil
 		end
-		local r = left > 0 and self.rests[name]
+		local r = left > 0 and self.gaps[name]
 		if r then
 			x, y, z = x + r.X * left, y + r.Y * left, z + r.Z * left
 		end
-		self.was[name] = Vector3.new(x, y, z)
+		self.drawnAs[name] = Vector3.new(x, y, z)
 		return x, y, z
 	end
 
