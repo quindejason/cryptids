@@ -370,7 +370,9 @@ function Story.step(dt)
 		under.TextYAlignment = Enum.TextYAlignment.Center
 	end
 	if View.hunting() then
-		noteWitnesses()
+		if not State:GetAttribute("Ending") then -- the closing film has copies of people in it, they came into the list as well
+			noteWitnesses()
+		end
 		if View.alive() then
 			Story.diedAt = nil
 		end

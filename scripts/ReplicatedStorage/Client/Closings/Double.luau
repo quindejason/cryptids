@@ -63,10 +63,22 @@ local function out(i)
 		gate:PivotTo(gate:GetAttribute("Open"))
 		local bulb = stage.map.Props["GateLamp" .. i]
 		bulb.Transparency, bulb.PointLight.Enabled = 0, true
+		for _, d in stage.map:GetChildren() do -- the shaft of light over an open road: whoever walked through it was all white
+			if d.Name == "Way out" then
+				d:Destroy()
+			end
+		end
 		local away = {}
 		for _, char in View.actors("Survivor") do
-			if char:GetAttribute("Out") or char:GetAttribute("Alive") then
+			if char:GetAttribute("Out") then
 				table.insert(away, char)
+			end
+		end
+		if #away == 0 then -- nobody went through a gate: they held out until first light
+			for _, char in View.actors("Survivor") do
+				if char:GetAttribute("Alive") then
+					table.insert(away, char)
+				end
 			end
 		end
 		local walkers, starts = {}, {}
