@@ -5,6 +5,7 @@
 
 ## Open
 **In progress with quindejason's Claude, in this order**
+- [ ] **A sprint for monsters, first thing after Brady's playtest of the build published on 27 Dec** (Brady's idea, 27 Dec, 13:54 ET: "instead of js having it run out of breath after moving for a while, give the monsters a sprint", "both players and monsters have rhe same amount of stamina"; asked for an opinion, then said yes to this version, 18:08 ET: "Yes build ur version post playtest"). Monster: walk about 13 (17 now), sprint about 20.5, the same 8 seconds of breath as a survivor. Survivor stays: walk 10.5, sprint 19.5, jog 13.5. Sprinting is loud, walking is quiet. Monsters may differ a little (the Yeti a shorter, faster burst). Why not 10-15% over a survivor's sprint: on 8 seconds that is 16 to 23 studs, whoever is nearer is caught for sure. Numbers are calculated, not played. It needs: `Config`, a key and a phone button, a breath bar, the bots, and the Wendigo's all-fours, which follows the speed by itself. All six monsters
 - [ ] Look at all four bodies on another player's device. They were white only in a Studio window that had been open for about 11 hours; a fresh Studio shows them painted.
 - [ ] Play each cryptid as a person: attack, ability, kill, being stunned, and a flare that saves someone
 - [ ] Run the roll's new sound mix in the game and measure it, and place the new bodies in the corridor
