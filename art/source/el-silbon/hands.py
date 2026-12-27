@@ -40,30 +40,29 @@ VIEW = {
     "Height": 8.4, "Ahead": .9,             # where the camera is in the game: above the ground, and in front of the root part
     "Hat": (0, .66, .06), "Sack": (.02, .36, -.02, 42, 0, -34),   # how far these are moved, so that they frame the picture instead of filling it; the sack is also turned around the fist (degrees), over the shoulder
     "Pole": (.9, -1, .35),                  # which way the elbows point
-    "Extra": {"Hat": "Hat", "Sack": "SackNeck"}, "Holds": "Right", "Fist": (.83, 2.50 - 3.92, -.80 + .98),   # the parts that stay in sight, the hand that carries, where it is on the body
+    "Extra": {"Hat": "Hat"}, "Holds": "Right", "Fist": (.83, 2.50 - 3.92, -.80 + .98),   # the parts that stay in sight, the hand that carries, where it is on the body
     "Glow": (150, 170, 205, .35, 6),
     "Call": {"Roar": "Whistle"},            # the game asks for a roar; he has no roar
     "Walk": {"swing": .20, "lift": .10, "side": .10, "bob": .16, "roll": .9, "stride": (5.4, .32)},
     # the free hand hangs open in front of him, the other one keeps the sack shut
     "Rest": {"Left": (-.74, -.98, -1.62, .30, -.42, -1, -.55, .80, -.30, .18, .25), "Right": (.88, -.98, -1.34, -.80, .52, -.10, .05, .20, -1, 1, 0), "Cam": (0, 0, 0, 0, 0, 0), "Brim": (0, 0, 0), "Sack": (.02, .36, -.02, 42, 0, -34), "Bag": (.9, -2.6, -1.0, 0, 1, 0),
-             "Held": (0, 0, 0), "SackDir": (.12, -.66, .74), "Sack1": (0, 0, 0)},   # Held: the whole sack hangs on his fist and points along SackDir (as in moves.py)
-    "Bag": ("Sack", "Sack1"), "Keep": ("Sack", "SackOpen", "SackInside"),   # the sack itself: hidden, except in a swing; and the open one, for the counting
+             "Held": (0, 0, 0), "Lead": (0, 0, 0), "Exact": (0, 0, 0), "SackDir": (.12, -.66, .74), "Sack1": (0, 0, 0)},   # Held: the whole sack hangs on his fist and points along SackDir; Lead and Exact as in moves.py
+    "Bag": ("Sack", "Sack1"), "Keep": ("Sack", "SackInside"),   # the sack itself, the one on his body: it has its weight here too (Client/Sack) and opens for the counting
     "Run": {"Left": (-.70, -.80, -1.85, .20, -.02, -1, -.45, .90, .05, .05, .55), "Cam": (-3, 0, 0, 0, -.25, 0)},
     "Stunned": {"Left": (-.30, -.10, -1.20, .62, .62, -.30, .10, .30, -1, .05, .7), "Cam": (-14, 5, 9, 0, -.5, .2), "Brim": (-9, 0, 0)},
     "Acts": {
         "Swing": {"long": 2.1, "blendOut": .45, "keys": [
             (0, {}),
             (.20, {"Right": (1.05, -.25, -1.05, .10, .95, -.20, .30, .20, -.95, 1, 0), "Held": (1, 0, 0), "SackDir": (.40, .10, .90), "Sack1": (-22, 0, 0), "Left": (-.80, -.80, -1.60, .20, .10, -1, -.55, .80, -.10, .1, .6), "Cam": (1, -4, 0, 0, .05, .05)}),
-            (.52, {"Right": (1.75, -.05, -.55, .85, .35, .10, .20, .85, -.30, 1, 0), "Held": (1, 0, 0), "SackDir": (.45, -.30, .85), "Sack1": (-70, 0, -10), "Left": (-.55, -.55, -1.95, .45, .15, -.90, -.30, .90, .05, .05, .9), "Cam": (2, -9, -4, 0, .1, .2), "Brim": (4, 0, 0)}),
-            (.72, {"Right": (.45, -.42, -2.15, -.15, .05, -1, .20, .95, .05, 1, 0), "Held": (1, 0, 0), "SackDir": (.25, .02, -.95), "Sack1": (-84, 0, 14), "Left": (-1.5, -.9, -.7, -.5, -.3, -.6, -.5, .8, 0, .1, .8), "Cam": (-3, 6, 4, 0, -.2, -.35), "Brim": (-5, 0, 0)}, "snap"),
-            (.86, {"Right": (-1.05, -.55, -1.55, -.95, .05, -.40, -.10, .95, .10, 1, 0), "Held": (1, 0, 0), "SackDir": (-.96, -.10, -.20), "Sack1": (-84, 0, 16), "Left": (-1.7, -1.1, -.6, -.5, -.3, -.6, -.5, .8, 0, .1, .8), "Cam": (-4, 13, 6, 0, -.25, -.3), "Brim": (-4, 0, 0)}),
-            (1.15, {"Right": (-.80, -1.05, -1.35, -.60, -.55, -.50, -.40, .80, -.20, 1, 0), "Held": (1, 0, 0), "SackDir": (-.50, -.84, -.15), "Sack1": (-80, 0, -6), "Left": (-1.4, -1.2, -.7, -.4, -.3, -.8, -.5, .8, 0, .1, .6), "Cam": (-7, 9, 5, 0, -.35, -.2)}),
+            (.52, {"Right": (1.75, -.05, -.55, .85, .35, .10, .20, .85, -.30, 1, 0), "Exact": (.5, 0, 0), "Held": (1, 0, 0), "SackDir": (.45, -.30, .85), "Sack1": (-70, 0, -10), "Left": (-.55, -.55, -1.95, .45, .15, -.90, -.30, .90, .05, .05, .9), "Cam": (2, -9, -4, 0, .1, .2), "Brim": (4, 0, 0)}),
+            (.72, {"Right": (.45, -.42, -2.15, -.15, .05, -1, .20, .95, .05, 1, 0), "Exact": (1.6, 0, 0), "Held": (1, 0, 0), "SackDir": (.25, .02, -.95), "Sack1": (-84, 0, 14), "Left": (-1.5, -.9, -.7, -.5, -.3, -.6, -.5, .8, 0, .1, .8), "Cam": (-3, 6, 4, 0, -.2, -.35), "Brim": (-5, 0, 0)}, "snap"),
+            (.86, {"Right": (-1.05, -.55, -1.55, -.95, .05, -.40, -.10, .95, .10, 1, 0), "Exact": (1.6, 0, 0), "Held": (1, 0, 0), "SackDir": (-.96, -.10, -.20), "Sack1": (-84, 0, 16), "Left": (-1.7, -1.1, -.6, -.5, -.3, -.6, -.5, .8, 0, .1, .8), "Cam": (-4, 13, 6, 0, -.25, -.3), "Brim": (-4, 0, 0)}),
+            (1.15, {"Right": (-.80, -1.05, -1.35, -.60, -.55, -.50, -.40, .80, -.20, 1, 0), "Lead": (.5, 0, 0), "Held": (1, 0, 0), "SackDir": (-.50, -.84, -.15), "Sack1": (-80, 0, -6), "Left": (-1.4, -1.2, -.7, -.4, -.3, -.8, -.5, .8, 0, .1, .6), "Cam": (-7, 9, 5, 0, -.35, -.2)}),
             # and home in one move, as in moves.py: it hangs, swings out past his right side, and lands on his back; the hand never lets go
-            (1.42, {"Right": (.62, -1.50, -1.25, .05, -.55, -.80, .10, .85, -.40, 1, 0), "Held": (1, 0, 0), "SackDir": (.35, -.93, -.05), "Sack1": (-70, 0, 0), "Left": (-1.0, -1.1, -1.1, 0, -.35, -1, -.5, .8, -.1, .1, .4), "Cam": (-4, 3, 2, 0, -.15, -.1)}),
-            (1.62, {"Right": (1.05, -1.15, -1.35, -.40, .10, -.80, .10, .60, -.70, 1, 0), "Held": (1, 0, 0), "SackDir": (.72, -.66, .20), "Sack1": (-50, 0, 0), "Cam": (-1, -2, -1, 0, -.05, 0)}),
-            # over the shoulder his fist goes down out of sight for a moment, there the whole sack changes back into the piece of cloth, and it comes up to where it always is
-            (1.80, {"Right": (1.05, -1.60, -.85, -.80, .52, -.10, .05, .20, -1, 1, 0), "Held": (1, 0, 0), "SackDir": (.45, -.60, .66), "Sack1": (-20, 0, 0), "Cam": (-2, 0, 1, 0, -.12, .05)}),
-            (1.83, {"Right": (1.05, -1.62, -.85, -.80, .52, -.10, .05, .20, -1, 1, 0), "Sack": (.19, -.28, .47, 42, 0, -34), "SackDir": (.45, -.60, .66), "Cam": (-2, 0, 1, 0, -.12, .05)}),
+            (1.42, {"Right": (.62, -1.50, -1.25, .05, -.55, -.80, .10, .85, -.40, 1, 0), "Lead": (.8, 0, 0), "Held": (1, 0, 0), "SackDir": (.35, -.93, -.05), "Sack1": (-70, 0, 0), "Left": (-1.0, -1.1, -1.1, 0, -.35, -1, -.5, .8, -.1, .1, .4), "Cam": (-4, 3, 2, 0, -.15, -.1)}),
+            (1.62, {"Right": (1.05, -1.15, -1.35, -.40, .10, -.80, .10, .60, -.70, 1, 0), "Lead": (.9, 0, 0), "Held": (1, 0, 0), "SackDir": (.72, -.66, .20), "Sack1": (-50, 0, 0), "Cam": (-1, -2, -1, 0, -.05, 0)}),
+            # over the shoulder it goes: his fist comes up to where it always is, and the sack lands on his back behind it. It is one sack all the way, nothing is swapped
+            (1.80, {"Right": (1.05, -1.40, -.95, -.80, .52, -.10, .05, .20, -1, 1, 0), "Lead": (.7, 0, 0), "Held": (.7, 0, 0), "SackDir": (.45, -.60, .66), "Sack1": (-20, 0, 0), "Cam": (-2, 0, 1, 0, -.12, .05)}),
             (2.1, {}),
         ]},
         # he lifts the brim with one finger, as if he greeted somebody, and whistles

@@ -23,6 +23,7 @@ local rad, sin, cos, exp, clamp, min, max, sqrt, abs = math.rad, math.sin, math.
 local Views = script.Parent:WaitForChild("Views")
 local Curve = require(script.Parent.Parent:WaitForChild("Shared"):WaitForChild("Curve"))
 local Pace = require(script.Parent.Parent.Shared:WaitForChild("Moves"))
+local Sack = require(script.Parent.Parent:WaitForChild("Client"):WaitForChild("Sack"))
 
 local function ang(x, y, z)
 	return CFrame.Angles(rad(x), rad(y), rad(z))
@@ -144,32 +145,21 @@ function Hands.new(body, id)
 		e.part.Anchored = true
 	end
 	self.rig, self.root = rig, rig.HumanoidRootPart
-	local bag = spec.Bag -- something he only gets out at times: { part, the bone that carries it }
+	local bag = spec.Bag and rig:FindFirstChild(spec.Bag[1]) -- his sack: the one on his body, with the same weight (Client/Sack). Here it hangs from the fist he sees
 	if bag then
-		local bone = rig:FindFirstChild(bag[2], true)
-		local q = onPart(bone).Rotation
-		self.bag = { part = rig[bag[1]], bone = bone, q = q, back = q:Inverse() }
-		local fist = rig:FindFirstChild("Sack0", true)
-		if fist then -- the bone the whole sack hangs on, for when he swings it
-			local on = rest[fist:FindFirstAncestorWhichIsA("BasePart").Name]
-			local cf = onPart(fist)
-			self.bag.fist = { bone = fist, q = cf.Rotation, back = cf.Rotation:Inverse(), at = on * cf.Position, neck = on * onPart(bone).Position }
-			self.bag.turn = require(script.Parent.Moves[id]).carry.Right
-			self.bag.fat = {}
-			for i, n in { "Left", "Right", "Front", "Back" } do
-				local b = rig:FindFirstChild("SackFat" .. n, true)
-				if b then
-					local r = onPart(b).Rotation
-					table.insert(self.bag.fat, { bone = b, q = r, back = r:Inverse(), way = i < 3 and V3(i * 2 - 3, 0, 0) or V3(0, 0, i * 2 - 7) })
-				end
+		local moves = require(script.Parent.Moves[id])
+		local bones = {}
+		for _, p in { bag, rig:FindFirstChild("SackInside") } do
+			local weld = p:FindFirstChildOfClass("Weld")
+			local on = weld and weld.Part0 and rest[weld.Part0.Name]
+			if on then
+				Sack.bones(p, on * weld.C0 * weld.C1:Inverse(), bones)
 			end
 		end
-	end
-
-	local mouth = rig:FindFirstChild("SackOpen") and rig:FindFirstChild("Open", true)
-	if mouth then -- the open sack and what is inside, for the counting: both hang on this bone
-		local cf = onPart(mouth)
-		self.open = { bone = mouth, q = cf.Rotation, back = cf.Rotation:Inverse(), at = rest[mouth:FindFirstAncestorWhichIsA("BasePart").Name] * cf.Position, parts = { rig.SackOpen, rig:FindFirstChild("SackInside") } }
+		local sim = Sack.new(bones, moves.bag, self.size)
+		if sim then
+			self.sack = { sim = sim, carry = moves.carry.Right, w = { joined = ID, up = Vector3.yAxis, bends = { ID, ID, ID }, bodies = { {}, {} } } }
+		end
 	end
 
 	-- the fingers, and which way each hand points at rest
@@ -543,27 +533,26 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 			e.part.CFrame = eye * grip * ang(o[4] or 0, o[5] or 0, o[6] or 0) * grip:Inverse() * CF((fist + V3(o[1], o[2], o[3]) + sway) * size) * place
 		end
 	end
-	local bag = self.bag
-	if bag then -- it comes round from behind his back, and takes the place of the piece of cloth in his fist
-		local o = now.Bag
-		local held = bag.fist and now.Held[1] or 0
-		bag.part.LocalTransparencyModifier = held > 0.02 and 0 or 1
-		self.extra.Sack.part.LocalTransparencyModifier = (told > 0.3 or held > 0.02) and 1 or 0
-		self:counts(told, self.open and base + V3(o[1] * narrow, o[2] - (1 - narrow) * 0.4, o[3]) * size, V3(o[4], o[5], o[6]))
-		local f = bag.fist
-		if f then -- swung: the whole sack hangs on his fist (the same sums as Motion:sack)
-			f.bone.Transform = ID
-			if held > 0.02 then
-				local c = bag.turn
-				local grip = self.fist * (c.turn:Inverse() * (f.at - c.at * size))
-				local turn = facing(V3(now.SackDir[1], now.SackDir[2], now.SackDir[3]), Vector3.yAxis) * facing(f.neck - f.at, Vector3.yAxis):Inverse()
-				f.bone.Transform = f.back * CF(grip - f.at) * turn * f.q
-				bag.bone.Transform = bag.back * ang(now.Sack1[1], now.Sack1[2], now.Sack1[3]) * bag.q
-			end
-			for _, b in bag.fat do
-				b.bone.Transform = b.back * CF(b.way * ((s.full or 0) * size)) * b.q
-			end
-		end
+	local sack = self.sack
+	if sack then -- the same sums as on his body (Client/Motion), from the fist he sees: nothing is swapped, it has weight here too
+		local w, c, sim = sack.w, sack.carry, sack.sim
+		local o, mouth = now.Sack or spec.Sack, now.Bag
+		local root = self.root.CFrame
+		w.root = root
+		w.lies = ang(o[4], o[5], o[6]) -- over his shoulder it is turned around his fist, so that it leaves the picture behind him
+		w.fist = self.fist * (c.turn:Inverse() * (sim.rest[1] - c.at * size)) + V3(o[1], o[2], o[3]) * size
+		w.held, w.lead, w.exact = now.Held[1], now.Lead and now.Lead[1] or 0, now.Exact and now.Exact[1] or 0
+		w.dir = V3(now.SackDir[1], now.SackDir[2], now.SackDir[3])
+		w.bends[1] = ang(now.Sack1[1], now.Sack1[2], now.Sack1[3])
+		w.open = smooth(0.6, 1, told) -- to count, it comes off his shoulder first and opens on the way down
+		w.mouth, w.out = base + V3(mouth[1] * narrow, mouth[2] - (1 - narrow) * 0.4, mouth[3]) * size, V3(mouth[4], mouth[5], mouth[6])
+		w.floor = cf.Position.Y - tall
+		local b = w.bodies -- his chest and his head: it lies on them, not in them
+		b[1][1], b[1][2], b[1][3] = root * V3(0, -0.3 * size, 0), root * V3(0, 2.4 * size, 0), 0.5 * size
+		b[2][1], b[2][2], b[2][3] = root * V3(0, 3.6 * size, -0.4 * size), root * V3(0, 4.3 * size, -0.5 * size), 0.55 * size
+		w.fat, w.count = s.full or 0, (s.full or 0) / 0.13
+		sim:step(dt, w)
+		self:counts(told, sim)
 	end
 	if self.glow then
 		self.glow.CFrame = eye * CF(0, 0.2 * size, -0.4 * size)
@@ -576,12 +565,8 @@ end
 -- The open sack comes up at the lower right with bones in it, and one bone after the other is in his left hand.
 -- The numbers are those of his body (Moves/ElSilbon, Counting), the bones in his hand a little smaller, they are close to his eyes.
 local OWN = 0.82
-function Hands:counts(told, mouth, way)
-	local out = told > 0.02 and mouth
-	for _, p in self.open and self.open.parts or {} do
-		p.Transparency = out and 0 or 1
-	end
-	if not out then
+function Hands:counts(told, sack)
+	if told <= 0.02 then
 		for _, p in self.counted or {} do
 			p.Parent = nil
 		end
@@ -589,11 +574,6 @@ function Hands:counts(told, mouth, way)
 	end
 	local Motion = require(game:GetService("ReplicatedStorage").Client.Motion)
 	local count, size = require(script.Parent.Moves[self.id]).Counting, self.size
-	local way0 = CFrame.fromMatrix(Vector3.zero, Vector3.yAxis, -Vector3.xAxis, Vector3.zAxis)
-	local z = way.Unit:Cross(Vector3.xAxis).Unit
-	local turn = CFrame.fromMatrix(Vector3.zero, way.Unit, z:Cross(way.Unit), z) * way0:Inverse()
-	local o = self.open
-	o.bone.Transform = o.back * CF(mouth - o.at) * turn * o.q
 	if not self.counted then
 		self.counted = {}
 		for i, b in count.bones do
@@ -614,8 +594,8 @@ function Hands:counts(told, mouth, way)
 	local which = told > 0.5 and beat > count.shown[1] and beat < count.shown[2] and self.countAt // count.every + 1
 	for i, p in self.counted do
 		local inside = count.inside[i - #count.bones]
-		p.Parent = (inside or i == which) and self.rig or nil
-		p.CFrame = self.root.CFrame * (inside and CF(mouth) * turn * Motion.inside(inside, size) or self.palm * Motion.inHand(count, size))
+		p.Parent = (inside and sack.k > 0.45 or i == which) and self.rig or nil -- those in the sack: deep in the bag until its mouth is open
+		p.CFrame = self.root.CFrame * (inside and sack.inside * Motion.inside(inside, size) or self.palm * Motion.inHand(count, size))
 	end
 end
 
@@ -779,7 +759,7 @@ function Hands.start(View, Bodies)
 		local rest = char:GetAttribute("Rest")
 		if rest then -- he is at rest: his own hands go, the sack stays (Client/Bodies does the same with his body)
 			for _, p in mine.rig:GetChildren() do
-				if p:IsA("BasePart") and not (mine.bag and p == mine.bag.part) then
+				if p:IsA("BasePart") and not (mine.sack and (p.Name == "Sack" or p.Name == "SackInside")) then
 					p.LocalTransparencyModifier = math.max(p.LocalTransparencyModifier, clamp((workspace:GetServerTimeNow() - rest) / 2.2, 0, 1))
 				end
 			end
