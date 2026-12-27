@@ -29,4 +29,5 @@ Claude's designs for the case file look, made on 23 Dec 2026. quindejason hasn't
 Brady: "Yeah put mine in for now". It goes on the page with that evening's publish, `CHANGELOG.md` says when. The last pick, together with Jason's pictures, comes later.
 - `game/icon.png` (Wendigo with red eyes, 99127914557317), `thumbnail1_wendigo_snow.jpg` (89432566147806), `thumbnail2_whos_hunting_you.jpg` (109729081115470), `thumbnail3_el_silbon_corn.jpg` (71340805769393), in that order. Spare: `spare_icon_el_silbon.png`.
 - **To go back:** `game/before-2026-12-27-evening/`. Icon 134600291109744, thumbnails 138436080847798 (Krampus, title), 104276751580939 (Bigfoot), 94920858259329 (tubes).
+- `game/new-from-quindejason-2026-12-27/`: four pictures quindejason sent on 27 Dec 2026, 18:37 ET, 1672 x 941, the originals. All four have the game's name bottom left and a flashlight in a survivor's hand: `wendigo_crouching_on_ice.png`, `wendigo_behind_the_tree.png`, `el_silbon_on_the_trail.png`, `el_silbon_counting_bones.png`. Not uploaded to Roblox and not on the game's page.
 

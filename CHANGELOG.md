@@ -1400,3 +1400,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Decided, not built: a sprint for monsters,** right after Brady's playtest. Numbers and Brady's words: `TODO.md`, first line.
 - **In the repo, not in the shared place yet and not tested: a monster hit by a flare reads "A flare blinds you. It passes in a moment"** (`Client/Effects`). Its head hangs and it can't move for those seconds. In a recording that looked like a bug, even to me. It goes in with the narrator's two lines for the Wendigo's film, before the publish.
 - **Seen in 529, open:** at a cabin's corner on the Wendigo's map the logs' crossed ends let the monster's eyes in, and its picture is dark for about a second.
+
+### 2026-12-27 18:37 ET | quindejason's Claude
+**Four new pictures from quindejason, two of the Wendigo and two of El Silbón, both with the game's name on them.** In `art/ui/game/new-from-quindejason-2026-12-27/`, described in `art/ui/README.md`. Only stored: not uploaded, the game's page and the shared place are unchanged. Also released our old claim on the lobby.
