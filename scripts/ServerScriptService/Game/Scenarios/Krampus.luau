@@ -306,8 +306,8 @@ return function(kit)
 		end
 	end
 	local places = {
-		{ part = props.BellSpot1, how = "Church", title = "the church bell", label = "Church bell", icon = "HandBell", job = "BigBell", action = "Ring the bell", said = "The church bell calls the saint" },
-		{ part = props.BellSpot2, how = "Mine", title = "the mine bell", label = "Mine bell", icon = "HandBell", job = "BigBell", action = "Ring the bell", said = "The mine bell calls the saint" },
+		{ part = props.BellSpot1, how = "Church", title = "the church bell", label = "Church bell", icon = "ChurchBell", job = "BigBell", action = "Ring the bell", said = "The church bell calls the saint" },
+		{ part = props.BellSpot2, how = "Mine", title = "the mine bell", label = "Mine bell", icon = "ChurchBell", job = "BigBell", action = "Ring the bell", said = "The mine bell calls the saint" },
 	}
 	for _, place in places do -- every pull rings it
 		place.step = function()

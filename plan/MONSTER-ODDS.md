@@ -99,25 +99,24 @@ Right after a turn you have 1 ticket while the others have many, so a boost does
 - **Everything bought does something.** That is why the button goes off.
 - **What doesn't fit perfectly:** the chance can still move between buying and the draw, when somebody joins or boosts. And a boost bought in the last moment counts for the next draw.
 - **Listed products are also sold outside the game,** where no odds are shown. So both must stay **unlisted**.
-- **The maturity questionnaire** has to say that the game has paid random items.
+- **The maturity questionnaire** is not needed for 16 and older: the game is rated "Content May Vary" and open to players of 16+ (seen on the dashboard, 27 Dec 2026). The full one opens the game to younger players, asks about digital purchases, and can only be started once the game has a description. Whoever fills it in should name the boost and the pass under randomized items.
 
 ## On the Creator Dashboard, made on 26 Dec 2026
 | What | Name | Id | Price | Now |
 |---|---|---|---|---|
-| Developer product | Boost Odds | 3752773449 | 29, has to be typed in when it goes on sale | off sale, default icon |
-| Pass | 2x Odds | 2133730767 | 399, has to be typed in when it goes on sale | off sale, default icon |
+| Developer product | Boost Odds | 3752773449 | 29 | **on sale since 27 Dec 2026, 00:21 ET**, unlisted in Roblox's Shop |
+| Pass | 2x Odds | 2133730767 | 399 | **on sale since 27 Dec 2026, 00:20 ET**, always listed in Roblox's Shop |
 
 **Server size: 10,** it was 50. Brady: *"U can use the chrome extension shi and creator dashboard to make whatever u need to make."*
 
-**When Brady says yes to selling, in this order:**
+**Brady said yes on 26 Dec 2026, 23:56 ET:** *"Put the Robux items on sale as well"*, with the playtest publish. In this order:
 1. The new scripts are in the place, tested and published.
-2. The maturity questionnaire says that the game has paid random items.
+2. Server size on the dashboard from 10 to 8 (`Config.MaxPlayers`), together with the publish.
 3. Both items: "Item for sale" on, 29 and 399, managed pricing off, free trial off.
-4. **Right after that, Monetization, Shop, Item catalog: hide both.** It lists an item only once it is on sale, so this can't be done earlier.
+4. **Right after that, Monetization, Shop, Item catalog: hide both.** (Done 27 Dec: only the product can be hidden, a pass is always listed.) It lists an item only once it is on sale, so this can't be done earlier.
 5. `Config.Odds.Selling = true`, and publish.
 
-**Prompt for ChatGPT, one picture with both icons:**
-> Two square game icons side by side on one sheet, same style, plain black background, wide gap between them, no text or letters. Realistic dark horror, like props from an old case file: aged ivory paper, warm lamp light from the upper left, deep shadows, thin worn edges. Left icon: a gaunt grey clawed hand holds up one torn vintage admission ticket. Right icon: two of the same vintage tickets crossed, with three claw marks torn through both. Large simple shapes that can be read at 50 pixels, everything inside a centred circle, nothing cut off.
+**Icons:** `art/ui/item_boost.png` (one skull) and `art/ui/item_double.png` (two), cut by `art/ui/item_icons.py` from Brady's Wendigo sheet.
 
 ## Files
 | File | What |

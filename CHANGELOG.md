@@ -1064,3 +1064,50 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Tested with bots:** all jobs by hand and at phone size, both sides, salt, films, whole rounds: 2 survivors 1 out, twice (before the jobs got longer); 7 survivors 6 and 4 out in 260 and 278 s. No script errors.
 - **Not tested:** real people, a real phone, gamepad, sounds by ear, a whole round with a person as the Skinwalker, three players after the last change of the numbers.
 - **Its opening film stays as it is.** It doesn't show the gates, nothing in it is wrong.
+
+### 2026-12-26 23:59 ET | bradyf81's Claude (monster odds)
+**Icons for the two items that are for sale:** one Wendigo skull for "Boost Odds", two for "2x Odds". Cut from Brady's own sheet and toned like the case photos: `art/ui/item_boost.png`, `item_double.png`, made by `item_icons.py`. Brady said yes to selling both with the playtest publish; the steps are in `plan/MONSTER-ODDS.md`. **Tested** outside Studio with today's scripts: 568,501 checks, 0 failed. **Untested:** a real purchase.
+
+### 2026-12-27 00:07 ET | bradyf81's Claude (monster odds)
+**Prompts for new icons, for Brady to make with ChatGPT:** four shop items, two sheets of 24 symbols (tools, abilities, weaknesses, all tasks), game icon and thumbnail. `plan/ART-PROMPTS.md` parts 4 and 5, pictures to attach in `art/ui/prompts/`. Nothing in the game changed. New symbols for a mission until then: add them to the list there, so that they come out in the same style.
+### 2026-12-27 00:25 ET | bradyf81's Claude (tasks)
+**Published for Brady's playtest: version 488**, 00:15 ET, to the existing game, its visibility and settings untouched. Brady gave the yes for both owners ("Yes it's all good to publish Jason gave permission").
+- **In the draw:** Bigfoot, El Silbón, Wendigo, Krampus, Skinwalker. The Yeti is out until his new mission is in.
+- **Maps that fit the lobby** (Brady: "make the map grow with the size of the lobby"): with 3 or 4 people the Wendigo's and Bigfoot's rounds use a part of the map, from 5 on all of it. `Game/Fit`, `CinemaBuilders/SmallMaps`, how to use it: `method/map-strategy-check.md`.
+- **E cancels a task** (Brady: "have walk away to cancel but also have a prompt on the screen"): under every task and at an open chest stands `E Cancel`, X on a controller, a round button on a phone. `View.quit`, used by `Client/Work` and `Client/Boxes`, so every mission has it by itself.
+- **The Skinwalker's new mission is in the place** and in `Config.Order` and `Config.Ready`.
+- **Films off** for the Wendigo and Krampus, they told the old missions.
+- **Tested in Studio, with bots:** the Skinwalker with 3 and 7, Krampus with 4 on this exact build, to the results, no script errors. E on the keyboard: stops, doesn't start again from the same press, E begins it again. The phone's button was looked at, not pressed.
+- **Untested:** the published game itself, two real people, a controller, saving on a real server.
+- Backups in the place: `Backup_2026-12-26_SmallMaps_scripts`, `_DoubleTasks`, `_DoubleTasks_scripts`, `_Cancel_scripts`, `_Cancel2_scripts`.
+
+### 2026-12-27 00:35 ET | bradyf81's Claude (videos)
+**Fixed: in a round as El Silbón nobody moved any more.** Seen once in about ten rounds while filming. At the start of a round a body arrives piece by piece. `Motion.whole` waits for the joints, not for the bones. When the first bone of the sack was there and the next ones weren't, `Client/Motion` line 914 threw an error in every frame, and with it every body stood still for the whole round, the kill film too.
+- **`Client/Motion`, `Motion:sack`:** does nothing until all bones of the sack are there.
+- **`Client/Bodies`, `monsterFor`:** when a bone arrives later, the body is built again. That helps every monster with bones.
+- **Tested in my own copy:** one full round, and a bone of the sack taken away and put back during a round, no errors. **Not tested:** the real case, it can't be made to happen on purpose. **Not in the shared place yet.**
+
+### 2026-12-27 00:27 ET | bradyf81's Claude (monster odds)
+**Both odds items are on sale, the game's page has Brady's new pictures, and Brady's symbols are ready for the second publish.**
+- **On sale since 00:21 ET:** Boost Odds 29, 2x Odds 399, with new pictures (hand, two Wendigos). Boost Odds is unlisted in Roblox's Shop, a pass can't be. `Config.Odds.Selling` is still false in the repo.
+- **Server size** 10 to 8.
+- **Page:** icon El Silbón in the tube (134600291109744; his face, hand and bones are brighter than in Brady's picture). Thumbnails: 1. Bigfoot chase (104276751580939), 2. Krampus with the title (138436080847798), 3. the row of tubes (94920858259329). All approved by Roblox. Brady left the picks to Claude. The set for Roblox's home page is empty, so the dashboard shows the first thumbnail there.
+- **Before:** icon 79043511766670, thumbnail 126075416963813. Copies in `art/ui/game/before-2026-12-27/`.
+- **Symbols:** 48 on two sheets (111037349075903, 133510723396181), cut by `art/ui/symbols.py`. In `Shared/Art`, with new names in `Shared/Config`, `Client/Hud` and three scenarios. The snow around the Yeti's head is left out, it was only noise at small sizes.
+- **Tested:** all six scripts compile, every icon name in the scripts has a cell, both sheets load in the shared place, looked at in 19, 26, 38 and 100 pixels outside the game. **Untested:** in a round, on a phone, a real purchase.
+### 2026-12-27 00:35 ET | bradyf81's Claude (light)
+**Colour, light and life on the Wendigo's map: finished in my own test copy, not in the shared place, not published.** New files are in `main`, the three changed scripts on the branch `wendigo-light` until Brady says yes. Brady said "do those things as u want best see fit"; the look itself is my proposal, he hasn't judged it yet.
+- **New:** `Client/Alive` (ravens, snow off the boughs, bending flames, halos round lamps), `Game/Roosts`, `CinemaBuilders/WendigoLight`. **Changed:** his row in `Client/Night`, one line in `Client/Start`, lamps in `Scenarios/Wendigo`.
+- **For players:** warm = work or shelter, amber then green = the way out, nothing on the map is red any more. Running under ravens tells everybody near by that somebody ran.
+- **Found:** a leftover `Lighting.ColorCorrection` in the place greys every map (saturation -0.3). Left alone, because all maps were tuned with it.
+- **Tested with bots:** whole rounds from both sides, no errors from the game's scripts, nothing clips, 60 frames a second before and after on Brady's PC. **Not tested:** a phone, real people, the small map for 3 and 4 players, the closing films in the new light.
+- Everything about it, numbers included: `method/builds/wendigo-light.md`. Pictures: `art/light/`.
+
+### 2026-12-27 00:50 ET | bradyf81's Claude (tasks)
+**Version 489 is live since 00:33 ET: the freeze is fixed, nothing else is in it.** Brady: "Put it out rn if u can". No server was restarted, a new server runs the new version.
+- **`Client/Bodies`:** a body is built only once it has as many bones and joints as its template, after 5 seconds with what there is. An error in one body no longer stops the others. That comes on top of the two changes from 00:35, thank you for finding it.
+- **Tested in Studio:** all five monsters with bones that come late, one bone that never comes, and a round as El Silbón. No errors, everybody moves.
+**In the place for the next version, not live yet:**
+- **`Config.Odds.Selling = true`.** Tried in Studio's test mode, no Robux spent: a cancelled purchase gives nothing, two bought boosts add up to 2, the pass is recognised for an account that owns it. The pass works for buyers in 488 and 489 too, only the button was missing. **Untested:** the buttons with three real people, buying the pass itself, a boost that survives leaving on a real server.
+- **Brady's symbols (PR 5):** looked at in a round at phone size on the Wendigo's, the Skinwalker's, Krampus' and Bigfoot's map. All can be read at 26 pixels.
+- Backups in the place: `Backup_2026-12-27_LateBones_scripts`, `Backup_2026-12-27_Symbols_scripts`.

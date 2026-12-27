@@ -12,6 +12,7 @@ One file per asset or group. **Log it in the same session you build it,** so the
 | [double.md](double.md) | The eighth monster that copies players: body, paint, skeleton, moves | bradyf81's Claude |
 | [el-silbon-map.md](el-silbon-map.md) | El Silbón's village, remade | bradyf81's Claude |
 | [krampus-map.md](krampus-map.md) | Krampus's village, remade | bradyf81's Claude |
+| [wendigo-light.md](wendigo-light.md) | Colour, light, ravens and halos on the Wendigo's map | bradyf81's Claude |
 
 ## Copy this for each new asset
 ```

@@ -250,6 +250,19 @@ function View.bar(parent, position, size, color)
 	return back, fill
 end
 
+-- "E Cancel": how to get out of something you are at (Brady, 26 Dec 2026: walking away stays, but some forget that they can). The same button that began it,
+-- E or X on a gamepad. show() before it is seen: the player may have taken up a gamepad. On a phone it stays away, there is a button to tap.
+function View.quit(parent, word, y)
+	local row = View.frame(parent, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, y), Size = UDim2.new(1, 0, 0, 24) })
+	View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, row)
+	local _, set = View.key(row, 24, { LayoutOrder = 1 })
+	View.tag(row, 17, { LayoutOrder = 2, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 24), Text = word, TextWrapped = false })
+	return function()
+		row.Visible = not View.touch()
+		set(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.ButtonX or Enum.KeyCode.E)
+	end
+end
+
 -- A key: a thin outline and its name. set() takes words, a gamepad button, or the left mouse button.
 function View.key(parent, size, props)
 	local cap = View.frame(parent, { Size = UDim2.fromOffset(size, size), BackgroundColor3 = View.Black, BackgroundTransparency = 0.6 })

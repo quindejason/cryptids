@@ -33,14 +33,15 @@ local guides = View.frame(gui, { Size = UDim2.fromScale(1, 1) })
 local box = View.group(gui, V2(0.5, 1), UDim2.new(0.5, 0, 1, -16), UDim2.fromOffset(560, 92), 0.72)
 View.shade(View.frame(box, { Size = UDim2.fromScale(1, 1) }), "Soft")
 local say = View.say(box, 22, { Position = UDim2.fromOffset(0, 6), Size = UDim2.new(1, 0, 0, 28), TextWrapped = false })
-local foot = View.tag(box, 15, { Position = UDim2.fromOffset(0, 64), Size = UDim2.new(1, 0, 0, 20), TextTransparency = 0.35, TextWrapped = false })
+local quit = View.quit(box, "Cancel", 62)
 local pips = View.frame(box, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 0, 44), Size = UDim2.fromOffset(300, 6) })
 View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, pips)
 local fills = {}
-local stopper = View.make("TextButton", { AnchorPoint = V2(1, 0), Position = UDim2.new(1, -18, 0, 86), Size = UDim2.fromOffset(56, 56), Text = "", BackgroundColor3 = View.Black, BackgroundTransparency = 0.45, ZIndex = 5 }, gui)
+local stopper = View.make("TextButton", { AnchorPoint = V2(1, 0), Position = UDim2.new(1, -160, 0, 10), Size = UDim2.fromOffset(50, 50), Text = "", BackgroundColor3 = View.Black, BackgroundTransparency = 0.45, ZIndex = 5 }, gui)
 View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, stopper)
 View.make("UIStroke", { Color = View.Bone, Transparency = 0.45, Thickness = 1.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, stopper)
-View.icon(stopper, "Cross", 22, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5) })
+View.icon(stopper, "Cross", 20, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5) })
+View.tag(stopper, 15, { AnchorPoint = V2(0.5, 0), Position = UDim2.new(0.5, 0, 1, 1), Size = UDim2.fromOffset(80, 18), Text = "Cancel", TextWrapped = false })
 
 local function circle(size, thick, color)
 	local f = View.frame(guides, { AnchorPoint = Middle, Size = UDim2.fromOffset(size, size), Visible = false })
@@ -801,7 +802,6 @@ function Work.show(part, name, done)
 	gui.Enabled = true
 	gui:SetAttribute("Job", name)
 	gui:SetAttribute("Swapped", nil)
-	foot.Text = View.touch() and "He hears it when you slip" or "Walk away to stop. He hears a slip" -- short: a longer line runs under the keys
 	if not begin(w) then
 		over(w)
 	end
@@ -888,7 +888,7 @@ local function look(dt)
 	Kinds[w.stage.kind].step(w, w.stage, dt)
 	local since = os.clock() - (w.slipAt or 0)
 	say.TextColor3 = View.Bone:Lerp(View.Red, math.max(0, 1 - since * 1.6))
-	say.Text = since < 1.1 and "It slipped. He heard that" or w.dull and os.clock() - w.dull < 1.2 and "Quicker" or w.stage.say
+	say.Text = since < 1.1 and "It slipped. That was loud" or w.dull and os.clock() - w.dull < 1.2 and "Quicker" or w.stage.say
 	local done = w.step - w.first
 	gui:SetAttribute("Step", w.next and 0 or w.step + 1) -- DevTools/WorkBench reads along
 	for i, f in fills do
@@ -908,7 +908,8 @@ local function look(dt)
 	local size = w.hold and 16 or 26
 	hand.Size = UDim2.fromOffset(size, size)
 	handLine.Color = os.clock() < w.waits and View.Red or w.hold and Good or View.Bone
-	stopper.Visible = View.touch() or UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+	stopper.Visible = View.touch()
+	quit()
 end
 RunService:BindToRenderStep("CryptidsWorkBefore", Enum.RenderPriority.Camera.Value - 1, function() -- Roblox's camera goes on from where the last picture looked
 	local w = now or leaving
