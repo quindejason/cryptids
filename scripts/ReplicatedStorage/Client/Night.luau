@@ -9,6 +9,7 @@ local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
 local Storm = require(game:GetService("ReplicatedStorage").Shared.Storm)
 local Weather = require(game:GetService("ReplicatedStorage").Shared:WaitForChild("Weather"))
+local Wind = require(game:GetService("ReplicatedStorage").Shared:WaitForChild("Wind"))
 local State = View.State
 local rgb = Color3.fromRGB
 
@@ -49,7 +50,7 @@ local Looks = {
 	Bigfoot = { mist = 1, sight = 0.6, torch = 0.8, inside = 8, diffuse = 0.3, specular = 0.4, eyes = 0.3, clock = 2, moon = 1.6, ambient = rgb(19, 24, 24), outdoor = rgb(68, 80, 82), density = 0.5, haze = 6, fog = rgb(66, 78, 74), cover = 0.72, cloud = rgb(98, 112, 116), saturation = -0.3, tint = rgb(240, 248, 238), contrast = 0.12, exposure = 1.15 },
 	Yeti = { snow = 0.7, sight = 0.45, torch = 0.55, diffuse = 0.3, specular = 0.5, eyes = 0.9, near = 0.35, clock = 0.4, moon = 2.8, ambient = rgb(17, 21, 31), outdoor = rgb(60, 73, 104), density = 0.44, haze = 4, fog = rgb(116, 136, 176), cover = 0.55, cloud = rgb(70, 78, 98), saturation = -0.34, tint = rgb(234, 242, 255), contrast = 0.15, exposure = 0.38 },
 	ElSilbon = { rain = 1, diffuse = 0.25, specular = 0.8, lat = 8, clock = 1.2, moon = 3, ambient = rgb(17, 19, 24), outdoor = rgb(66, 74, 88), density = 0.42, haze = 5, fog = rgb(78, 84, 86), cover = 0.62, cloud = rgb(90, 98, 112), saturation = -0.15, tint = rgb(255, 246, 232), contrast = 0.14, exposure = 0.85, eyes = 0.25 },
-	Wendigo = { storm = 1, torch = 0.6, diffuse = 0.3, specular = 0.5, clock = 0.9, moon = 2.4, ambient = rgb(28, 32, 42), outdoor = rgb(86, 96, 116), density = 0.66, haze = 10, fog = rgb(168, 178, 196), decay = rgb(110, 118, 134), sight = 0.6, cover = 0.95, cloud = rgb(84, 94, 114), saturation = -0.4, tint = rgb(236, 242, 255), contrast = 0.14, exposure = 0.6, eyes = 0.25 },
+	Wendigo = { storm = 1, torch = 0.6, diffuse = 0.3, specular = 0.5, clock = 0.9, moon = 2.4, ambient = rgb(28, 32, 42), outdoor = rgb(86, 96, 116), density = 0.66, haze = 10, fog = rgb(174, 179, 188), decay = rgb(110, 118, 134), sight = 0.6, cover = 0.95, cloud = rgb(84, 94, 114), saturation = -0.2, tint = rgb(236, 242, 255), contrast = 0.14, exposure = 0.6, eyes = 0.25 },
 	Double = { mist = 1, torch = 0.8, inside = 6, diffuse = 0.3, specular = 0.4, eyes = 0.3, clock = 1.2, moon = 2, ambient = rgb(18, 21, 28), outdoor = rgb(62, 72, 90), density = 0.47, haze = 5, fog = rgb(72, 80, 96), cover = 0.66, cloud = rgb(92, 102, 124), saturation = -0.22, tint = rgb(240, 244, 255), contrast = 0.12, exposure = 1.1 },
 	LochNess = { mist = 1, still = true, torch = 0.8, diffuse = 0.3, specular = 0.9, clock = 1.1, moon = 2.2, ambient = rgb(16, 20, 23), outdoor = rgb(50, 60, 68), density = 0.56, haze = 4, fog = rgb(120, 134, 138), cover = 0.8, cloud = rgb(80, 92, 100), saturation = -0.36, tint = rgb(238, 246, 248), contrast = 0.16, exposure = 0.32, eyes = 0.25 },
 	Krampus = { snow = 0.35, still = true, sight = 0.7, torch = 0.45, diffuse = 0.3, specular = 0.6, clock = 23.4, moon = 1.7, ambient = rgb(15, 18, 27), outdoor = rgb(40, 48, 72), density = 0.36, haze = 3.4, fog = rgb(46, 54, 78), cover = 0.72, cloud = rgb(52, 58, 76), saturation = -0.3, tint = rgb(238, 243, 255), contrast = 0.16, exposure = 0.14, eyes = 0.3 },
@@ -77,8 +78,15 @@ local snow = View.make("ParticleEmitter", {
 	Lifetime = NumberRange.new(1.8, 2.8), Speed = NumberRange.new(14, 20), Acceleration = Vector3.new(16, -4, 6),
 	Size = NumberSequence.new(0.22), Color = ColorSequence.new(rgb(214, 224, 240)),
 	Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.12, 0.2), NumberSequenceKeypoint.new(0.85, 0.2), NumberSequenceKeypoint.new(1, 1) }),
-	Rate = 420, LightInfluence = 0.8, SpreadAngle = Vector2.new(20, 20),
+	Rate = 100, LightInfluence = 0.8, SpreadAngle = Vector2.new(20, 20),
 }, sky)
+-- One emitter makes 400 flakes a second on a PC and 100 on a phone, whatever Rate says. Four share the snow, none above 100: the same on both.
+local snows = { snow }
+for _ = 2, 4 do
+	local more = snow:Clone()
+	more.Parent = sky
+	table.insert(snows, more)
+end
 local mist = View.make("ParticleEmitter", {
 	Enabled = false, Texture = "rbxasset://textures/particles/smoke_main.dds", EmissionDirection = Enum.NormalId.Bottom,
 	Shape = Enum.ParticleEmitterShape.Box, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume,
@@ -327,10 +335,12 @@ local function wear()
 	mist.Speed = look.drift and NumberRange.new(12, 20) or NumberRange.new(1, 3)
 	mist.EmissionDirection = look.drift and Enum.NormalId.Right or Enum.NormalId.Bottom
 	mist.Lifetime = look.drift and NumberRange.new(2.4, 3.6) or NumberRange.new(5, 8)
-	snow.Size = NumberSequence.new(look.still and 0.13 or 0.22)
-	snow.Lifetime = look.still and NumberRange.new(6, 9) or NumberRange.new(1.8, 2.8)
-	snow.Speed = look.still and NumberRange.new(2.4, 4.2) or NumberRange.new(14, 20)
-	snow.Acceleration = look.still and Vector3.new(0.25, -0.2, 0.1) or Vector3.new(16, -4, 6)
+	for _, e in snows do
+		e.Size = NumberSequence.new(look.still and 0.13 or 0.22)
+		e.Lifetime = look.still and NumberRange.new(6, 9) or NumberRange.new(1.8, 2.8)
+		e.Speed = look.still and NumberRange.new(2.4, 4.2) or NumberRange.new(14, 20)
+		e.Acceleration = look.still and Vector3.new(0.25, -0.2, 0.1) or Vector3.new(16, -4, 6)
+	end
 	now.density, now.exposure, now.dawn = look.density, look.exposure, 0
 end
 
@@ -354,10 +364,13 @@ function Night.step(dt)
 			look = Weather.look(id, look)
 		end
 		wear()
+		Wind.wear(id, look) -- what swings and leans in it: Client/Sway
 		-- the air is full of it from the first frame
-		snow:Clear()
+		for _, e in snows do
+			e:Clear()
+			e:Emit(190 * (look.snow or 0))
+		end
 		mist:Clear()
-		snow:Emit(760 * (look.snow or 0))
 		mist:Emit(12 * (look.mist or 0))
 	end
 	now.dawn = View.ease(now.dawn, State:GetAttribute("Dawn") and 1 or 0, 0.25, dt)
@@ -382,8 +395,12 @@ function Night.step(dt)
 	now.exposure = Eyes.shot and look.exposure or View.ease(now.exposure, look.exposure + (monster and (look.eyes or 0.6) or 0), 4, dt)
 	Lighting.ExposureCompensation = now.exposure + 0.7 * now.dawn + (shot and 1.5 * (Film.flash or 0) or 0)
 
-	snow.Enabled, mist.Enabled = (look.snow or 0) > 0, (look.mist or 0) > 0
-	snow.Rate = whiteout and 1100 or (look.still and 110 or 330) * (look.snow or 0)
+	mist.Enabled = (look.mist or 0) > 0
+	-- 400 a second in all is what a PC ever showed, also in a whiteout that asked for 1100
+	local flakes = math.min(400, whiteout and 1100 or (look.still and 110 or 330) * (look.snow or 0)) / #snows
+	for _, e in snows do
+		e.Enabled, e.Rate = (look.snow or 0) > 0, flakes
+	end
 	mist.Rate = (look.drift and 5 or 2) * (look.mist or 0) -- big and see-through, so very few
 
 	if rain and (not look.rain or not shot and rain.power ~= look.rain) then -- another weather

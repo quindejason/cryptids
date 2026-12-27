@@ -12,6 +12,7 @@ local Calls = require(Game.Calls)
 local Combat = require(Game.Combat)
 local Hearth = require(Game.Hearth)
 local Leave = require(Game.Leave)
+local Roosts = require(Game.Roosts)
 local Spots = require(Game.Spots)
 local Ward = require(Game.Ward)
 local Storm = require(ReplicatedStorage.Shared.Storm)
@@ -148,6 +149,21 @@ return function(kit)
 				end
 			end
 		end
+	end
+	-- What a light says (method/light-and-life.md): warm = there is work or shelter, green = this way out is open. No light without a reason
+	local function shine(model, on, colour)
+		for _, d in model and model:GetDescendants() or {} do
+			if d.Name == "Flame" then
+				d.Transparency, d.Color = on and 0 or 1, colour and colour.bulb or d.Color
+			elseif d:IsA("Light") then
+				d.Enabled, d.Color, d.Brightness = on, colour and colour.light or d.Color, colour and colour.much or d.Brightness
+			end
+		end
+	end
+	local AMBER = { bulb = Color3.fromRGB(255, 122, 62), light = Color3.fromRGB(255, 176, 104), much = 1.8 }
+	local GREEN = { bulb = Color3.fromRGB(92, 200, 138), light = Color3.fromRGB(172, 224, 186), much = 1.2 } -- a railway lantern, not a neon sign: stronger, and it painted the whole place
+	local function lantern(fire) -- hangs by the wood as long as it waits to be lit
+		shine(fire:FindFirstChild("Lantern"), false)
 	end
 	local function flames(fire, much)
 		for _, d in fire.Fire:GetDescendants() do
@@ -615,6 +631,7 @@ return function(kit)
 			work[fire] = nil
 			clear()
 			t.remove()
+			lantern(fire)
 			hearths[fire]:light()
 			kit:hint(a, "He can't come near it while it burns high")
 			jobs:did(2, fire.Position)
@@ -628,6 +645,7 @@ return function(kit)
 		kit:announce("Enough fires are burning")
 		for fire, stop in table.clone(work) do
 			stop()
+			lantern(fire)
 			work[fire] = nil
 		end
 	end)
@@ -715,6 +733,8 @@ return function(kit)
 		end
 	end)
 
+	Roosts(kit) -- ravens fly up where somebody runs
+
 	------------------------------------------------------------ the night
 	local crew = { name = "Conductor" }
 	body(crew, "Conductor", CFrame.lookAlong(Vector3.new(car.X - 6.5, floor, car.Z + 2.6), Vector3.new(1, 0, -0.35))) -- beside the doors, not in the way
@@ -773,18 +793,21 @@ return function(kit)
 	leaving = true
 	conductor("Board")
 	kit:sound("TrainWhistle", props.Whistle, 1, 900)
-	local train = { exit = props.ExitTrain, title = "the engine" }
-	local cart = { exit = props.ExitCart, title = "the handcar" }
+	local train = { exit = props.ExitTrain, title = "the engine", lamp = props:FindFirstChild("LampTrain") }
+	local cart = { exit = props.ExitCart, title = "the handcar", lamp = props:FindFirstChild("LampCart") }
 	local leave = Leave.new(kit, nil, { train, cart })
+	shine(train.lamp, true, AMBER)
+	shine(cart.lamp, true, AMBER)
 	Anywhere.final(kit, {
 		{ part = props.CoalPlace, title = "the engine", label = "Engine", icon = "Engine", job = "Coal", action = "Get steam up", said = "The engine has steam", sound = "TrainWhistle", way = train },
 		{ part = props.CartPlace, title = "the handcar", label = "Handcar", icon = "Handcar", job = "HandCar", action = "Pump the handcar", said = "The handcar rolls", sound = "Winch", way = cart },
 	}, function(place)
 		leave:unlock(place.way)
+		shine(place.way.lamp, true, GREEN)
 	end)
 	local lamps = {} -- once the first is away, they go out one after another, the furthest first
 	for _, d in kit.map:GetDescendants() do
-		if d:IsA("PointLight") and d.Enabled and d.Parent:IsA("BasePart") and away(d.Parent.Position, car) > 34 and not d:FindFirstAncestorWhichIsA("Humanoid") then
+		if d:IsA("PointLight") and d.Enabled and d.Parent:IsA("BasePart") and away(d.Parent.Position, car) > 34 and not (train.lamp and d:IsDescendantOf(train.lamp)) and not (cart.lamp and d:IsDescendantOf(cart.lamp)) and not d:FindFirstAncestorWhichIsA("Humanoid") then
 			table.insert(lamps, d)
 		end
 	end
