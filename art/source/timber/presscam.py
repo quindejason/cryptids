@@ -16,7 +16,7 @@ ARGS = sys.argv[sys.argv.index("--") + 1:]
 OUT, ARGS = ARGS[0], ARGS[1:]
 T = 1024
 EXT = 1.12                                   # studs that fit across one patch
-PATCH = dict(LEATHER=(0, .5, .5, 1), CHROME=(.5, .5, 1, 1), BLACK=(0, 0, .5, .5), GLASS=(.5, .25, .75, .5), MIRROR=(.75, .25, .875, .5), RED=(.875, .25, 1, .5),
+PATCH = dict(LEATHER=(0, .5, .5, 1), CHROME=(.5, .5, 1, 1), BLACK=(0, 0, .5, .5), GLASS=(.5, .25, .75, .5), MIRROR=(.75, .375, .875, .5), SATIN=(.75, .25, .875, .375), RED=(.875, .25, 1, .5),
     CLOTH=(.5, 0, .75, .25), FROST=(.75, 0, 1, .25))      # u0, v0, u1, v1
 CO, NRM, UV, FACES = [], [], [], []
 unit = lambda a: np.asarray(a, float) / np.linalg.norm(a)
@@ -154,9 +154,9 @@ for z in (.26, .6):
 lathe([(0, .0), (.0, .064), (.02, .078), (.06, .078), (.07, .07), (.86, .07), (.87, .078), (.92, .078), (.94, .062), (.96, .05), (1.02, .045)], (.64, .1, .04), (0, 0, 1), "CHROME", 16)
 lathe([(0, .026), (.02, .026), (.026, .016), (.026, 0)], (.64, .168, .5), (0, 1, 0), "RED", 12)
 ring((.64, .168, .5), (0, 1, 0), .03, .006, "CHROME", 12)
-lathe([(.055, .0), (.05, .04), (.03, .1), (-.02, .2), (-.1, .28), (-.19, .33), (-.205, .342), (-.215, .335)], (.64, .06, 1.16), (0, 1, 0), "CHROME", 24)      # the bowl from behind
+lathe([(.055, .0), (.05, .04), (.03, .1), (-.02, .2), (-.1, .28), (-.19, .33), (-.205, .342), (-.215, .335)][::-1], (.64, .06, 1.16), (0, 1, 0), "SATIN", 24)      # the bowl from behind
 lathe([(-.215, .335), (-.19, .322), (-.1, .272), (-.02, .192), (.03, .095), (.045, .0)], (.64, .06, 1.16), (0, 1, 0), "MIRROR", 24, flip=True)            # and its inside
-lathe([(.04, .03), (0, .035), (-.06, .07), (-.13, .085), (-.19, .06), (-.22, .0)], (.64, .06, 1.16), (0, 1, 0), "FROST", 14)                              # the bulb
+lathe([(.04, .03), (0, .035), (-.06, .07), (-.13, .085), (-.19, .06), (-.22, .0)][::-1], (.64, .06, 1.16), (0, 1, 0), "FROST", 14)                              # the bulb
 # the front: the bed let down, its two stays, the bellows, the board with the lens
 box((.8, .52, .04), (0, -.37, .06), "BLACK", .01)
 box((.26, .46, .022), (0, -.37, .09), "CHROME", .005)
@@ -189,21 +189,21 @@ def paint():
     a = area("LEATHER")
     peb = g(330, 330, 1.0)
     worn = step(.4, 2.2, g(6, 6) + .5 * g(20, 20))
-    c = .075 + .03 * step(-1, 1.5, peb) + .11 * worn
+    c = .13 + .06 * step(-1, 1.5, peb) + .10 * worn
     color[a] = (c[..., None] * np.array([1.0, .93, .85]))[a]
-    rough[a], high[a] = (.62 - .16 * worn)[a], (.5 * peb - .25 * worn * peb)[a]
+    rough[a], high[a] = (.62 - .16 * worn)[a], (.8 * peb - .4 * worn * peb)[a]
     # chrome: bright, brushed, a few dull spots and hairlines
     a = area("CHROME")
     br = g(3, 500, 1.0)
     dull = step(1.3, 2.4, g(14, 14) + .4 * g(60, 60))
-    c = .80 + .05 * br - .22 * dull
+    c = .36 + .012 * br - .08 * dull
     color[a] = (c[..., None] * np.array([1.0, .99, .95]) - dull[..., None] * np.array([0, .03, .07]))[a]
-    rough[a], metal[a], high[a] = (.24 + .06 * br + .3 * dull)[a], 1.0, (.05 * br)[a]
+    rough[a], metal[a], high[a] = (.44 + .12 * dull)[a], .6, 0.0      # no brushing in height or gloss: on the bowl it read as the rings of a tree (seen in play, 27 Dec)
     # black paint, wrinkled as on instruments, brass where it has chipped
     a = area("BLACK")
     wr = g(280, 280, 1.1)
     chip = step(2.9, 3.2, g(50, 50) + .8 * g(7, 7))
-    c = .055 + .02 * step(-1, 1, wr)
+    c = .10 + .03 * step(-1, 1, wr)
     col = c[..., None] * np.array([1.0, 1.0, 1.02]) * (1 - chip[..., None]) + chip[..., None] * np.array([.62, .46, .2])
     color[a] = col[a]
     rough[a], metal[a], high[a] = (.5 - .22 * chip)[a], (.25 + .75 * chip)[a], (.35 * wr - .5 * chip)[a]
@@ -213,19 +213,21 @@ def paint():
     color[a] = (np.stack([.035 + .05 * yy, .03 + .02 * yy, .07 + .08 * yy], -1))[a]
     rough[a], metal[a] = .05, 0.0
     a = area("MIRROR")
-    color[a], rough[a], metal[a] = (.95, .95, .93), .07, 1.0
+    color[a], rough[a], metal[a] = (.6, .6, .58), .12, 1.0
+    a = area("SATIN")                                            # the back of the bowl: nothing on it at all. Spots, wrapped round a pole, turn into the rings of a tree (seen in play, 27 Dec)
+    color[a], rough[a], metal[a] = (.36, .357, .345), .46, .6
     a = area("RED")
     color[a], rough[a], metal[a] = (.5, .05, .04), .38, 0.0
     # the bellows: black cloth, grey along its folds
     a = area("CLOTH")
     weave = np.sin(np.arange(T)[None, :] * 2.1) * np.sin(np.arange(T)[:, None] * 2.1)
-    c = .06 + .012 * weave + .02 * step(0, 2, g(9, 9))
+    c = .09 + .015 * weave + .02 * step(0, 2, g(9, 9))
     color[a] = (c[..., None] * np.ones(3))[a]
     rough[a], high[a] = .9, (.4 * weave)[a]
     # the ground glass: milky, a cross scratched into it to find the middle
     a = area("FROST")
     fr = g(420, 420, .9)
-    c = .56 + .03 * fr + .05 * g(4, 4)
+    c = .26 + .02 * fr + .03 * g(4, 4)
     color[a] = (c[..., None] * np.array([.95, 1.0, .97]))[a]
     rough[a], high[a] = .82, (.1 * fr)[a]
     kit.save(os.path.join(OUT, "PressCam_color.png"), np.clip(color, 0, 1))

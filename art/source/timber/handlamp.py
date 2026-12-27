@@ -157,11 +157,8 @@ def paint():
         if not rows.any():
             continue
         if kind == "plate":                                             # spun and plated: a little brighter along the marks of the tool
-            Ro[rows], M[rows] = 0.30, 0.95
-            Hh[rows] += 0.05 * streak[rows]
-            Ro[rows] += 0.05 * streak[rows]
-            lift[rows] += (0.10 + 0.10 * step(-1, 1.5, streak))[rows]
-            dirt[rows] += (0.16 * step(0.2, 1.8, -streak))[rows]
+            Ro[rows], M[rows] = 0.42, 0.5
+            lift[rows] += 0.03          # no marks of the lathe: under the lamp's own light, a foot away, they read as the rings of a tree (seen in play, 27 Dec)
         elif kind == "knurl":
             r0 = rr[0]
             teeth = max(24, round(2 * math.pi * r0 / 0.024))
@@ -174,21 +171,20 @@ def paint():
             bare[rows] += (step(0.7, 1.0, h) * 0.4)[rows]
         else:                                                           # enamel on the tube
             Ro[rows], M[rows] = 0.46, 0.5
-            Ro[rows] += 0.03 * streak[rows]
             if kind == "ribs":
                 up = np.interp(s[:, 0], ss, rr)[:, None] - R            # how far out this row stands
                 crest = step(0.6 * RIB, RIB, up) * step(0.1, 1.5, g(14, 40) + 0.2)
                 low = step(0.35 * RIB, 0.0, up)
-                bare[rows] += (crest * 0.6)[rows]
+                bare[rows] += (crest * 0.35)[rows]
                 dirt[rows] += (low * (0.38 + 0.22 * step(-1, 1, g(9, 30))))[rows]
                 Ro[rows] += (0.2 * low)[rows]
-            chips = step(2.25, 2.6, g(70, 70) + 0.7 * g(9, 9))
+            chips = step(2.7, 3.0, g(70, 70) + 0.7 * g(9, 9))
             bare[rows] += chips[rows]
             Hh[rows] -= 0.35 * chips[rows]
     for s0, s1, kind, ss, rr in BANDS:                                  # every hard edge is rubbed bright, more in some places than in others
         for e in (s0, s1):
             near = np.exp(-((s - e) / 0.006) ** 2)
-            bare += near * step(-0.3, 1.2, g(26, 3) + 0.2) * 0.6
+            bare += near * step(-0.3, 1.2, g(26, 3) + 0.2) * 0.4
     # scratches: most run the long way, from pockets and tool boxes
     scr = np.zeros((T, T), np.float32)
     for i in range(90):
@@ -200,32 +196,32 @@ def paint():
         xs, ys = (x0 + t * math.cos(ang) + rng.normal(0, 0.15, len(t)).cumsum() * 0.3).astype(int) % T, (y0 + t * math.sin(ang)).astype(int)
         ok = ys < int(T * (1 - 0.095))
         np.maximum.at(scr, (ys[ok], xs[ok]), rng.uniform(0.35, 1.0) * np.sin(math.pi * t[ok] / ln) ** 0.5)
-    bare = np.clip(bare + 0.55 * scr, 0, 1)
+    bare = np.clip(bare + 0.35 * scr, 0, 1)
     Hh -= 0.3 * scr
     for i in range(6):                                                  # a few knocks
         cx, cy, w = rng.uniform(0, T), rng.uniform(T * 0.05, T * 0.85), rng.uniform(7, 16)
         dx = np.minimum(np.abs(np.arange(T)[None, :] - cx), T - np.abs(np.arange(T)[None, :] - cx))
         Hh -= 1.6 * np.exp(-(dx ** 2 + (np.arange(T)[:, None] - cy) ** 2) / (2 * w * w))
-    dirt = np.clip(dirt + 0.16 * step(-0.3, 1.6, grime) + 0.05 * step(0, 2, g(120, 120)), 0, 0.85)       # and where a thumb has been
+    dirt = np.clip(dirt + 0.34 + 0.16 * step(-0.3, 1.6, grime) + 0.05 * step(0, 2, g(120, 120)), 0, 0.85)       # and where a thumb has been
     Ro += 0.08 * step(-0.5, 1.5, grime) + 0.03 * g(180, 180)
     Ro = Ro + (0.26 - Ro) * bare
     M = M + (1.0 - M) * bare
     lift = lift * (1 - bare)
-    BRIGHT, DARK, PALE = np.array([0.93, 0.90, 0.83]), np.array([0.035, 0.03, 0.028]), np.array([0.78, 0.78, 0.76])
+    BRIGHT, DARK, PALE = np.array([0.50, 0.48, 0.44]), np.array([0.035, 0.03, 0.028]), np.array([0.78, 0.78, 0.76])
     wd, wl = (1 - bare) * dirt * (1 - lift), (1 - bare) * lift
     alpha = bare + wd + wl
     color = (bare[..., None] * BRIGHT + wd[..., None] * DARK + wl[..., None] * PALE) / np.maximum(alpha, 1e-4)[..., None]
     color = np.where(alpha[..., None] < 0.004, 0.5, color)
     # the three plain patches under the band
     low = (v < 0.085)[:, 0]
-    alpha[low], color[low] = 1.0, (0.80, 0.79, 0.76)
+    alpha[low], color[low] = 1.0, (0.42, 0.41, 0.39)
     Ro[low], M[low], Hh[low] = 0.36, 0.95, 0.0
     for name, (u0, u1) in PATCH.items():
         cols = ((u >= u0 - 0.02) & (u < u1 + 0.02))[0]
         box = np.ix_(low, cols)
         if name == "nickel":
             brushed = g(300, 4)
-            color[box] = (0.80 + 0.05 * brushed[box])[..., None] * np.array([1.0, 0.99, 0.96])
+            color[box] = (0.44 + 0.04 * brushed[box])[..., None] * np.array([1.0, 0.99, 0.96])
             Ro[box], Hh[box] = 0.33 + 0.05 * brushed[box], 0.04 * brushed[box]
         elif name == "ridged":                                          # the slide: red bakelite, ribbed across so that a thumb holds
             rid = np.broadcast_to(0.5 + 0.5 * np.sin(2 * math.pi * (u - u0) / (u1 - u0) * 9), (T, T))

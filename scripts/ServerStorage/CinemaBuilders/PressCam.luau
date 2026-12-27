@@ -1,5 +1,5 @@
 --!nocheck
---[[ Bigfoot's flash camera anew (art/source/timber/presscam.py, PressCam.glb, asset 112720674922590): replaces only CharmCamera, in
+--[[ Bigfoot's flash camera anew (art/source/timber/presscam.py, PressCam.glb, asset 92868327030175): replaces only CharmCamera, in
      ServerStorage.CinemaKit (what lies on the map, Game/Kit) and in ReplicatedStorage.WorkKit (what is held, Client/Charms).
      It has a skin of its own, so it doesn't borrow the truck's as the other charms do (CinemaBuilders/CharmKit).
      In Edit: require(this:Clone())(model)  with model = the asset, loaded into the place. ]]
