@@ -331,7 +331,7 @@ function Bots.cryptid(actor, kit)
 		local target, d
 		for _, s in Actors.survivors() do
 			local away = distance(spot(s), actor.root.Position)
-			if os.clock() > (shunned[s] or 0) and not s.beingKilled and not s.safe and not (os.clock() < (s.smokeUntil or 0) and away > 8) and not (s.hidden and not s.found) and not (kit.safe and kit.safe(s.root.Position)) and (not target or away < d) then
+			if os.clock() > (shunned[s] or 0) and not s.beingKilled and not s.safe and not s.char:GetAttribute("Out") and not (os.clock() < (s.smokeUntil or 0) and away > 8) and not (s.hidden and not s.found) and not (kit.safe and kit.safe(s.root.Position)) and (not target or away < d) then
 				target, d = s, away
 			end
 		end
@@ -344,9 +344,10 @@ function Bots.cryptid(actor, kit)
 		-- Somebody further down a steep bank is only reached from closer by: it has to go down to them
 		local above = target and actor.root.Position.Y - actor.hum.HipHeight - target.root.Position.Y + target.hum.HipHeight or 0
 		-- El Silbón's swing is slow: a fresh sprint gets out of it. So he runs after them until their breath is gone, as a person would learn to
-		local outruns = target and Config.Cryptids[actor.char:GetAttribute("CryptidId")].Sack and not target.hidden and target.root.AssemblyLinearVelocity:Dot(flat(target.root.Position - actor.root.Position).Unit) > actor.hum.WalkSpeed
+		local flees = target and not target.hidden and target.root.AssemblyLinearVelocity:Dot(flat(target.root.Position - actor.root.Position).Unit) or 0
+		local outruns = flees > actor.hum.WalkSpeed and (Config.Cryptids[actor.char:GetAttribute("CryptidId")].Sack or d > reach * 0.75)
 		local near = reach + (target and target.hidden and 2 or -math.clamp(above - 2, 0, 3.5))
-		if target == at and os.clock() - since > 1.5 then -- it doesn't get any closer to this one: then from as far as its arm reaches
+		if target == at and os.clock() - since > 1.5 and flees < 4 then -- it doesn't get any closer to this one: then from as far as its arm reaches
 			near = math.max(near, reach / 0.68 * 0.92)
 		end
 		if target and not outruns and d < near then
@@ -379,7 +380,7 @@ function Bots.cryptid(actor, kit)
 			kit.smelled = nil
 			walk(actor, goal, 8, function()
 				for _, s in Actors.survivors() do
-					if os.clock() > (shunned[s] or 0) and not s.safe and distance(s.root.Position, actor.root.Position) < 85 then
+					if os.clock() > (shunned[s] or 0) and not s.safe and not s.char:GetAttribute("Out") and distance(s.root.Position, actor.root.Position) < 85 then
 						return false
 					end
 				end

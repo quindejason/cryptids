@@ -260,7 +260,7 @@ local function nearest(root, them)
 	for _, s in them do
 		local model = typeof(s) == "Instance" and s or s.role == "Survivor" and s.alive and s.char
 		local body = model and model.PrimaryPart
-		if body and model:GetAttribute("Alive") then
+		if body and model:GetAttribute("Alive") and not model:GetAttribute("Out") and math.abs(body.Position.Y - root.Position.Y) < 14 then -- whoever is out waits 60 studs under the way out (Game/Leave): the leap stopped short for them
 			local to = flat(body.Position - root.Position)
 			if to.Magnitude < near and (to.Magnitude < 2 or to.Unit:Dot(look) > 0.5) then
 				best, near, ahead = model, to.Magnitude, to:Dot(look)
