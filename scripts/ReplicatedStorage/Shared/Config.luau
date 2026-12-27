@@ -183,7 +183,7 @@ Config.Archived = { "LochNess" }
 
 -- The ones a normal round can roll. The others still have their old bodies and missions: they are sealed bays in the
 -- roll, and only the F2 menu starts them. Add a name here when its monster is finished.
-Config.Ready = { "Bigfoot", "Yeti", "ElSilbon", "Wendigo", "Krampus", "Double" }
+Config.Ready = { "Bigfoot", "ElSilbon", "Wendigo", "Krampus", "Double" } -- the Yeti comes back once his new mission is in (27 Dec 2026)
 
 Config.Cryptids = {
 	Chupacabra = {
