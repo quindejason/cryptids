@@ -346,7 +346,9 @@ function Work.step(dt)
 			local off = (want - yaw + pi) % (2 * pi) - pi
 			yaw += off * (1 - math.exp(-12 * dt))
 			hum.AutoRotate, turned = false, hum
-			root.CFrame = CF(root.Position) * CFrame.Angles(0, yaw, 0)
+			if math.abs(off) > 0.01 then
+				root.CFrame = CF(root.Position) * CFrame.Angles(0, yaw, 0)
+			end
 		end
 	elseif turned then
 		turned.AutoRotate, turned, yaw = true, nil, nil

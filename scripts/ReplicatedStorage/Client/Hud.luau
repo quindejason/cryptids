@@ -294,7 +294,7 @@ local function showPrompt()
 	local job = current:GetAttribute("Job") == true -- you keep it down for as long as you work (Game/Kit)
 	local busy = job and holdStart ~= nil
 	if job then
-		promptObject.Text, promptObject.Visible = busy and "Keep holding" or "Hold", true
+		promptObject.Text, promptObject.Visible = not busy and "Hold" or View.char().Humanoid.MoveDirection.Magnitude > 0.1 and "Stand still" or "Keep holding", true
 	end
 	promptObject.TextTransparency = job and 0 or 0.3
 	promptText.TextColor3 = busy and Color3.fromRGB(150, 214, 186) or View.Bone
