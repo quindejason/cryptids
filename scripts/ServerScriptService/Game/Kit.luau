@@ -350,12 +350,7 @@ function Kit:hands(t, job)
 			t.join(actor)
 		end
 	end)
-	t.prompt.PromptButtonHoldEnded:Connect(function(player)
-		local actor = not job.tap and Actors.byPlayer(player)
-		if actor then
-			t.quit(actor)
-		end
-	end)
+	-- Its end isn't PromptButtonHoldEnded: that also comes when they look aside and the prompt leaves the screen. Client/Work says "stop" when the key is up
 	self:everyTick(function(dt)
 		for a in table.clone(t.workers) do
 			if not t.workers[a] then

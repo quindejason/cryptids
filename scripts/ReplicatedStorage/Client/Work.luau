@@ -1,12 +1,13 @@
 --[[ Work on something in the world: what you and everybody near you see of it. What there is to do: Shared/Jobs. Who is at it and how far it is: Game/Kit.
      Your view stays your own (Brady, 27 Dec 2026: "way simpler and less like immersive, so the player can still be aware of their surroundings").
      No camera, no hands and no tools in front of your eyes: only the thing itself changes, and your body turns to it.
-       hold   the prompt itself: keep E (or your finger) down and it goes on, let go and it waits. Nothing to do here, Client/Hud draws the bar
+       hold   the prompt begins it. It goes on for as long as E (or your finger) is down, wherever you look, let go and it waits. Client/Hud draws the bar
        tap    Client/Beat: press when the mark is in the light. Work.show(part, name) begins it, Work.show(nil) ends it
      The server writes on the thing: Work = 0 to 1, Job = its name, WorkFrom = the side they stand on, and the tag Worked. All that moves here follows
      from that, so nothing can get stuck on one screen. On whoever works: Working = the pose (Client/Bodies), WorkAt = what they face.
-     View.tapping = what you are tapping at: no prompts meanwhile. ]]
+     View.tapping = what you are tapping at: no prompts meanwhile. View.holding = the prompt you hold: that one stays, also when it is behind you. ]]
 local CollectionService = game:GetService("CollectionService")
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -126,17 +127,31 @@ Kinds.fit = {
 	end,
 }
 
--- Earth, coal or snow. It comes to the middle and stays, or it lies there and flies off to both sides.
+-- Earth, coal or snow. It comes to the middle and stays, or (away) small clods fly off to both sides, one with every step, and lie there.
+local function floor(at, or_)
+	local rp = RaycastParams.new()
+	rp.FilterType, rp.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace:FindFirstChild("ActiveMap"), workspace.Terrain }
+	rp.RespectCanCollide = true
+	local hit = workspace:Raycast(at + V3(0, 4, 0), V3(0, -9, 0), rp)
+	return hit and hit.Position or V3(at.X, or_, at.Z)
+end
 Kinds.heap = {
 	begin = function(w, s)
 		w.heaps = {}
 		for i = 1, s.n do
-			local m = thing(w, "HandHeap", s.away and 1.15 or 0.95)
+			local m = thing(w, "HandHeap", s.away and 0.42 + 0.16 * ((i * 0.61) % 1) or 0.95)
 			local p = m and m:FindFirstChild("Solid")
 			if p then
 				p.Material, p.Color = s.heap[1], s.heap[2]:Lerp(Color3.new(), 0.12 * ((i * 0.37) % 1))
 			end
 			w.heaps[i] = m
+		end
+		w.lands = {}
+		if s.away then
+			local mid, side, back = w.on.Position, w.pane.RightVector, w.pane.LookVector * V3(1, 0, 1)
+			for i = 1, s.n do
+				w.lands[i] = floor(mid + side * ((i % 2 == 0 and -1 or 1) * (2.5 + 1.1 * ((i * 0.43) % 1))) + back * (2.2 * ((i * 0.37) % 1) - 0.9), mid.Y - 0.6)
+			end
 		end
 	end,
 	step = function(w, s, done, flow)
@@ -144,9 +159,10 @@ Kinds.heap = {
 			local f = i <= done and 1 or i == done + 1 and flow or 0
 			local flat = CFrame.Angles(pi / 2, i * 2.1, 0)
 			if s.away then
-				local side, y = i % 2 == 0 and -1 or 1, ({ 0.45, 0.45, -0.45, -0.45 })[(i - 1) % 4 + 1]
-				local layer = i > 4 and 0 or 0.22
-				put(w, m, CF((0.35 + 2.9 * f) * side, y, -0.42 + layer + 1.1 * math.sin(f * pi) - 1.4 * f * f) * flat)
+				local from, k = w.on.Position + V3(0, 0.1, 0), math.min(1, f * 1.15)
+				if m then
+					m:PivotTo(f > 0 and CF(from:Lerp(w.lands[i], k) + V3(0, 1.7 * math.sin(k * pi), 0)) * CFrame.Angles(i + 5 * k, i * 2.1, 0) or GONE)
+				end
 			else
 				local h, x = smooth(f), ((i - 1) / math.max(s.n - 1, 1) * 2 - 1) * s.spread
 				put(w, m, CF(V3(s.from.X, s.from.Y, -0.3):Lerp(V3(x, 0.1, -0.12), h) + V3(0, 0, 0.8 * math.sin(h * pi))) * flat)
@@ -330,6 +346,57 @@ function Work.show(part, name, done)
 	end })
 end
 
+---------------------------------------------------------------- holding
+-- The prompt lets go by itself as soon as it is off the screen, so it only begins a job. What counts after that is the key, the button or the finger.
+local hold -- { prompt, down() = still held, from, seen = the server has said yes }
+local function letGo()
+	if hold then
+		hold, View.holding = nil, nil
+		Action:FireServer("Work", "stop")
+	end
+end
+ProximityPromptService.PromptButtonHoldBegan:Connect(function(prompt)
+	if not prompt:GetAttribute("Job") then
+		return
+	end
+	local touch, down = View.finger, nil -- the one on Client/Hud's button
+	if UserInputService:IsKeyDown(prompt.KeyboardKeyCode) then
+		down = function()
+			return UserInputService:IsKeyDown(prompt.KeyboardKeyCode)
+		end
+	elseif UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, prompt.GamepadKeyCode) then
+		down = function()
+			return UserInputService:IsGamepadButtonDown(Enum.UserInputType.Gamepad1, prompt.GamepadKeyCode)
+		end
+	elseif touch and touch.UserInputState ~= Enum.UserInputState.End then
+		down = function()
+			return touch.UserInputState ~= Enum.UserInputState.End and touch.UserInputState ~= Enum.UserInputState.Cancel
+		end
+	else -- no hand at all: DevTools/WorkBench
+		local on = true
+		prompt.PromptButtonHoldEnded:Once(function()
+			on = false
+		end)
+		down = function()
+			return on
+		end
+	end
+	hold = { prompt = prompt, down = down, from = os.clock() }
+	View.holding = prompt
+end)
+UserInputService.WindowFocusReleased:Connect(letGo)
+local function stepHold(char)
+	local h = hold
+	if not h then
+		return
+	end
+	local on = char and char:GetAttribute("WorkDone") ~= nil
+	h.seen = h.seen or on
+	if not h.down() or not h.prompt:IsDescendantOf(workspace) or not on and (h.seen or os.clock() - h.from > 1) then
+		letGo()
+	end
+end
+
 local walked, turned, yaw = 0, nil, nil
 function Work.step(dt)
 	for _, part in CollectionService:GetTagged("Worked") do
@@ -340,6 +407,7 @@ function Work.step(dt)
 		end
 	end
 	local char = View.char()
+	stepHold(char)
 	local hum, root = char and char:FindFirstChildOfClass("Humanoid"), char and char.PrimaryPart
 	-- your body turns to what you are doing, your eyes stay free
 	local at = root and char:GetAttribute("WorkAt")

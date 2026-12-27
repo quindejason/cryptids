@@ -315,10 +315,10 @@ end
 -- At work (Shared/Jobs, pose): plain, slow movements that can be told apart from thirty studs away. The server says who works, and turns them to it.
 local sin, cos = math.sin, math.cos
 local Labour = {
-	Dig = function(t) -- bent over it, one hand after the other
-		local a, b = sin(t * 7), sin(t * 7 + 2.6)
-		return { Waist = deg(-46 + 3 * a, 7 * a), Neck = deg(20), RightHip = deg(40, 0, 6), LeftHip = deg(24, 0, -6), RightKnee = deg(-44), LeftKnee = deg(-38), RightAnkle = deg(4), LeftAnkle = deg(14),
-			RightShoulder = deg(74 + 26 * a, 0, 6 + 12 * a), LeftShoulder = deg(74 + 26 * b, 0, -6 - 12 * b), RightElbow = deg(26 - 16 * a), LeftElbow = deg(26 - 16 * b) }
+	Dig = function(t, leg) -- down on one knee, one hand after the other
+		local a, b = sin(t * 8), sin(t * 8 + 2.8)
+		return { Root = CFrame.new(0, -leg * 0.5, 0), Waist = deg(-40 + 3 * a, 8 * a), Neck = deg(14), RightHip = deg(86, 0, 8), RightKnee = deg(-84), RightAnkle = deg(-2), LeftHip = deg(2, 0, -6), LeftKnee = deg(-92), LeftAnkle = deg(-38),
+			RightShoulder = deg(66 + 26 * a, 0, 4 + 14 * a), LeftShoulder = deg(66 + 26 * b, 0, -4 - 14 * b), RightElbow = deg(24 - 18 * a), LeftElbow = deg(24 - 18 * b) }
 	end,
 	Turn = function(t) -- both hands round with a crank
 		local a, b = sin(t * 6), cos(t * 6)
@@ -369,7 +369,7 @@ local function carry(char)
 	end
 	local work = Labour[char:GetAttribute("Working") or ""]
 	if work and not char:GetAttribute("Crouch") then
-		for name, turn in work(os.clock() + #char.Name) do
+		for name, turn in work(os.clock() + #char.Name, char.Humanoid.HipHeight) do
 			over[name] = turn
 		end
 	end

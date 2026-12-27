@@ -28,7 +28,8 @@ local pads = View.make("InputBinding", { Name = "Gamepad", KeyCode = Enum.KeyCod
 local gui = View.screen("Beat", 7)
 gui.Enabled = false
 local group = View.group(gui, Middle, UDim2.fromScale(0.5, 0.7), UDim2.fromOffset(460, 130))
-View.shade(View.frame(group, { Size = UDim2.fromScale(1, 1) }), "Both")
+local back = View.frame(group, { Size = UDim2.fromScale(1, 1) })
+View.shade(back, "Both")
 local word = View.tag(group, 34, { Position = UDim2.fromOffset(0, 4), Size = UDim2.new(1, 0, 0, 34), TextWrapped = false })
 local track = View.frame(group, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 52), Size = UDim2.fromOffset(360, 16), BackgroundColor3 = View.Black, BackgroundTransparency = 0.35 })
 View.make("UIStroke", { Color = View.Bone, Transparency = 0.55, Thickness = 1.5 }, track)
@@ -96,7 +97,7 @@ function Beat.start(o)
 	now = b
 	place(b)
 	word.Text, line.Text, roundWord.Text = o.word, o.line, o.word
-	group.Position = UDim2.fromScale(0.5, o.y or 0.7)
+	group.Position, back.Size = UDim2.fromScale(0.5, o.y or 0.7), UDim2.fromScale(1, 1)
 	context.Enabled, gui.Enabled = true, true
 	track.Visible = true
 	return b
@@ -111,6 +112,7 @@ function Beat.flash(text)
 	group.Position = UDim2.fromScale(0.5, 0.68)
 	context.Enabled, gui.Enabled = false, true
 	track.Visible, left.Visible, round.Visible, cap.Visible, exit.Visible = false, false, false, false, false
+	back.Size = UDim2.new(1, 0, 0, 44) -- only as high as the one word
 	below(true)
 end
 

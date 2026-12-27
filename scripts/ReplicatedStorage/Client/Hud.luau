@@ -265,6 +265,7 @@ promptButton.InputBegan:Connect(function(input)
 		return
 	end
 	if current and input.UserInputType == Enum.UserInputType.Touch then
+		View.finger = input
 		current:InputHoldBegin()
 	end
 end)
@@ -282,6 +283,7 @@ local function showPrompt()
 		setPromptKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.ButtonX or View.touch() and "Tap" or Enum.KeyCode.E)
 		return
 	end
+	local current = View.holding or current -- what you hold stays, wherever you look
 	local ok = current ~= nil and current:IsDescendantOf(workspace) and View.playing() and current:GetAttribute("ForRole") == View.role() and not View.char():GetAttribute("Taken")
 	ok = ok and not View.searching and not View.tapping
 	promptButton.Visible = ok
@@ -292,7 +294,7 @@ local function showPrompt()
 	promptText.Text, promptObject.Text = current.ActionText, current.ObjectText
 	promptObject.Visible = current.ObjectText ~= ""
 	local job = current:GetAttribute("Job") == true -- you keep it down for as long as you work (Game/Kit)
-	local busy = job and holdStart ~= nil
+	local busy = job and View.holding ~= nil
 	if job then
 		promptObject.Text, promptObject.Visible = not busy and "Hold" or View.char().Humanoid.MoveDirection.Magnitude > 0.1 and "Stand still" or "Keep holding", true
 	end
@@ -310,7 +312,7 @@ local function showPrompt()
 	elseif holdStart and current.HoldDuration > 0 then
 		fraction = (os.clock() - holdStart) / current.HoldDuration
 	end
-	promptBar.Visible = job or current:GetAttribute("Station") == true or (holdStart ~= nil and current.HoldDuration > 0.2)
+	promptBar.Visible = job and (busy or fraction > 0) or current:GetAttribute("Station") == true or (holdStart ~= nil and current.HoldDuration > 0.2)
 	promptFill.Size = UDim2.fromScale(math.clamp(fraction, 0, 1), 1)
 end
 
