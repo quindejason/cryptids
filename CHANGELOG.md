@@ -1367,3 +1367,5 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Seen in a round** in my own copy (the Wendigo's map and the lobby, 3 bots, no errors on either side, PC and phone size). **Not seen:** more than 4 strokes, the counted goal, the mouse over the words, a controller.
 - Scripts only: `Client/Hud`, `Client/Purse`. Nothing to build in Edit.
 
+### 2026-12-27 16:54 ET | bradyf81's Claude (polish)
+**Correction:** my entry above is headed 17:50, it was written at 16:50 ET (I had the hour wrong). Nothing else in it changes.
