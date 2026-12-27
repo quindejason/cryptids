@@ -1,0 +1,29 @@
+# Animations that follow physics: what Brady said, and the plan
+Brady, 27 Dec 2026, 02:41 ET, after the video of all six finishers:
+> "I think wendigo looks best in terms of finishers, krampus basket isn't big enough to fit a player so u don't actually see their full body fall in, also yeti looks kinda bad also krampus chain throw is shit it doesn't come from his hand at all, it should be like a clear chain he throws from SOMEWHERE, with a clean animation off the chain flowing out of his hand, hitting smth, and then being reeled back. All animations need to be fully animated and follow physics properly, that's a big issue rn."
+
+Before and after clip to Brady after **each** step, looked at frame by frame first. Nothing is published.
+
+## 1. Krampus's chain
+**What is wrong now** (`Client/Chain`): in his own view the chain starts at a made-up point beside the camera (`handOf`), not at the drawn hand. Every phase is a drawn curve (sine waves, straight lines), nothing has weight. It appears out of nothing and vanishes: he wears no chain that gets less.
+**How it has to be:**
+- A coil of chain with a hook on his belt, always visible. While the chain is out the coil is small.
+- Wind-up: hips and shoulders turn back first, the hook swings on a short end and pulls the arm with it. Release with the whole body, the arm follows through.
+- One chain from the coil through the hand to the hook. Links are fed out of the hand as the hook pulls them. The hook keeps the flight of `Shared/Chain`, because the server hits by it. The rest is a simulated rope: gravity, equal links, ground and walls.
+- A hit: it wraps, goes tight, both feel the jerk. A miss: the hook strikes, falls, lies on the ground.
+- Back: hand over hand, link by link through the hands and onto the coil. The body leans against the weight.
+- In first person the same chain comes from the drawn hands.
+**Rope:** `Shared/Rope`: Verlet with small sub-steps, constraints one after the other from the hand on. Research: sub-steps give a tight rope more than extra passes do, and a rope under tension only keeps its length if the constraints are solved one after another ([Cornell slides](https://www.cs.cornell.edu/courses/cs5643/2025sp/slides/13pbd.pdf), [rope paper](https://arxiv.org/pdf/2202.09714), [Verlet and Jakobsen](https://hugonyberg.github.io/RopePhysics.html)).
+**Done when:** 0 frames in which the first link is further than 0.3 studs from the drawn hand, no link longer than 1.1 times its length, no jump between two phases; seen from his eyes, the victim's and from the side.
+
+## 2. Krampus's basket and finisher
+Too small, so nobody sees a whole body fall in. The opening has to fit every avatar size, his carrying pose changes with it. The full body goes in, seen from both sides.
+
+## 3. The Yeti's finisher
+The Wendigo's is the bar. Compare frame by frame: anticipation, contact, weight, timing, camera. A heavy body speeds up as it falls, the legs bend to take the weight, loose parts follow later.
+
+## 4. All moves of all six
+Look for: snapping, sliding feet, floating or stiff parts, things without weight, bodies that ignore gravity. Worst first.
+
+## State
+Nothing built yet (27 Dec, 02:45 ET). Branch `moves`, test copies on Brady's PC.

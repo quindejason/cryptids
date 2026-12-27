@@ -1,11 +1,14 @@
 # The Chupacabra: "Pozo Seco"
 Pozo Seco (a made-up village: "dry well"), northern Mexico, 1940. A year without rain, and something kills at night.
 
-**State: nothing new built yet.** The old body, map and mission are quindejason's first version, only reachable through F2. Brady's sheet: [`../../art/other-four/chupacabra-sheet.png`](../../art/other-four/chupacabra-sheet.png).
+**State, 27 Dec 2026, 03:00 ET: next after Mothman** (Brady: all of the first eight are finished now). Skills and a first mission are in the code, never played. Body, map, films are to be made. Brady's sheet: [`../../art/other-four/chupacabra-sheet.png`](../../art/other-four/chupacabra-sheet.png).
 
 **Brady, 26 Dec:** *"the chupacabra doesnt eat the goats the goats should just be somehting you need to collect and save or smth. the chupacabras goal should still be to kill the players."* So "Drain" goes, with everything that belongs to it.
 
-**In one line:** bring the goats in, let the water run round the village, and he can't come back.
+**In one line:** free the goats, let the water run, open the dam, and it can never come back.
+
+## The plot
+It hasn't rained for a year, so the ditches round the village are dry. That is why it can get in: it won't cross water. Every night it takes what it finds, and tonight the herd ran off and is caught in the thorns, all over the valley. So: cut the goats loose, open the sluices so that the ditches can fill, then let the water in at the dam or at the old mission's cistern. It runs all the way round, and it has to go back into the desert. Everybody who is still alive has won.
 
 ## The legend
 | What the sources say | What we do with it |
@@ -24,12 +27,17 @@ Pozo Seco (a made-up village: "dry well"), northern Mexico, 1940. A year without
 | **Passive** | He smells whoever is hurt, as a trail that fades / he never enters water, and slows down on wet ground |
 | **Can't stand** | A bucket of water, thrown like the others. No fill-up, no second use |
 
-## The mission
-1. **Bring in any N goats.** They stand all over the valley, at least 60 studs apart, two or three more than needed. Catching one is a job with your hands (slip the rope over it as it turns its head). Then it follows you, bleats now and then, and you can't sprint. Whoever lets go can run, and the goat waits there. **Three pens,** far apart: any will do, so he can't sit at one.
-2. **Open any 3 of 5 sluices.** Turn the wheel, and that stretch of the ditch fills up.
-3. **The end: the water runs all the way round.** The church bell rings, he is caught on the wrong side, and runs off into the desert. Nobody has to leave.
+## The mission, shape of [`../TASKS-ANYWHERE.md`](../TASKS-ANYWHERE.md)
+| | What you do | How it feels | When it is done |
+|---|---|---|---|
+| **Task 1: goats in the thorns,** by ear | Hold `E` (3.5 s) and pull the branches off it | You hear it bleat and its bell before you see it | It runs home by itself to the nearest pen. **Nobody leads or carries anything** (Brady: no bringing things back to one place) |
+| **Task 2: sluices,** by eye | `E`, four presses in the light, a quarter turn of the wheel each (5 s) | A dry ditch leads there | That stretch of ditch gets wet at the bottom |
+| **Last: let the water in,** exactly two places, about 300 studs apart | The dam's gate or the cistern of the ruined mission, 10 s | Loud, heard in the whole valley | The water runs all the way round, the bell rings, it is driven out |
+| **Then** | | | Closing film: the water closes the ring in front of its feet, it hisses and hops away over the hills |
 
-**Against a clever one:** goats, pens and sluices all have spares and lie apart. Waiting at a pen shows him to everybody after a while, like the ways out in `Game/Leave`. He gains nothing from a goat, so he has no reason to guard one.
+`need` of each by lobby size (2 to 5), one spare of each. The map has 13 goat places and 10 sluices.
+
+**Against a clever one:** all have spares and lie apart. It gains nothing from a goat, so it has no reason to guard one. The last work stays done when somebody is chased off.
 
 ## What the map needs
 | Name | How many | What it is |
