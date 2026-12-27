@@ -16,6 +16,7 @@
      item = how the thing you carried is held there: { at, turn, size }. pitch = how far from above you look (degrees). seconds = how long a bot takes.
      side = from where you look, as seen from the model it belongs to (else from where you stand). face = the same, as seen from the thing itself.
      out = so far in front of the thing, 0.9 if not said. far = from there to your eyes. spot = the piece of it you work at.
+     lift = so much higher is the middle of the picture. grasp (in a stage) = your hand is so far from the point that works (a handle). skip = nothing closer than this to the pane pushes your eyes forward (an open door).
      whole = the place is one piece of something bigger (a pump), and all of that stays in the picture.
      many = several people at once, and every step of each counts. own = everybody does their own there. lay = the piece of the first stage lies there, and goes in by sink with every step. ]]
 local V2, V3 = Vector2.new, Vector3.new
@@ -200,15 +201,20 @@ return {
 	} },
 	-- and somebody lies under the snow: Buried, below
 	-- The Skinwalker: blue paint round a front door. Left, right, then over it. You stand back far enough to see the whole door
-	Paint = { seconds = 7, pitch = 0, face = V3(0, 0, -1), far = 7.4, out = 0.45, stages = {
-		{ kind = "stroke", n = 2, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(-2.55, -2.4), to = V2(-2.55, 2.6), limit = 15, say = "Hold and draw the brush up the frame", sound = "PaintStroke", slip = "Clank" },
-		{ kind = "stroke", n = 2, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(2.55, -2.4), to = V2(2.55, 2.6), limit = 15, say = "Now the other side", sound = "PaintStroke", slip = "Clank" },
-		{ kind = "stroke", n = 2, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(-2.4, 3), to = V2(2.4, 3), limit = 15, say = "And over the door", sound = "PaintStroke", slip = "Clank" },
+	Paint = { seconds = 13, pitch = 0, face = V3(0, 0, -1), far = 6.2, out = 0.45, lift = 1.6, skip = 1.8, stages = {
+		{ kind = "stroke", n = 4, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, grasp = V3(0, -0.5, 0.8), from = V2(-2.55, -1.5), to = V2(-2.55, 2), limit = 7, say = "Hold and draw the brush up the frame", sound = "PaintStroke", slip = "Clank" },
+		{ kind = "stroke", n = 4, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, grasp = V3(0, -0.5, 0.8), from = V2(2.55, -1.5), to = V2(2.55, 2), limit = 7, say = "Now the other side", sound = "PaintStroke", slip = "Clank" },
+		{ kind = "stroke", n = 4, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, grasp = V3(0, -0.5, 0.8), from = V2(-2, 2.4), to = V2(2, 2.4), limit = 7, say = "And over the door", sound = "PaintStroke", slip = "Clank" },
 	} },
-	-- and its nests: a match, then the flame to the hair on both sides
-	Burn = { seconds = 5, pitch = 40, stages = {
+	-- its nests: a match, then the flame to the hair, slowly, on both sides
+	Burn = { seconds = 12, pitch = 40, stages = {
 		{ kind = "stroke", n = 1, tool = "HandMatch", hold = deg(20, 0, 122), size = 1.35, scene = { "HandMatchbox", V3(0, -0.35, -0.2), deg(0, 0, 0), 1.35 }, from = V2(-1.15, -0.25), to = V2(1.15, -0.25), fast = 5, say = "Strike the match with one quick pull", sound = "FlareLit", slip = "Snap" },
-		{ kind = "stroke", n = 3, tool = "HandMatch", hold = deg(20, 0, 122), size = 1.35, sides = true, lit = true, from = V2(0.3, 0.6), to = V2(1.5, -0.7), limit = 5, say = "Hold it to the hair, on both sides", sound = "FireWhoosh", slip = "Snap" },
+		{ kind = "stroke", n = 7, tool = "HandMatch", hold = deg(20, 0, 122), size = 1.35, sides = true, lit = true, from = V2(0.3, 0.6), to = V2(1.5, -0.7), limit = 3.2, say = "Slowly along the hair, on both sides", sound = "FireWhoosh", slip = "Snap" },
+	} },
+	-- and the gate over a road: the chain out from between the bars, then your shoulder against it. Scenarios/Double moves the gate
+	RoadGate = { seconds = 21, pitch = 4, face = V3(0, 0, -1), out = 1, many = true, stages = {
+		{ kind = "stroke", n = 11, tool = "HandChain", hold = deg(0, 0, 0), size = 0.8, from = V2(-0.7, 0.35), to = V2(1.7, -0.45), limit = 6, say = "Hold and pull the chain through", sound = "ChainHit", slip = "Clank", tick = "Ratchet" },
+		{ kind = "beat", n = 9, word = "PUSH", say = "Push when the mark is in the light", sound = "GateSqueal", slip = "Clank" },
 	} },
 	-- Mothman: three fuses into their clips, the numbers say which, and the main switch up with a bang
 	Power = { seconds = 7, pitch = 4, face = V3(0, 0, -1), stages = {

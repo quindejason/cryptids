@@ -11,6 +11,7 @@
        fit.at, fit.half                         the middle of the open part, and half its size
        fit:close()                              puts the banks there. After the opening film, so that they don't stand in a shot
      A map without a folder in SmallMaps is always open. F2 > Map size, or the attribute TestMap ("Full", "Small", or the name of a part), overrules the count. ]]
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -153,6 +154,11 @@ function Fit:points()
 end
 
 function Fit:close()
+	for _, d in CollectionService:GetTagged(self.part:GetAttribute("Out") or "") do -- trees that stand where the bank lies
+		if d:IsDescendantOf(self.map) then
+			d:Destroy()
+		end
+	end
 	for _, d in self.part:GetChildren() do
 		d:Clone().Parent = self.map
 	end

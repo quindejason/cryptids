@@ -7,7 +7,10 @@
        Door1..11        the front door of a house: whoever paints it blue shuts the house against it. Its -Z looks out of the house. House = its name, Keep and KeepSize = the
                         walls round the whole house (a CFrame and a size). Inside, unseen until somebody paints: "BlueL", "BlueR", "BlueTop" = the three strokes on this door,
                         "Blue" = all the other doors and windows of the house. The supper shed has no walls and no door
-       RoadEnd1..3      the ends of the three roads: whoever reaches one is out
+       GateAt1..3       the end of a gate across a road, where it is chained to its post. Its -Z looks into the hollow
+       Gate1..3         the gate itself, a model that turns round its pivot: attributes Shut and Open. GateChain1..3 the chain, GateLamp1..3 the lamp over it
+       RoadEnd1..3      behind the gate: whoever stands in there is out
+       Scenery.Slide1..3  rocks and a trunk that came down over the road before the gate: a round leaves them on one road and takes the others away
        ArcLamp          the lamp on the big wheel. It comes on when the roads are open
        Bulb..           lamps with a "Flame" part have their light inside
      A mirror under its sheet hangs in many rooms. It is only to look at, and for the film (Props.Mirror1..n) ]]
@@ -34,7 +37,11 @@ local HOUSES = {
 	School = { "School", 148, 188, 0, 4, { -18, 26, -12, 11 }, false },
 }
 local ORDER = { "Church", "SupperShed", "StockBarn", "Store", "Barn", "Tipple", "Homestead", "Mill", "MinerHouse1", "MinerHouse2", "MinerHouse3", "School" }
-local ENDS = { { 0, 304 }, { 304, -150 }, { -304, -96 } }
+-- the gates over the three roads: x, z, the way out of the hollow, height of the ground. Over 500 studs apart
+local GATES = { { 0, 286, 0, 1, 2.6 }, { 284, -115.5, 0.806, -0.592, 4.4 }, { -288, -115.8, -0.999, -0.046, 3 } }
+local function byGate(g, x, z) -- how far beside the road, how far out from the gate
+	return (x - g[1]) * -g[4] + (z - g[2]) * g[3], (x - g[1]) * g[3] + (z - g[2]) * g[4]
+end
 local WATER = -1.2
 local CREEK = { { -226, -360 }, { -238, -250 }, { -232, -168 }, { -250, -120 }, { -282, -60 }, { -286, 40 }, { -262, 140 }, { -258, 230 }, { -236, 360 } }
 -- the ways: from, to, half their width. The first three are the roads
@@ -117,6 +124,16 @@ local function height(x, z)
 	-- the hollow: steep on every side, only the three roads and the creek go out
 	local edge = math.max(math.abs(x), math.abs(z)) + math.noise(x / 26, z / 26, 1) * 10
 	y += 50 * ease(276, 350, edge) * ease(4, 34, r) * ease(8, 34, creek(x, z))
+	for _, g in GATES do -- the road runs level through its gate, between two banks nobody climbs
+		local side, out = byGate(g, x, z)
+		if math.abs(side) < 80 and math.abs(out) < 60 then
+			y += 13 * ease(14, 26, math.abs(side)) * ease(80, 45, math.abs(side)) * ease(-16, -2, out)
+			local far = K.toBox(side, out, 0, 4, 12, 20)
+			if far < 8 then
+				y += (g[5] - y) * ease(8, 0, far)
+			end
+		end
+	end
 	local c = creek(x, z) + math.noise(x / 12, z / 12, 3) * 1.6
 	if c < 17 then
 		local ford = nearest(FORD, x, z)
@@ -134,6 +151,15 @@ local GROUND = { -- name, surface, tint, terrain slot (52 to 60 are this map's)
 	{ "Grass", "Litter", rgb(92, 92, 72), 52 }, { "Leaves", "Litter", rgb(98, 88, 76), 53 }, { "Forest", "Duff", rgb(92, 84, 76), 54 }, { "Mud", "Mud", rgb(98, 96, 92), 55 }, { "Dirt", "Dirt", rgb(104, 98, 90), 56 }, { "Gravel", "Gravel", rgb(92, 92, 94), 57 },
 	{ "Creek", "Creek", rgb(96, 100, 102), 58 }, { "Coal", "Earth", rgb(48, 48, 52), 59 }, { "Rock", "Rock", rgb(98, 98, 98), 60 },
 }
+
+local function steep(x, z, r) -- how much lower the ground is within r studs, and how much it differs there
+	local h, low, high = height(x, z), 1e9, -1e9
+	for k = 0, 7 do
+		local at = height(x + math.cos(k * math.pi / 4) * r, z + math.sin(k * math.pi / 4) * r)
+		low, high = math.min(low, at), math.max(high, at)
+	end
+	return math.max(0, h - low), math.max(h, high) - math.min(h, low)
+end
 
 return function(centre, id)
 	local known = {}
@@ -186,13 +212,13 @@ return function(centre, id)
 	end)
 
 	local notes = {}
-	for _, name in { "PineHouses", "PineWood", "PineGear", "HollowHouses", "FairRides", "BareTrees", "HollowThings", "BluePaint" } do
+	for _, name in { "PineHouses", "PineWood", "PineGear", "HollowHouses", "FairRides", "BareTrees", "HollowThings", "BluePaint", "HollowGate" } do
 		local s = script.Parent:FindFirstChild(name)
 		if s then
 			table.insert(notes, require(s))
 		end
 	end
-	local f = Forge.on(b, { "HollowHouses", "FairRides", "BareTrees", "HollowThings", "PineHouses", "PineWood", "PineGear", "BluePaint" }, notes)
+	local f = Forge.on(b, { "HollowHouses", "FairRides", "BareTrees", "HollowThings", "PineHouses", "PineWood", "PineGear", "BluePaint", "HollowGate" }, notes)
 	local at, hides, openings = {}, {}, {}
 
 	---------------------------------------------------------------- helpers
@@ -365,8 +391,43 @@ return function(centre, id)
 	organ:SetAttribute("Loop", "FairOrgan")
 	organ:SetAttribute("Volume", 0.5)
 	organ:SetAttribute("Range", 70)
-	for i, p in ENDS do
-		ghost("RoadEnd" .. i, V3(26, 16, 26), b:at(p[1], p[2], 0, 6))
+	b:group("Gates", function()
+		for i, g in GATES do
+			local cf = CFrame.lookAlong(b.centre + V3(g[1], g[5] - 0.1, g[2]), V3(-g[3], 0, -g[4]))
+			f:raise("RoadPosts", cf, { lit = false })
+			local hinge = cf * CF(8.3, 0, 0)
+			local leaf = Instance.new("Model")
+			leaf.Name, leaf.Parent = "Gate" .. i, b.map.Props
+			local bar = b:prop("Bar", V3(16.2, 8.6, 0.7), hinge * CF(-8.2, 4.3, 0), rgb(120, 112, 100), M.Wood, { Transparency = 1, CanCollide = true, CanTouch = false, CastShadow = false })
+			bar.PivotOffset = CF(8.2, -4.3, 0)
+			bar.Parent = leaf
+			leaf.PrimaryPart = bar
+			f:lay("RoadLeaf", hinge, 1, { into = leaf, soft = true })
+			leaf:SetAttribute("Shut", hinge)
+			leaf:SetAttribute("Open", hinge * deg(0, 84, 0))
+			f:lay("RoadChain", cf, 1, { into = b.map.Props, name = "GateChain" .. i, soft = true, shadow = false })
+			ghost("GateAt" .. i, V3(1.6, 3, 1.6), cf * CF(-8.1, 4.1, -0.6))
+			local lamp = f:lamp(cf * CF(0, 11.2, 0), 34, 2.2, { size = 1.5 })
+			lamp.Name, lamp.Parent = "GateLamp" .. i, b.map.Props
+			lamp.Transparency, lamp.PointLight.Enabled = 1, false
+			ghost("RoadEnd" .. i, V3(15, 14, 14), cf * CF(0, 6, 11))
+			for side = -1, 1, 2 do -- nobody comes round it
+				local wall = b:prop("Border", V3(1, 60, 34), cf * CF(side * 20.5, 20, 15), rgb(0, 0, 0), M.SmoothPlastic, { Transparency = 1, CanCollide = true, CanTouch = false, CanQuery = false, CastShadow = false })
+				wall.Parent = b.border
+			end
+			b:clear(g[1], g[2], 24)
+		end
+	end)
+	for i, g in GATES do -- what has come down over the road
+		local cf = CFrame.lookAlong(b.centre + V3(g[1], g[5] - 0.1, g[2]), V3(-g[3], 0, -g[4])) * CF(0, 0, -11)
+		b:group("Slide" .. i, function()
+			f:raise("Boulder3", cf * CF(-3.4, -1, 0) * deg(0, 14, 0), { s = 0.95 })
+			f:raise("Boulder1", cf * CF(7.6, -0.9, 1.4) * deg(0, 70, 0), { s = 1.05 })
+			f:raise("Boulder1", cf * CF(-11.4, -0.9, 1.6) * deg(0, 200, 0), { s = 1 })
+			f:raise("Boulder2", cf * CF(2.6, -0.6, -5.4) * deg(0, 120, 0))
+			f:lay("Stones", cf * CF(-5, -0.1, -8.4) * deg(0, 40, 0), 1)
+			f:lay("Stones", cf * CF(9, -0.1, -6) * deg(0, 160, 0), 0.9)
+		end)
 	end
 
 	---------------------------------------------------------------- round the houses
@@ -405,12 +466,32 @@ return function(centre, id)
 			{ "WoodPile", -72, 22, 90, 6 }, { "Fence", -84, 78, 20, 7 }, { "WoodPile", -148, -50, 6, 6 }, { "Fence", -88, -98, 0, 7 }, { "Fence", -75, -98, 0, 7 }, { "WheelBarrow", -146, -100, 60, 4 }, { "Drum", 146, 48, 0, 3 }, { "Fence", 176, 52, 0, 7 }, { "Fence", 189, 52, 0, 7 }, { "Sacks", 210, 40, 30, 4 },
 			{ "Crate", -178, 68, 20, 3 }, { "Drum", -178, 26, 0, 3 }, { "Drum", -181, 23, 40, 3 }, { "WoodPile", -222, 84, 0, 7 }, { "RustDrum", 84, -200, 0, 3 }, { "RustDrumBent", 146, -196, 60, 3 }, { "WheelBarrow", 86, -166, 200, 4 }, { "WoodPile", -84, -170, 90, 6 }, { "ChopBlock", 6, -160, 20, 4 },
 			{ "Fence", -10, -146, 90, 7 }, { "Sacks", -190, -140, 60, 4 }, { "WoodPile", -158, 180, 90, 6 }, { "Fence", -118, 180, 90, 7 }, { "WheelBarrow", -72, 200, 120, 4 }, { "WoodPile", 118, 206, 0, 7 }, { "Fence", 176, 170, 0, 7 }, { "Fence", 189, 168, 14, 7 }, { "Crate", 166, -68, 20, 3 }, { "WoodPile", 244, -108, 88, 6 },
+			-- before the gates, along the east edge and in the southeast, where nothing was
+			{ "Fence", 256, -84, -36, 7 }, { "Fence", 22, 262, 90, 7 }, { "WoodPile", -20, 266, 0, 6 }, { "WoodPile", -270, -134, 90, 6 }, { "Fence", -236, -98, 90, 7 },
+			{ "Fence", 258, 66, 90, 7 }, { "WoodPile", 248, 8, 0, 6 }, { "Crate", 268, 118, 15, 3 }, { "Fence", 246, -34, 90, 7 }, { "Fence", 196, -146, 0, 7 }, { "WoodPile", 168, -214, 20, 6 }, { "Crate", 208, -188, 40, 3 }, { "Fence", 92, -236, 0, 7 }, { "WoodPile", 236, 176, 60, 6 },
 		} do
 			if p[1] == "Fence" then
 				f:raise("Fence", long(p[2], p[3], p[4], 6))
 				b:clear(p[2], p[3], 7)
 			else
 				stand(p[1], p[2], p[3], p[4], -0.1, p[5])
+			end
+		end
+		-- somewhere to hide near every nest and gate that had nothing (method/map-strategy-check.md, question 5): a privy or a thicket, its open side to the work
+		for _, p in { { "Latrine", 96, -52 }, { "Thicket", 222, 140 }, { "Latrine", 112, 232 }, { "Thicket", -246, 108 }, { "Thicket", -118, -240 }, { "Thicket", -150, -128 }, { "Latrine", 0, 262 }, { "Thicket", -262, -114 }, { "Thicket", 236, -168 } } do
+			local done = false
+			for k = 0, 47 do
+				local far, a = 20 + k // 12 * 7, k % 12 * math.pi / 6 + 0.4
+				local x, z = p[2] + math.cos(a) * far, p[3] + math.sin(a) * far
+				if not done and way(x, z) > 4 and anyHouse(x, z) > 7 and creek(x, z) > 14 and b:free(x, z, 5) and math.max(math.abs(x), math.abs(z)) < 282 and select(2, steep(x, z, 4)) < 1.3 then
+					done = true
+					local foot = b:at(x, z, 0, -0.1)
+					f:raise(p[1], CFrame.lookAt(foot.Position, V3(b.centre.X + p[2], foot.Y, b.centre.Z + p[3])))
+					b:clear(x, z, 5)
+				end
+			end
+			if not done then
+				f.missing[p[1] .. " near " .. p[2]] = 1
 			end
 		end
 		for _, p in { { -82, 60, 0 }, { -152, 30, 90 }, { 132, 34, 0 }, { -176, 170, 0 }, { 124, 176, 0 }, { 196, -60, 90 }, { -186, -118, 0 }, { 40, -178, 0 }, { 130, -160, 0 } } do
@@ -476,7 +557,7 @@ return function(centre, id)
 	b:group("Forest", function()
 		local function tree(name, x, z, s, o)
 			trees += 1
-			f:lay(name, b:at(x, z, b:r(0, 360), -0.5), s, o)
+			f:lay(name, b:at(x, z, b:r(0, 360), -0.5 - math.min(3, (steep(x, z, 1.8)))), s, o)
 			if trees % 40 == 0 then
 				task.wait()
 			end
@@ -538,16 +619,41 @@ return function(centre, id)
 	---------------------------------------------------------------- dead trees to push over, beside the ways
 	local topples, spots = 0, {}
 	b:group("Topples", function()
-		for i = 4, #WAYS do
+		local order = {} -- places on the ways where one could stand. First one near every nest, gate and door that had none, then wherever there is room
+		local function on(i, t)
 			local w = WAYS[i]
-			for _, t in topples < 13 and { 0.5, 0.3, 0.7 } or {} do
-				local x, z = w[1] + (w[3] - w[1]) * t, w[2] + (w[4] - w[2]) * t
-				local d, done = V3(w[3] - w[1], 0, w[4] - w[2]).Unit, false
+			return w[1] + (w[3] - w[1]) * t, w[2] + (w[4] - w[2]) * t
+		end
+		for _, p in { { 96, -52 }, { 222, 140 }, { -118, -240 }, { -262, -114 }, { 262, -100 }, { 129, -175 }, { -30, -177 }, { 236, -168 }, { 74, -224 }, { -150, -128 }, { 0, 262 }, { -246, 108 }, { 112, 232 }, { -28, 82 }, { -72, -118 }, { 184, 40 }, { -138, 201 } } do
+			local list = {}
+			for i = 4, #WAYS do
+				for _, t in { 0.2, 0.35, 0.5, 0.65, 0.8 } do
+					local x, z = on(i, t)
+					local far = (x - p[1]) ^ 2 + (z - p[2]) ^ 2
+					if far < 60 ^ 2 then
+						table.insert(list, { i, t, far })
+					end
+				end
+			end
+			table.sort(list, function(u, v)
+				return u[3] < v[3]
+			end)
+			table.insert(order, list)
+		end
+		for i = #WAYS, 4, -1 do
+			table.insert(order, { { i, 0.5 }, { i, 0.3 }, { i, 0.7 } })
+		end
+		for _, list in order do
+			local done = false
+			for _, one in topples < 24 and list or {} do
+				local w = WAYS[one[1]]
+				local x, z = on(one[1], one[2])
+				local d = V3(w[3] - w[1], 0, w[4] - w[2]).Unit
 				for side = -1, 1, 2 do
 					local px, pz = x - d.Z * side * (w[5] + 5), z + d.X * side * (w[5] + 5)
 					local ok = not done and b:free(px, pz, 5) and anyHouse(px, pz) > 14 and creek(px, pz) > 17 and not near(px, pz, 8)
 					for _, s in spots do
-						ok = ok and (s[1] - px) ^ 2 + (s[2] - pz) ^ 2 > 60 ^ 2
+						ok = ok and (s[1] - px) ^ 2 + (s[2] - pz) ^ 2 > 50 ^ 2
 					end
 					if ok then
 						done = true
@@ -577,7 +683,19 @@ return function(centre, id)
 		local a = i / 10 * math.pi * 2
 		b:point(b.points.SurvivorSpawns, tostring(i), math.cos(a) * 8, 196 + math.sin(a) * 8)
 	end
-	b:point(b.points, "CryptidSpawn", -60, -246)
+	b:point(b.points, "CryptidSpawn", -225, 45)
+	-- more places to start for each side (Game/Round reads Starts), 270 to 310 studs apart: out of sight, but it needs no minute to find somebody
+	b.points.SurvivorSpawns:SetAttribute("Starts", "CryptidSpawn,CryptidSpawn5")
+	for name, v in { SurvivorSpawnsB = { 214, -28, "CryptidSpawn2,CryptidSpawn4" }, SurvivorSpawnsC = { -204, -40, "CryptidSpawn3,CryptidSpawn4" } } do
+		local folder = K.put("Folder", { Name = name }, b.points)
+		folder:SetAttribute("Starts", v[3])
+		for i = 1, 10 do
+			b:point(folder, tostring(i), v[1] + (i % 2 - 0.5) * 5, v[2] + ((i - 1) // 2 - 2) * 4.5)
+		end
+	end
+	for i, v in { { 90, 255 }, { -150, 240 }, { 15, -255 }, { 270, 75 } } do
+		b:point(b.points, "CryptidSpawn" .. i + 1, v[1], v[2])
+	end
 	b:spread("Items", {
 		{ -36, 40 }, { 44, 26 }, { 98, 88 }, { 46, -96 }, { -26, 112 }, { 26, 112 }, { -84, 130 }, { 86, 132 }, { -130, 24 }, { -150, 96 }, { -186, 76 }, { -222, 6 }, { -150, -98 }, { -92, -104 }, { -10, -140 }, { -78, -190 }, { 76, -204 }, { 150, -190 }, { 170, -62 },
 		{ 240, -130 }, { 214, 40 }, { 160, 60 }, { 180, 196 }, { 116, 190 }, { 60, 250 }, { -60, 220 }, { -200, 194 }, { -190, -186 }, { -232, -120 }, { 262, 90 }, { 256, -20 }, { 0, -236 }, { -130, -240 }, { 210, 200 }, { 110, 240 },

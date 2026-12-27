@@ -109,6 +109,9 @@ From 524 to 690 studs across, 137 hiding places, 51 places for parts. A ring pat
 
 **Not tested:** people, phone, gamepad, the sounds by ear, a whole round with a person as Bigfoot.
 
+### The smaller map for 3 or 4 players (26 Dec 2026, night)
+Only the camp, the river, his den and the way west are open: both ways out, 4 of 6 jams with their winches, 5 of 6 pumps, 43 of 54 hiding places, 15 of 20 places to search, 21 of 31 dead trees to push over. North, north west and east are shut by redwoods that came down in a storm, two over each other, with root plates and boulders (`Banks.Timber` in `CinemaBuilders/SmallMaps`, only pieces the map already has). 78 standing trees, stumps and logs in their way carry the tag `Out_Bigfoot_West` and are taken away in such a round. **After the map was built again, or the step "flood" ran:** `require(CinemaBuilders:Clone().SmallMaps)("Bigfoot")`. A winch and its jam must be on the same side of the line.
+
 ### Putting it into a place that has the old map
 1. All scripts named in `MESSAGES.md`, 26 Dec, 21:35 ET.
 2. The new models into the kit, in Edit: `require(ServerStorage.CinemaBuilders.Forge:Clone()).sort(game:GetObjects("rbxassetid://72261607488462")[1], "PineGear")`. It adds `Pump`, `PumpBelt`, `PumpPlugs`, `PumpHose`, `PumpClog`, `BridgeLeaf`, `HandCord`.

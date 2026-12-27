@@ -114,7 +114,7 @@ local function breathe(now)
 	local seen = {}
 	for _, char in View.actors("Survivor") do
 		local head = char:FindFirstChild("Head")
-		if not head or char:GetAttribute("Alive") ~= true or char == View.char() then
+		if not head or char:GetAttribute("Alive") ~= true or char:GetAttribute("Mask") or char == View.char() then
 			continue
 		end
 		seen[char] = true

@@ -19,6 +19,7 @@ local LINE = 0.79 -- how far down the line stands
 local Do = {
 	ElSilbon = "Count the bones", Krampus = "Throw the chain", Wendigo = "Call with a stolen voice", Bigfoot = "Stomp the ground",
 	Yeti = "Bring the whiteout", Mothman = "Rise", Chupacabra = "Leap three times",
+	Double = "Borrow a face",
 }
 local Take = { ElSilbon = "Into the sack", Krampus = "Into the basket" } -- somebody hurt is within reach
 -- Sounds of the map that survivors make, and what the monster reads. A word, never a name: it doesn't know who.
@@ -112,6 +113,9 @@ local function moment(char, id)
 		return "Ability", "Take it back"
 	end
 	local info = View.info()
+	if char:GetAttribute("Masked") then -- the Skinwalker as somebody else: it can't hit anybody like that
+		return near(char, info.Reach + 6) and "Ability" or nil, "Turn back"
+	end
 	if (char:GetAttribute("AttackReadyAt") or 0) <= t then
 		local who = near(char, info.Reach + 4)
 		if who then
@@ -124,6 +128,15 @@ local function moment(char, id)
 	end
 	wasReady = ready
 	if ready and ((used[id] or 0) < LEARNED or os.clock() - readyAt < 3) then
+		if id == "Double" then
+			local knows = false
+			for name, much in char:GetAttributes() do
+				knows = knows or much == 1 and name:match("^Face%d") ~= nil
+			end
+			if not knows then
+				return "Ability", "Look at somebody first"
+			end
+		end
 		return "Ability", Do[id] or info.Ability.Name
 	end
 	return nil

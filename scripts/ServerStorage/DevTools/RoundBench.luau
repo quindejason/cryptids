@@ -186,4 +186,60 @@ function R.versus(list, slider, values, times, bots)
 	return "running"
 end
 
+-- Whole rounds of bots against bots with a diary: when each task was done, when somebody was caught or got out, how soon it came near anybody, how long it
+-- walked about alone, how many hits. You only watch.   R.whole("Double", 7, 3)   seven survivors, three rounds. Read R.log
+function R.whole(id, bots, times)
+	table.clear(R.log)
+	task.spawn(function()
+		for _ = 1, times do
+			for k, v in { TestCryptid = id, TestWatch = true, TestSurvivors = bots, TestBots = true, TestSkipCutscene = true, TestQuick = true, TestPeace = false } do
+				R.dev:FireServer("Set", k, v)
+			end
+			task.wait(0.5)
+			R.dev:FireServer("Start")
+			repeat
+				task.wait(0.3)
+			until State:GetAttribute("Phase") == "Hunt"
+			local began, diary, alive, last = os.clock(), {}, State:GetAttribute("Alive"), ""
+			local seen, alone, worst, looks, hits, first, hurt = os.clock(), 0, 0, 0, 0, nil, {}
+			while State:GetAttribute("Phase") == "Hunt" do
+				local now = math.round(os.clock() - began)
+				local work = tostring(State:GetAttribute("Tasks")) .. "/" .. tostring(State:GetAttribute("Stage"))
+				if work ~= last then
+					last = work
+					table.insert(diary, now .. "s " .. work)
+				end
+				if State:GetAttribute("Alive") ~= alive then
+					alive = State:GetAttribute("Alive")
+					table.insert(diary, now .. "s alive " .. alive)
+				end
+				local mon, near = R.mon(), math.huge
+				for _, c in workspace:GetChildren() do
+					if c:GetAttribute("Role") == "Survivor" and c.PrimaryPart then
+						local h = c:GetAttribute("Hurt") and true or false
+						hits += h and not hurt[c] and 1 or 0
+						hurt[c] = h
+						if mon and c:GetAttribute("Alive") and not c:GetAttribute("Out") then
+							near = math.min(near, (c.PrimaryPart.Position - mon.PrimaryPart.Position).Magnitude)
+						end
+					end
+				end
+				looks += 1
+				if near < 70 then
+					seen, first = os.clock(), first or now
+				else
+					worst, alone = math.max(worst, os.clock() - seen), alone + 1
+				end
+				task.wait(0.5)
+			end
+			table.insert(R.log, `{id}, {bots} survivors: {math.round(os.clock() - began)} s, left {State:GetAttribute("Alive")} of {State:GetAttribute("Survivors")}, first near somebody after {first} s, longest alone {math.round(worst)} s, alone {math.round(100 * alone / math.max(looks, 1))} % of the time, {hits} hits. {State:GetAttribute("ResultText")}\n   {table.concat(diary, "; ")}\n   {R.dev:GetAttribute("ChaseLog")}`)
+			repeat
+				task.wait(0.5)
+			until State:GetAttribute("Phase") ~= "Results"
+		end
+		table.insert(R.log, "ALL DONE")
+	end)
+	return "running"
+end
+
 return R

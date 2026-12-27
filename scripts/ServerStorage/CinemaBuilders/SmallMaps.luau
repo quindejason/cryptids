@@ -1,16 +1,19 @@
 --!nocheck
 --[[ Closes a part of a standing map for small lobbies (Game/Fit has the why and the rules). Runs only while editing, as often as you like:
          return require(game.ServerStorage.CinemaBuilders:Clone().SmallMaps)("Wendigo")
-     It changes nothing on the map itself. The banks lie in ServerStorage.SmallMaps.<Id>.<Part> and come out when a round needs them.
+     It moves nothing on the map itself. The banks lie in ServerStorage.SmallMaps.<Id>.<Part> and come out when a round needs them.
      It answers with what is left in every part. Look at it before you believe it: both exits, a start and a lair for it, enough of each kind of work
-     (3 with 3 or 4 people, 4 with 5: Game/Anywhere), hiding places within 65 studs of the work (method/map-strategy-check.md).
+     (3 with 3 or 4 people, 4 with 5: Game/Anywhere. Config.SmallUpTo says how many people play small), hiding places within 65 studs of the work (method/map-strategy-check.md).
        Edge = the line of the bank, from one border of the map to the other: { x, z }, ..   Open = the side people play on: 1 = right of the way along it,
               seen from above with north up, -1 = left.   Close = the corners of the map that belong to the open part, in order, after the last point of the line
               Keep the line 20 studs and more from every house, rope end and path on the open side: whoever is chased along it must get through
        Keep = names that are never taken away or numbered again, because the scenario only uses them as patterns
+       Clear = folders of the scenery whose pieces make way where the bank lies in them: a standing tree can't grow through a fallen one. They only get a tag,
+              Out_<Id>_<Part>, and are gone in a round that plays on this part. So run this again whenever the map was built again. Snow needs no Clear: it lies on things
        To see a bank on the map while editing: SmallMaps("Wendigo", "North") puts a copy into workspace.Maps.<Id>.Look. SmallMaps("Wendigo", false) takes it away ]]
 local K = require(script.Parent.MapKit)
 local Forge = require(script.Parent.Forge)
+local CollectionService = game:GetService("CollectionService")
 local V3, CF = Vector3.new, CFrame.new
 
 local MAPS = {
@@ -23,7 +26,7 @@ local MAPS = {
 		},
 	},
 	Bigfoot = {
-		kits = { "PineWood", "PineGear" }, notes = { "PineWood", "PineGear" }, bank = "Timber", room = 13,
+		kits = { "PineWood", "PineGear" }, notes = { "PineWood", "PineGear" }, bank = "Timber", room = 13, clear = { "Forest", "Runs", "Landing", "Creek" },
 		parts = {
 			-- the camp, the river, his den and the way west: the truck's road and the rope bridge. North and east are closed
 			West = { open = 1, edge = { { -354, 56 }, { -255, 48 }, { -212, -30 }, { -165, -70 }, { -160, -215 }, { -105, -252 }, { 20, -254 }, { 52, -205 }, { 56, -95 }, { 130, -62 }, { 236, -54 }, { 254, 40 }, { 254, 200 }, { 232, 354 } },
@@ -162,6 +165,38 @@ return function(id, look)
 		folder:SetAttribute("Zone", table.concat(zone, ";"))
 		folder:SetAttribute("Keep", def.keep)
 
+		local tag, gone = "Out_" .. id .. "_" .. name, 0
+		for _, d in CollectionService:GetTagged(tag) do
+			d:RemoveTag(tag)
+		end
+		folder:SetAttribute("Out", tag)
+		if def.clear then
+			local look = OverlapParams.new()
+			look.FilterType, look.MaxParts, look.FilterDescendantsInstances = Enum.RaycastFilterType.Include, 0, {}
+			for _, n in def.clear do
+				look:AddToFilter(map.Scenery[n])
+			end
+			folder.Parent = workspace -- parts can only be compared there
+			for i, p in bank:GetDescendants() do
+				if p:IsA("BasePart") and not p:FindFirstAncestor("Slash") and p.Name ~= "Slash" then
+					for _, q in workspace:GetPartsInPart(p, look) do
+						local seen = q.Transparency < 1
+						while q.Parent.Parent ~= map.Scenery do
+							q = q.Parent
+						end
+						if seen and not q:HasTag(tag) then
+							q:AddTag(tag)
+							gone += 1
+						end
+					end
+				end
+				if i % 60 == 0 then
+					task.wait()
+				end
+			end
+			folder.Parent = home
+		end
+
 		-- what is left there: the same script the round uses, on a copy
 		local Fit = require(game.ServerScriptService.Game.Fit:Clone())
 		local copy = Instance.new("Model")
@@ -194,7 +229,7 @@ return function(id, look)
 			end
 		end
 		copy:Destroy()
-		table.insert(said, name .. ": " .. table.concat(text, ", ") .. ". Pieces " .. #bank:GetChildren())
+		table.insert(said, name .. ": " .. table.concat(text, ", ") .. ". Pieces " .. #bank:GetChildren() .. (gone > 0 and ", make way " .. gone or ""))
 	end
 	local missing = {}
 	for n in f.missing or {} do

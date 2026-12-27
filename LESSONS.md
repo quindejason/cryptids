@@ -122,3 +122,6 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **A test copy can carry an older body than the shared place** (26 Dec 2026). El Silbón knelt over nothing: his sack had no `Sack0` bone and no open sack. Read mesh ids and bones in the shared place and compare before you judge a pose.
 - **A body that turns to dust from the feet up leaves a hat hanging in the air.** Let it sink while it dissolves: `Bodies.crumble` and a `PivotTo` downwards. The feet stay on the ground by themselves, so he collapses.
 - **For a film, one bone per `Kit:shelf` name is enough:** `ReplicatedStorage.ItemShelf.Bone` is there on every client as soon as the scenario has called it.
+
+- **`TestPeace` also switches `Combat.live` off** (26 Dec 2026): clawing, waiting at a gate and everything else that asks for it seem broken. Turn it off before you test what a monster can do besides hitting.
+- **Record the end of a round once as a video and look at a sheet of stills.** Three faults of the Skinwalker's ending (somebody left behind walked out in the film, a white body, a name listed twice) had passed every test by numbers.

@@ -327,7 +327,7 @@ function Night.step(dt)
 	thunder(dt, View.phase() == "Waiting" or View.phase() == "Countdown")
 	local id = lookFor()
 	local role, whiteout = View.role(), State:GetAttribute("WhiteoutUntil") > workspace:GetServerTimeNow()
-	local monster = role == "Cryptid" and View.hunting()
+	local monster = role == "Cryptid" and View.hunting() and not Eyes.shot -- in a closing film it sees what everybody sees, or the faces burn white
 	local shot = View.phase() == "Cutscene" and Film.look
 	local key = shot and id .. Film.shot or id .. tostring(View.phase() ~= "Cutscene" and State:GetAttribute("Weather"))
 	sky.CFrame = CFrame.new(camera.CFrame.Position + camera.CFrame.LookVector * Vector3.new(24, 0, 24) + Vector3.new(-14, 8, -6))
@@ -365,7 +365,7 @@ function Night.step(dt)
 	end
 	now.density = View.ease(now.density, (whiteout and (monster and (look.sight and 0.45 or 0.6) or 0.86)) or thick, 2.2, dt)
 	air.Density = now.density
-	now.exposure = View.ease(now.exposure, look.exposure + (monster and (look.eyes or 0.6) or 0), 4, dt)
+	now.exposure = Eyes.shot and look.exposure or View.ease(now.exposure, look.exposure + (monster and (look.eyes or 0.6) or 0), 4, dt)
 	Lighting.ExposureCompensation = now.exposure + 0.7 * now.dawn + (shot and 1.5 * (Film.flash or 0) or 0)
 
 	snow.Enabled, mist.Enabled = (look.snow or 0) > 0, (look.mist or 0) > 0
@@ -492,7 +492,7 @@ function Night.step(dt)
 			shine(camera.CFrame, on, look.torch or 1, dt)
 			glowing = true
 		end
-		strong *= t.even
+		strong *= t.even * (char:GetAttribute("Faint") or 1) -- Faint: people close together in a closing film burn each other white
 		t.beam.Brightness, t.spill.Brightness = 5 * strong, 0.8 * strong
 		t.beam.Shadows = (goal.Position - camera.CFrame.Position).Magnitude < 8 -- only your own: every other shadowed beam is expensive
 	end

@@ -1055,3 +1055,26 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-26 23:15 ET | bradyf81's Claude (notes)
 **The plan has a table of what every part has to pass** (`plan/README.md`), and `CLAUDE.md` tells Brady's Claudes to run Brady's standing checks by themselves. Brady: these things "should go into the game plan" of every game. Notes only, nothing in Studio, nothing tested.
+
+### 2026-12-26 23:55 ET | bradyf81's Claude (Skinwalker)
+**The Skinwalker's new mission is finished, in `main`, not in the shared place yet.** Brady said yes to the plots of all six and "go ahead and build all 6 simultaneously".
+- **New:** paint front doors blue and burn its nests, in any order, all over the map, one spare each; then a chained gate on one of two roads, 21 s for one pair of hands, what is done stays done. Whoever gets through is out and watches; the first one out starts 75 s for the rest. Closing films for a win, first light and a loss.
+- **Map:** three gates, one road a round under rocks, more to hide in and push over near the work, five starts for the monster out of the survivors' sight.
+- **Repaired on the way, shared:** people stood twice on the end screen when a closing film has copies of them (`Client/Story`); a monster's own player saw every closing film too bright (`Client/Night`); the bot never hit anybody because it disguised itself in the middle of a chase (`Game/Bots`); every wood pile on every map flickered (`CinemaBuilders/Forge`, heals when a map is built again).
+- **Tested with bots:** all jobs by hand and at phone size, both sides, salt, films, whole rounds: 2 survivors 1 out, twice (before the jobs got longer); 7 survivors 6 and 4 out in 260 and 278 s. No script errors.
+- **Not tested:** real people, a real phone, gamepad, sounds by ear, a whole round with a person as the Skinwalker, three players after the last change of the numbers.
+- **Its opening film stays as it is.** It doesn't show the gates, nothing in it is wrong.
+
+### 2026-12-26 23:59 ET | bradyf81's Claude (monster odds)
+**Icons for the two items that are for sale:** one Wendigo skull for "Boost Odds", two for "2x Odds". Cut from Brady's own sheet and toned like the case photos: `art/ui/item_boost.png`, `item_double.png`, made by `item_icons.py`. Brady said yes to selling both with the playtest publish; the steps are in `plan/MONSTER-ODDS.md`. **Tested** outside Studio with today's scripts: 568,501 checks, 0 failed. **Untested:** a real purchase.
+
+### 2026-12-27 00:25 ET | bradyf81's Claude (tasks)
+**Published for Brady's playtest: version 488**, 00:15 ET, to the existing game, its visibility and settings untouched. Brady gave the yes for both owners ("Yes it's all good to publish Jason gave permission").
+- **In the draw:** Bigfoot, El Silbón, Wendigo, Krampus, Skinwalker. The Yeti is out until his new mission is in.
+- **Maps that fit the lobby** (Brady: "make the map grow with the size of the lobby"): with 3 or 4 people the Wendigo's and Bigfoot's rounds use a part of the map, from 5 on all of it. `Game/Fit`, `CinemaBuilders/SmallMaps`, how to use it: `method/map-strategy-check.md`.
+- **E cancels a task** (Brady: "have walk away to cancel but also have a prompt on the screen"): under every task and at an open chest stands `E Cancel`, X on a controller, a round button on a phone. `View.quit`, used by `Client/Work` and `Client/Boxes`, so every mission has it by itself.
+- **The Skinwalker's new mission is in the place** and in `Config.Order` and `Config.Ready`.
+- **Films off** for the Wendigo and Krampus, they told the old missions.
+- **Tested in Studio, with bots:** the Skinwalker with 3 and 7, Krampus with 4 on this exact build, to the results, no script errors. E on the keyboard: stops, doesn't start again from the same press, E begins it again. The phone's button was looked at, not pressed.
+- **Untested:** the published game itself, two real people, a controller, saving on a real server.
+- Backups in the place: `Backup_2026-12-26_SmallMaps_scripts`, `_DoubleTasks`, `_DoubleTasks_scripts`, `_Cancel_scripts`, `_Cancel2_scripts`.

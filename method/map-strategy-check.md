@@ -62,3 +62,23 @@ for _, p in map.Points:GetDescendants() do
 end
 ```
 Under a roof it reports the roof. Look at those by hand.
+
+## A smaller map for a small lobby
+Brady, 26 Dec 2026: "is there a way to make the map grow with the size of the lobby so it's not too big of a map for like 3 ppl?"
+**Built, for every map:** `Game/Fit` decides at the start of the round, `CinemaBuilders/SmallMaps` makes the parts. With few players (`Config.SmallUpTo`, him included) one part of the map is open, and something that belongs there closes the rest: snowdrifts for the Wendigo, fallen redwoods for Bigfoot. It never changes during a round. More players: the whole map, as before. A map without parts is always whole, so nothing has to be done before a mission is finished.
+
+**A part needs, all of it inside:** both final places; 4 of each kind of work (3 with 3 or 4 players, 4 with 5: needed plus one spare); a start for the survivors and a lair for him, 200 studs apart or more; about 15 hiding places; for each piece of work the answers of question 5. Two parts are better than one, they take turns.
+
+**How to add your map**
+1. Draw the line of the barrier in `MAPS` in `CinemaBuilders/SmallMaps` (its head explains every field). Keep it 20 studs from houses, rope ends and paths on the open side, so that whoever is chased along it gets through. Obtuse corners only: a sharp one is a trap.
+2. Pick what closes it, `Banks.<Name>`: tall enough that nobody asks why he can't climb it (12 studs and more), made of what the map already has. `Snow` and `Timber` are there. An invisible wall 160 high stands in it.
+3. `require(CinemaBuilders:Clone().SmallMaps)("<Id>")` in Edit. It answers with what is left in every part. **Run it again whenever the map was built again**: standing trees in the way of fallen ones carry a tag that a new map doesn't have.
+4. `SmallMaps("<Id>", "<Part>")` shows the barrier on the standing map, `SmallMaps("<Id>", false)` takes it away. Look from the players' side, by night too.
+5. F2 > "Map size", or the attribute `TestMap`, forces small, whole or one part by name.
+
+**What your scenario has to know:** nearly nothing. Props outside are gone before it starts, and numbered ones are numbered again without gaps (`Hide1`, `Hide2` ..), the old number is in the attribute `Was`. So
+- never write a number of a prop into a scenario, count them;
+- pairs with the same number (`Jam3` and `Winch3`) must both be inside or both outside;
+- points or lights that carry a prop's number in their own name are not numbered again. Look them up by the nearest one, or by `Was`;
+- `Exit..` and other things without a number stay wherever they are;
+- a place you choose yourself: ask `kit.fit == nil or kit.fit.inside(position)`.

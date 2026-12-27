@@ -35,6 +35,7 @@ A one-against-many horror game. Players wait together in a lobby. One is picked 
 | Balance | "we need a bigger map, more nerfs for the monster" |
 | Size of the job | It follows the lobby at the start and doesn't shrink when somebody dies. **Two kinds of work, 0.6 of the lobby of each** (3 or 4 players 2, 5: 3, 6 and 7: 4, 8: 5), **one spare of each**, then **two final places** (Brady, 26 Dec: "slightly less than flee the facility would have", "only have 1 spare for each task"). `plan/TASKS-ANYWHERE.md`. Before that: one and a half times the players |
 | Size of the lobby | 3 to 8, the monster counted (Brady, 26 Dec) |
+| Size of the map | It follows the lobby: "make the map grow with the size of the lobby so it's not too big of a map for like 3 ppl" (Brady, 26 Dec). With 3 or 4 players a part of it is open, decided before the round, closed by something that belongs there. From 5 on the whole map. `method/map-strategy-check.md` |
 | How a round ends | Everybody escapes on their own and then watches. A closing film of 5 to 8 s, then the list: escaped or missing (Brady, 26 Dec) |
 | Order of work | "before u make cutscenes run the objective by me": **Brady approves the objective first, then the film is made** |
 
