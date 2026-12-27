@@ -155,6 +155,12 @@ local coldText = View.say(body, 18, { Position = UDim2.fromOffset(-60, -14), Siz
 -- Bottom right: what you can do, and with which key. Nothing is boxed (Brady, 27 Dec: fix what isn't AAA; ART_DIRECTION: no boxes): the
 -- picture stands on the scene with a shadow of its own, under it the key and one word. While it recovers, the picture fades, the seconds
 -- stand in its place and a hairline runs out under it.
+-- The lamp in your own hand comes into the picture from this corner, and the pictures sat on it (polish pass, 27 Dec). So a soft darkness
+-- lies behind the row, as wide as what is shown and with no edge: on the dark ground it is not seen, the lamp under it goes dim.
+local toolsUnder = View.group(gui, Vector2.new(1, 1), UDim2.new(1, -28, 1, -24), UDim2.fromOffset(460, 104))
+toolsUnder.ZIndex = 0
+local toolsDark = View.frame(toolsUnder, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(0, 104) })
+local _, toolsCloud = View.shade(toolsDark, nil, 26, 1)
 local tools = View.group(gui, Vector2.new(1, 1), UDim2.new(1, -28, 1, -24), UDim2.fromOffset(460, 104))
 list(tools, Enum.FillDirection.Horizontal, 14, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Bottom)
 local function tool(context, action, order, icon, size)
@@ -626,6 +632,16 @@ function Hud.step(dt)
 	for _, e in edges do
 		e.Size = UDim2.new((1 - announce.TextTransparency) * 0.9, 0, 0, 1)
 	end
+	local wide = -14 -- the darkness behind the tools, bottom right: as wide as the pictures that are shown
+	for _, t in T do
+		if t.box.Visible then
+			wide += t.box.Size.X.Offset + 14
+		end
+	end
+	if wide > 0 then
+		toolsDark.Size = UDim2.fromOffset(wide, 104)
+	end
+	toolsCloud.ImageTransparency = View.ease(toolsCloud.ImageTransparency, wide > 0 and 0.5 or 1, 8, dt)
 	showPrompt()
 end
 

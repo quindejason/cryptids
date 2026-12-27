@@ -232,7 +232,9 @@ function View.shade(frame, side, soft, faint)
 			Name = "Shade", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, soft * 2, 1, soft * 2), ZIndex = 0,
 			ImageColor3 = View.Black, ImageTransparency = faint or 0, ScaleType = Enum.ScaleType.Slice, SliceCenter = Rect.new(96, 96, 160, 160), SliceScale = soft * 2 / 96,
 		})
-		View.make("UIGradient", { Transparency = Fades[side] }, cloud)
+		if side then -- nil: the same all over, only the picture's own soft sides
+			View.make("UIGradient", { Transparency = Fades[side] }, cloud)
+		end
 		return frame, cloud
 	end
 	frame.BackgroundColor3, frame.BackgroundTransparency = View.Black, 0
