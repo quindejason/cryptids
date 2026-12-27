@@ -128,6 +128,15 @@ local function moment(char, id)
 	end
 	wasReady = ready
 	if ready and ((used[id] or 0) < LEARNED or os.clock() - readyAt < 3) then
+		if id == "Double" then
+			local knows = false
+			for name, much in char:GetAttributes() do
+				knows = knows or much == 1 and name:match("^Face%d") ~= nil
+			end
+			if not knows then
+				return "Ability", "Look at somebody first"
+			end
+		end
 		return "Ability", Do[id] or info.Ability.Name
 	end
 	return nil
