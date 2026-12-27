@@ -26,7 +26,15 @@ function Films.Out(stage)
 	end
 	local stood = him:GetPivot()
 	local puff = stage.point(V3(3.4, 6, 3.4), stage.at(X, Y + 3.4, Z))
-	local dust = stage.cloud(puff, Color3.fromRGB(150, 132, 108), 0, 5, 4, 2.4)
+	-- He blows away along the causeway. One soft ball of smoke stood there before (27 Dec): now thin veils that the wind takes, and grains in them
+	local dust = stage.cloud(puff, Color3.fromRGB(150, 132, 108), 0, 3.4, 2.4, 2.2)
+	dust.Shape, dust.ShapeStyle, dust.SpreadAngle = Enum.ParticleEmitterShape.Box, Enum.ParticleEmitterShapeStyle.Volume, Vector2.new(180, 180)
+	dust.Acceleration, dust.Squash = V3(9, 1.6, 3), NumberSequence.new(0, 0.9)
+	dust.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.12, 0.62), NumberSequenceKeypoint.new(0.5, 0.8), NumberSequenceKeypoint.new(1, 1) })
+	local grains = stage.cloud(puff, Color3.fromRGB(176, 156, 128), 0, 0.16, 5, 2.6)
+	grains.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	grains.Shape, grains.ShapeStyle, grains.SpreadAngle = Enum.ParticleEmitterShape.Box, Enum.ParticleEmitterShapeStyle.Volume, Vector2.new(180, 180)
+	grains.Acceleration, grains.Drag = V3(12, 0.6, 4), 0.6
 	local clicked, burst = 0, false
 	Sounds.hit("SackOpen", 0.5)
 	stage.each(function(t)
@@ -41,8 +49,9 @@ function Films.Out(stage)
 			local mouth = stage.at(X, Y + 1.6, Z - 3)
 			Sounds.at("Bones", mouth, 1.4, 300)
 			Sounds.at("SackHit", mouth, 1, 300, 0.8)
-			dust:Emit(26)
-			dust.Rate = 60
+			dust:Emit(14)
+			grains:Emit(60)
+			dust.Rate, grains.Rate = 42, 170
 			local shelf = ReplicatedStorage:FindFirstChild("ItemShelf")
 			local bone = shelf and shelf:FindFirstChild("Bone")
 			local rng = Random.new(7)
@@ -78,7 +87,7 @@ function Films.Out(stage)
 			end
 			puff.Position = stage.at(X, Y + 1 + 5 * math.clamp(k, 0, 1), Z)
 			if k > 1.05 then
-				dust.Rate = 0
+				dust.Rate, grains.Rate = 0, 0
 			end
 		end
 		local close = math.clamp(t / BURST, 0, 1)
