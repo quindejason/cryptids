@@ -33,13 +33,21 @@ def kill(t):
     return dict(kill=t - .3) if .3 < t < 3.2 else (dict(full=1) if t >= 3.2 else {})
 
 
-SCENES = {"swing": (swing, 3.4), "swings": (swings, 3.4), "walk": (walk, 5.0), "count": (count, 6.4), "kill": (kill, 4.2)}
+def walks(t):                                        # sets off, walks, runs, stops: no turn
+    return dict(speed=9 * smooth(.3, .7, t) + 9 * smooth(2.0, 2.4, t) - 18 * smooth(3.6, 3.8, t))
+
+
+SCENES = {"walks": (walks, 5.0), "swing": (swing, 3.4), "swings": (swings, 3.4), "walk": (walk, 5.0), "count": (count, 6.4), "kill": (kill, 4.2)}
 
 
 def main(a):
     from show import shot
     out, name, scene, view, fps = a[0], a[1], a[2], a[3], int(a[4]) if len(a) > 4 else 15
     draw = "nodraw" not in a
+    cam = next(([float(x) for x in q[4:].split("/")] for q in a if q.startswith("cam=")), [0, -.2, 5.4, 13.2])          # x/y/z/height of the picture
+    only = next(([round(float(x) * 60) for x in q[5:].split(",")] for q in a if q.startswith("only=")), None)          # only these moments
+    tell = next(([round(float(x) * 60) for x in q[5:].split(",")] for q in a if q.startswith("tell=")), [])           # print the state at these moments
+    size = next((tuple(int(x) for x in q[5:].split("x")) for q in a if q.startswith("size=")), (400, 460))
     bpy.ops.wm.open_mainfile(filepath=out + "/sack.blend")
     rig = bpy.data.objects["Rig"]
     import rig as R, sack
@@ -58,7 +66,8 @@ def main(a):
     for q in os.listdir(folder):
         os.remove(folder + "/" + q)
     at, phase, rows, dt = np.zeros(3), 0., [], 1 / 60
-    last = None
+    last, steps, bag = None, [], []
+    PARTS = [n for n in B.bones if n.startswith(("Sack", "Rim")) or n == "Open"]
     for i in range(int(long * 60)):
         t = i * dt
         q = f(t)
@@ -68,18 +77,31 @@ def main(a):
         at = at + ry(yaw) @ np.array([0, 0, -v * dt])
         D = B.pose(dt=dt, world=mat(ry(yaw), at), time=t, phase=phase, **q)
         X, Q = B.heft.x.copy(), [r.copy() for r in B.heft.R]
+        every = np.array([(B.world @ D[n] @ np.append(B.p_bone(n), 1))[:3] for n in PARTS])       # every bone of the sack, where it is in the world
+        steps.append(every)
+        bag.append((B.chest @ np.append(X[3], 1))[:3])
+        if i in tell:
+            print("AT %.2f lead %.2f exact %.2f open %.2f short %.2f  off its goal" % ((t,) + B.wanted[1:]), np.linalg.norm(X - B.wanted[0], axis=1).round(2), " heights", (X[:, 1] - B.world[1, 3] + B.G).round(2), " wanted", (B.wanted[0][:, 1] - B.world[1, 3] + B.G).round(2), " rings turned", {k: round(v) for k, v in B.ringTurn.items()}, " spin", np.round(B.heft.spin, 2))
         if last is not None:
             go = X[0] - last[0][0]
             turn = [math.degrees(math.acos(min(max((np.trace(a.T @ b) - 1) / 2, -1), 1))) for a, b in zip(last[1], Q)]
             rows.append([t] + [np.linalg.norm(b - a) for a, b in zip(last[0], X)] + turn + [B.open])
         last = X, Q
-        if draw and i % (60 // fps) == 0:
+        if draw and (i in only if only else i % (60 // fps) == 0):
             act.put_all(rig, D)
-            act.put_bones(D, hand, inside, int(q["count"] / 1.6) % 3 if "count" in q and .3 < q["count"] % 1.6 < 1.6 and q["told"] > .9 else -1, B.open > .3)
-            shot(folder + "/%04d.png" % (i * fps // 60 + 1), view, (0, -.2, 5.4), 13.2, (400, 460))
+            act.put_bones(D, hand, inside, int(q["count"] / 1.6) % 3 if "count" in q and .3 < q["count"] % 1.6 < 1.6 and q["told"] > .9 else -1, B.open > .45)
+            shot(folder + "/%04d.png" % (only.index(i) + 1 if only else i * fps // 60 + 1), view, tuple(cam[:3]), cam[3], size)
     A = np.array(rows)
     np.savetxt(out + "/play_%s.csv" % name, A, fmt="%.3f", delimiter=",", header="t,x0,x1,x2,x3,x4,r0,r1,r2,r3,open")
     print("WORST studs a picture", A[:, 1:6].max(0).round(2), "at", A[A[:, 1:6].argmax(0), 0].round(2), " degrees", A[:, 6:10].max(0).round(0), "at", A[A[:, 6:10].argmax(0), 0].round(2))
+    E, bag = np.array(steps), np.array(bag)
+    print("THE BAG against his chest moves (side, up, back)", (bag.max(0) - bag.min(0)).round(2), "studs")
+    go = np.linalg.norm(np.diff(E, axis=0), axis=2)                                        # studs a picture, every bone
+    jolt = np.linalg.norm(np.diff(E, 2, axis=0), axis=2)                                   # how much that changes from one picture to the next
+    i, j = np.unravel_index(go.argmax(), go.shape)
+    print("EVERY BONE fastest %.2f studs a picture (%s at %.2f s)" % (go.max(), PARTS[j], i / 60))
+    i, j = np.unravel_index(jolt.argmax(), jolt.shape)
+    print("EVERY BONE hardest jolt %.2f studs (%s at %.2f s)" % (jolt.max(), PARTS[j], i / 60), " rim alone %.2f, tail %.2f" % (max(jolt[:, q].max() for q, n in enumerate(PARTS) if n.startswith("Rim")), jolt[:, PARTS.index("SackTail")].max()))
     acc = np.abs(np.diff(A[:, 1:6], axis=0))
     print("WORST change of speed, studs a picture", acc.max(0).round(2), "at", A[1:][acc.argmax(0), 0].round(2))
 

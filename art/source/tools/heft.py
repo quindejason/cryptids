@@ -41,8 +41,14 @@ class Heft:
         self.e = [unit(d) for d in np.diff(self.x, axis=0)]
         self.spin, self.flow = np.zeros(len(turns)), np.zeros(3)
 
-    def step(self, dt, goals, turns, lead, bodies=(), floor=None, full=0.):
-        """goals: where the move wants every point (the first one is where the hand is). turns: how every piece is turned there."""
+    def step(self, dt, goals, turns, lead, bodies=(), floor=None, full=0., exact=None, drawn=None):
+        """goals: where the move wants every point (the first one is where the hand is). turns: how every piece is turned there.
+        lead: how much the move holds it there. exact: how closely it has to be there (1 = within half a stud, for a hit).
+        drawn: the pull of the ground as the body it was posed on feels it now (down, turned with his chest). Where the move holds it, only the
+        difference to the real pull is left: it hangs as drawn while he stands, and swings towards the ground when he bends."""
+        drawn = G if drawn is None else drawn
+        exact = np.max(lead) if exact is None else exact
+        lead = np.maximum(np.broadcast_to(np.asarray(lead, float), (len(goals),)), exact)       # one number, or one for every point
         goals = np.array(goals, float)
         if self.x is None or np.linalg.norm(goals[0] - self.x[0]) > 14:
             self.start(goals, turns)
@@ -51,8 +57,8 @@ class Heft:
         was = self.g
         speed = (goals - was) / dt
         self.flow += (speed[0] - self.flow) * (1 - math.exp(-7 * dt))      # what moves along with him for a while: running on evenly pulls at nothing
-        om = (self.omega + (self.tight - self.omega) * lead ** 2) / (1 + .35 * full)
-        room = .5 + 5 * (1 - lead) if lead > .02 else 1e9
+        om = (self.omega + (self.tight - self.omega) * exact ** 2) / (1 + .35 * full)
+        room = .5 + 5 * (1 - exact) if exact > .02 else 1e9
         last, hit = len(goals) - 1, 0.
         for j in range(1, n + 1):
             u = j / n
@@ -60,7 +66,7 @@ class Heft:
             old = self.x.copy()
             for i in range(1, last + 1):
                 v = self.flow + (self.v[i] - self.flow) * math.exp(-self.drag * h)
-                a = G * (1 - lead) + (om * om * (now[i] - self.x[i]) + 2 * self.zeta * om * (speed[i] - v)) * lead
+                a = (G - drawn * lead[i]) * (1 - exact * exact) + (om * om * (now[i] - self.x[i]) + 2 * self.zeta * om * (speed[i] - v)) * lead[i]
                 self.x[i] = self.x[i] + v * h + a * h * h
             self.x[0] = now[0]
             for _ in range(4):

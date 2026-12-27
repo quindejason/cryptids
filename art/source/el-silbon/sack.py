@@ -1,7 +1,7 @@
 """One sack that really opens: the shut one and the open one used to be two models that were swapped in one frame.
   sack.py OUT        : takes the Sack out of OUT/rigged.blend, cuts its mouth open where it is tied up, gives it a rim of sixteen bones and a dark inside,
                        writes OUT/sack.blend (all of him, for posing) and OUT/Sack.glb (Sack and SackInside alone, for the game: CinemaBuilders/NewSack)
-Bones: Sack0 (his fist) > Sack1 > Sack2 > Sack3 as before. New on them: RimA0..7 (the edge of the mouth, on Sack0) and RimB0..7 (a hand's width below, on Sack1).
+Bones: Sack0 (his fist) > Sack1 > Sack2 > Sack3 as before. New on them: RimA0..7 (the edge of the mouth, on Sack0) and RimB0..7 (where the bag gets wide, on Sack1).
 Where they go when it opens: rim() here and Motion:rim in the game, the same sums."""
 import sys, os
 import numpy as np
@@ -13,7 +13,7 @@ from mathutils import Vector
 N = 8
 KNOT = np.array((-.58, -.24, 9.27))                  # where it is tied up: behind that comes the end he holds
 PATH = np.array([KNOT, (-.66, .12, 9.26), (-.92, .52, 8.62), (-1.10, .86, 7.80), (-1.16, .97, 7.2), (-1.16, .97, 6.3)])   # its middle, from the mouth to the bottom
-AT = (.0, .62)                                       # how far down the two rings of bones sit
+AT = (.0, 1.25)                                      # how far down the two rings of bones sit
 OPEN = (1.10, 1.02)                                  # and how wide they are when it is open
 
 
@@ -68,6 +68,13 @@ def rings():
             o = n[i] * np.cos(w) + np.cross(d[i], n[i]) * np.sin(w)
             out["%s%d" % (name, j)] = (up, c, o)
     return out
+
+
+def axes():
+    """ring -> which way the sack runs there, from the mouth down."""
+    d, n = frames()
+    long = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(PATH, axis=0), axis=1))])
+    return {name: d[int(np.searchsorted(long, AT[k], side="right") - 1)] for k, name in enumerate(("RimA", "RimB"))}
 
 
 def cut(o):
@@ -132,9 +139,9 @@ def weights(P, tail):
     w = {b: v * (1 - fat) for b, v in w.items()}
     for b, c in {"SackFatLeft": np.cos(a2), "SackFatRight": -np.cos(a2), "SackFatBack": np.sin(a2), "SackFatFront": -np.sin(a2)}.items():
         w[b] = fat * np.clip(c, 0, 1) ** 2
-    # the rim: the edge follows RimA, a hand's width further down it follows RimB, and from there on the bag itself
+    # the rim: the edge follows RimA, where the bag gets wide it follows RimB, and from there on the bag itself
     down = S(AT[0], AT[1], s)
-    k = 1 - S(AT[1], AT[1] + .95, s)
+    k = 1 - S(AT[1], AT[1] + .75, s)
     w = {b: v * (1 - k) for b, v in w.items()}
     t = (a / (2 * np.pi) * N) % N
     for j in range(N):
@@ -142,9 +149,7 @@ def weights(P, tail):
         w["RimA%d" % j] = k * (1 - down) * f
         w["RimB%d" % j] = k * down * f
     w = {b: v * ~tail for b, v in w.items()}
-    dn = 1 - S(8.55, 9.10, z)
-    w["SackTail"] = tail * dn
-    w["Sack0"] = w["Sack0"] + tail * (1 - dn)
+    w["SackTail"] = tail * 1.                          # the end he holds is one piece: open, it is the bunch of rim in his hand
     return w
 
 

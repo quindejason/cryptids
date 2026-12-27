@@ -2,7 +2,7 @@
 Everything is in Roblox axes, measured from the root part: x = his right, y = up, z = behind him.
 Angles are degrees away from the resting shape: x tips back or swings an arm forward, y turns left, z rolls or lifts an arm outwards.
 """
-import math
+import math, os
 import numpy as np
 
 TREE = [("Root", "LowerTorso", None), ("Waist", "UpperTorso", "LowerTorso"), ("Neck", "Head", "UpperTorso")]
@@ -399,6 +399,8 @@ class Body:
     BOTTOM = np.array([1.16, 6.30 - 6.05, .97])                                          # the lowest point of the sack as it is built
     RADII = (.12, .30, .62, .92, .72)
     OPEN = (1.10, 1.02)
+    KNOT = .466                                                                          # from his fist to where it is tied up
+    SHORT = .74                                                                          # how long the open sack is, of the shut one
 
     def bag(self, layer, turns):
         """The sack with weight: heft.py moves its points, the move only says where the hand is and what he wants. Called again after its own bones are set."""
@@ -411,7 +413,7 @@ class Body:
         names = ("Sack0", "Sack1", "Sack2", "Sack3")
         rest = np.array([self.p_bone(n) for n in names] + [self.BOTTOM])
         p, carry = rest[0], spec["carry"]["Right"]
-        held, lead = min(max(layer("Held", (0, 0, 0))[0], 0), 1), min(max(layer("Lead", (0, 0, 0))[0], 0), 1)
+        held, lead, exact = (min(max(layer(q, (0, 0, 0))[0], 0), 1) for q in ("Held", "Lead", "Exact"))
         grip = self.at("RightHand", self.p["RightWrist"] + np.array(carry["turn"]).T @ (p - np.array(carry["at"], float)))
         axis = unit(rest[1] - p)
         d, n = unit(np.array(layer("SackDir", (.4, .1, .9)), float)), np.array(layer("SackUp", (0, 1, 0)), float)
@@ -426,54 +428,76 @@ class Body:
             goals.append((M @ np.append(rest[i], 1))[:3])
             rots.append(M[:3, :3])
         goals.append((M @ np.append(rest[4], 1))[:3])
-        # open: it hangs from the middle of its mouth, and his fist is at the edge of it
+        # open: it hangs from the middle of its mouth, his fist is at the edge of it, and it is shorter: the cloth that was gathered in his fist is the rim now
         op = min(max(layer("Opened", (0, 0, 0))[0] / .95, 0), 1)
-        op = op if self.told == 0 else smooth(.45, 1, self.told)
+        op = op if self.told == 0 else smooth(.6, 1, self.told)
+        k = op * op * (3 - 2 * op)
         mouth, out = np.array(layer("Mouth", (0, 0, 0)), float), unit(np.array(layer("MouthDir", (0, 1, 0)), float))
-        if op > 0:
-            s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(rest, axis=0), axis=1))])
-            for i in range(5):
-                goals[i] = mix(goals[i], mouth - out * s[i], op)
-            back = arc(unit(rest[1] - rest[0]), -out)
-            rots = [slerp(a, back, op) for a in rots]
-        lead = max(1 - held, lead)
         T = lambda q: (W @ np.append(q, 1))[:3]
-        R = W[:3, :3]
+        R, floor = W[:3, :3], W[1, 3] - self.G
+        if not hasattr(self, "heft"):
+            self.heft = Heft(rest, self.RADII, stiff=.72, omega=float(os.environ.get("LOOSE", 11)))
+            self.longs = self.heft.long.copy()
+        short, longs = 1., self.longs
+        if k > 0:
+            wide = self.longs - np.array([self.KNOT, 0, 0, 0])                          # open, the mouth is where the knot was: the end in his fist is rim now
+            room = (T(mouth)[1] - floor - self.RADII[4] * .8) / wide.sum()               # standing on the ground under his hand it has to fit in between
+            least = mix(self.SHORT, min(self.SHORT, max(room, .42)), smooth(.3, .8, (R @ out)[1]))
+            short, longs = mix(1, least, k), mix(self.longs, wide * least, k)
+            s = np.concatenate([[0], np.cumsum(wide * least)])
+            for i in range(5):
+                goals[i] = mix(goals[i], mouth - out * s[i], k)
+            back = arc(unit(rest[1] - rest[0]), -out)
+            rots = [slerp(a, back, k) for a in rots]
+        self.heft.long = longs
+        lead = max((1 - held) ** 2, lead, k)                                           # over his shoulder and open on the ground he holds it; in between the move says how much
+        drawn = R @ U[:3, :3] @ np.array([0, -62., 0])                                 # it was drawn hanging from an upright man: when he bends, it swings towards the ground
         G_ = [T(q) for q in goals]
-        bodies = [(T(self.at("LowerTorso", (0, -.3, 0))), T(self.at("UpperTorso", (0, 2.4, 0))), .50), (T(self.at("UpperTorso", (-.75, 2.75, 0))), T(self.at("UpperTorso", (.75, 2.75, 0))), .26), (T(self.at("Head", (0, 3.6, -.4))), T(self.at("Head", (0, 4.3, -.5))), .55)]
+        bodies = [(T(self.at("LowerTorso", (0, -.3, 0))), T(self.at("UpperTorso", (0, 2.4, 0))), .50), (T(self.at("Head", (0, 3.6, -.4))), T(self.at("Head", (0, 4.3, -.5))), .55)]
         for q in ("Left", "Right"):
             hip, knee, ankle = self.at("LowerTorso", self.p[q + "Hip"]), self.at(q + "UpperLeg", self.p[q + "Knee"]), self.at(q + "LowerLeg", self.p[q + "Ankle"])
             bodies += [(T(hip), T(knee), .30), (T(knee), T(ankle), .22)]
-        if not hasattr(self, "heft"):
-            self.heft = Heft(rest, self.RADII, stiff=.72)
+        self.wanted = (np.array(G_), lead, exact, k, short)
+        self.chest = np.linalg.inv(W @ self.D["UpperTorso"])
         for _ in range(1 if self.dt else 150):                                        # a single picture: until it hangs still
-            self.heft.step(self.dt or 1 / 60, G_, [R @ q for q in rots], lead, bodies, W[1, 3] - self.G, self.full)
+            self.heft.step(self.dt or 1 / 60, G_, [R @ q for q in rots], lead, bodies, floor, self.full, exact, drawn)
         X, Q = [np.linalg.inv(W) @ np.append(x, 1) for x in self.heft.x], [R.T @ q for q in self.heft.R]
         here = {}
         for i, q in enumerate(names):
             here[q] = mat(p=X[i][:3]) @ mat(Q[i]) @ mat(p=-rest[i])
             self.D[q] = here[q]
-        # its sides: rounder the more is in it, and when its weight lies on the ground
-        fat = max(layer("Fat", (0, 0, 0))[0], self.full * .13) + .26 * self.heft.squash - .06
+        # its sides: rounder the more is in it, when its weight lies on the ground, and when it is pushed together
+        fat = max(layer("Fat", (0, 0, 0))[0], self.full * .13) + .26 * self.heft.squash - .06 + .5 * (1 - short)
         for q, e in (("Left", (-1, 0, 0)), ("Right", (1, 0, 0)), ("Front", (0, 0, -1)), ("Back", (0, 0, 1))):
             self.D["SackFat" + q] = here["Sack2"] @ mat(p=np.array(e, float) * fat)
-        low = self.at("Sack0", self.p_bone("SackTail"))
-        self.D["SackTail"] = mat(p=low) @ mat(slerp(np.eye(3), here["Sack0"][:3, :3], .3)) @ mat(p=-self.p_bone("SackTail"))
         # and its mouth
-        from sack import rings, N
-        k, C = op * op * (3 - 2 * op), np.array([[-1, 0, 0], [0, 0, 1], [0, 1, 0]], float)
-        way = mix(-unit(X[1][:3] - X[0][:3]), out, k)
-        way = unit(way)
+        from sack import rings, axes, AT
+        C = np.array([[-1, 0, 0], [0, 0, 1], [0, 1, 0]], float)
+        along = unit(X[1][:3] - X[0][:3])
+        way = unit(mix(-along, out, k))
+        turned = arc(unit(here["Sack0"][:3, :3] @ unit(rest[1] - rest[0])), -way) @ here["Sack0"][:3, :3]
         for q, (up, at, o) in rings().items():
             j, ring = int(q[4:]), 0 if q[3] == "A" else 1
             q0 = self.p_bone(q)
             shut = self.at(up, q0)
-            o = here[up][:3, :3] @ C @ o
-            o = unit(o - way * (o @ way))
+            ring_r = arc(here[up][:3, :3] @ C @ axes()[q[:4]], -way) @ here[up][:3, :3]      # the whole ring turned until it faces out of the mouth: nothing can flip over
+            o = ring_r @ C @ o
+            self.ringTurn = dict(getattr(self, "ringTurn", {}), **{q[:4]: math.degrees(math.acos(min(max((np.trace(ring_r @ here[up][:3, :3].T) - 1) / 2, -1), 1)))})
             wide = self.OPEN[ring] * (1 + .07 * math.sin(3 * j * math.pi / 4 + 1))
-            place = X[0][:3] - way * (.0 if ring == 0 else .62) + o * wide + way * (.08 * math.sin(j * math.pi / 2) if ring == 0 else 0)
-            self.D[q] = mat(p=mix(shut, place, k)) @ mat(slerp(here[up][:3, :3], arc(unit(here["Sack0"][:3, :3] @ unit(rest[1] - rest[0])), -way) @ here["Sack0"][:3, :3], k)) @ mat(p=-q0)
-        self.open, self.D["Open"] = op, mat(np.stack([unit(np.cross(way, [0, 0, 1.])), way, np.cross(unit(np.cross(way, [0, 0, 1.])), way)], 1), X[0][:3]) @ mat(p=-self.p_bone("Open"))
+            place = X[0][:3] - way * AT[ring] * short + o * wide + way * (.08 * math.sin(j * math.pi / 2) if ring == 0 else 0)
+            self.D[q] = mat(p=mix(shut, place, k)) @ mat(slerp(here[up][:3, :3], ring_r, k)) @ mat(p=-q0)
+        # the end he holds: shut it hangs out of his fist, open it is the bunch of rim nearest to his hand
+        t0, knot = self.p_bone("SackTail"), rest[0] + unit(rest[1] - rest[0]) * self.KNOT
+        fist = self.at("RightHand", self.p["RightWrist"] + np.array(carry["turn"]).T @ (rest[0] - np.array(carry["at"], float))) - X[0][:3]
+        fist = unit(fist - way * (fist @ way) + along * 1e-3)
+        r0 = here["Sack0"][:3, :3]
+        r1 = arc(r0 @ unit(unit(t0 - knot) * .4 + np.array([0, -1., 0])), unit(fist * .3 - way)) @ r0       # down the outside of the sack, under his hand
+        self.D["SackTail"] = mat(p=mix(self.at("Sack0", knot), X[0][:3] + fist * (self.OPEN[0] - .1), k)) @ mat(slerp(r0, r1, k)) @ mat(p=-knot)
+        # the bones in it: deep in the bag while it is shut, up in its mouth when it is open
+        rise = smooth(.45, 1, k)
+        deep, axis = mix((X[2][:3] + X[3][:3]) / 2, X[0][:3], rise), unit(mix(unit(X[1][:3] - X[3][:3]), way, rise))
+        side = unit(np.cross(axis, [0, 0, 1.]))
+        self.open, self.D["Open"] = k, mat(np.stack([side, axis, np.cross(side, axis)], 1), deep) @ mat(p=-self.p_bone("Open"))
 
     def wings(self, layer, turns, time):
         """Two sheets hung on a net of joints (mothman/wings.py). Wings = how far open (0 a cloak, 1 spread), beat (degrees, + = forward), lift (degrees);
