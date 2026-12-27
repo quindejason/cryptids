@@ -239,7 +239,9 @@ local function learn(c, dt)
 				return
 			end
 			c.lastFace = c.lastFace or best
-			hint(c, "You can look like " .. best.name .. " now")
+			if not c.killing then -- not across the finisher
+				hint(c, "You can look like " .. best.name .. " now")
+			end
 		end
 		c.char:SetAttribute("Face" .. best.char:GetAttribute("FaceId"), math.floor(t / A.Learn * 20) / 20)
 	end

@@ -172,9 +172,10 @@ function Disguise.step() -- last of all, so that nobody else shows the body agai
 			Sounds.at("DoubleTell", mask.PrimaryPart, 1, 18, rng:NextNumber(0.95, 1.05))
 		end
 		if mask == View.face() then -- through its own eyes it sees none of itself, like everybody
+			local hidden = View.State:GetAttribute("Phase") == "Hunt" and (View.away and 1 - View.away or not char:GetAttribute("Killing") and 1) or 0
 			for _, d in mask:GetDescendants() do
 				if d:IsA("BasePart") or d:IsA("Decal") then
-					d.LocalTransparencyModifier = View.State:GetAttribute("Phase") == "Hunt" and not char:GetAttribute("Killing") and 1 or 0
+					d.LocalTransparencyModifier = hidden
 				end
 			end
 		end

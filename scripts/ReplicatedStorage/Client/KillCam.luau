@@ -115,12 +115,11 @@ end
 
 -- Its body, as much of it as can be seen from here: nothing while the camera is still inside it.
 local function whole(char, from)
-	if char:GetAttribute("Masked") then
-		return -- Client/Disguise
-	end
+	local mask = View.face()
+	local body = mask or char
 	local size, near = char:GetScale(), math.huge
 	for _, name in { "Head", "UpperTorso" } do
-		local p = char:FindFirstChild(name)
+		local p = body:FindFirstChild(name)
 		if p then
 			local at = p.CFrame:PointToObjectSpace(from)
 			local half = p.Size / 2
@@ -129,6 +128,10 @@ local function whole(char, from)
 		end
 	end
 	local gone = 1 - math.clamp((near / size - 0.8) / 2.6, 0, 1)
+	View.away = 1 - gone
+	if mask then
+		return -- Client/Disguise shows and hides it, by View.away
+	end
 	for _, p in char:GetDescendants() do
 		if p:IsA("BasePart") then
 			p.LocalTransparencyModifier = gone
@@ -201,7 +204,7 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		leftAt = leftAt or os.clock()
 		local t = (os.clock() - leftAt) / BACK
 		if t >= 1 or not View.playing() or not last then
-			shot, leftAt, last = nil, nil, nil
+			shot, leftAt, last, View.away = nil, nil, nil, nil
 			lit(0)
 			arms(1)
 			return
