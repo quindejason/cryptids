@@ -1,6 +1,6 @@
 # Current state
 
-**As of 2026-12-27 03:50 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
+**As of 2026-12-27 03:33 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
 
 ## Read this first
 - **All six missions are being rebuilt at the same time** (Brady, 26 Dec, evening): tasks all over the map in any order, two final places, a closing film. Shape, shared pieces and how to use them: [`plan/TASKS-ANYWHERE.md`](plan/TASKS-ANYWHERE.md). One Claude per monster in its own test copy, handed over through `MESSAGES.md`. **The Wendigo's, Bigfoot's, Krampus's and El Silbón's are in the shared place, live since 27 Dec, with the Skinwalker's.** His older notes on firewood, the baskets and the walk back to the train no longer hold.
@@ -25,7 +25,7 @@
 - **Every monster moves with weight now** (`heft` and `gallop` in `Shared/Moves`). The older four got it too, but nobody has looked at them closely since.
 - **Brady likes Mothman's body** and wants changes to the other three: `method/README.md`.
 - **LIVE since 27 Dec 2026, 01:01 ET: version 492**, published for Brady's playtest (Brady: "go ahead n publish what u have", "Jason gave permission"). In the draw (`Config.Ready`): Bigfoot, El Silbón, the Wendigo, Krampus, the Skinwalker and the Yeti, each with the new mission. **Not in:** Mothman, Chupacabra (no new mission yet). **For sale:** Boost Odds and 2x Odds (`Config.Odds.Selling = true`), the lobby shows them from 3 people on. Before it: 489 (the freeze fixed), 488 (the first one, 00:15). To go back: File > Version History in Studio, the published version before 488.
-- **The shared place is ahead of the live game: version 500, saved, not published** (27 Dec, 03:50 ET). **Brady: no publish until all six monsters are fully polished, then one.** New in it since 492: a lit fire holds the Wendigo for 20 s in a glowing ring and a thrown torch drives him back (`Game/Hearth`), the mouse arrow is hidden while you play, a monster can't stay invisible when it comes close (`Game/Round`), hits you can feel, the new moves and finishers, El Silbón's counting and sack. Still to come: simple tasks, opening films, El Silbón's strength, then whole rounds with 3 and 7 for every monster.
+- **The shared place is ahead of the live game: version 500, saved, not published** (27 Dec, 03:33 ET). **Brady: no publish until all six monsters are fully polished, then one.** New in it since 492: a lit fire holds the Wendigo for 20 s in a glowing ring and a thrown torch drives him back (`Game/Hearth`), the mouse arrow is hidden while you play, a monster can't stay invisible when it comes close (`Game/Round`), hits you can feel, the new moves and finishers, El Silbón's counting and sack. Still to come: simple tasks, opening films, El Silbón's strength, then whole rounds with 3 and 7 for every monster.
 - **Fewer than 3 people start a round** from the F2 menu (phone: DEV): SURVIVORS 4, Fill with bots, START IT NOW. `Config.MinPlayers` is 3.
 - **Opening films switched off** because they tell the old missions: Bigfoot, Wendigo, Krampus, Yeti (`Film = 0`, the old length stands beside it). On: El Silbón, the Skinwalker.
 - The game itself was made on 23 Dec 2026 by quindejason's Claude.

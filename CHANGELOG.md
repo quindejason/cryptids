@@ -1209,7 +1209,7 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 ### 2026-12-27 03:45 ET | bradyf81's Claude (odds)
 **Prompts for a new icon and four new home pictures,** because Brady doesn't like the current icon. Research, ranked ideas, two icon and four thumbnail prompts: `plan/ART-PROMPTS.md`, part 7. Picture to attach: `art/ui/prompts/5-icon-and-thumbnails.jpg`. Nothing on the live page or in Studio changed.
 
-### 2026-12-27 03:50 ET | bradyf81's Claude (tasks)
+### 2026-12-27 03:33 ET | bradyf81's Claude (tasks)
 **The new moves and finishers are in the shared place, and the clipping check is through all six maps. Version 500, saved, not live.**
 - **Moves:** the 16 scripts of the hand-over from `main`, then `CasePose("All")` for the lobby, looked at from three sides. Backups in `ServerStorage`: `Backup_2026-12-27_Moves_scripts`, `Backup_2026-12-27_Specimens` (all seven figures). As a real player with three bots, every monster struck several times and finished somebody once: no script errors, and the view came back each time. Not judged by me: how the finishers look.
 - **Clipping (`MapAudit`, look only, 5 to 8 minutes a map):** its list is mostly false alarms: furniture "inside" a house that is one mesh, lamps on strings, snow in snow. Really wrong and fixed, in the map and in the builder:
