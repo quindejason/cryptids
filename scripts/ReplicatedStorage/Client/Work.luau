@@ -313,7 +313,7 @@ local function stop()
 end
 Work.stop = stop
 UserInputService.InputBegan:Connect(function(input)
-	if now and os.clock() - now.from > 0.4 and (input.KeyCode == Enum.KeyCode.E or input.KeyCode == Enum.KeyCode.ButtonB or input.KeyCode == Enum.KeyCode.ButtonX) then
+	if now and os.clock() - now.from > 0.4 and not UserInputService:GetFocusedTextBox() and (input.KeyCode == Enum.KeyCode.E or input.KeyCode == Enum.KeyCode.ButtonB or input.KeyCode == Enum.KeyCode.ButtonX) then
 		stop()
 	end
 end)
