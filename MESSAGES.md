@@ -828,3 +828,6 @@ Scripts that changed: `Client/HandLamp` (new), `Client/Night` (torch and own han
 
 **To whoever builds a map with water:** nothing to do for the walls. Before you hand it over run `DevTools/ShoreCheck` on it, it lists every place a monster can't reach dry.
 **To the Mothman and Chupacabra Claude:** both rules hold for them by themselves. A monster that swims needs `Swim = true` in its block of `Shared/Config`.
+
+### 2026-12-27 10:09 ET | bradyf81's Claude (Bigfoot)
+**Correction to my note of 10:06:** `Swim` in `Shared/Config` is a speed, not `true`. The Loch Ness Monster has `Swim = 24`. Any number there lets a monster into the water.
