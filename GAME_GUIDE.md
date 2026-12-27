@@ -141,7 +141,7 @@ Claude's own ideas, built but not tried in a running game:
 | Place | What it holds |
 |---|---|
 | `ServerScriptService.Game` | `Round` (the whole night), `Skip` (counts the vote to skip a film), `Actors` (everyone in it, and how the dead go limp), `Combat` (kills, stuns, abilities), `Kit` (carry, deliver and work tasks), `Bots`, and one module per map in `Scenarios` |
-| `ReplicatedStorage.Shared` | `Config`, `Moves` (every pose, step and kill of each cryptid), `Art` (picture ids), `Audio` (sound ids) |
+| `ReplicatedStorage.Shared` | `Config`, `Moves` (every pose, step and kill of each cryptid), `Art` (picture ids), `Audio` (sound ids), `Impact` (what a blow does to the body and the view, numbers for each monster: `method/hits.md`) |
 | `ReplicatedStorage.Cryptids` | The four finished bodies the game copies from |
 | `ReplicatedStorage.Goats`, `People`, `FilmProps` | The two goats, the five actors in the films, and the things they hold |
 | `ReplicatedStorage.Client` | `Start` runs the rest: `View`, `Lens`, `Hud`, `Story` (full-screen moments and titles), `Roll`, `Film` (plays the opening films), `Films/<Id>` (one list of shots each), `Skip` (the button for the vote), `Night` (light and weather), `Eyes` (camera), `Bodies` (who is animated), `Motion` (turns `Moves` into a body every frame), `Herd` (goats), `Glint` (eyes that shine back, used only by the roll), `Senses`, `Effects`, `Controls`, `Sounds`, `Steps`, `Score` |

@@ -100,7 +100,8 @@ return function()
 	local function stage(id, phase)
 		local c = _G.kit()
 		local View = require(c.View)
-		View.player = {}
+		local never = { Connect = function() end }
+		View.player = { CharacterAdded = never, CharacterRemoving = never, GetAttribute = function() end }
 		View.phase = function() return phase end
 		View.map = function() return workspace.Maps[id] end
 		View.info = function() return View.Config.Cryptids[id] end

@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local TweenService = game:GetService("TweenService")
 local Config = require(ReplicatedStorage.Shared.Config)
+local Moves = require(ReplicatedStorage.Shared.Moves)
 local Actors = require(script.Parent.Actors)
 local Avatars = require(script.Parent.Avatars)
 local Calls = require(script.Parent.Calls)
@@ -238,7 +239,9 @@ local function learn(c, dt)
 				return
 			end
 			c.lastFace = c.lastFace or best
-			hint(c, "You can look like " .. best.name .. " now")
+			if not c.killing then -- not across the finisher
+				hint(c, "You can look like " .. best.name .. " now")
+			end
 		end
 		c.char:SetAttribute("Face" .. best.char:GetAttribute("FaceId"), math.floor(t / A.Learn * 20) / 20)
 	end
@@ -274,7 +277,7 @@ local function finisher(c, s)
 	if c.mask then
 		Disguise.drop(c, "back")
 	end
-	task.wait(A.Copy)
+	task.wait(Moves.real("Double", A.Copy))
 	if c.killing ~= s or not face(s) then
 		return
 	end

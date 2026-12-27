@@ -8,6 +8,8 @@
      H.stand(at, look)                put your own body on the ground there, facing look (as the monster)
      H.kill(d)                        a hurt bot d studs in front of you, and a blow. Returns after the kill
      H.kills(4)                       four whole kills, at walls and on slopes it finds by itself. Film it with video_capture
+     H.finisher(at, look)             one finisher (without at: in the open) and the frames in which its camera jumps most
+     H.show(eye)                      as the monster: stand, walk, run, stop, turn, strike, ability, filmed from outside. H.watch(eye) = only the camera
      H.ask(what, ...)                 the server's part: "victim" d, "monster" eye d anchored, "free" ]]
 local H = {}
 local FLAT = Vector3.new(1, 0, 1)
@@ -231,5 +233,167 @@ function H.kills(many)
 		end
 	end
 	return table.concat(out, "\n")
+end
+function H.ready() -- until it can strike again
+	local c = lp.Character
+	repeat
+		task.wait(0.05)
+	until workspace:GetServerTimeNow() > (c:GetAttribute("AttackReadyAt") or 0) + 0.15 and not c:GetAttribute("Killing") and not c:GetAttribute("Stunned")
+end
+-- Level ground with nothing around it
+function H.open()
+	local mid, best, room, rng = workspace.ActiveMap:GetPivot().Position, nil, 0, Random.new(3)
+	for _ = 1, 600 do
+		local g = workspace:Raycast(Vector3.new(mid.X + rng:NextNumber(-180, 180), mid.Y + 90, mid.Z + rng:NextNumber(-180, 180)), Vector3.new(0, -200, 0))
+		if g and g.Instance:IsA("Terrain") and g.Material ~= Enum.Material.Water and g.Normal.Y > 0.98 then
+			local least = 30
+			for i = 0, 11 do
+				local h = workspace:Raycast(g.Position + Vector3.new(0, 3, 0), Vector3.new(math.cos(i * math.pi / 6), 0, math.sin(i * math.pi / 6)) * 30)
+				least = math.min(least, h and h.Distance or 30)
+			end
+			if least > room then
+				best, room = g.Position, least
+			end
+		end
+	end
+	return best
+end
+-- One finisher, and the frames in which its camera jumps most
+function H.finisher(at, look, lines)
+	dev:FireServer("Set", "TestPeace", false)
+	local c, cam = lp.Character, workspace.CurrentCamera
+	if not at then
+		at, look = H.open(), Vector3.xAxis
+	end
+	local log, last, t0 = {}, nil, nil
+	local con = game:GetService("RunService").RenderStepped:Connect(function(dt)
+		local cf = cam.CFrame
+		t0 = t0 or c:GetAttribute("Killing") and os.clock() or nil
+		if last and t0 then
+			local _, a = (last:Inverse() * cf).Rotation:ToAxisAngle()
+			table.insert(log, { os.clock() - t0, (cf.Position - last.Position).Magnitude, math.deg(a), dt, c.UpperTorso.LocalTransparencyModifier })
+		end
+		last = cf
+	end)
+	H.ready()
+	H.stand(at, look)
+	if H.ask("victim", 3.5) == "nobody" then
+		H.ask("victim", 3.5, true)
+		task.wait(0.25)
+		H.strike()
+		task.wait(1.4)
+		H.ready()
+		H.stand(at, look)
+	end
+	local k = H.kill(3.5)
+	task.wait(1)
+	con:Disconnect()
+	table.sort(log, function(a, b)
+		return a[2] + a[3] * 0.2 > b[2] + b[3] * 0.2
+	end)
+	local out = { k }
+	for i = 1, math.min(lines or 6, #log) do
+		table.insert(out, string.format("%.2f s: %.2f studs, %.1f degrees in one frame of %.0f ms, body %.2f", log[i][1], log[i][2], log[i][3], log[i][4] * 1000, 1 - log[i][5]))
+	end
+	return table.concat(out, "\n")
+end
+-- As a survivor: the finisher through your own eyes. Returns how long it held you
+function H.caught()
+	local c = lp.Character
+	dev:FireServer("Kill", true)
+	local t = os.clock()
+	repeat
+		task.wait()
+	until c:GetAttribute("BeingKilled") or os.clock() - t > 5
+	local from = os.clock()
+	while c:GetAttribute("BeingKilled") and os.clock() - from < 9 do
+		task.wait()
+	end
+	return string.format("waited %.1f, held %.1f", from - t, os.clock() - from)
+end
+-- Films your own body from outside: eye = from where, seen from its middle and looking along +X, whatever the game's camera does. nil = back
+function H.watch(eye)
+	local RunService = game:GetService("RunService")
+	RunService:UnbindFromRenderStep("Watch")
+	workspace.CurrentCamera.FieldOfView = 70
+	local gui = lp.PlayerGui
+	for _, g in gui:GetChildren() do -- nothing written over the picture
+		if g:IsA("ScreenGui") and (eye and g.Enabled or g:GetAttribute("Watched")) then
+			g:SetAttribute("Watched", eye and true or nil)
+			g.Enabled = not eye
+		end
+	end
+	local lamp = workspace:FindFirstChild("WatchLamp")
+	if lamp then
+		lamp:Destroy()
+	end
+	if not eye then
+		for _, x in workspace.CurrentCamera:GetDescendants() do
+			if x:IsA("BasePart") then
+				x.LocalTransparencyModifier = 0
+			end
+		end
+		return
+	end
+	lamp = Instance.new("Part") -- bright enough to judge a pose
+	lamp.Name, lamp.Anchored, lamp.CanCollide, lamp.CanQuery, lamp.Transparency, lamp.Size = "WatchLamp", true, false, false, 1, Vector3.one
+	local light = Instance.new("PointLight")
+	light.Range, light.Brightness, light.Shadows, light.Parent = 45, 0.7, false, lamp
+	lamp.Parent = workspace
+	RunService:BindToRenderStep("Watch", 3000, function()
+		local c, cam = lp.Character, workspace.CurrentCamera
+		local f = CFrame.lookAlong(c.PrimaryPart.Position, Vector3.xAxis)
+		cam.CFrame, cam.FieldOfView = CFrame.lookAt(f * eye, f * Vector3.new(0, -0.8, 0)), 50
+		local mask = c:GetAttribute("Masked") and c:FindFirstChild("Mask") -- the Skinwalker as somebody else: only the copy
+		for _, p in c:GetDescendants() do
+			if p:IsA("BasePart") then
+				p.LocalTransparencyModifier = mask and not p:IsDescendantOf(mask) and 1 or 0
+			end
+		end
+		lamp.CFrame = cam.CFrame * CFrame.new(3, 4, 0)
+		for _, x in cam:GetDescendants() do -- its own arms, which only its own eyes see
+			if x:IsA("BasePart") then
+				x.LocalTransparencyModifier = 1
+			end
+		end
+	end)
+end
+-- As the monster: stands, walks, runs, stops, turns, strikes at nothing (standing and running), uses the ability. Returns when each began
+function H.show(eye, at)
+	local Action = game:GetService("ReplicatedStorage").Remotes.Action
+	local c = lp.Character
+	local hum = c:FindFirstChildOfClass("Humanoid")
+	at = at or H.open()
+	H.ready()
+	H.stand(at - Vector3.xAxis * 14, Vector3.xAxis)
+	H.watch(eye)
+	local t0, said = os.clock(), {}
+	local function part(name, seconds)
+		table.insert(said, string.format("%s %.1f", name, os.clock() - t0))
+		task.wait(seconds)
+	end
+	part("stand", 1.2)
+	hum:MoveTo(at)
+	part("walk", 1.6)
+	Action:FireServer("Sprint", true)
+	hum:MoveTo(at + Vector3.xAxis * 18)
+	part("run", 1.2)
+	hum:MoveTo(c.PrimaryPart.Position)
+	Action:FireServer("Sprint", false)
+	part("stop", 0.8)
+	H.strike()
+	part("swing", 1.4)
+	H.ready()
+	hum:MoveTo(at - Vector3.xAxis * 14)
+	part("turn", 1)
+	H.strike()
+	part("swing walking", 1.6)
+	H.ready()
+	H.stand(at, Vector3.xAxis)
+	part("stand", 0.4)
+	Action:FireServer("Ability")
+	part("ability", 5)
+	H.watch(nil)
+	return table.concat(said, "  ")
 end
 return H

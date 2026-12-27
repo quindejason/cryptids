@@ -93,23 +93,30 @@ return function(f, Film)
 		return a + long * (u - u * u / 2), 1 - u * u * (3 - 2 * u)
 	end
 
-	local STAGE = CF(36, 1.35, 2) * deg(0, 90)
-	local function on(x, y, z)
-		return (STAGE * CF(x, y, z)).Position
+	local BOARDS = 3.45 -- how high the stage is
+	local out = {} -- the instruments that lie on the stage in the round: tonight somebody plays them
+	for _, d in f.map.Scenery.Plaza:GetChildren() do
+		if d:IsA("BasePart") and (d.Name == "Cuatro" or d.Name == "Maracas") then
+			table.insert(out, d)
+		end
 	end
 	-- the one who claps hears it first, the cuatro goes on alone for a moment
-	local SEATS = { { -2, 0, "cuatro", 12.9, 1.8 }, { -6.5, 1, "harp", 12.2, 1.3 }, { 2.4, 1, "maracas", 11.7, 1 }, { 6.8, 0, "claps", 11.2, 1 } }
+	-- two chairs, a stool, and the last one stands
+	local SEATS = {
+		{ V3(38.7, BOARDS, 2.6), V3(18, 0, 1.6), "cuatro", 12.9, 1.8 }, { V3(40.7, BOARDS, 7.4), V3(20, 0, 5), "harp", 12.2, 1.3 },
+		{ V3(38, BOARDS, -1.7), V3(18, 0, -1), "maracas", 11.7, 1 }, { V3(36.8, BOARDS, -5.6), V3(18, 0, -2), "claps", 11.2, 1 },
+	}
 	local function band(t)
 		for i, seat in SEATS do
 			local who = players[i]
 			if who then
-				local at, toward = on(seat[1], 0, seat[2]), on(seat[1] * 0.7, 0, -20)
+				local at, toward = seat[1], seat[2]
 				local w, play = clock(t, seat[4], seat[5])
 				local p = w * BEAT * math.pi * 2
 				local down = 1 - play -- the hands sink into the lap
-				local pose = add(Sit, breath(t, i))
-				if seat[3] == "harp" then -- on the right shoulder: one hand high, one low, plucking against each other
-					pose = add(pose, { RightShoulder = { 30 + 5 * sin(p) - 26 * down, 0, 24 - 14 * down }, LeftShoulder = { 34 - 6 * sin(p * 0.5) - 30 * down, 0, 26 - 20 * down }, RightElbow = { 30 + 9 * cos(p) }, LeftElbow = { 26 }, Neck = { -4 + 6 * down, -12 * play } })
+				local pose = add(seat[3] == "claps" and Stand or Sit, breath(t, i))
+				if seat[3] == "harp" then -- a hand on either side of the strings (below), plucking against each other
+					pose = add(pose, { Neck = { -4 + 6 * down, -12 * play } })
 				elseif seat[3] == "cuatro" then
 					pose = add(pose, { RightShoulder = { -16, 0, 6 }, RightElbow = { 34 }, RightWrist = { 0, 0, 24 * sin(p * 2) * min(play * 3, 1) }, LeftShoulder = { -4, 0, -16 }, LeftElbow = { 40 + 5 * sin(p / 2) }, Neck = { -10 + 12 * down, (-16 + 4 * sin(p / 2)) * play } })
 				elseif seat[3] == "maracas" then
@@ -123,7 +130,13 @@ return function(f, Film)
 				if heard > 0 then
 					pose = add(pose, mix({}, People.look(at, toward, NORTH, 80), heard))
 				end
-				People.stand(f, who, at, toward, pose, { seat = 2.05 })
+				People.stand(f, who, at, toward, pose, seat[3] ~= "claps" and { seat = 2.05 } or nil)
+				if seat[3] == "harp" then
+					for side, name in { "Right", "Left" } do
+						local s = side == 1 and -1 or 1
+						People.reach(f, who, name, V3(39 + 0.1 * sin(p * side), BOARDS + 4.2 + 0.35 * sin(p / side + side), 7) + V3(0.47, 0, 0.88) * s * 0.75, play)
+					end
+				end
 				if seat[3] == "cuatro" then
 					local m = f.cast[who].model
 					local body = m.UpperTorso.CFrame
@@ -144,16 +157,14 @@ return function(f, Film)
 		for i, c in COUPLES do
 			local stop = 12.7 + (i * 0.37) % 1
 			local w, play = clock(t, stop, 2.1)
-			local spin = w * 84 + i * 100 + (i == 2 and 109 or 0) -- so that these two end side by side, behind the old woman
+			local spin = w * 46 + i * 100 + (i == 2 and 109 or 0) -- so that these two end side by side, behind the old woman
 			for side = 1, 2 do
 				local who = c[side + 1]
 				if who then
-					local dir = (deg(0, spin + (side == 2 and 180 or 0)) * CF(0, 0, 1.65 + 0.65 * (1 - play))).Position
+					local dir = (deg(0, spin + (side == 2 and 180 or 0)) * CF(0, 0, 2.05 + 0.4 * (1 - play))).Position
 					local at, toward = c[1] + dir, c[1] - dir * 3
 					local n = w * BEAT * 2 + side + i * 0.5
-					-- they hold each other by one hand; the other is on the hip or at the skirt
-					local up = { RightShoulder = { 58, 0, 6 }, RightElbow = { 34 }, LeftShoulder = side == 1 and { -14, 0, -34 } or { 22, 0, -42 }, LeftElbow = { side == 1 and 78 or 30 }, Neck = { 4, 0, 5 * sin(n) } }
-					local pose = mix(add(Stand, breath(t, i + side)), add(People.step(n, 0.95), up), play)
+					local pose = mix(add(Stand, breath(t, i + side)), add(People.step(n, 0.5), { Neck = { 4, 0, 4 * sin(n) } }), play)
 					-- not all at once: one head, then the next, then the body follows
 					local late = WHISTLE + 0.3 + ((i * 2 + side) * 0.43) % 1.3
 					local head, body = ramp(t, late, late + 0.7), ramp(t, late + 0.5, late + 1.9)
@@ -166,6 +177,15 @@ return function(f, Film)
 						pose = add(pose, mix({}, People.look(at, toward, NORTH, 75), head))
 					end
 					People.stand(f, who, at, toward, pose)
+					-- both hands, held between them: an arm that only points forward goes through whoever stands there
+					if play > 0 then
+						local way = dir.Unit
+						local wide = way:Cross(V3(0, 1, 0))
+						for hand, name in { "Right", "Left" } do
+							local s = hand == 1 and -1 or 1
+							People.reach(f, who, name, c[1] + way * 0.42 + wide * s * 1.75 + V3(0, 3.7 + 0.2 * sin(w * BEAT * math.pi + hand * 2), 0), play)
+						end
+					end
 				end
 			end
 		end
@@ -247,9 +267,9 @@ return function(f, Film)
 			{ 0, V3(-44, 6.4, -21), V3(8, 8.5, 3), 44, rest = true },
 			{ 3.2, V3(-28, 5.7, -9), V3(12, 6.8, 2), 47 },
 			{ 5.9, V3(-8, 5.2, -1.2), V3(24, 5.2, 1.5), 50 },
-			{ 7.3, V3(7.6, 5.2, -0.7), V3(35, 4.9, 2.4), 48 },
-			{ 9, V3(22, 5.2, 2.6), V3(37, 4.6, 2.2), 42, rest = true },
-			{ 10.8, V3(23, 5.3, -1.5), V3(37, 4.5, 1.2), 43 },
+			{ 7.3, V3(7.6, 5.6, -2.4), V3(35, 6, 2), 48 },
+			{ 9, V3(21.5, 6.4, 2.6), V3(37.5, 6.6, 1.6), 45, rest = true },
+			{ 10.8, V3(22.5, 6.5, -1.5), V3(37.5, 6.4, 0.8), 45 },
 			{ 14.1, V3(22.6, 6.5, -19.6), V3(10, 4.2, 0), 44, rest = true },
 			{ 16.2, V3(19.8, 6.4, -20.8), V3(11, 4.6, -5), 42 },
 			{ 18.4, V3(16, 6.2, -20.6), V3(12.5, 5.4, -11.4), 38 },
@@ -309,6 +329,9 @@ return function(f, Film)
 					f:borrow(d, "Color", Color3.fromRGB(34, 32, 30))
 				end
 				burn(1 - 0.66 * ramp(t, 12.4, 13.6) - 0.1 * ramp(t, 12.5, 12.6) * (1 - ramp(t, 12.7, 12.9)))
+				for _, d in out do
+					f:borrow(d, "Transparency", 1)
+				end
 				band(t)
 				dance(t)
 				midwife(t)

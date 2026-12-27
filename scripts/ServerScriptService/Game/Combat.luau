@@ -7,6 +7,7 @@ local Moves = require(ReplicatedStorage.Shared.Moves)
 local Swings = require(ReplicatedStorage.Shared.Swings)
 local Chain = require(ReplicatedStorage.Shared.Chain)
 local Hop = require(ReplicatedStorage.Shared.Hop)
+local Impact = require(ReplicatedStorage.Shared.Impact)
 local RunService = game:GetService("RunService")
 local Actors = require(script.Parent.Actors)
 local Purse = require(script.Parent.Purse)
@@ -171,7 +172,7 @@ local function startKill(c, s)
 	if Combat.finisher then -- Game/Disguise
 		task.spawn(Combat.finisher, c, s)
 	end
-	local seconds = victim.long or Config.Kill.Seconds
+	local seconds = Moves.seconds(id)
 	task.delay(seconds, function()
 		if c.killing ~= s then
 			return -- a teammate stopped it
@@ -179,7 +180,7 @@ local function startKill(c, s)
 		local again = Combat.live and s.alive and Combat.second ~= nil and Combat.second:can(s)
 		if Combat.live and s.alive and not again then
 			-- The body stays where it was let go.
-			local at = c.root.CFrame * Moves.hold(id, seconds, c.scale, CFrame.identity)
+			local at = c.root.CFrame * Moves.hold(id, Moves.clock(id, seconds), c.scale, CFrame.identity)
 			local under = cast(Vector3.new(at.X, c.root.Position.Y + 1, at.Z), Vector3.new(0, -16, 0))
 			s.root.CFrame = at + Vector3.new(0, under and math.max(0, under.Position.Y + 0.7 - at.Y) or 0, 0)
 			s.char:SetAttribute("Ends", victim.ends) -- "still": they stay lying exactly like that. "gone", "dust": there is no body left
@@ -237,7 +238,8 @@ Combat.second = nil -- while a hunt runs: Game/Second
 
 -- The first catch only hurts: a short burst of speed to get away, and the monster loses a moment.
 -- After that they breathe loudly, and the next catch is the kill.
-local function hurt(c, s)
+-- w: the swing that touched them, if it was one. Everybody's screen hears which way the blow went (Shared/Impact): it moves nobody's real place.
+local function hurt(c, s, w)
 	local H, now = Config.Hurt, os.clock()
 	chaseEnds(s, "hit", now)
 	s.hurt, s.hurtAt = true, now
@@ -253,7 +255,8 @@ local function hurt(c, s)
 	c.slowMissUntil = now + H.Slow
 	c.attackAt = now + H.Rest
 	setReady(c, "AttackReadyAt", c.attackAt)
-	Effect:FireAllClients("Hurt", c.char, s.char)
+	local id = c.char:GetAttribute("CryptidId")
+	Effect:FireAllClients("Hurt", c.char, s.char, Impact.aim(c.root, s.root, w and w.S, w and w.at, id))
 end
 
 --[[ A swing (Brady, 26 Dec: "if the arm lashes out to a certain distacen, it should actually hur tthem if it hits them").
@@ -376,7 +379,7 @@ local function finish(c, w, hit, now)
 		Tally.blow(hit ~= nil)
 	end
 	if hit then
-		(hit.hurt and startKill or hurt)(c, hit)
+		(hit.hurt and startKill or hurt)(c, hit, w)
 	elseif w.S.again then
 		begin(c, Swings.path(c.char:GetAttribute("CryptidId"), w.low, true, c.char:GetAttribute("Sack")), w.low, now)
 	else
@@ -384,6 +387,7 @@ local function finish(c, w, hit, now)
 		c.attackAt = now + m.Cooldown
 		c.slowMissUntil = now + m.Slow
 		setReady(c, "AttackReadyAt", c.attackAt)
+		Effect:FireAllClients("Missed", c.char)
 		if w.S.slide and not c.player then
 			c.slide = { from = now, long = w.S.slide, look = w.look }
 		end
@@ -504,7 +508,9 @@ function Combat.stun(s)
 	s.char:SetAttribute("Flares", s.flares)
 	local c = Actors.cryptid()
 	local hit = false
-	local sure = c and c.killing and Moves[State:GetAttribute("Cryptid")].Victim.sure -- from here on nobody can stop it
+	local kind = State:GetAttribute("Cryptid")
+	local sure = c and c.killing and Moves[kind].Victim.sure
+	sure = sure and Moves.real(kind, sure) -- from here on nobody can stop it
 	if c and c.alive and now >= c.immuneUntil and not (sure and now - c.killAt > sure) then
 		local distance, dot = facing(s, c)
 		hit = distance <= Config.Stun.Range and dot > 0.35 and clearView(s, c)
@@ -683,12 +689,12 @@ function Abilities.Yeti(c)
 end
 
 -- A first version, quindejason's to change. The whistle has nothing to do with it: that is on its own beat in Client/Score.
--- He counts his bones (Brady, 24 and 26 Dec): he kneels over his sack, may walk on, slower and bent, and can't grab. Whoever moves while he counts, he sees through
+-- He counts his bones (Brady, 24 and 26 Dec): he goes down over his sack, takes them out one by one, may walk on slowly while he does, and can't grab. Whoever moves while he counts, he sees through
 -- the walls for a while. What it looks and sounds like hangs on the attribute Counting (Client/Motion, Client/Score).
 function Abilities.ElSilbon(c)
 	local FREE = 0.6 -- seconds until he can grab again, when he stops early
-	local DOWN, UP = 0.7, 0.45 -- seconds he is held on his knees when it begins, and when it ends
-	local COUNTS, FIRST, SEEN = 6.4, 1.4, 6 -- the sack comes round first: that long they have to read the sign and stop (Client/Warn)
+	local DOWN = 0.7 -- seconds he is held on his knees when it begins: the sack comes down (Brady's note: "he kneels over the sack")
+	local COUNTS, FIRST, SEEN = 6.2, 1.4, 7.5 -- the sack comes round first: that long they have to read the sign and stop (Client/Warn). Then three bones of 1.6 seconds (Cinema/Moves)
 	local now = os.clock()
 	local over = now + COUNTS
 	local clock = workspace:GetServerTimeNow()
@@ -697,14 +703,13 @@ function Abilities.ElSilbon(c)
 	c.char:SetAttribute("Counting", true)
 	local o = begins(c)
 	local own = Config.Cryptids.ElSilbon.Speed
-	local slow = (Config.Cryptids.ElSilbon.Ability.Pace - 1) * own
-	c.mods.count = { add = -own, untilTime = over } -- down on his knees first. After that he may get up and walk while he counts
+	c.mods.count = { add = -own, untilTime = over }
 	c.attackAt = math.max(c.attackAt, over)
 	setReady(c, "AttackReadyAt", c.attackAt)
 	task.spawn(function()
 		while os.clock() < now + FIRST and not o.stopped do
 			if c.mods.count and os.clock() > now + DOWN then
-				c.mods.count.add = slow
+				c.mods.count.add = (Config.Cryptids.ElSilbon.Ability.Pace - 1) * own
 			end
 			task.wait()
 		end
@@ -715,9 +720,6 @@ function Abilities.ElSilbon(c)
 				if s.alive and not s.aboard and Vector3.new(v.X, 0, v.Z).Magnitude > 2 then
 					s.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + SEEN) -- Client/Senses
 				end
-			end
-			if c.mods.count and os.clock() > over - UP then -- and he ends it on his knees
-				c.mods.count.add = -own
 			end
 			task.wait(0.1)
 		end

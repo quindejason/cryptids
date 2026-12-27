@@ -343,6 +343,10 @@ class Body:
             if count is not None:                                                  # one hand on the rim of the open sack, the other in it (Rim, Dig: seen from the middle of its mouth)
                 goal = np.array(layer("Mouth", (0, 0, 0)), float) + layer("Dig" if s == "Left" else "Rim", (0, 0, 0))
                 r1, r2, low = self.solve([s + "Shoulder", s + "Elbow", s + "Wrist"], "UpperTorso", goal, np.array(spec["Counting"]["pole"], float) * (-sg, 1, 1))
+                d, n = np.array(layer(s + "Point", (0, 0, 0)), float), np.array(layer(s + "Face", (0, 0, 0)), float)
+                if np.linalg.norm(d) > .1:                                         # which way the fingers point and the back of the hand looks, seen from his middle
+                    d = unit(d)
+                    r3 = low.T @ basis(d, unit(n - d * n.dot(d))) @ basis(np.array([0, -1., 0]), np.array([sg, 0., 0])).T
             self.set(s + "Shoulder", r1)
             self.set(s + "Elbow", r2)
             self.set(s + "Wrist", r3)
@@ -370,15 +374,15 @@ class Body:
             L = np.linalg.inv(self.D[self.bones[b][0]]) @ M
             return L[:3, :3], (L @ np.append(q, 1))[:3] - q
         w = layer("Held", (0, 0, 0))[0]
-        if w > .001:
+        if w > .001 or layer("Carry", (1, 0, 0))[0] < .999:
             grip = self.p["RightWrist"] + np.array(carry["turn"]).T @ (p - np.array(carry["at"], float))        # the same spot, on his palm
             at = self.at("RightHand", grip)
             axis = unit(np.array(self.bones["Sack1"][1]) - p)
-            d = unit(np.array(layer("SackDir", (0, -1, 0)), float))
+            d = unit(np.array(layer("SackDir", (.4, .1, .9)), float))
             n = np.array(layer("SackUp", (0, 1, 0)), float)
             r = basis(d, unit(n - d * n.dot(d))) @ basis(axis, unit(np.array([0, 1., 0]) - axis * axis[1])).T
             R = slerp(U[:3, :3], r, w)
-            turns["Sack0"] = local("Sack0", mat(p=mix(self.at(up, p), at, w)) @ mat(R) @ mat(p=-p))
+            turns["Sack0"] = local("Sack0", mat(p=at) @ mat(R) @ mat(p=-p))
         fat = layer("Fat", (0, 0, 0))[0]
         for n, d in (("Left", (-1, 0, 0)), ("Right", (1, 0, 0)), ("Front", (0, 0, -1)), ("Back", (0, 0, 1))):
             turns["SackFat" + n] = (None, np.array(d, float) * fat)

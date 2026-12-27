@@ -1,6 +1,6 @@
 """Pictures of a creature moving. pose.py CREATURE OUT NAME view shot shot ... ; a shot is what:value, joined by commas:
   walk:16,phase:.25   act:Swing,t:.62   pose:Loom   stun:1   kill:1.2   A dummy the size of a player stands in front with +man (and is held in a kill).
-  cam=x/y/z/high/width/height frames it; eyes = what the one it has caught sees. The creature's folder has spec.py (TALL), moves.py (SPEC) and rig.py (skeleton)."""
+  cam=x/y/z/high/width/height frames it; eyes = what the one it has caught sees, look = the same with the head turned to its face, as in the game (FOV=82). The creature's folder has spec.py (TALL), moves.py (SPEC) and rig.py (skeleton)."""
 import sys, os
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -108,12 +108,29 @@ def fast(size, high, at, view):
     sc.view_settings.exposure = .9
 
 
+def looking(E, B):
+    """The caught one's head as the game turns it (Client/Eyes, lastLook): towards the creature's face, as far as a neck goes."""
+    face = np.array([[-1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, G], [0, 0, 0, 1.]]) @ np.append(B.at("Head", B.p["Neck"] + np.array([0, .5, -.6])), 1)
+    want = np.linalg.inv(E) @ face - np.array([0, 1.6, -.2, 1])
+    want = want[:3] / np.linalg.norm(want[:3])
+    off = np.arccos(np.clip(-want[2], -1, 1))
+    axis = np.array([want[1], -want[0], 0])
+    if np.linalg.norm(axis) < 1e-3:
+        return E
+    much = min(off, np.radians(42)) * np.clip((2.9 - off) / .7, 0, 1)
+    T = np.eye(4)
+    T[:3, :3] = np.array(Matrix.Rotation(much, 3, Vector(axis)))
+    H = np.eye(4)
+    H[:3, 3] = 0, 1.6, -.2
+    return E @ H @ T @ np.linalg.inv(H)
+
+
 def through(path, E, size, man):
     sc = bpy.context.scene
     cam = bpy.data.objects.get("Eye") or bpy.data.objects.new("Eye", bpy.data.cameras.new("Eye"))
     if cam.name not in sc.collection.objects:
         sc.collection.objects.link(cam)
-    cam.data.type, cam.data.sensor_fit, cam.data.angle, cam.data.clip_start = "PERSP", "VERTICAL", np.radians(72), .05
+    cam.data.type, cam.data.sensor_fit, cam.data.angle, cam.data.clip_start = "PERSP", "VERTICAL", np.radians(float(os.environ.get("FOV", "72"))), .05
     at, right, up, back = E @ np.array([0, 1.6, -.2, 1]), E[:3, 0], E[:3, 1], E[:3, 2]
     m = np.eye(4)
     m[:3, 0], m[:3, 1], m[:3, 2], m[:3, 3] = right, up, back, at[:3]
@@ -158,6 +175,9 @@ def main(a):
         if man and "kill" in do:
             held(man, stand, do["kill"])
         views = view.split("+")
+        if "look" in views:                                                    # the same with the head turned to its face, as the game does it
+            pics.append(through(out + "/_a_%s.png" % name, looking(held.eye, B), size, man))
+            continue
         if "eyes" in views:                                                    # through the eyes of the one it has caught
             pics.append(through(out + "/_a_%s.png" % name, held.eye, size, man))
             continue

@@ -11,6 +11,8 @@ Two Claudes build this game. If each works its own way, the creatures, maps and 
 | **Is a map fair?** The strategic check, before you place any work | [map-strategy-check.md](map-strategy-check.md) |
 | A map in the new style (since 26 Dec 2026): look, sizes, houses from boards, surfaces | [MAPS-REMAKE.md](MAPS-REMAKE.md) |
 | The reel, opening, reveal, endings | [CINEMATICS.md](CINEMATICS.md) |
+| Publishing a version, and the text on the game's page | [PUBLISHING.md](PUBLISHING.md) |
+| Finishers, their camera and speed, moves that flow into each other, lobby poses | [finishers.md](finishers.md) |
 | Testing: any map, monster and mission part with F2 | [DEV-MENU.md](DEV-MENU.md) |
 | How loud a sound may be, and how to measure it | [sound-levels.md](sound-levels.md) |
 | Colour, light and small signs of life on a map | [light-and-life.md](light-and-life.md) |

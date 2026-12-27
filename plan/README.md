@@ -47,7 +47,7 @@ Brady, 26 Dec 2026: these belong in the plan of every game from the start. A mon
 | Sound | No sound jumps out, weather lies underneath | [`../method/sound-levels.md`](../method/sound-levels.md) |
 | Films | Mission approved first, monster half hidden, made last on the finished map | [`../method/CINEMATICS.md`](../method/CINEMATICS.md) |
 | Showing it | Only finished things, as short captioned videos or pictures for a phone, with what to judge and what wasn't tested | [`../method/film-videos.md`](../method/film-videos.md) |
-| Publishing | A clear yes for that release, as `CLAUDE.md` says | |
+| Publishing | A clear yes for that release, as `CLAUDE.md` says. After it, the description on the game's page matches what is live | [`../method/PUBLISHING.md`](../method/PUBLISHING.md) |
 
 ## Rules to work by
 - **One case at a time.** Creature, map, story, rules, sounds and ending are finished together before the next one starts.
