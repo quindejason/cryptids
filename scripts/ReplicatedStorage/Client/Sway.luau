@@ -107,6 +107,9 @@ function Sway.begin(map)
 						})
 					end
 				end
+				table.sort(it.links, function(a, b)
+					return a.row < b.row or a.row == b.row and a.chain < b.chain
+				end)
 				for _, l in it.links do -- the first link takes most of the turn, the last ones flutter most
 					local all = 0
 					for r = 1, rows[l.chain] do
@@ -191,26 +194,30 @@ local function brush(it, list, now)
 	end
 end
 
--- One step of a spring that pulls x to goal: w = how fast, damp = how soon it stops (below 1). Worked out exactly, not in small steps, so it can't
--- run away on a slow phone or in a window that isn't in front (30 frames a second and less)
-local function spring(x, v, goal, w, damp, dt)
-	local a = x - goal
+-- One step of a spring that pulls x to its goal: w = how fast, damp = how soon it stops (below 1). Worked out exactly, not in small steps, so it
+-- can't run away on a slow phone or in a window that isn't in front (30 frames a second and less). These four numbers are the whole step:
+--     a = x - goal      x = goal + a * k1 + v * k2      v = a * k3 + v * k4
+local function gains(w, damp, dt)
 	local wd, dw = w * math.sqrt(1 - damp * damp), damp * w
-	local b = (v + dw * a) / wd
-	local e, c, s = math.exp(-dw * dt), math.cos(wd * dt), math.sin(wd * dt)
-	return goal + e * (a * c + b * s), e * ((b * wd - dw * a) * c - (a * wd + dw * b) * s)
+	local e, c, s = math.exp(-dw * dt), math.cos(wd * dt), math.sin(wd * dt) / wd
+	return e * (c + dw * s), e * s, -e * s * w * w, e * (c - dw * s)
 end
 
 local function move(it, dt, t, clock, out, n)
 	local s = Wind.at(it.at, t)
 	local dir = Wind.dir
 	local turn
+	local k1, k2, k3, k4
+	if it.w then
+		k1, k2, k3, k4 = gains(it.w, it.damp, dt)
+	end
 	if it.kind == "Hang" then
 		-- the wind holds it out a little, and its unrest keeps it swinging at its own pace
 		local hold, shake = it.give * s * s * 0.9, it.give * s * 0.35
 		local gx, gz = dir.X * hold + shake * Wind.flutter(it.seed, clock, 0.9), dir.Z * hold + shake * Wind.flutter(it.seed + 11, clock, 0.9)
-		it.x, it.vx = spring(it.x, it.vx, gx, it.w, it.damp, dt)
-		it.z, it.vz = spring(it.z, it.vz, gz, it.w, it.damp, dt)
+		local ax, az = it.x - gx, it.z - gz
+		it.x, it.vx = gx + ax * k1 + it.vx * k2, ax * k3 + it.vx * k4
+		it.z, it.vz = gz + az * k1 + it.vz * k2, az * k3 + it.vz * k4
 		local far = math.sqrt(it.x * it.x + it.z * it.z)
 		if far > 1.1 then
 			it.x, it.z, it.vx, it.vz = it.x / far * 1.1, it.z / far * 1.1, it.vx * 0.5, it.vz * 0.5
@@ -219,8 +226,8 @@ local function move(it, dt, t, clock, out, n)
 		turn = far > 1e-4 and CFrame.fromAxisAngle(V3(-it.z, 0, it.x) / far, far) or CFrame.identity -- the weight goes where (x, z) points
 	elseif it.kind == "Span" then
 		local goal = math.atan(it.give * 2.4 * s * s * dir:Dot(it.side)) + it.give * s * 0.25 * Wind.flutter(it.seed, clock, 1.1)
-		it.x, it.vx = spring(it.x, it.vx, goal, it.w, it.damp, dt)
-		it.x = math.clamp(it.x, -1.35, 1.35)
+		local ax = it.x - goal
+		it.x, it.vx = math.clamp(goal + ax * k1 + it.vx * k2, -1.35, 1.35), ax * k3 + it.vx * k4
 		turn = CFrame.fromAxisAngle(it.axis, it.x) -- the weight goes to "side" when x is positive
 	elseif it.kind == "Rag" then
 		-- it points down in a lull and downwind in a gust, and the gust shakes it
@@ -237,8 +244,10 @@ local function move(it, dt, t, clock, out, n)
 	elseif it.kind == "Plant" then
 		local lean = it.bend * (0.25 * s + 0.75 * s * s) * (1 + 0.5 * Wind.flutter(it.seed, clock, 1.3))
 		local side = it.bend * 0.3 * s * Wind.flutter(it.seed + 7, clock, 2.1)
-		it.x, it.vx = spring(it.x, it.vx, dir.X * lean - dir.Z * side, it.w, it.damp, dt)
-		it.z, it.vz = spring(it.z, it.vz, dir.Z * lean + dir.X * side, it.w, it.damp, dt)
+		local gx, gz = dir.X * lean - dir.Z * side, dir.Z * lean + dir.X * side
+		local ax, az = it.x - gx, it.z - gz
+		it.x, it.vx = gx + ax * k1 + it.vx * k2, ax * k3 + it.vx * k4
+		it.z, it.vz = gz + az * k1 + it.vz * k2, az * k3 + it.vz * k4
 		local far, most = math.sqrt(it.x * it.x + it.z * it.z), it.bend * 3.2
 		if far > most then
 			it.x, it.z, it.vx, it.vz = it.x / far * most, it.z / far * most, it.vx * 0.4, it.vz * 0.4
@@ -270,7 +279,12 @@ local function drape(it, dt, t, clock)
 	local force = it.give * 2.4 * s * s
 	local pull = dir * force + down
 	local quick, wave = 2.5 + 5 * s, it.give * (0.05 + 0.3 * s)
-	for _, l in it.links do
+	local row, k1, k2, k3, k4 = 0, 0, 0, 0, 0
+	for _, l in it.links do -- they lie row by row, so the four numbers are worked out once a row
+		if l.row ~= row then
+			row = l.row
+			k1, k2, k3, k4 = gains(l.w, 0.32, dt)
+		end
 		local lag = l.row * 0.22 + (it.sheet and l.chain * 0.13 or 0)
 		local seed = it.seed + (it.sheet and 0 or l.chain * 1.7)
 		local far = pull:Dot(l.d)
@@ -281,8 +295,9 @@ local function drape(it, dt, t, clock)
 		else -- tied at a point: it swings round to point downwind
 			side = -math.clamp(math.atan2(pull:Dot(l.h), math.abs(far) + 0.15), -0.7, 0.7) * l.share + wave * 0.8 * l.gain * Wind.flutter(seed + 31, clock - lag, quick * 0.7)
 		end
-		l.p, l.vp = spring(l.p, l.vp, goal, l.w, 0.32, dt)
-		l.q, l.vq = spring(l.q, l.vq, side, l.w, 0.32, dt)
+		local ap, aq = l.p - goal, l.q - side
+		l.p, l.vp = goal + ap * k1 + l.vp * k2, ap * k3 + l.vp * k4
+		l.q, l.vq = side + aq * k1 + l.vq * k2, aq * k3 + l.vq * k4
 		l.bone.Transform = CFrame.fromAxisAngle(l.hl, l.p) * CFrame.fromAxisAngle(l.ql, l.q)
 	end
 end
@@ -319,13 +334,11 @@ function Sway.step(dt, eye)
 				end
 			end
 		end
-		if #live > MOST then
-			table.sort(live, function(a, b)
-				return a.far * (a.kind == "Plant" and 1 or 0.4) < b.far * (b.kind == "Plant" and 1 or 0.4) -- a lamp that swings is seen from further than a stalk
-			end)
-			for i = #live, MOST + 1, -1 do
-				live[i] = nil
-			end
+		table.sort(live, function(a, b) -- the nearest first: they are the ones that never wait
+			return a.far * (a.kind == "Plant" and 1 or 0.4) < b.far * (b.kind == "Plant" and 1 or 0.4) -- a lamp that swings is seen from further than a stalk
+		end)
+		for i = #live, MOST + 1, -1 do
+			live[i] = nil
 		end
 	end
 	tick += dt
