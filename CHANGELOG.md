@@ -1123,6 +1123,14 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Brady's symbols (PR 5):** looked at in a round at phone size on the Wendigo's, the Skinwalker's, Krampus' and Bigfoot's map. All can be read at 26 pixels.
 - Backups in the place: `Backup_2026-12-27_LateBones_scripts`, `Backup_2026-12-27_Symbols_scripts`.
 
+### 2026-12-27 00:59 ET | bradyf81's Claude (odds)
+**The game's page has a description, and keeping it current is now a step of every publish** (Brady: "Also set a description to it", "Yes keep updating it as we update the game").
+- **New: `method/PUBLISHING.md`,** the list for every version, with the text that is on the page now. Linked from `CLAUDE.md` and `plan/README.md`.
+- **Home pictures:** four are active (tubes, Krampus with the title, snowy forest, Bigfoot chase), Roblox picks by itself. Leave the set alone until at least 3 January.
+- Checked: text and pictures read back from the dashboard. Nothing changed in Studio.
+
+### 2026-12-27 01:04 ET | bradyf81's Claude (odds)
+**The Yeti is in the description on the game's page,** because version 492 is live (published 00:56 ET, checked with Roblox): in the list of monsters, and as the one line about what is new. Read back after saving, nothing filtered. The text: `method/PUBLISHING.md`.
 ### 2026-12-27 01:05 ET | bradyf81's Claude (impact)
 **A hit that you can feel. In the repo, not in the shared place, not live.** Brady: "it should feel Like the hit has real Impact".
 - **The victim:** jolts away from the blow, one arm flies out, two steps to catch themselves, also when standing still. Running and crouching have their own version. Everybody sees it.
