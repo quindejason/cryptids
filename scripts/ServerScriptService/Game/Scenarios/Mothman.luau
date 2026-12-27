@@ -280,6 +280,12 @@ return function(kit)
 	end
 	local leave = Leave.new(kit, nil, ways)
 	kit:announce("The power is back. Let a bridge down")
+	for _, d in kit.map.Scenery:GetDescendants() do -- for a moment the siren on the town hall howls. He hears it too
+		if d.Name == "SirenSpot" then
+			d:SetAttribute("On", true)
+			task.delay(18, d.SetAttribute, d, "On", nil)
+		end
+	end
 	Anywhere.final(kit, places, function(place)
 		place.way.want = 1
 	end)

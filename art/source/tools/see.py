@@ -3,7 +3,7 @@
   shot = name:x,height above the ground,z>x,height,z[:fov[:day|night]]      heights that start with = are heights in the map, not over the ground (name:0,=300,1>0,=0,0)
   name@House:x,y,z>x,y,z = in that house's own measure.  A fourth word after day or night cuts away everything nearer than that (a look into a house from above: plan@Widow:0,70,.1>0,0,0:30:day:62)
   walk = name:walk:x,z>x,z      says how steep the ground is along that line, and what stands in the way of somebody 5.4 high"""
-import sys, os, math, hashlib
+import sys, os, re, math, hashlib
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -202,7 +202,7 @@ def main(out, builder, a):
         return p
     names["Instance"].h["new"] = new
     text = open(os.path.join(stage.BUILD, builder + ".luau"), encoding="utf8").read()   # the ground takes minutes: it is kept as long as nothing above "return function" and no surface changes
-    key = hashlib.md5((text.split("\nreturn function")[0] + text.split("b:terrain(")[-1].split("b:sea(")[0]).encode()).hexdigest()[:12]
+    key = hashlib.md5((text.split("\nreturn function")[0] + re.split(r"b:sea\(|Forge\.on\(", text.split("b:terrain(")[-1])[0]).encode()).hexdigest()[:12]
     keep = os.path.join(out, "land_%s_%s.npz" % (builder, key))
     if piece:
         part, parts = [int(v) for v in piece[0].split("/")]
@@ -231,6 +231,10 @@ def main(out, builder, a):
     shots = [q for q in shots if ":walk:" not in q]
     if not shots and "check" not in a and "clash" not in a:
         return
+    gated = set()                                                                     # lamps that wait for power (attribute Grid): only shots of the kind "lit" show them burning
+    for g in root.all():
+        if g.IsA("Light") and not g.Enabled and g.Parent is not None and g.Parent.attr.get("Grid") is not None:
+            g.Enabled = True; gated.add(id(g))
     placed, lamps = stage.stage(root, out, [f for v in kits.values() for f in v])
     if "check" in a:
         stage.check(placed)
@@ -247,8 +251,23 @@ def main(out, builder, a):
     ground(water)
     keep = stage.light_up
 
+    glowing = [(o, o.data, p.attr.get("Glow"), p) for o, p in placed if p.attr.get("Grid") is not None and p.attr.get("Glow") is not None]
+    glow = {}
+
+    def shine(on):
+        for o, me, c, p in glowing:
+            if not on:
+                o.data = me; continue
+            k = (me.name, round(c.R, 2), round(c.G, 2), round(c.B, 2))
+            if k not in glow:
+                m = bpy.data.materials.new("Glow"); m.use_nodes = True; q = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+                q.inputs["Emission Color"].default_value, q.inputs["Emission Strength"].default_value = (*stage.linear(c), 1), 1.6
+                glow[k] = me.copy(); glow[k].materials.clear(); glow[k].materials.append(m)
+            o.data = glow[k]
+
     def light_up(lamps, kind):
-        keep(lamps, kind)
+        shine(kind == "lit")
+        keep([l for l in lamps if kind == "lit" or id(l[1]) not in gated], kind)
         d = bpy.data.lights.new("Moon", "SUN"); d.energy, d.color = (2.6, (1, .96, .9)) if kind == "day" else (.22, (.55, .68, 1)); d.angle = .03
         o = bpy.data.objects.new("Moon", d); o.rotation_euler = (.75, .25, .6); bpy.context.scene.collection.objects.link(o)
         bg = next(k for k in bpy.context.scene.world.node_tree.nodes if k.type == "BACKGROUND")

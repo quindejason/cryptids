@@ -333,7 +333,7 @@ return function(centre, id)
 	end
 	local function thaw(what) -- the railway's houses and cars were made for a map under snow
 		for _, d in what:GetDescendants() do
-			if d:IsA("MeshPart") and d.MaterialVariant:find("Snow") then
+			if d:IsA("MeshPart") and (d.MaterialVariant:find("Snow") or d.MaterialVariant:find("Ice")) then
 				d:Destroy()
 			end
 		end
@@ -364,6 +364,12 @@ return function(centre, id)
 		b:clear(x, z, 9)
 		b:group("Car", function(m)
 			f:raise(name, cf, o)
+			for _, d in m:GetDescendants() do -- two beams for a car, not six: a phone draws every one of them
+				local l = d.Name == "Taillight" and d or d.Name == "Headlight" and d.Size.X < 0.6 and d
+				if l and l:FindFirstChildWhichIsA("Light") then
+					l:FindFirstChildWhichIsA("Light"):Destroy()
+				end
+			end
 			m:SetAttribute("Grid", "phone") -- its headlights: Client/server switch every SpotLight in it
 			m:SetAttribute("At", cf)
 			if name == "Cruiser" then
@@ -408,8 +414,7 @@ return function(centre, id)
 			end
 			for _, g in marks.siren or {} do
 				f:lay("Siren", g[1], 1.2)
-				local p = ghost("SirenSpot", ONE, g[1])
-				p:SetAttribute("Grid", "power")
+				ghost("SirenSpot", ONE, g[1]) -- it howls when the bridges can come down (Scenarios/Mothman sets On)
 			end
 			for _, g in marks.lift or {} do
 				b:bit(V3(1.2, 0.3, 14), g[1] * CF(-2.2, 0.2, 0), rgb(96, 90, 84), M.Metal)
@@ -505,7 +510,7 @@ return function(centre, id)
 		for k = 0, 3 do
 			local piece = K.put("Model", { Name = "Piece" .. k + 1, WorldPivot = near * CF(0, 0, -8 * k - 4) }, span)
 			into(piece, function()
-				f:raise(railway and "RailSpan" or "RoadLeaf", near * CF(0, 0, -8 * k))
+				f:raise(railway and "RailSpan" or "RoadLeaf", near * CF(0, k % 2 * -0.025, -8 * k), { s = V3(k % 2 == 0 and 1 or 0.996, 1, 1) }) -- their ends lie in each other: no two faces in one place
 			end)
 		end
 		span:PivotTo(up)
@@ -581,7 +586,7 @@ return function(centre, id)
 		for _, z in { -114, -86, -58, -30, -2, 26, 54, 82, 110, 138, 166, 194, 222, 250 } do
 			f:lay("Track", b:cf(-150, base(-150, z) + 0.05, z, 90), 1, { shadow = false })
 		end
-		for _, z in { -96, -68, -40, -12, 12 } do
+		for _, z in { -96, -68, -40, -12, 16 } do
 			f:lay("Track", b:cf(-166, base(-166, z) + 0.03, z, 90), 1, { shadow = false })
 		end
 		for _, c in { { "BoxCar", -166, -72, 90 }, { "StoreCar", -166, -24, -90 }, { "Caboose", -166, 12, 90 }, { "BoxCar", -150, 226, 90 }, { "WreckCar", -150, 270, 90 } } do
@@ -608,6 +613,15 @@ return function(centre, id)
 	task.wait()
 
 	---------------------------------------------------------------- pavements, street lamps, poles and wires
+	local PAVED = {}
+	local function paved(x, z, r)
+		for _, p in PAVED do
+			if math.abs(p[1] - x) < p[3] + r and math.abs(p[2] - z) < p[4] + r then
+				return true
+			end
+		end
+		return false
+	end
 	b:group("Pavement", function()
 		local function row(x0, z0, x1, z1, yaw, skip) -- pieces of 10, kerb towards the street
 			local d = V3(x1 - x0, 0, z1 - z0)
@@ -623,6 +637,7 @@ return function(centre, id)
 					if cf.LookVector:Dot(front) < 0 then
 						cf *= deg(0, 180)
 					end
+					table.insert(PAVED, { p.X, p.Z, u.X ~= 0 and 5 or 4.2, u.X ~= 0 and 4.2 or 5 })
 					f:raise("Walk", cf, { s = V3(d.Magnitude / n / 9.96, 1, 1), shadows = false })
 				end
 			end
@@ -651,7 +666,7 @@ return function(centre, id)
 				p.Reflectance = 0.05
 			end
 		end
-		for _, v in { { -122, 1.2, 180 }, { -76, 1.2, 180 }, { -28, 1.2, 180 }, { 33, 1.2, 180 }, { 77, 1.2, 180 }, { 129, 1.2, 180 }, { -100, 28.8, 0 }, { -50, 28.8, 0 }, { 24, 28.8, 0 }, { 60, 28.8, 0 }, { 100, 28.8, 0 }, -- Main Street
+		for _, v in { { -122, 1.2, 180 }, { -76, 1.2, 180 }, { -28, 1.2, 180 }, { 33, 1.2, 180 }, { 77, 1.2, 180 }, { 129, 1.2, 180 }, { -86, 28.8, 0 }, { -44, 28.8, 0 }, { 24, 28.8, 0 }, { 60, 28.8, 0 }, { 100, 28.8, 0 }, -- Main Street
 			{ -12.8, -66, -90 }, { 12.8, -40, 90 }, { -12.8, 52, -90 }, { 12.8, 76, 90 }, { 137.2, -76, -90 }, { 162.8, -36, 90 }, { 137.2, 50, -90 }, { 162.8, 84, 90 }, -- the cross streets
 			{ -70, -117.6, 180 }, { -30, -117.6, 180 }, { 40, -117.6, 180 }, { 84, -117.6, 180 }, { 124, -117.6, 180 }, { -96, -90.4, 0 }, { 104, -90.4, 0 }, { -14, 134, 0 }, { 14, 134, 0 } } do
 			lamp(v[1], v[2], v[3])
@@ -664,8 +679,8 @@ return function(centre, id)
 		{ { -110, -89.6, 180, true }, { -62, -89.6, 180 }, { -21, -89.6, 180, true }, { 28, -89.6, 180 }, { 66, -89.6, 180, true }, { 100, -92, 180 }, { 134, -90, 180, true } }, -- Front Street
 		{ { -204, 106.5, 0 }, { -172, 106.5, 0, true }, { -128, 106.5, 0 }, { -108, 106.5, 0, true }, { -62, 106.5, 0 }, { -20, 106.5, 0, true }, { 24, 106.5, 0 }, { 94, 106.5, 0, true }, { 137, 106.5, 0 }, { 170, 106.5, 0, true }, { 208, 106.5, 0 } }, -- Route 2
 		{ { 170, -12, 90 }, { 170, -58, 90, true }, { 172, -100, 90 } }, { { 141, 33, 180 }, { 170, 10, 90 }, { 170, -12, 90 } }, { { 134, -90, 180 }, { 172, -100, 90 } },
-		{ { -110, -89.6, 180 }, { -138, -64, 90 }, { -138, -18, 90 }, { -136, 29.6, 180 } },
-		{ { -138, -64, 90 }, { -173, -44, -90, true } },
+		{ { -110, -89.6, 180 }, { -141, -64, 90 }, { -141, -26, 90 }, { -136, 29.6, 180 } },
+		{ { -141, -64, 90 }, { -173, -44, -90, true } },
 		{ { -136, 29.6, 180 }, { -172, 30, -90 }, { -172, 74, -90 }, { -172, 106.5, 0 } },
 		{ { 13, 33, 180 }, { 20, 70, 180 }, { 24, 106.5, 0 } }, { { 141, 33, 180 }, { 137, 106.5, 0 } }, { { -21, -89.6, 180 }, { -22, -30, 90 }, { -36, 29.6, 180 } },
 		{ { 137, 106.5, 0 }, { 146, 150, 90, true } }, { { -20, 106.5, 0 }, { -30, 146, 90 }, { -48, 176, 0, true } },
@@ -789,7 +804,7 @@ return function(centre, id)
 		end
 	end
 	b:group("Phones", function()
-		for _, p in { { "Booth", -25.5, 39, 0 }, { "Booth", 76.5, -9.5, 180 }, { "Booth", -108, 40, 0 }, { "Pole", -160, 137, 200 }, { "Pole", 134, 143, 40 }, { "Booth", 174, 33, 20 }, { "Booth", -40, -117.5, 0 }, { "Pole", -181.5, 34, -90 }, { "Booth", 92, -83, 0 },
+		for _, p in { { "Booth", -25.5, 39, 0 }, { "Booth", 76.5, -9.5, 180 }, { "Booth", -108, 40, 0 }, { "Pole", -160, 137, 200 }, { "Pole", 134, 143, 40 }, { "Booth", 174, 33, 20 }, { "Booth", -40, -117.5, 0 }, { "Pole", -181.5, 34, -90 }, { "Booth", 92, -79.5, 0 },
 			{ "Pole", 183, -48, 90 } } do
 			local cf = b:at(p[2], p[3], p[4], p[1] == "Booth" and 0.05 or -0.1)
 			b:clear(p[2], p[3], 4)
@@ -851,18 +866,18 @@ return function(centre, id)
 		end
 		small("Mailbox", 26, 33, 180, { "MAIL", "Oswald", rgb(214, 214, 206) })
 		small("Mailbox", -20, 33, 180, { "MAIL", "Oswald", rgb(214, 214, 206) })
-		for _, v in { { -94, -3 }, { -29, -8 }, { 71, -16 }, { -38, 33 }, { 55, 40 }, { -90, 60 }, { 20, 40 }, { 100, -58 }, { -94, -42 }, { -16, -70 } } do
+		for _, v in { { -94, -3 }, { -29, -8 }, { 71, -16 }, { -38, 33 }, { 55, 40 }, { -95, 64 }, { 20, 40 }, { 100, -58 }, { -93, -47 }, { -16, -70 } } do
 			small("TrashCan", v[1], v[2], v[1] * 7)
 		end
-		for i, v in { { -97.6, 33.2, 0 }, { 30, -120.6, 180 }, { 112, -120.6, 180 }, { -118, 135, 0 }, { 156, 135, 0 }, { -60, -120.6, 180 } } do -- a roof to run to
+		for i, v in { { -101, 33.6, 0 }, { 30, -120.6, 180 }, { 112, -120.6, 180 }, { -118, 135, 0 }, { 156, 135, 0 }, { -60, -120.6, 180 } } do -- a roof to run to
 			local cf = b:at(v[1], v[2], v[3], 0.05)
 			b:clear(v[1], v[2], 8)
 			f:raise("Shelter", cf)
 			write("Shelter", cf, 1, { [""] = { "BUS", "Oswald", rgb(54, 60, 52) } })
 			doors[#doors + 1] = { v[1], v[2], 9 }
 		end
-		for _, v in { { "SedanGreen", -70, -2.6 + 9, 90 }, { "SedanRed", 36, 23.4, -90 }, { "Wagon", -24, 23.4, -90 }, { "SedanBlue", 114, 23.4, -90 }, { "Cruiser", -6.4, 126.5, 80 }, { "Pickup", -132, -10, 150 }, { "SedanRed", -62, -81, 15 }, { "SedanGreen", -44, -80, 195 },
-			{ "Bus", 48, -73, 84 }, { "Pickup", -176, 134, 30 }, { "Wagon", 128, 112, 88 }, { "SedanBlue", 181, -8, 10 }, { "SedanGreen", 26, 124.5, 92 }, { "Pickup", 160, 156, -20 }, { "SedanRed", 155.5, 34, 0 }, { "Wagon", -52, 113.4, 90 }, { "SedanBlue", 5.4, -52, 180 } } do
+		for _, v in { { "SedanGreen", -70, 7.6, 90 }, { "SedanRed", 36, 22.3, -90 }, { "Wagon", -28, 22.3, -90 }, { "SedanBlue", 114, 22.3, -90 }, { "Cruiser", -6.4, 126.5, 80 }, { "Pickup", -135, -16, 176 }, { "SedanRed", -76, -74.5, 4 }, { "SedanGreen", -36.5, -75, 176 },
+			{ "Bus", 48, -70.5, 84 }, { "Pickup", -176, 134, 30 }, { "Wagon", 128, 114, 88 }, { "SedanBlue", 191, 1, 86 }, { "SedanGreen", 26, 124.5, 92 }, { "Pickup", 46, 133.5, 86 }, { "SedanRed", 154.6, 40, 0 }, { "Wagon", -52, 113.4, 90 }, { "SedanBlue", 4.8, -52, 180 } } do
 			car(v[1], v[2], v[3], v[4])
 		end
 		local price = b:at(83, 3.4, 90, 0)
@@ -872,10 +887,8 @@ return function(centre, id)
 	end)
 	b:group("Pumps", function()
 		local g = at.GasStation
-		for x = -5, 5, 5 do
-			local cf = g * CF(4 + x, 0.38, -29) * deg(0, x > 0 and 0 or 180)
-			f:raise("GasPump", cf)
-			write("GasPump", cf, 1, { [""] = { x == 0 and "ETHYL" or "REGULAR", "Oswald", rgb(150, 36, 30) } })
+		for x = -6, 6, 6 do -- they came with the house
+			write("GasPump", g * CF(4 + x, 0.35, -29), 1, { [""] = { x == 0 and "ETHYL" or "REGULAR", "Oswald", rgb(150, 36, 30) } })
 		end
 	end)
 	b:group("Tank", function()
@@ -911,10 +924,10 @@ return function(centre, id)
 		end
 	end
 	b:group("Gardens", function()
-		for _, v in { { -66, 80, -66, 105 }, { -56, 80, -56, 105 }, { -22, 78, -22, 104 }, { -64, 78, -54, 78 }, { 92, 78, 92, 104 }, { 102, 78, 102, 105 }, { 63, 38, 63, 66 }, { 97, 40, 97, 66 }, { 30, 78, 30, 104 }, { 182, -42, 182, -6 }, { 182, -44, 206, -44 }, { 182, -4, 206, -4 }, { 182, -104, 182, -48 } } do
+		for _, v in { { -66, 80, -66, 105 }, { -56, 80, -56, 105 }, { -22, 78, -22, 104 }, { -64, 78, -54, 78 }, { 92, 78, 92, 104 }, { 102, 78, 102, 105 }, { 63, 38, 63, 66 }, { 94.6, 40, 94.6, 66 }, { 30, 78, 30, 104 }, { 182, -42, 182, -6 }, { 182, -44, 206, -44 }, { 182, -4, 206, -4 }, { 182, -104, 182, -48 } } do
 			fence(v[1], v[2], v[3], v[4], "Picket", 12)
 		end
-		for _, v in { { "SidingThings/SplitPile", -99, 92, 90 }, { "HollowThings/Sheeted", 102, 66, 0 }, { "PineGear/ChopBlock", -20, 74, 0 }, { "PineGear/WheelBarrow", 206, -48, 40 }, { "SidingThings/SplitPile", 208, -30, 90 }, { "PineGear/WoodPile", 90, 100, 90 } } do
+		for _, v in { { "SidingThings/SplitPile", -102.5, 92, 90 }, { "HollowThings/Sheeted", 102, 66, 0 }, { "PineGear/ChopBlock", -20, 74, 0 }, { "PineGear/WheelBarrow", 210, -38, 40 }, { "SidingThings/SplitPile", 211, -28, 90 }, { "PineGear/WoodPile", 90, 100, 90 } } do
 			stand(v[1], v[2], v[3], v[4], -0.1, 5)
 		end
 	end)
@@ -941,12 +954,12 @@ return function(centre, id)
 		stand("PineGear/Tyre", -168, 142, 40, 0, 4)
 	end)
 	b:group("Yards", function()
-		for _, v in { { "PineGear/Drum", -172, -58, 0 }, { "PineGear/Drum", -170, -61, 40 }, { "PineGear/DrumBent", 132, -58, 60 }, { "PineGear/CableReel", -168, -96, 0 }, { "PineGear/CableReel", -181, -100, 70 }, { "SidingThings/CrateStack", 88, -60, 20 }, { "TyreRack", 126, -66, 0 },
+		for _, v in { { "PineGear/Drum", -176.5, -40, 0 }, { "PineGear/Drum", -175, -43.4, 40 }, { "PineGear/DrumBent", 126.5, -57, 60 }, { "PineGear/CableReel", -168, -96, 0 }, { "PineGear/CableReel", -181, -100, 70 }, { "SidingThings/CrateStack", 88, -60, 20 }, { "TyreRack", 126, -66, 0 },
 			{ "SidingThings/CoalBox", 24, -46, 0 }, { "SidingThings/CrateStack", -96, 56, 90 }, { "SidingThings/CrateStack", 36, 70, 0 }, { "PineGear/Drum", 74, 148, 0 }, { "PineGear/Drum", 77, 150, 0 }, { "PineGear/RustDrumBent", 94, 142, 50 }, { "SidingThings/CrateStack", 132, 152, 100 },
 			{ "PineGear/LumberLow", 116, -78, 8 }, { "PineGear/LumberHigh", 22, -72, 90 } } do
 			stand(v[1], v[2], v[3], v[4], -0.1, 5)
 		end
-		local cf, marks = stand("PineHouses/FuelShed", -56, -76 + 6, 0, 0, 10)
+		local cf, marks = stand("PineHouses/FuelShed", -56, -72.4, 0, 0, 10)
 	end)
 	b:group("Den", function() -- in the last bunker he has made himself at home: branches, and everything that shines
 		local cf = at.Bunker3
@@ -999,7 +1012,7 @@ return function(centre, id)
 					local off = math.min(w[5], 5) + 3.4
 					local px, pz = x - d.Z * side * off, z + d.X * side * off
 					local mx, mz = x - d.Z * side * (off - 9), z + d.X * side * (off - 9)
-					local ok = not done and topples < 16 and edge(x, z) < -8 and z > -118 and b:free(px, pz, 2.5) and street(px, pz) > 1.5 and rail(px, pz) > 0.5 and anyHouse(px, pz) > 2.5 and anyHouse(mx, mz) > 1.5 and math.abs(b:y(px, pz) - b:y(x, z)) < 2
+					local ok = not done and topples < 16 and edge(x, z) < -8 and z > -118 and b:free(px, pz, 2.5) and not paved(px, pz, 1.5) and street(px, pz) > 1.5 and rail(px, pz) > 0.5 and anyHouse(px, pz) > 2.5 and anyHouse(mx, mz) > 1.5 and math.abs(b:y(px, pz) - b:y(x, z)) < 2
 						and bare(px, pz, 2.4) and bare(x, z, 2.6) and bare(mx, mz, 2.6)
 					for _, q in ok and spots or {} do
 						ok = ok and (q[1] - px) ^ 2 + (q[2] - pz) ^ 2 > 52 ^ 2
@@ -1093,7 +1106,7 @@ return function(centre, id)
 				tree(i % 9 == 0 and "Oak1" or i % 3 == 0 and "FarTree1" or i % 3 == 1 and "FarTree2" or "FarTree3", x, z, b:r(0.8, 1.2), { far = true })
 			end
 		end
-		for _, x in { -112, -82, -44, -14, 16, 54, 78, 126 } do -- a row along the river, planted when the town was young
+		for _, x in { -112, -82, -44, -14, 16, 54, 72, 98 } do -- a row along the river, planted when the town was young
 			tree(x % 4 == 0 and "Sycamore" or "Oak2", x, -119.5, b:r(0.62, 0.78))
 			b:clear(x, -119.5, 3)
 		end
@@ -1108,7 +1121,7 @@ return function(centre, id)
 	b:group("Ground", function()
 		local function patch(many, gap, where, list)
 			b:scatter(many, gap, function(x, z)
-				return edge(x, z) < 5 and z > -126 and way(x, z) > 0.6 and anyHouse(x, z) > 1.2 and where(x, z)
+				return edge(x, z) < 5 and z > -126 and way(x, z) > 0.6 and not paved(x, z, 0.7) and anyHouse(x, z) > 2 and where(x, z)
 			end, function(x, z)
 				grown += 1
 				local p = b:pick(list)
@@ -1195,6 +1208,23 @@ return function(centre, id)
 	end
 	f:seat()
 	f:diary()
-	return b:finish() .. (" Missing models: %s. Power %d, phones %d, hides %d, boxes %d, items %d, flares %d, trees %d, topples %d, ground %d, mouths %d, cars %d"):format(
+	local lights, where = 0, {}
+	for _, d in b.map:GetDescendants() do
+		if d:IsA("Light") then
+			local p = d
+			while p.Parent and p.Parent ~= b.scenery and p.Parent ~= b.props do
+				p = p.Parent
+			end
+			local n = p.Name:gsub("%d", "")
+			where[n] = (where[n] or 0) + 1
+			lights += 1
+		end
+	end
+	local bright = {}
+	for n, k in where do
+		table.insert(bright, n .. " " .. k)
+	end
+	table.sort(bright)
+	return b:finish() .. " Lights " .. lights .. ": " .. table.concat(bright, ", ") .. "." .. (" Missing models: %s. Power %d, phones %d, hides %d, boxes %d, items %d, flares %d, trees %d, topples %d, ground %d, mouths %d, cars %d"):format(
 		table.concat(missing, ", "), #boxes, #phones, b.hides or 0, f.boxes, #b.points.Items:GetChildren(), #flares, trunks, topples, grown, #mouths:GetChildren(), #CARS)
 end

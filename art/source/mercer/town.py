@@ -57,7 +57,7 @@ def Hardware():
     h.brick((3, 9.2), (W / 2 - .5, 9.2), F, 13, [door(4, F, leaf=None, plain=True)], out=h.inner, thick=.6, foot=0)
     for x in (-9.8, -4.2, 4.6):
         h.put("GondolaShelf", (x, -2.4, F), 90)
-    h.put("StoreCounter", (9.6, 3.6, F), 0)
+    h.put("StoreCounter", (8.4, 3.0, F), 0)
     h.put("ToolWall", (-W / 2 + .7, -4, F + 5), 90)
     h.put("PartsShelf", (-W / 2 + 1.8, 6.4, F), 90)
     h.put("Closet", (W / 2 - 2.3, 12.6, F), -90, "low")
@@ -136,7 +136,7 @@ def Shops():
     for x, y in ((-17, -4), (-11.4, -4), (-2.6, -3.4)):
         h.put("GondolaShelf", (x, y, F), 90)
     h.put("StoreCounter", (-15, 7.0, F), 180)
-    h.put("StoreShelf", (-14, D / 2 - .9, F), 0)
+    h.put("StoreShelf", (-14, D / 2 - 1.5, F), 0)
     h.put("Closet", (-W / 2 + 2.3, 1.2, F), 90, "low")
     h.put("Sacks", (-2, 11, F), 30)
     for x in (10.5, 16.5):
@@ -309,7 +309,7 @@ def Diner():
     h.steps((9.75, K1 + .3, 0), 180, 5, F, 0)
     h.put("Range", (-9, K1 - 2.0, F), 0); h.put("PantryShelf", (0.4, K1 - 1.4, F), 0); h.put("KitchenTable", (-6, K0 + 4.2, F), 0); h.put("Closet", (14.8, K0 + 4, F), -90, "low")
     h.put("PhoneWall", (W / 2 - .45, -4.9, F), -90)
-    h.mark("lamp", (-12, -1, E + .6), tag="hang"); h.mark("lamp", (12, -1, E + .6), tag="hang"); h.mark("lamp", (0, K0 + 6, 10.4), tag="hang")
+    h.mark("lamp", (-12, -1, E - .7), tag="hang"); h.mark("lamp", (12, -1, E - .7), tag="hang"); h.mark("lamp", (0, K0 + 6, 10.4), tag="hang")
     h.mark("item", (-9.6, 2.6, F + 3.8)); h.mark("item", (-13.6, K1 - 3, F)); h.mark("item", (20.4, 5.6, F))
     return h.shapes()
 
@@ -477,7 +477,7 @@ def RadioStation():
     h.mark("words", (0, f + 1.1, E + 4.9), 0, (20, 1, 4.4))
     h.tiles(-W / 2 + .5, W / 2 - .5, f + .5, D / 2 - .5, F, dye("Slab", (120, 134, 128), .04), dye("Slab", (96, 108, 104), .04), 2)
     h.brick((-1.5, f + .5), (-1.5, D / 2 - .5), F, E - .6, [hole(3, 5.6, F + 3.2, F + 7.4, "window", plain=True), door(14, F, leaf=None, plain=True)], out=dye("Cloth", (122, 106, 84), .06), thick=.6, foot=0)
-    h.put("RadioDesk", (7.6, -3.2, F), 90); h.put("Chair", (11, -3.4, F), 90); h.put("Radio", (12.6, D / 2 - 1.8, F), 0); h.put("PartsShelf", (4.4, D / 2 - 1.8, F), 0)
+    h.put("RadioDesk", (7.6, -3.2, F), 90); h.put("Chair", (11, -3.4, F), 90); h.put("Radio", (12.6, D / 2 - 1.8, F), 0); h.put("PartsShelf", (6.0, D / 2 - 1.8, F), 0)
     h.put("Closet", (-W / 2 + 2.3, 6.8, F), 90, "low"); h.put("Settee", (-W / 2 + 6, f + 2.0, F), 180); h.put("PhoneWall", (-2.0, -9.2, F), -90)
     h.mark("lamp", (-9, 0, E - .8), tag="hang"); h.mark("lamp", (8, 1, E - .8), tag="hang")
     h.mark("item", (14, -8, F)); h.mark("item", (-6, 8.4, F))
@@ -605,7 +605,7 @@ def Bunker():
     for e in (-1, 1):
         h.solid((e * 10.6, 0, 4), (1.2, L, 9))
     h.mark("words", (0, f - .95, 16.2), 0, (14, 1, 2.4))
-    h.put("Crate", (-7.4, 6, F), 10); h.put("Crate", (-7.6, 6.2, F + 2.4), 50, "small"); h.put("Crate", (-7.2, 9.6, F), -20); h.put("Drum", (7.6, -8, F)); h.put("Drum", (8.0, -4.8, F), 50); h.put("Closet", (-8.0, 14.4, F), 90, "low")
+    h.put("Crate", (-7.4, 6, F), 10); h.put("Crate", (-7.6, 6.2, F + 2.4), 50, "small"); h.put("Crate", (-7.2, 9.6, F), -20); h.put("Drum", (7.6, -8, F)); h.put("Drum", (8.0, -4.8, F), 50); h.put("Closet", (-6.9, 14.4, F), 90, "low")
     h.mark("lamp", (0, -4, 14.2), tag="hang"); h.mark("lamp", (0, 12, 14.2), tag="hang")
     h.mark("item", (7, 12, F)); h.mark("item", (-7, -10, F))
     return h.shapes()
