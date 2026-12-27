@@ -314,6 +314,11 @@ function H.watch(eye)
 		lamp:Destroy()
 	end
 	if not eye then
+		for _, x in workspace.CurrentCamera:GetDescendants() do
+			if x:IsA("BasePart") then
+				x.LocalTransparencyModifier = 0
+			end
+		end
 		return
 	end
 	lamp = Instance.new("Part") -- bright enough to judge a pose

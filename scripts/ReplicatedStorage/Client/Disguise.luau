@@ -89,11 +89,13 @@ function Disguise.folds(char) -- 1.6 seconds of it, heard from 60 studs
 	end
 end
 
+local back -- since when it is on its way back into its own body
 function Disguise.unfolds(char, how)
 	if gone == char then
-		gone = nil
+		back = os.clock() - 0.2 -- its body shows itself (step) when it has been put into the fold: a frame earlier it still stands
+	else
+		fade(char, 0)
 	end
-	fade(char, 0)
 	hair(char, 34)
 	if how ~= "flare" then -- a flare throws it back by itself (Motion, Stunned)
 		Bodies.cut(char) -- nobody saw it since it folded: nothing to flow out of, or it would stand there for a moment first
@@ -162,7 +164,7 @@ function Disguise.step() -- last of all, so that nobody else shows the body agai
 	local mask = View.mask()
 	if mask then
 		if gone ~= char then
-			gone, crackAt = char, now + rng:NextNumber(7, 10)
+			gone, back, crackAt = char, nil, now + rng:NextNumber(7, 10)
 			Bodies.stop(char)
 			hair(char, 26)
 			shed(char)
@@ -181,8 +183,12 @@ function Disguise.step() -- last of all, so that nobody else shows the body agai
 			end
 		end
 	elseif gone then
-		gone = nil
-		fade(char, 0)
+		back = back or now -- in case nobody says that it turns back
+		local over = now - back > 0.24
+		fade(char, over and 0 or 1)
+		if over then
+			gone, back = nil, nil
+		end
 	end
 end
 
