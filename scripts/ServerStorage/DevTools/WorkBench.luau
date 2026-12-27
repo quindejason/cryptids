@@ -1,7 +1,7 @@
 --[[ Does the work of Shared/Jobs with a hand of its own, for looking at it and for timing it. On the client of a playtest, once you are at it:
        local B = require(WorkBench)   B.play(12, 1)   -> how it went: every step with its second. pace 1 = calm, 2 = in a hurry (it should slip)
        B.at("Wheel") with H = DevTools/Hand: takes what is needed, goes there and begins. Bigfoot: the kind of part, El Silbon: "Bone", Krampus: "Present",
-                                      Yeti: "Dynamite", "Detonator", Wendigo: "Buried", "SignalFire", "Coal", "HandCar"
+                                      Yeti: "Blast", "Wires", "BlastingBox", Wendigo: "Buried", "SignalFire", "Coal", "HandCar"
        B.hold(x, y, holds)            the hand stays there: for pictures       B.free()   your own hand again ]]
 local player = game:GetService("Players").LocalPlayer
 local Jobs = require(game.ReplicatedStorage.Shared.Jobs)
@@ -16,7 +16,7 @@ end
 
 -- Where that is done tonight, and from which side you get at it
 function B.find(name)
-	local says = ({ Bone = "Bury the bone", Present = "Fill", Dynamite = "Plant the dynamite", Buried = "Dig them out", Detonator = "Push the detonator", Winch = "Turn the winch", SignalFire = "Light the signal", Coal = "Get steam up", HandCar = "Free the handcar", Chime = "Ring the chime", Power = "Fix the fuses" })[name]
+	local says = ({ Bone = "Bury the bone", Present = "Fill", Blast = "Blast the slide", Wires = "Join the wires", BlastingBox = "Blast it open", Buried = "Dig them out", Winch = "Turn the winch", SignalFire = "Light the signal", Coal = "Get steam up", HandCar = "Free the handcar", Chime = "Ring the chime", Power = "Fix the fuses" })[name]
 	for _, d in workspace.ActiveMap:GetDescendants() do
 		if d:IsA("ProximityPrompt") then
 			local part = d:FindFirstAncestorWhichIsA("BasePart")
@@ -47,7 +47,7 @@ function B.at(name, H)
 	if not part then
 		return "no " .. name .. " tonight"
 	end
-	if name ~= "Buried" and name ~= "Detonator" and name ~= "Winch" and name ~= "Power" and name ~= "Chime" and name ~= "SignalFire" and name ~= "Coal" and name ~= "HandCar" then
+	if not table.find({ "Buried", "Blast", "Wires", "BlastingBox", "Winch", "Power", "Chime", "SignalFire", "Coal", "HandCar" }, name) then
 		game.ReplicatedStorage.Remotes.Dev:FireServer("Give", name)
 		task.wait(0.4)
 	end
