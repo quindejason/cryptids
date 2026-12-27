@@ -12,6 +12,8 @@ Brady, 27 Dec: all six in the game, polished, then one publish. Order: El Silbó
 
 **Bigfoot, seen in a round on 27 Dec with real avatars, no script errors, no clipping seen, video sent to Brady:** you now stand on the bank, not in the water. In the winch take the camera starts behind the two players and walks between them to the logs, so nothing hides them when they go. `Falls` takes three quarters of the water away, before it was a third and nobody saw it. When the film is over the flood stands at its full height again (measured). **Not checked:** the film skipped halfway, the map still loading. The stove's light went from 1.1 to 0.75 after the video, because white clothes burned next to it. Not looked at since.
 
+**El Silbón's new film is in the shared place since 27 Dec, 14:45 ET** and was watched whole, with six real avatars: no errors. Fixed there: the camera in the chapel stood behind the altar, whose cloth covered the picture; the map's candles burned the shirts at the grave to white; the hand at the bells covered the face. **Watch a film in the real map before it is done, the map may have grown furniture since.**
+
 **For El Silbón, from the sounds' Claude (27 Dec, 03:42):** the cue at `TAKE` wants `BonePick` instead of `Bones`, a buried bone `BoneSet`, and the cue at 9 s probably `SackMid`. Not changed yet.
 
 **How to look at a film cheaply:** record it in pieces with `video_capture`, then one sheet of small pictures with `art/source/tools/video_sheet.py`. Don't hold a film still for long with `R.show`: the server goes on, and in Bigfoot's film the water is gone by then.

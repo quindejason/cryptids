@@ -47,11 +47,12 @@ Last result, four bodies: no flips, nothing that isn't a number. Biggest jerks l
 - Hands on the real handles of a task (`WorkAt`), doors, sitting, lobby.
 - Lying down in a log: the feet may go 0.2 to 0.3 studs into the floor for a moment.
 
-## Where to carry on (paused 27 Dec 2026, 08:25 ET, weekly usage limit)
+## In the shared place since 27 Dec 2026, 13:08 ET (version 504)
+Filmed in Studio against the old moves, from the side and through the own eyes: walk, sprint, hard stop, turn, creep, hurt, climb, lighting a fire, digging. No errors. Not judged by Brady yet, not tried by two real people.
 
-`main` up to 1275bee is merged in, the Luau check finds nothing. The scenes were not run again after that merge: run `all.py` first. Still nothing has run in Roblox.
-
-1. Film the other scenes with `film.py` from the front, the side and the back, as was done for walking and running: idle, creep, hurt, tired, lamp, carry, throw, work1, work2, hide, strafe. The arms standing too far out only showed there.
-2. The flashlight is a real model now (`Client/HandLamp`, held by its ribs, 0.72 behind the glass). See if the lamp arm and the grip still fit it.
-3. In Studio, on the regular turn: film how it is now, then the new moves (own view, another player, bots, climbs, stairs, hiding places, tasks at their real handles, the stumble).
-4. A clip of the test body is with Brady since 04:35 ET: walk and stop, climbs, stairs and landing. No answer yet.
+## Nobody jumps over what others have to climb (Brady, 27 Dec 2026, 13:22 ET)
+*"rn vaulting is useless for survivors cuz monsters can jump at full speed over obstacles ... just give monsters a small Hop in case they need to climb up hills ... give the player small hops but make them vault over things"*, and out of breath *"they climb lver things much slower, so they can only loop for however long they have stamina"*.
+- **`Config.Hop`** gives everybody one small hop, monsters and survivors. A monster gets over 1.9 studs and stops at 2.2 (measured walking and hopping against walls from 1 to 6 studs, with the Wendigo).
+- **Survivors climb with the vault key.** Without breath the same climb takes much longer (`Vault.Tired`).
+- **`DevTools/WayCheck`** walks every map without jumping and lists each task, box and hiding place that can't be reached. All of them can on the Wendigo's, El Silbón's, Bigfoot's and the Yeti's map. Still only by a jump: Box5 and Hide6 with Krampus, three places with the Skinwalker.
+- **Traps:** `UseJumpPower` must be false or `JumpHeight` does nothing. Shins without mass slid over fences. A path starts at the feet, not at the middle of the body. Two hops need a pause between them.

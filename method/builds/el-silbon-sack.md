@@ -49,3 +49,10 @@
 - **A flick of the loose end when counting starts in the middle of a swing** (a bot does it in every round): the sack opens only when no move swings it, and only as far as it already hangs from its mouth. The loose end turns along the rim at a limited speed.
 - **The loose end flipped when he got up from counting and walked off:** his knee tipped the first piece of the open sack, a third of a stud long, and the mouth followed it. How far the sack hangs is read from its mouth to its middle now.
 - **Kinks in the wind-up of every swing** once the limit that holds the sack to the move had no step any more: the limit engages softly, in about (1 - near)^2 x 0.08 s.
+
+## Since 27 Dec 2026, 14:00 ET: the hand stays inside, and no bone shows
+Brady: *"when he counts the bones I think he should open the sack and reach inside to count, not pull the bones out"*, *"make sure there aren't any weird glitchy bone sticking out of his sack"*, and about his own view: no *"weird tendril of sack coming out of his hand"*, only the hand at the right.
+- **Counting:** the left hand goes into the sack and stays there, with a knock every 1.6 s (`beats()` in `moves.py` and `hands.py`). He walks on slowly meanwhile.
+- **Bones** lie deeper and smaller, and show only when the sack is more than 0.8 open (`Client/Motion`, `Cinema/Hands`). At 0.45 they came through the cloth while it opened.
+- **Own view:** the sack hangs behind his shoulder, only the fist with a bit of cloth is on the screen.
+- **Looked at in frames in the shared place:** own view standing, walking, counting and striking; from outside walking, running, stopping, turning, striking, counting, and the finisher from both sides. Nothing sticks out, nothing jumps.

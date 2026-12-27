@@ -64,5 +64,8 @@ Left out on purpose: ground cover much wider than high (as one stiff piece it ro
 5. **The egrets need one line in El Silbón's scenario:** `require(script.Parent.Parent.Roosts)(kit)`, as the Wendigo's has. That file belongs to El Silbón's Claude: ask in `MESSAGES.md`.
 6. A short clip per map for Brady. Then merge into `main`, with `CHANGELOG`, `STATE`, a note in `MESSAGES.md` for whoever rebuilds a map (run `Life.run` again after a rebuild and after `SmallMaps`), and release the claim.
 
-## Not tested
-All of it. In particular: every sign of a turn (does a lamp lean downwind or upwind), the cloth's axes, the look of plants that lean as one stiff piece, the egret's take-off, and what all of it costs on a phone.
+## Tested, 27 Dec 2026, 14:50 ET
+- **The Wendigo's map** (version 509) and **El Silbón's** (version 512) are alive in the shared place. The other four are not marked yet.
+- El Silbón's: 678 plants, two washing lines of two cloths each, 2 garlands, 2 wires, 33 hanging lamps, a swing, smoke, 14 egrets. Seen in play: the sheets swing and fold, plants bend, two egrets fly off one after the other when somebody runs past and fly out over the water. No errors.
+- **A plant that grows through a cloth shows at once when the cloth moves.** A banana plant stood in the Widow's washing: made smaller and moved. Look at everything within a cloth's width before a map is done.
+- **Not tested:** what it costs on a phone, and the wind's direction against the lean of each lamp.

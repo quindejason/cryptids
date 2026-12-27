@@ -175,3 +175,9 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **Mix two directions by turning, at a limited speed,** not by a straight blend: the blend goes through zero and flips.
 - **Measure jumps by real frame time** (speed change per 1/60 s), and judge a fast blow by its frames in a row: a blow and the short stop at a hit look like jumps in numbers.
 - **Studio's video capture stops at 30 seconds.** A long `user_keyboard_input` call reports an error after a few seconds and still plays all its keys; wait for them with a script. A left click by `keyPress` with `MouseLeftButton` arrived as input, but I did not see a swing from it: `user_mouse_input` works, with `x` and `y` in every call.
+
+## From the last check of El Silbón (27 Dec 2026)
+- **A drop of rain right in front of the lens is a white bar over the whole picture.** Particles near the camera need a dry spot: the middle tile of the rain (12 studs) stays empty, nobody misses it.
+- **`R.whole` and the other benches return at once** and go on by themselves. Wait for "ALL DONE" in `R.log` before the next call, or rounds run over each other.
+- **A bench with "peace" switches the ability off too.** To try the real ability, start the round without it.
+- **A frame sheet also says how loud it was.** `video_sheet.py` prints the peak. Above -1 dB something is too loud: find it with an analyzer on the limiter and the names of what plays.
