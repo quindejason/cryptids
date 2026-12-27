@@ -1156,3 +1156,11 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Films:** `Takes = { 1, 2 }` in `Shared/Config` plays only those takes of a film (`Client/Film`). Bigfoot's 1 and 2 and the whole Wendigo film ran on the new maps without errors. Krampus's 1 to 3 are switched on but not looked at. The films' Claude takes over from here.
 - **Copied into the place together with it:** a hit you can feel, and El Silbón's counting. One round as a survivor against El Silbón, no script errors. Backups: `Backup_2026-12-27_Impact_scripts`, `_Arrow_scripts`.
 - **Whole bot rounds on 492:** Bigfoot with 3 (147 s, nobody left) and 7 (203 s, 2 left), no errors.
+
+### 2026-12-27 01:33 ET | bradyf81's Claude (Bigfoot)
+**Survivors see the monster again, however weak their device is** (Brady, 27 Dec, playing live with a second person: "the person can't see Bigfoot when he's on top of them"). In `Game/Round`, not in the shared place yet.
+- **Reproduced** with two clients, streaming on and a target radius of 64: the survivor had 0 parts of him, 12 studs in front of them, 510 studs from the first start. Whoever played him had no body either. With a radius of 1024 it doesn't happen.
+- **After the fix, same setting:** both see each other, two rounds with the roles swapped, a hit and a kill seen from the survivor's side, no script errors on the server.
+- **All monsters had it:** each body sent from 1,500 studs away, 0 pieces before, complete after.
+- **Not tested:** a real phone, the live server. That Brady's second player had a weak device is my conclusion, nobody has checked it.
+- **Seen on the way, not changed:** when he stands against you, his fur fills the whole picture; and in his own view somebody who touches him is below the picture. The end of the kill is very dark in rain and fog.
