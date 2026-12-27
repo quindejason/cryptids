@@ -58,6 +58,10 @@ Art.Fork = "rbxassetid://79247625987932"
 for i, name in { "Logs", "Pump", "Wheel", "Bridge" } do
 	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) * 128, 0), Art.Fork
 end
+-- The third sheet (art/ui/icons3.py), one row
+for i, name in { "Boots", "Present", "Candle", "Shrine" } do
+	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) * 128, 0), "rbxassetid://92076174493204"
+end
 Art.Cells.Double = Art.Cells.Person -- until it has an icon of its own
 Art.Cells.LochNess = Art.Cells.Drop -- until its dive has an icon of its own
 

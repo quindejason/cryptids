@@ -344,6 +344,7 @@ Config.Cryptids.Krampus = {
 	Win = "The bell rang in Saint Nicholas Day. The boots were full, and he had to go.",
 	Lose = "In the morning the boots stood empty in the snow. Nobody came to fetch them.",
 	Film = 59.2,
+	Closing = 7.4, -- seconds of the closing film (Client/Closings/Krampus)
 	Sweets = false, -- the bowls that make somebody faster and show them to him: one feature more than the others have (method/monster-styles.md, the budget)
 }
 

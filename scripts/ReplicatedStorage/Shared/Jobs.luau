@@ -110,11 +110,23 @@ return {
 	Chime = { seconds = 5, pitch = -6, far = 5, stages = { { kind = "beat", n = 4, word = "STRIKE", say = "Strike when the mark is in the light", slip = "Bones" } } },
 	-- Krampus: a bell on a post, at its rope
 	Rope = { seconds = 5, pitch = -8, far = 5, stages = { { kind = "beat", n = 4, word = "PULL", say = "Pull when the mark is in the light", slip = "Clank" } } },
-	-- Krampus: the present into the boots, then a match for the lamp beside them
+	-- Krampus: what belongs into the boots on Saint Nicholas' eve. The present, an apple, a gingerbread heart
 	Present = { seconds = 6, pitch = 34, stages = {
-		{ kind = "fit", n = 1, say = "Put it into the boots", sound = "Pickup", slip = "LogDrop", pieces = { { model = "item", size = 0.52, from = V2(1.95, 0.3), to = V2(0, 0.5), into = 0.75, turn = deg(8, 20, 0) } } },
-		{ kind = "stroke", n = 1, tool = "HandMatch", hold = deg(20, 0, 122), size = 1.35, scene = { "HandMatchbox", V3(0, -0.35, -0.2), deg(0, 0, 0), 1.35 }, from = V2(-1.15, -0.25), to = V2(1.15, -0.25), fast = 5, flame = true, lay = true, say = "Strike the match with one quick pull", sound = "FlareLit", slip = "Snap" },
+		{ kind = "fit", n = 3, say = "Fill the boots", sound = "Pickup", slip = "LogDrop", pieces = {
+			{ model = "item", size = 0.52, from = V2(-1.65, -0.75), to = V2(-1.1, 0.75), into = 0.75, turn = deg(8, 20, 0) },
+			{ model = "HandApple", size = 0.62, from = V2(0, -0.85), to = V2(-0.29, 0.62), into = 0.6, turn = deg(20, 0, 12) },
+			{ model = "HandGinger", size = 0.8, from = V2(1.65, -0.75), to = V2(1.03, 0.1), into = 0.6, turn = deg(-14, 0, -9) },
+		} },
 	} },
+	-- a shrine: one quick match, then slowly to one candle after the other, or the wind takes it
+	Shrine = { seconds = 7, pitch = 6, face = V3(0, 0, -1), out = 0.5, stages = {
+		{ kind = "stroke", n = 1, tool = "HandMatch", hold = deg(20, 0, 122), size = 1.35, scene = { "HandMatchbox", V3(0, -0.35, -0.2), deg(0, 0, 0), 1.35 }, from = V2(-1.15, -0.25), to = V2(1.15, -0.25), fast = 5, say = "Strike the match with one quick pull", sound = "FlareLit", slip = "Snap" },
+		{ kind = "stroke", n = 1, tool = "HandMatch", hold = deg(20, 0, 60), size = 1.35, lit = true, from = V2(1.7, -1.1), to = V2(0.46, -0.74), limit = 4.5, say = "Hold it to the candle. Gently", sound = "FireWhoosh", slip = "Snap" },
+		{ kind = "stroke", n = 1, tool = "HandMatch", hold = deg(20, 0, 60), size = 1.35, lit = true, from = V2(2.4, -1.1), to = V2(1.28, -0.74), limit = 4.5, say = "And the next", sound = "FireWhoosh", slip = "Snap" },
+		{ kind = "stroke", n = 1, tool = "HandMatch", hold = deg(20, 0, -60), size = 1.35, lit = true, from = V2(-1.7, -1.1), to = V2(-0.46, -0.74), limit = 4.5, say = "And the last", sound = "FireWhoosh", slip = "Snap" },
+	} },
+	-- the big bell. Every pull is heard in the whole valley (Scenarios/Krampus)
+	BigBell = { seconds = 19, pitch = -8, far = 5, many = true, stages = { { kind = "beat", n = 14, word = "PULL", say = "Pull when the mark is in the light", slip = "Clank" } } },
 	-- The Yeti: the charge into the hole, then tamp it down. Gently
 	Dynamite = { seconds = 7, pitch = 52, stages = {
 		{ kind = "fit", n = 1, say = "Push the charge into the hole", sound = "DynamiteBox", slip = "LogDrop", pieces = { { model = "item", size = 0.68, from = V2(1.8, -0.3), to = V2(0, 0.15), into = 0.9, turn = aim(V3(0, 0.62, 0.79), V3(0, -0.79, 0.62)) * deg(0, 0, 90) } } },
