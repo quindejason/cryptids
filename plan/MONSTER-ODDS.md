@@ -99,19 +99,19 @@ Right after a turn you have 1 ticket while the others have many, so a boost does
 - **Everything bought does something.** That is why the button goes off.
 - **What doesn't fit perfectly:** the chance can still move between buying and the draw, when somebody joins or boosts. And a boost bought in the last moment counts for the next draw.
 - **Listed products are also sold outside the game,** where no odds are shown. So both must stay **unlisted**.
-- **The maturity questionnaire** has to say that the game has paid random items.
+- **The maturity questionnaire** is not needed for 16 and older: the game is rated "Content May Vary" and open to players of 16+ (seen on the dashboard, 27 Dec 2026). The full one opens the game to younger players, asks about digital purchases, and can only be started once the game has a description. Whoever fills it in should name the boost and the pass under randomized items.
 
 ## On the Creator Dashboard, made on 26 Dec 2026
 | What | Name | Id | Price | Now |
 |---|---|---|---|---|
-| Developer product | Boost Odds | 3752773449 | 29, has to be typed in when it goes on sale | off sale, default icon |
-| Pass | 2x Odds | 2133730767 | 399, has to be typed in when it goes on sale | off sale, default icon |
+| Developer product | Boost Odds | 3752773449 | 29, has to be typed in when it goes on sale | off sale, own icon since 27 Dec 2026 |
+| Pass | 2x Odds | 2133730767 | 399, has to be typed in when it goes on sale | off sale, own icon since 27 Dec 2026 |
 
 **Server size: 10,** it was 50. Brady: *"U can use the chrome extension shi and creator dashboard to make whatever u need to make."*
 
 **Brady said yes on 26 Dec 2026, 23:56 ET:** *"Put the Robux items on sale as well"*, with the playtest publish. In this order:
 1. The new scripts are in the place, tested and published.
-2. The maturity questionnaire says that the game has paid random items.
+2. Server size on the dashboard from 10 to 8 (`Config.MaxPlayers`), together with the publish.
 3. Both items: "Item for sale" on, 29 and 399, managed pricing off, free trial off.
 4. **Right after that, Monetization, Shop, Item catalog: hide both.** It lists an item only once it is on sale, so this can't be done earlier.
 5. `Config.Odds.Selling = true`, and publish.
