@@ -152,6 +152,15 @@ local GROUND = { -- name, surface, tint, terrain slot (52 to 60 are this map's)
 	{ "Creek", "Creek", rgb(96, 100, 102), 58 }, { "Coal", "Earth", rgb(48, 48, 52), 59 }, { "Rock", "Rock", rgb(98, 98, 98), 60 },
 }
 
+local function steep(x, z, r) -- how much lower the ground is within r studs, and how much it differs there
+	local h, low, high = height(x, z), 1e9, -1e9
+	for k = 0, 7 do
+		local at = height(x + math.cos(k * math.pi / 4) * r, z + math.sin(k * math.pi / 4) * r)
+		low, high = math.min(low, at), math.max(high, at)
+	end
+	return math.max(0, h - low), math.max(h, high) - math.min(h, low)
+end
+
 return function(centre, id)
 	local known = {}
 	local function tall(x, z) -- the ground, worked out once for every spot
@@ -458,7 +467,7 @@ return function(centre, id)
 			{ "Crate", -178, 68, 20, 3 }, { "Drum", -178, 26, 0, 3 }, { "Drum", -181, 23, 40, 3 }, { "WoodPile", -222, 84, 0, 7 }, { "RustDrum", 84, -200, 0, 3 }, { "RustDrumBent", 146, -196, 60, 3 }, { "WheelBarrow", 86, -166, 200, 4 }, { "WoodPile", -84, -170, 90, 6 }, { "ChopBlock", 6, -160, 20, 4 },
 			{ "Fence", -10, -146, 90, 7 }, { "Sacks", -190, -140, 60, 4 }, { "WoodPile", -158, 180, 90, 6 }, { "Fence", -118, 180, 90, 7 }, { "WheelBarrow", -72, 200, 120, 4 }, { "WoodPile", 118, 206, 0, 7 }, { "Fence", 176, 170, 0, 7 }, { "Fence", 189, 168, 14, 7 }, { "Crate", 166, -68, 20, 3 }, { "WoodPile", 244, -108, 88, 6 },
 			-- before the gates, along the east edge and in the southeast, where nothing was
-			{ "Fence", 256, -84, -36, 7 }, { "WoodPile", 262, -134, 54, 6 }, { "Fence", 22, 262, 90, 7 }, { "WoodPile", -20, 266, 0, 6 }, { "WoodPile", -270, -134, 90, 6 }, { "Fence", -236, -98, 90, 7 },
+			{ "Fence", 256, -84, -36, 7 }, { "Fence", 22, 262, 90, 7 }, { "WoodPile", -20, 266, 0, 6 }, { "WoodPile", -270, -134, 90, 6 }, { "Fence", -236, -98, 90, 7 },
 			{ "Fence", 258, 66, 90, 7 }, { "WoodPile", 248, 8, 0, 6 }, { "Crate", 268, 118, 15, 3 }, { "Fence", 246, -34, 90, 7 }, { "Fence", 196, -146, 0, 7 }, { "WoodPile", 168, -214, 20, 6 }, { "Crate", 208, -188, 40, 3 }, { "Fence", 92, -236, 0, 7 }, { "WoodPile", 236, 176, 60, 6 },
 		} do
 			if p[1] == "Fence" then
@@ -474,7 +483,7 @@ return function(centre, id)
 			for k = 0, 47 do
 				local far, a = 20 + k // 12 * 7, k % 12 * math.pi / 6 + 0.4
 				local x, z = p[2] + math.cos(a) * far, p[3] + math.sin(a) * far
-				if not done and way(x, z) > 4 and anyHouse(x, z) > 7 and creek(x, z) > 14 and b:free(x, z, 5) and math.max(math.abs(x), math.abs(z)) < 282 then
+				if not done and way(x, z) > 4 and anyHouse(x, z) > 7 and creek(x, z) > 14 and b:free(x, z, 5) and math.max(math.abs(x), math.abs(z)) < 282 and select(2, steep(x, z, 4)) < 1.3 then
 					done = true
 					local foot = b:at(x, z, 0, -0.1)
 					f:raise(p[1], CFrame.lookAt(foot.Position, V3(b.centre.X + p[2], foot.Y, b.centre.Z + p[3])))
@@ -548,7 +557,7 @@ return function(centre, id)
 	b:group("Forest", function()
 		local function tree(name, x, z, s, o)
 			trees += 1
-			f:lay(name, b:at(x, z, b:r(0, 360), -0.5), s, o)
+			f:lay(name, b:at(x, z, b:r(0, 360), -0.5 - math.min(3, (steep(x, z, 1.8)))), s, o)
 			if trees % 40 == 0 then
 				task.wait()
 			end

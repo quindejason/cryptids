@@ -209,7 +209,7 @@ return function(kit)
 				d.blue = true
 				show(d, 6)
 				kit:sound("DoorSafe", d.part, 0.8, 200)
-				kit:announce(d.name .. " is blue. It can't go in")
+				kit:announce("The " .. d.name:sub(1, 1):lower() .. d.name:sub(2) .. " is blue. It can't go in")
 				clawable(d)
 				jobs:did(1, d.part.Position)
 			end,

@@ -781,8 +781,9 @@ function Work.show(part, name, done)
 	local rp = RaycastParams.new()
 	rp.FilterDescendantsInstances = { char }
 	rp.RespectCanCollide = true
-	local hit = workspace:Raycast(w.pane.Position, way * ((job.far or FAR) + 0.4), rp)
-	w.far = hit and math.max(2.6, hit.Distance - 0.4) or job.far or FAR
+	local skip = job.skip or 0 -- an open door between you and the work
+	local hit = workspace:Raycast(w.pane.Position + way * skip, way * ((job.far or FAR) + 0.4 - skip), rp)
+	w.far = hit and math.max(2.6, hit.Distance + skip - 0.4) or job.far or FAR
 	w.eye = w.pane * CF(0, 0, w.far)
 	w.twigs = between(w, part)
 	w.own = {} -- your body, your torch and what you carry: not in this picture

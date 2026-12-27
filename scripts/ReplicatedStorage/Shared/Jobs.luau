@@ -16,6 +16,7 @@
      item = how the thing you carried is held there: { at, turn, size }. pitch = how far from above you look (degrees). seconds = how long a bot takes.
      side = from where you look, as seen from the model it belongs to (else from where you stand). face = the same, as seen from the thing itself.
      out = so far in front of the thing, 0.9 if not said. far = from there to your eyes. spot = the piece of it you work at.
+     lift = so much higher is the middle of the picture. skip = nothing closer than this to the pane pushes your eyes forward (an open door).
      whole = the place is one piece of something bigger (a pump), and all of that stays in the picture.
      many = several people at once, and every step of each counts. own = everybody does their own there. lay = the piece of the first stage lies there, and goes in by sink with every step. ]]
 local V2, V3 = Vector2.new, Vector3.new
@@ -172,10 +173,10 @@ return {
 	} },
 	-- and somebody lies under the snow: Buried, below
 	-- The Skinwalker: blue paint round a front door. Left, right, then over it. You stand back far enough to see the whole door
-	Paint = { seconds = 10, pitch = 0, face = V3(0, 0, -1), far = 7.4, out = 0.45, stages = {
-		{ kind = "stroke", n = 3, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(-2.55, -2.4), to = V2(-2.55, 2.6), limit = 13, say = "Hold and draw the brush up the frame", sound = "PaintStroke", slip = "Clank" },
-		{ kind = "stroke", n = 3, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(2.55, -2.4), to = V2(2.55, 2.6), limit = 13, say = "Now the other side", sound = "PaintStroke", slip = "Clank" },
-		{ kind = "stroke", n = 3, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(-2.4, 3), to = V2(2.4, 3), limit = 13, say = "And over the door", sound = "PaintStroke", slip = "Clank" },
+	Paint = { seconds = 10, pitch = 0, face = V3(0, 0, -1), far = 6.2, out = 0.45, lift = 1.6, skip = 1.8, stages = {
+		{ kind = "stroke", n = 3, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(-2.55, -1.5), to = V2(-2.55, 2), limit = 9, say = "Hold and draw the brush up the frame", sound = "PaintStroke", slip = "Clank" },
+		{ kind = "stroke", n = 3, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(2.55, -1.5), to = V2(2.55, 2), limit = 9, say = "Now the other side", sound = "PaintStroke", slip = "Clank" },
+		{ kind = "stroke", n = 3, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(-2, 2.4), to = V2(2, 2.4), limit = 9, say = "And over the door", sound = "PaintStroke", slip = "Clank" },
 	} },
 	-- its nests: a match, then the flame to the hair, slowly, on both sides
 	Burn = { seconds = 9, pitch = 40, stages = {
