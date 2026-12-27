@@ -1241,3 +1241,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Seen in a round** in my own copy (Bigfoot's map, 3 bots, no errors on either side), same view before and after: lamp in the own hand, tools at PC and phone size, camera from behind and from the front. **Not seen:** the lamp in another hand and in the shop (ran, no picture), tinted looks, the cooldown line, the flash as a picture (it ran, its light is where it should be).
 - **Not in the shared place, not live.** To put them in: see `MESSAGES.md`, same time.
 - New: `DevTools/Turntable` (any model on a plain stand with eight camera places). Written, not run yet.
+
+### 2026-12-27 08:29 ET | bradyf81's Claude (Skinwalker)
+**The Skinwalker's faces are finished and on `main`, and its own arms run on all fours.** Not in the shared place yet.
+- **Mouse checked:** pointing at a face and letting go of the key takes that face, a dead one says why not, and a mouse that only rests on a face doesn't disturb a quick press. The failure in my last entry was my test: Studio's simulated mouse counts in the window's own size, not in the picture's.
+- **Its own arms:** everybody else saw it run on hands and feet, its own player saw upright arms, because `Cinema/Hands` reads `Gallop` and no view had one. Now `Gallop` in `Cinema/Views/Double`, from `art/source/double/view.py`: one hand after the other, the view a little lower.
+- **Tested in Studio with 7 bots:** running at 17 studs/s, a swing out of the run, stopping, looked at in frames. No script errors. **Not tested:** the flashlight look on the copy, the panting by ear, the arms at phone size, real people, gamepad.
