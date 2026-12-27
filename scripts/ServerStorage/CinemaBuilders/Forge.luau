@@ -253,6 +253,9 @@ function F:lay(name, cf, s, o)
 			c.Size = p.Size * V3(math.abs(x:Dot(v)), math.abs(y:Dot(v)), math.abs(z:Dot(v)))
 			at = CF(at.Position * v) * at.Rotation
 		end
+		if p.Name == "Bark" and name:match("[^/]+$") == "WoodPile" then -- bark and split wood lay in one plane and flickered on every pile
+			at = CF(0, 0.06, 0) * at
+		end
 		c.CFrame = cf * at
 		if o.shadow ~= nil then
 			c.CastShadow = o.shadow

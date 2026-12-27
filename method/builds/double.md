@@ -85,3 +85,39 @@ The mirrors, their stands and the generators are out of the mission (Brady: too 
 - **Fixed:** main's own hands in first person (`Client/Arms`) put its claws over the borrowed lamp. `Client/Night` leaves them out while `Masked`. Only the script was changed, not looked at again.
 - **One whole round, bots against bots** (`RoundBench.versus`, six survivors): 725 s, five missing at 113, 218, 319, 370 and 655 s, the last one lived until first light. They were at nests, 2 of 4. The seven doors took over six minutes with it hunting. In the first ten minutes 14 chases, 10 s on average, 6 got away. **One round of bots proves nothing, so no number was changed.** To watch when people play: are seven doors too long for six people?
 - **Not tested:** `DoorBump` and `SaltHiss` by ear, touch and gamepad, memory with ten people, the map tools after the last changes.
+
+## New mission: doors and nests in any order, then a gate, 26 Dec, evening
+Design and all numbers: `plan/our-four/5-the-double.md`. **Not in the shared place yet.** It replaces the two parts in a row and the three open roads.
+
+| Piece | Where |
+|---|---|
+| The round | `Scenarios/Double`, with `Game/Anywhere` for the places and `Game/Leave` for the ways out |
+| Jobs | `Paint` (13 s), `Burn` (12 s), `RoadGate` (21 s: chain, then pushes) in `Shared/Jobs` |
+| Gate, chain, gate lamp | `art/source/fair/gate.py`, uploaded as 75633539780539, sorted into `ForgeKit.HollowGate` (19 parts) |
+| Brush, can, chain in the hand | `CinemaBuilders/PaintKit` makes `HandBrush`, `PaintCan`, `HandChain` in `WorkKit` |
+| Map | `CinemaBuilders/Double`: `Gate1..3`, `GateAt1..3`, `GateLamp1..3`, `Slide1..3` (one road a round lies under rocks), more hiding places and things to push over near the work, five starts for the monster 270 to 310 studs from the survivors and out of their sight |
+| Closing films | `Client/Closings/Double`: `Road1..3`, `Out` (first light), `Lost`. 7 s |
+
+**Tested, on one PC:** every job by hand; a blue door stops it, clawing the paint off, a nest tells everybody where it is; the disguise from both sides, also during the closing film; salt on it with and without a borrowed face; all films; the end screen. No script errors.
+
+| Survivors | Work done | Over | Got away |
+|---|---|---|---|
+| 2 (before the longer jobs) | | 199 s and 211 s | 1 of 2, twice |
+| 7 | 147 to 168 s | 260 s and 278 s | 6 of 7, 4 of 7 |
+
+The longest time without anybody near the monster was 39 to 56 s.
+Every job at the size of an iPhone 13 in Studio's simulator: circles, bar and words are clear of the buttons.
+**Not tested:** real people, a real phone, gamepad, sounds by ear, a whole round with a person as the Skinwalker, `Lost` at the end of a real round, three players after the last change of the numbers.
+
+**Learned**
+- **Never let a bot disguise itself in the middle of a chase.** It ran as a slow person all round and never hit anybody. It borrows a face only 30 to 50 studs away and 6 s after a chase, and turns back under 12 or over 65.
+- **A film with copies of players must not run while something counts players by `Role`.** One name stood twice on the end screen.
+- **A closing film looks different to the monster's own player:** its night eyes and brighter picture burned every face white. `Client/Night` switches them off while a film runs.
+- **A shaft of light over an exit burns whoever walks through it** in the film. Take it away first.
+
+### Putting it into a place that has the old map
+1. Back up `Maps.Double`. All scripts named in `MESSAGES.md`, 26 Dec, late evening.
+2. In Edit: `require(ServerStorage.CinemaBuilders.Forge:Clone()).sort(game:GetObjects("rbxassetid://75633539780539")[1], "HollowGate")`.
+3. `require(ServerStorage.CinemaBuilders:Clone().Double)(Vector3.new(22000, 0, 0))`. It builds the whole map again and makes the tools in `WorkKit`. No missing models, no bad places.
+4. Every wood pile flickered (bark and split wood in one plane). `Forge` lifts the bark by 0.06 now, so each map heals when it is built again. Seen: 17 piles before, none after.
+5. **Don't let MapAudit repair this map by itself** (`A.clean`): five rounds went in circles. Read its list instead. Left on the list and looked through for the fair, yards and gates: lamps on strings that "float", collision blocks inside stalls, chain links in each other, flicker of 0.5 square studs and less on the wheel, latrines and stalls.

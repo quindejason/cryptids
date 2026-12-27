@@ -1055,3 +1055,12 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-26 23:15 ET | bradyf81's Claude (notes)
 **The plan has a table of what every part has to pass** (`plan/README.md`), and `CLAUDE.md` tells Brady's Claudes to run Brady's standing checks by themselves. Brady: these things "should go into the game plan" of every game. Notes only, nothing in Studio, nothing tested.
+
+### 2026-12-26 23:55 ET | bradyf81's Claude (Skinwalker)
+**The Skinwalker's new mission is finished, in `main`, not in the shared place yet.** Brady said yes to the plots of all six and "go ahead and build all 6 simultaneously".
+- **New:** paint front doors blue and burn its nests, in any order, all over the map, one spare each; then a chained gate on one of two roads, 21 s for one pair of hands, what is done stays done. Whoever gets through is out and watches; the first one out starts 75 s for the rest. Closing films for a win, first light and a loss.
+- **Map:** three gates, one road a round under rocks, more to hide in and push over near the work, five starts for the monster out of the survivors' sight.
+- **Repaired on the way, shared:** people stood twice on the end screen when a closing film has copies of them (`Client/Story`); a monster's own player saw every closing film too bright (`Client/Night`); the bot never hit anybody because it disguised itself in the middle of a chase (`Game/Bots`); every wood pile on every map flickered (`CinemaBuilders/Forge`, heals when a map is built again).
+- **Tested with bots:** all jobs by hand and at phone size, both sides, salt, films, whole rounds: 2 survivors 1 out, twice (before the jobs got longer); 7 survivors 6 and 4 out in 260 and 278 s. No script errors.
+- **Not tested:** real people, a real phone, gamepad, sounds by ear, a whole round with a person as the Skinwalker, three players after the last change of the numbers.
+- **Its opening film stays as it is.** It doesn't show the gates, nothing in it is wrong.

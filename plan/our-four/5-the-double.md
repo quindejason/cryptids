@@ -3,7 +3,7 @@
 **Brady, 26 Dec 2026:** *"Add to the list of monsters skinwalker, who's ability is to mimic one of the players characters or smth along those lines. U figure the rest out with research"*. It takes the eighth place, which the Loch Ness Monster left.
 **Later that day (passed on by the coordinator, not a quote):** the name is **Skinwalker**, not The Fetch. Follow the classic Appalachian skinwalker stories, and make it look like their modern pictures. The first body didn't convince Brady. No attack while disguised, and a visible change back, seem fair.
 
-**State, 26 Dec 14:55 ET:** playable in a test copy of the game, with bots, with the mission below. **Brady: "Mission good"** (passed on by the coordinator, 26 Dec), and the third set of sounds is good. **The look is good too** (Brady, passed on by the coordinator). The film is finished with the narrator. Tested with two real clients on 26 Dec. Scripts on branch `double`, ready to merge. Everything below is our decision unless it says "Brady". Numbers are first guesses.
+**State, 26 Dec 23:50 ET: the mission below is built, played with bots from both sides and handed over (`MESSAGES.md`). It waits for the shared place and for Brady's notes.** What follows in this paragraph is about the version before it. **Brady: "Mission good"** (passed on by the coordinator, 26 Dec), and the third set of sounds is good. **The look is good too** (Brady, passed on by the coordinator). The film is finished with the narrator. Tested with two real clients on 26 Dec. Scripts on branch `double`, ready to merge. Everything below is our decision unless it says "Brady". Numbers are first guesses.
 **Brady about the first mission (mirrors, 26 Dec 12:55 ET):** *"Idk I js think holding up the mirror is too complicated, and the objective doesn't rlly make sense. I feel like objectives that keep players kind of all in one area are unfair to the players, since it makes hunting way too easy"*. Then: *"Wait wait what happened about my rule of primary objective followed by a secondary objective followed by leave and win"*, and at 13:36: *"Wait they don't NEED an escape js a resolution of sum sort"*. The mirrors are out. We keep the three roads, because they are far apart and work.
 
 **In one line:** it wears one of you, and it never answers. While one house lets it in, every road leads back into the hollow: paint the doors blue, burn its nests, get out.
@@ -38,11 +38,11 @@ Different from Bigfoot's redwood camp: a village and a fair instead of a camp, b
 |---|---|
 | How many | Of each kind 0.6 times the lobby, at least 2, and one spare: 3 players 2 and 2, 5 players 3 and 3, 8 players 5 and 5. Fixed at the start |
 | Where | Chosen near tonight's start: two of the same kind over 125 studs apart, a door and a nest over 75. A small lobby plays on a part of the map |
-| Doors | 11 houses, 10 in the job (the middle one of three miners' houses stays out). **The can stands on the doorstep, nobody has to search for paint:** Brady, 26 Dec, "searching for parts to jus bring back to the same place kind of sucks". Nine long strokes, about 10 s |
-| Nests | 10 places. A match, then five slow strokes along the hair, about 9 s. The ones that aren't in the job tonight aren't there |
+| Doors | 11 houses, 10 in the job (the middle one of three miners' houses stays out). **The can stands on the doorstep, nobody has to search for paint:** Brady, 26 Dec, "searching for parts to jus bring back to the same place kind of sucks". Twelve long strokes, about 13 s |
+| Nests | 10 places. A match, then slow strokes along the hair, seven in all, about 12 s. The ones that aren't in the job tonight aren't there |
 | What a nest does | The scream, 500 studs. Everybody sees it for 3 s. If it is disguised, it turns back at once. All nests together take 40 % off the time of its borrowed face, each an equal part, so in every lobby it still has about 24 s (18 with three people left) at the gates |
 | Clawing paint off | Twice a round, 6 s, everybody hears and sees it. The house is open to it again. **The door still counts as done,** or a round could go backwards |
-| The gates | Three stand on the map, 502 to 546 studs apart. Over one of them the hillside came down (rocks before it), most likely the one furthest from tonight's work. About 18 s of work for one pair of hands, loud, and what is done stays done: the gate stands as far open as it was pushed |
+| The gates | Three stand on the map, 502 to 546 studs apart. Over one of them the hillside came down (rocks before it), most likely the one furthest from tonight's work. About 21 s of work for one pair of hands, loud, and what is done stays done: the gate stands as far open as it was pushed |
 | Closing film, 7 s | **Out:** they walk through the open gate with their lamps in the right hand. It comes as far as the gate and stops. **Nobody out:** they stand before a house whose door was never painted, all of them, nobody breathes, every lamp is in the left hand. They lift them all at once |
 
 ### Against a clever player
@@ -61,7 +61,7 @@ Different from Bigfoot's redwood camp: a village and a fair instead of a camp, b
 ## How it plays
 | | |
 |---|---|
-| Speed 17, out of breath after 11 s, then 12 for 4 s | Like the others |
+| Speed 17, out of breath after 14 s, then 12 for 4 s | Like the Wendigo |
 | **Blow: the hook** | One long arm shoots out past you, harmless, and **sweeps back across its front**. It counts at 0.60 s, reach 10. 14 of 14 on the test bench hit where the arm is. Answer: step in towards it or sideways. Running straight away is the wrong answer. A miss slows it for 1.4 s |
 | **Passive: thin.** Buff | It is no wider than a person and fits through every door, also those that are too small for the others. **Never through windows:** they belong to the survivors (Brady's rule). Crawl holes are dropped: the map has none, and a door says the same with nothing to learn |
 | Drawback | It can't cross **a blue door**, not in disguise either: ask your friend to step inside |
