@@ -85,7 +85,7 @@ return function(kit)
 				d.Transparency = 0
 			end
 		end
-		glow(props["BootLight" .. boots.Name:match("%d+")], true, quiet and 9 or 24, quiet and 0.7 or 1.6)
+		glow(props["BootLight" .. boots.Name:match("%d+")], true, quiet and 9 or 30, quiet and 0.7 or 2.2)
 		local house = not quiet and boots:GetAttribute("House")
 		if house then -- the saint has been here: the lamp over the door, and the room behind it
 			for _, name in { "Lamp", "Home" } do
@@ -214,9 +214,9 @@ return function(kit)
 		local clear = kit:marker(shrine, "Dark shrine", nil, "Shrine", true)
 		local t
 		t = kit:task(shrine, { action = "Light the candles", object = "Saint Nicholas", job = "Shrine", range = 9,
-			step = function(n) -- the match, then one candle after the other
-				if n > 1 then
-					candle(shrine, n - 1, true)
+			step = function(n) -- a match and a candle, three times
+				if n % 2 == 0 then
+					candle(shrine, n / 2, true)
 				end
 			end,
 			done = function()

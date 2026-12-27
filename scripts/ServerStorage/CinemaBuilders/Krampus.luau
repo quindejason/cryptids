@@ -509,7 +509,7 @@ return function(centre, id)
 				if film and ((front * CF(side, 0, -2.85)).Position - b.centre - film).Magnitude > ((front * CF(-side, 0, -2.85)).Position - b.centre - film).Magnitude then
 					side = -side
 				end
-				bootsAt(front, film and side or side * 1.12, b:r(-14, 14), waiting) -- one pair a house: two at one door were one walk for two presents
+				bootsAt(front, film and side or side * 1.2, b:r(-14, 14), waiting) -- one pair a house: two at one door were one walk for two presents
 			end
 		end)
 		b:clear(h[2], h[3], 10)
@@ -524,7 +524,7 @@ return function(centre, id)
 	end
 	do
 		local door, wide = firstDoor("Workshop")
-		bootsAt(door, -wide / 2 - 3.4, 7)
+		bootsAt(door, -wide / 2 - 8.2, 7)
 		door, wide = firstDoor("Bakery")
 		bootsAt(door, -wide / 2 - 2.8, -9)
 		for name, side in { Mill = 1, Hut = -1, Inn = 1 } do -- where people live, and nowhere else
@@ -1029,12 +1029,17 @@ return function(centre, id)
 		local cf, marks = stand("MineBelfry", BELFRY[1], BELFRY[2], BELFRY[3], -0.1, 13)
 		local rope, shell = marks.rope[1][1], marks.bell[1][1]
 		local bell = ghost("BellSpot2", V3(1.2, 1.2, 1.2), rope * CF(0, -7, 0))
+		for _, d in b.into:GetChildren() do -- the posts belong to the job: Client/Work hides whatever stands between, and only the bolts were left
+			if d:IsA("BasePart") and d.Transparency < 1 then
+				d.Parent = bell
+			end
+		end
 		local pull = K.put("Model", { Name = "Rope", WorldPivot = rope }, bell)
 		b:part(V3(0.24, 7.4, 0.24), rope * CF(0, -3.7, 0), rgb(150, 122, 84), M.Fabric, { CanCollide = false, CanQuery = false, CastShadow = false }).Parent = pull
 		f:lay("BellPull", rope * CF(0, -7.2, 0), 1.2, { into = pull })
 		f:lay("ChurchBell", shell, 1, { into = K.put("Model", { Name = "Shell", WorldPivot = shell }, bell) })
 		hanging(marks.hook[1][1], 34, 1.5)
-		f:lamp(shell * CF(0, -3.9, 0), 40, 1, { size = 1.1, color = rgb(255, 190, 120), light = rgb(255, 206, 150) })
+		f:lamp(shell * CF(0, -3.9, 0), 40, 0.6, { size = 0.5, color = rgb(255, 190, 120), light = rgb(255, 206, 150) })
 	end)
 
 	---------------------------------------------------------------- the saint stands where ways meet. Lit, his shrines show him the road to the village

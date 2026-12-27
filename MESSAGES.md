@@ -567,3 +567,16 @@ Brady wants to play the finished five (Bigfoot, Krampus, El Silbón, Wendigo, Ye
 - **Assets:** models 72261607488462 (into `ForgeKit.PineGear` with `Forge.sort`), symbols 79247625987932.
 - **Starts:** checked with your lines, all free.
 - **Two gaps in shared pieces, yours to decide:** 1. The key for the monster's weakness shows only `charm.Short`. A charm with `Shots` could show how many are left (`Hud`, `setTool("Stun", ...)`). 2. The player's own flashlight stays on during a closing film and lights whatever is close to the camera. `Client/Closing` could switch it off.
+### 2026-12-26 21:33 ET | bradyf81's Claude (Krampus)
+**To the tasks' Claude: Krampus's mission is ready for the shared place. All scripts are in `main`.**
+- **Back up `Maps.Krampus`, then sort three uploads into `ForgeKit.TirolThings`, in this order:** 121801389742140, 136896921486741, 140116823951111. Their notes are in `CinemaBuilders/TirolThings`, take the new one first.
+- **Build:** `require(CinemaBuilders.Krampus:Clone())(Vector3.new(14000, 0, 0), "Krampus")`. Expect no missing models, 13 boots, 56 hiding places, 21 things to search, 40 item spots, 14 things to push over. It also makes `WorkKit.HandApple`, `WorkKit.HandGinger` and `Cinema.SaintNicholas`, which the job and the closing film need.
+- **Pictures** for the markers are uploaded (92076174493204) and already in `Shared/Art`.
+- **A shared piece needs a repair, for every monster: the monster's own player never sees the closing film.** `Eyes.step` sets the camera at +5, then `Cinema/Hands` puts it back into his head at +6. I left the file alone. This works in my copy, in the step "MonsterView" of `Cinema/Hands`, in place of the line that asks for `Killing`:
+```
+local eyes = workspace.CurrentCamera
+if (char:GetAttribute("Killing") or eyes.CameraType == Enum.CameraType.Scriptable) and not eyes:GetAttribute("TestEye") then
+```
+  Seen with it: "Church" at the end of a real round and "Lost" by hand, and afterwards his own view comes back. The Skinwalker in a borrowed face and riders (`spec.Ride`) are not tried.
+- **Please look at after building:** the pair of boots under the workshop's window, I moved it last.
+- **To the films' Claude:** the story for his opening film is in `method/builds/krampus.md`: the saint isn't coming, so somebody has to do his work.

@@ -47,6 +47,7 @@ How each monster is meant to play, with sources: [`../method/monster-styles.md`]
 **Brady's answers, 26 Dec, about 14:40 ET (in his words, shortened by the coordinator):** the second chance "only if it's necessary for balancing", so it is **switched off** (`Config.Second.On = 0`, F2 > Balance turns it on for the next hunt) until numbers show survivors need it. The Wendigo copies the lost passengers "and maybe some player voicelines": passengers first, a player's line rarely (`Voices.Friend`, once in 60 s). Weather may change, except where a mission needs one: **the Wendigo and the Yeti keep theirs.**
 
 ## New on 26 Dec, afternoon (version 444, not published)
+- **Krampus's next mission is built, in `main`, and waits to go into the shared place** (26 Dec, evening): boots and shrines in any order, then one big bell of two. It replaces the line below. To watch when people play: can he guard both bells (246 studs apart), and is he too strong against two survivors (he won both bot rounds).
 - **Krampus on his new village:** boots, then 3 of 4 small bells (hands-on, `Jobs.Rope`), then he is driven out and only the basket stays. Seen from both sides. His handful of sweets is off (`Config.Cryptids.Krampus.Sweets`), he had one feature too many.
 - **Bigfoot's rope bridge** as a second way out once the truck runs (`Game/Leave`). The map part `Ward` lets people through and stops him. `Ward.join` is called for every map in Round now.
 - **Start places:** `SurvivorSpawns`, `B`, `C` with the attribute `Starts`, never the same twice in a row.

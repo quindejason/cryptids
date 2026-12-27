@@ -36,8 +36,8 @@ local function driven(stage, tower)
 	local basket = monster and monster:FindFirstChild("Basket", true)
 	local left, lies, falls
 	local snow = stage.point(V3(5, 2, 5), stands + V3(0, 1, 0))
-	local white = Color3.fromRGB(206, 214, 228)
-	local whirl = stage.cloud(snow, white, 0, 9, 12, 1.5)
+	local whirl = stage.cloud(snow, Color3.fromRGB(104, 112, 130), 0, 7, 12, 1.5)
+	whirl.LightInfluence = 0 -- so near a string of bulbs it would be one white ball
 	for _, d in stage.map:GetDescendants() do -- Effects.DrivenOut has just made every lamp brighter, and here is a lot of snow
 		if d:IsA("PointLight") and d.Enabled and d.Parent:IsA("BasePart") and (d.Parent.Position - stands).Magnitude < 90 then
 			d.Brightness *= 0.45
@@ -67,12 +67,12 @@ local function driven(stage, tower)
 			local lean = ramp(t, 0.9, 1.7)
 			monster:PivotTo((rest + V3(math.min(pull, 13), 0, 0)) * ANG(-0.2 * lean, 0.05 * math.sin(t * 31) * lean, 0))
 			snow.Position = monster:GetPivot().Position - V3(0, 1 - 2.4 * ramp(t, 1.2, 2.4), 0)
-			whirl.Rate = t > 0.9 and t < 2.7 and 130 or 0
+			whirl.Rate = t > 0.9 and t < 2.7 and 70 or 0
 			if t > 2.25 and not gone then
 				gone = true
 				Sounds.at("Wind", snow.Position, 0.9, 400, 1.3)
 				Sounds.at("KrampusRoar", snow.Position, 0.7, 400, 1.15)
-				whirl:Emit(70)
+				whirl:Emit(34)
 				if basket then
 					left = stage.own(basket:Clone())
 					for _, d in left:GetDescendants() do
@@ -83,7 +83,7 @@ local function driven(stage, tower)
 					left.Anchored, left.CanCollide, left.CanQuery = true, false, false
 					falls = basket.CFrame
 					local floor = ground(stage, falls.X - stage.at(0, 0, 0).X, falls.Z - stage.at(0, 0, 0).Z)
-					lies = CF(floor + V3(0, math.min(left.Size.X, left.Size.Z) * 0.42, 0)) * ANG(0, 0.7, 0) * ANG(math.rad(86), 0, math.rad(9))
+					lies = CF(floor + V3(0, math.min(left.Size.X, left.Size.Z) * 0.42, -3.5)) * ANG(0, 0.7, 0) * ANG(math.rad(86), 0, math.rad(9))
 					left.CFrame, left.Parent = falls, workspace
 				end
 			end

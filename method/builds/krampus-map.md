@@ -15,7 +15,7 @@ The four terraces (heights 26, 14, 2, -9), where the houses stand and which way 
 ## What is different from the old map
 - **Moved a little:** Bakery to (96, -76), so that the lane at z -56 is free. Painted house "Moon" to z -80 with an alley behind it. Farm "Bell" to z 116, and the way round it goes through (-60, 142).
 - **The mine:** all three mouths are his size. A side gallery 5 wide and 7 high leads from the south tunnel into the east one, for people only. A niche in each long tunnel lets two pass.
-- **A second objective for the monsters thread:** hand bells `Bell1..4` at the mill (230, 20), the east mouth of the mine (168, -212), the inn's yard (104, 126) and the high pasture (-184, -204), each a part with the models `Rope` and `Shell`. None is near the church.
+- **(Gone since the evening of 26 Dec)** A second objective for the monsters thread: hand bells `Bell1..4` at the mill (230, 20), the east mouth of the mine (168, -212), the inn's yard (104, 126) and the high pasture (-184, -204), each a part with the models `Rope` and `Shell`. None is near the church.
 - **Costumes:** three kinds stand along the lanes. Four of them, and two in the workshop, are hiding places, the others are only there to make you look twice.
 - **Terrain slots 32 to 38** belong to this map (a place has slots up to 63).
 
@@ -49,6 +49,12 @@ Every house has at least two ways out, one of them a window. A house with a sign
 | Snow on the boughs, three pictures (`Forge.RIME`) | 122243313863921, 118807723484392, 114497520987534 |
 | Pictures of snow (SurfTirol2) | 135858385888693 |
 | Scripts and notes, all in one | 81526906860234 |
+
+## New on 26 Dec, evening, for the new mission
+- **Uploads to sort into `ForgeKit.TirolThings`, in this order:** 121801389742140 (`NickShrine`, `MineBelfry`, `HandApple`, `HandGinger`), 136896921486741 (`SaintFigure`), 140116823951111 (`Boots`, now empty, and `BootsGiven`, what lies in them). Their notes are in `CinemaBuilders/TirolThings`. Pictures of the markers: 92076174493204 (`art/ui/icons3.png`, already in `Shared/Art`).
+- **The builder also makes** `WorkKit.HandApple`, `WorkKit.HandGinger` and `Cinema.SaintNicholas`. So build the map once after loading.
+- **Gone:** `Bell1..4`, the hand bells. **Moved:** boots stand one pair a house, further from the steps. **New:** 13 shrines where ways meet, the belfry beside the mine's mouth.
+- **Source:** `art/source/tirol/saint.py`.
 
 ## The edge of the map
 The three roads out (west behind the bus, east past the mill, north past the pasture) end at a mountain gate that the snow has shut, `art/source/tirol/gates.py`. They are only scenery. For one hour they were ways out with `Exit` and `Bar` parts, then Brady said that this map needs no escape, only an ending (26 Dec 2026).

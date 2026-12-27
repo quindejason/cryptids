@@ -114,3 +114,8 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **Ground far from the camera looks melted in a quick picture.** Put the camera there, wait 6 seconds, then take it.
 - **A copied place keeps `TestCryptid` on `ServerScriptService.Game`.** If that map isn't in your copy, the round hangs at "Pick".
 - **A bot hunter stood at a house it can't enter for four minutes.** `Game/Bots` now gives up on somebody after nine seconds close by without a blow, for 25 seconds.
+- **Everything that belongs to a hands-on job goes inside the task's own part.** `Client/Work` hides whatever isn't solid between the eyes and the job: the leather of the boots was gone and only the laces hung there, at the belfry only the bolts were left (26 Dec 2026).
+- **A note in a model file must not be called `lamp`, `candle`, `flame`, `bell` by accident:** `Forge` gives many names a meaning of its own (list in `CinemaBuilders/Forge`). Use a word it doesn't know, such as `wick`, `hook`, `rope`.
+- **Raycasts miss most meshes of a map** (`CanQuery` is off). To see whether something new stands in a wall, compare the boxes themselves with the separating axis test.
+- **Pictures from Studio leave out every marker that is always on top.** Ask by script whether it is there.
+- **A closing or opening film near many lamps burns out:** snow, bulbs and a cloud of light particles add up to white. Dim the lamps round the shot and use `LightInfluence = 0` for the cloud.
