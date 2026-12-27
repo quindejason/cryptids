@@ -251,7 +251,7 @@ return function(kit)
 	local leave = Leave.new(kit, nil, { ride, bridge })
 	kit:announce("The water is gone. Get away")
 	Anywhere.final(kit, {
-		{ part = props.TruckCrank, title = "the truck", label = "Truck", icon = "Wheel", job = "TruckStart", action = "Crank the engine", said = "The truck runs", sound = "TruckStart", way = ride },
+		{ part = props.TruckCrank, title = "the truck", label = "Truck", icon = "Wheel", job = "TruckStart", action = "Crank the engine", said = "The truck runs. Climb on the back", sound = "TruckStart", way = ride },
 		{ part = lift, title = "the rope bridge", label = "Rope bridge", icon = "Bridge", job = "RopeBridge", action = "Lower the bridge", said = "The rope bridge is down", sound = "Lever", way = bridge },
 	}, function(place)
 		leave:unlock(place.way)

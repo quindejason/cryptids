@@ -422,7 +422,7 @@ function Night.step(dt)
 		if char == mine and (mineLook.lookOf ~= lamp or not mineLook.color) then
 			dress(mineLook, lamp, held, pieces)
 		end
-		local on = char:GetAttribute("LightOn") == true and char:GetAttribute("Alive") == true and View.phase() ~= "Cutscene"
+		local on = char:GetAttribute("LightOn") == true and char:GetAttribute("Alive") == true and View.phase() ~= "Cutscene" and not (Eyes.shot and char == mine) -- yours would light whatever stands close in a closing film
 		if head.LocalTransparencyModifier == 1 and not (char == mine and firstPerson) then -- down in the basket
 			on = false
 		end
