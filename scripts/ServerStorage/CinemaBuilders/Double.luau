@@ -683,18 +683,19 @@ return function(centre, id)
 		local a = i / 10 * math.pi * 2
 		b:point(b.points.SurvivorSpawns, tostring(i), math.cos(a) * 8, 196 + math.sin(a) * 8)
 	end
-	b:point(b.points, "CryptidSpawn", -60, -246)
-	-- two more places to start for each side (Game/Round reads Starts), always over 340 studs apart
-	b.points.SurvivorSpawns:SetAttribute("Starts", "CryptidSpawn")
-	for name, v in { SurvivorSpawnsB = { 214, -28, "CryptidSpawn,CryptidSpawn3" }, SurvivorSpawnsC = { -204, -40, "CryptidSpawn2" } } do
+	b:point(b.points, "CryptidSpawn", -225, 45)
+	-- more places to start for each side (Game/Round reads Starts), 270 to 310 studs apart: out of sight, but it needs no minute to find somebody
+	b.points.SurvivorSpawns:SetAttribute("Starts", "CryptidSpawn,CryptidSpawn5")
+	for name, v in { SurvivorSpawnsB = { 214, -28, "CryptidSpawn2,CryptidSpawn4" }, SurvivorSpawnsC = { -204, -40, "CryptidSpawn3,CryptidSpawn4" } } do
 		local folder = K.put("Folder", { Name = name }, b.points)
 		folder:SetAttribute("Starts", v[3])
 		for i = 1, 10 do
 			b:point(folder, tostring(i), v[1] + (i % 2 - 0.5) * 5, v[2] + ((i - 1) // 2 - 2) * 4.5)
 		end
 	end
-	b:point(b.points, "CryptidSpawn2", 206, 206)
-	b:point(b.points, "CryptidSpawn3", -226, 118)
+	for i, v in { { 90, 255 }, { -150, 240 }, { 15, -255 }, { 270, 75 } } do
+		b:point(b.points, "CryptidSpawn" .. i + 1, v[1], v[2])
+	end
 	b:spread("Items", {
 		{ -36, 40 }, { 44, 26 }, { 98, 88 }, { 46, -96 }, { -26, 112 }, { 26, 112 }, { -84, 130 }, { 86, 132 }, { -130, 24 }, { -150, 96 }, { -186, 76 }, { -222, 6 }, { -150, -98 }, { -92, -104 }, { -10, -140 }, { -78, -190 }, { 76, -204 }, { 150, -190 }, { 170, -62 },
 		{ 240, -130 }, { 214, 40 }, { 160, 60 }, { 180, 196 }, { 116, 190 }, { 60, 250 }, { -60, 220 }, { -200, 194 }, { -190, -186 }, { -232, -120 }, { 262, 90 }, { 256, -20 }, { 0, -236 }, { -130, -240 }, { 210, 200 }, { 110, 240 },
