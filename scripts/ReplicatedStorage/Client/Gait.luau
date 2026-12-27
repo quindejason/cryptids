@@ -67,7 +67,7 @@ function Gait.new(char, joints)
 	end
 	local g = {
 		char = char, root = char.PrimaryPart, hum = char:FindFirstChildOfClass("Humanoid"), at = at, legs = {}, arms = {},
-		now = {}, last = {}, off = {}, vel = {}, speeds = {}, a = {}, b = {}, turns = {}, jump = ZERO, phase = 0, speed = 0, lag = ZERO, way = V3(0, 0, -1), key = "", feet = {}, w = {}, dip = 0, dipping = 0, sunk = 0, shift = ZERO,
+		now = {}, last = {}, off = {}, vel = {}, speeds = {}, a = {}, b = {}, turns = {}, jump = ZERO, phase = 0, speed = 0, pace = 0, paceV = 0, rise = 0, lag = ZERO, way = V3(0, 0, -1), key = "", feet = {}, w = {}, dip = 0, dipping = 0, sunk = 0, shift = ZERO,
 		lookAt = os.clock() + 4 + math.random() * 6, breath = math.random() * 6, quiet = os.clock(), rng = Random.new(),
 	}
 	if not (g.root and g.hum) then
@@ -110,7 +110,12 @@ end
 -- A leg hangs down from its joint. v: where the ankle shall be, axis: the hinge of the knee (to their right). Built on the hinge and not on where the knee points,
 -- because a heel that comes up behind would turn that over from one picture to the next. Gives which way the thigh goes, the hinge, and the bend.
 local function limb(v, x, y, axis)
-	local bend, lead = bent(x, y, v.Magnitude)
+	local r, soft = v.Magnitude, 0.07 * (x + y)
+	local over = r - (x + y) * 0.9985 + soft
+	if over > 0 then -- the last bit before it is straight comes slower and slower, or the knee snaps
+		r += soft * (1 - exp(-over / soft)) - over
+	end
+	local bend, lead = bent(x, y, r)
 	local d = v.Magnitude > 1e-4 and v.Unit or -UP
 	local a = axis - d * axis:Dot(d)
 	a = a.Magnitude > 1e-3 and a.Unit or V3(1, 0, 0)
@@ -219,6 +224,27 @@ local function resting(g, now, tired) -- standing around
 	return "Idle"
 end
 
+-- Through these points without a corner and never backwards: a move that is tied to a place would jerk at each of them
+local function evenly(x, xs, ys)
+	local n = #xs
+	if x <= xs[1] or x >= xs[n] then
+		return x <= xs[1] and ys[1] or ys[n]
+	end
+	local i = 1
+	while x > xs[i + 1] do
+		i += 1
+	end
+	local function rise(k)
+		return (ys[k + 1] - ys[k]) / (xs[k + 1] - xs[k])
+	end
+	local function slope(k)
+		return k == 1 and rise(1) or k == n and rise(n - 1) or 2 / (1 / rise(k - 1) + 1 / rise(k))
+	end
+	local h = xs[i + 1] - xs[i]
+	local t = (x - xs[i]) / h
+	return ys[i] * (1 + 2 * t) * (1 - t) ^ 2 + slope(i) * h * t * (1 - t) ^ 2 + ys[i + 1] * t * t * (3 - 2 * t) + slope(i + 1) * h * t * t * (t - 1)
+end
+
 -- Which clip, and where in it. Clips with feet that stand on the spot are "still".
 local function choose(g, now, dt, speed, air)
 	local char = g.char
@@ -233,8 +259,7 @@ local function choose(g, now, dt, speed, air)
 		local w, u = g.sill, (now - g.vaultSince) / vault
 		if w then -- where they really are decides, not the clock: the hand is on the wood when they are above it
 			local gone = (g.root.Position * FLAT - w.front):Dot(w.into)
-			u = gone < -0.2 and M.A * clamp((gone - w.from) / max(0.05, -0.2 - w.from), 0, 1) or gone < w.thick + 0.2 and M.A + (M.B - M.A) * (gone + 0.2) / (w.thick + 0.4)
-				or M.B + (1 - M.B) * clamp((gone - w.thick - 0.2) / (S.Vault.Beyond - 0.2), 0, 1)
+			u = evenly(gone, { min(w.from, -0.4), -0.2, w.thick + 0.2, w.thick + S.Vault.Beyond }, { 0, M.A, M.B, 1 })
 			w.u = max(w.u, u)
 			u = w.u
 		end
@@ -352,9 +377,11 @@ function Gait.step(g, dt, blow)
 	g.airFor = air and (g.airFor or 0) + dt or 0
 	air = g.airFor > 0.09
 	if g.floor and abs(floor - g.floor) < 2.6 and not g.wasAir then
-		g.floor = toward(g.floor, floor, 16, dt) -- stairs: the body goes up evenly, the feet take the steps
+		local e = floor - g.floor -- stairs: the body goes up evenly and without lagging behind, the feet take the steps
+		g.rise = clamp(g.rise + e * 60 * dt, -14, 14)
+		g.floor += (g.rise + e * 15) * min(dt, 1 / 30)
 	else
-		g.floor = floor
+		g.floor, g.rise = floor, 0
 	end
 	local fallen = root.AssemblyLinearVelocity.Y
 	if air then
@@ -410,7 +437,7 @@ function Gait.step(g, dt, blow)
 			local a, b = g.feet[1], g.feet[2]
 			local d = base:VectorToWorldSpace(g.way)
 			local left = a.at and b.at and (a.at - b.at):Dot(d) < 0
-			g.phase = left and 0.62 or 0.12
+			g.phase, g.pace, g.paceV = left and 0.62 or 0.12, g.mode == "still" and min(speed, SLOW) or speed, 0
 		end
 		local ahead = -g.way.Z -- 1 = straight ahead, -1 = backwards
 		if g.back then
@@ -419,7 +446,9 @@ function Gait.step(g, dt, blow)
 			g.back = ahead < -0.34
 		end
 		back = g.back
-		stride, stand, long = going(g, speed, name == "Creep")
+		-- they are at full speed in a tenth of a second. The legs take a quarter to change from one way of walking to the next, or a foot in the air would jump
+		follow(g, "pace", speed, 15, dt)
+		stride, stand, long = going(g, g.pace, name == "Creep")
 		local limp = 1 + 0.3 * clamp(1.5 - speed / 16, 0.35, 1) * g.hurt * cos(2 * pi * (g.phase - 0.12)) -- hardly on the bad leg, long on the good one
 		g.phase = (g.phase + (back and -1 or 1) * v.Magnitude * dt / stride * limp) % 1
 	else
@@ -614,6 +643,10 @@ function Gait.step(g, dt, blow)
 		if mode == "go" or mode == "still" then
 			foot.over = toward(foot.over or 0, ahead and max(0, ahead - (foot.h - base.Y)) or 0, ahead and 22 or 30, dt)
 			want += UP * (foot.h - base.Y + (at >= stand and foot.over or 0))
+			if foot.over > 0.01 and at >= stand then -- up steps a foot is never lifted into the hip
+				local top = base.Y + hips.Y - leg.sole - 0.66 * size + max(0, -p.Z * long) * 0.5
+				want -= UP * max(0, want.Y - top) * min(1, foot.over * 5)
+			end
 		elseif vaults and want.Y < foot.h then
 			want = V3(want.X, foot.h, want.Z)
 		end
@@ -695,7 +728,7 @@ function Gait.step(g, dt, blow)
 				foot.stick, foot.stickFacing = foot.at, foot.facing
 				local lifted = foot.at.Y - foot.h
 				if lifted > 0.06 or not foot.down then
-					foot.step = { t = 0.35, from = foot.at, facing = foot.facing, long = 0.24, high = 0.08 }
+					foot.step = { t = 0, from = foot.at, v = foot.v, facing = foot.facing, long = 0.24, high = 0.05 }
 				end
 				foot.down = true
 				foot.wait = 0.16
@@ -720,6 +753,9 @@ function Gait.step(g, dt, blow)
 				foot.much = 0
 				local k2 = smooth(st.t)
 				local flat = st.from:Lerp(want, k2)
+				if st.v then -- it was on its way: it keeps its speed and comes to rest
+					flat += st.v * FLAT * st.long * st.t * (1 - st.t) ^ 2
+				end
 				local lift = st.high * sin(pi * min(1, st.t * 1.05)) * size
 				out = V3(flat.X, st.from.Y + (want.Y - st.from.Y) * k2 + lift, flat.Z)
 				local df = math.atan2(sin(facing - st.facing), cos(facing - st.facing))
@@ -793,7 +829,7 @@ function Gait.step(g, dt, blow)
 				local flat = ((hip - ankle) * FLAT).Magnitude
 				local L = (leg.x + leg.y) * 0.995
 				local most = ankle.Y + math.sqrt(max(0.2, L * L - flat * flat))
-				sunk = min(sunk, clamp(most - hip.Y, -0.55, 0))
+				sunk = min(sunk, clamp(most - hip.Y, g.rise > 2 and -0.2 or -0.55, 0)) -- up steps they push off and leave it
 			end
 		end
 	end
