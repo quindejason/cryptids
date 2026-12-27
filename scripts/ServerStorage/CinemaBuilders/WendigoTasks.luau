@@ -96,8 +96,8 @@ return function(map)
 		for _, d in p.Fire:GetDescendants() do
 			if d:IsA("ParticleEmitter") then -- a camp fire looks pale through the storm. This one has to be seen from far away
 				local k = d.Size.Keypoints
-				d.Color = ColorSequence.new(rgb(255, 156, 66), rgb(255, 78, 26))
-				d.LightEmission, d.Brightness, d.Rate = 0.5, 2, d.Rate * 1.9
+				d.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, rgb(255, 170, 84)), ColorSequenceKeypoint.new(0.35, rgb(255, 112, 34)), ColorSequenceKeypoint.new(1, rgb(150, 36, 12)) })
+				d.LightEmission, d.Brightness, d.Rate = 0.35, 1.1, d.Rate * 1.9 -- 0.5 and 2 burned to flat yellow up close, and were no easier to see at 40 studs
 				d.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, k[1].Value * 0.75), NumberSequenceKeypoint.new(0.3, k[2].Value * 0.75), NumberSequenceKeypoint.new(1, k[#k].Value * 0.6) })
 				d.Lifetime, d.Speed, d.Enabled = NumberRange.new(0.7, 1.3), NumberRange.new(d.Speed.Min * 2.6, d.Speed.Max * 2.6), false
 			elseif d:IsA("Light") then
