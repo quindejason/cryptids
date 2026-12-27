@@ -240,8 +240,8 @@ end
 -- all the time to the one who carries it.
 local function closeBy(eye)
 	local me = Eyes.watching or View.char()
-	for _, s in View.actors("Survivor") do
-		if s ~= me and s:GetAttribute("Hurt") and s:GetAttribute("Alive") then
+	for _, s in View.people() do -- the Skinwalker as somebody hurt too, or its silence would give it away
+		if s ~= me and s ~= View.face() and s:GetAttribute("Hurt") and s:GetAttribute("Alive") then
 			Sounds.loop(s, 0.55, { name = "Pant", at = s.PrimaryPart, range = 48 })
 		end
 	end

@@ -232,6 +232,7 @@ local function build(id, file, at)
 		a0.WorldCFrame, a1.WorldCFrame = at * CF(where), at * CF(where)
 		put("AnimationConstraint", { Name = j[1], Attachment0 = a0, Attachment1 = a1, IsKinematic = true }, to)
 	end
+	require(script.Parent.Stretch)(model, id) -- a piece that has to be bigger than in the file
 	for name, on in s.on or {} do
 		local p = model[name]
 		put("Weld", { Part0 = model[on], Part1 = p, C0 = model[on].CFrame:ToObjectSpace(p.CFrame) }, p)
