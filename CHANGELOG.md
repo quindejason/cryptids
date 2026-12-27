@@ -1191,3 +1191,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Also found:** the first time the open sack was shown, his whole body was invisible for about a quarter of a second. `Motion` now shows it once when the body is built, 60 studs under the ground.
 - **Tested in Studio, in frames:** lobby from two sides; outside view after counting, a hit, a swing with a full sack, the finisher, and a swing while walking; his own view of the counting and of the swing, empty and full; a whole round with bots, 6 survivors, 175 s, all 6 got away, no script errors. With bots, 5 of 6 got away at his old counting speed, 4 of 6 and 6 of 6 at the new one, so watch whether he is strong enough against people.
 - **Not tested:** real people, a phone. All of this ran together with the blending on branch `moves`, not on `main` alone.
+
+### 2026-12-27 02:20 ET | bradyf81's Claude (tasks)
+**El Silbón's sack, his place in the lobby and the calmer start of his film are in the shared place. Saved, not live.** Taken from `main`, without the branch `moves`.
+- `CasePose` ran for the lobby. The old figure is `ServerStorage.Backup_2026-12-27_SpecimenElSilbon`, the scripts `Backup_2026-12-27_Sack_scripts`.
+- **Seen:** the first 10 seconds of his film, nobody flips. **Not seen:** the figure in the lobby (my picture was black).
+- **A hit you can feel:** all six monsters landed a hit as a real player, and Krampus, the Yeti and Bigfoot also missed once. No script errors. How it looks was checked by its own Claude, not by me.
