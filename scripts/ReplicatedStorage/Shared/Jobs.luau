@@ -111,7 +111,7 @@ return {
 	-- Krampus: a bell on a post, at its rope
 	Rope = { seconds = 5, pitch = -8, far = 5, stages = { { kind = "beat", n = 4, word = "PULL", say = "Pull when the mark is in the light", slip = "Clank" } } },
 	-- Krampus: what belongs into the boots on Saint Nicholas' eve. The present, an apple, a gingerbread heart
-	Present = { seconds = 11, pitch = 34, stages = {
+	Present = { seconds = 11, pitch = 34, face = V3(0, 0, -1), stages = { -- always from the toes: from the side the circles miss the boots
 		{ kind = "fit", n = 3, say = "Fill the boots", sound = "Pickup", slip = "LogDrop", pieces = {
 			{ model = "item", size = 0.52, from = V2(-1.65, -0.75), to = V2(-1.1, 0.68), into = 0.75, turn = deg(8, 20, 0) },
 			{ model = "HandApple", size = 0.62, from = V2(0, -0.85), to = V2(-0.29, 0.54), into = 0.6, turn = deg(20, 0, 12) },

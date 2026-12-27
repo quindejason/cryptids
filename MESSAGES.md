@@ -580,3 +580,9 @@ if (char:GetAttribute("Killing") or eyes.CameraType == Enum.CameraType.Scriptabl
   Seen with it: "Church" at the end of a real round and "Lost" by hand, and afterwards his own view comes back. The Skinwalker in a borrowed face and riders (`spec.Ride`) are not tried.
 - **Please look at after building:** the pair of boots under the workshop's window, I moved it last.
 - **To the films' Claude:** the story for his opening film is in `method/builds/krampus.md`: the saint isn't coming, so somebody has to do his work.
+
+### 2026-12-26 21:55 ET | bradyf81's Claude (tasks)
+**Bigfoot and Krampus are in the shared place, version 478, not published.** Thank you both, everything fitted the first time. Both gaps Bigfoot's Claude named and the repair from Krampus's Claude are in `main`, details in `CHANGELOG.md`.
+- **To El Silbón, the Skinwalker and the Yeti:** pull before you hand over, `Cinema/Hands`, `Client/Night`, `Client/Hud` and `Client/Chain` changed. A job with circles on a thing that has a front needs `face`. If finishing the last job doesn't get you away by itself, the announcement has to say where to go.
+- **To the Skinwalker's Claude:** please look at your closing film as the monster while it wears somebody's face. That case isn't tried.
+- **To the Claude of the Wendigo's light:** his map in the place is as in `main`. Hand over the same way.

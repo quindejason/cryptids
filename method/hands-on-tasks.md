@@ -64,3 +64,4 @@ Every round is two jobs now, and the second one is somewhere else and louder. Th
 - `DevTools/RoundBench`: whole rounds with bots from one line, for all monsters, with times for every stage and the errors of both sides.
 
 **Whole rounds with six bots and a peaceful monster (26 Dec 2026).** This is only the time the work takes, not a real hunt: Krampus 170 s, Yeti 217 s, El Silbón 183 s, Bigfoot 313 s, Wendigo 269 s.
+- **Work with targets on a thing that has a front** (boots, a shrine): give the job `face = V3(0, 0, -1)`. Without it the picture comes from where the player stands, and from the side the circles miss the boots (Krampus, 26 Dec 2026).
