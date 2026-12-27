@@ -1,7 +1,7 @@
 --!nocheck
 --[[ The stick of dynamite in your hand (ReplicatedStorage.WorkKit.HandStick, Shared/Jobs Blast): the map's own Dynamite, smaller, with its middle at the grip and standing upright.
      In Edit: require(this:Clone())()  once ServerStorage.ForgeKit.KhangriThings is there. ]]
-local LONG = 1.7 -- studs
+local LONG = 1.35 -- studs
 
 return function()
 	local kit = game:GetService("ReplicatedStorage"):FindFirstChild("WorkKit")

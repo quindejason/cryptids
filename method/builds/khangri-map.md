@@ -20,7 +20,7 @@ Mission and plot: [`../../plan/other-four/2-yeti-tasks.md`](../../plan/other-fou
 - `Props.Slide1..6`: attribute `Ring` (place on the line), `At` (its ground, front to the path). In it: `Rock`, `Set` (sticks in the cracks), `Gone` (what is left), `Crate`, `Cut` and `Whole` (wires), `Lamps`. `Props.Pole1..6`: `Board`, `Cut`, `Whole`, `Lamps`.
 - What isn't there yet is unseen and keeps its real look in the attributes `T` (transparency) and `C` (can collide).
 - `Props.Tunnel1, 2` (front to the valley; `Shut`, `Open`), `Bar1, 2`, `Exit1, 2` (attribute `Title`), `ExitLamp1, 2`, `Lights1, 2`, `Plunger1, 2` with `Handle`. 1 = east, 2 = west.
-- `Points.Den`, three starts for people with the starts of his that go with them (attribute `Starts`), as on every map.
+- Three starts for people with the starts of his that go with them (attribute `Starts`), as on every map.
 - 35 places to hide, 16 to search, 72 items, 40 flares, 14 things to push over, 142 trees, 6,357 parts, 184 lights.
 
 ## Building it

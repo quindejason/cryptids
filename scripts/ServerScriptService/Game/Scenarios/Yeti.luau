@@ -207,7 +207,7 @@ return function(kit)
 		way.box = handle and function(y) -- everybody sees it go up and down
 			handle:PivotTo(up * CFrame.new(0, y, 0))
 		end
-		places[i] = { part = props["Plunger" .. i], title = way.title, label = way.label, icon = "Dynamite", job = "BlastingBox", action = "Blast it open", said = "Fire in the hole", sound = "Plunger", way = way,
+		places[i] = { part = props["Plunger" .. i], title = way.title, label = way.label, icon = "Dynamite", job = "BlastingBox", action = "Blast it open", sound = "Plunger", way = way,
 			step = function(n, all)
 				if way.box and n < all then
 					way.box(0.5 * math.clamp((n - all + 5) / 4, 0, 1))

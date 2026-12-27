@@ -162,13 +162,13 @@ return {
 	-- the torn wires of the blasting line: each end to its own clamp, then screw them tight
 	Wires = { seconds = 13, pitch = 4, face = V3(0, 0, -1), out = 0.7, stages = {
 		{ kind = "fit", n = 2, say = "Drag each wire to its own clamp", sound = "FuseFit", slip = "WorkSpark", mix = true, cable = true, pieces = {
-			{ model = "HandClampA", tint = Color3.fromRGB(255, 96, 78), sign = "+", from = V2(-1.8, -0.7), to = V2(-0.62, 0.1), turn = deg(0, 180, 0) },
-			{ model = "HandClampB", tint = Color3.fromRGB(150, 150, 156), sign = "–", from = V2(1.8, -0.7), to = V2(0.62, 0.1), turn = deg(0, 180, 0) },
+			{ model = "HandClampA", tint = Color3.fromRGB(255, 96, 78), sign = "+", from = V2(-1.8, -0.7), to = V2(-0.86, -0.18), turn = deg(0, 180, 0) },
+			{ model = "HandClampB", tint = Color3.fromRGB(150, 150, 156), sign = "–", from = V2(1.8, -0.7), to = V2(0.86, -0.18), turn = deg(0, 180, 0) },
 		} },
-		nuts(0.3, { V2(-0.62, 0.55), V2(0.62, 0.55), V2(-0.62, -0.4), V2(0.62, -0.4) }),
+		nuts(0.42, { V2(-0.86, -0.18), V2(0.86, -0.18), V2(-0.86, 0.5), V2(0.86, 0.5) }),
 	} },
 	-- the blasting box beside a tunnel, about twenty seconds: clamp the line on, wind it until it has power, pull the handle up, and all your weight on it
-	BlastingBox = { seconds = 20, pitch = 14, lift = 3, stages = {
+	BlastingBox = { seconds = 20, pitch = 14, lift = 3, face = V3(0, 0, -1), stages = {
 		{ kind = "fit", n = 2, say = "Clamp the line to the box", sound = "FuseFit", slip = "WorkSpark", mix = true, cable = true, pieces = {
 			{ model = "HandClampA", tint = Color3.fromRGB(255, 96, 78), sign = "+", from = V2(-1.8, -0.6), to = V2(-0.6, -0.1), turn = deg(40, 180, 0) },
 			{ model = "HandClampB", tint = Color3.fromRGB(150, 150, 156), sign = "–", from = V2(1.8, -0.6), to = V2(0.6, -0.1), turn = deg(40, 180, 0) },

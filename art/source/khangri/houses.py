@@ -242,7 +242,7 @@ def PowderHouse():
     body(h, W, D, F, E, p, [mouth(a, F, open=(160, None))], [vault(10.0, F)], [mouth(a, F, open=(None, 162))], [vault(11.0, F)], thick=1.9)
     h.slab(-W / 2 + .9, W / 2 - .9, -D / 2 + .9, D / 2 - .9, F, deep=1.4, strip=GRAN)
     roof(h, W, D, E, p, over=1.6, ends=(1.6, 1.6), off=[(1, 2.0, 4.0, 6.0)], seed=15)
-    h.mark("sign", (0, -D / 2 - 1.3, F + MH + 2.6), 0, (7.4, 1.5, .2), "EXPLOSIVES")
+    h.mark("sign", (0, -D / 2 - 1.3, F + MH + 2.6), 0, (7.4, .2, 1.5), "EXPLOSIVES")
     return h.shapes()
 
 

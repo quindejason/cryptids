@@ -14,7 +14,7 @@
        Plunger1..2  the blasting box beside a tunnel (1 = east, 2 = west), with its Handle: that goes down by 1.7.  Tunnel1..2 = Shut and Open, what lies in its mouth
        Exit1..2, ExitLamp1..2, Bar1..2, Lights1..2 (the lamps in that tunnel): for Game/Leave
        Hide1..n, Box1..n, Topple1..n   as on every map, see Forge
-     Points.Den = where he sleeps. ]]
+]]
 local K = require(script.Parent.MapKit)
 local Forge = require(script.Parent.Forge)
 local V3, CF, rgb, deg, ease = Vector3.new, CFrame.new, Color3.fromRGB, K.deg, K.ease
@@ -141,7 +141,7 @@ local function den(x, z) -- how far outside the rock over his cave
 end
 local function gate(x, z) -- how far into the mountain beside a tunnel: straight there, above 0 = rock
 	local g = x > 0 and GATES[1] or GATES[2]
-	return math.abs(z - g[2]) < 25 and math.abs(x) - 197.6 or nil
+	return math.abs(z - g[2]) < 25 and math.abs(x) - 199.6 or nil
 end
 local function far(x, z)
 	return math.max(math.abs(x), math.abs(z))
@@ -226,8 +226,8 @@ local function height(x, z)
 		wall = 34 * ease(0, 13, e) + 1.5 * math.max(0, e - 8) + 9 * ease(4, 20, e) * math.noise(x / 12, z / 12, 31)
 		local near = x > 0 and GATES[1] or GATES[2]
 		if math.abs(x) > 170 then
-			wall *= math.max(ease(198, 206, math.abs(x)), ease(25, 34, math.abs(z - near[2]))) -- it doesn't lean over the portal
-			wall = math.max(wall, math.abs(z - near[2]) < 34 and math.abs(x) > 197.6 and 31 or 0)
+			wall *= math.max(ease(200, 208, math.abs(x)), ease(25, 34, math.abs(z - near[2]))) -- it doesn't lean over the portal
+			wall = math.max(wall, math.abs(z - near[2]) < 34 and math.abs(x) > 199.6 and 31 or 0)
 		end
 	end
 	y += wall
@@ -250,7 +250,7 @@ return function(centre, id)
 		elseif e > 1 then
 			return G.Snow
 		elseif up < 1.4 then
-			return up > -6 and G.Rock or G.Snow
+			return (up > -6 or math.abs(x - DEN[1]) < 13) and G.Rock or G.Snow -- no snow on the ceiling of his mouth
 		elseif lake(x, z) < 1 or stream(x, z) < 5.4 or fall(x, z) < 0 then
 			return G.Ice
 		end
@@ -273,12 +273,12 @@ return function(centre, id)
 	end
 	for _, g in GATES do
 		local e = math.sign(g[1])
-		carve({ g[1] - e * 4, g[2] }, { g[1] + e * 38, g[2] }, 21, 18, g[4])
+		carve({ g[1] + e * 2.4, g[2] }, { g[1] + e * 44, g[2] }, 21, 20.4, g[4] - 2.4) -- the ground shows two studs above where it is cut
 	end
 	local FLOOR = base(-154) + 0.1 -- of his den
-	carve({ DEN[1], -146 }, { DEN[1], -184 }, 15, 14, FLOOR)
+	carve({ DEN[1], -146 }, { DEN[1], -184 }, 15, 17, FLOOR - 3)
 	Terrain:FillBall(b:cf(DEN[1], FLOOR + 7.5, -176).Position, 12.5, M.Air)
-	carve({ DEN[1] + 4, -174 }, { DEN[1] + 40, -168 }, 8, 9.4, FLOOR) -- the low passage: too low for him
+	carve({ DEN[1] + 4, -174 }, { DEN[1] + 40, -168 }, 11, 13.5, FLOOR - 3.6) -- the low passage: too low for him
 	b:block(V3(34, 1, 44), b:cf(DEN[1] + 6, FLOOR - 0.6, -168), { Name = "Floor", Transparency = 1 })
 
 	local f = Forge.on(b, PACKS, { Notes })
@@ -379,7 +379,7 @@ return function(centre, id)
 			end
 			b:block(V3(22, 1, 44), cf * CF(0, -0.5, 18), { Name = "Floor", Transparency = 1 })
 			b:block(V3(20, 18, 1), cf * CF(0, 8, 37), { Name = "Wall", Transparency = 1 })
-			local glow = b:bit(V3(18, 16, 0.4), cf * CF(0, 8, 38), rgb(150, 178, 214), M.Neon, { Name = "Daylight", CastShadow = false, Transparency = 0.25 }) -- the far end: moonlight on snow
+			local glow = b:bit(V3(18, 16, 0.4), cf * CF(0, 8, 38), rgb(92, 112, 142), M.Neon, { Name = "Daylight", CastShadow = false, Transparency = 0.25 }) -- the far end: moonlight on snow
 			b:light(glow, rgb(170, 196, 232), 26, 1.2)
 		end)
 		local q = cf * CF(0, 0, -10)
@@ -404,17 +404,16 @@ return function(centre, id)
 		into(lampAt, function()
 			f:lamp(cf * CF(0, 23.8, -3.2), 60, 2.2, { off = true })
 		end)
-		b:group("Lights" .. i, function(m)
-			m.Parent = b.props
+		b:group("Lights" .. i, function()
 			for k = 0, 2 do
 				f:lamp(cf * CF(0, 14.6, 5 + k * 9), 28, 1.2, { off = true })
 			end
-		end)
+		end).Parent = b.props
 		-- the blasting box, off the lane that leads in. You look at the tunnel's side while you push
 		local w = POSTS[i]
 		local post = b:cf(w[1], base(w[2]) + 0.1, w[2], w[3])
 		b:group("BlastPost", function()
-			f:raise("BlastPost", post, { words = { "BLASTING", "SpecialElite", rgb(120, 30, 24) } })
+			f:raise("BlastPost", post, { s = V3(1, 0.86, 1), words = { "BLASTING", "SpecialElite", rgb(120, 30, 24) } })
 		end)
 		b:clear(w[1], w[2], 10)
 		local box = ghost("Plunger" .. i, V3(2.6, 2.6, 2), post * CF(0, 1.6, 0))
@@ -581,7 +580,7 @@ return function(centre, id)
 				end
 			end
 			for e = -1, 1, 2 do
-				local roof = b:cf(w[1] + e * 2, base(w[2]) + 11.6, w[2] + 3).Position
+				local roof = b:cf(w[1] + e * 2, base(w[2]) + 11.1, w[2] + 3).Position
 				b:cable(tops[near][e].Position, roof, 1.2, 0.13, e < 0 and RED or BLACK)
 				b:cable(roof, b:cf(g[1], g[4], g[2], g[3]) * CF(e * 8.6, 17, -2.2).Position, 2, 0.13, e < 0 and RED or BLACK)
 			end
@@ -603,7 +602,6 @@ return function(centre, id)
 			stand("SeracB", p[1], p[2], p[3], -1, 6)
 		end
 	end)
-	b:point(b.points, "Den", DEN[1], -170)
 
 	---------------------------------------------------------------- the ice fall: lanes between blocks of ice, nothing keeps a track
 	b:group("IceFall", function()
