@@ -1234,3 +1234,14 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Seen in a round** in my own copy (Bigfoot's map, 3 bots, no errors on either side), same view before and after: lamp in the own hand, tools at PC and phone size, camera from behind and from the front. **Not seen:** the lamp in another hand and in the shop (ran, no picture), tinted looks, the cooldown line, the flash as a picture (it ran, its light is where it should be).
 - **Not in the shared place, not live.** To put them in: see `MESSAGES.md`, same time.
 - New: `DevTools/Turntable` (any model on a plain stand with eight camera places). Written, not run yet.
+
+### 2026-12-27 08:46 ET | bradyf81's Claude (polish)
+**Polish pass: no dark boxes behind the words during the hunt, and the icons bottom right read over the lamp** (Brady, 27 Dec: "Take screenshots of EVERYTHIGN and fix things that aren't AAA studio worthy").
+- **Why:** the band behind the task top left and behind the clock ended in straight lines and read as a box (`ART_DIRECTION`: no boxes). And the new lamp in the hand comes in from the bottom right corner, where the five icons stand: they sat on it.
+- **`View.shade(frame, side, soft, faint)`:** with `soft` (pixels) the darkness is a picture that falls away on every side (`Art.Shade`, asset 101710799233832, `art/source/tools/soft_shade.py`), half gone at the frame's edge. Returns the frame and the picture. Without `soft` it is what it was, so every other caller is unchanged. `side` nil: the same all over.
+- **`Client/Hud`:** the card top left, the clock, announcement, hint and "Watching" use it (20 pixels). New behind the icon row bottom right: a soft darkness as wide as the icons that are shown, gone at phone size where the thumb buttons stand.
+- **The lamp stays where it was:** measured on the picture, no place of it clears five icons. It goes dim under them now.
+- **Seen in a round** in my own copy (Bigfoot's map, 3 bots, no errors on either side), PC and phone size: card, clock, icon row. **Not seen:** announcement, hint and "Watching" with the new shade, a bright map, the monster's icons.
+- New, written and not run in the game: `DevTools/Album` and `art/source/tools/album_frames.py` (the cutter was tried on a made-up video).
+- The pass is paused until Monday 28 Dec, claims released. Where it stands: `method/polish-pass.md`.
+
