@@ -283,7 +283,7 @@ local function showPrompt()
 		return
 	end
 	local ok = current ~= nil and current:IsDescendantOf(workspace) and View.playing() and current:GetAttribute("ForRole") == View.role() and not View.char():GetAttribute("Taken")
-	ok = ok and not View.searching
+	ok = ok and not View.searching and not View.tapping
 	promptButton.Visible = ok
 	if not ok then
 		return
@@ -291,15 +291,26 @@ local function showPrompt()
 	Cues.busy = true -- its own line makes room
 	promptText.Text, promptObject.Text = current.ActionText, current.ObjectText
 	promptObject.Visible = current.ObjectText ~= ""
+	local job = current:GetAttribute("Job") == true -- you keep it down for as long as you work (Game/Kit)
+	local busy = job and holdStart ~= nil
+	if job then
+		promptObject.Text, promptObject.Visible = busy and "Keep holding" or "Hold", true
+	end
+	promptObject.TextTransparency = job and 0 or 0.3
+	promptText.TextColor3 = busy and Color3.fromRGB(150, 214, 186) or View.Bone
+	promptBar.Size, promptBar.Position = UDim2.fromOffset(job and 300 or 220, job and 10 or 3), UDim2.new(0.5, job and -150 or -110, 0, 64)
+	promptFill.BackgroundColor3 = busy and Color3.fromRGB(150, 214, 186) or View.Bone
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
-	setPromptKey(pad and current.GamepadKeyCode or View.touch() and "Tap" or current.KeyboardKeyCode)
+	setPromptKey(pad and current.GamepadKeyCode or View.touch() and (job and "Hold" or "Tap") or current.KeyboardKeyCode)
 	local fraction = 0
-	if current:GetAttribute("Station") then
+	if job then
+		fraction = View.char():GetAttribute("WorkDone") or current:GetAttribute("Work") or 0
+	elseif current:GetAttribute("Station") then
 		fraction = current.Parent:GetAttribute("Work") or 0
 	elseif holdStart and current.HoldDuration > 0 then
 		fraction = (os.clock() - holdStart) / current.HoldDuration
 	end
-	promptBar.Visible = current:GetAttribute("Station") == true or (holdStart ~= nil and current.HoldDuration > 0.2)
+	promptBar.Visible = job or current:GetAttribute("Station") == true or (holdStart ~= nil and current.HoldDuration > 0.2)
 	promptFill.Size = UDim2.fromScale(math.clamp(fraction, 0, 1), 1)
 end
 
@@ -347,7 +358,7 @@ function Hud.announce(text)
 end
 local later -- a line that came while your hands were busy (Client/Work): it would lie across the picture
 function Hud.hint(text)
-	if View.working then
+	if View.tapping then
 		later = { text, os.clock() }
 		return
 	end
@@ -367,7 +378,7 @@ function Hud.hit(kill)
 	markAt, markRed = os.clock(), kill == true
 end
 local function stepMark()
-	if later and not View.working then
+	if later and not View.tapping then
 		if os.clock() - later[2] < 9 then
 			Hud.hint(later[1])
 		end

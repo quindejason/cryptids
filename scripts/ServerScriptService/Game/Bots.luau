@@ -242,6 +242,12 @@ function Bots.survivor(actor, kit)
 					task.wait(0.15)
 				end
 				t.stop(actor)
+			elseif t.join then -- the same work as a person does, seen by everybody
+				t.join(actor)
+				while t.workers[actor] and not danger() do
+					task.wait(0.15)
+				end
+				t.quit(actor)
 			else
 				task.wait(t.o.hold or 0)
 				t.perform(actor)

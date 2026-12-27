@@ -95,7 +95,7 @@ end
 -- the button is down, see Shared/Moves), begin(actor), needs (the thing you must carry: without
 -- it in your hands you don't see the prompt at all), extra = true (nice to have: bots leave it alone),
 -- counts = true (work without hands of its own that pays all the same, see Purse. Everything with a job counts anyway),
--- job (a name from Shared/Jobs: no holding of a button, they do it with their own hands), step(n, all) after each step of it,
+-- job (a name from Shared/Jobs: it is held or tapped, and everybody sees it go on), step(n, all) after each step of it,
 -- lift (so many studs higher: a tall monster looks over what lies at its feet, and then there is no prompt) }
 function Kit:task(part, o)
 	local job = o.job and Jobs[o.job]
@@ -130,7 +130,7 @@ function Kit:task(part, o)
 			and not actor.beingKilled
 			and not actor.killing
 			and actor.role == (o.role or "Survivor")
-			and (actor.player or not job or job.own or not next(t.workers)) -- a bot doesn't take it out of your hands
+			and (actor.player or not job or job.own or t.workers[actor] or not next(t.workers)) -- a bot doesn't take it out of your hands
 			and (not o.can or o.can(actor))
 	end
 	function t.perform(actor)
@@ -173,6 +173,7 @@ function Kit:task(part, o)
 			for a in table.clone(t.workers) do
 				t.quit(a)
 			end
+			t.clear()
 		end
 		prompt:Destroy()
 		if up then
@@ -185,7 +186,7 @@ function Kit:task(part, o)
 	end
 	prompt.Triggered:Connect(function(player)
 		local actor = Actors.byPlayer(player)
-		if actor then
+		if actor and not (job and not job.tap) then -- held work is counted while it is held
 			(t.join or t.perform)(actor)
 		end
 	end)
@@ -193,47 +194,65 @@ function Kit:task(part, o)
 	return t
 end
 
---[[ Work with your own hands (Shared/Jobs, Client/Work). The screen says "step" when a hand has done one, "slip" when it slipped, "stop" when
-     they walk off. Here is counted, here everybody hears it, and here it ends: hurt, too far away, nothing in the hands any more.
-     Steps stay done. job.own = everybody does their own there (a grave, a tank), otherwise one goes on where the other stopped.
-     job.many = several at once, on the same steps. ]]
-local QUICK = 0.25 -- nobody does a step faster than this
-local IDLE = 8 -- who does nothing for so long makes room for the next one, so that nobody can block a job
+--[[ Work on a thing (Shared/Jobs). Two ways and no others, one for a whole job:
+       hold   the prompt itself is held. All of it is counted here: standing still at it moves it on, letting go or walking makes it wait
+       tap    the prompt begins it, Client/Work and Client/Beat ask for the right moment and say "step", "slip" (heard by him) or "stop"
+     It ends when they are hurt or too far away. What is done stays done. job.own = everybody does their own there (a grave), otherwise one goes on
+     where the other stopped. job.many = several at once, on the same work, and it goes faster.
+     What everybody sees of it (Client/Work, Client/Bodies) is written on the part and on whoever works. ]]
+local QUICK = 0.4 -- nobody taps faster than this
+local IDLE = 6 -- who does nothing for so long makes room for the next one, so that nobody can block a job
+local STILL = 2.5 -- studs a second: faster is walking
 function Kit:hands(t, job)
 	local o, part = t.o, t.part
 	local all = 0
 	for _, s in job.stages do
 		all += s.n
 	end
-	t.workers, t.step, t.own = {}, 0, setmetatable({}, { __mode = "k" })
-	local function stage(n) -- the one that step n belongs to
-		for _, s in job.stages do
-			if n <= s.n then
-				return s
-			end
-			n -= s.n
-		end
-		return job.stages[#job.stages]
+	t.workers, t.step, t.sofar, t.own = {}, 0, 0, setmetatable({}, { __mode = "k" }) -- step: whole ones, sofar: with what is begun
+	if not job.tap then
+		t.prompt.HoldDuration = 600
+		t.prompt:SetAttribute("Job", true)
 	end
-	local function show(a, on)
-		if a.player then
-			Effect:FireClient(a.player, "Work", on and part or nil, o.job, job.own and t.own[a] or t.step)
+	local function sofar(a)
+		return job.own and (t.own[a] or 0) or t.sofar
+	end
+	local function show(a, on, how)
+		if a.player and (job.tap or how) then
+			Effect:FireClient(a.player, "Work", on and part or nil, on and o.job or how, math.floor(sofar(a) + 1e-3))
 		end
 	end
-	function t.quit(a)
+	local function pose(a, on)
+		a.char:SetAttribute("Working", on and (job.pose or "Hands") or nil)
+		a.char:SetAttribute("WorkAt", on and part.Position or nil)
+	end
+	local function drawn(a)
+		local f = math.floor(sofar(a) / all * 200 + 0.5) / 200
+		part:SetAttribute("Work", f)
+		t.prompt:SetAttribute("Work", f)
+		a.char:SetAttribute("WorkDone", f)
+	end
+	function t.clear() -- the job is gone, and so is what is seen of it
+		CollectionService:RemoveTag(part, "Worked")
+		part:SetAttribute("Work", nil)
+		part:SetAttribute("Job", nil)
+	end
+	function t.quit(a, how)
 		if t.workers[a] then
 			t.workers[a] = nil
 			if a.work == t then
 				a.work, a.working = nil, nil
 			end
-			show(a, false)
+			pose(a, false)
+			a.char:SetAttribute("WorkDone", nil)
+			show(a, false, how)
 		end
 	end
 	function t.join(a)
 		if a.work or a.hidden then
 			return
-		elseif not a.player or not t.allowed(a) then
-			return t.perform(a) -- a bot does it, anybody else is told why not
+		elseif not t.allowed(a) then
+			return t.perform(a) -- says why not
 		elseif not job.many and not job.own then
 			for other, w in table.clone(t.workers) do
 				if os.clock() - w.last < IDLE then
@@ -243,62 +262,112 @@ function Kit:hands(t, job)
 			end
 		end
 		t.workers[a] = { since = os.clock(), last = os.clock(), n = 0, slip = 0 }
-		t.own[a] = t.own[a] or 0
 		a.work, a.working, a.sprintHeld = t, true, false
+		local way = (a.root.Position - part.Position) * Vector3.new(1, 0, 1)
+		if not CollectionService:HasTag(part, "Worked") then
+			part:SetAttribute("Job", o.job)
+			part:SetAttribute("WorkFrom", way.Magnitude > 0.2 and way.Unit or Vector3.zAxis)
+		end
+		drawn(a)
+		CollectionService:AddTag(part, "Worked")
+		pose(a, true)
+		if not a.player and way.Magnitude > 0.5 then
+			a.root.CFrame = CFrame.lookAlong(a.root.Position, -way)
+		end
 		show(a, true)
 	end
-	function t.asked(a, what)
-		local w, now = t.workers[a], os.clock()
-		if not w then
-			return
+	local function advance(a, by) -- in steps
+		local was = sofar(a)
+		local now = math.min(all, was + by)
+		if now > all - 1e-3 then
+			now = all
 		end
-		local n = job.own and t.own[a] or t.step
-		if what == "slip" then
-			if now - w.slip > 0.4 then
-				w.slip = now
-				Effect:FireAllClients("Slip", stage(n + 1).slip, part.Position, a.player.UserId)
-			end
-		elseif what == "step" and t.allowed(a) then
-			w.n, w.last = w.n + 1, now
-			t.did = t.did or {}
-			t.did[a] = (t.did[a] or 0) + 1
-			if w.n * QUICK > now - w.since + 0.3 then
-				return t.quit(a) -- no hand is that quick
-			end
-			if stage(n + 1).sound then
-				self:sound(stage(n + 1).sound, part, 0.6, 45)
-			end
-			n += 1
-			if job.own then
-				t.own[a] = n
-			else
-				t.step = n
-				for other in t.workers do
-					if other ~= a then
-						show(other, true)
+		t.did = t.did or {}
+		t.did[a] = (t.did[a] or 0) + by
+		if job.own then
+			t.own[a] = now
+		else
+			t.sofar = now
+		end
+		t.workers[a].last = os.clock()
+		for n = math.floor(was + 1e-3) + 1, math.floor(now + 1e-3) do
+			t.step = n
+			local k = n
+			for _, s in job.stages do
+				if k <= s.n then
+					if s.sound then
+						self:sound(s.sound, part, 0.6, 45)
 					end
+					break
 				end
+				k -= s.n
 			end
 			if o.step then
 				o.step(n, all)
 			end
-			if n >= all then
-				t.own[a] = nil
-				for other in table.clone(t.workers) do
-					if other == a or not job.own then
-						t.quit(other)
-					end
+		end
+		drawn(a)
+		if now >= all then
+			t.own[a] = nil
+			for other in table.clone(t.workers) do
+				if other == a or not job.own then
+					t.quit(other, "done")
 				end
-				t.perform(a)
 			end
-		elseif what == "stop" then
-			t.quit(a)
+			t.perform(a)
+		elseif job.tap and not job.own then
+			for other in t.workers do
+				if other ~= a then
+					show(other, true)
+				end
+			end
 		end
 	end
-	self:everyTick(function()
+	function t.asked(a, what) -- from a screen: only for tapping
+		local w, now = t.workers[a], os.clock()
+		if not w then
+			return
+		elseif what == "stop" then
+			t.quit(a)
+		elseif not job.tap then
+			return
+		elseif what == "slip" then
+			if now - w.slip > QUICK then
+				w.slip, w.last = now, now
+				Effect:FireAllClients("Slip", job.slip or "Clank", part.Position, a.player.UserId)
+			end
+		elseif what == "step" and t.allowed(a) then
+			w.n += 1
+			if w.n * QUICK > now - w.since + 0.4 then
+				return t.quit(a) -- no hand is that quick
+			end
+			advance(a, 1)
+		end
+	end
+	t.prompt.PromptButtonHoldBegan:Connect(function(player)
+		local actor = not job.tap and Actors.byPlayer(player)
+		if actor then
+			t.join(actor)
+		end
+	end)
+	t.prompt.PromptButtonHoldEnded:Connect(function(player)
+		local actor = not job.tap and Actors.byPlayer(player)
+		if actor then
+			t.quit(actor)
+		end
+	end)
+	self:everyTick(function(dt)
 		for a in table.clone(t.workers) do
-			if not t.active or not t.allowed(a) or not part:IsDescendantOf(workspace) or (a.root.Position - part.Position).Magnitude > (o.range or 10) + 6 then
+			if not t.active or not t.allowed(a) or not part:IsDescendantOf(workspace) or (a.root.Position - part.Position).Magnitude > (o.range or 10) + 4 then
 				t.quit(a)
+			elseif not (job.tap and a.player) then
+				local still = (a.root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude < STILL
+				if still ~= (a.char:GetAttribute("Working") ~= nil) then
+					pose(a, still)
+				end
+				if still then
+					advance(a, dt * all / job.seconds)
+				end
 			end
 		end
 	end)

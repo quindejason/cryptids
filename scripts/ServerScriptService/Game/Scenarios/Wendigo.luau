@@ -781,7 +781,7 @@ return function(kit)
 	local leave = Leave.new(kit, nil, { train, cart })
 	Anywhere.final(kit, {
 		{ part = props.CoalPlace, title = "the engine", label = "Engine", icon = "Engine", job = "Coal", action = "Get steam up", said = "The engine has steam", sound = "TrainWhistle", way = train },
-		{ part = props.CartPlace, title = "the handcar", label = "Handcar", icon = "Handcar", job = "HandCar", action = "Free the handcar", said = "The handcar rolls", sound = "Winch", way = cart },
+		{ part = props.CartPlace, title = "the handcar", label = "Handcar", icon = "Handcar", job = "HandCar", action = "Pump the handcar", said = "The handcar rolls", sound = "Winch", way = cart },
 	}, function(place)
 		leave:unlock(place.way)
 	end)

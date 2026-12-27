@@ -214,10 +214,8 @@ return function(kit)
 		local clear = kit:marker(shrine, "Dark shrine", nil, "Shrine", true)
 		local t
 		t = kit:task(shrine, { action = "Light the candles", object = "Saint Nicholas", job = "Shrine", range = 9,
-			step = function(n) -- a match and a candle, three times
-				if n % 2 == 0 then
-					candle(shrine, n / 2, true)
-				end
+			step = function(n) -- a candle with every one
+				candle(shrine, n, true)
 			end,
 			done = function()
 				work[shrine]()

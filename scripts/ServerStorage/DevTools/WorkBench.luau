@@ -1,22 +1,15 @@
---[[ Does the work of Shared/Jobs with a hand of its own, for looking at it and for timing it. On the client of a playtest, once you are at it:
-       local B = require(WorkBench)   B.play(12, 1)   -> how it went: every step with its second. pace 1 = calm, 2 = in a hurry (it should slip)
-       B.at("Wheel") with H = DevTools/Hand: takes what is needed, goes there and begins. Bigfoot: the kind of part, El Silbon: "Bone", Krampus: "Present", "Shrine", "BigBell",
-                                      Yeti: "Blast", "Wires", "BlastingBox", Skinwalker: "Paint", "Burn", "RoadGate", Wendigo: "Buried", "SignalFire", "Coal", "HandCar"
-       B.hold(x, y, holds)            the hand stays there: for pictures       B.free()   your own hand again ]]
+--[[ Does the work of Shared/Jobs with a hand of its own, for looking at it and for timing it. On the client of a playtest:
+       local B = require(WorkBench)
+       B.at("Buried", H)     with H = DevTools/Hand: takes what is needed and goes there. Bigfoot: "Winch", a pump ("PumpBelt" ..), "TruckStart", "RopeBridge".
+                             El Silbon: "Bone", "Chime", "Tune". Krampus: "Present", "Shrine", "BigBell". Yeti: "Blast", "Wires", "BlastingBox".
+                             Skinwalker: "Paint", "Burn", "RoadGate". Wendigo: "Buried", "SignalFire", "Coal", "HandCar"
+       B.play(12)            does it, held or tapped, and says how long it took. B.play(12, 2): lets go after 2 seconds, or after 2 good taps ]]
 local player = game:GetService("Players").LocalPlayer
-local Jobs = require(game.ReplicatedStorage.Shared.Jobs)
 local B = {}
-
-function B.hold(x, y, on)
-	player:SetAttribute("TestHand", Vector3.new(x, y, on and 1 or 0))
-end
-function B.free()
-	player:SetAttribute("TestHand", nil)
-end
 
 -- Where that is done tonight, and from which side you get at it
 function B.find(name)
-	local says = ({ Bone = "Bury the bone", Present = "Fill the boots", Shrine = "Light the candles", BigBell = "Ring the bell", Blast = "Blast the slide", Wires = "Join the wires", BlastingBox = "Blast it open", Buried = "Dig them out", Winch = "Turn the winch", SignalFire = "Light the signal", Coal = "Get steam up", HandCar = "Free the handcar", Chime = "Ring the chime", Tune = "Play his tune", Power = "Fix the fuses", Paint = "Paint it blue", Burn = "Burn the nest", RoadGate = "Open the gate" })[name]
+	local says = ({ Bone = "Bury the bone", Present = "Fill the boots", Shrine = "Light the candles", BigBell = "Ring the bell", Blast = "Blast the slide", Wires = "Join the wires", BlastingBox = "Blast it open", Buried = "Dig them out", Winch = "Turn the winch", SignalFire = "Light the signal", Coal = "Get steam up", HandCar = "Pump the handcar", PumpBelt = "Fit the belt", PumpFuel = "Pour in the fuel", PumpPlugs = "Screw in the plugs", PumpHose = "Fit the hose", PumpClog = "Clear the intake", TruckStart = "Crank the engine", RopeBridge = "Lower the bridge", Chime = "Ring the chime", Tune = "Play his tune", Power = "Fix the fuses", Paint = "Paint it blue", Burn = "Burn the nest", RoadGate = "Open the gate" })[name]
 	for _, d in workspace.ActiveMap:GetDescendants() do
 		if d:IsA("ProximityPrompt") then
 			local part = d:FindFirstAncestorWhichIsA("BasePart")
@@ -47,112 +40,84 @@ function B.at(name, H)
 	if not part then
 		return "no " .. name .. " tonight"
 	end
-	if not table.find({ "Buried", "Shrine", "BigBell", "Blast", "Wires", "BlastingBox", "Winch", "Power", "Chime", "Tune", "SignalFire", "Coal", "HandCar", "Paint", "Burn", "RoadGate" }, name) then
+	if name == "Bone" or name == "Present" then
 		game.ReplicatedStorage.Remotes.Dev:FireServer("Give", name)
 		task.wait(0.4)
 	end
 	H.go(part.Position + way * 4.5 + Vector3.new(0, 1.5, 0), part.Position)
-	H.press(part, 0.1)
-	task.wait(0.7)
-	return name .. ": " .. tostring(player.PlayerGui.Work:GetAttribute("Job"))
+	task.wait(0.5)
+	return name .. ": " .. tostring(B.prompt())
 end
 
-function B.play(seconds, pace, till)
-	pace = pace or 1
-	local gui = player.PlayerGui:WaitForChild("Work")
-	local job = Jobs[gui:GetAttribute("Job") or ""]
-	if not job then
-		return "nobody is at it"
+-- The prompt you see now
+function B.prompt()
+	local me, best, near = player.Character.PrimaryPart.Position, nil, 16
+	for _, d in workspace.ActiveMap:GetDescendants() do
+		if d:IsA("ProximityPrompt") and d.Enabled then
+			local part = d:FindFirstAncestorWhichIsA("BasePart")
+			if part and (part.Position - me).Magnitude < near then
+				best, near = d, (part.Position - me).Magnitude
+			end
+		end
 	end
-	local from, out, was, slips = os.clock(), {}, nil, 0
+	return best
+end
+-- Does the job in front of you as a person would. seconds = no longer than that. For a held one let go after `till` seconds, if given; for taps stop after `till` good ones.
+-- Every line of the answer: seconds, how far (0 to 1)
+function B.play(seconds, till)
+	local p = B.prompt()
+	if not p then
+		return "nothing to do here"
+	end
+	local part, from, out, slips = p:FindFirstAncestorWhichIsA("BasePart"), os.clock(), {}, 0
 	local link = game.ReplicatedStorage.Remotes.Effect.OnClientEvent:Connect(function(kind)
 		slips += kind == "Slip" and 1 or 0
 	end)
-	local since, a, last = os.clock(), 1, os.clock()
-	while os.clock() - from < seconds and gui:GetAttribute("Job") do
-		local n = gui:GetAttribute("Step") or 0
-		if n ~= was then
-			table.insert(out, n .. "@" .. math.round((os.clock() - from) * 10) / 10)
-			was, since = n, os.clock()
+	local held, last, good = p:GetAttribute("Job"), -1, 0
+	p:InputHoldBegin()
+	if not held then
+		task.wait(0.1)
+		p:InputHoldEnd()
+	end
+	local gui = player.PlayerGui.Beat
+	local lit, hook
+	for _, f in gui:GetDescendants() do
+		if f:IsA("Frame") and f.ZIndex == 3 and f.Size.X.Offset == 6 then
+			hook = f
+			for _, g in f.Parent:GetChildren() do
+				if g:IsA("Frame") and g ~= f then
+					lit = g
+				end
+			end
 		end
-		if till and n == till then
-			break
+	end
+	local pressed = 0
+	while os.clock() - from < seconds and part:IsDescendantOf(workspace) and p:IsDescendantOf(workspace) do
+		local far = part:GetAttribute("Work") or 0
+		if far - last > 0.099 or far < last then
+			table.insert(out, string.format("%.1f:%.2f", os.clock() - from, far))
+			last = far
 		end
-		local s, i = nil, n
-		for _, q in job.stages do
-			if i <= q.n then
-				s = q
+		if held then
+			if till and os.clock() - from > till then
 				break
 			end
-			i -= q.n
-		end
-		local t, dt = os.clock() - since, os.clock() - last
-		last = os.clock()
-		if not s or n == 0 then
-			B.hold(0, 0, false)
-		elseif s.kind == "turn" then
-			a -= dt * 7 * pace
-			local c, r = s.at[i] or s.at[1], 0.62 * (s.wide or 1.25)
-			B.hold(c.X + math.cos(a) * r, c.Y + math.sin(a) * r, true)
-		elseif s.kind == "pour" then -- a person sees the light and follows it. This one follows it on the screen, too
-			local track
-			for _, d in gui:GetDescendants() do
-				if d:IsA("Frame") and d.Visible and d.AbsoluteSize.X > 10 and d.AbsoluteSize.X < 18 and d.AbsoluteSize.Y > 100 then
-					track = d
-				end
+		elseif gui.Enabled and os.clock() > pressed and math.abs(lit.Position.X.Scale - hook.Position.X.Scale) < 0.08 then
+			if till and good >= till then
+				break
 			end
-			local lit = track and track:FindFirstChildOfClass("Frame")
-			B.hold(0, lit and (1 - lit.Position.Y.Scale) * 2.2 - 1.1 + (pace > 1 and 0.6 or 0) or 0, true)
-		elseif s.kind == "fit" then
-			local p = s.pieces[i]
-			local start = gui:GetAttribute("Swapped") and s.pieces[3 - i].from or p.from
-			local to = p.to
-			if p.on then
-				local q = CFrame.new(job.item[1]) * job.item[2] * (p.on * job.item[3])
-				to = Vector2.new(q.X, q.Y)
-			end
-			local k = math.clamp((t - 0.35) * 2 * pace, 0, 1)
-			local at = start:Lerp(to, k)
-			B.hold(at.X, at.Y, t > 0.2 and t < 1.2)
-			if t > 1.6 then
-				since = os.clock()
-			end
-		elseif s.kind == "beat" then -- presses when the hook is in the light, as a person would
-			local lit, hook
-			for _, f in player.PlayerGui.Beat:GetDescendants() do
-				if f:IsA("Frame") and f.ZIndex == 3 and f.Size.X.Offset == 6 then
-					hook = f
-					for _, g in f.Parent:GetChildren() do
-						if g:IsA("Frame") and g ~= f then
-							lit = g
-						end
-					end
-				end
-			end
-			if lit and os.clock() > (B.next or 0) and math.abs(lit.Position.X.Scale - hook.Position.X.Scale) < 0.05 then
-				B.next = os.clock() + 0.8
-				local press = game.ReplicatedStorage.Inputs.Hands.Press
-				press:Fire(true)
-				press:Fire(false)
-			end
-		elseif s.kind == "stroke" then
-			local flip = s.sides and i % 2 == 0 and -1 or 1
-			local up = s.sides and ({ 0.45, 0.45, -0.45, -0.45 })[(i - 1) % 4 + 1] or 0 -- as in Client/Work
-			local f, g = Vector2.new(s.from.X * flip, s.from.Y + up), Vector2.new(s.to.X * flip, s.to.Y + up)
-			local long = (g - f).Magnitude
-			local speed = (s.fast and s.fast * 2.4 or (s.limit or 6) * 0.6) * pace
-			local k = (t - 0.18) * speed / long
-			local at = f:Lerp(g, math.clamp(k, 0, 1))
-			B.hold(at.X, at.Y, t > 0.08)
-			if k > 1.6 then
-				since = os.clock()
-			end
+			pressed, good = os.clock() + 0.6, good + 1
+			local press = game.ReplicatedStorage.Inputs.Hands.Press
+			press:Fire(true)
+			press:Fire(false)
 		end
 		task.wait()
 	end
+	if held then
+		p:InputHoldEnd()
+	end
 	link:Disconnect()
-	B.free()
-	return string.format("%.1f s, %d slips: %s", os.clock() - from, slips, table.concat(out, " "))
+	return string.format("%.1f s, %d slips, %s: %s", os.clock() - from, slips, p.Parent and "open" or "done", table.concat(out, " "))
 end
 
 return B
