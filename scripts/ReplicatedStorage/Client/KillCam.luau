@@ -57,6 +57,7 @@ end
 -- inside the stalks. The camera looks for a side without them first, and what still comes between turns nearly invisible, for this player only.
 local THIN = 0.88
 local plants, plantsOf, close, faded = {}, nil, {}, {}
+local caught = false
 local lane = {} -- those that the camera itself passes on its way around: thin from the start, or it would fly through them
 local function plant(p)
 	if p:IsA("BasePart") and not p.CanQuery and not p.CanCollide and p.Transparency < 0.9 and p.Size.Y > 2.4 and math.max(p.Size.X, p.Size.Y, p.Size.Z) < 40 then
@@ -107,6 +108,14 @@ local function crosses(p, from, to) -- does the way from the camera to them go t
 	end
 	return true
 end
+local function around(at, far)
+	close = {}
+	for _, p in plants do
+		if p.Parent and (p.Position - at).Magnitude < far then
+			table.insert(close, p)
+		end
+	end
+end
 local function part(from, to, dt) -- from = nil: they all come back
 	for _, p in from and close or {} do
 		if not faded[p] and (lane[p] or crosses(p, from, to)) then
@@ -147,12 +156,7 @@ local function begin(char, them)
 	local camera = workspace.CurrentCamera
 	local new = { from = seen or camera.CFrame, at = os.clock(), fov = seenFov or camera.FieldOfView }
 	local pivot = them and root.Position:Lerp(them.PrimaryPart.Position, 0.5) or root.Position + look * 2
-	close = {}
-	for _, p in plants do
-		if p.Parent and (p.Position - pivot).Magnitude < far + 14 then
-			table.insert(close, p)
-		end
-	end
+	around(pivot, far + 14)
 	local best = -math.huge
 	for i, side in FROM[char:GetAttribute("CryptidId")] or SIDES do
 		local yaw = base + math.rad(side)
@@ -316,7 +320,18 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		lit(1 - smooth(t), shot.mid)
 	elseif char then
 		field()
-		part(nil, nil, dt)
+		local monster = View.playing() and char:GetAttribute("BeingKilled") and View.cryptid()
+		local face = monster and monster:FindFirstChild("Head")
+		if face then -- and whoever is caught sees who has them, not the stalks between
+			if not caught then
+				caught, lane = true, {}
+				around(face.Position, 30)
+			end
+			part(camera.CFrame.Position, face.Position, dt)
+		else
+			caught = false
+			part(nil, nil, dt)
+		end
 		seen, seenFov = camera.CFrame, camera.FieldOfView
 	end
 end)
