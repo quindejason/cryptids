@@ -1095,3 +1095,10 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Before:** icon 79043511766670, thumbnail 126075416963813. Copies in `art/ui/game/before-2026-12-27/`.
 - **Symbols:** 48 on two sheets (111037349075903, 133510723396181), cut by `art/ui/symbols.py`. In `Shared/Art`, with new names in `Shared/Config`, `Client/Hud` and three scenarios. The snow around the Yeti's head is left out, it was only noise at small sizes.
 - **Tested:** all six scripts compile, every icon name in the scripts has a cell, both sheets load in the shared place, looked at in 19, 26, 38 and 100 pixels outside the game. **Untested:** in a round, on a phone, a real purchase.
+### 2026-12-27 00:35 ET | bradyf81's Claude (light)
+**Colour, light and life on the Wendigo's map: finished in my own test copy, not in the shared place, not published.** New files are in `main`, the three changed scripts on the branch `wendigo-light` until Brady says yes. Brady said "do those things as u want best see fit"; the look itself is my proposal, he hasn't judged it yet.
+- **New:** `Client/Alive` (ravens, snow off the boughs, bending flames, halos round lamps), `Game/Roosts`, `CinemaBuilders/WendigoLight`. **Changed:** his row in `Client/Night`, one line in `Client/Start`, lamps in `Scenarios/Wendigo`.
+- **For players:** warm = work or shelter, amber then green = the way out, nothing on the map is red any more. Running under ravens tells everybody near by that somebody ran.
+- **Found:** a leftover `Lighting.ColorCorrection` in the place greys every map (saturation -0.3). Left alone, because all maps were tuned with it.
+- **Tested with bots:** whole rounds from both sides, no errors from the game's scripts, nothing clips, 60 frames a second before and after on Brady's PC. **Not tested:** a phone, real people, the small map for 3 and 4 players, the closing films in the new light.
+- Everything about it, numbers included: `method/builds/wendigo-light.md`. Pictures: `art/light/`.
