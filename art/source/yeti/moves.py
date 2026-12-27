@@ -72,28 +72,41 @@ SPEC["Acts"] = {
 HUG = dict(LeftHand=(.55, .3, 0), RightHand=(.55, .3, 0))
 hug = lambda sh, el, **o: dict(pair((sh * .42, 66, 22), (el * .86, 0, 0), (20, 0, 0)), **HUG, **o)                         # y 66 lays his forearms across, not up
 SPEC["Kill"] = [
+    # Why the first one looked bad (Brady, 27 Dec 2026: "yeti looks kinda bad"), held against the Wendigo's frame by frame: he stood still for a second and a half,
+    # the squeezes moved a fifth of a stud under the fur, and nothing carried weight. Now every part moves his whole body, as lifting 70 kilos does:
+    # down to take them round the middle, legs drive up and his back leans away from the load, he shakes them as a bear shakes what it holds,
+    # arches right back for the squeeze that ends it, and then only opens his arms.
     (0, dict(pair((86, 0, 40), (12, 0, 0)), Hips=(-12, 0, 0), Waist=(-18, 0, 0), Head=(16, 0, 0), Jaw=(.8, 0, 0), **OPEN)),
-    (.22, hug(70, 62, Hips=(-16, 0, 0), Waist=(-20, 0, 0), Head=(22, 0, 0), Shift=(0, -.08, 0), Knees=(.45, 0, 0), Jaw=(.5, 0, 0)), "snap"),
-    (.62, hug(78, 78, Hips=(5, 0, 0), Waist=(8, 0, 0), Head=(-6, 0, 0), Knees=(.35, 0, 0), Jaw=(.15, 0, 0))),
-    (.90, hug(78, 76, Hips=(6, 0, 0), Waist=(11, 0, 0), Head=(-10, 0, 6), Knees=(.35, 0, 0), Jaw=(.05, 0, 0))),
-    (1.04, hug(80, 92, Hips=(2, 0, 0), Waist=(1, 0, 0), Head=(4, 0, 10), Knees=(.4, 0, 0), Jaw=(.7, 0, 0)), "snap"),
-    (1.36, hug(80, 88, Hips=(4, 3, 0), Waist=(5, 6, 0), Head=(0, 6, 8), Knees=(.4, 0, 0), Jaw=(.35, 0, 0))),
-    (1.50, hug(80, 96, Hips=(2, -3, 0), Waist=(0, -6, 0), Head=(8, -4, 12), Knees=(.4, 0, 0), Jaw=(1, 0, 0)), "snap"),
-    (1.95, hug(78, 94, Hips=(4, 0, 0), Waist=(5, 0, 0), Head=(14, 0, 4), Knees=(.35, 0, 0), Jaw=(.9, 0, 0))),
-    (2.20, dict(pair((64, 0, 26), (30, 0, 0)), Hips=(-6, 0, 0), Waist=(-10, 0, 0), Head=(-8, 0, 0), Shift=(0, -.03, 0), Knees=(.4, 0, 0), Jaw=(.4, 0, 0), **OPEN)),
-    (3.0, dict(pair((24, 0, 10), (30, 0, 0), (-14, 0, 0)), Hips=(-9, 0, 0), Waist=(-18, 0, 0), Head=(-14, 0, 8), Shift=(0, -.04, 0), Knees=(.35, 0, 0), Jaw=(.22, 0, 0), **WAIT)),
+    (.22, hug(66, 58, Hips=(-22, 0, 0), Waist=(-28, 0, 0), Head=(24, 0, 0), Shift=(0, -.15, -.04), Knees=(.6, 0, 0), Jaw=(.5, 0, 0)), "snap"),
+    (.48, hug(74, 74, Hips=(-4, 0, 0), Waist=(-4, 0, 0), Head=(10, 0, 0), Shift=(0, -.05, 0), Knees=(.4, 0, 0), Jaw=(.3, 0, 0))),
+    (.70, hug(46, 80, Hips=(10, 0, 0), Waist=(15, 0, 0), Head=(-2, 0, 0), Shift=(0, 0, .05), Knees=(.25, 0, 0), Jaw=(.15, 0, 0))),
+    (.90, hug(50, 78, Hips=(7, 0, 0), Waist=(10, 0, 0), Head=(2, 0, 6), Shift=(0, -.02, .03), Knees=(.3, 0, 0), Jaw=(.1, 0, 0))),
+    (1.04, hug(74, 94, Hips=(0, 0, 0), Waist=(-7, 0, 0), Head=(12, 0, 8), Shift=(0, -.05, 0), Knees=(.42, 0, 0), Jaw=(.7, 0, 0)), "snap"),
+    (1.20, hug(56, 90, Hips=(4, 10, 3), Waist=(6, 18, 4), Head=(6, 8, 6), Shift=(.05, -.03, 0), Knees=(.4, 0, 0), Jaw=(.5, 0, 0))),
+    (1.36, hug(56, 90, Hips=(4, -10, -3), Waist=(6, -18, -4), Head=(6, -8, -6), Shift=(-.05, -.03, 0), Knees=(.4, 0, 0), Jaw=(.6, 0, 0))),
+    (1.50, hug(36, 98, Hips=(12, 0, 0), Waist=(21, 0, 0), Head=(16, 0, 0), Shift=(0, .01, .07), Knees=(.22, 0, 0), Jaw=(1, 0, 0)), "snap"),
+    (1.82, hug(40, 96, Hips=(10, 0, 0), Waist=(17, 0, 0), Head=(12, 0, 5), Shift=(0, 0, .06), Knees=(.25, 0, 0), Jaw=(1, 0, 0))),
+    (2.08, hug(70, 88, Hips=(-3, 0, 0), Waist=(-7, 0, 0), Head=(-6, 0, 4), Shift=(0, -.03, 0), Knees=(.35, 0, 0), Jaw=(.5, 0, 0))),
+    (2.25, dict(pair((64, 0, 30), (30, 0, 0)), Hips=(-6, 0, 0), Waist=(-10, 0, 0), Head=(-8, 0, 0), Shift=(0, -.03, 0), Knees=(.4, 0, 0), Jaw=(.4, 0, 0), **OPEN)),
+    (2.50, dict(pair((40, 0, 18), (30, 0, 0)), Hips=(-9, 0, 0), Waist=(-16, 0, 0), Head=(-14, 0, 4), Shift=(0, -.04, 0), Knees=(.38, 0, 0), Jaw=(.3, 0, 0), **OPEN)),
+    (3.0, dict(pair((24, 0, 10), (30, 0, 0), (-14, 0, 0)), Hips=(-9, 0, 0), Waist=(-18, 0, 0), Head=(-16, 0, 8), Shift=(0, -.04, 0), Knees=(.35, 0, 0), Jaw=(.22, 0, 0), **WAIT)),
 ]
 L, R = (.9, .1, .45), (-.9, .1, .45)                                                                # his hands meet behind your back
+SIDE = -1                                                                                           # which way his shake carries you (checked in a render)
 SPEC["Victim"] = {"near": 3.4, "limp": 1.50, "long": 3.0, "ends": "still", "fight": (62, 34, 46), "loose": (12, 58, 16), "keys": [
     (.22, (0, -1.25, -3.0), (0, 0, 1), (0, 1, 0), L, R, "snap"),
-    (.46, (0, .35, -2.75), (0, .10, 1), (0, 1, -.10), L, R),
-    (.70, (0, 1.10, -2.50), (0, .16, 1), (0, 1, -.16), L, R),
-    (.96, (0, 1.10, -2.50), (.03, .18, 1), (.03, 1, -.18), L, R),
-    (1.04, (0, 1.14, -2.30), (.03, .34, 1), (.05, 1, -.34), L, R, "snap"),
-    (1.36, (.04, 1.12, -2.36), (.05, .28, 1), (.03, 1, -.28), L, R),
-    (1.50, (-.04, 1.16, -2.22), (-.05, .55, 1), (-.08, 1, -.55), L, R, "snap"),
-    (1.98, (0, 1.12, -2.30), (.05, .50, 1), (.16, 1, -.50), L, R),
-    (2.14, (0, .60, -2.75), (.05, .42, 1), (.20, 1, -.42), L, R),
+    (.48, (0, .30, -2.80), (0, .08, 1), (0, 1, -.08), L, R),
+    (.70, (0, 1.10, -1.85), (0, .34, 1), (0, 1, -.34), L, R),
+    (.90, (0, 1.00, -1.95), (.03, .28, 1), (.03, 1, -.28), L, R),
+    (1.04, (0, .95, -2.30), (.03, .36, 1), (.05, 1, -.36), L, R, "snap"),
+    (1.20, (SIDE * .65, 1.00, -2.00), (-SIDE * .32, .30, 1), (SIDE * .10, 1, -.30), L, R),
+    (1.36, (-SIDE * .65, 1.00, -2.00), (SIDE * .32, .30, 1), (-SIDE * .10, 1, -.30), L, R),
+    (1.50, (0, 1.30, -1.50), (0, .62, 1), (0, 1, -.62), L, R, "snap"),
+    (1.82, (0, 1.20, -1.60), (.05, .56, 1), (.14, 1, -.56), L, R),
+    (2.08, (0, .75, -2.50), (.05, .40, 1), (.18, 1, -.40), L, R),
+    # he opens his arms and you fall as things fall: 1.2 studs in the first tenth of a second, 4.3 by the second
+    (2.25, (0, .45, -2.85), (.05, .40, 1), (.20, 1, -.40), L, R),
+    (2.36, (0, -.75, -3.05), (.08, .70, .70), (.14, .70, -.70)),
     (2.46, (0, -3.72, -3.5), (.10, .95, .30), (.10, .30, -.95), "snap"),
     (2.60, (0, -3.98, -3.6), (.10, .97, .22), (.10, .22, -.97)),
     (3.0, (0, -4.02, -3.6), (.10, .97, .22), (.10, .22, -.97)),

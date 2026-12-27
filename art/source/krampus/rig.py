@@ -99,7 +99,7 @@ def tongue_weights(P):
 def under_basket(P, more=0.0):
     """1 where the basket lies against his back: no fur there, it would come through the wicker."""
     x, y, z = P.T
-    return S(1.16 + more, .86 + more, np.abs(x)) * S(.1, .35, y) * S(5.7, 6.0, z) * S(9.2, 8.9, z)
+    return S(1.75 + more, 1.35 + more, np.abs(x)) * S(.1, .35, y) * S(4.9, 5.2, z) * S(9.25, 8.95, z)
 
 
 def trunk(P, n):

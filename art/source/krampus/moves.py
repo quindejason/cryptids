@@ -61,24 +61,26 @@ SPEC = {
             (1.05, {"Hips": (3, 0, 0), "Waist": (8, 0, 0), "Head": (14, 0, 0), "LeftShoulder": (8, 0, 34), "RightShoulder": (8, 0, 34), "LeftHand": (0, 1, 0), "Jaw": (1, 0, 0), "Tongue1": (20, 0, 0)}),
             (1.7, {}),
         ]},
-        # two turns over his head, let go, and then the haul
-        "Chain": {"long": 2.1, "blendIn": .10, "blendOut": .45, "hit": .62, "keys": [
+        # takes the chain off his belt and swings the hook in a wheel beside him, like a grappling hook: twice round, each turn faster, his hand
+        # a quarter turn ahead of it. Lets go on the way up with a step and his whole body behind it, and the chain runs out through his open hand.
+        # Client/Chain turns the wheel by the same clock: the hook is at the top at .25 and .50, at the bottom at .39 and .60
+        "Chain": {"long": 1.5, "blendIn": .10, "blendOut": .40, "hit": .62, "keys": [
             (0, {}),
-            (.12, {"Hips": (2, 14, 0), "Waist": (4, 22, 4), "Head": (-4, -10, 0), "LeftShoulder": (124, 0, 40), "LeftElbow": (44, 0, 0), "LeftWrist": (-10, 0, 0), "LeftHand": (.9, 0, 0), "RightShoulder": (16, 0, 26), "RightElbow": (46, 0, 0), "Jaw": (.5, 0, 0)}),
-            (.24, {"Hips": (2, 6, 0), "Waist": (5, 10, -3), "Head": (-4, -6, 0), "LeftShoulder": (158, 0, 14), "LeftElbow": (28, 0, 0), "LeftWrist": (12, 0, 0), "LeftHand": (.9, 0, 0), "RightShoulder": (16, 0, 26), "RightElbow": (46, 0, 0)}),
-            (.36, {"Hips": (2, 14, 0), "Waist": (4, 24, 4), "Head": (-4, -12, 0), "LeftShoulder": (128, 0, 42), "LeftElbow": (46, 0, 0), "LeftWrist": (-10, 0, 0), "LeftHand": (.9, 0, 0), "RightShoulder": (16, 0, 26), "RightElbow": (46, 0, 0)}),
-            (.50, {"Hips": (3, 16, 0), "Waist": (6, 28, 0), "Head": (-4, -14, 0), "Shift": (0, 0, .05), "LeftShoulder": (166, 0, 16), "LeftElbow": (54, 0, 0), "LeftWrist": (14, 0, 0), "LeftHand": (.9, 0, 0), "RightShoulder": (24, 0, 28), "RightElbow": (46, 0, 0), "Jaw": (.6, 0, 0), "LeftStep": (.1, -.7, 8)}),
-            (.62, {"Hips": (-14, -16, 0), "Waist": (-24, -26, -4), "Head": (-6, 14, 0), "Shift": (0, -.06, -.07), "LeftShoulder": (96, 0, 2), "LeftElbow": (4, 0, 0), "LeftWrist": (8, 0, 0), "LeftHand": (.1, .8, 0), "RightShoulder": (-16, 0, 30), "RightElbow": (40, 0, 0), "Jaw": (1, 0, 0), "LeftStep": (.05, 1.1, 0)}, "snap"),
-            (.86, {"Hips": (-14, -14, 0), "Waist": (-20, -22, -3), "Head": (-6, 12, 0), "Shift": (0, -.06, -.05), "LeftShoulder": (92, 0, 4), "LeftElbow": (8, 0, 0), "LeftHand": (.95, 0, 0), "RightShoulder": (-6, 0, 28), "RightElbow": (44, 0, 0), "Jaw": (.7, 0, 0), "LeftStep": (.05, 1.1, 0)}),
-            (1.25, {"Hips": (10, 18, 0), "Waist": (12, 34, 4), "Head": (-4, -16, 0), "Shift": (0, -.09, .10), "Knees": (.5, 0, 0), "LeftShoulder": (34, 0, 26), "LeftElbow": (104, 0, 0), "LeftHand": (1, 0, 0), "RightShoulder": (22, 0, 26), "RightElbow": (46, 0, 0), "Jaw": (.9, 0, 0), "LeftStep": (.1, .3, 4), "RightStep": (.1, 1.0, 0)}),
-            (1.6, {"Hips": (8, 16, 0), "Waist": (10, 30, 4), "Head": (-4, -14, 0), "Shift": (0, -.08, .08), "Knees": (.5, 0, 0), "LeftShoulder": (30, 0, 26), "LeftElbow": (108, 0, 0), "LeftHand": (1, 0, 0), "RightShoulder": (20, 0, 26), "RightElbow": (46, 0, 0), "Jaw": (.7, 0, 0)}),
-            (2.1, {}),
+            (.12, {"Hips": (0, 10, 0), "Waist": (-6, 16, 0), "Head": (0, -10, 0), "Knees": (.2, 0, 0), "LeftShoulder": (-12, 0, 14), "LeftElbow": (38, 0, 0), "LeftHand": (.9, 0, 0), "RightShoulder": (14, 0, 24), "RightElbow": (46, 0, 0), "Jaw": (.4, 0, 0)}),
+            (.25, {"Hips": (1, 13, 0), "Waist": (-4, 22, 3), "Head": (-2, -14, 0), "Shift": (0, -.02, .03), "Knees": (.3, 0, 0), "LeftShoulder": (-34, 0, 18), "LeftElbow": (30, 0, 0), "LeftHand": (.9, 0, 0), "RightShoulder": (18, 0, 24), "RightElbow": (46, 0, 0), "Jaw": (.5, 0, 0)}),
+            (.39, {"Hips": (-2, 8, 0), "Waist": (-8, 10, 0), "Head": (-2, -8, 0), "Shift": (0, -.03, 0), "Knees": (.3, 0, 0), "LeftShoulder": (26, 0, 14), "LeftElbow": (46, 0, 0), "LeftHand": (.9, 0, 0), "RightShoulder": (10, 0, 24), "RightElbow": (46, 0, 0), "Jaw": (.5, 0, 0)}),
+            (.50, {"Hips": (2, 16, 0), "Waist": (-2, 30, 4), "Head": (-4, -18, 0), "Shift": (0, -.05, .07), "Knees": (.45, 0, 0), "LeftShoulder": (-48, 0, 20), "LeftElbow": (24, 0, 0), "LeftHand": (.9, 0, 0), "RightShoulder": (24, 0, 26), "RightElbow": (46, 0, 0), "Jaw": (.6, 0, 0), "RightStep": (.1, -.5, 6)}),
+            (.62, {"Hips": (-9, -14, 0), "Waist": (-16, -24, -3), "Head": (-8, 12, 0), "Shift": (0, -.08, -.08), "Knees": (.5, 0, 0), "LeftShoulder": (58, 0, 6), "LeftElbow": (10, 0, 0), "LeftWrist": (10, 0, 0), "LeftHand": (.15, .7, 0), "RightShoulder": (-22, 0, 30), "RightElbow": (40, 0, 0), "Jaw": (1, 0, 0), "RightStep": (.08, 1.1, 0)}, "snap"),
+            (.76, {"Hips": (-10, -16, 0), "Waist": (-18, -28, -3), "Head": (-8, 14, 0), "Shift": (0, -.09, -.10), "Knees": (.5, 0, 0), "LeftShoulder": (90, 0, 4), "LeftElbow": (6, 0, 0), "LeftWrist": (4, 0, 0), "LeftHand": (.3, .5, 0), "RightShoulder": (-26, 0, 30), "RightElbow": (38, 0, 0), "Jaw": (.9, 0, 0), "RightStep": (.05, 1.1, 0)}),
+            (1.05, {"Hips": (-8, -10, 0), "Waist": (-14, -18, -2), "Head": (-2, 9, 0), "Shift": (0, -.06, -.05), "Knees": (.4, 0, 0), "LeftShoulder": (84, 0, 6), "LeftElbow": (14, 0, 0), "LeftHand": (.55, .2, 0), "RightShoulder": (-8, 0, 28), "RightElbow": (42, 0, 0), "Jaw": (.6, 0, 0), "RightStep": (.05, 1.1, 0)}),
+            (1.5, {}),
         ]},
-        # somebody is on the chain: he leans back and hauls them in, pull after pull (Client/Chain stops it when it is over)
-        "Reel": {"long": 14.0, "blendIn": .16, "blendOut": .30, "keys": [(0, {})] + [k for i in range(14) for k in (
-            (.30 + .95 * i, {"Hips": (-9, -8, 0), "Waist": (-14, -14, -2), "Head": (-4, 8, 0), "Shift": (0, -.06, -.03), "Knees": (.4, 0, 0), "LeftShoulder": (88, 0, 4), "LeftElbow": (10, 0, 0), "LeftHand": (1, 0, 0), "RightShoulder": (4, 0, 28), "RightElbow": (46, 0, 0), "Jaw": (.45, 0, 0)}),
-            (.72 + .95 * i, {"Hips": (9, 14, 0), "Waist": (11, 26, 4), "Head": (-4, -13, 0), "Shift": (0, -.09, .08), "Knees": (.5, 0, 0), "LeftShoulder": (38, 0, 24), "LeftElbow": (98, 0, 0), "LeftHand": (1, 0, 0), "RightShoulder": (20, 0, 26), "RightElbow": (46, 0, 0), "Jaw": (.8, 0, 0)}),
-        )] + [(14.0, {})]},
+        # hand over hand: one reaches out along the chain and takes hold, the other pulls to his hip and lets go. He rocks back with every pull.
+        # Client/Chain plays it, slower while somebody is fighting on the other end
+        "Reel": {"long": 14.4, "blendIn": .14, "blendOut": .30, "keys": [(0, {})] + [k for i in range(24) for k in (
+            (.10 + .6 * i, {"Hips": (-6, -8, 0), "Waist": (-10, -14, -2), "Head": (-4, 8, 0), "Shift": (0, -.06, -.02), "Knees": (.4, 0, 0), "LeftShoulder": (84, 0, 2), "LeftElbow": (12, 0, 0), "LeftHand": (1, 0, 0), "RightShoulder": (30, 0, 10), "RightElbow": (100, 0, 0), "Jaw": (.5, 0, 0)}),
+            (.40 + .6 * i, {"Hips": (-5, 8, 0), "Waist": (-8, 14, 2), "Head": (-4, -8, 0), "Shift": (0, -.07, .03), "Knees": (.45, 0, 0), "LeftShoulder": (30, 0, 12), "LeftElbow": (100, 0, 0), "LeftHand": (1, 0, 0), "RightShoulder": (84, 0, -4), "RightElbow": (12, 0, 0), "Jaw": (.75, 0, 0)}),
+        )] + [(14.4, {})]},
         # runs a claw down a list that only he can see, finds the line, taps it, and looks up
         "Name": {"long": 2.6, "blendIn": .2, "blendOut": .45, "keys": [
             (0, {}),
@@ -103,23 +105,28 @@ SPEC = {
         (1.54, dict(HOLD, Hips=(6, 10, 0), Waist=(12, 20, 6), Head=(-2, -14, 0), Shift=(0, 0, .03), LeftShoulder=(186, 0, 4), LeftElbow=(20, 0, 0), Jaw=(.8, 0, 0)), "snap"),
         (1.70, dict(HOLD, Hips=(2, 8, 0), Waist=(5, 15, 4), Head=(-6, -4, 0), Shift=(0, -.01, .02), LeftShoulder=(188, 0, 6), LeftElbow=(62, 0, 0), LeftHand=(.05, .7, 0), Jaw=(.6, 0, 0))),
         # you land in it, and his knees give a little
-        (1.90, dict(HOLD, Hips=(-10, 0, 0), Waist=(-18, 0, 0), Head=(4, 0, 0), Shift=(0, -.09, -.02), Knees=(.6, 0, 0), LeftShoulder=(150, 0, 12), LeftElbow=(96, 0, 0), LeftHand=(.3, .3, 0), Basket=(9, 0, 0), Jaw=(.2, 0, 0)), "snap"),
+        (1.96, dict(HOLD, Hips=(-10, 0, 0), Waist=(-18, 0, 0), Head=(4, 0, 0), Shift=(0, -.09, -.02), Knees=(.6, 0, 0), LeftShoulder=(150, 0, 12), LeftElbow=(96, 0, 0), LeftHand=(.3, .3, 0), Basket=(9, 0, 0), Jaw=(.2, 0, 0)), "snap"),
         (2.14, dict(HOLD, Hips=(-1, 0, 0), Waist=(-3, 0, 0), Head=(2, 0, 0), Shift=(0, -.005, 0), LeftShoulder=(112, 0, 14), LeftElbow=(102, 0, 0), LeftHand=(.4, 0, 0), Basket=(-4, 0, 0), Jaw=(.2, 0, 0))),
         # one look back at the basket
         (2.40, dict(HOLD, Hips=(-4, 4, 0), Waist=(-9, 12, 0), Head=(-2, 44, 8), Shift=(0, -.02, 0), LeftShoulder=(52, 0, 14), LeftElbow=(76, 0, 0), LeftHand=(.3, .2, 0), Jaw=(.85, 0, 0), Tongue1=(24, 0, 0), Tongue2=(22, 0, 10))),
         (2.6, dict(HOLD, Hips=(-4, 4, 0), Waist=(-9, 12, 0), Head=(-4, 40, 6), Shift=(0, -.02, 0), LeftShoulder=(40, 0, 14), LeftElbow=(66, 0, 0), LeftHand=(.3, .2, 0), Jaw=(.6, 0, 0))),
     ],
     # where that puts you: { seconds, the middle of your body, where you face, where your head points, where his left hand has you }
-    "Victim": {"near": 3.4, "limp": 9, "long": 2.6, "ends": "gone", "inside": 1.70, "fight": (62, 26, 74), "loose": (20, 30, 20), "keys": [
+    # The basket is big enough for a whole avatar (gear.py), so nothing is hidden by a trick: you are let go at the top of the swing, curl up in the air
+    # (tuck), and fall in as things fall, 5.6 studs in 0.24 s. inside = when your own screen goes dark
+    "Victim": {"near": 3.4, "limp": 9, "long": 2.6, "ends": "gone", "inside": 1.90, "real": True, "tuck": (1.60, 1.90), "fight": (62, 26, 74), "loose": (20, 30, 20), "keys": [
         (.12, (0, -2.6, -4.1), (0, 0, 1), (0, 1, 0), GRIP),
         (.36, (-.30, 1.0, -4.1), (.05, -.10, 1), (0, 1, .10), GRIP, "snap"),
         (.70, (-.30, .85, -4.0), (.05, -.06, 1), (.05, 1, .06), GRIP),
         (1.12, (-.30, .85, -4.0), (.05, -.06, 1), (-.05, 1, .06), GRIP),
         (1.32, (.10, -.5, -4.0), (.15, .10, 1), (0, 1, -.12), GRIP),
         (1.50, (-1.5, 4.6, -2.3), (.10, -.45, .9), (0, .9, .45), GRIP),
-        (1.62, (-1.0, 6.5, .5), (0, -.25, 1), (0, 1, .25)),
-        (1.72, (-.2, 6.2, 1.9), (0, 0, 1), (0, 1, 0)),
-        (1.90, (0, 2.3, 1.6), (0, .42, .9), (0, .9, -.42), "snap"),
-        (2.6, (0, 1.9, 1.8), (0, .28, 1), (0, 1, -.28)),
+        (1.62, (-1.0, 6.5, .6), (0, -.25, 1), (0, 1, .25)),
+        (1.72, (-.2, 6.3, 1.9), (0, -.1, 1), (0, 1, .1)),
+        (1.84, (.1, 4.9, 2.05), (0, 0, 1), (0, 1, 0)),
+        (1.90, (.25, 3.1, 2.1), (0, .05, 1), (0, 1, -.05)),
+        (1.96, (.25, 1.0, 2.25), (0, .1, 1), (0, 1, -.1), "snap"),
+        (2.10, (.25, .85, 2.25), (0, .12, 1), (0, 1, -.12)),
+        (2.6, (.25, .9, 2.25), (0, .1, 1), (0, 1, -.1)),
     ]},
 }

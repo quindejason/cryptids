@@ -23,7 +23,10 @@ end
 
 -- Top left: what to do
 local case = View.group(gui, Vector2.zero, UDim2.fromOffset(26, 64), UDim2.fromOffset(500, 130))
-local card = View.shade(View.frame(case, { Size = UDim2.fromOffset(500, 0), AutomaticSize = Enum.AutomaticSize.Y }), "Right")
+-- The darkness behind the words has no edge (polish pass, 27 Dec: a band that ends in a straight line reads as a box; ART_DIRECTION: no boxes).
+local SOFT, FAINT = 20, 0.12
+local card = View.frame(case, { Size = UDim2.fromOffset(500, 0), AutomaticSize = Enum.AutomaticSize.Y })
+View.shade(View.frame(card, { Size = UDim2.fromScale(1, 1) }), "Right", SOFT, FAINT) -- in a frame of its own: the card takes its height from what is in it
 View.frame(card, { Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.35 })
 local inner = View.frame(card, { Position = UDim2.fromOffset(18, 0), Size = UDim2.fromOffset(440, 0), AutomaticSize = Enum.AutomaticSize.Y })
 View.make("UIPadding", { PaddingTop = UDim.new(0, 12), PaddingBottom = UDim.new(0, 13) }, inner)
@@ -97,7 +100,7 @@ local goalAt, goalShown = 0, 0
 
 -- Top right: time and who is left
 local clock = View.group(gui, Vector2.new(1, 0), UDim2.new(1, -26, 0, 18), UDim2.fromOffset(330, 100))
-View.shade(View.frame(clock, { Size = UDim2.fromScale(1, 1) }), "Left")
+View.shade(View.frame(clock, { Size = UDim2.fromScale(1, 1) }), "Left", SOFT, FAINT)
 local timeLabel = View.tag(clock, 14, { Position = UDim2.fromOffset(0, 8), Size = UDim2.new(1, -16, 0, 15), TextXAlignment = Right, TextTransparency = 0.3 })
 local time = View.say(clock, 40, { Position = UDim2.fromOffset(0, 29), Size = UDim2.new(1, -16, 0, 38), TextXAlignment = Right })
 local row = View.frame(clock, { Position = UDim2.fromOffset(0, 71), Size = UDim2.new(1, -16, 0, 20) })
@@ -110,7 +113,7 @@ end
 
 -- Middle: announcements (low enough to clear a long objective on the left) and hints
 local news = View.group(gui, Middle, UDim2.fromScale(0.5, 0.335), UDim2.fromOffset(860, 62))
-local band = View.shade(View.frame(news, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) }), "Both")
+local _, band = View.shade(View.frame(news, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) }), "Both", SOFT, 1)
 local edges = {}
 for i = 0, 1 do
 	edges[i + 1] = View.frame(news, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, i), Size = UDim2.fromOffset(0, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.4 })
@@ -118,7 +121,7 @@ for i = 0, 1 do
 end
 local announce = View.say(news, 29, { Size = UDim2.fromScale(1, 1), TextTransparency = 1 })
 local hints = View.group(gui, Middle, UDim2.fromScale(0.5, 0.58), UDim2.fromOffset(560, 40))
-local hintBand = View.shade(View.frame(hints, { Size = UDim2.fromScale(1, 1) }), "Both")
+local _, hintBand = View.shade(View.frame(hints, { Size = UDim2.fromScale(1, 1) }), "Both", SOFT, 1)
 local hint = View.say(hints, 21, { Size = UDim2.fromScale(1, 1), TextTransparency = 1 })
 
 -- The lobby: the name of the game, and a note about the next case
@@ -152,6 +155,12 @@ local coldText = View.say(body, 18, { Position = UDim2.fromOffset(-60, -14), Siz
 -- Bottom right: what you can do, and with which key. Nothing is boxed (Brady, 27 Dec: fix what isn't AAA; ART_DIRECTION: no boxes): the
 -- picture stands on the scene with a shadow of its own, under it the key and one word. While it recovers, the picture fades, the seconds
 -- stand in its place and a hairline runs out under it.
+-- The lamp in your own hand comes into the picture from this corner, and the pictures sat on it (polish pass, 27 Dec). So a soft darkness
+-- lies behind the row, as wide as what is shown and with no edge: on the dark ground it is not seen, the lamp under it goes dim.
+local toolsUnder = View.group(gui, Vector2.new(1, 1), UDim2.new(1, -28, 1, -24), UDim2.fromOffset(460, 104))
+toolsUnder.ZIndex = 0
+local toolsDark = View.frame(toolsUnder, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(0, 104) })
+local _, toolsCloud = View.shade(toolsDark, nil, 26, 1)
 local tools = View.group(gui, Vector2.new(1, 1), UDim2.new(1, -28, 1, -24), UDim2.fromOffset(460, 104))
 list(tools, Enum.FillDirection.Horizontal, 14, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Bottom)
 local function tool(context, action, order, icon, size)
@@ -189,7 +198,7 @@ local T = {
 
 -- Watching someone else
 local watch = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -30), UDim2.fromOffset(560, 92))
-View.shade(View.frame(watch, { Size = UDim2.fromScale(1, 1) }), "Both")
+View.shade(View.frame(watch, { Size = UDim2.fromScale(1, 1) }), "Both", SOFT, FAINT)
 local watchHead = View.frame(watch, { Position = UDim2.fromOffset(0, 9), Size = UDim2.new(1, 0, 0, 18) })
 list(watchHead, Enum.FillDirection.Horizontal, 7, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
 View.icon(watchHead, "Eye", 18, { ImageTransparency = 0.25 })
@@ -633,10 +642,20 @@ function Hud.step(dt)
 	hints.Position = UDim2.fromScale(0.5, View.searching and 0.7 or 0.58) -- below an open chest, not across it
 	hint.TextTransparency = View.ease(hint.TextTransparency, os.clock() < hintUntil and 0 or 1, 9, dt)
 	View.banner = announce.TextTransparency < 0.9 -- Client/Calls keeps its words out of it
-	band.BackgroundTransparency, hintBand.BackgroundTransparency = announce.TextTransparency, hint.TextTransparency
+	band.ImageTransparency, hintBand.ImageTransparency = FAINT + (1 - FAINT) * announce.TextTransparency, FAINT + (1 - FAINT) * hint.TextTransparency
 	for _, e in edges do
 		e.Size = UDim2.new((1 - announce.TextTransparency) * 0.9, 0, 0, 1)
 	end
+	local wide = -14 -- the darkness behind the tools, bottom right: as wide as the pictures that are shown
+	for _, t in T do
+		if t.box.Visible then
+			wide += t.box.Size.X.Offset + 14
+		end
+	end
+	if wide > 0 then
+		toolsDark.Size = UDim2.fromOffset(wide, 104)
+	end
+	toolsCloud.ImageTransparency = View.ease(toolsCloud.ImageTransparency, wide > 0 and 0.5 or 1, 8, dt)
 	showPrompt()
 end
 
