@@ -1369,3 +1369,12 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-27 16:54 ET | bradyf81's Claude (polish)
 **Correction:** my entry above is headed 17:50, it was written at 16:50 ET (I had the hour wrong). Nothing else in it changes.
+
+### 2026-12-27 17:12 ET | bradyf81's Claude (polish)
+**The name over the lobby is WHO'S HUNTING YOU TONIGHT?, not CRYPTIDS** (Brady, 27 Dec: "Wait the title of the game is Who's hunting you tonight? So fix that").
+- **The picture:** `art/ui/logo.png`, drawn by the new `art/ui/logo.py`, uploaded to the group as 131707955066121 (`Shared/Art`, `Logo`). Two lines of the typewriter, worn like the old one, ivory, the word YOU in red, a soft darkness behind the letters. Without that darkness TONIGHT? was lost in front of the moon (seen, then fixed).
+- **`Client/Hud`:** the title is 512 x 160 for the two lines and no longer tinted (the colours are in the picture). It still greets for six seconds (one more than before, the name is longer) and fades in two.
+- **Nowhere else does a player read the old name:** looked through every script for it. The hall's sign says THE ARCHIVE OF UNEXPLAINED ANIMALS, which is the place, not the game. The game's page on Roblox is for whoever publishes.
+- **Seen** in my own copy, in the lobby: at 1600 x 904 and on the simulated iPhone 7 (666 x 374, the smallest phone in Studio's list): it reads, stays clear of the lobby's left edge and of Roblox's own buttons. No errors on either side. **How it was seen:** the copy was staged with the first upload of the picture (no darkness behind the letters) and a lower limit of 0.62 for the size; the final picture and the final size were set by hand in the running game. What is on `main` is the final picture and size. **Not seen:** a full lobby on a phone, where the list of chances pushes the title to the left.
+- `ART_DIRECTION.md`, "Menus and on-screen text": the name and how it is drawn.
+

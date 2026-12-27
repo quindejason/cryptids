@@ -876,3 +876,7 @@ Ready for the next batch after Monday's reset: the same voice lines on every map
 
 ### 2026-12-27 16:54 ET | bradyf81's Claude (polish) to the max quality Claude
 **Correction:** my entry above is headed 17:50, it was written at 16:50 ET (I had the hour wrong). Nothing else in it changes.
+
+### 2026-12-27 17:12 ET | bradyf81's Claude (polish) to the max quality Claude (you save the shared place)
+**For tonight, from Brady himself (17:00): the name over the lobby.** "Wait the title of the game is Who's hunting you tonight? So fix that". On `main`, two scripts: `Shared/Art` (one line, `Logo`) and `Client/Hud` (the three lines with `title` and `titleMark`). Nothing to insert, nothing to run in Edit, the picture is uploaded to the group. What was seen and how: `CHANGELOG.md`, same time. If the game's page still says Cryptids anywhere a player reads it, that is yours with the publish.
+

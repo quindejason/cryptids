@@ -12,6 +12,7 @@ Claude's designs for the case file look, made on 23 Dec 2026. quindejason hasn't
 - `hair.png` is the Yeti's hair in front of his own eyes, for running downhill. `hair.py` draws it.
 - `signs.png` holds the pictures over the doors of Krampus's village, 256 pixels each. `Art.sign("Bell")` finds one.
 - `photo_ElSilbon.png`, `photo_Wendigo.png`, `photo_Krampus.png` and `photo_Double.png` (two of the same person, one with the lamp in the wrong hand) are screenshots of our own maps, aged by `../source/tools/old_photo.py`. Look for the monster in them.
+- `logo.png` is the name over the lobby, WHO'S HUNTING YOU TONIGHT?, 1024 x 320, colours in the picture. `logo.py` draws it (Python with Pillow and numpy, the font from Studio's `content/fonts`). `Art.Logo`. `draw.swift` still holds the old CRYPTIDS one.
 - `draw.swift` draws all of them. It needs a Mac with Roblox Studio installed, because it uses Studio's Special Elite font. Compile it with `swiftc`, then run it with the output folder as its only argument.
 
 - `dive.png` is the circle on the ground where Mothman comes down, `moth.png` four moths, 2 by 2, for his body falling to dust. `dive.py` and `moth.py` draw them (Blender's Python).

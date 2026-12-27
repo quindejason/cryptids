@@ -1,7 +1,7 @@
 -- Pictures used by the screens and the lobby. The files are in the repo under
 -- art/ui, with the program that draws them.
 local Art = {
-	Logo = "rbxassetid://81184187581495", -- 1024 x 282
+	Logo = "rbxassetid://131707955066121", -- 1024 x 320: WHO'S HUNTING YOU TONIGHT?, the name of the game (Brady, 27 Dec). Its colours are in the picture (art/ui/logo.py). Before: CRYPTIDS, 81184187581495
 	Paper = "rbxassetid://71541428546734", -- 768 x 1024
 	Scrap = "rbxassetid://80882381335759", -- 768 x 256
 	Clip = "rbxassetid://99916354740918", -- 96 x 240

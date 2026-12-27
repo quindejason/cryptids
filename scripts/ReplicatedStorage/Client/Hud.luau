@@ -130,8 +130,8 @@ local _, hintBand = View.shade(View.frame(hints, { Size = UDim2.fromScale(1, 1) 
 local hint = View.say(hints, 21, { Size = UDim2.fromScale(1, 1), TextTransparency = 1 })
 
 -- The lobby: the name of the game, and a note about the next case
-local title = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 34), UDim2.fromOffset(470, 130))
-local titleMark = View.image(title, Art.Logo, { Size = UDim2.fromScale(1, 1), ImageColor3 = View.Bone })
+local title = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 30), UDim2.fromOffset(512, 160)) -- two lines. On the smallest phone 256 wide: it reads and stays clear of the left edge
+local titleMark = View.image(title, Art.Logo, { Size = UDim2.fromScale(1, 1) }) -- the name of the game: Who's Hunting You Tonight? (Brady, 27 Dec)
 local titleSince -- when you came into the lobby: the name greets you and then leaves the hall to itself
 local lobby = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -30), UDim2.fromOffset(620, 128))
 View.frame(lobby, { Position = UDim2.fromOffset(6, 8), Size = UDim2.fromScale(1, 1), Rotation = -0.6, BackgroundColor3 = View.Black, BackgroundTransparency = 0.55 })
@@ -481,13 +481,13 @@ function Hud.step(dt)
 	local inLobby = phase == "Waiting" or phase == "Countdown"
 
 	-- The name stood over the hall the whole time, across its own sign or the moth under the roof (polish pass, 27 Dec). Now it greets you
-	-- for five seconds and fades in two. The hall carries its own name.
+	-- for six seconds and fades in two.
 	titleSince = inLobby and (titleSince or os.clock()) or nil
-	titleMark.ImageTransparency = titleSince and math.clamp((os.clock() - titleSince - 5) / 2, 0, 1) or 1
+	titleMark.ImageTransparency = titleSince and math.clamp((os.clock() - titleSince - 6) / 2, 0, 1) or 1
 	lobby.Visible, title.Visible = inLobby, inLobby and titleMark.ImageTransparency < 1
 	if inLobby then -- on a phone with a full lobby the list of chances reaches the middle: the name makes room (Hud.edge, set in Start)
 		local wide, half = gui.AbsoluteSize.X, title.AbsoluteSize.X / 2
-		title.Position = UDim2.new(0, math.max(half + 16, math.min(wide / 2, (Hud.edge or wide) - 10 - half)), 0, 34)
+		title.Position = UDim2.new(0, math.max(half + 16, math.min(wide / 2, (Hud.edge or wide) - 10 - half)), 0, 30)
 	end
 	if inLobby then
 		local here = #game:GetService("Players"):GetPlayers()
