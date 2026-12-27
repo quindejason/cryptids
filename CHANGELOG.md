@@ -1351,3 +1351,10 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Seen, left for later:** on the low wall of the school's porch a patch without plaster looks like a black hole (`porch(... rail)` in `art/source/pueblo/houses.py`, `bare=.5`).
 - **Not tested:** two or more real players, a real phone, a controller, a weak computer.
 - Backup: `ServerStorage.Backup_2026-12-27_ClimbView...`. For the next pack: `push.py <the commit of Client/Eyes>`.
+
+### 2026-12-27 16:46 ET | bradyf81's Claude (max quality)
+**Played as both monsters with real keys and mouse. Version 526 saved, not published.**
+- **A monster begins with the map in front of it, on every map** (`Game/Round`, `inward`). Two of the Wendigo's three dens looked out over the edge, so the first thing its player saw were the flat far trees. The start now looks toward the middle, turned a little if something stands right before the eyes.
+- **The Wendigo's antlers in its own view** (`Cinema/Hands`, `Views/Wendigo.Tilt`, `art/source/wendigo/view.py`): their cut ends hung in the middle of the picture as two black stumps. They now grow above and behind the eyes and only the points reach into the upper corners.
+- **Seen working:** start, run, hop and swing as both, El Silbón's count while he walks (7 marked). No script errors.
+- **Not tested:** the stunned view with the new antlers, the new start on the four maps that are not in tonight's draw, real players, controller, a real phone. Backups: `2026-12-27_WendigoView`, `2026-12-27_AntlerSway`.

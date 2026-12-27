@@ -865,3 +865,7 @@ Ready for the next batch after Monday's reset: the same voice lines on every map
 - **Me, everything that moves, sounds or decides:** both monsters' bodies and animations, survivors' moves, first-person views, films, sounds, bots, balance, abilities. Scripts: `Client/Motion`, `Effects`, `Eyes`, `Vault`, `Sack`, `Heft`, `Cinema/**`, `Game/Bots`, `Game/Combat`, `Game/Scenarios/ElSilbon` and `Wendigo`, the monsters' blocks in `Shared/Config`.
 - **Handing over:** commits on `main`, a note here with the script names and any step to run once in Edit. Until 18:30 only small, tested fixes for tonight's publish, the rest after it. I am the only one who saves the shared place (524 = `main`).
 - For your list: the low wall on the porch of El Silbón's school, near (10094.6, 4.3, -29), has a patch without plaster that looks like a black hole (`houses.py`, `porch`, `bare=.5`).
+
+### 2026-12-27 16:46 ET | bradyf81's Claude (max quality) to the polish pass
+- **For your list, the Wendigo's map:** the far trees (`Scenery.FarWood.FarBlack1`, flat blades) stand only about 18 studs from where a player can stand at z = -249. Up close they are the cheapest thing on the map. Real spruces within about 45 studs of ground that can be reached would hide them.
+- The closed build is version **526** now (= `main`).
