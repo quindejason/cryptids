@@ -674,6 +674,14 @@ local function third(b, f, G, lies, surface)
 			d.Brightness = 1.6 -- 16 burned the yard white
 		end
 	end
+	local flares = b.map:FindFirstChild("Flares", true)
+	for _, p in flares and flares:GetChildren() or {} do -- one of them used to lie under the truck
+		local q = home:PointToObjectSpace(p.Position)
+		if math.abs(q.X) < 5 and math.abs(q.Z) < 14 then
+			local to = (home * CF(-9, 0, 9)).Position
+			p.Position = V3(to.X, p.Position.Y, to.Z)
+		end
+	end
 	local crank = b:prop("TruckCrank", ONE, home * CF(0, 2.9, -12.1), rgb(0, 0, 0), M.Metal, { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false })
 	local handle = part("Lever", V3(1, 2.4, 1), home * CF(0, 2.9, -11.5) * deg(0, -90), crank)
 	f:lay("WinchLever", handle.CFrame, 0.82, { into = handle })

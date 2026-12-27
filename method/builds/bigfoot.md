@@ -92,7 +92,7 @@ From 524 to 690 studs across, 137 hiding places, 51 places for parts. A ring pat
 
 **Water in our own terrain slots:** `Game/Flood` reads the ground once with `ReadVoxelChannels` and writes only `LiquidOccupancy`, so the ground keeps its material. Which water: map attributes `Floods` and `Centre`. `ServerScriptService.Flood` starts it when the map comes and puts everything back when it goes. Bigfoot wades (`Swims`), survivors swim.
 
-**The camera:** three weak flashes instead of one strong one (Brady wanted it different from the flare): a second of white, then 30% slower for 2.6 s, never held still, 5 s until the next. All of it is one row in `Config.Charms.Bigfoot`. A camera that is put down keeps what is left in it.
+**The camera:** three weak flashes instead of one strong one (Brady wanted it different from the flare): a second of white, then 30% slower for 2.6 s, never held still, 5 s until the next. **For 1.3 s he can't hit anybody** (`Blind`): without it a blow he had already begun still landed, and the camera felt useless. Whoever keeps running gets from 12 to 26 studs away, whoever stands still is hit after 2.3 s. All of it is one row in `Config.Charms.Bigfoot`. A camera that is put down keeps what is left in it.
 
 **Learned on the way**
 - **A loose place on a map hides what it belongs to.** `Client/Work` hid the pump round the spot you work at, because the spot's nearest model was the whole map. `whole = true` on the job keeps the parent in the picture.
@@ -100,4 +100,17 @@ From 524 to 690 studs across, 137 hiding places, 51 places for parts. A ring pat
 - **A camera of a closing film stood in a tree, one in the truck bed.** Send the film to a running round (`Remotes.Effect:FireAllClients("Closing", ...)`) and look at 1, 3 and 5 seconds.
 - **Two headlamps of 16 burned the yard white** as soon as the truck ran. 1.6 now.
 
-**Tested, on one PC:** every job by hand, both ways out, the 75 seconds, the case file; a whole round with 3 bots (work 106 s, everybody out after 151 s, he stood still); the camera from both sides; him wading. **Not tested:** people, phone, gamepad, the sounds by ear.
+**Tested, on one PC:** every job by hand (winch 11 s, pumps 9 to 11 s, truck 19 s), both ways out, the 75 seconds, all four closing films, the case file; the camera from both sides; him wading. Whole rounds with bots:
+
+| Survivors | Bigfoot | Work done | First out | Over | Got away |
+|---|---|---|---|---|---|
+| 3 | stood still | 106 s | | 159 s | 3 of 3 |
+| 7 (one was a player who stood still and couldn't be hurt) | hunted | about 135 s | about 50 s later | 277 s | 2 of 7: 3 caught, 2 left behind. 9 chases, 14 s on average, 4 got away |
+
+**Not tested:** people, phone, gamepad, the sounds by ear, a whole round with a person as Bigfoot.
+
+### Putting it into a place that has the old map
+1. All scripts named in `MESSAGES.md`, 26 Dec, 21:35 ET.
+2. The new models into the kit, in Edit: `require(ServerStorage.CinemaBuilders.Forge:Clone()).sort(game:GetObjects("rbxassetid://72261607488462")[1], "PineGear")`. It adds `Pump`, `PumpBelt`, `PumpPlugs`, `PumpHose`, `PumpClog`, `BridgeLeaf`, `HandCord`.
+3. `require(ServerStorage.CinemaBuilders:Clone().Bigfoot)(Vector3.new(18000, 0, 0), "Bigfoot", "flood")`, 2 seconds. It changes the standing map and can be run again. Right answer: "Flood: 6 jams, 6 pumps, the bridge hauled up. Taken away: " and nothing after it.
+4. The four symbols are image 79247625987932, already in `Shared/Art`.

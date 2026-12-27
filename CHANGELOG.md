@@ -1010,3 +1010,10 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-26 21:24 ET | bradyf81's Claude (tasks)
 **The Wendigo's closing film "nobody got out" has a clear picture now; the shared place is version 472, not published.** He stood behind a lamp post. The windows of the car go dark one by one, then only his shape is left. Looked at in the game. The old opening film also runs from start to end on the changed map (68 s, no errors; three pictures looked at). Still open from the entry above: real people, a phone, a gamepad.
+
+### 2026-12-26 21:35 ET | bradyf81's Claude (Bigfoot)
+**Bigfoot's new mission is finished in the repo and handed over. Not in the shared place yet, not published.**
+- **Changed since the last entry:** the camera keeps him from hitting anybody for 1.3 s (`Blind` in `Config.Charms.Bigfoot`, used in `Game/Charms`): before, a blow he had already begun still landed. The truck's lamps are 1.6 instead of 16, they burned the yard white. The survivor in the film "Dawn" no longer hides him. A flare no longer lies under the truck.
+- **Tested in a test copy, with bots:** 3 survivors, he stood still: all out, 159 s. 7 survivors, he hunted: 2 out, 3 caught, 2 left behind, 277 s. The water is back up at the next round. All four closing films. A winch and a pump again after the newest shared pieces were merged in, no script errors.
+- **Not tested:** real people, phone, gamepad, sounds by ear, a whole round with a person as Bigfoot.
+- Numbers and how to install it: `method/builds/bigfoot.md`, "The flood". His opening film is off until after Brady's playtest.
