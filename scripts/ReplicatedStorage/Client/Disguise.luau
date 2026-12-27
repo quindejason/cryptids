@@ -96,6 +96,7 @@ function Disguise.unfolds(char, how)
 	fade(char, 0)
 	hair(char, 34)
 	if how ~= "flare" then -- a flare throws it back by itself (Motion, Stunned)
+		Bodies.cut(char) -- nobody saw it since it folded: nothing to flow out of, or it would stand there for a moment first
 		Bodies.play(char, "Unfold")
 	end
 	if char.PrimaryPart then
