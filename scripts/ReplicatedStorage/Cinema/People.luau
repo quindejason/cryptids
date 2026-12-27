@@ -245,6 +245,24 @@ local function bare(m)
 	end
 end
 
+-- Very pale skin burns to a white glow next to a film's lamps, and the face is gone. In films it is a shade darker. In the round nothing changes.
+local Palest = 0.7
+local function soften(m)
+	local function shade(c)
+		local most = math.max(c.R, c.G, c.B)
+		return most > Palest and Color3.new(c.R * Palest / most, c.G * Palest / most, c.B * Palest / most) or c
+	end
+	local colors = m:FindFirstChildOfClass("BodyColors")
+	for _, k in colors and { "HeadColor3", "TorsoColor3", "LeftArmColor3", "RightArmColor3", "LeftLegColor3", "RightLegColor3" } or {} do
+		colors[k] = shade(colors[k])
+	end
+	for _, p in m:GetChildren() do
+		if p:IsA("BasePart") then
+			p.Color = shade(p.Color)
+		end
+	end
+end
+
 local make
 function make(look, userId)
 	if not userId and People.Looks[look].figure then
@@ -264,6 +282,7 @@ function make(look, userId)
 				dye(m, People.Looks[look])
 			else
 				bare(m)
+				soften(m)
 			end
 			return m
 		end

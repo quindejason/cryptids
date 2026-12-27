@@ -568,7 +568,7 @@ return function(f, Film)
 				{ 6.2, 8.4, "And he will <red>rest</red>" },
 			},
 			lights = {
-				{ at = TUNE + V3(-6.8, 1.6, 0), color = "flame", power = 0.36, range = 22, flicker = "flame", shadow = false }, -- the candles on the altar
+				{ at = TUNE + V3(-6.8, 1.6, 0), color = "flame", power = 0.42, range = 24, flicker = "flame", shadow = false }, -- the candles on the altar
 				{ at = TUNE + V3(20, 8, 0), look = TUNE + V3(0, -2, 0), angle = 60, color = "moon", power = 0.8, range = 44, shadow = false }, -- through the open door
 			},
 			act = function(t)
