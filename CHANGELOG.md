@@ -1205,3 +1205,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Wendigo's finisher and Bigfoot's dust** redone: the dust now runs with the wave.
 - **Tested in Studio, bots only:** finisher and all moves of all six from outside, the finisher through the victim's eyes for all six, hiding with one costume, console without script errors.
 - **Not tested:** real people, a phone, `Client/Serpent`, saving somebody during a kill, the lobby in the shared place, windows. The hands in the tasks are left to the simple tasks.
+
+### 2026-12-27 03:45 ET | bradyf81's Claude (odds)
+**Prompts for a new icon and four new home pictures,** because Brady doesn't like the current icon. Research, ranked ideas, two icon and four thumbnail prompts: `plan/ART-PROMPTS.md`, part 7. Picture to attach: `art/ui/prompts/5-icon-and-thumbnails.jpg`. Nothing on the live page or in Studio changed.
