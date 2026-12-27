@@ -96,6 +96,7 @@ function Gait.new(char, joints)
 	local leg = g.legs[1]
 	g.tall = leg.x + leg.y + leg.sole -- hips above the ground when they stand with straight legs
 	g.size = g.tall / 2.118 -- the body the moves were drawn on
+	g.stand = g.tall - (at.Root[1].Position.Y - at.Root[2].Position.Y + leg.hip.Y) -- the middle of the root part above the ground, not crouched (3.176 on that body)
 	for i = 1, 16 do
 		g.now[i], g.last[i], g.off[i], g.vel[i], g.a[i], g.b[i] = ZERO, ZERO, ZERO, ZERO, ZERO, ZERO
 	end
@@ -422,7 +423,7 @@ function Gait.step(g, dt, blow)
 		end
 	end
 	g.wasAir = air
-	local base = face + V3(cf.X, vaults and cf.Y - 3.176 * size or g.floor, cf.Z) + g.jump -- a point on the ground under them, looking ahead: everything below is seen from here
+	local base = face + V3(cf.X, vaults and cf.Y - g.stand or g.floor, cf.Z) + g.jump -- a point on the ground under them, looking ahead: everything below is seen from here
 
 	-- how fast, and which way
 	local v = root.AssemblyLinearVelocity * FLAT
@@ -626,7 +627,7 @@ function Gait.step(g, dt, blow)
 	local root0, root1 = g.at.Root[1], g.at.Root[2]
 	local inRoot = cf:ToObjectSpace(base) -- from here to the root part
 	if mode == "raw" then
-		inRoot = CF(0, -3.176 * size, 0)
+		inRoot = CF(0, -g.stand, 0)
 	end
 	local thrown
 	if blow then
@@ -643,6 +644,10 @@ function Gait.step(g, dt, blow)
 	for i, foot in g.feet do
 		local leg, k = g.legs[i], i == 1 and 11 or 14
 		local p, r = P[k] * size, turnOf(P[k + 1])
+		if vaults then -- everybody goes over the wood at the same height, however long the legs are. From the wood down to the ground the legs count
+			local over, y = S.Vault.Over, P[k].Y - 3.176
+			p = V3(p.X, g.stand + (y > -over and y or -over + (y + over) * (g.stand - over) / (3.176 - over)), p.Z)
+		end
 		if new or turned then
 			foot.sole0, foot.fresh = foot.sole or r, 1
 		end
@@ -855,7 +860,11 @@ function Gait.step(g, dt, blow)
 				end
 				local over = (out * FLAT - s.front):Dot(s.into) -- and none goes through the wood
 				local high = smooth((over + 1) / 0.5) * (1 - smooth((over - s.thick - 0.35) / 0.4))
-				out += UP * max(0, foot.h + (s.top - foot.h) * high - out.Y)
+				local need = max(0, foot.h + (s.top - foot.h) * high - out.Y)
+				foot.wood = toward(foot.wood or 0, need, need > (foot.wood or 0) and 45 or 16, dt)
+				out += UP * foot.wood
+			else
+				foot.wood = 0
 			end
 		end
 		foot.v = dt > 0 and (out - foot.at) / dt or foot.v
