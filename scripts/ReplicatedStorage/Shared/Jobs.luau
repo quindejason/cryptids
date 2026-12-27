@@ -38,6 +38,7 @@ local function nuts(z, at, more)
 	return s
 end
 
+local Pull = { kind = "beat", n = 4, word = "PULL", say = "Pull the starter when the mark is in the light", sound = "Crank", slip = "Clank" } -- every pump of Bigfoot's, once it is mended
 return {
 	Wheel = { seconds = 7, pitch = 6, item = { V3(0, 0, 0), deg(0, 90, 0), 0.82 }, stages = { nuts(0.42, { V2(0, 0.56), V2(0, -0.56), V2(-0.56, 0), V2(0.56, 0) }) } },
 	Radiator = { seconds = 6, pitch = 10, side = V3(0, 0, -1), item = { V3(0, 0, 0), deg(0, 0, 0), 1 }, stages = { nuts(0.35, { V2(-0.95, 0.86), V2(0.95, -0.5), V2(0.95, 0.86) }) } },
@@ -58,25 +59,29 @@ return {
 	Engine = { seconds = 6, pitch = 0, stages = { { kind = "beat", n = 5, word = "START", say = "Press when the mark is in the light", sound = "Winch", slip = "Boom" } } },
 
 	-- the winch at the creek: once round for every tooth, and the logs give way
-	Winch = { seconds = 9, pitch = 6, face = V3(-1, 0, 0), spot = "Lever", far = 6.4, out = 1.6, stages = {
-		{ kind = "turn", n = 6, turns = 1, at = { V2(0, 0) }, z = 0, wide = 4, grips = "Lever", say = "Hold and turn the crank round, not too fast", sound = "Lever", slip = "Clank", tick = "Ratchet" },
+	Winch = { seconds = 13, pitch = 6, face = V3(-1, 0, 0), spot = "Lever", far = 6.4, out = 1.6, stages = {
+		{ kind = "turn", n = 12, turns = 1, at = { V2(0, 0) }, z = 0, wide = 4, grips = "Lever", say = "Hold and turn the crank round, not too fast", sound = "Lever", slip = "Clank", tick = "Ratchet" },
 	} },
 
 	-- Bigfoot's pumps: five things can be wrong with one, and each is put right in its own way. The spots look at whoever works there (-Z)
-	PumpBelt = { whole = true, seconds = 8, pitch = 12, face = V3(0, 0, -1), out = 0.5, far = 5, stages = {
+	PumpBelt = { whole = true, seconds = 13, pitch = 12, face = V3(0, 0, -1), out = 0.5, far = 5, stages = {
 		{ kind = "fit", n = 1, say = "Drag the belt over both wheels", sound = "SheetPull", slip = "Clank", pieces = { { model = "HandBelt", from = V2(0.6, 1.75), to = V2(0, 0), into = 0.5, turn = deg(12, 0, 0) } } },
 		nuts(-0.12, { V2(1.24, 0), V2(-1.32, 0) }, { say = "Hold and tighten both wheels" }),
+		Pull,
 	} },
-	PumpFuel = { whole = true, seconds = 7, pitch = 12, face = V3(0, 0, -1), stages = {
-		{ kind = "pour", n = 4, long = 1.35, model = "HandCan", item = { V3(0.95, 0.55, 0), deg(0, 0, 0), 0.95 }, say = "Hold, and keep the mark in the light", sound = "Pour", slip = "Splash" },
+	PumpFuel = { whole = true, seconds = 13, pitch = 12, face = V3(0, 0, -1), stages = {
+		{ kind = "pour", n = 5, long = 1.35, model = "HandCan", item = { V3(0.95, 0.55, 0), deg(0, 0, 0), 0.95 }, say = "Hold, and keep the mark in the light", sound = "Pour", slip = "Splash" },
+		Pull,
 	} },
-	PumpPlugs = { whole = true, seconds = 7, pitch = 58, face = V3(0, 0, -1), out = 0.5, far = 3.6, stages = { nuts(0, { V2(-0.9, 0), V2(-0.3, 0), V2(0.3, 0), V2(0.9, 0) }, { piece = "HandPlug", turns = 1.2, say = "Screw each plug in, not too fast" }) } },
-	PumpHose = { whole = true, seconds = 8, pitch = 56, face = V3(0, 0, -1), out = 0.5, far = 5, stages = {
+	PumpPlugs = { whole = true, seconds = 13, pitch = 58, face = V3(0, 0, -1), out = 0.5, far = 3.6, stages = { nuts(0, { V2(-0.9, 0), V2(-0.3, 0), V2(0.3, 0), V2(0.9, 0) }, { piece = "HandPlug", turns = 1.6, say = "Screw each plug in, not too fast" }), Pull } },
+	PumpHose = { whole = true, seconds = 13, pitch = 56, face = V3(0, 0, -1), out = 0.5, far = 5, stages = {
 		{ kind = "fit", n = 1, say = "Drag the hose onto the pump", sound = "SheetPull", slip = "Clank", pieces = { { model = "HandHose", from = V2(1.7, -0.9), to = V2(0, 0), into = 0.5, turn = deg(56, 0, 0) } } },
-		nuts(-0.3, { V2(-0.41, 0.41), V2(0.41, -0.41), V2(0.41, 0.41), V2(-0.41, -0.41) }, { turns = 1 }),
+		nuts(-0.3, { V2(-0.41, 0.41), V2(0.41, -0.41), V2(0.41, 0.41), V2(-0.41, -0.41) }, { turns = 1.4 }),
+		Pull,
 	} },
-	PumpClog = { whole = true, seconds = 6, pitch = 44, face = V3(0, 0, -1), out = 0.7, far = 5, stages = {
-		{ kind = "stroke", n = 3, tool = "HandClump", hold = deg(20, 0, 0), size = 0.55, from = V2(0, -0.2), to = V2(2.1, 0.7), limit = 9, say = "Hold and pull the twigs out of the intake", sound = "Rustle", slip = "Twig" },
+	PumpClog = { whole = true, seconds = 13, pitch = 44, face = V3(0, 0, -1), out = 0.7, far = 5, stages = {
+		{ kind = "stroke", n = 6, tool = "HandClump", hold = deg(20, 0, 0), size = 0.55, from = V2(0, -0.2), to = V2(2.1, 0.7), limit = 9, say = "Hold and pull the twigs out of the intake", sound = "Rustle", slip = "Twig" },
+		Pull,
 	} },
 	-- and his two ways out. The truck by hand, for its starter is wet: round for every cough of it, then catch the spark. The bridge: let the boards down
 	TruckStart = { seconds = 18, pitch = 14, face = V3(0, 0, -1), spot = "Lever", many = true, far = 5.6, out = 1.4, stages = {

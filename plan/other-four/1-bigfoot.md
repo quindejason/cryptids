@@ -1,7 +1,7 @@
 # Bigfoot: "Widow Fork"
 Widow Fork (a made-up logging camp) among the redwoods of northern California, USA, August 1958.
 
-**In the game since 25 Dec 2026 and can be rolled:** a new body, moves, kill, map, sounds, first-person view and opening film. How it was made: `method/builds/bigfoot.md`. **quindejason's and unchanged:** the scenario, the ground slam, the rings that show him noise. **Proposals for quindejason** are marked below.
+**In the game since 25 Dec 2026 and can be rolled:** a new body, moves, kill, map, sounds, first-person view and opening film. How it was made: `method/builds/bigfoot.md`. **His mission is new since 26 Dec.** **quindejason's and unchanged:** the ground slam, the rings that show him noise. **Proposals for quindejason** are marked below.
 
 **Brady on the first Bigfoot, 23 Dec:** *"yeti and big foot dont look like how i would imagine them like bigfoot should have a more monkey face ig? or gorilla or smth."* **On his kill, 24 Dec:** *"i want big foot to lift someone up in the air and roar and then slam them into the ground."* On the new body, map and film there is no verdict yet.
 
@@ -66,21 +66,16 @@ About 520 x 520 studs, 3,588 parts, 44 lights. A creek and its two arms cut the 
 - **All names** are at the top of `CinemaBuilders/Bigfoot.luau`.
 - **Landmark:** the yellow loader with its boom, and the lookout tower on the hill. **Mood:** warm lamps in the camp, blue fog in the trees, crickets.
 
-## Objective: dig your way out (quindejason's scenario, unchanged)
-1. **Fill the loader.** Find fuel cans. One more lies about than is needed.
-2. **Mend the line.** Splice the cable boxes, then call for help on the camp radio.
-3. **Dig.** The engine runs for 15 s, then somebody has to start it again, until the landslide is cleared (60 s of running). It is the loudest thing in the valley.
+## Objective: drain the flood, then get away (since 26 Dec 2026, evening)
+**The plot** (approved by Brady): something has dammed the creek. The road and the gorge below the rope bridge stand under water, and he comes for whoever makes noise.
+1. **In any order, anywhere:** winch log jams loose, mend pumps. Each one that is done lets the water fall. One spare of each.
+2. **When it is gone:** crank the truck by hand, or let the rope bridge down. One pair of hands is enough, it takes about 20 seconds and everybody hears it.
+3. **Whoever reaches an open way out is away.** 75 seconds for the rest from then on.
 
-The film promises exactly these steps, so please keep them.
+How it is built, with the reasons: `method/builds/bigfoot.md`, "The flood". The missions before it (loader and radio, then truck parts) are in the history of this file.
 
-### Proposals, so that he can't just stand at one place (Brady's rule for all monsters)
-- **Two of the three cable boxes are enough.** Now all three are needed, so he can wait at the last one.
-- **Lures against camping.** While the engine runs he knows where everybody is going. With a lure (hold for 2 s, then it makes noise for 12 s, 45 s wait at each) a friend can call him away. For him the ring looks **the same as an engine's**, only he can't tell which it is.
-- **The engine should run for longer the more is cleared:** 15 s, 20 s, 25 s. So the end is a sprint and not a siege.
-- **Alone:** two cans, two boxes, 45 s of digging instead of 60.
-- **If he goes afk** the players win: nothing here needs him to show himself.
-
-## Opening film, as built: 67.6 seconds, told by the narrator
+## Opening film: switched off until the new one is made (`Film = 0`)
+It tells the old mission. A new one comes after Brady's playtest: `plan/FILMS.md`. The old one was 67.6 seconds, told by the narrator:
 1. **The print.** "Widow Fork, USA, 1958". You kneel beside the bulldozer and lay your hand into a footprint. The camera follows the prints into the trees. *"In August, something walked around the machines. Barefoot... sixteen inches long."*
 2. **The bunkhouse.** Rocks land on the roof, one after another, nearer and nearer to the door. Then a full barrel comes through it, and the lantern goes out. Nobody stands outside. *"Then it threw rocks at the men. Then a full barrel of fuel."*
 3. **What you have to do.** The road is buried. You fill the loader, a friend mends the line. *"Now the road is buried, and the radio is dead. Fill the loader, and mend the line."*

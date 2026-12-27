@@ -74,3 +74,30 @@ From 524 to 690 studs across, 137 hiding places, 51 places for parts. A ring pat
 - **Lost once with him hunting six:** 5 of 11 parts were in before the first death (86 s), 8 of 11 at 124 s, 10 of 11 with one survivor left at 258 s. The bots never hide and always know where the parts are. After that he got the 8 seconds after a kill and the last parts got their marks. **No full round with him hunting since then.**
 - **As him:** a chase of 9 seconds, out of breath, the survivor got from 19 to 94 studs.
 - **Untested:** several real players, phones, 8 and more players, by ear. There is no real sound for the starter and the drive yet: it uses `Winch`, `Engine`, `Slam` and `Collapse`.
+
+## The flood (26 Dec 2026, evening): his mission from scratch
+**Why:** Brady: "doesn't it keep them concentrated in one area, trying to find truck parts, winching, and driving?" and "there should never be ONE area the players need to return to". Parts, hood and gas cans are gone. The plot he approved: **log jams dammed the creek, the road and the gorge stand under water.**
+
+| Step | What | How it is built |
+|---|---|---|
+| Task 1 | winch a log jam loose, 5 of 6 at most | job `Winch`, 12 turns, 11 s. `JAMS` in the builder |
+| Task 2 | mend a pump where it stands, 5 of 6 at most | five faults, each its own job: `PumpBelt`, `PumpFuel`, `PumpPlugs`, `PumpHose`, `PumpClog`, then four pulls at the starter. 9 to 11 s for steady hands |
+| After each | the water falls one step, in 6 s | `Game/Flood` |
+| Final | crank the truck by hand (`TruckCrank`, 17 s) **or** let the rope bridge down (`BridgeWinch`, 17 s), 444 studs apart | `Game/Leave`: whoever reaches an open one is away, then 75 s for the rest |
+| End | the truck drives off and he stands where it was; they run over the bridge and he stays at the lamps; first light and he is gone; or he stands in the light of the empty truck | `Client/Closings/Bigfoot` |
+
+3 players 2 + 2, 5 players 3 + 3, 8 players 5 + 5, counted by `Game/Anywhere`. Which places are used is drawn anew each round, for a small lobby near each other.
+
+**How the map is made:** the builder has a step of its own for it, on top of the finished map: `require(CinemaBuilders.Bigfoot)(centre, "Bigfoot", "flood")`. It can be run again at any time and takes its own things away first. It sets the winches, pumps, crank, exit, nine new pieces of cover near the work, and the pump tools in `WorkKit`.
+
+**Water in our own terrain slots:** `Game/Flood` reads the ground once with `ReadVoxelChannels` and writes only `LiquidOccupancy`, so the ground keeps its material. Which water: map attributes `Floods` and `Centre`. `ServerScriptService.Flood` starts it when the map comes and puts everything back when it goes. Bigfoot wades (`Swims`), survivors swim.
+
+**The camera:** three weak flashes instead of one strong one (Brady wanted it different from the flare): a second of white, then 30% slower for 2.6 s, never held still, 5 s until the next. All of it is one row in `Config.Charms.Bigfoot`. A camera that is put down keeps what is left in it.
+
+**Learned on the way**
+- **A loose place on a map hides what it belongs to.** `Client/Work` hid the pump round the spot you work at, because the spot's nearest model was the whole map. `whole = true` on the job keeps the parent in the picture.
+- **Put a crank in front of the visible shell, not of the collision box:** the truck's bumper stands 1.6 studs further out than its solid part.
+- **A camera of a closing film stood in a tree, one in the truck bed.** Send the film to a running round (`Remotes.Effect:FireAllClients("Closing", ...)`) and look at 1, 3 and 5 seconds.
+- **Two headlamps of 16 burned the yard white** as soon as the truck ran. 7 now.
+
+**Tested, on one PC:** every job by hand, both ways out, the 75 seconds, the case file; a whole round with 3 bots (work 106 s, everybody out after 151 s, he stood still); the camera from both sides; him wading. **Not tested:** people, phone, gamepad, the sounds by ear.

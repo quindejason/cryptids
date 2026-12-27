@@ -37,7 +37,8 @@ A scenario only says `kit:task(part, { action = "Bolt on the wheel", job = "Whee
 - **The server counts.** A step faster than a quarter of a second throws you out; a slip is only heard, never trusted for anything else.
 - **Bots** stand there for the job's `seconds`. They don't take it out of a person's hands.
 - `side`, `pitch`, `out` choose where you look from. Look at every new job at 844x390 with `WorkBench`: both ends of a movement must be on the screen and clear of the buttons.
-- Non-solid things between your eyes and the work (a rope post, a twig) are hidden while you work (`between` in `Client/Work`).
+- Non-solid things between your eyes and the work (a rope post, a twig) are hidden while you work (`between` in `Client/Work`). If the place is one piece of something bigger, a pump for example, write `whole = true` or all of it is hidden.
+- `pour` can show a model of its own: `model = "HandCan"`.
 - Bare metal burns out white in a torch this close: the torch goes down to 0.3 (`Client/Night`), the tools are tinted grey.
 
 ## Where the idea comes from
@@ -50,7 +51,7 @@ Every round is two jobs now, and the second one is somewhere else and louder. Th
 
 | Monster | First | Second | Kinds of work |
 |---|---|---|---|
-| Bigfoot | find the parts, fix the truck | winch log jams off the creek (2 of 3), then start the truck and drive | crank round and round; the jam sinks into the water |
+| Bigfoot (new, 26 Dec evening) | winch log jams loose and mend pumps, in any order | crank the truck, or let the rope bridge down | crank round 12 times; five different repairs (belt, fuel, plugs, hose, twigs), then pull the starter in the light |
 | El Silbón | bury the bones | ring chimes (2 to 4 of 7, by the number of players). At the end all seven ring and he has to stand and listen | strike in the light |
 | Wendigo (new, 26 Dec evening) | dig out the lost and light signal fires, in any order | engine: coal and lever, or handcar: ice and pumping | three logs, a match, hold it to the bark, blow (14 s). Digging 10 s, the two ways out 20 s |
 | Yeti | find the dynamite, set it | the plunger: pull it up in strokes, push it down | stroke up, stroke down |

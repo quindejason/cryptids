@@ -668,8 +668,11 @@ local function third(b, f, G, lies, surface)
 
 	-- the truck is whole again. Its starter is wet, so it is started by hand: a crank under the radiator. ExitTruck is where you climb on, behind and beside its bed
 	local home = truck:GetPivot()
-	for _, name in { "Chocks" } do
-		off(name)
+	off("Chocks")
+	for _, d in truck:GetDescendants() do
+		if d:IsA("SpotLight") and d.Range > 30 then
+			d.Brightness = 7 -- 16 burned the yard white
+		end
 	end
 	local crank = b:prop("TruckCrank", ONE, home * CF(0, 2.9, -12.1), rgb(0, 0, 0), M.Metal, { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false })
 	local handle = part("Lever", V3(1, 2.4, 1), home * CF(0, 2.9, -11.5) * deg(0, -90), crank)
@@ -1018,7 +1021,7 @@ return function(centre, id, only)
 						local glass = b:bit(V3(0.08, 0.92, 0.92), spot2 * CF(0, 0, -0.1) * deg(0, 90), rgb(255, 236, 196), M.Glass, { Name = "Headlight", Shape = Enum.PartType.Cylinder, CastShadow = false, Transparency = 1 })
 						-- no shadows: the light sits inside its own shell. It points a little down, at the road
 						local out = K.put("Attachment", { CFrame = CF(0.1, 0, 0) * deg(0, 0, -2) }, glass)
-						K.put("SpotLight", { Face = Enum.NormalId.Right, Color = rgb(255, 214, 150), Range = 60, Brightness = 16, Angle = 84, Shadows = false, Enabled = false }, out)
+						K.put("SpotLight", { Face = Enum.NormalId.Right, Color = rgb(255, 214, 150), Range = 60, Brightness = 7, Angle = 84, Shadows = false, Enabled = false }, out)
 						K.put("Beam", { -- the light in the mist
 							Attachment0 = out, Attachment1 = K.put("Attachment", { CFrame = CF(26, -1.6, 0) }, glass), Width0 = 0.9, Width1 = 11, FaceCamera = true, Segments = 1, Color = ColorSequence.new(rgb(255, 220, 164)),
 							LightEmission = 1, LightInfluence = 0, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.86), NumberSequenceKeypoint.new(0.5, 0.95), NumberSequenceKeypoint.new(1, 1) }), Enabled = false,
