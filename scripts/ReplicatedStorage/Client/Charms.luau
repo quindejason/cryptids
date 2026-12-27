@@ -342,10 +342,14 @@ function Use.Bigfoot(who, _, time)
 		end
 		if not gone and t >= time then
 			gone = true
-			local bowl = camera:GetPivot() * CF(-0.62, 1.1, -0.4)
-			local p = ghost({ Shape = Enum.PartType.Ball, Size = V3(0.7, 0.7, 0.7), Material = Enum.Material.Neon, Color = rgb(255, 252, 240), CFrame = bowl })
-			local l = View.make("PointLight", { Color = rgb(236, 242, 255), Range = 60, Brightness = 30, Shadows = false }, p)
+			-- The bulb goes off inside the bowl and the light leaves forwards. (It was a white ball of light beside the camera, which burned
+			-- the camera and the hand in front of your own eyes to plain white.)
+			local bowl = camera:GetPivot() * CF(-0.64, 1.16, -0.1)
+			local p = ghost({ Shape = Enum.PartType.Ball, Size = V3(0.26, 0.26, 0.26), Material = Enum.Material.Neon, Color = rgb(255, 252, 240), CFrame = bowl })
+			local l = View.make("SpotLight", { Face = Enum.NormalId.Front, Angle = 150, Color = rgb(236, 242, 255), Range = 60, Brightness = 30, Shadows = false }, p)
+			local near = View.make("PointLight", { Color = rgb(236, 242, 255), Range = 9, Brightness = mine(who) and 0.5 or 5, Shadows = false }, p)
 			TweenService:Create(l, TweenInfo.new(0.45, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Brightness = 0 }):Play()
+			TweenService:Create(near, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Brightness = 0 }):Play()
 			TweenService:Create(p, TweenInfo.new(0.2), { Transparency = 1 }):Play()
 			Debris:AddItem(p, 1)
 			Sounds.at("Flash", p, 1, 120)

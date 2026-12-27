@@ -250,13 +250,14 @@ function View.quit(parent, word, y)
 end
 
 -- A key: a thin outline and its name. set() takes words, a gamepad button, or the left mouse button.
-function View.key(parent, size, props)
+-- bare: only the outline, fainter, for keys that stand beside a word on the scene (the tools at the bottom right).
+function View.key(parent, size, props, bare)
 	local cap = View.frame(parent, { Size = UDim2.fromOffset(size, size), BackgroundColor3 = View.Black, BackgroundTransparency = 0.6 })
 	for k, v in props do
 		cap[k] = v
 	end
 	View.make("UICorner", { CornerRadius = UDim.new(0, math.round(size * 0.2)) }, cap)
-	local line = View.make("UIStroke", { Color = View.Bone, Transparency = 0.15, Thickness = 1.2 }, cap)
+	local line = View.make("UIStroke", { Color = View.Bone, Transparency = bare and 0.4 or 0.15, Thickness = bare and 1 or 1.2 }, cap)
 	local words = label(cap, View.SerifBold, math.round(size * 0.52), { Size = UDim2.fromScale(1, 1), TextWrapped = false })
 	local mouse = View.icon(cap, "Mouse", math.round(size * 0.78), { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Visible = false })
 	local pad = View.image(cap, "", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) })
@@ -278,7 +279,7 @@ function View.key(parent, size, props)
 		end
 		mouse.Visible = code == Enum.KeyCode.MouseLeftButton
 		words.Text, pad.Image = word, picture
-		cap.BackgroundTransparency, line.Enabled = picture ~= "" and 1 or 0.6, picture == ""
+		cap.BackgroundTransparency, line.Enabled = (picture ~= "" or bare) and 1 or 0.6, picture == ""
 		cap.Size = UDim2.fromOffset(math.max(size, #word * size * 0.34 + size * 0.5), size)
 	end
 end
