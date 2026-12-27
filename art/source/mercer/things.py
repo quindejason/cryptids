@@ -11,7 +11,7 @@ PROPS = {}
 P_ = lambda c, s=.04: dye("Paint", c, s)
 BLACK, RUBBER, STEEL, CHR = P_((34, 34, 38)), P_((44, 43, 44)), P_((140, 144, 148)), P_((206, 210, 214), .02)
 GLASSD, SILVER, REDP, WHITEP, GREENP, YELP, BLUEP = P_((44, 54, 62), .02), P_((170, 174, 176)), P_((164, 38, 32)), P_((222, 220, 210)), P_((56, 84, 66)), P_((214, 164, 48)), P_((54, 88, 128))
-WALN, OAK, POLEW, ROUGHD = dye("Walnut", (128, 88, 62), .10), dye("Walnut", (176, 130, 88), .08), dye("Bark", (150, 124, 102), .08), dye("Rough", (112, 92, 76), .16)
+WALN, OAK, POLEW, ROUGHD = dye("Walnut", (128, 88, 62), .10), dye("Walnut", (176, 130, 88), .08), dye("Rough", (142, 116, 94), .10), dye("Rough", (112, 92, 76), .16)
 REDL, GREENL, CLOTHR = dye("Leather", (150, 40, 36), .05), dye("Leather", (70, 96, 82), .05), dye("Cloth", (120, 34, 34), .05)
 GOODS = [dye("Cloth", c, .06) for c in ((170, 52, 44), (208, 176, 92), (72, 104, 140), (206, 200, 186), (84, 118, 78), (150, 104, 64))]
 MILK, BRASSY = dye("Plaster", (232, 228, 214), .02), dye("Brass", (196, 154, 84), .05)
@@ -280,7 +280,7 @@ def payphone(h, x, y, z, yaw=0):
     for i in range(3):
         s.tube([f(-.4 + i * .3, -.6, 1.4), f(-.4 + i * .3, -.6, 1.56)], .1, STEEL, 8)
     s.box((.6, .1, .5), f(.35, -.74, -.85), CHR, m, cut=.05)
-    handset(h, f(-.98, -.55, .2), m)
+    h.put("Handset", f(-.98, -.55, .2), yaw)                          # a piece of its own: somebody can hold it to an ear
     q = [f(-.98, -.5, -.6), f(-.95, -.7, -1.7), f(-.5, -.8, -2.1), f(-.1, -.6, -1.3)]
     s.tube([V(*(q[0] * (1 - t) ** 3 + 3 * q[1] * t * (1 - t) ** 2 + 3 * q[2] * t * t * (1 - t) + q[3] * t ** 3)) for t in np.linspace(0, 1, 9)], .06, STEEL, 5)
     h.mark("phone", f(0, -.75, 0), yaw, (1.6, .5, 2.6))
@@ -352,14 +352,80 @@ def PhoneBoxPole():
     return h.shapes()
 
 
-# ------------------------------------------------------------------ poles, lamps, signals
-def arm(h, z, long=6.2):
+@prop
+def Handset():
+    """1.5 long, upright, the ear above, both ends towards the wall behind it (+y). The origin is where a hand takes it."""
+    h = T("Handset", 34)
+    handset(h, (0, 0, 0))
+    return h.shapes()
+
+
+# ------------------------------------------------------------------ the grey box of the power company: on the board of every PowerPole (the part Power1..n)
+@prop
+def FuseBox():
+    """2.6 wide, 2.9 high, .8 deep, its back at y = 0, its middle at the origin. Three sockets for plug fuses at x -.7, 0, .7, z .38, a slot for the switch at z -.7."""
+    h = T("FuseBox", 35)
     s = h.s
-    s.box((long, .34, .42), (0, -.42, z), ROUGHD, cut=.05)
-    for x in (-long / 2 + .3, -long / 2 + 1.7, long / 2 - 1.7, long / 2 - .3):
-        lathe(s, (x, -.42, z + .2), (0, 0, 1), [(0, .07), (.2, .07), (.22, .2), (.36, .2), (.4, .13), (.5, .2), (.62, .16), (.64, .03)], GREENP, 8)
+    case, inside, china = P_((118, 124, 126)), P_((166, 168, 160)), dye("Plaster", (214, 208, 192), .03)
+    s.box((2.6, .14, 2.9), (0, -.07, 0), case, cut=.03)
     for e in (-1, 1):
-        s.box((.08, .1, 2.2), (e * .95, -.42, z - .85), STEEL, Y(e * 62), cut=0)
+        s.box((.12, .8, 2.9), (e * 1.24, -.4, 0), case, cut=.03); s.box((2.6, .8, .12), (0, -.4, e * 1.39), case, cut=.03)
+    s.box((2.3, .1, 2.5), (0, -.2, 0), inside, cut=.03)
+    s.box((2.1, .22, .92), (0, -.32, .38), china, cut=.08)
+    for x in (-.7, 0, .7):
+        lathe(s, (x, -.42, .38), (0, -1, 0), [(0, .32), (.06, .32), (.08, .25), (.02, .22), (-.04, .2)], BRASSY, 14)
+        s.box((.44, .05, .1), (x, -.44, -.16), china, cut=0)
+    s.box((1.0, .18, .95), (0, -.32, -.72), BLACK, cut=.05); s.box((.26, .1, .7), (0, -.41, -.72), P_((60, 60, 62)), cut=0)
+    for x in (-.8, .8):
+        s.tube([(x, -.3, 1.3), (x, -.34, .9)], .07, REDP if x < 0 else BLACK, 6); s.tube([(x * .9, -.3, -.12), (x * .7, -.36, -.5)], .06, BLACK, 5)
+    lathe(s, (0, -.4, 1.42), (0, 0, 1), [(0, .3), (.12, .3), (.16, .2), (.4, .2)], STEEL, 10)
+    return h.shapes()
+
+
+@prop
+def FuseBoxDoor():
+    """Its door: hinged at the origin, lies towards +x, 2.5 wide. Words on it when it is shut."""
+    h = T("FuseBoxDoor", 36)
+    s = h.s
+    case = P_((112, 118, 120))
+    s.box((2.54, .1, 2.86), (1.29, -.05, 0), case, cut=.03); s.box((2.2, .06, 2.5), (1.29, .02, 0), case, cut=.02)
+    s.box((1.5, .04, .8), (1.29, -.11, .45), YELP, cut=.01); h.mark("words", (1.29, -.15, .45), 0, (1.4, 1, .7))
+    s.box((.2, .16, .5), (2.36, -.14, -.1), STEEL, cut=.04)
+    for z in (-1, 1):
+        s.tube([(0, -.06, z - .2), (0, -.06, z + .2)], .07, STEEL, 6)
+    return h.shapes()
+
+
+@prop
+def FuseSwitch():
+    """The handle of the switch, its hinge at the origin. Up is on."""
+    h = T("FuseSwitch", 37)
+    h.s.box((.2, .5, .16), (0, -.28, .05), BLACK, X(-24), cut=.04); h.s.box((.62, .18, .22), (0, -.55, .19), REDP, X(-24), cut=.05)
+    return h.shapes()
+
+
+@prop
+def PlugFuse():
+    """A plug fuse as people had them then: brass thread, a rim to grip, a little window in front (-y). .5 wide."""
+    h = T("PlugFuse", 38)
+    s = h.s
+    lathe(s, (0, .16, 0), (0, -1, 0), [(0, .14), (.03, .19), (.22, .19)], BRASSY, 12)
+    lathe(s, (0, -.06, 0), (0, -1, 0), [(0, .19), (.02, .29), (.2, .29), (.24, .24), (.25, .2)], dye("Plaster", (74, 96, 122), .02), 8)
+    s.tube([(0, -.29, 0), (0, -.33, 0)], .16, P_((226, 214, 170), .01), 12)
+    return h.shapes()
+
+
+# ------------------------------------------------------------------ poles, lamps, signals
+def arm(h, z, long=6.2, wires=True):
+    """A cross arm. It lies along y, so the wires run along x and whoever stands before the pole (-y) looks across the line."""
+    s = h.s
+    s.box((.34, long, .42), (.44, 0, z), ROUGHD, cut=.05)
+    for y in (-long / 2 + .3, -long / 2 + 1.7, long / 2 - 1.7, long / 2 - .3):
+        lathe(s, (.44, y, z + .2), (0, 0, 1), [(0, .07), (.2, .07), (.22, .2), (.36, .2), (.4, .13), (.5, .2), (.62, .16), (.64, .03)], GREENP, 8)
+    for e in (-1, 1):
+        s.box((.1, .08, 2.2), (.44, e * .95, z - .85), STEEL, X(-e * 62), cut=0)
+        if wires:
+            h.mark("wire", (.44, e * (long / 2 - .3), z + .62), 0)
 
 
 @prop
@@ -369,7 +435,7 @@ def PowerPole():
     s = h.s
     s.tube([(0, 0, -1), (0, 0, 10), (.06, 0, 20), (.05, 0, 31)], [.62, .56, .48, .4], POLEW, 10)
     h.solid((0, 0, 14), (1.1, 1.1, 30))
-    arm(h, 28.6); arm(h, 25.8, 5)
+    arm(h, 28.6); arm(h, 25.8, 5, False)
     lathe(s, (1.35, 0, 19.6), (0, 0, 1), [(0, .85), (.1, 1.0), (.2, .92), (2.9, .92), (3.0, 1.0), (3.2, .9), (3.4, .3)], STEEL, 14)
     for z in (20.4, 22):
         s.box((1.4, .3, .25), (.6, 0, z), BLACK, cut=.03)
@@ -385,7 +451,6 @@ def PowerPole():
     lathe(s, (0, -4.4, 13.2), (0, 0, -1), [(0, .16), (.2, .34), (.5, .6), (.85, 1.35), (.95, 1.4), (.9, 1.2)], GREENP, 14)
     h.mark("lamp", (0, -4.4, 12.2), tag="bulb")
     h.mark("work", (0, -1.2, 4.4), 0, (3.4, .8, 3))
-    h.mark("wire", (0, -.42, 29.2), 0, tag="arm")
     for i, (x, z) in enumerate(((-.3, 2.6), (.34, 7.9), (-.36, 9.6), (.34, 11.2))):
         s.box((.5, .12, .12), (x, .1, z), BLACK, cut=0)
     return h.shapes()
@@ -396,7 +461,6 @@ def WirePole():
     h = T("WirePole", 42)
     h.s.tube([(0, 0, -1), (0, 0, 10), (-.08, 0, 20), (-.05, 0, 31)], [.6, .55, .48, .4], POLEW, 10)
     h.solid((0, 0, 14), (1.1, 1.1, 30)); arm(h, 28.6)
-    h.mark("wire", (0, -.42, 29.2), 0, tag="arm")
     return h.shapes()
 
 
@@ -526,7 +590,7 @@ def RoadClosed():
         for i in range(k):
             s.box((9.0 / k + .01, .2, t), (-4.5 + 9.0 * (i + .5) / k, -.35 if z > 3 else -.8, z), REDP if i % 2 else WHITEP, cut=0)
     for x in (-3.6, 3.6):
-        lathe(s, (x, -.2, 4.5), (0, 0, 1), [(0, .3), (.3, .34), (.4, .2)], YELP, 9); h.mark("lamp", (x, -.2, 5.1), tag="warn")
+        lathe(s, (x, -.2, 4.5), (0, 0, 1), [(0, .3), (.3, .34), (.4, .2)], YELP, 9); h.mark("warn", (x, -.2, 5.1))
         lathe(s, (x, -.2, 4.9), (0, 0, 1), [(0, .28), (.3, .3), (.5, .2), (.55, .04)], REDP, 9)
     h.mark("words", (0, -.48, 3.9), 0, (6.4, 1, 1.0)); h.solid((0, 0, 2.3), (9, 1.6, 4.6))
     return h.shapes()
@@ -892,7 +956,7 @@ def BridgeSwitch():
     s.box((1.0, .3, 3.2), (.9, -.8, 3.4), BLACK, cut=.05)
     for i in range(4):
         s.box((1.3, .1, .12), (-1.15, -.76, 1.95 - i * .22), BLACK, cut=0)
-    lathe(s, (0, .1, 5.7), (0, 0, 1), [(0, .5), (.2, .5), (.25, .4), (1.0, .38), (1.2, .18), (1.22, .03)], REDP, 12); h.mark("lamp", (0, .1, 6.4), tag="warn")
+    lathe(s, (0, .1, 5.7), (0, 0, 1), [(0, .5), (.2, .5), (.25, .4), (1.0, .38), (1.2, .18), (1.22, .03)], REDP, 12); h.mark("warn", (0, .1, 6.4))
     h.mark("words", (0, -.78, 1.1), 0, (3.4, 1, .6)); h.mark("lever", (.9, -.95, 2.3), 0); h.solid((0, .1, 3), (4.2, 1.9, 6))
     return h.shapes()
 
@@ -931,8 +995,95 @@ def Nest():
     return h.shapes()
 
 
+# ------------------------------------------------------------------ cover, fences, and what can be pushed over
+@prop
+def Shelter():
+    """A bus stop: a roof on six posts, boards behind and at the sides, a bench. It looks at -y. A roof to run to."""
+    h = T("Shelter", 90)
+    s = h.s
+    s.box((14.4, 8.2, .5), (0, 0, .05), CONC, cut=.06, grain=1)
+    for x in (-6.6, 0, 6.6):
+        s.box((.44, .44, 8.4), (x, 3.4, 4.4), GREENP, cut=.05); s.box((.44, .44, 9.2), (x, -3.2, 4.8), GREENP, cut=.05)
+        rod_ = (V(x, -3.2, 7.6), V(x, -1.6, 9.0)); s.tube(list(rod_), .12, GREENP, 5)
+    for i in range(6):                                               # boards up to the shoulder, glass bars over them
+        s.box((13.0, .18, .62), (0, 3.4, 1.0 + i * .66), ROUGHD if i % 3 == 2 else OAK, cut=.03)
+        for e in (-1, 1):
+            s.box((.18, 3.6, .62), (e * 6.6, 1.6, 1.0 + i * .66), OAK, cut=.03)
+    s.box((13.0, .3, .3), (0, 3.4, 5.1), GREENP, cut=.03)
+    for e in (-1, 1):
+        s.box((.3, 3.6, .3), (e * 6.6, 1.6, 5.1), GREENP, cut=.03)
+    s.box((13.8, .4, .6), (0, -3.2, 9.3), GREENP, cut=.05); s.box((13.8, .4, .6), (0, 3.4, 8.5), GREENP, cut=.05)
+    m = X(-6.8)
+    s.box((15.4, 9.6, .18), (0, 0, 9.3), dye("Tin", (150, 160, 158)), m, cut=.02)
+    for i in range(11):
+        s.box((.12, 9.6, .16), (-7.4 + i * 1.48, 0, 9.44), dye("Tin", (150, 160, 158)), m, cut=0)
+    s.box((11, 1.5, .2), (0, 2.3, 1.75), OAK, cut=.03)
+    for x in (-4.8, 0, 4.8):
+        s.box((.3, 1.3, 1.5), (x, 2.4, .95), GREENP, cut=.03)
+    s.box((3.4, .16, 1.1), (0, -3.5, 8.5), WHITEP, cut=.03); h.mark("words", (0, -3.62, 8.5), 0, (3.1, 1, .8))
+    h.solid((0, 3.4, 2.8), (13.4, .6, 5)); h.solid((0, 2.4, 1), (11, 1.6, 1.8))
+    for e in (-1, 1):
+        h.solid((e * 6.6, 1.6, 2.8), (.6, 3.8, 5)); h.solid((e * 6.6, -3.2, 4.6), (.6, .6, 9))
+    h.note("floor", (0, 0, .05), (14.4, 8.2, .5)); h.solid((0, 0, 9.5), (15.4, 9.6, .5))
+    return h.shapes()
+
+
+@prop
+def Picket():
+    """12 of a white garden fence, 3.6 high. You climb over none, there are gates."""
+    h = T("Picket", 91)
+    s, r = h.s, h.r
+    st = dye("Rough", (206, 204, 196), .08)
+    for z in (1.0, 2.6):
+        s.box((12, .16, .34), (0, .14, z), st, cut=.02)
+    for x in (-5.9, 0):
+        s.box((.44, .44, 4.0), (x, .2, 1.9), st, cut=.05); s.box((.6, .6, .16), (x, .2, 3.95), st, cut=.05)
+    for i in range(17):
+        x = -5.3 + i * .69 + (.12 if i > 7 else 0)
+        if i in (5, 12) and r.uniform() < .5:
+            continue                                                 # one is missing
+        z = 3.45 + r.uniform(-.04, .04)
+        s.slab([(-.22, .35), (.22, .35), (.22, z - .28), (0, z), (-.22, z - .28)], .1, (x, 0, 0), st, X(r.normal(0, .5)) @ Y(r.normal(0, .8)))
+    h.solid((0, .1, 1.9), (12, .5, 3.8))
+    return h.shapes()
+
+
+@prop
+def LoosePole():
+    """A pole the storm has loosened, 17 long, with half an arm and torn wires. It stands on its hinge at the origin, its middle 1.2 behind it, and falls to -y."""
+    h = T("LoosePole", 92)
+    s = h.s
+    y = 1.2
+    s.tube([(0, y, -.5), (.02, y, 6), (0, y - .05, 12), (0, y, 16.8)], [.68, .62, .56, .5], POLEW, 10)
+    s.box((5.2, .4, .46), (.9, y - .55, 14.6), ROUGHD, Y(9), cut=.04); s.tube([(2.0, y - .5, 14.4), (.1, y - .4, 12.6)], .08, STEEL, 5)
+    for x in (-.8, 1.2, 2.9):
+        lathe(s, (x, y - .55, 14.7 + -.16 * x), (0, 0, 1), [(0, .1), (.2, .24), (.4, .24), (.42, .14), (.6, .2), (.75, .05)], GREENL, 8)
+    s.tube([(1.2, y - .7, 14.9), (1.7, y - 1.5, 13.6), (1.6, y - 1.4, 11.2), (2.1, y - 1.7, 9.4)], .05, BLACK, 5)
+    s.tube([(-.8, y - .7, 15.2), (-1.3, y - 1.2, 13), (-1.0, y - 1.3, 10.4)], .05, BLACK, 5)
+    for z in (5.2, 6.4, 7.6, 8.8, 10):
+        s.tube([(0, y, z), ((-1) ** int(z) * 1.0, y, z + .06)], .06, STEEL, 5)
+    s.box((1.5, .1, 1.0), (0, y - .68, 4.7), YELP, cut=.02)
+    h.mark("words", (0, y - .76, 4.7), 0, (1.4, 1, .7))
+    return h.shapes()
+
+
+@prop
+def LooseFoot():
+    """What it stands in: torn earth, a broken wedge of planks, stones. z = 0 is the ground."""
+    h = T("LooseFoot", 93)
+    s, r = h.s, h.r
+    for i in range(9):
+        a = i * 2 * math.pi / 9 + r.uniform(-.2, .2)
+        d = r.uniform(1.0, 1.5)
+        s.box((r.uniform(.8, 1.3), r.uniform(.7, 1.1), r.uniform(.6, 1.0)), (d * math.cos(a), 1.2 + d * math.sin(a), .1), dye("Stone", (112, 106, 98), .08), Z(math.degrees(a)) @ X(r.uniform(-20, 20)), cut=.18)
+    for e in (-1, 1):
+        s.box((.3, 3.2, .8), (e * .9, .7, .8), ROUGHD, X(24) @ Z(e * 8), cut=.04)
+    h.solid((0, 1.3, .4), (2.6, 2.4, .9))
+    return h.shapes()
+
+
 forge.SHADE[""] = dict(ground=True, reach=4.0, dirt=.25, mud=(.16, .15, .14))
-for _n in ("Poster", "Signal", "Siren", "TownDoor", "BarberPole", "BridgeLever"):
+for _n in ("Poster", "Signal", "Siren", "TownDoor", "BarberPole", "BridgeLever", "LoosePole"):
     forge.SHADE[_n] = dict(ground=False, dirt=0)
 VIEWS = {}
 if __name__ == "__main__":

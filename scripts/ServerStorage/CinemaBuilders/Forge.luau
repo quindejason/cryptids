@@ -51,6 +51,8 @@ F.Surfaces = {
 	SnowTrod = { M.Snow, 11, 140492897680488, 88977233098345, 135110993960248, 134893164603743 },
 	Ice = { M.Ice, 14, 102775385036314, 118432379497854, 136469973708315, 78837460058648 },
 	Green = { M.LeafyGrass, 6, 0, 0, 134370294264119, 0 }, -- fronds and leaves: their colour comes from the model alone
+	Brick = { M.Brick, 9, 0, 0, 0, 0 }, -- from here: Mothman's town (art/source/mercer/surfaces.py)
+	Asphalt = { M.Asphalt, 12, 0, 0, 0, 0 },
 }
 local TINT = { Rough = rgb(190, 214, 236), Walnut = rgb(236, 214, 184) } -- the photographs are redder than these woods should be
 local LEAF = { 135413941400217, 125330660298065, 91858540712518 } -- the sprays of the redwoods

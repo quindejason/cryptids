@@ -310,6 +310,61 @@ def OldTruss():
     return h.shapes()
 
 
+# ------------------------------------------------------------------ the wall along the river, and the gates before the bridges
+@prop
+def RiverWall():
+    """10 of the wall, its top at z = 0, its face towards -y, 17 deep. A railing (RiverRail) stands on it."""
+    h = T("RiverWall", 131)
+    s, r = h.s, h.r
+    z, k = -.45, 0
+    while z > -17:
+        a = r.uniform(1.7, 2.3)
+        t = -z / 17
+        x = -5.0
+        while x < 5.0:
+            w = min(r.uniform(2.2, 3.8), 5.0 - x)
+            if 5.0 - x - w < 1.2:
+                w = 5.0 - x
+            s.box((w - .05, 3.6, a - .05), (x + w / 2, .1 - t * .9 + r.uniform(-.06, .06), z - a / 2), dye("Stone", (136, 132, 124), .08), cut=.14)
+            x += w
+        z -= a
+        k += 1
+    s.box((9.98, 4.4, .5), (0, .2, -.2), dye("Slab", (142, 140, 134), .03), cut=.09)
+    h.s.box((9.9, 2, 16), (0, 1.6, -8.6), dye("Slab", (80, 80, 78)), cut=0)
+    h.solid((0, .4, -8.4), (10, 4.6, 16.8))
+    return h.shapes()
+
+
+@prop
+def Barrier():
+    """The post of a gate: a box with a weight, a red lamp. Its arm (BarrierArm) turns round the point pivot and lies towards +x."""
+    h = T("Barrier", 132)
+    s = h.s
+    s.box((2.2, 2.2, .6), (0, 0, .1), CONC, cut=.08)
+    s.box((1.3, 1.5, 3.8), (0, .3, 2.2), GREEN, cut=.1); s.box((1.6, 1.8, .24), (0, .3, 4.2), GREEN, cut=.06)
+    s.tube([(0, .3, 4.2), (0, .3, 7.4)], .16, STEEL, 8)
+    m = Y(45)
+    for a in (0, 90):
+        s.box((2.9, .12, .5), (0, .12 - a * .001, 6.4), P_((222, 220, 210)), Y(45 + a), cut=0)
+    h.mark("pivot", (0, -.75, 3.3), 0); h.mark("warn", (0, .3, 7.8))
+    s.tube([(0, .3, 7.4), (0, .3, 8.1)], .3, P_((150, 34, 28)), 10)
+    h.solid((0, .3, 2.2), (1.8, 2, 4.4))
+    return h.shapes()
+
+
+@prop
+def BarrierArm():
+    """It lies along +x from the origin, 19 long, red and white, with a weight behind."""
+    h = T("BarrierArm", 133)
+    s = h.s
+    for i in range(12):
+        t = i / 12
+        s.box((1.56, .2, .62 - t * .22), (.2 + i * 1.56 + .78, 0, 0), P_((164, 38, 32)) if i % 2 else P_((222, 220, 210)), cut=.02)
+    s.box((2.6, .26, .5), (-1.2, 0, 0), DARKS, cut=.04); s.box((1.2, .7, 1.4), (-2.4, 0, 0), DARKS, cut=.08)
+    lathe(s, (0, .3, 0), (0, -1, 0), [(0, .4), (.7, .4), (.76, .3)], STEEL, 10)
+    return h.shapes()
+
+
 forge.SHADE[""] = dict(ground=False, reach=4.0, dirt=0)
 VIEWS = {}
 if __name__ == "__main__":

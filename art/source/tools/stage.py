@@ -233,6 +233,12 @@ class Inst:
     def PivotTo(s, cf):
         if "CFrame" in s.props:
             s.CFrame = cf
+        elif "WorldPivot" in s.props:                        # a model that says where its pivot is: everything in it goes along
+            by = cf * s.props["WorldPivot"].Inverse()
+            for k in [s] + [d for d in s.all() if d is not s]:
+                for n in ("CFrame", "WorldPivot"):
+                    if n in k.props:
+                        k.props[n] = by * k.props[n]
     def GetPivot(s): return s.props.get("CFrame", s.props.get("WorldPivot", cf_new()))
     def GetService(s, n):
         k = s.FindFirstChild(n)

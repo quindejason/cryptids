@@ -530,7 +530,7 @@ def Bunker():
     h = Town("Bunker", 410, brick=CONC, inner=CONC, trim=CONC)
     R_, H, L, F = 11, 15, 40, .3
     f = -L / 2
-    grass, old = dye("Pasture", (150, 138, 92), .06), dye("Pasture", (118, 116, 76), .06)
+    grass, old = dye("Pasture", (104, 104, 76), .10), dye("Pasture", (90, 92, 66), .08)
     # the front, with its wings
     h.brick((-13, f), (13, f), 0, 19, [hole(8, 10, 0, 13.2, "mouth", plain=True)], thick=1.8, foot=1.5, skirting=False)
     for e in (-1, 1):
