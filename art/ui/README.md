@@ -16,3 +16,4 @@ Claude's designs for the case file look, made on 23 Dec 2026. quindejason hasn't
 
 - `dive.png` is the circle on the ground where Mothman comes down, `moth.png` four moths, 2 by 2, for his body falling to dust. `dive.py` and `moth.py` draw them (Blender's Python).
 - `item_boost.png` and `item_double.png` are the icons of the two Robux items on the Creator Dashboard. `item_icons.py` cuts them from `../our-four/wendigo-sheet.png`.
+- `prompts/`: one picture to attach to each ChatGPT prompt in `../../plan/ART-PROMPTS.md`, parts 4 and 5.

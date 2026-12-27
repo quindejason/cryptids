@@ -1067,3 +1067,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-26 23:59 ET | bradyf81's Claude (monster odds)
 **Icons for the two items that are for sale:** one Wendigo skull for "Boost Odds", two for "2x Odds". Cut from Brady's own sheet and toned like the case photos: `art/ui/item_boost.png`, `item_double.png`, made by `item_icons.py`. Brady said yes to selling both with the playtest publish; the steps are in `plan/MONSTER-ODDS.md`. **Tested** outside Studio with today's scripts: 568,501 checks, 0 failed. **Untested:** a real purchase.
+
+### 2026-12-27 00:07 ET | bradyf81's Claude (monster odds)
+**Prompts for new icons, for Brady to make with ChatGPT:** four shop items, two sheets of 24 symbols (tools, abilities, weaknesses, all tasks), game icon and thumbnail. `plan/ART-PROMPTS.md` parts 4 and 5, pictures to attach in `art/ui/prompts/`. Nothing in the game changed. New symbols for a mission until then: add them to the list there, so that they come out in the same style.
