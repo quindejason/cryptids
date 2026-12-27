@@ -33,7 +33,8 @@ function Films.Train(stage)
 			puff = t + math.max(0.2, 0.85 - t * 0.13)
 			Sounds.at("Steam", stack.Position, 0.5, 260, 1.5)
 		end
-		return CFrame.lookAt(stage.at(-96 - 1.2 * t, 9, 37 - 1.4 * t), stage.at(-79, 9, 0) + go * 0.62)
+		return CFrame.lookAt(stage.at(-96 - 1.2 * t, 9, 29 - 1.1 * t), -- in front of the pine that stands at z 31
+			 stage.at(-79, 9, 0) + go * 0.62)
 	end)
 end
 -- the handcar rolls east into the storm, with everybody who reached it
@@ -59,7 +60,8 @@ function Films.Cart(stage)
 			creak = t + math.max(0.35, 0.8 - t * 0.08)
 			Sounds.at("Winch", stage.at(232, 4, 0) + go, 0.5, 200, 1.3)
 		end
-		return CFrame.lookAt(stage.at(219 + 0.8 * t, 7.4 + 0.2 * t, 12 - 0.9 * t), stage.at(232, 5.4, 0) + go * 0.9)
+		return CFrame.lookAt(stage.at(226.5 + 0.35 * t, 7.2 + 0.2 * t, 11 - 0.7 * t), -- past the lamp at x 224
+			 stage.at(232, 5.4, 0) + go * 0.9)
 	end)
 end
 Films.Dawn = Films.Train -- the last one held out: the crew came back for them
