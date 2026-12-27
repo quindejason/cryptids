@@ -188,6 +188,12 @@ function Motion.new(char, id)
 	self.params.FilterType = Enum.RaycastFilterType.Exclude
 	self.params.FilterDescendantsInstances = { char }
 	self.params.RespectCanCollide = true
+	if spec.Counting then -- the first time something hidden turns visible the whole body is gone until that has loaded, so it is fetched now
+		task.spawn(function()
+			local shelf = game:GetService("ReplicatedStorage"):FindFirstChild("ItemShelf")
+			game:GetService("ContentProvider"):PreloadAsync({ char:FindFirstChild("SackOpen"), shelf and shelf:FindFirstChild("CountBones") })
+		end)
+	end
 	self:reset()
 	return self
 end
@@ -913,7 +919,7 @@ end
 --[[ El Silbón's sack off his shoulder. Held = 1: it hangs on his right fist, and points along SackDir (seen from his middle).
      Fat = how far its sides bulge, on top of everybody who is in it already (attribute Sack). Kick = how much it still moves.
      Opened = the open sack instead of the shut one: the middle of its rim is at Mouth, and it faces MouthDir. ]]
-local UP, DOWN = { 0, 1, 0 }, { 0, -1, 0 }
+local UP, BEHIND = { 0, 1, 0 }, { 0.4, 0.1, 0.9 } -- as it lies on his shoulder: so it never turns over on its way to his hand or back
 local SACK_THICK = 0.75 -- from the middle of its far end to the outside
 -- Something long hangs from at and ends at ends (seen from the root part), and is so thick around its end. The turn around at
 -- that puts it onto the ground if it would go into it, or nil. It feels for the real ground, up to a step of 1.2 studs.
@@ -943,11 +949,11 @@ function Motion:sack(layer, turns)
 	local held, dt = layer("Held", ZERO), self.dt or 1 / 60
 	held = self.heldNow and clamp(held, self.heldNow - 6 * dt, self.heldNow + 12 * dt) or held -- it is heavy: it never flies from his shoulder to his hand, or back, in a frame or two
 	self.heldNow = held
-	if held > 0.001 then
+	if held > 0.001 or layer("Carry", { 1, 0, 0 }) < 0.999 then
 		local p, carry, back = fist.at, self.spec.carry.Right, D.UpperTorso
 		local grip = D.RightHand * (self.pivot.RightWrist + carry.turn:Inverse() * (p - carry.at * size)) -- the same spot in his palm
-		local turn = along(V3(layer("SackDir", DOWN)).Unit, V3(layer("SackUp", UP))) * along((self.bones.Sack1.at - p).Unit, Vector3.yAxis):Inverse()
-		local at = (back * p):Lerp(grip, held)
+		local turn = along(V3(layer("SackDir", BEHIND)).Unit, V3(layer("SackUp", UP))) * along((self.bones.Sack1.at - p).Unit, Vector3.yAxis):Inverse()
+		local at = grip -- his hand never leaves its neck, only the way it hangs changes on the way to his back
 		local whole = CF(at) * back.Rotation:Lerp(turn, held) * CF(-p)
 		local far = whole -- where its far end gets to with everything bent
 		for _, name in { "Sack1", "Sack2", "Sack3" } do
@@ -973,7 +979,13 @@ function Motion:sack(layer, turns)
 	local open = layer("Opened", ZERO) > 0.5
 	if open then
 		local d = V3(layer("MouthDir", UP)).Unit
-		local want = CF(V3(layer("Mouth", ZERO)) * size + (self.nudge or Vector3.zero)) * along(d, Vector3.xAxis) * along(Vector3.yAxis, Vector3.xAxis):Inverse() * CF(-self.bones.Open.at)
+		local mouth = V3(layer("Mouth", ZERO)) * size + (self.nudge or Vector3.zero)
+		local told = self.nudge and smooth(0, 1, self.tally or 0) or 1
+		if told < 1 then -- on its way to the ground and back it hangs on his hand, right where the shut one was
+			local wrist = D.RightHand * self.pivot.RightWrist
+			mouth = (wrist - V3(layer("Rim", ZERO)) * size / max(told, 0.3)):Lerp(mouth, smooth(0.5, 1, told))
+		end
+		local want = CF(mouth) * along(d, Vector3.xAxis) * along(Vector3.yAxis, Vector3.xAxis):Inverse() * CF(-self.bones.Open.at)
 		self:lay("Open", "UpperTorso", want)
 		for i, b in self.pile or {} do -- what sticks out of it
 			b.weld.C0 = (D.UpperTorso * self.rest.UpperTorso):Inverse() * want * CF(self.bones.Open.at) * Motion.inside(self.spec.Counting.inside[i], size)

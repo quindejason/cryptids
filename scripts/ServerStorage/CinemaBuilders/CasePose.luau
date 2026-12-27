@@ -8,8 +8,10 @@ return function(id, pose, folder)
 	folder = folder or workspace.Lobby.Cases
 	local old = folder:FindFirstChild("Specimen" .. id)
 	local kit = Instance.new("Folder") -- fresh copies, because Studio remembers what it has loaded
-	ReplicatedStorage.Shared:Clone().Parent = kit
-	ReplicatedStorage.Client:Clone().Parent = kit
+	for _, n in { "Shared", "Client", "Cinema" } do
+		ReplicatedStorage[n]:Clone().Parent = kit
+	end
+	kit.Parent = ReplicatedStorage
 	local body = ReplicatedStorage.Cryptids[id]:Clone()
 	for n in body:GetAttributes() do
 		if n ~= "Tall" then
