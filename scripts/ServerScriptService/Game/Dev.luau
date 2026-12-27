@@ -3,7 +3,7 @@
      in Studio. Every request is checked here. A client that asks without the rank is ignored.
        Dev.value(name)   what the menu chose for the next round, or in Studio the attribute of the same name on this
                          folder's parent (Game): TestCryptid, TestRole, TestSurvivors, TestBots, TestSkipCutscene,
-                         TestQuick, TestPeace, TestWatch, TestHold, TestWeather, TestMap
+                         TestQuick, TestPeace, TestWatch, TestHold, TestPlaytest, TestWeather, TestMap
        Dev.who           the developer who pressed Start: "play as" is about them
        Dev.cut           true = drop everything and begin the next round now (Round)
      When the last developer leaves a server, everything they chose is forgotten. ]]
@@ -93,7 +93,7 @@ local Choices = {
 	TestSurvivors = function(v)
 		return type(v) == "number" and v % 1 == 0 and v >= 1 and v < Config.MaxPlayers
 	end,
-	TestBots = yes, TestSkipCutscene = yes, TestQuick = yes, TestPeace = yes, TestWatch = yes, TestHold = yes, TestHits = yes,
+	TestBots = yes, TestSkipCutscene = yes, TestQuick = yes, TestPeace = yes, TestWatch = yes, TestHold = yes, TestPlaytest = yes, TestHits = yes,
 }
 
 -- A free spot on the floor next to a place.

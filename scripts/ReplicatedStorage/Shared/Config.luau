@@ -185,6 +185,13 @@ Config.Archived = { "LochNess" }
 -- The ones a normal round can roll. The others still have their old bodies and missions: they are sealed bays in the
 -- roll, and only the F2 menu starts them. Add a name here when its monster is finished.
 Config.Ready = { "Bigfoot", "ElSilbon", "Wendigo", "Krampus", "Double", "Yeti" } -- the Yeti is back with his new mission (27 Dec 2026)
+-- For a playtest of only a few (Brady, 27 Dec 2026: "making as many fully max quality playable missions as u can for us to test"). OnlyPlaytest = true
+-- draws nobody else, for everybody; the others are sealed bays in the roll. The F2 menu has the same for one server: "Only the playtest ones".
+Config.Playtest = { "Wendigo", "ElSilbon" }
+Config.OnlyPlaytest = false
+function Config.pool(here) -- here = the F2 menu's choice on this server
+	return (Config.OnlyPlaytest or here) and #Config.Playtest > 0 and Config.Playtest or Config.Ready
+end
 
 Config.Cryptids = {
 	Chupacabra = {

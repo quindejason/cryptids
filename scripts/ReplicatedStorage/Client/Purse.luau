@@ -93,7 +93,7 @@ words(opener, 19, { Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -60,
 local cap, setKey = View.key(opener, 26, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0) })
 
 -- The looks
-local sheet = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(900, 560), BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.06, Active = true, Visible = false }), 900, 560)
+local sheet = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(900, 560), BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.015, Active = true, Visible = false }), 900, 560)
 View.make("UIStroke", { Color = View.Bone, Transparency = 0.45, Thickness = 1 }, sheet)
 local sheetMoney = words(sheet, 22, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -84, 0, 22), Size = UDim2.fromOffset(300, 30), TextXAlignment = Right, TextWrapped = false })
 local close = button(sheet, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 14), Size = UDim2.fromOffset(46, 46) })

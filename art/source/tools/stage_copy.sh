@@ -13,7 +13,7 @@ def fix(f,*r):
     for a,b in r:
         assert s.count(a)>=1,(f,a); s=s.replace(a,b)
     open(d+f,'w',encoding='utf8',newline='\n').write(s)
-fix('/ServerScriptService/Game/Round.luau',('or Config.Ready[rng:NextInteger(1, #Config.Ready)]','or "%s"'%m))
+fix('/ServerScriptService/Game/Round.luau',('or pool[rng:NextInteger(1, #pool)]','or "%s"'%m))
 fix('/ServerScriptService/Game/Bots.luau',
  ('not actor.alive or not keep()','not actor.alive or actor.char:GetAttribute("Staged") or not keep()'),
  ('if actor.frozen or actor.beingKilled then','bid(actor)\n\t\tif actor.frozen or actor.beingKilled or actor.char:GetAttribute("Staged") then'),

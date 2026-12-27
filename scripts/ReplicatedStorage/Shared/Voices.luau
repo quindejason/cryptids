@@ -42,7 +42,7 @@ local Voices = {
 	Own = { "Here", "Behind", "Run", "Found", "Where", "Nope", "Way", "Wait", "Coming", "Still", "Human", "Invited" },
 	Slots = 6,
 	Names = { "ManA", "WomanA", "ManB", "WomanB", "ManC", "WomanC" },
-	Titles = { ManA = "Man A", ManB = "Man B", ManC = "Man C", WomanA = "Woman A", WomanB = "Woman B", WomanC = "Woman C" },
+	Titles = { ManA = "Walt", ManB = "Hank", ManC = "Eddie", WomanA = "Vera", WomanB = "Dot", WomanC = "Mae" },
 	Lost = {
 		{ "Clara", "a teacher on her way home", 28 }, { "George", "sells farm machines", 45 }, { "Edith", "visiting her grandchildren", 68 },
 		{ "Ben", "a student", 19 }, { "Nora", "a nurse", 28 }, { "Frank", "a carpenter", 45 }, { "Agnes", "a retired baker", 68 },

@@ -182,7 +182,7 @@ local function nextRound(p)
 	end)
 
 	r = row(p, "THE ROUND", 4)
-	for _, o in { { "TestSkipCutscene", "Without the film" }, { "TestQuick", "Quick start" }, { "TestPeace", "Monster stands still" }, { "TestHold", "Wait in the lobby" } } do
+	for _, o in { { "TestSkipCutscene", "Without the film" }, { "TestQuick", "Quick start" }, { "TestPeace", "Monster stands still" }, { "TestHold", "Wait in the lobby" }, { "TestPlaytest", "Only the playtest ones" } } do
 		choice(r, o[2], 150, function()
 			return chosen[o[1]] == true
 		end, function()

@@ -246,6 +246,7 @@ function Round.playOne()
 		bots = wanted or wanted == nil and studio and Config.BotsInStudio
 		need = bots and 1 or Config.MinPlayers
 	until #readyPlayers() >= need and not test("TestHold")
+	State:SetAttribute("OnlyPlaytest", test("TestPlaytest") == true or nil) -- the roll shows only who can come
 	phase("Countdown", Config.Times.Countdown)
 	local untilTime = os.clock() + Config.Times.Countdown
 	while os.clock() < untilTime and not Dev.cut do
@@ -280,7 +281,8 @@ function Round.playOne()
 	State:SetAttribute("MonsterName", monster and monster.DisplayName or "Bot")
 	-- The cryptid decides the map. Nobody is told before the roll, but the map goes up while only the name card stands there:
 	-- it stops the picture for almost half a second, and the roll has to run smoothly.
-	local id = test("TestCryptid") or Config.Ready[rng:NextInteger(1, #Config.Ready)]
+	local pool = Config.pool(State:GetAttribute("OnlyPlaytest"))
+	local id = test("TestCryptid") or pool[rng:NextInteger(1, #pool)]
 	local map, fit
 	local crowd = #players
 	if bots then

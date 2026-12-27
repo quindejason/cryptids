@@ -44,10 +44,11 @@ local function raise()
 	task.spawn(function() -- or they stand there white until their pictures have come in
 		ContentProvider:PreloadAsync({ ReplicatedStorage:WaitForChild("Cryptids"), ReplicatedStorage:WaitForChild("ReelHall") })
 	end)
+	local ids = Config.pool(State:GetAttribute("OnlyPlaytest"))
 	return Reel.new({
 		hall = ReplicatedStorage:WaitForChild("ReelHall"),
 		at = Vector3.new(70, -90, 0), -- right under the lobby, where the light is worked out before we get there
-		chosen = Config.Ready[1], ids = Config.Ready, closed = math.max(0, CASES - #Config.Ready),
+		chosen = ids[1], ids = ids, closed = math.max(0, CASES - #ids),
 		info = function(which)
 			return Config.Cryptids[which]
 		end,
