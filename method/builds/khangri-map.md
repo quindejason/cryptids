@@ -25,9 +25,9 @@ Mission and plot: [`../../plan/other-four/2-yeti-tasks.md`](../../plan/other-fou
 - 35 places to hide, 16 to search, 72 items, 40 flares, 14 things to push over, 140 trees, 6,492 parts, 181 lights.
 
 ## Building it
-1. Back up the old map: a copy of `Maps.Yeti` into `ServerStorage.MapBackup`. The new one stands where the old one stood, centre (0, 0, 3000).
+1. Back up the old map: a copy of `Maps.Yeti` into `ServerStorage.MapBackup`. The new one stands where the old one stood: centre (20000, 0, 0) in the shared place, (0, 0, 3000) was only my test copy. Clear the old terrain first; the old builder `CinemaBuilders/Yeti` can make it again. Nothing depends on the position, only keep it on multiples of 4 (terrain).
 2. Kits, sorted into `ForgeKit` like the others: `KhangriHouses` = **127758497172973** (27 Dec, the one before it, 129969900763607, has stoves in doorways), `KhangriThings` = **107611979528025**. From the maps before it: `TirolThings`, `TirolTrees`, `SidingThings`, `SidingTrees`, `PineGear`, `PuebloGoods`, `PineWood` (ids in `wendigo-map.md` and `../MAPS-REMAKE.md`). Their notes are the modules `CinemaBuilders/KhangriHouses` and `CinemaBuilders/KhangriThings`.
-3. `require(ServerStorage.CinemaBuilders.Khangri:Clone())(Vector3.new(0, 0, 3000), "Yeti")`. Expect 6,492 parts, 181 lights, no stand-ins, no missing models, 35 hides, 16 to search, 72 items, 40 flares, 14 to push over.
+3. `require(ServerStorage.CinemaBuilders.Khangri:Clone())(Vector3.new(20000, 0, 0), "Yeti")`. Expect 6,492 parts, 181 lights, no stand-ins, no missing models, 35 hides, 16 to search, 72 items, 40 flares, 14 to push over.
 4. `require(ServerStorage.CinemaBuilders.KhangriHands:Clone())()` for the stick in your hand.
 5. Icons of the markers: 96826384499301, already in `Shared/Art`.
 
