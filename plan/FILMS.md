@@ -19,7 +19,7 @@ Brady, 27 Dec: all six in the game, polished, then one publish. Order: El Silbó
 
 **Each test:** all takes frozen at several times, real avatars of different sizes (`FilmGuests`), the map still loading, nobody and no camera inside anything, the film skipped halfway, the seconds in `Shared/Config` are the sum of the takes.
 
-**Narrator, recorded and cut, not uploaded** (`told-second-b.wav` on Brady's PC, a line every 4 seconds, film name `""`): BigfootCreek (not used), BigfootWinch, KrampusRing, KrampusGo, ElSilbonHere, ElSilbonWhistle, ElSilbonChimes, ElSilbonRest. Studio's tools may only upload from a folder Brady shares with them, and he has been asked.
+**Narrator, recorded and in the game's sounds** (132092764883634, a line every 4 seconds, `told("", ...)` in `Shared/Audio`): BigfootCreek (not used), BigfootWinch, KrampusRing, KrampusGo, ElSilbonHere, ElSilbonWhistle, ElSilbonChimes, ElSilbonRest. Not heard inside a film yet.
 
 **Narrator, still to record,** after Brady has seen El Silbón's film:
 | Sound | Words |
