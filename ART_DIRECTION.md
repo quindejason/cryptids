@@ -131,6 +131,7 @@ quindejason hasn't chosen any. **Claude's default:** near-black blue nights, war
 | 24 Dec 2026 | Brady | Monsters that seem to glide | Weight in every step. See Effects and animation |
 | 24 Dec 2026 | Brady | A Wendigo that depends on voice chat: "how is he gonna use ur friends voices if nobody uses voice chat" | Spoken calls on buttons. See Music and sound |
 | 27 Dec 2026 | Brady | "El silbon counting looks dumb both from player perspective and monster perspective". No bone was ever seen, his hat hid his hands from the front, the sack hung in front of him like an apron, he himself saw a white lump of cloth | **An ability shows the thing it is about**, from both sides: he holds up one bone at a time. One clear pose, held still, then the next. Look at every ability in frames near, far, from behind and in first person before anybody plays it. See `method/el-silbon-design.md` |
+| 27 Dec 2026 | Brady | "In the lobby el silbon doesn’t hold sack with his arm", "el silbon holding his sack and resetting after an attack is a bit glitched" | **What a monster carries never leaves its hand**, also between two moves and when it only stands on show. The way back from an attack is a move of its own: draw it, and look at it in frames |
 
 ## Approved examples: match these
 These set the style for everything else, and the list grows as we build. How to add one: "Favourites set the style" in `method/README.md`.

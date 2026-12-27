@@ -52,7 +52,7 @@ One motion, 2 seconds: `Moves/Wendigo`, `Effects` (`Blows.Wendigo`, `iceUp`), `L
 | **The Wendigo near them** | Within 14 studs they stand still for 6 s and scream, then not again for 14 s |
 | **Its voices** | Tap: a random lost person, 40 to 90 studs ahead. Hold: up to three calls that players have made tonight, and five lost people. Where it looks, up to 100 studs. Not in the first 45 s. A ring shows it who came within 30 studs |
 | **Cook car** | It is thrown out at once. Survivors are safe for 20 s, then for 40 s not at all |
-| **Fires** | Hold `E`: 20 s within 15 studs it can't hit you. Then the fire is out for 90 s |
+| **Fires** (new 27 Dec) | A lit one has a ring of 13 studs he can't cross (`Game/Hearth`). Used up in 20 s while somebody is in it and he is near, back after 75 s. No key |
 | **The end** | The conductor calls, the lamps go out one after another, 75 s to get on board. Its door has a lamp that blinds the Wendigo for 2.5 s every 9 s. At least one has to be on it. Everybody else is "left behind" |
 
 **No red edge and no heartbeat near it,** until it has been seen in the last 6 seconds (`Score.secret`). They would say "that voice is a lie" before anybody has listened.

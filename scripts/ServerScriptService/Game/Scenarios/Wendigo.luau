@@ -10,6 +10,7 @@ local Actors = require(Game.Actors)
 local Anywhere = require(Game.Anywhere)
 local Calls = require(Game.Calls)
 local Combat = require(Game.Combat)
+local Hearth = require(Game.Hearth)
 local Leave = require(Game.Leave)
 local Spots = require(Game.Spots)
 local Ward = require(Game.Ward)
@@ -30,7 +31,6 @@ local LURE, NEAR, LISTENS = 100, 30, 20 -- how far it throws a voice, who counts
 local SHELTER, SOON, COLD, START = 25, 8, 20, 4
 -- Where the cars are, from the middle of the cook car: x, half as long as it is, door = only at the end
 local CARS = { { 0, 20 }, { -41, 17.5 }, { 89, 12.5, door = 1 } }
-local FIRE, BURNS, OUT = 15, 20, 90 -- a stirred fire keeps it away: studs, seconds, and seconds until it can be lit again
 local HOLDS = 75 -- once the first is away: seconds for everybody else
 local INNER, BESIDE = 190, 115 -- the lost lie so near to the middle, and in a small lobby so near to one of tonight's fires
 
@@ -146,7 +146,7 @@ return function(kit)
 		for _, d in fire.Fire:GetDescendants() do
 			if d:IsA("Light") then
 				d.Enabled, d.Range = much > 0, 34 + 26 * much
-				d.Brightness = 2.7 * much
+				d.Brightness = 1.5 * much -- 2.7 burned the snow white
 			elseif d:IsA("ParticleEmitter") then
 				d.Enabled = much > 0
 				d.TimeScale = 0.7 + 0.3 * much
@@ -569,57 +569,31 @@ return function(kit)
 	end
 
 	------------------------------------------------------------ safe places
-	local burning = {}
+	local hearths = {}
+	for _, fire in signals do
+		hearths[fire] = Hearth.new(kit, fire, flames)
+	end
 	kit.safe = function(p) -- bots leave whoever stands there alone
 		if within(p) then
 			return true
 		end
-		for fire, over in burning do
-			if os.clock() < over and away(fire.Position, p) < FIRE then
+		for _, h in hearths do -- as long as it burns high he can't get there at all (Game/Hearth)
+			if h:holds(p) then
 				return true
 			end
 		end
 		return false
 	end
-	local kindled = {}
-	local function stir(fire) -- once it burns, it is a place to be safe at for a moment
-		kindled[fire] = true
-		kit:task(fire, {
-			action = "Stir the fire", object = "It won't come near", hold = 1.2, extra = true,
-			can = function()
-				return not burning[fire]
-			end,
-			why = "It has burned down. Give it time",
-			done = function(a)
-				burning[fire] = os.clock() + BURNS
-				flames(fire, 1.7)
-				kit:sound("FireWhoosh", fire, 1, 110)
-				kit:hint(a, "It won't come near the fire for " .. BURNS .. " seconds")
-				task.delay(BURNS, function()
-					if on() then
-						flames(fire, 0.25)
-						kit:sound("FireOut", fire, 0.9, 80)
-						task.wait(OUT)
-						burning[fire] = nil
-						if on() then
-							flames(fire, 1)
-						end
-					end
-				end)
-			end,
-		})
-	end
 	local work = {}
 	for _, fire in signals do
 		local clear = kit:marker(fire, "Signal fire", nil, "SignalFire", true) -- he sees them too: where there is work, somebody comes
 		local t
-		t = kit:task(fire, { action = "Light the signal", object = "Signal fire", job = "SignalFire", range = 9, done = function()
+		t = kit:task(fire, { action = "Light the signal", object = "Signal fire", job = "SignalFire", range = 9, done = function(a)
 			work[fire] = nil
 			clear()
 			t.remove()
-			flames(fire, 1)
-			kit:sound("FireWhoosh", fire, 1.2, 160)
-			stir(fire)
+			hearths[fire]:light()
+			kit:hint(a, "He can't come near it while it burns high")
 			jobs:did(2, fire.Position)
 		end })
 		work[fire] = function()

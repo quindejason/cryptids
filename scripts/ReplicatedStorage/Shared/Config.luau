@@ -88,6 +88,7 @@ Config.Stun = {
      Name on the screen, Short under the button, Model in CinemaKit and WorkKit, Icon in Shared/Art. Range in studs, Wide = how far off the middle still counts
      (1 = dead ahead, -1 = anywhere), Through = also behind walls. After = seconds from the key until it works. Seconds = how long. Pace = what is left of his speed.
      Still = he can't attack or use his ability. NoAbility = only the second. Throw = it lands on the ground and works Radius studs around. Hides = whoever stands in it can't be found.
+     Bars = he can't walk through it at all (Game/Hearth).
      Folklore: El Silbon's whip and the Windigo's fire and hot fat are in the old stories. The bell, the camera and the smoke against these three are our own idea. ]]
 Config.Charms = {
 	PerSurvivor = 0.35, Least = 2, Rest = 10, Flinch = 0.7, Wind = 0.25,
@@ -106,7 +107,7 @@ Config.Charms = {
 	},
 	Wendigo = {
 		-- before 26 Dec 2026: Name = "Pot of hot fat", Short = "Hot fat", Model = "CharmFat", Icon = "HotFat". Put these four back and it is a pot again
-		Name = "Pine torch", Short = "Torch", Model = "CharmTorch", Icon = "Torch", Range = 28, Wide = 0.55, Throw = true, Radius = 8.5, Seconds = 9, Pace = 0.38,
+		Name = "Pine torch", Short = "Torch", Model = "CharmTorch", Icon = "Torch", Range = 28, Wide = 0.55, Throw = true, Radius = 8.5, Seconds = 9, Pace = 0.38, Bars = true,
 		Tip = "Throw it in its way. It hates the fire", Works = "It hates the fire. Run!", Hit = "Fire! Go around it",
 	},
 	Yeti = {

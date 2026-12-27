@@ -72,7 +72,8 @@ return function(id, o)
 			local row = {}
 			for _, p in parts do
 				local cf = p:IsA("Bone") and p.TransformedWorldCFrame or p.CFrame
-				row[p] = root.CFrame:PointToObjectSpace(p:IsA("Bone") and p.Name == "Sack3" and cf * Vector3.new(0, 1, 0) or cf.Position)
+				row[p] = not (p.Name:find("^Sack") and body.Sack.Transparency == 1) and -- hidden while the open one is there
+				 root.CFrame:PointToObjectSpace(p:IsA("Bone") and p.Name == "Sack3" and cf * Vector3.new(0, 1, 0) or cf.Position)
 			end
 			seen[f] = row
 			if f % 240 == 0 then
@@ -87,8 +88,14 @@ return function(id, o)
 			local worst, by, name = 0, 0, nil
 			for _, p in parts do
 				local a, b, c, d = seen[f - 2][p], seen[f - 1][p], seen[f][p], seen[f + 1][p]
+				if not (a and b and c and d) then
+					continue
+				end
 				local step = (c - b).Magnitude
 				local sharp = math.max(((c - b) - (b - a)).Magnitude, ((d - c) - (c - b)).Magnitude) -- how suddenly it starts and stops
+				if o.near and math.abs(f * dt - o.near) < 0.03 and step > 0.2 then
+					table.insert(shown, string.format("   %.2fs %s %.2f", f * dt, p.Name, step))
+				end
 				if step > (o.least or 0.25) and sharp > 0.6 * step and sharp > worst then
 					worst, by, name = sharp, step, p.Name
 				end

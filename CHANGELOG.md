@@ -1164,3 +1164,22 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **All monsters had it:** each body sent from 1,500 studs away, 0 pieces before, complete after.
 - **Not tested:** a real phone, the live server. That Brady's second player had a weak device is my conclusion, nobody has checked it.
 - **Seen on the way, not changed:** when he stands against you, his fur fills the whole picture; and in his own view somebody who touches him is below the picture. The end of the kill is very dark in rain and fog.
+
+### 2026-12-27 01:45 ET | bradyf81's Claude (tasks)
+**Fire holds the Wendigo. In the shared place, not live.** Brady, live as him: "It let wendigo go near the fire".
+- **Cause:** nothing ever kept him away. A lit fire did nothing. Only for 20 s after "Stir the fire" could he not hit whoever stood there, while the prompt said "It won't come near".
+- **New `Game/Hearth`:** a lit signal fire has a ring of 13 studs that he can't cross, also not by jumping. Everybody sees it on the snow. While somebody stands in it and he is within 45 studs it burns down (20 s in all), then only embers are left and he gets in. After 75 s it flares up by itself and drives out whoever hunts there. "Stir the fire" is gone: one key less.
+- **The thrown torch** (`Game/Charms`, `Bars` in `Config.Charms.Wendigo`) drives him back as well. Before, he could wade through it.
+- **A lit fire shines with 1.5 instead of 2.7:** it burned the snow white. The branch `wendigo-light` has 2.1 there, 1.5 is the newer value.
+- **Tried with a real player as the Wendigo:** from three sides with jumps, nearest 13.9 studs. Burned down with somebody inside, got in, was driven out again. Torch: held at 9.5 studs until it was out.
+- **What the other five can't stand, each tried as a real player:** startled and slowed for as long as `Config.Charms` says. Nothing changed there.
+- **The invisible monster** (`Game/Round`, entry of Bigfoot's Claude) is in the shared place too. One real client, streaming radius 64, 150 to 230 studs from the first start: all six stood 10 studs away, complete. Not tried here with two clients. The radius is back at 1024.
+- Backups in the place: `Backup_2026-12-27_Hearth_scripts`, `_Hearth2_`, `_Torch_`, `_Visible_`.
+### 2026-12-27 01:42 ET | bradyf81's Claude (El Silbón)
+**El Silbón keeps his hand on the sack, always: in the lobby, after a hit, a miss, the finisher and the counting.** Brady: "In the lobby el silbon doesn’t hold sack with his arm", "el silbon holding his sack and resetting after an attack is a bit glitched". In the repo, not in the shared place, not live.
+- **What was wrong:** on the way back the neck of the sack was drawn halfway between his hand and his back, so it left the hand. His arm went up over his head and the sack went through him. In the lobby he stood in the pose he was modelled in, arms hanging.
+- **Now:** the neck of the sack is always in his hand. One move, the same after every attack: it hangs, swings out past his right side, lands on his back, and he gives a little under the weight (`home` in `art/source/el-silbon/moves.py`). His own view has the same move. Blinded, he covers his eyes with the left arm only.
+- **Lobby:** new `CinemaBuilders/CasePose` puts a figure into its glass case in its real standing pose. It takes any monster's id, all cases still show the modelled pose.
+- **Also found:** the first time the open sack was shown, his whole body was invisible for about a quarter of a second. `Motion` now shows it once when the body is built, 60 studs under the ground.
+- **Tested in Studio, in frames:** lobby from two sides; outside view after counting, a hit, a swing with a full sack, the finisher, and a swing while walking; his own view of the counting and of the swing, empty and full; a whole round with bots, 6 survivors, 175 s, all 6 got away, no script errors. With bots, 5 of 6 got away at his old counting speed, 4 of 6 and 6 of 6 at the new one, so watch whether he is strong enough against people.
+- **Not tested:** real people, a phone. All of this ran together with the blending on branch `moves`, not on `main` alone.
