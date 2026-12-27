@@ -1,0 +1,96 @@
+"""Walking, running and sneaking, written from how people really move (joint angles over one stride, Perry & Burnfield; Novacheck 1998 for running).
+Time runs from 0 to 1 over one stride: the left foot lands at 0, the right one at .5. stride = studs of ground covered in it, stand = how much of it a foot is down."""
+import math
+
+
+def shift(keys, by):
+    """The same keys, so much later in the stride."""
+    ks = [k for k in keys if k[0] < 1 - 1e-9]
+    return sorted([((k[0] + by) % 1,) + tuple(k[1:]) for k in ks], key=lambda k: k[0])
+
+
+def other(keys, sign=None):
+    """What the left foot does, for the right one, half a stride later."""
+    out = []
+    for k in shift(keys, .5):
+        v = k[1]
+        v = v if sign is None else tuple(a * b for a, b in zip(v, sign))
+        out.append((k[0], v) + tuple(k[2:]))
+    return out
+
+
+def wave(mean, amp, at, n=1, steps=8):
+    """mean + amp * cos, highest at `at`, n times a stride."""
+    ks = []
+    for i in range(steps * n):
+        p = i / (steps * n)
+        c = math.cos(2 * math.pi * n * (p - at))
+        ks.append((p, tuple(m + a * c for m, a in zip(mean, amp))))
+    return ks
+
+
+def add(*parts):
+    """Sums of waves, sampled often enough."""
+    n = 32
+    from r15 import curve
+    return [(i / n, tuple(float(sum(curve(p, i / n, 1)[j] for p in parts)) for j in range(len(parts[0][0][1])))) for i in range(n)]
+
+
+def legs(wide, toe, land, off, stand, sole, swing):
+    """land / off: where the foot lands and leaves (z). sole: [heel strike, toe off]. swing: [(share of the swing, z, y, sole)]."""
+    f, s = [], []
+    f += [(0, (-wide, .0 if sole[0] <= 0 else .06, land)), (stand * .5, (-wide, 0, (land + off) / 2), "line"), (stand * .72, (-wide, .0, land + (off - land) * .72), "line")]
+    up = .50 * math.sin(math.radians(-sole[1]))
+    f += [(stand, (-wide, up, off - .05), "line")]
+    s += [(0, (sole[0], toe, 0)), (min(.10, stand * .3), (0, toe, 0)), (stand * .6, (0, toe, 0)), (stand, (sole[1], toe, 0))]
+    for k, z, y, a in swing:
+        f.append((stand + (1 - stand) * k, (-wide, y, z)))
+        s.append((stand + (1 - stand) * k, (a, toe, 0)))
+    return {"lfoot": f, "lsole": s, "rfoot": other(f, (-1, 1, 1)), "rsole": other(s, (1, -1, -1))}
+
+
+# light on their feet, bent a little, ready to run: 10.5 studs a second is a jog for somebody this size
+Jog = dict(long=1, loop=True, stride=5.6, stand=.40, **legs(.46, 4, -1.02, 1.12, .40, (6, -42), [(.20, 1.35, .72, -78), (.45, .45, .88, -52), (.70, -.72, .62, -8), (.90, -1.22, .22, 14)]))
+Jog.update({
+    "hips": add(wave((0, -.20, 0), (0, .085, 0), .47, 2), wave((0, 0, 0), (-.05, 0, 0), .20), wave((0, 0, 0), (0, 0, -.03), .30, 2)),
+    "turn": add(wave((-6, 0, 0), (0, -7, 0), .97), wave((0, 0, 0), (1.2, 0, 0), .10, 2), wave((0, 0, 0), (0, 0, -3.5), .20)),
+    "chest": add(wave((-5, 0, 0), (0, 15, 0), .02), wave((0, 0, 0), (-1.8, 0, 0), .16, 2), wave((0, 0, 0), (0, 0, 4), .22)),
+    "head": add(wave((-3, 0, 0), (0, 2, 0), .05), wave((0, 0, 0), (-1.4, 0, 0), .24, 2)),
+    "larm": add(wave((-6, 20, 9), (-30, -12, 2), .02)), "rarm": add(wave((-6, 20, 9), (30, 12, -2), .02)),
+    "lelbow": add(wave((66,), (-14,), .10)), "relbow": add(wave((66,), (14,), .10)),
+    "lwrist": wave((6, 0, 0), (-8, 0, 0), .10), "rwrist": wave((6, 0, 0), (8, 0, 0), .10),
+})
+# for their life
+Sprint = dict(long=1, loop=True, stride=8.6, stand=.27, **legs(.38, 2, -.98, 1.30, .27, (-6, -52), [(.16, 1.75, .95, -95), (.36, 1.05, 1.42, -88), (.60, -.55, 1.22, -22), (.82, -1.62, .66, 12), (.94, -1.38, .22, 4)]))
+Sprint.update({
+    "hips": add(wave((0, -.17, -.06), (0, .13, 0), .40, 2), wave((0, 0, 0), (-.03, 0, 0), .14)),
+    "turn": add(wave((-13, 0, 0), (0, -11, 0), .94), wave((0, 0, 0), (1.6, 0, 0), .05, 2), wave((0, 0, 0), (0, 0, -4), .14)),
+    "chest": add(wave((-9, 0, 0), (0, 24, 0), .98), wave((0, 0, 0), (-2.4, 0, 0), .12, 2), wave((0, 0, 0), (0, 0, 5), .16)),
+    "head": add(wave((-4, 0, 0), (0, 3, 0), .0), wave((0, 0, 0), (-2, 0, 0), .2, 2)),
+    "larm": add(wave((2, 18, 9), (-56, -14, 3), .0)), "rarm": add(wave((2, 18, 9), (56, 14, -3), .0)),
+    "lelbow": add(wave((88,), (-22,), .08)), "relbow": add(wave((88,), (22,), .08)),
+    "lwrist": wave((8, 0, 0), (-10, 0, 0), .08), "rwrist": wave((8, 0, 0), (10, 0, 0), .08),
+})
+# slow: something in their arms, or a friend beside them
+Walk = dict(long=1, loop=True, stride=4.3, stand=.60, **legs(.48, 6, -1.08, 1.12, .60, (16, -34), [(.22, .95, .36, -44), (.50, -.15, .26, -14), (.80, -1.12, .22, 14)]))
+Walk.update({
+    "hips": add(wave((0, -.13, 0), (0, .045, 0), .30, 2), wave((0, 0, 0), (-.09, 0, 0), .30)),
+    "turn": add(wave((-2, 0, 0), (0, -7, 0), .98), wave((0, 0, 0), (0, 0, -3.5), .15)),
+    "chest": add(wave((-4, 0, 0), (0, 12, 0), .02), wave((0, 0, 0), (-1, 0, 0), .10, 2), wave((0, 0, 0), (0, 0, 3), .18)),
+    "head": add(wave((-2, 0, 0), (0, 1.5, 0), .05), wave((0, 0, 0), (-1, 0, 0), .18, 2)),
+    "larm": add(wave((2, 12, 6), (-21, -5, 1), .02)), "rarm": add(wave((2, 12, 6), (21, 5, -1), .02)),
+    "lelbow": add(wave((22,), (-11,), .08)), "relbow": add(wave((22,), (11,), .08)),
+})
+# low, on the balls of their feet, every step placed. The game lowers the root by 1.16 studs when they crouch: hips are seen from that lower root
+CROUCH = 1.16
+Creep = dict(long=1, loop=True, stride=3.7, stand=.62, low=CROUCH, **legs(.52, 12, -1.0, .98, .62, (4, -40), [(.22, .95, .42, -52), (.52, -.20, .52, -26), (.82, -1.06, .24, 2)]))
+Creep.update({
+    "hips": add(wave((0, .04, .30), (0, .045, 0), .30, 2), wave((0, 0, 0), (-.10, 0, 0), .30)),
+    "turn": add(wave((-24, 0, 0), (0, -8, 0), .98), wave((0, 0, 0), (0, 0, -4), .15)),
+    "chest": add(wave((-22, 0, 0), (0, 13, 0), .02), wave((0, 0, 0), (-1.4, 0, 0), .10, 2), wave((0, 0, 0), (0, 0, 3), .18)),
+    "head": add(wave((-2, 0, 0), (0, 2, 0), .05), wave((0, 0, 0), (-1, 0, 0), .18, 2)),
+    "larm": add(wave((34, 24, 10), (-15, -4, 1), .02)), "rarm": add(wave((34, 24, 10), (15, 4, -1), .02)),
+    "lelbow": add(wave((58,), (-10,), .08)), "relbow": add(wave((58,), (10,), .08)),
+    "lknee": [(0, 14)], "rknee": [(0, 14)],
+})
+ALL = {"Jog": Jog, "Sprint": Sprint, "Walk": Walk, "Creep": Creep}
