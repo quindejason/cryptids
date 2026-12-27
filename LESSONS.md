@@ -132,3 +132,13 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **Passes and products** need other permissions there. Use the dashboard.
 - **A pass can't be hidden** from Roblox's own Shop, a product can.
 - **From 3:2 to 16:9 without cutting heads or feet:** stretch only the outer edges, more and more towards the rim. Mirrored edges look like a pattern.
+
+## A body arrives in pieces (27 Dec 2026)
+- **Joints can reach a player's screen before the bones they belong to.** Code that builds something from a copied body waits until everything the template has is there (`Client/Bodies`, `complete`), with a limit in time, never for one part of it.
+- **One loop for everybody needs a `pcall` for each.** One faulty body threw an error every frame, and every other body stood still with it.
+- **A module that you `require` through Studio's tools is a second copy** with its own state. It doesn't show what the running game's module knows. Test its functions with your own model, and look at the game itself on screen.
+
+## Trying a purchase in Studio (27 Dec 2026, tested)
+- A prompt opened in a Studio playtest says **"This is a test purchase. Your account will not be charged."** Read that line before every Buy. The receipt arrives like a real one.
+- **The clicks of `user_mouse_input` land 58 pixels below the numbers you give, in Roblox's own windows** (the bar at the top). Under Buy is Roblox's offer for a subscription, so subtract 58, and look at a picture of the window before the click.
+- The offers need three people. For a test alone, open the prompt from the server. Lowering `Config.MinPlayers` to 1 breaks a round with yourself as survivor: nobody is left to draw.
