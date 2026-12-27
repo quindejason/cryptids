@@ -33,7 +33,9 @@ A one-against-many horror game. Players wait together in a lobby. One is picked 
 | Objectives | **Straightforward.** "its a player playing as the hunter so i think the big foot mission is a bit too complicated". One goal somebody understands at once, because a real hunter makes every round harder than bots do. |
 | Camping | "a straightforward mission that cant be easily camped by the monster": spares of everything, more than one place to finish, and waiting has to cost the monster something |
 | Balance | "we need a bigger map, more nerfs for the monster" |
-| Size of the job | It follows the lobby: "if u have like 4 players in wendigo one u only need to save like 6 ppl, but if u have 8 players u need to save 12". **One and a half times the players in the lobby,** the monster counted, plus spares. For every monster. |
+| Size of the job | It follows the lobby at the start and doesn't shrink when somebody dies. **Two kinds of work, 0.6 of the lobby of each** (3 or 4 players 2, 5: 3, 6 and 7: 4, 8: 5), **one spare of each**, then **two final places** (Brady, 26 Dec: "slightly less than flee the facility would have", "only have 1 spare for each task"). `plan/TASKS-ANYWHERE.md`. Before that: one and a half times the players |
+| Size of the lobby | 3 to 8, the monster counted (Brady, 26 Dec) |
+| How a round ends | Everybody escapes on their own and then watches. A closing film of 5 to 8 s, then the list: escaped or missing (Brady, 26 Dec) |
 | Order of work | "before u make cutscenes run the objective by me": **Brady approves the objective first, then the film is made** |
 
 Dead by Daylight is the reference for the format only. Don't copy its characters, names, maps, powers, art or sounds.

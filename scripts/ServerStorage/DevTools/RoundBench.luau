@@ -3,6 +3,8 @@
        Client:  local R = require(game.ReplicatedStorage:WaitForChild("RoundBench")) _G.R, _G.H, _G.B, _G.dev = R, R.H, R.B, R.dev
      R.errors()                       script errors of both sides
      R.play({ "Yeti", "Bigfoot" }, 420, 6)   you are the monster and do nothing, 6 bots play, at most 420 s each. R.log fills up: how long every part took
+     A closing film (Client/Closing) without playing the round: during a round, on the SERVER:
+       game.ReplicatedStorage.Remotes.Effect:FireAllClients("Closing", "Wendigo", "Cart")     Start a new round afterwards, it moves the map about
      R.now()                          where the round is ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local LogService = game:GetService("LogService")
@@ -97,11 +99,6 @@ function R.now()
 		return tostring(State:GetAttribute(n))
 	end
 	return a("Cryptid") .. " " .. a("Phase") .. " " .. a("Stage") .. "/" .. a("Stages") .. " " .. a("Objective") .. " " .. a("Progress") .. "/" .. a("ProgressMax") .. " " .. a("Tasks") .. " " .. a("Missing")
-end
-
--- Looks at a closing film during a round: R.closing("Wendigo", "Train"), "Cart", "Lost" (Client/Closing). Start a new round afterwards, it moves the map about
-function R.closing(id, how)
-	require(game.ReplicatedStorage.Client.Closing).play(id, how)
 end
 
 function R.play(list, limit, bots, role)

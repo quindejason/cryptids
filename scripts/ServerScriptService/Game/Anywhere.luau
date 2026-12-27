@@ -12,7 +12,8 @@
        Anywhere.deed(kit, text, places)       one of them does it for everybody: the goal on the screen, waits until one place is done, gives that place back.
                                               Then the scenario shows what happens and calls kit:finish. All who are still alive have won
          a place = { part = , title = "the engine", label = "Engine", icon = "Flame", job = a name of Shared/Jobs, action = "Get steam up",
-                     said = "The engine has steam", sound = "TrainWhistle" }     label stands over it, said and sound are for everybody when it is done
+                     said = "The engine has steam", sound = "TrainWhistle" }     label stands over it, said and sound are for everybody when it is done.
+                     step = function(n, all): after every step of the work, if you need it
      The two rows on the screen: attribute Tasks of State, "Person,1,4;Flame,0,4", drawn by Client/Hud.
 
      Anywhere.scent(kit)  nobody wants a monster that walks round an empty wood ("I felt lost as the Wendigo"). When it has had nobody near for a while it
@@ -94,6 +95,9 @@ function Anywhere.final(kit, places, done)
 				if not told and n >= all * 0.35 then
 					told = true
 					kit:announce("Somebody is at " .. place.title)
+				end
+				if place.step then
+					place.step(n, all)
 				end
 			end,
 			done = function(a)

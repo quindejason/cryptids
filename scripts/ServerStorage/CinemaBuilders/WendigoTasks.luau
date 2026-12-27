@@ -135,6 +135,49 @@ return function(map)
 	b:prop("ExitCart", V3(15, 11, 15), b:cf(CART, 6, 0), rgb(255, 172, 84), Enum.Material.SmoothPlastic, UNSEEN)
 	b:prop("CoalPlace", V3(1, 1, 1), b:cf(-63.6, 5.2, 4.6), rgb(255, 172, 84), Enum.Material.SmoothPlastic, UNSEEN)
 	b:prop("ExitTrain", V3(18, 14, 21), b:cf(-66, 7.5, 0), rgb(255, 172, 84), Enum.Material.SmoothPlastic, UNSEEN)
+	-- the line goes on through a cutting in the hill, or it would end in the snow twenty studs behind the handcar (its closing film looks that way)
+	-- (only with the voxel channels: FillBlock and WriteVoxels turn the ground of our own slots into plain grass for studs around)
+	local region = Region3.new(b.centre + V3(240, -12, -24), b.centre + V3(300, 48, 24))
+	local ground = workspace.Terrain:ReadVoxelChannels(region, 4, { "SolidOccupancy", "SolidMaterialIndex", "LiquidOccupancy" })
+	local solid, kind = ground.SolidOccupancy, ground.SolidMaterialIndex
+	local function high(ix, iz)
+		local sum = 0
+		for iy = 1, #solid[ix] do
+			sum += solid[ix][iy][iz]
+		end
+		return sum
+	end
+	for iz = 1, #solid[1][1] do
+		local k = math.clamp((math.abs(-26 + iz * 4) - 7) / 9, 0, 1)
+		k = k * k * (3 - 2 * k) -- 0 on the line, 1 where the hill is as it was
+		local flat = high(1, iz)
+		for ix = 2, #solid do
+			local now = high(ix, iz)
+			local left, top = math.min(now, flat + (now - flat) * k), nil
+			for iy = #solid[ix], 1, -1 do
+				if solid[ix][iy][iz] > 0 then
+					top = kind[ix][iy][iz]
+					break
+				end
+			end
+			for iy = 1, #solid[ix] do
+				local fill = math.clamp(left, 0, 1)
+				left -= fill
+				if solid[ix][iy][iz] ~= fill then
+					solid[ix][iy][iz], kind[ix][iy][iz] = fill, fill > 0 and top or 0
+				end
+			end
+		end
+	end
+	workspace.Terrain:WriteVoxelChannels(region, 4, { SolidOccupancy = solid, SolidMaterialIndex = kind, LiquidOccupancy = ground.LiquidOccupancy })
+	before, b.into = b.into, scenery.Line
+	for _, p in scenery.Line:GetChildren() do
+		if p:IsA("BasePart") and p.Name == "Track" and p.Position.X - b.centre.X > 275 then
+			p:Destroy()
+		end
+	end
+	f:lay("Track", b:cf(283, 2.05, 0), 1, { shadow = false })
+	b.into = before
 	local lost = {}
 	for name in f.missing do
 		table.insert(lost, name)

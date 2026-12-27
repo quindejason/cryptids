@@ -264,6 +264,8 @@ function Bots.cryptid(actor, kit)
 	local points = kit.points.Items:GetChildren()
 	local reach = Config.Cryptids[actor.char:GetAttribute("CryptidId")].Reach * 0.68
 	local flies = actor.char:GetAttribute("CryptidId") == "Mothman"
+	-- Somebody in a house it can't get into: it stood at their window for the rest of the round. After a while it gives up and looks for the others, as a person would
+	local shunned, at, since = {}, nil, 0
 	while actor.alive and actor.char.Parent do
 		task.wait(0.1)
 		if actor.frozen or actor.killing or os.clock() < actor.stunnedUntil then
@@ -289,19 +291,22 @@ function Bots.cryptid(actor, kit)
 		local target, d
 		for _, s in Actors.survivors() do
 			local away = distance(spot(s), actor.root.Position)
-			if not s.beingKilled and not s.safe and not (os.clock() < (s.smokeUntil or 0) and away > 8) and not (s.hidden and not s.found) and not (kit.safe and kit.safe(s.root.Position)) and (not target or away < d) then
+			if os.clock() > (shunned[s] or 0) and not s.beingKilled and not s.safe and not (os.clock() < (s.smokeUntil or 0) and away > 8) and not (s.hidden and not s.found) and not (kit.safe and kit.safe(s.root.Position)) and (not target or away < d) then
 				target, d = s, away
 			end
 		end
-		if not target then
+		if not target or d > 20 or target ~= at then
+			at, since = target, os.clock()
+		elseif os.clock() - since > 9 then
+			shunned[target], at = os.clock() + 25, nil
 			continue
 		end
 		-- Somebody further down a steep bank is only reached from closer by: it has to go down to them
-		local above = actor.root.Position.Y - actor.hum.HipHeight - target.root.Position.Y + target.hum.HipHeight
-		if d < reach + (target.hidden and 2 or -math.clamp(above - 2, 0, 3.5)) then
+		local above = target and actor.root.Position.Y - actor.hum.HipHeight - target.root.Position.Y + target.hum.HipHeight or 0
+		if target and d < reach + (target.hidden and 2 or -math.clamp(above - 2, 0, 3.5)) then
 			face(actor, spot(target))
 			Combat.attack(actor)
-		elseif d < 95 then
+		elseif target and d < 95 then
 			if d > 12 and d < (flies and 80 or 36) and math.random() < (flies and 0.4 or 0.12) then
 				face(actor, target.root.Position)
 				Combat.ability(actor)
@@ -321,7 +326,7 @@ function Bots.cryptid(actor, kit)
 			kit.smelled = nil
 			walk(actor, goal, 8, function()
 				for _, s in Actors.survivors() do
-					if distance(s.root.Position, actor.root.Position) < 85 then
+					if os.clock() > (shunned[s] or 0) and not s.safe and distance(s.root.Position, actor.root.Position) < 85 then
 						return false
 					end
 				end

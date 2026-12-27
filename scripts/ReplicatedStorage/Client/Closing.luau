@@ -5,7 +5,7 @@
        2. the module Client/Closings/<Id>: returns { <how> = function(stage) .. end, Lost = function(stage) .. end }
           how = kit.closing, set by the scenario before it ends ("Out" if it sets nothing), "Dawn" = the last one held out until first light (the film
           "Out" if there is no "Dawn"), "Lost" = nobody got out
-       To look at one without playing the round: DevTools/RoundBench, R.closing(id, how)
+       To look at one without playing the round, on the server: game.ReplicatedStorage.Remotes.Effect:FireAllClients("Closing", id, how)
      stage.at(x, y, z)               a place on the map, from its middle
      stage.each(fn)                  fn(t) every frame until it is over, t = seconds. It returns the camera's CFrame. Call it last
      stage.riders(seats, floor)      pictures of whoever got away (the real ones are out of sight). seats = CFrames as in stage.at with height 0, floor = the height

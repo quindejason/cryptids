@@ -52,7 +52,7 @@ Every round is two jobs now, and the second one is somewhere else and louder. Th
 |---|---|---|---|
 | Bigfoot | find the parts, fix the truck | winch log jams off the creek (2 of 3), then start the truck and drive | crank round and round; the jam sinks into the water |
 | El Silbón | bury the bones | ring chimes (2 to 4 of 7, by the number of players). At the end all seven ring and he has to stand and listen | strike in the light |
-| Wendigo | bring the lost to the train | the boiler has gone cold: firewood to any car (as many as are alive, 2 to 6; three piles to spare) | two throws onto the pile |
+| Wendigo (new, 26 Dec evening) | dig out the lost and light signal fires, in any order | engine: coal and lever, or handcar: ice and pumping | three logs, a match, hold it to the bark, blow (14 s). Digging 10 s, the two ways out 20 s |
 | Yeti | find the dynamite, set it | the plunger: pull it up in strokes, push it down | stroke up, stroke down |
 | Krampus | the boots | ring 3 of 4 small bells in all corners of the village (`Bell1..4`), then he is driven out | pull the rope four times as the bell swings back (`Rope`) |
 | Mothman | power at the boxes | open the ways over the river, then cross | hang the lines on the right hooks, then the lever (`Power`) |

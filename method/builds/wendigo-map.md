@@ -18,6 +18,14 @@ Left out on purpose: real nations and people, ceremonies, burial-ground stories,
 - **Ropes** with red rags lead from the train to each place. One is cut and ends nowhere. Signposts at the forks read from both sides.
 - **Kept for the film:** the strip x -35 to 30, z -135 to -8 with the rope "Camp" and `Lost11`, the cook car unchanged.
 
+## Changed for the new mission (26 Dec 2026, evening)
+`CinemaBuilders/WendigoTasks` does all of it, called at the end of `CinemaBuilders/Wendigo`, or alone on the standing map. Why it stands where it stands: `method/map-strategy-check.md`.
+- **Seven signal fires** `Props.Signal1..7` (attribute `Rope`), a tepee of split logs as high as a person with a gap for the kindling, 10 studs and more from every piece of rope. Model `SignalFire`: `art/source/siding9/signal.py`, asset 109023233676071, kit `ForgeKit.SidingSignal`, notes `SidingSignal`. **The four burning baskets `Fire1..4` are gone.**
+- **The handcar stands at x 232** as `Props.Cart` (it was at 163). The line goes on through a cutting in the eastern hill to x 297.
+- `Props.CoalPlace`, `CartPlace`, `ExitTrain`, `ExitCart`, `StepLamp`, `Points.Shelters.<House>` (where the lost wait).
+- `ReplicatedStorage.WorkKit.HandLog`: the mesh of `ServerStorage.ArtKit.ItemFirewood`, 1.35 times as big, middle at the grip.
+- The torch: `art/source/timber/charms.py`, asset 138457205448708, put away by `CinemaBuilders/CharmKit`.
+
 ## For the scripts
 - Unchanged: `Props.Lost1..16` (Kind, Muffle, Mound, Dug), `Props.Safe`, `Props.Fire1..4`, `Props.Whistle`, `Points.Ropes.<Name>`, `Hide`, `Box`, `Topple` with the attributes every map has.
 - **Moved with the engine:** `Whistle`, `Boiler`, `Pump`, `Brake1..3`, `Crew1..3`.

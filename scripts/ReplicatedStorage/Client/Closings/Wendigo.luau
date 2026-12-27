@@ -96,7 +96,7 @@ function Films.Lost(stage)
 			called += 1
 			Sounds.voice("LostClara" .. (called == 1 and "Hello" or "HelpMe"), stage.at(36, 8, 0), { range = 400, wrong = called == 2 })
 		end
-		return CFrame.lookAt(stage.at(24 + 1.1 * t, 7 + 0.15 * t, 47 - 2.2 * t), stage.at(39 + 0.5 * t, 8.5, 0))
+		return CFrame.lookAt(stage.at(19 + 0.6 * t, 6.4 + 0.12 * t, 30 - 0.7 * t), stage.at(39 + 0.4 * t, 8.2, 3))
 	end)
 end
 

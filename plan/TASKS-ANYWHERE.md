@@ -45,7 +45,7 @@ kit:finish("They are getting away", 6, true)
 - **Closing film:** the head of `Client/Closing` says how. `Closing = 7` in your block of `Config`, then `Closings/<Id>`. Reuse what stands on the map; no new models needed. The air gets thinner by itself while it runs.
 - **Bad weather:** `sight = 0.6` in your row of `Looks` in `Client/Night` leaves the monster 60 % of the thick air, survivors keep theirs.
 - **The map:** first [`../method/map-strategy-check.md`](../method/map-strategy-check.md), eight questions.
-- **Testing:** F2, `DevTools/RoundBench` (`R.closing(id, how)` plays a film), `DevTools/WorkBench` (does any job by itself, now also "the right moment").
+- **Testing:** F2, `DevTools/RoundBench`, a closing film during any round with `Remotes.Effect:FireAllClients("Closing", id, how)` on the server, `DevTools/WorkBench` (does any job by itself, now also "the right moment").
 - **Lobby 3 to 8**, `Config.MinPlayers`, `MaxPlayers`. No second chance, no revives.
 - **Handing over:** like before, through `MESSAGES.md`: scripts in `main`, asset ids, builder and notes modules. Only the tasks' Claude saves the shared place. Nothing is published.
 
