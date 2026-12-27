@@ -1,16 +1,19 @@
 --[[ What you have earned (Game/Purse). Three things on the screen, none of them during a round:
        the lobby's left edge     your level, what you have to spend, and the button for the looks
        the looks (key L)         every light and every monster's look with its picture. A click takes it, puts it on or takes it off
+       the voice                 the second page beside the looks (Client/Lines)
        the results               under the verdict: what tonight paid and why, counted up, then the level
      Over everybody's head in the lobby stands their level.
      The rows, the prices and the sums come from the server and Shared/Looks. Nothing is decided here. ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GuiService = game:GetService("GuiService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
 local HandLamp = require(script.Parent.HandLamp)
+local Lines = require(script.Parent.Lines)
 local Looks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Looks"))
 local P = View.Config.Pay
 local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Purse")
@@ -85,8 +88,8 @@ local shade = View.shade(View.frame(panel, { Size = UDim2.fromOffset(236, 92) })
 local levelText = words(shade, 28, { Position = UDim2.fromOffset(12, 6), Size = UDim2.fromOffset(200, 32), TextXAlignment = Left, TextWrapped = false })
 local levelBar = bar(shade, 12, 42, 200, 6)
 local money = words(shade, 19, { Position = UDim2.fromOffset(12, 57), Size = UDim2.fromOffset(212, 24), TextXAlignment = Left, TextWrapped = false })
-local opener = button(panel, { Position = UDim2.fromOffset(0, 100), Size = UDim2.fromOffset(180, 46) })
-words(opener, 19, { Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -60, 1, 0), TextXAlignment = Left, Text = "Looks" })
+local opener = button(panel, { Position = UDim2.fromOffset(0, 100), Size = UDim2.fromOffset(212, 46) })
+words(opener, 19, { Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -60, 1, 0), TextXAlignment = Left, TextWrapped = false, Text = "Looks and voice" })
 local cap, setKey = View.key(opener, 26, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0) })
 
 -- The looks
@@ -102,6 +105,31 @@ local rows = View.make("ScrollingFrame", {
 }, sheet)
 View.make("UIGridLayout", { CellSize = UDim2.new(1 / 3, -12, 0, 242), CellPadding = UDim2.fromOffset(12, 14), SortOrder = Enum.SortOrder.LayoutOrder }, rows)
 View.make("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingTop = UDim.new(0, 6), PaddingBottom = UDim.new(0, 40) }, rows)
+
+-- Two pages, their names at the top left: words on the paper, the open one bright with a line under it
+local page, tabs, pages = "Looks", {}, { Looks = { rows, record }, Voice = { Lines.build(sheet) } }
+local function turn(to)
+	page = to
+	Lines.pick(nil)
+	for name, t in tabs do
+		local on = name == to
+		t.words.TextTransparency, t.line.Visible = on and 0 or 0.45, on
+		for _, f in pages[name] do
+			f.Visible = on
+		end
+	end
+end
+for i, name in { "Looks", "Voice" } do
+	local b = View.make("TextButton", { Name = name, Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(20 + (i - 1) * 100, 14), Size = UDim2.fromOffset(88, 46) }, sheet)
+	tabs[name] = { button = b, words = words(b, 22, { Size = UDim2.fromScale(1, 1), TextWrapped = false, Text = name }), line = View.frame(b, { Position = UDim2.new(0.5, -28, 1, -6), Size = UDim2.fromOffset(56, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.2 }) }
+	b.Activated:Connect(function()
+		if page ~= name then
+			Sounds.play("Type", 0.4)
+			turn(name)
+		end
+	end)
+end
+turn("Looks")
 
 local function cylinder(parent, long, wide, z, color, material)
 	return View.make("Part", { Anchored = true, Shape = Enum.PartType.Cylinder, Size = Vector3.new(long, wide, wide), Color = color, Material = material, CFrame = CFrame.new(0, 0, z) * CFrame.Angles(0, math.pi / 2, 0) }, parent)
@@ -245,6 +273,14 @@ local function toggle(on)
 			c.model.Parent = c.picture
 		end
 	end
+	Lines.pick(nil)
+	if on and UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+		task.defer(function() -- it has to be on the screen first
+			GuiService.SelectedObject = open and tabs[page].button or nil
+		end)
+	elseif not on and GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(sheet) then
+		GuiService.SelectedObject = nil
+	end
 	Purse.draw()
 end
 opener.Activated:Connect(function()
@@ -386,7 +422,9 @@ function Purse.step()
 	elseif phase == "Pick" then
 		tonight = nil
 	end
-	if open then -- they turn a little, so that the light runs over them
+	if open and page == "Voice" then
+		Lines.step()
+	elseif open then -- they turn a little, so that the light runs over them
 		local a = math.sin(os.clock() * 0.7) * 0.35
 		for _, c in cards do
 			if c.model and c.model.Parent then

@@ -92,7 +92,7 @@ It is the biggest name we have: [3.6 million US searches a year](https://www.nbc
 **On screen:** "Find the lost passengers · 1 of 4 safe". Then "Get on the train".
 
 ### One rescue, start to end
-1. **You call.** Hold a key for the wheel of eight lines, or press the button on a phone.
+1. **You call.** Hold a key for the wheel, or press the button on a phone. Since 27 Dec 2026 it holds the player's own six lines, the same as on every map, and any of them counts as a call.
 2. **Somebody answers**, if you are close enough and the wind lets it through. Buried people sound dull.
 3. **You go there by ear.** In a gust you see about 40 studs, in a lull much further.
 4. **You get them out.** One key, a few seconds (table below).

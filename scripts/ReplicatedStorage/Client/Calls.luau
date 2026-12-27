@@ -1,4 +1,4 @@
---[[ Calling out. Hold the key and choose a line, or tap it for the first one. The Wendigo has the same wheel with other
+--[[ Calling out. Hold the key and choose one of your six lines, or tap it for the first one. Which six: the lobby (Client/Lines). The Wendigo has the same wheel with other
      people's voices. And because many people on phones play without sound: every voice is also an arc on the screen that points
      to where it came from, with the words. A real one trembles a little. A copied one stands perfectly still, and while you can
      see who is speaking, it breaks: red, shaking, and the letters come apart (Mimic).
@@ -200,7 +200,7 @@ end
 local function options(role)
 	local out = {}
 	if role == "Survivor" then
-		for _, id in Voices.wheel(State:GetAttribute("Cryptid"), Voices.of(View.player)) do
+		for _, id in Voices.wheel(View.player) do
 			table.insert(out, { line = id, words = Line[id] })
 		end
 		return out
@@ -234,8 +234,8 @@ function close()
 	end
 end
 
-function Calls.on() -- everywhere since 26 Dec 2026, only what they say is different (Shared/Voices)
-	return Voices.Wheel[State:GetAttribute("Cryptid")] ~= nil
+function Calls.on() -- in every monster's round, with the same lines (Shared/Voices)
+	return View.info() ~= nil
 end
 local function start(role)
 	if not Calls.on() then
@@ -321,7 +321,6 @@ function Calls.ability(down)
 	return true
 end
 
-local Names = { ManA = "Man A", ManB = "Man B", ManC = "Man C", WomanA = "Woman A", WomanB = "Woman B", WomanC = "Woman C" }
 function Calls.step()
 	stepHeard()
 	Faces.step()
@@ -330,7 +329,7 @@ function Calls.step()
 			close()
 			return
 		end
-		ownWords.Text = "Your voice: " .. Names[Voices.of(View.player)]
+		ownWords.Text = "Your voice: " .. Voices.Titles[Voices.of(View.player)]
 		for i, chip in chips do
 			local on = over == i
 			chip.button.BackgroundColor3 = on and View.Bone or Color3.fromRGB(12, 11, 10)

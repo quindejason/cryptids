@@ -5,6 +5,7 @@
        off        true: doesn't want to be the monster
        purse      what they have to spend       xp   all they ever earned in rounds: their level (Game/Purse)
        owns       { [look] = true }             light, skins = { [monster] = look }: what they wear
+       voice, lines   which voice they call with and the six lines on their wheel, nil: never picked (Game/Calls)
        caught, jobs, lived    all time          week = { n, caught, jobs, lived }: the same for week number n
        receipts   the purchases that are already in here       done      the last changes that are already in here
        Save.get(player)               the record as it is now, or nil while it hasn't been read yet. Never write into it
@@ -52,6 +53,8 @@ local function whole(data)
 		r[name] = type(r[name]) == "table" and r[name] or {}
 	end
 	r.light = type(r.light) == "string" and r.light or nil
+	r.voice = type(r.voice) == "string" and r.voice or nil
+	r.lines = type(r.lines) == "table" and r.lines or nil
 	r.receipts = r.receipts or {}
 	r.done = r.done or {}
 	return r
