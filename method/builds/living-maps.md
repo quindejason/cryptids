@@ -2,7 +2,7 @@
 
 Started 27 Dec 2026 by bradyf81's Claude (light). Brady, 27 Dec: *"make those environmental animations ... super duper high quality and clean"*. The rules behind it: [`../light-and-life.md`](../light-and-life.md).
 
-**State, 27 Dec 05:40 ET: everything below is written and has never run in Studio.** It is on the branch `wendigo-light`, not on `main`, because other people copy `main`'s scripts into their test places. No map has been touched. Nothing is in the shared place, nothing is published, Brady has seen none of it.
+**State, 27 Dec 04:15 ET: everything below is written and has never run in Studio.** It is on the branch `wendigo-light`, not on `main`, because other people copy `main`'s scripts into their test places. No map has been touched. Nothing is in the shared place, nothing is published, Brady has seen none of it.
 
 ## The idea
 Roblox has no wind for meshes. So each player's device moves the pieces near its camera, and nothing else: no rule of the game depends on it, and nothing that moves can bump into anybody.
@@ -24,6 +24,13 @@ Roblox has no wind for meshes. So each player's device moves the pieces near its
 | `Client/Night`, `Cinema/Blizzard` | snow comes from several emitters now. One emitter gives a phone 100 flakes a second at most and a PC 400 ([Roblox's page on particle emitters](https://create.roblox.com/docs/effects/particle-emitters)), so phones saw thinner snow. The total is what a PC showed before |
 | `art/source/life/cloth.py` | gives a cloth mesh bones. In: the GLB its own prop script makes. Out: the same mesh with a skeleton |
 | `art/source/life/egret.py` | the egret in the air: Body, ArmL/R, HandL/R, Legs |
+| `art/source/life/egret_flight.py`, `cloth_wind.py` | the game's motion worked out in Blender, to look at frame by frame |
+
+## Checked in Blender before Studio
+Two scripts work out the motion with the same formulas as the game and render it frame by frame, so wrong signs and bad shapes show before a Studio turn is spent on them. **They are copies: change `soar` or `drape` and the script together.**
+- `art/source/life/egret_flight.py`: the take-off. Seen: body nearly upright with the legs hanging, then level with the legs trailing; the wing bends at the wrist on the upstroke; both wings mirror. Picture: `art/life/egret-take-off.jpg`.
+- `art/source/life/cloth_wind.py`: a cloth in a wind of your choice. Seen: prayer flags each go their own way, hang in light wind and stream in a gust; washing billows as one sheet and stays on its line; the rag hangs, and streams out in a gust. Pictures: `art/life/prayer-flags-in-wind.jpg`, `art/life/washing-and-rag-in-wind.jpg` (upper rows light wind, lower rows a gust).
+- Not seen there: Roblox's own skinning, the game's light, how it reads from a player's eye height, and the cost.
 
 ## What each map gets (the recipes in `CinemaBuilders/Life`)
 | Map | Moves | Reacts |

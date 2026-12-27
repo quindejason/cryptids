@@ -529,7 +529,7 @@ end
 
 -- art/source/life/egret.py wrote these (EgretNotes.luau): the middle of each piece seen from its joint, and the joints
 local EGRET = {
-	ArmL = V3(0.508, 0.016, 0.381), ArmR = V3(-0.508, 0.016, 0.381), Body = V3(0, 0.031, -0.440),
+	ArmL = V3(0.508, 0.016, 0.381), ArmR = V3(-0.508, 0.016, 0.381), Body = V3(0, 0.010, -0.440),
 	HandL = V3(0.685, -0.013, 0.478), HandR = V3(-0.685, -0.013, 0.478), Legs = V3(0, -0.021, 1.588),
 	Shoulder = V3(-0.300, 0.260, -0.380), Wrist = V3(-0.950, 0.040, -0.130), Hip = V3(0, -0.200, 0.420),
 	tall = 5.84, chest = 0.98, -- the Heron of art/source/llanos/props.py: how high it is, and how far its chest is above its middle
