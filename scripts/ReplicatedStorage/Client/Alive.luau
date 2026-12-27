@@ -1,6 +1,7 @@
 --[[ Small things on a map that react, and each of them tells something (method/light-and-life.md). Everything here is worked out on this device, a few times a
      second and only near the camera. No rule of the game depends on it.
        Ravens    fly up where somebody runs (Game/Roosts decides, both sides see and hear it)
+       Egrets    the same for the white birds asleep in the shallows: a roost with attribute Kit = "Egrets" (art/source/life/egret.py)
        Boughs    a spruce lets go of its snow when somebody runs past the trunk, whoever it is. Attribute Boughs of the map = the names of such trees
        Halos     a soft glow round the lamps that lead somewhere, seen further through the snow than the lamp. Attribute Halo of a lamp's part = studs
        Flames    lie down in a gust and stand up in a lull: standing flames mean that a voice carries now (Shared/Storm). Attribute Bends of the map
@@ -13,6 +14,7 @@ local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
 local Sway = require(script.Parent.Sway)
 local Storm = require(ReplicatedStorage.Shared.Storm)
+local Wind = require(ReplicatedStorage.Shared:WaitForChild("Wind"))
 local Lighting = game:GetService("Lighting")
 local V3, CF = Vector3.new, CFrame.new
 local FLAT = V3(1, 0, 1)
@@ -34,21 +36,42 @@ local function piece(kit, name)
 	return p
 end
 local function settle(r) -- they sit there again
-	local kit = ReplicatedStorage:FindFirstChild("Ravens")
+	local kit = ReplicatedStorage:FindFirstChild(r.part:GetAttribute("Kit") or "Ravens")
 	if r.birds or not kit then
 		return
 	end
-	r.birds = {}
+	r.birds, r.still = {}, kit:GetAttribute("Still")
 	for _, spot in r.part:GetChildren() do
 		if spot:IsA("Attachment") then
 			local p = piece(kit, "Perch")
-			p.CFrame = spot.WorldCFrame * kit:GetAttribute("Sits")
-			table.insert(r.birds, { p, p.CFrame, rng:NextNumber(0, 9) })
+			local scale = spot:GetAttribute("Scale") or 1
+			p.Size *= scale
+			p.CFrame = spot.WorldCFrame * (kit:GetAttribute("Sits") or CFrame.identity)
+			table.insert(r.birds, { p, p.CFrame, rng:NextNumber(0, 9), scale })
 		end
 	end
 end
+local function scaled(kit, name, k)
+	local p = piece(kit, name)
+	p.Size *= k
+	return p
+end
+local EGRET = 7.5 -- seconds until the dark has it
+local function egrets(kit, at, birds, out) -- big, slow, low over the water: each one a flock of its own
+	local flock = { at = at, egrets = true, birds = {}, long = EGRET }
+	for i, b in birds do
+		local k = b[4] or 1
+		table.insert(flock.birds, {
+			k = k, body = scaled(kit, "Body", k), legs = scaled(kit, "Legs", k),
+			arms = { scaled(kit, "ArmR", k), scaled(kit, "ArmL", k) }, hands = { scaled(kit, "HandR", k), scaled(kit, "HandL", k) },
+			from = b[2].Position + V3(0, (kit:GetAttribute("Chest") or 1) * k, 0), way = CFrame.Angles(0, rng:NextNumber(-0.4, 0.4) + (i - 1) * 0.5, 0) * out,
+			late = (i - 1) * 0.3 + rng:NextNumber(0, 0.1), climb = rng:NextNumber(1.5, 2.2), quick = rng:NextNumber(0.94, 1.06),
+		})
+	end
+	return flock
+end
 local function leave(r)
-	local kit, at, from = ReplicatedStorage:FindFirstChild("Ravens"), r.part:GetAttribute("Flew"), r.part:GetAttribute("From")
+	local kit, at, from = ReplicatedStorage:FindFirstChild(r.part:GetAttribute("Kit") or "Ravens"), r.part:GetAttribute("Flew"), r.part:GetAttribute("From")
 	for _, b in r.birds or {} do
 		b[1]:Destroy()
 	end
@@ -60,6 +83,13 @@ local function leave(r)
 	end
 	local out = (r.part.Position - from) * FLAT
 	out = out.Magnitude > 1 and out.Unit or V3(1, 0, 0)
+	if kit.Name == "Egrets" then
+		table.insert(flocks, egrets(kit, at, birds, out))
+		Sounds.at("Flap", r.part, 0.8, 90, 0.55) -- heavier wings: the same sound, slower
+		task.delay(0.42, Sounds.at, "Flap", r.part, 0.6, 90, 0.5)
+		task.delay(0.86, Sounds.at, "Flap", r.part, 0.4, 90, 0.5)
+		return
+	end
 	local flock = { at = at, birds = {} }
 	for i, b in birds do
 		local turn = (i - (#birds + 1) / 2) * 0.5 + rng:NextNumber(-0.15, 0.15)
@@ -73,18 +103,71 @@ local function leave(r)
 	Sounds.at("Flap", r.part, 0.9, 90)
 	task.delay(0.35, Sounds.at, "Flap", r.part, 0.6, 90)
 end
+-- An egret jumps off with its legs hanging and its body nearly upright, rows hard and deep, and levels out as it gathers speed: neck in, legs out
+-- behind. The hand follows the arm a little late, so the wing bends at the wrist on the way up and whips straight on the way down.
+local function soar(kit, f, now)
+	local shoulder, wrist, hip = kit:GetAttribute("Shoulder"), kit:GetAttribute("Wrist"), kit:GetAttribute("Hip")
+	local mids = { kit.Body:GetAttribute("Mid"), kit.Legs:GetAttribute("Mid"), kit.ArmR:GetAttribute("Mid"), kit.HandR:GetAttribute("Mid") }
+	for _, b in f.birds do
+		local t = math.max(0, now - f.at - b.late) * b.quick
+		local k = b.k
+		local far = t < 2.5 and 1.5 * t + 2.6 * t * t or 20 + 14.5 * (t - 2.5)
+		local fast = math.min(14.5, 1.5 + 5.2 * t)
+		local up = 1.2 * (1 - math.exp(-4 * t)) + b.climb * t * (1 - 0.04 * t)
+		local rise = 4.8 * math.exp(-4 * t) + b.climb * (1 - 0.08 * t)
+		local deep = 0.5 + 0.3 * math.exp(-1.2 * t) -- how far the wings go: deep strokes to get off the water
+		local phase = 2 * math.pi * (2.4 * t + 0.36 * (1 - math.exp(-2.2 * t))) -- 3.2 beats a second at first, 2.4 once it flies
+		local p = b.from + b.way * (far * k) + V3(0, (up - 0.2 * deep * math.sin(phase)) * k, 0) + Wind.dir * (0.25 * t * t)
+		local tilt = 0.12 + 0.78 * math.exp(-2.2 * t) -- nose up
+		local nose = (b.way * fast + V3(0, rise, 0)).Unit
+		local base = CFrame.lookAlong(p, nose) * CFrame.Angles(tilt - math.atan2(rise, fast), 0, 0)
+		local fade = math.clamp((t - (f.long - 1.5)) / 1.5, 0, 1)
+		b.body.CFrame = base * CF(mids[1] * k)
+		b.legs.CFrame = base * CF(hip * k) * CFrame.Angles((math.pi / 2 - tilt) * math.exp(-1.8 * t), 0, 0) * CF(mids[2] * k)
+		for side = 1, 2 do
+			local e = side == 1 and 1 or -1 -- the kit's R pieces lie on -X; the L ones are their mirror
+			local flip = V3(e, 1, 1)
+			local arm = 0.12 + deep * math.sin(phase) + (side == 1 and 0 or 0.03 * math.sin(phase * 0.5))
+			local hand = -0.22 + 0.55 * deep / 0.5 * math.sin(phase - 1.1)
+			local joint = base * CF(shoulder * flip * k) * CFrame.Angles(0, 0.14 * e * math.cos(phase), -e * arm)
+			b.arms[side].CFrame = joint * CF(mids[3] * flip * k)
+			b.hands[side].CFrame = joint * CF(wrist * flip * k) * CFrame.Angles(0, 0, -e * hand) * CF(mids[4] * flip * k)
+			if fade > 0 then
+				b.arms[side].Transparency, b.hands[side].Transparency = fade, fade
+			end
+		end
+		if fade > 0 then
+			b.body.Transparency, b.legs.Transparency = fade, fade
+		end
+	end
+end
 local function fly()
-	local kit = ReplicatedStorage.Ravens
+	local kit = ReplicatedStorage:FindFirstChild("Ravens")
 	local now = workspace:GetServerTimeNow()
 	for i = #flocks, 1, -1 do
 		local f = flocks[i]
-		if now - f.at > FLIGHT then
+		if now - f.at > (f.long or FLIGHT) then
 			for _, b in f.birds do
 				b.body:Destroy()
-				b.left:Destroy()
-				b.right:Destroy()
+				if f.egrets then
+					b.legs:Destroy()
+					for side = 1, 2 do
+						b.arms[side]:Destroy()
+						b.hands[side]:Destroy()
+					end
+				else
+					b.left:Destroy()
+					b.right:Destroy()
+				end
 			end
 			table.remove(flocks, i)
+			continue
+		end
+		if f.egrets then
+			local egretKit = ReplicatedStorage:FindFirstChild("Egrets")
+			if egretKit then
+				soar(egretKit, f, now)
+			end
 			continue
 		end
 		for _, b in f.birds do
@@ -104,7 +187,7 @@ end
 local function sit(eye) -- a small turn now and then, or they look stuffed
 	local now = os.clock()
 	for _, r in roosts do
-		if r.birds and (r.part.Position - eye).Magnitude < 70 then
+		if r.birds and not r.still and (r.part.Position - eye).Magnitude < 70 then
 			for _, b in r.birds do
 				local n = math.noise(now * 0.5, b[3])
 				b[1].CFrame = b[2] * CFrame.Angles(0.1 * math.noise(now * 0.8, b[3], 4), math.abs(n) > 0.12 and 0.5 * n or 0, 0)

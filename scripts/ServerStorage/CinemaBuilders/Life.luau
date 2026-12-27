@@ -20,6 +20,10 @@
                               skeleton) takes the place of the still one, which goes to ServerStorage.LifeOld. o.axis = the line it is held along, in its
                               own space (none: tied at one point), o.sheet = its chains lie side by side, o.give. Answers how many now have bones
        c.smoke(names)         the emitters in pieces of these names lean with the wind
+       c.birds(name, o)       every piece of that name is a bird that flies off when somebody runs past (Game/Roosts, Client/Alive): it becomes
+                              Props.Roost<n> with o.kit, o.near, o.call, and the still one goes to ServerStorage.LifeOld. Needs ReplicatedStorage[o.kit],
+                              and the map's scenario has to call require(Game.Roosts)(kit)
+     Life.egretKit(model)     once per place: makes ReplicatedStorage.Egrets from the model of art/source/life/egret.py and one Heron of El Silbon's map
      Pieces of one prop all carry the prop's name and lie loose in a folder (CinemaBuilders/Forge), so a prop is found as pieces that touch. ]]
 local CollectionService = game:GetService("CollectionService")
 local V3, CF = Vector3.new, CFrame.new
@@ -29,6 +33,11 @@ local Life = {}
 
 function Life.clear(map)
 	local n = 0
+	for _, r in map.Props:GetChildren() do
+		if r:GetAttribute("LifeMade") then
+			r:Destroy()
+		end
+	end
 	for _, d in map:GetDescendants() do
 		if d:IsA("BasePart") and CollectionService:HasTag(d, "Life") then
 			CollectionService:RemoveTag(d, "Life")
@@ -390,6 +399,46 @@ function Life.on(map)
 		return n
 	end
 
+	function c.birds(name, o)
+		local kit = game.ReplicatedStorage:FindFirstChild(o.kit)
+		if not kit then
+			say(name .. " left asleep: no ReplicatedStorage." .. o.kit, #(c.byName[name] or {}))
+			return
+		end
+		local last = 0
+		while map.Props:FindFirstChild("Roost" .. last + 1) do
+			last += 1
+		end
+		local old = game.ServerStorage:FindFirstChild("LifeOld") or Instance.new("Folder")
+		old.Name, old.Parent = "LifeOld", game.ServerStorage
+		local mine = old:FindFirstChild(map.Name) or Instance.new("Folder")
+		mine.Name, mine.Parent = map.Name, old
+		local birds = table.clone(c.byName[name] or {})
+		for _, p in mine:GetChildren() do -- the ones an earlier run put away: they still say where a bird stands
+			if p.Name == name and p:GetAttribute("WasBird") then
+				table.insert(birds, p)
+			end
+		end
+		for _, p in birds do
+			last += 1
+			local r = Instance.new("Part")
+			r.Name, r.Anchored, r.CanCollide, r.CanQuery, r.CanTouch, r.Transparency, r.Size = "Roost" .. last, true, false, false, false, 1, V3(1, 1, 1)
+			r.CFrame = CF(p.Position)
+			r:SetAttribute("LifeMade", true)
+			r:SetAttribute("Kit", o.kit)
+			r:SetAttribute("Call", o.call or "")
+			r:SetAttribute("Near", o.near)
+			local a = Instance.new("Attachment")
+			a.Name, a.Parent = "Bird", r
+			a.WorldCFrame = p.CFrame
+			a:SetAttribute("Scale", p.Size.Y / kit.Perch.Size.Y)
+			r.Parent = map.Props
+			p:SetAttribute("WasBird", true)
+			p.Parent = mine
+		end
+		say(name .. " that fly off", #birds)
+	end
+
 	function c.smoke(names, drag)
 		local n = 0
 		for _, name in names do
@@ -451,6 +500,7 @@ function R.ElSilbon(c)
 	c.spans("Garland", { give = 0.22 })
 	c.spans("Wire", { give = 0.05, lights = false })
 	c.hangs("Lantern", { give = 0.15 })
+	c.birds("Heron", { kit = "Egrets", near = 16 })
 	c.hangs("Swing", { give = 0.07, lights = false, stands = true }) -- two ropes of twelve studs and a board: it takes nearly four seconds there and back
 	c.smoke({ "Smoke" })
 end
@@ -475,6 +525,44 @@ function R.Bigfoot(c)
 	c.plants({ "Fern1", "Fern2", "FernBank", "Sorrel", "GrassTuft", "Sapling", "Brush1", "Brush2" })
 	c.hangs("HangLamp", { give = 0.14 })
 	c.smoke({ "Smoke" })
+end
+
+-- art/source/life/egret.py wrote these (EgretNotes.luau): the middle of each piece seen from its joint, and the joints
+local EGRET = {
+	ArmL = V3(0.508, 0.016, 0.381), ArmR = V3(-0.508, 0.016, 0.381), Body = V3(0, 0.031, -0.440),
+	HandL = V3(0.685, -0.013, 0.478), HandR = V3(-0.685, -0.013, 0.478), Legs = V3(0, -0.021, 1.588),
+	Shoulder = V3(-0.300, 0.260, -0.380), Wrist = V3(-0.950, 0.040, -0.130), Hip = V3(0, -0.200, 0.420),
+	tall = 5.84, chest = 0.98, -- the Heron of art/source/llanos/props.py: how high it is, and how far its chest is above its middle
+}
+function Life.egretKit(model, heron)
+	heron = heron or workspace.Maps.ElSilbon.Scenery:FindFirstChild("Heron", true)
+	local kit = Instance.new("Folder")
+	kit.Name = "Egrets"
+	for _, name in { "Body", "ArmL", "ArmR", "HandL", "HandR", "Legs" } do
+		local p = model:FindFirstChild(name, true):Clone()
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+		p.Color, p.Material = heron.Color, heron.Material
+		p:SetAttribute("Mid", EGRET[name])
+		p.Parent = kit
+	end
+	for _, name in { "Shoulder", "Wrist", "Hip" } do
+		kit:SetAttribute(name, EGRET[name])
+	end
+	local perch = heron:Clone()
+	perch.Name = "Perch"
+	perch.Size *= EGRET.tall / heron.Size.Y -- at the size the flying one was made for; a bird's own size is the Scale of its place
+	for _, tag in perch:GetTags() do
+		perch:RemoveTag(tag)
+	end
+	perch.Parent = kit
+	kit:SetAttribute("Chest", EGRET.chest)
+	kit:SetAttribute("Still", true) -- it sleeps: no turning of the head
+	local was = game.ReplicatedStorage:FindFirstChild("Egrets")
+	if was then
+		was:Destroy()
+	end
+	kit.Parent = game.ReplicatedStorage
+	return kit
 end
 
 function Life.run(id, recipe)
