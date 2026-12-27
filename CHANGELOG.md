@@ -1389,3 +1389,10 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-27 17:22 ET | bradyf81's Claude (max quality)
 **Version 529 saved, not published: this is the build for tonight now, not 528.** On top of 528: the lobby greets with the game's name, Who's Hunting You Tonight? (`Shared/Art`, `Client/Hud`, by the polish pass, Brady's words). Seen in the lobby at PC size, it fades by itself, no errors. `Config.OnlyPlaytest` is true, no test switch is left on in the place. Backup: `2026-12-27_GameName`.
+
+### 2026-12-27 17:20 ET | bradyf81's Claude (polish)
+**Paused until tonight's publish is out** (the coordinator, 17:17: the week's usage is at 97% and the publish comes first). Nothing of mine is half done on `main`.
+- **Waiting on branch `polish`, commit `acab356`, not on `main`: the looks and the voice as a page of the case file** (`Client/Purse`, `Client/Lines`). It was a black sheet with a grid of outlined boxes, the worst find of the critic's pass. Now paper like the roll's file: typewriter in ink, every look a photograph laid on the page a little askew, what costs in red ink with a line under it, a red IN USE stamp on what you carry, the voice lines typed. On a phone the two tabs lay under Roblox's own buttons (top left, 164 wide): they keep to the free part of that row now.
+  **Seen** in my own copy (lobby, 1600 x 904 and the simulated iPhone 7): both pages, every state of a card with a made-up record sent to my own client (in use, owned, can pay, can't pay, comes with a level, "Sure?"), the mouse over a card, the tabs, the cross, key L ten times open and shut with nothing left over (352 parts before and after), no errors on either side. **Not seen:** the last change (a third line for the longest description, the cards 12 higher), a real purchase, a gamepad.
+  **Next:** stage once more, look, then merge `polish` into `main` with a note in `MESSAGES.md`. Then El Silbón's map (the place itself is the only current copy: open it in an own window, never save it), the porch wall at the school, the far trees on the Wendigo's map (`Scenery.FarWood.FarBlack1`), close looks at props.
+
