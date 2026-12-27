@@ -27,3 +27,10 @@ Look for: snapping, sliding feet, floating or stiff parts, things without weight
 
 ## State
 Nothing built yet (27 Dec, 02:45 ET). Branch `moves`, test copies on Brady's PC.
+
+## Where it stands (27 Dec 2026, 03:00 ET, stopped because the usage limit was reached)
+Everything is on branch `moves`, nothing of it is on `main`, **nothing has been run in Studio yet**.
+- `Client/Chain` is rewritten on `Client/Heft` (merged from branch `heft`; no `Shared/Rope`). One rope from the wind-up until it hangs on his belt again: phases whirl, out, held, drop, back. The links are counted from the hook, run through his left hand and down to a coil of links welded to his `LowerTorso` (`wear`, `coil`). The hand point is worked out from the joints (`handOf`), in his own view from the copy `MonsterHands` under the camera. `Heft` got one change: `floor` may be a list, one height per point.
+- New poses "Chain" (a wheel beside him, underhand, let go at .62) and "Reel" (hand over hand, 0.6 s a cycle) in `art/source/krampus/moves.py` and `view.py`, exported to `Cinema/Moves/Krampus` and `Cinema/Views/Krampus`. Looked at in Blender only: readable from outside; in his own view the furry forearm still covers much of the lower left when he lets go.
+- Still to do for the chain: put the scripts into `moves-krampus.rbxlx` and run it (expect script errors, it was never run), check `Chain.luau` still has every name it uses (`Flight`, `A`, `Bodies`, `Eyes`, `View`, `Sounds`, `Debris`, `pi`, `V3`, `CF` come from the old head of the file), play "Reel" from `Client/Chain` even while the act "Chain" is still running (now it waits for `Bodies.free`) and slower while somebody is on it, look whether the server's `A.Miss` (0.8 s) and the start point in `Game/Combat` still fit what is seen, then frames from his eyes, the victim's and the side against the "done when" list above, and a before and after clip for Brady (before: `kr/x.mp4` at 13 to 15 s in the test folder).
+- Then, in this order: the basket, the Yeti's finisher, the full pass.
