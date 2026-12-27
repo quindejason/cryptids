@@ -3,7 +3,7 @@
      swapped in one frame (Brady, 27 Dec 2026: "it's j teleporting into different positions rather than actually being animated").
      The file is Sack.glb from art/source/el-silbon/sack.py, uploaded as a Model: two pieces, Sack and SackInside, with the bones
      Client/Sack moves. Runs only while editing:
-         require(ServerStorage.CinemaBuilders.NewSack:Clone())(134217728)      the asset id, or the model if it is loaded already
+         require(ServerStorage.CinemaBuilders.NewSack:Clone())(70641648399503)      the upload, or the model if it is loaded already
      It changes ReplicatedStorage.Cryptids.ElSilbon and keeps the old body as ServerStorage.Backup_20261227_ElSilbonBody.
      Run it again and nothing changes. The figure in the lobby afterwards: CasePose ("ElSilbon").
      A second argument is another body to change instead, such as a figure of a film. ]]

@@ -53,7 +53,7 @@ local function stand(id, pose, folder, share)
 		poses.InCase, pose = mixed, "InCase"
 	end
 	local m = require(kit.Client.Motion).new(body, id)
-	m.preview, m.time = true, 1
+	m.preview, m.time, m.still = true, 1, true
 	-- the feet feel for the ground they stand on, and the case may have nothing there that can be felt
 	local floor = root.Position.Y - m.tall
 	m.ground = function(_, p)

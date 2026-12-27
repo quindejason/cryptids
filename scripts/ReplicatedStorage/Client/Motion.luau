@@ -1009,7 +1009,7 @@ function Motion:sack(layer, turns)
 		line(1 + 2 * i, D.LowerTorso * p[side .. "Hip"], knee, 0.3)
 		line(2 + 2 * i, knee, D[side .. "LowerLeg"] * p[side .. "Ankle"], 0.22)
 	end
-	w.count, w.fat, w.still = self.char:GetAttribute("Sack") or 0, (layer("Fat", ZERO)), self.preview
+	w.count, w.fat, w.still = self.char:GetAttribute("Sack") or 0, (layer("Fat", ZERO)), self.still -- still: one picture is wanted (CasePose), so it is worked out until it hangs
 	sack:step(min(self.dt or 1 / 60, 0.1), w)
 	local seen = sack.k > 0.45 -- what sticks out of it: deep in the bag until its mouth is open
 	for i, b in self.pile or {} do

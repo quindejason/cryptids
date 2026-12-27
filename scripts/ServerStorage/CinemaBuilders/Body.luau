@@ -21,6 +21,7 @@ local Specs = {
 			LeftHip = V3(-0.4, -0.3, -0.06), LeftKnee = V3(-0.56, -2.7, 0), LeftAnkle = V3(-0.62, -5.43, 0.26),
 			LeftShoulder = V3(-0.8, 2.75, -0.02), LeftElbow = V3(-1.03, 1.3, 0), LeftWrist = V3(-1.16, -0.17, -0.18),
 		},
+		-- His sack in the body's file is the old one in four pieces. After this builder run CinemaBuilders/NewSack: it swaps them for the one sack that opens
 		on = { Hat = "Head", Hair = "Head", Shirt = "UpperTorso", Sack = "UpperTorso", SackNeck = "UpperTorso", SackOpen = "UpperTorso", SackInside = "UpperTorso" },
 		hidden = { SackNeck = true, SackOpen = true, SackInside = true }, -- for his own view, and for the kill (Client/Motion)
 		plain = { SackInside = Color3.fromRGB(26, 20, 15) }, -- no picture on it, only this colour
