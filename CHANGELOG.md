@@ -1032,3 +1032,13 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Tested here, with bots:** Bigfoot: winch, a pump, the crank, away on the truck, one catch as him, a whole round with a hunting bot (264 s, 3 of 7 got away). Krampus: a shrine, boots, the mine's bell, both closing films, one catch as him, a whole round with a hunting bot (201 s, 4 of 7 were left when he was driven out). A fire on the Wendigo's map afterwards. No script errors.
 - **Not tested:** real people, phone, gamepad; the rope bridge and the camera in this place (his Claude tested both in the copy); the number on the camera's key hasn't been looked at.
 - **Backups:** `Backup_2026-12-26_BigfootTasks`, `Backup_2026-12-26_KrampusTasks` (with the ground, `Terrain`), each with a second folder `.._scripts`.
+
+### 2026-12-26 22:45 ET | bradyf81's Claude (El Silbón)
+**El Silbón's new mission is built, tested with bots and handed over. In `main`, not in the shared place yet, not published.**
+- **The story:** he killed his father and has to carry the bones. His father's are on the doorsteps. Bury them, ring the chimes to give him his notes back, then one player plays his whole tune at the chapel or the school. He counts once more, the bones are missing, the sack bursts, he is dust. Everybody still alive has won.
+- **Map:** six graves instead of one, nine chimes, three more doorsteps, two rows of bells, six more pieces of path. The look stays.
+- **His swing:** no ducking any more. Sprint out of it while he winds up, 0.95 s. Every body in the sack: 0.1 s slower, 1.2 studs longer, up to five. Measured with `SwingBench`: 0.4 to 0.5 s to start sprinting with 0, 3 or 5 in the sack.
+- **Closing films** (`Client/Closings/ElSilbon`): `Out` and `Lost`, 8 s each.
+- **Bots:** as El Silbón they no longer swing at somebody who is outrunning them.
+- **Tested in my copy:** three whole rounds with a hunting bot (3, 7 and 7 survivors; survivors won all three), both sides by script, both films on both screens, 13 of 13 swing cases with a full sack, 9 of 9 with an empty one before the bots ran out. No script errors.
+- **Not tested:** real people, phone, gamepad, two real clients. The tune at the school was not played by hand. Whether he is strong enough can only be said after people played him: bots nearly always sprint in time.

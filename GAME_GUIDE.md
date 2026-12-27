@@ -167,6 +167,11 @@ How each body was made, and its numbers: `method/builds/creatures.md`.
 - **To change a pose:** edit `Shared/Moves`, then run `CreatureBuilders.SelfClip` on that cryptid to see whether anything passes through anything.
 - **To change a skin or fur:** edit `CreatureBuilders.Recipes`, then `Make.dress(id, { paint = true })` or `{ fur = true }`, then `Make.body(id)`. Look at the result in a running game, not only in the editor.
 
+### El Silbón since 26 Dec 2026
+- **His swing can't be ducked. You sprint out of it** while he winds up (Brady: "it is slow enough if u sprint away fast enough he misses, and as it gets slower since its range also increases the difficulty to dodge stays kinda the same"). Every body in his sack makes it 0.1 s slower and 1.2 studs longer, up to five. Measured: 0.4 to 0.5 s to start sprinting, with an empty sack or a full one. Out of breath you get hit.
+- **His sack stays full of bones all round** (Brady: "he still needs to have bones in his sack or it doesn't make sense how he has a full sack and does his ability"). Only his father's bones keep him cursed, and those are the ones on the doorsteps.
+- **The mission:** `plan/our-four/2-el-silbon.md`.
+
 ## Being built now
 ### Opening cutscenes
 **Follow `method/CINEMATICS.md`, which Brady asked for. It has no creature in the opening.** The earlier plan was: four new scenes in place of the current three plain camera moves: film-style camera work, one strong light source per shot, faster pacing, sound timed to each cut, silence before the scare, and the new model in the last shot.

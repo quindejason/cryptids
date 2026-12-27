@@ -70,3 +70,10 @@ The village and its look stay (Brady: "way better"). New places are made of the 
 | Cover near each place | A hiding place or something to push over within 65 studs of every one. Thinnest: the fisherman's doorstep (no hiding place), Chime8 (one) |
 
 **An old flaw of the uploaded house model, not repaired:** the door frame of the vault stands half outside its wall. Needs Blender and an upload.
+
+## The mission on it, tested (26 Dec 2026, 22:40 ET)
+- **Whole rounds with a hunting bot:** 3 survivors: 240 s, 9 chases, 1 hit. 7 survivors: 216 s and 18 chases, then 180 s and 19 chases, 1 and 2 hits. Survivors won all three, nobody was taken. He finds somebody all the time; the bots start to sprint at once, which people won't.
+- **`Game/Bots`: a hunter whose swing is slow** doesn't swing at somebody who is outrunning him. He runs on until their breath is gone.
+- **Played by hand, by script:** bone from the doorstep into the grave (5.4 s of work), chime (6.7 s), tune (15.2 s), his side against 3 (all caught) and against 7 (they won), both closing films on both screens.
+- **The job in the grave:** ribs stuck out of the earth. `sink = 0.13` on the stroke presses the bone down with every push.
+- **`Lost` uses the bone that lies on Doorstep4** if the mission's is still there, and takes the little light off it. Every bone has another mesh, so it is found by its name, not by its mesh.

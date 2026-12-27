@@ -104,7 +104,7 @@ return {
 	-- El Silbón: the bone goes where it lay, then earth over it
 	Bone = { seconds = 11, pitch = 58, own = true, stages = {
 		{ kind = "fit", n = 1, say = "Lay it where it belongs", sound = "BoneSet", slip = "Bones", ghost = true, pieces = { { model = "item", size = 1.15, from = V2(1.9, -0.7), to = V2(0, 0.1), turn = deg(0, 0, 24) } } },
-		{ kind = "stroke", n = 6, tool = "HandSpade", hold = aim(V3(0.72, 0.3, 0.62), V3(-0.55, 0.25, 0.8)), from = V2(1.9, 0), to = V2(0.25, 0), limit = 6.5, heap = Earth, lay = true, spread = 0.55, say = "Hold and push the earth over it", sound = "Dig", slip = "Clank" },
+		{ kind = "stroke", n = 6, tool = "HandSpade", hold = aim(V3(0.72, 0.3, 0.62), V3(-0.55, 0.25, 0.8)), from = V2(1.9, 0), to = V2(0.25, 0), limit = 6.5, heap = Earth, lay = true, spread = 0.55, sink = 0.13, say = "Hold and push the earth over it", sound = "Dig", slip = "Clank" },
 	} },
 	-- and the chime: one blow for each swing of it
 	Chime = { seconds = 10, pitch = -6, far = 5, stages = { { kind = "beat", n = 7, word = "STRIKE", say = "Strike when the mark is in the light", slip = "Bones" } } },
