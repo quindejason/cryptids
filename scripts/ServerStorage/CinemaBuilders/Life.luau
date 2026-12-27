@@ -23,6 +23,9 @@
        c.birds(name, o)       every piece of that name is a bird that flies off when somebody runs past (Game/Roosts, Client/Alive): it becomes
                               Props.Roost<n> with o.kit, o.near, o.call, and the still one goes to ServerStorage.LifeOld. Needs ReplicatedStorage[o.kit],
                               and the map's scenario has to call require(Game.Roosts)(kit)
+     Life.kit(name, model, bones)   once per place and cloth: puts the mesh with bones of art/source/life/cloth.py into ServerStorage.LifeKit under
+                              that name ("Rag", "FlagSpan", ...). bones = what <Object>Bones.luau returns: if the upload brought no Bone objects,
+                              they are made from it, with the same names and places
      Life.egretKit(model)     once per place: makes ReplicatedStorage.Egrets from the model of art/source/life/egret.py and one Heron of El Silbon's map
      Pieces of one prop all carry the prop's name and lie loose in a folder (CinemaBuilders/Forge), so a prop is found as pieces that touch. ]]
 local CollectionService = game:GetService("CollectionService")
@@ -528,6 +531,35 @@ function R.Bigfoot(c)
 	c.plants({ "Fern1", "Fern2", "FernBank", "Sorrel", "GrassTuft", "Sapling", "Brush1", "Brush2" })
 	c.hangs("HangLamp", { give = 0.14 })
 	c.smoke({ "Smoke" })
+end
+
+function Life.kit(name, model, bones)
+	local part = model:IsA("MeshPart") and model or model:FindFirstChildWhichIsA("MeshPart", true)
+	part = part:Clone()
+	local have = 0
+	for _, b in part:GetDescendants() do
+		have += b:IsA("Bone") and 1 or 0
+	end
+	local made = 0
+	if have == 0 and bones then
+		part.CFrame = CFrame.identity
+		local k, by = part.Size / bones.size, {}
+		for _, row in ipairs(bones) do -- a bone comes after the one it hangs on
+			local b = Instance.new("Bone")
+			b.Name, b.Parent = row[1], by[row[2]] or part
+			b.WorldPosition = row[3] * k
+			by[row[1]], made = b, made + 1
+		end
+	end
+	part.Name, part.Anchored = name, true
+	local kit = game.ServerStorage:FindFirstChild("LifeKit") or Instance.new("Folder")
+	kit.Name, kit.Parent = "LifeKit", game.ServerStorage
+	local was = kit:FindFirstChild(name)
+	if was then
+		was:Destroy()
+	end
+	part.Parent = kit
+	return string.format("%s: %d bones came with it, %d made, size %s", name, have, made, tostring(part.Size))
 end
 
 -- art/source/life/egret.py wrote these (EgretNotes.luau): the middle of each piece seen from its joint, and the joints

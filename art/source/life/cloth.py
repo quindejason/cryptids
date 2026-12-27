@@ -146,6 +146,19 @@ for job in jobs:
     m = ob.modifiers.new("Armature", "ARMATURE"); m.object = rig
     print("BONES", name, len(names), "chains", len(chains), "verts", len(pts), "held", sum(1 for q in said if not q or all(t <= 0 for c, w, t in q)))
 
+    # The bones as Studio needs them if the upload brings none (CinemaBuilders/Life, Life.kit): name, the bone it hangs on, and where it is,
+    # seen from the middle of the mesh's box, in Roblox's axes (x y z there = -x z y here)
+    lo = V([min(p[i] for p in pts) for i in range(3)]); hi = V([max(p[i] for p in pts) for i in range(3)])
+    mid, order = (lo + hi) / 2, []
+    def walk(b):
+        q = b.head_local - mid
+        order.append('\t{ "%s", "%s", Vector3.new(%.3f, %.3f, %.3f) },' % (b.name, b.parent.name if b.parent else "", -q.x, q.z, q.y))
+        for k in b.children: walk(k)
+    for b in arm.bones:
+        if not b.parent: walk(b)
+    with open(os.path.join(out, name + "Bones.luau"), "w", newline="\n") as f:
+        f.write("-- %s: its bones, written by art/source/life/cloth.py\nreturn {\n\tsize = Vector3.new(%.3f, %.3f, %.3f),\n%s\n}\n" % (name, hi.x - lo.x, hi.z - lo.z, hi.y - lo.y, "\n".join(order)))
+
     if look:
         # a wind from +y: every chain swings round the line it hangs from, each link a little further, none alike
         bpy.context.view_layer.objects.active = rig
