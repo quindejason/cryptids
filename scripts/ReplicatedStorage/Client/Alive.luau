@@ -4,12 +4,14 @@
        Boughs    a spruce lets go of its snow when somebody runs past the trunk, whoever it is. Attribute Boughs of the map = the names of such trees
        Halos     a soft glow round the lamps that lead somewhere, seen further through the snow than the lamp. Attribute Halo of a lamp's part = studs
        Flames    lie down in a gust and stand up in a lull: standing flames mean that a voice carries now (Shared/Storm). Attribute Bends of the map
+       Wind      lamps swing, cloth streams, plants lean and shake where somebody runs through: Client/Sway
      Nothing here reacts to a monster that stands still, creeps or only uses a voice. ]]
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
+local Sway = require(script.Parent.Sway)
 local Storm = require(ReplicatedStorage.Shared.Storm)
 local Lighting = game:GetService("Lighting")
 local V3, CF = Vector3.new, CFrame.new
@@ -272,6 +274,7 @@ local function clear()
 	for _, t in { gone, roosts, flocks, trees, shed, puffs, flames, halos } do
 		table.clear(t)
 	end
+	Sway.clear()
 	if folder then
 		folder:Destroy()
 	end
@@ -316,6 +319,7 @@ local function begin(m)
 		plant(m:GetAttribute("Boughs"))
 	end
 	crown()
+	Sway.begin(m)
 	if m:GetAttribute("Bends") then
 		gather()
 	end
@@ -342,6 +346,7 @@ RunService.PreRender:Connect(function(dt)
 	if #flocks > 0 then
 		fly()
 	end
+	Sway.step(dt, workspace.CurrentCamera.CFrame.Position)
 	slow += dt
 	if slow > 0.1 then
 		slow = 0

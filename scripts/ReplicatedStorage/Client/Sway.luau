@@ -1,0 +1,317 @@
+--[[ Everything on a map that the wind moves and that a runner brushes (method/light-and-life.md). Worked out on this device, only near the camera.
+     No rule of the game depends on it, and it moves nothing that bumps into anybody.
+
+     CinemaBuilders/Life marks the pieces while editing: tag "Life", and these attributes. A map without marks costs nothing.
+       Life   what it is:
+              "Hang"   hangs from one point: a lamp, a sign, a bell. It swings like a pendulum of its length, both ways
+              "Span"   hangs from a line between two points: a string of bulbs, a wire, flags. It swings round that line
+              "Rag"    one end tied, the rest free: it hangs in a lull and streams in a gust
+              "Plant"  stands on its foot: it leans with the gusts, and shakes when somebody runs through it
+              "Turn"   turns round an axle. Windy = with the wind, otherwise always
+              "Cloth"  a mesh with bones B1..Bn from where it is held to its free end (art/source/life): every bone lags behind the one before
+       G      a number: pieces with the same one move as one thing
+       Piv    where it hangs or stands, Ax its line, axle or the way it points: both in the piece's own space, so a map can stand anywhere
+       Len    studs from there to its weight (a plant: its height)      Give   how easily the wind takes it, 0 to 1
+       Half   half the length of a Span      Bend   how far a plant leans in a gale, radians      Wide   its foot      Rate   radians a second
+
+     Who brushes: whoever runs (RUNS, as for the ravens of Game/Roosts), survivor or monster, the same for both. Walking, creeping and standing
+     never do, so somebody who hides, or who only uses a voice, stays hidden. ]]
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local View = require(script.Parent.View)
+local Sounds = require(script.Parent.Sounds)
+local Wind = require(ReplicatedStorage.Shared:WaitForChild("Wind"))
+local V3, CF = Vector3.new, CFrame.new
+local UP, FLAT = Vector3.yAxis, V3(1, 0, 1)
+local Sway = {}
+
+local PULL = 35 -- gravity in studs, if a stud is 28 cm. Roblox's own 196 makes a lamp swing like a toy
+local CELL, NEAR, FAR = 32, 40, 78 -- NEAR: every frame. Up to FAR: every third. Beyond: it stands still, and the fog hides that
+local GREEN = 48 -- plants only this far: further away nobody sees a stalk lean at night
+local MOST = 150 -- things at once. The nearest win
+local SPEND = 0.002 -- seconds of a frame, at most
+local RUNS = 13 -- studs a second. Walking is 10.5, a sprint 19.5, a hunter 16 and more, out of breath 12
+
+local grid, live, frame, since = {}, {}, 0, 1
+Sway.cost, Sway.moved = 0, 0 -- seconds of the last frame and how many pieces it moved: for measuring
+local bones = {} -- cloth with bones, see below
+
+local function seedOf(p)
+	return (p.X * 12.9898 + p.Z * 78.233 + p.Y * 3.7) % 97
+end
+local function key(p)
+	return math.floor(p.X / CELL) .. "," .. math.floor(p.Z / CELL)
+end
+
+function Sway.clear()
+	table.clear(grid)
+	table.clear(live)
+	table.clear(bones)
+end
+
+function Sway.begin(map)
+	Sway.clear()
+	local groups = {}
+	for _, part in CollectionService:GetTagged("Life") do
+		if not part:IsDescendantOf(map) or not part:IsA("BasePart") then
+			continue
+		end
+		local kind, g = part:GetAttribute("Life"), part:GetAttribute("G")
+		local cf = part.CFrame
+		local it = g and groups[kind .. g]
+		if not it then
+			local at = cf:PointToWorldSpace(part:GetAttribute("Piv") or Vector3.zero)
+			it = {
+				kind = kind, at = at, axis = cf:VectorToWorldSpace(part:GetAttribute("Ax") or UP).Unit, seed = seedOf(at),
+				len = math.max(0.3, part:GetAttribute("Len") or 1), give = part:GetAttribute("Give") or 0.2, half = part:GetAttribute("Half") or 0,
+				bend = part:GetAttribute("Bend") or 0.08, wide = part:GetAttribute("Wide") or 2, rate = part:GetAttribute("Rate") or 0.5, windy = part:GetAttribute("Windy"),
+				parts = {}, rels = {}, x = 0, z = 0, vx = 0, vz = 0, hit = 0,
+			}
+			if g then
+				groups[kind .. g] = it
+			end
+			if kind == "Hang" or kind == "Span" then
+				it.w = math.sqrt(PULL / it.len)
+				it.damp = kind == "Hang" and 0.035 or (it.give > 0.5 and 0.22 or 0.07)
+				it.side = UP:Cross(it.axis) -- a Span swings this way
+				it.side = it.side.Magnitude > 0.05 and it.side.Unit or Vector3.xAxis
+			elseif kind == "Plant" then
+				it.w = 2 * math.pi * 2.3 / math.sqrt(math.max(it.len, 1)) -- a stalk of 4 studs: once a second. A clump of 9: slower
+				it.damp = 0.2
+			elseif kind == "Cloth" then
+				it.bones = {}
+				for i = 1, 40 do
+					local b = part:FindFirstChild("B" .. i, true)
+					if not b then
+						break
+					end
+					table.insert(it.bones, { bone = b, a = 0, b = 0, va = 0, vb = 0 })
+				end
+			end
+			local c = key(at)
+			grid[c] = grid[c] or {}
+			table.insert(grid[c], it)
+		end
+		table.insert(it.parts, part)
+		table.insert(it.rels, CF(-it.at) * cf)
+	end
+end
+
+-- Who runs right now, and where: asked ten times a second
+local function runners()
+	local out = {}
+	if not View.hunting() then
+		return out
+	end
+	for _, m in View.actors() do
+		local root = m.PrimaryPart
+		local v = root.AssemblyLinearVelocity * FLAT
+		if v.Magnitude > RUNS and m:GetAttribute("Alive") ~= false and not m:GetAttribute("Unseen") and not m:GetAttribute("Hiding") then
+			local big = m:GetAttribute("Role") == "Cryptid"
+			table.insert(out, { at = root.Position, way = v.Unit, fast = v.Magnitude, reach = big and 3 or 1.6, top = root.Position.Y + (big and 6 or 3), low = root.Position.Y - (big and 5 or 3) })
+		end
+	end
+	return out
+end
+
+-- What a runner does to one thing. Once, then it is left alone for a moment
+local function brush(it, list, now)
+	if now - it.hit < 0.4 then
+		return
+	end
+	for _, r in list do
+		local off = (it.at - r.at) * FLAT
+		if it.kind == "Plant" then
+			if off.Magnitude < it.wide / 2 + r.reach and r.top > it.at.Y and r.low < it.at.Y + it.len then
+				local kick = it.bend * it.w * 2.4 -- it ends up leaning about 2.4 times as far as the wind ever gets it
+				local out = off.Magnitude > 0.3 and off.Unit or r.way -- pushed aside, and along
+				it.vx += (r.way.X * 0.7 + out.X * 0.5) * kick
+				it.vz += (r.way.Z * 0.7 + out.Z * 0.5) * kick
+				it.hit = now
+				if now - (r.heard or 0) > 0.45 and it.wide > 1.2 then
+					r.heard = now
+					Sounds.at("Rustle", it.at + V3(0, 1.5, 0), 0.22, 55)
+				end
+			end
+		elseif it.kind == "Hang" then
+			if off.Magnitude < r.reach + 0.9 then
+				local touched = r.top > it.at.Y - it.len * 1.5 - 0.4 and r.low < it.at.Y -- the head reaches it
+				local kick = math.min(0.5 * it.w, r.fast / it.len * 0.22) * (touched and 1 or 0.12) -- past it: only the air that goes with a runner
+				it.vx += r.way.X * kick
+				it.vz += r.way.Z * kick
+				it.hit = now
+			end
+		elseif it.kind == "Span" and it.give > 0.3 then -- cloth on a line. A wire overhead isn't reached
+			local along = math.abs(off:Dot(it.axis))
+			local across = off:Dot(it.side)
+			if along < it.half and math.abs(across) < r.reach + 0.6 and r.top > it.at.Y - it.len * 1.6 and r.low < it.at.Y then
+				it.vx += math.sign(r.way:Dot(it.side)) * math.min(0.7 * it.w, r.fast * 0.16)
+				it.hit = now
+			end
+		end
+	end
+end
+
+-- One step of a spring that pulls x to goal: w = how fast, damp = how soon it stops (below 1). Worked out exactly, not in small steps, so it can't
+-- run away on a slow phone or in a window that isn't in front (30 frames a second and less)
+local function spring(x, v, goal, w, damp, dt)
+	local a = x - goal
+	local wd, dw = w * math.sqrt(1 - damp * damp), damp * w
+	local b = (v + dw * a) / wd
+	local e, c, s = math.exp(-dw * dt), math.cos(wd * dt), math.sin(wd * dt)
+	return goal + e * (a * c + b * s), e * ((b * wd - dw * a) * c - (a * wd + dw * b) * s)
+end
+
+local function move(it, dt, t, clock, out, n)
+	local s = Wind.at(it.at, t)
+	local dir = Wind.dir
+	local turn
+	if it.kind == "Hang" then
+		-- the wind holds it out a little, and its unrest keeps it swinging at its own pace
+		local hold, shake = it.give * s * s * 0.9, it.give * s * 0.35
+		local gx, gz = dir.X * hold + shake * Wind.flutter(it.seed, clock, 0.9), dir.Z * hold + shake * Wind.flutter(it.seed + 11, clock, 0.9)
+		it.x, it.vx = spring(it.x, it.vx, gx, it.w, it.damp, dt)
+		it.z, it.vz = spring(it.z, it.vz, gz, it.w, it.damp, dt)
+		local far = math.sqrt(it.x * it.x + it.z * it.z)
+		if far > 1.1 then
+			it.x, it.z, it.vx, it.vz = it.x / far * 1.1, it.z / far * 1.1, it.vx * 0.5, it.vz * 0.5
+			far = 1.1
+		end
+		turn = far > 1e-4 and CFrame.fromAxisAngle(V3(-it.z, 0, it.x) / far, far) or CFrame.identity -- the weight goes where (x, z) points
+	elseif it.kind == "Span" then
+		local goal = math.atan(it.give * 2.4 * s * s * dir:Dot(it.side)) + it.give * s * 0.25 * Wind.flutter(it.seed, clock, 1.1)
+		it.x, it.vx = spring(it.x, it.vx, goal, it.w, it.damp, dt)
+		it.x = math.clamp(it.x, -1.35, 1.35)
+		turn = CFrame.fromAxisAngle(it.axis, it.x) -- the weight goes to "side" when x is positive
+	elseif it.kind == "Rag" then
+		-- it points down in a lull and downwind in a gust, and the gust shakes it
+		local lift = math.clamp(s * 1.25, 0, 1)
+		lift = lift * lift * (3 - 2 * lift)
+		local quick = 5 + 4 * s
+		local want = (dir * (0.25 + lift) - UP * (1.15 - lift) + UP * 0.5 * s * Wind.flutter(it.seed, clock, quick) + V3(-dir.Z, 0, dir.X) * 0.45 * s * Wind.flutter(it.seed + 5, clock, quick * 0.8)).Unit
+		it.way = it.way and it.way:Lerp(want, 1 - math.exp(-(6 + 10 * s) * dt)).Unit or want
+		local from = it.axis
+		local axis = from:Cross(it.way)
+		local sin, cos = axis.Magnitude, from:Dot(it.way)
+		turn = sin > 1e-4 and CFrame.fromAxisAngle(axis / sin, math.atan2(sin, cos)) or CFrame.identity
+		turn = CFrame.fromAxisAngle(it.way, 0.5 * s * Wind.flutter(it.seed + 9, clock, quick * 1.3)) * turn -- and it twists
+	elseif it.kind == "Plant" then
+		local lean = it.bend * (0.25 * s + 0.75 * s * s) * (1 + 0.5 * Wind.flutter(it.seed, clock, 1.3))
+		local side = it.bend * 0.3 * s * Wind.flutter(it.seed + 7, clock, 2.1)
+		it.x, it.vx = spring(it.x, it.vx, dir.X * lean - dir.Z * side, it.w, it.damp, dt)
+		it.z, it.vz = spring(it.z, it.vz, dir.Z * lean + dir.X * side, it.w, it.damp, dt)
+		local far, most = math.sqrt(it.x * it.x + it.z * it.z), it.bend * 3.2
+		if far > most then
+			it.x, it.z, it.vx, it.vz = it.x / far * most, it.z / far * most, it.vx * 0.4, it.vz * 0.4
+			far = most
+		end
+		turn = far > 1e-5 and CFrame.fromAxisAngle(V3(it.z, 0, -it.x) / far, far) or CFrame.identity -- the top goes where (x, z) points
+	elseif it.kind == "Turn" then
+		it.x += it.rate * (it.windy and 0.15 + 1.2 * s or 1) * dt
+		turn = CFrame.fromAxisAngle(it.axis, it.x)
+	else
+		return n
+	end
+	local cf = CF(it.at) * turn
+	for i, part in it.parts do
+		n += 1
+		out.parts[n], out.cfs[n] = part, cf * it.rels[i]
+	end
+	it.wrote = (cf * it.rels[1]).Position
+	return n
+end
+
+-- Cloth with bones. Each bone is a link of a chain that the wind drags along: it wants to point where the wind and its own weight pull, and it
+-- gets there later than the bone before. So a wave runs down the cloth by itself, and no two pieces do the same.
+local function drape(it, dt, t, clock)
+	local s = Wind.at(it.at, t)
+	local part = it.parts[1]
+	local dir = part.CFrame:VectorToObjectSpace(Wind.dir) -- in the cloth's own space
+	local n = #it.bones
+	for i, link in it.bones do
+		local k = i / n -- 0 where it is held, 1 at the free end
+		local quick = 3 + 5 * s
+		local a = it.give * (s * s * 1.1 * dir.X + s * 0.5 * Wind.flutter(it.seed + i * 1.7, clock - k * 0.35, quick)) -- forward and back
+		local b = it.give * (s * s * 1.1 * dir.Z + s * 0.4 * Wind.flutter(it.seed + 20 + i * 1.3, clock - k * 0.35, quick * 0.8)) -- to the sides
+		link.a, link.va = spring(link.a, link.va, a * (0.4 + 0.6 * k), 9 + 6 * k, 0.3, dt)
+		link.b, link.vb = spring(link.b, link.vb, b * (0.4 + 0.6 * k), 9 + 6 * k, 0.3, dt)
+		link.bone.Transform = CFrame.Angles(link.b, 0, -link.a)
+	end
+end
+
+local out = { parts = {}, cfs = {} }
+local list, tick = {}, 0
+function Sway.step(dt, eye)
+	if not next(grid) then
+		return
+	end
+	dt = math.min(dt, 0.1)
+	local clock, t = os.clock(), workspace:GetServerTimeNow()
+	frame += 1
+	since += dt
+	if since > 0.25 then -- who is near enough to move
+		since = 0
+		table.clear(live)
+		local cx, cz = math.floor(eye.X / CELL), math.floor(eye.Z / CELL)
+		for x = cx - 3, cx + 3 do
+			for z = cz - 3, cz + 3 do
+				local cell = grid[x .. "," .. z]
+				for i = #(cell or {}), 1, -1 do
+					local it = cell[i]
+					local first = it.parts[1]
+					if not first.Parent or (first.Position - (it.wrote or (CF(it.at) * it.rels[1]).Position)).Magnitude > 0.05 then
+						table.remove(cell, i) -- gone, or the round itself moved it: then it is the round's
+						continue
+					end
+					local far = (it.at - eye).Magnitude
+					if far < (it.kind == "Plant" and GREEN or FAR) then
+						it.far = far
+						table.insert(live, it)
+					end
+				end
+			end
+		end
+		if #live > MOST then
+			table.sort(live, function(a, b)
+				return a.far * (a.kind == "Plant" and 1 or 0.4) < b.far * (b.kind == "Plant" and 1 or 0.4) -- a lamp that swings is seen from further than a stalk
+			end)
+			for i = #live, MOST + 1, -1 do
+				live[i] = nil
+			end
+		end
+	end
+	tick += dt
+	if tick > 0.1 then
+		tick = 0
+		list = runners()
+		if #list > 0 then
+			for _, it in live do
+				brush(it, list, clock)
+			end
+		end
+		workspace.GlobalWind = Wind.dir * (2 + 15 * Wind.at(eye, t)) -- smoke, flames and the clouds lean with the same gusts
+	end
+	local n = 0
+	for i, it in live do
+		if it.far < NEAR or (frame + i) % 3 == 0 then
+			local step = it.far < NEAR and dt or dt * 3
+			if it.kind == "Cloth" then
+				drape(it, step, t, clock)
+			else
+				n = move(it, step, t, clock, out, n)
+			end
+			if i % 16 == 0 and os.clock() - clock > SPEND then -- the rest keeps its pose for a frame: the nearest come first
+				break
+			end
+		end
+	end
+	for i = #out.parts, n + 1, -1 do
+		out.parts[i], out.cfs[i] = nil, nil
+	end
+	if n > 0 then
+		workspace:BulkMoveTo(out.parts, out.cfs, Enum.BulkMoveMode.FireCFrameChanged)
+	end
+	Sway.cost, Sway.moved = os.clock() - clock, n
+end
+
+return Sway

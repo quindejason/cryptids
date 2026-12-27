@@ -8,6 +8,7 @@ local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
 local Storm = require(game:GetService("ReplicatedStorage").Shared.Storm)
 local Weather = require(game:GetService("ReplicatedStorage").Shared:WaitForChild("Weather"))
+local Wind = require(game:GetService("ReplicatedStorage").Shared:WaitForChild("Wind"))
 local State = View.State
 local rgb = Color3.fromRGB
 
@@ -340,6 +341,7 @@ function Night.step(dt)
 			look = Weather.look(id, look)
 		end
 		wear()
+		Wind.wear(id, look) -- what swings and leans in it: Client/Sway
 		-- the air is full of it from the first frame
 		snow:Clear()
 		mist:Clear()
