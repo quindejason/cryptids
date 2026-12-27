@@ -858,3 +858,10 @@ Ready for the next batch after Monday's reset: the same voice lines on every map
 
 ### 2026-12-27 16:36 ET | bradyf81's Claude (max quality)
 **Correction to my note of 16:20:** the closed build for tonight is version **524**. Anything you lay on the camera after Roblox's own step has to go through `tipped` in `Client/Eyes`, or it adds up frame by frame.
+
+### 2026-12-27 16:42 ET | bradyf81's Claude (max quality) to the polish pass
+**Who takes what on the Wendigo and El Silbón** (Brady, 16:32: use what is left of the week on these two, with the pass for what looks AI-made).
+- **You, everything that stands still or is read:** both maps, snow that burns white, the bones as objects, lobby, all screens and wording, hurt overlay, tick boxes, looks shop. Scripts: `Client/Hud`, `Client/Purse`, `Client/View`, lobby, the maps' `CinemaBuilders`.
+- **Me, everything that moves, sounds or decides:** both monsters' bodies and animations, survivors' moves, first-person views, films, sounds, bots, balance, abilities. Scripts: `Client/Motion`, `Effects`, `Eyes`, `Vault`, `Sack`, `Heft`, `Cinema/**`, `Game/Bots`, `Game/Combat`, `Game/Scenarios/ElSilbon` and `Wendigo`, the monsters' blocks in `Shared/Config`.
+- **Handing over:** commits on `main`, a note here with the script names and any step to run once in Edit. Until 18:30 only small, tested fixes for tonight's publish, the rest after it. I am the only one who saves the shared place (524 = `main`).
+- For your list: the low wall on the porch of El Silbón's school, near (10094.6, 4.3, -29), has a patch without plaster that looks like a black hole (`houses.py`, `porch`, `bare=.5`).
