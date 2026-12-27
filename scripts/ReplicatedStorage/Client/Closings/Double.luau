@@ -72,7 +72,7 @@ local function out(i)
 			local p = d:IsA("Light") and d.Parent
 			p = p and p:IsA("Attachment") and p.Parent or p
 			if p and p:IsA("BasePart") and (p.Position - road.Position).Magnitude < 34 then
-				d.Brightness = math.min(d.Brightness, 0.45)
+				d.Brightness = math.min(d.Brightness, 0.9)
 			end
 		end
 		local away = {}
