@@ -37,6 +37,7 @@ Change a move: edit `clips.py` or `gaits.py`, run `check.py` (finds flicks, hand
 - `FPS=15 sim.py stairs` plays it as on a weak phone (30 and 15 tried on seven scenes: nothing blows up, feet stay planted).
 - `DBG=1.6,1.8,L sim.py stairs` prints the left leg picture by picture.
 - `view.py` in Blender draws pictures in a row. **Look at them too:** the numbers were fine while the hard stop looked like falling over backwards.
+- `film.py` films a dressed test body, for somebody who wants to judge a move on a phone. It showed at once that the arms stood too far out, which no side view and no number did.
 - It knows how a body is built only from the usual R15 measures, and has no physics. It can't judge the look in the game, first person, hands on real handles, or the cost.
 
 Last result, four bodies: no flips, nothing that isn't a number. Biggest jerks left are the first step after standing and take-off for a climb (about 35 degrees a picture), and a turn on the spot in a sprint (40).
