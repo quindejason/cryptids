@@ -105,23 +105,28 @@ SPEC = {
         (1.54, dict(HOLD, Hips=(6, 10, 0), Waist=(12, 20, 6), Head=(-2, -14, 0), Shift=(0, 0, .03), LeftShoulder=(186, 0, 4), LeftElbow=(20, 0, 0), Jaw=(.8, 0, 0)), "snap"),
         (1.70, dict(HOLD, Hips=(2, 8, 0), Waist=(5, 15, 4), Head=(-6, -4, 0), Shift=(0, -.01, .02), LeftShoulder=(188, 0, 6), LeftElbow=(62, 0, 0), LeftHand=(.05, .7, 0), Jaw=(.6, 0, 0))),
         # you land in it, and his knees give a little
-        (1.90, dict(HOLD, Hips=(-10, 0, 0), Waist=(-18, 0, 0), Head=(4, 0, 0), Shift=(0, -.09, -.02), Knees=(.6, 0, 0), LeftShoulder=(150, 0, 12), LeftElbow=(96, 0, 0), LeftHand=(.3, .3, 0), Basket=(9, 0, 0), Jaw=(.2, 0, 0)), "snap"),
+        (1.96, dict(HOLD, Hips=(-10, 0, 0), Waist=(-18, 0, 0), Head=(4, 0, 0), Shift=(0, -.09, -.02), Knees=(.6, 0, 0), LeftShoulder=(150, 0, 12), LeftElbow=(96, 0, 0), LeftHand=(.3, .3, 0), Basket=(9, 0, 0), Jaw=(.2, 0, 0)), "snap"),
         (2.14, dict(HOLD, Hips=(-1, 0, 0), Waist=(-3, 0, 0), Head=(2, 0, 0), Shift=(0, -.005, 0), LeftShoulder=(112, 0, 14), LeftElbow=(102, 0, 0), LeftHand=(.4, 0, 0), Basket=(-4, 0, 0), Jaw=(.2, 0, 0))),
         # one look back at the basket
         (2.40, dict(HOLD, Hips=(-4, 4, 0), Waist=(-9, 12, 0), Head=(-2, 44, 8), Shift=(0, -.02, 0), LeftShoulder=(52, 0, 14), LeftElbow=(76, 0, 0), LeftHand=(.3, .2, 0), Jaw=(.85, 0, 0), Tongue1=(24, 0, 0), Tongue2=(22, 0, 10))),
         (2.6, dict(HOLD, Hips=(-4, 4, 0), Waist=(-9, 12, 0), Head=(-4, 40, 6), Shift=(0, -.02, 0), LeftShoulder=(40, 0, 14), LeftElbow=(66, 0, 0), LeftHand=(.3, .2, 0), Jaw=(.6, 0, 0))),
     ],
     # where that puts you: { seconds, the middle of your body, where you face, where your head points, where his left hand has you }
-    "Victim": {"near": 3.4, "limp": 9, "long": 2.6, "ends": "gone", "inside": 1.70, "fight": (62, 26, 74), "loose": (20, 30, 20), "keys": [
+    # The basket is big enough for a whole avatar (gear.py), so nothing is hidden by a trick: you are let go at the top of the swing, curl up in the air
+    # (tuck), and fall in as things fall, 5.6 studs in 0.24 s. inside = when your own screen goes dark
+    "Victim": {"near": 3.4, "limp": 9, "long": 2.6, "ends": "gone", "inside": 1.90, "real": True, "tuck": (1.60, 1.90), "fight": (62, 26, 74), "loose": (20, 30, 20), "keys": [
         (.12, (0, -2.6, -4.1), (0, 0, 1), (0, 1, 0), GRIP),
         (.36, (-.30, 1.0, -4.1), (.05, -.10, 1), (0, 1, .10), GRIP, "snap"),
         (.70, (-.30, .85, -4.0), (.05, -.06, 1), (.05, 1, .06), GRIP),
         (1.12, (-.30, .85, -4.0), (.05, -.06, 1), (-.05, 1, .06), GRIP),
         (1.32, (.10, -.5, -4.0), (.15, .10, 1), (0, 1, -.12), GRIP),
         (1.50, (-1.5, 4.6, -2.3), (.10, -.45, .9), (0, .9, .45), GRIP),
-        (1.62, (-1.0, 6.5, .5), (0, -.25, 1), (0, 1, .25)),
-        (1.72, (-.2, 6.2, 1.9), (0, 0, 1), (0, 1, 0)),
-        (1.90, (0, 2.3, 1.6), (0, .42, .9), (0, .9, -.42), "snap"),
-        (2.6, (0, 1.9, 1.8), (0, .28, 1), (0, 1, -.28)),
+        (1.62, (-1.0, 6.5, .6), (0, -.25, 1), (0, 1, .25)),
+        (1.72, (-.2, 6.3, 2.0), (0, -.1, 1), (0, 1, .1)),
+        (1.84, (-.05, 4.9, 2.0), (0, 0, 1), (0, 1, 0)),
+        (1.90, (0, 3.1, 1.95), (0, .05, 1), (0, 1, -.05)),
+        (1.96, (0, .7, 1.9), (0, .1, 1), (0, 1, -.1), "snap"),
+        (2.10, (0, .55, 1.9), (0, .12, 1), (0, 1, -.12)),
+        (2.6, (0, .6, 1.9), (0, .1, 1), (0, 1, -.1)),
     ]},
 }

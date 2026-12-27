@@ -97,8 +97,10 @@ def paint(out):
 
 
 # ---------------------------------------------------------------- basket. Its axis leans back at the top edge, as on the sheet.
-# Wider and deeper than on the sheet: a grown person goes in (Brady, 26 Dec 2026). The side against his back stays where it was
-TOP, LOW = V(0, 1.56, 8.84), V(0, 1.98, 5.36)
+# Wider and deeper than on the sheet: a grown person goes in (Brady, 26 Dec 2026). The side against his back stays where it was.
+# Brady, 27 Dec 2026: it "isn't big enough to fit a player so u don't actually see their full body fall in". A blocky avatar is 4 studs
+# across the shoulders and, curled up, 3.2 to 3.9 high: so 4.6 across at the rim, 4.1 in the middle, and 4.4 deep. Nothing is hidden by a trick any more
+TOP, LOW = V(0, 2.10, 8.90), V(0, 2.73, 4.50)
 AX = unit(TOP - LOW)
 SIDE = V(1, 0, 0)
 BACK = unit(np.cross(AX, SIDE)) * -1
@@ -107,7 +109,7 @@ BACK = BACK if BACK[1] > 0 else -BACK
 
 def hoop(t, more=0.0, n=30, rows=None):
     """A ring of points round the basket, t = 0 at the bottom, 1 at the rim."""
-    rx, ry = np.interp(t, [0, .5, 1], [1.00, 1.24, 1.42]) + more, np.interp(t, [0, .5, 1], [.76, .98, 1.20]) + more
+    rx, ry = np.interp(t, [0, .5, 1], [1.70, 2.05, 2.30]) + more, np.interp(t, [0, .5, 1], [1.30, 1.55, 1.75]) + more
     c = LOW + (TOP - LOW) * t
     a = np.linspace(0, 2 * np.pi, n + 1)
     return c + np.outer(np.cos(a), SIDE) * rx + np.outer(np.sin(a), BACK) * ry
