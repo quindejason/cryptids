@@ -190,9 +190,8 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		shot.room = shot.room and math.min(shot.room + 5 * dt, room) or room
 		local k = smooth(t / OUT)
 		local at = shot.from.Position:Lerp(shot.mid + turned.ZVector * math.max(3.5, shot.room), k)
-		local look = shot.mid - at
-		local aim = look.Magnitude > 0.5 and CFrame.lookAlong(Vector3.zero, look) or shot.from.Rotation
-		camera.CFrame = CFrame.new(at) * shot.from.Rotation:Lerp(aim, smooth(t / OUT * 1.15))
+		-- it turns towards how it will look from there. Looking at them all the way whipped it round while it was still close to them
+		camera.CFrame = CFrame.new(at) * shot.from.Rotation:Lerp(turned, k)
 		camera.Focus = CFrame.new(shot.mid)
 		camera.FieldOfView = shot.fov + (62 - shot.fov) * k
 		whole(char, at)
