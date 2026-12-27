@@ -60,6 +60,8 @@ local function out(i)
 		local gate = stage.map.Props["Gate" .. i]
 		local road = gate:GetAttribute("Shut") * CF(-8.3, 0.1, 0) -- its -Z looks into the hollow
 		gate:PivotTo(gate:GetAttribute("Open"))
+		local bulb = stage.map.Props["GateLamp" .. i]
+		bulb.Transparency, bulb.PointLight.Enabled = 0, true
 		local away = {}
 		for _, char in View.actors("Survivor") do
 			if char:GetAttribute("Out") or char:GetAttribute("Alive") then
@@ -69,7 +71,7 @@ local function out(i)
 		local walkers, starts = {}, {}
 		for k, char in away do
 			local feet = road * CF((k % 2 - 0.5) * 4.6 + (k % 3 - 1) * 0.7, 0, 4 - 3.1 * k) * CFrame.Angles(0, math.pi, 0)
-			local m = person(stage, char, feet, { Stroll = true })
+			local m = person(stage, char, feet, { Stroll = true, Faint = 0.12 })
 			if m then
 				table.insert(walkers, m)
 				starts[m] = m:GetPivot()
@@ -91,7 +93,7 @@ local function out(i)
 			if t > 6.7 then
 				free(walkers)
 			end
-			return CFrame.lookAt(road * V3(6.5 - 0.25 * t, 4.2 + 0.25 * t, 17 + 0.5 * t), road * V3(0.6, 4.6 + 0.12 * t, 0))
+			return CFrame.lookAt(road * V3(-6.5 + 0.25 * t, 4.2 + 0.25 * t, 18 + 0.5 * t), road * V3(0.4, 4.6 + 0.12 * t, 0))
 		end)
 	end
 end
@@ -107,11 +109,13 @@ function Films.Out(stage) -- the last one held out until first light: a road tha
 end
 
 function Films.Lost(stage)
-	local props, door = stage.map.Props, nil
+	local ground = RaycastParams.new()
+	ground.FilterDescendantsInstances, ground.FilterType, ground.RespectCanCollide = { stage.map, workspace.Terrain }, Enum.RaycastFilterType.Include, true
+	local props, door = stage.map.Props, nil -- a door nobody painted, with room in front of it
 	for i = 1, 20 do
 		local d = props:FindFirstChild("Door" .. i)
 		local blue = d and d:FindFirstChild("BlueL")
-		if blue and blue.Transparency > 0.9 and (not door or d:GetAttribute("House") == "Homestead") then
+		if blue and (not door or blue.Transparency > 0.9 and door.BlueL.Transparency < 0.9) and not workspace:Raycast(d.CFrame * V3(1, 1, -2), d.CFrame:VectorToWorldSpace(V3(1.6, 0, -18)), ground) then
 			door = d
 		end
 	end
@@ -121,14 +125,12 @@ function Films.Lost(stage)
 			d.LocalTransparencyModifier = 1
 		end
 	end
-	local ground = RaycastParams.new()
-	ground.FilterDescendantsInstances, ground.FilterType, ground.RespectCanCollide = { stage.map, workspace.Terrain }, Enum.RaycastFilterType.Include, true
 	local all, list = View.actors("Survivor"), {}
 	for k, char in all do
 		local x = (k - (#all + 1) / 2) * 2.7
 		local from = door.CFrame * CF(x, 1, -4.4 - (k % 2) * 1.7)
 		local hit = workspace:Raycast(from.Position, V3(0, -12, 0), ground)
-		table.insert(list, person(stage, char, CF(hit and hit.Position or from.Position - V3(0, 4.7, 0)) * door.CFrame.Rotation, { Mask = true }))
+		table.insert(list, person(stage, char, CF(hit and hit.Position or from.Position - V3(0, 4.7, 0)) * door.CFrame.Rotation, { Mask = true, Faint = 0.3 }))
 	end
 	local eye, up, dark = door.CFrame, 0, false
 	stage.each(function(t)

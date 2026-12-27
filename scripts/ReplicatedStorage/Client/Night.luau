@@ -489,7 +489,7 @@ function Night.step(dt)
 			shine(camera.CFrame, on, look.torch or 1, dt)
 			glowing = true
 		end
-		strong *= t.even
+		strong *= t.even * (char:GetAttribute("Faint") or 1) -- Faint: people close together in a closing film burn each other white
 		t.beam.Brightness, t.spill.Brightness = 5 * strong, 0.8 * strong
 		t.beam.Shadows = (goal.Position - camera.CFrame.Position).Magnitude < 8 -- only your own: every other shadowed beam is expensive
 	end
