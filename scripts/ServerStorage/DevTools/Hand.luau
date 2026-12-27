@@ -8,6 +8,7 @@
      H.stand(at, look)                put your own body on the ground there, facing look (as the monster)
      H.kill(d)                        a hurt bot d studs in front of you, and a blow. Returns after the kill
      H.kills(4)                       four whole kills, at walls and on slopes it finds by itself. Film it with video_capture
+     H.finisher(at, look)             one finisher (without at: in the open) and the frames in which its camera jumps most
      H.ask(what, ...)                 the server's part: "victim" d, "monster" eye d anchored, "free" ]]
 local H = {}
 local FLAT = Vector3.new(1, 0, 1)
@@ -229,6 +230,69 @@ function H.kills(many)
 			table.insert(out, H.kill(3.5))
 			task.wait(4.4) -- until it can grab again
 		end
+	end
+	return table.concat(out, "\n")
+end
+function H.ready() -- until it can strike again
+	local c = lp.Character
+	repeat
+		task.wait(0.05)
+	until workspace:GetServerTimeNow() > (c:GetAttribute("AttackReadyAt") or 0) + 0.15 and not c:GetAttribute("Killing") and not c:GetAttribute("Stunned")
+end
+-- Level ground with nothing around it
+function H.open()
+	local mid, best, room, rng = workspace.ActiveMap:GetPivot().Position, nil, 0, Random.new(3)
+	for _ = 1, 600 do
+		local g = workspace:Raycast(Vector3.new(mid.X + rng:NextNumber(-180, 180), mid.Y + 90, mid.Z + rng:NextNumber(-180, 180)), Vector3.new(0, -200, 0))
+		if g and g.Instance:IsA("Terrain") and g.Material ~= Enum.Material.Water and g.Normal.Y > 0.98 then
+			local least = 30
+			for i = 0, 11 do
+				local h = workspace:Raycast(g.Position + Vector3.new(0, 3, 0), Vector3.new(math.cos(i * math.pi / 6), 0, math.sin(i * math.pi / 6)) * 30)
+				least = math.min(least, h and h.Distance or 30)
+			end
+			if least > room then
+				best, room = g.Position, least
+			end
+		end
+	end
+	return best
+end
+-- One finisher, and the frames in which its camera jumps most
+function H.finisher(at, look, lines)
+	dev:FireServer("Set", "TestPeace", false)
+	local c, cam = lp.Character, workspace.CurrentCamera
+	if not at then
+		at, look = H.open(), Vector3.xAxis
+	end
+	local log, last, t0 = {}, nil, nil
+	local con = game:GetService("RunService").RenderStepped:Connect(function(dt)
+		local cf = cam.CFrame
+		t0 = t0 or c:GetAttribute("Killing") and os.clock() or nil
+		if last and t0 then
+			local _, a = (last:Inverse() * cf).Rotation:ToAxisAngle()
+			table.insert(log, { os.clock() - t0, (cf.Position - last.Position).Magnitude, math.deg(a), dt, c.UpperTorso.LocalTransparencyModifier })
+		end
+		last = cf
+	end)
+	H.ready()
+	H.stand(at, look)
+	if H.ask("victim", 3.5) == "nobody" then
+		H.ask("victim", 3.5, true)
+		task.wait(0.25)
+		H.strike()
+		task.wait(1.4)
+		H.ready()
+		H.stand(at, look)
+	end
+	local k = H.kill(3.5)
+	task.wait(1)
+	con:Disconnect()
+	table.sort(log, function(a, b)
+		return a[2] + a[3] * 0.2 > b[2] + b[3] * 0.2
+	end)
+	local out = { k }
+	for i = 1, math.min(lines or 6, #log) do
+		table.insert(out, string.format("%.2f s: %.2f studs, %.1f degrees in one frame of %.0f ms, body %.2f", log[i][1], log[i][2], log[i][3], log[i][4] * 1000, 1 - log[i][5]))
 	end
 	return table.concat(out, "\n")
 end

@@ -23,6 +23,7 @@ local leaves = RaycastParams.new() -- branches don't stop it, but nobody sees th
 leaves.FilterType = Enum.RaycastFilterType.Exclude
 
 local shot, own, last, leftAt
+local seen, seenFov -- its own view as it was drawn last. In the first moment of a kill the camera is already Roblox's own again, 18 studs behind it: the picture jumped there
 
 -- The night is too dark to see what it does. Two lamps only this player sees: moonlight from beside the camera, and a stronger one behind them that draws their outline.
 local function lamp(color, bright, range)
@@ -73,7 +74,8 @@ local function begin(char, them)
 	local far = FAR * char:GetScale()
 	ray.FilterDescendantsInstances = { View.actors(), char }
 	leaves.FilterDescendantsInstances = ray.FilterDescendantsInstances
-	local new = { from = workspace.CurrentCamera.CFrame, at = os.clock(), fov = workspace.CurrentCamera.FieldOfView }
+	local camera = workspace.CurrentCamera
+	local new = { from = seen or camera.CFrame, at = os.clock(), fov = seenFov or camera.FieldOfView }
 	local pivot = them and root.Position:Lerp(them.PrimaryPart.Position, 0.5) or root.Position + look * 2
 	local best = -1
 	for i, side in FROM[char:GetAttribute("CryptidId")] or SIDES do
@@ -126,7 +128,7 @@ local function whole(char, from)
 			near = math.min(near, out.Magnitude)
 		end
 	end
-	local gone = 1 - math.clamp((near / size - 0.7) / 1.4, 0, 1)
+	local gone = 1 - math.clamp((near / size - 0.8) / 2.6, 0, 1)
 	for _, p in char:GetDescendants() do
 		if p:IsA("BasePart") then
 			p.LocalTransparencyModifier = gone
@@ -216,6 +218,8 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		end
 		arms(math.clamp((t - 0.75) / 0.25, 0, 1))
 		lit(1 - smooth(t), shot.mid)
+	elseif char then
+		seen, seenFov = camera.CFrame, camera.FieldOfView
 	end
 end)
 
