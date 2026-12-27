@@ -672,14 +672,14 @@ return function(centre, id)
 	end)
 
 	---------------------------------------------------------------- monastery, praying walls, village
-	local function flags(x0, z0, h0, x1, z1, h1, mast) -- a string of flags between two points. mast = one stands at its end
+	local function flags(x0, z0, h0, x1, z1, h1, mast, free) -- a string of flags between two points. mast = one stands at its end, free = none in between
 		local p, q = b.centre + V3(x0, b:y(x0, z0) + h0, z0), b.centre + V3(x1, b:y(x1, z1) + h1, z1)
 		local d = q - p
 		local n = math.max(1, math.round(d.Magnitude / 26))
 		for i = 0, n - 1 do
 			local a, c = p + d * (i / n), p + d * ((i + 1) / n)
 			f:lay("FlagSpan", CFrame.fromMatrix((a + c) / 2, (c - a).Unit, V3(0, 1, 0)), V3((c - a).Magnitude / 26, 1, 1), { shadow = false })
-			if i > 0 then
+			if i > 0 and not free then
 				f:raise("FlagMast", CF(a.X, b.centre.Y + b:y(a.X - b.centre.X, a.Z - b.centre.Z) - 0.2, a.Z), { s = V3(0.8, h0 / 21, 0.8) })
 			end
 			if mast and i == n - 1 then
@@ -695,10 +695,10 @@ return function(centre, id)
 		for _, p in { { 38, -86, 100 }, { 34, -74, 100 }, { 70, -72, 10 }, { 92, -92, 60 }, { -28, -104, 160 }, { 62, 26, 80 }, { -54, 32, 120 }, { 2, -130, 70 } } do
 			stand("Mani", p[1], p[2], p[3], -0.2, 6)
 		end
-		for _, p in { { -4, -150 }, { 52, -146 }, { 114, -60 }, { -46, 62 } } do
+		for _, p in { { -6, -139 }, { 54, -137 }, { 114, -60 }, { -46, 62 } } do
 			stand("FlagMast", p[1], p[2], b:r(0, 360), -0.3, 3)
 		end
-		flags(-4, -150, 20, 52, -146, 20)
+		flags(-6, -139, 20, 54, -137, 20, false, true)
 		flags(60, -96, 18, 36, -92, 13, true)
 		flags(-46, 62, 19, -16, 84, 13, true)
 		for _, p in { { -120, -16 }, { -60, -100 }, { 30, -66 }, { 124, -40 }, { 69, 65 }, { -24, 60 }, { -92, 40 }, { -150, -84 } } do
