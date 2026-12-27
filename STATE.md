@@ -40,6 +40,7 @@
 | El Silbón's mission | **In and live:** bones into any of six graves, chimes, then his tune at the chapel or the school; his sack bursts and he is dust. Sack swing without ducking: sprint out of it. Played from both sides with bots. `plan/our-four/2-el-silbon.md` |
 | Lobby: the archive, new since 26 Dec (Mothman under the glass roof, six cases) | In the shared place, version 368, not published. No round played over it yet |
 | Screens: old case file look, 15 pictures | Built and polished. Not checked on a phone. |
+| The polish pass: everything a player sees, judged and fixed (Brady, 27 Dec) | **In work,** list with a result for every row: `method/polish-pass.md`. On `main`, not in the shared place: a real flashlight, tools at the bottom right without tiles, Bigfoot's press camera (assets and the two builder calls: `MESSAGES.md`, 27 Dec 04:27). Seen in a round in a test copy. Next: the full round of pictures, then hurt red, snow that burns white, bones. |
 | Sound: 208 recordings, one mixer | Built. Levels measured by program; Claude can't hear it. |
 | The roll | **Approved by Brady** ("the roll is perfect"). A row of glass bays with a black shape in each, `Cinema/Reel`. It lands, stays 1 s, then goes in: the name fills the screen, the narrator says it, and the opening film follows. 9.3 s. |
 | Cryptid models and animation | Built: four sculpted, furred bodies with real eyes, teeth and jaws, every move, and four different kills. See `method/builds/creatures.md` and the pictures in `art/creatures/`. |
@@ -62,7 +63,7 @@
 `GAME_GUIDE.md` says how each part works and what every script is for.
 
 ## Next
-1. Sound effects: Brady approved all sets (26 Dec), nothing to redo. **To be put in with the next save:** the eight names for the Skinwalker's new mission, end of `art/source/sfx/THIRD-SET.md`. The balance during real play is open. **New on 27 Dec, not heard by Brady yet:** El Silbón's bones, `art/source/sfx/BONES.md`, with a list of other sounds that are too alike.
+1. Sound effects: Brady approved all sets (26 Dec), nothing to redo. **To be put in with the next save:** the eight names for the Skinwalker's new mission, end of `art/source/sfx/THIRD-SET.md`. The balance during real play is open. **New on 27 Dec, not heard by Brady yet:** El Silbón's bones, `art/source/sfx/BONES.md`, with a list of other sounds that are too alike. Also new and not heard: `WendigoIdle`, `YetiSniff`, `DoubleAttack`, and no wolves on Bigfoot's map.
 2. Play each cryptid as a person, and fix what is wrong with hunting.
 3. Bots win Mothman, Bigfoot and Yeti once more.
 4. **Done:** two hits and El Silbón's bones. Next: real objectives for the Wendigo and Krampus, once their proposals are settled.
