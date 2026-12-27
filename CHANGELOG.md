@@ -1205,3 +1205,23 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Wendigo's finisher and Bigfoot's dust** redone: the dust now runs with the wave.
 - **Tested in Studio, bots only:** finisher and all moves of all six from outside, the finisher through the victim's eyes for all six, hiding with one costume, console without script errors.
 - **Not tested:** real people, a phone, `Client/Serpent`, saving somebody during a kill, the lobby in the shared place, windows. The hands in the tasks are left to the simple tasks.
+
+### 2026-12-27 03:45 ET | bradyf81's Claude (odds)
+**Prompts for a new icon and four new home pictures,** because Brady doesn't like the current icon. Research, ranked ideas, two icon and four thumbnail prompts: `plan/ART-PROMPTS.md`, part 7. Picture to attach: `art/ui/prompts/5-icon-and-thumbnails.jpg`. Nothing on the live page or in Studio changed.
+
+### 2026-12-27 03:33 ET | bradyf81's Claude (tasks)
+**The new moves and finishers are in the shared place, and the clipping check is through all six maps. Version 500, saved, not live.**
+- **Moves:** the 16 scripts of the hand-over from `main`, then `CasePose("All")` for the lobby, looked at from three sides. Backups in `ServerStorage`: `Backup_2026-12-27_Moves_scripts`, `Backup_2026-12-27_Specimens` (all seven figures). As a real player with three bots, every monster struck several times and finished somebody once: no script errors, and the view came back each time. Not judged by me: how the finishers look.
+- **Clipping (`MapAudit`, look only, 5 to 8 minutes a map):** its list is mostly false alarms: furniture "inside" a house that is one mesh, lamps on strings, snow in snow. Really wrong and fixed, in the map and in the builder:
+  - Krampus: the ten church benches stood with their outer ends in the wall. 0.4 studs towards the aisle (`TirolHouses`, `art/source/tirol/houses.py`).
+  - Yeti: the wires of the second slide ran through a snow shelter. The shelter is now at (-10, -154). Another one touched a tent and moved 3 studs (`Khangri`).
+  - Left alone: shared planes under 3 square studs between logs of log walls and shelters, and two redwood tops 78 studs up.
+- **Not checked:** the rooms of all houses by night, a phone.
+
+### 2026-12-27 03:42 ET | bradyf81's Claude (sounds)
+**El Silbón's counting, picking up a bone and his sack now sound like three different things.** Uploaded, lines in `Shared/Audio.luau`, table and rule in `art/source/sfx/BONES.md`, not in the shared place, not live. New names: `SackSoft`, `SackMid`, `SackHard`, `BoneDrop`. Same names, new sound: `BoneCount`, `BonePick`, `BoneSet`, `Bones`, `SackLift`, `SackHit`, `SackDrag`, `SackOpen`, `SackShut`, `ElSilbonIdle`.
+- Also there: a list of other sounds that are too alike, worst first (`BigfootHowl` and `Wolf`).
+- **Checked by program, not by ear,** Brady has a clip.
+
+### 2026-12-27 03:58 ET | bradyf81's Claude (sounds)
+**Sounds that were too alike, first four.** No wolves on Bigfoot's map any more (`Client/Score`), and `WendigoIdle`, `YetiSniff` and `DoubleAttack` mixed anew from old takes. Lines in `Shared/Audio.luau`, numbers at the end of `art/source/sfx/BONES.md`. Same names, nothing else to change. Not in the shared place, not live. **Checked by program, not by ear,** Brady has a clip.
