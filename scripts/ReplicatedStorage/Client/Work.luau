@@ -21,6 +21,12 @@ local FAST = 13 -- radians a second: turning faster than that slips
 local WAITS = 0.65 -- after a slip
 local GRAB = 0.75 -- so near a piece you have it
 local Good = Color3.fromRGB(150, 214, 186)
+-- Where a hand holds each tool, in the tool's own drawing: right hand, left hand
+local HOLDS = {
+	HandBrace = { V3(0, 1.72, 0.86) }, HandMatch = { V3(0, 0.1, 0) }, HandKnife = { V3(0, 1.45, 0.75) }, HandClump = { V3(0.1, -0.1, 0.1) }, HandChain = { V3(0.1, 0, 0.1) },
+	HandRod = { V3(0, 2.75, 0), V3(0, 1.95, 0) }, HandSpade = { V3(0, 2.3, 0.06), V3(0, 1.4, 0.06) },
+}
+local SCENES = { HandMatchbox = V3(-0.8, -0.12, 0.1) } -- and what the left hand holds meanwhile
 
 local Work = {}
 local now, leaving
@@ -595,6 +601,7 @@ Kinds.beat = {
 		w.lever = s.lever and thing(w, s.lever) or nil
 		w.beat = Beat.start({ word = s.word, line = s.say, room = 0.22, once = 0.95, press = function(good)
 			if now == w and not w.next then
+				w.nod = os.clock() -- once for every pull, not all the time: until 27 Dec 2026 nothing ever moved here
 				if good then
 					step(w)
 				else
@@ -602,16 +609,132 @@ Kinds.beat = {
 				end
 			end
 		end })
+		w.pulls = nil
+		if s.hands and s.hands.on then -- the rope, or whatever is pulled there: the nearest one with such a name
+			local best, near = nil, 14
+			for _, d in View.map() and View.map():GetDescendants() or {} do
+				if d.Name:find(s.hands.on) and d:IsA("PVInstance") and (d:GetPivot().Position - w.spot).Magnitude < near then
+					best, near = d, (d:GetPivot().Position - w.spot).Magnitude
+				end
+			end
+			w.pulls = best
+			w.pullsAt = best and best:GetPivot()
+		end
 	end,
 	step = function(w, s)
 		w.beat.left = (w.step - w.first) / s.n
-		w.nod = os.clock()
 		w.part = 0
 	end,
 	finish = function(w)
 		Beat.stop(w.beat)
+		if w.pulls then
+			w.pulls:PivotTo(w.pullsAt)
+		end
+		w.pulls, w.nod = nil, nil
 	end,
 }
+
+---------------------------------------------------------------- your hands on it
+-- The end of a crank: what is furthest from its spindle, seen from where you stand. In the crank's own drawing, so it turns with it
+local function tip(w, crank)
+	local rest = crank:GetPivot()
+	local face = CFrame.new(rest.Position) * w.pane.Rotation
+	local corners, most = {}, 0
+	local parts = crank:GetDescendants()
+	table.insert(parts, crank)
+	for _, p in parts do
+		if p:IsA("BasePart") and p.Transparency < 1 then
+			for i = 0, 7 do
+				local c = face:PointToObjectSpace(p.CFrame * (p.Size / 2 * V3(i % 2 * 2 - 1, i // 2 % 2 * 2 - 1, i // 4 * 2 - 1)))
+				table.insert(corners, c)
+				most = math.max(most, V2(c.X, c.Y).Magnitude)
+			end
+		end
+	end
+	local sum, n = V3(), 0
+	for _, c in corners do
+		if V2(c.X, c.Y).Magnitude > most - 0.3 then
+			sum, n = sum + c, n + 1
+		end
+	end
+	return n > 0 and rest:PointToObjectSpace(face * (sum / n)) or V3()
+end
+-- Where the thing itself wants your hands just now, on the pane: right, left. nil: nothing to hold
+local function held(w, s, pull)
+	if s.kind == "beat" then
+		if w.leverAt and w.lever then
+			return w.pane:PointToObjectSpace(w.leverAt)
+		end
+		local h = s.hands
+		if not h then
+			return nil
+		end
+		local move = (h.move or V3()) * pull
+		local crank = h.crank and w.on:FindFirstChild(h.crank)
+		if crank then -- one short jerk at the crank for every try
+			local rest, face = crank:GetAttribute("Rest"), w.pane.Rotation
+			w.tip = w.tip or tip(w, crank)
+			if rest then
+				crank:PivotTo(CFrame.new(rest.Position) * (face * CFrame.Angles(0, 0, -0.9 * pull) * face:Inverse()) * rest.Rotation)
+			end
+			return w.pane:PointToObjectSpace(crank:GetPivot() * w.tip) + V3(0, 0, 0.12)
+		end
+		local base = V3()
+		if w.pulls then
+			base = w.pane:PointToObjectSpace(w.pulls:GetPivot().Position)
+			base = V3(base.X, 0, base.Z)
+		end
+		return h[1] and base + h[1] + move, h[2] and base + h[2] + move
+	end
+	local left = s.scene and SCENES[s.scene[1]]
+	left = left and w.thing and w.pane:PointToObjectSpace(w.thing:GetPivot() * (left * (s.scene[4] or 1)))
+	if w.grips then
+		if s.lift then -- a cross bar on a rod: both hands on it
+			local box, size = w.grips:GetPivot(), w.grips:IsA("Model") and w.grips:GetExtentsSize() or w.grips.Size
+			local top = w.pane:PointToObjectSpace(box.Position) + V3(0, 0, 0.1)
+			local wide = math.min(0.62, math.max(size.X, size.Z) * 0.32)
+			return top + V3(wide, 0, 0), top - V3(wide, 0, 0)
+		end
+		w.tip = w.tip or tip(w, w.grips)
+		return w.pane:PointToObjectSpace(w.grips:GetPivot() * w.tip) + V3(0, 0, 0.12), nil
+	end
+	if s.kind == "pour" and w.thing then
+		local can = w.pane:ToObjectSpace(w.thing:GetPivot())
+		return can * V3(0.62, 0.1, 0.1), can * V3(0.1, -0.85, 0.15)
+	end
+	local tool = w.tool
+	if tool and s.kind ~= "fit" then
+		if s.grasp then
+			return w.pane:PointToObjectSpace(tool:GetPivot().Position) + s.grasp, left
+		end
+		local h = HOLDS[tool.Name]
+		if h then
+			local at, k = w.pane:ToObjectSpace(tool:GetPivot()), tool:GetScale()
+			return at * (h[1] * k), h[2] and at * (h[2] * k) or left
+		end
+	end
+	return nil, left
+end
+local AWAY = { Right = V3(1.9, -3.2, 1.2), Left = V3(-1.9, -3.2, 1.2) }
+-- free = where the pointer has it. A hand goes to the thing quickly and then stays on it without a lag
+local function arm(w, side, free, on, dt)
+	local a = w[side] or { at = AWAY[side], k = 0 }
+	w[side] = a
+	a.at = a.at:Lerp(free or on or AWAY[side], 1 - math.exp(-20 * dt))
+	a.k = View.ease(a.k, on and 1 or 0, 16, dt)
+	a.on = on or a.on
+	if a.k > 0.98 and on then
+		a.at = on
+	end
+	local p = a.on and a.at:Lerp(a.on, a.k) or a.at
+	if not free and not on and (a.at - AWAY[side]).Magnitude < 0.3 then
+		a.on = nil
+		return
+	end
+	local far = w.leverAt and 3.4 or (w.eye.Position - w.pane.Position).Magnitude
+	local k = far / FAR
+	Arms.put(side, w.pane * p, w.eye * V3((side == "Right" and 0.8 or -0.8) * k, -1.55 * k, 0.35), 0.46 * k, far)
+end
 
 ---------------------------------------------------------------- one after the other
 local function clear(w)
@@ -619,7 +742,8 @@ local function clear(w)
 		Kinds[w.stage.kind].finish(w)
 	end
 	w.stagebox:ClearAllChildren()
-	w.tool, w.thing, w.pieces, w.heaps, w.flame, w.grip = nil, nil, nil, nil, nil, nil
+	w.tool, w.thing, w.pieces, w.heaps, w.flame, w.grip, w.tip = nil, nil, nil, nil, nil, nil, nil
+	w.cord, w.lever, w.leverAt, w.grips = nil, nil, nil, nil
 	for _, r in rings do
 		r.frame.Visible, r.sign.Text, r.line.Transparency, r.line.Color = false, "", 0.15, View.Bone
 	end
@@ -859,7 +983,7 @@ local function look(dt)
 		local foot = w.to * CF(0.75, -2.5, -3.2) * CFrame.Angles(math.rad(-16 + 42 * math.sin(nod * math.pi)), 0, math.rad(6))
 		w.lever:PivotTo(foot * CF(0, 1.5, 0))
 		local grip = foot * V3(0, 2.75, 0.1)
-		Arms.put("Right", grip, w.to * V3(1.5, -2.6, -0.2), 0.5)
+		w.leverAt = grip
 	end
 	camera.CFrame = camera.CFrame:Lerp(w.eye * breath, k)
 	camera.FieldOfView += (FOV - camera.FieldOfView) * k
@@ -894,14 +1018,29 @@ local function look(dt)
 	for i, f in fills do
 		f.Size = UDim2.fromScale(i <= done and 1 or i == done + 1 and clamp(w.part or 0, 0, 1) or 0, 1)
 	end
-	if w.stage.kind ~= "beat" then -- your own hand goes where the pointer is, and closes in when it holds something. A finger covers enough: there it only comes to work
-		local at, there = w.at, w.hold or not View.touch()
-		if w.stage.kind == "stroke" and w.hold and w.here then
-			at = w.here + (w.there - w.here) * w.p
+	do -- your own hands. A finger covers enough: there they only come to work
+		local s, busy = w.stage, w.hold and os.clock() > w.waits
+		local pull = math.sin(clamp(w.nod and (os.clock() - w.nod) / 0.55 or 1, 0, 1) * pi)
+		if w.pulls then
+			w.pulls:PivotTo(w.pullsAt * CF(w.pullsAt:VectorToObjectSpace(w.pane:VectorToWorldSpace((s.hands.move or V3()) * pull * 0.6))))
 		end
-		local g = w.stage.grasp or V3() -- the handle, where the thing is held by it
-		w.palm = (w.palm or V3(1.6, -2.6, 1)):Lerp(there and V3(clamp(at.X, -2.6, 2.6) + 0.1, clamp(at.Y, -1.7, w.stage.grasp and 2.6 or 1.7) - 0.16, w.hold and 0.42 or 0.8) + g or V3(1.6, -2.9, 1), 1 - math.exp(-20 * dt))
-		Arms.put("Right", w.pane * w.palm, w.pane * V3(w.palm.X * 0.5 + 1.9, w.palm.Y - 2.6, 2.7), 0.5)
+		local right, left = held(w, s, pull)
+		local free
+		if s.kind == "fit" then -- the piece lies in your palm
+			free = (w.hold or not View.touch()) and V3(clamp(w.at.X, -2.6, 2.6) + 0.1, clamp(w.at.Y, -1.7, 1.7) - 0.16, w.grip and 0.5 or 0.8) or nil
+		elseif s.kind == "stroke" and not right then
+			local at = w.hold and w.here and w.here + (w.there - w.here) * w.p or w.at
+			free = (w.hold or not View.touch()) and V3(clamp(at.X, -2.6, 2.6) + 0.1, clamp(at.Y, -1.7, 1.7) - 0.16, busy and 0.42 or 0.8) or nil
+		end
+		arm(w, "Right", free, right, dt)
+		arm(w, "Left", nil, left, dt)
+		local cord = s.hands and s.hands.cord
+		if cord and right then -- a starter: a cord from the machine to your fist
+			w.cord = w.cord or View.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Color = Color3.fromRGB(52, 44, 36), Material = Enum.Material.Fabric }, w.stagebox)
+			local a, b = w.pane * cord, w.pane * w.Right.at
+			w.cord.Size = V3(0.05, 0.05, math.max(0.05, (a - b).Magnitude))
+			w.cord.CFrame = CFrame.lookAt((a + b) / 2, b)
+		end
 	end
 	hand.Visible = w.stage.kind ~= "beat" and not View.touch()
 	place(hand, (onScreen(w, V3(w.at.X, w.at.Y, 0.3))))
