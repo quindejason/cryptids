@@ -212,6 +212,7 @@ return function(kit)
 				kit:announce("The " .. d.name:sub(1, 1):lower() .. d.name:sub(2) .. " is blue. It can't go in")
 				clawable(d)
 				jobs:did(1, d.part.Position)
+				kit.smelled = d.part.Position -- a bot goes and looks, as a person does who sees the ring there
 			end,
 		})
 		todo[d.part] = function()
@@ -271,6 +272,7 @@ return function(kit)
 				end
 				kit:announce("A nest burns. Somebody screamed")
 				jobs:did(2, at.Position)
+				kit.smelled = at.Position
 			end,
 		})
 		todo[at] = function()
