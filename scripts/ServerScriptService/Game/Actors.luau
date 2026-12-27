@@ -5,6 +5,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Moves = require(ReplicatedStorage.Shared.Moves)
 require(ReplicatedStorage.Shared.Balance) -- the sliders of the F2 menu change Config
 local Avatars = require(script.Parent.Avatars)
+local Apart = require(script.Parent.Apart)
 local State = ReplicatedStorage.State
 
 local Actors = { list = {}, onDeath = nil }
@@ -67,6 +68,7 @@ function Actors.add(char, role, player, name)
 		char:SetAttribute("Pitch", 0)
 		char:SetAttribute("Flares", 0)
 		char:SetAttribute("Sprinting", false)
+		Apart.person(char)
 	else
 		local info = Config.Cryptids[State:GetAttribute("Cryptid")]
 		if info and info.Swim then -- it walks along the bed and Client/Serpent draws it at the surface. The engine's own swimming can't climb a bank
@@ -75,6 +77,7 @@ function Actors.add(char, role, player, name)
 		end
 		if not (info and info.Swim) then
 			shins(char)
+			Apart.monster(char, State:GetAttribute("Cryptid"))
 		end
 		hum.MaxHealth = 1e6
 		hum.Health = 1e6
@@ -275,8 +278,8 @@ local function survivorSpeed(a, dt, now)
 	if a.carrying then
 		speed *= S.CarrySlow
 	end
-	if a.warmth <= 0 then
-		speed *= 0.65
+	if a.numb then -- too long in the water (Game/Shore)
+		speed *= 0.75
 	end
 	return speed
 end

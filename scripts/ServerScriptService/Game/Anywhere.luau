@@ -2,6 +2,7 @@
      "there should never be ONE area the players need to return to"). First used by Scenarios/Wendigo. The why and the numbers: plan/TASKS-ANYWHERE.md.
 
        local jobs = Anywhere.new(kit, "Find the lost. Light the fires", { { icon = "Person" }, { icon = "Flame" } })
+       a fourth value { each = , most = } where a round would be too short with the usual number (the Wendigo, Krampus). The map needs most + 1 places of each kind
        jobs.need          so many of each kind tonight. It follows the size of the lobby at the start and never changes when somebody dies
        jobs.spares        put so many more on the map than that, so nobody can guard the last one
        jobs:close(i, fn)  what to do with what is left of kind i once enough of it is done
@@ -18,23 +19,25 @@
 
      Anywhere.scent(kit)  nobody wants a monster that walks round an empty wood ("I felt lost as the Wendigo"). When it has had nobody near for a while it
                           gets a rough direction to the nearest one who doesn't hide. No distance, and it doesn't follow them (Client/Senses.scent) ]]
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
-local EACH, LEAST = 0.6, 2 -- of each kind, for everybody in the lobby, him included: 3 and 4 people 2, 5 people 3, 6 and 7 people 4, 8 people 5
+local EACH, LEAST, MOST = 0.7, 2, 5 -- of each kind, for everybody in the lobby, him included: 3 people 2, 4 people 3, 5 and 6 people 4, 7 and 8 people 5. Was 0.6 until each task got twice as quick (27 Dec 2026). The maps have 6 places of a kind, one is the spare
 local SPARES = 1 -- Brady, 26 Dec 2026: "only have 1 spare for each task, cuz 3 is js impossible for one monster to manage"
 local NEAR, ALONE, AGAIN = 90, 45, 20 -- the scent: studs, seconds without anybody that near, seconds until the next one
 
 local Anywhere = {}
 Anywhere.__index = Anywhere
 
-function Anywhere.new(kit, text, kinds)
-	local self = setmetatable({ kit = kit, kinds = kinds, spares = SPARES, need = math.max(LEAST, math.round(EACH * (kit.n + 1))) }, Anywhere)
+function Anywhere.new(kit, text, kinds, o)
+	local self = setmetatable({ kit = kit, kinds = kinds, spares = SPARES, need = math.clamp(math.round((o and o.each or EACH) * (kit.n + 1)), LEAST, o and o.most or MOST) }, Anywhere)
 	for _, k in kinds do
 		k.got = 0
+		k.need = k.each and math.clamp(math.round(k.each * (kit.n + 1)), LEAST, k.most) or self.need -- a kind of which there are more than of the other
 	end
 	kit:objective(1, text, 0, 2)
 	self:tell()
@@ -44,7 +47,7 @@ end
 function Anywhere:tell()
 	local out = {}
 	for _, k in self.kinds do
-		table.insert(out, k.icon .. "," .. k.got .. "," .. self.need)
+		table.insert(out, k.icon .. "," .. k.got .. "," .. k.need)
 	end
 	State:SetAttribute("Tasks", table.concat(out, ";"))
 end
@@ -55,7 +58,7 @@ end
 
 function Anywhere:did(i, at)
 	local k = self.kinds[i]
-	if k.got >= self.need then
+	if k.got >= k.need then
 		return
 	end
 	k.got += 1
@@ -64,7 +67,7 @@ function Anywhere:did(i, at)
 	if c and c.player and at then
 		Effect:FireClient(c.player, "Ripple", at)
 	end
-	if k.got == self.need and k.close then
+	if k.got == k.need and k.close then
 		k.close()
 	end
 end
@@ -75,7 +78,7 @@ function Anywhere:wait()
 		task.wait(0.1)
 		left = 0
 		for _, k in self.kinds do
-			left += self.need - k.got
+			left += k.need - k.got
 		end
 	until left == 0
 	State:SetAttribute("Tasks", "")
@@ -94,7 +97,12 @@ function Anywhere.final(kit, places, done)
 				end
 				if not told and n >= all * 0.35 then
 					told = true
-					kit:announce("Somebody is at " .. place.title)
+					for _, p in Players:GetPlayers() do -- for the others: across the picture of who does it, it is only in the way
+						local mine = Actors.byPlayer(p)
+						if not (mine and t.workers[mine]) then
+							Effect:FireClient(p, "Announce", "Somebody is at " .. place.title)
+						end
+					end
 				end
 				if place.step then
 					place.step(n, all)

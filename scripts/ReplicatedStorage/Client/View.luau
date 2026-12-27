@@ -256,8 +256,8 @@ function View.quit(parent, word, y)
 	View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Center, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, row)
 	local _, set = View.key(row, 24, { LayoutOrder = 1 })
 	View.tag(row, 17, { LayoutOrder = 2, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 24), Text = word, TextWrapped = false })
-	return function()
-		row.Visible = not View.touch()
+	return function(no)
+		row.Visible = not no and not View.touch()
 		set(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.ButtonX or Enum.KeyCode.E)
 	end
 end

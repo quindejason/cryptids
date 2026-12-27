@@ -158,3 +158,9 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **Player.ReplicationFocus replaces the character** as the middle of what is loaded. Set it back to nil when the round begins.
 - **After a jump across the map wait a moment before a picture:** the light isn't computed yet, and the flashlight looks broken.
 - **A hidden part of a skinned body that turns visible for the first time makes the whole body vanish** for about a quarter of a second. `ContentProvider:PreloadAsync` doesn't help. Show it once when the body is built, out of sight (`self.warm` in `Client/Motion`).
+
+## Bodies, blows and water (27 Dec 2026)
+- **A camera that is tilted past straight down turns the body round,** and every blow then goes backwards. Clamp the sum of the player's own look and your tilt (`Cinema/Hands`).
+- **Test bumping with the real W key.** A script that sets the speed every step pushes two bodies into each other far deeper than a player can.
+- **A dev perk stays on across rounds.** With God on, bots ignore you and rules skip you. Switch it off before you judge a bot.
+- **Water shows by the ray, not by the terrain's numbers:** El Silbón's flood lies so thin that a limit of 90% water found none.

@@ -96,7 +96,7 @@ local function face(s)
 end
 
 local function solid(c, on) -- its own shape bumps into walls, or the copy's
-	for _, name in { "Hull", "Shins" } do
+	for _, name in { "Hull", "Shins", "Space" } do
 		local p = c.char:FindFirstChild(name)
 		if p then
 			p.CanCollide = on
