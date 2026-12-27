@@ -125,6 +125,10 @@ function Hunt.Bigfoot()
 	end
 end
 
+local Hard = {} -- what keeps no track: ice, bare rock, floors
+for _, m in { "Ice", "Glacier", "Rock", "Slate", "Basalt", "Cobblestone", "Pavement", "Concrete" } do
+	Hard[Enum.Material[m]] = true
+end
 function Hunt.Yeti()
 	local now = os.clock()
 	for _, s in View.actors("Survivor") do
@@ -134,7 +138,7 @@ function Hunt.Yeti()
 			lastPrint[s] = at
 			ground.FilterDescendantsInstances = { workspace.Terrain, View.map() }
 			local hit = workspace:Raycast(at, Vector3.new(0, -9, 0), ground)
-			if hit then
+			if hit and hit.Instance:IsA("Terrain") and not Hard[hit.Material] then
 				local side = #prints % 2 == 0 and 0.5 or -0.5
 				local look = s.PrimaryPart.CFrame.LookVector
 				local flat = CFrame.lookAt(hit.Position, hit.Position + look, hit.Normal)
