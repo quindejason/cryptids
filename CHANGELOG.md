@@ -1090,3 +1090,8 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Not tested:** real people, a phone, a controller, a kill by a person as the Yeti on this map, the 75 s running out with somebody left.
 - **His opening film is off** (`Film = 0`), it told the old mission. The new one comes after Brady's playtest.
 - **New check for every map:** `tools/see.py ... clash` finds things in things without Studio (`method/MAPS-REMAKE.md`).
+### 2026-12-27 00:35 ET | bradyf81's Claude (videos)
+**Fixed: in a round as El Silbón nobody moved any more.** Seen once in about ten rounds while filming. At the start of a round a body arrives piece by piece. `Motion.whole` waits for the joints, not for the bones. When the first bone of the sack was there and the next ones weren't, `Client/Motion` line 914 threw an error in every frame, and with it every body stood still for the whole round, the kill film too.
+- **`Client/Motion`, `Motion:sack`:** does nothing until all bones of the sack are there.
+- **`Client/Bodies`, `monsterFor`:** when a bone arrives later, the body is built again. That helps every monster with bones.
+- **Tested in my own copy:** one full round, and a bone of the sack taken away and put back during a round, no errors. **Not tested:** the real case, it can't be made to happen on purpose. **Not in the shared place yet.**

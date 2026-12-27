@@ -903,7 +903,7 @@ function Motion:lay(name, on, want)
 end
 function Motion:sack(layer, turns)
 	local fist = self.bones.Sack0
-	if not fist then
+	if not (fist and self.bones.Sack3) then -- the rest may still be on its way
 		return
 	end
 	local D, size, time = self.D, self.size, self.time
