@@ -5,7 +5,7 @@ local Config = {}
 
 Config.MaxPlayers = 8 -- him included (Brady, 26 Dec 2026). The size of a public server is a setting of the game itself: change it when we publish
 Config.MinPlayers = 3
-Config.SmallUpTo = 5 -- so many people, him included, play on a part of the map (Game/Fit). From six on all of it is open
+Config.SmallUpTo = 4 -- so many people, him included, play on a part of the map (Game/Fit). From five on all of it is open: with five he won nearly every round of bots on the small maps
 
 -- In Studio, bots fill the empty places so one person can try a whole round.
 -- Live servers never get bots.

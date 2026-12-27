@@ -26,6 +26,16 @@ Left out on purpose: real nations and people, ceremonies, burial-ground stories,
 - `ReplicatedStorage.WorkKit.HandLog`: the mesh of `ServerStorage.ArtKit.ItemFirewood`, 1.35 times as big, middle at the grip.
 - The torch: `art/source/timber/charms.py`, asset 138457205448708, put away by `CinemaBuilders/CharmKit`.
 
+## The two halves for small lobbies (26 Dec 2026, night)
+With 3 or 4 players only the north or the south of the map is open, they take turns (`Game/Fit`, `method/map-strategy-check.md`, "A smaller map for a small lobby"). The line with the engine and the handcar is in both. The rest lies behind a snowdrift 19 studs high: `SnowBank1`, `SnowBank2`, 46 wide, about 2,760 triangles each, 17 pieces per half, one stands every 32 studs so that each covers its neighbour's ends. `art/source/siding9/bank.py`, asset **75589496392398**, kit `ForgeKit.SidingBank`, notes `SidingBank`. Then `require(CinemaBuilders:Clone().SmallMaps)("Wendigo")`.
+| Open | North | South | Whole map |
+|---|---|---|---|
+| Signal fires | 4 | 4 | 7 |
+| Hiding places | 22 | 17 | 33 |
+| Places to search | 7 | 5 | 10 |
+| Birches to push over | 7 | 11 | 16 |
+| Starts of the survivors, his | 2, with 2 of his | 2, with 1 of his | 3 and 3 |
+
 ## For the scripts
 - Unchanged: `Props.Lost1..16` (Kind, Muffle, Mound, Dug), `Props.Safe`, `Props.Fire1..4`, `Props.Whistle`, `Points.Ropes.<Name>`, `Hide`, `Box`, `Topple` with the attributes every map has.
 - **Moved with the engine:** `Whistle`, `Boiler`, `Pump`, `Brake1..3`, `Crew1..3`.
