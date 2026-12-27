@@ -234,6 +234,12 @@ return function(f, Film)
 	------------------------------------------------ the bone, and what to do with it
 	local STEP = (f.map.Props.Doorstep4.CFrame * CF(0, 0.12, 0)).Position - f.c
 	local GRAVE = f.map.Props.Grave.Position - f.c
+	local candles = {} -- the map's own beside the grave: made for the dark of a round, far too bright for the white shirts that kneel next to them
+	for _, d in f.map:GetDescendants() do
+		if d:IsA("PointLight") and d.Parent:IsA("BasePart") and (d.Parent.Position - f.c - GRAVE).Magnitude < 9 then
+			table.insert(candles, d)
+		end
+	end
 	local chairs, horn = {}, {}
 	for _, d in f.map:GetDescendants() do
 		if d:IsA("BasePart") and d.Name == "Chair" and (d.Position - f.c - STEP - V3(4.5, 1.5, -1)).Magnitude < 4 then
@@ -491,6 +497,9 @@ return function(f, Film)
 			},
 			act = function(t)
 				burn(0.3)
+				for _, l in candles do
+					f:borrow(l, "Brightness", f:was(l, "Brightness") * 0.22)
+				end
 				local ring = { { V3(0.5, 0, 3), 0 }, { V3(-4.2, 0, 1), 1 }, { V3(4.6, 0, 0.7), 2 }, { V3(-2.6, 0, 6.6), 3, true } }
 				for i, r in ring do
 					local who = players[i]
@@ -567,11 +576,11 @@ return function(f, Film)
 					hang(bells[i] or {}, TUNE + V3(0, 1.1, (i - 4) * 0.9), deg(0, 0, 13 * swing(t, { blows[i] })))
 				end
 				if who then
-					local at = V3(TUNE.X + 2.1, 3.1, TUNE.Z + z * 0.6)
+					local at = V3(TUNE.X + 1.7, 3.1, TUNE.Z + z * 0.8 + 0.7) -- beside the bell, so that the hand doesn't cover the face
 					local done = ramp(t, 5.7, 6.7)
 					People.stand(f, who, at, V3(TUNE.X - 10, 0, at.Z), add(add(Stand, breath(t, 1)), { Neck = { 16 - 22 * done } }))
 					local k = strike(t, blows)
-					People.reach(f, who, "Right", TUNE + V3(1.1 - 0.55 * k, 0.1 + 0.2 * k, z), ramp(t, 1.8, 2.5) * (1 - done))
+					People.reach(f, who, "Right", TUNE + V3(0.85 - 0.5 * k, 0.4 + 0.2 * k, z), ramp(t, 1.8, 2.5) * (1 - done))
 				end
 			end,
 			bed = function(t)
