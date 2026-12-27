@@ -27,8 +27,8 @@ def facing(d, n):
 
 
 def tally(hand, dip=0., head=(-6, 0, 0), waist=(-27, 0, 0), grip=.8, point=UPRIGHT, face=FACING):
-    """One moment of the counting while he walks: tall and thin, the open sack hangs from his right fist beside him, and his left hand takes
-    out a bone, holds it upright beside his face and lets it drop. Dig: his left wrist, seen from the middle of the sack's mouth.
+    """One moment of the counting while he walks: tall and thin, the open sack hangs from his right fist beside him, and his left hand feels
+    from bone to bone in it. Dig: his left wrist, seen from the middle of the sack's mouth.
     The sack opens by itself in the last part of the way down (Client/Sack): it comes off his shoulder first."""
     return {"Carry": (0, 0, 0), "Held": (1, 0, 0), "Lead": (1, 0, 0), "SackDir": (.1, -1, -.1), "Mouth": (1.05, -1.0 - dip, -1.75), "MouthDir": (-.28, 1, .05), "Rim": (.75, .35, .55), "RightWrist": (20, 0, 0), "RightHand": (.95, 0, 0),
             "Dig": hand, "LeftPoint": point, "LeftFace": face, "LeftHand": (grip, 0, 0), "Hips": (-9, 0, 0), "Waist": waist, "Head": head, "Shift": (0, -.02, .03), "Brim": (7, 0, 0)}
@@ -41,20 +41,20 @@ def low(hand, dip=0., head=(-2, 0, 0), waist=(-30, 0, 0), grip=.8, point=UPRIGHT
 
 
 def beats(f, up, side):
-    """Three bones. Every 1.6 s his hand drops into the sack (the click), feels around in it, comes up with the next bone, and he keeps quite still beside it.
-    up: where his wrist is then, seen from the middle of the mouth. side: which way his head leans, towards the bone."""
-    out = []
-    for i, (dx, dz, tilt, turn) in enumerate(((0, 0, 7, 8), (-.12, .15, 11, 4), (.08, -.10, 5, 13))):
-        t, v = i * 1.6, lambda x, y, z: (up[0] + x, up[1] + y, up[2] + z)
-        down = dict(point=(.45, -1, -.25), face=(-.3, -.1, -1), grip=.6)
-        look = (-22, -14 * side, -3)
+    """Three bones. Every 1.6 s his hand knocks on one in the sack (the click), opens, feels for the next one and closes on it. It never comes out: he counts what
+    is in there (Brady, 27 Dec 2026: "he should open the sack and reach inside to count, not pull the bones out"). side: which way his head leans.
+    up is where the wrist was when he still took them out. It is kept for the hand's way in and out (Client/Motion blends from there)."""
+    out, at = [], ((-.16, .10), (.12, -.14), (-.02, -.26))
+    for i, ((dx, dz), tilt) in enumerate(zip(at, (4, -3, 6))):
+        t, (nx, nz) = i * 1.6, at[(i + 1) % 3]
+        down = dict(point=(.30, -1, -.18), face=(-.35, -.05, -1))
+        look = (-24, -14 * side, tilt)
         out += [
-            (t, f((-.30 + dx, .10, dz), .16, look, **down), "snap"),
-            (t + .20, f((-.05 + dx, .22, dz + .12), 0, look, **down)),
-            (t + .38, f((-.38 + dx, .12, dz - .05), .05, (-24, -10 * side, 0), **down)),
-            (t + .66, f(v(dx, .12, dz), 0, (0, turn * side, tilt * .4)), "snap"),
-            (t + .80, f(v(dx, 0, dz), 0, (-3, turn * side, tilt))),
-            (t + 1.40, f(v(dx, -.03, dz), 0, (-4, turn * side, tilt + 3))),
+            (t, f((dx, -.34, dz), .16, look, grip=.66, **down), "snap"),
+            (t + .18, f((dx + .02, -.22, dz), .02, (-21, -14 * side, tilt), grip=.62, **down)),
+            (t + .55, f((dx, -.02, dz), 0, (-20, -13 * side, tilt * .5), grip=.22, **down)),
+            (t + 1.05, f((nx, -.04, nz), 0, (-22, -14 * side, 0), grip=.18, **down)),
+            (t + 1.38, f((nx, -.10, nz), 0, (-23, -14 * side, 0), grip=.45, **down)),
         ]
     return out + [(4.8,) + out[0][1:]]
 
@@ -149,9 +149,9 @@ SPEC = {
         ]},
     },
     # Count the bones, one by one, as at the doorsteps in the legend. The game starts it with the attribute Counting on his body, and time runs from CountFrom,
-    # when he begins to see whoever moves: the click comes when a bone drops back into the sack, every 1.6 s (Client/Motion, Client/Score).
+    # when he begins to see whoever moves: the click comes when he knocks on a bone in the sack, every 1.6 s (Client/Motion, Client/Score).
     # hold: where a bone sits in his left hand, from the wrist (studs, degrees). shown: from when to when in each beat. inside: what sticks out of the sack
-    "Counting": {"long": 4.8, "blendIn": .7, "blendOut": .6, "every": 1.6, "pole": (-1, -.6, .3), "hold": (.16, -.62, -.62, 0, 0, 0), "shown": (.30, 1.6), "bones": [("BoneThigh", 1.1), ("BoneArm", 1.1), ("BoneThigh", .92)],
+    "Counting": {"long": 4.8, "blendIn": .7, "blendOut": .6, "every": 1.6, "pole": (-1, -.6, .3), "hold": (.16, -.62, -.62, 0, 0, 0), "shown": (9, 9), "bones": [],
                  "inside": [("BoneThigh", 1.05, (-.35, -.25, .25, 8, 0, 16)), ("BoneArm", 1.0, (.30, -.30, .30, 14, 30, -20)), ("BoneRibs", .9, (.25, -.30, -.30, -10, 40, -8)), ("BoneArm", .95, (-.10, -.45, -.35, -18, 80, 6))],
                  "keys": beats(tally, (-2.45, 2.75, -.55), 1), "Down": beats(low, (-2.0, 2.35, -.15), 1)},
     # Into the sack. It has knocked them flat (feet towards him); he goes down on one knee, claps the open sack on the ground, has them by the

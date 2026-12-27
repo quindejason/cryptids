@@ -15,23 +15,25 @@ from moves import SPEC
 
 def tally(left, cam=(0, 0, 0), point=(.55, .30, -.78), face=(-.80, .10, -.58), grip=.8, dip=0.):
     """One moment of the counting (moves.py has the same moments for his body): the open sack hangs from his right fist, low on the right, and he looks
-    down into it. The left hand takes a bone out and holds it upright at the left edge of the picture, never in front of what he aims at.
+    down into it. The left hand is in it, low, so what he aims at stays free.
     Bag: the middle of the sack's mouth, and which way it opens."""
     return {"Left": left + point + face + (grip, 0), "Right": (1.22, -1.22 - dip, -1.62, -.80, -.25, -.40, .15, .60, -.8, 1, 0), "Bag": (.62, -1.46 - dip, -2.17, -.14, .90, .40), "Cam": (cam[0], cam[1], cam[2], 0, 0, 0), "Brim": (cam[0] * 1.2, 0, 0),
             "Held": (1, 0, 0), "Lead": (1, 0, 0), "SackDir": (.1, -1, -.1)}   # as on his body: it comes off his shoulder and hangs from his fist before it opens
 
 
 def beats():
+    """His left hand stays in the sack: it goes from bone to bone in there and knocks on each (Brady, 27 Dec 2026: "he should open the sack and reach inside to
+    count, not pull the bones out"). Every 1.6 s a knock, then the fingers open and feel for the next one."""
     out = []
-    for i, (dx, dy, lean) in enumerate(((0, 0, 1.2), (-.05, .05, 1.8), (.04, -.03, .8))):
-        t, down = i * 1.6, dict(point=(.55, -.72, -.42), face=(-.55, .10, -.80), grip=.6)
+    for i, (dx, dz, lean) in enumerate(((0, 0, .6), (.20, -.16, -.5), (.06, -.26, .9))):
+        t, down = i * 1.6, dict(point=(.42, -.80, -.42), face=(-.62, .02, -.78))
+        nx, nz = ((.20, -.16), (.06, -.26), (0, 0))[i]
         out += [
-            (t, tally((.10 + dx, -1.18, -1.85), (-2.2, -1.5, -.8), dip=.07, **down), "snap"),
-            (t + .20, tally((.24 + dx, -1.10, -1.78), (-1.6, -1.5, -.6), **down)),
-            (t + .38, tally((.06 + dx, -1.14, -1.90), (-1.9, -1.2, -.3), **down)),
-            (t + .66, tally((-1.22 + dx, -.80 + dy, -2.02), (.8, 0, lean)), "snap"),
-            (t + .80, tally((-1.20 + dx, -.90 + dy, -2.00), (0, 0, lean))),
-            (t + 1.40, tally((-1.19 + dx, -.92 + dy, -1.98), (0, 0, lean * 1.3))),
+            (t, tally((.20 + dx, -1.40, -1.92 + dz), (-3.0, -2.2, lean), dip=.09, grip=.66, **down), "snap"),
+            (t + .18, tally((.21 + dx, -1.31, -1.90 + dz), (-2.4, -2.2, lean), grip=.62, **down)),
+            (t + .55, tally((.18 + dx, -1.16, -1.88 + dz), (-2.2, -2.0, lean * .5), grip=.22, **down)),
+            (t + 1.05, tally((.16 + nx, -1.18, -1.90 + nz), (-2.4, -2.2, 0), grip=.18, **down)),
+            (t + 1.38, tally((.19 + nx, -1.22, -1.91 + nz), (-2.6, -2.2, 0), grip=.45, **down)),
         ]
     return out + [(4.8,) + out[0][1:]]
 
@@ -44,14 +46,16 @@ VIEW = {
     # in his fist (the first three numbers move it from there, studs) and it is turned around the fist (degrees) so that it leaves the picture
     # to the right, half way up: over his right shoulder, clear of the buttons at the lower right. Seen in Studio at 16:9 and as wide as a phone.
     # Turned less (10, 20, 0) it fills the lower right quarter; turned down (42, 0, -34, the old cut-off neck's numbers) it hangs in his face.
-    "Sack": (.12, -.06, .10, 6, 62, 0),
+    # 27 Dec 2026, Brady: he "should be holding his sack in such a way that the person controlling him doesn't see some weird tendril of sack coming out of his hand
+    # and instead just sees like the hand in the right of their screen". The fist is higher and closer now, and the neck goes straight back past the camera (50, 40, 0).
+    "Sack": (.12, -.06, .10, 50, 40, 0),
     "Pole": (.9, -1, .35),                  # which way the elbows point
     "Extra": {"Hat": "Hat"}, "Holds": "Right", "Fist": (.83, 2.50 - 3.92, -.80 + .98),   # the parts that stay in sight, the hand that carries, where it is on the body
     "Glow": (150, 170, 205, .35, 6),
     "Call": {"Roar": "Whistle"},            # the game asks for a roar; he has no roar
     "Walk": {"swing": .20, "lift": .10, "side": .10, "bob": .16, "roll": .9, "stride": (5.4, .32)},
     # the free hand hangs open in front of him, the other one keeps the sack shut
-    "Rest": {"Left": (-.74, -.98, -1.62, .30, -.42, -1, -.55, .80, -.30, .18, .25), "Right": (.88, -.98, -1.34, -.80, .52, -.10, .05, .20, -1, 1, 0), "Cam": (0, 0, 0, 0, 0, 0), "Brim": (0, 0, 0), "Sack": (.12, -.06, .10, 6, 62, 0), "Bag": (.9, -2.6, -1.0, 0, 1, 0),
+    "Rest": {"Left": (-.74, -.98, -1.62, .30, -.42, -1, -.55, .80, -.30, .18, .25), "Right": (1.05, -.70, -1.15, -.80, .52, -.10, .05, .20, -1, 1, 0), "Cam": (0, 0, 0, 0, 0, 0), "Brim": (0, 0, 0), "Sack": (.12, -.06, .10, 50, 40, 0), "Bag": (.9, -2.6, -1.0, 0, 1, 0),
              "Held": (0, 0, 0), "Lead": (0, 0, 0), "Exact": (0, 0, 0), "SackDir": (.12, -.66, .74), "Sack1": (0, 0, 0)},   # Held: the whole sack hangs on his fist and points along SackDir; Lead and Exact as in moves.py
     "Bag": ("Sack", "Sack1"), "Keep": ("Sack", "SackInside"),   # the sack itself, the one on his body: it has its weight here too (Client/Sack) and opens for the counting
     "Run": {"Left": (-.70, -.80, -1.85, .20, -.02, -1, -.45, .90, .05, .05, .55), "Cam": (-3, 0, 0, 0, -.25, 0)},
