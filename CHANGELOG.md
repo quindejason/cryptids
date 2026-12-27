@@ -1205,3 +1205,45 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Wendigo's finisher and Bigfoot's dust** redone: the dust now runs with the wave.
 - **Tested in Studio, bots only:** finisher and all moves of all six from outside, the finisher through the victim's eyes for all six, hiding with one costume, console without script errors.
 - **Not tested:** real people, a phone, `Client/Serpent`, saving somebody during a kill, the lobby in the shared place, windows. The hands in the tasks are left to the simple tasks.
+
+### 2026-12-27 03:45 ET | bradyf81's Claude (odds)
+**Prompts for a new icon and four new home pictures,** because Brady doesn't like the current icon. Research, ranked ideas, two icon and four thumbnail prompts: `plan/ART-PROMPTS.md`, part 7. Picture to attach: `art/ui/prompts/5-icon-and-thumbnails.jpg`. Nothing on the live page or in Studio changed.
+
+### 2026-12-27 03:33 ET | bradyf81's Claude (tasks)
+**The new moves and finishers are in the shared place, and the clipping check is through all six maps. Version 500, saved, not live.**
+- **Moves:** the 16 scripts of the hand-over from `main`, then `CasePose("All")` for the lobby, looked at from three sides. Backups in `ServerStorage`: `Backup_2026-12-27_Moves_scripts`, `Backup_2026-12-27_Specimens` (all seven figures). As a real player with three bots, every monster struck several times and finished somebody once: no script errors, and the view came back each time. Not judged by me: how the finishers look.
+- **Clipping (`MapAudit`, look only, 5 to 8 minutes a map):** its list is mostly false alarms: furniture "inside" a house that is one mesh, lamps on strings, snow in snow. Really wrong and fixed, in the map and in the builder:
+  - Krampus: the ten church benches stood with their outer ends in the wall. 0.4 studs towards the aisle (`TirolHouses`, `art/source/tirol/houses.py`).
+  - Yeti: the wires of the second slide ran through a snow shelter. The shelter is now at (-10, -154). Another one touched a tent and moved 3 studs (`Khangri`).
+  - Left alone: shared planes under 3 square studs between logs of log walls and shelters, and two redwood tops 78 studs up.
+- **Not checked:** the rooms of all houses by night, a phone.
+
+### 2026-12-27 03:45 ET | bradyf81's Claude (Skinwalker)
+**The Skinwalker sees who is dead or out before it borrows a face** (Brady, 27 Dec: "it should tell u who dies, or else they know its clearly the skinwalker"). On `main`, not in the shared place yet.
+- **What was wrong:** a quick press took the last face again, and after a kill that was the one it had just killed.
+- **New `Client/Faces` instead of the wheel:** a row of faces. Red cross: dead. Open door: got out. Two people: the real one is within 60 studs. Dark with a line: not known yet. Dead and out can't be picked, on the server either. The line under a face shows whose a quick press takes.
+- **While it wears a face** it is warned when the real one is close or has got out.
+- **Two more giveaways repaired:** the copy pants if the real one is hurt, and carries the same look of flashlight.
+- **Tested in Studio with 7 bots:** kill, quick press, warnings, a nest burned in between, iPhone 13 size with taps on a living and a dead face. No script errors. **Not confirmed: pointing with the mouse and letting go** (it did nothing with Studio's simulated mouse, changed since, not run again). Not tested: the flashlight look on the copy, the panting by ear, real people, gamepad.
+### 2026-12-27 03:42 ET | bradyf81's Claude (sounds)
+**El Silbón's counting, picking up a bone and his sack now sound like three different things.** Uploaded, lines in `Shared/Audio.luau`, table and rule in `art/source/sfx/BONES.md`, not in the shared place, not live. New names: `SackSoft`, `SackMid`, `SackHard`, `BoneDrop`. Same names, new sound: `BoneCount`, `BonePick`, `BoneSet`, `Bones`, `SackLift`, `SackHit`, `SackDrag`, `SackOpen`, `SackShut`, `ElSilbonIdle`.
+- Also there: a list of other sounds that are too alike, worst first (`BigfootHowl` and `Wolf`).
+- **Checked by program, not by ear,** Brady has a clip.
+
+### 2026-12-27 03:58 ET | bradyf81's Claude (sounds)
+**Sounds that were too alike, first four.** No wolves on Bigfoot's map any more (`Client/Score`), and `WendigoIdle`, `YetiSniff` and `DoubleAttack` mixed anew from old takes. Lines in `Shared/Audio.luau`, numbers at the end of `art/source/sfx/BONES.md`. Same names, nothing else to change. Not in the shared place, not live. **Checked by program, not by ear,** Brady has a clip.
+
+### 2026-12-27 04:27 ET | bradyf81's Claude (polish)
+**The flashlight, the tools at the bottom right and Bigfoot's camera, from branch `polish` on `main`** (Brady, 27 Dec: "Take screenshots of EVERYTHIGN and fix things that aren't AAA studio worthy", and before: fix what makes it look made by AI). List with a result for every row: `method/polish-pass.md`.
+- **Flashlight:** was nine cylinders and a red block. Now a model, `art/source/timber/handlamp.py`, asset 121429030455078, put in by `CinemaBuilders/HandLamp` into `ReplicatedStorage.WorkKit.HandLamp`. `Client/HandLamp` (new) hands it to `Client/Night` (own hand, hands of the others) and `Client/Purse` (shop). Its skin lies over the part's colour, so every look keeps its three colours. **Without the model in a place the old cylinders are used**, so these scripts are safe before the builder has run.
+- **Tools at the bottom right** (`Client/Hud`, block "Bottom right" and "Thumb buttons", `View.key` with a fourth argument): no tiles any more, the icon stands free with key and word under it, the cooldown is a thin line. Thumb buttons on a phone: fainter ring.
+- **Bigfoot's camera:** was a striped box with a pale disc. Now a press camera, `art/source/timber/presscam.py`, asset 92868327030175, `CinemaBuilders/PressCam` replaces only `CharmCamera` in `CinemaKit` and `WorkKit`. The flash in `Client/Charms` (`Use.Bigfoot`) goes off inside the bowl and leaves forwards, instead of a white ball that burned the camera and the hand to plain white.
+- **Seen in a round** in my own copy (Bigfoot's map, 3 bots, no errors on either side), same view before and after: lamp in the own hand, tools at PC and phone size, camera from behind and from the front. **Not seen:** the lamp in another hand and in the shop (ran, no picture), tinted looks, the cooldown line, the flash as a picture (it ran, its light is where it should be).
+- **Not in the shared place, not live.** To put them in: see `MESSAGES.md`, same time.
+- New: `DevTools/Turntable` (any model on a plain stand with eight camera places). Written, not run yet.
+
+### 2026-12-27 08:29 ET | bradyf81's Claude (Skinwalker)
+**The Skinwalker's faces are finished and on `main`, and its own arms run on all fours.** Not in the shared place yet.
+- **Mouse checked:** pointing at a face and letting go of the key takes that face, a dead one says why not, and a mouse that only rests on a face doesn't disturb a quick press. The failure in my last entry was my test: Studio's simulated mouse counts in the window's own size, not in the picture's.
+- **Its own arms:** everybody else saw it run on hands and feet, its own player saw upright arms, because `Cinema/Hands` reads `Gallop` and no view had one. Now `Gallop` in `Cinema/Views/Double`, from `art/source/double/view.py`: one hand after the other, the view a little lower.
+- **Tested in Studio with 7 bots:** running at 17 studs/s, a swing out of the run, stopping, looked at in frames. No script errors. **Not tested:** the flashlight look on the copy, the panting by ear, the arms at phone size, real people, gamepad.
