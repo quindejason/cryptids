@@ -8,7 +8,7 @@
      directions: x right, y up, z behind it. Running it twice changes nothing. ]]
 local V3 = Vector3.new
 local Pieces = {
-	Krampus = { Basket = { size = V3(4.6, 4.6, 3.4), at = V3(0, 1.05, 1.98), below = 4.5 } }, -- the side against his back stays where it was
+	Krampus = { Basket = { size = V3(5.0, 4.6, 3.4), at = V3(0, 1.05, 1.98), below = 4.9 } }, -- the side against his back stays where it was
 }
 
 return function(model, id)

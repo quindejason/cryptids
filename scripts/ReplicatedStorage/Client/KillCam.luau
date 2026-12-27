@@ -206,6 +206,7 @@ local function begin(char, them)
 	-- no room behind it (its back to a wall), or no wish for a moving picture: straight to the side
 	local behind = free(pivot, CFrame.fromOrientation(math.rad(-13), base, 0).ZVector, far)
 	new.straight = behind < 6 * char:GetScale() or GuiService.ReducedMotionEnabled
+		or char:GetAttribute("CryptidId") == "Krampus" -- the basket on his back is as big as a player now: backwards would go through it
 	return new
 end
 
