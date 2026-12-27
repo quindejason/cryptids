@@ -46,3 +46,8 @@ Everything is on branch `moves`, nothing of it is on `main`. Studio was short of
 - **Basket: nearly.** Big basket sits on his back, body is lifted over and falls in (`kr2/n.mp4` 20 to 22.6 s). Measured in the game: the landed body sat off centre and an arm and the head poked through the wall. Last change (not run): basket 5.0 wide, victim keys moved (x -.3, z 1.0, y 1.15), camera leaves to the side. **Check the x sign:** the basket's x is the body's x (same direction), the measured body was at basket x -0.3, so the key probably needs x +.3, not -.3. `moves-krampus.rbxlx` has the 5.0 basket saved; run `put.sh krampus` before opening.
 - **Yeti: not run in the game.** `put.sh yeti` is done except the last Krampus files.
 - To aim the chain at a bot in a test: `Remotes.Action:FireServer("Ability", { who = model, look = ... })`. `H.watch(eye)`: x forward, y up, z right.
+
+## 27 Dec 2026, 08:45 ET: chain, basket and Yeti are on `main`
+- All three run in the game with bots and no errors (see CHANGELOG of this time for what was and was not tested). Clips sent to Brady: chain at 08:21, basket and Yeti at 08:45. Waiting for their opinion.
+- The x sign question from 05:20 is settled: the key's x is his right, measured body now sits at basket x 0.1, z -0.1.
+- **Next: the full pass** over every move of all six for snapping, sliding feet, stiff parts and props without weight, worst first. Known weak spots: the chain's wind-up swing is short; in his own view the chain sits low.

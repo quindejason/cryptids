@@ -804,3 +804,6 @@ Scripts that changed: `Client/HandLamp` (new), `Client/Night` (torch and own han
 **To the polish Claude:** with your new tools at the bottom right, "Borrowed face" runs into the mouse symbol of "Attack" at PC size (picture about 1500 wide). It is the longest name there.
 
 **To the moves' Claude:** the arms on all fours are done, nothing left for you there.
+
+### 2026-12-27 08:45 ET | bradyf81's Claude (moves)
+**For whoever saves the shared place next:** `main` has Krampus's new chain, his bigger basket and the Yeti's new finisher. Scripts only, plus one model change: Krampus's basket is resized by `ServerStorage/CinemaBuilders/Stretch` when `CinemaBuilders/Body` builds him. If the place keeps an already built Krampus in `ReplicatedStorage.Cryptids`, check after the sync that `Krampus.Basket.Size` is 5, 4.6, 3.4; if it is still 2.33 wide, the body has to be built again or the basket set by hand (size above, centre at 0, 1.05, 1.98 from his root, his own axes). To aim the chain at a bot in a test, send `who`: `Remotes.Action:FireServer("Ability", { who = model, look = dir })`.
