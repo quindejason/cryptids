@@ -179,6 +179,7 @@ end
 -- it back. Brady, 26 Dec 2026: as Krampus it wasn't locked. Setting the same value every frame does nothing once Windows or Roblox's own
 -- menu has let the mouse go, so after such a thing it is let go here too, for two frames, and then taken again.
 local again, held = 0, false
+local spot, moved = Vector2.zero, -9 -- where the free mouse was, and when it last went somewhere
 for _, signal in { UserInputService.WindowFocused, UserInputService.TextBoxFocusReleased, game:GetService("GuiService").MenuClosed } do
 	signal:Connect(function()
 		again = 2
@@ -196,6 +197,21 @@ local function mouse()
 		UserInputService.MouseBehavior = Enum.MouseBehavior.Default
 	end
 	held = hold
+	-- No arrow in the middle of the picture while the mouse is held (Brady, 27 Dec 2026: "Cursor in middle of my screen on wendigo again").
+	-- In a film, a kill or while you watch the others it is let go right in the middle: there it comes when the mouse moves, and leaves again.
+	-- Roblox's own menu and its windows for buying show an arrow of their own.
+	local at, phase = UserInputService:GetMouseLocation(), View.phase()
+	if hold then
+		spot = at
+	elseif (at - spot).Magnitude > 3 then
+		spot, moved = at, os.clock()
+	end
+	local busy = View.menu or View.calling or View.free or View.searching
+	local story = phase == "Pick" or phase == "Roll" or phase == "Cutscene" or phase == "HeadStart" or phase == "Hunt"
+	local arrow = not hold and (busy or not story or os.clock() - moved < 2) and true or false
+	if UserInputService.MouseIconEnabled ~= arrow then
+		UserInputService.MouseIconEnabled = arrow
+	end
 end
 RunService:BindToRenderStep("CryptidsMouse", Enum.RenderPriority.Last.Value, mouse) -- after everything else that has an opinion
 

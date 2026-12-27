@@ -361,6 +361,14 @@ function Film.ready(id, map)
 	self.params.RespectCanCollide = true
 	self.lens = View.make("DepthOfFieldEffect", { Name = "FilmFocus", Enabled = false, NearIntensity = 0 }, Lighting)
 	self.shots = require(make)(self, Film)
+	local takes = View.Config.Cryptids[id].Takes -- only these, while the others tell an old mission
+	if takes then
+		local all = self.shots
+		self.shots = {}
+		for _, i in takes do
+			table.insert(self.shots, all[i])
+		end
+	end
 	for _, s in self.shots do
 		s.lamps = {}
 		for i, o in s.lights or {} do
