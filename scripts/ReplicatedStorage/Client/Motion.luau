@@ -1120,7 +1120,7 @@ function Motion:bonesOut(at, told)
 		b.part.Transparency = (i == which or self.warm) and 0 or 1
 		b.weld.C0 = (self.warm and DEEP or ID) * b.c0
 	end
-	local seen = self.bag and self.bag.k > 0.45
+	local seen = self.bag and self.bag.k > 0.8 -- not before its mouth is wide open: earlier they came through the cloth (Brady, 27 Dec: no bone may stick out of his sack)
 	for _, b in self.pile do
 		b.part.Transparency = (seen or self.warm) and 0 or 1
 		b.weld.C0 = seen and b.weld.C0 or DEEP

@@ -712,7 +712,7 @@ function Abilities.Yeti(c)
 end
 
 -- A first version, quindejason's to change. The whistle has nothing to do with it: that is on its own beat in Client/Score.
--- He counts his bones (Brady, 24 and 26 Dec): he goes down over his sack, takes them out one by one, may walk on slowly while he does, and can't grab. Whoever moves while he counts, he sees through
+-- He counts his bones (Brady, 24 and 26 Dec): he goes down over his sack, opens it and feels for them in there (27 Dec: they stay in it), may walk on slowly while he does, and can't grab. Whoever moves while he counts, he sees through
 -- the walls for a while. What it looks and sounds like hangs on the attribute Counting (Client/Motion, Client/Score).
 function Abilities.ElSilbon(c)
 	local FREE = 0.6 -- seconds until he can grab again, when he stops early

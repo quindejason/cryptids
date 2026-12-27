@@ -272,6 +272,25 @@ local function spot(s)
 	return eye.Position + (look.Magnitude > 0.05 and look.Unit or Vector3.zero) * 2
 end
 
+-- It stands where no way leads on: on the handcar's roof, on the wrong side of a wall of the train. A person finds a way down, a bot is put on the nearest ground
+-- that has a way to where there is something to do.
+local function free(actor, goal)
+	local hull = actor.char:FindFirstChild("Hull")
+	local size = hull and hull.Size or Vector3.new(4, 6, 4)
+	local tall = actor.hum.HipHeight + actor.root.Size.Y / 2
+	local path = PathfindingService:CreatePath({ AgentRadius = size.X / 2 + 0.4, AgentHeight = size.Y + 1.9, AgentCanJump = false, Costs = { Shore = math.huge, Water = math.huge } })
+	for _, r in { 7, 12, 18, 26 } do
+		for i = 0, 7 do
+			local at = actor.root.Position + CFrame.Angles(0, i * math.pi / 4, 0).LookVector * r
+			local down = Combat.cast(at + Vector3.new(0, 3, 0), Vector3.new(0, -16, 0))
+			if down and pcall(path.ComputeAsync, path, down.Position + Vector3.new(0, 1, 0), goal) and path.Status == Enum.PathStatus.Success then
+				actor.char:PivotTo(CFrame.new(down.Position + Vector3.new(0, tall + 0.2, 0)) * actor.root.CFrame.Rotation)
+				return
+			end
+		end
+	end
+end
+
 function Bots.cryptid(actor, kit)
 	local points = kit.points.Items:GetChildren()
 	local reach = Config.Cryptids[actor.char:GetAttribute("CryptidId")].Reach * 0.68
@@ -279,10 +298,18 @@ function Bots.cryptid(actor, kit)
 	local wears = actor.char:GetAttribute("CryptidId") == "Double"
 	-- Somebody in a house it can't get into: it stood at their window for the rest of the round. After a while it gives up and looks for the others, as a person would
 	local shunned, at, since = {}, nil, 0
+	local stood, still = actor.root.Position, os.clock()
 	while actor.alive and actor.char.Parent do
 		task.wait(0.1)
+		if (actor.root.Position - stood).Magnitude > 2 or actor.frozen or actor.killing or os.clock() < actor.stunnedUntil then
+			stood, still = actor.root.Position, os.clock()
+		end
 		if actor.frozen or actor.killing or os.clock() < actor.stunnedUntil then
 			continue
+		end
+		if os.clock() - still > 5 then
+			still = os.clock()
+			free(actor, points[math.random(#points)].Position)
 		end
 		if actor.flight then -- Mothman in the air: over somebody, and down
 			local best, far
@@ -318,7 +345,11 @@ function Bots.cryptid(actor, kit)
 		local above = target and actor.root.Position.Y - actor.hum.HipHeight - target.root.Position.Y + target.hum.HipHeight or 0
 		-- El Silbón's swing is slow: a fresh sprint gets out of it. So he runs after them until their breath is gone, as a person would learn to
 		local outruns = target and Config.Cryptids[actor.char:GetAttribute("CryptidId")].Sack and not target.hidden and target.root.AssemblyLinearVelocity:Dot(flat(target.root.Position - actor.root.Position).Unit) > actor.hum.WalkSpeed
-		if target and not outruns and d < reach + (target.hidden and 2 or -math.clamp(above - 2, 0, 3.5)) then
+		local near = reach + (target and target.hidden and 2 or -math.clamp(above - 2, 0, 3.5))
+		if target == at and os.clock() - since > 1.5 then -- it doesn't get any closer to this one: then from as far as its arm reaches
+			near = math.max(near, reach / 0.68 * 0.92)
+		end
+		if target and not outruns and d < near then
 			face(actor, spot(target))
 			Combat.attack(actor)
 		elseif target and d < 95 then

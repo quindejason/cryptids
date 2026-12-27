@@ -625,7 +625,7 @@ function Hands:counts(told, sack)
 	local which = told > 0.5 and beat > count.shown[1] and beat < count.shown[2] and self.countAt // count.every + 1
 	for i, p in self.counted do
 		local inside = count.inside[i - #count.bones]
-		p.Parent = (inside and sack.k > 0.45 or i == which) and self.rig or nil -- those in the sack: deep in the bag until its mouth is open
+		p.Parent = (inside and sack.k > 0.8 or i == which) and self.rig or nil -- those in the sack: deep in the bag until its mouth is open
 		p.CFrame = self.root.CFrame * (inside and sack.inside * Motion.inside(inside, size) or self.palm * Motion.inHand(count, size))
 	end
 end
