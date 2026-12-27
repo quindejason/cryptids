@@ -328,9 +328,10 @@ return function(f, Film)
 			{ 4.6, CHIME + V3(-5, -2.7, -8.6), CHIME + V3(-0.7, -1.1, 0), 42, rest = true },
 		}),
 		rail({
-			{ 0, TUNE + V3(-6.4, -1.6, 3.4), TUNE + V3(2, -1.2, -0.3), 52, rest = true },
-			{ 5.6, TUNE + V3(-6, -2, 1.6), TUNE + V3(2, -1, -0.2), 48 },
-			{ 8.6, TUNE + V3(-5.6, -2.2, 0.9), TUNE + V3(2, -0.8, 0), 45, rest = true },
+			-- in front of the altar: it reaches to 5.9 studs, and behind its edge the picture was nothing but altar cloth (27 Dec)
+			{ 0, TUNE + V3(-5.2, -1, 3.2), TUNE + V3(2, -1.2, -0.3), 58, rest = true },
+			{ 5.6, TUNE + V3(-4.9, -1.5, 1.6), TUNE + V3(2, -1, -0.2), 54 },
+			{ 8.6, TUNE + V3(-4.6, -1.7, 0.9), TUNE + V3(2, -0.8, 0), 50, rest = true },
 		}),
 	}
 
@@ -404,7 +405,7 @@ return function(f, Film)
 			focus = { 10, 5, 0.18, 0.2 },
 			lights = {
 				{ at = "Lantern", color = "flame", glass = Color3.fromRGB(255, 190, 104), full = 0.4, power = function(t)
-					return t > OUT and 0 or (0.95 - 0.5 * ramp(t, 6.2, 7.4)) * (t > 7.7 and 0.55 + 0.45 * sin(t * 47) or 1)
+					return t > OUT and 0 or (0.6 - 0.3 * ramp(t, 6.2, 7.4)) * (t > 7.7 and 0.55 + 0.45 * sin(t * 47) or 1)
 				end, range = 8, flicker = "flame", shadow = false },
 				-- the only other light is behind them both, so that he is no more than an outline
 				{ at = V3(26, 12, -74), look = V3(15, 2, -97), angle = 60, color = "cold", power = 1.2, range = 50, shadow = false },
@@ -485,7 +486,7 @@ return function(f, Film)
 			end,
 			says = { { 1.4, 4.4, "<red>Bury</red> them here" } },
 			lights = {
-				{ at = "Lantern2", color = "flame", glass = Color3.fromRGB(255, 190, 104), full = 0.5, power = 0.34, range = 15, flicker = "flame", shadow = false },
+				{ at = "Lantern2", color = "flame", glass = Color3.fromRGB(255, 190, 104), full = 0.5, power = 0.15, range = 15, flicker = "flame", shadow = false },
 				{ at = GRAVE + V3(-22, 26, -26), look = GRAVE, angle = 70, color = "moon", power = 0.4, range = 60, shadow = false },
 			},
 			act = function(t)
