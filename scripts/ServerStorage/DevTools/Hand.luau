@@ -9,6 +9,7 @@
      H.kill(d)                        a hurt bot d studs in front of you, and a blow. Returns after the kill
      H.kills(4)                       four whole kills, at walls and on slopes it finds by itself. Film it with video_capture
      H.finisher(at, look)             one finisher (without at: in the open) and the frames in which its camera jumps most
+     H.show(eye)                      as the monster: stand, walk, run, stop, turn, strike, ability, filmed from outside. H.watch(eye) = only the camera
      H.ask(what, ...)                 the server's part: "victim" d, "monster" eye d anchored, "free" ]]
 local H = {}
 local FLAT = Vector3.new(1, 0, 1)
@@ -295,5 +296,84 @@ function H.finisher(at, look, lines)
 		table.insert(out, string.format("%.2f s: %.2f studs, %.1f degrees in one frame of %.0f ms, body %.2f", log[i][1], log[i][2], log[i][3], log[i][4] * 1000, 1 - log[i][5]))
 	end
 	return table.concat(out, "\n")
+end
+-- Films your own body from outside: eye = from where, seen from its middle and looking along +X, whatever the game's camera does. nil = back
+function H.watch(eye)
+	local RunService = game:GetService("RunService")
+	RunService:UnbindFromRenderStep("Watch")
+	workspace.CurrentCamera.FieldOfView = 70
+	local gui = lp.PlayerGui
+	for _, g in gui:GetChildren() do -- nothing written over the picture
+		if g:IsA("ScreenGui") and (eye and g.Enabled or g:GetAttribute("Watched")) then
+			g:SetAttribute("Watched", eye and true or nil)
+			g.Enabled = not eye
+		end
+	end
+	local lamp = workspace:FindFirstChild("WatchLamp")
+	if lamp then
+		lamp:Destroy()
+	end
+	if not eye then
+		return
+	end
+	lamp = Instance.new("Part") -- bright enough to judge a pose
+	lamp.Name, lamp.Anchored, lamp.CanCollide, lamp.CanQuery, lamp.Transparency, lamp.Size = "WatchLamp", true, false, false, 1, Vector3.one
+	local light = Instance.new("PointLight")
+	light.Range, light.Brightness, light.Shadows, light.Parent = 45, 2.5, false, lamp
+	lamp.Parent = workspace
+	RunService:BindToRenderStep("Watch", 3000, function()
+		local c, cam = lp.Character, workspace.CurrentCamera
+		local f = CFrame.lookAlong(c.PrimaryPart.Position, Vector3.xAxis)
+		cam.CFrame, cam.FieldOfView = CFrame.lookAt(f * eye, f * Vector3.new(0, -0.8, 0)), 50
+		for _, p in c:GetDescendants() do
+			if p:IsA("BasePart") then
+				p.LocalTransparencyModifier = 0
+			end
+		end
+		lamp.CFrame = cam.CFrame * CFrame.new(3, 4, 0)
+		for _, x in cam:GetDescendants() do -- its own arms, which only its own eyes see
+			if x:IsA("BasePart") then
+				x.LocalTransparencyModifier = 1
+			end
+		end
+	end)
+end
+-- As the monster: stands, walks, runs, stops, turns, strikes at nothing (standing and running), uses the ability. Returns when each began
+function H.show(eye, at)
+	local Action = game:GetService("ReplicatedStorage").Remotes.Action
+	local c = lp.Character
+	local hum = c:FindFirstChildOfClass("Humanoid")
+	at = at or H.open()
+	H.ready()
+	H.stand(at - Vector3.xAxis * 14, Vector3.xAxis)
+	H.watch(eye)
+	local t0, said = os.clock(), {}
+	local function part(name, seconds)
+		table.insert(said, string.format("%s %.1f", name, os.clock() - t0))
+		task.wait(seconds)
+	end
+	part("stand", 1.2)
+	hum:MoveTo(at)
+	part("walk", 1.6)
+	Action:FireServer("Sprint", true)
+	hum:MoveTo(at + Vector3.xAxis * 18)
+	part("run", 1.2)
+	hum:MoveTo(c.PrimaryPart.Position)
+	Action:FireServer("Sprint", false)
+	part("stop", 0.8)
+	H.strike()
+	part("swing", 1.4)
+	H.ready()
+	hum:MoveTo(at - Vector3.xAxis * 14)
+	part("turn", 1)
+	H.strike()
+	part("swing walking", 1.6)
+	H.ready()
+	H.stand(at, Vector3.xAxis)
+	part("stand", 0.4)
+	Action:FireServer("Ability")
+	part("ability", 5)
+	H.watch(nil)
+	return table.concat(said, "  ")
 end
 return H
