@@ -53,6 +53,11 @@ Art.Sheet = {} -- name -> which picture, where it isn't Art.Icons
 for i, name in { "HandBell", "Whip", "HotFat", "Juniper", "Camera", "Crouch", "ElSilbon", "Wendigo", "Krampus", "StormLamp", "Salt", "Bucket" } do
 	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128, Art.Second
 end
+-- The third (art/ui/icons_fork.png): what there is to do on Bigfoot's map
+Art.Fork = "rbxassetid://79247625987932"
+for i, name in { "Logs", "Pump", "Wheel", "Bridge" } do
+	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) * 128, 0), Art.Fork
+end
 Art.Cells.Double = Art.Cells.Person -- until it has an icon of its own
 Art.Cells.LochNess = Art.Cells.Drop -- until its dive has an icon of its own
 

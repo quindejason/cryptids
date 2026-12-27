@@ -113,7 +113,8 @@ Config.Charms = {
 		Tip = "Throw it. In the smoke he can't find you", Works = "He has lost you in the smoke", Hit = "Smoke! You can't see their tracks",
 	},
 	Bigfoot = {
-		Name = "Flash camera", Short = "Flash", Model = "CharmCamera", Icon = "Camera", Range = 34, Wide = 0.5, After = 0.35, Seconds = 4.5, Pace = 0.7,
+		Name = "Flash camera", Short = "Flash", Model = "CharmCamera", Icon = "Camera", Range = 34, Wide = 0.5, After = 0.35,
+		Shots = 3, Seconds = 2.6, Pace = 0.7, Rest = 5, Flinch = 0, Flash = 0.85, -- three weak ones in one camera (Brady, 26 Dec 2026). Flash = how white his screen goes
 		Tip = "Take his picture. The flash blinds him", Works = "Got him! Now run", Hit = "The flash! You can't see",
 	},
 	Mothman = { -- Draws: a dive within so many studs of it goes to the lamp, and his eyes turn to it
@@ -242,10 +243,11 @@ Config.Cryptids = {
 		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Everyone near you who stands on the ground can't run for a while", Windup = 0.4, Range = 46, Slow = 4 },
 		Winded = { After = 12, Speed = 12, Seconds = 4, Kill = 8 }, -- after so many seconds of a chase (Config.Chase) he has to slow down, and for Kill seconds after a kill
 		Sense = "You hear anyone who runs, and any engine. A long chase leaves you out of breath.",
-		Case = "The road is buried and the radio is dead. One truck still stands in the yard.",
-		Win = "They drove out by the old road. Nobody ever went back for the tools.",
+		Case = "Something has dammed the creek, and the road is under water. One truck still stands in the yard.",
+		Win = "By morning the creek ran free. Nobody ever went back for the tools.",
 		Lose = "The road crew found the camp empty in the spring.",
-		Film = 67.6, -- Cinema/Films/Bigfoot
+		Film = 0, -- Cinema/Films/Bigfoot tells the old mission (the parts of the truck). 67.6 once it tells the flood
+		Closing = 7, -- Client/Closings/Bigfoot
 		Call = "BigfootBeat", -- what you hear when the roll lands on it. Without it: its roar
 	},
 	Yeti = {

@@ -1080,6 +1080,123 @@ pegs("PegRow", 6.4, ("tan", "hat", "red"))       # origin = the middle of the bo
 pegs("PegShort", 3.3, ("hat", "grey"))
 
 
+# ------------------------------------------------------------------ the flood (27 Dec 2026): pumps that stand still, and the end of the rope bridge that was hauled up
+@prop
+def Pump():
+    """A water pump of the fifties on a skid: an engine, a belt, a snail of cast iron. 4.6 wide, 7.8 long, looks along -y. What can be missing is a prop of its own: PumpBelt, PumpPlugs, PumpHose, PumpClog.
+    marks: belt, plugs, fuel, hose, clog = where you work, on the side you stand on; out = the mouth of the hose; pipe = the exhaust."""
+    h = House("Pump", 101); s = h.s; r = h.r
+    for e in (-1, 1):
+        s.box((.62, 7.8, .62), (e * 1.72, 0, .31), DARK, grain=1)
+        ring(s, (e * 1.72, -3.98, .42), (1, 0, 0), .26, .07, IRON, 10, 5)
+    for y in (-3.0, -1.0, 1.0, 3.0):
+        s.box((4.3, .8, .26), (0, y, .75), WOOD2, Z(r.uniform(-1.5, 1.5)), grain=0)
+    # the engine
+    s.box((1.9, 3.0, 1.5), (.2, 1.5, 1.72), GREENP, cut=.1); s.box((2.15, 3.2, .3), (.2, 1.5, 1.04), IRON, cut=.05)
+    s.box((1.5, 2.8, .5), (.2, 1.5, 2.72), IRON, cut=.06)
+    for i in range(9):
+        s.box((1.72, .1, .42), (.2, .32 + i * .295, 2.7), STEEL, cut=0)
+    lathe(s, (.2, 3.0, 1.75), (0, 1, 0), [(0, .3), (.02, 1.0), (.14, 1.04), (.3, 1.0), (.34, .5), (.46, .46), (.5, .1)], REDP, 20)      # the wheel the cord goes round
+    ring(s, (.2, 3.4, 1.75), (0, 1, 0), .52, .06, ROPE, 16, 5)
+    s.tube([(1.1, 2.2, 2.4), (1.75, 2.2, 2.5), (1.85, 2.2, 3.1), (1.85, 2.2, 4.9), (1.85, 2.5, 5.2)], .16, RUST, 9)
+    lathe(s, (1.85, 2.2, 3.3), (0, 0, 1), [(0, .17), (.06, .34), (1.0, .34), (1.06, .17)], RUST, 12)
+    # its tank, on two irons
+    for y in (2.1, 3.0):
+        for e in (-1, 1):
+            s.tube([(.2 + e * .8, y, 2.4), (.2 + e * .62, y, 3.55)], .07, IRON, 6)
+    lathe(s, (-1.0, 2.55, 3.95), (1, 0, 0), [(0, .1), (.03, .55), (.1, .66), (2.3, .66), (2.37, .55), (2.4, .1)], REDP, 18)
+    lathe(s, (-.45, 2.55, 4.55), (0, 0, 1), [(0, .2), (.12, .2), (.13, .28), (.28, .28), (.3, .06)], BRASS, 12)
+    # the snail
+    lathe(s, (-.5, -2.0, 1.95), (1, 0, 0), [(0, .3), (.03, 1.16), (.12, 1.28), (.95, 1.28), (1.04, 1.16), (1.08, .3)], BLUEP, 24)
+    for i in range(8):
+        a = math.pi * 2 * i / 8
+        lathe(s, (.57, -2.0 + math.cos(a) * 1.05, 1.95 + math.sin(a) * 1.05), (1, 0, 0), [(0, .1), (.09, .1), (.1, .02)], STEEL, 6)
+    s.box((1.4, 1.5, .5), (.05, -2.0, .98), IRON, cut=.06)
+    lathe(s, (.05, -2.75, 2.7), (0, -.55, .835), [(0, .5), (.7, .46), (.72, .72), (.88, .72), (.9, .4)], BLUEP, 16)
+    # both wheels of the belt, on the left as you look at it from the front
+    for y, q in ((1.0, .5), (-2.0, .86)):
+        s.tube([(-.3, y, 1.95), (-1.62, y, 1.95)], .13, STEEL, 8)
+        lathe(s, (-1.62, y, 1.95), (1, 0, 0), [(0, .1), (.02, q), (.08, q), (.17, q - .1), (.27, q - .1), (.36, q), (.42, q), (.44, .1)], IRON, 22)
+    # where it drinks: a hose over the edge of the skid into the mud, a basket at its end
+    P = [V(.55, -2.0, 1.95), V(1.4, -2.0, 1.95), V(2.3, -2.15, 1.75), V(2.9, -2.5, 1.0), V(3.25, -2.9, .3), V(3.5, -3.2, -.25)]
+    s.tube(P, .4, BLACKP, 12)
+    for a, c in zip(P[1:-1], P[2:]):
+        for k in (.15, .5, .85):
+            ring(s, a + (c - a) * k, unit(c - a), .41, .05, IRON, 14, 4)
+    # a lantern hook, a plate with its number
+    s.tube([(-1.45, 3.6, .6), (-1.45, 3.6, 5.6), (-1.45, 3.1, 5.8), (-1.45, 2.9, 5.6)], .08, IRON, 6)
+    s.box((1.0, .05, .5), (.2, -.02, 1.75), CREAM, cut=0)
+    h.solid((0, 0, 1.3), (4.4, 7.6, 2.6)); h.solid((.2, 2.4, 3.6), (2.5, 1.5, 2.2)); h.solid((2.9, -2.6, .7), (1.2, 1.6, 1.6))
+    h.mark("belt", (-1.66, -.5, 1.95), 0); h.mark("plugs", (.2, 1.5, 3.0), 0); h.mark("fuel", (-.45, 2.55, 4.9), 0); h.mark("hose", (.05, -3.4, 3.45), 0); h.mark("clog", (3.35, -3.0, .4), 0)
+    h.mark("out", (.3, -9.3, .9), 0); h.mark("pipe", (1.85, 2.5, 5.25), 0); h.mark("lantern", (-1.45, 2.9, 4.1), 0)
+    return h.shapes()
+
+
+@prop
+def PumpBelt():                              # round both wheels. Lies in Pump's own numbers
+    h = House("PumpBelt", 102); s = h.s
+    y0, q0, y1, q1 = 1.0, .47, -2.0, .83
+    a = math.acos((q0 - q1) / (y0 - y1))
+    P = [V(-1.4, y0 + math.cos(t) * q0, 1.95 + math.sin(t) * q0) for t in np.linspace(-a, a, 10)] + [V(-1.4, y1 + math.cos(t) * q1, 1.95 + math.sin(t) * q1) for t in np.linspace(a, 2 * math.pi - a, 16)]
+    s.tube(P + [P[0], P[1]], .1, BLACKP, 6, caps=False)
+    return h.shapes()
+
+
+@prop
+def PumpPlugs():                             # four, with their leads. Lies in Pump's own numbers
+    h = House("PumpPlugs", 103); s = h.s
+    for i in range(4):
+        y = .6 + i * .6
+        crummy.plug(s, (.2, y, 2.9))
+        s.tube([(.2, y, 3.68), (-.1, y, 3.84), (-.55, 1.5 + (y - 1.5) * .5, 3.5), (-.85, 1.5 + (y - 1.5) * .15, 2.7)], .05, BLACKP, 5)
+    return h.shapes()
+
+
+@prop
+def PumpHose():                              # where the water goes: from the collar on the snail over the ground. Its flange is (0, 0, 0), in Pump at (.05, -3.33, 3.45)
+    h = House("PumpHose", 104); s = h.s
+    d = unit(V(0, -.55, .835))
+    lathe(s, (0, 0, 0), d, [(0, .4), (.01, .72), (.17, .72), (.19, .46), (.6, .43)], IRON, 16)
+    x, y = frame(d)
+    for i in range(4):
+        a = math.pi / 4 + math.pi * i / 2
+        lathe(s, d * .17 + (x * math.cos(a) + y * math.sin(a)) * .58, d, [(0, .1), (.1, .1), (.11, .02)], STEEL, 6)
+    P = [d * .4, V(0, -.62, .74), V(.05, -1.15, .8), V(.1, -1.75, .2), V(.12, -2.15, -1.0), V(.15, -2.7, -2.3), V(.2, -3.6, -2.95), V(.25, -4.8, -2.98), V(.25, -5.9, -2.75)]
+    s.tube(P, .38, CANVAS, 12)
+    lathe(s, P[-1], unit(P[-1] - P[-2]), [(-.4, .4), (-.38, .46), (.1, .46), (.12, .36), (-.2, .3)], BRASS, 14)
+    return h.shapes()
+
+
+@prop
+def PumpClog():                              # what the flood washed against the basket: twigs, bark, weed. Its middle is (0, 0, 0)
+    import wood
+    h = House("PumpClog", 105); s = h.s; r = h.r
+    for i in range(30):
+        a, b = r.uniform(0, 360), r.uniform(-25, 40)
+        d = Z(a) @ Y(b) @ V(1, 0, 0) * r.uniform(.5, 1.25)
+        c = V(r.uniform(-.75, .75), r.uniform(-.75, .75), r.uniform(-.25, .75))
+        s.tube([c - d, c + V(0, 0, r.uniform(-.1, .15)), c + d], [.09, .08, .03], wood.BARK2 if i % 3 else WOOD2, 5)
+    for i in range(9):
+        a = i * .7
+        s.box((r.uniform(.5, .9), r.uniform(.3, .5), .07), (math.cos(a) * .7, math.sin(a) * .7, r.uniform(0, .6)), DARK, Z(r.uniform(0, 360)) @ X(r.uniform(-50, 50)), cut=0)
+    return h.shapes()
+
+
+@prop
+def BridgeLeaf():
+    """The first boards of the rope bridge, hauled up so that the flood would not take them. Turns round x at (0, 0, 0); drawn lying flat, 5.7 wide, 8.6 long, towards -y."""
+    h = House("BridgeLeaf", 106); s, r = h.s, h.r
+    for x in (-2.3, 2.3):
+        s.box((.42, 8.7, .34), (x, -4.3, .1), DARK, grain=1)
+    for i in range(8):
+        s.box((5.7 + r.uniform(-.3, .2), .98, .2), (r.uniform(-.08, .08), -.52 - i * 1.07, .36), WOOD2 if r.random() < .5 else WOOD, Z(r.uniform(-1.4, 1.4)), grain=0)
+    for x in (-2.3, 2.3):
+        ring(s, (x, -8.3, .56), (1, 0, 0), .24, .06, IRON, 12, 5)
+        s.box((.5, .5, .5), (x, 0, .1), IRON, cut=.08)
+    h.mark("eye", (2.3, -8.3, .7), 0); h.mark("eye", (-2.3, -8.3, .7), 0)
+    return h.shapes()
+
+
 def rusty(name, new):
     """The same thing after sixty wet winters."""
     def f():
@@ -1096,15 +1213,15 @@ def rusty(name, new):
 rusty("Range", "RustRange"); rusty("Drum", "RustDrum"); rusty("DrumBent", "RustDrumBent")
 for _n in PROPS:
     forge.SHADE[_n] = dict(moss=0, dirt=.12, reach=4.0, deep=1.1)
-for _n in ("WoodPile", "Fence", "SignPost", "LampPost", "Jam", "ToppleFoot", "Grave", "WaterTank", "LogBridge", "Board", "ChopBlock", "Den", "Crossed", "SparTree", "Winch", "RopeBridge", "BridgeBar"):
+for _n in ("WoodPile", "Fence", "SignPost", "LampPost", "Jam", "ToppleFoot", "Grave", "WaterTank", "LogBridge", "Board", "ChopBlock", "Den", "Crossed", "SparTree", "Winch", "RopeBridge", "BridgeBar", "BridgeLeaf"):
     forge.SHADE[_n] = dict(moss=.35, dirt=.4, reach=5.0)
-for _n in ("Dozer", "LogTruck", "Yarder", "Loader", "CrewTruck", "Tyre", "Drum", "DrumBent", "CableReel"):
+for _n in ("Dozer", "LogTruck", "Yarder", "Loader", "CrewTruck", "Tyre", "Drum", "DrumBent", "CableReel", "Pump"):
     forge.SHADE[_n] = dict(moss=0, dirt=.5, reach=5.0)
-for _n in ("PegRow", "PegShort", "Candle", "Lantern", "HangLamp", "Triangle", "ClosetDoor", "ChestLid", "CabinetDoor", "CabinetDoor2", "PlankDoor", "Pegs", "SnowShoes", "NetRack", "ToolWall", "SawWall", "Chart", "Lamp", "LoaderBoom", "CrewHood", "YardLamp", "WinchLever", "Topple", "Load", "HeadLamp", "PlugRow", "FanBelt"):
+for _n in ("PegRow", "PegShort", "Candle", "Lantern", "HangLamp", "Triangle", "ClosetDoor", "ChestLid", "CabinetDoor", "CabinetDoor2", "PlankDoor", "Pegs", "SnowShoes", "NetRack", "ToolWall", "SawWall", "Chart", "Lamp", "LoaderBoom", "CrewHood", "YardLamp", "WinchLever", "Topple", "Load", "HeadLamp", "PlugRow", "FanBelt", "PumpBelt", "PumpPlugs", "PumpHose", "PumpClog"):
     forge.SHADE[_n] = dict(ground=False, moss=0, dirt=0, reach=3.0, deep=1.0)
 low = (-.6, -1, .5)
 VIEWS = {n: (low,) for n in PROPS}
-VIEWS.update({"Closet": ((-.5, -1, .3),), "Tent": ((-.5, -1, .25), (.9, -.6, .4)), "LogCarriage": ((-.7, -1, .4),), "Lookout": ((-.6, -1, .1), (.8, -.6, .5))})
+VIEWS.update({"Pump": ((-.8, -1, .45), (.9, -.7, .5)), "Closet": ((-.5, -1, .3),), "Tent": ((-.5, -1, .25), (.9, -.6, .4)), "LogCarriage": ((-.7, -1, .4),), "Lookout": ((-.6, -1, .1), (.8, -.6, .5))})
 
 if __name__ == "__main__":
     a = sys.argv[sys.argv.index("--") + 1:]
