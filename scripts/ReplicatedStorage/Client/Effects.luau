@@ -880,8 +880,8 @@ function On.Blast(what, small)
 			-- fire for an instant, then smoke, stones and snow
 			cloud({ Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(255, 214, 140), Color3.fromRGB(170, 60, 20)), LightInfluence = 0, LightEmission = 0.8, Lifetime = NumberRange.new(0.12, 0.3), Speed = NumberRange.new(14, 40),
 				SpreadAngle = Vector2.new(70, 70), Size = NumberSequence.new(3, big and 11 or 6), Transparency = fade }, at, Vector3.new(4, 4, 1), big and 26 or 12, 1)
-			cloud({ Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(122, 122, 128), Color3.fromRGB(196, 204, 216)), Lifetime = NumberRange.new(2.4, big and 7 or 4), Speed = NumberRange.new(10, big and 54 or 30), Drag = 1.7,
-				SpreadAngle = Vector2.new(42, 34), Size = NumberSequence.new(4, big and 24 or 13), RotSpeed = NumberRange.new(-24, 24), Acceleration = Vector3.new(0, 1.2, 0), Transparency = fade }, at, Vector3.new(big and 16 or 5, 8, 2), big and 80 or 26, 8)
+			cloud({ Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(50, 50, 54), Color3.fromRGB(82, 87, 96)), Lifetime = NumberRange.new(2, big and 5 or 3.4), Speed = NumberRange.new(10, big and 54 or 30), Drag = 1.7,
+				SpreadAngle = Vector2.new(42, 34), Size = NumberSequence.new(4, big and 24 or 13), RotSpeed = NumberRange.new(-24, 24), Acceleration = Vector3.new(0, 1.2, 0), Transparency = fade }, at, Vector3.new(big and 16 or 5, 8, 2), big and 54 or 20, 8) -- dark on purpose: your own torch lights it, and pale dust turns the whole screen white
 			cloud({ Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(Color3.fromRGB(226, 234, 244)), Lifetime = NumberRange.new(1, 2.4), Speed = NumberRange.new(24, 70), Drag = 0.6, SpreadAngle = Vector2.new(60, 50),
 				Size = NumberSequence.new(0.5, 0.1), Acceleration = Vector3.new(0, -42, 0) }, at, Vector3.new(8, 4, 2), big and 120 or 40, 3)
 			local stones = {}

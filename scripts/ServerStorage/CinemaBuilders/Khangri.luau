@@ -966,6 +966,15 @@ return function(centre, id)
 	b:point(b.points, "CryptidSpawn", DEN[1], -166) -- he comes out of his den
 	b:point(b.points, "CryptidSpawn2", 128, -164)
 	b:point(b.points, "CryptidSpawn3", -120, 160)
+	for name, to in { CryptidSpawn = { DEN[1], 0 }, CryptidSpawn2 = { 20, -20 }, CryptidSpawn3 = { 0, 0 } } do -- his first look goes over the valley, never into a cliff
+		local p = b.points[name]
+		local at = p.Position
+		if name == "CryptidSpawn" then -- on the floor of the den, not on the hill over it
+			local hit = workspace:Raycast(V3(at.X, b.centre.Y + 36, at.Z), V3(0, -24, 0))
+			at = hit and hit.Position or at
+		end
+		p.CFrame = CFrame.lookAt(at, V3(b.centre.X + to[1], at.Y, b.centre.Z + to[2]))
+	end
 	b:spread("Items", {
 		{ -100, -30 }, { -76, -50 }, { -120, -80 }, { -150, -120 }, { -104, -140 }, { -60, -146 }, { -20, -150 }, { 12, -132 }, { 44, -132 }, { 66, -88 }, { 84, -140 }, { 122, -106 }, { 140, -148 }, { 172, -110 }, { 168, -60 }, { 126, -30 },
 		{ 86, -36 }, { 44, -46 }, { 10, -38 }, { -30, -40 }, { -26, 12 }, { 34, 18 }, { 6, 38 }, { 66, 30 }, { 120, 40 }, { 172, 44 }, { 150, 80 }, { 130, 104 }, { 104, 112 }, { 86, 68 }, { 60, 84 }, { 24, 80 }, { 48, 124 }, { 80, 158 }, { 48, 178 },

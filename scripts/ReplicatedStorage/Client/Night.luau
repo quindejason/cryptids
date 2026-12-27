@@ -33,6 +33,7 @@ end
      saturation, tint, contrast, exposure    the picture itself
      snow, mist            how much of it falls or drifts, 1 = as usual. still: no wind, large flakes that take their time
      sight                 how much of the thick air is left for the monster: its eyes see further in bad weather (Brady, 26 Dec 2026), 0.93 if not said
+     near                  how strong the glow around a monster is, 1 = as usual. Less on snow, or its own light drowns the footprints
      storm                 a blizzard (Cinema/Blizzard) that comes in gusts, 1 = the Wendigo's. It thickens the air by itself
      torch                 how strong the flashlights are, 1 = as usual. Less where the ground is white
      inside                how many times stronger your own one gets under a roof, like eyes that get used to the dark. Old wood
@@ -45,7 +46,7 @@ local Looks = {
 	Chupacabra = { clock = 1.4, moon = 1.8, ambient = rgb(24, 25, 34), outdoor = rgb(68, 74, 102), density = 0.46, haze = 5, fog = rgb(70, 66, 74), cover = 0.62, cloud = rgb(120, 124, 150), saturation = -0.2, tint = rgb(255, 246, 234), contrast = 0.12, exposure = 0.75 },
 	Mothman = { mist = 1, clock = 0.6, moon = 1.6, ambient = rgb(20, 25, 32), outdoor = rgb(66, 80, 94), density = 0.5, haze = 6, fog = rgb(70, 82, 88), cover = 0.78, cloud = rgb(96, 112, 126), saturation = -0.34, tint = rgb(236, 246, 248), contrast = 0.12, exposure = 1 },
 	Bigfoot = { mist = 1, sight = 0.6, torch = 0.8, inside = 8, diffuse = 0.3, specular = 0.4, eyes = 0.3, clock = 2, moon = 1.6, ambient = rgb(19, 24, 24), outdoor = rgb(68, 80, 82), density = 0.5, haze = 6, fog = rgb(66, 78, 74), cover = 0.72, cloud = rgb(98, 112, 116), saturation = -0.3, tint = rgb(240, 248, 238), contrast = 0.12, exposure = 1.15 },
-	Yeti = { snow = 0.7, sight = 0.5, torch = 0.55, diffuse = 0.3, specular = 0.5, eyes = 0.3, clock = 0.4, moon = 2.8, ambient = rgb(17, 21, 31), outdoor = rgb(60, 73, 104), density = 0.44, haze = 4, fog = rgb(116, 136, 176), cover = 0.55, cloud = rgb(70, 78, 98), saturation = -0.34, tint = rgb(234, 242, 255), contrast = 0.15, exposure = 0.38 },
+	Yeti = { snow = 0.7, sight = 0.45, torch = 0.55, diffuse = 0.3, specular = 0.5, eyes = 1.15, near = 0.35, clock = 0.4, moon = 2.8, ambient = rgb(17, 21, 31), outdoor = rgb(60, 73, 104), density = 0.44, haze = 4, fog = rgb(116, 136, 176), cover = 0.55, cloud = rgb(70, 78, 98), saturation = -0.34, tint = rgb(234, 242, 255), contrast = 0.15, exposure = 0.38 },
 	ElSilbon = { rain = 1, diffuse = 0.25, specular = 0.8, lat = 8, clock = 1.2, moon = 3, ambient = rgb(17, 19, 24), outdoor = rgb(66, 74, 88), density = 0.42, haze = 5, fog = rgb(78, 84, 86), cover = 0.62, cloud = rgb(90, 98, 112), saturation = -0.15, tint = rgb(255, 246, 232), contrast = 0.14, exposure = 0.85, eyes = 0.25 },
 	Wendigo = { storm = 1, torch = 0.6, diffuse = 0.3, specular = 0.5, clock = 0.9, moon = 2.4, ambient = rgb(28, 32, 42), outdoor = rgb(86, 96, 116), density = 0.66, haze = 10, fog = rgb(168, 178, 196), decay = rgb(110, 118, 134), sight = 0.6, cover = 0.95, cloud = rgb(84, 94, 114), saturation = -0.4, tint = rgb(236, 242, 255), contrast = 0.14, exposure = 0.6, eyes = 0.25 },
 	Double = { mist = 1, torch = 0.8, inside = 6, diffuse = 0.3, specular = 0.4, eyes = 0.3, clock = 1.2, moon = 2, ambient = rgb(18, 21, 28), outdoor = rgb(62, 72, 90), density = 0.47, haze = 5, fog = rgb(72, 80, 96), cover = 0.66, cloud = rgb(92, 102, 124), saturation = -0.22, tint = rgb(240, 244, 255), contrast = 0.12, exposure = 1.1 },
@@ -399,6 +400,7 @@ function Night.step(dt)
 
 	nightEye.Enabled = monster
 	if monster then
+		nightEye.Brightness = 0.55 * (look.near or 1)
 		nightEye.Parent.CFrame = camera.CFrame * CFrame.new(0, 0, -14)
 	end
 

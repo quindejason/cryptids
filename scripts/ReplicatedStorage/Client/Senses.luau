@@ -142,7 +142,8 @@ function Hunt.Yeti()
 				local side = #prints % 2 == 0 and 0.5 or -0.5
 				local look = s.PrimaryPart.CFrame.LookVector
 				local flat = CFrame.lookAt(hit.Position, hit.Position + look, hit.Normal)
-				local p = View.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = Vector3.new(0.8, 0.12, 1.6), Material = Enum.Material.Neon, Color = Color3.fromRGB(110, 190, 255), CFrame = flat * CFrame.new(side, 0.06, 0) }, workspace)
+				local p = View.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = Vector3.new(1.05, 0.44, 2.3), Material = Enum.Material.Neon, Color = Color3.fromRGB(34, 124, 255), CFrame = flat * CFrame.new(side, 0.05, 0) }, workspace) -- deep blue: on white snow a pale one is lost
+				View.make("SpecialMesh", { MeshType = Enum.MeshType.Sphere }, p)
 				table.insert(prints, { part = p, born = now })
 			end
 		end
@@ -210,7 +211,7 @@ function Senses.step()
 			p.part:Destroy()
 			table.remove(prints, i)
 		else
-			p.part.Transparency = 0.25 + 0.75 * age
+			p.part.Transparency = 0.1 + 0.9 * age ^ 1.6
 		end
 	end
 	if not on then

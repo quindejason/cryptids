@@ -24,7 +24,7 @@ local Take = { ElSilbon = "Into the sack", Krampus = "Into the basket" } -- some
 -- Sounds of the map that survivors make, and what the monster reads. A word, never a name: it doesn't know who.
 local Known = {
 	FloorCreak = "Something opens", LogDrop = "A tree falls", GateSqueal = "A gate", Lever = "A lever", HoodSlam = "Metal", Breaker = "A switch", Static = "A radio",
-	DynamiteSet = "Somebody digs in the snow", Plunger = "A plunger", FireWhoosh = "A fire is lit", FireOut = "A fire goes out", Pickup = "Something is picked up",
+	DynamiteSet = "Dynamite", Plunger = "A plunger", FireWhoosh = "A fire is lit", FireOut = "A fire goes out", Pickup = "Something is picked up",
 	RockFall = "Stones", TruckStart = "An engine", Bell = "Bells",
 }
 local LEARNED = 4 -- used that often: from then on the line only shows for a moment

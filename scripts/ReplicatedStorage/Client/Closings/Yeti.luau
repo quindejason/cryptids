@@ -4,10 +4,25 @@ local Eyes = require(script.Parent.Parent.Eyes)
 local V3, CF, ANG = Vector3.new, CFrame.new, CFrame.Angles
 local Films = {}
 
+-- on this screen the tunnel is open, whoever opened it (somebody may simply have held out until first light)
+local function open(tunnel)
+	for _, d in tunnel.Open:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Transparency = d:GetAttribute("T") or 0
+		end
+	end
+	for _, d in tunnel:FindFirstChild("Shut") and tunnel.Shut:GetDescendants() or {} do
+		if d:IsA("BasePart") then
+			d.Transparency = 1
+		end
+	end
+end
+
 -- They run through the mountain, the light grows, and behind them the tunnel comes down on him
 local function through(i)
 	return function(stage)
 		local way = stage.map.Props["Tunnel" .. i].CFrame -- its front (-Z) looks at the valley, the way out is +Z
+		open(stage.map.Props["Tunnel" .. i])
 		local floor = (way * CF(0, -8, 0)).Position.Y
 		local own = way - stage.at(0, 0, 0) -- riders count from the middle of the map
 		local seats = {}
@@ -68,10 +83,17 @@ function Films.Lost(stage)
 		local at = (way * CF((k % 2 * 2 - 1) * 0.55 + math.sin(k * 0.5) * 0.8, 0, -7 - k * 1.55)).Position
 		local hit = workspace:Raycast(at + V3(0, 8, 0), V3(0, -40, 0), rays)
 		if hit then
-			local p = stage.point(V3(0.95, 0.1, 1.9), hit.Position)
-			p.Color, p.Material, p.Transparency = Color3.fromRGB(58, 66, 86), Enum.Material.Snow, 0.15
-			p.CFrame = CFrame.lookAt(hit.Position, hit.Position - way.LookVector, hit.Normal)
-			table.insert(prints, p)
+			local on = CFrame.lookAt(hit.Position, hit.Position - way.LookVector, hit.Normal)
+			local foot = {}
+			for n, s in { { V3(0.78, 0.09, 1.2), -0.35 }, { V3(0.6, 0.09, 0.8), 0.62 } } do -- the sole and the heel of a boot
+				local p = stage.point(s[1], hit.Position)
+				p.Color, p.Material, p.Transparency = Color3.fromRGB(84, 95, 120), Enum.Material.SmoothPlastic, 0.2
+				p.CFrame = on * CF(0, 0.02, s[2])
+				local round = Instance.new("SpecialMesh")
+				round.MeshType, round.Parent = Enum.MeshType.Sphere, p
+				foot[n] = p
+			end
+			table.insert(prints, foot)
 		end
 	end
 	local drift = stage.point(V3(24, 1, 34), (way * CF(0, -7, -22)).Position)
@@ -81,7 +103,7 @@ function Films.Lost(stage)
 	stage.each(function(t)
 		for k, p in prints do -- the furthest from the tunnel first
 			local gone = math.clamp((t - 0.7 - (#prints - k) * 0.2) / 0.9, 0, 1)
-			p.Transparency = 0.15 + 0.85 * gone
+			p[1].Transparency, p[2].Transparency = 0.2 + 0.8 * gone, 0.2 + 0.8 * gone
 		end
 		if t > 3.4 and not called then
 			called = true
