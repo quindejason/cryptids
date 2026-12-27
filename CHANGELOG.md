@@ -993,3 +993,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Changed:** `Game/Leave` (ways opened by work, everyone out on their own), `Kit:marker` (a picture, and he can see it), `Spots` (`only`), `Bots` (searches where work is left), `Round`, `Client/Hud`, `Senses`, `Night` (`sight`: the Wendigo sees further in his storm), `Eyes`, `Effects`, `Story` (escaped or missing), `Jobs` (`SignalFire`, `Coal`, `HandCar`; `Firewood` is gone), `Config` (lobby 3 to 8, torch instead of hot fat).
 - **Tested:** two rounds as a survivor over both ways out, no errors. **Not tested:** his side, bots that hunt, 8 players, "nobody got out", the deed.
 - New page `method/map-strategy-check.md`, how-to in `plan/TASKS-ANYWHERE.md`.
+
+### 2026-12-26 21:25 ET | bradyf81's Claude (Bigfoot)
+**Bigfoot's new mission, work in progress. Not handed over yet: don't put it into the shared place before the line in `MESSAGES.md`.** Asked for by Brady (26 Dec 2026, 20:12 ET).
+- **New:** `Scenarios/Bigfoot` (winch 5 log jams, mend 5 pumps, then the truck or the rope bridge), `Game/Flood` + `Flood.server` (the creek and the road stand under water and fall with every job), `Client/Closings/Bigfoot`, pump kit in `gear.py`, four symbols (`art/ui/icons_fork.py`), builder step `"flood"`.
+- **Changed, shared:** `Client/Work` (`pour` can show another model than its item; `whole = true` keeps everything the place belongs to in the picture), `Shared/Jobs`, `Art`, `Audio`, `Config` (his blocks), `Charms` on both sides (a charm with `Shots`: three weak flashes in one camera), `Night` (his `sight`).
+- **Tested in a test copy:** every job by hand in one round with 7 bots, both ways out, the 75 seconds. **Not tested:** the camera, his side, bots that hunt, whole rounds, the closing films after their last change.

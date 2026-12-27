@@ -16,6 +16,7 @@
      item = how the thing you carried is held there: { at, turn, size }. pitch = how far from above you look (degrees). seconds = how long a bot takes.
      side = from where you look, as seen from the model it belongs to (else from where you stand). face = the same, as seen from the thing itself.
      out = so far in front of the thing, 0.9 if not said. far = from there to your eyes. spot = the piece of it you work at.
+     whole = the place is one piece of something bigger (a pump), and all of that stays in the picture.
      many = several people at once, and every step of each counts. own = everybody does their own there. lay = the piece of the first stage lies there, and goes in by sink with every step. ]]
 local V2, V3 = Vector2.new, Vector3.new
 local function deg(x, y, z)
@@ -59,6 +60,31 @@ return {
 	-- the winch at the creek: once round for every tooth, and the logs give way
 	Winch = { seconds = 9, pitch = 6, face = V3(-1, 0, 0), spot = "Lever", far = 6.4, out = 1.6, stages = {
 		{ kind = "turn", n = 6, turns = 1, at = { V2(0, 0) }, z = 0, wide = 4, grips = "Lever", say = "Hold and turn the crank round, not too fast", sound = "Lever", slip = "Clank", tick = "Ratchet" },
+	} },
+
+	-- Bigfoot's pumps: five things can be wrong with one, and each is put right in its own way. The spots look at whoever works there (-Z)
+	PumpBelt = { whole = true, seconds = 8, pitch = 12, face = V3(0, 0, -1), out = 0.5, far = 5, stages = {
+		{ kind = "fit", n = 1, say = "Drag the belt over both wheels", sound = "SheetPull", slip = "Clank", pieces = { { model = "HandBelt", from = V2(0.6, 1.75), to = V2(0, 0), into = 0.5, turn = deg(12, 0, 0) } } },
+		nuts(-0.12, { V2(1.24, 0), V2(-1.32, 0) }, { say = "Hold and tighten both wheels" }),
+	} },
+	PumpFuel = { whole = true, seconds = 7, pitch = 12, face = V3(0, 0, -1), stages = {
+		{ kind = "pour", n = 4, long = 1.35, model = "HandCan", item = { V3(0.95, 0.55, 0), deg(0, 0, 0), 0.95 }, say = "Hold, and keep the mark in the light", sound = "Pour", slip = "Splash" },
+	} },
+	PumpPlugs = { whole = true, seconds = 7, pitch = 58, face = V3(0, 0, -1), out = 0.5, far = 3.6, stages = { nuts(0, { V2(-0.9, 0), V2(-0.3, 0), V2(0.3, 0), V2(0.9, 0) }, { piece = "HandPlug", turns = 1.2, say = "Screw each plug in, not too fast" }) } },
+	PumpHose = { whole = true, seconds = 8, pitch = 56, face = V3(0, 0, -1), out = 0.5, far = 5, stages = {
+		{ kind = "fit", n = 1, say = "Drag the hose onto the pump", sound = "SheetPull", slip = "Clank", pieces = { { model = "HandHose", from = V2(1.7, -0.9), to = V2(0, 0), into = 0.5, turn = deg(56, 0, 0) } } },
+		nuts(-0.3, { V2(-0.41, 0.41), V2(0.41, -0.41), V2(0.41, 0.41), V2(-0.41, -0.41) }, { turns = 1 }),
+	} },
+	PumpClog = { whole = true, seconds = 6, pitch = 44, face = V3(0, 0, -1), out = 0.7, far = 5, stages = {
+		{ kind = "stroke", n = 3, tool = "HandClump", hold = deg(20, 0, 0), size = 0.55, from = V2(0, -0.2), to = V2(2.1, 0.7), limit = 9, say = "Hold and pull the twigs out of the intake", sound = "Rustle", slip = "Twig" },
+	} },
+	-- and his two ways out. The truck by hand, for its starter is wet: round for every cough of it, then catch the spark. The bridge: let the boards down
+	TruckStart = { seconds = 18, pitch = 14, face = V3(0, 0, -1), spot = "Lever", many = true, far = 5.6, out = 1.4, stages = {
+		{ kind = "turn", n = 11, turns = 1, at = { V2(0, 0) }, z = 0, wide = 3.4, grips = "Lever", say = "Hold and turn the crank round, not too fast", sound = "Crank", slip = "Clank", tick = "Ratchet" },
+		{ kind = "beat", n = 5, word = "START", say = "Press when the mark is in the light", sound = "Engine", slip = "Boom" },
+	} },
+	RopeBridge = { seconds = 18, pitch = 6, face = V3(-1, 0, 0), spot = "Lever", many = true, far = 6.4, out = 1.6, stages = {
+		{ kind = "turn", n = 18, turns = 1, at = { V2(0, 0) }, z = 0, wide = 4, grips = "Lever", say = "Hold and turn the crank round, not too fast", sound = "Lever", slip = "Clank", tick = "Ratchet" },
 	} },
 
 	-- The Chupacabra: the rope over a goat's head. It looks about, so the place moves, and you have to stay with it for a moment

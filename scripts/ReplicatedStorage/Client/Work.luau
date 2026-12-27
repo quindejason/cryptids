@@ -258,7 +258,7 @@ Kinds.turn = {
 -- The higher the hook, the steeper the can. The light wanders up while the can gets empty.
 Kinds.pour = {
 	begin = function(w, s)
-		w.thing = thing(w, "item", s.item[3])
+		w.thing = thing(w, s.model or "item", s.item[3]) -- model = a can that stood there, not one you brought
 		w.funnel = thing(w, "HandFunnel")
 		w.jet = View.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Color = Color3.fromRGB(196, 122, 48), Material = Enum.Material.Glass, Transparency = 1, Shape = Enum.PartType.Cylinder }, w.stagebox)
 		w.level, w.zone, w.over = 0, 0.42, 0
@@ -689,7 +689,7 @@ local function between(w, part)
 	local out, map = {}, View.map()
 	local mine = part:FindFirstAncestorOfClass("Model")
 	if mine and map and map:IsDescendantOf(mine) or mine == map then
-		mine = part
+		mine = w.job.whole and part.Parent or part
 	end
 	local eye, middle = w.eye.Position, w.eye:Lerp(w.pane, 0.5).Position
 	for _, d in map and map:GetDescendants() or {} do

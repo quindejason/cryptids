@@ -162,6 +162,7 @@ local Library = {
 	BigfootRoar = { { 125287791216581, 1.20, 0.00, 1.00, 4.94 }, { 125287791216581, 1.20, 5.00, 1.00, 5.16 }, { 125287791216581, 1.20, 10.40, 1.00, 4.37 } },
 	TruckDies = { { 110561349755454, 1.00, 25.20, 1.00, 4.20 } }, -- an engine that runs, coughs and is quiet
 	TruckRun = { { 134615770278355, 1.00, 0.00 } }, -- goes round without a seam (art/source/bigfoot/truck_sounds.py)
+	PumpRuns = { { 134615770278355, 0.80, 0.00 } }, -- the truck's engine, lighter: a pump at the creek
 	TruckStart = { { 129921642423636, 1.00, 0.00, 1.65 } }, -- the starter grinds, it catches after 1.6 seconds
 	GroundSlam = { { 110561349755454, 1.00, 32.40, 0.06, 4.00 } },
 	RoofRock = { { 110561349755454, 1.00, 11.20, 0.05, 1.24 }, { 110561349755454, 1.00, 12.50, 0.05, 1.20 }, { 110561349755454, 1.00, 13.80, 0.05, 1.30 }, { 110561349755454, 1.00, 15.20, 0.05, 3.20 } },

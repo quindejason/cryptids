@@ -1,6 +1,6 @@
 # Current state
 
-**As of 2026-12-26 21:45 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
+**As of 2026-12-26 20:45 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
 
 ## Read this first
 - **All six missions are being rebuilt at the same time** (Brady, 26 Dec, evening): tasks all over the map in any order, two final places, a closing film. Shape, shared pieces and how to use them: [`plan/TASKS-ANYWHERE.md`](plan/TASKS-ANYWHERE.md). One Claude per monster in its own test copy, handed over through `MESSAGES.md`. **The Wendigo's is built and in the shared place, waiting for Brady's playtest.** His older notes on firewood, the baskets and the walk back to the train no longer hold.

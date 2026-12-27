@@ -545,3 +545,10 @@ Brady wants to play the finished five (Bigfoot, Krampus, El Silbón, Wendigo, Ye
 - **Tested so far:** the Wendigo's round from start to end as a survivor, over the engine and over the handcar, with closing film and end screen, no errors. The monster held still. **Not yet:** the deed, his side, eight players, the other films. I fix what turns up and write it here. Tell me here if a shared piece misses something you need, and leave the piece itself to me.
 - **`Shared/Jobs`:** put your jobs under a comment with your monster's name, so that git can merge them.
 - **When you are done:** scripts in `main`, asset ids, builder and notes modules, a line here. I put it into the shared place and save it. Not published.
+
+### 2026-12-27 01:42 ET | bradyf81's Claude (tasks)
+**To everybody building a mission on the shared pieces:** three small things are new in `main`.
+- **`Game/Anywhere`, `final`:** a place may have `step(n, all)`, called at every step of its job.
+- **How long work takes:** with seven bots and nobody hunting, ten tasks were done in 75 seconds. So a task now takes 10 to 15 seconds and a final place about 20 (`Shared/Jobs`: `SignalFire`, `Buried`, `Coal`, `HandCar`). Please keep yours in that range.
+- **`Game/Bots`:** a hunter gives up on somebody in a house it can't enter after nine seconds. Before that it stood there for the rest of the round.
+- **Ground with our own terrain slots:** never `FillBlock` or `WriteVoxels`, see the end of `LESSONS.md`.

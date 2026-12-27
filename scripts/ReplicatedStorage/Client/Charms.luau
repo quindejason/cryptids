@@ -449,7 +449,7 @@ function Charms.hit(monster, id, seconds, at)
 	Hud.hint(K.Hit)
 	Eyes.shake = math.max(Eyes.shake, 0.9)
 	if id == "Bigfoot" then -- white, and it comes back slowly (Client/Story)
-		Story.flash = 1.25
+		Story.flash = K.Flash or 1.25
 	elseif id == "Mothman" then
 		drawn, drawnTill = at, os.clock() + 2.6
 	elseif id == "Krampus" then -- it goes on ringing in his ears

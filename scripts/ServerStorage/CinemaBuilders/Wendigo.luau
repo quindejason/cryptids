@@ -994,7 +994,7 @@ return function(centre, id)
 	b:point(b.points, "CryptidSpawn", -112, -232) -- out of the wood behind the camp
 	-- two more places to start for each side, so that no two rounds begin alike, and always about 290 studs apart
 	b.points.SurvivorSpawns:SetAttribute("Starts", "CryptidSpawn,CryptidSpawn2") -- where he may start when they start here. The rounds read it
-	for name, v in { SurvivorSpawnsB = { 206, 60, 5, 6, "CryptidSpawn,CryptidSpawn3" }, SurvivorSpawnsC = { -88, 76, 5, 7, "CryptidSpawn2" } } do
+	for name, v in { SurvivorSpawnsB = { 206, 60, 5, -6, "CryptidSpawn,CryptidSpawn3" }, SurvivorSpawnsC = { -88, 76, 5, 7, "CryptidSpawn2" } } do
 		local folder = K.put("Folder", { Name = name }, b.points)
 		folder:SetAttribute("Starts", v[5])
 		for i = 1, 10 do

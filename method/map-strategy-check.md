@@ -50,3 +50,15 @@ local d, last = 0, a
 for _, w in path:GetWaypoints() do d += (w.Position - last).Magnitude last = w.Position end
 print(path.Status, d)
 ```
+
+**Before any round: does everybody start on free ground?** On the Wendigo's map three starts stood inside a boulder. A bot sat in it for a whole round, a player would have too.
+```lua
+-- in Edit: every start, waiting place and search place with something solid in it
+for _, p in map.Points:GetDescendants() do
+	if p:IsA("BasePart") then
+		local down = workspace:Raycast(p.Position + Vector3.new(0, 30, 0), Vector3.new(0, -40, 0)) -- a rock is closed at the top: compare with the ground
+		if down and down.Position.Y > p.Position.Y + 2 then print(p:GetFullName(), down.Instance.Name, down.Position.Y - p.Position.Y) end
+	end
+end
+```
+Under a roof it reports the roof. Look at those by hand.
