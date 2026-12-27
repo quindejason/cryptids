@@ -292,6 +292,8 @@ Config.Cryptids.ElSilbon = {
 	Wide = 1.8,
 	Camera = { Back = 15, Up = 2.2 },
 	Ability = { Name = "Count", Cooldown = 23, Pace = 0.35, -- Pace: how much of his speed is left while he counts
+		-- Bones: so many, 1.6 seconds each, after 1.4 seconds of warning. Seen: seconds a mark lasts after their last step. Rush: when he has counted to the end, studs per second more, for so many seconds
+		Bones = 3, Seen = 7.5, Rush = { 0, 0 },
 		Tip = "Count your bones. They get a moment to freeze, then whoever moves is marked, and you see them through every wall. You walk slowly and can't grab. Press again to stop" },
 	Whistle = 8, -- seconds. He makes no other sound, and he can't hold it back
 	Sense = "You whistle every eight seconds. The closer you are, the fainter they hear it.",

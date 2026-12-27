@@ -692,7 +692,9 @@ end
 function Abilities.ElSilbon(c)
 	local FREE = 0.6 -- seconds until he can grab again, when he stops early
 	local DOWN = 0.7 -- seconds he is held on his knees when it begins: the sack comes down (Brady's note: "he kneels over the sack")
-	local COUNTS, FIRST, SEEN = 6.2, 1.4, 7.5 -- the sack comes round first: that long they have to read the sign and stop (Client/Warn). Then three bones of 1.6 seconds (Cinema/Moves)
+	local A = Config.Cryptids.ElSilbon.Ability
+	local FIRST, SEEN = 1.4, A.Seen -- the sack comes round first: that long they have to read the sign and stop (Client/Warn)
+	local COUNTS = FIRST + A.Bones * 1.6 -- a bone takes 1.6 seconds (Cinema/Moves)
 	local now = os.clock()
 	local over = now + COUNTS
 	local clock = workspace:GetServerTimeNow()
@@ -725,8 +727,9 @@ function Abilities.ElSilbon(c)
 			c.attackAt = os.clock() + FREE
 			setReady(c, "AttackReadyAt", c.attackAt)
 		end
+		local whole = not o.stopped and os.clock() >= over
 		lands(c, o)
-		c.mods.count = nil
+		c.mods.count = whole and { add = A.Rush[1], untilTime = os.clock() + A.Rush[2] } or nil -- he knows where they are now
 		if c.char.Parent then
 			c.char:SetAttribute("Counting", nil)
 			c.char:SetAttribute("CountFrom", nil) -- a flare in his face ends it early

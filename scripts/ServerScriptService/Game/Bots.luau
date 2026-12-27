@@ -266,6 +266,7 @@ function Bots.cryptid(actor, kit)
 	local reach = Config.Cryptids[actor.char:GetAttribute("CryptidId")].Reach * 0.68
 	local flies = actor.char:GetAttribute("CryptidId") == "Mothman"
 	local wears = actor.char:GetAttribute("CryptidId") == "Double"
+	local counts = actor.char:GetAttribute("CryptidId") == "ElSilbon" -- he walks slowly while he counts: that is for finding somebody, never for the middle of a chase
 	-- Somebody in a house it can't get into: it stood at their window for the rest of the round. After a while it gives up and looks for the others, as a person would
 	local shunned, at, since = {}, nil, 0
 	while actor.alive and actor.char.Parent do
@@ -318,6 +319,10 @@ function Bots.cryptid(actor, kit)
 				if actor.mask and (d < 12 or d > 65) or not actor.mask and d > 30 and d < 50 and os.clock() - (actor.chasedAt or 0) > 6 and math.random() < 0.05 then
 					Combat.ability(actor)
 				end
+			elseif counts then
+				if d > 50 and math.random() < 0.1 then
+					Combat.ability(actor)
+				end
 			elseif d > 12 and d < (flies and 80 or 36) and math.random() < (flies and 0.4 or 0.12) then
 				face(actor, target.root.Position)
 				Combat.ability(actor)
@@ -333,7 +338,17 @@ function Bots.cryptid(actor, kit)
 		else
 			-- It has lost everyone, so it searches. Where there is work left somebody will come (kit.haunts), and it goes after a scent (Game/Anywhere)
 			local haunts = kit.haunts and kit.haunts() or {}
-			local goal = kit.smelled or #haunts > 0 and math.random() < 0.7 and haunts[math.random(#haunts)] or points[math.random(#points)].Position
+			if counts then
+				Combat.ability(actor)
+			end
+			local marked, far -- whoever moved while he counted: he sees them through the walls, as a person does
+			for _, s in Actors.survivors() do
+				local away = distance(s.root.Position, actor.root.Position)
+				if counts and (s.char:GetAttribute("SeenUntil") or 0) > workspace:GetServerTimeNow() and not s.safe and os.clock() > (shunned[s] or 0) and (not far or away < far) then
+					marked, far = s.root.Position, away
+				end
+			end
+			local goal = marked or kit.smelled or #haunts > 0 and math.random() < 0.7 and haunts[math.random(#haunts)] or points[math.random(#points)].Position
 			kit.smelled = nil
 			walk(actor, goal, 8, function()
 				for _, s in Actors.survivors() do
