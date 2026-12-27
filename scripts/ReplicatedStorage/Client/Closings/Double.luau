@@ -72,7 +72,7 @@ local function out(i)
 		local walkers, starts = {}, {}
 		for k, char in away do
 			local feet = road * CF((k % 2 - 0.5) * 4.6 + (k % 3 - 1) * 0.7, 0, 4 - 3.1 * k) * CFrame.Angles(0, math.pi, 0)
-			local m = person(stage, char, feet, { Stroll = true, Faint = 0.12 })
+			local m = person(stage, char, feet, { Stroll = true, Faint = 0.03 })
 			if m then
 				table.insert(walkers, m)
 				starts[m] = m:GetPivot()
@@ -129,9 +129,9 @@ function Films.Lost(stage)
 	local all, list = View.actors("Survivor"), {}
 	for k, char in all do
 		local x = (k - (#all + 1) / 2) * 2.7
-		local from = door.CFrame * CF(x, 1, -4.4 - (k % 2) * 1.7)
+		local from = door.CFrame * CF(x, 1, -4.8 - (k % 2) * 0.3)
 		local hit = workspace:Raycast(from.Position, V3(0, -12, 0), ground)
-		table.insert(list, person(stage, char, CF(hit and hit.Position or from.Position - V3(0, 4.7, 0)) * door.CFrame.Rotation, { Mask = true, Faint = 0.3 }))
+		table.insert(list, person(stage, char, CF(hit and hit.Position or from.Position - V3(0, 4.7, 0)) * door.CFrame.Rotation, { Mask = true, Faint = 0.1 }))
 	end
 	local eye, up, dark = door.CFrame, 0, false
 	stage.each(function(t)
