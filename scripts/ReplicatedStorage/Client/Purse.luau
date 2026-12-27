@@ -10,6 +10,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
+local HandLamp = require(script.Parent.HandLamp)
 local Looks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Looks"))
 local P = View.Config.Pay
 local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Purse")
@@ -145,6 +146,12 @@ local function thing(look)
 			return model, CFrame.lookAt(Vector3.new(size.Y * 0.7, size.Y * 0.35, -size.Y * 1.25), Vector3.zero)
 		end
 		look = Looks.Plain
+	end
+	local pieces, lens = HandLamp.make(model, CFrame.new(0, 0, -0.8))
+	if pieces then
+		HandLamp.wear(pieces, look)
+		lens.Color = look.beam
+		return model, CFrame.lookAt(Vector3.new(1.45, 0.75, -1.6), Vector3.new(0, 0, 0))
 	end
 	cylinder(model, 1.15, 0.25, 0.2, look.body, look.metal)
 	for _, z in { -0.08, 0.12, 0.32, 0.72 } do

@@ -26,12 +26,12 @@ Result: **good** / **fix** (with its rank) / **fixed, untested** / **not seen ye
 ### On screen the whole time
 | What | Result |
 |---|---|
-| Flashlight in your own hand | **fixed, untested.** Was nine cylinders and a red block. Now a model: `art/source/timber/handlamp.py`, `CinemaBuilders/HandLamp`, `Client/HandLamp`. Waits for the upload and a round |
-| Flashlight in the hands of the others | **fixed, untested**, same model |
-| Flashlight in the looks shop | **fixed, untested**, same model |
+| Flashlight in your own hand | **fixed, seen in a round** (look Plain, light on). Was nine cylinders and a red block. Now a model: `art/source/timber/handlamp.py`, asset 121429030455078, `CinemaBuilders/HandLamp`, `Client/HandLamp`. **Open:** the icons at the bottom right sit on top of it, lower the lamp a little. Not seen: the tinted looks, the light off |
+| Flashlight in the hands of the others | **fixed, ran without errors, not seen** (the bots were too far away for a picture) |
+| Flashlight in the looks shop | **fixed, not run yet**, same model |
 | Lanterns (looks Camp, Ship) | not seen yet |
-| Tools at the bottom right | **fixed, untested.** Were dark tiles with a key box and a label. Now the icon stands free, key and one word under it |
-| Thumb buttons on a phone | **fixed, untested.** Fainter ring, same places |
+| Tools at the bottom right | **fixed, seen in a round** (ready, on, nothing to use). Were dark tiles with a key box and a label. Now the icon stands free, key and one word under it. Not seen: the cooldown line, a long label |
+| Thumb buttons on a phone | **fixed, seen in a round** (`AsTouch`). Fainter ring, same places. Not seen on the smallest phone |
 | What to do, top left (card, tick boxes, small icons) | fix, rank 8: boxes too small to read, three kinds of letters |
 | Clock, top right | not seen yet |
 | Prompt in the middle (key and word, bar) | owner: simple tasks (in work) |
@@ -44,7 +44,7 @@ Result: **good** / **fix** (with its rank) / **fixed, untested** / **not seen ye
 ### Things in the hand and on the map
 | What | Result |
 |---|---|
-| Bigfoot's camera | fix, rank 4: a grey box with a white ball |
+| Bigfoot's camera | **fixed, seen in a round** from behind and from the front. Was a striped box with a pale disc. Now a press camera: `art/source/timber/presscam.py`, asset 92868327030175, `CinemaBuilders/PressCam`. The flash (`Use.Bigfoot` in `Client/Charms`) ran without errors and its light leaves forwards from the bowl; **not seen as a picture**, it is over in 1.2 s, film it |
 | Bell, whip, pot of fat, torch, juniper bowl, lamp, salt, pail | not seen yet |
 | El Silbón's bones (hand, grave, closing shot) | fix, rank 6: pale lumps. Counting and sack belong to El Silbón's Claude, ask first |
 | Flare | not seen yet |
@@ -85,3 +85,10 @@ Owner: films. Stay half hidden (Brady).
 
 ## Log
 - **27 Dec, 03:30.** About 95 stills from the six newest gameplay videos looked at. The six worst sent to Brady with pictures. Flashlight model built and the game switched to it, tools without boxes: both on branch `polish`, not run in Studio yet (no free window).
+- **27 Dec, 04:25.** First round in Studio (`polish-test.rbxlx`, Bigfoot's map, 3 bots, no errors on either side). Same view before (a copy made from `main`) and after. Four tries until both models held up:
+  1. Both burned to plain white: a thing in the hand is a foot from the lamp's own light. **A skin for something held is painted far darker than its colour** (bare metal 0.45 to 0.5, not 0.9).
+  2. The marks of the lathe (fine lines round the tube, in height and gloss) showed as wide rings like a slice of tree. Taken out.
+  3. The flash bowl kept its rings: spots of dullness, wrapped round the pole of a turned shape, become rings. **A turned shape that ends in a pole gets a plain patch of its own.**
+  4. The bowl was open from behind and the bulb inside out: a turned profile has one facing, look at it from both sides.
+  A still cannot catch the flash and a screenshot with its own camera place takes about 15 s, so short effects need `video_capture`. `DevTools/Turntable` is written for the round of models but has not run yet (the copy was made before it existed), and its lights were far too weak in a first try by hand: the place's night swallows them, it needs Lighting set for the picture.
+- **Next:** lower the lamp in the hand, then the full round of pictures (lobby in Play, all six maps, monsters and things from every side, phone), then by rank: hurt red, snow that burns white, bones, the card top left, looks shop.

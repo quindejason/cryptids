@@ -24,11 +24,24 @@ Brady, 27 Dec 2026: "make the counting bone sound effect different from the pick
 Found by the same program over 147 of 267 names. Loops, steps, voices, the Loch Ness Monster and most of the Krampus and train sounds weren't compared.
 | Pair | Why it matters | Idea |
 |---|---|---|
-| `BigfootHowl` and `Wolf` | Both play far away on Bigfoot's map. The howl should tell you it is him | Take `Wolf` off his map (`Client/Score`), costs nothing |
-| `WendigoIdle` and `WendigoRoar`, `WendigoScream` | "It is near" sounds like "it has seen you" | Idle: only cold breath and creaking ice |
-| `YetiAttack` and `YetiSniff` | Sniffing somebody out sounds like a blow | Sniff: two short wet breaths in, no growl |
-| `DoubleIdle`, `DoubleAttack`, `DoubleFold` | Joints crack in all three | Attack: more cloth and claw, fewer joints |
+| ~~`BigfootHowl` and `Wolf`~~ done | Both play far away on Bigfoot's map. The howl should tell you it is him | Take `Wolf` off his map (`Client/Score`), costs nothing |
+| ~~`WendigoIdle` and `WendigoRoar`, `WendigoScream`~~ done | "It is near" sounds like "it has seen you" | Idle: only cold breath and creaking ice |
+| ~~`YetiAttack` and `YetiSniff`~~ done | Sniffing somebody out sounds like a blow | Sniff: two short wet breaths in, no growl |
+| `DoubleIdle`, `DoubleAttack`, `DoubleFold`, better | Joints crack in all three | Attack: more cloth and claw, fewer joints |
 | `KrampusAttack` and `KrampusRoar`, `BigfootAttack` and `BigfootRoar` | Milder: the blow is a short roar | Attack: a grunt and the swing |
 | `Pickup` and `BodyFall` | Both are a thud in cloth | Pickup: a small hand sound, no thud |
 | `Twig` and `Crackle` | A twig breaking is a sign of a monster, the fire makes the same sound | Twig: one thicker branch |
 The finishers share sounds with the roar of the same monster. That is meant so.
+
+### Done from that list (2026-12-27 03:58 ET)
+Remixed from takes we already have, no credits used. **Brady has not heard these yet.** How alike, measured by program (1 is the same sound), old then new:
+| Name | Now | Alike with | Old | New |
+|---|---|---|---|---|
+| `WendigoIdle` (4) | A quiet, held-back sob, lower than a person, then a swallow. The roar is the same crying, let out | `WendigoRoar` | 0.62 | 0.39 |
+| `YetiSniff` (3) | Two short pulls through a big nose, then a long one, 1.45 s | `YetiAttack` | 0.71 | 0.30 |
+| `DoubleAttack` (3) | A long arm whips past, claws tear, a breath in. The blow is still at 0.60 s | `DoubleIdle` | 0.66 | 0.58 |
+
+- `Wolf` is off Bigfoot's map (`Far` in `Client/Score`). It stays on the Wendigo's.
+- `DoubleAttack` and `DoubleFold` are still fairly alike (0.69, was 0.75). Both carry its breath in, which is its mark.
+- `YetiSniff` alone could be any big animal, the program doesn't recognise the Yeti in it. On his map there is nobody else.
+- Still open: `KrampusAttack`, `BigfootAttack`, `Pickup` and `BodyFall`, `Twig` and `Crackle`.
