@@ -115,7 +115,7 @@ Row 6: wide paintbrush with dripping paint; nest of tangled branches; gate locke
 DO NOT include: text, letters, numbers, grid lines, boxes, shadows, color or gradients.
 ```
 
-## 5. Game icon and thumbnail (**done**, Brady then chose tubes and a chase instead). Attach `4-game.jpg`
+## 5. Game icon and thumbnail (**old, use part 7**, Brady then chose tubes and a chase instead). Attach `4-game.jpg`
 ```
 Use the attached picture as reference: five monsters from my game and one of its maps. Keep the monsters as designed.
 
@@ -149,3 +149,127 @@ CREATURE: a thin, tall, moth-like humanoid covered in dusty charcoal down. Two l
 ```
 CREATURE: a massive, living, white ape-like giant that leans on its knuckles. Not a skeleton: no skull face, no open ribs. Thick, dirty, ice-crusted off-white fur, blue-grey leathery face, bared yellowed teeth with short lower tusks, heavy brow, small pale eyes, enormous forearms and broad hands.
 ```
+
+## 7. New icon and thumbnails, second round (27 Dec 2026, **waiting for Brady's pictures**)
+Brady, 27 Dec 2026: *"i don't like the current one"* (the icon), and *"it gets across that we are the tik tok trend while Stilling looking high wiality"*. **Replaces part 5.** One chat, one picture to attach for all of them: `art/ui/prompts/5-icon-and-thumbnails.jpg` (our real reel, six monsters, two faces, one player).
+
+**Why these.** What everybody who saw the trend knows at once: a row of glass tubes, red room, white light from above, black shapes, a thin gold line, a white and red title. Two small games of the same trend show tubes and title too, so ours has to win by faces and quality. Big horror games on Roblox: one face, eyes on you, one clear shape. The current icon has a hat over the eyes, and at 64 pixels all of it is the same grey.
+
+**Rules from Roblox:** shows what is really in the game; no blood, wounds, firearms, or gambling in use, so nothing that looks like a slot machine or a casino wheel. The player count covers the bottom of a home picture. A home card is only about 200 pixels wide.
+
+**Ideas, ranked** (trend, readable small, feeling, curiosity, quality: 1 to 5 each, Claude's judgement, not a test)
+| Icon | Sum | | Thumbnail | Sum |
+|---|---|---|---|---|
+| **Skinwalker's grin against the glass** | 24 | | **Three tubes, gold line, one lights up, title** | 24 |
+| **Scared player, Wendigo in the tube behind** | 23 | | **"One of you": friends before the tubes, one has a monster's shadow** | 23 |
+| Wendigo's skull filling the tube | 21 | | **Two same friends, "Which one is real?"** | 22 |
+| Tube bursting, claw reaching out | 20 | | **Chase, three friends run toward us, Yeti behind** | 21 |
+| Three tubes, middle one lit | 19 | | Flashlight finds the Wendigo behind a friend | 20 |
+| Half player, half monster face | 18 | | Winner's tube bursts open | 19 |
+| Black shape in a lit tube, only eyes | 17 | | All six monsters in a row | 17 |
+| Krampus with horns, face only | 17 | | Hand on the inside of the glass, players outside | 17 |
+| Monster's hand on a player's shoulder | 16 | | Monster's own view of hiding players | 16 |
+| Gold arrow on a monster's face | 16 | | Krampus over the village roofs | 14 |
+| Yeti roaring | 15 | | Map with six monsters round it | 11 |
+
+### 7a. Icon: the grin (first choice)
+```
+The attached picture shows my real game. Top: the glass tubes that slide past a thin gold line until one monster is chosen. Middle, left to right: Wendigo, Krampus, El Silbón, Bigfoot, Yeti, Skinwalker. Bottom: the Skinwalker's face, the Wendigo's head, and a player (blocky Roblox-style character). Keep these designs in every picture of this chat.
+
+Make a square 1024x1024 game icon.
+
+SCENE: the Skinwalker is trapped inside a glass tube and presses its face and one long-fingered hand against the glass, right in front of us. Pale face, wide crooked grin, two round bright eyes staring straight at the viewer, wild black hair. Its breath fogs a small patch of the glass.
+
+COMPOSITION: the face fills about 65 percent of the picture, in the center. The two curved edges of the glass tube are clearly visible on the left and right, with the glowing white ring light at the top. A small solid gold arrow at the very top points down at the face. Behind it only a plain deep red glow. Nothing important in the corners.
+
+LIGHT: hard white light from above on the face, so the face is by far the brightest thing. Black hair and deep red background around it. Strong contrast. It must read at once at 64 pixels: eyes, grin, red, glass.
+
+STYLE: high-end realistic game key art, clean shapes, sharp eyes, no clutter, no gray haze.
+
+DO NOT include: text, letters, logos, blood, wounds, weapons, more characters, dirt all over the glass, slot machines or anything from a casino.
+```
+
+### 7b. Icon: the scared player (second choice)
+```
+Same chat, same reference picture. Make another square 1024x1024 game icon.
+
+SCENE: in front, a blocky Roblox-style player with a red beanie, seen from the chest up, looks at the viewer with wide eyes and an open, scared mouth. Directly behind and above, very close, the Wendigo stands inside a lit glass tube: bone-white deer skull, big antlers, white points of light in the eye sockets. It leans down over the player, both hands flat on the inside of the glass.
+
+COMPOSITION: two big shapes only. The player's face fills the lower half, the skull and antlers fill the upper half. The curved glass and the white ring light of the tube frame the Wendigo. Plain deep red background. Nothing important in the corners.
+
+LIGHT: white light from above on the skull, a warm light from the front on the player's face. Everything else dark. It must read at once at 64 pixels.
+
+STYLE: high-end realistic game key art. The player keeps the simple blocky shape and simple drawn face of a Roblox character.
+
+DO NOT include: text, letters, logos, blood, wounds, weapons, more characters, slot machines or anything from a casino.
+```
+
+### 7c. Thumbnail: the reel (says "the TikTok game")
+```
+Same chat, same reference picture. Make a wide 16:9 image, 1920x1080. If you can only make 1536x1024, keep the top and bottom 80 pixels free of anything important.
+
+SCENE: the moment the row of glass tubes stops. Exactly three huge tubes stand side by side in a red room and fill the picture. In the middle tube Krampus is fully lit by hard white light: horns, fur, chains, bells, bright eyes looking straight at us. In the left tube only the black shape of the Wendigo with its antlers, in the right tube only the black shape of El Silbón with his wide hat and sack, both against pale light. The two outer tubes are slightly blurred sideways, as if still sliding.
+
+A thin straight gold line runs from top to bottom through the exact center, with a small gold arrow at its top end. It passes behind Krampus's face, not over it.
+
+TEXT: at the top, in one line, in very large bold condensed capitals: WHO'S HUNTING YOU? The words WHO'S HUNTING are white, the word YOU? is red. Exactly this spelling, no other text. It may cover the tops of the tubes but not Krampus's face.
+
+COMPOSITION: must be understood at 200 pixels wide. Leave the bottom fifth plain and dark.
+
+STYLE: high-end realistic game key art, clean, deep black, deep red, white light, a little gold.
+
+DO NOT include: people, logos, blood, wounds, slot machines, wheels or anything from a casino.
+```
+
+### 7d. Thumbnail: one of you (says "your friend becomes it")
+```
+Same chat, same reference picture. Make a wide 16:9 image, 1920x1080. If you can only make 1536x1024, keep the top and bottom 80 pixels free of anything important.
+
+SCENE: four blocky Roblox-style friends stand close together and look at the viewer, seen from the waist up, each with clearly different clothes and hair. Three look scared and lean away from the fourth. The fourth, second from the right, smiles calmly. Behind them, on a bright red wall, are their four shadows. Three shadows are normal. The shadow of the smiling one is the huge Wendigo with wide antlers and long claws, rising over all of them.
+
+At the left and right edge, one lit glass tube each, empty, its door open.
+
+TEXT: top left, in very large bold condensed capitals: ONE OF YOU. The words ONE OF are white, the word YOU is red. Exactly this spelling, no other text.
+
+COMPOSITION: the antlered shadow and the four faces must be clear at 200 pixels wide. Leave the bottom fifth without anything important.
+
+STYLE: high-end realistic light and materials, simple blocky Roblox-style bodies and simple drawn faces.
+
+DO NOT include: logos, blood, wounds, weapons.
+```
+
+### 7e. Thumbnail: which one is real (makes you want to know)
+```
+Same chat, same reference picture. Make a wide 16:9 image, 1920x1080. If you can only make 1536x1024, keep the top and bottom 80 pixels free of anything important.
+
+SCENE: night at a small Appalachian farm, seen through the eyes of someone holding a flashlight. The beam lights two blocky Roblox-style players standing side by side, exactly the same: same red beanie, same black jacket, same face. Both point at each other. The left one looks scared. The right one has the Skinwalker's wide crooked grin, and behind its back, half in the dark, one long grey arm with long claws hangs down to the ground.
+
+TEXT: at the top, in one line, in very large bold condensed capitals: WHICH ONE IS REAL? The words WHICH ONE IS are white, the word REAL? is red. Exactly this spelling, no other text.
+
+COMPOSITION: both figures large, from the knees up, one in the left half and one in the right half. Clear at 200 pixels wide. Leave the bottom fifth without anything important.
+
+LIGHT: bright warm flashlight on both, dark blue night, a string of small warm lamps far behind.
+
+STYLE: high-end realistic light and materials, simple blocky Roblox-style bodies and simple drawn faces.
+
+DO NOT include: logos, blood, wounds, weapons.
+```
+
+### 7f. Thumbnail: the chase (says "fun with friends")
+```
+Same chat, same reference picture. Make a wide 16:9 image, 1920x1080. If you can only make 1536x1024, keep the top and bottom 80 pixels free of anything important.
+
+SCENE: three blocky Roblox-style friends run straight toward the viewer through deep snow on a mountain pass, flashlights in hand, scared open mouths, snow flying. Right behind them the Yeti storms after them, enormous, four times their height, arms spread wide, roaring, reddish fur covered in ice, fangs. One friend at the edge looks back over the shoulder. Far behind, a railway tunnel with one warm light.
+
+COMPOSITION: the Yeti fills the upper two thirds, his face near the center. The friends are large in the lower half, their faces above the bottom fifth. Low camera, slightly tilted. Clear at 200 pixels wide.
+
+LIGHT: bright moonlit snow, cold blue night, warm flashlight beams. Bright and easy to read, not dark. This is the one blue and bright picture of the set.
+
+STYLE: high-end realistic light and materials, simple blocky Roblox-style bodies and simple drawn faces.
+
+DO NOT include: text, logos, blood, wounds, weapons.
+```
+
+**When the pictures are back:** crop to 16:9, look at them at home size next to the others (`art/ui/game/` keeps the current ones), pick with Brady, then upload. Nothing changes on the live page before his yes.
+
+**Sources:** [Roblox on icons](https://create.roblox.com/docs/production/promotion/game-icons) and [thumbnails](https://create.roblox.com/docs/production/promotion/thumbnails); [905 thumbnails measured, Nov 2026](https://wpnews.pro/news/what-the-top-roblox-thumbnails-have-in-common-905-games-measured) (faces: 51% in the busiest quarter, 29% in the quietest; 57% without words; patterns, not proof); [Roblox: show real gameplay](https://devforum.roblox.com/t/get-your-thumbnails-ready-for-thumbnail-personalization/3226599); [card size](https://qptr.io/blog/what-makes-a-great-roblox-thumbnail); the trend itself: `../method/CINEMATICS.md`. Player numbers and pictures of other games: read from Roblox on 27 Dec.

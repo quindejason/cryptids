@@ -149,20 +149,23 @@ local breath, breathFill = gauge("Run", 36, View.Bone)
 local cold, coldFill = gauge("Flame", 12, View.Ember)
 local coldText = View.say(body, 18, { Position = UDim2.fromOffset(-60, -14), Size = UDim2.fromOffset(420, 22) })
 
--- Bottom right: what you can do, and with which key
+-- Bottom right: what you can do, and with which key. Nothing is boxed (Brady, 27 Dec: fix what isn't AAA; ART_DIRECTION: no boxes): the
+-- picture stands on the scene with a shadow of its own, under it the key and one word. While it recovers, the picture fades, the seconds
+-- stand in its place and a hairline runs out under it.
 local tools = View.group(gui, Vector2.new(1, 1), UDim2.new(1, -28, 1, -24), UDim2.fromOffset(460, 104))
 list(tools, Enum.FillDirection.Horizontal, 14, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Bottom)
 local function tool(context, action, order, icon, size)
 	local box = View.frame(tools, { Name = action, Size = UDim2.fromOffset(size + 12, size + 34), LayoutOrder = order })
-	local tile = View.frame(box, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromOffset(size, size), BackgroundColor3 = View.Black, BackgroundTransparency = 0.72 })
-	View.make("UICorner", { CornerRadius = UDim.new(0, 9) }, tile)
-	local edge = View.make("UIStroke", { Color = View.Bone, Transparency = 0.7, Thickness = 1 }, tile)
-	local pic = View.icon(tile, icon, math.round(size * 0.56), { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.46) })
-	local wait = View.frame(tile, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0), BackgroundColor3 = View.Black, BackgroundTransparency = 0.3 })
-	View.make("UICorner", { CornerRadius = UDim.new(0, 9) }, wait)
-	local number = View.tag(tile, 28, { Size = UDim2.fromScale(1, 0.92) })
-	local cap, setKey = View.key(tile, 21, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 1) })
-	cap.ZIndex = 3
+	local big = math.round(size * 0.8)
+	local top = Vector2.new(0.5, 0)
+	local shade = View.icon(box, icon, big, { AnchorPoint = top, Position = UDim2.new(0.5, 1, 0, 8), ImageColor3 = View.Black, ImageTransparency = 0.5 })
+	local pic = View.icon(box, icon, big, { AnchorPoint = top, Position = UDim2.new(0.5, 0, 0, 6) })
+	local number = View.tag(box, 28, { Position = UDim2.fromOffset(0, 6), Size = UDim2.new(1, 0, 0, big) })
+	local track = View.frame(box, { AnchorPoint = top, Position = UDim2.new(0.5, 0, 0, big + 11), Size = UDim2.fromOffset(big, 2), BackgroundColor3 = View.Black, BackgroundTransparency = 1 })
+	local wait = View.frame(track, { Size = UDim2.fromScale(0, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.1 })
+	local row = View.frame(box, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.fromOffset(170, 18) })
+	list(row, Enum.FillDirection.Horizontal, 5, Enum.HorizontalAlignment.Center, Enum.VerticalAlignment.Center)
+	local _, setKey = View.key(row, 17, {}, true)
 	local act = Inputs:WaitForChild(context):WaitForChild(action)
 	local function name() -- follows whichever device was used last
 		local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
@@ -170,8 +173,8 @@ local function tool(context, action, order, icon, size)
 	end
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(name)
 	name()
-	local words = View.tag(box, 15, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.fromScale(0.5, 1), Size = UDim2.fromOffset(130, 16), TextWrapped = false })
-	return { box = box, edge = edge, pic = pic, wait = wait, number = number, label = words, longest = 0 }
+	local words = View.tag(row, 15, { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 16), TextWrapped = false, LayoutOrder = 1 })
+	return { box = box, shade = shade, pic = pic, track = track, wait = wait, number = number, label = words, longest = 0 }
 end
 local T = {
 	Call = tool("Survivor", "Call", 0, "Call", 58),
@@ -202,10 +205,10 @@ local thumbs = View.group(gui, Vector2.new(1, 1), UDim2.new(1, 0, 1, 0), UDim2.f
 local function thumb(context, action, icon, text, x, y, size)
 	local b = View.make("TextButton", {
 		Name = action, AnchorPoint = Middle, Position = UDim2.new(1, x, 1, y), Size = UDim2.fromOffset(size, size), Text = "", Visible = false,
-		BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.42, AutoButtonColor = true,
+		BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.74, AutoButtonColor = true,
 	}, thumbs)
 	View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, b)
-	View.make("UIStroke", { Color = View.Bone, Transparency = 0.45, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
+	View.make("UIStroke", { Color = View.Bone, Transparency = 0.62, Thickness = 1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, b)
 	local pic = View.icon(b, icon, math.round(size * 0.48), { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.42) })
 	local words = View.tag(b, 13, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.78), Size = UDim2.new(1, 0, 0, 14), Text = text, TextWrapped = false })
 	local number = View.tag(b, 26, { Size = UDim2.fromScale(1, 0.86) })
@@ -409,15 +412,16 @@ local function setTool(name, shown, text, o)
 	if t then
 		t.box.Visible = shown and not touch
 		t.longest = wait > 0 and math.max(t.longest, wait) or 0
-		t.wait.Size = UDim2.fromScale(1, t.longest > 0 and wait / t.longest or 0)
+		t.wait.Size = UDim2.fromScale(t.longest > 0 and wait / t.longest or 0, 1)
+		t.track.BackgroundTransparency = wait > 0 and 0.55 or 1
 		t.number.Text = wait > 0 and tostring(math.ceil(wait)) or ""
 		t.pic.ImageTransparency = wait > 0 and 0.8 or dim
-		t.pic.ImageColor3 = o.on and Color3.fromRGB(255, 226, 170) or View.Bone
-		t.edge.Color = t.pic.ImageColor3
-		t.edge.Transparency = o.on and 0.1 or 0.7
+		t.pic.ImageColor3 = o.on and Color3.fromRGB(255, 214, 150) or View.Bone -- what is switched on glows like a lamp, with no frame round it
+		t.shade.ImageTransparency = wait > 0 and 0.85 or 0.5 + 0.5 * dim
 		t.label.Text, t.label.TextTransparency = text, o.ready and 0.1 or 0.5
 		if o.icon then
 			View.setIcon(t.pic, o.icon)
+			View.setIcon(t.shade, o.icon)
 		end
 	end
 	b.button.Visible = shown and touch
