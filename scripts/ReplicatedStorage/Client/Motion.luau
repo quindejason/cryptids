@@ -188,12 +188,7 @@ function Motion.new(char, id)
 	self.params.FilterType = Enum.RaycastFilterType.Exclude
 	self.params.FilterDescendantsInstances = { char }
 	self.params.RespectCanCollide = true
-	if spec.Counting then -- the first time something hidden turns visible the whole body is gone until that has loaded, so it is fetched now
-		task.spawn(function()
-			local shelf = game:GetService("ReplicatedStorage"):FindFirstChild("ItemShelf")
-			game:GetService("ContentProvider"):PreloadAsync({ char:FindFirstChild("SackOpen"), shelf and shelf:FindFirstChild("CountBones") })
-		end)
-	end
+	self.warm = spec.Counting and 1.5 or nil -- the first time something hidden turns visible the whole body is gone until that has loaded, so it is shown now, for a moment, far under the ground
 	self:reset()
 	return self
 end
@@ -550,6 +545,7 @@ function Motion:update(dt)
 		told = smooth(0, 1, self.tally)
 		self.countFrom = char:GetAttribute("CountFrom") or self.countFrom -- the clicks are on this beat for everybody. He finishes the bone he has when it ends
 		local at = (self.clock or workspace:GetServerTimeNow() - (self.countFrom or 0)) % count.long
+		self.warm = self.warm and self.warm > 0 and self.warm - dt or nil
 		self:bonesOut(at, told)
 		tally = told > 0 and Curve.at(count.keys, at) or nil
 		self.low = ease(self.low or 0, self.moving and 0 or 1, self.moving and 6 or 4.5, dt) -- standing still he goes down on his heels over it
@@ -991,9 +987,13 @@ function Motion:sack(layer, turns)
 			b.weld.C0 = (D.UpperTorso * self.rest.UpperTorso):Inverse() * want * CF(self.bones.Open.at) * Motion.inside(self.spec.Counting.inside[i], size)
 		end
 	end
-	if open ~= (self.opened or false) then
-		self.opened = open
-		for name, seen in { Sack = not open, SackOpen = open, SackInside = open } do
+	local early = self.warm ~= nil
+	if early and not open then
+		self:lay("Open", "UpperTorso", CF(0, -60, 0))
+	end
+	if open ~= (self.opened or false) or early ~= (self.early or false) then
+		self.opened, self.early = open, early
+		for name, seen in { Sack = not open, SackOpen = open or early, SackInside = open or early } do
 			local p = self.char:FindFirstChild(name)
 			if p then
 				p.Transparency = seen and 0 or 1
@@ -1026,12 +1026,13 @@ function Motion.inside(b, size)
 	local v = b[3]
 	return CF(V3(v[1], v[2], v[3]) * size) * ang(v[4], v[5], v[6]) * CFrame.Angles(0, 0, pi / 2)
 end
+local DEEP = CF(0, -60, 0)
 function Motion:bonesOut(at, told)
 	local count, char = self.spec.Counting, self.char
 	if not count.hold then
 		return
 	end
-	if told <= 0.001 then
+	if told <= 0.001 and not self.warm then
 		for _, b in self.inFist and { self.inFist, self.pile } or {} do
 			for _, x in b do
 				x.part:Destroy()
@@ -1048,7 +1049,7 @@ function Motion:bonesOut(at, told)
 				local w = Instance.new("Weld")
 				w.Part0, w.Part1, w.C0, w.Parent = on, p, c0, p
 				p.Transparency, p.LocalTransparencyModifier, p.Parent = 1, char.UpperTorso.LocalTransparencyModifier, char -- who plays him doesn't see his own body (Client/Eyes)
-				table.insert(list, { part = p, weld = w })
+				table.insert(list, { part = p, weld = w, c0 = c0 })
 			end
 		end
 		for _, b in count.bones do
@@ -1061,10 +1062,12 @@ function Motion:bonesOut(at, told)
 	local beat = at % count.every
 	local which = told > 0.5 and beat > count.shown[1] and beat < count.shown[2] and at // count.every + 1 or 0
 	for i, b in self.inFist do
-		b.part.Transparency = i == which and 0 or 1
+		b.part.Transparency = (i == which or self.warm) and 0 or 1
+		b.weld.C0 = (self.warm and DEEP or ID) * b.c0
 	end
 	for _, b in self.pile do
-		b.part.Transparency = self.opened and 0 or 1
+		b.part.Transparency = (self.opened or self.warm) and 0 or 1
+		b.weld.C0 = self.opened and b.weld.C0 or DEEP
 	end
 end
 
