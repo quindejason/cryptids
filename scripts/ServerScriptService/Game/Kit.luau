@@ -519,7 +519,7 @@ local Items = {
 	["Bag of salt"] = { piece = "CharmSalt", s = 1 },
 	Headlight = { piece = "ForkHeadLamp", s = 1, lie = CFrame.Angles(math.pi / 2, 0, 0) },
 	["Blue paint"] = { own = 1 }, -- Scenarios/Double
-	Bone = { piece = { "BoneThigh", "BoneArm", "BoneRibs", "BoneBack" }, s = 1, tint = rgb(216, 198, 166) }, -- art/source/timber/bones.py
+	Bone = { piece = { "BoneThigh", "BoneArm" }, s = 1, tint = rgb(172, 156, 128) }, -- art/source/timber/bones.py. Long ones only: a piece of spine in the hand didn't read as a bone
 	Flare = {
 		{ S.Cylinder, Vector3.new(1.3, 0.3, 0.3), CFrame.new(), rgb(158, 34, 26), M.Plastic },
 		{ S.Cylinder, Vector3.new(0.42, 0.31, 0.31), CFrame.new(-0.1, 0, 0), rgb(206, 190, 150), M.Cardboard },
@@ -536,7 +536,8 @@ local Noises = {
 	Dynamite = { "DynamiteBox", "DynamiteSet" }, Present = { "Pickup", "LogDrop" }, Radiator = { "Clank", "Clank" }, ["Spark plugs"] = { "Pickup", "Ratchet" }, Headlight = { "Pickup", "FuseFit" },
 }
 
-local function itemModel(name, anchored)
+-- look = which of its shapes, so a bone stays the same bone from the doorstep to the hand and back to the ground
+local function itemModel(name, anchored, look)
 	local o = Items[name]
 	local model = Instance.new("Model")
 	model.Name = name
@@ -557,7 +558,9 @@ local function itemModel(name, anchored)
 			table.insert(pieces, p)
 		end
 	elseif o.piece then
-		local piece = type(o.piece) == "table" and o.piece[math.random(#o.piece)] or o.piece
+		look = type(o.piece) == "table" and (look or math.random(#o.piece)) or nil
+		model:SetAttribute("Look", look)
+		local piece = look and o.piece[look] or o.piece
 		local p = ServerStorage.CinemaKit[piece].Solid:Clone()
 		p.Size *= o.s
 		p.CFrame = CFrame.identity
@@ -589,11 +592,11 @@ function Kit:has(name)
 	return Items[name] ~= nil
 end
 
-function Kit:carry(actor, name)
+function Kit:carry(actor, name, look)
 	actor.carrying = name
 	actor.char:SetAttribute("Carrying", name)
 	-- It lies in the left hand, and the arm is held out for it (Client/Bodies). The right hand has the flashlight.
-	local model = itemModel(name, false)
+	local model = itemModel(name, false, look)
 	local hand = actor.char:FindFirstChild("LeftHand") or actor.char:FindFirstChild("Left Arm") or actor.root
 	model:PivotTo(CFrame.identity)
 	local low = 0
@@ -640,18 +643,19 @@ function Kit:letGo(actor, used)
 	if not name then
 		return
 	end
+	local look = actor.carried and actor.carried:GetAttribute("Look")
 	self:empty(actor)
 	self:sound(Noises[name][used and 2 or 1], actor.root, used and 0.8 or 0.7, used and 90 or 45)
 	if not used then
-		local t = self:item(name, CFrame.new(actor.root.Position - Vector3.new(0, actor.hum.HipHeight + 0.9, 0)))
+		local t = self:item(name, CFrame.new(actor.root.Position - Vector3.new(0, actor.hum.HipHeight + 0.9, 0)), look)
 		if self.onDrop then
 			self.onDrop(name, t)
 		end
 	end
 end
 
-function Kit:item(name, cf)
-	local model = itemModel(name, true)
+function Kit:item(name, cf, look)
+	local model = itemModel(name, true, look)
 	local lie = Items[name].lie or CFrame.identity
 	model:PivotTo(lie)
 	local low = 0
@@ -700,7 +704,7 @@ function Kit:item(name, cf)
 					self:item(had, cf)
 				end
 			else
-				self:carry(a, name)
+				self:carry(a, name, model:GetAttribute("Look"))
 			end
 		end,
 	})
