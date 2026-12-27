@@ -21,6 +21,7 @@ View.make("UICorner", { CornerRadius = UDim.new(0, 8) }, board)
 View.make("UIStroke", { Color = View.Bone, Transparency = 0.7, Thickness = 1.5 }, board)
 local title = View.tag(board, 20, { Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -60, 0, 36), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false })
 local foot = View.tag(board, 15, { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 0, 1, -4), Size = UDim2.new(1, 0, 0, 22), TextTransparency = 0.25, TextWrapped = false })
+local quit = View.quit(View.frame(board, { Position = UDim2.fromScale(0.5, 0), Size = UDim2.fromScale(0.5, 1) }), "Close", 2 * SIZE + 3 * GAP + 33)
 local close = View.make("TextButton", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, 0, 0, -4), Size = UDim2.fromOffset(48, 44), BackgroundTransparency = 1, Text = "" }, board)
 View.icon(close, "Cross", 18, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
 
@@ -113,10 +114,12 @@ function Boxes.show(part, name, list)
 		s.button.BackgroundTransparency = list[i] ~= "" and 0.1 or 0.55
 		any = any or list[i] ~= ""
 	end
-	foot.Text = any and (View.touch() and "Tap to take it. Walk away to close" or "Click to take it. Walk away to close") or "Empty"
+	foot.Text = any and (View.touch() and "Tap to take it" or "Click to take it") or "Empty"
+	foot.Size = UDim2.new(View.touch() and 1 or 0.5, 0, 0, 22)
+	quit()
 	gui.Enabled = true
 	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
-		foot.Text = any and "Walk away to close" or "Empty"
+		foot.Text = any and "" or "Empty"
 		GuiService.SelectedObject = nil
 		for _, s in slots do
 			if s.name ~= "" then

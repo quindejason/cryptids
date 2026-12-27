@@ -176,14 +176,14 @@ Config.Pay = {
 	Rows = 5, -- names in each list on the wall
 }
 
-Config.Order = { "Chupacabra", "Mothman", "Bigfoot", "Yeti", "ElSilbon", "Wendigo", "Krampus" }
+Config.Order = { "Chupacabra", "Mothman", "Bigfoot", "Yeti", "ElSilbon", "Wendigo", "Krampus", "Double" }
 -- Put away for now (Brady, 26 Dec 2026: "it seems like more work than its worth"). Nothing a player sees names it any more. Its body, map,
 -- film and code all stay: to bring it back, add it to Order and Ready. See archive/loch-ness.md.
 Config.Archived = { "LochNess" }
 
 -- The ones a normal round can roll. The others still have their old bodies and missions: they are sealed bays in the
 -- roll, and only the F2 menu starts them. Add a name here when its monster is finished.
-Config.Ready = { "Bigfoot", "Yeti", "ElSilbon", "Wendigo", "Krampus" }
+Config.Ready = { "Bigfoot", "Yeti", "ElSilbon", "Wendigo", "Krampus", "Double" }
 
 Config.Cryptids = {
 	Chupacabra = {
@@ -319,7 +319,7 @@ Config.Cryptids.Wendigo = {
 	Win = "They went back out for people they had never met. Siding Nine is empty now.",
 	Lose = "The train was found in spring. Somebody inside was still calling.",
 	Closing = 7, -- seconds of the closing film (Client/Closing). A monster without this line has none yet
-	Film = 61,
+	Film = 0, -- 61 once Cinema/Films/Wendigo tells the new mission: the old one brings everybody back to the train
 }
 
 -- Krampus. Speed, reach and ability are a first guess from plan/our-four, quindejason's to set. His scenario is a
@@ -350,13 +350,13 @@ Config.Cryptids.Krampus = {
 	Note = "Krampus runs are a living custom that families love. The people in costume are friends. This one is ours.",
 	Win = "The bell rang in Saint Nicholas Day. The boots were full, and he had to go.",
 	Lose = "In the morning the boots stood empty in the snow. Nobody came to fetch them.",
-	Film = 59.2,
+	Film = 0, -- 59.2 once Cinema/Films/Krampus tells of the shrines and the bell too
 	Closing = 7.4, -- seconds of the closing film (Client/Closings/Krampus)
 	Deed = true, -- he is driven out, nobody leaves
 	Sweets = false, -- the bowls that make somebody faster and show them to him: one feature more than the others have (method/monster-styles.md, the budget)
 }
 
--- The Skinwalker (in code: Double). All numbers are our first guess from plan/our-four/5-the-double.md. Not in Config.Ready: only the F2 menu starts it.
+-- The Skinwalker (in code: Double). All numbers are our first guess from plan/our-four/5-the-double.md. In the draw since 27 Dec 2026.
 Config.Cryptids.Double = {
 	Name = "Skinwalker",
 	Place = "Sallow Fork, Kentucky",
