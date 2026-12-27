@@ -2,8 +2,6 @@
      a small copy of your avatar's own, with your skin and your sleeve.
        Arms.put(side, at, from, size)   every frame, for as long as it holds something: side = "Right" or "Left", at = where the palm is (world),
                                         from = where the arm comes from (world), size = 1 is as big as your real arm
-                                        long = studs from your eyes to the work: then `from` is the shoulder, outside the picture, and the arm goes all the
-                                        way there with a bent elbow. A real avatar's arm is a stub this close, and looked cut off (27 Dec 2026)
        Arms.step()                      after everything else has moved the camera. An arm nobody asked for in this frame is gone
      Only parts that stand still: no joints, no physics, no shadows. Clothes in layers (jackets as models) are left out, shirts are on. ]]
 local View = require(script.Parent.View)
@@ -66,46 +64,17 @@ local function build(char)
 	built = b
 end
 
-function Arms.put(side, at, from, size, long)
-	asked[side] = { at = at, from = from, size = size, long = long }
+function Arms.put(side, at, from, size)
+	asked[side] = { at = at, from = from, size = size }
 end
 
-local function set(arm, i, k, cf, tall) -- tall: so many times as long as it is by nature
+local function set(arm, i, k, cf)
 	local a = arm[i]
-	tall = tall or 1
-	if a.k ~= k or a.tall ~= tall then
-		a.k, a.tall = k, tall
-		a.part.Size = a.size * k * V3(1, tall, 1)
+	if a.k ~= k then
+		a.k = k
+		a.part.Size = a.size * k
 	end
 	a.part.CFrame = cf
-end
--- From the hand to a shoulder outside the picture. Both bones keep their length, only the elbow moves.
-local function whole(side, arm, a, eye)
-	local k, way = a.size, a.from - a.at
-	local far, low, high = way.Magnitude, a.long * 0.42, a.long * 0.72
-	far = math.clamp(far, high - low + 0.05, high + low - 0.02)
-	way = way.Unit
-	local along = (low * low - high * high + far * far) / (2 * far)
-	local out = -eye.UpVector * 0.75 + eye.RightVector * (side == "Right" and 0.65 or -0.65)
-	out = (out - way * out:Dot(way)).Unit
-	local elbow = a.at + way * along + out * math.sqrt(math.max(0, low * low - along * along))
-	local shoulder = a.at + way * far
-	local function turned(up)
-		local z = -eye.UpVector
-		if math.abs(up:Dot(z)) > 0.97 then
-			z = eye.LookVector
-		end
-		local x = up:Cross(z).Unit
-		return CFrame.fromMatrix(Vector3.zero, x, up, x:Cross(up))
-	end
-	local palm = CF(a.at) * turned((elbow - a.at).Unit)
-	set(arm, 1, k, palm)
-	local wrist = palm * (arm.wrist * k)
-	local nature = (arm.elbow.Y - arm.wrist2.Y) * k
-	set(arm, 2, k, CF((wrist + elbow) / 2) * turned((elbow - wrist).Unit), math.floor((elbow - wrist).Magnitude / nature * 20 + 0.5) / 20 * 1.06)
-	nature = arm[3].size.Y * k
-	set(arm, 3, k * 1.04, CF((elbow + shoulder) / 2) * turned((shoulder - elbow).Unit), math.floor(high / nature * 20 + 0.5) / 20 * 1.1)
-	arm.gone = false
 end
 
 function Arms.step()
@@ -131,9 +100,7 @@ function Arms.step()
 	local eye = workspace.CurrentCamera.CFrame
 	for _, side in { "Right", "Left" } do
 		local arm, a = built[side], asked[side]
-		if a and a.long then
-			whole(side, arm, a, eye)
-		elseif a then
+		if a then
 			local k = a.size
 			local up = (a.from - a.at).Unit -- a hand's fingers point down its Y
 			local z = -eye.UpVector -- the thumb is on top

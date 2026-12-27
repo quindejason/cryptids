@@ -12,8 +12,6 @@
        stroke  hold and pull from `from` to `to`. fast = only a quick one counts (a match). grips: a model of the thing itself moves with it, lift = from so high to so high. heap: earth or snow that goes along
                swing = { from, to }, hinge: the tool is a lever and turns there, in degrees
        beat    press at the right moment (Client/Beat). eyes = { how much higher you look, how far from above, how far away }: when this part is done somewhere else. lever: a rod from WorkKit that you pull
-               hands = { right, left, move = }: where they hold it on the pane, and how they go with every try. on = the name of a thing there (a rope): they hold that,
-               and it goes along. crank = they hold the crank of the thing itself. cord = where a starter's cord comes out
      fit with on = the name of a bone, stay = seconds: the place is that part of a living thing, and the piece has to be held there so long.
      item = how the thing you carried is held there: { at, turn, size }. pitch = how far from above you look (degrees). seconds = how long a bot takes.
      side = from where you look, as seen from the model it belongs to (else from where you stand). face = the same, as seen from the thing itself.
@@ -41,7 +39,7 @@ local function nuts(z, at, more)
 	return s
 end
 
-local Pull = { kind = "beat", n = 4, word = "PULL", say = "Pull the starter when the mark is in the light", sound = "Crank", slip = "Clank", hands = { V3(0.95, -0.55, 0.5), move = V3(0.5, -0.45, 1), cord = V3(0.55, -0.2, -0.1) } } -- every pump of Bigfoot's, once it is mended
+local Pull = { kind = "beat", n = 4, word = "PULL", say = "Pull the starter when the mark is in the light", sound = "Crank", slip = "Clank" } -- every pump of Bigfoot's, once it is mended
 return {
 	Wheel = { seconds = 7, pitch = 6, item = { V3(0, 0, 0), deg(0, 90, 0), 0.82 }, stages = { nuts(0.42, { V2(0, 0.56), V2(0, -0.56), V2(-0.56, 0), V2(0.56, 0) }) } },
 	Radiator = { seconds = 6, pitch = 10, side = V3(0, 0, -1), item = { V3(0, 0, 0), deg(0, 0, 0), 1 }, stages = { nuts(0.35, { V2(-0.95, 0.86), V2(0.95, -0.5), V2(0.95, 0.86) }) } },
@@ -89,7 +87,7 @@ return {
 	-- and his two ways out. The truck by hand, for its starter is wet: round for every cough of it, then catch the spark. The bridge: let the boards down
 	TruckStart = { seconds = 18, pitch = 14, face = V3(0, 0, -1), spot = "Lever", many = true, far = 5.6, out = 1.4, stages = {
 		{ kind = "turn", n = 11, turns = 1, at = { V2(0, 0) }, z = 0, wide = 3.4, grips = "Lever", say = "Hold and turn the crank round, not too fast", sound = "Crank", slip = "Clank", tick = "Ratchet" },
-		{ kind = "beat", n = 5, word = "START", say = "Press when the mark is in the light", sound = "Engine", slip = "Boom", hands = { crank = "Lever" } },
+		{ kind = "beat", n = 5, word = "START", say = "Press when the mark is in the light", sound = "Engine", slip = "Boom" },
 	} },
 	RopeBridge = { seconds = 18, pitch = 6, face = V3(-1, 0, 0), spot = "Lever", many = true, far = 6.4, out = 1.6, stages = {
 		{ kind = "turn", n = 18, turns = 1, at = { V2(0, 0) }, z = 0, wide = 4, grips = "Lever", say = "Hold and turn the crank round, not too fast", sound = "Lever", slip = "Clank", tick = "Ratchet" },
@@ -110,14 +108,14 @@ return {
 		{ kind = "stroke", n = 6, tool = "HandSpade", hold = aim(V3(0.72, 0.3, 0.62), V3(-0.55, 0.25, 0.8)), from = V2(1.9, 0), to = V2(0.25, 0), limit = 6.5, heap = Earth, lay = true, spread = 0.55, sink = 0.13, say = "Hold and push the earth over it", sound = "Dig", slip = "Clank" },
 	} },
 	-- and the chime: one blow for each swing of it
-	Chime = { seconds = 10, pitch = -6, far = 5, stages = { { kind = "beat", n = 7, word = "STRIKE", say = "Strike when the mark is in the light", slip = "Bones", hands = { V3(1, -0.75, 0.8), move = V3(-0.75, 0.6, -0.6) } } } },
+	Chime = { seconds = 10, pitch = -6, far = 5, stages = { { kind = "beat", n = 7, word = "STRIKE", say = "Strike when the mark is in the light", slip = "Bones" } } },
 	-- and his whole tune at the end, twice, on seven small bells. The first time it only makes him listen
 	Tune = { seconds = 20, pitch = 2, far = 5.4, stages = {
-		{ kind = "beat", n = 7, word = "RING", say = "Ring his seven notes", slip = "Clank", hands = { V3(1, -0.75, 0.8), move = V3(-0.7, 0.55, -0.6) } },
-		{ kind = "beat", n = 7, word = "RING", say = "Once more. He is listening", slip = "Clank", hands = { V3(1, -0.75, 0.8), move = V3(-0.7, 0.55, -0.6) } },
+		{ kind = "beat", n = 7, word = "RING", say = "Ring his seven notes", slip = "Clank" },
+		{ kind = "beat", n = 7, word = "RING", say = "Once more. He is listening", slip = "Clank" },
 	} },
 	-- Krampus: a bell on a post, at its rope
-	Rope = { seconds = 5, pitch = -8, far = 5, stages = { { kind = "beat", n = 4, word = "PULL", say = "Pull when the mark is in the light", slip = "Clank", hands = { on = "Rope$", V3(0, -0.1, 0.12), V3(0, -0.6, 0.12), move = V3(0, -0.7, 0.1) } } } },
+	Rope = { seconds = 5, pitch = -8, far = 5, stages = { { kind = "beat", n = 4, word = "PULL", say = "Pull when the mark is in the light", slip = "Clank" } } },
 	-- Krampus: what belongs into the boots on Saint Nicholas' eve. The present, an apple, a gingerbread heart
 	Present = { seconds = 11, pitch = 34, face = V3(0, 0, -1), stages = { -- always from the toes: from the side the circles miss the boots
 		{ kind = "fit", n = 3, say = "Fill the boots", sound = "Pickup", slip = "LogDrop", pieces = {
@@ -141,7 +139,7 @@ return {
 		{ kind = "stroke", n = 1, tool = "HandMatch", hold = deg(20, 0, -60), size = 1.35, lit = true, from = V2(-1.7, -1.1), to = V2(-0.46, -0.74), limit = 3.5, say = "And the last. Gently", sound = "FireWhoosh", slip = "Snap" },
 	} },
 	-- the big bell. Every pull is heard in the whole valley (Scenarios/Krampus)
-	BigBell = { seconds = 19, pitch = -20, far = 7, many = true, stages = { { kind = "beat", n = 14, word = "PULL", say = "Pull when the mark is in the light", slip = "Clank", hands = { on = "Rope$", V3(0, 0.1, 0.12), V3(0, -0.7, 0.12), move = V3(0, -0.9, 0.15) } } } },
+	BigBell = { seconds = 19, pitch = -20, far = 7, many = true, stages = { { kind = "beat", n = 14, word = "PULL", say = "Pull when the mark is in the light", slip = "Clank" } } },
 	-- The Yeti: the charge into the hole, then tamp it down. Gently
 	Dynamite = { seconds = 7, pitch = 52, stages = {
 		{ kind = "fit", n = 1, say = "Push the charge into the hole", sound = "DynamiteBox", slip = "LogDrop", pieces = { { model = "item", size = 0.68, from = V2(1.8, -0.3), to = V2(0, 0.15), into = 0.9, turn = aim(V3(0, 0.62, 0.79), V3(0, -0.79, 0.62)) * deg(0, 0, 90) } } },
@@ -189,7 +187,7 @@ return {
 		} },
 		{ kind = "stroke", n = 1, tool = "HandMatch", hold = deg(20, 0, 122), size = 1.35, scene = { "HandMatchbox", V3(0, -0.35, -0.2), deg(0, 0, 0), 1.35 }, from = V2(-1.15, -0.25), to = V2(1.15, -0.25), fast = 5, say = "Strike the match with one quick pull", sound = "FlareLit", slip = "Snap" },
 		{ kind = "stroke", n = 3, tool = "HandMatch", hold = deg(20, 0, 122), size = 1.35, sides = true, lit = true, from = V2(1.5, -0.5), to = V2(0.2, -0.1), limit = 5, say = "Hold it to the birch bark", sound = "FireWhoosh", slip = "Snap" },
-		{ kind = "beat", n = 4, word = "BLOW", hands = { V3(0.7, -1.05, 0.9), V3(-0.7, -1.05, 0.9), move = V3(0, 0.12, -0.1) }, say = "Blow on it when the mark is in the light", sound = "FireWhoosh", slip = "Snap" },
+		{ kind = "beat", n = 4, word = "BLOW", say = "Blow on it when the mark is in the light", sound = "FireWhoosh", slip = "Snap" },
 	} },
 	-- the engine: coal under the boiler, then the lever until she has steam
 	Coal = { seconds = 21, pitch = 34, face = V3(0, 0, 1), many = true, stages = {
@@ -216,7 +214,7 @@ return {
 	-- and the gate over a road: the chain out from between the bars, then your shoulder against it. Scenarios/Double moves the gate
 	RoadGate = { seconds = 21, pitch = 4, face = V3(0, 0, -1), out = 1, many = true, stages = {
 		{ kind = "stroke", n = 11, tool = "HandChain", hold = deg(0, 0, 0), size = 0.8, from = V2(-0.7, 0.35), to = V2(1.7, -0.45), limit = 6, say = "Hold and pull the chain through", sound = "ChainHit", slip = "Clank", tick = "Ratchet" },
-		{ kind = "beat", n = 9, word = "PUSH", hands = { V3(0.85, -0.25, 0.15), V3(-0.85, -0.25, 0.15), move = V3(0, 0.05, -0.35) }, say = "Push when the mark is in the light", sound = "GateSqueal", slip = "Clank" },
+		{ kind = "beat", n = 9, word = "PUSH", say = "Push when the mark is in the light", sound = "GateSqueal", slip = "Clank" },
 	} },
 	-- Mothman: three fuses into their clips, the numbers say which, and the main switch up with a bang
 	Power = { seconds = 7, pitch = 4, face = V3(0, 0, -1), stages = {
