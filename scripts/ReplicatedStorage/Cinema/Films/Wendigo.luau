@@ -1,14 +1,16 @@
 --[[ Northern Ontario, November 1913. A passenger train is stuck in a blizzard, and some of its passengers are out there.
-     In the way Brady liked El Silbón's: four long takes, one idea in each, nothing in a hurry. Told by the narrator of the roll.
+     In the way Brady liked El Silbón's: long takes, one idea in each, nothing in a hurry. Told by the narrator of the roll.
        1. the train, hardly to be seen; a lantern somebody dropped; the conductor sends you out
        2. you call, and nobody answers. Then the wind drops, and somebody does
        3. you dig her out, and the rope leads her home
-       4. a friend of yours follows a voice into the trees. It sounds like a person until it is seen, then it breaks. The only time the
+       4. the other half of the work: a signal fire, dark, and then it burns
+       5. the engine has steam again. That is one of the two ways out
+       6. a friend of yours follows a voice into the trees. It sounds like a person until it is seen, then it breaks. The only time the
           Wendigo is seen: far away, among trees that look like antlers, and the lantern dies as it steps out
-     Config.Cryptids.Wendigo.Film = the four "long" together.
+     Config.Cryptids.Wendigo.Film = the six "long" together.
      The storm in here is the film's own (gust in every shot), so that everybody sees it drop at the same moment.
      Sounds: the narrator (Told.. in Shared/Audio), the voices of Shared/Voices, WendigoIdle, IceOver, and from the library
-     StepSnow, Twig, FireOut. ]]
+     StepSnow, Twig, FireOut, FlareLit, FireWhoosh, Steam. ]]
 local Cinema = script.Parent.Parent
 local People = require(Cinema.People)
 local Voices = require(Cinema.Parent.Shared.Voices)
@@ -204,7 +206,7 @@ return function(f, Film)
 	end
 
 	------------------------------------------------ 3. dig
-	local LONG3 = 16
+	local LONG3 = 12.2
 	local FREE, UP, AWAY = 3.6, 4.7, 8.2 -- her face; on her feet; on her way
 	-- her way home: past the two of you, not through you, and then along the rope. s = how far she has walked
 	local way = {}
@@ -290,7 +292,92 @@ return function(f, Film)
 		end
 	end
 
-	------------------------------------------------ 4. a voice
+	------------------------------------------------ 4. a signal fire
+	local LONG_FIRE, LIT = 5.6, 2.3
+	local signal = f.map.Props.Signal2
+	local PILE = signal.Pile:FindFirstChild("Solid").Position - f.c
+	local SPOT = signal.Position - f.c -- where it is lit
+	local function kindle(t)
+		local much = ramp(t, LIT, LIT + 1.4)
+		for _, d in signal.Fire:GetDescendants() do
+			if d:IsA("Light") then
+				f:borrow(d, "Enabled", much > 0)
+				f:borrow(d, "Range", 34 + 26 * much)
+				f:borrow(d, "Brightness", 1.5 * much * (0.9 + 0.1 * sin(t * 17) * sin(t * 7.3)))
+			elseif d:IsA("ParticleEmitter") then
+				f:borrow(d, "Enabled", much > 0)
+				f:borrow(d, "TimeScale", 0.7 + 0.3 * much)
+			end
+		end
+		local out = (SPOT - PILE) * V3(1, 0, 1)
+		out = out.Unit
+		if players[1] then -- crouches at it, and gets up and back when it catches
+			local back = ramp(t, LIT + 0.5, LIT + 1.7)
+			local p = SPOT + out * (2.3 + 2.2 * back)
+			local pose = mix(Kneel, add(Stand, breath(t, 1, 1.4)), back)
+			pose = add(pose, { Waist = { -14 * (1 - back) }, Neck = { 16 * back } })
+			People.stand(f, players[1], on(p.X, p.Z, 6), PILE, pose)
+			People.reach(f, players[1], "Right", SPOT + V3(0, 0.1 + 0.15 * sin(t * 5), 0), 1 - ramp(t, LIT + 0.2, LIT + 0.7))
+			People.reach(f, players[1], "Left", SPOT + V3(0, 0.6, 0.8), 1 - ramp(t, LIT + 0.2, LIT + 0.7))
+		end
+		if players[2] then
+			local at = V3(-5.6, 0, -149)
+			People.stand(f, players[2], on(at.X, at.Z, 6), PILE, add(add(Stand, breath(t, 2, 1.4)), { RightShoulder = { 26, 0, 14 }, RightElbow = { 40 }, Neck = { 10 * much } }))
+			carry("Lantern4", players[2], "Right", -0.1, t * 0.5)
+		end
+	end
+
+	------------------------------------------------ 5. the engine
+	local LONG_STEAM = 5
+	local STACK = V3(-90.6, 17, 0) -- as in Client/Closings/Wendigo
+	local beam = {}
+	for _, d in f.map.Scenery:GetDescendants() do
+		if d.Name == "Headlight" and d:IsA("BasePart") and d.Position.X - f.c.X < -60 then
+			table.insert(beam, d)
+			for _, l in d:GetDescendants() do
+				table.insert(beam, l)
+			end
+		end
+	end
+	local smoke
+	do
+		local m = Instance.new("Model")
+		local part = Instance.new("Part")
+		part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.Transparency, part.Size = true, false, false, false, 1, V3(2, 1, 2)
+		local e = Instance.new("ParticleEmitter")
+		e.Texture, e.Rate, e.Lifetime, e.Speed, e.SpreadAngle = "rbxasset://textures/particles/smoke_main.dds", 14, NumberRange.new(2.4, 3.4), NumberRange.new(8, 12), Vector2.new(9, 9)
+		e.Size, e.Color, e.LightInfluence = NumberSequence.new(2.4, 11), ColorSequence.new(rgb(92, 94, 102)), 1
+		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.12, 0.45), NumberSequenceKeypoint.new(1, 1) })
+		e.Rotation, e.RotSpeed, e.Acceleration, e.Enabled = NumberRange.new(0, 360), NumberRange.new(-20, 20), V3(4, 1, 2), false
+		e.Parent, part.Parent, m.PrimaryPart = part, m, part
+		smoke = People.copy(f, "Smoke", m):FindFirstChildWhichIsA("ParticleEmitter", true)
+	end
+	local function steam(t)
+		f:place("Smoke", STACK)
+		smoke.Enabled = t > 0.7
+		local on_ = ramp(t, 0.5, 1.1)
+		for _, d in beam do
+			if d:IsA("Light") then
+				f:borrow(d, "Enabled", on_ > 0)
+				f:borrow(d, "Brightness", 3 * on_)
+			elseif d:IsA("Beam") then
+				f:borrow(d, "Enabled", on_ > 0.3)
+			end
+		end
+		for i = 1, 3 do -- to the step of the cab, one behind the other
+			local who = players[i]
+			if who then
+				local s = max(0, 5.4 * (t - 0.3 * i))
+				local p = V3(-86 - 5.2 * i, 0, 11.4 + 0.9 * i) + V3(1, 0, -0.16).Unit * s
+				People.stand(f, who, on(p.X, p.Z, 4.6), p + V3(20, 0, -3), add(People.step(s / 2.6, 0.85), COLD))
+				if i == 1 then
+					carry("Lantern", who, "Right", -0.1, t)
+				end
+			end
+		end
+	end
+
+	------------------------------------------------ 6. a voice
 	local LONG4 = 14.4
 	local FIRST, AGAIN, PEEK, OUT = 1.1, 8.6, 8.7, 11.9
 	local friend = players[3] or "Conductor"
@@ -349,7 +436,16 @@ return function(f, Film)
 			{ 4.4, V3(-20.8, 5.1, -102), V3(-15.2, 4.3, -90), 41 },
 			{ 6, V3(-21, 5.8, -102.4), V3(-15.2, 5, -89), 43 },
 			{ 8, V3(-21.6, 6.6, -101.8), V3(-14.6, 5.2, -84), 43 },
-			{ LONG3, V3(-21.8, 8.6, -102.6), V3(-9, 6, -56), 45, rest = true },
+			{ LONG3, V3(-21.8, 7.8, -102.4), V3(-11, 5.8, -64), 45, rest = true },
+		}),
+		rail({
+			{ 0, V3(-14.6, 6.4, -141.6), V3(-10, 6.4, -156.4), 48, rest = true },
+			{ LIT, V3(-14.4, 6.5, -141.2), V3(-9.8, 6.6, -156.2), 48 },
+			{ LONG_FIRE, V3(-13.6, 7.2, -137.6), V3(-9.2, 8.4, -156), 50, rest = true },
+		}),
+		rail({
+			{ 0, V3(-109, 6.6, 17.6), V3(-88, 9.4, 2), 50, rest = true },
+			{ LONG_STEAM, V3(-107, 6.4, 19.4), V3(-86, 9.8, 2.6), 50, rest = true },
 		}),
 		rail({
 			{ 0, V3(13.6, 5, -104.4), V3(11.4, 5.2, -94), 40 },
@@ -461,8 +557,39 @@ return function(f, Film)
 				{ 9, "ToldWendigoRope", 1 }, -- "ToldWendigoEnough" is out: the train doesn't wait for them any more
 			}, steps(0.4, 3.4, 0.51, "Player1", 0.5, 0.78), steps(AWAY + 0.5, LONG3 - 0.3, 0.52, "Edith", 0.4, 1.12)),
 		},
-		{ -- 4. not a person
-			long = LONG4, hand = 0.2, cam = fly[4],
+		{ -- 4. a signal fire
+			long = LONG_FIRE, hand = 0.18, cam = fly[4], look = NIGHT, gust = 0.3,
+			dark = function(t)
+				return max(1 - ramp(t, 0.1, 0.8), ramp(t, LONG_FIRE - 0.6, LONG_FIRE - 0.05))
+			end,
+			says = { { 0.7, 3.4, "Light the <red>signal fires</red>" } },
+			focus = { 15, 18, 0.1, 0.08 },
+			lights = {
+				flame("Lantern4", 0.8, 15),
+				{ at = V3(-30, 15, -136), look = V3(-10, 5, -157), angle = 60, color = "cold", power = 1.1, range = 50, shadow = false },
+			},
+			act = kindle,
+			bed = 0.6,
+			cues = { { 0.8, "ToldWendigoFires", 1 }, { LIT - 0.7, "FlareLit", 0.35 }, { LIT, "FireWhoosh", 0.6, { at = PILE, range = 120 } } },
+		},
+		{ -- 5. steam
+			long = LONG_STEAM, hand = 0.18, cam = fly[5], look = NIGHT, gust = 0.4,
+			dark = function(t)
+				return max(1 - ramp(t, 0.4, 1), ramp(t, LONG_STEAM - 0.6, LONG_STEAM - 0.05))
+			end,
+			says = { { 0.9, 4.4, "Then get the <red>engine</red> running, and get out" } },
+			lights = {
+				flame("Lantern", 0.8, 14),
+				{ at = V3(-70, 13, 14), look = V3(-80, 5, 3), angle = 80, color = "lamp", power = 0.8, range = 34, shadow = false },
+				{ at = V3(-118, 22, 34), look = V3(-86, 8, 0), angle = 60, color = "cold", power = 1.2, range = 80, shadow = false },
+			},
+			act = steam,
+			bed = 0.6,
+			cues = join({ { 0.9, "ToldWendigoEngine", 1 }, { 0.7, "Steam", 0.4, { at = STACK, range = 200 } }, { 1.8, "Steam", 0.4, { at = STACK, range = 200 } }, { 2.8, "Steam", 0.4, { at = STACK, range = 200 } } },
+				steps(1, LONG_STEAM - 0.4, 0.42, "Player1", 0.35, 1.05)),
+		},
+		{ -- 6. not a person
+			long = LONG4, hand = 0.2, cam = fly[6],
 			gust = 0.1,
 			look = { density = 0.56, haze = 6, exposure = 0.42, fog = rgb(138, 152, 176) }, -- pale behind it, so that it is a black shape
 			dark = function(t)

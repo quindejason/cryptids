@@ -269,7 +269,7 @@ Config.Cryptids = {
 		Case = "The tunnels are packed with dynamite, but the slides tore the wires.",
 		Win = "They blew the tunnel and didn't look back.",
 		Lose = "The dynamite is still in the rock. Nobody went back for it.",
-		Film = 0, -- the old one (Cinema/Films/Yeti, 60 s) tells the old mission on the old map. The new one comes after Brady's playtest
+		Film = 59.8, -- Cinema/Films/Yeti
 		Closing = 7, -- Client/Closings/Yeti
 	},
 }
@@ -320,7 +320,7 @@ Config.Cryptids.Wendigo = {
 	Win = "They went back out for people they had never met. Siding Nine is empty now.",
 	Lose = "The train was found in spring. Somebody inside was still calling.",
 	Closing = 7, -- seconds of the closing film (Client/Closing). A monster without this line has none yet
-	Film = 61, -- his fires aren't in it yet
+	Film = 67.8,
 }
 
 -- Krampus. Speed, reach and ability are a first guess from plan/our-four, quindejason's to set. His scenario is a
@@ -351,8 +351,7 @@ Config.Cryptids.Krampus = {
 	Note = "Krampus runs are a living custom that families love. The people in costume are friends. This one is ours.",
 	Win = "The bell rang in Saint Nicholas Day. The boots were full, and he had to go.",
 	Lose = "In the morning the boots stood empty in the snow. Nobody came to fetch them.",
-	Film = 48.8, -- all four takes: 59.2
-	Takes = { 1, 2, 3 }, -- of Cinema/Films/Krampus. 4 tells the old mission (enough boots, and he has to go)
+	Film = 67.4,
 	Closing = 7.4, -- seconds of the closing film (Client/Closings/Krampus)
 	Deed = true, -- he is driven out, nobody leaves
 	Sweets = false, -- the bowls that make somebody faster and show them to him: one feature more than the others have (method/monster-styles.md, the budget)

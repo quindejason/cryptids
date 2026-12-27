@@ -1,11 +1,12 @@
 --[[ A village on a slope in Tyrol, on the night of 5 December 1987.
-     In the way Brady liked El Silbón's: four long takes, one idea in each, nothing explained twice.
+     In the way Brady liked El Silbón's: long takes, one idea in each, nothing explained twice.
        1. boots on a doorstep, waiting for sweets, and a village that dresses up as its monster
        2. the mask carver counts: seven costumes. Bells come closer outside, and stop. He looks round, and we see it at the
           floor: a post, a post, a post, and two feet. The only time Krampus is seen, and only as an outline
        3. Saint Nicholas's sleigh lies on its side. You put one gift into the boots at a door, and the lantern beside them goes on
-       4. more gifts, and we look out of the basket they are in. It is his basket, and the lid comes down: what his kill looks like
-     Config.Cryptids.Krampus.Film = the four "long" together.
+       4. the candles of a saint's shrine, and over it the church tower: its bell rings, and that is what drives him out
+       5. more gifts, and we look out of the basket they are in. It is his basket, and the lid comes down: what his kill looks like
+     Config.Cryptids.Krampus.Film = the five "long" together.
      Sounds: MusicBox, BellsStop, BellsWalk, NaughtyList, ChainHit (ours, art/source/krampus/sounds.py), and from the library
      StepSnow, Bell, LogDrop, Knock. ]]
 local Cinema = script.Parent.Parent
@@ -198,7 +199,7 @@ return function(f, Film)
 	end
 
 	------------------------------------------------ 3. a gift for a pair of boots
-	local LONG3 = 13.2
+	local LONG3 = 11.6
 	local LIT = 8.7 -- the lantern beside the boots goes on, and a moment later the lamp over the door
 	local DOOR = 10.5
 	local GIFT = V3(-43.6, 0, 138.7)
@@ -249,7 +250,60 @@ return function(f, Film)
 		end
 	end
 
-	------------------------------------------------ 4. what the basket sees
+	------------------------------------------------ 4. a shrine, and the bell over it
+	local LONG_BELL = 9.8
+	local CANDLES = { 1, 1.8, 2.6 }
+	local RING = 5
+	local SHRINE = V3(-30, 29.5, -113.4)
+	local wicks = {}
+	for _, d in props:GetChildren() do -- by where they stand: their numbers change with the map
+		if d.Name:match("^ShrineLight%d+_%d$") and (d.Position - f.c - SHRINE).Magnitude < 2.5 then
+			table.insert(wicks, d)
+		end
+	end
+	table.sort(wicks, function(a, b)
+		return a.Position.X < b.Position.X
+	end)
+	local HOOK = props.Bell.Position + V3(0, 1.7, 0) -- it swings from here
+	local shell = { props.Bell }
+	for _, d in props.Bell:GetDescendants() do
+		if d:IsA("BasePart") then
+			table.insert(shell, d)
+		end
+	end
+	local function ring(t)
+		for i, w in wicks do
+			lit(w, t > CANDLES[i] and 1 or 0)
+		end
+		if f.cast[you] then
+			local at = on(-31.5, -110.6, 28)
+			local up = ramp(t, 3.2, 4.4)
+			local toward = V3(-30.4, 0, -114)
+			local pose = add(add(Stand, breath(t, 1)), { Neck = { 34 * up } })
+			People.stand(f, you, at, toward, pose)
+			local step = clamp((t - 0.7) / 0.8, 0, 2)
+			local n = math.floor(step)
+			local x = -31 + n + ramp(step - n, 0.45, 1)
+			local touch = 0
+			for _, c in CANDLES do
+				touch = max(touch, 1 - math.abs(t - c) / 0.35)
+			end
+			People.reach(f, you, "Right", V3(x, 29.75, -113 + 0.35 * (1 - touch)), ramp(t, 0.1, 0.6) * (1 - ramp(t, 2.8, 3.5)))
+		end
+		if f.cast[friend] then -- looks up too, when it rings
+			local at = on(-34.4, -108.6, 28)
+			People.stand(f, friend, at, V3(-31, 0, -114), add(add(add(Stand, breath(t, 2)), HOLD), { Neck = { 30 * ramp(t, 3.6, 4.6), 26 * ramp(t, 3.6, 4.6) } }))
+			carry("Lantern", friend, "Right", 0, 0, -0.1, deg(2 * sin(t * 1.7)))
+		end
+		local a = t - RING + 0.55 -- it has to swing before it can sound
+		local swing = a > 0 and 24 * ramp(a, 0, 1) * sin(a * 2.9) or 0
+		local pivot = CF(HOOK)
+		for _, d in shell do
+			f:borrow(d, "CFrame", pivot * deg(0, 0, swing) * pivot:Inverse() * f:was(d, "CFrame"))
+		end
+	end
+
+	------------------------------------------------ 5. what the basket sees
 	local LONG4 = 10.4
 	local LAMP7, QUIET, SHUT = 6.2, 7.7, 8.25
 	local EYE = V3(5.4, -6.9, 121)
@@ -322,8 +376,13 @@ return function(f, Film)
 			{ 3.2, V3(-39.4, -6, 136), V3(-44.8, -5.8, 139), 47 },
 			{ 5.2, V3(-39.6, -5, 138.4), V3(-47.2, -4.4, 133.4), 48 },
 			{ 9.3, V3(-42.6, -4.6, 139.6), V3(-49.8, -5.6, 134.2), 47 },
-			{ 12.1, V3(-44, -0.6, 141.6), V3(-49.4, 3.5, 131.2), 56, rest = true },
 			{ LONG3, V3(-44, -0.6, 141.6), V3(-49.4, 3.5, 131.2), 56, rest = true },
+		}),
+		rail({
+			{ 0, V3(-25.4, 30.4, -105.6), V3(-30.4, 29.9, -113), 44, rest = true },
+			{ 2.8, V3(-25.2, 30.3, -105.2), V3(-30.6, 30.1, -113), 44, rest = true },
+			{ 5, V3(-24.6, 29.8, -104), V3(-58, 67, -118), 40, rest = true },
+			{ LONG_BELL, V3(-24.6, 29.8, -104), V3(-58, 68, -118), 30, rest = true },
 		}),
 		function(t)
 			local tremble = 0.05 * ramp(t, QUIET, SHUT) * V3(sin(t * 31), sin(t * 37), 0)
@@ -414,13 +473,44 @@ return function(f, Film)
 			bed = 0.4,
 			cues = { { 1, "ToldKrampusGifts", 1 }, { 6.5, "ToldKrampusBoots", 1 }, { 3.6, "StepSnow", 0.45 }, { 4.3, "StepSnow", 0.5 }, { 5, "StepSnow", 0.5 }, { 5.7, "StepSnow", 0.5 }, { 7.75, "LogDrop", 0.18 }, { LIT, "Bell", 0.3, { at = V3(-50, -6, 134), range = 90, speed = 1.7 } } },
 		},
-		{ -- 4. what the basket sees
-			long = LONG4, hand = 0.1, cam = fly[4],
+		{ -- 4. a shrine, and the bell over it
+			long = LONG_BELL, hand = 0.12, cam = fly[4],
+			dark = function(t)
+				return max(1 - ramp(t, 0.35, 1), ramp(t, LONG_BELL - 0.6, LONG_BELL - 0.05)) -- a long way from the shot before
+			end,
+			says = {
+				{ 0.8, 3.2, "Light the saint's <red>shrines</red>" },
+				{ 4.2, 6.6, "Then ring the village <red>bells</red>" },
+				{ 7.2, 9.3, "And he has to <red>go</red>" },
+			},
+			focus = { function(t)
+				return 9.5 + 45 * ramp(t, 3, 4.8)
+			end, 14, 0.12, 0.08 },
+			lights = {
+				{ at = "Lantern", color = "flame", glass = glow, full = 0.5, power = 0.7, range = 14, flicker = "flame", shadow = false },
+				{ at = SHRINE + V3(0, 0.9, 1), color = "flame", power = function(t)
+					return 0.25 * (ramp(t, CANDLES[1], CANDLES[1] + 0.2) + ramp(t, CANDLES[2], CANDLES[2] + 0.2) + ramp(t, CANDLES[3], CANDLES[3] + 0.2))
+				end, range = 12, flicker = "flame", shadow = false },
+				{ at = V3(-60, 67, -118), color = "lamp", power = function(t)
+					return 1.6 * ramp(t, 3.4, 4.6)
+				end, range = 16, shadow = false }, -- in the belfry, so that the bell is seen from below
+				{ at = V3(-10, 60, -92), look = V3(-54, 62, -118), angle = 60, color = "moon", power = 1.6, range = 90, shadow = false },
+			},
+			act = ring,
+			bed = function(t)
+				return 0.4 * (1 - 0.7 * ramp(t, RING - 0.6, RING))
+			end,
+			cues = {
+				{ 0.9, "ToldKrampusShrines", 1 }, { 4.3, "ToldKrampusRing", 1 }, { 7.3, "ToldKrampusGo", 1 },
+				{ RING, "Bell", 0.7, { speed = 0.8 } }, { RING + 2.17, "Bell", 0.6, { speed = 0.8 } }, { RING + 4.33, "Bell", 0.6, { speed = 0.8 } },
+			},
+		},
+		{ -- 5. what the basket sees
+			long = LONG4, hand = 0.1, cam = fly[5],
 			dark = function(t)
 				return max(1 - ramp(t, 0.1, 0.9), ramp(t, SHUT + 0.9, SHUT + 1.5))
 			end,
 			says = {
-				{ 0.9, 4.5, "Fill enough of them before <red>midnight</red>, and he has to <red>go</red>" },
 				{ 5.1, 7.9, "His basket still has <red>room</red>" },
 			},
 			focus = { function(t)
@@ -441,7 +531,7 @@ return function(f, Film)
 				return 0.4 * (1 - ramp(t, QUIET - 0.1, QUIET + 0.05))
 			end,
 			cues = {
-				{ 1, "ToldKrampusMidnight", 1 }, { 5.1, "ToldKrampusRoom", 1 },
+				{ 5.1, "ToldKrampusRoom", 1 },
 				{ LAMP7, "Bell", 0.25, { at = V3(9, -6, 137), range = 90, speed = 1.7 } },
 				{ QUIET - 4.4, "BellsStop", 0.8 },
 				{ SHUT - 0.1, "ChainHit", 0.5 }, { SHUT + 0.32, "LogDrop", 0.9 }, { SHUT + 1.4, "Bell", 0.8 },
