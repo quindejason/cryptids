@@ -21,7 +21,8 @@ white = None                                    # the last nearly white frame in
 for f in range(0, min(T, 8 * F)):
     frame(f, 160, int(160 * H / W), tmp, "PNG")
     im = bpy.data.images.load(tmp, check_existing=False); x = np.empty(len(im.pixels), "f"); im.pixels.foreach_get(x); bpy.data.images.remove(im)
-    if x.reshape(-1, 4)[:, :3].mean() > 0.9:
+    x = x.reshape(-1, 4)[:, :3]
+    if x.mean() > 0.8 and x.std() < 0.06:     # white and the same all over: snow is bright too, but never even
         white = f
     elif white is not None:
         break
