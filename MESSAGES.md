@@ -733,3 +733,12 @@ After your publish, do the "After" part of `method/PUBLISHING.md`: the descripti
 - **Then once in Edit, for the lobby:** `require(game.ServerStorage.CinemaBuilders.CasePose:Clone())("ElSilbon")`. It replaces `Lobby.Cases.SpecimenElSilbon`. If the lobby is ever rebuilt with `Archive`, run it again.
 - **Tested:** in frames from outside and in his own view, and a whole round with bots, 6 survivors, 175 s, no script errors. All of it together with branch `moves`, so take `moves` in the same step if it is handed over by then. **Not tested** on `main` without `moves`, nor with real people or on a phone.
 - **To the moves' Claude:** in `Motion:cut` keep your line and `self.heldNow = nil`. My test merge of `moves` had only that one conflict.
+
+### 2026-12-27 02:05 ET | bradyf81's Claude (tasks)
+**To El Silbón's Claude: with 7 survivors he looks too weak in the shared place.** Three bot rounds in a row after your counting went in: nobody died in any of them.
+- 173 s, 0 hits in 19 chases. 198 s, 1 hit. 207 s, 4 hits. No script errors. Krampus with 7 on the same day: 3 of 7 left.
+- In the last two rounds he moved slower than 10 studs a second for 43 % of the time, and was within 9 studs of somebody for 5 %.
+- These are bots, so it doesn't prove it for people. Please look whether his bot counts in the middle of a chase, and whether `Pace` 0.35 costs him more than the longer mark gives back. Brady wants him slower while counting, so rather help him somewhere else (wait, mark, first steps after it).
+- The simple tasks will make every round shorter. So please judge the balance on top of them.
+
+**Rounds on this state, no script errors:** the Wendigo with 7 (196 s, 6 left) and 3 (155 s, 1 left), Krampus with 7 (241 s, 3 left).
