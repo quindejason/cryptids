@@ -165,6 +165,12 @@ function Hands.new(body, id)
 		end
 	end
 
+	local mouth = rig:FindFirstChild("SackOpen") and rig:FindFirstChild("Open", true)
+	if mouth then -- the open sack and what is inside, for the counting: both hang on this bone
+		local cf = onPart(mouth)
+		self.open = { bone = mouth, q = cf.Rotation, back = cf.Rotation:Inverse(), at = rest[mouth:FindFirstAncestorWhichIsA("BasePart").Name] * cf.Position, parts = { rig.SackOpen, rig:FindFirstChild("SackInside") } }
+	end
+
 	-- the fingers, and which way each hand points at rest
 	self.bones, self.hand = {}, {}
 	for _, side in { "Left", "Right" } do
@@ -302,8 +308,10 @@ function Hands:plan(dt, s)
 		self.tally = clamp((self.tally or 0) + dt / (s.counting and count.blendIn or -count.blendOut), 0, 1)
 		self.told = smooth(0, 1, self.tally)
 		if self.told > 0 then
-			lay(Curve.at(count.keys, (self.clock or workspace:GetServerTimeNow()) % count.long), self.told)
-			self.low = ease(self.low or 0, s.speed > 1.5 and 0 or 1, 7, dt) -- standing still he is down on his knees, and sees from there
+			self.countFrom = s.from or self.countFrom -- the beat of his body and of the clicks (Client/Motion, Client/Score)
+			self.countAt = (self.clock or workspace:GetServerTimeNow() - (self.countFrom or 0)) % count.long
+			lay(Curve.at(count.keys, self.countAt), self.told)
+			self.low = ease(self.low or 0, s.speed > 1.5 and 0 or 1, s.speed > 1.5 and 6 or 4.5, dt) -- standing still he is down on his heels, and sees from there
 			if spec.Down then
 				hold(spec.Down, self.told * self.low)
 			end
@@ -505,7 +513,9 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 		self:set(n .. "Shoulder", CF(slide) * upper)
 		self:set(n .. "Elbow", upper:Inverse() * lower)
 		self:set(n .. "Wrist", lower:Inverse() * facing(d, back) * self.hand[n])
-		if n == "Right" then
+		if n == "Left" then
+			self.palm = CF(base + at) * facing(d, back) * self.hand[n]
+		else
 			self.fist = CF(base + at) * facing(d, back) * self.hand[n] -- from the wrist at rest to where it is now
 		end
 		self:curl(n, h[10], h[11])
@@ -535,9 +545,9 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 	if bag then -- it comes round from behind his back, and takes the place of the piece of cloth in his fist
 		local o = now.Bag
 		local held = bag.fist and now.Held[1] or 0
-		bag.part.LocalTransparencyModifier = (told > 0.02 or held > 0.02) and 0 or 1
-		bag.bone.Transform = bag.back * CF(V3(o[1], o[2], o[3]) * size) * ang(o[4], o[5], o[6]) * bag.q
-		self.extra.Sack.part.LocalTransparencyModifier = (told > 0.6 or held > 0.02) and 1 or 0
+		bag.part.LocalTransparencyModifier = held > 0.02 and 0 or 1
+		self.extra.Sack.part.LocalTransparencyModifier = (told > 0.3 or held > 0.02) and 1 or 0
+		self:counts(told, self.open and base + V3(o[1] * narrow, o[2] - (1 - narrow) * 0.4, o[3]) * size, V3(o[4], o[5], o[6]))
 		local f = bag.fist
 		if f then -- swung: the whole sack hangs on his fist (the same sums as Motion:sack)
 			f.bone.Transform = ID
@@ -559,6 +569,52 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 	local dark = s.killing and self.killT and smooth(-0.28, -0.14, self.killT - spec.Kill[#spec.Kill][1]) or 0
 	self.dark = max(dark, self.dark - dt * 3)
 	return eye, self.dark
+end
+
+-- The open sack comes up at the lower right with bones in it, and one bone after the other is in his left hand.
+-- The numbers are those of his body (Moves/ElSilbon, Counting), the bones in his hand a little smaller, they are close to his eyes.
+local OWN = 0.82
+function Hands:counts(told, mouth, way)
+	local out = told > 0.02 and mouth
+	for _, p in self.open and self.open.parts or {} do
+		p.Transparency = out and 0 or 1
+	end
+	if not out then
+		for _, p in self.counted or {} do
+			p.Parent = nil
+		end
+		return
+	end
+	local Motion = require(game:GetService("ReplicatedStorage").Client.Motion)
+	local count, size = require(script.Parent.Moves[self.id]).Counting, self.size
+	local way0 = CFrame.fromMatrix(Vector3.zero, Vector3.yAxis, -Vector3.xAxis, Vector3.zAxis)
+	local z = way.Unit:Cross(Vector3.xAxis).Unit
+	local turn = CFrame.fromMatrix(Vector3.zero, way.Unit, z:Cross(way.Unit), z) * way0:Inverse()
+	local o = self.open
+	o.bone.Transform = o.back * CF(mouth - o.at) * turn * o.q
+	if not self.counted then
+		self.counted = {}
+		for i, b in count.bones do
+			self.counted[i] = Motion.bone(b[1], b[2] * OWN, size)
+		end
+		for i, b in count.inside do
+			self.counted[#count.bones + i] = Motion.bone(b[1], b[2], size)
+		end
+		for _, p in self.counted do
+			p.Anchored, p.CastShadow = true, false
+			local skin = p:FindFirstChildOfClass("SurfaceAppearance")
+			if skin then
+				skin.Color = skin.Color:Lerp(Color3.new(), 0.2) -- they are right beside his own light
+			end
+		end
+	end
+	local beat = self.countAt % count.every
+	local which = told > 0.5 and beat > count.shown[1] and beat < count.shown[2] and self.countAt // count.every + 1
+	for i, p in self.counted do
+		local inside = count.inside[i - #count.bones]
+		p.Parent = (inside or i == which) and self.rig or nil
+		p.CFrame = self.root.CFrame * (inside and CF(mouth) * turn * Motion.inside(inside, size) or self.palm * Motion.inHand(count, size))
+	end
 end
 
 function Hands:curl(side, grip, fan)
@@ -698,7 +754,7 @@ function Hands.start(View, Bodies)
 				p.LocalTransparencyModifier = 1
 			end
 		end
-		local s = { speed = (root.AssemblyLinearVelocity * V3(1, 0, 1)).Magnitude, stunned = char:GetAttribute("Stunned") == true, killing = char:GetAttribute("Killing") == true, counting = char:GetAttribute("Counting") == true, flight = char:GetAttribute("Flight") and (char:GetAttribute("DiveAt") and "Fall" or "Up"), full = math.min((char:GetAttribute("Sack") or 0) * 0.13, 0.5), still = GuiService.ReducedMotionEnabled }
+		local s = { speed = (root.AssemblyLinearVelocity * V3(1, 0, 1)).Magnitude, stunned = char:GetAttribute("Stunned") == true, killing = char:GetAttribute("Killing") == true, counting = char:GetAttribute("Counting") == true, from = char:GetAttribute("CountFrom"), flight = char:GetAttribute("Flight") and (char:GetAttribute("DiveAt") and "Fall" or "Up"), full = math.min((char:GetAttribute("Sack") or 0) * 0.13, 0.5), still = GuiService.ReducedMotionEnabled }
 		if s.killing then
 			for _, v in View.actors("Survivor") do
 				local head = v:GetAttribute("BeingKilled") and v:FindFirstChild("Head")

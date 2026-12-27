@@ -8,7 +8,8 @@
 local Game = script.Parent.Parent
 local Actors = require(Game.Actors)
 local Anywhere = require(Game.Anywhere)
-local State = game:GetService("ReplicatedStorage").State
+local ReplicatedStorage, ServerStorage = game:GetService("ReplicatedStorage"), game:GetService("ServerStorage")
+local State = ReplicatedStorage.State
 
 local DROPPED_SECONDS = 25 -- then a dropped bone goes back to its doorstep
 local WIDE = { [3] = 190, [4] = 200, [5] = 235 } -- so big is the part of the village they need, by the size of the lobby. Bigger lobbies: all of it
@@ -32,6 +33,17 @@ return function(kit)
 	local graves, tunes = all("Grave"), all("Tune")
 	local jobs = Anywhere.new(kit, "Bury his father's bones. Ring the chimes", { { icon = "Bone" }, { icon = "Chime" } })
 	kit:shelf("Bone") -- the closing film breaks his sack open
+	local shelf = ReplicatedStorage.ItemShelf
+	if not shelf:FindFirstChild("CountBones") then -- what he takes out of it when he counts (Client/Motion, Cinema/Hands)
+		local bones = Instance.new("Folder")
+		for _, name in { "BoneThigh", "BoneArm", "BoneRibs", "BoneBack" } do
+			local p = ServerStorage.CinemaKit[name].Solid:Clone()
+			p.Name = name
+			p:FindFirstChildOfClass("SurfaceAppearance").Color = Color3.fromRGB(128, 115, 90) -- dark, or a flashlight burns them white
+			p.Parent = bones
+		end
+		bones.Name, bones.Parent = "CountBones", shelf
+	end
 	local many = jobs.need + jobs.spares
 
 	------------------------------------------------------------ tonight's places

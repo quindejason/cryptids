@@ -59,6 +59,10 @@ local thump = Curve.thump
 local GRAVITY = 35 -- studs a second, every second: what falling looks like at the size of an avatar
 local NONE = { drop = 0, surge = 0, chest = 0, roll = 0, head = 0, arm = 0, lag = 0, idle = 0, sack = 0 }
 local ZERO = { 0, 0, 0 }
+local function along(d, n)
+	local z = d:Cross(n).Unit
+	return CFrame.fromMatrix(Vector3.zero, d, z:Cross(d), z)
+end
 
 local Tree = {
 	{ "Root", "LowerTorso", "HumanoidRootPart" }, { "Waist", "UpperTorso", "LowerTorso" }, { "Neck", "Head", "UpperTorso" },
@@ -549,9 +553,11 @@ function Motion:update(dt)
 	if count then -- he counts the bones in his sack while he walks, on the same beat for everybody
 		self.tally = clamp((self.tally or 0) + dt / (char:GetAttribute("Counting") and count.blendIn or -count.blendOut), 0, 1)
 		told = smooth(0, 1, self.tally)
-		local at = (self.clock or workspace:GetServerTimeNow()) % count.long
+		self.countFrom = char:GetAttribute("CountFrom") or self.countFrom -- the clicks are on this beat for everybody. He finishes the bone he has when it ends
+		local at = (self.clock or workspace:GetServerTimeNow() - (self.countFrom or 0)) % count.long
+		self:bonesOut(at, told)
 		tally = told > 0 and Curve.at(count.keys, at) or nil
-		self.low = ease(self.low or 0, self.moving and 0 or 1, 7, dt) -- standing still he goes down on his knees over it
+		self.low = ease(self.low or 0, self.moving and 0 or 1, self.moving and 6 or 4.5, dt) -- standing still he goes down on his heels over it
 		kneels = tally and count.Down and Curve.at(count.Down, at)
 	end
 	local kills = self.kill > 0.01 and spec.Kill and Curve.at(spec.Kill, self.killT or self.killEnd or 99) -- over: from how it ends
@@ -718,6 +724,16 @@ function Motion:update(dt)
 	local hx, hy, hz = layer("Head", { self.look.X, self.look.Y, self.look.Z })
 	self.told = ease(self.told or 0, char:GetAttribute("LookAt") and 1 or 0, 14, dt)
 	hx, hy = mix(hx, self.look.X, self.told), mix(hy, self.look.Y, self.told) -- in a film it looks where it is told, whatever the pose
+	if tally then -- somebody moved: his head snaps round to them (Client/Bodies), and stays there for a moment
+		if self.heard then
+			local d = flat:PointToObjectSpace(self.heard)
+			self.heardAt = V3(clamp(math.deg(math.atan2(d.Y - self.pivot.Neck.Y, V3(d.X, 0, d.Z).Magnitude)), -30, 20), clamp(math.deg(math.atan2(-d.X, -d.Z)), -78, 78), 0)
+		end
+		self.snap = ease(self.snap or 0, self.heard and 1 or 0, self.heard and 26 or 4, dt)
+		if self.heardAt then
+			hx, hy, hz = mix(hx, self.heardAt.X, self.snap * told), mix(hy, self.heardAt.Y, self.snap * told), mix(hz, 14, self.snap * told)
+		end
+	end
 	local steady = ang(hx - (spec.heft and hf.head * thump(step - 2 * hf.lag, run) or run * 2 * beat) * two + quad * (gal and gal.head or 0),
 		hy + lead + hf.head * 0.4 * cos(ph - 2 * late) * two, hz + self.bank * 0.3 - hf.roll * 0.7 * cos(ph - pi * stance - 2 * late) * two)
 	local loose = layer("HeadLoose", { spec.headLoose or 0.12, 0, 0 })
@@ -866,7 +882,11 @@ function Motion:update(dt)
 		end
 		if tally then -- one hand on the rim of the open sack, the free one in it
 			local w = told * (1 - weight) * (1 - self.stun) * (1 - self.kill)
-			local q1, q2 = self:solve(arm, (V3(layer("Mouth", ZERO)) + V3(layer(i == 1 and "Dig" or "Rim", ZERO))) * self.size + self.nudge, count.pole * V3(-s, 1, 1))
+			local q1, q2, low = self:solve(arm, (V3(layer("Mouth", ZERO)) + V3(layer(i == 1 and "Dig" or "Rim", ZERO))) * self.size + self.nudge, count.pole * V3(-s, 1, 1))
+			local point, face = V3(layer(name .. "Point", ZERO)), V3(layer(name .. "Face", ZERO))
+			if point.Magnitude > 0.05 then -- which way the fingers point and the back of the hand looks, seen from his middle
+				r3 = r3:Lerp(low:Inverse() * along(point.Unit, face) * along(-Vector3.yAxis, V3(s, 0, 0)):Inverse(), w)
+			end
 			r1, r2 = r1:Lerp(q1, w), r2:Lerp(q2, w)
 		end
 		-- a hand that holds somebody goes exactly where they are
@@ -918,10 +938,6 @@ end
      Opened = the open sack instead of the shut one: the middle of its rim is at Mouth, and it faces MouthDir. ]]
 local UP, DOWN = { 0, 1, 0 }, { 0, -1, 0 }
 local SACK_THICK = 0.75 -- from the middle of its far end to the outside
-local function along(d, n)
-	local z = d:Cross(n).Unit
-	return CFrame.fromMatrix(Vector3.zero, d, z:Cross(d), z)
-end
 -- Something long hangs from at and ends at ends (seen from the root part), and is so thick around its end. The turn around at
 -- that puts it onto the ground if it would go into it, or nil. It feels for the real ground, up to a step of 1.2 studs.
 function Motion:rests(at, ends, thick)
@@ -978,7 +994,11 @@ function Motion:sack(layer, turns)
 	local open = layer("Opened", ZERO) > 0.5
 	if open then
 		local d = V3(layer("MouthDir", UP)).Unit
-		self:lay("Open", "UpperTorso", CF(V3(layer("Mouth", ZERO)) * size + (self.nudge or Vector3.zero)) * along(d, Vector3.xAxis) * along(Vector3.yAxis, Vector3.xAxis):Inverse() * CF(-self.bones.Open.at))
+		local want = CF(V3(layer("Mouth", ZERO)) * size + (self.nudge or Vector3.zero)) * along(d, Vector3.xAxis) * along(Vector3.yAxis, Vector3.xAxis):Inverse() * CF(-self.bones.Open.at)
+		self:lay("Open", "UpperTorso", want)
+		for i, b in self.pile or {} do -- what sticks out of it
+			b.weld.C0 = (D.UpperTorso * self.rest.UpperTorso):Inverse() * want * CF(self.bones.Open.at) * Motion.inside(self.spec.Counting.inside[i], size)
+		end
 	end
 	if open ~= (self.opened or false) then
 		self.opened = open
@@ -988,6 +1008,72 @@ function Motion:sack(layer, turns)
 				p.Transparency = seen and 0 or 1
 			end
 		end
+	end
+end
+
+-- The bones he counts: one in his left hand, some that stick out of the open sack. Only drawn here, they hold nobody and nobody can touch them.
+-- The models come from ReplicatedStorage.ItemShelf.CountBones (Scenarios/ElSilbon). Without them he counts with empty hands, as before.
+function Motion.bone(name, k, size)
+	local shelf = game:GetService("ReplicatedStorage"):FindFirstChild("ItemShelf")
+	local kept = shelf and shelf:FindFirstChild("CountBones")
+	local p = kept and kept:FindFirstChild(name)
+	if not p then
+		return nil
+	end
+	p = p:Clone()
+	p.Name, p.Size, p.Massless, p.Anchored = "SackBone", p.Size * k * size, true, false
+	p.CanCollide, p.CanQuery, p.CanTouch = false, false, false
+	return p
+end
+-- Where a bone is in his left hand, from the wrist: its length lies along the thumb.
+function Motion.inHand(count, size)
+	local h = count.hold
+	return CF(V3(h[1], h[2], h[3]) * size) * ang(h[4], h[5], h[6]) * CFrame.Angles(0, pi / 2, 0)
+end
+-- And in the sack, from the middle of its mouth: its length points out of it.
+function Motion.inside(b, size)
+	local v = b[3]
+	return CF(V3(v[1], v[2], v[3]) * size) * ang(v[4], v[5], v[6]) * CFrame.Angles(0, 0, pi / 2)
+end
+function Motion:bonesOut(at, told)
+	local count, char = self.spec.Counting, self.char
+	if not count.hold then
+		return
+	end
+	if told <= 0.001 then
+		for _, b in self.inFist and { self.inFist, self.pile } or {} do
+			for _, x in b do
+				x.part:Destroy()
+			end
+		end
+		self.inFist, self.pile = nil, nil
+		return
+	end
+	if not self.inFist then
+		self.inFist, self.pile = {}, {}
+		local function hang(list, name, k, on, c0)
+			local p = Motion.bone(name, k, self.size)
+			if p then
+				local w = Instance.new("Weld")
+				w.Part0, w.Part1, w.C0, w.Parent = on, p, c0, p
+				p.Transparency, p.LocalTransparencyModifier, p.Parent = 1, char.UpperTorso.LocalTransparencyModifier, char -- who plays him doesn't see his own body (Client/Eyes)
+				table.insert(list, { part = p, weld = w })
+			end
+		end
+		for _, b in count.bones do
+			hang(self.inFist, b[1], b[2], char.LeftHand, self.rest.LeftHand:Inverse() * CF(self.pivot.LeftWrist) * Motion.inHand(count, self.size))
+		end
+		for _, b in count.inside do
+			hang(self.pile, b[1], b[2], char.UpperTorso, ID)
+		end
+	end
+	local beat = at % count.every
+	local which = told > 0.5 and beat > count.shown[1] and beat < count.shown[2] and at // count.every + 1 or 0
+	for i, b in self.inFist do
+		b.part.Transparency = i == which and 0 or 1
+	end
+	for _, b in self.pile do
+		b.part.Transparency = self.opened and 0 or 1
 	end
 end
 

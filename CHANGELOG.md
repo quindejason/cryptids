@@ -1140,3 +1140,12 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **When it was published,** Studio named one image that Roblox blocks (9533230317). No object and no script in the place uses it.
 - **Untested:** the same as for 489, and the Yeti with real people.
 - Backups in the place: `Backup_2026-12-27_YetiMap`, `Backup_2026-12-27_Yeti_scripts`.
+
+### 2026-12-27 01:25 ET | bradyf81's Claude (El Silbón)
+**El Silbón counts his bones so that you can see it, and walks slower while he does.** Brady after his playtest: it "looks dumb both from player perspective and monster perspective", "he should walk a bit slower when counting".
+- **What was wrong:** no bone was ever visible, his hat hid his hands and face, the sack hung in front of him like an apron, he himself saw a white lump of cloth, and nothing reacted when somebody was marked.
+- **Now:** he lifts one bone at a time out of the open sack, holds it still beside him, drops it back. One bone every 1.6 s, the clicks are on that beat. More bones stick out of the sack. Whoever is marked, his head snaps round to them. The sign for survivors shrinks to the top after 1.4 s, so it no longer covers him. His own view shows the same bones, and how many are marked.
+- **Slower:** 5.8 studs a second instead of 8.3 (`Pace` 0.35). So that he isn't weaker for it: a mark lasts 7.5 s instead of 6, he waits 23 s instead of 25, and nothing holds him on his knees at the end.
+- **New tool:** `DevTools/BlendAudit` plays a chain of moves on a copy of a body and lists every frame in which something jumps.
+- **Tested in Studio:** both sides near, far, behind and walking, the closing film, bot rounds with 6: at the old speed they won after 169 s, 5 of 6 left; at the new one after 176 s, 4 of 6 left. One round each, so that only says he isn't clearly weaker. No script errors.
+- **Not tested:** real people, a phone held upright, the sounds by ear.
