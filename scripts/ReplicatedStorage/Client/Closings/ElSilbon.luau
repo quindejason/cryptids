@@ -84,7 +84,7 @@ function Films.Out(stage)
 		local close = math.clamp(t / BURST, 0, 1)
 		local back = math.clamp((t - BURST) / 3, 0, 1)
 		back = back * back * (3 - 2 * back)
-		return CFrame.lookAt(stage.at(X - 7.6 + 1.2 * close - 3.4 * back, Y + 3.2 + 0.6 * back, Z - 8 + 0.8 * close - 3 * back), stage.at(X, Y + 2.9 - 0.9 * back, Z - 0.8))
+		return CFrame.lookAt(stage.at(X - 8.7 + 1.2 * close - 2.4 * back, Y + 3.2 + 0.6 * back, Z - 9.2 + 0.8 * close - 1.8 * back), stage.at(X, Y + 3.7 - 1.7 * back, Z - 0.8))
 	end)
 end
 
