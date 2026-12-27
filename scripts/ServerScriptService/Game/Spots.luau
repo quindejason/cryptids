@@ -6,9 +6,13 @@
          o.near     { position, studs } not further from it than that
          o.only     a function(position): false = not there
          o.size     how much room it needs, as a box standing on the ground
+         o.lies     what is put there lies on the ground, so long and so wide (see Spots.lie): no bumps
          o.wall     true: close to a wall, a tree or a rock, with its back (+Z) to it
      A place is good when it lies on open ground (nothing over it), is flat, dry, and free of everything solid, and when somebody can walk
      there from where they start. The spots come spread out: each one is the furthest from the ones before.
+       Spots.lie(cf, size)        the same place for something that lies on the ground (size = its length and width there): it leans with the slope and is sunk
+                                  so far that no edge of it is free. Everything that is put on the terrain by a script goes through this
+       Spots.settle(parts, from, size)  the same for what stands on the map already: from = the CFrame of its foot now
      Used by Scenarios/Wendigo (lost people) and Scenarios/Krampus (boots). ]]
 local PathfindingService = game:GetService("PathfindingService")
 local FLAT = Vector3.new(1, 0, 1)
@@ -18,6 +22,60 @@ local Spots = {}
 
 local function flat(a, b)
 	return ((a - b) * FLAT).Magnitude
+end
+
+local function under(p) -- the bare ground there
+	local rp = RaycastParams.new()
+	rp.FilterDescendantsInstances = { workspace.Terrain }
+	rp.FilterType = Enum.RaycastFilterType.Include
+	local hit = workspace:Raycast(p + Vector3.new(0, 6, 0), Vector3.new(0, -14, 0), rp)
+	return hit and hit.Position
+end
+Spots.under = under
+
+function Spots.lie(cf, size)
+	local look = (cf.LookVector * FLAT).Unit
+	local flatly = CFrame.lookAlong(cf.Position, look)
+	local rim, n, high, up, side = {}, 0, 0, 0, 0
+	local ups, sides = 0, 0
+	for i = -2, 2 do
+		for k = -2, 2 do
+			local x, z = i / 4 * size.X, k / 4 * size.Z
+			local hit = under(flatly * Vector3.new(x, 0, z))
+			if hit then
+				local y = hit.Y - cf.Position.Y
+				table.insert(rim, { x, z, y })
+				n += 1
+				high += y
+				side += x * y
+				up += z * y
+				sides += x * x
+				ups += z * z
+			end
+		end
+	end
+	if n < 15 then
+		return cf, 0
+	end
+	-- the plane that fits best, and then down until its lowest corner is in the ground
+	local a, b, c = side / sides, up / ups, high / n
+	local gap = 0
+	for _, p in rim do
+		gap = math.max(gap, a * p[1] + b * p[2] + c - p[3])
+	end
+	local x, z = Vector3.new(1, a, 0).Unit, Vector3.new(0, b, 1).Unit
+	local y = z:Cross(x).Unit
+	return flatly * CFrame.fromMatrix(Vector3.new(0, c - gap, 0), y:Cross(z).Unit, y, z), gap
+end
+
+-- The same for something that stands there already, as a list of parts: from = the CFrame of its foot now. For what a map was built with
+function Spots.settle(parts, from, size)
+	local by = Spots.lie(from, size) * from:Inverse()
+	for _, d in parts do
+		if d:IsA("BasePart") then
+			d.CFrame = by * d.CFrame
+		end
+	end
 end
 
 -- Half the width of the map, from the four walls around it.
@@ -70,6 +128,9 @@ function Spots.find(kit, count, o)
 		return foot and CFrame.lookAlong(foot, out)
 	end
 	local function free(cf)
+		if o.lies and select(2, Spots.lie(cf, o.lies)) > 0.4 then
+			return false -- too bumpy: it would have to be sunk so far that little of it is left
+		end
 		for _, d in workspace:GetPartBoundsInBox(cf * CFrame.new(0, size.Y / 2 + 0.7, 0), size, room) do
 			if d.CanCollide or d.Transparency < 1 and d.Size.Y > 2 then
 				return false

@@ -5,6 +5,14 @@
            y: how far down the screen, 0.7 if left out. room: how much of the bar is lit. once: seconds for the hook to cross it. press: every try, good or not
        b.left = 0 to 1       how much of the thing itself is left (drawn under the bar). Leave it out: no such line
        Beat.stop(b)
+     kind: what your hands do there. Small ones, low on the screen, one button for all, so that you still see and hear who comes (Brady, 27 Dec 2026: a mini-game
+     for lighting a fire or screwing something in, "js not over complicated and ez to do, and not so immersive u dont know if a monster is running up on u")
+       strike   a match: a ring closes on a flame, press when it meets the other one. It comes again by itself
+       turn     a screw or a nut: a mark goes round it, press as it crosses the light. Every good one turns the screw
+       swing    a lever, a rope: the mark swings to and fro like the thing itself, press at the end that is lit, then at the other
+       nil      the hook over the bar, as at the chain
+     quit = fn: there is a way out of it, written below, and a round X beside the button on a phone. b.loud = true: a miss that was heard.
+     Beat.flash("DONE"): one word in green, where it was, for a moment.
      Space, the A button, or one big round button under the right thumb. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -26,14 +34,15 @@ local pads = View.make("InputBinding", { Name = "Gamepad", KeyCode = Enum.KeyCod
 local gui = View.screen("Beat", 7)
 gui.Enabled = false
 local group = View.group(gui, Middle, UDim2.fromScale(0.5, 0.7), UDim2.fromOffset(460, 130))
-View.shade(View.frame(group, { Size = UDim2.fromScale(1, 1) }), "Both")
+local back = View.frame(group, { Size = UDim2.fromScale(1, 1) })
+View.shade(back, "Both")
 local word = View.tag(group, 34, { Position = UDim2.fromOffset(0, 4), Size = UDim2.new(1, 0, 0, 34), TextWrapped = false })
 local track = View.frame(group, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 52), Size = UDim2.fromOffset(360, 16), BackgroundColor3 = View.Black, BackgroundTransparency = 0.35 })
 View.make("UIStroke", { Color = View.Bone, Transparency = 0.55, Thickness = 1.5 }, track)
 local lit = View.frame(track, { AnchorPoint = Vector2.new(0.5, 0), BackgroundColor3 = View.Ember, BackgroundTransparency = 0 })
 local hook = View.frame(track, { AnchorPoint = Middle, Size = UDim2.fromOffset(6, 34), BackgroundColor3 = View.Bone, BackgroundTransparency = 0, ZIndex = 3 })
 View.make("UIStroke", { Color = View.Black, Transparency = 0.2, Thickness = 1.5 }, hook)
-local cap, setKey = View.key(group, 30, { AnchorPoint = Middle, Position = UDim2.new(0, 20, 0, 60) })
+local cap, setKey = View.key(group, 30, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0.5, -192, 0, 60) })
 local line = View.say(group, 19, { Position = UDim2.fromOffset(0, 80), Size = UDim2.new(1, 0, 0, 22), TextWrapped = false })
 local left, leftFill = View.bar(group, UDim2.new(0.5, -120, 0, 112), UDim2.fromOffset(240, 6), View.Bone)
 leftFill.AnchorPoint, leftFill.Position = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0)
@@ -44,10 +53,80 @@ local roundLine = View.make("UIStroke", { Color = View.Ember, Thickness = 4 }, r
 local roundWord = View.tag(round, 26, { Size = UDim2.fromScale(1, 1), TextWrapped = false })
 View.make("InputBinding", { Name = "Touch", UIButton = round }, act)
 context.Parent = Inputs
+local below = View.quit(group, "Cancel", 124)
+local exit = View.make("TextButton", { AnchorPoint = Middle, Position = UDim2.new(1, -176, 1, -272), Size = UDim2.fromOffset(50, 50), Text = "", BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.35, Visible = false }, gui)
+View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, exit)
+View.make("UIStroke", { Color = View.Bone, Transparency = 0.45, Thickness = 1.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, exit)
+View.icon(exit, "Cross", 20, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5) })
+
+-- The small round ones. The game itself, and beside it the word, the line and how far it is
+local DIAL, RING = 104, 92
+local small = View.group(gui, Middle, UDim2.fromScale(0.5, 0.78), UDim2.fromOffset(400, 118))
+local smallBack = View.frame(small, { Size = UDim2.fromScale(1, 1) })
+View.shade(smallBack, "Both")
+local function circle(parent, size, line, color, props)
+	local c = View.frame(parent, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(size, size) })
+	View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, c)
+	local s = View.make("UIStroke", { Color = color, Thickness = line }, c)
+	for k, v in props or {} do
+		c[k] = v
+	end
+	return c, s
+end
+local dial = View.frame(small, { AnchorPoint = Middle, Position = UDim2.new(0.5, -62, 0.5, 0), Size = UDim2.fromOffset(DIAL, DIAL) })
+circle(dial, DIAL, 1.5, View.Bone, { BackgroundColor3 = View.Black, BackgroundTransparency = 0.4 })
+local strike = View.frame(dial, { Size = UDim2.fromScale(1, 1), ZIndex = 2 })
+local aim, aimLine = circle(strike, 30, 11, View.Ember)
+local flame = View.icon(strike, "Flame", 22, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5) })
+local closing, closingLine = circle(strike, RING, 3.5, View.Bone, { ZIndex = 3 })
+local screw = View.frame(dial, { Size = UDim2.fromScale(1, 1), ZIndex = 2 })
+local _, trackLine = circle(screw, 74, 10, View.Bone)
+trackLine.Transparency = 0.82
+local arc = View.frame(screw, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), ZIndex = 2 }) -- the light, in short pieces
+local STEP, pieces = 5, {}
+for i = 1, 17 do
+	local turned = View.frame(arc, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), Rotation = (i - 9) * STEP })
+	pieces[i] = View.frame(turned, { AnchorPoint = Middle, Position = UDim2.new(0.5, 42, 0.5, 0), Size = UDim2.fromOffset(12, 5), BackgroundColor3 = View.Ember, BackgroundTransparency = 0 })
+end
+local head, headLine = circle(screw, 42, 2, View.Bone, { BackgroundColor3 = Color3.fromRGB(70, 66, 60), BackgroundTransparency = 0 })
+View.frame(head, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(30, 6), BackgroundColor3 = View.Black, BackgroundTransparency = 0.1, ZIndex = 2 })
+local hand = View.frame(screw, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), ZIndex = 4 })
+local lever = View.frame(hand, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(36, 7), BackgroundColor3 = Color3.fromRGB(150, 140, 124), BackgroundTransparency = 0 })
+View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, lever)
+local pivot = circle(screw, 14, 2, View.Bone, { BackgroundColor3 = Color3.fromRGB(70, 66, 60), BackgroundTransparency = 0, ZIndex = 5 })
+local tip = View.frame(hand, { AnchorPoint = Middle, Position = UDim2.new(0.5, 42, 0.5, 0), Size = UDim2.fromOffset(20, 6), BackgroundColor3 = View.Bone, BackgroundTransparency = 0 })
+View.make("UIStroke", { Color = View.Black, Transparency = 0.2, Thickness = 1.5 }, tip)
+local smallWord = View.tag(small, 28, { Position = UDim2.new(0.5, 6, 0, 12), Size = UDim2.fromOffset(180, 30), TextWrapped = false, TextXAlignment = Enum.TextXAlignment.Left })
+local smallLine = View.say(small, 17, { Position = UDim2.new(0.5, 6, 0, 44), Size = UDim2.fromOffset(200, 20), TextWrapped = false, TextXAlignment = Enum.TextXAlignment.Left })
+local smallLeft, smallFill = View.bar(small, UDim2.new(0.5, 6, 0, 72), UDim2.fromOffset(150, 5), View.Bone)
+local smallCap, setSmall = View.key(small, 28, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0.5, -128, 0.5, 0) })
+local smallOut = View.frame(small, { Position = UDim2.new(0.5, 6, 0, 84), Size = UDim2.fromOffset(110, 24) })
+local smallBelow = View.quit(smallOut, "Cancel", 0)
+
 local buzz = View.make("HapticEffect", { Type = Enum.HapticEffectType.UIClick }, workspace)
 
+local ROUND = { strike = true, turn = true, swing = true }
+local AIM = 0.6 -- strike: where the two rings meet
+local function light(room, turned) -- so much of the circle, round that angle
+	arc.Rotation = turned
+	for i, p in pieces do
+		p.Visible = math.abs(i - 9) * STEP <= room * 180 - STEP / 2
+	end
+end
 local function place(b)
-	local room = b.o.room or 0.2
+	local room, kind = b.o.room or 0.2, b.o.kind
+	if kind == "strike" then
+		b.zone, b.from = AIM, os.clock() + (b.zone and 0.3 or 0)
+		return
+	elseif kind == "turn" then
+		b.zone = (b.at + 0.4 + math.random() * 0.25) % 1 -- far enough ahead to see it coming
+		light(room, b.zone * 360)
+		return
+	elseif kind == "swing" then
+		b.zone = b.zone and b.zone > 0.5 and room / 2 or 1 - room / 2 -- one end, then the other
+		light(room / 2, b.zone * 180 - 180) -- the upper half of the circle, from the left to the right
+		return
+	end
 	local at
 	repeat
 		at = room / 2 + math.random() * (1 - room)
@@ -56,31 +135,73 @@ local function place(b)
 	lit.Position, lit.Size = UDim2.fromScale(at, 0), UDim2.fromScale(room, 1)
 end
 
-act.Pressed:Connect(function()
+function Beat.inside(b, more) -- is the mark in the light
+	local off = math.abs(b.at - b.zone)
+	if b.o.kind == "turn" then
+		off = math.min(off, 1 - off)
+	end
+	return off <= (b.o.room or 0.2) / 2 + (more or 0)
+end
+
+local function press()
 	local b = now
-	if not b or os.clock() < b.waits then
+	if not b or b.ends or os.clock() < b.waits then
 		return
 	end
 	-- a phone is a little harder to hit in time
-	local good = math.abs(b.at - b.zone) <= (b.o.room or 0.2) / 2 + (View.touch() and 0.03 or 0.012)
+	local good = Beat.inside(b, View.touch() and 0.03 or 0.012)
 	b.waits, b.was, b.wasAt = os.clock() + (good and 0.45 or 0.7), good, os.clock()
 	b.o.press(good)
 	if good then
+		b.good += 1
 		place(b)
 		buzz:Play()
 	else
+		if b.o.kind == "strike" then
+			b.from = os.clock() + 0.6 -- it broke: the next match
+		end
 		Sounds.play("Swing", 0.3, 0.8)
+	end
+end
+act.Pressed:Connect(press)
+UserInputService.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 and now and now.o.quit and not View.menu then -- a click does it as well
+		press()
+	end
+end)
+exit.Activated:Connect(function()
+	if now and now.o.quit then
+		now.o.quit()
 	end
 end)
 
 function Beat.start(o)
-	local b = { o = o, from = os.clock(), waits = os.clock() + 0.25, at = 0 }
+	local b = { o = o, from = os.clock(), waits = os.clock() + 0.25, at = 0, good = 0, turned = 0 }
 	now = b
 	place(b)
 	word.Text, line.Text, roundWord.Text = o.word, o.line, o.word
-	group.Position = UDim2.fromScale(0.5, o.y or 0.7)
+	smallWord.Text = o.word
+	small.Visible, group.Visible = ROUND[o.kind] == true, not ROUND[o.kind]
+	strike.Visible, screw.Visible = o.kind == "strike", o.kind ~= "strike"
+	head.Visible, lever.Visible, pivot.Visible = o.kind == "turn", o.kind == "swing", o.kind == "swing"
+	group.Position, back.Size = UDim2.fromScale(0.5, o.y or 0.7), UDim2.fromScale(1, 1)
 	context.Enabled, gui.Enabled = true, true
+	track.Visible = true
 	return b
+end
+
+function Beat.flash(text)
+	if now and not now.ends then
+		return -- something else needs the place
+	end
+	now = { o = { word = text, line = "" }, from = os.clock(), waits = 0, at = 0, ends = os.clock() + 0.9 }
+	small.Visible, group.Visible = false, true
+	word.Text, line.Text, word.TextColor3 = text, "", Good
+	group.Position = UDim2.fromScale(0.5, 0.76)
+	context.Enabled, gui.Enabled = false, true
+	track.Visible, left.Visible, round.Visible, cap.Visible, exit.Visible = false, false, false, false, false
+	back.Size = UDim2.new(1, 0, 0, 44) -- only as high as the one word
+	below(true)
 end
 
 function Beat.stop(b)
@@ -95,9 +216,33 @@ function Beat.step(dt)
 	if not b then
 		return
 	end
+	if b.ends then
+		if os.clock() > b.ends then
+			Beat.stop(b)
+		end
+		return
+	end
+	local kind = b.o.kind
+	line.Text, line.TextColor3 = b.loud and "Missed. That was loud" or b.o.line, b.loud and View.Red or View.Bone
+	below(not b.o.quit)
+	exit.Visible = b.o.quit ~= nil and View.touch()
 	local once = b.o.once or 0.85
-	local k = (os.clock() - b.from) / once % 2
-	b.at = k < 1 and k or 2 - k
+	local k = (os.clock() - b.from) / once
+	if kind == "strike" then
+		b.at = math.max(0, k) % 1
+	elseif kind == "turn" then
+		b.at = k % 1
+	elseif kind == "swing" then
+		b.at = 0.5 - 0.5 * math.cos(k * math.pi) -- slow at both ends, as a lever is
+	else
+		k %= 2
+		b.at = k < 1 and k or 2 - k
+	end
+	local inside = os.clock() >= b.waits and Beat.inside(b, -0.02)
+	if inside ~= b.inside then
+		b.inside = inside
+		gui:SetAttribute("Now", inside) -- for DevTools/WorkBench
+	end
 	hook.Position = UDim2.fromScale(b.at, 0.5)
 	local since = b.wasAt and os.clock() - b.wasAt or 9
 	local flash = math.max(0, 1 - since * 3)
@@ -110,7 +255,38 @@ function Beat.step(dt)
 	leftFill.Size = UDim2.fromScale(math.clamp(b.left or 0, 0, 1), 1)
 	local touch = View.touch()
 	round.Visible, cap.Visible = touch, not touch
-	setKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and pads.KeyCode or keys.KeyCode)
+	local key = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and pads.KeyCode or keys.KeyCode
+	setKey(key)
+	if not ROUND[kind] then
+		return
+	end
+	setSmall(key)
+	smallCap.Visible = not touch
+	smallBelow(not b.o.quit)
+	smallLine.Text, smallLine.TextColor3 = line.Text, line.TextColor3
+	smallWord.TextColor3 = word.TextColor3
+	smallLeft.Visible, smallFill.Size = left.Visible, leftFill.Size
+	dial.Position = UDim2.new(0.5, -62 + (not b.was and math.sin(since * 60) * 6 * flash or 0), 0.5, 0)
+	if kind == "strike" then
+		local wide = RING - (RING - 12) * b.at
+		closing.Size = UDim2.fromOffset(wide, wide)
+		closingLine.Color = hook.BackgroundColor3
+		closingLine.Transparency = os.clock() < b.from and 1 or 0
+		local meet, half = RING - (RING - 12) * AIM, (RING - 12) * (b.o.room or 0.2) / 2 -- as wide as the light is long
+		aim.Size, aimLine.Thickness, aimLine.Color = UDim2.fromOffset(meet - half, meet - half), half, lit.BackgroundColor3
+		local far = math.clamp(b.left or 0, 0, 1)
+		flame.ImageColor3 = View.Bone:Lerp(View.Ember, math.max(far, b.was and flash or 0))
+		flame.Size = UDim2.fromOffset(18 + 8 * far, 18 + 8 * far)
+	else
+		hand.Rotation = kind == "swing" and b.at * 180 - 180 or b.at * 360
+		tip.BackgroundColor3 = hook.BackgroundColor3
+		for _, p in pieces do
+			p.BackgroundColor3 = lit.BackgroundColor3
+		end
+		b.turned += (b.good * 90 - b.turned) * (1 - math.exp(-14 * dt))
+		head.Rotation = b.turned
+		headLine.Color = hook.BackgroundColor3
+	end
 end
 
 return Beat

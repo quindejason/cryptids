@@ -265,6 +265,7 @@ promptButton.InputBegan:Connect(function(input)
 		return
 	end
 	if current and input.UserInputType == Enum.UserInputType.Touch then
+		View.finger = input
 		current:InputHoldBegin()
 	end
 end)
@@ -282,8 +283,10 @@ local function showPrompt()
 		setPromptKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.ButtonX or View.touch() and "Tap" or Enum.KeyCode.E)
 		return
 	end
+	local current = View.holding or current -- what you hold stays, wherever you look
 	local ok = current ~= nil and current:IsDescendantOf(workspace) and View.playing() and current:GetAttribute("ForRole") == View.role() and not View.char():GetAttribute("Taken")
-	ok = ok and not View.searching
+	View.prompting = ok -- one thing to press at a time: no other hint beside it (Client/Vault)
+	ok = ok and not View.searching and not View.tapping
 	promptButton.Visible = ok
 	if not ok then
 		return
@@ -291,15 +294,26 @@ local function showPrompt()
 	Cues.busy = true -- its own line makes room
 	promptText.Text, promptObject.Text = current.ActionText, current.ObjectText
 	promptObject.Visible = current.ObjectText ~= ""
+	local job = current:GetAttribute("Job") == true -- you keep it down for as long as you work (Game/Kit)
+	local busy = job and View.holding ~= nil
+	if job then
+		promptObject.Text, promptObject.Visible = not busy and "Hold" or View.char().Humanoid.MoveDirection.Magnitude > 0.1 and "Stand still" or "Keep holding", true
+	end
+	promptObject.TextTransparency = job and 0 or 0.3
+	promptText.TextColor3 = busy and Color3.fromRGB(150, 214, 186) or View.Bone
+	promptBar.Size, promptBar.Position = UDim2.fromOffset(job and 300 or 220, job and 10 or 3), UDim2.new(0.5, job and -150 or -110, 0, 64)
+	promptFill.BackgroundColor3 = busy and Color3.fromRGB(150, 214, 186) or View.Bone
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
-	setPromptKey(pad and current.GamepadKeyCode or View.touch() and "Tap" or current.KeyboardKeyCode)
+	setPromptKey(pad and current.GamepadKeyCode or View.touch() and (job and "Hold" or "Tap") or current.KeyboardKeyCode)
 	local fraction = 0
-	if current:GetAttribute("Station") then
+	if job then
+		fraction = View.char():GetAttribute("WorkDone") or current:GetAttribute("Work") or 0
+	elseif current:GetAttribute("Station") then
 		fraction = current.Parent:GetAttribute("Work") or 0
 	elseif holdStart and current.HoldDuration > 0 then
 		fraction = (os.clock() - holdStart) / current.HoldDuration
 	end
-	promptBar.Visible = current:GetAttribute("Station") == true or (holdStart ~= nil and current.HoldDuration > 0.2)
+	promptBar.Visible = job and (busy or fraction > 0) or current:GetAttribute("Station") == true or (holdStart ~= nil and current.HoldDuration > 0.2)
 	promptFill.Size = UDim2.fromScale(math.clamp(fraction, 0, 1), 1)
 end
 
@@ -348,7 +362,7 @@ end
 local later -- a line that came while your hands were busy (Client/Work), or in a finisher, on both sides of it: it would lie across the picture
 local function busy()
 	local char = View.char()
-	return View.working or View.away ~= nil or char ~= nil and (char:GetAttribute("BeingKilled") or char:GetAttribute("Killing")) or false
+	return View.tapping ~= nil or View.away ~= nil or char ~= nil and (char:GetAttribute("BeingKilled") or char:GetAttribute("Killing")) or false
 end
 function Hud.hint(text)
 	if busy() then

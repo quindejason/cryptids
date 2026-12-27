@@ -67,7 +67,7 @@ local function hands(dt)
 		weld.C0 = weld.Part0.CFrame:Inverse() * workspace.CurrentCamera.CFrame
 			* CFrame.new(-0.43 * far + math.sin(stride) * rock, -0.33 * far - size.Y / 2 - math.abs(math.cos(stride)) * rock, -far)
 			* CFrame.Angles(0, math.rad(turn), math.sin(stride) * rock * 0.5) * middle
-		if not View.working then -- your left hand is under it
+		do -- your left hand is under it
 			local low = math.max(-0.33 * far - size.Y, -0.6 * far)
 			local eye = workspace.CurrentCamera.CFrame
 			Arms.put("Left", (eye * CFrame.new(-0.43 * far + math.sin(stride) * rock, low - math.abs(math.cos(stride)) * rock, -far * 0.97)).Position, (eye * CFrame.new(-0.95 * far, -1.5 * far, -0.2 * far)).Position, 0.24 * far)
@@ -75,7 +75,7 @@ local function hands(dt)
 	end
 	for _, p in item:GetChildren() do
 		if p:IsA("BasePart") then
-			p.LocalTransparencyModifier = View.working and 1 or 0 -- Client/Work shows its own
+			p.LocalTransparencyModifier = 0
 		end
 	end
 end
