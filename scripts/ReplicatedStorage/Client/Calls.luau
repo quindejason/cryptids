@@ -9,6 +9,7 @@ local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
 local Mimic = require(script.Parent.Mimic)
+local Faces = require(script.Parent.Faces)
 local Voices = require(View.State.Parent.Shared.Voices)
 local State = View.State
 local Inputs, Action = ReplicatedStorage:WaitForChild("Inputs"), ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Action")
@@ -136,11 +137,6 @@ local function choose(i)
 	end
 	if type(open) == "string" then
 		Action:FireServer("Call", o.line)
-	elseif open.faces then -- the Skinwalker chooses whose face (Game/Disguise)
-		if o.locked then
-			return
-		end
-		Action:FireServer("Ability", { face = o.face })
 	else
 		local camera, root = workspace.CurrentCamera, View.char().PrimaryPart
 		local params = RaycastParams.new()
@@ -209,22 +205,6 @@ local function options(role)
 		end
 		return out
 	end
-	if State:GetAttribute("Cryptid") == "Double" then
-		local me = View.char()
-		for _, s in View.actors("Survivor") do
-			local id = s:GetAttribute("FaceId")
-			if id and s:GetAttribute("Alive") then
-				local much = me:GetAttribute("Face" .. id) or 0
-				local near = (s.PrimaryPart.Position - me.PrimaryPart.Position).Magnitude < 60
-				local name = s:GetAttribute("DisplayName") or "?"
-				table.insert(out, { face = id, locked = much < 1, rank = much < 1 and 2 or near and 1 or 0, words = name .. (much < 1 and " (" .. math.floor(much * 100) .. "% learned)" or near and " (is close)" or "") })
-			end
-		end
-		table.sort(out, function(a, b)
-			return a.rank < b.rank or a.rank == b.rank and a.face < b.face
-		end)
-		return out
-	end
 	local names, kinds = string.split(State:GetAttribute("Lost") or "", ","), shuffled(Voices.Copied)
 	local from = math.random(#names)
 	for i = 1, 7 do
@@ -272,7 +252,7 @@ local function start(role)
 	count = #list
 	open, openedAt, over, View.calling = role, os.clock(), nil, true
 	if role == "Cryptid" then
-		open = { look = workspace.CurrentCamera.CFrame.LookVector, faces = State:GetAttribute("Cryptid") == "Double" }
+		open = { look = workspace.CurrentCamera.CFrame.LookVector }
 	end
 	for i, chip in chips do
 		local a = (i - 1) / math.max(1, #list) * math.pi * 2
@@ -281,9 +261,8 @@ local function start(role)
 		chip.button.Visible = list[i] ~= nil
 		chip.words.Text = list[i] and list[i].words or ""
 	end
-	local faces = role == "Cryptid" and open.faces
-	heading.Text = role == "Survivor" and "CALL OUT" or faces and "BORROW A FACE" or "BORROW A VOICE"
-	under.Text = role == "Survivor" and "Everybody near hears it" or faces and "Whoever sees you fold will know" or "It comes from where you looked"
+	heading.Text = role == "Survivor" and "CALL OUT" or "BORROW A VOICE"
+	under.Text = role == "Survivor" and "Everybody near hears it" or "It comes from where you looked"
 	own.Visible = role == "Survivor"
 	middle.Size = UDim2.fromOffset(280, role == "Survivor" and 118 or 74)
 	middle.Position = UDim2.fromScale(0.5, role == "Survivor" and 0.52 or 0.49)
@@ -301,11 +280,6 @@ local function stop() -- the key goes up: what the mouse points at, or for a sho
 	if over then
 		choose(over)
 	elseif held < 0.28 then
-		if type(open) == "table" and open.faces then
-			Action:FireServer("Ability") -- the last one again
-			close()
-			return
-		end
 		choose(open == "Survivor" and 1 or math.random(math.max(1, count)))
 	else
 		close()
@@ -333,13 +307,10 @@ end
 -- Controls sends the Wendigo's ability key here. True: the wheel deals with it.
 function Calls.ability(down)
 	local id = State:GetAttribute("Cryptid")
-	if id == "Double" and down then
-		local me = View.char()
-		if me and (me:GetAttribute("Masked") or me:GetAttribute("Casting")) then
-			Action:FireServer("Ability")
-			return true
-		end
-	elseif id ~= "Wendigo" and id ~= "Double" then
+	if id == "Double" then -- it chooses a face, not a voice
+		Faces.ability(down)
+		return true
+	elseif id ~= "Wendigo" then
 		return false
 	end
 	if down then
@@ -353,6 +324,7 @@ end
 local Names = { ManA = "Man A", ManB = "Man B", ManC = "Man C", WomanA = "Woman A", WomanB = "Woman B", WomanC = "Woman C" }
 function Calls.step()
 	stepHeard()
+	Faces.step()
 	if open then
 		if not View.playing() or View.menu then
 			close()
@@ -363,7 +335,6 @@ function Calls.step()
 			local on = over == i
 			chip.button.BackgroundColor3 = on and View.Bone or Color3.fromRGB(12, 11, 10)
 			chip.button.BackgroundTransparency = on and 0.05 or 0.25
-			chip.words.TextTransparency = chip.option and chip.option.locked and 0.55 or 0
 			chip.words.TextColor3, chip.number.TextColor3 = on and View.Ink or View.Bone, on and View.Ink or View.Bone
 			chip.number.Visible = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 			chip.edge.Transparency = on and 0 or 0.7
