@@ -37,7 +37,8 @@ A scenario only says `kit:task(part, { action = "Bolt on the wheel", job = "Whee
 - **The server counts.** A step faster than a quarter of a second throws you out; a slip is only heard, never trusted for anything else.
 - **Bots** stand there for the job's `seconds`. They don't take it out of a person's hands.
 - `side`, `pitch`, `out` choose where you look from. Look at every new job at 844x390 with `WorkBench`: both ends of a movement must be on the screen and clear of the buttons.
-- Non-solid things between your eyes and the work (a rope post, a twig) are hidden while you work (`between` in `Client/Work`).
+- Non-solid things between your eyes and the work (a rope post, a twig) are hidden while you work (`between` in `Client/Work`). If the place is one piece of something bigger, a pump for example, write `whole = true` or all of it is hidden.
+- `pour` can show a model of its own: `model = "HandCan"`.
 - Bare metal burns out white in a torch this close: the torch goes down to 0.3 (`Client/Night`), the tools are tinted grey.
 
 ## Where the idea comes from
@@ -50,11 +51,12 @@ Every round is two jobs now, and the second one is somewhere else and louder. Th
 
 | Monster | First | Second | Kinds of work |
 |---|---|---|---|
-| Bigfoot | find the parts, fix the truck | winch log jams off the creek (2 of 3), then start the truck and drive | crank round and round; the jam sinks into the water |
-| El Silbón | bury the bones | ring chimes (2 to 4 of 7, by the number of players). At the end all seven ring and he has to stand and listen | strike in the light |
-| Wendigo | bring the lost to the train | the boiler has gone cold: firewood to any car (as many as are alive, 2 to 6; three piles to spare) | two throws onto the pile |
+| Bigfoot (new, 26 Dec evening) | winch log jams loose and mend pumps, in any order | crank the truck, or let the rope bridge down | crank round 12 times; five different repairs (belt, fuel, plugs, hose, twigs), then pull the starter in the light |
+| El Silbón | bury a bone in any of six graves | ring chimes. The end: his whole tune on seven bells, twice, at the chapel or the school | strike in the light |
+| Wendigo (new, 26 Dec evening) | dig out the lost and light signal fires, in any order | engine: coal and lever, or handcar: ice and pumping | three logs, a match, hold it to the bark, blow (14 s). Digging 10 s, the two ways out 20 s |
 | Yeti | find the dynamite, set it | the plunger: pull it up in strokes, push it down | stroke up, stroke down |
-| Krampus | the boots | the bells. **Waits for four hand bells on the new village map** (`Bell1..4`) | |
+| Krampus (new, 26 Dec evening) | boots with a present beside them and shrines of Saint Nicholas, in any order | the big bell, at the church or at the mine | six gifts into six boots (11 s); a match and a candle, three times (12 s); fourteen pulls at a rope (19 s) |
+| Mothman | power at the boxes | open the ways over the river, then cross | hang the lines on the right hooks, then the lever (`Power`) |
 | Skinwalker (branch `double`) | paint the doors blue | burn its nests, then out by one of three roads | four strokes of the brush; strike a match, hold it to the hair on both sides |
 
 - `Kit:several(list, o)`: the same job at several places, only `need` of them. When enough are done the others close by themselves.
@@ -62,3 +64,4 @@ Every round is two jobs now, and the second one is somewhere else and louder. Th
 - `DevTools/RoundBench`: whole rounds with bots from one line, for all monsters, with times for every stage and the errors of both sides.
 
 **Whole rounds with six bots and a peaceful monster (26 Dec 2026).** This is only the time the work takes, not a real hunt: Krampus 170 s, Yeti 217 s, El Silbón 183 s, Bigfoot 313 s, Wendigo 269 s.
+- **Work with targets on a thing that has a front** (boots, a shrine): give the job `face = V3(0, 0, -1)`. Without it the picture comes from where the player stands, and from the side the circles miss the boots (Krampus, 26 Dec 2026).

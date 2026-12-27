@@ -8,10 +8,11 @@
      Buildings for people only: Widow, Harpist, RanchHand, Ferryman, CheeseHouse, FieldHouse, FisherHut, Vault, Crib, the latrines, and the back rooms of the shop, the chapel, the school and the ranch.
 
      In Props, for scripts:
-       Doorstep1..11    where he leaves a bone (attribute House = whose door it is). 1 to 7 are the ones the scenario uses
-       Grave            where the bones go. A box nobody sees over the open pit
+       Doorstep1..14    where he leaves a bone (attribute House = whose door it is)
+       Grave1..6        open graves with a cross and candles, one in every part of the map (also Grave = the first, under the lone tree). A box nobody sees over the pit
+       Tune1, Tune2     a row of seven small bells, in the chapel and at the school: his whole tune is played there at the end
        Hide1..n, Box1..n, Topple1..n       as on every map, see Forge and method/MAPS-REMAKE.md
-       Chime1..7        reeds and a bone that hang from a branch, lowest note first (attribute Note), far apart: room for a second objective
+       Chime1..9        reeds and a bone that hang from a branch, far apart
        Niche1..7 (Note, Rings), Altar, Bell (chapel), SchoolBell, Kennel, Radio (it plays), Barge, WindWheel (Sway)
      Lamps that code may switch: every "Flame" and "Bulb" part has its light inside. ]]
 local K = require(script.Parent.MapKit)
@@ -58,6 +59,8 @@ local WAYS = {
 	{ -72, 188, -110, 176, 5 }, { -110, 176, -146, 170, 5 }, { -146, 170, -176, 142, 5 }, { -176, 142, -192, 92, 5 }, { 46, 160, 74, 172, 5 }, { 74, 172, 98, 150, 5 }, { 98, 150, 96, 112, 5 },
 	-- the palms and the graveyard
 	{ -128, -140, -148, -160, 4 }, { -148, -160, -172, -166, 4 }, { -128, -140, -110, -164, 4 }, { 170, -146, 186, -150, 4 }, { 186, -150, 198, -160, 4 }, { 186, -150, 194, -136, 4 },
+	-- to the new graves (26 Dec 2026, evening). Two of them join banks that ended apart, so there is a way round
+	{ -183, 112, -172, 112, 4 }, { -13, 138, 2, 138, 4 }, { 2, 138, 47, 134, 4 }, { 88, 30, 124, 36, 4 }, { 124, 36, 118, 88, 4 }, { -128, -140, -108, -134, 4 },
 }
 local STREET = 5
 -- knee-deep water between stakes
@@ -68,7 +71,9 @@ local FORDS = {
 }
 -- the ranch, the field, the palms, the graveyard, the herons, the mud under the cargo boat: middle x z, half sizes
 local LANDS = { { -214, 29, 36, 67 }, { 0, 192, 76, 42 }, { -138, -158, 34, 22 }, { 190, -154, 28, 24 }, { 202, -58, 10, 8 } }
-local PADS = { { 2, 2, 50, 36, 1 }, { -204, -12, 22, 22, 0.9 }, { 47, 214, 9, 7, 0.9 }, { 14, -152, 10, 12, 1.9 }, { 24, -178, 9, 9, 1.5 }, { 112, 154, 9, 17, -1.3 } } -- x, z, half sizes, height
+-- open graves with a cross: middle x z, height of the ground, yaw 0 or 180. Whoever carries a bone has one 45 to 130 studs away
+local GRAVES = { { 14, -152, 1.9, 180 }, { -172, 112, 1.2, 0 }, { 2, 138, 1.2, 180 }, { 124, 36, 1.2, 0 }, { -108, -134, 1.2, 180 }, { 184, -134, 1.1, 180 } }
+local PADS = { { 2, 2, 50, 36, 1 }, { -204, -12, 22, 22, 0.9 }, { 47, 214, 9, 7, 0.9 }, { 14, -152, 10, 12, 1.9 }, { 24, -178, 9, 9, 1.5 }, { 112, 154, 9, 17, -1.3 }, { 130, -26, 5, 11, 1.2 } } -- x, z, half sizes, height
 
 local function fords(x, z)
 	local d = 1e9
@@ -140,9 +145,17 @@ local function level(x, z) -- without the puddles
 			y += (h[5] - 0.25 - y) * ease(12, 3, far)
 		end
 	end
-	local far = K.toBox(x, z, 14, -152, 1.2, 3.6) -- the pit
-	if far < 3.4 then
-		y -= 1.7 * ease(3.4, 0.6, far)
+	for i, g in GRAVES do
+		if i > 1 then
+			local far = K.toBox(x, z, g[1], g[2], 5, 7)
+			if far < 9 then
+				y += (g[3] - y) * ease(9, 1, far)
+			end
+		end
+		local far = K.toBox(x, z, g[1], g[2], 1.2, 3.6) -- the pit
+		if far < 3.4 then
+			y -= 1.7 * ease(3.4, 0.6, far)
+		end
 	end
 	return math.clamp(y, -13.5, 20)
 end
@@ -353,14 +366,17 @@ return function(centre, id)
 		p:SetAttribute("House", name)
 		f:lay("StepStone", cf * CF(0, -0.06, 0), 1, { into = p })
 	end
-	for _, name in { "Widow", "Baker", "Harpist", "Midwife", "RanchHand", "RadioShop", "School", "Ferryman", "Ranch", "FieldHouse" } do
+	local function front(name, whose)
 		local h, best = HOUSES[name], nil
 		for _, n in notes[h[1]] do
 			if (n[1] == "open:door" or n[1] == "open:mouth") and (not best or n[4] < best[4] - 0.1) then
 				best = n
 			end
 		end
-		doorstep(at[name] * CF(best[2], best[3] + 0.12, best[4] - 2.1), h[10])
+		doorstep(at[name] * CF(best[2], best[3] + 0.12, best[4] - 2.1), whose or h[10])
+	end
+	for _, name in { "Widow", "Baker", "Harpist", "Midwife", "RanchHand", "RadioShop", "School", "Ferryman", "Ranch", "FieldHouse" } do
+		front(name)
 	end
 
 	---------------------------------------------------------------- the plaza: they were dancing until eleven
@@ -529,6 +545,20 @@ return function(centre, id)
 		ghost("Altar", V3(8, 4, 3), at.Chapel * CF(0, 3.4, 15.6))
 		thing("Bell", "Bell", given.Chapel.bell[1][1], V3(2.4, 2.6, 2.4), V3(0, -1.3, 0))
 		thing("SchoolBell", "Bell", at.School * CF(9, 9.4, -16.6), V3(1.2, 1.3, 1.2), V3(0, -0.6, 0), { s = 0.5 })
+		-- his whole tune is played here: seven small bells on a beam, the lowest note first
+		for i, spot in { at.Chapel * CF(0, 1.4, 8.4), at.School * CF(0, 0, 18) * deg(0, 180) } do
+			local p = ghost("Tune" .. i, V3(6.4, 2, 1), spot * CF(0, 5.2, 0))
+			into(p, function()
+				b:part(V3(7.4, 0.42, 0.42), spot * CF(0, 6.4, 0), rgb(74, 52, 36), M.Wood)
+				for e = -1, 1, 2 do
+					b:part(V3(0.5, 6.6, 0.5), spot * CF(e * 3.5, 3.1, 0), rgb(74, 52, 36), M.Wood)
+					b:part(V3(0.6, 0.4, 2.6), spot * CF(e * 3.5, 0.15, 0), rgb(64, 45, 31), M.Wood)
+				end
+				for k = 1, 7 do
+					f:lay("Bell", spot * CF(-2.7 + (k - 1) * 0.9, 6.2, 0), 0.46 - k * 0.034, { into = p })
+				end
+			end)
+		end
 		f:lamp(given.Chapel.bell[1][1] * CF(0, -3.5, 0), 60, 1.3, { size = 1.3, color = rgb(230, 220, 190), light = rgb(236, 226, 200) }) -- a white light behind the bell, high up: the chapel, from anywhere
 		f:lamp(at.Chapel * CF(0, 11, 6), 26, 0.6, { size = 0.01 })
 		b:sign(at.School * CF(10, 7, -3.6), ONE, "", BULBS[1], BULBS[1]):Destroy()
@@ -563,13 +593,19 @@ return function(centre, id)
 				end
 			end
 		end
-		local grave = b:cf(14, 2, -152, 180)
-		local p = ghost("Grave", V3(5, 1.2, 9), grave * CF(0, 0.2, 0))
-		into(p, function()
-			f:raise("HisGrave", grave)
-		end)
-		f:flame(grave * CF(1.9, 1.05, 5.4), 0.9, 15, 1.1)
-		f:flame(grave * CF(-1.9, 1.05, 5.4), 0.9, 15, 1.1)
+		for i, g in GRAVES do
+			local grave = b:cf(g[1], g[3] + 0.1, g[2], g[4])
+			local p = ghost("Grave" .. i, V3(5, 1.2, 9), grave * CF(0, 0.2, 0))
+			into(p, function()
+				f:raise("HisGrave", grave)
+			end)
+			f:flame(grave * CF(1.9, 1.05, 5.4), 0.9, 15, 1.1)
+			f:flame(grave * CF(-1.9, 1.05, 5.4), 0.9, 15, 1.1)
+			b:clear(g[1], g[2], 9)
+			if i == 1 then
+				ghost("Grave", V3(5, 1.2, 9), grave * CF(0, 0.2, 0)) -- the name his film asks for
+			end
+		end
 		tree("Ceiba", 25, -180, 1, { yaw = 200, room = 14, lift = -0.4 })
 		for _, c in { { 2, -144, 24 }, { 28, -146, -20 }, { 1, -160, 40 } } do
 			stand("GraveCross", c[1], c[2], c[3], -0.05, 4)
@@ -684,6 +720,9 @@ return function(centre, id)
 		f:raise("Lantern", hut * CF(5, 7.2, -10.6), { range = 40 })
 	end)
 	doorstep(at.FishHut * CF(-0.15, 0.12, -8.6), "The fisherman")
+	front("Chapel", "The priest")
+	doorstep(at.Caney * CF(0, 0.12, -11.6), "The dance hall")
+	doorstep(at.Vault * CF(4.2, 0.12, -8.2), "The gravedigger")
 	stand("CanoeOver", -118, -150, 64, -0.1, 9)
 	stand("LogStack", -140, -170, 20, -0.1, 6)
 
@@ -697,7 +736,7 @@ return function(centre, id)
 				stand(kinds[i], 171 + k * 9.8 + b:r(-0.6, 0.6), -174 + r * 13 + b:r(-0.6, 0.6) - (r == 2 and 0 or 0), b:r(-4, 4), -0.1, 5)
 			end
 		end
-		for _, c in { { 204, -142, 14 }, { 212, -146, -12 }, { 166, -138, 24 }, { 180, -134, 8 } } do
+		for _, c in { { 204, -142, 14 }, { 212, -146, -12 }, { 164, -138, 24 } } do
 			stand("GraveCross", c[1], c[2], c[3], -0.05, 4)
 		end
 		for _, c in { { 201, -178, 0 }, { 206, -134, 20 } } do
@@ -749,12 +788,10 @@ return function(centre, id)
 		f:raise("ScrubHide", b:cf(s[1], math.max(b:y(s[1], s[2]) - 0.1, WATER - 1.4), s[2], b:r(0, 360)), { s = 1 })
 	end
 
-	---------------------------------------------------------------- seven chimes, far apart
-	local SCALE = { 1, 1.122, 1.26, 1.335, 1.498, 1.682, 1.888 } -- do re mi
-	for i, c in { { -148, -8, 40 }, { -184, -28, 200 }, { -66, 152, 120 }, { 84, 158, 300 }, { 212, -112, 30 }, { 164, -166, 90 }, { -158, -176, 160 } } do
+	---------------------------------------------------------------- the chimes, far apart
+	for i, c in { { -148, -8, 40 }, { -238, -20, 200 }, { -66, 152, 120 }, { 84, 158, 300 }, { 212, -112, 30 }, { 164, -166, 90 }, { -158, -176, 160 }, { 31, -52, 0 }, { 74, 104, 180 } } do
 		local cf, marks = stand("ChimePost", c[1], c[2], c[3], -0.1, 4)
-		local p = thing("Chime" .. i, "Chime", marks.chime[1][1], V3(2.2, 3.6, 2.2), V3(0, -1.7, 0))
-		p:SetAttribute("Note", SCALE[i])
+		thing("Chime" .. i, "Chime", marks.chime[1][1], V3(2.2, 3.6, 2.2), V3(0, -1.7, 0))
 	end
 
 	---------------------------------------------------------------- dead palms beside the ways: they fall across them
@@ -922,7 +959,8 @@ return function(centre, id)
 	for i = 1, 10 do
 		b:point(b.points.SurvivorSpawns, tostring(i), -3 + ((i - 1) % 5) * 5, i <= 5 and -4 or 7)
 	end
-	b:point(b.points, "CryptidSpawn", -134, -152) -- out of the palms: 150 studs from the grave, 200 from the plaza
+	local den = b:point(b.points, "CryptidSpawn", -130, -142) -- out of the palms: 150 studs from the grave, 200 from the plaza. Not at -152: he stood with his face in a dead tree
+	den.CFrame = CFrame.lookAt(den.Position, Vector3.new(b.centre.X, den.Position.Y, b.centre.Z))
 	b:spread("Items", { { -96, -30 }, { -16, -40 }, { 88, -40 }, { 106, 112 }, { 70, 102 }, { -58, 94 }, { -104, 95 }, { -190, 30 }, { -198, 88 }, { -236, 70 }, { 14, 206 }, { 40, 206 }, { -56, 180 }, { 182, -152 }, { 198, -148 }, { -150, -166 }, { -44, 30 }, { 58, 4 }, { -118, 12 }, { 100, 146 }, { 206, -58 } })
 	for _, p in f.items do
 		K.put("Part", { Name = tostring(#b.points.Items:GetChildren() + 1), Size = ONE, CFrame = CF(p), Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }, b.points.Items)

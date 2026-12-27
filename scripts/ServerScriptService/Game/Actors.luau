@@ -101,6 +101,13 @@ function Actors.byPlayer(player)
 	return nil
 end
 
+function Actors.chars() -- every body there is: for rays that look for walls and ground
+	local out = {}
+	for _, a in Actors.list do
+		table.insert(out, a.char)
+	end
+	return out
+end
 function Actors.survivors()
 	local out = {}
 	for _, a in Actors.list do
@@ -187,7 +194,9 @@ function Actors.kill(actor)
 		actor.hum.Health = 0
 	end
 	if actor.role == "Survivor" then
-		State:SetAttribute("Alive", #Actors.survivors())
+		if not actor.late then -- the Skinwalker: nobody is told yet (Combat, tell)
+			State:SetAttribute("Alive", #Actors.survivors())
+		end
 		task.spawn(goLimp, actor.char)
 	end
 	if Actors.onDeath then
@@ -242,7 +251,7 @@ local above = RaycastParams.new()
 above.FilterType, above.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
 local DOWN = 1.16 -- studs their hips come down. The pose in Client/Bodies bends the legs by just as much
 function Actors.crouch(a, want)
-	if want == (a.crouch == true) or a.role ~= "Survivor" then
+	if want == (a.crouch == true) or a.role ~= "Survivor" and not a.mask then
 		return true
 	end
 	if not want then
@@ -270,7 +279,7 @@ local function survivorSpeed(a, dt, now)
 		Actors.crouch(a, false)
 	end
 	local moving = a.hum.MoveDirection.Magnitude > 0.1 or a.root.AssemblyLinearVelocity.Magnitude > 3
-	local running = a.sprintHeld and moving and not a.working and not a.crouch
+	local running = a.sprintHeld and moving and not a.working and not a.crouch and not a.leading -- leading: a goat on a rope (Scenarios/Chupacabra)
 	if a.stamina == 0 then
 		a.puffed = true
 	elseif a.stamina >= S.SecondWind then
@@ -304,8 +313,11 @@ function Actors.step(dt)
 		end
 		local held = a.frozen or a.beingKilled or a.killing or a.windup or now < a.stunnedUntil
 		local speed
-		if a.role == "Survivor" then
+		if a.role == "Survivor" or a.mask then -- mask: the Skinwalker as somebody else (Game/Disguise)
 			speed = survivorSpeed(a, dt, now)
+			if a.mask then
+				setAttr(a.char, "Winded", false)
+			end
 		else
 			local info = Config.Cryptids[State:GetAttribute("Cryptid")]
 			speed = info.Swim and Actors.inWater(a) and info.Swim or info.Speed
@@ -363,6 +375,13 @@ function Actors.step(dt)
 		if now < a.slowUntil then
 			speed *= 0.55
 		end
+		if a.turning then -- the Skinwalker unfolds
+			if now < a.turning then
+				speed = Config.Cryptids.Double.Ability.Crawl
+			else
+				a.turning = nil
+			end
+		end
 		speed *= a.pace or 1 -- on Krampus's chain, both of them
 		if held then
 			speed = 0
@@ -370,7 +389,7 @@ function Actors.step(dt)
 		if math.abs(a.hum.WalkSpeed - speed) > 0.05 then
 			a.hum.WalkSpeed = speed
 		end
-		local jump = (held or a.pace) and 0 or (a.role == "Survivor" and (a.crouch and 0 or 5) or 7)
+		local jump = (held or a.pace or a.turning) and 0 or ((a.role == "Survivor" or a.mask) and (a.crouch and 0 or 5) or 7)
 		if a.hum.JumpHeight ~= jump then
 			a.hum.JumpHeight = jump
 		end

@@ -85,22 +85,26 @@ def boot(s, r, at, turn, k, leather, tall=1.75, flop=0.0, tied=True):
 
 
 @prop
-def Boots():
-    """Three pairs on a doorstep, waiting for sweets: his, hers and a child's. One has been filled, one has been given the rod."""
+def Boots(given=False):
+    """Three pairs on a doorstep, waiting for sweets: his, hers and a child's. Empty. BootsGiven is what lies in them afterwards, from the same middle."""
     h = Alm("Boots", 6); s, r = h.s, h.r
     a = boot(s, r, (-2.05, .05, 0), 9, 1.0, BROWN, 1.85, -.05); b = boot(s, r, (-1.35, -.02, 0), -6, 1.0, BROWN, 1.85, .10, tied=False)
     c = boot(s, r, (-.32, .1, 0), 7, .84, OXBLOOD, 1.95); d = boot(s, r, (.30, .06, 0), -10, .84, OXBLOOD, 1.95, .04)
     e = boot(s, r, (1.22, .1, 0), 5, .64, LODEN, 1.5); f = boot(s, r, (1.74, .02, 0), -14, .64, LODEN, 1.5, .08)
-    for i in range(9):                                       # the rod: birch twigs with a red band, that is what he leaves
-        x, y = r.uniform(-.13, .13), r.uniform(-.1, .1)
-        s.tube([b(x + .06, .22 + y, 1.2), b(x * 1.4 + .1, .22 + y * 1.4, 2.2), b(x * 3.4 + .2 + r.uniform(-.1, .1), .25 + y * 3.5, 3.1 + r.uniform(-.2, .3))], [.03, .026, .008], TWIG, 4)
-    ring(s, b(.1, .22, 2.12), (0, 0, 1), .16, .04, REDPAPER, 10, 5)
+    if not given:
+        return h.shapes()
+    h = Alm("BootsGiven", 7); s = h.s
     for q, items in ((d, ((-.12, .05, ORANGE, .17), (.13, .2, NUT, .10), (.06, -.06, NUT, .10), (-.02, .33, APPLE, .16))), (e, ((-.1, .2, ORANGE, .2), (.14, .1, NUT, .13), (.1, .32, NUT, .13)))):
         top = 1.95 if q is d else 1.5
         for x, y, strip, w in items:
             p = q(x, y, top + .10)
             lathe(s, p - V(0, 0, w), (0, 0, 1), [(0, .02), (w * .3, w * .75), (w, w), (w * 1.7, w * .75), (w * 1.95, .02)], strip, 9)
     return h.shapes()
+
+
+@prop
+def BootsGiven():
+    return Boots(True)
 
 
 # ------------------------------------------------------------------ presents

@@ -33,6 +33,22 @@ quindejason once decided some of the same topics differently: `COMPARISON.md`. *
 ## Starting points, free to change
 10 players, 4 to start in public, an 8-minute limit, third-person monster, one possible rescue before you are out, every speed, range, price and reward, and all names, years, places and team roles.
 
+## What every part of the plan has to pass
+Brady, 26 Dec 2026: these belong in the plan of every game from the start. A monster, map or screen isn't done before its rows are, and nobody waits to be asked.
+
+| Part | Done when | How |
+|---|---|---|
+| Mission | Two kinds of hands-on tasks all over the map, one spare each, two final places, one plot, a short closing film | [`TASKS-ANYWHERE.md`](TASKS-ANYWHERE.md) |
+| Map, as a game | Both sides find what they need, nobody can camp, it fits the size of the lobby | [`../method/map-strategy-check.md`](../method/map-strategy-check.md) |
+| Map, as a place | Color and light show where to go; a few details react to both sides; frame time measured before and after | Tried on the Wendigo's map first, then the others |
+| Clipping | Scan clean after every batch, moving bodies too | `../method/MAPS-AND-OBJECTIVES.md` |
+| Monster | Fair and fun for both sides, as complicated as the others, new things replace old ones | [`../method/monster-styles.md`](../method/monster-styles.md) |
+| Looks | A picky player who takes every game for AI-made finds nothing out of place: one art style, fitting models, menus with their own look | `../ART_DIRECTION.md`, `../method/hud.md` |
+| Sound | No sound jumps out, weather lies underneath | [`../method/sound-levels.md`](../method/sound-levels.md) |
+| Films | Mission approved first, monster half hidden, made last on the finished map | [`../method/CINEMATICS.md`](../method/CINEMATICS.md) |
+| Showing it | Only finished things, as short captioned videos or pictures for a phone, with what to judge and what wasn't tested | [`../method/film-videos.md`](../method/film-videos.md) |
+| Publishing | A clear yes for that release, as `CLAUDE.md` says | |
+
 ## Rules to work by
 - **One case at a time.** Creature, map, story, rules, sounds and ending are finished together before the next one starts.
 - **Research every creature first:** three credible sources, one of them local. Label what is folklore and what we invented.

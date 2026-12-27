@@ -13,6 +13,7 @@ local Effect = ReplicatedStorage.Remotes.Effect
 
 local Kit = {}
 Kit.__index = Kit
+Kit.own = {} -- things to carry that a scenario makes out of its own map: name -> function(size) that returns loose parts round the origin
 
 -- ease = a part of the work, when two monsters hunt (Config.Pack.Work). Nothing on the screen says so (Brady, 26 Dec 2026)
 function Kit.new(map, survivors, ease)
@@ -69,10 +70,13 @@ function Kit:sound(name, at, volume, range, speed)
 	Effect:FireAllClients("Sound", name, typeof(at) == "Instance" and at.Position or at, volume or 0.8, range or 70, speed)
 end
 
--- carrying = only for who has this in their hands. "" = only for empty hands.
-function Kit:marker(part, label, carrying)
+-- carrying = only for who has this in their hands. "" = only for empty hands. icon = a picture of Shared/Art instead of the red dot.
+-- him = the monster sees it too: where there is still work, he finds people
+function Kit:marker(part, label, carrying, icon, him)
 	part:SetAttribute("Label", label)
 	part:SetAttribute("MarkerFor", carrying)
+	part:SetAttribute("MarkerIcon", icon)
+	part:SetAttribute("MarkerHim", him)
 	CollectionService:AddTag(part, "Marker")
 	return function()
 		CollectionService:RemoveTag(part, "Marker")
@@ -303,10 +307,10 @@ function Kit:hands(t, job)
 end
 
 -- A job with a length. Progress is kept if you let go, and more hands are faster.
--- o = { action, object, seconds, sound (while working), can, why, onProgress(fraction) }
+-- o = { action, object, seconds, sound (while working), can, why, onProgress(fraction), by(task, dt) (says how far it is, instead of the clock), hold }
 function Kit:station(part, o)
 	local t = self:task(part, {
-		action = o.action, object = o.object, hold = o.seconds + 0.2, range = o.range,
+		action = o.action, object = o.object, hold = o.hold or o.seconds + 0.2, range = o.range,
 		can = o.can, why = o.why, done = function() end,
 	})
 	t.workers = {}
@@ -360,7 +364,7 @@ function Kit:station(part, o)
 			t.fraction, hands = 1, 1
 		end
 		if hands > 0 then
-			t.fraction = math.min(1, t.fraction + dt * hands ^ 0.7 / o.seconds)
+			t.fraction = o.by and not t.finish and o.by(t, dt) or math.min(1, t.fraction + dt * hands ^ 0.7 / o.seconds)
 			part:SetAttribute("Work", math.round(t.fraction * 100) / 100)
 			if o.onProgress then
 				o.onProgress(t.fraction)
@@ -439,10 +443,14 @@ local Items = {
 	["Hand bell"] = { piece = "CharmBell", s = 1, lie = CFrame.Angles(0, 0, 1.36) },
 	Whip = { piece = "CharmWhip", s = 1 },
 	["Pot of hot fat"] = { piece = "CharmFat", s = 1 },
+	["Pine torch"] = { piece = "CharmTorch", s = 1, lie = CFrame.Angles(0, 0, 1.45) },
+	["Bucket of water"] = { piece = "CharmBucket", s = 1 },
 	["Burning juniper"] = { piece = "CharmSmoke", s = 1 },
 	["Flash camera"] = { piece = "CharmCamera", s = 1 },
 	["Storm lamp"] = { piece = "CharmLamp", s = 1 },
+	["Bag of salt"] = { piece = "CharmSalt", s = 1 },
 	Headlight = { piece = "ForkHeadLamp", s = 1, lie = CFrame.Angles(math.pi / 2, 0, 0) },
+	["Blue paint"] = { own = 1 }, -- Scenarios/Double
 	Bone = { piece = { "BoneThigh", "BoneArm", "BoneRibs", "BoneBack" }, s = 1, tint = rgb(216, 198, 166) }, -- art/source/timber/bones.py
 	Flare = {
 		{ S.Cylinder, Vector3.new(1.3, 0.3, 0.3), CFrame.new(), rgb(158, 34, 26), M.Plastic },
@@ -455,8 +463,8 @@ local Items = {
 -- What each thing sounds like when it is picked up or put down, and when it is used.
 local Noises = {
 	["Windmill part"] = { "GateSqueal", "Clank" }, Fuse = { "Pickup", "FuseFit" }, ["Fuel can"] = { "Pickup", "Pour" }, ["Oil can"] = { "Pickup", "Pour" },
-	Firewood = { "Pickup", "LogDrop" }, ["Signal part"] = { "Pickup", "Clank" }, Flare = { "Pickup", "Pickup" },
-	Bone = { "BonePick", "BoneSet" }, Battery = { "Pickup", "Clank" }, Wheel = { "LogDrop", "Ratchet" }, ["Gas can"] = { "Pickup", "Pour" }, ["Fan belt"] = { "Pickup", "Ratchet" },
+	Firewood = { "Pickup", "LogDrop" }, ["Signal part"] = { "Pickup", "Clank" }, ["Bucket of water"] = { "Pickup", "Pour" }, Flare = { "Pickup", "Pickup" },
+	Bone = { "BonePick", "BoneSet" }, ["Blue paint"] = { "Clank", "Lever" }, Battery = { "Pickup", "Clank" }, Wheel = { "LogDrop", "Ratchet" }, ["Gas can"] = { "Pickup", "Pour" }, ["Fan belt"] = { "Pickup", "Ratchet" },
 	Dynamite = { "DynamiteBox", "DynamiteSet" }, Present = { "Pickup", "LogDrop" }, Radiator = { "Clank", "Clank" }, ["Spark plugs"] = { "Pickup", "Ratchet" }, Headlight = { "Pickup", "FuseFit" },
 }
 
@@ -476,6 +484,10 @@ local function itemModel(name, anchored)
 		p.Size *= o.long / math.max(size.X, size.Y, size.Z)
 		p.CFrame = o.turn * at.Rotation:Inverse() * p.CFrame.Rotation
 		table.insert(pieces, p)
+	elseif o.own then
+		for _, p in Kit.own[name](o.own) do
+			table.insert(pieces, p)
+		end
 	elseif o.piece then
 		local piece = type(o.piece) == "table" and o.piece[math.random(#o.piece)] or o.piece
 		local p = ServerStorage.CinemaKit[piece].Solid:Clone()
@@ -524,6 +536,11 @@ function Kit:carry(actor, name)
 	local weld = Instance.new("Weld")
 	weld.Part0, weld.Part1 = hand, model.PrimaryPart
 	weld.C0 = CFrame.new(0, hand.Name == "LeftHand" and -0.25 or -0.9, 0) * CFrame.Angles(-math.pi / 2, 0, 0) * CFrame.new(0, low, 0)
+	if Items[name].front then -- both arms round it, and no hand left for a lamp
+		hand = actor.root
+		weld.Part0, weld.C0 = hand, CFrame.new(0, -0.35, -1.35)
+		actor.char:SetAttribute("LightOn", false)
+	end
 	weld.Parent = model.PrimaryPart
 	model:PivotTo(hand.CFrame * weld.C0) -- before it goes into the world, or its pieces stay behind
 	model.Parent = actor.char

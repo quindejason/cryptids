@@ -2,7 +2,7 @@
      The lit piece moves after every good one. For heaving at Krampus's chain (Client/Chain), and for whatever else is pulled, cranked or
      struck in time.
        local b = Beat.start({ word = "HEAVE", line = "what to do, in a few words", room = 0.2, once = 0.85, press = function(good) end })
-           room: how much of the bar is lit. once: seconds for the hook to cross it. press: every try, good or not
+           y: how far down the screen, 0.7 if left out. room: how much of the bar is lit. once: seconds for the hook to cross it. press: every try, good or not
        b.left = 0 to 1       how much of the thing itself is left (drawn under the bar). Leave it out: no such line
        Beat.stop(b)
      Space, the A button, or one big round button under the right thumb. ]]
@@ -78,6 +78,7 @@ function Beat.start(o)
 	now = b
 	place(b)
 	word.Text, line.Text, roundWord.Text = o.word, o.line, o.word
+	group.Position = UDim2.fromScale(0.5, o.y or 0.7)
 	context.Enabled, gui.Enabled = true, true
 	return b
 end

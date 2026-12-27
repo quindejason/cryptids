@@ -27,9 +27,9 @@
 - [ ] Agree on the name and on finishing Bigfoot first
 - [ ] Compare Brady's four (Wendigo, El Silbón, Krampus, Loch Ness Monster) with quindejason's four and pick one style: `plan/our-four/README.md`
 - [x] (24 Dec 2026; numbers not tried by people) Build two hits: the first hurts, the second starts the kill. **Agreed by both on 24 Dec 2026.** quindejason's side, in `Game/Combat`: `plan/our-four/HUNTING-AND-KILLING.md`
-- [x] (24 Dec 2026; not tried by people) Build El Silbón's objectives: find bones, bury some of them, always spare ones, no notes and no chapel. **Agreed by both on 24 Dec 2026.** quindejason's side: replace the stand-in `Game/Scenarios/ElSilbon`. `plan/our-four/2-el-silbon.md`
+- [x] (24 Dec 2026; not tried by people) Build El Silbón's objectives: find bones, bury some of them, always spare ones, no notes and no chapel. **Agreed by both on 24 Dec 2026.** quindejason's side: replace the stand-in `Game/Scenarios/ElSilbon`. `plan/our-four/2-el-silbon.md` **Replaced on 26 Dec 2026** by Brady's new shape for all missions, with his tune at the chapel or the school as the end.
 - [ ] An icon for El Silbón's whistle, drawn with ChatGPT (Brady), 128 x 128, white on clear. Until then he uses the running figure
-- [ ] El Silbón's map: a second way to the grave through the reeds (Brady's side)
+- [x] (26 Dec 2026) El Silbón's map: a second way to the grave through the reeds (Brady's side) There are six graves now and a way round.
 - [ ] Start public matches with 4 people and send players to the right server (Brady, 23 Dec 2026): `plan/our-four/KEEPING-PLAYERS.md`
 - [ ] Pay an Ojibwe or Cree reader to check the Wendigo before release (needs quindejason's yes)
 

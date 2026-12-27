@@ -50,3 +50,30 @@ Every house has two ways out, one of them a window to jump through, on another s
 - **The canes in broken walls are .9 thick in the collision.** Path finding looks through walls of .5.
 - **There is room for him between the widow and the baker.** The widow's house stands 5 studs further west, the yard wall and the sacks beside the baker's hole are moved away.
 - **The radio shop's back door has no leaf.** It stood open and closed off the shelf behind it.
+
+## Changed for the new mission (26 Dec 2026, evening)
+The village and its look stay (Brady: "way better"). New places are made of the same kits, nothing was uploaded for the map.
+
+- **Graves 1 to 6,** open, with a cross and two candles, one in every part of the map: under the lone tree (as before), west, north by the dance hall, east behind the school, south-west, graveyard. Table `GRAVES` in the builder: the ground is levelled for each. `Grave` stays as a second name of the first one, because his film asks for it.
+- **Chimes 1 to 9.** The second one stands further west, the eighth by the causeway, the ninth in the north-east.
+- **Tune1, Tune2:** a beam with seven small bells, in the chapel before the altar and behind the school. 271 studs apart to walk.
+- **Doorsteps 12 to 14:** the priest, the dance hall, the gravedigger.
+- **Paths:** six more pieces of dry ground. Two of them join banks that ended apart, so there is a way round.
+
+**The strategic check** ([`../map-strategy-check.md`](../map-strategy-check.md)):
+| Question | Found |
+|---|---|
+| From a doorstep to its closest grave | 47 to 112 studs to walk (6 to 11 s at a walk) |
+| From the middle to each chime | 80 to 336 studs. In a small lobby only one part of the village is used, 190 to 235 studs wide |
+| The two final places | 271 studs to walk. A little less than the guide's 280 to 340, but the chapel and the school are where the story wants them |
+| How far you see at eye height | 47 to 121 studs on average |
+| Cover near each place | A hiding place or something to push over within 65 studs of every one. Thinnest: the fisherman's doorstep (no hiding place), Chime8 (one) |
+
+**An old flaw of the uploaded house model, not repaired:** the door frame of the vault stands half outside its wall. Needs Blender and an upload.
+
+## The mission on it, tested (26 Dec 2026, 22:40 ET)
+- **Whole rounds with a hunting bot:** 3 survivors: 240 s, 9 chases, 1 hit. 7 survivors: 216 s and 18 chases, then 180 s and 19 chases, 1 and 2 hits. Survivors won all three, nobody was taken. He finds somebody all the time; the bots start to sprint at once, which people won't.
+- **`Game/Bots`: a hunter whose swing is slow** doesn't swing at somebody who is outrunning him. He runs on until their breath is gone.
+- **Played by hand, by script:** bone from the doorstep into the grave (5.4 s of work), chime (6.7 s), tune (15.2 s), his side against 3 (all caught) and against 7 (they won), both closing films on both screens.
+- **The job in the grave:** ribs stuck out of the earth. `sink = 0.13` on the stroke presses the bone down with every push.
+- **`Lost` uses the bone that lies on Doorstep4** if the mission's is still there, and takes the little light off it. Every bone has another mesh, so it is found by its name, not by its mesh.

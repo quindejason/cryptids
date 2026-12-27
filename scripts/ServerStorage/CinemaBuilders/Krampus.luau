@@ -9,17 +9,18 @@
      A house with a carved sign keeps its front door shut, because the boots stand there. People get in at the back or through a window.
 
      In Props, for scripts:
-       Boots1..18       boots that wait for a present: two sets at the houses with a sign, one at the workshop and the bakery. House = the number of its door, or nil.
-                        The present that ends up in them is inside, unseen (Transparency = 1). Beside them stand one part Boots and one part Lantern, with the models inside
-       BootLight1..18   the flame in that lantern, dark
+       Boots1..13       empty boots that wait for a present: one pair at every house, none anywhere else (Brady, 26 Dec 2026). House = the number of its door, or nil.
+                        Inside: parts Pair (the boots) and parts Given, unseen (Transparency = 1): what lies in them when they are full. Beside them stands a part Lantern
+       BootLight1..13   the flame in that lantern, dark
        Spilled, Parcel5, Parcel6      what lies round the sleigh in the film
        Door1..8 (Sign), Lamp1..8, Home1..8      the shut front doors (they turn round their pivot), the lamp over each, the lamp in the room behind it: both dark
-       Bell1..4         four hand bells far apart, for a second objective: stand where -Z looks and pull. Models Rope and Shell inside (Shell swings round X)
+       Shrine1..13      the saint's candles, dark, at the crossroads: you stand where -Z looks. ShrineLight1..13_1..3  their flames, unseen, _1 is the left one
+       BellSpot1, BellSpot2   where you stand to ring the big bells: under the church tower, and in the belfry at the mine (models Rope and Shell inside, Shell swings round X)
        BellRope, Bell   in the church tower.  ClockHour1..4, ClockMinute1..4  the hands, they turn round their pivot
        SledgeStart, SledgeEnd, SledgeRun1..9, Sledge1..3     the run from the second lane down to the square
        Sweets1..4       the stalls and the baker's counter, with something to take
        Hide1..n, Box1..n, Topple1..n       as on every map, see Forge and method/MAPS-REMAKE.md
-     and in Points: Gifts1 (sleigh), Gifts2 (inn), Gifts3 (mill), Gifts4 (hut on the pasture): six places each for a present
+     and in Points: Presents.<boots>_1..3   three places for a present near each pair of boots, all on the same terrace
      Lamps that code may switch: every "Flame" and "Bulb" part has its light inside. ]]
 local K = require(script.Parent.MapKit)
 local Forge = require(script.Parent.Forge)
@@ -70,6 +71,9 @@ local STREAM = { { 214, -330 }, { 200, -205 }, { 186, -140 }, { 184, -56 }, { 19
 local POND = { 150, 200, 32 }
 local RUN = { { -104, -56 }, { -122, -26 }, { -118, 8 }, { -100, 40 }, { -70, 70 }, { -34, 92 }, { -14, 100 } } -- the sledge run
 local MIDDLE = { 8, 100 } -- of the square
+local BELFRY = { 170, -214, 60 } -- beside the way out of the mine's east mouth
+-- the shrines of Saint Nicholas, about there: the builder puts them beside the nearest way and turns them to it
+local SAINTS = { { -126, 146 }, { -30, -116 }, { 146, -66 }, { 146, 98 }, { -182, -128 }, { 140, -144 }, { -166, 92 }, { 46, 206 }, { 194, 126 }, { -6, -160 }, { -104, -204 }, { 228, -96 }, { 24, 58 } }
 -- the ways: from, to, and half their width. The first PAVED are the lanes of the village
 local WAYS = {
 	{ -112, -56, 122, -56, 6 }, { -60, -56, -60, -106, 5 }, { 40, -56, 40, -106, 5 }, { -60, -106, 118, -106, 5.5 }, -- up to the church and the workshop
@@ -435,14 +439,14 @@ return function(centre, id)
 		local spot = door * CF(side, 0, -2.85)
 		local x, z = spot.X - b.centre.X, spot.Z - b.centre.Z
 		local cf = CF(spot.X, b.centre.Y + b:y(x, z) + 0.02, spot.Z) * door.Rotation * deg(0, turn)
-		local box = { Transparency = 1, CanCollide = false, CanTouch = false, CastShadow = false } -- the mission finds it by its name with a query
-		local pair = b:part(V3(4, 3, 1.6), cf * CF(0, 1.5, 0), rgb(66, 48, 36), M.Leather, box)
-		pair.Name = "Boots"
-		f:lay("Boots", cf, 1, { into = pair, name = "Pair" })
+		local box = { Transparency = 1, CanCollide = false, CanTouch = false, CastShadow = false }
 		local p = ghost("Boots" .. boots, V3(4.4, 2.2, 1.6), cf * CF(0, 1.1, 0))
 		p:SetAttribute("House", number)
-		for _, d in f:lay("Parcel" .. boots % 3 + 1, cf * CF(-0.7, 1.5, 0) * deg(0, 24, 13), 0.55, { into = p }) do
-			d.Transparency = 1
+		f:lay("Boots", cf, 1, { into = p, name = "Pair" }) -- inside it, so that Client/Work knows they belong to the job and don't stand in its way
+		for name, spot in { ["Parcel" .. boots % 3 + 1] = { cf * CF(1.35, 1.75, 0) * deg(0, 24, 13), 0.5 }, BootsGiven = { cf, 1 } } do
+			for _, d in f:lay(name, spot[1], spot[2], { into = p, name = "Given" }) do
+				d.Transparency = 1
+			end
 		end
 		local foot = door * CF(side + math.sign(side) * 3, 0, -2.9)
 		foot = CF(foot.X, b.centre.Y + b:y(foot.X - b.centre.X, foot.Z - b.centre.Z) + 0.02, foot.Z) * door.Rotation
@@ -505,7 +509,7 @@ return function(centre, id)
 				if film and ((front * CF(side, 0, -2.85)).Position - b.centre - film).Magnitude > ((front * CF(-side, 0, -2.85)).Position - b.centre - film).Magnitude then
 					side = -side
 				end
-				bootsAt(front, side, b:r(-14, 14), waiting) -- one pair a house: two at one door were one walk for two presents
+				bootsAt(front, film and side or side * 1.2, b:r(-14, 14), waiting) -- one pair a house: two at one door were one walk for two presents
 			end
 		end)
 		b:clear(h[2], h[3], 10)
@@ -518,14 +522,14 @@ return function(centre, id)
 			end
 		end
 	end
-	do -- not where presents lie: that would be no way at all
+	do
 		local door, wide = firstDoor("Workshop")
-		bootsAt(door, -wide / 2 - 3.4, 7)
+		bootsAt(door, -wide / 2 - 8.2, 7)
 		door, wide = firstDoor("Bakery")
 		bootsAt(door, -wide / 2 - 2.8, -9)
-		for i = 1, 5 do -- whoever sleeps in the hay has put his out as well. No pair is nearer than 45 studs to the next
-			door, wide = firstDoor("Barn" .. i)
-			bootsAt(door, (i % 2 == 0 and -1 or 1) * (wide / 2 + 2.3), b:r(-12, 12))
+		for name, side in { Mill = 1, Hut = -1, Inn = 1 } do -- where people live, and nowhere else
+			door, wide = firstDoor(name)
+			bootsAt(door, side * (wide / 2 + 3), 8)
 		end
 	end
 
@@ -551,10 +555,37 @@ return function(centre, id)
 		f:lamp(bell * CF(0, -3.9, 0), 60, 1.4, { size = 1.4, color = rgb(255, 190, 120), light = rgb(255, 206, 150) }) -- a warm light behind the bell, high up: the church, from anywhere
 		b:prop("BellRope", V3(0.3, 11.6, 0.3), given.Church.rope[1][1] * CF(0, -5.8, 0), rgb(150, 122, 84), M.Fabric, { CanCollide = false })
 		f:lay("BellPull", given.Church.rope[1][1] * CF(0, -9.6, 0), 1.3)
+		ghost("BellSpot1", V3(1.2, 1.2, 1.2), given.Church.rope[1][1] * CF(0, -9.4, 0))
 		local cinema = game:GetService("ReplicatedStorage"):FindFirstChild("Cinema")
 		if cinema and not cinema:FindFirstChild("ChainLink") and b:has("ChainLink") then -- the chain he throws is drawn by Client/Effects
 			local link = b:has("ChainLink").Solid:Clone()
 			link.Name, link.Parent = "ChainLink", cinema
+		end
+		local saint = game:GetService("ServerStorage").ForgeKit.TirolThings:FindFirstChild("SaintFigure")
+		if cinema and saint and not cinema:FindFirstChild("SaintNicholas") then -- he is seen once, from afar: Client/Closings/Krampus
+			local m = Instance.new("Model")
+			for _, d in saint:GetChildren() do
+				local p = d:Clone()
+				p.CFrame = d:GetAttribute("At")
+				p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.Parent = true, false, false, false, m
+			end
+			m.WorldPivot = CF()
+			m.Name, m.Parent = "SaintNicholas", cinema
+		end
+		local tools = game:GetService("ReplicatedStorage"):FindFirstChild("WorkKit")
+		for _, name in tools and { "HandApple", "HandGinger" } or {} do -- what goes into the boots besides the present (Shared/Jobs, Present)
+			local from = game:GetService("ServerStorage").ForgeKit.TirolThings:FindFirstChild(name)
+			if from and not tools:FindFirstChild(name) then
+				local m = Instance.new("Model")
+				local grip = K.put("Part", { Name = "Grip", Size = ONE * 0.1, Transparency = 1, Anchored = true, CanCollide = false, CanTouch = false, CanQuery = false }, m)
+				m.PrimaryPart = grip
+				for _, d in from:GetChildren() do
+					local p = d:Clone()
+					p.CFrame = d:GetAttribute("At")
+					p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow, p.Parent = true, false, false, false, false, m
+				end
+				m.Name, m.Parent = name, tools
+			end
 		end
 	end
 
@@ -649,8 +680,6 @@ return function(centre, id)
 		stand("Well", -8, -50.5, 14, -0.2, 6)
 		stand("Trough", -34, 57, 170, -0.1, 5)
 		stand("Trough", 98, -98.6, 188, -0.1, 5)
-		stand("Shrine", -30, -104, 160, 0, 3)
-		bootsAt(stand("Shrine", -126, 146, 40, 0, 3) * CF(1.6, 0, 1), 1, 7) -- somebody has put a pair before the saint as well
 		for _, p in {
 			{ 48, -128, 90 }, { 86, -126, -90 }, { -2, 22, 0 }, { -90.6, -9, -90 }, { 111.5, -82, -90 }, { 21, 154, -90 }, { -30, 30, 4 }, { 64, 78, 90 }, { -88, 124, 90 }, { 100, 110.5, 90 }, { 18, -29, 176 },
 			-- the wood yard: rows as high as he is wide, with gaps to slip through
@@ -668,7 +697,7 @@ return function(centre, id)
 			for _, x in { -99, -91, -83, -37, -29, -21 } do
 				local z = -162 + row * 10.5
 				local cf = b:at(x + b:r(-0.8, 0.8), z + b:r(-0.8, 0.8), 180 + b:r(-7, 7), -0.2) * deg(b:r(-3, 3), 0, b:r(-4, 4))
-				if b.rng:NextNumber() < 0.86 and stub(x, z) > 2 then
+				if b.rng:NextNumber() < 0.86 and stub(x, z) > 2 and not (row == 5 and x > -40) then -- there stands the saint
 					f:raise("Grave", cf)
 					if b.rng:NextNumber() < 0.3 then
 						f:lay("PuebloGoods/Candle", cf * CF(0, 0.25, -1.3))
@@ -896,7 +925,6 @@ return function(centre, id)
 		local cf = b:at(226, -113, 150, -0.1)
 		f:raise("BeeHouse", cf)
 		b:clear(226, -113, 13)
-		bootsAt(cf * CF(1.4, 0, -3.4), 1, 6)
 		out(f:hide("BeeHouse", cf * CF(1.6, 0.35, 0.4) * deg(0, 90), V3(4.6, 5, 6), 11), cf * deg(0, 90), 10)
 		stand("StumpSnow", 212, -102, 0, 0, 3)
 	end)
@@ -922,7 +950,6 @@ return function(centre, id)
 		local cf = b:at(POND[1] + 4, POND[2] + 2, 120, -0.1)
 		f:raise("FisherHut", cf)
 		standing(cf * CF(3.4, 0.9, 3.6), 16, 1)
-		bootsAt(cf * CF(3.8, 0, -5.4), 1, 8)
 		b:clear(POND[1], POND[2], 14)
 		f:lay("Sledge", b:at(POND[1] - 12, POND[2] + 6, 40, 0.05))
 		stand("SnowCave", 120, 184, 200, -0.2, 10)
@@ -997,16 +1024,51 @@ return function(centre, id)
 		end
 	end)
 
-	---------------------------------------------------------------- four hand bells, as far apart as the map allows, none near the church
-	for i, p in { { 230, 20, 60 }, { 168, -212, 60 }, { 104, 126, -90 }, { -184, -204, 200 } } do -- the mill, the east mouth of the mine, the inn's yard, the high pasture
-		local cf, marks = stand("BellPost", p[1], p[2], p[3], -0.1, 7)
-		local rope, shell = marks.rope[1][1], marks.shell[1][1]
-		local bell = ghost("Bell" .. i, V3(1.2, 1.2, 1.2), CF(rope.X, cf.Y + 4.4, rope.Z) * cf.Rotation)
-		for name, v in { Rope = { "BellPull", rope }, Shell = { "HandBell", shell } } do
-			local model = K.put("Model", { Name = name, WorldPivot = v[2] }, bell)
-			f:lay(v[1], v[2], 1, { into = model })
+	---------------------------------------------------------------- the shift bell of the mine: the second big one, as far from the church as the miners walk
+	b:group("Belfry", function()
+		local cf, marks = stand("MineBelfry", BELFRY[1], BELFRY[2], BELFRY[3], -0.1, 13)
+		local rope, shell = marks.rope[1][1], marks.bell[1][1]
+		local bell = ghost("BellSpot2", V3(1.2, 1.2, 1.2), rope * CF(0, -7, 0))
+		for _, d in b.into:GetChildren() do -- the posts belong to the job: Client/Work hides whatever stands between, and only the bolts were left
+			if d:IsA("BasePart") and d.Transparency < 1 then
+				d.Parent = bell
+			end
 		end
-	end
+		local pull = K.put("Model", { Name = "Rope", WorldPivot = rope }, bell)
+		b:part(V3(0.24, 7.4, 0.24), rope * CF(0, -3.7, 0), rgb(150, 122, 84), M.Fabric, { CanCollide = false, CanQuery = false, CastShadow = false }).Parent = pull
+		f:lay("BellPull", rope * CF(0, -7.2, 0), 1.2, { into = pull })
+		f:lay("ChurchBell", shell, 1, { into = K.put("Model", { Name = "Shell", WorldPivot = shell }, bell) })
+		hanging(marks.hook[1][1], 34, 1.5)
+		f:lamp(shell * CF(0, -3.9, 0), 40, 0.6, { size = 0.5, color = rgb(255, 190, 120), light = rgb(255, 206, 150) })
+	end)
+
+	---------------------------------------------------------------- the saint stands where ways meet. Lit, his shrines show him the road to the village
+	b:group("Saints", function()
+		for i, p in SAINTS do
+			local best, q, half
+			for _, w in WAYS do
+				local ax, az, dx, dz = w[1], w[2], w[3] - w[1], w[4] - w[2]
+				local t = math.clamp(((p[1] - ax) * dx + (p[2] - az) * dz) / (dx * dx + dz * dz), 0, 1)
+				local x, z = ax + dx * t, az + dz * t
+				local d = math.sqrt((p[1] - x) ^ 2 + (p[2] - z) ^ 2) - w[5]
+				if not best or d < best then
+					best, q, half = d, V3(x, 0, z), w[5]
+				end
+			end
+			local from = (V3(p[1], 0, p[2]) - q).Unit -- beside the way, looking at whoever comes by
+			local at_ = q + from * (half + 3)
+			local cf, marks = stand("NickShrine", at_.X, at_.Z, math.deg(math.atan2(from.X, from.Z)), -0.15, 5)
+			b:clear(q.X, q.Z, 5)
+			ghost("Shrine" .. i, V3(3, 1.4, 1), cf * CF(0, 3.9, -1.06))
+			for k, m in marks.wick do
+				local flame
+				into(b.props, function()
+					flame = f:flame(m[1] * CF(0, 0.12, 0), 1, k == 2 and 26 or 12, k == 2 and 1.6 or 0.6)
+				end)
+				flame.Name, flame.Transparency, flame.PointLight.Enabled = "ShrineLight" .. i .. "_" .. k, 1, false
+			end
+		end
+	end)
 	task.wait()
 
 	---------------------------------------------------------------- where the roads leave the valley: a gate, shut, with the snow against it
@@ -1082,6 +1144,34 @@ return function(centre, id)
 		end
 	end)
 	task.wait()
+
+	---------------------------------------------------------------- the presents he shook out of the sack: near the boots they belong to, so nobody carries them across the map
+	do
+		local folder = K.put("Folder", { Name = "Presents" }, b.points)
+		for i = 1, boots do
+			local home = b.props["Boots" .. i].Position - b.centre
+			local ground, found = b:y(home.X, home.Z), {}
+			for try = 1, 900 do
+				local a, d = b:r(0, 2 * math.pi), b:r(12, try < 300 and 21 or 27)
+				local x, z = home.X + math.cos(a) * d, home.Z + math.sin(a) * d
+				local ok = math.abs(b:y(x, z) - ground) < 1.6 and anyHouse(x, z, true) > 2.6 and stream(x, z) > 9 and pond(x, z) > 2 and math.abs(b:y(x + 1.5, z) - b:y(x - 1.5, z)) < 1 and math.abs(b:y(x, z + 1.5) - b:y(x, z - 1.5)) < 1 and b:free(x, z, 1.4)
+				for _, o in found do
+					ok = ok and (o[1] - x) ^ 2 + (o[2] - z) ^ 2 > 10 ^ 2
+				end
+				if ok then
+					table.insert(found, { x, z })
+					b:clear(x, z, 3)
+					b:point(folder, i .. "_" .. #found, x, z)
+					if #found == 3 then
+						break
+					end
+				end
+			end
+			if #found < 3 then
+				warn("Krampus: only " .. #found .. " places for a present near Boots" .. i)
+			end
+		end
+	end
 
 	---------------------------------------------------------------- the wood
 	local count = 0
@@ -1220,17 +1310,6 @@ return function(centre, id)
 	end)
 
 	---------------------------------------------------------------- what the objectives hook onto
-	local function gifts(n, list) -- { x, z } on the ground, or places in a room
-		local folder = K.put("Folder", { Name = "Gifts" .. n }, b.points)
-		for i, p in list do
-			local q = typeof(p) == "CFrame" and p.Position - b.centre or V3(p[1], 0, p[2])
-			b:point(folder, tostring(i), q.X, q.Z)
-		end
-	end
-	gifts(1, { { -38, 142 }, { -34, 146 }, { -39, 152 }, { -34, 153 }, { -31, 141 }, { -46, 143 } })
-	gifts(2, { room("Inn", -5, -9), room("Inn", -5, -1), room("Inn", 1, -9.6), room("Inn", 8.2, -9), room("Inn", 8.6, 3.6), room("Inn", 8.8, 11) })
-	gifts(3, { room("Mill", 4.2, -7.6), room("Mill", 1.9, -2.4), room("Mill", 4.9, -3.9), room("Mill", 7.2, -1.2), room("Mill", 4, 7), room("Mill", 2, 4.4) })
-	gifts(4, { room("Hut", -4.2, -7.6), room("Hut", -1.9, -2.4), room("Hut", -4.9, -3.9), room("Hut", -7.2, -1.2), room("Hut", -4, 7), room("Hut", 2, 4.4) })
 	ghost("Sweets1", V3(9, 2, 2), room("Bakery", 1, -3.9) * CF(0, 5, 0))
 	for i, v in { { room("Bakery", -8.2, 5) * CF(0, 5, 0), 0.5, 45 }, { room("Inn", 11, 1) * CF(0, 3, 0), 0.4, 40 }, { room("Workshop", -11, 3) * CF(0, 3, 0), 0.35, 34 } } do
 		local p = ghost("Fire" .. i, ONE, v[1])

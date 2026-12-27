@@ -3,6 +3,7 @@
 -- cryptid is near they stop, and every one of them stares at the same spot in the dark.
 local CollectionService = game:GetService("CollectionService")
 local View = require(script.Parent.View)
+local Arms = require(script.Parent.Arms)
 local Sounds = require(script.Parent.Sounds)
 
 local Herd = {}
@@ -268,6 +269,38 @@ function Herd.one(model, dt)
 	end
 end
 
+-- The rope from its neck to the hand of whoever leads it. Your own hand is the one in your picture (Client/Arms).
+local function rope(goat, model)
+	local who = model:GetAttribute("LedBy")
+	local char = who and workspace:FindFirstChild(who, true)
+	local palm = char and char:FindFirstChild("LeftHand")
+	local r = goat.rope
+	if not palm or not goat.bones.Neck then
+		if r then
+			r.beam:Destroy()
+			r.a:Destroy()
+			r.b:Destroy()
+			goat.rope = nil
+		end
+		return
+	end
+	if not r then
+		r = { a = View.make("Attachment", {}, workspace.Terrain), b = View.make("Attachment", {}, workspace.Terrain) }
+		r.beam = View.make("Beam", { Attachment0 = r.a, Attachment1 = r.b, Width0 = 0.13, Width1 = 0.13, FaceCamera = true, Segments = 18, LightInfluence = 1, Color = ColorSequence.new(Color3.fromRGB(176, 158, 124)), Transparency = NumberSequence.new(0) }, workspace.Terrain)
+		goat.rope = r
+	end
+	local to = palm.Position
+	if char == View.char() and not View.working then
+		local eye = workspace.CurrentCamera.CFrame
+		to = (eye * CFrame.new(-0.95, -0.92, -2.1)).Position
+		Arms.put("Left", to, (eye * CFrame.new(-1.9, -2.6, -0.4)).Position, 0.46)
+	end
+	local neck = goat.bones.Neck.TransformedWorldCFrame.Position
+	r.a.WorldCFrame, r.b.WorldCFrame = CF(neck) * CFrame.Angles(0, 0, -pi / 2), CF(to) * CFrame.Angles(0, 0, -pi / 2) -- both hang down
+	local slack = clamp((9 - (neck - to).Magnitude) * 0.28, 0.25, 2)
+	r.beam.CurveSize0, r.beam.CurveSize1 = slack, -slack
+end
+
 function Herd.step(dt)
 	local eye = workspace.CurrentCamera.CFrame.Position
 	local beast = View.cryptid()
@@ -280,6 +313,7 @@ function Herd.step(dt)
 		local goat = known[model] or meet(model)
 		if goat then
 			show(goat, model, dt, there and (there - root.Position).Magnitude < 52 and there + V3(0, 2, 0) or nil)
+			rope(goat, model)
 		end
 	end
 	for model in known do

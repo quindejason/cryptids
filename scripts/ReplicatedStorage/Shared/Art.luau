@@ -28,6 +28,7 @@ local Art = {
 		ElSilbon = "rbxassetid://131700981358576", -- look for him
 		Wendigo = "rbxassetid://104011936603157", -- and for it
 		Krampus = "rbxassetid://102777328631209", -- one of them has feet
+		Double = "rbxassetid://139432272326538", -- look at the lamps
 		LochNess = "rbxassetid://71520395846691", -- the last thing his flash saw
 	},
 }
@@ -47,11 +48,26 @@ for i, name in cells do
 	Art.Cells[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128
 end
 -- The second sheet (art/ui/icons2.png, made by art/source/timber/charms.py): what the monsters can't stand, and a few that had only a stand-in
-Art.Second = "rbxassetid://112550674250637"
+Art.Second = "rbxassetid://138928246257814"
 Art.Sheet = {} -- name -> which picture, where it isn't Art.Icons
-for i, name in { "HandBell", "Whip", "HotFat", "Juniper", "Camera", "Crouch", "ElSilbon", "Wendigo", "Krampus", "StormLamp" } do
+for i, name in { "HandBell", "Whip", "HotFat", "Juniper", "Camera", "Crouch", "ElSilbon", "Wendigo", "Krampus", "StormLamp", "Salt", "Bucket" } do
 	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128, Art.Second
 end
+-- The third (art/ui/icons_fork.png): what there is to do on Bigfoot's map
+Art.Fork = "rbxassetid://79247625987932"
+for i, name in { "Logs", "Pump", "Wheel", "Bridge" } do
+	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) * 128, 0), Art.Fork
+end
+-- The third sheet (art/ui/icons3.py), one row
+for i, name in { "Boots", "Present", "Candle", "Shrine" } do
+	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) * 128, 0), "rbxassetid://92076174493204"
+end
+-- The fourth (art/ui/icons_pueblo.png): what there is to do in El Silbón's village
+Art.Pueblo = "rbxassetid://113506925120764"
+for i, name in { "Bone", "Chime", "Grave", "Tune" } do
+	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) * 128, 0), Art.Pueblo
+end
+Art.Cells.Double = Art.Cells.Person -- until it has an icon of its own
 Art.Cells.LochNess = Art.Cells.Drop -- until its dive has an icon of its own
 
 return Art

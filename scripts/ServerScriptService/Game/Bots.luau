@@ -21,6 +21,8 @@ local Builds = {
 	{ Torso = 86499666, RightArm = 86499698, LeftArm = 86499716, LeftLeg = 86499753, RightLeg = 86499793, Face = 86487766, HairAccessory = "62724852", Shirt = 398634295, Pants = 382538503 },
 }
 
+local Dyes = { rgb(118, 96, 74), rgb(84, 98, 84), rgb(126, 62, 54), rgb(76, 90, 112), rgb(122, 112, 88) }
+
 -- Somebody to be.
 local made = 0
 function Bots.person(name)
@@ -35,6 +37,14 @@ function Bots.person(name)
 	end
 	local char = Players:CreateHumanoidModelFromDescriptionAsync(d, Enum.HumanoidRigType.R15)
 	char.Name = name
+	local shirt = char:FindFirstChildOfClass("Shirt")
+	if shirt then -- they are white, and a torch burns them out
+		shirt.Color3 = Dyes[made % #Dyes + 1]
+	end
+	local pants = char:FindFirstChildOfClass("Pants")
+	if pants then
+		pants.Color3 = Dyes[(made + 2) % #Dyes + 1]
+	end
 	return char
 end
 
@@ -139,7 +149,7 @@ function Bots.survivor(actor, kit)
 	local blocked = {} -- a spot it could not get to while running away, and until when to leave it out
 	local function danger()
 		local c = Actors.cryptid(actor.root.Position)
-		if not (c and Combat.live) or os.clock() < c.stunnedUntil then
+		if not (c and Combat.live) or c.mask or os.clock() < c.stunnedUntil then -- they fall for a borrowed face too
 			return nil
 		end
 		local d = distance(c.root.Position, actor.root.Position)
@@ -254,6 +264,9 @@ function Bots.cryptid(actor, kit)
 	local points = kit.points.Items:GetChildren()
 	local reach = Config.Cryptids[actor.char:GetAttribute("CryptidId")].Reach * 0.68
 	local flies = actor.char:GetAttribute("CryptidId") == "Mothman"
+	local wears = actor.char:GetAttribute("CryptidId") == "Double"
+	-- Somebody in a house it can't get into: it stood at their window for the rest of the round. After a while it gives up and looks for the others, as a person would
+	local shunned, at, since = {}, nil, 0
 	while actor.alive and actor.char.Parent do
 		task.wait(0.1)
 		if actor.frozen or actor.killing or os.clock() < actor.stunnedUntil then
@@ -285,21 +298,33 @@ function Bots.cryptid(actor, kit)
 					cost += 60 * Config.Pack.Bots
 				end
 			end
-			if not s.beingKilled and not s.safe and not (os.clock() < (s.smokeUntil or 0) and away > 8) and not (s.hidden and not s.found) and not (kit.safe and kit.safe(s.root.Position)) and (not target or cost < score) then
+			if os.clock() > (shunned[s] or 0) and not s.beingKilled and not s.safe and not (os.clock() < (s.smokeUntil or 0) and away > 8) and not (s.hidden and not s.found) and not (kit.safe and kit.safe(s.root.Position)) and (not target or cost < score) then
 				target, d, score = s, away, cost
 			end
 		end
 		actor.target = target
-		if not target then
+		if not target or d > 20 or target ~= at then
+			at, since = target, os.clock()
+		elseif os.clock() - since > 9 then
+			shunned[target], at = os.clock() + 25, nil
 			continue
 		end
 		-- Somebody further down a steep bank is only reached from closer by: it has to go down to them
-		local above = actor.root.Position.Y - actor.hum.HipHeight - target.root.Position.Y + target.hum.HipHeight
-		if d < reach + (target.hidden and 2 or -math.clamp(above - 2, 0, 3.5)) then
+		local above = target and actor.root.Position.Y - actor.hum.HipHeight - target.root.Position.Y + target.hum.HipHeight or 0
+		-- El Silbón's swing is slow: a fresh sprint gets out of it. So he runs after them until their breath is gone, as a person would learn to
+		local outruns = target and Config.Cryptids[actor.char:GetAttribute("CryptidId")].Sack and not target.hidden and target.root.AssemblyLinearVelocity:Dot(flat(target.root.Position - actor.root.Position).Unit) > actor.hum.WalkSpeed
+		if target and not outruns and d < reach + (target.hidden and 2 or -math.clamp(above - 2, 0, 3.5)) then
 			face(actor, spot(target))
 			Combat.attack(actor)
-		elseif d < 95 then
-			if d > 12 and d < (flies and 80 or 36) and math.random() < (flies and 0.4 or 0.12) then
+		elseif target and d < 95 then
+			if d < 30 then
+				actor.chasedAt = os.clock()
+			end
+			if wears then -- a borrowed face is for walking up to somebody, not for the middle of a chase; and it can't hit anybody until it has turned back
+				if actor.mask and (d < 12 or d > 65) or not actor.mask and d > 30 and d < 50 and os.clock() - (actor.chasedAt or 0) > 6 and math.random() < 0.05 then
+					Combat.ability(actor)
+				end
+			elseif d > 12 and d < (flies and 80 or 36) and math.random() < (flies and 0.4 or 0.12) then
 				face(actor, target.root.Position)
 				Combat.ability(actor)
 			end
@@ -312,11 +337,13 @@ function Bots.cryptid(actor, kit)
 				end)
 			end
 		else
-			-- It has lost everyone, so it searches.
-			local p = points[math.random(#points)]
-			walk(actor, p.Position, 8, function()
+			-- It has lost everyone, so it searches. Where there is work left somebody will come (kit.haunts), and it goes after a scent (Game/Anywhere)
+			local haunts = kit.haunts and kit.haunts() or {}
+			local goal = actor.smelled or kit.smelled or #haunts > 0 and math.random() < 0.7 and haunts[math.random(#haunts)] or points[math.random(#points)].Position
+			actor.smelled, kit.smelled = nil, nil
+			walk(actor, goal, 8, function()
 				for _, s in Actors.survivors() do
-					if distance(s.root.Position, actor.root.Position) < 85 then
+					if os.clock() > (shunned[s] or 0) and not s.safe and distance(s.root.Position, actor.root.Position) < 85 then
 						return false
 					end
 				end

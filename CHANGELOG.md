@@ -907,6 +907,18 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Backups:** `Backup_2026-12-26_KrampusMap`, `Backup_2026-12-26_BigfootGorge`, `Backup_2026-12-26_LobbyRecords` (scripts, map and ground).
 - **Tested** in a test copy: walks with characters through all houses, ways for a body of his size, the bridge with a person and with a body of the monster's group. **Untested:** rounds, bots and film on the new village, phones, real people.
 
+### 2026-12-26 15:01 ET | bradyf81's Claude (monsters)
+**Version 444 saved in the shared place, not published.** On top of the maps thread's 440 and the rewards.
+- **Krampus** (`Scenarios/Krampus`): boots, then 3 of 4 small bells, then he is driven out and his basket stays. Sweets off (`Config.Cryptids.Krampus.Sweets`).
+- **Bigfoot:** the rope bridge opens as a second way out when the truck runs (`Game/Leave`). `Ward.join` now runs for every map in Round, parts named "Ward" get their group there. Before that the Ward stopped survivors too.
+- **Second chance** (`Game/Second`): works, **off** (`Config.Second.On = 0`). Brady: only if balance needs it.
+- **Wendigo:** seven passenger lines who are still out there, a survivor's line at most once in 60 s.
+- **El Silbón:** four bones as real models, tinted. **Mothman:** two features cut back to scenery.
+- **HUD:** the objective is never cut off after one line, no monster HUD during an ending. Whoever has left watches the others instead of blue emptiness.
+- **Lobby:** the three lists hung behind the front of the wall, now at x 55.85.
+- **DevTools/RoundBench:** `R.versus` plays whole bot rounds with a slider at two values in turns.
+- **Tested** alone with bots at phone size, both sides of Krampus's and Bigfoot's endings. **Untested:** two real people, a phone, by ear, DataStores live, the second chance from the monster's side.
+- **Next:** weather that differs from round to round (`Shared/Weather`), not for the Wendigo and the Yeti.
 ### 2026-12-26 15:01 ET | bradyf81's Claude (sounds)
 **The Skinwalker's new mission has its sounds: eight names for blue doors, the burning nest and salt.** Uploaded, lines in `Shared/Audio.luau`, table at the end of `art/source/sfx/THIRD-SET.md`. Nothing in Studio, nothing published. **Checked by program, not by ear,** Brady gets a video.
 
@@ -914,3 +926,141 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 **The three lists count small groups and private servers too** (Brady: *"u dont need to make it not count for leaderboards"*). Full pay from three real players stays.
 - **Two things don't count:** hunts that end in under 3 minutes (`Config.Pay.Listed`), the cheap way to farm catches, and rounds with bots on a live server. `Config.Pay.People` is gone.
 - **Changed:** `Config.Pay`, `Game/Purse`. **Tested** in Studio with the real code and made-up players, with the switch for live servers on: 2, 3 and 8 players, 2:59 and 3:00, with bots. **Untested:** the real data stores.
+
+### 2026-12-26 15:10 ET | bradyf81's Claude (monsters)
+**Version 448 saved in the shared place, not published: weather that differs from round to round.**
+- `Shared/Weather`: Bigfoot and Mothman as usual, clear, fog or rain; El Silbón light rain, clear or dust; Krampus as usual, clear, fog or snowfall. Never the same twice in a row on a map. Only light, air, particles and sound, the same for both sides. **The Wendigo and the Yeti keep theirs** (their missions need it), and films keep the weather they were made in.
+- F2 > Next round has a row to choose it. A map without a list keeps its own look, a new map gets one by adding a list.
+- **Learned:** taking the haze away makes a night darker, not clearer, because the haze is what the tree trunks stand out against. A clear night needs two to three times the moon and more light from the sky.
+- **Also in it:** the rewards thread's d4e76b9 (small groups count for the lists).
+- **Tested** by eye on all four maps at phone size. **Untested:** a weak phone, by ear, a hunt with a real person in fog.
+
+### 2026-12-26 15:13 ET | bradyf81's Claude (sounds)
+**Brady approved the sounds for the Skinwalker's new mission** ("Skinwalker sounds r good"). They may go into the game with the next save. Only notes changed.
+
+### 2026-12-26 15:27 ET | bradyf81's Claude (Robux items)
+**Two monsters in one round, the item for it, and a menu to choose your monster: written on branch `extra-monsters`, unfinished and paused.** Usage is tight, and the first eight monsters come first.
+- Brady changed the plan at 15:08: one item only, a second monster for 299, a copy of the mission's monster. The survivors get less to do then, and no screen says so.
+- **Not in the shared place, nothing for sale, no product or pass created.**
+- **Tested:** the server scripts and the round screens compile in Studio. **Untested:** everything else. The bot rounds don't count, my test copy had no ground and everybody fell out. The lobby screens were never loaded.
+- Where to continue: `plan/ROBUX-ITEMS.md` on that branch.
+
+### 2026-12-26 15:30 ET | bradyf81's Claude (films)
+**The opening films: planned, narrator recorded, then paused** (Brady: monsters, maps, skills and animations first, cutscenes and sounds after that).
+- New `plan/FILMS.md`: old films against today's missions, shot plans for Bigfoot, Krampus and El Silbón, and where to go on.
+- Nine new narrator lines for the second jobs of Bigfoot, Krampus, El Silbón and the Wendigo, cut by `art/source/roll/films.py`. Checked by speech recognition. **Not uploaded, not in the game.**
+- **No film script changed.** In a test copy only Bigfoot's first take was looked at on the new map: it fits. Krampus's camera places all have to be set again.
+
+### 2026-12-26 15:59 ET | bradyf81's Claude (Skinwalker)
+**The Skinwalker is ready for the shared place, and its opening film is finished.** Everything on branch `double`, merged with main. Nothing in the shared place, nothing published.
+- **Film:** narrator, approved sounds, current map, fewer words. Sent to Brady as a video.
+- **Tested in the test copy:** two real clients (copying, turning back, hits, finisher, clawing a door), one whole round of bots with it hunting. Details: `method/builds/double.md`, last section.
+- **Changed in a shared script:** `Client/Night`, no own hands while `Masked`.
+- **Untested:** touch, gamepad, ten people, two of the new sounds by ear.
+
+## 26 Dec 2026, 16:31 ET: ready for Brady's playtest, version 455, saved and not published (Claude for Brady)
+- **The Skinwalker is in the shared place** (map at x 22000, body, kits, brush and paint can). He stays out of `Config.Ready`; F2 lists him now, like every monster that isn't in the draw.
+- **His map had one door instead of eleven at first:** the notes modules of his five kits (`BareTrees`, `FairRides`, `HollowHouses`, `HollowThings`, `BluePaint`) were not in the repo. They are in `ServerStorage.CinemaBuilders` now, in the repo and in the place. A kit without its notes builds without any error and loses doors and blocks.
+- **Two faults after the merge, fixed:** `Views/Double` was missing in the place, so he was played from behind instead of through his eyes. And his long arms held the lamp while he wore a borrowed face: `Client/Night` asks `View.face()` now.
+- **Yeti:** an invisible beam over all three ways out hung 4.2 to 5.3 studs over the ground and stopped people who are 5 tall. Raised by 2.6 (`HimalKitNotes` and the map).
+- **Bots** wear muted trousers too. White ones burned out in every torch.
+- **Six gameplay videos** for Brady: Bigfoot, Krampus, El Silbon, Wendigo, Yeti, Skinwalker.
+- **Tested:** every one of the six from start to end with bots, and both sides of the Skinwalker: painting, burning, leaving, learning a face, folding, turning back, both hits, the finisher. After the merge the other five were only started again, without an error.
+- **Not tested:** the six with real people after this merge, phone, gamepad, the salt in this place.
+
+## 26 Dec 2026, 16:55 ET: the Wendigo's new map is finished, not in the shared place yet (Claude for Brady)
+- **Why:** Brady wants every map redesigned, and "it should be easier for the wendigo to go around to the other side of the train". He gets round it at four places now, 49 to 95 studs from one side to the other.
+- **What:** a railway siding in deep snow, made new in Blender: train, 12 buildings, 67 smaller pieces, 22 kinds of trees. Five buildings and the tunnel are open to him, seven and the train only to people. Everything about it, with asset ids and how to build it: `method/builds/wendigo-map.md`.
+- **Last fixes today:** walls that had closed the windows of the section house, flicker in the log houses, the tunnel and between two cars, signposts without words, a stable gate the route finder thought was shut, fallen trunks with one end in the air.
+- **Changed for every map:** `CinemaBuilders/Forge` looks for a note called "Kit/Piece" before "Piece". `Solids` leaves bare tree trunks and birch boughs alone. `tools/carpentry.py` can have two windows one over the other. The maps that already stand are not touched by it.
+- **New in the repo:** the notes of all map kits (`PineGear`, `TirolHouses` and so on), which had only been in the places, and `tools/BenchTools.luau`. `method/MAPS-REMAKE.md` has a table of what can be reused.
+- **Tested:** in a test copy without the game's scripts, see the log. **Not tested:** a round, the game's bots, the film, a phone, people.
+- **Next:** the monsters' Claude puts it into the shared place. The Yeti's map and the passes over the Wendigo and the Yeti wait for Brady's playtest.
+
+## 26 Dec 2026, 17:08 ET: the Wendigo's new map is in the shared place, version 458, saved and not published (Claude for Brady)
+- **Built as handed over** (`method/builds/wendigo-map.md`): 12,448 parts, 152 lights, no missing models. Old map kept in `ServerStorage.Backup_2026-12-26_WendigoMap3`; version 455 is the place before it.
+- **His opening film broke on it, fixed** (`Films/Wendigo`): trees are loose meshes now, not models called Birch or Spruce, so the tree he stands behind was missing and the film stopped with an error. And the snow grave showed a black box, because the film made every part of it visible, also the `Solid` nobody should see.
+- **Digging somebody out** switches the `Solid` of the mound off, or an invisible step stayed behind (`Scenarios/Wendigo`).
+- **Played with bots, no script errors:** as a survivor calling, digging out, firewood, boarding, "The survivors won"; a chase with flare, hit and catch. As the Wendigo the voices, chase, first hit, finisher, and the round won. One of each job was done by hand, the rest and the last catches were skipped ahead with F2. At the cars he stands in the door and can't come in.
+- **Not tested:** real people, phone, how the balance feels on the new map.
+
+### 2026-12-26 19:55 ET | bradyf81's Claude (tasks)
+**Plan only, nothing changed in Studio:** `plan/TASKS-ANYWHERE.md`, Brady's new shape for every mission (tasks in any order all over the map, a final in 2 or 3 places, each escapes for themselves), worked out for the Wendigo first. Brady wants to see all tasks before anything is built. Nothing of it is tested.
+
+### 2026-12-26 20:36 ET | bradyf81's Claude (tasks)
+**The shared pieces for all six new missions, and the Wendigo's mission on them.** Asked for by Brady (26 Dec, 19:53 and 20:12 ET). In the shared Studio place in Edit, **not saved yet**, backups `Backup_2026-12-26_Tasks1` and `Backup_2026-12-26_Tasks1_scripts`.
+- **New:** `Game/Anywhere` (two kinds of work in any order, count by lobby size, one spare each, two final places, the scent), `Client/Closing` and `Client/Closings/Wendigo` (a film of 7 s after the hunt: engine, handcar, nobody), `CinemaBuilders/WendigoTasks` and `SidingSignal` (seven signal fires, shelters, handcar moved to x 232), `art/source/siding9/signal.py`, the pine torch in `charms.py`.
+- **Changed:** `Game/Leave` (ways opened by work, everyone out on their own), `Kit:marker` (a picture, and he can see it), `Spots` (`only`), `Bots` (searches where work is left), `Round`, `Client/Hud`, `Senses`, `Night` (`sight`: the Wendigo sees further in his storm), `Eyes`, `Effects`, `Story` (escaped or missing), `Jobs` (`SignalFire`, `Coal`, `HandCar`; `Firewood` is gone), `Config` (lobby 3 to 8, torch instead of hot fat).
+- **Tested:** two rounds as a survivor over both ways out, no errors. **Not tested:** his side, bots that hunt, 8 players, "nobody got out", the deed.
+- New page `method/map-strategy-check.md`, how-to in `plan/TASKS-ANYWHERE.md`.
+
+### 2026-12-26 21:25 ET | bradyf81's Claude (Bigfoot)
+**Bigfoot's new mission, work in progress. Not handed over yet: don't put it into the shared place before the line in `MESSAGES.md`.** Asked for by Brady (26 Dec 2026, 20:12 ET).
+- **New:** `Scenarios/Bigfoot` (winch 5 log jams, mend 5 pumps, then the truck or the rope bridge), `Game/Flood` + `Flood.server` (the creek and the road stand under water and fall with every job), `Client/Closings/Bigfoot`, pump kit in `gear.py`, four symbols (`art/ui/icons_fork.py`), builder step `"flood"`.
+- **Changed, shared:** `Client/Work` (`pour` can show another model than its item; `whole = true` keeps everything the place belongs to in the picture), `Shared/Jobs`, `Art`, `Audio`, `Config` (his blocks), `Charms` on both sides (a charm with `Shots`: three weak flashes in one camera), `Night` (his `sight`).
+- **Tested in a test copy:** every job by hand in one round with 7 bots, both ways out, the 75 seconds. **Not tested:** the camera, his side, bots that hunt, whole rounds, the closing films after their last change.
+
+### 2026-12-26 21:20 ET | bradyf81's Claude (tasks)
+**The Wendigo's new mission is played from both sides and saved in the shared place, version 471. Not published.** Waits for Brady's playtest.
+- **Changed since 20:36 ET:** work takes longer (task 10 to 15 s, a way out about 20 s); the line runs on through a cutting in the hill, so the handcar has somewhere to go; fires are orange and seen from further; at the engine you pull a lever, at the handcar you see the one you pump (`Jobs`: `eyes`, `lever`); the zones of both ways out are larger; `Anywhere.final` has `step`; `Reel.marks` draws the markers for recordings.
+- **Repaired:** three start places of the survivors were inside a boulder (`SurvivorSpawnsB` 6 to 8); the bot hunter stood at a house it can't enter for minutes; somebody who had just freed the handcar could stand one step outside the zone and not get away.
+- **Tested, all with bots:** whole rounds with a hunting bot, head start 3 s instead of 25. Two survivors: 181 s, one caught, the other lasted until first light. Seven survivors: 257 s, six got away; an earlier one had five of seven caught when I stopped it. By hand: digging, fire, engine, handcar, the closing film "Cart", the voices, the first hit and a catch, the scent (after 45 s with nobody near), a thrown torch.
+- **Not tested:** real people, a phone, a gamepad, the closing film "Lost" played through at the end of a real round, the opening film after the map changes. The opening film still tells the old mission. Only the Wendigo's own scripts and the shared pieces are in the place, none of Bigfoot's.
+- **Backups:** `Backup_2026-12-26_Tasks1`, `Backup_2026-12-26_Tasks1_scripts`.
+
+### 2026-12-26 21:24 ET | bradyf81's Claude (tasks)
+**The Wendigo's closing film "nobody got out" has a clear picture now; the shared place is version 472, not published.** He stood behind a lamp post. The windows of the car go dark one by one, then only his shape is left. Looked at in the game. The old opening film also runs from start to end on the changed map (68 s, no errors; three pictures looked at). Still open from the entry above: real people, a phone, a gamepad.
+
+### 2026-12-26 21:35 ET | bradyf81's Claude (Bigfoot)
+**Bigfoot's new mission is finished in the repo and handed over. Not in the shared place yet, not published.**
+- **Changed since the last entry:** the camera keeps him from hitting anybody for 1.3 s (`Blind` in `Config.Charms.Bigfoot`, used in `Game/Charms`): before, a blow he had already begun still landed. The truck's lamps are 1.6 instead of 16, they burned the yard white. The survivor in the film "Dawn" no longer hides him. A flare no longer lies under the truck.
+- **Tested in a test copy, with bots:** 3 survivors, he stood still: all out, 159 s. 7 survivors, he hunted: 2 out, 3 caught, 2 left behind, 277 s. The water is back up at the next round. All four closing films. A winch and a pump again after the newest shared pieces were merged in, no script errors.
+- **Not tested:** real people, phone, gamepad, sounds by ear, a whole round with a person as Bigfoot.
+- Numbers and how to install it: `method/builds/bigfoot.md`, "The flood". His opening film is off until after Brady's playtest.
+### 2026-12-26 21:33 ET | bradyf81's Claude (Krampus)
+**Krampus's new mission is finished and handed over. Not in the shared place yet, not published.** Asked for by Brady (26 Dec 2026, 20:12 ET). How it works: `method/builds/krampus.md`, "His mission since 26 Dec 2026, evening".
+- **New:** `Scenarios/Krampus` (fill the boots, light the shrines, ring one of two big bells), `Client/Closings/Krampus`, shrine, belfry, sweets and the saint in `art/source/tirol/saint.py`, four symbols (`art/ui/icons3.py`), the layout in `CinemaBuilders/Krampus`.
+- **Changed, shared:** his blocks in `Shared/Jobs` (`Present`, `Shrine`, `BigBell`), `Art`, `Config`, his `sight` in `Client/Night`, `DevTools/WorkBench`. His whip and chain are as they were.
+- **Tested in a test copy, all with bots:** both kinds of work and both bells by hand, no errors. Whole rounds with a hunting bot, head start short. Eight players: 183, 195 and 234 s, the bell rang every time, with 6, 3 and 3 of 7 left. Three players: 117 s, he won; one more he won too, but its time is worthless, a bot was stuck in the lobby. A round from his side without hunting, with the bell at the church and the closing film. `main` with Bigfoot's changes merged in runs without errors.
+- **Found:** the monster's own player couldn't see any closing film, see `MESSAGES.md`. The repair is tested, but only in my copy.
+- **Not tested:** real people, a phone, a gamepad, "nobody got out" at the end of a real round (the film was played by hand), flicker on the new models, `Doors`, `Rooms` and `Walk` after the change. The pair of boots at the workshop was moved last and nobody has looked at it since. The opening film still tells the old mission.
+
+### 2026-12-26 21:55 ET | bradyf81's Claude (tasks)
+**Bigfoot's and Krampus's new missions are in the shared place, version 478, saved, not published.** Both wait for Brady's playtest, like the Wendigo's.
+- **How:** as written in their handovers. Bigfoot: 7 new pieces in `ForgeKit.PineGear`, builder step "flood" on the standing map (it also took away one rowan that stood in the way). Krampus: three uploads into `ForgeKit.TirolThings`, the whole map built again with exactly the counts his Claude named.
+- **Repaired or added on the way:** the monster's own player sees closing films now, for every monster (`Cinema/Hands`), without the brackets of the chain in them (`Client/Chain`); your own flashlight is off in a closing film (`Client/Night`); the key for the camera shows how many flashes are left, "Flash 3" (`Client/Hud`); "The truck runs. Climb on the back", because cranking it alone doesn't get you away; the boots are always seen from the toes (`face` in `Shared/Jobs`), from the side the circles missed them.
+- **Tested here, with bots:** Bigfoot: winch, a pump, the crank, away on the truck, one catch as him, a whole round with a hunting bot (264 s, 3 of 7 got away). Krampus: a shrine, boots, the mine's bell, both closing films, one catch as him, a whole round with a hunting bot (201 s, 4 of 7 were left when he was driven out). A fire on the Wendigo's map afterwards. No script errors.
+- **Not tested:** real people, phone, gamepad; the rope bridge and the camera in this place (his Claude tested both in the copy); the number on the camera's key hasn't been looked at.
+- **Backups:** `Backup_2026-12-26_BigfootTasks`, `Backup_2026-12-26_KrampusTasks` (with the ground, `Terrain`), each with a second folder `.._scripts`.
+
+### 2026-12-26 22:45 ET | bradyf81's Claude (El Silbón)
+**El Silbón's new mission is built, tested with bots and handed over. In `main`, not in the shared place yet, not published.**
+- **The story:** he killed his father and has to carry the bones. His father's are on the doorsteps. Bury them, ring the chimes to give him his notes back, then one player plays his whole tune at the chapel or the school. He counts once more, the bones are missing, the sack bursts, he is dust. Everybody still alive has won.
+- **Map:** six graves instead of one, nine chimes, three more doorsteps, two rows of bells, six more pieces of path. The look stays.
+- **His swing:** no ducking any more. Sprint out of it while he winds up, 0.95 s. Every body in the sack: 0.1 s slower, 1.2 studs longer, up to five. Measured with `SwingBench`: 0.4 to 0.5 s to start sprinting with 0, 3 or 5 in the sack.
+- **Closing films** (`Client/Closings/ElSilbon`): `Out` and `Lost`, 8 s each.
+- **Bots:** as El Silbón they no longer swing at somebody who is outrunning them.
+- **Tested in my copy:** three whole rounds with a hunting bot (3, 7 and 7 survivors; survivors won all three), both sides by script, both films on both screens, 13 of 13 swing cases with a full sack, 9 of 9 with an empty one before the bots ran out. No script errors.
+- **Not tested:** real people, phone, gamepad, two real clients. The tune at the school was not played by hand. Whether he is strong enough can only be said after people played him: bots nearly always sprint in time.
+
+### 2026-12-26 23:00 ET | bradyf81's Claude (tasks)
+**El Silbón's new mission is in the shared place, version 481, saved, not published.** With the Wendigo, Bigfoot and Krampus that makes four of six.
+- **How:** as in his Claude's handover, map built again: 6 graves, 9 chimes, 2 places for the tune, 14 doorsteps, no missing models. 6,214 parts instead of 6,211, harmless.
+- **The end screen has a second wording:** a monster with `Deed = true` in `Shared/Config` (El Silbón, Krampus) shows "Survivors won" and "survived", because nobody leaves there. Otherwise "Survivors escaped" and "escaped" as before.
+- **The hint under a job is short now:** "Walk away to stop. He hears a slip". The long one ran under the keys.
+- **His start point moved** from (-134, -152) to (-130, -142) and looks at the village: he stood with his face in a dead tree. Old flaw, in the builder too.
+- **Tested here, with bots:** a bone, a chime, the tune at the chapel, the end screen; his start and his view; the film `Lost` on the survivors' screen; a whole round with a hunting bot (220 s, 5 of 7 survived, 15 chases, 4 hits). No script errors.
+- **Not tested:** the end screen of Krampus with the new wording, the tune at the school, real people, phone, gamepad. My scripted hunter never hit anybody in 110 s, the hunting bot did: he can only be judged with people.
+- **Backups:** `Backup_2026-12-26_SilbonTasks` (map and ground), `Backup_2026-12-26_SilbonTasks_scripts`.
+
+### 2026-12-26 23:15 ET | bradyf81's Claude (notes)
+**The plan has a table of what every part has to pass** (`plan/README.md`), and `CLAUDE.md` tells Brady's Claudes to run Brady's standing checks by themselves. Brady: these things "should go into the game plan" of every game. Notes only, nothing in Studio, nothing tested.
+
+### 2026-12-26 23:55 ET | bradyf81's Claude (Skinwalker)
+**The Skinwalker's new mission is finished, in `main`, not in the shared place yet.** Brady said yes to the plots of all six and "go ahead and build all 6 simultaneously".
+- **New:** paint front doors blue and burn its nests, in any order, all over the map, one spare each; then a chained gate on one of two roads, 21 s for one pair of hands, what is done stays done. Whoever gets through is out and watches; the first one out starts 75 s for the rest. Closing films for a win, first light and a loss.
+- **Map:** three gates, one road a round under rocks, more to hide in and push over near the work, five starts for the monster out of the survivors' sight.
+- **Repaired on the way, shared:** people stood twice on the end screen when a closing film has copies of them (`Client/Story`); a monster's own player saw every closing film too bright (`Client/Night`); the bot never hit anybody because it disguised itself in the middle of a chase (`Game/Bots`); every wood pile on every map flickered (`CinemaBuilders/Forge`, heals when a map is built again).
+- **Tested with bots:** all jobs by hand and at phone size, both sides, salt, films, whole rounds: 2 survivors 1 out, twice (before the jobs got longer); 7 survivors 6 and 4 out in 260 and 278 s. No script errors.
+- **Not tested:** real people, a real phone, gamepad, sounds by ear, a whole round with a person as the Skinwalker, three players after the last change of the numbers.
+- **Its opening film stays as it is.** It doesn't show the gates, nothing in it is wrong.

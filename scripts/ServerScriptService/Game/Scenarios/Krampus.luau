@@ -1,212 +1,260 @@
--- Glockenau, 5 December 1987: fill the boots at the doors, then ring the small bells, and he has to go.
--- Any present fits any boots, there are more boots and more presents than anybody needs, and the presents lie in four places
--- far apart: so there is no last thing he could stand beside. Bells, whips and noise drive the wild ones out
--- of the villages in the winter nights: that is what these runs are for. What Brady approved: plan/NEXT.md, numbers 9 and 11.
+-- Glockenau, 5 December 1987, the night before Saint Nicholas. Krampus may take somebody from every house the saint hasn't been to, and tonight he isn't coming.
+-- So they do his work: fill the boots at the doors, and light his shrines, which show him the way to the village. Both kinds are all over the map, in any order
+-- (Game/Anywhere, plan/TASKS-ANYWHERE.md). Then somebody rings one of the two big bells, at the church or at the mine. That calls the saint, and Krampus has to go,
+-- for everybody who is still there (Brady, 26 Dec 2026: no way out for each of them here). How it was made: method/builds/krampus.md.
+-- One rule for the eyes: what is dark still needs you, what burns is done.
 local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Actors = require(script.Parent.Parent.Actors)
-local Spots = require(script.Parent.Parent.Spots)
+local Anywhere = require(script.Parent.Parent.Anywhere)
 local State = game:GetService("ReplicatedStorage").State
 local Effect = game:GetService("ReplicatedStorage").Remotes.Effect
 
-local PLACES = { "Presents: the sleigh", "Presents: the inn", "Presents: the mill", "Presents: the hut on the pasture" }
-local SPARE = 3 -- so many boots are always left over
+local APART = 105 -- studs between two of tonight's places of one kind, so that he can't stand beside both
+local BETWEEN = 34 -- and between a shrine and a pair of boots
+local AREA = { 175, 175, 215, 260, 300, 400 } -- with 3, 4, .. 8 people: how far from where they start tonight's work may lie. A small lobby plays on a small part of the map
+local AGAIN = 7 -- seconds until a present that got lost lies there again
 local SWEET = { Speed = 6, Seconds = 5, Again = 40 } -- faster for a moment, and for as long he sees you through the walls
 
-local function light(flame, on, k)
-	flame.Transparency = on and 0 or 0.35
-	flame.Color = on and Color3.fromRGB(255, 190, 104) or Color3.fromRGB(150, 60, 24)
-	flame.PointLight.Enabled = true
-	flame.PointLight.Range = on and 24 or 7
-	flame.PointLight.Brightness = (on and 1.6 or 0.5) * (k or 1)
+local FLAT = Vector3.new(1, 0, 1)
+local function away(a, b)
+	return ((a - b) * FLAT).Magnitude
 end
 
--- Which boots wait tonight. The map has two pairs at every house with a sign. Brady, 26 Dec 2026: far too easy, "either more spread
--- out or a higher count per player". So now it is both: some of those, and the rest anywhere on the map, against a wall, a
--- fence or a tree, and all of them as far from each other as they get. Returns { { boots, flame }, .. }
-local function bootsFor(kit, count)
-	local props = kit.props
-	local doors, sets = {}, {}
-	while props:FindFirstChild("Boots" .. #doors + 1) do
-		local i = #doors + 1
-		local boots = props["Boots" .. i]
-		local set = { boots = boots, flame = props["BootLight" .. i], parts = {} }
-		for _, d in workspace:GetPartBoundsInRadius(boots.Position, 5) do -- what stands there: the pair, and the lantern
-			if (d.Name == "Boots" or d.Name == "Lantern") and d:IsDescendantOf(kit.map) and not set.parts[d.Name] and d ~= boots then
-				set.parts[d.Name] = d
+local function glow(flame, on, range, k)
+	flame.Transparency = on and 0 or 1
+	flame.PointLight.Enabled = on
+	flame.PointLight.Range = range or 24
+	flame.PointLight.Brightness = k or 1.6
+end
+
+-- Which places it is tonight: spread out, but in a small lobby not far from where they begin. others = places of the other kind
+local function choose(kit, all, count, middle, others)
+	local list, out = table.clone(all), {}
+	kit.rng:Shuffle(list)
+	local area = AREA[math.clamp(kit.n + 1 - 2, 1, #AREA)]
+	while #out < count and #list > 0 do
+		local best, least
+		for i, p in list do
+			local at = p.Position
+			local cost = 1.4 * math.max(0, away(at, middle) - area) + 0.6 * math.max(0, 45 - away(at, middle)) + kit.rng:NextNumber(0, 30)
+			local near = 1e6
+			for _, o in out do
+				near = math.min(near, away(o.Position, at))
+			end
+			cost += 5 * math.max(0, APART - near) + (#out > 0 and 0.35 * math.max(0, near - 170) or 0)
+			for _, o in others do
+				cost += 6 * math.max(0, BETWEEN - away(o.Position, at))
+			end
+			if not least or cost < least then
+				best, least = i, cost
 			end
 		end
-		doors[i] = set
+		table.insert(out, table.remove(list, best))
 	end
-	local template = doors[1]
-	for _, set in doors do
-		if set.parts.Boots and set.parts.Lantern then
-			template = set
-		end
-	end
-	kit.rng:Shuffle(doors)
-	local places = {}
-	for _, set in doors do -- one pair at a house, and at most half of them
-		local alone = #sets < math.floor(count / 2)
-		for _, other in sets do
-			alone = alone and (other.boots.Position - set.boots.Position).Magnitude > 40
-		end
-		if alone then
-			table.insert(sets, set)
-			table.insert(places, set.boots.Position)
-			set.used = true
-		end
-	end
-	local away = {}
-	for i = 1, #PLACES do
-		table.insert(away, { kit.points["Gifts" .. i]["1"].Position, 45 }) -- no boots where the presents lie: that would be no way at all
-	end
-	local base = template.boots.CFrame * CFrame.new(0, -1.1, 0)
-	for _, cf in Spots.find(kit, count - #sets, { apart = 45, taken = places, away = away, wall = true, size = Vector3.new(5, 3, 2.6) }) do
-		local function copy(d)
-			local new = d:Clone()
-			local move = cf * base:Inverse()
-			for _, p in { new, table.unpack(new:GetDescendants()) } do
-				if p:IsA("BasePart") then
-					p.CFrame = move * p.CFrame
-				end
-			end
-			new.Parent = kit.map
-			return new
-		end
-		local set = { boots = copy(template.boots), flame = copy(template.flame), used = true }
-		set.boots:SetAttribute("House", nil)
-		for _, d in template.parts do
-			copy(d)
-		end
-		table.insert(sets, set)
-	end
-	for _, set in doors do
-		if #sets >= count then
-			break
-		elseif not set.used then -- there wasn't room for enough of them out there
-			set.used = true
-			table.insert(sets, set)
-		end
-	end
-	for _, set in doors do
-		if not set.used then
-			set.boots:Destroy()
-			set.flame:Destroy()
-			for _, d in set.parts do
-				d:Destroy()
-			end
-		end
-	end
-	return sets
+	return out, list
 end
 
 return function(kit)
 	local props, points = kit.props, kit.points
-	local need = kit:need(4, 30)
-	local all = bootsFor(kit, need + math.max(SPARE, math.ceil(need / 4)))
-
-	---------------------------------------------------------------- the presents
+	local jobs = Anywhere.new(kit, "Fill the boots. Light the shrines", { { icon = "Boots" }, { icon = "Shrine" } })
 	for _, name in { "Spilled", "Parcel5", "Parcel6" } do -- those were for the film
 		if props:FindFirstChild(name) then
 			props[name]:Destroy()
 		end
 	end
-	local done, struck, open = false, false, {}
-	-- fewer where they start: a round is won with a few long ways, not at the first doorstep
-	local each = math.clamp(math.ceil(need * 0.4), 3, 6)
-	local many = { each // 2 + 1, each, each - 1, each - 1 }
-	local more = need + SPARE - many[1] - many[2] - many[3] - many[4] -- a big group needs more than lie there at once
-	for i, label in PLACES do
-		local folder = points["Gifts" .. i]
-		kit:scatter("Present", many[i], folder)
-		local nextAt = 0
-		local clear = kit:marker(folder["1"], label, "")
-		kit:everyTick(function() -- a place that is empty isn't worth the way
-			if clear then
-				local left, now = 0, os.clock()
-				for _, t in kit.tasks do
-					left += t.item == "Present" and (t.part.Position - folder["1"].Position).Magnitude < 24 and 1 or 0
-				end
-				if more > 0 and left < 2 and now > nextAt and not done then -- another one, at a place where nothing lies
-					nextAt = now + 6
-					for _, spot in folder:GetChildren() do
-						local free = true
-						for _, t in kit.tasks do
-							free = free and not (t.item == "Present" and (t.part.Position - spot.Position).Magnitude < 2.5)
-						end
-						if free then
-							more -= 1
-							kit:item("Present", spot.CFrame)
-							break
-						end
-					end
-				end
-				if done or left == 0 and more <= 0 then
-					clear()
-					clear = nil
-				end
-			end
-		end)
-	end
-
-	---------------------------------------------------------------- the boots
-	local bells = {}
-	while props:FindFirstChild("Bell" .. #bells + 1) do
-		table.insert(bells, props["Bell" .. #bells + 1])
-	end
-	local parts = #bells > 0 and 3 or 1
-	kit:objective(1, "Put a present in every pair of boots you can find", need, parts)
-	local full, houses = 0, {}
-	for _, set in all do
-		local boots, flame = set.boots, set.flame
-		local house = boots:GetAttribute("House")
-		light(flame, false)
-		if house then
-			houses[house] = (houses[house] or 0) + 1
+	local function every(name)
+		local out = {}
+		while props:FindFirstChild(name .. #out + 1) do
+			table.insert(out, props[name .. #out + 1])
 		end
-		local clear = kit:marker(boots, "Empty boots", "Present")
+		return out
+	end
+	local middle, people = Vector3.zero, Actors.survivors()
+	for _, s in people do
+		middle += s.root.Position / math.max(1, #people)
+	end
+	local many = jobs.need + jobs.spares
+	local pairs_, full = choose(kit, every("Boots"), many, middle, {})
+	local dark, lit = choose(kit, every("Shrine"), many, middle, pairs_)
+
+	---------------------------------------------------------------- 1. the boots
+	local open, lying, gone = {}, {}, {} -- boots that wait, presents on the ground, and since when there is one too few at a pair
+	local function fill(boots, quiet)
+		for _, d in boots:GetDescendants() do
+			if d.Name == "Given" then
+				d.Transparency = 0
+			end
+		end
+		glow(props["BootLight" .. boots.Name:match("%d+")], true, quiet and 9 or 30, quiet and 0.7 or 2.2)
+		local house = not quiet and boots:GetAttribute("House")
+		if house then -- the saint has been here: the lamp over the door, and the room behind it
+			for _, name in { "Lamp", "Home" } do
+				local lamp = props[name .. house]
+				lamp.Transparency, lamp.PointLight.Enabled = 0, true
+			end
+		end
+	end
+	for _, boots in full do
+		fill(boots, true)
+	end
+	local function present(t) -- somebody with empty hands is shown this, somebody who carries one the boots
+		lying[t] = kit:marker(t.part, "Present", "", "Present")
+	end
+	local function put(boots) -- near the boots it belongs to, but any present fits any boots
+		local spots = {}
+		for k = 1, 3 do
+			local spot = points.Presents:FindFirstChild(boots.Name:match("%d+") .. "_" .. k)
+			if spot then
+				table.insert(spots, spot)
+			end
+		end
+		present(kit:item("Present", spots[kit.rng:NextInteger(1, #spots)].CFrame))
+	end
+	kit.onDrop = function(name, t)
+		if name == "Present" then
+			present(t)
+		end
+	end
+	for _, boots in pairs_ do
+		put(boots)
+		local clear = kit:marker(boots, "Empty boots", "Present", "Boots", true) -- he sees them too: where there is work, somebody comes
 		local t
 		t = kit:task(boots, {
-			action = "Fill", object = "Empty boots", job = "Present", range = 9, needs = "Present", why = "Find a present first",
+			action = "Fill the boots", object = "Empty boots", job = "Present", range = 9, needs = "Present", why = "Find a present first",
 			can = function(a)
 				return a.carrying == "Present"
 			end,
 			done = function(a)
 				kit:letGo(a, true)
-				t.remove()
-				clear()
-				open[boots] = nil
-				for _, d in boots:GetDescendants() do
-					if d:IsA("BasePart") then
-						d.Transparency = 0
-					end
-				end
-				light(flame, true)
+				open[boots]()
+				fill(boots)
 				kit:sound("Bell", boots, 0.3, 110, 1.7)
-				if house then
-					houses[house] -= 1
-					if houses[house] == 0 then -- everybody here has something: the lamp over the door, and the room behind it
-						for _, name in { "Lamp", "Home" } do
-							local lamp = props[name .. house]
-							lamp.Transparency, lamp.PointLight.Enabled = 0, true
-						end
-					end
-				end
-				full += 1
-				kit:progress(full)
-				if full < need then
-					kit:announce(need - full == 1 and "One more pair of boots" or need - full .. " more pairs of boots")
-				end
+				jobs:did(1, boots.Position)
 			end,
 		})
 		open[boots] = function()
+			open[boots] = nil
 			t.remove()
 			clear()
 		end
 	end
+	jobs:close(1, function()
+		kit:announce("The boots are full")
+		for boots, stop in table.clone(open) do -- he is on his way already
+			stop()
+			fill(boots, true)
+		end
+		for t, clear in lying do
+			clear()
+			if t.active then
+				local model = t.part.Parent
+				t.remove()
+				model:Destroy()
+			end
+		end
+		table.clear(lying)
+		for _, s in Actors.survivors() do
+			if s.carrying == "Present" then
+				kit:letGo(s, true)
+			end
+		end
+	end)
+	kit:everyTick(function() -- never fewer presents than empty boots
+		local have, waits = 0, 0
+		for t, clear in lying do
+			if t.active then
+				have += 1
+			else
+				clear()
+				lying[t] = nil
+			end
+		end
+		for _, s in Actors.survivors() do
+			have += s.alive and s.carrying == "Present" and 1 or 0
+		end
+		for boots in open do
+			waits += 1
+		end
+		if have >= waits then
+			gone.at = nil
+			return
+		end
+		gone.at = gone.at or os.clock()
+		if os.clock() - gone.at < AGAIN then
+			return
+		end
+		gone.at = nil
+		local best, far -- at the pair that has none near it
+		for boots in open do
+			local near = 1e6
+			for t in lying do
+				near = math.min(near, away(t.part.Position, boots.Position))
+			end
+			if not far or near > far then
+				best, far = boots, near
+			end
+		end
+		put(best)
+	end)
+
+	---------------------------------------------------------------- 2. the shrines
+	local work = {}
+	local function candle(shrine, k, on, quiet)
+		local flame = props:FindFirstChild("ShrineLight" .. shrine.Name:match("%d+") .. "_" .. k)
+		if flame then
+			glow(flame, on, quiet and 7 or k == 2 and 30 or 12, quiet and 0.5 or k == 2 and 1.9 or 0.7)
+		end
+	end
+	for _, shrine in lit do
+		for k = 1, 3 do
+			candle(shrine, k, true, true)
+		end
+	end
+	for _, shrine in dark do
+		local clear = kit:marker(shrine, "Dark shrine", nil, "Shrine", true)
+		local t
+		t = kit:task(shrine, { action = "Light the candles", object = "Saint Nicholas", job = "Shrine", range = 9,
+			step = function(n) -- a match and a candle, three times
+				if n % 2 == 0 then
+					candle(shrine, n / 2, true)
+				end
+			end,
+			done = function()
+				work[shrine]()
+				for k = 1, 3 do
+					candle(shrine, k, true)
+				end
+				kit:sound("Bell", shrine, 0.35, 120, 1.35)
+				jobs:did(2, shrine.Position)
+			end })
+		work[shrine] = function()
+			work[shrine] = nil
+			t.remove()
+			clear()
+		end
+	end
+	jobs:close(2, function()
+		kit:announce("The saint can see the way")
+		for shrine, stop in table.clone(work) do
+			stop()
+			for k = 1, 3 do
+				candle(shrine, k, true, true)
+			end
+		end
+	end)
+	kit.haunts = function() -- where a bot looks for people
+		local out = {}
+		for _, list in { open, work } do
+			for part in list do
+				table.insert(out, part.Position)
+			end
+		end
+		return out
+	end
+	Anywhere.scent(kit)
 
 	---------------------------------------------------------------- the clock on the tower: it starts at eleven, and at midnight the time is up
-	local hands = {}
+	local hands, struck = {}, false
 	for i = 1, 4 do
 		for name, turn in { ClockHour = 30, ClockMinute = 360 } do
 			local hand = props[name .. i]
@@ -218,95 +266,78 @@ return function(kit)
 		if os.clock() > wind and not struck then
 			wind = os.clock() + 1
 			local left = (State:GetAttribute("PhaseEnds") or 0) - workspace:GetServerTimeNow()
-			local gone = math.clamp(1 - left / Config.Times.Hunt, 0, 1)
+			local over = math.clamp(1 - left / Config.Times.Hunt, 0, 1)
 			for _, h in hands do
-				h[1]:PivotTo(h[2] * CFrame.Angles(0, 0, h[3] * gone))
+				h[1]:PivotTo(h[2] * CFrame.Angles(0, 0, h[3] * over))
 			end
 		end
 	end)
 
 	---------------------------------------------------------------- sweets: the one risk to choose
 	for i = 1, Config.Cryptids.Krampus.Sweets and 4 or 0 do
-		local bowl, again = props["Sweets" .. i], 0
-		kit:task(bowl, {
-			action = "Eat some", object = "Sweets: fast, but he sees you", hold = 0.4, range = 9, extra = true, why = "Nothing left here for now",
-			can = function()
-				return os.clock() > again
-			end,
-			done = function(a)
-				again = os.clock() + SWEET.Again
-				a.stamina = 1
-				a.mods.sweet = { add = SWEET.Speed, untilTime = os.clock() + SWEET.Seconds }
-				a.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + SWEET.Seconds) -- Client/Senses
-				kit:hint(a, "Run! He knows who took them")
-			end,
-		})
-	end
-
-	while full < need do
-		task.wait(0.1)
-	end
-
-	done = true
-	for _, close in open do
-		close()
-	end
-	for _, s in Actors.survivors() do
-		if s.carrying then
-			kit:letGo(s, true)
+		local bowl, again = props:FindFirstChild("Sweets" .. i), 0
+		if bowl then
+			kit:task(bowl, {
+				action = "Eat some", object = "Sweets: fast, but he sees you", hold = 0.4, range = 9, extra = true, why = "Nothing left here for now",
+				can = function()
+					return os.clock() > again
+				end,
+				done = function(a)
+					again = os.clock() + SWEET.Again
+					a.stamina = 1
+					a.mods.sweet = { add = SWEET.Speed, untilTime = os.clock() + SWEET.Seconds }
+					a.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + SWEET.Seconds) -- Client/Senses
+					kit:hint(a, "Run! He knows who took them")
+				end,
+			})
 		end
 	end
 
-	---------------------------------------------------------------- 2. the bells
-	-- Four on posts, as far apart as the village allows, and one or two are always spare. Everybody hears who rings, he too.
-	if #bells > 0 then
-		local rings = math.min(#bells, #Actors.survivors() < 3 and 2 or 3)
-		kit:announce("All the boots are full. Now ring him out of the village")
-		kit:objective(2, "Ring any " .. rings .. " of the " .. #bells .. " small bells", rings, parts)
-		kit:several(bells, {
-			need = rings, label = "Bell", action = "Ring the bell", object = "Bell on a post", job = "Rope", range = 9,
-			ring = { "Bell", 0.7, 260, function()
-				return 1.45
-			end },
-			step = function(bell)
-				Effect:FireAllClients("PostBell", bell)
-			end,
-			done = function(_, got)
-				if got < rings then
-					kit:announce(rings - got == 1 and "One more bell" or rings - got .. " more bells")
-				end
-			end,
-		})
-	end
+	jobs:wait()
 
-	---------------------------------------------------------------- 3. he has to go
+	---------------------------------------------------------------- 3. the big bell
+	-- At the church or at the mine. One pair of hands, about twenty seconds, every pull is heard in the whole valley, and what is done stays done
+	local function ring(place, volume)
+		if place.how == "Church" then
+			Effect:FireAllClients("Bell", props.BellRope)
+		else
+			kit:sound("Bell", place.part, volume or 1.2, 800, 0.88)
+			Effect:FireAllClients("PostBell", place.part)
+		end
+	end
+	local places = {
+		{ part = props.BellSpot1, how = "Church", title = "the church bell", label = "Church bell", icon = "HandBell", job = "BigBell", action = "Ring the bell", said = "The church bell calls the saint" },
+		{ part = props.BellSpot2, how = "Mine", title = "the mine bell", label = "Mine bell", icon = "HandBell", job = "BigBell", action = "Ring the bell", said = "The mine bell calls the saint" },
+	}
+	for _, place in places do -- every pull rings it
+		place.step = function()
+			ring(place)
+		end
+	end
+	local which = Anywhere.deed(kit, "Ring a big bell: the church or the mine", places)
+
+	---------------------------------------------------------------- 4. he has to go
 	struck = true
 	for _, h in hands do
 		h[1]:PivotTo(h[2] * CFrame.Angles(0, 0, h[3]))
 	end
-	kit:finish("Every bell rings. He has to go", 12)
-	kit:announce("Every bell in the valley rings by itself")
+	kit.closing = which.how
+	kit:finish("Saint Nicholas is here. Krampus has to go", 7)
 	for _, c in Actors.monsters() do
-		c.stunnedUntil = os.clock() + 9 -- he bends down under it
-		kit:hint(c, "The bells! You can't stay")
+		c.stunnedUntil = os.clock() + 8 -- he bends down under it
+		kit:hint(c, "The saint is here. You can't stay")
 	end
-	for i = 1, 5 do
-		if i % 2 == 1 then
-			Effect:FireAllClients("Bell", props.BellRope)
+	for i = 1, 3 do
+		for _, place in places do
+			ring(place, 1)
 		end
-		for k, bell in bells do
-			task.delay(k * 0.19, function()
-				kit:sound("Bell", bell, 0.6, 500, 1.45 + k * 0.06)
-				Effect:FireAllClients("PostBell", bell)
-			end)
-		end
-		if i == 3 then
+		if i == 2 then
 			State:SetAttribute("Objective", "He is gone")
 			for _, c in Actors.monsters() do
 				c.char:SetAttribute("Rest", workspace:GetServerTimeNow())
 				Effect:FireAllClients("DrivenOut", c.char)
 			end
 		end
-		task.wait(1.6)
+		task.wait(1.7)
 	end
 end

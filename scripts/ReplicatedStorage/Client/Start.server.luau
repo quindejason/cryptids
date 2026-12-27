@@ -15,6 +15,7 @@ local Charms = require(Client:WaitForChild("Charms"))
 local Controls = require(Client:WaitForChild("Controls"))
 local Cues = require(Client:WaitForChild("Cues"))
 local Dev = require(Client:WaitForChild("Dev"))
+local Disguise = require(Client:WaitForChild("Disguise"))
 local Dive = require(Client:WaitForChild("Dive"))
 local Effects = require(Client:WaitForChild("Effects"))
 local Eyes = require(Client:WaitForChild("Eyes"))
@@ -43,6 +44,7 @@ local Warn = require(Client:WaitForChild("Warn"))
 
 -- What a survivor carries is held in view, since their own body is hidden. Low on the left and never more than a quarter of the picture:
 -- a big thing is held further off. It rocks with your steps.
+local Arms = require(Client:WaitForChild("Arms"))
 local held, middle, size, stride = nil, nil, nil, 0
 local function hands(dt)
 	local char = View.char()
@@ -67,6 +69,11 @@ local function hands(dt)
 		weld.C0 = weld.Part0.CFrame:Inverse() * workspace.CurrentCamera.CFrame
 			* CFrame.new(-0.43 * far + math.sin(stride) * rock, -0.33 * far - size.Y / 2 - math.abs(math.cos(stride)) * rock, -far)
 			* CFrame.Angles(0, math.rad(turn), math.sin(stride) * rock * 0.5) * middle
+		if not View.working then -- your left hand is under it
+			local low = math.max(-0.33 * far - size.Y, -0.6 * far)
+			local eye = workspace.CurrentCamera.CFrame
+			Arms.put("Left", (eye * CFrame.new(-0.43 * far + math.sin(stride) * rock, low - math.abs(math.cos(stride)) * rock, -far * 0.97)).Position, (eye * CFrame.new(-0.95 * far, -1.5 * far, -0.2 * far)).Position, 0.24 * far)
+		end
 	end
 	for _, p in item:GetChildren() do
 		if p:IsA("BasePart") then
@@ -119,6 +126,7 @@ RunService:BindToRenderStep("CryptidsChain", Enum.RenderPriority.Camera.Value + 
 	Chain.step(dt)
 	Charms.step()
 end) -- after Cinema/Hands (+6) and KillCam (+7) have put the camera where he really looks from
+RunService:BindToRenderStep("CryptidsDisguise", Enum.RenderPriority.Camera.Value + 9, Disguise.step)
 RunService.PreSimulation:Connect(function(dt)
 	Film.move()
 	Bodies.step(dt)

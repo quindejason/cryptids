@@ -187,6 +187,31 @@ def HandKnife():                             # the two blades of the main switch
 
 
 @prop
+def HandLoop():                              # a goat's lead: a wide open ring of twisted rope that runs through a small brass eye, its end goes off to your hand. Looks along y
+    s = Shape("HandLoop_Solid", 3)
+    def twist(pts, r):                       # three strands round each other
+        P = np.asarray(pts, float)
+        T = np.gradient(P, axis=0)
+        T /= np.linalg.norm(T, axis=1)[:, None]
+        long = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+        up = np.tile([0., 1., 0.], (len(P), 1))
+        a = np.cross(T, up)
+        a /= np.linalg.norm(a, axis=1)[:, None]
+        b = np.cross(T, a)
+        for k in range(3):
+            w = long * 14 + k * 2 * math.pi / 3
+            s.tube(P + r * .52 * (a * np.cos(w)[:, None] + b * np.sin(w)[:, None]), r * .62, PAPER, 5)
+    f = -.6                                  # where the eye sits
+    a = np.linspace(f + .06, f + 2 * math.pi - .02, 60)
+    twist([(.86 * math.cos(t), .07 * math.sin(2 * t), .66 * math.sin(t)) for t in a], .05)
+    e = V(.86 * math.cos(f), 0, .66 * math.sin(f))
+    ring(s, e, (.55, .15, .8), .085, .03, BRASS, 16, 6)
+    t = np.linspace(0, 1, 34)
+    twist(np.stack([e[0] + 1.35 * t, .16 * np.sin(t * 4), e[2] - .25 * t - .75 * t ** 2], 1), .05)
+    return [s]
+
+
+@prop
 def HandHeap():                              # lies on the ground (z = 0): earth or snow, as Client/Work says
     s = Shape("HandHeap_Solid", 3)
     r = np.random.default_rng(7)

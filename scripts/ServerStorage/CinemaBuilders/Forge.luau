@@ -253,6 +253,9 @@ function F:lay(name, cf, s, o)
 			c.Size = p.Size * V3(math.abs(x:Dot(v)), math.abs(y:Dot(v)), math.abs(z:Dot(v)))
 			at = CF(at.Position * v) * at.Rotation
 		end
+		if p.Name == "Bark" and name:match("[^/]+$") == "WoodPile" then -- bark and split wood lay in one plane and flickered on every pile
+			at = CF(0, 0.06, 0) * at
+		end
 		c.CFrame = cf * at
 		if o.shadow ~= nil then
 			c.CastShadow = o.shadow
@@ -428,7 +431,7 @@ function F:raise(name, cf, o)
 	local hide, box
 	local k = typeof(s) == "Vector3" and s or V3(s, s, s)
 	local lit = o.lit ~= false
-	for _, n in self.notes[name:match("[^/]+$")] or {} do
+	for _, n in self.notes[name] or self.notes[name:match("[^/]+$")] or {} do
 		local kind, tag = n[1], type(n[#n]) == "string" and #n > 1 and n[#n] or ""
 		local turn = n[8] and type(n[8]) == "number" and CFrame.fromMatrix(Vector3.zero, V3(n[8], n[9], n[10]), V3(n[11], n[12], n[13])) or CF()
 		local at, size = cf * CF(V3(n[2], n[3], n[4]) * k) * turn, V3(n[5], n[6], n[7]) * k
@@ -513,6 +516,10 @@ function F:raise(name, cf, o)
 					self:fire(at, tag == "camp" and 1.4 or 0.8, tag == "camp" and 34 or 26, tag == "camp" and 1.6 or 1.4)
 				end
 			end
+		elseif kind == "hearth" then -- an open fire in the middle of a room, under a hole in the roof
+			if lit then
+				self:fire(at, 1.2, 34, 1.5)
+			end
 		elseif kind == "dial" then -- the lit scale of a radio
 			local p = b:bit(size, at, lit and rgb(255, 128, 72) or rgb(60, 48, 34), lit and M.Neon or M.Glass, { Name = "Dial", CastShadow = false })
 			if lit then
@@ -565,7 +572,7 @@ function F:raise(name, cf, o)
 			box = self:box(kind:sub(5), at, size, size.Z / 2 + 2.6)
 		elseif kind == "prop" then
 			local what, extra = tag:match("^([^|]+)|?(.*)$")
-			if what == "PlankDoor" then
+			if what:match("[^/]+$") == "PlankDoor" then
 				self:raise(what, at, { s = V3(size.X / 3.85, size.Y / 7.15, 1) })
 			elseif extra == "RadioSet" then
 				local p = b:prop("RadioSet", V3(3.8, 2.6, 2), at * CF(0, 1.3, 0), CORE, M.Metal, { Transparency = 1, CanCollide = false, CastShadow = false })

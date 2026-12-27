@@ -429,6 +429,351 @@ local function second(b, f, G, lies, long, post, surface)
 	return ("Gorge: %d parts taken away. Still there: %s. Dead trees %d, were %d."):format(gone, table.concat(kept, ", "), n, was)
 end
 
+---------------------------------------------------------------- the flood (27 Dec 2026): log jams have dammed the creek, and the water stands over the road and under the rope bridge
+-- The third step, also alone on a map that stands (only = "flood"). It makes six jams with their winches, six pumps, a dip in the road on both sides of
+-- its bridge, and the first boards of the rope bridge as a leaf that was hauled up. Everything is numbered: a small round takes the first few of a kind
+-- and the scenario clears the rest away. How high the water stands is Game/Flood's work: the map itself is built as it is when the water has gone.
+local JAMS = { -- x, z, yaw, winch x, z, size
+	{ -41, 20, -12, -16, 10, V3(1.25, 1.5, 1.2) }, { -53, 138, 6, -74, 137, V3(1.2, 1.5, 1.2) }, { 66, -128, -21, 94, -131, 0.82 },
+	{ -43.6, 252, 0, -22, 246, V3(1.15, 1.4, 1.1) }, { -99, -132, 31, -82, -142, 0.82 }, { 115, -237, -8.5, 142, -238, 0.95 },
+}
+local PUMPS = { -- x, z, the place its working side looks at, height of its ground
+	{ 136, 14, 130, 24, 3 }, { -153, 28, -163, 26, 4.2 }, { -138, 172, -140, 162, 5 }, { 160, 246, 170, 250, 7.8 }, { 252, 166, 262, 172, 3.4 }, { -244, 107, -230, 100, 4.2 },
+}
+local COVER = { -- what, x, z, where it looks: a thicket at whoever crawls out of it, a tree to where it falls
+	{ "Thicket", 125, 255, 160, 246 }, { "Topple", 147, 261, 147, 277 }, { "Thicket", -15, 230, -24, 246 }, { "Topple", 12, 246, -4, 246 },
+	{ "Thicket", -179, 43, -153, 28 }, { "Thicket", -122, 46, -153, 28 }, { "Thicket", -306, 291, -312, 268 }, { "Thicket", -300, 247, -312, 262 }, { "Topple", -296, 277, -296, 261 },
+}
+local GULLIES = { { { -25, 76 }, { -25, 94 }, { -43, 108 } }, { { -91, 66 }, { -91, 84 }, { -72, 102 } } } -- where the flood runs over the road
+local LOW = 0.1 -- how deep they are
+local function gully(x, z)
+	return math.min((along(GULLIES[1], x, z)), (along(GULLIES[2], x, z)))
+end
+local function heightFlood(x, z)
+	local y = heightNow(x, z)
+	for _, p in PUMPS do
+		local far = K.toBox(x, z, p[1], p[2], 4.6, 4.6)
+		if far < 6 then
+			y += (p[5] - y) * ease(6, 1, far)
+		end
+	end
+	local g = gully(x, z)
+	return math.min(y, y + (LOW - y) * ease(12, 5.5, g))
+end
+local function third(b, f, G, lies, surface)
+	local gone = {}
+	local function off(name) -- it is made again
+		local old = b.props:FindFirstChild(name)
+		if old then
+			old:Destroy()
+		end
+	end
+	for i = 1, 6 do
+		off("Jam" .. i)
+		off("Winch" .. i)
+		off("Pump" .. i)
+	end
+	for _, n in { "Jams", "Flood", "FloodCover" } do
+		if b.scenery:FindFirstChild(n) then
+			b.scenery[n]:Destroy()
+		end
+	end
+	for _, p in b.props:GetChildren() do
+		if p:GetAttribute("FloodCover") then
+			p:Destroy()
+		end
+	end
+	for _, name in { "Bar1", "BridgeWinch", "TruckCrank", "ExitTruck" } do
+		off(name)
+	end
+
+	-- the ground, and what stands on it goes down or up with it
+	local function dig(area)
+		local inside = {}
+		for _, folder in { b.scenery, b.props, b.points } do
+			for _, p in folder:GetDescendants() do
+				if p:IsA("BasePart") and not (p.Parent.Name == "Bridges" or p:FindFirstAncestor("CrewTruck")) and p.Size.Magnitude < 14 then
+					local q = p.Position - b.centre
+					if q.X > area[1] and q.X < area[2] and q.Z > area[3] and q.Z < area[4] then
+						table.insert(inside, { p, q.X, q.Z, b:y(q.X, q.Z) })
+					end
+				end
+			end
+		end
+		b:terrain(heightFlood, function(x, z, y)
+			local g = gully(x, z) + math.noise(x / 6, z / 6, 9) * 1.5
+			if g < 7 and y < 1.8 then
+				return g < 4 and G.MudWet or G.Mud
+			end
+			return surface(x, z, y)
+		end, function()
+			return G.Earth
+		end, water, area)
+		for _, v in inside do
+			local d = b:y(v[2], v[3]) - v[4]
+			if math.abs(d) > 0.08 and v[1].Parent then
+				v[1].CFrame += V3(0, d, 0)
+			end
+		end
+	end
+	local function room(x, z, r) -- whole trees, or a crown hangs in the air
+		local feet = {}
+		for _, p in b.scenery:GetDescendants() do
+			if p:IsA("BasePart") and not p.CanCollide and p.Name ~= "Bank" then
+				local q = p.Position - b.centre
+				local d = math.sqrt((q.X - x) ^ 2 + (q.Z - z) ^ 2)
+				local tree = p.Name:find("^Redwood")
+				if d < r + (tree and 2 or 0) and p.Position.Y - b.centre.Y - b:y(q.X, q.Z) < (tree and 200 or 5) and (tree or p.Name:find("^Fern") or p.Name:find("^Brush") or p.Name:find("Sorrel") or p.Name:find("Sticks") or p.Name:find("Sapling") or p.Name:find("Bough") or p.Name:find("^Grass") or p.Name:find("^Boulder") or p.Name:find("^Stones")) then
+					if tree then
+						table.insert(feet, q)
+					end
+					gone[p.Name] = (gone[p.Name] or 0) + 1
+					p:Destroy()
+				end
+			end
+		end
+		for _, folder in #feet > 0 and { b.scenery } or {} do
+			for _, p in folder:GetDescendants() do
+				if p:IsA("BasePart") and (p.Name:find("^Redwood") or p.Name == "Solid" or p.Name == "Wall") then
+					local q = p.Position - b.centre
+					for _, v in feet do
+						if (V3(q.X, 0, q.Z) - V3(v.X, 0, v.Z)).Magnitude < (p.Name:find("^Redwood") and 5 or 1.5) and p.Parent.Name == "Forest" then
+							p:Destroy()
+							break
+						end
+					end
+				end
+			end
+		end
+	end
+	for _, p in PUMPS do
+		room(p[1], p[2], 6.5)
+	end
+	for _, p in JAMS do
+		room(p[4], p[5], 4)
+	end
+	for _, line in GULLIES do
+		for i = 1, #line - 1 do
+			for t = 0, 1, 0.25 do
+				room(line[i][1] + (line[i + 1][1] - line[i][1]) * t, line[i][2] + (line[i + 1][2] - line[i][2]) * t, 5)
+			end
+		end
+	end
+	dig({ -112, 0, 56, 124 })
+	for _, p in PUMPS do
+		local x, z = math.round(p[1] / 4) * 4, math.round(p[2] / 4) * 4
+		dig({ x - 16, x + 16, z - 16, z + 16 })
+	end
+	-- the truck's wheels go through the dips
+	local truck = b.props.CrewTruck
+	local text, last = {}, nil
+	local function drop(p)
+		local x, z = p.X - b.centre.X, p.Z - b.centre.Z
+		local y = ROAD + (LOW - ROAD) * ease(12, 5.5, gully(x, z))
+		return V3(p.X, math.abs(x + 57.5) < 21 and ROAD + 0.1 or y - 0.1 + b.centre.Y, p.Z)
+	end
+	for x, y, z in truck:GetAttribute("Way"):gmatch("([%-%d%.]+),([%-%d%.]+),([%-%d%.]+)") do
+		local p = V3(tonumber(x), tonumber(y), tonumber(z))
+		if last and (p - last).Magnitude > 5 and math.min(gully(p.X - b.centre.X, p.Z - b.centre.Z), gully(last.X - b.centre.X, last.Z - b.centre.Z)) < 13 then
+			for i = 1, 2 do
+				table.insert(text, drop(last:Lerp(p, i / 3)))
+			end
+		end
+		table.insert(text, drop(p))
+		last = p
+	end
+	for i, p in text do
+		text[i] = ("%.2f,%.2f,%.2f"):format(p.X, p.Y, p.Z)
+	end
+	truck:SetAttribute("Way", table.concat(text, ";"))
+
+	local function part(name, size, cf, into)
+		return K.put("Part", { Name = name, Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = size, CFrame = cf }, into)
+	end
+	local function lantern(cf, into)
+		local before = b.into
+		b.into = into
+		f:lay("Lantern", cf, 1, { into = into })
+		f:flame(cf * CF(0, 0.85, 0), 0.9, 19, 1.1)
+		b.into = before
+	end
+	local function winch(name, win) -- its crank is the child Lever, on its left as it looks away from what it pulls
+		local q = b:prop(name, V3(5.8, 5.4, 2.8), win * CF(0, 2.7, 0.4), rgb(46, 35, 28), M.Wood, { Transparency = 1, CanCollide = true, CanTouch = false, CastShadow = false })
+		q.PivotOffset = CF(0, -2.7, -0.4)
+		f:lay("Winch", win, 1, { into = q })
+		local lever = part("Lever", V3(1, 2.4, 1), win * CF(-3.1, 3.4, 0), q)
+		f:lay("WinchLever", lever.CFrame, 1, { into = lever })
+		lantern(win * CF(4.4, 0, 1), q)
+		return q
+	end
+	for i, p in JAMS do
+		local s = typeof(p[6]) == "Vector3" and p[6] or ONE * p[6]
+		local cf = b:cf(p[1], b:y(p[1], p[2]) - 0.3, p[2], p[3])
+		local size = V3(21, 6.6, 6.4) * s
+		local jam = b:prop("Jam" .. i, size, cf * CF(0, size.Y / 2, 0), rgb(46, 35, 28), M.Wood, { Transparency = 1, CanCollide = true, CanTouch = false, CastShadow = false })
+		jam.PivotOffset = CF(0, -size.Y / 2, 0)
+		f:lay("Jam", cf, s, { into = jam })
+		jam:SetAttribute("Gone", cf * CF(0, -size.Y - 3, 0))
+		local to = b:at(p[4], p[5])
+		local win = CFrame.lookAt(to.Position, V3(cf.X, to.Y, cf.Z)) * deg(0, 180)
+		winch("Winch" .. i, win)
+		local before = b.into
+		b.into = jam
+		b:cable((win * CF(0, 3.9, 0.9)).Position, (cf * CF(4 * s.X * (to.X > cf.X and 1 or -1), 5 * s.Y, 0)).Position, 0.8, 0.12)
+		b.into = before
+	end
+
+	-- a pump. Its pieces are models of their own: what is broken lies beside it (attribute Off) or isn't there, and Scenarios/Bigfoot puts it right.
+	-- The parts BeltSpot, PlugSpot, FuelSpot, HoseSpot and ClogSpot are where you work; their -Z looks at you
+	for i, p in PUMPS do
+		local to = V3(p[3] - p[1], 0, p[4] - p[2])
+		local cf = CFrame.lookAlong(b.centre + V3(p[1], b:y(p[1], p[2]) - 0.05, p[2]), to) * deg(0, 45) -- its front right corner looks there: belt on one side, basket and hose on the other
+		local q = b:prop("Pump" .. i, V3(4.4, 5.6, 7.6), cf * CF(0, 2.8, 0), rgb(46, 35, 28), M.Metal, { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false })
+		q.PivotOffset = CF(0, -2.8, 0)
+		q:SetAttribute("Loop", "PumpRuns") -- Client/Score. Quiet until it runs
+		q:SetAttribute("Volume", 0)
+		q:SetAttribute("Range", 60)
+		local before = b.into
+		b.into = q
+		f:raise("Pump", cf)
+		local function piece(name, model, at, lost)
+			local m = K.put("Model", { Name = name, WorldPivot = at }, q)
+			f:lay(model, at, 1, { into = m })
+			m:SetAttribute("On", at)
+			m:SetAttribute("Off", lost)
+		end
+		piece("Belt", "PumpBelt", cf, cf * CF(5.2, 0.12, 2.2) * deg(0, 24, 0) * deg(0, 0, 90) * CF(-1.4, -1.95, 0))
+		piece("Plugs", "PumpPlugs", cf)
+		piece("Hose", "PumpHose", cf * CF(-0.05, 3.33, -3.33), cf * CF(3.6, 0.55, -4.6) * deg(0, 8, 0) * deg(0, 0, 90))
+		piece("Clog", "PumpClog", cf * CF(-3.45, 0.15, -3.15))
+		local can = K.put("Model", { Name = "Can", WorldPivot = cf }, q)
+		f:lay("GasCan", cf * CF(4.2, 0, 1.6) * deg(0, 30, 0), 1, { into = can })
+		part("BeltSpot", V3(1, 1, 1), CFrame.lookAlong((cf * CF(1.6, 1.95, -0.5)).Position, cf.RightVector), q)
+		part("PlugSpot", V3(1, 1, 1), CFrame.lookAlong((cf * CF(-0.2, 3, 1.5)).Position, cf.RightVector), q)
+		part("FuelSpot", V3(1, 1, 1), CFrame.lookAlong((cf * CF(0.45, 4.4, 2.55)).Position, cf.RightVector), q)
+		part("HoseSpot", V3(1, 1, 1), CFrame.lookAlong((cf * CF(-0.05, 3.33, -3.33)).Position, cf.LookVector), q)
+		part("ClogSpot", V3(1, 1, 1), CFrame.lookAlong((cf * CF(-3.45, 0.6, -3.15)).Position, (cf.LookVector - cf.RightVector).Unit), q)
+		lantern(cf * CF(1.45, 3.7, 2.85), q)
+		local pipe = f:smoke(cf * CF(-1.85, 5.35, 2.6))
+		pipe.Name = "Pipe"
+		pipe:FindFirstChildOfClass("ParticleEmitter").Enabled = false
+		local mouth = part("Mouth", V3(0.5, 0.5, 0.5), CFrame.lookAlong((cf * CF(-0.3, 0.62, -9.3)).Position, cf.LookVector), q)
+		K.put("ParticleEmitter", {
+			Enabled = false, Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(rgb(148, 164, 168)), LightInfluence = 1, Rate = 46, Lifetime = NumberRange.new(0.5, 0.7), Speed = NumberRange.new(9, 11),
+			SpreadAngle = Vector2.new(4, 4), Acceleration = V3(0, -24, 0), EmissionDirection = Enum.NormalId.Front, Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55), NumberSequenceKeypoint.new(1, 1.7) }),
+			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(0.7, 0.55), NumberSequenceKeypoint.new(1, 1) }), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-60, 60),
+		}, mouth)
+		b.into = before
+	end
+
+	-- the truck is whole again. Its starter is wet, so it is started by hand: a crank under the radiator. ExitTruck is where you climb on, behind and beside its bed
+	local home = truck:GetPivot()
+	off("Chocks")
+	for _, d in truck:GetDescendants() do
+		if d:IsA("SpotLight") and d.Range > 30 then
+			d.Brightness = 1.6 -- 16 burned the yard white
+		end
+	end
+	local flares = b.map:FindFirstChild("Flares", true)
+	for _, p in flares and flares:GetChildren() or {} do -- one of them used to lie under the truck
+		local q = home:PointToObjectSpace(p.Position)
+		if math.abs(q.X) < 5 and math.abs(q.Z) < 14 then
+			local to = (home * CF(-9, 0, 9)).Position
+			p.Position = V3(to.X, p.Position.Y, to.Z)
+		end
+	end
+	local crank = b:prop("TruckCrank", ONE, home * CF(0, 2.9, -12.1), rgb(0, 0, 0), M.Metal, { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false })
+	local handle = part("Lever", V3(1, 2.4, 1), home * CF(0, 2.9, -11.5) * deg(0, -90), crank)
+	f:lay("WinchLever", handle.CFrame, 0.82, { into = handle })
+	local bed = b:prop("ExitTruck", V3(13, 10, 13), home * CF(0, 4.5, 14), rgb(255, 190, 128), M.SmoothPlastic, { Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false })
+	bed:SetAttribute("Title", "the truck")
+
+	-- the rope bridge: its first boards stand on end, held by two ropes from the posts, and a winch lets them down
+	local cf = b:cf(HEAD[1], BANK, HEAD[2], 90)
+	local hinge = cf * CF(0, 0.1, 0.2)
+	local bar = K.put("Model", { Name = "Bar1", WorldPivot = hinge }, b.props)
+	f:lay("BridgeLeaf", hinge, 1, { into = bar })
+	local before = b.into
+	b.into = bar
+	b:part(V3(6.2, 1, 8.6), hinge * CF(0, 0.2, -4.3), rgb(0, 0, 0), M.Wood, { Name = "Solid", Transparency = 1, CastShadow = false, CanTouch = false })
+	b.into = before
+	bar:SetAttribute("Gone", hinge * deg(-8.5))
+	bar:SetAttribute("Up", hinge * deg(80))
+	b:group("Flood", function(m)
+		for _, x in { -2.3, 2.3 } do -- the ropes follow the leaf by themselves
+			local eye = K.put("Attachment", { Name = "Eye" }, bar:FindFirstChildWhichIsA("MeshPart"))
+			eye.WorldPosition = (hinge * CF(x, 0.7, -8.3)).Position
+			local post = part("PostTop", V3(0.2, 0.2, 0.2), cf * CF(x < 0 and -3.4 or 3.4, 9.2, 1.4), m)
+			local top = K.put("Attachment", {}, post)
+			K.put("Beam", { Attachment0 = top, Attachment1 = eye, Width0 = 0.16, Width1 = 0.16, FaceCamera = true, Segments = 1, LightInfluence = 1, Transparency = NumberSequence.new(0), Color = ColorSequence.new(rgb(104, 84, 58)) }, post)
+		end
+		local to = b:at(-310, 271)
+		local win = CFrame.lookAt(to.Position, V3(cf.X, to.Y, cf.Z)) * deg(0, 180)
+		winch("BridgeWinch", win)
+		b:cable((win * CF(0, 3.9, 0.9)).Position, (cf * CF(-3.4, 9.2, 1.4)).Position, 0.4, 0.14, rgb(104, 84, 58))
+	end)
+	bar:PivotTo(hinge * deg(80))
+
+	-- four of the new places had nothing to answer him with: a thicket to vanish in, a dead tree to push over
+	b:group("FloodCover", function()
+		local n = 0
+		local function count(name)
+			n = 0
+			while b.props:FindFirstChild(name .. n + 1) do
+				n += 1
+			end
+			return n
+		end
+		b.hides = count("Hide")
+		for i, p in COVER do
+			local at = b:at(p[2], p[3])
+			local cf = CFrame.lookAt(at.Position, V3(b.centre.X + p[4], at.Y, b.centre.Z + p[5]))
+			local name = p[1] == "Thicket" and "Hide" or "Topple"
+			if name == "Hide" then
+				f:raise("Thicket", cf)
+			else
+				dead(b, f, count("Topple") + 1, cf)
+			end
+			b.props[name .. count(name)]:SetAttribute("FloodCover", true)
+		end
+		f:seat()
+	end)
+
+	-- what you have in your hands at a pump, cut from the first one: ReplicatedStorage.WorkKit, each as you see it from where you work (Shared/Jobs, Client/Work)
+	local kit = game:GetService("ReplicatedStorage"):FindFirstChild("WorkKit")
+	local one = b.props.Pump1
+	local clump
+	for _, p in one.Clog:GetChildren() do
+		clump = clump or p:IsA("BasePart") and p
+	end
+	for _, h in kit and {
+		{ "HandBelt", one.Belt:GetChildren(), CFrame.lookAlong(one.BeltSpot.Position, -one.BeltSpot.CFrame.LookVector), one.Belt:GetAttribute("On") * one.Belt:GetPivot():Inverse() },
+		{ "HandHose", one.Hose:GetChildren(), CFrame.lookAlong(one.HoseSpot.Position, -one.HoseSpot.CFrame.LookVector), one.Hose:GetAttribute("On") * one.Hose:GetPivot():Inverse() },
+		{ "HandCan", one.Can:GetChildren(), one.Can:FindFirstChildWhichIsA("BasePart").CFrame, CF() },
+		{ "HandClump", { clump }, clump.CFrame, CF() },
+	} or {} do
+		if kit:FindFirstChild(h[1]) then
+			kit[h[1]]:Destroy()
+		end
+		local m = K.put("Model", { Name = h[1] }, nil)
+		m.PrimaryPart = K.put("Part", { Name = "Grip", Size = ONE * 0.1, Transparency = 1, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }, m)
+		for _, p in h[2] do
+			if p:IsA("BasePart") then
+				local c = p:Clone()
+				c.CFrame, c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch, c.CastShadow, c.Parent = h[3]:ToObjectSpace(h[4] * p.CFrame), true, false, false, false, false, m
+			end
+		end
+		m.Parent = kit
+	end
+	b.map:SetAttribute("Centre", b.centre)
+	b.map:SetAttribute("Floods", "-140,80,-140,400,-52,140,1.6,-4.1;-376,-324,128,400,-350,262,4,-10.4") -- the creek, the gorge: Game/Flood
+	local names = {}
+	for name, n in gone do
+		table.insert(names, name .. " x" .. n)
+	end
+	return "Flood: 6 jams, 6 pumps, the bridge hauled up. Taken away: " .. table.concat(names, ", ")
+end
+
 return function(centre, id, only)
 	local b = only and K.on(workspace.Maps[id or "Bigfoot"], 1959) or K.new(id or "Bigfoot", centre or V3(), 1958)
 	b.Half, b.Edge, b.Rows, b.Skin, b.Slots = 400, 345, 19, 5, true
@@ -550,7 +895,9 @@ return function(centre, id, only)
 		f:raise("SignPost", cf, { text = { right[1], left[1] } })
 	end
 
-	if only then
+	if only == "flood" then
+		return third(b, f, G, lies, surface)
+	elseif only then
 		local said = second(b, f, G, lies, long, post, surface)
 		return said .. " " .. require(script.Parent.Solids)(b.scenery.RopeBridge)
 	end
@@ -682,7 +1029,7 @@ return function(centre, id, only)
 						local glass = b:bit(V3(0.08, 0.92, 0.92), spot2 * CF(0, 0, -0.1) * deg(0, 90), rgb(255, 236, 196), M.Glass, { Name = "Headlight", Shape = Enum.PartType.Cylinder, CastShadow = false, Transparency = 1 })
 						-- no shadows: the light sits inside its own shell. It points a little down, at the road
 						local out = K.put("Attachment", { CFrame = CF(0.1, 0, 0) * deg(0, 0, -2) }, glass)
-						K.put("SpotLight", { Face = Enum.NormalId.Right, Color = rgb(255, 214, 150), Range = 60, Brightness = 16, Angle = 84, Shadows = false, Enabled = false }, out)
+						K.put("SpotLight", { Face = Enum.NormalId.Right, Color = rgb(255, 214, 150), Range = 60, Brightness = 1.6, Angle = 84, Shadows = false, Enabled = false }, out)
 						K.put("Beam", { -- the light in the mist
 							Attachment0 = out, Attachment1 = K.put("Attachment", { CFrame = CF(26, -1.6, 0) }, glass), Width0 = 0.9, Width1 = 11, FaceCamera = true, Segments = 1, Color = ColorSequence.new(rgb(255, 220, 164)),
 							LightEmission = 1, LightInfluence = 0, Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.86), NumberSequenceKeypoint.new(0.5, 0.95), NumberSequenceKeypoint.new(1, 1) }), Enabled = false,
@@ -855,26 +1202,13 @@ return function(centre, id, only)
 			b:clear(p[1], p[2], 21)
 		end
 	end)
-	b:group("Jams", function() -- logs that got stuck in the creek, and the winches that would pull them loose
-		for i, p in { { -43.6, 252, 0, -24, 246, 1 }, { -99, -132, 31, -82, -142, 0.82 }, { 66, -128, -21, 86, -132, 0.82 } } do
-			local cf = b:cf(p[1], b:y(p[1], p[2]) - 0.3, p[2], p[3])
-			local jam = thing("Jam" .. i, "Jam", cf, V3(21, 6.6, 6.4) * p[6], { s = p[6], feel = M.Wood })
-			jam:SetAttribute("Gone", cf * CF(0, -9, 0))
-			b:clear(p[1], p[2], 12)
-			local to = b:at(p[4], p[5])
-			local win = CFrame.lookAt(to.Position, V3(cf.X, to.Y, cf.Z)) * deg(0, 180) -- its cable goes off at the back
-			b:clear(p[4], p[5], 6)
-			local q = b:prop("Winch" .. i, V3(5.8, 5.4, 2.8), win * CF(0, 2.7, 0.4), rgb(46, 35, 28), M.Wood, { Transparency = 1, CanCollide = true, CanTouch = false, CastShadow = false })
-			q.PivotOffset = CF(0, -2.7, -0.4)
-			f:lay("Winch", win, 1, { into = q })
-			local lever = K.put("Part", { Name = "Lever", Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = V3(1, 2.4, 1), CFrame = win * CF(-3.1, 3.4, 0) }, q)
-			f:lay("WinchLever", lever.CFrame, 1, { into = lever })
-			into(jam, function()
-				b:cable((win * CF(0, 3.9, 0.9)).Position, (cf * CF(4 * p[6], 5 * p[6], 0)).Position, 0.8, 0.12)
-			end)
-			lantern(win * CF(4.4, 0, 1), 17, 1)
-		end
-	end)
+	for _, p in JAMS do -- nothing grows where the log jams, their winches and the pumps will stand: the flood, further up, makes them
+		b:clear(p[1], p[2], 12)
+		b:clear(p[4], p[5], 6)
+	end
+	for _, p in PUMPS do
+		b:clear(p[1], p[2], 8)
+	end
 
 	---------------------------------------------------------------- the lookout
 	b:group("Tower", function()
@@ -1484,6 +1818,7 @@ return function(centre, id, only)
 	end
 	f:seat()
 	second(b, f, G, lies, long, post, surface)
+	third(b, f, G, lies, surface)
 	f:diary()
 	return b:finish() .. (" Missing models: %s. Hides %d, boxes %d, items %d, flares %d, trees %d, runs %d, topples %d, plants %d, lures %d"):format(
 		table.concat(missing, ", "), b.hides or 0, f.boxes, #b.points.Items:GetChildren(), #flares, #trunks, loops, topples, grown, lures)

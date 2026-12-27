@@ -105,32 +105,22 @@ A small village on the night of a dance, in the rainy season, with the plains fl
 ### Where the new places come from
 A ranch of the plains has a house with a veranda, corrals and a hut for making cheese, and people grow maize, plantain and yuca on a small field nearby ([WWF guide for the Orinoco plains](https://wwflac.awsassets.panda.org/downloads/guia-autogestion-predial-wwf-gefo_final-web_compressed.pdf), [El Diario on the ranches of Apure](https://eldiario.com/2021/09/06/trashumancia-tradicion-llanos-venezolanos-a-punto-desaparecer/)). **Our invention:** the hut on posts in the water. We found no source for one in this region. The name of the ranch is made up.
 
-## Objectives: bring the bones home
-**Rewritten on 24 Dec 2026 after Brady's notes, and agreed by both the same day: find and bury bones, with spare ones, and nothing else.** **Built on 24 Dec 2026** in `Game/Scenarios/ElSilbon`; the numbers are at its top and free to change. The old version had notes to put in order and a puzzle in the chapel. Brady: *"Collecting bones makes sense and so does burying them, but what does notes and a chapel have to do with it?"* Both are out.
+## Objectives: bury his father, give him back his whistle
+**New since 26 Dec 2026, asked for by Brady** (tasks all over the map, two kinds, any order, two places for the end, one spare of each). It replaces the one grave everybody had to go back to. Built in `Game/Scenarios/ElSilbon` on `Game/Anywhere`; the numbers are at its top.
 
-**The whole job in one line, and the film shows exactly this:** take the bones from the doorsteps and bury them in his father's grave.
+**The plot, so the opening film can tell it:** he killed his father and is cursed to carry the bones. **His sack is full of the bones of everybody he has taken, and it stays full** (Brady: "he still needs to have bones in his sack or it doesn't make sense how he has a full sack and does his ability"). Only his father's bones keep him cursed, and those are the ones he leaves on doorsteps.
 
-1. **Find.** Seven doorsteps have a bone (`Doorstep1` to `Doorstep7`). **Four more are ready since 25 Dec:** 8 the ferryman, 9 the ranch, 10 the field, 11 the fisherman. A player carries one at a time.
-2. **Bury.** Bring it to the grave and hold the button. Each bone counts by itself, so nobody waits for a full set.
-
-| Survivors | Bones to bury | Bones out there | Spare |
+| | What | Where | How long |
 |---|---|---|---|
-| 1 to 3 | 3 | 7 | 4 |
-| 4 to 7 | 4 | 7 | 3 |
-| 8 and more | 5 | 7 | 2 |
+| Task 1 | **Bury a bone:** take one from a doorstep, bring it to **any** open grave: lay it in, six strokes with the spade | `Doorstep1..14`, `Grave1..6`. Only doorsteps with a grave 40 to 145 studs away are used | about 11 s and the walk |
+| Task 2 | **Ring a chime** of bone and cane on the beat, seven blows. Every one is the next higher note of his whistle | `Chime1..9` | about 10 s |
+| Final | **Play his whole tune,** seven small bells, twice. One player is enough, it is loud, and what is done stays done | `Tune1` in the chapel, before the altar, `Tune2` behind the school | about 20 s |
 
-**Nobody can camp the last bone.** Brady: *"make sure there's no way for the monster to like camp the last bone, maybe instead of all bones it's like a certain amount and there's a slight surplus"*. So:
-- **Spare bones.** When one more is needed, at least three are still out, at different doors. He can guard one.
-- **A guarded bone moves.** If he stays within 30 studs of one for 12 seconds without chasing anybody, it turns up at an empty doorstep instead.
-- **A dropped bone** goes back to an empty doorstep after 20 seconds.
-- **The grave is safe ground.** He can't come within 25 studs of it: it is the one place he doesn't dare to go. Players can't stay there without a bone, or after burying one, for more than 10 seconds.
-- **More than one way to the grave.** The causeway, and since 25 Dec a ford through the reeds from each side, so there are three.
-
-**The hum:** a bone hums its one note when you are within 15 studs, and the player who carries one hears it all the time. It helps to find them, and it is never a puzzle.
-**The chapel** stays as a building to hide in. It has no job.
-**It exploits:** the whistle. The way back is long and open, and a quiet whistle means drop everything and hide.
-
-All the numbers are guesses. Play it with the smallest and the largest crew before keeping them.
+- **How many:** `Anywhere` decides: 3 or 4 people in the lobby 2 of each, 5 people 3, 6 and 7 people 4, 8 people 5, and one spare of each. In a small lobby all of it lies in one part of the village, so he meets people and nobody walks for ever.
+- **The end:** he has to stop and count one last time, his father is missing, the sack bursts and he is dust. **A win for everybody still alive.** Nobody gets out alone. If he gets everybody, he walks off with a fuller sack.
+- **A dropped bone** goes back to its doorstep after 25 seconds.
+- **Gone:** the safe ground round the grave, seven bones at once, and "the bones first, then the chimes".
+- **The hum:** a bone hums its one note when you are within 15 studs, and the player who carries one hears it all the time.
 
 ## Opening, 47 seconds
 **Built.** Second version, from Brady's notes of 24 Dec 2026. Not approved yet. Pictures: `art/films/`. Four long takes, one idea in each, and black between them only where the place changes.

@@ -56,7 +56,7 @@ Three new lines for the players' voices (Glass, Hand, Twins) are not recorded. T
 **No longer used:** `MirrorHang`, `MirrorTurn`, `MirrorSet`, `MirrorFall`. **`SheetPull`** is only a stand-in now, the film doesn't need it for a sheet any more. Everything else of its own set is used as described above.
 
 ## Made for the new mission (2026-12-26 15:01 ET)
-Lines are in `Shared/Audio.luau`, not in the Studio place yet. **Brady has not heard these yet.** Checked by a program, not by ear.
+Lines are in `Shared/Audio.luau`, not in the Studio place yet. **Brady listened on 26 Dec: "Skinwalker sounds r good". Nothing to redo.**
 | Name | What | Where |
 |---|---|---|
 | `PaintStroke` (3) | A wide wet brush on old wood, 0.8 s | each stroke, instead of `SheetPull` |

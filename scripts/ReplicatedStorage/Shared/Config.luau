@@ -3,8 +3,9 @@ local RunService = game:GetService("RunService")
 
 local Config = {}
 
-Config.MaxPlayers = 10
-Config.MinPlayers = 2
+Config.MaxPlayers = 8 -- him included (Brady, 26 Dec 2026). The size of a public server is a setting of the game itself: change it when we publish
+Config.MinPlayers = 3
+Config.SmallUpTo = 4 -- so many people, him included, play on a part of the map (Game/Fit). From five on all of it is open: with five he won nearly every round of bots on the small maps
 
 -- In Studio, bots fill the empty places so one person can try a whole round.
 -- Live servers never get bots.
@@ -95,12 +96,17 @@ Config.Charms = {
 		Tip = "Ring it when he is close. He can hardly walk or throw", Works = "He can't stand it. Run!", Hit = "The bell! Your legs won't carry you",
 		Missed = "He was too far away",
 	},
+	Chupacabra = {
+		Name = "Bucket of water", Short = "Water", Model = "CharmBucket", Icon = "Bucket", Range = 19, Wide = 0.5, After = 0.34, Seconds = 6, Pace = 0.5, NoAbility = true,
+		Tip = "Throw the water over him. He can hardly run or leap", Works = "He can't stand water. Run!", Hit = "Water! Your legs won't carry you",
+	},
 	ElSilbon = {
 		Name = "Whip", Short = "Whip", Model = "CharmWhip", Icon = "Whip", Range = 21, Wide = 0.5, After = 0.36, Seconds = 6, Pace = 0.8, Still = true,
 		Tip = "Crack it at him. He can't strike or count for a while", Works = "He remembers the whip. Run!", Hit = "The whip! You can't lift the sack",
 	},
 	Wendigo = {
-		Name = "Pot of hot fat", Short = "Hot fat", Model = "CharmFat", Icon = "HotFat", Range = 28, Wide = 0.55, Throw = true, Radius = 8.5, Seconds = 9, Pace = 0.38,
+		-- before 26 Dec 2026: Name = "Pot of hot fat", Short = "Hot fat", Model = "CharmFat", Icon = "HotFat". Put these four back and it is a pot again
+		Name = "Pine torch", Short = "Torch", Model = "CharmTorch", Icon = "Flame", Range = 28, Wide = 0.55, Throw = true, Radius = 8.5, Seconds = 9, Pace = 0.38,
 		Tip = "Throw it in its way. It hates the fire", Works = "It hates the fire. Run!", Hit = "Fire! Go around it",
 	},
 	Yeti = {
@@ -108,12 +114,17 @@ Config.Charms = {
 		Tip = "Throw it. In the smoke he can't find you", Works = "He has lost you in the smoke", Hit = "Smoke! You can't see their tracks",
 	},
 	Bigfoot = {
-		Name = "Flash camera", Short = "Flash", Model = "CharmCamera", Icon = "Camera", Range = 34, Wide = 0.5, After = 0.35, Seconds = 4.5, Pace = 0.7,
+		Name = "Flash camera", Short = "Flash", Model = "CharmCamera", Icon = "Camera", Range = 34, Wide = 0.5, After = 0.35,
+		Shots = 3, Seconds = 2.6, Pace = 0.7, Rest = 5, Flinch = 0, Flash = 0.85, Blind = 1.3, -- three weak ones in one camera (Brady, 26 Dec 2026). Flash = how white his screen goes, Blind = seconds in which he hits nobody
 		Tip = "Take his picture. The flash blinds him", Works = "Got him! Now run", Hit = "The flash! You can't see",
 	},
 	Mothman = { -- Draws: a dive within so many studs of it goes to the lamp, and his eyes turn to it
 		Name = "Storm lamp", Short = "Lamp", Model = "CharmLamp", Icon = "StormLamp", Range = 30, Wide = 0.55, Throw = true, Radius = 20, Seconds = 9, Pace = 0.45, Draws = 38,
 		Tip = "Throw it away from you. He has to go to the light", Works = "He can't leave the light alone. Run!", Hit = "The light! You can't look away",
+	},
+	Double = { -- salt over the doorsill keeps out what isn't a neighbour: an old belief of these mountains. It does nothing to a friend, so it is also a test
+		Name = "Bag of salt", Short = "Salt", Model = "CharmSalt", Icon = "Salt", Range = 26, Wide = 0.55, Throw = true, Radius = 9, Seconds = 9, Pace = 0.4,
+		Tip = "Throw it in its way, or at a friend you don't trust", Works = "It can't stand the salt. Run!", Hit = "Salt! It burns. Go around it",
 	},
 }
 
@@ -150,6 +161,7 @@ Config.Pack = {
 	Bots = 1, -- only for tests: 1 = two bots share the people out, -1 = both go for the same one
 	Least = 6, Friends = 4, -- so many people have to be on the server. Friends: on a private server
 	Answer = 20, -- seconds the picked one has to say yes
+	Alone = { "Double", "Mothman", "Chupacabra" }, -- their missions only work with one of them. Never drawn for a round with two
 	No = 2, -- after so many times no the same buyer can't ask them again
 	Selling = false, -- true: offered in the lobby. Only with Brady's yes, and it has to be on sale on the Creator Dashboard too
 	Product = 0, -- the developer product
@@ -202,16 +214,20 @@ Config.Cryptids = {
 		Place = "Pozo Seco, Mexico",
 		Year = 1940,
 		Speed = 17.5,
+		Miss = { Cooldown = 1.1, Slow = 0.9 }, -- quick bites: the shortest reach of all, and the shortest rest after one that went wrong
 		Winded = { After = 12, Speed = 12, Seconds = 4, Kill = 6 },
 		Scale = 1.3,
-		Reach = 10, -- how far away somebody who runs from it may be when it strikes (Shared/Swings)
+		Reach = 7.5, -- how far away somebody who runs from it may be when it strikes (Shared/Swings)
 		Wide = 2.6, -- how wide a gap it needs
 		Camera = { Back = 12.5, Up = 1.4 },
-		Ability = { Name = "Pounce", Cooldown = 12, Tip = "Leap forward and grab whoever you reach" },
-		Sense = "Drain goats to run faster. Everyone will hear it.",
-		Case = "A drought, and something is draining the herd.",
-		Win = "The sun came up over the ranch. The village lived.",
-		Lose = "By morning, the well was dry and the ranch was silent.",
+		-- Three leaps (Shared/Hop). Windup: seconds until the first. Air: how long one lasts, and so how high it goes (0.6 = 8.8 studs). Speed: studs a second over the ground.
+		-- Pause: seconds on the ground between two. Land: seconds after the last until he can bite and walk
+		Ability = { Name = "Leaps", Cooldown = 18, Windup = 0.5, Leaps = 3, Air = 0.6, Speed = 40, Pause = 0.22, Land = 0.5, Tip = "Three leaps, each where you look. You can't bite until the last one is over" },
+		Trail = 14, -- seconds he smells where somebody hurt has walked (Client/Senses)
+		Sense = "You smell where somebody hurt has walked. You never go into water, and never over it.",
+		Case = "No rain for a year. Something comes at night, but it won't cross water.",
+		Win = "The water ran all night. Nothing came over it.",
+		Lose = "The ditches stayed dry, and nobody was left to open them.",
 		Film = 0, -- no film yet: only the title is shown
 	},
 	Mothman = {
@@ -251,10 +267,11 @@ Config.Cryptids = {
 		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Everyone near you who stands on the ground can't run for a while", Windup = 0.4, Range = 46, Slow = 4 },
 		Winded = { After = 12, Speed = 12, Seconds = 4, Kill = 8 }, -- after so many seconds of a chase (Config.Chase) he has to slow down, and for Kill seconds after a kill
 		Sense = "You hear anyone who runs, and any engine. A long chase leaves you out of breath.",
-		Case = "The road is buried and the radio is dead. One truck still stands in the yard.",
-		Win = "They drove out by the old road. Nobody ever went back for the tools.",
+		Case = "Something has dammed the creek, and the road is under water. One truck still stands in the yard.",
+		Win = "By morning the creek ran free. Nobody ever went back for the tools.",
 		Lose = "The road crew found the camp empty in the spring.",
-		Film = 67.6, -- Cinema/Films/Bigfoot
+		Film = 0, -- Cinema/Films/Bigfoot tells the old mission (the parts of the truck). 67.6 once it tells the flood
+		Closing = 7, -- Client/Closings/Bigfoot
 		Call = "BigfootBeat", -- what you hear when the roll lands on it. Without it: its roar
 	},
 	Yeti = {
@@ -289,6 +306,10 @@ Config.Cryptids.ElSilbon = {
 	Winded = { After = 14, Speed = 12, Seconds = 4, Kill = 6 }, -- like Bigfoot's
 	Scale = 1,
 	Reach = 11.5, -- he throws himself after his long arm (Brady, 26 Dec: it was too short)
+	-- Everybody in the sack makes the swing slower but longer, "so the difficulty to dodge stays kinda the same" (Brady, 26 Dec 2026). While it winds up
+	-- a fresh sprint gains 19.5 - 0.6 * 16.5 = 9.6 studs a second on him. Measured with DevTools/SwingBench: they have 0.4 to 0.5 s to start sprinting, with 0, 3 or 5 in the sack.
+	-- Slower: seconds, Longer: studs, for each of them. Most: after so many it stays as it is
+	Sack = { Slower = 0.1, Longer = 1.2, Most = 5 },
 	Wide = 1.8,
 	Camera = { Back = 15, Up = 2.2 },
 	Ability = { Name = "Count", Cooldown = 25, Pace = 0.5, -- Pace: how much of his speed is left while he counts
@@ -296,8 +317,10 @@ Config.Cryptids.ElSilbon = {
 	Whistle = 8, -- seconds. He makes no other sound, and he can't hold it back
 	Sense = "You whistle every eight seconds. The closer you are, the fainter they hear it.",
 	Case = "He whistles seven notes. If they sound close, he is far away.",
-	Win = "They buried the bones and rang his seven notes. He counted once more, and none was missing.",
+	Win = "They buried his father and gave him back his whistle. He counted once more, and one was missing.",
 	Lose = "In the morning there was a new sack of bones to count.",
+	Closing = 8, -- seconds of the closing film: Client/Closings/ElSilbon
+	Deed = true, -- nobody leaves, he is driven out: the end screen says "survived", not "escaped"
 	Film = 47.4,
 }
 
@@ -316,8 +339,9 @@ Config.Cryptids.Wendigo = {
 	Sense = "Hide before you call. Whoever sees you while you speak hears that you aren't human.",
 	Case = "It copies voices. If somebody calls you from the storm, make sure it's a person.",
 	Note = "Windigo stories belong to Algonquian-speaking peoples and are still told. The antlers come from modern horror. This version is ours.",
-	Win = "They went back out for people they had never met. The train got through.",
+	Win = "They went back out for people they had never met. Siding Nine is empty now.",
 	Lose = "The train was found in spring. Somebody inside was still calling.",
+	Closing = 7, -- seconds of the closing film (Client/Closing). A monster without this line has none yet
 	Film = 61,
 }
 
@@ -350,7 +374,37 @@ Config.Cryptids.Krampus = {
 	Win = "The bell rang in Saint Nicholas Day. The boots were full, and he had to go.",
 	Lose = "In the morning the boots stood empty in the snow. Nobody came to fetch them.",
 	Film = 59.2,
+	Closing = 7.4, -- seconds of the closing film (Client/Closings/Krampus)
+	Deed = true, -- he is driven out, nobody leaves
 	Sweets = false, -- the bowls that make somebody faster and show them to him: one feature more than the others have (method/monster-styles.md, the budget)
+}
+
+-- The Skinwalker (in code: Double). All numbers are our first guess from plan/our-four/5-the-double.md. Not in Config.Ready: only the F2 menu starts it.
+Config.Cryptids.Double = {
+	Name = "Skinwalker",
+	Place = "Sallow Fork, Kentucky",
+	Year = 1962,
+	Speed = 17,
+	Winded = { After = 14, Speed = 12, Seconds = 4, Kill = 6 }, -- like Bigfoot's
+	Scale = 1,
+	Reach = 10,
+	Wide = 1.9,
+	Camera = { Back = 13, Up = 1.4 },
+	Late = 45, -- seconds until the others are told that somebody is missing
+	-- Windup: folding. Long, Few: seconds as somebody else, and with three people or fewer. Back: turning back, and Rest: seconds after that until it
+	-- can strike. Crawl: studs a second while it turns. See, Learn: from how near and how long it has to look at somebody. Copy: when in the kill it
+	-- becomes them, Free: seconds it stays them afterwards
+	-- Calls: may it say the last call of whoever it copies, once for every disguise? Off since 26 Dec 2026: the Wendigo is only heard, this one is only
+	-- seen (plan/DEAD-BY-DAYLIGHT.md). true brings it back, with its button. Then "never answers" in Case isn't true any more
+	Ability = { Name = "Borrowed face", Cooldown = 28, Windup = 1.6, Long = 40, Few = 30, Back = 1.2, Rest = 0.5, Crawl = 4, See = 45, Learn = 2.5, Copy = 1.85, Free = 20, Calls = false,
+		Tip = "Look at somebody until you know their face. Then fold together and stand up as them. As them you can't hit anybody. Press again to turn back" },
+	Sense = "You are a mirror image: your lamp is in the wrong hand. And you can't cross a blue door, in no shape.",
+	Case = "It can look like any of you, but it never answers. Its lamp is in the left hand, and it can't follow you through a blue door.",
+	Note = "Skinwalkers belong to Navajo stories that are not ours to tell. This one comes from an internet legend about the Appalachians, and we made it up.",
+	Win = "The doors were blue and its nests were ash. It had nowhere left to go, and the roads led out again.",
+	Closing = 7,
+	Lose = "In the morning everybody was home again. Only the doors were never painted.",
+	Film = 66.7,
 }
 
 -- The Loch Ness Monster. Its numbers are a first guess from plan/our-four, quindejason's to set: 14 on land, 24 in the water (Combat's

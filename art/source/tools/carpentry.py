@@ -252,14 +252,21 @@ class House:
         def lay(x0, x1, lo, hi):
             if x1 - x0 > .1 and hi - lo > .1:
                 self.note(kind, P((x0 + x1) / 2, 0 if core else .2, (lo + hi) / 2), (x1 - x0, thick if core else .7, hi - lo), m)
-        x = 0.0
         flat = z1 if not top else min(high(.01), high(long - .01), z1)
-        for h in sorted(holes, key=lambda h: h["at"]):
-            lay(x, h["at"], z0 - foot, flat)
-            lay(h["at"], h["to"], z0 - foot, h["low"])
-            lay(h["at"], h["to"], h["high"], flat)
-            x = h["to"]
-        lay(x, long, z0 - foot, flat)
+        cut = sorted({0.0, long, *(min(long, max(0.0, h[e])) for h in holes for e in ("at", "to"))})
+        columns = []                                     # [from, to, what stands there]: openings may lie over each other, on two floors
+        for x0, x1 in zip(cut, cut[1:]):
+            lo, rows = z0 - foot, []
+            for h in sorted((h for h in holes if h["at"] < (x0 + x1) / 2 < h["to"]), key=lambda h: h["low"]):
+                rows.append((lo, h["low"])); lo = max(lo, h["high"])
+            rows.append((lo, flat))
+            if columns and columns[-1][2] == rows:
+                columns[-1][1] = x1
+            else:
+                columns.append([x0, x1, rows])
+        for x0, x1, rows in columns:
+            for lo, hi in rows:
+                lay(x0, x1, lo, hi)
         if top:                                          # the triangle over it, in slices
             k = max(4, round(long / 2.2))
             for i in range(k):

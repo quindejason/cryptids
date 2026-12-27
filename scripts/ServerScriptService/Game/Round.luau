@@ -12,6 +12,7 @@ local Calls = require(script.Parent.Calls)
 local Choice = require(script.Parent.Choice)
 local Combat = require(script.Parent.Combat)
 local Dev = require(script.Parent.Dev)
+local Fit = require(script.Parent.Fit)
 local Kit = require(script.Parent.Kit)
 local Last = require(script.Parent.Last)
 local Odds = require(script.Parent.Odds)
@@ -20,6 +21,7 @@ local Purse = require(script.Parent.Purse)
 local Second = require(script.Parent.Second)
 local Skip = require(script.Parent.Skip)
 local Tally = require(script.Parent.Tally)
+local Weather = require(ReplicatedStorage.Shared.Weather)
 local Ward = require(script.Parent.Ward)
 local State = ReplicatedStorage.State
 local Remotes = ReplicatedStorage.Remotes
@@ -319,11 +321,26 @@ function Round.playOne()
 	State:SetAttribute("MonsterName", (monster and monster.DisplayName or "Bot") .. (extra and " & " .. extra.DisplayName or ""))
 	-- The cryptid decides the map. Nobody is told before the roll, but the map goes up while only the name card stands there:
 	-- it stops the picture for almost half a second, and the roll has to run smoothly.
-	local id = test("TestCryptid") or Choice.of(monster) or Config.Ready[rng:NextInteger(1, #Config.Ready)]
-	local map
+	local could = {} -- some monsters can't be two yet
+	for _, name in Config.Ready do
+		if not (extra and table.find(Config.Pack.Alone, name)) then
+			table.insert(could, name)
+		end
+	end
+	local wish = Choice.of(monster)
+	if extra and table.find(Config.Pack.Alone, wish) then
+		wish = nil
+	end
+	local id = test("TestCryptid") or wish or could[rng:NextInteger(1, #could)]
+	local map, fit
+	local crowd = #players
+	if bots then
+		crowd = math.max(crowd, (test("TestSurvivors") or Config.StudioSurvivorBots) + 1)
+	end
 	local function raise()
 		map = ServerStorage.Maps[id]:Clone()
 		map.Name = "ActiveMap"
+		fit = Fit.new(map, id, crowd, test("TestMap")) -- few people: only a part of the map
 		map.Parent = workspace
 	end
 	if not test("TestQuick") then
@@ -335,6 +352,7 @@ function Round.playOne()
 
 	-- 3. Roll the cryptid
 	State:SetAttribute("Cryptid", id)
+	State:SetAttribute("Weather", test("TestWeather") or Weather.draw(id))
 	phase("Roll", Config.Times.Roll)
 	local rolled = os.clock()
 	if not map then
@@ -417,6 +435,7 @@ function Round.playOne()
 	local winner, text = "Nobody", "The case file closed by itself."
 	if count > 0 and Actors.cryptid() then
 		kit = Kit.new(map, count, #Actors.monsters() > 1 and Config.Pack.Work or 1)
+		kit.fit = fit
 		local flares = math.max(Config.Stun.MinFlares, math.ceil(count * Config.Stun.FlaresPerSurvivor))
 		local half = flares // 2
 		for i = 1, math.max(half, #kit.boxes.all // 4) do -- half of them in chests and closets, and some more: a chest has to be worth a look
@@ -442,9 +461,26 @@ function Round.playOne()
 			phase("Cutscene", seconds)
 			Skip.wait(seconds) -- shorter when 90% want to skip it
 		end
+		if fit then
+			fit:close()
+		end
 
 		-- 5. The hunt
 		winner, text = play(id)
+
+		-- how it ended, in a few seconds (Brady, 26 Dec 2026: "there should be a closing cinematic that shows the resolution, but it should be p short")
+		local closing = Config.Cryptids[id].Closing
+		if closing and winner ~= "Nobody" and not Dev.cut then
+			for _, a in Actors.list do
+				a.frozen = true
+			end
+			State:SetAttribute("Ending", true)
+			Remotes.Effect:FireAllClients("Closing", id, winner == "Survivors" and (kit.finished and (kit.closing or "Out") or "Dawn") or "Lost")
+			local over = os.clock() + closing
+			while os.clock() < over and not Dev.cut do
+				task.wait(0.1)
+			end
+		end
 	end
 
 	-- 6. Results
@@ -485,7 +521,7 @@ function Round.playOne()
 		end
 	end
 	map:Destroy()
-	for name, value in { Cryptid = "", Stage = 0, Objective = "", Progress = 0, ProgressMax = 0, Winner = "", ResultText = "", Missing = "", Lost = "", Said = "", Worse = false, WhiteoutUntil = 0, Dawn = false, Ending = false, Last = false, LastHeld = false, LastWon = false } do
+	for name, value in { Cryptid = "", Stage = 0, Objective = "", Progress = 0, ProgressMax = 0, Winner = "", ResultText = "", Missing = "", Lost = "", Said = "", Worse = false, WhiteoutUntil = 0, Dawn = false, Ending = false, Last = false, LastHeld = false, LastWon = false, Tasks = "" } do
 		State:SetAttribute(name, value)
 	end
 	task.wait(1)
@@ -527,9 +563,12 @@ end
 local Actions = {}
 function Actions.Sprint(a, held)
 	a.sprintHeld = held == true
+	if held == true and a.leading then -- whoever starts to run lets go
+		a.leading.free()
+	end
 end
 function Actions.Crouch(a)
-	if a.role == "Survivor" and not a.char:GetAttribute("Seat") and not a.beingKilled and not a.hidden then
+	if (a.role == "Survivor" or a.mask) and not a.char:GetAttribute("Seat") and not a.beingKilled and not a.hidden then
 		a.wantLow = not a.crouch
 		if a.wantLow then
 			a.sprintHeld = false
@@ -540,6 +579,8 @@ end
 function Actions.Light(a)
 	if a.role == "Survivor" then
 		a.char:SetAttribute("LightOn", not a.char:GetAttribute("LightOn"))
+	elseif a.mask then
+		a.mask:SetAttribute("LightOn", not a.mask:GetAttribute("LightOn"))
 	end
 end
 function Actions.Hide(a) -- out of the hiding place (Game/Hides)
@@ -584,6 +625,9 @@ function Actions.Work(a, what) -- Client/Work: a step is done, a hand slipped, o
 end
 function Actions.Drop(a)
 	if kit and a.role == "Survivor" and not a.beingKilled then
+		if a.leading then
+			a.leading.free()
+		end
 		kit:letGo(a, false)
 	end
 end
@@ -598,6 +642,10 @@ function Actions.Struck(a, at, seen)
 	end
 end
 function Actions.Call(a, line)
+	if a.mask then
+		require(Game.Disguise).say(a)
+		return
+	end
 	Calls.call(a, line)
 end
 function Actions.Voice(a)
@@ -635,8 +683,8 @@ function Round.start()
 	end)
 	Remotes.Aim.OnServerEvent:Connect(function(player, pitch)
 		local a = Actors.byPlayer(player)
-		if a and a.role == "Survivor" and type(pitch) == "number" and pitch == pitch then
-			a.char:SetAttribute("Pitch", math.clamp(math.round(pitch * 20) / 20, -1.4, 1.4))
+		if a and (a.role == "Survivor" or a.mask) and type(pitch) == "number" and pitch == pitch then
+			(a.mask or a.char):SetAttribute("Pitch", math.clamp(math.round(pitch * 20) / 20, -1.4, 1.4))
 		end
 	end)
 	Dev.start(Round)

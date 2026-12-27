@@ -6,6 +6,8 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Moves = require(ReplicatedStorage.Shared.Moves)
 local Swings = require(ReplicatedStorage.Shared.Swings)
 local Chain = require(ReplicatedStorage.Shared.Chain)
+local Hop = require(ReplicatedStorage.Shared.Hop)
+local RunService = game:GetService("RunService")
 local Actors = require(script.Parent.Actors)
 local Purse = require(script.Parent.Purse)
 local Tally = require(script.Parent.Tally)
@@ -87,6 +89,9 @@ function Combat.look()
 		end
 		local seen = false
 		for _, c in all do
+			if c.mask then -- the Skinwalker as somebody else chases nobody
+				continue
+			end
 			local distance, dot = facing(c, s)
 			local smoke = now < (s.smokeUntil or 0) and distance > 8 -- Game/Charms
 			if not (s.hidden and not s.found) and not smoke and distance < Chase.Near * 1.8 and (dot > -0.2 or distance < 12) and clearView(c, s) then
@@ -109,7 +114,7 @@ function Combat.look()
 end
 
 local function canAct(c, now)
-	return Combat.live and c and c.alive and not c.frozen and not c.killing and not c.windup and not c.swing and now >= c.stunnedUntil
+	return Combat.live and c and c.alive and not c.frozen and not c.killing and not c.windup and not c.swing and not c.turning and now >= c.stunnedUntil
 end
 
 local function setReady(c, attribute, at)
@@ -169,6 +174,10 @@ local function startKill(c, s)
 	s.char:SetAttribute("BeingKilled", true)
 	Effect:FireAllClients("KillStart", c.char, s.char)
 	local victim = Moves[id].Victim
+	c.killAt = os.clock()
+	if Combat.finisher then -- Game/Disguise
+		task.spawn(Combat.finisher, c, s)
+	end
 	local seconds = victim.long or Config.Kill.Seconds
 	task.delay(seconds, function()
 		if c.killing ~= s then
@@ -194,9 +203,38 @@ local function startKill(c, s)
 			if victim.within then -- one more in the sack
 				c.char:SetAttribute("Sack", (c.char:GetAttribute("Sack") or 0) + 1)
 			end
-			Effect:FireAllClients("Killed", s.char, s.name)
+			local late = Config.Cryptids[id].Late
+			if late then
+				Combat.tell(c, s, late)
+			else
+				Effect:FireAllClients("Killed", s.char, s.name)
+			end
 			Purse.caught(c, s)
 			Actors.kill(s)
+		end
+	end)
+end
+
+-- The Skinwalker's round: the others hear of it after a while, or as soon as it drops that face. If nobody is left, there is nobody to keep it from.
+function Combat.tell(c, s, late)
+	s.late = true
+	for _, a in { c, s } do
+		if a.player then
+			Effect:FireClient(a.player, "Killed", s.char, s.name)
+		end
+	end
+	task.spawn(function()
+		local over = os.clock() + late
+		repeat
+			task.wait(0.2)
+		until os.clock() > over or c.maskOf ~= s or not Combat.live or not c.alive or #Actors.survivors() == 0
+		State:SetAttribute("Alive", #Actors.survivors())
+		if Combat.live then
+			for _, a in Actors.list do
+				if a.player and a ~= c and a ~= s then
+					Effect:FireClient(a.player, "Killed", nil, s.name)
+				end
+			end
 		end
 	end)
 end
@@ -308,7 +346,7 @@ local function reach(c, w, cf, t, seen)
 		end
 		local hit, best
 		for _, s in Actors.survivors() do
-			if s.beingKilled or s.aboard or s.safe or s.hidden or now < (s.spared or 0) or w.S.duck and s.char:GetAttribute("Crouch") then
+			if s.beingKilled or s.aboard or s.safe or s.hidden or now < (s.spared or 0) then
 				continue
 			end
 			local at = stood(s, seen)
@@ -317,6 +355,10 @@ local function reach(c, w, cf, t, seen)
 			local far = gap(a, b, foot, head)
 			if a2 then -- the other arm, and what comes between the two: him
 				far = math.min(far, gap(a2, b2, foot, head), gap((a + a2) / 2, (b + b2) / 2, foot, head))
+			end
+			local k2 = w.S.other and w.S.other[w.at]
+			if k2 then -- a sack as high as a person: going down doesn't help
+				far = math.min(far, gap(cf * (k2[2] * size), cf * (k2[3] * size), foot, head))
 			end
 			if far < TOUCH + w.S.wide + (c.fuller or 0) and (not best or far < best) and clearView(c, s) then
 				hit, best = s, far
@@ -344,7 +386,7 @@ local function finish(c, w, hit, now)
 	if hit then
 		(hit.hurt and startKill or hurt)(c, hit)
 	elseif w.S.again then
-		begin(c, Swings.path(c.char:GetAttribute("CryptidId"), w.low, true), w.low, now)
+		begin(c, Swings.path(c.char:GetAttribute("CryptidId"), w.low, true, c.char:GetAttribute("Sack")), w.low, now)
 	else
 		local m = missed(c)
 		c.attackAt = now + m.Cooldown
@@ -419,13 +461,13 @@ end
 -- quiet: a pounce asks again and again, and only what it really catches counts.
 function Combat.attack(c, quiet, low)
 	local now = os.clock()
-	if not canAct(c, now) or now < c.attackAt or c.gliding then
+	if not canAct(c, now) or now < c.attackAt or c.gliding or c.mask then
 		return false
 	end
 	if not c.player then
 		low = Swings.low(c.root, Actors.list)
 	end
-	local S = Swings.path(c.char:GetAttribute("CryptidId"), low)
+	local S = Swings.path(c.char:GetAttribute("CryptidId"), low, false, c.char:GetAttribute("Sack"))
 	if S and not quiet then
 		begin(c, S, low, now)
 		return true
@@ -473,9 +515,11 @@ function Combat.stun(s)
 	s.flares -= 1
 	s.char:SetAttribute("Flares", s.flares)
 	local hit = {} -- everybody it blinds: two monsters side by side both get it
+	local safe = Moves[State:GetAttribute("Cryptid")].Victim.sure -- so long after he has somebody, nobody can stop it any more
 	for _, c in Actors.monsters() do
 		local distance, dot = facing(s, c)
-		if now >= c.immuneUntil and distance <= Config.Stun.Range and dot > 0.35 and clearView(s, c) then
+		local sure = c.killing and safe and now - c.killAt > safe
+		if now >= c.immuneUntil and not sure and distance <= Config.Stun.Range and dot > 0.35 and clearView(s, c) then
 			table.insert(hit, c)
 		end
 	end
@@ -494,6 +538,9 @@ function Combat.stun(s)
 		c.stunnedUntil = now + Config.Stun.Seconds
 		c.immuneUntil = c.stunnedUntil + Config.Stun.Immunity
 		c.mods = {}
+		if c.mask and Combat.unmask then
+			Combat.unmask(c, "flare")
+		end
 		Combat.release(c, s)
 	end
 	return true
@@ -533,16 +580,54 @@ function Combat.cancel(c)
 	Effect:FireAllClients("Cancel", c.char)
 end
 
+-- Three leaps, each where he looks (Shared/Hop). He can't bite until he has landed from the last one: whoever steps aside between two of them has won time.
 function Abilities.Chupacabra(c)
-	local now = os.clock()
-	c.mods.pounce = { add = 26, untilTime = now + 0.75 }
-	task.spawn(function()
-		while os.clock() < now + 0.85 do
-			if Combat.attack(c, true) then
-				return
+	local A = Config.Cryptids.Chupacabra.Ability
+	c.windup = true
+	local o = begins(c)
+	local step
+	if not c.player then -- a bot looks at whoever is closest each time, and the server moves it
+		step = RunService.PreSimulation:Connect(function()
+			local best, far = nil, 1e4
+			for _, s in Actors.survivors() do
+				local d = (s.root.Position - c.root.Position).Magnitude
+				if d < far and not s.hidden then
+					best, far = s, d
+				end
 			end
-			task.wait(0.05)
+			Hop.step(c.char, best and best.root.Position - c.root.Position or c.root.CFrame.LookVector, Actors.chars())
+		end)
+	end
+	local function over()
+		c.char:SetAttribute("Hop", nil)
+		c.windup = nil
+		if step then
+			Hop.step(c.char, Vector3.zero, {})
+			step:Disconnect()
 		end
+	end
+	c.char:SetAttribute("Hop", workspace:GetServerTimeNow() + A.Windup)
+	task.spawn(function()
+		local began = os.clock()
+		while os.clock() < began + A.Windup do
+			if o.stopped then
+				return over()
+			end
+			task.wait()
+		end
+		lands(c, o)
+		for i = 1, A.Leaps do
+			if not (Combat.live and c.alive) or c.frozen or os.clock() < c.stunnedUntil then
+				return over()
+			end
+			Effect:FireAllClients("Leap", c.char, i)
+			while os.clock() < began + A.Windup + i * (A.Air + A.Pause) and os.clock() >= c.stunnedUntil do
+				task.wait()
+			end
+		end
+		c.char:SetAttribute("Hop", nil)
+		task.wait(A.Land)
+		over()
 	end)
 end
 
@@ -664,6 +749,22 @@ function Abilities.ElSilbon(c)
 		if c.char.Parent then
 			c.char:SetAttribute("Counting", nil)
 			c.char:SetAttribute("CountFrom", nil) -- a flare in his face ends it early
+		end
+	end)
+end
+
+-- It folds together, and stands up as somebody else. Whose face, and everything after it: Game/Disguise.
+function Abilities.Double(c)
+	c.windup = true
+	local o = begins(c)
+	task.delay(Config.Cryptids.Double.Ability.Windup, function()
+		if o.stopped then
+			return
+		end
+		lands(c, o)
+		c.windup = nil
+		if Combat.fold then
+			Combat.fold(c, not (Combat.live and c.alive) or os.clock() < c.stunnedUntil)
 		end
 	end)
 end
@@ -931,6 +1032,9 @@ function Combat.ability(c, value)
 		return Dive.at(c, value)
 	end
 	if not canAct(c, now) or now < c.abilityAt or c.linked then -- one chain, one catch
+		return false
+	end
+	if Combat.ask and not Combat.ask(c, value) then -- Game/Disguise: it needs a face first, or it turns back
 		return false
 	end
 	local id = State:GetAttribute("Cryptid")

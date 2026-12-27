@@ -8,7 +8,7 @@ One per monster, found in chests or lying about, carried in place of a flare, us
 |---|---|---|---|
 | **Krampus** | A hand bell | Rings out to 38 studs, also through walls. Five seconds at less than half speed. The chain lets go | **Own idea.** Saint Nicholas goes with him and keeps him in check, a bell goes before the saint |
 | **El Silbón** | A whip | A crack ahead of you, 21 studs. For six seconds he can't swing or count | Old story: he was whipped, and the whip, dogs and chili keep him off |
-| **Wendigo** | A pot of hot fat | Thrown, 28 studs. A fire for nine seconds that it can hardly wade through | Old stories: fire and hot tallow are what works against its heart of ice |
+| **Wendigo** | A pine torch (until 26 Dec evening a pot of hot fat, still in `Config`) | Thrown, 28 studs. A fire for nine seconds that it can hardly wade through | Old stories: fire and hot tallow are what works against its heart of ice |
 | **Yeti** | Burning juniper | Thrown, 26 studs. A cloud for nine seconds: whoever is in it can't be found, nor can their tracks, and he gropes | **Own idea.** The smoke is a real cleansing custom in the Himalaya. We found no story that it keeps a yeti away |
 | **Bigfoot** | A camera with a flash | A cone of 34 studs. White for some seconds, then it comes back slowly | **Own idea.** Everybody wants his picture |
 | **Mothman** | A storm lamp | Thrown, 30 studs. For nine seconds he turns to it, a dive near it goes to the lamp | **Own idea.** Witnesses saw his eyes shine in a flashlight. That he is drawn to light is a joke about moths |

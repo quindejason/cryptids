@@ -66,7 +66,7 @@ function Lens.step(dt)
 			local monster, me = View.cryptid(), View.char().PrimaryPart
 			if phase == "Hunt" and monster and me and not View.State:GetAttribute("Ending") then
 				Lens.near = math.clamp(1 - ((monster.PrimaryPart.Position - me.Position).Magnitude - 12) / 62, 0, 1)
-				if Score.secret() then
+				if Score.secret() or monster:GetAttribute("Masked") then
 					Lens.near = 0
 				end
 			end

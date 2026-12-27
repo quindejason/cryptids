@@ -1,6 +1,8 @@
 -- What only the cryptid can see. Each one hunts in its own way. And what a light in the yard shows the survivors.
 local CollectionService = game:GetService("CollectionService")
 local TweenService = game:GetService("TweenService")
+local Debris = game:GetService("Debris")
+local Hop = require(game:GetService("ReplicatedStorage").Shared.Hop)
 local View = require(script.Parent.View)
 
 local Senses = {}
@@ -36,6 +38,40 @@ local function ring(position, size)
 end
 
 Senses.ring = ring
+
+-- A scent on the wind (Game/Anywhere.scent): a soft bow on the side it comes from, for the monster that has had nobody near for a while. Only roughly where:
+-- it is wide, it says nothing about how far, and it stays where it was while they walk on.
+local LASTS, PIECES = 6, 9
+local bow, bowTo, bowAt = {}, nil, -99
+for i = 1, PIECES do
+	bow[i] = View.make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), BorderSizePixel = 0, BackgroundColor3 = Color3.fromRGB(255, 190, 110), BackgroundTransparency = 1 }, gui)
+	View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, bow[i])
+end
+function Senses.scent(way)
+	bowTo, bowAt = way, os.clock()
+end
+local function stepBow()
+	local t = (os.clock() - bowAt) / LASTS
+	local on = bowTo and t < 1 and View.role() == "Cryptid" and View.phase() == "Hunt"
+	if not on then
+		for _, f in bow do
+			f.BackgroundTransparency = 1
+		end
+		return
+	end
+	local camera = workspace.CurrentCamera
+	local look, size = camera.CFrame.LookVector * Vector3.new(1, 0, 1), camera.ViewportSize
+	local side = math.atan2(look.X * bowTo.Z - look.Z * bowTo.X, look:Dot(bowTo)) -- 0 = straight ahead, to the right is positive
+	local r = size.Y * 0.36
+	local shown = math.min(1, t * 6) * math.min(1, (1 - t) * 2.5) * (0.8 + 0.2 * math.sin(os.clock() * 5))
+	for i, f in bow do
+		local k = (i - (PIECES + 1) / 2) / ((PIECES - 1) / 2) -- -1 .. 1
+		local a = side + k * 0.42
+		f.Position = UDim2.fromOffset(size.X / 2 + math.sin(a) * r, size.Y / 2 - math.cos(a) * r)
+		f.Size, f.Rotation = UDim2.fromOffset(r * 0.112, 7 * (1 - 0.6 * math.abs(k))), math.deg(a)
+		f.BackgroundTransparency = 1 - shown * (1 - math.abs(k)) ^ 0.7 * 0.75
+	end
+end
 
 local ground = RaycastParams.new()
 ground.FilterType = Enum.RaycastFilterType.Include
@@ -109,16 +145,33 @@ function Hunt.Yeti()
 	end
 end
 
-function Hunt.Chupacabra(used)
-	local map, me = View.map(), View.char().PrimaryPart
-	for _, g in map and map:GetChildren() or {} do
-		if g.Name == "Goat" and g.PrimaryPart and me and (g.PrimaryPart.Position - me.Position).Magnitude < 130 then
-			local prompt = g.PrimaryPart:FindFirstChildOfClass("ProximityPrompt")
-			if prompt then -- gone once a goat is drained or penned
-				glow(g, Color3.fromRGB(200, 60, 44), 0.8)
-				used[g] = true
+-- Where somebody hurt has walked: a scent that hangs over the ground and thins out. Whoever creeps leaves none, and water washes it away.
+local scents = {}
+function Hunt.Chupacabra()
+	local now, long = os.clock(), View.Config.Cryptids.Chupacabra.Trail
+	for _, s in View.actors("Survivor") do
+		local at, last = s.PrimaryPart.Position, lastPrint[s]
+		if s:GetAttribute("Alive") and s:GetAttribute("Hurt") and not lost(s) and (not last or (last - at).Magnitude > 3.5) then
+			lastPrint[s] = at
+			if not Hop.wet(at, 9, View.actors()) then
+				local a = View.make("Attachment", { WorldPosition = at - Vector3.new(0, 1.6, 0) }, workspace.Terrain)
+				local e = View.make("ParticleEmitter", {
+					Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(214, 74, 48), Color3.fromRGB(120, 30, 26)), LightEmission = 0.35, LightInfluence = 0,
+					Rate = 3, Lifetime = NumberRange.new(1.4, 2.2), Speed = NumberRange.new(0.2, 0.6), SpreadAngle = Vector2.new(70, 70), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-20, 20),
+					Size = NumberSequence.new(0.7, 2.2), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.25, 0.62), NumberSequenceKeypoint.new(1, 1) }),
+				}, a)
+				e:Emit(2)
+				table.insert(scents, { at = a, emit = e, born = now })
 			end
 		end
+	end
+	while scents[1] and now - scents[1].born > long do
+		Debris:AddItem(scents[1].at, 2.5)
+		scents[1].emit.Enabled = false
+		table.remove(scents, 1)
+	end
+	for _, p in scents do
+		p.emit.Rate = 3 * (1 - (now - p.born) / long)
 	end
 end
 
@@ -147,6 +200,7 @@ end
 
 function Senses.step()
 	other(View.hunting() and View.role() == "Cryptid" and View.alive())
+	stepBow()
 	local used = {}
 	local id = View.State:GetAttribute("Cryptid")
 	local on = View.phase() == "Hunt" and View.role() == "Cryptid" and View.alive()

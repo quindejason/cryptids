@@ -3,7 +3,7 @@
 **Brady, 26 Dec 2026:** *"Add to the list of monsters skinwalker, who's ability is to mimic one of the players characters or smth along those lines. U figure the rest out with research"*. It takes the eighth place, which the Loch Ness Monster left.
 **Later that day (passed on by the coordinator, not a quote):** the name is **Skinwalker**, not The Fetch. Follow the classic Appalachian skinwalker stories, and make it look like their modern pictures. The first body didn't convince Brady. No attack while disguised, and a visible change back, seem fair.
 
-**State, 26 Dec 14:55 ET:** playable in a test copy of the game, with bots, with the mission below. **Brady: "Mission good"** (passed on by the coordinator, 26 Dec), and the third set of sounds is good. **Still waits for Brady: the story of the film and the look of the monster, so no narrator yet.** Scripts on branch `double`, nothing in the shared place. A round with real people is missing. Everything below is our decision unless it says "Brady". Numbers are first guesses.
+**State, 26 Dec 23:50 ET: the mission below is built, played with bots from both sides and handed over (`MESSAGES.md`). It waits for the shared place and for Brady's notes.** What follows in this paragraph is about the version before it. **Brady: "Mission good"** (passed on by the coordinator, 26 Dec), and the third set of sounds is good. **The look is good too** (Brady, passed on by the coordinator). The film is finished with the narrator. Tested with two real clients on 26 Dec. Scripts on branch `double`, ready to merge. Everything below is our decision unless it says "Brady". Numbers are first guesses.
 **Brady about the first mission (mirrors, 26 Dec 12:55 ET):** *"Idk I js think holding up the mirror is too complicated, and the objective doesn't rlly make sense. I feel like objectives that keep players kind of all in one area are unfair to the players, since it makes hunting way too easy"*. Then: *"Wait wait what happened about my rule of primary objective followed by a secondary objective followed by leave and win"*, and at 13:36: *"Wait they don't NEED an escape js a resolution of sum sort"*. The mirrors are out. We keep the three roads, because they are far apart and work.
 
 **In one line:** it wears one of you, and it never answers. While one house lets it in, every road leads back into the hollow: paint the doors blue, burn its nests, get out.
@@ -29,26 +29,30 @@ Somebody walked out of the woods who had been dead a week. They set him a place 
 Different from Bigfoot's redwood camp: a village and a fair instead of a camp, bare autumn trees and fog instead of giant trunks, a church and a wheel against the sky.
 
 ## The mission
-**1. Paint the doors blue.** Find a can of paint, take it to the front door of any house and paint it with four strokes. From then on it can't get in there, in no shape.
-**2. Burn its nests.** Heaps of branches and its black hair, with a hat and a shirt it took, out in the open. Strike a match, hold it to the hair on both sides. It burns, and the thing screams wherever it is.
-**3. Get out** by any of three roads. The first one out starts 75 seconds for the rest.
+**New since 26 Dec, 20:12 ET, when Brady said yes to the plots of all six.** The shape is the one of [`../TASKS-ANYWHERE.md`](../TASKS-ANYWHERE.md): two kinds of work all over the map, in any order, then a final at exactly two places. **The plot: as long as it has a home in the hollow, every road leads back in.** Everything below that isn't in his words is our decision.
+- **Paint front doors blue.** It can't get into that house any more, in no shape. A friend who won't follow you in isn't your friend.
+- **Burn its nests.** Each makes it scream, shows where it is, and its borrowed face lasts less long from then on. Open from the start, not after the doors.
+- **Then the roads lead out again.** Two of the three can be used tonight. Across each stands a gate, chained shut: pull the chain out, push the gate open. Whoever gets through is out and watches the others; the first one out starts 75 seconds for the rest.
 
 | | |
 |---|---|
-| Doors | 11 houses all over the map, 10 in the job: three miners' houses stood 40 studs apart, so the middle one is out. Needed: 1.2 times the lobby, the monster counted, 4 to 7. Three cans more than doors. A door is about 6 seconds for one person |
-| Nests | 10 places over the whole map. Needed: half the survivors and one, 2 to 5. **Three more than needed lie there**, always picked as far from each other as possible. 3 to 5 seconds, nothing to carry |
-| What a nest does | The scream, 500 studs. Everybody sees it for 3 seconds. If it is disguised, it turns back at once. **Every borrowed face after that lasts 6 seconds less** (40, or 30 with three people left; never under 12) |
-| Why this order | The doors give you places to rest first. Then the work goes outside, where it is dangerous, and the monster gets weaker with every nest: the end is a chase and not a guessing game |
-| Length | With five bots and a monster that does nothing: about 2.5 minutes for the doors, 1 for the nests, 1 for the road. Real people: aim for 8 to 10 minutes |
+| How many | Of each kind 0.6 times the lobby, at least 2, and one spare: 3 players 2 and 2, 5 players 3 and 3, 8 players 5 and 5. Fixed at the start |
+| Where | Chosen near tonight's start: two of the same kind over 125 studs apart, a door and a nest over 75. A small lobby plays on a part of the map |
+| Doors | 11 houses, 10 in the job (the middle one of three miners' houses stays out). **The can stands on the doorstep, nobody has to search for paint:** Brady, 26 Dec, "searching for parts to jus bring back to the same place kind of sucks". Twelve long strokes, about 13 s |
+| Nests | 10 places. A match, then slow strokes along the hair, seven in all, about 12 s. The ones that aren't in the job tonight aren't there |
+| What a nest does | The scream, 500 studs. Everybody sees it for 3 s. If it is disguised, it turns back at once. All nests together take 40 % off the time of its borrowed face, each an equal part, so in every lobby it still has about 24 s (18 with three people left) at the gates |
+| Clawing paint off | Twice a round, 6 s, everybody hears and sees it. The house is open to it again. **The door still counts as done,** or a round could go backwards |
+| The gates | Three stand on the map, 502 to 546 studs apart. Over one of them the hillside came down (rocks before it), most likely the one furthest from tonight's work. About 21 s of work for one pair of hands, loud, and what is done stays done: the gate stands as far open as it was pushed |
+| Closing film, 7 s | **Out:** they walk through the open gate with their lamps in the right hand. It comes as far as the gate and stops. **Nobody out:** they stand before a house whose door was never painted, all of them, nobody breathes, every lamp is in the left hand. They lift them all at once |
 
 ### Against a clever player
 | It does | What stops it |
 |---|---|
-| Waits at one door | Nine others, and any of them counts |
-| Claws the paint off | Twice a round, 6 seconds, everybody hears and sees it. The door can be painted again |
+| Waits at one door | One spare door, and the nests are open at the same time |
+| Claws the paint off | Twice a round, 6 seconds, everybody hears and sees it. The work still counts |
 | Is in the house when it is painted | It is slowed to 6 and seen until it is out, and can't come back in |
-| Waits at one nest | Three more than needed, as far apart as the map allows. Somebody else burns another, and it is shown |
-| Waits at a road | Two more, over 300 studs away |
+| Waits at one nest | One spare nest, and the doors are open at the same time. When a nest burns, everybody sees it |
+| Waits at a gate | The other one is over 500 studs away. Waiting shows everybody where it is |
 | Goes afk, or hides as a person all round | The work goes on without it, and they win (played to the end like that) |
 | Pretends to help | It can't paint and can't light a match. Somebody who never does either is worth a second look |
 
@@ -57,7 +61,7 @@ Different from Bigfoot's redwood camp: a village and a fair instead of a camp, b
 ## How it plays
 | | |
 |---|---|
-| Speed 17, out of breath after 11 s, then 12 for 4 s | Like the others |
+| Speed 17, out of breath after 14 s, then 12 for 4 s | Like the Wendigo |
 | **Blow: the hook** | One long arm shoots out past you, harmless, and **sweeps back across its front**. It counts at 0.60 s, reach 10. 14 of 14 on the test bench hit where the arm is. Answer: step in towards it or sideways. Running straight away is the wrong answer. A miss slows it for 1.4 s |
 | **Passive: thin.** Buff | It is no wider than a person and fits through every door, also those that are too small for the others. **Never through windows:** they belong to the survivors (Brady's rule). Crawl holes are dropped: the map has none, and a door says the same with nothing to learn |
 | Drawback | It can't cross **a blue door**, not in disguise either: ask your friend to step inside |
@@ -69,7 +73,7 @@ Different from Bigfoot's redwood camp: a village and a fair instead of a camp, b
 3. **Now it is that person:** body, clothes, accessories, walk, run, lamp. The same sizes and hit shape as everybody. It can crouch and switch the lamp. It **can't hit, carry or jump a window**, and that last one is also a tell: ask it to follow you through one.
    **It says nothing in disguise.** (Built, but off: once per disguise it could repeat the last call that player made. `Ability.Calls = true` in Config brings it back.)
 4. **The same key turns it back:** 1.2 s. The body jerks upright, the arms fall down too long, it screams. It hardly moves meanwhile (4 studs/s), and its first blow comes 0.5 s later at the earliest.
-5. 40 seconds at most (6 less for every nest that burned), then it turns back by itself. 28 seconds until the next time, 3 if it took it back while folding.
+5. 40 seconds at most (up to 40 % less once its nests burned, never under 12), then it turns back by itself. 28 seconds until the next time, 3 if it took it back while folding.
 
 **What it gains, in numbers.** It stands 5 studs from you and turns back. You need 0.4 s to understand, then sprint at 19.5: you are 16 studs ahead when it can move. Fresh, you get away. Without breath you only jog at 13.5, you are 11 ahead, and it has you within a second or two. **So the disguise never gives a free hit. It wins by choosing the moment.** What it runs in disguise is missing from its breath afterwards.
 
@@ -132,7 +136,7 @@ Pictures: `art/our-four/skinwalker-body.jpg`, `-face`, `-moves`, `-scream`. Buil
 | Krampus | standing still among costumes | count them |
 | **The Skinwalker** | **a body, close up, only seen** | **look which hand has the lamp, go through a blue door, throw salt** |
 
-**Verbs no other mission has:** paint, and burn. The Yeti also has three ways out. What is new: the first job makes the map safer for you, the second makes the monster weaker, and both are seen by everybody.
+**Verbs no other mission has:** paint a door shut against it, and burn where it sleeps. One job makes the map safer for you, the other makes the monster weaker, and both are seen by everybody.
 
 ## Map
 **Layout: `art/source/fair/plan.py`**, picture `art/our-four/skinwalker-map-plan.png`. The places and paths stay as they were; only what stands there changed from an Irish cornfield to a hollow. (The plan still draws the lines of mirrors of the first mission. They are not built any more.) We build it, the maps' Claude looks it over.
@@ -159,17 +163,18 @@ Colour: blue-grey fog, rust and dead leaves, warm bulbs only where something can
 At most 3,000 of the credits that are left, so that 5,000 stay. In layers from the approved set first. New: cracking (3), breath in, scream, arc lamp, fairground organ that is out of tune (1 loop), crickets that stop. Players: 8 lines in 6 voices, such as "Is that really you?", "Which hand is your lamp in?", "Say something!", "There's two of you!", "Get behind the blue door!".
 
 ## Film
-**Shot plan, 26 Dec 2026, 14:50 ET. Brady got six stills of it and hasn't answered yet.** `Cinema/Films/Double`, no narrator recorded. Five takes, 67.9 s, about 65 words, no mirrors any more. It is never seen as itself, and the one at the door is a copy of whoever watches, so nobody is accused before the round.
+**What no longer matches the mission of 26 Dec, 20:12 ET (not redone now):** the film shows the doors first and the nests after them, as if they came in this order, and it doesn't show the gates. Nothing in it is wrong: paint the doors, burn the nests, the lamp in the left hand.
+**Finished, 26 Dec 2026, 15:42 ET, sent to Brady as a widescreen video. His opinion is open.** `Cinema/Films/Double`, `Config.Cryptids.Double.Film` = 66.7. Brady, 26 Dec (passed on by the coordinator): a film only has to show the core and what to look out for. So the words are down to ten lines, and the painted door and the nest explain themselves.
 
 | | Shows | Words |
 |---|---|---|
-| 1. The grave, 14.6 s | The newest grave, dug open from inside. The camera lifts to the church, where the light is on | Sallow Fork, Kentucky, 1962. On Tuesday they buried a man. On Friday he came home for supper |
+| 1. The grave, 13.4 s | The newest grave, dug open from inside. The camera lifts to the church, where the light is on | Sallow Fork, Kentucky, 1962. On Tuesday they buried a man. On Friday he came home for supper |
 | 2. Supper, 15.4 s | Five at a long table. Four eat, he sits with flat hands. The bulbs go out for a second and a half, and only he is left, looking at us | They set him a place, and nobody asked. He never touched his plate. By morning the hollow was empty |
-| 3. The door, 13.4 s | Somebody paints a door blue by lamplight, a friend walks in past the brush | While one house lets it in, every road leads back here. So paint the doors blue. It can't come past that |
-| 4. The nest, 8.6 s | You kneel at a nest, hold a match to the hair, it catches. Something screams behind the trees and your head turns | Then burn its nests. You will hear it scream. Then get out |
-| 5. The threshold, 15.9 s | A friend walks in through the blue door. Then you come a second time, and stop before it, the lamp in the left hand. Only the head tips over. Black, one crack | A friend can follow you in. If somebody stops at the door, look which hand holds the lamp |
+| 3. The door, 13.4 s | Somebody paints a door blue by lamplight, a friend walks in past the brush | Paint the doors blue |
+| 4. The nest, 8.6 s | You kneel at a nest, hold a match to it, it catches. Something screams behind the trees and your head turns | Burn its nests |
+| 5. The threshold, 15.9 s | A friend walks in through the blue door. Then you come a second time and stop before it, the lamp in the left hand. Only the head tips over. Black, one crack | It will look like your friend. But it holds its light in the left hand |
 
-**Before the narrator is recorded:** Brady's yes, a look at a map of Kentucky for a real Sallow Fork, and the credits (at most 3,000 for this monster).
+**Narrator:** ElevenLabs "Monster Narrator", cut by `art/source/roll/films.py` ("double") and `narrator.py`. Uploads: lines 83112226228628, name for the roll 95007951689223. Sallow Fork is a made-up town.
 
 ## Checked against Dead by Daylight and the budget, 26 Dec 14:50 ET
 Principles only, from `plan/DEAD-BY-DAYLIGHT.md`. Measured in the place, in studs.

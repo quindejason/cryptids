@@ -48,7 +48,7 @@ They aim at about [60 % kills](https://automaton-media.com/en/news/dead-by-dayli
 | **Bigfoot** | Both fists from above, slow | **Ground slam:** whoever is near can't run | Hears everybody who runs / everybody hears him | Walk. Knock on a tree and he goes there. Flash camera | A bulldozer that goes by ear | **Seen:** [rocks at a cabin, knocks on wood, howls, stench, moves an oil drum](https://en.wikipedia.org/wiki/Bigfoot), [Ape Canyon 1924](https://en.wikipedia.org/wiki/Ape_Canyon). **Ours:** the slam, the camera. We found nothing it is said to be afraid of |
 | **Yeti** | Throws himself at you with both paws | **Whiteout:** nobody sees, he sees tracks | Reads footprints / downhill his hair blinds him | Walk on rock, run downhill, step aside late | A tracker who has to guess | **Old:** [whistles, carries a big stone](https://en.wikipedia.org/wiki/Yeti). **Told by Sherpas, written down by a traveller:** [run downhill, the hair falls over its eyes](https://cryptomundo.com/?p=3114). **Ours:** the whiteout, the juniper |
 | **Wendigo** | Two claws, short then long | **Voices:** calls you from somewhere | Hard to see in a gust / fire slows it | Trust your eyes, not your ears. Fire, hot fat | A liar you only hear | **Old:** [winter and hunger, a heart of ice, it talks to people and taunts them](https://en.wikipedia.org/wiki/Wendigo), [fire and fat](https://science.howstuffworks.com/science-vs-myth/strange-creatures/wendigoes3.htm). **New:** copying a friend's voice, the antlers |
-| **El Silbón** | The sack, slow and wide, all around | **Counts his bones:** whoever moves is marked | Hardly any footsteps / has to whistle, and the whistle lies | Stand still, duck, whip | He decides when you may move | **Old, nearly all of it:** [seven notes, near sounds far, the bones, the whip, chili, dogs](https://www.culturagenial.com/es/el-silbon/), [more](https://en.wikipedia.org/wiki/El_Silb%C3%B3n). **Ours:** that he sees who moves, the chimes |
+| **El Silbón** | The sack, slow and wide, all around | **Counts his bones:** whoever moves is marked | Hardly any footsteps / has to whistle, and the whistle lies | Stand still, sprint out of the swing, whip | He decides when you may move | **Old, nearly all of it:** [seven notes, near sounds far, the bones, the whip, chili, dogs](https://www.culturagenial.com/es/el-silbon/), [more](https://en.wikipedia.org/wiki/El_Silb%C3%B3n). **Ours:** that he sees who moves, the chimes |
 | **Krampus** | The birch, a narrow lash | **The chain:** catches and reels in | Looks like a costume when he stands still / bells at every step | Get something in the line, heave, a friend pulls too | A fisherman | **Old:** [birch, chains, bells, basket, Saint Nicholas commands him](https://en.wikipedia.org/wiki/Krampus). **Ours:** throwing the chain. **Better than we thought:** the bell, see below |
 | **Mothman** | A short claw | **The dive:** up, a circle, down | Sees every light under open sky / light draws him, he never touches water | Lamp off, under a roof, out of the circle, storm lamp | A hawk | **Seen:** [straight up, glides at the speed of a car, screeches](https://www.legendsofamerica.com/west-virginia-mothman/), [eyes that glow only when a light hits them, a television that buzzed](https://en.wikipedia.org/wiki/Mothman). Nobody was hurt in the reports. **Later books:** the bridge as his doing. **Ours:** light draws him |
 | **Chupacabra** (not built) | Quick bites, the shortest reach | **The hop:** three leaps in a row, over fences and low walls, no bite in the air | Smells who is hurt / afraid of water | Close a gate and stand in the doorway, water, bandage up | A small fast one that is suddenly behind you | **Seen, 1995:** [hops like a kangaroo, three small punctures](https://en.wikipedia.org/wiki/Chupacabra), [stench of sulphur](https://www.mcgill.ca/oss/node/9559). **Old:** [water](https://folklore.usc.edu/chupacabra-7/). **Seen, 2000s:** the sick hairless coyote. We mix the two on purpose |
@@ -58,7 +58,7 @@ They aim at about [60 % kills](https://automaton-media.com/en/news/dead-by-dayli
 
 1. **Wendigo and Skinwalker both copy a friend's voice.** That is the closest pair. **Fix: the Wendigo is only heard, the Skinwalker is only seen.** The Skinwalker never calls out, not even once. Then each has a clean answer: with one you trust your eyes, with the other your ears. Whoever doesn't answer is the wrong one.
 2. **Mothman's dive and the Chupacabra's old "pounce" are the same thing:** pick somebody, fly at them. The Yeti's lunge makes three. **Fix: the Chupacabra gets the hop.** It carries it to you, it never hits by itself. That is also what people really described.
-3. **El Silbón's sack and the Skinwalker's hook** are both wide sweeps. The answers differ (duck / step in), so they stay. The hook needs its own sound.
+3. **El Silbón's sack and the Skinwalker's hook** are both wide sweeps. The answers differ (sprint away / step in), so they stay. The hook needs its own sound.
 4. **Krampus and El Silbón** both have a sack or basket on the back. Fine: one drags you in, the other knocks you flat.
 
 ### Are there better things from the old stories for what we made up?
@@ -81,7 +81,7 @@ Measured in the place on 26 Dec: distance from each spot to the next one of its 
 | **Bigfoot** | Parts in 20 boxes. Log jams: 3, 2 needed | Jams 240 studs. Good | **One truck.** Floodlights dazzle him if he waits there | 14 things to pull down, about 110 studs apart. **Too far** | Driving off. **Needs the second way out** |
 | **Wendigo** | 16 people, 1.5 for each player needed | 75. Good | The train is safe, it can't get in | **Nothing to pull down** on the old map | The train leaves. Good |
 | **Yeti** | 21 holes, 3 detonators, 3 tunnels | Detonators 220, tunnels 570. Holes 27 | Three tunnels, only the blasted one is open | **Nothing to pull down** | Out through the tunnel. Good |
-| **El Silbón** | 7 chimes, 2 to 4 needed | Chimes 94, doorsteps 74 | He can't go near the grave, and any chime will do | 11 things to pull down, 62 apart, 37 hiding places. **The model** | At rest. New |
+| **El Silbón** | 14 doorsteps, 6 graves, 9 chimes; 2 to 5 of each needed, one spare | Tonight's places at least 58 apart | Any grave and any chime will do. The end at the chapel or the school, 271 to walk | 11 things to pull down, 62 apart, 37 hiding places. **The model** | At rest. New |
 | **Krampus** | 18 pairs of boots | **14 studs. All in one place** | | Windows only | **Only one part.** The four bells come with the new village |
 | **Mothman** | Old mission, gets replaced | | | | Crossing the river |
 
@@ -92,7 +92,7 @@ Measured in the place on 26 Dec: distance from each spot to the next one of its 
 4. **Something to pull down, jump or hide in every 60 to 70 studs** on the Wendigo's, Yeti's, Krampus's and Mothman's maps, as in Caño Callado. For the maps thread.
 5. **Wendigo is heard, Skinwalker is seen, Chupacabra hops.**
 
-**A question for Brady, not decided:** should the first catch take you out for good? In Dead by Daylight it doesn't, here somebody caught in the second minute watches for the rest. One rescue would change that: the first time you are caught you are put somewhere far from the monster, a friend has about a minute to get you, and the second time it is over. It would replace what was agreed on 24 Dec ("nobody gets carried, hung up"), so it stays as it is until he says so.
+**Answered by Brady on 26 Dec: only if balance needs it.** It is built (`Game/Second`) and switched off. The question was: should the first catch take you out for good? In Dead by Daylight it doesn't, here somebody caught in the second minute watches for the rest. One rescue would change that: the first time you are caught you are put somewhere far from the monster, a friend has about a minute to get you, and the second time it is over.
 
 ## 5. More skill, fair for both, different every time
 
@@ -105,7 +105,7 @@ Measured in the place on 26 Dec: distance from each spot to the next one of its 
 | | New | Good |
 |---|---|---|
 | Running | Away, until out of breath | Saves the breath, turns round and runs backwards to see the blow coming |
-| His blow | Gets hit | One step sideways, late. Ducks under El Silbón's sack. Every miss costs him 1.4 to 2.2 s |
+| His blow | Gets hit | One step sideways, late. Sprints out of El Silbón's swing while he winds up. Every miss costs him 1.4 to 2.2 s |
 | Windows | Climbs through, 1.5 s | Straight and at full speed, 0.5 s |
 | Bigfoot's slam | Can't run for 4 s | Jumps as the dust arrives (new) |
 | Krampus's chain | Is pulled in | Gets a tree into the line, heaves in time |
@@ -123,6 +123,6 @@ Measured in the place on 26 Dec: distance from each spot to the next one of its 
 
 | Already | Next, small | Bigger, only after a yes |
 |---|---|---|
-| Who is the monster, which map | Both sides start somewhere else: three places each, never close together | One rescue instead of being out at once (the question above) |
-| What lies in which chest, who lies where in the snow, which doorsteps have a bone | The spots of the second objective: not all of them every time, always more than needed and spread out | A night with other weather: clear moon, fog, rain. It changes how far everybody sees, and needs no explaining |
+| Who is the monster, which map | Both sides start somewhere else: three places each, never close together | One rescue instead of being out at once (built, off until the numbers ask for it) |
+| What lies in which chest, who lies where in the snow, which doorsteps have a bone | The spots of the second objective: not all of them every time, always more than needed and spread out | A night with other weather (yes from Brady, `Shared/Weather`; the Wendigo and the Yeti keep theirs) |
 | Which monster's thing turns up, and where | | |

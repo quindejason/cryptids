@@ -6,6 +6,7 @@ local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local View = require(script.Parent.View)
+local Arms = require(script.Parent.Arms)
 local Eyes = require(script.Parent.Eyes)
 local Hud = require(script.Parent.Hud)
 local Sounds = require(script.Parent.Sounds)
@@ -50,7 +51,10 @@ end
 -- Where the left hand has it. up: 0 = below the picture, 1 = held up.
 local function hand(who, up)
 	if mine(who) then
-		return workspace.CurrentCamera.CFrame * CF(-1.25, -3.2 + 2.2 * up, -2.9)
+		local eye = workspace.CurrentCamera.CFrame
+		local at = eye * CF(-1.25, -3.2 + 2.2 * up, -2.9)
+		Arms.put("Left", at.Position, (eye * CF(-2.7, -4.6 + 2.2 * up, -0.6)).Position, 0.62)
+		return at
 	end
 	local root = who.PrimaryPart
 	local h = who:FindFirstChild("LeftHand") or who:FindFirstChild("Left Arm") or root
@@ -269,10 +273,10 @@ local function smoke(at, K)
 end
 
 function Use.Wendigo(who, at, time)
-	throw(who, "CharmFat", at, time, function(p)
+	throw(who, C.Wendigo.Model, at, time, function(p)
 		burn(p, C.Wendigo)
 	end, function(m)
-		local lit = View.make("Attachment", { Position = V3(0.12, 0.85, -0.45) }, m.Solid)
+		local lit = View.make("Attachment", { Position = C.Wendigo.Model == "CharmTorch" and V3(0, 0.75, 0) or V3(0.12, 0.85, -0.45) }, m.Solid)
 		fire(lit, 1.5, 14)
 		View.make("PointLight", { Color = rgb(255, 150, 64), Range = 14, Brightness = 2, Shadows = false }, lit)
 	end)
@@ -285,6 +289,37 @@ function Use.Yeti(who, at, time)
 		View.make("ParticleEmitter", { Texture = "rbxasset://textures/particles/smoke_main.dds", Rate = 40, Lifetime = NumberRange.new(0.5, 1), Speed = NumberRange.new(1, 3), Size = Seq(0.4, 2), Transparency = Seq(0.45, 1),
 			Color = ColorSequence.new(rgb(200, 204, 202)), LightInfluence = 0.8 }, top)
 		View.make("PointLight", { Color = rgb(255, 120, 50), Range = 7, Brightness = 1.4, Shadows = false }, top)
+	end)
+end
+
+-- Salt: a white burst, and then it lies there on the ground
+function Use.Double(who, at, time)
+	local K = C.Double
+	throw(who, "CharmSalt", at, time, function(p)
+		local made, lie = {}, {}
+		local spot = ghost({ Transparency = 1, Size = V3(1, 1, 1), CFrame = CF(p + V3(0, 1, 0)) })
+		table.insert(made, spot)
+		local cloud = View.make("ParticleEmitter", { Texture = "rbxasset://textures/particles/smoke_main.dds", Rate = 0, Lifetime = NumberRange.new(0.5, 1.3), Speed = NumberRange.new(5, 13), SpreadAngle = Vector2.new(80, 80), Drag = 3,
+			Size = Seq(1.2, 6), Transparency = Seq(0.35, 1), Color = ColorSequence.new(rgb(232, 232, 226)), LightInfluence = 0.8, Rotation = NumberRange.new(0, 360) }, spot)
+		cloud:Emit(26)
+		sparks(p + V3(0, 0.6, 0), { many = 70, color = rgb(244, 244, 238), glow = 0.25, size = Seq(0.22, 0.12), speed = NumberRange.new(8, 24), life = NumberRange.new(0.4, 0.9), fall = -46 })
+		for i = 0, 18 do -- flat on whatever is there
+			local ring = i == 0 and 0 or i <= 6 and 0.4 or 0.78
+			local a = i * 2.4
+			local q = floor(p + V3(math.cos(a), 0, math.sin(a)) * ring * K.Radius)
+			if math.abs(q.Y - p.Y) < 4 then
+				local bit = ghost({ Transparency = 1, Size = V3(0.2, 0.2, 0.2), CFrame = CF(q + V3(0, 0.14 + 0.01 * (i % 5), 0)) })
+				local e = View.make("ParticleEmitter", { Texture = "rbxasset://textures/particles/smoke_main.dds", Orientation = Enum.ParticleOrientation.VelocityPerpendicular, Rate = 0, Lifetime = NumberRange.new(K.Seconds + 0.6),
+					Speed = NumberRange.new(0.002), SpreadAngle = Vector2.new(0, 0), Size = Seq({ Key(0, 1), Key(0.03, 5.4), Key(1, 5.8) }), Transparency = Seq({ Key(0, 1), Key(0.03, 0.28), Key(0.88, 0.34), Key(1, 1) }),
+					Color = ColorSequence.new(rgb(150, 150, 145)), LightInfluence = 1, Rotation = NumberRange.new(0, 360) }, bit)
+				e:Emit(1)
+				table.insert(made, bit)
+				table.insert(lie, e)
+			end
+		end
+		local light = View.make("PointLight", { Color = rgb(226, 232, 240), Range = 16, Brightness = 0.25, Shadows = false }, spot)
+		Sounds.at("SaltThrow", spot, 0.9, 80)
+		table.insert(areas, { key = "CharmSalt" .. tostring(spot), at = spot, till = os.clock() + K.Seconds, made = made, emit = lie, light = light, bright = 0.25 })
 	end)
 end
 
@@ -323,6 +358,56 @@ function Use.Bigfoot(who, _, time)
 end
 
 -- The lamp is set down hard, stands there and burns, and every moth of the valley comes
+-- The bucket comes up, tips, and the water flies
+function Use.Chupacabra(who, _, time)
+	local K = C.Chupacabra
+	local m = thing("CharmBucket")
+	if not m then
+		return
+	end
+	local water = View.make("Part", { Name = "Water", Shape = Enum.PartType.Cylinder, Size = V3(0.03, 0.94, 0.94), Material = Enum.Material.Glass, Color = rgb(120, 150, 160), Transparency = 0.25, Reflectance = 0.18, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, CFrame = m:GetPivot() * CF(0, 0.8, 0) * ANG(0, 0, math.pi / 2) }, m)
+	local flung = false
+	run(function(t)
+		local up, tip = ease(t / (time * 0.7)), ease((t - time * 0.6) / (time * 0.55))
+		local back = ease((t - time - 0.35) / 0.4)
+		m:PivotTo(hand(who, up - back) * CF(0.45 * tip, 0.1 + 0.3 * tip, -0.9 * tip) * ANG(0.35 * up * (1 - tip) - 1.75 * tip, 0, 0) * CF(0, -0.75, 0))
+		if t > time and not flung then
+			flung = true
+			water.Transparency = 1
+			local look = who.PrimaryPart.CFrame.LookVector * V3(1, 0, 1)
+			look = look.Magnitude > 0.1 and look.Unit or V3(0, 0, -1)
+			local from = mine(who) and (workspace.CurrentCamera.CFrame * CF(-0.4, -0.7, -2.6)).Position or m:GetPivot().Position
+			local spout = ghost({ Transparency = 1, Size = V3(0.8, 0.5, 0.5), CFrame = CFrame.lookAlong(from, look + V3(0, 0.22, 0)) })
+			local drops = {
+				Texture = "rbxasset://textures/particles/smoke_main.dds", LightInfluence = 1, LightEmission = 0.1, Rate = 0, EmissionDirection = Enum.NormalId.Front, Speed = NumberRange.new(24, 46), SpreadAngle = Vector2.new(13, 9),
+				Lifetime = NumberRange.new(0.45, 0.8), Acceleration = V3(0, -52, 0), Drag = 0.8, Color = ColorSequence.new(rgb(196, 214, 222), rgb(140, 166, 178)), Rotation = NumberRange.new(0, 360),
+				Size = Seq({ Key(0, 0.25), Key(0.4, 0.75), Key(1, 1.3) }), Transparency = Seq({ Key(0, 0.35), Key(0.5, 0.55), Key(1, 1) }),
+			}
+			View.make("ParticleEmitter", drops, spout):Emit(60)
+			local beads = View.make("ParticleEmitter", drops, spout)
+			beads.Texture, beads.Size, beads.Transparency = "rbxasset://textures/particles/sparkles_main.dds", Seq(0.16, 0.1), Seq(0.1, 0.6)
+			beads:Emit(70)
+			Debris:AddItem(spout, 2)
+			Sounds.at("RunWater", spout, 1.4, 110, 0.75)
+			Sounds.at("WaterRuns", spout, 0.7, 70, 1.3)
+			task.delay(0.35, function() -- and the ground is wet
+				local p = floor(from + look * 11)
+				for i = 0, 4 do
+					local spot = ghost({ Shape = Enum.PartType.Cylinder, Size = V3(0.06, 2.4 + 2 * math.random(), 2.2 + 1.6 * math.random()), Material = Enum.Material.Glass, Color = rgb(70, 78, 82), Transparency = 0.55, Reflectance = 0.1,
+						CFrame = CF(floor(p + look * (i * 1.8 - 3.5) + V3(math.random() - 0.5, 0, math.random() - 0.5) * 3) + V3(0, 0.02, 0)) * ANG(0, 0, math.pi / 2) })
+					TweenService:Create(spot, TweenInfo.new(K.Seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Transparency = 1 }):Play()
+					Debris:AddItem(spot, K.Seconds)
+				end
+			end)
+		end
+		if t > time + 0.8 then
+			m:Destroy()
+			return true
+		end
+		return false
+	end)
+end
+
 function Use.Mothman(who, at, time)
 	local K = C.Mothman
 	local function lights(m, bright)
@@ -364,7 +449,7 @@ function Charms.hit(monster, id, seconds, at)
 	Hud.hint(K.Hit)
 	Eyes.shake = math.max(Eyes.shake, 0.9)
 	if id == "Bigfoot" then -- white, and it comes back slowly (Client/Story)
-		Story.flash = 1.25
+		Story.flash = K.Flash or 1.25
 	elseif id == "Mothman" then
 		drawn, drawnTill = at, os.clock() + 2.6
 	elseif id == "Krampus" then -- it goes on ringing in his ears

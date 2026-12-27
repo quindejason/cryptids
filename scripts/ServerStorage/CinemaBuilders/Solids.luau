@@ -16,7 +16,7 @@ local SOFT = {
 	"Hide", "Door", "Lid", "Plates", "Suitcase", "Plunger", "Handle", "Hood", "Steamer", "Launch", "GangPlank", "Slide", "Rockfall", "DrillHole", "Parcel",
 	"OilCan", "CapstanBars", "Saw$", "Tunnel%d", "Spilled", "Lost", "Doorstep", "Grave$", "body", "Stalk",
 	"Sorrel", "Brush", "Sapling", "Bough", "Sticks", "Stones$", "Peg", "Candle", "Coat", "HangLamp", "Lamp$", "Triangle", "SnowShoes", "NetRack", "Chart", "Cast$", "Sacks",
-	"Banana", "Bora", "Scrub", "Laundry", "Stake$", "Wire$", "Net$", "Chime$", "Puddle", "Swing$", "HatPegs", "FishLine", "Hammock", "WindWheel", "StepStone", "Maracas", "Bone",
+	"Banana", "Bora", "Scrub", "Laundry", "Stake$", "Wire$", "Net$", "Chime$", "Puddle", "Swing$", "HatPegs", "FishLine", "Hammock", "WindWheel", "StepStone", "Maracas", "Bone", "Alder", "Tins", "Dug", "Mound", "BirchLog", "^Birch%d", "BirchYoung", "BirchClaw", "^Black", "^Jack", "^Snag", -- the trunks of the Wendigo's wood have boxes of their own
 }
 local HEIGHTS = { 1.3, 2.3, 3.4, 4.6 } -- studs above the floor
 local SHELL = 12 -- wider than this both ways, or named in the attribute Model of its group: a house or a hall. Its walls and doorways are built from parts, and one shape for all of it would close the doors

@@ -107,7 +107,7 @@ local Library = {
 	JoropoEnd = { { 118333070226330, 0.90, 0.00, 0.58 } },
 	BoneCount = { { 131143956854794, 2.64, 124.30, 0.03, 0.27 }, { 131143956854794, 3.11, 124.80, 0.03, 0.27 }, { 131143956854794, 3.37, 125.30, 0.03, 0.27 }, { 131143956854794, 3.23, 125.80, 0.03, 0.24 }, { 131143956854794, 4.48, 126.30, 0.01, 0.20 }, { 131143956854794, 3.52, 126.80, 0.03, 0.23 }, { 131143956854794, 2.22, 127.30, 0.02, 0.27 } }, -- seven clicks in one recording (art/source/el-silbon/bones.py)
 	SackOpen = { { 131143956854794, 0.73, 119.10, 1.73, 2.38 }, { 131143956854794, 1.22, 121.70, 1.78, 2.38 } },
-	-- His sack (art/source/sfx/THIRD-SET.md). SackLift is the warning to duck: the bones are there within 0.02 s
+	-- His sack (art/source/sfx/THIRD-SET.md). SackLift is the warning to run: the bones are there within 0.02 s
 	SackLift = { { 84509072798067, 0.92, 0.00, 0.02, 0.64 }, { 84509072798067, 0.91, 0.90, 0.00, 0.64 }, { 84509072798067, 0.91, 1.80, 0.02, 0.64 } },
 	SackHit = { { 84509072798067, 0.92, 2.70, 0.02, 0.76 }, { 84509072798067, 0.90, 3.70, 0.03, 0.76 }, { 84509072798067, 0.91, 4.70, 0.01, 0.76 } },
 	SackDrag = { { 84509072798067, 0.62, 5.70, 0.03, 1.23 }, { 84509072798067, 0.75, 7.20, 0.03, 1.23 } },
@@ -162,6 +162,7 @@ local Library = {
 	BigfootRoar = { { 125287791216581, 1.20, 0.00, 1.00, 4.94 }, { 125287791216581, 1.20, 5.00, 1.00, 5.16 }, { 125287791216581, 1.20, 10.40, 1.00, 4.37 } },
 	TruckDies = { { 110561349755454, 1.00, 25.20, 1.00, 4.20 } }, -- an engine that runs, coughs and is quiet
 	TruckRun = { { 134615770278355, 1.00, 0.00 } }, -- goes round without a seam (art/source/bigfoot/truck_sounds.py)
+	PumpRuns = { { 134615770278355, 0.80, 0.00 } }, -- the truck's engine, lighter: a pump at the creek
 	TruckStart = { { 129921642423636, 1.00, 0.00, 1.65 } }, -- the starter grinds, it catches after 1.6 seconds
 	GroundSlam = { { 110561349755454, 1.00, 32.40, 0.06, 4.00 } },
 	RoofRock = { { 110561349755454, 1.00, 11.20, 0.05, 1.24 }, { 110561349755454, 1.00, 12.50, 0.05, 1.20 }, { 110561349755454, 1.00, 13.80, 0.05, 1.30 }, { 110561349755454, 1.00, 15.20, 0.05, 3.20 } },
@@ -211,6 +212,7 @@ local Library = {
 	NameBigfoot = { { 119988725282695, 0.85, 0.00 } },
 	NameYeti = { { 85027753673049, 0.87, 0.00 } },
 	NameMothman = { { 76618049488714, 0.59, 0.00 } },
+	NameDouble = { { 95007951689223, 0.85, 0.00 } },
 	NameChupacabra = { { 99725175659203, 0.82, 0.00 } },
 	-- Loops
 	BulbBuzz = { { 117362732303132, 0.53, 0.00 } }, -- a loop
@@ -312,6 +314,7 @@ end
 told("Wendigo", 108700381018591, { "Stopped", "Some", "None", "Call", "Listen", "Dig", "Rope", "Voice", "Enough" })
 told("ElSilbon", 139874264380452, { "Midnight", "Heard", "Loud", "Faint", "Behind", "Bone", "Find", "Bury" })
 told("LochNess", 96951662753022, { "Bridge", "Mist", "Shore", "Lamps", "Else", "Water", "Land", "Horn" })
+told("Double", 83112226228628, { "Place", "Buried", "Supper", "Asked", "Plate", "Empty", "Blue", "Nests", "Friend", "Hand" })
 told("Bigfoot", 79069370160781, { "August", "Barefoot", "Rocks", "Barrel", "Truck", "Parts", "Drive", "Engine", "Crickets" })
 told("Krampus", 75687763258418, { "Village", "Same", "Seven", "Bells", "Stop", "Count", "Gifts", "Boots", "Midnight", "Room" })
 -- the place and the year, read out in every film (Brady, 25 Dec)
@@ -328,5 +331,7 @@ people("Lost", { "Help", "HelpMe", "Here", "OverHere", "Snow", "Hello", "Hands",
 	Ben = 116735008635593, Leo = 133360785957236, Arthur = 88298097027409,
 })
 people("Crew", { "Back", "Warm", "One", "Two", "Three", "Four", "Last", "Board", "NotOurs", "Worse" }, { Conductor = 76514021752278 })
+
+-- The Skinwalker, until its own recordings are made (plan/our-four/5-the-double.md): knuckles and a breath in.
 
 return Library

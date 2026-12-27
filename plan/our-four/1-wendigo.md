@@ -6,6 +6,16 @@ Northern Ontario, Canada, November 1913. **Brady chose this monster and its obje
 ![Brady's reference sheet](../../art/our-four/wendigo-sheet.png)
 
 
+## The mission since 26 Dec 2026, evening
+**This replaces the order of things further down** (first the lost, then firewood, then the train leaves). Shape and reasons: [`../TASKS-ANYWHERE.md`](../TASKS-ANYWHERE.md). Voices, calling, digging, false voices and the respect we owe the stories stay as written below.
+**Plot:** the supply train is stuck in a blizzard, and the crew won't leave the lost behind. Dug out, they get to a warm house. The signal fires mark the way back to the tracks and keep him off. Once both are done, everybody runs for the engine or the handcar.
+- **Find the lost** by ear. It counts when they are dug out. They walk to the nearest house he can't enter, and its windows light up.
+- **Light the signal fires** by eye: three logs, a match, the bark, blow on it. A burning one can be stirred: he keeps 15 studs away for 20 s, then it needs 90 s.
+- **Get away:** coal and lever at the engine, or ice and pumping at the handcar, 296 studs apart. Everybody for themselves, 75 s after the first.
+- **Closing film, 7 s:** the engine breaks through the drift, the handcar rolls into the storm, or the lamps of the train go out one by one while something stands beside it and somebody still calls.
+- **His side:** 40 % less thick air than survivors, sees the unlit fires, hears finished work, gets a scent when nobody is near.
+- **What he can't stand:** a thrown pine torch, instead of the pot of hot fat (`method/things-they-hate.md`).
+
 ## Brady's decision, 24 Dec 2026, 18:15 ET: a rescue in a blizzard
 **This replaced the first idea (carrying food to a hungry crew), which is gone from this page.** Brady: *"it should instead be about being stranded in a blizzard with pretty bad visibility"*, *"your goal is to find and guide npcs back to somewhere"*, *"you have to call out to npcs and listen to their response so you can find them in the blizzard"*.
 
@@ -133,7 +143,7 @@ This is its whole hunt: it can hardly see you either, so it makes you come to it
 | | |
 |---|---|
 | **What it does** | It picks a voice and a line from its own wheel. The voice comes from any spot up to 100 studs away that it looks at. It stands still for 1.2 s. 13 s wait (was 16; Brady, 26 Dec 2026) |
-| **Which voices** | The lost people of this round, also those who are already safe. And survivors, but **only lines that somebody has already called tonight** |
+| **Which voices** | Changed 26 Dec (Brady: the passengers survivors are trying to rescue, "and maybe some player voicelines"): seven lines of passengers **who are still out there**, and at most one line a survivor has already called tonight. A survivor's voice once in 60 s (`Voices.Friend`) |
 | **What it can't copy** | The conductor, and "Thank you" |
 | **What it gets for it** | If a survivor comes within 30 studs of that spot in the next 20 s, it sees a ripple there. Otherwise it would never know if it worked |
 | **When** | Not in the first 45 s, so everybody has heard a real one first |

@@ -204,7 +204,7 @@ return {
 	HimSlideOpen = {
 		{ "block", 5.95, 7.50, 3.40, 6.10, 15.00, 8.00, 0.0 },
 		{ "block", -5.95, 7.50, 3.40, 6.10, 15.00, 8.00, 0.0 },
-		{ "block", -0.00, 10.90, 3.40, 6.00, 8.40, 8.00, 0.0 },
+		{ "block", -0.00, 12.20, 3.40, 6.00, 5.80, 8.00, 0.0 }, -- 9.3 over the floor: at 6.7 people hit their heads and could not get out
 	},
 	HimRockfall = {
 		{ "block", -0.00, 0.90, 3.00, 8.00, 2.40, 2.40, 0.0 },

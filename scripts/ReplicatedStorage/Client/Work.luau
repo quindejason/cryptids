@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
+local Arms = require(script.Parent.Arms)
 local Sounds = require(script.Parent.Sounds)
 local Beat = require(script.Parent.Beat)
 local Jobs = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Jobs"))
@@ -257,7 +258,7 @@ Kinds.turn = {
 -- The higher the hook, the steeper the can. The light wanders up while the can gets empty.
 Kinds.pour = {
 	begin = function(w, s)
-		w.thing = thing(w, "item", s.item[3])
+		w.thing = thing(w, s.model or "item", s.item[3]) -- model = a can that stood there, not one you brought
 		w.funnel = thing(w, "HandFunnel")
 		w.jet = View.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Color = Color3.fromRGB(196, 122, 48), Material = Enum.Material.Glass, Transparency = 1, Shape = Enum.PartType.Cylinder }, w.stagebox)
 		w.level, w.zone, w.over = 0, 0.42, 0
@@ -404,11 +405,19 @@ Kinds.fit = {
 		end
 		w.held = w.hold
 		local done = w.step - w.first
+		local limb = s.on and w.on.Parent and w.on.Parent:FindFirstChild(s.on, true)
 		for i, q in w.pieces do
+			if limb and not q.done then -- where its head is just now
+				local at = w.pane:PointToObjectSpace(limb:IsA("Bone") and limb.TransformedWorldCFrame.Position or limb.Position)
+				q.to = q.to:Lerp(V3(clamp(at.X, -1.5, 1.5), clamp(at.Y, -1.1, 1.3), clamp(at.Z, -1, 0.6)), 1 - math.exp(-16 * dt))
+			end
 			if q == w.grip then
 				q.at = w.at + w.off * 0.4
 				local d = (V2(q.to.X, q.to.Y) - q.at)
-				if d.Magnitude < 0.28 then -- it finds its place by itself for the last bit
+				if s.stay then
+					q.stay = math.max(0, (q.stay or 0) + (d.Magnitude < 0.55 and dt or -2 * dt))
+				end
+				if s.stay and q.stay >= s.stay or not s.stay and d.Magnitude < 0.28 then -- it finds its place by itself for the last bit
 					w.grip, q.done = nil, true
 					step(w)
 				end
@@ -435,7 +444,7 @@ Kinds.fit = {
 				own.frame.Size, own.line.Transparency, own.sign.Text = UDim2.fromOffset(px * 0.5, px * 0.5), 1, q.p.sign
 			end
 		end
-		w.part = 0
+		w.part = s.stay and w.pieces[1] and (w.pieces[1].stay or 0) / s.stay or 0
 	end,
 }
 
@@ -546,7 +555,10 @@ Kinds.stroke = {
 				put(w, m, CF(V3(from.X - 0.1, from.Y, -0.3):Lerp(V3(x, 0.1, -0.12), f)) * flat)
 			end
 		end
-		if s.flame and done >= s.n and not w.flame then
+		if s.lit and w.flame then -- it burns already when the stage begins, and goes where the match goes
+			w.flame.CFrame = w.tool.PrimaryPart.CFrame * CF(0, 1.5, 0)
+		end
+		if (s.lit or s.flame and done >= s.n) and not w.flame then
 			w.flame = View.make("Part", { Shape = Enum.PartType.Ball, Size = V3(0.16, 0.34, 0.16), Color = Color3.fromRGB(255, 190, 104), Material = Enum.Material.Neon, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false }, w.stagebox)
 			View.make("PointLight", { Color = Color3.fromRGB(255, 180, 90), Range = 12, Brightness = 2.4, Shadows = false }, w.flame)
 			w.flame.CFrame = w.tool.PrimaryPart.CFrame * CF(0, 1.2, 0)
@@ -569,6 +581,17 @@ Kinds.stroke = {
 
 Kinds.beat = {
 	begin = function(w, s)
+		if s.eyes then -- from here on you look at something else: the lever, not the ice
+			local up = math.rad(s.eyes.Y)
+			local way = w.flat * math.cos(up) + V3(0, math.sin(up), 0)
+			w.turned, w.was = os.clock(), w.eye
+			for _, d in w.twigs or {} do -- what stood in front of your nose is what you look at now
+				d.LocalTransparencyModifier = 0
+			end
+			w.twigs = nil
+			w.to = CFrame.lookAlong(w.spot + V3(0, s.eyes.X, 0) + way * ((w.job.out or OUT) + s.eyes.Z), -way)
+		end
+		w.lever = s.lever and thing(w, s.lever) or nil
 		w.beat = Beat.start({ word = s.word, line = s.say, room = 0.22, once = 0.95, press = function(good)
 			if now == w and not w.next then
 				if good then
@@ -581,6 +604,7 @@ Kinds.beat = {
 	end,
 	step = function(w, s)
 		w.beat.left = (w.step - w.first) / s.n
+		w.nod = os.clock()
 		w.part = 0
 	end,
 	finish = function(w)
@@ -677,7 +701,7 @@ local function between(w, part)
 	local out, map = {}, View.map()
 	local mine = part:FindFirstAncestorOfClass("Model")
 	if mine and map and map:IsDescendantOf(mine) or mine == map then
-		mine = part
+		mine = w.job.whole and part.Parent or part
 	end
 	local eye, middle = w.eye.Position, w.eye:Lerp(w.pane, 0.5).Position
 	for _, d in map and map:GetDescendants() or {} do
@@ -751,13 +775,15 @@ function Work.show(part, name, done)
 	end
 	local up = math.rad(job.pitch or 10)
 	local way = flat * math.cos(up) + V3(0, math.sin(up), 0)
+	w.spot, w.flat = spot, flat
 	w.pane = CFrame.lookAlong(spot + way * (job.out or OUT), -way)
 	-- a wall, or a hood, just behind your head
 	local rp = RaycastParams.new()
 	rp.FilterDescendantsInstances = { char }
 	rp.RespectCanCollide = true
-	local hit = workspace:Raycast(w.pane.Position, way * ((job.far or FAR) + 0.4), rp)
-	w.far = hit and math.max(2.6, hit.Distance - 0.4) or job.far or FAR
+	local skip = job.skip or 0 -- an open door between you and the work
+	local hit = workspace:Raycast(w.pane.Position + way * skip, way * ((job.far or FAR) + 0.4 - skip), rp)
+	w.far = hit and math.max(2.6, hit.Distance + skip - 0.4) or job.far or FAR
 	w.eye = w.pane * CF(0, 0, w.far)
 	w.twigs = between(w, part)
 	w.own = {} -- your body, your torch and what you carry: not in this picture
@@ -775,7 +801,7 @@ function Work.show(part, name, done)
 	gui.Enabled = true
 	gui:SetAttribute("Job", name)
 	gui:SetAttribute("Swapped", nil)
-	foot.Text = View.touch() and "Quick hands slip, and he hears it" or "Walk away to stop. Quick hands slip, and he hears it"
+	foot.Text = View.touch() and "He hears it when you slip" or "Walk away to stop. He hears a slip" -- short: a longer line runs under the keys
 	if not begin(w) then
 		over(w)
 	end
@@ -823,6 +849,18 @@ local function look(dt)
 	local k = w.k * w.k * (3 - 2 * w.k)
 	w.base = w.base.Rotation + camera.CFrame.Position
 	local breath = CF(0.012 * math.sin(os.clock() * 1.7), 0.016 * math.sin(os.clock() * 2.3), 0)
+	if w.to then
+		local t = math.clamp((os.clock() - w.turned) / 0.6, 0, 1)
+		w.eye = w.was:Lerp(w.to, t * t * (3 - 2 * t))
+	end
+	local nod = w.nod and math.clamp((os.clock() - w.nod) / 0.55, 0, 1) or 1 -- your weight goes into the lever
+	breath *= CF(0, -0.32 * math.sin(nod * math.pi), 0) * CFrame.Angles(-0.05 * math.sin(nod * math.pi), 0, 0)
+	if w.lever and w.lever.Parent and w.to then -- it stands in front of you, and comes over when you pull
+		local foot = w.to * CF(0.75, -2.5, -3.2) * CFrame.Angles(math.rad(-16 + 42 * math.sin(nod * math.pi)), 0, math.rad(6))
+		w.lever:PivotTo(foot * CF(0, 1.5, 0))
+		local grip = foot * V3(0, 2.75, 0.1)
+		Arms.put("Right", grip, w.to * V3(1.5, -2.6, -0.2), 0.5)
+	end
 	camera.CFrame = camera.CFrame:Lerp(w.eye * breath, k)
 	camera.FieldOfView += (FOV - camera.FieldOfView) * k
 	if w ~= now then
@@ -856,6 +894,15 @@ local function look(dt)
 	for i, f in fills do
 		f.Size = UDim2.fromScale(i <= done and 1 or i == done + 1 and clamp(w.part or 0, 0, 1) or 0, 1)
 	end
+	if w.stage.kind ~= "beat" then -- your own hand goes where the pointer is, and closes in when it holds something. A finger covers enough: there it only comes to work
+		local at, there = w.at, w.hold or not View.touch()
+		if w.stage.kind == "stroke" and w.hold and w.here then
+			at = w.here + (w.there - w.here) * w.p
+		end
+		local g = w.stage.grasp or V3() -- the handle, where the thing is held by it
+		w.palm = (w.palm or V3(1.6, -2.6, 1)):Lerp(there and V3(clamp(at.X, -2.6, 2.6) + 0.1, clamp(at.Y, -1.7, w.stage.grasp and 2.6 or 1.7) - 0.16, w.hold and 0.42 or 0.8) + g or V3(1.6, -2.9, 1), 1 - math.exp(-20 * dt))
+		Arms.put("Right", w.pane * w.palm, w.pane * V3(w.palm.X * 0.5 + 1.9, w.palm.Y - 2.6, 2.7), 0.5)
+	end
 	hand.Visible = w.stage.kind ~= "beat" and not View.touch()
 	place(hand, (onScreen(w, V3(w.at.X, w.at.Y, 0.3))))
 	local size = w.hold and 16 or 26
@@ -869,6 +916,9 @@ RunService:BindToRenderStep("CryptidsWorkBefore", Enum.RenderPriority.Camera.Val
 		workspace.CurrentCamera.CFrame = w.base
 	end
 end)
-RunService:BindToRenderStep("CryptidsWork", Enum.RenderPriority.Camera.Value + 9, look)
+RunService:BindToRenderStep("CryptidsWork", Enum.RenderPriority.Camera.Value + 9, function(dt)
+	look(dt)
+	Arms.step() -- nothing moves the camera after this
+end)
 
 return Work

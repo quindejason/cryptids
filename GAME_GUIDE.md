@@ -33,7 +33,10 @@ A one-against-many horror game. Players wait together in a lobby. One is picked 
 | Objectives | **Straightforward.** "its a player playing as the hunter so i think the big foot mission is a bit too complicated". One goal somebody understands at once, because a real hunter makes every round harder than bots do. |
 | Camping | "a straightforward mission that cant be easily camped by the monster": spares of everything, more than one place to finish, and waiting has to cost the monster something |
 | Balance | "we need a bigger map, more nerfs for the monster" |
-| Size of the job | It follows the lobby: "if u have like 4 players in wendigo one u only need to save like 6 ppl, but if u have 8 players u need to save 12". **One and a half times the players in the lobby,** the monster counted, plus spares. For every monster. |
+| Size of the job | It follows the lobby at the start and doesn't shrink when somebody dies. **Two kinds of work, 0.6 of the lobby of each** (3 or 4 players 2, 5: 3, 6 and 7: 4, 8: 5), **one spare of each**, then **two final places** (Brady, 26 Dec: "slightly less than flee the facility would have", "only have 1 spare for each task"). `plan/TASKS-ANYWHERE.md`. Before that: one and a half times the players |
+| Size of the lobby | 3 to 8, the monster counted (Brady, 26 Dec) |
+| Size of the map | It follows the lobby: "make the map grow with the size of the lobby so it's not too big of a map for like 3 ppl" (Brady, 26 Dec). With 3 or 4 players a part of it is open, decided before the round, closed by something that belongs there. From 5 on the whole map. `method/map-strategy-check.md` |
+| How a round ends | Everybody escapes on their own and then watches. A closing film of 5 to 8 s, then the list: escaped or missing (Brady, 26 Dec) |
 | Order of work | "before u make cutscenes run the objective by me": **Brady approves the objective first, then the film is made** |
 
 Dead by Daylight is the reference for the format only. Don't copy its characters, names, maps, powers, art or sounds.
@@ -65,7 +68,7 @@ Each cryptid has one twist that links how it hunts to what the others have to do
 |---|---|---|---|
 | Chupacabra | Ranch village, Mexico, 1940 | A drought, and something is draining the herd. Save the village before sunrise. | It gets stronger by draining goats, so the others must protect the herd as well as themselves. |
 | Mothman | River town, West Virginia, 1966 | The bridge is going to fall. Get the power and radio station working and warn the town in time. | It is drawn to light: flashlights, and every lamp the repairs turn back on. |
-| Bigfoot | Logging camp, northern California, 1958 | A landslide has cut the camp off. Fix the radio and clear the road. | It hunts by sound, and the machines that clear the road are loud. |
+| Bigfoot | Logging camp, northern California, 1958 | Something has dammed the creek, and the road is under water. Winch the log jams loose, mend the pumps, then get away by truck or over the rope bridge. | It hunts by sound, and winches and engines are loud. |
 | Yeti | Climbing camp, Himalayas, 1951 | A blizzard is burying the camp. Keep the fires lit and send up a signal. | It follows footprints in the snow. |
 
 All four cases are built. Their details are under **Built** below.
@@ -108,7 +111,7 @@ Numbers and texts live in `ReplicatedStorage.Shared.Config`. Change them there, 
 |---|---|---|---|---|
 | Chupacabra | 17.5 | Pounce: leaps forward (12 s) | Drains goats to run faster, and everyone hears it | Mend the windmill, pen the goats, ring the bell until sunrise |
 | Mothman | 17 | Glide: rises over walls (16 s) | Sees every flashlight, however far | Fit fuses, reconnect relay boxes and broadcast the warning, close both bridge barriers within 15 s of each other |
-| Bigfoot | 17 | Ground slam: slows everyone near (20 s) | Hears anyone who runs, and any engine | Fuel the loader, fix the radio mast and call for help, keep the loader running until the road is clear |
+| Bigfoot | 17 | Ground slam: slows everyone near (20 s) | Hears anyone who runs, and any engine | Winch log jams loose and mend pumps in any order, the water falls with each; then crank the truck or let the rope bridge down |
 | Yeti | 17 | Whiteout: blinds the climbers (32 s) | Follows fresh footprints | Feed the fires, build the beacon, hold the light. Away from a fire you slowly freeze. |
 
 ### The roll
@@ -164,6 +167,11 @@ How each body was made, and its numbers: `method/builds/creatures.md`.
 - **Four different kills,** 2 seconds each: throat (Chupacabra), wings closing (Mothman), lifted and slammed (Bigfoot), lifted with one hand and struck (Yeti). The victim sees it from their own eyes.
 - **To change a pose:** edit `Shared/Moves`, then run `CreatureBuilders.SelfClip` on that cryptid to see whether anything passes through anything.
 - **To change a skin or fur:** edit `CreatureBuilders.Recipes`, then `Make.dress(id, { paint = true })` or `{ fur = true }`, then `Make.body(id)`. Look at the result in a running game, not only in the editor.
+
+### El Silbón since 26 Dec 2026
+- **His swing can't be ducked. You sprint out of it** while he winds up (Brady: "it is slow enough if u sprint away fast enough he misses, and as it gets slower since its range also increases the difficulty to dodge stays kinda the same"). Every body in his sack makes it 0.1 s slower and 1.2 studs longer, up to five. Measured: 0.4 to 0.5 s to start sprinting, with an empty sack or a full one. Out of breath you get hit.
+- **His sack stays full of bones all round** (Brady: "he still needs to have bones in his sack or it doesn't make sense how he has a full sack and does his ability"). Only his father's bones keep him cursed, and those are the ones on the doorsteps.
+- **The mission:** `plan/our-four/2-el-silbon.md`.
 
 ## Being built now
 ### Opening cutscenes

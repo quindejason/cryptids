@@ -1,4 +1,4 @@
---[[ One thing per monster that it can't stand, to find, carry and use once (Brady, 26 Dec 2026: "make more items that relate to the cryptid ... players can get
+--[[ One thing per monster that it can't stand, to find, carry and use once (Bigfoot's camera: Shots times) (Brady, 26 Dec 2026: "make more items that relate to the cryptid ... players can get
      something or find things that slow them down so they can get away"). Numbers and words: Config.Charms. What it looks like: Client/Charms.
      It goes where the flare goes: one hand, one key. Whoever has a flare and takes this one leaves the flare lying there, and the other way round.
        Krampus   a hand bell       everybody within Range who is Krampus can hardly walk, also behind walls
@@ -6,6 +6,7 @@
        Wendigo   a pot of hot fat  thrown: a patch of fire that it can only wade through
        Yeti      burning juniper   thrown: a cloud that hides whoever stands in it, and he gropes about in it
        Bigfoot   a flash camera    he sees nothing but white
+       Skinwalker a bag of salt thrown: a white patch it can only wade through. Whoever it looks like, the face is gone. A friend feels nothing
        Mothman   a storm lamp      thrown: near it he can hardly get on, his eyes turn to it, and a dive comes down on the lamp instead of on somebody
      Every one of them also makes him let go of whoever he is killing, stops what he is winding up, and can't be followed by the next one at once.
        kit.charms:use(a)          the key: a flare or the charm. Also for bots
@@ -19,12 +20,13 @@ local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 local C = Config.Charms
 local FLAT = Vector3.new(1, 0, 1)
+local LEFT = { [0] = "That was the last flash", "One flash left", "Two flashes left" }
 
 local Charms = {}
 Charms.__index = Charms
 
 function Charms.new(kit)
-	local self = setmetatable({ kit = kit, id = State:GetAttribute("Cryptid"), areas = {} }, Charms)
+	local self = setmetatable({ kit = kit, id = State:GetAttribute("Cryptid"), areas = {}, used = {} }, Charms)
 	self.kind = C[self.id]
 	kit:everyTick(function()
 		self:step(os.clock())
@@ -41,6 +43,21 @@ function Charms:held(a)
 end
 
 function Charms:hold(a, name)
+	local K = self.kind
+	if K and K.Shots then
+		if a.charm and (a.shots or K.Shots) < K.Shots then -- it is left lying here, and it isn't full again when somebody picks it up
+			table.insert(self.used, { a.root.Position, a.shots })
+		end
+		a.shots = name == K.Name and K.Shots or nil
+		for i, u in a.shots and self.used or {} do
+			if (u[1] - a.root.Position).Magnitude < 14 then
+				a.shots = u[2]
+				table.remove(self.used, i)
+				break
+			end
+		end
+		a.char:SetAttribute("Shots", a.shots)
+	end
 	a.flares, a.charm = name == "Flare" and 1 or 0, name ~= "Flare" and name or nil
 	a.char:SetAttribute("Flares", a.flares)
 	a.char:SetAttribute("Charm", a.charm)
@@ -52,9 +69,16 @@ end
 -- He has just had one
 function Charms:hits(c, by, at)
 	local K, now = self.kind, os.clock()
-	c.charmRest = now + K.Seconds + C.Rest
-	c.stunnedUntil = math.max(c.stunnedUntil, now + C.Flinch)
+	c.charmRest = now + K.Seconds + (K.Rest or C.Rest)
+	if c.mask and Combat.unmask then -- the Skinwalker, looking like somebody
+		Combat.unmask(c, "charm")
+	end
+	c.stunnedUntil = math.max(c.stunnedUntil, now + (K.Flinch or C.Flinch))
 	c.tame, c.tameUntil = K.Pace, now + K.Seconds
+	if K.Blind then -- he runs on, but strikes nobody he can't see. A blow that is on its way goes past them
+		c.swing = nil
+		Combat.still(c, now + K.Blind)
+	end
 	if K.Still or K.NoAbility then
 		Combat.still(c, now + K.Seconds, K.NoAbility)
 	end
@@ -63,7 +87,7 @@ function Charms:hits(c, by, at)
 	require(script.Parent.Purse).mark(by, "held")
 	Effect:FireAllClients("Charmed", c.char, self.id, K.Seconds, at)
 	if by.player then
-		self.kit:hint(by, K.Works)
+		self.kit:hint(by, K.Works .. (by.shots and ". " .. LEFT[by.shots] or ""))
 	end
 end
 
@@ -101,8 +125,14 @@ function Charms:use(a)
 	end
 	a.using = true
 	Tally.tool(a, K.Name, "Used")
-	a.charm = nil
-	a.char:SetAttribute("Charm", nil)
+	if K.Shots then
+		a.shots = (a.shots or K.Shots) - 1
+		a.char:SetAttribute("Shots", a.shots)
+	end
+	if (a.shots or 0) < 1 then
+		a.charm = nil
+		a.char:SetAttribute("Charm", nil)
+	end
 	a.char:SetAttribute("Using", true) -- the arm comes up (Client/Bodies)
 	Effect:FireAllClients("Charm", a.char, self.id, at, time)
 	self.kit:noise(a.root, true)
@@ -128,13 +158,13 @@ function Charms:use(a)
 		local worked = false
 		for _, m in Actors.monsters() do
 			local d, facing = Combat.facing(a, m)
-			if d <= K.Range and facing > K.Wide and os.clock() >= (m.charmRest or 0) and (K.Through or Combat.clearView(a, m)) then
+			if d <= K.Range and facing > K.Wide and (m == c or os.clock() >= (m.charmRest or 0)) and (K.Through or Combat.clearView(a, m)) then
 				self:hits(m, a)
 				worked = true
 			end
 		end
 		if not worked and a.player then
-			self.kit:hint(a, K.Missed or "It missed him")
+			self.kit:hint(a, (K.Missed or "It missed him") .. (a.shots and ". " .. LEFT[a.shots] or ""))
 		end
 	end)
 	return true

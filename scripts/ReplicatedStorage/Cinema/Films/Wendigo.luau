@@ -46,27 +46,31 @@ return function(f, Film)
 		m.WorldPivot = CF(0, 3000, 0) * from:Inverse() * CF(under)
 		for _, d in m:GetDescendants() do
 			if d:IsA("BasePart") then
-				d.Transparency = 0
+				d.Transparency = d.Name == "Solid" and 1 or 0 -- Solid is only there to stand on
 			end
 		end
 	end
+	local TREE = V3(15.4, 0, -131)
 	-- the old tree it stands behind, as wide as it is. And two thin ones whose branches hang in the first picture
-	local birch
+	local birch = Instance.new("Model")
 	local aside, dark = {}, {} -- dark: the firs behind the Wendigo. A black shape needs pale air behind it
 	for _, d in f.map:GetDescendants() do
-		if d:IsA("Model") and d.Name:match("^Birch") then
-			local p = d:GetPivot().Position - f.c
-			birch = birch or d.Name == "Birch4" and d or nil
+		if d:IsA("MeshPart") and d.Name:match("^Birch") then
+			local p = d.Position - f.c
+			if d.Name == "Birch4" and (p - V3(TREE.X, p.Y, TREE.Z)).Magnitude < 3 then
+				d:Clone().Parent = birch
+			end
 			if p.X > 24 and p.X < 37 and p.Z > -36 and p.Z < -24 then
 				table.insert(aside, d)
 			end
-		elseif d:IsA("Model") and d.Name:match("^Spruce") then
-			local p = d:GetPivot().Position - f.c
+		elseif d:IsA("MeshPart") and (d.Name:match("^Black") or d.Name:match("^Jack")) then
+			local p = d.Position - f.c
 			if p.X > 8 and p.X < 44 and p.Z > -190 and p.Z < -132 then
 				table.insert(dark, d)
 			end
 		end
 	end
+	birch.WorldPivot = CF(f.c + TREE) * deg(0, 40)
 	local trunk = People.copy(f, "Trunk", birch)
 	trunk:ScaleTo(85 / trunk:GetExtentsSize().Y) -- every birch on the map has its own size
 	local foot = -math.huge -- from its middle down to the snow
@@ -289,7 +293,6 @@ return function(f, Film)
 	------------------------------------------------ 4. a voice
 	local LONG4 = 14.4
 	local FIRST, AGAIN, PEEK, OUT = 1.1, 8.6, 8.7, 11.9
-	local TREE = V3(15.4, 0, -131)
 	local friend = players[3] or "Conductor"
 	local function breaking(from, to) -- seconds after it begins to speak
 		local began
