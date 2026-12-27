@@ -522,6 +522,9 @@ function Motion:update(dt)
 	end
 	local ph = self.phase * TAU
 	self:feetStep(dt, flat, speed, T, stance, run)
+	for _, f in self.feet do -- from one step into the next, or to a stop, the foot turns instead of jumping
+		f.tilt = ease(f.tilt or f.pitch, f.pitch, 38, dt)
+	end
 
 	------------------------------------------------------------ the move being played
 	local act, doing, weight = self.act, nil, 0
@@ -679,14 +682,14 @@ function Motion:update(dt)
 		f.step, f.hop = step, ease(f.hop or 0, min(rate * 0.07, 0.55 * self.size), 22, dt) -- and lifts it to get there
 		yaw -= f.side * rad(open) * still
 		f.heel = layer("Heel", { 0, 0, 0 })
-		f.turn = CFrame.Angles(0, clamp(yaw, -0.9, 0.9), 0) * ang(f.pitch * (not hoofed and spec.flick or 1) + f.heel, 0, 0)
+		f.turn = CFrame.Angles(0, clamp(yaw, -0.9, 0.9), 0) * ang(f.tilt * (not hoofed and spec.flick or 1) + f.heel, 0, 0)
 		local foot = inv * f.pos + step + V3(0, f.up + f.hop, 0)
 		local a = V3(0, f.height, 0)
 		local ball = CFrame.Angles(0, yaw, 0) * f.ball
 		if f.front then -- the heel, the bend of the toes and their tips
 			local low = min((f.turn * (V3(0, 0, f.behind) - f.ball)).Y, 0)
 			if f.toe then
-				local bend = clamp(-f.pitch * (not hoofed and spec.flick or 1), -10, 46) * 0.85 * (1 - air) - f.heel
+				local bend = clamp(-f.tilt * (not hoofed and spec.flick or 1), -10, 46) * 0.85 * (1 - air) - f.heel
 				local tips = f.toe + ang(bend, 0, 0) * V3(0, -f.toe.Y, -f.front - f.toe.Z)
 				low = min(low, (f.turn * (tips - f.ball)).Y, (f.turn * (V3(0, 0, f.toe.Z) - f.ball)).Y)
 			else
@@ -825,7 +828,7 @@ function Motion:update(dt)
 		self:set(f[3], shin:Inverse() * turn)
 		local toe = self.bones[f.side < 0 and "LeftToeBase" or "RightToeBase"]
 		if toe then
-			toe.bone.Transform = toe.back * ang(clamp(-f.pitch * (not hoofed and spec.flick or 1), -10, 46) * 0.85 * (1 - air) - f.heel, 0, 0) * toe.q
+			toe.bone.Transform = toe.back * ang(clamp(-f.tilt * (not hoofed and spec.flick or 1), -10, 46) * 0.85 * (1 - air) - f.heel, 0, 0) * toe.q
 		end
 	end
 
@@ -854,7 +857,7 @@ function Motion:update(dt)
 		local f = self.feet[i + 2]
 		if f and quad > 0.02 then
 			local foot = inv * f.pos + V3(0, f.up or 0, 0)
-			local turned = gal.palm + (f.pitch or 0) * 1.1 -- it rolls off over its fingers
+			local turned = gal.palm + (f.tilt or 0) * 1.1 -- it rolls off over its fingers
 			local tilt = ang(turned, 0, 0)
 			local goal = foot + V3(0, gal.hand and max(self.arm * 0.07, gal.hand * self.size * cos(rad(turned))) or f.height, 0)
 			local lead = leap > 0 and V3(s * 0.1, 0.1, -1.15) * self.arm + self.D.UpperTorso * self.pivot[f[1]] or goal
