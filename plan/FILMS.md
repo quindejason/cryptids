@@ -2,11 +2,19 @@
 
 Started 26 Dec 2026 by bradyf81's Claude (films). **What Brady asked for, 26 Dec 2026:** *"all the other new cutscenes to match the new two part objectives and monster skill sets"*, *"in the cutscene u dont need to fully specify the monster abilities, just their core mechanic and what to look out for"*, *"all the new cutscenes need the new maps and sound effexts too"*, and he wants to see them only when they are fully up to date. So nobody sends him a draft, or a version without the narrator.
 
-## Where this stands: written on branch `films`, none of it run yet (27 Dec 2026, 01:50 ET)
+## Where this stands: all written on branch `films`, Bigfoot's tested. PAUSED for usage until Monday 28 Dec 04:00 ET (27 Dec 2026, 10:30 ET)
 Brady, 27 Dec: all six in the game, polished, then one publish. Order: El Silbón, Bigfoot, Wendigo, Krampus, Yeti, then a check of the Skinwalker's film.
 
 **On `main`, and seen in a round with seven real avatars:** the start of El Silbón's film (band on the new stage, dancers hold hands).
-**On branch `films`, written from the map files, never run:** everything in this table. It comes to `main` film by film, after its test.
+**On branch `films`:** everything in this table. Bigfoot's film has been played, the others are written from the map files and never ran. It comes to `main` film by film, after its test.
+
+**Carry on here:** 1. merge `main` into `films`, put the scripts into a copy of the newest Wendigo place, play his film. 2. The Yeti. 3. El Silbón (sound notes below) and Krampus, with the new sack and chain. 4. Look at the Skinwalker's film. A video of each for Brady.
+
+**Bigfoot, seen in a round on 27 Dec with real avatars, no script errors, no clipping seen, video sent to Brady:** you now stand on the bank, not in the water. In the winch take the camera starts behind the two players and walks between them to the logs, so nothing hides them when they go. `Falls` takes three quarters of the water away, before it was a third and nobody saw it. When the film is over the flood stands at its full height again (measured). **Not checked:** the film skipped halfway, the map still loading. The stove's light went from 1.1 to 0.75 after the video, because white clothes burned next to it. Not looked at since.
+
+**For El Silbón, from the sounds' Claude (27 Dec, 03:42):** the cue at `TAKE` wants `BonePick` instead of `Bones`, a buried bone `BoneSet`, and the cue at 9 s probably `SackMid`. Not changed yet.
+
+**How to look at a film cheaply:** record it in pieces with `video_capture`, then one sheet of small pictures with `art/source/tools/video_sheet.py`. Don't hold a film still for long with `R.show`: the server goes on, and in Bigfoot's film the water is gone by then.
 
 | Film | New in it | Seconds |
 |---|---|---|
