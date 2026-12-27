@@ -1386,3 +1386,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **The four fixes of the critic's pass** are in and seen on PC size: the lobby's left edge, no own level tag, tally strokes. The title that fades I didn't time.
 - **The Wendigo's two missing narrator lines are recorded, not in the game yet** (Brady, 17:00: "Yeah record what u need"). Two takes of "Light the signal fires" and "Then get the engine running, and get out", in the History of the ElevenLabs account. Still to do: save both as `fires-1.mp3` and `fires-2.mp3`, `films.py -- OUT TAKES fires`, upload, and `told("", <id>, { "WendigoFires", "WendigoEngine" })` in `Shared/Audio`.
 - **Not tested:** real players, controller, a real phone. Backups: `2026-12-27_BlowsReach`, `2026-12-27_CriticsPass`.
+
+### 2026-12-27 17:22 ET | bradyf81's Claude (max quality)
+**Version 529 saved, not published: this is the build for tonight now, not 528.** On top of 528: the lobby greets with the game's name, Who's Hunting You Tonight? (`Shared/Art`, `Client/Hud`, by the polish pass, Brady's words). Seen in the lobby at PC size, it fades by itself, no errors. `Config.OnlyPlaytest` is true, no test switch is left on in the place. Backup: `2026-12-27_GameName`.
