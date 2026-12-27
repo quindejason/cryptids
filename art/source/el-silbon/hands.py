@@ -17,7 +17,8 @@ def tally(left, cam=(0, 0, 0), point=(.55, .30, -.78), face=(-.80, .10, -.58), g
     """One moment of the counting (moves.py has the same moments for his body): the open sack hangs from his right fist, low on the right, and he looks
     down into it. The left hand takes a bone out and holds it upright at the left edge of the picture, never in front of what he aims at.
     Bag: the middle of the sack's mouth, and which way it opens."""
-    return {"Left": left + point + face + (grip, 0), "Right": (1.22, -1.22 - dip, -1.62, -.80, -.25, -.40, .15, .60, -.8, 1, 0), "Bag": (.62, -1.62 - dip, -2.05, -.14, .90, .40), "Cam": (cam[0], cam[1], cam[2], 0, 0, 0), "Brim": (cam[0] * 1.2, 0, 0)}
+    return {"Left": left + point + face + (grip, 0), "Right": (1.22, -1.22 - dip, -1.62, -.80, -.25, -.40, .15, .60, -.8, 1, 0), "Bag": (.62, -1.62 - dip, -2.05, -.14, .90, .40), "Cam": (cam[0], cam[1], cam[2], 0, 0, 0), "Brim": (cam[0] * 1.2, 0, 0),
+            "Held": (1, 0, 0), "Lead": (1, 0, 0), "SackDir": (.1, -1, -.1)}   # as on his body: it comes off his shoulder and hangs from his fist before it opens
 
 
 def beats():
