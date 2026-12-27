@@ -358,7 +358,9 @@ function Kit:hands(t, job)
 	end)
 	self:everyTick(function(dt)
 		for a in table.clone(t.workers) do
-			if not t.active or not t.allowed(a) or not part:IsDescendantOf(workspace) or (a.root.Position - part.Position).Magnitude > (o.range or 10) + 4 then
+			if not t.workers[a] then
+				continue -- somebody before them in this loop has just finished it
+			elseif not t.active or not t.allowed(a) or not part:IsDescendantOf(workspace) or (a.root.Position - part.Position).Magnitude > (o.range or 10) + 4 then
 				t.quit(a)
 			elseif not (job.tap and a.player) then
 				local still = (a.root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude < STILL

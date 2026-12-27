@@ -60,15 +60,28 @@ local function smooth(k)
 	return k * k * (3 - 2 * k)
 end
 
+-- A piece of the thing itself. It can reach this screen later than the thing (streaming), so it is looked for until it is there.
+local rests = setmetatable({}, { __mode = "k" }) -- piece -> where the map has it, from before anything here moved it
+local function piece(w, key, name)
+	local m = w[key]
+	if name and not (m and m:IsDescendantOf(workspace)) then
+		m = w.on:FindFirstChild(name)
+		w[key] = m
+		if m and not rests[m] then
+			rests[m] = m:GetPivot()
+		end
+	end
+	return m
+end
+
 ---------------------------------------------------------------- the kinds: begin(w, s), step(w, s, done, flow). done = whole steps of this stage, flow = the one at hand, 0 to 1
 local Kinds = {}
 
 -- Nuts and plugs that go in one after the other, or a crank of the thing itself.
 Kinds.turn = {
 	begin = function(w, s)
-		w.grips = s.grips and w.on:FindFirstChild(s.grips)
 		w.pieces = {}
-		for i in w.grips and {} or s.at do
+		for i in s.at or {} do
 			w.pieces[i] = thing(w, s.piece, 0.78)
 		end
 	end,
@@ -78,10 +91,11 @@ Kinds.turn = {
 			local open = i <= done and 0 or i == done + 1 and 1 - flow or 1
 			put(w, p, open == 1 and GONE or CF(s.at[i].X, s.at[i].Y, s.z + 0.34 * open) * CFrame.Angles(0, 0, -(1 - open) * round))
 		end
-		local rest = w.grips and w.grips:GetAttribute("Rest")
+		local grips = piece(w, "grips", s.grips)
+		local rest = grips and grips:GetAttribute("Rest")
 		if rest then -- round its own spindle
 			local face = w.pane.Rotation
-			w.grips:PivotTo(CFrame.new(rest.Position) * (face * CFrame.Angles(0, 0, -flow * round) * face:Inverse()) * rest.Rotation)
+			grips:PivotTo(CFrame.new(rest.Position) * (face * CFrame.Angles(0, 0, -flow * round) * face:Inverse()) * rest.Rotation)
 		end
 	end,
 }
@@ -124,8 +138,6 @@ Kinds.heap = {
 			end
 			w.heaps[i] = m
 		end
-		local sinks = s.sinks and w.on:FindFirstChild(s.sinks) -- the big heap on the map under it goes down as well
-		w.sinks, w.sinksAt = sinks, sinks and sinks:GetPivot()
 	end,
 	step = function(w, s, done, flow)
 		for i, m in w.heaps do
@@ -140,24 +152,21 @@ Kinds.heap = {
 				put(w, m, CF(V3(s.from.X, s.from.Y, -0.3):Lerp(V3(x, 0.1, -0.12), h) + V3(0, 0, 0.8 * math.sin(h * pi))) * flat)
 			end
 		end
-		if w.sinks then
-			w.sinks:PivotTo(w.sinksAt - V3(0, s.deep * (done + flow) / s.n, 0))
+		local sinks = piece(w, "sinks", s.sinks) -- the big heap on the map under it goes down as well
+		if sinks then
+			sinks:PivotTo(rests[sinks] - V3(0, s.deep * (done + flow) / s.n, 0))
 		end
-	end,
-	finish = function(w)
-		w.sinks = nil
 	end,
 }
 
 -- A bar of the thing itself that goes up or down.
 Kinds.lift = {
-	begin = function(w, s)
-		w.grips = w.on:FindFirstChild(s.grips)
-	end,
+	begin = function() end,
 	step = function(w, s, done, flow)
-		local rest = w.grips and w.grips:GetAttribute("Rest")
+		local grips = piece(w, "grips", s.grips)
+		local rest = grips and grips:GetAttribute("Rest")
 		if rest then
-			w.grips:PivotTo(rest * CF(0, s.lift[1] + (s.lift[2] - s.lift[1]) * math.min(1, (done + smooth(flow)) / s.n), 0))
+			grips:PivotTo(rest * CF(0, s.lift[1] + (s.lift[2] - s.lift[1]) * math.min(1, (done + smooth(flow)) / s.n), 0))
 		end
 	end,
 }
@@ -199,10 +208,7 @@ Kinds.none = { begin = function() end, step = function() end }
 ---------------------------------------------------------------- everything somebody has begun
 local seen = {} -- part -> w
 local function clear(w)
-	if w.stage and Kinds[w.stage.kind].finish then
-		Kinds[w.stage.kind].finish(w)
-	end
-	w.stage, w.grips, w.pieces, w.heaps, w.flames = nil, nil, nil, nil, nil
+	w.stage, w.grips, w.sinks, w.pieces, w.heaps, w.flames = nil, nil, nil, nil, nil, nil
 	w.box:ClearAllChildren()
 end
 local function drop(part)
