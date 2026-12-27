@@ -1,8 +1,9 @@
 --[[ Everything a survivor does at a thing. Kit:task(part, { job = "Winch", .. }) starts one, Game/Kit counts it, Client/Work moves the thing, Client/Bodies the body.
      Brady, 27 Dec 2026: simple, short, clear at first sight, and "the player can still be aware of their surroundings". So for every job, without exception:
-       - one input from the first second to the last: hold (E), or tap = "PULL" (press when the mark is in the light). Never both in one job
+       - one input from the first second to the last: hold (E) for digging, carrying and plain work, or a small mini-game (Client/Beat) where it fits what the hands do: tap = the word on the button,
+         game = "strike" (a match), "turn" (a screw, a nut, a crank) or "swing" (a lever, a rope, a bell). Never both in one job
        - your view stays your own. No tool and no arm in front of your eyes
-       - a task takes 3.5 to 5 seconds, a last one about 10. What is done stays done
+       - a task takes 3.5 to 5 seconds held, 5 to 6 as a mini-game (Brady: "slightly longer"), a last one about 10. What is done stays done
      A job = seconds (how long holding takes; for taps: how long a bot takes), tap = the word on the button, say = one short line under it (taps only: a held one
      shows its own prompt), pose = how the body works (Labour in Client/Bodies: Dig, Turn, Pull, Hands, Push, Paint, Strike, Shovel), slip = the sound of a miss,
      many = several at once, faster. own = everybody does their own there.
@@ -36,29 +37,30 @@ end
 return {
 	---------------------------------------------------------------- Bigfoot
 	Winch = { seconds = 5, pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(6) } },
-	-- five things can be wrong with a pump. All five are the same four taps
-	PumpBelt = { seconds = 5, tap = "FIX", say = "Press in the bright part", pose = "Hands", pitch = 12, face = FRONT, out = 0.5, stages = {
+	-- five things can be wrong with a pump. Belt, plugs and hose are screwed in, fuel and a clog are plain work
+	PumpBelt = { seconds = 6, tap = "TURN", game = "turn", say = "Press in the light", pose = "Hands", pitch = 12, face = FRONT, out = 0.5, stages = {
 		{ kind = "fit", n = 1, sound = "SheetPull", pieces = { { model = "HandBelt", from = V2(0.6, 1.75), to = V2(0, 0), into = 0.5, turn = deg(12, 0, 0) } } },
 		nuts(-0.12, { V2(1.24, 0), V2(-1.32, 0) }),
+		none(3, "Crank"),
+	} },
+	PumpFuel = { seconds = 5, pose = "Hands", slip = "Splash", pitch = 12, face = FRONT, stages = { { kind = "pour", n = 4, model = "HandCan", at = V3(0.95, 0.55, 0), size = 0.95, sound = "Pour" } } },
+	PumpPlugs = { seconds = 6, tap = "TURN", game = "turn", say = "Press in the light", pose = "Hands", pitch = 58, face = FRONT, out = 0.5, stages = { nuts(0, { V2(-0.95, 0), V2(-0.57, 0), V2(-0.19, 0), V2(0.19, 0), V2(0.57, 0), V2(0.95, 0) }, "HandPlug") } },
+	PumpHose = { seconds = 6, tap = "TURN", game = "turn", say = "Press in the light", pose = "Hands", pitch = 56, face = FRONT, out = 0.5, stages = {
+		{ kind = "fit", n = 1, sound = "SheetPull", pieces = { { model = "HandHose", from = V2(1.7, -0.9), to = V2(0, 0), into = 0.5, turn = deg(56, 0, 0) } } },
+		nuts(-0.3, { V2(-0.41, 0.41), V2(0.41, -0.41), V2(0, 0.55), V2(0, -0.55) }),
 		none(1, "Crank"),
 	} },
-	PumpFuel = { seconds = 5, tap = "POUR", say = "Press in the bright part", pose = "Hands", slip = "Splash", pitch = 12, face = FRONT, stages = { { kind = "pour", n = 4, model = "HandCan", at = V3(0.95, 0.55, 0), size = 0.95, sound = "Pour" } } },
-	PumpPlugs = { seconds = 5, tap = "TURN", game = "turn", say = "Press in the light", pose = "Hands", pitch = 58, face = FRONT, out = 0.5, stages = { nuts(0, { V2(-0.9, 0), V2(-0.3, 0), V2(0.3, 0), V2(0.9, 0) }, "HandPlug") } },
-	PumpHose = { seconds = 5, tap = "FIX", say = "Press in the bright part", pose = "Hands", pitch = 56, face = FRONT, out = 0.5, stages = {
-		{ kind = "fit", n = 1, sound = "SheetPull", pieces = { { model = "HandHose", from = V2(1.7, -0.9), to = V2(0, 0), into = 0.5, turn = deg(56, 0, 0) } } },
-		nuts(-0.3, { V2(-0.41, 0.41), V2(0.41, -0.41), V2(0, 0.55) }),
-	} },
-	PumpClog = { seconds = 5, tap = "CLEAR", say = "Press in the bright part", pose = "Dig", slip = "Twig", face = FRONT, stages = { none(4, "Rustle") } },
-	TruckStart = { seconds = 11, tap = "CRANK", say = "Press in the bright part", pose = "Turn", slip = "Boom", many = true, pitch = 14, face = FRONT, spot = "Lever", stages = { crank(9) } },
+	PumpClog = { seconds = 5, pose = "Dig", slip = "Twig", face = FRONT, stages = { none(4, "Rustle") } },
+	TruckStart = { seconds = 11, tap = "CRANK", game = "turn", say = "Press in the light", pose = "Turn", slip = "Boom", many = true, pitch = 14, face = FRONT, spot = "Lever", stages = { crank(11) } },
 	RopeBridge = { seconds = 11, pose = "Turn", many = true, pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(12) } },
 
 	---------------------------------------------------------------- the Wendigo
 	Buried = { seconds = 3.5, pose = "Dig", many = true, pitch = 56, stages = { { kind = "heap", n = 8, heap = Snow, sinks = "Mound", deep = 1.1, sound = "Dig" } } },
-	SignalFire = { seconds = 5, tap = "STRIKE", game = "strike", say = "Press when the rings meet", pose = "Hands", slip = "Snap", pitch = 14, face = FRONT, out = 1, stages = {
-		{ kind = "glow", n = 4, sound = "FlareLit", at = { V3(-0.45, -0.35, 0), V3(0.45, -0.25, 0), V3(0, 0.1, 0), V3(-0.2, 0.45, 0) } },
+	SignalFire = { seconds = 6, tap = "STRIKE", game = "strike", say = "Press when the rings meet", pose = "Hands", slip = "Snap", pitch = 14, face = FRONT, out = 1, stages = {
+		{ kind = "glow", n = 5, sound = "FlareLit", at = { V3(-0.45, -0.35, 0), V3(0.15, -0.5, 0), V3(0.45, -0.25, 0), V3(0, 0.1, 0), V3(-0.2, 0.45, 0) } },
 	} },
 	Coal = { seconds = 11, pose = "Shovel", many = true, pitch = 34, face = V3(0, 0, 1), stages = { { kind = "heap", n = 9, heap = Coal, feed = true, sound = "Dig" } } },
-	HandCar = { seconds = 11, tap = "PUMP", game = "swing", say = "Press at each end", pose = "Pull", many = true, pitch = 40, stages = { none(9, "Winch") } },
+	HandCar = { seconds = 11, tap = "PUMP", game = "swing", say = "Press at each end", pose = "Pull", many = true, pitch = 40, stages = { none(10, "Winch") } },
 
 	---------------------------------------------------------------- Krampus
 	Present = { seconds = 4.5, pose = "Hands", pitch = 34, face = FRONT, stages = { { kind = "fit", n = 5, sound = "Pickup", pieces = {
@@ -68,14 +70,14 @@ return {
 		{ model = "HandApple", size = 0.5, from = V2(-1.65, -0.8), to = V2(1.45, -0.02), into = 0.6, turn = deg(20, 0, 12) },
 		{ model = "HandApple", size = 0.62, from = V2(1.65, -0.75), to = V2(0.31, 0.5), into = 0.6, turn = deg(20, 0, -10) },
 	} } } },
-	Shrine = { seconds = 4, tap = "LIGHT", say = "Press in the bright part", pose = "Hands", slip = "Snap", face = FRONT, stages = { none(3, "FlareLit") } },
-	Rope = { seconds = 5, tap = "PULL", say = "Press in the bright part", pose = "Pull", stages = { none(4) } },
-	BigBell = { seconds = 11, tap = "PULL", say = "Press in the bright part", pose = "Pull", many = true, stages = { none(9) } },
+	Shrine = { seconds = 6, tap = "STRIKE", game = "strike", say = "Press when the rings meet", pose = "Hands", slip = "Snap", face = FRONT, stages = { none(5, "FlareLit") } },
+	Rope = { seconds = 6, tap = "PULL", game = "swing", say = "Press at each end", pose = "Pull", stages = { none(6) } },
+	BigBell = { seconds = 11, tap = "PULL", game = "swing", say = "Press at each end", pose = "Pull", many = true, stages = { none(10) } },
 
 	---------------------------------------------------------------- El Silbón
 	Bone = { seconds = 4.5, pose = "Dig", own = true, pitch = 58, stages = { { kind = "heap", n = 6, heap = Earth, feed = true, deep = 1.4, sound = "Dig" } } },
-	Chime = { seconds = 5, tap = "STRIKE", say = "Press in the bright part", pose = "Strike", slip = "Bones", stages = { none(4) } },
-	Tune = { seconds = 9, tap = "RING", say = "Ring his seven notes", pose = "Strike", stages = { none(7) } },
+	Chime = { seconds = 6, tap = "STRIKE", game = "swing", say = "Press at each end", pose = "Strike", slip = "Bones", stages = { none(6) } },
+	Tune = { seconds = 9, tap = "RING", game = "swing", say = "Press at each end", pose = "Strike", stages = { none(7) } },
 
 	---------------------------------------------------------------- the Yeti
 	Blast = { seconds = 5, pose = "Hands", pitch = 10, face = FRONT, out = 1, stages = {
@@ -86,23 +88,24 @@ return {
 		} },
 		{ kind = "glow", n = 2, sound = "FlareLit", at = { V3(-0.75, 0.3, 0.1), V3(0.7, 0.45, 0.1) } },
 	} },
-	Wires = { seconds = 5, tap = "JOIN", say = "Press in the bright part", pose = "Hands", slip = "WorkSpark", pitch = 4, face = FRONT, out = 0.7, stages = {
+	Wires = { seconds = 6, tap = "TURN", game = "turn", say = "Press in the light", pose = "Hands", slip = "WorkSpark", pitch = 4, face = FRONT, out = 0.7, stages = {
 		{ kind = "fit", n = 2, sound = "FuseFit", pieces = {
 			{ model = "HandClampA", tint = RED, from = V2(-1.8, -0.7), to = V2(-0.86, -0.18), turn = deg(0, 180, 0) },
 			{ model = "HandClampB", tint = GREY, from = V2(1.8, -0.7), to = V2(0.86, -0.18), turn = deg(0, 180, 0) },
 		} },
 		nuts(0.42, { V2(-0.86, 0.5), V2(0.86, 0.5) }),
+		none(2, "FuseFit"),
 	} },
-	BlastingBox = { seconds = 11, tap = "PUMP", say = "Press in the bright part", pose = "Pull", pitch = 14, lift = 3, face = FRONT, stages = {
-		none(4, "Winch"),
+	BlastingBox = { seconds = 11, tap = "PUMP", game = "swing", say = "Press at each end", pose = "Pull", pitch = 14, lift = 3, face = FRONT, stages = {
+		none(5, "Winch"),
 		{ kind = "lift", n = 4, grips = "Handle", lift = { 0, 0.5 }, sound = "Lever" },
 		{ kind = "lift", n = 1, grips = "Handle", lift = { 0.5, -1.7 }, sound = "Plunger" },
 	} },
 
 	---------------------------------------------------------------- the Skinwalker
 	Paint = { seconds = 5, pose = "Paint", face = FRONT, stages = { none(6, "PaintStroke") } },
-	Burn = { seconds = 5, tap = "BURN", say = "Press in the bright part", pose = "Hands", slip = "Snap", pitch = 40, stages = { { kind = "glow", n = 4, sound = "FlareLit", at = { V3(-0.9, -0.3, -0.5), V3(0.9, 0.2, -0.5), V3(-0.3, 0.6, -0.5), V3(0.4, -0.6, -0.5) } } } },
-	RoadGate = { seconds = 11, tap = "PUSH", say = "Press in the bright part", pose = "Push", many = true, face = FRONT, stages = { none(3, "ChainHit"), none(6, "GateSqueal") } }, -- first the chain (CHAIN in Scenarios/Double)
+	Burn = { seconds = 6, tap = "STRIKE", game = "strike", say = "Press when the rings meet", pose = "Hands", slip = "Snap", pitch = 40, stages = { { kind = "glow", n = 5, sound = "FlareLit", at = { V3(-0.9, -0.3, -0.5), V3(0, 0, -0.5), V3(0.9, 0.2, -0.5), V3(-0.3, 0.6, -0.5), V3(0.4, -0.6, -0.5) } } } },
+	RoadGate = { seconds = 11, tap = "PUSH", game = "swing", say = "Press at each end", pose = "Push", many = true, face = FRONT, stages = { none(3, "ChainHit"), none(7, "GateSqueal") } }, -- first the chain (CHAIN in Scenarios/Double)
 
 	---------------------------------------------------------------- not in the draw at the moment
 	Goat = { seconds = 2.5, pose = "Hands", stages = { none(1, "Pickup") } },
