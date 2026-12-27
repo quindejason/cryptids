@@ -71,7 +71,23 @@ Art.Pueblo = "rbxassetid://113506925120764"
 for i, name in { "Bone", "Chime", "Grave", "Tune" } do
 	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) * 128, 0), Art.Pueblo
 end
-Art.Cells.Double = Art.Cells.Person -- until it has an icon of its own
 Art.Cells.LochNess = Art.Cells.Drop -- until its dive has an icon of its own
+-- Brady's own symbols (ChatGPT, 27 Dec 2026), two sheets of 4 x 6 cells, cut by art/ui/symbols.py. They take the place of the ones above with
+-- the same name. "Person", "Flame", "Cross", "Mouse", "Check" and "Clock" stay the plain signs of the first sheet.
+Art.Symbols = { "rbxassetid://111037349075903", "rbxassetid://133510723396181" }
+for sheet, names in {
+	{
+		"Flashlight", "Flare", "Run", "Drop", "Crouch", "Call", "Eye", "Attack", "Bigfoot", "Yeti", "Wendigo", "ElSilbon",
+		"Krampus", "Mothman", "Chupacabra", "Double", "HandBell", "Whip", "Torch", "Juniper", "Camera", "StormLamp", "Salt", "Bucket",
+	},
+	{
+		"Logs", "Pump", "Wheel", "Bridge", "Lost", "SignalFire", "Engine", "Handcar", "Boots", "Present", "Shrine", "ChurchBell",
+		"Bone", "Chime", "Grave", "Tune", "Dynamite", "Wire", "Plunger", "Tunnel", "Paint", "Nest", "Gate", "Escape",
+	},
+} do
+	for i, name in names do
+		Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128, Art.Symbols[sheet]
+	end
+end
 
 return Art

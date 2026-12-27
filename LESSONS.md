@@ -133,3 +133,10 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **A monster's own glow drowns the prints right in front of it.** Turn the glow down (`near` in `Client/Night`) before you make the prints brighter.
 - **A test lobby can draw a monster whose map isn't in your copy.** The round then hangs at the pick.
 - **Look at the frames of your own recording.** The sheet of stills showed a flat blue wall at the end of the tunnel that no test had found.
+
+## Uploading pictures to Roblox without a file picker (27 Dec 2026, tested)
+- **Studio's `open_cloud_invoke` uploads files from Brady's PC:** `POST /assets/v1/assets`, `assetType` "Image", the group as creator, then ask `/assets/v1/operations/<id>` for the asset id. The file has to be in a folder Studio may read. Nothing in the open place changes.
+- **Icon and thumbnails of the game:** `PATCH /assets/v1/assets/<placeId>?updateMask=icon` or `previews`, `bodyEncoding` "multipart". `previews` replaces the whole list. Read the old ids first and write them down.
+- **Passes and products** need other permissions there. Use the dashboard.
+- **A pass can't be hidden** from Roblox's own Shop, a product can.
+- **From 3:2 to 16:9 without cutting heads or feet:** stretch only the outer edges, more and more towards the rim. Mirrored edges look like a pattern.
