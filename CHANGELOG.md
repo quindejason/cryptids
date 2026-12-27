@@ -1122,3 +1122,12 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **`Config.Odds.Selling = true`.** Tried in Studio's test mode, no Robux spent: a cancelled purchase gives nothing, two bought boosts add up to 2, the pass is recognised for an account that owns it. The pass works for buyers in 488 and 489 too, only the button was missing. **Untested:** the buttons with three real people, buying the pass itself, a boost that survives leaving on a real server.
 - **Brady's symbols (PR 5):** looked at in a round at phone size on the Wendigo's, the Skinwalker's, Krampus' and Bigfoot's map. All can be read at 26 pixels.
 - Backups in the place: `Backup_2026-12-27_LateBones_scripts`, `Backup_2026-12-27_Symbols_scripts`.
+
+### 2026-12-27 01:05 ET | bradyf81's Claude (impact)
+**A hit that you can feel. In the repo, not in the shared place, not live.** Brady: "it should feel Like the hit has real Impact".
+- **The victim:** jolts away from the blow, one arm flies out, two steps to catch themselves, also when standing still. Running and crouching have their own version. Everybody sees it.
+- **Their view** is thrown the same way and comes back. With Reduce Motion hardly at all.
+- **The monster:** arm and victim stop for 0.045 to 0.1 s at contact. A miss pulls its body after the arm, with only air to hear.
+- **Each monster has its own weight** in the new `Shared/Impact`.
+- **Balance is unchanged:** the stumble is only drawn. Measured: full speed right after the hit.
+- Research, numbers, what was tested and what wasn't: `method/hits.md`.

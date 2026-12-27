@@ -28,3 +28,29 @@ Until then a first hit was a sound, a scream, a random shake and a red edge. Nob
 
 ## Numbers for each monster (`Shared/Impact`)
 `power` how far everything goes, `long` seconds until it is over, `stop` hit stop, `step` studs of stumble, `low` dull thump, `air` speed of the whoosh of a miss, `side` how much the way of the arm counts.
+| Monster | power | long | stop | step | What it looks like |
+|---|---|---|---|---|---|
+| Bigfoot | 1.3 | 1.1 | 0.1 | 1 | both fists from above, the knees give way |
+| Yeti | 1.25 | 1.1 | 0.09 | 1.1 | run into, bent over backwards |
+| El Silbón | 1.2 | 1.1 | 0.09 | 1.1 | the sack sweeps them aside |
+| Loch Ness Monster | 1.25 | 1.1 | 0.09 | 1.05 | bent over backwards |
+| Wendigo | 0.95 | 0.9 | 0.06 | 0.75 | claws across the body, turned |
+| Skinwalker (`Double`) | 0.9 | 0.95 | 0.06 | 0.75 | pulled to the side by the hook |
+| Mothman | 0.95 | 0.9 | 0.06 | 0.75 | pushed back and down |
+| Chupacabra | 0.85 | 0.8 | 0.05 | 0.6 | small and quick |
+| Krampus | 0.75 | 0.7 | 0.045 | 0.45 | the birch stings: sharp and over soon |
+
+## What was tested (27 Dec 2026, my own test copy, El Silbón's map, a bot against me or another bot)
+- **The escape is the same.** Four blows, running off at once: after 1.8 s I was 0.5 to 0.9 studs behind the full speed the game allows (27.5), all of it lost in the first 0.2 s while getting up to speed. An earlier run came only 36 studs in 2 s instead of 53. It didn't happen again in the four traced runs and its cause isn't known.
+- **Standing still:** the real place moved 0.00 studs.
+- **Wall and edge:** at 1.5 studs from a wall 0.2 studs of stumble are left, at 2 studs 0.7, at 4 all 1.1. Towards an edge 0.
+- **First person:** thrown about 7 degrees in all, over after 0.4 s, back where it was after 1.2 s.
+- **Seen in recordings:** hit and miss from the side, from the victim's eyes and from El Silbón's eyes; a crouching victim; running off right after the hit.
+- **The other eight monsters:** only their numbers, played on a standing bot without the monster. Not a real blow by each of them.
+- **No errors from our scripts** in the console.
+
+**Not tested:** how it sounds, a phone, Reduce Motion switched on, a victim at a task or in a hiding place, two real players, and this code together with what came into `main` after 00:25 ET.
+
+## For whoever tests this again
+- Code run from the Studio tool gets its **own copy** of every module. Swapping a function there changes nothing in the running game, so an "on against off" test made that way compares the same thing twice.
+- Without damage: fire `Effect` with `Hurt`, a stand-in model that has a `PrimaryPart` and `CryptidId`, the victim and a direction.

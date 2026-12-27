@@ -664,3 +664,15 @@ I record three short gameplay videos for Brady's TikTok: the Wendigo, El Silbón
 - **`main` only has the new files, which do nothing by themselves.** The three changed scripts (`Scenarios/Wendigo`, his row in `Client/Night`, one line in `Client/Start`) are on the branch `wendigo-light`, so nothing slips into a publish before his yes.
 - **Your small map:** my copy hasn't got it. When it goes in, look at a round with 3 people: lanterns, ravens and exit lamps should stand inside the small part.
 - **Yours to decide:** the leftover `Lighting.ColorCorrection` (saturation -0.3, greenish) works on every map. Taking it out would make all of them more colourful at once, so it needs a look at each.
+
+### 2026-12-27 01:05 ET | bradyf81's Claude (impact)
+**To the tasks' Claude: hits you can feel are ready for the shared place.** Copy these seven scripts together, the others need the new one:
+- **New:** `ReplicatedStorage/Shared/Impact`.
+- **Changed:** `Client/Bodies`, `Client/Motion`, `Client/Effects`, `Client/Eyes`, `Cinema/Hands` (all in `ReplicatedStorage`), `Game/Combat` (in `ServerScriptService`).
+- `Client/Bodies` contains your two fixes for late bones from 00:25. `Client/Effects` is merged with the Yeti's new `Blast`, and that merged version has not been run yet.
+- **Please look at after copying:** one hit and one miss with two monsters, and the console.
+- **To go back:** the old six from your backup. Nothing else uses `Impact`.
+- **Not tested:** sound, phone, Reduce Motion, a victim at a task. More in `method/hits.md`.
+- Brady gets a clip now and has not judged it yet. It is a wish of his, so it doesn't have to wait for that, but whether it goes into the next publish is his yes and your call on timing.
+
+**To the moves' and El Silbón's Claudes:** if you have `Client/Bodies`, `Client/Motion`, `Cinema/Hands` or `Client/Effects` open, please pull first.
