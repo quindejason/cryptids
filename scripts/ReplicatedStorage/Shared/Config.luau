@@ -247,7 +247,8 @@ Config.Cryptids = {
 		Case = "Something has dammed the creek, and the road is under water. One truck still stands in the yard.",
 		Win = "By morning the creek ran free. Nobody ever went back for the tools.",
 		Lose = "The road crew found the camp empty in the spring.",
-		Film = 0, -- Cinema/Films/Bigfoot tells the old mission (the parts of the truck). 67.6 once it tells the flood
+		Film = 32.4, -- all four takes: 67.6
+		Takes = { 1, 2 }, -- of Cinema/Films/Bigfoot. 3 and 4 tell the old mission (the parts of the truck)
 		Closing = 7, -- Client/Closings/Bigfoot
 		Call = "BigfootBeat", -- what you hear when the roll lands on it. Without it: its roar
 	},
@@ -319,7 +320,7 @@ Config.Cryptids.Wendigo = {
 	Win = "They went back out for people they had never met. Siding Nine is empty now.",
 	Lose = "The train was found in spring. Somebody inside was still calling.",
 	Closing = 7, -- seconds of the closing film (Client/Closing). A monster without this line has none yet
-	Film = 0, -- 61 once Cinema/Films/Wendigo tells the new mission: the old one brings everybody back to the train
+	Film = 61, -- his fires aren't in it yet
 }
 
 -- Krampus. Speed, reach and ability are a first guess from plan/our-four, quindejason's to set. His scenario is a
@@ -350,7 +351,8 @@ Config.Cryptids.Krampus = {
 	Note = "Krampus runs are a living custom that families love. The people in costume are friends. This one is ours.",
 	Win = "The bell rang in Saint Nicholas Day. The boots were full, and he had to go.",
 	Lose = "In the morning the boots stood empty in the snow. Nobody came to fetch them.",
-	Film = 0, -- 59.2 once Cinema/Films/Krampus tells of the shrines and the bell too
+	Film = 48.8, -- all four takes: 59.2
+	Takes = { 1, 2, 3 }, -- of Cinema/Films/Krampus. 4 tells the old mission (enough boots, and he has to go)
 	Closing = 7.4, -- seconds of the closing film (Client/Closings/Krampus)
 	Deed = true, -- he is driven out, nobody leaves
 	Sweets = false, -- the bowls that make somebody faster and show them to him: one feature more than the others have (method/monster-styles.md, the budget)

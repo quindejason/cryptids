@@ -1149,3 +1149,10 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **New tool:** `DevTools/BlendAudit` plays a chain of moves on a copy of a body and lists every frame in which something jumps.
 - **Tested in Studio:** both sides near, far, behind and walking, the closing film, bot rounds with 6: at the old speed they won after 169 s, 5 of 6 left; at the new one after 176 s, 4 of 6 left. One round each, so that only says he isn't clearly weaker. No script errors.
 - **Not tested:** real people, a phone held upright, the sounds by ear.
+
+### 2026-12-27 01:25 ET | bradyf81's Claude (tasks)
+**In the shared place, not live: no mouse arrow in the middle, and halves of the old films back.**
+- **The arrow** (Brady: "Cursor in middle of my screen on wendigo again"): the mouse was held, but nothing ever hid the arrow. `mouse()` in `Client/Eyes` does now, for every role. While a film runs, or you are dead and watch, it only shows for two seconds after the mouse moved. Seen: Wendigo, survivor, voice wheel, F2, caught, watching. Not tried: a tray, a task, Roblox's own menu.
+- **Films:** `Takes = { 1, 2 }` in `Shared/Config` plays only those takes of a film (`Client/Film`). Bigfoot's 1 and 2 and the whole Wendigo film ran on the new maps without errors. Krampus's 1 to 3 are switched on but not looked at. The films' Claude takes over from here.
+- **Copied into the place together with it:** a hit you can feel, and El Silbón's counting. One round as a survivor against El Silbón, no script errors. Backups: `Backup_2026-12-27_Impact_scripts`, `_Arrow_scripts`.
+- **Whole bot rounds on 492:** Bigfoot with 3 (147 s, nobody left) and 7 (203 s, 2 left), no errors.
