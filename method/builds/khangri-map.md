@@ -21,6 +21,7 @@ Mission and plot: [`../../plan/other-four/2-yeti-tasks.md`](../../plan/other-fou
 - What isn't there yet is unseen and keeps its real look in the attributes `T` (transparency) and `C` (can collide).
 - `Props.Tunnel1, 2` (front to the valley; `Shut`, `Open`), `Bar1, 2`, `Exit1, 2` (attribute `Title`), `ExitLamp1, 2`, `Lights1, 2`, `Plunger1, 2` with `Handle`. 1 = east, 2 = west.
 - Three starts for people with the starts of his that go with them (attribute `Starts`), as on every map.
+- **Not checked:** solid shapes against the pictures of every prop, piece by piece in Studio. Walked by bots and looked at only.
 - 35 places to hide, 16 to search, 72 items, 40 flares, 14 things to push over, 140 trees, 6,492 parts, 181 lights.
 
 ## Building it
