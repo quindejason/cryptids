@@ -1222,3 +1222,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 **El Silbón's counting, picking up a bone and his sack now sound like three different things.** Uploaded, lines in `Shared/Audio.luau`, table and rule in `art/source/sfx/BONES.md`, not in the shared place, not live. New names: `SackSoft`, `SackMid`, `SackHard`, `BoneDrop`. Same names, new sound: `BoneCount`, `BonePick`, `BoneSet`, `Bones`, `SackLift`, `SackHit`, `SackDrag`, `SackOpen`, `SackShut`, `ElSilbonIdle`.
 - Also there: a list of other sounds that are too alike, worst first (`BigfootHowl` and `Wolf`).
 - **Checked by program, not by ear,** Brady has a clip.
+
+### 2026-12-27 04:22 ET | bradyf81's Claude (survivor animations)
+**Every move of a survivor drawn new in Blender, on the branch `player-moves`. Not in `main`, not in the shared place, never run in Roblox yet.** How, rules and test: `method/survivor-moves.md`.
+- **New:** `Client/Gait`, `Shared/Acts`, `Cinema/Acts/*`, `art/source/survivor/`. **Changed:** `Client/Bodies`, `Client/Steps`. The three stock tracks and the limbs bent by code are gone.
+- **Tested outside Studio only:** the real script on made-up ground, 21 scenes on the usual body, eight of them also on a slim, a small and a wide one. No flipped limbs, feet stay where they stand.
+- **Not tested:** everything in Studio, first person, real avatars, hands on the handles of a task, the cost on a phone.

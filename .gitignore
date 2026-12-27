@@ -4,3 +4,4 @@
 *.rbxlx.lock
 __pycache__/
 *.pyc
+art/source/survivor/test/out/
