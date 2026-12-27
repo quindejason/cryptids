@@ -127,7 +127,7 @@ Kinds.fit = {
 	end,
 }
 
--- Earth, coal or snow. It comes to the middle and stays, or (away) small clods fly off to both sides, one with every step, and lie there.
+-- Earth, coal or snow in small clods, one with every step: feed = from the ground at your feet into the thing, and gone. Otherwise off to both sides, and there they lie.
 local function floor(at, or_)
 	local rp = RaycastParams.new()
 	rp.FilterType, rp.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace:FindFirstChild("ActiveMap"), workspace.Terrain }
@@ -139,7 +139,7 @@ Kinds.heap = {
 	begin = function(w, s)
 		w.heaps = {}
 		for i = 1, s.n do
-			local m = thing(w, "HandHeap", s.away and 0.42 + 0.16 * ((i * 0.61) % 1) or 0.95)
+			local m = thing(w, "HandHeap", 0.42 + 0.16 * ((i * 0.61) % 1))
 			local p = m and m:FindFirstChild("Solid")
 			if p then
 				p.Material, p.Color = s.heap[1], s.heap[2]:Lerp(Color3.new(), 0.12 * ((i * 0.37) % 1))
@@ -147,7 +147,13 @@ Kinds.heap = {
 			w.heaps[i] = m
 		end
 		w.lands = {}
-		if s.away then
+		if s.feed then
+			local mid, side = w.on.Position, w.pane.RightVector
+			local near = mid - w.pane.LookVector * V3(1, 0, 1) * 2.6
+			for i = 1, s.n do
+				w.lands[i] = floor(near + side * ((i % 2 == 0 and -1 or 1) * (1.5 + 0.7 * ((i * 0.43) % 1))), mid.Y - 2.5)
+			end
+		else
 			local mid, side, back = w.on.Position, w.pane.RightVector, w.pane.LookVector * V3(1, 0, 1)
 			for i = 1, s.n do
 				w.lands[i] = floor(mid + side * ((i % 2 == 0 and -1 or 1) * (2.5 + 1.1 * ((i * 0.43) % 1))) + back * (2.2 * ((i * 0.37) % 1) - 0.9), mid.Y - 0.6)
@@ -157,15 +163,15 @@ Kinds.heap = {
 	step = function(w, s, done, flow)
 		for i, m in w.heaps do
 			local f = i <= done and 1 or i == done + 1 and flow or 0
-			local flat = CFrame.Angles(pi / 2, i * 2.1, 0)
-			if s.away then
+			if s.feed then
+				if m then
+					m:PivotTo(f > 0 and f < 1 and CF(w.lands[i]:Lerp(w.on.Position - V3(0, s.deep or 0, 0), smooth(f)) + V3(0, 1.4 * math.sin(f * pi), 0)) * CFrame.Angles(i + 4 * f, i * 2.1, 0) or GONE)
+				end
+			else
 				local from, k = w.on.Position + V3(0, 0.1, 0), math.min(1, f * 1.15)
 				if m then
 					m:PivotTo(f > 0 and CF(from:Lerp(w.lands[i], k) + V3(0, 1.7 * math.sin(k * pi), 0)) * CFrame.Angles(i + 5 * k, i * 2.1, 0) or GONE)
 				end
-			else
-				local h, x = smooth(f), ((i - 1) / math.max(s.n - 1, 1) * 2 - 1) * s.spread
-				put(w, m, CF(V3(s.from.X, s.from.Y, -0.3):Lerp(V3(x, 0.1, -0.12), h) + V3(0, 0, 0.8 * math.sin(h * pi))) * flat)
 			end
 		end
 		local sinks = piece(w, "sinks", s.sinks) -- the big heap on the map under it goes down as well

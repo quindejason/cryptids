@@ -235,6 +235,7 @@ function Kit:hands(t, job)
 	function t.clear() -- the job is gone, and so is what is seen of it
 		CollectionService:RemoveTag(part, "Worked")
 		part:SetAttribute("Work", nil)
+		t.prompt:SetAttribute("Work", nil)
 		part:SetAttribute("Job", nil)
 	end
 	function t.quit(a, how)
@@ -246,6 +247,9 @@ function Kit:hands(t, job)
 			pose(a, false)
 			a.char:SetAttribute("WorkDone", nil)
 			show(a, false, how)
+			if job.own and next(t.workers) == nil then -- the next one begins with nothing done
+				t.clear()
+			end
 		end
 	end
 	function t.join(a)

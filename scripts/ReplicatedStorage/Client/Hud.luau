@@ -285,6 +285,7 @@ local function showPrompt()
 	end
 	local current = View.holding or current -- what you hold stays, wherever you look
 	local ok = current ~= nil and current:IsDescendantOf(workspace) and View.playing() and current:GetAttribute("ForRole") == View.role() and not View.char():GetAttribute("Taken")
+	View.prompting = ok -- one thing to press at a time: no other hint beside it (Client/Vault)
 	ok = ok and not View.searching and not View.tapping
 	promptButton.Visible = ok
 	if not ok then

@@ -3,6 +3,8 @@
        B.at("Buried", H)     with H = DevTools/Hand: takes what is needed and goes there. Bigfoot: "Winch", a pump ("PumpBelt" ..), "TruckStart", "RopeBridge".
                              El Silbon: "Bone", "Chime", "Tune". Krampus: "Present", "Shrine", "BigBell". Yeti: "Blast", "Wires", "BlastingBox".
                              Skinwalker: "Paint", "Burn", "RoadGate". Wendigo: "Buried", "SignalFire", "Coal", "HandCar"
+       B.show("Buried", H)   the whole job for a video, half through your eyes and half from outside
+       B.still()             on the server: the bots leave the work to you
        B.play(12)            does it, held or tapped, and says how long it took. B.play(12, 2): lets go after 2 seconds, or after 2 good taps ]]
 local player = game:GetService("Players").LocalPlayer
 local B = {}
@@ -118,6 +120,99 @@ function B.play(seconds, till)
 	end
 	link:Disconnect()
 	return string.format("%.1f s, %d slips, %s: %s", os.clock() - from, slips, p.Parent and "open" or "done", table.concat(out, " "))
+end
+
+-- Your own body from outside, or back to your own eyes: B.outside(part), B.outside(nil). To the side of you and the thing, whichever side is free
+function B.outside(part)
+	local run = game:GetService("RunService")
+	run:UnbindFromRenderStep("BenchOutside")
+	local char, cam = player.Character, workspace.CurrentCamera
+	if not part then
+		return
+	end
+	local me = char.PrimaryPart.Position
+	local mid = (me + part.Position) / 2
+	local way = (part.Position - me) * Vector3.new(1, 0, 1)
+	way = way.Magnitude > 0.1 and way.Unit or Vector3.zAxis
+	local rp = RaycastParams.new()
+	rp.FilterDescendantsInstances = { char, part }
+	local best, most
+	for _, side in { 1, -1 } do
+		local to = (way:Cross(Vector3.yAxis) * side * 0.9 - way * 0.45).Unit * 9 + Vector3.new(0, 2.5, 0)
+		local hit = workspace:Spherecast(mid + Vector3.new(0, 1, 0), 0.4, to, rp)
+		local far = hit and hit.Distance or 9
+		if not most or far > most then
+			best, most = to.Unit * math.max(far - 0.4, 2), far
+		end
+	end
+	local at = CFrame.lookAt(mid + Vector3.new(0, 1, 0) + best, mid)
+	run:BindToRenderStep("BenchOutside", 3000, function()
+		cam.CFrame = at
+		for _, d in char:GetDescendants() do
+			if d:IsA("BasePart") or d:IsA("Decal") then
+				d.LocalTransparencyModifier = 0
+			end
+		end
+	end)
+end
+
+-- One whole job for a video: goes there, the first half through your eyes, the second half from outside. Says how the body stood
+function B.show(name, H)
+	local at = B.at(name, H)
+	local p = B.prompt()
+	local part = p and p:FindFirstAncestorWhichIsA("BasePart")
+	if not part or at:find("^no ") then
+		return at
+	end
+	local text, worst, busy = p.ActionText, 0, true
+	task.wait(0.6)
+	task.spawn(function()
+		local since
+		while busy do
+			local char = player.Character
+			local look = char:GetAttribute("WorkAt")
+			since = look and (since or os.clock()) or nil
+			if since and os.clock() - since > 0.5 then
+				local way = (look - char.PrimaryPart.Position) * Vector3.new(1, 0, 1)
+				if way.Magnitude > 0.5 then
+					worst = math.max(worst, math.deg(char.PrimaryPart.CFrame.LookVector:Angle(way)))
+				end
+			end
+			if (part:GetAttribute("Work") or 0) > 0.45 and not B.out then
+				B.out = true
+				B.outside(part)
+			end
+			task.wait()
+		end
+	end)
+	local ok, said = pcall(B.play, 20)
+	task.wait(1.2)
+	busy, B.out = false, nil
+	B.outside(nil)
+	local left = player.Character
+	return string.format("%s (%s) %s | body off by %.0f degrees at most | after it: pose %s, turning %s", name, text, tostring(ok and said or "ERROR " .. tostring(said)), worst, tostring(left:GetAttribute("Working")), tostring(left.Humanoid.AutoRotate))
+end
+
+-- On the server: the bots leave the work to you
+function B.still()
+	local on = true
+	task.spawn(function()
+		while on do
+			task.wait(0.3)
+			if game.ReplicatedStorage.State:GetAttribute("Phase") == "Hunt" then
+				for _, m in workspace:GetChildren() do
+					local root = m:GetAttribute("Role") == "Survivor" and m.PrimaryPart
+					if root and not root.Anchored and not game.Players:GetPlayerFromCharacter(m) then
+						m:PivotTo(m:GetPivot() + Vector3.new(0, 150, 0))
+						root.Anchored = true
+					end
+				end
+			end
+		end
+	end)
+	return function()
+		on = false
+	end
 end
 
 return B

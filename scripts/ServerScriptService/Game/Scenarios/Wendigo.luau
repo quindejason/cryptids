@@ -420,7 +420,7 @@ return function(kit)
 		tellMissing()
 	end
 	local Count = { "One", "Two", "Three", "Four" }
-	local function free(p, alone) -- found. alone = enough of them are, and the rest follow the fires by themselves
+	local function free(p, alone, by) -- found, by whom. alone = enough of them are, and the rest follow the fires by themselves
 		if p.state then
 			return
 		end
@@ -441,7 +441,16 @@ return function(kit)
 				d.Transparency = d.Name == "Solid" and 1 or 0
 			end
 			local _, yaw = ground:ToOrientation()
-			body(p, p.name, CFrame.new(p.place.Position - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, yaw, 0))
+			local at = p.place.Position - Vector3.new(0, 0.4, 0)
+			local away = by and (at - by.root.Position) * Vector3.new(1, 0, 1)
+			if away and away.Magnitude > 0.5 then -- a step back and turned to whoever dug: not with the coat in their eyes
+				away = away.Unit
+				if not workspace:Raycast(at + Vector3.new(0, 2, 0), away * 3.2) then
+					at += away * 1.8
+				end
+				_, yaw = CFrame.lookAlong(at, -away):ToOrientation()
+			end
+			body(p, p.name, CFrame.new(at) * CFrame.Angles(0, yaw, 0))
 		end
 		task.spawn(walkHome, p)
 		if alone then
@@ -468,8 +477,8 @@ return function(kit)
 
 	for _, p in lost do
 		if p.kind == "Buried" then
-			p.task = kit:task(p.place, { action = "Dig them out", object = "Somebody under the snow", job = "Buried", range = 9, done = function()
-				free(p)
+			p.task = kit:task(p.place, { action = "Dig them out", object = "Somebody under the snow", job = "Buried", range = 9, done = function(by)
+				free(p, false, by)
 			end })
 		else
 			local cf = p.place.CFrame - Vector3.new(0, 2.5, 0)

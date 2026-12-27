@@ -9,7 +9,7 @@
      stages = what is seen, one after the other, on a pane in front of the thing: x to the right, y up, z towards you, in studs. n = steps, sound for each step.
        turn    nuts or plugs (piece) at each of `at`, or a crank of the thing itself (grips). turns = so often round
        fit     pieces that go from `from` to `to`, then `into` it
-       heap    earth, coal or snow: it comes to the middle, or away = it flies off to both sides. sinks = a model in the thing that goes down by deep
+       heap    earth, coal or snow in small clods: off to both sides, or feed = from the ground into the thing (deep = so far down). sinks = a model in the thing that goes down by deep
        lift    a bar of the thing (grips) goes from so high to so high
        pour    a can (model) tips
        glow    a small flame at each of `at`
@@ -53,7 +53,7 @@ return {
 	RopeBridge = { seconds = 11, pose = "Turn", many = true, pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(12) } },
 
 	---------------------------------------------------------------- the Wendigo
-	Buried = { seconds = 3.5, pose = "Dig", many = true, pitch = 56, stages = { { kind = "heap", n = 8, away = true, heap = Snow, sinks = "Mound", deep = 1.1, sound = "Dig" } } },
+	Buried = { seconds = 3.5, pose = "Dig", many = true, pitch = 56, stages = { { kind = "heap", n = 8, heap = Snow, sinks = "Mound", deep = 1.1, sound = "Dig" } } },
 	SignalFire = { seconds = 6, tap = "BUILD", say = "Press in the bright part", pose = "Hands", slip = "Snap", pitch = 14, face = FRONT, out = 1, stages = {
 		{ kind = "fit", n = 3, sound = "LogDrop", pieces = {
 			{ model = "HandLog", from = V2(-1.9, -0.75), to = V2(-0.62, -0.5), into = 0.5, turn = deg(0, 0, 8) },
@@ -62,7 +62,7 @@ return {
 		} },
 		{ kind = "glow", n = 2, sound = "FlareLit", at = { V3(-0.35, -0.3, 0), V3(0.35, -0.2, 0) } },
 	} },
-	Coal = { seconds = 11, pose = "Shovel", many = true, pitch = 34, face = V3(0, 0, 1), stages = { { kind = "heap", n = 9, heap = Coal, from = V2(1.9, -0.5), spread = 1.1, sound = "Dig" } } },
+	Coal = { seconds = 11, pose = "Shovel", many = true, pitch = 34, face = V3(0, 0, 1), stages = { { kind = "heap", n = 9, heap = Coal, feed = true, sound = "Dig" } } },
 	HandCar = { seconds = 11, tap = "PUMP", say = "Press in the bright part", pose = "Pull", many = true, pitch = 40, stages = { none(9, "Winch") } },
 
 	---------------------------------------------------------------- Krampus
@@ -78,7 +78,7 @@ return {
 	BigBell = { seconds = 11, tap = "PULL", say = "Press in the bright part", pose = "Pull", many = true, stages = { none(9) } },
 
 	---------------------------------------------------------------- El Silbón
-	Bone = { seconds = 4.5, pose = "Dig", own = true, pitch = 58, stages = { { kind = "heap", n = 6, heap = Earth, from = V2(1.9, 0), spread = 0.55, sound = "Dig" } } },
+	Bone = { seconds = 4.5, pose = "Dig", own = true, pitch = 58, stages = { { kind = "heap", n = 6, heap = Earth, feed = true, deep = 1.4, sound = "Dig" } } },
 	Chime = { seconds = 5, tap = "STRIKE", say = "Press in the bright part", pose = "Strike", slip = "Bones", stages = { none(4) } },
 	Tune = { seconds = 9, tap = "RING", say = "Ring his seven notes", pose = "Strike", stages = { none(7) } },
 
