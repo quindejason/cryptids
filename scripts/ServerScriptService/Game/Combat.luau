@@ -7,6 +7,7 @@ local Moves = require(ReplicatedStorage.Shared.Moves)
 local Swings = require(ReplicatedStorage.Shared.Swings)
 local Chain = require(ReplicatedStorage.Shared.Chain)
 local Hop = require(ReplicatedStorage.Shared.Hop)
+local Impact = require(ReplicatedStorage.Shared.Impact)
 local RunService = game:GetService("RunService")
 local Actors = require(script.Parent.Actors)
 local Purse = require(script.Parent.Purse)
@@ -237,7 +238,8 @@ Combat.second = nil -- while a hunt runs: Game/Second
 
 -- The first catch only hurts: a short burst of speed to get away, and the monster loses a moment.
 -- After that they breathe loudly, and the next catch is the kill.
-local function hurt(c, s)
+-- w: the swing that touched them, if it was one. Everybody's screen hears which way the blow went (Shared/Impact): it moves nobody's real place.
+local function hurt(c, s, w)
 	local H, now = Config.Hurt, os.clock()
 	chaseEnds(s, "hit", now)
 	s.hurt, s.hurtAt = true, now
@@ -253,7 +255,8 @@ local function hurt(c, s)
 	c.slowMissUntil = now + H.Slow
 	c.attackAt = now + H.Rest
 	setReady(c, "AttackReadyAt", c.attackAt)
-	Effect:FireAllClients("Hurt", c.char, s.char)
+	local id = c.char:GetAttribute("CryptidId")
+	Effect:FireAllClients("Hurt", c.char, s.char, Impact.aim(c.root, s.root, w and w.S, w and w.at, id))
 end
 
 --[[ A swing (Brady, 26 Dec: "if the arm lashes out to a certain distacen, it should actually hur tthem if it hits them").
@@ -376,7 +379,7 @@ local function finish(c, w, hit, now)
 		Tally.blow(hit ~= nil)
 	end
 	if hit then
-		(hit.hurt and startKill or hurt)(c, hit)
+		(hit.hurt and startKill or hurt)(c, hit, w)
 	elseif w.S.again then
 		begin(c, Swings.path(c.char:GetAttribute("CryptidId"), w.low, true, c.char:GetAttribute("Sack")), w.low, now)
 	else
@@ -384,6 +387,7 @@ local function finish(c, w, hit, now)
 		c.attackAt = now + m.Cooldown
 		c.slowMissUntil = now + m.Slow
 		setReady(c, "AttackReadyAt", c.attackAt)
+		Effect:FireAllClients("Missed", c.char)
 		if w.S.slide and not c.player then
 			c.slide = { from = now, long = w.S.slide, look = w.look }
 		end

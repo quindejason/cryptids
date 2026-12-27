@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 local View = require(script.Parent.View)
 local Film = require(script.Parent.Film)
 local Moves = require(game:GetService("ReplicatedStorage").Shared.Moves)
+local Impact = require(game:GetService("ReplicatedStorage").Shared.Impact)
 local player = View.player
 
 local Eyes = { shake = 0, watching = nil }
@@ -76,6 +77,37 @@ local function lastLook(now, char, head, face, dt)
 	local see = CFrame.Angles(0, tip.turn * left, 0) * tip.stand:Lerp(lying, k * k * (3 - 2 * k)) * CFrame.Angles(tip.pitch * left, 0, 0)
 	return see.Rotation + now.Position:Lerp(head.Position, 1 - math.exp(-22 * dt))
 end
+
+-- The first hit, from inside: the view is thrown the way the body goes, stands still for the hit stop and swings back, and two steps
+-- follow. Never more than about 8 degrees, and it ends where it began. With "reduce motion" on hardly any of it is left.
+local blow, tipped = nil, CFrame.identity
+function Eyes.hit(id, dir, room)
+	blow = { n = Impact.of(id), dir = dir, room = room, at = os.clock() }
+end
+local function thrown() -- turn of the view, and the shift of the eyes seen from the body
+	local t = blow and Impact.time(blow.n, os.clock() - blow.at)
+	local root = View.char() and View.char().PrimaryPart
+	if not t or t > blow.n.long or not root then
+		blow = nil
+		return CFrame.identity, Vector3.zero
+	end
+	local n, calm = blow.n, GuiService.ReducedMotionEnabled and 0.15 or 1
+	local look = workspace.CurrentCamera.CFrame.LookVector * Vector3.new(1, 0, 1)
+	local d = CFrame.lookAlong(Vector3.zero, look.Magnitude > 0.05 and look or root.CFrame.LookVector):VectorToObjectSpace(blow.dir)
+	local k = Impact.jolt(t) * n.power * calm
+	local s = Impact.smooth
+	local steps = math.sin(math.pi * s(0.06, 0.3, t)) + 0.6 * math.sin(math.pi * s(0.3, 0.52, t))
+	local slid = s(0.03, 0.42, t) * (1 - s(n.long * 0.6, n.long, t)) * blow.room
+	local shift = root.CFrame:VectorToObjectSpace(blow.dir * Vector3.new(1, 0, 1)) * (slid * 0.8 * calm) - Vector3.new(0, 0.3 * steps * n.power * calm, 0)
+	return CFrame.Angles(math.rad((4.5 * d.Z - 3.5 * blow.dir.Y) * k - 0.8 * steps * calm), math.rad(-3 * d.X * k), math.rad(-5 * d.X * k)), shift
+end
+-- The camera reads its own last picture before it adds the mouse, so what was laid on it comes off again first, or it would add up.
+RunService:BindToRenderStep("CryptidsUntip", Enum.RenderPriority.Camera.Value - 4, function()
+	if tipped ~= CFrame.identity then
+		workspace.CurrentCamera.CFrame *= tipped:Inverse()
+		tipped = CFrame.identity
+	end
+end)
 
 local function setMode(new)
 	if mode == new then
@@ -182,7 +214,7 @@ function Eyes.step(dt)
 	elseif not deadAt then
 		deadAt = os.clock()
 	end
-	Eyes.watching = nil
+	Eyes.watching, tipped = nil, CFrame.identity
 
 	if phase == "Cutscene" then
 		setMode("Cutscene")
@@ -213,8 +245,10 @@ function Eyes.step(dt)
 			camera.FieldOfView = View.ease(camera.FieldOfView, sprint and 78 or 70, 6, dt)
 			local t = os.clock() * (sprint and 13 or 8.5)
 			local amount = math.clamp(speed / 17, 0, 1) * 0.13
+			local shift
+			tipped, shift = thrown()
 			if hum then -- a new body comes in pieces
-				hum.CameraOffset = Vector3.new(math.sin(t / 2) * amount, math.abs(math.sin(t / 2)) * amount - (Eyes.dip or 0), 0)
+				hum.CameraOffset = Vector3.new(math.sin(t / 2) * amount, math.abs(math.sin(t / 2)) * amount - (Eyes.dip or 0), 0) + shift
 			end
 		elseif alive then
 			setMode("Cryptid")
@@ -274,6 +308,9 @@ function Eyes.step(dt)
 		return
 	end
 
+	if tipped ~= CFrame.identity then
+		camera.CFrame *= tipped
+	end
 	if (Eyes.lean or 0) > 0 and mode == "Survivor" then -- on the way through a window (Client/Vault)
 		camera.CFrame *= CFrame.Angles(-Eyes.lean * 0.6, 0, -Eyes.lean)
 	end

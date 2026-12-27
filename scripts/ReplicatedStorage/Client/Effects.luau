@@ -5,6 +5,8 @@ local TweenService = game:GetService("TweenService")
 local View = require(script.Parent.View)
 local Bodies = require(script.Parent.Bodies)
 local Swings = require(ReplicatedStorage.Shared.Swings)
+local Impact = require(ReplicatedStorage.Shared.Impact)
+local GuiService = game:GetService("GuiService")
 local Eyes = require(script.Parent.Eyes)
 local Hud = require(script.Parent.Hud)
 local Cues = require(script.Parent.Cues)
@@ -214,7 +216,18 @@ end
 
 -- The first of two hits.
 local Birch = { Krampus = 1.4 } -- who strikes with twigs: a higher, thinner swish (how much faster), and a crack where it lands
-function On.Hurt(monster, victim)
+local dull = 0 -- until then my ears ring
+function On.Hurt(monster, victim, dir)
+	local id = monster:GetAttribute("CryptidId")
+	local n, room = Impact.of(id), 0
+	if rootOf(victim) then
+		dir = dir or (victim.PrimaryPart.Position - monster:GetPivot().Position).Unit
+		room = Bodies.hit(victim, id, dir)
+		if n.low > 0 then
+			Sounds.at("LowHit", rootOf(victim), n.low, 70)
+		end
+	end
+	Bodies.halt(monster, n.stop, n.power)
 	if rootOf(monster) then
 		if not Swings.path(monster:GetAttribute("CryptidId")) then -- else the arm is already on its way
 			Bodies.play(monster, "Swing")
@@ -230,7 +243,9 @@ function On.Hurt(monster, victim)
 	end
 	if mine(victim) then
 		Sounds.play("Shock", 0.25)
-		Eyes.shake = 1.3
+		Eyes.hit(id, dir, room)
+		Eyes.shake = GuiService.ReducedMotionEnabled and 0 or 0.45 * n.power -- the throw above says where it came from, this is only its edge
+		dull = os.clock() + 0.5
 		Lens.hitAt = os.clock()
 		Hud.announce("You're hurt. The next hit is your last.")
 	elseif mine(monster) then
@@ -412,6 +427,15 @@ function On.Saved(victim, name, saver)
 	Hud.announce(mine(victim) and saver .. " saved you. Run!" or saver .. " saved " .. name)
 end
 
+-- A blow into the air: nothing stops the arm. The body falls after it, and the air is all there is to hear.
+function On.Missed(monster)
+	local n = Impact.of(monster:GetAttribute("CryptidId"))
+	Bodies.over(monster, n.power)
+	if rootOf(monster) then
+		Sounds.at("Swing", rootOf(monster), 0.45, 55, n.air)
+	end
+end
+
 local mineAt = 0
 local Effects = {} -- Client/Controls puts Effects.again in: my second blow
 function On.Swing(monster, low, own, second)
@@ -428,6 +452,9 @@ function On.Swing(monster, low, own, second)
 		local id = monster:GetAttribute("CryptidId")
 		local S = Swings.path(id, low, second, monster:GetAttribute("Sack"))
 		Bodies.play(monster, S and S.act or "Swing", S and S.speed)
+		if not S then -- measured at once: this one only comes after a miss
+			task.delay(0.3, On.Missed, monster)
+		end
 		if id == "Bigfoot" then -- both fists into the ground
 			Sounds.hit("GroundSlam", 0.35, { at = rootOf(monster), range = 90, lead = S.strike, speed = 1.35 })
 			task.delay(S.strike, function()
@@ -1069,6 +1096,9 @@ end
 
 -- Machines that run while the map says so.
 function Effects.step(dt)
+	if os.clock() < dull then
+		Sounds.muffle = math.max(Sounds.muffle, 0.6 * math.min(1, (dull - os.clock()) / 0.35))
+	end
 	local map = View.map()
 	if not map then
 		return

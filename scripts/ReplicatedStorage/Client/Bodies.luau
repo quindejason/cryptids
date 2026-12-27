@@ -9,6 +9,7 @@ local View = require(script.Parent.View)
 local Motion = require(script.Parent.Motion)
 local Serpent = require(script.Parent.Serpent)
 local Moves = require(script.Parent.Parent.Shared.Moves)
+local Impact = require(script.Parent.Parent.Shared.Impact)
 
 -- extra: bodies that are not in the round (the corridor, the films).
 -- onStep(char, foot, position, speed) and onFlap(char) are filled in by Steps.
@@ -65,6 +66,20 @@ end
 function Bodies.stop(char)
 	if monsters[char] then
 		monsters[char]:stop()
+	end
+end
+
+-- Its blow landed, or hit nobody (Client/Effects). The Loch Ness Monster has neither.
+function Bodies.halt(char, seconds)
+	local m = monsters[char]
+	if m and m.halt then
+		m:halt(seconds)
+	end
+end
+function Bodies.over(char, power)
+	local m = monsters[char]
+	if m and m.over then
+		m:over(power)
 	end
 end
 
@@ -414,6 +429,88 @@ local function statue(char, pose)
 	return copy
 end
 
+---------------------------------------------------------------- the first hit
+-- Which joints and how long the legs are, once for every body: all avatars are built differently.
+local function legsOf(char, rig)
+	local function at(part, name)
+		local p = char:FindFirstChild(part)
+		local a = p and p:FindFirstChild(name .. "RigAttachment")
+		return a and a.Position
+	end
+	local legs = {}
+	for i, side in { "Left", "Right" } do
+		local hip, a, b, c, d = at("LowerTorso", side .. "Hip"), at(side .. "UpperLeg", side .. "Hip"), at(side .. "UpperLeg", side .. "Knee"), at(side .. "LowerLeg", side .. "Knee"), at(side .. "LowerLeg", side .. "Ankle")
+		if not (hip and a and b and c and d) then
+			return nil
+		end
+		legs[i] = { side = side, hip = hip, long = b - a, low = d - c, x = (b - a).Magnitude, y = (d - c).Magnitude }
+	end
+	rig.legs = legs
+	return legs
+end
+
+-- The feet stay on the ground while the body is thrown, and step after it: hip and knee are bent so that the ankle is where it has to be.
+local function stumble(char, rig, blow, pose, still)
+	local root = rig.joints.Root
+	local legs = rig.legs or legsOf(char, rig)
+	if not root or not legs or still < 0.01 then
+		return
+	end
+	local a0 = root:IsA("Motor6D") and root.C0 or root.Attachment0.CFrame
+	local a1 = root:IsA("Motor6D") and root.C1 or root.Attachment1.CFrame
+	local hips, rest = a0 * root.Transform * a1:Inverse(), a0 * a1:Inverse()
+	for i, leg in legs do
+		local f = pose.feet[i]
+		local goal = rest * leg.hip + leg.long + leg.low + pose.d * f[1] + Vector3.new(0, f[2], 0)
+		local v = hips:PointToObjectSpace(goal) - leg.hip
+		local r = math.clamp(v.Magnitude, math.abs(leg.x - leg.y) + 0.05, (leg.x + leg.y) * 0.998)
+		local knee = math.pi - math.acos(math.clamp((leg.x ^ 2 + leg.y ^ 2 - r * r) / (2 * leg.x * leg.y), -1, 1))
+		local ahead = math.acos(math.clamp((leg.x ^ 2 + r * r - leg.y ^ 2) / (2 * leg.x * r), -1, 1))
+		local roll, pitch = math.atan2(v.X, -v.Y), math.atan2(-v.Z, Vector3.new(v.X, v.Y, 0).Magnitude)
+		local hip = CFrame.Angles(0, 0, roll) * CFrame.Angles(pitch + ahead, 0, 0)
+		local bent = CFrame.Angles(-knee, 0, 0)
+		local flat = (hips.Rotation * hip * bent):Inverse() -- the sole stays level
+		for name, cf in { Hip = hip, Knee = bent, Ankle = flat } do
+			local joint = rig.joints[leg.side .. name]
+			if joint then
+				joint.Transform = joint.Transform:Lerp(cf, still)
+				rig.last[leg.side .. name] = joint.Transform
+			end
+		end
+	end
+end
+
+local JUMPY = RaycastParams.new()
+JUMPY.FilterType, JUMPY.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
+-- The first hit lands on this body. dir: Impact.aim. Returns how far it can stumble: not into a wall, and not out over an edge.
+-- Its real place stays where it is.
+function Bodies.hit(char, id, dir)
+	local root = char.PrimaryPart
+	if not root then
+		return 0
+	end
+	local n = Impact.of(id)
+	JUMPY.FilterDescendantsInstances = Bodies.crowd()
+	local way = dir * Vector3.new(1, 0, 1)
+	local room = n.step
+	local wall = workspace:Raycast(root.Position, way * (n.step + 1.3), JUMPY)
+	if wall then
+		room = math.clamp(wall.Distance - 1.3, 0, n.step)
+	end
+	local tall = root.Size.Y / 2 + char.Humanoid.HipHeight
+	if not workspace:Raycast(root.Position + way * room, Vector3.new(0, -tall - 1.2, 0), JUMPY) then
+		room = 0
+	end
+	local across = root.CFrame:VectorToObjectSpace(dir).X
+	local left = across < 0
+	if math.abs(across) < 0.15 then
+		left = math.random() < 0.5
+	end
+	local rig = people[char] or rigFor(char)
+	rig.blow = { n = n, dir = dir, step = room, left = left, at = os.clock(), tall = tall }
+	return room
+end
+
 local function stepPerson(char, dt)
 	local rig = people[char] or rigFor(char)
 	if os.clock() > rig.lookAgain then
@@ -475,12 +572,30 @@ local function stepPerson(char, dt)
 	rig.caught = ease(rig.caught, hold and 1 or 0, hold and 16 or 7, dt)
 	rig.root = hold and 1 or ease(rig.root, 0, 9, dt)
 	local seat = not hold and char:GetAttribute("Seat")
+	local blow, pose, frozen, still = rig.blow, nil, false, 0
+	if blow then
+		local since = os.clock() - blow.at
+		local t = Impact.time(blow.n, since)
+		if hold or seat or t > blow.n.long + 0.15 then
+			rig.blow, blow = nil, nil
+		else
+			local v = char.PrimaryPart.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+			local bound = char:GetAttribute("VaultFor") or char:GetAttribute("Crouch") -- their legs have something else to do
+			blow.still = ease(blow.still or (v.Magnitude < 3 and 1 or 0), v.Magnitude < 3 and 1 or 0, 14, dt)
+			still = bound and 0 or blow.still
+			pose = Impact.pose(blow, t, char.PrimaryPart.CFrame, blow.tall, still)
+			frozen = since > Impact.POP and since < Impact.POP + blow.n.stop
+			if bound then
+				pose.root = CFrame.identity
+			end
+		end
+	end
 	local over = hold and {} or seat and sit(char, seat) or carry(char)
 	local limbs = hold and Bodies.struggle(hold.spec, hold.t) or rig.limbs or {}
 	rig.limbs = limbs
 	for name, joint in rig.joints do
 		-- Only take a new starting pose when the animation has written one.
-		if joint.Transform ~= rig.last[name] then
+		if joint.Transform ~= rig.last[name] and not (frozen and rig.base[name]) then
 			rig.base[name] = joint.Transform
 		end
 		rig.now[name] = rig.now[name]:Lerp(over[name] or CFrame.identity, 1 - math.exp(-11 * dt))
@@ -495,8 +610,21 @@ local function stepPerson(char, dt)
 			end
 			turn = turn:Lerp(rig.grip or CFrame.identity, rig.root)
 		end
+		if pose then
+			if joint == rootJoint then
+				local at = joint:IsA("Motor6D") and joint.C0 or joint.Attachment0.CFrame
+				turn = at:Inverse() * pose.root * at * turn
+			elseif pose.arms[name] then
+				turn = turn:Lerp(pose.arms[name], pose.armed)
+			elseif pose.over[name] then
+				turn = pose.over[name] * turn
+			end
+		end
 		joint.Transform = turn
 		rig.last[name] = joint.Transform
+	end
+	if pose then
+		stumble(char, rig, blow, pose, still * pose.stand)
 	end
 end
 
