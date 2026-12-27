@@ -19,17 +19,19 @@ For whoever publishes. A publish needs the owner's clear yes for that release (`
 6. Put the new text below, with the date, and add a line to `CHANGELOG.md`.
 7. **Home pictures:** Roblox picks from the active set by itself. Add a picture only for something big, and leave at least 7 days between changes. Name, price and age questionnaire are not part of this step.
 
-## The text that is on the page (27 Dec 2026, 00:55 ET)
+## The text that is on the page (27 Dec 2026, 01:04 ET, version 492)
 > 🎰 WHO'S HUNTING YOU TONIGHT?
 >
 > The tubes light up. The row spins. It stops on one legend, and one of your friends becomes it.
 >
-> 👹 PLAY AS THE MONSTER: El Silbón, Krampus, the Wendigo, Bigfoot, the Skinwalker. Each one hunts in its own way.
+> 👹 PLAY AS THE MONSTER: El Silbón, Krampus, the Wendigo, Bigfoot, the Skinwalker, the Yeti. Each one hunts in its own way.
 > 🔦 OR SURVIVE THE NIGHT: work together, finish the mission and make it out before it finds you.
 > 🗺 Every monster has its own map, story and ending.
+>
+> ❄ NEW: the Yeti, and his mountain Khangri Pass.
 >
 > 3 to 8 players. Grab your friends, use headphones, and don't trust every voice you hear.
 >
 > 🛠 Early playtest: tell us what you think! New monsters are coming.
 
-**Next change:** the Yeti joins the list on the day he is live.
+**Next change:** the NEW line gets replaced by whatever is new in the next version, or comes out.

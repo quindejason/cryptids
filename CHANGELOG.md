@@ -1128,3 +1128,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **New: `method/PUBLISHING.md`,** the list for every version, with the text that is on the page now. Linked from `CLAUDE.md` and `plan/README.md`.
 - **Home pictures:** four are active (tubes, Krampus with the title, snowy forest, Bigfoot chase), Roblox picks by itself. Leave the set alone until at least 3 January.
 - Checked: text and pictures read back from the dashboard. Nothing changed in Studio.
+
+### 2026-12-27 01:04 ET | bradyf81's Claude (odds)
+**The Yeti is in the description on the game's page,** because version 492 is live (published 00:56 ET, checked with Roblox): in the list of monsters, and as the one line about what is new. Read back after saving, nothing filtered. The text: `method/PUBLISHING.md`.
