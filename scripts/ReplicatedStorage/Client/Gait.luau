@@ -83,6 +83,7 @@ function Gait.new(char, joints)
 		g.legs[i] = {
 			hip = at[side .. "Hip"][1].Position, long = at[side .. "Knee"][1].Position - at[side .. "Hip"][2].Position, low = at[side .. "Ankle"][1].Position - at[side .. "Knee"][2].Position,
 			sole = at[side .. "Ankle"][2].Position.Y + foot.Size.Y / 2, -- the ankle is so high above the ground
+			half = foot.Size.Z / 2, wide = foot.Size.X / 2,
 		}
 		local leg = g.legs[i]
 		leg.x, leg.y = leg.long.Magnitude, leg.low.Magnitude
@@ -106,28 +107,27 @@ local function bent(x, y, r)
 	r = clamp(r, abs(x - y) + 0.03, (x + y) * 0.9985)
 	return pi - math.acos(clamp((x * x + y * y - r * r) / (2 * x * y), -1, 1)), math.acos(clamp((x * x + r * r - y * y) / (2 * x * r), -1, 1))
 end
--- A limb hangs down from its joint. v: where its end shall be, pole: where the middle joint points. Gives the turn of the upper half and the bend.
-local function limb(v, x, y, pole)
+-- A leg hangs down from its joint. v: where the ankle shall be, axis: the hinge of the knee (to their right). Built on the hinge and not on where the knee points,
+-- because a heel that comes up behind would turn that over from one picture to the next. Gives which way the thigh goes, the hinge, and the bend.
+local function limb(v, x, y, axis)
 	local bend, lead = bent(x, y, v.Magnitude)
 	local d = v.Magnitude > 1e-4 and v.Unit or -UP
-	local p = pole - d * pole:Dot(d)
-	p = p.Magnitude > 1e-3 and p.Unit or V3(0, 0, -1)
-	local up = d * cos(lead) + p * sin(lead)
-	return up, d:Cross(p).Unit, bend
+	local a = axis - d * axis:Dot(d)
+	a = a.Magnitude > 1e-3 and a.Unit or V3(1, 0, 0)
+	return d * cos(lead) + a:Cross(d) * sin(lead), a, bend
 end
 
 -- The arm with its wrist at v (seen from the shoulder, in the chest's space). The elbow is a hinge half a stud beside the shoulder, along its own axis: the bend
--- follows from the distance alone, and then the whole arm turns about the line to the hand until the elbow hangs down and out.
+-- follows from the distance alone, and then the whole arm turns about the line to the hand until that axis lies as it should.
 local function reach(arm, v, out)
 	local off, x, y = arm.long.X, -arm.long.Y, -arm.low.Y
 	local bend = bent(x, y, max(math.sqrt(max(v:Dot(v) - off * off, 0)), abs(x - y) + 0.12))
 	local a, b = V3(off, -x - y * cos(bend), -y * sin(bend)).Unit, v.Unit
 	local c = a:Cross(b)
 	local T = c.Magnitude > 1e-5 and CFrame.fromAxisAngle(c.Unit, math.atan2(c.Magnitude, a:Dot(b))) or ONE
-	local pole = V3(arm.sign * sin(out), -cos(out), 0.5 * cos(out))
-	local e = T * V3(off, -x, 0)
-	e, pole = e - b * e:Dot(b), pole - b * pole:Dot(b)
-	return CFrame.fromAxisAngle(b, math.atan2(e:Cross(pole):Dot(b), e:Dot(pole))) * T, bend
+	local hinge, e = V3(cos(out), arm.sign * sin(out), 0), T.RightVector -- hand in front: the elbow hangs down, by "out" to the side. Hand down: it points back
+	e, hinge = e - b * e:Dot(b), hinge - b * hinge:Dot(b)
+	return CFrame.fromAxisAngle(b, math.atan2(e:Cross(hinge):Dot(b), e:Dot(hinge))) * T, bend
 end
 
 ---------------------------------------------------------------- the ground
@@ -294,11 +294,23 @@ local function carried(g, name) -- "front": both arms round it (Game/Kit welds i
 	return g.front
 end
 
-local function weigh(g, name, on, up, down, dt)
+local function weigh(g, name, on, up, down, dt) -- 0..1, it starts and stops softly. up, down: the higher, the faster (3.2 is one second)
 	local w = g.w[name] or 0
-	w = toward(w, on and 1 or 0, on and up or down, dt)
-	g.w[name] = w < 0.002 and 0 or w
-	return g.w[name]
+	w = on and min(1, w + dt * up / 3.2) or max(0, w - dt * down / 3.2)
+	g.w[name] = w
+	return smooth(w)
+end
+-- An offset that goes away on its own without a kick: o where it is, s how fast it moves, w how quickly it goes
+local function settle(o, s, w, dt)
+	local j, f = s + o * w, exp(-w * dt)
+	return (o + j * dt) * f, (s - j * w * dt) * f
+end
+
+local function follow(g, name, target, w, dt) -- goes to the target without a kick at the start or the end
+	local at = g[name] or target
+	local o, s = settle(at - target, g[name .. "V"] or target * 0, w, dt)
+	g[name], g[name .. "V"] = target + o, s
+	return g[name]
 end
 
 ---------------------------------------------------------------- every frame
@@ -408,7 +420,7 @@ function Gait.step(g, dt, blow)
 		end
 		back = g.back
 		stride, stand, long = going(g, speed, name == "Creep")
-		local limp = 1 + 0.3 * g.hurt * cos(2 * pi * (g.phase - 0.12)) -- hardly on the bad leg, long on the good one
+		local limp = 1 + 0.3 * clamp(1.5 - speed / 16, 0.35, 1) * g.hurt * cos(2 * pi * (g.phase - 0.12)) -- hardly on the bad leg, long on the good one
 		g.phase = (g.phase + (back and -1 or 1) * v.Magnitude * dt / stride * limp) % 1
 	else
 		local clip = Acts.of(name)
@@ -421,7 +433,9 @@ function Gait.step(g, dt, blow)
 		Acts.pose(clip, u, g.a)
 	end
 	-- whatever is new begins with the old pose, and the difference fades away
-	if g.key ~= key then
+	local new, turned = g.key ~= key, back ~= g.wasBack
+	g.wasBack = back
+	if new then
 		for i = 1, 10 do
 			local d = g.last[i] - g.a[i]
 			g.off[i], g.vel[i] = d.Magnitude < 4 and d or ZERO, g.speeds[i] or ZERO
@@ -429,13 +443,9 @@ function Gait.step(g, dt, blow)
 		g.key = key
 	end
 	local w = (mode == "free" and 24 or moving and 17 or 12) -- how fast it fades
-	local fade = exp(-w * dt)
 	for i = 1, 10 do
-		local o, s = g.off[i], g.vel[i]
-		local j = s + o * w
-		o = (o + j * dt) * fade
-		g.off[i], g.vel[i] = o, (s - j * w * dt) * fade
-		g.now[i] = g.a[i] + o
+		g.off[i], g.vel[i] = settle(g.off[i], g.vel[i], w, dt)
+		g.now[i] = g.a[i] + g.off[i]
 	end
 	for i = 11, 16 do
 		g.now[i] = g.a[i]
@@ -452,7 +462,7 @@ function Gait.step(g, dt, blow)
 		local d = back and -g.way or g.way
 		yaw = math.atan2(-d.X, -d.Z)
 	end
-	g.yaw = toward(g.yaw or 0, moving and clamp(yaw, -1.75, 1.75) or 0, moving and 14 or 9, dt)
+	follow(g, "yaw", moving and clamp(yaw, -1.75, 1.75) or 0, moving and 22 or 14, dt)
 	local hipYaw = clamp(g.yaw * 0.62, -1, 1)
 	local along = ANG(0, g.yaw, 0)
 
@@ -462,11 +472,11 @@ function Gait.step(g, dt, blow)
 	if mode == "free" or mode == "raw" then
 		lean = ZERO
 	end
-	g.lean = toward(g.lean or ZERO, lean, 13, dt)
+	follow(g, "lean", lean, 20, dt)
 	g.dipping += (-150 * g.dip - 17 * g.dipping) * min(dt, 1 / 30) -- a spring: it gives way and comes up again
 	g.dip = clamp(g.dip + g.dipping * min(dt, 1 / 30), -1, 0.15)
 	local low = char:GetAttribute("Crouch") and mode ~= "raw" and LOW or 0
-	g.low = toward(g.low or low, low, 13, dt)
+	follow(g, "low", low, 21, dt)
 	local limp = moving and g.hurt * max(0, cos(2 * pi * (g.phase - stand * 0.5))) or 0
 	local hips = V3(0, g.tall - g.low * size, 0) + ANG(0, hipYaw, 0) * (P[1] * FLAT) * size + UP * (P[1].Y * size + g.dip - 0.13 * limp) + g.shift
 	local tilt = ANG(g.lean.X, 0, g.lean.Z)
@@ -521,7 +531,7 @@ function Gait.step(g, dt, blow)
 	if clip and (since > clip.long or busy) then
 		g.over, clip = nil, nil
 	end
-	local ol = weigh(g, "Over", clip ~= nil and since < clip.long - 0.12, 30, 12, dt)
+	local ol = weigh(g, "Over", clip ~= nil and since < clip.long - 0.2, 22, 12, dt)
 	if ol > 0 and (clip or g.overClip) then
 		g.overClip = clip or g.overClip
 		if clip then
@@ -558,11 +568,17 @@ function Gait.step(g, dt, blow)
 		HD = C * blow.over.Neck * neck
 	end
 
-	---- feet
+	---- feet. foot.at and want are the ankle, so far above the ground as when the foot stands flat
 	local astray = ZERO -- by how much both feet stand elsewhere than drawn
 	for i, foot in g.feet do
 		local leg, k = g.legs[i], i == 1 and 11 or 14
 		local p, r = P[k] * size, turnOf(P[k + 1])
+		if new or turned then
+			foot.sole0, foot.fresh = foot.sole or r, 1
+		end
+		foot.fresh = max(0, (foot.fresh or 0) - dt / 0.17)
+		r = foot.fresh > 0 and r:Lerp(foot.sole0, smooth(foot.fresh)) or r
+		foot.sole = r
 		local want, want2 -- place and turn in the world
 		if moving then
 			local flat = ANG(0, hipYaw, 0) * V3(p.X, 0, 0) + along * V3(0, 0, p.Z * long)
@@ -588,9 +604,16 @@ function Gait.step(g, dt, blow)
 				h = want.Y - 3
 			end
 		end
+		local at, ahead = moving and (g.phase + (i == 1 and 0 or 0.5)) % 1 or 0, nil
+		if moving and close and not back and at > stand + (1 - stand) * 0.4 then -- in the air: it has to be as high as the place it is going to
+			local p2 = base * (along * V3(p.X, 0, -1.2 * long * size - (1 - at) * stride))
+			local r2 = below(V3(p2.X, base.Y, p2.Z), 1.8, 1.7)
+			ahead = r2 and r2.Position.Y + 0.14 * size - (base.Y + want.Y - base.Y) or nil
+		end
 		foot.h = foot.h and abs(foot.h - h) < 2 and toward(foot.h, h, foot.down and 40 or 18, dt) or h
 		if mode == "go" or mode == "still" then
-			want += UP * (foot.h - base.Y)
+			foot.over = toward(foot.over or 0, ahead and max(0, ahead - (foot.h - base.Y)) or 0, ahead and 22 or 30, dt)
+			want += UP * (foot.h - base.Y + (at >= stand and foot.over or 0))
 		elseif vaults and want.Y < foot.h then
 			want = V3(want.X, foot.h, want.Z)
 		end
@@ -598,44 +621,72 @@ function Gait.step(g, dt, blow)
 		if not foot.at then
 			foot.at, foot.facing, foot.down = want, facing, true
 		end
-		if mode ~= g.mode then -- from here on something else moves it
-			foot.off, foot.lift = foot.at - want, foot.at.Y - want.Y
+		if new or turned or mode ~= g.mode then -- from here on something else moves it
+			foot.off, foot.lift, foot.liftV = foot.at - want, foot.at.Y - want.Y, 0
 			foot.turn = mode ~= "raw" and g.mode ~= "raw" and math.atan2(sin(foot.facing - facing), cos(foot.facing - facing)) or 0
+			foot.vel, foot.late = (foot.v or ZERO) - v, moving
 		end
-		foot.lift = (foot.lift or 0) * exp(-22 * dt)
+		local goes = foot.want and dt > 0 and not new and not turned and (want - foot.want) / dt or v -- how fast the drawn foot moves
+		if foot.late and foot.want and not new and not turned then -- now that this is known, it takes over with the speed the foot had
+			foot.vel, foot.late = (foot.v or ZERO) - goes, nil
+		end
+		foot.want = want
+		foot.lift, foot.liftV = settle(foot.lift or 0, foot.liftV or 0, 30, dt)
 		local out = foot.at
 		if mode == "go" then
-			local at = (g.phase + (i == 1 and 0 or 0.5)) % 1
-			local down = at < stand
+			local down = at < stand and not (foot.early and at > stand * 0.3)
+			foot.early = foot.early and at < stand
 			foot.step = nil
+			-- a foot rolls over its heel and its toes. The part on the ground stays where it is, the ankle goes round it by this much
+			local edge = V3(0, leg.sole, want2.LookVector.Y < 0 and leg.half or -leg.half)
+			local roll = (want2 * edge - flatOf(want2) * edge) * FLAT
 			if down then
 				if not foot.down then
-					foot.down, foot.stick = true, foot.at
-					foot.stickFacing = foot.facing
+					foot.down, foot.stick = true, foot.at - roll
+					foot.stickFacing, foot.hop = foot.facing, nil
 					if Gait.onFoot and close then
 						Gait.onFoot(char, i, foot.at, "Step")
 					end
 				end
-				local stick = foot.stick or foot.at
-				local e = (want - stick) * FLAT
-				local most = 0.42 * size
-				if e.Magnitude > most then -- too far: it has to give
-					stick += e.Unit * (e.Magnitude - most)
+				local stick = foot.stick or foot.at - roll
+				local flat = want - roll
+				local e = (flat - stick) * FLAT
+				local most = (0.42 + min(0.5, d.Magnitude * 0.05)) * size -- more while they brake or set off: the leg is long enough
+				local hop = foot.hop
+				if e.Magnitude > most and not hop then -- they have turned round: the foot doesn't slide after them, it is lifted and put down where it belongs
+					if at > stand * 0.5 then
+						foot.early = true
+					end
+					hop = { t = 0, from = foot.at - roll, turn = foot.turn }
+					foot.hop = hop
 				end
-				stick += e * (1 - exp(-1.2 * dt))
+				if hop then
+					hop.t = min(1, hop.t + dt / clamp(0.14 - speed * 0.003, 0.08, 0.13))
+					local k2 = smooth(hop.t)
+					stick = hop.from:Lerp(flat, k2)
+					out = roll + V3(stick.X, hop.from.Y + (want.Y - hop.from.Y) * k2 + 0.2 * size * sin(pi * hop.t), stick.Z)
+					foot.turn = hop.turn * (1 - k2)
+					foot.stickFacing, foot.lift, foot.liftV = facing + foot.turn, 0, 0
+					if hop.t >= 1 then
+						foot.hop = nil
+					end
+				else
+					stick += e * (1 - exp(-1.2 * dt))
+					out = roll + V3(stick.X, want.Y + foot.lift, stick.Z)
+					local de = math.atan2(sin(facing - (foot.stickFacing or facing)), cos(facing - (foot.stickFacing or facing)))
+					foot.turn = -clamp(de, -0.6, 0.6)
+				end
 				foot.stick = stick
-				out = V3(stick.X, want.Y + foot.lift, stick.Z)
 				foot.off = out - want
-				local de = math.atan2(sin(facing - (foot.stickFacing or facing)), cos(facing - (foot.stickFacing or facing)))
-				foot.turn = -clamp(de, -0.6, 0.6)
 			else
 				if foot.down then
-					foot.down = false
+					foot.down, foot.hop = false, nil
+					foot.vel = (foot.v or ZERO) - goes
 				end
 				-- until it comes down again, what it was off by has to be gone
 				local left = back and at - stand or 1 - at
 				local quick = max(9, 2.2 * (v.Magnitude / stride) / max(left, 0.12))
-				foot.off *= exp(-quick * dt)
+				foot.off, foot.vel = settle(foot.off, foot.vel or ZERO, min(quick, 26), dt)
 				foot.turn *= exp(-quick * dt)
 				out = want + foot.off
 			end
@@ -659,7 +710,7 @@ function Gait.step(g, dt, blow)
 				local least = foot.wait > 0 and 2.2 or (now - g.quiet < 1.2 and 0.45 or 1)
 				if much > least and not (other.step and other.step.t < 0.7) and much >= (other.much or 0) - 0.05 then
 					local far = e.Magnitude
-					st = { t = 0, from = foot.stick, facing = foot.stickFacing, long = clamp(0.2 + far * 0.07 + abs(de) * 0.05, 0.2, 0.36), high = clamp(0.13 + far * 0.16, 0.13, 0.42), far = far }
+					st = { t = 0, from = V3(foot.stick.X, foot.at.Y, foot.stick.Z), sole = foot.sole, facing = foot.stickFacing, long = clamp(0.2 + far * 0.07 + abs(de) * 0.05, 0.2, 0.36), high = clamp(0.13 + far * 0.16, 0.13, 0.42), far = far }
 					foot.step = st
 				end
 				foot.much = much
@@ -673,6 +724,10 @@ function Gait.step(g, dt, blow)
 				out = V3(flat.X, st.from.Y + (want.Y - st.from.Y) * k2 + lift, flat.Z)
 				local df = math.atan2(sin(facing - st.facing), cos(facing - st.facing))
 				foot.turn = (st.facing + df * k2) - facing
+				if st.sole then
+					foot.sole = st.sole:Lerp(r, k2)
+					want2 = base.Rotation * foot.sole
+				end
 				want2 *= ANG(-0.35 * sin(pi * st.t) * min(1, (st.far or 0.4) * 1.6), 0, 0)
 				if st.t >= 1 then
 					foot.step, foot.stick, foot.stickFacing = nil, want, facing
@@ -687,9 +742,9 @@ function Gait.step(g, dt, blow)
 			foot.off = out - want
 			astray += foot.off
 		else
-			foot.off *= exp(-16 * dt)
+			foot.off, foot.vel = settle(foot.off, foot.vel or ZERO, 16, dt)
 			foot.turn *= exp(-16 * dt)
-			foot.down, foot.stick, foot.step = false, nil, nil
+			foot.down, foot.stick, foot.step, foot.hop = false, nil, nil, nil
 			out = want + foot.off
 			if vaults and g.sill then -- a foot that is on the sill stays on one spot of it
 				local s = g.sill
@@ -700,12 +755,22 @@ function Gait.step(g, dt, blow)
 				end
 			end
 		end
+		foot.v = dt > 0 and (out - foot.at) / dt or foot.v
+		foot.v = foot.v and foot.v.Magnitude < 60 and foot.v or v
 		foot.at, foot.facing = out, facing + foot.turn
 		if blow then -- only what you see: where it stands stays as it is
 			local f = blow.feet[i]
 			out += (base:VectorToWorldSpace(blow.d) * f[1] + UP * f[2]) * blow.still * blow.stand + base:VectorToWorldSpace(thrown.Position * FLAT) * (1 - blow.still)
 		end
 		foot.cf = CF(out) * tip * ANG(0, foot.turn, 0) * want2
+		if mode ~= "raw" then -- heel and toes stay above the ground, however the foot is tilted
+			local n = tip.UpVector
+			local under = foot.h + abs(foot.cf.LookVector:Dot(n)) * leg.half + abs(foot.cf.RightVector:Dot(n)) * leg.wide * 0.8 - leg.sole * (1 - foot.cf.UpVector:Dot(n)) - out.Y
+			if under > 0 then
+				foot.cf += UP * under
+			end
+		end
+		foot.ankle = foot.cf.Position + (mode == "raw" and cf.UpVector or tip.UpVector) * leg.sole
 	end
 	local changed = g.mode ~= mode and (mode == "raw" or g.mode == "raw")
 	g.moving, g.stood, g.mode = moving, mode == "still", mode
@@ -716,7 +781,7 @@ function Gait.step(g, dt, blow)
 		shift = base:VectorToObjectSpace(astray) * FLAT * 0.4
 		shift = shift.Magnitude > 0.5 and shift.Unit * 0.5 or shift
 	end
-	g.shift = toward(g.shift, shift, 9, dt)
+	follow(g, "shift", shift, 14, dt)
 	local sunk = 0
 	if mode == "go" or mode == "still" then
 		sunk = clamp(min(g.feet[1].h, g.feet[2].h) - base.Y, -0.8, 0) * (moving and 0.6 or 1)
@@ -724,7 +789,7 @@ function Gait.step(g, dt, blow)
 			if foot.down and not foot.step then
 				local leg = g.legs[i]
 				local hip = base * (hips + H * (leg.hip * V3(1, 0, 1)))
-				local ankle = foot.cf * V3(0, leg.sole, 0)
+				local ankle = foot.ankle
 				local flat = ((hip - ankle) * FLAT).Magnitude
 				local L = (leg.x + leg.y) * 0.995
 				local most = ankle.Y + math.sqrt(max(0.2, L * L - flat * flat))
@@ -756,9 +821,9 @@ function Gait.step(g, dt, blow)
 			local s, u2 = g.sill, g.sill.u
 			local on = 0
 			if i == 1 then
-				on = smooth((u2 - 0.24) / 0.1) * (1 - smooth((u2 - 0.62) / 0.06))
+				on = smooth((u2 - 0.16) / 0.2) * (1 - smooth((u2 - 0.6) / 0.16))
 			elseif name == "VaultSlow" then
-				on = smooth((u2 - 0.26) / 0.08) * (1 - smooth((u2 - 0.62) / 0.06))
+				on = smooth((u2 - 0.18) / 0.18) * (1 - smooth((u2 - 0.62) / 0.12))
 			end
 			if on > 0.01 then
 				local across = s.into:Cross(UP)
@@ -789,18 +854,19 @@ function Gait.step(g, dt, blow)
 		local leg, foot = g.legs[i], g.feet[i]
 		local hip = hips + H * (leg.hip * V3(1, 0, 1))
 		local F = world:ToObjectSpace(foot.cf)
-		local ankle = F * V3(0, leg.sole, 0)
+		local ankle = world:PointToObjectSpace(foot.ankle)
+		local near = 0.66 * size - (ankle - hip).Magnitude
+		if near > 0 then -- so near to the hip a leg would spin: it goes round
+			ankle += V3((i == 1 and -1 or 1) * 0.75, -0.65, 0) * near
+		end
 		local toe, ahead = F.LookVector, H.LookVector
 		local pole = V3(toe.X + ahead.X, 0, toe.Z + ahead.Z)
 		pole = pole.Magnitude > 0.05 and pole.Unit or V3(0, 0, -1)
 		pole = ANG(0, (i == 1 and 1 or -1) * P[i == 1 and 13 or 16].X, 0) * pole
 		if mode == "raw" then
 			pole = H * V3((i == 1 and -1 or 1) * 0.7, 0, -1)
-		elseif ankle.Y - hip.Y > -0.4 then -- the thigh is raised: the knee points up too
-			pole = (pole + UP * 0.8).Unit
 		end
-		local up, side3, bend = limb(ankle - hip, leg.x, leg.y, pole)
-		local X = side3:Dot(H.RightVector) < 0 and -side3 or side3
+		local up, X, bend = limb(ankle - hip, leg.x, leg.y, pole:Cross(H.UpVector))
 		local T = CFrame.fromMatrix(ZERO, X, -up, X:Cross(-up))
 		local knee = hip + T * leg.long
 		local a, b = T * ANG(-bend, 0, 0), T * ANG(bend, 0, 0)

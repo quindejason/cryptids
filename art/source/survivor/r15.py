@@ -142,13 +142,16 @@ def leg_ik(P, side):
     way = unit(np.array([ahead[0] + toe[0], 0, ahead[2] + toe[2]]))
     a = math.radians(-out * s)
     way = np.array([way[0] * math.cos(a) + way[2] * math.sin(a), 0, -way[0] * math.sin(a) + way[2] * math.cos(a)])
-    if v[1] > -.4:      # the thigh is raised: the knee points up too
-        way = unit(way + np.array([0, .8, 0]))
     a_, b_ = -BODY["knee"][1], -BODY["ankle"][1]
-    up, side_, y, bend = two_bone(v, a_, b_, way)
-    X = -side_ if side_ @ (P.H @ np.array([1.0, 0, 0])) < 0 else side_
-    Z = np.cross(X, y)
-    T = np.stack([X, y, Z], 1)
+    # built on the hinge of the knee, not on where the knee points: a heel that comes up behind would turn that over from one picture to the next (same in Client/Gait)
+    d = unit(v)
+    X = np.cross(way, P.H[:, 1])
+    X = unit(X - d * (X @ d))
+    r = min(max(np.linalg.norm(v), abs(a_ - b_) + .03), (a_ + b_) * .9985)
+    bend = math.pi - math.acos(min(max((a_ * a_ + b_ * b_ - r * r) / (2 * a_ * b_), -1), 1))
+    lead = math.acos(min(max((a_ * a_ + r * r - b_ * b_) / (2 * a_ * r), -1), 1))
+    y = -(d * math.cos(lead) + np.cross(X, d) * math.sin(lead))
+    T = np.stack([X, y, np.cross(X, y)], 1)
     knee = hipat + T @ BODY["knee"]
     C = T @ rot(-math.degrees(bend), 0, 0)
     at = knee + C @ BODY["ankle"]
@@ -160,7 +163,8 @@ def leg_ik(P, side):
 
 def arm_ik(v, s, out):
     """The wrist at v, seen from the shoulder in the chest's space. The elbow is a hinge half a stud beside the shoulder, along its own axis: so the bend
-    follows from the distance alone, and what is left is to turn the whole arm about the line to the hand until the elbow hangs down and out."""
+    follows from the distance alone, and what is left is to turn the whole arm about the line to the hand until that axis lies as it should. (Steered by where the elbow points instead,
+    a straight arm spins about itself, because the hinge is beside it.)"""
     off, x, y = BODY["elbow"][0] * s, -BODY["elbow"][1], -BODY["wrist"][1]
     r = min(max(math.sqrt(max(v @ v - off * off, 0)), abs(x - y) + .12), (x + y) * .9985)
     bend = math.pi - math.acos(min(max((x * x + y * y - r * r) / (2 * x * y), -1), 1))
@@ -169,9 +173,9 @@ def arm_ik(v, s, out):
     c = np.cross(a, b)
     T = from_rotvec(unit(c) * math.atan2(np.linalg.norm(c), a @ b)) if np.linalg.norm(c) > 1e-6 else np.eye(3)
     o = math.radians(out)
-    pole = np.array([s * math.sin(o), -math.cos(o), .5 * math.cos(o)])
-    e = T @ np.array([off, -x, 0])
-    e, q = e - b * (e @ b), pole - b * (pole @ b)
+    hinge = np.array([math.cos(o), s * math.sin(o), 0])       # which way the hinge of the elbow lies. Hand in front: the elbow hangs down, by "out" to the side. Hand down: it points back
+    e = T @ np.array([1.0, 0, 0])
+    e, q = e - b * (e @ b), hinge - b * (hinge @ b)
     T = from_rotvec(b * math.atan2(np.cross(e, q) @ b, e @ q)) @ T
     return T, rot(math.degrees(bend), 0, 0)
 

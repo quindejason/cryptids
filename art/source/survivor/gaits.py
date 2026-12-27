@@ -1,6 +1,10 @@
 """Walking, running and sneaking, written from how people really move (joint angles over one stride, Perry & Burnfield; Novacheck 1998 for running).
 Time runs from 0 to 1 over one stride: the left foot lands at 0, the right one at .5. stride = studs of ground covered in it, stand = how much of it a foot is down: while it is, it goes back as fast as the ground."""
 import math
+import numpy as np
+from r15 import BODY, S, curve, rot
+
+HALF, SOLE = .5 * S, float(-BODY["sole"][1])     # half a foot, and the ankle above the sole
 
 
 def shift(keys, by):
@@ -32,19 +36,23 @@ def wave(mean, amp, at, n=1, steps=8):
 def add(*parts):
     """Sums of waves, sampled often enough."""
     n = 32
-    from r15 import curve
     return [(i / n, tuple(float(sum(curve(p, i / n, 1)[j] for p in parts)) for j in range(len(parts[0][0][1])))) for i in range(n)]
 
 
 def legs(wide, toe, land, off, stand, sole, swing):
     """land / off: where the foot lands and leaves (z). sole: [heel strike, toe off]. swing: [(share of the swing, z, y, sole)]."""
-    f, s = [], []
-    f += [(0, (-wide, .0 if sole[0] <= 0 else .06, land)), (stand * .5, (-wide, 0, (land + off) / 2), "line"), (stand * .72, (-wide, .0, land + (off - land) * .72), "line")]
-    up = .50 * math.sin(math.radians(-sole[1]))
-    f += [(stand, (-wide, up, off - .05), "line")]
-    s += [(0, (sole[0], toe, 0)), (min(.10, stand * .3), (0, toe, 0)), (stand * .6, (0, toe, 0)), (stand, (sole[1], toe, 0))]
-    for k, z, y, a in swing:
-        f.append((stand + (1 - stand) * k, (-wide, y, z)))
+    s = [(0, (sole[0], toe, 0)), (min(.10, stand * .3), (0, toe, 0)), (stand * .6, (0, toe, 0)), (stand, (sole[1], toe, 0))]
+    # a foot rolls: over the heel when it comes down, over the toes when it leaves. The part on the ground stays where it is, the ankle goes round it
+    f, n = [], 12
+    for i in range(n + 1):
+        t = stand * i / n
+        tilt = curve(s, t)[0]
+        half = -HALF if tilt < 0 else HALF
+        F = rot(tilt, 0, 0)
+        at = np.array([0, 0, land + (off - land) * i / n + half]) + F @ np.array([0, SOLE, -half])
+        f.append((t, (-wide, at[1] - SOLE, at[2]), "line"))
+    for k, z, y, a, *side in swing:     # side: so much further out than the foot stands
+        f.append((stand + (1 - stand) * k, (-wide - sum(side), y, z)))
         s.append((stand + (1 - stand) * k, (a, toe, 0)))
     return {"stride": (off - land) / stand, "stand": stand, "lfoot": f, "lsole": s, "rfoot": other(f, (-1, 1, 1)), "rsole": other(s, (1, -1, -1))}
 
@@ -61,7 +69,7 @@ Jog.update({
     "lwrist": wave((6, 0, 0), (-8, 0, 0), .10), "rwrist": wave((6, 0, 0), (8, 0, 0), .10),
 })
 # for their life
-Sprint = dict(long=1, loop=True, **legs(.38, 2, -1.02, 1.34, .25, (-6, -52), [(.16, 1.75, .95, -95), (.36, 1.05, 1.42, -88), (.60, -.55, 1.22, -22), (.82, -1.62, .66, 12), (.94, -1.38, .22, 4)]))
+Sprint = dict(long=1, loop=True, **legs(.38, 2, -1.02, 1.34, .25, (-6, -52), [(.16, 1.36, .80, -86), (.36, 1.08, 1.08, -82), (.60, -.55, .98, -22), (.82, -1.56, .58, 12), (.94, -1.38, .22, 4)]))
 Sprint.update({
     "hips": add(wave((0, -.17, -.06), (0, .13, 0), .40, 2), wave((0, 0, 0), (-.03, 0, 0), .14)),
     "turn": add(wave((-13, 0, 0), (0, -11, 0), .94), wave((0, 0, 0), (1.6, 0, 0), .05, 2), wave((0, 0, 0), (0, 0, -4), .14)),
@@ -83,7 +91,7 @@ Walk.update({
 })
 # low, on the balls of their feet, every step placed. The game lowers the root by 1.16 studs when they crouch: hips are seen from that lower root
 CROUCH = 1.16
-Creep = dict(long=1, loop=True, low=CROUCH, **legs(.52, 12, -1.18, 1.12, .52, (4, -40), [(.22, .95, .42, -52), (.52, -.20, .52, -26), (.82, -1.06, .24, 2)]))
+Creep = dict(long=1, loop=True, low=CROUCH, **legs(.52, 12, -1.18, 1.12, .52, (4, -40), [(.22, .95, .36, -48, .08), (.52, -.20, .30, -18, .30), (.82, -1.06, .18, 2, .10)]))
 Creep.update({
     "hips": add(wave((0, .04, .30), (0, .045, 0), .30, 2), wave((0, 0, 0), (-.10, 0, 0), .30)),
     "turn": add(wave((-24, 0, 0), (0, -8, 0), .98), wave((0, 0, 0), (0, 0, -4), .15)),
