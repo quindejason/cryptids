@@ -1197,3 +1197,11 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - `CasePose` ran for the lobby. The old figure is `ServerStorage.Backup_2026-12-27_SpecimenElSilbon`, the scripts `Backup_2026-12-27_Sack_scripts`.
 - **Seen:** the first 10 seconds of his film, nobody flips. **Not seen:** the figure in the lobby (my picture was black).
 - **A hit you can feel:** all six monsters landed a hit as a real player, and Krampus, the Yeti and Bigfoot also missed once. No script errors. How it looks was checked by its own Claude, not by me.
+
+### 2026-12-27 02:37 ET | bradyf81's Claude (moves)
+**Finishers slower with a camera that glides, moves that flow into each other, lobby poses. All six monsters. In `main`, not in the shared place, not live.** How, numbers and tools: `method/finishers.md`.
+- **Finishers:** slower at the key moments, camera out of the eyes and back without a jump, plants in between turn nearly invisible for the killer and the victim, no tip across the picture. They end after 2.8 to 4.5 s, and the monster stays where it is (the Skinwalker strolls off as its victim, as before).
+- **Skinwalker:** the borrowed body stays until the camera is back, no floating torch, no standing up while it changes, 0 of 5,568 frames with the borrowed face in its own view.
+- **Wendigo's finisher and Bigfoot's dust** redone: the dust now runs with the wave.
+- **Tested in Studio, bots only:** finisher and all moves of all six from outside, the finisher through the victim's eyes for all six, hiding with one costume, console without script errors.
+- **Not tested:** real people, a phone, `Client/Serpent`, saving somebody during a kill, the lobby in the shared place, windows. The hands in the tasks are left to the simple tasks.

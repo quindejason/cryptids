@@ -6,6 +6,7 @@ local View = require(script.Parent.View)
 local Bodies = require(script.Parent.Bodies)
 local Swings = require(ReplicatedStorage.Shared.Swings)
 local Impact = require(ReplicatedStorage.Shared.Impact)
+local Moves = require(ReplicatedStorage.Shared.Moves)
 local GuiService = game:GetService("GuiService")
 local Eyes = require(script.Parent.Eyes)
 local Hud = require(script.Parent.Hud)
@@ -287,30 +288,34 @@ function On.KillStart(monster, victim)
 		Swings.stop()
 		Hud.hit(true)
 	end
+	local id = monster:GetAttribute("CryptidId")
+	local function on(at, ...) -- at that moment of the finisher, however slowly it goes by (Shared/Moves)
+		task.delay(Moves.real(id, at), ...)
+	end
 	if rootOf(monster) then
 		local whole = Whole[voice("")]
-		Sounds.at(whole or voice("Attack"), rootOf(monster), 1, whole and 160 or 120)
+		Sounds.at(whole or voice("Attack"), rootOf(monster), 1, whole and 160 or 120, whole and 1 - Moves.slower(id) / Moves.seconds(id) or nil) -- a whole kill in one sound is stretched with it
 		if voice("") == "ElSilbon" then -- he whistles while he packs you in
 			local last = Sounds.hit("SilbonSoft", 0.7, { at = rootOf(monster), range = 80, speed = 1.7 })
-			task.delay(1.6, Sounds.fade, last, 0.2)
+			on(1.6, Sounds.fade, last, 0.2)
 		elseif voice("") == "Krampus" then -- he looks you in the face, and shakes his head
-			task.delay(0.25, Sounds.at, "KrampusBreath", rootOf(monster), 1.1, 70)
+			on(0.25, Sounds.at, "KrampusBreath", rootOf(monster), 1.1, 70)
 		elseif voice("") == "Wendigo" then -- its scream comes last
-			task.delay(0.68, iceUp, monster, victim)
+			on(0.68, iceUp, monster, victim)
 		elseif voice("") == "Bigfoot" then -- a breath in your face, then the roar
-			task.delay(0.94, Sounds.hit, "BigfootRoar", 1, { at = rootOf(monster), range = 240, lead = 0.3 })
-			task.delay(1, shakeFrom, rootOf(monster).Position, 60, 0.9)
-			task.delay(2.08, slamDown, monster, victim)
+			on(0.94, Sounds.hit, "BigfootRoar", 1, { at = rootOf(monster), range = 240, lead = 0.3 })
+			on(1, shakeFrom, rootOf(monster).Position, 60, 0.9)
+			on(2.08, slamDown, monster, victim)
 		elseif voice("") == "Mothman" then
-			task.delay(2.36, toDust, monster, victim)
+			on(2.36, toDust, monster, victim)
 		elseif voice("") == "Yeti" then -- he smells you first. The roar comes with the second squeeze
-			task.delay(0.5, Sounds.at, "YetiSniff", rootOf(monster), 1.2, 70)
-			task.delay(1.42, Sounds.hit, "YetiRoar", 1, { at = rootOf(monster), range = 240, lead = 0.3 })
+			on(0.5, Sounds.at, "YetiSniff", rootOf(monster), 1.2, 70)
+			on(1.42, Sounds.hit, "YetiRoar", 1, { at = rootOf(monster), range = 240, lead = 0.3 })
 		elseif not whole then
 			Sounds.at(voice("Roar"), rootOf(monster), 0.8, 150)
 		end
 		for _, blow in Blows[View.State:GetAttribute("Cryptid")] do
-			task.delay(blow[1] - 0.04, function()
+			on(math.max(0, blow[1] - 0.04), function()
 				if monster:GetAttribute("Killing") and rootOf(monster) then -- unless somebody saved them
 					Sounds.hit(blow[2], blow[3], { at = rootOf(monster), range = 110, speed = blow[4] })
 					if mine(victim) then
@@ -553,22 +558,52 @@ function On.Charmed(monster, id, seconds, at)
 	end
 end
 
+-- The dust of the stomp is where it slows people, at every moment (Game/Combat, WAVE: from 12 studs on, 90 studs a second): who sees it at their
+-- feet has to be in the air. Before, it was a cloud that stayed behind him, while the slowness was already past you.
+local FRONT, WAVE = 22, 90 -- places around the ring, studs a second
+local SMOKE = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.28), NumberSequenceKeypoint.new(0.3, 0.5), NumberSequenceKeypoint.new(1, 1) })
+local function front(position, range)
+	local look = RaycastParams.new()
+	look.FilterType, look.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, View.actors()
+	local around = {}
+	for i = 1, FRONT do
+		local a = i / FRONT * 2 * math.pi
+		local at = ghostPart({ Size = Vector3.new(1, 0.2, 1), Transparency = 1, CFrame = CFrame.new(position) })
+		local smoke = View.make("ParticleEmitter", {
+			Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(134, 118, 96)), LightInfluence = 0.85, Rate = 0, Lifetime = NumberRange.new(0.7, 1.5), Drag = 3,
+			Speed = NumberRange.new(3, 9), SpreadAngle = Vector2.new(50, 50), Size = NumberSequence.new(2.2, 5.5), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-50, 50), Transparency = SMOKE, EmissionDirection = Enum.NormalId.Top,
+		}, at)
+		local clods = View.make("ParticleEmitter", {
+			Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(Color3.fromRGB(52, 42, 32)), LightInfluence = 1, LightEmission = 0, Rate = 0, Lifetime = NumberRange.new(0.4, 0.8),
+			Speed = NumberRange.new(12, 24), SpreadAngle = Vector2.new(35, 35), Acceleration = Vector3.new(0, -70, 0), Size = NumberSequence.new(0.45, 0.2), Rotation = NumberRange.new(0, 360), EmissionDirection = Enum.NormalId.Top,
+		}, at)
+		Debris:AddItem(at, 3)
+		around[i] = { way = Vector3.new(math.cos(a), 0, math.sin(a)), at = at, smoke = smoke, clods = clods }
+	end
+	local start, done = os.clock(), 7
+	while done < range do
+		local far = math.min(12 + (os.clock() - start) * WAVE, range)
+		while done < far do
+			done = math.min(done + 5, range)
+			for _, f in around do
+				local hit = workspace:Raycast(position + f.way * done + Vector3.new(0, 5, 0), Vector3.new(0, -24, 0), look)
+				if hit then
+					f.at.CFrame = CFrame.new(hit.Position)
+					f.smoke:Emit(2)
+					f.clods:Emit(1)
+				end
+			end
+		end
+		task.wait()
+	end
+end
+
 function On.Slam(position, range)
-	local far = (range or 32) / 32
 	shakeFrom(position, 130, 1.4)
 	Sounds.at("GroundSlam", position, 0.75, 260)
 	Sounds.at("Boom", position, 1, 320, 0.7)
 	Sounds.at("RockFall", position, 0.7, 110)
-	-- a low wall of dust runs out over the ground, as far as it slows people
-	local dust = ghostPart({ Size = Vector3.new(0.5, 7, 7), Transparency = 1, CFrame = CFrame.new(position - Vector3.new(0, 4.6, 0)) * CFrame.Angles(0, 0, math.pi / 2) })
-	local wave = View.make("ParticleEmitter", {
-		Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(108, 96, 80)), LightInfluence = 1, Rate = 0, Lifetime = NumberRange.new(0.8, 1.7), Drag = 1.6,
-		Shape = Enum.ParticleEmitterShape.Cylinder, ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface, ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward, EmissionDirection = Enum.NormalId.Right,
-		Speed = NumberRange.new(34 * far, 62 * far), Size = NumberSequence.new(2.4, 7), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-40, 40),
-		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(0.4, 0.75), NumberSequenceKeypoint.new(1, 1) }),
-	}, dust)
-	wave:Emit(110 * far)
-	Debris:AddItem(dust, 3)
+	task.spawn(front, position, range or 32)
 end
 
 local Move = { Chupacabra = "Fold", Mothman = "Rise", Bigfoot = "Slam", Yeti = "Whiteout", Wendigo = "Call", Krampus = "Chain", LochNess = "Hiss" }

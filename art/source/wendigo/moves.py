@@ -79,7 +79,9 @@ SPEC = {
         # one motion: it runs into you with both arms, the same push throws its own head back, and the head comes down with everything it has
         (0, {"Hips": (-16, 0, 0), "Waist": (-26, 0, 0), "Head": (-6, 0, 0), "Shift": (0, -.05, 0), "LeftShoulder": (58, 0, 20), "RightShoulder": (58, 0, 20), "LeftElbow": (54, 0, 0), "RightElbow": (54, 0, 0), "LeftHand": (0, 1, 0), "RightHand": (0, 1, 0), "Jaw": (.3, 0, 0)}),
         (.14, {"Hips": (-14, 0, 0), "Waist": (-22, 0, 0), "Head": (0, 0, 0), "Shift": (0, -.04, -.04), "LeftShoulder": (92, 0, 14), "RightShoulder": (92, 0, 14), "LeftElbow": (12, -30, 0), "RightElbow": (12, -30, 0), "LeftWrist": (0, 0, 55), "RightWrist": (0, 0, 55), "LeftHand": (0, .6, 0), "RightHand": (0, .6, 0), "Jaw": (.6, 0, 0), "RightStep": (.1, 1.2, 4)}),
-        (.46, {"Hips": (8, 0, 0), "Waist": (24, 0, 0), "Head": (36, 0, 0), "Shift": (0, .0, .06), "LeftShoulder": (138, 0, 58), "RightShoulder": (138, 0, 58), "LeftElbow": (36, 0, 0), "RightElbow": (36, 0, 0), "LeftWrist": (0, 0, 20), "RightWrist": (0, 0, 20), "LeftHand": (.25, .6, 0), "RightHand": (.25, .6, 0), "Jaw": (.95, 0, 0), "LeftStep": (.3, .5, 8), "RightStep": (.3, 1.2, 8)}),
+        # it follows them down: bent over them, one claw out to hold them, the other drawn back over its shoulder, and only the head goes up
+        (.30, {"Hips": (-32, 8, 0), "Waist": (-46, 14, 0), "Head": (-6, 0, 6), "Shift": (0, -.16, -.20), "LeftShoulder": (70, 0, -12), "LeftElbow": (10, 0, 0), "LeftWrist": (12, 0, 0), "LeftHand": (.1, 1, 0), "RightShoulder": (98, 0, 54), "RightElbow": (50, 0, 0), "RightWrist": (-34, 0, 0), "RightHand": (.55, 1, 0), "Jaw": (.7, 0, 0), "Knees": (.35, 0, 0), "LeftStep": (.3, 1.3, 6), "RightStep": (.3, 2.1, 6)}),
+        (.48, {"Hips": (-36, 10, 0), "Waist": (-46, 20, 0), "Head": (0, 0, -5), "Shift": (0, -.24, -.24), "LeftShoulder": (58, 0, -8), "LeftElbow": (14, 0, 0), "LeftWrist": (26, 0, 0), "LeftHand": (.2, 1, 0), "RightShoulder": (104, 0, 56), "RightElbow": (44, 0, 0), "RightWrist": (-40, 0, 0), "RightHand": (.6, 1, 0), "Jaw": (1, 0, 0), "Knees": (.35, 0, 0), "LeftStep": (.3, 1.3, 6), "RightStep": (.3, 2.1, 6)}),
         (.70, dict(DOWN, **down((75, 32, 59), (33, 0, 2), (12, 2, 63)), Head=(-120, 0, 0), Jaw=(.1, 0, 0)), "snap"),
         (.80, dict(DOWN, **down((81, 28, 63), (39, 1, 2), (9, -1, 59)), Hips=(-51, 0, 0), Waist=(-66, 0, 0), Head=(-124, 0, 3), Shift=(0, -.55, 0), Jaw=(0, 0, 0))),
         # it tears the antlers out of the ice, and screams in your face
@@ -92,10 +94,10 @@ SPEC = {
     # where that puts you: { seconds, the middle of your body, where you face, where your head points }
     "Victim": {"near": 3.6, "limp": 1.05, "ends": "still", "astride": 1.55, "fight": (70, 46, 50), "loose": (24, 40, 30), "keys": [
         (.12, (0, -2.9, -3.9), (0, .12, 1), (0, 1, -.12), "snap"),
-        (.24, (0, -3.0, -4.7), (0, .62, .8), (0, .8, -.62)),
-        (.42, (0, -5.35, -4.3), (0, 1, .06), (0, .06, -1)),
-        (.50, (0, -5.15, -3.9), (0, 1, .14), (0, .14, -1)),
-        (.62, (0, -5.35, -3.2), (0, 1, .03), (0, .03, -1)),
+        (.24, (0, -3.3, -4.5), (0, .62, .8), (0, .8, -.62)),
+        (.42, (0, -5.35, -3.7), (0, 1, .06), (0, .06, -1)),
+        (.50, (0, -5.22, -3.4), (0, 1, .14), (0, .14, -1)),
+        (.62, (0, -5.35, -2.9), (0, 1, .03), (0, .03, -1)),
         (.80, (0, -5.38, -2.4), (0, 1, 0), (0, 0, -1)),
         (2.0, (0, -5.38, -2.0), (0, 1, 0), (0, 0, -1)),
     ]},

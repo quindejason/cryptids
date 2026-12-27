@@ -1,10 +1,14 @@
 --[[ A cryptid in its glass case in the lobby, standing the way it stands in the game, and not with its arms hanging like a doll's
      (Brady, 27 Dec 2026: "In the lobby el silbon doesn't hold sack with his arm"). Swaps the one that is there:
          require(ServerStorage.CinemaBuilders.CasePose:Clone())("ElSilbon")
-     The pose is worked out once by Client/Motion and then fixed, so it costs nothing in the lobby. pose = a name in its Poses. ]]
+     The pose is worked out once by Client/Motion and then fixed, so it costs nothing in the lobby. pose = a name in its Poses.
+     share = how much of that pose, the rest is Still: the Yeti's hands would go through the glass. All of them, once in Edit:
+         require(ServerStorage.CinemaBuilders.CasePose:Clone())("All") ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-return function(id, pose, folder)
+local ALL = { ElSilbon = { "Still" }, Bigfoot = { "Still" }, Krampus = { "Loom" }, Wendigo = { "Loom" }, Yeti = { "Loom", 0.4 } }
+
+local function stand(id, pose, folder, share)
 	folder = folder or workspace.Lobby.Cases
 	local old = folder:FindFirstChild("Specimen" .. id)
 	local kit = Instance.new("Folder") -- fresh copies, because Studio remembers what it has loaded
@@ -31,6 +35,23 @@ return function(id, pose, folder)
 	body:PivotTo(to * root.CFrame:ToObjectSpace(body:GetPivot()))
 	body.Name, body.Parent = old.Name, folder
 
+	local poses = require(kit.Shared.Moves)[id].Poses
+	if share then
+		local mixed = {}
+		for _, from in { poses.Still, poses[pose] } do
+			for k in from do
+				local a, b = poses.Still[k], poses[pose][k]
+				if type(a or b) == "table" then
+					mixed[k] = {}
+					for i = 1, 3 do
+						local x, y = a and a[i] or 0, b and b[i] or 0
+						mixed[k][i] = x + (y - x) * share
+					end
+				end
+			end
+		end
+		poses.InCase, pose = mixed, "InCase"
+	end
 	local m = require(kit.Client.Motion).new(body, id)
 	m.preview, m.time = true, 1
 	-- the feet feel for the ground they stand on, and the case may have nothing there that can be felt
@@ -59,4 +80,14 @@ return function(id, pose, folder)
 	old:Destroy()
 	kit:Destroy()
 	return body
+end
+
+return function(id, pose, folder, share)
+	if id ~= "All" then
+		return stand(id, pose, folder, share)
+	end
+	for who, how in ALL do
+		stand(who, how[1], folder, how[2])
+		task.wait()
+	end
 end
