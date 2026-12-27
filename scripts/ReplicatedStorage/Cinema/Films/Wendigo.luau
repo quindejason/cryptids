@@ -118,7 +118,23 @@ return function(f, Film)
 	local LONG1 = 17
 	local SENT = 13.1 -- "Bring them back to the train!"
 	local CREW = { { 33.6, -19 }, { 39.4, -17.2 }, { 35.8, -20.4 }, { 29.6, -16 }, { 42.4, -14.6 }, { 43, -19 }, { 27.6, -19.8 }, { 46, -16 }, { 31, -22.6 }, { 40, -22 } }
+	-- The map's lamps and windows at the ramp are made for a dark round: beside them a white shirt burned out to plain white (27 Dec)
+	local ramplit, glow = {}, 1
+	for _, d in f.map.Scenery.Train:GetDescendants() do
+		if d:IsA("Light") and d.Parent:IsA("BasePart") and (d.Parent.Position - f.c - V3(35, 4, -18)).Magnitude < 27 then
+			table.insert(ramplit, d)
+		end
+	end
+	local function rampLight(k)
+		if k ~= glow then
+			glow = k
+			for _, l in ramplit do
+				f:borrow(l, "Brightness", f:was(l, "Brightness") * k)
+			end
+		end
+	end
 	local function sent(t)
+		rampLight(0.3)
 		for _, d in aside do
 			f:borrow(d, "Pivot", CF(f.c - V3(0, 400, 0)))
 		end
@@ -483,8 +499,8 @@ return function(f, Film)
 				{ 10.5, 12.5, "<red>None</red> of them came back" },
 			},
 			lights = {
-				{ at = V3(36, 11.4, -9), look = V3(35, 2, -18), angle = 95, color = "lamp", power = 0.8, range = 30, shadow = false },
-				flame("Lantern", 0.7, 14), flame("Lantern2", 0.7, 12), flame("Lantern4", 0.7, 12),
+				{ at = V3(36, 11.4, -9), look = V3(35, 2, -18), angle = 95, color = "lamp", power = 0.5, range = 30, shadow = false },
+				flame("Lantern", 0.4, 14), flame("Lantern2", 0.4, 12), flame("Lantern4", 0.4, 12),
 				{ at = V3(8, 16, -52), look = V3(30, 3, -18), angle = 60, color = "cold", power = 0.9, range = 60, shadow = false },
 			},
 			act = sent,
@@ -517,6 +533,7 @@ return function(f, Film)
 				{ at = V3(-4, 9, -86), look = V3(-15.5, 2, -92.5), angle = 60, color = "cold", power = 1.1, range = 30, shadow = false },
 			},
 			act = function(t)
+				rampLight(1)
 				buried(0)
 				caller(t)
 			end,
