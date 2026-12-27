@@ -32,6 +32,9 @@ end
 function Spots.find(kit, count, o)
 	local map, rng = kit.map, kit.rng
 	local at, half = middle(map)
+	if kit.fit then -- only a part of the map is open tonight (Game/Fit)
+		at, half = kit.fit.at, kit.fit.half
+	end
 	local size = o.size or Vector3.new(4, 5, 4)
 	local down = RaycastParams.new()
 	down.FilterDescendantsInstances = { workspace.Terrain, map }
@@ -45,7 +48,7 @@ function Spots.find(kit, count, o)
 
 	local function ground(p)
 		local hit = workspace:Raycast(Vector3.new(p.X, at.Y + 200, p.Z), Vector3.new(0, -400, 0), down)
-		if hit and hit.Instance == workspace.Terrain and hit.Material ~= Enum.Material.Water and hit.Normal.Y > 0.93 then
+		if hit and (not kit.fit or kit.fit.inside(p)) and hit.Instance == workspace.Terrain and hit.Material ~= Enum.Material.Water and hit.Normal.Y > 0.93 then
 			return hit.Position
 		end
 		return nil

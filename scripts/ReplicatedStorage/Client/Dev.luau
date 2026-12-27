@@ -138,6 +138,15 @@ local function nextRound(p)
 		end)
 	end
 
+	r = row(p, "MAP SIZE", 2) -- Game/Fit. Only maps that have a small part
+	for _, o in { { false, "By lobby size" }, { "Small", "Small" }, { "Full", "All of it" } } do
+		choice(r, o[2], 110, function()
+			return (chosen.TestMap or false) == o[1]
+		end, function()
+			ask("Set", "TestMap", o[1] or nil)
+		end)
+	end
+
 	r = row(p, "PLAY AS", 2)
 	local function playing()
 		return chosen.TestWatch and "Watch" or chosen.TestRole or "Random"

@@ -11,6 +11,7 @@ local Bots = require(script.Parent.Bots)
 local Calls = require(script.Parent.Calls)
 local Combat = require(script.Parent.Combat)
 local Dev = require(script.Parent.Dev)
+local Fit = require(script.Parent.Fit)
 local Kit = require(script.Parent.Kit)
 local Last = require(script.Parent.Last)
 local Odds = require(script.Parent.Odds)
@@ -279,10 +280,15 @@ function Round.playOne()
 	-- The cryptid decides the map. Nobody is told before the roll, but the map goes up while only the name card stands there:
 	-- it stops the picture for almost half a second, and the roll has to run smoothly.
 	local id = test("TestCryptid") or Config.Ready[rng:NextInteger(1, #Config.Ready)]
-	local map
+	local map, fit
+	local crowd = #players
+	if bots then
+		crowd = math.max(crowd, (test("TestSurvivors") or Config.StudioSurvivorBots) + 1)
+	end
 	local function raise()
 		map = ServerStorage.Maps[id]:Clone()
 		map.Name = "ActiveMap"
+		fit = Fit.new(map, id, crowd, test("TestMap")) -- few people: only a part of the map
 		map.Parent = workspace
 	end
 	if not test("TestQuick") then
@@ -374,6 +380,7 @@ function Round.playOne()
 	local winner, text = "Nobody", "The case file closed by itself."
 	if count > 0 and Actors.cryptid() then
 		kit = Kit.new(map, count)
+		kit.fit = fit
 		local flares = math.max(Config.Stun.MinFlares, math.ceil(count * Config.Stun.FlaresPerSurvivor))
 		local half = flares // 2
 		for i = 1, math.max(half, #kit.boxes.all // 4) do -- half of them in chests and closets, and some more: a chest has to be worth a look
@@ -398,6 +405,9 @@ function Round.playOne()
 			local seconds = Config.cutsceneSeconds(id)
 			phase("Cutscene", seconds)
 			Skip.wait(seconds) -- shorter when 90% want to skip it
+		end
+		if fit then
+			fit:close()
 		end
 
 		-- 5. The hunt

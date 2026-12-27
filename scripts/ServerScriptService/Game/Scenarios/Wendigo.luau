@@ -213,7 +213,7 @@ return function(kit)
 		new(i % 3 == 2 and walker or graves[i % #graves + 1], cf)
 	end
 	for _, place in graves do -- the map's own: only if there was no room for enough of them. No glove in the snow without somebody
-		if #lost < many then
+		if #lost < many and (not kit.fit or kit.fit.inside(place.Position)) then
 			lose(place)
 		else
 			place.Mound:Destroy()

@@ -3,7 +3,7 @@
      in Studio. Every request is checked here. A client that asks without the rank is ignored.
        Dev.value(name)   what the menu chose for the next round, or in Studio the attribute of the same name on this
                          folder's parent (Game): TestCryptid, TestRole, TestSurvivors, TestBots, TestSkipCutscene,
-                         TestQuick, TestPeace, TestWatch, TestHold, TestWeather
+                         TestQuick, TestPeace, TestWatch, TestHold, TestWeather, TestMap
        Dev.who           the developer who pressed Start: "play as" is about them
        Dev.cut           true = drop everything and begin the next round now (Round)
      When the last developer leaves a server, everything they chose is forgotten. ]]
@@ -89,6 +89,7 @@ local Choices = {
 		return type(v) == "string" and Weather.Names[v] ~= nil
 	end,
 	TestRole = among("Survivor", "Cryptid"),
+	TestMap = among("Small", "Full", "North", "South", "East", "West"),
 	TestSurvivors = function(v)
 		return type(v) == "number" and v % 1 == 0 and v >= 1 and v < Config.MaxPlayers
 	end,
