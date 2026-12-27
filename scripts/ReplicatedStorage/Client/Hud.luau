@@ -42,10 +42,16 @@ end
 local goal = View.say(inner, 24, { Size = UDim2.fromOffset(440, 30), LayoutOrder = 2, TextXAlignment = Left, TextYAlignment = Top })
 local progress = View.frame(inner, { Size = UDim2.fromOffset(440, 18), LayoutOrder = 3 })
 list(progress, Enum.FillDirection.Horizontal, 5, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
+-- What is counted is a tally, stroke by stroke as in a notebook: pale while it is open, full once it is done. (They were small outlined
+-- boxes, which read as a form to fill in: polish pass, 27 Dec.) No stroke stands quite straight, and each one always leans the same way.
+local function tally(parent, i, high)
+	local t = View.frame(parent, { Size = UDim2.fromOffset(4, high), LayoutOrder = i, BackgroundColor3 = View.Bone, BackgroundTransparency = 0.75, Rotation = ((i * 37) % 11 - 5) * 1.6 })
+	View.make("UICorner", { CornerRadius = UDim.new(0, 2) }, t)
+	return t
+end
 local ticks = {}
 for i = 1, 15 do
-	ticks[i] = View.frame(progress, { Size = UDim2.fromOffset(18, 8), LayoutOrder = i, BackgroundColor3 = View.Bone, BackgroundTransparency = 0 })
-	View.make("UIStroke", { Color = View.Bone, Transparency = 0.45 }, ticks[i])
+	ticks[i] = tally(progress, i, 14)
 end
 local goalBar, goalFill = View.bar(progress, UDim2.new(), UDim2.fromOffset(260, 6), View.Bone)
 local count = View.tag(progress, 18, { LayoutOrder = 20, Size = UDim2.fromOffset(90, 18), TextXAlignment = Left })
@@ -54,11 +60,10 @@ View.make("UIPadding", { PaddingLeft = UDim.new(0, 6) }, count)
 local jobs, jobRows = View.frame(inner, { Size = UDim2.fromOffset(440, 58), LayoutOrder = 3, Visible = false }), {}
 for i = 1, 2 do
 	local r = View.frame(jobs, { Position = UDim2.fromOffset(0, (i - 1) * 30), Size = UDim2.fromOffset(440, 28) })
-	list(r, Enum.FillDirection.Horizontal, 6, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
+	list(r, Enum.FillDirection.Horizontal, 7, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
 	local q = { icon = View.icon(r, "Flame", 26, { LayoutOrder = 0 }), boxes = {}, got = 0, at = -9 }
 	for k = 1, 8 do
-		q.boxes[k] = View.frame(r, { Size = UDim2.fromOffset(20, 10), LayoutOrder = k, BackgroundColor3 = View.Bone, BackgroundTransparency = 1 })
-		View.make("UIStroke", { Color = View.Bone, Transparency = 0.45 }, q.boxes[k])
+		q.boxes[k] = tally(r, k, 16)
 	end
 	jobRows[i] = q
 end
@@ -78,7 +83,7 @@ local function showJobs(text)
 				end
 				q.got, q.need = got, need
 				for k, b in q.boxes do
-					b.Visible, b.BackgroundTransparency = k <= need, k <= got and 0 or 1
+					b.Visible, b.BackgroundTransparency = k <= need, k <= got and 0 or 0.75
 				end
 			end
 		end
@@ -126,7 +131,8 @@ local hint = View.say(hints, 21, { Size = UDim2.fromScale(1, 1), TextTransparenc
 
 -- The lobby: the name of the game, and a note about the next case
 local title = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 34), UDim2.fromOffset(470, 130))
-View.image(title, Art.Logo, { Size = UDim2.fromScale(1, 1), ImageColor3 = View.Bone })
+local titleMark = View.image(title, Art.Logo, { Size = UDim2.fromScale(1, 1), ImageColor3 = View.Bone })
+local titleSince -- when you came into the lobby: the name greets you and then leaves the hall to itself
 local lobby = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -30), UDim2.fromOffset(620, 128))
 View.frame(lobby, { Position = UDim2.fromOffset(6, 8), Size = UDim2.fromScale(1, 1), Rotation = -0.6, BackgroundColor3 = View.Black, BackgroundTransparency = 0.55 })
 local note = View.image(lobby, Art.Scrap, { Size = UDim2.fromScale(1, 1), Rotation = -0.6 })
@@ -474,7 +480,11 @@ function Hud.step(dt)
 	Hud.winded = winded
 	local inLobby = phase == "Waiting" or phase == "Countdown"
 
-	lobby.Visible, title.Visible = inLobby, inLobby
+	-- The name stood over the hall the whole time, across its own sign or the moth under the roof (polish pass, 27 Dec). Now it greets you
+	-- for five seconds and fades in two. The hall carries its own name.
+	titleSince = inLobby and (titleSince or os.clock()) or nil
+	titleMark.ImageTransparency = titleSince and math.clamp((os.clock() - titleSince - 5) / 2, 0, 1) or 1
+	lobby.Visible, title.Visible = inLobby, inLobby and titleMark.ImageTransparency < 1
 	if inLobby then -- on a phone with a full lobby the list of chances reaches the middle: the name makes room (Hud.edge, set in Start)
 		local wide, half = gui.AbsoluteSize.X, title.AbsoluteSize.X / 2
 		title.Position = UDim2.new(0, math.max(half + 16, math.min(wide / 2, (Hud.edge or wide) - 10 - half)), 0, 34)
@@ -537,7 +547,7 @@ function Hud.step(dt)
 		goalFill.Size = UDim2.fromScale(max > 0 and math.clamp(at / max, 0, 1) or 0, 1)
 		for i, tick in ticks do
 			tick.Visible = counted and max <= #ticks and i <= max
-			tick.BackgroundTransparency = i <= at and 0 or 1
+			tick.BackgroundTransparency = i <= at and 0 or 0.75
 		end
 		local still = State:GetAttribute("Missing") or "" -- what the job still needs, if it is a list
 		if last and not monster then -- the job can still be finished

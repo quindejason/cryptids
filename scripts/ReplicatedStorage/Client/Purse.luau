@@ -83,14 +83,30 @@ local function bar(parent, x, y, w, h)
 end
 
 -- The lobby's left edge
-local panel = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 20, 0.43, 0), Size = UDim2.fromOffset(236, 148), Visible = false }))
-local shade = View.shade(View.frame(panel, { Size = UDim2.fromOffset(236, 92) }), "Right")
-local levelText = words(shade, 28, { Position = UDim2.fromOffset(12, 6), Size = UDim2.fromOffset(200, 32), TextXAlignment = Left, TextWrapped = false })
-local levelBar = bar(shade, 12, 42, 200, 6)
-local money = words(shade, 19, { Position = UDim2.fromOffset(12, 57), Size = UDim2.fromOffset(212, 24), TextXAlignment = Left, TextWrapped = false })
-local opener = button(panel, { Position = UDim2.fromOffset(0, 100), Size = UDim2.fromOffset(212, 46) })
-words(opener, 19, { Position = UDim2.fromOffset(14, 0), Size = UDim2.new(1, -60, 1, 0), TextXAlignment = Left, TextWrapped = false, Text = "Looks and voice" })
-local cap, setKey = View.key(opener, 26, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -10, 0.5, 0) })
+-- It looks like the right edge (Client/Odds) and like the screen in a round: ivory letters straight on the picture, one thin line, a darkness
+-- behind them that has no edge. No boxes (Brady, 26 Dec, ART_DIRECTION). It was a dark band with an outlined button: polish pass, 27 Dec.
+local panel = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 24, 0.43, 0), Size = UDim2.fromOffset(250, 132), Visible = false }))
+View.shade(View.frame(panel, { Size = UDim2.fromScale(1, 1) }), "Right", 26, 0.1)
+View.frame(panel, { Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.35 }) -- the line
+local levelText = View.say(panel, 34, { Position = UDim2.fromOffset(16, 0), Size = UDim2.fromOffset(230, 40), TextXAlignment = Left, TextWrapped = false })
+local levelTrack = View.frame(panel, { Position = UDim2.fromOffset(16, 46), Size = UDim2.fromOffset(190, 2), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.78 })
+local levelBar = View.frame(levelTrack, { Size = UDim2.fromScale(0, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.05 })
+local money = View.tag(panel, 14, { Position = UDim2.fromOffset(16, 55), Size = UDim2.fromOffset(230, 18), TextXAlignment = Left, TextTransparency = 0.3, TextWrapped = false })
+local opener = View.make("TextButton", { Name = "Looks", Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(0, 84), Size = UDim2.fromOffset(250, 48) }, panel)
+local openerRow = View.frame(opener, { Position = UDim2.fromOffset(16, 12), Size = UDim2.new(1, -16, 0, 24) })
+View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 9), VerticalAlignment = Enum.VerticalAlignment.Center, SortOrder = Enum.SortOrder.LayoutOrder }, openerRow)
+local openerText = View.say(openerRow, 19, { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 24), TextXAlignment = Left, TextWrapped = false, TextTransparency = 0.05, Text = "Looks and voice" })
+local cap, setKey = View.key(openerRow, 20, { LayoutOrder = 1 })
+local openerLine = View.frame(opener, { Position = UDim2.fromOffset(16, 40), Size = UDim2.fromOffset(0, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.3 })
+opener.MouseEnter:Connect(function() -- under the mouse: brighter, and a line runs out under the words
+	openerText.TextTransparency = 0
+	TweenService:Create(openerLine, TweenInfo.new(0.18), { Size = UDim2.fromOffset(openerText.AbsoluteSize.X / math.max(openerText.AbsoluteSize.Y, 1) * 24, 1) }):Play()
+	Sounds.play("Type", 0.12)
+end)
+opener.MouseLeave:Connect(function()
+	openerText.TextTransparency = 0.05
+	TweenService:Create(openerLine, TweenInfo.new(0.18), { Size = UDim2.fromOffset(0, 1) }):Play()
+end)
 
 -- The looks
 local sheet = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(900, 560), BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.015, Active = true, Visible = false }), 900, 560)
@@ -385,7 +401,7 @@ local function tag(on)
 			b:Destroy()
 			tags[p], b = nil, nil
 		end
-		if head and level then
+		if head and level and p ~= Players.LocalPlayer then -- your own level stands at the left edge, not in the middle of your own view
 			if not b then
 				b = View.make("BillboardGui", { Name = "Level", Adornee = head, Size = UDim2.fromOffset(110, 20), StudsOffsetWorldSpace = Vector3.new(0, 1.5, 0), MaxDistance = 45, LightInfluence = 0, ResetOnSpawn = false }, gui.Parent)
 				words(b, 16, { Name = "Text", Size = UDim2.fromScale(1, 1), TextWrapped = false, TextStrokeTransparency = 0.6 })

@@ -865,3 +865,9 @@ Ready for the next batch after Monday's reset: the same voice lines on every map
 - **Me, everything that moves, sounds or decides:** both monsters' bodies and animations, survivors' moves, first-person views, films, sounds, bots, balance, abilities. Scripts: `Client/Motion`, `Effects`, `Eyes`, `Vault`, `Sack`, `Heft`, `Cinema/**`, `Game/Bots`, `Game/Combat`, `Game/Scenarios/ElSilbon` and `Wendigo`, the monsters' blocks in `Shared/Config`.
 - **Handing over:** commits on `main`, a note here with the script names and any step to run once in Edit. Until 18:30 only small, tested fixes for tonight's publish, the rest after it. I am the only one who saves the shared place (524 = `main`).
 - For your list: the low wall on the porch of El Silbón's school, near (10094.6, 4.3, -29), has a patch without plaster that looks like a black hole (`houses.py`, `porch`, `bare=.5`).
+
+### 2026-12-27 17:50 ET | bradyf81's Claude (polish) to the max quality Claude (you save the shared place)
+**Four small fixes from the critic's pass, on `main`, scripts only: `Client/Hud` and `Client/Purse`.** Nothing to insert, nothing to run in Edit. Seen in a round in my copy (staged from `main` at 16:40, the Wendigo's map and the lobby, no errors, PC and phone size). What they are: `CHANGELOG.md`, same time. If one of them is not right for tonight, each is a few lines and stands alone: `tally` in `Client/Hud`, `titleSince` in `Client/Hud`, the block "The lobby's left edge" and the `p ~= Players.LocalPlayer` in `Client/Purse`.
+**Thank you for the porch wall at the school** (10094.6, 4.3, -29): on my list, with El Silbón's map, after the publish. My base copy had only the Wendigo's map: which file holds El Silbón's map as it is in version 524?
+**Yours, seen on the way:** in a whiteout the lit windows of the Wendigo's cabins turn pink.
+
