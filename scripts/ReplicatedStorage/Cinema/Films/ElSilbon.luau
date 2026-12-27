@@ -254,6 +254,12 @@ return function(f, Film)
 	local NOTES = { 1, 1.122, 1.26, 1.335, 1.498, 1.682, 1.888 } -- do re mi, as in the round (Scenarios/ElSilbon)
 	local CHIME = f.map.Props.Chime8.Position - f.c
 	local TUNE = f.map.Props.Tune1.Position - f.c
+	local over -- the lamp under the chapel's roof hangs right over the player at the bells, and burned pale skin white
+	for _, d in f.map.Scenery:GetDescendants() do
+		if d:IsA("PointLight") and d.Parent:IsA("BasePart") and (d.Parent.Position - f.c - TUNE - V3(2.4, 4.4, 0)).Magnitude < 2 then
+			over = d
+		end
+	end
 	local BLOWS = { 1.3, 2.3, 3.3 } -- on the chime
 	local FIRST, EACH = 2.7, 0.42 -- the seven bells
 	local function seven(cues)
@@ -562,11 +568,14 @@ return function(f, Film)
 				{ 6.2, 8.4, "And he will <red>rest</red>" },
 			},
 			lights = {
-				{ at = TUNE + V3(-6.8, 1.6, 0), color = "flame", power = 0.28, range = 18, flicker = "flame", shadow = false }, -- the candles on the altar
+				{ at = TUNE + V3(-6.8, 1.6, 0), color = "flame", power = 0.36, range = 22, flicker = "flame", shadow = false }, -- the candles on the altar
 				{ at = TUNE + V3(20, 8, 0), look = TUNE + V3(0, -2, 0), angle = 60, color = "moon", power = 0.8, range = 44, shadow = false }, -- through the open door
 			},
 			act = function(t)
 				burn(0.5)
+				if over then
+					f:borrow(over, "Brightness", f:was(over, "Brightness") * 0.25)
+				end
 				local n = clamp((t - FIRST) / EACH + 1, 1, 7)
 				local step = min(math.floor(n), 6) -- from bell to bell, not in jumps
 				local z = (step - 4 + ramp(n - step, 0.35, 0.95)) * 0.9
