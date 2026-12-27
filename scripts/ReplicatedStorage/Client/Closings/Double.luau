@@ -18,7 +18,7 @@ local function person(stage, char, feet, attributes)
 	char.Archivable = true
 	local m = char:Clone()
 	char.Archivable = was
-	local lamp = char:GetAttribute("Lamp")
+	local lamp, called = char:GetAttribute("Lamp"), char:GetAttribute("DisplayName")
 	for name in m:GetAttributes() do
 		m:SetAttribute(name, nil)
 	end
@@ -39,6 +39,7 @@ local function person(stage, char, feet, attributes)
 	m.Name = "Rider"
 	m:PivotTo(feet * CF(0, copy.HipHeight + m.PrimaryPart.Size.Y / 2, 0))
 	m:SetAttribute("Lamp", lamp)
+	m:SetAttribute("DisplayName", called or "") -- whoever watches may land on a copy for a moment
 	for name, value in attributes do
 		m:SetAttribute(name, value)
 	end
