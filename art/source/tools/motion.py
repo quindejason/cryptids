@@ -343,6 +343,10 @@ class Body:
             if count is not None:                                                  # one hand on the rim of the open sack, the other in it (Rim, Dig: seen from the middle of its mouth)
                 goal = np.array(layer("Mouth", (0, 0, 0)), float) + layer("Dig" if s == "Left" else "Rim", (0, 0, 0))
                 r1, r2, low = self.solve([s + "Shoulder", s + "Elbow", s + "Wrist"], "UpperTorso", goal, np.array(spec["Counting"]["pole"], float) * (-sg, 1, 1))
+                d, n = np.array(layer(s + "Point", (0, 0, 0)), float), np.array(layer(s + "Face", (0, 0, 0)), float)
+                if np.linalg.norm(d) > .1:                                         # which way the fingers point and the back of the hand looks, seen from his middle
+                    d = unit(d)
+                    r3 = low.T @ basis(d, unit(n - d * n.dot(d))) @ basis(np.array([0, -1., 0]), np.array([sg, 0., 0])).T
             self.set(s + "Shoulder", r1)
             self.set(s + "Elbow", r2)
             self.set(s + "Wrist", r3)

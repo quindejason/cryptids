@@ -106,9 +106,13 @@ local function moment(char, id)
 	if char:GetAttribute("Counting") then
 		local from, to = char:GetAttribute("CountFrom") or t, char:GetAttribute("CountTo") or t
 		if t < from then
-			return "Ability", "Stop", "The sack comes down", 1
+			return "Ability", "Stop", "He opens the sack", 1
 		end
-		return "Ability", "Stop", "Whoever moves now is marked", math.clamp((to - t) / math.max(0.1, to - from), 0, 1)
+		local n = 0
+		for _, s in View.actors("Survivor") do
+			n += s:GetAttribute("Alive") and (s:GetAttribute("SeenUntil") or 0) > t and 1 or 0
+		end
+		return "Ability", "Stop", n > 0 and n .. " marked" or "Whoever moves now is marked", math.clamp((to - t) / math.max(0.1, to - from), 0, 1)
 	elseif casting then
 		return "Ability", "Take it back"
 	end

@@ -41,7 +41,7 @@ local buzz = View.make("HapticEffect", { Type = Enum.HapticEffectType.UINotifica
 -- icon, slash (a line through it: don't), color, edge (how strong the picture's edge is), sound, high (at the top from the start: what he does right now has to be seen)
 local Signs = {
 	Freeze = { icon = "Run", slash = true, color = View.Ember, edge = 0.42, head = "DON'T MOVE", line = "Stay still and you won't be marked", sound = { "LowHit", 0.22 } },
-	Still = { icon = "Run", slash = true, color = Calm, edge = 0.12, head = "DON'T MOVE", line = "Stay still and you won't be marked" },
+	Still = { icon = "Run", slash = true, high = true, color = Calm, edge = 0.12, head = "DON'T MOVE", line = "Stay still and you won't be marked" },
 	Caught = { icon = "Eye", color = Marked, edge = 0.5, head = "MARKED", line = "You moved. He sees you through walls", sound = { "Spotted", 0.5 } },
 	Marked = { icon = "Eye", color = Marked, edge = 0.36, head = "MARKED", line = "He sees you through walls. Get away", sound = { "Spotted", 0.4 } },
 	Safe = { icon = "Check", color = Calm, edge = 0.12, head = "NOT MARKED", line = "You stayed still" },

@@ -94,6 +94,29 @@ local function interest(char)
 	return head and head.Position
 end
 
+-- El Silbón counts, and somebody moves: for a moment his head is with them (Client/Motion).
+local HEARS = 1.1
+local seenAt = setmetatable({}, { __mode = "k" }) -- survivor: { until when marked, since when }
+local function marked(char)
+	local t = workspace:GetServerTimeNow()
+	local best, last = nil, t - HEARS
+	for _, s in View.actors("Survivor") do
+		local ends = s:GetAttribute("SeenUntil") or 0
+		local m = seenAt[s]
+		if ends > t and not (m and m[1] > t) then
+			m = { ends, t }
+			seenAt[s] = m
+		elseif m then
+			m[1] = ends
+		end
+		if ends > t and m[2] > last then
+			best, last = s, m[2]
+		end
+	end
+	local head = best and best:FindFirstChild("Head")
+	return head and head.Position
+end
+
 local function victimOf(char)
 	if char:GetAttribute("Killing") then
 		for _, s in View.actors("Survivor") do
@@ -189,6 +212,7 @@ local function stepMonster(char, list, dt)
 		m.hold.Left, m.hold.Right = nil, nil
 		m.target = interest(char)
 	end
+	m.heard = char:GetAttribute("CountFrom") and marked(char) or nil
 	m:update(dt)
 	local rest = char:GetAttribute("Rest")
 	if rest then
