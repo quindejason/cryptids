@@ -24,6 +24,8 @@ FILMS = {
     "bigfoot": {"August": 2.4, "Barefoot": 2.0, "Rocks": 1.7, "Barrel": 1.6, "Truck": 2.4, "Parts": 1.8, "Drive": 1.3, "Engine": 2.3, "Crickets": 2.6},
     # the second jobs of 26 Dec: two or three new lines for each of four films, all in one file (Shared/Audio puts them with their film)
     "second": {"BigfootCreek": 1.6, "BigfootWinch": 1.4, "KrampusRing": 1.7, "KrampusGo": 1.2, "ElSilbonHere": 1.0, "ElSilbonWhistle": 1.9, "ElSilbonRest": 2.2, "WendigoBoiler": 1.9, "WendigoWood": 2.2},
+    # the Wendigo's two jobs as they are since 27 Dec, recorded that evening: fires-1.mp3 and fires-2.mp3 are the two takes
+    "fires": {"WendigoFires": 1.8, "WendigoEngine": 2.7},
 }
 # Lines he read again: <name>-1.mp3 and <name>-2.mp3, the newest last. They go into the slot of the line they replace
 LATER = {
