@@ -6,7 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
 import kit, bpy
 from mathutils import Matrix, Vector
-from motion import Body, PART
+from motion import Body, PART, ang
 from moves import SPEC
 from rig import skeleton
 
@@ -106,12 +106,71 @@ def fast(size, high, at, view):
     sc.view_settings.exposure = .9
 
 
+HELD = SPEC["Counting"]["bones"]          # what he takes out of the sack, one after the other
+
+
+def bones(kit_glb):
+    """The bones for the counting: one of each for his hand, and four that stick out of the open sack."""
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=kit_glb)
+    m = bpy.data.materials.new("bone")
+    m.use_nodes = True
+    next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (.70, .60, .42, 1)
+    m.diffuse_color = (.70, .60, .42, 1)
+    got = {}
+    for o in set(bpy.data.objects) - before:
+        if o.type != "MESH":
+            o.hide_render = True
+            continue
+        bpy.context.view_layer.update()
+        o.data.transform(o.matrix_world)
+        o.parent, o.matrix_world = None, Matrix()
+        o.data.materials.clear()
+        o.data.materials.append(m)
+        o.hide_render = True
+        got[o.name.split(".")[0].replace("_Solid", "")] = o
+    hand = [got[n] for n, k in HELD]
+    out = []
+    for n, k, at in SPEC["Counting"]["inside"]:
+        o = got[n].copy()
+        bpy.context.scene.collection.objects.link(o)
+        out.append((o, k, np.array(at, float)))
+    return hand, out
+
+
+def put_bones(D, hand, out, which, open_, own=1):
+    """hand: along the thumb of his left hand. out: from the middle of the sack's mouth, x across, y out of it."""
+    from rig import skeleton
+    x90 = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1]], float)       # a bone as built (along x, z up) -> game axes
+    c = SPEC["Counting"]
+    for i, (o, (n, k)) in enumerate(zip(hand, HELD)):
+        o.hide_render = i != which
+        g = np.array(c["hold"], float)
+        r = np.eye(4)
+        r[:3, :3] = ang(*g[3:6]) @ np.array([[0, 0, 1.], [0, 1, 0], [-1, 0, 0]])           # its length goes along -z, where the thumb is
+        at = np.eye(4)
+        at[:3, 3] = B0.p["LeftWrist"] + g[:3]
+        o.matrix_world = Matrix((CI @ D["LeftHand"] @ at @ r @ np.diag([k * own] * 3 + [1.]) @ x90).tolist())
+    J = B0.bones["Open"][1]
+    for o, k, v in out:
+        o.hide_render = not open_
+        at, r = np.eye(4), np.eye(4)
+        at[:3, 3] = np.array(J) + v[:3]
+        r[:3, :3] = ang(*v[3:6]) @ np.array([[0, -1., 0], [1, 0, 0], [0, 0, 1]])           # its length goes out of the mouth
+        o.matrix_world = Matrix((CI @ D["Open"] @ at @ r @ np.diag([k, k, k, 1.]) @ x90).tolist())
+
+
+B0 = None
+
+
 def main(a):
+    global B0
     from show import shot
     out, name, view, shots = a[0], a[1], a[2], a[3:]
     bpy.ops.wm.open_mainfile(filepath=out + "/rigged.blend")
     rig = bpy.data.objects["Rig"]
-    B = body()
+    B = B0 = body()
+    hand, out_ = bones(os.environ.get("BONES", out + "/../bf/BoneKit.glb"))
     fast(None, None, None, None)
     bpy.ops.mesh.primitive_plane_add(size=60)
     fl = bpy.data.materials.new("floor")
@@ -132,6 +191,7 @@ def main(a):
         put_all(rig, B.pose(**do))
         for n, on in (("Sack", B.open < .5), ("SackOpen", B.open >= .5), ("SackInside", B.open >= .5)):
             bpy.data.objects[n].hide_render = not on
+        put_bones(B.D, hand, out_, int(do["count"] / SPEC["Counting"]["every"]) % 3 if "count" in do and SPEC["Counting"]["shown"][0] < do["count"] % SPEC["Counting"]["every"] < SPEC["Counting"]["shown"][1] else -1, "count" in do and B.open >= .5)
         if man and "kill" in do:
             held(man, stand, do["kill"])
         views = view.split("+")

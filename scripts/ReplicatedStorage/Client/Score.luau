@@ -221,12 +221,12 @@ local function bones(dt)
 		since = nil
 		return
 	end
-	local beat = workspace:GetServerTimeNow() // tally.every
+	local beat = (workspace:GetServerTimeNow() - (monster:GetAttribute("CountFrom") or 0)) // tally.every -- the first bone drops as he begins to see
 	if not since then
 		since = os.clock()
 		Sounds.hit("SackOpen", 0.5)
 	elseif beat ~= clicked and workspace:GetServerTimeNow() >= (monster:GetAttribute("CountFrom") or 0) then -- the first click: from now on he sees whoever moves
-		Sounds.hit("BoneCount", 0.5, { take = beat % 7 + 1 }) -- they climb like his seven notes
+		Sounds.hit("BoneCount", 0.5, { take = math.max(beat, 0) % 7 + 1 }) -- they climb like his seven notes
 	end
 	clicked = beat
 end

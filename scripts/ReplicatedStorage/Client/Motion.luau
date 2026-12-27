@@ -59,6 +59,10 @@ local thump = Curve.thump
 local GRAVITY = 35 -- studs a second, every second: what falling looks like at the size of an avatar
 local NONE = { drop = 0, surge = 0, chest = 0, roll = 0, head = 0, arm = 0, lag = 0, idle = 0, sack = 0 }
 local ZERO = { 0, 0, 0 }
+local function along(d, n)
+	local z = d:Cross(n).Unit
+	return CFrame.fromMatrix(Vector3.zero, d, z:Cross(d), z)
+end
 
 local Tree = {
 	{ "Root", "LowerTorso", "HumanoidRootPart" }, { "Waist", "UpperTorso", "LowerTorso" }, { "Neck", "Head", "UpperTorso" },
@@ -184,6 +188,7 @@ function Motion.new(char, id)
 	self.params.FilterType = Enum.RaycastFilterType.Exclude
 	self.params.FilterDescendantsInstances = { char }
 	self.params.RespectCanCollide = true
+	self.warm = spec.Counting and 1.5 or nil -- the first time something hidden turns visible the whole body is gone until that has loaded, so it is shown now, for a moment, far under the ground
 	self:reset()
 	return self
 end
@@ -201,7 +206,7 @@ function Motion:cut()
 	self.vel, self.yawRate, self.lastCF, self.lastYaw, self.moving = Vector3.zero, 0, self.root.CFrame, nil, false
 	self.mv, self.quad, self.air, self.stun, self.kill, self.show, self.lean, self.bank, self.dip, self.nose = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 	self.act, self.lastPose, self.killT, self.look = nil, nil, nil, Vector3.zero
-	self.arms.Left.k, self.arms.Right.k = 0, 0
+	self.arms.Left.k, self.arms.Right.k, self.heldNow = 0, 0, nil
 	self:reset()
 end
 
@@ -295,6 +300,15 @@ function Motion:play(name, speed)
 	if act then
 		self.act = { data = act, t = 0, speed = speed or 1, name = name }
 	end
+end
+
+-- Its blow has landed: the arm stands still in them for a moment, then goes on through (Shared/Impact).
+function Motion:halt(seconds)
+	self.halted = self.act and seconds or nil
+end
+-- Its blow hit nobody: nothing stops the arm, and the body falls after it. power as in Shared/Impact.
+function Motion:over(power)
+	self.fell = { t = 0, power = power }
 end
 
 function Motion:stop()
@@ -503,7 +517,9 @@ function Motion:update(dt)
 	------------------------------------------------------------ the move being played
 	local act, doing, weight = self.act, nil, 0
 	if act then
-		act.t += dt * act.speed
+		local halt = min(self.halted or 0, dt)
+		self.halted = halt > 0 and self.halted - halt or nil
+		act.t += (dt - halt) * act.speed
 		local d = act.data
 		if act.t >= d.long then
 			self.act, act = nil, nil
@@ -527,9 +543,12 @@ function Motion:update(dt)
 	if count then -- he counts the bones in his sack while he walks, on the same beat for everybody
 		self.tally = clamp((self.tally or 0) + dt / (char:GetAttribute("Counting") and count.blendIn or -count.blendOut), 0, 1)
 		told = smooth(0, 1, self.tally)
-		local at = (self.clock or workspace:GetServerTimeNow()) % count.long
+		self.countFrom = char:GetAttribute("CountFrom") or self.countFrom -- the clicks are on this beat for everybody. He finishes the bone he has when it ends
+		local at = (self.clock or workspace:GetServerTimeNow() - (self.countFrom or 0)) % count.long
+		self.warm = self.warm and self.warm > 0 and self.warm - dt or nil
+		self:bonesOut(at, told)
 		tally = told > 0 and Curve.at(count.keys, at) or nil
-		self.low = ease(self.low or 0, self.moving and 0 or 1, 7, dt) -- standing still he goes down on his knees over it
+		self.low = ease(self.low or 0, self.moving and 0 or 1, self.moving and 6 or 4.5, dt) -- standing still he goes down on his heels over it
 		kneels = tally and count.Down and Curve.at(count.Down, at)
 	end
 	local kills = self.kill > 0.01 and spec.Kill and Curve.at(spec.Kill, self.killT or 99) -- over: from how it ends
@@ -673,11 +692,27 @@ function Motion:update(dt)
 	wz += rock * sin(time * 0.9 - 0.5) - (spec.hipRoll * 1.4 + hf.roll) * cos(ph - pi * stance - late) * two - rest * 1.6
 	wy += lead * 0.5
 	wy += self.look.Y * (spec.waistLook or 0) -- people turn their shoulders along with their head
+	local fell = self.fell
+	if fell then
+		fell.t += dt
+		wx -= 15 * fell.power * smooth(0, 0.16, fell.t) * (1 - smooth(0.24, 0.8, fell.t))
+		self.fell = fell.t < 0.8 and fell or nil
+	end
 	self:set("Waist", ang(wx, wy, wz))
 	self:watch(dt, flat)
 	local hx, hy, hz = layer("Head", { self.look.X, self.look.Y, self.look.Z })
 	self.told = ease(self.told or 0, char:GetAttribute("LookAt") and 1 or 0, 14, dt)
 	hx, hy = mix(hx, self.look.X, self.told), mix(hy, self.look.Y, self.told) -- in a film it looks where it is told, whatever the pose
+	if tally then -- somebody moved: his head snaps round to them (Client/Bodies), and stays there for a moment
+		if self.heard then
+			local d = flat:PointToObjectSpace(self.heard)
+			self.heardAt = V3(clamp(math.deg(math.atan2(d.Y - self.pivot.Neck.Y, V3(d.X, 0, d.Z).Magnitude)), -30, 20), clamp(math.deg(math.atan2(-d.X, -d.Z)), -78, 78), 0)
+		end
+		self.snap = ease(self.snap or 0, self.heard and 1 or 0, self.heard and 26 or 4, dt)
+		if self.heardAt then
+			hx, hy, hz = mix(hx, self.heardAt.X, self.snap * told), mix(hy, self.heardAt.Y, self.snap * told), mix(hz, 14, self.snap * told)
+		end
+	end
 	local steady = ang(hx - (spec.heft and hf.head * thump(step - 2 * hf.lag, run) or run * 2 * beat) * two + quad * (gal and gal.head or 0),
 		hy + lead + hf.head * 0.4 * cos(ph - 2 * late) * two, hz + self.bank * 0.3 - hf.roll * 0.7 * cos(ph - pi * stance - 2 * late) * two)
 	local loose = layer("HeadLoose", { spec.headLoose or 0.12, 0, 0 })
@@ -826,7 +861,11 @@ function Motion:update(dt)
 		end
 		if tally then -- one hand on the rim of the open sack, the free one in it
 			local w = told * (1 - weight) * (1 - self.stun) * (1 - self.kill)
-			local q1, q2 = self:solve(arm, (V3(layer("Mouth", ZERO)) + V3(layer(i == 1 and "Dig" or "Rim", ZERO))) * self.size + self.nudge, count.pole * V3(-s, 1, 1))
+			local q1, q2, low = self:solve(arm, (V3(layer("Mouth", ZERO)) + V3(layer(i == 1 and "Dig" or "Rim", ZERO))) * self.size + self.nudge, count.pole * V3(-s, 1, 1))
+			local point, face = V3(layer(name .. "Point", ZERO)), V3(layer(name .. "Face", ZERO))
+			if point.Magnitude > 0.05 then -- which way the fingers point and the back of the hand looks, seen from his middle
+				r3 = r3:Lerp(low:Inverse() * along(point.Unit, face) * along(-Vector3.yAxis, V3(s, 0, 0)):Inverse(), w)
+			end
 			r1, r2 = r1:Lerp(q1, w), r2:Lerp(q2, w)
 		end
 		-- a hand that holds somebody goes exactly where they are
@@ -876,12 +915,8 @@ end
 --[[ El Silbón's sack off his shoulder. Held = 1: it hangs on his right fist, and points along SackDir (seen from his middle).
      Fat = how far its sides bulge, on top of everybody who is in it already (attribute Sack). Kick = how much it still moves.
      Opened = the open sack instead of the shut one: the middle of its rim is at Mouth, and it faces MouthDir. ]]
-local UP, DOWN = { 0, 1, 0 }, { 0, -1, 0 }
+local UP, BEHIND = { 0, 1, 0 }, { 0.4, 0.1, 0.9 } -- as it lies on his shoulder: so it never turns over on its way to his hand or back
 local SACK_THICK = 0.75 -- from the middle of its far end to the outside
-local function along(d, n)
-	local z = d:Cross(n).Unit
-	return CFrame.fromMatrix(Vector3.zero, d, z:Cross(d), z)
-end
 -- Something long hangs from at and ends at ends (seen from the root part), and is so thick around its end. The turn around at
 -- that puts it onto the ground if it would go into it, or nil. It feels for the real ground, up to a step of 1.2 studs.
 function Motion:rests(at, ends, thick)
@@ -907,12 +942,14 @@ function Motion:sack(layer, turns)
 		return
 	end
 	local D, size, time = self.D, self.size, self.time
-	local held = layer("Held", ZERO)
-	if held > 0.001 then
+	local held, dt = layer("Held", ZERO), self.dt or 1 / 60
+	held = self.heldNow and clamp(held, self.heldNow - 6 * dt, self.heldNow + 12 * dt) or held -- it is heavy: it never flies from his shoulder to his hand, or back, in a frame or two
+	self.heldNow = held
+	if held > 0.001 or layer("Carry", { 1, 0, 0 }) < 0.999 then
 		local p, carry, back = fist.at, self.spec.carry.Right, D.UpperTorso
 		local grip = D.RightHand * (self.pivot.RightWrist + carry.turn:Inverse() * (p - carry.at * size)) -- the same spot in his palm
-		local turn = along(V3(layer("SackDir", DOWN)).Unit, V3(layer("SackUp", UP))) * along((self.bones.Sack1.at - p).Unit, Vector3.yAxis):Inverse()
-		local at = (back * p):Lerp(grip, held)
+		local turn = along(V3(layer("SackDir", BEHIND)).Unit, V3(layer("SackUp", UP))) * along((self.bones.Sack1.at - p).Unit, Vector3.yAxis):Inverse()
+		local at = grip -- his hand never leaves its neck, only the way it hangs changes on the way to his back
 		local whole = CF(at) * back.Rotation:Lerp(turn, held) * CF(-p)
 		local far = whole -- where its far end gets to with everything bent
 		for _, name in { "Sack1", "Sack2", "Sack3" } do
@@ -938,16 +975,99 @@ function Motion:sack(layer, turns)
 	local open = layer("Opened", ZERO) > 0.5
 	if open then
 		local d = V3(layer("MouthDir", UP)).Unit
-		self:lay("Open", "UpperTorso", CF(V3(layer("Mouth", ZERO)) * size + (self.nudge or Vector3.zero)) * along(d, Vector3.xAxis) * along(Vector3.yAxis, Vector3.xAxis):Inverse() * CF(-self.bones.Open.at))
+		local mouth = V3(layer("Mouth", ZERO)) * size + (self.nudge or Vector3.zero)
+		local told = self.nudge and smooth(0, 1, self.tally or 0) or 1
+		if told < 1 then -- on its way to the ground and back it hangs on his hand, right where the shut one was
+			local wrist = D.RightHand * self.pivot.RightWrist
+			mouth = (wrist - V3(layer("Rim", ZERO)) * size / max(told, 0.3)):Lerp(mouth, smooth(0.5, 1, told))
+		end
+		local want = CF(mouth) * along(d, Vector3.xAxis) * along(Vector3.yAxis, Vector3.xAxis):Inverse() * CF(-self.bones.Open.at)
+		self:lay("Open", "UpperTorso", want)
+		for i, b in self.pile or {} do -- what sticks out of it
+			b.weld.C0 = (D.UpperTorso * self.rest.UpperTorso):Inverse() * want * CF(self.bones.Open.at) * Motion.inside(self.spec.Counting.inside[i], size)
+		end
 	end
-	if open ~= (self.opened or false) then
-		self.opened = open
-		for name, seen in { Sack = not open, SackOpen = open, SackInside = open } do
+	local early = self.warm ~= nil
+	if early and not open then
+		self:lay("Open", "UpperTorso", CF(0, -60, 0))
+	end
+	if open ~= (self.opened or false) or early ~= (self.early or false) then
+		self.opened, self.early = open, early
+		for name, seen in { Sack = not open, SackOpen = open or early, SackInside = open or early } do
 			local p = self.char:FindFirstChild(name)
 			if p then
 				p.Transparency = seen and 0 or 1
 			end
 		end
+	end
+end
+
+-- The bones he counts: one in his left hand, some that stick out of the open sack. Only drawn here, they hold nobody and nobody can touch them.
+-- The models come from ReplicatedStorage.ItemShelf.CountBones (Scenarios/ElSilbon). Without them he counts with empty hands, as before.
+function Motion.bone(name, k, size)
+	local shelf = game:GetService("ReplicatedStorage"):FindFirstChild("ItemShelf")
+	local kept = shelf and shelf:FindFirstChild("CountBones")
+	local p = kept and kept:FindFirstChild(name)
+	if not p then
+		return nil
+	end
+	p = p:Clone()
+	p.Name, p.Size, p.Massless, p.Anchored = "SackBone", p.Size * k * size, true, false
+	p.CanCollide, p.CanQuery, p.CanTouch = false, false, false
+	return p
+end
+-- Where a bone is in his left hand, from the wrist: its length lies along the thumb.
+function Motion.inHand(count, size)
+	local h = count.hold
+	return CF(V3(h[1], h[2], h[3]) * size) * ang(h[4], h[5], h[6]) * CFrame.Angles(0, pi / 2, 0)
+end
+-- And in the sack, from the middle of its mouth: its length points out of it.
+function Motion.inside(b, size)
+	local v = b[3]
+	return CF(V3(v[1], v[2], v[3]) * size) * ang(v[4], v[5], v[6]) * CFrame.Angles(0, 0, pi / 2)
+end
+local DEEP = CF(0, -60, 0)
+function Motion:bonesOut(at, told)
+	local count, char = self.spec.Counting, self.char
+	if not count.hold then
+		return
+	end
+	if told <= 0.001 and not self.warm then
+		for _, b in self.inFist and { self.inFist, self.pile } or {} do
+			for _, x in b do
+				x.part:Destroy()
+			end
+		end
+		self.inFist, self.pile = nil, nil
+		return
+	end
+	if not self.inFist then
+		self.inFist, self.pile = {}, {}
+		local function hang(list, name, k, on, c0)
+			local p = Motion.bone(name, k, self.size)
+			if p then
+				local w = Instance.new("Weld")
+				w.Part0, w.Part1, w.C0, w.Parent = on, p, c0, p
+				p.Transparency, p.LocalTransparencyModifier, p.Parent = 1, char.UpperTorso.LocalTransparencyModifier, char -- who plays him doesn't see his own body (Client/Eyes)
+				table.insert(list, { part = p, weld = w, c0 = c0 })
+			end
+		end
+		for _, b in count.bones do
+			hang(self.inFist, b[1], b[2], char.LeftHand, self.rest.LeftHand:Inverse() * CF(self.pivot.LeftWrist) * Motion.inHand(count, self.size))
+		end
+		for _, b in count.inside do
+			hang(self.pile, b[1], b[2], char.UpperTorso, ID)
+		end
+	end
+	local beat = at % count.every
+	local which = told > 0.5 and beat > count.shown[1] and beat < count.shown[2] and at // count.every + 1 or 0
+	for i, b in self.inFist do
+		b.part.Transparency = (i == which or self.warm) and 0 or 1
+		b.weld.C0 = (self.warm and DEEP or ID) * b.c0
+	end
+	for _, b in self.pile do
+		b.part.Transparency = (self.opened or self.warm) and 0 or 1
+		b.weld.C0 = self.opened and b.weld.C0 or DEEP
 	end
 end
 

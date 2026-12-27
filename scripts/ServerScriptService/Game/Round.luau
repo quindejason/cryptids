@@ -320,6 +320,7 @@ function Round.playOne()
 	local seat = 0
 	local function addSurvivor(char, player, name)
 		seat += 1
+		char.ModelStreamingMode = Enum.ModelStreamingMode.Persistent -- see addCryptid
 		local a = Actors.add(char, "Survivor", player, name)
 		a.root.Anchored = true
 		Purse.dress(a, id)
@@ -332,6 +333,9 @@ function Round.playOne()
 		local body = ReplicatedStorage.Cryptids[id]:Clone()
 		body.Name = player and player.Name or "Cryptid"
 		body.PrimaryPart.Anchored = true
+		-- Everybody has everybody's body all the time. A device with little memory drops what is more than 64 studs from its focus: the
+		-- monster stood right on top of somebody who couldn't see it (Brady, 27 Dec 2026). Test copies from a file have streaming off!
+		body.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 		body.Parent = workspace
 		local a = Actors.add(body, "Cryptid", player, name)
 		a.scale = body:GetScale()
@@ -410,7 +414,12 @@ function Round.playOne()
 			fit:close()
 		end
 
-		-- 5. The hunt
+		-- 5. The hunt. From here on the world is loaded around you, not around the first start: it stayed there for the whole round
+		for _, a in Actors.list do
+			if a.player then
+				a.player.ReplicationFocus = nil
+			end
+		end
 		winner, text = play(id)
 
 		-- how it ended, in a few seconds (Brady, 26 Dec 2026: "there should be a closing cinematic that shows the resolution, but it should be p short")

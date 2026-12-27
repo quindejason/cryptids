@@ -10,7 +10,7 @@ Northern Ontario, Canada, November 1913. **Brady chose this monster and its obje
 **This replaces the order of things further down** (first the lost, then firewood, then the train leaves). Shape and reasons: [`../TASKS-ANYWHERE.md`](../TASKS-ANYWHERE.md). Voices, calling, digging, false voices and the respect we owe the stories stay as written below.
 **Plot:** the supply train is stuck in a blizzard, and the crew won't leave the lost behind. Dug out, they get to a warm house. The signal fires mark the way back to the tracks and keep him off. Once both are done, everybody runs for the engine or the handcar.
 - **Find the lost** by ear. It counts when they are dug out. They walk to the nearest house he can't enter, and its windows light up.
-- **Light the signal fires** by eye: three logs, a match, the bark, blow on it. A burning one can be stirred: he keeps 15 studs away for 20 s, then it needs 90 s.
+- **Light the signal fires** by eye: three logs, a match, the bark, blow on it. A burning one holds him: he can't cross its ring (13 studs) until it has burned down, 20 s with somebody in it and him near. Back after 75 s.
 - **Get away:** coal and lever at the engine, or ice and pumping at the handcar, 296 studs apart. Everybody for themselves, 75 s after the first.
 - **Closing film, 7 s:** the engine breaks through the drift, the handcar rolls into the storm, or the lamps of the train go out one by one while something stands beside it and somebody still calls.
 - **His side:** 40 % less thick air than survivors, sees the unlit fires, hears finished work, gets a scent when nobody is near.

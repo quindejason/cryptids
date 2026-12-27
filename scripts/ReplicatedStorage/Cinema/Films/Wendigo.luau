@@ -444,7 +444,6 @@ return function(f, Film)
 			says = {
 				{ 0.9, 3, "<red>Dig</red> them out" },
 				{ 9, 11.5, "The <red>rope</red> will lead them home" },
-				{ 11.9, 15, "Bring <red>enough</red> of them back, and the train <red>leaves</red>" },
 			},
 			focus = { function(t)
 				return 11 + 20 * ramp(t, 7.4, 10.5)
@@ -459,7 +458,7 @@ return function(f, Film)
 			cues = join({
 				{ 0.9, "ToldWendigoDig", 1 },
 				{ 6.2, Voices.sound("Edith", "Thanks"), 1.6, { voice = true, at = "Edith", range = 90 } },
-				{ 9, "ToldWendigoRope", 1 }, { 12, "ToldWendigoEnough", 1 },
+				{ 9, "ToldWendigoRope", 1 }, -- "ToldWendigoEnough" is out: the train doesn't wait for them any more
 			}, steps(0.4, 3.4, 0.51, "Player1", 0.5, 0.78), steps(AWAY + 0.5, LONG3 - 0.3, 0.52, "Edith", 0.4, 1.12)),
 		},
 		{ -- 4. not a person

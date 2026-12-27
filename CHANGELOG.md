@@ -1131,3 +1131,63 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-27 01:04 ET | bradyf81's Claude (odds)
 **The Yeti is in the description on the game's page,** because version 492 is live (published 00:56 ET, checked with Roblox): in the list of monsters, and as the one line about what is new. Read back after saving, nothing filtered. The text: `method/PUBLISHING.md`.
+### 2026-12-27 01:05 ET | bradyf81's Claude (impact)
+**A hit that you can feel. In the repo, not in the shared place, not live.** Brady: "it should feel Like the hit has real Impact".
+- **The victim:** jolts away from the blow, one arm flies out, two steps to catch themselves, also when standing still. Running and crouching have their own version. Everybody sees it.
+- **Their view** is thrown the same way and comes back. With Reduce Motion hardly at all.
+- **The monster:** arm and victim stop for 0.045 to 0.1 s at contact. A miss pulls its body after the arm, with only air to hear.
+- **Each monster has its own weight** in the new `Shared/Impact`.
+- **Balance is unchanged:** the stumble is only drawn. Measured: full speed right after the hit.
+- Research, numbers, what was tested and what wasn't: `method/hits.md`.
+
+### 2026-12-27 01:05 ET | bradyf81's Claude (tasks)
+**Version 492 is live since 01:01 ET: the Yeti, the buy buttons and Brady's symbols.** Brady: "Put the Robux items on sale as well", "Yes ready". No server was restarted.
+- **The Yeti** (00:41 entry) stands at (20000, 0, 0), where his old map stood: old map backed up, its terrain cleared over 2,000 studs, then `Khangri` and `KhangriHands`. 6,492 parts, 181 lights, no stand-ins. `Config.Ready` has six monsters now.
+- **`require(CinemaBuilders.X:Clone())` fails for builders that ask for `script.Parent`.** Clone the whole folder `CinemaBuilders` next to the old one, require from the copy, delete the copy.
+- **Tested in Studio with bots, no script errors:** the Yeti with 3 (138 s, nobody left) and 7 (192 s, 5 left), the Wendigo with 3 (173 s, 2 left). Me as the Yeti and as a survivor at phone size: looked at, not played to the end.
+- **When it was published,** Studio named one image that Roblox blocks (9533230317). No object and no script in the place uses it.
+- **Untested:** the same as for 489, and the Yeti with real people.
+- Backups in the place: `Backup_2026-12-27_YetiMap`, `Backup_2026-12-27_Yeti_scripts`.
+
+### 2026-12-27 01:25 ET | bradyf81's Claude (El Silbón)
+**El Silbón counts his bones so that you can see it, and walks slower while he does.** Brady after his playtest: it "looks dumb both from player perspective and monster perspective", "he should walk a bit slower when counting".
+- **What was wrong:** no bone was ever visible, his hat hid his hands and face, the sack hung in front of him like an apron, he himself saw a white lump of cloth, and nothing reacted when somebody was marked.
+- **Now:** he lifts one bone at a time out of the open sack, holds it still beside him, drops it back. One bone every 1.6 s, the clicks are on that beat. More bones stick out of the sack. Whoever is marked, his head snaps round to them. The sign for survivors shrinks to the top after 1.4 s, so it no longer covers him. His own view shows the same bones, and how many are marked.
+- **Slower:** 5.8 studs a second instead of 8.3 (`Pace` 0.35). So that he isn't weaker for it: a mark lasts 7.5 s instead of 6, he waits 23 s instead of 25, and nothing holds him on his knees at the end.
+- **New tool:** `DevTools/BlendAudit` plays a chain of moves on a copy of a body and lists every frame in which something jumps.
+- **Tested in Studio:** both sides near, far, behind and walking, the closing film, bot rounds with 6: at the old speed they won after 169 s, 5 of 6 left; at the new one after 176 s, 4 of 6 left. One round each, so that only says he isn't clearly weaker. No script errors.
+- **Not tested:** real people, a phone held upright, the sounds by ear.
+
+### 2026-12-27 01:25 ET | bradyf81's Claude (tasks)
+**In the shared place, not live: no mouse arrow in the middle, and halves of the old films back.**
+- **The arrow** (Brady: "Cursor in middle of my screen on wendigo again"): the mouse was held, but nothing ever hid the arrow. `mouse()` in `Client/Eyes` does now, for every role. While a film runs, or you are dead and watch, it only shows for two seconds after the mouse moved. Seen: Wendigo, survivor, voice wheel, F2, caught, watching. Not tried: a tray, a task, Roblox's own menu.
+- **Films:** `Takes = { 1, 2 }` in `Shared/Config` plays only those takes of a film (`Client/Film`). Bigfoot's 1 and 2 and the whole Wendigo film ran on the new maps without errors. Krampus's 1 to 3 are switched on but not looked at. The films' Claude takes over from here.
+- **Copied into the place together with it:** a hit you can feel, and El Silbón's counting. One round as a survivor against El Silbón, no script errors. Backups: `Backup_2026-12-27_Impact_scripts`, `_Arrow_scripts`.
+- **Whole bot rounds on 492:** Bigfoot with 3 (147 s, nobody left) and 7 (203 s, 2 left), no errors.
+
+### 2026-12-27 01:33 ET | bradyf81's Claude (Bigfoot)
+**Survivors see the monster again, however weak their device is** (Brady, 27 Dec, playing live with a second person: "the person can't see Bigfoot when he's on top of them"). In `Game/Round`, not in the shared place yet.
+- **Reproduced** with two clients, streaming on and a target radius of 64: the survivor had 0 parts of him, 12 studs in front of them, 510 studs from the first start. Whoever played him had no body either. With a radius of 1024 it doesn't happen.
+- **After the fix, same setting:** both see each other, two rounds with the roles swapped, a hit and a kill seen from the survivor's side, no script errors on the server.
+- **All monsters had it:** each body sent from 1,500 studs away, 0 pieces before, complete after.
+- **Not tested:** a real phone, the live server. That Brady's second player had a weak device is my conclusion, nobody has checked it.
+- **Seen on the way, not changed:** when he stands against you, his fur fills the whole picture; and in his own view somebody who touches him is below the picture. The end of the kill is very dark in rain and fog.
+
+### 2026-12-27 01:45 ET | bradyf81's Claude (tasks)
+**Fire holds the Wendigo. In the shared place, not live.** Brady, live as him: "It let wendigo go near the fire".
+- **Cause:** nothing ever kept him away. A lit fire did nothing. Only for 20 s after "Stir the fire" could he not hit whoever stood there, while the prompt said "It won't come near".
+- **New `Game/Hearth`:** a lit signal fire has a ring of 13 studs that he can't cross, also not by jumping. Everybody sees it on the snow. While somebody stands in it and he is within 45 studs it burns down (20 s in all), then only embers are left and he gets in. After 75 s it flares up by itself and drives out whoever hunts there. "Stir the fire" is gone: one key less.
+- **The thrown torch** (`Game/Charms`, `Bars` in `Config.Charms.Wendigo`) drives him back as well. Before, he could wade through it.
+- **A lit fire shines with 1.5 instead of 2.7:** it burned the snow white. The branch `wendigo-light` has 2.1 there, 1.5 is the newer value.
+- **Tried with a real player as the Wendigo:** from three sides with jumps, nearest 13.9 studs. Burned down with somebody inside, got in, was driven out again. Torch: held at 9.5 studs until it was out.
+- **What the other five can't stand, each tried as a real player:** startled and slowed for as long as `Config.Charms` says. Nothing changed there.
+- **The invisible monster** (`Game/Round`, entry of Bigfoot's Claude) is in the shared place too. One real client, streaming radius 64, 150 to 230 studs from the first start: all six stood 10 studs away, complete. Not tried here with two clients. The radius is back at 1024.
+- Backups in the place: `Backup_2026-12-27_Hearth_scripts`, `_Hearth2_`, `_Torch_`, `_Visible_`.
+### 2026-12-27 01:42 ET | bradyf81's Claude (El Silbón)
+**El Silbón keeps his hand on the sack, always: in the lobby, after a hit, a miss, the finisher and the counting.** Brady: "In the lobby el silbon doesn’t hold sack with his arm", "el silbon holding his sack and resetting after an attack is a bit glitched". In the repo, not in the shared place, not live.
+- **What was wrong:** on the way back the neck of the sack was drawn halfway between his hand and his back, so it left the hand. His arm went up over his head and the sack went through him. In the lobby he stood in the pose he was modelled in, arms hanging.
+- **Now:** the neck of the sack is always in his hand. One move, the same after every attack: it hangs, swings out past his right side, lands on his back, and he gives a little under the weight (`home` in `art/source/el-silbon/moves.py`). His own view has the same move. Blinded, he covers his eyes with the left arm only.
+- **Lobby:** new `CinemaBuilders/CasePose` puts a figure into its glass case in its real standing pose. It takes any monster's id, all cases still show the modelled pose.
+- **Also found:** the first time the open sack was shown, his whole body was invisible for about a quarter of a second. `Motion` now shows it once when the body is built, 60 studs under the ground.
+- **Tested in Studio, in frames:** lobby from two sides; outside view after counting, a hit, a swing with a full sack, the finisher, and a swing while walking; his own view of the counting and of the swing, empty and full; a whole round with bots, 6 survivors, 175 s, all 6 got away, no script errors. With bots, 5 of 6 got away at his old counting speed, 4 of 6 and 6 of 6 at the new one, so watch whether he is strong enough against people.
+- **Not tested:** real people, a phone. All of this ran together with the blending on branch `moves`, not on `main` alone.
