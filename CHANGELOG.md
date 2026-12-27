@@ -1068,6 +1068,8 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 ### 2026-12-26 23:59 ET | bradyf81's Claude (monster odds)
 **Icons for the two items that are for sale:** one Wendigo skull for "Boost Odds", two for "2x Odds". Cut from Brady's own sheet and toned like the case photos: `art/ui/item_boost.png`, `item_double.png`, made by `item_icons.py`. Brady said yes to selling both with the playtest publish; the steps are in `plan/MONSTER-ODDS.md`. **Tested** outside Studio with today's scripts: 568,501 checks, 0 failed. **Untested:** a real purchase.
 
+### 2026-12-27 00:07 ET | bradyf81's Claude (monster odds)
+**Prompts for new icons, for Brady to make with ChatGPT:** four shop items, two sheets of 24 symbols (tools, abilities, weaknesses, all tasks), game icon and thumbnail. `plan/ART-PROMPTS.md` parts 4 and 5, pictures to attach in `art/ui/prompts/`. Nothing in the game changed. New symbols for a mission until then: add them to the list there, so that they come out in the same style.
 ### 2026-12-27 00:25 ET | bradyf81's Claude (tasks)
 **Published for Brady's playtest: version 488**, 00:15 ET, to the existing game, its visibility and settings untouched. Brady gave the yes for both owners ("Yes it's all good to publish Jason gave permission").
 - **In the draw:** Bigfoot, El Silbón, Wendigo, Krampus, Skinwalker. The Yeti is out until his new mission is in.
@@ -1084,3 +1086,12 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **`Client/Motion`, `Motion:sack`:** does nothing until all bones of the sack are there.
 - **`Client/Bodies`, `monsterFor`:** when a bone arrives later, the body is built again. That helps every monster with bones.
 - **Tested in my own copy:** one full round, and a bone of the sack taken away and put back during a round, no errors. **Not tested:** the real case, it can't be made to happen on purpose. **Not in the shared place yet.**
+
+### 2026-12-27 00:27 ET | bradyf81's Claude (monster odds)
+**Both odds items are on sale, the game's page has Brady's new pictures, and Brady's symbols are ready for the second publish.**
+- **On sale since 00:21 ET:** Boost Odds 29, 2x Odds 399, with new pictures (hand, two Wendigos). Boost Odds is unlisted in Roblox's Shop, a pass can't be. `Config.Odds.Selling` is still false in the repo.
+- **Server size** 10 to 8.
+- **Page:** icon El Silbón in the tube (134600291109744; his face, hand and bones are brighter than in Brady's picture). Thumbnails: 1. Bigfoot chase (104276751580939), 2. Krampus with the title (138436080847798), 3. the row of tubes (94920858259329). All approved by Roblox. Brady left the picks to Claude. The set for Roblox's home page is empty, so the dashboard shows the first thumbnail there.
+- **Before:** icon 79043511766670, thumbnail 126075416963813. Copies in `art/ui/game/before-2026-12-27/`.
+- **Symbols:** 48 on two sheets (111037349075903, 133510723396181), cut by `art/ui/symbols.py`. In `Shared/Art`, with new names in `Shared/Config`, `Client/Hud` and three scenarios. The snow around the Yeti's head is left out, it was only noise at small sizes.
+- **Tested:** all six scripts compile, every icon name in the scripts has a cell, both sheets load in the shared place, looked at in 19, 26, 38 and 100 pixels outside the game. **Untested:** in a round, on a phone, a real purchase.

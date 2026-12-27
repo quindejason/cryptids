@@ -104,8 +104,8 @@ Right after a turn you have 1 ticket while the others have many, so a boost does
 ## On the Creator Dashboard, made on 26 Dec 2026
 | What | Name | Id | Price | Now |
 |---|---|---|---|---|
-| Developer product | Boost Odds | 3752773449 | 29, has to be typed in when it goes on sale | off sale, own icon since 27 Dec 2026 |
-| Pass | 2x Odds | 2133730767 | 399, has to be typed in when it goes on sale | off sale, own icon since 27 Dec 2026 |
+| Developer product | Boost Odds | 3752773449 | 29 | **on sale since 27 Dec 2026, 00:21 ET**, unlisted in Roblox's Shop |
+| Pass | 2x Odds | 2133730767 | 399 | **on sale since 27 Dec 2026, 00:20 ET**, always listed in Roblox's Shop |
 
 **Server size: 10,** it was 50. Brady: *"U can use the chrome extension shi and creator dashboard to make whatever u need to make."*
 
@@ -113,7 +113,7 @@ Right after a turn you have 1 ticket while the others have many, so a boost does
 1. The new scripts are in the place, tested and published.
 2. Server size on the dashboard from 10 to 8 (`Config.MaxPlayers`), together with the publish.
 3. Both items: "Item for sale" on, 29 and 399, managed pricing off, free trial off.
-4. **Right after that, Monetization, Shop, Item catalog: hide both.** It lists an item only once it is on sale, so this can't be done earlier.
+4. **Right after that, Monetization, Shop, Item catalog: hide both.** (Done 27 Dec: only the product can be hidden, a pass is always listed.) It lists an item only once it is on sale, so this can't be done earlier.
 5. `Config.Odds.Selling = true`, and publish.
 
 **Icons:** `art/ui/item_boost.png` (one skull) and `art/ui/item_double.png` (two), cut by `art/ui/item_icons.py` from Brady's Wendigo sheet.

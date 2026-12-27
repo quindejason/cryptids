@@ -106,7 +106,7 @@ Config.Charms = {
 	},
 	Wendigo = {
 		-- before 26 Dec 2026: Name = "Pot of hot fat", Short = "Hot fat", Model = "CharmFat", Icon = "HotFat". Put these four back and it is a pot again
-		Name = "Pine torch", Short = "Torch", Model = "CharmTorch", Icon = "Flame", Range = 28, Wide = 0.55, Throw = true, Radius = 8.5, Seconds = 9, Pace = 0.38,
+		Name = "Pine torch", Short = "Torch", Model = "CharmTorch", Icon = "Torch", Range = 28, Wide = 0.55, Throw = true, Radius = 8.5, Seconds = 9, Pace = 0.38,
 		Tip = "Throw it in its way. It hates the fire", Works = "It hates the fire. Run!", Hit = "Fire! Go around it",
 	},
 	Yeti = {

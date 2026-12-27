@@ -60,7 +60,7 @@ return function(kit)
 	Disguise.start(kit)
 
 	---------------------------------------------------------------- which doors and nests it is tonight: not far from where they begin, so a small lobby plays on a part of the map
-	local jobs = Anywhere.new(kit, "Paint the doors blue. Burn its nests", { { icon = "Bucket" }, { icon = "Flame" } })
+	local jobs = Anywhere.new(kit, "Paint the doors blue. Burn its nests", { { icon = "Paint" }, { icon = "Nest" } })
 	local many = jobs.need + jobs.spares
 	local people, start = Actors.survivors(), Vector3.zero
 	for _, a in people do
@@ -197,7 +197,7 @@ return function(kit)
 	for _, d in doors do
 		show(d, 0)
 		can(d)
-		local clear = kit:marker(d.part, d.name, nil, "Bucket", true)
+		local clear = kit:marker(d.part, d.name, nil, "Paint", true)
 		local t
 		t = kit:task(d.part, {
 			action = "Paint it blue", object = d.name, job = "Paint", range = 10,
@@ -238,7 +238,7 @@ return function(kit)
 		end
 	end
 	for _, at in chosen.NestAt do
-		local clear = kit:marker(at, "Nest", nil, "Flame", true)
+		local clear = kit:marker(at, "Nest", nil, "Nest", true)
 		local t
 		t = kit:task(at, {
 			action = "Burn the nest", object = "It sleeps here", job = "Burn", range = 11,
@@ -385,7 +385,7 @@ return function(kit)
 		local folder = Instance.new("Folder")
 		folder.Name, folder.Parent = "Way out", map
 		ray(ghost(foot, folder), ghost(foot + Vector3.new(0, 90, 0), folder), 11, NumberSequence.new(0.55, 1), folder) -- to be seen over the trees
-		table.insert(places, { part = props["GateAt" .. road.i], title = road.title, label = "Gate", icon = "Run", job = "RoadGate", action = "Open the gate", said = string.upper(road.title:sub(1, 1)) .. road.title:sub(2) .. " is open", sound = "GateSqueal", way = road })
+		table.insert(places, { part = props["GateAt" .. road.i], title = road.title, label = "Gate", icon = "Gate", job = "RoadGate", action = "Open the gate", said = string.upper(road.title:sub(1, 1)) .. road.title:sub(2) .. " is open", sound = "GateSqueal", way = road })
 	end
 	local function loose(road) -- the chain falls
 		for _, p in props:GetChildren() do
