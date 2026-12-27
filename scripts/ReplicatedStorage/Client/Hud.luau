@@ -155,14 +155,15 @@ local coldText = View.say(body, 18, { Position = UDim2.fromOffset(-60, -14), Siz
 -- Bottom right: what you can do, and with which key. Nothing is boxed (Brady, 27 Dec: fix what isn't AAA; ART_DIRECTION: no boxes): the
 -- picture stands on the scene with a shadow of its own, under it the key and one word. While it recovers, the picture fades, the seconds
 -- stand in its place and a hairline runs out under it.
--- The lamp in your own hand comes into the picture from this corner, and the pictures sat on it (polish pass, 27 Dec). So a soft darkness
--- lies behind the row, as wide as what is shown and with no edge: on the dark ground it is not seen, the lamp under it goes dim.
+-- A survivor's row stands bottom left: the lamp in your own hand comes into the picture from the right, and the pictures sat on it (27 Dec).
+-- A soft darkness lies behind the row, as wide as what is shown and with no edge: on the dark ground it is not seen, on snow it keeps the words clear.
 local toolsUnder = View.group(gui, Vector2.new(1, 1), UDim2.new(1, -28, 1, -24), UDim2.fromOffset(460, 104))
 toolsUnder.ZIndex = 0
 local toolsDark = View.frame(toolsUnder, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromOffset(0, 104) })
 local _, toolsCloud = View.shade(toolsDark, nil, 26, 1)
 local tools = View.group(gui, Vector2.new(1, 1), UDim2.new(1, -28, 1, -24), UDim2.fromOffset(460, 104))
-list(tools, Enum.FillDirection.Horizontal, 14, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Bottom)
+local toolsRight = true
+local toolsList = list(tools, Enum.FillDirection.Horizontal, 14, Enum.HorizontalAlignment.Right, Enum.VerticalAlignment.Bottom)
 local function tool(context, action, order, icon, size)
 	local box = View.frame(tools, { Name = action, Size = UDim2.fromOffset(size + 12, size + 34), LayoutOrder = order })
 	local big = math.round(size * 0.8)
@@ -646,7 +647,17 @@ function Hud.step(dt)
 	for _, e in edges do
 		e.Size = UDim2.new((1 - announce.TextTransparency) * 0.9, 0, 0, 1)
 	end
-	local wide = -14 -- the darkness behind the tools, bottom right: as wide as the pictures that are shown
+	local right = T.Attack.box.Visible or T.Ability.box.Visible -- the monster's, and the Skinwalker's in somebody's skin (it holds the lamp in the left hand)
+	if toolsRight ~= right then
+		toolsRight = right
+		local x = right and 1 or 0
+		for _, g in { tools, toolsUnder } do
+			g.AnchorPoint, g.Position = Vector2.new(x, 1), UDim2.new(x, right and -28 or 28, 1, -24)
+		end
+		toolsDark.AnchorPoint, toolsDark.Position = Vector2.new(x, 0), UDim2.fromScale(x, 0)
+		toolsList.HorizontalAlignment = right and Enum.HorizontalAlignment.Right or Enum.HorizontalAlignment.Left
+	end
+	local wide = -14 -- the darkness behind the tools: as wide as the pictures that are shown
 	for _, t in T do
 		if t.box.Visible then
 			wide += t.box.Size.X.Offset + 14

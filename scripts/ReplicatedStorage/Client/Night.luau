@@ -194,7 +194,15 @@ if not pieces then -- a place that hasn't got the model yet: the old one, of cyl
 	local button = View.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = Vector3.new(0.09, 0.07, 0.2), Color = rgb(120, 30, 24), Material = Enum.Material.Plastic }, held)
 	table.insert(pieces, { part = button, at = CFrame.new(0, 0.15, 0.58) })
 end
-local GRIP = held:FindFirstChild("Body") and 1.02 or 0.66 -- where your hand closes round it, behind the glass: the ribs of the model
+-- How you hold it. Small enough for a hand, far enough out that the hand on it is seen, and turned in to where you look (27 Dec: it was as
+-- big as a bucket, it came into the picture without a hand, and it lay under the buttons).
+local Hold = { size = 0.6, x = 0.66, y = -0.5, reach = 1.5, pitch = 0.05, yaw = 0.09, arm = 0.35 }
+Night.hold = Hold
+for _, piece in pieces do
+	piece.part.Size *= Hold.size
+	piece.at = CFrame.new(piece.at.Position * Hold.size) * piece.at.Rotation
+end
+local GRIP = (held:FindFirstChild("Body") and 1.02 or 0.66) * Hold.size -- where your hand closes round it, behind the glass: the ribs of the model
 local wallCheck = RaycastParams.new()
 wallCheck.FilterType = Enum.RaycastFilterType.Exclude
 
@@ -447,9 +455,9 @@ function Night.step(dt)
 			wallCheck.FilterDescendantsInstances = { View.char(), held }
 			local eye = camera.CFrame
 			local wall = workspace:Raycast(eye.Position, eye.LookVector * 3.2, wallCheck)
-			local reach = math.clamp((wall and wall.Distance or 3.2) - 0.7, 0, 1.75)
+			local reach = math.clamp((wall and wall.Distance or 3.2) - 0.7, 0, Hold.reach)
 			t.reach = View.ease(t.reach or reach, reach, 14, dt)
-			goal = eye * CFrame.new(0.82 * side, -0.66, -t.reach) * CFrame.Angles(0.02, 0.03 * side, 0)
+			goal = eye * CFrame.new(Hold.x * side, Hold.y, -t.reach) * CFrame.Angles(Hold.pitch, Hold.yaw * side, 0)
 			holding = on or nil
 		else
 			local flat = char.PrimaryPart.CFrame.Rotation
@@ -509,7 +517,7 @@ function Night.step(dt)
 	end
 	if parent and torches[mine] and not View.face() then -- not with the claws of the Skinwalker (its own hands would show). Just behind the head of the lamp, where the others see it too
 		local cf = torches[mine].cf
-		Arms.put("Right", (cf * CFrame.new(0.02, -0.06, GRIP)).Position, (camera.CFrame * CFrame.new(1.9, -2.3, 0.9)).Position, 0.42)
+		Arms.put("Right", (cf * CFrame.new(0.01, -0.04, GRIP)).Position, (camera.CFrame * CFrame.new(1.3, -2.7, 0)).Position, Hold.arm)
 	end
 	lens.Material = holding and Enum.Material.Neon or Enum.Material.Glass
 	for char, t in torches do
