@@ -331,7 +331,7 @@ function Bots.cryptid(actor, kit)
 				face(actor, target.root.Position)
 				Combat.ability(actor)
 			end
-			if d < 30 and (target.hidden or Combat.clearView(actor, target)) then
+			if d < 30 and (target.hidden or Combat.clearView(actor, target)) and (flies or Combat.freeWay(actor, spot(target))) then
 				actor.hum:MoveTo(spot(target) + target.root.AssemblyLinearVelocity * 0.2)
 			else
 				local untilTime = os.clock() + 1.2

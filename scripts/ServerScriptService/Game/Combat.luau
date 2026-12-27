@@ -53,6 +53,18 @@ local function clearView(a, b)
 	return cast(from, to - from) == nil
 end
 Combat.clearView = clearView
+-- Seeing somebody over a fence is not the same as getting to them: nothing in the way at the height of its knees, at either shoulder. Without it the
+-- bot ran straight against every fence it could look over, now that it can't jump (Config.Hop).
+function Combat.freeWay(a, to)
+	local foot = a.root.Position - Vector3.new(0, a.hum.HipHeight + a.root.Size.Y / 2 - 2.5, 0)
+	local way = (to - a.root.Position) * Vector3.new(1, 0, 1)
+	if way.Magnitude < 3 then
+		return true
+	end
+	local side = way.Unit:Cross(Vector3.yAxis) * 0.9
+	way -= way.Unit * 2
+	return not cast(foot + side, way) and not cast(foot - side, way)
+end
 
 -- How far apart they are on the ground, and whether b is in front of a.
 local function facing(a, b)
