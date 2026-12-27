@@ -19,3 +19,14 @@ Made for Brady on 26 Dec 2026: 45 to 60 seconds per monster, both sides, a capti
 5. Say what is a bot, and give two or three things to judge.
 6. **Markers over the world are missing in every recording and screenshot.** `Reel.marks(true)` draws a copy of them.
 7. **Give the video the shape of the recording** (2400 x 1120 becomes 1260 x 588). In another shape `reel_video.py` cuts the sides off, and with them the clock and the tasks.
+
+## Gameplay videos for TikTok that look like somebody's own recording
+Brady, 27 Dec 2026: "record fake gameplay that LOOKS real that shows the cool aspects of one of the monsters that we can use for tik toks", and "Make videos from monster perspective too". Played by a program with bots, so never write that it is a real match, and use made-up names only (Kit is you, Juno, Theo, Milo).
+1. **A copy to film in:** `art/source/tools/stage_copy.sh source.rbxlx Monster out.rbxlx`. The draw always picks this monster, and bots do what they are told. Never the shared place.
+2. **Directing:** `DevTools/Handheld` moves the view like a hand on a mouse (a flick, a little too far, a correction) and walks like W, A, S and D. `DevTools/Scenes` has one function per video, second by second. `S.start("ElSilbon", 5)` is the survivor, `S.start("ElSilbon", 5, "Cryptid")` the monster. How a take goes is in the first lines of `Scenes`.
+3. **Tall picture:** `M.tall` lays camera and interface on their side, `film_video.py` with `vertical` turns the video back. For the monster's own arms set `workspace.Shape = 0.58`.
+4. **One story per video, 20 to 30 seconds:** the danger or the joke in the first two seconds, one rule of the monster, a strong last picture. Words in the first four seconds, in the upper third. TikTok covers the lowest fifth, the right edge and the top strip.
+5. **The game goes on by its own rules:** whistle, storm and waits run on the server's clock, so a take starts at a fixed second of them (`S.Clock`).
+6. **Look before you cut:** `video_sheet.py` puts a picture for every 0.8 seconds on one sheet and prints the loudness. Look at the finished video the same way, from start to end.
+7. **Learned:** a kill in a narrow alley gives a messy kill camera, move it into the open. Set the next `look` while the kill is still running, or the view stays on the ground. Bots in the clothes of 1960 look like bots, dress them (`dress`), with darker skin tones, light ones burn white in a flashlight. Names in announcements come from the server: `bid name "=Juno"`.
+8. **Files:** 1080 x 1920, one with words, one clean, each under 20 MB to send (about 5 Mbit at 28 seconds).
