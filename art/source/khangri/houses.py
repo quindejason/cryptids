@@ -18,21 +18,21 @@ IRONK = dye("Paint", (52, 50, 50), .08)
 # What stands in each room: piece, x, y, z above the floor, yaw (0 = its back to the wall behind, 180 = front wall, 90 = left wall, -90 = right wall). "=kind|tag" is a mark.
 FLOOR = dict(TeaHouse=.4, YakBarn=.2, PowderHouse=.4, MessTent=.15, SherpaA=.9, SherpaB=.9, Gompa=1.4, CrewHut=.8)
 ROOMS = {
-    "SherpaA": [("KitchenRange", -7.0, -9.6, 0, 180), ("StubeTable", 1.6, -5.2, 0, 0), ("Stool", 4.6, -8.6, 0, 20), ("PlateShelf", -9.4, 1.0, 3.2, 90), ("PaintWardrobe", -8.6, 8.4, 0, 90), ("FarmBed", 5.8, 8.6, 0, 0), ("PaintChest", -1.2, 11.4, 0, 0),
-                ("Sacks", -8.0, -3.4, 0, 90), ("=lamp|lantern", 0, -4.0, 10.0, 0), ("=lamp|lantern", 0, 6.0, 10.0, 0), ("=item", 6.4, -9.6, 0, 0), ("=item", -4.0, 6.4, 0, 0)],
-    "SherpaB": [("KitchenRange", 6.4, 8.4, 0, 0), ("Table", -1.0, 2.8, 0, 0), ("Stool", -4.0, 4.4, 0, 50), ("PaintWardrobe", 7.6, -7.2, 0, -90), ("FarmBed", -5.6, -5.9, 0, 0), ("PaintChest", -6.6, 8.8, 0, 0), ("Crate", 7.4, -1.0, 0, 8),
+    "SherpaA": [("KitchenRange", -7.0, -9.6, 0, 180), ("StubeTable", 1.6, -5.2, 0, 0), ("Stool", 4.6, -8.6, 0, 20), ("PaintWardrobe", -7.9, 11.4, 0, 0), ("FarmBed", 5.8, 8.6, 0, 0), ("PaintChest", -1.2, 11.4, 0, 0),
+                ("Sacks", 7.9, -10.9, 0, -90), ("=lamp|lantern", 0, -4.0, 10.0, 0), ("=lamp|lantern", 0, 6.0, 10.0, 0), ("=item", 6.4, -9.6, 0, 0), ("=item", -4.0, 6.4, 0, 0)],
+    "SherpaB": [("KitchenRange", 6.9, -.35, 0, -90), ("Table", -1.0, 2.8, 0, 0), ("Stool", -4.0, 4.4, 0, 50), ("PaintWardrobe", 7.2, -5.9, 0, -90), ("FarmBed", -5.6, -5.9, 0, 0), ("PaintChest", -6.2, 8.8, 0, 0), ("Crate", -7.4, -.1, 0, 8),
                 ("=hide:Bed", -5.6, -5.9, .02, 90, (7, 3.8, 1.6)), ("=lamp|lantern", 0, 1.0, 10.0, 0), ("=item", 1.4, -8.6, 0, 0)],
-    "TeaHouse": [("InnTable", -10.6, -8.0, 0, 90), ("InnTable", -10.6, 5.6, 0, 90), ("InnTable", 11.0, 3.8, 0, 90), ("KitchenRange", 11.2, -14.4, 0, 180), ("PlateShelf", 14.6, -8.0, 3.2, -90), ("PaintChest|hide", 13.0, 13.8, 0, -90), ("PaintWardrobe", -13.6, 14.4, 0, 90),
+    "TeaHouse": [("InnTable", -12.3, -8.0, 0, 90), ("InnTable", -12.3, 5.6, 0, 90), ("InnTable", 12.4, 7.4, 0, 90), ("KitchenRange", 11.2, -14.4, 0, 180), ("PlateShelf", 14.6, -8.0, 3.2, -90), ("PaintChest|hide", 13.6, 15.4, 0, -90), ("PaintWardrobe", -13.6, 14.4, 0, 90),
                  ("Sacks", -13.0, -15.0, 0, 90), ("=lamp|lantern", -9.0, -7.0, 13.4, 0), ("=lamp|lantern", 9.0, 5.0, 13.4, 0), ("=lamp|lantern", 0, 0, 14.6, 0), ("=item", -13.4, .2, 0, 0), ("=item", 8.0, -10.0, 0, 0)],
-    "YakBarn": [("Hay", -9.8, 10.4, 0, 90), ("=hide:Hay", -9.6, 10.4, .2, 90, (5, 3.6, 3.4)), ("Hay", 10.0, -10.8, 0, -90), ("Trough", -9.6, -8.6, 0, 90), ("Trough", 9.8, 6.4, 0, -90), ("Sacks", 9.6, 12.0, 0, -90), ("Crate", -9.8, 1.2, 0, 6), ("PaintChest|hide", -9.8, -14.4, 0, 90),
+    "YakBarn": [("Hay", -8.7, 11.9, 0, 90), ("=hide:Hay", -8.8, 11.9, .2, 90, (5, 3.6, 3.4)), ("Hay", 8.9, -11.2, 0, -90), ("Trough", -8.0, -3.9, 0, 90), ("Sacks", -9.0, -14.2, 0, 90), ("Crate", 10.0, 1.7, 0, 6), ("PaintChest|hide", 9.8, 13.3, 0, -90),
                 ("=lamp|lantern", 0, -6.0, 13.6, 0), ("=lamp|lantern flicker", 0, 8.0, 13.6, 0), ("=item", 7.6, 0, 0, 0)],
     "PowderHouse": [("PineGear/Crate", -7.6, 8.0, 0, 4), ("PineGear/Crate", -7.8, 4.6, 0, -5), ("PineGear/Crate", 7.8, 8.4, 0, 92), ("PineGear/Closet", 8.4, -7.0, 0, -90), ("PineGear/WorkBench", -8.0, -6.4, 0, 90), ("PineGear/Chest", 8.0, 1.4, 0, -90),
                     ("=lamp|lantern", 0, -4.0, 13.4, 0), ("=lamp|lantern", 0, 6.0, 13.4, 0), ("=item", -4.4, 9.2, 0, 0), ("=item", 5.2, -8.6, 0, 0)],
-    "MessTent": [("SidingThings/LongTable", 0, 6.6, 0, 90), ("SidingThings/PotStove", -5.4, -9.6, 0, 90), ("PineGear/Crate", 6.0, -10.2, 0, -84), ("PineGear/Crate", 6.2, 13.0, 0, 6), ("PineGear/Sacks", -6.0, 13.2, 0, 90), ("PineGear/Chest|hide", 6.2, -4.8, 0, -90),
+    "MessTent": [("SidingThings/LongTable", -5.3, 6.6, 0, 90), ("SidingThings/PotStove", -5.4, -9.6, 0, 90), ("PineGear/Crate", 6.0, -10.2, 0, -84), ("PineGear/Crate", 6.2, 13.0, 0, 6), ("PineGear/Sacks", -6.0, 13.2, 0, 90), ("PineGear/Chest|hide", 6.2, -4.8, 0, -90),
                  ("=lamp|lantern", 0, -8.0, 13.6, 0), ("=lamp|lantern", 0, 8.0, 13.6, 0), ("=item", -6.0, -3.4, 0, 0)],
-    "Gompa": [("Horn", -14.0, -1.5, 0, 0), ("Lamps", 0, 12.6, 0, 0), ("Pew", -6.6, 3.0, 0, 90), ("Pew", 6.6, 3.0, 0, -90), ("Pew", -10.8, 6.0, 0, 90), ("Pew", 10.8, 6.0, 0, -90), ("PaintWardrobe", 14.6, -6.4, 0, -90), ("PaintChest", -14.0, 11.0, 0, 90), ("PaintChest|hide", 13.6, 11.2, 0, -90),
+    "Gompa": [("Horn", -14.4, 4.2, 0, 0), ("Lamps", 0, 12.6, 0, 0), ("Pew", -6.6, 3.0, 0, 90), ("Pew", 6.6, 3.0, 0, -90), ("Pew", -10.8, 6.0, 0, 90), ("Pew", 10.8, 6.0, 0, -90), ("PaintWardrobe", 14.8, 11.8, 0, -90), ("PaintChest", 11.2, -13.6, 0, 180), ("PaintChest|hide", 15.0, 2.0, 0, -90),
               ("=lamp|lantern", -7.0, 0, 15.0, 0), ("=lamp|lantern", 7.0, 0, 15.0, 0), ("=lamp|lantern", 0, 8.0, 15.0, 0), ("=item", 11.6, -9.0, 0, 0), ("=item", -12.4, 3.4, 0, 0)],
-    "CrewHut": [("PineGear/Bunk", 5.2, 4.2, 0, -90), ("PineGear/Desk", -4.6, 5.4, 0, 0), ("PineGear/Chair", -4.2, 2.6, 0, 170), ("PineGear/Closet", -5.2, -3.8, 0, 90), ("=lamp|lantern", 0, 0, 9.4, 0), ("=item", 3.6, -4.0, 0, 0)],
+    "CrewHut": [("PineGear/Bunk", 4.9, 2.4, 0, 0), ("PineGear/Desk", -5.8, 3.7, 0, 90), ("PineGear/Chair", -3.3, 3.9, 0, -100), ("PineGear/Closet", -5.8, -4.4, 0, 90), ("=lamp|lantern", 0, 0, 9.4, 0), ("=item", 3.6, -4.0, 0, 0)],
 }
 
 
@@ -141,7 +141,7 @@ def SherpaA():
     """22 x 28: kitchen in front, beds behind. In on both long sides, out through a window."""
     h = Alm("SherpaA", 811, RawStone(), Timber((104, 74, 56), **BLACKT))
     W, D, E, F, p = 22, 28, 11.6, .9, 19
-    body(h, W, D, F, E, p, [win(3.6, F, lit=True), win(10.0, F, lit=True), win(15.8, F)], [door(5.4, F, lamp=True), win(16.0, F, lit=True), win(21.6, F)], [vault(9.6, F)], [door(4.8, F), win(14.4, F, lit=True), vault(20.6, F)])
+    body(h, W, D, F, E, p, [win(10.0, F, lit=True), win(15.8, F, lit=True)], [door(5.4, F, lamp=True), win(16.0, F, lit=True), win(21.6, F)], [vault(9.6, F)], [door(4.8, F), vault(14.0, F)])
     h.floorboards(-W / 2 + .5, W / 2 - .5, -D / 2 + .5, D / 2 - .5, F)
     roof(h, W, D, E, p, off=[(1, -4.0, 4.2, 6.4)], seed=3)
     h.steps_(W / 2 + .5, -D / 2 + 5.4 + DW / 2, F, DW + 2, yaw=90)
@@ -155,12 +155,12 @@ def SherpaB():
     """19 x 22, whitewashed. In at the front, out at the back or through a window at the side."""
     h = Alm("SherpaB", 812, Lime((206, 200, 186), (120, 104, 88), (92, 62, 44), (178, 156, 128), (120, 100, 82), (84, 60, 46)), Timber((104, 74, 56), **BLACKT))
     W, D, E, F, p = 19, 22, 11.0, .9, 20
-    body(h, W, D, F, E, p, [door(10.6, F, lamp=True), win(4.0, F, lit=True)], [win(5.4, F), vault(13.6, F)], [door(3.2, F), win(12.6, F, lit=True)], [vault(5.0, F), win(14.4, F, lit=True)], bands=[(-.6, F + .7, ROOFSTONE, .22)])
+    body(h, W, D, F, E, p, [door(10.6, F, lamp=True, left=True), win(4.0, F, lit=True)], [vault(13.6, F)], [door(3.2, F), win(12.6, F, lit=True)], [vault(5.0, F), win(14.4, F, lit=True)], bands=[(-.6, F + .7, ROOFSTONE, .22)])
     h.floorboards(-W / 2 + .5, W / 2 - .5, -D / 2 + .5, D / 2 - .5, F)
     roof(h, W, D, E, p, off=[(-1, 3.0, 3.6, 5.6)], seed=8)
     h.steps_(-W / 2 + 10.6 + DW / 2, -D / 2 - .5, F, DW + 2)
     h.steps_(W / 2 - 3.2 - DW / 2, D / 2 + .5, F, DW + 2, yaw=180)
-    h.chimney_(6.6, 9.2, F, E + 4.6, wide=2.4)
+    h.chimney_(7.7, -.35, F, E + 4.6, wide=2.4)
     return h.shapes()
 
 
@@ -170,7 +170,7 @@ def TeaHouse():
     h = Alm("TeaHouse", 813, RawStone((146, 136, 124)), Timber((104, 74, 56), **BLACKT))
     W, D, E, F, p = 34, 38, 14.6, .4, 17
     a = (W - MW) / 2
-    body(h, W, D, F, E, p, [mouth(a, F, open=(164, 158)), win(5.0, F, lit=True), win(24.6, F, lit=True)], [win(6.0, F, lit=True), door(16.4, F), vault(27.6, F)], [mouth(a, F, open=(166, None)), win(4.4, F)], [vault(8.0, F), win(16.6, F, lit=True), win(23.4, F, lit=True), win(30.0, F)], thick=1.2)
+    body(h, W, D, F, E, p, [mouth(a, F, open=(164, 158)), win(5.0, F, lit=True), win(24.6, F, lit=True)], [door(16.4, F), vault(27.6, F)], [mouth(a, F, open=(166, None)), win(4.4, F)], [vault(8.0, F), win(16.6, F, lit=True), win(23.4, F, lit=True), win(30.0, F)], thick=1.2)
     h.slab(-W / 2 + .5, W / 2 - .5, -D / 2 + .5, D / 2 - .5, F, deep=1.6, strip=GRAN)
     for x in (-7.2, 7.2):                                             # painted pillars, two rows
         for y in (-9.5, 0, 9.5):
@@ -189,7 +189,7 @@ def YakBarn():
     h = Alm("YakBarn", 814, RawStone((128, 122, 114), (118, 104, 90)), Timber((96, 78, 62), **BLACKT))
     W, D, E, F, p = 26, 34, 14.2, .2, 18
     a = (W - MW) / 2
-    body(h, W, D, F, E, p, [mouth(a, F, open=(None, 160))], [vault(6.4, F), door(21.0, F, leaf=88)], [mouth(a, F, open=(158, None))], [door(9.0, F, leaf=84), vault(22.4, F)], thick=1.4)
+    body(h, W, D, F, E, p, [mouth(a, F, open=(None, 160))], [vault(12.4, F), door(21.0, F, leaf=88)], [mouth(a, F, open=(158, None))], [door(9.0, F, leaf=84), vault(25.4, F)], thick=1.4)
     h.slab(-W / 2 + .6, W / 2 - .6, -D / 2 + .6, D / 2 - .6, F, deep=1.4, strip=dye("Earth", (150, 132, 112), .06))
     for x in (-6.2, 6.2):
         for y in (-8, 6):
@@ -206,8 +206,8 @@ def Gompa():
     h = Alm("Gompa", 815, Lime((224, 218, 204), (120, 104, 88), (112, 40, 32), (190, 140, 96), (120, 100, 82), (84, 60, 46)), Timber((120, 52, 40), **{**BLACKT, "inn": (150, 104, 74)}))
     W, D, E, F, p = 36, 32, 16.0, 1.4, 15
     m = (W - DW) / 2
-    body(h, W, D, F, E, p, [door(m, F, lamp=True, leaf=100), win(4.6, F, 4.2, lit=True), win(10.2, F, 2.6), win(22.8, F, 2.6), win(27.2, F, 4.2, lit=True)], [door(5.0, F), win(14.0, F, lit=True), win(21.0, F), vault(26.6, F)], [vault(5.4, F), vault(26.4, F)],
-         [vault(3.4, F), win(9.6, F, lit=True), win(16.0, F), door(21.6, F)], thick=1.6, bands=[(E - 3.6, E - .5, REDB, .22), (E - 4.1, E - 3.6, OCHB, .32), (-1.0, F + .5, ROOFSTONE, .3)])
+    body(h, W, D, F, E, p, [door(m, F, lamp=True, leaf=100), win(4.6, F, 4.2, lit=True), win(10.2, F, 2.6), win(22.8, F, 2.6), win(27.2, F, 4.2, lit=True)], [door(5.0, F), win(14.0, F, lit=True), win(21.0, F)], [vault(5.4, F), vault(26.4, F)],
+         [win(9.6, F, lit=True), win(16.0, F), door(21.6, F)], thick=1.6, bands=[(E - 3.6, E - .5, REDB, .22), (E - 4.1, E - 3.6, OCHB, .32), (-1.0, F + .5, ROOFSTONE, .3)])
     h.slab(-W / 2 + .8, W / 2 - .8, -D / 2 + .8, D / 2 - .8, F, deep=1.8, strip=GRAN)
     for x in (-8.4, 8.4):
         for y in (-8, 2.4):
@@ -254,14 +254,14 @@ def CrewHut():
     W, D, E, F, p = 16, 14, 9.8, .8, 22
     x, y = W / 2, D / 2
     g = h.gable(W, E, p)
-    for a, b, hs, top in (((-x, -y), (x, -y), [door(2.0, F, lamp=True), win(9.8, F, lit=True)], g), ((x, -y), (x, y), [vault(7.6, F, 4.0)], None), ((x, y), (-x, y), [door(6.4, F)], g), ((-x, y), (-x, -y), [win(6.4, F, lit=True)], None)):
+    for a, b, hs, top in (((-x, -y), (x, -y), [door(4.0, F, lamp=True), win(10.6, F, lit=True)], g), ((x, -y), (x, y), [vault(.8, F, 4.0)], None), ((x, y), (-x, y), [door(6.4, F, left=True)], g), ((-x, y), (-x, -y), [win(6.4, F, lit=True)], None)):
         h.wall(a, b, F, E, [dict(k) for k in hs], out="clap", inn="boards", top=top, studs=False, miss=0, foot=1.4, thick=.5)
     h.floorboards(-x + .3, x - .3, -y + .3, y - .3, F)
     for sx in (-1, 1):
         for sy in (-1, 1):
             h.s.box((.6, .6, E + 1), (sx * (x + .1), sy * (y + .1), E / 2 - .5), h.t.trim, cut=.05)
     roof(h, W, D, E, p, over=1.6, ends=(1.8, 1.4), stones=False, seed=17, snow=.9)
-    h.steps_(-x + 2.0 + DW / 2, -y - .4, F, DW + 1.4)
+    h.steps_(-x + 4.0 + DW / 2, -y - .4, F, DW + 1.4)
     h.steps_(x - 6.4 - DW / 2, y + .4, F, DW + 1.4, yaw=180)
     return h.shapes()
 

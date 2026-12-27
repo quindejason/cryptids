@@ -626,7 +626,7 @@ return function(centre, id)
 		stand("PlaneWing", 20, 34, 70, -0.1, 10)
 		standing(tail * CF(0, 2, 6), 22, 1.2)
 		f:raise("PuebloGoods/Trunk", b:at(2, 4, 40, -0.1))
-		f:raise("PineGear/Crate", b:at(30, 24, 70, -0.1))
+		f:raise("PineGear/Crate", b:at(35, 28, 70, -0.1))
 		for _, p in { { -22, -6, 30 }, { 40, -4, 110 } } do
 			stand("IceLow", p[1], p[2], p[3], -0.3, 6)
 		end
@@ -701,7 +701,7 @@ return function(centre, id)
 		flags(-4, -150, 20, 52, -146, 20)
 		flags(60, -96, 18, 36, -92, 13, true)
 		flags(-46, 62, 19, -16, 84, 13, true)
-		for _, p in { { -120, -16 }, { -60, -100 }, { 30, -66 }, { 124, -40 }, { 74, 60 }, { -24, 60 }, { -92, 40 }, { -150, -84 } } do
+		for _, p in { { -120, -16 }, { -60, -100 }, { 30, -66 }, { 124, -40 }, { 69, 65 }, { -24, 60 }, { -92, 40 }, { -150, -84 } } do
 			stand("Cairn", p[1], p[2], b:r(0, 360), -0.2, 3)
 		end
 	end)
@@ -721,10 +721,10 @@ return function(centre, id)
 		wall(66, 120, 0, 1)
 		wall(130, 160, 90, 2)
 		wall(146, 178, 0, 2)
-		wall(138, -98, 0, 3)
+		wall(138, -103, 0, 3)
 		wall(122, -146, 90, 2)
 		wall(176, -146, 90, 1)
-		wall(-52, 100, 0, 2)
+		wall(-50, 100, 0, 2)
 		wall(-94, 50, 0, 2)
 		stand("TirolThings/WoodStack", 98, 104, 90, -0.1, 5)
 		stand("TirolThings/Trough", 152, 130, 30, -0.1, 4)
@@ -732,9 +732,9 @@ return function(centre, id)
 		stand("TirolThings/Sledge", 84, 143, 40, -0.05, 5)
 		stand("TirolThings/WoodStack", -34, 104, 90, -0.1, 5)
 		stand("PineGear/ChopBlock", -37, 98, 30, -0.1, 3)
-		stand("Privy", 126, 98, 200, -0.1, 6)
+		stand("Privy", 129, 99, 200, -0.1, 6)
 		stand("Privy", -106, 94, 170, -0.1, 6)
-		stand("Privy", 138, -160, 90, -0.1, 6)
+		stand("Privy", 139, -163, 90, -0.1, 6)
 	end)
 	b:group("Lamps", function() -- where paths meet
 		for _, p in { { -94, -14, 90 }, { -34, -62, 0 }, { 54, -54, 180 }, { 98, -26, 0 }, { 98, 36, 90 }, { 54, 38, 0 }, { 38, 82, 200 }, { -56, 68, 0 }, { -40, 102, 90 }, { -112, 32, 0 }, { 112, 128, 180 }, { 82, 178, 0 }, { -128, 152, 0 }, { -78, 172, 180 }, { -30, 166, 90 }, { 116, -130, 0 }, { 136, -154, 90 }, { 100, -174, 0 }, { 176, -86, 0 }, { -86, -144, 0 }, { 30, -128, 180 }, { 18, -128, 180 }, { -190, 8, 0 }, { 190, -32, 0 }, { -52, -156, 0 } } do
@@ -756,12 +756,12 @@ return function(centre, id)
 
 	---------------------------------------------------------------- places to hide out in the snow, ice to jump over
 	b:group("Shelters", function()
-		for _, p in { { -120, -46, 300 }, { -28, -134, 200 }, { 84, -108, 250 }, { 120, 14, 100 }, { 62, 58, 20 }, { -30, 88, 160 }, { -72, 24, 30 }, { -152, 80, 250 }, { -62, 162, 0 } } do
+		for _, p in { { -123, -49, 300 }, { -28, -134, 200 }, { 84, -108, 250 }, { 120, 14, 100 }, { 62, 58, 20 }, { -30, 88, 160 }, { -72, 24, 30 }, { -152, 80, 250 }, { -62, 162, 0 } } do
 			if way(p[1], p[2]) > 4 and anyHouse(p[1], p[2]) > 6 then
 				stand("SnowCave", p[1], p[2], p[3], -0.3, 10)
 			end
 		end
-		for _, p in { { -74, 110, 20 }, { -58, 146, 10 }, { 88, 150, 110 }, { 132, -46, 40 }, { -16, -96, 20 } } do
+		for _, p in { { -74, 110, 20 }, { -58, 146, 10 }, { 99, 142, 110 }, { 132, -46, 40 }, { -16, -96, 20 } } do
 			lying("HollowTrunk", p[1], p[2], p[3], -0.4, 7)
 		end
 		for i, p in { { -72, -82, 0 }, { -20, -34, 60 }, { 30, -34, 120 }, { 84, -14, 30 }, { 128, 0, 0 }, { -34, 26, 80 }, { 20, 66, 20 }, { -120, 62, 140 }, { 70, 8, 200 }, { -10, -66, 10 }, { 100, -46, 70 }, { -130, 22, 20 } } do
@@ -856,6 +856,7 @@ return function(centre, id)
 			table.insert(hides, { o.X, o.Z })
 		end
 	end
+	table.insert(hides, { 22, 54 }) -- the torn wing
 	local REACH = { Spruce1 = 6, Spruce2 = 6, Spruce3 = 5, Spruce4 = 5, SpruceYoung = 2.6, SpruceChild = 1.6, Birch1 = 6, Birch3 = 6, BirchYoung = 2.6, BlackDead = 3.6 }
 	local THICK = { Spruce1 = 1.8, Spruce2 = 1.7, Spruce3 = 1.5, Spruce4 = 1.5, SpruceYoung = 0.8, SpruceChild = 0.4, Birch1 = 1.6, Birch3 = 1.35, BirchYoung = 0.6, BlackDead = 1.2 }
 	local function open(x, z, r) -- free ground: no path, no house, no water, nothing of the line
@@ -874,7 +875,7 @@ return function(centre, id)
 		end
 		for i, p in posts do -- no bough in the wires
 			local q = posts[i % #posts + 1]
-			if (K.toLine(x, z, p[1], p[2], q[1], q[2])) < math.min(r, 5) then
+			if (K.toLine(x, z, p[1], p[2], q[1], q[2])) < math.min(r + 1, 7) then
 				return false
 			end
 		end
