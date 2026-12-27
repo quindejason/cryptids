@@ -60,7 +60,7 @@ return function(kit)
 	Disguise.start(kit)
 
 	---------------------------------------------------------------- which doors and nests it is tonight: not far from where they begin, so a small lobby plays on a part of the map
-	local jobs = Anywhere.new(kit, "Paint the doors blue. Burn its nests", { { icon = "Door" }, { icon = "Flame" } })
+	local jobs = Anywhere.new(kit, "Paint the doors blue. Burn its nests", { { icon = "Bucket" }, { icon = "Flame" } })
 	local many = jobs.need + jobs.spares
 	local people, start = Actors.survivors(), Vector3.zero
 	for _, a in people do
@@ -197,7 +197,7 @@ return function(kit)
 	for _, d in doors do
 		show(d, 0)
 		can(d)
-		local clear = kit:marker(d.part, d.name, nil, "Door", true)
+		local clear = kit:marker(d.part, d.name, nil, "Bucket", true)
 		local t
 		t = kit:task(d.part, {
 			action = "Paint it blue", object = d.name, job = "Paint", range = 10,
@@ -425,5 +425,9 @@ return function(kit)
 		end
 	end
 	leave:go({ stage = 2, of = 2, text = "Open a gate and get out", holds = HOLDS, closing = "The roads are closing.", shut = true })
-	kit:finish("They are getting away", 5, true)
+	table.sort(roads, function(a, b)
+		return a.gone > b.gone
+	end)
+	kit.closing = "Road" .. roads[1].i -- the closing film shows the gate most of them went through (Client/Closings/Double)
+	kit:finish("They are getting away", 6, true)
 end
