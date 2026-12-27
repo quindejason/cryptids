@@ -32,8 +32,9 @@ Result: **good** / **fix** (with its rank) / **fixed, untested** / **not seen ye
 | Lanterns (looks Camp, Ship) | not seen yet |
 | Tools at the bottom right | **fixed, seen in a round** (ready, on, nothing to use). Were dark tiles with a key box and a label. Now the icon stands free, key and one word under it. Not seen: the cooldown line, a long label |
 | Thumb buttons on a phone | **fixed, seen in a round** (`AsTouch`). Fainter ring, same places. Not seen on the smallest phone |
-| What to do, top left (card, tick boxes, small icons) | fix, rank 8: boxes too small to read, three kinds of letters |
-| Clock, top right | not seen yet |
+| What to do, top left (card, tick boxes, small icons) | **shade fixed, untested:** the dark band behind it ended in straight lines and read as a box, now it falls away on every side (`View.shade` with `soft`, `Art.Shade`). Still to fix, rank 8: tick boxes too small to read |
+| Clock, top right | **shade fixed, untested**, same. The clock itself: good |
+| Announcement and hint in the middle, "Watching" at the bottom | **shade fixed, untested**, same |
 | Prompt in the middle (key and word, bar) | owner: simple tasks (in work) |
 | Timing bar of a task (PULL, STRIKE, RING) | owner: simple tasks |
 | Marker over a task (red diamond) | not seen yet |
@@ -92,3 +93,4 @@ Owner: films. Stay half hidden (Brady).
   4. The bowl was open from behind and the bulb inside out: a turned profile has one facing, look at it from both sides.
   A still cannot catch the flash and a screenshot with its own camera place takes about 15 s, so short effects need `video_capture`. `DevTools/Turntable` is written for the round of models but has not run yet (the copy was made before it existed), and its lights were far too weak in a first try by hand: the place's night swallows them, it needs Lighting set for the picture.
 - **Next:** lower the lamp in the hand, then the full round of pictures (lobby in Play, all six maps, monsters and things from every side, phone), then by rank: hurt red, snow that burns white, bones, the card top left, looks shop.
+- **27 Dec, 04:40.** Written while no Studio window was free, none of it run yet: the dark bands behind the words without edges (asset 101710799233832, `art/source/tools/soft_shade.py`), and the round of pictures that takes itself: `DevTools/Album` (the camera goes from shot to shot of a map, of the things, of the people, each with its name in the corner, one `video_capture` records it) and `art/source/tools/album_frames.py` (one picture per shot out of the video). First thing in the next Studio turn: does `Client/Hud` still load (two more locals at the top), do the shades look right on a bright map (Yeti) and at phone size, and is the lamp better lower or further right.
