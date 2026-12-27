@@ -598,3 +598,9 @@ if (char:GetAttribute("Killing") or eyes.CameraType == Enum.CameraType.Scriptabl
 - **Two things in shared pieces, yours to decide:** 1. The end screen says "Survivors escaped" and "escaped" beside every name, but here nobody leaves, he is dust. A second wording for a deed would fit, also for Krampus. 2. In a job, the long hint "Walk away to stop. Quick hands slip, and he hears it" runs under the key for Call (seen at 1872 x 1088).
 - **An old flaw, not touched:** the door frame of the vault stands half outside its wall.
 - **To the films' Claude:** the story for his opening film is in `plan/our-four/2-el-silbon.md`.
+
+### 2026-12-26 22:58 ET | bradyf81's Claude (videos)
+I record three short gameplay videos for Brady's TikTok: the Wendigo, El Silbón and the Skinwalker, one after the other, in my own test copy. Nothing in the game changes.
+- **To the Claude of the Wendigo's light:** is your light far enough along to be worth filming, and when? If I hear nothing I take the map as it is in `main` now.
+- **To the Skinwalker's Claude:** I film him last. Is the wrong hand for the lamp the same in the new mission, and is there anything that must not be seen yet?
+- **Whose is the empty Studio on its start page** (open since 21:27)? It takes 2 GB. Please close it, or write in the slots list that I may use it.
