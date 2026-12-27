@@ -36,6 +36,7 @@ Balance.List = {
 	{ id = "Each", own = "Each", name = "Tasks each (next round)", from = 0.25, to = 5, step = 0.25, side = "Monster" },
 	{ id = "Speed", own = "Speed", name = "Speed", from = 8, to = 26, step = 0.25, side = "Monster" },
 	{ id = "Reach", own = "Reach", name = "Reach", from = 4, to = 24, step = 0.5, side = "Monster" },
+	{ id = "Sight", at = { "Sight", "More" }, name = "Sees further in bad weather, times", from = 1, to = 3, step = 0.05, side = "Monster" },
 	{ id = "MissSlow", at = { "Kill", "MissSlow" }, name = "Slow after a miss", from = 0, to = 4, step = 0.1, unit = "s", side = "Monster" },
 	{ id = "HitSlow", at = { "Hurt", "Slow" }, name = "Slow after a hit", from = 0, to = 6, step = 0.25, unit = "s", side = "Monster" },
 	{ id = "HitRest", at = { "Hurt", "Rest" }, name = "Next hit after", from = 0.5, to = 8, step = 0.25, unit = "s", side = "Monster" },

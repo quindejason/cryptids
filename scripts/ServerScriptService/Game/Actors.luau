@@ -11,8 +11,10 @@ local State = ReplicatedStorage.State
 local Actors = { list = {}, onDeath = nil }
 
 -- A monster's simple shape (Hull) begins at its hips, so it walked through tables, boats and cupboards (Brady, 26 Dec: "make sure big
--- foot gets stopped by things too short"). A ball at the height of its shins stops at them. What is lower than its knee it steps over.
-local STEP = 1.9
+-- foot gets stopped by things too short"). An upright roller at the height of its shins stops at them. What is lower than STEP it steps over.
+-- It was a ball: the ball slid up over the edge of every fence up to 3.5 studs, so monsters walked over what survivors climb, without a jump
+-- (measured 27 Dec 2026). A flat underside stops at everything from STEP up. Nobody jumps over an obstacle any more, survivors climb (Client/Vault).
+local STEP = Config.Hop.Step
 local function shins(char)
 	local hull, root, tall = char:FindFirstChild("Hull"), char.HumanoidRootPart, char:GetAttribute("Tall")
 	if not hull or not tall or char:FindFirstChild("Shins") then
@@ -20,12 +22,14 @@ local function shins(char)
 	end
 	local wide = math.min(hull.Size.X, hull.Size.Z)
 	local p = Instance.new("Part")
-	p.Name, p.Shape, p.Size = "Shins", Enum.PartType.Ball, Vector3.one * wide
+	local under = root.CFrame:PointToObjectSpace(hull.Position).Y + tall - hull.Size.Y / 2 -- where the hull begins, above the ground
+	local high = math.max(wide, under - STEP + 0.4)
+	p.Name, p.Shape, p.Size = "Shins", Enum.PartType.Cylinder, Vector3.new(high, wide, wide)
 	p.Transparency, p.CastShadow, p.Massless, p.CanQuery, p.CanTouch = 1, false, true, false, false
 	p.CustomPhysicalProperties, p.CollisionGroup = PhysicalProperties.new(0.7, 0, 0, 100, 1), hull.CollisionGroup
 	local weld = Instance.new("Weld")
 	weld.Part0, weld.Part1 = root, p
-	weld.C0 = CFrame.new(0, STEP + wide / 2 - tall, 0)
+	weld.C0 = CFrame.new(0, STEP + high / 2 - tall, 0) * CFrame.Angles(0, 0, math.pi / 2)
 	p.CFrame = root.CFrame * weld.C0
 	weld.Parent = p
 	p.Parent = char
@@ -85,6 +89,7 @@ function Actors.add(char, role, player, name)
 	hum.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	hum.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	hum.WalkSpeed = 0
+	hum.UseJumpPower = false -- a monster built here comes with JumpPower 50, and then JumpHeight means nothing: all of them jumped over 6 studs (measured 27 Dec 2026)
 	hum.JumpHeight = 0
 	hum.BreakJointsOnDeath = false
 	hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false) -- nobody trips on a steep bank and slides back. Client/Eyes does the same for a player
@@ -368,7 +373,7 @@ function Actors.step(dt)
 		if math.abs(a.hum.WalkSpeed - speed) > 0.05 then
 			a.hum.WalkSpeed = speed
 		end
-		local jump = (held or a.pace or a.turning) and 0 or ((a.role == "Survivor" or a.mask) and (a.crouch and 0 or 5) or 7)
+		local jump = (held or a.pace or a.turning) and 0 or ((a.role == "Survivor" or a.mask) and (a.crouch and 0 or now < (a.climbs or 0) and 5 or Config.Hop.Survivor) or Config.Hop.Monster)
 		if a.hum.JumpHeight ~= jump then
 			a.hum.JumpHeight = jump
 		end

@@ -636,7 +636,7 @@ Abilities.Mothman = Dive.rise
 local WAVE = 90 -- studs a second, like the dust in Client/Effects
 local LATE = 0.25 -- seconds: a player's jump arrives here late
 local function inAir(s)
-	return cast(s.root.Position, Vector3.new(0, -(s.hum.HipHeight + s.root.Size.Y / 2 + 0.9), 0)) == nil
+	return cast(s.root.Position, Vector3.new(0, -(s.hum.HipHeight + s.root.Size.Y / 2 + 0.4), 0)) == nil -- a hop is 0.9 high (Config.Hop)
 end
 function Abilities.Bigfoot(c)
 	local slam = Config.Cryptids.Bigfoot.Ability

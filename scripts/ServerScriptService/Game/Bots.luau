@@ -68,7 +68,8 @@ end
 -- Walks towards goal. keep() is asked often; returning false gives up.
 local function walk(actor, goal, close, keep)
 	local hull = actor.char:FindFirstChild("Hull") -- only cryptids have one
-	local path = PathfindingService:CreatePath({ AgentRadius = hull and hull.Size.X / 2 + 0.4 or 2, AgentHeight = hull and hull.Size.Y + 1.9 or 5, AgentCanJump = true, WaypointSpacing = 5,
+	local path = PathfindingService:CreatePath({ AgentRadius = hull and hull.Size.X / 2 + 0.4 or 2, AgentHeight = hull and hull.Size.Y + 1.9 or 5, AgentCanJump = actor.role ~= "Cryptid", WaypointSpacing = 5, -- a monster goes round what survivors climb
+		
 		Costs = actor.role == "Cryptid" and { Hearth = 60, Shore = math.huge, Water = math.huge } or nil }) -- a fire that burns high (Game/Hearth)
 	-- Things on tables and walls are reached from beside them.
 	local found = false
@@ -102,6 +103,9 @@ local function walk(actor, goal, close, keep)
 	for i = first, #points do
 		local w = points[i]
 		if w.Action == Enum.PathWaypointAction.Jump then
+			actor.climbs = os.clock() + 0.8 -- a bot can't climb as Client/Vault does it: it jumps as high as everybody used to, and is slower for as long
+			actor.slowUntil = math.max(actor.slowUntil, actor.climbs)
+			actor.hum.JumpHeight = 5
 			actor.hum.Jump = true
 		end
 		local deadline = os.clock() + 2.5
@@ -118,6 +122,7 @@ local function walk(actor, goal, close, keep)
 			if distance(actor.root.Position, last) < 0.25 then
 				stuck += 1
 				if stuck % 8 == 0 then
+					actor.climbs = os.clock() + 0.8
 					actor.hum.Jump = true
 				end
 			else

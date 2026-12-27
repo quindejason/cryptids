@@ -45,14 +45,20 @@ Config.Survivor = {
 	-- high the opening has to be. Beyond: how far behind it they land. Drop: how much lower than the opening the ground may lie there. Over: how high the middle of
 	-- them passes above the sill. Fast, Medium, Slow: seconds. Straight: how straight they have to run at it for the fast way (1 = exactly).
 	-- Out: how fast they come out of the fast one. Heard: from how far. Times: that often in Forget seconds, then it is closed to them. Carry: so much longer with something in their hands
-	Vault = { Low = 1.35, High = 4.1, Thick = 2.6, Room = Vector3.new(1.7, 3.1, 0), Beyond = 1.7, Drop = 9, Over = 1.3, Reach = 3.6, Fast = 0.5, Medium = 0.9, Slow = 1.5,
-		Straight = 0.9, Out = 17, Heard = { Fast = 90, Medium = 60, Slow = 14 }, Times = 3, Forget = 40, Carry = 1.25 },
+	Vault = { Low = 2.2, High = 4.1, Thick = 2.6, Room = Vector3.new(1.7, 3.1, 0), Beyond = 1.7, Drop = 9, Over = 1.3, Reach = 3.6, Fast = 0.5, Medium = 0.9, Slow = 1.5, Tired = 2.1,
+		Straight = 0.9, Out = 17, Heard = { Fast = 90, Medium = 60, Slow = 14, Tired = 45 }, Times = 3, Forget = 40, Carry = 1.25 },
 	RecoverSeconds = 10, -- from empty to full. While jogging it takes twice as long
 	RecoverDelay = 1,
 	CarrySlow = 0.92,
 	EscapeBoost = 6, -- extra speed after a teammate saves you
 	EscapeBoostSeconds = 3,
 }
+
+-- Nobody jumps over an obstacle (Brady, 27 Dec 2026: "scrap jumping for monsters", "give the player small hops but make them vault over things"). A hop is
+-- for steps, roots and slopes. Survivor, Monster: how high it is, in studs. Step: where a monster's shins begin. Measured with 0.9 and 0.5: it walks over 1.6,
+-- hops over 2.2, and has to go round from 2.6 up (DevTools/WayCheck.fences). A survivor walks over 2.2, and
+-- survivors climb from Vault.Low on. Whoever is out of breath climbs slowly (Vault.Tired), so one fence helps only as long as the breath lasts.
+Config.Hop = { Survivor = 0.9, Monster = 0.5, Step = 0.9 }
 
 Config.Kill = {
 	Seconds = 2, -- a teammate can still save the victim during this
@@ -136,6 +142,9 @@ Config.Last = { Seconds = 90, Small = 10, Heart = 12, Burst = 3, Patience = 3, D
 -- A chase: it sees somebody closer than Near. It has lost them when nothing was to be seen of them for Lose seconds. Then its
 -- senses can't find them for Quiet seconds, and their breath comes back twice as fast.
 Config.Chase = { Near = 60, Lose = 2.5, Quiet = 8 }
+-- In fog, rain and storm every monster sees More times as far as a survivor in the same weather, and never clearly through it (Brady, 27 Dec 2026: "they
+-- just see around 33% BETTER than players"). One number for all of them and for every weather (Client/Night).
+Config.Sight = { More = 1.33 }
 
 Config.Cancel = 3 -- seconds until the next try, when a monster takes its ability back while it winds up. It never costs the full wait
 

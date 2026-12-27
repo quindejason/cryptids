@@ -7,6 +7,7 @@ local HandLamp = require(script.Parent.HandLamp)
 local Film = require(script.Parent.Film)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
+local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Storm = require(game:GetService("ReplicatedStorage").Shared.Storm)
 local Weather = require(game:GetService("ReplicatedStorage").Shared:WaitForChild("Weather"))
 local Wind = require(game:GetService("ReplicatedStorage").Shared:WaitForChild("Wind"))
@@ -34,7 +35,7 @@ end
      cover, cloud          how much cloud, and its colour
      saturation, tint, contrast, exposure    the picture itself
      snow, mist            how much of it falls or drifts, 1 = as usual. still: no wind, large flakes that take their time
-     sight                 how much of the thick air is left for the monster: its eyes see further in bad weather (Brady, 26 Dec 2026), 0.93 if not said
+     How far a monster sees in bad weather is not said here: a third further than survivors, on every map (Config.Sight; Brady, 27 Dec 2026).
      near                  how strong the glow around a monster is, 1 = as usual. Less on snow, or its own light drowns the footprints
      storm                 a blizzard (Cinema/Blizzard) that comes in gusts, 1 = the Wendigo's. It thickens the air by itself
      torch                 how strong the flashlights are, 1 = as usual. Less where the ground is white
@@ -47,15 +48,18 @@ local Looks = {
 	Hall = { indoors = true, clock = 0, moon = 0, ambient = rgb(5, 5, 7), outdoor = rgb(0, 0, 0), density = 0, haze = 0, fog = rgb(0, 0, 0), cover = 0, cloud = rgb(0, 0, 0), saturation = -0.32, tint = rgb(234, 244, 238), contrast = 0.16, exposure = 0.7 },
 	Chupacabra = { clock = 1.4, moon = 1.8, ambient = rgb(24, 25, 34), outdoor = rgb(68, 74, 102), density = 0.46, haze = 5, fog = rgb(70, 66, 74), cover = 0.62, cloud = rgb(120, 124, 150), saturation = -0.2, tint = rgb(255, 246, 234), contrast = 0.12, exposure = 0.75 },
 	Mothman = { mist = 1, clock = 0.6, moon = 1.6, ambient = rgb(20, 25, 32), outdoor = rgb(66, 80, 94), density = 0.5, haze = 6, fog = rgb(70, 82, 88), cover = 0.78, cloud = rgb(96, 112, 126), saturation = -0.34, tint = rgb(236, 246, 248), contrast = 0.12, exposure = 1 },
-	Bigfoot = { mist = 1, sight = 0.6, torch = 0.8, inside = 8, diffuse = 0.3, specular = 0.4, eyes = 0.3, clock = 2, moon = 1.6, ambient = rgb(19, 24, 24), outdoor = rgb(68, 80, 82), density = 0.5, haze = 6, fog = rgb(66, 78, 74), cover = 0.72, cloud = rgb(98, 112, 116), saturation = -0.3, tint = rgb(240, 248, 238), contrast = 0.12, exposure = 1.15 },
-	Yeti = { snow = 0.7, sight = 0.45, torch = 0.55, diffuse = 0.3, specular = 0.5, eyes = 0.9, near = 0.35, clock = 0.4, moon = 2.8, ambient = rgb(17, 21, 31), outdoor = rgb(60, 73, 104), density = 0.44, haze = 4, fog = rgb(116, 136, 176), cover = 0.55, cloud = rgb(70, 78, 98), saturation = -0.34, tint = rgb(234, 242, 255), contrast = 0.15, exposure = 0.38 },
+	Bigfoot = { mist = 1, torch = 0.8, inside = 8, diffuse = 0.3, specular = 0.4, eyes = 0.3, clock = 2, moon = 1.6, ambient = rgb(19, 24, 24), outdoor = rgb(68, 80, 82), density = 0.5, haze = 6, fog = rgb(66, 78, 74), cover = 0.72, cloud = rgb(98, 112, 116), saturation = -0.3, tint = rgb(240, 248, 238), contrast = 0.12, exposure = 1.15 },
+	Yeti = { snow = 0.7, torch = 0.55, diffuse = 0.3, specular = 0.5, eyes = 0.9, near = 0.35, clock = 0.4, moon = 2.8, ambient = rgb(17, 21, 31), outdoor = rgb(60, 73, 104), density = 0.44, haze = 4, fog = rgb(116, 136, 176), cover = 0.55, cloud = rgb(70, 78, 98), saturation = -0.34, tint = rgb(234, 242, 255), contrast = 0.15, exposure = 0.38 },
 	ElSilbon = { rain = 1, diffuse = 0.25, specular = 0.8, lat = 8, clock = 1.2, moon = 3, ambient = rgb(17, 19, 24), outdoor = rgb(66, 74, 88), density = 0.42, haze = 5, fog = rgb(78, 84, 86), cover = 0.62, cloud = rgb(90, 98, 112), saturation = -0.15, tint = rgb(255, 246, 232), contrast = 0.14, exposure = 0.85, eyes = 0.25 },
-	Wendigo = { storm = 1, torch = 0.6, diffuse = 0.3, specular = 0.5, clock = 0.9, moon = 2.4, ambient = rgb(28, 32, 42), outdoor = rgb(86, 96, 116), density = 0.66, haze = 10, fog = rgb(174, 179, 188), decay = rgb(110, 118, 134), sight = 0.6, cover = 0.95, cloud = rgb(84, 94, 114), saturation = -0.2, tint = rgb(236, 242, 255), contrast = 0.14, exposure = 0.6, eyes = 0.25 },
+	Wendigo = { storm = 1, torch = 0.6, diffuse = 0.3, specular = 0.5, clock = 0.9, moon = 2.4, ambient = rgb(28, 32, 42), outdoor = rgb(86, 96, 116), density = 0.66, haze = 10, fog = rgb(174, 179, 188), decay = rgb(110, 118, 134), cover = 0.95, cloud = rgb(84, 94, 114), saturation = -0.2, tint = rgb(236, 242, 255), contrast = 0.14, exposure = 0.6, eyes = 0.25 },
 	Double = { mist = 1, torch = 0.8, inside = 6, diffuse = 0.3, specular = 0.4, eyes = 0.3, clock = 1.2, moon = 2, ambient = rgb(18, 21, 28), outdoor = rgb(62, 72, 90), density = 0.47, haze = 5, fog = rgb(72, 80, 96), cover = 0.66, cloud = rgb(92, 102, 124), saturation = -0.22, tint = rgb(240, 244, 255), contrast = 0.12, exposure = 1.1 },
 	LochNess = { mist = 1, still = true, torch = 0.8, diffuse = 0.3, specular = 0.9, clock = 1.1, moon = 2.2, ambient = rgb(16, 20, 23), outdoor = rgb(50, 60, 68), density = 0.56, haze = 4, fog = rgb(120, 134, 138), cover = 0.8, cloud = rgb(80, 92, 100), saturation = -0.36, tint = rgb(238, 246, 248), contrast = 0.16, exposure = 0.32, eyes = 0.25 },
-	Krampus = { snow = 0.35, still = true, sight = 0.7, torch = 0.45, diffuse = 0.3, specular = 0.6, clock = 23.4, moon = 1.7, ambient = rgb(15, 18, 27), outdoor = rgb(40, 48, 72), density = 0.36, haze = 3.4, fog = rgb(46, 54, 78), cover = 0.72, cloud = rgb(52, 58, 76), saturation = -0.3, tint = rgb(238, 243, 255), contrast = 0.16, exposure = 0.14, eyes = 0.3 },
+	Krampus = { snow = 0.35, still = true, torch = 0.45, diffuse = 0.3, specular = 0.6, clock = 23.4, moon = 1.7, ambient = rgb(15, 18, 27), outdoor = rgb(40, 48, 72), density = 0.36, haze = 3.4, fog = rgb(46, 54, 78), cover = 0.72, cloud = rgb(52, 58, 76), saturation = -0.3, tint = rgb(238, 243, 255), contrast = 0.16, exposure = 0.14, eyes = 0.3 },
 }
 
+-- Measured in Studio on 27 Dec 2026 (black and white squares at 12 to 310 studs, 15 densities): with every 0.05 of density you see 1.285 times less
+-- far, from 0.5 to 0.9, and Haze changes nothing about it. So "so many times further" is always the same step down in density.
+local FADES = 5.05
 local now = { density = 0, exposure = 0, dawn = 0 }
 local shown, look
 local rain, storm = nil, nil
@@ -204,7 +208,7 @@ if not pieces then -- a place that hasn't got the model yet: the old one, of cyl
 end
 -- How you hold it. Small enough for a hand, far enough out that the hand on it is seen, and turned in to where you look (27 Dec: it was as
 -- big as a bucket, it came into the picture without a hand, and it lay under the buttons).
-local Hold = { size = 0.6, x = 0.66, y = -0.5, reach = 1.5, pitch = 0.05, yaw = 0.09, arm = 0.35 }
+local Hold = { size = 0.6, x = 0.66, y = -0.5, reach = 1.5, pitch = 0.05, yaw = 0.09, arm = 0.38 }
 Night.hold = Hold
 for _, piece in pieces do
 	piece.part.Size *= Hold.size
@@ -382,15 +386,16 @@ function Night.step(dt)
 		air.Color = look.fog:Lerp(rgb(158, 146, 150), 0.75 * now.dawn)
 		air.Decay = (look.decay or look.fog:Lerp(rgb(0, 0, 0), 0.6)):Lerp(rgb(148, 112, 98), 0.75 * now.dawn)
 	end
-	local thick = monster and (look.sight and look.density * look.sight or look.density - 0.09) or look.density
+	local clearer = monster and math.log(Config.Sight.More) / FADES or 0
+	local thick = look.density - clearer
 	if look.storm then
 		gust = shot and Film.gust or Storm.gust()
-		thick = (look.density + 0.2 * gust * look.storm) * (monster and (look.sight or 0.93) or 1)
+		thick = look.density + 0.2 * gust * look.storm - clearer
 	end
 	if Eyes.shot then -- a closing film has to be seen, through any weather
 		thick, whiteout, now.density = thick * 0.62, false, math.min(now.density, thick * 0.62)
 	end
-	now.density = View.ease(now.density, (whiteout and (monster and (look.sight and 0.45 or 0.6) or 0.86)) or thick, 2.2, dt)
+	now.density = View.ease(now.density, whiteout and 0.86 - clearer or thick, 2.2, dt)
 	air.Density = now.density
 	now.exposure = Eyes.shot and look.exposure or View.ease(now.exposure, look.exposure + (monster and (look.eyes or 0.6) or 0), 4, dt)
 	Lighting.ExposureCompensation = now.exposure + 0.7 * now.dawn + (shot and 1.5 * (Film.flash or 0) or 0)
@@ -421,12 +426,8 @@ function Night.step(dt)
 		storm = nil
 	end
 	if storm then
-		storm.power = look.storm * ((monster and look.sight or Eyes.shot) and 0.5 or 1)
+		storm.power = look.storm * (Eyes.shot and 0.5 or monster and 1 / Config.Sight.More or 1)
 		storm:step(camera, dt, gust)
-	end
-
-	if look.sight then
-		air.Haze = look.haze * (monster and look.sight or 1)
 	end
 
 	nightEye.Enabled = monster
@@ -534,7 +535,7 @@ function Night.step(dt)
 	end
 	if parent and torches[mine] and not View.face() then -- not with the claws of the Skinwalker (its own hands would show). Just behind the head of the lamp, where the others see it too
 		local cf = torches[mine].cf
-		Arms.put("Right", (cf * CFrame.new(0.01, -0.04, GRIP)).Position, (camera.CFrame * CFrame.new(1.3, -2.7, 0)).Position, Hold.arm)
+		Arms.put("Right", (cf * CFrame.new(0.01, -0.01, GRIP)).Position, (camera.CFrame * CFrame.new(1.6, -2.4, 0.5)).Position, Hold.arm)
 	end
 	lens.Material = holding and Enum.Material.Neon or Enum.Material.Glass
 	for char, t in torches do

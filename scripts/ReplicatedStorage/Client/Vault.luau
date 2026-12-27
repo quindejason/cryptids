@@ -1,7 +1,8 @@
 --[[ Survivors jump through windows, over sills, fences, crates and logs. Monsters don't: their hull is too big for the opening (Brady,
      26 Dec 2026). Nothing has to be marked on a map. Whatever stands in front of a survivor is measured: a sill between Low and High, free
      room above it, and somewhere to stand behind it.
-       Straight at it at full speed: fast, and heard far away. At an angle or jogging: in between. Walking: slow, and almost silent.
+       Straight at it at full speed: fast, and heard far away. At full speed but at an angle: in between. Walking: slow, and almost silent.
+       Running without any breath left: the slowest, and heard. A monster behind you catches you there (Brady, 27 Dec 2026).
        (Config.Survivor.Vault; the three ways are those of Dead by Daylight, see method/monster-styles.md)
      The same opening three times in a short while, and it is closed to them for a moment: nobody runs circles round one window.
      The body belongs to this computer, so this computer moves it. The server tells everybody else (Round, Actions.Vault). ]]
@@ -123,7 +124,7 @@ end
 
 -- Cloth, a hand on wood, feet on the other side. How far it carries is the price of the fast way.
 function Vault.sound(root, kind, own)
-	local far, loud = V.Heard[kind], kind == "Slow" and 0.35 or kind == "Medium" and 0.75 or 1
+	local far, loud = V.Heard[kind], kind == "Slow" and 0.35 or (kind == "Medium" or kind == "Tired") and 0.75 or 1
 	if own then
 		Sounds.play("Swing", 0.3 * loud, 0.9)
 		task.delay(0.08, Sounds.play, "LogDrop", 0.35 * loud, 1.25)
@@ -223,7 +224,7 @@ function Vault.step()
 		local v = root.AssemblyLinearVelocity * FLAT
 		local straight = v.Magnitude > 1 and v.Unit:Dot(seen.into) or 0
 		local S = View.Config.Survivor
-		local kind = char:GetAttribute("Sprinting") and v.Magnitude > S.Sprint * 0.8 and straight > V.Straight and "Fast" or v.Magnitude > S.Walk + 1 and "Medium" or "Slow"
+		local kind = char:GetAttribute("Sprinting") and v.Magnitude > S.Sprint * 0.8 and straight > V.Straight and "Fast" or char:GetAttribute("Sprinting") and "Medium" or v.Magnitude > S.Walk + 1 and "Tired" or "Slow"
 		gui.Enabled = false
 		go(char, root, seen, kind)
 		seen = nil

@@ -162,6 +162,10 @@ return function(map, model)
 		if light and d.Name == "Flame" and d.Parent.Name:match("^Rope") then
 			light.Brightness = 1.7
 			d:SetAttribute("Halo", 13)
+			-- a flame, not a glowing ball (27 Dec): slim and pointed up, yellow like the windows
+			local shape = d:FindFirstChildOfClass("SpecialMesh") or Instance.new("SpecialMesh")
+			shape.MeshType, shape.Scale, shape.Offset, shape.Parent = Enum.MeshType.Sphere, V3(0.46, 1.05, 0.46), V3(0, -0.02, 0), d
+			d.Color = rgb(255, 158, 40)
 		elseif light and d.Name == "Flame" and light.Range == 30 and d.Parent.Name == "Train" then -- the posts at the ramps
 			d:SetAttribute("Halo", 9)
 		end
