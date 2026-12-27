@@ -800,7 +800,7 @@ function Work.show(part, name, done)
 	gui.Enabled = true
 	gui:SetAttribute("Job", name)
 	gui:SetAttribute("Swapped", nil)
-	foot.Text = View.touch() and "Quick hands slip, and he hears it" or "Walk away to stop. Quick hands slip, and he hears it"
+	foot.Text = View.touch() and "He hears it when you slip" or "Walk away to stop. He hears a slip" -- short: a longer line runs under the keys
 	if not begin(w) then
 		over(w)
 	end

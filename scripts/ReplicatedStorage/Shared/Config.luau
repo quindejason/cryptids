@@ -296,6 +296,7 @@ Config.Cryptids.ElSilbon = {
 	Win = "They buried his father and gave him back his whistle. He counted once more, and one was missing.",
 	Lose = "In the morning there was a new sack of bones to count.",
 	Closing = 8, -- seconds of the closing film: Client/Closings/ElSilbon
+	Deed = true, -- nobody leaves, he is driven out: the end screen says "survived", not "escaped"
 	Film = 47.4,
 }
 
@@ -350,6 +351,7 @@ Config.Cryptids.Krampus = {
 	Lose = "In the morning the boots stood empty in the snow. Nobody came to fetch them.",
 	Film = 59.2,
 	Closing = 7.4, -- seconds of the closing film (Client/Closings/Krampus)
+	Deed = true, -- he is driven out, nobody leaves
 	Sweets = false, -- the bowls that make somebody faster and show them to him: one feature more than the others have (method/monster-styles.md, the budget)
 }
 

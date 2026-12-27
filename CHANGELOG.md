@@ -1042,3 +1042,13 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Bots:** as El Silbón they no longer swing at somebody who is outrunning them.
 - **Tested in my copy:** three whole rounds with a hunting bot (3, 7 and 7 survivors; survivors won all three), both sides by script, both films on both screens, 13 of 13 swing cases with a full sack, 9 of 9 with an empty one before the bots ran out. No script errors.
 - **Not tested:** real people, phone, gamepad, two real clients. The tune at the school was not played by hand. Whether he is strong enough can only be said after people played him: bots nearly always sprint in time.
+
+### 2026-12-26 23:00 ET | bradyf81's Claude (tasks)
+**El Silbón's new mission is in the shared place, version 481, saved, not published.** With the Wendigo, Bigfoot and Krampus that makes four of six.
+- **How:** as in his Claude's handover, map built again: 6 graves, 9 chimes, 2 places for the tune, 14 doorsteps, no missing models. 6,214 parts instead of 6,211, harmless.
+- **The end screen has a second wording:** a monster with `Deed = true` in `Shared/Config` (El Silbón, Krampus) shows "Survivors won" and "survived", because nobody leaves there. Otherwise "Survivors escaped" and "escaped" as before.
+- **The hint under a job is short now:** "Walk away to stop. He hears a slip". The long one ran under the keys.
+- **His start point moved** from (-134, -152) to (-130, -142) and looks at the village: he stood with his face in a dead tree. Old flaw, in the builder too.
+- **Tested here, with bots:** a bone, a chime, the tune at the chapel, the end screen; his start and his view; the film `Lost` on the survivors' screen; a whole round with a hunting bot (220 s, 5 of 7 survived, 15 chases, 4 hits). No script errors.
+- **Not tested:** the end screen of Krampus with the new wording, the tune at the school, real people, phone, gamepad. My scripted hunter never hit anybody in 110 s, the hunting bot did: he can only be judged with people.
+- **Backups:** `Backup_2026-12-26_SilbonTasks` (map and ground), `Backup_2026-12-26_SilbonTasks_scripts`.

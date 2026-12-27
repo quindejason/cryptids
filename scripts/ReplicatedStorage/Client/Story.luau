@@ -192,7 +192,7 @@ local function fillReport(info, won)
 	end)
 	for i, w in witnesses do
 		local p = people[i]
-		w.name.Text, w.fate.Text = p and p.name or "", p and ((not p.alive or p.left) and "missing" or "escaped") or "" -- Brady, 26 Dec 2026: "it says who is missing, who escaped"
+		w.name.Text, w.fate.Text = p and p.name or "", p and ((not p.alive or p.left) and "missing" or Config.Cryptids[id].Deed and "survived" or "escaped") or "" -- Brady, 26 Dec 2026: "it says who is missing, who escaped"
 		w.fate.TextColor3 = p and (not p.alive or p.left) and View.InkRed or View.Ink
 	end
 	verdict.Image = won and Art.StampClosed or Art.StampUnsolved
@@ -337,7 +337,7 @@ function Story.step(dt)
 		under.TextYAlignment = Enum.TextYAlignment.Top
 		big.TextSize = 54
 		say(small, won and "Case closed" or "Case unsolved", math.min(t - 0.2, out), won and View.Bone or Color3.fromRGB(214, 62, 50))
-		say(big, won and (State:GetAttribute("LastWon") and "One got away" or "Survivors escaped") or (info and (info.Called or "The " .. info.Name) .. " won" or "Nobody won"), math.min(t - 0.4, out), View.Bone)
+		say(big, won and (State:GetAttribute("LastWon") and (info and info.Deed and "One survived" or "One got away") or info and info.Deed and "Survivors won" or "Survivors escaped") or (info and (info.Called or "The " .. info.Name) .. " won" or "Nobody won"), math.min(t - 0.4, out), View.Bone)
 		say(under, State:GetAttribute("ResultText"), math.min(t - 0.9, out), View.Bone)
 		if info and t > 0.3 then
 			if rosterFor ~= info then
