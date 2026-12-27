@@ -326,6 +326,9 @@ function People.players(f, most, spare)
 			table.insert(ids, char:GetAttribute("UserId") or 0)
 		end
 	end
+	for id in string.gmatch(state and state:GetAttribute("FilmGuests") or "", "%d+") do -- for a test: real avatars of any size, "1,156,261"
+		table.insert(ids, tonumber(id))
+	end
 	local list, names, standIn = {}, {}, {}
 	for n = 1, math.clamp(#ids, 4, most) do
 		local id = ids[n] or 0
