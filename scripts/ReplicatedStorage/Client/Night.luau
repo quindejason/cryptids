@@ -3,6 +3,7 @@ local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
 local View = require(script.Parent.View)
 local Arms = require(script.Parent.Arms)
+local HandLamp = require(script.Parent.HandLamp)
 local Film = require(script.Parent.Film)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
@@ -133,8 +134,8 @@ local function torch(char)
 	local part = View.make("Part", { Name = "Torch", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = Vector3.one * 0.1 }, nil)
 	local seen = Instance.new("Model")
 	seen.Name = "TorchInHand"
-	local list = {}
-	for _, d in { { 0.95, 0.24, 0.1, rgb(74, 76, 78), Enum.Material.Metal }, { 0.3, 0.38, -0.5, rgb(84, 86, 88), Enum.Material.Metal }, { 0.04, 0.32, -0.66, rgb(255, 238, 206), Enum.Material.Neon } } do -- length, width, how far in front of the hand
+	local list = HandLamp.make(seen, CFrame.new(0, 0, -0.72)) or {} -- the hand holds it by its ribs
+	for _, d in #list > 0 and {} or { { 0.95, 0.24, 0.1, rgb(74, 76, 78), Enum.Material.Metal }, { 0.3, 0.38, -0.5, rgb(84, 86, 88), Enum.Material.Metal }, { 0.04, 0.32, -0.66, rgb(255, 238, 206), Enum.Material.Neon } } do -- length, width, how far in front of the hand
 		local p = View.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Shape = Enum.PartType.Cylinder, Size = Vector3.new(d[1], d[2], d[2]), Color = d[4], Material = d[5] }, seen)
 		table.insert(list, { part = p, at = CFrame.new(0, 0, d[3]) * CFrame.Angles(0, math.pi / 2, 0), as = ({ "body", "head" })[#list + 1] })
 	end
@@ -167,28 +168,33 @@ local function shine(eye, on, strong, dt)
 	end
 end
 
--- The flashlight in your own hand: pieces placed behind the lens, along +Z.
+-- The flashlight in your own hand: a model (Client/HandLamp), its glass at the front, the rest behind it along +Z.
 local held = Instance.new("Model")
 held.Name = "HandTorch"
-local pieces, mineLook = {}, {}
-local AS = { "body", "dark", "dark", "dark", "dark", "head", "head" }
-for _, d in {
-	{ 1.15, 0.25, 0.98, rgb(74, 76, 78), Enum.Material.Metal }, -- length, width, distance behind the lens
-	{ 0.1, 0.3, 1.52, rgb(38, 38, 40), Enum.Material.Metal },
-	{ 0.09, 0.29, 0.72, rgb(38, 38, 40), Enum.Material.Metal },
-	{ 0.09, 0.29, 0.92, rgb(38, 38, 40), Enum.Material.Metal },
-	{ 0.09, 0.29, 1.12, rgb(38, 38, 40), Enum.Material.Metal },
-	{ 0.16, 0.36, 0.42, rgb(96, 98, 100), Enum.Material.Metal },
-	{ 0.34, 0.48, 0.2, rgb(84, 86, 88), Enum.Material.Metal },
-	{ 0.05, 0.52, 0.04, rgb(40, 40, 42), Enum.Material.Metal },
-	{ 0.05, 0.42, 0.02, rgb(255, 238, 206), Enum.Material.Neon },
-} do
-	local p = View.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Shape = Enum.PartType.Cylinder, Size = Vector3.new(d[1], d[2], d[2]), Color = d[4], Material = d[5] }, held)
-	table.insert(pieces, { part = p, at = CFrame.new(0, 0, d[3]) * CFrame.Angles(0, math.pi / 2, 0), as = AS[#pieces + 1] })
+local mineLook = {}
+local pieces, lens = HandLamp.make(held)
+if not pieces then -- a place that hasn't got the model yet: the old one, of cylinders
+	pieces = {}
+	local AS = { "body", "dark", "dark", "dark", "dark", "head", "head" }
+	for _, d in {
+		{ 1.15, 0.25, 0.98, rgb(74, 76, 78), Enum.Material.Metal }, -- length, width, distance behind the lens
+		{ 0.1, 0.3, 1.52, rgb(38, 38, 40), Enum.Material.Metal },
+		{ 0.09, 0.29, 0.72, rgb(38, 38, 40), Enum.Material.Metal },
+		{ 0.09, 0.29, 0.92, rgb(38, 38, 40), Enum.Material.Metal },
+		{ 0.09, 0.29, 1.12, rgb(38, 38, 40), Enum.Material.Metal },
+		{ 0.16, 0.36, 0.42, rgb(96, 98, 100), Enum.Material.Metal },
+		{ 0.34, 0.48, 0.2, rgb(84, 86, 88), Enum.Material.Metal },
+		{ 0.05, 0.52, 0.04, rgb(40, 40, 42), Enum.Material.Metal },
+		{ 0.05, 0.42, 0.02, rgb(255, 238, 206), Enum.Material.Neon },
+	} do
+		local p = View.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Shape = Enum.PartType.Cylinder, Size = Vector3.new(d[1], d[2], d[2]), Color = d[4], Material = d[5] }, held)
+		table.insert(pieces, { part = p, at = CFrame.new(0, 0, d[3]) * CFrame.Angles(0, math.pi / 2, 0), as = AS[#pieces + 1] })
+	end
+	lens = pieces[#pieces].part
+	local button = View.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = Vector3.new(0.09, 0.07, 0.2), Color = rgb(120, 30, 24), Material = Enum.Material.Plastic }, held)
+	table.insert(pieces, { part = button, at = CFrame.new(0, 0.15, 0.58) })
 end
-local lens = pieces[#pieces].part
-local button = View.make("Part", { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Size = Vector3.new(0.09, 0.07, 0.2), Color = rgb(120, 30, 24), Material = Enum.Material.Plastic }, held)
-table.insert(pieces, { part = button, at = CFrame.new(0, 0.15, 0.58) })
+local GRIP = held:FindFirstChild("Body") and 1.02 or 0.66 -- where your hand closes round it, behind the glass: the ribs of the model
 local wallCheck = RaycastParams.new()
 wallCheck.FilterType = Enum.RaycastFilterType.Exclude
 
@@ -444,7 +450,7 @@ function Night.step(dt)
 			local reach = math.clamp((wall and wall.Distance or 3.2) - 0.7, 0, 1.75)
 			t.reach = View.ease(t.reach or reach, reach, 14, dt)
 			goal = eye * CFrame.new(0.82 * side, -0.66, -t.reach) * CFrame.Angles(0.02, 0.03 * side, 0)
-			holding = not View.working and on or nil
+			holding = on or nil
 		else
 			local flat = char.PrimaryPart.CFrame.Rotation
 			local hand = side < 0 and char:FindFirstChild("LeftHand") or char:FindFirstChild("RightHand") or char:FindFirstChild("Right Arm")
@@ -487,8 +493,6 @@ function Night.step(dt)
 			end
 			t.roof = View.ease(t.roof or 0, t.under or 0, 3, dt)
 			strong *= 1 + ((look.inside or 2) - 1) * t.roof
-			t.near = View.ease(t.near or 1, View.working and 0.3 or 1, 6, dt) -- so close to it (Client/Work) the full beam burns everything white
-			strong *= t.near
 			shine(camera.CFrame, on, look.torch or 1, dt)
 			glowing = true
 		end
@@ -505,7 +509,7 @@ function Night.step(dt)
 	end
 	if parent and torches[mine] and not View.face() then -- not with the claws of the Skinwalker (its own hands would show). Just behind the head of the lamp, where the others see it too
 		local cf = torches[mine].cf
-		Arms.put("Right", (cf * CFrame.new(0.02, -0.06, 0.66)).Position, (camera.CFrame * CFrame.new(1.9, -2.3, 0.9)).Position, 0.42)
+		Arms.put("Right", (cf * CFrame.new(0.02, -0.06, GRIP)).Position, (camera.CFrame * CFrame.new(1.9, -2.3, 0.9)).Position, 0.42)
 	end
 	lens.Material = holding and Enum.Material.Neon or Enum.Material.Glass
 	for char, t in torches do

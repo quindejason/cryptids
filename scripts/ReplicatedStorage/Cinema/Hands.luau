@@ -482,7 +482,9 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 	end
 	self.up = min(ease(self.up or low, low, low < (self.up or low) and 13 or 5, dt), free + 0.35)
 	local top = cf.Position + V3(0, self.up, 0)
-	local offset = yaw * V3(cam[4] * less, cam[5] * less, cam[6] * less - spec.Ahead) * size
+	-- somebody right in front of him was below the picture: the nearer they are, the further back his eyes go, and down (Client/Eyes, close)
+	local near = self.near or 0
+	local offset = yaw * V3(cam[4] * less, cam[5] * less, cam[6] * less - mix(spec.Ahead, -0.6, near)) * size
 	local hit = workspace:Raycast(top, offset + offset.Unit * 0.5, self.params)
 	local out = hit and max(0, hit.Distance - 0.5) / offset.Magnitude or 1
 	self.out = ease(self.out or out, min(out, 1), out < (self.out or out) and 28 or 7, dt)
@@ -490,7 +492,10 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 	if s.face and self.kill > 0.01 then -- it looks at the one it holds
 		eye = eye:Lerp(CFrame.lookAt(eye.Position, s.face), self.kill * 0.85 * (spec.Lets and 1 - smooth(spec.Lets - 0.25, spec.Lets - 0.05, self.killT or 0) or 1))
 	end
-	eye *= ang(cam[1] * less, cam[2] * less, cam[3] * less)
+	local down = math.deg((rotation:ToOrientation()))
+	local tilt = near > 0.01 and 18 * near * clamp(1 + down / 22, 0, 1) or 0 -- degrees. Nothing for somebody who looks down already
+	-- never past his own feet: a blow dips the view, his body follows the view, and beyond straight down it would turn round in the middle of the blow
+	eye *= ang(max(cam[1] * less - tilt, min(0, -78 - down)), cam[2] * less, cam[3] * less)
 
 	-- the arms trail behind a quick turn, and keep out of walls
 	local x, y = (self.was or rotation):ToObjectSpace(rotation):ToOrientation()
@@ -776,6 +781,13 @@ function Hands.start(View, Bodies)
 		clean = camera.CFrame
 		local view = camera.ViewportSize
 		local eye, dark = mine:step(dt, root.CFrame, char:GetAttribute("Tall"), clean.Rotation, s, view.X / view.Y)
+		local close = 0
+		if not s.killing then
+			for _, v in View.actors("Survivor") do
+				close = max(close, require(script.Parent.Parent.Client.Eyes).close(char, v))
+			end
+		end
+		mine.near = ease(mine.near or 0, close, 7, dt)
 		local rest = char:GetAttribute("Rest")
 		if rest then -- he is at rest: his own hands go, the sack stays (Client/Bodies does the same with his body)
 			for _, p in mine.rig:GetChildren() do
@@ -787,7 +799,7 @@ function Hands.start(View, Bodies)
 		camera.CFrame = eye
 		camera.Focus = eye * CF(0, 0, -10)
 		wide = ease(wide, smooth(9, 17, s.speed), 5, dt)
-		camera.FieldOfView = 70 + (s.still and 0 or 7) * wide
+		camera.FieldOfView = max(70 + (s.still and 0 or 7) * wide, 70 + 20 * mine.near)
 		black.BackgroundTransparency = 1 - dark
 	end)
 end

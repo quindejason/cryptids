@@ -101,6 +101,21 @@ local function thrown() -- turn of the view, and the shift of the eyes seen from
 	local shift = root.CFrame:VectorToObjectSpace(blow.dir * Vector3.new(1, 0, 1)) * (slid * 0.8 * calm) - Vector3.new(0, 0.3 * steps * n.power * calm, 0)
 	return CFrame.Angles(math.rad((4.5 * d.Z - 3.5 * blow.dir.Y) * k - 0.8 * steps * calm), math.rad(-3 * d.X * k), math.rad(-5 * d.X * k)), shift
 end
+-- Close to it a normal picture holds nothing but fur, or, from up there, only the ground behind them. The nearer the two are, the wider they
+-- see: then the whole body is in the picture (Brady, 27 Dec 2026). Only for somebody who looks at the other one. 0 = far, 1 = they touch.
+function Eyes.close(me, them)
+	local a, b = me and me.PrimaryPart, them and them.PrimaryPart
+	if not (a and b) or them:GetAttribute("Alive") == false or them:GetAttribute("Hiding") then
+		return 0
+	end
+	local way, look = b.Position - a.Position, workspace.CurrentCamera.CFrame.LookVector * Vector3.new(1, 0, 1)
+	local flat = way * Vector3.new(1, 0, 1)
+	if math.abs(way.Y) > 7 or flat.Magnitude < 0.05 or look.Magnitude < 0.05 then
+		return 0
+	end
+	local k = math.clamp((9 - flat.Magnitude) / 5, 0, 1)
+	return k * k * (3 - 2 * k) * math.clamp((flat.Unit:Dot(look.Unit) - 0.2) / 0.4, 0, 1)
+end
 -- The camera reads its own last picture before it adds the mouse, so what was laid on it comes off again first, or it would add up.
 RunService:BindToRenderStep("CryptidsUntip", Enum.RenderPriority.Camera.Value - 4, function()
 	if tipped ~= CFrame.identity then
@@ -258,7 +273,9 @@ function Eyes.step(dt)
 			hum = View.face() and View.face():FindFirstChildOfClass("Humanoid") or hum
 			local speed = char.PrimaryPart and (char.PrimaryPart.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude or 0
 			local sprint = char:GetAttribute("Sprinting")
-			camera.FieldOfView = View.ease(camera.FieldOfView, sprint and 78 or 70, 6, dt)
+			local them = View.cryptid()
+			local close = (View.face() or not them or them:GetAttribute("Masked")) and 0 or Eyes.close(char, them) -- a wider picture would give the Skinwalker away
+			camera.FieldOfView = View.ease(camera.FieldOfView, math.max(sprint and 78 or 70, 70 + 28 * close), 7, dt)
 			local t = os.clock() * (sprint and 13 or 8.5)
 			local amount = math.clamp(speed / 17, 0, 1) * 0.13
 			local shift

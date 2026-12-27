@@ -12,6 +12,8 @@ VIEW = {
     "Rest": {"Left": (-1.08, -1.02, -2.05, .15, -.62, -.90, -.35, .75, -.55, .10, .35), "Right": (1.02, -.86, -1.90, -.10, -.75, -.72, .35, .65, -.65, .16, .25), "Cam": (0, 0, 0, 0, 0, 0)},
     # on its hands: they reach for the ground ahead
     "Run": {"Left": (-.98, -1.00, -2.45, .05, -.30, -1, -.35, .9, -.25, .05, .8), "Right": (.98, -1.00, -2.35, -.05, -.30, -1, .35, .9, -.25, .05, .8), "Cam": (-5, 0, 0, 0, -.6, 0)},
+    # when it really runs it is down on all fours for everybody else (moves.py, gallop: one hand, then the other), so its own hands have to run too
+    "Gallop": {"from": 11, "after": .5, "order": (.62, .12), "reach": .8, "lift": .58, "bob": .22, "pitch": 1.6, "roll": 2.4, "Left": (-.88, -1.28, -2.45, .04, -.12, -1, -.35, .92, -.1, .05, .95), "Right": (.88, -1.28, -2.45, -.04, -.12, -1, .35, .92, -.1, .05, .95), "Cam": (-3, 0, 0, 0, -1.6, -.4)},
     "Stunned": {"Left": (-.66, -.42, -1.55, .06, .75, -.25, -.4, .2, 1, .25, .9), "Right": (.70, -.50, -1.65, -.06, .75, -.25, .4, .2, 1, .25, .9), "Cam": (-14, 8, 14, 0, -.7, .5)},
     "Acts": {
         # a hook: out past the shoulder, round behind you, and back to itself. It counts on the way back (0.70)

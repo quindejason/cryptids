@@ -88,7 +88,14 @@ return function(kit)
 	-- They stand in a ring round the map, one beside every rope. A small lobby gets some that are neighbours, and with them a smaller map to search
 	local signals, unlit = {}, {}
 	while props:FindFirstChild("Signal" .. #signals + 1) do
-		table.insert(signals, props["Signal" .. #signals + 1])
+		local fire = props["Signal" .. #signals + 1]
+		table.insert(signals, fire)
+		if fire:FindFirstChild("Pile") then -- three of them stood on a slope with one side in the air
+			local parts = fire.Pile:GetDescendants()
+			table.move(fire.Fire:GetDescendants(), 1, #fire.Fire:GetDescendants(), #parts + 1, parts)
+			table.insert(parts, fire)
+			Spots.settle(parts, fire.CFrame * CFrame.new(0, -1.6, 1.9), Vector3.new(9, 0, 9))
+		end
 	end
 	local middle, people = Vector3.zero, Actors.survivors()
 	for _, s in people do
@@ -183,10 +190,10 @@ return function(kit)
 		table.insert(lost, { place = place, kind = place:GetAttribute("Kind"), name = names[#lost + 1] })
 		table.insert(taken, place.Position)
 	end
-	local function new(from, cf) -- a copy of one of the map's own places, somewhere else. cf = the ground there
-		local place = from:Clone()
+	local HEAP = Vector3.new(8.8, 0, 6.2) -- the mound on the ground. Brady, 27 Dec 2026: "not flush with the surface it's always flat and then that makes it hover"
+	local function put(place, cf) -- cf = the ground there
 		local buried = place:GetAttribute("Kind") == "Buried"
-		local at = buried and cf * CFrame.new(0, 0.4, 0) * CFrame.Angles(math.pi / 2, 0, 0) or cf * CFrame.new(0, 2.5, 0)
+		local at = buried and Spots.lie(cf, HEAP) * CFrame.new(0, 0.4, 0) * CFrame.Angles(math.pi / 2, 0, 0) or cf * CFrame.new(0, 2.5, 0)
 		local move = at * place.CFrame:Inverse()
 		for _, d in place:GetDescendants() do
 			if d:IsA("BasePart") then
@@ -194,6 +201,10 @@ return function(kit)
 			end
 		end
 		place.CFrame = at
+	end
+	local function new(from, cf) -- a copy of one of the map's own places, somewhere else
+		local place = from:Clone()
+		put(place, cf)
 		place.Name = "LostSpot"
 		place.Parent = props
 		lose(place)
@@ -206,14 +217,15 @@ return function(kit)
 		end
 		return near > 16 and (near < BESIDE or count >= 5) and away(p, Vector3.new(car.X - 36, 0, car.Z)) < INNER and math.abs(p.Z - car.Z) > 30
 	end
-	for _, cf in Spots.find(kit, 1, { near = { middle, 95 }, away = { { car, 45 } }, only = only, size = ROOM }) do -- an easy first one
+	for _, cf in Spots.find(kit, 1, { near = { middle, 95 }, away = { { car, 45 } }, only = only, size = ROOM, lies = HEAP }) do -- an easy first one
 		new(graves[1], cf)
 	end
-	for i, cf in Spots.find(kit, many - #lost, { apart = 50, taken = taken, only = only, size = ROOM }) do
+	for i, cf in Spots.find(kit, many - #lost, { apart = 50, taken = taken, only = only, size = ROOM, lies = HEAP }) do
 		new(i % 3 == 2 and walker or graves[i % #graves + 1], cf)
 	end
 	for _, place in graves do -- the map's own: only if there was no room for enough of them. No glove in the snow without somebody
 		if #lost < many and (not kit.fit or kit.fit.inside(place.Position)) then
+			put(place, place.CFrame * CFrame.Angles(-math.pi / 2, 0, 0) * CFrame.new(0, -0.4, 0))
 			lose(place)
 		else
 			place.Mound:Destroy()
@@ -420,7 +432,7 @@ return function(kit)
 		tellMissing()
 	end
 	local Count = { "One", "Two", "Three", "Four" }
-	local function free(p, alone) -- found. alone = enough of them are, and the rest follow the fires by themselves
+	local function free(p, alone, by) -- found, by whom. alone = enough of them are, and the rest follow the fires by themselves
 		if p.state then
 			return
 		end
@@ -441,7 +453,17 @@ return function(kit)
 				d.Transparency = d.Name == "Solid" and 1 or 0
 			end
 			local _, yaw = ground:ToOrientation()
-			body(p, p.name, CFrame.new(p.place.Position - Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, yaw, 0))
+			local at = p.place.Position - Vector3.new(0, 0.4, 0)
+			local away = by and (at - by.root.Position) * Vector3.new(1, 0, 1)
+			if away and away.Magnitude > 0.5 then -- a step back and turned to whoever dug: not with the coat in their eyes
+				away = away.Unit
+				if not workspace:Raycast(at + Vector3.new(0, 2, 0), away * 3.2) then
+					at += away * 1.8
+				end
+				_, yaw = CFrame.lookAlong(at, -away):ToOrientation()
+			end
+			at = Spots.under(at) or at
+			body(p, p.name, CFrame.new(at) * CFrame.Angles(0, yaw, 0))
 		end
 		task.spawn(walkHome, p)
 		if alone then
@@ -468,8 +490,8 @@ return function(kit)
 
 	for _, p in lost do
 		if p.kind == "Buried" then
-			p.task = kit:task(p.place, { action = "Dig them out", object = "Somebody under the snow", job = "Buried", range = 9, done = function()
-				free(p)
+			p.task = kit:task(p.place, { action = "Dig them out", object = "Somebody under the snow", job = "Buried", range = 9, done = function(by)
+				free(p, false, by)
 			end })
 		else
 			local cf = p.place.CFrame - Vector3.new(0, 2.5, 0)
@@ -755,7 +777,7 @@ return function(kit)
 	local leave = Leave.new(kit, nil, { train, cart })
 	Anywhere.final(kit, {
 		{ part = props.CoalPlace, title = "the engine", label = "Engine", icon = "Engine", job = "Coal", action = "Get steam up", said = "The engine has steam", sound = "TrainWhistle", way = train },
-		{ part = props.CartPlace, title = "the handcar", label = "Handcar", icon = "Handcar", job = "HandCar", action = "Free the handcar", said = "The handcar rolls", sound = "Winch", way = cart },
+		{ part = props.CartPlace, title = "the handcar", label = "Handcar", icon = "Handcar", job = "HandCar", action = "Pump the handcar", said = "The handcar rolls", sound = "Winch", way = cart },
 	}, function(place)
 		leave:unlock(place.way)
 	end)

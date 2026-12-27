@@ -8,6 +8,7 @@ local Game = script.Parent.Parent
 local Actors = require(Game.Actors)
 local Anywhere = require(Game.Anywhere)
 local Flood = require(Game.Flood)
+local Shore = require(Game.Shore)
 local Leave = require(Game.Leave)
 
 local HOLDS = 75 -- seconds for the others once the first is away
@@ -98,6 +99,7 @@ return function(kit)
 			o.done()
 			done += 1
 			Flood.sink(math.min(done / total, 1), FALLS)
+			task.delay(FALLS + 1, Shore.refresh) -- the monster gets the ground the water has left
 			kit:announce(kind == 1 and "A log jam is loose. The water falls" or "A pump runs. The water falls")
 			jobs:did(kind, part.Position)
 		end })
@@ -246,6 +248,11 @@ return function(kit)
 		p.Lever:SetAttribute("Rest", p.Lever.CFrame)
 		kit:noise(p, false)
 	end
+	local rod, spindle = Instance.new("Part"), props.TruckCrank.Lever -- the crank stood free in front of the bumper. Under the lever, so it turns and goes with it
+	rod.Name, rod.Shape, rod.Material, rod.Color = "CrankRod", Enum.PartType.Cylinder, Enum.Material.Metal, Color3.fromRGB(46, 43, 40)
+	rod.Size, rod.CFrame = Vector3.new(2.6, 0.26, 0.26), spindle.CFrame * CFrame.new(1.25, 0, 0)
+	rod.Anchored, rod.CanCollide, rod.CanQuery, rod.CanTouch = true, false, false, false
+	rod.Parent = spindle
 	local ride = { exit = props.ExitTruck, title = "the truck" }
 	local bridge = { exit = props.Exit1, title = "the rope bridge", lamp = props:FindFirstChild("ExitLamp1") }
 	local leave = Leave.new(kit, nil, { ride, bridge })
@@ -283,6 +290,7 @@ return function(kit)
 			if at == 1 then
 				leaf.Solid.CanCollide = false -- the bridge under it has a floor of its own
 				kit:sound("LogDrop", leaf.Solid, 1, 200)
+				Shore.refresh()
 			end
 		end
 	end)

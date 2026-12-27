@@ -1,22 +1,17 @@
---[[ Does the work of Shared/Jobs with a hand of its own, for looking at it and for timing it. On the client of a playtest, once you are at it:
-       local B = require(WorkBench)   B.play(12, 1)   -> how it went: every step with its second. pace 1 = calm, 2 = in a hurry (it should slip)
-       B.at("Wheel") with H = DevTools/Hand: takes what is needed, goes there and begins. Bigfoot: the kind of part, El Silbon: "Bone", Krampus: "Present", "Shrine", "BigBell",
-                                      Yeti: "Blast", "Wires", "BlastingBox", Skinwalker: "Paint", "Burn", "RoadGate", Wendigo: "Buried", "SignalFire", "Coal", "HandCar"
-       B.hold(x, y, holds)            the hand stays there: for pictures       B.free()   your own hand again ]]
+--[[ Does the work of Shared/Jobs with a hand of its own, for looking at it and for timing it. On the client of a playtest:
+       local B = require(WorkBench)
+       B.at("Buried", H)     with H = DevTools/Hand: takes what is needed and goes there. Bigfoot: "Winch", a pump ("PumpBelt" ..), "TruckStart", "RopeBridge".
+                             El Silbon: "Bone", "Chime", "Tune". Krampus: "Present", "Shrine", "BigBell". Yeti: "Blast", "Wires", "BlastingBox".
+                             Skinwalker: "Paint", "Burn", "RoadGate". Wendigo: "Buried", "SignalFire", "Coal", "HandCar"
+       B.show("Buried", H)   the whole job for a video, half through your eyes and half from outside
+       B.still()             on the server: the bots leave the work to you
+       B.play(12)            does it, held or tapped, and says how long it took. B.play(12, 2): lets go after 2 seconds, or after 2 good taps ]]
 local player = game:GetService("Players").LocalPlayer
-local Jobs = require(game.ReplicatedStorage.Shared.Jobs)
 local B = {}
-
-function B.hold(x, y, on)
-	player:SetAttribute("TestHand", Vector3.new(x, y, on and 1 or 0))
-end
-function B.free()
-	player:SetAttribute("TestHand", nil)
-end
 
 -- Where that is done tonight, and from which side you get at it
 function B.find(name)
-	local says = ({ Bone = "Bury the bone", Present = "Fill the boots", Shrine = "Light the candles", BigBell = "Ring the bell", Blast = "Blast the slide", Wires = "Join the wires", BlastingBox = "Blast it open", Buried = "Dig them out", Winch = "Turn the winch", SignalFire = "Light the signal", Coal = "Get steam up", HandCar = "Free the handcar", Chime = "Ring the chime", Tune = "Play his tune", Power = "Fix the fuses", Paint = "Paint it blue", Burn = "Burn the nest", RoadGate = "Open the gate" })[name]
+	local says = ({ Bone = "Bury the bone", Present = "Fill the boots", Shrine = "Light the candles", BigBell = "Ring the bell", Blast = "Blast the slide", Wires = "Join the wires", BlastingBox = "Blast it open", Buried = "Dig them out", Winch = "Turn the winch", SignalFire = "Light the signal", Coal = "Get steam up", HandCar = "Pump the handcar", PumpBelt = "Fit the belt", PumpFuel = "Pour in the fuel", PumpPlugs = "Screw in the plugs", PumpHose = "Fit the hose", PumpClog = "Clear the intake", TruckStart = "Crank the engine", RopeBridge = "Lower the bridge", Chime = "Ring the chime", Tune = "Play his tune", Power = "Fix the fuses", Paint = "Paint it blue", Burn = "Burn the nest", RoadGate = "Open the gate" })[name]
 	for _, d in workspace.ActiveMap:GetDescendants() do
 		if d:IsA("ProximityPrompt") then
 			local part = d:FindFirstAncestorWhichIsA("BasePart")
@@ -47,112 +42,205 @@ function B.at(name, H)
 	if not part then
 		return "no " .. name .. " tonight"
 	end
-	if not table.find({ "Buried", "Shrine", "BigBell", "Blast", "Wires", "BlastingBox", "Winch", "Power", "Chime", "Tune", "SignalFire", "Coal", "HandCar", "Paint", "Burn", "RoadGate" }, name) then
+	if name == "Bone" or name == "Present" then
 		game.ReplicatedStorage.Remotes.Dev:FireServer("Give", name)
 		task.wait(0.4)
 	end
 	H.go(part.Position + way * 4.5 + Vector3.new(0, 1.5, 0), part.Position)
-	H.press(part, 0.1)
-	task.wait(0.7)
-	return name .. ": " .. tostring(player.PlayerGui.Work:GetAttribute("Job"))
+	task.wait(0.5)
+	return name .. ": " .. tostring(B.prompt())
 end
 
-function B.play(seconds, pace, till)
-	pace = pace or 1
-	local gui = player.PlayerGui:WaitForChild("Work")
-	local job = Jobs[gui:GetAttribute("Job") or ""]
-	if not job then
-		return "nobody is at it"
+-- The prompt you see now
+function B.prompt()
+	local me, best, near = player.Character.PrimaryPart.Position, nil, 16
+	for _, d in workspace.ActiveMap:GetDescendants() do
+		if d:IsA("ProximityPrompt") and d.Enabled then
+			local part = d:FindFirstAncestorWhichIsA("BasePart")
+			if part and (part.Position - me).Magnitude < near then
+				best, near = d, (part.Position - me).Magnitude
+			end
+		end
 	end
-	local from, out, was, slips = os.clock(), {}, nil, 0
+	return best
+end
+-- Does the job in front of you as a person would. seconds = no longer than that. For a held one let go after `till` seconds, if given; for taps stop after `till` good ones.
+-- Every line of the answer: seconds, how far (0 to 1)
+function B.play(seconds, till)
+	local p = B.prompt()
+	if not p then
+		return "nothing to do here"
+	end
+	local part, from, out, slips = p:FindFirstAncestorWhichIsA("BasePart"), os.clock(), {}, 0
 	local link = game.ReplicatedStorage.Remotes.Effect.OnClientEvent:Connect(function(kind)
 		slips += kind == "Slip" and 1 or 0
 	end)
-	local since, a, last = os.clock(), 1, os.clock()
-	while os.clock() - from < seconds and gui:GetAttribute("Job") do
-		local n = gui:GetAttribute("Step") or 0
-		if n ~= was then
-			table.insert(out, n .. "@" .. math.round((os.clock() - from) * 10) / 10)
-			was, since = n, os.clock()
+	local held, last, good = p:GetAttribute("Job"), -1, 0
+	p:InputHoldBegin()
+	if not held then
+		task.wait(0.1)
+		p:InputHoldEnd()
+	end
+	local gui = player.PlayerGui.Beat
+	local pressed = 0
+	while os.clock() - from < seconds and part:IsDescendantOf(workspace) and p:IsDescendantOf(workspace) do
+		local far = part:GetAttribute("Work") or 0
+		if far - last > 0.099 or far < last then
+			table.insert(out, string.format("%.1f:%.2f", os.clock() - from, far))
+			last = far
 		end
-		if till and n == till then
-			break
-		end
-		local s, i = nil, n
-		for _, q in job.stages do
-			if i <= q.n then
-				s = q
+		if held then
+			if till and os.clock() - from > till then
 				break
 			end
-			i -= q.n
-		end
-		local t, dt = os.clock() - since, os.clock() - last
-		last = os.clock()
-		if not s or n == 0 then
-			B.hold(0, 0, false)
-		elseif s.kind == "turn" then
-			a -= dt * 7 * pace
-			local c, r = s.at[i] or s.at[1], 0.62 * (s.wide or 1.25)
-			B.hold(c.X + math.cos(a) * r, c.Y + math.sin(a) * r, true)
-		elseif s.kind == "pour" then -- a person sees the light and follows it. This one follows it on the screen, too
-			local track
-			for _, d in gui:GetDescendants() do
-				if d:IsA("Frame") and d.Visible and d.AbsoluteSize.X > 10 and d.AbsoluteSize.X < 18 and d.AbsoluteSize.Y > 100 then
-					track = d
-				end
+		elseif gui.Enabled and os.clock() > pressed and gui:GetAttribute("Now") then
+			if till and good >= till then
+				break
 			end
-			local lit = track and track:FindFirstChildOfClass("Frame")
-			B.hold(0, lit and (1 - lit.Position.Y.Scale) * 2.2 - 1.1 + (pace > 1 and 0.6 or 0) or 0, true)
-		elseif s.kind == "fit" then
-			local p = s.pieces[i]
-			local start = gui:GetAttribute("Swapped") and s.pieces[3 - i].from or p.from
-			local to = p.to
-			if p.on then
-				local q = CFrame.new(job.item[1]) * job.item[2] * (p.on * job.item[3])
-				to = Vector2.new(q.X, q.Y)
-			end
-			local k = math.clamp((t - 0.35) * 2 * pace, 0, 1)
-			local at = start:Lerp(to, k)
-			B.hold(at.X, at.Y, t > 0.2 and t < 1.2)
-			if t > 1.6 then
-				since = os.clock()
-			end
-		elseif s.kind == "beat" then -- presses when the hook is in the light, as a person would
-			local lit, hook
-			for _, f in player.PlayerGui.Beat:GetDescendants() do
-				if f:IsA("Frame") and f.ZIndex == 3 and f.Size.X.Offset == 6 then
-					hook = f
-					for _, g in f.Parent:GetChildren() do
-						if g:IsA("Frame") and g ~= f then
-							lit = g
-						end
-					end
-				end
-			end
-			if lit and os.clock() > (B.next or 0) and math.abs(lit.Position.X.Scale - hook.Position.X.Scale) < 0.05 then
-				B.next = os.clock() + 0.8
-				local press = game.ReplicatedStorage.Inputs.Hands.Press
-				press:Fire(true)
-				press:Fire(false)
-			end
-		elseif s.kind == "stroke" then
-			local flip = s.sides and i % 2 == 0 and -1 or 1
-			local up = s.sides and ({ 0.45, 0.45, -0.45, -0.45 })[(i - 1) % 4 + 1] or 0 -- as in Client/Work
-			local f, g = Vector2.new(s.from.X * flip, s.from.Y + up), Vector2.new(s.to.X * flip, s.to.Y + up)
-			local long = (g - f).Magnitude
-			local speed = (s.fast and s.fast * 2.4 or (s.limit or 6) * 0.6) * pace
-			local k = (t - 0.18) * speed / long
-			local at = f:Lerp(g, math.clamp(k, 0, 1))
-			B.hold(at.X, at.Y, t > 0.08)
-			if k > 1.6 then
-				since = os.clock()
-			end
+			pressed, good = os.clock() + 0.6, good + 1
+			local press = game.ReplicatedStorage.Inputs.Hands.Press
+			press:Fire(true)
+			press:Fire(false)
 		end
 		task.wait()
 	end
+	if held then
+		p:InputHoldEnd()
+	end
 	link:Disconnect()
-	B.free()
-	return string.format("%.1f s, %d slips: %s", os.clock() - from, slips, table.concat(out, " "))
+	return string.format("%.1f s, %d slips, %s: %s", os.clock() - from, slips, p.Parent and "open" or "done", table.concat(out, " "))
+end
+
+-- Your own body from outside, or back to your own eyes: B.outside(part), B.outside(nil). To the side of you and the thing, whichever side is free
+function B.outside(part)
+	local run = game:GetService("RunService")
+	run:UnbindFromRenderStep("BenchOutside")
+	local char, cam = player.Character, workspace.CurrentCamera
+	if not part then
+		return
+	end
+	local me = char.PrimaryPart.Position
+	local mid = (me + part.Position) / 2
+	local way = (part.Position - me) * Vector3.new(1, 0, 1)
+	way = way.Magnitude > 0.1 and way.Unit or Vector3.zAxis
+	local rp = RaycastParams.new()
+	rp.FilterDescendantsInstances = { char, part }
+	local best, most
+	for _, side in { 1, -1 } do
+		local to = (way:Cross(Vector3.yAxis) * side * 0.9 - way * 0.45).Unit * 9 + Vector3.new(0, 2.5, 0)
+		local hit = workspace:Spherecast(mid + Vector3.new(0, 1, 0), 0.4, to, rp)
+		local far = hit and hit.Distance or 9
+		if not most or far > most then
+			best, most = to.Unit * math.max(far - 0.4, 2), far
+		end
+	end
+	local at = CFrame.lookAt(mid + Vector3.new(0, 1, 0) + best, mid)
+	run:BindToRenderStep("BenchOutside", 3000, function()
+		cam.CFrame = at
+		for _, d in char:GetDescendants() do
+			if d:IsA("BasePart") or d:IsA("Decal") then
+				d.LocalTransparencyModifier = 0
+			end
+		end
+	end)
+end
+
+-- One whole job for a video: goes there, the first half through your eyes, the second half from outside. Says how the body stood
+function B.show(name, H)
+	local at = B.at(name, H)
+	local p = B.prompt()
+	local part = p and p:FindFirstAncestorWhichIsA("BasePart")
+	if not part or at:find("^no ") then
+		return at
+	end
+	local text, worst, busy = p.ActionText, 0, true
+	task.wait(0.6)
+	task.spawn(function()
+		local since
+		while busy do
+			local char = player.Character
+			local look = char:GetAttribute("WorkAt")
+			since = look and (since or os.clock()) or nil
+			if since and os.clock() - since > 0.5 then
+				local way = (look - char.PrimaryPart.Position) * Vector3.new(1, 0, 1)
+				if way.Magnitude > 0.5 then
+					worst = math.max(worst, math.deg(char.PrimaryPart.CFrame.LookVector:Angle(way)))
+				end
+			end
+			if (part:GetAttribute("Work") or 0) > 0.45 and not B.out then
+				B.out = true
+				B.outside(part)
+			end
+			task.wait()
+		end
+	end)
+	local ok, said = pcall(B.play, 20)
+	task.wait(1.2)
+	busy, B.out = false, nil
+	B.outside(nil)
+	local left = player.Character
+	return string.format("%s (%s) %s | body off by %.0f degrees at most | after it: pose %s, turning %s", name, text, tostring(ok and said or "ERROR " .. tostring(said)), worst, tostring(left:GetAttribute("Working")), tostring(left.Humanoid.AutoRotate))
+end
+
+-- On the server: what hangs in the air. Every visible piece near a thing to do whose foot is near the ground: how far a corner of it is over whatever is
+-- below, with nothing else of the same thing under it. B.gaps(0.25) = the worst first, more than that. A list to look at, not a verdict: a lamp hangs too
+function B.gaps(least)
+	local map, out, seen = workspace.ActiveMap, {}, {}
+	for _, prompt in map:GetDescendants() do
+		local part = prompt:IsA("ProximityPrompt") and prompt.Parent
+		if part and part:IsA("BasePart") and not part.Name:find("^Hide") and not part.Name:find("^Box") then
+			for _, d in workspace:GetPartBoundsInRadius(part.Position, 6) do
+				if not seen[d] and d:IsDescendantOf(map) and d.Transparency < 1 and d.Size.Magnitude > 0.6 and not d:FindFirstAncestorWhichIsA("Humanoid") then
+					seen[d] = true
+					local cf, half = d.CFrame, d.Size / 2
+					local up = Vector3.new(math.abs(cf.RightVector.Y) * half.X, math.abs(cf.UpVector.Y) * half.Y, math.abs(cf.LookVector.Y) * half.Z)
+					local foot = cf.Y - up.X - up.Y - up.Z
+					local wide = Vector3.new(math.abs(cf.RightVector.X) * half.X + math.abs(cf.LookVector.X) * half.Z, 0, math.abs(cf.RightVector.Z) * half.X + math.abs(cf.LookVector.Z) * half.Z) * 0.75
+					local rp = RaycastParams.new()
+					rp.FilterDescendantsInstances = { d }
+					local worst, best = 0, 99
+					for a = 0, 7 do
+						local at = Vector3.new(cf.X + math.cos(a * math.pi / 4) * wide.X, foot + 0.3, cf.Z + math.sin(a * math.pi / 4) * wide.Z)
+						local hit = workspace:Raycast(at + Vector3.new(0, 0.7, 0), Vector3.new(0, -6, 0), rp)
+						local gap = hit and foot - hit.Position.Y or -1 -- nothing hit: it began in the ground
+						worst, best = math.max(worst, gap), math.min(best, gap)
+					end
+					if worst > (least or 0.25) and best < 0.8 then
+						table.insert(out, { worst, string.format("%.2f (other side %.2f) %s %s of %s at %.0f,%.0f", worst, best, d.Name, tostring(d.Size // 0.1 / 10), part.Name, cf.X, cf.Z) })
+					end
+				end
+			end
+		end
+	end
+	table.sort(out, function(a, b)
+		return a[1] > b[1]
+	end)
+	for i, o in out do
+		out[i] = o[2]
+	end
+	return out
+end
+
+-- On the server: the bots leave the work to you
+function B.still()
+	local on = true
+	task.spawn(function()
+		while on do
+			task.wait(0.3)
+			if game.ReplicatedStorage.State:GetAttribute("Phase") == "Hunt" then
+				for _, m in workspace:GetChildren() do
+					local root = m:GetAttribute("Role") == "Survivor" and m.PrimaryPart
+					if root and not root.Anchored and not game.Players:GetPlayerFromCharacter(m) then
+						m:PivotTo(m:GetPivot() + Vector3.new(0, 150, 0))
+						root.Anchored = true
+					end
+				end
+			end
+		end
+	end)
+	return function()
+		on = false
+	end
 end
 
 return B
