@@ -325,6 +325,7 @@ function Motion:feetStep(dt, flat, speed, T, stance, run)
 	local reach = spec.pace and mix(0.5, 0.36, run) or 0.5
 	local hoof = spec.hoof
 	local pos = self.root.Position
+	self.astride = ease(self.astride or 0, self.kill > 0.2 and spec.Victim.astride and 1 or 0, 14, dt)
 	for i, f in self.feet do
 		if f.hand and self.quad < 0.05 then
 			f.pos, f.swing = self:ground(flat * f.home), nil
@@ -338,7 +339,7 @@ function Motion:feetStep(dt, flat, speed, T, stance, run)
 		local home = flat * f.home
 		local wide = self.kill > 0.2 and spec.Victim.astride
 		if wide and not f.hand then -- it stands over the one it has caught, not on them
-			home = flat * V3(f.side * max(abs(f.home.X), wide * self.size), f.home.Y, f.home.Z)
+			home = flat * V3(f.side * mix(abs(f.home.X), max(abs(f.home.X), wide * self.size), self.astride), f.home.Y, f.home.Z)
 		end
 		local lift = self.tall * mix(spec.lift[1], spec.lift[2], run) * (f.hand and 0.8 or 1)
 		if spec.limp and f.side == spec.limp.side then
@@ -393,8 +394,8 @@ function Motion:feetStep(dt, flat, speed, T, stance, run)
 				f.land = home + f.swing.off
 			end
 			if f.swing.t >= 1 then
+				f.pos, f.yaw, f.up = self:ground(f.land), self.yaw, 0 -- where it was going. It used to be `home`, and the foot jumped there; from here it takes a small step
 				f.swing = nil
-				f.pos, f.yaw, f.pitch, f.up = self:ground(home), self.yaw, 0, 0
 				if self.onStep then
 					self.onStep(self, f, f.pos, 2)
 				end
