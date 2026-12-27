@@ -6,6 +6,7 @@ local Moves = require(ReplicatedStorage.Shared.Moves)
 require(ReplicatedStorage.Shared.Balance) -- the sliders of the F2 menu change Config
 local Avatars = require(script.Parent.Avatars)
 local Apart = require(script.Parent.Apart)
+local Storm = require(ReplicatedStorage.Shared.Storm)
 local State = ReplicatedStorage.State
 
 local Actors = { list = {}, onDeath = nil }
@@ -304,7 +305,7 @@ function Actors.step(dt)
 			end
 		else
 			local info = Config.Cryptids[State:GetAttribute("Cryptid")]
-			speed = info.Swim and Actors.inWater(a) and info.Swim or info.Speed
+			speed = (info.Swim and Actors.inWater(a) and info.Swim or info.Speed) + (info.Gust and info.Gust * Storm.gust() or 0)
 			if now < a.slowMissUntil then
 				speed *= 0.5
 			end
