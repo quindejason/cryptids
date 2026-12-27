@@ -855,25 +855,33 @@ function On.Ping(position, text)
 	Debris:AddItem(p, 6)
 end
 
--- One of the Yeti's rock slides goes up: a row of flashes along it, stones and snow thrown out over the slope, and a cloud that hangs there.
-function On.Blast(i)
+-- Dynamite at the Yeti: a row of flashes, stones and snow thrown out over the slope, and a cloud that hangs there.
+-- what = a part whose front (-Z) looks at the open side: a tunnel, or with small = true a slide on the line, which goes up in one blow. (A number: Slide and Exit of the first map, for its film)
+function On.Blast(what, small)
 	local map = View.map()
-	local slide = map and map.Props:FindFirstChild("Slide" .. i)
-	local exit = map and map.Props:FindFirstChild("Exit" .. i)
-	if not slide or not exit then
+	if not map then
 		return
 	end
-	local front = exit.CFrame * CFrame.new(0, -4, -16) -- -Z points out over the slope
+	local front
+	if type(what) == "number" then
+		local exit = map.Props:FindFirstChild("Exit" .. what)
+		front = exit and exit.CFrame * CFrame.new(0, -4, -16)
+	elseif typeof(what) == "Instance" and what:IsA("BasePart") then
+		front = what.CFrame * (small and CFrame.new(0, -1, 3) or CFrame.new(0, -4, -3))
+	end
+	if not front then
+		return
+	end
 	local rock -- the stones that fly are the map's own
 	for _, p in map:GetDescendants() do
-		if p:IsA("MeshPart") and p.Name == "HimRock1" and p:FindFirstChildOfClass("SurfaceAppearance") then
+		if p:IsA("MeshPart") and (p.Name == "HimRock1" or p.Name:match("^RockSnow%d")) and p:FindFirstChildOfClass("SurfaceAppearance") then
 			rock = p
 			break
 		end
 	end
 	local far = (workspace.CurrentCamera.CFrame.Position - front.Position).Magnitude
-	Sounds.at("BlastChain", front.Position, 1, 1400)
-	if far > 260 then
+	Sounds.at(small and "Boom" or "BlastChain", front.Position, 1, small and 700 or 1400)
+	if far > 260 and not small then
 		Sounds.play("Boom", 0.35, 0.6)
 	end
 	local lamp = ghostPart({ Size = Vector3.one, Transparency = 1, CFrame = front })
@@ -888,9 +896,9 @@ function On.Blast(i)
 		Debris:AddItem(p, life)
 	end
 	local fade = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(0.5, 0.62), NumberSequenceKeypoint.new(1, 1) })
-	for k, when in { 0.1, 0.55, 1.05, 1.5, 1.95 } do
+	for k, when in small and { 0.02, 0.1, 0.16 } or { 0.1, 0.55, 1.05, 1.5, 1.95 } do
 		task.delay(when, function()
-			local big = k == 3 -- this one brings it down
+			local big = k == 3 and not small -- this one brings it down
 			local at = front * CFrame.new((k % 2 * 2 - 1) * (big and 0 or 6), big and 4 or 1, big and 0 or -6 - 3 * k)
 			lamp.CFrame = at * CFrame.new(0, 3, -4)
 			light.Brightness = big and 26 or 14
@@ -899,8 +907,8 @@ function On.Blast(i)
 			-- fire for an instant, then smoke, stones and snow
 			cloud({ Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(255, 214, 140), Color3.fromRGB(170, 60, 20)), LightInfluence = 0, LightEmission = 0.8, Lifetime = NumberRange.new(0.12, 0.3), Speed = NumberRange.new(14, 40),
 				SpreadAngle = Vector2.new(70, 70), Size = NumberSequence.new(3, big and 11 or 6), Transparency = fade }, at, Vector3.new(4, 4, 1), big and 26 or 12, 1)
-			cloud({ Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(122, 122, 128), Color3.fromRGB(196, 204, 216)), Lifetime = NumberRange.new(2.4, big and 7 or 4), Speed = NumberRange.new(10, big and 54 or 30), Drag = 1.7,
-				SpreadAngle = Vector2.new(42, 34), Size = NumberSequence.new(4, big and 24 or 13), RotSpeed = NumberRange.new(-24, 24), Acceleration = Vector3.new(0, 1.2, 0), Transparency = fade }, at, Vector3.new(big and 16 or 5, 8, 2), big and 80 or 26, 8)
+			cloud({ Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(50, 50, 54), Color3.fromRGB(82, 87, 96)), Lifetime = NumberRange.new(2, big and 5 or 3.4), Speed = NumberRange.new(10, big and 54 or 30), Drag = 1.7,
+				SpreadAngle = Vector2.new(42, 34), Size = NumberSequence.new(4, big and 24 or 13), RotSpeed = NumberRange.new(-24, 24), Acceleration = Vector3.new(0, 1.2, 0), Transparency = fade }, at, Vector3.new(big and 16 or 5, 8, 2), big and 54 or 20, 8) -- dark on purpose: your own torch lights it, and pale dust turns the whole screen white
 			cloud({ Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(Color3.fromRGB(226, 234, 244)), Lifetime = NumberRange.new(1, 2.4), Speed = NumberRange.new(24, 70), Drag = 0.6, SpreadAngle = Vector2.new(60, 50),
 				Size = NumberSequence.new(0.5, 0.1), Acceleration = Vector3.new(0, -42, 0) }, at, Vector3.new(8, 4, 2), big and 120 or 40, 3)
 			local stones = {}

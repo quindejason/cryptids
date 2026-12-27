@@ -125,3 +125,28 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 
 - **`TestPeace` also switches `Combat.live` off** (26 Dec 2026): clawing, waiting at a gate and everything else that asks for it seem broken. Turn it off before you test what a monster can do besides hitting.
 - **Record the end of a round once as a video and look at a sheet of stills.** Three faults of the Skinwalker's ending (somebody left behind walked out in the film, a white body, a name listed twice) had passed every test by numbers.
+
+- **Furniture forgets the doors** (27 Dec 2026, the Yeti's houses). Stoves, a wardrobe and a closet stood in doorways and before escape windows, a bunk stuck out through a wall. Walk tests along the paths never noticed. Look into every house from above with the roof cut away: `see.py ... "a:74,70,100.1>74,0,100:28:day:62"`. Draw the leaf of the open door into the plan too.
+- **Things in things without Studio:** `see.py ... clash` builds the map in Blender and lists every pair with its depth and spot, and for things in houses the way out. Trees in rocks and stoves in their own chimney are meant.
+- **A point on the ground (`b:point`) can land on a roof or on the hill over a cave.** The Yeti started on top of his den. Say the height yourself.
+- **Pale dust in the light of a torch is a white screen.** Dark, few and short does it.
+- **A monster's own glow drowns the prints right in front of it.** Turn the glow down (`near` in `Client/Night`) before you make the prints brighter.
+- **A test lobby can draw a monster whose map isn't in your copy.** The round then hangs at the pick.
+- **Look at the frames of your own recording.** The sheet of stills showed a flat blue wall at the end of the tunnel that no test had found.
+
+## Uploading pictures to Roblox without a file picker (27 Dec 2026, tested)
+- **Studio's `open_cloud_invoke` uploads files from Brady's PC:** `POST /assets/v1/assets`, `assetType` "Image", the group as creator, then ask `/assets/v1/operations/<id>` for the asset id. The file has to be in a folder Studio may read. Nothing in the open place changes.
+- **Icon and thumbnails of the game:** `PATCH /assets/v1/assets/<placeId>?updateMask=icon` or `previews`, `bodyEncoding` "multipart". `previews` replaces the whole list. Read the old ids first and write them down.
+- **Passes and products** need other permissions there. Use the dashboard.
+- **A pass can't be hidden** from Roblox's own Shop, a product can.
+- **From 3:2 to 16:9 without cutting heads or feet:** stretch only the outer edges, more and more towards the rim. Mirrored edges look like a pattern.
+
+## A body arrives in pieces (27 Dec 2026)
+- **Joints can reach a player's screen before the bones they belong to.** Code that builds something from a copied body waits until everything the template has is there (`Client/Bodies`, `complete`), with a limit in time, never for one part of it.
+- **One loop for everybody needs a `pcall` for each.** One faulty body threw an error every frame, and every other body stood still with it.
+- **A module that you `require` through Studio's tools is a second copy** with its own state. It doesn't show what the running game's module knows. Test its functions with your own model, and look at the game itself on screen.
+
+## Trying a purchase in Studio (27 Dec 2026, tested)
+- A prompt opened in a Studio playtest says **"This is a test purchase. Your account will not be charged."** Read that line before every Buy. The receipt arrives like a real one.
+- **The clicks of `user_mouse_input` land 58 pixels below the numbers you give, in Roblox's own windows** (the bar at the top). Under Buy is Roblox's offer for a subscription, so subtract 58, and look at a picture of the window before the click.
+- The offers need three people. For a test alone, open the prompt from the server. Lowering `Config.MinPlayers` to 1 breaks a round with yourself as survivor: nobody is left to draw.

@@ -174,7 +174,7 @@ local function tool(context, action, order, icon, size)
 	return { box = box, edge = edge, pic = pic, wait = wait, number = number, label = words, longest = 0 }
 end
 local T = {
-	Call = tool("Survivor", "Call", 0, "Person", 58),
+	Call = tool("Survivor", "Call", 0, "Call", 58),
 	Drop = tool("Survivor", "Drop", 1, "Drop", 58),
 	Crouch = tool("Survivor", "Crouch", 2, "Crouch", 58),
 	Sprint = tool("Survivor", "Sprint", 2, "Run", 58),
@@ -219,7 +219,7 @@ local Thumbs = {
 	Flashlight = thumb("Survivor", "Flashlight", "Flashlight", "Light", -84, -204, 74),
 	Drop = thumb("Survivor", "Drop", "Drop", "Drop", -272, -118, 66),
 	Crouch = thumb("Survivor", "Crouch", "Crouch", "Crouch", -84, -290, 66),
-	Call = thumb("Survivor", "Call", "Person", "Call", -262, -204, 66),
+	Call = thumb("Survivor", "Call", "Call", "Call", -262, -204, 66),
 	Attack = thumb("Cryptid", "Attack", "Attack", "Attack", -190, -72, 98),
 	Ability = thumb("Cryptid", "Ability", "Mothman", "Ability", -90, -204, 88),
 	Next = thumb("Spectate", "Next", "Eye", "Next", -90, -204, 80),

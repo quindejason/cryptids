@@ -69,7 +69,7 @@ Each cryptid has one twist that links how it hunts to what the others have to do
 | Chupacabra | Ranch village, Mexico, 1940 | A drought, and something is draining the herd. Save the village before sunrise. | It gets stronger by draining goats, so the others must protect the herd as well as themselves. |
 | Mothman | River town, West Virginia, 1966 | The bridge is going to fall. Get the power and radio station working and warn the town in time. | It is drawn to light: flashlights, and every lamp the repairs turn back on. |
 | Bigfoot | Logging camp, northern California, 1958 | Something has dammed the creek, and the road is under water. Winch the log jams loose, mend the pumps, then get away by truck or over the rope bridge. | It hunts by sound, and winches and engines are loud. |
-| Yeti | Climbing camp, Himalayas, 1951 | A blizzard is burying the camp. Keep the fires lit and send up a signal. | It follows footprints in the snow. |
+| Yeti | Khangri Pass, Himalayas, 1951 | The survey crew had packed the tunnels with dynamite, then rockslides cut the blasting wires. Clear the line, blow a tunnel open, run. | It follows footprints in the snow. |
 
 All four cases are built. Their details are under **Built** below.
 
@@ -112,7 +112,7 @@ Numbers and texts live in `ReplicatedStorage.Shared.Config`. Change them there, 
 | Chupacabra | 17.5 | Pounce: leaps forward (12 s) | Drains goats to run faster, and everyone hears it | Mend the windmill, pen the goats, ring the bell until sunrise |
 | Mothman | 17 | Glide: rises over walls (16 s) | Sees every flashlight, however far | Fit fuses, reconnect relay boxes and broadcast the warning, close both bridge barriers within 15 s of each other |
 | Bigfoot | 17 | Ground slam: slows everyone near (20 s) | Hears anyone who runs, and any engine | Winch log jams loose and mend pumps in any order, the water falls with each; then crank the truck or let the rope bridge down |
-| Yeti | 17 | Whiteout: blinds the climbers (32 s) | Follows fresh footprints | Feed the fires, build the beacon, hold the light. Away from a fire you slowly freeze. |
+| Yeti | 17 | Whiteout: blinds the climbers (32 s) | Follows fresh footprints. None on ice, rock and floors | Blast small slides off the line (throws down whoever stands close, him too) and join the wires on the poles, in any order; then push the plunger at one of two tunnels and run through, everybody for themselves |
 
 ### The roll
 A row of glass bays runs past a thin line, a black shape in each. It creeps one too far, is pulled back, and stays on the one that was chosen. Then the light comes on over it, the picture goes in, its name fills the screen and a narrator calls it. After that its case file is stamped. The moments are listed at the top of `Cinema/Reel`. Brady's side builds it: `method/CINEMATICS.md`, part 1.

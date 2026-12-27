@@ -106,7 +106,7 @@ Config.Charms = {
 	},
 	Wendigo = {
 		-- before 26 Dec 2026: Name = "Pot of hot fat", Short = "Hot fat", Model = "CharmFat", Icon = "HotFat". Put these four back and it is a pot again
-		Name = "Pine torch", Short = "Torch", Model = "CharmTorch", Icon = "Flame", Range = 28, Wide = 0.55, Throw = true, Radius = 8.5, Seconds = 9, Pace = 0.38,
+		Name = "Pine torch", Short = "Torch", Model = "CharmTorch", Icon = "Torch", Range = 28, Wide = 0.55, Throw = true, Radius = 8.5, Seconds = 9, Pace = 0.38,
 		Tip = "Throw it in its way. It hates the fire", Works = "It hates the fire. Run!", Hit = "Fire! Go around it",
 	},
 	Yeti = {
@@ -146,7 +146,7 @@ Config.Odds = {
 	Turn = 30, -- seconds of hunting until a turn counts as used
 	Walk = 40, -- studs somebody has to walk in a round for it to count: not for whoever only stands there
 	Escapes = 3, -- rounds survived for one free boost
-	Selling = false, -- true: the two things below are offered in the lobby. Only with Brady's yes, and they have to be put on sale on the Creator Dashboard too
+	Selling = true, -- the two things below are offered in the lobby (on sale since 27 Dec 2026, Brady said yes). false hides both buttons
 	Boost = 3752773449, -- the developer product "Boost Odds"
 	Pass = 2133730767, -- the pass "2x Odds"
 	StudioPrice = { Boost = 29, Pass = 399 }, -- only for trying it out in Studio. Players see the price from the dashboard
@@ -183,7 +183,7 @@ Config.Archived = { "LochNess" }
 
 -- The ones a normal round can roll. The others still have their old bodies and missions: they are sealed bays in the
 -- roll, and only the F2 menu starts them. Add a name here when its monster is finished.
-Config.Ready = { "Bigfoot", "ElSilbon", "Wendigo", "Krampus", "Double" } -- the Yeti comes back once his new mission is in (27 Dec 2026)
+Config.Ready = { "Bigfoot", "ElSilbon", "Wendigo", "Krampus", "Double", "Yeti" } -- the Yeti is back with his new mission (27 Dec 2026)
 
 Config.Cryptids = {
 	Chupacabra = {
@@ -256,7 +256,6 @@ Config.Cryptids = {
 		Place = "Khangri Pass, Nepal",
 		Year = 1951,
 		Speed = 17.6, -- a bear's sprint: the fastest of all for a moment, and soon out of breath
-		Each = 0.75, -- dynamite. Half of the others: it is a long way through a snowstorm for every stick (Brady, 26 Dec 2026)
 		Miss = { Cooldown = 2.2, Slow = 2 }, -- he lies in the snow
 		Scale = 1,
 		Reach = 16, -- he throws himself at you. A step to the side, late, and he slides past
@@ -266,10 +265,11 @@ Config.Cryptids = {
 		Winded = { After = 6, Speed = 12, Seconds = 5, Kill = 8 }, -- like Bigfoot's
 		Downhill = { Steep = 0.17, Pace = 0.85, Stay = 0.7 }, -- his weak side, from the old stories: run downhill and his long hair falls over his eyes. Steep = studs down for each stud ahead (0.17 = 10 degrees). Stay: seconds it takes him to shake it off
 		Sense = "You can follow fresh footprints in the snow. Downhill your hair falls over your eyes.",
-		Case = "The slides shut every road out. Blast one open.",
+		Case = "The tunnels are packed with dynamite, but the slides tore the wires.",
 		Win = "They blew the tunnel and didn't look back.",
-		Lose = "The road out is still shut.",
-		Film = 60, -- Cinema/Films/Yeti
+		Lose = "The dynamite is still in the rock. Nobody went back for it.",
+		Film = 0, -- the old one (Cinema/Films/Yeti, 60 s) tells the old mission on the old map. The new one comes after Brady's playtest
+		Closing = 7, -- Client/Closings/Yeti
 	},
 }
 

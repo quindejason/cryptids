@@ -255,7 +255,7 @@ def Portal():
     s.box((41.5, 3.6, 1.1), (0, .5, 26.2), pale, cut=.14)
     h.cap(0, .5, 26.7, 41.2, 3.4, 1.4)
     s.box((10.4, .3, 2.3), (0, -1.9, 20.6), PLANK, cut=.06)
-    h.mark("sign", (0, -2.08, 20.6), 0, (10.0, 1.9, .1))
+    h.mark("words", (0, -2.08, 20.6), 0, (10.0, .1, 1.9))
     for e in (-1, 1):
         h.mark("doorlamp", (e * 11.4, -.4, 10.6), 0)
     return h.shapes()
@@ -349,7 +349,7 @@ def BlastPost():
     h.quilt(lambda u, v: P(u, v) + V(0, 0, .12), (-5.6, 5.6), (-4.6, 3.4), .8, round_=.7, step=1.5)
     h.mark("doorlamp", (3.4, -3.2, 9.4), 0)
     s.box((5.4, .2, 1.3), (0, -4.4, 11.0), PLANK, cut=.05)
-    h.mark("sign", (0, -4.54, 11.0), 0, (5.2, 1.1, .1))
+    h.mark("words", (0, -4.54, 11.0), 0, (5.2, .1, 1.1))
     return h.shapes()
 
 

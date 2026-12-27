@@ -1,5 +1,5 @@
 """tools/stage.py for a whole map, with the ground: the map script writes its terrain, and here that becomes a surface you can see, that answers rays and that things stand on. Grown out of fair/see.py.
-  blender -b -P tools/see.py -- OUT Builder shelf=glb,glb [shelf=glb ...] [water=-0.9] [check] shot [shot ...]
+  blender -b -P tools/see.py -- OUT Builder shelf=glb,glb [shelf=glb ...] [water=-0.9] [check] [clash] shot [shot ...]
   shot = name:x,height above the ground,z>x,height,z[:fov[:day|night]]      heights that start with = are heights in the map, not over the ground (name:0,=300,1>0,=0,0)
   name@House:x,y,z>x,y,z = in that house's own measure.  A fourth word after day or night cuts away everything nearer than that (a look into a house from above: plan@Widow:0,70,.1>0,0,0:30:day:62)
   walk = name:walk:x,z>x,z      says how steep the ground is along that line, and what stands in the way of somebody 5.4 high"""
@@ -229,11 +229,13 @@ def main(out, builder, a):
         for i in range(len(p) - 1):
             walk("%s %d" % (n, i + 1), p[i], p[i + 1])
     shots = [q for q in shots if ":walk:" not in q]
-    if not shots and "check" not in a:
+    if not shots and "check" not in a and "clash" not in a:
         return
     placed, lamps = stage.stage(root, out, [f for v in kits.values() for f in v])
     if "check" in a:
         stage.check(placed)
+    if "clash" in a:
+        stage.clash(placed)
     if not shots:
         return
     skin = bpy.data.materials.new("Own"); skin.use_nodes = True                       # no surface of its own: the colours of the model

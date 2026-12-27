@@ -13,6 +13,7 @@ Two Claudes build this game. If each works its own way, the creatures, maps and 
 | The reel, opening, reveal, endings | [CINEMATICS.md](CINEMATICS.md) |
 | Testing: any map, monster and mission part with F2 | [DEV-MENU.md](DEV-MENU.md) |
 | How loud a sound may be, and how to measure it | [sound-levels.md](sound-levels.md) |
+| Colour, light and small signs of life on a map | [light-and-life.md](light-and-life.md) |
 | Logging how you built something | [builds/README.md](builds/README.md) |
 
 How things should *look* stays in `../ART_DIRECTION.md`. What we are building and in what order stays in `../plan/`.

@@ -53,32 +53,85 @@ STYLE: realistic, muted, near-black blue night with weak warm lamps, light fog, 
 DO NOT include: any creature, blood, bodies, text, captions, numbers, logos, modern vehicles or modern equipment.
 ```
 
-## 4. Missing icons (one sheet)
-Needed when the lobby screens are built. Size: 1024 x 1024.
+## 4. Icons for the whole game (27 Dec 2026, **done**: Brady's pictures are in `art/ui/chatgpt/`)
+Brady, 27 Dec 2026: *"if u need icons for any ui stuff or for gamepasses or dev products or WHATVWER give me a prompt to make whatever u need with chat"*. One picture to attach for each prompt, in `art/ui/prompts/`. **These replace the older icon and thumbnail prompts.**
+**Left out on purpose:** the looks shop shows the real models, and levels and Evidence are only text. Cross, check mark, clock and mouse button stay plain interface signs.
+**When the pictures are back:** symbol sheets are cut into cells, black becomes transparent, 128 pixels each, new sheets and cells in `Shared/Art`. The names in the code stay the same.
+
+### 4a. Four shop items: Boost Odds, 2x Odds, second monster, choose your monster. Attach `1-shop.jpg`
 ```
-Create one icon sheet: a 4x4 grid of 16 separate icons, square 1024x1024, equal cells of 256x256, each icon centred with at least 28 pixels of empty space on every side.
+Use the attached picture as reference. The top two rows are my game's monsters: antlered Wendigo, El Silbón in the straw hat, Krampus with horns, and Bigfoot. The two dark pictures at the bottom show the look I want. Keep the monsters as designed.
 
-STYLE: solid pure white shapes on a completely transparent background, like a worn ink stamp from an old case file. Bold, simple silhouettes with slightly rough edges, one consistent line weight, readable at 32 pixels. No grey, no colour, no gradients, no shadows, no frames around the icons.
+Make ONE square 1024x1024 image: four item icons for a realistic horror game in an exact 2x2 grid, each cell 512x512. They will be cut apart, so nothing may cross from one cell into another.
 
-ICONS, left to right, top to bottom:
-1 old coin with a paw print; 2 five-pointed badge for level; 3 open case folder; 4 clothes hanger; 5 theatre mask; 6 bar chart; 7 padlock; 8 gear;
-9 crouching person; 10 map pin; 11 hand reaching down to help; 12 wrench; 13 running person going through a door; 14 speaker with sound waves; 15 two people side by side; 16 moon asleep with a small Z shape.
+TOP LEFT: one gaunt Wendigo hand with long claws reaching up out of the dark, lit from above.
+TOP RIGHT: two Wendigo skull heads with antlers, side by side, facing the viewer.
+BOTTOM LEFT: two identical tall Wendigos standing one behind the other between bare trees, full body, coming closer.
+BOTTOM RIGHT: three old case photographs fanned out like playing cards: El Silbón, Krampus and Bigfoot. The middle one is raised and brighter.
 
-DO NOT include: text, numbers, labels, grid lines or a background.
+STYLE: like an old case-file photo. Near-black warm background, bone and ivory highlights, faint sepia, one soft light, fine grain. Quiet and eerie, not flashy.
+
+COMPOSITION: Roblox cuts each icon into a circle, so keep everything important inside a circle in the middle of its cell. One big clear shape per icon that still reads at 50 pixels. The background fills every cell.
+
+DO NOT include: text, letters, numbers, coins, frames, borders, bright colors, glow effects, blood or gore.
 ```
 
-## 5. Game icon and thumbnail
-Needed before release, once the name is agreed. Make the icon at 1024 x 1024, and ask for the same scene again at 1536 x 1024 for the thumbnail.
+### 4b. Tools, abilities, things the monsters can't stand. Attach `2-symbols.jpg`
+Cells in `Shared/Art`: Flashlight, Flare, Run, Drop / Crouch, Person, Eye, Attack / Bigfoot, Yeti, Wendigo, ElSilbon / Krampus, Mothman, Chupacabra, Double / HandBell, Whip, Torch (new, now Flame), Juniper / Camera, StormLamp, Salt, Bucket.
 ```
-Create a square 1024x1024 game icon for a realistic multiplayer horror game about cryptids.
+Use the attached picture as reference. Left: my game's current symbols, in the same order as the list below. They don't match each other, so redraw all of them as one set. The empty spot is a symbol that is missing. Right: how small they are on screen.
 
-SCENE: first-person view at night in a foggy pine forest. One flashlight beam cuts through the dark and has just caught the upper body of a huge fur-covered creature leaning out from behind a tree, much closer than expected. Half of its face is lit and the other half is black. Its large hand grips the trunk.
+Make ONE portrait 1024x1536 image: 24 symbols in an exact grid, 4 columns and 6 rows, each cell 256x256. Center every symbol in its cell with at least 30 pixels of empty space on all sides.
 
-COMPOSITION: one clear subject filling about 60 percent of the picture, strong light against dark, readable at 64 pixels. Keep the lower fifth simple.
+STYLE: pure white shapes on a pure black background, like a worn ink stamp from an old case file. Bold solid silhouettes, slightly rough edges, the same line thickness and visual weight everywhere. Must still read at 24 pixels. No gray and no thin lines.
 
-STYLE: realistic with slightly simplified shapes, near-black blue night, warm flashlight, muted colours.
+SYMBOLS, left to right:
+Row 1: flashlight shining; burning hand flare; running person; open hand dropping an object
+Row 2: crouching person; person calling out with hands at the mouth; open eye; four claw slashes
+Row 3: two big fists smashing the ground; roaring ape head in blowing snow; antlered deer skull with sound waves; long bone with tally marks
+Row 4: hook on a chain; moth creature diving down with folded wings; lean four-legged beast leaping; hand holding a human face like a mask
+Row 5: hand bell; coiled whip; burning wooden torch; bowl of smoking herbs
+Row 6: old camera with round flash; storm lantern; tied bag of salt; bucket of water
 
-DO NOT include: text, logos, blood, gore, weapons, or glowing eyes.
+DO NOT include: text, letters, numbers, grid lines, boxes, shadows, color or gradients.
+```
+
+### 4c. Tasks and ways out, one row for each map: Bigfoot, Wendigo, Krampus, El Silbón, Yeti, Skinwalker. Attach `3-tasks.jpg`
+```
+Use the attached picture as reference. Left: my game's current task symbols, in the same order as the list below. Redraw them as one matching set. The empty spots are symbols that are missing. Right: how small they are on screen. Use exactly the same style as the symbol sheet you made before.
+
+Make ONE portrait 1024x1536 image: 24 symbols in an exact grid, 4 columns and 6 rows, each cell 256x256. Center every symbol in its cell with at least 30 pixels of empty space on all sides.
+
+STYLE: pure white shapes on a pure black background, like a worn ink stamp from an old case file. Bold solid silhouettes, slightly rough edges, the same line thickness and visual weight everywhere. Must still read at 24 pixels. No gray and no thin lines.
+
+SYMBOLS, left to right:
+Row 1: three stacked logs; old water pump with a drop; truck wheel; rope bridge
+Row 2: person waist-deep in snow, waving; signal fire of stacked wood; steam engine from the front; railway handcar with its pump lever
+Row 3: pair of boots; wrapped present; small wayside shrine with a candle; big church bell
+Row 4: bone; hanging wind chime; open grave with a wooden cross; row of three small bells
+Row 5: bundle of dynamite; cut wire with two loose ends; blasting box with a T-shaped plunger; railway tunnel entrance
+Row 6: wide paintbrush with dripping paint; nest of tangled branches; gate locked with a chain; person walking out through an open gate
+
+DO NOT include: text, letters, numbers, grid lines, boxes, shadows, color or gradients.
+```
+
+## 5. Game icon and thumbnail (**done**, Brady then chose tubes and a chase instead). Attach `4-game.jpg`
+```
+Use the attached picture as reference: five monsters from my game and one of its maps. Keep the monsters as designed.
+
+Make a square 1024x1024 game icon for a realistic Roblox horror game called "Who's Hunting You Tonight?", where one player is the monster.
+
+SCENE: night in a snowy birch forest, seen through the eyes of someone holding a flashlight. The beam has just caught the antlered skull creature leaning out from behind a birch trunk, far too close. Half of its skull is lit bone white, the other half disappears in the dark. One long clawed hand grips the trunk.
+
+COMPOSITION: the head fills about 60 percent of the picture. Strong light against dark, readable at 64 pixels, nothing important in the corners.
+
+STYLE: realistic, film-like, near-black cold blue night, warm ivory flashlight, muted colors, light snow and fog. Tense and quiet.
+
+DO NOT include: text, letters, logos, blood, gore, weapons, glowing eyes, or orange and red fire light.
+```
+Then, in the same chat:
+```
+Now make the wide thumbnail in the same style, 1536x1024. One small person seen from behind stands in the snow with a flashlight. In the dark around them, five huge monsters are just visible as shapes, half hidden by trees and fog: the antlered skull creature, the tall man with the straw hat and sack, the horned Krampus, Bigfoot, and the winged moth creature. The beam lights only one of them. Each must be recognizable by its outline. It will be cropped to 16:9, so keep the top and bottom 80 pixels empty of anything important. No text, logos, blood or glowing eyes.
 ```
 
 ## 6. Model sheets for the other three
