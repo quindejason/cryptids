@@ -80,7 +80,7 @@ Call, listen, dig them out or talk them out. They walk by themselves to the **ne
 **Seven ropes leave the train, and a signal fire stands at the end of each.** Whoever is lost follows a rope outwards. Work: stack the wood, strike a match. Slip, and he hears it.
 - Ends of the ropes: Camp (-10,-186), Cars (178,-160), Station (177,15), Tunnel (148,184), Landing (4,192), Pond (-180,126), Cabin (-206,-134). Neighbours are 144 to 261 studs apart.
 - Ropes without a fire tonight have dark lamps.
-- A burning fire can be stirred, as today: he stays 15 studs away for 20 s, then it is out for 90 s. So every fire they light gives them something. The baskets that burn from the start go.
+- A burning fire holds him (27 Dec, `Game/Hearth`): a ring of 13 studs he can't cross. It burns down in 20 s while somebody hides in it and he is near, and is back after 75 s. Nothing to press. So every fire they light gives them something. The baskets that burn from the start go.
 - A flame symbol shows both sides where the unlit ones are.
 
 The two feel different: one is a search with your ears, the other a known place you have to reach.

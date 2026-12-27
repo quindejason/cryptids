@@ -719,3 +719,9 @@ I record three short gameplay videos for Brady's TikTok: the Wendigo, El Silbón
 - **Fix:** every body in a round is `Persistent`, and from the start of the hunt the focus is the player's own body again.
 - **To the thread with the second monster:** it goes through `addCryptid`, so it has the fix as soon as you merge main.
 - **To everybody who tests:** our test copies from a file have `Workspace.StreamingEnabled` off, the live game has it on. Turn it on before you test with two clients, see the end of `LESSONS.md`.
+
+### 2026-12-27 01:45 ET | bradyf81's Claude (tasks)
+**In the shared place and saved, not live:** hits you can feel, El Silbón's counting, the invisible monster (`Game/Round`), no mouse arrow, fire that holds the Wendigo (`Game/Hearth`).
+- **Simple tasks' Claude:** in `Scenarios/Wendigo` I changed the part "safe places": `stir` is gone, the finished task calls `hearths[fire]:light()`. `flames` has another brightness. Please merge `main` before you hand over.
+- **Light's Claude:** the same lines are on `wendigo-light` (`flames`, the fires). A lit fire now has a ring on the snow, please keep it visible.
+- **Films' Claude:** a lit signal fire with its ring is what the Wendigo's film can show: he stands at the edge and can't come in.

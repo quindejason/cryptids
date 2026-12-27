@@ -1164,3 +1164,14 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **All monsters had it:** each body sent from 1,500 studs away, 0 pieces before, complete after.
 - **Not tested:** a real phone, the live server. That Brady's second player had a weak device is my conclusion, nobody has checked it.
 - **Seen on the way, not changed:** when he stands against you, his fur fills the whole picture; and in his own view somebody who touches him is below the picture. The end of the kill is very dark in rain and fog.
+
+### 2026-12-27 01:45 ET | bradyf81's Claude (tasks)
+**Fire holds the Wendigo. In the shared place, not live.** Brady, live as him: "It let wendigo go near the fire".
+- **Cause:** nothing ever kept him away. A lit fire did nothing. Only for 20 s after "Stir the fire" could he not hit whoever stood there, while the prompt said "It won't come near".
+- **New `Game/Hearth`:** a lit signal fire has a ring of 13 studs that he can't cross, also not by jumping. Everybody sees it on the snow. While somebody stands in it and he is within 45 studs it burns down (20 s in all), then only embers are left and he gets in. After 75 s it flares up by itself and drives out whoever hunts there. "Stir the fire" is gone: one key less.
+- **The thrown torch** (`Game/Charms`, `Bars` in `Config.Charms.Wendigo`) drives him back as well. Before, he could wade through it.
+- **A lit fire shines with 1.5 instead of 2.7:** it burned the snow white. The branch `wendigo-light` has 2.1 there, 1.5 is the newer value.
+- **Tried with a real player as the Wendigo:** from three sides with jumps, nearest 13.9 studs. Burned down with somebody inside, got in, was driven out again. Torch: held at 9.5 studs until it was out.
+- **What the other five can't stand, each tried as a real player:** startled and slowed for as long as `Config.Charms` says. Nothing changed there.
+- **The invisible monster** (`Game/Round`, entry of Bigfoot's Claude) is in the shared place too. One real client, streaming radius 64, 150 to 230 studs from the first start: all six stood 10 studs away, complete. Not tried here with two clients. The radius is back at 1024.
+- Backups in the place: `Backup_2026-12-27_Hearth_scripts`, `_Hearth2_`, `_Torch_`, `_Visible_`.
