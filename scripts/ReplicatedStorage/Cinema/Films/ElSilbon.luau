@@ -1,15 +1,15 @@
 --[[ Venezuela, June 1974. The players are the band. They play past midnight, and he hears them.
-     Brady's notes on the first version (24 Dec 2026): the dance stopped too suddenly, the second half was a rush,
-     and the two whistles were one woman with a hard cut. So now: four long takes, one idea at a time, and no cut
-     you can see. Take 1 ends and take 2 begins behind the same post; take 2 goes out with his lantern;
-     take 3 hands its bone to take 4.
-     47.4 seconds. Config.Cryptids.ElSilbon.Film = 47.4
-     Sounds it asks for: SilbonLoud, SilbonSoft (our seven notes), Joropo, JoropoEnd (the band), and from the library
-     Bell, BreathOut, Bones, FireOut, Breaker. ]]
+     Brady's notes on the first version (24 Dec 2026): the dance stopped too suddenly, the second half was a rush, and the
+     two whistles were one woman with a hard cut. So: long takes, one idea at a time. Take 1 ends and take 2 begins behind
+     the same post, take 2 goes out with his lantern, take 3 hands its bone to take 4.
+     27 Dec 2026, the new village and the new mission: the band sits on the real chairs, dancers hold hands (an arm went
+     through whoever stood there), and after the bones come a chime and his whole tune.
+     57.6 seconds. Config.Cryptids.ElSilbon.Film = 57.6
+     Real avatars of any size: State attribute FilmGuests (Cinema/People), before the roll. ]]
 local Cinema = script.Parent.Parent
 local People = require(Cinema.People)
 local V3, CF = Vector3.new, CFrame.new
-local sin, cos, rad, max, min = math.sin, math.cos, math.rad, math.max, math.min
+local sin, cos, rad, max, min, clamp = math.sin, math.cos, math.rad, math.max, math.min, math.clamp
 local function deg(x, y, z)
 	return CFrame.Angles(rad(x or 0), rad(y or 0), rad(z or 0))
 end
@@ -47,33 +47,7 @@ return function(f, Film)
 				b.now = p
 				f:borrow(b.part, "Color", Color3.new(b.color.R * p, b.color.G * p, b.color.B * p))
 				if b.light then
-					f:borrow(b.light, "Brightness", f:was(b.light, "Brightness") * p * 0.45) -- a dozen of them hang close to the dancers' white shirts
-				end
-			end
-		end
-	end
-
-	-- the lights in the houses go out one after another, from the far end of the street to the near one
-	local lamps = {}
-	for _, d in f.map:GetDescendants() do
-		if d:IsA("Light") and d.Parent.Name ~= "Bulb" and d.Brightness > 0 then
-			local at = d.Parent:IsA("Attachment") and d.Parent.WorldPosition or d.Parent:IsA("BasePart") and d.Parent.Position
-			if at then
-				table.insert(lamps, { light = d, part = d.Parent:IsA("BasePart") and d.Parent or nil, x = at.X - f.c.X, z = at.Z - f.c.Z })
-			end
-		end
-	end
-	table.sort(lamps, function(a, b)
-		return a.x < b.x
-	end)
-	local function snuff(k) -- k = 0..1: how many are out
-		for i, l in lamps do
-			local on = i / #lamps > k
-			if (l.on ~= false) ~= on then
-				l.on = on
-				f:borrow(l.light, "Enabled", on)
-				if l.part then
-					f:borrow(l.part, "Transparency", on and f:was(l.part, "Transparency") or 1)
+					f:borrow(b.light, "Brightness", f:was(b.light, "Brightness") * p * 0.3) -- a dozen of them hang close to the dancers' white shirts
 				end
 			end
 		end
@@ -106,6 +80,10 @@ return function(f, Film)
 		{ V3(38.7, BOARDS, 2.6), V3(18, 0, 1.6), "cuatro", 12.9, 1.8 }, { V3(40.7, BOARDS, 7.4), V3(20, 0, 5), "harp", 12.2, 1.3 },
 		{ V3(38, BOARDS, -1.7), V3(18, 0, -1), "maracas", 11.7, 1 }, { V3(36.8, BOARDS, -5.6), V3(18, 0, -2), "claps", 11.2, 1 },
 	}
+	local function clap(p, play)
+		local c, down = max(0, sin(p)) * play, 1 - play
+		return { RightShoulder = { 34 - 26 * down, 0, -16 + 13 * c + 14 * down }, LeftShoulder = { 34 - 26 * down, 0, 16 - 13 * c - 14 * down }, RightElbow = { 40 }, LeftElbow = { 40 }, Neck = { 6 * sin(p / 2) + 5 * down } }
+	end
 	local function band(t)
 		for i, seat in SEATS do
 			local who = players[i]
@@ -122,8 +100,7 @@ return function(f, Film)
 				elseif seat[3] == "maracas" then
 					pose = add(pose, { RightShoulder = { 22 + 13 * sin(p) - 18 * down, 0, 2 }, LeftShoulder = { 22 - 13 * sin(p) - 20 * down, 0, -2 }, RightElbow = { 52 - 14 * down }, LeftElbow = { 52 - 12 * down }, Neck = { 4 * sin(p / 2) + 4 * down } })
 				else -- claps along
-					local c = max(0, sin(p)) * play
-					pose = add(pose, { RightShoulder = { 34 - 26 * down, 0, -16 + 13 * c + 14 * down }, LeftShoulder = { 34 - 26 * down, 0, 16 - 13 * c - 14 * down }, RightElbow = { 40 }, LeftElbow = { 40 }, Neck = { 6 * sin(p / 2) + 5 * down } })
+					pose = add(pose, clap(p, play))
 				end
 				pose = add(pose, { Waist = { 2 * sin(p) * play, 0, 3 * sin(p / 2) * play } })
 				local heard = ramp(t, WHISTLE + 0.25 + i * 0.17, WHISTLE + 1.3 + i * 0.17)
@@ -157,6 +134,11 @@ return function(f, Film)
 		for i, c in COUPLES do
 			local stop = 12.7 + (i * 0.37) % 1
 			local w, play = clock(t, stop, 2.1)
+			if not c[3] then -- nobody left to dance with: they clap for the band
+				local toward = V3(37, 0, 2)
+				People.stand(f, c[2], c[1], toward, add(add(add(Stand, breath(t, i)), clap(w * BEAT * math.pi * 2, play)), mix({}, People.look(c[1], toward, NORTH, 75), ramp(t, WHISTLE + 0.4, WHISTLE + 1.2))))
+				continue
+			end
 			local spin = w * 46 + i * 100 + (i == 2 and 109 or 0) -- so that these two end side by side, behind the old woman
 			for side = 1, 2 do
 				local who = c[side + 1]
@@ -262,6 +244,55 @@ return function(f, Film)
 	end
 	local TAKE = 4.9 -- when a hand closes round it
 
+	------------------------------------------------ the chime, and his seven notes
+	local NOTES = { 1, 1.122, 1.26, 1.335, 1.498, 1.682, 1.888 } -- do re mi, as in the round (Scenarios/ElSilbon)
+	local CHIME = f.map.Props.Chime8.Position - f.c
+	local TUNE = f.map.Props.Tune1.Position - f.c
+	local BLOWS = { 1.3, 2.3, 3.3 } -- on the chime
+	local FIRST, EACH = 2.7, 0.42 -- the seven bells
+	local function seven(cues)
+		for i, note in NOTES do
+			table.insert(cues, { FIRST + (i - 1) * EACH, "Bell", 0.32, { speed = 1.3 * note } })
+		end
+		return cues
+	end
+	-- swings since the last blow, 0 before the first one
+	local function swing(t, blows)
+		local since
+		for _, at in blows do
+			since = t >= at and t - at or since
+		end
+		return since and sin(since * 6.4) * math.exp(-since * 0.9) or 0
+	end
+	-- how near the hand is to what it strikes: it goes there, touches it and draws back
+	local function strike(t, blows)
+		local k = 0
+		for _, at in blows do
+			k = max(k, ramp(t, at - 0.28, at) * (1 - ramp(t, at + 0.05, at + 0.4)))
+		end
+		return k
+	end
+	-- parts that hang from a place, turned about it
+	local function hang(parts, from, turn)
+		local pivot = CF(f.c + from)
+		for _, d in parts do
+			f:borrow(d, "CFrame", pivot * turn * pivot:Inverse() * f:was(d, "CFrame"))
+		end
+	end
+	local reeds, bells = {}, {}
+	for _, d in f.map.Props.Chime8:GetDescendants() do
+		if d:IsA("BasePart") then
+			table.insert(reeds, d)
+		end
+	end
+	for _, d in f.map.Props.Tune1:GetDescendants() do -- a bell and its clapper each, the big one on the left
+		if d:IsA("BasePart") and d.Name == "Bell" then
+			local n = math.clamp(math.round((d.Position.Z - f.c.Z - TUNE.Z) / 0.9) + 4, 1, 7)
+			bells[n] = bells[n] or {}
+			table.insert(bells[n], d)
+		end
+	end
+
 	local fly = {
 		rail({
 			{ 0, V3(-44, 6.4, -21), V3(8, 8.5, 3), 44, rest = true },
@@ -290,9 +321,16 @@ return function(f, Film)
 		}),
 		rail({
 			{ 0, GRAVE + V3(-2.8, 4.6, -11.2), GRAVE + V3(0.2, 3.1, 1.2), 43, rest = true },
-			{ 2.8, GRAVE + V3(-3.2, 5, -12), GRAVE + V3(0.1, 3.3, 1.4), 44 },
-			{ 5.6, GRAVE + V3(-5, 8, -16), GRAVE + V3(-1, 5.4, 30), 51 },
-			{ 8.4, GRAVE + V3(-6, 11, -21), GRAVE + V3(-1, 7.4, 60), 53, rest = true },
+			{ 5.4, GRAVE + V3(-3.6, 5.3, -12.4), GRAVE + V3(0.1, 3.2, 1.2), 44, rest = true },
+		}),
+		rail({
+			{ 0, CHIME + V3(-6.2, -2.4, -9.6), CHIME + V3(-0.9, -1.3, 0), 44, rest = true },
+			{ 4.6, CHIME + V3(-5, -2.7, -8.6), CHIME + V3(-0.7, -1.1, 0), 42, rest = true },
+		}),
+		rail({
+			{ 0, TUNE + V3(-6.4, -1.6, 3.4), TUNE + V3(2, -1.2, -0.3), 52, rest = true },
+			{ 5.6, TUNE + V3(-6, -2, 1.6), TUNE + V3(2, -1, -0.2), 48 },
+			{ 8.6, TUNE + V3(-5.6, -2.2, 0.9), TUNE + V3(2, -0.8, 0), 45, rest = true },
 		}),
 	}
 
@@ -315,7 +353,7 @@ return function(f, Film)
 			end, 11, 0.2, 0.12 },
 			lights = {
 				{ at = V3(9, 15, 3), color = "lamp", power = function(t)
-					return 0.24 - 0.12 * ramp(t, 12.4, 13.8)
+					return 0.18 - 0.08 * ramp(t, 12.4, 13.8)
 				end, range = 40, shadow = false },
 				{ at = V3(26, 13, 2), look = V3(37, 3, 1.5), angle = 90, color = "lamp", power = function(t)
 					return 0.3 - 0.13 * ramp(t, 12.4, 13.8)
@@ -348,7 +386,7 @@ return function(f, Film)
 			cues = {
 				{ 7.8, "Bell", 0.3, { at = V3(-90, 30, -22), range = 400 } }, { 9.6, "Bell", 0.3, { at = V3(-90, 30, -22), range = 400 } }, { 11.4, "Bell", 0.34, { at = V3(-90, 30, -22), range = 400 } },
 				{ 1.2, "ToldPlacesElSilbon", 1.4 }, { 8.1, "ToldElSilbonMidnight", 1.4 }, { 17.1, "ToldElSilbonHeard", 1 }, { 18.75, "ToldElSilbonLoud", 1 }, -- the narrator. The band steps back for him, and he waits for the whistle
-				{ 10.83, "JoropoEnd", 0.85 }, { WHISTLE, "SilbonLoud", 0.85, { at = V3(14, 8, -150), range = 400 } }, { 19.4, "BreathOut", 0.6 },
+				{ 10.83, "JoropoEnd", 0.85 }, { WHISTLE, "SilbonLoud", 0.85, { at = V3(14, 8, -150), range = 400 } },
 			},
 		},
 		{ -- 2. somebody who gets it wrong
@@ -380,7 +418,7 @@ return function(f, Film)
 				end
 			end,
 			bed = 0.35,
-			cues = { { 2.2, "ToldElSilbonFaint", 1 }, { 5.6, "ToldElSilbonBehind", 1 }, { 0.9, "SilbonSoft", 0.4 }, { OUT, "FireOut", 0.4 }, { 9, "Bones", 0.5, { take = 1, speed = 0.7 } } },
+			cues = { { 2.2, "ToldElSilbonFaint", 1 }, { 5.6, "ToldElSilbonBehind", 1 }, { 0.9, "SilbonSoft", 0.4 }, { OUT, "FireOut", 0.4 }, { 9, "SackLift", 0.5, { take = 1 } } },
 		},
 		{ -- 3. what he leaves behind, and somebody who is not afraid to touch it: you
 			long = 7, hand = 0.14, cam = function(t)
@@ -436,23 +474,22 @@ return function(f, Film)
 				end
 			end,
 			bed = 0.3,
-			cues = { { 1.2, "ToldElSilbonBone", 1 }, { 5.3, "ToldElSilbonFind", 1 }, { TAKE, "Bones", 0.5, { take = 2, speed = 0.9 } } },
+			cues = { { 1.2, "ToldElSilbonBone", 1 }, { 5.3, "ToldElSilbonFind", 1 }, { TAKE, "BonePick", 0.6 } },
 		},
-		{ -- 4. where they belong. Far away the lights go out
-			long = 8.4, hand = 0.14, cam = function(t)
+		{ -- 4. where they belong
+			long = 5.4, hand = 0.14, cam = function(t)
 				return fly[4](t)
 			end,
 			dark = function(t)
-				return max(1 - ramp(t, 0.5, 1.2), ramp(t, 7.4, 8.4)) -- 235 studs from the shot before: the lamps come on after 0.35 seconds
+				return max(1 - ramp(t, 0.5, 1.2), ramp(t, 4.9, 5.4)) -- 235 studs from the shot before: the lamps come on after 0.35 seconds
 			end,
-			says = { { 0.9, 5.4, "<red>Bury</red> them here, and he will leave" } },
+			says = { { 1.4, 4.4, "<red>Bury</red> them here" } },
 			lights = {
 				{ at = "Lantern2", color = "flame", glass = Color3.fromRGB(255, 190, 104), full = 0.5, power = 0.34, range = 15, flicker = "flame", shadow = false },
 				{ at = GRAVE + V3(-22, 26, -26), look = GRAVE, angle = 70, color = "moon", power = 0.4, range = 60, shadow = false },
 			},
 			act = function(t)
 				burn(0.3)
-				snuff((t - 4) / 3.2)
 				local ring = { { V3(0.5, 0, 3), 0 }, { V3(-4.2, 0, 1), 1 }, { V3(4.6, 0, 0.7), 2 }, { V3(-2.6, 0, 6.6), 3, true } }
 				for i, r in ring do
 					local who = players[i]
@@ -460,13 +497,13 @@ return function(f, Film)
 						local pose = add(r[3] and add(Stand, { Neck = { -20 } }) or Kneel, breath(t, r[2]))
 						People.stand(f, who, GRAVE + r[1], GRAVE + V3(0, 0, -0.2), pose)
 						if i == 1 then
-							local lay = ramp(t, 0.5, 2)
-							People.reach(f, who, "Right", GRAVE + V3(0.25, 2 - 1 * lay, 1 - 0.6 * lay), 1 - ramp(t, 2.5, 3.4))
+							local lay = ramp(t, 0.9, 2.4)
+							People.reach(f, who, "Right", GRAVE + V3(0.25, 2 - 1 * lay, 1 - 0.6 * lay), 1 - ramp(t, 2.9, 3.8))
 						end
 					end
 				end
-				if t < 2.1 and players[1] then
-					f:hold("Bone", players[1], { hand = "Right", turn = deg(0, 24, 6 * (1 - ramp(t, 0.5, 2))) })
+				if t < 2.5 and players[1] then
+					f:hold("Bone", players[1], { hand = "Right", turn = deg(0, 24, 6 * (1 - ramp(t, 0.9, 2.4))) })
 				else
 					f:place("Bone", GRAVE + V3(0.2, 0.8, 0.3), deg(0, 24, 0))
 				end
@@ -474,8 +511,72 @@ return function(f, Film)
 				f:place("Bone3", GRAVE + V3(0.5, 0.76, -0.7), deg(0, -12, 0))
 				f:place("Lantern2", GRAVE + V3(1.9, 1.9, -0.4))
 			end,
-			bed = { 0.4, 0.9 },
-			cues = { { 1, "ToldElSilbonBury", 1 }, { 2.1, "Bones", 0.45, { take = 3, speed = 0.9 } }, { 5.2, "SilbonLoud", 0.6, { at = V3(60, 8, 90), range = 500 } } },
+			bed = 0.4,
+			cues = { { 1.4, "ToldElSilbonHere", 1 }, { 2.5, "BoneSet", 0.6 } },
+		},
+		{ -- 5. bone and cane, somewhere in the dark: his notes hang here
+			long = 4.6, hand = 0.14, cam = function(t)
+				return fly[5](t)
+			end,
+			dark = function(t)
+				return max(1 - ramp(t, 0.2, 0.8), ramp(t, 4.1, 4.6))
+			end,
+			says = { { 0.6, 3.4, "<red>Ring</red> the chimes" } },
+			lights = {
+				{ at = CHIME + V3(-5, 3, -6), look = CHIME + V3(-0.6, -1.4, 0), angle = 60, color = "lamp", power = 0.7, range = 22, shadow = false },
+				{ at = CHIME + V3(12, 14, 16), look = CHIME, angle = 50, color = "moon", power = 1, range = 50, shadow = false }, -- an edge of moonlight from behind
+			},
+			act = function(t)
+				burn(0.5)
+				local who = players[2]
+				if who then
+					local at = V3(CHIME.X - 2.5, 0.6, CHIME.Z - 0.5)
+					People.stand(f, who, at, V3(CHIME.X, 0, CHIME.Z), add(add(Stand, breath(t, 2)), { Neck = { 14 }, LeftShoulder = { 0, 0, -3 } }))
+					local k = strike(t, BLOWS)
+					People.reach(f, who, "Right", CHIME + V3(-1.7 + 0.75 * k, -1.7 + 0.2 * k, -0.35), ramp(t, 0.3, 1))
+				end
+				hang(reeds, CHIME + V3(0, 1.5, 0), deg(0, 0, 9 * swing(t, BLOWS)))
+			end,
+			bed = 0.35,
+			cues = { { 0.6, "ToldElSilbonChimes", 1 }, { BLOWS[1], "Bell", 0.3, { speed = 1.3 * NOTES[1] } }, { BLOWS[2], "Bell", 0.3, { speed = 1.3 * NOTES[2] } }, { BLOWS[3], "Bell", 0.3, { speed = 1.3 * NOTES[3] } } },
+		},
+		{ -- 6. his whole tune, in the chapel. When the last note is over, even the rain is quiet
+			long = 8.6, hand = 0.12, cam = function(t)
+				return fly[6](t)
+			end,
+			dark = function(t)
+				return max(1 - ramp(t, 0.3, 1), ramp(t, 8, 8.6))
+			end,
+			says = {
+				{ 0.6, 2.9, "Then give him back his <red>whistle</red>" },
+				{ 6.2, 8.4, "And he will <red>rest</red>" },
+			},
+			lights = {
+				{ at = TUNE + V3(-6.8, 1.6, 0), color = "flame", power = 0.5, range = 18, flicker = "flame", shadow = false }, -- the candles on the altar
+				{ at = TUNE + V3(20, 8, 0), look = TUNE + V3(0, -2, 0), angle = 60, color = "moon", power = 0.8, range = 44, shadow = false }, -- through the open door
+			},
+			act = function(t)
+				burn(0.5)
+				local n = clamp((t - FIRST) / EACH + 1, 1, 7)
+				local step = min(math.floor(n), 6) -- from bell to bell, not in jumps
+				local z = (step - 4 + ramp(n - step, 0.35, 0.95)) * 0.9
+				local who, blows = players[1], {}
+				for i = 1, 7 do
+					blows[i] = FIRST + (i - 1) * EACH
+					hang(bells[i] or {}, TUNE + V3(0, 1.1, (i - 4) * 0.9), deg(0, 0, 13 * swing(t, { blows[i] })))
+				end
+				if who then
+					local at = V3(TUNE.X + 2.1, 3.1, TUNE.Z + z * 0.6)
+					local done = ramp(t, 5.7, 6.7)
+					People.stand(f, who, at, V3(TUNE.X - 10, 0, at.Z), add(add(Stand, breath(t, 1)), { Neck = { 16 - 22 * done } }))
+					local k = strike(t, blows)
+					People.reach(f, who, "Right", TUNE + V3(1.1 - 0.55 * k, 0.1 + 0.2 * k, z), ramp(t, 1.8, 2.5) * (1 - done))
+				end
+			end,
+			bed = function(t)
+				return 0.35 * (1 - ramp(t, 5.2, 6))
+			end,
+			cues = seven({ { 0.6, "ToldElSilbonWhistle", 1 }, { 6.2, "ToldElSilbonRest", 1 } }),
 		},
 	}
 end

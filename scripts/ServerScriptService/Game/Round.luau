@@ -12,6 +12,7 @@ local Calls = require(script.Parent.Calls)
 local Combat = require(script.Parent.Combat)
 local Dev = require(script.Parent.Dev)
 local Fit = require(script.Parent.Fit)
+local Flood = require(script.Parent.Flood)
 local Kit = require(script.Parent.Kit)
 local Last = require(script.Parent.Last)
 local Odds = require(script.Parent.Odds)
@@ -408,7 +409,17 @@ function Round.playOne()
 		if not (test("TestSkipCutscene") or test("TestQuick") or Dev.cut) then
 			local seconds = Config.cutsceneSeconds(id)
 			phase("Cutscene", seconds)
+			local falls = {}
+			for i, w in Config.Cryptids[id].Falls or {} do -- the film shows how the water goes
+				falls[i] = task.delay(w[1], Flood.sink, w[2], w[3])
+			end
 			Skip.wait(seconds) -- shorter when 90% want to skip it
+			for _, thread in falls do
+				task.cancel(thread)
+			end
+			if #falls > 0 then
+				Flood.sink(0, 0.3)
+			end
 		end
 		if fit then
 			fit:close()

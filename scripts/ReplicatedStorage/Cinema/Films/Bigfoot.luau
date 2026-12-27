@@ -1,15 +1,16 @@
 --[[ A made-up logging camp among the redwoods of northern California, August 1958. Something walks round the machines at night.
-     Four long takes, one idea in each, nothing explained twice.
+     Five takes, one idea in each, nothing explained twice.
        1. a logger lays his hand into a print. The camera goes up, and there are more of them, on their way into the trees
        2. inside the bunkhouse, over a game of cards: stones on the roof, one after the other, nearer to the door, and the lamps swing.
           Then nothing. Then a full drum comes through the door
-       3. one truck stands in the yard, on blocks, its hood open. The battery goes in. The gas goes in
-       4. you drive out, and that is how you win. The truck never dies: Brady asked "dont you win once u get in the truck?"
+       3. he has dammed the creek, and the road to the bridge stands under water
+       4. a winch pulls a log jam apart. The logs go, and the water begins to fall
+       5. you drive out over a dry road, and that is how you win. The truck never dies: Brady asked "dont you win once u get in the truck?"
           Its lights go away down the road, the crickets sing again, and then they go quiet
      He is seen once, far away, a dark shape that leans out from behind a tree. Everything else is what he does.
-     Config.Cryptids.Bigfoot.Film = the four "long" together.
-     Sounds: TreeKnocks, RoofRock, BarrelIn (art/source/bigfoot/sounds.py), TruckRun (truck_sounds.py), and from the library Pour, Lever, ForestNight, Twig.
-     Props of the map: Drum1, Bunkhouse1 (its south door, its two hanging lamps, the card table), and the crew truck with its parts. Client/Truck leaves the truck alone while a film runs. ]]
+     Config.Cryptids.Bigfoot.Film = the five "long" together, and Falls there = when the water sinks (Game/Round, Game/Flood).
+     Sounds: TreeKnocks, RoofRock, BarrelIn (art/source/bigfoot/sounds.py), TruckRun (truck_sounds.py), and from the library Crank, Collapse, Splash, River, ForestNight, Twig.
+     Props of the map: Drum1, Bunkhouse1 (its south door, its two hanging lamps, the card table), Winch1 and Jam1, and the crew truck. Client/Truck leaves the truck alone while a film runs. ]]
 local Cinema = script.Parent.Parent
 local People = require(Cinema.People)
 local Truck = require(Cinema.Parent.Client.Truck)
@@ -70,7 +71,7 @@ return function(f, Film)
 		end
 		return list
 	end
-	local SETS, around = { { V3(-143, 8, 66), 46 }, { V3(20, 14, 150), 32 }, { V3(100, 12, 108), 42 } }, {}
+	local SETS, around = { { V3(-143, 8, 66), 46 }, { V3(20, 14, 150), 32 }, { V3(-24, 10, 82), 30 }, { V3(-16, 5, 12), 24 } }, {}
 	local function dim(take, k)
 		around[take] = around[take] or lamps_near(SETS[take][1], SETS[take][2]) -- looked up when the take begins: by then all of them are there
 		for light, b in around[take] do
@@ -128,13 +129,6 @@ return function(f, Film)
 			for _, q in p.all do
 				f:borrow(q.part, "Transparency", missing[name] and 1 or 0)
 			end
-		end
-	end
-	local function carry(name, cf) -- a part away from its place, in one piece: cf is where its first mesh is
-		local p = parts[name]
-		local move = cf * (home * p.all[1].at):Inverse()
-		for _, q in p.all do
-			f:borrow(q.part, "CFrame", move * home * q.at)
 		end
 	end
 	local function headlights(k)
@@ -283,51 +277,76 @@ return function(f, Film)
 		end
 	end
 
-	------------------------------------------------ 3. the battery and the gas
-	local LONG3 = 14.4
-	local IN = 7.3 -- the battery sits
-	local MISSING = { Wheel1 = true, Headlight1 = true, Headlight2 = true } -- it still needs something
-	for i = 2, 5 do
-		MISSING["Gas can" .. i] = true
-	end
-	local function mend(t)
-		dim(3, 0.3)
-		ride(home, 0, 0)
-		has(MISSING)
-		headlights(0)
-		local low = ramp(t, IN - 1.7, IN)
-		local battery = parts.Battery1
-		local at = (home * battery.all[1].at + V3(0, 1.5 * (1 - low) ^ 1.4, 0.7 * (1 - low))) * deg(0, 0, 4 * sin(t * 2) * (1 - low))
-		carry("Battery1", at)
-		if f.cast[you] then -- on the running board, over the fender
-			local p = on(92, 113.7)
-			People.stand(f, you, p, V3(91.6, 0, 100), add(add(Stand, breath(t, 1)), { Waist = { -12 - 16 * low }, Neck = { -12 } }), { lift = 0.75 })
-			local box = at.Position - f.c
-			local off = ramp(t, IN + 0.5, IN + 1.2)
-			People.reach(f, you, "Right", box + V3(0.75, 0.2 + 0.5 * off, 0.2), 1)
-			People.reach(f, you, "Left", box + V3(-0.75, 0.2 + 0.5 * off, 0.2), 1)
-		end
-		local can = parts["Gas can1"]
-		local tip = 1 - ramp(t, 5.8, 7)
-		local pour = home * can.all[1].at * CF(0, 0.25 * tip, 0) * deg(0, 0, 44 * tip + 2.5 * sin(t * 1.7))
-		carry("Gas can1", pour)
-		if f.cast[friend] then
-			local p = on(97.3, 116.7)
-			People.stand(f, friend, p, V3(96.8, 0, 106), add(add(Stand, breath(t, 2)), { Neck = { -4 }, Waist = { -6 } }))
-			local c = pour.Position - f.c
-			People.reach(f, friend, "Right", c + V3(0.55, 0.5, 0.45), 1)
-			People.reach(f, friend, "Left", c + V3(-0.35, -0.25, 0.6), 1)
-		end
-		if f.cast[third] then -- on the other side of the engine, with the light, and looks at the trees instead
-			local p = on(90.4, 103.2)
-			local eyes = V3(91.8, 7, 110.6):Lerp(V3(60, 9, 150), ramp(t, 8, 9.2))
-			People.stand(f, third, p, V3(91, 0, 112), add(add(add(Stand, breath(t, 3)), HOLD), People.look(p, V3(91, 0, 112), eyes, 80)))
-			lantern(third, V3(0, 0, 1), t)
+	------------------------------------------------ 3. the road under water
+	local LONG3 = 5.6
+	local function flooded(t)
+		dim(3, 0.5)
+		for i, r in { { you, V3(-15.6, 0, 94), 1 }, { friend, V3(-13.4, 0, 88.6), 2 } } do
+			if f.cast[r[1]] then
+				local p = on(r[2].X, r[2].Z)
+				local eyes = V3(-44, 1, 88):Lerp(V3(-58, 5, 84), ramp(t, 1.5, 3.5))
+				local pose = add(add(Stand, breath(t, r[3])), People.look(p, V3(-50, 0, 88), eyes, 60))
+				People.stand(f, r[1], p, V3(-50, 0, 88), i == 1 and add(pose, HOLD) or pose)
+				if i == 1 then
+					lantern(you, V3(-1, 0, 0), t)
+				end
+			end
 		end
 	end
 
-	------------------------------------------------ 4. out, and who stays behind
-	local LONG4 = 20.8
+	------------------------------------------------ 4. a winch and a log jam
+	local LONG4 = 9.4
+	local LOOSE = 4.8 -- the logs give way
+	local TURN = 1.25 -- seconds for one turn of the crank
+	-- by where they stand and not by their number: a small round may have numbered them anew (Game/Fit)
+	local function nearest(name, x, z)
+		local best, near
+		for _, d in props:GetChildren() do
+			if d.Name:match("^" .. name .. "%d+$") then
+				local far = ((d:GetPivot().Position - f.c - V3(x, 0, z)) * V3(1, 0, 1)).Magnitude
+				if not near or far < near then
+					best, near = d, far
+				end
+			end
+		end
+		return best
+	end
+	local jam, winch = nearest("Jam", -41, 20), nearest("Winch", -16.4, 10.1)
+	local crank = winch.Lever
+	local rest, lies = crank:GetPivot(), jam:GetPivot()
+	local gone = jam:GetAttribute("Gone") or lies * CF(0, -13, 0)
+	local function pull(t)
+		dim(4, 0.4)
+		-- slower and slower against the logs, then the rope goes slack
+		local u = min(t, LOOSE)
+		local turned = 360 / TURN * (u - u * u / (4 * LOOSE)) + 60 * ramp(t, LOOSE, LOOSE + 0.3)
+		local now = rest * deg(-turned)
+		f:borrow(crank, "Pivot", now)
+		local give = clamp((t - LOOSE) / 1.4, 0, 1) ^ 1.8 -- as in the round (Scenarios/Bigfoot)
+		local shiver = t < LOOSE and 0.02 * sin(t * 40) * ramp(t, 2.5, LOOSE) or 0
+		f:borrow(jam, "Pivot", lies:Lerp(gone, give) * CFrame.Angles(0.35 * give + shiver, 0, 0.12 * sin(give * 30) * (1 - give)))
+		local axle = rest.RightVector * V3(1, 0, 1)
+		if f.cast[you] then
+			local at = rest.Position - f.c - axle * 2.5
+			local p = on(at.X, at.Z)
+			local back = ramp(t, LOOSE + 0.2, LOOSE + 1)
+			local handle = (now * CF(-0.75, 2, 0)).Position - f.c
+			local bend = clamp(6 - handle.Y, -2, 2)
+			local pose = add(add(Stand, breath(t, 1, 1.4)), { Waist = { (-10 - 7 * bend) * (1 - back) }, RightKnee = { -14 }, LeftKnee = { -10 }, RightHip = { 14 }, LeftHip = { 6 } })
+			People.stand(f, you, p, p + axle * 10, add(pose, mix({}, People.look(p, p + axle * 10, lies.Position - f.c, 75), back)))
+			People.reach(f, you, "Right", handle, 1 - back)
+			People.reach(f, you, "Left", handle, 1 - back)
+		end
+		if f.cast[friend] then -- at the bank, with the light, watching the logs
+			local p = on(-22.4, 5.4)
+			local toward = V3(-41, 0, 20)
+			People.stand(f, friend, p, toward, add(add(add(Stand, breath(t, 2)), HOLD), { Waist = { 8 * ramp(t, LOOSE, LOOSE + 0.3) } }))
+			lantern(friend, (toward - p).Unit * V3(1, 0, 1), t)
+		end
+	end
+
+	------------------------------------------------ 5. out, and who stays behind
+	local LONG5 = 20.8
 	local PAST = 6.6 -- the truck drives past us
 	local STOP = 12.7 -- the narrator says "quiet"
 	local PEEK = 14.3
@@ -384,13 +403,13 @@ return function(f, Film)
 			{ LONG2, V3(6.6, 12.4, 144.6), V3(19.6, 11.6, 157), 47, rest = true },
 		}),
 		rail({
-			{ 0, V3(75.6, 6.6, 131), V3(94, 8, 109), 50 },
-			{ 4.4, V3(78, 6.8, 128.4), V3(92.6, 7.6, 110), 47 },
-			{ 6.8, V3(83.6, 11.4, 116), V3(91.6, 6.9, 111), 44 },
-			{ 8.6, V3(84.2, 11.6, 117), V3(92, 6.9, 111.2), 44 },
-			{ 10.2, V3(95.4, 13.6, 122.6), V3(95, 6.9, 112.6), 46 },
-			{ 11.6, V3(103.4, 11, 119.8), V3(97, 7.4, 114.2), 44 },
-			{ LONG3, V3(104.4, 9.6, 116.4), V3(97, 7.4, 114.2), 38, rest = true },
+			{ 0, V3(-3.4, 7.2, 98.4), V3(-30, 3.2, 90), 50, rest = true },
+			{ LONG3, V3(-5.4, 7.8, 97.6), V3(-36, 2.6, 88), 48, rest = true },
+		}),
+		rail({
+			{ 0, V3(-6.2, 11.2, 5.6), V3(-22, 5.4, 11), 54, rest = true },
+			{ LOOSE, V3(-6.8, 11.4, 6.2), V3(-25, 4.4, 13), 52 },
+			{ LONG4, V3(-8, 11.8, 7), V3(-34, 1.6, 18), 50, rest = true },
 		}),
 		rail({
 			{ 0, V3(5, 5.4, 88.6), V3(62, 7.4, 105.6), 44 },
@@ -400,7 +419,7 @@ return function(f, Film)
 			{ 11.4, V3(3.6, 8.6, 88), V3(-62, 6, 91), 42, rest = true },
 			{ PEEK + 0.4, V3(4, 10.4, 88.4), HIM + V3(4, 0, 0), 28 },
 			{ PEEK + 2.9, V3(4, 10.6, 88.5), HIM, 14, rest = true },
-			{ LONG4, V3(4, 10.6, 88.5), HIM, 14, rest = true },
+			{ LONG5, V3(4, 10.6, 88.5), HIM, 14, rest = true },
 		}),
 	}
 	local glow = rgb(255, 190, 104)
@@ -474,33 +493,57 @@ return function(f, Film)
 			loops = { FireLoop = 0.1 },
 			cues = cues2,
 		},
-		{ -- 3. the battery and the gas
-			long = LONG3, hand = 0.16, cam = fly[3],
+		{ -- 3. the road under water
+			long = LONG3, hand = 0.14, cam = fly[3],
 			dark = function(t)
-				return max(1 - ramp(t, 0.1, 1), ramp(t, LONG3 - 0.9, LONG3 - 0.1))
+				return max(1 - ramp(t, 0.1, 0.9), ramp(t, LONG3 - 0.6, LONG3 - 0.05))
+			end,
+			says = { { 0.7, 4.9, "Now the creek is <red>dammed</red>, and the road is under water" } },
+			focus = { 26, 30, 0.1, 0.06 },
+			lights = {
+				{ at = "Lantern", color = "flame", glass = glow, full = 0.4, power = 0.5, range = 22, flicker = "flame", shadow = true },
+				{ at = V3(-74, 34, 70), look = V3(-34, 2, 90), angle = 60, color = "moon", power = 2.4, range = 90, shadow = false }, -- from behind: it lies on the water
+			},
+			mist = { V3(-46, 3, 88), V3(50, 5, 40), 14 },
+			act = flooded,
+			bed = 0.6,
+			loops = { ForestNight = 0.16, River = 0.2 },
+			cues = { { 0.8, "ToldBigfootDammed", 1 } },
+		},
+		{ -- 4. a winch and a log jam
+			long = LONG4, hand = 0.16, cam = fly[4],
+			dark = function(t)
+				return max(1 - ramp(t, 0.1, 0.8), ramp(t, LONG4 - 0.8, LONG4 - 0.1))
 			end,
 			says = {
-				{ 0.6, 3.9, "One <red>truck</red> still stands in the yard" },
-				{ 5.2, 8.5, "Find its <red>parts</red>, and fill the <red>tank</red>" },
+				{ 0.8, 3.6, "<red>Winch</red> the logs loose" },
+				{ 6, 8.6, "And get the <red>pumps</red> running" },
 			},
 			focus = { function(t)
-				return 26 - 15 * ramp(t, 4.4, 7)
-			end, 26, 0.1, 0.1 },
+				return 14 + 20 * ramp(t, LOOSE - 0.6, LOOSE + 0.6)
+			end, 24, 0.1, 0.08 },
 			lights = {
-				{ at = "Lantern", color = "flame", glass = glow, full = 0.25, power = 0.26, range = 24, flicker = "flame", shadow = true },
-				{ at = V3(72, 26, 134), look = V3(94, 5, 110), angle = 54, color = "moon", power = 0.7, range = 70, shadow = true },
-				{ at = V3(106, 13, 127), look = V3(96, 7, 113), angle = 60, color = "lamp", power = 0.5, range = 34, shadow = true },
+				{ at = "Lantern", color = "flame", glass = glow, full = 0.4, power = 0.6, range = 26, flicker = "flame", shadow = true },
+				{ at = V3(-66, 30, 0), look = V3(-34, 1, 18), angle = 56, color = "moon", power = 2.6, range = 80, shadow = true },
+				{ at = V3(-6, 13, -2), look = V3(-17, 6, 8), angle = 60, color = "lamp", power = 0.4, range = 26, shadow = false },
 			},
-			mist = { V3(80, 3, 96), V3(60, 7, 40), 18 },
-			act = mend,
-			bed = 0.7,
-			loops = { ForestNight = 0.24 },
-			cues = { { 0.7, "ToldBigfootTruck", 1 }, { 5.3, "ToldBigfootParts", 1 }, { IN, "Lever", 0.5 }, { 7.9, "Pour", 0.4 } },
+			mist = { V3(-42, 2, 22), V3(40, 4, 40), 14 },
+			act = pull,
+			bed = 0.6,
+			loops = { ForestNight = 0.12, River = function(t)
+				return 0.2 + 0.5 * ramp(t, LOOSE, LOOSE + 1.2)
+			end },
+			cues = {
+				{ 0.9, "ToldBigfootWinch", 1 }, { 0.3, "Crank", 0.5 }, { 1.9, "Crank", 0.5 }, { 3.5, "Crank", 0.5 },
+				{ LOOSE - 0.1, "Collapse", 0.6 }, { LOOSE + 0.35, "Splash", 0.6 }, { LOOSE + 0.1, function()
+					f:jolt(0.4)
+				end }, { 6.1, "ToldBigfootPumps", 1 },
+			},
 		},
-		{ -- 4. out, and who stays behind
-			long = LONG4, hand = 0.14, cam = fly[4],
+		{ -- 5. out, and who stays behind
+			long = LONG5, hand = 0.14, cam = fly[5],
 			dark = function(t)
-				return max(1 - ramp(t, 0.1, 1), ramp(t, LONG4 - 3.1, LONG4 - 2.95))
+				return max(1 - ramp(t, 0.1, 1), ramp(t, LONG5 - 3.1, LONG5 - 2.95))
 			end,
 			says = {
 				{ 0.6, 4.2, "Get it <red>running</red>, get in, and you're <red>out</red>" },
@@ -532,7 +575,7 @@ return function(f, Film)
 			},
 			cues = {
 				{ 0.7, "ToldBigfootDrive", 1 }, { 5.9, "ToldBigfootEngine", 1 }, { 10.9, "ToldBigfootCrickets", 1 }, { PEEK + 0.9, "Twig", 0.4 },
-				{ LONG4 - 2.85, "TreeKnocks", 1 },
+				{ LONG5 - 2.85, "TreeKnocks", 1 },
 			},
 		},
 	}

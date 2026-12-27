@@ -247,8 +247,8 @@ Config.Cryptids = {
 		Case = "Something has dammed the creek, and the road is under water. One truck still stands in the yard.",
 		Win = "By morning the creek ran free. Nobody ever went back for the tools.",
 		Lose = "The road crew found the camp empty in the spring.",
-		Film = 32.4, -- all four takes: 67.6
-		Takes = { 1, 2 }, -- of Cinema/Films/Bigfoot. 3 and 4 tell the old mission (the parts of the truck)
+		Film = 68.2, -- Cinema/Films/Bigfoot
+		Falls = { { 42.9, 0.35, 4 }, { 47.3, 1, 0.3 } }, -- second of the film, how much of the flood is gone then, seconds it takes. When the film is over it is all back
 		Closing = 7, -- Client/Closings/Bigfoot
 		Call = "BigfootBeat", -- what you hear when the roll lands on it. Without it: its roar
 	},
@@ -299,7 +299,7 @@ Config.Cryptids.ElSilbon = {
 	Lose = "In the morning there was a new sack of bones to count.",
 	Closing = 8, -- seconds of the closing film: Client/Closings/ElSilbon
 	Deed = true, -- nobody leaves, he is driven out: the end screen says "survived", not "escaped"
-	Film = 47.4,
+	Film = 57.6,
 }
 
 -- The Wendigo. Speed, reach and ability are a first guess from plan/our-four, quindejason's to set.

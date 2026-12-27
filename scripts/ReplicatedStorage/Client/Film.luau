@@ -359,6 +359,8 @@ function Film.ready(id, map)
 	self.folder = View.make("Folder", { Name = "Film" }, workspace)
 	self.params = RaycastParams.new()
 	self.params.RespectCanCollide = true
+	-- only the map: whoever arrives late would be a floor too, and an actor would jump onto their head
+	self.params.FilterType, self.params.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { map, workspace.Terrain }
 	self.lens = View.make("DepthOfFieldEffect", { Name = "FilmFocus", Enabled = false, NearIntensity = 0 }, Lighting)
 	self.shots = require(make)(self, Film)
 	local takes = View.Config.Cryptids[id].Takes -- only these, while the others tell an old mission
@@ -462,7 +464,6 @@ function Film.move()
 	local shot = self.shots[i]
 	if shot and shot.act then
 		if cut then
-			self.params.FilterDescendantsInstances = Bodies.crowd()
 			runUp(self, shot)
 			self.frame += 1
 		end
