@@ -8,7 +8,9 @@
      A map's recipe is one function below. Its words:
        c.plants(names, o)     each piece stands on its own foot. o.bend = how far it leans at most (radians), o.only = function(part) -> false to leave one out
        c.hang(parts, o)       parts swing as one from o.at (default: the top of their box). o.give, o.len, o.lights = take the lamps in their box along
-       c.hangs(name, o)       one c.hang for every prop of that name. o.pick = function(part) -> true for the pieces of it that hang
+       c.hangs(name, o)       one c.hang for every prop of that name. o.pick = function(part) -> true for the pieces of it that hang.
+                              One that stands on something is left alone (a lantern on a table), unless o.stands
+       c.signs(name, o)       a board under an iron arm: the arm (its biggest piece) stays, the board swings about the arm's line
        c.spans(name, o)       a prop that hangs between two points along its own X: a string of bulbs, a wire. o.give, o.lights, o.also = { names that hang on it }
        c.rags(name, o)        o.knot = where it is tied, o.way = where it points, both in the piece's own space
        c.flags(name, o)       cloth held along one edge: o.pole = that edge's direction in the piece's own space, o.edge = which side of its box it is on
@@ -175,9 +177,16 @@ function Life.on(map)
 		end
 		return list
 	end
+	function c.stands(parts) -- is there something right under it?
+		local lo, hi = box(parts)
+		local under = RaycastParams.new()
+		under.FilterType, under.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, parts
+		local hit = workspace:Raycast(V3((lo.X + hi.X) / 2, lo.Y + 0.1, (lo.Z + hi.Z) / 2), V3(0, -0.5, 0), under)
+		return hit ~= nil and hit.Instance.Name ~= "Flame" and hit.Instance.Name ~= "Bulb"
+	end
 	function c.hangs(name, o)
 		o = o or {}
-		local n = 0
+		local n, stood = 0, 0
 		for _, set in c.props(name, o.pad) do
 			local some = {}
 			for _, p in set do
@@ -185,10 +194,54 @@ function Life.on(map)
 					table.insert(some, p)
 				end
 			end
-			if #some > 0 then
+			if #some > 0 and not o.stands and c.stands(some) then
+				stood += 1
+			elseif #some > 0 then
 				c.hang(some, o)
 				n += 1
 			end
+		end
+		say(name, n)
+		if stood > 0 then
+			say(name .. " that stand on something, left", stood)
+		end
+	end
+
+	function c.signs(name, o)
+		o = o or {}
+		local n = 0
+		for _, set in c.props(name, o.pad) do
+			local arm, most = nil, 0
+			for _, p in set do
+				local lo, hi = box({ p })
+				local v = (hi.X - lo.X) * (hi.Y - lo.Y) * (hi.Z - lo.Z)
+				arm, most = v > most and p or arm, math.max(v, most)
+			end
+			local board, flat = {}, nil
+			for _, p in set do
+				if p ~= arm then
+					table.insert(board, p)
+					flat = (not flat or p.Size.X * p.Size.Y * p.Size.Z > flat.Size.X * flat.Size.Y * flat.Size.Z) and p or flat
+				end
+			end
+			if not flat then
+				continue
+			end
+			-- the board's face looks along its thinnest side; the line it swings about lies level, across that
+			local sz, cf = flat.Size, flat.CFrame
+			local face = sz.X < sz.Y and sz.X < sz.Z and cf.RightVector or sz.Y < sz.Z and cf.UpVector or cf.LookVector
+			local line = UP:Cross(face)
+			if line.Magnitude < 0.5 then
+				continue -- it lies flat: no sign
+			end
+			line = line.Unit
+			local lo, hi = box(board)
+			local at = V3((lo.X + hi.X) / 2, hi.Y, (lo.Z + hi.Z) / 2)
+			local g = group()
+			for _, p in board do
+				mark(p, "Span", g, at, line, { Len = math.max(0.5, (hi.Y - lo.Y) * 0.67), Give = o.give or 0.3, Half = 0 })
+			end
+			n += 1
 		end
 		say(name, n)
 	end
@@ -355,6 +408,7 @@ end
 
 function R.Wendigo(c)
 	c.plants({ "DryStalks", "Reeds" })
+	c.hangs("Lantern", { give = 0.25 }) -- on the arms of the poles along the ropes
 	if c.cloth("Rag", { kit = "Rag" }) == 0 then
 		rag(c, "Rag") -- without its bones it still swings as one piece
 	end
@@ -368,6 +422,7 @@ function R.Yeti(c)
 	end
 	c.cloth("TrailWand", { kit = "TrailWand", axis = Vector3.yAxis, sheet = true })
 	c.cloth("FlagMast", { kit = "FlagMast", axis = Vector3.yAxis, sheet = true })
+	c.hangs("Lantern", { give = 0.2 })
 	c.smoke({ "Smoke" })
 end
 
@@ -377,22 +432,30 @@ function R.ElSilbon(c)
 	c.cloth("LaundryB", { kit = "LaundryB", axis = Vector3.xAxis, sheet = true })
 	c.spans("Garland", { give = 0.22 })
 	c.spans("Wire", { give = 0.05, lights = false })
+	c.hangs("Lantern", { give = 0.15 })
+	c.hangs("Swing", { give = 0.07, lights = false, stands = true }) -- two ropes of twelve studs and a board: it takes nearly four seconds there and back
 	c.smoke({ "Smoke" })
 end
 
 function R.Double(c)
 	c.plants({ "DryGrass", "CornRow" })
+	c.hangs("HangLamp", { give = 0.14 }) -- an enamel shade on a cord
 	c.smoke({ "Smoke" })
 end
 
 function R.Krampus(c)
 	c.plants({ "DryStalks" })
 	c.spans("Garland", { give = 0.22, also = { "BigStar" } })
+	for _, name in { "SignStar", "SignMoon", "SignHeart", "SignFish", "SignKey", "SignBell", "SignBoot", "SignTree" } do
+		c.signs(name, { give = 0.3 })
+	end
+	-- the mill wheel is frozen fast (art/source/alm/props.py): it stays still
 	c.smoke({ "Smoke" })
 end
 
 function R.Bigfoot(c)
-	c.plants({ "Fern1", "Fern2", "FernBank", "Sorrel", "GrassTuft", "Sapling", "Brush1", "Brush2" })
+	c.plants({ "Fern1", "Fern2", "GrassTuft", "Sapling", "Brush1", "Brush2" }) -- not the wide low ones (FernBank, Sorrel): a bank that rocks as one piece looks like a board
+	c.hangs("HangLamp", { give = 0.14 })
 	c.smoke({ "Smoke" })
 end
 
