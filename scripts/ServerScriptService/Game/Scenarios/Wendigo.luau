@@ -149,12 +149,12 @@ return function(kit)
 			if d.Name == "Flame" then
 				d.Transparency, d.Color = on and 0 or 1, colour and colour.bulb or d.Color
 			elseif d:IsA("Light") then
-				d.Enabled, d.Color = on, colour and colour.light or d.Color
+				d.Enabled, d.Color, d.Brightness = on, colour and colour.light or d.Color, colour and colour.much or d.Brightness
 			end
 		end
 	end
-	local AMBER = { bulb = Color3.fromRGB(255, 122, 62), light = Color3.fromRGB(255, 176, 104) }
-	local GREEN = { bulb = Color3.fromRGB(40, 220, 120), light = Color3.fromRGB(150, 236, 176) }
+	local AMBER = { bulb = Color3.fromRGB(255, 122, 62), light = Color3.fromRGB(255, 176, 104), much = 1.8 }
+	local GREEN = { bulb = Color3.fromRGB(92, 200, 138), light = Color3.fromRGB(172, 224, 186), much = 1.2 } -- a railway lantern, not a neon sign: stronger, and it painted the whole place
 	local function lantern(fire) -- hangs by the wood as long as it waits to be lit
 		shine(fire:FindFirstChild("Lantern"), false)
 	end
