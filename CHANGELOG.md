@@ -1064,3 +1064,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Tested with bots:** all jobs by hand and at phone size, both sides, salt, films, whole rounds: 2 survivors 1 out, twice (before the jobs got longer); 7 survivors 6 and 4 out in 260 and 278 s. No script errors.
 - **Not tested:** real people, a real phone, gamepad, sounds by ear, a whole round with a person as the Skinwalker, three players after the last change of the numbers.
 - **Its opening film stays as it is.** It doesn't show the gates, nothing in it is wrong.
+
+### 2026-12-26 23:59 ET | bradyf81's Claude (monster odds)
+**Icons for the two items that are for sale:** one Wendigo skull for "Boost Odds", two for "2x Odds". Cut from Brady's own sheet and toned like the case photos: `art/ui/item_boost.png`, `item_double.png`, made by `item_icons.py`. Brady said yes to selling both with the playtest publish; the steps are in `plan/MONSTER-ODDS.md`. **Tested** outside Studio with today's scripts: 568,501 checks, 0 failed. **Untested:** a real purchase.

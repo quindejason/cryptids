@@ -109,15 +109,14 @@ Right after a turn you have 1 ticket while the others have many, so a boost does
 
 **Server size: 10,** it was 50. Brady: *"U can use the chrome extension shi and creator dashboard to make whatever u need to make."*
 
-**When Brady says yes to selling, in this order:**
+**Brady said yes on 26 Dec 2026, 23:56 ET:** *"Put the Robux items on sale as well"*, with the playtest publish. In this order:
 1. The new scripts are in the place, tested and published.
 2. The maturity questionnaire says that the game has paid random items.
 3. Both items: "Item for sale" on, 29 and 399, managed pricing off, free trial off.
 4. **Right after that, Monetization, Shop, Item catalog: hide both.** It lists an item only once it is on sale, so this can't be done earlier.
 5. `Config.Odds.Selling = true`, and publish.
 
-**Prompt for ChatGPT, one picture with both icons:**
-> Two square game icons side by side on one sheet, same style, plain black background, wide gap between them, no text or letters. Realistic dark horror, like props from an old case file: aged ivory paper, warm lamp light from the upper left, deep shadows, thin worn edges. Left icon: a gaunt grey clawed hand holds up one torn vintage admission ticket. Right icon: two of the same vintage tickets crossed, with three claw marks torn through both. Large simple shapes that can be read at 50 pixels, everything inside a centred circle, nothing cut off.
+**Icons:** `art/ui/item_boost.png` (one skull) and `art/ui/item_double.png` (two), cut by `art/ui/item_icons.py` from Brady's Wendigo sheet.
 
 ## Files
 | File | What |
