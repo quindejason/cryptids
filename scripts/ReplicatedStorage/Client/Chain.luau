@@ -36,6 +36,9 @@ local function newLink(scale)
 	return p
 end
 local function put(links, cf, scale)
+	if links.near and (cf.Position - workspace.CurrentCamera.CFrame.Position).Magnitude < links.near then
+		return -- his own chain right before his eyes: a link there fills the picture
+	end
 	links.used += 1
 	local p = links[links.used]
 	if not p then
@@ -43,11 +46,11 @@ local function put(links, cf, scale)
 		if not p then
 			return
 		end
-		p.Anchored, p.Parent = true, workspace
+		p.Anchored, p.Color, p.Parent = true, Color3.fromRGB(188, 182, 172), workspace -- iron that catches the light: black links on black fur at night were not seen
 		links[links.used] = p
 	end
 	p.Transparency = 0
-	p.Size = Link.Size * (scale or THICK)
+	p.Size = Link.Size * (scale or links.thick or THICK)
 	p.CFrame = cf
 end
 local function done(links)
@@ -270,7 +273,8 @@ function Chain.whirl(monster, seconds)
 	end
 	local own = monster == View.char()
 	local spark, tail, light = glow(points[ROW], own)
-	local c = { links = { used = 0 }, rope = Heft.new(points, radii, { Stiff = 0, Drag = 0.9, Loose = 13, Tight = 34, Damp = 0.8, Rounds = 10 }), spark = spark, tail = tail, light = light, own = own, long = A.Windup, limit = seconds + 0.2, tip = points[ROW], floors = {}, turn = 0 }
+	local c = { links = { used = 0, thick = own and THICK or 1.15, near = own and 2.4 or nil }, -- seen from a distance thin links vanish in the dark
+		 rope = Heft.new(points, radii, { Stiff = 0, Drag = 0.9, Loose = 13, Tight = 34, Damp = 0.8, Rounds = 10 }), spark = spark, tail = tail, light = light, own = own, long = A.Windup, limit = seconds + 0.2, tip = points[ROW], floors = {}, turn = 0 }
 	flying[monster] = c
 	phase(c, "whirl")
 	pay(c, 0.4)

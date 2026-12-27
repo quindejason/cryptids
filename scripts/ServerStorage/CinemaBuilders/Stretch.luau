@@ -4,10 +4,11 @@
      art/source/krampus/gear.py has the new size already. A file made from it is wide enough, and is left alone here (below).
      Runs only while editing. CinemaBuilders/Body calls it for a new body. For a body that is in the place already:
          require(game.ServerStorage.CinemaBuilders.Stretch)(game.ReplicatedStorage.Cryptids.Krampus, "Krampus")
-     by = how much bigger, move = where its middle goes, both in the body's own directions: x right, y up, z behind it. ]]
+     size = how big it becomes, at = where its middle goes from the body's root, both for a body of scale 1 and in the body's own
+     directions: x right, y up, z behind it. Running it twice changes nothing. ]]
 local V3 = Vector3.new
 local Pieces = {
-	Krampus = { Basket = { by = V3(1.62, 1.257, 1.458), move = V3(0, -0.44, 0.6), below = 3.6 } }, -- the side against his back stays where it was
+	Krampus = { Basket = { size = V3(4.6, 4.6, 3.4), at = V3(0, 1.05, 1.98), below = 4.5 } }, -- the side against his back stays where it was
 }
 
 return function(model, id)
@@ -19,27 +20,27 @@ return function(model, id)
 			continue
 		end
 		local turned = root.CFrame.Rotation:ToObjectSpace(p.CFrame.Rotation)
-		local size, grow, wide = { p.Size.X, p.Size.Y, p.Size.Z }, {}, 0
+		local size, new, wide = { p.Size.X, p.Size.Y, p.Size.Z }, {}, 0
 		for i, axis in { Vector3.xAxis, Vector3.yAxis, Vector3.zAxis } do -- which of its own sides lies along which of the body's
 			local v = turned:VectorToWorldSpace(axis)
 			local x, y, z = math.abs(v.X), math.abs(v.Y), math.abs(v.Z)
 			if x >= y and x >= z then
-				grow[i], wide = st.by.X, size[i]
+				new[i], wide = st.size.X, size[i]
 			else
-				grow[i] = y >= z and st.by.Y or st.by.Z
+				new[i] = y >= z and st.size.Y or st.size.Z
 			end
 		end
-		if wide >= st.below * model:GetScale() then
+		local scale = model:GetScale()
+		if wide >= st.below * scale then
 			continue -- the new file
 		end
-		local to = p.CFrame + root.CFrame:VectorToWorldSpace(st.move * model:GetScale())
-		p.Size = V3(size[1] * grow[1], size[2] * grow[2], size[3] * grow[3])
+		local to = root.CFrame * CFrame.new(st.at * scale) * turned
+		p.Size = V3(new[1], new[2], new[3]) * scale
 		local weld = p:FindFirstChildOfClass("Weld")
 		if weld and weld.Part0 then
 			weld.C0 = weld.Part0.CFrame:ToObjectSpace(to) * weld.C1
-		else
-			p.CFrame = to
 		end
+		p.CFrame = to -- a weld does nothing while the body lies in storage
 		table.insert(done, name)
 	end
 	return done
