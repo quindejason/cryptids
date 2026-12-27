@@ -162,6 +162,15 @@ function Disguise.step() -- last of all, so that nobody else shows the body agai
 		Sounds.loop("DoorClaw", 0.9, { at = char.PrimaryPart, range = 200, rate = 6 })
 	end
 	local mask = View.mask()
+	local mine = char == View.char() and View.playing() and not View.away -- it looks out of its own eyes
+	local early = mine and not mask and char:FindFirstChild("Mask") -- the copy can be here a frame before Masked: its face filled the whole picture
+	if early then
+		for _, d in early:GetDescendants() do
+			if d:IsA("BasePart") or d:IsA("Decal") then
+				d.LocalTransparencyModifier = 1
+			end
+		end
+	end
 	if mask then
 		if gone ~= char then
 			gone, back, crackAt = char, nil, now + rng:NextNumber(7, 10)
@@ -185,7 +194,7 @@ function Disguise.step() -- last of all, so that nobody else shows the body agai
 	elseif gone then
 		back = back or now -- in case nobody says that it turns back
 		local over = now - back > 0.24
-		fade(char, over and 0 or 1)
+		fade(char, over and not mine and 0 or 1)
 		if over then
 			gone, back = nil, nil
 		end
