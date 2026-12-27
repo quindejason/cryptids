@@ -648,6 +648,7 @@ function Round.start()
 	Dev.start(Round)
 	Odds.start(seated)
 	Purse.start()
+	Calls.start()
 
 	local since = 0
 	RunService.Heartbeat:Connect(function(dt)

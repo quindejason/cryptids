@@ -61,6 +61,7 @@ In the normal lobby the limit takes about 2 from a survivor and 6 from a monster
 | `Game/Boards` | The lists. Needs parts `BoardCaught`, `BoardJobs`, `BoardSurvived` in the lobby, 6 x 8 x 0.1, front towards the reader. Without them nothing happens |
 | `Shared/Looks` | The catalogue. A new look is one entry there |
 | `Client/Purse` | The panel, the looks (key L), the report, the levels over the heads |
+| `Client/Lines` | The second page of the looks: your voice and the six lines on your wheel. `Game/Calls` checks and saves them (`voice`, `lines` in the record) |
 | `Game/Save` | The same record as before, with new fields. An old record loads with zeros |
 
 A new job counts by itself when it goes through `Kit:task` and is not `urgent` or `extra`. Something you do with `deliver` counts too. For anything else set `counts = true`.

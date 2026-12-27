@@ -1,12 +1,10 @@
 --[[ Everybody who speaks: players with a button (so nobody needs voice chat), the lost people of the Wendigo's night, and
      the train's conductor. For quindejason to plug in. The buttons, who hears it, who says what when and what the Wendigo
      may copy are his; this only knows the voices. When each line is meant: plan/our-four/1-wendigo.md, "Voices".
-       Voices.Lines                          { { id, text } .. } what players can call
-       Voices.Wheel.<Id>                     the eight on the wheel in that monster's round: useful ones first, then ones to say for fun
-                                             (Brady, 26 Dec 2026). On the Wendigo's night they only call out, never ask for help: that is what
-                                             lost people and the Wendigo say. All of them must work as a lie in his mouth
-       Voices.wheel(id, voice)               those of them that have a recording in this voice, filled up with Voices.General. So a line is
-                                             never on the wheel before it can be heard: add the recording in Shared/Audio, and it is there
+       Voices.Lines                          { { id, text } .. } everything that was ever recorded for players
+       Voices.Own                            the twelve a player can have on the wheel. A new one: record it, then add it here
+       Voices.wheel(player or character)     the six on theirs. They choose in the lobby (Client/Lines), Game/Calls checks and saves
+       Voices.check(list)                    the list, if it is allowed, or nil
        Voices.of(player or character)        "ManA" .. "WomanC": the attribute Voice if there is one
        Voices.Lost                           { { id, who, age } .. } twelve people from the train
        Voices.LostLines, Voices.CrewLines    { { id, text } .. }
@@ -28,7 +26,7 @@ local Voices = {
 		{ "Here", "Over here!" }, { "Where", "Where are you?" }, { "Help", "Help me!" }, { "Run", "Run!" },
 		{ "Wait", "Wait for me!" }, { "Found", "I found something!" }, { "Behind", "Behind you!" }, { "Way", "This way!" },
 		{ "Anybody", "Is anybody out there?" }, { "Dig", "Dig here!" }, { "Rope", "Follow the rope!" }, { "Train", "Get to the train!" },
-		-- from here on: 26 Dec 2026, for Brady to change
+		-- from here on: 26 Dec 2026. Until 27 Dec every monster had its own eight. Recorded and kept, but only those in Own are used
 		{ "Marco", "Marco!" }, { "Promise", "It's me, I promise!" }, { "Human", "I'm definitely human!" },
 		{ "Part", "Found a part!" }, { "Coming", "He's coming, hide!" }, { "Bear", "That is NOT a bear." }, { "Smell", "Is that smell him or you?" }, { "Feet", "Nice feet!" }, { "Slow", "Too slow, big guy!" },
 		{ "Dynamite", "Got dynamite!" }, { "Fire", "Fire in the hole!" }, { "Face", "I can't feel my face." }, { "Invited", "Who invited him?" }, { "Chill", "Chill out!" }, { "Snowball", "Missed me, snowball!" },
@@ -38,18 +36,13 @@ local Voices = {
 		{ "Paint", "Found some paint!" }, { "Hand", "Which hand is your lamp in?" }, { "Twins", "Why are there two of you?" },
 		{ "Goat", "Got a goat!" }, { "Shh", "Shh, goat." }, { "Hiss", "Did it just hiss?" }, { "BadDog", "Bad dog!" }, { "Owes", "That goat owes me one." }, { "Down", "Down, boy!" },
 	},
-	General = { "Here", "Behind", "Found", "Run", "Way", "Where", "Wait", "Help" },
-	Wheel = {
-		Wendigo = { "Anybody", "Where", "Here", "Way", "Rope", "Marco", "Promise", "Human" },
-		Bigfoot = { "Here", "Behind", "Part", "Coming", "Bear", "Smell", "Feet", "Slow" },
-		Yeti = { "Here", "Behind", "Dynamite", "Fire", "Face", "Invited", "Chill", "Snowball" },
-		ElSilbon = { "Here", "Behind", "Bone", "Still", "Whistling", "Nope", "Dog", "Skinny" },
-		Krampus = { "Here", "Behind", "Boots", "Costume", "Good", "Basket", "Ugly", "HasFeet" },
-		Mothman = { "Here", "Behind", "Box", "Bridge", "Lights", "Moth", "Wings", "Lamp" },
-		Double = { "Here", "Behind", "Paint", "Hand", "Twins", "Promise", "Human", "Marco" }, -- questions first: it never answers
-		Chupacabra = { "Here", "Behind", "Goat", "Shh", "Hiss", "BadDog", "Owes", "Down" },
-	},
+	-- What a player can put on their wheel, the same on every map (Brady, 27 Dec 2026: "keep voicelines consistent for players across all maps").
+	-- The first six are on it until they choose. Every one of them has to make sense against every monster, and on the Wendigo's night as a call
+	-- to the lost and as a lie in his mouth: so nobody asks for help, that is what lost people and the Wendigo say.
+	Own = { "Here", "Behind", "Run", "Found", "Where", "Nope", "Way", "Wait", "Coming", "Still", "Human", "Invited" },
+	Slots = 6,
 	Names = { "ManA", "WomanA", "ManB", "WomanB", "ManC", "WomanC" },
+	Titles = { ManA = "Man A", ManB = "Man B", ManC = "Man C", WomanA = "Woman A", WomanB = "Woman B", WomanC = "Woman C" },
 	Lost = {
 		{ "Clara", "a teacher on her way home", 28 }, { "George", "sells farm machines", 45 }, { "Edith", "visiting her grandchildren", 68 },
 		{ "Ben", "a student", 19 }, { "Nora", "a nurse", 28 }, { "Frank", "a carpenter", 45 }, { "Agnes", "a retired baker", 68 },
@@ -89,16 +82,27 @@ function Voices.sound(voice, line)
 	return (Kind[voice] or "Call") .. (Speaks[voice] or voice) .. line
 end
 
-function Voices.wheel(id, voice)
-	local Audio, out = require(script.Parent.Audio), {}
-	for _, list in { Voices.Wheel[id] or {}, id == "Wendigo" and { "Train" } or Voices.General } do
-		for _, line in list do
-			if #out < 8 and not table.find(out, line) and Audio[Voices.sound(voice, line)] then
-				table.insert(out, line)
-			end
+-- list, if it is a full wheel: six different lines out of Voices.Own. Otherwise nil. The screens and the saved records both go through here.
+function Voices.check(list)
+	if type(list) ~= "table" or #list ~= Voices.Slots then
+		return nil
+	end
+	local out = {}
+	for i = 1, Voices.Slots do
+		local line = list[i]
+		if type(line) ~= "string" or not table.find(Voices.Own, line) or table.find(out, line) then
+			return nil
 		end
+		out[i] = line
 	end
 	return out
+end
+
+-- The six on somebody's wheel, in their order: the attribute Lines of the player ("Here,Behind,..") if there is one.
+function Voices.wheel(who)
+	local player = who:IsA("Player") and who or Players:GetPlayerFromCharacter(who)
+	local told = player and player:GetAttribute("Lines")
+	return type(told) == "string" and Voices.check(string.split(told, ",")) or table.move(Voices.Own, 1, Voices.Slots, 1, {})
 end
 
 function Voices.of(who)

@@ -251,6 +251,7 @@ return function(kit)
 	tellMissing()
 
 	State:SetAttribute("Missing", "Call out. The lost will answer")
+	State:SetAttribute("Said", "") -- what players called on another night is forgotten
 
 	------------------------------------------------------------ bodies and voices
 	local function animate(p, gait)
