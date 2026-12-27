@@ -548,6 +548,7 @@ end
 
 function Bodies.step(dt)
 	local list = Bodies.crowd()
+	Gait.bodies(list)
 	table.clear(held)
 	local seen = {}
 	for _, char in list do

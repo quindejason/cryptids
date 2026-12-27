@@ -39,6 +39,7 @@ local function toward(a, b, speed, dt)
 end
 local function flatOf(cf) -- where somebody faces, without any tilt
 	local look = cf.LookVector * FLAT
+	look = look.Magnitude > 0.05 and look or cf.UpVector * FLAT -- somebody who lies on their face
 	return look.Magnitude > 0.05 and CFrame.lookAlong(ZERO, look.Unit) or ONE
 end
 
@@ -66,7 +67,7 @@ function Gait.new(char, joints)
 	end
 	local g = {
 		char = char, root = char.PrimaryPart, hum = char:FindFirstChildOfClass("Humanoid"), at = at, legs = {}, arms = {},
-		now = {}, last = {}, off = {}, vel = {}, speeds = {}, a = {}, b = {}, phase = 0, speed = 0, lag = ZERO, way = V3(0, 0, -1), key = "", feet = {}, w = {}, dip = 0, dipping = 0, sunk = 0, shift = ZERO,
+		now = {}, last = {}, off = {}, vel = {}, speeds = {}, a = {}, b = {}, turns = {}, jump = ZERO, phase = 0, speed = 0, lag = ZERO, way = V3(0, 0, -1), key = "", feet = {}, w = {}, dip = 0, dipping = 0, sunk = 0, shift = ZERO,
 		lookAt = os.clock() + 4 + math.random() * 6, breath = math.random() * 6, quiet = os.clock(), rng = Random.new(),
 	}
 	if not (g.root and g.hum) then
@@ -240,7 +241,7 @@ local function choose(g, now, dt, speed, air)
 		return name, u, "free"
 	end
 	g.sill = nil
-	if char:GetAttribute("Hiding") then
+	if char:GetAttribute("Hiding") and g.jump.Magnitude < 0.5 then
 		local lies = abs(g.root.CFrame.UpVector.Y) < 0.5
 		return lies and "HideFlat" or char:GetAttribute("Crouch") and "HideLow" or "HideStand", nil, lies and "raw" or "still"
 	end
@@ -301,22 +302,40 @@ local function weigh(g, name, on, up, down, dt)
 end
 
 ---------------------------------------------------------------- every frame
-local turns = {}
 function Gait.step(g, dt, blow)
 	local char, root, now = g.char, g.root, os.clock()
 	dt = min(dt, 0.1)
 	local cf = root.CFrame
 	local face = flatOf(cf)
 	local close = (cf.Position - workspace.CurrentCamera.CFrame.Position).Magnitude < Gait.near
-	local size = g.size
+	local size, turns = g.size, g.turns
+	local vaults = char:GetAttribute("VaultFor") ~= nil
+	local hidden = char:GetAttribute("Hiding")
+
+	-- The server puts whoever hides into the place at once. You see them walk in, a third of a second long. Any other jump is a new beginning
+	local moved = g.was and cf.Position - g.was or ZERO
+	g.hid = hidden and now or g.hid
+	if moved.Magnitude > max(2, root.AssemblyLinearVelocity.Magnitude * dt * 3) and not vaults then
+		local jump = (g.jump - moved) * FLAT
+		if g.hid and now - g.hid < 0.6 and jump.Magnitude < 10 then
+			g.jump = jump
+		else
+			g.jump, g.speed, g.floor = ZERO, 0, nil
+			for _, foot in g.feet do
+				foot.at, foot.stick, foot.step = nil, nil, nil
+			end
+		end
+	end
+	local walksIn = g.jump.Magnitude > 0.02
+	if walksIn then
+		g.jump = g.jump.Unit * max(0, g.jump.Magnitude - max(11, g.jump.Magnitude * 5) * dt)
+	end
 
 	-- the ground under them
 	local stands = g.hum.HipHeight + root.Size.Y / 2
 	local hit = below(cf.Position, 0, stands + 3)
 	local floor = hit and hit.Position.Y or cf.Y - stands
 	local gap = cf.Y - floor - stands
-	local vaults = char:GetAttribute("VaultFor") ~= nil
-	local hidden = char:GetAttribute("Hiding")
 	local air = not vaults and not hidden and not root.Anchored and (gap > 1.1 or not hit) and root.AssemblyLinearVelocity.Y < 6
 	g.airFor = air and (g.airFor or 0) + dt or 0
 	air = g.airFor > 0.09
@@ -336,15 +355,15 @@ function Gait.step(g, dt, blow)
 		end
 	end
 	g.wasAir = air
-	local base = face + V3(cf.X, vaults and cf.Y - 3.176 * size or g.floor, cf.Z) -- a point on the ground under them, looking ahead: everything below is seen from here
+	local base = face + V3(cf.X, vaults and cf.Y - 3.176 * size or g.floor, cf.Z) + g.jump -- a point on the ground under them, looking ahead: everything below is seen from here
 
 	-- how fast, and which way
 	local v = root.AssemblyLinearVelocity * FLAT
-	if root.Anchored or char:GetAttribute("Stroll") or hidden then -- moved by hand
-		v = g.was and (cf.Position - g.was) * FLAT / max(dt, 1e-3) or ZERO
-		v = v.Magnitude > 30 and ZERO or v
+	if root.Anchored or char:GetAttribute("Stroll") or hidden or vaults or walksIn then -- moved by hand
+		v = g.stood0 and dt > 0 and (base.Position - g.stood0) * FLAT / dt or ZERO
+		v = v.Magnitude > 32 and ZERO or v
 	end
-	g.was = cf.Position
+	g.was, g.stood0 = cf.Position, base.Position
 	g.speed = toward(g.speed, v.Magnitude, v.Magnitude > g.speed and 18 or 14, dt)
 	local speed = g.speed
 	g.lag = g.lag + (v - g.lag) * (1 - exp(-5.5 * dt))
@@ -389,7 +408,7 @@ function Gait.step(g, dt, blow)
 		end
 		back = g.back
 		stride, stand, long = going(g, speed, name == "Creep")
-		local limp = 1 + 0.42 * g.hurt * cos(2 * pi * (g.phase - 0.12)) -- hardly on the bad leg, long on the good one
+		local limp = 1 + 0.3 * g.hurt * cos(2 * pi * (g.phase - 0.12)) -- hardly on the bad leg, long on the good one
 		g.phase = (g.phase + (back and -1 or 1) * v.Magnitude * dt / stride * limp) % 1
 	else
 		local clip = Acts.of(name)
@@ -533,7 +552,10 @@ function Gait.step(g, dt, blow)
 	if blow then
 		thrown = inRoot:Inverse() * blow.root * inRoot
 		hips = thrown * hips
-		H, C, HD = thrown.Rotation * H, thrown.Rotation * C * blow.over.Waist, thrown.Rotation * HD * blow.over.Neck
+		local waist, neck = H:Inverse() * C, C:Inverse() * HD
+		H = thrown.Rotation * H
+		C = H * blow.over.Waist * waist
+		HD = C * blow.over.Neck * neck
 	end
 
 	---- feet
@@ -576,6 +598,11 @@ function Gait.step(g, dt, blow)
 		if not foot.at then
 			foot.at, foot.facing, foot.down = want, facing, true
 		end
+		if mode ~= g.mode then -- from here on something else moves it
+			foot.off, foot.lift = foot.at - want, foot.at.Y - want.Y
+			foot.turn = mode ~= "raw" and g.mode ~= "raw" and math.atan2(sin(foot.facing - facing), cos(foot.facing - facing)) or 0
+		end
+		foot.lift = (foot.lift or 0) * exp(-22 * dt)
 		local out = foot.at
 		if mode == "go" then
 			local at = (g.phase + (i == 1 and 0 or 0.5)) % 1
@@ -597,7 +624,7 @@ function Gait.step(g, dt, blow)
 				end
 				stick += e * (1 - exp(-1.2 * dt))
 				foot.stick = stick
-				out = V3(stick.X, want.Y, stick.Z)
+				out = V3(stick.X, want.Y + foot.lift, stick.Z)
 				foot.off = out - want
 				local de = math.atan2(sin(facing - (foot.stickFacing or facing)), cos(facing - (foot.stickFacing or facing)))
 				foot.turn = -clamp(de, -0.6, 0.6)
@@ -613,9 +640,6 @@ function Gait.step(g, dt, blow)
 				out = want + foot.off
 			end
 		elseif mode == "still" then
-			if not g.stood then
-				foot.off, foot.turn = ZERO, 0
-			end
 			if not foot.stick or g.moving or not g.stood then -- just come to a stop
 				foot.stick, foot.stickFacing = foot.at, foot.facing
 				local lifted = foot.at.Y - foot.h
@@ -657,15 +681,12 @@ function Gait.step(g, dt, blow)
 					end
 				end
 			else
-				out = V3(foot.stick.X, want.Y, foot.stick.Z)
+				out = V3(foot.stick.X, want.Y + foot.lift, foot.stick.Z)
 				foot.turn = foot.stickFacing - facing
 			end
 			foot.off = out - want
 			astray += foot.off
 		else
-			if not g.free then
-				foot.off = foot.at - want
-			end
 			foot.off *= exp(-16 * dt)
 			foot.turn *= exp(-16 * dt)
 			foot.down, foot.stick, foot.step = false, nil, nil
@@ -679,21 +700,15 @@ function Gait.step(g, dt, blow)
 				end
 			end
 		end
-		if blow then
-			local f = blow.feet and blow.feet[i]
-			if f and blow.still > 0.01 then
-				local push = base:VectorToWorldSpace(blow.d) * f[1] + UP * f[2]
-				out += push * blow.still * blow.stand
-			end
-			if blow.still < 1 then
-				out += base:VectorToWorldSpace(thrown.Position * FLAT) * (1 - blow.still)
-			end
+		foot.at, foot.facing = out, facing + foot.turn
+		if blow then -- only what you see: where it stands stays as it is
+			local f = blow.feet[i]
+			out += (base:VectorToWorldSpace(blow.d) * f[1] + UP * f[2]) * blow.still * blow.stand + base:VectorToWorldSpace(thrown.Position * FLAT) * (1 - blow.still)
 		end
-		foot.at = blow and foot.at or out
-		foot.facing = facing + foot.turn
 		foot.cf = CF(out) * tip * ANG(0, foot.turn, 0) * want2
 	end
-	g.moving, g.free, g.stood = moving, mode == "free" or mode == "raw", mode == "still"
+	local changed = g.mode ~= mode and (mode == "raw" or g.mode == "raw")
+	g.moving, g.stood, g.mode = moving, mode == "still", mode
 
 	-- the hips stand between the feet, and come down as far as the lower foot needs
 	local shift = ZERO
@@ -722,6 +737,14 @@ function Gait.step(g, dt, blow)
 
 	---- into the joints
 	local lower = inRoot * CF(hips) * H * CF(0, -g.legs[1].hip.Y, 0) -- the lower torso, seen from the root part
+	if changed and g.lowest then -- lying down and getting up: the root part itself is turned over, so the whole body is taken from how it was seen last
+		g.cut = { at = now, lower = g.lowest, joints = table.clone(turns) }
+	end
+	local cut = g.cut and smooth((now - g.cut.at) / 0.42)
+	if cut and cut < 1 then
+		lower = cf:Inverse() * g.cut.lower:Lerp(cf * lower, cut)
+	end
+	g.lowest = cf * lower
 	turns.Root = root0:Inverse() * lower * root1
 	turns.Waist = H:Inverse() * C
 	turns.Neck = C:Inverse() * HD
@@ -784,6 +807,15 @@ function Gait.step(g, dt, blow)
 		local good = (knee + a * leg.low - ankle).Magnitude <= (knee + b * leg.low - ankle).Magnitude
 		local shin = good and a or b
 		turns[side .. "Hip"], turns[side .. "Knee"], turns[side .. "Ankle"] = H:Inverse() * T, ANG(good and -bend or bend, 0, 0), shin:Inverse() * F.Rotation
+	end
+	if cut and cut < 1 then
+		for joint, turn in g.cut.joints do
+			if joint ~= "Root" then
+				turns[joint] = turn:Lerp(turns[joint], cut)
+			end
+		end
+	else
+		g.cut = nil
 	end
 	return turns
 end
