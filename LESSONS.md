@@ -181,3 +181,13 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **`R.whole` and the other benches return at once** and go on by themselves. Wait for "ALL DONE" in `R.log` before the next call, or rounds run over each other.
 - **A bench with "peace" switches the ability off too.** To try the real ability, start the round without it.
 - **A frame sheet also says how loud it was.** `video_sheet.py` prints the peak. Above -1 dB something is too loud: find it with an analyzer on the limiter and the names of what plays.
+
+## From the last check of the Wendigo and El Silbón (27 Dec 2026, afternoon)
+- **Vertex colours multiply with the part's colour.** The soil of the graves had a mean of 0.15 in its vertex colours, so no part colour could make it brighter: black blobs under the flashlight. Lighten the vertex colours in the file and upload the mesh again.
+- **A thing picked up must be the thing that lay there.** The model of a bone was drawn by chance each time it was built, so a thigh bone became a piece of spine in the hand. Pass on which one it is (`Look` in `Game/Kit`).
+- **Bright particles that overlap burn to flat yellow.** Brightness 2 and LightEmission 0.5 on the flames looked fine from far away and like paint up close. 1.1 and 0.35 are as easy to see at 40 studs.
+- **Pale skin is what burns first.** Look at every film with a very pale avatar. `Cinema/People` takes such skin down to 0.7 in films, nowhere else.
+- **Something in front of somebody covers more of them the lower and the further to the side the camera is.** At the row of bells only a camera straight opposite the player keeps all seven bells and the face apart.
+- **Never `require` a client screen module from `execute_luau`.** It builds a second copy of the whole screen over the first.
+- **`user_mouse_input` counts y from under the top bar** (58 less than in the screenshot). Or give it the path of the button.
+- **A bench with "peace" also freezes a monster you play yourself.** Its ability then does nothing.

@@ -34,4 +34,10 @@ For whoever publishes. A publish needs the owner's clear yes for that release (`
 >
 > 🛠 Early playtest: tell us what you think! New monsters are coming.
 
+## Ready for the next publish (written 27 Dec 2026, 16:20 ET, not on the page yet)
+Only these two lines change, because only these two monsters are in the draw then:
+> 👹 PLAY AS THE MONSTER: El Silbón or the Wendigo. Each one hunts in its own way.
+>
+> 🌬 NEW: maps that move in the wind, new survivor moves, new opening films, and a voice of your own choice.
+
 **Next change:** the NEW line gets replaced by whatever is new in the next version, or comes out.

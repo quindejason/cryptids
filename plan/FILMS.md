@@ -42,7 +42,7 @@ Brady, 27 Dec: all six in the game, polished, then one publish. Order: El Silbó
 | `ToldYetiSlides` | Blast the slides off the line |
 | `ToldYetiWires` | Join the torn wires |
 
-Until then a missing line only leaves a warning in the output.
+Until then a missing line only leaves a warning in the output. **The Wendigo's film is in the shared place since 27 Dec without its two lines:** the words stand on the screen, nobody reads them out. It waits for Brady's yes to the recording (about 64 credits).
 
 ## What every film has to do (Brady's rules, collected from ART_DIRECTION.md)
 1. About a minute or less. Four or five long takes, one idea in each, about three seconds for a line and a pause after it.

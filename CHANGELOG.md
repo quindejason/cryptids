@@ -1330,3 +1330,14 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - Bot round on the Wendigo's map with 7: 215 s, everybody got away, 13 chases, 1 hit.
 - **Not tested:** real players, phone, controller, voice and lines after leaving and coming back.
 - Backup: `ServerStorage.Backup_2026-12-27_PlayerMoves_scripts`.
+
+### 2026-12-27 16:20 ET | bradyf81's Claude (max quality)
+**The build for tonight's publish is saved: version 523 of the shared place, not published. Only the Wendigo and El Silbón are in the draw** (Brady: "I atleast want one of them fully polished with every single check done", "Atleast let me be able to play both when u publish").
+- **New in the place since 504:** El Silbón's and the Wendigo's new opening films, five better closing films (he blows away as dust; no tree and no lamp in the Wendigo's), the living maps, the survivor's hop and vault, monsters see about a third better than players through bad weather (Brady), El Silbón walks while he counts and reaches into the sack (Brady), no bone sticks out of it.
+- **Fixed in the last check:** a bone stays the same bone from the doorstep to the grave; soil of the six graves was black; flames of the signal fires were flat yellow up close; the lamps at the train burned people white in the film; the bells hid the player's face in El Silbón's film; very pale skin glowed white in films; big messages stood behind the open wheel of voices and now wait for it.
+- **El Silbón, checked:** film with six avatars and skipped halfway, moves and finisher in frames from both sides, whole mission by hand up to the result page, 15 places of the village on foot, bot rounds with 7 (2 and 1 caught) and 3 (1 and 0 caught), both closing films, phone size, sounds. No script errors.
+- **The Wendigo, checked:** film and skipped halfway, moves, finisher from both sides, wheel of voices, mission by hand (fire, digging, handcar, result page), bot rounds with 7 (1 caught twice) and 3 (2 caught), three closing films, phone size. No script errors.
+- **Open:** two lines of the Wendigo's film are not read out (`plan/FILMS.md`); bots stand 6 to 14 s near the engine before they get on; his map was not walked through place by place like the village.
+- **Not tested:** two or more real players, a real phone, a controller, a weak computer.
+- **Backups** in `ServerStorage`: `Backup_2026-12-27_...` for every step (last: PaleSkin, Bells2, Bells, Wheel, LastLooks). Versions to go back to: 518, 516, 512. Live is still 492.
+- Scripts of this build: this commit. For the next pack: `push.py <this commit>`.
