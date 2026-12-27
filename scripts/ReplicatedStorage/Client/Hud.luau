@@ -639,6 +639,10 @@ function Hud.step(dt)
 	end
 
 	news.Position = UDim2.fromScale(0.5, Hud.lower and 0.51 or 0.335)
+	news.Visible, hints.Visible = not View.calling, not View.calling -- the wheel of voices is in the same place. What was to be read waits for it
+	if View.calling then
+		announceUntil, hintUntil = announceUntil + dt, hintUntil + dt
+	end
 	announce.TextTransparency = View.ease(announce.TextTransparency, os.clock() < announceUntil and View.hunting() and 0 or 1, 5, dt)
 	hints.Position = UDim2.fromScale(0.5, View.searching and 0.7 or 0.58) -- below an open chest, not across it
 	hint.TextTransparency = View.ease(hint.TextTransparency, os.clock() < hintUntil and 0 or 1, 9, dt)
