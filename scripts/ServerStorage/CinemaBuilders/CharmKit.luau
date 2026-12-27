@@ -5,6 +5,7 @@
 local V3 = Vector3.new
 local PIECES = { -- middle x y z, size x y z: from CharmKitPieces.luau, which charms.py writes
 	CharmBell = { 0, 0.92, 0, 1.13, 2.02, 1.13 }, CharmWhip = { 0.103, 0.225, -0.005, 1.654, 0.451, 1.148 }, CharmFat = { 0.001, 0.647, -0.077, 1.291, 1.324, 1.235 },
+	CharmTorch = { -0.024, 0.958, -0.002, 0.574, 1.924, 0.518 }, -- asset 138457205448708, only this one
 	CharmSmoke = { 0, 0.589, 0, 1.378, 1.178, 1.1 }, CharmCamera = { -0.222, 0.728, -0.185, 1.485, 1.466, 1.03 },
 	CharmLamp = { 0, 0.945, 0, 1.155, 1.889, 1.06 }, CharmSalt = { -0.005, 0.64, -0.004, 1.151, 1.28, 1.068 }, CharmBucket = { 0, 0.745, 0, 1.134, 1.49, 1.05 },
 }

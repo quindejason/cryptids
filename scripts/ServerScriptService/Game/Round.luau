@@ -402,6 +402,20 @@ function Round.playOne()
 
 		-- 5. The hunt
 		winner, text = play(id)
+
+		-- how it ended, in a few seconds (Brady, 26 Dec 2026: "there should be a closing cinematic that shows the resolution, but it should be p short")
+		local closing = Config.Cryptids[id].Closing
+		if closing and winner ~= "Nobody" and not Dev.cut then
+			for _, a in Actors.list do
+				a.frozen = true
+			end
+			State:SetAttribute("Ending", true)
+			Remotes.Effect:FireAllClients("Closing", id, winner == "Survivors" and (kit.finished and (kit.closing or "Out") or "Dawn") or "Lost")
+			local over = os.clock() + closing
+			while os.clock() < over and not Dev.cut do
+				task.wait(0.1)
+			end
+		end
 	end
 
 	-- 6. Results
@@ -441,7 +455,7 @@ function Round.playOne()
 		end
 	end
 	map:Destroy()
-	for name, value in { Cryptid = "", Stage = 0, Objective = "", Progress = 0, ProgressMax = 0, Winner = "", ResultText = "", Missing = "", Lost = "", Said = "", Worse = false, WhiteoutUntil = 0, Dawn = false, Ending = false, Last = false, LastHeld = false, LastWon = false } do
+	for name, value in { Cryptid = "", Stage = 0, Objective = "", Progress = 0, ProgressMax = 0, Winner = "", ResultText = "", Missing = "", Lost = "", Said = "", Worse = false, WhiteoutUntil = 0, Dawn = false, Ending = false, Last = false, LastHeld = false, LastWon = false, Tasks = "" } do
 		State:SetAttribute(name, value)
 	end
 	task.wait(1)

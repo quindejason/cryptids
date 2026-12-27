@@ -82,6 +82,10 @@ function On.Ripple(position)
 	Senses.ring(position, 44)
 end
 
+function On.Scent(way)
+	Senses.scent(way)
+end
+
 function On.Released()
 	Sounds.play("Boom", 0.16, 0.8) -- the roar is what counts
 	local monster = View.cryptid()
@@ -254,6 +258,9 @@ local SLIP = 90
 function On.Slip(name, position, who)
 	Sounds.at(name, position, who == View.player.UserId and 0.7 or 1, SLIP)
 	Cues.heard(position, "Somebody slips", SLIP)
+	if View.role() == "Cryptid" and View.State:GetAttribute("Cryptid") == "Wendigo" and (workspace.CurrentCamera.CFrame.Position - position).Magnitude < SLIP then
+		Senses.ring(position, 26)
+	end
 end
 
 function On.Box(part, name, list)
@@ -968,6 +975,10 @@ function On.BridgeFalls()
 			run:UnbindFromRenderStep("CryptidsWitness")
 		end
 	end)
+end
+
+function On.Closing(id, how)
+	require(script.Parent.Closing).play(id, how)
 end
 
 Effects.blast = On.Blast -- the Yeti's film uses the same one

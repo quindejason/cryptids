@@ -17,6 +17,10 @@ local TOLD = 6
 local Leave = {}
 Leave.__index = Leave
 
+local function gone(a) -- sheltered = he can't touch them where they stand, but they aren't away yet (the train and the fires in Scenarios/Wendigo)
+	return a.aboard and not a.sheltered
+end
+
 local function flat(v)
 	return (v * Vector3.new(1, 0, 1)).Magnitude
 end
@@ -36,7 +40,7 @@ local function light(way, on)
 	end
 end
 
--- early = what somebody reads who tries it before it is time. ways = a list of { exit, title, lamp, bar }, or nothing: Exit1, Exit2 .. of the map
+-- early = what somebody reads who tries it before it is time, or nil. ways = a list of { exit, title, lamp, bar }, or nothing: Exit1, Exit2 .. of the map
 function Leave.new(kit, early, ways)
 	local self = setmetatable({ kit = kit, early = early, ways = {}, out = 0, told = {} }, Leave)
 	for _, way in ways or {} do
@@ -54,10 +58,10 @@ function Leave.new(kit, early, ways)
 	kit:everyTick(function(dt)
 		for _, way in self.ways do
 			for _, a in Actors.survivors() do
-				if not a.aboard and inside(way.exit, a.root.Position) then
+				if not gone(a) and inside(way.exit, a.root.Position) then
 					if way.open then
 						self:getOut(way, a)
-					elseif os.clock() > (self.told[a] or 0) then
+					elseif self.early and os.clock() > (self.told[a] or 0) then
 						self.told[a] = os.clock() + TOLD
 						kit:hint(a, self.early)
 					end
@@ -72,12 +76,12 @@ function Leave.new(kit, early, ways)
 end
 
 function Leave:getOut(way, a)
-	if a.aboard or a.beingKilled or not a.alive then
+	if gone(a) or a.beingKilled or not a.alive then
 		return
 	end
 	local kit, exit = self.kit, way.exit
 	self.out += 1
-	a.aboard, a.frozen = true, true
+	a.aboard, a.frozen, a.sheltered = true, true, nil
 	kit:letGo(a, true)
 	a.root.Anchored = true
 	a.char:SetAttribute("LightOn", false)
@@ -160,18 +164,18 @@ function Leave:unlock(way)
 	way.open = true
 end
 
--- Opens the ways and waits until everybody is out, or the time is over. o = { stage, text, holds, closing, shut = true: only those that are open already }
+-- Opens the ways and waits until everybody is out, or the time is over. o = { stage, text, holds, closing, of = how many parts the mission has (3), shut = true: only those that are open already }
 function Leave:go(o)
 	local kit = self.kit
 	self.holds, self.closing = o.holds, o.closing
-	kit:objective(o.stage or 3, o.text, #Actors.survivors(), 3)
+	kit:objective(o.stage or 3, o.text, #Actors.survivors(), o.of or 3)
 	for _, way in o.shut and {} or self.ways do
 		self:unlock(way)
 	end
 	while true do
 		local left = 0
 		for _, s in Actors.survivors() do
-			left += s.aboard and 0 or 1
+			left += gone(s) and 0 or 1
 		end
 		if self.out > 0 and (left == 0 or os.clock() > self.leaves) then
 			break

@@ -80,6 +80,27 @@ def CharmFat():                              # a camp kettle full of fat, a burn
 
 
 @prop
+def CharmTorch():                            # a pine torch: a split of fat pine, its head wound with rags and dipped in pitch (the flame is the game's)
+    s = Shape("CharmTorch_Solid", 3)
+    r = np.random.default_rng(11)
+    s.tube([(.02, 0, 0), (0, .01, .5), (-.02, 0, 1.1), (0, 0, 1.62)], [.085, .095, .1, .115], WOOD, 7)
+    for i in range(5):                       # splinters
+        a = i * 1.3
+        s.tube([(.09 * math.cos(a), .09 * math.sin(a), .9 + .1 * i), (.15 * math.cos(a), .15 * math.sin(a), 1.2 + .1 * i)], [.018, .004], FRESH, 4)
+    lathe(s, (0, 0, 1.3), (0, 0, 1), [(0, .11), (.05, .19), (.2, .235), (.42, .22), (.56, .17), (.62, .0)], BLACK, 14)
+    for i in range(6):                       # the rag, wound round and round
+        z = 1.36 + i * .085
+        ring(s, (0, 0, z), (.2 * math.cos(i * 2.1), .2 * math.sin(i * 2.1), 1), .225 - abs(i - 2) * .012, .042, PAPER if i % 3 == 1 else BLACK, 16, 5)
+    s.tube([(.2, -.08, 1.42), (.27, -.12, 1.3), (.26, -.15, 1.14)], [.05, .045, .012], PAPER, 5)
+    for z in (1.33, 1.8):
+        ring(s, (0, 0, z), (0, 0, 1), .2, .014, STEEL, 16, 4)
+    for i in range(5):                       # pitch that ran down
+        a = r.uniform(0, 6.28)
+        s.tube([(.17 * math.cos(a), .17 * math.sin(a), 1.36), (.115 * math.cos(a), .115 * math.sin(a), r.uniform(.8, 1.15))], [.035, .012], BLACK, 5)
+    return [s]
+
+
+@prop
 def CharmSmoke():                            # a brass bowl for burning juniper, as it stands before every gompa, small enough to carry (smoke and glow are the game's)
     s = Shape("CharmSmoke_Solid", 3)
     lathe(s, (0, 0, 0), (0, 0, 1), [(0, .0), (.0, .27), (.03, .29), (.08, .25), (.16, .12), (.24, .1), (.3, .14), (.36, .3), (.5, .45), (.68, .5), (.72, .54), (.76, .55), (.78, .52), (.74, .48), (.6, .42), (.52, .3), (.5, .0)], BRASS, 24)

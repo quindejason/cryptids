@@ -273,10 +273,10 @@ local function smoke(at, K)
 end
 
 function Use.Wendigo(who, at, time)
-	throw(who, "CharmFat", at, time, function(p)
+	throw(who, C.Wendigo.Model, at, time, function(p)
 		burn(p, C.Wendigo)
 	end, function(m)
-		local lit = View.make("Attachment", { Position = V3(0.12, 0.85, -0.45) }, m.Solid)
+		local lit = View.make("Attachment", { Position = C.Wendigo.Model == "CharmTorch" and V3(0, 0.75, 0) or V3(0.12, 0.85, -0.45) }, m.Solid)
 		fire(lit, 1.5, 14)
 		View.make("PointLight", { Color = rgb(255, 150, 64), Range = 14, Brightness = 2, Shadows = false }, lit)
 	end)

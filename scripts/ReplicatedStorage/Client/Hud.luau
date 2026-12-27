@@ -47,6 +47,51 @@ end
 local goalBar, goalFill = View.bar(progress, UDim2.new(), UDim2.fromOffset(260, 6), View.Bone)
 local count = View.tag(progress, 18, { LayoutOrder = 20, Size = UDim2.fromOffset(90, 18), TextXAlignment = Left })
 View.make("UIPadding", { PaddingLeft = UDim.new(0, 6) }, count)
+-- Two kinds of work in any order (Game/Anywhere): a picture for each, and a box for every one of them. "Person,1,4;Flame,0,4"
+local jobs, jobRows = View.frame(inner, { Size = UDim2.fromOffset(440, 58), LayoutOrder = 3, Visible = false }), {}
+for i = 1, 2 do
+	local r = View.frame(jobs, { Position = UDim2.fromOffset(0, (i - 1) * 30), Size = UDim2.fromOffset(440, 28) })
+	list(r, Enum.FillDirection.Horizontal, 6, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
+	local q = { icon = View.icon(r, "Flame", 26, { LayoutOrder = 0 }), boxes = {}, got = 0, at = -9 }
+	for k = 1, 8 do
+		q.boxes[k] = View.frame(r, { Size = UDim2.fromOffset(20, 10), LayoutOrder = k, BackgroundColor3 = View.Bone, BackgroundTransparency = 1 })
+		View.make("UIStroke", { Color = View.Bone, Transparency = 0.45 }, q.boxes[k])
+	end
+	jobRows[i] = q
+end
+local jobText
+local function showJobs(text)
+	jobs.Visible = text ~= ""
+	if text ~= jobText then
+		jobText = text
+		for i, one in text:split(";") do
+			local icon, got, need = one:match("(%a+),(%d+),(%d+)")
+			local q = jobRows[i]
+			if q and icon then
+				got, need = tonumber(got), tonumber(need)
+				View.setIcon(q.icon, icon)
+				if got > q.got then
+					q.at = os.clock()
+				end
+				q.got, q.need = got, need
+				for k, b in q.boxes do
+					b.Visible, b.BackgroundTransparency = k <= need, k <= got and 0 or 1
+				end
+			end
+		end
+	end
+	for _, q in jobRows do -- what has just been done glows for a moment, and what is finished steps back
+		local new = math.clamp(1 - (os.clock() - q.at) / 1.6, 0, 1)
+		local over = q.need and q.got >= q.need and new == 0
+		q.icon.ImageColor3, q.icon.ImageTransparency = View.Bone:Lerp(View.Ember, new), over and 0.55 or 0
+		for k, b in q.boxes do
+			b.BackgroundColor3 = k == q.got and View.Bone:Lerp(View.Ember, new) or View.Bone
+			if k <= q.got then
+				b.BackgroundTransparency = over and 0.5 or 0
+			end
+		end
+	end
+end
 local missing = View.tag(inner, 16, { LayoutOrder = 4, Size = UDim2.fromOffset(440, 0), AutomaticSize = Enum.AutomaticSize.Y, TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.2 })
 local goalAt, goalShown = 0, 0
 
@@ -270,7 +315,8 @@ local function addMarker(at)
 	View.make("UIStroke", { Color = View.Bone, Transparency = 0.25, Thickness = 1.5 }, ring)
 	local label = View.tag(b, 16, { Position = UDim2.fromOffset(0, 27), Size = UDim2.fromOffset(220, 17), TextStrokeTransparency = 0.6 })
 	local far = View.tag(b, 14, { Position = UDim2.fromOffset(0, 44), Size = UDim2.fromOffset(220, 15), TextTransparency = 0.3, TextStrokeTransparency = 0.7 })
-	markers[at] = { gui = b, label = label, far = far, dot = dot }
+	local pic = View.icon(b, "Flame", 30, { AnchorPoint = Middle, Position = UDim2.fromOffset(110, 14), Visible = false })
+	markers[at] = { gui = b, label = label, far = far, dot = dot, ring = ring, pic = pic }
 end
 local function dropMarker(at)
 	if markers[at] then
@@ -379,6 +425,7 @@ local function setTool(name, shown, text, o)
 end
 
 function Hud.step(dt)
+	gui.Enabled = Eyes.shot == nil -- a closing film has the screen to itself
 	stepMark()
 	local phase, role, playing = View.phase(), View.role(), View.playing()
 	local char, info = View.char(), View.info()
@@ -447,6 +494,7 @@ function Hud.step(dt)
 				Sounds.play("Type", 0.14)
 			end
 		end
+		showJobs(not last and State:GetAttribute("Tasks") or "")
 		local counted, measured = max > 0 and max < 100, max >= 100
 		progress.Visible = counted or measured
 		goalBar.Visible = measured or max > #ticks
@@ -538,10 +586,17 @@ function Hud.step(dt)
 	local hands = char and char:GetAttribute("Carrying") or ""
 	for at, m in markers do
 		local whose = at:GetAttribute("MarkerFor") -- see Kit:marker
-		m.gui.Enabled = survivor and (whose == nil or whose == hands) or (watching and role ~= "Cryptid")
+		m.gui.Enabled = Eyes.shot == nil and (survivor and (whose == nil or whose == hands) or (watching and role ~= "Cryptid") or monster and at:GetAttribute("MarkerHim") == true)
 		if m.gui.Enabled then
 			local d = (workspace.CurrentCamera.CFrame.Position - at.Position).Magnitude
-			m.label.Text = at:GetAttribute("Label") or ""
+			local icon = at:GetAttribute("MarkerIcon") -- a picture says enough from far away. The words come when you are near
+			if icon and m.icon ~= icon then
+				m.icon = icon
+				View.setIcon(m.pic, icon)
+			end
+			m.pic.Visible, m.dot.Visible, m.ring.Visible = icon ~= nil, icon == nil, icon == nil
+			m.pic.ImageTransparency = icon and math.clamp((d - 60) / 400, 0, 0.45) or 0
+			m.label.Text = (not icon or d < 45) and at:GetAttribute("Label") or ""
 			m.far.Text = d > 14 and math.round(d / 3.2) .. " m" or ""
 			m.dot.Size = UDim2.fromOffset(pulse * 0.65, pulse * 0.65)
 		end

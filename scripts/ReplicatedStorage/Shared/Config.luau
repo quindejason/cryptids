@@ -3,8 +3,8 @@ local RunService = game:GetService("RunService")
 
 local Config = {}
 
-Config.MaxPlayers = 10
-Config.MinPlayers = 2
+Config.MaxPlayers = 8 -- him included (Brady, 26 Dec 2026). The size of a public server is a setting of the game itself: change it when we publish
+Config.MinPlayers = 3
 
 -- In Studio, bots fill the empty places so one person can try a whole round.
 -- Live servers never get bots.
@@ -104,7 +104,8 @@ Config.Charms = {
 		Tip = "Crack it at him. He can't strike or count for a while", Works = "He remembers the whip. Run!", Hit = "The whip! You can't lift the sack",
 	},
 	Wendigo = {
-		Name = "Pot of hot fat", Short = "Hot fat", Model = "CharmFat", Icon = "HotFat", Range = 28, Wide = 0.55, Throw = true, Radius = 8.5, Seconds = 9, Pace = 0.38,
+		-- before 26 Dec 2026: Name = "Pot of hot fat", Short = "Hot fat", Model = "CharmFat", Icon = "HotFat". Put these four back and it is a pot again
+		Name = "Pine torch", Short = "Torch", Model = "CharmTorch", Icon = "Flame", Range = 28, Wide = 0.55, Throw = true, Radius = 8.5, Seconds = 9, Pace = 0.38,
 		Tip = "Throw it in its way. It hates the fire", Works = "It hates the fire. Run!", Hit = "Fire! Go around it",
 	},
 	Yeti = {
@@ -306,8 +307,9 @@ Config.Cryptids.Wendigo = {
 	Sense = "Hide before you call. Whoever sees you while you speak hears that you aren't human.",
 	Case = "It copies voices. If somebody calls you from the storm, make sure it's a person.",
 	Note = "Windigo stories belong to Algonquian-speaking peoples and are still told. The antlers come from modern horror. This version is ours.",
-	Win = "They went back out for people they had never met. The train got through.",
+	Win = "They went back out for people they had never met. Siding Nine is empty now.",
 	Lose = "The train was found in spring. Somebody inside was still calling.",
+	Closing = 7, -- seconds of the closing film (Client/Closing). A monster without this line has none yet
 	Film = 61,
 }
 

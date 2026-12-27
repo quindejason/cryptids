@@ -94,11 +94,27 @@ return {
 		{ kind = "stroke", n = 3, grips = "Handle", lift = { 0, 0.5 }, from = V2(0, 0.4), to = V2(0, 1.5), limit = 4.5, say = "Hold and pull the handle up. Gently", sound = "Lever", slip = "Clank", tick = "Ratchet" },
 		{ kind = "stroke", n = 1, grips = "Handle", lift = { 0.5, -1.7 }, from = V2(0, 1.4), to = V2(0, -0.7), fast = 5, say = "Now push it down, hard", sound = "Plunger", slip = "Clank" },
 	} },
-	-- The Wendigo: somebody lies under it
-	-- wood into the car, one good throw
-	Firewood = { seconds = 3, pitch = 8, stages = {
-		{ kind = "stroke", n = 2, item = { V3(0, 0, 0.2), deg(0, 0, 0), 0.7 }, from = V2(0, -0.8), to = V2(0, 0.8), limit = 9, say = "Hold and swing it up onto the pile", sound = "LogDrop", slip = "LogDrop" },
+	-- The Wendigo: a signal fire. Split wood into the gap, one quick match, and hold it to the birch bark
+	SignalFire = { seconds = 9, pitch = 14, face = V3(0, 0, -1), out = 1, stages = {
+		{ kind = "fit", n = 3, say = "Drag the wood into the gap", sound = "LogDrop", slip = "LogDrop", pieces = {
+			{ model = "HandLog", from = V2(-1.9, -0.75), to = V2(-0.62, -0.5), into = 0.5, turn = deg(0, 0, 8) },
+			{ model = "HandLog", from = V2(1.9, -0.75), to = V2(0.62, -0.5), into = 0.5, turn = deg(0, 0, -7) },
+			{ model = "HandLog", from = V2(1.9, 0.55), to = V2(0, 0.15), into = 0.5, turn = deg(0, 0, 3) },
+		} },
+		{ kind = "stroke", n = 1, tool = "HandMatch", hold = deg(20, 0, 122), size = 1.35, scene = { "HandMatchbox", V3(0, -0.35, -0.2), deg(0, 0, 0), 1.35 }, from = V2(-1.15, -0.25), to = V2(1.15, -0.25), fast = 5, say = "Strike the match with one quick pull", sound = "FlareLit", slip = "Snap" },
+		{ kind = "stroke", n = 2, tool = "HandMatch", hold = deg(20, 0, 122), size = 1.35, sides = true, lit = true, from = V2(1.5, -0.5), to = V2(0.2, -0.1), limit = 5, say = "Hold it to the birch bark", sound = "FireWhoosh", slip = "Snap" },
 	} },
+	-- the engine: coal under the boiler, then the lever until she has steam
+	Coal = { seconds = 17, pitch = 34, face = V3(0, 0, 1), many = true, stages = {
+		{ kind = "stroke", n = 8, tool = "HandSpade", hold = aim(V3(0.72, 0.3, 0.62), V3(-0.55, 0.25, 0.8)), from = V2(1.9, -0.5), to = V2(-0.2, 0.3), limit = 8, heap = { Enum.Material.Slate, Color3.fromRGB(26, 25, 27) }, spread = 1.1, say = "Hold and shovel the coal over", sound = "Dig", slip = "Clank" },
+		{ kind = "beat", n = 6, word = "PULL", say = "Pull the lever when the mark is in the light", sound = "Steam", slip = "Clank" },
+	} },
+	-- the handcar: it is frozen to the rails, then pump until it rolls
+	HandCar = { seconds = 17, pitch = 40, many = true, stages = {
+		{ kind = "stroke", n = 8, tool = "Mitten", hold = CFrame.new(0, -0.75, 0.45) * deg(-28, 0, 0), size = 0.6, from = V2(-0.1, 0), to = V2(2.2, 0.1), limit = 11, heap = Snow, away = true, sides = true, say = "Hold and push the ice away", sound = "IceCrack", slip = "Clank" },
+		{ kind = "beat", n = 6, word = "PUMP", say = "Pump when the mark is in the light", sound = "Winch", slip = "Clank" },
+	} },
+	-- and somebody lies under the snow: Buried, below
 	-- The Skinwalker: blue paint round a front door. Left, right, then over it. You stand back far enough to see the whole door
 	Paint = { seconds = 7, pitch = 0, face = V3(0, 0, -1), far = 7.4, out = 0.45, stages = {
 		{ kind = "stroke", n = 2, tool = "HandBrush", hold = deg(-58, 0, 0), size = 1.1, from = V2(-2.55, -2.4), to = V2(-2.55, 2.6), limit = 15, say = "Hold and draw the brush up the frame", sound = "PaintStroke", slip = "Clank" },

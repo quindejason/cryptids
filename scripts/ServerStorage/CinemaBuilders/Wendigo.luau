@@ -10,7 +10,7 @@
      In Props, for scripts:
        Lost1..16  where somebody can be lost. Kind = Buried, Hiding or Wandering. Muffle = 0 in the open .. 1 deep in snow. It looks where they look.
                   A buried one has two models inside: Mound (dig here) and Dug (hidden until then). The round copies them to other places
-       Fire1..4   burning iron baskets at the edges.   Safe = the inside of the cook car
+       Signal1..7, CoalPlace, CartPlace, ExitTrain, ExitCart, Cart: the mission's, placed by CinemaBuilders/WendigoTasks.   Safe = the inside of the cook car
        Boiler, CookStove (what they sound like: Loop, Volume, Range), Whistle (on the engine), CookPot, Bowl1..3, Crew1..3, WoodBlock, Pump, Brake1..3, DinnerBell, Food1..6: places without a job at the moment
        Hide1..n, Box1..n, Topple1..n   as on every map, see Forge
      Points.Ropes.<Name> = the way home along one rope, 1 = the far end, the last one = the train.   Points.Wood: twelve places far apart, each beside cut wood
@@ -392,7 +392,6 @@ return function(centre, id)
 			end
 		end
 		b:clear(tx, 0, 16)
-		f:raise("HandCar", b:cf(163, RAIL, 0))
 		f:raise("SwitchStand", b:at(154, -7.4, 0, -0.1))
 		f:raise("OrderBoard", b:at(181, 7.2, 90, -0.2))
 		for i, x in { -186, 78, 148 } do
@@ -532,7 +531,7 @@ return function(centre, id)
 	task.wait()
 
 	---------------------------------------------------------------- who is out there
-	local losts, fires = 0, 0
+	local losts = 0
 	local function lost(kind, cf, muffle) -- cf = the ground they stand, sit or lie on. They look along -Z
 		losts += 1
 		local p = b:prop("Lost" .. losts, V3(2, 5, 1), cf * CF(0, 2.5, 0), rgb(255, 172, 84), M.SmoothPlastic, UNSEEN)
@@ -577,21 +576,6 @@ return function(centre, id)
 	lost("Wandering", b:at(52, 176, 200), 0)
 	lost("Wandering", b:at(-228, -92, -30), 0)
 	lost("Hiding", b:cf(HX, 0.65, HZ + 20, 180), 0.5) -- in the low passage behind the tunnel
-
-	local function fire(x, z) -- an iron basket full of burning wood
-		fires += 1
-		local cf = stand("Brazier", x, z, b:r(0, 360), -0.1, 5)
-		local p = b:prop("Fire" .. fires, V3(1.7, 0.9, 1.7), cf * CF(0, 3.3, 0), rgb(255, 104, 36), M.Neon, { Shape = Enum.PartType.Ball, Transparency = 0.25, CanCollide = false, CanQuery = false, CastShadow = false })
-		b:light(p, rgb(255, 138, 62), 34, 2, true)
-		K.put("ParticleEmitter", { Texture = "rbxasset://textures/particles/fire_main.dds", Rate = 16, Lifetime = NumberRange.new(0.5, 0.9), Speed = NumberRange.new(3, 5), SpreadAngle = Vector2.new(14, 14), Acceleration = V3(0, 3, 0), LightEmission = 0.8, Color = ColorSequence.new(rgb(255, 150, 60)), Size = NumberSequence.new(1.6, 0.3), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(0.6, 0.55), NumberSequenceKeypoint.new(1, 1) }) }, p)
-		p:SetAttribute("Loop", "FireLoop")
-		p:SetAttribute("Volume", 0.5)
-		p:SetAttribute("Range", 60)
-	end
-	fire(2, -200)
-	fire(170, -174)
-	fire(-8, 200)
-	fire(142, 178)
 
 	---------------------------------------------------------------- the camp of the loggers: two tents, a latrine, a store of food on legs
 	local wood = {} -- where cut wood lies
@@ -1047,6 +1031,7 @@ return function(centre, id)
 	end
 	f:seat()
 	f:diary()
-	return b:finish() .. (" Missing models: %s. Hides %d, boxes %d, items %d, flares %d, trees %d, topples %d, ground %d, lost %d, wood %d, mouths %d"):format(
+	local tasks = require(script.Parent.WendigoTasks)(b.map)
+	return b:finish() .. " " .. tasks .. (" Missing models: %s. Hides %d, boxes %d, items %d, flares %d, trees %d, topples %d, ground %d, lost %d, wood %d, mouths %d"):format(
 		table.concat(missing, ", "), b.hides or 0, f.boxes, #b.points.Items:GetChildren(), #flares, #trunks, topples, grown, losts, #wood, #mouths:GetChildren())
 end

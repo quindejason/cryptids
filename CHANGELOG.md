@@ -986,3 +986,10 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-26 19:55 ET | bradyf81's Claude (tasks)
 **Plan only, nothing changed in Studio:** `plan/TASKS-ANYWHERE.md`, Brady's new shape for every mission (tasks in any order all over the map, a final in 2 or 3 places, each escapes for themselves), worked out for the Wendigo first. Brady wants to see all tasks before anything is built. Nothing of it is tested.
+
+### 2026-12-26 20:36 ET | bradyf81's Claude (tasks)
+**The shared pieces for all six new missions, and the Wendigo's mission on them.** Asked for by Brady (26 Dec, 19:53 and 20:12 ET). In the shared Studio place in Edit, **not saved yet**, backups `Backup_2026-12-26_Tasks1` and `Backup_2026-12-26_Tasks1_scripts`.
+- **New:** `Game/Anywhere` (two kinds of work in any order, count by lobby size, one spare each, two final places, the scent), `Client/Closing` and `Client/Closings/Wendigo` (a film of 7 s after the hunt: engine, handcar, nobody), `CinemaBuilders/WendigoTasks` and `SidingSignal` (seven signal fires, shelters, handcar moved to x 232), `art/source/siding9/signal.py`, the pine torch in `charms.py`.
+- **Changed:** `Game/Leave` (ways opened by work, everyone out on their own), `Kit:marker` (a picture, and he can see it), `Spots` (`only`), `Bots` (searches where work is left), `Round`, `Client/Hud`, `Senses`, `Night` (`sight`: the Wendigo sees further in his storm), `Eyes`, `Effects`, `Story` (escaped or missing), `Jobs` (`SignalFire`, `Coal`, `HandCar`; `Firewood` is gone), `Config` (lobby 3 to 8, torch instead of hot fat).
+- **Tested:** two rounds as a survivor over both ways out, no errors. **Not tested:** his side, bots that hunt, 8 players, "nobody got out", the deed.
+- New page `method/map-strategy-check.md`, how-to in `plan/TASKS-ANYWHERE.md`.

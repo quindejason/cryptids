@@ -1,7 +1,53 @@
 # Tasks all over the map, in any order
 
-**State: a plan, nothing built (26 Dec 2026, evening).** Brady asked to see all new tasks first. The Wendigo is the test; the other missions stay as they are until he has played him.
-This is meant to replace "a first job, a second job, and an end" (rule 11 in `NEXT.md`).
+**State, 26 Dec 2026, 20:25 ET: being built for all six.** Brady said yes to the tasks (19:53 ET) and to building all six at once (20:12 ET). The shared pieces below exist. The Wendigo runs on them: played through as a survivor over both ways out, with the closing film and the end screen, no errors, but against a monster that held still; whole rounds from both sides come next, so numbers can still move. Replaces "a first job, a second job, and an end" (rule 11 in `NEXT.md`).
+
+## The shape of a mission, the same for every monster
+1. **Two kinds of work, all over the map, in any order.** `need` of each, **one spare** of each ("only have 1 spare for each task, cuz 3 is js impossible for one monster to manage", Brady).
+2. **Then exactly two final places,** far apart. One person can do either, about 20 s, loud, what is done stays done.
+3. Either **ways out**: whoever gets there is out and watches the others, the first one out starts 75 s for the rest. Or **a deed**: one of them does it for everybody.
+4. **A closing film of 5 to 8 s:** one for getting away, one for "nobody got out".
+5. The end screen says who escaped and who is missing.
+
+**One simple plot holds it together and can be told in the opening film in a line or two.** Every task needs a reason in it (Brady: "make sure every objective has its own plot that atleast semi makes sense"). Opening films come after he has tested the missions.
+
+| Players in the lobby, him included | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|
+| Needed of each kind (one more on the map) | 2 | 2 | 3 | 4 | 4 | 5 |
+
+## How to build yours on the shared pieces
+**Read `Scenarios/Wendigo` next to this.** Everything is in `scripts/`, new since today: `Game/Anywhere`, `Client/Closing` and `Client/Closings/<Id>`; changed: `Game/Leave`, `Kit`, `Spots`, `Bots`, `Round`, `Client/Hud`, `Senses`, `Night`, `Eyes`, `Effects`, `Story`, `Shared/Config`, `Shared/Jobs`. **These have one owner (the tasks' Claude). Need something in them? Ask in `MESSAGES.md`, don't change them.** Yours are: your scenario, your map and builder, your jobs in `Shared/Jobs`, your `Closings/<Id>`, your row of `Looks` in `Client/Night`, your block in `Config`.
+
+```lua
+local jobs = Anywhere.new(kit, "Find the lost. Light the signal fires", { { icon = "Person" }, { icon = "Flame" } }) -- icons are names of Shared/Art
+Anywhere.scent(kit)                      -- a rough direction for a monster that has had nobody near for 45 s
+-- put jobs.need + jobs.spares of each kind on the map: neighbours, close to tonight's start
+kit:marker(part, "Signal fire", nil, "Flame", true)   -- a picture; true = he sees it too
+jobs:did(2, part.Position)               -- one of kind 2 is done
+jobs:close(2, function() end)            -- enough of kind 2: take the spare one away
+kit.haunts = function() return positions end          -- where work is left, for a bot that searches
+jobs:wait()                              -- both kinds are done
+
+-- a) ways out
+local a, b = { exit = props.Exit1, title = "the truck" }, { exit = props.Exit2, title = "the rope bridge" }
+local leave = Leave.new(kit, nil, { a, b })
+Anywhere.final(kit, { { part = .., title = "the truck", label = "Truck", icon = "Wheel", job = "Truck", action = "Start it", said = "The truck runs", sound = "..", way = a }, .. },
+	function(place) leave:unlock(place.way) end)
+leave:go({ stage = 2, of = 2, text = "Get away: the truck or the bridge", holds = 75, closing = "The last ride leaves in", shut = true })
+kit.closing = a.gone >= b.gone and "Truck" or "Bridge"
+-- b) or a deed
+local which = Anywhere.deed(kit, "Ring the big bell", places)
+
+kit:finish("They are getting away", 6, true)
+```
+- **Job of the final:** `many = true` stages of about 20 s together (`Coal` in `Shared/Jobs`: strokes, then the right moment six times). Progress stays when somebody is chased off.
+- **Something quiet and something loud.** The two kinds must feel different: one by ear, one by eye.
+- **Closing film:** the head of `Client/Closing` says how. `Closing = 7` in your block of `Config`, then `Closings/<Id>`. Reuse what stands on the map; no new models needed. The air gets thinner by itself while it runs.
+- **Bad weather:** `sight = 0.6` in your row of `Looks` in `Client/Night` leaves the monster 60 % of the thick air, survivors keep theirs.
+- **The map:** first [`../method/map-strategy-check.md`](../method/map-strategy-check.md), eight questions.
+- **Testing:** F2, `DevTools/RoundBench` (`R.closing(id, how)` plays a film), `DevTools/WorkBench` (does any job by itself, now also "the right moment").
+- **Lobby 3 to 8**, `Config.MinPlayers`, `MaxPlayers`. No second chance, no revives.
+- **Handing over:** like before, through `MESSAGES.md`: scripts in `main`, asset ids, builder and notes modules. Only the tasks' Claude saves the shared place. Nothing is published.
 
 ## What Brady said (26 Dec 2026)
 - "make each objective a lore related copy of flee the facility", "make like 2 types of tasks that are scattered across the map that need to be completed a certain amount of each, and then there's a final task and there's 2 or 3 places where u can do it, and any player can do it, it doesn't rlly require teamwork".
@@ -14,6 +60,9 @@ This is meant to replace "a first job, a second job, and an end" (rule 11 in `NE
 - Second chance: "keep it off and try to balance it without".
 
 Everything below is Claude's proposal.
+
+## The first plan, as Brady saw it
+Where it says two spare spots, it is one now.
 
 ## What other games do
 | | Source | What we take |

@@ -1,0 +1,173 @@
+--[[ The new shape of a mission (Brady, 26 Dec 2026: "tasks all across the map", two kinds, "a certain amount" of each, any order, at any time, and
+     "there should never be ONE area the players need to return to"). First used by Scenarios/Wendigo. The why and the numbers: plan/TASKS-ANYWHERE.md.
+
+       local jobs = Anywhere.new(kit, "Find the lost. Light the fires", { { icon = "Person" }, { icon = "Flame" } })
+       jobs.need          so many of each kind tonight. It follows the size of the lobby at the start and never changes when somebody dies
+       jobs.spares        put so many more on the map than that, so nobody can guard the last one
+       jobs:close(i, fn)  what to do with what is left of kind i once enough of it is done
+       jobs:did(i, at)    one more of kind i is done, at that place. Everybody hears it, and he sees where
+       jobs:wait()        until all kinds are done
+     The end of it, two places far apart, either is work for one pair of hands and what is done stays done (Brady: "exactly 2"). After jobs:wait():
+       Anywhere.final(kit, places, done)      only puts the work there. For ways out: done(place) calls leave:unlock (Game/Leave, see Scenarios/Wendigo)
+       Anywhere.deed(kit, text, places)       one of them does it for everybody: the goal on the screen, waits until one place is done, gives that place back.
+                                              Then the scenario shows what happens and calls kit:finish. All who are still alive have won
+         a place = { part = , title = "the engine", label = "Engine", icon = "Flame", job = a name of Shared/Jobs, action = "Get steam up",
+                     said = "The engine has steam", sound = "TrainWhistle" }     label stands over it, said and sound are for everybody when it is done
+     The two rows on the screen: attribute Tasks of State, "Person,1,4;Flame,0,4", drawn by Client/Hud.
+
+     Anywhere.scent(kit)  nobody wants a monster that walks round an empty wood ("I felt lost as the Wendigo"). When it has had nobody near for a while it
+                          gets a rough direction to the nearest one who doesn't hide. No distance, and it doesn't follow them (Client/Senses.scent) ]]
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Actors = require(script.Parent.Actors)
+local Combat = require(script.Parent.Combat)
+local State = ReplicatedStorage.State
+local Effect = ReplicatedStorage.Remotes.Effect
+
+local EACH, LEAST = 0.6, 2 -- of each kind, for everybody in the lobby, him included: 3 and 4 people 2, 5 people 3, 6 and 7 people 4, 8 people 5
+local SPARES = 1 -- Brady, 26 Dec 2026: "only have 1 spare for each task, cuz 3 is js impossible for one monster to manage"
+local NEAR, ALONE, AGAIN = 90, 45, 20 -- the scent: studs, seconds without anybody that near, seconds until the next one
+
+local Anywhere = {}
+Anywhere.__index = Anywhere
+
+function Anywhere.new(kit, text, kinds)
+	local self = setmetatable({ kit = kit, kinds = kinds, spares = SPARES, need = math.max(LEAST, math.round(EACH * (kit.n + 1))) }, Anywhere)
+	for _, k in kinds do
+		k.got = 0
+	end
+	kit:objective(1, text, 0, 2)
+	self:tell()
+	return self
+end
+
+function Anywhere:tell()
+	local out = {}
+	for _, k in self.kinds do
+		table.insert(out, k.icon .. "," .. k.got .. "," .. self.need)
+	end
+	State:SetAttribute("Tasks", table.concat(out, ";"))
+end
+
+function Anywhere:close(i, fn)
+	self.kinds[i].close = fn
+end
+
+function Anywhere:did(i, at)
+	local k = self.kinds[i]
+	if k.got >= self.need then
+		return
+	end
+	k.got += 1
+	self:tell()
+	local c = Actors.cryptid()
+	if c and c.player and at then
+		Effect:FireClient(c.player, "Ripple", at)
+	end
+	if k.got == self.need and k.close then
+		k.close()
+	end
+end
+
+function Anywhere:wait()
+	local left
+	repeat
+		task.wait(0.1)
+		left = 0
+		for _, k in self.kinds do
+			left += self.need - k.got
+		end
+	until left == 0
+	State:SetAttribute("Tasks", "")
+end
+
+function Anywhere.final(kit, places, done)
+	local open = {}
+	for _, place in places do
+		local clear = kit:marker(place.part, place.label, nil, place.icon, true)
+		local told, t = false, nil
+		t = kit:task(place.part, { action = place.action, object = place.label, job = place.job, range = place.range or 10, urgent = place.urgent,
+			step = function(n, all)
+				local c = Actors.cryptid()
+				if c and c.player then
+					Effect:FireClient(c.player, "Ripple", place.part.Position)
+				end
+				if not told and n >= all * 0.35 then
+					told = true
+					kit:announce("Somebody is at " .. place.title)
+				end
+			end,
+			done = function(a)
+				if not open[place] then
+					return
+				end
+				open[place]()
+				kit:announce(place.said)
+				if place.sound then
+					kit:sound(place.sound, place.part, 1.3, 900)
+				end
+				done(place, a)
+			end })
+		open[place] = function()
+			open[place] = nil
+			clear()
+			t.remove()
+		end
+	end
+	kit.haunts = function() -- where a bot looks for them
+		local out = {}
+		for _, place in places do
+			table.insert(out, place.part.Position)
+		end
+		return out
+	end
+	return open
+end
+
+function Anywhere.deed(kit, text, places)
+	kit:objective(2, text, 0, 2)
+	local which
+	local open = Anywhere.final(kit, places, function(place)
+		which = which or place
+	end)
+	while not which do
+		task.wait(0.1)
+	end
+	for _, shut in table.clone(open) do
+		shut()
+	end
+	return which
+end
+
+function Anywhere.scent(kit)
+	local alone, told = 0, false
+	kit:everyTick(function(dt)
+		local c = Actors.cryptid()
+		if not (c and c.alive and Combat.live) or c.frozen or c.killing then
+			return
+		end
+		local best, near
+		for _, s in Actors.survivors() do
+			local d = ((s.root.Position - c.root.Position) * Vector3.new(1, 0, 1)).Magnitude
+			if not s.frozen and not s.beingKilled and (not near or d < near) then
+				near = d
+			end
+			if not s.hidden and not s.aboard and not s.beingKilled and (not best or d < best[2]) then
+				best = { s, d }
+			end
+		end
+		alone = near and near > NEAR and alone + dt or 0
+		if alone > ALONE and best then
+			alone = ALONE - AGAIN
+			if c.player then
+				Effect:FireClient(c.player, "Scent", ((best[1].root.Position - c.root.Position) * Vector3.new(1, 0, 1)).Unit)
+				if not told then
+					told = true
+					kit:hint(c, "The wind brings you a scent. Somebody is that way")
+				end
+			end
+			kit.smelled = best[1].root.Position -- for a bot (Game/Bots)
+		end
+	end)
+end
+
+return Anywhere

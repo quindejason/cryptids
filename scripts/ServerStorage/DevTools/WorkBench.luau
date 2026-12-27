@@ -1,7 +1,7 @@
 --[[ Does the work of Shared/Jobs with a hand of its own, for looking at it and for timing it. On the client of a playtest, once you are at it:
        local B = require(WorkBench)   B.play(12, 1)   -> how it went: every step with its second. pace 1 = calm, 2 = in a hurry (it should slip)
        B.at("Wheel") with H = DevTools/Hand: takes what is needed, goes there and begins. Bigfoot: the kind of part, El Silbon: "Bone", Krampus: "Present",
-                                      Yeti: "Dynamite", "Detonator", Wendigo: "Buried"
+                                      Yeti: "Dynamite", "Detonator", Wendigo: "Buried", "SignalFire", "Coal", "HandCar"
        B.hold(x, y, holds)            the hand stays there: for pictures       B.free()   your own hand again ]]
 local player = game:GetService("Players").LocalPlayer
 local Jobs = require(game.ReplicatedStorage.Shared.Jobs)
@@ -16,7 +16,7 @@ end
 
 -- Where that is done tonight, and from which side you get at it
 function B.find(name)
-	local says = ({ Bone = "Bury the bone", Present = "Fill", Dynamite = "Plant the dynamite", Buried = "Dig them out", Detonator = "Push the detonator", Winch = "Turn the winch", Firewood = "Throw in the wood", Chime = "Ring the chime", Power = "Fix the fuses" })[name]
+	local says = ({ Bone = "Bury the bone", Present = "Fill", Dynamite = "Plant the dynamite", Buried = "Dig them out", Detonator = "Push the detonator", Winch = "Turn the winch", SignalFire = "Light the signal", Coal = "Get steam up", HandCar = "Free the handcar", Chime = "Ring the chime", Power = "Fix the fuses" })[name]
 	for _, d in workspace.ActiveMap:GetDescendants() do
 		if d:IsA("ProximityPrompt") then
 			local part = d:FindFirstAncestorWhichIsA("BasePart")
@@ -47,7 +47,7 @@ function B.at(name, H)
 	if not part then
 		return "no " .. name .. " tonight"
 	end
-	if name ~= "Buried" and name ~= "Detonator" and name ~= "Winch" and name ~= "Power" and name ~= "Chime" then
+	if name ~= "Buried" and name ~= "Detonator" and name ~= "Winch" and name ~= "Power" and name ~= "Chime" and name ~= "SignalFire" and name ~= "Coal" and name ~= "HandCar" then
 		game.ReplicatedStorage.Remotes.Dev:FireServer("Give", name)
 		task.wait(0.4)
 	end
@@ -116,6 +116,24 @@ function B.play(seconds, pace, till)
 			B.hold(at.X, at.Y, t > 0.2 and t < 1.2)
 			if t > 1.6 then
 				since = os.clock()
+			end
+		elseif s.kind == "beat" then -- presses when the hook is in the light, as a person would
+			local lit, hook
+			for _, f in player.PlayerGui.Beat:GetDescendants() do
+				if f:IsA("Frame") and f.ZIndex == 3 and f.Size.X.Offset == 6 then
+					hook = f
+					for _, g in f.Parent:GetChildren() do
+						if g:IsA("Frame") and g ~= f then
+							lit = g
+						end
+					end
+				end
+			end
+			if lit and os.clock() > (B.next or 0) and math.abs(lit.Position.X.Scale - hook.Position.X.Scale) < 0.05 then
+				B.next = os.clock() + 0.8
+				local press = game.ReplicatedStorage.Inputs.Hands.Press
+				press:Fire(true)
+				press:Fire(false)
 			end
 		elseif s.kind == "stroke" then
 			local flip = s.sides and i % 2 == 0 and -1 or 1

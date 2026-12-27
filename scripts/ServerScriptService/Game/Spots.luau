@@ -4,6 +4,7 @@
          o.taken    positions that count as chosen already (o.apart, and spreading out)
          o.away     { { position, studs }, .. } not closer to these than that
          o.near     { position, studs } not further from it than that
+         o.only     a function(position): false = not there
          o.size     how much room it needs, as a box standing on the ground
          o.wall     true: close to a wall, a tree or a rock, with its back (+Z) to it
      A place is good when it lies on open ground (nothing over it), is flat, dry, and free of everything solid, and when somebody can walk
@@ -80,6 +81,7 @@ function Spots.find(kit, count, o)
 		local p = ground(at + Vector3.new(rng:NextNumber(-1, 1) * (half.X - 16), 0, rng:NextNumber(-1, 1) * (half.Z - 16)))
 		local cf = p and (o.wall and back(p) or not o.wall and CFrame.new(p) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0))
 		local ok = cf and (not o.near or flat(cf.Position, o.near[1]) < o.near[2])
+		ok = ok and (not o.only or o.only(cf.Position))
 		for _, a in ok and o.away or {} do
 			ok = ok and flat(cf.Position, a[1]) > a[2]
 		end

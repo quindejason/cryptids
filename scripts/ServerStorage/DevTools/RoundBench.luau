@@ -96,7 +96,12 @@ function R.now()
 	local function a(n)
 		return tostring(State:GetAttribute(n))
 	end
-	return a("Cryptid") .. " " .. a("Phase") .. " " .. a("Stage") .. "/" .. a("Stages") .. " " .. a("Objective") .. " " .. a("Progress") .. "/" .. a("ProgressMax") .. " " .. a("Missing")
+	return a("Cryptid") .. " " .. a("Phase") .. " " .. a("Stage") .. "/" .. a("Stages") .. " " .. a("Objective") .. " " .. a("Progress") .. "/" .. a("ProgressMax") .. " " .. a("Tasks") .. " " .. a("Missing")
+end
+
+-- Looks at a closing film during a round: R.closing("Wendigo", "Train"), "Cart", "Lost" (Client/Closing). Start a new round afterwards, it moves the map about
+function R.closing(id, how)
+	require(game.ReplicatedStorage.Client.Closing).play(id, how)
 end
 
 function R.play(list, limit, bots, role)

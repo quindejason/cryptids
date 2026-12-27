@@ -315,9 +315,11 @@ function Bots.cryptid(actor, kit)
 				end)
 			end
 		else
-			-- It has lost everyone, so it searches.
-			local p = points[math.random(#points)]
-			walk(actor, p.Position, 8, function()
+			-- It has lost everyone, so it searches. Where there is work left somebody will come (kit.haunts), and it goes after a scent (Game/Anywhere)
+			local haunts = kit.haunts and kit.haunts() or {}
+			local goal = kit.smelled or #haunts > 0 and math.random() < 0.7 and haunts[math.random(#haunts)] or points[math.random(#points)].Position
+			kit.smelled = nil
+			walk(actor, goal, 8, function()
 				for _, s in Actors.survivors() do
 					if distance(s.root.Position, actor.root.Position) < 85 then
 						return false

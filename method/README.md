@@ -8,6 +8,7 @@ Two Claudes build this game. If each works its own way, the creatures, maps and 
 |---|---|
 | A creature: body, rig, animation, ability, kill | [CREATURES.md](CREATURES.md) |
 | A map, its objectives, the round | [MAPS-AND-OBJECTIVES.md](MAPS-AND-OBJECTIVES.md) |
+| **Is a map fair?** The strategic check, before you place any work | [map-strategy-check.md](map-strategy-check.md) |
 | A map in the new style (since 26 Dec 2026): look, sizes, houses from boards, surfaces | [MAPS-REMAKE.md](MAPS-REMAKE.md) |
 | The reel, opening, reveal, endings | [CINEMATICS.md](CINEMATICS.md) |
 | Testing: any map, monster and mission part with F2 | [DEV-MENU.md](DEV-MENU.md) |

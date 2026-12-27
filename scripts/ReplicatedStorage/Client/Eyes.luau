@@ -269,6 +269,11 @@ function Eyes.step(dt)
 		return
 	end
 
+	if Eyes.shot then -- the last picture of a round (Client/Closing), for everybody
+		camera.CameraType, camera.CFrame, camera.FieldOfView = Enum.CameraType.Scriptable, Eyes.shot, 60
+		return
+	end
+
 	if (Eyes.lean or 0) > 0 and mode == "Survivor" then -- on the way through a window (Client/Vault)
 		camera.CFrame *= CFrame.Angles(-Eyes.lean * 0.6, 0, -Eyes.lean)
 	end

@@ -68,10 +68,13 @@ function Kit:sound(name, at, volume, range, speed)
 	Effect:FireAllClients("Sound", name, typeof(at) == "Instance" and at.Position or at, volume or 0.8, range or 70, speed)
 end
 
--- carrying = only for who has this in their hands. "" = only for empty hands.
-function Kit:marker(part, label, carrying)
+-- carrying = only for who has this in their hands. "" = only for empty hands. icon = a picture of Shared/Art instead of the red dot.
+-- him = the monster sees it too: where there is still work, he finds people
+function Kit:marker(part, label, carrying, icon, him)
 	part:SetAttribute("Label", label)
 	part:SetAttribute("MarkerFor", carrying)
+	part:SetAttribute("MarkerIcon", icon)
+	part:SetAttribute("MarkerHim", him)
 	CollectionService:AddTag(part, "Marker")
 	return function()
 		CollectionService:RemoveTag(part, "Marker")
@@ -438,6 +441,7 @@ local Items = {
 	["Hand bell"] = { piece = "CharmBell", s = 1, lie = CFrame.Angles(0, 0, 1.36) },
 	Whip = { piece = "CharmWhip", s = 1 },
 	["Pot of hot fat"] = { piece = "CharmFat", s = 1 },
+	["Pine torch"] = { piece = "CharmTorch", s = 1, lie = CFrame.Angles(0, 0, 1.45) },
 	["Bucket of water"] = { piece = "CharmBucket", s = 1 },
 	["Burning juniper"] = { piece = "CharmSmoke", s = 1 },
 	["Flash camera"] = { piece = "CharmCamera", s = 1 },
