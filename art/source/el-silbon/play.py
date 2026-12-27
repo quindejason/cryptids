@@ -47,6 +47,7 @@ def main(a):
     cam = next(([float(x) for x in q[4:].split("/")] for q in a if q.startswith("cam=")), [0, -.2, 5.4, 13.2])          # x/y/z/height of the picture
     only = next(([round(float(x) * 60) for x in q[5:].split(",")] for q in a if q.startswith("only=")), None)          # only these moments
     tell = next(([round(float(x) * 60) for x in q[5:].split(",")] for q in a if q.startswith("tell=")), [])           # print the state at these moments
+    trace = next(([float(x) for x in q[6:].split(",")] for q in a if q.startswith("trace=")), None)                  # every picture between these two moments: the move against the sack
     size = next((tuple(int(x) for x in q[5:].split("x")) for q in a if q.startswith("size=")), (400, 460))
     bpy.ops.wm.open_mainfile(filepath=out + "/sack.blend")
     rig = bpy.data.objects["Rig"]
@@ -82,6 +83,13 @@ def main(a):
         bag.append((B.chest @ np.append(X[3], 1))[:3])
         if i in tell:
             print("AT %.2f lead %.2f exact %.2f open %.2f short %.2f  off its goal" % ((t,) + B.wanted[1:]), np.linalg.norm(X - B.wanted[0], axis=1).round(2), " heights", (X[:, 1] - B.world[1, 3] + B.G).round(2), " wanted", (B.wanted[0][:, 1] - B.world[1, 3] + B.G).round(2), " rings turned", {k: round(v) for k, v in B.ringTurn.items()}, " spin", np.round(B.heft.spin, 2))
+        if i in tell:
+            inv = np.linalg.inv(B.world)
+            print("FROM HIS MIDDLE %.3f hand %s  far end %s  the move's far end %s" % (t, (inv @ np.append(X[0], 1))[:3].round(1), (inv @ np.append(X[4], 1))[:3].round(1), (inv @ np.append(B.wanted[0][4], 1))[:3].round(1)))
+        if trace and trace[0] <= t <= trace[1]:
+            w = B.wanted[0]
+            print("TRACE %.3f lead %.2f exact %.2f  move goes %s  sack goes %s  off %s" % (t, B.wanted[1], B.wanted[2], np.linalg.norm(w - wold, axis=1).round(2), np.linalg.norm(X - last[0], axis=1).round(2), np.linalg.norm(X - w, axis=1).round(2)))
+        wold = B.wanted[0].copy()
         if last is not None:
             go = X[0] - last[0][0]
             turn = [math.degrees(math.acos(min(max((np.trace(a.T @ b) - 1) / 2, -1), 1))) for a, b in zip(last[1], Q)]

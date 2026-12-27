@@ -29,8 +29,8 @@ def facing(d, n):
 def tally(hand, dip=0., head=(-6, 0, 0), waist=(-27, 0, 0), grip=.8, point=UPRIGHT, face=FACING):
     """One moment of the counting while he walks: tall and thin, the open sack hangs from his right fist beside him, and his left hand takes
     out a bone, holds it upright beside his face and lets it drop. Dig: his left wrist, seen from the middle of the sack's mouth.
-    Opened is over a half when he is half way down: the shut sack hangs straight under his hand then, and so does the open one."""
-    return {"Carry": (0, 0, 0), "Held": (1, 0, 0), "Lead": (1, 0, 0), "SackDir": (.1, -1, -.1), "Opened": (.95, 0, 0), "Mouth": (1.05, -1.0 - dip, -1.75), "MouthDir": (-.28, 1, .05), "Rim": (.75, .35, .55), "RightWrist": (20, 0, 0), "RightHand": (.95, 0, 0),
+    The sack opens by itself in the last part of the way down (Client/Sack): it comes off his shoulder first."""
+    return {"Carry": (0, 0, 0), "Held": (1, 0, 0), "Lead": (1, 0, 0), "SackDir": (.1, -1, -.1), "Mouth": (1.05, -1.0 - dip, -1.75), "MouthDir": (-.28, 1, .05), "Rim": (.75, .35, .55), "RightWrist": (20, 0, 0), "RightHand": (.95, 0, 0),
             "Dig": hand, "LeftPoint": point, "LeftFace": face, "LeftHand": (grip, 0, 0), "Hips": (-9, 0, 0), "Waist": waist, "Head": head, "Shift": (0, -.02, .03), "Brim": (7, 0, 0)}
 
 
@@ -77,7 +77,22 @@ def home(**more):
         (.82, {"Hips": (-4, 0, 0), "Waist": (-15, 0, 0), "Shift": (0, -.06, .02), "Carry": (1, 0, 0), "Held": (0, 0, 0), "Sack1": (6, 0, 0)}))]
 
 
+def bag():
+    """His sack as Client/Sack and motion.py want it, in the game's axes. fist = where his fist has it (the bone Sack0), bottom = its lowest point as built, radii = how thick it is around its five
+    points, loose and stiff = how it follows (Client/Heft), knot = from his fist to where it is tied, short = how long the open sack is, of the shut one,
+    at and open = how far down its two rings of bones sit and how wide they open, RimA and RimB = which way the sack runs there, then which way each of
+    its eight bones points."""
+    from sack import rings, axes, AT, OPEN
+    C = np.array([[-1, 0, 0], [0, 0, 1], [0, 1, 0]], float)
+    out = {"fist": (.58, 2.95, -.62), "bottom": (1.16, .25, .97), "radii": (.12, .30, .62, .92, .72), "loose": 11, "stiff": .72, "knot": .466, "short": .74, "at": AT, "open": OPEN}
+    r = rings()
+    for n, a in axes().items():
+        out[n] = tuple(np.concatenate([C @ a] + [C @ r["%s%d" % (n, j)][2] for j in range(8)]).round(4))
+    return out
+
+
 SPEC = {
+    "bag": bag(),
     "pace": 1.0, "runs": (.7, 1.6), "stride": (5.4, .32), "stance": .34, "lift": (.07, .12), "crouch": .004, "hunch": 17, "runLean": 13, "load": (4, -5), "turnLead": 5, "bob": 0, "sway": .016,
     "heft": {"drop": .004, "surge": .003, "chest": 1.0, "roll": .7, "head": .6, "arm": 1.4, "lag": .10, "idle": 1.0, "sack": 3},
     "hipTurn": 5, "chestTurn": 4, "hipRoll": 2.5, "kneeOut": .14, "wide": .82, "breath": (.17, 1.1), "headPitch": -9, "headLoose": 0, "grip": .32, "rock": 1.4,

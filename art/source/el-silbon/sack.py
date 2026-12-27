@@ -7,8 +7,11 @@ import sys, os
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "tools")]
-import kit, bpy, bmesh
-from mathutils import Vector
+try:
+    import kit, bpy, bmesh
+    from mathutils import Vector
+except ImportError:                                  # moves.py only wants the numbers, without Blender
+    pass
 
 N = 8
 KNOT = np.array((-.58, -.24, 9.27))                  # where it is tied up: behind that comes the end he holds
@@ -173,6 +176,52 @@ def inside(o, tail):
     return i
 
 
+def export(out, rig, pieces):
+    """Sack.glb for the game: the two pieces and only their own bones. No bone hangs on another one: Client/Sack sets every one of them by itself."""
+    keep = {g.name for o in pieces for g in o.vertex_groups} | {"Sack0"}  # nothing hangs on Sack0 any more, but it says where his fist is
+    arm = rig.copy()
+    arm.data = rig.data.copy()
+    arm.name = "SackRig"
+    bpy.context.scene.collection.objects.link(arm)
+    made = []
+    for o in pieces:
+        c = o.copy()
+        c.data = o.data.copy()
+        bpy.context.scene.collection.objects.link(c)
+        c.parent = arm
+        for m in c.modifiers:
+            if m.type == "ARMATURE":
+                m.object = arm
+        made.append(c)
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = arm
+    arm.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    for b in list(arm.data.edit_bones):
+        if b.name in keep:
+            b.parent = None
+        else:
+            arm.data.edit_bones.remove(b)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    names = [o.name for o in pieces]
+    for o in pieces:
+        o.name = o.data.name = o.name + "_whole"
+    for c, n in zip(made, names):                                         # a mesh comes into Roblox under its own name
+        c.name = c.data.name = n
+        c.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=out + "/Sack.glb", export_format="GLB", use_selection=True, export_yup=True, export_skins=True, export_all_influences=False,
+                              export_animations=False, export_tangents=False, export_materials="PLACEHOLDER", export_apply=False)
+    print("Sack.glb %.2f MB, bones %d: %s" % (os.path.getsize(out + "/Sack.glb") / 1e6, len(arm.data.bones), " ".join(sorted(b.name for b in arm.data.bones))))
+    for b in ("Sack0", "Sack3"):
+        h = arm.data.bones[b].head_local
+        print("mark", b, "in the game:", (round(-h.x, 3), round(h.z - 6.05, 3), round(h.y, 3)))
+    for c, n in zip(made, names):
+        bpy.data.objects.remove(c)
+    for o, n in zip(pieces, names):
+        o.name = o.data.name = n
+    bpy.data.objects.remove(arm)
+
+
 def main(out):
     from rig import dress
     bpy.ops.wm.open_mainfile(filepath=out + "/rigged.blend")
@@ -200,6 +249,7 @@ def main(out):
         most = max(len(v.groups) for v in q.data.vertices)
         print(q.name, len(q.data.vertices), "points", kit.tris(q), "triangles, most bones", most, "free", sum(1 for v in q.data.vertices if not v.groups))
     bpy.ops.wm.save_as_mainfile(filepath=out + "/sack.blend")
+    export(out, rig, [o, i])
 
 
 if __name__ == "__main__":

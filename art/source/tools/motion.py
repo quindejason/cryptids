@@ -396,12 +396,6 @@ class Body:
         turns["Open"] = local("Open", mat(np.stack([n, d, np.cross(n, d)], 1), m) @ mat(p=-np.array(self.bones["Open"][1])))
         self.open = layer("Opened", (0, 0, 0))[0]
 
-    BOTTOM = np.array([1.16, 6.30 - 6.05, .97])                                          # the lowest point of the sack as it is built
-    RADII = (.12, .30, .62, .92, .72)
-    OPEN = (1.10, 1.02)
-    KNOT = .466                                                                          # from his fist to where it is tied up
-    SHORT = .74                                                                          # how long the open sack is, of the shut one
-
     def bag(self, layer, turns):
         """The sack with weight: heft.py moves its points, the move only says where the hand is and what he wants. Called again after its own bones are set."""
         self.later = layer
@@ -411,7 +405,8 @@ class Body:
         from heft import Heft, arc
         layer, spec, U, W = self.later, self.spec, self.D["UpperTorso"], self.world
         names = ("Sack0", "Sack1", "Sack2", "Sack3")
-        rest = np.array([self.p_bone(n) for n in names] + [self.BOTTOM])
+        bag = spec["bag"]                                                              # its measurements: moves.py, bag()
+        rest = np.array([self.p_bone(n) for n in names] + [bag["bottom"]])
         p, carry = rest[0], spec["carry"]["Right"]
         held, lead, exact = (min(max(layer(q, (0, 0, 0))[0], 0), 1) for q in ("Held", "Lead", "Exact"))
         grip = self.at("RightHand", self.p["RightWrist"] + np.array(carry["turn"]).T @ (p - np.array(carry["at"], float)))
@@ -429,20 +424,19 @@ class Body:
             rots.append(M[:3, :3])
         goals.append((M @ np.append(rest[4], 1))[:3])
         # open: it hangs from the middle of its mouth, his fist is at the edge of it, and it is shorter: the cloth that was gathered in his fist is the rim now
-        op = min(max(layer("Opened", (0, 0, 0))[0] / .95, 0), 1)
-        op = op if self.told == 0 else smooth(.6, 1, self.told)
+        op = max(min(max(layer("Opened", (0, 0, 0))[0] / .95, 0), 1), smooth(.6, 1, self.told))   # to count, it comes off his shoulder first and opens on the way down
         k = op * op * (3 - 2 * op)
         mouth, out = np.array(layer("Mouth", (0, 0, 0)), float), unit(np.array(layer("MouthDir", (0, 1, 0)), float))
         T = lambda q: (W @ np.append(q, 1))[:3]
         R, floor = W[:3, :3], W[1, 3] - self.G
         if not hasattr(self, "heft"):
-            self.heft = Heft(rest, self.RADII, stiff=.72, omega=float(os.environ.get("LOOSE", 11)))
+            self.heft = Heft(rest, bag["radii"], stiff=bag["stiff"], omega=bag["loose"])
             self.longs = self.heft.long.copy()
         short, longs = 1., self.longs
         if k > 0:
-            wide = self.longs - np.array([self.KNOT, 0, 0, 0])                          # open, the mouth is where the knot was: the end in his fist is rim now
-            room = (T(mouth)[1] - floor - self.RADII[4] * .8) / wide.sum()               # standing on the ground under his hand it has to fit in between
-            least = mix(self.SHORT, min(self.SHORT, max(room, .42)), smooth(.3, .8, (R @ out)[1]))
+            wide = self.longs - np.array([bag["knot"], 0, 0, 0])                          # open, the mouth is where the knot was: the end in his fist is rim now
+            room = (T(mouth)[1] - floor - bag["radii"][4] * .8) / wide.sum()               # standing on the ground under his hand it has to fit in between
+            least = mix(bag["short"], min(bag["short"], max(room, .42)), smooth(.3, .8, (R @ out)[1]))
             short, longs = mix(1, least, k), mix(self.longs, wide * least, k)
             s = np.concatenate([[0], np.cumsum(wide * least)])
             for i in range(5):
@@ -471,7 +465,8 @@ class Body:
         for q, e in (("Left", (-1, 0, 0)), ("Right", (1, 0, 0)), ("Front", (0, 0, -1)), ("Back", (0, 0, 1))):
             self.D["SackFat" + q] = here["Sack2"] @ mat(p=np.array(e, float) * fat)
         # and its mouth
-        from sack import rings, axes, AT
+        from sack import rings, axes
+        AT = bag["at"]
         C = np.array([[-1, 0, 0], [0, 0, 1], [0, 1, 0]], float)
         along = unit(X[1][:3] - X[0][:3])
         way = unit(mix(-along, out, k))
@@ -483,16 +478,16 @@ class Body:
             ring_r = arc(here[up][:3, :3] @ C @ axes()[q[:4]], -way) @ here[up][:3, :3]      # the whole ring turned until it faces out of the mouth: nothing can flip over
             o = ring_r @ C @ o
             self.ringTurn = dict(getattr(self, "ringTurn", {}), **{q[:4]: math.degrees(math.acos(min(max((np.trace(ring_r @ here[up][:3, :3].T) - 1) / 2, -1), 1)))})
-            wide = self.OPEN[ring] * (1 + .07 * math.sin(3 * j * math.pi / 4 + 1))
+            wide = bag["open"][ring] * (1 + .07 * math.sin(3 * j * math.pi / 4 + 1))
             place = X[0][:3] - way * AT[ring] * short + o * wide + way * (.08 * math.sin(j * math.pi / 2) if ring == 0 else 0)
             self.D[q] = mat(p=mix(shut, place, k)) @ mat(slerp(here[up][:3, :3], ring_r, k)) @ mat(p=-q0)
         # the end he holds: shut it hangs out of his fist, open it is the bunch of rim nearest to his hand
-        t0, knot = self.p_bone("SackTail"), rest[0] + unit(rest[1] - rest[0]) * self.KNOT
+        t0, knot = self.p_bone("SackTail"), rest[0] + unit(rest[1] - rest[0]) * bag["knot"]
         fist = self.at("RightHand", self.p["RightWrist"] + np.array(carry["turn"]).T @ (rest[0] - np.array(carry["at"], float))) - X[0][:3]
         fist = unit(fist - way * (fist @ way) + along * 1e-3)
         r0 = here["Sack0"][:3, :3]
         r1 = arc(r0 @ unit(unit(t0 - knot) * .4 + np.array([0, -1., 0])), unit(fist * .3 - way)) @ r0       # down the outside of the sack, under his hand
-        self.D["SackTail"] = mat(p=mix(self.at("Sack0", knot), X[0][:3] + fist * (self.OPEN[0] - .1), k)) @ mat(slerp(r0, r1, k)) @ mat(p=-knot)
+        self.D["SackTail"] = mat(p=mix(self.at("Sack0", knot), X[0][:3] + fist * (bag["open"][0] - .1), k)) @ mat(slerp(r0, r1, k)) @ mat(p=-knot)
         # the bones in it: deep in the bag while it is shut, up in its mouth when it is open
         rise = smooth(.45, 1, k)
         deep, axis = mix((X[2][:3] + X[3][:3]) / 2, X[0][:3], rise), unit(mix(unit(X[1][:3] - X[3][:3]), way, rise))
