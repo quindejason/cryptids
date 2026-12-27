@@ -15,7 +15,7 @@
                                          more than half a stud from it: so a hit lands where the thing is seen
            more = { turns = { CFrame }   how the move wants every piece turned (only their rotation counts). Without it pieces only follow the points
                     bodies = { { Vector3, Vector3, number } }   what it can't go through: thick lines, from, to, radius
-                    floor = number       the height of the ground under it
+                    floor = number       the height of the ground under it, or { number }: under every point, for something long on a slope
                     full = number        how much is in it: it gets slower
                     hold = Vector3 }     the last point is held too, a chain with somebody on it
        h.long[i] = studs                 the length of a piece. A chain that is reeled in gets shorter here
@@ -29,7 +29,7 @@ local FALL = V3(0, -62, 0) -- a little more than real: at this size less looks l
 local TURN, STOP = 110, 11 -- how it turns around itself until it hangs the right way
 
 export type How = { Stiff: number?, Drag: number?, Loose: number?, Tight: number?, Damp: number?, Rounds: number? }
-export type More = { turns: { CFrame }?, bodies: { { any } }?, floor: number?, full: number?, hold: Vector3? }
+export type More = { turns: { CFrame }?, bodies: { { any } }?, floor: (number | { number })?, full: number?, hold: Vector3? }
 
 local Heft = {}
 Heft.__index = Heft
@@ -75,7 +75,8 @@ function Heft.step(self: any, dt: number, goals: { Vector3 }, lead: number, more
 	end
 	dt = min(dt, 0.1) -- after a hiccup it goes on from where it was
 	local x: { Vector3 }, v: { Vector3 }, was: { Vector3 }, r: { number }, long: { number } = self.x, self.v, self.g, self.r, self.long
-	local last, bodies, floor, hold = #goals, m.bodies, m.floor, m.hold
+	local last, bodies, hold = #goals, m.bodies, m.hold
+	local floors: { number }? = if type(m.floor) == "number" then table.create(last, m.floor) else m.floor :: any
 	local n = math.clamp(math.ceil(dt * 120), 1, 8)
 	local h = dt / n
 	-- what moves along with him for a while: running on evenly pulls at nothing, setting off and stopping does
@@ -142,14 +143,14 @@ function Heft.step(self: any, dt: number, goals: { Vector3 }, lead: number, more
 						x[i] = q + o * (least / far)
 					end
 				end
-				if floor and x[i].Y < floor + r[i] * 0.8 then
-					x[i] = V3(x[i].X, floor + r[i] * 0.8, x[i].Z)
+				if floors and x[i].Y < floors[i] + r[i] * 0.8 then
+					x[i] = V3(x[i].X, floors[i] + r[i] * 0.8, x[i].Z)
 				end
 			end
 		end
 		for i = 2, last do
 			local s = (x[i] - old[i]) / h
-			if floor and x[i].Y <= floor + r[i] * 0.8 + 1e-3 then -- it lies there: it is dragged, it doesn't slide
+			if floors and x[i].Y <= floors[i] + r[i] * 0.8 + 1e-3 then -- it lies there: it is dragged, it doesn't slide
 				local rub = exp(-14 * h)
 				s = V3(s.X * rub, max(s.Y, 0) * 0.2, s.Z * rub)
 			end
@@ -180,7 +181,7 @@ function Heft.step(self: any, dt: number, goals: { Vector3 }, lead: number, more
 		end
 		self.R[i] = R:Orthonormalize()
 	end
-	local low = if floor then math.clamp((floor + r[last] * 1.25 - x[last].Y) / (r[last] * 0.45), 0, 1) else 0
+	local low = if floors then math.clamp((floors[last] + r[last] * 1.25 - x[last].Y) / (r[last] * 0.45), 0, 1) else 0
 	self.squashV = (self.squashV + (low - self.squash) * 260 * dt) * exp(-9 * dt)
 	self.squash += self.squashV * dt
 	return x, self.R
