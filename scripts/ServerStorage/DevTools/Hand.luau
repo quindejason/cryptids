@@ -319,7 +319,7 @@ function H.watch(eye)
 	lamp = Instance.new("Part") -- bright enough to judge a pose
 	lamp.Name, lamp.Anchored, lamp.CanCollide, lamp.CanQuery, lamp.Transparency, lamp.Size = "WatchLamp", true, false, false, 1, Vector3.one
 	local light = Instance.new("PointLight")
-	light.Range, light.Brightness, light.Shadows, light.Parent = 45, 2.5, false, lamp
+	light.Range, light.Brightness, light.Shadows, light.Parent = 45, 0.7, false, lamp
 	lamp.Parent = workspace
 	RunService:BindToRenderStep("Watch", 3000, function()
 		local c, cam = lp.Character, workspace.CurrentCamera
