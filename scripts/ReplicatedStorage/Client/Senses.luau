@@ -4,6 +4,7 @@ local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
 local Hop = require(game:GetService("ReplicatedStorage").Shared.Hop)
 local View = require(script.Parent.View)
+local Town = require(script.Parent.Town)
 
 local Senses = {}
 local glows, prints, lastPrint, lastRing = {}, {}, {}, {}
@@ -84,6 +85,7 @@ end
 local Hunt = {}
 
 -- Lights, but only what he could really see: under the open sky, and nothing solid in between (Brady, 26 Dec 2026: seeing them through walls was too much).
+-- A light in your hand, or a lamp you stand under: every lamp the survivors bring back helps them see, and helps him.
 local lit, litAt = {}, 0
 local clear = RaycastParams.new()
 clear.FilterType, clear.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
@@ -95,7 +97,7 @@ function Hunt.Mothman(used)
 		clear.FilterDescendantsInstances = View.actors()
 		local eye = workspace.CurrentCamera.CFrame.Position
 		for _, s in View.actors("Survivor") do
-			if s:GetAttribute("Alive") and s:GetAttribute("LightOn") and not lost(s) and not s:GetAttribute("Hiding") then
+			if s:GetAttribute("Alive") and not lost(s) and not s:GetAttribute("Hiding") and (s:GetAttribute("LightOn") or Town.lit(s.PrimaryPart.Position)) then
 				local head = s.PrimaryPart.Position + Vector3.new(0, 1.5, 0)
 				lit[s] = not workspace:Raycast(head, Vector3.new(0, 45, 0), clear) and not workspace:Raycast(eye, head - eye, clear)
 			end

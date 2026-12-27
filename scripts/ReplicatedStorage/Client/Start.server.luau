@@ -115,7 +115,7 @@ RunService:BindToRenderStep("CryptidsCamera", Enum.RenderPriority.Camera.Value +
 	Vault.step()
 	Steps.step(dt)
 	Steamer.step(Sounds)
-	Town.step()
+	Town.step(dt)
 	Town.hum()
 	Score.step(dt)
 	Sounds.step(dt)

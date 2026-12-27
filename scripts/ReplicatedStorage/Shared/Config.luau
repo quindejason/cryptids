@@ -224,11 +224,12 @@ Config.Cryptids = {
 		-- until he lands in it: somebody who stands still and then runs is just out of it, somebody who walks is not. Radius: how close to its middle he gets them. Miss, Land: seconds he can't move after nobody or somebody was hit
 		Ability = { Name = "Dive", Cooldown = 20, Windup = 0.45, Seconds = 7, High = 25, Air = 25, Climb = 30, Sink = 17, Range = 62, Lock = 15, Track = 1.1, Fall = 0.8, Radius = 4, Miss = 2.2, Land = 1,
 			Tip = "Rise, look at somebody who has no roof over them, and press again to come down on them" },
-		Sense = "You see every light under the open sky. Walls and roofs hide it, and you don't go into water.",
-		Case = "The power is out, the river is barred, and by midnight the bridges fall.",
+		Sense = "You see whoever carries a light or stands under a lamp in the open. Roofs hide them, and lamps flicker where you are.",
+		Case = "He is only seen where something terrible is about to happen. The bridges won't last the night.",
 		Win = "The bridges fell at midnight. There was no one on them.",
 		Lose = "The bridges fell at midnight. Nobody had come over.",
 		Film = 0, -- no film yet: only the title is shown
+		Closing = 7, -- Client/Closings/Mothman
 	},
 	Bigfoot = {
 		Name = "Bigfoot",

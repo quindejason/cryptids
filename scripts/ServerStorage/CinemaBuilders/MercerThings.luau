@@ -142,7 +142,7 @@ return {
 	},
 	FuseSwitch = {
 	},
-	HandFuse = {
+	PlugFuse = {
 	},
 	PowerPole = {
 		{ "solid", 0, 14, 0, 1.1, 30, 1.1 },

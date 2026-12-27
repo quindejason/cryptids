@@ -190,7 +190,7 @@ def split(s, long=LONG):
         if surface in ALONG:                             # the way u grows
             e = p[1:] - p[0]
             du = np.array([t[0] - uv[0][0] for t in uv[1:]])
-            d, *_ = np.linalg.lstsq(e, du, rcond=None)
+            d, *_ = np.linalg.lstsq(e, du, rcond=.05)        # a slightly bent pole has faces that are not quite flat: without the .05 its grain ran round it
             axis = int(np.argmax(np.abs(d) * (1.0, 1.0, 1.02))) if np.abs(d).max() > 1e-9 else 0
             axis = s.along if s.along is not None else axis
         box = out.setdefault((surface, axis), [])
