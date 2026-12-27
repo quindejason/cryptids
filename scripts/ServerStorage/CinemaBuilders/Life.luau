@@ -6,7 +6,8 @@
          Life.clear(workspace.Maps.Wendigo)  takes them away and nothing else
      Run it again whenever the map was built again, and after everything else that places things there (WendigoLight, SmallMaps).
      A map's recipe is one function below. Its words:
-       c.plants(names, o)     each piece stands on its own foot. o.bend = how far it leans at most (radians), o.only = function(part) -> false to leave one out
+       c.plants(names, o)     each piece stands on its own foot. o.bend = how far it leans at most (radians), o.only = function(part) -> false to leave one out.
+                              Ground cover (much wider than high) is left still; a row only leans across
        c.hang(parts, o)       parts swing as one from o.at (default: the top of their box). o.give, o.len, o.lights = take the lamps in their box along
        c.hangs(name, o)       one c.hang for every prop of that name. o.pick = function(part) -> true for the pieces of it that hang.
                               One that stands on something is left alone (a lantern on a table), unless o.stands
@@ -141,7 +142,7 @@ function Life.on(map)
 
 	function c.plants(names, o)
 		o = o or {}
-		local n = 0
+		local n, flat = 0, 0
 		for _, name in names do
 			for _, p in c.byName[name] or {} do
 				if p.CanCollide or o.only and not o.only(p) then
@@ -149,12 +150,29 @@ function Life.on(map)
 				end
 				local lo, hi = box({ p })
 				local tall, wide = hi.Y - lo.Y, math.max(hi.X - lo.X, hi.Z - lo.Z)
+				if wide > 2.5 * tall then
+					flat += 1 -- ground cover: as one stiff piece it would rock like a board
+					continue
+				end
+				-- A row (maize, corn) is long one way: it only leans across, or its ends would lift out of the ground
+				local long, short, row = wide, wide, nil
+				local up = math.abs(p.CFrame.UpVector.Y) > 0.9 and "Y" or math.abs(p.CFrame.RightVector.Y) > 0.9 and "X" or math.abs(p.CFrame.LookVector.Y) > 0.9 and "Z" or nil
+				if up then
+					local a, b = up == "X" and "Y" or "X", up == "Z" and "Y" or "Z"
+					long, short = math.max(p.Size[a], p.Size[b]), math.min(p.Size[a], p.Size[b])
+					if long > 1.4 * short then
+						row = p.CFrame:VectorToWorldSpace(Vector3.FromAxis(Enum.Axis[p.Size[a] > p.Size[b] and a or b]))
+					end
+				end
 				local foot = V3((lo.X + hi.X) / 2, lo.Y + (o.sunk or 0.15), (lo.Z + hi.Z) / 2)
-				mark(p, "Plant", nil, foot, nil, { Len = tall, Wide = wide, Bend = o.bend or math.clamp(0.55 / math.max(tall, wide * 1.5), 0.02, 0.15) })
+				mark(p, "Plant", nil, foot, row, { Len = tall, Wide = long, Bend = o.bend or math.clamp(0.55 / math.max(tall, short * 1.5), 0.02, 0.15) })
 				n += 1
 			end
 		end
 		say("plants", n)
+		if flat > 0 then
+			say("ground cover left still", flat)
+		end
 	end
 
 	function c.hang(parts, o)
@@ -454,7 +472,7 @@ function R.Krampus(c)
 end
 
 function R.Bigfoot(c)
-	c.plants({ "Fern1", "Fern2", "GrassTuft", "Sapling", "Brush1", "Brush2" }) -- not the wide low ones (FernBank, Sorrel): a bank that rocks as one piece looks like a board
+	c.plants({ "Fern1", "Fern2", "FernBank", "Sorrel", "GrassTuft", "Sapling", "Brush1", "Brush2" })
 	c.hangs("HangLamp", { give = 0.14 })
 	c.smoke({ "Smoke" })
 end

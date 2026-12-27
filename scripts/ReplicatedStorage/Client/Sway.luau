@@ -78,6 +78,10 @@ function Sway.begin(map)
 			elseif kind == "Plant" then
 				it.w = 2 * math.pi * 2.3 / math.sqrt(math.max(it.len, 1)) -- a stalk of 4 studs: once a second. A clump of 9: slower
 				it.damp = 0.2
+				if part:GetAttribute("Ax") then -- a row: it leans across only
+					local row = it.axis * FLAT
+					it.row = row.Magnitude > 0.1 and row.Unit or nil
+				end
 			elseif kind == "Cloth" then
 				-- Every bone is a link. What it turns about, in the cloth's own space: h = the line it is held along (a rag tied at one point: the level
 				-- line across it), d = where it runs to, n = square to both. And the same two axes as the bone itself sees them, for Bone.Transform
@@ -155,8 +159,13 @@ local function brush(it, list, now)
 			if off.Magnitude < it.wide / 2 + r.reach and r.top > it.at.Y and r.low < it.at.Y + it.len then
 				local kick = it.bend * it.w * 2.4 -- it ends up leaning about 2.4 times as far as the wind ever gets it
 				local out = off.Magnitude > 0.3 and off.Unit or r.way -- pushed aside, and along
-				it.vx += (r.way.X * 0.7 + out.X * 0.5) * kick
-				it.vz += (r.way.Z * 0.7 + out.Z * 0.5) * kick
+				local kx, kz = (r.way.X * 0.7 + out.X * 0.5) * kick, (r.way.Z * 0.7 + out.Z * 0.5) * kick
+				if it.row then
+					local along = kx * it.row.X + kz * it.row.Z
+					kx, kz = kx - along * it.row.X, kz - along * it.row.Z
+				end
+				it.vx += kx
+				it.vz += kz
 				it.hit = now
 				if now - (r.heard or 0) > 0.45 and it.wide > 1.2 then
 					r.heard = now
@@ -245,6 +254,10 @@ local function move(it, dt, t, clock, out, n)
 		local lean = it.bend * (0.25 * s + 0.75 * s * s) * (1 + 0.5 * Wind.flutter(it.seed, clock, 1.3))
 		local side = it.bend * 0.3 * s * Wind.flutter(it.seed + 7, clock, 2.1)
 		local gx, gz = dir.X * lean - dir.Z * side, dir.Z * lean + dir.X * side
+		if it.row then
+			local along = gx * it.row.X + gz * it.row.Z
+			gx, gz = gx - along * it.row.X, gz - along * it.row.Z
+		end
 		local ax, az = it.x - gx, it.z - gz
 		it.x, it.vx = gx + ax * k1 + it.vx * k2, ax * k3 + it.vx * k4
 		it.z, it.vz = gz + az * k1 + it.vz * k2, az * k3 + it.vz * k4
