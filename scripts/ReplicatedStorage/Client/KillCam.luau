@@ -53,6 +53,76 @@ local function smooth(x)
 	return x * x * (3 - 2 * x)
 end
 
+-- Maize, reeds and low branches: nothing feels them (CanQuery is off), so no ray finds them, and a kill beside a field was filmed from
+-- inside the stalks. The camera looks for a side without them first, and what still comes between turns nearly invisible, for this player only.
+local THIN = 0.88
+local plants, plantsOf, close, faded = {}, nil, {}, {}
+local lane = {} -- those that the camera itself passes on its way around: thin from the start, or it would fly through them
+local function plant(p)
+	if p:IsA("BasePart") and not p.CanQuery and not p.CanCollide and p.Transparency < 0.9 and p.Size.Y > 2.4 and math.max(p.Size.X, p.Size.Y, p.Size.Z) < 40 then
+		table.insert(plants, p)
+	end
+end
+local function field() -- the map's plants, listed while nothing happens
+	local map = workspace:FindFirstChild("ActiveMap")
+	if map == plantsOf then
+		return
+	end
+	plantsOf, plants = map, {}
+	if map then
+		map.DescendantAdded:Connect(function(p)
+			if plantsOf == map then
+				plant(p)
+			end
+		end)
+		task.spawn(function()
+			for i, p in map:GetDescendants() do
+				if i % 1500 == 0 then
+					task.wait()
+				end
+				if plantsOf ~= map then
+					return
+				end
+				plant(p)
+			end
+		end)
+	end
+end
+local function crosses(p, from, to) -- does the way from the camera to them go through it?
+	local cf, half = p.CFrame, p.Size / 2 + Vector3.new(1.4, 1, 1.4) -- they are wider than a line
+	local a, b = cf:PointToObjectSpace(from), cf:PointToObjectSpace(to)
+	local d, enter, leave = b - a, 0, 1
+	for _, axis in { "X", "Y", "Z" } do
+		if math.abs(d[axis]) < 1e-4 then
+			if math.abs(a[axis]) > half[axis] then
+				return false
+			end
+		else
+			local s, e = (-half[axis] - a[axis]) / d[axis], (half[axis] - a[axis]) / d[axis]
+			enter, leave = math.max(enter, math.min(s, e)), math.min(leave, math.max(s, e))
+			if enter > leave then
+				return false
+			end
+		end
+	end
+	return true
+end
+local function part(from, to, dt) -- from = nil: they all come back
+	for _, p in from and close or {} do
+		if not faded[p] and (lane[p] or crosses(p, from, to)) then
+			faded[p] = 0
+		end
+	end
+	for p, k in faded do
+		k = View.ease(k, from and p.Parent and (lane[p] or crosses(p, from, to)) and THIN or 0, 12, dt)
+		p.LocalTransparencyModifier = k
+		faded[p] = (k > 0.01 or from) and p.Parent and k or nil
+		if not faded[p] then
+			p.LocalTransparencyModifier = 0
+		end
+	end
+end
+
 local function victim()
 	for _, v in View.actors("Survivor") do
 		if v:GetAttribute("BeingKilled") and v.PrimaryPart then
@@ -77,7 +147,13 @@ local function begin(char, them)
 	local camera = workspace.CurrentCamera
 	local new = { from = seen or camera.CFrame, at = os.clock(), fov = seenFov or camera.FieldOfView }
 	local pivot = them and root.Position:Lerp(them.PrimaryPart.Position, 0.5) or root.Position + look * 2
-	local best = -1
+	close = {}
+	for _, p in plants do
+		if p.Parent and (p.Position - pivot).Magnitude < far + 14 then
+			table.insert(close, p)
+		end
+	end
+	local best = -math.huge
 	for i, side in FROM[char:GetAttribute("CryptidId")] or SIDES do
 		local yaw = base + math.rad(side)
 		local room = free(pivot, CFrame.fromOrientation(math.rad(-13), yaw, 0).ZVector, far)
@@ -97,6 +173,13 @@ local function begin(char, them)
 		if workspace:Raycast(new.from.Position, pivot + way - new.from.Position, leaves) then -- nor leaves in its face on the way out
 			s -= 1
 		end
+		local through = 0
+		for _, p in close do
+			if crosses(p, pivot + way, pivot) then
+				through += 1
+			end
+		end
+		s -= math.min(through * 1.5, 4.5)
 		if s > best then
 			best, new.yaw, new.side, new.far = s, yaw, math.sign(side), room
 		end
@@ -105,6 +188,14 @@ local function begin(char, them)
 	new.most = far
 	new.base = base
 	new.turn = (new.yaw - base + math.pi) % (2 * math.pi) - math.pi -- from behind it to that side
+	lane = {}
+	for u = 0, 1.4, 0.1 do
+		local yaw = base + new.turn * math.min(u, 1) + math.rad(new.side * TURN * 3 * u)
+		local spot = pivot + CFrame.fromOrientation(math.rad(-13), yaw, 0).ZVector * new.far
+		for _, p in close do
+			lane[p] = lane[p] or crosses(p, spot, spot + Vector3.new(0, 0.1, 0)) or nil
+		end
+	end
 	new.long = Moves.seconds(char:GetAttribute("CryptidId"))
 	new.around = AROUND * math.max(1, math.abs(new.turn) / 1.6)
 	-- no room behind it (its back to a wall), or no wish for a moving picture: straight to the side
@@ -181,6 +272,7 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		if them then
 			local head = them:FindFirstChild("Head") or them.PrimaryPart
 			mid = root.Position:Lerp(head.Position, 0.5)
+			mid = Vector3.new(mid.X, math.max(mid.Y, root.Position.Y - 0.5 * char:GetScale()), mid.Z) -- or its head is cut off when it stands up from them
 		end
 		shot.mid = shot.mid and shot.mid:Lerp(mid, 1 - math.exp(-7 * dt)) or mid
 		local t = os.clock() - shot.at
@@ -198,6 +290,7 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		camera.Focus = CFrame.new(shot.mid)
 		camera.FieldOfView = shot.fov + (62 - shot.fov) * k
 		whole(char, at)
+		part(at, shot.mid, dt)
 		last = camera.CFrame
 		lit(smooth(t / OUT), shot.mid)
 	elseif shot then -- back into its eyes
@@ -218,9 +311,12 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		if char then
 			whole(char, at)
 		end
+		part(at, shot.mid, dt)
 		arms(math.clamp((t - 0.75) / 0.25, 0, 1))
 		lit(1 - smooth(t), shot.mid)
 	elseif char then
+		field()
+		part(nil, nil, dt)
 		seen, seenFov = camera.CFrame, camera.FieldOfView
 	end
 end)
