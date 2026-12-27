@@ -325,6 +325,7 @@ told("Krampus", 75687763258418, { "Village", "Same", "Seven", "Bells", "Stop", "
 -- the place and the year, read out in every film (Brady, 25 Dec)
 told("Places", 74078468994088, { "Bigfoot", "ElSilbon", "Wendigo", "Krampus", "LochNess", "Yeti", "Mothman", "Chupacabra" })
 told("Yeti", 74308730265455, { "Tunnels", "Blast", "Plant", "Hears", "Prints", "Handle", "Run" })
+told("", 132092764883634, { "BigfootCreek", "BigfootWinch", "KrampusRing", "KrampusGo", "ElSilbonHere", "ElSilbonWhistle", "ElSilbonChimes", "ElSilbonRest" }) -- the new missions, 27 Dec
 people("Call", { "Here", "Where", "Help", "Run", "Wait", "Found", "Behind", "Way", "Anybody", "Dig", "Rope", "Train", "Marco", "Promise", "Human", "Part", "Coming", "Bear", "Smell", "Feet", "Slow", "Dynamite", "Fire", "Face", "Invited", "Chill", "Snowball", "Bone", "Still", "Whistling", "Nope", "Dog", "Skinny", "Boots", "Costume", "Good", "Basket", "Ugly", "HasFeet", "Box", "Bridge", "Lights", "Moth", "Wings", "Lamp", "Goat", "Shh", "Hiss", "BadDog", "Owes", "Down" }, {
 	WomanA = 139222094269993, WomanB = 137188440054330, WomanC = 134567807796871,
 	ManA = 113612287476135, ManB = 93177612816692, ManC = 76904140547075,

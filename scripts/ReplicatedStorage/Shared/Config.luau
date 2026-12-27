@@ -316,7 +316,7 @@ Config.Cryptids.ElSilbon = {
 	Lose = "In the morning there was a new sack of bones to count.",
 	Closing = 8, -- seconds of the closing film: Client/Closings/ElSilbon
 	Deed = true, -- nobody leaves, he is driven out: the end screen says "survived", not "escaped"
-	Film = 47.4,
+	Film = 57.6, -- Cinema/Films/ElSilbon: both jobs, the bones and the chimes with his tune
 }
 
 -- The Wendigo. Speed, reach and ability are a first guess from plan/our-four, quindejason's to set.
