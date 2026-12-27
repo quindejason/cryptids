@@ -82,17 +82,6 @@ function B.play(seconds, till)
 		p:InputHoldEnd()
 	end
 	local gui = player.PlayerGui.Beat
-	local lit, hook
-	for _, f in gui:GetDescendants() do
-		if f:IsA("Frame") and f.ZIndex == 3 and f.Size.X.Offset == 6 then
-			hook = f
-			for _, g in f.Parent:GetChildren() do
-				if g:IsA("Frame") and g ~= f then
-					lit = g
-				end
-			end
-		end
-	end
 	local pressed = 0
 	while os.clock() - from < seconds and part:IsDescendantOf(workspace) and p:IsDescendantOf(workspace) do
 		local far = part:GetAttribute("Work") or 0
@@ -104,7 +93,7 @@ function B.play(seconds, till)
 			if till and os.clock() - from > till then
 				break
 			end
-		elseif gui.Enabled and os.clock() > pressed and math.abs(lit.Position.X.Scale - hook.Position.X.Scale) < 0.08 then
+		elseif gui.Enabled and os.clock() > pressed and gui:GetAttribute("Now") then
 			if till and good >= till then
 				break
 			end

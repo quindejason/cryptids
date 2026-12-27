@@ -295,6 +295,9 @@ local function draw(part, dt)
 end
 
 ---------------------------------------------------------------- tapping
+-- Client/Beat's three games: how much is lit, and seconds for the mark to go its way once. All of them leave about a third of a second
+local ROOM = { strike = 0.27, turn = 0.22, swing = 0.24 }
+local ONCE = { strike = 1.25, turn = 1.8, swing = 0.95 }
 local now
 local function over()
 	if now then
@@ -339,7 +342,7 @@ function Work.show(part, name, done)
 	over()
 	local w = { part = part, step = done, all = all, from = os.clock(), missed = -9 }
 	now, View.tapping = w, part
-	w.beat = Beat.start({ word = job.tap, line = job.say, y = 0.68, room = 0.3, once = 1.15, quit = stop, press = function(good)
+	w.beat = Beat.start({ word = job.tap, line = job.say, kind = job.game, y = 0.76, room = ROOM[job.game] or 0.3, once = ONCE[job.game] or 1.15, quit = stop, press = function(good)
 		if now ~= w then
 			return
 		elseif good then

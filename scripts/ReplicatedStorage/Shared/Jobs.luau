@@ -43,7 +43,7 @@ return {
 		none(1, "Crank"),
 	} },
 	PumpFuel = { seconds = 5, tap = "POUR", say = "Press in the bright part", pose = "Hands", slip = "Splash", pitch = 12, face = FRONT, stages = { { kind = "pour", n = 4, model = "HandCan", at = V3(0.95, 0.55, 0), size = 0.95, sound = "Pour" } } },
-	PumpPlugs = { seconds = 5, tap = "FIX", say = "Press in the bright part", pose = "Hands", pitch = 58, face = FRONT, out = 0.5, stages = { nuts(0, { V2(-0.9, 0), V2(-0.3, 0), V2(0.3, 0), V2(0.9, 0) }, "HandPlug") } },
+	PumpPlugs = { seconds = 5, tap = "TURN", game = "turn", say = "Press in the light", pose = "Hands", pitch = 58, face = FRONT, out = 0.5, stages = { nuts(0, { V2(-0.9, 0), V2(-0.3, 0), V2(0.3, 0), V2(0.9, 0) }, "HandPlug") } },
 	PumpHose = { seconds = 5, tap = "FIX", say = "Press in the bright part", pose = "Hands", pitch = 56, face = FRONT, out = 0.5, stages = {
 		{ kind = "fit", n = 1, sound = "SheetPull", pieces = { { model = "HandHose", from = V2(1.7, -0.9), to = V2(0, 0), into = 0.5, turn = deg(56, 0, 0) } } },
 		nuts(-0.3, { V2(-0.41, 0.41), V2(0.41, -0.41), V2(0, 0.55) }),
@@ -54,16 +54,11 @@ return {
 
 	---------------------------------------------------------------- the Wendigo
 	Buried = { seconds = 3.5, pose = "Dig", many = true, pitch = 56, stages = { { kind = "heap", n = 8, heap = Snow, sinks = "Mound", deep = 1.1, sound = "Dig" } } },
-	SignalFire = { seconds = 6, tap = "BUILD", say = "Press in the bright part", pose = "Hands", slip = "Snap", pitch = 14, face = FRONT, out = 1, stages = {
-		{ kind = "fit", n = 3, sound = "LogDrop", pieces = {
-			{ model = "HandLog", from = V2(-1.9, -0.75), to = V2(-0.62, -0.5), into = 0.5, turn = deg(0, 0, 8) },
-			{ model = "HandLog", from = V2(1.9, -0.75), to = V2(0.62, -0.5), into = 0.5, turn = deg(0, 0, -7) },
-			{ model = "HandLog", from = V2(1.9, 0.55), to = V2(0, 0.15), into = 0.5, turn = deg(0, 0, 3) },
-		} },
-		{ kind = "glow", n = 2, sound = "FlareLit", at = { V3(-0.35, -0.3, 0), V3(0.35, -0.2, 0) } },
+	SignalFire = { seconds = 5, tap = "STRIKE", game = "strike", say = "Press when the rings meet", pose = "Hands", slip = "Snap", pitch = 14, face = FRONT, out = 1, stages = {
+		{ kind = "glow", n = 4, sound = "FlareLit", at = { V3(-0.45, -0.35, 0), V3(0.45, -0.25, 0), V3(0, 0.1, 0), V3(-0.2, 0.45, 0) } },
 	} },
 	Coal = { seconds = 11, pose = "Shovel", many = true, pitch = 34, face = V3(0, 0, 1), stages = { { kind = "heap", n = 9, heap = Coal, feed = true, sound = "Dig" } } },
-	HandCar = { seconds = 11, tap = "PUMP", say = "Press in the bright part", pose = "Pull", many = true, pitch = 40, stages = { none(9, "Winch") } },
+	HandCar = { seconds = 11, tap = "PUMP", game = "swing", say = "Press at each end", pose = "Pull", many = true, pitch = 40, stages = { none(9, "Winch") } },
 
 	---------------------------------------------------------------- Krampus
 	Present = { seconds = 4.5, pose = "Hands", pitch = 34, face = FRONT, stages = { { kind = "fit", n = 5, sound = "Pickup", pieces = {

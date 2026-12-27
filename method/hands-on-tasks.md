@@ -67,3 +67,13 @@ A scenario only says `kit:task(part, { action = "Turn the winch", job = "Winch",
 
 - `Kit:several(list, o)`: the same job at several places, only `need` of them. When enough are done the others close by themselves.
 - `DevTools/RoundBench`: whole rounds with bots from one line, with times for every part and the errors of both sides.
+
+## Where this stands (27 Dec 2026, 08:00 UTC, stopped in the middle: usage limit). Branch `tasks-simple`, not on `main`
+**Mini-games** (Brady, 27 Dec 2026: digging by holding E is good, "lighting fires or screwing should have some sort of like, mini game, js not over complicated and ez to do, and not so immersive u dont know if a monster is running up on u"). `Client/Beat` has three kinds in one small dial, low on the screen, one button for all: `strike` (rings meet, a match), `turn` (a mark goes round a screw), `swing` (a lever, press at each end). A job picks one with `game = "..."` in `Shared/Jobs`; how much is lit and how fast is `ROOM` and `ONCE` in `Client/Work`.
+- Built on one job each: SignalFire (strike, about 3.8 s), PumpPlugs (turn, about 4 s; `ONCE.turn` then went from 1.6 to 1.8, not played since), HandCar (swing, 8.4 s with the old bar; the dial was only looked at, before its lit arc was rebuilt from pieces).
+- **Wait for Brady's opinion on the clip, then roll out.** Plan: strike = Shrine, Burn. turn = PumpBelt, PumpHose, Wires, TruckStart. swing = BigBell, Rope, BlastingBox, RoadGate, Chime, Tune. hold E instead = PumpFuel, PumpClog. All others stay hold E.
+- Not tried: a miss in the new dials, phone size, gamepad.
+
+**Things on a slope** (Brady: the snow mound "is not flush with the surface"). `Spots.lie` leans a thing with the ground and sinks it until no edge is free, `Spots.settle` does it for what stands on the map already. Mounds: seen before and after at a spot of about 20 degrees, good. Bumpy spots are left out now (`lies` in `Spots.find`): not measured. Signal fires 1, 2 and 6 had one side in the air: fixed, seen once in play, not measured. **Still to check the same way:** graves, nests, boots, rock slides on the other maps.
+
+**Still open:** round length with `EACH` 0.7, at most 5 (`Game/Anywhere`), against 269 s quiet and 196 s with a hunting Wendigo; one video of all six monsters' tasks; hand-over in `MESSAGES.md`, `CHANGELOG.md`, `STATE.md`; the claim in `CLAIMS.md` is still held.
