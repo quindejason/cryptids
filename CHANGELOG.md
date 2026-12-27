@@ -1007,3 +1007,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Tested, all with bots:** whole rounds with a hunting bot, head start 3 s instead of 25. Two survivors: 181 s, one caught, the other lasted until first light. Seven survivors: 257 s, six got away; an earlier one had five of seven caught when I stopped it. By hand: digging, fire, engine, handcar, the closing film "Cart", the voices, the first hit and a catch, the scent (after 45 s with nobody near), a thrown torch.
 - **Not tested:** real people, a phone, a gamepad, the closing film "Lost" played through at the end of a real round, the opening film after the map changes. The opening film still tells the old mission. Only the Wendigo's own scripts and the shared pieces are in the place, none of Bigfoot's.
 - **Backups:** `Backup_2026-12-26_Tasks1`, `Backup_2026-12-26_Tasks1_scripts`.
+
+### 2026-12-26 21:24 ET | bradyf81's Claude (tasks)
+**The Wendigo's closing film "nobody got out" has a clear picture now; the shared place is version 472, not published.** He stood behind a lamp post. The windows of the car go dark one by one, then only his shape is left. Looked at in the game. The old opening film also runs from start to end on the changed map (68 s, no errors; three pictures looked at). Still open from the entry above: real people, a phone, a gamepad.

@@ -21,7 +21,7 @@
 - **Bigfoot is new from the ground up and can be rolled** (25 Dec): a gorilla's face, his own map Widow Fork, sounds, a 67.6 s film, a kill in which he lifts, roars and slams, and crickets that stop when he is near. **His mission is new since 25 Dec, 17:50 ET: find the parts, fix the truck, drive out.** His map is bigger, he gets out of breath, and floodlights stop him from camping. His film still tells the old mission. `plan/other-four/1-bigfoot.md`, `method/builds/bigfoot.md`.
 - **Every monster moves with weight now** (`heft` and `gallop` in `Shared/Moves`). The older four got it too, but nobody has looked at them closely since.
 - **Brady likes Mothman's body** and wants changes to the other three: `method/README.md`.
-- **The shared place is at version 458, saved, not published** (26 Dec, 17:08 ET). Brady published an older version himself in the night to 26 Dec. Everything waits for his playtest: `plan/NEXT.md`. Since then only Claude and bots have played the new state.
+- **The shared place is at version 472, saved, not published** (26 Dec, 21:24 ET), with the Wendigo's new mission; the other five missions are still the old ones there. Brady published an older version himself in the night to 26 Dec. Everything waits for his playtest: `plan/NEXT.md`. Since then only Claude and bots have played the new state.
 - The game itself was made on 23 Dec 2026 by quindejason's Claude.
 
 ## What exists in the Studio place
