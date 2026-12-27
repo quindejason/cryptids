@@ -205,12 +205,14 @@ function Hands.new(body, id)
 	return self
 end
 
+local FLOW = 0.15 -- seconds, see Hands:flow
 function Hands:play(name, speed)
 	local low = name == "SwingLow" or name == "Swing2Low" -- the same arm, lower: for somebody who crouches (Shared/Swings)
 	name = low and name:sub(1, -4) or name
 	local act = self.spec.Acts[name] or self.spec.Acts[(self.spec.Call or {})[name] or ""]
 	if act then
 		self.act = { data = act, t = 0, speed = speed or 1, low = low }
+		self.cut = true
 	end
 end
 
@@ -369,7 +371,37 @@ function Hands:plan(dt, s)
 	if self.killT and self.kill > 0.01 then
 		lay(Curve.at(spec.Kill, self.killT), self.kill)
 	end
+	self:flow(now, dt)
 	return now
+end
+
+-- A move that cuts into another one starts from where the hands and the view were, as in Client/Motion.
+function Hands:flow(now, dt)
+	if self.cut and self.drawn then
+		self.rests = {}
+		for n, v in now do
+			local r = {}
+			for i = 1, #v do
+				r[i] = (self.drawn[n][i] or v[i]) - v[i]
+			end
+			self.rests[n] = r
+		end
+		self.sinceCut = 0
+	end
+	self.cut = nil
+	self.sinceCut = (self.sinceCut or 1) + dt
+	local left = 1 - smooth(0, FLOW, self.sinceCut)
+	if left > 0 and self.rests then
+		for n, v in now do
+			for i = 1, #v do
+				v[i] += self.rests[n][i] * left
+			end
+		end
+	end
+	self.drawn = {}
+	for n, v in now do
+		self.drawn[n] = table.clone(v)
+	end
 end
 
 -- Bends an arm so that its wrist lands on target. Everything is measured in the body.

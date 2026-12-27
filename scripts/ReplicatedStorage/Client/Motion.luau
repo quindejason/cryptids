@@ -126,6 +126,7 @@ function Motion.new(char, id)
 	self.vel, self.yawRate, self.lastCF, self.moving = Vector3.zero, 0, root.CFrame, false
 	self.mv, self.quad, self.air, self.stun, self.kill, self.show, self.lean, self.bank, self.dip, self.nose = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 	self.look, self.lookGoal, self.lookAt = Vector3.zero, Vector3.zero, 0
+	self.was, self.rests = {}, {}
 	self.feel, self.feelV = Vector3.zero, Vector3.zero
 	self.feet = {}
 	local spec = self.spec
@@ -201,6 +202,7 @@ function Motion:cut()
 	self.vel, self.yawRate, self.lastCF, self.lastYaw, self.moving = Vector3.zero, 0, self.root.CFrame, nil, false
 	self.mv, self.quad, self.air, self.stun, self.kill, self.show, self.lean, self.bank, self.dip, self.nose = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 	self.act, self.lastPose, self.killT, self.look = nil, nil, nil, Vector3.zero
+	self.was, self.rests, self.cut, self.killEnd = {}, {}, nil, nil
 	self.arms.Left.k, self.arms.Right.k = 0, 0
 	self:reset()
 end
@@ -289,8 +291,10 @@ function Motion:hand(side, grip, fan)
 	curl(self, side, "Ring", mix(12, 70, grip) - 14 * fan + wave, mix(16, 62, grip), mix(8, 42, grip), -13 * fan)
 end
 
+local FLOW = 0.17 -- seconds. Whenever a new move, pose or kill cuts into another one, what is left of the difference fades out in that time (Brady, 27 Dec 2026: "animations transition smoothly into eachother")
 -- Plays one of the moves in Moves[id].Acts.
 function Motion:play(name, speed)
+	self.cut = true
 	local act = self.spec.Acts[name]
 	if act then
 		self.act = { data = act, t = 0, speed = speed or 1, name = name }
@@ -479,7 +483,11 @@ function Motion:update(dt)
 	local pose = char:GetAttribute("Pose")
 	self.kill = ease(self.kill, killing and 1 or 0, killing and 16 or 6, dt)
 	self.stun = ease(self.stun, stunned and 1 or 0, stunned and 18 or 5, dt)
+	if killing and not self.killT and self.kill > 0.02 then
+		self.cut = true
+	end
 	self.killT = killing and (self.killT or 0) + dt or nil
+	self.killEnd = self.killT or self.killEnd -- broken off, it lets go from where it was, not from how it would have ended
 	local _, floor = self:ground(cf.Position)
 	local leap = self.act and self.act.data.air and sin(clamp(self.act.t / self.act.data.air, 0, 1) * pi) or 0
 	local high = flying or (not floor and not root.Anchored)
@@ -533,6 +541,9 @@ function Motion:update(dt)
 		held = nil
 	end
 	self.show = ease(self.show, held and 1 or 0, 10, dt)
+	if held and held ~= self.lastPose and self.show > 0.02 then
+		self.cut = true
+	end
 	self.lastPose = held or self.lastPose
 	local count, tally, kneels, told = spec.Counting, nil, nil, 0
 	if count then -- he counts the bones in his sack while he walks, on the same beat for everybody
@@ -543,7 +554,10 @@ function Motion:update(dt)
 		self.low = ease(self.low or 0, self.moving and 0 or 1, 7, dt) -- standing still he goes down on his knees over it
 		kneels = tally and count.Down and Curve.at(count.Down, at)
 	end
-	local kills = self.kill > 0.01 and spec.Kill and Curve.at(spec.Kill, self.killT or 99) -- over: from how it ends
+	local kills = self.kill > 0.01 and spec.Kill and Curve.at(spec.Kill, self.killT or self.killEnd or 99) -- over: from how it ends
+	self.cuts, self.cut = self.cut, nil
+	self.sinceCut = self.cuts and 0 or (self.sinceCut or 1) + dt
+	self.left = 1 - smooth(0, FLOW, self.sinceCut) -- was = every number as it was drawn last, rests = what still fades out of it
 	local function layer(name, base)
 		local x, y, z = base[1], base[2], base[3]
 		local function stay(v, w)
@@ -563,6 +577,15 @@ function Motion:update(dt)
 		over(doing, weight)
 		stay(spec.Stunned[name], self.stun)
 		over(kills, self.kill)
+		local w, left = self.was[name], self.left
+		if self.cuts then
+			self.rests[name] = w and V3(w.X - x, w.Y - y, w.Z - z) or nil
+		end
+		local r = left > 0 and self.rests[name]
+		if r then
+			x, y, z = x + r.X * left, y + r.Y * left, z + r.Z * left
+		end
+		self.was[name] = V3(x, y, z)
 		return x, y, z
 	end
 
