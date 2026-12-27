@@ -2,7 +2,7 @@
 
 Started 27 Dec 2026 by bradyf81's Claude (light). Brady, 27 Dec: *"make those environmental animations ... super duper high quality and clean"*. The rules behind it: [`../light-and-life.md`](../light-and-life.md).
 
-**State, 27 Dec 04:15 ET: everything below is written and has never run in Studio.** It is on the branch `wendigo-light`, not on `main`, because other people copy `main`'s scripts into their test places. No map has been touched. Nothing is in the shared place, nothing is published, Brady has seen none of it.
+**State, 27 Dec 08:25 ET: paused.** The week's usage is nearly spent and tonight's playtest build needs the rest (the coordinator, 08:21), so no Studio test was started. It carries on after the reset on Monday 28 Dec, 4 AM ET, with the Wendigo's map. **Everything below is written and has never run in Studio.** It is on the branch `wendigo-light`, not on `main`, because other people copy `main`'s scripts into their test places. No map has been touched. Nothing is in the shared place, nothing is published, Brady has seen none of it. My test copy already has the branch's scripts in it, and the models (six cloths with their bone lists, the egret) are made and wait to be uploaded.
 
 ## The idea
 Roblox has no wind for meshes. So each player's device moves the pieces near its camera, and nothing else: no rule of the game depends on it, and nothing that moves can bump into anybody.
