@@ -4,6 +4,7 @@
      Whoever is caught goes where the monster carries them: only what you see moves, their
      real place (the hidden root part) stays put until the server decides how it ends. ]]
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local View = require(script.Parent.View)
 local Motion = require(script.Parent.Motion)
 local Serpent = require(script.Parent.Serpent)
@@ -126,8 +127,41 @@ Bodies.REST = 2.6 -- so long until a monster that is at rest is gone (attribute 
 -- Krampus, when he hasn't moved for a moment, stands like one of the costumes in the village.
 local Freezes = { Krampus = 1.1 }
 
+-- A creature arrives in pieces too, its joints sometimes before its bones (El Silbón's sack, 27 Dec 2026: everybody stood still for the
+-- rest of the round). So it waits until as many bones and welds are there as in the model it is copied from. At the latest
+-- after PATIENCE seconds it moves with what there is.
+local PATIENCE = 5
+local full, since = {}, setmetatable({}, { __mode = "k" })
+local function count(model)
+	local bones, welds = 0, 0
+	for _, d in model:GetDescendants() do
+		if d:IsA("Bone") then
+			bones += 1
+		elseif d:IsA("Weld") and d.Part0 and d.Part1 then
+			welds += 1
+		end
+	end
+	return bones, welds
+end
+local function complete(char)
+	local id = char:GetAttribute("CryptidId")
+	local model = id and ReplicatedStorage.Cryptids:FindFirstChild(id)
+	if not model then
+		return true
+	end
+	if not full[id] then
+		full[id] = { count(model) }
+	end
+	local bones, welds = count(char)
+	if bones >= full[id][1] and welds >= full[id][2] then
+		return true
+	end
+	since[char] = since[char] or os.clock()
+	return os.clock() - since[char] > PATIENCE
+end
+
 local function stepMonster(char, list, dt)
-	if not monsters[char] and not (Moves[char:GetAttribute("CryptidId") or "Person"].serpent or Motion.whole(char)) then
+	if not monsters[char] and not ((Moves[char:GetAttribute("CryptidId") or "Person"].serpent or Motion.whole(char)) and complete(char)) then
 		return
 	end
 	local m = monsters[char] or monsterFor(char)
@@ -468,6 +502,22 @@ end
 
 ---------------------------------------------------------------- every frame
 -- Runs before physics, just after animations have been worked out.
+-- One body with a fault must not stop all the others: it is built again a second later.
+local broken = setmetatable({}, { __mode = "k" }) -- char -> when
+local function safely(step, char, ...)
+	if broken[char] and os.clock() - broken[char] < 1 then
+		return
+	end
+	local ok, err = pcall(step, char, ...)
+	if not ok then
+		if not broken[char] then
+			warn("A body stands still for a moment: " .. char.Name .. ": " .. tostring(err))
+		end
+		broken[char] = os.clock()
+		monsters[char], people[char] = nil, nil
+	end
+end
+
 function Bodies.step(dt)
 	local list = Bodies.crowd()
 	table.clear(held)
@@ -475,18 +525,18 @@ function Bodies.step(dt)
 	for _, char in list do
 		seen[char] = true
 		if (char:GetAttribute("CryptidId") or char:GetAttribute("Person")) and char:GetAttribute("Alive") ~= false then
-			stepMonster(char, list, dt)
+			safely(stepMonster, char, list, dt)
 		end
 	end
 	for _, char in list do
 		if char:GetAttribute("Role") == "Survivor" then
-			stepPerson(char, dt)
+			safely(stepPerson, char, dt)
 		end
 	end
 	local mask = View.mask()
 	if mask then
 		seen[mask] = true
-		stepPerson(mask, dt)
+		safely(stepPerson, mask, dt)
 	end
 	for _, group in { monsters, people } do
 		for char in group do
