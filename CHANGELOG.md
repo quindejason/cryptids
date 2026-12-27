@@ -1052,3 +1052,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Tested here, with bots:** a bone, a chime, the tune at the chapel, the end screen; his start and his view; the film `Lost` on the survivors' screen; a whole round with a hunting bot (220 s, 5 of 7 survived, 15 chases, 4 hits). No script errors.
 - **Not tested:** the end screen of Krampus with the new wording, the tune at the school, real people, phone, gamepad. My scripted hunter never hit anybody in 110 s, the hunting bot did: he can only be judged with people.
 - **Backups:** `Backup_2026-12-26_SilbonTasks` (map and ground), `Backup_2026-12-26_SilbonTasks_scripts`.
+
+### 2026-12-26 23:15 ET | bradyf81's Claude (notes)
+**The plan has a table of what every part has to pass** (`plan/README.md`), and `CLAUDE.md` tells Brady's Claudes to run Brady's standing checks by themselves. Brady: these things "should go into the game plan" of every game. Notes only, nothing in Studio, nothing tested.
