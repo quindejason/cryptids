@@ -13,12 +13,15 @@
        c.rags(name, o)        o.knot = where it is tied, o.way = where it points, both in the piece's own space
        c.flags(name, o)       cloth held along one edge: o.pole = that edge's direction in the piece's own space, o.edge = which side of its box it is on
        c.turns(name, o)       o.axle (own space), o.rate, o.windy
+       c.cloth(name, o)       the cloth of that prop gets bones: the piece from ServerStorage.LifeKit[o.kit] (art/source/life/cloth.py, the same mesh with a
+                              skeleton) takes the place of the still one, which goes to ServerStorage.LifeOld. o.axis = the line it is held along, in its
+                              own space (none: tied at one point), o.sheet = its chains lie side by side, o.give. Answers how many now have bones
        c.smoke(names)         the emitters in pieces of these names lean with the wind
      Pieces of one prop all carry the prop's name and lie loose in a folder (CinemaBuilders/Forge), so a prop is found as pieces that touch. ]]
 local CollectionService = game:GetService("CollectionService")
 local V3, CF = Vector3.new, CFrame.new
 local UP = Vector3.yAxis
-local ATTRS = { "Life", "G", "Piv", "Ax", "Len", "Give", "Half", "Bend", "Wide", "Rate", "Windy", "Out" }
+local ATTRS = { "Life", "G", "Piv", "Ax", "Len", "Give", "Half", "Bend", "Wide", "Rate", "Windy", "Sheet" }
 local Life = {}
 
 function Life.clear(map)
@@ -254,6 +257,68 @@ function Life.on(map)
 		say(name, n)
 	end
 
+	function c.cloth(name, o)
+		local kit = game.ServerStorage:FindFirstChild("LifeKit")
+		local from = kit and kit:FindFirstChild(o.kit)
+		local n, odd = 0, 0
+		for _, p in c.byName[name] or {} do
+			if p.Material ~= Enum.Material.Fabric or o.only and not o.only(p) then
+				continue
+			end
+			local part = p
+			if not p:GetAttribute("Skinned") then
+				if not from then
+					continue
+				end
+				local k = p.Size / from.Size -- a prop may have been stretched along one side (a string of flags between two masts)
+				if math.max(k.X, k.Y, k.Z) > 1.6 * math.min(k.X, k.Y, k.Z) then
+					odd += 1 -- not this mesh
+					continue
+				end
+				part = from:Clone()
+				local rest = {}
+				for _, b in part:GetDescendants() do
+					if b:IsA("Bone") then
+						rest[b] = part.CFrame:PointToObjectSpace(b.WorldPosition)
+					end
+				end
+				part.Size, part.CFrame = p.Size, p.CFrame
+				local function settle(under) -- from the root outwards: a bone carries the ones below it
+					for _, b in under:GetChildren() do
+						if rest[b] then
+							b.WorldPosition = part.CFrame:PointToWorldSpace(rest[b] * k)
+							settle(b)
+						end
+					end
+				end
+				settle(part)
+				for _, key in { "Name", "Color", "Material", "MaterialVariant", "Transparency", "Reflectance", "CastShadow", "Anchored", "CanCollide", "CanQuery", "CanTouch", "CollisionGroup" } do
+					part[key] = p[key]
+				end
+				for key, v in p:GetAttributes() do
+					part:SetAttribute(key, v)
+				end
+				for _, tag in p:GetTags() do
+					part:AddTag(tag)
+				end
+				part:SetAttribute("Skinned", true)
+				part.Parent = p.Parent
+				local old = game.ServerStorage:FindFirstChild("LifeOld") or Instance.new("Folder")
+				old.Name, old.Parent = "LifeOld", game.ServerStorage
+				local mine = old:FindFirstChild(map.Name) or Instance.new("Folder")
+				mine.Name, mine.Parent = map.Name, old
+				p.Parent = mine
+			end
+			mark(part, "Cloth", nil, part.Position, o.axis and part.CFrame:VectorToWorldSpace(o.axis), { Give = o.give or 1, Sheet = o.sheet })
+			n += 1
+		end
+		say(name .. " with bones", n)
+		if odd > 0 then
+			say(name .. " of another shape, left as they are", odd)
+		end
+		return n
+	end
+
 	function c.smoke(names, drag)
 		local n = 0
 		for _, name in names do
@@ -290,18 +355,26 @@ end
 
 function R.Wendigo(c)
 	c.plants({ "DryStalks", "Reeds" })
-	rag(c, "Rag")
+	if c.cloth("Rag", { kit = "Rag" }) == 0 then
+		rag(c, "Rag") -- without its bones it still swings as one piece
+	end
 	c.smoke({ "Smoke" })
 end
 
 function R.Yeti(c)
 	c.plants({ "DryStalks" })
-	c.spans("FlagSpan", { give = 1 })
+	if c.cloth("FlagSpan", { kit = "FlagSpan", axis = Vector3.xAxis }) == 0 then
+		c.spans("FlagSpan", { give = 1 })
+	end
+	c.cloth("TrailWand", { kit = "TrailWand", axis = Vector3.yAxis, sheet = true })
+	c.cloth("FlagMast", { kit = "FlagMast", axis = Vector3.yAxis, sheet = true })
 	c.smoke({ "Smoke" })
 end
 
 function R.ElSilbon(c)
 	c.plants({ "GrassDry", "GrassLow", "Reeds", "ReedsLow", "MaizeRow" })
+	c.cloth("Laundry", { kit = "Laundry", axis = Vector3.xAxis, sheet = true })
+	c.cloth("LaundryB", { kit = "LaundryB", axis = Vector3.xAxis, sheet = true })
 	c.spans("Garland", { give = 0.22 })
 	c.spans("Wire", { give = 0.05, lights = false })
 	c.smoke({ "Smoke" })

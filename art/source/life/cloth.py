@@ -5,7 +5,7 @@
 # A kind is a function: vertex -> None (not cloth: stays with Root) or [(chain, share, t)], t = 0 where the cloth is held .. 1 at its free end.
 # Bones: Root holds what doesn't move (the string, the knot). C<chain>_<row> is one link of a chain, row 1 where the cloth is held. A wide sheet has
 # several chains side by side, and every vertex hangs on the two nearest. Never more than four bones on a vertex (Roblox's limit).
-# kinds: flags (prayer flags on a string), wand (one flag on a cane), mast (a long cloth down a mast), rag (wool tied to a rope), sheets:<width,width,..> (washing on a line, the widths as in its script)
+# kinds: flags (prayer flags on a string), wand (one flag on a cane, held along the cane), mast (a long cloth down a mast), rag (wool tied to a rope), sheets:<width,width,..> (washing on a line, the widths as in its script)
 import bpy, bmesh, math, os, sys
 from mathutils import Vector as V, Matrix
 
@@ -19,17 +19,14 @@ def flags(p):                                    # art/source/khangri/things.py,
     return [((min(16, max(0, int(t * 17))), 0), 1.0, 0 if below < .07 else min(1, below / 1.37))]
 
 
-def wand(p):                                     # the same flag on a cane, its top edge at z = 6.9
-    below = 6.9 - p.z
-    return [((0, 0), 1.0, 0 if below < .04 else min(1, below / 1.5))]
-
-
-def mast(p, cols=6):                             # held along the mast (x = .3), 1.8 wide, from z = 5 to 20
-    t = (p.x - .3) / 1.8
-    if t < .02: t = 0
-    c = min(cols - 1, max(0, (p.z - 5) / 15 * (cols - 1)))
-    i = min(cols - 2, int(c)); f = c - i
-    return [((i, 0), 1 - f, min(1, t)), ((i + 1, 0), f, min(1, t))]
+def edge(x0, wide, z0, z1, cols):               # held along an upright edge at x = x0, from z0 to z1, and free at x0 + wide: the cloth down a mast, the flag on a cane
+    def f(p):
+        t = (p.x - x0) / wide
+        t = 0 if t < .02 else min(1, t)
+        c = min(cols - 1, max(0, (p.z - z0) / (z1 - z0) * (cols - 1)))
+        i = min(cols - 2, int(c)); g = c - i
+        return [((i, 0), 1 - g, t), ((i + 1, 0), g, t)]
+    return f
 
 
 def rag_points():                                # art/source/siding9/things.py, Rag: two strips of 8 x 4 points
@@ -77,7 +74,7 @@ def sheets(widths):                                   # art/source/pueblo/outsid
     return f
 
 
-KINDS = dict(flags=(flags, 2), wand=(wand, 2), mast=(mast, 2), rag=(rag, 4))
+KINDS = dict(flags=(flags, 2), wand=(edge(.1, 1.3, 5.4, 6.9, 2), 2), mast=(edge(.3, 1.8, 5, 20, 6), 2), rag=(rag, 4))
 
 for job in jobs:
     name, kind = job.split("=")
