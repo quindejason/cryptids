@@ -297,6 +297,20 @@ function H.finisher(at, look, lines)
 	end
 	return table.concat(out, "\n")
 end
+-- As a survivor: the finisher through your own eyes. Returns how long it held you
+function H.caught()
+	local c = lp.Character
+	dev:FireServer("Kill", true)
+	local t = os.clock()
+	repeat
+		task.wait()
+	until c:GetAttribute("BeingKilled") or os.clock() - t > 5
+	local from = os.clock()
+	while c:GetAttribute("BeingKilled") and os.clock() - from < 9 do
+		task.wait()
+	end
+	return string.format("waited %.1f, held %.1f", from - t, os.clock() - from)
+end
 -- Films your own body from outside: eye = from where, seen from its middle and looking along +X, whatever the game's camera does. nil = back
 function H.watch(eye)
 	local RunService = game:GetService("RunService")
