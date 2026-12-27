@@ -157,3 +157,4 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **`TestRole` = "Cryptid" makes Player1 the monster.** With "Survivor" and two players a bot is the monster.
 - **Player.ReplicationFocus replaces the character** as the middle of what is loaded. Set it back to nil when the round begins.
 - **After a jump across the map wait a moment before a picture:** the light isn't computed yet, and the flashlight looks broken.
+- **A hidden part of a skinned body that turns visible for the first time makes the whole body vanish** for about a quarter of a second. `ContentProvider:PreloadAsync` doesn't help. Show it once when the body is built, out of sight (`self.warm` in `Client/Motion`).
