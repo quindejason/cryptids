@@ -1225,3 +1225,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-27 03:58 ET | bradyf81's Claude (sounds)
 **Sounds that were too alike, first four.** No wolves on Bigfoot's map any more (`Client/Score`), and `WendigoIdle`, `YetiSniff` and `DoubleAttack` mixed anew from old takes. Lines in `Shared/Audio.luau`, numbers at the end of `art/source/sfx/BONES.md`. Same names, nothing else to change. Not in the shared place, not live. **Checked by program, not by ear,** Brady has a clip.
+
+### 2026-12-27 04:55 ET | bradyf81's Claude (Mothman and Chupacabra)
+**Branch `mothman` only, stopped in the middle because the usage limit was reached.** New: `art/source/chupacabra` (his body sculpted from Brady's sheet; `low.py` corrected and `paint.py` written, **neither has been run and looked at since**), `art/ui/icons_town.png` (four symbols, not uploaded). Changed shared tool: `art/source/tools/see.py` skips a house name it doesn't know instead of stopping. Where to carry on: the state lines at the top of `plan/other-four/3-mothman.md` and `4-chupacabra.md`. Nothing played in Studio, nothing in the shared place, not live. The claim stays.

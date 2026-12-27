@@ -1,7 +1,14 @@
 # The Chupacabra: "Pozo Seco"
 Pozo Seco (a made-up village: "dry well"), northern Mexico, 1940. A year without rain, and something kills at night.
 
-**State, 27 Dec 2026, 03:00 ET: next after Mothman** (Brady: all of the first eight are finished now). Skills and a first mission are in the code, never played. Body, map, films are to be made. Brady's sheet: [`../../art/other-four/chupacabra-sheet.png`](../../art/other-four/chupacabra-sheet.png).
+**State, 27 Dec 2026, 04:55 ET: the body is sculpted from Brady's sheet, not painted yet, nothing in the game.** Brady's sheet: [`../../art/other-four/chupacabra-sheet.png`](../../art/other-four/chupacabra-sheet.png). Skills and a first mission are in the code, never played. Map, moves and films are to be made.
+
+**Carry on here** (`art/source/chupacabra`, on branch `mothman`):
+1. `sculpt_parts.py OUT` (one skin, 100 s), `low.py OUT split`, `low.py OUT low`, then `tools/lowpoly.py chupacabra OUT bake|shade Face|Skin`. `compare.py OUT all face face3` holds it beside the sheet. After `low`, look at the triangles of each part: they should be close to BUDGET in `spec.py` (the first try gave far too few, the cause is fixed but not seen yet).
+2. `paint.py OUT Face`, `paint.py OUT Skin`: written, never run.
+3. `rig.py` is not written. Pattern: `art/source/double/rig.py` (dog's legs, on all fours). Head, Torso, Eyes and Mouth in `low.blend` are left halves: mirror them, join everything into one skin, take the normals from there, then weigh and cut it, so that no seams show. The jaw is sculpted wide open: bone `Jaw` at `body.HINGE` closes it by about 50 degrees. Ears can have bones `LeftEar` and `RightEar`: Client/Motion moves those already.
+4. `moves.py` (pattern: `art/source/double/moves.py`), a finisher of his own, then map, mission, films.
+The symbols for goat and sluice are drawn: `art/ui/icons_town.png` (not uploaded).
 
 **Brady, 26 Dec:** *"the chupacabra doesnt eat the goats the goats should just be somehting you need to collect and save or smth. the chupacabras goal should still be to kill the players."* So "Drain" goes, with everything that belongs to it.
 

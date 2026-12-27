@@ -280,7 +280,9 @@ def main(out, builder, a):
         ends = []
         if "@" in n:                                                                  # inside a house: name@House, x,y,z in the house's own measure
             n, h = n.split("@")
-            cf = next(k for k in root.all() if k.ClassName == "Model" and k.Name == h and k.attr.get("At") is not None).attr["At"]
+            cf = next((k.attr["At"] for k in root.all() if k.ClassName == "Model" and k.Name == h and k.attr.get("At") is not None), None)
+            if cf is None:
+                print("NO HOUSE", h, "so no picture", n); continue
             done.append(":".join([n, ">".join(",".join("%.3f" % v for v in (cf.R @ np.array([float(v) for v in q.split(",")]) + cf.p)) for q in way.split(">")), *more]))
             continue
         for q in way.split(">"):

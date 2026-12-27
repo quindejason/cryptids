@@ -3,6 +3,13 @@ Mercer Landing (a made-up town), West Virginia, December 1966. The power is out,
 
 **State, 27 Dec 2026, 03:00 ET: being finished** (Brady: all of the first eight). There since 26 Dec: body, dive, claw, kill, storm lamp. New now: the mission below, his map, closing film, then the opening film. Brady's sheet: [`../../art/other-four/mothman-sheet.png`](../../art/other-four/mothman-sheet.png). He is Brady's favourite.
 
+**Where it stands, 27 Dec 2026, 04:55 ET, all on branch `mothman`, nothing played in Studio:** town, mission, three closing films, new finisher and moves, ten sounds and four symbols are made. Next, in order:
+1. Look at the 24 pictures of the town (rooms from the inside, power back on) and fix what they show. Lamps: 353 at the last count, wanted 150 to 225.
+2. Luau check on `CinemaBuilders/Mothman.luau` and `Scenarios/Mothman.luau`: **not run since their last change.** Walk check, flicker check, the questions of `method/map-strategy-check.md`.
+3. Upload the symbols (`art/ui/icons_town.png`: PowerBox, Phone, Goat, Sluice, 128 pixels each) and the sounds, add their rows to `Shared/Art` and `Shared/Audio`.
+4. In Studio: kits and surfaces, `CinemaBuilders/MercerHands` once in Edit, films, finisher, telephone in the hand, bots at 3 and 8 players.
+5. Opening film, then hand over.
+
 **In one line:** lights on, answer the phones, let down a bridge, get across before it falls. And keep out of the open sky.
 
 ## The plot
