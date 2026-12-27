@@ -1,5 +1,5 @@
 --!nocheck
---[[ Brings scripts from the repo into the place. push.py packs them into one model file, which is uploaded; this puts each
+--[[ Brings scripts from the repo into the place. art/source/tools/push.py packs them into one model file, which is uploaded; this puts each
      one where its name says. A script that was changed in Studio in the meantime is left alone and reported.
      Runs only while editing:   require(this:Clone())(folder, "2026-12-24_what")   with folder = the uploaded model. ]]
 local ServerStorage = game:GetService("ServerStorage")
@@ -16,12 +16,11 @@ end
 return function(pack, backup)
 	local out, kept = {}, nil
 	for _, m in pack:GetDescendants() do
-		local was = m:IsA("ModuleScript") and m:FindFirstChild("Was")
-		if not was then
+		local file, old, class = m.Name:match("^(.-)|(%S+) (%S+)$") -- the file, what the place should have now, what it is
+		if not (file and m:IsA("ModuleScript")) then
 			continue
 		end
-		local old, class = was.Value:match("^(%S+) (%S+)$")
-		local path = m.Name:gsub("%.server%.luau$", ""):gsub("%.client%.luau$", ""):gsub("%.luau$", "")
+		local path = file:gsub("%.server%.luau$", ""):gsub("%.client%.luau$", ""):gsub("%.luau$", "")
 		local at, names = game, path:split("/")
 		for i = 1, #names - 1 do
 			local nextOne = at == game and game:GetService(names[i]) or at:FindFirstChild(names[i])

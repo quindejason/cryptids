@@ -1320,3 +1320,13 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 3. The Wendigo: "Nope. Nope. Nope." makes a lost passenger answer, and his wheel can offer it.
 4. Controller: the page can be walked through with the stick, and the outline shows where you are.
 5. On a real server: leave, come back, voice and lines are still there.
+
+### 2026-12-27 13:12 ET | bradyf81's Claude (max quality)
+**The survivor's new moves, the voice lines and a draw of only some monsters are in the shared place: version 504, saved, not published.**
+- **Survivor's moves** (`Client/Gait`, `Shared/Acts`, `Cinema/Acts`): first time in Roblox. Filmed from the side against the old ones (`DevTools/SurvivorReel`): walk, sprint, hard stop, turn, creep, hurt, jump; own body in a slow and a fast climb; lighting a fire and digging. No errors, nothing snaps.
+- **Voice lines** (pull request 8): the page works with the mouse (voice, swap), the wheel shows the same six on El Silbón's map. The voices have names now: Walt, Hank, Eddie, Vera, Dot, Mae. The menu's ground is nearly solid.
+- **`Config.Playtest`** (Wendigo, El Silbón) and `Config.OnlyPlaytest` (false): true draws only those, for everybody. F2 > Next round > "Only the playtest ones" does it for one server.
+- **`art/source/tools/push.py`** packs all scripts that differ from a commit for `CinemaBuilders/Sync`. Base of the next pack: the commit of this entry.
+- Bot round on the Wendigo's map with 7: 215 s, everybody got away, 13 chases, 1 hit.
+- **Not tested:** real players, phone, controller, voice and lines after leaving and coming back.
+- Backup: `ServerStorage.Backup_2026-12-27_PlayerMoves_scripts`.
