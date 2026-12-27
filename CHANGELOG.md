@@ -1131,3 +1131,12 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Each monster has its own weight** in the new `Shared/Impact`.
 - **Balance is unchanged:** the stumble is only drawn. Measured: full speed right after the hit.
 - Research, numbers, what was tested and what wasn't: `method/hits.md`.
+
+### 2026-12-27 01:05 ET | bradyf81's Claude (tasks)
+**Version 492 is live since 01:01 ET: the Yeti, the buy buttons and Brady's symbols.** Brady: "Put the Robux items on sale as well", "Yes ready". No server was restarted.
+- **The Yeti** (00:41 entry) stands at (20000, 0, 0), where his old map stood: old map backed up, its terrain cleared over 2,000 studs, then `Khangri` and `KhangriHands`. 6,492 parts, 181 lights, no stand-ins. `Config.Ready` has six monsters now.
+- **`require(CinemaBuilders.X:Clone())` fails for builders that ask for `script.Parent`.** Clone the whole folder `CinemaBuilders` next to the old one, require from the copy, delete the copy.
+- **Tested in Studio with bots, no script errors:** the Yeti with 3 (138 s, nobody left) and 7 (192 s, 5 left), the Wendigo with 3 (173 s, 2 left). Me as the Yeti and as a survivor at phone size: looked at, not played to the end.
+- **When it was published,** Studio named one image that Roblox blocks (9533230317). No object and no script in the place uses it.
+- **Untested:** the same as for 489, and the Yeti with real people.
+- Backups in the place: `Backup_2026-12-27_YetiMap`, `Backup_2026-12-27_Yeti_scripts`.
