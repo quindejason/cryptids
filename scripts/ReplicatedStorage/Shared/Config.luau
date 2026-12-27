@@ -362,7 +362,7 @@ Config.Cryptids.Double = {
 	Place = "Sallow Fork, Kentucky",
 	Year = 1962,
 	Speed = 17,
-	Winded = { After = 11, Speed = 12, Seconds = 4, Kill = 6 }, -- like Bigfoot's
+	Winded = { After = 14, Speed = 12, Seconds = 4, Kill = 6 }, -- like Bigfoot's
 	Scale = 1,
 	Reach = 10,
 	Wide = 1.9,

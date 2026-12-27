@@ -264,6 +264,7 @@ function Bots.cryptid(actor, kit)
 	local points = kit.points.Items:GetChildren()
 	local reach = Config.Cryptids[actor.char:GetAttribute("CryptidId")].Reach * 0.68
 	local flies = actor.char:GetAttribute("CryptidId") == "Mothman"
+	local wears = actor.char:GetAttribute("CryptidId") == "Double"
 	-- Somebody in a house it can't get into: it stood at their window for the rest of the round. After a while it gives up and looks for the others, as a person would
 	local shunned, at, since = {}, nil, 0
 	while actor.alive and actor.char.Parent do
@@ -309,7 +310,11 @@ function Bots.cryptid(actor, kit)
 			face(actor, spot(target))
 			Combat.attack(actor)
 		elseif target and d < 95 then
-			if d > 12 and d < (flies and 80 or 36) and math.random() < (flies and 0.4 or 0.12) then
+			if wears then -- a borrowed face is for walking up to somebody, not for the middle of a chase; and it can't hit anybody until it has turned back
+				if (actor.mask and d < 12 or not actor.mask and d > 45) and math.random() < 0.3 then
+					Combat.ability(actor)
+				end
+			elseif d > 12 and d < (flies and 80 or 36) and math.random() < (flies and 0.4 or 0.12) then
 				face(actor, target.root.Position)
 				Combat.ability(actor)
 			end
