@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local View = require(script.Parent.View)
 local Bodies = require(script.Parent.Bodies)
+local Motion = require(script.Parent.Motion)
 local Swings = require(ReplicatedStorage.Shared.Swings)
 local Impact = require(ReplicatedStorage.Shared.Impact)
 local Moves = require(ReplicatedStorage.Shared.Moves)
@@ -845,6 +846,30 @@ function On.PostBell(bell)
 	bell:SetAttribute("Swings", nil)
 end
 
+-- El Silbón's sack sounds when it really knocks against him or the ground (Client/Sack measures how hard, in studs a second),
+-- not on a timer: a step shifts the bones, a stop or the way back over his shoulder is heavier, the end of the swing is all of
+-- them at once. Never two close together (Brady: too many sounds at once are too much), a harder one may follow sooner.
+local KNOCKS = { { 34, "SackHard", 0.9, 90, 0.7 }, { 17, "SackMid", 0.8, 70, 0.45 }, { 7, "SackSoft", 0.85, 45, 0.5 } } -- from, sound, volume, heard to, quiet after
+local knockedAt, knockedHow = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })
+Motion.knocked = function(m, hard, at)
+	if m.preview or m.char:GetAttribute("Rest") or not m.char:IsDescendantOf(workspace) then -- the figure in the lobby is silent
+		return
+	end
+	local now = os.clock()
+	for i, k in KNOCKS do
+		if hard >= k[1] * m.size then
+			local last = knockedHow[m]
+			if now - (knockedAt[m] or 0) < (last and i < last and 0.15 or k[5]) then
+				return
+			end
+			knockedAt[m], knockedHow[m] = now, i
+			local full = math.min(m.char:GetAttribute("Sack") or 0, 5) / 5 -- a fuller sack: a little deeper and louder
+			Sounds.hit(k[2], k[3] * math.clamp(0.75 + 0.25 * hard / (k[1] * m.size), 0.75, 1.15) * (0.9 + 0.1 * full), { at = at, range = k[4], speed = 1 - 0.08 * full })
+			return
+		end
+	end
+end
+
 function On.AtRest(monster)
 	local root = rootOf(monster)
 	if not root then
@@ -853,7 +878,7 @@ function On.AtRest(monster)
 	local foot = root.Position - Vector3.new(0, monster:GetAttribute("Tall") and monster:GetAttribute("Tall") * 0.5 or 5, 0)
 	local where, cloud, flakes = dustIn(Vector3.new(3, 1.6, 3), CFrame.new(foot + Vector3.new(0, 1, 0)))
 	Debris:AddItem(where, 7)
-	Sounds.at("ElSilbonIdle", root.Position, 0.5, 400, 0.94)
+	Sounds.at("SackMid", root.Position, 0.5, 400, 0.94)
 	brighten()
 	for i = 0, 9 do
 		where.Position = foot + Vector3.new(0, 0.8 + 0.7 * i, 0)
