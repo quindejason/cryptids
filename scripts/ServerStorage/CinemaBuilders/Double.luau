@@ -468,6 +468,23 @@ return function(centre, id)
 				stand(p[1], p[2], p[3], p[4], -0.1, p[5])
 			end
 		end
+		-- somewhere to hide near every nest and gate that had nothing (method/map-strategy-check.md, question 5): a privy or a thicket, its open side to the work
+		for _, p in { { "Latrine", 96, -52 }, { "Thicket", 222, 140 }, { "Latrine", 112, 232 }, { "Thicket", -246, 108 }, { "Thicket", -118, -240 }, { "Thicket", -150, -128 }, { "Latrine", 0, 262 }, { "Thicket", -262, -114 }, { "Thicket", 236, -168 } } do
+			local done = false
+			for k = 0, 47 do
+				local far, a = 20 + k // 12 * 7, k % 12 * math.pi / 6 + 0.4
+				local x, z = p[2] + math.cos(a) * far, p[3] + math.sin(a) * far
+				if not done and way(x, z) > 4 and anyHouse(x, z) > 7 and creek(x, z) > 14 and b:free(x, z, 5) and math.max(math.abs(x), math.abs(z)) < 282 then
+					done = true
+					local foot = b:at(x, z, 0, -0.1)
+					f:raise(p[1], CFrame.lookAt(foot.Position, V3(b.centre.X + p[2], foot.Y, b.centre.Z + p[3])))
+					b:clear(x, z, 5)
+				end
+			end
+			if not done then
+				f.missing[p[1] .. " near " .. p[2]] = 1
+			end
+		end
 		for _, p in { { -82, 60, 0 }, { -152, 30, 90 }, { 132, 34, 0 }, { -176, 170, 0 }, { 124, 176, 0 }, { 196, -60, 90 }, { -186, -118, 0 }, { 40, -178, 0 }, { 130, -160, 0 } } do
 			stand("LampPost", p[1], p[2], p[3], -0.1, 3)
 		end
@@ -593,23 +610,41 @@ return function(centre, id)
 	---------------------------------------------------------------- dead trees to push over, beside the ways
 	local topples, spots = 0, {}
 	b:group("Topples", function()
-		local order = {}
-		for i = #WAYS, #WAYS - 18, -1 do -- first some on the ring through the woods: it had none
-			table.insert(order, i)
-		end
-		for i = 4, #WAYS - 19 do
-			table.insert(order, i)
-		end
-		for n, i in order do
+		local order = {} -- places on the ways where one could stand. First one near every nest, gate and door that had none, then wherever there is room
+		local function on(i, t)
 			local w = WAYS[i]
-			for _, t in topples < (n <= 19 and 7 or 19) and { 0.5, 0.3, 0.7 } or {} do
-				local x, z = w[1] + (w[3] - w[1]) * t, w[2] + (w[4] - w[2]) * t
-				local d, done = V3(w[3] - w[1], 0, w[4] - w[2]).Unit, false
+			return w[1] + (w[3] - w[1]) * t, w[2] + (w[4] - w[2]) * t
+		end
+		for _, p in { { 96, -52 }, { 222, 140 }, { -118, -240 }, { -262, -114 }, { 262, -100 }, { 129, -175 }, { -30, -177 }, { 236, -168 }, { 74, -224 }, { -150, -128 }, { 0, 262 }, { -246, 108 }, { 112, 232 }, { -28, 82 }, { -72, -118 }, { 184, 40 }, { -138, 201 } } do
+			local list = {}
+			for i = 4, #WAYS do
+				for _, t in { 0.2, 0.35, 0.5, 0.65, 0.8 } do
+					local x, z = on(i, t)
+					local far = (x - p[1]) ^ 2 + (z - p[2]) ^ 2
+					if far < 60 ^ 2 then
+						table.insert(list, { i, t, far })
+					end
+				end
+			end
+			table.sort(list, function(u, v)
+				return u[3] < v[3]
+			end)
+			table.insert(order, list)
+		end
+		for i = #WAYS, 4, -1 do
+			table.insert(order, { { i, 0.5 }, { i, 0.3 }, { i, 0.7 } })
+		end
+		for _, list in order do
+			local done = false
+			for _, one in topples < 24 and list or {} do
+				local w = WAYS[one[1]]
+				local x, z = on(one[1], one[2])
+				local d = V3(w[3] - w[1], 0, w[4] - w[2]).Unit
 				for side = -1, 1, 2 do
 					local px, pz = x - d.Z * side * (w[5] + 5), z + d.X * side * (w[5] + 5)
 					local ok = not done and b:free(px, pz, 5) and anyHouse(px, pz) > 14 and creek(px, pz) > 17 and not near(px, pz, 8)
 					for _, s in spots do
-						ok = ok and (s[1] - px) ^ 2 + (s[2] - pz) ^ 2 > 60 ^ 2
+						ok = ok and (s[1] - px) ^ 2 + (s[2] - pz) ^ 2 > 50 ^ 2
 					end
 					if ok then
 						done = true
