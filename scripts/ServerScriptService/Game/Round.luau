@@ -21,6 +21,7 @@ local Skip = require(script.Parent.Skip)
 local Tally = require(script.Parent.Tally)
 local Weather = require(ReplicatedStorage.Shared.Weather)
 local Ward = require(script.Parent.Ward)
+local Shore = require(script.Parent.Shore)
 local State = ReplicatedStorage.State
 local Remotes = ReplicatedStorage.Remotes
 local Game = script.Parent
@@ -385,6 +386,7 @@ function Round.playOne()
 	if count > 0 and Actors.cryptid() then
 		kit = Kit.new(map, count)
 		kit.fit = fit
+		task.spawn(Shore.begin, map, den.Position)
 		local flares = math.max(Config.Stun.MinFlares, math.ceil(count * Config.Stun.FlaresPerSurvivor))
 		local half = flares // 2
 		for i = 1, math.max(half, #kit.boxes.all // 4) do -- half of them in chests and closets, and some more: a chest has to be worth a look
@@ -463,6 +465,7 @@ function Round.playOne()
 
 	Actors.onDeath, Calls.onCall, Combat.call = nil, nil, nil
 	kit, bodies = nil, nil
+	Shore.over()
 	Actors.clear()
 	watchPoint = nil
 	for _, p in Players:GetPlayers() do
@@ -658,6 +661,7 @@ function Round.start()
 			if #Actors.list > 0 then
 				Combat.look()
 				Actors.step(step)
+				Shore.step(step)
 			end
 			if kit then
 				kit:step(step)

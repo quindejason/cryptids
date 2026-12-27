@@ -8,6 +8,7 @@ local Game = script.Parent.Parent
 local Actors = require(Game.Actors)
 local Anywhere = require(Game.Anywhere)
 local Flood = require(Game.Flood)
+local Shore = require(Game.Shore)
 local Leave = require(Game.Leave)
 
 local HOLDS = 75 -- seconds for the others once the first is away
@@ -98,6 +99,7 @@ return function(kit)
 			o.done()
 			done += 1
 			Flood.sink(math.min(done / total, 1), FALLS)
+			task.delay(FALLS + 1, Shore.refresh) -- the monster gets the ground the water has left
 			kit:announce(kind == 1 and "A log jam is loose. The water falls" or "A pump runs. The water falls")
 			jobs:did(kind, part.Position)
 		end })
@@ -283,6 +285,7 @@ return function(kit)
 			if at == 1 then
 				leaf.Solid.CanCollide = false -- the bridge under it has a floor of its own
 				kit:sound("LogDrop", leaf.Solid, 1, 200)
+				Shore.refresh()
 			end
 		end
 	end)

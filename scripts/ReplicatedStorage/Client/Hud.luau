@@ -548,7 +548,7 @@ function Hud.step(dt)
 		cold.Visible, coldText.Visible = warmth ~= nil, warmth ~= nil and warmth < 0.4
 		if warmth then
 			coldFill.Size = UDim2.fromScale(warmth, 1)
-			coldText.Text = warmth <= 0 and "You are freezing. Find a fire." or "Getting cold"
+			coldText.Text = warmth <= 0 and "Washed ashore. Your legs are heavy" or "Get out of the water"
 		end
 	end
 

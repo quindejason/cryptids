@@ -10,6 +10,7 @@ local Hop = require(ReplicatedStorage.Shared.Hop)
 local Impact = require(ReplicatedStorage.Shared.Impact)
 local RunService = game:GetService("RunService")
 local Actors = require(script.Parent.Actors)
+local Shore = require(script.Parent.Shore)
 local Purse = require(script.Parent.Purse)
 local Tally = require(script.Parent.Tally)
 local State = ReplicatedStorage.State
@@ -160,6 +161,7 @@ local function startKill(c, s)
 			spot -= dir * math.max(0, back and math.min(short, (back.Position - from).Magnitude - 1.2) or short)
 		end
 	end
+	spot = Shore.dry(spot, here) -- it reaches into the water, but doesn't step in
 	local floor = cast(Vector3.new(spot.X, here.Y, spot.Z), Vector3.new(0, -16, 0))
 	spot = Vector3.new(spot.X, floor and floor.Position.Y + c.hum.HipHeight + c.root.Size.Y / 2 or here.Y, spot.Z)
 	c.root.Anchored, s.root.Anchored = true, true
