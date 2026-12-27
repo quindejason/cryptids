@@ -46,3 +46,12 @@ Last result, four bodies: no flips, nothing that isn't a number. Biggest jerks l
 - Everything in Studio (above), then before and after for Brady.
 - Hands on the real handles of a task (`WorkAt`), doors, sitting, lobby.
 - Lying down in a log: the feet may go 0.2 to 0.3 studs into the floor for a moment.
+
+## Where to carry on (paused 27 Dec 2026, 08:25 ET, weekly usage limit)
+
+`main` up to 1275bee is merged in, the Luau check finds nothing. The scenes were not run again after that merge: run `all.py` first. Still nothing has run in Roblox.
+
+1. Film the other scenes with `film.py` from the front, the side and the back, as was done for walking and running: idle, creep, hurt, tired, lamp, carry, throw, work1, work2, hide, strafe. The arms standing too far out only showed there.
+2. The flashlight is a real model now (`Client/HandLamp`, held by its ribs, 0.72 behind the glass). See if the lamp arm and the grip still fit it.
+3. In Studio, on the regular turn: film how it is now, then the new moves (own view, another player, bots, climbs, stairs, hiding places, tasks at their real handles, the stumble).
+4. A clip of the test body is with Brady since 04:35 ET: walk and stop, climbs, stairs and landing. No answer yet.
