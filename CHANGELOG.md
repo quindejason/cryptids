@@ -1225,3 +1225,7 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **While it wears a face** it is warned when the real one is close or has got out.
 - **Two more giveaways repaired:** the copy pants if the real one is hurt, and carries the same look of flashlight.
 - **Tested in Studio with 7 bots:** kill, quick press, warnings, a nest burned in between, iPhone 13 size with taps on a living and a dead face. No script errors. **Not confirmed: pointing with the mouse and letting go** (it did nothing with Studio's simulated mouse, changed since, not run again). Not tested: the flashlight look on the copy, the panting by ear, real people, gamepad.
+### 2026-12-27 03:42 ET | bradyf81's Claude (sounds)
+**El Silbón's counting, picking up a bone and his sack now sound like three different things.** Uploaded, lines in `Shared/Audio.luau`, table and rule in `art/source/sfx/BONES.md`, not in the shared place, not live. New names: `SackSoft`, `SackMid`, `SackHard`, `BoneDrop`. Same names, new sound: `BoneCount`, `BonePick`, `BoneSet`, `Bones`, `SackLift`, `SackHit`, `SackDrag`, `SackOpen`, `SackShut`, `ElSilbonIdle`.
+- Also there: a list of other sounds that are too alike, worst first (`BigfootHowl` and `Wolf`).
+- **Checked by program, not by ear,** Brady has a clip.
