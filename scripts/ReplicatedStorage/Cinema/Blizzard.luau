@@ -48,8 +48,10 @@ function Blizzard.new(power)
 			Orientation = Enum.ParticleOrientation.VelocityParallel, Transparency = key({ 0, 1 }, { 0.14, 0.1 }, { 0.85, 0.2 }, { 1, 1 }),
 			Lifetime = NumberRange.new(0.75, 1.1), Speed = NumberRange.new(26, 34), SpreadAngle = Vector2.new(9, 9), Acceleration = V3(0, -7, 0),
 		})
+		local more = flakes:Clone() -- a phone gets 100 flakes a second from one emitter at most, a gust asks for 160: two share them
+		more.Parent = p
 		p.Parent = self.folder
-		self.tiles[n + 1] = { part = p, flakes = flakes, x = (n % SIDE - (SIDE - 1) / 2) * TILE, z = (n // SIDE - (SIDE - 1) / 2) * TILE }
+		self.tiles[n + 1] = { part = p, flakes = flakes, more = more, x = (n % SIDE - (SIDE - 1) / 2) * TILE, z = (n // SIDE - (SIDE - 1) / 2) * TILE }
 	end
 	-- the sheets come from a wide front, upwind of what you look at
 	self.front = plate("Front", V3(110, 30, 26))
@@ -100,17 +102,18 @@ local function place(self, tile, at)
 		local way = self.eye - mid
 		local along = way:Dot(WIND)
 		if along > -12 and along < 75 and ((way - WIND * along) * V3(1, 0, 1)).Magnitude < 17 then
-			tile.flakes.Enabled = false
+			tile.flakes.Enabled, tile.more.Enabled = false, false
 			return
 		end
 		for _, off in CORNERS do -- the box is wider than a train car, and its middle hangs above the roof
 			if blocked(self, V3(mid.X, self.eye.Y, mid.Z) + off, V3(0, 34, 0)) then
-				tile.flakes.Enabled = false
+				tile.flakes.Enabled, tile.more.Enabled = false, false
 				return
 			end
 		end
 	end
 	tile.flakes.Enabled = not blocked(self, mid, V3(0, 34, 0)) and not blocked(self, mid - V3(0, 2, 0), WIND * 24)
+	tile.more.Enabled = tile.flakes.Enabled
 end
 
 function Blizzard:step(camera, dt, gust)
@@ -123,6 +126,7 @@ function Blizzard:step(camera, dt, gust)
 	if cut then
 		for _, tile in self.tiles do
 			tile.flakes:Clear()
+			tile.more:Clear()
 			place(self, tile, at)
 		end
 		self.sheets:Clear()
@@ -134,10 +138,11 @@ function Blizzard:step(camera, dt, gust)
 	end
 	local wild = 0.5 + 0.5 * gust
 	for _, tile in self.tiles do
-		tile.flakes.Rate = 160 * wild * self.power
-		tile.flakes.Speed = NumberRange.new(16 + 26 * gust, 24 + 34 * gust)
+		local rate, speed = 80 * wild * self.power, NumberRange.new(16 + 26 * gust, 24 + 34 * gust)
+		tile.flakes.Rate, tile.more.Rate, tile.flakes.Speed, tile.more.Speed = rate, rate, speed, speed
 		if cut and tile.flakes.Enabled then
-			tile.flakes:Emit(math.floor(90 * wild * self.power))
+			tile.flakes:Emit(math.floor(45 * wild * self.power))
+			tile.more:Emit(math.floor(45 * wild * self.power))
 		end
 	end
 	-- under a roof the sheets stay further away
