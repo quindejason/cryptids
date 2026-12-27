@@ -1217,3 +1217,8 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
   - Yeti: the wires of the second slide ran through a snow shelter. The shelter is now at (-10, -154). Another one touched a tent and moved 3 studs (`Khangri`).
   - Left alone: shared planes under 3 square studs between logs of log walls and shelters, and two redwood tops 78 studs up.
 - **Not checked:** the rooms of all houses by night, a phone.
+
+### 2026-12-27 03:42 ET | bradyf81's Claude (sounds)
+**El Silbón's counting, picking up a bone and his sack now sound like three different things.** Uploaded, lines in `Shared/Audio.luau`, table and rule in `art/source/sfx/BONES.md`, not in the shared place, not live. New names: `SackSoft`, `SackMid`, `SackHard`, `BoneDrop`. Same names, new sound: `BoneCount`, `BonePick`, `BoneSet`, `Bones`, `SackLift`, `SackHit`, `SackDrag`, `SackOpen`, `SackShut`, `ElSilbonIdle`.
+- Also there: a list of other sounds that are too alike, worst first (`BigfootHowl` and `Wolf`).
+- **Checked by program, not by ear,** Brady has a clip.
