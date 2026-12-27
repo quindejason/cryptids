@@ -2,6 +2,7 @@
 -- all of this; clients only see the attributes on each character.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
+local Moves = require(ReplicatedStorage.Shared.Moves)
 require(ReplicatedStorage.Shared.Balance) -- the sliders of the F2 menu change Config
 local Avatars = require(script.Parent.Avatars)
 local State = ReplicatedStorage.State
@@ -319,7 +320,7 @@ function Actors.step(dt)
 				if a.killing then
 					a.spent = true
 				elseif a.spent then -- and so does a kill: the others get a head start
-					a.spent, a.windedUntil = nil, now + w.Kill
+					a.spent, a.windedUntil = nil, now + math.max(0, w.Kill - Moves.slower(a.char:GetAttribute("CryptidId"))) -- the longer finisher is part of that head start
 				end
 				if now < (a.windedUntil or 0) then
 					speed = math.min(speed, w.Speed)

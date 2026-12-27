@@ -206,7 +206,7 @@ function Motion:cut()
 	self.vel, self.yawRate, self.lastCF, self.lastYaw, self.moving = Vector3.zero, 0, self.root.CFrame, nil, false
 	self.mv, self.quad, self.air, self.stun, self.kill, self.show, self.lean, self.bank, self.dip, self.nose = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 	self.act, self.lastPose, self.killT, self.look = nil, nil, nil, Vector3.zero
-	self.drawnAs, self.gaps, self.joins, self.killEnd = {}, {}, nil, nil
+	self.drawnAs, self.gaps, self.joins, self.killEnd, self.killFor = {}, {}, nil, nil, nil
 	self.arms.Left.k, self.arms.Right.k = 0, 0
 	self:reset()
 end
@@ -491,7 +491,8 @@ function Motion:update(dt)
 	if killing and not self.killT and self.kill > 0.02 then
 		self.joins = true
 	end
-	self.killT = killing and (self.killT or 0) + dt or nil
+	self.killFor = killing and (self.killFor or 0) + dt or nil
+	self.killT = killing and Moves.clock(self.id, self.killFor) or nil
 	self.killEnd = self.killT or self.killEnd -- broken off, it lets go from where it was, not from how it would have ended
 	local _, floor = self:ground(cf.Position)
 	local leap = self.act and self.act.data.air and sin(clamp(self.act.t / self.act.data.air, 0, 1) * pi) or 0

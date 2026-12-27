@@ -1,12 +1,18 @@
 --[[ While a monster kills, its own player sees it from outside (Brady, 26 Dec 2026: "switch to third person"), for every monster.
-     Quickly out to a view from the side with both of them in it, slowly on around them, and back into its eyes, facing the same way.
+     Brady, 27 Dec 2026: "Make the finisher zoom outs into third person more clean". So it glides: out of its eyes backwards over its
+     shoulder, looking at the two of them all the way, around to the side, slowly on, and at the end the same way back behind it and in.
+     Its own body fades in when the camera is out of it, and away again before the camera goes back in, so nobody sees a head from inside.
      The camera looks for a side with free sight: a wall, a tree or a slope there means another side, or closer.
      What the others see is the same animation. Eyes keeps the mouse, Hands (the view from its own eyes) rests meanwhile. ]]
 local RunService = game:GetService("RunService")
+local GuiService = game:GetService("GuiService")
 local View = require(script.Parent.View)
 
 local KillCam = { on = false }
-local OUT, BACK = 0.34, 0.3 -- seconds
+local OUT, BACK = 0.55, 0.45 -- seconds out of its eyes, and back into them
+local AROUND, HOME = 0.95, 0.8 -- seconds from behind it to the side, and, before the end, back behind it
+local ALREADY = 0.3 -- how much of the way to the side is left when it goes back in
+local Moves = require(game:GetService("ReplicatedStorage").Shared.Moves)
 local SIDES = { 68, -68, 48, -48, 92, -92, 118, -118, 24, -24 } -- degrees from behind it, the best first
 local FRONT = { 122, -122, 104, -104, 86, -86, 66, -66, 140, -140 } -- where something is only to be seen from there: the open sack
 local FROM = { ElSilbon = FRONT }
@@ -94,16 +100,49 @@ local function begin(char, them)
 		end
 	end
 	new.far = math.max(5, new.far - 0.5)
+	new.most = far
+	new.base = base
+	new.turn = (new.yaw - base + math.pi) % (2 * math.pi) - math.pi -- from behind it to that side
+	new.long = Moves.seconds(char:GetAttribute("CryptidId"))
+	new.around = AROUND * math.max(1, math.abs(new.turn) / 1.6)
+	-- no room behind it (its back to a wall), or no wish for a moving picture: straight to the side
+	local behind = free(pivot, CFrame.fromOrientation(math.rad(-13), base, 0).ZVector, far)
+	new.straight = behind < 6 * char:GetScale() or GuiService.ReducedMotionEnabled
 	return new
 end
 
-local function whole(char) -- its whole body
+-- Its body, as much of it as can be seen from here: nothing while the camera is still inside it.
+local function whole(char, from)
 	if char:GetAttribute("Masked") then
 		return -- Client/Disguise
 	end
+	local size, near = char:GetScale(), math.huge
+	for _, name in { "Head", "UpperTorso" } do
+		local p = char:FindFirstChild(name)
+		if p then
+			local at = p.CFrame:PointToObjectSpace(from)
+			local half = p.Size / 2
+			local out = Vector3.new(math.max(0, math.abs(at.X) - half.X), math.max(0, math.abs(at.Y) - half.Y), math.max(0, math.abs(at.Z) - half.Z))
+			near = math.min(near, out.Magnitude)
+		end
+	end
+	local gone = 1 - math.clamp((near / size - 0.7) / 1.4, 0, 1)
 	for _, p in char:GetDescendants() do
 		if p:IsA("BasePart") then
-			p.LocalTransparencyModifier = 0
+			p.LocalTransparencyModifier = gone
+		end
+	end
+end
+
+-- The arms it sees from its own eyes (Cinema/Hands) hang in front of its face: from outside they would float there.
+local function arms(shown)
+	for _, m in workspace.CurrentCamera:GetChildren() do
+		if m:IsA("Model") then
+			for _, p in m:GetDescendants() do
+				if p:IsA("BasePart") then
+					p.LocalTransparencyModifier = 1 - shown
+				end
+			end
 		end
 	end
 end
@@ -124,7 +163,7 @@ end)
 RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, function(dt)
 	local camera, char = workspace.CurrentCamera, View.char()
 	local on = char ~= nil and char.PrimaryPart ~= nil and View.role() == "Cryptid" and View.playing() and char:GetAttribute("Killing") == true and not camera:GetAttribute("TestEye")
-	KillCam.on = on or shot ~= nil and os.clock() - (leftAt or os.clock()) < BACK * 0.6 -- the arms before its eyes come back when the camera is nearly there
+	KillCam.on = on or shot ~= nil and os.clock() - (leftAt or os.clock()) < BACK * 0.8 -- the arms before its eyes come back when the camera is nearly there
 	if on then
 		local them = victim()
 		if not shot then
@@ -132,7 +171,6 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 			shot.look = KillCam.look -- where he looked before: there he looks again afterwards, whatever the mouse did
 		end
 		leftAt = nil
-		whole(char)
 		local root = char.PrimaryPart
 		local mid = root.Position + root.CFrame.LookVector * 1.6 * char:GetScale()
 		if them then
@@ -141,27 +179,42 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		end
 		shot.mid = shot.mid and shot.mid:Lerp(mid, 1 - math.exp(-7 * dt)) or mid
 		local t = os.clock() - shot.at
-		local turned = CFrame.fromOrientation(math.rad(-13), shot.yaw + math.rad(shot.side * TURN * t), 0)
-		local room = free(shot.mid, turned.ZVector, shot.far)
-		shot.room = shot.room and math.min(shot.room + 4 * dt, room) or room
-		local goal = CFrame.new(shot.mid) * turned * CFrame.new(0, 0, math.max(3.5, shot.room))
-		camera.CFrame = shot.from:Lerp(goal, smooth(t / OUT))
+		-- behind it first, then around, and at the end back behind it
+		local side = shot.straight and 1 or smooth(t / shot.around) * (1 - (1 - ALREADY) * smooth((t - shot.long + HOME) / HOME))
+		local turned = CFrame.fromOrientation(math.rad(-13), shot.base + shot.turn * side + math.rad(shot.side * TURN * t) * side, 0)
+		local room = math.max(0, free(shot.mid, turned.ZVector, shot.most) - 0.5)
+		room = math.min(room, shot.far + (shot.most - shot.far) * (1 - side)) -- at the side it keeps the distance it has chosen
+		-- closer at once, or it would be in the wall; further away again slowly
+		shot.room = shot.room and math.min(shot.room + 5 * dt, room) or room
+		local k = smooth(t / OUT)
+		local at = shot.from.Position:Lerp(shot.mid + turned.ZVector * math.max(3.5, shot.room), k)
+		local look = shot.mid - at
+		local aim = look.Magnitude > 0.5 and CFrame.lookAlong(Vector3.zero, look) or shot.from.Rotation
+		camera.CFrame = CFrame.new(at) * shot.from.Rotation:Lerp(aim, smooth(t / OUT * 1.15))
 		camera.Focus = CFrame.new(shot.mid)
-		camera.FieldOfView = shot.fov + (62 - shot.fov) * smooth(t / OUT)
+		camera.FieldOfView = shot.fov + (62 - shot.fov) * k
+		whole(char, at)
 		last = camera.CFrame
 		lit(smooth(t / OUT), shot.mid)
 	elseif shot then -- back into its eyes
 		leftAt = leftAt or os.clock()
 		local t = (os.clock() - leftAt) / BACK
-		if t < 0.6 and char then
-			whole(char)
-		end
 		if t >= 1 or not View.playing() or not last then
 			shot, leftAt, last = nil, nil, nil
 			lit(0)
+			arms(1)
 			return
 		end
-		camera.CFrame = last:Lerp(camera.CFrame, smooth(t))
+		local k, eyes, fov = smooth(t), camera.CFrame, camera.FieldOfView
+		local at = last.Position:Lerp(eyes.Position, k)
+		local look = shot.mid - at -- it keeps looking at them until it is nearly in
+		local aim = look.Magnitude > 0.5 and CFrame.lookAlong(Vector3.zero, look) or eyes.Rotation
+		camera.CFrame = CFrame.new(at) * aim:Lerp(eyes.Rotation, k)
+		camera.FieldOfView = 62 + (fov - 62) * k
+		if char then
+			whole(char, at)
+		end
+		arms(math.clamp((t - 0.75) / 0.25, 0, 1))
 		lit(1 - smooth(t), shot.mid)
 	end
 end)

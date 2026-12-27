@@ -22,6 +22,7 @@ local V3, CF, ID = Vector3.new, CFrame.new, CFrame.identity
 local rad, sin, cos, exp, clamp, min, max, sqrt, abs = math.rad, math.sin, math.cos, math.exp, math.clamp, math.min, math.max, math.sqrt, math.abs
 local Views = script.Parent:WaitForChild("Views")
 local Curve = require(script.Parent.Parent:WaitForChild("Shared"):WaitForChild("Curve"))
+local Pace = require(script.Parent.Parent.Shared:WaitForChild("Moves"))
 
 local function ang(x, y, z)
 	return CFrame.Angles(rad(x), rad(y), rad(z))
@@ -246,7 +247,8 @@ function Hands:plan(dt, s)
 	self.phase = (self.phase + speed * dt / (spec.Walk.stride[1] + spec.Walk.stride[2] * speed) / self.size) % 1
 	self.stun = ease(self.stun, s.stunned and 1 or 0, s.stunned and 14 or 5, dt)
 	self.kill = ease(self.kill, s.killing and 1 or 0, s.killing and 18 or 6, dt)
-	self.killT = s.killing and (self.killT or 0) + dt or (self.kill > 0.02 and self.killT or nil)
+	self.killFor = s.killing and (self.killFor or 0) + dt or nil
+	self.killT = s.killing and Pace.clock(self.id, self.killFor) or (self.kill > 0.02 and self.killT or nil)
 
 	local now = {}
 	for n, v in spec.Rest do

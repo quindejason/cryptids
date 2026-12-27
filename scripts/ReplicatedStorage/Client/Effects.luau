@@ -6,6 +6,7 @@ local View = require(script.Parent.View)
 local Bodies = require(script.Parent.Bodies)
 local Swings = require(ReplicatedStorage.Shared.Swings)
 local Impact = require(ReplicatedStorage.Shared.Impact)
+local Moves = require(ReplicatedStorage.Shared.Moves)
 local GuiService = game:GetService("GuiService")
 local Eyes = require(script.Parent.Eyes)
 local Hud = require(script.Parent.Hud)
@@ -287,30 +288,34 @@ function On.KillStart(monster, victim)
 		Swings.stop()
 		Hud.hit(true)
 	end
+	local id = monster:GetAttribute("CryptidId")
+	local function on(at, ...) -- at that moment of the finisher, however slowly it goes by (Shared/Moves)
+		task.delay(Moves.real(id, at), ...)
+	end
 	if rootOf(monster) then
 		local whole = Whole[voice("")]
-		Sounds.at(whole or voice("Attack"), rootOf(monster), 1, whole and 160 or 120)
+		Sounds.at(whole or voice("Attack"), rootOf(monster), 1, whole and 160 or 120, whole and 1 - Moves.slower(id) / Moves.seconds(id) or nil) -- a whole kill in one sound is stretched with it
 		if voice("") == "ElSilbon" then -- he whistles while he packs you in
 			local last = Sounds.hit("SilbonSoft", 0.7, { at = rootOf(monster), range = 80, speed = 1.7 })
-			task.delay(1.6, Sounds.fade, last, 0.2)
+			on(1.6, Sounds.fade, last, 0.2)
 		elseif voice("") == "Krampus" then -- he looks you in the face, and shakes his head
-			task.delay(0.25, Sounds.at, "KrampusBreath", rootOf(monster), 1.1, 70)
+			on(0.25, Sounds.at, "KrampusBreath", rootOf(monster), 1.1, 70)
 		elseif voice("") == "Wendigo" then -- its scream comes last
-			task.delay(0.68, iceUp, monster, victim)
+			on(0.68, iceUp, monster, victim)
 		elseif voice("") == "Bigfoot" then -- a breath in your face, then the roar
-			task.delay(0.94, Sounds.hit, "BigfootRoar", 1, { at = rootOf(monster), range = 240, lead = 0.3 })
-			task.delay(1, shakeFrom, rootOf(monster).Position, 60, 0.9)
-			task.delay(2.08, slamDown, monster, victim)
+			on(0.94, Sounds.hit, "BigfootRoar", 1, { at = rootOf(monster), range = 240, lead = 0.3 })
+			on(1, shakeFrom, rootOf(monster).Position, 60, 0.9)
+			on(2.08, slamDown, monster, victim)
 		elseif voice("") == "Mothman" then
-			task.delay(2.36, toDust, monster, victim)
+			on(2.36, toDust, monster, victim)
 		elseif voice("") == "Yeti" then -- he smells you first. The roar comes with the second squeeze
-			task.delay(0.5, Sounds.at, "YetiSniff", rootOf(monster), 1.2, 70)
-			task.delay(1.42, Sounds.hit, "YetiRoar", 1, { at = rootOf(monster), range = 240, lead = 0.3 })
+			on(0.5, Sounds.at, "YetiSniff", rootOf(monster), 1.2, 70)
+			on(1.42, Sounds.hit, "YetiRoar", 1, { at = rootOf(monster), range = 240, lead = 0.3 })
 		elseif not whole then
 			Sounds.at(voice("Roar"), rootOf(monster), 0.8, 150)
 		end
 		for _, blow in Blows[View.State:GetAttribute("Cryptid")] do
-			task.delay(blow[1] - 0.04, function()
+			on(math.max(0, blow[1] - 0.04), function()
 				if monster:GetAttribute("Killing") and rootOf(monster) then -- unless somebody saved them
 					Sounds.hit(blow[2], blow[3], { at = rootOf(monster), range = 110, speed = blow[4] })
 					if mine(victim) then
