@@ -546,7 +546,7 @@ function Motion:update(dt)
 		local at = (self.clock or workspace:GetServerTimeNow() - (self.countFrom or 0)) % count.long
 		self:bonesOut(at, told)
 		tally = told > 0 and Curve.at(count.keys, at) or nil
-		self.low = ease(self.low or 0, self.moving and 0 or 1, self.moving and 6 or 3, dt) -- standing still he goes down on his heels over it
+		self.low = ease(self.low or 0, self.moving and 0 or 1, self.moving and 6 or 4.5, dt) -- standing still he goes down on his heels over it
 		kneels = tally and count.Down and Curve.at(count.Down, at)
 	end
 	local kills = self.kill > 0.01 and spec.Kill and Curve.at(spec.Kill, self.killT or 99) -- over: from how it ends

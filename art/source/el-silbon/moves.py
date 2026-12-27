@@ -36,7 +36,7 @@ def tally(hand, dip=0., head=(-6, 0, 0), waist=(-27, 0, 0), grip=.8, point=UPRIG
 
 def low(hand, dip=0., head=(-2, 0, 0), waist=(-30, 0, 0), grip=.8, point=UPRIGHT, face=FACING):
     """The same moment when he stands still: down on his heels, knees wide, the sack on the ground between them. His face stays in sight."""
-    return {"Hips": (-12, 0, 0), "Waist": waist, "Head": head, "Shift": (0, -.50, .10), "Knees": (.75, 0, 0), "LeftStep": (.75, .5, 34), "RightStep": (.75, .2, 34),
+    return {"Hips": (-12, 0, 0), "Waist": waist, "Head": head, "Shift": (0, -.50, .10), "Knees": (.75, 0, 0), "LeftStep": (.7, .5, 24), "RightStep": (.7, .2, 26),
             "Mouth": (.55, -3.15 - dip, -2.35), "MouthDir": (-.12, 1, .10), "Rim": (.95, .30, .55), "Dig": hand, "LeftPoint": point, "LeftFace": face, "LeftHand": (grip, 0, 0), "Brim": (9, 0, 0)}
 
 
@@ -125,7 +125,7 @@ SPEC = {
     # Count the bones, one by one, as at the doorsteps in the legend. The game starts it with the attribute Counting on his body, and time runs from CountFrom,
     # when he begins to see whoever moves: the click comes when a bone drops back into the sack, every 1.6 s (Client/Motion, Client/Score).
     # hold: where a bone sits in his left hand, from the wrist (studs, degrees). shown: from when to when in each beat. inside: what sticks out of the sack
-    "Counting": {"long": 4.8, "blendIn": .7, "blendOut": .6, "every": 1.6, "pole": (-1, -.6, .3), "hold": (.16, -.62, -.62, 0, 0, 0), "shown": (.30, 1.6), "bones": [("BoneThigh", 1.1), ("BoneArm", 1.1), ("BoneBack", 1.1)],
+    "Counting": {"long": 4.8, "blendIn": .7, "blendOut": .6, "every": 1.6, "pole": (-1, -.6, .3), "hold": (.16, -.62, -.62, 0, 0, 0), "shown": (.30, 1.6), "bones": [("BoneThigh", 1.1), ("BoneArm", 1.1), ("BoneThigh", .92)],
                  "inside": [("BoneThigh", 1.05, (-.35, -.25, .25, 8, 0, 16)), ("BoneArm", 1.0, (.30, -.30, .30, 14, 30, -20)), ("BoneRibs", .9, (.25, -.30, -.30, -10, 40, -8)), ("BoneArm", .95, (-.10, -.45, -.35, -18, 80, 6))],
                  "keys": beats(tally, (-2.45, 2.75, -.55), 1), "Down": beats(low, (-2.0, 2.35, -.15), 1)},
     # Into the sack. It has knocked them flat (feet towards him); he goes down on one knee, claps the open sack on the ground, has them by the

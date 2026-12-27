@@ -165,17 +165,10 @@ function Hands.new(body, id)
 		end
 	end
 
-	self.open = {} -- the open sack and what is inside, for the counting: two pieces on one kind of bone
-	for _, n in { "SackOpen", "SackInside" } do
-		local p = rig:FindFirstChild(n)
-		local b = p and p:FindFirstChild("Open", true)
-		local on = b and rest[p.Name] or p and p:FindFirstChildOfClass("Weld")
-		if b and on then
-			on = typeof(on) == "CFrame" and on or rest[on.Part0.Name] * on.C0 * on.C1:Inverse()
-			local cf = onPart(b)
-			p.Transparency = 1
-			table.insert(self.open, { part = p, bone = b, q = cf.Rotation, back = cf.Rotation:Inverse(), at = on * cf.Position })
-		end
+	local mouth = rig:FindFirstChild("SackOpen") and rig:FindFirstChild("Open", true)
+	if mouth then -- the open sack and what is inside, for the counting: both hang on this bone
+		local cf = onPart(mouth)
+		self.open = { bone = mouth, q = cf.Rotation, back = cf.Rotation:Inverse(), at = rest[mouth:FindFirstAncestorWhichIsA("BasePart").Name] * cf.Position, parts = { rig.SackOpen, rig:FindFirstChild("SackInside") } }
 	end
 
 	-- the fingers, and which way each hand points at rest
@@ -316,7 +309,7 @@ function Hands:plan(dt, s)
 			self.countFrom = s.from or self.countFrom -- the beat of his body and of the clicks (Client/Motion, Client/Score)
 			self.countAt = (self.clock or workspace:GetServerTimeNow() - (self.countFrom or 0)) % count.long
 			lay(Curve.at(count.keys, self.countAt), self.told)
-			self.low = ease(self.low or 0, s.speed > 1.5 and 0 or 1, s.speed > 1.5 and 6 or 3, dt) -- standing still he is down on his heels, and sees from there
+			self.low = ease(self.low or 0, s.speed > 1.5 and 0 or 1, s.speed > 1.5 and 6 or 4.5, dt) -- standing still he is down on his heels, and sees from there
 			if spec.Down then
 				hold(spec.Down, self.told * self.low)
 			end
@@ -522,7 +515,7 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 		local held = bag.fist and now.Held[1] or 0
 		bag.part.LocalTransparencyModifier = held > 0.02 and 0 or 1
 		self.extra.Sack.part.LocalTransparencyModifier = (told > 0.3 or held > 0.02) and 1 or 0
-		self:counts(told, #self.open > 0 and base + V3(o[1] * narrow, o[2] - (1 - narrow) * 0.4, o[3]) * size, V3(o[4], o[5], o[6]))
+		self:counts(told, self.open and base + V3(o[1] * narrow, o[2] - (1 - narrow) * 0.4, o[3]) * size, V3(o[4], o[5], o[6]))
 		local f = bag.fist
 		if f then -- swung: the whole sack hangs on his fist (the same sums as Motion:sack)
 			f.bone.Transform = ID
@@ -551,8 +544,8 @@ end
 local OWN = 0.82
 function Hands:counts(told, mouth, way)
 	local out = told > 0.02 and mouth
-	for _, o in self.open do
-		o.part.Transparency = out and 0 or 1
+	for _, p in self.open and self.open.parts or {} do
+		p.Transparency = out and 0 or 1
 	end
 	if not out then
 		for _, p in self.counted or {} do
@@ -565,9 +558,8 @@ function Hands:counts(told, mouth, way)
 	local way0 = CFrame.fromMatrix(Vector3.zero, Vector3.yAxis, -Vector3.xAxis, Vector3.zAxis)
 	local z = way.Unit:Cross(Vector3.xAxis).Unit
 	local turn = CFrame.fromMatrix(Vector3.zero, way.Unit, z:Cross(way.Unit), z) * way0:Inverse()
-	for _, o in self.open do
-		o.bone.Transform = o.back * CF(mouth - o.at) * turn * o.q
-	end
+	local o = self.open
+	o.bone.Transform = o.back * CF(mouth - o.at) * turn * o.q
 	if not self.counted then
 		self.counted = {}
 		for i, b in count.bones do
@@ -578,6 +570,10 @@ function Hands:counts(told, mouth, way)
 		end
 		for _, p in self.counted do
 			p.Anchored, p.CastShadow = true, false
+			local skin = p:FindFirstChildOfClass("SurfaceAppearance")
+			if skin then
+				skin.Color = skin.Color:Lerp(Color3.new(), 0.2) -- they are right beside his own light
+			end
 		end
 	end
 	local beat = self.countAt % count.every

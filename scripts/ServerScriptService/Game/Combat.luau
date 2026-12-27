@@ -687,10 +687,11 @@ function Abilities.Yeti(c)
 end
 
 -- A first version, quindejason's to change. The whistle has nothing to do with it: that is on its own beat in Client/Score.
--- He counts his bones (Brady, 24 and 26 Dec): he takes them out of his sack one by one, walks on slowly while he does, and can't grab. Whoever moves while he counts, he sees through
+-- He counts his bones (Brady, 24 and 26 Dec): he goes down over his sack, takes them out one by one, may walk on slowly while he does, and can't grab. Whoever moves while he counts, he sees through
 -- the walls for a while. What it looks and sounds like hangs on the attribute Counting (Client/Motion, Client/Score).
 function Abilities.ElSilbon(c)
 	local FREE = 0.6 -- seconds until he can grab again, when he stops early
+	local DOWN = 0.7 -- seconds he is held on his knees when it begins: the sack comes down (Brady's note: "he kneels over the sack")
 	local COUNTS, FIRST, SEEN = 6.2, 1.4, 7.5 -- the sack comes round first: that long they have to read the sign and stop (Client/Warn). Then three bones of 1.6 seconds (Cinema/Moves)
 	local now = os.clock()
 	local over = now + COUNTS
@@ -699,11 +700,15 @@ function Abilities.ElSilbon(c)
 	c.char:SetAttribute("CountFrom", clock + FIRST)
 	c.char:SetAttribute("Counting", true)
 	local o = begins(c)
-	c.mods.count = { add = (Config.Cryptids.ElSilbon.Ability.Pace - 1) * Config.Cryptids.ElSilbon.Speed, untilTime = over } -- never quite still, unless he wants to be
+	local own = Config.Cryptids.ElSilbon.Speed
+	c.mods.count = { add = -own, untilTime = over }
 	c.attackAt = math.max(c.attackAt, over)
 	setReady(c, "AttackReadyAt", c.attackAt)
 	task.spawn(function()
 		while os.clock() < now + FIRST and not o.stopped do
+			if c.mods.count and os.clock() > now + DOWN then
+				c.mods.count.add = (Config.Cryptids.ElSilbon.Ability.Pace - 1) * own
+			end
 			task.wait()
 		end
 		o.short = false -- from here on somebody may be marked: the full wait

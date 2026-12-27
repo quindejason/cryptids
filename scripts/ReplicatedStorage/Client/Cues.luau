@@ -112,7 +112,7 @@ local function moment(char, id)
 		for _, s in View.actors("Survivor") do
 			n += s:GetAttribute("Alive") and (s:GetAttribute("SeenUntil") or 0) > t and 1 or 0
 		end
-		return "Ability", "Stop", n > 0 and n .. " marked" or "Whoever moves now is marked", math.clamp((to - t) / math.max(0.1, to - from), 0, 1)
+		return "Ability", "Stop", n > 0 and n .. " marked" or "Whoever moves now is marked", math.clamp((to - t) / math.max(0.1, to - from), 0, 1), n > 0
 	elseif casting then
 		return "Ability", "Take it back"
 	end
@@ -217,6 +217,7 @@ end
 
 ---------------------------------------------------------------- every frame
 local lookAt, now, said, over, left = 0, nil, "", "", nil
+local Hot = Color3.fromRGB(255, 122, 84) -- the colour he sees marked people in (Client/Senses)
 function Cues.step(dt)
 	local char, role = View.char(), View.role()
 	local playing = View.playing() and not char:GetAttribute("BeingKilled") and not char:GetAttribute("Killing")
@@ -225,9 +226,10 @@ function Cues.step(dt)
 		lookAt = os.clock() + 0.08
 		now = nil
 		if monster and not char:GetAttribute("Stunned") and not View.searching and not View.calling and not Cues.busy then
-			local act, text, high, much = moment(char, View.State:GetAttribute("Cryptid"))
+			local act, text, high, much, hot = moment(char, View.State:GetAttribute("Cryptid"))
 			if act then
 				now, said, over, left = act, text, high or "", much
+				above.TextSize, above.TextColor3 = hot and 23 or 17, hot and Hot or View.Bone
 				setKey(Inputs.Cryptid[act][UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and "Gamepad" or "Keyboard"].KeyCode)
 			end
 		end

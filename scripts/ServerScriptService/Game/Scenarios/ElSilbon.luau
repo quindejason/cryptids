@@ -39,7 +39,7 @@ return function(kit)
 		for _, name in { "BoneThigh", "BoneArm", "BoneRibs", "BoneBack" } do
 			local p = ServerStorage.CinemaKit[name].Solid:Clone()
 			p.Name = name
-			p:FindFirstChildOfClass("SurfaceAppearance").Color = Color3.fromRGB(196, 176, 140)
+			p:FindFirstChildOfClass("SurfaceAppearance").Color = Color3.fromRGB(128, 115, 90) -- dark, or a flashlight burns them white
 			p.Parent = bones
 		end
 		bones.Name, bones.Parent = "CountBones", shelf
