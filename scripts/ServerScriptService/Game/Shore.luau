@@ -1,7 +1,7 @@
 --[[ Monsters don't go into water (Brady, 27 Dec 2026: "Make sure monsters can't go in water at all"). Works on any map, from the ground itself: it looks where
      the terrain's water shows, draws a line round it and puts walls there that only a monster feels (Game/Ward's groups). Bridges, planks, logs and rocks that
      stand out of the water are dry. Frozen water is ground.
-       Shore.begin(map, den)   once a round, in a thread of its own. den: where the monster starts. Dry land it can walk to from there is "its" land
+       Shore.begin(map, den, id)   once a round, in a thread of its own. den: where the monster starts. Dry land it can walk to from there is "its" land
        Shore.refresh()         when water has fallen, or a bridge or a jam has moved
        Shore.step(dt)          every step: whoever got in there after all (thrown, shoved, a bad connection) stands on its last dry spot again. And people: water is a
                                way across, not a place to stay. After SECONDS in it, or on something in the water where the monster can't come, they are washed
@@ -17,8 +17,10 @@ local V3 = Vector3.new
 local FLAT = V3(1, 0, 1)
 
 local STEP = 2 -- studs between two looks at the ground
-local SHOWS = 0.9 -- water less deep than this can't be seen (MapKit)
-local OVER, UNDER = 12, 5 -- how far the walls stand over the water and under it
+local SHOWS = 0.9 -- water less deep than this can't be seen where a map gives its level spot by spot (MapKit: water is a function). Looked at in a round, by day, from above
+local AT_ONCE = { ElSilbon = 0.05 } -- one level for the whole map: there it shows as soon as there is any
+local OVER, UNDER = 26, 5 -- how far the walls stand over the water and under it: from a high bank it would come down behind a low one
+local LOW = 8 -- a bridge lower than this over the water is dry land, nothing gets under it. Under a higher one the walls go on, up to its boards
 local SECONDS, BACK, NUMB = 9, 45, 0.35 -- in the water, until it is all back, and slow until so much of it is
 
 local Shore = {}
@@ -47,6 +49,8 @@ end
 
 local function scan(s)
 	local v, level, wide, deep = {}, {}, s.wide, s.deep
+	local roof = {}
+	s.roof = roof
 	local any, looked = false, 0
 	for i = 0, wide - 1 do
 		for k = 0, deep - 1 do
@@ -57,12 +61,14 @@ local function scan(s)
 			if top and top.Material == Enum.Material.Water then
 				local y = top.Position.Y
 				local floor = workspace:Raycast(V3(at.X, y + 0.1, at.Z), V3(0, -80, 0), bed)
-				local d = (floor and y - floor.Position.Y or 80) - SHOWS
+				local d = (floor and y - floor.Position.Y or 80) - s.shows
 				if d > 0 then
-					local deck = workspace:Raycast(V3(at.X, y + OVER, at.Z), V3(0, -OVER - 0.3, 0), decks)
+					local deck = workspace:Raycast(V3(at.X, y + LOW, at.Z), V3(0, -LOW - 0.3, 0), decks)
 					if deck and deck.Normal.Y > 0.7 then
 						v[n], level[n] = -1, y
 					else
+						local high = workspace:Raycast(V3(at.X, y + LOW, at.Z), V3(0, OVER - LOW, 0), decks)
+						roof[n] = high and high.Position.Y - 0.5 or nil
 						v[n], level[n], any = math.clamp(d, 0.1, 2), y, true
 					end
 				end
@@ -86,7 +92,7 @@ local function scan(s)
 					local m = a * deep + b
 					if not v[m] then
 						local floor = workspace:Raycast(V3(s.x0 + a * STEP, l + 20, s.z0 + b * STEP), V3(0, -60, 0), bed)
-						v[m], level[m] = math.clamp(floor and l - floor.Position.Y - SHOWS or -1, -2, -0.1), l
+						v[m], level[m] = math.clamp(floor and l - floor.Position.Y - s.shows or -1, -2, -0.1), l
 					end
 				end
 			end
@@ -129,6 +135,7 @@ end
 -- The line between wet and dry ("marching squares"): two points for every square of four spots it goes through.
 local function lines(s, v, level, its)
 	local wide, deep = s.wide, s.deep
+	s.top = {}
 	local spot, ends = {}, {} -- the point on a side of a square, and which sides it is joined to
 	local function side(a, b)
 		local id = math.min(a, b) * 2 + (math.abs(a - b) == 1 and 0 or 1)
@@ -137,6 +144,7 @@ local function lines(s, v, level, its)
 			local f = va / (va - vb)
 			local ax, az, bx, bz = a // deep, a % deep, b // deep, b % deep
 			spot[id] = V3(s.x0 + (ax + (bx - ax) * f) * STEP, level[a] or level[b], s.z0 + (az + (bz - az) * f) * STEP)
+			s.top[spot[id]] = s.roof[a] or s.roof[b]
 			ends[id] = {}
 		end
 		return id
@@ -238,10 +246,12 @@ local function build(s)
 			local p, q = keep[i], keep[i + 1]
 			local long = ((q - p) * FLAT).Magnitude
 			if long > 0.05 then
-				local y = (p.Y + q.Y) / 2 + (OVER - UNDER) / 2
+				local low = (p.Y + q.Y) / 2 - UNDER
+				local top = math.min(s.top[p] or math.huge, s.top[q] or math.huge, low + UNDER + OVER)
+				local y = (low + top) / 2
 				local wall = Instance.new("Part")
 				wall.Name, wall.Anchored, wall.Transparency, wall.CanQuery, wall.CanTouch, wall.CastShadow = "Ward", true, 1, false, false, false
-				wall.Size, wall.CollisionGroup = V3(0.5, OVER + UNDER, long + 0.4), "Ward"
+				wall.Size, wall.CollisionGroup = V3(0.5, top - low, long + 0.4), "Ward"
 				wall.CustomPhysicalProperties = PhysicalProperties.new(0.7, 0, 0, 100, 1)
 				wall.CFrame = CFrame.lookAt(V3((p.X + q.X) / 2, y, (p.Z + q.Z) / 2), V3(q.X, y, q.Z))
 				local way = Instance.new("PathfindingModifier") -- people's bots walk through it, his go another way (Bots)
@@ -265,11 +275,11 @@ local function build(s)
 	s.walls, s.v, s.level, s.its, s.any, s.count = walls, v, level, its, any, count
 end
 
-function Shore.begin(map, den)
+function Shore.begin(map, den, id)
 	turn += 1
 	local x0, x1, z0, z1, high = area(map)
 	decks.FilterDescendantsInstances = { map }
-	now = { map = map, den = den, x0 = x0, z0 = z0, high = high, wide = (x1 - x0) // STEP + 1, deep = (z1 - z0) // STEP + 1, busy = true }
+	now = { shows = AT_ONCE[id] or SHOWS, map = map, den = den, x0 = x0, z0 = z0, high = high, wide = (x1 - x0) // STEP + 1, deep = (z1 - z0) // STEP + 1, busy = true }
 	local s = now
 	build(s)
 	s.busy = false
@@ -303,7 +313,7 @@ function Shore.look(at)
 		return nil
 	end
 	if (now.v[n] or -1) > 0 then
-		if at.Y > now.level[n] + OVER then -- on a high bridge: the water far below is no matter
+		if now.roof[n] and at.Y > now.roof[n] or at.Y > now.level[n] + OVER then -- on a high bridge: the water far below is no matter
 			return nil
 		end
 		return "wet", now.level[n]
@@ -334,8 +344,8 @@ local function bank(at) -- the nearest place on its land
 			local m = a * s.deep + b
 			local d = (a - i) ^ 2 + (b - k) ^ 2
 			if s.its[m] and s.v[m] and s.v[m] < -0.2 and (not near or d < near) then
-				local p = V3(s.x0 + a * STEP, s.level[m] + OVER, s.z0 + b * STEP)
-				local floor = workspace:Raycast(p, V3(0, -OVER * 2, 0), bed)
+				local p = V3(s.x0 + a * STEP, s.level[m] + 12, s.z0 + b * STEP)
+				local floor = workspace:Raycast(p, V3(0, -24, 0), bed)
 				if floor and floor.Normal.Y > 0.6 and #workspace:GetPartBoundsInBox(CFrame.new(floor.Position + V3(0, 3.6, 0)), V3(2, 4, 2)) == 0 then
 					best, near = floor.Position, d
 				end
@@ -369,8 +379,10 @@ local function person(a, dt)
 		a.numb = nil
 	end
 	local shown = a.warmth < 1 and math.round(a.warmth * 25) / 25 or nil
-	if a.char:GetAttribute("Warmth") ~= shown then
-		a.char:SetAttribute("Warmth", shown)
+	for name, value in { Warmth = shown or false, Soaked = wet, Numb = a.numb or false } do -- Client/Hud, Client/Lens
+		if (a.char:GetAttribute(name) or false) ~= value then
+			a.char:SetAttribute(name, value or nil)
+		end
 	end
 end
 

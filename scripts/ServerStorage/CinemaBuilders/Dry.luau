@@ -9,9 +9,7 @@ local BOTTOM, ROWS = -16, 7 -- layers of 4 studs, up to 12
 
 -- lines through the water: { points (x, z from the middle of the map), half the width on top, height of the top }
 local LINES = {
-	Bigfoot = {},
-	Double = {},
-	ElSilbon = {},
+	Double = { { { { -222, -113 }, { -250, -116 }, { -284, -116 } }, 5, -0.7 } }, -- the ford on the road to the west gate: now gravel that just stands out of the creek
 }
 
 local function raise(centre, points, half, top)

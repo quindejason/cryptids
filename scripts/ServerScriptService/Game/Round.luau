@@ -386,7 +386,9 @@ function Round.playOne()
 	if count > 0 and Actors.cryptid() then
 		kit = Kit.new(map, count)
 		kit.fit = fit
-		task.spawn(Shore.begin, map, den.Position)
+		if not Config.Cryptids[id].Swim then
+			task.spawn(Shore.begin, map, den.Position, id)
+		end
 		local flares = math.max(Config.Stun.MinFlares, math.ceil(count * Config.Stun.FlaresPerSurvivor))
 		local half = flares // 2
 		for i = 1, math.max(half, #kit.boxes.all // 4) do -- half of them in chests and closets, and some more: a chest has to be worth a look

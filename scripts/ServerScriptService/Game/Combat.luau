@@ -324,6 +324,10 @@ local function level(cf)
 	return CFrame.lookAlong(cf.Position, flat.Magnitude > 0.01 and flat or Vector3.zAxis)
 end
 
+local function space(c) -- from the middle of its body to the middle of somebody who touches it, and a little more
+	local ball = c.char:FindFirstChild("Space")
+	return ball and ball.Size.X / 2 + 1.5 or 0
+end
 -- Moves the arm on to this moment of the swing. Whoever it touches first.
 local function reach(c, w, cf, t, seen)
 	local path, size = w.S.path, c.scale -- Swings keeps the paths for a body of scale 1
@@ -352,6 +356,11 @@ local function reach(c, w, cf, t, seen)
 			local far = gap(a, b, foot, head)
 			if a2 then -- the other arm, and what comes between the two: him
 				far = math.min(far, gap(a2, b2, foot, head), gap((a + a2) / 2, (b + b2) / 2, foot, head))
+			end
+			-- body against body (Game/Apart keeps them so far apart) and in front of it: no blow goes past there, however its arm turns
+			local to = (at - cf.Position) * Vector3.new(1, 0, 1)
+			if w.at > 1 and to.Magnitude < space(c) and to.Unit:Dot(cf.LookVector) > 0.5 then
+				far = math.min(far, 1)
 			end
 			local k2 = w.S.other and w.S.other[w.at]
 			if k2 then -- a sack as high as a person: going down doesn't help

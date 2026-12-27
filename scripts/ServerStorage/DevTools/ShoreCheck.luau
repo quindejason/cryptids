@@ -5,8 +5,11 @@
 return function(map, den, size, box)
 	local all = game.ServerScriptService.Game:Clone() -- held on to, or its modules lose their parent
 	local Shore = require(all.Shore)
-	local s = Shore.begin(map, den)
+	local s = Shore.begin(map, den, map.Name)
 	if not s.any then
+		if s.walls then
+			s.walls:Destroy()
+		end
 		Shore.over()
 		return "no water", s
 	end

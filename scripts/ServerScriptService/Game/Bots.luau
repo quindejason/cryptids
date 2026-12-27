@@ -297,7 +297,7 @@ function Bots.cryptid(actor, kit)
 				target, d = s, away
 			end
 		end
-		if not target or d > 20 or target ~= at then
+		if not target or d > 20 or target ~= at or target.numb or target.char:GetAttribute("Soaked") then -- (somebody in the water has to come out of it soon: Game/Shore)
 			at, since = target, os.clock()
 		elseif os.clock() - since > 9 then
 			shunned[target], at = os.clock() + 25, nil

@@ -545,10 +545,10 @@ function Hud.step(dt)
 		breathFill.Size = UDim2.fromScale(stamina, 1)
 		breathFill.BackgroundColor3 = stamina < 0.25 and View.Red or View.Bone
 		local warmth = char:GetAttribute("Warmth")
-		cold.Visible, coldText.Visible = warmth ~= nil, warmth ~= nil and warmth < 0.4
+		cold.Visible, coldText.Visible = warmth ~= nil, char:GetAttribute("Soaked") == true or char:GetAttribute("Numb") == true
 		if warmth then
 			coldFill.Size = UDim2.fromScale(warmth, 1)
-			coldText.Text = warmth <= 0 and "Washed ashore. Your legs are heavy" or "Get out of the water"
+			coldText.Text = char:GetAttribute("Numb") and "Washed ashore. Your legs are heavy" or "Get out of the water, it wears you out"
 		end
 	end
 

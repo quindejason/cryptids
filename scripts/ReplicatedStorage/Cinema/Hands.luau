@@ -492,8 +492,10 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 	if s.face and self.kill > 0.01 then -- it looks at the one it holds
 		eye = eye:Lerp(CFrame.lookAt(eye.Position, s.face), self.kill * 0.85 * (spec.Lets and 1 - smooth(spec.Lets - 0.25, spec.Lets - 0.05, self.killT or 0) or 1))
 	end
-	local tilt = near > 0.01 and 13 * near * clamp(1 + math.deg((rotation:ToOrientation())) / 22, 0, 1) or 0 -- degrees. Nothing for somebody who looks down already
-	eye *= ang(cam[1] * less - tilt, cam[2] * less, cam[3] * less)
+	local down = math.deg((rotation:ToOrientation()))
+	local tilt = near > 0.01 and 18 * near * clamp(1 + down / 22, 0, 1) or 0 -- degrees. Nothing for somebody who looks down already
+	-- never past his own feet: a blow dips the view, his body follows the view, and beyond straight down it would turn round in the middle of the blow
+	eye *= ang(max(cam[1] * less - tilt, min(0, -78 - down)), cam[2] * less, cam[3] * less)
 
 	-- the arms trail behind a quick turn, and keep out of walls
 	local x, y = (self.was or rotation):ToObjectSpace(rotation):ToOrientation()
