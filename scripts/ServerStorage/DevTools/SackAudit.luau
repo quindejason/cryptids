@@ -6,11 +6,12 @@
        local A = require(game.ServerStorage.DevTools.SackAudit:Clone())
        return A.run()                      the whole list of moves below, one line for each part of it
        return A.run({ chain = {...}, long = 6, fps = 30 })     another list, another frame rate (a phone)
+       A.run({ trace = { 8, 8.4, "Sack1", "Sack3" } })     also lists where these bones are in every frame between those times
        A.pose(6.9)                         leaves the body standing as it is 6.9 s into the list, to look at. A.clear() takes it away
      For every part of the list:
        fastest   the most a bone moves in one frame, in studs, seen from his root part. A fast swing is fast: this alone is no fault
        jolt      the most its movement changes from one frame to the next. A jump shows here: it is as large as the step itself
-       jumps     frames in which a bone goes more than 0.25 studs and that movement was not there the frame before or after
+       jumps     frames in which a bone's movement changes by more than 0.2 studs and changes back in the next frame: there and gone
        in body   how deep the sack's points get into his chest, head or legs (studs, 0 = never)
        in floor  how deep under the ground
        off       only while a move asks for exactly there (the swing): how far the far end is from where the move wants it
@@ -32,6 +33,12 @@ local CHAIN = {
 	{ 29.4, "set", "Counting", nil }, { 29.4, "play", "Swing" }, { 29.4, "name", "swings out of counting" }, { 32, "set", "Killing", true }, { 32, "name", "finisher" },
 	{ 35, "set", "Killing", nil }, { 35, "name", "after the finisher" }, { 37, "set", "Stunned", true }, { 37, "name", "stunned" }, { 38.5, "set", "Stunned", nil }, { 38.5, "name", "comes round" },
 	{ 40, "set", "Sack", 5 }, { 40, "speed", 16 }, { 40, "name", "runs, sack full" }, { 42, "play", "Swing" }, { 42, "name", "swings, sack full" }, { 44.6, "speed", 0 }, { 44.6, "name", "stops, sack full" },
+	-- a bot does this in every round, a player with a quick finger too: the sack must not open while it is swung
+	{ 47, "set", "Sack", 0 }, { 47, "play", "Swing" }, { 47, "name", "starts to count in the middle of a swing" }, { 47.1, "set", "Counting", true },
+	{ 51, "set", "Counting", nil }, { 51, "name", "sack shut and back up again" },
+	-- and this: he gets up from counting and walks off with the open sack, and his knee strides into it
+	{ 54, "set", "Counting", true }, { 54, "name", "counts for a second" }, { 54.9, "speed", 6.1 }, { 54.9, "name", "gets up and walks off, still counting" },
+	{ 57, "speed", 0 }, { 57, "set", "Counting", nil }, { 57, "name", "stops, sack shut and back up" },
 }
 
 local A = {}
@@ -92,7 +99,7 @@ local function play(s, o, each)
 	local chain, dt = o.chain or CHAIN, 1 / (o.fps or 60)
 	local long = o.long or chain[#chain][1] + 3
 	local m, root, body = s.m, s.root, s.body
-	local speed, n, name, turn = 0, 1, "start", nil
+	local speed, goes, n, name, turn = 0, 0, 1, "start", nil
 	for f = 0, math.floor(long / dt) do
 		local t = f * dt
 		while chain[n] and chain[n][1] <= t do
@@ -124,7 +131,8 @@ local function play(s, o, each)
 				turn = nil
 			end
 		end
-		root.CFrame = cf * CFrame.new(0, 0, -speed * dt)
+		goes += math.clamp(speed - goes, -90 * dt, 90 * dt) -- a body gets going and stops in about a sixth of a second, not in one frame
+		root.CFrame = cf * CFrame.new(0, 0, -goes * dt)
 		if m.clock then
 			m.clock += dt
 		end
@@ -180,8 +188,12 @@ local function judge(rows, bones, least)
 			if sharp > part.jolt then
 				part.jolt, part.joltBy, part.joltAt = sharp, bone.Name, row.t
 			end
-			if step > (least or 0.25) and math.min((v - u).Magnitude, (w - v).Magnitude) > 0.6 * step and step > worst then -- it was not moving like this before, and is not after
-				worst, by, who = step, sharp, bone.Name
+			-- a jump: its movement changes by more than `least` and changes back in the very next frame. A fast move that bends
+			-- its path does not do that, however fast it is
+			local a1, a2 = v - u, w - v
+			local back = math.min(a1.Magnitude, a2.Magnitude)
+			if back > (least or 0.2) and a1:Dot(a2) < -0.3 * a1.Magnitude * a2.Magnitude and back > worst then
+				worst, by, who = back, step, bone.Name
 			end
 		end
 		if who then
@@ -225,13 +237,38 @@ function A.run(o)
 					low = math.max(low, s.top + r[i] - x[i].Y)
 				end
 				row.body, row.floor = deep, low
+				row.note = string.format("held %.2f lead %.2f exact %.2f open %.2f k %.2f", w.held or 0, w.lead or 0, w.exact or 0, w.open or 0, sack.k)
 				if (w.exact or 0) >= 0.99 then
 					row.off = (x[#x] - sack.goals[#x]).Magnitude
 				end
 			end
 			rows[f + 1] = row
+			if o.each then -- for a closer look: o.each(row, stage) after every frame. stage.m is the Motion, stage.body the body
+				o.each(row, s)
+			end
 		end)
-		return (judge(rows, bones, o.least))
+		local text = judge(rows, bones, o.least)
+		local tr = o.trace
+		if tr then
+			local lines = {}
+			for f = 2, #rows do
+				local row, was = rows[f], rows[f - 1]
+				if row.t >= tr[1] and row.t <= tr[2] then
+					local line = string.format("%.3f", row.t)
+					for i = 3, #tr do
+						for _, b in bones do
+							if b.Name == tr[i] then
+								local p = row.at[b]
+								line ..= string.format("  %s (%.2f %.2f %.2f) %.2f", b.Name, p.X, p.Y, p.Z, (p - was.at[b]).Magnitude)
+							end
+						end
+					end
+					table.insert(lines, line .. (row.note and "  " .. row.note or ""))
+				end
+			end
+			text ..= "\n" .. table.concat(lines, "\n")
+		end
+		return text
 	end, debug.traceback)
 	A.clear()
 	return text

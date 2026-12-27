@@ -14,7 +14,7 @@
            lead = 0..1                   0 = only its weight decides, 1 = it goes where the move wants it, a little late. At 1 it is never
                                          more than half a stud from it: so a hit lands where the thing is seen
            more = { turns = { CFrame }   how the move wants every piece turned (only their rotation counts). Without it pieces only follow the points
-                    bodies = { { Vector3, Vector3, number } }   what it can't go through: thick lines, from, to, radius
+                    bodies = { { Vector3, Vector3, number, number? } }   what it can't go through: thick lines, from, to, radius, and how much of it is there (0 to 1, 1 if left out)
                     floor = number       the height of the ground under it, or { number }: under every point, for something long on a slope
                     full = number        how much is in it: it gets slower
                     hold = Vector3       the last point is held too, a chain with somebody on it
@@ -61,6 +61,21 @@ function Heft.reset(self: any)
 	self.x = nil
 end
 
+-- Whoever holds it was put somewhere else in one frame (to: where everything that was at the origin is now). It goes along
+-- as it is: nothing pulls at it, and it doesn't fly after him.
+function Heft.carry(self: any, to: CFrame)
+	if not self.x then
+		return
+	end
+	for i, p in self.x do
+		self.x[i], self.g[i], self.v[i] = to * p, to * self.g[i], to:VectorToWorldSpace(self.v[i])
+	end
+	for i, e in self.e do
+		self.e[i], self.R[i] = to:VectorToWorldSpace(e), to.Rotation * self.R[i]
+	end
+	self.flow = to:VectorToWorldSpace(self.flow)
+end
+
 local function start(self: any, goals: { Vector3 }, turns: { CFrame }?)
 	self.x, self.g, self.v, self.flow = table.clone(goals), table.clone(goals), table.create(#goals, Vector3.zero), Vector3.zero
 	for i = 1, #goals - 1 do
@@ -95,7 +110,15 @@ function Heft.step(self: any, dt: number, goals: { Vector3 }, lead: number, more
 		fall = (FALL - (m.drawn or FALL) * lead) * (1 - exact * exact)
 	end
 	local om = (self.loose + (self.tight - self.loose) * near * near) / (1 + 0.35 * (m.full or 0))
-	local room = if near > 0.02 then 0.5 + 5 * (1 - near) else math.huge
+	-- how far it may be from where the move wants it: half a stud when the move holds it fast, 3 studs at half, and more and more
+	-- the less it is held. Without a step in it: a limit that is suddenly there fetched a sack that still lay on the ground
+	-- 5 studs up in one frame (measured in a round, when he swung again while he was still hauling it in).
+	local room = if near > 1e-3 then 0.5 + 2.5 * (1 - near) / near else math.huge
+	-- and the limit is soft while the move holds it loosely: what is over it goes in about (1 - near)^2 * 0.08 s, not in the frame
+	-- in which the limit, as it closes in, gets to it (that was a kink of a quarter to half a stud in the wind-up of every swing).
+	-- Held fast (near = 1, around the hit) it is as hard as ever: never more than half a stud off
+	local slack = 0.08 * (1 - min(near, 1)) ^ 2
+	local over = if slack > 1e-4 then exp(-h / (self.rounds * slack)) else 0
 	local knock, knockAt = 0, self.knockAt
 	local keep, stiff, old = exp(-self.drag * h), self.stiff, table.create(last, Vector3.zero)
 	for j = 1, n do
@@ -143,15 +166,16 @@ function Heft.step(self: any, dt: number, goals: { Vector3 }, lead: number, more
 				if room < 1e6 then
 					local goal = was[i]:Lerp(goals[i], u)
 					local off = x[i] - goal
-					if off.Magnitude > room then
-						x[i] = goal + off.Unit * room
+					local far = off.Magnitude
+					if far > room then
+						x[i] = goal + off * ((room + (far - room) * over) / far)
 					end
 				end
 				for _, b in bodies or {} do
 					local d = b[2] - b[1]
 					local q = b[1] + d * math.clamp((x[i] - b[1]):Dot(d) / max(d:Dot(d), 1e-6), 0, 1)
 					local o = x[i] - q
-					local far, least = o.Magnitude, b[3] + r[i]
+					local far, least = o.Magnitude, (b[3] + r[i]) * (b[4] or 1) -- b[4]: how much of it is there, 0 to 1
 					if far < least and far > 1e-4 then
 						if (least - far) / h > knock then
 							knock, knockAt = (least - far) / h, x[i]

@@ -148,12 +148,15 @@ function Hands.new(body, id)
 	local bag = spec.Bag and rig:FindFirstChild(spec.Bag[1]) -- his sack: the one on his body, with the same weight (Client/Sack). Here it hangs from the fist he sees
 	if bag then
 		local moves = require(script.Parent.Moves[id])
-		local bones = {}
+		local bones, seen = {}, {}
 		for _, p in { bag, rig:FindFirstChild("SackInside") } do
 			local weld = p:FindFirstChildOfClass("Weld")
 			local on = weld and weld.Part0 and rest[weld.Part0.Name]
-			if on then
+			if on and p:FindFirstChildWhichIsA("Bone", true) then -- an older body: the bones lie in the sack itself
 				Sack.bones(p, on * weld.C0 * weld.C1:Inverse(), bones)
+			elseif on and not seen[weld.Part0] then -- they lie in the part it is joined to: a skin only follows bones that are there
+				seen[weld.Part0] = true
+				Sack.bones(weld.Part0, on, bones)
 			end
 		end
 		local sim = Sack.new(bones, moves.bag, self.size)
@@ -303,7 +306,9 @@ function Hands:plan(dt, s)
 			self.countFrom = s.from or self.countFrom -- the beat of his body and of the clicks (Client/Motion, Client/Score)
 			self.countAt = (self.clock or workspace:GetServerTimeNow() - (self.countFrom or 0)) % count.long
 			lay(Curve.at(count.keys, self.countAt), self.told)
-			self.low = ease(self.low or 0, s.speed > 1.5 and 0 or 1, s.speed > 1.5 and 6 or 4.5, dt) -- standing still he is down on his heels, and sees from there
+			-- standing still he is down on his heels, and sees from there. Eased twice, as in Client/Motion: he starts to go down slowly
+			self.lowTo = ease(self.lowTo or 0, s.speed > 1.5 and 0 or 1, s.speed > 1.5 and 7 or 5.5, dt)
+			self.low = ease(self.low or 0, self.lowTo, 11, dt)
 			if spec.Down then
 				hold(spec.Down, self.told * self.low)
 			end
@@ -328,6 +333,7 @@ function Hands:plan(dt, s)
 		end
 		self.felt = t < 0.9 and felt or nil
 	end
+	self.doing = 0 -- how much of him a move has (a swing, a whistle): Motion keeps the same number
 	if act then
 		local halt = min(self.halted or 0, dt)
 		self.halted = halt > 0 and self.halted - halt or nil
@@ -342,6 +348,7 @@ function Hands:plan(dt, s)
 				w *= smooth(0, 1, act.quit)
 				self.act = act.quit > 0 and act or nil
 			end
+			self.doing = w
 			lay(Curve.at(d.keys, act.t), w)
 			if act.low then
 				now.Left[2] -= 0.5 * w
@@ -537,14 +544,33 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 	if sack then -- the same sums as on his body (Client/Motion), from the fist he sees: nothing is swapped, it has weight here too
 		local w, c, sim = sack.w, sack.carry, sack.sim
 		local o, mouth = now.Sack or spec.Sack, now.Bag
-		local root = self.root.CFrame
+		-- The world it hangs in is his view with the unevenness taken out, as on his body (Client/Motion, Motion:sack). How far he
+		-- has moved since the last picture and how long that picture took don't belong together when pictures take unequal times
+		-- (measured while he ran: 0.16 studs in a picture of 29 ms, then 0.47 in one of 10 ms), and hung in the real world the
+		-- sack went on by the time and so shook by a third of a stud in front of his eyes. Hung here it is drawn with every step
+		-- his hands are drawn with, and still feels every real start, stop and turn, a twentieth of a second late.
+		local real, calm, was = self.root.CFrame, sack.calm, sack.rootWas
+		if not calm or not was then
+			calm = real
+		elseif (real.Position - was.Position).Magnitude > max(0.9 * size, 55 * dt) then -- he was put somewhere else: it goes with him as it is
+			local to = real * was:Inverse()
+			sim.heft:carry(to)
+			calm = to * calm
+		else
+			calm = calm:Lerp(real, 1 - exp(-dt / 0.05))
+		end
+		sack.calm, sack.rootWas = calm, real
+		local root = calm
 		w.root = root
 		w.lies = ang(o[4], o[5], o[6]) -- over his shoulder it is turned around his fist, so that it leaves the picture behind him
 		w.fist = self.fist * (c.turn:Inverse() * (sim.rest[1] - c.at * size)) + V3(o[1], o[2], o[3]) * size
 		w.held, w.lead, w.exact = now.Held[1], now.Lead and now.Lead[1] or 0, now.Exact and now.Exact[1] or 0
 		w.dir = V3(now.SackDir[1], now.SackDir[2], now.SackDir[3])
 		w.bends[1] = ang(now.Sack1[1], now.Sack1[2], now.Sack1[3])
-		w.open = smooth(0.6, 1, told) -- to count, it comes off his shoulder first and opens on the way down
+		-- to count, it comes off his shoulder first and opens on the way down. Never while he swings it: counting can start in the
+		-- middle of a swing, and a sack that opened there flicked its loose end a stud a frame as his fist passed over its mouth
+		-- and only as far as it already hangs from his fist the way it will hang open (after a swing it comes down from his shoulder first)
+		w.open = smooth(0.6, 1, told) * (1 - (self.doing or 0)) * smooth(-0.1, 0.6, sim.faces or 1)
 		w.mouth, w.out = base + V3(mouth[1] * narrow, mouth[2] - (1 - narrow) * 0.4, mouth[3]) * size, V3(mouth[4], mouth[5], mouth[6])
 		w.floor = cf.Position.Y - tall
 		local b = w.bodies -- his chest and his head: it lies on them, not in them

@@ -17,7 +17,7 @@ def tally(left, cam=(0, 0, 0), point=(.55, .30, -.78), face=(-.80, .10, -.58), g
     """One moment of the counting (moves.py has the same moments for his body): the open sack hangs from his right fist, low on the right, and he looks
     down into it. The left hand takes a bone out and holds it upright at the left edge of the picture, never in front of what he aims at.
     Bag: the middle of the sack's mouth, and which way it opens."""
-    return {"Left": left + point + face + (grip, 0), "Right": (1.22, -1.22 - dip, -1.62, -.80, -.25, -.40, .15, .60, -.8, 1, 0), "Bag": (.62, -1.62 - dip, -2.05, -.14, .90, .40), "Cam": (cam[0], cam[1], cam[2], 0, 0, 0), "Brim": (cam[0] * 1.2, 0, 0),
+    return {"Left": left + point + face + (grip, 0), "Right": (1.22, -1.22 - dip, -1.62, -.80, -.25, -.40, .15, .60, -.8, 1, 0), "Bag": (.62, -1.46 - dip, -2.17, -.14, .90, .40), "Cam": (cam[0], cam[1], cam[2], 0, 0, 0), "Brim": (cam[0] * 1.2, 0, 0),
             "Held": (1, 0, 0), "Lead": (1, 0, 0), "SackDir": (.1, -1, -.1)}   # as on his body: it comes off his shoulder and hangs from his fist before it opens
 
 
@@ -39,14 +39,19 @@ def beats():
 VIEW = {
     "Eye": (0, 3.92, -.98),                 # in the body: from the root part
     "Height": 8.4, "Ahead": .9,             # where the camera is in the game: above the ground, and in front of the root part
-    "Hat": (0, .66, .06), "Sack": (.02, .36, -.02, 42, 0, -34),   # how far these are moved, so that they frame the picture instead of filling it; the sack is also turned around the fist (degrees), over the shoulder
+    "Hat": (0, .66, .06),
+    # The whole sack is in his view now (it used to be a cut-off neck), so where it lies decides how much of the picture it takes. Its neck is
+    # in his fist (the first three numbers move it from there, studs) and it is turned around the fist (degrees) so that it leaves the picture
+    # to the right, half way up: over his right shoulder, clear of the buttons at the lower right. Seen in Studio at 16:9 and as wide as a phone.
+    # Turned less (10, 20, 0) it fills the lower right quarter; turned down (42, 0, -34, the old cut-off neck's numbers) it hangs in his face.
+    "Sack": (.12, -.06, .10, 6, 62, 0),
     "Pole": (.9, -1, .35),                  # which way the elbows point
     "Extra": {"Hat": "Hat"}, "Holds": "Right", "Fist": (.83, 2.50 - 3.92, -.80 + .98),   # the parts that stay in sight, the hand that carries, where it is on the body
     "Glow": (150, 170, 205, .35, 6),
     "Call": {"Roar": "Whistle"},            # the game asks for a roar; he has no roar
     "Walk": {"swing": .20, "lift": .10, "side": .10, "bob": .16, "roll": .9, "stride": (5.4, .32)},
     # the free hand hangs open in front of him, the other one keeps the sack shut
-    "Rest": {"Left": (-.74, -.98, -1.62, .30, -.42, -1, -.55, .80, -.30, .18, .25), "Right": (.88, -.98, -1.34, -.80, .52, -.10, .05, .20, -1, 1, 0), "Cam": (0, 0, 0, 0, 0, 0), "Brim": (0, 0, 0), "Sack": (.02, .36, -.02, 42, 0, -34), "Bag": (.9, -2.6, -1.0, 0, 1, 0),
+    "Rest": {"Left": (-.74, -.98, -1.62, .30, -.42, -1, -.55, .80, -.30, .18, .25), "Right": (.88, -.98, -1.34, -.80, .52, -.10, .05, .20, -1, 1, 0), "Cam": (0, 0, 0, 0, 0, 0), "Brim": (0, 0, 0), "Sack": (.12, -.06, .10, 6, 62, 0), "Bag": (.9, -2.6, -1.0, 0, 1, 0),
              "Held": (0, 0, 0), "Lead": (0, 0, 0), "Exact": (0, 0, 0), "SackDir": (.12, -.66, .74), "Sack1": (0, 0, 0)},   # Held: the whole sack hangs on his fist and points along SackDir; Lead and Exact as in moves.py
     "Bag": ("Sack", "Sack1"), "Keep": ("Sack", "SackInside"),   # the sack itself, the one on his body: it has its weight here too (Client/Sack) and opens for the counting
     "Run": {"Left": (-.70, -.80, -1.85, .20, -.02, -1, -.45, .90, .05, .05, .55), "Cam": (-3, 0, 0, 0, -.25, 0)},
@@ -55,7 +60,8 @@ VIEW = {
         "Swing": {"long": 2.1, "blendOut": .45, "keys": [
             (0, {}),
             (.20, {"Right": (1.05, -.25, -1.05, .10, .95, -.20, .30, .20, -.95, 1, 0), "Held": (1, 0, 0), "SackDir": (.40, .10, .90), "Sack1": (-22, 0, 0), "Left": (-.80, -.80, -1.60, .20, .10, -1, -.55, .80, -.10, .1, .6), "Cam": (1, -4, 0, 0, .05, .05)}),
-            (.52, {"Right": (1.75, -.05, -.55, .85, .35, .10, .20, .85, -.30, 1, 0), "Exact": (.5, 0, 0), "Held": (1, 0, 0), "SackDir": (.45, -.30, .85), "Sack1": (-70, 0, -10), "Left": (-.55, -.55, -1.95, .45, .15, -.90, -.30, .90, .05, .05, .9), "Cam": (2, -9, -4, 0, .1, .2), "Brim": (4, 0, 0)}),
+            # his fist stays in the picture while he winds up (it was far out to the right, and the sack then came out of nowhere)
+            (.52, {"Right": (1.30, .12, -1.00, .85, .35, .10, .20, .85, -.30, 1, 0), "Exact": (.5, 0, 0), "Held": (1, 0, 0), "SackDir": (.45, -.30, .85), "Sack1": (-70, 0, -10), "Left": (-.55, -.55, -1.95, .45, .15, -.90, -.30, .90, .05, .05, .9), "Cam": (2, -9, -4, 0, .1, .2), "Brim": (4, 0, 0)}),
             (.72, {"Right": (.45, -.42, -2.15, -.15, .05, -1, .20, .95, .05, 1, 0), "Exact": (1.6, 0, 0), "Held": (1, 0, 0), "SackDir": (.25, .02, -.95), "Sack1": (-84, 0, 14), "Left": (-1.5, -.9, -.7, -.5, -.3, -.6, -.5, .8, 0, .1, .8), "Cam": (-3, 6, 4, 0, -.2, -.35), "Brim": (-5, 0, 0)}, "snap"),
             (.86, {"Right": (-1.05, -.55, -1.55, -.95, .05, -.40, -.10, .95, .10, 1, 0), "Exact": (1.6, 0, 0), "Held": (1, 0, 0), "SackDir": (-.96, -.10, -.20), "Sack1": (-84, 0, 16), "Left": (-1.7, -1.1, -.6, -.5, -.3, -.6, -.5, .8, 0, .1, .8), "Cam": (-4, 13, 6, 0, -.25, -.3), "Brim": (-4, 0, 0)}),
             (1.15, {"Right": (-.80, -1.05, -1.35, -.60, -.55, -.50, -.40, .80, -.20, 1, 0), "Lead": (.5, 0, 0), "Held": (1, 0, 0), "SackDir": (-.50, -.84, -.15), "Sack1": (-80, 0, -6), "Left": (-1.4, -1.2, -.7, -.4, -.3, -.8, -.5, .8, 0, .1, .6), "Cam": (-7, 9, 5, 0, -.35, -.2)}),

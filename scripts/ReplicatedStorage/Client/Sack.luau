@@ -49,7 +49,11 @@ local function unit(v)
 	return v.Magnitude > 1e-6 and v.Unit or V3(0, -1, 0)
 end
 local function along(d, n)
-	local z = d:Cross(n).Unit
+	local z = d:Cross(n)
+	if z.Magnitude < 1e-4 then
+		z = d:Cross(math.abs(d.Y) < 0.9 and Vector3.yAxis or Vector3.xAxis)
+	end
+	z = z.Unit
 	return CFrame.fromMatrix(Vector3.zero, d, z:Cross(d), z)
 end
 
@@ -136,7 +140,13 @@ function Sack.step(self, dt, w)
 	goals[5] = M * rest[5]
 	-- open: it hangs from the middle of its mouth, his fist is at the edge of it, and it is shorter: the cloth that was gathered in
 	-- his fist is the rim now
+	-- However suddenly a move asks for it, the mouth takes about 0.4 s to open and 0.3 s to shut: cloth is never somewhere else at once
 	local op = clamp(w.open or 0, 0, 1)
+	if self.op and not w.still then
+		local by = dt * (op > self.op and 2.6 or 3.2)
+		op = self.op + clamp(op - self.op, -by, by)
+	end
+	self.op = op
 	local k = op * op * (3 - 2 * op)
 	local out, mouth = unit(w.out or Vector3.yAxis), w.mouth or p
 	local short, longs = 1, self.longs
@@ -191,17 +201,33 @@ function Sack.step(self, dt, w)
 		skin(self, NAMES[i], here[i], joined)
 	end
 	-- its sides: rounder the more is in it, when its weight lies on the ground, and when it is pushed together
-	local fat = (max(w.fat or 0, min((w.count or 0) * 0.13, 0.5)) + 0.26 * heft.squash - 0.06 + 0.5 * (1 - short)) * size
+	local full = min((w.count or 0) * 0.13, 0.5) -- somebody new in it: it fills out in a moment, not in one frame
+	if self.full and not w.still then
+		full = self.full + clamp(full - self.full, -0.6 * dt, 0.6 * dt)
+	end
+	self.full = full
+	local fat = (max(w.fat or 0, full) + 0.26 * heft.squash - 0.06 + 0.5 * (1 - short)) * size
 	for _, side in SIDES do
 		skin(self, side[1], here[3] * CF(side[2] * fat), joined)
 	end
 	-- its mouth: two rings of bones, each turned as a whole until it faces out of the mouth, so nothing can flip over
+	-- It faces where the move wants it only as far as the sack has really got there: while it still swings down from his shoulder
+	-- its mouth looks along the cloth. So a ring never has to turn more than about a sixth of a circle, and nothing can flip over
 	local down = unit(X[2] - X[1])
-	local way = unit((-down):Lerp(out, k))
+	local way
+	-- How far the sack has got there is read from its mouth to its middle, not from its first piece: open, that piece is a third
+	-- of a stud long, and his knee, striding into the sack as he gets up from counting and walks off, tipped it over. The mouth
+	-- followed it, a quarter turn in four frames, and the loose end flipped to the other side (1.4 studs in one frame, in a round)
+	local hangs = unit(X[1] - X[3]):Dot(out)
+	local got = smooth(-0.2, 0.6, hangs)
+	self.faces = hangs -- 1: it hangs from its mouth as the move wants it open. Whoever asks for open can wait for that
 	for i, ring in self.rings do
 		local up = here[i]
 		local turn = up.Rotation
-		local faces = arc(turn * ring.axis, -way) * turn
+		local now = -(turn * ring.axis) -- where this ring looks as the cloth lies
+		local to = unit(now:Lerp(out, k * got))
+		local faces = arc(now, to) * turn
+		way = way or to
 		for j = 0, 7 do
 			local name = ring.name .. j
 			local b = B[name]
@@ -218,23 +244,49 @@ function Sack.step(self, dt, w)
 			end
 		end
 	end
-	-- the end he holds: shut it hangs out of his fist, open it is the bunch of rim nearest to his hand
+	-- the end he holds: shut it sticks out of his fist, open it is the bunch of rim nearest to his hand and hangs down the outside
 	local tail = B.SackTail
 	local knot = rest[1] + unit(rest[2] - rest[1]) * (bag.knot * size)
 	local turn = here[1].Rotation
+	-- which side of the mouth his hand is on. When his hand is right over the middle no side is nearer: then it stays where it was
+	local to = w.fist - X[1]
+	local side = to - way * to:Dot(way)
+	local was = self.tail
+	if not was or w.still then
+		was = side.Magnitude > 1e-3 and side.Unit or unit(way:Cross(Vector3.zAxis))
+	end
+	was -= way * was:Dot(way)
+	local fist = was.Magnitude > 1e-4 and was.Unit or unit(way:Cross(Vector3.xAxis))
+	if side.Magnitude > 0.05 * size then
+		-- It comes round to his hand along the rim, a fifth of the way in every frame and never more than 7 radians a second. Mixing
+		-- the two directions went through the middle of the mouth when his hand crossed over it (counting that starts in the middle
+		-- of a swing): the end flicked 0.85 studs in one frame. Now a whole half turn takes half a second
+		local want = side.Unit
+		local angle = math.acos(clamp(fist:Dot(want), -1, 1))
+		if angle > 1e-3 and not w.still then
+			local by = min(angle * (1 - math.exp(-14 * dt)), 7 * dt)
+			fist = CFrame.fromAxisAngle(way, way:Dot(fist:Cross(want)) < 0 and -by or by) * fist
+		elseif w.still then
+			fist = want
+		end
+	end
+	self.tail = fist
+	local round = unit(way:Cross(fist)) -- along the rim there: square to everything the end points along on its way over
 	if k < 1e-3 then
 		skin(self, "SackTail", here[1], joined)
 	else
-		local fist = w.fist - X[1]
-		fist = unit(fist - way * fist:Dot(way) + down * 1e-3)
-		local hangs = arc(turn * unit(unit(tail.at - knot) * 0.4 + V3(0, -1, 0)), unit(fist * 0.3 - way)) * turn -- down the outside of the sack, under his hand
-		skin(self, "SackTail", CF((here[1] * knot):Lerp(X[1] + fist * (self.rings[1].wide - 0.1 * size), k)) * turn:Lerp(hangs, k) * CF(-knot), joined)
+		-- it tips over the rim: from out of his fist, outwards past his hand, down the outside. Never the short way through the mouth
+		local from = turn * unit(tail.at - knot)
+		local over = unit(from * (1 - k) ^ 2 + fist * (2 * k * (1 - k)) + unit(fist * 0.3 - way) * k ^ 2)
+		local hangs = along(over, round) * along(from, round):Inverse() * turn
+		skin(self, "SackTail", CF((here[1] * knot):Lerp(X[1] + fist * (self.rings[1].wide - 0.1 * size), k)) * hangs * CF(-knot), joined)
 	end
 	-- the bones in it: deep in the bag while it is shut, up in its mouth when it is open
 	local rise = smooth(0.45, 1, k)
 	local deep, axis = ((X[3] + X[4]) / 2):Lerp(X[1], rise), unit(unit(X[2] - X[4]):Lerp(way, rise))
-	local side = unit(axis:Cross(Vector3.zAxis))
-	self.inside = CFrame.fromMatrix(deep, side, axis, side:Cross(axis))
+	local across = round:Cross(axis) -- towards his hand
+	across = across.Magnitude > 0.05 and across.Unit or unit(axis:Cross(Vector3.zAxis))
+	self.inside = CFrame.fromMatrix(deep, across, axis, across:Cross(axis))
 	self.k, self.short = k, short
 end
 

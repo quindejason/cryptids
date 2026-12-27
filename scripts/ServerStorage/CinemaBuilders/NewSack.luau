@@ -16,7 +16,7 @@ local OLD = { "Sack", "SackNeck", "SackOpen", "SackInside" }
 return function(file, body)
 	local main = body == nil
 	body = body or ReplicatedStorage.Cryptids.ElSilbon
-	if body:FindFirstChild("Sack") and body.Sack:FindFirstChild("RimA0", true) then
+	if body:FindFirstChild("RimA0", true) then
 		return body, "it has the new sack already"
 	end
 	if type(file) == "number" then
@@ -34,8 +34,8 @@ return function(file, body)
 		raw:ScaleTo(size)
 	end
 	-- where the file belongs: its bone Sack3 goes where the old sack has it, and Sack1 has to fit then too
-	local shift = old:FindFirstChild("Sack3", true).WorldPosition - raw:FindFirstChild("Sack3", true).WorldPosition
-	local off = (old:FindFirstChild("Sack1", true).WorldPosition - raw:FindFirstChild("Sack1", true).WorldPosition - shift).Magnitude
+	local shift = body:FindFirstChild("Sack3", true).WorldPosition - raw:FindFirstChild("Sack3", true).WorldPosition
+	local off = (body:FindFirstChild("Sack1", true).WorldPosition - raw:FindFirstChild("Sack1", true).WorldPosition - shift).Magnitude
 	assert(off < 0.03 * size, ("The file is turned or scaled differently from the body: Sack1 is %.2f studs off"):format(off))
 	local skin = old:FindFirstChildOfClass("SurfaceAppearance")
 	local made = {}
@@ -69,6 +69,23 @@ return function(file, body)
 			p:Destroy()
 		end
 	end
+	-- a skin only follows bones in the part it is joined to: the old sack's bones lie in his chest. They go, and the new ones
+	-- come in their place, each one by itself (Client/Sack places every bone from the root part, none hangs on another)
+	for _, b in chest:GetChildren() do
+		if b:IsA("Bone") and (string.sub(b.Name, 1, 4) == "Sack" or b.Name == "Open") then
+			b:Destroy()
+		end
+	end
+	local bones = 0
+	for _, b in raw:GetDescendants() do
+		if b:IsA("Bone") then
+			local at = b.WorldCFrame + shift
+			b.Parent = chest
+			b.CFrame = chest.CFrame:ToObjectSpace(at)
+			bones += 1
+		end
+	end
+	assert(bones >= 24, "The file has only " .. bones .. " bones")
 	for _, p in made do
 		p.Parent = body
 		local weld = Instance.new("Weld")

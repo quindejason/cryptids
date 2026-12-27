@@ -13,6 +13,7 @@ local ElSilbon = {
 	runLean = 13,
 	load = { 4, -5 },
 	turnLead = 5,
+	killIn = 0.32,
 	bob = 0,
 	sway = 0.016,
 	heft = { drop = 0.004, surge = 0.003, chest = 1, roll = 0.7, head = 0.6, arm = 1.4, lag = 0.1, idle = 1, sack = 3 },
