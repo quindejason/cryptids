@@ -63,7 +63,7 @@ How each monster is meant to play, with sources: [`../method/monster-styles.md`]
 - **After his notes:** four threads with two monsters each. This one: Mothman (with his map), then a pass over Bigfoot. Maps thread: Wendigo, Yeti. Skinwalker thread: Skinwalker, El Silbon. A new one: Chupacabra, Krampus. Only this thread saves the shared place.
 - **Questions put to him:** do the Wendigo's antlers cover too much of his view, and is the Skinwalker's disguise fun to play against.
 - Films and new sounds come after all eight monsters.
-- **The Wendigo is on his new map now,** film repaired, both sides played with bots. The Yeti still has his old one.
+- **The Wendigo is on his new map now,** film repaired, both sides played with bots. **The Yeti's new mission and map are finished and handed over** (27 Dec, 00:40 ET), next: into the shared place, then Brady's notes, then his opening film.
 
 ## Open, in this order
 0. **Mothman's mission** is written and played with stand-ins (power at boxes, ways over the river, across before they fall). It waits for his new map (maps thread, `other-four/3-mothman.md`).

@@ -53,6 +53,10 @@ Art.Sheet = {} -- name -> which picture, where it isn't Art.Icons
 for i, name in { "HandBell", "Whip", "HotFat", "Juniper", "Camera", "Crouch", "ElSilbon", "Wendigo", "Krampus", "StormLamp", "Salt", "Bucket" } do
 	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128, Art.Second
 end
+-- The Yeti's two (art/ui/icons_khangri.png)
+for i, name in { "Dynamite", "Wire" } do
+	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) * 128, 0), "rbxassetid://96826384499301"
+end
 -- The third (art/ui/icons_fork.png): what there is to do on Bigfoot's map
 Art.Fork = "rbxassetid://79247625987932"
 for i, name in { "Logs", "Pump", "Wheel", "Bridge" } do

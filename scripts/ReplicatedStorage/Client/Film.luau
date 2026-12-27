@@ -351,7 +351,7 @@ function Film.ready(id, map)
 	end
 	Film.finish()
 	local make = Films:FindFirstChild(id)
-	if not (make and map) then
+	if not (make and map) or View.Config.Cryptids[id].Film == 0 then -- 0 = its film tells an old mission: only the title
 		return nil
 	end
 	local self = setmetatable({ id = id, map = map, c = map:GetPivot().Position, cast = {}, back = {}, hidden = {}, frame = 1, index = 0, shown = 0 }, Set)

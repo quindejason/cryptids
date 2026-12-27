@@ -14,7 +14,7 @@
        Plunger1..2  the blasting box beside a tunnel (1 = east, 2 = west), with its Handle: that goes down by 1.7.  Tunnel1..2 = Shut and Open, what lies in its mouth
        Exit1..2, ExitLamp1..2, Bar1..2, Lights1..2 (the lamps in that tunnel): for Game/Leave
        Hide1..n, Box1..n, Topple1..n   as on every map, see Forge
-     Points.Den = where he sleeps. ]]
+]]
 local K = require(script.Parent.MapKit)
 local Forge = require(script.Parent.Forge)
 local V3, CF, rgb, deg, ease = Vector3.new, CFrame.new, Color3.fromRGB, K.deg, K.ease
@@ -58,8 +58,8 @@ for _, h in HOUSES do
 end
 -- The line, clockwise from the west tunnel. A string = a task: S = a slide, P = a pole with a joint board
 local LINE = {
-	{ -168, 14 }, { -152, -4 }, { -150, -35, "S1" }, { -147, -74 }, { -128, -108, "P1" }, { -88, -130 }, { -48, -138, "S2" }, { -14, -128 }, { 20, -116, "P2" }, { 56, -134 }, { 92, -150, "S3" }, { 116, -124 }, { 126, -94 }, { 150, -72, "P3" },
-	{ 163, -44 }, { 168, -14 }, { 160, 26 }, { 158, 64, "S4" }, { 146, 98 }, { 134, 132 }, { 108, 150, "P4" }, { 72, 144 }, { 36, 128, "S5" }, { -4, 142 }, { -44, 150, "P5" }, { -84, 140 }, { -122, 118, "S6" }, { -140, 86 }, { -150, 50, "P6" },
+	{ -168, 7 }, { -152, -4 }, { -150, -35, "S1" }, { -147, -74 }, { -128, -108, "P1" }, { -78, -132 }, { -48, -138, "S2" }, { -14, -128 }, { 20, -116, "P2" }, { 56, -134 }, { 92, -150, "S3" }, { 116, -124 }, { 126, -94 }, { 150, -72, "P3" },
+	{ 163, -44 }, { 168, -7 }, { 160, 26 }, { 158, 64, "S4" }, { 146, 98 }, { 128, 138 }, { 108, 150, "P4" }, { 64, 142 }, { 36, 128, "S5" }, { -4, 142 }, { -44, 150, "P5" }, { -84, 140 }, { -120, 126, "S6" }, { -140, 86 }, { -150, 50, "P6" },
 }
 -- the paths: from, to, half their width. The first ones run beside the line
 local RING = {
@@ -71,10 +71,10 @@ local WAYS = {
 	{ -140, 0, -92, -8, 3.5 }, { -92, -8, -44, 4, 3.5 }, { -92, -8, -88, -60, 3.5 }, { -88, -60, -80, -116, 3.5 }, { -88, -60, -132, -64, 3 }, { -88, -60, -40, -56, 3.5 }, { -40, -56, 6, -50, 3.5 }, { -40, -56, -48, -122, 3.5 }, -- the west, over the open pass
 	{ -92, -138, -92, -156, 4 }, { -80, -116, -92, -138, 4 }, { -92, -138, -124, -124, 3 }, { -92, -138, -48, -152, 3 }, { -48, -152, -8, -142, 3 }, -- the den
 	{ 24, -104, 24, -136, 4 }, { 6, -50, 20, -104, 3.5 }, { 6, -50, 48, -60, 3.5 }, { 48, -60, 54, -118, 3.5 }, { 48, -60, 52, -40, 3.5 }, { 52, -40, 48, 4, 3.5 }, { 48, -60, 112, -84, 3.5 }, { 88, -68, 104, -20, 3.5 }, { 104, -20, 148, -34, 3.5 }, { 104, -20, 48, 4, 3.5 }, -- monastery, shepherd
-	{ 112, -84, 122, -124, 3.5 }, { 104, -112, 122, -124, 3.5 }, { 122, -124, 130, -150, 3.5 }, { 130, -150, 156, -146, 3.5 }, { 130, -150, 108, -168, 3 }, { 108, -168, 58, -158, 3 }, { 170, -124, 172, -92, 3.5 }, { 172, -92, 136, -60, 3 }, -- the upper farm
+	{ 112, -84, 122, -124, 3.5 }, { 104, -112, 122, -124, 3.5 }, { 122, -124, 130, -150, 3.5 }, { 130, -150, 156, -146, 3.5 }, { 130, -150, 108, -168, 3 }, { 108, -168, 58, -158, 3 }, { 170, -124, 172, -92, 3.5 }, { 172, -92, 122, -74, 3 }, -- the upper farm
 	{ 104, -20, 104, 30, 3.5 }, { 104, 30, 142, 34, 3.5 }, { 104, 30, 48, 44, 3.5 }, { 48, 4, 48, 44, 3.5 }, { 104, 30, 92, 64, 3 }, { 92, 64, 94, 114, 3 }, { 94, 114, 124, 122, 4 }, { 94, 114, 104, 136, 3.5 }, { 142, 66, 92, 64, 3 }, -- the village
-	{ 124, 122, 142, 138, 4 }, { 124, 122, 146, 106, 3.5 }, { 104, 136, 118, 172, 3.5 }, { 118, 172, 140, 178, 3 }, { 118, 172, 82, 172, 3.5 }, { 82, 172, 76, 152, 3.5 }, { 76, 152, 70, 132, 3.5 }, { 76, 152, 20, 146, 4 }, { 20, 146, 38, 111, 4 }, { 20, 146, -2, 126, 3.5 }, -- the camp
-	{ 48, 44, 44, 76, 3.5 }, { 44, 76, 38, 111, 3.5 }, { 44, 76, -4, 74, 3.5 }, { -4, 74, -50, 74, 3.5 }, { -36, 46, -50, 74, 3.5 }, { -44, 4, -36, 46, 3.5 }, { 44, 76, 54, 100, 3 }, { 54, 100, 70, 132, 3 }, -- the tea house
+	{ 124, 122, 142, 138, 4 }, { 124, 122, 146, 106, 3.5 }, { 104, 136, 122, 148, 3.5 }, { 122, 148, 118, 172, 3.5 }, { 118, 172, 140, 178, 3 }, { 118, 172, 82, 172, 3.5 }, { 82, 172, 76, 152, 3.5 }, { 76, 152, 70, 132, 3.5 }, { 76, 152, 20, 146, 4 }, { 20, 146, 16, 119, 4 }, { 20, 146, -2, 126, 3.5 }, -- the camp
+	{ 48, 44, 44, 76, 3.5 }, { 44, 76, 38, 111, 3.5 }, { 44, 76, -4, 74, 3.5 }, { -4, 74, -50, 74, 3.5 }, { -36, 46, -50, 74, 3.5 }, { -44, 4, -36, 46, 3.5 }, { 44, 76, 46, 98, 3 }, { 46, 98, 52, 120, 3 }, -- the tea house
 	{ -50, 74, -46, 108, 3.5 }, { -46, 108, -40, 136, 3.5 }, { -46, 108, -78, 126, 3 }, { -110, 78, -126, 82, 3.5 }, { -110, 78, -106, 38, 3 }, { -106, 38, -136, 50, 3 }, { -106, 38, -44, 4, 3.5 }, { -106, 38, -92, -8, 3.5 },
 	{ -140, 120, -108, 106, 4 }, { -140, 120, -134, 158, 3.5 }, { -134, 158, -84, 166, 3.5 }, { -84, 166, -78, 126, 3 }, { -84, 166, -36, 172, 3.5 }, { -36, 172, 2, 180, 3 }, { -36, 172, -40, 136, 3 }, -- the quarry and the south
 }
@@ -141,7 +141,7 @@ local function den(x, z) -- how far outside the rock over his cave
 end
 local function gate(x, z) -- how far into the mountain beside a tunnel: straight there, above 0 = rock
 	local g = x > 0 and GATES[1] or GATES[2]
-	return math.abs(z - g[2]) < 25 and math.abs(x) - 197.6 or nil
+	return math.abs(z - g[2]) < 25 and math.abs(x) - 199.6 or nil
 end
 local function far(x, z)
 	return math.max(math.abs(x), math.abs(z))
@@ -226,8 +226,8 @@ local function height(x, z)
 		wall = 34 * ease(0, 13, e) + 1.5 * math.max(0, e - 8) + 9 * ease(4, 20, e) * math.noise(x / 12, z / 12, 31)
 		local near = x > 0 and GATES[1] or GATES[2]
 		if math.abs(x) > 170 then
-			wall *= math.max(ease(198, 206, math.abs(x)), ease(25, 34, math.abs(z - near[2]))) -- it doesn't lean over the portal
-			wall = math.max(wall, math.abs(z - near[2]) < 34 and math.abs(x) > 197.6 and 31 or 0)
+			wall *= math.max(ease(200, 208, math.abs(x)), ease(25, 34, math.abs(z - near[2]))) -- it doesn't lean over the portal
+			wall = math.max(wall, math.abs(z - near[2]) < 34 and math.abs(x) > 199.6 and 31 or 0)
 		end
 	end
 	y += wall
@@ -250,7 +250,7 @@ return function(centre, id)
 		elseif e > 1 then
 			return G.Snow
 		elseif up < 1.4 then
-			return up > -6 and G.Rock or G.Snow
+			return (up > -6 or math.abs(x - DEN[1]) < 13) and G.Rock or G.Snow -- no snow on the ceiling of his mouth
 		elseif lake(x, z) < 1 or stream(x, z) < 5.4 or fall(x, z) < 0 then
 			return G.Ice
 		end
@@ -273,12 +273,12 @@ return function(centre, id)
 	end
 	for _, g in GATES do
 		local e = math.sign(g[1])
-		carve({ g[1] - e * 4, g[2] }, { g[1] + e * 38, g[2] }, 21, 18, g[4])
+		carve({ g[1] + e * 2.4, g[2] }, { g[1] + e * 44, g[2] }, 21, 20.4, g[4] - 2.4) -- the ground shows two studs above where it is cut
 	end
 	local FLOOR = base(-154) + 0.1 -- of his den
-	carve({ DEN[1], -146 }, { DEN[1], -184 }, 15, 14, FLOOR)
+	carve({ DEN[1], -146 }, { DEN[1], -184 }, 15, 17, FLOOR - 3)
 	Terrain:FillBall(b:cf(DEN[1], FLOOR + 7.5, -176).Position, 12.5, M.Air)
-	carve({ DEN[1] + 4, -174 }, { DEN[1] + 40, -168 }, 8, 9.4, FLOOR) -- the low passage: too low for him
+	carve({ DEN[1] + 4, -174 }, { DEN[1] + 40, -168 }, 11, 13.5, FLOOR - 3.6) -- the low passage: too low for him
 	b:block(V3(34, 1, 44), b:cf(DEN[1] + 6, FLOOR - 0.6, -168), { Name = "Floor", Transparency = 1 })
 
 	local f = Forge.on(b, PACKS, { Notes })
@@ -379,7 +379,7 @@ return function(centre, id)
 			end
 			b:block(V3(22, 1, 44), cf * CF(0, -0.5, 18), { Name = "Floor", Transparency = 1 })
 			b:block(V3(20, 18, 1), cf * CF(0, 8, 37), { Name = "Wall", Transparency = 1 })
-			local glow = b:bit(V3(18, 16, 0.4), cf * CF(0, 8, 38), rgb(150, 178, 214), M.Neon, { Name = "Daylight", CastShadow = false, Transparency = 0.25 }) -- the far end: moonlight on snow
+			local glow = b:bit(V3(18, 16, 0.4), cf * CF(0, 8, 38), rgb(150, 160, 174), M.Neon, { Name = "Daylight", CastShadow = false }) -- the far end: moonlight on snow
 			b:light(glow, rgb(170, 196, 232), 26, 1.2)
 		end)
 		local q = cf * CF(0, 0, -10)
@@ -404,17 +404,16 @@ return function(centre, id)
 		into(lampAt, function()
 			f:lamp(cf * CF(0, 23.8, -3.2), 60, 2.2, { off = true })
 		end)
-		b:group("Lights" .. i, function(m)
-			m.Parent = b.props
+		b:group("Lights" .. i, function()
 			for k = 0, 2 do
 				f:lamp(cf * CF(0, 14.6, 5 + k * 9), 28, 1.2, { off = true })
 			end
-		end)
+		end).Parent = b.props
 		-- the blasting box, off the lane that leads in. You look at the tunnel's side while you push
 		local w = POSTS[i]
 		local post = b:cf(w[1], base(w[2]) + 0.1, w[2], w[3])
 		b:group("BlastPost", function()
-			f:raise("BlastPost", post, { words = { "BLASTING", "SpecialElite", rgb(120, 30, 24) } })
+			f:raise("BlastPost", post, { s = V3(1, 0.86, 1), words = { "BLASTING", "SpecialElite", rgb(120, 30, 24) } })
 		end)
 		b:clear(w[1], w[2], 10)
 		local box = ghost("Plunger" .. i, V3(2.6, 2.6, 2), post * CF(0, 1.6, 0))
@@ -581,7 +580,7 @@ return function(centre, id)
 				end
 			end
 			for e = -1, 1, 2 do
-				local roof = b:cf(w[1] + e * 2, base(w[2]) + 11.6, w[2] + 3).Position
+				local roof = b:cf(w[1] + e * 2, base(w[2]) + 11.1, w[2] + 3).Position
 				b:cable(tops[near][e].Position, roof, 1.2, 0.13, e < 0 and RED or BLACK)
 				b:cable(roof, b:cf(g[1], g[4], g[2], g[3]) * CF(e * 8.6, 17, -2.2).Position, 2, 0.13, e < 0 and RED or BLACK)
 			end
@@ -599,11 +598,10 @@ return function(centre, id)
 		f:raise("PineGear/Chest", c * CF(-1, 0, -8.6) * deg(0, 180))
 		standing(c * CF(3.4, 0.05, 2), 26, 1)
 		standing(b:cf(DEN[1] + 26, FLOOR + 0.05, -169.4), 14, 0.9)
-		for i, p in { { -108, -151, 20 }, { -76, -150, 150 } } do -- ice before its mouth
+		for i, p in { { -108, -151, 20 }, { -73, -158, 150 } } do -- ice before its mouth
 			stand("SeracB", p[1], p[2], p[3], -1, 6)
 		end
 	end)
-	b:point(b.points, "Den", DEN[1], -170)
 
 	---------------------------------------------------------------- the ice fall: lanes between blocks of ice, nothing keeps a track
 	b:group("IceFall", function()
@@ -628,7 +626,7 @@ return function(centre, id)
 		stand("PlaneWing", 20, 34, 70, -0.1, 10)
 		standing(tail * CF(0, 2, 6), 22, 1.2)
 		f:raise("PuebloGoods/Trunk", b:at(2, 4, 40, -0.1))
-		f:raise("PineGear/Crate", b:at(30, 24, 70, -0.1))
+		f:raise("PineGear/Crate", b:at(35, 28, 70, -0.1))
 		for _, p in { { -22, -6, 30 }, { 40, -4, 110 } } do
 			stand("IceLow", p[1], p[2], p[3], -0.3, 6)
 		end
@@ -657,13 +655,13 @@ return function(centre, id)
 		f:raise("Pyramid", cf)
 		b:clear(94, 160, 13)
 		standing(cf * CF(-2.4, 0.1, 2), 22, 1.3)
-		stand("PineGear/CampFire", 40, 146, 0, -0.1, 5)
+		stand("PineGear/CampFire", 48, 138, 0, -0.1, 5)
 		stand("PineGear/Sacks", 6, 144, 40, -0.1, 4)
 		f:lay("Tins", b:at(34, 150, 30, 0))
 	end)
 	b:group("Quarry", function()
-		stand("Drill", -136, 142, 70, -0.05, 5)
-		stand("Reel", -146, 146, 10, -0.05, 4)
+		stand("Drill", -146, 142, 70, -0.05, 5)
+		stand("Reel", -150, 156, 10, -0.05, 4)
 		stand("MineCart", -122, 148, 20, -0.05, 5)
 		stand("DynamiteBox", -148, 98, 200, -0.05, 4)
 		stand("PineGear/WheelBarrow", -132, 132, 60, -0.05, 4)
@@ -674,32 +672,36 @@ return function(centre, id)
 	end)
 
 	---------------------------------------------------------------- monastery, praying walls, village
-	local function flags(x0, z0, h0, x1, z1, h1) -- a string of flags between two points
+	local function flags(x0, z0, h0, x1, z1, h1, mast, free) -- a string of flags between two points. mast = one stands at its end, free = none in between
 		local p, q = b.centre + V3(x0, b:y(x0, z0) + h0, z0), b.centre + V3(x1, b:y(x1, z1) + h1, z1)
 		local d = q - p
 		local n = math.max(1, math.round(d.Magnitude / 26))
 		for i = 0, n - 1 do
 			local a, c = p + d * (i / n), p + d * ((i + 1) / n)
 			f:lay("FlagSpan", CFrame.fromMatrix((a + c) / 2, (c - a).Unit, V3(0, 1, 0)), V3((c - a).Magnitude / 26, 1, 1), { shadow = false })
-			if i > 0 then
+			if i > 0 and not free then
 				f:raise("FlagMast", CF(a.X, b.centre.Y + b:y(a.X - b.centre.X, a.Z - b.centre.Z) - 0.2, a.Z), { s = V3(0.8, h0 / 21, 0.8) })
+			end
+			if mast and i == n - 1 then
+				f:raise("FlagMast", b:at(x1, z1, 0, -0.2), { s = V3(0.8, h1 / 21, 0.8) })
+				b:clear(x1, z1, 3)
 			end
 		end
 	end
 	b:group("Holy", function()
-		for _, p in { { 60, -96, 0 }, { -8, -76, 45 }, { 92, 38, 20 } } do
+		for _, p in { { 60, -96, 0 }, { -8, -76, 45 }, { 80, 52, 20 } } do
 			stand("Chorten", p[1], p[2], p[3], -1.2, 10)
 		end
 		for _, p in { { 38, -86, 100 }, { 34, -74, 100 }, { 70, -72, 10 }, { 92, -92, 60 }, { -28, -104, 160 }, { 62, 26, 80 }, { -54, 32, 120 }, { 2, -130, 70 } } do
 			stand("Mani", p[1], p[2], p[3], -0.2, 6)
 		end
-		for _, p in { { -4, -150 }, { 52, -146 }, { 114, -60 }, { -46, 62 } } do
+		for _, p in { { -6, -139 }, { 54, -137 }, { 114, -60 }, { -46, 62 } } do
 			stand("FlagMast", p[1], p[2], b:r(0, 360), -0.3, 3)
 		end
-		flags(-4, -150, 20, 52, -146, 20)
-		flags(60, -96, 18, 34, -84, 12)
-		flags(-46, 62, 19, -8, 84, 12)
-		for _, p in { { -120, -16 }, { -60, -100 }, { 30, -66 }, { 124, -40 }, { 74, 60 }, { -24, 60 }, { -92, 40 }, { -150, -84 } } do
+		flags(-6, -139, 20, 54, -137, 20, false, true)
+		flags(60, -96, 18, 36, -92, 13, true)
+		flags(-46, 62, 19, -16, 84, 13, true)
+		for _, p in { { -120, -16 }, { -60, -100 }, { 30, -66 }, { 124, -40 }, { 69, 65 }, { -24, 60 }, { -92, 40 }, { -150, -84 } } do
 			stand("Cairn", p[1], p[2], b:r(0, 360), -0.2, 3)
 		end
 	end)
@@ -713,27 +715,26 @@ return function(centre, id)
 				end
 			end
 		end
-		wall(118, 72, 0, 3)
 		wall(118, 48, 6, 3)
 		wall(98, 122, 90, 1)
 		wall(66, 74, 0, 3)
-		wall(58, 118, 0, 2)
-		wall(124, 160, 90, 2)
+		wall(66, 120, 0, 1)
+		wall(130, 160, 90, 2)
 		wall(146, 178, 0, 2)
-		wall(138, -98, 0, 3)
+		wall(138, -103, 0, 3)
 		wall(122, -146, 90, 2)
 		wall(176, -146, 90, 1)
-		wall(-52, 100, 0, 2)
+		wall(-50, 100, 0, 2)
 		wall(-94, 50, 0, 2)
 		stand("TirolThings/WoodStack", 98, 104, 90, -0.1, 5)
-		stand("TirolThings/Trough", 142, 134, 30, -0.1, 4)
-		stand("TirolThings/Well", 114, 116, 0, -0.1, 5)
-		stand("TirolThings/Sledge", 86, 126, 40, -0.05, 5)
-		stand("TirolThings/WoodStack", -52, 88, 90, -0.1, 5)
-		stand("PineGear/ChopBlock", -48, 96, 30, -0.1, 3)
-		stand("Privy", 126, 98, 200, -0.1, 6)
-		stand("Privy", -96, 108, 170, -0.1, 6)
-		stand("Privy", 124, -160, 90, -0.1, 6)
+		stand("TirolThings/Trough", 152, 130, 30, -0.1, 4)
+		stand("TirolThings/Well", 92, 126, 0, -0.1, 5)
+		stand("TirolThings/Sledge", 84, 143, 40, -0.05, 5)
+		stand("TirolThings/WoodStack", -34, 104, 90, -0.1, 5)
+		stand("PineGear/ChopBlock", -37, 98, 30, -0.1, 3)
+		stand("Privy", 129, 99, 200, -0.1, 6)
+		stand("Privy", -106, 94, 170, -0.1, 6)
+		stand("Privy", 139, -163, 90, -0.1, 6)
 	end)
 	b:group("Lamps", function() -- where paths meet
 		for _, p in { { -94, -14, 90 }, { -34, -62, 0 }, { 54, -54, 180 }, { 98, -26, 0 }, { 98, 36, 90 }, { 54, 38, 0 }, { 38, 82, 200 }, { -56, 68, 0 }, { -40, 102, 90 }, { -112, 32, 0 }, { 112, 128, 180 }, { 82, 178, 0 }, { -128, 152, 0 }, { -78, 172, 180 }, { -30, 166, 90 }, { 116, -130, 0 }, { 136, -154, 90 }, { 100, -174, 0 }, { 176, -86, 0 }, { -86, -144, 0 }, { 30, -128, 180 }, { 18, -128, 180 }, { -190, 8, 0 }, { 190, -32, 0 }, { -52, -156, 0 } } do
@@ -755,12 +756,12 @@ return function(centre, id)
 
 	---------------------------------------------------------------- places to hide out in the snow, ice to jump over
 	b:group("Shelters", function()
-		for _, p in { { -120, -46, 300 }, { -28, -134, 200 }, { 84, -108, 250 }, { 120, 14, 100 }, { 62, 58, 20 }, { -30, 88, 160 }, { -72, 24, 30 }, { -152, 80, 250 }, { -62, 162, 0 } } do
+		for _, p in { { -123, -49, 300 }, { -28, -134, 200 }, { 84, -108, 250 }, { 120, 14, 100 }, { 62, 58, 20 }, { -30, 88, 160 }, { -72, 24, 30 }, { -152, 80, 250 }, { -62, 162, 0 } } do
 			if way(p[1], p[2]) > 4 and anyHouse(p[1], p[2]) > 6 then
 				stand("SnowCave", p[1], p[2], p[3], -0.3, 10)
 			end
 		end
-		for _, p in { { -84, 112, 70 }, { -58, 126, 10 }, { 88, 150, 110 }, { 132, -36, 40 }, { -16, -96, 20 } } do
+		for _, p in { { -74, 110, 20 }, { -58, 146, 10 }, { 99, 142, 110 }, { 132, -46, 40 }, { -16, -96, 20 } } do
 			lying("HollowTrunk", p[1], p[2], p[3], -0.4, 7)
 		end
 		for i, p in { { -72, -82, 0 }, { -20, -34, 60 }, { 30, -34, 120 }, { 84, -14, 30 }, { 128, 0, 0 }, { -34, 26, 80 }, { 20, 66, 20 }, { -120, 62, 140 }, { 70, 8, 200 }, { -10, -66, 10 }, { 100, -46, 70 }, { -130, 22, 20 } } do
@@ -776,8 +777,8 @@ return function(centre, id)
 		for _, w in WAYS do -- flat rocks beside the paths: a way to leave no tracks
 			for _, t in { 0.25, 0.6 } do
 				local d = V3(w[3] - w[1], 0, w[4] - w[2]).Unit
-				local x, z = w[1] + (w[3] - w[1]) * t - d.Z * (w[5] + 5), w[2] + (w[4] - w[2]) * t + d.X * (w[5] + 5)
-				if laid < 26 and way(x, z) > 2 and b:free(x, z, 6) and anyHouse(x, z) > 5 and stream(x, z) > 9 and lake(x, z) > 8 and edge(x, z) < -14 and den(x, z) > 6 then
+				local x, z = w[1] + (w[3] - w[1]) * t - d.Z * (w[5] + 6.5), w[2] + (w[4] - w[2]) * t + d.X * (w[5] + 6.5)
+				if laid < 26 and way(x, z) > 4.6 and b:free(x, z, 6) and anyHouse(x, z) > 5 and stream(x, z) > 9 and lake(x, z) > 8 and edge(x, z) < -14 and den(x, z) > 6 then
 					laid += 1
 					f:raise("FlatRock", b:at(x, z, b:r(0, 360), 0.05), { s = b:r(0.75, 1) })
 					b:clear(x, z, 6)
@@ -855,6 +856,7 @@ return function(centre, id)
 			table.insert(hides, { o.X, o.Z })
 		end
 	end
+	table.insert(hides, { 22, 54 }) -- the torn wing
 	local REACH = { Spruce1 = 6, Spruce2 = 6, Spruce3 = 5, Spruce4 = 5, SpruceYoung = 2.6, SpruceChild = 1.6, Birch1 = 6, Birch3 = 6, BirchYoung = 2.6, BlackDead = 3.6 }
 	local THICK = { Spruce1 = 1.8, Spruce2 = 1.7, Spruce3 = 1.5, Spruce4 = 1.5, SpruceYoung = 0.8, SpruceChild = 0.4, Birch1 = 1.6, Birch3 = 1.35, BirchYoung = 0.6, BlackDead = 1.2 }
 	local function open(x, z, r) -- free ground: no path, no house, no water, nothing of the line
@@ -873,7 +875,7 @@ return function(centre, id)
 		end
 		for i, p in posts do -- no bough in the wires
 			local q = posts[i % #posts + 1]
-			if (K.toLine(x, z, p[1], p[2], q[1], q[2])) < math.min(r, 5) then
+			if (K.toLine(x, z, p[1], p[2], q[1], q[2])) < math.min(r + 1, 7) then
 				return false
 			end
 		end
@@ -965,6 +967,15 @@ return function(centre, id)
 	b:point(b.points, "CryptidSpawn", DEN[1], -166) -- he comes out of his den
 	b:point(b.points, "CryptidSpawn2", 128, -164)
 	b:point(b.points, "CryptidSpawn3", -120, 160)
+	for name, to in { CryptidSpawn = { DEN[1], 0 }, CryptidSpawn2 = { 20, -20 }, CryptidSpawn3 = { 0, 0 } } do -- his first look goes over the valley, never into a cliff
+		local p = b.points[name]
+		local at = p.Position
+		if name == "CryptidSpawn" then -- on the floor of the den, not on the hill over it
+			local hit = workspace:Raycast(V3(at.X, b.centre.Y + 36, at.Z), V3(0, -24, 0))
+			at = hit and hit.Position or at
+		end
+		p.CFrame = CFrame.lookAt(at, V3(b.centre.X + to[1], at.Y, b.centre.Z + to[2]))
+	end
 	b:spread("Items", {
 		{ -100, -30 }, { -76, -50 }, { -120, -80 }, { -150, -120 }, { -104, -140 }, { -60, -146 }, { -20, -150 }, { 12, -132 }, { 44, -132 }, { 66, -88 }, { 84, -140 }, { 122, -106 }, { 140, -148 }, { 172, -110 }, { 168, -60 }, { 126, -30 },
 		{ 86, -36 }, { 44, -46 }, { 10, -38 }, { -30, -40 }, { -26, 12 }, { 34, 18 }, { 6, 38 }, { 66, 30 }, { 120, 40 }, { 172, 44 }, { 150, 80 }, { 130, 104 }, { 104, 112 }, { 86, 68 }, { 60, 84 }, { 24, 80 }, { 48, 124 }, { 80, 158 }, { 48, 178 },

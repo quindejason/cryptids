@@ -57,7 +57,7 @@ local Signs = {
 	Chained = { icon = "Run", high = true, color = Marked, edge = 0.14, head = "CHAINED", line = "He pulls you in. Get something between you and him", sound = { "LowHit", 0.3 } },
 	Noticed = { icon = "Eye", high = true, color = View.Ember, edge = 0.2, head = "HE IS LOOKING", line = "If he looks for long, he finds you", sound = { "LowHit", 0.22 } },
 	Found = { icon = "Eye", high = true, color = Marked, edge = 0.45, head = "HE FOUND YOU", line = "Get out and run", sound = { "Spotted", 0.5 } },
-	Slowed = { icon = "Run", color = View.Ember, edge = 0.25, head = "SLOWED", line = "Next time jump as the dust reaches you" },
+	Slowed = { icon = "Run", color = View.Ember, edge = 0.25, head = "SLOWED", line = "Next time jump as the dust reaches you", own = { Yeti = "Next time get away from the blast" } },
 	Jumped = { icon = "Check", color = Calm, edge = 0.1, head = "YOU JUMPED IT", line = "Keep running" },
 	Whiteout = { icon = "Eye", slash = true, color = View.Bone, edge = 0, head = "WHITEOUT", line = "You can't see him. He can still see your footprints" },
 }
@@ -81,7 +81,7 @@ local function show(name)
 	icon.ImageColor3 = s.color
 	slash.Visible, slash.BackgroundColor3 = s.slash == true, s.color
 	ringLine.Color, head.TextColor3, fill.BackgroundColor3 = s.color, s.color, s.color
-	head.Text, line.Text = s.head, s.line
+	head.Text, line.Text = s.head, s.own and s.own[View.State:GetAttribute("Cryptid")] or s.line
 	if before ~= "Freeze" and not (before == "Caught" and name == "Marked") then
 		size.Scale = 1.35
 		TweenService:Create(size, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()

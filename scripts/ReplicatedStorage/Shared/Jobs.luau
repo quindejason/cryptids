@@ -150,6 +150,34 @@ return {
 		{ kind = "stroke", n = 3, grips = "Handle", lift = { 0, 0.5 }, from = V2(0, 0.4), to = V2(0, 1.5), limit = 4.5, say = "Hold and pull the handle up. Gently", sound = "Lever", slip = "Clank", tick = "Ratchet" },
 		{ kind = "stroke", n = 1, grips = "Handle", lift = { 0.5, -1.7 }, from = V2(0, 1.4), to = V2(0, -0.7), fast = 5, say = "Now push it down, hard", sound = "Plunger", slip = "Clank" },
 	} },
+	-- The Yeti since 26 Dec 2026, evening. A rockslide: three sticks into the cracks, one quick match, and hold it to the fuse
+	Blast = { seconds = 13, pitch = 10, face = V3(0, 0, -1), out = 1, stages = {
+		{ kind = "fit", n = 3, say = "Push the dynamite into the cracks", sound = "DynamiteBox", slip = "LogDrop", pieces = {
+			{ model = "HandStick", from = V2(-1.9, -0.75), to = V2(-0.75, 0.15), into = 0.5, turn = deg(70, 0, 14) },
+			{ model = "HandStick", from = V2(1.9, -0.75), to = V2(0.7, 0.3), into = 0.5, turn = deg(70, 0, -10) },
+			{ model = "HandStick", from = V2(1.9, 0.6), to = V2(0, -0.45), into = 0.5, turn = deg(70, 0, 4) },
+		} },
+		{ kind = "stroke", n = 1, tool = "HandMatch", hold = deg(20, 0, 122), size = 1.35, scene = { "HandMatchbox", V3(0, -0.35, -0.2), deg(0, 0, 0), 1.35 }, from = V2(-1.15, -0.25), to = V2(1.15, -0.25), fast = 5, say = "Strike the match with one quick pull", sound = "FlareLit", slip = "Snap" },
+		{ kind = "stroke", n = 3, tool = "HandMatch", hold = deg(20, 0, 122), size = 1.35, sides = true, lit = true, from = V2(1.5, -0.5), to = V2(0.2, -0.1), limit = 5, say = "Hold it to the fuses", sound = "FlareLit", slip = "Snap" },
+	} },
+	-- the torn wires of the blasting line: each end to its own clamp, then screw them tight
+	Wires = { seconds = 13, pitch = 4, face = V3(0, 0, -1), out = 0.7, stages = {
+		{ kind = "fit", n = 2, say = "Drag each wire to its own clamp", sound = "FuseFit", slip = "WorkSpark", mix = true, cable = true, pieces = {
+			{ model = "HandClampA", tint = Color3.fromRGB(255, 96, 78), sign = "+", from = V2(-1.8, -0.7), to = V2(-0.86, -0.18), turn = deg(0, 180, 0) },
+			{ model = "HandClampB", tint = Color3.fromRGB(150, 150, 156), sign = "–", from = V2(1.8, -0.7), to = V2(0.86, -0.18), turn = deg(0, 180, 0) },
+		} },
+		nuts(0.42, { V2(-0.86, -0.18), V2(0.86, -0.18), V2(-0.86, 0.5), V2(0.86, 0.5) }),
+	} },
+	-- the blasting box beside a tunnel, about twenty seconds: clamp the line on, wind it until it has power, pull the handle up, and all your weight on it
+	BlastingBox = { seconds = 20, pitch = 14, lift = 3, face = V3(0, 0, -1), stages = {
+		{ kind = "fit", n = 2, say = "Clamp the line to the box", sound = "FuseFit", slip = "WorkSpark", mix = true, cable = true, pieces = {
+			{ model = "HandClampA", tint = Color3.fromRGB(255, 96, 78), sign = "+", from = V2(-1.8, -0.1), to = V2(-0.69, -1.08), turn = deg(40, 180, 0) },
+			{ model = "HandClampB", tint = Color3.fromRGB(150, 150, 156), sign = "–", from = V2(1.8, -0.1), to = V2(0.69, -1.08), turn = deg(40, 180, 0) },
+		} },
+		{ kind = "beat", n = 9, word = "WIND", say = "Wind it when the mark is in the light", sound = "Winch", slip = "Clank" },
+		{ kind = "stroke", n = 4, grips = "Handle", lift = { 0, 0.5 }, from = V2(0, 0.4), to = V2(0, 1.5), limit = 4.5, say = "Hold and pull the handle up. Gently", sound = "Lever", slip = "Clank", tick = "Ratchet" },
+		{ kind = "stroke", n = 1, grips = "Handle", lift = { 0.5, -1.7 }, from = V2(0, 1.4), to = V2(0, -0.7), fast = 5, say = "Now push it down, hard", sound = "Plunger", slip = "Clank" },
+	} },
 	-- The Wendigo: a signal fire. Split wood into the gap, one quick match, and hold it to the birch bark
 	SignalFire = { seconds = 14, pitch = 14, face = V3(0, 0, -1), out = 1, stages = {
 		{ kind = "fit", n = 3, say = "Drag the wood into the gap", sound = "LogDrop", slip = "LogDrop", pieces = {
