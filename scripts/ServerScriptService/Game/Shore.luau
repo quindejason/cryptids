@@ -302,7 +302,13 @@ function Shore.look(at)
 	if not n then
 		return nil
 	end
-	return (now.v[n] or -1) > 0 and "wet" or now.its[n] and "its" or "apart", now.level[n]
+	if (now.v[n] or -1) > 0 then
+		if at.Y > now.level[n] + OVER then -- on a high bridge: the water far below is no matter
+			return nil
+		end
+		return "wet", now.level[n]
+	end
+	return now.its[n] and "its" or "apart", now.level[n]
 end
 
 function Shore.dry(spot, from)

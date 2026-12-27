@@ -17,7 +17,7 @@ return function(map, den, size, box)
 	for z = box[3], box[4], size do
 		local row = {}
 		for x = box[1], box[2], size do
-			local what = Shore.look(c + Vector3.new(x, 0, z))
+			local what = Shore.look(Vector3.new(c.X + x, -50, c.Z + z))
 			local i, k = math.round((c.X + x - s.x0) / 2), math.round((c.Z + z - s.z0) / 2)
 			local v = s.v[i * s.deep + k]
 			table.insert(row, what == "wet" and "~" or what == "apart" and "A" or what == nil and " " or v == -1 and "=" or ".")
