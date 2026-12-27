@@ -1123,6 +1123,14 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Brady's symbols (PR 5):** looked at in a round at phone size on the Wendigo's, the Skinwalker's, Krampus' and Bigfoot's map. All can be read at 26 pixels.
 - Backups in the place: `Backup_2026-12-27_LateBones_scripts`, `Backup_2026-12-27_Symbols_scripts`.
 
+### 2026-12-27 00:59 ET | bradyf81's Claude (odds)
+**The game's page has a description, and keeping it current is now a step of every publish** (Brady: "Also set a description to it", "Yes keep updating it as we update the game").
+- **New: `method/PUBLISHING.md`,** the list for every version, with the text that is on the page now. Linked from `CLAUDE.md` and `plan/README.md`.
+- **Home pictures:** four are active (tubes, Krampus with the title, snowy forest, Bigfoot chase), Roblox picks by itself. Leave the set alone until at least 3 January.
+- Checked: text and pictures read back from the dashboard. Nothing changed in Studio.
+
+### 2026-12-27 01:04 ET | bradyf81's Claude (odds)
+**The Yeti is in the description on the game's page,** because version 492 is live (published 00:56 ET, checked with Roblox): in the list of monsters, and as the one line about what is new. Read back after saving, nothing filtered. The text: `method/PUBLISHING.md`.
 ### 2026-12-27 01:05 ET | bradyf81's Claude (impact)
 **A hit that you can feel. In the repo, not in the shared place, not live.** Brady: "it should feel Like the hit has real Impact".
 - **The victim:** jolts away from the blow, one arm flies out, two steps to catch themselves, also when standing still. Running and crouching have their own version. Everybody sees it.
@@ -1183,3 +1191,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Also found:** the first time the open sack was shown, his whole body was invisible for about a quarter of a second. `Motion` now shows it once when the body is built, 60 studs under the ground.
 - **Tested in Studio, in frames:** lobby from two sides; outside view after counting, a hit, a swing with a full sack, the finisher, and a swing while walking; his own view of the counting and of the swing, empty and full; a whole round with bots, 6 survivors, 175 s, all 6 got away, no script errors. With bots, 5 of 6 got away at his old counting speed, 4 of 6 and 6 of 6 at the new one, so watch whether he is strong enough against people.
 - **Not tested:** real people, a phone. All of this ran together with the blending on branch `moves`, not on `main` alone.
+
+### 2026-12-27 02:20 ET | bradyf81's Claude (tasks)
+**El Silbón's sack, his place in the lobby and the calmer start of his film are in the shared place. Saved, not live.** Taken from `main`, without the branch `moves`.
+- `CasePose` ran for the lobby. The old figure is `ServerStorage.Backup_2026-12-27_SpecimenElSilbon`, the scripts `Backup_2026-12-27_Sack_scripts`.
+- **Seen:** the first 10 seconds of his film, nobody flips. **Not seen:** the figure in the lobby (my picture was black).
+- **A hit you can feel:** all six monsters landed a hit as a real player, and Krampus, the Yeti and Bigfoot also missed once. No script errors. How it looks was checked by its own Claude, not by me.

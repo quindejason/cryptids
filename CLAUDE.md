@@ -51,7 +51,7 @@ Git can't merge a Studio place, and `git pull` doesn't show you what changed in 
 - **Read the live version first.** Copies in the repo can be older than Studio. If something looks half-built or just changed and nobody has claimed it, stop and ask your user.
 - **Back up before a risky change:** copy what you will change into `ServerStorage` as `Backup_<date>_<what>`, and name the backup in `CHANGELOG.md`.
 - **Export what you changed** to `scripts/` in the same push, once that folder exists.
-- **Never publish** without quindejason's permission.
+- **Never publish** without quindejason's permission. With it, follow `method/PUBLISHING.md`: after every publish the description on the game's page is brought up to date.
 
 ## Art preferences
 `ART_DIRECTION.md` is the only home for how the game should look, sound and feel.
