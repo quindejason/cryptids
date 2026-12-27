@@ -214,6 +214,14 @@ function Hands:play(name, speed)
 	end
 end
 
+-- The same two as in Client/Motion: the blow lands, or it hits nobody.
+function Hands:halt(seconds, power)
+	self.halted, self.felt = self.act and seconds or nil, { t = 0, power = power, hit = true }
+end
+function Hands:over(power)
+	self.felt = { t = 0, power = power }
+end
+
 function Hands:stop() -- it takes its ability back
 	if self.act then
 		self.act.quit = self.act.quit or 1
@@ -299,8 +307,29 @@ function Hands:plan(dt, s)
 			end
 		end
 	end
+	local felt = self.felt
+	if felt then
+		felt.t += dt
+		local t, p = felt.t, felt.power
+		if felt.hit then -- the shock runs up the arms into the view, and he leans into it
+			local k = clamp(t / 0.04, 0, 1) * exp(-9 * max(0, t - 0.04)) * cos(16 * max(0, t - 0.04)) * p
+			cam[1] -= 3.2 * k * still
+			cam[6] -= 0.16 * k * still
+			for _, n in { "Left", "Right" } do
+				now[n][3] += 0.12 * k
+			end
+		else -- pulled along by an arm that met nothing
+			local k = smooth(0, 0.2, t) * (1 - smooth(0.28, 0.85, t)) * p
+			cam[1] -= 5 * k * still
+			cam[3] += 2.2 * k * still
+			cam[5] -= 0.22 * k * still
+		end
+		self.felt = t < 0.9 and felt or nil
+	end
 	if act then
-		act.t += dt * act.speed
+		local halt = min(self.halted or 0, dt)
+		self.halted = halt > 0 and self.halted - halt or nil
+		act.t += (dt - halt) * act.speed
 		local d = act.data
 		if act.t >= d.long then
 			self.act = nil
@@ -564,6 +593,15 @@ function Hands.start(View, Bodies)
 			mine:play(name, speed)
 		end
 		return play(char, name, speed)
+	end
+	for _, what in { "halt", "over" } do
+		local all = Bodies[what]
+		Bodies[what] = function(char, ...)
+			if mine and char == body then
+				mine[what](mine, ...)
+			end
+			return all(char, ...)
+		end
 	end
 	local quit = Bodies.stop
 	function Bodies.stop(char)

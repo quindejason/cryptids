@@ -297,6 +297,15 @@ function Motion:play(name, speed)
 	end
 end
 
+-- Its blow has landed: the arm stands still in them for a moment, then goes on through (Shared/Impact).
+function Motion:halt(seconds)
+	self.halted = self.act and seconds or nil
+end
+-- Its blow hit nobody: nothing stops the arm, and the body falls after it. power as in Shared/Impact.
+function Motion:over(power)
+	self.fell = { t = 0, power = power }
+end
+
 function Motion:stop()
 	if self.act then
 		self.act.quit = self.act.quit or 1
@@ -503,7 +512,9 @@ function Motion:update(dt)
 	------------------------------------------------------------ the move being played
 	local act, doing, weight = self.act, nil, 0
 	if act then
-		act.t += dt * act.speed
+		local halt = min(self.halted or 0, dt)
+		self.halted = halt > 0 and self.halted - halt or nil
+		act.t += (dt - halt) * act.speed
 		local d = act.data
 		if act.t >= d.long then
 			self.act, act = nil, nil
@@ -673,6 +684,12 @@ function Motion:update(dt)
 	wz += rock * sin(time * 0.9 - 0.5) - (spec.hipRoll * 1.4 + hf.roll) * cos(ph - pi * stance - late) * two - rest * 1.6
 	wy += lead * 0.5
 	wy += self.look.Y * (spec.waistLook or 0) -- people turn their shoulders along with their head
+	local fell = self.fell
+	if fell then
+		fell.t += dt
+		wx -= 15 * fell.power * smooth(0, 0.16, fell.t) * (1 - smooth(0.24, 0.8, fell.t))
+		self.fell = fell.t < 0.8 and fell or nil
+	end
 	self:set("Waist", ang(wx, wy, wz))
 	self:watch(dt, flat)
 	local hx, hy, hz = layer("Head", { self.look.X, self.look.Y, self.look.Z })
