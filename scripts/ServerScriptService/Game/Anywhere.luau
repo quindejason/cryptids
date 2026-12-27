@@ -18,6 +18,7 @@
 
      Anywhere.scent(kit)  nobody wants a monster that walks round an empty wood ("I felt lost as the Wendigo"). When it has had nobody near for a while it
                           gets a rough direction to the nearest one who doesn't hide. No distance, and it doesn't follow them (Client/Senses.scent) ]]
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
@@ -94,7 +95,12 @@ function Anywhere.final(kit, places, done)
 				end
 				if not told and n >= all * 0.35 then
 					told = true
-					kit:announce("Somebody is at " .. place.title)
+					for _, p in Players:GetPlayers() do -- for the others: across the picture of who does it, it is only in the way
+						local mine = Actors.byPlayer(p)
+						if not (mine and t.workers[mine]) then
+							Effect:FireClient(p, "Announce", "Somebody is at " .. place.title)
+						end
+					end
 				end
 				if place.step then
 					place.step(n, all)

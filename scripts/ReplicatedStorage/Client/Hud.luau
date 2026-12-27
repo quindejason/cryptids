@@ -438,7 +438,7 @@ local function setTool(name, shown, text, o)
 			View.setIcon(t.shade, o.icon)
 		end
 	end
-	b.button.Visible = shown and touch
+	b.button.Visible = shown and touch and not (View.tapping and (name == "Crouch" or name == "Flashlight")) -- the big button of a mini-game (Client/Beat) lies there
 	b.pic.ImageTransparency = wait > 0 and 0.8 or dim
 	b.number.Text = wait > 0 and tostring(math.ceil(wait)) or ""
 	b.label.TextTransparency = dim
