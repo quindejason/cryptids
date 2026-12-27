@@ -73,8 +73,10 @@ local function walk(actor, goal, close, keep)
 		Costs = actor.role == "Cryptid" and { Hearth = 60, Shore = math.huge, Water = math.huge } or nil }) -- a fire that burns high (Game/Hearth)
 	-- Things on tables and walls are reached from beside them.
 	local found = false
+	-- From its feet, not from its chest: close to the engine the chest of the Wendigo counted as standing on the roof, there was no way down, and he stood still for half a minute
+	local from = actor.root.Position - Vector3.new(0, actor.hum.HipHeight + actor.root.Size.Y / 2 - 1.3, 0)
 	for _, offset in Beside do
-		found = pcall(path.ComputeAsync, path, actor.root.Position, goal + offset) and path.Status == Enum.PathStatus.Success
+		found = pcall(path.ComputeAsync, path, from, goal + offset) and path.Status == Enum.PathStatus.Success
 		if found then
 			break
 		end

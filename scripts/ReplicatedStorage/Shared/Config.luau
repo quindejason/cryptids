@@ -55,10 +55,10 @@ Config.Survivor = {
 }
 
 -- Nobody jumps over an obstacle (Brady, 27 Dec 2026: "scrap jumping for monsters", "give the player small hops but make them vault over things"). A hop is
--- for steps, roots and slopes. Survivor, Monster: how high it is, in studs. Step: where a monster's shins begin. Measured with 0.9 and 0.5: it walks over 1.6,
--- hops over 2.2, and has to go round from 2.6 up (DevTools/WayCheck.fences). A survivor walks over 2.2, and
--- survivors climb from Vault.Low on. Whoever is out of breath climbs slowly (Vault.Tired), so one fence helps only as long as the breath lasts.
-Config.Hop = { Survivor = 0.9, Monster = 0.5, Step = 0.9 }
+-- for steps, roots and slopes. Survivor, Monster: how high it is, in studs. Step: where a monster's shins begin. It walks over about 0.2 more and has to
+-- go round everything higher (DevTools/WayCheck.fences measures it). Rest: seconds until it can hop again: without it, hop after hop took Bigfoot
+-- up over 4 studs. A survivor walks over 2.2 and climbs from Vault.Low on. Whoever is out of breath climbs slowly (Vault.Tired), so one fence helps only as long as the breath lasts.
+Config.Hop = { Survivor = 0.9, Monster = 0.5, Step = 1.7, Rest = 1.5 }
 
 Config.Kill = {
 	Seconds = 2, -- a teammate can still save the victim during this

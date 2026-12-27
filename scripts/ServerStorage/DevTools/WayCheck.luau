@@ -20,7 +20,7 @@ function W.run(limit)
 	local map, monster = workspace.ActiveMap, workspace.Cryptid
 	local hull = monster:FindFirstChild("Hull")
 	local wide, high = hull.Size.X / 2 + 0.4, hull.Size.Y + 1.9
-	local from = monster.PrimaryPart.Position
+	local from = monster.PrimaryPart.Position - Vector3.new(0, 4, 0)
 	local places, seen = {}, {}
 	local function add(p, what)
 		local key = string.format("%d %d", p.X // 8, p.Z // 8)
@@ -71,7 +71,7 @@ function W.fences(m, speed, hop)
 			hum:MoveTo(Y - Vector3.new(0, 0, 25))
 			local z = root.Position.Z - Y.Z
 			if hop and z < 3.5 and z > -1 then
-				hum.JumpHeight, hum.Jump = hop, true
+				hum.Jump = true -- as high as the game lets it (Game/Actors)
 			end
 			over = z < -4
 			task.wait()

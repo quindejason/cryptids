@@ -26,7 +26,7 @@ local function shins(char)
 	local under = root.CFrame:PointToObjectSpace(hull.Position).Y + tall - hull.Size.Y / 2 -- where the hull begins, above the ground
 	local high = math.max(wide, under - STEP + 0.4)
 	p.Name, p.Shape, p.Size = "Shins", Enum.PartType.Cylinder, Vector3.new(high, wide, wide)
-	p.Transparency, p.CastShadow, p.Massless, p.CanQuery, p.CanTouch = 1, false, true, false, false
+	p.Transparency, p.CastShadow, p.Massless, p.CanQuery, p.CanTouch = 1, false, false, false, false -- Massless: Bigfoot and the Yeti went straight through 3.5 studs of fence
 	p.CustomPhysicalProperties, p.CollisionGroup = PhysicalProperties.new(0.7, 0, 0, 100, 1), hull.CollisionGroup
 	local weld = Instance.new("Weld")
 	weld.Part0, weld.Part1 = root, p
@@ -374,7 +374,18 @@ function Actors.step(dt)
 		if math.abs(a.hum.WalkSpeed - speed) > 0.05 then
 			a.hum.WalkSpeed = speed
 		end
-		local jump = (held or a.pace or a.turning) and 0 or ((a.role == "Survivor" or a.mask) and (a.crouch and 0 or now < (a.climbs or 0) and 5 or Config.Hop.Survivor) or Config.Hop.Monster)
+		local up = Config.Hop.Survivor
+		if a.role ~= "Survivor" and not a.mask then
+			if a.root.AssemblyLinearVelocity.Y > 6 and a.hum.FloorMaterial == Enum.Material.Air then
+				a.hopped = now
+			end
+			up = now - (a.hopped or 0) < Config.Hop.Rest and 0 or Config.Hop.Monster -- hop after hop took it up over any fence
+		elseif a.crouch then
+			up = 0
+		elseif now < (a.climbs or 0) then -- a bot over a fence (Game/Bots)
+			up = 5
+		end
+		local jump = (held or a.pace or a.turning) and 0 or up
 		if a.hum.JumpHeight ~= jump then
 			a.hum.JumpHeight = jump
 		end
