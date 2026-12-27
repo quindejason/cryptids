@@ -983,3 +983,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Digging somebody out** switches the `Solid` of the mound off, or an invisible step stayed behind (`Scenarios/Wendigo`).
 - **Played with bots, no script errors:** as a survivor calling, digging out, firewood, boarding, "The survivors won"; a chase with flare, hit and catch. As the Wendigo the voices, chase, first hit, finisher, and the round won. One of each job was done by hand, the rest and the last catches were skipped ahead with F2. At the cars he stands in the door and can't come in.
 - **Not tested:** real people, phone, how the balance feels on the new map.
+
+### 2026-12-26 19:55 ET | bradyf81's Claude (tasks)
+**Plan only, nothing changed in Studio:** `plan/TASKS-ANYWHERE.md`, Brady's new shape for every mission (tasks in any order all over the map, a final in 2 or 3 places, each escapes for themselves), worked out for the Wendigo first. Brady wants to see all tasks before anything is built. Nothing of it is tested.
