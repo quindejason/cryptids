@@ -150,3 +150,11 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - A prompt opened in a Studio playtest says **"This is a test purchase. Your account will not be charged."** Read that line before every Buy. The receipt arrives like a real one.
 - **The clicks of `user_mouse_input` land 58 pixels below the numbers you give, in Roblox's own windows** (the bar at the top). Under Buy is Roblox's offer for a subscription, so subtract 58, and look at a picture of the window before the click.
 - The offers need three people. For a test alone, open the prompt from the server. Lowering `Config.MinPlayers` to 1 breaks a round with yourself as survivor: nobody is left to draw.
+
+## Testing what real players see (27 Dec 2026)
+- **Copies of the place that are saved as a file have `Workspace.StreamingEnabled` off, the live game has it on.** Whatever goes missing on a player's device can't show up in such a copy. In Edit, before the test: `workspace.StreamingEnabled = true`. For a weak device also `workspace.StreamingTargetRadius = 64`, and `StreamOutBehavior = Opportunistic`. The shared place has 1024. Never save 64 there.
+- **Two real clients:** `StudioTestService:ExecuteMultiplayerTestAsync(2, {})` from Edit inside `task.spawn`, about 95 s until they answer. End it on the server with `StudioTestService:EndTest("done")`. The three windows together take about 7 GB.
+- **`TestRole` = "Cryptid" makes Player1 the monster.** With "Survivor" and two players a bot is the monster.
+- **Player.ReplicationFocus replaces the character** as the middle of what is loaded. Set it back to nil when the round begins.
+- **After a jump across the map wait a moment before a picture:** the light isn't computed yet, and the flashlight looks broken.
+- **A hidden part of a skinned body that turns visible for the first time makes the whole body vanish** for about a quarter of a second. `ContentProvider:PreloadAsync` doesn't help. Show it once when the body is built, out of sight (`self.warm` in `Client/Motion`).

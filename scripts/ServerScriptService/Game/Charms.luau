@@ -3,7 +3,7 @@
      It goes where the flare goes: one hand, one key. Whoever has a flare and takes this one leaves the flare lying there, and the other way round.
        Krampus   a hand bell       everybody within Range who is Krampus can hardly walk, also behind walls
        El Silbon a whip            he can neither swing nor count for a while
-       Wendigo   a pot of hot fat  thrown: a patch of fire that it can only wade through
+       Wendigo   a pot of hot fat  thrown: a patch of fire that drives it back, and it has to go round (Game/Hearth)
        Yeti      burning juniper   thrown: a cloud that hides whoever stands in it, and he gropes about in it
        Bigfoot   a flash camera    he sees nothing but white
        Skinwalker a bag of salt thrown: a white patch it can only wade through. Whoever it looks like, the face is gone. A friend feels nothing
@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
+local Hearth = require(script.Parent.Hearth)
 local Tally = require(script.Parent.Tally)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
@@ -148,7 +149,7 @@ function Charms:use(a)
 			return
 		end
 		if K.Throw then
-			table.insert(self.areas, { at = at, by = a, till = os.clock() + K.Seconds })
+			table.insert(self.areas, { at = at, by = a, till = os.clock() + K.Seconds, radius = K.Radius, wall = K.Bars and Hearth.wall(self.kit.map, at, K.Radius) or nil })
 			self:step(os.clock())
 			return
 		end
@@ -177,6 +178,10 @@ function Charms:step(now)
 		local area = self.areas[i]
 		if now > area.till then
 			table.remove(self.areas, i)
+			if area.wall then
+				Hearth.free(area)
+				area.wall:Destroy()
+			end
 			continue
 		end
 		if c and c.alive and inside(area.at, c.root.Position, K.Radius) then
@@ -186,6 +191,9 @@ function Charms:step(now)
 				c.tameUntil = now
 			end
 			c.tame, c.tameUntil = K.Pace, math.max(c.tameUntil or 0, now + 0.35)
+		end
+		if area.wall and c and c.alive then -- a fire: he doesn't wade through it, it drives him back
+			Hearth.keep(area, c, now)
 		end
 		if K.Draws and c then
 			c.lamp, c.lampUntil = area.at, now + 0.35 -- Game/Dive
