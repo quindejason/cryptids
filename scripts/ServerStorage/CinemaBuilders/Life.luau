@@ -28,7 +28,7 @@
 local CollectionService = game:GetService("CollectionService")
 local V3, CF = Vector3.new, CFrame.new
 local UP = Vector3.yAxis
-local ATTRS = { "Life", "G", "Piv", "Ax", "Len", "Give", "Half", "Bend", "Wide", "Rate", "Windy", "Sheet" }
+local ATTRS = { "Along", "Life", "G", "Piv", "Ax", "Len", "Give", "Half", "Bend", "Wide", "Rate", "Windy", "Sheet" }
 local Life = {}
 
 function Life.clear(map)
@@ -163,18 +163,21 @@ function Life.on(map)
 					flat += 1 -- ground cover: as one stiff piece it would rock like a board
 					continue
 				end
-				-- A row (maize, corn) is long one way: it only leans across, or its ends would lift out of the ground
-				local long, short, row = wide, wide, nil
+				-- Long one way: along that way it leans less, or its ends would lift out of the ground. A clump half as long again as wide still leans
+				-- nearly freely, a row of maize only across
+				local long, short, row, along = wide, wide, nil, nil
 				local up = math.abs(p.CFrame.UpVector.Y) > 0.9 and "Y" or math.abs(p.CFrame.RightVector.Y) > 0.9 and "X" or math.abs(p.CFrame.LookVector.Y) > 0.9 and "Z" or nil
 				if up then
 					local a, b = up == "X" and "Y" or "X", up == "Z" and "Y" or "Z"
 					long, short = math.max(p.Size[a], p.Size[b]), math.min(p.Size[a], p.Size[b])
 					if long > 1.4 * short then
 						row = p.CFrame:VectorToWorldSpace(Vector3.FromAxis(Enum.Axis[p.Size[a] > p.Size[b] and a or b]))
+						along = (1.4 * short / long) ^ 2
+						along = along > 0.06 and along or nil
 					end
 				end
 				local foot = V3((lo.X + hi.X) / 2, lo.Y + (o.sunk or 0.15), (lo.Z + hi.Z) / 2)
-				mark(p, "Plant", nil, foot, row, { Len = tall, Wide = long, Bend = o.bend or math.clamp(0.55 / math.max(tall, short * 1.5), 0.02, 0.15) })
+				mark(p, "Plant", nil, foot, row, { Along = along, Len = tall, Wide = long, Bend = o.bend or math.clamp(0.55 / math.max(tall, short * 1.5), 0.02, 0.15) })
 				n += 1
 			end
 		end

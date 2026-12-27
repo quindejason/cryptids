@@ -78,9 +78,9 @@ function Sway.begin(map)
 			elseif kind == "Plant" then
 				it.w = 2 * math.pi * 2.3 / math.sqrt(math.max(it.len, 1)) -- a stalk of 4 studs: once a second. A clump of 9: slower
 				it.damp = 0.2
-				if part:GetAttribute("Ax") then -- a row: it leans across only
+				if part:GetAttribute("Ax") then -- longer one way than the other: along that way it leans less (Along), a real row not at all
 					local row = it.axis * FLAT
-					it.row = row.Magnitude > 0.1 and row.Unit or nil
+					it.row, it.held = row.Magnitude > 0.1 and row.Unit or nil, 1 - (part:GetAttribute("Along") or 0)
 				end
 			elseif kind == "Cloth" then
 				-- Every bone is a link. What it turns about, in the cloth's own space: h = the line it is held along (a rag tied at one point: the level
@@ -161,7 +161,7 @@ local function brush(it, list, now)
 				local out = off.Magnitude > 0.3 and off.Unit or r.way -- pushed aside, and along
 				local kx, kz = (r.way.X * 0.7 + out.X * 0.5) * kick, (r.way.Z * 0.7 + out.Z * 0.5) * kick
 				if it.row then
-					local along = kx * it.row.X + kz * it.row.Z
+					local along = (kx * it.row.X + kz * it.row.Z) * it.held
 					kx, kz = kx - along * it.row.X, kz - along * it.row.Z
 				end
 				it.vx += kx
@@ -255,7 +255,7 @@ local function move(it, dt, t, clock, out, n)
 		local side = it.bend * 0.3 * s * Wind.flutter(it.seed + 7, clock, 2.1)
 		local gx, gz = dir.X * lean - dir.Z * side, dir.Z * lean + dir.X * side
 		if it.row then
-			local along = gx * it.row.X + gz * it.row.Z
+			local along = (gx * it.row.X + gz * it.row.Z) * it.held
 			gx, gz = gx - along * it.row.X, gz - along * it.row.Z
 		end
 		local ax, az = it.x - gx, it.z - gz

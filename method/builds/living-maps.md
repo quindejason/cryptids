@@ -42,6 +42,8 @@ Two scripts work out the motion with the same formulas as the game and render it
 | Krampus | stalks, garlands with bulbs, the eight guild signs (the board swings under its iron arm). The wind there is nearly still, so all of it only just moves. The mill wheel is frozen fast and stays still | plants |
 | Bigfoot | ferns, saplings, brush, grass, hanging lamps | plants |
 
+**Counted from the place file without Studio** (a dry run of the recipes over every piece's name, size and place): plants marked: Wendigo 712, Yeti 548, El Silbón 677, Skinwalker 431, Krampus 984, Bigfoot 819. Lamps that may hang: 52, 55, 6, 44, 0, 12. Cloth: 84 rags, 4 strings of flags, 16 wand flags, 6 mast cloths, 4 washing lines. 14 herons. 8 guild signs of 5 pieces each. Low ground cover left still: 133, 52, 213, 0, 166, 446, so on Bigfoot's map many low ferns stay still beside taller ones that move: look at that first there.
+
 Left out on purpose: ground cover much wider than high (as one stiff piece it rocks like a board), lanterns that stand on something, lamps that are one mesh with their post, El Silbón's wind chimes (mission props), everything under `Props`.
 
 ## What is still to do, in this order
