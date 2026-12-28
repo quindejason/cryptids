@@ -1620,3 +1620,14 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **El Silbón's bones and chimes** lie as far apart as the open part of the map allows. Before, a small lobby had them close together on purpose.
 - **New moves from Blender:** `Pull` and `PullLow` (dragging a hider out) for both, the Wendigo's `Howl`, El Silbón's `Chill`: `method/builds/pull-out-moves.md`. The whistle has its own icon.
 - **Seen in Studio:** both bodies under a low beam from the front, the side and behind; El Silbón through the hut's door in his own view; the new places in Edit. **Not tested yet:** the new moves in a round, the vault and the spread of the tasks in a round, the Wendigo's own view under a door.
+
+### 2026-12-28 11:37 ET | bradyf81's Claude (Yeti)
+**The Yeti, polished for Brady's playtest.** On `main`, not in the shared place yet, nothing published. Built and tried in a test copy, with bots only.
+- **Second ability, Snow Burrow (R):** he dives under the snow, a ridge runs across the ground, he bursts out. A miss does nothing, near him you are slowed for a moment. All in all no faster than walking, 32 s until the next. `Game/Burrow`, `Client/Burrow`, `DevTools/BurrowBench`. About 85 dives: never stuck, never under the map.
+- **Moves from Blender:** new finisher (his face is in the picture until you fall), `Pull` and `PullLow` for dragging a hider out, the dive and the burst.
+- **Map by the playtest rules:** doors he fits through, tasks far apart, windows to vault, items in chests, a chest near every start. Built again after pictures of all 34 hiding places, 12 tasks and 18 chests. `method/builds/khangri-map.md`.
+- **His lunge** never travels faster than walking. **His storm:** he sees a house at about 90 studs, survivors lose people beyond about 40. **Juniper smoke** is dark now, it burned his whole screen white.
+- **Films:** opening film on the new map, light in the three endings grows instead of popping on.
+- **Rounds with bots:** 7, 5 and 4 survivors won with 4, 2 and 2 left, 2 survivors lost. 172 to 194 s each. Bots never search, so this says nothing about the length with people.
+- **Not tested:** two real players, gamepad, by ear, length with people. On a phone only the hunt screens were looked at. The ending with runners wasn't filmed again after their last change of pace. The film's line about the wires has no narrator's voice.
+- **Small known faults:** `method/builds/yeti.md`, "Dragging somebody out".

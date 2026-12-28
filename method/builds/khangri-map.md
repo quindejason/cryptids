@@ -41,6 +41,7 @@ Seen from above with the roofs cut away, stoves, a wardrobe and a closet stood i
 - **A starting place lay inside the plane's tail, one of his in a rock.** Measure every start with `GetPartBoundsInBox` after each build: boulders and walls move when anything before them changes.
 - **Grass came up through the floor of the tea house:** scattered plants have to ask `anyHouse` too.
 - `DevTools/Blocked` still lists the chest in the tent, three beds and a hollow log: each of them is in its own way, that is fine.
+- `DevTools/InTheWay` with the builder's `WAYS`: a hollow log lay across the path by the well at (99, 136), it lies at (86, 140) now. What it still lists belongs there: the wires and the crate of a task, the well, the rock slides, the shut tunnel, the open air at the foot of a birch you can push over.
 - `DevTools/WayCheck`: he reaches all 60 places with work, hiding or a chest, without a jump.
 
 ## Models: `art/source/khangri/`

@@ -48,7 +48,7 @@ Six bots against a hunting bot: 11 charges in 159 seconds, two tunnels open at 2
 ## Finisher, second version (28 Dec 2026, Brady: "his finisher looks bad")
 - **What was wrong:** he held them in front of his belly, so in first person they saw the underside of his chin for three seconds.
 - **Now** he lifts them up to his face: from 0.2 until they fall his whole face is in the picture, 1.7 to 2.7 studs from eye to eye. Grab 0.22, sniffs 0.70 and 0.85, first squeeze 1.05, second with the roar 1.50, lets go 2.10, on their back 2.60, end 3.0. `PACE.Yeti` in `Shared/Moves` slows it to 4 seconds.
-- **The light on his face** is 15 instead of 6 (`FACE` in `Client/Eyes`): his skin is nearly black. The kill camera has more light too (`BRIGHT` in `Client/KillCam`).
+- **The light on his face:** see "His face in the kill was black" further down. The kill camera has more light too (`BRIGHT` in `Client/KillCam`).
 - **He borrows moves from Bigfoot as Bigfoot was before his rework.** Those two files lie in `art/source/yeti/bigfoot_then/`, or every change to Bigfoot would change the Yeti.
 
 ## What Studio showed, 28 Dec 2026 (branch `yeti-polish`, bots only)
@@ -59,6 +59,7 @@ Six bots against a hunting bot: 11 charges in 159 seconds, two tunnels open at 2
 - **Test trap:** put a player into the ground and they fall out of the map and the round is lost. Ask the ground's height first.
 
 - **Rounds, one each, bots against bots:** 7 survivors 179 s, four got out; 4 survivors 172 s, two got out; 2 survivors 180 s, both dead. Bots never search, so this says nothing about how long people need.
+- **One more on the last version** (stooping through doors in, 11:35 ET): 5 survivors, 194 s, two got out, 3 hits, no script errors. Dragging out tried again at hides 2, 9 and 31.
 - **His ending:** a new light shows only about two seconds after the camera has jumped across the map. It popped on in the tunnel. Now its strength grows from 1.4 s on.
 - **Phone, 844 x 390:** the hunt screens of both sides were looked at, nothing overlaps.
 
