@@ -1504,3 +1504,11 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - Live: the Wendigo icon with red eyes, three thumbnails (Wendigo in the snow, title with the tubes, El Silbón in the corn), and the same three as the home set. Asked for by Brady. Ids and how to go back: `art/ui/README.md`.
 - Checked: Roblox serves the new icon and all three thumbnails, the page shows the first one, the home set reads Active. The uploads were scaled up from Roblox's copies (768 wide, icon 700), not the full-size files.
 - Not changed: name, description, the game itself.
+
+### 2026-12-28 01:45 ET | quindejason's Claude
+**The Skinwalker's map "won't appear": nothing was broken, he is only not in the draw.** Studio only, no script changed, nothing published.
+- **Why:** `Config.OnlyPlaytest` draws only the Wendigo and El Silbón, and F2 forgets its choice when a playtest stops.
+- **Now:** attribute `TestCryptid = "Double"` on `ServerScriptService.Game`, so Play in Studio goes to him.
+- **Tested in Studio, one person with bots:** started as a survivor and through F2 as the monster, both reached the hunt with the whole map on the screen; Play with only the attribute rolls him. No script errors in the first round.
+- **Seen, not fixed:** as the Skinwalker at 1076x589 the label "Borrowed face" runs into "Attack" (bottom right). In F2, "START IT NOW" hangs out of the bottom of the panel at that size.
+- **Untested:** a whole round, a second player.
