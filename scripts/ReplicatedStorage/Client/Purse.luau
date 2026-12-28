@@ -109,13 +109,13 @@ local peekWay = way(peek, { "Cases", "Case file", "C", "Folder" }, 4)
 -- "a clear choice at once: watch the round, or do things there"). View.hall = true is the hall: Client/View.hunting says no then.
 local toHall = way(peek, { "Hall", "Walk the hall", "X", "Run" }, 37) -- while they watch
 local toRound = way(panel, { "Round", "Watch the round", "B", "Eye" }, 82 + #ENTRIES * 33) -- while they walk the hall
-local card = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromOffset(520, 150), Visible = false }), nil, nil, true)
-View.shade(View.frame(card, { Size = UDim2.fromScale(1, 1) }), "Both", 30, 0.05)
-View.say(card, 32, { Position = UDim2.fromOffset(0, 12), Size = UDim2.new(1, 0, 0, 38), TextWrapped = false, Text = "A round is running" })
-View.tag(card, 15, { Position = UDim2.fromOffset(0, 52), Size = UDim2.new(1, 0, 0, 18), TextTransparency = 0.3, TextWrapped = false, Text = "YOU ARE IN THE NEXT ONE" })
-View.frame(card, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 80), Size = UDim2.fromOffset(300, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.6 })
-local cardWatch = way(card, { "Round", "Watch it", "Z", "Eye" }, 96)
-local cardHall = way(card, { "Hall", "Walk the hall", "X", "Run" }, 96)
+local lateCard = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromOffset(520, 150), Visible = false }), nil, nil, true)
+View.shade(View.frame(lateCard, { Size = UDim2.fromScale(1, 1) }), "Both", 30, 0.05)
+View.say(lateCard, 32, { Position = UDim2.fromOffset(0, 12), Size = UDim2.new(1, 0, 0, 38), TextWrapped = false, Text = "A round is running" })
+View.tag(lateCard, 15, { Position = UDim2.fromOffset(0, 52), Size = UDim2.new(1, 0, 0, 18), TextTransparency = 0.3, TextWrapped = false, Text = "YOU ARE IN THE NEXT ONE" })
+View.frame(lateCard, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 80), Size = UDim2.fromOffset(300, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.6 })
+local cardWatch = way(lateCard, { "Round", "Watch it", "Z", "Eye" }, 96)
+local cardHall = way(lateCard, { "Hall", "Walk the hall", "X", "Run" }, 96)
 cardWatch.button.Position, cardHall.button.Position = UDim2.fromOffset(48, 96), UDim2.fromOffset(280, 96)
 cardWatch.button.Size, cardHall.button.Size = UDim2.fromOffset(200, 40), UDim2.fromOffset(220, 40)
 local chosen, lateFor = false, 0 -- have they chosen this round, and for how long they have been late
@@ -127,7 +127,7 @@ local function choose(hall)
 		local camera = workspace.CurrentCamera
 		camera.CameraSubject = hum
 	end
-	if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(card) then
+	if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(lateCard) then
 		GuiService.SelectedObject = nil
 	end
 end
@@ -416,8 +416,7 @@ back.Position = UDim2.fromOffset(6, 0)
 local backWords = typed(back, 14, { Position = UDim2.fromOffset(6, 0), Size = UDim2.new(1, -6, 1, 0), TextXAlignment = Left, TextWrapped = false, TextTransparency = 0.3, Text = "< ALL FILES" })
 local filePhoto -- laid anew for each of them
 local fileNo = typed(side, 13, { Size = UDim2.new(1, -16, 0, 16), TextXAlignment = Left, TextWrapped = false, TextColor3 = INKRED })
-local fileName = typed(side, 27, { Size = UDim2.new(1, -16, 0, 32), TextXAlignment = Left, TextWrapped = false, TextScaled = true })
-View.make("UITextSizeConstraint", { MaxTextSize = 27, MinTextSize = 14 }, fileName)
+local fileName = typed(side, 27, { Size = UDim2.new(1, -16, 0, 32), TextXAlignment = Left, TextWrapped = false }) -- no TextScaled: its limits are screen pixels and know nothing of the page's UIScale, so on a phone the name stood larger than everything else
 local filePlace = typed(side, 13, { Size = UDim2.new(1, -16, 0, 32), TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.3 })
 local main = View.frame(reader, { Position = UDim2.fromOffset(252, 0), Size = UDim2.new(1, -256, 1, 0) })
 local leafRow = View.frame(main, { Size = UDim2.new(1, 0, 0, 40) })
@@ -452,7 +451,7 @@ local function fileDraw() -- the leaf that is open, written anew
 		end
 		if text then
 			local l = typed(body, 16, { LayoutOrder = n * 2 + 1, Size = UDim2.new(1, -16, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextXAlignment = Left, TextYAlignment = Top, Text = text, TextColor3 = red and INKRED or INK })
-			View.make("UIPadding", { PaddingBottom = UDim.new(0, 7) }, l)
+			View.make("UIPadding", { PaddingTop = UDim.new(0, 3), PaddingBottom = UDim.new(0, 7) }, l) -- 3 above: the small heading sat on the first line
 		end
 	end
 	if leaf == 1 then
@@ -497,6 +496,7 @@ local function fileFit() -- a narrow page (a phone): a smaller photograph, so th
 	local narrow = sheet.Size.X.Offset < 840
 	local wide = narrow and 168 or 220
 	side.Size = UDim2.new(0, wide + 20, 1, 0)
+	fileName.TextSize = narrow and 23 or 27
 	main.Position, main.Size = UDim2.fromOffset(wide + 32, 0), UDim2.new(1, -wide - 36, 1, 0)
 	if filePhoto then
 		filePhoto:Destroy()
@@ -837,7 +837,7 @@ for _, e in ENTRIES do -- Z, X, C: side by side under the left hand, free in the
 		if UserInputService:GetFocusedTextBox() then
 			return
 		end
-		if card.Visible or (toHall.button.Visible and e[3] == "X") then -- the choice of whoever came late: Z watches, X walks the hall
+		if lateCard.Visible or (toHall.button.Visible and e[3] == "X") then -- the choice of whoever came late: Z watches, X walks the hall
 			if e[3] == "Z" or e[3] == "X" then
 				choose(e[3] == "X")
 			end
@@ -990,11 +990,11 @@ function Purse.step()
 	tag(lobby)
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 	Hall.step(dt, open) -- sitting down and the chess table
-	local asking = late and not chosen and lateFor > 1.5 and not open and not View.menu and Eyes.shot == nil -- a moment: roles come a breath after the phase
-	if asking and not card.Visible and pad then
+	local lateAsk = late and not chosen and lateFor > 1.5 and not open and not View.menu and Eyes.shot == nil -- a moment: roles come a breath after the phase
+	if lateAsk and not lateCard.Visible and pad then
 		GuiService.SelectedObject = cardWatch.button
 	end
-	card.Visible = asking
+	lateCard.Visible = lateAsk
 	toHall.button.Visible, toRound.button.Visible = late and chosen, View.hall == true
 	peek.Size = UDim2.fromOffset(250, toHall.button.Visible and 74 or 41)
 	panel.Size = UDim2.fromOffset(250, View.hall and 249 or 216)
@@ -1002,7 +1002,7 @@ function Purse.step()
 		w.cap.Visible = not View.touch() and not pad
 		w.setKey(w.key)
 	end
-	panel.Visible, peek.Visible, sheet.Visible = lobby and not open and not Hall.busy, watch and not open and not card.Visible, open
+	panel.Visible, peek.Visible, sheet.Visible = lobby and not open and not Hall.busy, watch and not open and not lateCard.Visible, open
 	Purse.open = open or Hall.busy -- Client/Odds puts its edge away for both
 	panel.Position = UDim2.new(0, 24, View.touch() and 0.38 or 0.43, 0) -- on a phone a little higher: the last entry stays clear of the thumbstick
 	peek.Position = panel.Position

@@ -17,7 +17,7 @@ function HandLamp.kit(look, parent, scale) -- scale: smaller in your own hand (C
 	local parts, low, high = {}, Vector3.one * math.huge, Vector3.one * -math.huge
 	for _, p in from and from:GetChildren() or {} do
 		local at = p:IsA("BasePart") and p:GetAttribute("At")
-		if at then
+		if typeof(at) == "CFrame" then -- the old lanterns of one piece carry something else under that name
 			local s = p.Size
 			local half = Vector3.new(
 				math.abs(at.XVector.X) * s.X + math.abs(at.YVector.X) * s.Y + math.abs(at.ZVector.X) * s.Z,
