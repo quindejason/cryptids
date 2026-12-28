@@ -25,11 +25,11 @@ function Kit.new(map, survivors)
 		ticks = {},
 		rng = Random.new(),
 	}, Kit)
-	kit.boxes = require(script.Parent.Boxes).new(kit) -- chests and closets that can be searched
-	kit.hides = require(script.Parent.Hides).new(kit) -- and those you can hide in
 	local Breath = require(script.Parent.Breath)
 	Breath.hears, Breath.told = nil, nil -- Game/Hides sets them for this map
 	Breath.over()
+	kit.boxes = require(script.Parent.Boxes).new(kit) -- chests and closets that can be searched
+	kit.hides = require(script.Parent.Hides).new(kit) -- and those you can hide in
 	kit.charms = require(script.Parent.Charms).new(kit) -- flares, and what tonight's monster can't stand
 	require(script.Parent.Topples)(kit) -- dead trees to push over behind you
 	return kit

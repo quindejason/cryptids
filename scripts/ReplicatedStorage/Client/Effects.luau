@@ -85,7 +85,7 @@ end
 
 -- Only the Wendigo sees this: somebody went to look who called.
 function On.Ripple(position)
-	Senses.ring(position, 44)
+	Cues.heard(position, "Somebody believed it", 1e4, { near = 0, ring = 44 })
 end
 
 function On.Scent(way)
