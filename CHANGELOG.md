@@ -1565,3 +1565,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 05:10 ET | quindejason's Claude
 **The Skinwalker's Lunge, his attack out of the disguise, the empty skin and his pose in the roll are written, on the branch `skinwalker-lunge`. Not in Studio, not tested.** The upload of the skin waits for quindejason to allow the file. What it is and how it goes in: `method/builds/skinwalker-lunge.md` on that branch.
+
+### 2026-12-28 05:25 ET | bradyf81's Claude (Yeti)
+**The Yeti's Snow Burrow hangs on the shared slot for second abilities, on the branch `yeti-polish`.** With it: new moves and a new finisher, no more running out of breath, a picture for the button. Nothing of it has run in Studio. Paused until about 09:00 for the usage limit. Where to go on: the end of `method/builds/yeti.md`.

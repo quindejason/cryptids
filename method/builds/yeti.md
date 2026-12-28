@@ -41,3 +41,18 @@
 
 ## Tested on 25 Dec 2026, on one PC, with bots
 Six bots against a hunting bot: 11 charges in 159 seconds, two tunnels open at 222, two got out. **Bots don't prove that it is fair for people.** **Untested:** several people, phones, controllers, by ear.
+
+## Where it stands, 28 Dec 2026, 05:25 ET (branch `yeti-polish`, not on `main` yet)
+**Written and checked outside Studio only. Nothing on this list has run in Studio yet.**
+- Snow Burrow (`Game/Burrow`, `Client/Burrow`) hangs on the shared slot (`Combat.Second.Yeti`), key R. Icon: third cell of `art/ui/icons_khangri.png`. **Upload the new picture and put its id and the name "Burrow" into `Shared/Art`** (the list with Dynamite and Wire), until then the button has no picture.
+- New moves, view and finisher from `art/source/yeti/moves.py`, `view.py`; ridge, crater and clods from `burrow.py`. `Winded` is gone.
+- Opening film 47 s. The line about the wires has text but no narrator voice.
+- Map: tasks spread, chests near the three starts, drifts only on free ground. Scanned in Blender: at (-115, 18, -39) and (-68, 18, -45) a chest and its lid cut 0.3 to 0.6 studs into a `Pyramid`. Not fixed yet.
+
+**Next, in this order:**
+1. Take the slot in the Studio line, open the test copy, upload the houses kit, the burrow kit and the icon, build the map (steps in `khangri-map.md`).
+2. Does the terrain in slots 32 and 33 answer a ray as Snow? If not, he can never dive (`snow` in `Game/Burrow`).
+3. Snow Burrow from both sides: slopes, props, walls, tunnels, houses, coming up inside something, the second after it. Then his lunge against walking for 20 s: flat, downhill, deep snow.
+4. Film shot by shot, three closing films, night, storm sight, every room, task, chest and hiding place, phone 844x390.
+5. Bots with 2, 4 and 7 survivors: length and who wins.
+6. Merge into `main`, Edit steps into `MESSAGES.md`, `STATE.md`, release the claim.
