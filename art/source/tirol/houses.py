@@ -20,7 +20,7 @@ MW, MH = 8.4, 12.9
 FLOOR = dict(Cabin=.7, CabinB=.7, Painted=.7, Farm=.8, Bakery=.7, Workshop=.5, Inn=.7, HayBarn=.1, Church=.6)
 ROOMS = {
     "Cabin": [("CornerBench", 9.1, -10.1, 0, 180), ("StubeTable", 4.3, -6.0, 0, 0), ("Stove", 6.9, -.6, 0, 0), ("PaintChest", -7.8, -7.5, 0, 90), ("CuckooClock", -5.2, 1.28, 5.4, 0), ("PaintWardrobe", -7.4, 4.4, 0, 90), ("KitchenRange", 7.7, 7.2, 0, -90)],
-    "CabinB": [("FarmBed", -4.75, -7.4, 0, 90), ("=hide:Bed", -4.75, -7.4, .02, 0, (7, 3.8, 1.6)), ("Stove", -6.9, -.6, 0, 0), ("PaintChest", 7.8, -7.5, 0, -90), ("CuckooClock", 5.2, 1.28, 5.4, 0), ("PaintWardrobe", 7.4, 4.4, 0, -90), ("KitchenRange", -7.7, 7.2, 0, 90)],
+    "CabinB": [("FarmBed", -4.75, -7.4, 0, 90), ("=hide:Bed", -4.75, -7.4, .02, 180, (7, 3.8, 1.6)), ("Stove", -6.9, -.6, 0, 0), ("PaintChest", 7.8, -7.5, 0, -90), ("CuckooClock", 5.2, 1.28, 5.4, 0), ("PaintWardrobe", 7.4, 4.4, 0, -90), ("KitchenRange", -7.7, 7.2, 0, 90)],
     "Painted": [("CornerBench", -11.5, 1.8, 0, 0), ("StubeTable", -6.7, -2.2, 0, 0), ("TileStove", 8.0, -.75, 0, 0), ("PaintWardrobe", 8.45, -11.25, 0, 180), ("PaintChest", 3.7, -11.7, 0, 180),
                 ("MaskStand3|empty", -9.4, -11.0, 0, 150), ("CuckooClock", -11.5, -1.5, 5.8, 90), ("KitchenRange", 8.8, 4.1, 0, 180), ("FarmBed", -8.8, 8.6, 0, 0), ("Dresser", 8.9, 12.05, 0, 0)],
     "Farm": [("CornerBench", -13.0, -15.0, 0, 90), ("StubeTable", -8.1, -10.9, 0, 0), ("PaintChest", -11.7, -5.3, 0, 90), ("KitchenRange", -9.7, -.95, 0, 0), ("TileStove", -.8, -2.05, 0, 0),

@@ -20,6 +20,7 @@ local Effect = ReplicatedStorage.Remotes.Effect
 local Names = {
 	Closet = "Closet", Under = "Under the porch", Stilts = "Under the bunkhouse", Latrine = "Outhouse", Truck = "Under the truck",
 	Tower = "Under the bench", Tent = "Tent", Tree = "Hollow tree", Thicket = "Bushes", Log = "Hollow log",
+	OreCart = "Ore cart", BeeHouse = "Bee house", HayMan = "Haystack", HuntStand = "Hunting stand", Snow = "Snow cave",
 }
 local STAND = { Closet = true, Latrine = true } -- everywhere else on their knees, and flat on the ground where it is lower than this:
 local FLAT = 3.4

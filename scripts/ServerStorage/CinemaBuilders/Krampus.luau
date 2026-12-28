@@ -851,7 +851,7 @@ return function(centre, id)
 			hanging(hall * CF(x * 9, 13.6, -5), 32, 1.5)
 		end
 		f:raise("MineCart", hall * CF(2.6, 0.1, -10) * deg(0, 90))
-		f:raise("MineCartEmpty", hall * CF(-4.4, 0.1, -10) * deg(0, 90)) -- one of them is empty
+		f:raise("MineCartEmpty", hall * CF(-4.4, 0.1, -8.6) * deg(0, 180)) -- one of them is empty. You get out into the hall, not against the frame
 		f:raise("PaintChest", hall * CF(15, 0, -5) * deg(0, 90)) -- tools
 		local barbara = hall * CF(-15, 0, -8.4) * deg(0, -120)
 		f:raise("Shrine", barbara)
@@ -873,7 +873,7 @@ return function(centre, id)
 				f:raise("PaintChest", niche * CF(e * 1.8, 0, 0) * deg(0, e * 90))
 				standing(niche * CF(e * 1.6, 0, 3.4), 14, 1)
 			else
-				f:raise("MineCartEmpty", niche * CF(e * 1.2, 0, 0))
+				f:raise("MineCartEmpty", niche * CF(e * 1.2, 0, 0) * deg(0, 90)) -- you get out into the tunnel, not into the rock
 			end
 		end
 		-- the old gallery, five studs wide and seven high: out of the south tunnel into the east one. He can't follow
