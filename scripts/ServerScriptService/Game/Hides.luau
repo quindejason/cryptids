@@ -15,13 +15,15 @@ local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Breath = require(script.Parent.Breath)
+local Moves = require(ReplicatedStorage.Shared.Moves)
 local Effect = ReplicatedStorage.Remotes.Effect
 
 local Names = {
 	Closet = "Closet", Under = "Under the porch", Stilts = "Under the bunkhouse", Latrine = "Outhouse", Truck = "Under the truck",
 	Tower = "Under the bench", Tent = "Tent", Tree = "Hollow tree", Thicket = "Bushes", Log = "Hollow log",
 }
-local STAND = { Closet = true, Latrine = true } -- everywhere else on their knees, and flat on the ground where it is lower than this:
+local FORTH = { Hay = 1.2, Snow = 0.6 } -- studs nearer to the gap: whoever looks hard sees them in there (Brady, 28 Dec 2026)
+local STAND = { Closet = true, Latrine = true, Jar = true } -- everywhere else on their knees, and flat on the ground where it is lower than this:
 local FLAT = 3.4
 local SEES = 44 -- studs. From further off nothing is noticed
 local H = Config.Hide
@@ -68,7 +70,7 @@ function Hides.new(kit)
 			action = "Drag out", object = h.name, hold = H.Hold, range = math.max(part.Size.X, part.Size.Z) / 2 + H.Near + 4, extra = true, role = "Cryptid",
 			off = part.CFrame:VectorToObjectSpace(Vector3.new(0, part:GetAttribute("Out").Y + 5.5 - part.Position.Y, 0)),
 			can = function(c)
-				return h.who ~= nil and os.clock() < (h.known or 0) and self:reaches(h, c, H.Near + 1)
+				return h.who ~= nil and not h.who.hauled and os.clock() < (h.known or 0) and self:reaches(h, c, H.Near + 1)
 			end,
 			done = function(c)
 				self:rip(h, c)
@@ -91,7 +93,9 @@ function Hides.new(kit)
 	return self
 end
 
+local CRACK = 0.07 -- so far the door stays open while somebody is in there: whoever looks hard sees it, and them (Brady, 28 Dec 2026)
 local function door(h) -- opens it for a moment
+	h.part:SetAttribute("Crack", h.who and CRACK or nil)
 	h.part:SetAttribute("Ajar", true)
 	h.swings = (h.swings or 0) + 1
 	local mine = h.swings
@@ -133,7 +137,7 @@ function Hides:enter(h, a)
 	if lying then
 		at = CFrame.lookAlong(inside.Position + Vector3.new(0, 0.75, 0) - look * 1.2, look) * CFrame.Angles(-math.pi / 2, 0, 0)
 	else
-		at = CFrame.lookAlong(inside.Position + Vector3.new(0, a.hum.HipHeight + a.root.Size.Y / 2, 0), look)
+		at = CFrame.lookAlong(inside.Position + Vector3.new(0, a.hum.HipHeight + a.root.Size.Y / 2, 0) + look * (FORTH[h.kind] or 0), look)
 	end
 	task.delay(0.22, function()
 		if a.hidden == h then
@@ -250,17 +254,37 @@ function Hides:reaches(h, c, near)
 	return sees(c, h, near) or beside(c, h, near)
 end
 
--- Dragged out. No blow: they stand there unhurt, and it has to strike afterwards.
-function Hides:rip(h, c)
-	local a, now = h.who, os.clock()
-	if not a or not a.alive or a.beingKilled then
-		return false
-	end
+local function dropped(self, a, c)
+	local now = os.clock()
 	self:leave(a, c)
 	a.slowUntil = math.max(a.slowUntil or 0, now + H.Stumble)
 	c.slowMissUntil = math.max(c.slowMissUntil or 0, now + H.Slow)
 	Combat.still(c, now + H.Rest)
-	Effect:FireAllClients("Ripped", c.char, a.char, h.part)
+end
+
+-- Dragged out. No blow: they stand there unhurt, and it has to strike afterwards.
+-- A monster with a move for it (Shared/Moves, Acts.Pull: grip = its hand has them, hit = they are out) reaches in first, and they come out in its hand
+-- (Client/Bodies.pull). Blinded meanwhile, it lets go and they are still in there.
+function Hides:rip(h, c)
+	local a = h.who
+	if not a or not a.alive or a.beingKilled or a.hauled then
+		return false
+	end
+	local move = Moves[c.char:GetAttribute("CryptidId") or "Person"]
+	move = move and move.Acts and move.Acts.Pull
+	Effect:FireAllClients("Ripped", c.char, a.char, h.part, move ~= nil)
+	if not move then
+		dropped(self, a, c)
+		return true
+	end
+	a.hauled, c.windup = true, true
+	door(h)
+	task.delay(move.hit, function()
+		a.hauled, c.windup = nil, nil
+		if h.who == a and a.alive and not a.beingKilled and a.char.Parent and c.alive and Combat.live and os.clock() >= c.stunnedUntil then
+			dropped(self, a, c)
+		end
+	end)
 	return true
 end
 
@@ -277,6 +301,7 @@ function Hides:step(dt)
 		local a = h.who
 		if a and (not a.alive or a.beingKilled or not a.char.Parent) then
 			h.who, a.hidden, a.found = nil, nil, nil
+			h.part:SetAttribute("Crack", nil)
 			a.char:SetAttribute("Hiding", nil)
 			a = nil
 		end
@@ -298,7 +323,7 @@ function Hides:step(dt)
 				a.char:SetAttribute("FoundUntil", till)
 			end
 		end
-		local shows = there and a.found == true and c.player ~= nil
+		local shows = there and a.found == true and not a.hauled and c.player ~= nil
 		if h.grab.prompt.Enabled ~= shows then
 			h.grab.prompt.Enabled = shows
 		end

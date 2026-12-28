@@ -192,7 +192,7 @@ return function(f, Film)
 	------------------------------------------------ 1. a hand in the print
 	local LONG1 = 6.6
 	local PRINT = V3(-143.7, 2.75, 60.8)
-	local LAMP = on(V3(-142.2, 5, 58.1)) + V3(0, 1.42, 0) -- behind the print as we see it: its light comes flat over the edge
+	local LAMP = V3(-142.2, 5, 58.1) -- behind the print as we see it: its light comes flat over the edge
 	local function find(t)
 		dim(1, V3(-143, 8, 66), 46, 0.16)
 		if f.cast[you] then
@@ -202,7 +202,7 @@ return function(f, Film)
 			People.stand(f, you, p, V3(-143.4, 0, 60.7), pose)
 			People.reach(f, you, "Right", PRINT + V3(-0.1, 0.16, 0.1), ramp(t, 2.2, 3.7))
 		end
-		f:place("Lantern", LAMP, deg(0, 20, 0))
+		f:place("Lantern", on(LAMP) + V3(0, 1.42, 0), deg(0, 20, 0))
 	end
 
 	------------------------------------------------ 2. stones on the roof, and a drum
@@ -490,11 +490,12 @@ return function(f, Film)
 			{ LONG1, V3(-138.2, 8.6, 68.4), V3(-145.4, 5.2, 59), 52, rest = true },
 		}),
 		rail({
-			{ 0, V3(5.2, 12.6, 143.4), V3(15.4, 14.6, 152.6), 58 },
-			{ 1.9, V3(5.4, 12.6, 143.5), V3(17.4, 13.8, 155), 57 },
-			{ HIT - 0.1, V3(5.9, 12.5, 143.9), V3(18.8, 12, 156.2), 54, rest = true },
-			{ HIT + 0.4, V3(5.5, 12.5, 143.5), V3(18, 11, 155.6), 56, rest = true },
-			{ LONG2, V3(6, 12.4, 144), V3(18.8, 11.4, 156.2), 52, rest = true },
+			-- over the table to the south door: the candle at the left of it, and nothing in the way of what comes in
+			{ 0, V3(10.6, 12.7, 142.2), V3(15.4, 14.8, 152.6), 60 },
+			{ 1.9, V3(10.9, 12.7, 142.3), V3(17.6, 13.9, 155), 58 },
+			{ HIT - 0.1, V3(11.4, 12.6, 142.5), V3(19.3, 12.1, 156.6), 55, rest = true },
+			{ HIT + 0.4, V3(11.1, 12.6, 142.2), V3(18.9, 11.2, 156), 57, rest = true },
+			{ LONG2, V3(11.5, 12.5, 142.6), V3(19, 11.5, 156.2), 53, rest = true },
 		}),
 		rail({
 			{ 0, EYE, spot(road, 0.4, 2.2, WIDE), 40, rest = true },

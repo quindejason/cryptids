@@ -22,6 +22,7 @@ local Disguise = require(script.Parent.Disguise)
 local Pounce = require(script.Parent.Pounce)
 local Charms = require(script.Parent.Charms)
 local Breath = require(script.Parent.Breath)
+local Hides = require(script.Parent.Hides)
 local Chill = require(script.Parent.Chill)
 local Dive = require(script.Parent.Dive)
 
@@ -783,9 +784,21 @@ function On.Chill(monster, from)
 end
 On.Breath = Breath.out
 -- Dragged out of a hiding place (Game/Hides.rip). No blow: nobody is hurt yet
-function On.Ripped(monster, victim, part)
+function On.Ripped(monster, victim, part, reaches)
 	if rootOf(monster) then
-		Bodies.play(monster, "Rip")
+		Bodies.play(monster, reaches and "Pull" or "Rip")
+	end
+	local move = reaches and Bodies.pull(monster, victim)
+	if move then -- first the door and his arm, then he has them
+		Sounds.at(part and (part:GetAttribute("Kind") == "Closet" or part:GetAttribute("Kind") == "Latrine") and "DoorBump" or "Rustle", part or rootOf(victim), 1.3, 90)
+		if mine(victim) then
+			Hides.pulled(monster, move)
+			Sounds.play("Shock", 0.3)
+		end
+		task.wait(move.grip)
+		if monster:GetAttribute("Stunned") then
+			return
+		end
 	end
 	Sounds.at(part and (part:GetAttribute("Kind") == "Closet" or part:GetAttribute("Kind") == "Latrine") and "DoorBump" or "Rustle", part or rootOf(victim), 1.3, 90)
 	Sounds.at("Swing", rootOf(victim), 0.8, 60, 0.8)

@@ -363,8 +363,8 @@ Config.Cryptids.ElSilbon = {
 	Second = { Name = "Chilling Whistle", Short = "Whistle", Icon = "ElSilbon", Cooldown = 30, Windup = 0.9, Pace = 0.7, Range = 38, Wave = 60, Slow = 3, Stand = 0.3,
 		Tip = "A cold whistle. Whoever is close and out in the open is slowed for three seconds" },
 	Whistle = 8, -- seconds. He makes no other sound, and he can't hold it back
-	Sense = "You whistle every eight seconds. The closer you are, the fainter they hear it.",
-	Case = "He whistles seven notes, always the same. When he stops to count, do not move.", -- it was "If they sound close, he is far away": his whistle must not change with how far he is (Brady, 28 Dec 2026)
+	Sense = "You whistle every eight seconds. They hear from which side, never how close you are.",
+	Case = "He whistles seven notes. They sound the same from across the village and from right behind you.",
 	Win = "They buried his father and gave him back his whistle. He counted once more, and one was missing.",
 	Lose = "In the morning there was a new sack of bones to count.",
 	Closing = 10.5, -- seconds of the closing film: Client/Closings/ElSilbon

@@ -86,7 +86,7 @@ local WAYS = {
 	{ 182, 168, 262, 176, 4 }, { 262, 176, 300, 118, 4 }, { 300, 118, 306, 30, 4 }, { 306, 30, 296, -56, 5 }, { 296, -56, 230, -40, 4 }, { 230, -40, 172, -50, 4 }, { 296, -56, 306, -160, 4 }, { 306, -160, 262, -258, 4 }, { 206, -168, 262, -258, 4 },
 	{ 262, -258, 190, -300, 4 }, { 190, -300, 40, -306, 4 }, { 190, -300, 122, -196, 4 }, { 40, -306, 40, -208, 4 }, { 40, -306, -120, -302, 4 }, { -120, -302, -204, -296, 4 }, { -204, -296, -284, -250, 4 }, { -284, -250, -184, -166, 4 },
 	{ -284, -250, -304, -130, 4 }, { -304, -130, -284, -30, 4 }, { -284, -30, -204, -64, 4 }, { -284, -30, -284, 88, 5 }, { -284, 88, -300, 190, 4 }, { -300, 190, -252, 286, 4 }, { -206, 178, -252, 286, 4 }, { -252, 286, -112, 296, 4 },
-	{ -82, 190, -112, 296, 4 }, { -112, 296, -84, 304, 4 }, { -84, 304, -30, 312, 4 }, { -30, 312, 62, 300, 4 }, { 62, 300, 50, 216, 4 }, { 62, 300, 180, 290, 4 }, { 180, 290, 262, 262, 4 }, { 262, 262, 230, 224, 4 }, { 230, 224, 262, 176, 4 }, { 180, 290, 186, 256, 4 },
+	{ -82, 190, -112, 296, 4 }, { -112, 296, -84, 304, 4 }, { -84, 304, -30, 312, 4 }, { -30, 312, 62, 300, 4 }, { 62, 300, 50, 216, 4 }, { 62, 300, 180, 290, 4 }, { 180, 290, 262, 262, 4 }, { 262, 262, 230, 224, 4 }, { 230, 224, 262, 176, 4 }, { 180, 290, 186, 256, 4 }, { -276, 238, -306, 262, 4 }, -- the last one ends at the rope bridge
 }
 
 local function along(list, x, z) -- how far from a line with bends, and how far down that line
@@ -474,11 +474,11 @@ local SHIELDS = { -- what, x, z, yaw, how large
 	{ "CableReel", 256, 216, 60 }, -- the lumber yard
 	{ "Boulder3", 88, 272, 30 }, { "CableReel", 122, 276, 80 }, -- the fire watch
 	{ "Boulder3", -272, -224, 60 }, { "Boulder3", -302, -251, 190 }, -- the burnt forest
-	{ "Boulder3", -295, 283, 20 }, { "Boulder3", -296, 236, 120 }, -- the rope bridge
+	{ "Boulder3", -296, 236, 120 }, -- the rope bridge
 }
 -- What is worth a look: a tool chest that stands by itself with its front to the way, and a lantern beside it. x, z, what it looks at
 local LOCKERS = {
-	{ -6, 10, -12, -2 }, { -85, 126, -79, 137 }, { 84, -118, 94, -131 }, { -4, 251, -17, 262 }, { -122, -98, -114, -106 }, { 138, -268, 148, -279 },
+	{ 88, 128, 72, 122 }, { -6, 10, -12, -2 }, { -85, 126, -79, 137 }, { 84, -118, 94, -131 }, { -4, 251, -17, 262 }, { -122, -98, -114, -106 }, { 138, -268, 148, -279 },
 	{ 274, -58, 286, -60 }, { -174, 34, -166, 24 }, { -204, 204, -200, 188 }, { 230, 238, 236, 230 }, { 92, 286, 99, 292 }, { -300, -236, -288, -238 }, { -304, 272, -304, 264 },
 }
 local GULLIES = { { { -25, 76 }, { -25, 94 }, { -43, 108 } }, { { -91, 66 }, { -91, 84 }, { -72, 102 } } } -- where the flood runs over the road
@@ -1657,11 +1657,24 @@ return function(centre, id, only)
 		return d < 34 or K.toLine(x, z, TOWER[1], TOWER[2], 84, 60) < 20
 	end
 	local count = 0
+	local function crowds(x, z) -- its dead boughs would hang into somebody's work, or in the towers of the bridge
+		for _, p in JAMS do
+			if (p[4] - x) ^ 2 + (p[5] - z) ^ 2 < 256 then
+				return true
+			end
+		end
+		for _, p in PUMPS do
+			if (p[1] - x) ^ 2 + (p[2] - z) ^ 2 < 256 then
+				return true
+			end
+		end
+		return (x + 318) ^ 2 + (z - 262) ^ 2 < 484
+	end
 	b:group("Forest", function()
 		b:scatter(215, 8.5, function(x, z)
-			return way(x, z) > 5.5 and creek(x, z) > 12 and not cut(x, z) and burnt(x, z) > 62 and anyHouse(x, z) > 9 and math.abs(x) < 344 and math.abs(z) < 344
+			return way(x, z) > 5.5 and creek(x, z) > 12 and not cut(x, z) and burnt(x, z) > 62 and anyHouse(x, z) > 12 and math.abs(x) < 344 and math.abs(z) < 344
 		end, function(x, z)
-			if near(x, z, 9) or seen(x, z) then
+			if near(x, z, 9) or seen(x, z) or crowds(x, z) then
 				return
 			end
 			count += 1
