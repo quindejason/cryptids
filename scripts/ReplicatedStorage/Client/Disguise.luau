@@ -2,7 +2,7 @@
      monster's character as "Mask"; View.mask() finds it, and Bodies, Night and Steps treat it as one more person, only mirrored: its
      lamp is in the left hand. Here: its own body goes out of sight, folding and unfolding, and the small signs that give it away.
        breath       it is cold, everybody's breath smokes. Not the copy's
-       shed hair    where it became somebody, a flat heap of its black hair lies for a minute
+       shed skin    where it became somebody, its own skin lies flat on the ground for a minute, face up
        knuckles     one dry crack every seven to ten seconds, heard from 18 studs
      The signs work for everybody in the round, so nothing on the screen ever says who it is. ]]
 local Debris = game:GetService("Debris")
@@ -11,6 +11,7 @@ local View = require(script.Parent.View)
 local Bodies = require(script.Parent.Bodies)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
+local Getaway = require(script.Parent.Getaway)
 
 local Action = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Action")
 
@@ -26,15 +27,15 @@ local function fade(char, much)
 	end
 end
 
--- A handful of black hair that falls where it changes: it covers the moment one body becomes the other.
-local function hair(char, many)
+-- Dry skin that comes off in flakes where it changes: it covers the moment one body becomes the other.
+local function flakes(char, many)
 	local root = char.PrimaryPart
 	if not root then
 		return
 	end
-	local at = View.make("Part", { Name = "HairFall", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = Vector3.new(2.2, 4, 2.2), CFrame = root.CFrame * CFrame.new(0, -0.8, 0) }, nil)
+	local at = View.make("Part", { Name = "SkinFall", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = Vector3.new(2.2, 4, 2.2), CFrame = root.CFrame * CFrame.new(0, -0.8, 0) }, nil)
 	local e = View.make("ParticleEmitter", {
-		Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(9, 8, 9)), LightInfluence = 1, Rate = 0, Lifetime = NumberRange.new(0.35, 0.8), Drag = 3,
+		Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(74, 66, 60)), LightInfluence = 1, Rate = 0, Lifetime = NumberRange.new(0.35, 0.8), Drag = 3,
 		Speed = NumberRange.new(1, 5), SpreadAngle = Vector2.new(180, 180), Acceleration = Vector3.new(0, -9, 0), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-60, 60),
 		Size = NumberSequence.new(1.5, 0.7), Squash = NumberSequence.new(1.4), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(0.5, 0.35), NumberSequenceKeypoint.new(1, 1) }),
 	}, at)
@@ -43,8 +44,8 @@ local function hair(char, many)
 	Debris:AddItem(at, 1.2)
 end
 
--- What it leaves where it folded, for whoever comes by later. Its own hair, pressed flat to the ground.
-local HEAP, LIES = { { "Mane", 3.4, 0.5, 3.1, 0, 0 }, { "LeftArmHair", 1.5, 3.4, 0.35, 1, 0.5 }, { "RightArmHair", 1.4, 3.2, 0.3, -0.9, -0.7 } }, 60
+-- What it leaves where it folded, for whoever comes by later: its own skin, empty, on its back. Piece, size, place, turned by
+local HEAP, LIES = { { "UpperTorso", 2.9, 2.5, 0.2, 0, 0, 0 }, { "Head", 0.95, 1.5, 0.24, 0.15, 1.75, 0.5 }, { "LowerTorso", 1.4, 1.6, 0.16, 0.05, -1.75, 0.15 }, { "LeftUpperArm", 0.8, 2.4, 0.13, -1.75, 0.5, -0.7 }, { "RightUpperArm", 0.8, 2.4, 0.13, 1.7, 0.2, 1.1 } }, 60
 local ground = RaycastParams.new()
 ground.FilterType, ground.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
 local function shed(char)
@@ -60,7 +61,7 @@ local function shed(char)
 	if not floor then
 		return
 	end
-	local heap = View.make("Model", { Name = "ShedHair" }, nil)
+	local heap = View.make("Model", { Name = "ShedSkin" }, nil)
 	local base = CFrame.new(floor.Position) * CFrame.fromRotationBetweenVectors(Vector3.yAxis, floor.Normal) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0)
 	for _, h in HEAP do
 		local from = char:FindFirstChild(h[1])
@@ -71,10 +72,9 @@ local function shed(char)
 					d:Destroy()
 				end
 			end
-			local flat = h[1] == "Mane"
 			p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow, p.LocalTransparencyModifier = true, false, false, false, false, 0
 			p.Size = Vector3.new(h[2], h[3], h[4])
-			p.CFrame = base * CFrame.new(h[5], flat and 0.2 or 0.12, h[6]) * CFrame.Angles(flat and 0 or math.pi / 2, 0, rng:NextNumber(-0.6, 0.6) * (flat and 0 or 1))
+			p.CFrame = base * CFrame.new(h[5], 0.06 + h[4] / 4, h[6]) * CFrame.Angles(math.pi / 2, 0, h[7] + rng:NextNumber(-0.2, 0.2))
 			p.Parent = heap
 		end
 	end
@@ -91,21 +91,26 @@ end
 
 local back -- since when it is on its way back into its own body
 function Disguise.unfolds(char, how)
+	if how == "burst" then -- Client/Pounce shows it: there is nothing to unfold
+		gone, back = nil, nil
+		fade(char, 0)
+		flakes(char, 60)
+		Disguise.burst(char)
+		return
+	end
 	if gone == char then
 		back = os.clock() - 0.2 -- its body shows itself (step) when it has been put into the fold: a frame earlier it still stands
 	else
 		fade(char, 0)
 	end
-	hair(char, 34)
+	flakes(char, 34)
 	if how ~= "flare" then -- a flare throws it back by itself (Motion, Stunned)
 		Bodies.cut(char) -- nobody saw it since it folded: nothing to flow out of, or it would stand there for a moment first
 		Bodies.play(char, "Unfold")
 	end
 	if char.PrimaryPart then
 		Sounds.at("DoubleUnfold", char.PrimaryPart, 1, 70)
-		if how ~= "burnt" then -- then it screams already (Scenarios/Double)
-			task.delay(0.5, Sounds.at, "DoubleRoar", char.PrimaryPart, 1, 230)
-		end
+		task.delay(0.5, Sounds.at, "DoubleRoar", char.PrimaryPart, 1, 230)
 		local far = (workspace.CurrentCamera.CFrame.Position - char.PrimaryPart.Position).Magnitude
 		Eyes.shake = math.max(Eyes.shake, 0.9 * math.clamp(1 - far / 45, 0, 1))
 	end
@@ -148,6 +153,7 @@ local function breathe(now)
 end
 
 function Disguise.step() -- last of all, so that nobody else shows the body again
+	Getaway.step()
 	local char, now = View.cryptid(), os.clock()
 	if not (char and char:GetAttribute("CryptidId") == "Double") then
 		gone = nil
@@ -175,7 +181,7 @@ function Disguise.step() -- last of all, so that nobody else shows the body agai
 		if gone ~= char then
 			gone, back, crackAt = char, nil, now + rng:NextNumber(7, 10)
 			Bodies.stop(char)
-			hair(char, 26)
+			flakes(char, 26)
 			shed(char)
 		end
 		fade(char, 1)

@@ -175,7 +175,7 @@ local function count(model)
 	for _, d in model:GetDescendants() do
 		if d:IsA("Bone") then
 			bones += 1
-		elseif d:IsA("Weld") and d.Part0 and d.Part1 then
+		elseif d:IsA("Weld") and d.Part0 and d.Part1 and d.Part0.Name ~= "Hull" and d.Part1.Name ~= "Hull" then -- the roll and the films take the Hull away
 			welds += 1
 		end
 	end

@@ -17,6 +17,7 @@ local CASES = 8 -- how many there will be; the ones that aren't ready yet (Confi
 local Call = { ElSilbon = "Whistle", Wendigo = "Call", Bigfoot = "Beat" } -- the rest roar
 local Small = { LochNess = 0.72 } -- 36 studs are too long for a bay
 local Coil = { LochNess = 30 } -- and its tail lies around it, this many degrees a joint
+local Waits = { Double = "Wait" } -- how they stand until they are chosen, if not "Still"
 local Roll = { Cut = Reel.Cut, PickedAt = 2.2 }
 
 local function body(id)
@@ -32,7 +33,7 @@ local function body(id)
 		b:ScaleTo(b:GetScale() * Small[id])
 	end
 	b.PrimaryPart.Anchored = true
-	b:SetAttribute("Pose", "Still")
+	b:SetAttribute("Pose", Waits[id] or "Still")
 	b:SetAttribute("Coil", Coil[id])
 	b.Parent = workspace
 	Bodies.extra[b] = true
@@ -61,7 +62,7 @@ local function raise()
 			return b.Head.Position.Y - root.Position.Y + root.Size.Y / 2 + b:FindFirstChildOfClass("Humanoid").HipHeight
 		end,
 		pose = function(b, name)
-			b:SetAttribute("Pose", name)
+			b:SetAttribute("Pose", name == "Still" and Waits[b:GetAttribute("CryptidId")] or name)
 		end,
 		act = function(b, which)
 			Bodies.play(b, Call[which] or "Roar")

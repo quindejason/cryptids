@@ -156,8 +156,6 @@ local function gauge(icon, y, color)
 	return box, fill, back
 end
 local breath, breathFill = gauge("Run", 36, View.Bone)
-local cold, coldFill = gauge("Flame", 12, View.Ember)
-local coldText = View.say(body, 18, { Position = UDim2.fromOffset(-60, -14), Size = UDim2.fromOffset(420, 22) })
 
 -- Bottom right: what you can do, and with which key. Nothing is boxed (Brady, 27 Dec: fix what isn't AAA; ART_DIRECTION: no boxes): the
 -- picture stands on the scene with a shadow of its own, under it the key and one word. While it recovers, the picture fades, the seconds
@@ -201,7 +199,8 @@ local T = {
 	Flashlight = tool("Survivor", "Flashlight", 3, "Flashlight", 58),
 	Stun = tool("Survivor", "Stun", 4, "Flare", 58),
 	Ability = tool("Cryptid", "Ability", 5, "Mothman", 58),
-	Attack = tool("Cryptid", "Attack", 6, "Attack", 58),
+	Second = tool("Cryptid", "Second", 6, "Eye", 58),
+	Attack = tool("Cryptid", "Attack", 7, "Attack", 58),
 }
 
 -- Watching someone else
@@ -242,6 +241,7 @@ local Thumbs = {
 	Call = thumb("Survivor", "Call", "Call", "Call", -262, -204, 66),
 	Attack = thumb("Cryptid", "Attack", "Attack", "Attack", -190, -72, 98),
 	Ability = thumb("Cryptid", "Ability", "Mothman", "Ability", -90, -204, 88),
+	Second = thumb("Cryptid", "Second", "Eye", "Second", -204, -182, 84),
 	Next = thumb("Spectate", "Next", "Eye", "Next", -90, -204, 80),
 }
 
@@ -510,12 +510,11 @@ function Hud.step(dt)
 			s.BackgroundTransparency = i <= stage and 0 or 0.75
 		end
 		local text = State:GetAttribute("Objective")
-		local last, held = State:GetAttribute("Last") == true, State:GetAttribute("LastHeld") == true -- Game/Last
+		local last = State:GetAttribute("Last") == true -- Game/Last
 		if last then
 			part.Text = monster and "ONE IS LEFT" or "THE LAST ONE"
-			text = monster and (held and "They hide where you can't get in. The clock waits for them" or "Catch them before first light")
-				or held and "He can't get in here, so the night stands still. Get out" or "Stay alive until first light"
-			max = 0
+			text = monster and "Catch them, and the night is yours" or text
+			max = monster and 0 or max
 		end
 		if monster and State:GetAttribute("Ending") then
 			text = "Your hunt is over"
@@ -565,9 +564,11 @@ function Hud.step(dt)
 		count.Text = measured and math.floor(at / max * 100) .. "%" or at .. " of " .. max
 
 		local left = math.ceil(View.left())
-		timeLabel.Text = phase == "HeadStart" and "IT WAKES IN" or last and (held and "THE CLOCK STANDS" or "FIRST LIGHT IN") or "TIME LEFT"
+		timeLabel.Text = phase == "HeadStart" and "IT WAKES IN" or "TIME LEFT"
+		timeLabel.Visible = phase == "HeadStart" or monster -- a survivor never knows how long is left (Brady, 28 Dec 2026)
+		time.Visible = timeLabel.Visible
 		time.Text = phase == "HeadStart" and tostring(left) or string.format("%d:%02d", left // 60, left % 60)
-		time.TextColor3 = (phase == "Hunt" and left <= 60 and not last) and Color3.fromRGB(226, 74, 60) or View.Bone
+		time.TextColor3 = (phase == "Hunt" and left <= 60) and Color3.fromRGB(226, 74, 60) or View.Bone
 		local alive, all = State:GetAttribute("Alive"), State:GetAttribute("Survivors")
 		for i, p in people do
 			p.Visible = i <= all
@@ -583,12 +584,6 @@ function Hud.step(dt)
 		breath.Visible = stamina < 0.995
 		breathFill.Size = UDim2.fromScale(stamina, 1)
 		breathFill.BackgroundColor3 = stamina < 0.25 and View.Red or View.Bone
-		local warmth = char:GetAttribute("Warmth")
-		cold.Visible, coldText.Visible = warmth ~= nil, char:GetAttribute("Soaked") == true or char:GetAttribute("Numb") == true
-		if warmth then
-			coldFill.Size = UDim2.fromScale(warmth, 1)
-			coldText.Text = char:GetAttribute("Numb") and "Washed ashore. Your legs are heavy" or "Get out of the water, it wears you out"
-		end
 	end
 
 	local flares = survivor and char:GetAttribute("Flares") or 0
@@ -604,8 +599,9 @@ function Hud.step(dt)
 		setTool("Sprint", true, "Run", { ready = (char:GetAttribute("Stamina") or 1) > 0.05, on = char:GetAttribute("Sprinting") })
 		setTool("Flashlight", true, "Light", { ready = true, on = face:GetAttribute("LightOn") == true })
 		setTool("Stun", false, "", { ready = true })
-		setTool("Attack", false, "", { ready = true })
-		setTool("Ability", true, "Turn back " .. kept, { ready = true, icon = "Attack" })
+		setTool("Attack", true, "Tear out", { ready = true })
+		setTool("Ability", true, "Back " .. kept, { ready = true, icon = "Person" })
+		setTool("Second", false, "", { ready = true })
 		setTool("Next", false, "", { ready = true })
 	else
 	setTool("Drop", calm and char:GetAttribute("Carrying") ~= nil, "Drop", { ready = true })
@@ -617,8 +613,11 @@ function Hud.step(dt)
 	local hunting = monster and phase == "Hunt"
 	local attack, ability = hunting and cooldown(char, "AttackReadyAt") or 0, hunting and cooldown(char, "AbilityReadyAt") or 0
 	setTool("Attack", hunting, "Attack", { ready = attack == 0, wait = attack })
-	local counts = hunting and char:GetAttribute("Casting") == true -- the same key takes it back (Game/Combat)
-	setTool("Ability", hunting, counts and "Cancel" or info and info.Ability.Name or "", { ready = counts or ability == 0, wait = ability, icon = info and (Art.Cells[State:GetAttribute("Cryptid")] and State:GetAttribute("Cryptid") or "Person") })
+	local casts, two = hunting and char:GetAttribute("Casting") == true, hunting and info and info.Second -- the same key takes it back (Game/Combat)
+	local counts, takes = casts and not char:GetAttribute("CastSecond"), casts and char:GetAttribute("CastSecond") == true
+	local again = two and cooldown(char, "SecondReadyAt") or 0
+	setTool("Second", two ~= nil and two ~= false, takes and "Cancel" or two and (two.Short or two.Name) or "", { ready = takes or again == 0, wait = takes and 0 or again, icon = two and two.Icon or "Eye", on = char ~= nil and char:GetAttribute("Hunger") == "On" })
+	setTool("Ability", hunting, counts and "Cancel" or info and (info.Ability.Short or info.Ability.Name) or "", { ready = counts or ability == 0, wait = ability, icon = info and (Art.Cells[State:GetAttribute("Cryptid")] and State:GetAttribute("Cryptid") or "Person") })
 	setTool("Next", watching, "", { ready = true })
 	end
 	watch.Visible = watching

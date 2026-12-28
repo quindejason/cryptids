@@ -26,7 +26,9 @@ local Combat = require(script.Parent.Combat)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
-local EACH, LEAST, MOST = 0.7, 2, 5 -- of each kind, for everybody in the lobby, him included: 3 people 2, 4 people 3, 5 and 6 people 4, 7 and 8 people 5. Was 0.6 until each task got twice as quick (27 Dec 2026). The maps have 6 places of a kind, one is the spare
+-- Of each kind, by survivors at the start, 1 to 7. Brady's playtest of 28 Dec 2026: rounds were over far too early, "balanced with 2 and with 7". Never more than MOST or
+-- what the map says (most), because it needs most + 1 places of each kind. each = a map or a kind that counts by itself, for everybody in the lobby, him included
+local COUNT, LEAST, MOST = { 2, 3, 4, 5, 5, 5, 5 }, 2, 5
 local SPARES = 1 -- Brady, 26 Dec 2026: "only have 1 spare for each task, cuz 3 is js impossible for one monster to manage"
 local NEAR, ALONE, AGAIN = 90, 45, 20 -- the scent: studs, seconds without anybody that near, seconds until the next one
 
@@ -34,7 +36,7 @@ local Anywhere = {}
 Anywhere.__index = Anywhere
 
 function Anywhere.new(kit, text, kinds, o)
-	local self = setmetatable({ kit = kit, kinds = kinds, spares = SPARES, need = math.clamp(math.round((o and o.each or EACH) * (kit.n + 1)), LEAST, o and o.most or MOST) }, Anywhere)
+	local self = setmetatable({ kit = kit, kinds = kinds, spares = SPARES, need = math.clamp(o and o.each and math.round(o.each * (kit.n + 1)) or COUNT[math.clamp(kit.n, 1, #COUNT)], LEAST, o and o.most or MOST) }, Anywhere)
 	for _, k in kinds do
 		k.got = 0
 		k.need = k.each and math.clamp(math.round(k.each * (kit.n + 1)), LEAST, k.most) or self.need -- a kind of which there are more than of the other

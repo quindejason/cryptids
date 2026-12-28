@@ -346,6 +346,9 @@ return function(f, Film)
 	end
 	local function open_road() -- the gate stands open, and nothing has come down yet
 		away(scenery:FindFirstChild("Slide1"))
+		for _, name in { "Truck1", "TruckCrank1" } do -- the one for the end of the round isn't parked there yet
+			away(props:FindFirstChild(name))
+		end
 		local gate = props:FindFirstChild("Gate1")
 		if gate and gate:GetAttribute("Shut") then -- inwards, or it stands before the truck
 			f:borrow(gate, "Pivot", gate:GetAttribute("Shut") * deg(0, -86))
@@ -952,7 +955,7 @@ return function(f, Film)
 			loops = { ForestNight = function(t)
 				return 0.16 * (1 - ramp(t, 5.6, 7.4))
 			end },
-			cues = { { 0.9, "ToldDoubleAnyone", 1 }, { 5.4, "ToldDoubleHand", 1 }, { TURN + 0.1, "DoubleTell", 1.2 }, { LONG6 - 0.35, "DoubleTell", 1.8 } },
+			cues = { { 0.9, "ToldDoubleAnyone", 1 }, { 5.4, "ToldDoubleHandTwo", 1 }, { TURN + 0.1, "DoubleTell", 1.2 }, { LONG6 - 0.35, "DoubleTell", 1.8 } },
 		},
 	}
 end

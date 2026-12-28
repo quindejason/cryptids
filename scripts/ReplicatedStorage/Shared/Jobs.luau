@@ -3,7 +3,7 @@
        - one input from the first second to the last: hold (E) for digging, carrying and plain work, or a small mini-game (Client/Beat) where it fits what the hands do: tap = the word on the button,
          game = "strike" (a match), "turn" (a screw, a nut, a crank) or "swing" (a lever, a rope, a bell). Never both in one job
        - your view stays your own. No tool and no arm in front of your eyes
-       - a task takes 3.5 to 5 seconds held, 5 to 6 as a mini-game (Brady: "slightly longer"), a last one about 10. What is done stays done
+       - a task takes 7 to 8 seconds, a last one about 15 (longer again since 28 Dec 2026, Brady: "slightly more AND longer"). What is done stays done, but a missed check takes a little back
      A job = seconds (how long holding takes; for taps: how long a bot takes), tap = the word on the button, say = one short line under it (taps only: a held one
      shows its own prompt), pose = how the body works (Labour in Client/Bodies: Dig, Turn, Pull, Hands, Push, Paint, Strike, Shovel), slip = the sound of a miss,
      many = several at once, faster. own = everybody does their own there.
@@ -30,6 +30,9 @@ end
 local function nuts(z, at, piece)
 	return { kind = "turn", n = #at, turns = 1.5, piece = piece or "HandNut", at = at, z = z, sound = "Ratchet" }
 end
+local function board(high, tilt)
+	return { kind = "fit", n = 1, sound = "PlankDrop", pieces = { { model = "HandBoard", from = V2(0, -2.9), to = V2(0, high), into = 0.28, turn = deg(0, 0, tilt) } } }
+end
 local function crank(n)
 	return { kind = "turn", n = n, turns = 1, grips = "Lever", sound = "Ratchet" }
 end
@@ -37,7 +40,7 @@ end
 return {
 	---------------------------------------------------------------- Bigfoot
 	-- Longer since 28 Dec 2026 (Brady: slightly longer, a simple skill check in each, louder when it goes wrong, the last ones very loud and a bit longer).
-	-- check = how many skill checks on the way, loud = how many studs away a mistake is heard. Both wait for the shared skill check: until then nothing reads them.
+	-- check = how many skill checks on the way (left out: one for every 3.5 seconds), loud = how many studs away a mistake is heard (left out: Config.Noise.Slip). Game/Kit
 	-- How loud the last ones are while they go on: Scenarios/Bigfoot
 	Winch = { seconds = 7, check = 2, loud = 170, pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(8) } },
 	WinchHeavy = { seconds = 14, check = 3, loud = 170, many = true, pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(14) } }, -- from 5 survivors on: two at it take 7
@@ -59,12 +62,12 @@ return {
 	RopeBridge = { seconds = 15, check = 3, loud = 900, pose = "Turn", many = true, pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(16) } },
 
 	---------------------------------------------------------------- the Wendigo
-	Buried = { seconds = 3.5, pose = "Dig", many = true, pitch = 56, stages = { { kind = "heap", n = 8, heap = Snow, sinks = "Mound", deep = 1.1, sound = "Dig" } } },
-	SignalFire = { seconds = 6, tap = "STRIKE", game = "strike", say = "Press when the rings meet", pose = "Hands", slip = "Snap", pitch = 14, face = FRONT, out = 1, stages = {
+	Buried = { seconds = 7, check = 2, loud = 130, pose = "Dig", many = true, pitch = 56, stages = { { kind = "heap", n = 8, heap = Snow, sinks = "Mound", deep = 1.1, sound = "Dig" } } },
+	SignalFire = { seconds = 8, loud = 130, tap = "STRIKE", game = "strike", say = "Press when the rings meet", pose = "Hands", slip = "Snap", pitch = 14, face = FRONT, out = 1, stages = {
 		{ kind = "glow", n = 5, sound = "FlareLit", at = { V3(-0.45, -0.35, 0), V3(0.15, -0.5, 0), V3(0.45, -0.25, 0), V3(0, 0.1, 0), V3(-0.2, 0.45, 0) } },
 	} },
-	Coal = { seconds = 11, pose = "Shovel", many = true, pitch = 34, face = V3(0, 0, 1), stages = { { kind = "heap", n = 9, heap = Coal, feed = true, pile = V3(-4.2, 0, 2.6), into = V3(0.4, 1.6, -3.4), sound = "Dig" } } }, -- from the coal beside the cab (CinemaBuilders/CoalHeap) in between cab and tender
-	HandCar = { seconds = 11, tap = "PUMP", game = "swing", say = "Press at each end", pose = "Pull", many = true, pitch = 40, stages = { { kind = "rock", n = 10, lever = "Lever", tilt = 24, sound = "Winch" } } },
+	Coal = { seconds = 16, check = 3, loud = 900, pose = "Shovel", many = true, pitch = 34, face = V3(0, 0, 1), stages = { { kind = "heap", n = 9, heap = Coal, feed = true, pile = V3(-4.2, 0, 2.6), into = V3(0.4, 1.6, -3.4), sound = "Dig" } } }, -- from the coal beside the cab (CinemaBuilders/CoalHeap) in between cab and tender
+	HandCar = { seconds = 16, loud = 900, tap = "PUMP", game = "swing", say = "Press at each end", pose = "Pull", many = true, pitch = 40, stages = { { kind = "rock", n = 14, lever = "Lever", tilt = 24, sound = "Winch" } } },
 
 	---------------------------------------------------------------- Krampus
 	Present = { seconds = 4.5, pose = "Hands", pitch = 34, face = FRONT, stages = { { kind = "fit", n = 5, sound = "Pickup", pieces = {
@@ -79,9 +82,9 @@ return {
 	BigBell = { seconds = 11, tap = "PULL", game = "swing", say = "Press at each end", pose = "Pull", many = true, stages = { none(10) } },
 
 	---------------------------------------------------------------- El Silbón
-	Bone = { seconds = 4.5, pose = "Dig", own = true, pitch = 58, stages = { { kind = "heap", n = 6, heap = Earth, feed = true, deep = 1.4, sound = "Dig" } } },
-	Chime = { seconds = 6, tap = "STRIKE", game = "swing", say = "Press at each end", pose = "Strike", slip = "Bones", stages = { { kind = "swing", n = 6, hangs = "Chime", top = 1.7, size = 0.24, loose = 0.5 } } },
-	Tune = { seconds = 9, tap = "RING", game = "swing", say = "Press at each end", pose = "Strike", stages = { { kind = "swing", n = 7, hangs = "Bell", top = 1, size = 0.5, row = 0.9 } } },
+	Bone = { seconds = 8, check = 2, loud = 130, pose = "Dig", own = true, pitch = 58, stages = { { kind = "heap", n = 6, heap = Earth, feed = true, deep = 1.4, sound = "Dig" } } },
+	Chime = { seconds = 8, loud = 130, tap = "STRIKE", game = "swing", say = "Press at each end", pose = "Strike", slip = "Bones", stages = { { kind = "swing", n = 6, hangs = "Chime", top = 1.7, size = 0.24, loose = 0.5 } } },
+	Tune = { seconds = 12, loud = 900, tap = "RING", game = "swing", say = "Press at each end", pose = "Strike", stages = { { kind = "swing", n = 7, hangs = "Bell", top = 1, size = 0.5, row = 0.9 } } },
 
 	---------------------------------------------------------------- the Yeti
 	Blast = { seconds = 5, pose = "Hands", pitch = 10, face = FRONT, out = 1, stages = {
@@ -107,9 +110,10 @@ return {
 	} },
 
 	---------------------------------------------------------------- the Skinwalker
-	Paint = { seconds = 5, pose = "Paint", face = FRONT, stages = { none(6, "PaintStroke") } },
-	Burn = { seconds = 6, tap = "STRIKE", game = "strike", say = "Press when the rings meet", pose = "Hands", slip = "Snap", pitch = 40, stages = { { kind = "glow", n = 5, sound = "FlareLit", at = { V3(-0.9, -0.3, -0.5), V3(0, 0, -0.5), V3(0.9, 0.2, -0.5), V3(-0.3, 0.6, -0.5), V3(0.4, -0.6, -0.5) } } } },
-	RoadGate = { seconds = 11, tap = "PUSH", game = "swing", say = "Press at each end", pose = "Push", many = true, face = FRONT, stages = { none(3, "ChainHit"), none(7, "GateSqueal") } }, -- first the chain (CHAIN in Scenarios/Double)
+	-- a plank goes up, two blows, and so three times (CinemaBuilders/SallowTasks has the same heights: HIGH, TILT)
+	Boards = { seconds = 9, check = 2, loud = 150, pose = "Hands", slip = "PlankDrop", face = FRONT, pitch = 0, stages = { board(3.28, 1.6), none(2, "Knock"), board(2.5, -2.4), none(2, "Knock"), board(1.74, 2.2), none(2, "Knock") } },
+	Unearth = { seconds = 9, check = 2, loud = 130, pose = "Dig", many = true, pitch = 56, stages = { { kind = "heap", n = 8, heap = Earth, sinks = "Mound", deep = 1.5, sound = "Dig" } } },
+	-- the trucks at the gates: TruckStart, under Bigfoot
 
 	---------------------------------------------------------------- not in the draw at the moment
 	Goat = { seconds = 2.5, pose = "Hands", stages = { none(1, "Pickup") } },

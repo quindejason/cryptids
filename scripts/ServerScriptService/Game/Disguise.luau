@@ -6,7 +6,7 @@
      Everything else in the game goes on using the same actor.
        Disguise.start(kit)        everybody gets a FaceId; the monster's body gets Face<id> = 0..1, how well it knows that face
        Disguise.wear(c, s, long)  at once. c.mask = the copy, c.maskOf = the actor
-       Disguise.drop(c, how)      "back" (it wants to), "time", "blue" (somebody painted the house it was in), "flare"
+       Disguise.drop(c, how)      "back" (it wants to), "time", "shut" (somebody boarded up the house it was in), "grave" (somebody found whoever that was), "flare"
        Disguise.say(c)            the last thing that player really called, once for every disguise. Only with Ability.Calls ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
@@ -24,7 +24,7 @@ local Effect = ReplicatedStorage.Remotes.Effect
 local A = Config.Cryptids.Double.Ability
 local Disguise = {}
 local models, shelf = {}, nil
-local LEAST = 12 -- seconds a borrowed face lasts at least. c.burnt = by how much its burned nests make it shorter, 0 to 0.4 (Scenarios/Double)
+local LEAST = 12 -- seconds a borrowed face lasts at least
 
 -- Whose face can be borrowed: the players and the townspeople (quindejason, 28 Dec 2026: "turn into another player/npc")
 local function everybody()
@@ -48,6 +48,7 @@ end
 
 -- A copy of somebody as they are now, with nothing in it that could act by itself.
 local Gaits = { idle = "Idle", walk = "Walk", run = "Run", jump = "Jump", fall = "Fall" }
+local Worn = { Top = true, Bottom = true, Shoes = true } -- what colour they wear, for the empty skin (Client/Pounce)
 local function copy(s)
 	local was = s.char.Archivable
 	s.char.Archivable = true
@@ -55,7 +56,9 @@ local function copy(s)
 	s.char.Archivable = was
 	local voice = s.char:GetAttribute("Voice")
 	for name in m:GetAttributes() do
-		m:SetAttribute(name, nil)
+		if not Worn[name] then
+			m:SetAttribute(name, nil)
+		end
 	end
 	local animate = m:FindFirstChild("Animate")
 	for name, attribute in Gaits do -- many people walk with a gait of their own
@@ -142,7 +145,7 @@ function Disguise.wear(c, s, long)
 		Crowd.worn(s, true) -- the real one goes out of sight, as soon as nobody looks
 	end
 	c.sprintHeld, c.puffed = false, false
-	c.stamina = math.clamp(1 - (c.effort or 0) / Config.Cryptids.Double.Winded.After, 0.3, 1)
+	c.stamina = 1
 	c.slowMissUntil, c.mods = 0, {}
 	c.char:SetAttribute("MaskUntil", workspace:GetServerTimeNow() + long)
 	c.char:SetAttribute("Said", nil)
@@ -172,7 +175,6 @@ function Disguise.drop(c, how)
 	end
 	c.mask, c.maskOf = nil, nil
 	solid(c, true)
-	c.effort = math.max(0, 1 - c.stamina) * Config.Cryptids.Double.Winded.After -- what it ran as them is missing now
 	for _, name in { "Masked", "MaskUntil", "Crouch", "Sprinting", "Stamina" } do
 		c.char:SetAttribute(name, nil)
 	end
@@ -374,7 +376,7 @@ function Disguise.start(kit)
 				who.wants = nil
 			end
 			local few = #Actors.survivors() <= 3
-			if not who.wants or not Disguise.wear(who, who.wants, math.max(LEAST, (few and A.Few or A.Long) * (1 - (who.burnt or 0)))) then
+			if not who.wants or not Disguise.wear(who, who.wants, math.max(LEAST, (few and A.Few or A.Long))) then
 				who.abilityAt = os.clock() + Config.Cancel
 				ready(who, "AbilityReadyAt", who.abilityAt)
 			end

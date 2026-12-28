@@ -129,7 +129,7 @@ local function state(o)
 	local root = char:IsDescendantOf(workspace) and char.PrimaryPart
 	if char:GetAttribute("Out") then
 		return "out"
-	elseif not root or not char:GetAttribute("Alive") then
+	elseif not root or not char:GetAttribute("Alive") or char:GetAttribute("Buried") then -- Buried: a townsperson whose grave was found (Game/Crowd)
 		return "dead"
 	end
 	local much = me:GetAttribute("Face" .. o.id) or 0
