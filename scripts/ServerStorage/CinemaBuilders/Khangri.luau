@@ -246,6 +246,9 @@ local function height(x, z)
 			wall = math.max(wall, math.abs(z - near[2]) < 34 and math.abs(x) > 199.6 and 31 or 0)
 		end
 	end
+	if e > 0 and not g then
+		wall *= ease(2, 9, anyHouse(x, z)) -- the mountain ends behind a house, it doesn't come up through its floor
+	end
 	y += wall
 	return math.clamp(y, -8, 112)
 end
