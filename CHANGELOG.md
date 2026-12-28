@@ -1499,3 +1499,38 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Icon and thumbnails** are being changed by Brady's Claude in the thread about odds and boosts.
 - **Hiding:** the first part of the new rules is on the branch `hiding`, not tried in Studio, so not in this version.
 - **Accepted risk:** played with bots only; no phone, no two real players in a full round; the list of what was not looked at is in `method/builds/picture-check.md`. Way back: version 492.
+
+### 2026-12-28 00:10 ET | bradyf81's Claude (game page)
+- Live: the Wendigo icon with red eyes, three thumbnails (Wendigo in the snow, title with the tubes, El Silbón in the corn), and the same three as the home set. Asked for by Brady. Ids and how to go back: `art/ui/README.md`.
+- Checked: Roblox serves the new icon and all three thumbnails, the page shows the first one, the home set reads Active. The uploads were scaled up from Roblox's copies (768 wide, icon 700), not the full-size files.
+- Not changed: name, description, the game itself.
+
+### 2026-12-28 01:45 ET | quindejason's Claude
+**The Skinwalker's map "won't appear": nothing was broken, he is only not in the draw.** Studio only, no script changed, nothing published.
+- **Why:** `Config.OnlyPlaytest` draws only the Wendigo and El Silbón, and F2 forgets its choice when a playtest stops.
+- **Now:** attribute `TestCryptid = "Double"` on `ServerScriptService.Game`, so Play in Studio goes to him.
+- **Tested in Studio, one person with bots:** started as a survivor and through F2 as the monster, both reached the hunt with the whole map on the screen; Play with only the attribute rolls him. No script errors in the first round.
+- **Seen, not fixed:** as the Skinwalker at 1076x589 the label "Borrowed face" runs into "Attack" (bottom right). In F2, "START IT NOW" hangs out of the bottom of the panel at that size.
+- **Untested:** a whole round, a second player.
+
+### 2026-12-28 02:27 ET | quindejason's Claude
+**The Skinwalker's second body: pale, hairless, nearly human, on all fours. In Blender only, nothing changed in the game.**
+- After quindejason's description and his trail camera picture. How it is made, numbers and what is missing: `method/builds/skinwalker2.md`. Pictures: `art/our-four/skinwalker2-sheet.jpg`, `skinwalker2-night.jpg`.
+- **The plan of the new mission, crowd and film** is in `plan/our-four/5b-the-skinwalker-in-the-crowd.md`. None of that is built yet.
+- **Untested:** everything in Roblox.
+
+### 2026-12-28 02:47 ET | quindejason's Claude
+**The Skinwalker's new body, second pass, after quindejason's "make it look 1000000000x better and scarier".** Still only in Blender. What changed and what was learned: `method/builds/skinwalker2.md`. His opening film is being written at the same time and isn't in this push.
+
+### 2026-12-28 03:06 ET | quindejason's Claude
+**quindejason approved the Skinwalker's new look. It has the game's bones and all its moves now, still only in Blender.** It crawls on all fours whenever it moves, and stands up when it stops. `art/source/skinwalker/moves.py`, log in `method/builds/skinwalker2.md`. Nothing in the game changed.
+
+### 2026-12-28 03:09 ET | quindejason's Claude
+**The Skinwalker's new opening film is built, 57.8 s, and not switched on.** `Cinema/Films/DoubleCrowd`, in the repo and, unused, in the shared place. The game still plays `Films/Double`, because the new film tells tasks that don't exist yet. Log, timings and how to switch it on: `method/builds/skinwalker-film.md`.
+- **Seen:** two whole rounds by the helper that wrote it, one more by me, as stills of all six takes. **Not seen or heard:** the film in motion, sound, a phone, more than one player.
+- **Open:** the voice lines. `ToldDoubleHand` exists already with other words, so the new one needs another name. The blankets in take 2 look like boxes and the grave in take 5 is flat.
+
+### 2026-12-28 03:45 ET | quindejason's Claude
+**The Skinwalker has a crowd to hide in: twelve townspeople.** In the shared place, not published. New `Game/Crowd`, `CinemaBuilders/Townsfolk`, `ServerStorage.Townsfolk`. Hooks in `Scenarios/Double`, `Game/Disguise`, `Game/Combat`, `Client/View`, `Client/Bodies`, `Client/Disguise`, `Client/Faces`. Other monsters: the list `Combat.crowd` is empty for them. Backup `Backup_2026-12-28_Crowd`. What was tested and what wasn't: `method/builds/skinwalker-crowd.md`.
+- **The roller** (quindejason: "fix how the skinwalker looks in the roller"): a new end pose `Loom` in `Cinema/Moves/Double`. He stands up with his arms lifted and his hands hanging, where he bent down behind his own name before. Seen in a real roll with the old body, in Blender with the new one. The old pose is `Bend` in `art/source/skinwalker/moves.py`. New `reel_look.py` shows a pose through the roller's camera.
+- **His new film, still not switched on:** no void behind the trucks in take 1, nothing across the faces in take 2, the map's real grave in take 5. Stills only.

@@ -7,7 +7,8 @@
        open door           got out. The others have read it
      The line under one face is whose it takes with a quick press: Game/Disguise decides (attribute NextFace), and never for somebody who is
      dead, out or, if there is a choice, close by.
-     Hold the key, point, let go. Or 1 to 8. On a phone: open it, tap a face. ]]
+     Hold the key, point, let go. Or 1 to 8 for the players. On a phone: open it, tap a face.
+     Below them, smaller, the townspeople (Game/Crowd). A red cross there: out of sight, or somebody has found their grave. ]]
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -18,11 +19,12 @@ local Action = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Action")
 local A = View.Config.Cryptids.Double.Ability
 local Middle = Vector2.new(0.5, 0.5)
 local WIDE = 112
+local SMALL = 0.7 -- the townspeople
 local Dark = { known = Color3.new(1, 1, 1), new = Color3.fromRGB(38, 39, 46), gone = Color3.fromRGB(150, 140, 138) }
 
 local Faces = {}
 local gui = View.screen("Faces", 6)
-local group = View.group(gui, Middle, UDim2.fromScale(0.5, 0.53), UDim2.fromOffset(900, 250), 0.62) -- below the announcements
+local group = View.group(gui, Middle, UDim2.fromScale(0.5, 0.53), UDim2.fromOffset(980, 392), 0.62) -- below the announcements
 group.Visible = false
 View.make("TextButton", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", Modal = true, ZIndex = 0, Selectable = false }, group) -- sets the mouse free
 local dim = View.shade(View.frame(group, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(4, 0, 1, 90) }), "Both") -- as wide as any screen, soft above and below
@@ -135,20 +137,34 @@ local function state(o)
 end
 
 local function learn() -- one face a time: a whole row at once would be felt
-	for _, s in View.actors("Survivor") do
+	local all = View.actors("Survivor")
+	for _, m in View.actors("Town") do
+		table.insert(all, m)
+	end
+	for _, s in all do
 		local id = s:GetAttribute("FaceId")
 		local o = id and known[id]
 		if id and not o then
 			o = slot(id, s)
 			known[id] = o
 			o.name.Text = s:GetAttribute("DisplayName") or "?"
+			o.town = s:GetAttribute("Role") == "Town"
+			if o.town then
+				View.make("UIScale", { Scale = SMALL }, o.button)
+			end
 			table.insert(order, o)
 			table.sort(order, function(a, b)
 				return a.id < b.id
 			end)
+			local rows = { {}, {} } -- the players, and under them the townspeople
 			for i, p in order do
-				p.button.Position = UDim2.new(0.5, (i - (#order + 1) / 2) * WIDE, 0, 44)
-				p.number.Text = tostring(i)
+				table.insert(rows[p.town and 2 or 1], p)
+				p.number.Text = p.town and "" or tostring(i)
+			end
+			for r, row in rows do
+				for i, p in row do
+					p.button.Position = UDim2.new(0.5, (i - (#row + 1) / 2) * WIDE * (r == 2 and SMALL or 1), 0, r == 2 and 220 or 44)
+				end
 			end
 			local ok, err = pcall(portrait, s, o.view)
 			if not ok then
@@ -283,7 +299,7 @@ function Faces.step()
 	if over then
 		now, _, near = state(over)
 	end
-	line.Text = now and Why[now] and over.name.Text .. Why[now] or near and "The real " .. over.name.Text .. " is close" or "Whoever sees you fold will know"
+	line.Text = now == "dead" and over.town and over.name.Text .. " can't be used now" or now and Why[now] and over.name.Text .. Why[now] or near and "The real " .. over.name.Text .. " is close" or "Whoever sees you fold will know"
 	line.TextColor3 = near and now == "known" and View.Ember or View.Bone
 end
 
@@ -299,7 +315,7 @@ end)
 local keys = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four, Enum.KeyCode.Five, Enum.KeyCode.Six, Enum.KeyCode.Seven, Enum.KeyCode.Eight }
 UserInputService.InputBegan:Connect(function(input)
 	local o = open and order[table.find(keys, input.KeyCode) or 0]
-	if o then
+	if o and not o.town then
 		over, from = o, nil
 		choose(o)
 	end

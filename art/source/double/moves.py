@@ -30,7 +30,7 @@ SPEC = {
     "Poses": {
         "Still": {"Waist": (-2, 0, 0), "Head": (0, 0, 26)},
         # bends down and puts its borrowed face close to yours
-        "Loom": dict({"Hips": (-10, 0, 0), "Waist": (-20, 0, 0), "Head": (-6, 0, 34), "Shift": (0, -.05, .03)}, **pair(Shoulder=(34, 0, 8), Elbow=(22, 0, 0), Hand=(.1, .7, 0))),
+        "Loom": dict({"Jaw": (1, 0, 0), "Hips": (-3, 0, 0), "Waist": (-14, 0, 0), "Head": (-2, 0, 38), "Shift": (0, 0, 0)}, **pair(Shoulder=(88, 0, 16), Elbow=(20, 0, 0), Wrist=(-70, 0, 0), Hand=(.1, 1, 0))),
         "Lunge": dict({"Hips": (-16, 0, 0), "Waist": (-20, 0, 0), "Head": (2, 0, 0), "Shift": (0, -.07, .06), "Knees": (.35, 0, 0)}, **pair(Shoulder=(84, 0, 16), Elbow=(14, 0, 0), Wrist=(16, 0, 0), Hand=(0, 1, 0))),
         "Folded": dict(FOLDED, rooted=True),
         # it reels you in: both hands hold a head that isn't there yet
