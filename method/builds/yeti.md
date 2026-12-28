@@ -58,5 +58,12 @@ Six bots against a hunting bot: 11 charges in 159 seconds, two tunnels open at 2
 - **Blasts threw grey blocks** on this map: the stones have a `MaterialVariant` and no `SurfaceAppearance`, and `On.Blast` only looked for the second.
 - **Test trap:** put a player into the ground and they fall out of the map and the round is lost. Ask the ground's height first.
 
+- **Rounds, one each, bots against bots:** 7 survivors 179 s, four got out; 4 survivors 172 s, two got out; 2 survivors 180 s, both dead. Bots never search, so this says nothing about how long people need.
+- **His ending:** a new light shows only about two seconds after the camera has jumped across the map. It popped on in the tunnel. Now its strength grows from 1.4 s on.
+- **Phone, 844 x 390:** the hunt screens of both sides were looked at, nothing overlaps.
+
 ## Still open
-See `CHANGELOG.md` for the last entry about the Yeti.
+- Two real people, and somebody who has never seen him: is the ridge understood without a word?
+- How long a round takes with people (goal 7 minutes with 2 to 13 with 7).
+- The line about the wires in his film has words on the screen but no voice of the narrator.
+- Gamepad.
