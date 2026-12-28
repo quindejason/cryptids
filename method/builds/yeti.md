@@ -45,17 +45,18 @@
 ## Tested on 25 Dec 2026, on one PC, with bots
 Six bots against a hunting bot: 11 charges in 159 seconds, two tunnels open at 222, two got out. **Bots don't prove that it is fair for people.** **Untested:** several people, phones, controllers, by ear.
 
-## Where it stands, 28 Dec 2026, 05:25 ET (branch `yeti-polish`, not on `main` yet)
-**Written and checked outside Studio only. Nothing on this list has run in Studio yet.**
-- Snow Burrow (`Game/Burrow`, `Client/Burrow`) hangs on the shared slot (`Combat.Second.Yeti`), key R. Icon: third cell of `art/ui/icons_khangri.png`, uploaded and in `Shared/Art`.
-- New moves, view and finisher from `art/source/yeti/moves.py`, `view.py`; ridge, crater and clods from `burrow.py`. `Winded` is gone.
-- Opening film 47 s. The line about the wires has text but no narrator voice.
-- Map: tasks spread, chests near the three starts, drifts only on free ground. Scanned in Blender: at (-115, 18, -39) and (-68, 18, -45) a chest and its lid cut 0.3 to 0.6 studs into a `Pyramid`. Not fixed yet.
+## Finisher, second version (28 Dec 2026, Brady: "his finisher looks bad")
+- **What was wrong:** he held them in front of his belly, so in first person they saw the underside of his chin for three seconds.
+- **Now** he lifts them up to his face: from 0.2 until they fall his whole face is in the picture, 1.7 to 2.7 studs from eye to eye. Grab 0.22, sniffs 0.70 and 0.85, first squeeze 1.05, second with the roar 1.50, lets go 2.10, on their back 2.60, end 3.0. `PACE.Yeti` in `Shared/Moves` slows it to 4 seconds.
+- **The light on his face** is 15 instead of 6 (`FACE` in `Client/Eyes`): his skin is nearly black. The kill camera has more light too (`BRIGHT` in `Client/KillCam`).
+- **He borrows moves from Bigfoot as Bigfoot was before his rework.** Those two files lie in `art/source/yeti/bigfoot_then/`, or every change to Bigfoot would change the Yeti.
 
-**Next, in this order:**
-1. Take the slot in the Studio line, open the test copy, upload the houses kit, the burrow kit and the icon, build the map (steps in `khangri-map.md`).
-2. Does the terrain in slots 32 and 33 answer a ray as Snow? If not, he can never dive (`snow` in `Game/Burrow`).
-3. Snow Burrow from both sides: slopes, props, walls, tunnels, houses, coming up inside something, the second after it. Then his lunge against walking for 20 s: flat, downhill, deep snow.
-4. Film shot by shot, three closing films, night, storm sight, every room, task, chest and hiding place, phone 844x390.
-5. Bots with 2, 4 and 7 survivors: length and who wins.
-6. Merge into `main`, Edit steps into `MESSAGES.md`, `STATE.md`, release the claim.
+## What Studio showed, 28 Dec 2026 (branch `yeti-polish`, bots only)
+- **Lunge against walking** (`DevTools/PaceCheck`): flat 0.54, straight down a slope about 0.8. He never travels faster by striking.
+- **Storm:** he makes out a house at about 90 studs, survivors lose people beyond about 40.
+- **Burning juniper** burned the whole screen white for him: pale smoke with a lamp in it, on snow. The smoke is dark now and its ember weak (`Client/Charms`).
+- **Blasts threw grey blocks** on this map: the stones have a `MaterialVariant` and no `SurfaceAppearance`, and `On.Blast` only looked for the second.
+- **Test trap:** put a player into the ground and they fall out of the map and the round is lost. Ask the ground's height first.
+
+## Still open
+See `CHANGELOG.md` for the last entry about the Yeti.
