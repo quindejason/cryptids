@@ -197,7 +197,7 @@ function Scent.use(c)
 				Effect:FireClient(c.player, "Hint", "Nobody came through here")
 			end
 		else
-			ready(c, "SecondReadyAt", "secondAt", now + S.Cooldown)
+			ready(c, "SecondReadyAt", "secondAt", now + Combat.again(S.Cooldown))
 		end
 		ready(c, "AbilityReadyAt", "abilityAt", now + S.Apart)
 	end)

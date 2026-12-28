@@ -369,6 +369,9 @@ Config.Cryptids.ElSilbon = {
 	Sack = { Slower = 0.1, Longer = 1.2, Most = 5 },
 	Wide = 1.8,
 	Camera = { Back = 15, Up = 2.2 },
+	-- How long both abilities take to come back, by how many survivors began the round: times the Cooldown (Combat.again). A cryptid without this line has the same for
+	-- every lobby. One against seven has to be everywhere: seven got away from him with two hits in 227 seconds, three of four in 375 (bots, 28 Dec 2026)
+	Crowd = { 1, 1, 1, 0.95, 0.8, 0.7, 0.6 },
 	Ability = { Name = "Count", Cooldown = 23, Pace = 0.35, -- Pace: how much of his speed is left while he counts
 		Tip = "Count your bones. They get a moment to freeze, then whoever moves is marked, and you see them through every wall. You walk slowly and can't grab. Press again to stop" },
 	-- The one that helps him catch somebody (Game/Chill). Windup: seconds he whistles, at Pace of his speed. Wave: studs a second the cold runs. Slow: seconds at 55 %.
@@ -429,6 +432,7 @@ Config.Cryptids.Krampus = {
 	-- his walk and of theirs. The chain has a strength of 1. Tension: what it loses each second by itself. Snag: and with something solid
 	-- between the two. Heave: with every good heave. Slack: how much of Reel is left with something in between. Stun: how long he staggers when it snaps.
 	-- Help: how near a friend has to stand to pull too
+	Crowd = { 1.6, 1.6, 1.45, 1.3, 1.1, 1, 1 }, -- as El Silbón's. Bots, 28 Dec 2026: he had both of two after 142 seconds and all of four after 268, but three of seven got away
 	Ability = { Name = "Chain", Cooldown = 18, Windup = 0.95, Range = 48, Far = 12, Lock = 13, Speed = 105, Turn = 130, Miss = 0.8,
 		Link = { Hold = 0.6, Reel = 7, Near = 6.5, Pace = 0.5, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.2, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 14, Help = 8 },
 		Tip = "Look at somebody until the brackets close around them, then throw it. It reels them in. Keep walls and trees out of the line, or it snaps" },
