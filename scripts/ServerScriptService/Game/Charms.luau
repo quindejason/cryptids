@@ -141,7 +141,7 @@ function Charms:use(a)
 	end
 	a.char:SetAttribute("Using", true) -- the arm comes up (Client/Bodies)
 	Effect:FireAllClients("Charm", a.char, self.id, at, time)
-	self.kit:noise(a.root, true, "Something rattles")
+	self.kit:noise(a.root, true, self.kind and self.kind.Short)
 	task.delay(1.5, function()
 		a.using = nil
 		if a.char.Parent then
