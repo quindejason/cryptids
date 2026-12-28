@@ -25,6 +25,9 @@ function Kit.new(map, survivors)
 		ticks = {},
 		rng = Random.new(),
 	}, Kit)
+	local Breath = require(script.Parent.Breath)
+	Breath.hears, Breath.told = nil, nil -- Game/Hides sets them for this map
+	Breath.over()
 	kit.boxes = require(script.Parent.Boxes).new(kit) -- chests and closets that can be searched
 	kit.hides = require(script.Parent.Hides).new(kit) -- and those you can hide in
 	kit.charms = require(script.Parent.Charms).new(kit) -- flares, and what tonight's monster can't stand
@@ -134,6 +137,7 @@ function Kit:task(part, o)
 			and not actor.beingKilled
 			and not actor.killing
 			and actor.role == (o.role or "Survivor")
+			and (o.role or not (job or o.counts) or State:GetAttribute("Phase") ~= "HeadStart") -- nobody begins before the monster is out there
 			and (actor.player or not job or job.own or t.workers[actor] or not next(t.workers)) -- a bot doesn't take it out of your hands
 			and (not o.can or o.can(actor))
 	end
@@ -144,6 +148,8 @@ function Kit:task(part, o)
 				Purse.job(t, actor)
 			end
 			o.done(actor)
+		elseif t.active and (job or o.counts) and State:GetAttribute("Phase") == "HeadStart" and actor.role == "Survivor" and not o.role then
+			self:hint(actor, "Not yet. Spread out, it wakes in a moment")
 		elseif t.active and o.why and actor.role == (o.role or "Survivor") then
 			self:hint(actor, o.why)
 		end
@@ -285,6 +291,7 @@ function Kit:hands(t, job)
 		show(a, true)
 	end
 	local function advance(a, by) -- in steps
+		by *= State:GetAttribute("Last") and Config.Last.Hands or 1 -- the last one works for two (Game/Last)
 		local was = sofar(a)
 		local now = math.min(all, was + by)
 		if now > all - 1e-3 then
@@ -688,6 +695,8 @@ function Kit:item(name, cf, look)
 	end
 	model.Parent = self.map
 	CollectionService:AddTag(model.PrimaryPart, "Item")
+	model.PrimaryPart:SetAttribute("Far", 32)
+	CollectionService:AddTag(model.PrimaryPart, "Near") -- Client/Usable
 	local t
 	local tool = self.charms:is(name) -- a flare, or what he can't stand: one of them at a time, and what you had stays here instead
 	t = self:task(model.PrimaryPart, {

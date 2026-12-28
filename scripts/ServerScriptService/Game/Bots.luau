@@ -70,7 +70,7 @@ local function walk(actor, goal, close, keep)
 	local hull = actor.char:FindFirstChild("Hull") -- only cryptids have one
 	local path = PathfindingService:CreatePath({ AgentRadius = hull and hull.Size.X / 2 + 0.4 or 2, AgentHeight = hull and hull.Size.Y + 1.9 or 5, AgentCanJump = actor.role ~= "Cryptid", WaypointSpacing = 5, -- a monster goes round what survivors climb
 		
-		Costs = actor.role == "Cryptid" and { Hearth = 60, Shore = math.huge, Water = math.huge } or nil }) -- a fire that burns high (Game/Hearth)
+		Costs = actor.role == "Cryptid" and { Hearth = 60, Water = 1.3 } or nil }) -- a fire that burns high (Game/Hearth)
 	-- Things on tables and walls are reached from beside them.
 	local found = false
 	-- From its feet, not from its chest: close to the engine the chest of the Wendigo counted as standing on the roof, there was no way down, and he stood still for half a minute
@@ -278,7 +278,7 @@ local function free(actor, goal)
 	local hull = actor.char:FindFirstChild("Hull")
 	local size = hull and hull.Size or Vector3.new(4, 6, 4)
 	local tall = actor.hum.HipHeight + actor.root.Size.Y / 2
-	local path = PathfindingService:CreatePath({ AgentRadius = size.X / 2 + 0.4, AgentHeight = size.Y + 1.9, AgentCanJump = false, Costs = { Shore = math.huge, Water = math.huge } })
+	local path = PathfindingService:CreatePath({ AgentRadius = size.X / 2 + 0.4, AgentHeight = size.Y + 1.9, AgentCanJump = false })
 	for _, r in { 7, 12, 18, 26 } do
 		for i = 0, 7 do
 			local at = actor.root.Position + CFrame.Angles(0, i * math.pi / 4, 0).LookVector * r
@@ -328,7 +328,7 @@ function Bots.cryptid(actor, kit)
 			end
 			continue
 		end
-		local second = Combat.Second and Combat.Second[actor.char:GetAttribute("CryptidId")] -- the second ability plays itself: bot(actor) true = nothing else to do now
+		local second = Combat.Second[actor.char:GetAttribute("CryptidId")]
 		if second and second.bot and second.bot(actor) then
 			continue
 		end
@@ -339,7 +339,7 @@ function Bots.cryptid(actor, kit)
 				target, d = s, away
 			end
 		end
-		if not target or d > 20 or target ~= at or target.numb or target.char:GetAttribute("Soaked") then -- (somebody in the water has to come out of it soon: Game/Shore)
+		if not target or d > 20 or target ~= at then
 			at, since = target, os.clock()
 		elseif os.clock() - since > 9 then
 			shunned[target], at = os.clock() + 25, nil
@@ -356,7 +356,12 @@ function Bots.cryptid(actor, kit)
 		end
 		if target and not outruns and d < near then
 			face(actor, spot(target))
-			Combat.attack(actor)
+			if target.hidden then -- no blow reaches in there: out with them first
+				task.wait(Config.Hide.Hold)
+				kit.hides:reachIn(actor, target)
+			else
+				Combat.attack(actor)
+			end
 		elseif target and d < 95 then
 			if d < 30 then
 				actor.chasedAt = os.clock()

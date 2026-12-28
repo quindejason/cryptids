@@ -1,6 +1,7 @@
 --[[ What you see from inside a hiding place, and the way out of it. Who is in which one the server knows (Game/Hides).
      The camera sits at the gap (attribute HideEye on your body) and can look a little to each side. Its door stands open a hand's width, only on your own
-     screen. The edges of the picture are dark, and you hear yourself breathe. The same key, a jump, or a tap on "Get out" ends it.
+     screen. The edges of the picture are dark, and you hear yourself breathe. The same key or a tap on "Get out" ends it. Space holds your
+     breath (Client/Breath).
      View.leave = what the prompt at the bottom says meanwhile (Client/Hud). ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -90,7 +91,7 @@ end
 
 UserInputService.InputBegan:Connect(function(input)
 	local key = input.KeyCode
-	if was and not View.menu and (key == Enum.KeyCode.E or key == Enum.KeyCode.Space or key == Enum.KeyCode.ButtonX or key == Enum.KeyCode.ButtonA or key == Enum.KeyCode.ButtonB) then
+	if was and not View.menu and (key == Enum.KeyCode.E or key == Enum.KeyCode.ButtonX or key == Enum.KeyCode.ButtonB) then
 		leave()
 	end
 end)

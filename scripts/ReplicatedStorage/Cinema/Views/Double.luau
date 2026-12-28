@@ -1,10 +1,9 @@
 -- What the Skinwalker's hands do in its own view. Written by art/source/tools/hands.py, which also explains the numbers.
 return {
-	Eye = { 0, 2.55, -1.75 },
+	Eye = { 0, 4.05, -1.1 },
 	Height = 7,
 	Ahead = 1.6,
 	Pole = { 1, -0.7, 0.5 },
-	Keep = { "LeftArmHair", "RightArmHair" },
 	Glow = { 150, 170, 205, 0.35, 6 },
 	Call = { Roar = "Crack" },
 	Walk = { swing = 0.2, lift = 0.08, side = 0.1, bob = 0.1, roll = 1.4, stride = { 5, 0.3 } },

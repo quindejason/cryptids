@@ -1,6 +1,6 @@
 # The Skinwalker's second body (`Double` in code)
 - **Made by, and when:** quindejason's Claude, 2026-12-28 02:27 ET
-- **Status:** sculpted, painted, with bones, posed in pictures. **Not in Studio yet. The game still has the haired body** (`double.md`)
+- **Status:** sculpted, painted, with bones, moving. **In the shared place since 28 Dec, 04:55 ET, unpublished** (below). The haired body: `double.md`
 - **Goal:** quindejason's written description and a trail camera picture he sent on 28 Dec (not in the repo: we don't know whose it is). Pictures: `art/our-four/skinwalker2-sheet.jpg`, `skinwalker2-night.jpg`. He approved the second pass on 28 Dec
 - **Source:** `art/source/skinwalker/`, all scripts, with the shared tools in `art/source/tools/`
 - **Steps** (OUT = a folder outside the repo): `sculpt_parts.py OUT Head Eyes Teeth Body`, `tools/lowpoly.py skinwalker OUT low`, then `bake Face`, `bake Skin`, `shade Face`, `shade Skin`, `paint.py OUT Face`, `Skin`, `rig.py OUT`, `poses.py OUT crawl | night | sheet | glb`. About eight minutes together
@@ -25,3 +25,13 @@ quindejason on the first: "make it look 1000000000x better and scarier and look 
 - **Look at it:** `moves_look.py OUT NAME view shots...`, `clip.py OUT 0 114` for a film of 4.75 s.
 - **For `CinemaBuilders/Body`:** tall 4.72, `on = { Eyes = "Head" }`, joints: `Root = V3(-0.00, 0.00, 0.18), Waist = V3(-0.00, 1.03, 0.16), Neck = V3(-0.00, 3.20, 0.10), LeftHip = V3(-0.41, -0.20, 0.20), LeftKnee = V3(-0.55, -2.22, 0.00), LeftAnkle = V3(-0.61, -4.28, 0.20), LeftShoulder = V3(-1.27, 2.70, 0.26), LeftElbow = V3(-1.84, 0.56, 0.40), LeftWrist = V3(-2.22, -1.44, 0.06), Jaw = V3(-0.00, 3.89, -0.84), Eye = V3(-0.18, 4.05, -1.17)`. The hull, its own view (`Cinema/Views/Double`) and the kill's `Victim` places are still the first body's.
 - **Checked:** pictures of a run in four phases, walk, blow, fold, unfold, crack, stun and kill, no point under the floor by more than 0.03. **Not checked:** arms against body with `selfclip`, anything in Roblox, whether the blow still counts where the arm is (`DevTools/SwingBench`).
+
+## In Roblox, 2026-12-28 04:55 ET
+- **Upload:** model 129891712221247, for the group, by Studio's `open_cloud_invoke` from quindejason's Downloads folder. Raw file: `ServerStorage.SkinwalkerNew`. **The old body and scripts: `ServerStorage.Backup_2026-12-28_SkinwalkerBody`**
+- **Changed with it:** `CinemaBuilders/Body` (`Specs.Double`), `Cinema/Moves/Double` (from `moves.py`), `Cinema/Views/Double` (eye, no hair), `Shared/Swings` (his path), `Client/Disguise`
+- **Darker than painted** (`tint`: skin 134 125 117, eyes 128 122 112). As painted, a flashlight at 15 studs made him paper white and hid all the skin
+- **What he leaves where he folds** is his own skin, empty, on its back (`HEAP` in `Client/Disguise`): five of his pieces pressed to a fifth of a stud. Flakes of skin instead of black hair when he changes
+- **The blow missed people half left and half right** with the old path. The arm now goes further across first (`Swing`, shoulder -12 and -20) and `ArmPath` read the path anew
+- **Hull** at the same height over the ground as before, so he fits where the first body did. Standing still he is 9.4 studs: his head goes through low lintels, and Brady's rule of 28 Dec wants doors big enough
+- **Checked in Studio:** the roller, standing and crawling before a survivor's flashlight, `SwingBench` (all 14 cases came out right, but only half left, half right and low close with the last version of the arm; the other eleven with the one before, which reached 1.0 stud less to the left: run it once more in full), folding into a townsperson, one whole kill, his own view. No script errors
+- **Not checked:** more than one real player, a phone, a published server (the texture packs are there), narrow doors and stairs on all fours, the stun, the closing films with this body, his hands on the victim's head from all sides (one stands a little behind it)

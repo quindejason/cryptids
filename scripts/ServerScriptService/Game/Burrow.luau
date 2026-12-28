@@ -6,7 +6,7 @@
        "Up"     he bursts out: by the same key, the attack key, when the snow or the time ends, or because somebody held a flare to the ridge.
                 Whoever stands within Near studs is slowed for Slow seconds. He stands still for Stand and can't grab for Rest seconds
      The snow has to be cleared of the way of others: Client/Burrow draws it from two attributes of the body, Burrow and BurrowAt (server time).
-     Numbers: Config.Cryptids.Yeti.Second. start(c) and stop(c) are what the slot for second abilities calls (Game/Combat). ]]
+     Numbers: Config.Cryptids.Yeti.Second. What the four functions have to return: Game/Combat, "The second ability". ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -33,7 +33,7 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 	end
 
 	function Burrow.can(c)
-		if not snow(c) then
+		if c.burrow or not snow(c) then
 			if c.player then
 				Effect:FireClient(c.player, "Hint", "The snow is not deep enough here")
 			end
@@ -60,7 +60,7 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 		end
 		c.attackAt = math.max(c.attackAt, now + A.Rest)
 		T.setReady(c, "AttackReadyAt", c.attackAt)
-		c.abilityAt = math.max(c.abilityAt, now + A.Between) -- never this and the storm in one breath
+		c.abilityAt = math.max(c.abilityAt, now + Config.Apart) -- never this and the storm right after each other
 		T.setReady(c, "AbilityReadyAt", c.abilityAt)
 		c.secondAt = now + A.Cooldown
 		T.setReady(c, "SecondReadyAt", c.secondAt)
@@ -100,7 +100,7 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 
 	-- Combat has already asked whether he may act at all
 	function Burrow.start(c)
-		if c.burrow or not Burrow.can(c) then
+		if c.burrow then
 			return false
 		end
 		c.windup = true
@@ -178,7 +178,7 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 			end
 		end
 		c.root.CFrame = CFrame.lookAlong(c.root.Position, way.Unit)
-		return Burrow.start(c)
+		return Combat.second(c)
 	end
 
 	return Burrow

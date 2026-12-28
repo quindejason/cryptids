@@ -104,7 +104,12 @@ function Charms:use(a)
 		self.kit:hint(a, "Not again so soon. Wait " .. math.ceil(c.charmRest - now) .. " seconds")
 		return false
 	end
+	if now < (a.charmAgain or 0) then
+		self.kit:hint(a, "Wait " .. math.ceil(a.charmAgain - now) .. " seconds")
+		return false
+	end
 	local distance, dot = Combat.facing(a, c)
+	local sure = distance <= K.Range and dot > K.Wide and (K.Through or Combat.clearView(a, c)) -- he was in reach when they struck: a step to the side doesn't save him
 	if not K.Throw and distance > K.Range * 1.4 then
 		self.kit:hint(a, "He is too far away")
 		return false
@@ -157,8 +162,12 @@ function Charms:use(a)
 			return
 		end
 		local d, facing = Combat.facing(a, c)
-		if d <= K.Range and facing > K.Wide and (K.Through or Combat.clearView(a, c)) then
+		if d <= K.Range and facing > K.Wide and (K.Through or Combat.clearView(a, c)) or sure and d <= K.Range * 1.25 then
 			self:hits(c, a)
+		elseif not K.Shots and a.flares == 0 then -- they still have it
+			a.charm, a.charmAgain = K.Name, os.clock() + C.Again
+			a.char:SetAttribute("Charm", K.Name)
+			self.kit:hint(a, (K.Missed or "It missed him") .. ". Try again in " .. C.Again .. " seconds")
 		elseif a.player then
 			self.kit:hint(a, (K.Missed or "It missed him") .. (a.shots and ". " .. LEFT[a.shots] or ""))
 		end

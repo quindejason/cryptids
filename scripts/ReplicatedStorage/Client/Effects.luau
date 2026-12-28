@@ -20,6 +20,8 @@ local Lens = require(script.Parent.Lens)
 local Chain = require(script.Parent.Chain)
 local Disguise = require(script.Parent.Disguise)
 local Charms = require(script.Parent.Charms)
+local Breath = require(script.Parent.Breath)
+local Chill = require(script.Parent.Chill)
 local Dive = require(script.Parent.Dive)
 
 local On = {}
@@ -83,7 +85,7 @@ end
 
 -- Only the Wendigo sees this: somebody went to look who called.
 function On.Ripple(position)
-	Senses.ring(position, 44)
+	Cues.heard(position, "Somebody believed it", 1e4, { near = 0, ring = 44 })
 end
 
 function On.Scent(way)
@@ -261,7 +263,7 @@ end
 function On.Vault(char, kind)
 	if not mine(char) and rootOf(char) then
 		require(script.Parent.Vault).sound(rootOf(char), kind)
-		Cues.heard(rootOf(char).Position, "Somebody climbs", View.Config.Survivor.Vault.Heard[kind])
+		Cues.heard(rootOf(char).Position, View.Config.Noise.Climb[1], View.Config.Survivor.Vault.Heard[kind], { key = char })
 	end
 end
 
@@ -271,13 +273,10 @@ function On.Work(part, name, step)
 end
 
 -- Somebody's hand slipped at their work (Shared/Jobs).
-local SLIP = 90
+local Slip = View.Config.Noise.Slip
 function On.Slip(name, position, who)
-	Sounds.at(name, position, who == View.player.UserId and 0.7 or 1, SLIP)
-	Cues.heard(position, "Somebody slips", SLIP)
-	if View.role() == "Cryptid" and View.State:GetAttribute("Cryptid") == "Wendigo" and (workspace.CurrentCamera.CFrame.Position - position).Magnitude < SLIP then
-		Senses.ring(position, 26)
-	end
+	Sounds.at(name, position, who == View.player.UserId and 0.7 or 1.2, Slip[2] * 1.4)
+	Cues.heard(position, Slip[1], Slip[2], { ring = 26 })
 end
 
 function On.Box(part, name, list)
@@ -530,10 +529,10 @@ function On.Last(char, name)
 	Sounds.play("Riser", 0.35)
 	if mine(char) then
 		Cues.title("YOU ARE THE LAST ONE")
-		Hud.hint("Stay alive until first light. He hears your heart")
+		Hud.hint("You work twice as fast now. But it hears your heart")
 	elseif role == "Cryptid" then
 		Cues.title("ONE IS LEFT")
-		Hud.hint("Listen for the heart. At first light they get away")
+		Hud.hint("Listen for the heart. They work twice as fast now")
 	else
 		Hud.hint(name .. " is the last one")
 	end
@@ -542,10 +541,7 @@ function On.Heart(char, position)
 	if rootOf(char) then
 		Sounds.at("Heartbeat", rootOf(char), 1, 260)
 	end
-	if View.role() == "Cryptid" then
-		Senses.ring(position, 26)
-		Cues.heard(position, "A heart", 2000)
-	end
+	Cues.heard(position, View.Config.Noise.Heart[1], View.Config.Noise.Heart[2], { key = char, near = 0, ring = 26 })
 end
 
 -- What tonight's monster can't stand (Game/Charms)
@@ -560,16 +556,16 @@ function On.Charmed(monster, id, seconds, at)
 	end
 end
 
--- The dust of the stomp is where it slows people, at every moment (Game/Combat, WAVE: from 12 studs on, 90 studs a second): who sees it at their
--- feet has to be in the air. Before, it was a cloud that stayed behind him, while the slowness was already past you.
-local FRONT, WAVE = 22, 90 -- places around the ring, studs a second
+-- The dust of the stomp is where it slows people, at every moment (Game/Combat, Ability.Wave studs a second from his fists on).
 local SMOKE = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.28), NumberSequenceKeypoint.new(0.3, 0.5), NumberSequenceKeypoint.new(1, 1) })
-local function front(position, range)
+-- far: what the server's own rays found (Game/Combat), one number for each way around: how far the shake gets, negative if something solid stopped it.
+-- There the dust shoots up against it, and behind it the ground stays clear.
+local function front(position, range, far)
+	local wave = View.Config.Cryptids.Bigfoot.Ability.Wave
 	local look = RaycastParams.new()
 	look.FilterType, look.FilterDescendantsInstances = Enum.RaycastFilterType.Exclude, View.actors()
 	local around = {}
-	for i = 1, FRONT do
-		local a = i / FRONT * 2 * math.pi
+	for i = 1, #far do
 		local at = ghostPart({ Size = Vector3.new(1, 0.2, 1), Transparency = 1, CFrame = CFrame.new(position) })
 		local smoke = View.make("ParticleEmitter", {
 			Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(134, 118, 96)), LightInfluence = 0.85, Rate = 0, Lifetime = NumberRange.new(0.7, 1.5), Drag = 3,
@@ -579,20 +575,33 @@ local function front(position, range)
 			Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(Color3.fromRGB(52, 42, 32)), LightInfluence = 1, LightEmission = 0, Rate = 0, Lifetime = NumberRange.new(0.4, 0.8),
 			Speed = NumberRange.new(12, 24), SpreadAngle = Vector2.new(35, 35), Acceleration = Vector3.new(0, -70, 0), Size = NumberSequence.new(0.45, 0.2), Rotation = NumberRange.new(0, 360), EmissionDirection = Enum.NormalId.Top,
 		}, at)
-		Debris:AddItem(at, 3)
-		around[i] = { way = Vector3.new(math.cos(a), 0, math.sin(a)), at = at, smoke = smoke, clods = clods }
+		Debris:AddItem(at, 4)
+		around[i] = { way = CFrame.Angles(0, i / #far * 2 * math.pi, 0).LookVector, long = math.abs(far[i]), wall = far[i] < 0, at = at, y = position.Y, smoke = smoke, clods = clods }
 	end
-	local start, done = os.clock(), 7
+	local start, done = os.clock(), 0
 	while done < range do
-		local far = math.min(12 + (os.clock() - start) * WAVE, range)
-		while done < far do
-			done = math.min(done + 5, range)
+		local reach = math.min((os.clock() - start) * wave, range)
+		while done < reach do
+			done = math.min(done + 4, range)
 			for _, f in around do
-				local hit = workspace:Raycast(position + f.way * done + Vector3.new(0, 5, 0), Vector3.new(0, -24, 0), look)
+				if f.over then
+					continue
+				end
+				f.over = done >= f.long
+				local out = math.min(done, f.long - (f.wall and 0.6 or 0))
+				local hit = workspace:Raycast(Vector3.new(position.X, f.y + 5, position.Z) + f.way * out, Vector3.new(0, -24, 0), look)
 				if hit then
+					f.y = hit.Position.Y
 					f.at.CFrame = CFrame.new(hit.Position)
-					f.smoke:Emit(2)
-					f.clods:Emit(1)
+					if f.over and f.wall then -- it breaks there
+						f.smoke.SpreadAngle, f.smoke.Speed = Vector2.new(18, 18), NumberRange.new(9, 20)
+						f.clods.Speed = NumberRange.new(20, 34)
+						f.smoke:Emit(7)
+						f.clods:Emit(5)
+					else
+						f.smoke:Emit(1)
+						f.clods:Emit(1)
+					end
 				end
 			end
 		end
@@ -600,12 +609,13 @@ local function front(position, range)
 	end
 end
 
-function On.Slam(position, range)
+function On.Slam(position, range, far)
 	shakeFrom(position, 130, 1.4)
 	Sounds.at("GroundSlam", position, 0.75, 260)
 	Sounds.at("Boom", position, 1, 320, 0.7)
 	Sounds.at("RockFall", position, 0.7, 110)
-	task.spawn(front, position, range or 32)
+	burst(position, 1)
+	task.spawn(front, position, range, far)
 end
 
 local Move = { Chupacabra = "Fold", Mothman = "Rise", Bigfoot = "Slam", Yeti = "Whiteout", Wendigo = "Call", Krampus = "Chain", LochNess = "Hiss" }
@@ -699,7 +709,7 @@ function On.Ability(monster, id)
 		end)
 		return
 	end
-	Bodies.play(monster, Move[id], id == "Bigfoot" and 0.7 / View.Config.Cryptids.Bigfoot.Ability.Windup or id == "Krampus" and 0.62 / View.Config.Cryptids.Krampus.Ability.Windup or nil) -- the fists land when the server says so
+	Bodies.play(monster, Move[id], id == "Bigfoot" and (Moves.Bigfoot.Acts.Slam.hit or 0.7) / View.Config.Cryptids.Bigfoot.Ability.Windup or id == "Krampus" and 0.62 / View.Config.Cryptids.Krampus.Ability.Windup or nil) -- the fists land when the server says so
 	if id == "Wendigo" then -- the voice comes from somewhere else (Game/Calls)
 		return
 	end
@@ -734,6 +744,43 @@ function On.Ability(monster, id)
 		return
 	end
 	cast[monster] = Sounds.at(id .. "Roar", rootOf(monster), 0.9, 230)
+end
+
+-- The second ability begins (Game/Combat)
+function On.Second(monster, id)
+	if not rootOf(monster) then
+		return
+	end
+	if id == "Wendigo" then -- a shriek the whole map hears: from now on nobody should breathe
+		Bodies.play(monster, "Howl", 1.3 / View.Config.Cryptids.Wendigo.Second.Windup)
+		cast[monster] = Sounds.at("WendigoScream", rootOf(monster), mine(monster) and 0.7 or 1.3, 900, 0.86)
+		task.delay(0.55, function()
+			if rootOf(monster) and monster:GetAttribute("Hunger") then
+				shakeFrom(rootOf(monster).Position, 110, 0.8)
+			end
+		end)
+	elseif id == "ElSilbon" then
+		Bodies.play(monster, "Chill", 0.9 / View.Config.Cryptids.ElSilbon.Second.Windup)
+		cast[monster] = Sounds.at("SilbonLoud", rootOf(monster), 1.2, 140, 0.6)
+	end
+end
+function On.Chill(monster, from)
+	Chill.out(monster, from)
+	shakeFrom(from, 45, 0.35)
+end
+On.Breath = Breath.out
+-- Dragged out of a hiding place (Game/Hides.rip). No blow: nobody is hurt yet
+function On.Ripped(monster, victim, part)
+	if rootOf(monster) then
+		Bodies.play(monster, "Rip")
+	end
+	Sounds.at(part and (part:GetAttribute("Kind") == "Closet" or part:GetAttribute("Kind") == "Latrine") and "DoorBump" or "Rustle", part or rootOf(victim), 1.3, 90)
+	Sounds.at("Swing", rootOf(victim), 0.8, 60, 0.8)
+	if mine(victim) then
+		Sounds.play("Shock", 0.3)
+		Sounds.play("Gasp", 0.7)
+		Eyes.shake = math.max(Eyes.shake, GuiService.ReducedMotionEnabled and 0 or 0.9)
+	end
 end
 
 -- The Chupacabra takes off (Shared/Hop), one of three times
