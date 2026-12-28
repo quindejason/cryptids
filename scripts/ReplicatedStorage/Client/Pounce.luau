@@ -76,7 +76,7 @@ local function look(mask)
 			local handle = kind and a:FindFirstChild("Handle")
 			if handle then
 				local skin = handle:FindFirstChildOfClass("SurfaceAppearance")
-				local found = average(skin and skin.ColorMap or handle.TextureID, 0, 0, 1, 1)
+				local found = average(skin and (skin.ColorMapContent.Uri or "") or handle.TextureID, 0, 0, 1, 1)
 				if found and (kind == "Bottom" or a.AccessoryType.Name == "Jacket" or not c.jacket) then
 					c[kind], c.jacket, c.layered = found, c.jacket or a.AccessoryType.Name == "Jacket", true
 				end
