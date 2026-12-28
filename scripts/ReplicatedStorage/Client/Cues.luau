@@ -213,6 +213,23 @@ function Cues.sound(name, position, range)
 	end
 end
 
+-- Two signs on top of each other can't be read. The younger one gives way: the same word is said once, another word goes one line up. x, y: where they stand
+local WIDE, HIGH = 190, 52
+local function apart(h, i, x, y)
+	local up, hush = 0, false
+	for j = #heard, 1, -1 do
+		local other = heard[j]
+		if j ~= i and other.x and math.abs(other.x - x) < WIDE and math.abs(other.y - (y - up)) < HIGH and (other.since < h.since or other.since == h.since and j < i) then
+			if other.text == h.text then
+				hush = true
+			else
+				up += HIGH
+			end
+		end
+	end
+	return up, hush
+end
+
 local function stepHeard()
 	local camera = workspace.CurrentCamera
 	local size = gui.AbsoluteSize
@@ -234,9 +251,13 @@ local function stepHeard()
 			x, y = way.X >= 0 and 1e4 or -1e4, 0
 		end
 		local mx, my = size.X * 0.36, size.Y * 0.2
-		h.box.Position = UDim2.new(0.5, math.clamp(x, -mx, mx), 0.5, math.clamp(y, -my, my))
+		x, y = math.clamp(x, -mx, mx), math.clamp(y, -my, my)
+		local up, hush = apart(h, i, x, y)
+		h.up = h.up and h.up + (up - h.up) * 0.2 or up
+		h.x, h.y = x, y - up
+		h.box.Position = UDim2.new(0.5, x, 0.5, y - h.up)
 		local clear = math.max(h.faint, 1 - math.clamp(age / 0.15, 0, 1), math.clamp((age - 1.2) / (STAY - 1.2), 0, 1))
-		h.words.TextTransparency, h.far.TextTransparency = clear, 0.25 + 0.75 * clear
+		h.words.TextTransparency, h.far.TextTransparency = hush and 1 or clear, hush and 1 or 0.25 + 0.75 * clear
 		for n, a in h.arcs do
 			a.Transparency = math.min(1, clear + (n == 2 and 0.35 or 0))
 		end

@@ -41,9 +41,10 @@ return {
 	---------------------------------------------------------------- Bigfoot
 	-- Longer since 28 Dec 2026 (Brady: slightly longer, a simple skill check in each, louder when it goes wrong, the last ones very loud and a bit longer).
 	-- check = how many skill checks on the way (left out: one for every 3.5 seconds), loud = how many studs away a mistake is heard (left out: Config.Noise.Slip). Game/Kit
+	-- says = what the monster reads where it hears the work (left out: by the sound of it, Game/Kit)
 	-- How loud the last ones are while they go on: Scenarios/Bigfoot
-	Winch = { seconds = 7, check = 2, loud = 170, pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(8) } },
-	WinchHeavy = { seconds = 14, check = 3, loud = 170, many = true, pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(14) } }, -- from 5 survivors on: two at it take 7
+	Winch = { says = "A winch", seconds = 7, check = 2, loud = 170, pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(8) } },
+	WinchHeavy = { says = "A winch", seconds = 14, check = 3, loud = 170, many = true, pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(14) } }, -- from 5 survivors on: two at it take 7
 	-- five things can be wrong with a pump. Belt, plugs and hose are screwed in, fuel and a clog are plain work
 	PumpBelt = { seconds = 8, check = 2, loud = 130, tap = "TURN", game = "turn", say = "Press in the light", pose = "Hands", pitch = 12, face = FRONT, out = 0.5, stages = {
 		{ kind = "fit", n = 1, sound = "SheetPull", pieces = { { model = "HandBelt", from = V2(0.6, 1.75), to = V2(0, 0), into = 0.5, turn = deg(12, 0, 0) } } },
@@ -58,16 +59,16 @@ return {
 		none(3, "Crank"),
 	} },
 	PumpClog = { seconds = 7, check = 2, loud = 130, pose = "Dig", slip = "Twig", face = FRONT, stages = { none(4, "Rustle") } },
-	TruckStart = { seconds = 15, check = 3, loud = 900, tap = "CRANK", game = "turn", say = "Press in the light", pose = "Turn", slip = "Boom", many = true, pitch = 14, face = FRONT, spot = "Lever", stages = { crank(15) } },
-	RopeBridge = { seconds = 15, check = 3, loud = 900, pose = "Turn", many = true, pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(16) } },
+	TruckStart = { says = "An engine is cranked", seconds = 15, check = 3, loud = 900, tap = "CRANK", game = "turn", say = "Press in the light", pose = "Turn", slip = "Boom", many = true, pitch = 14, face = FRONT, spot = "Lever", stages = { crank(15) } },
+	RopeBridge = { says = "A winch", seconds = 15, check = 3, loud = 900, pose = "Turn", many = true, pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(16) } },
 
 	---------------------------------------------------------------- the Wendigo
 	Buried = { seconds = 7, check = 2, loud = 130, pose = "Dig", many = true, pitch = 56, stages = { { kind = "heap", n = 8, heap = Snow, sinks = "Mound", deep = 1.1, sound = "Dig" } } },
 	SignalFire = { seconds = 8, loud = 130, tap = "STRIKE", game = "strike", say = "Press when the rings meet", pose = "Hands", slip = "Snap", pitch = 14, face = FRONT, out = 1, stages = {
 		{ kind = "glow", n = 5, sound = "FlareLit", at = { V3(-0.45, -0.35, 0), V3(0.15, -0.5, 0), V3(0.45, -0.25, 0), V3(0, 0.1, 0), V3(-0.2, 0.45, 0) } },
 	} },
-	Coal = { seconds = 16, check = 3, loud = 900, pose = "Shovel", many = true, pitch = 34, face = V3(0, 0, 1), stages = { { kind = "heap", n = 9, heap = Coal, feed = true, pile = V3(-4.2, 0, 2.6), into = V3(0.4, 1.6, -3.4), sound = "Dig" } } }, -- from the coal beside the cab (CinemaBuilders/CoalHeap) in between cab and tender
-	HandCar = { seconds = 16, loud = 900, tap = "PUMP", game = "swing", say = "Press at each end", pose = "Pull", many = true, pitch = 40, stages = { { kind = "rock", n = 14, lever = "Lever", tilt = 24, sound = "Winch" } } },
+	Coal = { says = "Somebody shovels coal", seconds = 16, check = 3, loud = 900, pose = "Shovel", many = true, pitch = 34, face = V3(0, 0, 1), stages = { { kind = "heap", n = 9, heap = Coal, feed = true, pile = V3(-4.2, 0, 2.6), into = V3(0.4, 1.6, -3.4), sound = "Dig" } } }, -- from the coal beside the cab (CinemaBuilders/CoalHeap) in between cab and tender
+	HandCar = { says = "The handcar", seconds = 16, loud = 900, tap = "PUMP", game = "swing", say = "Press at each end", pose = "Pull", many = true, pitch = 40, stages = { { kind = "rock", n = 14, lever = "Lever", tilt = 24, sound = "Winch" } } },
 
 	---------------------------------------------------------------- Krampus
 	Present = { seconds = 4.5, pose = "Hands", pitch = 34, face = FRONT, stages = { { kind = "fit", n = 5, sound = "Pickup", pieces = {
@@ -79,12 +80,12 @@ return {
 	} } } },
 	Shrine = { seconds = 6, tap = "STRIKE", game = "strike", say = "Press when the rings meet", pose = "Hands", slip = "Snap", face = FRONT, stages = { none(5, "FlareLit") } },
 	Rope = { seconds = 6, tap = "PULL", game = "swing", say = "Press at each end", pose = "Pull", stages = { none(6) } },
-	BigBell = { seconds = 11, tap = "PULL", game = "swing", say = "Press at each end", pose = "Pull", many = true, stages = { none(10) } },
+	BigBell = { says = "The big bell", seconds = 11, tap = "PULL", game = "swing", say = "Press at each end", pose = "Pull", many = true, stages = { none(10) } },
 
 	---------------------------------------------------------------- El Silbón
 	Bone = { seconds = 8, check = 2, loud = 130, pose = "Dig", own = true, pitch = 58, stages = { { kind = "heap", n = 6, heap = Earth, feed = true, deep = 1.4, sound = "Dig" } } },
-	Chime = { seconds = 8, loud = 130, tap = "STRIKE", game = "swing", say = "Press at each end", pose = "Strike", slip = "Bones", stages = { { kind = "swing", n = 6, hangs = "Chime", top = 1.7, size = 0.24, loose = 0.5 } } },
-	Tune = { seconds = 12, loud = 900, tap = "RING", game = "swing", say = "Press at each end", pose = "Strike", stages = { { kind = "swing", n = 7, hangs = "Bell", top = 1, size = 0.5, row = 0.9 } } },
+	Chime = { says = "Chimes", seconds = 8, loud = 130, tap = "STRIKE", game = "swing", say = "Press at each end", pose = "Strike", slip = "Bones", stages = { { kind = "swing", n = 6, hangs = "Chime", top = 1.7, size = 0.24, loose = 0.5 } } },
+	Tune = { says = "Bells", seconds = 12, loud = 900, tap = "RING", game = "swing", say = "Press at each end", pose = "Strike", stages = { { kind = "swing", n = 7, hangs = "Bell", top = 1, size = 0.5, row = 0.9 } } },
 
 	---------------------------------------------------------------- the Yeti
 	Blast = { seconds = 5, pose = "Hands", pitch = 10, face = FRONT, out = 1, stages = {

@@ -143,7 +143,10 @@ function Hides.step(dt)
 	was = kind
 	dark.ImageTransparency = View.ease(dark.ImageTransparency, kind and 0.35 or 1, kind and 5 or 9, dt)
 	glow.Brightness = View.ease(glow.Brightness, kind and GLOW or 0, kind and 1.6 or 12, dt)
-	if Drag.look() or not eye then -- something has its arm in there
+	if Drag.mine then -- something has its arm in there: no key gets you out now
+		View.leave = nil
+	end
+	if Drag.look() or not eye then
 		return
 	end
 	-- The usual camera still turns with the mouse, the stick or the finger. Only how far, and from where, is decided here.

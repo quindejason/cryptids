@@ -62,9 +62,13 @@ end
 On.Hint = Hud.hint
 
 -- Anything the server wants everyone nearby to hear.
-function On.Sound(name, position, volume, range, speed)
+function On.Sound(name, position, volume, range, speed, says)
 	Sounds.at(name, position, volume, range, speed)
-	Cues.sound(name, position, range)
+	if says then
+		Cues.heard(position, says, range)
+	else
+		Cues.sound(name, position, range)
+	end
 end
 
 -- Somebody calls out there in the storm. name: Voices.sound(who, line). under: how deep in snow, 0 to 1.
@@ -86,9 +90,9 @@ function On.Blink(look)
 	end
 end
 
--- Only the Wendigo sees this: somebody went to look who called.
-function On.Ripple(position)
-	Cues.heard(position, "Somebody believed it", 1e4, { near = 0, ring = 44 })
+-- Only the monster sees this, however far away it is. text: a job is done there. Without: somebody went to look who called (the Wendigo's voices)
+function On.Ripple(position, text)
+	Cues.heard(position, text or "Somebody believed it", 1e4, { near = 0, ring = 44 })
 end
 
 function On.Scent(way)
