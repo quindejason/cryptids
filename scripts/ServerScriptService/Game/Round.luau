@@ -576,7 +576,7 @@ function Actions.Light(a)
 	end
 end
 function Actions.Hide(a) -- out of the hiding place (Game/Hides)
-	if kit and a.hidden and not a.beingKilled and os.clock() - a.hidden.since > 0.5 then
+	if kit and a.hidden and not a.beingKilled and not a.hauled and os.clock() - a.hidden.since > 0.5 then
 		kit.hides:leave(a)
 	end
 end

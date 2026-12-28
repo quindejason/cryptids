@@ -20,6 +20,8 @@ local function land(kit, part, to)
 			c.stunnedUntil = math.max(c.stunnedUntil, now + STUN)
 			c.immuneUntil = c.stunnedUntil + Config.Stun.Immunity
 			c.swing, c.mods = nil, {}
+			c.char:SetAttribute("Felled", true) -- Client/Motion: down under a trunk is another picture than blinded
+			task.delay(c.stunnedUntil - now + 0.6, c.char.SetAttribute, c.char, "Felled", nil)
 			kit:hint(c, "A tree came down on you")
 			kit:announce("The tree came down on him")
 		end

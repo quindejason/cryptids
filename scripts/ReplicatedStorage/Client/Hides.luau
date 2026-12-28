@@ -15,6 +15,14 @@ local SIDE, UP = math.rad(38), math.rad(22) -- so far the head turns in there
 local GAP = 0.3 -- so far your own door stands open
 local dark = View.image(View.screen("HideEdge", 2, true), View.Art.Vignette, { Size = UDim2.fromScale(1, 1), ImageColor3 = Color3.new(), ImageTransparency = 1 })
 local was, from, since, mine = nil, nil, 0, nil
+local function smooth(a, b, x)
+	x = math.clamp((x - a) / (b - a), 0, 1)
+	return x * x * (3 - 2 * x)
+end
+local haul = nil -- a hand has you: { monster, since when, the move }
+function Hides.pulled(monster, move)
+	haul = { monster = monster, at = os.clock(), move = move }
+end
 
 local function leave()
 	if was and os.clock() - since > 0.5 then
@@ -44,6 +52,20 @@ local function ajar(part, much)
 			TweenService:Create(d, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = shut:Lerp(open, much) }):Play()
 		end
 	end
+end
+
+-- The camera while a hand has you: you look at him, and go where he takes you. true = it has set it
+local function hauled(char, eye, seen)
+	local h, head = haul, char:FindFirstChild("Head")
+	if not h or os.clock() - h.at > h.move.hit + 0.3 or h.monster:GetAttribute("Stunned") or not (head and h.monster.PrimaryPart) then
+		haul = nil
+		return false
+	end
+	local t = os.clock() - h.at
+	local at = eye.Position:Lerp(head.Position, smooth(h.move.grip, h.move.grip + 0.2, t))
+	local face = (h.monster:FindFirstChild("Head") or h.monster.PrimaryPart).Position
+	workspace.CurrentCamera.CFrame = seen:Lerp(CFrame.lookAt(at, face).Rotation, smooth(0.1, h.move.grip, t) * 0.85) + at
+	return true
 end
 
 function Hides.step(dt)
@@ -84,6 +106,9 @@ function Hides.step(dt)
 	else
 		local x, y = level:ToObjectSpace(camera.CFrame.Rotation):ToOrientation()
 		seen = level * CFrame.fromOrientation(math.clamp(x, -UP, UP), math.clamp(y, -SIDE, SIDE), 0)
+	end
+	if hauled(char, eye, seen) then
+		return
 	end
 	local breath = math.sin(os.clock() * 1.7) * 0.03
 	camera.CFrame = seen + from.Position:Lerp(eye.Position, k) + Vector3.new(0, breath, 0)
