@@ -101,3 +101,13 @@ For clicking in a capture: the picture is 1920 wide, the window may be wider (20
 **Not seen:** the third lantern hold; Watchman's and Carbide lamps with the new hold; lamps in other players' hands; two people at the chess board, check and mate words, black's side; gamepad; the signs' cards in Play; knock-back; the shop with products on sale.
 
 **For the shared place, once in Edit with a backup:** insert and sort the kits (93847528444758 `ArchiveGames`, 123642204831879 `HandLamps`, 71667971565110 `Archive`), run `ChessTable`, `HallSigns`, `HallSheets`, and `EmptyCase` only after Brady has said yes to its picture.
+
+## The third Play run (28 Dec 2026, 14:07 to 14:21 ET, two short windows, the newest main merged in)
+**Seen working:**
+- **Every lamp in your own hand:** the flashlight (unchanged), the Service light (held by its body), and the four that hang from a handle (Camp, Ship, Watchman's, Carbide). For those the arm now comes from below right (`camera * (2.6, -3.3, 0)`) and leaves the picture through the lower edge, with the lantern in sight beside it. Tuned live through a workspace attribute, then written into `Client/Night` as plain numbers (same sum as the repo).
+- **The wall sheets:** OPEN for the Wendigo and El Silbón, SEALED for the other five, in Edit and from `Game/Hall` when the server starts.
+- **The group's notice** asks "Join the group" in Play (with `InGroup` taken away on the client; this account is a member). The like notice asks nothing, on purpose.
+- **The shop page with the group's slip:** before the draw speaks ("Join the group, 1.5x tickets while you are in it", FREE), with numbers ("Your chance: 12.5% > 17.6%"), and as a member ("Group reward", stamp YOURS). The numbers were made up and sent from the server's side by hand.
+- `R.errors()` clean but for one error of my own made-up message (it had no `all`; the real server always sends it).
+
+**Not seen:** the Ship lantern is so long that half of it hangs below the picture's edge (it did before; where a lantern hangs is `Client/Night`'s). The join window itself (only on a real server). Lamps in other players' hands. Everything on the list of the second run that needs two people.

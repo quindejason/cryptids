@@ -207,3 +207,15 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **A made-up number for "when the screen goes dark" belongs to the old animation.** When a move is retimed, look for every time that hangs on it: sounds, darkness, camera, the server's end.
 
 - **Who is in the group, right after joining** (28 Dec 2026, read in Roblox's pages, not yet seen in a live server): `Player:IsInGroupAsync` on the server remembers its answer for about a minute, and only the client that showed `PromptJoinAsync` forgets it. So the client only says "look again", and the server asks `GroupService:GetGroupsAsync`, a few times if needed. Never believe the client.
+
+## From the lobby's menus and the hall (28 Dec 2026, each one seen)
+- **`string.upper` leaves ó, ñ, é small.** Map them yourself (`CinemaBuilders/Archive`, `capitals`).
+- **What a builder writes once goes stale.** The wall sheets still had a monster's old line weeks after `Shared/Config` changed. Either a small builder that brings it up to date (`HallSheets`), or the server sets it at start.
+- **`UITextSizeConstraint` ignores `UIScale`.** Its sizes are screen pixels. Scale them with the stage, or leave the constraint out.
+- **A line under a text that grows (`AutomaticSize`) needs a spacer,** or four lines of text run into it.
+- **A `SurfaceGui` that was just made or changed is missing in the first Edit capture,** and the typewriter font may be a stand-in. Capture twice.
+- **Roblox's camera stops only at what can be seen.** With walls that are pictures in front of unseen blocks, the eyes go through. Stop them yourself (`Client/Hall`, `HallEyes`).
+- **An arm on a hand that holds something high in the picture shows its cut end.** Bring it in steeply from below so it leaves through the lower edge (`Client/Night`).
+- **To tune a number in a running client, read it from a workspace attribute for the test,** then write the plain number back and compare the sums. A module cannot be patched once it is required.
+- **A message made up for a test must have every field the real one has,** or the error it causes looks like a bug of the game.
+- **`TestRole` counts from the next round.** Set it, stop the round, take the next.
