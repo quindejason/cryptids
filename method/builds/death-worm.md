@@ -1,5 +1,5 @@
 # The Mongolian Death Worm's body
-- **Made by, and when:** quindejason's Claude, 2026-12-28 07:44 ET. **Status:** shaped and painted. No bones, nothing in Studio
+- **Made by, and when:** quindejason's Claude, 2026-12-28 07:44 ET. **Status: scrapped** by quindejason on 28 Dec 2026, 07:56 ET. Shaped and painted, no bones, nothing in Studio
 - **Goal:** the Model part of [his plan](../../plan/our-four/reserves/death-worm.md). Pictures: `art/our-four/death-worm-sheet.jpg`, `death-worm-night.jpg`. quindejason hasn't said yet what he thinks of them
 - **Source:** `art/source/death-worm/`: `worm.py` (shape), `skin.py OUT` (paints the textures), `look.py OUT sheet | night` (pictures). `pip install bpy opencv-python`. About four minutes together
 - **How:** not a sculpt. One outline is turned round a bent line, and the skin is laid out in studs, so colour, normal and roughness are painted straight into the texture without baking. `mesh(e, points, line)`: mouth 0 to 1, points 0 to 1, and where the body lies

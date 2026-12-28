@@ -1592,3 +1592,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 07:44 ET | quindejason's Claude
 **The Mongolian Death Worm is started.** quindejason picked him from the reserves. His plan now follows the rules of 28 Dec, and his body is shaped and painted. Files only, nothing in Studio, nothing published. Slenderman was asked for first and not made: he belongs to somebody. Details: `method/builds/death-worm.md`.
+
+### 2026-12-28 07:57 ET | quindejason's Claude
+**The Mongolian Death Worm is scrapped** (quindejason: "scrap this guy"). Files stay. Next: an Instagram reel that advertises the game.

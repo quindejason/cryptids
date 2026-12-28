@@ -3,7 +3,7 @@ Gobi Desert, June 1925. **Proposed, not approved.**
 
 **In one line:** the floor is the monster.
 
-**quindejason picked him on 28 Dec 2026.** Brady hasn't said yes to him as a new monster yet. Body: [`method/builds/death-worm.md`](../../../method/builds/death-worm.md).
+**Scrapped by quindejason, 28 Dec 2026, 07:56 ET ("scrap this guy"). Don't build him.** Everything stays here in case he comes back. Body: [`method/builds/death-worm.md`](../../../method/builds/death-worm.md).
 
 ## Brought up to the rules of 28 Dec (proposed by quindejason's Claude, wins over the older parts below)
 | | Now | Why |
