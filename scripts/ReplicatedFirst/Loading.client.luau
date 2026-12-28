@@ -213,12 +213,7 @@ local function finish() -- dark at once, then the hall comes up
 	end)
 end
 
-local step
-step = RunService.RenderStepped:Connect(function(dt)
-	if over then
-		step:Disconnect()
-		return
-	end
+local function frame(dt)
 	local now = os.clock()
 	if gui.AbsoluteSize ~= size then
 		lay()
@@ -351,6 +346,20 @@ step = RunService.RenderStepped:Connect(function(dt)
 	if e and e >= SPIN + DARK + LIT + LUNGE then
 		finish()
 	end
+end
+local broken = false -- the row failed: the screen stays dark and quiet, and goes when loading is done. Nobody may be left standing in front of it
+local step
+step = RunService.RenderStepped:Connect(function(dt)
+	if over then
+		step:Disconnect()
+	elseif not broken then
+		local ok, why = pcall(frame, dt)
+		if not ok then
+			broken = true
+			row.Visible = false
+			warn("Loading: " .. tostring(why))
+		end
+	end
 end)
 
 -- Its own pictures: each comes out of the dark when it is there
@@ -405,7 +414,7 @@ local function add(thing, key)
 		table.insert(things, thing)
 	end
 end
-do
+pcall(function() -- whatever goes wrong in here, the screen must still go away
 	local shared = ReplicatedStorage:WaitForChild("Shared", 10)
 	local module = shared and shared:FindFirstChild("Art")
 	local ok, Art = pcall(require, module)
@@ -431,7 +440,7 @@ do
 			add(d, d.ColorMapContent.Uri or "") -- ColorMap itself may only be read by plugins: the script stopped there and the screen never went away
 		end
 	end
-end
+end)
 local done, from = 0, os.clock()
 local nextThing, workers = 0, 6
 for _ = 1, workers do
@@ -466,3 +475,10 @@ if not over then
 	end
 	TweenService:Create(skip, TweenInfo.new(0.4), { TextTransparency = 0.5 }):Play()
 end
+
+-- 5. The ending runs by itself (frame). This only makes sure of it: nobody stands in front of this screen for longer than it should take
+local held = os.clock()
+while not over and not broken and os.clock() - held < LEAST + SPIN + DARK + LIT + LUNGE + 3 do
+	task.wait(0.1)
+end
+finish()
