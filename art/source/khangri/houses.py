@@ -20,7 +20,7 @@ FLOOR = dict(TeaHouse=.4, YakBarn=.2, PowderHouse=.4, MessTent=.15, SherpaA=.5, 
 ROOMS = {
     "SherpaA": [("KitchenRange", -7.0, -9.6, 0, 180), ("StubeTable", .2, -10.2, 0, 0), ("Stool", 4.4, -10.8, 0, 20), ("PaintWardrobe", -6.4, 11.4, 0, 0), ("FarmBed", 5.8, 8.6, 0, 0), ("PaintChest", -.6, 11.4, 0, 0),
                 ("Sacks", 7.9, -10.9, 0, -90), ("=lamp|lantern", 0, -4.0, 10.0, 0), ("=lamp|lantern", 0, 6.0, 10.0, 0), ("=item", 6.4, -9.6, 0, 0), ("=item", -4.0, 6.4, 0, 0)],
-    "SherpaB": [("KitchenRange", 6.9, -.35, 0, -90), ("Table", -6.2, 3.4, 0, 90), ("Stool", -3.4, 4.6, 0, 50), ("PaintWardrobe", 7.4, -5.0, 0, -90), ("FarmBed", -5.6, -5.9, 0, 0), ("PaintChest", -6.2, 8.8, 0, 0), ("Crate", -7.4, -.1, 0, 8),
+    "SherpaB": [("KitchenRange", 6.9, -.35, 0, -90), ("Table", -6.2, 3.4, 0, 90), ("Stool", -3.4, 4.6, 0, 50), ("PaintWardrobe", 7.4, -5.0, 0, -90), ("FarmBed", -5.6, -5.9, 0, 0), ("PaintChest", -6.2, 8.8, 0, 0), ("Crate", -7.4, -.65, 0, 8),
                 ("=hide:Bed", -5.6, -5.9, .02, 90, (7, 3.8, 1.6)), ("=lamp|lantern", 0, 1.0, 10.0, 0), ("=item", 1.4, -8.6, 0, 0)],
     "TeaHouse": [("InnTable", -12.3, -8.0, 0, 90), ("InnTable", -12.3, 5.6, 0, 90), ("InnTable", 12.4, 7.4, 0, 90), ("KitchenRange", 11.2, -14.4, 0, 180), ("PlateShelf", 14.6, -8.0, 3.2, -90), ("PaintChest|hide", 13.6, 15.4, 0, -90), ("PaintWardrobe", -13.6, 14.4, 0, 90),
                  ("Sacks", -13.0, -15.0, 0, 90), ("=lamp|lantern", -9.0, -7.0, 13.4, 0), ("=lamp|lantern", 9.0, 5.0, 13.4, 0), ("=lamp|lantern", 0, 0, 14.6, 0), ("=item", -13.4, .2, 0, 0), ("=item", 8.0, -10.0, 0, 0)],
