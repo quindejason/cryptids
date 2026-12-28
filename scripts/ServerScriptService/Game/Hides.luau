@@ -280,6 +280,7 @@ function Hides:step(dt)
 		local a = h.who
 		if a and (not a.alive or a.beingKilled or not a.char.Parent) then
 			h.who, a.hidden, a.found = nil, nil, nil
+			h.part:SetAttribute("Crack", nil)
 			a.char:SetAttribute("Hiding", nil)
 			a = nil
 		end
