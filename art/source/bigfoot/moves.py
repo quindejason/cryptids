@@ -328,7 +328,7 @@ def finisher():
 SPEC = {
     "pace": .95, "runs": (.55, 1.4), "stride": (4.6, .30), "stance": .42, "lift": (.06, .12), "crouch": .045, "hunch": 9, "runLean": 13, "bob": 0, "sway": .062, "ball": .92, "flick": .8,
     "heft": {"drop": .024, "surge": .008, "chest": 3.0, "roll": 2.4, "head": .9, "arm": 3.0, "lag": .16, "idle": 3.0},
-    "hipTurn": 10, "chestTurn": 7, "hipRoll": 5.5, "kneeOut": .30, "wide": 1.0, "breath": (.20, 2.2), "headPitch": 0, "headLoose": .10, "grip": .22, "rock": 1.0,
+    "hipTurn": 10, "chestTurn": 7, "hipRoll": 5.5, "kneeOut": .30, "wide": 1.0, "breath": (.22, 3.6), "headPitch": 0, "headLoose": .10, "grip": .22, "rock": 1.0,
     "arms": {"shoulder": (4, 6, 8), "elbow": (-6, 0, 0), "wrist": (4, 0, 0), "hang": .85, "walk": 17, "run": 25, "pump": 3},
     "habit": {"every": (1.8, 4.8), "turn": 32, "nod": 7, "tilt": 5, "speed": 3.0},
     "jaw": {"shut": -1.5, "wide": 33, "rest": 0, "pant": .07},
