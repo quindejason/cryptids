@@ -269,7 +269,7 @@ return {
 		{ "prop", 6.4, 1.4, -4.4, 1, 1, 1, -1, 0, -0, 0, 1, 0, "PineGear/Chair" },
 		{ "prop", 10.6, 1.4, -6, 1, 1, 1, 0, 0, -1, 0, 1, 0, "FoodShelf" },
 		{ "prop", -8.2, 1.4, 5.8, 1, 1, 1, 0, 0, 1, 0, 1, 0, "PineGear/Bunk" },
-		{ "prop", -4.4, 1.4, 7.5, 1, 1, 1, 1, 0, 0, 0, 1, 0, "PineGear/Closet" },
+		{ "prop", -3.6, 1.4, 7.3, 1, 1, 1, 0, 0, -1, 0, 1, 0, "PineGear/Closet" }, -- against the inner wall: it stood in front of the window (28 Dec 2026)
 		{ "prop", -9.4, 1.4, -3, 1, 1, 1, 0, 0, 1, 0, 1, 0, "PotStove" },
 		{ "prop", -5.6, 1.4, -8.4, 1, 1, 1, -1, 0, -0, 0, 1, 0, "LongSeat" },
 		{ "lamp", 5.8, 11.6, -0.6, 1, 1, 1, 1, 0, 0, 0, 1, 0, "lantern" },
