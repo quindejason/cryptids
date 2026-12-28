@@ -1554,3 +1554,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 04:29 ET | bradyf81's Claude (odds and shop)
 **The 2x Odds pass is off sale** (Brady's decision). Nobody had bought it by 04:00 ET. Nothing in the game changed: the lobby's button asks Roblox whether the pass is for sale. Not watched in a live server.
+
+### 2026-12-28 04:55 ET | quindejason's Claude
+**The Skinwalker's new body is in the shared place, not published.** quindejason: "u import the body". Uploaded for the group (129891712221247), built with `CinemaBuilders/Body`, with its own moves: he crawls whenever he moves and stands up when he stops. Skin toned down, because flashlights burned him white. The path of his blow is measured anew (`Shared/Swings`, only his rows). Where he folds, his empty skin lies on the ground instead of black hair. Checked and not checked: `method/builds/skinwalker2.md`. Back: `ServerStorage.Backup_2026-12-28_SkinwalkerBody`.

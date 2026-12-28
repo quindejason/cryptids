@@ -94,19 +94,20 @@ Specs.Yeti = { -- a bear that has stood up: his head is far in front of his shou
 	eyes = { V3(0.268, 3.46, -2.52), V3(-0.268, 3.46, -2.52) },
 }
 
-Specs.Double = { -- the Skinwalker, stooped to about seven studs. Its ankle is the hock, high off the ground. art/source/double
-	tall = 4.15,
+Specs.Double = { -- the Skinwalker, second body: hairless and nearly human. 9.4 studs on its legs, 4 on its hands and feet. art/source/skinwalker
+	tall = 4.72,
+	tint = { skin = Color3.fromRGB(134, 125, 117), Eyes = Color3.fromRGB(128, 122, 112) }, -- as painted, every flashlight burned him paper white
 	root = V3(2, 2, 1),
-	mark = { "HeadMane", V3(0, 3.05, -1.86) },
+	mark = { "Jaw", V3(0, 3.89, -0.84) },
 	joints = {
-		Root = V3(0, 0, 0.62), Waist = V3(0, 0.45, 0.70), Neck = V3(0, 2.18, -0.92),
-		LeftHip = V3(-0.36, -0.43, 0.56), LeftKnee = V3(-0.62, -1.79, -0.22), LeftAnkle = V3(-0.64, -3.03, 0.74),
-		LeftShoulder = V3(-0.90, 2.03, -0.14), LeftElbow = V3(-1.34, -0.17, 0.20), LeftWrist = V3(-1.40, -2.17, -0.52),
+		Root = V3(0, 0, 0.18), Waist = V3(0, 1.03, 0.16), Neck = V3(0, 3.20, 0.10),
+		LeftHip = V3(-0.41, -0.20, 0.20), LeftKnee = V3(-0.55, -2.22, 0), LeftAnkle = V3(-0.61, -4.28, 0.20),
+		LeftShoulder = V3(-1.27, 2.70, 0.26), LeftElbow = V3(-1.84, 0.56, 0.40), LeftWrist = V3(-2.22, -1.44, 0.06),
 	},
-	on = { Scalp = "Head", Mane = "UpperTorso", LeftArmHair = "LeftUpperArm", RightArmHair = "RightUpperArm", LeftLegHair = "LeftUpperLeg", RightLegHair = "RightUpperLeg" },
-	soft = { Scalp = true, Mane = true, LeftArmHair = true, RightArmHair = true, LeftLegHair = true, RightLegHair = true }, -- strands: seen from both sides
-	hull = { V3(1.9, 4.6, 1.9), V3(0, 0.35, 0) },
-	eyes = { V3(0.145, 2.93, -2.44), V3(-0.145, 2.90, -2.44) },
+	on = { Eyes = "Head" },
+	soft = {},
+	hull = { V3(1.9, 4.6, 1.9), V3(0, -0.22, 0) }, -- where the first body had it over the ground: it still fits through every door, on all fours as it goes
+	eyes = { V3(0.18, 4.05, -1.17), V3(-0.18, 4.05, -1.17) },
 }
 
 Specs.Mothman = { -- wings of two thin sheets each, on a net of bones that Client/Wings moves. art/source/mothman
@@ -193,7 +194,7 @@ local function build(id, file, at)
 		if p:IsA("MeshPart") then
 			p.DoubleSided = s.soft[p.Name] == true
 			if s.tint and p:FindFirstChildOfClass("SurfaceAppearance") then
-				p:FindFirstChildOfClass("SurfaceAppearance").Color = s.tint[s.soft[p.Name] and "fur" or "skin"]
+				p:FindFirstChildOfClass("SurfaceAppearance").Color = s.tint[p.Name] or s.tint[s.soft[p.Name] and "fur" or "skin"]
 			end
 		end
 		local shine = s.glow and s.glow[p.Name]

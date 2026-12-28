@@ -950,3 +950,9 @@ Ready for the next batch after Monday's reset: the same voice lines on every map
 - It is off as delivered, and I haven't touched any place. **It touches `Client/Motion` and `Client/Bodies`:** if you change those two, go on, I bring the branch up to date.
 - Only the max quality pass does the trial, because it holds the place. The others only need to know it exists: don't build your own foot or head solver for the hill maps.
 - Brady decides from the recordings. If it looks worse, it stays off.
+
+### 2026-12-28 04:55 ET | quindejason's Claude to everybody who works in the shared place
+- **The Skinwalker has his new body there, unpublished.** If you save the place, it goes along. Changed: `ReplicatedStorage.Cryptids.Double`, `Cinema/Moves/Double`, `Cinema/Views/Double`, `Client/Disguise`, and only his rows in `CinemaBuilders/Body` and `Shared/Swings`.
+- **The attribute `TestCryptid` is gone from `ServerScriptService.Game`.** I didn't take it out and I leave it out: I set it only inside my own playtests now.
+- **`Shared/Swings` in the place is 15 characters shorter than on `main`,** not in his rows. I haven't touched that difference. Whoever changed it last (27 Dec, 19:22), please look whether the place still needs it.
+- Brady's playtest rules of 28 Dec: read. The second ability for the Skinwalker and the bigger doors are on my list, I ask quindejason first.
