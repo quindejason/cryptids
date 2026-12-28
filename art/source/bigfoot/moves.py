@@ -1,7 +1,11 @@
 """How Bigfoot carries himself, and everything he does. The same tables go into the game (tools/moves_out.py writes them).
 Angles as in Shared/Moves: x tips back (+) or forward (-), y turns left (+), z rolls; arms +x forward and up, +z outwards, mirrored.
 A gorilla on its hind legs: knees never straight, the trunk rolls over the foot that carries it, the long arms hang and swing late, the head hardly moves.
-He weighs as much as a small car. Nothing about him is quick until it is."""
+He weighs as much as a small car. Nothing about him is quick until it is.
+Moves of the whole body are written as tracks, one for every part with times of its own, and hands as places (limb.py): hips first, ribs 0.04 to 0.06 seconds
+later, arms after them, and the head stays on whoever he looks at (Head is seen from the ground, not from the neck)."""
+import limb
+
 WHO, ROAR = "Bigfoot", "Bellow"
 
 FISTS = {"LeftHand": (1, 0, 0), "RightHand": (1, 0, 0)}
@@ -24,13 +28,117 @@ def beat(t, left, deep=0):
                 "LeftShoulder": on if left else off, "LeftElbow": (100 if left else 82, 0, 0), "RightShoulder": off if left else on, "RightElbow": (82 if left else 100, 0, 0)})
 
 
+def held(tr, times, left, right, turn=((0, 30),), turn2=None):
+    """Adds the arm tracks: at each of these times the hands are where left and right say: a track of places, or a function of the time.
+    turn = [(t, how far the upper arm is turned in)], turn2: the right one."""
+    for side, path, tu in (("Left", left, turn), ("Right", right, turn2 or turn)):
+        tu = [(k[0], (k[1], 0, 0)) for k in tu]
+        for t in times:
+            at = lambda n: limb.value(tr[n], t)
+            to = path(t) if callable(path) else limb.value(path, t)
+            sh, el, short = limb.place(side, at("Hips"), at("Waist"), at("Shift"), to, limb.value(tu, t)[0])
+            if short > .15:
+                print("   %s hand at %.2f: %.2f studs short" % (side, t, short), [round(float(q), 2) for q in to])
+            tr.setdefault(side + "Shoulder", []).append((t, sh))
+            tr.setdefault(side + "Elbow", []).append((t, el))
+
+
+def round_(tr, arc, gap):
+    """Two fists that go round the shoulders. arc = [(t, (to his right, degrees: 0 = straight up, 90 = ahead, 180 = down, reach))], gap = [(t, half of what is between them)]."""
+    import numpy as np
+    def path(s):
+        def to(t):
+            _, at = limb.trunk(*(limb.value(tr[n], t) for n in ("Hips", "Waist", "Shift")))
+            x, a, r = limb.value(arc, t)
+            a = np.radians(a)
+            return at((0, 2.83, -.02)) + (x + s * limb.value(gap, t)[0], r * np.cos(a), -r * np.sin(a))
+        return to
+    return path(-1), path(1)
+
+
+def both(tr, name, keys):
+    tr["Left" + name], tr["Right" + name] = list(keys), list(keys)
+
+
+def hammer():
+    """Both fists as one, up over his right shoulder and down. The hips have turned before the fists fall, the back folds after them, and the fists only
+    stop on what they hit. Then his own weight has to be got back up: the back first, the arms hang after it."""
+    tr = {
+        "Hips": [(.12, (1, -9, 0)), (.27, (8, -17, 3)), (.33, (6, -15, 3)), (.44, (-9, -3, 1)), (.533, (-22, 8, 0)), (.61, (-27, 11, 0)), (.86, (-24, 10, 0)), (1.18, (-13, 4, 0)), (1.45, (-5, 0, 0))],
+        "Waist": [(.12, (3, -8, 0)), (.29, (17, -21, -4)), (.36, (17, -22, -5)), (.46, (-1, -12, -3)), (.533, (-23, 2, 0)), (.63, (-37, 10, 2)), (.88, (-34, 9, 2)), (1.22, (-19, 3, 0)), (1.5, (-9, 0, 0))],
+        "Head": [(.12, (-6, 3, 0)), (.31, (-4, 9, 4)), (.40, (-6, 9, 5)), (.533, (-16, -2, 0)), (.60, (-24, -4, 0)), (.80, (-12, -4, 0)), (1.2, (-4, 4, 0)), (1.5, (-5, 0, 0))],
+        "Shift": [(.12, (.004, -.03, .01)), (.26, (.012, .008, .035)), (.33, (.013, .010, .038)), (.44, (.004, -.035, -.02)), (.533, (0, -.085, -.06)), (.62, (-.004, -.130, -.05)), (.86, (-.004, -.120, -.045)), (1.2, (0, -.06, -.02)), (1.5, (0, -.015, 0))],
+        "Knees": [(.12, (.3, 0, 0)), (.533, (.38, 0, 0)), (.62, (.46, 0, 0)), (1.2, (.36, 0, 0))],
+        "Jaw": [(.12, (.1, 0, 0)), (.32, (.5, 0, 0)), (.48, (1, 0, 0)), (.70, (.75, 0, 0)), (1.1, (.3, 0, 0)), (1.5, (.12, 0, 0))],
+        "LeftStep": [(.12, (0, .2, 0)), (.30, (.08, 1.0, 2)), (.46, (.12, 1.7, 4)), (1.15, (.12, 1.7, 4)), (1.5, (.05, .5, 0))],
+        "RightStep": [(.12, (.05, 0, 4)), (.30, (.12, -.4, 14)), (1.15, (.12, -.4, 14)), (1.5, (.05, -.1, 4))],
+    }
+    arc = [(.12, (.45, 146, 3.25)), (.19, (.75, 92, 3.1)), (.27, (.60, 8, 3.5)), (.345, (.45, -24, 3.35)), (.533, (.05, 119, 3.72), 1.75), (.575, (0, 137, 3.85)), (.64, (0, 146, 3.85)), (.92, (0, 141, 3.8))]
+    gap = [(.12, (1.1, 0, 0)), (.19, (.70, 0, 0)), (.26, (.40, 0, 0)), (.75, (.40, 0, 0)), (.92, (.75, 0, 0))]
+    left, right = round_(tr, arc, gap)
+    held(tr, [.12, .155, .19, .23, .27, .31, .345, .39, .43, .46, .49, .512, .533, .555, .575, .64, .78, .92], left, right, ((0, 34), (.27, 50), (.533, 40), (.92, 28)), ((0, 26), (.27, 34), (.533, 36), (.92, 28)))
+    for s, late in (("Right", 0), ("Left", .07)):                                     # the right hand lets go first
+        tr[s + "Shoulder"] += [(1.18 + late, (34, 0, 9)), (1.45 + late * .5, (14, 0, 7))]
+        tr[s + "Elbow"] += [(1.18 + late, (20, 0, 0)), (1.45 + late * .5, (8, 0, 0))]
+    both(tr, "Wrist", [(.12, (6, 0, 0)), (.33, (-14, 0, 0)), (.46, (-22, 0, 0)), (.545, (8, 0, 0)), (.75, (0, 0, 0)), (1.3, (6, 0, 0))])
+    both(tr, "Hand", [(.12, (.8, 0, 0)), (.2, (1, 0, 0)), (.95, (1, 0, 0)), (1.3, (.35, 0, 0))])
+    return limb.bake(tr, 1.75, hits=(.533,))
+
+
+def ground_slam():
+    """He gathers himself, rears up with both fists over his head and all his weight on the back foot, and lets everything fall: the front foot and both fists
+    come down together at .70. The arms give, the back sinks on, and only then he pushes himself off the ground again."""
+    tr = {
+        "Hips": [(.10, (-9, 0, 0)), (.17, (-12, 2, 0)), (.36, (8, 4, 2)), (.50, (12, 5, 2)), (.60, (0, 2, 1)), (.70, (-38, 0, 0)), (.79, (-43, -1, 0)), (.98, (-41, 0, 0)), (1.25, (-22, 2, 0)), (1.55, (-7, 0, 0))],
+        "Waist": [(.10, (-10, 0, 0)), (.18, (-15, 2, 0)), (.40, (19, 5, 0)), (.54, (24, 6, -1)), (.63, (6, 2, 0)), (.70, (-32, 0, 0)), (.80, (-41, -2, 0)), (.98, (-39, 0, 0)), (1.30, (-24, 3, 0)), (1.6, (-10, 0, 0))],
+        "Head": [(.10, (-14, 0, 0)), (.18, (-14, 0, 0)), (.42, (12, 2, 0)), (.55, (14, 0, 0)), (.70, (-26, 0, 0)), (.79, (-38, 0, 0)), (1.0, (-8, 0, 0)), (1.3, (-2, 3, 0)), (1.6, (-5, 0, 0))],
+        "Shift": [(.10, (0, -.055, .01)), (.18, (.006, -.075, .015)), (.40, (.016, .030, .045)), (.52, (.018, .040, .050)), (.61, (.008, -.02, .01)), (.70, (0, -.200, -.03)), (.79, (0, -.225, -.03)), (.98, (0, -.215, -.03)), (1.28, (0, -.09, -.01)), (1.6, (0, -.015, 0))],
+        "Knees": [(.10, (.4, 0, 0)), (.45, (.3, 0, 0)), (.70, (.6, 0, 0)), (1.0, (.65, 0, 0)), (1.5, (.35, 0, 0))],
+        "Jaw": [(.10, (0, 0, 0)), (.40, (.45, 0, 0)), (.62, (1, 0, 0)), (.85, (.8, 0, 0)), (1.2, (.3, 0, 0)), (1.6, (.1, 0, 0))],
+        "LeftStep": [(.10, (.05, .1, 0)), (.30, (.15, -.55, 0)), (.48, (.25, -.25, 4)), (.69, (.40, 1.55, 10)), (1.15, (.40, 1.55, 10)), (1.55, (.1, .3, 0))],
+        "RightStep": [(.10, (.05, 0, 4)), (.30, (.25, -.75, 14)), (1.15, (.25, -.75, 14)), (1.55, (.1, -.1, 4))],
+    }
+    arc = [(.10, (.05, 192, 3.7)), (.18, (.05, 186, 3.6)), (.27, (.05, 122, 3.45)), (.37, (.05, 34, 3.7)), (.46, (.05, -6, 3.75)), (.545, (.05, -17, 3.6)), (.60, (.03, 6, 3.7))]
+    gap = [(.10, (1.45, 0, 0)), (.27, (1.30, 0, 0)), (.42, (.95, 0, 0)), (.60, (.95, 0, 0))]
+    up = round_(tr, arc, gap)
+    import numpy as np
+    def fall(i, spot):                                                                # from over his head onto one spot of the ground, round the shoulders, and there they stay
+        def to(t):
+            if t <= .60:
+                return up[i](t)
+            if t >= .70:
+                return np.array(spot, float)
+            _, at = limb.trunk(*(limb.value(tr[n], t) for n in ("Hips", "Waist", "Shift")))
+            _, on = limb.trunk(*(limb.value(tr[n], .70) for n in ("Hips", "Waist", "Shift")))
+            c, k = at((0, 2.83, -.02)), ((t - .60) / .10) ** 1.25
+            a, b = up[i](.60) - at_(tr, .60), np.array(spot) - on((0, 2.83, -.02))
+            pa, pb = np.arctan2(-a[2], a[1]), np.arctan2(-b[2], b[1]) % (2 * np.pi)
+            ra, rb, w = np.hypot(a[1], a[2]), np.hypot(b[1], b[2]), pa + (pb - pa) * k
+            r = ra + (rb - ra) * k
+            return c + (a[0] + (b[0] - a[0]) * k, r * np.cos(w), -r * np.sin(w))
+        return to
+    held(tr, [.10, .145, .18, .225, .27, .32, .37, .415, .46, .50, .545, .575, .60, .63, .655, .68, .70, .735, .79, .88, .98], fall(0, (-1.35, -4.10, -3.05)), fall(1, (1.45, -4.10, -3.35)),
+         ((0, 16), (.30, 26), (.50, 40), (.70, 34), (1, 40)))
+    for s, late in (("Right", 0), ("Left", .08)):                                     # the right fist leaves the ground first
+        tr[s + "Shoulder"] += [(1.27 + late, (40, 2, 10)), (1.56 + late * .5, (15, 0, 7))]
+        tr[s + "Elbow"] += [(1.27 + late, (22, 0, 0)), (1.56 + late * .5, (8, 0, 0))]
+    both(tr, "Wrist", [(.10, (4, 0, 0)), (.30, (-10, 0, 0)), (.52, (-18, 0, 0)), (.64, (-20, 0, 0)), (.71, (6, 0, 0)), (1.0, (10, 0, 0)), (1.4, (6, 0, 0))])
+    both(tr, "Hand", [(.10, (.5, 0, 0)), (.26, (1, 0, 0)), (1.05, (1, 0, 0)), (1.45, (.35, 0, 0))])
+    return limb.bake(tr, 1.95, first=.10, hits=(.70,))
+
+
+def at_(tr, t):
+    """The middle between his shoulders at that moment."""
+    return limb.trunk(*(limb.value(tr[n], t) for n in ("Hips", "Waist", "Shift")))[1]((0, 2.83, -.02))
+
+
 GRAB_L, GRAB_R = (1.0, .35, 0), (-1.0, .35, 0)                                      # under both arms
 
 SPEC = {
-    "pace": .95, "runs": (.55, 1.4), "stride": (4.6, .30), "stance": .42, "lift": (.06, .12), "crouch": .040, "hunch": 7, "runLean": 15, "bob": 0, "sway": .034, "ball": .92, "flick": .8,
-    "heft": {"drop": .010, "surge": .005, "chest": 2.0, "roll": 1.7, "head": .9, "arm": 2.2, "lag": .12, "idle": 1.1},
-    "hipTurn": 6, "chestTurn": 6, "hipRoll": 4, "kneeOut": .30, "wide": 1.0, "breath": (.20, 2.2), "headPitch": 0, "headLoose": .10, "grip": .22, "rock": 1.0,
-    "arms": {"shoulder": (2, 0, 0), "elbow": (8, 0, 0), "wrist": (4, 0, 0), "hang": .75, "walk": 14, "run": 22, "pump": 14},
+    "pace": .95, "runs": (.55, 1.4), "stride": (4.6, .30), "stance": .42, "lift": (.06, .12), "crouch": .045, "hunch": 9, "runLean": 13, "bob": 0, "sway": .062, "ball": .92, "flick": .8,
+    "heft": {"drop": .024, "surge": .008, "chest": 3.0, "roll": 2.4, "head": .9, "arm": 3.0, "lag": .16, "idle": 2.2},
+    "hipTurn": 10, "chestTurn": 7, "hipRoll": 5.5, "kneeOut": .30, "wide": 1.0, "breath": (.20, 2.2), "headPitch": 0, "headLoose": .10, "grip": .22, "rock": 1.0,
+    "arms": {"shoulder": (4, 6, 8), "elbow": (-6, 0, 0), "wrist": (4, 0, 0), "hang": .85, "walk": 17, "run": 25, "pump": 3},
     "habit": {"every": (1.8, 4.8), "turn": 32, "nod": 7, "tilt": 5, "speed": 3.0},
     "jaw": {"shut": -1.5, "wide": 33, "rest": 0, "pant": .07},
     "hang": {"Beard": ("Head", .45, 1.6, 4), "ManeFront": ("UpperTorso", .40, 1.2, 3), "ManeBack": ("UpperTorso", .12, .9, 2), "LeftMane": ("UpperTorso", .30, 1.2, 3), "RightMane": ("UpperTorso", .30, 1.2, 3),
@@ -53,24 +161,10 @@ SPEC = {
         "Aloft": dict(pair((164, 0, 8), (38, 0, 0), (30, 0, 0)), Hips=(6, 0, 0), Waist=(12, 0, 0), Head=(8, 0, 0), Jaw=(.8, 0, 0), LeftHand=(.25, .3, 0), RightHand=(.25, .3, 0)),
     },
     "Acts": {
-        # both fists together, up over one shoulder and down like a hammer. Slow, and nobody stops it once it falls
-        "Swing": {"low": 8, "long": 1.35, "blendOut": .42, "hit": .52, "keys": [
-            (0, {}),
-            (.30, dict(pair((146, 58, 4), (62, 0, 0)), Hips=(5, -9, 0), Waist=(14, -18, 0), Head=(6, 14, 0), Shift=(0, .02, .03), Jaw=(.45, 0, 0), RightStep=(.1, -.4, 6), **FISTS)),
-            (.40, dict(pair((156, 62, 2), (70, 0, 0)), Hips=(7, -11, 0), Waist=(18, -21, 0), Head=(4, 16, 0), Shift=(0, .025, .04), Jaw=(.6, 0, 0), RightStep=(.1, -.4, 6), **FISTS)),
-            (.54, dict(pair((74, 58, 0), (30, 0, 0)), Hips=(-24, 5, 0), Waist=(-34, 8, 0), Head=(24, -6, 0), Shift=(0, -.10, -.06), Knees=(.4, 0, 0), Jaw=(1, 0, 0), RightStep=(.05, 1.2, 0), **FISTS), "snap"),
-            (.86, dict(pair((70, 58, 0), (32, 0, 0)), Hips=(-23, 5, 0), Waist=(-32, 8, 0), Head=(24, -6, 0), Shift=(0, -.095, -.06), Knees=(.4, 0, 0), Jaw=(.7, 0, 0), RightStep=(.05, 1.2, 0), **FISTS)),
-            (1.35, {}),
-        ]},
-        # up on his toes with both fists over his head, and down with everything he has. The ground shakes at 0.7
-        "Slam": {"long": 1.8, "blendIn": .1, "blendOut": .5, "hit": .70, "keys": [
-            (0, {}),
-            (.40, dict(pair((160, 0, 16), (44, 0, 0)), Hips=(8, 0, 0), Waist=(18, 0, 0), Head=(10, 0, 0), Shift=(0, .035, .02), Jaw=(.6, 0, 0), **FISTS)),
-            (.54, dict(pair((172, 0, 12), (52, 0, 0)), Hips=(10, 0, 0), Waist=(22, 0, 0), Head=(12, 0, 0), Shift=(0, .045, .03), Jaw=(.75, 0, 0), **FISTS)),
-            (.70, dict(pair((82, 0, 10), (4, 0, 0)), Hips=(-40, 0, 0), Waist=(-40, 0, 0), Head=(44, 0, 0), Shift=(0, -.20, .04), Knees=(.6, 0, 0), Jaw=(1, 0, 0), **FISTS), "snap"),
-            (1.10, dict(pair((80, 0, 11), (8, 0, 0)), Hips=(-37, 0, 0), Waist=(-37, 0, 0), Head=(46, 0, 0), Shift=(0, -.185, .04), Knees=(.6, 0, 0), Jaw=(.8, 0, 0), **FISTS)),
-            (1.8, {}),
-        ]},
+        # both fists together, up over one shoulder and down like a hammer. Slow, and nobody stops it once it falls. It lands at .533 (Shared/Swings)
+        "Swing": {"low": 8, "long": 1.75, "blendOut": .40, "hit": .533, "keys": hammer()},
+        # rears up with both fists over his head, and down with everything he has. The ground shakes at .70 (Ability.Windup says how fast it is played)
+        "Slam": {"long": 1.95, "blendIn": .1, "blendOut": .45, "hit": .70, "keys": ground_slam()},
         # draws a breath from his knees, and lets the whole valley have it
         "Bellow": {"long": 2.1, "blendOut": .45, "keys": [
             (0, {}),
