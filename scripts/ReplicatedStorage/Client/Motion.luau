@@ -33,6 +33,7 @@ local Moves = require(script.Parent.Parent.Shared.Moves)
 local Curve = require(script.Parent.Parent.Shared.Curve)
 local Wings = require(script.Parent.Wings)
 local Sack = require(script.Parent.Sack)
+local Living = require(script.Parent.Living)
 
 local Motion = {}
 Motion.__index = Motion
@@ -457,6 +458,11 @@ function Motion:update(dt)
 	local char, root, spec = self.char, self.root, self.spec
 	local cf = root.CFrame
 	local flat = self:flat()
+	local living = Living.on(self) -- nil: everything below works as it always has
+	if (living ~= nil) ~= (self.living == true) then
+		self.living = living ~= nil
+		Living.cut(self)
+	end
 
 	------------------------------------------------------------ how the body is travelling
 	local went = cf.Position - self.lastCF.Position
@@ -710,7 +716,13 @@ function Motion:update(dt)
 			end
 			foot += V3(0, max(0, -low - f.up - f.hop) * (1 - air), 0)
 		end
-		f.goal = foot + ball + f.turn * (a - f.ball)
+		local lie = living and Living.foot(self, living, f, dt)
+		if lie then -- the whole foot, and a step to the side, lies along the slope
+			f.goal = foot - step + lie * (step + ball + f.turn * (a - f.ball))
+			f.turn = lie * f.turn
+		else
+			f.goal = foot + ball + f.turn * (a - f.ball)
+		end
 		local h = self.D.LowerTorso * self.pivot[f[1]]
 		local far = ((f.goal - h) * V3(1, 0, 1)).Magnitude
 		local most = sqrt(max(0, (self.leg * (spec.pace and 0.985 or 0.99)) ^ 2 - far * far)) -- a leg that is quite straight snaps when it bends
@@ -718,7 +730,7 @@ function Motion:update(dt)
 			drop = max(drop, h.Y - (f.goal.Y + most))
 		end
 	end
-	self.dip = ease(self.dip, min(drop, G * (spec.pace and (self.moving or mv > 0.05) and 0.08 or 0.22)) * (1 - air), drop > self.dip and (spec.pace and 24 or 40) or (spec.pace and 6 or 10), dt)
+	self.dip = ease(self.dip, min(drop, G * (spec.pace and (self.moving or mv > 0.05) and (living and 0.13 or 0.08) or 0.22)) * (1 - air), drop > self.dip and (spec.pace and 24 or 40) or (spec.pace and 6 or 10), dt)
 	self:set("Root", hipTurn, shift - V3(0, self.dip, 0))
 
 	------------------------------------------------------------ spine and head
@@ -730,7 +742,7 @@ function Motion:update(dt)
 	wy += (spec.hipTurn + spec.chestTurn) * cos(ph - late) * two + shake
 	wz += rock * sin(time * 0.9 - 0.5) - (spec.hipRoll * 1.4 + hf.roll) * cos(ph - pi * stance - late) * two - rest * 1.6
 	wy += lead * 0.5
-	wy += self.look.Y * (spec.waistLook or 0) -- people turn their shoulders along with their head
+	wy += living and (self.turned or 0) * (1 - weight) or self.look.Y * (spec.waistLook or 0) -- people turn their shoulders along with their head
 	local fell = self.fell
 	if fell then
 		fell.t += dt
@@ -738,7 +750,11 @@ function Motion:update(dt)
 		self.fell = fell.t < 0.8 and fell or nil
 	end
 	self:set("Waist", ang(wx, wy, wz))
-	self:watch(dt, flat)
+	if living then
+		Living.watch(self, living, dt, flat)
+	else
+		self:watch(dt, flat)
+	end
 	local hx, hy, hz = layer("Head", { self.look.X, self.look.Y, self.look.Z })
 	self.told = ease(self.told or 0, char:GetAttribute("LookAt") and 1 or 0, 14, dt)
 	hx, hy = mix(hx, self.look.X, self.told), mix(hy, self.look.Y, self.told) -- in a film it looks where it is told, whatever the pose

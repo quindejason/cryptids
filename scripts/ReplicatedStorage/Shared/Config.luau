@@ -67,6 +67,9 @@ Config.Kill = {
 	MissSlow = 1.4, -- seconds a missed swing slows it down: the price of a long reach
 }
 
+-- Feet that lie on a slope, and heads that turn before the shoulders do (Client/Living). false until it has been tried in Studio and looks better: method/living-bodies.md
+Config.Living = { On = false }
+
 -- Two hits: the first one hurts, the second one starts the kill.
 Config.Hurt = {
 	Boost = 8, -- extra speed right after the first hit
