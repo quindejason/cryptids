@@ -485,7 +485,8 @@ function Hud.step(dt)
 	-- for six seconds and fades in two.
 	titleSince = inLobby and not View.skipped() and (titleSince or os.clock()) or nil
 	titleMark.ImageTransparency = titleSince and math.clamp((os.clock() - titleSince - 6) / 2, 0, 1) or 1
-	lobby.Visible, title.Visible = inLobby, inLobby and titleMark.ImageTransparency < 1
+	-- the waiting card stood half under an open file and under the chess board's words (seen 28 Dec 2026)
+	lobby.Visible, title.Visible = inLobby and not require(script.Parent.Purse).open, inLobby and titleMark.ImageTransparency < 1
 	if inLobby then -- on a phone with a full lobby the list of chances reaches the middle: the name makes room (Hud.edge, set in Start)
 		local wide, half = gui.AbsoluteSize.X, title.AbsoluteSize.X / 2
 		title.Position = UDim2.new(0, math.max(half + 16, math.min(wide / 2, (Hud.edge or wide) - 10 - half)), 0, 30)

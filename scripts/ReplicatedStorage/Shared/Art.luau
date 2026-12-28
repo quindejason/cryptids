@@ -4,6 +4,7 @@ local Art = {
 	Logo = "rbxassetid://131707955066121", -- 1024 x 320: WHO'S HUNTING YOU TONIGHT?, the name of the game (Brady, 27 Dec). Its colours are in the picture (art/ui/logo.py). Before: CRYPTIDS, 81184187581495
 	Paper = "rbxassetid://71541428546734", -- 768 x 1024
 	Scrap = "rbxassetid://80882381335759", -- 768 x 256
+	Evidence = "rbxassetid://70835317746690", -- 256 x 256: the sign for Evidence, a red question mark on a torn scrap (Brady, 27 Dec; art/ui/evidence.py)
 	Clip = "rbxassetid://99916354740918", -- 96 x 240
 	Claws = "rbxassetid://118374481826685", -- 512 x 512
 	Vignette = "rbxassetid://104579300187518",
@@ -53,6 +54,10 @@ Art.Second = "rbxassetid://138928246257814"
 Art.Sheet = {} -- name -> which picture, where it isn't Art.Icons
 for i, name in { "HandBell", "Whip", "HotFat", "Juniper", "Camera", "Crouch", "ElSilbon", "Wendigo", "Krampus", "StormLamp", "Salt", "Bucket" } do
 	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128, Art.Second
+end
+-- At the lobby's menu entries (art/ui/icons_menu.png, drawn by icons_menu.py): the shop, the case files, the settings
+for i, name in { "Tag", "Folder", "Gear" } do
+	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) * 128, 0), "rbxassetid://72259399580921"
 end
 -- The Yeti's two (art/ui/icons_khangri.png)
 for i, name in { "Dynamite", "Wire", "Burrow" } do

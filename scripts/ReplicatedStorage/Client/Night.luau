@@ -109,6 +109,10 @@ local mist = View.make("ParticleEmitter", {
 local Lamps = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Looks"))
 local HANG = 0.1 -- studs a lantern hangs below the hand
 local function lantern(look, parent, own) -- own: in your own hand, where it would fill the picture
+	local whole = HandLamp.kit(look, parent, own and 0.56 or 1) -- one of several pieces (art/source/archive/lamps.py)
+	if whole then
+		return whole
+	end
 	local from = game:GetService("ReplicatedStorage"):FindFirstChild("Lamps")
 	from = from and from:FindFirstChild(look.kit)
 	from = from and from:FindFirstChildWhichIsA("BasePart")
@@ -155,6 +159,8 @@ local function dress(t, key, model, pieces)
 	end
 	t.lookOf = key
 	t.color, t.even = Lamps.beam(key)
+	t.cone, t.thin, t.flame = Lamps.shape(key)
+	t.grip = look.hold and look.long and look.hold * look.long * (t.own and 0.56 or 1) or nil -- held by its body: so far under its top
 end
 
 -- Flashlights: one hidden part per person, with a tight beam and a soft spill, and for the others to see a lamp in their right hand.
@@ -492,6 +498,7 @@ function Night.step(dt)
 		if t.lookOf ~= lamp then
 			dress(t, lamp, t.seen, t.list)
 			t.beam.Color, t.spill.Color = t.color, t.color
+			t.beam.Angle = t.cone
 		end
 		if char == mine and (mineLook.lookOf ~= lamp or not mineLook.color) then
 			dress(mineLook, lamp, held, pieces)
@@ -533,7 +540,7 @@ function Night.step(dt)
 				piece.part.CFrame = t.cf * piece.at
 			end
 			if mineLook.lantern then
-				mineLook.lantern.CFrame = upright(t.cf) * CFrame.new(0, 0.22 - mineLook.lantern.Size.Y / 2, 0.1)
+				mineLook.lantern.CFrame = upright(t.cf) * CFrame.new(0, 0.22 + (mineLook.grip or 0) - mineLook.lantern.Size.Y / 2, 0.1)
 			end
 			-- The light itself comes from beside your eyes, never from the lens: in a doorway or next to a cupboard the lens was
 			-- inside the wood, and then the whole room stayed dark (Brady, 26 Dec).
@@ -545,7 +552,7 @@ function Night.step(dt)
 				piece.part.CFrame = t.cf * piece.at
 			end
 			if t.lantern then
-				t.lantern.CFrame = upright(t.cf) * CFrame.new(0, -HANG - t.lantern.Size.Y / 2, 0)
+				t.lantern.CFrame = upright(t.cf) * CFrame.new(0, (t.grip or -HANG) - t.lantern.Size.Y / 2, 0)
 			end
 			t.part.CFrame = t.cf * CFrame.new(0, 0, -0.75)
 		end
@@ -559,7 +566,10 @@ function Night.step(dt)
 			glowing = true
 		end
 		strong *= t.even * (char:GetAttribute("Faint") or 1) -- Faint: people close together in a closing film burn each other white
-		t.beam.Brightness, t.spill.Brightness = 6.5 * strong, 0.9 * strong
+		if t.flame then -- a flame is never quite still
+			strong *= 0.93 + 0.07 * math.noise(os.clock() * 7, char:GetAttribute("Seed") or 1.7)
+		end
+		t.beam.Brightness, t.spill.Brightness = 6.5 * strong * (t.thin or 1), 0.9 * strong
 		t.beam.Shadows = (goal.Position - camera.CFrame.Position).Magnitude < 8 -- only your own: every other shadowed beam is expensive
 	end
 	if not glowing and glow.Parent then
@@ -571,7 +581,13 @@ function Night.step(dt)
 	end
 	if parent and torches[mine] and not View.face() then -- not with the claws of the Skinwalker (its own hands would show). Just behind the head of the lamp, where the others see it too
 		local cf = torches[mine].cf
-		Arms.put("Right", (cf * CFrame.new(0.01, -0.01, GRIP)).Position, (camera.CFrame * CFrame.new(1.6, -2.4, 0.5)).Position, Hold.arm)
+		-- A lantern is held where it is held: by the handle on top, or round its body. The hand used to close where a flashlight's ribs would be,
+		-- half a stud behind it, and every lantern hung in the air in front of the fist (seen 28 Dec 2026).
+		-- What hangs from the fist by a handle hangs under it: the arm comes steeply from below and from the right, so that it leaves the
+		-- picture through the lower edge (from the side its cut end showed) and the lantern stays in sight beside it (looked at 28 Dec 2026)
+		local hangs = mineLook.lantern ~= nil and mineLook.grip == nil
+		local grip = mineLook.lantern and (upright(cf) * CFrame.new(0, hangs and 0.27 or 0.2, 0.1)).Position or (cf * CFrame.new(0.01, -0.01, GRIP)).Position
+		Arms.put("Right", grip, (camera.CFrame * (hangs and CFrame.new(2.6, -3.3, 0) or CFrame.new(1.6, -2.4, 0.5))).Position, Hold.arm)
 	end
 	lens.Material = holding and Enum.Material.Neon or Enum.Material.Glass
 	for char, t in torches do

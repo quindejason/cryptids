@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local View = require(script.Parent.View)
+local Prefs = require(script.Parent.Prefs)
 local Mimic = require(script.Parent:WaitForChild("Mimic"))
 local Library = require(script.Parent.Parent.Shared:WaitForChild("Audio"))
 
@@ -31,7 +32,8 @@ local function part(class, props, into)
 	return i
 end
 local output = part("AudioDeviceOutput", {})
-local limiter = part("AudioLimiter", { MaxLevel = -1, Release = 0.12 }, output)
+local master = part("AudioFader", { Name = "Master" }, output) -- how loud the player wants all of it (Client/Prefs, the settings page)
+local limiter = part("AudioLimiter", { MaxLevel = -1, Release = 0.12 }, master)
 local story = part("AudioFader", { Name = "Story" }, limiter) -- screens, scares and music
 local filter = part("AudioFilter", { FilterType = Enum.AudioFilterType.Lowpass24dB, Frequency = 20000 }, limiter)
 local world = part("AudioFader", { Name = "World" }, filter) -- everything out there in the dark
@@ -172,7 +174,7 @@ end
 -- Snow and distance take the high notes away, so a call that sounds clear is close. What isn't a person sounds exactly like
 -- one, until you see it (Mimic). o.broken: a function, 0 to 1, for a film.
 function Sounds.voice(name, where, o)
-	local take = where and pick(name)
+	local take = where and Prefs.Voices and pick(name) -- switched off on the settings page: nothing is heard, the marks stay
 	if not take then
 		return nil
 	end
@@ -244,6 +246,7 @@ function Sounds.step(dt)
 		listener.Parent = workspace.CurrentCamera
 	end
 	world.Volume = 1 - math.clamp(Sounds.hush, 0, 1)
+	master.Volume = math.clamp(Prefs.Sound / 10, 0, 1)
 	local clear = 1 - math.clamp(Sounds.muffle, 0, 1)
 	filter.Frequency = View.ease(filter.Frequency, 420 + 19580 * clear * clear, 9, dt)
 	Sounds.hush, Sounds.muffle = 0, 0

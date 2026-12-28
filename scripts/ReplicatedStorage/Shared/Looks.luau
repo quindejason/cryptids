@@ -1,9 +1,11 @@
---[[ Everything a player can unlock, and how it is put on. Looks only: no light shines further or brighter than the plain one (even), and no
-     monster is smaller, quieter or harder to see. So nobody buys an advantage, and nobody is asked to.
+--[[ Everything a player can unlock, and how it is put on. Looks only: no light shines further than the plain one or gives more light (even,
+     and Looks.shape: a wider beam is as much dimmer), and no monster is smaller, quieter or harder to see. So nobody buys an advantage,
+     and nobody is asked to.
        Looks.Lights[name], Looks.Monsters[name]     Looks.list = both, in the order they are shown
          { Name, Line (one short sentence), Cost or Level (never both), light things or For (which monster) and tint }
        Looks.wear(body, name)     puts a monster's look on a body (the server on the real one, the screens on their pictures)
        Looks.beam(name)           colour and how strong, so that every colour is as bright to the eye as the plain one
+       Looks.shape(name)          how wide its beam is (degrees), how much dimmer for that, and whether it is a flame that flickers
      To add one: a line here. Names (the keys) are saved with the players, so never change a key and never give one away twice. ]]
 local rgb = Color3.fromRGB
 local M = Enum.Material
@@ -12,7 +14,10 @@ local Looks = {}
 local PLAIN = rgb(255, 236, 204)
 Looks.Plain = { body = rgb(74, 76, 78), dark = rgb(38, 38, 40), head = rgb(84, 86, 88), metal = M.Metal, beam = PLAIN }
 
--- body, dark (the rings), head: the colours of the lamp. kit: a model out of CinemaKit instead, hanging from the hand. long: how tall it hangs
+-- body, dark (the rings), head: the colours of the lamp. kit: a model out of CinemaKit or ForgeKit.HandLamps instead, hanging from the
+-- hand. long: how tall it is. hold: it is held by its body, so far down from its top (0 to 1), not by a handle on top.
+-- cone: how wide its beam is (the plain one: 46). flame: it burns, and flickers a little.
+-- Brady, 28 Dec 2026: "Cosmetics, flashlights for example, need more work". The last three are shapes of their own (art/source/archive/lamps.py).
 Looks.Lights = {
 	Ranger = { Order = 1, Name = "Ranger green", Line = "Standard issue, Bluff Creek, 1967.", Cost = 60, body = rgb(62, 78, 52), dark = rgb(28, 32, 24), head = rgb(80, 96, 66), metal = M.Metal, beam = rgb(255, 238, 200) },
 	Signal = { Order = 2, Name = "Signal red", Line = "So they can find you. So can it.", Cost = 90, body = rgb(140, 32, 26), dark = rgb(30, 28, 28), head = rgb(160, 44, 34), metal = M.SmoothPlastic, beam = rgb(255, 226, 206) },
@@ -20,6 +25,9 @@ Looks.Lights = {
 	Ice = { Order = 4, Name = "North face", Line = "Cold to hold.", Cost = 160, body = rgb(150, 170, 184), dark = rgb(62, 78, 92), head = rgb(186, 206, 218), metal = M.Metal, beam = rgb(222, 238, 255) },
 	Camp = { Order = 5, Name = "Camp lantern", Line = "The cook hung it by the door every night.", Level = 10, kit = "Lantern", long = 1.05, beam = rgb(255, 214, 158) },
 	Ship = { Order = 6, Name = "Ship's lantern", Line = "Found on the shore. No ship was missing.", Level = 20, kit = "LochLantern", long = 1.25, beam = rgb(255, 224, 176) },
+	Service = { Order = 7, Name = "Service light", Line = "Clips to a belt. It was on somebody's, once.", Cost = 220, kit = "AngleLamp", long = 1.1, hold = 0.62, cone = 38, beam = rgb(246, 244, 216) },
+	Watchman = { Order = 8, Name = "Watchman's lantern", Line = "Six volts. He left it burning.", Cost = 300, kit = "BoxLamp", long = 1.15, cone = 56, beam = rgb(255, 246, 222) },
+	Carbide = { Order = 9, Name = "Carbide lamp", Line = "It burns. Keep it off your sleeve.", Level = 15, kit = "CarbideLamp", long = 0.95, cone = 50, flame = true, beam = rgb(255, 204, 138) },
 }
 
 -- tint: how much of red, green and blue is left, for the fur, the skin and the head. The picture underneath stays, so eyes and every hair do too.
@@ -78,6 +86,13 @@ end
 function Looks.beam(key)
 	local look = key and Looks.Lights[key] or Looks.Plain
 	return look.beam, seen(PLAIN) / seen(look.beam)
+end
+
+local CONE = 46 -- the plain flashlight's beam, degrees
+function Looks.shape(key)
+	local look = key and Looks.Lights[key] or Looks.Plain
+	local cone = look.cone or CONE
+	return cone, (CONE / cone) ^ 2, look.flame == true -- twice the circle, half the light on each spot
 end
 
 local HEAD = { Head = true, Horns = true, Antlers = true }

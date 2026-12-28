@@ -107,6 +107,7 @@ local function mine(player)
 	player:SetAttribute("Level", level) -- everybody sees it by the name
 	remote:FireClient(player, "Mine", {
 		purse = r.purse, level = level, into = into, need = need, owns = r.owns, light = r.light, skins = r.skins, caught = r.caught, jobs = math.floor(r.jobs + 0.001), lived = r.lived,
+		prefs = r.prefs,
 	})
 end
 
@@ -203,6 +204,30 @@ function Purse.dress(actor, id)
 	end
 end
 
+-- Evidence that is given once ever, for something Roblox lets a game check (Game/Hall: being in the group). The key is the id of the
+-- change, so it can't be paid twice, whatever asks twice. True if it was paid now.
+function Purse.gift(player, key, amount)
+	local r = Save.get(player)
+	if not r or r.gifts[key] then
+		return false
+	end
+	local paid = false
+	Save.change(player.UserId, "gift:" .. key, function(now)
+		now.gifts = now.gifts or {}
+		paid = not now.gifts[key] -- the store may ask again: only what the last run saw counts
+		if paid then
+			now.gifts[key] = true
+			now.purse += amount
+		end
+	end)
+	mine(player)
+	local after = Save.get(player)
+	if paid and after then
+		log(player, Enum.AnalyticsEconomyFlowType.Source, amount, after.purse, "Onboarding", key)
+	end
+	return paid
+end
+
 local Asks = {}
 function Asks.Hello(player)
 	mine(player)
@@ -228,6 +253,24 @@ function Asks.Buy(player, key)
 	if after and after.owns[key] then
 		log(player, Enum.AnalyticsEconomyFlowType.Sink, look.Cost, after.purse, "Shop", key)
 	end
+end
+-- Their loading screen is over and they can play (ReplicatedFirst/Loading). Until then they count as here, but must not be drawn as the
+-- monster or be caught: whoever decides that reads the attribute. A client can only say it of itself, and only gets what everybody gets.
+function Asks.Loaded(player)
+	player:SetAttribute("Loaded", true)
+end
+-- What they set for themself (Client/Prefs). Only these five, only in these ranges, whatever the client sends.
+function Asks.Prefs(player, t)
+	if type(t) ~= "table" or not Save.get(player) then
+		return
+	end
+	local function whole(x, low, high, normal)
+		return type(x) == "number" and x == x and math.clamp(math.floor(x), low, high) or normal
+	end
+	local clean = { Sound = whole(t.Sound, 0, 10, 10), Mouse = whole(t.Mouse, 1, 10, 5), Shake = whole(t.Shake, 0, 2, 2), Voices = t.Voices ~= false, Low = t.Low == true }
+	Save.change(player.UserId, HttpService:GenerateGUID(false), function(now)
+		now.prefs = clean
+	end)
 end
 -- key: a look. "" and which = "Light" or a monster: back to the plain one
 function Asks.Wear(player, key, which)
@@ -268,11 +311,13 @@ end
 
 function Purse.start()
 	remote.Parent = ReplicatedStorage.Remotes
+	require(script.Parent.Hall).start(Purse.gift) -- sitting down, chess and the notices in the hall. Here, because Main never comes back from Round.start
 	local models = Instance.new("Folder") -- the lanterns, for the hands and the pictures of everybody's screen
 	models.Name = "Lamps"
 	local kit = ServerStorage:FindFirstChild("CinemaKit")
+	local more = ServerStorage:FindFirstChild("ForgeKit") and ServerStorage.ForgeKit:FindFirstChild("HandLamps") -- art/source/archive/lamps.py
 	for _, look in Looks.Lights do
-		local from = look.kit and kit and kit:FindFirstChild(look.kit)
+		local from = look.kit and (kit and kit:FindFirstChild(look.kit) or more and more:FindFirstChild(look.kit))
 		if from then
 			from = from:Clone()
 			from.Parent = models
