@@ -150,7 +150,7 @@ RunService.PreSimulation:Connect(function(dt)
 	local flat = a:Lerp(b, way)
 	local gone = (flat - at.front):Dot(at.into) -- studs behind the front of the sill
 	local start = (a - at.front):Dot(at.into)
-	local over = at.sill + V.Over
+	local over = math.max(at.sill + V.Over, math.max(g.from.Y, at.land.Y) + 0.35) -- over a bench they don't duck
 	local y
 	if gone < -0.2 then
 		y = g.from.Y + (over - g.from.Y) * smooth((gone - start) / math.max(0.05, -0.2 - start)) -- in the middle of a jump that is down
@@ -176,10 +176,24 @@ local group = View.group(gui, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.725)
 local cap, setKey = View.key(group, 28, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0.5, -58, 0.5, 0) })
 local line = View.say(group, 20, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0.5, -48, 0.5, 0), Size = UDim2.fromOffset(240, 26), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false })
 gui.Enabled = false
+-- On a phone Roblox takes its jump button away, because nobody can jump. In its place, only while there is something to climb over
+local thumb = View.make("TextButton", { Name = "Climb", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -84, 1, -92), Size = UDim2.fromOffset(96, 96), Text = "", Visible = false,
+	BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.6, AutoButtonColor = true }, gui)
+View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, thumb)
+View.make("UIStroke", { Color = View.Bone, Transparency = 0.3, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, thumb)
+View.icon(thumb, "Run", 46, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42) })
+View.tag(thumb, 14, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.8), Size = UDim2.new(1, 0, 0, 14), Text = "Climb", TextWrapped = false })
 
 local seen, lookAt, pressed = nil, 0, 0
-UserInputService.JumpRequest:Connect(function() -- whatever they jump with
+local function press()
 	pressed = os.clock()
+end
+UserInputService.JumpRequest:Connect(press) -- whatever they used to jump with
+thumb.MouseButton1Down:Connect(press)
+UserInputService.InputBegan:Connect(function(input, taken) -- no JumpRequest comes where jumping is switched off
+	if not taken and (input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.ButtonA) then
+		press()
+	end
 end)
 
 local function closed(key)
@@ -218,13 +232,15 @@ function Vault.step()
 	line.Text = shut and "Not again. Find another way" or "Climb over"
 	line.TextColor3 = shut and View.Red or View.Bone
 	cap.Visible = not shut and not View.touch()
+	thumb.Visible = not shut and View.touch()
+	group.Visible = shut or not View.touch()
 	setKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.ButtonA or Enum.KeyCode.Space)
 	if os.clock() - pressed < 0.25 and not shut then
 		pressed = 0
 		local v = root.AssemblyLinearVelocity * FLAT
 		local straight = v.Magnitude > 1 and v.Unit:Dot(seen.into) or 0
 		local S = View.Config.Survivor
-		local kind = char:GetAttribute("Sprinting") and v.Magnitude > S.Sprint * 0.8 and straight > V.Straight and "Fast" or char:GetAttribute("Sprinting") and "Medium" or v.Magnitude > S.Walk + 1 and "Tired" or "Slow"
+		local kind = char:GetAttribute("Puffed") and "Tired" or char:GetAttribute("Sprinting") and v.Magnitude > S.Sprint * 0.8 and straight > V.Straight and "Fast" or char:GetAttribute("Sprinting") and "Medium" or v.Magnitude > S.Walk + 1 and "Tired" or "Slow"
 		gui.Enabled = false
 		go(char, root, seen, kind)
 		seen = nil

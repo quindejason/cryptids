@@ -18,7 +18,7 @@ Config.Times = {
 	Pick = 4.6,
 	Roll = 9.3, -- the row of glass bays; its moments are listed in Cinema/Reel
 	HeadStart = 25,
-	Hunt = 720,
+	Hunt = 720, -- set anew for every round, see Config.Length
 	Results = 12,
 }
 if RunService:IsStudio() then
@@ -26,6 +26,10 @@ if RunService:IsStudio() then
 	Config.Times.HeadStart = 10
 	Config.Times.Results = 8
 end
+
+-- How long a hunt may last, by survivors at its start, in minutes (Brady, 28 Dec 2026: equally balanced with 2 and with 7, "without ridiculously long rounds").
+-- Meant: a good group is out by then, the jobs are sized for it (kit:need). At the limit the MONSTER wins. Survivors never see the clock.
+Config.Length = { { 6, 9 }, { 7, 10 }, { 8, 12 }, { 9.5, 14 }, { 11, 16 }, { 12, 18 }, { 13, 20 } }
 
 -- The vote to skip the opening film: how many have to say yes, when it is offered, how it goes dark.
 Config.Skip = { Share = 0.9, After = 1.5, Fade = 0.7 }
@@ -45,7 +49,7 @@ Config.Survivor = {
 	-- high the opening has to be. Beyond: how far behind it they land. Drop: how much lower than the opening the ground may lie there. Over: how high the middle of
 	-- them passes above the sill. Fast, Medium, Slow: seconds. Straight: how straight they have to run at it for the fast way (1 = exactly).
 	-- Out: how fast they come out of the fast one. Heard: from how far. Times: that often in Forget seconds, then it is closed to them. Carry: so much longer with something in their hands
-	Vault = { Low = 2.2, High = 4.1, Thick = 2.6, Room = Vector3.new(1.7, 3.1, 0), Beyond = 1.7, Drop = 9, Over = 1.3, Reach = 3.6, Fast = 0.5, Medium = 0.9, Slow = 1.5, Tired = 2.1,
+	Vault = { Low = 1.45, High = 4.1, Thick = 2.6, Room = Vector3.new(1.7, 3.1, 0), Beyond = 1.7, Drop = 9, Over = 1.3, Reach = 3.6, Fast = 0.5, Medium = 0.9, Slow = 1.5, Tired = 2.7,
 		Straight = 0.9, Out = 17, Heard = { Fast = 90, Medium = 60, Slow = 14, Tired = 45 }, Times = 3, Forget = 40, Carry = 1.25 },
 	RecoverSeconds = 10, -- from empty to full. While jogging it takes twice as long
 	RecoverDelay = 1,
@@ -54,17 +58,21 @@ Config.Survivor = {
 	EscapeBoostSeconds = 3,
 }
 
--- Nobody jumps over an obstacle (Brady, 27 Dec 2026: "scrap jumping for monsters", "give the player small hops but make them vault over things"). A hop is
--- for steps, roots and slopes. Survivor, Monster: how high it is, in studs. Step: where a monster's shins begin. It walks over about 0.2 more and has to
--- go round everything higher (DevTools/WayCheck.fences measures it). Rest: seconds until it can hop again: without it, hop after hop took Bigfoot
--- up over 4 studs. A survivor walks over 2.2 and climbs from Vault.Low on. Whoever is out of breath climbs slowly (Vault.Tired), so one fence helps only as long as the breath lasts.
-Config.Hop = { Survivor = 0.9, Monster = 0.5, Step = 1.7, Rest = 1.5 }
+-- Nobody jumps (Brady, 28 Dec 2026: "no jumping", low things "are vaulted, never walked up and over"). Survivor, Monster: studs a hop goes up, 0 = no jump
+-- at all. Step: where a monster's shins begin, Knee: where a survivor's do. They walk over what is lower, stairs and roots, and go round everything higher.
+-- A survivor climbs from Vault.Low on (Client/Vault). Whoever is out of breath climbs slowly (Vault.Tired), so one fence helps only as long as the breath lasts.
+Config.Hop = { Survivor = 0, Monster = 0, Step = 1.7, Knee = 1.3, Rest = 1.5 }
+
+-- Water (Brady, 28 Dec 2026: monsters may walk through it, "with the same small slowdown survivors get", nobody swims, no water deeper than a waist).
+-- Pace: so much of the speed is left in it, for both. From: studs over the feet at which it counts, less is a puddle. Deep: nobody gets into deeper water (Game/Shore)
+Config.Water = { Pace = 0.85, From = 0.7, Deep = 2.9 }
 
 Config.Kill = {
 	Seconds = 2, -- a teammate can still save the victim during this
 	Cooldown = 4,
 	MissCooldown = 1.6,
 	MissSlow = 1.4, -- seconds a missed swing slows it down: the price of a long reach
+	Travel = 0.85, -- a blow into the air never takes it further than so much of the way it would have walked in that time (Combat.spent)
 }
 
 -- Two hits: the first one hurts, the second one starts the kill.
@@ -97,7 +105,8 @@ Config.Stun = {
      Bars = he can't walk through it at all (Game/Hearth).
      Folklore: El Silbon's whip and the Windigo's fire and hot fat are in the old stories. The bell, the camera and the smoke against these three are our own idea. ]]
 Config.Charms = {
-	PerSurvivor = 0.35, Least = 2, Rest = 10, Flinch = 0.7, Wind = 0.25,
+	PerSurvivor = 0.5, Least = 3, Rest = 10, Flinch = 0.7, Wind = 0.25,
+	Again = 4, -- a miss doesn't use it up: seconds until the next try (Brady, 28 Dec 2026)
 	Krampus = {
 		Name = "Hand bell", Short = "Bell", Model = "CharmBell", Icon = "HandBell", Range = 38, Wide = -1, Through = true, After = 0.3, Seconds = 5, Pace = 0.45, NoAbility = true,
 		Tip = "Ring it when he is close. He can hardly walk or throw", Works = "He can't stand it. Run!", Hit = "The bell! Your legs won't carry you",
@@ -108,8 +117,8 @@ Config.Charms = {
 		Tip = "Throw the water over him. He can hardly run or leap", Works = "He can't stand water. Run!", Hit = "Water! Your legs won't carry you",
 	},
 	ElSilbon = {
-		Name = "Whip", Short = "Whip", Model = "CharmWhip", Icon = "Whip", Range = 21, Wide = 0.5, After = 0.36, Seconds = 6, Pace = 0.8, Still = true,
-		Tip = "Crack it at him. He can't strike or count for a while", Works = "He remembers the whip. Run!", Hit = "The whip! You can't lift the sack",
+		Name = "Whip", Short = "Whip", Model = "CharmWhip", Icon = "Whip", Range = 27, Wide = 0.1, After = 0.3, Seconds = 6, Pace = 0.4, Flinch = 1.1, Still = true,
+		Tip = "Crack it at him. He can hardly walk, strike or count", Works = "He remembers the whip. Run!", Hit = "The whip! You can't lift the sack",
 	},
 	Wendigo = {
 		-- before 26 Dec 2026: Name = "Pot of hot fat", Short = "Hot fat", Model = "CharmFat", Icon = "HotFat". Put these four back and it is a pot again
@@ -135,9 +144,9 @@ Config.Charms = {
 	},
 }
 
--- The last survivor (Game/Last): Seconds until first light, Small more for everybody the group was short of five. Heart: he hears it so often. Burst: how long they
--- are faster at first. Patience: so many looks in a row before the clock stands still. Dawn: the sky gets lighter for the last seconds.
-Config.Last = { Seconds = 90, Small = 10, Heart = 12, Burst = 3, Patience = 3, Dawn = 22, Win = "First light came, and somebody was still there to see it." }
+-- The last survivor (Game/Last): Seconds are left at the most, Least at the least. Hands: their work goes so many times as fast. Heart: he hears it so often.
+-- Burst: how long they are faster at the start
+Config.Last = { Seconds = 240, Least = 150, Hands = 2, Heart = 12, Burst = 3 }
 
 -- A chase: it sees somebody closer than Near. It has lost them when nothing was to be seen of them for Lose seconds. Then its
 -- senses can't find them for Quiet seconds, and their breath comes back twice as fast.

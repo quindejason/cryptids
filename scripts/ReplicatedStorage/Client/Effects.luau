@@ -530,10 +530,10 @@ function On.Last(char, name)
 	Sounds.play("Riser", 0.35)
 	if mine(char) then
 		Cues.title("YOU ARE THE LAST ONE")
-		Hud.hint("Stay alive until first light. He hears your heart")
+		Hud.hint("You work twice as fast now. But it hears your heart")
 	elseif role == "Cryptid" then
 		Cues.title("ONE IS LEFT")
-		Hud.hint("Listen for the heart. At first light they get away")
+		Hud.hint("Listen for the heart. They work twice as fast now")
 	else
 		Hud.hint(name .. " is the last one")
 	end

@@ -176,7 +176,7 @@ local function startKill(c, s)
 			spot -= dir * math.max(0, back and math.min(short, (back.Position - from).Magnitude - 1.2) or short)
 		end
 	end
-	spot = Shore.dry(spot, here) -- it reaches into the water, but doesn't step in
+	spot = Shore.dry(spot, here) -- never into deep water
 	local floor = cast(Vector3.new(spot.X, here.Y, spot.Z), Vector3.new(0, -16, 0))
 	spot = Vector3.new(spot.X, floor and floor.Position.Y + c.hum.HipHeight + c.root.Size.Y / 2 or here.Y, spot.Z)
 	c.root.Anchored, s.root.Anchored = true, true
@@ -324,8 +324,29 @@ local function missed(c) -- what a blow into the air costs it
 	return Config.Cryptids[c.char:GetAttribute("CryptidId")].Miss or KILL
 end
 
+-- A blow is no way to travel (Brady, 28 Dec 2026: the lunge was faster than walking). Whatever it has gained on its own legs with a blow into the air it stands
+-- still for until it is paid back. Measured, so it holds for every monster, its slide and its second blow. DevTools.SpamCheck strikes for 20 s and measures.
+local FLAT = Vector3.new(1, 0, 1)
+local function spent(c, S, now, m)
+	local from = c.lunge
+	c.lunge = nil
+	local slow = m.Slow
+	if from then
+		local took = now - from.t + (S.slide or 0)
+		local far = ((c.root.Position - from.at) * FLAT).Magnitude + (S.slide and 21 * S.slide / 2.4 or 0) -- the slide only begins now (Swings.slide)
+		local pace = Config.Cryptids[c.char:GetAttribute("CryptidId")].Speed
+		local whole = took + slow -- in this time it would have walked so far
+		local over = far + pace * 0.5 * slow - pace * Config.Kill.Travel * whole
+		if over > 0 then -- 0.5: how fast it is while slowed (Actors.step)
+			slow += over / (pace * (Config.Kill.Travel - 0.5))
+		end
+	end
+	return math.min(slow, 4)
+end
+
 local function begin(c, S, low, now)
 	c.slide = nil
+	c.lunge = c.lunge or { t = now, at = c.root.Position } -- a second blow belongs to the first
 	c.swing = { S = S, low = low, from = now, at = 1, shown = {}, look = (c.root.CFrame.LookVector * Vector3.new(1, 0, 1)).Unit }
 	-- El Silbón's sack gets wider and heavier with everybody who is in it (Client/Motion shows it)
 	c.fuller = math.min((c.char:GetAttribute("Sack") or 0) * 0.13, 0.5)
@@ -405,13 +426,15 @@ local function finish(c, w, hit, now)
 		Tally.blow(hit ~= nil)
 	end
 	if hit then
+		c.lunge = nil
 		(hit.hurt and startKill or hurt)(c, hit, w)
 	elseif w.S.again then
 		begin(c, Swings.path(c.char:GetAttribute("CryptidId"), w.low, true, c.char:GetAttribute("Sack")), w.low, now)
 	else
 		local m = missed(c)
-		c.attackAt = now + m.Cooldown
-		c.slowMissUntil = now + m.Slow
+		local slow = spent(c, w.S, now, m)
+		c.attackAt = now + math.max(m.Cooldown, slow)
+		c.slowMissUntil = now + slow
 		setReady(c, "AttackReadyAt", c.attackAt)
 		Effect:FireAllClients("Missed", c.char)
 		if w.S.slide and not c.player then
@@ -435,7 +458,7 @@ function Combat.swings(now) -- every frame, from Round
 		return
 	end
 	if not (Combat.live and c.alive) or c.killing or now < c.stunnedUntil then
-		c.swing = nil
+		c.swing, c.lunge = nil, nil
 		return
 	end
 	local S, t = w.S, (now - w.from) * w.S.speed

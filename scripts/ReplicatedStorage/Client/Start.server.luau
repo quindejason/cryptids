@@ -38,6 +38,7 @@ require(Client:WaitForChild("Topples"))
 require(Client:WaitForChild("Alive"))
 local Truck = require(Client:WaitForChild("Truck"))
 local Vault = require(Client:WaitForChild("Vault"))
+local Usable = require(Client:WaitForChild("Usable"))
 local Warn = require(Client:WaitForChild("Warn"))
 
 -- What a survivor carries is held in view, since their own body is hidden. Low on the left and never more than a quarter of the picture:
@@ -113,6 +114,7 @@ RunService:BindToRenderStep("CryptidsCamera", Enum.RenderPriority.Camera.Value +
 	Effects.step(dt)
 	Controls.step()
 	Vault.step()
+	Usable.step(dt)
 	Steps.step(dt)
 	Steamer.step(Sounds)
 	Score.step(dt)
