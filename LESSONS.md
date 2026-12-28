@@ -226,3 +226,8 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **A lathe profile that begins off the axis leaves a hole in the middle.** Close a turned disc with a flat piece at both ends (`poly`), or begin the profile on the axis.
 - **A local server with two clients is three more Studio windows.** With three open and 32 GB there was no room. Plan it for a moment when the others are closed, or leave it to two real people and say so.
 - **`user_mouse_input` takes the picture's own coordinates.** On PC: x as `WorldToViewportPoint` gives it, y minus 58. In the phone simulator: both as given. A tap on a button is safest by its path.
+
+## From the edge of the Wendigo's map (28 Dec 2026, each one seen)
+- **A staged test copy holds one map.** `critic-silbon.rbxlx` held the Wendigo's map: its name said otherwise. Look at `workspace.Maps` first.
+- **One group of a standing map can be built again alone:** `K.on(map, seed)`, destroy the old group, `b:group(name, fn)`. In the map's own builder, the changed group still takes the draws it took before (`b:r`, `b:pick` in their order) and the new code uses a `Random` of its own: then a whole new build moves nothing that comes after it.
+- **A capture taken right after `camera_position` moved far can show the ground as a flat blue plane:** Studio has not drawn the terrain there yet. A ray finds the snow. Take the picture again before you look for a part that is not there.
