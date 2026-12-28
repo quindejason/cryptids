@@ -31,7 +31,7 @@ local function lamp(color, bright, range)
 	local at = View.make("Part", { Name = "KillLamp", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one * 0.1 }, nil)
 	return at, View.make("PointLight", { Color = color, Brightness = bright, Range = range, Shadows = false }, at), bright
 end
-local BRIGHT = { Wendigo = 0.15, Yeti = 0.3, Krampus = 1.15, ElSilbon = 0.4 } -- snow throws the light back
+local BRIGHT = { Wendigo = 0.15, Yeti = 0.5, Krampus = 1.15, ElSilbon = 0.4 } -- snow throws the light back
 local CLOSE = { Krampus = true } -- black fur on snow: the lamp hangs right before him, so that it lights him and not the ground
 local key, keyLight, keyBright = lamp(Color3.fromRGB(196, 208, 230), 0.6, 30)
 local rim, rimLight, rimBright = lamp(Color3.fromRGB(150, 178, 220), 0.75, 24)
