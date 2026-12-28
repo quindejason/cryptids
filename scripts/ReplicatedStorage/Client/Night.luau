@@ -63,6 +63,9 @@ local FADES = 5.05
 local now = { density = 0, exposure = 0, dawn = 0, hunger = 0 }
 -- Every hunt a little darker, for both sides, so that a flashlight is worth something (Brady, 28 Dec 2026: "slightly", and El Silbón "seemed a bit bright")
 local DARKER = 0.22
+-- A monster has no flashlight: under a roof its eyes get used to the dark, or a room is black for it (28 Dec 2026). Slowly, and gone at once outside
+local ROOM = 0.7
+local under = { at = 0, roof = false, much = 0 }
 local shown, look
 local rain, storm = nil, nil
 local gust = 0
@@ -419,7 +422,12 @@ function Night.step(dt)
 	now.density = View.ease(now.density, whiteout and 0.86 - clearer or thick, 2.2, dt)
 	air.Density = now.density
 	local dim = look.indoors and 0 or DARKER
-	now.exposure = Eyes.shot and look.exposure or View.ease(now.exposure, look.exposure + (monster and (look.eyes or 0.6) or 0) - (shot and 0 or dim), 4, dt)
+	if os.clock() > under.at then
+		under.at = os.clock() + 0.15
+		under.roof = View.map() ~= nil and workspace:Raycast(camera.CFrame.Position, Vector3.new(0, 26, 0), roofCheck()) ~= nil
+	end
+	under.much = View.ease(under.much, monster and under.roof and ROOM or 0, under.roof and 1.6 or 5, dt)
+	now.exposure = Eyes.shot and look.exposure or View.ease(now.exposure, look.exposure + (monster and (look.eyes or 0.6) or 0) + under.much - (shot and 0 or dim), 4, dt)
 	-- The Wendigo hungers: the colours go, the storm sinks into the dark, and what is left is breath (Client/Breath)
 	local hunger = now.hunger
 	now.hunger = View.ease(hunger, monster and View.char() and View.char():GetAttribute("Hunger") == "On" and 1 or 0, 5, dt)
@@ -545,11 +553,7 @@ function Night.step(dt)
 		t.beam.Enabled, t.spill.Enabled = far, far
 		local strong = look.torch or 1
 		if char == mine and firstPerson then
-			if os.clock() > (t.roofAt or 0) then
-				t.roofAt = os.clock() + 0.15
-				t.under = View.map() and workspace:Raycast(camera.CFrame.Position, Vector3.new(0, 26, 0), roofCheck()) and 1 or 0
-			end
-			t.roof = View.ease(t.roof or 0, t.under or 0, 3, dt)
+			t.roof = View.ease(t.roof or 0, under.roof and 1 or 0, 3, dt)
 			strong *= 1 + ((look.inside or 2) - 1) * t.roof
 			shine(camera.CFrame, on, look.torch or 1, dt)
 			glowing = true

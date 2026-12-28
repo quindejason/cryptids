@@ -91,7 +91,7 @@ local wasReading = false
 local used, wasReady, readyAt, wasCasting = {}, false, 0, false -- used: how often this player has used each ability since they came
 -- What the monster could do now: action, words, words above, how much is left (0 to 1)
 local function moment(char, id)
-	if View.State:GetAttribute("Ending") then -- it is over for him, there is nothing left to press
+	if View.State:GetAttribute("Ending") or char:GetAttribute("Dragging") then -- it is over for him, or his hands are full: there is nothing to press
 		return nil
 	end
 	local t = workspace:GetServerTimeNow()
@@ -243,10 +243,11 @@ local function stepHeard()
 	local camera = workspace.CurrentCamera
 	local size = gui.AbsoluteSize
 	local gone = not View.playing() or View.char():GetAttribute("Killing")
+	local full = View.char() and View.char():GetAttribute("Dragging") -- it has them by the arm: no word in front of that
 	for i = #heard, 1, -1 do
 		local h = heard[i]
 		local age = os.clock() - h.since
-		if age > h.stay or gone then
+		if age > h.stay or gone or full and (h.at - camera.CFrame.Position).Magnitude < 14 then
 			h.box:Destroy()
 			table.remove(heard, i)
 			continue

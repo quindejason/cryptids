@@ -9,11 +9,26 @@ local function smooth(k)
 	return k * k * (3 - 2 * k)
 end
 
+local function flat(v)
+	return v * Vector3.new(1, 0, 1)
+end
+
+local function between(a, b) -- the angle that turns the flat direction a into b
+	return math.atan2(a.Z * b.X - a.X * b.Z, a:Dot(b))
+end
+
 function Drag.monster(o, t)
 	if t < Drag.Grip then
 		return o.from:Lerp(o.near, smooth(t / Drag.Brace))
 	end
-	return o.near:Lerp(o.back, smooth(((t - Drag.Grip) / (Drag.Hit - Drag.Grip)) ^ 1.3))
+	local e = smooth(((t - Drag.Grip) / (Drag.Hit - Drag.Grip)) ^ 1.3)
+	return CFrame.new(o.near.Position:Lerp(o.back.Position, e)) * CFrame.Angles(0, between(flat(o.near.LookVector), flat(o.back.LookVector)) * e, 0) * o.near.Rotation
+end
+
+-- From under a bed: first along the floor, then up, once the edge is behind them. Straight up went through the boards.
+function Drag.rise(t)
+	local k = math.clamp((t - Drag.Grip) / (Drag.Hit - Drag.Grip), 0, 1)
+	return smooth((smooth(k ^ 1.3) - 0.5) / 0.5)
 end
 
 -- They come late and then fast: first the arm is stretched, then its weight is on them. The shoulders go first, the legs trail.
@@ -23,11 +38,22 @@ function Drag.victim(o, t)
 	end
 	local k = math.clamp((t - Drag.Grip) / (Drag.Hit - Drag.Grip), 0, 1)
 	local e = smooth(k ^ 1.3)
-	local at = o.inside:Lerp(o.out, e)
+	-- They hang in front of it, also while it turns round with them: round it, never through it
+	local turn, first, last = o.inside.Rotation:Lerp(o.out.Rotation, e), flat(o.inside.Position - o.near.Position), flat(o.out.Position - o.back.Position)
+	local round, its = between(first, last), between(flat(o.near.LookVector), flat(o.back.LookVector))
+	if math.abs(round - its) > math.pi then -- nearly half a turn: the same way round as the monster
+		round += round < its and 2 * math.pi or -2 * math.pi
+	end
+	local side = CFrame.Angles(0, round * e, 0) * (first.Magnitude > 0.1 and first.Unit or last.Unit)
+	local on = Drag.monster(o, t).Position + side * (first.Magnitude + (last.Magnitude - first.Magnitude) * e)
+	local at = turn + Vector3.new(on.X, o.inside.Y + (o.out.Y - o.inside.Y) * e, on.Z)
+	if o.low then
+		at = at.Rotation + Vector3.new(at.X, o.inside.Y + (o.out.Y - o.inside.Y) * Drag.rise(t), at.Z)
+	end
 	local way = (o.near.Position - o.inside.Position) * Vector3.new(1, 0, 1)
 	local lean = math.sin(math.pi * k ^ 0.8)
 	local axis = way.Magnitude > 0.1 and Vector3.yAxis:Cross(way.Unit) or Vector3.xAxis
-	return CFrame.new(at.Position + Vector3.new(0, 0.45 * lean, 0)) * CFrame.fromAxisAngle(axis, math.rad(26) * lean) * at.Rotation
+	return CFrame.new(at.Position + Vector3.new(0, o.low and 0 or 0.45 * lean, 0)) * CFrame.fromAxisAngle(axis, math.rad(26) * lean) * at.Rotation
 end
 
 return Drag
