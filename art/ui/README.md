@@ -33,6 +33,21 @@ Brady: "Yeah put mine in for now". It goes on the page with that evening's publi
 - `game/icon.png` (Wendigo with red eyes, 99127914557317), `thumbnail1_wendigo_snow.jpg` (89432566147806), `thumbnail2_whos_hunting_you.jpg` (109729081115470), `thumbnail3_el_silbon_corn.jpg` (71340805769393), in that order. Spare: `spare_icon_el_silbon.png`.
 - **On the page since 28 Dec 2026, 00:06 ET**, uploaded through the Creator Dashboard, so the live ids differ: icon 109239835347264, thumbnails 113503248496677 (snow), 75069506345286 (title), 127736006503620 (corn). Home set: 88007171779034, 108054382311638, 124381829545486.
 - **Since 28 Dec 2026, about 04:00 ET** (Brady: "our main thumbnail like the first one u see should be the one of the wendigo escaping containment"): order on the page is 75069506345286 (title, Wendigo breaking out), 113503248496677 (snow), 127736006503620 (corn). On Roblox's home page only the breakout picture is active.
+- **Since 28 Dec 2026, 14:26 ET** (Brady picked two of the new pictures: "I like this two the best", and for the tubes: "definitely the first pic ppl see, and throw it into the home page recs"):
+  - Icon: `game/icon.png`, half player, half Wendigo. The one before (Wendigo with red eyes, 109239835347264) is `game/before-2026-12-28-afternoon/icon.png`.
+  - Page order: 111689030546526 (`game/thumbnail4_tubes_you.jpg`, YOU and the arrow), 75069506345286 (title, breakout), 113503248496677 (snow), 127736006503620 (corn).
+  - Roblox home: the tubes and the breakout picture, both active, test started 28 Dec 2026 with 0 impressions for everything. Roblox advises at least 7 days between tests and says results mean little under 1,000 players a day.
+  - Originals: `chatgpt/icon-half-player-half-wendigo.png`, `chatgpt/thumbnail-tubes-you.png`. Uploaded from Roblox's 768-wide copy, scaled up.
+- **Since 28 Dec 2026, 14:35 ET** (Brady let Claude pick four and the order; "u can js put the krampus one in now cuz we not gna let ppl play til he's in"; for home "select all and have it optimize"). Icon unchanged.
+  - Page order: 111689030546526 (YOU, Wendigo), 96929951005331 (`game/thumbnail5_el_silbon_steps_out.jpg`), 72922357574745 (`game/thumbnail6_who_will_you_be.jpg`), 75069506345286 (breakout). Off the page, not deleted: 113503248496677 (snow), 127736006503620 (corn).
+  - Roblox home: the same four, all active, started 28 Dec 2026 with 0 impressions. Roblox allows at most 5. Leave it alone for 7 days once strangers can play. Numbers: dashboard > Thumbnails > Home Page.
+  - **The game must not open to everybody before Krampus can be played:** picture 3 shows him.
+  - Spares from Brady: `chatgpt/thumbnail-tubes-you-elsilbon.png`, `chatgpt/icon-half-player-half-elsilbon.png` (too dark for an icon, his eye can hardly be seen).
+- **Since 28 Dec 2026, 14:47 ET, this is the set** (Brady sent 12 more: "Here's some more of u like any"; the picks are Claude's). Icon unchanged.
+  - Page order: 111689030546526 (YOU, Wendigo), 105883338988422 (`game/thumbnail7_hunt_hide.jpg`), 100688393630231 (`game/thumbnail8_thats_you.jpg`), 72922357574745 (`game/thumbnail6_who_will_you_be.jpg`), 125433277354040 (`game/thumbnail9_its_your_friend.jpg`).
+  - Off the page, kept for ads: 96929951005331 (El Silbón steps out), 75069506345286 (breakout).
+  - Roblox home: the same five, all active, 0 impressions so far. **The 7 days without changes start when the game opens to everybody.**
+  - All ad pictures: `../ads/`.
 - **To go back:** `game/before-2026-12-27-evening/`. Icon 134600291109744, thumbnails 138436080847798 (Krampus, title), 104276751580939 (Bigfoot), 94920858259329 (tubes).
 - `game/new-from-quindejason-2026-12-27/`: four pictures quindejason sent on 27 Dec 2026, 18:37 ET, 1672 x 941, the originals. All four have the game's name bottom left and a flashlight in a survivor's hand: `wendigo_crouching_on_ice.png`, `wendigo_behind_the_tree.png`, `el_silbon_on_the_trail.png`, `el_silbon_counting_bones.png`. Not uploaded to Roblox and not on the game's page.
 

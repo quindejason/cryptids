@@ -7,7 +7,7 @@ Our own decision of 26 Dec 2026. Brady named Forsaken as a game to learn from, a
 **What happens now** (`Game/Last`, numbers in `Config.Last` and as sliders in F2 > Balance)
 - **Replaced 28 Dec 2026 (Brady): survivors see no timer, and if time runs out the MONSTER wins.** Check "first light" and the clocks below against that ([rules](../plan/PLAYTEST-RULES-2026-12-28.md)).
 - The others are missing, one is left: a title, the music rises, and the clock jumps to **first light in 90 seconds** (10 more for everybody the group was short of five).
-- Whoever is alive at first light **gets away**. The job can still be finished before that, it stays under the new one ("Or: ...").
+- ~~Whoever is alive at first light gets away.~~ Since 28 Dec 2026: 240 seconds at the most, then the monster has won. Their goal on the screen is the job itself, with everything that is still to do.
 - They get their breath back and are faster for three seconds.
 - **Every twelve seconds he hears their heart:** a sign on the spot where they were. It doesn't follow them. Whoever has just shaken him off, or stands in smoke, isn't heard.
 - The sky gets lighter for the last 22 seconds.

@@ -1713,3 +1713,31 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **The empty sixth case** (`CinemaBuilders/EmptyCase`; Brady, 09:39: "specimen missing"): in my test copy only. **Not into the shared place before Brady has seen its picture.**
 - **My lines in other threads' scripts:** `Client/Eyes` (shake times `Prefs.shake()`), `Client/Sounds` (the last fader, voices off), `Client/Night` (shape and hold of a lamp, the arm on a lantern), `Game/Purse` (prefs, `Hall.start`, `Purse.gift`, lamps from `ForgeKit.HandLamps`), `Game/Save` (`prefs`, `gifts`), `Client/Odds` (`Odds.offers`, `Odds.buy`, `Odds.join`).
 - **Not tried:** two people at one table, a real late joiner, a gamepad, the join window and the Plus window (real server only), check and mate words, black's side, the shop with boosts on sale, the loading screen on a phone.
+
+### 2026-12-28 14:26 ET | bradyf81's Claude (odds and shop)
+**New icon and a new first picture on the game's page**, both Brady's own picks from the prompts in `plan/ART-PROMPTS.md` part 8.
+- Icon: half player, half Wendigo. First picture: four tubes, an arrow and YOU over the Wendigo. On Roblox home that picture runs next to the breakout one.
+- Checked: the public page shows the tubes picture first, and Roblox serves the new icon. Not seen: how it looks on Roblox home for a player.
+- Four more thumbnails from Brady are on their way. Ids and how to go back: `art/ui/README.md`. Nothing in the game or in Studio changed.
+
+### 2026-12-28 14:36 ET | bradyf81's Claude (max quality)
+**Skipping a film, El Silbón's sack in the game, more work for big groups, and a light that burned people white.** In the shared place, not published.
+- **Skipping the film works now** (`Game/Actors`, `Game/Skip`, `Client/Hud`, `Client/Night`). Whoever skipped stood in the Archive and couldn't take a step: the round had set their speed to 0, and the world was still being loaded around the map 12,000 studs away (`ReplicationFocus`), so nothing moved their body. Tried alone, with real keys, on both maps: a short cut to black, you walk about, a countdown, and you go in with the others. The flashlight stays off there. **Not tried:** a second real player, a phone, as the monster.
+- **El Silbón's new sack looked at in the game** (outside and from his eyes; walking, stopping, counting, hitting, the finisher): the fist closes round its neck, the tail stays calm, and it is long and wide while it swallows somebody. Not looked at: on a slope, right beside a wall, on a phone.
+- **More bones and chimes for bigger groups** (`Game/Scenarios/ElSilbon`): 3, 4, 6, 7, 8, 8 of each for 2 to 7 survivors.
+- **The Wendigo's film looked at,** a picture a second: the conductor only lifts his lantern. Not heard.
+- **"Clear" nights looked at on El Silbón's, Bigfoot's, Krampus's and the Wendigo's map:** clouds and haze everywhere.
+- **Found in the rest of Brady's 1 AM recording: whoever wore white was a glowing blob without a shape for the monster, about 14 studs ahead of it, and white walls burned out, most of all at first light.** The light that stands for its good eyes hung exactly there. It hangs above people's heads and short of walls now, gets weaker the closer anything is to it, and fades when the morning comes (`Client/Night`, `monsterEyes`). Being tried.
+- **The Chilling Whistle's button** shows a calling mouth, not the bells of the chapel.
+- **From the odds and shop thread, now in the place:** 1.5x tickets for group members, 40 seconds from the third player on. Not looked at yet.
+
+### 2026-12-28 14:35 ET | bradyf81's Claude (odds and shop)
+**Four pictures on the game's page and all four active on Roblox home**, where Roblox tries them out by itself. Order: YOU with the Wendigo, El Silbón stepping out, "Who will you be tonight?", the Wendigo breaking out.
+- **Brady, 28 Dec: the game isn't opened to players until Krampus is in.** The third picture shows him.
+- Checked on the public page: the four in this order, all approved. Home: four active, 0 impressions so far.
+- Ids and how to go back: `art/ui/README.md`. Nothing in the game or in Studio changed.
+
+### 2026-12-28 14:47 ET | bradyf81's Claude (odds and shop)
+**The set on the game's page changed once more: five pictures, the same five on Roblox home.** YOU with the Wendigo, HUNT / HIDE, THAT'S YOU?, WHO WILL YOU BE TONIGHT?, IT'S YOUR FRIEND. Why: each one says that a player can be the monster.
+- New folder `art/ads/`: one zip with every ad picture. Brady runs the ads.
+- Leave the set alone for 7 days once the game is open to everybody. Ids: `art/ui/README.md`. Nothing in the game or in Studio changed.

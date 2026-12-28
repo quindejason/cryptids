@@ -81,7 +81,12 @@ local function join(player)
 	if player.Parent then
 		player.ReplicationFocus = watchPoint
 		spawnInLobby(player)
-		ready[player] = true
+		-- Whoever still looks at the loading screen (ReplicatedFirst/Loading) is neither counted nor drawn. Half a minute at most.
+		local til = os.clock() + 30
+		while player.Parent and not player:GetAttribute("Loaded") and os.clock() < til do
+			task.wait(0.2)
+		end
+		ready[player] = player.Parent and true or nil
 	end
 end
 
@@ -443,6 +448,11 @@ function Round.playOne()
 				many -= 1
 			end
 			kit:scatter(charm.Name, many, map.Points.Flares) -- a map without anything to open
+		end
+		if count <= Config.Stun.Gift then -- two or three against one: everybody has something in their hand from the start
+			for _, s in Actors.survivors() do
+				kit.charms:hold(s, "Flare")
+			end
 		end
 
 		-- 4. Cutscene
