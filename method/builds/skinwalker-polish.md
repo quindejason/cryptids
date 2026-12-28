@@ -28,3 +28,10 @@
 - A review of Propnight found its disguise killer almost too strong. So the tell has to stay readable, and the change back has to cost something.
 - Wind-up makes a blow readable, a long blend from the move before can hide it. Heavy bodies start slowly and need a long follow-through.
 - Still to look up: how players judge disguise monsters in games close to ours.
+
+**Second round, 28 Dec, 15:15 ET (player forum posts and a wiki, opinions, no numbers from a developer):**
+- Players disagree about Propnight's disguise killer: some say he can't be escaped, others that he is easy to counter. The wiki says he was made weaker and is rarely played since. So change his numbers by what our rounds show, not by what one side says.
+- What survivors there do against him: talk to each other and check whether a friend is really that friend. Ours have no voice for that in the game, so boards, graves and the lamp hand have to do it.
+- Evil Dead: friends can bring a possessed player back, so the group has an answer. Ours is the grave that takes the face away.
+
+**From the max quality thread (`MESSAGES.md`, 28 Dec, 15:02 ET):** `Anywhere.new(..., { long = true })` makes jobs 1.1 to 1.4 times as long from 4 to 7 survivors. It is free for the Skinwalker. To be measured with bots together with proposal 2.

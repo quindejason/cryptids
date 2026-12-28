@@ -131,3 +131,6 @@ SPEC = {
         (3.0, (0, -2.55, -4.90), (0, .06, 1), (0, 1, -.06)),
     ]},
 }
+
+import pulls                                                                    # Pull and PullLow: tracks and hands as places, too long for here
+SPEC["Acts"].update(pulls.acts())
