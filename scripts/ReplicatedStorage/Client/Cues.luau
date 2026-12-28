@@ -26,7 +26,7 @@ local Do = {
 	Double = "Borrow a face",
 }
 -- The same for the second one, with the key that is its own
-local Do2 = { Double = "Spring at them", ElSilbon = "Whistle them slow", Wendigo = "Shriek, and see them breathe", Bigfoot = "Sniff for footprints", Krampus = "Open the list", Yeti = "Dive under the snow" }
+local Do2 = { Double = "Spring at them", ElSilbon = "Whistle them slow", Wendigo = "Shriek, and see them breathe", Bigfoot = "Sniff for footprints", Krampus = "Read who messed up", Yeti = "Dive under the snow" }
 local Take = { ElSilbon = "Into the sack", Krampus = "Into the basket" } -- somebody hurt is within reach
 -- Sounds of the map that survivors make, and what the monster reads. A word, never a name: it doesn't know who.
 local Known = {
@@ -87,6 +87,7 @@ local function near(char, reach)
 	return best
 end
 
+local wasReading = false
 local used, wasReady, readyAt, wasCasting = {}, false, 0, false -- used: how often this player has used each ability since they came
 -- What the monster could do now: action, words, words above, how much is left (0 to 1)
 local function moment(char, id)
@@ -134,6 +135,14 @@ local function moment(char, id)
 		return nil
 	end
 	local info = View.info()
+	local reads = (char:GetAttribute("Reading") or 0) - t -- Krampus and his list (Game/Naughty): the name as long as he sees them
+	if reads > 0 and not wasReading then
+		used[id .. "2"] = (used[id .. "2"] or 0) + 1
+	end
+	wasReading = reads > 0
+	if reads > 0 then
+		return "Second", char:GetAttribute("Named") or "Gone", "On the list", math.clamp(reads / info.Second.Seconds, 0, 1), false, true
+	end
 	if char:GetAttribute("Masked") then -- the Skinwalker as somebody else: to hit anybody it jumps out of them
 		local danger = Faces.danger()
 		if not danger and near(char, info.Burst.Far) then
@@ -166,7 +175,7 @@ local function moment(char, id)
 		end
 		return "Ability", Do[id] or info.Ability.Name
 	end
-	if info.Second and (char:GetAttribute("SecondReadyAt") or 0) <= t and (used[id .. "2"] or 0) < LEARNED then
+	if info.Second and (id ~= "Krampus" or char:GetAttribute("Listed")) and (char:GetAttribute("SecondReadyAt") or 0) <= t and (used[id .. "2"] or 0) < LEARNED then
 		return "Second", Do2[id] or info.Second.Name
 	end
 	return nil
@@ -205,7 +214,7 @@ function Cues.heard(position, text, range, o)
 		arcs[i] = View.make("UIStroke", { Color = View.Bone, Thickness = 1.5 }, ring)
 	end
 	table.insert(heard, {
-		key = o.key, box = box, arcs = arcs, at = position, text = text, since = os.clock(), faint = 0.3 * far / range, -- far away is fainter
+		key = o.key, part = o.part, stay = o.stay or STAY, box = box, arcs = arcs, at = position, text = text, since = os.clock(), faint = 0.3 * far / range, -- far away is fainter
 		words = View.say(box, 17, { Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 0, 20), Text = text, TextWrapped = false }),
 		far = View.tag(box, 14, { Position = UDim2.fromOffset(0, 46), Size = UDim2.new(1, 0, 0, 16), Text = math.max(5, math.round(far / 3.2 / 5) * 5) .. " m" }),
 	})
@@ -245,10 +254,14 @@ local function stepHeard()
 		local h = heard[i]
 		local age = os.clock() - h.since
 		h.box.Visible = not full
-		if age > STAY or gone or full and (h.at - camera.CFrame.Position).Magnitude < 14 then
+		if age > h.stay or gone or full and (h.at - camera.CFrame.Position).Magnitude < 14 then
 			h.box:Destroy()
 			table.remove(heard, i)
 			continue
+		end
+		if h.part and h.part:IsDescendantOf(workspace) then -- o.part: it goes along with somebody, for o.stay seconds
+			h.at = h.part.Position
+			h.far.Text = math.max(5, math.round((camera.CFrame.Position - h.at).Magnitude / 3.2 / 5) * 5) .. " m"
 		end
 		-- in the picture it stands on the spot; outside of it, at the edge on that side
 		local way = camera.CFrame:PointToObjectSpace(h.at)
@@ -264,7 +277,7 @@ local function stepHeard()
 		h.up = h.up and h.up + (up - h.up) * 0.2 or up
 		h.x, h.y = x, y - up
 		h.box.Position = UDim2.new(0.5, x, 0.5, y - h.up)
-		local clear = math.max(h.faint, 1 - math.clamp(age / 0.15, 0, 1), math.clamp((age - 1.2) / (STAY - 1.2), 0, 1))
+		local clear = math.max(h.faint, 1 - math.clamp(age / 0.15, 0, 1), math.clamp((age - h.stay + 2.4) / 2.4, 0, 1))
 		h.words.TextTransparency, h.far.TextTransparency = hush and 1 or clear, hush and 1 or 0.25 + 0.75 * clear
 		for n, a in h.arcs do
 			a.Transparency = math.min(1, clear + (n == 2 and 0.35 or 0))

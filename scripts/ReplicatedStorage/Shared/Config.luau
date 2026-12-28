@@ -415,7 +415,6 @@ Config.Cryptids.Krampus = {
 	Year = 1987,
 	Speed = 17,
 	Scale = 1,
-	Winded = { After = 9, Speed = 12, Seconds = 4, Kill = 10 }, -- like Bigfoot's. After a kill his basket is heavy: the others get a head start
 	Reach = 11, -- the birch: far, but narrow. A step to the side is enough
 	Wide = 1.9,
 	Camera = { Back = 15, Up = 2.2 },
@@ -426,19 +425,18 @@ Config.Cryptids.Krampus = {
 	-- his walk and of theirs. The chain has a strength of 1. Tension: what it loses each second by itself. Snag: and with something solid
 	-- between the two. Heave: with every good heave. Slack: how much of Reel is left with something in between. Stun: how long he staggers when it snaps.
 	-- Help: how near a friend has to stand to pull too
-	Ability = { Name = "Chain", Cooldown = 15, Windup = 0.75, Range = 48, Far = 12, Lock = 13, Speed = 105, Turn = 130, Miss = 0.8,
-		Link = { Hold = 0.6, Reel = 8, Near = 6.5, Pace = 0.5, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.16, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 11, Help = 8 },
+	Ability = { Name = "Chain", Cooldown = 18, Windup = 0.95, Range = 48, Far = 12, Lock = 13, Speed = 105, Turn = 130, Miss = 0.8,
+		Link = { Hold = 0.6, Reel = 7, Near = 6.5, Pace = 0.5, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.2, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 14, Help = 8 },
 		Tip = "Look at somebody until the brackets close around them, then throw it. It reels them in. Keep walls and trees out of the line, or it snaps" },
+	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Cooldown = 32, Seconds = 6, Apart = 8, Tip = "Shows you whoever slipped at a task last, through every wall. Your bells ring while you read" }, -- Game/Naughty
 	Sense = "Stand still and your bells are silent. You look like one of the costumes.",
 	Case = "Seven costumes stand in the village. If you count eight, run.",
 	Note = "Krampus runs are a living custom that families love. The people in costume are friends. This one is ours.",
 	Win = "The bell rang in Saint Nicholas Day. The boots were full, and he had to go.",
 	Lose = "In the morning the boots stood empty in the snow. Nobody came to fetch them.",
-	Film = 48.8, -- all four takes: 59.2
-	Takes = { 1, 2, 3 }, -- of Cinema/Films/Krampus. 4 tells the old mission (enough boots, and he has to go)
+	Film = 32.8,
 	Closing = 7.4, -- seconds of the closing film (Client/Closings/Krampus)
 	Deed = true, -- he is driven out, nobody leaves
-	Sweets = false, -- the bowls that make somebody faster and show them to him: one feature more than the others have (method/monster-styles.md, the budget)
 }
 
 -- The Skinwalker (in code: Double). All numbers are our first guess from plan/our-four/5-the-double.md. In the draw since 27 Dec 2026.

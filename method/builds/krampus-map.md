@@ -1,6 +1,6 @@
 # Krampus's village, remade
 - **Made by, and when:** bradyf81's Claude (maps), started 2026-12-26
-- **Status:** in the shared place since version 440 (26 Dec 2026, 14:36 ET), live from 492 to 556, out of the draw since. The old village is in `ServerStorage.Backup_2026-12-26_KrampusMap`, its builder also in `archive/scripts/Krampus-first-map.luau`.
+- **Status:** **newer on `main` since 28 Dec 2026, see `krampus-polish.md` for what changed and how to build it.** In the shared place since version 440 (26 Dec 2026, 14:36 ET), live from 492 to 556, out of the draw since. The old village is in `ServerStorage.Backup_2026-12-26_KrampusMap`, its builder also in `archive/scripts/Krampus-first-map.luau`.
 - **What our users said about it:** Brady, 26 Dec 2026, about all maps: "Most maps look kinda bad and are kinda broken in some places, do a map redesign and make it high ass quality". And: "Ik I give u all these ideas and direction, but u can go ahead na make executive decisions based on ur your extensive research". Earlier wishes, passed on: the woodpile's logs and its lantern cut through each other, the boots look like wood.
 - **What follows is our own design, not Brady's words.**
 
@@ -20,11 +20,9 @@ The four terraces (heights 26, 14, 2, -9), where the houses stand and which way 
 - **Terrain slots 32 to 38** belong to this map (a place has slots up to 63).
 
 ## Who gets in where
-| He gets in (gates 7 x 12.5 or more) | Only people (doors 5.4 x 7.5, windows, gaps) |
-|---|---|
-| Workshop, Inn (coach passage and hall), the barn half of both farms, church, hay barns (gates 10 wide), main tunnel of the mine, covered bridge | Bakery, all cabins, both painted houses, the living half of the farms, hut, mill, forester's house, side gallery of the mine |
+**Since 28 Dec 2026 (Brady: "every entrance big enough" for the monster) he gets into every house.** Each entrance and each way between two rooms is 8.4 wide and 12.9 high. Windows stay for people: they vault, he goes round. The only place he can't follow is the low side gallery of the mine. Furniture stands clear of doors, windows and hiding places, 27 small pieces are gone.
 
-Every house has at least two ways out, one of them a window. A house with a sign keeps its front door shut, because the boots stand there. People get in at the back or through a window.
+Every house has at least two ways out. A house with a sign keeps its front door shut, because the boots stand there. The Moon house is turned by 90 degrees since that day, its boots stand on the west side.
 
 ## How it is made
 `art/source/tirol/`, finished with `tools/forge.py`, notes read by `CinemaBuilders/Forge`:
@@ -43,7 +41,9 @@ Every house has at least two ways out, one of them a window. A house with a sign
 
 | Kit | Upload |
 |---|---|
-| TirolHouses | 83889893046546 |
+| TirolHouses (28 Dec 2026, big entrances) | 100320539197393 |
+| TirolHousesChurch, sorted over it into the same kit | 122984859244001 |
+| (TirolHouses until then) | 83889893046546 |
 | TirolThings, then B, C (gates), D, E into the same kit | 126932511729602, 78688983881383, 80672046485616, 101612526435541, 126683045295688 |
 | TirolTrees (snow with holes) | 128387579572897 |
 | Snow on the boughs, three pictures (`Forge.RIME`) | 122243313863921, 118807723484392, 114497520987534 |
@@ -55,6 +55,13 @@ Every house has at least two ways out, one of them a window. A house with a sign
 - **The builder also makes** `WorkKit.HandApple`, `WorkKit.HandGinger` and `Cinema.SaintNicholas`. So build the map once after loading.
 - **Gone:** `Bell1..4`, the hand bells. **Moved:** boots stand one pair a house, further from the steps. **New:** 13 shrines where ways meet, the belfry beside the mine's mouth.
 - **Source:** `art/source/tirol/saint.py`.
+
+## 28 Dec, for the playtest rules
+- **He gets into every house,** by a door or a big gate of his size. Doors of people: 4.6 x 7, he does not use them. Windows to vault in most houses. Furniture: fewer and larger pieces, none in front of a door, a closet or a window.
+- **56 hiding places, all of them let you out onto free ground.** `Forge:free` moves a bad spot while the map is built, `art/source/tools/Outs.luau` checks them all with a real body.
+- **Lamps are weak on purpose.** Snow and white plaster take every lamp twice. At one door nine of them came together. The builder halves windows, bulbs, door and room lamps at the very end: change `0.5` there to make the whole village lighter or darker.
+- **Scans:** `Outs` 0 bad, `DevTools/InTheWay` over 63 ways (nothing to move), `DevTools/Blocked` (only bounding boxes).
+- Numbers of the newest build: 9,230 parts, 290 lights, 20 chests, 38 items, 36 flares, 222 trees, 13 pairs of boots.
 
 ## The edge of the map
 The three roads out (west behind the bus, east past the mill, north past the pasture) end at a mountain gate that the snow has shut, `art/source/tirol/gates.py`. They are only scenery. For one hour they were ways out with `Exit` and `Bar` parts, then Brady said that this map needs no escape, only an ending (26 Dec 2026).

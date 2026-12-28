@@ -145,6 +145,16 @@ local function setReady(c, attribute, at)
 	c.char:SetAttribute(attribute, workspace:GetServerTimeNow() + (at - os.clock()))
 end
 
+-- Two abilities are never used right after each other: call it when the first one happens (Second.Apart). The second one does the same to the first in its own file
+local function apart(c)
+	local second = Config.Cryptids[c.char:GetAttribute("CryptidId")].Second
+	local at = os.clock() + (second and second.Apart or 0)
+	if second and second.Apart and (c.secondAt or 0) < at then
+		c.secondAt = at
+		setReady(c, "SecondReadyAt", at)
+	end
+end
+
 -- He can neither attack nor use his ability until then. onlyAbility: he can still attack
 function Combat.still(c, untilTime, onlyAbility)
 	c.attackAt, c.abilityAt = onlyAbility and c.attackAt or math.max(c.attackAt, untilTime), math.max(c.abilityAt, untilTime)
@@ -1042,6 +1052,7 @@ local function link(c, s, A)
 	lands(c, o)
 	c.abilityAt = math.max(c.abilityAt, now + L.Rest)
 	setReady(c, "AbilityReadyAt", c.abilityAt)
+	apart(c)
 	if how == "snap" then
 		c.stunnedUntil = math.max(c.stunnedUntil, now + L.Stun)
 		c.immuneUntil = math.max(c.immuneUntil, c.stunnedUntil + 1)
@@ -1133,6 +1144,7 @@ function Abilities.Krampus(c, value)
 			end
 		end
 		lands(c, o)
+		apart(c)
 		local at = (c.root.CFrame * CFrame.new(-1.2, 1.2, -1.4)).Position
 		local dir = target and (target.root.Position - at).Unit or c.root.CFrame.LookVector
 		if not target and type(value) == "table" and typeof(value.look) == "Vector3" and value.look.Magnitude > 0.9 and value.look.Magnitude < 1.1 then

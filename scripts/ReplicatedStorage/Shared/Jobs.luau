@@ -71,16 +71,17 @@ return {
 	HandCar = { says = "The handcar", seconds = 16, loud = 900, tap = "PUMP", game = "swing", say = "Press at each end", pose = "Pull", many = true, pitch = 40, stages = { { kind = "rock", n = 14, lever = "Lever", tilt = 24, sound = "Winch" } } },
 
 	---------------------------------------------------------------- Krampus
-	Present = { seconds = 4.5, pose = "Hands", pitch = 34, face = FRONT, stages = { { kind = "fit", n = 5, sound = "Pickup", pieces = {
+	-- check, loud: the shared skill check (Game/Kit). The bell is heard in the whole valley with every pull anyway (Scenarios/Krampus)
+	Present = { seconds = 6, check = 2, loud = 130, pose = "Hands", pitch = 34, face = FRONT, stages = { { kind = "fit", n = 5, sound = "Pickup", pieces = {
 		{ model = "HandGinger", size = 0.8, from = V2(-1.65, -0.75), to = V2(-1.1, 0.68), into = 0.6, turn = deg(-14, 0, 8) },
 		{ model = "HandApple", size = 0.62, from = V2(0, -0.85), to = V2(-0.29, 0.54), into = 0.6, turn = deg(20, 0, 12) },
 		{ model = "HandGinger", size = 0.8, from = V2(1.65, -0.75), to = V2(1, 0.02), into = 0.6, turn = deg(-14, 0, -9) },
 		{ model = "HandApple", size = 0.5, from = V2(-1.65, -0.8), to = V2(1.45, -0.02), into = 0.6, turn = deg(20, 0, 12) },
 		{ model = "HandApple", size = 0.62, from = V2(1.65, -0.75), to = V2(0.31, 0.5), into = 0.6, turn = deg(20, 0, -10) },
 	} } } },
-	Shrine = { seconds = 6, tap = "STRIKE", game = "strike", say = "Press when the rings meet", pose = "Hands", slip = "Snap", face = FRONT, stages = { none(5, "FlareLit") } },
+	Shrine = { seconds = 8, check = 2, loud = 130, tap = "STRIKE", game = "strike", say = "Press when the rings meet", pose = "Hands", slip = "Snap", face = FRONT, stages = { none(7, "FlareLit") } },
 	Rope = { seconds = 6, tap = "PULL", game = "swing", say = "Press at each end", pose = "Pull", stages = { none(6) } },
-	BigBell = { says = "The big bell", seconds = 11, tap = "PULL", game = "swing", say = "Press at each end", pose = "Pull", many = true, stages = { none(10) } },
+	BigBell = { says = "The big bell", seconds = 15, check = 3, loud = 900, tap = "PULL", game = "swing", say = "Press at each end", pose = "Pull", many = true, stages = { none(14) } },
 
 	---------------------------------------------------------------- El Silbón
 	Bone = { seconds = 8, check = 2, loud = 130, pose = "Dig", own = true, pitch = 58, stages = { { kind = "heap", n = 6, heap = Earth, feed = true, deep = 1.4, sound = "Dig" } } },

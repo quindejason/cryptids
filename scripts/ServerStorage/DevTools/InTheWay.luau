@@ -1,8 +1,9 @@
 --!nocheck
 --[[ What stands in the ways of a map: Brady, 28 Dec 2026, "fewer, larger props, no small ones in walking paths".
      return require(this)(workspace.Maps.ElSilbon, { { x0, z0, x1, z1, half width }, ... })      ways in map coordinates, as the builders list them
+     on a map with terraces add how far above its middle the highest ground lies: (map, ways, 60). Then only the terrain counts as ground.
      A box as wide as a person goes along each way, in the middle and left and right of it, and says what it bumps into, how big that is and whether it is low (under 3 studs: you trip over it). ]]
-return function(map, ways)
+return function(map, ways, top)
 	local centre = map.WorldPivot.Position
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
@@ -11,7 +12,10 @@ return function(map, ways)
 	local function floor(x, z)
 		local down = RaycastParams.new()
 		down.RespectCanCollide = true
-		local hit = workspace:Raycast(centre + Vector3.new(x, 14, z), Vector3.new(0, -24, 0), down)
+		if top then
+			down.FilterType, down.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
+		end
+		local hit = workspace:Raycast(centre + Vector3.new(x, top or 14, z), Vector3.new(0, top and -top - 60 or -24, 0), down)
 		return hit and hit.Position.Y
 	end
 	local seen, out = {}, {}

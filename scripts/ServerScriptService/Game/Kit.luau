@@ -222,6 +222,7 @@ end
      What everybody sees of it (Client/Work, Client/Bodies) is written on the part and on whoever works. ]]
 local CHECK = { good = 0.04, bad = 0.08, wait = 3.2, bot = 0.8 } -- parts of the whole work; seconds until no answer is a miss; how often a bot meets it
 local QUICK = 0.4 -- nobody taps faster than this
+local BOTS_SLIP = 0.05 -- how often a bot messes up a small game, for each second of it
 local IDLE = 6 -- who does nothing for so long makes room for the next one, so that nobody can block a job
 local STILL = 2.5 -- studs a second: faster is walking
 function Kit:hands(t, job)
@@ -430,6 +431,9 @@ function Kit:hands(t, job)
 					pose(a, still)
 				end
 				if still then
+					if job.tap and not a.player and math.random() < dt * BOTS_SLIP then -- held work has its checks for that
+						slip(a, t.workers[a])
+					end
 					advance(a, dt * all / job.seconds)
 				end
 				local w, now = t.workers[a], os.clock()

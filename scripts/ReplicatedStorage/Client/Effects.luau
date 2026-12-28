@@ -26,6 +26,7 @@ local Chill = require(script.Parent.Chill)
 local Drag = require(script.Parent.Drag)
 local DragTimes = require(game:GetService("ReplicatedStorage").Shared.Drag)
 local Dive = require(script.Parent.Dive)
+local Naughty = require(script.Parent.Naughty)
 
 local On = {}
 
@@ -124,7 +125,7 @@ local Blows = {
 	Wendigo = { { 0.13, "BodyFall", 0.6, 1.35 }, { 0.42, "BodyFall", 0.9, 0.95 }, { 0.72, "IceSlam", 1, 1 }, { 0.78, "IceOver", 1, 1.25 }, { 1.2, "WendigoScream", 0.9, 1 } },
 	Double = { { 0.12, "BodyFall", 0.4, 1.4 }, { 0.62, "BodyFall", 0.6, 1.1 } }, -- to their knees, and then it folds
 	LochNess = { { 0.12, "Snap", 1.1, 1 }, { 0.5, "BodyFall", 0.4, 1.5 }, { 0.78, "BoneSnap", 0.7, 1.1 }, { 0.96, "BoneSnap", 0.6, 1.25 }, { 1.62, "Swing", 0.6, 1.2 }, { 1.98, "Gulp", 1.3, 1 } }, -- shaken, thrown up, and swallowed whole
-	Krampus = { { 0.06, "ChainHit", 1, 1 }, { 0.3, "BodyFall", 0.5, 1.3 }, { 1.48, "Swing", 0.9, 0.9 }, { 1.88, "LogDrop", 1.2, 0.95 }, { 1.9, "BodyFall", 1, 0.85 }, { 2.12, "Bell", 1, 1.5 } }, -- a swing over the shoulder, into the basket, and one bell
+	Krampus = { { 0.14, "ChainHit", 1, 1 }, { 0.27, "BodyFall", 0.5, 1.3 }, { 1.36, "Swing", 0.9, 0.9 }, { 1.78, "LogDrop", 1.2, 0.95 }, { 2.01, "BodyFall", 0.7, 1.2 }, { 2.1, "BodyFall", 1, 0.85 }, { 2.31, "Bell", 1, 1.5 } }, -- a swing over the shoulder, into the basket, and one bell
 }
 
 -- The Wendigo drives its antlers into the ground around somebody: snow flies up, and they freeze where they lie.
@@ -688,6 +689,16 @@ function On.ChainOver(monster, victim, how) -- "snap", "let" (he let go, or a fl
 	Chain.loose(monster, victim, how)
 	if how == "snap" and mine(monster) then
 		Hud.hint("The chain snapped")
+	end
+end
+
+-- He reads who is on his list (Game/Naughty): the roll in his hand and his bells are Client/Naughty.
+function On.Naughty(monster, name, ends, who)
+	if rootOf(monster) then
+		Naughty.read(monster, name, ends)
+	end
+	if mine(monster) and rootOf(who) then -- he sees them glow through walls. The sign says where to look, also when they are behind him
+		Cues.heard(rootOf(who).Position, name, 1e4, { near = 0, key = "List", part = rootOf(who), stay = ends - workspace:GetServerTimeNow() })
 	end
 end
 

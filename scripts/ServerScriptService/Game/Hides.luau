@@ -22,6 +22,7 @@ local Effect = ReplicatedStorage.Remotes.Effect
 local Names = {
 	Closet = "Closet", Under = "Under the porch", Stilts = "Under the bunkhouse", Latrine = "Outhouse", Truck = "Truck",
 	Tower = "Under the bench", Tent = "Tent", Tree = "Hollow tree", Thicket = "Bushes", Log = "Hollow log",
+	OreCart = "Ore cart", BeeHouse = "Bee house", HayMan = "Haystack", HuntStand = "Hunting stand", Snow = "Snow cave",
 }
 local FORTH = { Hay = -0.4, Snow = 0.6, Roots = -0.9, Confessional = -0.25 } -- studs nearer to the gap: whoever looks hard sees them in there (Brady, 28 Dec 2026)
 local STAND = { Closet = true, Latrine = true, Jar = true } -- everywhere else on their knees, and flat on the ground where it is lower than this:
@@ -362,6 +363,8 @@ function Hides:rip(h, c)
 	end
 	local o = self:ways(h, c, a)
 	h.pulled, a.pulled = c, true
+	a.seenAt, a.lostUntil = now, 0 -- found, not lost
+	a.char:SetAttribute("LostUntil", nil)
 	c.root.Anchored = true
 	c.char:SetAttribute("Dragging", true)
 	a.char:SetAttribute("Pulled", true) -- no more hints about breathing on their screen

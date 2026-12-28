@@ -10,6 +10,20 @@ local live = {}
 local TURN = 0.3 -- seconds until you look where you can run
 local RAISE = 0.45 -- and until the monster looks up again
 
+-- In a dark house nobody saw what had them. A little moonlight on its face, for the one who is dragged out only (like the one in Client/KillCam).
+local lamp = View.make("Part", { Name = "DragLamp", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one * 0.1 }, nil)
+local light = View.make("PointLight", { Color = Color3.fromRGB(196, 208, 230), Brightness = 0, Range = 12, Shadows = false }, lamp)
+local LAMP = 0.9
+local function lit(face, eye, much)
+	if (lamp.Parent ~= nil) ~= (much > 0) then
+		lamp.Parent = much > 0 and workspace or nil
+	end
+	if much > 0 then
+		lamp.Position = face:Lerp(eye.Position, 0.5) + eye.RightVector * 1.5 + Vector3.new(0, 1, 0)
+		light.Brightness = LAMP * much
+	end
+end
+
 function Drag.start(monster, victim, o)
 	local d = { monster = monster, victim = victim, o = o, since = os.clock(), low = o.low }
 	live[victim] = d
@@ -28,6 +42,7 @@ function Drag.stop(victim) -- somebody saved them, or it lost its hold
 	live[victim] = nil
 	if d and d == Drag.mine then
 		Drag.mine = nil
+		lit(nil, nil, 0)
 	elseif d and d == Drag.pulls then
 		Drag.pulls = nil
 	end
@@ -65,6 +80,7 @@ function Drag.look()
 	local d = Drag.mine
 	local char = View.char()
 	if not d or not char or d.victim ~= char or not d.monster.PrimaryPart then
+		lit(nil, nil, 0)
 		return false
 	end
 	local camera, t = workspace.CurrentCamera, os.clock() - d.since
@@ -88,10 +104,12 @@ function Drag.look()
 		local turn = math.clamp(t / 0.34, 0, 1)
 		camera.CFrame = CFrame.new(at) * d.view.Rotation:Lerp(to.Rotation, turn * turn * (3 - 2 * turn)) * CFrame.Angles(0, 0, still and 0 or math.rad(d.low and 4 or 7) * math.sin(math.pi * k)) * wild
 		d.last = camera.CFrame
+		lit(skull(d.monster), camera.CFrame, math.clamp(t / Way.Grip, 0, 1))
 		return true
 	elseif d.last and char.PrimaryPart then -- on your feet: your eyes go where there is room
 		local k = math.clamp((t - Way.Hit) / TURN, 0, 1)
 		k = k * k * (3 - 2 * k)
+		lit(skull(d.monster), d.last, 1 - k)
 		camera.CFrame = CFrame.new(camera.CFrame.Position:Lerp(d.last.Position, (1 - k) ^ 2)) * d.last.Rotation:Lerp(CFrame.lookAlong(Vector3.zero, d.o.out.LookVector), k)
 		return true
 	end
