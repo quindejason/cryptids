@@ -3,8 +3,8 @@
      require(this)(centre [, id]) rebuilds Workspace.Maps.Bigfoot (or .<id>, to try it out). How it is made: method/MAPS-REMAKE.md. The map before it: archive/scripts.
      The creek and its two arms cut the valley in three. The camp is in the east, the landing where the logs are pulled in is in the west, his den is in the north.
      Every place has its own outline and its own light, signposts stand where the paths fork, and there is something to jump over or run round every 40 to 60 studs.
-     Buildings he can get into (attribute Monster = true, his way in is a torn hole or a big door: Points.Mouths): Barn, Cookhouse, BunkRuin, LumberShed, OldCamp.
-     Buildings for people only: BunkStilts, Office, Foreman, Cabin, Powder, FishHut, Fuel, both Latrines.
+     He can get into every house (Brady, 28 Dec 2026) through torn holes 7 wide and 12.5 high (attribute Monster = true, his ways in: Points.Mouths). Only Powder is locked
+     for good, and a Latrine is a place to hide. One window to climb through: Barn, Cookhouse, Office, Cabin. The rules for the size of things: art/source/fork/houses.py.
 
      For Game/Scenarios/Bigfoot, in Props:
        CrewTruck        the way out: a model with places for its parts, see Client/Truck.  Chocks  what holds it up without wheels
@@ -12,12 +12,12 @@
      For the opening film: LoaderTank, LoaderBoom, MachineSmoke, CableBoxes, RadioSet, Landslide
      More, for whoever builds on it:
        Hide1..n         Kind, Out, In, Eye. Doors inside are called Door, with Shut and Open
-       Box1..n          things to search: Kind, Out. Door or Lid inside, with Shut and Open
+       Box1..n          things to search: Kind, Out. Door or Lid inside, with Shut and Open. Only chests and lockers: one in most houses, one with a lantern by every task (LOCKERS)
        Topple1..n       a dead tree that can be pushed over: its pivot is the hinge, Fall = where the pivot goes
        Jam1..3 (Gone = where it goes when it breaks up), Winch1..3 (child Lever)     logs across the creek, and what pulls them apart
        Exit1            the second way out, over the gorge in the south west: you walk into it, its -Z looks out of the map, Title = what players read.
                         Bar1  what shuts it, ExitLamp1  where its light belongs, Border.Ward  the wall only he bumps into
-       EmptyCan, Lure1..6 (Kind), Drum1..10, Tyre1..2 (Throw), Knock1..8, Print1..n, Den, WayOut
+       EmptyCan, Lure1..6 (Kind), Drum1..5 (Throw), Knock1..8, Print1..n, Den, WayOut
      require(this)(centre, id, "gorge") only makes the gorge, its bridge and the last dead trees, on a map that stands already.
      Lamps that code may switch: every "Flame" part has its light inside. ]]
 local K = require(script.Parent.MapKit)
@@ -42,21 +42,26 @@ local MORE = {
 local HOUSES = {
 	Barn = { "Barn", 14, 42, 180, 3.3, 31, 18, { -36, 33, -20, 27 }, true },
 	Cookhouse = { "Cookhouse", 100, 50, 180, 3.6, 27, 13, { -29, 32, -22, 15 }, true },
-	Office = { "Office", 160, 62, 180, 3.6, 14, 9, { -15, 16, -15, 11 }, false },
-	Fuel = { "FuelShed", 197, 85, 180, 3.2, 12, 6, { -13, 13, -8, 7 }, false },
-	Bunkhouse1 = { "BunkStilts", 22, 150, 0, 3.4, 23, 9, { -25, 26, -23, 14 }, false },
+	Office = { "Office", 160, 62, 180, 3.6, 14, 9, { -17, 16, -15, 11 }, true },
+	Fuel = { "FuelShed", 197, 85, 180, 3.2, 12, 6, { -13, 13, -8, 7 }, true },
+	Bunkhouse1 = { "BunkStilts", 22, 150, 0, 3.4, 23, 9, { -33, 33, -23, 14 }, true },
 	Bunkhouse2 = { "BunkRuin", 98, 160, 0, 3.9, 23, 11, { -28, 25, -16, 13 }, true },
-	Foreman = { "Shack", 153, 147, 0, 3.8, 10, 8, { -12, 12, -10, 10 }, false },
+	Foreman = { "Shack", 153, 147, 0, 3.8, 10, 8, { -13, 12, -10, 10 }, true },
 	Latrine1 = { "Latrine", -14, 116, -88, 3.4, 3.2, 3, { -4, 4, -5, 4 }, false },
 	Latrine2 = { "Latrine", -13, 125, -95, 3.6, 3.2, 3, { -4, 4, -5, 4 }, false },
 	LumberShed = { "LumberShed", 196, 236, 0, 8, 29, 15, { -31, 31, -18, 18 }, true },
 	OldCamp = { "OldCamp", -306, 8, -90, 11.4, 24, 13, { -25, 25, -15, 15 }, true },
-	Cabin = { "Cabin", -198, -146, -70, 15.4, 11, 9, { -13, 15, -12, 12 }, false },
+	Cabin = { "Cabin", -198, -146, -70, 15.4, 11, 9, { -13, 15, -12, 12 }, true },
 	Powder = { "Powder", 284, 284, 45, 8.8, 7, 6, { -9, 9, -9, 7 }, false },
-	FishHut = { "FishHut", -66, 300, 90, 5.4, 8, 6.5, { -10, 10, -20, 3 }, false },
+	FishHut = { "FishHut", -66, 282, 90, 1.6, 8, 6.5, { -17, 17, -20, 7 }, true },
 }
 local TOWER = { 190, -152, 25 }
-local WATER, ROAD = -4.1, 2.4
+-- Water is never deeper than a survivor's waist, 2.6 (Brady, 28 Dec 2026): 2.5 at the highest flood, 1.2 in the creek when it has gone. It shows only where it is
+-- more than a stud deep, so the creek has wide flat banks: with every task that is done, some studs of them come out of the water on both sides
+local BED = -2 -- of the creek. The bottom of a layer of the terrain, so that there is a cell of nothing but water over it
+local TOP = 0.5 -- the flood
+local LEVEL = -0.8 -- the creek when the flood has gone
+local ROAD = 2.4
 local SOUTH = { { -34, -8 }, { -44, 40 }, { -58, 84 }, { -52, 140 }, { -40, 200 }, { -46, 340 }, { -40, 440 } }
 local WEST = { { -34, -8 }, { -70, -60 }, { -92, -120 }, { -128, -180 }, { -150, -340 }, { -158, -440 } }
 local EAST = { { -34, -8 }, { 10, -50 }, { 54, -96 }, { 78, -160 }, { 112, -220 }, { 130, -340 }, { 140, -440 } }
@@ -144,36 +149,43 @@ local function base(x, z) -- without paths, houses and water
 	y += math.noise(x / 44, z / 44, 4) * 4.4 + math.noise(x / 15, z / 15, 8) * 1.3
 	return y
 end
-local BEDS = {} -- the beds of the two arms: only ever down, in long steps, so that water could run there
+local BEDS = {} -- the beds of the two arms: level pools, each 4 studs over the last with a short rapid between, so that every pool has a cell of nothing but water
 for _, list in { WEST, EAST } do
 	local raw, run = {}, 0
 	for i = 1, #list - 1 do
 		local a, c = list[i], list[i + 1]
 		local long = math.sqrt((c[1] - a[1]) ^ 2 + (c[2] - a[2]) ^ 2)
 		while run <= long do
-			table.insert(raw, base(a[1] + (c[1] - a[1]) * run / long, a[2] + (c[2] - a[2]) * run / long) - 5.6)
+			table.insert(raw, base(a[1] + (c[1] - a[1]) * run / long, a[2] + (c[2] - a[2]) * run / long) - 5)
 			run += 6
 		end
 		run -= long
 	end
-	local bed, last = {}, -5.7
+	local bed, last = {}, BED
 	for i = 1, #raw do
 		local sum, n = 0, 0
 		for j = math.max(1, i - 4), math.min(#raw, i + 4) do
 			sum, n = sum + raw[j], n + 1
 		end
-		last = i < 5 and -5.7 or math.max(last, math.min(sum / n, last + 1.5))
-		bed[i] = last
+		last = i < 5 and BED or math.max(last, sum / n)
+		bed[i] = math.max(4 * math.floor((last + 2) / 4 + 0.5) - 2, BED)
 	end
 	BEDS[list] = bed
 end
 local function bedOf(list, run)
 	local bed, i = BEDS[list], run / 6 + 1
 	local k = math.clamp(math.floor(i), 1, #bed - 1)
-	return bed[k] + (bed[k + 1] - bed[k]) * math.clamp(i - k, 0, 1)
+	return bed[k] + (bed[k + 1] - bed[k]) * math.clamp(i - k, 0, 1), math.min(bed[k], bed[k + 1])
 end
+local DIKES = { -- x, z to x, z, height: the paths to the two footbridges over the creek stay dry
+	{ -100, 191, 0, 191.5, 1.7 }, { -96, 301, 10, 317, 1.9 },
+}
 local function height(x, z)
-	local y = base(x, z)
+	local y = math.max(base(x, z), 1)
+	local s = along(SOUTH, x, z) + math.noise(x / 12, z / 12, 3) * 1.8
+	if s < 54 then -- the flat banks of the creek
+		y += (BED + (TOP - 0.85 - BED) * math.clamp((s - 10) / 26, 0, 1) - y) * ease(54, 36, s)
+	end
 	for _, p in PADS do
 		local far = K.toBox(x, z, p[1], p[2], p[3], p[4])
 		if far < 12 then
@@ -190,6 +202,10 @@ local function height(x, z)
 	if w < 6 and anyHouse(x, z) > 3 then
 		y += (-0.35 + 0.35 * ease(-1, 2.5, w)) * ease(6, 2, w)
 	end
+	for _, d in DIKES do
+		local far = K.toLine(x, z, d[1], d[2], d[3], d[4])
+		y += (d[5] - y) * ease(11, 4, far)
+	end
 	local r = way(x, z, 1, 8)
 	if r < 11 then -- the road is level, with two ruts in it
 		local rut = -0.35 * ease(1.6, 0.4, math.abs(math.abs(r + 8.4) - 3.4))
@@ -197,27 +213,26 @@ local function height(x, z)
 	end
 	local edge = math.max(math.abs(x), math.abs(z)) + math.noise(x / 24, z / 24, 1) * 9
 	y += 17 * ease(338, 384, edge) * ease(6, 20, r)
-	local s = along(SOUTH, x, z) + math.noise(x / 12, z / 12, 3) * 1.8
-	if s < 15 then
-		y += (-5.7 - y) * ease(15, 5, s)
-	end
+	y += (BED - y) * ease(15, 9, s)
 	for _, list in { WEST, EAST } do
 		local n, run = along(list, x, z)
 		n += math.noise(x / 9, z / 9, 5) * 1.6
-		if n < 12 then
-			y += (math.min(y, bedOf(list, run)) - y) * ease(12, 4, n)
+		if n < 14 then
+			local bed = bedOf(list, run)
+			y += (math.min(y, bed) - y) * ease(14, 6, n)
 		end
 	end
-	return math.clamp(y, -13.5, 58)
+	return math.clamp(y, BED, 58)
 end
 local function water(x, z)
-	if along(SOUTH, x, z) < 15 then
-		return WATER
+	if along(SOUTH, x, z) < 13 then
+		return LEVEL
 	end
 	for _, list in { WEST, EAST } do
 		local n, run = along(list, x, z)
-		if n < 8 then
-			return math.max(bedOf(list, run) + 0.85, WATER)
+		if n < 9 then
+			local _, pool = bedOf(list, run)
+			return math.max(pool + 1.3, LEVEL)
 		end
 	end
 	return nil
@@ -323,7 +338,7 @@ local function second(b, f, G, lies, long, post, surface)
 		for _, p in { { 4.9, 3.2, -30 }, { -5.1, 3.8, 24 } } do -- two posts with lamps: you see them from far away
 			f:raise("LampPost", b:at(HEAD[1] + p[2], HEAD[2] + p[1], 90 + p[3], -0.1))
 		end
-		post(-259, 291, { "Rope bridge", -322, 262 }, { "Fish hut", -66, 300 })
+		post(-259, 291, { "Rope bridge", -322, 262 }, { "Fish hut", -66, 282 })
 		-- a fence of split rails along the edge, with gaps where somebody took the wood
 		for i, p in { { -323, 279, 88 }, { -322.6, 292, 92 }, { -324, 317, 95 }, { -324, 330, 90 }, { -322.6, 245, 91 }, { -325, 221, 99 }, { -327, 208, 97 } } do
 			f:raise("Fence", long(p[1] + 1.5, p[2], p[3], 6))
@@ -434,18 +449,40 @@ end
 -- its bridge, and the first boards of the rope bridge as a leaf that was hauled up. Everything is numbered: a small round takes the first few of a kind
 -- and the scenario clears the rest away. How high the water stands is Game/Flood's work: the map itself is built as it is when the water has gone.
 local JAMS = { -- x, z, yaw, winch x, z, size
-	{ -41, 20, -12, -16, 10, V3(1.25, 1.5, 1.2) }, { -53, 138, 6, -74, 137, V3(1.2, 1.5, 1.2) }, { 66, -128, -21, 94, -131, 0.82 },
-	{ -43.6, 252, 0, -22, 246, V3(1.15, 1.4, 1.1) }, { -99, -132, 31, -82, -142, 0.82 }, { 115, -237, -8.5, 142, -238, 0.95 },
+	{ -37, 4, -12, -12, -2, V3(1.35, 1, 1.2) }, { -53, 138, 6, -79, 137, V3(1.35, 1, 1.2) }, { 66, -128, -21, 94, -131, 0.82 },
+	{ -43, 268, 2, -17, 262, V3(1.35, 1, 1.2) }, { -89, -112, 20, -114, -106, 0.82 }, { 121, -276, -8.5, 148, -279, 0.95 },
 }
 local PUMPS = { -- x, z, the place its working side looks at, height of its ground
-	{ 136, 14, 130, 24, 3 }, { -153, 28, -163, 26, 4.2 }, { -138, 172, -140, 162, 5 }, { 160, 246, 170, 250, 7.8 }, { 252, 166, 262, 172, 3.4 }, { -244, 107, -230, 100, 4.2 },
+	{ 286, -60, 294, -56, 13 }, { -166, 24, -176, 22, 4.2 }, { -200, 188, -206, 180, 7.4 }, { 240, 229, 231, 224, 8 }, { 104, 283, 99, 290, 8.6 }, { -288, -238, -280, -230, 26 },
 }
 local COVER = { -- what, x, z, where it looks: a thicket at whoever crawls out of it, a tree to where it falls
-	{ "Thicket", 125, 255, 160, 246 }, { "Topple", 147, 261, 147, 277 }, { "Thicket", -15, 230, -24, 246 }, { "Topple", 12, 246, -4, 246 },
-	{ "Thicket", -179, 43, -153, 28 }, { "Thicket", -122, 46, -153, 28 }, { "Thicket", -306, 291, -312, 268 }, { "Thicket", -300, 247, -312, 262 }, { "Topple", -296, 277, -296, 261 },
+	{ "Thicket", 4, -22, -12, -2 }, { "Thicket", 112, -146, 94, -131 }, { "Thicket", 2, 274, -17, 262 }, { "Thicket", -132, -92, -114, -106 }, { "Thicket", 166, -290, 148, -279 },
+	{ "Thicket", 318, -58, 286, -60 }, { "Thicket", -186, 6, -166, 24 }, { "Thicket", 112, 264, 104, 283 }, { "Thicket", 262, 238, 240, 229 }, { "Thicket", -306, 291, -312, 268 }, { "Thicket", -300, 247, -312, 262 },
+	{ "Topple", 147, 261, 147, 277 }, { "Topple", 12, 246, -4, 246 }, { "Topple", -296, 277, -296, 261 },
+}
+-- Big solid things round every task (28 Dec 2026): the shock of his slam stops at whatever is 2.5 wide and 4 high, and somebody has to be able to get behind it
+local SHIELDS = { -- what, x, z, yaw, how large
+	{ "Boulder3", -10, -20, 40 }, { "LumberHigh", 26, 2, -4 }, -- jam 1
+	{ "Boulder3", -72, 118, 10 }, { "Boulder3", -84, 158, 200 }, -- jam 2
+	{ "Boulder3", 78, -146, 80 }, { "Boulder3", 95, -151, 300 }, -- jam 3
+	{ "Boulder3", 7, 259, 70 }, { "Boulder3", -15, 283, 160 }, -- jam 4
+	{ "Boulder3", -134, -114, 20 }, { "Boulder3", -120, -86, 240 }, -- jam 5
+	{ "Boulder3", 152, -262, 110 }, { "Boulder3", 134, -289, 0 }, -- jam 6
+	{ "LumberHigh", 262, -66, 74 }, -- the new landing
+	{ "CableReel", -156, 6, 20 }, { "LumberHigh", -180, 44, 10 }, -- the landing
+	{ "Boulder3", -220, 178, 170 }, -- the survey camp
+	{ "CableReel", 256, 216, 60 }, -- the lumber yard
+	{ "Boulder3", 88, 272, 30 }, { "CableReel", 122, 276, 80 }, -- the fire watch
+	{ "Boulder3", -272, -224, 60 }, { "Boulder3", -302, -251, 190 }, -- the burnt forest
+	{ "Boulder3", -295, 283, 20 }, { "Boulder3", -296, 236, 120 }, -- the rope bridge
+}
+-- What is worth a look: a tool chest that stands by itself with its front to the way, and a lantern beside it. x, z, what it looks at
+local LOCKERS = {
+	{ -6, 10, -12, -2 }, { -85, 126, -79, 137 }, { 84, -118, 94, -131 }, { -4, 251, -17, 262 }, { -122, -98, -114, -106 }, { 138, -268, 148, -279 },
+	{ 274, -58, 286, -60 }, { -174, 34, -166, 24 }, { -204, 204, -200, 188 }, { 230, 238, 236, 230 }, { 92, 286, 99, 292 }, { -300, -236, -288, -238 }, { -304, 272, -304, 264 },
 }
 local GULLIES = { { { -25, 76 }, { -25, 94 }, { -43, 108 } }, { { -91, 66 }, { -91, 84 }, { -72, 102 } } } -- where the flood runs over the road
-local LOW = 0.1 -- how deep they are
+local LOW = -1.1 -- how deep they are: 1.6 of water at the highest flood, and dry mud long before the last task is done
 local function gully(x, z)
 	return math.min((along(GULLIES[1], x, z)), (along(GULLIES[2], x, z)))
 end
@@ -457,8 +494,14 @@ local function heightFlood(x, z)
 			y += (p[5] - y) * ease(6, 1, far)
 		end
 	end
+	for _, p in JAMS do -- a winch by the creek stands on a hump that stays dry
+		if along(SOUTH, p[4], p[5]) < 40 then
+			local far = K.toBox(x, z, p[4], p[5], 3.4, 3.4)
+			y = math.max(y, y + (1.3 - y) * ease(9, 1, far))
+		end
+	end
 	local g = gully(x, z)
-	return math.min(y, y + (LOW - y) * ease(12, 5.5, g))
+	return math.min(y, y + (LOW - y) * ease(18, 5.5, g))
 end
 local function third(b, f, G, lies, surface)
 	local gone = {}
@@ -559,22 +602,28 @@ local function third(b, f, G, lies, surface)
 			end
 		end
 	end
-	dig({ -112, 0, 56, 124 })
+	dig({ -120, 8, 44, 128 })
 	for _, p in PUMPS do
 		local x, z = math.round(p[1] / 4) * 4, math.round(p[2] / 4) * 4
 		dig({ x - 16, x + 16, z - 16, z + 16 })
+	end
+	for _, p in JAMS do
+		local x, z = math.round(p[4] / 4) * 4, math.round(p[5] / 4) * 4
+		if along(SOUTH, x, z) < 40 then
+			dig({ x - 16, x + 16, z - 16, z + 16 })
+		end
 	end
 	-- the truck's wheels go through the dips
 	local truck = b.props.CrewTruck
 	local text, last = {}, nil
 	local function drop(p)
 		local x, z = p.X - b.centre.X, p.Z - b.centre.Z
-		local y = ROAD + (LOW - ROAD) * ease(12, 5.5, gully(x, z))
+		local y = ROAD + (LOW - ROAD) * ease(18, 5.5, gully(x, z))
 		return V3(p.X, math.abs(x + 57.5) < 21 and ROAD + 0.1 or y - 0.1 + b.centre.Y, p.Z)
 	end
 	for x, y, z in truck:GetAttribute("Way"):gmatch("([%-%d%.]+),([%-%d%.]+),([%-%d%.]+)") do
 		local p = V3(tonumber(x), tonumber(y), tonumber(z))
-		if last and (p - last).Magnitude > 5 and math.min(gully(p.X - b.centre.X, p.Z - b.centre.Z), gully(last.X - b.centre.X, last.Z - b.centre.Z)) < 13 then
+		if last and (p - last).Magnitude > 5 and math.min(gully(p.X - b.centre.X, p.Z - b.centre.Z), gully(last.X - b.centre.X, last.Z - b.centre.Z)) < 20 then
 			for i = 1, 2 do
 				table.insert(text, drop(last:Lerp(p, i / 3)))
 			end
@@ -766,7 +815,7 @@ local function third(b, f, G, lies, surface)
 		m.Parent = kit
 	end
 	b.map:SetAttribute("Centre", b.centre)
-	b.map:SetAttribute("Floods", "-140,80,-140,400,-52,140,1.6,-4.1;-376,-324,128,400,-350,262,4,-10.4") -- the creek, the gorge: Game/Flood
+	b.map:SetAttribute("Floods", ("-140,80,-140,400,-52,140,%g,%g;-376,-324,128,400,-350,262,4,-10.4"):format(TOP, LEVEL)) -- the creek, the gorge: Game/Flood
 	local names = {}
 	for name, n in gone do
 		table.insert(names, name .. " x" .. n)
@@ -819,7 +868,13 @@ return function(centre, id, only)
 	local notes = {}
 	for _, list in { require(script.Parent.PineHouses), require(script.Parent.PineWood), require(script.Parent.PineGear), MORE } do
 		for name, rows in list do
-			notes[name] = rows
+			local kept = {}
+			for _, n in rows do
+				if not (n[1] == "box:Shelf" or n[1] == "box:Desk" or n[1] == "box:Bench") then -- only what opens can be searched on this map: chests and lockers
+					table.insert(kept, n)
+				end
+			end
+			notes[name] = kept
 		end
 	end
 	local f = Forge.on(b, { "PineHouses", "PineWood", "PineGear" }, { notes })
@@ -895,6 +950,23 @@ return function(centre, id, only)
 		f:raise("SignPost", cf, { text = { right[1], left[1] } })
 	end
 
+	local function task_side() -- cover and a chest by every task
+		b:group("TaskSide", function()
+			for _, p in SHIELDS do
+				local rock = p[1]:find("Boulder")
+				stand(p[1], p[2], p[3], p[4], rock and -0.7 or -0.15, rock and 6 or p[1] == "LumberHigh" and 9 or 5, nil)
+			end
+			for _, p in LOCKERS do
+				local spot = b:at(p[1], p[2], 0, -0.05)
+				local cf = CFrame.lookAt(spot.Position, V3(b.centre.X + p[3], spot.Y, b.centre.Z + p[4]))
+				f:raise("Chest", cf)
+				lantern(ground(cf * CF(3.4, 0, 0.3)), 22, 1.3)
+				b:clear(p[1], p[2], 6)
+				b:clear((p[1] + p[3]) / 2, (p[2] + p[4]) / 2, 4)
+			end
+		end)
+	end
+
 	if only == "flood" then
 		return third(b, f, G, lies, surface)
 	elseif only then
@@ -922,7 +994,7 @@ return function(centre, id, only)
 			if kind then
 				local spot = cf * CF(n[2], n[3], n[4]) * (type(n[8]) == "number" and CFrame.fromMatrix(Vector3.zero, V3(n[8], n[9], n[10]), V3(n[11], n[12], n[13])) or CF())
 				table.insert(doors, { spot.X - b.centre.X, spot.Z - b.centre.Z, kind == "window" and 3.6 or n[5] / 2 + 3.5 })
-				if h[9] and (kind == "mouth" or kind == "burst" or kind == "gap") and n[3] < 2 then
+				if h[9] and (kind == "mouth" or kind == "burst" or kind == "gap") and n[3] < 6 then
 					local p = K.put("Part", { Name = tostring(#mouths:GetChildren() + 1), Size = ONE, CFrame = spot, Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }, mouths)
 					p:SetAttribute("House", name)
 					p:SetAttribute("Wide", n[5])
@@ -951,13 +1023,13 @@ return function(centre, id, only)
 		local board = stand("Board", 172, 98, 184, -0.1, 9)
 		f:sign(board * CF(0, 10.1, -0.36), V3(13.6, 2, 0.06), "WIDOW FORK LUMBER CO.", { bare = true, font = "Merriweather" })
 		f:sign(board * CF(0, 8.3, -0.36), V3(13.6, 1.2, 0.06), "CAMP 4      DAYS SINCE LAST ACCIDENT:  0", { bare = true })
-		for _, p in { { 28, 110, 8 }, { 138, 103, 184 }, { -24, 82, 196 }, { 176, 128, 4 } } do
+		for _, p in { { 28, 110, 8 }, { 138, 103, 184 }, { 2, 78, 196 }, { 176, 128, 4 } } do
 			stand("LampPost", p[1], p[2], p[3], -0.1, 3)
 		end
 		-- what lies about, and what you can jump over
 		for _, p in {
-			{ "LumberHigh", 36, 76, 3 }, { "LumberLow", 20, 79.6, 12 }, { "LumberLow", -24, 66, 84 }, { "CableReel", 146, 94, 30 }, { "WoodPile", 129, 48, 92 }, { "WoodPile", 60, 134, 78 }, { "ChopBlock", 55, 128, 20 }, { "WheelBarrow", 14, 72, 130 },
-			{ "WoodPile", 142, 132, 8 }, { "Drum", 180, 80, 10 }, { "DrumBent", 178, 76, 60 }, { "Crate", 146, 80, 12 }, { "Tyre", 120, 88, 0 }, { "SawLog", 86, 82, 4 }, { "LumberHigh", 114, 184, 176 }, { "LumberLow", 62, 186, 172 }, { "CableReel", 126, 140, 84 },
+			{ "LumberHigh", 36, 76, 3 }, { "LumberLow", 20, 79.6, 12 }, { "CableReel", 146, 94, 30 }, { "WoodPile", 129, 48, 92 }, { "WoodPile", 64, 135, 78 }, { "WoodPile", 142, 132, 8 },
+			{ "SawLog", 86, 82, 4 }, { "LumberHigh", 114, 184, 176 }, { "LumberLow", 62, 186, 172 }, { "CableReel", 126, 140, 84 },
 		} do
 			if p[1] == "SawLog" then
 				f:raise("SawLog", long(p[2], p[3], p[4], 12, -0.1), { s = 0.76 })
@@ -966,7 +1038,7 @@ return function(centre, id, only)
 				stand(p[1], p[2], p[3], p[4], -0.1, p[1]:find("Lumber") and 9 or 5)
 			end
 		end
-		for _, p in { { 4, 180, 2 }, { 46, 180, -3 }, { 78, 184, 4 }, { 176, 146, 88 }, { 177, 158, 92 }, { 83, 14, 2 }, { 96, 14, 0 }, { 109, 14.6, -4 }, { -4, 6, 4 }, { 30, 4, -2 }, { -34, 108, 82 }, { -34, 120, 94 } } do
+		for _, p in { { 4, 180, 2 }, { 46, 180, -3 }, { 78, 184, 4 }, { 176, 146, 88 }, { 177, 158, 92 }, { 83, 14, 2 }, { 96, 14, 0 }, { 109, 14.6, -4 } } do
 			f:raise("Fence", long(p[1], p[2], p[3], 6))
 			b:clear(p[1], p[2], 6)
 		end
@@ -1142,8 +1214,6 @@ return function(centre, id, only)
 		stand("Boulder3", 260.4, 135.8, 40, -0.6, 8)
 		stand("Boulder1", 272, 136.4, 100, -0.5, 6)
 		lantern(b:at(310, 111), 22, 1.2)
-		stand("DrumBent", 304, 109, 40, 0, 3)
-		stand("Crate", 298, 110, 20, 0, 3)
 	end)
 
 	---------------------------------------------------------------- the landing: where the logs come out of the forest
@@ -1168,7 +1238,7 @@ return function(centre, id, only)
 		stand("LogDeck", -208, 26, 84, -0.2, 18)
 		stand("LogDeck", -206, -18, 97, -0.2, 18)
 		at.Dozer = stand("Dozer", -146, 48, 152, -0.05, 12)
-		local truck = b:cf(-112, ROAD, 97, 82)
+		local truck = b:cf(-128, ROAD, 95, 82)
 		f:raise("LogTruck", truck)
 		f:raise("Load", truck)
 		f:sign(truck * CF(0, 11.6, -17.38), V3(5, 1, 0.05), "WIDOW FORK 7", { bare = true })
@@ -1179,8 +1249,7 @@ return function(centre, id, only)
 		f:hide("Truck", truck * CF(0, 0.1, 10) * deg(0, 90), V3(7, 1.6, 6), 8)
 		lure("Horn", truck * CF(0, 8, -14), V3(3, 3, 3))
 		for _, p in {
-			{ "Slash", -132, -20, 20, 7 }, { "Slash", -188, -48, 70, 7 }, { "Slash", -102, 44, 40, 7 }, { "CableReel", -156, -18, 40, 5 }, { "CableReel", -150, -14, 100, 5 }, { "LumberLow", -184.4, 60, 20, 9 }, { "Stump2", -153, 11, 30, 6 }, { "Stump2", -196, 48, 80, 6 }, { "Stump3", -118, -8, 80, 4 },
-			{ "Stump1", -228, 4, 10, 8 }, { "Drum", -114, 32, 0, 3 }, { "Drum", -111, 34, 60, 3 }, { "ChopBlock", -140, 30, 60, 4 },
+			{ "Slash", -132, -20, 20, 7 }, { "Slash", -188, -48, 70, 7 }, { "CableReel", -156, -18, 40, 5 }, { "CableReel", -150, -14, 100, 5 }, { "LumberLow", -184.4, 60, 20, 9 }, { "Stump1", -228, 4, 10, 8 },
 		} do
 			stand(p[1], p[2], p[3], p[4], -0.2, p[5])
 		end
@@ -1188,7 +1257,7 @@ return function(centre, id, only)
 			f:raise("SawLog", long(p[1], p[2], p[3], 12, -0.1), { s = 0.8 })
 			b:clear(p[1], p[2], 13)
 		end
-		stand("LampPost", -148, 70, 170, -0.1, 3)
+		stand("LampPost", -162, 80, 170, -0.1, 3)
 		lantern(b:at(-143, 32), 20, 1)
 	end)
 	b:group("Bridges", function()
@@ -1210,6 +1279,8 @@ return function(centre, id, only)
 		b:clear(p[1], p[2], 8)
 	end
 
+	task_side()
+
 	---------------------------------------------------------------- the lookout
 	b:group("Tower", function()
 		local cf = b:cf(TOWER[1], TOWER[3] - 0.6, TOWER[2], 0)
@@ -1223,7 +1294,7 @@ return function(centre, id, only)
 		f:raise("Cabinet", cf * CF(5.6, 44.45, 3) * deg(0, 90))
 		table.insert(f.items, (cf * CF(-9.6, 44.6, 9)).Position)
 		lure("Alarm", cf * CF(-10, 47.6, -11.4), V3(2, 2, 2))
-		for _, p in { { "Boulder3", 170, -170, 60, 9 }, { "Boulder1", 213, -135.4, 10, 7 }, { "WoodPile", 175.4, -134.6, 30, 6 }, { "Crate", 196, -146, 12, 3 }, { "Drum", 184, -146, 30, 3 }, { "Fence", 208, -158.8, 96, 6 }, { "Fence", 209, -146, 88, 6 } } do
+		for _, p in { { "Boulder3", 170, -170, 60, 9 }, { "Boulder1", 213, -135.4, 10, 7 }, { "WoodPile", 175.4, -134.6, 30, 6 }, { "Fence", 208, -158.8, 96, 6 }, { "Fence", 209, -146, 88, 6 } } do
 			stand(p[1], p[2], p[3], p[4], -0.3, p[5])
 		end
 	end)
@@ -1238,15 +1309,13 @@ return function(centre, id, only)
 		end
 		stand("LampPost", 230, 212, 140, -0.1, 3)
 		stand("LampPost", 164, 214, 200, -0.1, 3)
-		stand("WheelBarrow", 192, 262, 70, 0, 4)
-		stand("CableReel", 236, 232, 10, 0, 5)
 	end)
 
 	---------------------------------------------------------------- the places further out
 	b:group("NewLanding", function() -- they had only just begun here
-		stand("LogDeck", 304, -82, 96, -0.2, 18)
+		stand("LogDeck", 320, -88, 96, -0.2, 18)
 		stand("Dozer", 278, -42, 40, -0.05, 12)
-		for _, p in { { "Slash", 318, -44, 20, 7 }, { "Slash", 266, -80, 80, 7 }, { "CableReel", 284, -70, 60, 5 }, { "LumberLow", 270, -62, 74, 9 }, { "Drum", 290, -40, 0, 3 }, { "ChopBlock", 312, -52, 15, 4 }, { "Stump1", 261, -31, 40, 8 }, { "Stump2", 322, -64, 10, 6 }, { "Stump2", 288, -98, 100, 6 } } do
+		for _, p in { { "Slash", 318, -34, 20, 7 }, { "CableReel", 296, -74, 60, 5 }, { "Stump1", 261, -31, 40, 8 } } do
 			stand(p[1], p[2], p[3], p[4], -0.2, p[5])
 		end
 		f:raise("SawLog", long(284, -88, 30, 12, -0.1), { s = 0.8 })
@@ -1267,35 +1336,28 @@ return function(centre, id, only)
 		for i, t in { { 42, 312, 200 }, { 62, 318, 180 }, { 82, 312, 158 } } do
 			local cf = stand("Tent", t[1], t[2], t[3], -0.1, 15, { lit = i ~= 1 })
 		end
-		stand("WaterTank", 102, 300, -20, -0.1, 10)
+		stand("WaterTank", 128, 308, -20, -0.1, 10)
 		local board = stand("Board", 72, 288, 176, -0.1, 8, { s = 0.66 })
 		f:sign(board * CF(0, 6.1, -0.26), V3(8.6, 1.9, 0.05), "FIRE DANGER TODAY:  EXTREME", { bare = true })
 		lure("Alarm", b:at(72, 288, 0, 4), V3(2, 2, 2))
 		stand("CampFire", 56, 300, 70, 0, 9)
-		stand("Crate", 50, 318, 12, 0, 3)
-		stand("Drum", 92, 306, 0, 0, 3)
 		stand("WoodPile", 36, 296, 60, 0, 6)
 	end)
 	b:group("Surveyors", function()
 		for i, t in { { -190, 200, 210 }, { -170, 202, 160 } } do
 			stand("Tent", t[1], t[2], t[3], -0.1, 10, { lit = i == 1 })
 		end
-		stand("Crate", -180, 192, 30, 0, 3)
-		stand("CardTable", -178, 184, 0, 0, 5)
-		stand("CableReel", -196, 184, 40, 0, 5)
 		stand("WoodPile", -164, 186, 100, 0, 6)
 		lantern(b:at(-184, 189), 18, 1)
 	end)
 	b:group("River", function() -- the bank by the fishing hut
-		stand("WoodPile", -84, 288, 20, 0, 6)
-		stand("Drum", -76, 288, 0, 0, 3)
-		stand("Fence", -96, 312, 20, -0.1, 6)
-		stand("Boulder1", -62, 318, 50, -0.5, 6)
-		stand("LampPost", -90, 296, 250, -0.1, 3, { bulb = rgb(150, 220, 120), glow = rgb(176, 226, 170) })
+		stand("WoodPile", -88, 262, 20, 0, 6)
+		stand("Boulder3", -66, 322, 50, -0.6, 7)
+		stand("LampPost", -90, 280, 250, -0.1, 3, { bulb = rgb(150, 220, 120), glow = rgb(176, 226, 170) })
 	end)
 	b:group("FirstCamp", function() -- camp 1. They moved out of it in a hurry
 		stand("WaterTank", -320, 54, 200, -0.1, 10)
-		for _, p in { { "RustDrum", -284, -22, 20, 3 }, { "RustDrumBent", -280, 26, 60, 3 }, { "Boulder1", -276, 40, 10, 6 }, { "WheelBarrow", -276, 6, 200, 4 }, { "LumberLow", -270, -10, 84, 9 }, { "Stump1", -262, 24, 0, 8 }, { "Grave", -326, -36, 80, 4 }, { "Grave", -322, -44, 100, 4 } } do
+		for _, p in { { "Boulder3", -274, 42, 10, 7 }, { "LumberLow", -270, -10, 84, 9 }, { "Stump1", -262, 24, 0, 8 }, { "Grave", -326, -36, 80, 4 }, { "Grave", -322, -44, 100, 4 } } do
 			stand(p[1], p[2], p[3], p[4], -0.2, p[5])
 		end
 		for _, p in { { -276, 60, 84 }, { -274, 72, 92 }, { -300, 64, 4 } } do
@@ -1305,12 +1367,8 @@ return function(centre, id, only)
 		lantern(b:at(-280, 12), 22, 1.1) -- somebody was here after them
 	end)
 	b:group("GoldCabin", function() -- the men who dug for gold here and left in one night. Not all of them left
-		for _, p in { { "Grave", -222, -160, 40, 4 }, { "Grave", -226, -152, 70, 4 }, { "Grave", -225, -143, 96, 4 }, { "WoodPile", -190, -166, 20, 6 }, { "ChopBlock", -183, -150, 50, 4 }, { "Boulder1", -212, -128, 30, 6 }, { "Boulder2", -206, -124, 80, 5 }, { "WheelBarrow", -190, -126, 60, 4 } } do
+		for _, p in { { "Grave", -222, -160, 40, 4 }, { "Grave", -226, -152, 70, 4 }, { "Grave", -225, -143, 96, 4 }, { "WoodPile", -190, -166, 20, 6 }, { "Boulder3", -212, -126, 30, 7 } } do
 			stand(p[1], p[2], p[3], p[4], -0.2, p[5])
-		end
-		for i = 1, 8 do -- they threw stones at it all night
-			local a = i * 0.8
-			f:lay("Stones", lies(-198 + math.cos(a) * 19.4, -146 + math.sin(a) * 17.4, i * 50, -0.1), 0.9)
 		end
 	end)
 	b:group("Burnt", function() -- the lightning fire of '51
@@ -1357,7 +1415,7 @@ return function(centre, id, only)
 			f.hidden(b, "Solid", V3(1.6, 14, 1.6), c * CF(4, 5, 0.3), M.Wood)
 			f.hidden(b, "Solid", V3(1.6, 14, 1.6), c * CF(-4, 5, 0.3), M.Wood)
 		end
-		for _, p in { { "Boulder3", -40, -236, 30, 9 }, { "Boulder3", 8, -240, 120, 9 }, { "Boulder1", -34, -216, 70, 6 }, { "Boulder2", 4, -214, 10, 5 } } do
+		for _, p in { { "Boulder3", -40, -236, 30, 9 }, { "Boulder3", 8, -240, 120, 9 } } do
 			stand(p[1], p[2], p[3], p[4], -0.6, p[5])
 		end
 	end)
@@ -1372,7 +1430,7 @@ return function(centre, id, only)
 		for _, p in { { 34, -154, 60 }, { -50, -152, -60 }, { 152, -34, 100 }, { 96, 226, 20 }, { -98, 134, -80 }, { 224, 16, 90 }, { 66, -330, 100 }, { 296, -204, 250 }, { -236, 140, 130 } } do
 			stand("Hollow", p[1], p[2], p[3], -0.6, 13)
 		end
-		for _, p in { { 104, -120, 30 }, { -72, -246, 170 }, { -240, -196, 60 }, { -104, -84, 100 }, { 238, 144, 70 }, { -150, 246, 20 } } do -- you can run right through it
+		for _, p in { { 104, -120, 30 }, { -72, -246, 170 }, { -262, -205, 60 }, { -104, -84, 100 }, { 238, 144, 70 }, { -150, 246, 20 } } do -- you can run right through it
 			f:raise("HollowLog", long(p[1], p[2], p[3], 15, -0.7))
 			b:clear(p[1], p[2], 15)
 			local cf = b:cf(p[1], 0, p[2], p[3])
@@ -1386,7 +1444,7 @@ return function(centre, id, only)
 			local u, v = flat(b:cf(p[1], 0, p[2], p[3]) * CF(0, 0, 18))
 			b:clear(u, v, 9)
 		end
-		for _, p in { { 24, -110 }, { -84, -180 }, { 212, 66 }, { -30, 40 }, { -240, -44 }, { 312, 64 }, { 140, 310 }, { -196, 274 }, { -322, 144 }, { 90, -276 } } do
+		for _, p in { { 24, -110 }, { -84, -180 }, { 212, 66 }, { -254, -50 }, { 312, 64 }, { 140, 310 }, { -196, 274 }, { -322, 144 }, { 90, -276 } } do
 			local cf = lies(p[1], p[2], b:r(0, 360), -0.2)
 			b:clear(p[1], p[2], 8)
 			f:raise("Thicket", cf)
@@ -1397,7 +1455,7 @@ return function(centre, id, only)
 	do
 		local folder, poles = K.put("Folder", { Name = "CableBoxes" }, b.props), {}
 		b:group("Line", function()
-			for i, p in { { 146, 100, 184, true }, { 164, 26, 90 }, { 186, -32, 90 }, { 166, -98, 60, true }, { 42, 92, 188 }, { -30, 74, 188 }, { -88, 64, 200, true } } do -- true: with a box to mend
+			for i, p in { { 146, 100, 184, true }, { 164, 26, 90 }, { 186, -32, 90 }, { 166, -98, 60, true }, { 42, 92, 188 }, { -4, 72, 188 }, { -112, 64, 200, true } } do -- true: with a box to mend
 				local cf = stand("LinePole", p[1], p[2], p[3], 0, 5)
 				poles[i] = cf
 				if p[4] then
@@ -1421,11 +1479,11 @@ return function(centre, id, only)
 
 	---------------------------------------------------------------- signposts where the ways fork
 	b:group("Signs", function()
-		local CAMP, LANDING, LOOKOUT, LUMBER, POWDER, HUT, FIRST, FIRE = { "CAMP 4", 90, 100 }, { "LANDING", -160, 20 }, { "LOOKOUT", 190, -152 }, { "LUMBER YARD", 196, 220 }, { "POWDER", 284, 284 }, { "FISHING HUT", -66, 300 }, { "CAMP 1", -306, 8 }, { "FIRE WATCH", 62, 306 }
-		post(-20, 106, CAMP, LANDING)
+		local CAMP, LANDING, LOOKOUT, LUMBER, POWDER, HUT, FIRST, FIRE = { "CAMP 4", 90, 100 }, { "LANDING", -160, 20 }, { "LOOKOUT", 190, -152 }, { "LUMBER YARD", 196, 220 }, { "POWDER", 284, 284 }, { "FISHING HUT", -66, 282 }, { "CAMP 1", -306, 8 }, { "FIRE WATCH", 62, 306 }
+		post(-3, 106, CAMP, LANDING)
 		post(144, -10, LOOKOUT, CAMP)
 		post(140, 212, LUMBER, CAMP)
-		post(-146, 86, LANDING, { "SURVEY CAMP", -182, 194 })
+		post(-133, 112, LANDING, { "SURVEY CAMP", -182, 194 })
 		post(270, 184, POWDER, { "CLOSED ROAD", 292, 121 })
 		post(-276, -36, FIRST, LANDING)
 		post(58, 226, FIRE, CAMP)
@@ -1437,14 +1495,10 @@ return function(centre, id, only)
 	end)
 
 	---------------------------------------------------------------- what he can throw, and where he has been
-	for i, p in { { 176, 94, 0 }, { 118, 96, 40 }, { 46, 88, 80 }, { 12, 84, 20 }, { -80, 96, 0 }, { -136, 34, 60 }, { -190, 58, 10 }, { 62, 140, 30 }, { 136, 124, 0 }, { 172, -122, 70 } } do
+	for i, p in { { 176, 94, 0 }, { 46, 88, 80 }, { -190, 58, 10 }, { 12, 84, 20 }, { 172, -122, 70 } } do
 		local bent = i % 4 == 0
 		thing("Drum" .. i, bent and "DrumBent" or "Drum", b:at(p[1], p[2], p[3], 0), bent and V3(3.8, 2.4, 2.6) or V3(2.7, 4, 2.7)):SetAttribute("Throw", true)
 		b:clear(p[1], p[2], 3)
-	end
-	for i, p in { { -132, 66 }, { 22, 70 } } do
-		thing("Tyre" .. i, "Tyre", b:at(p[1], p[2], i * 40, -0.1), V3(6, 1.9, 6)):SetAttribute("Throw", true)
-		b:clear(p[1], p[2], 5)
 	end
 	local prints = 0
 	local function walk(list) -- one foot, then the other, five feet apart
@@ -1493,6 +1547,9 @@ return function(centre, id, only)
 	b:group("Runs", function()
 		local function set(name, x, z, yaw, dx, dz, turn, o) -- a piece of a group: its place is given from the middle of the group
 			local u, v = flat(b:cf(x, 0, z, yaw) * CF(dx, 0, dz))
+			if name ~= "Fence" and (way(u, v) < 7.5 or near(u, v, 11) or not b:free(u, v, 5)) then -- never on a path or before a way out
+				return
+			end
 			if name == "SawLog" or name == "Fence" or name == "NurseLog" then
 				f:raise(name, long(u, v, yaw + turn, name == "Fence" and 6 or 12, name == "Fence" and 0 or -0.2), o)
 			else
@@ -1503,27 +1560,26 @@ return function(centre, id, only)
 			function(x, z, a) -- a log to jump over between two big rocks
 				set("SawLog", x, z, a, 0, 0, 0, { s = 0.76 })
 				set("Boulder3", x, z, a, 17, 1, 40)
-				set("Boulder1", x, z, a, -16, -1, 100, { s = 1.2 })
+				set("Boulder3", x, z, a, -17, -1, 100, { s = 0.9 })
 			end,
 			function(x, z, a) -- three rocks with gaps: you fit through, he doesn't
 				set("Boulder3", x, z, a, -6.4, -4, 20)
 				set("Boulder3", x, z, a, 6.6, -3.4, 110, { s = 0.9 })
-				set("Boulder1", x, z, a, 0.6, 7, 60, { s = 1.25 })
+				set("Boulder3", x, z, a, 0.6, 7.4, 60, { s = 0.86 })
 			end,
 			function(x, z, a) -- a mossy trunk too high to jump, and a low one
 				set("NurseLog", x, z, a, 0, 0, 0, { s = 0.8 })
 				set("SawLog", x, z, a, -4, 14, 78, { s = 0.62 })
-				set("Stump2", x, z, a, 14, 9, 30)
+				set("Boulder3", x, z, a, 15, 9, 30)
 			end,
 			function(x, z, a) -- the end of an old fence
 				set("Fence", x, z, a, -12.8, 0, 0)
 				set("Fence", x, z, a, 0, 0, 0)
-				set("Boulder1", x, z, a, 12.8, 0.4, 0, { s = 1.2 })
-				set("Stump2", x, z, a, -24.4, 1, 0)
+				set("Boulder3", x, z, a, 13.4, 0.4, 0)
 			end,
 			function(x, z, a) -- a wall of rock
 				set("Cliff", x, z, a, 0, 0, 0, { s = 0.8 })
-				set("Boulder1", x, z, a, -18, 8, 20)
+				set("Boulder3", x, z, a, -18, 8, 20)
 				set("SawLog", x, z, a, 6, 14, 8, { s = 0.6 })
 			end,
 			function(x, z, a) -- two stumps and a log
@@ -1534,8 +1590,8 @@ return function(centre, id, only)
 			function(x, z, a) -- wood for the winter that nobody came back for
 				set("WoodPile", x, z, a, -6, 0, 0)
 				set("WoodPile", x, z, a, 4.4, 0.4, 3)
-				set("Snag", x, z, a, 13, 1, 0, { s = 0.8 })
-				set("Boulder1", x, z, a, -15, -1, 60)
+				set("Boulder3", x, z, a, 14, 1, 0)
+				set("Boulder3", x, z, a, -15, -1, 60, { s = 0.9 })
 			end,
 		}
 		local ORDER, spots = { 1, 2, 6, 3, 4, 1, 5, 2, 7, 6 }, {}
@@ -1557,7 +1613,7 @@ return function(centre, id, only)
 				loops += 1
 				table.insert(spots, { x, z })
 				KINDS[ORDER[(loops - 1) % #ORDER + 1]](x, z, b:r(0, 360))
-				b:clear(x, z, 21)
+				b:clear(x, z, 25)
 			end
 		end
 	end)
@@ -1633,10 +1689,10 @@ return function(centre, id, only)
 		end
 	end)
 	b:group("Stumps", function()
-		b:scatter(26, 7, function(x, z)
+		b:scatter(12, 9, function(x, z)
 			return way(x, z) > 5 and creek(x, z) > 14 and anyHouse(x, z) > 8 and not near(x, z, 10) and (K.toBox(x, z, -166, 12, 78, 72) == 0 or K.toBox(x, z, 292, -60, 48, 44) == 0 or K.toBox(x, z, 196, 236, 66, 56) == 0)
 		end, function(x, z)
-			f:raise(b:pick({ "Stump1", "Stump2", "Stump2", "Stump3" }), lies(x, z, b:r(0, 360), -0.4), { s = b:r(0.85, 1.1) })
+			f:raise("Stump1", lies(x, z, b:r(0, 360), -0.4), { s = b:r(0.85, 1.1) })
 		end)
 	end)
 	task.wait()
@@ -1723,29 +1779,40 @@ return function(centre, id, only)
 		patch(70, function(x, z)
 			return not cut(x, z) and way(x, z) > 4
 		end, { { "Brush1", 3, 0.7, 1.1 }, { "Brush2", 2.4, 0.8, 1.2 }, { "Sapling", 3, 0.6, 1.1 } })
-		patch(80, function(x, z)
-			return way(x, z) > 2
-		end, { { "Sticks", 2, 0.8, 1.3 }, { "Bough", 2.4, 0.8, 1.2 }, { "Stones", 1.6, 0.7, 1.2 } })
+		patch(30, function(x, z)
+			return way(x, z) > 7
+		end, { { "Bough", 2.4, 0.8, 1.2 } })
 	end)
 	b:group("Boulders", function()
-		b:scatter(30, 7, function(x, z)
-			return open(x, z, 4) and not near(x, z, 9) and bare(x, z, 6)
+		b:scatter(16, 10, function(x, z)
+			return open(x, z, 4) and not near(x, z, 11) and bare(x, z, 6) and anyHouse(x, z) > 13 and way(x, z) > 8
 		end, function(x, z)
-			f:lay(b:pick({ "Boulder1", "Boulder2", "Boulder2" }), lies(x, z, b:r(0, 360), -0.7), b:r(0.7, 1.2))
+			f:lay("Boulder3", lies(x, z, b:r(0, 360), -0.8), b:r(0.8, 1.04))
 		end)
 	end)
-	b:group("Creek", function() -- stones along the water, never across it
+	local function workplace(x, z) -- between a jam and its winch, where the logs come out
+		for _, p in JAMS do
+			local from, to = V3(p[1], 0, p[2]), V3(p[4], 0, p[5])
+			local line = to - from
+			local on = from + line * math.clamp((V3(x, 0, z) - from):Dot(line) / line:Dot(line), 0, 1)
+			if (V3(x, 0, z) - on).Magnitude < 17 then
+				return true
+			end
+		end
+		return false
+	end
+	b:group("Creek", function() -- rocks along the water, few and large, never across it
 		for _, list in { SOUTH, WEST, EAST } do
 			for i = 1, #list - 1 do
 				local a, c = list[i], list[i + 1]
 				local far = V3(c[1] - a[1], 0, c[2] - a[2])
-				local n = math.round(far.Magnitude / 13)
+				local n = math.round(far.Magnitude / 30)
 				for j = 0, n - 1 do
 					local u = V3(a[1], 0, a[2]) + far * ((j + b:r(0.1, 0.9)) / n)
-					local side = far.Unit:Cross(V3(0, 1, 0)) * (b.rng:NextNumber() < 0.5 and -1 or 1) * b:r(list == SOUTH and 6 or 4.4, list == SOUTH and 11 or 8)
+					local side = far.Unit:Cross(V3(0, 1, 0)) * (b.rng:NextNumber() < 0.5 and -1 or 1) * b:r(list == SOUTH and 13 or 8, list == SOUTH and 20 or 12)
 					local x, z = u.X + side.X, u.Z + side.Z
-					if math.max(math.abs(x), math.abs(z)) < 380 and b:free(x, z, 2) and way(x, z) > 2 and bare(x, z, 2.4) then
-						f:lay(b:pick({ "Boulder1", "Boulder2", "Boulder2", "Stones", "Stones" }), lies(x, z, b:r(0, 360), -0.5), b:r(0.6, 1.1))
+					if math.max(math.abs(x), math.abs(z)) < 380 and b:free(x, z, 4) and way(x, z) > 4 and bare(x, z, 4) and not workplace(x, z) then
+						f:lay("Boulder3", lies(x, z, b:r(0, 360), -0.8), b:r(0.75, 1.02))
 					end
 				end
 			end
@@ -1781,8 +1848,8 @@ return function(centre, id, only)
 	end
 	b:point(b.points, "CryptidSpawn", -16, -208)
 	b:spread("Items", { -- outside. Those in the houses are added below
-		{ 26, 176 }, { 84, 92 }, { 168, 92 }, { 140, 40 }, { -120, 38 }, { -160, 22 }, { -216, 50 }, { -100, 88 }, { -176, -28 }, { -216, -150 }, { -188, -126 }, { 180, -170 }, { 200, -138 }, { -184, 182 }, { -158, 194 }, { 16, 206 }, { 110, 212 }, { 146, -72 }, { -26, -86 }, { 14, -120 }, { -206, -76 },
-		{ 34, -200 }, { 300, 110 }, { 312, 30 }, { 290, -52 }, { 310, -72 }, { 310, -166 }, { 268, -250 }, { 190, -290 }, { 14, -312 }, { -34, -312 }, { -204, -286 }, { -292, -258 }, { -304, -300 }, { -308, -124 }, { -276, 52 }, { -304, 186 }, { -250, 278 }, { -84, 312 }, { 50, 306 }, { 90, 316 }, { 176, 284 }, { 270, 276 }, { 268, 180 }, { 150, 256 },
+		{ 26, 176 }, { 84, 92 }, { 168, 92 }, { 140, 40 }, { -120, 38 }, { -160, 22 }, { -216, 50 }, { -100, 88 }, { -176, -28 }, { -216, -150 }, { -188, -126 }, { 180, -170 }, { 200, -138 }, { -210, 194 }, { -158, 194 }, { 16, 206 }, { 110, 212 }, { 146, -72 }, { -26, -86 }, { 14, -120 }, { -206, -76 },
+		{ 34, -200 }, { 300, 110 }, { 312, 30 }, { 290, -52 }, { 310, -72 }, { 300, -176 }, { 268, -250 }, { 190, -290 }, { 14, -312 }, { -34, -312 }, { -204, -286 }, { -292, -258 }, { -304, -300 }, { -308, -124 }, { -276, 52 }, { -304, 186 }, { -250, 278 }, { -84, 312 }, { 50, 308 }, { 90, 316 }, { 176, 284 }, { 270, 276 }, { 268, 180 }, { 150, 256 },
 	})
 	for _, p in f.items do
 		K.put("Part", { Name = tostring(#b.points.Items:GetChildren() + 1), Size = ONE, CFrame = CF(p), Anchored = true, Transparency = 1, CanCollide = false, CanQuery = false, CanTouch = false }, b.points.Items)
@@ -1790,7 +1857,7 @@ return function(centre, id, only)
 	local flares = {}
 	for i, w in WAYS do -- on the ways, never two close together
 		local x, z = (w[1] + w[3]) / 2, (w[2] + w[4]) / 2
-		local ok = math.abs(x) < 330 and creek(x, z) > 14 and anyHouse(x, z) > 2 and bare(x, z, 1.4)
+		local ok = math.abs(x) < 330 and (V3(x, 0, z) - V3(103, 0, 110)).Magnitude > 16 and creek(x, z) > 14 and anyHouse(x, z) > 2 and bare(x, z, 1.4)
 		for _, q in flares do
 			ok = ok and (q[1] - x) ^ 2 + (q[2] - z) ^ 2 > 44 ^ 2
 		end
