@@ -2,6 +2,7 @@
      local rain = Rain.new(1)    0 = none, 1 = the steady rain of a wet season
      rain:step(camera, dt)       every frame
      rain:destroy()
+     Under a roof a tile is only wet if its four corners are free too: one whose middle lay just outside a wall rained into the room (28 Dec 2026).
      The sky over the camera is a sheet of 7 x 7 tiles with the camera under the middle one. A tile with a roof or a tree under it stays dry,
      and so does the middle one: a drop right in front of the lens was a white bar over the whole picture (27 Dec). ]]
 local Rain = {}
@@ -52,12 +53,28 @@ function Rain.new(power)
 	return self
 end
 
+local DOWN = V3(0, 4 - HIGH, 0)
+local function open(self, sky)
+	if workspace:Raycast(sky, DOWN) then
+		return false
+	end
+	if self.under then
+		for x = -1, 1, 2 do
+			for z = -1, 1, 2 do
+				if workspace:Raycast(sky + V3(x * TILE / 2, 0, z * TILE / 2), DOWN) then
+					return false
+				end
+			end
+		end
+	end
+	return true
+end
 local function place(self, tile, at, ahead)
 	local sky = V3(at.X + tile.x, at.Y + HIGH, at.Z + tile.z)
 	tile.part.CFrame = CF(sky - V3(0, HIGH / 2 - 1, 0))
 	-- anything between the sky and our eyes keeps the ground under it dry
 	local seen = tile.x * ahead.X + tile.z * ahead.Z > -20 and (tile.x ~= 0 or tile.z ~= 0) -- nothing is spent on the sky behind us
-	tile.rain.Enabled = self.power > 0 and seen and workspace:Raycast(sky, V3(0, 4 - HIGH, 0)) == nil
+	tile.rain.Enabled = self.power > 0 and seen and open(self, sky)
 end
 
 function Rain:step(camera, dt)
@@ -67,6 +84,7 @@ function Rain:step(camera, dt)
 	if self.power <= 0 then
 		return
 	end
+	self.under = workspace:Raycast(eye + V3(0, HIGH, 0), DOWN) ~= nil
 	if not self.eye or (eye - self.eye).Magnitude > 9 then -- the picture was cut: no drops from the last place
 		for _, tile in self.tiles do
 			tile.rain:Clear()

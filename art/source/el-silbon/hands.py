@@ -99,6 +99,9 @@ VIEW = {
     ],
 }
 
+import pulls_view                      # Pull, PullLow and Chill: where his left hand holds something it is the hand of the body
+VIEW["Acts"].update(pulls_view.acts(VIEW))
+
 
 def layers(q):
     """Which numbers hold at one moment of one move."""

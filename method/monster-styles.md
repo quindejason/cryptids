@@ -27,7 +27,7 @@ Brady, 26 Dec 2026: the monsters "all slap you, and their ability just makes the
 | Yeti | 1 | 1 | footprints / blind downhill | juniper | Fits |
 | Wendigo | 1 | 1 | hard to see in a gust / fire | hot fat | Fits. Its item and its drawback are the same idea, fire, and that is good |
 | El Silbón | 1 | 1 | quiet steps / his whistle | whip | **Half over:** the sack gets slower and wider with everybody in it. Nobody is told |
-| Krampus | 1 | 1, but the longest: lock on, throw, reel in, heave, a friend helps, trees break it | looks like a costume / his bells | hand bell | **One over:** the bowls of sweets (faster, but he sees you) |
+| Krampus | 1 | 1, but the longest: lock on, throw, reel in, heave, a friend helps, trees break it | looks like a costume / his bells | hand bell | **Since 28 Dec two abilities:** the chain, and The Naughty List (6 s he sees whoever slipped at a task last, his bells ring loud). The bowls of sweets are gone |
 | Mothman | 1 | 1 | sees lights / light draws him | storm lamp | **Half over:** he also never touches water (replaced 28 Dec) |
 | Chupacabra | 1 | the old one | the old one | **none** | **Under:** the hop, smells the hurt / afraid of water, a bucket of water. Water twice, like the Wendigo's fire |
 | Skinwalker | 1 | 1 | as thin as a person / blue doors | bag of salt (on branch `double`) | **Fits.** It was one under until the salt |

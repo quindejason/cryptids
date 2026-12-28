@@ -97,6 +97,15 @@ local function chaseEnds(s, how, now)
 		s.chaseFrom = nil
 	end
 end
+-- It has them in its hand or right in front of it, whatever look() sees: a chase from here on, until it has lost them again
+function Combat.chased(s, gap)
+	s.seenAt = os.clock()
+	if not s.chaseFrom then
+		s.chaseFrom, s.chaseGap = s.seenAt, gap
+	end
+	s.lostUntil = 0
+	s.char:SetAttribute("LostUntil", nil)
+end
 function Combat.look()
 	local c, now, Chase = Actors.cryptid(), os.clock(), Config.Chase
 	for _, s in Actors.survivors() do
@@ -106,6 +115,9 @@ function Combat.look()
 		end
 		local distance, dot = facing(c, s)
 		local smoke = now < (s.smokeUntil or 0) and distance > 8 -- Game/Charms
+		if s.pulled or s.hidden and s.found then -- it knows where they are (Game/Hides): nobody has got away yet
+			s.seenAt = now
+		end
 		if not (s.hidden and not s.found) and not smoke and distance < Chase.Near * 1.8 and (dot > -0.2 or distance < 12) and clearView(c, s) then
 			s.seenAt = now
 			if not s.chaseFrom and distance < Chase.Near and dot > 0.5 and c.root.AssemblyLinearVelocity.Magnitude > 6 then
@@ -131,6 +143,16 @@ Combat.free = canAct -- Game/Pounce
 
 local function setReady(c, attribute, at)
 	c.char:SetAttribute(attribute, workspace:GetServerTimeNow() + (at - os.clock()))
+end
+
+-- Two abilities are never used right after each other: call it when the first one happens (Second.Apart). The second one does the same to the first in its own file
+local function apart(c)
+	local second = Config.Cryptids[c.char:GetAttribute("CryptidId")].Second
+	local at = os.clock() + (second and second.Apart or 0)
+	if second and second.Apart and (c.secondAt or 0) < at then
+		c.secondAt = at
+		setReady(c, "SecondReadyAt", at)
+	end
 end
 
 -- He can neither attack nor use his ability until then. onlyAbility: he can still attack
@@ -504,6 +526,10 @@ end
 -- quiet: a pounce asks again and again, and only what it really catches counts.
 function Combat.attack(c, quiet, low)
 	local now = os.clock()
+	if c.burrow then -- under the snow this key brings him up
+		Combat.Second.Yeti.stop(c)
+		return false
+	end
 	if c.mask and Combat.burst and not quiet and canAct(c, now) then -- the Skinwalker jumps out of the skin it wears (Game/Pounce)
 		return Combat.burst(c)
 	end
@@ -1026,6 +1052,7 @@ local function link(c, s, A)
 	lands(c, o)
 	c.abilityAt = math.max(c.abilityAt, now + L.Rest)
 	setReady(c, "AbilityReadyAt", c.abilityAt)
+	apart(c)
 	if how == "snap" then
 		c.stunnedUntil = math.max(c.stunnedUntil, now + L.Stun)
 		c.immuneUntil = math.max(c.immuneUntil, c.stunnedUntil + 1)
@@ -1117,6 +1144,7 @@ function Abilities.Krampus(c, value)
 			end
 		end
 		lands(c, o)
+		apart(c)
 		local at = (c.root.CFrame * CFrame.new(-1.2, 1.2, -1.4)).Position
 		local dir = target and (target.root.Position - at).Unit or c.root.CFrame.LookVector
 		if not target and type(value) == "table" and typeof(value.look) == "Vector3" and value.look.Magnitude > 0.9 and value.look.Magnitude < 1.1 then
@@ -1232,6 +1260,7 @@ do
 	local T = { cast = cast, begins = begins, lands = lands, setReady = setReady }
 	Combat.Second.Wendigo = require(script.Parent.Hunger)(Combat, T)
 	Combat.Second.ElSilbon = require(script.Parent.Chill)(Combat, T)
+	Combat.Second.Yeti = require(script.Parent.Burrow)(Combat, T)
 end
 function Combat.second(c)
 	local now, id = os.clock(), State:GetAttribute("Cryptid")

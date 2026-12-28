@@ -31,7 +31,7 @@ local function lamp(color, bright, range)
 	local at = View.make("Part", { Name = "KillLamp", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one * 0.1 }, nil)
 	return at, View.make("PointLight", { Color = color, Brightness = bright, Range = range, Shadows = false }, at), bright
 end
-local BRIGHT = { Wendigo = 0.15, Yeti = 0.3, Krampus = 1.15, ElSilbon = 0.4 } -- snow throws the light back
+local BRIGHT = { Wendigo = 0.15, Yeti = 0.5, Krampus = 1.15, ElSilbon = 0.4 } -- snow throws the light back
 local CLOSE = { Krampus = true } -- black fur on snow: the lamp hangs right before him, so that it lights him and not the ground
 local key, keyLight, keyBright = lamp(Color3.fromRGB(196, 208, 230), 0.6, 30)
 local rim, rimLight, rimBright = lamp(Color3.fromRGB(150, 178, 220), 0.75, 24)
@@ -49,6 +49,20 @@ local function lit(much, mid)
 	end
 end
 
+-- Whoever is caught loses their torch, and a face with black fur round it was a black patch right before their eyes: a little moonlight on it, for this player only.
+local FACE = { Krampus = 1.5 }
+local cold, coldLight = lamp(Color3.fromRGB(196, 208, 230), 0, 13)
+local function shown(face, camera, bright)
+	if (cold.Parent ~= nil) ~= (face ~= nil) then
+		cold.Parent = face and workspace or nil
+	end
+	if face then
+		local eye = camera.CFrame
+		cold.Position = face.Position:Lerp(eye.Position, 0.55) + eye.RightVector * 1.5 + Vector3.new(0, 2, 0)
+		coldLight.Brightness = bright
+	end
+end
+
 local function smooth(x)
 	x = math.clamp(x, 0, 1)
 	return x * x * (3 - 2 * x)
@@ -60,6 +74,12 @@ local THIN = 0.88
 local plants, plantsOf, close, faded = {}, nil, {}, {}
 local caught = false -- true = who has me is listed for; a place = listed for him while he counts there
 local lane = {} -- those that the camera itself passes on its way around: thin from the start, or it would fly through them
+-- The walls of a house: rays feel its blocks, so the camera stays out of it. A kill beside one made the whole house vanish.
+-- Asked when somebody is caught, not while the map comes in: then the floor may not be there yet.
+local function wall(p)
+	local of = p.Parent
+	return math.max(p.Size.X, p.Size.Z) > 12 and (of:FindFirstChild("Floor") or of:FindFirstChild("Roof")) ~= nil
+end
 local function plant(p)
 	if p:IsA("BasePart") and not p.CanQuery and not p.CanCollide and p.Transparency < 0.9 and p.Size.Y > 2.4 and math.max(p.Size.X, p.Size.Y, p.Size.Z) < 40 then
 		table.insert(plants, p)
@@ -112,7 +132,7 @@ end
 local function around(at, far)
 	close = {}
 	for _, p in plants do
-		if p.Parent and (p.Position - at).Magnitude < far then
+		if p.Parent and (p.Position - at).Magnitude < far and not wall(p) then
 			table.insert(close, p)
 		end
 	end
@@ -326,6 +346,8 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		field()
 		local monster = View.playing() and char:GetAttribute("BeingKilled") and View.cryptid()
 		local face = monster and monster:FindFirstChild("Head")
+		local bright = face and FACE[monster:GetAttribute("CryptidId")]
+		shown(bright and face or nil, camera, bright)
 		if char:GetAttribute("Counting") and not face then -- he bends over his sack, his eyes between the leaves: only those right before them
 			local eye = camera.CFrame.Position
 			if not caught or (eye - caught).Magnitude > 3 then

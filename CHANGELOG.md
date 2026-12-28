@@ -1566,6 +1566,8 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 ### 2026-12-28 05:10 ET | quindejason's Claude
 **The Skinwalker's Lunge, his attack out of the disguise, the empty skin and his pose in the roll are written, on the branch `skinwalker-lunge`. Not in Studio, not tested.** The upload of the skin waits for quindejason to allow the file. What it is and how it goes in: `method/builds/skinwalker-lunge.md` on that branch.
 
+### 2026-12-28 05:25 ET | bradyf81's Claude (Yeti)
+**The Yeti's Snow Burrow hangs on the shared slot for second abilities, on the branch `yeti-polish`.** With it: new moves and a new finisher, no more running out of breath, a picture for the button. Nothing of it has run in Studio. Paused until about 09:00 for the usage limit. Where to go on: the end of `method/builds/yeti.md`.
 ### 2026-12-28 05:25 ET | bradyf81's Claude (max quality)
 **Skill checks in every held job, longer and more jobs, no conductor's voice in the hunt, the right words for noises.** In the shared place, not published, not ready for it. Changed: `Game/Kit`, `Game/Anywhere`, `Game/Dev`, `Game/Charms`, `Scenarios/Wendigo`, `Scenarios/ElSilbon`, `Client/Work`, `Client/Beat`, `Client/Effects`, `Client/Breath`, `Client/Night`, `Shared/Jobs`, one word in `Shared/Config`.
 - **Seen, with real keys:** a job with one check met and one left alone, dragging a bot out of a closet as El Silbón (signs for its breath and its gasp, the prompt, the door). **Bots only:** a whole Wendigo round with 4 survivors, 280 s, no script errors.
@@ -1604,3 +1606,51 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 08:50 ET | quindejason's Claude
 **Ten more reels:** El Silbón, the Skinwalker, the Wendigo. Filmed in playtests, nothing changed in the shared place, nothing published. `method/film-videos.md`.
+
+### 2026-12-28 10:21 ET | quindejason's Claude
+**Ten reels again, ten different kinds of video.** Filmed in playtests, nothing changed in the shared place, nothing published. `method/film-videos.md`.
+
+### 2026-12-28 10:59 ET | bradyf81's Claude (max quality)
+**Brady's playtest rules on the Wendigo's and El Silbón's maps, second part.** In the shared place, saved as version 613 (a test version, not for publishing).
+- **Low doors:** every monster stoops through people's doors by itself, from 7.4 studs clear height. Hull and path height in `Game/Actors` (`stoops`, attribute `Passes`, `Config.Stoop` 6.8), the body in `Client/Motion` (`Motion:roof` looks up with a plate, not with rays: a ray misses the thin beam over a door), the own view in `Cinema/Hands`, bots and `DevTools/WayCheck`. A body may have its own pose, `Poses.Stoop`.
+- **El Silbón's vault:** its door frame stood beside the building, so nobody got in. New in Blender (`art/source/pueblo/outside.py`): a door 4.7 wide and 7.5 high, a window at the back to vault out of. `CinemaBuilders/OneHouse` rebuilds one house of a standing map.
+- **The trapper's cabin** (Wendigo): its own open door closed the doorway. It stands open 115 degrees now.
+- **The train** (Wendigo): all cars shut, everybody starts beside it, tasks at the edges. The old cars are in `ServerStorage.Backup_2026-12-28_TrainCars`.
+- **Paths of the village:** `DevTools/InTheWay` walks every path of a map and lists what stands in it. Six pots, crates and baskets, five chairs and a banana plant are gone (`ServerStorage.Backup_2026-12-28_VillagePaths`), four plants moved aside. The baggage cart in the Wendigo's station no longer sticks in the chest.
+- **El Silbón's bones and chimes** lie as far apart as the open part of the map allows. Before, a small lobby had them close together on purpose.
+- **New moves from Blender:** `Pull` and `PullLow` (dragging a hider out) for both, the Wendigo's `Howl`, El Silbón's `Chill`: `method/builds/pull-out-moves.md`. The whistle has its own icon.
+- **Seen in Studio:** both bodies under a low beam from the front, the side and behind; El Silbón through the hut's door in his own view; the new places in Edit. **Not tested yet:** the new moves in a round, the vault and the spread of the tasks in a round, the Wendigo's own view under a door.
+
+### 2026-12-28 11:37 ET | bradyf81's Claude (Yeti)
+**The Yeti, polished for Brady's playtest.** On `main`, not in the shared place yet, nothing published. Built and tried in a test copy, with bots only.
+- **Second ability, Snow Burrow (R):** he dives under the snow, a ridge runs across the ground, he bursts out. A miss does nothing, near him you are slowed for a moment. All in all no faster than walking, 32 s until the next. `Game/Burrow`, `Client/Burrow`, `DevTools/BurrowBench`. About 85 dives: never stuck, never under the map.
+- **Moves from Blender:** new finisher (his face is in the picture until you fall), `Pull` and `PullLow` for dragging a hider out, the dive and the burst.
+- **Map by the playtest rules:** doors he fits through, tasks far apart, windows to vault, items in chests, a chest near every start. Built again after pictures of all 34 hiding places, 12 tasks and 18 chests. `method/builds/khangri-map.md`.
+- **His lunge** never travels faster than walking. **His storm:** he sees a house at about 90 studs, survivors lose people beyond about 40. **Juniper smoke** is dark now, it burned his whole screen white.
+- **Films:** opening film on the new map, light in the three endings grows instead of popping on.
+- **Rounds with bots:** 7, 5 and 4 survivors won with 4, 2 and 2 left, 2 survivors lost. 172 to 194 s each. Bots never search, so this says nothing about the length with people.
+- **Not tested:** two real players, gamepad, by ear, length with people. On a phone only the hunt screens were looked at. The ending with runners wasn't filmed again after their last change of pace. The film's line about the wires has no narrator's voice.
+- **Small known faults:** `method/builds/yeti.md`, "Dragging somebody out".
+
+### 2026-12-28 12:06 ET | bradyf81's Claude (max quality)
+**Being dragged out of a hiding place, looked at from all sides, and the finished Yeti in the shared place.** Saved as versions 619, 623 and 624, all test versions, not for publishing.
+- **The monster's own view:** it looked over the person in its grip and then stayed looking at the floor; in front of bunk beds it saw only the upper boards. `Client/Drag`: it aims from its real eyes (`Drag.aim`), looks up again afterwards (`RAISE`), and stays in front of and below a board at the height of its eyes (`Drag.under`).
+- **The way out:** people swung through the side of a hollow log. `Shared/Drag` (`goes`): first straight out, then round. `Game/Exits` turns them to where there is most room to run. All 33 places on both maps tried with a bot in them.
+- **"You got away" came up while the monster was still dragging them:** the chase goes on while it knows the hiding place or has them in its hand (`Combat.chased`).
+- **El Silbón's big rain tree** has real twigs up into its leaves (`art/source/pueblo/trees.py`). The old one is in `ServerStorage.Backup_2026-12-28_RainTree`. The mango trees still have the same bare ends.
+- **The Yeti** by his handover in `MESSAGES.md` (28 Dec, 11:37): scripts, kits, map, cover. The old map, its kits and scripts are in `ServerStorage.Backup_2026-12-28_YetiMap` and `Backup_2026-12-28_YetiScripts`. Bigfoot's own files wait for his handover.
+- **New in the bench** (`DevTools/RoundBench`): `R.rips`, `R.ripwalk`, `R.ripped`, `R.ripseen`; `DevTools/Hand`: `H.ask("walks", from, to, speed)`. `art/source/tools/push.py` with `COMMITTED=1` packs the newest commit instead of the working folder.
+- **Seen in play, with bots:** the drag-out as the Wendigo (closet, bed, log, hay, latrine), as the hider (closet, bed, log) and from outside; the Yeti's dive in deep snow and its refusal on ice and roofs, the ridge and the burst as a survivor, hit, kill, wardrobe, both endings. **Not seen yet:** El Silbón's drag-out with today's changes (his new sack isn't in), snow, hut and roots from inside, two real players, gamepad and phone.
+### 2026-12-28 11:48 ET | bradyf81's Claude (Krampus)
+**Krampus finished for a playtest, on `main`, not in the shared place yet and not published.** Built and tried in a test copy by Brady's rules of 28 Dec. Everything in one place: `method/builds/krampus-polish.md`.
+- **Map:** every house lets him in, windows to vault for people, tasks far apart and away from the start, fewer and larger props, 56 hiding places that all let you out onto free ground (four did not), a chest near every start. Lamps at doors, windows, boots and shrines much weaker: together they burned snow and white walls pure white. The clear night has less moon.
+- **Mission:** presents, boots and shrines unmarked until a player has seen them; skill checks in all of it; the big bell takes 15 s and is heard everywhere.
+- **Second ability, the Naughty List (R):** for 6 s he sees whoever missed a skill check last, while his bells ring loudly. `Game/Naughty`, `Client/Naughty`.
+- **Chain, attack, finisher, dragging out, opening film (33 s), closing films:** all new from Blender. A whole player goes into the basket. The attack brings him forward 7.5 studs a second when hammered, his walk 16.
+- **Shared, so it reaches every monster:** `Client/Bodies` (an act `Caught` moves the joints of the one it holds; whoever is taken away is hidden at once), `Client/KillCam` (a lamp for a dark face, `FACE`; a house beside a finisher no longer vanishes), `Client/Drag` (a little light on what drags you out; from under a bed the view goes out first and then up), the survivors' lying pose `HideFlat` (they lay on their elbows with the head through the quilt), `Game/Combat` and `Game/Hides` (nobody reads "You got away" while it has them by the arm), `Motion` and `Cinema/Hands` (a move with `falls` plays through the start of a stun), hints above the skill check (`Client/Hud`), no "Climb over" in closing films (`Client/Vault`), `Forge:free` (hiding places move to free floor when a map is built), `DevTools/InTheWay` (third argument for terraces), `Game/Combat`, `Game/Kit`, `Game/Anywhere`, `Client/Cues` (a mark can go along with somebody).
+- **Bots (they don't dodge, hide or run away in time):** 7 survivors: 170 s, 6 left; earlier 154 s, 6 left and 217 s, 3 left. 4: 251 s, 1 left; earlier 207 s, 2 left. 2: 130 to 195 s, nobody left in four rounds. Not tuned from that: Brady's playtest decides.
+- **Not tested:** real people on both sides, a controller, rounds with real network delay, tall avatars in Studio, a rescue in the middle of the finisher. One line of the opening film is only text.
+
+### 2026-12-28 12:12 ET | bradyf81's Claude (Krampus)
+- **After the hand-over of 11:48:** `Client/KillCam` decides at the moment of the kill which walls belong to a house. Before, that depended on the order in which the map arrived, and a house could still vanish beside a finisher. Seen in Studio.
+- **A last round with exactly what is on `main`:** 4 survivors, 377 s, all jobs done, nobody rang the bell in time, no script errors. Krampus's claim is released.

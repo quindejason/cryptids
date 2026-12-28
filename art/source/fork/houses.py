@@ -268,7 +268,7 @@ def BunkStilts():
     h.put("Closet", (-5.0, D / 2 - 2.2, F), 0); h.put("Closet", (W / 2 - 2.2, -D / 2 + 3, F), -90)
     h.put("Chest", (8.6, D / 2 - 2, F), 0)
     h.put("PegShort", (3.9, -D / 2 + .5, F + 5.8), 180)
-    h.put("CardTable", (8.6, -1.2, F), 12)
+    h.put("CardTable", (8.6, -1.7, F), 12)
     ties(h, W, D, E, 7.6, skip=((-17, -14), (14, 17)))
     h.mark("candle", (8.8, -1.4, F + 3.25))
     h.mark("lamp", (-8, 0, E - .4), 0, tag="hang"); h.mark("lamp", (14, 0, E - .4), 0, tag="hang")
@@ -296,8 +296,8 @@ def BunkRuin():
     h.roof(-W / 2, W / 2, -D / 2, D / 2, E, p, "shake", 1.5, 1.4, holes=[(-11, -2.4, 3.4, 11.6, -1), (6, 11, 1.6, 6.4, 1), (17, W / 2 + 1.4, 6, 12, -1)], sag=1.5, miss=.09)
     for a, b in (((-12.7, -8.4, .8), (-11.6, 1.8, 11)), ((12.8, -9.6, .8), (12.2, -2.6, 9.6)), ((-14, 3, .8), (-8, 7, 6))):    # fallen rafters
         h.beam(a, b, (.36, .6))
-    h.put("StoveFallen", (7.6, 5.4, F), 30)
-    h.put("Bunk", (-19.6, D / 2 - 5.2, F), 0); h.put("Bunk", (-13.4, D / 2 - 5.2, F), 0); h.put("BunkBroken", (17.6, -7.0, F), 80)
+    h.put("StoveFallen", (5.4, 5.4, F), 30)
+    h.put("Bunk", (-19.6, D / 2 - 5.2, F), 0); h.put("Bunk", (-13.4, D / 2 - 5.2, F), 0); h.put("BunkBroken", (17.6, -5.2, F), 80) # clear of the window
     h.put("Closet", (-20.6, -8.6, F), 90); h.put("Closet", (18.8, D / 2 - 2.2, F), 0)
     h.put("Chest", (12.6, D / 2 - 2.2, F), 0)
     h.put("Boulder2", (.4, -5.2, F - .5), 10); h.put("Boulder2", (8.4, -7.0, F - .1), 185);

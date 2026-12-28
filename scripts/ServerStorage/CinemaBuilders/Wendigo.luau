@@ -992,15 +992,7 @@ return function(centre, id)
 		b:point(b.points.SurvivorSpawns, tostring(i), 20 + ((i - 1) % 5) * 5, i <= 5 and 24 or 30)
 	end
 	b:point(b.points, "CryptidSpawn", -112, -232) -- out of the wood behind the camp
-	-- two more places to start for each side, so that no two rounds begin alike, and always about 290 studs apart
-	b.points.SurvivorSpawns:SetAttribute("Starts", "CryptidSpawn,CryptidSpawn2") -- where he may start when they start here. The rounds read it
-	for name, v in { SurvivorSpawnsB = { 206, 60, 5, -6, "CryptidSpawn,CryptidSpawn3" }, SurvivorSpawnsC = { -88, 76, 5, 7, "CryptidSpawn2" } } do
-		local folder = K.put("Folder", { Name = name }, b.points)
-		folder:SetAttribute("Starts", v[5])
-		for i = 1, 10 do
-			b:point(folder, tostring(i), v[1] + ((i - 1) % 5 - 2) * v[3], v[2] + (i <= 5 and 0 or v[4]))
-		end
-	end
+	-- the survivors always begin beside the train (Brady, 28 Dec 2026). He has three places to come from, each about 240 studs away or more
 	b:point(b.points, "CryptidSpawn2", 156, -234) -- from behind the wreck
 	b:point(b.points, "CryptidSpawn3", -80, 238) -- from the wood in the south
 	b:spread("Items", {
@@ -1032,6 +1024,7 @@ return function(centre, id)
 	f:seat()
 	f:diary()
 	local tasks = require(script.Parent.WendigoTasks)(b.map)
+	require(script.Parent.SidingStart)(b.map) -- the cars shut, one start beside the train
 	return b:finish() .. " " .. tasks .. (" Missing models: %s. Hides %d, boxes %d, items %d, flares %d, trees %d, topples %d, ground %d, lost %d, wood %d, mouths %d"):format(
 		table.concat(missing, ", "), b.hides or 0, f.boxes, #b.points.Items:GetChildren(), #flares, #trunks, topples, grown, losts, #wood, #mouths:GetChildren())
 end

@@ -16,7 +16,7 @@ local ROOM = 160 -- prints at once, two parts each
 local SIZE = 18 -- bytes of each (Game/Scent.pack)
 local RUNS, RISE, GOES = 0.9, 0.35, 1.4 -- seconds: the trail runs from its oldest to its freshest print, one comes up, all are gone at the end
 local WARM, COLD = Color3.fromRGB(196, 122, 58), Color3.fromRGB(104, 74, 54)
-local SOLE, HEEL = Vector3.new(0.86, 0.1, 1.35), Vector3.new(0.72, 0.1, 0.72)
+local SOLE, HEEL = Vector3.new(0.72, 0.1, 1.3), Vector3.new(0.56, 0.1, 0.64) -- slim, or they read as leaves
 local CLEAR, FAINT = 0.42, 0.9 -- how much one lets through: the freshest, and the oldest
 
 local prints = {} -- { sole, heel, at, age, shows (os.clock) } or nothing in it: free
@@ -82,7 +82,7 @@ local function come(b, left)
 		local p = take()
 		p.at, p.born = at, now - age
 		p.shows = now + (first and RUNS * math.clamp(1 - age / S.Trail, 0, 1) or 0)
-		p.sole.CFrame, p.heel.CFrame = flat * CFrame.new(0, 0, -0.42), flat * CFrame.new(0, 0, 0.72)
+		p.sole.CFrame, p.heel.CFrame = flat * CFrame.new(0, 0, -0.4), flat * CFrame.new(0, 0, 0.62)
 		p.sole.Transparency, p.heel.Transparency = 1, 1
 	end
 end

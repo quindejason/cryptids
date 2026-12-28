@@ -5,7 +5,12 @@
      R.play({ "Yeti", "Bigfoot" }, 420, 6)   you are the monster and do nothing, 6 bots play, at most 420 s each. R.log fills up: how long every part took
      A closing film (Client/Closing) without playing the round: during a round, on the SERVER:
        game.ReplicatedStorage.Remotes.Effect:FireAllClients("Closing", "Wendigo", "Cart")     Start a new round afterwards, it moves the map about
-     R.now()                          where the round is ]]
+     R.now()                          where the round is
+     Dragged out of a hiding place (Game/Hides.rip), i = the number of the place (Props.Hide<i>):
+       R.rips(1, 33, 200)             you are the monster: a bot into every place, out again, how far it is away after 0.7, 1.4 and 2.1 s
+       R.ripwalk({ 1, 3 })            you are the monster: you walk up to it first, for a recording
+       R.ripped({ 1, 3 })             you are the one in there
+       R.ripseen({ { 1, 10, 3 } })    you are a survivor with 2 bots: seen from the side, { i, studs to the side, up, studs in front } ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local LogService = game:GetService("LogService")
 local R = { log = {} }
@@ -240,6 +245,138 @@ function R.whole(id, bots, times)
 		table.insert(R.log, "ALL DONE")
 	end)
 	return "running"
+end
+
+---------------------------------------------------------------- dragged out of a hiding place
+local FLAT = Vector3.new(1, 0, 1)
+local function place(i)
+	local b = workspace.ActiveMap.Props["Hide" .. i]
+	local out, inside = b:GetAttribute("Out"), b:GetAttribute("In").Position
+	return b, out.Position, inside, ((out.Position - inside) * FLAT).Unit
+end
+local function withAttribute(name, seconds)
+	local til = os.clock() + seconds
+	repeat
+		task.wait()
+		for _, m in workspace:GetChildren() do
+			if m:GetAttribute("Role") == "Survivor" and m:GetAttribute(name) and m.PrimaryPart then
+				return m
+			end
+		end
+	until os.clock() > til
+end
+function R.walk(to, near, seconds) -- like a thumb on the stick, right after the default controls
+	local lp, there, til = game.Players.LocalPlayer, false, os.clock() + seconds
+	local RunService = game:GetService("RunService")
+	RunService:BindToRenderStep("BenchWalk", Enum.RenderPriority.Input.Value + 5, function()
+		local d = (to - lp.Character.PrimaryPart.Position) * FLAT
+		there = d.Magnitude < near
+		lp:Move(there and Vector3.zero or d.Unit, false)
+	end)
+	repeat
+		task.wait()
+	until there or os.clock() > til
+	RunService:UnbindFromRenderStep("BenchWalk")
+	lp:Move(Vector3.zero, false)
+	return there
+end
+function R.rips(from, to, seconds)
+	local me, out, began = game.Players.LocalPlayer.Character, {}, os.clock()
+	for i = from, to do
+		if os.clock() - began > seconds or not workspace.ActiveMap.Props:FindFirstChild("Hide" .. i) then
+			table.insert(out, `stopped at {i}`)
+			break
+		end
+		R.dev:FireServer("Hide", i)
+		local who = withAttribute("Hiding", 1.6)
+		task.wait(1.1)
+		R.dev:FireServer("Rip", 3.5, 0, true)
+		local til = os.clock() + 2.5
+		repeat
+			task.wait()
+		until not who or not who:GetAttribute("Hiding") or os.clock() > til
+		local far = {}
+		for n = 1, 3 do
+			task.wait(0.7)
+			far[n] = who and math.round(((who.PrimaryPart.Position - me.PrimaryPart.Position) * FLAT).Magnitude) or "-"
+		end
+		table.insert(out, `{i} {place(i):GetAttribute("Kind")} {who and "" or "NOBODY IN IT"} {who and who:GetAttribute("Hiding") and "STILL IN THERE" or ""} {table.concat(far, " ")}`)
+		R.dev:FireServer("Clock", 1500)
+	end
+	return table.concat(out, "\n") .. "\n" .. R.errors()
+end
+function R.ripwalk(list)
+	local me, out, began = game.Players.LocalPlayer.Character, {}, os.clock()
+	for _, i in list do
+		local _, front, inside, way = place(i)
+		local wall = workspace:Raycast(front + Vector3.new(0, 2, 0), way * 16)
+		R.dev:FireServer("Hide", i)
+		R.H.go(front + way * (wall and wall.Distance - 2.5 or 16) + Vector3.new(0, 4, 0), inside)
+		task.wait(1)
+		local walks = os.clock() - began
+		R.walk(front + way * 1.6, 0.8, 2.5)
+		task.wait(0.25)
+		R.dev:FireServer("Rip", false, 0, true)
+		local til = os.clock() + 2.5
+		repeat
+			task.wait()
+		until me:GetAttribute("Dragging") or os.clock() > til
+		table.insert(out, string.format("%d walks at %.2f, pulls at %.2f", i, walks, os.clock() - began))
+		task.wait(2.6)
+		R.dev:FireServer("Clock", 1500)
+	end
+	return table.concat(out, "\n") .. "\n" .. R.errors()
+end
+function R.ripped(list, d) -- it comes walking from d studs away (12)
+	local me, out, began = game.Players.LocalPlayer.Character, {}, os.clock()
+	R.dev:FireServer("Perk", "God", true)
+	for _, i in list do
+		local _, front, _, way = place(i)
+		R.dev:FireServer("Clock", 1500)
+		R.H.hide(i, true)
+		task.wait(1.6)
+		local params = RaycastParams.new()
+		params.FilterDescendantsInstances = { me, R.mon() }
+		local wall = workspace:Raycast(front + Vector3.new(0, 3, 0), way * (d or 12), params)
+		R.H.ask("walks", front + way * (wall and wall.Distance - 2.5 or d or 12), front + way * 2, 9)
+		local til = os.clock() + 5
+		repeat
+			task.wait()
+		until ((R.mon().PrimaryPart.Position - front) * FLAT).Magnitude < 3 or os.clock() > til
+		task.wait(0.35)
+		R.dev:FireServer("Rip", false, 0, true)
+		til = os.clock() + 3
+		repeat
+			task.wait()
+		until me:GetAttribute("Pulled") or os.clock() > til
+		table.insert(out, string.format("%d %s pulled at %.2f", i, tostring(me:GetAttribute("Hiding")), os.clock() - began))
+		task.wait(1.15)
+		R.walk(me.PrimaryPart.Position + workspace.CurrentCamera.CFrame.LookVector * FLAT * 40, 1, 2)
+	end
+	return table.concat(out, "\n") .. "\n" .. R.errors()
+end
+function R.ripseen(list)
+	local out, began, camera = {}, os.clock(), workspace.CurrentCamera
+	for _, w in list do
+		local _, front, _, way = place(w[1])
+		local from = front + way * 3 + Vector3.new(0, w[3], 0)
+		local eye = front + way * (w[4] or 5) + way:Cross(Vector3.yAxis) * w[2] + Vector3.new(0, w[3], 0)
+		local wall = workspace:Raycast(from, eye - from)
+		eye = wall and wall.Position + wall.Normal * 0.5 or eye
+		camera:SetAttribute("TestEye", CFrame.lookAt(eye, front + way * 1.5 + Vector3.new(0, 1.6, 0)))
+		R.dev:FireServer("Clock", 1500)
+		R.dev:FireServer("Hide", w[1])
+		task.wait(1.6)
+		R.dev:FireServer("Rip", 3.5, 0, true)
+		local who = withAttribute("Pulled", 2)
+		table.insert(out, string.format("%d pulled at %.2f %s", w[1], os.clock() - began, tostring(who)))
+		task.wait(2.2)
+		R.H.ask("monster", CFrame.new(workspace.ActiveMap.WorldPivot.Position + Vector3.new(200, 8, 200)), 3, true)
+		task.wait(0.3)
+		R.H.ask("free")
+	end
+	camera:SetAttribute("TestEye", nil)
+	return table.concat(out, "\n") .. "\n" .. R.errors()
 end
 
 return R

@@ -195,3 +195,13 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **Try every move of a player once with real keys.** The benches call the move and never saw this.
 - **A film that measures the ground at a tree, a rock or a house measures the thing itself as soon as the map gives it more parts.** Move the thing away first, then measure. After every change to a map, look at the films shot on it: the Wendigo's birch hung in the air for a day and Brady saw it first.
 - **A strong constraint that pushes a body along the ground becomes lift at anything steep.** Cast the body ahead first and take out the part of the push that goes into the obstacle, and limit how fast it may rise. Measure it: many attacks at woodpiles, stumps and rocks, the highest point of each.
+
+## From finishing Krampus (28 Dec 2026)
+- **Test the way out of a hiding place with a body's real shape,** not with a box around the furniture. `art/source/tools/Outs.luau` stands somebody there and lets them walk: 4 of 56 places were a trap, and `DevTools.Blocked` lists many that are none.
+- **Lamps add up with the player's own torch.** On snow a lamp that looks right by itself is a white hole with a torch beside it. Judge every lamp with the torch on, from 5 studs.
+- **A closing film that measures from a piece of furniture breaks when the furniture moves.** Measure from the thing the film is about (the boots, the bell).
+- **A body in a closing film stands stiff unless it is in `Bodies.extra`.**
+- **What the server hides, the client has to hide first.** A caught player flashed up beside the basket for two pictures, because the end of the kill arrived before the transparency did.
+- **`WorkBench.still()` holds the bots until the play test stops,** also in later rounds. Stop and start before bot rounds.
+- **With several Studio windows open, the newest recording may be another window's.** Its file name begins with the process id.
+- **A made-up number for "when the screen goes dark" belongs to the old animation.** When a move is retimed, look for every time that hangs on it: sounds, darkness, camera, the server's end.

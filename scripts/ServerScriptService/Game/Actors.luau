@@ -17,6 +17,19 @@ local Actors = { list = {}, onDeath = nil }
 -- It was a ball: the ball slid up over the edge of every fence up to 3.5 studs, so monsters walked over what survivors climb, without a jump
 -- (measured 27 Dec 2026). A flat underside stops at everything from STEP up. Nobody jumps over an obstacle any more, survivors climb (Client/Vault).
 local STEP = Config.Hop.Step
+local function stoops(char) -- it gets through every door a person gets through (Config.Stoop). The Loch Ness Monster has nothing to bend
+	local hull, tall = char:FindFirstChild("Hull"), char:GetAttribute("Tall")
+	local weld = hull and hull:FindFirstChildOfClass("Weld")
+	if not weld or not tall or char:GetAttribute("CryptidId") == "LochNess" then
+		return
+	end
+	local over = weld.C0.Y + hull.Size.Y / 2 + tall - Config.Stoop
+	if over > 0 and over < hull.Size.Y - 1 then
+		hull.Size -= Vector3.new(0, over, 0)
+		weld.C0 *= CFrame.new(0, -over / 2, 0)
+	end
+	char:SetAttribute("Passes", weld.C0.Y + hull.Size.Y / 2 + tall) -- so high a way has to be (Game/Bots)
+end
 local function shins(char)
 	local hull, root, tall = char:FindFirstChild("Hull"), char.HumanoidRootPart, char:GetAttribute("Tall")
 	if not hull or not tall or char:FindFirstChild("Shins") then
@@ -102,6 +115,7 @@ function Actors.add(char, role, player, name)
 			char:SetAttribute("Swims", true) -- Client/Eyes does the same for a player
 		end
 		if not (info and info.Swim) then
+			stoops(char)
 			shins(char)
 			Apart.monster(char, State:GetAttribute("Cryptid"))
 		end
@@ -417,6 +431,7 @@ function Actors.step(dt)
 				a.turning = nil
 			end
 		end
+		speed = a.under or speed -- the Yeti under the snow (Game/Burrow)
 		speed *= a.pace or 1 -- on Krampus's chain, both of them
 		if held then
 			speed = 0

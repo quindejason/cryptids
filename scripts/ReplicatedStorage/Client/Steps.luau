@@ -91,7 +91,7 @@ end
 function Bodies.onStep(char, foot, position, speed)
 	local root, weight = char.PrimaryPart, Weight[char:GetAttribute("CryptidId")]
 	local distance = (position - workspace.CurrentCamera.CFrame.Position).Magnitude
-	if quiet(char) or not weight or distance > weight[3] or char:GetAttribute("Masked") then
+	if quiet(char) or not weight or distance > weight[3] or char:GetAttribute("Masked") or char:GetAttribute("Burrow") == "Under" then -- (Client/Burrow makes the sound of that)
 		return
 	end
 	local mine = char == View.char()

@@ -26,7 +26,7 @@ local Do = {
 	Double = "Borrow a face",
 }
 -- The same for the second one, with the key that is its own
-local Do2 = { Double = "Spring at them", ElSilbon = "Whistle them slow", Wendigo = "Shriek, and see them breathe", Bigfoot = "Sniff for footprints", Krampus = "Open the list", Yeti = "Dig into the snow" }
+local Do2 = { Double = "Spring at them", ElSilbon = "Whistle them slow", Wendigo = "Shriek, and see them breathe", Bigfoot = "Sniff for footprints", Krampus = "Read who messed up", Yeti = "Dive under the snow" }
 local Take = { ElSilbon = "Into the sack", Krampus = "Into the basket" } -- somebody hurt is within reach
 -- Sounds of the map that survivors make, and what the monster reads. A word, never a name: it doesn't know who.
 local Known = {
@@ -87,10 +87,11 @@ local function near(char, reach)
 	return best
 end
 
+local wasReading = false
 local used, wasReady, readyAt, wasCasting = {}, false, 0, false -- used: how often this player has used each ability since they came
 -- What the monster could do now: action, words, words above, how much is left (0 to 1)
 local function moment(char, id)
-	if View.State:GetAttribute("Ending") then -- it is over for him, there is nothing left to press
+	if View.State:GetAttribute("Ending") or char:GetAttribute("Dragging") then -- it is over for him, or his hands are full: there is nothing to press
 		return nil
 	end
 	local t = workspace:GetServerTimeNow()
@@ -127,7 +128,21 @@ local function moment(char, id)
 		local left = (View.State:GetAttribute("HungerUntil") or t) - t
 		return "Second", "Follow their breath", nil, math.clamp(left / View.info().Second.Seconds, 0, 1), false, true
 	end
+	if char:GetAttribute("Burrow") == "Under" then
+		local B = View.info().Second
+		return "Second", "Burst out", nil, math.clamp(1 - (t - (char:GetAttribute("BurrowAt") or t)) / B.Seconds, 0, 1), near(char, B.Near) ~= nil
+	elseif char:GetAttribute("Burrow") then -- on his way down, or just out
+		return nil
+	end
 	local info = View.info()
+	local reads = (char:GetAttribute("Reading") or 0) - t -- Krampus and his list (Game/Naughty): the name as long as he sees them
+	if reads > 0 and not wasReading then
+		used[id .. "2"] = (used[id .. "2"] or 0) + 1
+	end
+	wasReading = reads > 0
+	if reads > 0 then
+		return "Second", char:GetAttribute("Named") or "Gone", "On the list", math.clamp(reads / info.Second.Seconds, 0, 1), false, true
+	end
 	if char:GetAttribute("Masked") then -- the Skinwalker as somebody else: to hit anybody it jumps out of them
 		local danger = Faces.danger()
 		if not danger and near(char, info.Burst.Far) then
@@ -160,7 +175,7 @@ local function moment(char, id)
 		end
 		return "Ability", Do[id] or info.Ability.Name
 	end
-	if info.Second and (char:GetAttribute("SecondReadyAt") or 0) <= t and (used[id .. "2"] or 0) < LEARNED then
+	if info.Second and (id ~= "Krampus" or char:GetAttribute("Listed")) and (char:GetAttribute("SecondReadyAt") or 0) <= t and (used[id .. "2"] or 0) < LEARNED then
 		return "Second", Do2[id] or info.Second.Name
 	end
 	return nil
@@ -199,7 +214,7 @@ function Cues.heard(position, text, range, o)
 		arcs[i] = View.make("UIStroke", { Color = View.Bone, Thickness = 1.5 }, ring)
 	end
 	table.insert(heard, {
-		key = o.key, box = box, arcs = arcs, at = position, text = text, since = os.clock(), faint = 0.3 * far / range, -- far away is fainter
+		key = o.key, part = o.part, stay = o.stay or STAY, box = box, arcs = arcs, at = position, text = text, since = os.clock(), faint = 0.3 * far / range, -- far away is fainter
 		words = View.say(box, 17, { Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 0, 20), Text = text, TextWrapped = false }),
 		far = View.tag(box, 14, { Position = UDim2.fromOffset(0, 46), Size = UDim2.new(1, 0, 0, 16), Text = math.max(5, math.round(far / 3.2 / 5) * 5) .. " m" }),
 	})
@@ -213,17 +228,40 @@ function Cues.sound(name, position, range)
 	end
 end
 
+-- Two signs on top of each other can't be read. The younger one gives way: the same word is said once, another word goes one line up. x, y: where they stand
+local function apart(h, i, x, y)
+	local up, hush = 0, false
+	local WIDE, HIGH = h.box.AbsoluteSize.X * 0.72, h.box.AbsoluteSize.Y * 1.04 -- on this screen
+	for j = #heard, 1, -1 do
+		local other = heard[j]
+		if j ~= i and other.x and math.abs(other.x - x) < WIDE and math.abs(other.y - (y - up)) < HIGH and (other.since < h.since or other.since == h.since and j < i) then
+			if other.text == h.text then
+				hush = true
+			else
+				up += HIGH
+			end
+		end
+	end
+	return up, hush
+end
+
 local function stepHeard()
 	local camera = workspace.CurrentCamera
 	local size = gui.AbsoluteSize
 	local gone = not View.playing() or View.char():GetAttribute("Killing")
+	local full = View.char() and View.char():GetAttribute("Dragging") -- it has them by the arm: no word in front of that
 	for i = #heard, 1, -1 do
 		local h = heard[i]
 		local age = os.clock() - h.since
-		if age > STAY or gone then
+		h.box.Visible = not full
+		if age > h.stay or gone or full and (h.at - camera.CFrame.Position).Magnitude < 14 then
 			h.box:Destroy()
 			table.remove(heard, i)
 			continue
+		end
+		if h.part and h.part:IsDescendantOf(workspace) then -- o.part: it goes along with somebody, for o.stay seconds
+			h.at = h.part.Position
+			h.far.Text = math.max(5, math.round((camera.CFrame.Position - h.at).Magnitude / 3.2 / 5) * 5) .. " m"
 		end
 		-- in the picture it stands on the spot; outside of it, at the edge on that side
 		local way = camera.CFrame:PointToObjectSpace(h.at)
@@ -234,9 +272,13 @@ local function stepHeard()
 			x, y = way.X >= 0 and 1e4 or -1e4, 0
 		end
 		local mx, my = size.X * 0.36, size.Y * 0.2
-		h.box.Position = UDim2.new(0.5, math.clamp(x, -mx, mx), 0.5, math.clamp(y, -my, my))
-		local clear = math.max(h.faint, 1 - math.clamp(age / 0.15, 0, 1), math.clamp((age - 1.2) / (STAY - 1.2), 0, 1))
-		h.words.TextTransparency, h.far.TextTransparency = clear, 0.25 + 0.75 * clear
+		x, y = math.clamp(x, -mx, mx), math.clamp(y, -my, my)
+		local up, hush = apart(h, i, x, y)
+		h.up = h.up and h.up + (up - h.up) * 0.2 or up
+		h.x, h.y = x, y - up
+		h.box.Position = UDim2.new(0.5, x, 0.5, y - h.up)
+		local clear = math.max(h.faint, 1 - math.clamp(age / 0.15, 0, 1), math.clamp((age - h.stay + 2.4) / 2.4, 0, 1))
+		h.words.TextTransparency, h.far.TextTransparency = hush and 1 or clear, hush and 1 or 0.25 + 0.75 * clear
 		for n, a in h.arcs do
 			a.Transparency = math.min(1, clear + (n == 2 and 0.35 or 0))
 		end

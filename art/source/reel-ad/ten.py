@@ -154,6 +154,7 @@ def make(name):
     (np.clip(mix, -1, 1)*30000).astype("<i2").tofile(f"{OUT}/{name}.raw")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{OUT}/{name}.tmp.mp4", "-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", f"{OUT}/{name}.raw", "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "volume=2dB,alimiter=limit=0.75:level=false", "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", f"{OUT}/{name}.mp4"], check=True)
     os.remove(f"{OUT}/{name}.raw"); os.remove(f"{OUT}/{name}.tmp.mp4"); print(name, "%.1f s" % END, flush=True)
-names = list(REELS) if WHICH == "all" else WHICH.split(",")
-if CHECK: r = [make(n) for n in names]; cv2.imwrite(f"{OUT}/check.jpg", np.vstack(r), [1, 85])
-else: [make(n) for n in names]
+if __name__ == "__main__":
+    names = list(REELS) if WHICH == "all" else WHICH.split(",")
+    if CHECK: r = [make(n) for n in names]; cv2.imwrite(f"{OUT}/check.jpg", np.vstack(r), [1, 85])
+    else: [make(n) for n in names]

@@ -56,3 +56,6 @@ VIEW = {
     ],
     "Shots": ["Swing:.42", "Swing:.60", "Swing:.78", "Call:.9", "Call:2.5"], "Ground": (.35, .37, .40),
 }
+
+import pulls_view                      # Pull, PullLow and Howl: where a hand holds something it is the hand of the body
+VIEW["Acts"].update(pulls_view.acts(VIEW))

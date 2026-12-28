@@ -2,6 +2,7 @@
      "there should never be ONE area the players need to return to"). First used by Scenarios/Wendigo. The why and the numbers: plan/TASKS-ANYWHERE.md.
 
        local jobs = Anywhere.new(kit, "Find the lost. Light the fires", { { icon = "Person" }, { icon = "Flame" } })
+       told = "Boots were filled" in a kind: what the monster reads there when one is done. Without it: "Something was finished"
        a fourth value { each = , most = } where a round would be too short with the usual number (the Wendigo, Krampus). The map needs most + 1 places of each kind
        jobs.need          so many of each kind tonight. It follows the size of the lobby at the start and never changes when somebody dies
        jobs.spares        put so many more on the map than that, so nobody can guard the last one
@@ -23,8 +24,15 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
+local Config = require(ReplicatedStorage.Shared.Config)
+local Jobs = require(ReplicatedStorage.Shared.Jobs)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
+-- What the monster reads where one of them is done, by its icon. says = "..." in the list of kinds wins
+local SAYS = {
+	Lost = "Somebody was dug out", SignalFire = "A signal fire burns", Bone = "Bones are buried", Chime = "A chime hangs still", Logs = "Logs are gone", Pump = "A pump runs",
+	Boots = "A boot is full", Shrine = "A shrine burns", Dynamite = "A slide is cleared", Wire = "Wires are joined", Gate = "A house is boarded up", Grave = "A grave is open",
+}
 
 -- Of each kind, by survivors at the start, 1 to 7. Brady's playtest of 28 Dec 2026: rounds were over far too early, "balanced with 2 and with 7". Never more than MOST or
 -- what the map says (most), because it needs most + 1 places of each kind. each = a map or a kind that counts by itself, for everybody in the lobby, him included
@@ -67,7 +75,7 @@ function Anywhere:did(i, at)
 	self:tell()
 	local c = Actors.cryptid()
 	if c and c.player and at then
-		Effect:FireClient(c.player, "Ripple", at)
+		Effect:FireClient(c.player, "Ripple", at, k.says or SAYS[k.icon] or "Something is done here")
 	end
 	if k.got == k.need and k.close then
 		k.close()
@@ -95,7 +103,7 @@ function Anywhere.final(kit, places, done)
 			step = function(n, all)
 				local c = Actors.cryptid()
 				if c and c.player then
-					Effect:FireClient(c.player, "Ripple", place.part.Position)
+					Effect:FireClient(c.player, "Ripple", place.part.Position, place.job and Jobs[place.job] and Jobs[place.job].says or Config.Noise.Work[1])
 				end
 				if not told and n >= all * 0.35 then
 					told = true

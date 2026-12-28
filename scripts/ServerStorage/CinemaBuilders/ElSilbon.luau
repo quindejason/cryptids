@@ -4,8 +4,8 @@
      The map before it: archive/scripts/ElSilbon-first-map.luau. The village lies where it always lay, so whoever knew the old map knows this one.
      The plaza with its bulbs is in the middle, five houses and the radio shop in the south, the chapel in the west, the school in the east, the causeway to the grave in the north.
      Dry banks and knee-deep ways (stakes with white rags) lead round it: ranch in the west, field in the south, cargo boat in the south east, fisherman in the north west, graveyard in the north east.
-     Buildings he can get into (attribute Monster = true, his way in is a fallen wall or a big opening: Points.Mouths): Baker, Midwife, RadioShop, Chapel, School, Ranch, and the Caney, which has no walls.
-     Buildings for people only: Widow, Harpist, RanchHand, Ferryman, CheeseHouse, FieldHouse, FisherHut, Vault, Crib, the latrines, and the back rooms of the shop, the chapel, the school and the ranch.
+     He gets into every building (Brady, 28 Dec 2026). Upright through a fallen wall or a big opening (attribute Monster = true, Points.Mouths): Baker, Midwife, RadioShop, Chapel, School, Ranch, and the Caney,
+     which has no walls. Bent down (Config.Stoop) through the doors of all the others: 7.4 studs from floor to beam is enough for him.
 
      In Props, for scripts:
        Doorstep1..14    where he leaves a bone (attribute House = whose door it is)
@@ -39,7 +39,7 @@ local HOUSES = {
 	Chapel = { "Chapel", -112, -22, -90, 2.1, 13, 22, { -27, 17, -30, 23 }, true },
 	CheeseHouse = { "CheeseHouse", -231, 86, -90, 1.2, 8.5, 6.5, { -10, 10, -9, 8 }, false },
 	Caney = { "Caney", 2, -40, 0, 1.1, 20, 9, { -21, 21, -10, 10 }, true },
-	Vault = { "Vault", 208, -164, 90, 1, 5.5, 6, { -7, 7, -8, 7 }, false },
+	Vault = { "Vault", 208, -164, 90, 1, 5.5, 6, { -7, 7, -8, 7 }, true },
 	Latrine1 = { "Latrine", -80, 106, -4, 1, 2.6, 2.8, { -3, 3, -5, 3 }, false },
 	Latrine2 = { "Latrine", -246, 68, -84, 1.1, 2.6, 2.8, { -3, 3, -5, 3 }, false },
 	Latrine3 = { "Latrine", 29, 223, 62, 1, 2.6, 2.8, { -3, 3, -5, 3 }, false },
@@ -436,7 +436,10 @@ return function(centre, id)
 			local cf = stand("TableBar", p[1], p[2], p[3], 0, 5)
 			for k = 0, 2 do
 				local c = cf * deg(0, k * 120 + b:r(-16, 16)) * CF(0, 0, 3.1)
-				f:raise("Chair", i == 2 and k == 1 and c * CF(0, 0.95, 0.5) * deg(88, 0, 20) or c) -- somebody left in a hurry
+				local z = c.Position.Z - b.centre.Z
+				if z > -24.5 or z < -29.5 then -- the lane between the bar and the dance stays free: nothing small in a walking path (Brady, 28 Dec 2026)
+					f:raise("Chair", i == 2 and k == 1 and c * CF(0, 0.95, 0.5) * deg(88, 0, 20) or c) -- somebody left in a hurry
+				end
 			end
 		end
 	end)
@@ -498,8 +501,8 @@ return function(centre, id)
 			stand(p[1], p[2], p[3], p[4], -0.1, 7, { soft = false })
 		end
 		for _, p in {
-			{ "LogStack", -62, 100, 88 }, { "LogStack", 38, 101, 4 }, { "Baskets", -120, 95, 40 }, { "Crate", -88, 96, 12 }, { "Jars", -14, 95, 160 }, { "Sacks", 24, 96, 10 }, { "Crate", 58, 97, 30 }, { "SodaCrates", 26.2, -47, 90 }, { "Oven", -98, 104.6, 0 },
-			{ "Baskets", -80, 61, 20 }, { "Jars", 28, 65, 200 }, { "Sacks", -156, 67, 84 }, { "PlazaBench", 62.6, 66, -88 }, { "Trough", -62, 24, 78 }, { "LogStack", 70, 16, 94 }, { "Crate", 33, 63, 14 }, { "HatPegs", 0, 0, 0 },
+			{ "LogStack", -62, 100, 88 }, { "LogStack", 38, 101, 4 }, { "Jars", -14, 95, 160 }, { "SodaCrates", 26.2, -47, 90 }, { "Oven", -98, 104.6, 0 },
+			{ "Sacks", -156, 67, 84 }, { "PlazaBench", 62.6, 66, -88 }, { "Trough", -62, 24, 78 }, { "LogStack", 70, 16, 94 }, { "Crate", 33, 63, 14 }, { "HatPegs", 0, 0, 0 },
 		} do
 			if p[1] ~= "HatPegs" then
 				stand(p[1], p[2], p[3], p[4], -0.1, p[1] == "LogStack" and 6 or 4)
@@ -531,7 +534,7 @@ return function(centre, id)
 	for _, p in { { "Mango", -58, -38, 1 }, { "Mango", 74, -20, 1 }, { "Mango", -100, 36, 0.95 }, { "Mango", 92, 30, 0.9 }, { "Mango", 8, 106, 0.8 }, { "Mango", -152, 30, 0.9 } } do
 		tree(p[1], p[2], p[3], p[4], { room = 7 })
 	end
-	for _, p in { { -153, 95 }, { -146, 98 }, { -113, 97 }, { -70, 104 }, { -39, 104.5 }, { 19, 104 }, { 47, 106 }, { -138, 2 }, { -96, 8 }, { 86, 64 }, { 62, 40 }, { 58, 104 }, { -121, 39.5 }, { 100, 14 }, { -56, 38 } } do
+	for _, p in { { -153, 95 }, { -146, 98 }, { -113, 95.5 }, { -70, 104 }, { -36.4, 106 }, { 19, 106 }, { -138, 2 }, { -103, 6 }, { 86, 64 }, { 62, 40 }, { 58, 104 }, { -121, 39.5 }, { 100, 14 }, { -56, 38 } } do
 		if anyHouse(p[1], p[2]) > 2 then
 			tree("Banana", p[1], p[2], b:r(0.85, 1.15), { room = 3 })
 		end

@@ -256,20 +256,20 @@ local function smoke(at, K)
 	local cloud = ghost({ Transparency = 1, Size = V3(K.Radius * 1.5, 4, K.Radius * 1.5), CFrame = CF(at + V3(0, 2.6, 0)) })
 	local puff = {
 		Texture = "rbxasset://textures/particles/smoke_main.dds", Lifetime = NumberRange.new(2.4, 4), Speed = NumberRange.new(0.6, 2.2), SpreadAngle = Vector2.new(60, 60), Drag = 0.4, Rate = 46,
-		Size = Seq({ Key(0, 3), Key(0.3, 7), Key(1, 10) }), Transparency = Seq({ Key(0, 1), Key(0.12, 0.42), Key(0.7, 0.55), Key(1, 1) }), Color = ColorSequence.new(rgb(196, 202, 200), rgb(150, 158, 162)),
-		LightInfluence = 0.75, LightEmission = 0.05, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-14, 14), ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume, Acceleration = V3(0, 0.4, 0),
+		Size = Seq({ Key(0, 3), Key(0.3, 7), Key(1, 10) }), Transparency = Seq({ Key(0, 1), Key(0.12, 0.42), Key(0.7, 0.55), Key(1, 1) }), Color = ColorSequence.new(rgb(104, 110, 112), rgb(74, 80, 86)), -- dark on purpose: on snow at night pale smoke with a light in it burned the whole screen white for him (28 Dec 2026)
+		LightInfluence = 0.9, LightEmission = 0, Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-14, 14), ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume, Acceleration = V3(0, 0.4, 0),
 	}
 	local e = View.make("ParticleEmitter", puff, cloud)
 	e:Emit(70)
 	local ember = ghost({ Transparency = 1, Size = V3(0.6, 0.6, 0.6), CFrame = CF(at + V3(0, 0.7, 0)) })
-	local light = View.make("PointLight", { Color = rgb(255, 120, 50), Range = 11, Brightness = 2.5, Shadows = false }, ember)
+	local light = View.make("PointLight", { Color = rgb(255, 120, 50), Range = 8, Brightness = 0.7, Shadows = false }, ember)
 	local rise = View.make("ParticleEmitter", puff, ember)
 	rise.Size, rise.Speed, rise.Rate, rise.SpreadAngle = Seq(1, 6), NumberRange.new(5, 9), 16, Vector2.new(14, 14)
 	table.insert(made, cloud)
 	table.insert(made, ember)
 	Sounds.at("FireOut", cloud, 1, 120, 0.8)
 	Sounds.at("BoneSnap", cloud, 0.4, 60, 0.7)
-	table.insert(areas, { key = "CharmSmoke" .. tostring(cloud), at = cloud, till = os.clock() + K.Seconds, made = made, emit = { e, rise }, light = light, bright = 2.5 })
+	table.insert(areas, { key = "CharmSmoke" .. tostring(cloud), at = cloud, till = os.clock() + K.Seconds, made = made, emit = { e, rise }, light = light, bright = 0.7 })
 end
 
 function Use.Wendigo(who, at, time)

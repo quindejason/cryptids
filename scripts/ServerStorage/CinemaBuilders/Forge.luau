@@ -387,6 +387,38 @@ function F:floorAt(at)
 	local hit = workspace:Raycast(at + V3(0, 1.5, 0), V3(0, -14, 0), probe)
 	return hit and hit.Position
 end
+-- the nearest place to stand from there on the same floor, by the real shapes: nobody comes out inside a tree or a door post
+local body = Instance.new("Part")
+body.Size, body.Anchored, body.CanCollide, body.CanQuery = V3(2.6, 4.2, 2.6), true, false, false
+local touch = OverlapParams.new()
+touch.RespectCanCollide = true
+function F:free(floor)
+	local function stands(at)
+		body.CFrame = CF(at + V3(0, 2.9, 0))
+		body.Parent = workspace
+		local hit = workspace:GetPartsInPart(body, touch)
+		body.Parent = nil
+		for _, q in hit do
+			if q:IsDescendantOf(self.b.map) then
+				return false
+			end
+		end
+		return true
+	end
+	if stands(floor) then
+		return floor
+	end
+	for far = 0.8, 5.6, 0.8 do
+		for i = 0, 11 do
+			local to = CFrame.Angles(0, i * math.pi / 6, 0) * V3(0, 0, far)
+			local at = self:floorAt(floor + to + V3(0, 1, 0))
+			if at and math.abs(at.Y - floor.Y) < 1.5 and not workspace:Raycast(floor + V3(0, 3, 0), to, probe) and stands(at) then
+				return at
+			end
+		end
+	end
+	return floor
+end
 -- once everything stands: where you come out of a hide and stand at a box is on the floor of that room, not on the ground under the house
 function F:seat()
 	for _, m in self.marks do
@@ -396,7 +428,7 @@ function F:seat()
 			local from = p:GetAttribute("In") or p.CFrame * CF(0, -p.Size.Y / 2, 0)
 			local floor = self:floorAt(V3(out.X, from.Y + (m[1] == "box" and 0.5 or 1), out.Z))
 			if floor then
-				p:SetAttribute("Out", CF(floor) * out.Rotation)
+				p:SetAttribute("Out", CF(self:free(floor)) * out.Rotation)
 			end
 		end
 	end
@@ -463,7 +495,7 @@ function F:raise(name, cf, o)
 			elseif tag == "bulb" then
 				self:lamp(at, o.range or 34, (o.bright or 1) * 1.6, { flicker = flicker, off = not lit, color = o.bulb, light = o.glow, shadows = o.shadows })
 			elseif tag == "lantern" then
-				self:lay("Lantern", at)
+				self:lay("Lantern", at * CF(0, -(self.hang or 0), 0)) -- hang: the kit in use has a lantern that stands, its foot is its zero. Without it the bulb glowed in the air under the lantern (Khangri, 28 Dec 2026)
 				self:lamp(at * CF(0, -1.05, 0), o.range or 30, (o.bright or 1) * 1.4, { flicker = flicker, off = not lit, color = o.bulb, light = o.glow, shadows = o.shadows })
 			else
 				self:lay("Lamp", at)

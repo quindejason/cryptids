@@ -38,7 +38,7 @@ Weather.List = {
 	},
 	Krampus = {
 		{ "Usual", outdoor = rgb(48, 57, 84), exposure = 0.32 }, -- the new village has fewer lamps between the houses than the old one
-		{ "Clear", snow = false, moon = 5.5, ambient = rgb(20, 26, 42), outdoor = rgb(66, 84, 128), density = 0.3, haze = 2, fog = rgb(56, 70, 104), decay = rgb(24, 30, 48), cover = 0.2, exposure = 0.62 },
+		{ "Clear", snow = false, moon = 3.2, ambient = rgb(17, 22, 36), outdoor = rgb(56, 71, 108), density = 0.3, haze = 2, fog = rgb(56, 70, 104), decay = rgb(24, 30, 48), cover = 0.2, exposure = 0.42 },
 		{ "Fog", snow = 0.15, mist = 2, outdoor = rgb(62, 70, 92), density = 0.67, haze = 10, fog = rgb(120, 130, 152), decay = rgb(74, 82, 100), cover = 0.92, exposure = 0.45, bed = { Wind = 0.06 } },
 		{ "Snowfall", snow = 2.1, still = false, outdoor = rgb(54, 63, 88), density = 0.5, haze = 6, fog = rgb(92, 102, 130), decay = rgb(54, 60, 80), cover = 0.95, exposure = 0.35, wind = 2, bed = { Wind = 0.34 } },
 	},

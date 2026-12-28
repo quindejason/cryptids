@@ -13,8 +13,6 @@ local ReplicatedStorage, ServerStorage = game:GetService("ReplicatedStorage"), g
 local State = ReplicatedStorage.State
 
 local DROPPED_SECONDS = 25 -- then a dropped bone goes back to its doorstep
-local WIDE = { [3] = 190, [4] = 200, [5] = 235 } -- so big is the part of the village they need, by the size of the lobby. Bigger lobbies: all of it
-local APART = 58 -- two places of tonight are never closer
 local GRAVE = { 40, 145 } -- from a doorstep to its closest grave
 local Notes = { 1, 1.122, 1.26, 1.335, 1.498, 1.682, 1.888 } -- do re mi
 
@@ -74,7 +72,8 @@ return function(kit)
 	local many = jobs.need + jobs.spares
 
 	------------------------------------------------------------ tonight's places
-	-- Spread out, but in a small lobby all in one part of the village: then he finds people, and they don't walk for ever
+	-- As far apart as tonight's part of the map allows (Brady, 28 Dec 2026). Always the place that is farthest from all the others comes next, or the second or
+	-- third best, so that no two nights are the same. Of thirty such nights it is one of the widest.
 	local doors, chimes = {}, {}
 	do
 		local usable = {}
@@ -87,31 +86,36 @@ return function(kit)
 				table.insert(usable, door)
 			end
 		end
-		local rest, middle = all("Chime"), kit.map.WorldPivot.Position
-		local wide = WIDE[kit.n + 1] or 1e3
-		for try = 1, 900 do
-			local apart = APART * math.max(0.4, 1 - math.max(0, try - 500) / 500) -- found nothing? then a little closer together
-			local at = middle + Vector3.new(kit.rng:NextNumber(-90, 90), 0, kit.rng:NextNumber(-60, 90))
-			local taken = {}
-			local function some(from)
-				local out = {}
-				from = table.clone(from)
-				kit.rng:Shuffle(from)
-				for _, p in from do
-					local ok = #out < many and flat(p.Position, at) < wide
-					for _, q in ok and taken or {} do
-						ok = ok and flat(p.Position, q.Position) > apart
+		local bells, widest = all("Chime"), -1
+		for _ = 1, 30 do
+			local left, out, tight = { table.clone(usable), table.clone(bells) }, { {}, {} }, math.huge
+			local first = kit.rng:NextInteger(0, 1)
+			for k = 1, many * 2 do
+				local kind = (k + first) % 2 + 1
+				local from, order = left[kind], {}
+				for i, p in from do
+					local d = 1e3
+					for _, q in out[1] do
+						d = math.min(d, flat(p.Position, q.Position))
 					end
-					if ok then
-						table.insert(out, p)
-						table.insert(taken, p)
+					for _, q in out[2] do
+						d = math.min(d, flat(p.Position, q.Position))
 					end
+					order[i] = { p, d }
 				end
-				return out
+				table.sort(order, function(x, y)
+					return x[2] > y[2]
+				end)
+				local pick = order[math.min(#order, k == 1 and kit.rng:NextInteger(1, math.max(1, #order)) or kit.rng:NextInteger(1, 3))]
+				if pick then
+					table.remove(from, table.find(from, pick[1]))
+					table.insert(out[kind], pick[1])
+					tight = math.min(tight, pick[2])
+				end
 			end
-			chimes, doors = some(rest), some(usable)
-			if #chimes == many and #doors == many then
-				break
+			tight += #out[1] * 1e3 + #out[2] * 1e3 + kit.rng:NextNumber(0, 12)
+			if tight > widest then
+				widest, doors, chimes = tight, out[1], out[2]
 			end
 		end
 	end

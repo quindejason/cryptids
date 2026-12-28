@@ -236,7 +236,7 @@ return function(f, Film)
 			local u = (a - 0.34) / 0.52
 			y += 4 * 0.8 * u * (1 - u)
 		end
-		return CF(22.2 - 5.3 * s, y, 161 - 6.8 * s) * deg(0, 84 * (1 - ramp(a, 0.05, 0.6)), 0) * deg(-420 * s, 0, 0) * deg(0, 0, 90)
+		return CF(22.2 - 3.5 * s, y, 161 - 5.8 * s) * deg(0, 84 * (1 - ramp(a, 0.05, 0.6)), 0) * deg(-420 * s, 0, 0) * deg(0, 0, 90)
 	end
 	local Away = { LeftShoulder = { 74, 0, -12 }, LeftElbow = { 66 }, RightShoulder = { 58, 0, 12 }, RightElbow = { 74 }, Waist = { 10 }, RightKnee = { -30 }, LeftKnee = { -16 }, RightHip = { 26, 0, 6 }, LeftHip = { -6, 0, -8 } }
 	local function siege(t)
@@ -441,23 +441,25 @@ return function(f, Film)
 	local FALL, STOP, PEEK = 0.8, 4.4, 5.7 -- the water goes, the crickets stop, he leans out
 	local EYE = spot(road, -3.2, 5.2, -24)
 	-- The redwood he stands behind: the one next to this place. Its foot is what people bump into
-	local TREE = V3(-81.7, 4, 118.1)
+	local TREE = V3(-59.3, 4, 42.1)
 	do
 		local best
 		for _, d in scenery:GetDescendants() do
 			if d:IsA("BasePart") and d.CanCollide and d.Size.Y > 8 and d.Name:match("^Redwood") then
 				local far = ((d.Position - f.c - TREE) * FLAT).Magnitude
-				if far < 14 and (not best or far < best[1]) then
+				if far < 45 and (not best or far < best[1]) then -- a redwood may move when the map is worked on, but he never stands there without one
 					best = { far, d.Position - f.c }
 				end
 			end
 		end
 		TREE = best and V3(best[2].X, 4, best[2].Z) or TREE
 	end
-	local CLOSE = spot(road, -7, 2.2, -18.7) -- from here we see him
+	local CLOSE = spot(road, -5.6, 2.6, -14) -- from here we see him: past the switch box, the open sky beside the trunk
 	local behind = ((TREE - CLOSE) * FLAT).Unit
+	CLOSE += V3(-behind.Z, 0, behind.X) * 2.2 -- to the right: on wide screens the box filled a fifth of the picture
+	behind = ((TREE - CLOSE) * FLAT).Unit
 	local left = V3(behind.Z, 0, -behind.X) -- as the camera sees it
-	local HIM = TREE + left * 3 + V3(0, 8, 0)
+	local HIM = TREE + left * 2.4 + V3(0, 2.4, 0)
 	local function wait(t)
 		dim(7, spot(road, 0, 6, WIDE / 2), 60, 0.4)
 		local cf = park(waits, t)
@@ -490,12 +492,12 @@ return function(f, Film)
 			{ LONG1, V3(-138.2, 8.6, 68.4), V3(-145.4, 5.2, 59), 52, rest = true },
 		}),
 		rail({
-			-- over the table to the south door: the candle at the left of it, and nothing in the way of what comes in
-			{ 0, V3(10.6, 12.7, 142.2), V3(15.4, 14.8, 152.6), 60 },
-			{ 1.9, V3(10.9, 12.7, 142.3), V3(17.6, 13.9, 155), 58 },
-			{ HIT - 0.1, V3(11.4, 12.6, 142.5), V3(19.3, 12.1, 156.6), 55, rest = true },
-			{ HIT + 0.4, V3(11.1, 12.6, 142.2), V3(18.9, 11.2, 156), 57, rest = true },
-			{ LONG2, V3(11.5, 12.5, 142.6), V3(19, 11.5, 156.2), 53, rest = true },
+			-- over the heads and the table to the south door. From lower down the table hides what comes in
+			{ 0, V3(10.6, 14.6, 142.2), V3(15.4, 15.2, 152.6), 60 },
+			{ 1.9, V3(10.9, 14.9, 142.3), V3(17.4, 13, 155), 58 },
+			{ HIT - 0.1, V3(11.4, 15.4, 142.5), V3(18.7, 11, 155.6), 55, rest = true },
+			{ HIT + 0.4, V3(11.2, 15.4, 142.3), V3(18.3, 10.4, 155.2), 57, rest = true },
+			{ LONG2, V3(11.5, 15.2, 142.6), V3(18.4, 10.4, 155.2), 53, rest = true },
 		}),
 		rail({
 			{ 0, EYE, spot(road, 0.4, 2.2, WIDE), 40, rest = true },
@@ -519,9 +521,9 @@ return function(f, Film)
 		}),
 		rail({
 			{ 0, EYE, spot(road, 0.4, 2.2, WIDE), 40, rest = true },
-			{ STOP - 0.3, spot(road, -2.6, 4.9, -21), spot(road, 0.2, 2, WIDE), 42, rest = true },
+			{ STOP - 0.3, spot(road, -3.4, 4.8, -19.4), spot(road, 0.2, 2, WIDE), 42, rest = true },
 			-- a step to the side and down: so he stands before the sky and not before a dark wall
-			{ PEEK, spot(road, -6.6, 2.6, -18.9), HIM, 24, rest = true },
+			{ PEEK, spot(road, -5.2, 3, -14.6), HIM, 24, rest = true },
 			{ PEEK + 1.8, CLOSE, HIM, 14.5, rest = true },
 			{ LONG7, CLOSE, HIM, 13.4, rest = true },
 		}),
@@ -570,7 +572,7 @@ return function(f, Film)
 				return 5 + 5 * ramp(t, 4.2, 6.4)
 			end, 18, 0.1, 0.12 },
 			lights = {
-				{ at = "Lantern", color = "flame", glass = glow, full = 0.5, power = 0.42, range = 20, flicker = "flame", shadow = true },
+				{ at = "Lantern", color = "flame", glass = glow, full = 0.5, power = 0.5, range = 20, flicker = "flame", shadow = true },
 				{ at = V3(-162, 26, 78), look = V3(-130, 3, 52), angle = 58, color = "moon", power = 0.9, range = 70, shadow = true },
 			},
 			mist = { V3(-126, 3, 44), V3(50, 6, 40), 24 },

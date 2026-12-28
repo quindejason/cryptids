@@ -58,12 +58,16 @@ local function strike()
 		Action:FireServer("Ability", Chain.value())
 		return
 	end
+	if char and char:GetAttribute("Burrow") == "Under" then -- up he comes, no blow (Game/Burrow)
+		Action:FireServer("Attack")
+		return
+	end
 	local them = View.actors("Survivor")
 	local low = char and char.PrimaryPart and Swings.low(char.PrimaryPart, them)
 	Action:FireServer("Attack", low)
 	local S = id and Swings.path(id, low, false, char:GetAttribute("Sack"))
 	if not S or not View.alive() or (char:GetAttribute("AttackReadyAt") or 0) > workspace:GetServerTimeNow() or os.clock() < striking
-		or char:GetAttribute("Stunned") or char:GetAttribute("Killing") or char:GetAttribute("Counting") or char:GetAttribute("Masked") or char:GetAttribute("Casting") then
+		or char:GetAttribute("Stunned") or char:GetAttribute("Killing") or char:GetAttribute("Counting") or char:GetAttribute("Masked") or char:GetAttribute("Casting") or char:GetAttribute("Dragging") then
 		return
 	end
 	Effects.swing(char, low)

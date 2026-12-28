@@ -22,9 +22,11 @@ local Disguise = require(script.Parent.Disguise)
 local Pounce = require(script.Parent.Pounce)
 local Charms = require(script.Parent.Charms)
 local Breath = require(script.Parent.Breath)
-local Hides = require(script.Parent.Hides)
 local Chill = require(script.Parent.Chill)
+local Drag = require(script.Parent.Drag)
+local DragTimes = require(game:GetService("ReplicatedStorage").Shared.Drag)
 local Dive = require(script.Parent.Dive)
+local Naughty = require(script.Parent.Naughty)
 
 local On = {}
 
@@ -61,9 +63,13 @@ end
 On.Hint = Hud.hint
 
 -- Anything the server wants everyone nearby to hear.
-function On.Sound(name, position, volume, range, speed)
+function On.Sound(name, position, volume, range, speed, says)
 	Sounds.at(name, position, volume, range, speed)
-	Cues.sound(name, position, range)
+	if says then
+		Cues.heard(position, says, range)
+	else
+		Cues.sound(name, position, range)
+	end
 end
 
 -- Somebody calls out there in the storm. name: Voices.sound(who, line). under: how deep in snow, 0 to 1.
@@ -85,9 +91,9 @@ function On.Blink(look)
 	end
 end
 
--- Only the Wendigo sees this: somebody went to look who called.
-function On.Ripple(position)
-	Cues.heard(position, "Somebody believed it", 1e4, { near = 0, ring = 44 })
+-- Only the monster sees this, however far away it is. text: a job is done there. Without: somebody went to look who called (the Wendigo's voices)
+function On.Ripple(position, text)
+	Cues.heard(position, text or "Somebody believed it", 1e4, { near = 0, ring = 44 })
 end
 
 function On.Scent(way)
@@ -114,12 +120,12 @@ local Blows = {
 	Chupacabra = { { 0.29, "BodyFall", 0.9, 1.1 }, { 0.83, "Flesh", 1, 1.05 }, { 1.31, "Flesh", 0.8, 1.2 }, { 1.54, "Flesh", 0.8, 0.95 }, { 1.8, "BoneSnap", 0.9, 1.1 } },
 	Mothman = { { 0.22, "BodyFall", 0.5, 1.3 }, { 0.86, "Flap", 1.2, 0.5 }, { 1.92, "BoneSnap", 1.1, 0.9 }, { 2.4, "Flap", 1.4, 0.6 } }, -- lifted, his wings close round them, open again: nobody there
 	Bigfoot = { { 0.2, "BodyFall", 0.6, 1.3 }, { 2.1, "GroundSlam", 0.75, 1 }, { 2.11, "BoneSnap", 1.2, 0.9 }, { 2.14, "BodyFall", 1.2, 0.72 } }, -- lifted up to his face, roared at, and slammed down
-	Yeti = { { 0.22, "BodyFall", 0.8, 1.05 }, { 1.04, "YetiSqueeze", 1, 1.1 }, { 1.5, "YetiSqueeze", 1.3, 0.9 }, { 1.52, "BoneSnap", 1.1, 0.85 }, { 2.46, "BodyFall", 1, 0.8 } }, -- a bear's hug: he squeezes twice
+	Yeti = { { 0.22, "BodyFall", 0.8, 1.05 }, { 1.04, "YetiSqueeze", 1, 1.1 }, { 1.5, "YetiSqueeze", 1.3, 0.9 }, { 1.52, "BoneSnap", 1.1, 0.85 }, { 2.6, "BodyFall", 1, 0.8 } }, -- a bear's hug: he squeezes twice
 	ElSilbon = { { 0.12, "SackHit", 1, 0.95 }, { 0.34, "BodyFall", 1.1, 0.9 }, { 0.64, "SackOpen", 1.2, 1 }, { 1.2, "SackDrag", 1, 1 }, { 1.94, "SackShut", 1, 1 }, { 2.62, "Bones", 0.9, 0.85 } }, -- knocked flat, the sack open, dragged in, shut, and over the shoulder
 	Wendigo = { { 0.13, "BodyFall", 0.6, 1.35 }, { 0.42, "BodyFall", 0.9, 0.95 }, { 0.72, "IceSlam", 1, 1 }, { 0.78, "IceOver", 1, 1.25 }, { 1.2, "WendigoScream", 0.9, 1 } },
 	Double = { { 0.12, "BodyFall", 0.4, 1.4 }, { 0.62, "BodyFall", 0.6, 1.1 } }, -- to their knees, and then it folds
 	LochNess = { { 0.12, "Snap", 1.1, 1 }, { 0.5, "BodyFall", 0.4, 1.5 }, { 0.78, "BoneSnap", 0.7, 1.1 }, { 0.96, "BoneSnap", 0.6, 1.25 }, { 1.62, "Swing", 0.6, 1.2 }, { 1.98, "Gulp", 1.3, 1 } }, -- shaken, thrown up, and swallowed whole
-	Krampus = { { 0.06, "ChainHit", 1, 1 }, { 0.3, "BodyFall", 0.5, 1.3 }, { 1.48, "Swing", 0.9, 0.9 }, { 1.88, "LogDrop", 1.2, 0.95 }, { 1.9, "BodyFall", 1, 0.85 }, { 2.12, "Bell", 1, 1.5 } }, -- a swing over the shoulder, into the basket, and one bell
+	Krampus = { { 0.14, "ChainHit", 1, 1 }, { 0.27, "BodyFall", 0.5, 1.3 }, { 1.36, "Swing", 0.9, 0.9 }, { 1.78, "LogDrop", 1.2, 0.95 }, { 2.01, "BodyFall", 0.7, 1.2 }, { 2.1, "BodyFall", 1, 0.85 }, { 2.31, "Bell", 1, 1.5 } }, -- a swing over the shoulder, into the basket, and one bell
 }
 
 -- The Wendigo drives its antlers into the ground around somebody: snow flies up, and they freeze where they lie.
@@ -686,6 +692,16 @@ function On.ChainOver(monster, victim, how) -- "snap", "let" (he let go, or a fl
 	end
 end
 
+-- He reads who is on his list (Game/Naughty): the roll in his hand and his bells are Client/Naughty.
+function On.Naughty(monster, name, ends, who)
+	if rootOf(monster) then
+		Naughty.read(monster, name, ends)
+	end
+	if mine(monster) and rootOf(who) then -- he sees them glow through walls. The sign says where to look, also when they are behind him
+		Cues.heard(rootOf(who).Position, name, 1e4, { near = 0, key = "List", part = rootOf(who), stay = ends - workspace:GetServerTimeNow() })
+	end
+end
+
 -- He took it back (Game/Combat): nothing of the wind-up may stay, on nobody's screen.
 local cast = {} -- monster -> the sound of its wind-up
 function On.Cancel(monster)
@@ -783,30 +799,50 @@ function On.Chill(monster, from)
 	shakeFrom(from, 45, 0.35)
 end
 On.Breath = Breath.out
--- Dragged out of a hiding place (Game/Hides.rip). No blow: nobody is hurt yet
-function On.Ripped(monster, victim, part, reaches)
-	if rootOf(monster) then
-		Bodies.play(monster, reaches and "Pull" or "Rip")
+-- Dragged out of a hiding place (Game/Hides.rip, Shared/Drag). No blow: nobody is hurt yet
+function On.Ripped(monster, victim, part, o)
+	if not (rootOf(monster) and rootOf(victim) and o) then
+		return
 	end
-	local move = reaches and Bodies.pull(monster, victim)
-	if move then -- first the door and his arm, then he has them
-		Sounds.at(part and (part:GetAttribute("Kind") == "Closet" or part:GetAttribute("Kind") == "Latrine") and "DoorBump" or "Rustle", part or rootOf(victim), 1.3, 90)
-		if mine(victim) then
-			Hides.pulled(monster, move)
-			Sounds.play("Shock", 0.3)
-		end
-		task.wait(move.grip)
-		if monster:GetAttribute("Stunned") then
-			return
-		end
+	local d = Drag.start(monster, victim, o)
+	local door = part and (part:GetAttribute("Kind") == "Closet" or part:GetAttribute("Kind") == "Latrine")
+	local acts = (Moves[monster:GetAttribute("CryptidId") or "Person"] or {}).Acts or {}
+	Bodies.play(monster, o.low and acts.PullLow and "PullLow" or acts.Pull and "Pull" or "Rip")
+	local function goes() -- unless somebody saved them
+		return Drag.on(d) and rootOf(monster) and rootOf(victim)
 	end
-	Sounds.at(part and (part:GetAttribute("Kind") == "Closet" or part:GetAttribute("Kind") == "Latrine") and "DoorBump" or "Rustle", part or rootOf(victim), 1.3, 90)
+	task.wait(DragTimes.Brace - 0.04)
+	if not goes() then
+		return
+	end
+	Sounds.at(door and "DoorBump" or "Rustle", part or rootOf(victim), 0.8, 60, 1.15)
+	if mine(victim) then
+		Eyes.shake = math.max(Eyes.shake, GuiService.ReducedMotionEnabled and 0 or 0.35)
+	end
+	task.wait(DragTimes.Grip - DragTimes.Brace)
+	if not goes() then
+		return
+	end
+	Sounds.at(door and "DoorBump" or "Rustle", part or rootOf(victim), 1.3, 90, 0.85)
 	Sounds.at("Swing", rootOf(victim), 0.8, 60, 0.8)
 	if mine(victim) then
 		Sounds.play("Shock", 0.3)
 		Sounds.play("Gasp", 0.7)
 		Eyes.shake = math.max(Eyes.shake, GuiService.ReducedMotionEnabled and 0 or 0.9)
 	end
+	task.wait(DragTimes.Hit - DragTimes.Grip)
+	if goes() then
+		local way = (o.out.Position - o.inside.Position) * Vector3.new(1, 0, 1)
+		Sounds.at("BodyFall", rootOf(victim), 0.5, 60, 1.3)
+		burst(o.out.Position - Vector3.new(0, 2.6, 0), 0.25)
+		if way.Magnitude > 0.2 then
+			Bodies.hit(victim, nil, way.Unit)
+		end
+	end
+end
+function On.LetGo(monster, victim)
+	Drag.stop(victim)
+	Bodies.stop(monster)
 end
 
 -- The Chupacabra takes off (Shared/Hop), one of three times
@@ -1008,13 +1044,13 @@ function On.Blast(what, small)
 	end
 	local rock -- the stones that fly are the map's own
 	for _, p in map:GetDescendants() do
-		if p:IsA("MeshPart") and (p.Name == "HimRock1" or p.Name:match("^RockSnow%d")) and p:FindFirstChildOfClass("SurfaceAppearance") then
+		if p:IsA("MeshPart") and (p.Name == "HimRock1" or p.Name:match("^RockSnow%d")) and (p:FindFirstChildOfClass("SurfaceAppearance") or p.MaterialVariant:find("Stone")) then
 			rock = p
 			break
 		end
 	end
 	local far = (workspace.CurrentCamera.CFrame.Position - front.Position).Magnitude
-	Sounds.at(small and "Boom" or "BlastChain", front.Position, 1, small and 700 or 1400)
+	Sounds.at(small and "Boom" or "BlastChain", front.Position, small and 1.2 or 1.8, small and 700 or 1400)
 	if far > 260 and not small then
 		Sounds.play("Boom", 0.35, 0.6)
 	end
@@ -1050,8 +1086,9 @@ function On.Blast(what, small)
 				local s = math.random() ^ 2 * (big and 3 or 1.6) + 0.5
 				local p = rock and rock:Clone() or View.make("Part", { Color = Color3.fromRGB(74, 74, 80), Material = Enum.Material.Slate })
 				p:ClearAllChildren()
-				if rock then
-					rock:FindFirstChildOfClass("SurfaceAppearance"):Clone().Parent = p
+				local skin = rock and rock:FindFirstChildOfClass("SurfaceAppearance")
+				if skin then
+					skin:Clone().Parent = p
 				end
 				for key, value in { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 0, Size = Vector3.new(s, s * (0.6 + math.random() * 0.5), s * (0.7 + math.random() * 0.6)), CFrame = at * CFrame.new(math.random(-6, 6), math.random(-2, 6), 0) * CFrame.Angles(math.random() * 6, math.random() * 6, 0) } do
 					p[key] = value

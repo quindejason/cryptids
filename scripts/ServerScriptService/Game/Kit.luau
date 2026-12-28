@@ -11,6 +11,12 @@ local Purse = require(script.Parent.Purse)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
+-- What the monster reads where somebody works, by the sound of it (Shared/Jobs, says, wins)
+local WORK = {
+	Dig = "Digging", Ratchet = "Something is turned", Crank = "Something is turned", Winch = "A winch", Lever = "A lever", Breaker = "A switch",
+	Knock = "Hammering", FlareLit = "Sparks", Rustle = "Rustling", Pour = "Something is poured", Pickup = "Rattling", PlankDrop = "Boards",
+}
+
 local Kit = {}
 Kit.__index = Kit
 Kit.own = {} -- things to carry that a scenario makes out of its own map: name -> function(size) that returns loose parts round the origin
@@ -67,8 +73,8 @@ function Kit:need(least, most)
 end
 
 -- Everyone within range hears it from that spot.
-function Kit:sound(name, at, volume, range, speed)
-	Effect:FireAllClients("Sound", name, typeof(at) == "Instance" and at.Position or at, volume or 0.8, range or 70, speed)
+function Kit:sound(name, at, volume, range, speed, says) -- says: what the monster reads there (Client/Cues), if the sound alone has no word
+	Effect:FireAllClients("Sound", name, typeof(at) == "Instance" and at.Position or at, volume or 0.8, range or 70, speed, says)
 end
 
 -- carrying = only for who has this in their hands. "" = only for empty hands. icon = a picture of Shared/Art instead of the red dot.
@@ -216,6 +222,7 @@ end
      What everybody sees of it (Client/Work, Client/Bodies) is written on the part and on whoever works. ]]
 local CHECK = { good = 0.04, bad = 0.08, wait = 3.2, bot = 0.8 } -- parts of the whole work; seconds until no answer is a miss; how often a bot meets it
 local QUICK = 0.4 -- nobody taps faster than this
+local BOTS_SLIP = 0.05 -- how often a bot messes up a small game, for each second of it
 local IDLE = 6 -- who does nothing for so long makes room for the next one, so that nobody can block a job
 local STILL = 2.5 -- studs a second: faster is walking
 function Kit:hands(t, job)
@@ -350,7 +357,8 @@ function Kit:hands(t, job)
 			for _, s in job.stages do
 				if k <= s.n then
 					if s.sound then
-						self:sound(s.sound, part, 0.6, 45)
+						local final = (job.loud or 0) >= Config.Noise.Final
+						self:sound(s.sound, part, final and 1.1 or 0.75, final and Config.Noise.Final or Config.Noise.Work[2], nil, job.says or WORK[s.sound] or Config.Noise.Work[1])
 					end
 					break
 				end
@@ -423,6 +431,9 @@ function Kit:hands(t, job)
 					pose(a, still)
 				end
 				if still then
+					if job.tap and not a.player and math.random() < dt * BOTS_SLIP then -- held work has its checks for that
+						slip(a, t.workers[a])
+					end
 					advance(a, dt * all / job.seconds)
 				end
 				local w, now = t.workers[a], os.clock()

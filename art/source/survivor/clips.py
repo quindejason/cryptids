@@ -180,11 +180,11 @@ HideLow = dict(long=3.0, loop=True, low=CROUCH, **{
     "chest": loop(3.0, wave((-20, 2, 0), (0, 2, 0), .2), wave((0, 0, 0), (2.0, 0, 0), .35, 2)), "head": loop(3.0, wave((2, 2, 4), (1, 15, 2), .3), wave((0, 0, 0), (-.8, 0, 0), .45, 2)),
     "lhand": loop(3.0, wave((-.22, 2.52, -1.28), (.01, 0, 0), .1), wave((0, 0, 0), (0, .02, 0), .4, 2)), "rhand": loop(3.0, wave((.72, 1.02, -1.18), (0, .015, 0), .4)), "lin": "root", "rin": "root", "lout": [(0, 30)], "rout": [(0, 30)],
     "lwrist": [(0, (14, 0, 16))], "rwrist": [(0, (30, 0, 0))]})
-# flat on the ground, up on the elbows. The game lays the root on its face: here "up" is ahead and "ahead" is down
+# flat on the ground, chin nearly on their hands: under a bed there are 1.7 studs (until 28 Dec 2026 they lay up on their elbows and the head came out of the quilt). The game lays the root on its face: here "up" is ahead and "ahead" is down
 HideFlat = dict(long=3.2, loop=True, lie=.75, **{
     "lfoot": [(0, (-.78, .02, .02))], "lsole": [(0, (-66, 14, 0))], "rfoot": [(0, (1.02, .46, .04))], "rsole": [(0, (-60, -40, 0))], "lknee": [(0, 10)], "rknee": [(0, 60)],
-    "hips": loop(3.2, wave((.04, -.12, -.12), (.01, 0, 0), .1)), "turn": [(0, (0, 0, -5))], "chest": loop(3.2, wave((26, 0, 5), (0, 0, 1), .2), wave((0, 0, 0), (1.6, 0, 0), .35, 2)),
-    "head": loop(3.2, wave((70, 0, 0), (2, 0, 12), .3)), "lhand": [(0, (-.52, 4.98, -.36))], "rhand": [(0, (.62, 5.12, -.36))], "lin": "root", "rin": "root", "lout": [(0, 62)], "rout": [(0, 62)],
+    "hips": loop(3.2, wave((.04, -.12, -.12), (.01, 0, 0), .1)), "turn": [(0, (0, 0, -5))], "chest": loop(3.2, wave((5, 0, 5), (0, 0, 1), .2), wave((0, 0, 0), (1.2, 0, 0), .35, 2)),
+    "head": loop(3.2, wave((30, 0, 0), (2, 0, 10), .3)), "lhand": [(0, (-.55, 5.0, -.16))], "rhand": [(0, (.62, 5.12, -.16))], "lin": "root", "rin": "root", "lout": [(0, 100)], "rout": [(0, 100)],
     "lwrist": [(0, (-20, 0, 0))], "rwrist": [(0, (-20, 0, 0))]})
 
 # ------------------------------------------------------------------ at work (Shared/Jobs, pose). The hands do it, but the legs and the back do the work

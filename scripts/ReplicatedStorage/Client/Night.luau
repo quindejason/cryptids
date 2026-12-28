@@ -49,12 +49,12 @@ local Looks = {
 	Chupacabra = { clock = 1.4, moon = 1.8, ambient = rgb(24, 25, 34), outdoor = rgb(68, 74, 102), density = 0.46, haze = 5, fog = rgb(70, 66, 74), cover = 0.62, cloud = rgb(120, 124, 150), saturation = -0.2, tint = rgb(255, 246, 234), contrast = 0.12, exposure = 0.75 },
 	Mothman = { mist = 1, clock = 0.6, moon = 1.6, ambient = rgb(20, 25, 32), outdoor = rgb(66, 80, 94), density = 0.5, haze = 6, fog = rgb(70, 82, 88), cover = 0.78, cloud = rgb(96, 112, 126), saturation = -0.34, tint = rgb(236, 246, 248), contrast = 0.12, exposure = 1 },
 	Bigfoot = { mist = 1, torch = 0.8, inside = 8, diffuse = 0.3, specular = 0.4, eyes = 0.3, clock = 2, moon = 1.6, ambient = rgb(18, 23, 30), outdoor = rgb(62, 76, 94), density = 0.46, haze = 5, fog = rgb(52, 68, 90), cover = 0.72, cloud = rgb(78, 94, 118), saturation = -0.22, tint = rgb(233, 243, 252), contrast = 0.12, exposure = 1.15 },
-	Yeti = { snow = 0.7, torch = 0.55, diffuse = 0.3, specular = 0.5, eyes = 0.9, near = 0.35, clock = 0.4, moon = 2.8, ambient = rgb(17, 21, 31), outdoor = rgb(60, 73, 104), density = 0.44, haze = 4, fog = rgb(116, 136, 176), cover = 0.55, cloud = rgb(70, 78, 98), saturation = -0.34, tint = rgb(234, 242, 255), contrast = 0.15, exposure = 0.38 },
+	Yeti = { snow = 0.7, torch = 0.55, diffuse = 0.3, specular = 0.5, eyes = 0.9, near = 0.35, clock = 0.4, moon = 2.1, ambient = rgb(17, 21, 31), outdoor = rgb(60, 73, 104), density = 0.5, haze = 5, fog = rgb(116, 136, 176), cover = 0.86, cloud = rgb(70, 78, 98), saturation = -0.2, tint = rgb(234, 242, 255), contrast = 0.15, exposure = 0.38 },
 	ElSilbon = { rain = 1, diffuse = 0.25, specular = 0.8, lat = 8, clock = 1.2, moon = 3, ambient = rgb(17, 19, 24), outdoor = rgb(66, 74, 88), density = 0.42, haze = 5, fog = rgb(78, 84, 86), cover = 0.62, cloud = rgb(90, 98, 112), saturation = -0.15, tint = rgb(255, 246, 232), contrast = 0.14, exposure = 0.85, eyes = 0.05, near = 0.6 },
 	Wendigo = { storm = 1, torch = 0.7, near = 0.5, diffuse = 0.3, specular = 0.5, clock = 0.9, moon = 2.4, ambient = rgb(24, 28, 37), outdoor = rgb(70, 79, 97), density = 0.66, haze = 10, fog = rgb(140, 147, 160), decay = rgb(84, 92, 108), cover = 0.95, cloud = rgb(84, 94, 114), saturation = -0.2, tint = rgb(236, 242, 255), contrast = 0.14, exposure = 0.6, eyes = 0.25 },
 	Double = { mist = 1, torch = 0.8, inside = 6, diffuse = 0.3, specular = 0.4, eyes = 0.3, clock = 1.2, moon = 2, ambient = rgb(18, 21, 28), outdoor = rgb(62, 72, 90), density = 0.47, haze = 5, fog = rgb(72, 80, 96), cover = 0.66, cloud = rgb(92, 102, 124), saturation = -0.22, tint = rgb(240, 244, 255), contrast = 0.12, exposure = 1.1 },
 	LochNess = { mist = 1, still = true, torch = 0.8, diffuse = 0.3, specular = 0.9, clock = 1.1, moon = 2.2, ambient = rgb(16, 20, 23), outdoor = rgb(50, 60, 68), density = 0.56, haze = 4, fog = rgb(120, 134, 138), cover = 0.8, cloud = rgb(80, 92, 100), saturation = -0.36, tint = rgb(238, 246, 248), contrast = 0.16, exposure = 0.32, eyes = 0.25 },
-	Krampus = { snow = 0.35, still = true, torch = 0.45, diffuse = 0.3, specular = 0.6, clock = 23.4, moon = 1.7, ambient = rgb(15, 18, 27), outdoor = rgb(40, 48, 72), density = 0.36, haze = 3.4, fog = rgb(46, 54, 78), cover = 0.72, cloud = rgb(52, 58, 76), saturation = -0.3, tint = rgb(238, 243, 255), contrast = 0.16, exposure = 0.14, eyes = 0.3 },
+	Krampus = { snow = 0.35, still = true, torch = 0.45, near = 0.5, diffuse = 0.3, specular = 0.6, clock = 23.4, moon = 1.5, ambient = rgb(13, 16, 24), outdoor = rgb(34, 41, 62), density = 0.38, haze = 3.4, fog = rgb(46, 54, 78), cover = 0.72, cloud = rgb(52, 58, 76), saturation = -0.3, tint = rgb(238, 243, 255), contrast = 0.16, exposure = 0.06, eyes = 0.3 },
 }
 
 -- Measured in Studio on 27 Dec 2026 (black and white squares at 12 to 310 studs, 15 densities): with every 0.05 of density you see 1.285 times less
@@ -63,6 +63,9 @@ local FADES = 5.05
 local now = { density = 0, exposure = 0, dawn = 0, hunger = 0 }
 -- Every hunt a little darker, for both sides, so that a flashlight is worth something (Brady, 28 Dec 2026: "slightly", and El Silbón "seemed a bit bright")
 local DARKER = 0.22
+-- A monster has no flashlight: under a roof its eyes get used to the dark, or a room is black for it (28 Dec 2026). Slowly, and gone at once outside
+local ROOM = 0.7
+local under = { at = 0, roof = false, much = 0 }
 local shown, look
 local rain, storm = nil, nil
 local gust = 0
@@ -422,10 +425,15 @@ function Night.step(dt)
 	if Eyes.shot then -- a closing film has to be seen, through any weather
 		thick, whiteout, now.density = thick * 0.62, false, math.min(now.density, thick * 0.62)
 	end
-	now.density = View.ease(now.density, whiteout and 0.86 - clearer or thick, 2.2, dt)
+	now.density = View.ease(now.density, whiteout and 0.86 - (monster and math.log(Config.Cryptids.Yeti.Ability.Sees) / FADES or 0) or thick, 2.2, dt)
 	air.Density = now.density
 	local dim = look.indoors and 0 or DARKER
-	now.exposure = Eyes.shot and look.exposure or View.ease(now.exposure, look.exposure + (monster and (look.eyes or 0.6) or 0) - (shot and 0 or dim), 4, dt)
+	if os.clock() > under.at then
+		under.at = os.clock() + 0.15
+		under.roof = View.map() ~= nil and workspace:Raycast(camera.CFrame.Position, Vector3.new(0, 26, 0), roofCheck()) ~= nil
+	end
+	under.much = View.ease(under.much, monster and under.roof and ROOM or 0, under.roof and 1.6 or 5, dt)
+	now.exposure = Eyes.shot and look.exposure or View.ease(now.exposure, look.exposure + (monster and (look.eyes or 0.6) or 0) + under.much - (shot and 0 or dim), 4, dt)
 	-- The Wendigo hungers: the colours go, the storm sinks into the dark, and what is left is breath (Client/Breath)
 	local hunger = now.hunger
 	now.hunger = View.ease(hunger, monster and View.char() and View.char():GetAttribute("Hunger") == "On" and 1 or 0, 5, dt)
@@ -552,11 +560,7 @@ function Night.step(dt)
 		t.beam.Enabled, t.spill.Enabled = far, far
 		local strong = look.torch or 1
 		if char == mine and firstPerson then
-			if os.clock() > (t.roofAt or 0) then
-				t.roofAt = os.clock() + 0.15
-				t.under = View.map() and workspace:Raycast(camera.CFrame.Position, Vector3.new(0, 26, 0), roofCheck()) and 1 or 0
-			end
-			t.roof = View.ease(t.roof or 0, t.under or 0, 3, dt)
+			t.roof = View.ease(t.roof or 0, under.roof and 1 or 0, 3, dt)
 			strong *= 1 + ((look.inside or 2) - 1) * t.roof
 			shine(camera.CFrame, on, look.torch or 1, dt)
 			glowing = true

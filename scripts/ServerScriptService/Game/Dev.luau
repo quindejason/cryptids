@@ -417,6 +417,28 @@ function Commands.Hide(player, i)
 		kit.hides:enter(h, b)
 	end
 end
+-- The monster comes to the hiding place of whoever asks (or of the bot in there) and drags them out. far = studs in front of the gap, side = studs beside it,
+-- bare = they have nothing to throw at it
+function Commands.Rip(player, far, side, bare)
+	local a, kit = live(player), hunting(player)
+	local c = Actors.cryptid()
+	local who = a and (a.hidden and a or bot(a, true))
+	if not (who and who.hidden and c and kit.hides) then
+		return
+	end
+	local h = who.hidden
+	if bare then
+		who.flares, who.charm = 0, nil
+	end
+	if tonumber(far) then
+		local out, inside = h.part:GetAttribute("Out"), h.part:GetAttribute("In").Position
+		local way = ((out.Position - inside) * Vector3.new(1, 0, 1)).Unit
+		local at = out.Position + way * far + way:Cross(Vector3.yAxis) * (tonumber(side) or 0) + Vector3.new(0, c.root.Size.Y / 2 + c.hum.HipHeight, 0)
+		c.root.CFrame = CFrame.lookAt(at, Vector3.new(inside.X, at.Y, inside.Z))
+		task.wait(0.5)
+	end
+	kit.hides:rip(h, c)
+end
 function Commands.Busy(player)
 	local a, kit = live(player), hunting(player)
 	local b, near, best = a and bot(a), nil, math.huge
@@ -473,12 +495,15 @@ function Commands.Kill(player, me)
 	end
 end
 
-function Commands.Ability(player)
+function Commands.Ability(player, second) -- second = its other one
 	local c = Actors.cryptid()
 	if hunting(player) and c then
 		local held = c.frozen
 		c.frozen, c.abilityAt = false, 0
-		if not Combat.ability(c) then
+		if second then
+			c.secondAt = 0
+		end
+		if not (second and Combat.second or Combat.ability)(c) then
 			say(player, "It can't right now")
 		end
 		c.frozen = held
@@ -522,7 +547,8 @@ function Dev.step()
 			a.safe = d.God == true -- Combat, Bots
 			if d.Ready then
 				a.stamina, a.attackAt, a.abilityAt, a.effort, a.windedUntil, a.slowMissUntil = 1, math.min(a.attackAt, now), math.min(a.abilityAt, now), 0, 0, 0
-				for _, name in { "AttackReadyAt", "AbilityReadyAt" } do
+				a.secondAt = a.secondAt and math.min(a.secondAt, now)
+				for _, name in { "AttackReadyAt", "AbilityReadyAt", "SecondReadyAt" } do
 					if (a.char:GetAttribute(name) or 0) > server then
 						a.char:SetAttribute(name, 0)
 					end

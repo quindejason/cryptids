@@ -60,8 +60,8 @@ for i, name in { "Tag", "Folder", "Gear" } do
 	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) * 128, 0), "rbxassetid://72259399580921"
 end
 -- The Yeti's two (art/ui/icons_khangri.png)
-for i, name in { "Dynamite", "Wire" } do
-	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) * 128, 0), "rbxassetid://96826384499301"
+for i, name in { "Dynamite", "Wire", "Burrow" } do
+	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) * 128, 0), "rbxassetid://130937241667418"
 end
 -- The third (art/ui/icons_fork.png): what there is to do on Bigfoot's map
 Art.Fork = "rbxassetid://79247625987932"
