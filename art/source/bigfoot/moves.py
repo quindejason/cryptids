@@ -359,7 +359,7 @@ SPEC = {
         # under a tree that came down on him. Meant instead of Stunned, for as long as that stun lasts
         "Felled": felled(),
         # up to the thighs in water: the arms stay clear of it, the legs do the rest (only arms and head, so he walks on under it)
-        "Wade": {"LeftShoulder": (12, 0, 30), "RightShoulder": (4, 0, 32), "LeftElbow": (44, 0, 0), "RightElbow": (52, 0, 0), "LeftWrist": (8, 0, 0), "RightWrist": (4, 0, 0), "LeftHand": (.25, .4, 0), "RightHand": (.3, .3, 0), "Head": (-14, 0, 2)},
+        "Wade": {"LeftShoulder": (13, 0, 23), "RightShoulder": (5, 0, 25), "LeftElbow": (44, 0, 0), "RightElbow": (52, 0, 0), "LeftWrist": (8, 0, 0), "RightWrist": (4, 0, 0), "LeftHand": (.25, .4, 0), "RightHand": (.3, .3, 0), "Head": (-14, 0, 2)},
         # walking away, he looks back once
         "Back": {"Hips": (0, -6, 0), "Waist": (-6, -30, 0), "Head": (-6, -52, 0), "Jaw": (0, 0, 0)},
         # something heavy over his head
