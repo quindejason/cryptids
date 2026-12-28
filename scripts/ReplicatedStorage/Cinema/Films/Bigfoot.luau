@@ -456,6 +456,8 @@ return function(f, Film)
 	end
 	local CLOSE = spot(road, -5.6, 2.6, -14) -- from here we see him: past the switch box, the open sky beside the trunk
 	local behind = ((TREE - CLOSE) * FLAT).Unit
+	CLOSE += V3(-behind.Z, 0, behind.X) * 2.2 -- to the right: on wide screens the box filled a fifth of the picture
+	behind = ((TREE - CLOSE) * FLAT).Unit
 	local left = V3(behind.Z, 0, -behind.X) -- as the camera sees it
 	local HIM = TREE + left * 2.4 + V3(0, 2.4, 0)
 	local function wait(t)
