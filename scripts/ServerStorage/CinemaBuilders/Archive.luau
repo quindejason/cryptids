@@ -275,7 +275,18 @@ return function(centre, name, only)
 		put("Frame", { BorderSizePixel = 0, BackgroundColor3 = rgb(232, 226, 210), Position = UDim2.fromOffset(29, 160), Size = UDim2.fromOffset(352, 212) }, g)
 		image(Art.Photos[id], 36, 167, 338, 198).ScaleType = Enum.ScaleType.Crop
 		line(info.Case, 0.745, 0.135, 23, INK, false, true) -- a longer line was cut off after three lines and ran under the stamp (seen 28 Dec 2026)
-		image(Art.StampOpen, 222, 453, 142, 62, -8, RED)
+		local open = false -- in the draw? The case files menu (Client/Purse) asks the same thing and shows the others sealed
+		for _, k in Config.pool() do
+			open = open or k == id
+		end
+		local stampOpen = image(Art.StampOpen, 222, 453, 142, 62, -8, RED)
+		stampOpen.Name, stampOpen.Visible = "Open", open
+		-- the menu's stamp for the others: red type in a frame. Both stamps are always there and one of them shows: Game/Hall sets that again
+		-- when a server starts, so the wall follows the draw without a rebuild (CinemaBuilders/HallSheets adds it to a hall that is already laid)
+		local f = put("Frame", { Name = "Sealed", BackgroundTransparency = 1, Position = UDim2.fromOffset(222, 456), Size = UDim2.fromOffset(142, 50), Rotation = -8, Visible = not open }, g)
+		put("UIStroke", { Color = RED, Transparency = 0.3, Thickness = 3 }, f)
+		put("UICorner", { CornerRadius = UDim.new(0, 4) }, f)
+		put("TextLabel", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), FontFace = Font.new(TYPE, Enum.FontWeight.Bold), TextSize = 33, TextColor3 = RED, TextTransparency = 0.22, Text = "SEALED" }, f)
 	end
 	local order = Config and Config.Order or { "Chupacabra", "Mothman", "Bigfoot", "Yeti", "ElSilbon", "Wendigo", "Krampus" }
 	for s, e in { -1, 1 } do

@@ -589,7 +589,7 @@ function Hall.step(dt, quiet)
 	local root = char and char:FindFirstChild("HumanoidRootPart")
 	local phase = View.phase()
 	local free = root and hum and hum.Health > 0 and not View.role() and not Eyes.watching and not quiet and phase ~= "Pick" and phase ~= "Roll" and phase ~= "Cutscene"
-	if free and not seat and remote then
+	if free and not seat and remote and not View.skipped() then -- out of the film early: the server seats nobody while the others still watch, so nothing is offered
 		local best = NEAR
 		for _, s in CollectionService:GetTagged("HallSeat") do
 			local d = (s.Position - root.Position).Magnitude

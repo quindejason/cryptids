@@ -583,9 +583,11 @@ function Night.step(dt)
 		local cf = torches[mine].cf
 		-- A lantern is held where it is held: by the handle on top, or round its body. The hand used to close where a flashlight's ribs would be,
 		-- half a stud behind it, and every lantern hung in the air in front of the fist (seen 28 Dec 2026).
-		local hangs = mineLook.lantern ~= nil and mineLook.grip == nil -- by its handle: the arm comes more from the side, or it would lie right over what hangs from the fist
+		-- What hangs from the fist by a handle hangs under it: the arm comes steeply from below and from the right, so that it leaves the
+		-- picture through the lower edge (from the side its cut end showed) and the lantern stays in sight beside it (looked at 28 Dec 2026)
+		local hangs = mineLook.lantern ~= nil and mineLook.grip == nil
 		local grip = mineLook.lantern and (upright(cf) * CFrame.new(0, hangs and 0.27 or 0.2, 0.1)).Position or (cf * CFrame.new(0.01, -0.01, GRIP)).Position
-		Arms.put("Right", grip, (camera.CFrame * (hangs and CFrame.new(2.2, -1.2, 0.4) or CFrame.new(1.6, -2.4, 0.5))).Position, Hold.arm)
+		Arms.put("Right", grip, (camera.CFrame * (hangs and CFrame.new(2.6, -3.3, 0) or CFrame.new(1.6, -2.4, 0.5))).Position, Hold.arm)
 	end
 	lens.Material = holding and Enum.Material.Neon or Enum.Material.Glass
 	for char, t in torches do

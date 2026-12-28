@@ -37,6 +37,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Chess = require(ReplicatedStorage.Shared.Chess)
+local Config = require(ReplicatedStorage.Shared.Config)
 local Files = require(ReplicatedStorage.Shared.Files)
 local Actors = require(script.Parent.Actors)
 
@@ -473,6 +474,22 @@ function Hall.start(give)
 			end
 		end
 		chairs(lobby)
+		-- The sheets on the end wall: stamped OPEN for whoever is in the draw, SEALED for the rest, as the case files menu shows them
+		-- (Client/Purse). Both stamps lie on every sheet (CinemaBuilders/Archive, HallSheets); which one shows is set here, so the wall
+		-- follows Config without anybody running a builder.
+		local opened = {}
+		for _, id in Config.pool() do
+			opened[id] = true
+		end
+		for id in Config.Cryptids do
+			local hall = lobby:FindFirstChild("Hall")
+			local sheet = hall and hall:FindFirstChild("Case" .. id)
+			local gui = sheet and sheet:FindFirstChildWhichIsA("SurfaceGui", true)
+			local open, sealed = gui and gui:FindFirstChild("Open"), gui and gui:FindFirstChild("Sealed")
+			if open and sealed then
+				open.Visible, sealed.Visible = opened[id] == true, not opened[id]
+			end
+		end
 		cases(lobby)
 	end)
 end
