@@ -10,6 +10,7 @@ local Serpent = require(script.Parent.Serpent)
 local Gait = require(script.Parent.Gait)
 local Moves = require(script.Parent.Parent.Shared.Moves)
 local Impact = require(script.Parent.Parent.Shared.Impact)
+local Curve = require(script.Parent.Parent.Shared.Curve)
 
 -- extra: bodies that are not in the round (the corridor, the films).
 -- onStep(char, foot, position, speed) and onFlap(char) are filled in by Steps.
@@ -222,7 +223,7 @@ local function stepMonster(char, list, dt)
 		cf += Vector3.new(0, math.max(0, floor.Y + 0.55 - cf.Position.Y), 0) -- not into a slope
 		m.hold.Left, m.hold.Right = left and cf * left, right and cf * right
 		m.target = cf * Vector3.new(0, 1.6, 0)
-		held[victim] = { cf = cf, t = t, spec = Moves[m.id].Victim, rim = here.Y + (Moves[m.id].Victim.rim or 3) * m.size, here = here, size = m.size }
+		held[victim] = { cf = cf, t = t, spec = Moves[m.id].Victim, rim = here.Y + (Moves[m.id].Victim.rim or 3) * m.size, here = here, size = m.size, caught = (Moves[m.id].Acts or {}).Caught }
 	else
 		m.hold.Left, m.hold.Right = nil, nil
 		m.target = interest(char)
@@ -299,8 +300,12 @@ local TUCK = {
 	Waist = deg(30), Neck = deg(26), RightShoulder = deg(64, 0, -6), LeftShoulder = deg(64, 0, 6), RightElbow = deg(96), LeftElbow = deg(96),
 	RightHip = deg(116, 0, 3), LeftHip = deg(116, 0, -3), RightKnee = deg(-126), LeftKnee = deg(-126), RightAnkle = deg(-10), LeftAnkle = deg(-10),
 }
--- How someone fights while they are held, and how they hang once they stop.
-function Bodies.struggle(spec, t)
+-- What a monster can say about the body of the one it has (the act Caught in its moves): their joints in degrees, and a place their right hand has hold of.
+local ZERO = { 0, 0, 0 }
+local LIMBS = { "Waist", "Neck", "RightShoulder", "LeftShoulder", "RightElbow", "LeftElbow", "RightHip", "LeftHip", "RightKnee", "LeftKnee", "RightAnkle", "LeftAnkle" }
+-- How someone fights while they are held, and how they hang once they stop. The second and third thing it gives back: the place the hand has, seen from the
+-- monster's root part, and how much of the arm reaches for it.
+function Bodies.struggle(spec, t, caught)
 	local limp = math.clamp((t - spec.limp + 0.08) / 0.3, 0, 1)
 	limp = limp * limp * (3 - 2 * limp)
 	local wild = (1 - limp) * math.clamp(t / 0.12, 0, 1)
@@ -325,6 +330,19 @@ function Bodies.struggle(spec, t)
 		RightKnee = deg(-34 * wild - 26 * b - 14 * limp), LeftKnee = deg(-34 * wild + 26 * b - 6 * limp),
 		RightAnkle = deg(-20), LeftAnkle = deg(-20),
 	}
+	if caught then
+		local s = Curve.at(caught.keys, t)
+		local function read(name)
+			return Curve.value(s, name, ZERO, 1), Curve.value(s, name, ZERO, 2), Curve.value(s, name, ZERO, 3)
+		end
+		local told = math.clamp((read("Told")), 0, 1)
+		if told > 0 then
+			for _, name in LIMBS do
+				pose[name] = pose[name]:Lerp(deg(read(name)), told)
+			end
+		end
+		return pose, Vector3.new(read("Rim")), math.clamp((read("Clings")), 0, 1)
+	end
 	if spec.tuck then -- thrown into something that is only just big enough: knees to the chest, arms round them, head down
 		local k = math.clamp((t - spec.tuck[1]) / (spec.tuck[2] - spec.tuck[1]), 0, 1)
 		k = k * k * (3 - 2 * k)
@@ -336,6 +354,57 @@ function Bodies.struggle(spec, t)
 		end
 	end
 	return pose
+end
+
+-- Their right hand has hold of something: shoulder and elbow are turned so that the hand is there, whatever the arm is like. body = where the root part is seen, much = 0 to 1.
+local ELBOW = Vector3.new(-0.5, 0.55, -0.7) -- where the elbow goes, in the axes of the upper body
+local function ends(joint)
+	if joint:IsA("Motor6D") then
+		return joint.C0, joint.C1
+	end
+	return joint.Attachment0 and joint.Attachment0.CFrame, joint.Attachment1 and joint.Attachment1.CFrame
+end
+local function onto(a, b) -- the turn that brings a onto b, both of length 1
+	local axis = a:Cross(b)
+	if axis.Magnitude < 1e-4 then
+		return CFrame.identity
+	end
+	return CFrame.fromAxisAngle(axis.Unit, math.atan2(axis.Magnitude, a:Dot(b)))
+end
+local function cling(rig, limbs, body, at, much)
+	local place = {}
+	for _, name in { "Root", "Waist", "RightShoulder", "RightElbow", "RightWrist" } do
+		local a, b
+		if rig.joints[name] then
+			a, b = ends(rig.joints[name])
+		end
+		if not (a and b) then -- an arm is missing, or it has not arrived yet
+			return
+		end
+		place[name] = { a, b:Inverse() }
+	end
+	local chest = body * place.Root[1] * place.Root[2] * place.Waist[1] * (limbs.Waist or CFrame.identity) * place.Waist[2]
+	local here = chest * place.RightShoulder[1]
+	local upper = place.RightShoulder[2] * place.RightElbow[1] -- from the shoulder to the elbow, and from there to the middle of the hand
+	local u, l = upper.Position, upper:VectorToWorldSpace((place.RightElbow[2] * place.RightWrist[1] * place.RightWrist[2]).Position)
+	local a, b, to = u.Magnitude, l.Magnitude, here:PointToObjectSpace(at)
+	if a < 0.05 or b < 0.05 or to.Magnitude < 0.05 then
+		return
+	end
+	local d = math.min(to.Magnitude, (a + b) * 0.995)
+	local bend = CFrame.Angles(math.pi - math.acos(math.clamp((a * a + b * b - d * d) / (2 * a * b), -1, 1)), 0, 0)
+	local n = to.Unit
+	local turn = onto((u + upper.Rotation * (bend * (upper.Rotation:Inverse() * l))).Unit, n)
+	-- the hand is on the line to its place. Now round that line until the elbow is where elbows go
+	local pole = here:VectorToObjectSpace(chest:VectorToWorldSpace(ELBOW))
+	local out = turn * u
+	out, pole = out - n * out:Dot(n), pole - n * pole:Dot(n)
+	if out.Magnitude > 0.02 and pole.Magnitude > 0.02 then
+		out, pole = out.Unit, pole.Unit
+		turn = CFrame.fromAxisAngle(n, math.atan2(out:Cross(pole):Dot(n), out:Dot(pole))) * turn
+	end
+	limbs.RightShoulder = (limbs.RightShoulder or CFrame.identity):Lerp(turn, much)
+	limbs.RightElbow = (limbs.RightElbow or CFrame.identity):Lerp(bend, much)
 end
 
 local function hide(char, much)
@@ -506,7 +575,13 @@ local function stepPerson(char, dt)
 			end
 		end
 	end
-	local limbs = hold and Bodies.struggle(hold.spec, hold.t) or rig.limbs or {}
+	local limbs, rim, clings = rig.limbs or {}, nil, nil
+	if hold then
+		limbs, rim, clings = Bodies.struggle(hold.spec, hold.t, hold.caught)
+		if rim and clings > 0.001 then
+			cling(rig, limbs, hold.cf, hold.here * (rim * hold.size), clings)
+		end
+	end
 	rig.limbs = limbs
 	local turns
 	if seat then

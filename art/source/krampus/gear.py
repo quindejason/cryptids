@@ -99,8 +99,10 @@ def paint(out):
 # ---------------------------------------------------------------- basket. Its axis leans back at the top edge, as on the sheet.
 # Wider and deeper than on the sheet: a grown person goes in (Brady, 26 Dec 2026). The side against his back stays where it was.
 # Brady, 27 Dec 2026: it "isn't big enough to fit a player so u don't actually see their full body fall in". A blocky avatar is 4 studs
-# across the shoulders and, curled up, 3.2 to 3.9 high: so 4.6 across at the rim, 4.1 in the middle, and 4.4 deep. Nothing is hidden by a trick any more
-TOP, LOW = V(0, 2.10, 8.90), V(0, 2.73, 4.50)
+# across the shoulders and, curled up, 3.2 to 3.9 high. 28 Dec 2026: at 4.6 by 3.5 with a narrow foot the knees still came through the wicker. Measured with a blocky
+# body and one of 6.7 studs: 5.1 by 3.9 at the rim and 4.1 by 3.2 at the foot leave both of them a hand's breadth all round. Nothing is hidden by a trick any more
+TOP, LOW = V(0, 2.32, 8.95), V(0, 3.05, 4.50)
+WIDE, DEEP = (2.05, 2.36, 2.55), (1.60, 1.82, 1.95)                            # half its width and half its depth: at the foot, in the middle, at the rim
 AX = unit(TOP - LOW)
 SIDE = V(1, 0, 0)
 BACK = unit(np.cross(AX, SIDE)) * -1
@@ -109,7 +111,7 @@ BACK = BACK if BACK[1] > 0 else -BACK
 
 def hoop(t, more=0.0, n=30, rows=None):
     """A ring of points round the basket, t = 0 at the bottom, 1 at the rim."""
-    rx, ry = np.interp(t, [0, .5, 1], [1.70, 2.05, 2.30]) + more, np.interp(t, [0, .5, 1], [1.30, 1.55, 1.75]) + more
+    rx, ry = np.interp(t, [0, .5, 1], WIDE) + more, np.interp(t, [0, .5, 1], DEEP) + more
     c = LOW + (TOP - LOW) * t
     a = np.linspace(0, 2 * np.pi, n + 1)
     return c + np.outer(np.cos(a), SIDE) * rx + np.outer(np.sin(a), BACK) * ry
@@ -127,7 +129,7 @@ def basket(t):
     s.add(np.concatenate([[LOW], e]), [-AX] * 25, [(0, 1 + (i + 1) % 24, 1 + i) for i in range(24)], [((0, v0 + .1), ((i + 1) / 24, v1), (i / 24, v1)) for i in range(24)])
     e = hoop(.05, -.07, 16)[:-1]
     s.add(np.concatenate([[LOW + AX * .15], e]), [AX] * 17, [(0, 1 + i, 1 + (i + 1) % 16) for i in range(16)], [((0, v0 + .1), (i / 16, v1), ((i + 1) / 16, v1)) for i in range(16)])
-    for q, r in ((1.015, .085), (.0, .060)):
+    for q, r in ((1.0, .090), (.0, .060)):                                                             # the rope sits on the edge: a hair higher and light comes in under it
         s.tube(hoop(q, .0, 24) + AX * .02, r, t["rope"], 6, caps=False, scale=2.4)
     for q in (.86, .14):                                                                              # two leather bands, each with a buckle at the back
         a, b = hoop(q + .035, .030, 24), hoop(q - .035, .030, 24)
