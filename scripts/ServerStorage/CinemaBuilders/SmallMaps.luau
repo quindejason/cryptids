@@ -29,7 +29,7 @@ local MAPS = {
 		kits = { "PineWood", "PineGear" }, notes = { "PineWood", "PineGear" }, bank = "Timber", room = 13, clear = { "Forest", "Runs", "Landing", "Creek" },
 		parts = {
 			-- the camp, the river, his den and the way west: the truck's road and the rope bridge. North and east are closed
-			West = { open = 1, edge = { { -354, 56 }, { -255, 48 }, { -212, -30 }, { -165, -70 }, { -160, -215 }, { -105, -252 }, { 20, -254 }, { 52, -205 }, { 56, -95 }, { 130, -62 }, { 236, -54 }, { 254, 40 }, { 254, 200 }, { 232, 354 } },
+			West = { open = 1, edge = { { -354, 56 }, { -255, 48 }, { -212, -30 }, { -165, -70 }, { -160, -215 }, { -105, -252 }, { 20, -254 }, { 52, -205 }, { 56, -95 }, { 130, -62 }, { 236, -54 }, { 262, 40 }, { 272, 196 }, { 272, 250 }, { 236, 354 } },
 				close = { { -354, 354 } } },
 		},
 	},

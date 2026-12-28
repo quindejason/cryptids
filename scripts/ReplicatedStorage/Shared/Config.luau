@@ -314,7 +314,7 @@ Config.Cryptids = {
 		Win = "By morning the creek ran free. Nobody ever went back for the tools.",
 		Lose = "The road crew found the camp empty in the spring.",
 		Film = 37, -- Cinema/Films/Bigfoot: the print, the drum, the flood, both jobs, both ways out, and him
-		Falls = { { 17.4, 1, 1.9 }, { 20.4, 0, 0.3 }, { 28.9, 1, 3 } }, -- when the water moves in the film: { its second, how much is gone by then 0-1, how long it takes }. Game/Round, Game/Flood.sink
+		Falls = { { 17.4, 1, 1.9 }, { 27.85, 0, 0.3 }, { 28.7, 1, 3 } }, -- when the water moves in the film: { its second, how much is gone by then 0-1, how long it takes }. Game/Round, Game/Flood.sink
 		Closing = 7, -- Client/Closings/Bigfoot
 		Call = "BigfootBeat", -- what you hear when the roll lands on it. Without it: its roar
 	},
