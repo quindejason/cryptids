@@ -1,10 +1,12 @@
---[[ How the night in Sallow Fork ends (Client/Closing says what a stage can do).
-       Road1..3   out through the gate they opened, lamps in the right hand, breath in the cold. It comes as far as the gate and no further: win
-       Lost       in the morning everybody is home again. They stand before a house whose door was never painted, nobody breathes, and every lamp
-                  is in the left hand. They lift them all at once
-     The people are copies that walk, breathe and carry a lamp like everybody else, because Bodies, Night and Disguise take them for players. ]]
+--[[ How the night in Sallow Fork ends (Client/Closing says what a stage can do). The words under it: Config.Cryptids.Double, Win and Lose.
+       Road1..3   a truck with whoever got on it drives out through its gate, and when it is gone somebody stands in the road: win
+       Lost       the truck runs, and everybody stands behind it, ready to go on to the next town. Nobody breathes, and every lamp is in the left hand. They lift
+                  them all at once
+     In Lost the people are copies that breathe and carry a lamp like everybody else, because Bodies, Night and Disguise take them for players. ]]
 local View = require(script.Parent.Parent.View)
 local Sounds = require(script.Parent.Parent.Sounds)
+local Getaway = require(script.Parent.Parent.Getaway)
+local Front = require(script.Parent.Parent.Truck).Seats
 local V3, CF = Vector3.new, CFrame.new
 local Films = {}
 
@@ -56,73 +58,74 @@ local function free(list) -- before the results count the people
 	end
 end
 
+local function clean(stage) -- the shaft of light over a truck: whoever stood in it was all white
+	for _, d in stage.map:GetChildren() do
+		if d.Name == "Way out" then
+			d:Destroy()
+		end
+	end
+end
+
+-- One drives, up to six on the benches with room for their arms: those of Client/Truck are 2.2 studs apart, and a person is 4 wide
+local Seats = { Front[1] }
+for i = 0, 5 do
+	local side = i % 2 == 0 and -1 or 1
+	table.insert(Seats, CF(side * 2.75, 6.5, 11 - 3.9 * (i // 2)) * CFrame.Angles(0, math.rad(side * 90), 0))
+end
+local FAST, PULL = 17, 2.4 -- studs a second, and how long it takes to get there
 local function out(i)
 	return function(stage)
-		local gate = stage.map.Props["Gate" .. i]
+		local props = stage.map.Props
+		local gate, truck = props["Gate" .. i], props["Truck" .. i]
 		local road = gate:GetAttribute("Shut") * CF(-8.3, 0.1, 0) -- its -Z looks into the hollow
 		gate:PivotTo(gate:GetAttribute("Open"))
-		local bulb = stage.map.Props["GateLamp" .. i]
+		local bulb = props["GateLamp" .. i]
 		bulb.Transparency, bulb.PointLight.Enabled = 0, true
-		for _, d in stage.map:GetChildren() do -- the shaft of light over an open road: whoever walked through it was all white
-			if d.Name == "Way out" then
-				d:Destroy()
-			end
+		clean(stage)
+		local crank = props:FindFirstChild("TruckCrank" .. i)
+		if crank then
+			crank:Destroy()
 		end
-		for _, d in stage.map:GetDescendants() do -- they walk right under the lamps, and those are bright enough for the whole road
-			local p = d:IsA("Light") and d.Parent
-			p = p and p:IsA("Attachment") and p.Parent or p
-			if p and p:IsA("BasePart") and (p.Position - road.Position).Magnitude < 34 then
-				d.Brightness = math.min(d.Brightness, 0.9)
-			end
-		end
-		local away = {}
-		for _, char in View.actors("Survivor") do
-			if char:GetAttribute("Out") then
-				table.insert(away, char)
-			end
-		end
-		if #away == 0 then -- nobody went through a gate: they held out until first light
-			for _, char in View.actors("Survivor") do
-				if char:GetAttribute("Alive") then
-					table.insert(away, char)
+		Getaway.film(truck)
+		local riders = {} -- they sit (Client/Bodies, Seat), and their lamps are off: it is the headlights that count here
+		local all = View.actors("Survivor")
+		for _, char in all do
+			if #riders < #Seats and (char:GetAttribute("Out") or #all == 1) then
+				local m = person(stage, char, truck:GetPivot(), { Seat = #riders + 1, Faint = 0 })
+				if m then
+					m:SetAttribute("LightOn", false)
+					table.insert(riders, m)
 				end
 			end
 		end
-		local walkers, starts = {}, {}
-		for k, char in away do
-			local feet = road * CF((k % 2 - 0.5) * 4.6 + (k % 3 - 1) * 0.7, 0, 4 - 3.1 * k) * CFrame.Angles(0, math.pi, 0)
-			local m = person(stage, char, feet, { Stroll = true, Faint = 0 })
-			if m then
-				table.insert(walkers, m)
-				starts[m] = m:GetPivot()
-			end
-		end
-		local shape
-		local said = 0
+		Sounds.at("TruckStart", truck.PrimaryPart, 0.6, 300)
+		local shape, said
 		stage.each(function(t)
-			for _, m in walkers do
-				m:PivotTo(starts[m] + road:VectorToWorldSpace(V3(0, 0, 5 * t)))
+			local far = FAST * math.max(0, t - PULL * (1 - math.exp(-t / PULL)))
+			local now = Getaway.drive(truck, far)
+			for k, r in riders do -- the first one drives, the others sit in the back
+				r:PivotTo(now * Seats[k])
 			end
-			if t > 2.6 and not shape then -- somebody has followed them as far as the gate
-				shape = stage.monster((road * CF(1.2, 0, -9)).Position, road * V3(0, 0, 20)) or true
+			if t > 3.2 and not shape then -- when it is out of the way, there he is
+				shape = stage.monster((road * CF(1, 0, -11)).Position, road * V3(0, 0, 20)) or true
 			end
-			if said == 0 and t > 4.6 then
-				said = 1
+			if not said and t > 5 then
+				said = true
 				Sounds.at("DoubleTell", gate.PrimaryPart, 1, 120)
 			end
 			if t > 6.7 then
-				free(walkers)
+				free(riders)
 			end
-			return CFrame.lookAt(road * V3(-6.5 + 0.25 * t, 4.2 + 0.25 * t, 18 + 0.5 * t), road * V3(0.4, 4.6 + 0.12 * t, 0))
+			return CFrame.lookAt(road * V3(-8 + 0.2 * t, 4.4, 24), road * V3(0.6, 4.6, -4))
 		end)
 	end
 end
 for i = 1, 3 do
 	Films["Road" .. i] = out(i)
 end
-function Films.Out(stage) -- the last one held out until first light: a road that was in play
+function Films.Out(stage) -- nobody is on a truck and still somebody is left: the first one that is there
 	for i = 1, 3 do
-		if not stage.map.Scenery:FindFirstChild("Slide" .. i) then
+		if stage.map.Props:FindFirstChild("Truck" .. i) then
 			return Films["Road" .. i](stage)
 		end
 	end
@@ -131,34 +134,28 @@ end
 function Films.Lost(stage)
 	local ground = RaycastParams.new()
 	ground.FilterDescendantsInstances, ground.FilterType, ground.RespectCanCollide = { stage.map, workspace.Terrain }, Enum.RaycastFilterType.Include, true
-	local props, door = stage.map.Props, nil -- a door nobody painted, with room in front of it
-	for i = 1, 20 do
-		local d = props:FindFirstChild("Door" .. i)
-		local blue = d and d:FindFirstChild("BlueL")
-		if blue and (not door or blue.Transparency > 0.9 and door.BlueL.Transparency < 0.9) and not workspace:Raycast(d.CFrame * V3(1, 1, -2), d.CFrame:VectorToWorldSpace(V3(1.6, 0, -18)), ground) then
-			door = d
-		end
-	end
-	door = door or props.Door1
-	for _, d in door:GetChildren() do -- all of them were blue, and still they are home
-		if d:IsA("BasePart") then
-			d.LocalTransparencyModifier = 1
-		end
-	end
+	local props = stage.map.Props
+	local truck = props:FindFirstChild("Truck1") or props:FindFirstChild("Truck2") or props:FindFirstChild("Truck3") -- behind the third the road drops away
+	clean(stage)
+	truck:SetAttribute("Running", true)
+	local eye = truck:GetPivot() * CF(0, 4.7, 14.5) * CFrame.Angles(0, math.pi, 0) -- its -Z looks back into the hollow
 	local all, list = View.actors("Survivor"), {}
+	local first = #all > 4 and math.ceil(#all / 2) or #all -- a person with a lamp is 4 studs wide: up to four side by side, more of them in two rows, each in a gap of the row before
 	for k, char in all do
-		local x = (k - (#all + 1) / 2) * 2.7
-		local from = door.CFrame * CF(x, 1, -4.8 - (k % 2) * 0.3)
-		local hit = workspace:Raycast(from.Position, V3(0, -12, 0), ground)
-		table.insert(list, person(stage, char, CF(hit and hit.Position or from.Position - V3(0, 4.7, 0)) * door.CFrame.Rotation, { Mask = true, Faint = 0 }))
+		local back = k > first
+		local n, of = back and k - first or k, back and #all - first or first
+		local x = (n - (of + 1) / 2) * 4.7 + (back and of == first and 2.35 or 0)
+		local from = eye * CF(x, 1, back and -1.4 or -5.6 - (k % 2) * 0.6)
+		local hit = workspace:Raycast(from.Position, V3(0, -14, 0), ground)
+		table.insert(list, person(stage, char, CF(hit and hit.Position or from.Position - V3(0, 4.7, 0)) * eye.Rotation, { Mask = true, Faint = 0 }))
 	end
-	local eye, up, dark = door.CFrame, 0, false
+	local up, dark = 0, false
 	stage.each(function(t)
 		local k = math.clamp((t - 3) / 0.7, 0, 1)
 		k = k * k * (3 - 2 * k)
 		if k ~= up then
 			if up == 0 then
-				Sounds.at("DoubleTell", door, 1, 120)
+				Sounds.at("DoubleTell", truck.PrimaryPart, 1, 120)
 			end
 			up = k
 			for _, m in list do
@@ -167,7 +164,7 @@ function Films.Lost(stage)
 		end
 		if t > 5.6 and not dark then
 			dark = true
-			Sounds.at("DoubleRoar", door, 0.9, 300)
+			Sounds.at("DoubleRoar", truck.PrimaryPart, 0.9, 300)
 			for _, m in list do
 				m:SetAttribute("LightOn", false)
 			end
@@ -175,7 +172,7 @@ function Films.Lost(stage)
 		if t > 6.7 then
 			free(list)
 		end
-		return CFrame.lookAt(eye * V3(4 - 0.5 * t, 0.6, -21 + 1.1 * t), eye * V3(0, 0.4, -3))
+		return CFrame.lookAt(eye * V3(4 - 0.5 * t, 1.1, -24 + 1.1 * t), eye * V3(0, 0.6, -4))
 	end)
 end
 

@@ -6,7 +6,7 @@
      Everything else in the game goes on using the same actor.
        Disguise.start(kit)        everybody gets a FaceId; the monster's body gets Face<id> = 0..1, how well it knows that face
        Disguise.wear(c, s, long)  at once. c.mask = the copy, c.maskOf = the actor
-       Disguise.drop(c, how)      "back" (it wants to), "time", "blue" (somebody painted the house it was in), "flare"
+       Disguise.drop(c, how)      "back" (it wants to), "time", "shut" (somebody boarded up the house it was in), "grave" (somebody found whoever that was), "flare"
        Disguise.say(c)            the last thing that player really called, once for every disguise. Only with Ability.Calls ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
@@ -24,7 +24,7 @@ local Effect = ReplicatedStorage.Remotes.Effect
 local A = Config.Cryptids.Double.Ability
 local Disguise = {}
 local models, shelf = {}, nil
-local LEAST = 12 -- seconds a borrowed face lasts at least. c.burnt = by how much its burned nests make it shorter, 0 to 0.4 (Scenarios/Double)
+local LEAST = 12 -- seconds a borrowed face lasts at least
 
 -- Whose face can be borrowed: the players and the townspeople (quindejason, 28 Dec 2026: "turn into another player/npc")
 local function everybody()
@@ -376,7 +376,7 @@ function Disguise.start(kit)
 				who.wants = nil
 			end
 			local few = #Actors.survivors() <= 3
-			if not who.wants or not Disguise.wear(who, who.wants, math.max(LEAST, (few and A.Few or A.Long) * (1 - (who.burnt or 0)))) then
+			if not who.wants or not Disguise.wear(who, who.wants, math.max(LEAST, (few and A.Few or A.Long))) then
 				who.abilityAt = os.clock() + Config.Cancel
 				ready(who, "AbilityReadyAt", who.abilityAt)
 			end

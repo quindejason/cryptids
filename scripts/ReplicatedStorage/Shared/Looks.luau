@@ -46,6 +46,9 @@ for _, kind in { "Lights", "Monsters" } do
 	end
 end
 
+-- What the townspeople of Sallow Fork carry (Game/Crowd). Not for sale, so it comes after the list. glow: light all around it, and no beam
+Looks.Lights.Town = { Name = "Lantern", kit = "Lantern", long = 1.3, glow = true, beam = rgb(255, 214, 158) }
+
 function Looks.get(key)
 	return Looks.Lights[key] or Looks.Monsters[key]
 end

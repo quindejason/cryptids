@@ -49,7 +49,7 @@ local function leap(c, o, how)
 				best, far = s, d
 			end
 		end
-		local way = best and far < 30 and best.root.Position - c.root.Position or c.root.CFrame.LookVector
+		local way = best and far < 30 and best.root.Position + best.root.AssemblyLinearVelocity * FLAT * o.Air * 0.8 - c.root.Position or c.root.CFrame.LookVector -- to where they will be
 		c.root.CFrame = CFrame.lookAlong(c.root.Position, (way * FLAT).Unit)
 		Spring.go(c.root, way, o, function()
 			return not able(c)
@@ -105,7 +105,7 @@ local function bot(c) -- somebody a little too far for a blow, and nothing in be
 	end
 	for _, s in Actors.survivors() do
 		local d = (s.root.Position - c.root.Position).Magnitude
-		if d > 9 and d < 16 and not s.hidden and not s.beingKilled and Combat.clearView(c, s) then
+		if d > 7 and d < (s.root.AssemblyLinearVelocity.Magnitude > 15 and 11 or 17) and not s.hidden and not s.beingKilled and Combat.clearView(c, s) then
 			return Combat.second(c)
 		end
 	end

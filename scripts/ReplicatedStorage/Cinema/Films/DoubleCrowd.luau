@@ -346,6 +346,9 @@ return function(f, Film)
 	end
 	local function open_road() -- the gate stands open, and nothing has come down yet
 		away(scenery:FindFirstChild("Slide1"))
+		for _, name in { "Truck1", "TruckCrank1" } do -- the one for the end of the round isn't parked there yet
+			away(props:FindFirstChild(name))
+		end
 		local gate = props:FindFirstChild("Gate1")
 		if gate and gate:GetAttribute("Shut") then -- inwards, or it stands before the truck
 			f:borrow(gate, "Pivot", gate:GetAttribute("Shut") * deg(0, -86))

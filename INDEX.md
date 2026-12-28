@@ -44,3 +44,5 @@ quindejason's other game, [fnaf-company](https://github.com/quindejason/fnaf-com
 - [How-to guides](https://github.com/quindejason/fnaf-company/blob/main/skills/README.md): safe changes to a shared place, Blender modelling, effects, weather
 
 Its look, story and rules belong to that game. Don't apply them to Cryptids.
+
+- `art/source/reel-ad/`, `art/reel-ad/`: the Instagram reel of 28 Dec 2026 and its overview

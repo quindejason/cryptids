@@ -30,6 +30,9 @@ end
 local function nuts(z, at, piece)
 	return { kind = "turn", n = #at, turns = 1.5, piece = piece or "HandNut", at = at, z = z, sound = "Ratchet" }
 end
+local function board(high, tilt)
+	return { kind = "fit", n = 1, sound = "PlankDrop", pieces = { { model = "HandBoard", from = V2(0, -2.9), to = V2(0, high), into = 0.28, turn = deg(0, 0, tilt) } } }
+end
 local function crank(n)
 	return { kind = "turn", n = n, turns = 1, grips = "Lever", sound = "Ratchet" }
 end
@@ -108,9 +111,10 @@ return {
 	} },
 
 	---------------------------------------------------------------- the Skinwalker
-	Paint = { seconds = 5, pose = "Paint", face = FRONT, stages = { none(6, "PaintStroke") } },
-	Burn = { seconds = 6, tap = "STRIKE", game = "strike", say = "Press when the rings meet", pose = "Hands", slip = "Snap", pitch = 40, stages = { { kind = "glow", n = 5, sound = "FlareLit", at = { V3(-0.9, -0.3, -0.5), V3(0, 0, -0.5), V3(0.9, 0.2, -0.5), V3(-0.3, 0.6, -0.5), V3(0.4, -0.6, -0.5) } } } },
-	RoadGate = { seconds = 11, tap = "PUSH", game = "swing", say = "Press at each end", pose = "Push", many = true, face = FRONT, stages = { none(3, "ChainHit"), none(7, "GateSqueal") } }, -- first the chain (CHAIN in Scenarios/Double)
+	-- a plank goes up, two blows, and so three times (CinemaBuilders/SallowTasks has the same heights: HIGH, TILT)
+	Boards = { seconds = 9, check = 2, loud = 150, pose = "Hands", slip = "PlankDrop", face = FRONT, pitch = 0, stages = { board(3.28, 1.6), none(2, "Knock"), board(2.5, -2.4), none(2, "Knock"), board(1.74, 2.2), none(2, "Knock") } },
+	Unearth = { seconds = 9, check = 2, loud = 130, pose = "Dig", many = true, pitch = 56, stages = { { kind = "heap", n = 8, heap = Earth, sinks = "Mound", deep = 1.5, sound = "Dig" } } },
+	-- the trucks at the gates: TruckStart, under Bigfoot
 
 	---------------------------------------------------------------- not in the draw at the moment
 	Goat = { seconds = 2.5, pose = "Hands", stages = { none(1, "Pickup") } },

@@ -30,3 +30,21 @@ Brady, 27 Dec 2026: "record fake gameplay that LOOKS real that shows the cool as
 6. **Look before you cut:** `video_sheet.py` puts a picture for every 0.8 seconds on one sheet and prints the loudness. Look at the finished video the same way, from start to end.
 7. **Learned:** a kill in a narrow alley gives a messy kill camera, move it into the open. Set the next `look` while the kill is still running, or the view stays on the ground. Bots in the clothes of 1960 look like bots, dress them (`dress`), with darker skin tones, light ones burn white in a flashlight. Names in announcements come from the server: `bid name "=Juno"`.
 8. **Files:** 1080 x 1920, one with words, one clean, each under 20 MB to send (about 5 Mbit at 28 seconds).
+
+## The Instagram reel, 28 Dec 2026
+quindejason: "make it cool", "emphasize that its a horror and multiplayer game to play with friends". 31 seconds, 1080 x 1920: second version. **The first one opened and closed with a made-up group chat: "get rid of this corny ahh intro and outro shit is supposed to be scary".** Now only pictures of the game: a dark wood, the lamp fails three times and he is closer each time, silence, he is in your face. Then roll, both sides of a chase, a catch. The title hangs over his black shape, the lamp comes on, he jumps. Overview: `art/reel-ad/overview.jpg`. He hasn't said yet what he thinks of this one.
+- **Make it again:** `art/source/reel-ad/reel_ad.py REC OUT`. The cut, the words and the chat are tables at the top. About a minute. The six recordings are not in the repo (40 MB each).
+- **Recorded in the shared place, in a playtest, nothing changed:** `FilmRecord.upright(true)` for the roll, `Handheld.tall(true)` with `Reel.hunt` and `Reel.run` for the hunts. The Studio picture was only 1076 x 589 points and the recording still came out 1920 x 1040.
+- **Best trick:** `H.ask("monster", behind me, 22 to 26, false)` 1.5 s after `Reel.run` starts, with `back = 4`: looking back shows him right behind you.
+- **Bots play everybody,** so don't call it a real match. Sound was measured, not heard.
+- **The dark shot:** a round with peace on, level ground in the wood with 38 free studs ahead and no lamp near. All screens off. On the client only, during the playtest: `Lighting.ExposureCompensation` -0.25 and a `ColorCorrectionEffect` (contrast .12, saturation -.35). Lamp off, `H.ask("monster", CFrame.lookAlong(eye, d), studs, true)` with 27, 17, 9.5, 5.5 and 4, look at his face, lamp on.
+- **Learned:** -1.25 was so dark that only the snow showed. The scream is loud because half a second before it there is nothing at all.
+
+## Ten more reels, 28 Dec 2026
+quindejason: "make 10 more videos and include el silbon and skinwalker". 10 to 18 seconds each, one idea each: three El Silbón, five Skinwalker, one Wendigo, one with all three. Overview: `art/reel-ad/ten.jpg`. He hasn't said yet what he thinks.
+- **Make them again:** `art/source/reel-ad/ten.py REC OUT all` (or names, `check` for stills). The table `REELS` holds pictures, words and sounds. Three and a half minutes together.
+- **Own camera in a playtest:** a render step after `Last` + 50 sets `CFrame` and lays it on its side, a lamp of its own hangs under it. Monster and townspeople are put in place by a RemoteFunction made on the server, anchored. `View.away = 1` shows your own disguised body, `MonsterHands` have to be hidden by hand.
+- **The Skinwalker needs peace off** to fold and to burst out, and rounds end by themselves then: turn it off as late as possible. With `View.away` set the attack key does nothing, send `Action:FireServer("Attack", false)`.
+- **Get your character anew after every round,** old ones linger in functions and nothing works any more.
+- **Sounds:** the monsters' own, played alone in a playtest and recorded, crickets taken out by `clean()`.
+- **The whistle reel says "if it sounds close, he is far away".** True today. When the whistle becomes the same at any distance (TODO, El Silbón), take that reel down.
