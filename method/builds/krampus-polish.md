@@ -11,3 +11,21 @@
 
 ## Done / open
 See the list at the end, newest first.
+
+### 28 Dec, 04:22 ET
+**Written, none of it run in Studio yet:**
+- [x] Houses: every entrance and every way between two rooms is 8.4 x 12.9, looked at from outside in Blender. Export running, not uploaded.
+- [x] Tasks 125 to 165 studs apart, nothing to do within about 85 studs of the start (worked out with 200 to 300 draws for each lobby size). First start beside the last bus.
+- [x] A chest in sight of each of the three starts, for the first hand bell.
+- [x] Signs only once a player has seen the thing (`Client/Seen`, on `main` for everybody). Logic checked outside Studio.
+- [x] The church clock shows how far they are. No timer for survivors.
+- [x] Night slightly darker, sweets taken out, fewer and larger props.
+- [x] The Naughty List, server side (`Game/Naughty`, `Config.Cryptids.Krampus.Second`).
+
+**Open:**
+- [ ] Furniture against the wider openings, looks inside, light strings against the taller houses, upload, new ids in `krampus-map.md`
+- [ ] The Naughty List: scroll, animation, sound (in work). Its button waits for the shared slot for second abilities
+- [ ] Chain, attack, finisher (after the list)
+- [ ] From the shared pieces: skill check in filling the boots, loud bells, round times, hand bell in the containers
+- [ ] Short opening film: the seven costumes, a gift for the boots, a shrine and the bell. The film of today still tells half of the old mission
+- [ ] Studio: pictures from both sides, phone size, bots with 2, 4 and 7
