@@ -22,4 +22,19 @@
 ## Tried in Studio
 - A whole round to the end with bots, me as a survivor (he didn't attack): work 2 minutes, out after 3. I dug, boarded, walked in under the planks, got on the truck, saw the closing film and "This time, somebody counted."
 - As him: he doesn't get through a boarded door, boards torn off with the real key, opening film with the parked trucks put away, closing film Lost (started by hand)
-- **Not tried:** losing a face while he wears it, a house boarded while he is inside, a whole round in which he hunts, 2 and 7 survivors, townsperson's lantern in his own hand, phone, gamepad, real players, sound by ear
+
+## Polish pass, 28 Dec, 06:20 to 07:00 ET (quindejason: "keep polishing this")
+Bots against bots, he hunts, no script errors, 60 frames a second with 7 survivors and the crowd (lowest 56):
+
+| Survivors | Of each kind | Minutes | Left | |
+|---|---|---|---|---|
+| 7 | 5 | 3.9 | 5 | before |
+| 2 | 3 | 3.2 | 0 | he won, film Lost came by itself |
+| 7 | 7 | 4.8 and 3.0 | 5 and 6 | after |
+
+- `each = 0.9, most = 7`: 3, 4, 5, 5, 6, 7 of each for 2 to 7 survivors. Bots know every place and never hesitate, so their minutes say nothing about people: only the comparison counts
+- Two hints at the start: a boarded house is safe and you fit under the planks; every grave takes a face
+- His own lantern filled the picture, and its flame lay over the roof: in your own hand it is 0.56 as big (`Client/Night`)
+- A grave found while he is folding into that person: the disguise is refused ("Vernon is gone")
+
+**Not tried:** a grave found while he wears that face, a house boarded while he is inside, phone, gamepad, real players, sound by ear

@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| **Lunge** (second ability, R) | down for 0.35 s, 17 studs in 0.5 s, hurts whoever it touches. A miss: slow for 3 s. Wait 30 s. Never within 8 s of the disguise (`Config.Apart`) |
+| **Lunge** (second ability, R) | down for 0.3 s, 22 studs in 0.5 s (since 28 Dec, 06:40: with 17 a sprinting survivor was out of reach from 5 studs on, bots missed nearly always, now 6 of 8 hit), hurts whoever it touches. A miss: slow for 3 s. Wait 30 s. Never within 8 s of the disguise (`Config.Apart`) |
 | **Attack in disguise** | the borrowed body shakes for 0.5 s (that is the warning), tears open, he leaps 11 studs out of it. He is himself afterwards, with the full wait for the next face. Replaces "it can't hit anybody in disguise" |
 | **Empty skin** | stays where he stood, 80 s, four at most. Colours, hair and hat of whoever it was, holes for eyes and mouth |
 | **Roll** | pose `Wait`: squatting, long arms down, head on its side. Rises into `Loom` when he is revealed |

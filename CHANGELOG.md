@@ -1583,3 +1583,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 06:07 ET | quindejason's Claude
 **The Skinwalker's new tasks are in the shared place, the old ones are gone. Not published.** quindejason: "continue working on implementing the new tasks and getting rid of the old ones". Board up doors, dig up the graves of whoever he replaced, start a truck at one of two gates. New closing films. The townspeople carry lanterns and do no tasks. A whole round with bots ran to the end without errors, he didn't hunt in it. What was tried and what wasn't: `method/builds/skinwalker-tasks.md`. Backup: `ServerStorage.Backup_2026-12-28_Tasks`.
+
+### 2026-12-28 06:43 ET | quindejason's Claude
+**The Skinwalker, polish pass, in the shared place, not published.** quindejason: "keep polishing this". The Lunge goes 22 studs instead of 17, because it couldn't reach anybody who ran. More doors and graves for big lobbies (up to 7 of each). Two hints for survivors at the start. His own lantern no longer fills the picture. Four rounds of bots in which he hunted, both endings, no errors. Numbers and what wasn't tried: `method/builds/skinwalker-tasks.md`.
