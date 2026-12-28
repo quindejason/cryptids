@@ -1,7 +1,8 @@
 --[[ What the game remembers about a player, on every server. One record per player in the data store "Players", key User_<UserId>:
        misses     full rounds as a survivor since their last turn as the monster
        second     the same for the second seat of whoever owns the pass, nil: as many as misses
-       boosts     Monster Boosts they hold            escapes   rounds survived since the last free boost
+       steps      how many of the four boosts they hold, 0 to 4 (Config.Odds.Ladder). All gone after a turn as the monster
+       boosts     boosts of the old kind, and purchases that fit no step any more    escapes   rounds survived since the last free boost
        off        true: doesn't want to be the monster
        purse      what they have to spend       xp   all they ever earned in rounds: their level (Game/Purse)
        owns       { [look] = true }             light, skins = { [monster] = look }: what they wear
@@ -44,7 +45,7 @@ end
 
 local function whole(data)
 	local r = type(data) == "table" and copy(data) or {}
-	for name, normal in { misses = 0, boosts = 0, escapes = 0, purse = 0, xp = 0, caught = 0, jobs = 0, lived = 0 } do
+	for name, normal in { misses = 0, steps = 0, boosts = 0, escapes = 0, purse = 0, xp = 0, caught = 0, jobs = 0, lived = 0 } do
 		r[name] = type(r[name]) == "number" and math.max(0, r[name]) or normal
 	end
 	r.second = type(r.second) == "number" and math.max(0, r.second) or nil

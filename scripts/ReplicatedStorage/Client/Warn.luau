@@ -4,6 +4,7 @@
 --   on the monster:  CountFrom, CountTo   El Silbón counts his bones. From then until then he sees whoever moves
 --   on me:           SeenUntil            he sees me through walls until then, whatever the reason
 --                    SlowedUntil          the ground shook, I am slow
+--                    SlamOver             it shook, and something solid stood between him and me
 --                    LostUntil            it chased me and lost me
 --                    ChainAs, ChainUntil  Krampus and his chain: "Aimed", "Broken", "Missed" or "Caught". Mothman: "Dive", "Aside", "Broken", "Missed"
 --   in State:        WhiteoutUntil        the Yeti's snow wall
@@ -57,8 +58,8 @@ local Signs = {
 	Chained = { icon = "Run", high = true, color = Marked, edge = 0.14, head = "CHAINED", line = "He pulls you in. Get something between you and him", sound = { "LowHit", 0.3 } },
 	Noticed = { icon = "Eye", high = true, color = View.Ember, edge = 0.2, head = "HE IS LOOKING", line = "If he looks for long, he finds you", sound = { "LowHit", 0.22 } },
 	Found = { icon = "Eye", high = true, color = Marked, edge = 0.45, head = "HE FOUND YOU", line = "Get out and run", sound = { "Spotted", 0.5 } },
-	Slowed = { icon = "Run", color = View.Ember, edge = 0.25, head = "SLOWED", line = "Next time jump as the dust reaches you", own = { Yeti = "Next time get away from the blast" } },
-	Jumped = { icon = "Check", color = Calm, edge = 0.1, head = "YOU JUMPED IT", line = "Keep running" },
+	Slowed = { icon = "Run", color = View.Ember, edge = 0.25, head = "SLOWED", line = "Get behind something solid. The shake stops there", own = { Yeti = "Next time get away from the blast" } },
+	Covered = { icon = "Check", color = Calm, edge = 0.1, head = "IT DIDN'T REACH YOU", line = "Something solid stops the shake" },
 	Whiteout = { icon = "Eye", slash = true, color = View.Bone, edge = 0, head = "WHITEOUT", line = "You can't see him. He can still see your footprints" },
 }
 
@@ -155,11 +156,11 @@ local function pick(t)
 		return now, 0
 	end
 	if (me:GetAttribute("SlamOver") or 0) > t then
-		return "Jumped", 0
+		return "Covered", 0
 	end
 	local slow = me:GetAttribute("SlowedUntil") or 0
 	if slow > t then
-		return "Slowed", (slow - t) / 3.5
+		return "Slowed", (slow - t) / (monster and monster:GetAttribute("CryptidId") == "Bigfoot" and View.Config.Cryptids.Bigfoot.Ability.Slow or 3.5)
 	end
 	local white = View.State:GetAttribute("WhiteoutUntil") or 0
 	if white > t and white - t > 5 then -- long enough to read it, then the snow is enough

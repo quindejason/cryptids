@@ -1,10 +1,10 @@
---[[ The lobby's right edge: your chance to be the monster, and below it the pass and the Monster Boost. Nothing else (Brady, 26 Dec:
+--[[ The lobby's right edge: your chance to be the monster, and below it the pass and the next one of the four boosts. Nothing else (Brady, 26 Dec:
      "js show the player their percentage on the side, and then have the two things below"). Whoever owns the pass has a small sign
      over their head in the lobby, so that the others know why. Every number comes from the server (Game/Odds), and it is the one
      the draw uses.
      It looks like the rest of the screen in a round (Hud): ivory letters straight on the picture and one thin line. No boxes, Brady:
      "they need to be more lowk ... too dam blocky, it doesnt fit into our story at all".
-     Roblox wants to see before every purchase what it changes, in numbers: that is "10% > 18.2%" on the boost and "2x" on the pass.
+     Roblox wants to see before every purchase what it changes, in numbers: that is "12.5% > 15.2%" on the boost and "2x" on the pass.
      Don't take them away while something is for sale. The pass has no percentages: they are only true for the next draw (Brady). ]]
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
@@ -20,7 +20,7 @@ local ROBUX = utf8.char(0xE002)
 local Right = Enum.TextXAlignment.Right
 local WIDE = 226
 local now -- what the server said last
-local price = {} -- Boost, Pass: what this player would pay, or nil
+local price = { Ladder = {} } -- Pass, and each boost: what this player would pay, or nil
 
 local gui = View.screen("Odds", 6)
 -- Larger on a phone than the rest of the lobby: these are numbers people decide by, and buttons for thumbs.
@@ -66,7 +66,7 @@ local function offer(order, name)
 	b.Activated:Connect(function()
 		if b.Active then
 			Sounds.play("Type", 0.4)
-			remote:FireServer(name)
+			remote:FireServer(name, name == "Boost" and now and now.step and now.step + 1 or nil)
 		end
 	end)
 	return function(shown, text, line, robux, on)
@@ -101,14 +101,23 @@ local function short(x) -- 10%, 18.2%
 	return (string.format("%.1f", x * 100):gsub("%.0$", "")) .. "%"
 end
 
+-- Why the next boost can't be bought right now. Never a price for something that would hardly change anything
+local Why = {
+	all = "All of them are on until\nyou are the monster",
+	sure = "Not needed for this draw",
+	limit = "Hardly any higher is possible\nin a lobby this size",
+	small = "Too little change right now.\nYour chance grows every round",
+}
+
 local function draw(o)
 	big.Text = short(o.chance)
 	under.Visible = o.why ~= nil
 	under.Text = o.why == "waits" and "Somebody waited longer" or "You waited the longest"
-	local none = o.why and "Not needed for this draw" or o.chance >= C.Cap - 0.005 and "You are at the limit" or "Does nothing right now"
-	local stacks = o.boosts > 0 and "\nStacks: you have " .. o.boosts or o.more and "\nStacks: buy more to go higher" or ""
 	setPass(o.shop == true and not o.pass and price.Pass ~= nil, "2x Odds", "Double the odds of being\nthe monster, forever", price.Pass, true)
-	setBoost(o.shop == true and price.Boost ~= nil, "Boost Odds", (o.more and short(o.chance) .. " > " .. short(o.more) or none) .. stacks, price.Boost, o.more ~= nil)
+	local all = #C.Ladder
+	local n = math.min((o.step or 0) + 1, all)
+	local line = o.more and short(o.chance) .. " > " .. short(o.more) .. "\nStacks until you are the monster" or Why[o.no] or ""
+	setBoost(o.shop == true and (price.Ladder[n] ~= nil or o.no == "all"), "Boost Odds " .. n .. "/" .. all, line, price.Ladder[n], o.more ~= nil and price.Ladder[n] ~= nil)
 end
 
 -- The same two things with the same words and numbers, for the shop page of the file (Client/Purse). nil until the server has spoken.
@@ -143,13 +152,13 @@ remote.OnClientEvent:Connect(function(o)
 end)
 remote:FireServer("Hello")
 
-for name, kind in { Boost = Enum.InfoType.Product, Pass = Enum.InfoType.GamePass } do
-	if C.Selling and C[name] > 0 then
+local function ask(id, kind, into, name, studio)
+	if C.Selling and id > 0 then
 		task.spawn(function()
 			for try = 1, 5 do
-				local ok, info = pcall(MarketplaceService.GetProductInfoAsync, MarketplaceService, C[name], kind)
+				local ok, info = pcall(MarketplaceService.GetProductInfoAsync, MarketplaceService, id, kind)
 				if ok then
-					price[name] = info.IsForSale and info.PriceInRobux or nil
+					into[name] = info.IsForSale and info.PriceInRobux or nil
 					break
 				end
 				task.wait(try * 3)
@@ -159,8 +168,12 @@ for name, kind in { Boost = Enum.InfoType.Product, Pass = Enum.InfoType.GamePass
 			end
 		end)
 	elseif RunService:IsStudio() then
-		price[name] = C.StudioPrice[name]
+		into[name] = studio
 	end
+end
+ask(C.Pass, Enum.InfoType.GamePass, price, "Pass", C.StudioPrice.Pass)
+for n, step in C.Ladder do
+	ask(step.Id, Enum.InfoType.Product, price.Ladder, n, step.Price)
 end
 
 function Odds.step(covered) -- covered: the looks are open (Client/Purse)

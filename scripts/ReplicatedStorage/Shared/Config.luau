@@ -151,15 +151,23 @@ Config.Cancel = 3 -- seconds until the next try, when a monster takes its abilit
 -- Who becomes the monster (Brady, 26 Dec 2026): tickets, and Monster Boosts that stack. Rules: Game/Chance. Tested with tools/odds_sim.luau.
 Config.Odds = {
 	Sure = 15, -- after so many full rounds without a turn they are next. Lower, and passes would fill every round with sure turns
-	Cap = 0.4, -- bought tickets lift nobody above this chance
-	Gain = 0.01, -- a boost that would give less than this can't be bought
+	Cap = 0.6, -- bought tickets lift nobody above this chance. 0.4 until 28 Dec 2026: the fourth boost would have done next to nothing
+	-- The four boosts, bought in this order. Each makes the tickets so many times as many, and they stack: 7.5 times with all four. After
+	-- a turn as the monster all are gone (Brady, 28 Dec 2026). Least: one that would lift the chance by less than this can't be bought.
+	-- Id 0: not made on the dashboard yet, so it is offered in Studio only
+	Ladder = {
+		{ Id = 3754230382, Price = 5, Times = 1.25, Least = 0.01 },
+		{ Id = 3754230713, Price = 15, Times = 1.5, Least = 0.02 },
+		{ Id = 3754230820, Price = 39, Times = 2, Least = 0.04 },
+		{ Id = 3754230931, Price = 99, Times = 2, Least = 0.05 },
+	},
 	Turn = 30, -- seconds of hunting until a turn counts as used
 	Walk = 40, -- studs somebody has to walk in a round for it to count: not for whoever only stands there
-	Escapes = 3, -- rounds survived for one free boost
+	Escapes = 3, -- rounds survived for the first boost free, if they hold none
 	Selling = true, -- the two things below are offered in the lobby (on sale since 27 Dec 2026, Brady said yes). false hides both buttons
-	Boost = 3752773449, -- the developer product "Boost Odds"
+	Boost = 3752773449, -- the old developer product "Boost Odds" (29). Not offered any more, but a purchase that comes in late still counts
 	Pass = 2133730767, -- the pass "2x Odds"
-	StudioPrice = { Boost = 29, Pass = 399 }, -- only for trying it out in Studio. Players see the price from the dashboard
+	StudioPrice = { Pass = 399 }, -- only for trying it out in Studio, like Price above. Players see the price from the dashboard
 }
 
 -- What a round pays (Game/Pay does the sum, Game/Purse writes it down, plan/REWARDS.md says why). One number for everything: what you earn also
@@ -251,21 +259,29 @@ Config.Cryptids = {
 		Called = "Bigfoot",
 		Place = "Widow Fork, California",
 		Year = 1958,
-		Speed = 16, -- slow and heavy, but his arms are long and he keeps going
+		-- 16 until 28 Dec 2026. One steady speed: 2.5 slower than somebody who sprints, 3.5 faster than somebody out of breath. 25 studs behind, he has them after
+		-- about 20 seconds over open ground. A long chase is balanced by what they do (cover, fences, breath) and by what a blow costs him, not by his breath
+		Speed = 17,
 		Miss = { Cooldown = 1.9, Slow = 1.7 }, -- a blow into the air: seconds until the next, seconds he walks slowly. Without it: Config.Kill
 		Scale = 1,
 		Reach = 11.5,
 		Wide = 2.2,
 		Camera = { Back = 15, Up = 2.2 },
-		-- Windup: seconds until the fists land. Whoever starts within 30 studs can't run out of Range in that time (Brady, 26 Dec)
-		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Everyone near you who stands on the ground can't run for a while", Windup = 0.4, Range = 46, Slow = 4 },
-		Winded = { After = 12, Speed = 12, Seconds = 4, Kill = 8 }, -- after so many seconds of a chase (Config.Chase) he has to slow down, and for Kill seconds after a kill
-		Sense = "You hear anyone who runs, and any engine. A long chase leaves you out of breath.",
+		-- His ability for catching people. Windup: seconds until the fists land. Wave: studs a second along the ground, from his fists. Wide, High: how big a thing has to
+		-- be to stop it. Slow: seconds they can't run. Somebody 20 studs away has Windup + 20 / Wave = 1.1 s: enough for 10 studs to a trunk at a sprint (0.35 s to
+		-- see it, 0.62 s to get behind it), not at a walk. Whoever starts within 30 studs can't run out of Range (Brady, 26 Dec). Somebody 20 away in the open is 8 away after it
+		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Nobody near you can run for a while. Anything solid stops it", Windup = 0.8, Wave = 65, Range = 56, Wide = 2.5, High = 4, Slow = 4.5 },
+		-- His ability for finding people (Game/Scent, Client/Scent). Windup: seconds he sniffs. Seconds: how long he sees prints. Trail: how old they can be. Late: how old they have
+		-- to be. Gap, Hide: the last studs before where somebody is now stay empty, more if they hide. Step: studs between two prints. Range: how far away he sees any, Most: how
+		-- many come at once. Nothing: the wait if there were none. Apart: seconds between this and the slam. Heard: studs, his sniffing
+		Second = { Name = "Scent", Cooldown = 32, Tip = "Sniff, and see the footprints of whoever went by", Windup = 1, Seconds = 8, Trail = 25, Late = 2.5, Gap = 12, Hide = 24, Step = 3,
+			Range = 100, Most = 90, Nothing = 10, Apart = 8, Heard = 60 },
+		Sense = "You hear anyone who runs, and any engine.",
 		Case = "Something has dammed the creek, and the road is under water. One truck still stands in the yard.",
 		Win = "By morning the creek ran free. Nobody ever went back for the tools.",
 		Lose = "The road crew found the camp empty in the spring.",
-		Film = 32.4, -- all four takes: 67.6
-		Takes = { 1, 2 }, -- of Cinema/Films/Bigfoot. 3 and 4 tell the old mission (the parts of the truck)
+		Film = 37, -- Cinema/Films/Bigfoot: the print, the drum, the flood, both jobs, both ways out, and him
+		Falls = { { 17.4, 1, 1.9 }, { 20.4, 0, 0.3 }, { 28.9, 1, 3 } }, -- when the water moves in the film: { its second, how much is gone by then 0-1, how long it takes }. Game/Round, Game/Flood.sink
 		Closing = 7, -- Client/Closings/Bigfoot
 		Call = "BigfootBeat", -- what you hear when the roll lands on it. Without it: its roar
 	},

@@ -1,5 +1,7 @@
 # Game guide: what Cryptids is and how it plays
 
+> **Newest rules, they win over everything older here: [Brady's playtest, 28 Dec 2026](plan/PLAYTEST-RULES-2026-12-28.md).** 
+
 This is the design as it stands now. Edit it in place when the design changes, and put the history in `CHANGELOG.md`. The look and sound are in `ART_DIRECTION.md`.
 
 **The wider plan** Brady shared is in [`plan/`](plan/README.md). It disagrees with this page in places, and `plan/COMPARISON.md` lists where. **Since 24 Dec 2026 Brady's design decisions count for both:** quindejason agrees with them (Brady: "assume he agrees with ewvrrthing I say").
@@ -55,7 +57,7 @@ This gives every rule a reason: why players wait together, why one is taken at r
 | 4. Cutscene | About 15 seconds, watched together. It shows the place, the year and what went wrong. The cryptid player's version ends through the monster's eyes. After it, the others get about 30 seconds before the cryptid is released. |
 | 5. The scenario | Three stages: **find** what is wrong, **fix** it, then **finish** with a tense last event. Item locations change each round, and the amount of work grows with the number of players. |
 | 6. Getting caught | The kill takes about 2 seconds. A teammate who stuns the cryptid in that time saves the player. Otherwise they are dead for the round and can spectate. |
-| 7. The end | The others win by finishing the scenario. The cryptid wins by killing everyone, or if time runs out (about 12 minutes). |
+| 7. The end | The others win by finishing the scenario. The cryptid wins by killing everyone, or if time runs out (10 minutes with 2 survivors to 20 with 7, never shown to survivors, 28 Dec). |
 
 **Stuns** come from things found on the map. They are scarce and last a few seconds, so they save a life but don't win the round.
 
@@ -96,10 +98,10 @@ Numbers and texts live in `ReplicatedStorage.Shared.Config`. Change them there, 
 | Roll | 13.6 s | See below |
 | Cutscene | The film + 3.4 s of title | A short film made for that cryptid, then the year, the name and the place. See **The opening films**. |
 | Head start | 25 s (10 in Studio) | The cryptid is held back |
-| Hunt | 12 minutes | Three objectives per map. The amount of work grows with the number of players. |
+| Hunt | 12 minutes built; new limits 10 to 20 by lobby size (28 Dec) | Three objectives per map. The amount of work grows with the number of players. |
 | Results | 12 s (8 in Studio) | A report on how the night ended |
 
-- **Survivors:** walk 10, sprint 18 for 7 seconds. A fresh sprint beats every monster, a walk beats none. Items are carried one at a time.
+- **Survivors** (28 Dec): walk 10.5, sprint 19.5 for 8 seconds, winded 13.5. A fresh sprint beats every monster, a walk beats none. Monsters have one steady speed (about 17) and no sprint. Nobody jumps, low things are vaulted, much slower when winded. Items are carried one at a time.
 - **Two hits:** the first hurts. The survivor gets 7 extra speed for 1.5 seconds and then breathes loudly, and the monster can't hit again for 3 seconds. The second hit starts the kill. Numbers: `Config.Hurt`.
 - **Kill:** range 8, takes 2 seconds, and a teammate's stun in that time saves the victim.
 - **Stun:** a flare, range 26, lasts 4.5 seconds, then 7 seconds of immunity. About 0.9 flares per survivor, at least 3.

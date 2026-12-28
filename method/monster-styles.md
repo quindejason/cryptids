@@ -9,9 +9,11 @@ Brady, 26 Dec 2026: the monsters "all slap you, and their ability just makes the
 - **Teach it in one line,** at the start of the round and on the death screen.
 - **Aim: a good player gets away in about half of all chases,** and a chase lasts 20 to 40 seconds. Bots can't prove that. Measure it with people.
 
+> **Replaced 28 Dec 2026 (Brady): every monster gets a SECOND ability.** One of the two is strategic (find, track, lure), the other an attack (catch), and neither may need explaining: section 11 of [the playtest rules](../plan/PLAYTEST-RULES-2026-12-28.md). Also new there: no monster sprint, nobody jumps, monsters may wade. The rest of the budget stands.
+
 **The budget: the same for every monster.** (Brady, 26 Dec 2026: how complicated they are has to be consistent across the monsters. El Silbón shouldn't have a bunch of features while the rest don't, and it should never get too complicated.)
 
-| One attack | One active ability | One passive that balances | One thing it can't stand |
+| One attack | ~~One active ability~~ Two since 28 Dec | One passive that balances | One thing it can't stand |
 |---|---|---|---|
 | One button. What follows by itself (the Wendigo's second claw) is still one | One button, one sign, one answer that takes timing | One sentence with a buff and its price. Not two of them | One object, picked up and used like a flare. See [things-they-hate.md](things-they-hate.md) |
 
@@ -26,7 +28,7 @@ Brady, 26 Dec 2026: the monsters "all slap you, and their ability just makes the
 | Wendigo | 1 | 1 | hard to see in a gust / fire | hot fat | Fits. Its item and its drawback are the same idea, fire, and that is good |
 | El Silbón | 1 | 1 | quiet steps / his whistle | whip | **Half over:** the sack gets slower and wider with everybody in it. Nobody is told |
 | Krampus | 1 | 1, but the longest: lock on, throw, reel in, heave, a friend helps, trees break it | looks like a costume / his bells | hand bell | **One over:** the bowls of sweets (faster, but he sees you) |
-| Mothman | 1 | 1 | sees lights / light draws him | storm lamp | **Half over:** he also never touches water |
+| Mothman | 1 | 1 | sees lights / light draws him | storm lamp | **Half over:** he also never touches water (replaced 28 Dec) |
 | Chupacabra | 1 | the old one | the old one | **none** | **Under:** the hop, smells the hurt / afraid of water, a bucket of water. Water twice, like the Wendigo's fire |
 | Skinwalker | 1 | 1 | as thin as a person / blue doors | bag of salt (on branch `double`) | **Fits.** It was one under until the salt |
 

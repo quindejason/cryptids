@@ -1534,3 +1534,23 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 **The Skinwalker has a crowd to hide in: twelve townspeople.** In the shared place, not published. New `Game/Crowd`, `CinemaBuilders/Townsfolk`, `ServerStorage.Townsfolk`. Hooks in `Scenarios/Double`, `Game/Disguise`, `Game/Combat`, `Client/View`, `Client/Bodies`, `Client/Disguise`, `Client/Faces`. Other monsters: the list `Combat.crowd` is empty for them. Backup `Backup_2026-12-28_Crowd`. What was tested and what wasn't: `method/builds/skinwalker-crowd.md`.
 - **The roller** (quindejason: "fix how the skinwalker looks in the roller"): a new end pose `Loom` in `Cinema/Moves/Double`. He stands up with his arms lifted and his hands hanging, where he bent down behind his own name before. Seen in a real roll with the old body, in Blender with the new one. The old pose is `Bend` in `art/source/skinwalker/moves.py`. New `reel_look.py` shows a pose through the roller's camera.
 - **His new film, still not switched on:** no void behind the trucks in take 1, nothing across the faces in take 2, the map's real grave in take 5. Stills only.
+
+### 2026-12-28 04:10 ET | bradyf81's Claude (notes)
+**Brady's playtest rules of 27-28 Dec saved** as `plan/PLAYTEST-RULES-2026-12-28.md`, linked at the top of `CLAUDE.md`, `STATE.md`, `plan/NEXT.md`, `plan/README.md` and `GAME_GUIDE.md`. Older rules they replace are marked in `TODO.md`, `plan/NEXT.md`, `plan/MONSTER-ODDS.md`, `plan/DEAD-BY-DAYLIGHT.md`, `method/monster-styles.md`, `method/last-survivor.md` and `GAME_GUIDE.md`. Notes only: the game itself still follows the old rules until each one is built.
+
+### 2026-12-28 04:08 ET | bradyf81's Claude (notes)
+**Second abilities updated** in `plan/PLAYTEST-RULES-2026-12-28.md`, section 11: Rampage and Ice Coat out, Tree Knock and Snow Burrow proposed. The water note in `method/builds/bump-and-water.md` is marked as replaced. Notes only.
+
+### 2026-12-28 04:20 ET | bradyf81's Claude (odds and shop)
+**The boost ladder is written: 5, 15, 39 and 99 Robux, in order, stacking, all gone once you have been the monster** (Brady, 28 Dec). Files only, not in the shared place, nothing new on sale.
+- `Game/Chance`, `Game/Odds`, `Game/Save` (new field `steps`), `Client/Odds`, `Config.Odds` (`Ladder`, limit 60% instead of 40%, `Gain` is gone). Four developer products made on the dashboard, off sale. Rules, chances, fairness and the order for switching over: top of `plan/MONSTER-ODDS.md`.
+- **Tested outside Studio:** 570,171 checks, 0 failed, and 20,000 rounds for each kind of buyer. **Not tested:** in Studio, on a screen, a real purchase.
+- **On the game's page (Brady's words, 28 Dec):** private servers cost 99 Robux, the Wendigo breaking out is the first picture and the only one on Roblox's home page, and the description starts with "YOU CAN BE THE MONSTER" (`method/PUBLISHING.md`, `art/ui/README.md`).
+### 2026-12-28 04:18 ET | bradyf81's Claude (notes)
+**Second abilities settled** except Bigfoot's: `plan/PLAYTEST-RULES-2026-12-28.md`, sections 2 and 11, and the budget note in `method/monster-styles.md`. Notes only.
+
+### 2026-12-28 04:22 ET | bradyf81's Claude (odds and shop)
+**Notes only.** New: `plan/AGES-AND-DEVEX.md` (what is missing for players under 16 and for the 18+ DevEx rate, with draft answers for Roblox's questionnaire), `plan/LATER-ROBUX-IDEAS.md`, and part 8 of `plan/ART-PROMPTS.md` (three icons and six thumbnails that say "you can be the monster"). Corrected in `plan/MONSTER-ODDS.md`: Forsaken does sell more chance to be the killer.
+
+### 2026-12-28 04:29 ET | bradyf81's Claude (odds and shop)
+**The 2x Odds pass is off sale** (Brady's decision). Nobody had bought it by 04:00 ET. Nothing in the game changed: the lobby's button asks Roblox whether the pass is for sale. Not watched in a live server.

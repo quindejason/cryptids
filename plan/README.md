@@ -1,5 +1,7 @@
 # The plan, in plain words
 
+> **Newest rules, they win over everything older here: [Brady's playtest, 28 Dec 2026](PLAYTEST-RULES-2026-12-28.md).** 
+
 Brady shared three planning files on 23 Dec 2026 ("Night Register" is their working title). They are the game's goal and design intent. **The creatures, maps and abilities in them can still change.** The originals are in `originals/`, unedited. This page is the short version.
 
 | Read | When |
@@ -22,7 +24,7 @@ It should feel like stepping inside a short, narrated monster survival video. A 
 2. **Draw:** the server secretly picks one person. Each round you miss raises your weight.
 3. **Reel:** everyone watches the same reveal of which monster it is, but not who.
 4. **Story:** 16 to 22 seconds with a place, a year, a calm voice, a reason to be there and a goal.
-5. **Hunt:** survivors work through that map's own objectives while the monster interferes. Aim for 6 to 8 minutes.
+5. **Hunt:** survivors work through that map's own objectives while the monster interferes. Length by lobby size: 7 minutes with 2 survivors to 13 with 7 (28 Dec, replaces 6 to 8).
 6. **Ending and results:** what happened, who the monster was, coins and XP, then back to the same lobby.
 
 ## Decisions the plan calls settled
