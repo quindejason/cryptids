@@ -8,6 +8,7 @@ local View = require(script.Parent.View)
 local Drag = { mine = nil }
 local live = {}
 local TURN = 0.3 -- seconds until you look where you can run
+local RAISE = 0.45 -- and until the monster looks up again
 
 function Drag.start(monster, victim, o)
 	local d = { monster = monster, victim = victim, o = o, since = os.clock(), low = o.low }
@@ -41,7 +42,7 @@ function Drag.move()
 	for victim, d in live do
 		local t = os.clock() - d.since
 		local a, b = d.monster.PrimaryPart, victim.PrimaryPart
-		if t >= Way.Hit + TURN or not a or not b or not d.monster.Parent or not victim.Parent then
+		if t >= Way.Hit + (d == Drag.pulls and RAISE or TURN) or not a or not b or not d.monster.Parent or not victim.Parent then
 			Drag.stop(victim)
 		elseif t < Way.Hit then
 			if a.Anchored then
@@ -117,6 +118,16 @@ function Drag.aim()
 		local to = CFrame.lookAt(at, Vector3.new(target.X, math.max(target.Y, at.Y - 4.5), target.Z))
 		local k = math.clamp(t / Way.Brace, 0, 1)
 		camera.CFrame = CFrame.new(camera.CFrame.Position) * d.view.Rotation:Lerp(to.Rotation, k * k * (3 - 2 * k))
+	else -- it looks up again, or it would only see the floor while they run. Only up and down: left and right is the player's
+		local camera = workspace.CurrentCamera
+		local k = math.clamp((t - Way.Hit) / RAISE, 0, 1)
+		k = k * k * (3 - 2 * k)
+		local done = d.raised or 0
+		d.raised = k
+		if done < 1 then
+			local goal = math.clamp((d.view:ToOrientation()), -0.21, 0.1)
+			camera.CFrame *= CFrame.Angles((goal - (camera.CFrame:ToOrientation())) * (k - done) / (1 - done), 0, 0)
+		end
 	end
 end
 
