@@ -105,7 +105,7 @@ local mist = View.make("ParticleEmitter", {
 -- darker to the eye is turned up by as much.
 local Lamps = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Looks"))
 local HANG = 0.1 -- studs a lantern hangs below the hand
-local function lantern(look, parent)
+local function lantern(look, parent, own) -- own: in your own hand, where it would fill the picture
 	local from = game:GetService("ReplicatedStorage"):FindFirstChild("Lamps")
 	from = from and from:FindFirstChild(look.kit)
 	from = from and from:FindFirstChildWhichIsA("BasePart")
@@ -115,10 +115,15 @@ local function lantern(look, parent)
 	local p = from:Clone()
 	p.Name = "Lantern"
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
-	p.Size = from.Size * (look.long / from.Size.Y)
+	local long = look.long * (own and 0.56 or 1)
+	p.Size = from.Size * (long / from.Size.Y)
 	for _, d in p:GetDescendants() do
-		if d:IsA("Light") and not look.glow then
+		if d:IsA("Light") and (own or not look.glow) then
 			d:Destroy()
+		elseif d:IsA("Attachment") then
+			d.Position *= long / from.Size.Y
+		elseif d:IsA("ParticleEmitter") and own then -- so near it lay over the roof of the lantern
+			d.Size, d.ZOffset = NumberSequence.new(0.2), 0
 		end
 	end
 	p.Parent = parent
@@ -134,7 +139,7 @@ local function dress(t, key, model, pieces)
 	if t.lantern then
 		t.lantern:Destroy()
 	end
-	t.lantern = look.kit and lantern(look, model) or nil
+	t.lantern = look.kit and lantern(look, model, t.own) or nil
 	local plain = look.kit and Lamps.Plain or look
 	for _, piece in pieces do
 		piece.part.Transparency = t.lantern and 1 or 0
@@ -190,7 +195,7 @@ end
 -- The flashlight in your own hand: a model (Client/HandLamp), its glass at the front, the rest behind it along +Z.
 local held = Instance.new("Model")
 held.Name = "HandTorch"
-local mineLook = {}
+local mineLook = { own = true }
 local pieces, lens = HandLamp.make(held)
 if not pieces then -- a place that hasn't got the model yet: the old one, of cylinders
 	pieces = {}
