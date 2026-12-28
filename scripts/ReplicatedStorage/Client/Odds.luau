@@ -111,6 +111,30 @@ local function draw(o)
 	setBoost(o.shop == true and price.Boost ~= nil, "Boost Odds", (o.more and short(o.chance) .. " > " .. short(o.more) or none) .. stacks, price.Boost, o.more ~= nil)
 end
 
+-- The same two things with the same words and numbers, for the shop page of the file (Client/Purse). nil until the server has spoken.
+-- Roblox's rule stands there too: what a purchase changes is shown in numbers before it.
+function Odds.offers()
+	local o = now
+	if not o then -- too few people for a draw: the server says nothing and sells nothing. The page shows what there is, and that it waits
+		return {
+			waits = View.Config.MinPlayers, selling = C.Selling or RunService:IsStudio(),
+			{ key = "Pass", name = "2x Odds", line = "Double the odds of being the monster, forever.", robux = price.Pass, on = false },
+			{ key = "Boost", name = "Boost Odds", line = "A better chance in the next draw.", robux = price.Boost, on = false },
+		}
+	end
+	local none = o.why and "Not needed for this draw" or o.chance >= C.Cap - 0.005 and "You are at the limit" or "Does nothing right now"
+	local stacks = o.boosts > 0 and " You have " .. o.boosts .. "." or o.more and " Buy more to go higher." or ""
+	return {
+		chance = short(o.chance), why = o.why and (o.why == "waits" and "Somebody waited longer" or "You waited the longest") or nil, selling = o.shop == true,
+		{ key = "Pass", name = "2x Odds", line = "Double the odds of being the monster, forever.", robux = price.Pass, on = not o.pass, owned = o.pass == true },
+		{ key = "Boost", name = "Boost Odds", line = (o.more and "Your chance: " .. short(o.chance) .. " > " .. short(o.more) .. "." or none .. ".") .. stacks, robux = price.Boost, on = o.more ~= nil },
+	}
+end
+function Odds.buy(key)
+	Sounds.play("Type", 0.4)
+	remote:FireServer(key)
+end
+
 remote.OnClientEvent:Connect(function(o)
 	now = o
 	if o then

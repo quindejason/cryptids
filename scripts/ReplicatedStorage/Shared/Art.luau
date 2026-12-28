@@ -4,6 +4,7 @@ local Art = {
 	Logo = "rbxassetid://131707955066121", -- 1024 x 320: WHO'S HUNTING YOU TONIGHT?, the name of the game (Brady, 27 Dec). Its colours are in the picture (art/ui/logo.py). Before: CRYPTIDS, 81184187581495
 	Paper = "rbxassetid://71541428546734", -- 768 x 1024
 	Scrap = "rbxassetid://80882381335759", -- 768 x 256
+	Evidence = "rbxassetid://70835317746690", -- 256 x 256: the sign for Evidence, a red question mark on a torn scrap (Brady, 27 Dec; art/ui/evidence.py)
 	Clip = "rbxassetid://99916354740918", -- 96 x 240
 	Claws = "rbxassetid://118374481826685", -- 512 x 512
 	Vignette = "rbxassetid://104579300187518",
