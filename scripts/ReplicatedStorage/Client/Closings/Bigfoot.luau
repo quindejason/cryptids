@@ -199,8 +199,8 @@ function Films.Bridge(stage)
 	end
 	local floor = ground(stage)
 	local SPEED = 6
-	local walkers = people(stage, table.create(8, CF()), function(i, p) -- one behind the other, never in step. The first in the list is the last on the bridge
-		p.x, p.z = -327.6 - 3.6 * i, 262 + 0.35 * math.sin(i * 2.4)
+	local walkers = people(stage, table.create(8, CF()), function(i, p) -- one behind the other, some left and some right, so that we see them all. The first in the list is the last on the bridge
+		p.x, p.z = -327.6 - 3.6 * i, 262 + 1.5 * math.sin(i * 2.3 + 0.6)
 	end)
 	local function walk(t)
 		for _, p in walkers do
@@ -223,7 +223,11 @@ function Films.Bridge(stage)
 		end
 	end
 	rock = rock or stage.own(Instance.new("Part"))
-	rock:ClearAllChildren()
+	for _, d in rock:GetChildren() do
+		if not d:IsA("SurfaceAppearance") then
+			d:Destroy()
+		end
+	end
 	rock.Anchored, rock.CanCollide, rock.CanQuery, rock.CanTouch, rock.Size = true, false, false, false, V3(3.2, 2.9, 4) -- as wide as his hands are apart
 	local lies = floor(stage.at(-323.7, 9, 253.6), 3) + V3(0, 1.1, 0)
 	rock.CFrame, rock.Parent = CF(lies), workspace
