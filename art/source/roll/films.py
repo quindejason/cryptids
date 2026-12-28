@@ -86,6 +86,7 @@ def cuts(name, long):
     return out
 
 
+LATER = {name: these for name, these in LATER.items() if not ONLY or any(of in ONLY for of, _, _ in these)}   # one film alone needs only its own takes
 later = {name: cuts(name, [s for _, _, s in these]) for name, these in LATER.items()}
 for film, script in FILMS.items():
     if ONLY and film not in ONLY:
