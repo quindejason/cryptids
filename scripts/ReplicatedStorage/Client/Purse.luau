@@ -124,7 +124,8 @@ local function choose(hall)
 	Sounds.play("Type", 0.4)
 	local hum = hall and View.char() and View.char():FindFirstChildOfClass("Humanoid")
 	if hum then -- their eyes were on somebody in the round (Client/Eyes, "Watch"): back to their own body
-		workspace.CurrentCamera.CameraSubject = hum
+		local camera = workspace.CurrentCamera
+		camera.CameraSubject = hum
 	end
 	if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(card) then
 		GuiService.SelectedObject = nil
