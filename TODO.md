@@ -3,6 +3,13 @@
 **People:** add a line under Open. Plain words are fine. For a bug, say where it happened and what you did.
 **Claudes:** claim an item in `CLAIMS.md` before you start. When it is finished, tick it, add the date and what is still untested, and move it to Done.
 
+
+## Length of a round (measured 28 Dec 2026, open)
+- **Real people are as fast as bots.** In Brady's recording of 1 AM (two survivors, old numbers) the Wendigo's first part, 3 lost and 2 fires, took 125 seconds and the whole round about 3 minutes. El Silbón's bones and chimes took 54 seconds.
+- **Bots with the new numbers** (4 lost, 2 fires, tasks at the edges): first part 138 seconds, whole round 202. Brady's goal for two survivors is 7 minutes, so it needs about twice the work, for small groups most of all.
+- **Plan:** longer tasks for small groups (one number for each group size, for all monsters) and one or two more of them. Rounds of bots with 4 and 7 survivors are running, decide after them (`RoundBench` `R.whole`).
+- The second half of the recording (from about 8 minutes on) hasn't been looked at yet.
+
 ## Max quality pass after Brady's playtest, in this order (28 Dec 2026, 05:25 ET)
 1. **Look at in Studio, built but never seen:** the puff of breath during Hunger with its new look, benches between 1.1 and 1.6 studs, the whistle's cold wave, breath held in the open during Hunger while standing at something climbable, flashlight on and off in fog, darker nights on El Silbón's and the other maps, signs only after seeing, a missed check and its noise, checks on a phone and a gamepad.
 2. **Two slots for second abilities:** quindejason's Claude has another one on `skinwalker-lunge` (`Combat.seconds`, key F). Only one may stay. Ours is on `main` (`Combat.Second`, key R).
