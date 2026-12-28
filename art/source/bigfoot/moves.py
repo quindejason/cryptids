@@ -198,6 +198,17 @@ def on_knuckles():
     return d
 
 
+def felled():
+    """A tree came down on his back (Game/Topples): down on his right fist, head in, the left arm over his neck."""
+    d = {"Hips": (-46, -5, 5), "Waist": (-37, -9, 6), "Head": (-38, -8, 6), "Shift": (-.015, -.245, .02), "Knees": (.65, 0, 0), "Jaw": (.6, 0, 0), "LeftStep": (.30, .75, 10), "RightStep": (.25, -.75, 14),
+         "RightWrist": (4, 0, 0), "LeftWrist": (20, 0, 0), "RightHand": (1, 0, 0), "LeftHand": (.35, .3, 0)}
+    _, at = limb.trunk(d["Hips"], d["Waist"], d["Shift"])
+    for s, to, turn in (("Left", at((-.62, 3.2, 1.05)), 60), ("Right", (1.75, -4.42, -3.30), 26)):
+        d[s + "Shoulder"], d[s + "Elbow"], short = limb.place(s, d["Hips"], d["Waist"], d["Shift"], to, turn)
+        if short > .15: print("   felled, %s: %.2f studs short" % (s, short))
+    return d
+
+
 def on_him(tr, track):
     """A path given on his ribs (as they are at rest) instead of in the room: his fists go where his chest goes."""
     def to(t):
@@ -345,6 +356,8 @@ SPEC = {
         "Peek": {"Hips": (0, 0, -7), "Waist": (-8, -8, -14), "Head": (-6, 14, -10), "Shift": (-.03, -.03, 0), "Jaw": (0, 0, 0), "LeftShoulder": (86, 0, 26), "LeftElbow": (52, 0, 0), "LeftWrist": (28, 0, 0), "LeftHand": (.1, .5, 0), "RightShoulder": (4, 0, 6), "RightElbow": (14, 0, 0)},
         # down on his knuckles to listen
         "Listen": on_knuckles(),
+        # under a tree that came down on him. Meant instead of Stunned, for as long as that stun lasts
+        "Felled": felled(),
         # up to the thighs in water: the arms stay clear of it, the legs do the rest (only arms and head, so he walks on under it)
         "Wade": {"LeftShoulder": (12, 0, 30), "RightShoulder": (4, 0, 32), "LeftElbow": (44, 0, 0), "RightElbow": (52, 0, 0), "LeftWrist": (8, 0, 0), "RightWrist": (4, 0, 0), "LeftHand": (.25, .4, 0), "RightHand": (.3, .3, 0), "Head": (-14, 0, 2)},
         # walking away, he looks back once
