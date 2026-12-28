@@ -84,23 +84,25 @@ SPEC = {
         # the Naughty List: his left hand goes over his shoulder into the basket and comes out with the roll, over his head and down: a flick. It runs out and
         # jerks at his arm. He holds it away from himself like an old man, reads down to the last name, snorts, and looks up at where he is going. It snaps shut
         # and goes back into the basket. Only what is above his hips: he walks on. Client/Naughty goes by the same clock: in his hand .28, flick .54,
-        # name 1.04, shut 1.72, gone 2.00
-        "List": {"long": 2.4, "blendIn": .10, "blendOut": .32, "keys": [
+        # name .96, shut 1.64, gone 2.07
+        "List": {"long": 2.6, "blendIn": .10, "blendOut": .42, "keys": [
             (0, {}),
             (.13, {"Waist": (-3, 3, 0), "Head": (-6, 2, 2), "Jaw": (.4, 0, 0), "LeftShoulder": (9, 12, 31), "LeftElbow": (67, -12, -29), "LeftWrist": (54, 5, 44), "LeftHand": (.1, .6, 0)}),
-            (.25, {"Waist": (7, 9, 4), "Head": (4, -8, 6), "Jaw": (.5, 0, 0), "LeftShoulder": (147, 10, -7), "LeftElbow": (96, 0, -30), "LeftWrist": (9, -3, 48), "LeftHand": (.55, .2, 0)}),
-            (.30, {"Waist": (6, 8, 4), "Head": (4, -8, 6), "Jaw": (.45, 0, 0), "LeftShoulder": (151, 8, -7), "LeftElbow": (98, -1, -30), "LeftWrist": (5, -5, 47), "LeftHand": (1, 0, 0)}),
-            (.43, {"Waist": (4, 3, 2), "Head": (2, 4, 2), "Jaw": (.45, 0, 0), "LeftShoulder": (101, 13, 42), "LeftElbow": (83, 0, -28), "LeftWrist": (-26, -10, 13), "LeftHand": (1, 0, 0)}),
-            (.54, {"Waist": (-8, 10, -3), "Head": (-6, 18, 2), "Jaw": (.6, 0, 0), "LeftShoulder": (82, 2, 27), "LeftElbow": (46, 26, -10), "LeftWrist": (6, 31, -45), "LeftHand": (1, 0, 0)}, "snap"),
-            (.66, {"Waist": (-7, 11, -2), "Head": (-5, 21, 3), "Jaw": (.6, 0, 0), "LeftShoulder": (79, 3, 26), "LeftElbow": (47, 26, -11), "LeftWrist": (8, 28, -29), "LeftHand": (1, 0, 0)}),
-            (.78, {"Waist": (-9, 11, -3), "Head": (-9, 22, 4), "Jaw": (.5, 0, 0), "LeftShoulder": (80, 0, 26), "LeftElbow": (48, 26, -11), "LeftWrist": (7, 31, -47), "LeftHand": (1, 0, 0)}),
+            (.25, {"Basket": (6, 0, 7), "Waist": (7, 9, 4), "Head": (4, -8, 6), "Jaw": (.5, 0, 0), "LeftShoulder": (182, -4, -13), "LeftElbow": (80, 4, -26), "LeftWrist": (-10, -12, 37), "LeftHand": (.55, .2, 0)}),
+            (.30, {"Basket": (3, 0, -6), "Waist": (6, 8, 4), "Head": (4, -8, 6), "Jaw": (.45, 0, 0), "LeftShoulder": (188, -4, -13), "LeftElbow": (81, 4, -26), "LeftWrist": (-16, -14, 36), "LeftHand": (1, 0, 0)}),
+            (.43, {"Basket": (-7, 0, 4), "Waist": (4, 3, 2), "Head": (2, 4, 2), "Jaw": (.45, 0, 0), "LeftShoulder": (109, 23, 52), "LeftElbow": (70, -27, -39), "LeftWrist": (12, -39, 51), "LeftHand": (1, 0, 0)}),
+            (.54, {"Basket": (5, 0, -3), "Waist": (-8, 10, -3), "Head": (-6, 18, 2), "Jaw": (.6, 0, 0), "LeftShoulder": (82, 2, 27), "LeftElbow": (46, 26, -10), "LeftWrist": (6, 31, -45), "LeftHand": (1, 0, 0)}, "snap"),
+            (.66, {"Basket": (-3, 0, 2), "Waist": (-7, 11, -2), "Head": (-5, 21, 3), "Jaw": (.6, 0, 0), "LeftShoulder": (79, 3, 26), "LeftElbow": (47, 26, -11), "LeftWrist": (8, 28, -29), "LeftHand": (1, 0, 0)}),
+            (.78, {"Basket": (2, 0, 0), "Waist": (-9, 11, -3), "Head": (-9, 22, 4), "Jaw": (.5, 0, 0), "LeftShoulder": (80, 0, 26), "LeftElbow": (48, 26, -11), "LeftWrist": (7, 31, -47), "LeftHand": (1, 0, 0)}),
             (.93, {"Waist": (-3, 12, 0), "Head": (-7, 24, 6), "Jaw": (.35, 0, 0), "LeftShoulder": (78, 10, 20), "LeftElbow": (40, 27, -8), "LeftWrist": (8, 27, -16), "LeftHand": (1, 0, 0)}),
             (1.42, {"Waist": (-9, 13, -1), "Head": (-28, 25, 9), "Jaw": (.3, 0, 0), "LeftShoulder": (83, 4, 24), "LeftElbow": (54, 25, -13), "LeftWrist": (3, 27, -22), "LeftHand": (1, 0, 0)}),
-            (1.54, {"Waist": (-10, 13, -1), "Head": (-24, 25, 9), "Jaw": (.22, 0, 0), "LeftShoulder": (84, 3, 25), "LeftElbow": (55, 24, -14), "LeftWrist": (3, 27, -23), "LeftHand": (1, 0, 0)}),
-            (1.63, {"Waist": (-14, 12, -1), "Head": (-38, 23, 7), "Jaw": (.85, 0, 0), "LeftShoulder": (88, 0, 29), "LeftElbow": (60, 22, -16), "LeftWrist": (0, 28, -36), "LeftHand": (1, 0, 0)}, "snap"),
-            (1.84, {"Waist": (3, 3, 2), "Head": (3, -3, -5), "Jaw": (.55, 0, 0), "LeftShoulder": (92, 18, 43), "LeftElbow": (80, 1, -27), "LeftWrist": (-23, -10, 16), "LeftHand": (1, 0, 0)}),
-            (2.00, {"Waist": (4, 6, 3), "Head": (6, -6, -4), "Jaw": (.6, 0, 0), "LeftShoulder": (157, 3, -6), "LeftElbow": (96, -1, -30), "LeftWrist": (1, -7, 41), "LeftHand": (1, 0, 0)}),
-            (2.4, {}),
+            (1.54, {"Waist": (-10, 13, -1), "Head": (-24, 25, 9), "Jaw": (.22, 0, 0), "LeftShoulder": (84, 3, 25), "LeftElbow": (55, 24, -14), "LeftWrist": (2, 27, -25), "LeftHand": (1, 0, 0)}),
+            (1.63, {"Waist": (-13, 12, -1), "Head": (-38, 23, 7), "Jaw": (.85, 0, 0), "LeftShoulder": (87, 1, 28), "LeftElbow": (58, 23, -15), "LeftWrist": (0, 29, -40), "LeftHand": (1, 0, 0)}, "snap"),
+            (1.76, {"Waist": (-4, 9, 0), "Head": (-10, 10, 0), "Jaw": (.6, 0, 0), "LeftShoulder": (78, 6, 28), "LeftElbow": (54, 25, -13), "LeftWrist": (6, 24, -2), "LeftHand": (1, 0, 0)}),
+            (1.85, {"Basket": (-2, 0, 2), "Waist": (1, 5, 2), "Head": (-2, 2, -3), "Jaw": (.55, 0, 0), "LeftShoulder": (90, 4, 51), "LeftElbow": (59, -5, -23), "LeftWrist": (2, -9, 1), "LeftHand": (1, 0, 0)}),
+            (1.93, {"Basket": (-3, 0, 0), "Waist": (4, 3, 2), "Head": (4, -3, -5), "Jaw": (.55, 0, 0), "LeftShoulder": (106, 24, 53), "LeftElbow": (70, -27, -38), "LeftWrist": (15, -37, 53), "LeftHand": (1, 0, 0)}),
+            (2.07, {"Basket": (6, 0, -6), "Waist": (4, 6, 3), "Head": (6, -6, -4), "Jaw": (.6, 0, 0), "LeftShoulder": (194, -4, -11), "LeftElbow": (78, 4, -26), "LeftWrist": (-17, -14, 34), "LeftHand": (1, 0, 0)}),
+            (2.6, {}),
         ]},
         # runs a claw down a list that only he can see, finds the line, taps it, and looks up
         "Name": {"long": 2.6, "blendIn": .2, "blendOut": .45, "keys": [

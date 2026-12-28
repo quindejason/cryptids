@@ -22,7 +22,7 @@ local WIDE, HIGH, MANY, HOLD = 1.90, 0.72, 4, 1.50
 local LARGE, SMALL, CORD, DANGLE = 0.27, 0.135, -1.05, 0.64
 local LONG, SHUT = HIGH * MANY, 0.30 -- how much hangs from the rod when it is open, and when it is rolled up
 -- By the clock of act "List": the hand is in the basket on his back, the flick, the name, shut, back in the basket
-local TAKES, FLICKS, WRITES, CLOSES, GONE = 0.28, 0.54, 0.96, 1.72, 2.00
+local TAKES, FLICKS, WRITES, CLOSES, GONE = 0.28, 0.54, 0.96, 1.64, 2.07
 local OWN = 0.72 -- in his own eyes it is smaller: it may never hide more than a quarter of the picture
 local FALL = V3(0, -62, 0) -- as in Client/Heft
 local EARS = 160 -- so far his bells are heard
@@ -177,7 +177,7 @@ function Naughty.pieces(r, rod)
 end
 
 ---------------------------------------------------------------- what stands on it
-local DOTS = 220 -- of the picture, for one stud of the model
+local DOTS = 190 -- of the picture, for one stud of the model (TextScaled ends at 100 dots a letter)
 local PAGE = WIDE * 0.86
 local BLACK = Font.new("rbxasset://fonts/families/GrenzeGotisch.json", Enum.FontWeight.Bold)
 local HAND = Font.new("rbxasset://fonts/families/Fondamento.json")
@@ -213,7 +213,7 @@ local function page(l, i, size, own)
 			word(back, "Naughty", BLACK, INK, 0.60, 0.74)
 		end
 	elseif i == MANY then
-		table.insert(l.names, word(front, l.name, HAND, RED, 0.40, 0.60, { MaxVisibleGraphemes = 0 }))
+		table.insert(l.names, word(front, l.name, HAND, RED, 0.40, 0.60, { MaxVisibleGraphemes = 0, Size = UDim2.fromScale(0.88, 0.60) }))
 		table.insert(l.lines, stroke(front, 0.5, 0.80, 0, 5, -1.5, RED))
 	else
 		for k, name in BEFORE[i - 1] do
@@ -224,7 +224,7 @@ local function page(l, i, size, own)
 		end
 	end
 	if back and i == 2 then
-		table.insert(l.names, word(back, l.name, HAND, RED, 0.48, 0.80, { MaxVisibleGraphemes = 0 }))
+		table.insert(l.names, word(back, l.name, HAND, RED, 0.48, 0.80, { MaxVisibleGraphemes = 0, Size = UDim2.fromScale(0.88, 0.80) }))
 		table.insert(l.lines, stroke(back, 0.5, 0.94, 0, 6, 1.2, RED))
 	end
 	return pane

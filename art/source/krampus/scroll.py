@@ -1,4 +1,4 @@
-"""The Naughty List: the roll Krampus takes from his belt. Client/Naughty moves its pieces, act "List" in moves.py holds it.
+"""The Naughty List: the roll Krampus takes out of the basket on his back. Client/Naughty moves its pieces, act "List" in moves.py holds it.
   blender -b -P krampus/scroll.py -- OUT look      pictures of the pieces (OUT/KrampusList_look.png)
   blender -b -P krampus/scroll.py -- OUT           OUT/KrampusList.glb and KrampusListPieces.luau, for the upload
 
@@ -133,18 +133,18 @@ def ListCoil():
     w, r = WIDE / 2 - .02, LARGE
     # the turns stand out of the roll unevenly: rings at both ends, dark in between
     def end(side, seed):
-        q, step = [], (r - .08) / 4
-        for k in range(4):
+        q, step = [], (r - .08) / 3
+        for k in range(3):
             a = r - k * step
-            out = w + (0, -.035, .020, -.05)[(k + seed) % 4]
+            out = w + (0, -.035, .020)[(k + seed) % 3]
             q += [(out, a, SKIN), (out, a - step * .62, SKIN), (out - .055, a - step * .72, UNDER)]
         return q
     A, B = end(1, 0), end(-1, 2)
-    lathe(s, (0, 0, 0), (1, 0, 0), [(-B[0][0], r - .012), (-B[0][0] + .03, r), (0, r + .004), (A[0][0] - .03, r), (A[0][0], r - .012)], SKIN, 14)
+    lathe(s, (0, 0, 0), (1, 0, 0), [(-B[0][0], r - .012), (-B[0][0] + .03, r), (0, r + .004), (A[0][0] - .03, r), (A[0][0], r - .012)], SKIN, 12)
     for side, rows in ((1, A), (-1, B)):
         for a, b in zip(rows, rows[1:]):
             if abs(a[1] - b[1]) > 1e-6 or abs(a[0] - b[0]) > 1e-6:
-                lathe(s, (0, 0, 0), (side, 0, 0), [(a[0], a[1] - (.012 if a is rows[0] else 0)), (b[0], b[1])], b[2], 14)
+                lathe(s, (0, 0, 0), (side, 0, 0), [(a[0], a[1] - (.012 if a is rows[0] else 0)), (b[0], b[1])], b[2], 12)
     return h.shapes()
 
 
@@ -170,7 +170,6 @@ def ListSeal():
     rim = [.205 * (1 + .07 * math.sin(3 * q + .6) + .05 * math.sin(7 * q)) * (.80 if 4 <= k <= 5 else 1) for k, q in enumerate(np.linspace(0, 2 * math.pi, n, endpoint=False))]
     P = lambda k, f, x: c + V(x, math.sin(2 * math.pi * k / n) * rim[k % n] * f, math.cos(2 * math.pi * k / n) * rim[k % n] * f)
     # a flat cake of wax that looks to the side of the rod, as it hangs from it
-    rows = [(.0, .060 - .10), (.72, .058 - .10), (.80, .040 - .10 + .012), (.86, -.038)]
     loft(s, [[P(k, f, x) for k in range(n)] for f, x in ((.66, .040), (.74, .066), (.92, .060), (1, .020), (.98, -.030), (.80, -.050))], WAX, (True, True))
     for e in (-1, 1):                                                              # his horns, pressed into it
         s.tube([c + V(.044, e * .025, -.055), c + V(.050, e * .070, .000), c + V(.050, e * .098, .062), c + V(.044, e * .058, .098)], .017, WAX, 4)

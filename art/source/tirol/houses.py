@@ -19,8 +19,8 @@ MW, MH = 8.4, 12.9
 # in or before a way in, or where HE has to turn: krampus-work/plan.py draws it and says so. "Piece|word" gives Forge the word (hide = you get into this chest, it is not to be searched). "=kind|tag" is a mark instead of a piece.
 FLOOR = dict(Cabin=.7, CabinB=.7, Painted=.7, Farm=.8, Bakery=.7, Workshop=.5, Inn=.7, HayBarn=.1, Church=.6)
 ROOMS = {
-    "Cabin": [("CornerBench", 9.1, -10.1, 0, 180), ("StubeTable", 4.3, -6.0, 0, 0), ("Stove", 6.9, -.6, 0, 0), ("PaintChest", -7.8, -7.5, 0, 90), ("CuckooClock", -2.7, 1.28, 5.4, 0), ("PaintWardrobe", -7.4, 4.4, 0, 90), ("KitchenRange", 7.7, 7.2, 0, -90)],
-    "CabinB": [("FarmBed", -4.75, -7.4, 0, 90), ("=hide:Bed", -4.75, -7.4, .02, 0, (7, 3.8, 1.6)), ("Stove", -6.9, -.6, 0, 0), ("PaintChest", 7.8, -7.5, 0, -90), ("CuckooClock", 2.7, 1.28, 5.4, 0), ("PaintWardrobe", 7.4, 4.4, 0, -90), ("KitchenRange", -7.7, 7.2, 0, 90)],
+    "Cabin": [("CornerBench", 9.1, -10.1, 0, 180), ("StubeTable", 4.3, -6.0, 0, 0), ("Stove", 6.9, -.6, 0, 0), ("PaintChest", -7.8, -7.5, 0, 90), ("CuckooClock", -5.2, 1.28, 5.4, 0), ("PaintWardrobe", -7.4, 4.4, 0, 90), ("KitchenRange", 7.7, 7.2, 0, -90)],
+    "CabinB": [("FarmBed", -4.75, -7.4, 0, 90), ("=hide:Bed", -4.75, -7.4, .02, 0, (7, 3.8, 1.6)), ("Stove", -6.9, -.6, 0, 0), ("PaintChest", 7.8, -7.5, 0, -90), ("CuckooClock", 5.2, 1.28, 5.4, 0), ("PaintWardrobe", 7.4, 4.4, 0, -90), ("KitchenRange", -7.7, 7.2, 0, 90)],
     "Painted": [("CornerBench", -11.5, 1.8, 0, 0), ("StubeTable", -6.7, -2.2, 0, 0), ("TileStove", 8.0, -.75, 0, 0), ("PaintWardrobe", 8.45, -11.25, 0, 180), ("PaintChest", 3.7, -11.7, 0, 180),
                 ("MaskStand3|empty", -9.4, -11.0, 0, 150), ("CuckooClock", -11.5, -1.5, 5.8, 90), ("KitchenRange", 8.8, 4.1, 0, 180), ("FarmBed", -8.8, 8.6, 0, 0), ("Dresser", 8.9, 12.05, 0, 0)],
     "Farm": [("CornerBench", -13.0, -15.0, 0, 90), ("StubeTable", -8.1, -10.9, 0, 0), ("PaintChest", -11.7, -5.3, 0, 90), ("KitchenRange", -9.7, -.95, 0, 0), ("TileStove", -.8, -2.05, 0, 0),
@@ -30,7 +30,7 @@ ROOMS = {
     "Workshop": [(n, x, y, 0, a) for n, x, y, a in (("MaskStand", 1.2, -8.1, 4), ("MaskStand2|empty", 6.3, -8.2, -6), ("MaskStand3|empty", 11.4, -8.1, 5))]
                 + [("CarverBench", -3.2, 9.6, 0, 0), ("WorkBench", 1.2, .6, 0, 0), ("MaskWall", 15.05, -4.2, 3.2, -90), ("PaintWardrobe", -13.35, -5.8, 0, 90), ("PaintChest|hide", 13.4, 8.6, 0, -90), ("Stove", -11.4, 3.4, 0, 0),
                    ("BirchRod", 2.1, 10.6, 0, 0), ("=lamp|lantern", -7.7, -3.4, 13.4, 0), ("=lamp|lantern", 6.4, -3.4, 13.4, 0)],
-    "Inn": [("InnCounter", -1.6, 9.1, 0, 0), ("PlateShelf", -3.2, 13.95, 3.4, 0), ("InnTable", 5.7, -7.6, 0, 0), ("Mugs", 5.7, -7.6, 3.0, 40), ("PaintChest", -4.9, -12.7, 0, 180), ("CuckooClock", 8.2, -13.95, 6, 180),
+    "Inn": [("InnCounter", -1.6, 9.1, 0, 0), ("PlateShelf", -3.2, 13.95, 3.4, 0), ("InnTable", 5.7, -7.6, 0, 0), ("Mugs", 5.7, -7.6, 3.0, 40), ("PaintChest", -4.9, -12.7, 0, 180), ("CuckooClock", 16.7, -13.95, 6, 180),
             ("TileStove", 13.0, 1.0, 0, -90), ("PaintWardrobe", 17.3, 11.0, 0, -90), ("MaskStand", -5.8, 4.6, 0, 90), ("=lamp|lantern", 4.4, -.9, 13.2, 0), ("=lamp|lantern", -1.4, 9.4, 13.2, 0), ("=lamp|lantern", 13.2, -9.5, 13.2, 0), ("=lamp|lantern", -13.9, 0, 13.2, 0),
             ("Crate", -17.0, 5.2, -.58, 4), ("Crate", -16.9, 5.2, 1.12, 12)],
     "HayBarn": [("Hay", -5.0, 2.2, 0, 90), ("=hide:Hay", -4.8, 2.2, .2, 90, (5, 3.6, 3.4))],
