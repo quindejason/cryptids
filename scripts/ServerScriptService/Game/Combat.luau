@@ -664,10 +664,12 @@ local function ground(at) -- run(from, way, long): how far the shake gets that w
 		table.insert(out, p.char)
 	end
 	see.FilterDescendantsInstances = out
-	local function solid(hit, way, y) -- y: the ground in front of it
+	local function solid(hit, way, y) -- y: about where the ground is
 		if hit.Instance == workspace.Terrain and hit.Normal.Y > 0.5 then -- a slope, not a bank
 			return false
 		end
+		local foot = workspace:Raycast(hit.Position - way * 0.5, UP * -8, see) -- in front of it, or a wall behind a stone is measured from the top of the stone
+		y = foot and foot.Position.Y or y
 		local side, near = way:Cross(UP), Vector3.new(hit.Position.X, y, hit.Position.Z) - way * 0.5
 		local function there(across, up)
 			return workspace:Raycast(near + side * across + UP * up, way * 4, see) ~= nil
@@ -774,6 +776,11 @@ function Abilities.Bigfoot(c)
 			far[i] = math.round(stopped and -d * 10 or d * 10) / 10
 		end
 		Effect:FireAllClients("Slam", at, slam.Range, far)
+		local wait = Config.Cryptids.Bigfoot.Second.Apart -- never right after each other: his scent (Game/Scent) does the same to this one
+		if (c.secondAt or 0) < os.clock() + wait then
+			c.secondAt = os.clock() + wait
+			setReady(c, "SecondReadyAt", c.secondAt)
+		end
 		local start, reached = os.clock(), {}
 		repeat
 			local now = os.clock()

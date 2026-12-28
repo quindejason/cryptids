@@ -263,7 +263,11 @@ Config.Cryptids = {
 		-- be to stop it. Slow: seconds they can't run. Somebody 20 studs away has Windup + 20 / Wave = 1.1 s: enough for 10 studs to a trunk at a sprint (0.35 s to
 		-- see it, 0.62 s to get behind it), not at a walk. Whoever starts within 30 studs can't run out of Range (Brady, 26 Dec). Somebody 20 away in the open is 8 away after it
 		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Nobody near you can run for a while. Anything solid stops it", Windup = 0.8, Wave = 65, Range = 56, Wide = 2.5, High = 4, Slow = 4.5 },
-		-- Second = { Name = "", Cooldown = 0, Tip = "" }, -- his ability for finding people: not decided yet (Brady, 28 Dec). The code goes into a file of its own, like Game/Dive
+		-- His ability for finding people (Game/Scent, Client/Scent). Windup: seconds he sniffs. Seconds: how long he sees prints. Trail: how old they can be. Late: how old they have
+		-- to be. Gap, Hide: the last studs before where somebody is now stay empty, more if they hide. Step: studs between two prints. Range: how far away he sees any, Most: how
+		-- many come at once. Nothing: the wait if there were none. Apart: seconds between this and the slam. Heard: studs, his sniffing
+		Second = { Name = "Scent", Cooldown = 32, Tip = "Sniff, and see the footprints of whoever went by", Windup = 1, Seconds = 8, Trail = 25, Late = 2.5, Gap = 12, Hide = 24, Step = 3,
+			Range = 100, Most = 90, Nothing = 10, Apart = 8, Heard = 60 },
 		Sense = "You hear anyone who runs, and any engine.",
 		Case = "Something has dammed the creek, and the road is under water. One truck still stands in the yard.",
 		Win = "By morning the creek ran free. Nobody ever went back for the tools.",

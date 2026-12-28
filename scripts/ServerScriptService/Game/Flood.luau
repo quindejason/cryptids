@@ -126,13 +126,36 @@ end
 
 Flood.now = {}
 local whose
+-- While it falls the whole water is restless, so that whoever stands beside it sees that something happens before they see how much lower it is.
+local calm, stirred = nil, 0
+local function still()
+	stirred += 1
+	if calm then
+		Terrain.WaterWaveSize, Terrain.WaterWaveSpeed, calm = calm[1], calm[2], nil
+	end
+end
+local function stir(seconds)
+	calm = calm or { Terrain.WaterWaveSize, Terrain.WaterWaveSpeed }
+	stirred += 1
+	local mine = stirred
+	Terrain.WaterWaveSize, Terrain.WaterWaveSpeed = 0.5, 20
+	task.delay(seconds + 0.8, function()
+		if stirred == mine then
+			still()
+		end
+	end)
+end
 function Flood.sink(f, seconds)
+	if #Flood.now > 0 then
+		stir(seconds)
+	end
 	for _, w in Flood.now do
 		w.flood:fall(w.top + (w.low - w.top) * f, seconds)
 	end
 end
 function Flood.watch()
 	local function dry()
+		still()
 		for _, w in Flood.now do
 			w.flood:reset()
 		end

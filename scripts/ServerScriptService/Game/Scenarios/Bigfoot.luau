@@ -10,9 +10,11 @@ local Anywhere = require(Game.Anywhere)
 local Flood = require(Game.Flood)
 local Shore = require(Game.Shore)
 local Leave = require(Game.Leave)
+local Scent = require(Game.Scent)
 
 local HOLDS = 75 -- seconds for the others once the first is away
-local FALLS = 6 -- seconds the water takes for one step down
+local FALLS = 4 -- seconds the water takes for one step down: quick enough to be seen as falling
+local LOUD = 900 -- studs: the last two jobs are heard from one end of the map to the other
 local EASY = 4 -- a small lobby gets places near each other: one of the so many nearest choices
 
 -- What can be wrong with a pump: { job, where, what the button says }. No two alike until all five are used
@@ -41,16 +43,13 @@ return function(kit)
 	local jobs = Anywhere.new(kit, "Drain the flood: winch the logs, fix the pumps", { { icon = "Logs" }, { icon = "Pump" } })
 	local many = jobs.need + jobs.spares
 	Anywhere.scent(kit)
+	Scent.new(kit) -- his second ability: from now on it remembers where they walk
 
 	truck:SetAttribute("Shut", true)
 	for _, d in truck:GetChildren() do
 		if d.Name == "Fit" then
 			d:SetAttribute("On", true)
 		end
-	end
-	if Actors.cryptid() then
-		Actors.cryptid().char:SetAttribute("Swims", true) -- he wades: the water reaches his chest. Client/Eyes does it for a player
-		Actors.cryptid().hum:SetStateEnabled(Enum.HumanoidStateType.Swimming, false)
 	end
 
 	------------------------------------------------------------ which of them tonight
@@ -86,7 +85,7 @@ return function(kit)
 	local done, total = 0, 2 * jobs.need
 	local function work(part, kind, label, icon, o)
 		kit:noise(part, false)
-		local clear = kit:marker(part, label, nil, icon)
+		local clear = kit:marker(part, label, nil, icon, nil, { seen = true }) -- no sign over it before they have seen it themselves (Client/Seen)
 		local t
 		local function close()
 			open[part] = nil
@@ -99,6 +98,7 @@ return function(kit)
 			o.done()
 			done += 1
 			Flood.sink(math.min(done / total, 1), FALLS)
+			kit:sound("WaterRuns", part, 1.2, 260)
 			task.delay(FALLS + 1, Shore.refresh) -- the monster gets the ground the water has left
 			kit:announce(kind == 1 and "A log jam is loose. The water falls" or "A pump runs. The water falls")
 			jobs:did(kind, part.Position)
@@ -239,6 +239,11 @@ return function(kit)
 			kit:hint(a, "The flood covers the only road. Every job lets it fall")
 		end
 	end)
+	task.delay(16, function() -- once, before he can have reached anybody
+		for _, a in Actors.survivors() do
+			kit:hint(a, "When he lifts his fists, get behind something solid. The shake stops there")
+		end
+	end)
 	jobs:wait()
 
 	------------------------------------------------------------ 3. away from here
@@ -258,8 +263,14 @@ return function(kit)
 	local leave = Leave.new(kit, nil, { ride, bridge })
 	kit:announce("The water is gone. Get away")
 	Anywhere.final(kit, {
-		{ part = props.TruckCrank, title = "the truck", label = "Truck", icon = "Wheel", job = "TruckStart", action = "Crank the engine", said = "The truck runs. Climb on the back", sound = "TruckStart", way = ride },
-		{ part = lift, title = "the rope bridge", label = "Rope bridge", icon = "Bridge", job = "RopeBridge", action = "Lower the bridge", said = "The rope bridge is down", sound = "Lever", way = bridge },
+		{ part = props.TruckCrank, title = "the truck", label = "Truck", icon = "Wheel", job = "TruckStart", action = "Crank the engine", said = "The truck runs. Climb on the back", sound = "TruckStart", way = ride,
+			step = function(n) -- all over the map, with every turn: he knows where, and so does everybody else
+				kit:sound("Crank", props.TruckCrank, 1.3, LOUD, n % 2 == 0 and 0.85 or 0.95)
+			end },
+		{ part = lift, title = "the rope bridge", label = "Rope bridge", icon = "Bridge", job = "RopeBridge", action = "Lower the bridge", said = "The rope bridge is down", sound = "Lever", way = bridge,
+			step = function(n)
+				kit:sound("Crank", lift, 1.3, LOUD, n % 2 == 0 and 0.7 or 0.78)
+			end },
 	}, function(place)
 		leave:unlock(place.way)
 		if place.way == ride then

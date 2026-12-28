@@ -36,23 +36,26 @@ end
 
 return {
 	---------------------------------------------------------------- Bigfoot
-	Winch = { seconds = 5, pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(6) } },
+	-- Longer since 28 Dec 2026 (Brady: slightly longer, a simple skill check in each, louder when it goes wrong, the last ones very loud and a bit longer).
+	-- check = how many skill checks on the way, loud = how many studs away a mistake is heard. Both wait for the shared skill check: until then nothing reads them.
+	-- How loud the last ones are while they go on: Scenarios/Bigfoot
+	Winch = { seconds = 7, check = 2, loud = 170, pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(8) } },
 	-- five things can be wrong with a pump. Belt, plugs and hose are screwed in, fuel and a clog are plain work
-	PumpBelt = { seconds = 6, tap = "TURN", game = "turn", say = "Press in the light", pose = "Hands", pitch = 12, face = FRONT, out = 0.5, stages = {
+	PumpBelt = { seconds = 8, check = 2, loud = 130, tap = "TURN", game = "turn", say = "Press in the light", pose = "Hands", pitch = 12, face = FRONT, out = 0.5, stages = {
 		{ kind = "fit", n = 1, sound = "SheetPull", pieces = { { model = "HandBelt", from = V2(0.6, 1.75), to = V2(0, 0), into = 0.5, turn = deg(12, 0, 0) } } },
 		nuts(-0.12, { V2(1.24, 0), V2(-1.32, 0) }),
-		none(3, "Crank"),
+		none(5, "Crank"),
 	} },
-	PumpFuel = { seconds = 5, pose = "Hands", slip = "Splash", pitch = 12, face = FRONT, stages = { { kind = "pour", n = 4, model = "HandCan", at = V3(0.95, 0.55, 0), size = 0.95, sound = "Pour" } } },
-	PumpPlugs = { seconds = 6, tap = "TURN", game = "turn", say = "Press in the light", pose = "Hands", pitch = 58, face = FRONT, out = 0.5, stages = { nuts(0, { V2(-0.95, 0), V2(-0.57, 0), V2(-0.19, 0), V2(0.19, 0), V2(0.57, 0), V2(0.95, 0) }, "HandPlug") } },
-	PumpHose = { seconds = 6, tap = "TURN", game = "turn", say = "Press in the light", pose = "Hands", pitch = 56, face = FRONT, out = 0.5, stages = {
+	PumpFuel = { seconds = 7, check = 2, loud = 130, pose = "Hands", slip = "Splash", pitch = 12, face = FRONT, stages = { { kind = "pour", n = 4, model = "HandCan", at = V3(0.95, 0.55, 0), size = 0.95, sound = "Pour" } } },
+	PumpPlugs = { seconds = 7, check = 2, loud = 130, tap = "TURN", game = "turn", say = "Press in the light", pose = "Hands", pitch = 58, face = FRONT, out = 0.5, stages = { nuts(0, { V2(-0.95, 0), V2(-0.57, 0), V2(-0.19, 0), V2(0.19, 0), V2(0.57, 0), V2(0.95, 0) }, "HandPlug") } },
+	PumpHose = { seconds = 8, check = 2, loud = 130, tap = "TURN", game = "turn", say = "Press in the light", pose = "Hands", pitch = 56, face = FRONT, out = 0.5, stages = {
 		{ kind = "fit", n = 1, sound = "SheetPull", pieces = { { model = "HandHose", from = V2(1.7, -0.9), to = V2(0, 0), into = 0.5, turn = deg(56, 0, 0) } } },
 		nuts(-0.3, { V2(-0.41, 0.41), V2(0.41, -0.41), V2(0, 0.55), V2(0, -0.55) }),
-		none(1, "Crank"),
+		none(3, "Crank"),
 	} },
-	PumpClog = { seconds = 5, pose = "Dig", slip = "Twig", face = FRONT, stages = { none(4, "Rustle") } },
-	TruckStart = { seconds = 11, tap = "CRANK", game = "turn", say = "Press in the light", pose = "Turn", slip = "Boom", many = true, pitch = 14, face = FRONT, spot = "Lever", stages = { crank(11) } },
-	RopeBridge = { seconds = 11, pose = "Turn", many = true, pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(12) } },
+	PumpClog = { seconds = 7, check = 2, loud = 130, pose = "Dig", slip = "Twig", face = FRONT, stages = { none(4, "Rustle") } },
+	TruckStart = { seconds = 15, check = 3, loud = 900, tap = "CRANK", game = "turn", say = "Press in the light", pose = "Turn", slip = "Boom", many = true, pitch = 14, face = FRONT, spot = "Lever", stages = { crank(15) } },
+	RopeBridge = { seconds = 15, check = 3, loud = 900, pose = "Turn", many = true, pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(16) } },
 
 	---------------------------------------------------------------- the Wendigo
 	Buried = { seconds = 3.5, pose = "Dig", many = true, pitch = 56, stages = { { kind = "heap", n = 8, heap = Snow, sinks = "Mound", deep = 1.1, sound = "Dig" } } },
