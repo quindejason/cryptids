@@ -22,7 +22,8 @@ local Names = {
 	Closet = "Closet", Under = "Under the porch", Stilts = "Under the bunkhouse", Latrine = "Outhouse", Truck = "Under the truck",
 	Tower = "Under the bench", Tent = "Tent", Tree = "Hollow tree", Thicket = "Bushes", Log = "Hollow log",
 }
-local STAND = { Closet = true, Latrine = true } -- everywhere else on their knees, and flat on the ground where it is lower than this:
+local FORTH = { Hay = 1.2, Snow = 0.6 } -- studs nearer to the gap: whoever looks hard sees them in there (Brady, 28 Dec 2026)
+local STAND = { Closet = true, Latrine = true, Jar = true } -- everywhere else on their knees, and flat on the ground where it is lower than this:
 local FLAT = 3.4
 local SEES = 44 -- studs. From further off nothing is noticed
 local H = Config.Hide
@@ -92,7 +93,9 @@ function Hides.new(kit)
 	return self
 end
 
+local CRACK = 0.07 -- so far the door stays open while somebody is in there: whoever looks hard sees it, and them (Brady, 28 Dec 2026)
 local function door(h) -- opens it for a moment
+	h.part:SetAttribute("Crack", h.who and CRACK or nil)
 	h.part:SetAttribute("Ajar", true)
 	h.swings = (h.swings or 0) + 1
 	local mine = h.swings
@@ -134,7 +137,7 @@ function Hides:enter(h, a)
 	if lying then
 		at = CFrame.lookAlong(inside.Position + Vector3.new(0, 0.75, 0) - look * 1.2, look) * CFrame.Angles(-math.pi / 2, 0, 0)
 	else
-		at = CFrame.lookAlong(inside.Position + Vector3.new(0, a.hum.HipHeight + a.root.Size.Y / 2, 0), look)
+		at = CFrame.lookAlong(inside.Position + Vector3.new(0, a.hum.HipHeight + a.root.Size.Y / 2, 0) + look * (FORTH[h.kind] or 0), look)
 	end
 	task.delay(0.22, function()
 		if a.hidden == h then
@@ -298,6 +301,7 @@ function Hides:step(dt)
 		local a = h.who
 		if a and (not a.alive or a.beingKilled or not a.char.Parent) then
 			h.who, a.hidden, a.found = nil, nil, nil
+			h.part:SetAttribute("Crack", nil)
 			a.char:SetAttribute("Hiding", nil)
 			a = nil
 		end
