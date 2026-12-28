@@ -330,7 +330,9 @@ function Kit:hands(t, job)
 		by *= State:GetAttribute("Last") and Config.Last.Hands or 1 -- the last one works for two (Game/Last)
 		local was = sofar(a)
 		local now = math.min(all, was + by)
-		if now > all - 1e-3 then
+		if t.workers[a].asked then
+			now = math.max(was, math.min(now, all * 0.98)) -- the last bit waits for the answer to the check
+		elseif now > all - 1e-3 then
 			now = all
 		end
 		t.did = t.did or {}

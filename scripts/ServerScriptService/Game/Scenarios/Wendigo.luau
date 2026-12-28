@@ -80,9 +80,6 @@ return function(kit)
 	if Actors.cryptid() then
 		Ward.join(Actors.cryptid().char)
 	end
-	local function conductor(line)
-		Calls.say(Voices.sound("Conductor", line), car, { range = line == "Warm" and 40 or 900, who = "The conductor" })
-	end
 
 	------------------------------------------------------------ tonight's fires
 	-- They stand in a ring round the map, one beside every rope. A small lobby gets some that are neighbours, and with them a smaller map to search
@@ -447,8 +444,7 @@ return function(kit)
 		p.state = "home"
 		tellMissing()
 	end
-	local Count = { "One", "Two", "Three", "Four" }
-	local function free(p, alone, by) -- found, by whom. alone = enough of them are, and the rest follow the fires by themselves
+		local function free(p, alone, by) -- found, by whom. alone = enough of them are, and the rest follow the fires by themselves
 		if p.state then
 			return
 		end
@@ -486,10 +482,6 @@ return function(kit)
 			return
 		end
 		State:SetAttribute("Missing", "")
-		local got = jobs.kinds[1].got + 1
-		if got < souls and (Count[got] or souls - got == 1) then -- he has no line for five, six and seven
-			conductor(souls - got == 1 and "Last" or Count[got])
-		end
 		jobs:did(1, p.place.Position)
 	end
 	jobs:close(1, function()
@@ -657,7 +649,7 @@ return function(kit)
 	end
 	Anywhere.scent(kit)
 
-	local warmAt, came, brightAt = 0, 1, 0
+	local came, brightAt = 1, 0
 	kit:everyTick(function(dt)
 		local now, c = os.clock(), Actors.cryptid()
 		for _, s in Actors.survivors() do
@@ -669,13 +661,9 @@ return function(kit)
 			s.within = at and before + dt or math.max(0, before - 1.25 * dt)
 			local again = now - (s.sent or -99) < COLD -- he has only just sent them out
 			local stay = again and 2.5 or SHELTER
-			if at and before == 0 and now > warmAt and now - begun > 20 then
-				warmAt = now + 60
-				conductor("Warm")
-			end
 			if at and now - begun > 30 then
 				if not again and before < SHELTER - SOON and s.within >= SHELTER - SOON then
-					kit:hint(s, "The conductor: they are still out there. " .. SOON .. " more seconds, then out with you")
+					kit:hint(s, "They are still out there. You have to go in " .. SOON .. " seconds")
 				elseif s.within > stay and not s.beingKilled then
 					local side = c and c.root.Position.Z > car.Z and -1 or 1
 					s.char:PivotTo(CFrame.lookAlong(door(side, 17, at) + Vector3.new(0, s.hum.HipHeight + s.root.Size.Y / 2 + 0.6, 0), at.door and Vector3.xAxis or Vector3.new(0, 0, side)))
@@ -684,7 +672,7 @@ return function(kit)
 					if s.player then
 						Effect:FireClient(s.player, "Blink", at.door and Vector3.xAxis or Vector3.new(0, 0, side))
 					end
-					kit:hint(s, again and "The conductor: not again so soon" or "The conductor sends you out. The Wendigo can't grab you for " .. START .. " seconds. Go")
+					kit:hint(s, again and "Not again so soon" or "Back out. The Wendigo can't grab you for " .. START .. " seconds. Go")
 				end
 			end
 			s.aboard = at ~= nil or now < (s.ahead or 0) or kit.safe(s.root.Position)
@@ -699,7 +687,7 @@ return function(kit)
 				end
 				if l.seen[s] and s.hurt and not s.fooled and now < l.over + 5 then
 					s.fooled = true
-					conductor("NotOurs")
+					kit:hint(s, "That voice wasn't a person")
 				end
 			end
 			-- somebody they leave behind
@@ -770,7 +758,6 @@ return function(kit)
 			if not worse and now - begun > WORSE then
 				worse = true
 				State:SetAttribute("Worse", true) -- Shared/Storm
-				conductor("Worse")
 			end
 		end
 	end)
@@ -780,7 +767,6 @@ return function(kit)
 	-- Two ways out at the two ends of the line, 296 studs apart: he can't stand at both. Either one is work for one pair of hands, about twenty seconds, and it
 	-- can be heard. What is done stays done. Then whoever gets there is away
 	leaving = true
-	conductor("Board")
 	kit:sound("TrainWhistle", props.Whistle, 1, 900)
 	local train = { exit = props.ExitTrain, title = "the engine", lamp = props:FindFirstChild("LampTrain") }
 	local cart = { exit = props.ExitCart, title = "the handcar", lamp = props:FindFirstChild("LampCart") }
