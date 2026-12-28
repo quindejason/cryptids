@@ -14,7 +14,7 @@ local Actors = require(script.Parent.Actors)
 local Effect = ReplicatedStorage.Remotes.Effect
 local UP, FLAT = Vector3.yAxis, Vector3.new(1, 0, 1)
 local ROOF = 15 -- something solid so near over the ground is a roof
-local EDGE = 0.12 -- seconds off the snow before he has to come up: one bare spot is not the end of it
+local EDGE, BARE = 0.12, 0.36 -- seconds under a roof or on ice before he has to come up, and on anything else: a path, a stone or a low wall is not the end of it
 
 return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 	local Burrow = {}
@@ -23,7 +23,13 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 	local function snow(c, ahead)
 		local high = ahead and 13 or 0 -- further on the hill may be higher or lower than here
 		local ground = T.cast(c.root.Position + (ahead or Vector3.zero) + UP * high, UP * -(c.root.Size.Y / 2 + c.hum.HipHeight + 3.5 + 2 * high))
-		return ground ~= nil and ground.Instance:IsA("Terrain") and ground.Material == Enum.Material.Snow and T.cast(ground.Position + UP * 0.5, UP * ROOF) == nil
+		if ground == nil then -- in the air for a moment, over the edge of a hump
+			return false, BARE
+		elseif T.cast(ground.Position + UP * 0.5, UP * ROOF) then
+			return false, EDGE
+		end
+		local earth = ground.Instance:IsA("Terrain")
+		return earth and ground.Material == Enum.Material.Snow, earth and (ground.Material == Enum.Material.Ice or ground.Material == Enum.Material.Rock) and EDGE or BARE
 	end
 	Burrow.snow = snow
 
@@ -90,8 +96,9 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 				up(c, true)
 				return
 			end
-			off = snow(c) and 0 or off + dt
-			if now >= b.till or off > EDGE or b.stop and now >= b.since + A.Least then
+			local on, most = snow(c)
+			off = on and 0 or off + dt
+			if now >= b.till or not on and off > most or b.stop and now >= b.since + A.Least then
 				up(c)
 				return
 			end
@@ -160,7 +167,7 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 				return true
 			end
 			c.hum:MoveTo(best.root.Position + best.root.AssemblyLinearVelocity * 0.35)
-			if far < 5 then
+			if far < 7.5 then -- so near that the snow hits them, and they see all of him
 				Burrow.stop(c)
 			end
 			return true
@@ -172,8 +179,9 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 			return false
 		end
 		local way = (best.root.Position - c.root.Position) * FLAT
-		for i = 0, 5 do -- snow all the way
-			if not snow(c, way * i / 6) then
+		for i = 0, 5 do -- snow all the way, or something he gets across
+			local on, most = snow(c, way * i / 6)
+			if not on and (i == 0 or most == EDGE) then
 				return false
 			end
 		end

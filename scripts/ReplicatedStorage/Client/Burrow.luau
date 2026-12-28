@@ -18,6 +18,7 @@ local STEP = 3.1 -- studs from one piece of the ridge to the next
 local RISE, LIES, SINK = 0.2, 6, 2.2 -- seconds a piece comes up, lies there, and goes down again
 local UP_OF = { RidgeA = 0.45, RidgeB = 0.45, RidgeC = 0.45, RidgeHead = 0.85, Crater = 0.4 } -- the middle of the piece over the ground
 local DEEP = 2.4 -- so far below the snow a piece waits
+local BIG = 1.6 -- for everybody else the ridge is this much bigger: from 40 studs it was hardly to be seen (28 Dec 2026)
 local GRAVITY = 70
 
 local Burrow = {}
@@ -108,7 +109,13 @@ local function rides(char, dt, now) -- the head of the ridge, and the pieces beh
 	local v = root.AssemblyLinearVelocity * FLAT
 	local way = v.Magnitude > 3 and v.Unit or (root.CFrame.LookVector * FLAT).Unit
 	local at, normal = ground(root.Position)
-	head = head or take("RidgeHead")
+	local s = mine and 1 or BIG
+	if not head then
+		head = take("RidgeHead")
+		if head then
+			head.Size = head:GetAttribute("Whole") * s
+		end
+	end
 	headAt = math.min(headAt + dt / 0.22, 1)
 	if head then
 		Burrow.way = (Burrow.way or way):Lerp(way, 1 - math.exp(-10 * dt))
@@ -117,8 +124,8 @@ local function rides(char, dt, now) -- the head of the ridge, and the pieces beh
 		local t = now * 9
 		local heave = 0.16 * math.sin(t) * math.min(v.Magnitude / 12, 1)
 		-- From his own eyes it would fill the picture: there it is lower and mostly behind him
-		local low = DEEP * (1 - headAt) ^ 2 + (mine and 1.3 or 0)
-		head.CFrame = lies(at + Burrow.way * (mine and -2.4 or 0.8), Burrow.up, Burrow.way) * CF(0, UP_OF.RidgeHead + heave - low, 0) * CFrame.Angles(0.05 * math.sin(t * 0.7), 0.06 * math.sin(t * 0.5), 0.07 * math.cos(t * 0.8))
+		local low = DEEP * s * (1 - headAt) ^ 2 + (mine and 1.3 or 0)
+		head.CFrame = lies(at + Burrow.way * (mine and -2.4 or 0.8), Burrow.up, Burrow.way) * CF(0, UP_OF.RidgeHead * s + heave - low, 0) * CFrame.Angles(0.05 * math.sin(t * 0.7), 0.06 * math.sin(t * 0.5), 0.07 * math.cos(t * 0.8))
 	end
 	if not last or (at - last).Magnitude > STEP then
 		local p = take(({ "RidgeA", "RidgeB", "RidgeC" })[#trail % 3 + 1])
@@ -127,21 +134,21 @@ local function rides(char, dt, now) -- the head of the ridge, and the pieces beh
 			along = along.Magnitude > 0.5 and along.Unit or way
 			local back = at - along * 1.4
 			local on, n = ground(back + UP * 3)
-			table.insert(trail, { p = p, cf = lies(on, n, along) * CFrame.Angles(0, rng:NextNumber(-0.1, 0.1) + (rng:NextInteger(0, 1) * math.pi), 0), s = rng:NextNumber(0.88, 1.12), t = 0 })
+			table.insert(trail, { p = p, cf = lies(on, n, along) * CFrame.Angles(0, rng:NextNumber(-0.1, 0.1) + (rng:NextInteger(0, 1) * math.pi), 0), s = rng:NextNumber(0.88, 1.12) * s, t = 0 })
 		end
 		last = at
 	end
 	if now > clodAt and v.Magnitude > 6 then
 		clodAt = now + 0.11
 		local side = way:Cross(UP) * (rng:NextInteger(0, 1) * 2 - 1)
-		throw(({ "ClodA", "ClodB", "ClodC" })[rng:NextInteger(1, 3)], at + way * 1.8 + side * 1.6 + UP * 0.8, side * rng:NextNumber(4, 9) + way * v.Magnitude * 0.5 + UP * rng:NextNumber(9, 15), rng:NextNumber(0.35, 0.6))
+		throw(({ "ClodA", "ClodB", "ClodC" })[rng:NextInteger(1, 3)], at + way * 1.8 + side * 1.6 + UP * 0.8, side * rng:NextNumber(4, 9) + way * v.Magnitude * 0.5 + UP * rng:NextNumber(9, 15) * (mine and 1 or 1.5), rng:NextNumber(0.35, 0.6) * s)
 	end
 	if not spray or spray.Parent == nil then
 		spray = View.make("Part", { Name = "BurrowSpray", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = V3(4.5, 0.4, 3) }, workspace)
 		View.make("ParticleEmitter", {
-			Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(190, 202, 220)), LightInfluence = 1, Rate = 34, Lifetime = NumberRange.new(0.5, 1.1), Drag = 3,
-			Speed = NumberRange.new(4, 10), SpreadAngle = Vector2.new(50, 50), Acceleration = V3(0, -9, 0), Rotation = NumberRange.new(0, 360), EmissionDirection = Enum.NormalId.Top,
-			Size = NumberSequence.new(0.9, 3.2), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(1, 1) }),
+			Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(190, 202, 220)), LightInfluence = 1, Rate = mine and 34 or 70, Lifetime = NumberRange.new(0.5, mine and 1.1 or 1.7), Drag = 3,
+			Speed = NumberRange.new(4, mine and 10 or 22), SpreadAngle = Vector2.new(50, 50), Acceleration = V3(0, -9, 0), Rotation = NumberRange.new(0, 360), EmissionDirection = Enum.NormalId.Top,
+			Size = NumberSequence.new(mine and 0.9 or 1.6, mine and 3.2 or 5.5), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, mine and 0.45 or 0.3), NumberSequenceKeypoint.new(1, 1) }),
 		}, spray)
 	end
 	spray.CFrame = lies(at + UP * 0.4 - way * (mine and 2.5 or 0), normal, way)
@@ -165,6 +172,8 @@ local function ends()
 	headAt, last, Burrow.way, Burrow.up = 0, nil, nil, nil
 	if spray then
 		spray:FindFirstChildOfClass("ParticleEmitter").Enabled = false
+		task.delay(2, spray.Destroy, spray) -- the next one may be seen from another side
+		spray = nil
 	end
 end
 
@@ -192,7 +201,7 @@ local function settle(dt) -- everything that is on its way up, down, or through 
 		e.t += dt
 		local rise, sink = math.clamp(e.t / RISE, 0, 1), math.clamp((e.t - LIES) / SINK, 0, 1)
 		local over = 1 + 0.16 * math.sin(rise * math.pi) -- a little higher than it stays: the snow is thrown up and falls together
-		e.p.CFrame = e.cf * CF(0, UP_OF[e.p.Name] - DEEP * ((1 - rise) ^ 2 + sink * sink) + (over - 1) * 1.5, 0)
+		e.p.CFrame = e.cf * CF(0, (UP_OF[e.p.Name] - DEEP * ((1 - rise) ^ 2 + sink * sink)) * e.s + (over - 1) * 1.5, 0)
 		if e.t < RISE + dt * 1.5 then
 			e.p.Size = e.p:GetAttribute("Whole") * e.s
 		end

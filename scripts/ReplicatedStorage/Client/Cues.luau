@@ -130,6 +130,8 @@ local function moment(char, id)
 	if char:GetAttribute("Burrow") == "Under" then
 		local B = View.info().Second
 		return "Second", "Burst out", nil, math.clamp(1 - (t - (char:GetAttribute("BurrowAt") or t)) / B.Seconds, 0, 1), near(char, B.Near) ~= nil
+	elseif char:GetAttribute("Burrow") then -- on his way down, or just out
+		return nil
 	end
 	local info = View.info()
 	if char:GetAttribute("Masked") then -- the Skinwalker as somebody else: to hit anybody it jumps out of them

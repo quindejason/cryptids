@@ -56,7 +56,7 @@ function B.run(list, o)
 	o = o or {}
 	local H = _G.H
 	local Inputs = game.ReplicatedStorage.Inputs
-	local map = workspace.Maps.Yeti
+	local map = workspace:FindFirstChild("ActiveMap") or workspace.Maps.Yeti
 	local middle, out = centreOf(map), {}
 	local down = RaycastParams.new()
 	down.FilterType, down.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
@@ -99,6 +99,16 @@ function B.run(list, o)
 			last = root.Position
 		end
 		hum:Move(Vector3.zero, false)
+		local why = "" -- what was under him, or over him, when he came up before his time
+		if dived and under < 4.7 and not stopped then
+			local all = RaycastParams.new()
+			all.FilterDescendantsInstances, all.RespectCanCollide = { char }, true
+			for _, far in { 0, 2.5 } do
+				local g = workspace:Raycast(root.Position + ahead * far, UP * -14, all)
+				local roof = g and workspace:Raycast(g.Position + UP * 0.5, UP * 15, all)
+				why ..= " [" .. (g and (g.Instance:IsA("Terrain") and g.Material.Name or g.Instance.Name) or "nothing") .. (roof and ", over him " .. roof.Instance:GetFullName():gsub("^Workspace%.ActiveMap%.", "") or "") .. "]"
+			end
+		end
 		local body = OverlapParams.new()
 		body.FilterType, body.FilterDescendantsInstances, body.RespectCanCollide = Enum.RaycastFilterType.Exclude, { char }, true
 		local inside = {}
@@ -112,8 +122,8 @@ function B.run(list, o)
 			table.insert(names, name)
 		end
 		local off = (root.Position - start) * FLAT
-		table.insert(out, dived and ("%s: %.1f s under, %.0f studs, %.0f off the line, %.1f s still, %.1f below the ground%s"):format(p[5] or "", under, way, (off - ahead * off:Dot(ahead)).Magnitude, still, deepest, #names > 0 and ", INSIDE " .. table.concat(names, " ") or "")
-			or (p[5] or "") .. ": did not dive")
+		table.insert(out, dived and ("%s: %.1f s under, %.0f studs, %.0f off the line, %.1f s still, %.1f below the ground%s"):format(p[5] or "", under, way, (off - ahead * off:Dot(ahead)).Magnitude, still, deepest, #names > 0 and ", INSIDE " .. table.concat(names, " ") or "") .. why
+			or ("%s: did not dive. %s, stunned %s, %.0f studs from where he should be"):format(p[5] or "", tostring(game.ReplicatedStorage.State:GetAttribute("Phase")), tostring(char:GetAttribute("Stunned")), ((start - from) * FLAT).Magnitude))
 		task.wait(o.rest or 1.2)
 	end
 	return table.concat(out, "\n")
