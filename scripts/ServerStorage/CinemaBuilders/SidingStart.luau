@@ -87,11 +87,16 @@ local function rooms(map, home)
 		local door = section.In1:Clone()
 		door.Name, door.CFrame, door.Parent = "Door", home * CF(126, home:PointToObjectSpace(section.In1.Position).Y, 42), section
 	end
-	for _, p in house("TrapCabin"):GetChildren() do -- its door hung across a fifth of the way in
-		if (p.Name == "PlankDoor" or p.Name == "Solid" and p.Size.Z < 0.5) and near(p, -208.2, -142.6, 0.7) then
-			local hinge = home * CF(-207.6, 0, -144.9)
-			p.CFrame = hinge * CFrame.Angles(0, math.rad(-34), 0) * hinge:Inverse() * p.CFrame
+	local hinge, leaf, turn = home * CF(-207.6, 0, -144.9), {}, nil -- its door hung across the way in. Now it stands wide open, 115 degrees, wherever it was
+	for _, p in house("TrapCabin"):GetChildren() do
+		local off = hinge:PointToObjectSpace(p:IsA("BasePart") and p.Position or V3(99, 0, 0)) * V3(1, 0, 1)
+		if (p.Name == "PlankDoor" or p.Name == "Solid" and p.Size.Z < 0.5) and off.Magnitude < 3 then
+			table.insert(leaf, p)
+			turn = turn or p.Name == "Solid" and math.rad(115) - math.atan2(off.Z, -off.X) or nil
 		end
+	end
+	for _, p in turn and leaf or {} do
+		p.CFrame = hinge * CFrame.Angles(0, turn, 0) * hinge:Inverse() * p.CFrame
 	end
 	for _, d in map:GetDescendants() do -- a heap of snow right where four of them begin
 		if d.Name == "Drift1" and d:IsA("BasePart") and near(d, 38.3, 26.7, 1) then

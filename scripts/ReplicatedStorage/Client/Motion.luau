@@ -243,23 +243,19 @@ function Motion:roof(at, speed)
 	if high < LOW + 1 then -- a person
 		return 0
 	end
-	local low = high
-	local function look(p)
-		local hit = workspace:Raycast(p, V3(0, high - BROW, 0), self.params)
-		low = min(low, hit and hit.Position.Y - foot or high)
-	end
-	local eye = V3(at.X, foot + BROW, at.Z)
-	look(eye)
+	-- a plate that goes up, not a ray: the board over a door is a quarter of a stud thick, and a ray beside it sees the roof
+	local eye, way, far = V3(at.X, foot + BROW, at.Z), self.root.CFrame.LookVector * V3(1, 0, 1), 0
 	if speed > 1 then
-		local way = self.vel.Unit
-		look(eye - way * 1.6)
-		for _, far in { min(speed * 0.15, 3), min(speed * 0.3, 5.5) } do
-			if workspace:Raycast(eye, way * far, self.params) then
-				break
-			end
-			look(eye + way * far)
-		end
+		way, far = self.vel, min(speed * 0.3, 5.5)
+		local wall = workspace:Raycast(eye, way.Unit * far, self.params)
+		far = wall and max(0, wall.Distance - 0.2) or far
 	end
+	if way.Magnitude < 0.05 then
+		return self.roofed or 0
+	end
+	way = way.Unit
+	local hit = workspace:Blockcast(CFrame.lookAlong(eye + way * ((far - 1.5) / 2), way), V3(1.2, 0.2, far + 1.5), V3(0, high - BROW, 0), self.params)
+	local low = hit and BROW + 0.1 + hit.Distance or high
 	return clamp((high - low) / (high - LOW), 0, 1)
 end
 
@@ -567,8 +563,8 @@ function Motion:update(dt)
 		self.roofAt = 0.06
 		self.roofed = (root.Anchored or spec.flies) and 0 or self:roof(cf.Position, speed)
 	end
-	self.bend = ease(self.bend or 0, self.roofed or 0, (self.roofed or 0) > (self.bend or 0) and 11 or 5, dt)
-	local bend, bent = self.bend * (1 - self.kill), spec.Poses and spec.Poses.Stoop or STOOP
+	self.stoop = ease(self.stoop or 0, self.roofed or 0, (self.roofed or 0) > (self.stoop or 0) and 11 or 5, dt)
+	local bend, bent = self.stoop * (1 - self.kill), spec.Poses and spec.Poses.Stoop or STOOP
 
 	------------------------------------------------------------ rhythm
 	local stride = spec.pace and spec.pace * 2.3 * self.hip * max(froude, 0.02) ^ 0.3 or (spec.stride[1] + spec.stride[2] * speed) * self.size

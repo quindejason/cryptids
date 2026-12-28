@@ -4,8 +4,8 @@
      The map before it: archive/scripts/ElSilbon-first-map.luau. The village lies where it always lay, so whoever knew the old map knows this one.
      The plaza with its bulbs is in the middle, five houses and the radio shop in the south, the chapel in the west, the school in the east, the causeway to the grave in the north.
      Dry banks and knee-deep ways (stakes with white rags) lead round it: ranch in the west, field in the south, cargo boat in the south east, fisherman in the north west, graveyard in the north east.
-     Buildings he can get into (attribute Monster = true, his way in is a fallen wall or a big opening: Points.Mouths): Baker, Midwife, RadioShop, Chapel, School, Ranch, and the Caney, which has no walls.
-     Buildings for people only: Widow, Harpist, RanchHand, Ferryman, CheeseHouse, FieldHouse, FisherHut, Vault, Crib, the latrines, and the back rooms of the shop, the chapel, the school and the ranch.
+     He gets into every building (Brady, 28 Dec 2026). Upright through a fallen wall or a big opening (attribute Monster = true, Points.Mouths): Baker, Midwife, RadioShop, Chapel, School, Ranch, and the Caney,
+     which has no walls. Bent down (Config.Stoop) through the doors of all the others: 7.4 studs from floor to beam is enough for him.
 
      In Props, for scripts:
        Doorstep1..14    where he leaves a bone (attribute House = whose door it is)
@@ -39,7 +39,7 @@ local HOUSES = {
 	Chapel = { "Chapel", -112, -22, -90, 2.1, 13, 22, { -27, 17, -30, 23 }, true },
 	CheeseHouse = { "CheeseHouse", -231, 86, -90, 1.2, 8.5, 6.5, { -10, 10, -9, 8 }, false },
 	Caney = { "Caney", 2, -40, 0, 1.1, 20, 9, { -21, 21, -10, 10 }, true },
-	Vault = { "Vault", 208, -164, 90, 1, 5.5, 6, { -7, 7, -8, 7 }, false },
+	Vault = { "Vault", 208, -164, 90, 1, 5.5, 6, { -7, 7, -8, 7 }, true },
 	Latrine1 = { "Latrine", -80, 106, -4, 1, 2.6, 2.8, { -3, 3, -5, 3 }, false },
 	Latrine2 = { "Latrine", -246, 68, -84, 1.1, 2.6, 2.8, { -3, 3, -5, 3 }, false },
 	Latrine3 = { "Latrine", 29, 223, 62, 1, 2.6, 2.8, { -3, 3, -5, 3 }, false },
