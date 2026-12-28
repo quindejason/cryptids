@@ -284,6 +284,7 @@ return function(centre, id)
 	b:block(V3(34, 1, 44), b:cf(DEN[1] + 6, FLOOR - 0.6, -168), { Name = "Floor", Transparency = 1 })
 
 	local f = Forge.on(b, PACKS, { Notes })
+	f.hang = 1.95 -- the lantern of these kits stands on its foot, in the houses it hangs from the beam
 	local doors, at, trunks, posts = {}, {}, {}, {}
 
 	---------------------------------------------------------------- helpers
@@ -356,6 +357,21 @@ return function(centre, id)
 			m:SetAttribute("At", cf)
 			m:SetAttribute("Model", h[1])
 			f:raise(h[1], cf)
+			-- Butter lamps stand in a row, and every flame came with its own light: the wall behind them burned white. One light for a row is enough
+			local kept = {}
+			for _, l in m:GetDescendants() do
+				if l:IsA("PointLight") and l.Parent.Name == "Flame" and l.Parent.Size.X < 0.3 then
+					local near = false
+					for _, k in kept do
+						near = near or (k.Parent.Position - l.Parent.Position).Magnitude < 9
+					end
+					if near then
+						l:Destroy()
+					else
+						table.insert(kept, l)
+					end
+				end
+			end
 			for _, n in Notes[h[1]] do
 				local kind = n[1]:match("^open:(%a+)$")
 				if kind then

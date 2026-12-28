@@ -462,7 +462,7 @@ function F:raise(name, cf, o)
 			elseif tag == "bulb" then
 				self:lamp(at, o.range or 34, (o.bright or 1) * 1.6, { flicker = flicker, off = not lit, color = o.bulb, light = o.glow, shadows = o.shadows })
 			elseif tag == "lantern" then
-				self:lay("Lantern", at)
+				self:lay("Lantern", at * CF(0, -(self.hang or 0), 0)) -- hang: the kit in use has a lantern that stands, its foot is its zero. Without it the bulb glowed in the air under the lantern (Khangri, 28 Dec 2026)
 				self:lamp(at * CF(0, -1.05, 0), o.range or 30, (o.bright or 1) * 1.4, { flicker = flicker, off = not lit, color = o.bulb, light = o.glow, shadows = o.shadows })
 			else
 				self:lay("Lamp", at)
