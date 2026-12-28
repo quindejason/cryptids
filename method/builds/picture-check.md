@@ -22,7 +22,8 @@ Brady, 27 Dec 2026: "I think u should do as much frame by frame screenshot check
 | The Wendigo's endings | 27 Dec: train, cart, "Lost", 0.7 s apart | train: see CHANGELOG 27 Dec ; the cart: riders stood inside each other and the rails ran into the hill at the edge of the map: seen from ahead now, one rider on each side of the deck | the pumping is only a rocking of the whole body | the sound; at the end of a whole round |
 | El Silbón's "Lost" | 27 Dec, about 1 s apart | the bone on the step lay in the dark; he was gone long before the end: he stands at the door for 2.4 s first | | the sound; at the end of a whole round |
 | Wendigo tasks: dig out, signal fire | 27 Dec, own view and outside, about 1 s apart | | nothing. No digging hand in your own view is on purpose: Brady wanted tasks simple, with your view free (27 Dec, `Client/Work` line 2, `method/hands-on-tasks.md`). Don't add one | coal, hand car |
-| El Silbón's tasks: bone, chime, tune | | | | all |
+| El Silbón's task: bury the bone | 27 Dec, own view and outside, about 1 s apart | | after "DONE" nothing in the grave shows that a bone lies there: the earth you push in is gone again. (The grave staying open is on purpose: any bone may go into any grave.) To do: a low mound of earth in it for each bone | |
+| El Silbón's tasks: chime, tune | | | | all |
 | Survivor moves close up | | | | all |
 | Wendigo's map | 27 places by the polish thread (method/polish-pass.md); 27 Dec 32 more from the height of a player, light turned up | nothing new | cabin corner, pink windows | inside the houses; everything between these places |
 | El Silbón's map | 27 Dec, 34 places from the height of a player with the light turned up, 46 at normal light (too dark to judge faults) | nothing | | inside the houses; everything between these places |
