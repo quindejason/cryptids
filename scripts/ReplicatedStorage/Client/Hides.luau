@@ -5,10 +5,10 @@
      breath (Client/Breath).
      View.leave = what the prompt at the bottom says meanwhile (Client/Hud). ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
+local Hinge = require(script.Parent.Hinge)
 local Action = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Action")
 
 local Hides = {}
@@ -18,7 +18,7 @@ local GAP = 0.3 -- so far your own door stands open
 -- back. top: you look over the rim, so many studs above the upper edge. side: studs to the right. Every new kind: look at it from inside once, or give the place an attribute
 -- Peek with a number. All the ones here were looked at on 28 Dec 2026 (method/shared-rules.md)
 local Peek = {
-	Closet = { 0.2 }, Latrine = { 0.2 }, Confessional = { 0.6, side = -0.5 }, Hay = { 0.2 }, Bed = { 0.45 }, Snow = { 0.2 }, Log = { 0.35 }, Hut = { 0.3 }, Roots = { -0.35 },
+	Closet = { 0.2 }, Latrine = { 0.2 }, Confessional = { 0.6, side = -0.5 }, Hay = { 0.2 }, Bed = { 0.45 }, Snow = { 0.2 }, Log = { 0.35 }, Hut = { 0.3 }, Roots = { -0.9 },
 	Cart = { 0 }, Canoe = { 0.3 }, Maize = { 0 }, Boat = { 0 }, Truck = { 0 }, Thicket = { 0.1 },
 	Jar = { top = 0.05 }, Well = { top = 0.75 }, Tomb = { top = 0.05 },
 }
@@ -52,18 +52,6 @@ local function nearest(eye) -- which one it is: the part whose gap this is
 	return nil
 end
 
--- A door on its hinge, so far open (0 to 1). Also: where the hinge is (nil: it slides, or it is a curtain or a lid)
-local function swing(shut, open, much)
-	local _, turn = (open.Rotation * shut.Rotation:Inverse()):ToOrientation()
-	if math.abs(turn) < 0.2 then
-		return shut:Lerp(open, much), nil
-	end
-	local way, c, s = open.Position - shut.Position, 1 - math.cos(turn), math.sin(turn)
-	local hinge = shut.Position + Vector3.new(c * way.X + s * way.Z, 0, c * way.Z - s * way.X) / (2 * c) -- the one point that stays where it is
-	local rot = CFrame.Angles(0, turn * much, 0)
-	return rot * shut.Rotation + hinge + rot * (shut.Position - hinge) + Vector3.yAxis * way.Y * much, hinge
-end
-
 local function doors(part)
 	local list = {}
 	for _, d in part and part:GetChildren() or {} do
@@ -77,7 +65,7 @@ end
 
 local function ajar(part, much)
 	for _, d in doors(part) do
-		TweenService:Create(d.part, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = (swing(d.shut, d.open, much)) }):Play()
+		Hinge.move(d.part, much, 0.35)
 	end
 end
 
@@ -85,7 +73,7 @@ end
 local function crack(part)
 	local best, far = nil, 0.5
 	for _, d in doors(part) do
-		local now, hinge = swing(d.shut, d.open, GAP)
+		local now, hinge = Hinge.at(d.shut, d.open, GAP)
 		for _, axis in hinge and { Vector3.xAxis, Vector3.yAxis, Vector3.zAxis } or {} do
 			for _, side in { -0.5, 0.5 } do
 				local edge = d.part.Size * axis * side
