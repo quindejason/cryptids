@@ -608,7 +608,7 @@ return function(f, Film)
 			if who and f.cast[who] then
 				local side = n == 1 and 1 or -1
 				local go = ramp(t, 1.8, 2.1) * (1 - ramp(t, 2.7, 3))
-				local p = at(side * 3 + aside, 3.3 - 0.8 * near)
+				local p = at(side * 3 + aside, 3.3 - (n == 1 and 0.8 - 0.35 * (1 - swap) or 0.8) * near) -- the first board is low: room for the hammer before the chest
 				p = on(p.X, p.Z, p.Y + 1)
 				local listen = n == 2 and ramp(t, 7, 7.6) or 0
 				local pose = add(mix(add(Stand, alive(t, n, 1.7)), People.step(aside / 1.6, 0.4), go), { Waist = { -34 * bend }, Neck = { 6 - 12 * bend, 0 }, RightHip = { 30 * bend }, LeftHip = { 24 * bend }, RightKnee = { -44 * bend }, LeftKnee = { -38 * bend } })
@@ -629,7 +629,7 @@ return function(f, Film)
 					local hand = at(4.7 + aside, 2.3, 2.2):Lerp(spot + OUT * (0.62 + 0.8 * (1 - hit)) + V3(0, -1.42 + 0.6 * (1 - hit), 0), ready)
 					People.reach(f, who, "Right", hand, 1)
 					local h = f.cast[who].model.RightHand.Position - f.c
-					f:place("Hammer", h, CFrame.lookAlong(V3(), -OUT) * deg(28 - 34 * hit - 22 * (1 - ready), 0, -80 * bend))
+					f:place("Hammer", h, CFrame.lookAlong(V3(), -OUT) * deg((5 + 23 * swap) * (1 - hit) - 6 * hit - 22 * (1 - ready) * swap, 0, -80 * math.min(1, bend * 3)))
 				end
 			end
 		end

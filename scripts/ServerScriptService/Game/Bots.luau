@@ -299,6 +299,7 @@ function Bots.cryptid(actor, kit)
 	local counts = actor.char:GetAttribute("CryptidId") == "ElSilbon" -- counting finds people and slows him down: not in the middle of a chase, where it cost him everybody he was after (28 Dec 2026)
 	-- Somebody in a house it can't get into: it stood at their window for the rest of the round. After a while it gives up and looks for the others, as a person would
 	local shunned, at, since = {}, nil, 0
+	local after, least, gained = nil, 0, 0 -- who it is after, how near it got, and when it last got nearer
 	local stood, still = actor.root.Position, os.clock()
 	while actor.alive and actor.char.Parent do
 		task.wait(0.1)
@@ -344,6 +345,14 @@ function Bots.cryptid(actor, kit)
 			at, since = target, os.clock()
 		elseif os.clock() - since > 9 then
 			shunned[target], at = os.clock() + 25, nil
+			continue
+		end
+		-- They stand still and it gets no nearer: it hopped at the foot of a log bridge for minutes, because the way it was told goes over the edge (Bigfoot, 28 Dec 2026)
+		if target ~= after or not target or d < least - 3 or target.root.AssemblyLinearVelocity.Magnitude > 4 then
+			after, least, gained = target, d or 0, os.clock()
+		elseif d > 20 and os.clock() - gained > 14 then
+			shunned[target], after = os.clock() + 20, nil
+			free(actor, points[math.random(#points)].Position)
 			continue
 		end
 		-- Somebody further down a steep bank is only reached from closer by: it has to go down to them

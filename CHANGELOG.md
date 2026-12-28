@@ -1816,3 +1816,14 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Skill checks:** a wider backing and a lighter red, the line was hard to read on snow.
 - **Backups:** `Backup_2026-12-28_Bunks`, `_Garlands`, `_BigfootMap`.
 - **Not done yet:** El Silbón's one pair of faces at the ferryman's hut, the frame by frame check of attacks, abilities, finishers, rip-outs, films and the sack in this version, phone size.
+
+### 2026-12-28 18:35 ET | bradyf81's Claude (polish)
+**The loading screen is the roulette now** (Brady, 16:57: "it should make players actually excited to play the game not js title of game and background"; "love it" to the idea). On `main`, not in the shared place yet.
+- **What you see:** the hall's glass cases slide past with the monsters as black shapes, each at its real size. A lamp comes on in one case after another as the game loads. When it is loaded the row stops on one of tonight's draw, its light hits it, and it comes at the glass. Then the hall. One line: ONE OF YOU IS THE MONSTER.
+- **It follows the real loading** and adds about 1.7 s at its end. Never under 1.6 s on screen before that; a tap, click or key skips it once loading is done.
+- **`ReplicatedFirst/Loading`** is new from top to bottom. It still counts the same things (place, screens' pictures, the hall's meshes) and still tells the server "Loaded" at its end. If its row ever fails it hides the row and goes on; a second check takes the screen away in any case.
+- **8 new pictures of the group** (Brady's yes, 17:51), all from the monsters' own Blender models and the hall's own case: `art/ui/README.md`.
+- **Sound:** lamp clicks, the row's ticks and the hit on the glass are cuts of the recording `Switch` and `Slam` come from. Low, and at the player's `Sound` setting once it is known.
+- **Run in my test copy, frame by frame:** PC size slow and fast, phone size, a first load. No error. Three things found and mended: `method/builds/loading-roulette.md`.
+- **Untested:** a live client, a real phone, a gamepad, a `Sound` setting of 0 before the record arrives, the screen between hall and round.
+- **Why:** research and the eight rules are in `method/loading-screens.md`.
