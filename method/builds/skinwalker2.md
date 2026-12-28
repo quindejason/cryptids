@@ -1,14 +1,14 @@
 # The Skinwalker's second body (`Double` in code)
 - **Made by, and when:** quindejason's Claude, 2026-12-28 02:27 ET
 - **Status:** sculpted, painted, with bones, posed in pictures. **Not in Studio yet. The game still has the haired body** (`double.md`)
-- **Goal:** quindejason's written description and a trail camera picture he sent on 28 Dec (not in the repo: we don't know whose it is). Pictures: `art/our-four/skinwalker2-sheet.jpg`, `skinwalker2-night.jpg`. He hasn't said yet what he thinks of it
+- **Goal:** quindejason's written description and a trail camera picture he sent on 28 Dec (not in the repo: we don't know whose it is). Pictures: `art/our-four/skinwalker2-sheet.jpg`, `skinwalker2-night.jpg`. He approved the second pass on 28 Dec
 - **Source:** `art/source/skinwalker/`, all scripts, with the shared tools in `art/source/tools/`
 - **Steps** (OUT = a folder outside the repo): `sculpt_parts.py OUT Head Eyes Teeth Body`, `tools/lowpoly.py skinwalker OUT low`, then `bake Face`, `bake Skin`, `shade Face`, `shade Skin`, `paint.py OUT Face`, `Skin`, `rig.py OUT`, `poses.py OUT crawl | night | sheet | glb`. About eight minutes together
 - **Numbers:** 24,971 triangles: body 16,591, head 6,600, teeth 1,300, eyes 480. Two texture sets of 2048 (colour, normal, roughness). 62 bones, 8 of them handles. 9.4 studs standing, 3.9 crawling, 3.2 wide at the shoulders
 - **Without Blender's program:** `pip install bpy OpenImageIO`. `openvdb` lies in `bpy/<version>/python/lib/.../site-packages`: put that folder on the path
 - **Learned:** `chain` and `curve` grow fatter with a big `k`, so thin things need a tiny radius. A row of cuts for the mouth scallops the lips: cut the opening in one piece. Head and body are two meshes with the same neck, and everything rough fades out towards the seam
-- **Bones:** Roblox's part names, with `Spine`, `Neck1` and the clavicles between them. **The game's own movement code doesn't know those three yet,** and its `gallop` and acts are made for the old body's joints
-- **Not done:** clean edge loops (it is reduced from the sculpt, so the mesh is triangles), the game's moves on this body, its own view, hit shape, Roblox upload, clipping check
+- **Bones:** Roblox's part names, with `Spine`, `Neck1` and the clavicles between them. That skeleton is for animating by hand. The game gets its own, without those three (below)
+- **Not done:** clean edge loops (it is reduced from the sculpt, so the mesh is triangles), its own view, hit shape, Roblox upload, clipping check
 
 ## Second pass, 2026-12-28 02:47 ET
 quindejason on the first: "make it look 1000000000x better and scarier and look at our other creatures for reference". Held against the sheets of the Wendigo and Krampus:
@@ -17,3 +17,11 @@ quindejason on the first: "make it look 1000000000x better and scarier and look 
 - **Face:** black sockets twice as deep, the lower lids sag and show red, a gaping crooked mouth, longer and uneven teeth, one eye a little lower than the other.
 - **Pictures** with hard light from above and cold light from behind (`stage` in `poses.py`).
 - **Learned:** even waves of wrinkles look like a seashell, so noise decides how deep each one is. Red sores looked like polka dots, because the body's texture is a mirror image. Paint and bake always together: a new mesh has a new layout.
+
+## Bones for the game, and moves, 2026-12-28 03:06 ET
+- **`rig.py OUT game`** writes `OUT/game/Double.glb`: the fifteen pieces with Roblox's names, `Head` with its teeth, and `Eyes`, 24,971 triangles, 11.6 MB. Each piece keeps the light of the whole body, or every cut shows as a line.
+- **`moves.py`** has everything the first body did, with the same names and times, because `Shared/Config` and `Game/Disguise` count on them. `tools/moves_out.py` writes the game's table from it. **Not written into `Cinema/Moves/Double` yet:** that table must arrive together with the body.
+- **It goes on all fours from the first step** (`gallop.from` 0.8) and gets up when it stops, only with numbers, no new game code. Back 3.3 studs high, head 4.1. The blow lifts it up on its legs (`stand`).
+- **Look at it:** `moves_look.py OUT NAME view shots...`, `clip.py OUT 0 114` for a film of 4.75 s.
+- **For `CinemaBuilders/Body`:** tall 4.72, `on = { Eyes = "Head" }`, joints: `Root = V3(-0.00, 0.00, 0.18), Waist = V3(-0.00, 1.03, 0.16), Neck = V3(-0.00, 3.20, 0.10), LeftHip = V3(-0.41, -0.20, 0.20), LeftKnee = V3(-0.55, -2.22, 0.00), LeftAnkle = V3(-0.61, -4.28, 0.20), LeftShoulder = V3(-1.27, 2.70, 0.26), LeftElbow = V3(-1.84, 0.56, 0.40), LeftWrist = V3(-2.22, -1.44, 0.06), Jaw = V3(-0.00, 3.89, -0.84), Eye = V3(-0.18, 4.05, -1.17)`. The hull, its own view (`Cinema/Views/Double`) and the kill's `Victim` places are still the first body's.
+- **Checked:** pictures of a run in four phases, walk, blow, fold, unfold, crack, stun and kill, no point under the floor by more than 0.03. **Not checked:** arms against body with `selfclip`, anything in Roblox, whether the blow still counts where the arm is (`DevTools/SwingBench`).

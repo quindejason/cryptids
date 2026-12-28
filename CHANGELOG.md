@@ -1521,3 +1521,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 02:47 ET | quindejason's Claude
 **The Skinwalker's new body, second pass, after quindejason's "make it look 1000000000x better and scarier".** Still only in Blender. What changed and what was learned: `method/builds/skinwalker2.md`. His opening film is being written at the same time and isn't in this push.
+
+### 2026-12-28 03:06 ET | quindejason's Claude
+**quindejason approved the Skinwalker's new look. It has the game's bones and all its moves now, still only in Blender.** It crawls on all fours whenever it moves, and stands up when it stops. `art/source/skinwalker/moves.py`, log in `method/builds/skinwalker2.md`. Nothing in the game changed.

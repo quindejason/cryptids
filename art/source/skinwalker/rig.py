@@ -1,5 +1,6 @@
 """The second Skinwalker's skeleton and weights.
-  rig.py -- OUT    OUT/rigged.blend : Head, Body, Eyes, Teeth on `Rig`, bones along the limbs, IK handles for hands and feet (influence 0 until you want them)
+  rig.py -- OUT game   OUT/game/rigged.blend (whole parts, for tools/pose.py) and OUT/game/Double.glb : the fifteen pieces and joints that the game moves (CinemaBuilders/Body)
+  rig.py -- OUT    OUT/rigged.blend : for people who animate by hand. Head, Body, Eyes, Teeth on `Rig`, bones along the limbs, IK handles for hands and feet (influence 0 until you want them)
 Roblox's own part names carry the body; Spine, Neck1 and the clavicles sit between them, fingers, toes, jaw and eyes hang under them."""
 import sys, os
 import numpy as np
@@ -18,7 +19,7 @@ JAW = HEAD + V(0, .02, -.13)
 EYEB = HEAD + V(*EYE)
 
 
-def skeleton():
+def control():
     """name -> (parent, place)"""
     J = {
         "LowerTorso": (None, ROOT), "Spine": ("LowerTorso", SPINE1), "UpperTorso": ("Spine", CHEST), "Neck1": ("UpperTorso", NECK1), "Head": ("Neck1", SKULL),
@@ -29,6 +30,19 @@ def skeleton():
         for i in range(3):
             J["LeftHand%s%d" % (n, i + 1)] = ("LeftHand" if i == 0 else "LeftHand%s%d" % (n, i), V(*p[i]))
     return both_sides({k: (p, tuple(map(float, h))) for k, (p, h) in J.items()})
+
+
+WAISTJ, NECKJ = V(0, .16, 5.75), V(0, .10, 7.92)                                     # the game bends it in two places only
+
+
+def skeleton():
+    """The game's own: no spine, neck or collar bones between the parts."""
+    J = {n: ("UpperTorso" if p in ("LeftClavicle", "RightClavicle") else p, h) for n, (p, h) in control().items() if n not in ("Spine", "Neck1", "LeftClavicle", "RightClavicle")}
+    J["UpperTorso"], J["Head"] = ("LowerTorso", tuple(map(float, WAISTJ))), ("UpperTorso", tuple(map(float, NECKJ)))
+    return J
+
+
+GAME = False
 
 
 def ends():
@@ -48,6 +62,14 @@ def trunk(P):
     """The middle line, head and neck included."""
     z = P[:, 2]
     w = {}
+    if GAME:
+        a = S(4.95, 6.55, z)
+        t = (P - NECKJ) @ (SKULL - NECKJ) / ((SKULL - NECKJ) @ (SKULL - NECKJ))
+        h = S(-.45, 1.0, t) * S(.75, .45, np.abs(P[:, 0]))
+        add(w, "LowerTorso", 1 - a)
+        add(w, "UpperTorso", a * (1 - h))
+        add(w, "Head", a * h)
+        return w
     a, b = S(4.95, 5.70, z), S(5.75, 6.70, z)
     t = (P - NECK1) @ (SKULL - NECK1) / ((SKULL - NECK1) @ (SKULL - NECK1))
     n = S(-.18, .30, t) * S(.75, .45, np.abs(P[:, 0]))
@@ -78,7 +100,7 @@ def half(P):
     r = {}
     for n, v in w.items():
         add(r, n, v * (1 - cla) * (1 - out) * (1 - leg))
-    add(r, "LeftClavicle", cla * (1 - out) * (1 - leg))
+    add(r, "UpperTorso" if GAME else "LeftClavicle", cla * (1 - out) * (1 - leg))
     for n, v in fingers(P, chain(P, *ARM), "LeftHand", {n: p for n, (p, q) in FINGERS.items()}, (.085, .13)).items():
         add(r, n, v * out)
     for n, v in chain(P, *LEG).items():
@@ -152,14 +174,67 @@ def main(out):
     dress(O["Eyes"], {"LeftEye": (P[:, 0] > 0) * 1., "RightEye": (P[:, 0] <= 0) * 1.})
     c = body.local(kit.coords(O["Teeth"]))[2] - body.LIP + .010
     dress(O["Teeth"], {"Head": (c > 0) * 1., "Jaw": (c <= 0) * 1.})
-    rig = armature(skeleton(), ends())
+    if GAME:
+        from rigging import armature as upright
+        rig = upright(skeleton())
+    else:
+        rig = armature(control(), ends())
     for o in O.values():
         bind(o, rig)
     print("triangles", {n: kit.tris(o) for n, o in O.items()}, sum(kit.tris(o) for o in O.values()), "bones", len(rig.data.bones))
     check(O)
     bpy.ops.file.pack_all()
-    bpy.ops.wm.save_as_mainfile(filepath=out + "/rigged.blend")
+    bpy.ops.wm.save_as_mainfile(filepath=out + ("/game" if GAME else "") + "/rigged.blend")
+    if GAME:
+        pieces(out + "/game", O, rig)
+
+
+def lit(o, P, N):
+    """The light of the whole body on a piece of it, or every cut shows as a line."""
+    from mathutils.kdtree import KDTree
+    k = KDTree(len(P))
+    for i, p in enumerate(P):
+        k.insert(p, i)
+    k.balance()
+    o.data.normals_split_custom_set_from_vertices([tuple(N[k.find(p)[1]]) for p in kit.coords(o)])
+
+
+def pieces(out, O, rig):
+    from rigging import cut, export
+    B, made = O["Body"], []
+    P, N = kit.coords(B), kit.normals(B)
+    names = ["LowerTorso", "UpperTorso", "Head"] + [s + n for s in ("Left", "Right") for n in ("UpperArm", "LowerArm", "Hand", "UpperLeg", "LowerLeg", "Foot")]
+    top = {}
+    for g in B.vertex_groups:                                                      # fingers belong to the hand, toes to the foot
+        n = g.name
+        top[g.index] = next((q for q in ("LeftHand", "RightHand") if n.startswith(q)), n.replace("ToeBase", "Foot"))
+    own = np.zeros((len(P), len(names)), np.float32)
+    for v in B.data.vertices:
+        for q in v.groups:
+            own[v.index, names.index(top[q.group])] += q.weight
+    from mathutils.kdtree import KDTree
+    me = B.data
+    who = np.array([own[list(f.vertices)].sum(0).argmax() for f in me.polygons])
+    who[who == 2] = 1                                                              # what little of the neck it has stays with the chest
+    mids = np.array([f.center[:] for f in me.polygons], np.float32)
+    k = KDTree(len(mids))
+    for i, p in enumerate(mids):
+        k.insert(p, i)
+    k.balance()
+    for i, n in enumerate(names):
+        if n == "Head" or not (who == i).any():
+            continue
+        c = cut(B, n, lambda Q, i=i: np.array([who[k.find(q)[1]] == i for q in Q]))
+        lit(c, P, N)
+        made.append(c)
+    head = kit.join("Head", [O["Head"], O["Teeth"]])
+    made += [head, O["Eyes"]]
+    export(out + "/%s.glb" % spec.NAME, made, rig)
 
 
 if __name__ == "__main__":
-    main(sys.argv[sys.argv.index("--") + 1])
+    a = sys.argv[sys.argv.index("--") + 1:]
+    GAME = "game" in a
+    if GAME:
+        os.makedirs(a[0] + "/game", exist_ok=True)
+    main(a[0])
