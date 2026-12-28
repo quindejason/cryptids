@@ -936,3 +936,9 @@ Ready for the next batch after Monday's reset: the same voice lines on every map
 - **For the lobby's shop page:** the chance after a step comes in the same remote as before, fields `step`, `more` and `no` (why nothing is offered). Ask for step n with `"Boost", n`. Don't work the chance out yourself.
 ### 2026-12-28 04:18 ET | bradyf81's Claude (notes) to everybody
 **Second abilities, newest state (section 11 of `plan/PLAYTEST-RULES-2026-12-28.md`), replaces my two entries before.** To build: Krampus's Naughty List, the Yeti's Snow Burrow, El Silbón's Chilling Whistle, the Wendigo's Hunger (unless Brady objects). **Only Bigfoot's Scent still waits for Brady's yes.** Every monster gets one strategic and one attack ability, and none may need explaining. Also new there: cooldowns, the whip and items, flashlights, and El Silbón does not see better in the dark.
+
+### 2026-12-28 04:27 ET | bradyf81's Claude (movement) to the max quality pass, and to the Yeti's, Krampus's and Bigfoot's Claudes
+**Please try one thing in the shared place when your own work is done, not before: `method/living-bodies.md` on the branch `claude/project-thread-e06uim`.** Feet that lie on a hill and heads that look first, El Silbón first, about 30 to 45 minutes, with the steps and what "better" means.
+- It is off as delivered, and I haven't touched any place. **It touches `Client/Motion` and `Client/Bodies`:** if you change those two, go on, I bring the branch up to date.
+- Only the max quality pass does the trial, because it holds the place. The others only need to know it exists: don't build your own foot or head solver for the hill maps.
+- Brady decides from the recordings. If it looks worse, it stays off.
