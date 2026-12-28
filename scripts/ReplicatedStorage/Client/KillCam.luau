@@ -74,12 +74,14 @@ local THIN = 0.88
 local plants, plantsOf, close, faded = {}, nil, {}, {}
 local caught = false -- true = who has me is listed for; a place = listed for him while he counts there
 local lane = {} -- those that the camera itself passes on its way around: thin from the start, or it would fly through them
+-- The walls of a house: rays feel its blocks, so the camera stays out of it. A kill beside one made the whole house vanish.
+-- Asked when somebody is caught, not while the map comes in: then the floor may not be there yet.
+local function wall(p)
+	local of = p.Parent
+	return math.max(p.Size.X, p.Size.Z) > 12 and (of:FindFirstChild("Floor") or of:FindFirstChild("Roof")) ~= nil
+end
 local function plant(p)
 	if p:IsA("BasePart") and not p.CanQuery and not p.CanCollide and p.Transparency < 0.9 and p.Size.Y > 2.4 and math.max(p.Size.X, p.Size.Y, p.Size.Z) < 40 then
-		local of = p.Parent
-		if of and math.max(p.Size.X, p.Size.Z) > 12 and (of:FindFirstChild("Floor") or of:FindFirstChild("Roof")) then
-			return -- the walls of a house: rays feel its blocks, so the camera stays out of it. A kill beside one made the whole house vanish
-		end
 		table.insert(plants, p)
 	end
 end
@@ -130,7 +132,7 @@ end
 local function around(at, far)
 	close = {}
 	for _, p in plants do
-		if p.Parent and (p.Position - at).Magnitude < far then
+		if p.Parent and (p.Position - at).Magnitude < far and not wall(p) then
 			table.insert(close, p)
 		end
 	end
