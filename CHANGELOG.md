@@ -1631,3 +1631,13 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Rounds with bots:** 7, 5 and 4 survivors won with 4, 2 and 2 left, 2 survivors lost. 172 to 194 s each. Bots never search, so this says nothing about the length with people.
 - **Not tested:** two real players, gamepad, by ear, length with people. On a phone only the hunt screens were looked at. The ending with runners wasn't filmed again after their last change of pace. The film's line about the wires has no narrator's voice.
 - **Small known faults:** `method/builds/yeti.md`, "Dragging somebody out".
+
+### 2026-12-28 12:06 ET | bradyf81's Claude (max quality)
+**Being dragged out of a hiding place, looked at from all sides, and the finished Yeti in the shared place.** Saved as versions 619, 623 and 624, all test versions, not for publishing.
+- **The monster's own view:** it looked over the person in its grip and then stayed looking at the floor; in front of bunk beds it saw only the upper boards. `Client/Drag`: it aims from its real eyes (`Drag.aim`), looks up again afterwards (`RAISE`), and stays in front of and below a board at the height of its eyes (`Drag.under`).
+- **The way out:** people swung through the side of a hollow log. `Shared/Drag` (`goes`): first straight out, then round. `Game/Exits` turns them to where there is most room to run. All 33 places on both maps tried with a bot in them.
+- **"You got away" came up while the monster was still dragging them:** the chase goes on while it knows the hiding place or has them in its hand (`Combat.chased`).
+- **El Silbón's big rain tree** has real twigs up into its leaves (`art/source/pueblo/trees.py`). The old one is in `ServerStorage.Backup_2026-12-28_RainTree`. The mango trees still have the same bare ends.
+- **The Yeti** by his handover in `MESSAGES.md` (28 Dec, 11:37): scripts, kits, map, cover. The old map, its kits and scripts are in `ServerStorage.Backup_2026-12-28_YetiMap` and `Backup_2026-12-28_YetiScripts`. Bigfoot's own files wait for his handover.
+- **New in the bench** (`DevTools/RoundBench`): `R.rips`, `R.ripwalk`, `R.ripped`, `R.ripseen`; `DevTools/Hand`: `H.ask("walks", from, to, speed)`. `art/source/tools/push.py` with `COMMITTED=1` packs the newest commit instead of the working folder.
+- **Seen in play, with bots:** the drag-out as the Wendigo (closet, bed, log, hay, latrine), as the hider (closet, bed, log) and from outside; the Yeti's dive in deep snow and its refusal on ice and roofs, the ridge and the burst as a survivor, hit, kill, wardrobe, both endings. **Not seen yet:** El Silbón's drag-out with today's changes (his new sack isn't in), snow, hut and roots from inside, two real players, gamepad and phone.
