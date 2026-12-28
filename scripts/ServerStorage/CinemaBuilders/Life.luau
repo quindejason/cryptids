@@ -4,6 +4,7 @@
          local Life = require(game.ServerStorage.CinemaBuilders:Clone().Life)
          return Life.run("Wendigo")          as often as you like: it takes its own marks away first. Answers with what it marked
          Life.clear(workspace.Maps.Wendigo)  takes them away and nothing else
+         Life.check(workspace.Maps.Wendigo)  what swings about the wrong line, and which string ends in the air
      Run it again whenever the map was built again, and after everything else that places things there (WendigoLight, SmallMaps).
      A map's recipe is one function below. Its words:
        c.plants(names, o)     each piece stands on its own foot. o.bend = how far it leans at most (radians), o.only = function(part) -> false to leave one out.
@@ -279,10 +280,33 @@ function Life.on(map)
 		say(name, n)
 	end
 
+	-- Strings that meet at one pole touch each other, but each swings about its own line. So what belongs together here is what lies along the same
+	-- line, not what touches (27 Dec 2026: the whole net over El Silbon's square tipped as one piece, its ends in the air, method/light-and-life.md)
+	function c.lines(name)
+		local out = {}
+		for _, p in c.byName[name] or {} do
+			local mine
+			for _, set in out do
+				local q = set[1]
+				local off, ax = p.Position - q.Position, q.CFrame.RightVector
+				if math.abs(p.CFrame.RightVector:Dot(ax)) > 0.999 and math.abs(off:Dot(ax)) < 0.25 * q.Size.X and (off - ax * off:Dot(ax)).Magnitude < math.max(0.5, q.Size.Y / 2) then
+					mine = set
+					break
+				end
+			end
+			if mine then
+				table.insert(mine, p)
+			else
+				table.insert(out, { p })
+			end
+		end
+		return out
+	end
+
 	function c.spans(name, o)
 		o = o or {}
-		local n = 0
-		for _, set in c.props(name, o.pad) do
+		local all = {}
+		for _, set in c.lines(name) do
 			local long = set[1]
 			for _, p in set do
 				long = p.Size.X > long.Size.X and p or long
@@ -292,19 +316,35 @@ function Life.on(map)
 				continue
 			end
 			local at = cf * V3(0, long.Size.Y / 2 - 0.05, 0) -- its two ends are at the top of its box
-			local lo, hi = box(set)
-			local list = table.clone(set)
-			for _, p in lamps(lo, hi, 0.5, o.also and { "Flame", "Bulb", table.unpack(o.also) } or nil) do
-				table.insert(list, p)
-			end
-			local give = (o.give or 0.2) * (c.roofed(at) and 0.12 or 1)
-			local g = group()
-			for _, p in list do
-				mark(p, "Span", g, at, cf.RightVector, { Len = o.len or math.max(0.5, long.Size.Y * 0.6), Give = give, Half = long.Size.X / 2 })
-			end
-			n += 1
+			table.insert(all, { set = set, long = long, at = at, ax = cf.RightVector, half = long.Size.X / 2 })
 		end
-		say(name, n)
+		if o.lights ~= false then -- every lamp goes to the string it hangs on: the nearest one, not every one whose box it is in
+			for _, what in o.also and { "Flame", "Bulb", table.unpack(o.also) } or { "Flame", "Bulb" } do
+				for _, p in c.byName[what] or {} do
+					local best, near = nil, 0.9
+					for _, e in all do
+						local off = p.Position - e.at
+						local along = off:Dot(e.ax)
+						local down = off - e.ax * along
+						local far = (down * V3(1, 0, 1)).Magnitude
+						if math.abs(along) < e.half + 0.4 and down.Y < 0.4 and down.Y > -e.long.Size.Y - 1 and far < near then
+							best, near = e, far
+						end
+					end
+					if best and not CollectionService:HasTag(p, "Life") then
+						table.insert(best.set, p)
+					end
+				end
+			end
+		end
+		for _, e in all do
+			local give = (o.give or 0.2) * (c.roofed(e.at) and 0.12 or 1)
+			local g = group()
+			for _, p in e.set do
+				mark(p, "Span", g, e.at, e.ax, { Len = o.len or math.max(0.5, e.long.Size.Y * 0.6), Give = give, Half = e.half })
+			end
+		end
+		say(name, #all)
 	end
 
 	function c.rags(name, o)
@@ -531,6 +571,58 @@ function R.Bigfoot(c)
 	c.plants({ "Fern1", "Fern2", "FernBank", "Sorrel", "GrassTuft", "Sapling", "Brush1", "Brush2" })
 	c.hangs("HangLamp", { give = 0.14 })
 	c.smoke({ "Smoke" })
+end
+
+-- What is wrong with the strings, wires and lamps of a map? Nothing to answer is good. Two questions: does each group move about its own line or point,
+-- and do both ends of every string hang on something? Run it after every Life.run, and after things were moved.
+function Life.check(map)
+	local out, sets, solid = {}, {}, {}
+	for _, p in map:GetDescendants() do
+		if p:IsA("BasePart") and p.Transparency < 0.9 then
+			if CollectionService:HasTag(p, "Life") then
+				local kind = p:GetAttribute("Life")
+				if kind == "Span" or kind == "Hang" then
+					local k = kind .. tostring(p:GetAttribute("G"))
+					sets[k] = sets[k] or {}
+					table.insert(sets[k], p)
+				end
+			end
+			if p:GetAttribute("Life") ~= "Span" and p.Name ~= "Bulb" and p.Name ~= "Flame" then
+				table.insert(solid, p)
+			end
+		end
+	end
+	for k, set in sets do
+		local p = set[1]
+		local at, ax = p.CFrame:PointToWorldSpace(p:GetAttribute("Piv")), p:GetAttribute("Ax") and p.CFrame:VectorToWorldSpace(p:GetAttribute("Ax"))
+		local span, half = string.sub(k, 1, 4) == "Span", p:GetAttribute("Half") or 0
+		for _, q in set do
+			local off = q.Position - at
+			local far = span and (off - ax * off:Dot(ax)).Magnitude or (off * V3(1, 0, 1)).Magnitude
+			if far > math.max(2.5, 2.5 * (p:GetAttribute("Len") or 1)) then
+				table.insert(out, ("%s: %s is %.1f studs from what it swings about"):format(k, q.Name, far))
+				break
+			end
+		end
+		if span and half > 1 then
+			for side = -1, 1, 2 do
+				local tip, held, near = at + ax * half * side, false, 1e9
+				for _, q in solid do
+					local l, s = q.CFrame:PointToObjectSpace(tip), q.Size / 2
+					local gap = V3(math.max(0, math.abs(l.X) - s.X), math.max(0, math.abs(l.Y) - s.Y), math.max(0, math.abs(l.Z) - s.Z)).Magnitude
+					near = math.min(near, gap)
+					if gap < 0.9 then
+						held = true
+						break
+					end
+				end
+				if not held then
+					table.insert(out, ("%s: an end of %s at %.0f, %.1f, %.0f hangs in the air, the nearest thing is %.1f studs away"):format(k, p.Name, tip.X, tip.Y, tip.Z, near))
+				end
+			end
+		end
+	end
+	return #out == 0 and "strings, wires and lamps: nothing wrong" or table.concat(out, "\n")
 end
 
 function Life.kit(name, model, bones)

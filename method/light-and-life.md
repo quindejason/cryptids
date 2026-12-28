@@ -40,3 +40,6 @@ Each one tells something, both sides see and hear it, and none of them reacts to
 - Pictures from the same spots before and after, at phone size, in a gust. In each: where do I go, what can I do there?
 - Look from the monster's eyes too. It may see where work is, that is fair. It may not see more people than before.
 - Measure from the same spots: frame time, draw calls, triangles, lights in range. The numbers for this map are in `builds/wendigo-light.md`.
+
+## Strings, wires and ropes (27 Dec 2026, Brady's picture of El Silbon's square)
+Each one swings about its own line. `Life` used to put everything that touches into one group, so the whole net over the square tipped as one block in a gust and its ends hung in the air. Still pictures in Edit never show that. **After every `Life.run`, and after moving things: `Life.check(map)`.** It finds groups that swing about the wrong line and every string with an end on nothing. Judge what the wind moves in a gust, in a playtest.

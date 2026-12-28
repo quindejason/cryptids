@@ -45,3 +45,6 @@ The places themselves, getting in and out, the view through the gap, no prompt f
 **The other maps:** Loch Ness 89, Krampus 56, Bigfoot 54, Skinwalker 38, Yeti 35. Later.
 
 **Don't try to measure with rays how much of a player shows** (tried 27 Dec, 23:07 ET): the visible models don't stop rays, only the invisible collision parts do, so a closed wardrobe counted as open from every side. It needs pictures with a body in the place, from the monster's height, at about 5, 12 and 25 studs.
+
+## The view from inside (Brady, 27 Dec, 23:13 ET: "hiding just shows the player eeverything, theres no like effect of peeking thru a closed door")
+**Why:** the camera (attribute `Eye`) sits 1 to 6 studs in front of the body, outside the gap, so nothing is around it. **Way:** move it back to where the head really is, so the place's own door, planks, rim and leaves frame the view; the door only a crack open; the head shifts sideways a little against the turn (`Client/Hides`: x = -yaw / SIDE * lean), so you peek round the edge. Where a place has no inside (hay, snow, bushes, maize), copies of its own mesh near the camera. Look at one of each kind with single pictures in Edit before any playtest, then on phone size.

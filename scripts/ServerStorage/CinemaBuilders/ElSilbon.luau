@@ -395,7 +395,10 @@ return function(centre, id)
 		f:lay("Maracas", boards * CF(3.7, 2.16, 0.6))
 		f:raise("Horn", b:at(31.5, -14.5, 118, -0.1))
 		f:raise("Horn", b:at(31.5, 18.5, 62, -0.1))
-		f:lay("Garland", b:at(36, 24, 0, 8)) -- one end came down
+		do -- a short one without bulbs, from the post by the stage to the lamp post
+			local p, q = b:cf(27, 10.4, 22.45).Position, b:cf(34, 10.4, 32).Position
+			f:lay("Garland", CFrame.lookAt((p + q) / 2, q) * deg(0, 90), V3((q - p).Magnitude / 20, 1, 1))
+		end
 		-- strings of bulbs from a mast in the middle to six posts
 		local mid = floor * CF(0, 0.9, 0)
 		f:raise("PartyMast", mid)
@@ -576,8 +579,9 @@ return function(centre, id)
 		into(p, function()
 			f:raise("Barge", p.CFrame)
 		end)
-		for i = 0, 3 do -- the rope it hangs on goes over the river
-			f:lay("Wire", b:cf(166 + i * 40, 5.6, 98 - i * 1.5, 2), V3(1, 0.7, 1))
+		do -- the rope it hangs on: from its winch over the river to a palm. One arc, its joints would hang in the air
+			local from, to = (p.CFrame * CF(8.6, 6.78, -5.4)).Position, b:cf(290.9, 4.2, 111.5).Position
+			f:lay("Wire", CFrame.lookAt((from + to) / 2, to) * deg(0, 90), V3((to - from).Magnitude / 40, 1.4, 1))
 		end
 		f:raise("Canoe", b:cf(124, WATER - 0.45, 111, 84))
 	end)
