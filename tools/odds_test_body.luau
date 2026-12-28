@@ -105,6 +105,7 @@ function store:UpdateAsync(key, f)
 end
 
 local restricted, owned = {}, {}
+local LADDER = { { Id = 101, Times = 1.25, Least = 0.01 }, { Id = 102, Times = 1.5, Least = 0.02 }, { Id = 103, Times = 2, Least = 0.04 }, { Id = 104, Times = 2, Least = 0.05 } }
 local guid = 0
 local function server(o)
 	o = o or {}
@@ -140,7 +141,7 @@ local function server(o)
 	function State:GetAttribute(n)
 		return n == "Phase" and S.phase or nil
 	end
-	local Config = { MinPlayers = 2, MaxPlayers = 10, Odds = { Sure = 15, Cap = 0.4, Gain = 0.01, Turn = 30, Walk = 40, Escapes = 3, Selling = o.selling ~= false, Boost = 111, Pass = 222 } }
+	local Config = { MinPlayers = 2, MaxPlayers = 10, Odds = { Sure = 15, Cap = 0.6, Ladder = LADDER, Turn = 30, Walk = 40, Escapes = 3, Selling = o.selling ~= false, Boost = 111, Pass = 222 } }
 	local Actors = { list = {} }
 	local services = {
 		Players = Players, MarketplaceService = Market,
@@ -338,12 +339,16 @@ do
 		table.insert(line, string.format("%.1f", Chance.all(rows, C)[1] * 100))
 	end
 	check("ten even players, 0 to 6 boosts", table.concat(line, " ") == "10.0 18.2 25.0 30.8 35.7 40.0 40.0", table.concat(line, " "))
-	print("One player boosts, everybody has the same tickets (0 to 9 boosts):")
-	for _, n in { 2, 3, 4, 5, 6, 8, 10 } do
-		local r, t = even(n), {}
-		for b = 0, 9 do
-			r[1].boosts = b
-			table.insert(t, string.format("%.1f", Chance.all(r, C)[1] * 100))
+	print("One player buys the ladder, everybody has the same tickets (0 to 4 steps, * = the step isn't offered):")
+	local new = table.clone(C)
+	new.Cap = 0.6
+	for _, n in { 2, 3, 4, 5, 6, 7, 8 } do
+		local r, t = even(n), { string.format("%.1f", 100 / n) }
+		for _, step in LADDER do
+			local now = Chance.all(r, new)[1]
+			local more = Chance.after(r, 1, new, step.Times)
+			table.insert(t, string.format("%.1f%s", more * 100, more - now < step.Least and "*" or ""))
+			r[1].times = (r[1].times or 1) * step.Times
 		end
 		print(string.format("  %2d players: %s", n, table.concat(t, "  ")))
 	end
@@ -352,7 +357,7 @@ do
 		local n = math.random(2, 10)
 		local r = {}
 		for i = 1, n do
-			r[i] = { misses = math.random(0, 17), boosts = math.random() < 0.5 and 0 or math.random(0, 12), second = math.random() < 0.3 and math.random(0, 17) or nil }
+			r[i] = { misses = math.random(0, 17), boosts = math.random() < 0.7 and 0 or math.random(0, 4), times = ({ 1.25, 1.875, 3.75, 7.5 })[math.random(1, 8)], second = math.random() < 0.3 and math.random(0, 17) or nil }
 		end
 		if math.random() < 0.7 then
 			for _, x in r do
@@ -372,11 +377,11 @@ do
 			local alone = (1 + x.misses) / free
 			if not sure then
 				check("nobody is lifted above the limit", c[i] <= math.max(C.Cap, alone) + 1e-9, c[i])
-				check("without a boost never better off than in a free draw", x.boosts > 0 or x.second or c[i] <= alone + 1e-9)
+				check("without a boost never better off than in a free draw", x.boosts > 0 or x.times or x.second or c[i] <= alone + 1e-9)
 			elseif c[i] > 0 then
 				check("only somebody who waited long enough", (x.misses >= C.Sure or (x.second or 0) >= C.Sure))
 			end
-			local more = Chance.after(r, i, C)
+			local more = Chance.after(r, i, C, math.random() * 2 + 1)
 			check("one more boost never makes it worse", more >= c[i] - 1e-9)
 			local used = Chance.used(r, i, C)
 			check("no more used than they have", used >= 0 and used <= x.boosts)
@@ -443,52 +448,125 @@ do -- tickets grow, a turn takes them, standing still earns nothing
 	check("leaving early earns nothing", saved(3).misses == 1, saved(3).misses)
 	check("staying does", saved(2).misses == 2)
 end
-do -- buying, stacking, using up
+do -- the four boosts: in order, stacking, all gone after a turn
 	fresh()
 	local S = server()
 	local p = {}
-	for i = 1, 10 do
+	for i = 1, 8 do
 		p[i] = S.join(i)
 	end
 	pass(2)
-	check("before buying: what it changes", near(S.sees(p[1]).more, 2 / 11))
-	for n = 1, 5 do
+	local line = { 1 / 8 }
+	for n, step in LADDER do
+		local o = S.sees(p[1])
+		check("the next one is offered", o.step == n - 1 and o.more ~= nil, n)
+		S.press(p[1], "Boost", n % 4 + 1)
 		S.press(p[1], "Boost")
-		check("the shop opens", #S.prompts == n)
-		local answer = S.receipt(1, "buy" .. n)
+		check("another one can't be bought", #S.prompts == n - 1)
+		S.press(p[1], "Boost", n)
+		check("the shop opens for this one", #S.prompts == n and S.prompts[n].id == step.Id)
+		local answer = S.receipt(1, "buy" .. n, step.Id)
 		pass(1)
-		check("granted", answer.is == "Granted")
+		check("granted", answer.is == "Granted" and saved(1).steps == n)
+		check("the chance is exactly the one on the button", near(S.sees(p[1]).chance, o.more), n)
+		table.insert(line, S.sees(p[1]).chance)
 	end
-	check("five boosts, 40%", near(S.sees(p[1]).chance, 0.4), S.sees(p[1]).chance)
-	check("the button is off at the limit", S.sees(p[1]).more == nil)
-	S.press(p[1], "Boost")
-	check("and the server refuses as well", #S.prompts == 5)
-	local again = S.receipt(1, "buy3")
+	check("7.5 tickets against 7", near(line[5], 7.5 / 14.5), line[5])
+	check("all four: nothing left to buy", S.sees(p[1]).more == nil and S.sees(p[1]).no == "all")
+	S.press(p[1], "Boost", 5)
+	check("and the server refuses as well", #S.prompts == 4)
+	local again = S.receipt(1, "buy3", 103)
 	pass(1)
-	check("the same purchase again: granted, but only once", again.is == "Granted" and saved(1).boosts == 5)
+	check("the same purchase again: granted, but only once", again.is == "Granted" and saved(1).steps == 4 and saved(1).boosts == 0)
 	S.round({ monster = p[2] })
-	check("not picked: all five are still there", saved(1).boosts == 5)
+	check("not picked: all four are still there", saved(1).steps == 4)
 	S.round({ monster = p[1], noHunt = true })
-	check("picked, but the round never started: nothing is gone", saved(1).boosts == 5 and saved(1).misses == 1)
+	check("picked, but the round never started: nothing is gone", saved(1).steps == 4 and saved(1).misses == 1)
 	S.round({ monster = p[1], winner = "Nobody", hunt = 10 })
-	check("called off after 10 seconds: nothing is gone", saved(1).boosts == 5 and saved(1).misses == 1)
+	check("called off after 10 seconds: nothing is gone", saved(1).steps == 4 and saved(1).misses == 1)
 	S.round({ monster = p[1], hunt = 10, at = { [5] = function()
 		S.crash()
 	end } })
 	S = server()
 	local q = S.join(1)
-	for i = 2, 10 do
+	for i = 2, 3 do
 		S.join(i)
 	end
 	pass(2)
-	check("the server died: they are on the next one", S.sees(q).boosts == 5 and S.sees(q).misses == 1)
+	check("the server died: they go along to the next one, also a smaller one", S.sees(q).step == 4 and S.sees(q).misses == 1)
+	check("there they stop at the limit", near(S.sees(q).chance, 0.6), S.sees(q).chance)
 	S.round({ monster = q })
-	check("a real turn uses them up", saved(1).boosts == 0 and saved(1).misses == 0)
+	check("a real turn takes all four", saved(1).steps == 0 and saved(1).boosts == 0 and saved(1).misses == 0)
+end
+do -- purchases that come in at a bad moment
+	fresh()
+	local S = server()
+	local a = S.join(1)
+	for i = 2, 8 do
+		S.join(i)
+	end
+	pass(2)
+	S.receipt(1, "x1", 101)
+	S.receipt(1, "x2", 101)
+	pass(2)
+	check("the same step twice at once: the second one is twice the tickets instead", saved(1).steps == 1 and saved(1).boosts == 1)
+	S.receipt(1, "x3", 104)
+	pass(2)
+	check("a step that doesn't fit: the same", saved(1).steps == 1 and saved(1).boosts == 2)
+	fresh()
+	S = server()
+	a = S.join(1)
+	for i = 2, 8 do
+		S.join(i)
+	end
+	pass(2)
+	S.receipt(1, "y1", 101)
+	pass(2)
+	S.round({ monster = a, beforeHunt = function()
+		S.receipt(1, "y2", 102)
+	end })
+	check("bought after the draw: kept for the next one", saved(1).steps == 0 and saved(1).boosts == 1, saved(1).boosts)
+	local old = S.receipt(1, "old product")
+	pass(2)
+	check("a late purchase of the old boost still counts", old.is == "Granted" and saved(1).boosts == 2)
+end
+do -- what isn't offered, and why
+	fresh()
+	disk.User_1 = { misses = 0 }
+	for i = 2, 8 do
+		disk["User_" .. i] = { misses = 7 }
+	end
+	local S = server()
+	local a = S.join(1)
+	for i = 2, 8 do
+		S.join(i)
+	end
+	pass(2)
+	check("right after a turn: too little change, not for sale", S.sees(a).more == nil and S.sees(a).no == "small")
+	S.press(a, "Boost", 1)
+	check("the server says no too", #S.prompts == 0)
+	fresh()
+	disk.User_1 = { steps = 3 }
+	S = server()
+	a = S.join(1)
+	S.join(2)
+	S.join(3)
+	pass(2)
+	check("three players: the fourth boost isn't for sale", near(S.sees(a).chance, 0.6) and S.sees(a).more == nil and S.sees(a).no == "limit", S.sees(a).chance)
+	fresh()
+	disk.User_1 = { steps = 9 }
+	S = server()
+	a = S.join(1)
+	S.join(2)
+	S.join(3)
+	pass(2)
+	check("a strange record breaks nothing", S.sees(a).step == 4)
 end
 do -- small lobbies, and boosts that didn't help
 	fresh()
 	local S = server()
 	disk.User_1 = { misses = 0, boosts = 4 }
+	S.C.Cap = 0.4 -- a limit below an even draw
 	local a, b = S.join(1), S.join(2)
 	pass(2)
 	check("two players: 50%, whatever anybody bought", near(S.sees(a).chance, 0.5) and near(S.sees(b).chance, 0.5))
@@ -621,7 +699,7 @@ do -- a store that fails
 	trouble.down = true
 	answer = S.receipt(1, "store down")
 	pass(10)
-	check("nothing shown before it is written", S.sees(a).boosts == 1)
+	check("nothing shown before it is written", near(S.sees(a).chance, 2 / 6), S.sees(a).chance)
 	pass(20)
 	check("Roblox is told: not yet", answer.is == "NotYet")
 	S.leave(a)
@@ -688,7 +766,7 @@ do -- countries, passes, private servers, free boosts
 	for _ = 1, 3 do
 		S.round({ monster = c, winner = "Survivors" })
 	end
-	check("three rounds survived: a free boost, also where buying isn't allowed", saved(1).boosts == 1 and saved(1).escapes == 0)
+	check("three rounds survived: the first boost free, also where buying isn't allowed", saved(1).steps == 1 and saved(1).escapes == 0, saved(1).steps)
 	fresh()
 	disk.User_1 = { misses = 5, boosts = 3 }
 	local P = server({ private = true })
