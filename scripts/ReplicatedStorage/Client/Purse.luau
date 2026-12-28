@@ -105,6 +105,36 @@ local peek = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0, 0.5), Positio
 View.shade(View.frame(peek, { Size = UDim2.fromScale(1, 1) }), "Right", 26, 0.1)
 View.frame(peek, { Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.35 })
 local peekWay = way(peek, { "Cases", "Case file", "C", "Folder" }, 4)
+-- Whoever came while a round ran is not in it. They choose, at once and whenever they like: watch it, or walk the hall (Brady, 28 Dec:
+-- "a clear choice at once: watch the round, or do things there"). View.hall = true is the hall: Client/View.hunting says no then.
+local toHall = way(peek, { "Hall", "Walk the hall", "X", "Run" }, 37) -- while they watch
+local toRound = way(panel, { "Round", "Watch the round", "B", "Eye" }, 82 + #ENTRIES * 33) -- while they walk the hall
+local card = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromOffset(520, 150), Visible = false }), nil, nil, true)
+View.shade(View.frame(card, { Size = UDim2.fromScale(1, 1) }), "Both", 30, 0.05)
+View.say(card, 32, { Position = UDim2.fromOffset(0, 12), Size = UDim2.new(1, 0, 0, 38), TextWrapped = false, Text = "A round is running" })
+View.tag(card, 15, { Position = UDim2.fromOffset(0, 52), Size = UDim2.new(1, 0, 0, 18), TextTransparency = 0.3, TextWrapped = false, Text = "YOU ARE IN THE NEXT ONE" })
+View.frame(card, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 80), Size = UDim2.fromOffset(300, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.6 })
+local cardWatch = way(card, { "Round", "Watch it", "Z", "Eye" }, 96)
+local cardHall = way(card, { "Hall", "Walk the hall", "X", "Run" }, 96)
+cardWatch.button.Position, cardHall.button.Position = UDim2.fromOffset(48, 96), UDim2.fromOffset(280, 96)
+cardWatch.button.Size, cardHall.button.Size = UDim2.fromOffset(200, 40), UDim2.fromOffset(220, 40)
+local chosen, lateFor = false, 0 -- have they chosen this round, and for how long they have been late
+local function choose(hall)
+	chosen, View.hall = true, hall
+	Sounds.play("Type", 0.4)
+	local hum = hall and View.char() and View.char():FindFirstChildOfClass("Humanoid")
+	if hum then -- their eyes were on somebody in the round (Client/Eyes, "Watch"): back to their own body
+		workspace.CurrentCamera.CameraSubject = hum
+	end
+	if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(card) then
+		GuiService.SelectedObject = nil
+	end
+end
+for _, c in { { cardWatch, false }, { cardHall, true }, { toHall, true }, { toRound, false } } do
+	c[1].button.Activated:Connect(function()
+		choose(c[2])
+	end)
+end
 
 -- The looks: a page of the file, lying on the hall
 -- It was a black sheet with a grid of outlined boxes and outlined buttons, the one screen with nothing of the case file in it (polish pass,
@@ -797,11 +827,25 @@ for _, e in ENTRIES do -- Z, X, C: side by side under the left hand, free in the
 	local action = View.make("InputAction", { Name = e[1] }, context)
 	View.make("InputBinding", { KeyCode = Enum.KeyCode[e[3]] }, action)
 	action.Pressed:Connect(function()
-		if not UserInputService:GetFocusedTextBox() then
-			openTo(e[1])
+		if UserInputService:GetFocusedTextBox() then
+			return
 		end
+		if card.Visible or (toHall.button.Visible and e[3] == "X") then -- the choice of whoever came late: Z watches, X walks the hall
+			if e[3] == "Z" or e[3] == "X" then
+				choose(e[3] == "X")
+			end
+			return
+		end
+		openTo(e[1])
 	end)
 end
+local backAction = View.make("InputAction", { Name = "Round" }, context) -- from the hall back to the round that is running
+View.make("InputBinding", { KeyCode = Enum.KeyCode.B }, backAction)
+backAction.Pressed:Connect(function()
+	if toRound.button.Visible and not open and not UserInputService:GetFocusedTextBox() then
+		choose(false)
+	end
+end)
 local padAction = View.make("InputAction", { Name = "File" }, context) -- a gamepad has one button for the file, the pages are chosen in it
 View.make("InputBinding", { KeyCode = Enum.KeyCode.ButtonY }, padAction)
 padAction.Pressed:Connect(function()
@@ -921,20 +965,38 @@ end)
 local hallAt = os.clock()
 function Purse.step()
 	local phase = View.phase()
-	local lobby = mine ~= nil and (phase == "Waiting" or phase == "Countdown")
+	local now = os.clock()
+	local dt = math.min(now - hallAt, 0.1)
+	hallAt = now
+	local late = mine ~= nil and View.round() and View.role() == nil -- came while a round ran: not in it
+	lateFor = late and lateFor + dt or 0
+	if not late then
+		chosen, View.hall = false, false
+	end
+	local lobby = mine ~= nil and (phase == "Waiting" or phase == "Countdown" or View.hall == true)
 	local watch = mine ~= nil and View.hunting() and Eyes.watching ~= nil and not View.menu -- caught, or come too late: they may read while they wait
 	if open and (not (lobby or watch) or watch ~= watching) then
 		toggle(false)
 	end
 	watching = watch
-	context.Enabled = lobby or watch
+	context.Enabled = lobby or watch or late
 	tag(lobby)
-	local now = os.clock()
-	Hall.step(math.min(now - hallAt, 0.1), open) -- sitting down and the chess table
-	hallAt = now
-	panel.Visible, peek.Visible, sheet.Visible = lobby and not open and not Hall.busy, watch and not open, open
-	Purse.open = open or Hall.busy -- Client/Odds puts its edge away for both
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+	Hall.step(dt, open) -- sitting down and the chess table
+	local asking = late and not chosen and lateFor > 1.5 and not open and not View.menu and Eyes.shot == nil -- a moment: roles come a breath after the phase
+	if asking and not card.Visible and pad then
+		GuiService.SelectedObject = cardWatch.button
+	end
+	card.Visible = asking
+	toHall.button.Visible, toRound.button.Visible = late and chosen, View.hall == true
+	peek.Size = UDim2.fromOffset(250, toHall.button.Visible and 74 or 41)
+	panel.Size = UDim2.fromOffset(250, View.hall and 249 or 216)
+	for _, w in { toHall, toRound, cardWatch, cardHall } do
+		w.cap.Visible = not View.touch() and not pad
+		w.setKey(w.key)
+	end
+	panel.Visible, peek.Visible, sheet.Visible = lobby and not open and not Hall.busy, watch and not open and not card.Visible, open
+	Purse.open = open or Hall.busy -- Client/Odds puts its edge away for both
 	panel.Position = UDim2.new(0, 24, View.touch() and 0.38 or 0.43, 0) -- on a phone a little higher: the last entry stays clear of the thumbstick
 	peek.Position = panel.Position
 	for i, e in entries do

@@ -13,9 +13,18 @@
        Check   true or false       Over   "", "mate", "stalemate" or "draw"       Game   counts up with every new game
        White, Black   the UserId of who sits there, 0 for the house
 
+     Where new people land (Brady, 28 Dec: whoever joins in the middle of a round is who leaves; "use Roblox's own matchmaking settings").
+     Roblox chooses the server, and can be told what to look at: this server says of itself, as two server attributes of
+     MatchmakingService, whether a round can still be joined (Joinable: "yes" in the hall, during the countdown and at the results, else "no") and
+     how many minutes its round has left at most (Minutes, 0 in the hall). Roblox only looks at them once somebody with the rights has
+     made the two attributes and a signal for each in the Creator Hub (Configurations > Custom matchmaking; the steps are in
+     method/builds/hall-games.md). Until then setting them fails, and that is not said in the log more than once.
+
      Remotes.Hall, from a screen: "Sit", seat    "Up"    "Move", from, to
                    to a screen:   "Up" (get up now: a round begins) ]]
 local CollectionService = game:GetService("CollectionService")
+local MatchmakingService = game:GetService("MatchmakingService")
+local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
@@ -202,6 +211,33 @@ local function sat(side) -- somebody sat down at the table, or got up
 	end
 end
 
+-- What Roblox's matchmaking is told about this server
+local told, warned = {}, false
+local function tell(name, value)
+	if told[name] == value then
+		return
+	end
+	told[name] = value
+	local ok, done, why = pcall(MatchmakingService.SetServerAttribute, MatchmakingService, name, value)
+	if not (ok and done) and not warned then
+		warned = true
+		print("Hall: matchmaking attribute " .. name .. " not set (" .. tostring(ok and why or done) .. "). It has to be made in the Creator Hub first")
+	end
+end
+local function matchmaking()
+	if RunService:IsStudio() then
+		pcall(MatchmakingService.InitializeServerAttributesForStudio, MatchmakingService, { Joinable = "yes", Minutes = 0 })
+	end
+	while true do
+		local phase = State:GetAttribute("Phase")
+		local hall = phase == "Waiting" or phase == "Countdown" or phase == "Results"
+		local left = (State:GetAttribute("PhaseEnds") or 0) - workspace:GetServerTimeNow()
+		tell("Joinable", hall and "yes" or "no") -- at the results too: the hall is twelve seconds away
+		tell("Minutes", hall and 0 or phase == "Hunt" and math.clamp(math.ceil(left / 60), 0, 30) or 30) -- before the hunt: the whole round is still to come
+		task.wait(5)
+	end
+end
+
 local asks = {}
 function asks.Sit(player, s)
 	if typeof(s) ~= "Instance" or not seats[s] or between() or Actors.byPlayer(player) then
@@ -258,6 +294,7 @@ function Hall.start()
 			end
 		end
 	end)
+	task.spawn(matchmaking)
 	task.spawn(function()
 		local lobby = workspace:WaitForChild("Lobby")
 		local model = lobby:FindFirstChild("ChessTable", true)

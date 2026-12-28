@@ -51,7 +51,15 @@ function View.alive()
 	return c ~= nil and c:GetAttribute("Alive") == true
 end
 
+-- A hunt is on, for this screen. Not for whoever came while it ran and walks the hall instead of watching (View.hall, set by
+-- Client/Purse; Brady, 28 Dec 2026: "a clear choice at once: watch the round, or do things there"): for them it is the hall's light,
+-- the hall's sounds and their own eyes, as between two rounds.
 function View.hunting()
+	return View.round() and not View.hall
+end
+
+-- A hunt is on, whoever looks.
+function View.round()
 	local p = View.phase()
 	return p == "HeadStart" or p == "Hunt"
 end
