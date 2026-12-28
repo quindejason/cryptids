@@ -234,7 +234,7 @@ local function stepHeard()
 	local camera = workspace.CurrentCamera
 	local size = gui.AbsoluteSize
 	local gone = not View.playing() or View.char():GetAttribute("Killing")
-	local full = View.char():GetAttribute("Dragging") -- it has them by the arm: no word in front of that
+	local full = View.char() and View.char():GetAttribute("Dragging") -- it has them by the arm: no word in front of that
 	for i = #heard, 1, -1 do
 		local h = heard[i]
 		local age = os.clock() - h.since

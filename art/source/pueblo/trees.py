@@ -155,8 +155,44 @@ def spray(s, r, p, d, long, pairs, leaf, wide, strip):
     leafq(s, at(.92), d - V(0, 0, .3), w, leaf, wide, strip, leaf * .1)
 
 
+def climb(r, starts, goals, step=1.0, near=1.7, keep=.8, rounds=40):
+    """Twigs that look for the light: every round each goal pulls the nearest twig one step closer, and is gone once a twig is near. Gives points, directions, and out of which one each grew."""
+    P, D, up = [s[0] for s in starts], [unit(s[1]) for s in starts], [-1] * len(starts)
+    G = np.array(goals)
+    for _ in range(rounds):
+        A = np.array(P)
+        far = np.linalg.norm(G[:, None] - A[None], axis=2)
+        left = far.min(1) > near
+        G, who, more = G[left], far.argmin(1)[left], False
+        for i in np.unique(who):
+            d = unit(unit(sum(unit(g - A[i]) for g in G[who == i])) + D[i] * keep + r.normal(0, .1, 3))
+            d = unit(d + D[i] * max(0, .2 - d @ D[i]))                  # it turns, but never doubles back
+            q = A[i] + d * step
+            if np.linalg.norm(np.array(P) - q, axis=1).min() > step * .55:
+                P.append(q); D.append(d); up.append(int(i))
+                more = True
+        if not more:
+            break
+    return P, D, up
+
+
+def plain(p, tol):
+    """Which points of a line it needs to keep its shape."""
+    p, out = np.array(p), []
+    def cut(a, b):
+        c = p[b] - p[a]
+        far = np.linalg.norm(np.cross(p[a:b + 1] - p[a], unit(c)), axis=1)
+        i = a + int(far.argmax())
+        if b - a > 1 and far.max() > tol:
+            cut(a, i); cut(i, b)
+        else:
+            out.append(a)
+    cut(0, len(p) - 1)
+    return out + [len(p) - 1]
+
+
 @prop
-def RainTree():                              # the saman on the plaza: an umbrella 54 wide, 27 high. The whole village sat under it
+def RainTree():                              # the saman on the plaza: an umbrella 54 wide, 22 high. The whole village sat under it
     name = "RainTree"
     r = R(11)
     f, s, g = shp(name, "Foot", 9), shp(name, None, 16, along=2), shp(name, None, 9)
@@ -176,23 +212,111 @@ def RainTree():                              # the saman on the plaza: an umbrel
         d, w = V(math.cos(a), math.sin(a), 0), V(-math.sin(a), math.cos(a), 0) * r.uniform(-1.6, 1.6)
         tube(f, [d * 2.0 + V(0, 0, 1.3), d * 3.4 + V(0, 0, .45), d * 5.0 + w * .5 + V(0, 0, .16), d * 7.2 + w - V(0, 0, .5)], [.75, .5, .36, .2], BARK, 8)
     top = V(.38, -.48, 9)
-    ends = []
+    air, W = shp(name), []                                              # W: every bough as [points, how thick, bark, sides, where its end looks, stays as it is, how thick its foot is]. Drawn last, when it is known how each goes on
     for j in range(7):
         a = j * .9 + r.uniform(-.2, .2)
-        p, d = limb(s, r, top + V(math.cos(a), math.sin(a), 0) * .9, V(math.cos(a), math.sin(a), .75), 15, 1.05, BARK, .13, -.06, 5, 8)
+        p, d = limb(air, r, top + V(math.cos(a), math.sin(a), 0) * .9, V(math.cos(a), math.sin(a), .75), 15, 1.05, BARK, .13, -.06, 5, 8)
+        p[5] = p[5] + V(0, 0, max(0, p[4][2] - p[5][2]))                 # none sags at its end, just where it has to climb
+        W.append([p, [1.05 * (1 - .62 * i / 5) for i in range(6)], BARK, 8, p[5] - p[4], True])
         for i in (2, 3, 4, 5):
             for e in (-1, 1):
                 b = a + e * r.uniform(.4, 1.1)
-                q, dd = limb(s, r, p[i], V(math.cos(b), math.sin(b), .35), r.uniform(5.5, 10), .34, TWIG, .16, -.02, 3, 5)
-                ends += [q[-1], q[-2]] if i > 2 else [q[-1]]
-    for c in ends:
-        hang = -.0045 * (c[0] ** 2 + c[1] ** 2)                         # it bows down to its edge, like a parasol
-        c = V(c[0], c[1], 24.5 + hang * 1.0 + r.uniform(-1, 1)) * .55 + c * .45
-        for _ in range(11):
-            a, q = r.uniform(0, 6.283), math.sqrt(r.random())
-            p = c + V(math.cos(a) * q * 3.7, math.sin(a) * q * 3.7, r.uniform(-.8, .9) * (1.1 - q * .5))
-            b = a + r.uniform(-1, 1)
-            spray(g, r, p, V(math.cos(b), math.sin(b), r.uniform(-.1, .45)), 2.5, 3, 1.05, .52, SAMAN)
+                q, dd = limb(air, r, p[i], V(math.cos(b), math.sin(b), .35), r.uniform(5.5, 10), .34, TWIG, .16, -.02, 3, 5)
+                thick, swing = [.34 * (1 - .62 * i / 3) for i in range(4)], (j, i, e) == (4, 2, 1)
+                if swing:                                               # two ropes hang from this one: it lies level where they are tied, 14.2 high
+                    q, dd = [q[0], V(-7.5, -6.6, 13.3), V(-8.71, -9.22, 14.24), V(-10.09, -10.38, 14.3)], V(-.75, -.6, .3)
+                    thick = [.38, .32, .26, .22]
+                W.append([q, thick, TWIG, 5, dd, swing, min(.5, .95 * (1 - .62 * i / 5))])
+    r = R(77)
+    W.append([[top, V(.55, -.2, 11.6), V(.1, .15, 14.6), V(0, 0, 17.6)], [.62, .5, .36, .26], BARK, 6, V(-.3, .25, 1), True])      # one more in the middle, straight up: the strings of lamps are tied to it, 17.6 high
+    tips = np.array([w[0][-1] for w in W])
+    def roof(x, y):                                                     # how high the crown is here: it bows down to its edge, like a parasol, and swells where a bough comes up high
+        z = 21.7 - .0078 * (x * x + y * y)
+        near = np.exp(-((tips[:, 0] - x) ** 2 + (tips[:, 1] - y) ** 2) / 24)
+        k = int(np.argmax(near * np.abs(tips[:, 2] + 3 - z)))
+        return z + near[k] * (min(max(z, tips[k, 2] + .9), tips[k, 2] + 6.2) - z) + .35 * math.sin(x * .55 + 1) * math.cos(y * .6)
+    edge = lambda a: 23.2 + .8 * math.sin(3 * a + 1) + .7 * math.sin(5 * a)
+    starts = []                                                         # where twigs may begin: point, direction, is it the end, the bough and which of its points
+    for w in W:                                                         # no bough ends as a stump: each climbs on into the leaves, thinner and thinner
+        p, d, fixed = w[0][-1], w[4], w[5]
+        need, rho = max(0, roof(p[0], p[1]) - 1.5 - p[2]), math.hypot(p[0], p[1])
+        most = max(edge(math.atan2(p[1], p[0])) - 1.2, rho + .8)
+        if not fixed:                                                   # the side boughs begin to climb where they are still thick, and the sooner the nearer they are to the edge
+            rise = need * np.clip(1 - .6 * (most - rho) / (need + .1), .5, 1)
+            w[0] = [x + V(0, 0, rise * (i / 3) ** 2) for i, x in enumerate(w[0])]
+            p = w[0][-1]
+            d = unit(p - w[0][-2])
+        h = unit(V(d[0], d[1], 0))
+        q = p + h * max(3.0, .8 * (roof(p[0], p[1]) - p[2])) + V(*r.normal(0, .8, 2), 0)
+        q = q * min(1, most / math.hypot(q[0], q[1]))
+        q[2] = roof(q[0], q[1]) - .5
+        l = np.linalg.norm(q - p)
+        n = max(3, int(l / 1.25))
+        u, v = unit(unit(d) + unit(q - p) * (.3 if fixed else .8)) * l * .8, unit(h + V(0, 0, .3)) * l * .7
+        thin, m = w[1][-1], len(w[0])
+        for t in np.linspace(0, 1, n + 1)[1:]:
+            x = p * (2 * t ** 3 - 3 * t * t + 1) + u * (t ** 3 - 2 * t * t + t) + q * (3 * t * t - 2 * t ** 3) + v * (t ** 3 - t * t) + (V(*r.normal(0, .13, 3)) if t < 1 else 0)
+            w[0].append(x)
+            w[1].append(thin * (1 - t) ** .8 + .03)
+        for i in list(range(m + 1 if fixed else 2, m + n - 1)) * 3:         # no elbows
+            w[0][i] = (w[0][i - 1] + w[0][i] * 2 + w[0][i + 1]) / 4
+        starts += [(w[0][i], w[0][i] - w[0][i - 1], i == m + n - 1, w, i) for i in range(m, m + n)]
+    goals = []
+    for i in range(760):
+        a, q = i * 2.39996, math.sqrt((i + .5) / 760)
+        x, y = q * edge(a) * math.cos(a), q * edge(a) * math.sin(a)
+        goals.append((x + r.normal(0, .3), y + r.normal(0, .3), roof(x, y) - r.uniform(-.3, 1.5)))
+    P, D, up = climb(r, starts, goals)
+    k = len(starts)
+    kids = [[] for _ in P]
+    for i in range(k, len(P)):
+        kids[up[i]].append(i)
+    fat = [0.0] * len(P)                                                # a twig is as thick as all it carries
+    for i in range(len(P) - 1, k - 1, -1):
+        fat[i] = (sum(fat[c] ** 2.2 for c in kids[i]) + (.055 if not kids[i] else .02) ** 2.2) ** (1 / 2.2)
+    load = 0
+    for i in range(k - 1, -1, -1):                                      # and so is the end of every bough
+        *_, last, w, n = starts[i]
+        load = (0 if last else load) + sum(fat[c] ** 2.2 for c in kids[i])
+        fat[i] = w[1][n] = max(w[1][n], load ** (1 / 2.2))
+        w[1][n - 1] = max(w[1][n - 1], fat[i])
+    for i in range(len(P)):
+        kids[i].sort(key=lambda c: -fat[c])
+        for c in kids[i][(1 if i >= k else 0):]:
+            row, rad = [P[i], P[c]], [min(fat[c] * 1.25, fat[i]), fat[c]]
+            while kids[c]:
+                c = kids[c][0]
+                row.append(P[c]); rad.append(fat[c])
+            rad[-1] = .02
+            W.append([row, rad, TWIG, 4])
+    for p, q, strip, n, *more in W:
+        if n == 5:                                                      # a collar where a side bough leaves its limb
+            p, q = [p[0], p[0] * .82 + p[1] * .18] + p[1:], [more[2], q[0] * 1.04] + q[1:]
+        keep = plain(p, .10) if n == 4 else range(len(p))
+        s.tube([p[i] for i in keep], [q[i] for i in keep], strip, n, caps=False)
+    seats = []                                                          # where a feathered leaf may sit: on thin wood, up in the crown
+    for i in range(len(P)):
+        last = not kids[i] if i >= k else starts[i][2]
+        if P[i][2] < roof(P[i][0], P[i][1]) - 2.2 or fat[i] > .13:
+            continue
+        b = math.atan2(D[i][1], D[i][0])
+        if last:
+            seats.append((P[i], b, True))
+        for e in (-1, 1):
+            for _ in range(2):
+                seats.append((P[i] - unit(D[i]) * r.uniform(0, .8), b + e * r.uniform(.6, 1.5), False))
+    at = np.array([p + V(math.cos(b), math.sin(b), 0) * 1.4 for p, b, _ in seats])
+    full = np.array([-50.0 if last else r.uniform(0, .4) for _, _, last in seats])
+    for _ in range(1800):                                               # the next leaf always goes where the crown is thinnest
+        i = int(np.argmin(full))
+        p, b, last = seats[i]
+        full += np.exp(-((at - at[i]) ** 2 @ V(1, 1, .25)) / 1.6)
+        full[i] = 1e9
+        d, l = unit(V(math.cos(b), math.sin(b), r.uniform(-.25, .35))), 2.6
+        spray(g, r, p, d, l, 3, 1.14, .58, SAMAN)
+        g.dye = (98, 88, 58)
+        leafq(g, p, d, unit(np.cross(d, V(0, 0, 1))) + V(0, 0, 1), l * .97, .10, SAMAN, l * .2, -.06 * l)      # its stalk, on edge
+        g.dye = None
     return [f, s, g]
 
 
