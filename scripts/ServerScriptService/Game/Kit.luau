@@ -87,9 +87,10 @@ function Kit:marker(part, label, carrying, icon, him, o)
 	end
 end
 
--- Bigfoot can hear these while On is true.
-function Kit:noise(part, on)
+-- The monster hears these while On is true (Client/Noises). says = the word for it, "A machine" if left out
+function Kit:noise(part, on, says)
 	part:SetAttribute("On", on)
+	part:SetAttribute("Says", says or part:GetAttribute("Says"))
 	CollectionService:AddTag(part, "Noise")
 end
 
