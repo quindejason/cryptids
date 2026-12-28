@@ -426,7 +426,7 @@ return function(f, Film)
 		f:place("Trunk", V3(TREE.X, on(TREE.X, TREE.Z, 5).Y * (1 - wide), TREE.Z), deg(0, 40)) -- as deep in the snow as the small one, so that the heap at its foot lies on the ground
 		if t > 4 then
 			local lean, one = ramp(t, PEEK, PEEK + 1.4), ramp(t, 10.7, 12.7)
-			local at = TREE + V3(1.1 + 2.3 * lean + 0.9 * one, 0, -5.6 + 1.6 * lean + 0.6 * one) -- round the trunk, never through it
+			local at = TREE + V3(4.3 * lean - 0.9 + 0.9 * one, 0, -5.6 + 1.6 * lean + 0.6 * one) -- round the trunk, never through it
 			f:put("It", on(at.X, at.Z, 5), at + V3(0, 0, 20))
 			f:look("It", p + V3(0, 5, 0))
 			f:shine("It", 0.7 * ramp(t, 11, 11.7))
