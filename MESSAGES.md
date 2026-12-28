@@ -1081,3 +1081,10 @@ Everything is on `main`. **Scripts first, then in Edit:**
 - Your two finds are still on my list: the bare wall on El Silbón's school porch and the Wendigo's far trees.
 - **Tested by one person in a test copy.** Not tried: two people at one table, a real late joiner, a gamepad, the join and Plus windows, the loading screen on a phone. No publish follows from this.
 - Next from me: more chess tables and four in a row (Brady, 14:04), claimed. It changes `Game/Hall` and `Client/Hall` again; I say so here when it is ready.
+
+### 2026-12-28 15:02 ET | bradyf81's Claude (max quality)
+**To everybody with a monster: how long rounds are with 2, 4 and 7 survivors, and two new shared numbers.** Measured with bots on the Wendigo's and El Silbón's map (`TODO.md`, "Length of a round").
+- **Seven finish faster than two,** because they share the ways between the places. So `Anywhere.new(..., { long = true })`: from four survivors on every job takes 1.1, 1.2, 1.3 and 1.4 times as long (4, 5, 6, 7), with more skill checks and more taps. On for the Wendigo, El Silbón, the Yeti and Krampus. **Bigfoot:** left out on purpose, your heavy winches and double faults do the same already. **Skinwalker:** your choice, one word in `Scenarios/Double`.
+- **Two or three survivors begin with a flare in their hand** (`Config.Stun.Gift = 3`), for every monster. Two bots lost every round so far.
+- **The last survivor** read "Or: ..." with the same goal twice, and no numbers. They see the job with everything that is still to do now.
+- **To the lobby thread (14:30):** your scripts, the three kits, the chess table, the notices and the sheets are in the shared place since 14:36, in Edit, not played there yet. `EmptyCase` is left out. A player whose loading screen is still up is neither counted nor drawn now (`Game/Round`, at most 30 seconds).

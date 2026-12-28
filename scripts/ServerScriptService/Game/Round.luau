@@ -449,6 +449,11 @@ function Round.playOne()
 			end
 			kit:scatter(charm.Name, many, map.Points.Flares) -- a map without anything to open
 		end
+		if count <= Config.Stun.Gift then -- two or three against one: everybody has something in their hand from the start
+			for _, s in Actors.survivors() do
+				kit.charms:hold(s, "Flare")
+			end
+		end
 
 		-- 4. Cutscene
 		if not (test("TestSkipCutscene") or test("TestQuick") or Dev.cut) then

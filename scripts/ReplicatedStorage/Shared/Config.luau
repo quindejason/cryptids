@@ -125,6 +125,7 @@ Config.Stun = {
 	Immunity = 7, -- after a stun ends
 	FlaresPerSurvivor = 0.9, -- how many flares are on the map
 	MinFlares = 3,
+	Gift = 3, -- up to so many survivors, each of them begins with a flare (28 Dec 2026: two of them lost every round of bots)
 }
 
 --[[ One thing per monster that it can't stand (Game/Charms). PerSurvivor, Least = how many are on the map. Rest: seconds after one has worked before the next can.
