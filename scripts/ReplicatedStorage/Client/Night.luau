@@ -18,6 +18,11 @@ local Night = {}
 
 local air = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere", Lighting)
 local grade = Instance.new("ColorCorrectionEffect", Lighting)
+for _, c in workspace.Terrain:GetChildren() do -- only one Clouds is drawn: two old ones in the place hid ours, and no map had the sky of its own look (28 Dec 2026)
+	if c:IsA("Clouds") then
+		c:Destroy()
+	end
+end
 local clouds = View.make("Clouds", { Density = 0.35, Enabled = false }, workspace.Terrain)
 for _, e in Lighting:GetChildren() do
 	if e:IsA("SunRaysEffect") or e:IsA("DepthOfFieldEffect") then

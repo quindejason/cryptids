@@ -63,7 +63,7 @@ for i = 1, 2 do
 	local r = View.frame(jobs, { Position = UDim2.fromOffset(0, (i - 1) * 30), Size = UDim2.fromOffset(440, 28) })
 	list(r, Enum.FillDirection.Horizontal, 7, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
 	local q = { icon = View.icon(r, "Flame", 26, { LayoutOrder = 0 }), boxes = {}, got = 0, at = -9 }
-	for k = 1, 8 do
+	for k = 1, 12 do -- the most any mission asks for (12 people in the snow, the Wendigo with seven survivors)
 		q.boxes[k] = tally(r, k, 16)
 	end
 	jobRows[i] = q
