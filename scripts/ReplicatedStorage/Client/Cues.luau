@@ -26,7 +26,7 @@ local Do = {
 	Double = "Borrow a face",
 }
 -- The same for the second one, with the key that is its own
-local Do2 = { Double = "Spring at them", ElSilbon = "Whistle them slow", Wendigo = "Shriek, and see them breathe", Bigfoot = "Sniff for footprints", Krampus = "Read who messed up", Yeti = "Dig into the snow" }
+local Do2 = { Double = "Spring at them", ElSilbon = "Whistle them slow", Wendigo = "Shriek, and see them breathe", Bigfoot = "Sniff for footprints", Krampus = "Read who messed up", Yeti = "Dive under the snow" }
 local Take = { ElSilbon = "Into the sack", Krampus = "Into the basket" } -- somebody hurt is within reach
 -- Sounds of the map that survivors make, and what the monster reads. A word, never a name: it doesn't know who.
 local Known = {
@@ -127,6 +127,12 @@ local function moment(char, id)
 	if char:GetAttribute("Hunger") == "On" then
 		local left = (View.State:GetAttribute("HungerUntil") or t) - t
 		return "Second", "Follow their breath", nil, math.clamp(left / View.info().Second.Seconds, 0, 1), false, true
+	end
+	if char:GetAttribute("Burrow") == "Under" then
+		local B = View.info().Second
+		return "Second", "Burst out", nil, math.clamp(1 - (t - (char:GetAttribute("BurrowAt") or t)) / B.Seconds, 0, 1), near(char, B.Near) ~= nil
+	elseif char:GetAttribute("Burrow") then -- on his way down, or just out
+		return nil
 	end
 	local info = View.info()
 	local reads = (char:GetAttribute("Reading") or 0) - t -- Krampus and his list (Game/Naughty): the name as long as he sees them
@@ -247,6 +253,7 @@ local function stepHeard()
 	for i = #heard, 1, -1 do
 		local h = heard[i]
 		local age = os.clock() - h.since
+		h.box.Visible = not full
 		if age > h.stay or gone or full and (h.at - camera.CFrame.Position).Magnitude < 14 then
 			h.box:Destroy()
 			table.remove(heard, i)

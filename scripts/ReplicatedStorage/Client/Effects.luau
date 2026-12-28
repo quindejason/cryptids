@@ -120,7 +120,7 @@ local Blows = {
 	Chupacabra = { { 0.29, "BodyFall", 0.9, 1.1 }, { 0.83, "Flesh", 1, 1.05 }, { 1.31, "Flesh", 0.8, 1.2 }, { 1.54, "Flesh", 0.8, 0.95 }, { 1.8, "BoneSnap", 0.9, 1.1 } },
 	Mothman = { { 0.22, "BodyFall", 0.5, 1.3 }, { 0.86, "Flap", 1.2, 0.5 }, { 1.92, "BoneSnap", 1.1, 0.9 }, { 2.4, "Flap", 1.4, 0.6 } }, -- lifted, his wings close round them, open again: nobody there
 	Bigfoot = { { 0.2, "BodyFall", 0.6, 1.3 }, { 2.1, "GroundSlam", 0.75, 1 }, { 2.11, "BoneSnap", 1.2, 0.9 }, { 2.14, "BodyFall", 1.2, 0.72 } }, -- lifted up to his face, roared at, and slammed down
-	Yeti = { { 0.22, "BodyFall", 0.8, 1.05 }, { 1.04, "YetiSqueeze", 1, 1.1 }, { 1.5, "YetiSqueeze", 1.3, 0.9 }, { 1.52, "BoneSnap", 1.1, 0.85 }, { 2.46, "BodyFall", 1, 0.8 } }, -- a bear's hug: he squeezes twice
+	Yeti = { { 0.22, "BodyFall", 0.8, 1.05 }, { 1.04, "YetiSqueeze", 1, 1.1 }, { 1.5, "YetiSqueeze", 1.3, 0.9 }, { 1.52, "BoneSnap", 1.1, 0.85 }, { 2.6, "BodyFall", 1, 0.8 } }, -- a bear's hug: he squeezes twice
 	ElSilbon = { { 0.12, "SackHit", 1, 0.95 }, { 0.34, "BodyFall", 1.1, 0.9 }, { 0.64, "SackOpen", 1.2, 1 }, { 1.2, "SackDrag", 1, 1 }, { 1.94, "SackShut", 1, 1 }, { 2.62, "Bones", 0.9, 0.85 } }, -- knocked flat, the sack open, dragged in, shut, and over the shoulder
 	Wendigo = { { 0.13, "BodyFall", 0.6, 1.35 }, { 0.42, "BodyFall", 0.9, 0.95 }, { 0.72, "IceSlam", 1, 1 }, { 0.78, "IceOver", 1, 1.25 }, { 1.2, "WendigoScream", 0.9, 1 } },
 	Double = { { 0.12, "BodyFall", 0.4, 1.4 }, { 0.62, "BodyFall", 0.6, 1.1 } }, -- to their knees, and then it folds
@@ -1044,13 +1044,13 @@ function On.Blast(what, small)
 	end
 	local rock -- the stones that fly are the map's own
 	for _, p in map:GetDescendants() do
-		if p:IsA("MeshPart") and (p.Name == "HimRock1" or p.Name:match("^RockSnow%d")) and p:FindFirstChildOfClass("SurfaceAppearance") then
+		if p:IsA("MeshPart") and (p.Name == "HimRock1" or p.Name:match("^RockSnow%d")) and (p:FindFirstChildOfClass("SurfaceAppearance") or p.MaterialVariant:find("Stone")) then
 			rock = p
 			break
 		end
 	end
 	local far = (workspace.CurrentCamera.CFrame.Position - front.Position).Magnitude
-	Sounds.at(small and "Boom" or "BlastChain", front.Position, 1, small and 700 or 1400)
+	Sounds.at(small and "Boom" or "BlastChain", front.Position, small and 1.2 or 1.8, small and 700 or 1400)
 	if far > 260 and not small then
 		Sounds.play("Boom", 0.35, 0.6)
 	end
@@ -1086,8 +1086,9 @@ function On.Blast(what, small)
 				local s = math.random() ^ 2 * (big and 3 or 1.6) + 0.5
 				local p = rock and rock:Clone() or View.make("Part", { Color = Color3.fromRGB(74, 74, 80), Material = Enum.Material.Slate })
 				p:ClearAllChildren()
-				if rock then
-					rock:FindFirstChildOfClass("SurfaceAppearance"):Clone().Parent = p
+				local skin = rock and rock:FindFirstChildOfClass("SurfaceAppearance")
+				if skin then
+					skin:Clone().Parent = p
 				end
 				for key, value in { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 0, Size = Vector3.new(s, s * (0.6 + math.random() * 0.5), s * (0.7 + math.random() * 0.6)), CFrame = at * CFrame.new(math.random(-6, 6), math.random(-2, 6), 0) * CFrame.Angles(math.random() * 6, math.random() * 6, 0) } do
 					p[key] = value

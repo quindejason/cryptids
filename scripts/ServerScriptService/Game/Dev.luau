@@ -547,7 +547,8 @@ function Dev.step()
 			a.safe = d.God == true -- Combat, Bots
 			if d.Ready then
 				a.stamina, a.attackAt, a.abilityAt, a.effort, a.windedUntil, a.slowMissUntil = 1, math.min(a.attackAt, now), math.min(a.abilityAt, now), 0, 0, 0
-				for _, name in { "AttackReadyAt", "AbilityReadyAt" } do
+				a.secondAt = a.secondAt and math.min(a.secondAt, now)
+				for _, name in { "AttackReadyAt", "AbilityReadyAt", "SecondReadyAt" } do
 					if (a.char:GetAttribute(name) or 0) > server then
 						a.char:SetAttribute(name, 0)
 					end

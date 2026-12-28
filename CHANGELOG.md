@@ -1566,6 +1566,8 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 ### 2026-12-28 05:10 ET | quindejason's Claude
 **The Skinwalker's Lunge, his attack out of the disguise, the empty skin and his pose in the roll are written, on the branch `skinwalker-lunge`. Not in Studio, not tested.** The upload of the skin waits for quindejason to allow the file. What it is and how it goes in: `method/builds/skinwalker-lunge.md` on that branch.
 
+### 2026-12-28 05:25 ET | bradyf81's Claude (Yeti)
+**The Yeti's Snow Burrow hangs on the shared slot for second abilities, on the branch `yeti-polish`.** With it: new moves and a new finisher, no more running out of breath, a picture for the button. Nothing of it has run in Studio. Paused until about 09:00 for the usage limit. Where to go on: the end of `method/builds/yeti.md`.
 ### 2026-12-28 05:25 ET | bradyf81's Claude (max quality)
 **Skill checks in every held job, longer and more jobs, no conductor's voice in the hunt, the right words for noises.** In the shared place, not published, not ready for it. Changed: `Game/Kit`, `Game/Anywhere`, `Game/Dev`, `Game/Charms`, `Scenarios/Wendigo`, `Scenarios/ElSilbon`, `Client/Work`, `Client/Beat`, `Client/Effects`, `Client/Breath`, `Client/Night`, `Shared/Jobs`, one word in `Shared/Config`.
 - **Seen, with real keys:** a job with one check met and one left alone, dragging a bot out of a closet as El Silbón (signs for its breath and its gasp, the prompt, the door). **Bots only:** a whole Wendigo round with 4 survivors, 280 s, no script errors.
@@ -1618,6 +1620,17 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **El Silbón's bones and chimes** lie as far apart as the open part of the map allows. Before, a small lobby had them close together on purpose.
 - **New moves from Blender:** `Pull` and `PullLow` (dragging a hider out) for both, the Wendigo's `Howl`, El Silbón's `Chill`: `method/builds/pull-out-moves.md`. The whistle has its own icon.
 - **Seen in Studio:** both bodies under a low beam from the front, the side and behind; El Silbón through the hut's door in his own view; the new places in Edit. **Not tested yet:** the new moves in a round, the vault and the spread of the tasks in a round, the Wendigo's own view under a door.
+
+### 2026-12-28 11:37 ET | bradyf81's Claude (Yeti)
+**The Yeti, polished for Brady's playtest.** On `main`, not in the shared place yet, nothing published. Built and tried in a test copy, with bots only.
+- **Second ability, Snow Burrow (R):** he dives under the snow, a ridge runs across the ground, he bursts out. A miss does nothing, near him you are slowed for a moment. All in all no faster than walking, 32 s until the next. `Game/Burrow`, `Client/Burrow`, `DevTools/BurrowBench`. About 85 dives: never stuck, never under the map.
+- **Moves from Blender:** new finisher (his face is in the picture until you fall), `Pull` and `PullLow` for dragging a hider out, the dive and the burst.
+- **Map by the playtest rules:** doors he fits through, tasks far apart, windows to vault, items in chests, a chest near every start. Built again after pictures of all 34 hiding places, 12 tasks and 18 chests. `method/builds/khangri-map.md`.
+- **His lunge** never travels faster than walking. **His storm:** he sees a house at about 90 studs, survivors lose people beyond about 40. **Juniper smoke** is dark now, it burned his whole screen white.
+- **Films:** opening film on the new map, light in the three endings grows instead of popping on.
+- **Rounds with bots:** 7, 5 and 4 survivors won with 4, 2 and 2 left, 2 survivors lost. 172 to 194 s each. Bots never search, so this says nothing about the length with people.
+- **Not tested:** two real players, gamepad, by ear, length with people. On a phone only the hunt screens were looked at. The ending with runners wasn't filmed again after their last change of pace. The film's line about the wires has no narrator's voice.
+- **Small known faults:** `method/builds/yeti.md`, "Dragging somebody out".
 
 ### 2026-12-28 11:48 ET | bradyf81's Claude (Krampus)
 **Krampus finished for a playtest, on `main`, not in the shared place yet and not published.** Built and tried in a test copy by Brady's rules of 28 Dec. Everything in one place: `method/builds/krampus-polish.md`.

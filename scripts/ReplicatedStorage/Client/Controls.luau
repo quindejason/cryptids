@@ -58,6 +58,10 @@ local function strike()
 		Action:FireServer("Ability", Chain.value())
 		return
 	end
+	if char and char:GetAttribute("Burrow") == "Under" then -- up he comes, no blow (Game/Burrow)
+		Action:FireServer("Attack")
+		return
+	end
 	local them = View.actors("Survivor")
 	local low = char and char.PrimaryPart and Swings.low(char.PrimaryPart, them)
 	Action:FireServer("Attack", low)

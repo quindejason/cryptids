@@ -89,7 +89,7 @@ return {
 	Tune = { says = "Bells", seconds = 12, loud = 900, tap = "RING", game = "swing", say = "Press at each end", pose = "Strike", stages = { { kind = "swing", n = 7, hangs = "Bell", top = 1, size = 0.5, row = 0.9 } } },
 
 	---------------------------------------------------------------- the Yeti
-	Blast = { seconds = 5, pose = "Hands", pitch = 10, face = FRONT, out = 1, stages = {
+	Blast = { seconds = 7.5, check = 2, loud = 130, slip = "DynamiteBox", pose = "Hands", pitch = 10, face = FRONT, out = 1, stages = {
 		{ kind = "fit", n = 3, sound = "DynamiteBox", pieces = {
 			{ model = "HandStick", from = V2(-1.9, -0.75), to = V2(-0.75, 0.15), into = 0.5, turn = deg(70, 0, 14) },
 			{ model = "HandStick", from = V2(1.9, -0.75), to = V2(0.7, 0.3), into = 0.5, turn = deg(70, 0, -10) },
@@ -97,7 +97,7 @@ return {
 		} },
 		{ kind = "glow", n = 2, sound = "FlareLit", at = { V3(-0.75, 0.3, 0.1), V3(0.7, 0.45, 0.1) } },
 	} },
-	Wires = { seconds = 6, tap = "TURN", game = "turn", say = "Press in the light", pose = "Hands", slip = "WorkSpark", pitch = 4, face = FRONT, out = 0.7, stages = {
+	Wires = { seconds = 8, loud = 130, tap = "TURN", game = "turn", say = "Press in the light", pose = "Hands", slip = "WorkSpark", pitch = 4, face = FRONT, out = 0.7, stages = {
 		{ kind = "fit", n = 2, sound = "FuseFit", pieces = {
 			{ model = "HandClampA", tint = RED, from = V2(-1.8, -0.7), to = V2(-0.86, -0.18), turn = deg(0, 180, 0) },
 			{ model = "HandClampB", tint = GREY, from = V2(1.8, -0.7), to = V2(0.86, -0.18), turn = deg(0, 180, 0) },
@@ -105,7 +105,7 @@ return {
 		nuts(0.42, { V2(-0.86, 0.5), V2(0.86, 0.5) }),
 		none(2, "FuseFit"),
 	} },
-	BlastingBox = { seconds = 11, tap = "PUMP", game = "swing", say = "Press at each end", pose = "Pull", pitch = 14, lift = 3, face = FRONT, stages = {
+	BlastingBox = { seconds = 16, loud = 900, tap = "PUMP", game = "swing", say = "Press at each end", pose = "Pull", pitch = 14, lift = 3, face = FRONT, stages = {
 		none(5, "Winch"),
 		{ kind = "lift", n = 4, grips = "Handle", lift = { 0, 0.5 }, sound = "Lever" },
 		{ kind = "lift", n = 1, grips = "Handle", lift = { 0.5, -1.7 }, sound = "Plunger" },

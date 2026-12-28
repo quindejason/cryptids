@@ -25,6 +25,7 @@
      heft = the weight of a step, for all of them: drop = how far the body falls onto each foot, surge = how much every step pushes and brakes,
      chest, roll, head, arm, sack = degrees each of them gives way, lag = how much later every next part follows (in steps), idle = how it
      shifts from one leg to the other. Small numbers: Brady wants it subtle.
+     Under = { how many of his own heights he is down in the ground, 0-1: his legs trail behind him }, in a pose or a move: the Yeti dives into the snow (Client/Burrow).
      pace = the stride of a real animal of that size at that speed, times this number (Alexander's rule: stride = 2.3 hip heights x Froude ^ 0.3);
      without it, stride is used. runs = { from, to }: the Froude number at which a walk turns into a run (a person: about 0.5 to 1).
      hoof = { landing, leaving, folded }: how far the long foot of a deer turns over its hoof in one step, in degrees. gallop.after = seconds of running before it goes down on all fours, hand = wrist to fingertips,
@@ -736,7 +737,10 @@ function Motion:update(dt)
 	-- weight drifts from foot to foot while it stands there
 	x += sin(time * 0.43) * 0.012 * G * still
 	local hipTurn = ang(px, py, pz)
-	local shift = V3(x + ox * G, y + oy * G, z + oz * G)
+	local deep, own = layer("Under", ZERO) -- down into the snow, feet and all, and how far the legs follow behind him instead of standing (the Yeti)
+	deep, own = deep * G, clamp(own, 0, 1)
+	local trails = max(air, own)
+	local shift = V3(x + ox * G, y + oy * G - deep, z + oz * G)
 	self:set("Root", hipTurn, shift)
 
 	-- never higher than the planted feet allow
@@ -754,7 +758,7 @@ function Motion:update(dt)
 		yaw -= f.side * rad(open) * still
 		f.heel = layer("Heel", { 0, 0, 0 })
 		f.turn = CFrame.Angles(0, clamp(yaw, -0.9, 0.9), 0) * ang(f.tilt * (not hoofed and spec.flick or 1) + f.heel, 0, 0)
-		local foot = inv * f.pos + step + V3(0, f.up + f.hop, 0)
+		local foot = inv * f.pos + step + V3(0, f.up + f.hop - deep, 0)
 		local a = V3(0, f.height, 0)
 		local ball = CFrame.Angles(0, yaw, 0) * f.ball
 		if f.front then -- the heel, the bend of the toes and their tips
@@ -776,7 +780,7 @@ function Motion:update(dt)
 			drop = max(drop, h.Y - (f.goal.Y + most))
 		end
 	end
-	self.dip = ease(self.dip, min(drop, G * (spec.pace and (self.moving or mv > 0.05) and 0.08 or 0.22)) * (1 - air), drop > self.dip and (spec.pace and 24 or 40) or (spec.pace and 6 or 10), dt)
+	self.dip = ease(self.dip, min(drop, G * (spec.pace and (self.moving or mv > 0.05) and 0.08 or 0.22)) * (1 - trails), drop > self.dip and (spec.pace and 24 or 40) or (spec.pace and 6 or 10), dt)
 	self:set("Root", hipTurn, shift - V3(0, self.dip, 0))
 
 	------------------------------------------------------------ spine and head
@@ -875,13 +879,19 @@ function Motion:update(dt)
 			continue
 		end
 		local goal, turn = f.goal, f.turn
-		if air > 0.01 then
+		if trails > 0.01 then
 			local h = self.D.LowerTorso * self.pivot[f[1]]
 			local kick = flying and sin(time * 5 + f.side * 1.1) * 0.06 or 0
 			local trail = h + V3(f.side * 0.08, -0.62 + kick, 0.56 + f.side * 0.1) * self.leg
 			local grab = layer("Talons", ZERO) -- or both feet come first
 			trail = trail:Lerp(h + V3(f.side * 0.1, -0.52 + f.side * 0.05, -0.74) * self.leg, grab)
-			goal, turn = goal:Lerp(trail, air), turn:Lerp(ang(mix(-70, 38, grab), 0, 0), air)
+			local behind = ang(mix(-70, 38, grab), 0, 0)
+			if own > 0 then -- they follow his hips, head first or feet first, and don't hang from them
+				local hips = self.D.LowerTorso.Rotation
+				trail = trail:Lerp(h + hips * (V3(f.side * 0.1, -0.93 - f.side * 0.03, 0.18) * self.leg), own)
+				behind = behind:Lerp(hips * ang(-52, 0, 0), own)
+			end
+			goal, turn = goal:Lerp(trail, trails), turn:Lerp(behind, trails)
 		end
 		local knee = layer("Knees", { spec.kneeOut or 0.3, 0, 0 })
 		local pole = self.D.LowerTorso:VectorToWorldSpace(V3(f.side * knee, -0.2 * quad, -1))

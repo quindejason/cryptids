@@ -8,6 +8,7 @@ local View = require(script.Parent.View)
 local Drag = { mine = nil }
 local live = {}
 local TURN = 0.3 -- seconds until you look where you can run
+local RAISE = 0.45 -- and until the monster looks up again
 
 -- In a dark house nobody saw what had them. A little moonlight on its face, for the one who is dragged out only (like the one in Client/KillCam).
 local lamp = View.make("Part", { Name = "DragLamp", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one * 0.1 }, nil)
@@ -56,7 +57,7 @@ function Drag.move()
 	for victim, d in live do
 		local t = os.clock() - d.since
 		local a, b = d.monster.PrimaryPart, victim.PrimaryPart
-		if t >= Way.Hit + TURN or not a or not b or not d.monster.Parent or not victim.Parent then
+		if t >= Way.Hit + (d == Drag.pulls and RAISE or TURN) or not a or not b or not d.monster.Parent or not victim.Parent then
 			Drag.stop(victim)
 		elseif t < Way.Hit then
 			if a.Anchored then
@@ -124,11 +125,27 @@ function Drag.aim()
 	local t = os.clock() - d.since
 	if t < Way.Hit then
 		local camera = workspace.CurrentCamera
-		local at = camera.CFrame.Position
+		local root = d.monster.PrimaryPart.Position
+		if not d.eye then -- its real eyes, high up in its head (Cinema/Hands): the camera is still down at the root here, and from there it looked over the one it holds
+			local off = d.view.Position - root
+			d.eye = Vector2.new(math.min((off * Vector3.new(1, 0, 1)).Magnitude, 2), math.clamp(off.Y, 0, 5))
+		end
 		local target = (t < Way.Grip and d.o.inside or Way.victim(d.o, t)).Position + Vector3.new(0, 1, 0)
+		local flat = (target - root) * Vector3.new(1, 0, 1)
+		local at = root + Vector3.new(0, d.eye.Y, 0) + (flat.Magnitude > 0.1 and flat.Unit or Vector3.zero) * math.min(d.eye.X, flat.Magnitude - 1)
 		local to = CFrame.lookAt(at, Vector3.new(target.X, math.max(target.Y, at.Y - 4.5), target.Z))
 		local k = math.clamp(t / Way.Brace, 0, 1)
-		camera.CFrame = CFrame.new(at) * d.view.Rotation:Lerp(to.Rotation, k * k * (3 - 2 * k))
+		camera.CFrame = CFrame.new(camera.CFrame.Position) * d.view.Rotation:Lerp(to.Rotation, k * k * (3 - 2 * k))
+	else -- it looks up again, or it would only see the floor while they run. Only up and down: left and right is the player's
+		local camera = workspace.CurrentCamera
+		local k = math.clamp((t - Way.Hit) / RAISE, 0, 1)
+		k = k * k * (3 - 2 * k)
+		local done = d.raised or 0
+		d.raised = k
+		if done < 1 then
+			local goal = math.clamp((d.view:ToOrientation()), -0.21, 0.1)
+			camera.CFrame *= CFrame.Angles((goal - (camera.CFrame:ToOrientation())) * (k - done) / (1 - done), 0, 0)
+		end
 	end
 end
 

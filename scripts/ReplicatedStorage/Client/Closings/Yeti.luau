@@ -27,7 +27,7 @@ local function through(i)
 		local own = way - stage.at(0, 0, 0) -- riders count from the middle of the map
 		local seats = {}
 		for k = 1, 7 do
-			local at = own * CF(((k * 5) % 7 - 3) * 1.5, 0, 4 + k * 1.7) * ANG(0, math.pi, 0)
+			local at = own * CF(((k * 5) % 7 - 3) * 1.5, 0, 2 + k * 1.7) * ANG(0, math.pi, 0)
 			seats[k] = CF(at.X, 0, at.Z) * at.Rotation
 		end
 		local riders = stage.riders(seats, floor)
@@ -49,11 +49,11 @@ local function through(i)
 		local fell, foot = false, 0.2
 		stage.each(function(t)
 			for k, r in riders do
-				local pace = 4.4 + (k * 3 % 5) * 0.3
+				local pace = 3.9 + (k * 3 % 5) * 0.3
 				local beat = t * 9 + k * 1.9
 				r[1]:PivotTo((r[2] + way.LookVector * -pace * t) * CF(0, 0.28 * math.abs(math.sin(beat)), 0) * ANG(-0.2, 0.05 * math.sin(beat), 0.05 * math.cos(beat)))
 			end
-			lamp.Brightness = 1.2 + 1.3 * t
+			lamp.Brightness = (1.2 + 1.3 * t) * math.clamp((t - 1.4) / 2, 0, 1) -- dark figures against the light first. The engine needs about two seconds until a new light shows after the camera has jumped this far: at full strength it popped on
 			if t > foot and t < 5.4 then
 				foot += 0.24
 				Sounds.at("RunStone", (way * CF(0, -7, 6 + 6 * t)).Position, 0.5, 120, 0.9 + 0.2 * math.random())
