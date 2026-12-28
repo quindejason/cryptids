@@ -10,7 +10,7 @@ G = 4.55                                       # from the ground to the middle o
 PIVOT = {"Root": (0, 0, 0), "Waist": (0, .85, 0), "Neck": (0, 3.57, -.08), "Shoulder": (1.36, 2.83, -.02), "Elbow": (1.76, 1.0, .14), "Wrist": (1.93, -.57, -.50)}
 PIVOT = {k: np.array(v, float) for k, v in PIVOT.items()}
 PALM = .69                                     # wrist to the middle of the hand
-CROUCH = .040
+CROUCH = .045                                   # SPEC["crouch"] of moves.py
 ORDER = ("Hips", "Waist", "Head", "Shift", "Knees", "Heel", "Jaw", "LeftStep", "RightStep", "LeftShoulder", "RightShoulder", "LeftElbow", "RightElbow", "LeftWrist", "RightWrist", "LeftHand", "RightHand")
 
 
