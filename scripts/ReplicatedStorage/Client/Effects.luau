@@ -21,6 +21,7 @@ local Chain = require(script.Parent.Chain)
 local Disguise = require(script.Parent.Disguise)
 local Charms = require(script.Parent.Charms)
 local Dive = require(script.Parent.Dive)
+local Naughty = require(script.Parent.Naughty)
 
 local On = {}
 
@@ -661,6 +662,13 @@ function On.ChainOver(monster, victim, how) -- "snap", "let" (he let go, or a fl
 	Chain.loose(monster, victim, how)
 	if how == "snap" and mine(monster) then
 		Hud.hint("The chain snapped")
+	end
+end
+
+-- He reads who is on his list (Game/Naughty): the roll in his hand and his bells are Client/Naughty.
+function On.Naughty(monster, name, ends)
+	if rootOf(monster) then
+		Naughty.read(monster, name, ends)
 	end
 end
 

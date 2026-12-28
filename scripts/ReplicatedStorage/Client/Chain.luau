@@ -149,6 +149,36 @@ local function handOf(monster, side)
 	local part = model:FindFirstChild(side .. "Hand") -- a body that isn't whole yet: the part itself, a frame late
 	return part and part.Position or (monster.PrimaryPart.CFrame * CF(side == "Left" and -1.6 or 1.6, 1.4, -1.6)).Position
 end
+local INTO = Vector2.new(0.26, 0.25) -- from the root of his middle finger: how far along the finger, and how far into the hand
+-- A rod in his closed fist, exactly as the fist is drawn (Client/Naughty): it lies along RightVector, which points away from the thumb,
+-- UpVector is the back of his hand. Also the model it was read from, and true if that is what he sees of himself.
+function Chain.fist(monster, side)
+	local model, own = drawn(monster)
+	local cf, r = along(model, ARM[side])
+	if not cf then
+		return nil
+	end
+	r.fist = r.fist or {}
+	local fist = r.fist[side]
+	if not fist then
+		local part = model:FindFirstChild(side .. "Hand")
+		local at = {}
+		for _, n in { "Middle1", "Middle3", "Index1", "Ring1" } do
+			local bone = part and part:FindFirstChild(side .. "Hand" .. n, true)
+			if not bone then
+				return nil
+			end
+			at[n] = onPart(bone).Position
+		end
+		local thumb = (at.Index1 - at.Ring1).Unit
+		local fingers = at.Middle3 - at.Middle1
+		fingers = (fingers - thumb * fingers:Dot(thumb)).Unit
+		local back = thumb:Cross(fingers) * (side == "Left" and 1 or -1)
+		fist = CFrame.fromMatrix(at.Middle1 + (fingers * INTO.X - back * INTO.Y) * monster:GetScale(), -thumb, back)
+		r.fist[side] = fist
+	end
+	return cf * fist, model, own
+end
 local HOOKED = V3(-1.25, 0.35, -0.75) -- where it hangs on his belt, beside his left hip, for a body of scale 1
 local function hipOf(monster)
 	local _, own = drawn(monster)
