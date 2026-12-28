@@ -1,6 +1,6 @@
 --[[ Who is the monster next: only the arithmetic, no Roblox services, so that tools/odds_sim.luau can test it outside Studio.
-     Everybody in the lobby is one row: { misses = full rounds since their last turn, times = what their boosts make of their tickets
-     (Config.Odds.Ladder, nil = 1), boosts = boosts of the old kind they still hold, each as many tickets once more,
+     Everybody in the lobby is one row: { misses = full rounds since their last turn, times = what their boosts and the group make of
+     their tickets (Config.Odds.Ladder and Group, nil = 1), boosts = boosts of the old kind they still hold, each as many tickets once more,
      second = nil, or the misses of the second seat of whoever owns the pass }. C is Config.Odds.
        Chance.all(rows, C)       everybody's chance, 0 to 1. Together exactly 1. What the lobby shows and what is drawn. Then, if the
                                  guarantee decides, "misses" or "second"
@@ -11,12 +11,12 @@
      The rules, in this order:
        1. Whoever has missed C.Sure rounds is next. If there are several, the one who waited longest; if they waited equally long,
           an even draw between them.
-       2. Otherwise a raffle: 1 ticket and 1 more for every missed round, times what they bought. The pass is a second seat, as if the
+       2. Otherwise a raffle: 1 ticket and 1 more for every missed round, times what they bought and times the group's bonus. The pass is a second seat, as if the
           player were there twice. It has tickets of its own, and a turn takes only the tickets of the seat that won. That is what
           makes it twice as many turns: double tickets on one seat were only a fifth more, because every turn took them all.
           Rule 1 holds for second seats too, but only when nobody's own seat is due: a lobby full of passes never makes the
           others wait longer for their guarantee.
-       3. Bought tickets lift nobody above C.Cap. In a small lobby the free chance can be higher than that: then the free chance is
+       3. Bought tickets and the group's bonus lift nobody above C.Cap. In a small lobby the free chance can be higher than that: then the free chance is
           their limit, so a purchase never makes anybody's chance smaller and never takes it further. ]]
 local Chance = {}
 

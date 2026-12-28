@@ -105,6 +105,7 @@ function store:UpdateAsync(key, f)
 end
 
 local restricted, owned = {}, {}
+local group, groupDown, groupLate = {}, false, 0 -- who is in the group; Roblox doesn't answer; so many answers are still the old ones
 local LADDER = { { Id = 101, Times = 1.25, Least = 0.01 }, { Id = 102, Times = 1.5, Least = 0.02 }, { Id = 103, Times = 2, Least = 0.04 }, { Id = 104, Times = 2, Least = 0.05 } }
 local guid = 0
 local function server(o)
@@ -141,9 +142,20 @@ local function server(o)
 	function State:GetAttribute(n)
 		return n == "Phase" and S.phase or nil
 	end
-	local Config = { MinPlayers = 2, MaxPlayers = 10, Odds = { Sure = 15, Cap = 0.6, Ladder = LADDER, Turn = 30, Walk = 40, Escapes = 3, Selling = o.selling ~= false, Boost = 111, Pass = 222 } }
+	local Config = { MinPlayers = 2, MaxPlayers = 10, Odds = { Sure = 15, Cap = 0.6, Ladder = LADDER, Group = { Id = 9, Times = 1.5, Look = 60 }, Turn = 30, Walk = 40, Escapes = 3, Selling = o.selling ~= false, Boost = 111, Pass = 222 } }
 	local Actors = { list = {} }
 	local services = {
+		GroupService = { GetGroupsAsync = function(_, id)
+			task.wait(0.1)
+			if groupDown then
+				error("no answer")
+			end
+			if group[id] and groupLate > 0 then
+				groupLate -= 1
+				return { { Id = 7 } }
+			end
+			return group[id] and { { Id = 7 }, { Id = 9 } } or { { Id = 7 } }
+		end },
 		Players = Players, MarketplaceService = Market,
 		RunService = { IsStudio = function()
 			return false
@@ -785,6 +797,99 @@ do -- countries, passes, private servers, free boosts
 	N.join(5)
 	pass(2)
 	check("selling switched off: nothing for sale, boosts still work", not N.sees(n).shop and N.sees(n).chance > 0.39, N.sees(n).chance)
+end
+do -- the group's bonus
+	fresh()
+	group = { [1] = true }
+	local S = server()
+	local p = {}
+	for i = 1, 8 do
+		p[i] = S.join(i)
+	end
+	pass(2)
+	local a, b = S.sees(p[1]), S.sees(p[2])
+	check("a member has 1.5 tickets", near(a.chance, 1.5 / 8.5) and a.member, a.chance)
+	check("and sees the chance without the group and with it", near(a.from, 1 / 8) and near(a.to, a.chance))
+	check("somebody else sees what it would be", not b.member and near(b.from, 1 / 8.5) and near(b.to, 1.5 / 9), b.to)
+	S.press(p[2], "Group")
+	pass(1)
+	check("whoever only says so gets nothing", not S.sees(p[2]).member)
+	pass(40)
+	group[2], groupLate = true, 2
+	S.press(p[2], "Group")
+	pass(10)
+	check("joined in the middle, and Roblox is slow: there without coming back in", S.sees(p[2]).member and near(S.sees(p[2]).chance, b.to), S.sees(p[2]).chance)
+	group[3] = true
+	pass(70)
+	check("joined on the website: seen within a minute or so", S.sees(p[3]).member)
+	groupDown = true
+	pass(70)
+	check("Roblox doesn't answer: members stay members", S.sees(p[1]).member and S.sees(p[3]).member)
+	groupDown = false
+	group[3] = nil
+	pass(70)
+	check("left the group: gone", not S.sees(p[3]).member)
+	S.round({ monster = p[1] })
+	pass(1)
+	check("a turn doesn't take it", S.sees(p[1]).member and S.sees(p[1]).to > S.sees(p[1]).from)
+	-- with all four boosts
+	fresh()
+	group = { [1] = true }
+	disk.User_1 = { steps = 4 }
+	S = server()
+	for i = 1, 8 do
+		p[i] = S.join(i)
+	end
+	pass(2)
+	a = S.sees(p[1])
+	check("on top of all four boosts, stopped at the limit", near(a.chance, 0.6) and near(a.from, 7.5 / 14.5), a.chance)
+	fresh()
+	disk.User_1 = { steps = 4 }
+	S = server()
+	for i = 1, 3 do
+		p[i] = S.join(i)
+	end
+	pass(2)
+	a = S.sees(p[1])
+	check("already at the limit: says so", a.group == "limit" and near(a.chance, 0.6), a.group)
+	fresh()
+	disk.User_2 = { misses = 15 }
+	S = server()
+	for i = 1, 3 do
+		p[i] = S.join(i)
+	end
+	pass(2)
+	check("a sure turn comes before the group", S.sees(p[1]).group == "sure" and S.sees(p[1]).chance == 0 and S.sees(p[2]).chance == 1)
+	fresh()
+	S = server({ private = true })
+	for i = 1, 3 do
+		p[i] = S.join(i)
+	end
+	pass(2)
+	check("private servers too: it is free", near(S.sees(p[1]).chance, 1.5 / 3.5) and not S.sees(p[1]).shop)
+	-- what is written in plan/MONSTER-ODDS.md
+	print("One member, everybody has the same tickets, 0 to 4 boosts (without the group > with it, * = the next boost isn't offered):")
+	local Chance = SOURCES.Chance()
+	local C = S.C
+	for n = 3, 8 do
+		local rows = {}
+		for i = 1, n do
+			rows[i] = { misses = 0, boosts = 0 }
+		end
+		local t, x = {}, 1
+		for step = 0, 4 do
+			rows[1].times = x
+			local from = Chance.all(rows, C)[1]
+			rows[1].times = x * 1.5
+			local to = Chance.all(rows, C)[1]
+			local next = LADDER[step + 1]
+			local off = next and Chance.after(rows, 1, C, next.Times) - to < next.Least
+			table.insert(t, string.format("%.1f > %.1f%s", from * 100, to * 100, off and "*" or ""))
+			x *= next and next.Times or 1
+		end
+		print(string.format("  %d players: %s", n, table.concat(t, "   ")))
+	end
+	group = {}
 end
 print(passed .. " checks passed, " .. failed .. " failed")
 if failed > 0 then

@@ -14,7 +14,7 @@ Config.StudioSurvivorBots = 3
 
 -- Seconds
 Config.Times = {
-	Countdown = 20,
+	Countdown = 40, -- from the moment the third player (MinPlayers) is there (Brady, 28 Dec 2026). Whoever joins later doesn't start it again; below three it stops
 	Pick = 4.6,
 	Roll = 9.3, -- the row of glass bays; its moments are listed in Cinema/Reel
 	HeadStart = 25,
@@ -200,6 +200,9 @@ Config.Odds = {
 		{ Id = 3754230820, Price = 39, Times = 2, Least = 0.04 },
 		{ Id = 3754230931, Price = 99, Times = 2, Least = 0.05 },
 	},
+	-- Members of the game's group have so many times the tickets, for as long as they are in it. Free, on top of the boosts, under the same Cap
+	-- (Brady, 28 Dec 2026: "if u join the group u get an odds of being the monster boost, and it 1.5x ur tickets")
+	Group = { Id = 965559933, Times = 1.5, Look = 60 }, -- Look: seconds between two looks at who is a member
 	Turn = 30, -- seconds of hunting until a turn counts as used
 	Walk = 40, -- studs somebody has to walk in a round for it to count: not for whoever only stands there
 	Escapes = 3, -- rounds survived for the first boost free, if they hold none
