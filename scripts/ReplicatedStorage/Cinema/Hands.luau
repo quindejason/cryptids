@@ -467,14 +467,19 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 		local roof = workspace:Raycast(from, V3(0, high + 0.6, 0), self.params)
 		return roof and max(0, roof.Distance - 0.6) or high
 	end
-	local free = room(cf.Position)
+	-- His eyes are in front of him, and he goes through doors that are lower than he is: it counts where they are and where they will be in a moment
+	local face = flat * (spec.Ahead * size)
+	local function under(to)
+		return to.Magnitude > 0.1 and workspace:Raycast(cf.Position, to, self.params) and high or room(cf.Position + to)
+	end
+	local free = min(room(cf.Position), under(face))
 	local way = self.at and V3(cf.X - self.at.X, 0, cf.Z - self.at.Z) or Vector3.zero
 	self.at = cf.Position
 	local low = free
 	if dt > 0 and way.Magnitude > 0.01 then -- it ducks before it gets there, not when it is there
-		local to = way.Unit * min((s.speed or 0) * 0.22, 4)
-		if to.Magnitude > 0.2 and not workspace:Raycast(cf.Position, to, self.params) then
-			low = min(low, room(cf.Position + to))
+		for _, soon in { 0.16, 0.34 } do
+			local to = way.Unit * min((s.speed or 0) * soon, 6)
+			low = min(low, under(to), under(to + face))
 		end
 	end
 	self.up = min(ease(self.up or low, low, low < (self.up or low) and 13 or 5, dt), free + 0.35)
