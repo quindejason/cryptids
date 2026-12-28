@@ -392,11 +392,11 @@ function Commands.Charm(player) -- what tonight's monster can't stand
 end
 
 -- For tests and recordings, from DevTools: the bot nearest to you goes into hiding place i, or to the job nearest to you
-local function bot(a)
+local function bot(a, hidden) -- hidden: one that sits in a hiding place
 	local near, best = nil, math.huge
 	for _, s in Actors.survivors() do
 		local d = (s.root.Position - a.root.Position).Magnitude
-		if s ~= a and not s.player and s.alive and not s.hidden and d < best then
+		if s ~= a and not s.player and s.alive and (s.hidden ~= nil) == (hidden == true) and d < best then
 			near, best = s, d
 		end
 	end
@@ -404,8 +404,11 @@ local function bot(a)
 end
 function Commands.Hide(player, i)
 	local a, kit = live(player), hunting(player)
-	local h, b = kit and kit.hides and kit.hides.all[i], a and bot(a)
+	local h, b = kit and kit.hides and kit.hides.all[i], a and (bot(a) or bot(a, true))
 	if h and b and not h.who then
+		if b.hidden then -- nobody else is left: from one place into the next
+			kit.hides:leave(b)
+		end
 		if b.work then
 			b.work.quit(b)
 		end

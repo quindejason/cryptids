@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
+local Hinge = require(script.Parent.Hinge)
 local Sounds = require(script.Parent.Sounds)
 local Action = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Action")
 local SLOTS, SIZE, GAP = 8, 82, 8
@@ -164,10 +165,7 @@ end)
 local function swing(part)
 	local open = part:GetAttribute("Ajar") == true
 	for _, d in part:GetChildren() do
-		local to = d:IsA("BasePart") and d:GetAttribute(open and "Open" or "Shut")
-		if to then
-			TweenService:Create(d, TweenInfo.new(open and 0.45 or 0.3, Enum.EasingStyle.Quad, open and Enum.EasingDirection.Out or Enum.EasingDirection.In), { CFrame = to }):Play()
-		end
+		Hinge.move(d, open and 1 or part:GetAttribute("Crack") or 0, open and 0.45 or 0.3, open and Enum.EasingDirection.Out or Enum.EasingDirection.In)
 	end
 end
 local function find(map)
