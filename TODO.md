@@ -9,6 +9,8 @@
 - **Bots with the new numbers** (4 lost, 2 fires, tasks at the edges): first part 138 seconds, whole round 202. Brady's goal for two survivors is 7 minutes, so it needs about twice the work, for small groups most of all.
 - **Four bots:** 248 seconds (7 lost, 4 fires: first part 167 seconds). Goal 9.5 minutes. Bots know every place, and since 28 Dec nothing is marked before you have seen it, so people are slower than bots now. **Aim: bots at about 60 % of the goal.** The way between tasks takes most of the time (about 50 seconds each), so more tasks help more than longer ones.
 - **Changed (12:45 ET, not tried yet):** digging 11 to 12 seconds instead of 7 to 8 with three checks, fires 7 strikes, chimes 9, coal and handcar 20 seconds. The Wendigo with 2 survivors: 5 lost and 3 fires, with 4: 8 and 5. El Silbón's numbers of tasks after the bots' rounds.
+- **All six rounds of bots with the old lengths** (one each, seconds): Wendigo 2 survivors 202, 4: 248, 7: 207 (8 lost, 6 fires, first part 128). El Silbón 2: 289 and he won (3 bones, 3 chimes), 4: 239 (5 and 5), 7: 152 (5 and 5, nobody caught). **Seven survivors are done fastest, so big groups need more work most of all.** Goal for bots, 60 %: 2: 250, 4: 340, 7: 470.
+- **Next:** more places for tasks, or more of them than 5, on El Silbón's map from 5 survivors on (`Anywhere` `COUNT`, `MOST`; the map needs one place more than that of each kind). The Wendigo is at the most his map has (8 and 6). Then the six rounds again with the new lengths.
 - The second half of the recording (from about 8 minutes on) hasn't been looked at yet.
 
 ## Max quality pass after Brady's playtest, in this order (28 Dec 2026, 05:25 ET)

@@ -1686,3 +1686,8 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 **El Silbón's sack, and longer tasks.** In the shared place without a new version yet; nothing of this has run in play.
 - **The sack** (Blender at extra effort, measured with the game's own Luau): it sits in his fist, its tail turns 3 degrees while he walks instead of 37, and it is up to 5.6 studs long and 4.7 wide while it swallows somebody (2.6 before). `Client/Sack`, `Client/Motion`, `Cinema/Hands`, `Cinema/Moves/ElSilbon`, `Cinema/Views/ElSilbon`. Numbers, sheets and what still isn't perfect: `method/builds/el-silbon-sack.md`. Backup in the place: `Backup_2026-12-28_Sack`.
 - **Longer tasks, and more of them for the Wendigo** (`Shared/Jobs`, his `Scenario`): why and how much is in `TODO.md`, "Length of a round". Only on `main`, not in the place yet.
+
+### 2026-12-28 12:58 ET | bradyf81's Claude (max quality)
+**Six rounds of bots measured, the place saved for testing, paused until 14:00 ET (usage).**
+- Results and what follows from them: `TODO.md`, "Length of a round". No script errors in any of the six.
+- **Saved in the shared place as a test version, not for publishing:** everything of 12:28, 12:36 and 12:40, and the longer tasks. **None of it has been tried in play except the thrown things and El Silbón's film.** To look at first: the sack (finisher, fist, own view), skipping with `TestStays`, the Wendigo's film, the longer tasks, "Clear" nights.
