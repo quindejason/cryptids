@@ -271,7 +271,7 @@ local function shopDraw()
 		s.cost.Text = ROBUX .. " " .. tostring(offer.robux or "")
 		s.cost.TextTransparency, s.under.Visible = s.on and 0 or 0.5, s.on
 	end
-	shopNone.Visible = not any
+	shopNone.Visible = not any and shopWhy.Text == "" -- one reason is enough: under "the draw needs 3 people" it read like a second, different one
 end
 
 -- The case files: every monster's own page in small. What is known about it, and what you carry against it. The ones that are not in the
@@ -310,7 +310,8 @@ do
 			line(col, 13, 3, info.Place, { TextTransparency = 0.3 })
 			View.frame(col, { LayoutOrder = 4, Size = UDim2.fromOffset(1, 4) })
 			line(col, 13, 5, Files.note(id) or info.Case)
-			local go = line(col, 13, 6, "READ THE FILE >", { TextColor3 = INKRED, TextTransparency = 0.25 }) -- the whole card opens it
+			View.frame(col, { LayoutOrder = 6, Size = UDim2.fromOffset(1, 5) }) -- a breath: after four lines the red one sat right under the last word
+			local go = line(col, 13, 7, "READ THE FILE >", { TextColor3 = INKRED, TextTransparency = 0.25 }) -- the whole card opens it
 			caseCards[id] = { button = f, go = go }
 			if charm then -- how to live through it
 				View.small(f, 12, { LayoutOrder = 1, Size = UDim2.new(1, -12, 0, 14), TextXAlignment = Left, TextColor3 = INK, TextTransparency = 0.35, TextWrapped = false, Text = "  YOU CARRY: " .. string.upper(charm.Name) })

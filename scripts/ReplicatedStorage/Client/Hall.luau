@@ -23,6 +23,7 @@ local GroupService = game:GetService("GroupService")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
@@ -36,13 +37,15 @@ local GLIDE = 0.32 -- seconds a man takes from square to square
 local NAMES = { P = "Pawn", N = "Knight", B = "Bishop", R = "Rook", Q = "Queen", K = "King" }
 local ORDER = "QRBNP" -- how the taken men are laid out, the heavy ones first
 local FULL = { P = 8, N = 2, B = 2, R = 2, Q = 1 }
-local EYE = { V3(0, 4.3, -3.3), V3(0, 0, -0.2) } -- where white's eyes are over the board, and what they look at. Black's: the other side
+local EYE = { V3(0, 3.3, -2.3), V3(0, 0, -0.8) } -- where white's eyes are over the board, and what they look at. Black's: the other side.
+-- Close: the board fills the height between the upper edge and the line at the bottom, or a finger on a phone cannot hit a square
 
 local remote
 local gui = View.screen("Hall", 6)
 
 -- One line at the bottom: what can be done here, and its key. The whole line can be tapped.
-local ask = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 0.84, 0), UDim2.fromOffset(320, 48), 0.8)
+-- It stands over the hall's waiting card (Client/Hud: 128 high times its scale, 30 from the lower edge), on a phone too: measured 28 Dec 2026
+local ask = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 0.785, -36), UDim2.fromOffset(320, 48), 0.8)
 ask.Visible = false
 local askButton = View.make("TextButton", { Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1) }, ask)
 View.shade(View.frame(askButton, { Size = UDim2.fromScale(1, 1) }), "Both", 22, 0.25)
@@ -51,15 +54,15 @@ View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Horiz
 local askCap, askKey = View.key(askRow, 26, {})
 local askWords = View.say(askRow, 22, { LayoutOrder = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 30), TextWrapped = false })
 
--- At the board: whose move it is, at the top
-local says = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0.1, 0), UDim2.fromOffset(560, 70), 0.8)
+-- At the board: whose move it is
+local says = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0.785, -32), UDim2.fromOffset(560, 70), 0.8) -- under the line that says how to get up: above the board the far men stand
 says.Visible = false
 View.shade(View.frame(says, { Size = UDim2.fromScale(1, 1) }), "Both", 22, 0.25)
 local saysBig = View.say(says, 30, { Position = UDim2.fromOffset(0, 6), Size = UDim2.new(1, 0, 0, 36), TextWrapped = false })
 local saysSmall = View.tag(says, 15, { Position = UDim2.fromOffset(0, 44), Size = UDim2.new(1, 0, 0, 18), TextTransparency = 0.3, TextWrapped = false })
 
 -- What the typewriter wrote: a slip of paper over the bottom line
-local slip = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 0.74, 0), UDim2.fromOffset(540, 96), 0.62)
+local slip = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 0.66, -40), UDim2.fromOffset(540, 96), 0.62)
 slip.Visible = false
 local slipPaper = View.image(slip, View.Art.Scrap, { Size = UDim2.fromScale(1, 1), Rotation = -0.6 })
 local slipWords = View.text(slipPaper, 17, {
@@ -68,6 +71,7 @@ local slipWords = View.text(slipPaper, 17, {
 local NOTES = { -- the archive's own (the broken case and the wet feet stand in the hall: CinemaBuilders/Archive)
 	"PLEASE DO NOT KNOCK ON THE GLASS.",
 	"CASE 8 WAS LOCKED FROM THE OUTSIDE. IT IS OPEN.",
+	"CASE 6 IS EMPTY. NOBODY SIGNED FOR IT.",
 	"THE FLOOR BY THE MIDDLE CASE IS WET AGAIN.",
 	"NIGHT WATCH: NOBODY HAS SIGNED OUT.",
 }
@@ -78,7 +82,7 @@ local function typeLine() -- which line comes out: first the warnings about toni
 	for _, id in View.Config.pool() do
 		local info = View.Config.Cryptids[id]
 		if info and info.Case then
-			table.insert(lines, string.upper(info.Name) .. ". " .. info.Case)
+			table.insert(lines, (string.gsub(string.upper(info.Name), utf8.charpattern, { ["ñ"] = "Ñ", ["ó"] = "Ó" })) .. ". " .. info.Case) -- string.upper leaves ó small
 		end
 	end
 	for _, note in NOTES do
@@ -286,12 +290,12 @@ local function find() -- the table, once it is there
 		return
 	end
 	chess = { model = model, board = board, square = board:GetAttribute("Square") or 0.33, men = {}, lying = {}, marks = {}, dots = {} }
-	local warm, ink, red = Color3.fromRGB(232, 190, 120), Color3.fromRGB(30, 24, 20), Color3.fromRGB(150, 34, 26)
+	local warm, red = Color3.fromRGB(232, 190, 120), Color3.fromRGB(150, 34, 26)
 	chess.marks.from, chess.marks.to = plate("From", chess.square, warm, 0.82), plate("To", chess.square, warm, 0.7)
 	chess.marks.picked = plate("Picked", chess.square, warm, 0.45)
 	chess.marks.frame = plate("Frame", chess.square * 0.92, Color3.fromRGB(236, 228, 208), 0.5)
 	for i = 1, 28 do -- more squares than one man can go to
-		chess.dots[i] = { plate("Dot", chess.square * 0.34, ink, 0.45, true), plate("Ring", chess.square * 0.9, red, 0.55, true) }
+		chess.dots[i] = { plate("Dot", chess.square * 0.36, Color3.fromRGB(244, 236, 216), 0.12, true), plate("Ring", chess.square * 0.9, red, 0.55, true) }
 	end
 	model:GetAttributeChangedSignal("Board"):Connect(sync)
 	sync()
@@ -366,6 +370,14 @@ local function under(position) -- the square under a point of the screen
 	local file, rank = math.round(4.5 - here.X / chess.square), math.round(here.Z / chess.square + 4.5)
 	return file >= 1 and file <= 8 and rank >= 1 and rank <= 8 and (rank - 1) * 8 + file or nil
 end
+local function body(clear) -- at the board the eyes hang over my own head: my body would fill the lower edge of the picture
+	local char = View.char()
+	for _, d in char and char:GetDescendants() or {} do
+		if d:IsA("BasePart") or d:IsA("Decal") then
+			d.LocalTransparencyModifier = clear
+		end
+	end
+end
 local function up()
 	local seat, hum = mySeat()
 	if seat then
@@ -431,6 +443,45 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 		press(under(input.Position))
+	end
+end)
+
+-- The hall's walls, shelves and cases are pictures in front of blocks nobody sees (CinemaBuilders/Forge), and Roblox's own camera stops
+-- only at what can be seen. With your back to a wall the eyes went through it, into the dark between the hall and its shell
+-- (seen 28 Dec 2026, sitting on a chair by the door). So in the hall the eyes stop at those blocks as well. Chairs and other small
+-- things do not stop them: only blocks of six studs and more.
+local solids
+local stops = RaycastParams.new()
+stops.FilterType = Enum.RaycastFilterType.Include
+RunService:BindToRenderStep("HallEyes", Enum.RenderPriority.Camera.Value + 1, function()
+	local camera = workspace.CurrentCamera
+	local char = View.char()
+	local head = char and char:FindFirstChild("Head")
+	if not head or camera.CameraType ~= Enum.CameraType.Custom or Eyes.shot then
+		return
+	end
+	if not solids then
+		local lobby = workspace:FindFirstChild("Lobby")
+		local list = {}
+		for _, d in lobby and lobby:GetDescendants() or {} do
+			if d:IsA("BasePart") and d.Name == "Solid" and d.CanCollide and math.max(d.Size.X, d.Size.Y, d.Size.Z) >= 6 then
+				table.insert(list, d)
+			end
+		end
+		if #list == 0 then
+			return
+		end
+		solids = list
+		stops.FilterDescendantsInstances = list
+	end
+	local from = head.Position
+	local way = camera.CFrame.Position - from
+	if way.Magnitude < 1 then
+		return
+	end
+	local hit = workspace:Raycast(from, way + way.Unit * 0.6, stops)
+	if hit then
+		camera.CFrame = camera.CFrame.Rotation + (from + way.Unit * math.max((hit.Position - from).Magnitude - 0.6, 0.4))
 	end
 end)
 
@@ -501,6 +552,7 @@ function Hall.step(dt, quiet)
 		else
 			Eyes.shot = nil
 			GuiService.TouchControlsEnabled = true
+			body(0)
 		end
 		if chess then
 			show()
@@ -512,6 +564,7 @@ function Hall.step(dt, quiet)
 		local goal = CFrame.lookAt(chess.board.CFrame * (EYE[1] * V3(1, 1, mirror)), chess.board.CFrame * (EYE[2] * V3(1, 1, mirror)))
 		shotT = math.min(1, shotT + dt / 0.6)
 		Eyes.shot = shotFrom:Lerp(goal, shotT * shotT * (3 - 2 * shotT))
+		body(shotT)
 		if not myMove() and picked then
 			picked = nil
 			show()
