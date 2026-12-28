@@ -282,8 +282,36 @@ end
 
 -- Setting the body's velocity isn't enough: a Humanoid that stands still brakes it away within the same frame (the Yeti got 0.5
 -- of its 2.6 studs). A constraint is stronger. Whoever isn't asked for again is let go.
+-- And it is so strong that against a woodpile, a stump or a rock it went up instead of on: 9 studs into the air, and over everything that
+-- should stop a monster (Brady, 27 Dec 2026: "the wendigo just like flies up into the air"). So the part of the push that goes into something
+-- steep is taken out, it slides along it, and nothing here lifts it faster than its own small hop.
 local driven = {}
+local RISE = math.sqrt(2 * workspace.Gravity * Config.Hop.Monster)
+local front = RaycastParams.new()
+front.RespectCanCollide, front.IgnoreWater = true, true
+local function past(root, v)
+	local hull = root.Parent:FindFirstChild("Hull") or root
+	front.FilterDescendantsInstances, front.CollisionGroup = { root.Parent }, hull.CollisionGroup
+	local foot = ground(root) + Config.Hop.Step + 0.15 -- what is lower than a step it walks over
+	local high = math.max(1, hull.Position.Y + hull.Size.Y / 2 - foot)
+	local wide = math.min(hull.Size.X, hull.Size.Z) * 0.9
+	for _ = 1, 2 do -- twice: a corner has two sides
+		if v.Magnitude < 0.1 then
+			return Vector3.zero
+		end
+		local at = Vector3.new(root.Position.X, foot + high / 2, root.Position.Z)
+		local hit = workspace:Blockcast(CFrame.lookAlong(at, v.Unit), Vector3.new(wide, high, wide), v.Unit * (v.Magnitude * 0.06 + 0.5), front)
+		local who = hit and hit.Instance:FindFirstAncestorOfClass("Model")
+		local side = hit and flat(hit.Normal)
+		if not hit or hit.Normal.Y > 0.7 or side.Magnitude < 0.01 or who and who:FindFirstChildOfClass("Humanoid") then
+			return v
+		end
+		v -= side.Unit * math.min(0, v:Dot(side.Unit))
+	end
+	return v
+end
 local function drive(root, v)
+	v = past(root, v)
 	local force = root:FindFirstChild("Leap")
 	if not force then
 		local at = Instance.new("Attachment")
@@ -300,9 +328,18 @@ local function drive(root, v)
 end
 RunService.PostSimulation:Connect(function()
 	for force, over in driven do
+		local root, v = force.Parent, nil
+		if root then
+			v = root.AssemblyLinearVelocity
+			if v.Y > RISE then
+				root.AssemblyLinearVelocity = Vector3.new(v.X, RISE, v.Z)
+			end
+		end
 		if os.clock() > over then
 			force.Enabled = false
-			driven[force] = nil
+			if os.clock() > over + 0.4 or not root then
+				driven[force] = nil
+			end
 		end
 	end
 end)
