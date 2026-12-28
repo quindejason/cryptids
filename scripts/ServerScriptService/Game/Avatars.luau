@@ -4,7 +4,8 @@
      https://create.roblox.com/docs/reference/engine/classes/AvatarRules
        Avatars.load(player)   instead of player:LoadCharacterAsync()
        Avatars.fit(char)      for a bot, once it is in the workspace
-       Avatars.low(char, on)  down on their knees the box is lower too (Actors.crouch) ]]
+       Avatars.low(char, on)  down on their knees the box is lower too (Actors.crouch)
+       Avatars.night(char)    for a round: bright clothes and pale skin get as dark as the world around them ]]
 local Avatars = {}
 Avatars.Tall = 5.4 -- studs, of the body
 local BOX = Vector3.new(2, 3, 1.4) -- it hangs above the ground, so that steps don't stop it
@@ -80,6 +81,38 @@ function Avatars.fit(char)
 		warn("Avatars: " .. tostring(err))
 	end
 	bands(char)
+end
+
+-- What is built for these nights is dark: a white wall there is a dirty grey. Clothes in full white are four times as light, so under any street
+-- lamp somebody in white was one glowing blob without a shape (Brady's recording of 28 Dec 2026), and next to a candle so was a pale face. For a
+-- round the light half of the colours is pressed together. What is dark stays as it is, and in the lobby everybody looks as they always do.
+local function calm(c)
+	local h, s, v = c:ToHSV()
+	return v > 0.5 and Color3.fromHSV(h, s, 0.5 + (v - 0.5) * 0.44) or c
+end
+local LIMBS = { "HeadColor3", "TorsoColor3", "LeftArmColor3", "RightArmColor3", "LeftLegColor3", "RightLegColor3" }
+function Avatars.night(char)
+	if char:GetAttribute("Night") then
+		return
+	end
+	char:SetAttribute("Night", true)
+	for _, d in char:GetDescendants() do
+		if d:IsA("BodyColors") then
+			for _, key in LIMBS do
+				d[key] = calm(d[key])
+			end
+		elseif d:IsA("Clothing") or d:IsA("ShirtGraphic") then
+			d.Color3 = calm(d.Color3)
+		elseif d:IsA("SurfaceAppearance") then
+			d.Color = calm(d.Color)
+		elseif d:IsA("SpecialMesh") then -- old hats and hair
+			local v = d.VertexColor
+			local c = calm(Color3.new(math.min(v.X, 1), math.min(v.Y, 1), math.min(v.Z, 1)))
+			d.VertexColor = Vector3.new(c.R, c.G, c.B)
+		elseif d:IsA("BasePart") and d.Parent:IsA("Accessory") then -- the limbs follow BodyColors
+			d.Color = calm(d.Color)
+		end
+	end
 end
 
 function Avatars.low(char, on)

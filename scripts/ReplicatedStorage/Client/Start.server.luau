@@ -108,6 +108,11 @@ RunService:BindToRenderStep("CryptidsCamera", Enum.RenderPriority.Camera.Value +
 	Hides.step(dt)
 	Drag.aim()
 	hands(dt)
+end)
+-- Everything that asks where you look from comes after Cinema/Hands (+6) and KillCam (+7), which put a monster's camera into its eyes. Before
+-- that it still hangs 15 studs behind the body: the edge marks said 10 m for somebody right in front of the claws, what was behind the monster
+-- counted as in front of it, and its own light hung behind its back (28 Dec 2026).
+RunService:BindToRenderStep("CryptidsSees", Enum.RenderPriority.Camera.Value + 8, function(dt)
 	Night.step(dt)
 	Story.step(dt)
 	Warn.step(dt)
@@ -136,13 +141,11 @@ RunService:BindToRenderStep("CryptidsCamera", Enum.RenderPriority.Camera.Value +
 	Score.step(dt)
 	Sounds.step(dt)
 	Dev.step(dt)
-end)
-RunService:BindToRenderStep("CryptidsChain", Enum.RenderPriority.Camera.Value + 8, function(dt)
 	Drag.under()
 	Chain.step(dt)
 	Naughty.step(dt)
 	Charms.step()
-end) -- after Cinema/Hands (+6) and KillCam (+7) have put the camera where he really looks from
+end)
 RunService:BindToRenderStep("CryptidsDisguise", Enum.RenderPriority.Camera.Value + 9, Disguise.step)
 RunService.PreSimulation:Connect(function(dt)
 	Film.move()
