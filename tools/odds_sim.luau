@@ -1,13 +1,17 @@
 --[[ Thousands of lobbies, played with the game's own arithmetic (Game/Chance). Not for Studio: run it from this folder with the
      Luau program from github.com/luau-lang/luau:   luau -O2 --codegen odds_sim.luau
-     Normally nobody comes or goes, which is the hardest case: the same people, round after round. With "churn" as the third word a
+     Normally nobody comes or goes, which is the hardest case: the same people, round after round. With "churn" as the second word a
      quarter of the free players leaves after every round. Half of the places go to somebody new, half to somebody who was here
      before, with the misses they had saved. ]]
 local Chance = require("../scripts/ServerScriptService/Game/Chance")
 local ROUNDS = 20000
 local churn = false
 
--- kinds: how each player buys. "free", "pass", "one" (buys one after every turn), "max" (before every round, until a boost gives less than Gain)
+-- the boost ladder of Config.Odds: tickets times, and the least a step has to add to be offered
+local LADDER = { { 1.25, 0.01 }, { 1.5, 0.02 }, { 2, 0.04 }, { 2, 0.05 } }
+local PRICE = { 5, 15, 39, 99 }
+
+-- kinds: how each player buys. "free", "pass", or a number: buys up to that step as soon as it is offered
 local function run(kinds, C)
 	math.randomseed(7)
 	local rows, waits, turns, bought, sure, away = {}, {}, {}, 0, 0, {}
@@ -17,13 +21,13 @@ local function run(kinds, C)
 	end
 	for _ = 1, ROUNDS do
 		for i, k in kinds do
-			if k == "one" and rows[i].boosts == 0 then
-				rows[i].boosts = 1
-				bought += 1
-			elseif k == "max" then
-				while rows[i].boosts < C.Hold and Chance.after(rows, i, C) - Chance.all(rows, C)[i] >= C.Gain do
-					rows[i].boosts += 1
-					bought += 1
+			if type(k) == "number" then
+				local r = rows[i]
+				r.step = r.step or 0
+				while r.step < k and Chance.after(rows, i, C, LADDER[r.step + 1][1]) - Chance.all(rows, C)[i] >= LADDER[r.step + 1][2] do
+					r.step += 1
+					r.times = (r.times or 1) * LADDER[r.step][1]
+					bought += PRICE[r.step]
 				end
 			end
 		end
@@ -46,6 +50,7 @@ local function run(kinds, C)
 				table.insert(waits[i], r.misses + 1)
 				r.misses = 0
 				r.boosts -= used
+				r.step, r.times = 0, 1
 			else
 				r.misses += 1
 				r.second = r.second and r.second + 1
@@ -94,28 +99,28 @@ end
 
 local function table_(title, C, sizes)
 	print("\n" .. title)
-	print("players | who buys            | a free player waits: average, half within, 95% within, longest | decided by the guarantee | a buyer is the monster, boosts per turn")
+	print("players | who buys            | a free player waits: average, half within, 95% within, longest | decided by the guarantee | a buyer is the monster, Robux per turn")
 	for _, n in sizes do
-		for _, s in { { "nobody", "free", 0 }, { "one, 1 boost a turn", "one", 1 }, { "one, pass", "pass", 1 }, { "three, pass", "pass", math.min(3, n - 1) }, { "half, pass", "pass", n // 2 }, { "all but one, pass", "pass", n - 1 }, { "one, to the limit", "max", 1 }, { "all but one, 1 boost", "one", n - 1 }, { "all but one, limit", "max", n - 1 } } do
+		for _, s in { { "nobody", "free", 0 }, { "one, pass", "pass", 1 }, { "one, first step", 1, 1 }, { "one, two steps", 2, 1 }, { "one, three steps", 3, 1 }, { "one, all four", 4, 1 }, { "half, all four", 4, n // 2 }, { "all but one, first", 1, n - 1 }, { "all but one, all four", 4, n - 1 } } do
 			local kinds = crowd(n, s[2], s[3])
 			local waits, turns, bought, sure = run(kinds, C)
 			local f = look(kinds, "free", waits, turns, bought, sure)
 			local text = string.format("%7d | %-20s| %5.1f %3d %3d %3d | %4.0f%%", n, s[1], f.mean, f.half, f.most, f.worst, f.sure * 100)
 			if s[3] > 0 then
 				local b = look(kinds, s[2], waits, turns, bought, sure)
-				text ..= string.format(" | %4.1f%% of rounds, %.1f", b.share * 100, b.bought / b.turns)
+				text ..= string.format(" | %4.1f%% of rounds, %.0f R$", b.share * 100, b.bought / b.turns)
 			end
 			print(text)
 		end
 	end
 end
 
--- luau -O2 --codegen odds_sim.luau -a [guarantee] [most boosts held] [churn] [players ...]
+-- luau -O2 --codegen odds_sim.luau -a [guarantee] [churn] [players ...]
 local args = { ... }
 local sizes = {}
-for i = 3, #args do
+for i = 2, #args do
 	churn = churn or args[i] == "churn"
 	table.insert(sizes, tonumber(args[i]))
 end
-local sure, hold = tonumber(args[1]) or 12, tonumber(args[2]) or 1e9
-table_(`Guaranteed after {sure} missed rounds, at most {hold} boosts held`, { Cap = 0.4, Sure = sure, Gain = 0.01, Hold = hold }, #sizes > 0 and sizes or { 2, 3, 4, 5, 6, 8, 10 })
+local sure = tonumber(args[1]) or 15
+table_(`Guaranteed after {sure} missed rounds`, { Cap = 0.6, Sure = sure }, #sizes > 0 and sizes or { 2, 3, 4, 5, 6, 8, 10 })
