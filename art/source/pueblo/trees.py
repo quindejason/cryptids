@@ -130,18 +130,6 @@ def tuft(s, r, c, n, wide, high, leaf, strip, flat=.3):
         leafq(s, p, V(math.cos(b), math.sin(b), r.uniform(-flat, flat)), V(-math.sin(b), math.cos(b), r.uniform(-.35, .35)), leaf * r.uniform(.75, 1.25), leaf * .62, strip, leaf * .12, leaf * .06)
 
 
-def rosette(s, r, p, o, n, long, wide, strip, spread=.9):
-    """The end of a twig: n long leaves that all start at one point and look away from the tree."""
-    o = unit(o)
-    x, y = frame(o)
-    turn = r.uniform(0, 6.283)
-    for k in range(n):
-        a = turn + 6.283 * k / n + r.uniform(-.25, .25)
-        q = x * math.cos(a) + y * math.sin(a)
-        d = unit(o * r.uniform(.25, .8) + q * spread - V(0, 0, r.uniform(.05, .45)))
-        leafq(s, p, d, np.cross(d, o) + V(1e-6, 0, 0), long * r.uniform(.75, 1.15), wide, strip, long * .16, wide * .16)
-
-
 def spray(s, r, p, d, long, pairs, leaf, wide, strip):
     """A feathered leaf: pairs of leaflets along a stalk, one at the tip."""
     d = unit(d)
@@ -320,6 +308,122 @@ def RainTree():                              # the saman on the plaza: an umbrel
     return [f, s, g]
 
 
+def bough(r, p, d, q, e, n, wild=.05):
+    """A crooked branch that is sure to arrive: from p, which it leaves along d, to q, which it reaches along e."""
+    l = np.linalg.norm(q - p)
+    u, v = unit(d) * l, unit(e) * l
+    at = lambda t: p * (2 * t ** 3 - 3 * t * t + 1) + u * (t ** 3 - 2 * t * t + t) + q * (3 * t * t - 2 * t ** 3) + v * (t ** 3 - t * t)
+    p = [at(i / n) + (V(*r.normal(0, wild * l, 3)) if 0 < i < n else 0) for i in range(n + 1)]
+    return [p[0]] + [(p[i - 1] + p[i] * 3 + p[i + 1]) / 5 for i in range(1, n)] + [p[-1]]                  # no elbows
+
+
+def twigs(r, s, W, goals, step, near, first=.4, tip=.05, tol=.12):
+    """Twigs out of the boughs W (points, how thick, bark, sides) up to every goal, each as thick as all it carries; then draws them all.
+    Gives every place where leaves may sit: point, the piece of wood that leads to it, how thick it is there, does it end there."""
+    starts = [(w[0][i], w[0][i] - w[0][i - 1], w, i) for w in W for i in range(max(1, round(first * len(w[0]))), len(w[0]))]
+    P, D, up = climb(r, starts, goals, step, near)
+    k = len(starts)
+    kids = [[] for _ in P]
+    for i in range(k, len(P)):
+        kids[up[i]].append(i)
+    fat, load = [0.0] * len(P), 0
+    for i in range(len(P) - 1, k - 1, -1):
+        fat[i] = (sum(fat[c] ** 2.2 for c in kids[i]) + (tip if not kids[i] else .02) ** 2.2) ** (1 / 2.2)
+    for i in range(k - 1, -1, -1):
+        _, _, w, n = starts[i]
+        load = (0 if n == len(w[0]) - 1 else load) + sum(fat[c] ** 2.2 for c in kids[i])
+        w[1][n] = max(w[1][n], load ** (1 / 2.2))
+    for w in W:
+        for i in range(len(w[1]) - 2, -1, -1):                          # no branch is thicker further out
+            w[1][i] = max(w[1][i], w[1][i + 1])
+    for i in range(k):
+        fat[i] = starts[i][2][1][starts[i][3]]
+    for p, q, strip, n in W:
+        s.tube(p, q, strip, n, caps=False)
+    for c in kids:
+        c.sort(key=lambda c: -fat[c])
+    for i in range(len(P)):
+        for c in kids[i][(1 if i >= k else 0):]:
+            row, rad = [i, c], [min(fat[c] * 1.25, fat[i]), fat[c]]
+            while kids[c]:
+                c = kids[c][0]
+                row.append(c); rad.append(fat[c])
+            rad[-1] = .02
+            keep = plain([P[j] for j in row], tol)
+            for a, b in zip(keep, keep[1:]):                            # what the line leaves out moves onto it: leaves and other twigs sit there
+                for j in range(a + 1, b):
+                    P[row[j]] = P[row[a]] + (P[row[b]] - P[row[a]]) * (j - a) / (b - a)
+            s.tube([P[row[j]] for j in keep], [rad[j] for j in keep], TWIG, 3, caps=False)
+    last = lambda i: not kids[i] and (i >= k or starts[i][3] == len(starts[i][2][0]) - 1)
+    return [(P[i], P[i] - P[up[i]] if i >= k else D[i], fat[i], last(i)) for i in range(len(P))]
+
+
+def flush(s, r, p, d, o, n, long, wide, strip, run=.5, hang=.5):
+    """The end of a twig that runs along d: n leaves in a spiral, the old ones further back, longer and hanging, the young ones in front. o = where they look."""
+    o = unit(o)
+    x, y = frame(o)
+    turn = r.uniform(0, 6.283)
+    for k in range(n):
+        t, a = k / (n - 1), turn + 2.4 * k + r.uniform(-.2, .2)
+        q = x * math.cos(a) + y * math.sin(a)
+        way = unit(o * (.12 + .5 * t) + q * (1 - .3 * t) - V(0, 0, hang * (1.1 - .8 * max(0, o[2])) * (1 - .6 * t) * r.uniform(.6, 1.4)))
+        way[2] = max(way[2], .26 - .8 * p[2] / long)                     # none digs into the ground
+        leafq(s, p - d * run * (1 - t), way, np.cross(way, o) + V(1e-6, 0, 0), long * (1.1 - .3 * t) * r.uniform(.85, 1.15), wide * r.uniform(.9, 1.1), strip, long * .14, wide * .16)
+
+
+class Dome:
+    """A round crown: how wide and high it is from its middle, and its lumps (how big, how many round it)."""
+    def __init__(self, mid, wide, high, lumps=((.035, 3), (.03, 5))):
+        self.mid, self.wide, self.high, self.lumps = V(*mid), wide, high, lumps
+
+    def skin(self, a, e, deep=0.0):
+        """A point so many studs under its leaves: a = which way, e = how steep."""
+        q = 1 + sum(b * math.sin(n * a + (-1) ** k * 2.4 * e + 1 - k) for k, (b, n) in enumerate(self.lumps))
+        return self.mid + V(math.cos(a) * math.cos(e) * (self.wide * q - deep), math.sin(a) * math.cos(e) * (self.wide * q - deep), math.sin(e) * (self.high * q - deep))
+
+    def spread(self, n, low, deep):
+        """n points all over it, down to low (-1 = its foot), everywhere as many to the stud."""
+        z = np.linspace(low, 1, 200)
+        w = np.cumsum(np.sqrt(self.high ** 2 * (1 - z * z) + self.wide ** 2 * z * z))
+        return [self.skin(i * 2.39996, math.asin(q), deep()) for i, q in enumerate(np.interp((np.arange(n) + .5) / n * w[-1], w, z))]
+
+    def far(self, p):
+        """0 = in the middle, 1 = on the skin."""
+        return np.linalg.norm((p - self.mid) / V(self.wide, self.wide, self.high))
+
+    def out(self, p):
+        return unit((p - self.mid) / V(self.wide, self.wide, self.high))
+
+
+def leafy(r, s, g, W, goals, n, spots, out, lay, leaf, wide, strip, shoot=.7, thin=.13, ok=lambda p: True, size=1.2, run=.5, hang=.5, young=None, **how):
+    """Dresses the boughs W: twigs up to the goals, then n tufts of six leaves. Every end of a twig gets one, the others sit at the end of short shoots and go, one after the other, where the crown is thinnest: to the spot
+    that has the fewest leaves near it. out = the way the leaves look there, lay = where a point counts, thin = no leaves on wood thicker than that."""
+    seats = []                                                          # point, the way its twig runs, where its leaves look, is it the end of a twig
+    for p, d, thick, last in twigs(r, s, W, goals, **how):
+        if last:
+            seats.append((p, unit(d), unit(d) + out(p) * .6, True))
+        elif thick < thin and ok(p):
+            for _ in range(4):
+                o = unit(unit(np.cross(d, V(*r.normal(0, 1, 3)))) + unit(d) * .4 + out(p) * .5)
+                seats.append((p - d * r.random() + o * shoot, o, o + out(p) * .6, False))
+    at, spots = np.array([lay(p + unit(o) * shoot * .85) for p, _, o, _ in seats]), np.array([lay(p) for p in spots])
+    full, free = np.zeros(len(spots)), np.array([0.0 if last else 1.0 for *_, last in seats])
+    for _ in range(min(n, len(seats))):
+        i = int(free.argmin())
+        if free[i] > 0:
+            k = int(full.argmin())
+            i = int((np.linalg.norm(at - spots[k], axis=1) + 1e6 * (free > 1)).argmin())
+            full[k] += .3                                               # a spot nothing can reach isn't asked for ever
+        full += np.exp(-((spots - at[i]) ** 2).sum(1) / size ** 2)
+        free[i] = 9
+        p, d, o, last = seats[i]
+        flush(g, r, p, d, o, 6, leaf, wide, young if young and r.random() < .06 else strip, run, hang)
+        if not last:
+            g.dye = (98, 88, 58)
+            leafq(g, p - d * shoot * 1.07, d, unit(np.cross(d, V(0, 0, 1))) + V(0, 0, 1), shoot * 1.14, .035 + .08 * shoot, strip)      # the shoot, on edge
+            g.dye = None
+
+
 @prop
 def Mango():                                 # dark and round, 24 across, 21 high. Nothing sees you under it
     name = "Mango"
@@ -327,21 +431,24 @@ def Mango():                                 # dark and round, 24 across, 21 hig
     f, s, g = shp(name, "Foot", 9), shp(name, None, 16, along=2), shp(name, None, 9)
     P = [[V(1.25 * (1 + .6 * math.exp(-max(0, z) / .9) + .08 * math.cos(4 * a)) * math.cos(a), 1.25 * (1 + .6 * math.exp(-max(0, z) / .9) + .08 * math.cos(3 * a)) * math.sin(a), z) for a in np.arange(14) * 2 * math.pi / 14] for z in (-1.5, 0, .8, 2.4, 5, 7)]
     grid(f, P, BARK)
-    ends = []
-    for j in range(6):
-        a = j * 1.05 + r.uniform(-.2, .2)
-        p, d = limb(s, r, V(0, 0, 6.6), V(math.cos(a), math.sin(a), r.uniform(.5, 1.3)), 10, .6, BARK, .14, 0, 4, 7)
-        for i in (2, 3, 4):
-            b = a + r.uniform(-1.2, 1.2)
-            q, _ = limb(s, r, p[i], V(math.cos(b), math.sin(b), r.uniform(-.1, .7)), 4.5, .22, TWIG, .15, 0, 2, 5)
-            ends.append(q[-1])
-    for i in range(64):                                                 # a round skin of leaves
-        a, e = i * 2.4, math.asin(-.35 + 1.33 * (i + .5) / 64)
-        c = V(math.cos(a) * math.cos(e) * 10.4, math.sin(a) * math.cos(e) * 10.4, 12.2 + 8.4 * math.sin(e)) * 1.0 + V(*r.normal(0, .5, 3))
-        for _ in range(10):
-            p = c + V(*r.normal(0, 1.2, 3))
-            rosette(g, r, p, unit(p - V(0, 0, 11)) + V(*r.normal(0, .35, 3)), 6, 2.1, .56, MANGO2 if r.random() < .08 else MANGO)
-    h = House(name, 1)
+    grid(s, [P[5]] + [[p * V(q, q, 1) + V(x, -x, z) for p in P[5]] for q, x, z in ((.97, 0, .9), (.7, .05, 1.9), (.5, .1, 3))], BARK)      # the trunk goes on, and narrows to its middle bough
+    dome = Dome((0, 0, 12.3), 11.8, 9.3)
+    W = [[[V(.1, -.1, 9.6), V(.05, .2, 12), V(.35, .1, 15), V(.3, .3, 18), dome.skin(.8, 1.45, 1.2)], [.66, .5, .36, .22, .1], BARK, 6]]
+    for j in range(9):                                                  # five low limbs, and four steep ones between them
+        low = j < 5
+        a, e = (j * 1.257 if low else j * 1.571 + .5) + r.uniform(-.15, .15), r.uniform(-.02, .2) if low else r.uniform(.62, .82)
+        h, q = V(math.cos(a), math.sin(a), 0), dome.skin(a, e, 1.3)
+        p = bough(r, h * .5 + V(0, 0, 7.2) if low else h * .2 + V(0, 0, 8.6 + .5 * (j - 5)), h + V(0, 0, 1.1 if low else 1.5), q, dome.out(q) + V(0, 0, .25), 5, .03)
+        thick = [(.64 if low else .46) * (1 - i / 5) ** .8 + .06 for i in range(6)]
+        W.append([p, thick, BARK, 6])
+        for i, w in ((2, 1), (3, -1)) if low else ((3, 1),):
+            w *= 1 if j % 2 else -1
+            b = dome.skin(a + w * r.uniform(.4, .6), max(-.2, e + r.uniform(-.25, .4)), 1.2)
+            q = bough(r, p[i], unit(p[i + 1] - p[i]) + unit(b - p[i]) * .6, b, dome.out(b) + V(0, 0, .2), 3, .03)
+            W.append([[q[0], q[0] * .78 + q[1] * .22] + q[1:], [.8 * thick[i]] + [.6 * thick[i] * (1 - k / 3) ** .8 + .05 for k in range(4)], BARK, 4])      # with a collar where it leaves its limb
+    leafy(r, s, g, W, dome.spread(420, -.38, lambda: r.uniform(0, 2.2)), 526, dome.spread(1500, -.34, lambda: .7), dome.out, lambda p: dome.out(p) * 10.5,
+          2.4, .76, MANGO, ok=lambda p: dome.far(p) > .72, young=MANGO2, step=1.0, near=1.2, tol=.6)
+    House(name, 1)
     return [f, s, g]
 
 
@@ -408,11 +515,12 @@ def Banana():                                # three stems in one clump, 11 high
             c = lambda t: tip + d * l * (t * .9) + V(0, 0, l * (rise * .62 * t - (.62 if not dead else .85) * t * t))
             strip = BANANAOLD if dead or r.random() < .1 else BANANA
             v = (strip[0] + strip[1]) / 2
+            tube(g, [tip + d * .08 - V(0, 0, .35), c(.25) - V(0, 0, .02)], [.21, .02], BANANAOLD if dead else STALK, 3)      # its stalk, out of the top of the stem
             m, sags = 11, r.uniform(.25, .45) + (.5 if dead else 0)
             wave = r.uniform(0, 6)
             for q in range(m):                                          # from the rib to the edge, cut into strips
                 t0, t1 = .14 + .86 * q / m, .14 + .86 * (q + 1) / m
-                wide = lambda t: (.55 if dead else 1.15) * h / 7 * math.sin(math.pi * min(1, .16 + .8 * t)) ** .6      # a dead one has rolled itself up
+                wide = lambda t: (.55 if dead else 1.15) * h / 7 * math.sin(math.pi * min(1, .16 + .825 * t)) ** .6      # a dead one has rolled itself up
                 for e in (-1, 1):
                     sg = lambda t: (sags + .12 * math.sin(9 * t + wave + e)) * wide(t)
                     torn = r.random() < (.7 if dead else .28)
@@ -548,14 +656,12 @@ def Scrub():                                 # chaparro: a crooked bush with lea
     name = "Scrub"
     r = R(22)
     s, g = shp(name, None, 9), shp(name, None, 9)
+    dome, W = Dome((.4, .6, 3.2), 3.6, 2.7, ((.13, 2), (.10, 3))), []
     for j in range(5):
         a = j * 1.26 + r.uniform(-.3, .3)
-        p, _ = limb(s, r, V(.3 * math.cos(a), .3 * math.sin(a), -.3), V(math.cos(a), math.sin(a), 1.5), 5.4, .2, TWIG, .3, .05, 4, 5)
-        for i in (2, 3, 4):
-            q, _ = limb(s, r, p[i], V(*r.normal(0, 1, 2), .5), 1.8, .08, TWIG, .3, 0, 2, 4)
-            for _ in range(5):
-                c = q[-1] + V(*r.normal(0, .42, 3))
-                rosette(g, r, c, V(*r.normal(0, .5, 3)) + V(0, 0, .8), 6, .92, .40, SCRUB)
+        q = dome.skin(a, (.15, .8, .35, 1.0, .55)[j], .5)
+        W.append([bough(r, V(.3 * math.cos(a), .3 * math.sin(a), -.3), V(math.cos(a), math.sin(a), 1.5), q, dome.out(q) + V(0, 0, .3), 4, .07), [.2 * (1 - i / 4) ** .8 + .04 for i in range(5)], TWIG, 5])
+    leafy(r, s, g, W, dome.spread(46, -.6, lambda: r.uniform(0, 1.2)), 76, dome.spread(300, -.6, lambda: .3), dome.out, lambda p: p, .98, .42, SCRUB, shoot=.36, thin=.09, size=.75, run=.3, hang=.12, step=.6, near=.7, first=.2, tip=.03, tol=.2)
     return [s, g]
 
 
@@ -564,13 +670,20 @@ def ScrubHide():                             # a ring of it, 11 wide and 7 deep:
     name = "ScrubHide"
     r = R(23)
     s, g = shp(name, None, 9), shp(name, None, 9)
+    clear = lambda p: not (abs(p[0]) < 2.1 and abs(p[1]) < 1.7 and p[2] < 5.2) and not (abs(p[0]) < 1.0 and p[1] < 0 and 2.6 < p[2] < 4.5)      # where you sit, and the gap you look out of
+    domes, W = [], []
     for x, y in ((-4, -.6), (-3.2, 2.2), (0, 2.8), (3.3, 2.1), (4.1, -.7), (-2, -2.6), (2.1, -2.7)):
+        dome = Dome((x * 1.04, y * 1.04, 2.8), 2.1, r.uniform(2.6, 3.2), ((.10, 2), (.08, 3)))
+        domes.append(dome)
         for j in range(3):
-            a = j * 2.1 + r.uniform(-.4, .4)
-            p, _ = limb(s, r, V(x, y, -.3), V(math.cos(a), math.sin(a), 1.9), 5.8, .17, TWIG, .28, .05, 4, 4)
-            for i in (1, 2, 3, 4):
-                for _ in range(4):
-                    rosette(g, r, p[i] + V(*r.normal(0, .55, 3)), V(*r.normal(0, .5, 3)) + V(0, 0, .8), 6, .98, .42, SCRUB)
+            a = math.atan2(y, x) + (j - 1) * 1.7 + r.uniform(-.3, .3)
+            q = dome.skin(a, r.uniform(.5, 1.0), .4)
+            W.append([bough(r, V(x, y, -.3), V(math.cos(a), math.sin(a), 1.9), q, dome.out(q) + V(0, 0, .4), 3, .06), [.17 * (1 - i / 3) ** .8 + .04 for i in range(4)], TWIG, 4])
+    domes.append(Dome((0, -2.9, 1.2), 1.2, 1.3))                        # low leaves under the gap, on twigs of the two bushes beside it
+    near = lambda p: min(domes, key=lambda d: d.far(p))
+    ring = lambda n, deep: [p for d in domes for p in d.spread(n, -.85, deep) if clear(p) and near(p) is d and p[2] > .7]
+    leafy(r, s, g, W, ring(30, lambda: r.uniform(0, 1.0)), 318, ring(150, lambda: .2), lambda p: near(p).out(p), lambda p: p, 1.08, .48, SCRUB, shoot=.36, thin=.09, ok=lambda p: clear(p) and p[2] > .7,
+          size=.75, run=.3, hang=.12, step=.6, near=.85, first=.2, tip=.03, tol=.3)
     h = House(name, 3)
     h.mark("hide:Thicket", (0, 0, 0), 0, (4, 2.8, 5.2))
     return [s, g]
