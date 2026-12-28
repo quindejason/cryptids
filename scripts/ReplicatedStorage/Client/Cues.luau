@@ -26,7 +26,7 @@ local Do = {
 	Double = "Borrow a face",
 }
 -- The same for the second one, with the key that is its own
-local Do2 = { ElSilbon = "Whistle them slow", Wendigo = "Shriek, and see them breathe", Bigfoot = "Sniff for footprints", Krampus = "Open the list", Yeti = "Dig into the snow" }
+local Do2 = { ElSilbon = "Whistle them slow", Wendigo = "Shriek, and see them breathe", Bigfoot = "Sniff for footprints", Krampus = "Read who messed up", Yeti = "Dig into the snow" }
 local Take = { ElSilbon = "Into the sack", Krampus = "Into the basket" } -- somebody hurt is within reach
 -- Sounds of the map that survivors make, and what the monster reads. A word, never a name: it doesn't know who.
 local Known = {
@@ -87,6 +87,7 @@ local function near(char, reach)
 	return best
 end
 
+local wasReading = false
 local used, wasReady, readyAt, wasCasting = {}, false, 0, false -- used: how often this player has used each ability since they came
 -- What the monster could do now: action, words, words above, how much is left (0 to 1)
 local function moment(char, id)
@@ -128,6 +129,14 @@ local function moment(char, id)
 		return "Second", "Follow their breath", nil, math.clamp(left / View.info().Second.Seconds, 0, 1), false, true
 	end
 	local info = View.info()
+	local reads = (char:GetAttribute("Reading") or 0) - t -- Krampus and his list (Game/Naughty): the name as long as he sees them
+	if reads > 0 and not wasReading then
+		used[id .. "2"] = (used[id .. "2"] or 0) + 1
+	end
+	wasReading = reads > 0
+	if reads > 0 then
+		return "Second", char:GetAttribute("Listed") or "Gone", "On the list", math.clamp(reads / info.Second.Seconds, 0, 1), false, true
+	end
 	if char:GetAttribute("Masked") then -- the Skinwalker as somebody else: it can't hit anybody like that
 		local danger = Faces.danger()
 		return (danger or near(char, info.Reach + 6)) and "Ability" or nil, "Turn back", danger, nil, danger ~= nil
@@ -157,7 +166,7 @@ local function moment(char, id)
 		end
 		return "Ability", Do[id] or info.Ability.Name
 	end
-	if info.Second and (char:GetAttribute("SecondReadyAt") or 0) <= t and (used[id .. "2"] or 0) < LEARNED then
+	if info.Second and (id ~= "Krampus" or char:GetAttribute("Listed")) and (char:GetAttribute("SecondReadyAt") or 0) <= t and (used[id .. "2"] or 0) < LEARNED then
 		return "Second", Do2[id] or info.Second.Name
 	end
 	return nil

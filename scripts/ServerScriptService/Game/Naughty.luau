@@ -1,10 +1,8 @@
 --[[ The Naughty List, Krampus's second ability (Brady's list of 28 Dec 2026: "6 s, shows him who messed up a skill check most recently. His bells ring loudly meanwhile").
      There is always one name on it: whoever slipped last. They are told at once, so they can go somewhere else before he looks. While he reads, he sees that one
      through walls, and everybody hears where he is. Nobody has slipped yet = nothing to read, and the button says so.
+     It hangs in the slot for second abilities (Combat.Second, key R): that one does the waits, and the 8 s between it and the chain.
        Naughty.new(kit)      at the start of a round: listens to every slip (kit.onSlip, Game/Kit)
-       Naughty.can(c)        is he ready, and is there a name to read?
-       Naughty.use(c)        he reads. true = done
-     Attribute SecondReadyAt of his body: when he can do it again, like AbilityReadyAt. It and the chain are never used right after each other (Second.Apart).
      Seen by the others: attributes Listed (the name) and Reading (until when) of his body, effect "Naughty" (Client/Naughty). Numbers: Config.Cryptids.Krampus.Second.
      To take it out again: this file, Client/Naughty, On.Naughty in Client/Effects, Second in Config, and one line in Scenarios/Krampus. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,16 +12,11 @@ local Combat = require(script.Parent.Combat)
 local Effect = ReplicatedStorage.Remotes.Effect
 
 local Naughty = {}
+local kit = nil -- this round's
 local listed = nil -- the actor whose name stands there
 local reads = 0 -- until when he sees them (os.clock)
+local lonely = false -- a bot: nobody near for a while
 local FAR, ALONE = 95, 8 -- a bot reads when nobody has been that near for so many seconds
-
-local function ready(c, name, field, at)
-	if at > (c[field] or 0) then
-		c[field] = at
-		c.char:SetAttribute(name, workspace:GetServerTimeNow() + at - os.clock())
-	end
-end
 
 local function there(a) -- somebody he could still find
 	return a and a.alive and not a.beingKilled and not a.safe and a.char and a.char.Parent and not a.char:GetAttribute("Out")
@@ -37,9 +30,10 @@ local function write(a)
 	end
 end
 
-function Naughty.new(kit)
+function Naughty.new(of)
+	kit = of
 	write(nil)
-	reads = 0
+	reads, lonely = 0, false
 	local alone
 	kit.onSlip = function(a)
 		if a ~= listed and there(a) then
@@ -61,33 +55,29 @@ function Naughty.new(kit)
 			end
 		end
 		alone = alone or now
-		if now - alone > ALONE then
-			Naughty.use(c)
-		end
+		lonely = now - alone > ALONE
 		if now < reads and there(listed) then
 			kit.smelled = listed.root.Position -- Game/Bots goes there
 		end
 	end)
 end
 
-function Naughty.can(c)
-	local now = os.clock()
-	return there(listed) == true and Combat.live and c.alive and not (c.frozen or c.killing or c.windup or c.swing or c.turning or c.linked or c.flight or c.cast)
-		and now >= c.stunnedUntil and now >= (c.secondAt or 0)
+local List = {}
+Combat.Second.Krampus = List
+function List.can() -- is there a name to read?
+	return there(listed) == true
 end
-
-function Naughty.use(c)
-	if not Naughty.can(c) then
-		return false
-	end
-	local S, now = Config.Cryptids.Krampus.Second, os.clock()
-	reads = now + S.Seconds
-	ready(c, "SecondReadyAt", "secondAt", now + S.Cooldown)
-	ready(c, "AbilityReadyAt", "abilityAt", now + S.Apart)
+function List.bot(c)
+	return lonely and Combat.second(c)
+end
+function List.start(c)
+	local S = Config.Cryptids.Krampus.Second
+	reads = os.clock() + S.Seconds
 	local ends = workspace:GetServerTimeNow() + S.Seconds
 	listed.char:SetAttribute("SeenUntil", math.max(ends, listed.char:GetAttribute("SeenUntil") or 0)) -- Client/Senses
 	c.char:SetAttribute("Reading", ends)
 	Effect:FireAllClients("Naughty", c.char, listed.name, ends)
+	kit:hint(listed, "He reads your name. He sees you as long as his bells ring")
 	return true
 end
 
