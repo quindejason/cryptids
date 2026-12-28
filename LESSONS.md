@@ -220,3 +220,9 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **To tune a number in a running client, read it from a workspace attribute for the test,** then write the plain number back and compare the sums. A module cannot be patched once it is required.
 - **A message made up for a test must have every field the real one has,** or the error it causes looks like a bug of the game.
 - **`TestRole` counts from the next round.** Set it, stop the round, take the next.
+
+## From the board games in the hall (28 Dec 2026, each one seen)
+- **Words of a fixed size take two fifths of a phone's height.** The hall's two lines are 94 points high on a phone 374 high, so a rack above them had columns 31 points wide. Give the thing to tap three quarters of the height, put the words at the lower edge and the button beside it, and make that button narrow: the whole line is a button and would lie over the last column.
+- **A lathe profile that begins off the axis leaves a hole in the middle.** Close a turned disc with a flat piece at both ends (`poly`), or begin the profile on the axis.
+- **A local server with two clients is three more Studio windows.** With three open and 32 GB there was no room. Plan it for a moment when the others are closed, or leave it to two real people and say so.
+- **`user_mouse_input` takes the picture's own coordinates.** On PC: x as `WorldToViewportPoint` gives it, y minus 58. In the phone simulator: both as given. A tap on a button is safest by its path.

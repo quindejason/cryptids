@@ -111,3 +111,28 @@ For clicking in a capture: the picture is 1920 wide, the window may be wider (20
 - `R.errors()` clean but for one error of my own made-up message (it had no `all`; the real server always sends it).
 
 **Not seen:** the Ship lantern is so long that half of it hangs below the picture's edge (it did before; where a lantern hangs is `Client/Night`'s). The join window itself (only on a real server). Lamps in other players' hands. Everything on the list of the second run that needs two people.
+
+## Board games: more tables and four in a row (28 Dec 2026, from 14:22 ET)
+Brady, 28 Dec, 14:04 ET: "Add chess boards in the lobby and connect 4 that ppl can actually play with their friends and if no one sits on the other side u can play with a bot for ppl who r waiting". On screen the second game is called **four in a row**: the other name is a trademark.
+
+| Piece | Where | What it does |
+|---|---|---|
+| Any number of tables | `Game/Hall` (`games`), `Client/Hall` (`look`) | Every model in the lobby with two `Seat`s named `White` and `Black`, a part `Board` and the attribute `Play` ("Chess" or "Four") is a game of its own. The server tags it `HallGame` and writes the position on the model; every screen sets up the men of every table. Nothing has to be registered anywhere |
+| Rules of four in a row | `Shared/Four` | Seven columns, six rows, same shape as `Shared/Chess` (`new`, `find`, `move`, `over`, `text`, `pick`). The house takes a win, stops a win, does not set one up for you, and otherwise likes the middle. One move in seven it does not look at all (`SLEEPY`): that is what makes it beatable |
+| The rack on the screen | `Client/Hall` | Whoever sits looks straight at the rack. A disc of your colour hangs over the column the mouse is on; a click or a tap anywhere in the column drops it. The last disc carries a dot, the four that won a light each. On a phone the eyes come closer so that a column is 46 points wide (666 by 374), the words go to the lower edge and "Stand up" beside the rack |
+| The tables | `CinemaBuilders/HallGames` (list `SPOTS`), `ChessTable`, `FourTable` | Chess at (-45, 0, -11.8) and (45, 0, -11.8), by the hearth and across from it by the desk. Racks at (-37, 0, 15) and (37, 0, 15), on the open floor between the outer cases and the spiral stairs. Each table has a small warm light of its own |
+| The rack's model | `art/source/archive/four.py`, kit `ArchiveFour`; notes and pieces beside the builders | Built on the chess table's carcass: felt, a walnut rack with 42 round windows between two turned posts with brass knobs, spare discs at each player's hand. Discs: boxwood and red-stained, 512 faces each. **Not uploaded: the upload cannot be undone, and Brady has not answered in the thread yet** |
+
+Blender: `blender -b --factory-startup -t 3 --python-exit-code 1 -P archive/four.py -- <out folder> [look]` from `art/source` (with `look` it renders pictures, without it writes `ArchiveFour.glb`, `ArchiveFourNotes.luau`, `ArchiveFourPieces.luau`).
+
+**To put it into a place, once, in Edit** (kit `ArchiveGames` is already there):
+1. `require(ServerStorage.CinemaBuilders.HallGames:Clone())("Chess")`: builds `ChessTable` again in its place, with its light, and `ChessTable2` across the hall. Nothing else is touched.
+2. Later, when the kit `ArchiveFour` exists: bring it in and sort it as every kit, then `...HallGames:Clone())("Four")`.
+
+**Played, one person, my test copy (critic-wendigo, 14:38 to 15:25 ET, PC 2047 by 904 and phone 666 by 374):**
+- Four in a row with **stand-in discs and a rack of plain blocks made only in that copy** (not in the repo): sit down by key and by tap, a click and a tap drop a disc in the column pointed at, from both chairs; the house answers in about a second; a random game ends in "Four in a row. You lose." with the four lit; 8 seconds later the rack is empty and the house has begun; nonsense sent as a move (99, not a number, a text, 4.5) changes nothing; getting up empties the rack.
+- Chess after the rewrite: e2 to e4 by two clicks at the first table, the house answers; black against the house at the second table.
+- Round begins while I sit at a rack: stood up at "Pick", words gone, the phone's stick back.
+- `R.errors()` empty on both sides in every run.
+
+**Not tried:** two people at one table (three Studio windows were open and under 2 GB of memory free, a server with two clients needs three more), a gamepad (none connected, so the game never chose that layout), the real model in the hall, a draw in four in a row.

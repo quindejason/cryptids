@@ -1741,3 +1741,11 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 **The set on the game's page changed once more: five pictures, the same five on Roblox home.** YOU with the Wendigo, HUNT / HIDE, THAT'S YOU?, WHO WILL YOU BE TONIGHT?, IT'S YOUR FRIEND. Why: each one says that a player can be the monster.
 - New folder `art/ads/`: one zip with every ad picture. Brady runs the ads.
 - Leave the set alone for 7 days once the game is open to everybody. Ids: `art/ui/README.md`. Nothing in the game or in Studio changed.
+
+### 2026-12-28 15:35 ET | bradyf81's Claude (polish)
+**Board games in the hall: a second chess table, and four in a row written and played against the house.** Brady, 14:04 ET: chess boards and "connect 4" to play with friends, a bot for the empty chair.
+- **New:** `Shared/Four` (rules and the house's player), `CinemaBuilders/HallGames` (where the four tables stand), `CinemaBuilders/FourTable` with `ArchiveFourNotes` and `ArchiveFourPieces`, `art/source/archive/four.py`.
+- **Changed:** `Game/Hall` and `Client/Hall` play at every table in the lobby that carries a game, not at one chess table. `CinemaBuilders/ChessTable` takes a name and gives its table a small light. `art/source/archive/games.py`: the table's body is its own function, the chess table itself is the same.
+- **On screen it is "four in a row"**, never the trademark.
+- **Tested** in a test copy, one person, PC and phone size: chess at both tables, four in a row from both chairs with stand-in discs, a round beginning while seated. `method/builds/hall-games.md`, last section.
+- **Not tested:** two people at one table, a gamepad, the real model. **The model `ArchiveFour.glb` is not uploaded:** an upload cannot be taken back, and Brady has not answered in the thread yet. Until then no rack stands in any place; the scripts do nothing about it.
