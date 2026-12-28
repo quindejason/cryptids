@@ -1,0 +1,38 @@
+# The shared rules of a hunt, and how a monster uses them
+
+Built 28 Dec 2026 after Brady's playtest (`plan/PLAYTEST-RULES-2026-12-28.md`). One set for all monsters: change it here, never per map. "Tried" = seen in Studio with real keys, bots as the others. Nobody has tried any of it with real players or on a phone.
+
+## Second ability (tried: the Wendigo's and El Silbón's)
+- **Key:** R, L1 on a gamepad, a button on a phone. `Inputs.Cryptid.Second`, made in `Client/Keys`. F stays free: in a disguise it is the flashlight.
+- **To give a monster one:** `Config.Cryptids.<Id>.Second = { Name, Short, Icon, Cooldown, Tip, .. }` and in `Game/Combat`, at the block `Combat.Second = {}`: `Combat.Second.<Id> = { start, stop, can, bot }`, or `{ use = fn }` if it does its waits by itself (`Game/Scent`). What each one has to return is written there.
+- The button, its wait, "Cancel", the line at the bottom, the remote (`Actions.Second`) and the bots are there already. `Client/Effects` gets `On.Second(monster, id)` when it begins. The line that teaches it: `Do2` in `Client/Cues`.
+- On its body: `SecondReadyAt`, `CastSecond`. Ready when the hunt begins. The two abilities are always `Config.Apart` (8 s) apart, in both directions.
+- **Renamed:** the second chance of a caught survivor was `Combat.second`. It is `Combat.chance` now.
+
+## Breath (tried: the bar, the wait after a gasp, bots)
+- Whoever hides breathes, and hears it. Within 10 studs and with nothing solid between, the monster hears it too and sees where. Space (A) holds it for 7 s (`Config.Breath`). Out of air: a gasp that carries further.
+- `Breath.open(untilTime, range)` in `Game/Breath` makes everybody's breath count for a while, also outside a hiding place (the Wendigo's Hunger). Whoever holds it then walks at 40 % and can't run.
+- Attributes: `Breathes`, `Holding`, `Air`, `AirAt`, `AirRest`. Screen and sound: `Client/Breath`.
+- Space also climbs. While breath counts it climbs only for somebody who walks toward the thing.
+
+## Noises (seen: running and breathing)
+- **`Cues.heard(position, words, range, o)` is the only way to show a monster a noise.** It makes ring and word together. The sound has to reach as far as the sign. `o.key` = who made it: their next sign replaces the old one.
+- Words and ranges that every map shares: `Config.Noise`. Running (48 studs) and machines (tag `Noise`, attributes `On`, `Says`): `Client/Noises`, for every monster.
+
+## Hiding (not tried yet)
+- The monster can drag somebody out only once it knows: it saw them go in (8 s), heard them (6 s), or stood right there looking for 3 s. It is a prompt, never a blow. `Config.Hide`, `Game/Hides`.
+- Still to come: looking out through a gap, the move for it.
+
+## Movement (tried)
+- Nobody jumps or swims. One steady speed for every monster: take `Winded` out of yours. Things from 1.1 to 4.1 studs high are climbed with Space and can't be walked over, unless they lead up to something.
+- Water: 85 % for both sides, nothing deeper than a waist (`Game/Shore` walls deep water off by itself).
+
+## Light (seen on the Wendigo's map)
+- Every hunt is 0.22 darker (`DARKER` in `Client/Night`). With the flashlight on, survivors see 1.4 times further (`Config.Sight.Torch`).
+
+## Rounds (tried: hidden clock not)
+- `Config.Length`: minutes by the size of the lobby. Survivors see no clock, the monster wins when it runs out. No task before the monster is out.
+- **Coming next:** a skill check in every held job (`check` and `loud` in `Shared/Jobs`), and more and longer jobs by the size of the lobby (`Game/Anywhere`).
+
+## Signs (not tried yet)
+- `kit:marker(part, label, carrying, icon, him, { seen = true })`: no sign until a player has had it in view, and then only for them. `seen = "never"`: none for anybody.
