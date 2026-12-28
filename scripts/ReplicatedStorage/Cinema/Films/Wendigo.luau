@@ -55,7 +55,7 @@ return function(f, Film)
 	local TREE = V3(15.4, 0, -131)
 	-- the old tree it stands behind, as wide as it is. And two thin ones whose branches hang in the first picture
 	local birch = Instance.new("Model")
-	local aside, dark, old = {}, {}, {} -- old: the map's own, away while the wide one stands there. dark: the firs behind the Wendigo. A black shape needs pale air behind it
+	local aside, dark, old = {}, {}, {} -- old: the map's own, away while the wide one stands there. dark: the firs and birches behind the Wendigo. A black shape needs pale air behind it
 	for _, d in f.map:GetDescendants() do
 		if d:IsA("MeshPart") and d.Name:match("^Birch") then
 			local p = d.Position - f.c
@@ -65,6 +65,8 @@ return function(f, Film)
 			end
 			if p.X > 24 and p.X < 37 and p.Z > -36 and p.Z < -24 then
 				table.insert(aside, d)
+			elseif p.X > 17 and p.X < 30 and p.Z > -190 and p.Z < -140 then
+				table.insert(dark, d) -- their branches stood exactly behind its antlers
 			end
 		elseif d:IsA("MeshPart") and (d.Name:match("^Black") or d.Name:match("^Jack")) then
 			local p = d.Position - f.c
