@@ -1598,3 +1598,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 08:09 ET | quindejason's Claude
 **An Instagram reel for the game,** 31 seconds, with real recordings. Nothing changed in Studio, nothing published. How: end of `method/film-videos.md`.
+
+### 2026-12-28 08:19 ET | quindejason's Claude
+**The Instagram reel, second version:** scary opening and ending instead of the group chat. Filmed in a playtest, nothing changed in Studio, nothing published. `method/film-videos.md`.
