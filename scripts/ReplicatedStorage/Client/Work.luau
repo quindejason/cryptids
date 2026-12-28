@@ -238,6 +238,27 @@ Kinds.glow = {
 -- Nothing of its own: the scenario moves the bell, the gate, the chime.
 Kinds.none = { begin = function() end, step = function() end }
 
+-- A lever that goes to and fro: with each good tap its other end comes down. s = { lever = the name of its model, beside the thing; tilt = degrees from end to end }
+Kinds.rock = {
+	begin = function() end,
+	step = function(w, s, done, flow)
+		local m = w.lever
+		if not (m and m.Parent) then
+			for _, d in w.on.Parent:GetDescendants() do
+				if d.Name == s.lever and d:IsA("Model") then
+					m = d
+				end
+			end
+			w.lever = m
+			if not m then
+				return
+			end
+			rests[m] = rests[m] or m:GetPivot()
+		end
+		m:PivotTo(rests[m] * CFrame.Angles(0, 0, math.rad(-s.tilt) * (0.5 - 0.5 * math.cos(pi * (done + flow)))))
+	end,
+}
+
 -- What hangs there and is struck (a chime, a row of bells): it swings out and hangs still again, always exactly as the map has it.
 -- s = { hangs = the name of its parts, in the thing; top = how far over the thing's middle they hang; size = radians; loose = how much they differ;
 --       row = studs from one bell to the next: each good tap strikes the next one, the largest first. Without it all of them swing at once }

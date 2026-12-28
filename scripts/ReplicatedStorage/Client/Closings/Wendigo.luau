@@ -52,10 +52,12 @@ end
 -- the handcar rolls east into the storm, with everybody who reached it
 function Films.Cart(stage)
 	local parts = {}
+	local lever = stage.map.Props.Cart:FindFirstChild("Lever") -- it rocks with the two who pump. At rest it tips by 9 degrees (CinemaBuilders/Handcar)
+	local hub = lever and lever:GetPivot()
 	for _, d in stage.map.Props.Cart:GetDescendants() do
 		if d:IsA("BasePart") then
 			d.CanCollide = false
-			table.insert(parts, { d, d.CFrame })
+			table.insert(parts, { d, d.CFrame, lever and d.Parent == lever and hub:ToObjectSpace(d.CFrame) or nil })
 		end
 	end
 	-- two pump, the other two stand at the sides with their backs to them and keep watch: four people take all four sides of the deck, or they stand inside each other
@@ -67,7 +69,7 @@ function Films.Cart(stage)
 	stage.each(function(t)
 		local go = V3(0.4 * math.max(0, t - 0.4) ^ 2, 0, 0)
 		for _, p in parts do
-			p[1].CFrame = p[2] + go
+			p[1].CFrame = (p[3] and hub * ANG(0, 0, 0.22 * math.sin(t * 6) - 0.157) * p[3] or p[2]) + go
 		end
 		for i, r in riders do -- up and down, as they pump
 			r[1]:PivotTo((r[2] + go) * CF(0, i <= 2 and -0.25 + 0.25 * math.sin(t * 6 + i * math.pi) or 0, 0) * ANG(i <= 2 and -0.16 + 0.16 * math.sin(t * 6 + i * math.pi) or 0, 0, 0))

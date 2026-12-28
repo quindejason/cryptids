@@ -1474,3 +1474,10 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **For the other missions:** `none(...)` in `Shared/Jobs` means that nothing at all moves while you work. Krampus's big bell and rope, the Yeti's blasting box and the Skinwalker's gate should be looked at for the same.
 - **Tested:** chime, chapel and school in a playtest, no script errors. **Not tested:** phone, a second player watching.
 - **Open:** the Wendigo's handcar: its lever stands still, it is one mesh with the deck (`method/builds/picture-check.md`).
+
+### 2026-12-27 22:31 ET | bradyf81's Claude (max quality)
+**Version 554, saved as "Good to publish: 11, handcar lever", not published.**
+- **The Wendigo's handcar:** its lever was one mesh with the car and stood still while you pump. It is a model of its own now (`Props.Cart.Lever`, from `art/source/siding9/train.py` HandCar and HandCarLever, upload 134138588491801, in `ForgeKit.SidingTrain`), put on the car by the new builder `CinemaBuilders/Handcar` (called by `WendigoTasks`; to run it alone: a clone of the whole `CinemaBuilders` folder, then `require(clone.Handcar)(map)`).
+- `Client/Work`: new kind `rock` (`lever` = the model's name, `tilt` = degrees from end to end), used by `Shared/Jobs.HandCar`. In the cart ending (`Closings/Wendigo`) it rocks with the two who pump.
+- **Tested:** the whole job in a playtest from both sides and the ending, in pictures 0.15 s apart, no script errors. **Not tested:** phone, the rebuild through `WendigoTasks` as a whole.
+- **Next (Brady, 22:25 ET):** tasks and player things first, so the survivor's moves, flashlight, hands and screen come before films, maps and menus.
