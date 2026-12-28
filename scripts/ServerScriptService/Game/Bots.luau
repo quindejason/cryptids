@@ -296,6 +296,7 @@ function Bots.cryptid(actor, kit)
 	local reach = Config.Cryptids[actor.char:GetAttribute("CryptidId")].Reach * 0.68
 	local flies = actor.char:GetAttribute("CryptidId") == "Mothman"
 	local wears = actor.char:GetAttribute("CryptidId") == "Double"
+	local counts = actor.char:GetAttribute("CryptidId") == "ElSilbon" -- counting finds people and slows him down: not in the middle of a chase, where it cost him everybody he was after (28 Dec 2026)
 	-- Somebody in a house it can't get into: it stood at their window for the rest of the round. After a while it gives up and looks for the others, as a person would
 	local shunned, at, since = {}, nil, 0
 	local stood, still = actor.root.Position, os.clock()
@@ -373,6 +374,10 @@ function Bots.cryptid(actor, kit)
 				elseif actor.mask and d > 65 or not actor.mask and d > 30 and d < 50 and os.clock() - (actor.chasedAt or 0) > 6 and math.random() < 0.05 then
 					Combat.ability(actor)
 				end
+			elseif counts then
+				if d > 45 and os.clock() - (actor.chasedAt or 0) > 5 and math.random() < 0.05 then
+					Combat.ability(actor)
+				end
 			elseif d > 12 and d < (flies and 80 or 36) and math.random() < (flies and 0.4 or 0.12) then
 				face(actor, target.root.Position)
 				Combat.ability(actor)
@@ -390,6 +395,9 @@ function Bots.cryptid(actor, kit)
 			local haunts = kit.haunts and kit.haunts() or {}
 			local goal = kit.smelled or #haunts > 0 and math.random() < 0.7 and haunts[math.random(#haunts)] or points[math.random(#points)].Position
 			kit.smelled = nil
+			if counts then
+				Combat.ability(actor)
+			end
 			walk(actor, goal, 8, function()
 				for _, s in Actors.survivors() do
 					if os.clock() > (shunned[s] or 0) and not s.safe and not s.char:GetAttribute("Out") and distance(s.root.Position, actor.root.Position) < 85 then
