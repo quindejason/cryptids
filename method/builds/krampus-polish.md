@@ -50,14 +50,21 @@ See the list at the end, newest first.
 - [x] Hammering the attack: 9 studs a second. Walking: 16.
 - [x] A hand bell near every start: a chest stands within 20 studs of all three.
 
-**Next, in this order:**
-1. Attack, finisher and a basket for a whole player (in Blender, being made).
-2. Rounds with 2, 4 and 7 bots and a hunting monster, then the numbers.
-3. Closing films Mine and Lost, the opening film once in a real round.
-4. Pictures from both sides, PC and phone size.
-5. Hand over: `CHANGELOG`, `STATE`, `MESSAGES`, `krampus-map.md`, release the claim.
+**10:00 to 10:30 ET:**
+- [x] New swing (1.34 s, wind-up, blow, follow-through): hits exactly whom the twigs touch, 7.5 studs a second when hammered. When the chain snaps he stumbles over backwards onto one knee (`Topple`, `falls`). Seen from his eyes and from the side.
+- [x] Closing films rebuilt: his body is animated in them (`Bodies.extra`), Lost is measured from the boots, so it works wherever the house stands.
+- [x] Opening film recorded once in a real round of 4: nothing wrong seen, the slanted poles did not come back.
+- [x] The chain inside a house (the first one), at phone size from both sides, boots and shrine with touch controls.
+- [x] Lamps at boots, doors and shrines much weaker: with a torch beside them the snow was pure white. Hints stand above the skill check while somebody holds a job (`Client/Hud`, shared). No "Climb over" in closing films (`Client/Vault`, shared).
+- [x] Bots, chain with more time to break free: 7: 217 s, 3 left through the bell. 4: all 10 jobs, all lost at the bell. 2: 144 s, 3 of 6 jobs, nobody left. Bots don't dodge, hide or run away in time: don't tune from them alone.
 
-**Edit steps for the place (done in the test copy):** upload ids 100320539197393 (TirolHouses, all houses), then 122984859244001 (TirolHousesChurch, sorted over it into `TirolHouses`), 74951705111030 (KrampusList), 123072350181289 (ChainHook). `BenchTools.sort(id, name, kit)` for each, with a folder `ServerStorage.ForgeRaw` for the time being. Move `ForgeKit.KrampusList` to `ReplicatedStorage.Cinema.KrampusList` and `ForgeKit.ChainHook` to `ReplicatedStorage.Cinema.ChainHook`. Then run a copy of `CinemaBuilders.Krampus` with `(Vector3.new(14000, 0, 0), "Krampus")`.
+**Next, in this order:**
+1. Finisher and a basket for a whole player, birch out of the middle of his picture, `Acts.Pull` and `Acts.PullLow` (in Blender, being made).
+2. Bot rounds with 2, 4 and 7 once more, then the numbers.
+3. `DevTools.Blocked` on the map (fence and drift at the sleigh).
+4. Hand over: `CHANGELOG`, `STATE`, `MESSAGES`, `krampus-map.md`, release the claim.
+
+**Edit steps for the place (done in the test copy):** upload ids 100320539197393 (TirolHouses, all houses), then 122984859244001 (TirolHousesChurch, sorted over it into `TirolHouses`), 74951705111030 (KrampusList), 123072350181289 (ChainHook). `BenchTools.sort(id, name, kit)` for each, with a folder `ServerStorage.ForgeRaw` for the time being. Move `ForgeKit.KrampusList` to `ReplicatedStorage.Cinema.KrampusList` and `ForgeKit.ChainHook` to `ReplicatedStorage.Cinema.ChainHook`. Then run a copy of the folder `CinemaBuilders` and in it `Krampus` with `(Vector3.new(14000, 0, 0), "Krampus")`.
 
 **Good to know:** `TestPeace` as an attribute on `ServerScriptService.Game` also freezes a player who is the monster. Uploads belong to the group that owns the game.
 
