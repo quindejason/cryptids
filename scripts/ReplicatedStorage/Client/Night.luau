@@ -230,6 +230,9 @@ end
 -- The cryptid sees a little better in the dark than people do.
 local nightEye = View.make("PointLight", { Color = rgb(150, 160, 190), Range = 46, Brightness = 0.55, Shadows = false, Enabled = false }, View.make("Part", { Name = "NightEye", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one }, workspace))
 
+-- That one hangs 14 studs ahead: whatever is closer was lit from behind, and trunks, walls and ground right before its eyes stayed black (27 Dec 2026).
+local nightNear = View.make("PointLight", { Color = rgb(150, 156, 176), Range = 24, Brightness = 0.5, Shadows = false, Enabled = false }, View.make("Part", { Name = "NightNear", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one }, workspace))
+
 -- Bulbs that are about to go. Never more than two blinks a second.
 local bulbs = {}
 local rng = Random.new()
@@ -430,10 +433,12 @@ function Night.step(dt)
 		storm:step(camera, dt, gust)
 	end
 
-	nightEye.Enabled = monster
+	nightEye.Enabled, nightNear.Enabled = monster, monster
 	if monster then
 		nightEye.Brightness = 0.55 * (look.near or 1)
 		nightEye.Parent.CFrame = camera.CFrame * CFrame.new(0, 0, -14)
+		nightNear.Brightness = 0.5 * (look.near or 1) * (look.storm and 0.4 or 1) -- snow is bright enough
+		nightNear.Parent.CFrame = camera.CFrame * CFrame.new(0, 2.5, 2)
 	end
 
 	local seen = {}
