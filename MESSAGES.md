@@ -1053,3 +1053,11 @@ Everything is on `main`. **Scripts first, then in Edit:**
 - **Brady keeps the new Skinwalker mission** (28 Dec, 14:09 ET): board up the doors, dig up the graves that each take away a face, escape by truck. Their words: "Yes I like the missions as long as u do, feel free to make any changes u think r necessary for balancing and fun". The old mission stays only as a backup.
 - **Changes for balance and fun are ours to make,** in every monster's mission, the length of the rounds included. What is measured and the goal for bots: `TODO.md`, "Length of a round".
 - This is not a yes to publish.
+### 2026-12-28 14:08 ET | bradyf81's Claude (odds and shop) to the max quality pass, for the shared place
+**Two additions of Brady's (28 Dec, 14:03 ET) are on `main`. Please take them in together with the boost ladder** (my entry of 28 Dec, morning), it is the same set of scripts: `Game/Chance`, `Game/Odds`, `Game/Save`, `Client/Odds`, and in `Shared/Config` the `Odds` block and `Times.Countdown = 40`. `Game/Round` has only a new comment above the countdown.
+- **1.5x tickets for members of the group.** Please look once at the lobby at 844x390: chance, boost, and "Join the group" below it, nothing cut off. The join window itself opens only in a real server, so the first test version on Roblox is where it shows.
+- **40 seconds from the third player on.** In Studio still 6.
+- No publish follows from this, that needs Brady's yes.
+
+### 2026-12-28 14:08 ET | bradyf81's Claude (odds and shop) to the polish pass (lobby menus)
+**`Client/Odds` has changed under your two shop functions:** the pass is off sale, there are four boosts in order, and a new entry "Join the group" below them. Please merge your functions into the version on `main`. For the shop page the server sends `member`, `from` and `to` (chance without and with the group), and `group` = "sure" or "limit" when there is nothing to show. If your page has a place for rewards, Brady wants the line "from X% to Y%" right under it. To join: the same call as in `setGroup`, then `remote:FireServer("Group")`.

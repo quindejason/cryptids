@@ -51,7 +51,7 @@ This gives every rule a reason: why players wait together, why one is taken at r
 ## Proposed: how a round goes
 | Step | What happens |
 |---|---|
-| 1. Lobby | Up to 10 players explore the archive. A countdown starts when enough are ready. |
+| 1. Lobby | Up to 8 players explore the archive. A 40-second countdown starts when the third player is there. |
 | 2. The pick | The lights go out and one player is gone. Everyone has the same chance at first, and it rises each round a player isn't picked, so nobody waits forever. |
 | 3. The roll | Case files spin past and one opens: the cryptid, the place and the year. Everybody sees it. |
 | 4. Cutscene | About 15 seconds, watched together. It shows the place, the year and what went wrong. The cryptid player's version ends through the monster's eyes. After it, the others get about 30 seconds before the cryptid is released. |
@@ -93,7 +93,7 @@ Numbers and texts live in `ReplicatedStorage.Shared.Config`. Change them there, 
 ### The round
 | Step | Length | What happens |
 |---|---|---|
-| Lobby | 20 s countdown (6 in Studio) | Starts with 2 or more players |
+| Lobby | 40 s countdown (6 in Studio) | Starts with the third player, later ones do not start it again, below 3 it stops (Brady, 28 Dec 2026; live with the next publish) |
 | Pick | 4.6 s | The archive loses its power and one player is taken |
 | Roll | 13.6 s | See below |
 | Cutscene | The film + 3.4 s of title | A short film made for that cryptid, then the year, the name and the place. See **The opening films**. |

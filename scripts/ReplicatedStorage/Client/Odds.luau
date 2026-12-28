@@ -1,11 +1,13 @@
---[[ The lobby's right edge: your chance to be the monster, and below it the pass and the next one of the four boosts. Nothing else (Brady, 26 Dec:
-     "js show the player their percentage on the side, and then have the two things below"). Whoever owns the pass has a small sign
+--[[ The lobby's right edge: your chance to be the monster, below it the next one of the four boosts, and what the group gives. Nothing else (Brady, 26 Dec:
+     "js show the player their percentage on the side, and then have the two things below"; 28 Dec, the group: "it says under the
+     rewards that ur odds go from this to that"). The pass is only there while it is for sale. Whoever owns the pass has a small sign
      over their head in the lobby, so that the others know why. Every number comes from the server (Game/Odds), and it is the one
      the draw uses.
      It looks like the rest of the screen in a round (Hud): ivory letters straight on the picture and one thin line. No boxes, Brady:
      "they need to be more lowk ... too dam blocky, it doesnt fit into our story at all".
      Roblox wants to see before every purchase what it changes, in numbers: that is "12.5% > 15.2%" on the boost and "2x" on the pass.
      Don't take them away while something is for sale. The pass has no percentages: they are only true for the next draw (Brady). ]]
+local GroupService = game:GetService("GroupService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -45,15 +47,15 @@ View.tag(inner, 14, { Size = UDim2.new(1, 0, 0, 18), LayoutOrder = 1, TextXAlign
 local big = View.say(inner, 34, { Size = UDim2.new(1, 0, 0, 40), LayoutOrder = 2, TextXAlignment = Right, TextWrapped = false })
 local under = View.tag(inner, 14, { Size = UDim2.new(1, 0, 0, 18), LayoutOrder = 3, TextXAlignment = Right, TextTransparency = 0.3, TextWrapped = false, Visible = false })
 
--- Something to buy: its name and price, and below it, quieter, what it does. All of it can be pressed.
-local function offer(order, name)
+-- Something to buy or to do: its name and price, and below it, quieter, what it does. All of it can be pressed. press: what happens then
+local function offer(order, name, press)
 	local b = View.make("TextButton", { Name = name, Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 70), LayoutOrder = order, Visible = false }, inner)
 	local title = View.say(b, 18, { Position = UDim2.fromOffset(0, 12), Size = UDim2.new(1, 0, 0, 22), TextXAlignment = Right, TextWrapped = false, RichText = true })
 	local what = View.tag(b, 14, { Position = UDim2.fromOffset(0, 34), Size = UDim2.new(1, 0, 0, 36), TextXAlignment = Right, TextYAlignment = Enum.TextYAlignment.Top })
-	local over = false
+	local over, have = false, false -- have: it is theirs already, bright but nothing to press
 	local function light()
-		title.TextTransparency = not b.Active and 0.55 or over and 0 or 0.05
-		what.TextTransparency = not b.Active and 0.6 or over and 0 or 0.22
+		title.TextTransparency = not b.Active and not have and 0.55 or over and 0 or 0.05
+		what.TextTransparency = not b.Active and not have and 0.6 or over and 0 or 0.22
 	end
 	b.MouseEnter:Connect(function()
 		over = true
@@ -66,17 +68,37 @@ local function offer(order, name)
 	b.Activated:Connect(function()
 		if b.Active then
 			Sounds.play("Type", 0.4)
-			remote:FireServer(name, name == "Boost" and now and now.step and now.step + 1 or nil)
+			if press then
+				press()
+			else
+				remote:FireServer(name, name == "Boost" and now and now.step and now.step + 1 or nil)
+			end
 		end
 	end)
-	return function(shown, text, line, robux, on)
-		b.Visible, b.Active = shown, on
-		title.Text = on and text .. '<font transparency="0.35">    ' .. ROBUX .. (robux or "") .. "</font>" or text
+	return function(shown, text, line, robux, on, theirs)
+		b.Visible, b.Active, have = shown, on, theirs == true
+		title.Text = on and robux and text .. '<font transparency="0.35">    ' .. ROBUX .. robux .. "</font>" or text
 		what.Text = line
 		light()
 	end
 end
+local draw
+local asked = false -- Roblox's window for joining is open, or somebody of the group still has to say yes
 local setPass, setBoost = offer(4, "Pass"), offer(5, "Boost")
+local setGroup = offer(6, "Group", function()
+	if asked then
+		return
+	end
+	asked = true
+	local ok, got = pcall(GroupService.PromptJoinAsync, GroupService, C.Group.Id)
+	asked = ok and got == Enum.GroupMembershipStatus.JoinRequestPending
+	if ok and (got == Enum.GroupMembershipStatus.Joined or got == Enum.GroupMembershipStatus.AlreadyMember) then
+		remote:FireServer("Group") -- the server looks for itself
+	end
+	if now then
+		draw(now)
+	end
+end)
 
 -- The sign over whoever owns the pass, only in the lobby
 local signs = {} -- player -> BillboardGui
@@ -109,7 +131,7 @@ local Why = {
 	small = "Too little change right now.\nYour chance grows every round",
 }
 
-local function draw(o)
+function draw(o)
 	big.Text = short(o.chance)
 	under.Visible = o.why ~= nil
 	under.Text = o.why == "waits" and "Somebody waited longer" or "You waited the longest"
@@ -118,6 +140,13 @@ local function draw(o)
 	local n = math.min((o.step or 0) + 1, all)
 	local line = o.more and short(o.chance) .. " > " .. short(o.more) .. "\nStacks until you are the monster" or Why[o.no] or ""
 	setBoost(o.shop == true and (price.Ladder[n] ~= nil or o.no == "all"), "Boost Odds " .. n .. "/" .. all, line, price.Ladder[n], o.more ~= nil and price.Ladder[n] ~= nil)
+	local tickets = C.Group.Times .. "x tickets"
+	local change = o.group == "sure" and "Not needed for this draw" or o.group == "limit" and "Your chance is already as high as\nit goes in this lobby" or o.from and short(o.from) .. " > " .. short(o.to) or ""
+	if o.member then
+		setGroup(true, "Group reward", tickets .. ", yours\n" .. change, nil, false, true)
+	else
+		setGroup(true, "Join the group", tickets .. " while you are in it\n" .. (asked and "Your request is on its way" or change), nil, not asked)
+	end
 end
 
 remote.OnClientEvent:Connect(function(o)

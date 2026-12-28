@@ -205,3 +205,5 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **`WorkBench.still()` holds the bots until the play test stops,** also in later rounds. Stop and start before bot rounds.
 - **With several Studio windows open, the newest recording may be another window's.** Its file name begins with the process id.
 - **A made-up number for "when the screen goes dark" belongs to the old animation.** When a move is retimed, look for every time that hangs on it: sounds, darkness, camera, the server's end.
+
+- **Who is in the group, right after joining** (28 Dec 2026, read in Roblox's pages, not yet seen in a live server): `Player:IsInGroupAsync` on the server remembers its answer for about a minute, and only the client that showed `PromptJoinAsync` forgets it. So the client only says "look again", and the server asks `GroupService:GetGroupsAsync`, a few times if needed. Never believe the client.

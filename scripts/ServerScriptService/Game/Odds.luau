@@ -17,7 +17,11 @@
      would leave until they get the monster they like.
      A private server draws from the misses of that visit. It saves nothing, uses no boosts and sells none, so nobody can collect
      tickets there with friends who don't play.
+     Members of the game's group have Config.Odds.Group.Times as many tickets, in private servers too: it is free, never used up, and gone
+     when they leave the group. Only the server says who is a member. Client/Odds shows Roblox's own window for joining and then says
+     "Group", which is no more than a hint to look again now.
      For the lobby (Client/Odds): the RemoteEvent Remotes.Odds, once a player when something changed. ]]
+local GroupService = game:GetService("GroupService")
 local HttpService = game:GetService("HttpService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
@@ -40,6 +44,7 @@ local seated
 local turn -- the draw of this round: { id, monster, seat, twice, used, loose, counted }
 local walked = {} -- player -> { at, far }: did they play, or only stand there
 local told, asked = {}, {}
+local member, looking = {}, {} -- in the group; a look at Roblox is on its way
 local tryPass = {} -- Studio while nothing is for sale: who pressed the button
 
 local remote = Instance.new("RemoteEvent")
@@ -65,14 +70,28 @@ local function times(steps)
 	return x
 end
 
+-- GetGroupsAsync, because IsInGroupAsync remembers its answer for a minute: whoever has just joined would have to wait. No answer: what
+-- was known before stays.
+local function look(player)
+	local ok, groups = pcall(GroupService.GetGroupsAsync, GroupService, player.UserId)
+	if ok and player.Parent then
+		local is = false
+		for _, g in groups do
+			is = is or g.Id == C.Group.Id
+		end
+		member[player] = is or nil
+	end
+end
+
 local function rowsOf(players)
 	local rows = {}
 	for i, p in players do
 		local r = Save.get(p)
+		local group = member[p] and C.Group.Times or 1
 		if private then
-			rows[i] = { misses = visit[p.UserId] or 0, boosts = 0 }
+			rows[i] = { misses = visit[p.UserId] or 0, boosts = 0, times = group }
 		else
-			rows[i] = { misses = r and r.misses or 0, boosts = r and r.boosts or 0, times = times(stepsOf(r)), second = hasPass(p) and second(r) or nil }
+			rows[i] = { misses = r and r.misses or 0, boosts = r and r.boosts or 0, times = times(stepsOf(r)) * group, second = hasPass(p) and second(r) or nil }
 		end
 	end
 	return rows
@@ -184,7 +203,7 @@ local function left(player)
 			end
 		end)
 	end
-	told[player], asked[player], tryPass[player], walked[player] = nil, nil, nil, nil
+	told[player], asked[player], tryPass[player], walked[player], member[player], looking[player] = nil, nil, nil, nil, nil, nil
 end
 
 local function walk()
@@ -207,6 +226,17 @@ local function sight(players, rows, chances, sure, i, all)
 		out.escapes = record.escapes
 	end
 	out.why = sure and (chances[i] > 0 and "sure" or "waits") or nil
+	-- The group: their chance without it and with it, in this lobby, with everything else they have
+	out.member = member[p] == true
+	if sure then
+		out.group = "sure"
+	else
+		out.from = out.member and Chance.after(rows, i, C, 1 / C.Group.Times) or chances[i]
+		out.to = out.member and chances[i] or Chance.after(rows, i, C, C.Group.Times)
+		if out.to - out.from < 0.001 then
+			out.group = "limit"
+		end
+	end
 	if (C.Selling or studio) and not private and record and Shop.lucky(p) then
 		out.shop = true
 		local next = C.Ladder[out.step + 1]
@@ -307,6 +337,22 @@ function Asks.Pass(player)
 	end
 end
 
+-- They say they have just joined. Roblox can need a moment until its list has them, so a few looks. Nothing they say is believed.
+function Asks.Group(player)
+	if member[player] or looking[player] then
+		return
+	end
+	looking[player] = true
+	for try = 1, 5 do
+		look(player)
+		if member[player] or not player.Parent then
+			break
+		end
+		task.wait(try * 2)
+	end
+	looking[player] = nil
+end
+
 -- A free boost of the old kind, for a reward. id: a name for this one reward, so that it is never given twice.
 function Odds.give(player, id, many)
 	Save.change(player.UserId, id, function(r)
@@ -324,6 +370,15 @@ function Odds.start(who)
 	end
 	Shop.start()
 	Players.PlayerRemoving:Connect(left)
+	Players.PlayerAdded:Connect(look)
+	task.spawn(function() -- who joined or left the group on the website meanwhile
+		while true do
+			for _, p in Players:GetPlayers() do
+				task.spawn(look, p)
+			end
+			task.wait(C.Group.Look)
+		end
+	end)
 	remote.OnServerEvent:Connect(function(player, name, value)
 		local now = os.clock()
 		if type(name) == "string" and Asks[name] and now - (asked[player] or -1) > 0.3 then
