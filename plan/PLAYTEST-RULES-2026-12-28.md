@@ -1,0 +1,83 @@
+# Who's Hunting You Tonight? (Cryptids): Brady's playtest rules, night of 27-28 Dec 2026
+
+Newest rules. They win over older notes in the repo, the vault or memory. "Brady" = said by Brady. "Claude" = the coordinator's pick or reading, may be tuned with a reason. Players must never see the name Cryptids.
+
+## 1. Movement and chases (all maps, all monsters)
+- Brady: monsters have NO sprint (the approved sprint with stamina is scrapped). One steady speed: slower than a sprinting survivor, faster than a walking one. Brady's 15% / 30% were examples, "make it ur own numbers".
+- Claude: survivor walk 10.5, sprint 19.5 (8 s stamina), winded jog 13.5. Monster about 17 (already so today), always above the winded jog. Tune from test rounds, small differences per monster allowed.
+- Brady: NO jumping, for survivors or monsters. Low things such as benches are vaulted, never walked up and over.
+- Brady: a vault is much slower when out of stamina, so looping ends when stamina ends.
+- Brady: an attack must never be a faster way to travel than walking (the Wendigo's lunge is today). Measure attack-spam distance over 20 s against walking, for every monster.
+- Brady: monsters may walk through water, with the same small slowdown survivors get. No water deeper than a survivor's waist, nobody ever swims. Replaces "monsters must not enter water".
+- Brady: looping is far too strong for survivors and must not be abusable (Claude's reading of "way too hard to loop the monster": hard for the monster).
+
+## 2. Buildings, props, maps
+- Brady: every entrance of basically every building is big enough for the monster. El Silbón's map: the bamboo-front hut by the sea lets him in through no entrance.
+- Brady: SOME buildings get a window survivors can vault to loop; winded survivors get caught there.
+- Brady: fewer props. Props are large and there for counterplay (vault, block sight, hide). No small ones scattered where people walk.
+- Claude: small dressing is fine on walls, shelves, roofs and out of reach, never in a walking path.
+- Brady: tasks spread as far apart as possible. On the Wendigo map everyone spawns at the train, away from every task.
+- Brady: Wendigo train cars: either closed to players or open to him. Claude: close them, except what the escape needs.
+- Brady: night maps SLIGHTLY darker. Day maps at least overcast with some fog. El Silbón's own view was a bit too bright; he may see better in the dark, but less than now.
+- Brady: light strings over El Silbón's square hung in the air (fixed in Studio, not live). The big tree's branches end bare.
+- Brady: Wendigo cabin, bunk bed stands in front of a closet and through a window frame (screenshot 28 Dec 00:59 ET). The clipping scan must learn to find this: furniture blocking doors, closets or windows, and furniture through frames.
+
+## 3. Rounds and balance
+- Brady: equally balanced with 2 survivors and with 7, without ridiculously long rounds. Exact times are Claude's call.
+- Brady: survivors see no round timer. If time runs out, the MONSTER wins.
+- Brady's starting numbers: limit 10 min (2 survivors) to 25 (7), intended 7 to 15.
+- Claude's pick, because caught players have to wait: intended / limit in minutes = 2: 7/10, 3: 8/12, 4: 9.5/14, 5: 11/16, 6: 12/18, 7: 13/20.
+- Brady: slightly more tasks AND longer tasks, with a simple skill check in everything, digging people out included. Player must still notice the monster (older rule: no camera takeover).
+- Brady: tasks are pretty loud, louder when messed up. Escape tasks (powering the train) are VERY loud, heard across the map, and take a bit longer.
+- Brady: no task can start before the monster has spawned. The monster has its ability ready the moment it spawns.
+- Brady: every noise that gets the small orange circle also gets a mark saying what the noise was.
+
+## 4. Finding things
+- Brady: where players must LOOK for things, nothing is marked until a player has seen it with their own eyes, and then only for that player. Players should have reasons to call out and to follow voices.
+- Brady, Wendigo: the lost people are never marked. Only show WHO called and from which DIRECTION.
+- Brady, Wendigo: calling out must be worth more. More people to save, more than there are signal fires.
+- Brady, Wendigo: remove ALL conductor voice lines (asked twice).
+- Brady: everything interactable is highlighted at least when it can be used. Chests when near. Hiding spots only when close and looking at them.
+
+## 5. Hiding
+- Brady: some spots are better than others. A monster right at an occupied spot gets a prompt and rips the player out. That is NOT an attack; it must attack separately.
+- Brady: the hidden body is really there and visible, but spots hide it pretty well: noticed only when really looking hard.
+- Brady: from inside, the view is a peek: door crack, slats, brush. Not everything.
+- Brady: hiding too long = breathing heard close by.
+- Claude: a short real chance to run after being pulled out.
+
+## 6. Monsters
+- Brady: every monster gets a SECOND ability. One active thing plus something simpler, such as a self-buff, is fine. Cool, fair, fun for both sides, not complicated.
+- Brady: build it into the next monsters now. For the Wendigo and El Silbón write proposals only; they are built with Brady when awake.
+- El Silbón: sack doesn't sit well in his hand; the tail of the sack wiggles too much; when dragging someone in, the sack is squished and must be longer and larger. His whistle must NOT change with distance to players (unfair for them to be given away or tricked by it).
+- All ability, attack and movement animations and models: Blender, effort extra (xhigh).
+
+## 7. Films
+- Brady: shorter opening films. Players who skip go to a small place where they can run around until the rest are ready.
+
+## 8. Lobby, UI, joining
+- Settings menu. Icons on the buttons. Bottom-left UI smaller. Sit on lobby chairs. Playable chess table. Evidence icon, menus, loading screen (already in work).
+- Group join and like, and Roblox Plus: small physical SIGNS, not UI, with a reward (both games, after checking what Roblox allows).
+- Joining: prefer servers not in a round, then the one closest to finishing. Someone who joins mid-round must have something fun at once: lobby things to do, explore, small Easter eggs, or spectating. First-timers matter most.
+- Cosmetics, flashlights for example, need more work.
+
+## 9. Shop
+- Start with minimal monetization. Boosts, bought in order, stacking, all reset when you become the monster: 5 R$ = tickets x1.25, 15 = x1.5, 39 = x2, 99 = x2. Show how much each one changes your odds BEFORE buying.
+- The 2x Odds pass goes off sale (Brady leaned to scrapping it; owners keep it).
+- Private servers 99 R$.
+- Later ideas must be cool and worth the money.
+
+## 10. Who works where
+- Jason: Skinwalker. Harry: Deep Giants. Check their latest work first and adjust to it.
+- No publishing without Brady's yes. Save tested versions as "Good to publish".
+- Effort: building and fixing on high; screenshots, final checks, animation and model fixes on extra (xhigh).
+- Every check, prompt and idea Brady ever gave (vault CHECKS.md) applies to every monster and map.
+
+## 11. Second abilities (Claude's picks, shown to Brady 28 Dec 04:06 ET)
+One button, a short buff, one clear downside. On top of the first ability. Numbers are starting values.
+- Krampus, The Naughty List (BUILD): 6 s, shows him who messed up a skill check most recently. His bells ring loudly meanwhile.
+- Bigfoot, Rampage (BUILD): 6 s, smashes through fences, windows and whatever is vaulted, without slowing. Turns badly, out of breath after. What he breaks must not block or ruin the mission.
+- Yeti, Ice Coat (BUILD): 8 s, flares and items don't work and downhill doesn't slow him. Loud cracking steps.
+- El Silbon, Held Breath (WAIT for Brady's yes): 10 s, no whistle, silent steps. Then one long whistle the whole map hears.
+- Wendigo, Hunger (WAIT for Brady's yes): 8 s, slightly faster, sees the breath of people near him through the storm. Slow for a few seconds after, fire ends it.
+The older budget "one ability per monster" (monster-styles.md) is replaced by two for every monster.

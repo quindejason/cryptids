@@ -86,7 +86,7 @@ Measured in the place on 26 Dec: distance from each spot to the next one of its 
 | **Mothman** | Old mission, gets replaced | | | | Crossing the river |
 
 **What we change, the most important first**
-1. **Every ability gets an answer that takes timing.** Bigfoot's ground slam had none, everybody near was slowed. Now you jump as the dust reaches you (built, 26 Dec). Mothman's dive: whoever runs out of the circle in time gets away (being measured).
+1. **Every ability gets an answer that takes timing.** Bigfoot's ground slam had none, everybody near was slowed. Now you jump as the dust reaches you (built, 26 Dec; **replaced 28 Dec: no jumping**, it needs a new answer). Mothman's dive: whoever runs out of the circle in time gets away (being measured).
 2. **Krampus:** boots spread over the whole new village, four bells far apart, he is driven out.
 3. **Bigfoot:** a second way out far from the truck.
 4. **Something to pull down, jump or hide in every 60 to 70 studs** on the Wendigo's, Yeti's, Krampus's and Mothman's maps, as in Caño Callado. For the maps thread.
