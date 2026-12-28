@@ -284,8 +284,8 @@ local function coil(monster, share) -- share: how much of it is on the belt
 	end
 	local seen, there = math.ceil(min(share, 1) * COIL), share > 0.99
 	if seen ~= list.seen then
-		for i, p in ipairs(list) do
-			p.Transparency = i <= seen and 0 or 1
+		for i = 1, #list do
+			list[i].Transparency = i <= seen and 0 or 1
 		end
 		list.seen = seen
 	end
@@ -623,30 +623,27 @@ end
 ---------------------------------------------------------------- on somebody
 -- How far it is from the middle of them to their skin, that way: a body is a box with round corners.
 local function skin(dx, dz, size)
-	return 1 / ((math.abs(dx) / (size.X / 2 + 0.1)) ^ 4 + (math.abs(dz) / (size.Z / 2 + 0.1)) ^ 4) ^ 0.25
+	return 1 / ((math.abs(dx) / (size.X / 2 + 0.17)) ^ 4 + (math.abs(dz) / (size.Z / 2 + 0.17)) ^ 4) ^ 0.25
 end
 local LOOPS = 20 -- links around them
 -- Twice round their chest, from the front, where the chain comes from, down to the hook, which lies across it and holds the chain.
-local function wrap(c, cf, size, w0)
-	local w, high = w0, 0.3
-	for i = 0, LOOPS do
-		local k = clamp((c.t - i * 0.011) / 0.09, 0, 1)
+-- off: how far they have come off again, 0 to 1: they open, slide down and are pulled away one after the other.
+local function wrap(c, cf, size, w0, off)
+	local w, high = w0, 0.3 - 1.6 * off * off
+	for i = 0, LOOPS - 1 do
+		local k = off > 0 and (i / LOOPS > 1.2 * off and 1 - 0.8 * off or 0) or clamp((c.t - i * 0.011) / 0.09, 0, 1)
 		local dx, dz = cos(w), sin(w)
 		local r = skin(dx, dz, size)
 		local next = w + GAP / r
 		local a = V3(dx * r, 0, dz * r)
 		local r2 = skin(cos(next), sin(next), size)
 		local b = V3(cos(next) * r2, 0, sin(next) * r2)
-		if i == LOOPS then
-			return cf * CFrame.lookAlong(a + V3(0, high * size.Y * 0.5, 0), b - a), k
-		end
 		if k > 0 and i > 0 then
 			local wide = 1 + 0.9 * (1 - k)
 			put(c.links, cf * CFrame.lookAlong(a * wide + V3(0, high * size.Y * 0.5, 0), b - a) * CFrame.Angles(0, pi / 2, 0) * CFrame.Angles(i % 2 * pi / 2 + 0.6, 0, 0), 0.8)
 		end
 		w, high = next, high - 0.035
 	end
-	return cf, 0
 end
 
 ---------------------------------------------------------------- frame by frame
@@ -669,9 +666,9 @@ local function whirling(monster, c, hand, goals, dt)
 		return unit((-UP):Lerp(across * cos(v) + ahead * sin(v), swung))
 	end
 	-- a low roof or a wall beside him: the chain is shorter there
-	local wall = blocked(hand, hand + way(0) * (reach + 0.6))
-	local free = wall and max(0.8, wall.Distance - 0.6) or reach
-	c.free += (free - c.free) * (1 - exp(-(free < c.free and 60 or 8) * dt))
+	local wall = blocked(hand, hand + way(0) * (reach + HOOK + 0.3))
+	local free = wall and max(0.5, wall.Distance - HOOK - 0.3) or reach
+	c.free = free < c.free and free or c.free + (free - c.free) * (1 - exp(-8 * dt))
 	pay(c, 0.6 + (min(reach, c.free) - 0.6) * smooth(0.12, 0.34, k))
 	for i = 1, ROW do -- the end of it drags behind the hand
 		local s = (i - 1) / (ROW - 1)
@@ -699,6 +696,8 @@ local function stepChain(monster, c, dt)
 			local behind = regrip(c, handOf(monster, side))
 			if c.phase == "drop" or c.phase == "back" then
 				pay(c, c.out - behind)
+			elseif c.phase == "held" then
+				c.slack -= behind
 			end
 		end
 		c.pulls = (c.pulls or 0) + 1
@@ -733,6 +732,7 @@ local function stepChain(monster, c, dt)
 			goals[i] = hand + way * ((i - 1) / (ROW - 1))
 		end
 		lead, more.hold = 0.22, eyeOf
+		more.floor = c.out > 12 and ground(c, dt) or nil -- far out it hangs down to the ground, not into it
 		c.tip = tip
 		if c.t > (A.Range + A.Far) / A.Speed + 0.6 then
 			away(monster, c)
@@ -749,11 +749,12 @@ local function stepChain(monster, c, dt)
 			c.w0 = c.w0 and c.w0 + ((w0 - c.w0 + pi) % (2 * pi) - pi) * (1 - exp(-12 * dt)) or w0 -- they turn round in it: the chain slides after
 			local r = skin(cos(c.w0), sin(c.w0), box) + 0.12
 			local knot = cf * V3(cos(c.w0) * r, 0.15 * box.Y, sin(c.w0) * r)
-			-- the hook: on the last of the loops, across their chest, the claw round the tight chain
-			local ends, k = wrap(c, cf, box, c.w0)
-			claw = cf * CFrame.lookAlong(V3(cos(c.w0 - 0.5) * (r + 0.1), 0.02 * box.Y, sin(c.w0 - 0.5) * (r + 0.1)), V3(-sin(c.w0), 0, cos(c.w0))) * CFrame.Angles(0, pi / 2, 0)
+			-- the hook: its shank on their chest, and its claw stands out and is hooked round the tight chain, so nothing slips
+			wrap(c, cf, box, c.w0, 0)
+			local out, beside = V3(cos(c.w0), 0, sin(c.w0)), V3(-sin(c.w0), 0, cos(c.w0))
+			claw = cf * CFrame.fromMatrix(out * (r + 0.08) - beside * 0.85 + V3(0, 0.15 * box.Y, 0), beside, out, beside:Cross(out)) * CFrame.Angles(0.25, 0, 0)
 			c.seat = min(1, (c.seat or 0) + dt / 0.1)
-			claw = ends and k and claw
+			c.worn = { torso, c.w0, 0 }
 			-- tight, round every corner. What is still loose of the throw runs out in a moment
 			local bends = path(c, hand, knot)
 			local legs, far = { hand }, 0
@@ -796,7 +797,9 @@ local function stepChain(monster, c, dt)
 			if snag then -- where it saws at something, it throws sparks
 				c.saw = c.saw or sparks()
 				c.saw.CFrame = CF(snag)
-				c.saw.Sparks:Emit(2)
+				if math.random() < dt * 40 then
+					c.saw.Sparks:Emit(3)
+				end
 			end
 			if weak > 0.4 and math.random() < dt * 14 * weak then -- the weaker it is, the more it trembles
 				shiver(c, 14 * weak)
@@ -823,16 +826,24 @@ local function stepChain(monster, c, dt)
 		end
 	elseif c.phase == "back" then -- hand over hand: every pull is as long as his arm, and the rest runs through his hand
 		more.floor = ground(c, dt)
+		c.rope.drag = 1.2 + 6 * (1 - smooth(4, 9, c.out)) -- the last of it doesn't whip over his head
 		hauling = "Gather"
 		local long = clamp(BACK * c.from / 40, 0.5, BACK)
-		local n = max(1, math.round(long / 0.3))
-		pay(c, c.out - max(0, c.from / n - 3.3) / 0.3 * dt)
+		pay(c, c.out - max(0, c.out - c.from * (1 - c.t / long)) * (1 - exp(-9 * dt)))
 		if c.t > c.creak then
 			c.creak = c.t + 0.3
 			Sounds.at("ChainHit", x and x[ROW] or hand, 0.25, 60, 0.85 + math.random() * 0.3)
 		end
 		if c.out < 2.2 or c.t > long + 1.2 then
 			phase(c, "gone")
+		end
+	end
+	if c.worn and c.phase ~= "held" then -- let go: the loops fall off them
+		c.worn[3] += dt / 0.24
+		if c.worn[3] < 1 and c.worn[1].Parent then
+			wrap(c, c.worn[1].CFrame, c.worn[1].Size, c.worn[2], c.worn[3])
+		else
+			c.worn = nil
 		end
 	end
 	if hauling and not monster:GetAttribute("Stunned") then
@@ -861,7 +872,7 @@ local function stepChain(monster, c, dt)
 	end
 
 	-- the hook: along the end of the chain, or in somebody
-	local dir = unit(x[ROW] - x[ROW - 1], c.point)
+	local dir = c.phase == "out" and unit(x[ROW] - hand, c.point) or unit(x[ROW] - x[ROW - 1], c.point)
 	if free then -- on the ground it lies flat, and at a wall along it
 		if c.heights[ROW] and x[ROW].Y < c.heights[ROW] + 0.45 then
 			dir = unit(V3(dir.X, max(dir.Y, 0), dir.Z), c.point)
@@ -927,7 +938,9 @@ local function stepChain(monster, c, dt)
 		c.tail.Enabled, c.hot = hot, hot
 	end
 	local bright = hot and (c.own and 1.2 or 2.4) or c.phase == "held" and 1.5 or 0.25
-	c.light.Brightness += (bright - c.light.Brightness) * (1 - exp(-6 * dt))
+	if math.abs(bright - c.light.Brightness) > 0.02 then
+		c.light.Brightness += (bright - c.light.Brightness) * (1 - exp(-6 * dt))
+	end
 	coil(monster, 1 - clamp((c.out + 4) / 34, 0.1, 0.9))
 	if c.phase == "gone" and c.t >= 0.24 then
 		local doing = Bodies.doing(monster)

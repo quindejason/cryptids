@@ -79,7 +79,7 @@ function List.start(c)
 	c.char:SetAttribute("Named", listed.name)
 	c.char:SetAttribute("Reading", ends)
 	Effect:FireAllClients("Naughty", c.char, listed.name, ends, listed.char)
-	kit:hint(listed, "He reads your name. He sees you as long as his bells ring")
+	kit:hint(listed, "He reads your name off his list")
 	return true
 end
 
