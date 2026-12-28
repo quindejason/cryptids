@@ -14,27 +14,25 @@ local Hearth = require(Game.Hearth)
 local Leave = require(Game.Leave)
 local Roosts = require(Game.Roosts)
 local Spots = require(Game.Spots)
-local Ward = require(Game.Ward)
 local Storm = require(ReplicatedStorage.Shared.Storm)
 local Voices = require(ReplicatedStorage.Shared.Voices)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
 local TURN = 1 -- seconds: turn somebody around who walks in circles
-local ANSWERS, AT_ONCE = 125, 3 -- how near you have to call for an answer (less in a gust), and how many answer, one after another
+local ANSWERS, AT_ONCE = 150, 3 -- how near you have to call for an answer (less in a gust), and how many answer, one after another
 local SCARED, BRAVE, FEAR = 6, 14, 14 -- it frightens them for so long, then not again for so long, from so near
-local LONELY, WAVES = 75, 18 -- nobody found for so long: one of them waves a lantern, for so many seconds
+local LONELY = 75 -- nobody found for so long: the nearest one calls, and it carries across the map
+local ONCE_MORE = 9 -- seconds after an answer the same one calls again by themselves, once: you are on your way and hear whether it is still the right one
 local WORSE = 360 -- when the lulls get shorter
 local LURE, NEAR, LISTENS = 100, 30, 20 -- how far it throws a voice, who counts as lured, for how long
--- The train is safe, he can't get in and can't hit anybody in it (Brady, 26 Dec 2026). So nobody may sit in it all night: after
--- SHELTER seconds the conductor sends them out again, by the door that is further from him, with a head start. Then not again for COLD
-local SHELTER, SOON, COLD, START = 25, 8, 20, 4
--- Where the cars are, from the middle of the cook car: x, half as long as it is, door = only at the end
-local CARS = { { 0, 20 }, { -41, 17.5 }, { 89, 12.5, door = 1 } }
 local HOLDS = 75 -- once the first is away: seconds for everybody else
-local INNER, BESIDE = 190, 115 -- the lost lie so near to the middle, and in a small lobby so near to one of tonight's fires
+-- Brady's playtest, 28 Dec 2026: "tasks as far apart as possible", everybody starts at the train, away from every task. So no fire and nobody lost lies nearer to
+-- the start than HOME, nobody lost nearer to a fire than FIRE, and everything is spread as far as tonight's part of the map allows. The cars are shut
+-- (CinemaBuilders/SidingStart): there is no safe place to sit in any more, only a fire that burns high keeps him away
+local HOME, FIRE = 80, 45
 
-local GAIT = { idle = "rbxassetid://507766388", walk = "rbxassetid://913402848", sit = "rbxassetid://2506281703" }
+local GAIT = { idle = "rbxassetid://507766388", walk = "rbxassetid://913402848" }
 local FLAT = Vector3.new(1, 0, 1)
 local function away(a, b)
 	return ((a - b) * FLAT).Magnitude
@@ -42,47 +40,17 @@ end
 
 return function(kit)
 	local props, points = kit.props, kit.points
-	local safe = props.Safe
 	local jobs = Anywhere.new(kit, "Find the lost. Light the signal fires", { { icon = "Lost", each = 1.35, most = 8 }, { icon = "SignalFire" } }, { each = 0.83, most = 6 }) -- 7 fires on the map, so the rest of a longer round (Brady) is more people
 	local need, souls = jobs.need, jobs.kinds[1].need
 	local lost, said, lures = {}, {}, {}
 	local begun = os.clock()
 	local foundAt, leaving = begun, false
-	local car = safe.Position -- its middle. The doors are in the long sides, north and south
-	local floor = car.Y - safe.Size.Y / 2
-	local function door(side, out, which) -- a spot at one of the two doors
-		if which and which.door then
-			return Vector3.new(car.X + which[1] + which[2] + math.max(0, out - 5), out > 8 and floor - 5 or floor, car.Z)
-		end
-		return Vector3.new(car.X + (which and which[1] or 0), out > 8 and floor - 5 or floor, car.Z + side * out)
-	end
+	local car = props.Safe.Position -- the middle of the train
 	local function on()
 		return kit.map:IsDescendantOf(workspace)
 	end
-	local function within(p, more) -- any car somebody can walk into
-		local q = p - car
-		for _, k in CARS do
-			if math.abs(q.X - k[1]) < k[2] + (more or 0) and math.abs(q.Z) < safe.Size.X / 2 + (more or 0) and math.abs(q.Y) < safe.Size.Y / 2 + 1 then
-				return k
-			end
-		end
-		return nil
-	end
-	for _, k in CARS do -- he stands in the door and can't come in
-		for side = -1, 1, 2 do
-			if not k.door then
-				Ward.wall(kit.map, CFrame.new(car.X + k[1], car.Y, car.Z + side * 5.2), Vector3.new(k[2] * 2, 14, 1.2))
-			elseif side == k.door then
-				Ward.wall(kit.map, CFrame.new(car.X + k[1] + k[2], car.Y, car.Z), Vector3.new(1.2, 14, 11))
-			end
-		end
-	end
-	if Actors.cryptid() then
-		Ward.join(Actors.cryptid().char)
-	end
-
 	------------------------------------------------------------ tonight's fires
-	-- They stand in a ring round the map, one beside every rope. A small lobby gets some that are neighbours, and with them a smaller map to search
+	-- They stand in a ring round the map, one beside every rope. Tonight's are as far from each other as the ring allows, and the first one is another every round
 	local signals, unlit = {}, {}
 	while props:FindFirstChild("Signal" .. #signals + 1) do
 		local fire = props["Signal" .. #signals + 1]
@@ -98,21 +66,30 @@ return function(kit)
 	for _, s in people do
 		middle += s.root.Position / math.max(1, #people)
 	end
-	local count, starts = math.min(need + jobs.spares, #signals), {}
-	for i = 1, #signals do
-		local far = 0
-		for k = 0, count - 1 do
-			far += away(signals[(i + k - 1) % #signals + 1].Position, middle) / count
+	local count = math.min(need + jobs.spares, #signals)
+	do
+		local pool = {}
+		for _, fire in signals do
+			if away(fire.Position, middle) > HOME then
+				table.insert(pool, fire)
+			end
 		end
-		table.insert(starts, { i, far })
-	end
-	table.sort(starts, function(a, b)
-		return a[2] < b[2]
-	end)
-	local first = starts[kit.rng:NextInteger(1, 3)][1] -- not far from where they begin, and not always the same
-	for k = 0, count - 1 do
-		local fire = signals[(first + k - 1) % #signals + 1]
-		unlit[fire] = true
+		local fire = table.remove(pool, kit.rng:NextInteger(1, #pool))
+		while fire do
+			unlit[fire] = true
+			count -= 1
+			local best, far
+			for i, other in pool do
+				local near = 1e6
+				for done in unlit do
+					near = math.min(near, away(done.Position, other.Position))
+				end
+				if not far or near > far then
+					best, far = i, near
+				end
+			end
+			fire = count > 0 and best and table.remove(pool, best) or nil
+		end
 	end
 	for i = #signals, 1, -1 do
 		if not unlit[signals[i]] then
@@ -187,7 +164,10 @@ return function(kit)
 		table.move(some, 1, #some, #names + 1, names)
 	end
 	local many = math.min(souls + jobs.spares, #names)
-	local graves, taken = {}, {}
+	local graves, taken = {}, { middle }
+	for _, fire in signals do
+		table.insert(taken, fire.Position)
+	end
 	local walker
 	for i = 1, 16 do
 		local place = props["Lost" .. i]
@@ -222,15 +202,13 @@ return function(kit)
 		lose(place)
 	end
 	local ROOM = Vector3.new(7, 5, 5)
-	local function only(p) -- not beside the train, not at a fire, and in a small lobby only where the fires are
-		local near = 1e6
+	local function only(p) -- not where they begin, not beside the train and not at a fire
 		for _, fire in signals do
-			near = math.min(near, away(fire.Position, p))
+			if away(fire.Position, p) < FIRE then
+				return false
+			end
 		end
-		return near > 16 and (near < BESIDE or count >= 5) and away(p, Vector3.new(car.X - 36, 0, car.Z)) < INNER and math.abs(p.Z - car.Z) > 30
-	end
-	for _, cf in Spots.find(kit, 1, { near = { middle, 95 }, away = { { car, 45 } }, only = only, size = ROOM, lies = HEAP }) do -- an easy first one
-		new(graves[1], cf)
+		return away(p, middle) > HOME and math.abs(p.Z - car.Z) > 30
 	end
 	for i, cf in Spots.find(kit, many - #lost, { apart = 50, taken = taken, only = only, size = ROOM, lies = HEAP }) do
 		new(i % 3 == 2 and walker or graves[i % #graves + 1], cf)
@@ -380,24 +358,15 @@ return function(kit)
 			end
 		end
 	end
-	-- To the nearest place he can't get into, and there they wait for the end. Nobody has to be brought anywhere (Brady: "there should never be ONE area the
+	-- To the nearest house, and there they wait for the end. Nobody has to be brought anywhere (Brady: "there should never be ONE area the
 	-- players need to return to")
-	local shelters, seated = { { at = door(1, 17) } }, 0 -- the first one is the cook car
+	local shelters = {}
 	for _, folder in points.Shelters:GetChildren() do
 		local s = { at = (folder:FindFirstChild("Door") or folder.In1).Position, door = folder:FindFirstChild("Door"), house = kit.map.Scenery:FindFirstChild(folder.Name), ins = {} }
 		while folder:FindFirstChild("In" .. #s.ins + 1) do
 			table.insert(s.ins, folder["In" .. #s.ins + 1].Position)
 		end
 		table.insert(shelters, s)
-	end
-	local function sitDown(p) -- six on each bench at the long table
-		local i = seated % 12 + 1
-		seated += 1
-		local side = i % 2 == 1 and 1 or -1
-		p.root.Anchored = true
-		animate(p, "sit")
-		p.model:PivotTo(CFrame.lookAlong(Vector3.new(car.X + 3.6 + ((i - 1) // 2 % 6) * 2.35, -- not in front of the doors
-			 floor + 1.9 + p.root.Size.Y / 2 + 0.55, car.Z + 2.4 + side * 2.1), Vector3.new(0, 0, -side)))
 	end
 	local function lightUp(house) -- somebody is in there now: you see it from outside
 		for _, w in house:GetDescendants() do
@@ -416,31 +385,21 @@ return function(kit)
 		animate(p, "walk")
 		local best, near
 		for _, s in shelters do
-			local far = away(s.at, p.root.Position) + (s.ins and (s.n or 0) >= #s.ins and 999 or 0)
+			local far = away(s.at, p.root.Position) + ((s.n or 0) >= #s.ins and 999 or 0)
 			if not near or far < near then
 				best, near = s, far
 			end
 		end
 		best.n = (best.n or 0) + 1
-		if best.ins then
-			local spot = best.ins[(best.n - 1) % #best.ins + 1]
-			go(p, best.door and best.door.Position or spot, 3, true)
-			if not on() then
-				return
-			end
-			p.root.Anchored = true
-			animate(p, "idle")
-			stand(p, CFrame.lookAt(spot, best.at + Vector3.new(0.1, spot.Y - best.at.Y, 0)))
-			lightUp(best.house)
-		else
-			local side = p.root.Position.Z > car.Z and 1 or -1
-			go(p, door(side, 17), 3, true)
-			go(p, door(side, 3), 2.2)
-			if not on() then
-				return
-			end
-			sitDown(p)
+		local spot = best.ins[(best.n - 1) % #best.ins + 1]
+		go(p, best.door and best.door.Position or spot, 3, true)
+		if not on() then
+			return
 		end
+		p.root.Anchored = true
+		animate(p, "idle")
+		stand(p, CFrame.lookAt(spot, best.at + Vector3.new(0.1, spot.Y - best.at.Y, 0)))
+		lightUp(best.house)
 		p.state = "home"
 		tellMissing()
 	end
@@ -450,9 +409,6 @@ return function(kit)
 		end
 		p.state = "found"
 		foundAt = os.clock()
-		if p.unmark then
-			p.unmark()
-		end
 		if p.task then
 			p.task.remove()
 		end
@@ -557,6 +513,10 @@ return function(kit)
 			task.delay(0.8 + (i - 1) * 1.5 + kit.rng:NextNumber(0, 0.5), function()
 				if on() and not p.state and not leaving then
 					answer(p, from)
+					task.wait(ONCE_MORE)
+					if on() and not p.state and not leaving and actor.alive and os.clock() - p.said > ONCE_MORE - 1 then
+						answer(p, actor.root.Position)
+					end
 				end
 			end)
 		end
@@ -604,9 +564,6 @@ return function(kit)
 		hearths[fire] = Hearth.new(kit, fire, flames)
 	end
 	kit.safe = function(p) -- bots leave whoever stands there alone
-		if within(p) then
-			return true
-		end
 		for _, h in hearths do -- as long as it burns high he can't get there at all (Game/Hearth)
 			if h:holds(p) then
 				return true
@@ -649,33 +606,13 @@ return function(kit)
 	end
 	Anywhere.scent(kit)
 
-	local came, brightAt = 1, 0
-	kit:everyTick(function(dt)
+	kit:everyTick(function()
 		local now, c = os.clock(), Actors.cryptid()
 		for _, s in Actors.survivors() do
 			if s.frozen then
 				continue
 			end
-			local at = within(s.root.Position)
-			local before = s.within or 0
-			s.within = at and before + dt or math.max(0, before - 1.25 * dt)
-			local again = now - (s.sent or -99) < COLD -- he has only just sent them out
-			local stay = again and 2.5 or SHELTER
-			if at and now - begun > 30 then
-				if not again and before < SHELTER - SOON and s.within >= SHELTER - SOON then
-					kit:hint(s, "They are still out there. You have to go in " .. SOON .. " seconds")
-				elseif s.within > stay and not s.beingKilled then
-					local side = c and c.root.Position.Z > car.Z and -1 or 1
-					s.char:PivotTo(CFrame.lookAlong(door(side, 17, at) + Vector3.new(0, s.hum.HipHeight + s.root.Size.Y / 2 + 0.6, 0), at.door and Vector3.xAxis or Vector3.new(0, 0, side)))
-					s.within, s.sent = 0, now
-					s.ahead = again and 0 or now + START
-					if s.player then
-						Effect:FireClient(s.player, "Blink", at.door and Vector3.xAxis or Vector3.new(0, 0, side))
-					end
-					kit:hint(s, again and "Not again so soon" or "Back out. The Wendigo can't grab you for " .. START .. " seconds. Go")
-				end
-			end
-			s.aboard = at ~= nil or now < (s.ahead or 0) or kit.safe(s.root.Position)
+			s.aboard = kit.safe(s.root.Position)
 			s.sheltered = s.aboard -- but not away: Game/Leave
 			-- a voice that wasn't a person
 			for _, l in lures do
@@ -703,28 +640,11 @@ return function(kit)
 				end
 			end
 		end
-		if c and c.alive then
-			local at = within(c.root.Position, -1) -- the walls keep him out. This is only for whoever gets past them
-			if at then
-				do
-					c.char:PivotTo(CFrame.lookAlong(door(came, 19, at) + Vector3.new(0, c.hum.HipHeight + c.root.Size.Y / 2 + 1, 0), Vector3.new(0, 0, came)))
-					c.stunnedUntil = now + 1.5
-					if now > brightAt then
-						brightAt = now + 25
-						kit:hint(c, "It is too bright in there")
-					end
-				end
-			else
-				came = c.root.Position.Z > car.Z and 1 or -1
-			end
-		end
 	end)
 
 	Roosts(kit) -- ravens fly up where somebody runs
 
 	------------------------------------------------------------ the night
-	local crew = { name = "Conductor" }
-	body(crew, "Conductor", CFrame.lookAlong(Vector3.new(car.X - 6.5, floor, car.Z + 2.6), Vector3.new(1, 0, -0.35))) -- beside the doors, not in the way
 	local worse, spokeAt = false, os.clock() + 20
 	task.spawn(function()
 		while on() and not leaving do
@@ -749,10 +669,7 @@ return function(kit)
 					end
 				end
 				if best then
-					best.unmark = kit:marker(best.place, "Somebody waves", nil, "Lost")
-					kit:announce("Somebody waves a lantern")
-					speak(best, "Light", 300)
-					task.delay(WAVES, best.unmark)
+					speak(best, other({ "Help", "HelpMe" }), 300)
 				end
 			end
 			if not worse and now - begun > WORSE then
