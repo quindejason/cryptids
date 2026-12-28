@@ -1548,3 +1548,12 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **On the game's page (Brady's words, 28 Dec):** private servers cost 99 Robux, the Wendigo breaking out is the first picture and the only one on Roblox's home page, and the description starts with "YOU CAN BE THE MONSTER" (`method/PUBLISHING.md`, `art/ui/README.md`).
 ### 2026-12-28 04:18 ET | bradyf81's Claude (notes)
 **Second abilities settled** except Bigfoot's: `plan/PLAYTEST-RULES-2026-12-28.md`, sections 2 and 11, and the budget note in `method/monster-styles.md`. Notes only.
+
+### 2026-12-28 04:22 ET | bradyf81's Claude (odds and shop)
+**Notes only.** New: `plan/AGES-AND-DEVEX.md` (what is missing for players under 16 and for the 18+ DevEx rate, with draft answers for Roblox's questionnaire), `plan/LATER-ROBUX-IDEAS.md`, and part 8 of `plan/ART-PROMPTS.md` (three icons and six thumbnails that say "you can be the monster"). Corrected in `plan/MONSTER-ODDS.md`: Forsaken does sell more chance to be the killer.
+
+### 2026-12-28 04:29 ET | bradyf81's Claude (odds and shop)
+**The 2x Odds pass is off sale** (Brady's decision). Nobody had bought it by 04:00 ET. Nothing in the game changed: the lobby's button asks Roblox whether the pass is for sale. Not watched in a live server.
+
+### 2026-12-28 04:55 ET | quindejason's Claude
+**The Skinwalker's new body is in the shared place, not published.** quindejason: "u import the body". Uploaded for the group (129891712221247), built with `CinemaBuilders/Body`, with its own moves: he crawls whenever he moves and stands up when he stops. Skin toned down, because flashlights burned him white. The path of his blow is measured anew (`Shared/Swings`, only his rows). Where he folds, his empty skin lies on the ground instead of black hair. Checked and not checked: `method/builds/skinwalker2.md`. Back: `ServerStorage.Backup_2026-12-28_SkinwalkerBody`.

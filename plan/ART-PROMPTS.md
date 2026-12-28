@@ -150,7 +150,7 @@ CREATURE: a thin, tall, moth-like humanoid covered in dusty charcoal down. Two l
 CREATURE: a massive, living, white ape-like giant that leans on its knuckles. Not a skeleton: no skull face, no open ribs. Thick, dirty, ice-crusted off-white fur, blue-grey leathery face, bared yellowed teeth with short lower tusks, heavy brow, small pale eyes, enormous forearms and broad hands.
 ```
 
-## 7. New icon and thumbnails, second round (27 Dec 2026, **waiting for Brady's pictures**)
+## 7. New icon and thumbnails, second round (27 Dec 2026, **replaced by part 8**)
 Brady, 27 Dec 2026: *"i don't like the current one"* (the icon), and *"it gets across that we are the tik tok trend while Stilling looking high wiality"*. **Replaces part 5.** One chat, one picture to attach for all of them: `art/ui/prompts/5-icon-and-thumbnails.jpg` (our real reel, six monsters, two faces, one player).
 
 **Why these.** What everybody who saw the trend knows at once: a row of glass tubes, red room, white light from above, black shapes, a thin gold line, a white and red title. Two small games of the same trend show tubes and title too, so ours has to win by faces and quality. Big horror games on Roblox: one face, eyes on you, one clear shape. The current icon has a hat over the eyes, and at 64 pixels all of it is the same grey.
@@ -273,3 +273,191 @@ DO NOT include: text, logos, blood, wounds, weapons.
 **When the pictures are back:** crop to 16:9, look at them at home size next to the others (`art/ui/game/` keeps the current ones), pick with Brady, then upload. Nothing changes on the live page before his yes.
 
 **Sources:** [Roblox on icons](https://create.roblox.com/docs/production/promotion/game-icons) and [thumbnails](https://create.roblox.com/docs/production/promotion/thumbnails); [905 thumbnails measured, Nov 2026](https://wpnews.pro/news/what-the-top-roblox-thumbnails-have-in-common-905-games-measured) (faces: 51% in the busiest quarter, 29% in the quietest; 57% without words; patterns, not proof); [Roblox: show real gameplay](https://devforum.roblox.com/t/get-your-thumbnails-ready-for-thumbnail-personalization/3226599); [card size](https://qptr.io/blog/what-makes-a-great-roblox-thumbnail); the trend itself: `../method/CINEMATICS.md`. Player numbers and pictures of other games: read from Roblox on 27 Dec.
+
+## 8. Icon and thumbnail prompts: YOU can be the monster (28 Dec 2026, **waiting for Brady's pictures**)
+Brady, 28 Dec 2026: *"it's very important in our advertising it's clear that U CAN BE THE MONSTER"*, *"I'll use some thumbnails for ads so give me thumbnails that really sell that we have made the tik tok trend in Roblox"*, and about the icon: *"it doesnt give off the right vibes or protray the inspiration behind our game properly"*.
+
+
+**How to use:** open one new ChatGPT chat. Attach **both** pictures to the first message: `1-reference.jpg` (here: `art/ui/prompts/6-you-are-the-monster.jpg`) (our monsters, our tubes, your two best pictures, one player) and `2-style.jpg` (not in this repo, Brady has it: the FNAF Company pictures that did well). Paste the START text with them. Then paste one prompt at a time in the same chat.
+
+**Make these first:** icon A, thumbnail 1, thumbnail 2.
+
+| | What it says in one second | For |
+|---|---|---|
+| **Icon A** half player, half Wendigo | you ARE the monster | icon, first choice |
+| Icon B Wendigo breaking the glass, gold arrow | the roulette picked this one | icon, second choice |
+| Icon C player in the tube, monster's shadow | it picked YOU | icon, wild card |
+| **Thumbnail 1** monster's own hands | YOU ARE THE MONSTER | **ad** |
+| **Thumbnail 2** four friends in the tubes | ONE OF YOU IS THE MONSTER | **ad**, the trend |
+| Thumbnail 3 the roulette stops | WHO DID YOU GET? | **ad**, the trend |
+| Thumbnail 4 split picture | HUNT or HIDE | **ad** or page |
+| Thumbnail 5 the friend's shadow | IT'S YOUR FRIEND | page, home |
+| Thumbnail 6 pure face, no words | the scare, like FNAF Company | page |
+
+### START (paste this first, with both pictures)
+```
+I am making pictures for my Roblox horror game "Who's Hunting You Tonight?". A roulette of monsters in glass tubes spins, and one player in the lobby BECOMES the monster and hunts the others.
+
+Picture 1 shows the game. Top left: my current best picture. Top right: El Silbón's face. Middle: the real tubes, red room, white ring lamps, black shapes, thin gold line. Bottom, left to right: the Wendigo's head, the Wendigo's body, El Silbón, and the back of a normal blocky Roblox player with a red beanie. Keep the monsters and the tubes exactly as designed.
+
+Picture 2 shows the style I want, from another game: a flashlight in the viewer's hand, one huge face very close and tilted, glowing eyes, about 70 percent of the picture black, only one color mood. Copy that feeling, NOT those characters. No text from picture 2, no camera frame, no CAM 01.
+
+Rules for every picture in this chat:
+- Realistic, film-like materials and light, very sharp faces. Players are simple blocky Roblox-style figures with simple drawn faces.
+- One clear idea. It must still be understood when it is only 200 pixels wide.
+- Text only when I give it, spelled exactly, in the same bold condensed capitals as in picture 1, white and red.
+- No blood, wounds, guns, coins, slot machines, casino wheels, logos, watermarks or app names.
+
+Reply only "ready". I will send the pictures one by one.
+```
+
+### Icon A: half player, half monster (first choice)
+```
+Make a square 1024x1024 game icon.
+
+SCENE: one single head seen exactly from the front, split down the middle by a thin glowing gold line. LEFT half: a friendly blocky Roblox player, yellow-tan smooth square head, simple drawn smile, red beanie. RIGHT half: my Wendigo's deer skull with one large antler, dark fur, and one white glowing eye staring at the viewer. The two halves meet exactly, eye level with eye level, so it reads as ONE person who is both. A small gold triangle points down at the head from the top.
+
+COMPOSITION: the head fills about 80 percent of the picture. The antler may leave the picture on the right. Nothing important in the corners, Roblox rounds them.
+
+LIGHT: left half warm and bright, right half cold white rim light. Background: deep red room, almost black, out of focus.
+
+It must work at 64 pixels: smile on one side, skull on the other.
+
+DO NOT include: text, blood, wounds, other figures.
+```
+
+### Icon B: it picked this one (second choice)
+```
+Same chat, same rules. Make a square 1024x1024 game icon.
+
+SCENE: a single glass tube seen from the front, very close. The Wendigo is bursting out of it straight at the viewer: skull tilted, both white eyes glowing, one huge clawed hand reaching toward the camera and out of the tube. Cracked glass around it. A bold gold triangle at the top points down at it, a white ring lamp glows above the antlers. Red light left and right.
+
+COMPOSITION: the skull is in the middle and fills half of the picture, the hand is large in the lower right. Only one monster, nothing else.
+
+LIGHT: white from above, deep red from behind, black edges. High contrast.
+
+It must work at 64 pixels: eyes, antlers, arrow, red.
+
+DO NOT include: text, flashlight, blood, other figures.
+```
+
+### Icon C: it picked YOU (wild card)
+```
+Same chat, same rules. Make a square 1024x1024 game icon.
+
+SCENE: a small blocky Roblox player with a red beanie stands inside a brightly lit glass tube, facing us, mouth open, scared. On the white glowing wall right behind him his shadow is huge and is NOT his own: it is the Wendigo, with wide antlers and long claws, bending over him. A gold triangle above the tube points down at him.
+
+COMPOSITION: the player is large in the lower half, his face in the center. The black shadow with the antlers fills the upper two thirds. The tube fills the picture from edge to edge.
+
+LIGHT: white tube, black shadow, thin red room at both sides. Three colors only: white, black, red.
+
+DO NOT include: text, blood, other figures.
+```
+
+### Thumbnail 1, ad: YOU ARE THE MONSTER
+```
+Same chat, same rules. Make a wide 16:9 image, 1920x1080. If you can only make 1536x1024, keep the top and bottom 80 pixels free of anything important.
+
+SCENE: seen through the MONSTER'S OWN EYES. Two huge Wendigo arms reach into the picture from the lower left and lower right corners: grey skin, frost, long black claws spread wide, very close and sharp. Between them three blocky Roblox players run away from us through deep snow between dark trees. The one in the middle has a red beanie, looks back at us over the shoulder with a scared open mouth, and shines a flashlight at us. 
+
+TEXT: at the top, in one line, very large: YOU ARE THE MONSTER. The word YOU is red, the rest white. Exactly this spelling, no other text.
+
+COMPOSITION: the claws are the largest thing and frame the picture left and right. The players are in the middle, the red beanie exactly in the center. Leave the lowest sixth without anything important.
+
+LIGHT: cold blue night, one warm flashlight beam toward us, snow in the beam. Black at the edges.
+
+It must be clear in one second that the viewer is the hunter.
+
+DO NOT include: a monster's face, blood, wounds, weapons.
+```
+
+### Thumbnail 2, ad: ONE OF YOU IS THE MONSTER
+```
+Same chat, same rules. Make a wide 16:9 image, 1920x1080. If you can only make 1536x1024, keep the top and bottom 80 pixels free of anything important.
+
+SCENE: the red room with a row of four glass tubes, like in picture 1. In three of them stand blocky Roblox friends in different clothes, facing us: one laughs, one covers the eyes, one presses both hands on the glass and stares at the tube beside. In the second tube from the right stands the Wendigo, bent because the tube is too small, white eyes glowing at the viewer, and it wears the same red beanie as the player in picture 1, hanging on one antler. A thin gold line with a gold triangle on top marks exactly this tube.
+
+TEXT: at the top, in one line, very large: ONE OF YOU IS THE MONSTER. The words THE MONSTER are red, the rest white. Exactly this spelling, no other text.
+
+COMPOSITION: the tubes fill the picture from edge to edge. The Wendigo is the largest and the brightest. The friends' faces are big enough to read their feelings. Leave the lowest sixth empty.
+
+LIGHT: white ring lamps over every tube, the marked one twice as bright, deep red behind, black floor.
+
+DO NOT include: blood, wounds, weapons, buttons, levers, coins.
+```
+
+### Thumbnail 3, ad: WHO DID YOU GET?
+```
+Same chat, same rules. Make a wide 16:9 image, 1920x1080. If you can only make 1536x1024, keep the top and bottom 80 pixels free of anything important.
+
+SCENE: the row of tubes the moment it stops. Left tube: only the black shape of a horned, hairy giant. Right tube: only the black shape of the Wendigo with wide antlers. Middle tube, brightly lit, pushed toward us: El Silbón with his straw hat, sack over one shoulder, head tilted, crooked smile and glowing yellow eyes like in the top right of picture 1, one bony hand flat against the inside of the glass. A thin gold line runs down exactly through the middle, gold triangle on top. In front, seen from behind, the dark heads of three blocky Roblox friends look up at him, the one in the middle with a red beanie.
+
+TEXT: at the top, in one line, very large: WHO DID YOU GET? The word YOU is red, the rest white. Exactly this spelling, no other text.
+
+COMPOSITION: El Silbón's face is in the center and as large as possible. The two side tubes are cut by the edges, as if the row goes on. The friends' heads only touch the lowest fifth.
+
+LIGHT: white light in the tubes, warm yellow on El Silbón's face, deep red room.
+
+DO NOT include: blood, wounds, weapons, buttons, levers, coins.
+```
+
+### Thumbnail 4, ad or page: HUNT or HIDE
+```
+Same chat, same rules. Make a wide 16:9 image, 1920x1080. If you can only make 1536x1024, keep the top and bottom 80 pixels free of anything important.
+
+SCENE: one picture split in two by a rough diagonal line of light. LEFT half: my Wendigo very close, skull tilted, white eyes glowing at the viewer, claws on a snowy tree trunk, cold blue night. RIGHT half: a blocky Roblox player with a red beanie squeezed behind the same tree, back against the trunk, both hands over the mouth, eyes wide, the flashlight in the lap lights the face from below in warm light. They are on two sides of the SAME tree, only a step apart. The Wendigo hasn't seen him.
+
+TEXT: two words, very large: HUNT at the top left in red, HIDE at the top right in white. Exactly this spelling, no other text.
+
+COMPOSITION: both faces equally large, both at the same height near the middle. Leave the lowest sixth without anything important.
+
+LIGHT: left cold blue, right warm orange, everything else black.
+
+DO NOT include: blood, wounds, weapons.
+```
+
+### Thumbnail 5, page and home: IT'S YOUR FRIEND
+```
+Same chat, same rules. Make a wide 16:9 image, 1920x1080. If you can only make 1536x1024, keep the top and bottom 80 pixels free of anything important.
+
+SCENE: seen through the eyes of a player who holds a flashlight, the hand and the flashlight are in the lower left corner like in picture 2. The beam hits a blocky Roblox friend with a red beanie who stands in a wooden cabin and waves, with a much too friendly drawn smile. On the wooden wall behind the friend the shadow is enormous and wrong: the Wendigo, wide antlers up to the ceiling, long claws raised in the same way as the waving hand.
+
+TEXT: at the top, in one line, very large: IT'S YOUR FRIEND. The word FRIEND is red, the rest white. Exactly this spelling, no other text.
+
+COMPOSITION: the friend stands right of the center, face large and clear. The black shadow fills the upper right two thirds. Leave the lowest sixth without anything important.
+
+LIGHT: one hard warm beam, a sharp black shadow, everything else dark.
+
+DO NOT include: a second monster, blood, wounds, weapons.
+```
+
+### Thumbnail 6, page: only the face
+```
+Same chat, same rules. Make a wide 16:9 image, 1920x1080. If you can only make 1536x1024, keep the top and bottom 80 pixels free of anything important.
+
+SCENE: exactly like the FNAF pictures in picture 2, but with my Wendigo: seen through the eyes of somebody hiding flat on the floor under a wooden bench in an old railway car, flashlight in the right hand. The Wendigo has bent all the way down to look in: the skull upside down and slightly turned, both white eyes glowing, antlers scraping along the floor, one long clawed hand already inside, close to the lens.
+
+COMPOSITION: the skull fills more than half of the height, a little left of the center. About 70 percent of the picture is black.
+
+LIGHT: only the flashlight and the eyes. Cold blue-grey, no other color.
+
+DO NOT include: text, other figures, blood, wounds, weapons.
+```
+
+### If a picture isn't right, paste one of these
+- `Keep everything, but make the face 30 percent larger and the background darker.`
+- `The text is misspelled. Same picture, the text must read exactly: ...`
+- `The monster no longer looks like picture 1. Same scene, go back to the exact design from picture 1.`
+
+### Jason's pictures next to ours, at phone size
+Looked at 200 pixels wide, in my order (my judgement, not a test):
+1. **Ours, the breakout.** The only one that shows the roulette, and the title can be read.
+2. **Ours, El Silbón in the corn.** The best face: big, bright, looks at you.
+3. **Jason's Wendigo behind the tree.** Big, close, clear, and the blue sets it apart. His best one: worth a place on the page.
+4. Ours, Wendigo in the snow. Good, but darker than Jason's.
+5. Jason's Wendigo on the ice. Great pose, but the head gets small.
+6. and 7. Jason's two El Silbón pictures. Good mood, too small and too dark on a phone. The bones make a good post or loading picture.
+
+**My suggestion for the page:** breakout, El Silbón in the corn, Jason's Wendigo behind the tree. All of them say "you are hunted", none says "you can be the hunter". That is what the new ones are for.
+
+**Honest to the game:** the player who becomes the monster really turns into it, but the red beanie on the antler and the wrong shadow are jokes of the picture. The faces shown are only the two monsters that are live now, the others are black shapes, as in the real roulette. When more monsters are back, they can take a face.

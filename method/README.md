@@ -14,6 +14,7 @@ Two Claudes build this game. If each works its own way, the creatures, maps and 
 | Publishing a version, and the text on the game's page | [PUBLISHING.md](PUBLISHING.md) |
 | Finishers, their camera and speed, moves that flow into each other, lobby poses | [finishers.md](finishers.md) |
 | Testing: any map, monster and mission part with F2 | [DEV-MENU.md](DEV-MENU.md) |
+| Feet on a slope, heads that look first (built, switched off, waits for a trial in Studio) | [living-bodies.md](living-bodies.md) |
 | How loud a sound may be, and how to measure it | [sound-levels.md](sound-levels.md) |
 | Colour, light and small signs of life on a map | [light-and-life.md](light-and-life.md) |
 | Logging how you built something | [builds/README.md](builds/README.md) |

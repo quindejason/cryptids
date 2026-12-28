@@ -6,7 +6,7 @@
 > ## The ladder (Brady, 28 Dec 2026). Where anything below differs, this part counts.
 > Brady: *"The first odds boost should cost 5 robux ... the next one is 15 robux and it 1.5x ur tickets again, and the next one is 39 robux and it doubles your tickets, and the last one is 99 robux and it doubles ur tickets again ... as they stack, and onc eu become the monster it all resets. Also make it so u can see how much a boost will change ur odds. also i changed my mind the 5 robux boost should do 1.25x tickets."*
 >
-> **State:** built and tested outside Studio, in `scripts/`. **Not in the shared place, not live, nothing of it on sale.** The live game still sells the old Boost Odds (29) and the 2x Odds pass (399).
+> **State:** built and tested outside Studio, in `scripts/`. **Not in the shared place, not live, nothing of it on sale.** The live game still sells the old Boost Odds (29).
 >
 > | Boost | Robux | Tickets | All so far | Product | Offered only if it adds at least |
 > |---|---|---|---|---|---|
@@ -55,7 +55,7 @@
 > 4. **Right after it,** on the dashboard: the four products on sale at 5, 15, 39, 99, managed pricing off. Then hide them in Monetization, Shop. **The prices aren't stored yet:** a product that is off sale has none, so type them in.
 > 5. Old product 3752773449 off sale. Never delete it. Servers with the old version just stop offering it.
 >
-> **2x Odds pass:** nobody had bought it by 28 Dec, 04:00 ET (dashboard, 28 days). Brady leans to scrapping it, because in a lobby where everybody owns it the odds are the same again. If it goes off sale, its button in the lobby disappears by itself, and an owner would keep it.
+> **2x Odds pass: off sale since 28 Dec 2026, 05:30 ET, Brady's decision,** because in a lobby where everybody owns it the odds are the same again. Nobody had bought it by 04:00 ET (dashboard, 28 days). Its button in the lobby disappears by itself in every new server. Anybody who does own it keeps it, so the code for it stays.
 
 Brady, 26 Dec: *"each time u don't get picked as the monster ur odds increase somehow, but also how a Robux item will allow odds to increase, cuz I've seen games do this"*, and about the first design: *"I love this but I kinda want it to stack, is there a way to make it so u can keep buying boosts that stack?"* About the first pass: *"I mean it should actually give u double the rounds, and that's why it should be more expensive, like 399. It should also show who in ur lobby has it so id someone gets it less they know its cuz someone else has the pass."* Everything else on this page is our proposal. This replaces the ticket numbers in `originals/BUILD.md` part 5.
 
@@ -139,7 +139,7 @@ Right after a turn you have 1 ticket while the others have many, so a boost does
 | Murder Mystery 2 | The lobby [shows one percentage. It rises every round you aren't picked](https://bloop.gg/blog/what-is-mm2) and [goes back to about 2% after a turn](https://devforum.roblox.com/t/how-do-chance-of-murderer-percentages-work/825298) (a player's account, not the maker's) | We found nothing that raises it. They sell knives, pets, a radio and Elite |
 | Survive the Killer | [Plain luck every round, waiting doesn't help](https://en.namu.wiki/w/Survive%20the%20Killer!) | Pass ["3x Killer Chance"](https://www.rolimons.com/gamepass/8067562), 799 Robux |
 | Flicker | Not found | [Seven passes that double a role](https://robloxflicker.fandom.com/wiki/Gamepasses), 249 to 599. "2x Murderer & Investigator Chance" is 599 |
-| Forsaken | [Whoever has the most "Malice"](https://www.forsakenhub.com/faq), earned by playing | Nothing for it |
+| Forsaken | [Whoever has the most "Malice"](https://www.forsakenhub.com/faq), earned by playing | ~~Nothing for it~~ Corrected 28 Dec 2026: "Killer Chance" +15 for 200 Robux, +30 for 319 ([shop](https://allthings.how/forsaken-how-to-buy-with-robux-in-the-in-game-shop/)) |
 | Smaller games: [Puppet](https://www.rolimons.com/gamepass/9380998), [Dog](https://www.rolimons.com/gamepass/29555697), [Escape The Darkness](https://www.rolimons.com/gamepass/35192441) | Not found | Pass "x2 Killer Chance", 125 to 149 |
 
 - **Ours is Murder Mystery's percentage with Survive the Killer's pass:** it climbs until you are picked, and a pass doubles it for good.
@@ -161,7 +161,7 @@ Right after a turn you have 1 ticket while the others have many, so a boost does
 | What | Name | Id | Price | Now |
 |---|---|---|---|---|
 | Developer product | Boost Odds (old, goes off sale with the ladder) | 3752773449 | 29 | **on sale since 27 Dec 2026, 00:21 ET**, unlisted in Roblox's Shop |
-| Pass | 2x Odds | 2133730767 | 399 | **on sale since 27 Dec 2026, 00:20 ET**, always listed in Roblox's Shop |
+| Pass | 2x Odds | 2133730767 | 399 | **off sale since 28 Dec 2026, 05:30 ET**, was on sale from 27 Dec, 00:20 ET, always listed in Roblox's Shop |
 
 **Server size: 10,** it was 50. Brady: *"U can use the chrome extension shi and creator dashboard to make whatever u need to make."*
 
