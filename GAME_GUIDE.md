@@ -113,7 +113,7 @@ Numbers and texts live in `ReplicatedStorage.Shared.Config`. Change them there, 
 |---|---|---|---|---|
 | Chupacabra | 17.5 | Pounce: leaps forward (12 s) | Drains goats to run faster, and everyone hears it | Mend the windmill, pen the goats, ring the bell until sunrise |
 | Mothman | 17 | Glide: rises over walls (16 s) | Sees every flashlight, however far | Fit fuses, reconnect relay boxes and broadcast the warning, close both bridge barriers within 15 s of each other |
-| Bigfoot | 17 | Ground slam: slows everyone near (20 s) | Hears anyone who runs, and any engine | Winch log jams loose and mend pumps in any order, the water falls with each; then crank the truck or let the rope bridge down |
+| Bigfoot | 17 | Ground slam: whoever the shake reaches can't run for 4.5 s, anything solid stops it (30 s). Second (28 Dec): **Scent**, he sniffs and sees the footprints of the last 25 s for 8 s, they end at water (32 s) | Hears anyone who runs, and any engine | Winch log jams loose and mend pumps in any order, the water falls with each; then crank the truck or let the rope bridge down |
 | Yeti | 17 | Whiteout: blinds the climbers. Second (28 Dec): **Snow Burrow**, he swims under the snow and bursts out of it. Not on ice, rock and floors: the ridge he pushes up gives him away, step onto those | Follows fresh footprints. None on ice, rock and floors | Blast small slides off the line (throws down whoever stands close, him too) and join the wires on the poles, in any order; then push the plunger at one of two tunnels and run through, everybody for themselves |
 
 ### The roll
@@ -163,7 +163,7 @@ The server owns every rule. Clients only ask, and read attributes on `Replicated
 
 ### The lobby: what there is to do while you wait (28 Dec 2026, on `main`)
 - **Left edge:** Looks and voice [Z], Shop [X], Case files [C], Settings [V] (`Client/Purse`; the words of the files: `Shared/Files`; what a player has set: `Client/Prefs`).
-- **In the hall** (`Game/Hall` checks, `Client/Hall` asks and shows): sit on any chair, play chess at the table against the house or a second person (`Shared/Chess`), type a line at the typewriter, knock on a glass case, read three notices. One key does all of it: E, or a tap on the line at the bottom.
+- **In the hall** (`Game/Hall` checks, `Client/Hall` asks and shows): sit on any chair, play chess at one of two tables or four in a row at a rack, against the house or a second person (`Shared/Chess`, `Shared/Four`; Brady, 28 Dec: "chess boards in the lobby and connect 4 that ppl can actually play with their friends and if no one sits on the other side u can play with a bot"; on screen it is called "four in a row", the other name is a trademark), type a line at the typewriter, knock on a glass case, read three notices. One key does all of it: E, or a tap on the line at the bottom.
 - **Whoever comes while a round runs** chooses: watch it, or walk the hall.
 - **First picture:** `ReplicatedFirst/Loading`.
 

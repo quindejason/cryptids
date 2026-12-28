@@ -521,7 +521,7 @@ function Motion:update(dt)
 
 	------------------------------------------------------------ what it is doing
 	local killing = char:GetAttribute("Killing") == true
-	local stunned = char:GetAttribute("Stunned") == true
+	local stunned = char:GetAttribute("Stunned") == true or char:GetAttribute("Dazzled") == true -- Dazzled: only the picture, he walks on (On.Charmed in Client/Effects)
 	local falls = self.act and self.act.data.falls -- a move that shows how it goes down (Krampus, when his chain snaps) comes first
 	stunned = stunned and not (falls and self.act.t < falls)
 	if stunned then -- by a tree it is another picture than by a flash. Kept until it has faded out
