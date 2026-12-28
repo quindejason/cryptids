@@ -220,7 +220,7 @@ local function block(root, hum)
 	local way = hum.MoveDirection * FLAT
 	local at = way.Magnitude > 0.1 and Vault.find(root, hum, way.Unit)
 	if at then
-		rail.CFrame = CFrame.lookAlong(at.front * FLAT + UP * (at.sill + 1.2) + at.into * 0.2, at.into)
+		rail.CFrame = CFrame.lookAlong(at.front * FLAT + UP * (at.sill + 1.2) - at.into * 0.35, at.into) -- a bit before it: not even a foot goes up
 		rail.Parent = workspace
 	end
 	rail.CanCollide = at and true or false
