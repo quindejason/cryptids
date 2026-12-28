@@ -96,7 +96,8 @@ end
 -- it in your hands you don't see the prompt at all), extra = true (nice to have: bots leave it alone),
 -- counts = true (work without hands of its own that pays all the same, see Purse. Everything with a job counts anyway),
 -- job (a name from Shared/Jobs: it is held or tapped, and everybody sees it go on), step(n, all) after each step of it,
--- lift (so many studs higher: a tall monster looks over what lies at its feet, and then there is no prompt) }
+-- lift (so many studs higher: a tall monster looks over what lies at its feet, and then there is no prompt),
+-- off (the prompt's place in the part's own space, where its middle is out of reach from where you'd stand) }
 function Kit:task(part, o)
 	local job = o.job and Jobs[o.job]
 	if job then
@@ -115,9 +116,9 @@ function Kit:task(part, o)
 		CollectionService:AddTag(prompt, "Needs") -- Client/Controls
 	end
 	local up
-	if o.lift then
+	if o.lift or o.off then
 		up = Instance.new("Attachment")
-		up.Position = Vector3.new(0, o.lift, 0)
+		up.Position = (o.off or Vector3.zero) + Vector3.new(0, o.lift or 0, 0)
 		up.Parent = part
 	end
 	prompt.Parent = up or part

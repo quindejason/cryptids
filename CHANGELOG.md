@@ -1481,3 +1481,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - `Client/Work`: new kind `rock` (`lever` = the model's name, `tilt` = degrees from end to end), used by `Shared/Jobs.HandCar`. In the cart ending (`Closings/Wendigo`) it rocks with the two who pump.
 - **Tested:** the whole job in a playtest from both sides and the ending, in pictures 0.15 s apart, no script errors. **Not tested:** phone, the rebuild through `WendigoTasks` as a whole.
 - **Next (Brady, 22:25 ET):** tasks and player things first, so the survivor's moves, flashlight, hands and screen come before films, maps and menus.
+
+### 2026-12-27 22:53 ET | bradyf81's Claude (max quality)
+**Version 556, saved as "Good to publish: 12, hide in logs from the open end", not published.**
+- **Hollow logs could not be hidden in from their open end.** The prompt's range counts from the middle of the hidden part, and in a long place the opening is further away than that (the Wendigo's six logs: 9.3 studs, range 7.3). `Game/Hides` now moves the prompt towards the opening when `Out` is out of reach, and a log gets one at each end. `Kit:task` has a new option for it, `off`. The same rule had cut off places on other maps: Loch Ness 31 of 89, Bigfoot 10 of 54, Krampus 9 of 56, Yeti 6 of 35. They are repaired by the same lines, but only the Wendigo's were tried.
+- **Tested:** all six logs with the real prompt, from both ends, in and out; one of each other kind on the Wendigo's map (closet, outhouse, hut, snow, roots, hay, bed), own view and outside. No script errors. **Not tested:** the other maps, phone, two real players.
+- **No fault, so nobody has to search again:** while you hide, your own body faces the wrong way on your own screen only. The server and so everybody else has it facing out, and getting out turns you the right way.
