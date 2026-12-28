@@ -25,17 +25,17 @@ ROOMS = {
                 ("MaskStand3|empty", -9.4, -11.0, 0, 150), ("CuckooClock", -11.5, -1.5, 5.8, 90), ("KitchenRange", 8.8, 4.1, 0, 180), ("FarmBed", -8.8, 8.6, 0, 0), ("Dresser", 8.9, 12.05, 0, 0)],
     "Farm": [("CornerBench", -13.0, -15.0, 0, 90), ("StubeTable", -8.1, -10.9, 0, 0), ("PaintChest", -11.7, -5.3, 0, 90), ("KitchenRange", -9.7, -.95, 0, 0), ("TileStove", -.8, -2.05, 0, 0),
              ("PaintWardrobe", 11.3, -2.45, 0, -90), ("FarmBed", 8.6, -12.3, 0, -90), ("CuckooClock", 1.6, .45, 5.6, 0),
-             ("Hay", -8.1, 13.2, -.78, 0), ("=hide:Hay", -8.1, 13.0, -.6, 0, (5, 3.6, 3.4)), ("Trough", -6.3, 2.9, -.78, 180)],
-    "Bakery": [("InnCounter", 11.1, -6.1, 0, -90), ("BreadShelf", -7.8, -.5, 0, 0), ("Oven", -8.2, 8.2, 0, 0), ("PaintWardrobe", -2.4, 2.95, 0, 180), ("=lamp|lantern", 1, -7, 10.6, 0), ("=lamp|lantern", -1.4, 5.2, 10.6, 0)],
-    "Workshop": [(n, x, y, 0, a) for n, x, y, a in (("MaskStand", 2.4, -8.2, 4), ("MaskStand2|empty", 7.5, -8.4, -6), ("MaskStand3|empty", 12.5, -8.2, 5))]
-                + [("CarverBench", -3.2, 9.6, 0, 0), ("WorkBench", 1.2, .6, 0, 0), ("MaskWall", 15.05, -4.2, 3.2, -90), ("PaintWardrobe", -13.35, -5.8, 0, 90), ("PaintChest|hide", 13.7, 8.9, 0, -90), ("Stove", -11.4, 3.4, 0, 0),
-                   ("BirchRod", 1.7, 10.6, 0, 0), ("=lamp|lantern", -7.7, -3.4, 13.4, 0), ("=lamp|lantern", 6.4, -3.4, 13.4, 0)],
+             ("Hay", -8.1, 12.75, -.78, 0), ("=hide:Hay", -8.1, 12.55, -.6, 0, (5, 3.6, 3.4)), ("Trough", -6.3, 2.9, -.78, 180)],
+    "Bakery": [("InnCounter", 11.1, -5.95, 0, -90), ("BreadShelf", -7.8, -.95, 0, 0), ("Oven", -8.2, 8.2, 0, 0), ("PaintWardrobe", -1.5, 2.95, 0, 180), ("=lamp|lantern", 1, -7, 10.6, 0), ("=lamp|lantern", -1.4, 5.2, 10.6, 0)],
+    "Workshop": [(n, x, y, 0, a) for n, x, y, a in (("MaskStand", 1.2, -8.1, 4), ("MaskStand2|empty", 6.3, -8.2, -6), ("MaskStand3|empty", 11.4, -8.1, 5))]
+                + [("CarverBench", -3.2, 9.6, 0, 0), ("WorkBench", 1.2, .6, 0, 0), ("MaskWall", 15.05, -4.2, 3.2, -90), ("PaintWardrobe", -13.35, -5.8, 0, 90), ("PaintChest|hide", 13.4, 8.6, 0, -90), ("Stove", -11.4, 3.4, 0, 0),
+                   ("BirchRod", 2.1, 10.6, 0, 0), ("=lamp|lantern", -7.7, -3.4, 13.4, 0), ("=lamp|lantern", 6.4, -3.4, 13.4, 0)],
     "Inn": [("InnCounter", -1.6, 9.1, 0, 0), ("PlateShelf", -3.2, 13.95, 3.4, 0), ("InnTable", 5.7, -7.6, 0, 0), ("Mugs", 5.7, -7.6, 3.0, 40), ("PaintChest", -4.9, -12.7, 0, 180), ("CuckooClock", 8.2, -13.95, 6, 180),
-            ("TileStove", 13.0, 1.0, 0, -90), ("PaintWardrobe", 17.3, 11.0, 0, -90), ("MaskStand", -6.3, 4.6, 0, 90), ("=lamp|lantern", 4.4, -.9, 13.2, 0), ("=lamp|lantern", -1.4, 9.4, 13.2, 0), ("=lamp|lantern", 13.2, -9.5, 13.2, 0), ("=lamp|lantern", -13.9, 0, 13.2, 0),
-            ("Crate", -17.6, 5.2, -.58, 4), ("Crate", -17.5, 5.2, 1.12, 12)],
+            ("TileStove", 13.0, 1.0, 0, -90), ("PaintWardrobe", 17.3, 11.0, 0, -90), ("MaskStand", -5.8, 4.6, 0, 90), ("=lamp|lantern", 4.4, -.9, 13.2, 0), ("=lamp|lantern", -1.4, 9.4, 13.2, 0), ("=lamp|lantern", 13.2, -9.5, 13.2, 0), ("=lamp|lantern", -13.9, 0, 13.2, 0),
+            ("Crate", -17.0, 5.2, -.58, 4), ("Crate", -16.9, 5.2, 1.12, 12)],
     "HayBarn": [("Hay", -5.0, 2.2, 0, 90), ("=hide:Hay", -4.8, 2.2, .2, 90, (5, 3.6, 3.4))],
     "Church": [("Pew", e * 7.2, y, 0, 180) for y in (15.4, 20.4, 25.4, 30.4) for e in (-1, 1)]
-              + [("Altar", 0, 45.0, .55, 0), ("=hide:Altar", 0, 47.65, .55, -90, (1.5, 5.4, 3.6)), ("Confessional", -10.0, 43.6, .55, 90), ("Crib", 9.2, 10.6, 0, -90), ("PaintChest|hide", -5.6, .6, 0, 90),
+              + [("Altar", 0, 45.0, .55, 0), ("=hide:Altar", 0, 47.65, .55, -90, (1.5, 5.4, 3.6)), ("Confessional", -10.0, 43.6, .55, 90), ("Crib", 9.0, 11.2, 0, -90), ("PaintChest|hide", -5.6, .6, 0, 90),
                  ("=lamp|lantern", 0, 18.9, 15.6, 0), ("=lamp|lantern", 0, 32.1, 15.6, 0), ("=lamp|lantern", 4.6, 4.6, 12.0, 0)],
 }
 
