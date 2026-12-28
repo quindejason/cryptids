@@ -118,8 +118,10 @@ local function lantern(look, parent, own) -- own: in your own hand, where it wou
 	local long = look.long * (own and 0.56 or 1)
 	p.Size = from.Size * (long / from.Size.Y)
 	for _, d in p:GetDescendants() do
-		if d:IsA("Light") and (own or not look.glow) then
+		if d:IsA("Light") and not look.glow then
 			d:Destroy()
+		elseif d:IsA("Light") and own then -- only its own glass
+			d.Range, d.Brightness = 3, 1.4
 		elseif d:IsA("Attachment") then
 			d.Position *= long / from.Size.Y
 		elseif d:IsA("ParticleEmitter") and own then -- so near it lay over the roof of the lantern
