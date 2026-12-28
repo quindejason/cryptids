@@ -56,7 +56,7 @@ return function(kit)
 		return list
 	end
 	local graves, tunes = all("Grave"), all("Tune")
-	local jobs = Anywhere.new(kit, "Bury his father's bones. Ring the chimes", { { icon = "Bone" }, { icon = "Chime" } })
+	local jobs = Anywhere.new(kit, "Bury his father's bones. Ring the chimes", { { icon = "Bone" }, { icon = "Chime" } }, { each = 1.1, most = 8 }) -- 3, 4, 6, 7, 8, 8 of each for 2 to 7 survivors; the map has 9 chimes
 	kit:shelf("Bone") -- the closing film breaks his sack open
 	local shelf = ReplicatedStorage.ItemShelf
 	if not shelf:FindFirstChild("CountBones") then -- what he takes out of it when he counts (Client/Motion, Cinema/Hands)
