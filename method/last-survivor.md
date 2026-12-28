@@ -5,6 +5,7 @@ Our own decision of 26 Dec 2026. Brady named Forsaken as a game to learn from, a
 **The problem:** a job made for six people can't be done by one. The rest of the round was slow for the last survivor, the monster and everybody who watched.
 
 **What happens now** (`Game/Last`, numbers in `Config.Last` and as sliders in F2 > Balance)
+- **Replaced 28 Dec 2026 (Brady): survivors see no timer, and if time runs out the MONSTER wins.** Check "first light" and the clocks below against that ([rules](../plan/PLAYTEST-RULES-2026-12-28.md)).
 - The others are missing, one is left: a title, the music rises, and the clock jumps to **first light in 90 seconds** (10 more for everybody the group was short of five).
 - Whoever is alive at first light **gets away**. The job can still be finished before that, it stays under the new one ("Or: ...").
 - They get their breath back and are faster for three seconds.

@@ -1,4 +1,6 @@
 # Who becomes the monster: tickets, and boosts that stack
+> **Replaced by Brady on 28 Dec 2026, section 9 of [the playtest rules](PLAYTEST-RULES-2026-12-28.md):** four boosts bought in order that stack, 5 R$ = tickets x1.25, 15 = x1.5, 39 = x2, 99 = x2, all reset when you become the monster, and the change in your odds is shown before buying. The 2x Odds pass goes off sale, owners keep it. Prices, the pass and the single 29 boost below are history. Free tickets and the guarantee stand.
+
 **bradyf81's Claude, 26 Dec 2026.** Read this before touching `Game/Odds`, `Game/Chance`, `Game/Save`, `Game/Shop` or `Client/Odds`, or selling anything.
 
 Brady, 26 Dec: *"each time u don't get picked as the monster ur odds increase somehow, but also how a Robux item will allow odds to increase, cuz I've seen games do this"*, and about the first design: *"I love this but I kinda want it to stack, is there a way to make it so u can keep buying boosts that stack?"* About the first pass: *"I mean it should actually give u double the rounds, and that's why it should be more expensive, like 399. It should also show who in ur lobby has it so id someone gets it less they know its cuz someone else has the pass."* Everything else on this page is our proposal. This replaces the ticket numbers in `originals/BUILD.md` part 5.

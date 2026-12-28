@@ -1,4 +1,6 @@
 # What to do next, in order
+> **Newest rules, they win over everything older here: [Brady's playtest, 28 Dec 2026](PLAYTEST-RULES-2026-12-28.md).** Where a line below disagrees, it is replaced.
+
 **Written 26 Dec 2026, 07:03 ET, by bradyf81's Claude (monsters), for whoever carries on.** What Brady said after his first playtest, what is done, and what is open. Change a line's state in the same push that finishes it. The list before this one, with how each thing was built: [`../archive/NEXT-2026-12-25.md`](../archive/NEXT-2026-12-25.md).
 
 Brady speaks for both owners. **Never publish** without his clear yes. Playtest feedback goes ahead of new monsters.
@@ -10,7 +12,7 @@ Brady speaks for both owners. **Never publish** without his clear yes. Playtest 
 4. **He says "missing", never "killed".** No finisher is gory.
 5. **In every film the monster stays half hidden:** a shape, a hand, a shadow. The narrator says place and year out loud, and every line is a true, useful rule.
 6. **Survivors keep their voices in every monster's round,** only to call out, never to ask for help. Other monsters don't talk. Only the Wendigo copies voices.
-7. **Not every building is open to the monster** (attribute `Monster` on the building). A blow never goes through a wall. The Wendigo never gets into the train.
+7. **Replaced 28 Dec: basically every building lets the monster in through every entrance** (Wendigo train cars: closed to players instead). Before: **Not every building is open to the monster** (attribute `Monster` on the building). A blow never goes through a wall. The Wendigo never gets into the train.
 8. **Any ability can be taken back** with the same key.
 9. **Loch Ness is archived.** No other water monster in its place.
 10. Brady, 26 Dec: "u can go ahead na make executive decisions based on ur your extensive research". Decide abilities, objectives, balance and looks, write down why, tell him in the next result. Money, publishing and anything that can't be undone still go to him.
@@ -18,7 +20,7 @@ Brady speaks for both owners. **Never publish** without his clear yes. Playtest 
 12. **No job may keep everybody in one place** (Brady, 26 Dec: "objectives that keep players kind of all in one area are unfair to the players, since it makes hunting way too easy"). Spots at least 70 studs apart, always more than needed, also for the way out. And no tool that has to be explained.
 13. **More skill, but nothing to learn first** (Brady, 26 Dec: "rlly rlly make this game balanced and fun for both teams, with replayability and more skill involved", "But do this without over complicating the game, so it's still fun for ppl js tryna join and play with their friends"). Depth goes into timing, moving and reading the monster. No new keys, bars or rules.
 14. **Dead by Daylight is the model** (Brady, 26 Dec), each monster with its own blow, ability and passive, **and true to its legend.** If the two disagree, the legend wins. What we took and what not: [`DEAD-BY-DAYLIGHT.md`](DEAD-BY-DAYLIGHT.md).
-15. **Every monster is equally complicated** (Brady, 26 Dec): one attack, one ability, one passive with its price, one thing it can't stand. New things replace something. Table of who is over or under: `../method/monster-styles.md`.
+15. **Every monster is equally complicated** (Brady, 26 Dec): one attack, ~~one ability~~ **two abilities (28 Dec)**, one passive with its price, one thing it can't stand. New things replace something. Table of who is over or under: `../method/monster-styles.md`.
 
 How each monster is meant to play, with sources: [`../method/monster-styles.md`](../method/monster-styles.md).
 
@@ -36,7 +38,7 @@ How each monster is meant to play, with sources: [`../method/monster-styles.md`]
 
 ## New on 26 Dec, afternoon (version 433, not published)
 - **El Silbón's end:** since 26 Dec, evening: somebody plays his whole tune at the chapel or the school, he has to listen, then the closing film: he counts once more, the sack bursts, he is dust. Whole bot rounds and both sides played. Notes: `our-four/2-el-silbon.md`.
-- **Bigfoot's slam can be jumped:** the dust runs outward, whoever is in the air when it passes keeps running. Six tries of six as planned. Not looked at: whether people can read the dust.
+- **Bigfoot's slam can be jumped** (**replaced 28 Dec:** nobody jumps any more, so the slam needs another answer)**:** the dust runs outward, whoever is in the air when it passes keeps running. Six tries of six as planned. Not looked at: whether people can read the dust.
 - **Mothman:** dive, claw, kill, storm lamp (`Game/Dive`, `Client/Dive`, `Shared/Flight`). Running out of the circle in time saves you, 6 of 6. **His mission is missing, so he stays out of `Config.Ready`.**
 - **`Game/Leave`:** ways out for any map: `Exit1..n` (attributes Title, Seats), `Bar1..n`, `ExitLamp1..n`. Used by nobody yet. For Mothman and Bigfoot's rope bridge.
 - **Numbers of every real round:** `Game/Tally`, F2 > Results. Sums for all servers since the last publish in the data store "Rounds", nothing about who played. **Tune nothing before about 20 real rounds with a monster.** Never run in a published server yet.
@@ -77,8 +79,8 @@ How each monster is meant to play, with sources: [`../method/monster-styles.md`]
 8. **Balance:** measure chases (goal 20 to 40 s, half of them escape). First bots, then people. All numbers are sliders in F2 > Balance.
 9. Hiding places on the other maps, in the same way as on Bigfoot's. (Hiding all round in a building he can't enter has its answer: the job doesn't get done and the time runs out for them. For the last one the clock stands still.)
 10. **Bigfoot's opening film** has to tell the new mission (the flood, the pumps, two ways out). It is off until Brady has played (`Config.Cryptids.Bigfoot.Film = 0`). It also needs new camera places on the new map (cuts at most 180 studs apart, or the lamps are late: `../method/light-after-a-jump.md`), and a better repair scene. The others after their maps are rebuilt.
-11. Own hands in first person, swimming (low priority).
-12. **Mothman,** then the **Chupacabra.** Mothman: turn the power back on at boxes around the town, the bridge comes down, cross before it falls; he never enters water; lights don't show through walls. Chupacabra: find the goats and bring them to safety. He never touches them.
+11. Own hands in first person (low priority). Swimming is dropped: nobody ever swims (28 Dec).
+12. **Mothman,** then the **Chupacabra.** Mothman: turn the power back on at boxes around the town, the bridge comes down, cross before it falls; ~~he never enters water~~ (replaced 28 Dec); lights don't show through walls. Chupacabra: find the goats and bring them to safety. He never touches them.
 13. **Rewards** ([`REWARDS.md`](REWARDS.md)): in the place. After about 20 real rounds compare what both sides earn.
 14. **Last: the finishers from the old stories** (below).
 
