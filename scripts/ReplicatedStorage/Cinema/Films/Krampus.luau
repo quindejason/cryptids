@@ -3,7 +3,7 @@
        1. the mask carver counts: seven costumes. Bells come closer outside, and stop. He looks round, and we see it at the
           floor: a post, a post, a post, and two feet. As an outline only
        2. you put a gift into the boots at a door. The lantern beside them goes on, then the lamp over the door
-       3. you light the candles of a shrine, and behind you stands the church with the bell that has to ring at midnight. Somebody stands before its door
+       3. you light the candles of a shrine. The clock of the church behind you goes to midnight, and at the foot of its white tower somebody stands
      Config.Cryptids.Krampus.Film = the three "long" together. The first film with four takes (59 seconds): archive/scripts/Krampus-first-film.luau.
      Sounds: BellsStop, NaughtyList (ours, art/source/krampus/sounds.py), and from the library StepSnow, Bell, LogDrop, FlareLit. ]]
 local Cinema = script.Parent.Parent
@@ -69,16 +69,50 @@ return function(f, Film)
 	------------------------------------------------ 1. seven, and then eight
 	local LONG1 = 13.4
 	local FLOOR = 26.7
-	local ROW = {} -- the seven, from left to right
+	local ROW = {} -- the seven, from left to right, just in front of the posts
 	for i = 0, 6 do
-		ROW[i + 1] = V3(52.6 + 3.75 * i, FLOOR, -127.6 - 1.2 * (i % 2))
+		ROW[i + 1] = V3(55.2 + 3.15 * i, FLOOR, -125.9 - 0.7 * (i % 2))
 	end
-	local EIGHTH = V3(78.9, FLOOR, -127.2)
+	local EIGHTH = V3(78.8, FLOOR, -126.6)
+	-- three stand at the window of the workshop. For the film they and copies of them stand in one row, and the bench in the middle is gone
+	local away = {}
+	do
+		local kinds = { MaskStand = {}, MaskStand2 = {}, MaskStand3 = {} }
+		for _, d in scenery.Workshop:GetDescendants() do
+			if d:IsA("BasePart") and (kinds[d.Name] or d.Name == "WorkBench") then
+				table.insert(away, d)
+				if kinds[d.Name] then
+					table.insert(kinds[d.Name], d)
+				end
+			end
+		end
+		for i = 1, 7 do
+			local set = kinds[({ "MaskStand", "MaskStand3", "MaskStand2" })[i % 3 + 1]]
+			if #set > 0 then
+				local m, mid = Instance.new("Model"), V3()
+				for _, d in set do
+					d:Clone().Parent = m
+					mid += d.Position / #set
+				end
+				m.WorldPivot = CF(mid.X, f.c.Y + FLOOR, mid.Z)
+				People.copy(f, "Suit" .. i, m)
+				m:Destroy()
+			end
+		end
+	end
 	local BELLS = 2.6 -- they come closer from here, and at SILENT there is nothing
 	local SILENT = BELLS + 4.4
 	local function count(t)
-		local p, n, go = stroll(V3(55, 0, -123.4), V3(72.9, 0, -123.4), -0.8, 5, t)
-		local p2, n2, go2 = stroll(V3(0, 0, 0), V3(-1.4, 0, 3.6), 5.6, 6.9, t)
+		for _, d in away do
+			f:borrow(d, "Transparency", 1)
+		end
+		for i, q in ROW do
+			if f.cast["Suit" .. i] then
+				f:place("Suit" .. i, q, deg(0, 5 * sin(i * 2.4)))
+			end
+		end
+		local p, n, go = stroll(V3(56, 0, -122.4), V3(73.6, 0, -122.4), -0.8, 5, t)
+		local p2, n2, go2 = stroll(V3(0, 0, 0), V3(-2.8, 0, 2.2), 5.6, 6.9, t)
 		local at = V3(p.X + p2.X, FLOOR, p.Z + p2.Z)
 		local turned = ramp(t, 5.1, 6)
 		local toward = at + facing(90 * turned + 14 * ramp(t, 5.8, 6.3) * (1 - ramp(t, 6.6, 7)))
@@ -104,7 +138,7 @@ return function(f, Film)
 		if t > SILENT - 0.4 then
 			f:put("He", EIGHTH, EIGHTH + V3(-2, 0, 20))
 			f:pose("He", "Still")
-			f:shine("He", 0.7 * ramp(t, 11.8, 12.3))
+			f:shine("He", 2 * ramp(t, 11.9, 12.2))
 		end
 	end
 
@@ -175,8 +209,8 @@ return function(f, Film)
 			end
 		end
 		if f.cast[friend] then -- somebody holds the light
-			local at = on(-46.2, 124.6, -6)
-			People.stand(f, friend, at, at + V3(3, 0, 13):Lerp(V3(-2.4, 0, 5), ramp(t, 4.2, 6.6)), add(add(Stand, breath(t, 2)), HOLD))
+			local at = on(-40.6, 126.4, -6)
+			People.stand(f, friend, at, at + V3(-3, 0, 13):Lerp(V3(-9, 0, 7), ramp(t, 4.2, 6.6)), add(add(Stand, breath(t, 2)), HOLD))
 			carry("Lantern", friend, "Right", 0, 0, -0.1, deg(2 * sin(t * 1.7)))
 		end
 	end
@@ -197,7 +231,7 @@ return function(f, Film)
 	end
 	local SAINT = shrine.CFrame.Position - f.c
 	local OUT = shrine.CFrame.LookVector * FLAT -- towards whoever stands before it
-	local BEFORE = V3(-58.6, 27, -101.6) -- the church door
+	local BEFORE = V3(-48.6, 27.5, -110.5) -- at the foot of the tower, black on its white wall
 	local hands = {}
 	for i = 1, 4 do
 		for name, turn in { ClockHour = 30, ClockMinute = 360 } do
@@ -235,37 +269,38 @@ return function(f, Film)
 		if t > 4 then -- behind the edge of the picture until then
 			f:put("He", BEFORE, SAINT + OUT * 3)
 			f:pose("He", "Still")
-			f:shine("He", 0.8 * ramp(t, MIDNIGHT + 1.4, MIDNIGHT + 1.9))
+			f:shine("He", 2 * ramp(t, MIDNIGHT + 2.1, MIDNIGHT + 2.4))
 		end
 	end
 
 	------------------------------------------------ the camera
 	local fly = {
 		rail({
-			{ 0, V3(58, 31.9, -115.4), V3(55.4, 31, -127), 46 },
-			{ 2.4, V3(66.5, 31.7, -115.6), V3(65, 30.9, -127), 47 },
-			{ 4.8, V3(73.4, 31.7, -115.4), V3(73.6, 31, -127), 46 },
-			{ 6.4, V3(69.6, 32, -114.8), V3(71.8, 31.7, -121), 38 },
-			{ 7.8, V3(69.3, 31.9, -114.9), V3(71.9, 31.6, -121), 37, rest = true },
-			{ 9.1, V3(74.6, 29, -116.4), V3(69.6, 27.9, -128), 40 },
-			{ 10.7, V3(76, 28, -117.4), V3(77.6, 28.2, -127.4), 41 },
-			{ 12.5, V3(75.6, 29.2, -116), V3(78.3, 34.2, -127.2), 47, rest = true },
-			{ LONG1, V3(75.6, 29.2, -116), V3(78.3, 34.2, -127.2), 47, rest = true },
+			{ 0, V3(58, 31.9, -116), V3(55.4, 31, -127), 48 },
+			{ 2.4, V3(66.5, 31.7, -116), V3(65, 30.9, -127), 49 },
+			{ 4.8, V3(73.4, 31.7, -116), V3(73.4, 31, -127), 48 },
+			{ 6.4, V3(74, 32, -115.9), V3(71.6, 31.7, -121), 42 },
+			{ 7.8, V3(74.2, 31.9, -115.9), V3(71.7, 31.6, -121), 41, rest = true },
+			{ 9.1, V3(75.4, 28.8, -116.2), V3(72.4, 27.6, -128), 42 },
+			{ 10.7, V3(75.8, 28, -116.6), V3(77.8, 28, -127.4), 42 },
+			{ 12.4, V3(75, 28.8, -115.9), V3(77.9, 33.9, -127.2), 54, rest = true },
+			{ LONG1, V3(75, 28.8, -115.9), V3(77.9, 33.9, -127.2), 54, rest = true },
 		}),
 		rail({
 			{ 0, V3(-39.5, -6.4, 135), V3(-44, -7.7, 139), 45 },
 			{ 1.7, V3(-39.4, -6, 136), V3(-44.8, -5.8, 139), 47 },
 			{ 3.7, V3(-39.6, -5, 138.4), V3(-47.2, -4.4, 133.4), 48 },
-			{ 7, V3(-42.6, -4.6, 139.6), V3(-49.8, -5.6, 134.2), 47 },
-			{ 8.6, V3(-43.8, -1.6, 141), V3(-49.5, 1.6, 132), 53, rest = true },
-			{ LONG2, V3(-43.8, -1.6, 141), V3(-49.5, 1.6, 132), 53, rest = true },
+			{ 7, V3(-42.2, -4.8, 140.4), V3(-49.6, -5.8, 133.6), 47 },
+			{ 8.6, V3(-42, -4, 142.4), V3(-48.8, -3.2, 131), 56, rest = true },
+			{ LONG2, V3(-42, -4, 142.4), V3(-48.8, -3.2, 131), 56, rest = true },
 		}),
 		rail({
-			{ 0, SAINT + V3(3.6, 1.1, 4.6), SAINT + V3(-0.2, 0.3, 0), 38 },
-			{ 3.2, SAINT + V3(4.4, 1.5, 6), SAINT + V3(-0.8, 0.6, 0), 42 },
-			{ 6.4, SAINT + V3(9.4, 6, 19), SAINT + V3(-17, 13, -2), 56 },
-			{ 8.4, SAINT + V3(9, 6.6, 20), SAINT + V3(-20, 14, -1), 56, rest = true },
-			{ LONG3, SAINT + V3(9, 6.6, 20), SAINT + V3(-20, 14, -1), 56, rest = true },
+			{ 0, SAINT + V3(5, 1.2, 3.6), SAINT + V3(-0.2, 0.3, 0.2), 38 },
+			{ 3.2, SAINT + V3(5.6, 1.7, 5.4), SAINT + V3(-0.8, 0.6, 0.2), 42 },
+			{ 5.7, SAINT + V3(8.6, 4.4, 17), SAINT + V3(-22, 30, 0), 54 }, -- up to the clock, and down again: there he is
+			{ 7, SAINT + V3(8.8, 4.8, 18), SAINT + V3(-22, 31, 0), 53 },
+			{ 8.6, SAINT + V3(9, 5.4, 20), SAINT + V3(-19, 9, -1), 58, rest = true },
+			{ LONG3, SAINT + V3(9, 5.4, 20), SAINT + V3(-19, 9, -1), 58, rest = true },
 		}),
 	}
 	local ember, glow = rgb(255, 120, 50), rgb(255, 190, 104)
@@ -290,8 +325,11 @@ return function(f, Film)
 				{ at = V3(79, 33, -113.6), look = V3(74, 26.7, -127), angle = 60, color = "cold", power = function(t)
 					return 1.6 * ramp(t, 7.6, 8.8)
 				end, range = 26, shadow = false },
-				{ at = V3(78.6, 29, -130.6), look = V3(79, 38, -138.6), angle = 110, color = ember, power = function(t)
-					return 2.4 * ramp(t, 9.8, 11.6)
+				{ at = V3(77.6, 29, -130.4), look = V3(78, 38, -138.6), angle = 130, color = ember, power = function(t)
+					return 16 * ramp(t, 9.6, 11.4)
+				end, range = 26, shadow = false },
+				{ at = V3(78.6, 40, -132.4), look = V3(78.8, 32, -126), angle = 90, color = "cold", power = function(t)
+					return 9 * ramp(t, 9.2, 10.4)
 				end, range = 18, shadow = false },
 			},
 			act = count,
@@ -342,10 +380,10 @@ return function(f, Film)
 			end, 9, 0.14, 0.05 },
 			lights = {
 				{ at = "Lantern", color = "flame", glass = glow, full = 0.5, power = 0.8, range = 14, flicker = "flame", shadow = false },
-				{ at = BEFORE + V3(1.5, 13, 9), look = BEFORE + V3(0, 6, 0), angle = 70, color = "cold", power = function(t)
+				{ at = V3(-40, 44, -100), look = V3(-52, 32, -111), angle = 60, color = "cold", power = function(t)
 					return 1.5 * ramp(t, 4.6, 6.4)
 				end, range = 30, shadow = false },
-				{ at = BEFORE + V3(3, 16, 18), look = BEFORE + V3(0, 36, -8), angle = 60, color = "lamp", power = function(t)
+				{ at = V3(-44, 42, -88), look = V3(-56, 62, -110), angle = 60, color = "lamp", power = function(t)
 					return 1.4 * ramp(t, 4.2, 6)
 				end, range = 60, shadow = false },
 			},
