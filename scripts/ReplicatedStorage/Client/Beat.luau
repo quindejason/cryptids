@@ -64,7 +64,7 @@ View.icon(exit, "Cross", 20, { AnchorPoint = Middle, Position = UDim2.fromScale(
 -- The small round ones. The game itself, and beside it the word, the line and how far it is
 local DIAL, RING = 104, 92
 local small = View.group(gui, Middle, UDim2.fromScale(0.5, 0.78), UDim2.fromOffset(400, 118))
-local smallBack = View.frame(small, { Size = UDim2.fromScale(1, 1) })
+local smallBack = View.frame(small, { AnchorPoint = Middle, Position = UDim2.new(0.5, 14, 0.5, 0), Size = UDim2.new(1, 130, 1, 0) }) -- wider than the words: its sides fade, and on snow the end of the line was hard to read
 View.shade(smallBack, "Both")
 local function circle(parent, size, line, color, props)
 	local c = View.frame(parent, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(size, size) })
@@ -227,7 +227,7 @@ function Beat.step(dt)
 		return
 	end
 	local kind = b.o.kind
-	line.Text, line.TextColor3 = b.loud and "Missed. That was loud" or b.o.line, b.loud and View.Red or View.Bone
+	line.Text, line.TextColor3 = b.loud and "Missed. That was loud" or b.o.line, b.loud and Color3.fromRGB(240, 104, 86) or View.Bone
 	below(not b.o.quit)
 	exit.Visible = b.o.quit ~= nil and View.touch()
 	local once = b.o.once or 0.85
