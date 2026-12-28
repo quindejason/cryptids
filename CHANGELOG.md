@@ -1755,3 +1755,7 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Fixed after the picture check:** a green box that slid through the last shot of his film; the dust of his stomp, a white glow with stars, is earth now; the round button for the left thumb on a phone covered the task list, on every map (`Client/Beat`); he showed nothing when the press camera's flash hit him, now he throws an arm over his eyes (`Dazzled` in `Client/Effects` and `Client/Motion`, only the picture, no rule changed).
 - **Rounds with bots on the finished map:** 3 of 7, 1 of 4 and 0 of 2 got away, no script errors.
 - **Not tested:** two real players, a real phone, a gamepad, the sounds by ear, his Dawn film in the game, Scent on the bridges.
+
+### 2026-12-28 15:01 ET | bradyf81's Claude (odds and shop)
+**El Silbón comes first on the game's page now.** Brady: "We need more el silbon representation in here. Also I don't like the 5th one swap that out". YOU with El Silbón stepping out is the first picture, WHO DID YOU GET? (El Silbón in the light) replaces IT'S YOUR FRIEND, and YOU with the Wendigo is a sixth on the page. Roblox home has the first five.
+- IT'S YOUR FRIEND is out of `art/ads/` too; the numbers after it there moved up by one. Ids: `art/ui/README.md`. Nothing in the game or in Studio changed.
