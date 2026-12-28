@@ -238,6 +238,65 @@ Kinds.glow = {
 -- Nothing of its own: the scenario moves the bell, the gate, the chime.
 Kinds.none = { begin = function() end, step = function() end }
 
+-- What hangs there and is struck (a chime, a row of bells): it swings out and hangs still again, always exactly as the map has it.
+-- s = { hangs = the name of its parts, in the thing; top = how far over the thing's middle they hang; size = radians; loose = how much they differ;
+--       row = studs from one bell to the next: each good tap strikes the next one, the largest first. Without it all of them swing at once }
+local swinging = {} -- part -> { from, top, size, left }
+local function angle(g, t)
+	return g.size * math.exp(-1.7 * t) * math.sin(7 * t) + g.left * math.exp(-6 * t)
+end
+local function strike(w, s, n)
+	local parts, largest = {}, nil
+	for _, p in w.on:GetChildren() do
+		if p.Name == s.hangs and p:IsA("BasePart") then
+			rests[p] = rests[p] or p:GetPivot()
+			table.insert(parts, p)
+			if not largest or p.Size.Magnitude > largest.Size.Magnitude then
+				largest = p
+			end
+		end
+	end
+	local function along(p)
+		return w.on.CFrame:PointToObjectSpace(rests[p].Position).X
+	end
+	local from = s.row and largest and along(largest)
+	for i, p in parts do
+		if not s.row or math.abs(math.abs(along(p) - from) - (n - 1) * s.row) < s.row * 0.4 then
+			local old = swinging[p]
+			swinging[p] = {
+				from = os.clock(),
+				top = w.on.CFrame * CF(s.row and along(p) or 0, s.top, 0),
+				size = s.size * (1 + (s.loose or 0) * ((i * 0.37) % 1)),
+				left = old and angle(old, os.clock() - old.from) or 0,
+			}
+		end
+	end
+end
+RunService.PreRender:Connect(function()
+	for p, g in swinging do
+		local t = os.clock() - g.from
+		if t > 2.8 or not p.Parent then
+			swinging[p] = nil
+			p:PivotTo(rests[p])
+		else
+			p:PivotTo(g.top * CFrame.Angles(angle(g, t), 0, 0) * g.top:Inverse() * rests[p])
+		end
+	end
+end)
+Kinds.swing = {
+	begin = function(w)
+		local n = math.floor(w.goal * w.all + 0.5)
+		w.struck = n > 1 and n or 0
+	end,
+	step = function(w, s)
+		local n = math.floor(w.goal * w.all + 0.5)
+		if n > w.struck then
+			strike(w, s, n)
+		end
+		w.struck = n
+	end,
+}
+
 ---------------------------------------------------------------- everything somebody has begun
 local seen = {} -- part -> w
 local function clear(w)

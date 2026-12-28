@@ -76,8 +76,8 @@ return {
 
 	---------------------------------------------------------------- El Silbón
 	Bone = { seconds = 4.5, pose = "Dig", own = true, pitch = 58, stages = { { kind = "heap", n = 6, heap = Earth, feed = true, deep = 1.4, sound = "Dig" } } },
-	Chime = { seconds = 6, tap = "STRIKE", game = "swing", say = "Press at each end", pose = "Strike", slip = "Bones", stages = { none(6) } },
-	Tune = { seconds = 9, tap = "RING", game = "swing", say = "Press at each end", pose = "Strike", stages = { none(7) } },
+	Chime = { seconds = 6, tap = "STRIKE", game = "swing", say = "Press at each end", pose = "Strike", slip = "Bones", stages = { { kind = "swing", n = 6, hangs = "Chime", top = 1.7, size = 0.24, loose = 0.5 } } },
+	Tune = { seconds = 9, tap = "RING", game = "swing", say = "Press at each end", pose = "Strike", stages = { { kind = "swing", n = 7, hangs = "Bell", top = 1, size = 0.5, row = 0.9 } } },
 
 	---------------------------------------------------------------- the Yeti
 	Blast = { seconds = 5, pose = "Hands", pitch = 10, face = FRONT, out = 1, stages = {

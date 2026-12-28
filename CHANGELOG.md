@@ -1467,3 +1467,10 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **The Wendigo, get steam up:** the coal came out of bare snow and vanished in the air beside the train. A heap of coal lies beside the cab now (new builder `CinemaBuilders/CoalHeap`, called by `WendigoTasks`), and each lump goes from it in between cab and tender. `Shared/Jobs`: a `heap` stage may say `pile` (where it is taken from) and `into` (where it goes), both from the middle of the work place; `Client/Work` does it.
 - **Tested:** the whole job in a playtest from both sides, the map as saved, no script errors. **Not tested:** phone.
 - **Seen, open:** the handcar's lever, El Silbón's chime and the seven bells hang still while you work on them.
+
+### 2026-12-27 22:23 ET | bradyf81's Claude (max quality)
+**Version 552, saved as "Good to publish: 10, chime and bells", not published.**
+- **What you strike moves** (`Client/Work`, new kind `swing`; `Shared/Jobs` Chime and Tune): El Silbón's chime swings with every strike, and of the seven bells each note swings the next one, the largest first. Everything hangs exactly as the map has it afterwards (measured: 87 parts, 0 studs off). Everybody near sees it, it follows from the `Work` number as all the rest.
+- **For the other missions:** `none(...)` in `Shared/Jobs` means that nothing at all moves while you work. Krampus's big bell and rope, the Yeti's blasting box and the Skinwalker's gate should be looked at for the same.
+- **Tested:** chime, chapel and school in a playtest, no script errors. **Not tested:** phone, a second player watching.
+- **Open:** the Wendigo's handcar: its lever stands still, it is one mesh with the deck (`method/builds/picture-check.md`).
