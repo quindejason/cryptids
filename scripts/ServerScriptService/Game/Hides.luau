@@ -13,6 +13,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
+local Exits = require(script.Parent.Exits)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Breath = require(script.Parent.Breath)
 local Drag = require(ReplicatedStorage.Shared.Drag)
@@ -117,6 +118,14 @@ function Hides:enter(h, a)
 	local c = Actors.cryptid()
 	h.who, a.hidden, a.found, a.frozen, a.sprintHeld = a, h, nil, true, false
 	h.since = now
+	if not h.grid then -- where they could run to if they are dragged out: ready long before anybody needs it
+		h.grid = "soon"
+		task.spawn(function()
+			local way = h.part:GetAttribute("Out").Position
+			local floor = Combat.cast(way + Vector3.new(0, 3, 0), Vector3.new(0, -8, 0))
+			h.grid = Exits.grid(self.kit.props.Parent, way, floor and floor.Position.Y or way.Y, true)
+		end)
+	end
 	h.known, h.stare = 0, 0
 	if Combat.live and c and c.alive and now - (a.seenAt or 0) < 1 and (c.root.Position - a.root.Position).Magnitude < 70 then
 		self:know(h, H.Saw)
@@ -276,6 +285,7 @@ end
 
 -- Where it stands for that: an arm's length from them, in front of the gap, and then a step back with them. No further than SLIDE from where it is now.
 local SLIDE = 3.2
+local TURNS = { 0, 25, -25, 50, -50, 75, -75, 100, -100, 125, -125, 150, -150, 180 } -- how far it can turn round with somebody in its hand
 local function stands(c, from, to) -- nil: a wall in between, or no floor there
 	local way = to - from
 	if way.Magnitude > 0.1 and Combat.cast(from, way + way.Unit) then
@@ -306,10 +316,34 @@ function Hides:ways(h, c, a)
 			break
 		end
 	end
-	local spot = before(c, back)
+	-- It swings them round to where they can get away from it: a chance to run is none if it stands in the only way (Game/Exits)
+	local spot, run
+	if type(h.grid) == "table" then
+		local hull = c.char:FindFirstChild("Hull") or c.root
+		local least, turned
+		for _, far in { Drag.Step, 1.2, 0 } do
+			local to = far == 0 and at or stands(c, at, at - look * far)
+			local ways = to and Exits.ways(h.grid, to, math.max(hull.Size.X, hull.Size.Z) / 2)
+			for _, turn in ways and TURNS or {} do
+				local side = CFrame.Angles(0, math.rad(turn), 0) * look
+				local goes = to + side * Drag.Ahead
+				local far2 = Exits.far(h.grid, ways, goes)
+				local half = math.abs(turn) < 70 or Exits.free(h.grid, to + CFrame.Angles(0, math.rad(turn / 2), 0) * look * Drag.Ahead)
+				local costs = far2 and half and math.max(far2, 11) + math.abs(turn) / 25 + (Drag.Step - far)
+				if costs and (not least or costs < least) then
+					local floor = Combat.cast(goes, Vector3.new(0, -14, 0))
+					if floor and not Combat.cast(to, side * Drag.Ahead) then
+						least, spot, run, turned = costs, floor.Position, Exits.look(h.grid, ways, goes), CFrame.lookAlong(to, side)
+					end
+				end
+			end
+		end
+		back = turned or back
+	end
+	spot = spot or before(c, back)
 	local leaves
 	if spot then
-		leaves = self:upright(a, spot, freest(spot, look))
+		leaves = self:upright(a, spot, run or freest(spot, look))
 	else -- no room in front of it: out of the gap, as if they had got out by themselves
 		local way = h.part:GetAttribute("Out")
 		local floor = Combat.cast(way.Position + Vector3.new(0, 3, 0), Vector3.new(0, -8, 0))
