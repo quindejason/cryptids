@@ -32,7 +32,7 @@ ROOMS = {
                  ("=lamp|lantern", 0, -8.0, 13.6, 0), ("=lamp|lantern", 0, 8.0, 13.6, 0), ("=item", -6.0, -3.4, 0, 0)],
     "Gompa": [("Horn", -14.4, 4.2, 0, 0), ("Lamps", 0, 12.6, 0, 0), ("Pew", -6.6, 3.0, 0, 90), ("Pew", 6.6, 3.0, 0, -90), ("Pew", -10.8, 6.0, 0, 90), ("Pew", 10.8, 6.0, 0, -90), ("PaintWardrobe", 14.8, 11.8, 0, -90), ("PaintChest", 11.2, -13.6, 0, 180), ("PaintChest|hide", 15.0, 2.0, 0, -90),
               ("=lamp|lantern", -7.0, 0, 15.0, 0), ("=lamp|lantern", 7.0, 0, 15.0, 0), ("=lamp|lantern", 0, 8.0, 15.0, 0), ("=item", 11.6, -9.0, 0, 0), ("=item", -12.4, 3.4, 0, 0)],
-    "CrewHut": [("PineGear/Bunk", 6.6, -4.4, 0, -90), ("PineGear/Desk", -7.3, 4.6, 0, 90), ("PineGear/Chair", -4.8, 4.8, 0, -100), ("PineGear/Closet", -7.4, -4.4, 0, 90), ("=lamp|lantern", 0, 0, 9.4, 0), ("=item", 2.4, -6.6, 0, 0)],
+    "CrewHut": [("PineGear/Bunk", 6.75, -3.65, 0, 0), ("PineGear/Desk", -7.3, 4.6, 0, 90), ("PineGear/Chair", -4.8, 4.8, 0, -100), ("PineGear/Closet", -7.4, -4.4, 0, 90), ("=lamp|lantern", 0, 0, 9.4, 0), ("=item", 2.4, -6.6, 0, 0)],
 }
 
 

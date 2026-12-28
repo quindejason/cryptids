@@ -637,7 +637,7 @@ return function(centre, id)
 			f:raise("Pyramid", cf)
 			b:clear(p[1], p[2], 13)
 			standing(cf * CF(-2.4, 0.1, 2), 22, 1.3)
-			f:raise("PineGear/Chest", cf * CF(2.6, 0.05, 2.6) * deg(0, 0))
+			f:raise("PineGear/Chest", cf * CF(1.6, 0.05, 1.4) * deg(0, 0))
 		end
 		stand("Supplies", -100, -22, 96, -0.1, 6)
 		stand("Supplies", -58, -66, 20, -0.1, 6)
