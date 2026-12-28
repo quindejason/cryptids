@@ -15,13 +15,15 @@ local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Breath = require(script.Parent.Breath)
+local Drag = require(ReplicatedStorage.Shared.Drag)
 local Effect = ReplicatedStorage.Remotes.Effect
 
 local Names = {
 	Closet = "Closet", Under = "Under the porch", Stilts = "Under the bunkhouse", Latrine = "Outhouse", Truck = "Under the truck",
 	Tower = "Under the bench", Tent = "Tent", Tree = "Hollow tree", Thicket = "Bushes", Log = "Hollow log",
 }
-local STAND = { Closet = true, Latrine = true } -- everywhere else on their knees, and flat on the ground where it is lower than this:
+local FORTH = { Hay = -0.4, Snow = 0.6, Roots = -0.9, Confessional = -0.25 } -- studs nearer to the gap: whoever looks hard sees them in there (Brady, 28 Dec 2026)
+local STAND = { Closet = true, Latrine = true, Jar = true } -- everywhere else on their knees, and flat on the ground where it is lower than this:
 local FLAT = 3.4
 local SEES = 44 -- studs. From further off nothing is noticed
 local H = Config.Hide
@@ -68,7 +70,7 @@ function Hides.new(kit)
 			action = "Drag out", object = h.name, hold = H.Hold, range = math.max(part.Size.X, part.Size.Z) / 2 + H.Near + 4, extra = true, role = "Cryptid",
 			off = part.CFrame:VectorToObjectSpace(Vector3.new(0, part:GetAttribute("Out").Y + 5.5 - part.Position.Y, 0)),
 			can = function(c)
-				return h.who ~= nil and os.clock() < (h.known or 0) and self:reaches(h, c, H.Near + 1)
+				return h.who ~= nil and not h.who.pulled and os.clock() < (h.known or 0) and self:reaches(h, c, H.Near + 1)
 			end,
 			done = function(c)
 				self:rip(h, c)
@@ -91,7 +93,9 @@ function Hides.new(kit)
 	return self
 end
 
+local CRACK = 0.07 -- so far the door stays open while somebody is in there: whoever looks hard sees it, and them (Brady, 28 Dec 2026)
 local function door(h) -- opens it for a moment
+	h.part:SetAttribute("Crack", h.who and CRACK or nil)
 	h.part:SetAttribute("Ajar", true)
 	h.swings = (h.swings or 0) + 1
 	local mine = h.swings
@@ -133,7 +137,7 @@ function Hides:enter(h, a)
 	if lying then
 		at = CFrame.lookAlong(inside.Position + Vector3.new(0, 0.75, 0) - look * 1.2, look) * CFrame.Angles(-math.pi / 2, 0, 0)
 	else
-		at = CFrame.lookAlong(inside.Position + Vector3.new(0, a.hum.HipHeight + a.root.Size.Y / 2, 0), look)
+		at = CFrame.lookAlong(inside.Position + Vector3.new(0, a.hum.HipHeight + a.root.Size.Y / 2, 0) + look * (FORTH[h.kind] or 0), look)
 	end
 	task.delay(0.22, function()
 		if a.hidden == h then
@@ -142,25 +146,24 @@ function Hides:enter(h, a)
 	end)
 end
 
--- Dragged out: they land in front of whoever pulled, not behind its back, wherever the way out of the hiding place is. nil: no room.
+-- Dragged out: they land in front of whoever pulled (at = its root then), not behind its back, wherever the way out of the hiding place is. nil: no room.
 local room = OverlapParams.new()
 room.FilterType, room.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
-local function before(c, a)
+local function before(c, at)
 	local bodies = {}
 	for _, b in Actors.list do
 		table.insert(bodies, b.char)
 	end
 	room.FilterDescendantsInstances = bodies
-	local look = c.root.CFrame.LookVector * Vector3.new(1, 0, 1)
-	look = look.Magnitude > 0.05 and look.Unit or Vector3.zAxis
-	for _, far in { 5, 3.8 } do
+	local look = flatLook(at)
+	for _, far in { Drag.Ahead, 3.8 } do
 		for _, turn in { 0, 25, -25, 50, -50, 75, -75 } do
 			local way = CFrame.Angles(0, math.rad(turn), 0) * look * far
-			local from = c.root.Position + Vector3.new(0, 1, 0)
+			local from = at.Position + Vector3.new(0, 1, 0)
 			local floor = not Combat.cast(from, way) and Combat.cast(from + way, Vector3.new(0, -14, 0))
-			if floor and math.abs(floor.Position.Y - (c.root.Position.Y - c.root.Size.Y / 2 - c.hum.HipHeight)) < 3 then
+			if floor and math.abs(floor.Position.Y - (at.Y - c.root.Size.Y / 2 - c.hum.HipHeight)) < 3 then
 				if #workspace:GetPartBoundsInBox(CFrame.new(floor.Position + Vector3.new(0, 3.4, 0)), Vector3.new(2.4, 4.6, 2.4), room) == 0 then
-					return floor.Position, way.Unit
+					return floor.Position
 				end
 			end
 		end
@@ -168,7 +171,21 @@ local function before(c, a)
 	return nil
 end
 
-function Hides:leave(a, puller)
+-- Where they look when they are let go: not at the wall they were pulled away from, and not at it, but where there is most room to run.
+local function freest(spot, look)
+	local best, far = look, 0
+	for _, turn in { 90, -90, 60, -60, 120, -120 } do
+		local way = CFrame.Angles(0, math.rad(turn), 0) * look
+		local hit = Combat.cast(spot + Vector3.new(0, 2, 0), way * 24)
+		local d = hit and (hit.Position - spot).Magnitude or 24
+		if d > far + 1 then
+			best, far = way, d
+		end
+	end
+	return best
+end
+
+function Hides:leave(a, at) -- at: where the root ends, when they were dragged out
 	local h = a.hidden
 	if not h then
 		return
@@ -182,17 +199,20 @@ function Hides:leave(a, puller)
 	end
 	door(h)
 	a.wantLow = false
-	local spot, away
-	if puller then
-		spot, away = before(puller, a)
+	a.pulled, h.pulled = nil, nil
+	if not at then
+		local floor = Combat.cast(out.Position + Vector3.new(0, 3, 0), Vector3.new(0, -8, 0))
+		at = self:upright(a, Vector3.new(out.X, floor and floor.Position.Y or out.Y, out.Z), flatLook(h.part:GetAttribute("Eye")))
 	end
-	local floor = Combat.cast(out.Position + Vector3.new(0, 3, 0), Vector3.new(0, -8, 0))
-	a.legs = a.legs or a.hum.HipHeight
-	spot = spot or Vector3.new(out.X, floor and floor.Position.Y or out.Y, out.Z)
-	a.root.CFrame = CFrame.lookAlong(spot + Vector3.new(0, a.legs + a.root.Size.Y / 2 + 0.1, 0), away or flatLook(h.part:GetAttribute("Eye")))
+	a.root.CFrame = at
 	Actors.crouch(a, false)
 	a.root.Anchored = false
 	a.root.AssemblyLinearVelocity = Vector3.zero
+end
+
+function Hides:upright(a, floor, look) -- the root of somebody who stands there
+	a.legs = a.legs or a.hum.HipHeight
+	return CFrame.lookAlong(floor + Vector3.new(0, a.legs + a.root.Size.Y / 2 + 0.1, 0), look)
 end
 
 -- A point just outside of it, in front of the gap: what the monster has to see, or reach.
@@ -250,17 +270,103 @@ function Hides:reaches(h, c, near)
 	return sees(c, h, near) or beside(c, h, near)
 end
 
--- Dragged out. No blow: they stand there unhurt, and it has to strike afterwards.
+-- Where it stands for that: an arm's length from them, in front of the gap, and then a step back with them. No further than SLIDE from where it is now.
+local SLIDE = 3.2
+local function stands(c, from, to) -- nil: a wall in between, or no floor there
+	local way = to - from
+	if way.Magnitude > 0.1 and Combat.cast(from, way + way.Unit) then
+		return nil
+	end
+	local tall = c.root.Size.Y / 2 + c.hum.HipHeight
+	local floor = Combat.cast(to, Vector3.new(0, -tall - 2.2, 0))
+	return floor and math.abs(to.Y - tall - floor.Position.Y) < 2 and Vector3.new(to.X, floor.Position.Y + tall, to.Z) or nil
+end
+function Hides:ways(h, c, a)
+	local here, inside = c.root.Position, a.root.CFrame
+	local off = (here - inside.Position) * Vector3.new(1, 0, 1)
+	local out = OPEN[h.kind] and (off.Magnitude > 0.5 and off.Unit or flatLook(h.part:GetAttribute("Eye"))) or flatLook(h.part:GetAttribute("Eye"))
+	local goal = Vector3.new(inside.X, here.Y, inside.Z) + out * Drag.Reach
+	local move = goal - here
+	if move.Magnitude > SLIDE then
+		goal = here + move.Unit * SLIDE
+	end
+	local at = stands(c, here, goal) or here
+	local look = (inside.Position - at) * Vector3.new(1, 0, 1)
+	look = look.Magnitude > 0.5 and look.Unit or -out
+	local near = CFrame.lookAlong(at, look)
+	local back = near
+	for _, far in { Drag.Step, 1.6, 0.8 } do
+		local to = stands(c, at, at - look * far)
+		if to then
+			back = CFrame.lookAlong(to, look)
+			break
+		end
+	end
+	local spot = before(c, back)
+	local leaves
+	if spot then
+		leaves = self:upright(a, spot, freest(spot, look))
+	else -- no room in front of it: out of the gap, as if they had got out by themselves
+		local way = h.part:GetAttribute("Out")
+		local floor = Combat.cast(way.Position + Vector3.new(0, 3, 0), Vector3.new(0, -8, 0))
+		leaves = self:upright(a, Vector3.new(way.X, floor and floor.Position.Y or way.Y, way.Z), flatLook(way))
+	end
+	local feet = at.Y - c.root.Size.Y / 2 - c.hum.HipHeight
+	return { from = c.root.CFrame, near = near, back = back, inside = inside, out = leaves, low = inside.Y - feet < 2.5 }
+end
+
+-- Dragged out. No blow: they stand there unhurt, and it has to strike afterwards. It takes Drag.Hit seconds, in which neither of them can do anything (the pictures are
+-- drawn by Client/Drag). A flare at it before it has a hold of them saves them.
 function Hides:rip(h, c)
 	local a, now = h.who, os.clock()
-	if not a or not a.alive or a.beingKilled then
+	if not a or not a.alive or a.beingKilled or h.pulled then
 		return false
 	end
-	self:leave(a, c)
-	a.slowUntil = math.max(a.slowUntil or 0, now + H.Stumble)
-	c.slowMissUntil = math.max(c.slowMissUntil or 0, now + H.Slow)
-	Combat.still(c, now + H.Rest)
-	Effect:FireAllClients("Ripped", c.char, a.char, h.part)
+	local o = self:ways(h, c, a)
+	h.pulled, a.pulled = c, true
+	c.root.Anchored = true
+	c.char:SetAttribute("Dragging", true)
+	Combat.still(c, now + Drag.Hit + H.Rest)
+	Effect:FireAllClients("Ripped", c.char, a.char, h.part, o)
+	local function over(saved)
+		c.char:SetAttribute("Dragging", nil)
+		c.root.Anchored = false
+		h.pulled, a.pulled = nil, nil
+		if saved then
+			Effect:FireAllClients("LetGo", c.char, a.char)
+		end
+	end
+	local function lost() -- the round is over, one of them is gone, or it was hit
+		return h.who ~= a or not a.alive or not a.char.Parent or not c.alive or not c.char.Parent
+	end
+	task.delay(Drag.Brace, function()
+		if h.pulled == c and not lost() then
+			c.root.CFrame = o.near
+		end
+	end)
+	task.delay(Drag.Grip, function()
+		if h.pulled ~= c then
+			return
+		elseif lost() or c.stunnedUntil > os.clock() then
+			over(true)
+			return
+		end
+		h.part:SetAttribute("Crack", nil)
+		h.part:SetAttribute("Ajar", true)
+	end)
+	task.delay(Drag.Hit, function()
+		if h.pulled ~= c then
+			return
+		end
+		over(lost())
+		if h.who ~= a then
+			return
+		end
+		c.root.CFrame = o.back
+		self:leave(a, o.out)
+		a.slowUntil = math.max(a.slowUntil or 0, os.clock() + H.Stumble)
+		c.slowMissUntil = math.max(c.slowMissUntil or 0, os.clock() + H.Slow)
+	end)
 	return true
 end
 
@@ -277,6 +383,7 @@ function Hides:step(dt)
 		local a = h.who
 		if a and (not a.alive or a.beingKilled or not a.char.Parent) then
 			h.who, a.hidden, a.found = nil, nil, nil
+			h.part:SetAttribute("Crack", nil)
 			a.char:SetAttribute("Hiding", nil)
 			a = nil
 		end
@@ -298,7 +405,7 @@ function Hides:step(dt)
 				a.char:SetAttribute("FoundUntil", till)
 			end
 		end
-		local shows = there and a.found == true and c.player ~= nil
+		local shows = there and a.found == true and not a.pulled and c.player ~= nil
 		if h.grab.prompt.Enabled ~= shows then
 			h.grab.prompt.Enabled = shows
 		end

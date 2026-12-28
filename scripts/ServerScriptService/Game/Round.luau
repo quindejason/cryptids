@@ -18,6 +18,7 @@ local Last = require(script.Parent.Last)
 local Odds = require(script.Parent.Odds)
 local Purse = require(script.Parent.Purse)
 local Second = require(script.Parent.Second)
+local Flood = require(script.Parent.Flood)
 local Skip = require(script.Parent.Skip)
 local Tally = require(script.Parent.Tally)
 local Weather = require(ReplicatedStorage.Shared.Weather)
@@ -446,7 +447,17 @@ function Round.playOne()
 		if not (test("TestSkipCutscene") or test("TestQuick") or Dev.cut) then
 			local seconds = Config.cutsceneSeconds(id)
 			phase("Cutscene", seconds)
+			local falls = {}
+			for i, w in Config.Cryptids[id].Falls or {} do -- the film shows how the water goes
+				falls[i] = task.delay(w[1], Flood.sink, w[2], w[3])
+			end
 			Skip.wait(seconds) -- shorter when 90% want to skip it
+			for _, thread in falls do
+				pcall(task.cancel, thread) -- one that has run is over already
+			end
+			if #falls > 0 then
+				Flood.sink(0, 0.3)
+			end
 		end
 		if fit then
 			fit:close()
@@ -576,7 +587,7 @@ function Actions.Light(a)
 	end
 end
 function Actions.Hide(a) -- out of the hiding place (Game/Hides)
-	if kit and a.hidden and not a.beingKilled and os.clock() - a.hidden.since > 0.5 then
+	if kit and a.hidden and not a.pulled and not a.beingKilled and os.clock() - a.hidden.since > 0.5 then
 		kit.hides:leave(a)
 	end
 end
@@ -651,7 +662,7 @@ function Actions.Ability(a, value)
 	end
 end
 function Actions.Second(a)
-	if a.role == "Cryptid" and not a.mask then
+	if a.role == "Cryptid" and not a.mask and not a.char:GetAttribute("Dragging") then
 		Combat.second(a)
 	end
 end

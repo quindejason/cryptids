@@ -394,7 +394,10 @@ function Motion:feetStep(dt, flat, speed, T, stance, run)
 			f.land = spec.wade and f.land and f.land:Lerp(home, 1 - exp(-12 * dt)) or home
 			if spec.pace and not wide and f.swing.first then -- it stopped in the middle of a step: the foot goes down close to where it is
 				local off = (f.pos - home) * V3(1, 0, 1)
-				f.swing.off = f.swing.off or off.Magnitude > 0.01 and off.Unit * min(off.Magnitude, self.leg * 0.45) or off
+				if not f.swing.off then -- from where the foot is now, or it jumps back along the step it doesn't finish
+					f.swing.off = off.Magnitude > 0.01 and off.Unit * min(off.Magnitude, self.leg * 0.45) or off
+					f.swing.from, f.swing.yaw, f.swing.pitch, f.swing.up, f.swing.t, f.swing.first = f.pos, f.yaw, f.pitch, f.up, 0, 0
+				end
 				f.land = home + f.swing.off
 			end
 			if f.swing.t >= 1 then
@@ -488,8 +491,11 @@ function Motion:update(dt)
 	------------------------------------------------------------ what it is doing
 	local killing = char:GetAttribute("Killing") == true
 	local stunned = char:GetAttribute("Stunned") == true
+	if stunned then -- by a tree it is another picture than by a flash. Kept until it has faded out
+		self.stunAs = char:GetAttribute("Felled") and spec.Poses.Felled or spec.Stunned
+	end
 	local flying = char:GetAttribute("Gliding") == true
-	local pose = char:GetAttribute("Pose")
+	local pose = char:GetAttribute("Pose") or char:GetAttribute("Wading") and spec.Poses.Wade and "Wade" or nil -- in water (Game/Actors), for bodies that have a pose for it
 	self.killFor = killing and (self.killFor or 0) + dt or nil
 	if killing and spec.killIn then -- a body that has far to go into its finisher (a sack off its shoulder) gets there in this time, slow out and slow in
 		self.kill = max(self.kill, smooth(0, spec.killIn, self.killFor))
@@ -600,7 +606,7 @@ function Motion:update(dt)
 		over(tally, told)
 		over(kneels, told * (self.low or 0))
 		over(doing, weight)
-		stay(spec.Stunned[name], self.stun)
+		stay((self.stunAs or spec.Stunned)[name], self.stun)
 		over(kills, self.kill)
 		local w, left = self.drawnAs[name], self.left
 		if self.joining then

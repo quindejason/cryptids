@@ -82,7 +82,7 @@ win = lambda at, z=3.6, w=3.6, h=3.4, **k: hole(at, w, z, z + h, "window", **k)
 vault = lambda at, z=2.8, w=3.2, h=4.4, **k: hole(at, w, z, z + h, "vault", **k)
 
 
-shut = lambda at, z=0.0, **k: door(at, z, leaf=0, nailed=3, **k)
+shut = lambda at, z=0.0, **k: door(at, z, leaf=-3, nailed=3, **k)      # a little ajar: shut flush, it lies in the plane of its frame and flickers
 
 
 def ramp(h, x, y, F, way, run=None, wide=7.6):
@@ -174,7 +174,7 @@ def Cookhouse():
     ties(h, W, D, E, 6.75, up=1.3, pitch=p)
     top = h.roof(-W / 2, W / 2, -D / 2, D / 2, E, p, "tin", 1.6, 1.6, holes=[(-W / 2 - 1.6, -W / 2 + 4.2, 4.2, 11, -1)])
     pipe(h, 25.8, 1.0, 14.6, top + 1.5, .55)
-    pipe(h, -2.6, 8.8, 9, top + 2.6)
+    pipe(h, -2.6, 7.8, F + 8.6, top + 2.6)
     # the porch, right along the front; you can lie under it
     pd, pz = 7.5, F
     h.floor(-W / 2 + 3, W / 2 - 8, -D / 2 - pd, -D / 2 - .3, pz, "y", .2, .5)
@@ -262,9 +262,9 @@ def BunkStilts():
     h.rail((6.7, D / 2 + .4), (6.7, D / 2 + 4.8), F, 3.1); h.rail((6.7, D / 2 + 4.8), (-2.2, D / 2 + 4.8), F, 3.1)
     pipe(h, 0, 2.4, F + 8.6, top + 2.4)
     h.put("Stove", (0, 2.4, F), 0, "lit")
-    h.put("Bunk", (-15.6, D / 2 - 2.7, F), 90); h.put("Bunk", (-18.5, -D / 2 + 2.7, F), 90)
-    h.put("Bunk", (18.2, D / 2 - 2.7, F), 90)
-    h.put("Bunk", (-9.4, -D / 2 + 2.7, F), 90)
+    h.put("Bunk", (-15.6, D / 2 - 3.0, F), 90); h.put("Bunk", (-17.7, -D / 2 + 3.0, F), 90)
+    h.put("Bunk", (17.6, D / 2 - 3.0, F), 90)
+    h.put("Bunk", (-8.4, -D / 2 + 3.0, F), 90)
     h.put("Closet", (-5.0, D / 2 - 2.2, F), 0); h.put("Closet", (W / 2 - 2.2, -D / 2 + 3, F), -90)
     h.put("Chest", (8.6, D / 2 - 2, F), 0)
     h.put("PegShort", (3.9, -D / 2 + .5, F + 5.8), 180)
@@ -296,7 +296,7 @@ def BunkRuin():
     h.roof(-W / 2, W / 2, -D / 2, D / 2, E, p, "shake", 1.5, 1.4, holes=[(-11, -2.4, 3.4, 11.6, -1), (6, 11, 1.6, 6.4, 1), (17, W / 2 + 1.4, 6, 12, -1)], sag=1.5, miss=.09)
     for a, b in (((-12.7, -8.4, .8), (-11.6, 1.8, 11)), ((12.8, -9.6, .8), (12.2, -2.6, 9.6)), ((-14, 3, .8), (-8, 7, 6))):    # fallen rafters
         h.beam(a, b, (.36, .6))
-    h.put("StoveFallen", (4.4, 6.2, F), 30)
+    h.put("StoveFallen", (7.6, 5.4, F), 30)
     h.put("Bunk", (-19.6, D / 2 - 5.2, F), 0); h.put("Bunk", (-13.4, D / 2 - 5.2, F), 0); h.put("BunkBroken", (17.6, -7.0, F), 80)
     h.put("Closet", (-20.6, -8.6, F), 90); h.put("Closet", (18.8, D / 2 - 2.2, F), 0)
     h.put("Chest", (12.6, D / 2 - 2.2, F), 0)
@@ -392,7 +392,7 @@ def LumberShed():
     for x, y, q, a in ((-21, -8.6, "LumberHigh", 0), (-19.6, 8.8, "LumberLow", 0), (-4, 0, "LumberHigh", 90), (-3.8, -11, "LumberLow", 0), (10, 8.6, "LumberHigh", 0), (13, -7.6, "LumberLow", 90), (24, 0, "LumberHigh", 90)):
         h.put(q, (x, y, 0), a + h.r.uniform(-3, 3))
     h.mark("sign", (0, -D / 2 - .1, E - 1.6), 0, (12, 1, 1.6), tag="WIDOW FORK LUMBER")
-    h.mark("item", (-12, 8, 0)); h.mark("item", (17, 11, 0)); h.mark("item", (-12, -6, 0))
+    h.mark("item", (-9.4, 8.6, 0)); h.mark("item", (20, 8, 0)); h.mark("item", (-10.4, -5, 0))
     return h.shapes()
 
 
@@ -540,10 +540,10 @@ def OldCamp():
     for a, b in (((-20, -9, .4), (-8, 8, 10.6)), ((2, 11.6, 12), (6, -3, .5)), ((-3, -11, .4), (9, -10, 5.2)), ((18, 10, .4), (23, -8, 3))):
         h.beam(a, b, (.5, .8), solid=True)
     h.floor(-W / 2 + 1, -W / 2 + 16, 0, D / 2 - .6, .25, "x", .2, miss=.25, note=False)
-    h.put("RustRange", (14.6, -10.6, 0), 180); h.put("Closet", (-21.4, 9.6, .25), 90); h.put("Chest", (20.8, -10.6, 0), 180)
+    h.put("RustRange", (14.6, -10.6, 0), 180); h.put("Closet", (-21.4, 9.6, .25), 90); h.put("Chest", (-22.0, -4.2, 0), 90)
     h.put("Boulder1", (0, -4.6, -.3), 0)
     h.mark("fire", (12, 7.4, .6), tag="embers")
-    h.mark("item", (14.8, 1.4, 0)); h.mark("item", (-15, 5, .25)); h.mark("item", (20, 3, 0))
+    h.mark("item", (6.4, 8.8, 0)); h.mark("item", (-15, 5, .25)); h.mark("item", (17, -4.4, 0))
     return h.shapes()
 
 

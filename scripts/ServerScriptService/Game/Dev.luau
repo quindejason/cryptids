@@ -392,11 +392,11 @@ function Commands.Charm(player) -- what tonight's monster can't stand
 end
 
 -- For tests and recordings, from DevTools: the bot nearest to you goes into hiding place i, or to the job nearest to you
-local function bot(a)
+local function bot(a, hidden) -- hidden: one that sits in a hiding place
 	local near, best = nil, math.huge
 	for _, s in Actors.survivors() do
 		local d = (s.root.Position - a.root.Position).Magnitude
-		if s ~= a and not s.player and s.alive and not s.hidden and d < best then
+		if s ~= a and not s.player and s.alive and (s.hidden ~= nil) == (hidden == true) and d < best then
 			near, best = s, d
 		end
 	end
@@ -404,8 +404,11 @@ local function bot(a)
 end
 function Commands.Hide(player, i)
 	local a, kit = live(player), hunting(player)
-	local h, b = kit and kit.hides and kit.hides.all[i], a and bot(a)
+	local h, b = kit and kit.hides and kit.hides.all[i], a and (bot(a) or bot(a, true))
 	if h and b and not h.who then
+		if b.hidden then -- nobody else is left: from one place into the next
+			kit.hides:leave(b)
+		end
 		if b.work then
 			b.work.quit(b)
 		end
@@ -413,6 +416,24 @@ function Commands.Hide(player, i)
 		b.char:PivotTo(h.part:GetAttribute("Out") + Vector3.new(0, 3, 0))
 		kit.hides:enter(h, b)
 	end
+end
+-- The monster comes to the hiding place of whoever asks (or of the bot in there) and drags them out. far = studs in front of the gap, side = studs beside it
+function Commands.Rip(player, far, side)
+	local a, kit = live(player), hunting(player)
+	local c = Actors.cryptid()
+	local who = a and (a.hidden and a or bot(a, true))
+	if not (who and who.hidden and c and kit.hides) then
+		return
+	end
+	local h = who.hidden
+	if tonumber(far) then
+		local out, inside = h.part:GetAttribute("Out"), h.part:GetAttribute("In").Position
+		local way = ((out.Position - inside) * Vector3.new(1, 0, 1)).Unit
+		local at = out.Position + way * far + way:Cross(Vector3.yAxis) * (tonumber(side) or 0) + Vector3.new(0, c.root.Size.Y / 2 + c.hum.HipHeight, 0)
+		c.root.CFrame = CFrame.lookAt(at, Vector3.new(inside.X, at.Y, inside.Z))
+		task.wait(0.5)
+	end
+	kit.hides:rip(h, c)
 end
 function Commands.Busy(player)
 	local a, kit = live(player), hunting(player)
@@ -470,12 +491,15 @@ function Commands.Kill(player, me)
 	end
 end
 
-function Commands.Ability(player)
+function Commands.Ability(player, second) -- second = its other one
 	local c = Actors.cryptid()
 	if hunting(player) and c then
 		local held = c.frozen
 		c.frozen, c.abilityAt = false, 0
-		if not Combat.ability(c) then
+		if second then
+			c.secondAt = 0
+		end
+		if not (second and Combat.second or Combat.ability)(c) then
 			say(player, "It can't right now")
 		end
 		c.frozen = held

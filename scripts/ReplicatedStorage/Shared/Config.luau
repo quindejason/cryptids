@@ -85,6 +85,8 @@ Config.Noise = {
 	Gasp = { "A gasp", 22 },
 	Climb = { "Somebody climbs" }, -- Config.Survivor.Vault.Heard
 	Slip = { "Somebody slips up", 90 },
+	Work = { "Somebody works", 75 }, -- every bit of a job. The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
+	Final = 900,
 	Heart = { "A heart", 2000 },
 	Machine = { "A machine", 130 },
 }
@@ -366,8 +368,8 @@ Config.Cryptids.ElSilbon = {
 	Second = { Name = "Chilling Whistle", Short = "Whistle", Icon = "ElSilbon", Cooldown = 30, Windup = 0.9, Pace = 0.7, Range = 38, Wave = 60, Slow = 3, Stand = 0.3,
 		Tip = "A cold whistle. Whoever is close and out in the open is slowed for three seconds" },
 	Whistle = 8, -- seconds. He makes no other sound, and he can't hold it back
-	Sense = "You whistle every eight seconds. The closer you are, the fainter they hear it.",
-	Case = "He whistles seven notes. If they sound close, he is far away.",
+	Sense = "You whistle every eight seconds. They hear from which side, never how close you are.",
+	Case = "He whistles seven notes. They sound the same from across the village and from right behind you.",
 	Win = "They buried his father and gave him back his whistle. He counted once more, and one was missing.",
 	Lose = "In the morning there was a new sack of bones to count.",
 	Closing = 10.5, -- seconds of the closing film: Client/Closings/ElSilbon

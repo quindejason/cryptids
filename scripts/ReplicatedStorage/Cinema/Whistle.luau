@@ -1,14 +1,13 @@
---[[ El Silbón's rule, for the ears: a loud whistle means he is far away, a faint one means he is right behind you. How loud it is
-     lies, but the direction is always true (Brady, 26 Dec 2026): it comes from where he really is, and turns with your head.
-       d = studs between him and whoever listens. from = his body, a part (nil in a film: it has no direction there) ]]
+--[[ El Silbón's whistle, for the ears of the survivors. It sounds just as loud from the other end of the village as from right behind you (Brady, 28 Dec 2026: it must
+     not change with the distance, or it gives him away or tricks people). The direction is true: it comes from where he really is, and turns with your head.
+       from = his body, a part (nil in a film: it has no direction there) ]]
 local RunService = game:GetService("RunService")
 local CLOSE = 14 -- it always sounds from this far away, so that only this file says how loud it is
+local LOUD = 0.5
 
-return function(Sounds, d, from)
-	local far = math.clamp((d - 30) / 130, 0, 1)
-	local name, volume = far < 0.35 and "SilbonSoft" or "SilbonLoud", far < 0.35 and 0.1 + 0.45 * far or 0.2 + 0.7 * far
+return function(Sounds, from)
 	if not from then
-		return Sounds.play(name, volume)
+		return Sounds.play("SilbonLoud", LOUD)
 	end
 	local spot = Instance.new("Part")
 	spot.Name, spot.Anchored, spot.Transparency, spot.Size, spot.CastShadow = "Whistle", true, 1, Vector3.one, false
@@ -20,7 +19,7 @@ return function(Sounds, d, from)
 	end
 	follow()
 	spot.Parent = workspace
-	local p = Sounds.at(name, spot, volume, 400) -- 400: at 14 studs nothing of it is lost yet
+	local p = Sounds.at("SilbonLoud", spot, LOUD, 400) -- 400: at 14 studs nothing of it is lost yet
 	local moving = RunService.PreRender:Connect(follow)
 	task.delay(6, function()
 		moving:Disconnect()

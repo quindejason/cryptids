@@ -30,11 +30,11 @@ def CookCar():
     h.side(1, [win(3.2, 2.8), win(8.2, 2.8), dict(door), win(28.4), win(34.0)])
     h.end(-1); h.end(1)
     h.boxes()
-    for e in (-1, 1):                                                    # the frame of the door, and the door pushed aside
+    for e in (-1, 1):                                                    # the frame of the door, and the door
         for x in (-2.62, 2.62):
             h.s.box((.3, .9, 8.4), (x, e * HALF, F + 4.2), h.t.trim)
         h.s.box((5.5, .9, .35), (0, e * HALF, F + 8.55), h.t.trim)
-        h.slide(e, L / 2 + 2.7, 5.4, 8.6)
+        h.slide(e, L / 2 - 2.7, 5.4, 8.6)                                   # shut since Brady's playtest (28 Dec 2026). + 2.7 = pushed aside
         h.rail_(e, L / 2 - 2.8, L / 2 + 8.4, F + 9.3)
         h.s.box((5.0, 1.0, .14), (0, e * (HALF + .1), F + .02), IRONP)      # the iron sill
     h.floor(-L / 2 + .2, L / 2 - .2, -HALF + .2, HALF - .2, F, along="x", strip=h.w.floor)
@@ -60,7 +60,7 @@ def CookCar():
 
 @prop
 def BoxCar():
-    """34 long, its doors stand open on both sides: whoever finds no seat in the cook car stands in here. The middle stays free (16 studs each way)."""
+    """34 long, a door in the middle of each side. Shut like the others: nobody gets into the train any more (Brady, 28 Dec 2026)."""
     h = Car("BoxCar", 602, 34)
     L, F = 34, FLOOR
     d = hole(L / 2 - 3.5, 7.0, F, F + 9.0, "gap")
@@ -71,7 +71,7 @@ def BoxCar():
         for x in (-3.6, 3.6):
             h.s.box((.3, .9, 9.0), (x, e * HALF, F + 4.5), h.t.trim)
         h.s.box((7.5, .9, .35), (0, e * HALF, F + 9.15), h.t.trim)
-        h.slide(e, L / 2 + 3.7, 7.4, 9.2)
+        h.slide(e, L / 2 - 3.7, 7.4, 9.2)
         h.rail_(e, L / 2 - 3.8, L / 2 + 11.4, F + 9.8)
         h.s.box((7.0, 1.0, .14), (0, e * (HALF + .1), F + .02), IRONP)
         for x in (-13.2, -8.4, 13.2):                                    # braces on the outside, as these cars had them
@@ -105,7 +105,7 @@ def StoreCar():
         for x in (x0 - .12, x0 + 4.92):
             h.s.box((.3, .9, 8.0), P(x, 0, F + 4.0), h.t.trim, m)
         h.s.box((5.3, .9, .35), P(x0 + 2.4, 0, F + 8.15), h.t.trim, m)
-        h.slide(e, x0 + 5.0, 5.2, 8.2); h.rail_(e, x0 - .4, x0 + 10.6, F + 8.8)
+        h.slide(e, x0 - .2, 5.2, 8.2); h.rail_(e, x0 - .4, x0 + 10.6, F + 8.8)
         h.s.box((4.8, 1.0, .14), P(x0 + 2.4, -.1, F + .02), IRONP, m)
     h.floor(-L / 2 + .2, L / 2 - .2, -HALF + .2, HALF - .2, F, along="y", strip=h.w.floor)
     h.note("floor", (0, 0, F - .5), (L, 2 * HALF, 1.0))

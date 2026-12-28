@@ -23,6 +23,8 @@ local Pounce = require(script.Parent.Pounce)
 local Charms = require(script.Parent.Charms)
 local Breath = require(script.Parent.Breath)
 local Chill = require(script.Parent.Chill)
+local Drag = require(script.Parent.Drag)
+local DragTimes = require(game:GetService("ReplicatedStorage").Shared.Drag)
 local Dive = require(script.Parent.Dive)
 
 local On = {}
@@ -60,9 +62,13 @@ end
 On.Hint = Hud.hint
 
 -- Anything the server wants everyone nearby to hear.
-function On.Sound(name, position, volume, range, speed)
+function On.Sound(name, position, volume, range, speed, says)
 	Sounds.at(name, position, volume, range, speed)
-	Cues.sound(name, position, range)
+	if says then
+		Cues.heard(position, says, range)
+	else
+		Cues.sound(name, position, range)
+	end
 end
 
 -- Somebody calls out there in the storm. name: Voices.sound(who, line). under: how deep in snow, 0 to 1.
@@ -84,9 +90,9 @@ function On.Blink(look)
 	end
 end
 
--- Only the Wendigo sees this: somebody went to look who called.
-function On.Ripple(position)
-	Cues.heard(position, "Somebody believed it", 1e4, { near = 0, ring = 44 })
+-- Only the monster sees this, however far away it is. text: a job is done there. Without: somebody went to look who called (the Wendigo's voices)
+function On.Ripple(position, text)
+	Cues.heard(position, text or "Somebody believed it", 1e4, { near = 0, ring = 44 })
 end
 
 function On.Scent(way)
@@ -782,18 +788,50 @@ function On.Chill(monster, from)
 	shakeFrom(from, 45, 0.35)
 end
 On.Breath = Breath.out
--- Dragged out of a hiding place (Game/Hides.rip). No blow: nobody is hurt yet
-function On.Ripped(monster, victim, part)
-	if rootOf(monster) then
-		Bodies.play(monster, "Rip")
+-- Dragged out of a hiding place (Game/Hides.rip, Shared/Drag). No blow: nobody is hurt yet
+function On.Ripped(monster, victim, part, o)
+	if not (rootOf(monster) and rootOf(victim) and o) then
+		return
 	end
-	Sounds.at(part and (part:GetAttribute("Kind") == "Closet" or part:GetAttribute("Kind") == "Latrine") and "DoorBump" or "Rustle", part or rootOf(victim), 1.3, 90)
+	local d = Drag.start(monster, victim, o)
+	local door = part and (part:GetAttribute("Kind") == "Closet" or part:GetAttribute("Kind") == "Latrine")
+	local acts = (Moves[monster:GetAttribute("CryptidId") or "Person"] or {}).Acts or {}
+	Bodies.play(monster, o.low and acts.PullLow and "PullLow" or acts.Pull and "Pull" or "Rip")
+	local function goes() -- unless somebody saved them
+		return Drag.on(d) and rootOf(monster) and rootOf(victim)
+	end
+	task.wait(DragTimes.Brace - 0.04)
+	if not goes() then
+		return
+	end
+	Sounds.at(door and "DoorBump" or "Rustle", part or rootOf(victim), 0.8, 60, 1.15)
+	if mine(victim) then
+		Eyes.shake = math.max(Eyes.shake, GuiService.ReducedMotionEnabled and 0 or 0.35)
+	end
+	task.wait(DragTimes.Grip - DragTimes.Brace)
+	if not goes() then
+		return
+	end
+	Sounds.at(door and "DoorBump" or "Rustle", part or rootOf(victim), 1.3, 90, 0.85)
 	Sounds.at("Swing", rootOf(victim), 0.8, 60, 0.8)
 	if mine(victim) then
 		Sounds.play("Shock", 0.3)
 		Sounds.play("Gasp", 0.7)
 		Eyes.shake = math.max(Eyes.shake, GuiService.ReducedMotionEnabled and 0 or 0.9)
 	end
+	task.wait(DragTimes.Hit - DragTimes.Grip)
+	if goes() then
+		local way = (o.out.Position - o.inside.Position) * Vector3.new(1, 0, 1)
+		Sounds.at("BodyFall", rootOf(victim), 0.5, 60, 1.3)
+		burst(o.out.Position - Vector3.new(0, 2.6, 0), 0.25)
+		if way.Magnitude > 0.2 then
+			Bodies.hit(victim, nil, way.Unit)
+		end
+	end
+end
+function On.LetGo(monster, victim)
+	Drag.stop(victim)
+	Bodies.stop(monster)
 end
 
 -- The Chupacabra takes off (Shared/Hop), one of three times
