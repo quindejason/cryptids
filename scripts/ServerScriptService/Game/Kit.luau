@@ -211,6 +211,7 @@ end
      where the other stopped. job.many = several at once, on the same work, and it goes faster.
      What everybody sees of it (Client/Work, Client/Bodies) is written on the part and on whoever works. ]]
 local QUICK = 0.4 -- nobody taps faster than this
+local BOTS_SLIP = 0.05 -- how often a bot messes up, for each second of work: about once in three jobs, like people
 local IDLE = 6 -- who does nothing for so long makes room for the next one, so that nobody can block a job
 local STILL = 2.5 -- studs a second: faster is walking
 function Kit:hands(t, job)
@@ -338,6 +339,12 @@ function Kit:hands(t, job)
 			end
 		end
 	end
+	function t.slipped(a)
+		Effect:FireAllClients("Slip", job.slip or "Clank", part.Position, a.player and a.player.UserId or 0)
+		if self.onSlip then -- somebody keeps a list (Game/Naughty)
+			self.onSlip(a)
+		end
+	end
 	function t.asked(a, what) -- from a screen: only for tapping
 		local w, now = t.workers[a], os.clock()
 		if not w then
@@ -349,10 +356,7 @@ function Kit:hands(t, job)
 		elseif what == "slip" then
 			if now - w.slip > QUICK then
 				w.slip, w.last = now, now
-				Effect:FireAllClients("Slip", job.slip or "Clank", part.Position, a.player.UserId)
-				if self.onSlip then -- somebody keeps a list (Game/Naughty)
-					self.onSlip(a)
-				end
+				t.slipped(a)
 			end
 		elseif what == "step" and t.allowed(a) then
 			w.n += 1
@@ -381,6 +385,9 @@ function Kit:hands(t, job)
 					pose(a, still)
 				end
 				if still then
+					if not a.player and math.random() < dt * BOTS_SLIP then
+						t.slipped(a)
+					end
 					advance(a, dt * all / job.seconds)
 				end
 			end

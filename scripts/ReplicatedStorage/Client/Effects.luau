@@ -84,9 +84,9 @@ function On.Blink(look)
 	end
 end
 
--- Only the Wendigo sees this: somebody went to look who called.
-function On.Ripple(position)
-	Cues.heard(position, "Somebody believed it", 1e4, { near = 0, ring = 44 })
+-- Only the monster sees this: a job was finished there, or is being done at one of the last two places (Game/Anywhere). The Wendigo: somebody went to look who called.
+function On.Ripple(position, words)
+	Cues.heard(position, words or View.State:GetAttribute("Cryptid") == "Wendigo" and "Somebody believed it" or "Something was finished", 1e4, { near = 0, ring = 44 })
 end
 
 function On.Scent(way)
@@ -676,9 +676,12 @@ function On.ChainOver(monster, victim, how) -- "snap", "let" (he let go, or a fl
 end
 
 -- He reads who is on his list (Game/Naughty): the roll in his hand and his bells are Client/Naughty.
-function On.Naughty(monster, name, ends)
+function On.Naughty(monster, name, ends, who)
 	if rootOf(monster) then
 		Naughty.read(monster, name, ends)
+	end
+	if mine(monster) and rootOf(who) then -- he sees them glow through walls. The sign says where to look, also when they are behind him
+		Cues.heard(rootOf(who).Position, name, 1e4, { near = 0, key = "List", part = rootOf(who), stay = ends - workspace:GetServerTimeNow() })
 	end
 end
 

@@ -135,7 +135,7 @@ local function moment(char, id)
 	end
 	wasReading = reads > 0
 	if reads > 0 then
-		return "Second", char:GetAttribute("Listed") or "Gone", "On the list", math.clamp(reads / info.Second.Seconds, 0, 1), false, true
+		return "Second", char:GetAttribute("Named") or "Gone", "On the list", math.clamp(reads / info.Second.Seconds, 0, 1), false, true
 	end
 	if char:GetAttribute("Masked") then -- the Skinwalker as somebody else: it can't hit anybody like that
 		local danger = Faces.danger()
@@ -205,7 +205,7 @@ function Cues.heard(position, text, range, o)
 		arcs[i] = View.make("UIStroke", { Color = View.Bone, Thickness = 1.5 }, ring)
 	end
 	table.insert(heard, {
-		key = o.key, box = box, arcs = arcs, at = position, text = text, since = os.clock(), faint = 0.3 * far / range, -- far away is fainter
+		key = o.key, part = o.part, stay = o.stay or STAY, box = box, arcs = arcs, at = position, text = text, since = os.clock(), faint = 0.3 * far / range, -- far away is fainter
 		words = View.say(box, 17, { Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 0, 20), Text = text, TextWrapped = false }),
 		far = View.tag(box, 14, { Position = UDim2.fromOffset(0, 46), Size = UDim2.new(1, 0, 0, 16), Text = math.max(5, math.round(far / 3.2 / 5) * 5) .. " m" }),
 	})
@@ -226,10 +226,14 @@ local function stepHeard()
 	for i = #heard, 1, -1 do
 		local h = heard[i]
 		local age = os.clock() - h.since
-		if age > STAY or gone then
+		if age > h.stay or gone then
 			h.box:Destroy()
 			table.remove(heard, i)
 			continue
+		end
+		if h.part and h.part:IsDescendantOf(workspace) then -- o.part: it goes along with somebody, for o.stay seconds
+			h.at = h.part.Position
+			h.far.Text = math.max(5, math.round((camera.CFrame.Position - h.at).Magnitude / 3.2 / 5) * 5) .. " m"
 		end
 		-- in the picture it stands on the spot; outside of it, at the edge on that side
 		local way = camera.CFrame:PointToObjectSpace(h.at)
@@ -241,7 +245,7 @@ local function stepHeard()
 		end
 		local mx, my = size.X * 0.36, size.Y * 0.2
 		h.box.Position = UDim2.new(0.5, math.clamp(x, -mx, mx), 0.5, math.clamp(y, -my, my))
-		local clear = math.max(h.faint, 1 - math.clamp(age / 0.15, 0, 1), math.clamp((age - 1.2) / (STAY - 1.2), 0, 1))
+		local clear = math.max(h.faint, 1 - math.clamp(age / 0.15, 0, 1), math.clamp((age - h.stay + 2.4) / 2.4, 0, 1))
 		h.words.TextTransparency, h.far.TextTransparency = clear, 0.25 + 0.75 * clear
 		for n, a in h.arcs do
 			a.Transparency = math.min(1, clear + (n == 2 and 0.35 or 0))

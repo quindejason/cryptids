@@ -2,6 +2,7 @@
      "there should never be ONE area the players need to return to"). First used by Scenarios/Wendigo. The why and the numbers: plan/TASKS-ANYWHERE.md.
 
        local jobs = Anywhere.new(kit, "Find the lost. Light the fires", { { icon = "Person" }, { icon = "Flame" } })
+       told = "Boots were filled" in a kind: what the monster reads there when one is done. Without it: "Something was finished"
        a fourth value { each = , most = } where a round would be too short with the usual number (the Wendigo, Krampus). The map needs most + 1 places of each kind
        jobs.need          so many of each kind tonight. It follows the size of the lobby at the start and never changes when somebody dies
        jobs.spares        put so many more on the map than that, so nobody can guard the last one
@@ -65,7 +66,7 @@ function Anywhere:did(i, at)
 	self:tell()
 	local c = Actors.cryptid()
 	if c and c.player and at then
-		Effect:FireClient(c.player, "Ripple", at)
+		Effect:FireClient(c.player, "Ripple", at, k.told)
 	end
 	if k.got == k.need and k.close then
 		k.close()
@@ -93,7 +94,7 @@ function Anywhere.final(kit, places, done)
 			step = function(n, all)
 				local c = Actors.cryptid()
 				if c and c.player then
-					Effect:FireClient(c.player, "Ripple", place.part.Position)
+					Effect:FireClient(c.player, "Ripple", place.part.Position, place.label)
 				end
 				if not told and n >= all * 0.35 then
 					told = true

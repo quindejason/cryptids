@@ -467,16 +467,24 @@ function Naughty.step(dt)
 
 		-- the bells: one long ringing under single hard ones
 		local power = clamp(j.age / 0.25, 0, 1) * clamp(left / 0.5, 0, 1)
-		Sounds.loop(j.key, power * (mine and 0.45 or 1), { name = "BellsWalk", at = root, range = EARS, rate = 5, speed = 1.12 })
+		Sounds.loop(j.key, power * (mine and 0.3 or 1), { name = "BellsWalk", at = root, range = EARS, rate = 5, speed = 1.12 })
 		j.ring -= dt
 		if j.ring <= 0 and left > 0.4 then
 			j.ring = 0.30 + 0.16 * math.random()
-			Sounds.at("BellsStep", root, mine and 0.45 or 1, EARS, 1.02 + 0.2 * math.random())
+			Sounds.at("BellsStep", root, mine and 0.3 or 1, EARS, 1.02 + 0.2 * math.random())
 		end
 		if not mine and (workspace.CurrentCamera.CFrame.Position - root.Position).Magnitude < 160 then
 			shake(j, dt, power)
 		end
 	end
 end
+
+-- The roll is loaded before he needs it: the first time, its rod hung in the air without the paper round it
+View.State:GetAttributeChangedSignal("Cryptid"):Connect(function()
+	local kit = View.State:GetAttribute("Cryptid") == "Krampus" and ReplicatedStorage.Cinema:FindFirstChild("KrampusList")
+	if kit then
+		game:GetService("ContentProvider"):PreloadAsync({ kit })
+	end
+end)
 
 return Naughty
