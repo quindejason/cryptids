@@ -56,3 +56,46 @@ Brady: *"when he counts the bones I think he should open the sack and reach insi
 - **Bones** lie deeper and smaller, and show only when the sack is more than 0.8 open (`Client/Motion`, `Cinema/Hands`). At 0.45 they came through the cloth while it opened.
 - **Own view:** the sack hangs behind his shoulder, only the fist with a bit of cloth is on the screen.
 - **Looked at in frames in the shared place:** own view standing, walking, counting and striking; from outside walking, running, stopping, turning, striking, counting, and the finisher from both sides. Nothing sticks out, nothing jumps.
+
+## 28 Dec 2026: it lies in his fist, the loose end is calm, and a person fits into it
+The owner: *"sack doesn't sit well in his hand"*, *"the tail of the sack wiggles too much"*, *"when dragging someone in, the sack is squished and must be longer and larger"*. The model is the same: **no new `Sack.glb`**. Heft, and with it Krampus's chain, is untouched.
+
+**1. In his hand.** The neck and the loose end were turned by the bag that swings behind his back, so they turned inside his fist.
+- Now his fist turns them (`Sack.neck`, `grip` in `Client/Motion` and `Cinema/Hands`). The cloth bends where it leaves the fist and gives way only to a pull right across his hand (over 75 degrees).
+- His thumb closes round the cloth (`THUMB`, the same numbers in both files). It stuck straight out of the fist.
+- The bag no longer swings through the arm he carries it with (it was 0.52 studs deep in it when he stopped). The arm counts only once the bag is home. Otherwise the bag stays hanging on his elbow on its way back.
+- Own view: a new turn of the right hand at rest, at the hit and while he counts (`hands.py`, `Cinema/Views/ElSilbon`). While he counts his fist holds the rim from the right, and the loose end no longer lies across the open mouth.
+
+**2. The loose end.** How far it turns in his fist, and how far its tip moves on his chest, 60 pictures a second:
+
+| | before | now |
+|---|---|---|
+| walks | 36.5 degrees, 0.49 studs, 1.77 studs a second | 2.7 degrees, 0.04, 0.13 |
+| runs | 17.9, 0.13, 0.40 | 1.4, 0.01, 0.03 |
+| stops | 38.6, 0.48, 1.16 | 2.6, 0.03, 0.08 |
+| turns while he runs | 57.8, 0.57, 1.11 | 4.8, 0.05, 0.08 |
+| stands | 3.7, 0.05 | 0.5, 0.00 |
+
+Cloth to palm while he moves: 0.02 to 0.03 studs.
+
+**3. The finisher.** Two new layers in the move: `Long` (how much longer the sack, how much wider its mouth) and `Gulp` (a bulge that goes from the mouth to the bottom).
+- The sack lies past his right knee, open towards the person, and his fist holds the rim (`DOWN`, `KNEEL`, `Kill`, `Victim` in `moves.py`).
+- Length of the cloth, seconds in the test scene (it starts at 0.5): 4.3 at 1.4, 4.8 at 1.65, 5.3 at 2.0, 5.6 at 2.65, 5.3 when it hangs at 3.4, 3.5 on his shoulder. Before: 2.6 all the time while it swallowed, 3.6 on his shoulder.
+- Thickness behind the mouth: up to 4.7 x 3.5 studs, before 3.1 x 3.0. The bulge in the lower half grows from 2.3 x 1.8 to 3.9 x 2.4.
+- `Exact` = 1 while it opens and swallows. Left to its weight the bag caught on his knee and folded up from 5 of 13 beginnings (standing, running, stopping, with two people in it). Now all 13 end the same, at most 0.15 studs off the line.
+
+**The rim.** An open ring keeps its own turn and goes on from there, at 10 radians a second at most (`ring.faces` in `Client/Sack`). Worked out anew in every frame it flipped by 1.2 studs once the neck was turned by his fist.
+
+**Checked** in Blender with the game's own Luau (`art/source/el-silbon/real.py` runs it, `sack_look.py` makes pictures and numbers), in frame sheets of walking, the swing, counting, the finisher, the stun, the pulls and his own view:
+- Hardest change of movement from one frame to the next: counting 0.15 studs (before 0.10), finisher 0.26 (before 0.19), the swing 0.71 as before.
+- Back on his shoulder from 26 of 28 ends (counting stopped at any time, swings, stuns, the finisher). The other two are the ones with four people in it, see below.
+- Luau check: no findings.
+
+**Not checked:** anything in Studio or in a round, two players, a phone.
+
+**Still not perfect**
+- With four people in it the sack hangs 0.7 to 1.2 studs from its place after counting, as before.
+- If he gets up from counting while he turns left by 150 degrees, the bag jumps 0.95 studs in one frame, as before.
+- For about a quarter of a second, while it comes off or goes back on his shoulder, cloth passes through his forearm (counting up to 0.41 studs, before 0.47; finisher 0.34, before 0.20). While he holds the rim open for the person, it is up to 0.22 studs in his wrist.
+- In the finisher the sack reaches about 5 studs to his right and back: next to a wall it goes into the wall.
+- `art/source/tools/motion.py` does not know `grip`, `Long` and `Gulp`, so `play.py` still shows the old neck. Use `sack_look.py`.

@@ -64,6 +64,7 @@ local Fingers = {
 	Middle = { { 10, 66 }, { 14, 60 }, { 8, 42 }, way = 1, fan = 0, back = 16 },
 	Ring = { { 12, 70 }, { 16, 62 }, { 8, 42 }, way = 1, fan = -13, back = 14 },
 }
+local THUMB = { { 20, -8, -100 }, { 1, -13, 83 }, { -3, -15, -6 } } -- El Silbón's round the neck of his sack: the same numbers as in Client/Motion
 local Fold = { { -34, 62 }, { -26, 26 }, { -12, 34 } } -- a fist lays its thumb over the fingers
 
 function Hands.spec(id)
@@ -581,6 +582,11 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 		w.root = root
 		w.lies = ang(o[4], o[5], o[6]) -- over his shoulder it is turned around his fist, so that it leaves the picture behind him
 		w.fist = self.fist * (c.turn:Inverse() * (sim.rest[1] - c.at * size)) + V3(o[1], o[2], o[3]) * size
+		w.grip, w.slip = self.fist.Rotation * c.turn:Inverse(), 0.4 + 0.4 * told -- his fist turns the neck and the loose end, not the bag behind his back
+		for i, f in THUMB do -- and his thumb goes round the cloth, as on his body
+			local t = self.bones["RightHandThumb" .. i]
+			t.bone.Transform = t.back * ang(f[1], f[2], f[3]) * t.q
+		end
 		w.held, w.lead, w.exact = now.Held[1], now.Lead and now.Lead[1] or 0, now.Exact and now.Exact[1] or 0
 		w.dir = V3(now.SackDir[1], now.SackDir[2], now.SackDir[3])
 		w.bends[1] = ang(now.Sack1[1], now.Sack1[2], now.Sack1[3])

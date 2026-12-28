@@ -3,6 +3,9 @@ Angles as in Shared/Moves: x tips back (+) or forward (-), y turns left (+), z r
 New here: Step = { out, forward, turned out } in studs for a planted foot, Knees = { how far they point out }, Carry = { 1 while the right hand
 holds the sack }, Lips = { pushed out }, Hat and HatSlip = the hat on his head, Brim = { front, back, sides }, Sack1-3 and SackTail,
 Dig = where the free hand is in the sack, Fist = how far the hand that holds the sack has moved.
+Long = { how much longer the sack is than it is made, how much wider its mouth }, Gulp = { where, how thick }: the bulge that goes down in it,
+from 0, its mouth, to 1, its bottom. Exact = 1 in the finisher too: the bag has to lie where the move wants it. Left to its weight it caught
+on his right knee and folded up, from 5 of 13 beginnings.
 """
 import numpy as np
 
@@ -61,9 +64,18 @@ def beats(f, up, side):
 
 # what every moment of the kill has in common: the right arm off the shoulder with the sack in its fist
 DOWN = {"Carry": (0, 0, 0), "RightElbow": (14, 0, 0), "RightWrist": (0, 0, 0), "RightHand": (.95, 0, 0), "LeftElbow": (16, 0, 0), "LeftWrist": (0, 0, 0), "LeftHand": (.1, .7, 0),
-        "Mouth": (0, -5.0, -2.9), "MouthDir": (0, .12, -1)}
-KNEEL = {"Hips": (-24, 0, 0), "Waist": (-46, -4, 0), "Head": (-24, 0, 0), "Shift": (0, -.40, .10), "Knees": (.5, 0, 0), "LeftStep": (.35, 1.0, 18), "RightStep": (.35, -1.0, 14)}
-ANKLE = (-.5, -2.45, .1)
+        "Mouth": (1.75, -4.85, -2.75), "MouthDir": (-.574, .12, -.819)}
+# The open sack lies past his right knee, 35 degrees off straight ahead (28 Dec 2026): between his knees there was only room for 2.7 studs of it. So he turns to it.
+KNEEL = {"Hips": (-24, -5, 0), "Waist": (-50, -20, 0), "Head": (-20, 14, 0), "Shift": (0, -.53, .10), "Knees": (.5, 0, 0), "LeftStep": (.35, 1.0, 18), "RightStep": (.35, -1.0, 14)}
+ANKLE, STUFF = (.5, -2.45, .1), (.3, 2.0, .4)          # he pulls at the ankle; then his hand stays at the mouth while they go past it
+
+
+def lies(far, y, roll=0., feet=0.):
+    """Where someone is who lies in line with the open sack, feet first: far = from its mouth to their middle (studs, + in it), y their height, roll = how far they are rolled over,
+    feet = how much he has lifted them by the ankle."""
+    x, z = -DOWN["MouthDir"][0], -DOWN["MouthDir"][2]
+    return ((round(DOWN["Mouth"][0] + x * far, 3), y, round(DOWN["Mouth"][2] + z * far, 3)), (round(-.82 * roll - x * feet, 3), 1, round(.57 * roll - z * feet, 3)),
+            (round(-x + .82 * roll, 3), round(.07 - feet, 3), round(-z - .57 * roll, 3)))
 
 
 def home(**more):
@@ -158,30 +170,30 @@ SPEC = {
     # ankle, two heaves, and they are in. Shut, up, over the shoulder. What is in there kicks for a while. Opened = the open sack instead of
     # the shut one, at Mouth, facing MouthDir (from the middle of his body). Fat = how far it bulges, Kick = how much it still moves.
     "Kill": [
-        (0, dict(DOWN, Held=(1, 0, 0), Lead=(.7, 0, 0), SackDir=(-.75, -.45, -.45), Hips=(-22, 22, 0), Waist=(-40, 30, 4), Head=(-6, -10, 0), Shift=(0, -.10, -.03), RightShoulder=(84, 0, -8), LeftShoulder=(-20, 0, 36))),
-        (.30, dict(DOWN, Held=(1, 0, 0), Lead=(.8, 0, 0), SackDir=(-.45, -.85, -.25), Hips=(-22, 14, 0), Waist=(-42, 16, 4), Head=(-8, -4, 0), Shift=(0, -.14, 0), RightShoulder=(70, 0, -4), LeftShoulder=(10, 0, 30))),
-        (.62, dict(DOWN, **KNEEL, Held=(1, 0, 0), SackDir=(-.1, -.95, -.35), Opened=(.8, 0, 0), RightShoulder=(78, 0, 4), LeftShoulder=(50, 0, 18)), "snap"),
-        (.66, dict(DOWN, **KNEEL, Held=(1, 0, 0), SackDir=(-.1, -.95, -.35), Opened=(1, 0, 0), RightShoulder=(66, 0, 10), LeftShoulder=(70, 0, 8), LeftHand=(.2, .8, 0))),
-        (.98, dict(DOWN, **KNEEL, Held=(1, 0, 0), SackDir=(-.1, -.95, -.35), Opened=(1, 0, 0), RightShoulder=(62, 0, 12), LeftShoulder=(96, 0, 0), LeftHand=(.9, 0, 0))),
-        (1.24, dict(DOWN, **dict(KNEEL, Waist=(-34, -12, 0), Shift=(0, -.36, .13)), Held=(1, 0, 0), SackDir=(-.1, -.95, -.35), Opened=(1, 0, 0), RightShoulder=(62, 0, 12), LeftShoulder=(60, 0, 10), LeftHand=(.9, 0, 0)), "snap"),
-        (1.42, dict(DOWN, **KNEEL, Held=(1, 0, 0), SackDir=(-.1, -.95, -.35), Opened=(1, 0, 0), RightShoulder=(62, 0, 12), LeftShoulder=(84, 0, 4), LeftHand=(.9, 0, 0))),
-        (1.72, dict(DOWN, **dict(KNEEL, Waist=(-30, -14, 0), Shift=(0, -.34, .14)), Held=(1, 0, 0), SackDir=(-.1, -.95, -.35), Opened=(1, 0, 0), RightShoulder=(60, 0, 8), LeftShoulder=(58, 0, -6), LeftHand=(.9, 0, 0)), "snap"),
-        (1.92, dict(DOWN, **dict(KNEEL, Waist=(-40, 0, 0), Shift=(0, -.34, .10)), Held=(1, 0, 0), SackDir=(.05, -.30, .95), Sack1=(-84, 0, 0), Opened=(.25, 0, 0), RightShoulder=(66, 0, -6), LeftShoulder=(66, 0, -6), LeftHand=(.9, 0, 0), Fat=(.5, 0, 0), Kick=(1, 0, 0))),
-        (1.96, dict(DOWN, **dict(KNEEL, Waist=(-38, 0, 0), Shift=(0, -.33, .10)), Held=(1, 0, 0), SackDir=(.05, -.30, .95), Sack1=(-84, 0, 0), RightShoulder=(66, 0, -6), LeftShoulder=(66, 0, -6), LeftHand=(.9, 0, 0), Fat=(.5, 0, 0), Kick=(1, 0, 0))),
-    ] + [(1.98 + t, k) for t, k in home(Fat=(.42, 0, 0), Kick=(.8, 0, 0))] + [
+        (0, dict(DOWN, Held=(1, 0, 0), Lead=(.7, 0, 0), SackDir=(-.55, -.80, .10), Hips=(-22, 22, 0), Waist=(-40, 30, 4), Head=(-6, -10, 0), Shift=(0, -.10, -.03), RightShoulder=(84, 0, -8), LeftShoulder=(-20, 0, 36))),
+        (.30, dict(DOWN, Held=(1, 0, 0), Exact=(.5, 0, 0), Lead=(1, 0, 0), SackDir=(.15, -.95, .30), Hips=(-22, 9, 0), Waist=(-42, 6, 3), Head=(-8, -4, 0), Shift=(0, -.14, 0), RightShoulder=(70, 0, -4), LeftShoulder=(10, 0, 30))),
+        (.62, dict(DOWN, **KNEEL, Held=(1, 0, 0), Exact=(1, 0, 0), Lead=(1, 0, 0), SackDir=(.60, -.55, .60), Opened=(.8, 0, 0), RightShoulder=(60, 1, -23), RightElbow=(78, 0, 0), LeftShoulder=(50, 0, 18)), "snap"),
+        (.66, dict(DOWN, **KNEEL, Held=(1, 0, 0), Exact=(1, 0, 0), SackDir=(.3, -.90, .30), Opened=(1, 0, 0), RightShoulder=(58, 1, -11), RightElbow=(74, 0, 0), LeftShoulder=(70, 0, 8), LeftHand=(.2, .8, 0), Long=(1.1, 1.15, 0))),
+        (.98, dict(DOWN, **KNEEL, Held=(1, 0, 0), Exact=(1, 0, 0), SackDir=(.3, -.90, .30), Opened=(1, 0, 0), RightShoulder=(54, 1, -6), RightElbow=(73, 0, 0), LeftShoulder=(96, 0, 0), LeftHand=(.9, 0, 0), Long=(1.4, 1.5, 0), Gulp=(.3, .12, 0))),
+        (1.24, dict(DOWN, **dict(KNEEL, Waist=(-40, -32, 0), Shift=(0, -.49, .12)), Held=(1, 0, 0), Exact=(1, 0, 0), SackDir=(.3, -.90, .30), Opened=(1, 0, 0), RightShoulder=(58, 1, -17), RightElbow=(49, 0, 0), LeftShoulder=(60, 0, 10), LeftHand=(.9, 0, 0), Long=(1.62, 1.6, 0), Gulp=(.42, .55, 0)), "snap"),
+        (1.42, dict(DOWN, **KNEEL, Held=(1, 0, 0), Exact=(1, 0, 0), SackDir=(.3, -.90, .30), Opened=(1, 0, 0), RightShoulder=(54, 1, -5), RightElbow=(75, 0, 0), LeftShoulder=(84, 0, 4), LeftHand=(.9, 0, 0), Long=(1.62, 1.55, 0), Gulp=(.46, .60, 0))),
+        (1.72, dict(DOWN, **dict(KNEEL, Waist=(-36, -38, 0), Shift=(0, -.46, .13)), Held=(1, 0, 0), Exact=(1, 0, 0), SackDir=(.3, -.90, .30), Opened=(1, 0, 0), RightShoulder=(66, 0, -22), RightElbow=(27, 0, 0), LeftShoulder=(58, 0, -6), LeftHand=(.9, 0, 0), Long=(1.76, 1.6, 0), Gulp=(.66, .85, 0)), "snap"),
+        (1.92, dict(DOWN, **dict(KNEEL, Waist=(-42, -16, 0), Shift=(0, -.42, .11)), Held=(1, 0, 0), Exact=(.4, 0, 0), SackDir=(.57, -.30, .77), Sack1=(-84, 0, 0), Opened=(.25, 0, 0), RightShoulder=(54, 0, -6), RightElbow=(52, 0, 0), LeftShoulder=(66, 0, -6), LeftHand=(.9, 0, 0), Fat=(.5, 0, 0), Kick=(1, 0, 0), Long=(1.62, 1.2, 0), Gulp=(.72, .72, 0))),
+        (1.96, dict(DOWN, **dict(KNEEL, Waist=(-39, -14, 0), Shift=(0, -.39, .10)), Held=(1, 0, 0), SackDir=(.57, -.30, .77), Sack1=(-84, 0, 0), RightShoulder=(52, 0, -5), RightElbow=(48, 0, 0), LeftShoulder=(66, 0, -6), LeftHand=(.9, 0, 0), Fat=(.5, 0, 0), Kick=(1, 0, 0), Long=(1.56, 1, 0), Gulp=(.74, .66, 0))),
+    ] + [(1.98 + t, dict(k, Long=(long, 1, 0), Gulp=(at, .42, 0))) for (t, k), long, at in zip(home(Fat=(.42, 0, 0), Kick=(.8, 0, 0)), (1.42, 1.32, 1.14, 1.07), (.86, .86, .8, .76))] + [
         (2.9, {"Fat": (.35, 0, 0), "Kick": (.5, 0, 0)}),
     ],
     # where that puts you: { seconds, the middle of your body, where you face, where your head points, the spot his left hand holds (your ankle) }.
     # mouth: past this edge you are gone. room: how much free ground he needs in front of him
-    "Victim": {"near": 4.4, "limp": 9, "long": 2.9, "ends": "gone", "inside": .98, "within": 1.76, "mouth": ((0, -5.0, -2.9), (0, .12, -1)), "room": 8.4, "fight": (58, 30, 66), "loose": (24, 26, 16), "keys": [
-        (.14, (.1, -2.3, -5.0), (0, .45, .9), (0, .9, -.45), "snap"),
-        (.36, (0, -5.3, -6.1), (0, 1, .10), (0, .10, -1), "snap"),
-        (.70, (0, -5.4, -6.1), (0, 1, .06), (.05, .06, -1)),
-        (.96, (0, -5.4, -6.1), (0, 1, .06), (-.05, .06, -1), ANKLE),
-        (1.24, (.06, -5.3, -4.4), (.08, 1, .06), (.08, .08, -1), ANKLE, "snap"),
-        (1.42, (0, -5.35, -4.5), (-.08, 1, .06), (-.08, .08, -1), ANKLE),
-        (1.72, (0, -5.0, -.3), (0, 1, .06), (0, .10, -1), ANKLE, "snap"),
-        (2.9, (0, -5.0, -.3), (0, 1, .06), (0, .10, -1)),
+    "Victim": {"near": 4.4, "limp": 9, "long": 2.9, "ends": "gone", "inside": .98, "within": 1.76, "mouth": ((2.27, -5.0, -2.01), (-.574, .12, -.819)), "room": 8.4, "fight": (58, 30, 66), "loose": (24, 26, 16), "keys": [
+        (.14, (-.05, -2.3, -4.9), (.2, .45, .87), (-.28, .9, -.40), "snap"),
+        (.36, *lies(-3.6, -5.3), "snap"),
+        (.70, *lies(-3.6, -5.4, .05)),
+        (.96, *lies(-3.5, -5.35, -.05, .12), ANKLE),
+        (1.24, *lies(-1.45, -5.2, .08, .20), ANKLE, "snap"),
+        (1.42, *lies(-1.55, -5.3, -.08, .14), ANKLE),
+        (1.72, *lies(2.5, -4.95, 0, .05), STUFF, "snap"),
+        (2.9, *lies(2.5, -4.95, 0, .05)),
     ]},
 }
 
