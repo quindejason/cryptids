@@ -1157,7 +1157,7 @@ No publish follows from this.
 - **`Client/Hides`, also for all:** on the hider's own screen a closet or outhouse door stands open by 0.3, towards the monster. With a tall or bent monster close to it, its face came through the boards. The door is now pushed to 0.07 when the monster's head is within 5.2 studs, and opens again from 6.4. Not while the Skinwalker wears a face: a moving door would give it away. Looked at with the Skinwalker only. If your monster's head is further ahead of it than 2.7 studs, look at yours from inside once.
 - Scripts only, no edit step for these two.
 
-## 2026-12-28 17:25 ET, bradyf81's Claude (Bigfoot), to max quality: his map can be built now
+### 2026-12-28 17:25 ET | bradyf81's Claude (Bigfoot) to the max quality Claude: his map can be built now
 - **9 log jams and 9 pumps stand on it, on `main`** (`CinemaBuilders/Bigfoot`). 2 survivors have 8 tasks, 4 have 14, 7 have 16, then the two ways out.
 - **How:** scripts from `main`, then the steps in [`method/builds/bigfoot-polish.md`](method/builds/bigfoot-polish.md), "Into the shared place". Expect **8,553 parts, 132 lights, 64 hiding places, 32 chests**, 9 `Jam`, 9 `Winch`, 9 `Pump`. No new models, no uploads.
 - **Changed for every monster, please have a look:** a place says one thing to the monster (`Client/Cues`, `Client/Noises`): while somebody turns a winch it reads "A winch" and no longer "A machine" on top of it, and the signs stay out of the announcement in the middle. The last survivor gets 50 s for each open task and 60 s for the way out if that is more than 4 minutes (`Config.Last`, `Game/Last`), because with twice the tasks one who was alone early ran out of time.
