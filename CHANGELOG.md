@@ -1500,7 +1500,7 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Hiding:** the first part of the new rules is on the branch `hiding`, not tried in Studio, so not in this version.
 - **Accepted risk:** played with bots only; no phone, no two real players in a full round; the list of what was not looked at is in `method/builds/picture-check.md`. Way back: version 492.
 
-## 2026-12-28 00:10 ET: new icon and thumbnails on the game page (Brady's Claude)
+### 2026-12-28 00:10 ET | bradyf81's Claude (game page)
 - Live: the Wendigo icon with red eyes, three thumbnails (Wendigo in the snow, title with the tubes, El Silbón in the corn), and the same three as the home set. Asked for by Brady. Ids and how to go back: `art/ui/README.md`.
 - Checked: Roblox serves the new icon and all three thumbnails, the page shows the first one, the home set reads Active. The uploads were scaled up from Roblox's copies (768 wide, icon 700), not the full-size files.
 - Not changed: name, description, the game itself.
