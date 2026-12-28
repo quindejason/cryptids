@@ -82,29 +82,6 @@ return function(f, Film)
 			part(m, V3(0.6, 0.12, 0.14), CF(0, 1.66, 0), rgb(46, 32, 24), M.Leather)
 		end)
 	end
-	local function blanket(name, c) -- round the shoulders. Its pivot is the middle of the chest
-		thing(name, function(m)
-			local band = c:Lerp(rgb(0, 0, 0), 0.4)
-			part(m, V3(2.2, 0.26, 1.3), CF(0, 0.86, 0.06), c, M.Fabric)
-			part(m, V3(1.3, 2.3, 0.16), CF(0, -0.2, 0.7) * deg(-7), c, M.Fabric)
-			part(m, V3(1.32, 0.16, 0.18), CF(0, -1.1, 0.81) * deg(-7), band, M.Fabric)
-			for x = -1, 1, 2 do -- it falls round the arms
-				part(m, V3(1.2, 2.1, 0.16), CF(x * 1.08, -0.12, 0.52) * deg(-6, x * 38, x * 5), c, M.Fabric)
-				part(m, V3(0.62, 0.24, 1.2), CF(x * 1.28, 0.7, 0) * deg(0, 0, x * -24), c, M.Fabric)
-			end
-			for x = -1, 1, 2 do
-				part(m, V3(0.72, 1.5, 0.22), CF(x * 0.84, 0.16, -0.66) * deg(4, 0, x * 5), c, M.Fabric)
-				part(m, V3(0.75, 0.2, 0.24), CF(x * 0.88, -0.36, -0.7) * deg(4, 0, x * 5), band, M.Fabric)
-			end
-		end)
-	end
-	blanket("Blanket1", rgb(112, 52, 42))
-	blanket("Blanket2", rgb(74, 82, 70))
-	thing("Rug", function(m) -- over somebody's knees
-		part(m, V3(2.2, 0.26, 2), CF(0, 0, 0), rgb(96, 86, 66), M.Fabric)
-		part(m, V3(2.2, 1.7, 0.24), CF(0, -0.78, -1.02) * deg(-5), rgb(96, 86, 66), M.Fabric)
-		part(m, V3(2.23, 0.2, 0.26), CF(0, -1.3, -1.06) * deg(-5), rgb(52, 44, 38), M.Fabric)
-	end)
 	for i = 1, 3 do
 		thing("Board" .. i, function(m) -- along X, its nails to -Z
 			local c = 0.86 + 0.09 * i
@@ -158,7 +135,7 @@ return function(f, Film)
 		end
 	end
 	People.copy(f, "Spade", kit.HandSpade):ScaleTo(1.5)
-	local HEAPS = 19
+	local HEAPS = 1
 	for i = 0, HEAPS do -- a shovel of coal from the kit, made of earth. Heap0 is on the spade
 		local m = People.copy(f, "Heap" .. i, kit.HandHeap)
 		m:ScaleTo(i == 0 and 0.5 or 0.8 + 0.9 * ((i * 0.618) % 1))
@@ -170,9 +147,6 @@ return function(f, Film)
 			end
 		end
 	end
-	thing("Pit", function(m) -- turned earth, as dark as a hole
-		part(m, V3(0.1, 5.6, 3.6), CF() * deg(0, 0, 90), rgb(26, 20, 16), M.Ground, "ForkEarth", ROUND)
-	end)
 
 	------------------------------------------------ the trucks
 	local wheels, stands = {}, {} -- stands: where each truck is in this frame, for its lamps and whoever sits on it
@@ -259,8 +233,86 @@ return function(f, Film)
 	local function on(x, z, y)
 		return f:floor(V3(x, y or 6, z)) - f.c
 	end
-	local function road(x, z) -- a truck on the south road, on its way into the village. The ground ends at z = 360
-		local a, b = on(x, min(z - 7.2, 352)), on(x, min(z + 7.2, 352))
+	-- The map ends at z = 360, and behind it is nothing (quindejason, 28 Dec 2026: "the background of the first scene is a void"). So for this film the last
+	-- 64 studs are laid down twice more, on this screen only: first as in a mirror, so that both edges meet, then once more, bent to the left until a hillside
+	-- shuts the view. It is gone when the film is over.
+	local EDGE, STRIP, SIDE = 360, 64, 132
+	local laid = false
+	local function land()
+		if laid then
+			return
+		end
+		local ground, c = workspace.Terrain, f.c
+		local low, high = -16, 72
+		local function box(z)
+			return Region3.new(c + V3(-SIDE, low, z), c + V3(SIDE, high, z + STRIP))
+		end
+		local names = { "SolidOccupancy", "SolidMaterialIndex" }
+		local from = ground:ReadVoxelChannels(box(EDGE - STRIP), 4, names)
+		local solid, kind = from.SolidOccupancy, from.SolidMaterialIndex
+		local nx, ny, nz = #solid, #solid[1], #solid[1][1]
+		if solid[nx // 2][3][nz] <= 0 then
+			return -- it hasn't reached this device yet: again in the next frame
+		end
+		laid = true
+		local function bend(z) -- how far the road has gone to the left
+			return 58 * ramp(z, EDGE + 62, EDGE + 118)
+		end
+		for strip = 0, 1 do
+			local z0 = EDGE + strip * STRIP
+			local was = ground:ReadVoxelChannels(box(z0), 4, names)
+			local a, b = table.create(nx), table.create(nx)
+			for i = 1, nx do
+				a[i], b[i] = table.create(ny), table.create(ny)
+				for j = 1, ny do
+					a[i][j], b[i][j] = table.create(nz), table.create(nz)
+				end
+			end
+			for k = 1, nz do
+				local z = z0 + (k - 0.5) * 4
+				local q = strip == 0 and nz + 1 - k or k
+				local off = math.round(bend(z) / 4)
+				for i = 1, nx do
+					local n = clamp(i + off, 1, nx)
+					for j = 1, ny do
+						a[i][j][k], b[i][j][k] = solid[n][j][q], kind[n][j][q]
+					end
+				end
+			end
+			ground:WriteVoxelChannels(box(z0), 4, { SolidOccupancy = a, SolidMaterialIndex = b })
+			f.folder.Destroying:Once(function()
+				ground:WriteVoxelChannels(box(z0), 4, { SolidOccupancy = was.SolidOccupancy, SolidMaterialIndex = was.SolidMaterialIndex })
+			end)
+		end
+		local wood = Instance.new("Model")
+		wood.Name = "Beyond"
+		for _, name in { "Forest", "Undergrowth" } do
+			local group = scenery:FindFirstChild(name)
+			for _, d in group and group:GetChildren() or {} do
+				if d:IsA("BasePart") then
+					local at = d.Position - c
+					if at.Z > EDGE - STRIP and at.Z < EDGE and math.abs(at.X) < SIDE - 6 then
+						for strip = 0, 1 do
+							local z = strip == 0 and 2 * EDGE - at.Z or at.Z + 2 * STRIP
+							local x = at.X - bend(z)
+							if x > -SIDE + 6 then
+								local t = d:Clone()
+								t.CanCollide, t.CanQuery, t.CanTouch, t.Anchored = false, false, false, true
+								t.CFrame = d.CFrame.Rotation + c + V3(x, at.Y, z)
+								t.Parent = wood
+							end
+						end
+					end
+				end
+			end
+		end
+		wood.Parent = f.folder
+	end
+	local function road(x, z) -- a truck on the south road, on its way into the village
+		local function as(w) -- the ground beyond the edge is the same as on this side of it
+			return w > EDGE and 2 * EDGE - w or w
+		end
+		local a, b = on(x, as(z - 7.2)), on(x, as(z + 7.2))
 		return CFrame.lookAt(V3(x, (a.Y + b.Y) / 2, z), V3(x, a.Y, z - 7.2))
 	end
 	local function drive(name, x, z)
@@ -318,12 +370,6 @@ return function(f, Film)
 			f:place(name, m[side .. "Hand"].Position + V3(0, -0.12, 0) - f.c, m.HumanoidRootPart.CFrame.Rotation * deg(4 * s * sin(t * 2.1 + #who), 0, 3 * s * sin(t * 1.5 + #who)))
 		end
 	end
-	local function wear(name, who) -- a blanket
-		local m = f.cast[who] and f.cast[who].model
-		if m then
-			f:place(name, m.UpperTorso.Position - f.c, m.UpperTorso.CFrame.Rotation)
-		end
-	end
 	local function alive(t, seed, deep) -- the man in the pale hat doesn't get this one
 		return breath(t, seed, deep or 1.3)
 	end
@@ -334,7 +380,7 @@ return function(f, Film)
 
 	------------------------------------------------ who sits where on the first truck: side, row from the back, and what they do
 	local SEATS = {
-		{ "Hat", -1, 0.3 }, { "Man", 1, 0.1 }, { "Old", -1, 1.75 }, { you, 1, 1.4 }, { "Mother", 0, 0 },
+		{ "Hat", -1, 0.35 }, { "Man", 1, 0.15 }, { "Old", -1, 1.9 }, { you, 1, 1.75 }, { "Mother", 0, 0 },
 	}
 	local function driver(who, name, t) -- both hands on the wheel
 		if who and f.cast[who] then
@@ -377,17 +423,6 @@ return function(f, Film)
 					end
 				end
 				People.stand(f, who, p, ahead, pose, { seat = 0, face = face })
-				if near then
-					if who == "Old" then
-						wear("Blanket1", who)
-					elseif who == "Mother" then
-						wear("Blanket2", who)
-					elseif who == you then
-						local m = f.cast[who].model
-						local knees = (m.RightUpperLeg.Position + m.LeftUpperLeg.Position) / 2
-						f:place("Rug", knees + V3(0, 0.62, 0) + seat.LookVector * 0.2 - f.c, seat.Rotation)
-					end
-				end
 			end
 		end
 	end
@@ -399,6 +434,7 @@ return function(f, Film)
 	end
 	local SIGN = V3(10.4, 0, 292)
 	local function arrive(t)
+		land()
 		open_road()
 		local a, b = first(t)
 		drive("Truck1", 0.4, a)
@@ -416,6 +452,7 @@ return function(f, Film)
 	end
 	local LAMP_AT = V3(0, 13.8, 286)
 	local function ride(t)
+		land()
 		open_road()
 		local z = second(t)
 		drive("Truck1", 0.3, z)
@@ -480,7 +517,6 @@ return function(f, Film)
 					People.reach(f, who, "Left", m.RightHand.Position - f.c + V3(0.15, -0.55, 0) + m.HumanoidRootPart.CFrame.RightVector * -0.45, light)
 				end
 				if who == "Mother" then
-					wear("Blanket2", who)
 				end
 			end
 		end
@@ -489,7 +525,6 @@ return function(f, Film)
 		end
 		if f.cast.Old then -- somebody old, and somebody who helps
 			local land = down("Old", t, 10.6, 2.7, 1.2, add(add(Stand, alive(t, 9, 1.6)), { Neck = { -10 } }), 0.6)
-			wear("Blanket1", "Old")
 			if third and f.cast[third] then
 				local p = land - HEAD * 2.4 + V3(0, 0, 1.2)
 				p = on(p.X, p.Z)
@@ -548,7 +583,6 @@ return function(f, Film)
 			local g = on(p.X, p.Z, p.Y + 2)
 			local pose = add(add(People.step(8.2 * k / 2.5, 0.85), HOLD.Right), { Neck = { 0, 44 * ramp(t, 0.1, 0.7) * (1 - ramp(t, 1.1, 1.6)) } })
 			People.stand(f, "Mother", g, g - OUT * 5, pose)
-			wear("Blanket2", "Mother")
 			lamp("Lamp1", "Mother", "Right", t)
 		end
 		local aside = 6.4 * (1 - ramp(t, 1.8, 3)) -- the two with the first board wait beside the way in
@@ -595,31 +629,20 @@ return function(f, Film)
 
 	------------------------------------------------ 5. what it buried
 	local LONG5 = 8.6
-	local PIT = V3(-113, 0, 108)
+	local PIT = V3(-117.2, 0, 97.4) -- the open grave behind the church (OpenGrave): a real pit, with what is left of a coffin in it
 	local FOUND, TAKES = 3.5, 5.3
 	local pitY
 	local function dig(t)
 		dim(V3(-114, 0, 86), 34, 0.5)
-		pitY = pitY or on(PIT.X, PIT.Z).Y
+		pitY = 1.5 -- on the earth and the boards, not at the bottom
 		local g = V3(PIT.X, pitY, PIT.Z)
-		f:place("Pit", g + V3(0, 0.03, 0), deg(0, 24, 0))
-		for i = 1, HEAPS do -- the earth round it, and one heap that still lies over the hat
-			local a = i / 12 * math.pi * 2
-			local p = g + V3(cos(a) * (2.5 + 0.35 * sin(i * 5)), 0, sin(a) * (3.1 + 0.35 * cos(i * 3)))
-			if i > 12 then -- what has been thrown out lies in a pile behind
-				p = g + V3(1.6 + 0.8 * sin(i * 2.3), 0, -4.4 + 0.7 * cos(i * 1.9))
-			end
-			if i == HEAPS then
-				p = g + V3(0.3 - 1.2 * ramp(t, 1.4, FOUND), 0.02, 0.2 + 1.2 * ramp(t, 1.4, FOUND))
-			end
-			local y = i == HEAPS and g.Y or on(p.X, p.Z).Y
-			f:place("Heap" .. i, V3(p.X, y - 0.1, p.Z), deg(0, i * 77, 0))
-		end
+		local gone = ramp(t, 1.4, FOUND) -- the last earth over the hat
+		f:place("Heap1", g + V3(0.3 - 1.3 * gone, 0.05, 0.2 - 1.4 * gone), deg(0, 77, 0))
 		local take = ramp(t, TAKES, TAKES + 1.5)
 		local lie = CF(g + V3(0.35, 0.42 - 0.7 * (1 - ramp(t, 1.2, FOUND)), 0.1)) * deg(14, 40, -18)
 		if f.cast[you] then
 			local stop = ramp(t, 3.7, 4.6)
-			local p = on(PIT.X + 3 - 0.9 * stop, PIT.Z + 0.7)
+			local p = on(PIT.X + 2.9 - 0.35 * stop, PIT.Z + 0.5)
 			local toward = g + V3(-0.4, 0, 0.1)
 			local cycle = clamp(t, -1, 3.8) / 1.9 % 1 -- in, up, away
 			local stab, lift = ramp(cycle, 0.05, 0.3) * (1 - ramp(cycle, 0.42, 0.6)), ramp(cycle, 0.45, 0.68) * (1 - ramp(cycle, 0.84, 1))
@@ -631,7 +654,7 @@ return function(f, Film)
 				local dir = (tip - top).Unit
 				local grip = tip - dir * 3.84
 				local side = dir:Cross(UP).Unit
-				local laid = CFrame.fromMatrix(on(PIT.X + 2.6, PIT.Z + 3.4) + V3(0, 0.25, 0), UP, V3(0.5, 0, 0.86))
+				local laid = CFrame.fromMatrix(on(PIT.X + 3.4, PIT.Z + 4.2) + V3(0, 0.25, 0), UP, V3(0.5, 0, 0.86))
 				local spade = CFrame.fromMatrix(tip, side, -dir):Lerp(laid, ramp(t, 3.85, 4.5)) -- its blade is at the pivot. In the end it lies where he laid it
 				f:place("Spade", spade.Position, spade.Rotation)
 				local hold = 1 - ramp(t, 3.8, 4.2)
@@ -648,7 +671,7 @@ return function(f, Film)
 			People.reach(f, you, "Left", held.Position + held.Rotation * V3(-0.75, -0.05, 0.2), reach * ramp(t, TAKES, TAKES + 0.8))
 		end
 		if friend and f.cast[friend] then -- holds the light, and knows whose hat that is
-			local p = on(PIT.X - 1.6, PIT.Z - 4.2)
+			local p = on(PIT.X - 3.4, PIT.Z - 3)
 			local know = ramp(t, TAKES + 0.5, TAKES + 1.4)
 			local eyes = g + V3(0, 0.5, 0):Lerp(V3(1.6, 3.4, 0.4), take)
 			local pose = add(add(add(Stand, alive(t, 2, 1.4 + know)), { RightShoulder = { 46, 0, 18 }, RightElbow = { 34 }, Waist = { -8 + 9 * know } }), People.look(p, g, eyes, 50))
@@ -704,8 +727,8 @@ return function(f, Film)
 		function(t) -- with the truck, from behind its cab
 			local cf = road(0.3, second(t))
 			local k = ramp(t, 0, LONG2)
-			local eye, look = V3(1.4 - 0.5 * k, 9.4 - 0.2 * k, 3 + 0.3 * k), V3(-0.1 - 0.5 * k, 7.7, 11)
-			return CFrame.lookAt((CF(f.c) * cf * CF(eye)).Position, (CF(f.c) * cf * CF(look)).Position) * deg(0.25 * sin(t * 7.1), 0, 0.5 * sin(t * 2.7)), 52 - 4 * k
+			local eye, look = V3(0.5 - 0.5 * k, 10.9 - 0.3 * k, 1.5 + 0.9 * k), V3(-0.1 - 0.4 * k, 7.5, 11.4)
+			return CFrame.lookAt((CF(f.c) * cf * CF(eye)).Position, (CF(f.c) * cf * CF(look)).Position) * deg(0.25 * sin(t * 7.1), 0, 0.5 * sin(t * 2.7)), 58 - 5 * k
 		end,
 		rail({
 			{ 0, V3(7.6, 6.4, 200), V3(0, 6, 220), 46 },
