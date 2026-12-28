@@ -62,6 +62,13 @@ Six bots against a hunting bot: 11 charges in 159 seconds, two tunnels open at 2
 - **His ending:** a new light shows only about two seconds after the camera has jumped across the map. It popped on in the tunnel. Now its strength grows from 1.4 s on.
 - **Phone, 844 x 390:** the hunt screens of both sides were looked at, nothing overlaps.
 
+## Dragging somebody out of a hiding place (28 Dec 2026)
+`Acts.Pull` for everything he can stand at, `Acts.PullLow` for beds, chests, hay, logs and snow. Times as in `Shared/Drag`: free hand on the thing 0.20, grip 0.46, let go 0.92. He leans on the frame with one paw, takes the shoulder with the other and pulls with the hips first, the back after. Made by a helper Claude on extra effort in `art/source/yeti/moves.py` and `view.py`. Seen in a playtest at closet, bed, chest, latrine, snow, hay and log, from the side and through his eyes.
+**Not perfect:** when he comes from more than 1.5 studs away one leg jumps for one frame at 0.58, and beds let the body through on its way out (`Shared/Drag` moves it in a straight line).
+
+## His face in the kill was black
+A spotlight at the camera showed nothing of it, at 6 or at 15. A point light of 3 between the victim's eyes shows all of it (`FACE` in `Client/Eyes`). The light is always there, nearly off, because a new light takes a while to be drawn.
+
 ## Still open
 - Two real people, and somebody who has never seen him: is the ridge understood without a word?
 - How long a round takes with people (goal 7 minutes with 2 to 13 with 7).

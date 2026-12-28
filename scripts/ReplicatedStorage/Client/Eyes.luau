@@ -21,8 +21,16 @@ end
 
 -- While you are being killed the camera sits inside your own head, and nothing of you may be in the way.
 -- A little cold light goes with the camera, so that the last thing you see is a face and not a black shape.
-local hidden, glow = {}, nil
-local FACE = { Yeti = 15 } -- how bright the light on its face is while it kills somebody. His is nearly black, and he holds them right in front of it
+local hidden = {}
+-- Always there, nearly off, and at the camera as soon as the monster is near (Eyes.step): the engine takes a while to draw a new light, and a
+-- kill lasts four seconds. The Yeti holds them right in front of a nearly black face. There the spotlight showed nothing, however bright; a
+-- point light between the eyes does.
+local FAINT = 0.05
+local glow = View.make("Part", { Name = "LastLight", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one }, nil)
+local glowLight = View.make("SpotLight", { Face = Enum.NormalId.Front, Angle = 110, Range = 20, Brightness = FAINT, Color = Color3.fromRGB(196, 214, 255), Shadows = false }, glow)
+local between = View.make("PointLight", { Range = 20, Brightness = FAINT, Color = Color3.fromRGB(196, 214, 255), Shadows = false }, View.make("Attachment", { Position = Vector3.new(-0.5, -0.4, -0.5) }, glow))
+glow.Parent = workspace
+local FACE = { Yeti = 3 } -- how bright its point light is, for those the spotlight does not reach
 local function hide(char)
 	for _, d in hidden do
 		d.LocalTransparencyModifier = 0
@@ -33,15 +41,9 @@ local function hide(char)
 			table.insert(hidden, d)
 		end
 	end
-	if glow then
-		glow:Destroy()
-		glow = nil
-	end
-	if char then
-		glow = View.make("Part", { Name = "LastLight", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one }, nil)
-		View.make("SpotLight", { Face = Enum.NormalId.Front, Angle = 110, Range = 20, Brightness = View.cryptid() and FACE[View.cryptid():GetAttribute("CryptidId")] or 6, Color = Color3.fromRGB(196, 214, 255), Shadows = false }, glow)
-		glow.Parent = workspace
-	end
+	local own = View.cryptid() and FACE[View.cryptid():GetAttribute("CryptidId")]
+	glowLight.Brightness = char and not own and 6 or FAINT
+	between.Brightness = char and own or FAINT
 end
 
 -- What somebody sees who is being killed: out of their own body, whichever way it is thrown, with their eyes on the monster as
@@ -247,6 +249,10 @@ function Eyes.step(dt)
 		deadAt = os.clock()
 	end
 	Eyes.watching, tipped = nil, CFrame.identity
+	local near = alive and role == "Survivor" and View.cryptid()
+	if near and near.PrimaryPart and (near.PrimaryPart.Position - camera.CFrame.Position).Magnitude < 70 then
+		glow.CFrame = camera.CFrame * CFrame.new(0.8, 1, 0.5) -- on the face in a kill, and there in time for it
+	end
 
 	if phase == "Cutscene" then
 		setMode("Cutscene")
@@ -266,7 +272,6 @@ function Eyes.step(dt)
 			if face and head then
 				camera.CFrame = lastLook(camera.CFrame, char, head, face, dt)
 				camera.FieldOfView = View.ease(camera.FieldOfView, 82, 8, dt)
-				glow.CFrame = camera.CFrame * CFrame.new(0.8, 1, 0.5)
 				Eyes.shake = math.max(Eyes.shake, 0.6)
 			end
 		elseif alive and (role == "Survivor" or View.face() and not char:GetAttribute("Killing")) then
