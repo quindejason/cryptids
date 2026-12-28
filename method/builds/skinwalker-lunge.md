@@ -1,7 +1,7 @@
 # The Skinwalker: Lunge, attack out of the disguise, empty skin, pose in the roll
 **28 Dec 2026, quindejason's Claude.** quindejason: *"in the roll before he is animated have him do a little pose, and yea u can do the lunge, but also i want it so when he is disgused as another player or npc he can attack from the disguise but he reveals himself and when he does i want a cool animation of him jumping out the skin of the player/npc ... i was to see the empty skin carcass on the ground and its like looks like loose skin"*
 
-**State: in the shared place since 28 Dec, 05:20 ET, not published. The empty skin is missing there:** its model has to be uploaded and Studio refuses the file until quindejason shares it with the Assistant. Until then he tears out and leaps, and nothing stays on the ground.
+**State: all of it is in the shared place since 28 Dec, 05:45 ET, not published.**
 
 | | |
 |---|---|
@@ -14,10 +14,8 @@
 `skin.py OUT sim` (a hollow survivor as cloth in Blender, shoes held to the ground, thrown over backwards), `skin_bones.py OUT 54` (40 bones that follow the cloth, mean gap 0.04 studs, 14,407 triangles with the inside), `skin_look.py OUT NAME frames` for pictures. Numbers for the game: `Cinema/EmptySkin`. No textures: folds are vertex colours, so one skin fits everybody.
 **Learned:** flattened copies of the real avatar parts look like flat dolls, and layered clothes puff up again.
 
-## Still to do: the empty skin
-1. Upload `EmptySkin.glb` (made by `skin_bones.py`) for the group, run `CinemaBuilders/EmptySkin` on it: it makes `ReplicatedStorage.EmptySkin`
-2. Put `Cinema/EmptySkin` (how it falls) and `CinemaBuilders/EmptySkin` in from `scripts/`. `Client/Pounce` leaves the skin out as long as either is missing
-3. Look at it with a player's and a townsperson's colours, on a slope, four at once
+## The empty skin in Studio
+Model 98313870895392 (the group's), `ReplicatedStorage.EmptySkin` made from it by `CinemaBuilders/EmptySkin`. Roblox puts the 139 bones on a part of their own: the builder sorts them back by name. The clothes were `Fabric` first and looked like thick knitting, the red inside was flat and too bright: now all `Leather`, inside (64, 16, 14).
 
 ## How it hangs together
 The Lunge is `Combat.Second.Double` in the shared slot (`method/shared-rules.md`). The attack out of the disguise: `Combat.attack` asks `Combat.burst` while he wears somebody. Both leaps: `Shared/Spring`, a player's on their own screen, a bot's on the server.
@@ -27,5 +25,6 @@ The Lunge is `Combat.Second.Double` in the shared slot (`method/shared-rules.md`
 - **Attack in disguise**, me with the real button: 0.5 s warning, the mask is gone, from 8.6 studs to 4.1, she was hurt before and was caught
 - **Roll:** he squats in the pose and rises into `Loom`. He stood in his plain stance at first: the roll takes `Hull` away and `Client/Bodies` then waited 5 s for a body it took for unfinished. It leaves `Hull` out of its count now (Loch Ness too)
 - **Film:** ran through once in a real round, captions only, straight on into the hunt
-- **Not tried:** the empty skin, a miss, taking the lunge back, a flare during the 0.5 s, a bot attacking in disguise, both seen from outside, phone, gamepad, real players, sound by ear
+- **Empty skin:** seen from the side: he stands up out of it, it folds over backwards behind him and lies flat, with hair, holes for the eyes and the tear. Only as one player bot, on nearly flat ground
+- **Not tried:** a townsperson's skin, a slope, four at once, a miss, taking the lunge back, a flare during the 0.5 s, a bot attacking in disguise, the lunge seen from outside, phone, gamepad, real players, sound by ear
 - **Known:** a real player's clothes may not be read by the game unless we own them, so their empty skin gets the right skin, hair and hat, and a guessed colour for clothes. Roblox prints "not allowed to be forked" once or more for that, harmless

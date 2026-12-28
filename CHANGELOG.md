@@ -1577,3 +1577,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **`Client/Bodies`, one line:** a body without its `Hull` counts as complete. Before, whoever has one stood stiff in the roll for 5 s (the Skinwalker, Loch Ness).
 - **Missing:** the empty skin on the ground. Studio refuses the upload until quindejason shares the file.
 - Tried and not tried: `method/builds/skinwalker-lunge.md`.
+
+### 2026-12-28 05:45 ET | quindejason's Claude
+**The Skinwalker's empty skin is in the shared place, not published.** quindejason shared the file, it is uploaded for the group (98313870895392). Seen in a playtest: he tears out of a survivor's body, the skin falls over behind him and stays on the ground. `CinemaBuilders/EmptySkin` sorts the bones by name now, and the clothes are `Leather` instead of `Fabric`. Not tried: a townsperson's skin, a slope, four at once.
