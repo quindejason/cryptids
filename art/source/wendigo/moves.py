@@ -18,7 +18,7 @@ SPEC = {
     "hipTurn": 5, "chestTurn": 5, "hipRoll": 2.5, "kneeOut": .22, "wide": .95, "breath": (.15, 1.0), "headPitch": -2, "headLoose": 0, "grip": -.16, "rock": .5,
     "arms": {"shoulder": (-3, 0, 3), "elbow": (5, 0, 0), "wrist": (0, 30, 0), "hang": .85, "walk": 11, "run": 19, "pump": -4},
     "habit": {"every": (1.8, 5.5), "turn": 30, "nod": 5, "tilt": 14, "speed": 5.5},                                  # holds still, then the head snaps round
-    "jaw": {"shut": 0, "wide": 33, "rest": .04, "pant": .05},
+    "jaw": {"shut": 0, "wide": 24, "rest": .04, "pant": .05},  # moves_out writes no vectors here: drop = V3(0, .3, -.1) stands in Moves/Wendigo.luau by hand (the jaw has no back part, at 33 its ends hung free)
     "hang": {"ManeFront": ("UpperTorso", .60, 2.0), "ManeBack": ("UpperTorso", .22, 1.5), "LeftMane": ("UpperTorso", .45, 2.0), "RightMane": ("UpperTorso", .45, 2.0),
              "LeftFur": ("LowerTorso", .60, 1.5), "RightFur": ("LowerTorso", .60, 1.5)},
     # the antlers catch on the ground, and it has to tear them loose
