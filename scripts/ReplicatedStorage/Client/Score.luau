@@ -205,7 +205,7 @@ local function tension(eye)
 			end
 		end
 		local stamina = me:GetAttribute("Stamina") or 1
-		Sounds.loop("Pant", breath(math.max(math.clamp((0.45 - stamina) / 0.45, 0, 1) * 0.6, me:GetAttribute("Hurt") and 0.34 or 0), now), { story = true, rate = 1.4, speed = 1.08 })
+		Sounds.loop("Pant", breath(math.max(math.clamp((0.45 - stamina) / 0.45, 0, 1) * 0.6, me:GetAttribute("Hurt") and 0.34 or 0, 0.5 * (me:GetAttribute("Breath") or 0)), now), { story = true, rate = 1.4, speed = 1.08 })
 	end
 end
 
@@ -243,6 +243,9 @@ local function closeBy(eye)
 	for _, s in View.people() do -- the Skinwalker as somebody hurt too, or its silence would give it away
 		if s ~= me and s ~= View.face() and s:GetAttribute("Hurt") and s:GetAttribute("Alive") then
 			Sounds.loop(s, 0.55, { name = "Pant", at = s.PrimaryPart, range = 48 })
+		elseif s ~= me and s:GetAttribute("Breath") and s:GetAttribute("Alive") then -- hidden for too long (Game/Hides)
+			local loud = s:GetAttribute("Breath")
+			Sounds.loop(s, 0.2 + 0.35 * loud, { name = "Pant", at = s.PrimaryPart, range = 10 + (View.Config.Hide.Far - 10) * loud })
 		end
 	end
 	if not me or me:GetAttribute("Role") ~= "Survivor" then

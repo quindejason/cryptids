@@ -395,9 +395,6 @@ local function finish(c, w, hit, now)
 	if Combat.showHits then
 		Combat.showHits(w.shown, hit and hit.root.Position, TOUCH + w.S.wide)
 	end
-	if not hit and Combat.pull then -- Game/Hides: whoever it found in a hiding place
-		hit = Combat.pull(c)
-	end
 	if hit or not w.S.again then
 		Tally.blow(hit ~= nil)
 	end

@@ -60,6 +60,11 @@ Config.Survivor = {
 -- up over 4 studs. A survivor walks over 2.2 and climbs from Vault.Low on. Whoever is out of breath climbs slowly (Vault.Tired), so one fence helps only as long as the breath lasts.
 Config.Hop = { Survivor = 0.9, Monster = 0.5, Step = 1.7, Rest = 1.5 }
 
+-- Hiding (Brady, 27 Dec, Game/Hides). Near: so close the monster has to stand to drag somebody out, and Hold: so long it takes. Dragging out does no harm: Rest is
+-- how long it can't strike after that, Slow how long it is slower, Stumble how long the survivor is. Whoever hides longer than Breath seconds is heard, the loudest
+-- after Loud, up to Far studs away.
+Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, Breath = 22, Loud = 50, Far = 26 }
+
 Config.Kill = {
 	Seconds = 2, -- a teammate can still save the victim during this
 	Cooldown = 4,
