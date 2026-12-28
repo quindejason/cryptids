@@ -73,6 +73,7 @@ local function rooms(map, home)
 	end
 	for name, at in {
 		["BunkA.In1"] = V3(-77.5, 0, 62.6),
+		["BunkA.In2"] = V3(-68.6, 0, 59.4), -- it was half inside the bunk
 		["TrapCabin.In2"] = V3(-200.5, 0, -151.5),
 		["TankHouse.In1"] = V3(-72.5, 0, -28.5),
 		["TankHouse.In2"] = V3(-65.5, 0, -18.6),

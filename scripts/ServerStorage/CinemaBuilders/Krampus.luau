@@ -723,26 +723,7 @@ return function(centre, id)
 			lamp(p[1], p[2], p[3], 30, { shadows = false })
 		end
 	end)
-	b:group("Garlands", function()
-		local function across(x0, z0, y0, x1, z1, y1, star)
-			local p, q = b:cf(x0, y0, z0).Position, b:cf(x1, y1, z1).Position
-			f:raise("Garland", CFrame.lookAt((p + q) / 2, q) * deg(0, 90), { s = V3((q - p).Magnitude / 20, 1, 1), beads = BULBS, soft = true, range = 16 })
-			if star then
-				local m = (p + q) / 2 - V3(0, 6.6, 0)
-				f:raise("BigStar", CFrame.lookAt(m, m + V3(p.Z - q.Z, 0, q.X - p.X)), { s = 0.9 })
-			end
-		end
-		across(47, -4, 17, 74, -6, 13, true) -- over the way up from the square
-		across(47, 12, 17, 74, 14, 13)
-		across(-58, -4, 16, -30, 0, 12.6, true)
-		across(-58, 10, 16, -30, 12, 12.6)
-		across(6, -65, 30.5, -14, -46, 24.5)
-		across(82, -66, 25, 58, -47, 21, true)
-		across(-46, 112, 5, -2, 98, 17)
-		across(65, 98, 6, 18, 102, 17)
-		across(66, 120, 6, 12, 134, 3)
-		across(-46, 124, 5, 0, 136, 3)
-	end)
+	require(script.Parent.Hangs).raise(b, f) -- strings of lights over the lanes, group Garlands
 	b:group("Ways", function()
 		sign(-54, -49, -60, -80, "KIRCHE  Church")
 		sign(66, -98, 100, -106, "BERGWERK  Mine")

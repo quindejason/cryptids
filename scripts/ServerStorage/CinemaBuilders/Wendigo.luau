@@ -259,14 +259,40 @@ return function(centre, id)
 		return hill(x, z) < 1 and G.Rock or fromCreek(x, z) < 22 and G.Snow or G.Dirt
 	end)
 	local Terrain = workspace.Terrain
-	local function carve(p, q, wide, high) -- a tunnel from p to q, its floor on the ground
-		local from, to = b:cf(p[1], 0.6, p[2]).Position, b:cf(q[1], 0.6, q[2]).Position
-		Terrain:FillBlock(CFrame.lookAt((from + to) / 2, to) * CF(0, high / 2, 0), V3(wide, high, (to - from).Magnitude), M.Air)
+	local function carve(p, q, wide, high, low, slot) -- a tunnel from p to q along x or z, from low to high. slot = what its floor is made of. With the voxel channels: FillBlock and WriteVoxels turn the ground of our own slots into plain grass
+		local along = p[2] == q[2]
+		local lo = b.centre + V3(math.min(p[1], q[1]) - (along and 0 or wide / 2), low, math.min(p[2], q[2]) - (along and wide / 2 or 0))
+		local hi = b.centre + V3(math.max(p[1], q[1]) + (along and 0 or wide / 2), high, math.max(p[2], q[2]) + (along and wide / 2 or 0))
+		local region = Region3.new(lo - V3(0, slot and 8 or 0, 0), hi):ExpandToGrid(4)
+		local from = region.CFrame.Position - region.Size / 2
+		local g = Terrain:ReadVoxelChannels(region, 4, { "SolidOccupancy", "SolidMaterialIndex", "LiquidOccupancy" })
+		local function part(a, i) -- how much of the cell lies in the box
+			local at = from[a] + (i - 1) * 4
+			return math.clamp((math.min(hi[a], at + 4) - math.max(lo[a], at)) / 4, 0, 1)
+		end
+		for i, plane in g.SolidOccupancy do
+			for j, row in plane do
+				for k, fill in row do
+					row[k] = math.min(fill, 1 - part("X", i) * part("Y", j) * part("Z", k))
+					if row[k] < 0.004 then
+						row[k] = 0
+						g.SolidMaterialIndex[i][j][k] = 0
+					elseif slot and from.Y + j * 4 <= b.centre.Y + 0.1 and part("X", i) * part("Z", k) > 0.4 then
+						g.SolidMaterialIndex[i][j][k] = slot
+					end
+				end
+			end
+		end
+		Terrain:WriteVoxelChannels(region, 4, { SolidOccupancy = g.SolidOccupancy, SolidMaterialIndex = g.SolidMaterialIndex, LiquidOccupancy = g.LiquidOccupancy })
 	end
-	local HX, HZ = TUNNEL[1], TUNNEL[2]
-	carve({ HX - TUNNEL[3] - 4, HZ }, { HX + 9, HZ }, 19, 18.5)
-	carve({ HX, HZ - TUNNEL[4] - 4 }, { HX, HZ + 9 }, 19, 18.5)
-	carve({ HX, HZ + 8 }, { HX, HZ + TUNNEL[4] + 5 }, 8, 9.6) -- the low passage
+	local HX, HZ, HW, HD = TUNNEL[1], TUNNEL[2], TUNNEL[3], TUNNEL[4]
+	local FLOOR = -1.4 -- the engine draws trodden earth two studs above the level written here, bare rock up to four: with a floor of rock the chest, the crates and whoever hides in the passage stood in it to the hips
+	carve({ HX - HW - 4, HZ }, { HX + 9, HZ }, 19, 19.1, 0.6)
+	carve({ HX, HZ - HD - 4 }, { HX, HZ + 9 }, 19, 19.1, 0.6)
+	carve({ HX, HZ + 8 }, { HX, HZ + HD + 5 }, 8, 10.2, 0.6) -- the low passage
+	carve({ HX - HW + 1, HZ }, { HX + 9, HZ }, 19, 8, FLOOR, G.Dirt)
+	carve({ HX, HZ - HD + 1 }, { HX, HZ + 9 }, 19, 8, FLOOR, G.Dirt)
+	carve({ HX, HZ + 8 }, { HX, HZ + HD - 1 }, 8, 8, FLOOR, G.Dirt)
 
 	local f = Forge.on(b, PACKS, { Notes })
 	local doors, at, trunks = {}, {}, {}
