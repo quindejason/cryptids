@@ -286,7 +286,7 @@ end
 -- should stop a monster (Brady, 27 Dec 2026: "the wendigo just like flies up into the air"). So the part of the push that goes into something
 -- steep is taken out, it slides along it, and nothing here lifts it faster than its own small hop.
 local driven = {}
-local RISE = math.sqrt(2 * workspace.Gravity * Config.Hop.Monster)
+local RISE = math.sqrt(2 * workspace.Gravity * 0.5)
 local front = RaycastParams.new()
 front.RespectCanCollide, front.IgnoreWater = true, true
 local function past(root, v)

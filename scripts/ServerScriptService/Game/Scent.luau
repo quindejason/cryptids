@@ -204,6 +204,8 @@ function Scent.use(c)
 	return true
 end
 
+Combat.Second.Bigfoot = { use = Scent.use } -- the key for a second ability (Game/Combat)
+
 ---------------------------------------------------------------- a bot
 -- It sniffs when it has had nobody near for a while, and goes along the freshest way it may know about, from print to print. As soon as somebody is near, Game/Bots goes on.
 local FAR, ALONE = 95, 10

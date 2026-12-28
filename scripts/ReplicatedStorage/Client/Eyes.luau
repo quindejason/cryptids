@@ -361,13 +361,13 @@ player.CharacterAdded:Connect(function(char)
 	local hum = char:WaitForChild("Humanoid")
 	hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false) -- see Actors.add
 	hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
-	local function swims()
-		if char:GetAttribute("Swims") then
-			hum:SetStateEnabled(Enum.HumanoidStateType.Swimming, false)
-		end
+	local function legs() -- in a round nobody jumps and nobody swims. In the lobby they may
+		local out = char:GetAttribute("Role") == nil
+		hum:SetStateEnabled(Enum.HumanoidStateType.Swimming, out)
+		hum:SetStateEnabled(Enum.HumanoidStateType.Jumping, out)
 	end
-	char:GetAttributeChangedSignal("Swims"):Connect(swims)
-	swims()
+	char:GetAttributeChangedSignal("Role"):Connect(legs)
+	legs()
 end)
 
 return Eyes
