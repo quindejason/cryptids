@@ -131,4 +131,51 @@ function Drag.aim()
 	end
 end
 
+-- Under a bunk: bent down its eyes were right over the boards and saw nothing else. They go down in front of the edge and look in underneath. Runs after Cinema/Hands; the arms stay where they are.
+local function board(d)
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances = { d.monster, d.victim, workspace.CurrentCamera }
+	params.RespectCanCollide = true
+	local inside, near = d.o.inside.Position, d.o.near.Position
+	local over = workspace:Raycast(inside, Vector3.new(0, 4, 0), params)
+	if not over then
+		return nil
+	end
+	local high = over.Position.Y + 0.2
+	local from = Vector3.new(near.X, high, near.Z)
+	local edge = workspace:Raycast(from, Vector3.new(inside.X, high, inside.Z) - from, params)
+	local top = edge and workspace:Raycast(edge.Position - edge.Normal * 0.2 + Vector3.new(0, 1.5, 0), Vector3.new(0, -2, 0), params)
+	return edge and { low = over.Position.Y, top = top and top.Position.Y or high, at = edge.Position, out = (edge.Normal * Vector3.new(1, 0, 1)).Unit }
+end
+
+function Drag.under()
+	local d = Drag.pulls
+	local t = d and os.clock() - d.since
+	if not d or not d.low or t >= Way.Hit or d.monster ~= View.char() then
+		return
+	end
+	if d.board == nil then
+		d.board = board(d) or false
+	end
+	local b, camera = d.board, workspace.CurrentCamera
+	local eye = camera.CFrame.Position
+	if not b then
+		return
+	elseif d.ducks == nil then
+		d.ducks = d.eye ~= nil and d.monster.PrimaryPart.Position.Y + d.eye.Y - 3.1 - b.top < 1.8 -- 3.1: how far PullLow bends down (Cinema/Views)
+	end
+	if d.ducks then
+		local function smooth(k)
+			k = math.clamp(k, 0, 1)
+			return k * k * (3 - 2 * k)
+		end
+		local k = smooth(t / Way.Brace) * (1 - smooth((t - Way.Grip - 0.08) / (Way.Hit - Way.Grip - 0.08)))
+		local before = (eye - b.at):Dot(b.out) -- studs in front of the edge
+		local goal = Vector3.new(eye.X, math.min(eye.Y, b.low + 0.3), eye.Z) + b.out * math.max(0, 1 - before)
+		local at = eye:Lerp(goal, k)
+		local to = CFrame.lookAt(at, d.o.inside.Position + Vector3.new(0, 0.5, 0))
+		camera.CFrame = CFrame.new(at) * camera.CFrame.Rotation:Lerp(to.Rotation, 0.8 * k)
+	end
+end
+
 return Drag

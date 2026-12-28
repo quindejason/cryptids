@@ -135,6 +135,7 @@ RunService:BindToRenderStep("CryptidsCamera", Enum.RenderPriority.Camera.Value +
 	Dev.step(dt)
 end)
 RunService:BindToRenderStep("CryptidsChain", Enum.RenderPriority.Camera.Value + 8, function(dt)
+	Drag.under()
 	Chain.step(dt)
 	Charms.step()
 end) -- after Cinema/Hands (+6) and KillCam (+7) have put the camera where he really looks from
