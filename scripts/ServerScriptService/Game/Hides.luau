@@ -202,6 +202,9 @@ function Hides:leave(a, at) -- at: where the root ends, when they were dragged o
 		return
 	end
 	local out = h.part:GetAttribute("Out")
+	if h.pulled then -- they jump out with a flare while it reaches in: it has to come free as well, or it stands there anchored for the rest of the round
+		h.over(true)
+	end
 	h.who, a.hidden, a.found, a.frozen = nil, nil, nil, false
 	h.known = 0
 	h.last[a] = os.clock() + AGAIN
@@ -380,6 +383,7 @@ function Hides:rip(h, c)
 			Effect:FireAllClients("LetGo", c.char, a.char)
 		end
 	end
+	h.over = over
 	local function lost() -- the round is over, one of them is gone, or it was hit
 		return h.who ~= a or not a.alive or not a.char.Parent or not c.alive or not c.char.Parent
 	end

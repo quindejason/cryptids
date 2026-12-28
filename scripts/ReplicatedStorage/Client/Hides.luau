@@ -15,6 +15,7 @@ local Action = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Action")
 local Hides = {}
 local SIDE, UP = math.rad(38), math.rad(22) -- so far the head turns in there
 local GAP = 0.3 -- so far your own door stands open
+local PUSHED = 0.07 -- and so far once something leans on it from outside, the same as for everybody else (CRACK in Game/Hides)
 -- Where the head is. A number: so much of the way from the head of the body to the gap (attribute Eye of the place), 0 = at the head, 1 = at the gap, less than 0 = further
 -- back. top: you look over the rim, so many studs above the upper edge. side: studs to the right. Every new kind: look at it from inside once, or give the place an attribute
 -- Peek with a number. All the ones here were looked at on 28 Dec 2026 (method/shared-rules.md)
@@ -64,9 +65,9 @@ local function doors(part)
 	return list
 end
 
-local function ajar(part, much)
+local function ajar(part, much, long)
 	for _, d in doors(part) do
-		Hinge.move(d.part, much, 0.35)
+		Hinge.move(d.part, much, long or 0.35)
 	end
 end
 
@@ -115,7 +116,15 @@ local function head(part, eye)
 	return at, ahead
 end
 
+local OUT = { text = "Get out", object = "", go = leave }
 local place, front
+local pushed, dragged = false, false
+local NEAR, OFF = 5.2, 6.4 -- studs from its head to the middle of the place: closer than NEAR the door is pushed to, from OFF on it stands open again
+local function leans(part) -- it stands right at your door. Not while it looks like somebody else: a door that moves would give it away
+	local c = View.cryptid()
+	local skull = c and not View.mask() and c:FindFirstChild("Head", true)
+	return skull and skull:IsA("BasePart") and ((skull.Position - part.Position) * FLAT).Magnitude < (pushed and OFF or NEAR) or false
+end
 function Hides.step(dt)
 	local char, camera = View.char(), workspace.CurrentCamera
 	local kind = char and View.playing() and char:GetAttribute("Hiding") or nil
@@ -129,10 +138,11 @@ function Hides.step(dt)
 			local here = mine
 			task.delay(0.75, function() -- after it has closed behind you
 				if was and mine == here then
-					ajar(here, GAP)
+					ajar(here, pushed and PUSHED or GAP)
 				end
 			end)
-			View.leave = { text = "Get out", object = "", go = leave }
+			View.leave = OUT
+			pushed, dragged = false, false
 		else
 			View.leave, mine = nil, nil
 			if char and char.PrimaryPart and not Drag.mine then
@@ -145,6 +155,19 @@ function Hides.step(dt)
 	glow.Brightness = View.ease(glow.Brightness, kind and GLOW or 0, kind and 1.6 or 12, dt)
 	if Drag.mine then -- something has its arm in there: no key gets you out now
 		View.leave = nil
+		dragged = true
+	elseif dragged then
+		dragged = false
+		if kind then -- a flare, or it lost its hold: still in there, and free to get out again
+			View.leave = OUT
+		end
+	end
+	if mine and TALL[kind] then -- the door hangs open towards it, and on your screen its face would come through the boards
+		local to = Drag.mine ~= nil or leans(mine)
+		if to ~= pushed then
+			pushed = to
+			ajar(mine, to and PUSHED or GAP, to and 0.12 or nil)
+		end
 	end
 	if Drag.look() or not eye then
 		return
