@@ -103,8 +103,8 @@ def value(ks, t):
     return tuple(out)
 
 
-def bake(tracks, long, first=.12, last=.12, extra=(), hits=()):
-    """{ joint: [(t, value), ...] } -> the game's list of keys. It begins and ends with "as he is without this move". hits: moments that stay as hard as they are."""
+def bake(tracks, long, first=.12, last=.12, extra=(), hits=(), ends=True):
+    """{ joint: [(t, value), ...] } -> the game's list of keys. It begins and ends with "as he is without this move". hits: moments that stay as hard as they are. ends=False: a finisher, which is held from its first key to its last."""
     times = {t for ks in tracks.values() for t, *_ in ks} | set(extra)
     for ks in tracks.values():
         for a, b in zip(ks, ks[1:]):
@@ -117,7 +117,7 @@ def bake(tracks, long, first=.12, last=.12, extra=(), hits=()):
             if keep and t - keep[-1] < .012:
                 keep.pop()
             keep.append(t)
-    out = [(0, {})]
+    out = [(0, {})] if ends else []
     for t in keep:
         d = {}
         for j in ORDER:
@@ -125,4 +125,4 @@ def bake(tracks, long, first=.12, last=.12, extra=(), hits=()):
                 v = value(tracks[j], t)
                 d[j] = tuple(round(q, 3 if j in ("Shift", "Jaw", "Knees", "LeftHand", "RightHand", "LeftStep", "RightStep") else 1) + 0. for q in v)
         out.append((t, d))
-    return out + [(long, {})]
+    return out + ([(long, {})] if ends else [])
