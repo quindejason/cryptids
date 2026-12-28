@@ -333,8 +333,9 @@ return function(f, Film)
 				return max(1 - ramp(t, 0.1, 0.8), ramp(t, LONG3 - 0.45, LONG3 - 0.1))
 			end,
 			says = {
-				{ 0.8, 3.6, "Light the <red>shrines</red>" },
-				{ 4.4, 8, "At midnight, ring the great <red>bell</red>" },
+				{ 0.8, 3.4, "Light the saint's <red>shrines</red>" },
+				{ 4.1, 6.4, "Then ring the village <red>bells</red>" },
+				{ 7.4, 9.7, "And he has to <red>go</red>" },
 			},
 			focus = { function(t)
 				return 5.5 + 36 * ramp(t, 3.6, 6)
@@ -354,7 +355,7 @@ return function(f, Film)
 				return 0.4 * (1 - ramp(t, MIDNIGHT + 1, MIDNIGHT + 1.6))
 			end,
 			cues = {
-				{ 0.9, "ToldKrampusShrines", 1 }, { 4.5, "ToldKrampusRing", 1 },
+				{ 4.2, "ToldKrampusRing", 1 }, { 7.5, "ToldKrampusGo", 1 }, -- still to record: ToldKrampusShrines at 0.9 (plan/FILMS.md)
 				{ WICKS[1], "FlareLit", 0.35 }, { WICKS[2], "FlareLit", 0.35 }, { WICKS[3], "FlareLit", 0.35 },
 				{ MIDNIGHT, "Bell", 0.9, { at = V3(-60, 70, -118), range = 400, speed = 0.8 } }, { MIDNIGHT + 1.5, "BellsStep", 0.7, { at = "He", range = 90 } },
 			},
