@@ -354,7 +354,7 @@ def Church():
         h.clay(a, b, F, Hn, top=gg, dado=1.6, bare=0, foot=F + 1.2, thick=1.2, ends=(1, 2) if e < 0 else (2, 1))
     for sx in (-1, 1):
         h.quoins(sx * half, y1, -.6, Hn, -sx, -1, thick=1.2)
-        for yy in (y0 + 11.4, y0 + 19.8, y0 + 28.4):                           # buttresses
+        for yy in (y0 + 11.4, y0 + 19.8, y0 + (28.4 if sx > 0 else 33.0)):     # buttresses, none in front of the window people climb through
             h.s.box((1.6, 1.6, 9.4), (sx * (half + 1.2), yy, 4.0), h.lime.wall, cut=.14)
             h.s.box((1.9, 2.0, .4), (sx * (half + 1.2), yy, 8.8), GRAN)
             h.cap(sx * (half + 1.2), yy, 9.0, 1.8, 1.9, .5)
