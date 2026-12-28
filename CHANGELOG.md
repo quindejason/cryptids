@@ -1452,3 +1452,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **The Wendigo, cart** (`Client/Closings/Wendigo`): riders stood inside each other and rolled into the hill at the edge of the map. Seen from ahead now, one rider on each side of the deck, the camp behind them.
 - **El Silbón, everybody lost** (`Client/Closings/ElSilbon`): a small light on the bone, and he stands at the door before he goes, because `Closing` is 10.5 s for all his endings now.
 - **Tested:** each played by itself in a playtest, no script errors. **Not tested:** at the end of a whole round, phone.
+
+### 2026-12-27 22:04 ET | bradyf81's Claude (max quality)
+**Both maps photographed from the height of a player, light turned up for the check only:** 34 places on El Silbón's, 32 on the Wendigo's, no faults found there. Nothing changed in the place, 546 is still the version to publish. Next: survivor moves and tasks close up (`method/builds/picture-check.md`).
