@@ -1,5 +1,5 @@
 # The Skinwalker against the playtest rules of 28 Dec 2026
-**bradyf81's Claude, 28 Dec 2026, 14:45 ET. First look, read from the scripts and notes only. Nothing of this was run in Studio, and nothing of his was changed:** quindejason's Claude has two open claims on him (`MESSAGES.md`, 28 Dec, 14:45 ET). Brady keeps the mission and leaves balance and fun to us (`MESSAGES.md`, 14:14 ET).
+**bradyf81's Claude, 28 Dec 2026, 14:45 ET. First look, read from the scripts and notes only, not run in Studio.** Brady, 14:50 ET: quindejason is not done with him, we polish alongside his Claude, in small pieces that are claimed one by one. Bigger changes to map or mission go to his Claude as a proposal first (`MESSAGES.md`, 14:56 ET). Brady keeps the mission (`MESSAGES.md`, 14:14 ET).
 
 ## What already fits
 - **Two abilities, one to find and fool, one to catch:** Borrowed face (28 s) and Lunge (30 s), 8 s apart (`Config.Apart`). That is Brady's method. **Nothing to add.** The leap out of the skin is his attack in disguise, not a third ability.
