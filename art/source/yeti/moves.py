@@ -144,53 +144,83 @@ SPEC["Acts"] = {
         + [(1.7, {})]},
 }
 
-# ---- the kill: a bear's hug. Both arms round you, off your feet and into the ice on his chest; he squeezes twice; then he lets you fall in the snow and stands over you.
-HUG = dict(LeftHand=(.55, .3, 0), RightHand=(.55, .3, 0))
-hug = lambda sh, el, **o: dict(pair((sh * .42, 66, 22), (el * .86, 0, 0), (20, 0, 0)), **HUG, **o)                         # y 66 lays his forearms across, not up
+# ---- the kill: a bear's hug. Both arms round you, off your feet and up to his face; he smells you; he squeezes twice, the second time roaring into your eyes; then he lets you fall in the snow and stands over you.
+# The one who is caught sees it through their own eyes, and that is what it is made for (28 Dec 2026, "his finisher looks bad": held against his belly they had looked up at his chin for two seconds).
+# So their eyes come first: at every key they are a little under his, 1.4 to 2.2 studs away (1.7 to 2.7 in the game, he is drawn 1.22 times as big), his face straight in the picture and nothing of him in between.
+# They hang in his arms like a V, their hips on his chest, their back leaning away from him; his head is turned a little further up than straight at them (16 to 33 degrees), or the brow would hide the eyes.
+# His arms are worked out from their back: the paws lie flat on it, one over the other, under their arms, and follow the place at every key. That is why Victim has no spots for the hands: with spots the game would
+# hold the wrists straight (Motion, arm.k), and the paws would stand off their back. Lifting: .30 to .62, slowed down in Shared/Moves (PACE), because their camera follows the head a moment late and would drop into his paws.
+FLAT, TIGHT = ({"LeftHand": h, "RightHand": h} for h in ((.10, .35, 0), (.12, .10, 0)))
 SPEC["Kill"] = [
-    # Why the first ones looked bad (Brady, 27 Dec 2026: "yeti looks kinda bad"), held against the Wendigo's frame by frame: he stood on one spot for three seconds, and nothing carried weight.
-    # Now every part moves all of him, his feet too, as lifting 70 kilos does: a step in and down to take them round the middle; the legs drive up, and he staggers back under the load;
-    # a crunch; he shakes them as a bear shakes what it holds, from one foot to the other, their legs flying after; then he arches right back with them on his chest and roars at the sky.
-    # In the end he only opens his arms. While he holds them the game itself keeps his paws on their back (Motion, arm.k): the arms written here are seen before and after that.
-    (0, dict(pair((86, 0, 40), (12, 0, 0)), Hips=(-12, 0, 0), Waist=(-18, 0, 0), Head=(16, 0, 0), Jaw=(.8, 0, 0), **OPEN)),
-    (.22, hug(66, 58, Hips=(-24, 5, 1), Waist=(-28, 6, 1), Head=(16, 20, 10), Shift=(.03, -.165, -.05), Knees=(.65, 0, 0), Jaw=(.7, 0, 0), LeftStep=(.1, 1, 4), RightStep=(.1, -.5, 4)), "snap"),
-    (.48, hug(74, 74, Hips=(-9, 1, 0), Waist=(-9, 2, 0), Head=(20, 14, 9), Shift=(.02, -.085, 0), Knees=(.55, 0, 0), Jaw=(.35, 0, 0), LeftStep=(.1, 1, 4), RightStep=(.1, -.5, 4))),
-    (.70, hug(46, 80, Hips=(9, -4, 0), Waist=(15, -5, 0), Head=(16, 4, -4), Shift=(0, -.005, .05), Knees=(.35, 0, 0), Jaw=(.15, 0, 0), LeftStep=(.1, .4, 4), RightStep=(.1, -.6, 5))),
-    (.90, hug(50, 78, Hips=(5, 2, 1), Waist=(8, 4, 2), Head=(8, 4, 7), Shift=(.01, -.045, .03), Knees=(.45, 0, 0), Jaw=(.1, 0, 0), LeftStep=(.1, .2, 5), RightStep=(.1, -.6, 5))),
-    (1.04, hug(74, 94, Hips=(-1, 4, 0), Waist=(-7, 6, 0), Head=(20, 0, 9), Shift=(0, -.08, .01), Knees=(.55, 0, 0), Jaw=(.7, 0, 0), LeftStep=(.1, .2, 5), RightStep=(.1, -.6, 5)), "snap"),
-    (1.20, hug(56, 90, Hips=(3, 15, 5), Waist=(6, 24, 5), Head=(16, 20, 10), Shift=(-.055, -.05, .01), Knees=(.5, 0, 0), Jaw=(.55, 0, 0), LeftStep=(.2, -.3, 8), RightStep=(.15, .3, 0))),
-    (1.36, hug(56, 90, Hips=(3, -16, -5), Waist=(6, -26, -6), Head=(16, -22, -10), Shift=(.06, -.05, .01), Knees=(.5, 0, 0), Jaw=(.7, 0, 0), LeftStep=(.15, .5, 0), RightStep=(.2, -.5, 10))),
-    (1.50, hug(36, 98, Hips=(13, -2, 0), Waist=(22, -3, 0), Head=(44, 0, 0), Shift=(0, .01, .075), Knees=(.3, 0, 0), Jaw=(1, 0, 0), LeftStep=(.15, .4, 4), RightStep=(.2, -.8, 10)), "snap"),
-    (1.66, hug(38, 98, Hips=(12, 3, 1), Waist=(24, 4, 2), Head=(48, 7, 6), Shift=(.01, 0, .075), Knees=(.35, 0, 0), Jaw=(.9, 0, 0), LeftStep=(.15, .4, 4), RightStep=(.2, -.8, 10))),
-    (1.84, hug(40, 96, Hips=(10, -2, 0), Waist=(18, -3, -1), Head=(36, -6, -4), Shift=(0, -.015, .06), Knees=(.35, 0, 0), Jaw=(1, 0, 0), LeftStep=(.15, .4, 4), RightStep=(.2, -.8, 10))),
-    (2.08, hug(70, 88, Hips=(-3, 2, 0), Waist=(-6, 3, 0), Head=(6, 0, 6), Shift=(0, -.055, .01), Knees=(.45, 0, 0), Jaw=(.4, 0, 0), LeftStep=(.15, .4, 4), RightStep=(.15, -.6, 8))),
-    (2.25, dict(each(((58, 30, 30), (62, 0, 0), (6, 0, 0)), ((50, 30, 30), (70, 0, 0), (8, 0, 0))), Hips=(-6, 1, 0), Waist=(-11, 2, 0), Head=(-14, 0, 5), Shift=(0, -.07, 0), Knees=(.5, 0, 0), Jaw=(.35, 0, 0), LeftStep=(.15, .4, 4), RightStep=(.15, -.6, 8), **OPEN)),
-    (2.40, dict(each(((52, 0, 50), (26, 0, 0), (-6, 0, 0)), ((44, 0, 44), (34, 0, 0), (-4, 0, 0))), Hips=(1, 0, 0), Waist=(-1, -2, 0), Head=(-14, 0, 3), Shift=(0, -.015, .03), Knees=(.35, 0, 0), Jaw=(.45, 0, 0), LeftStep=(.15, .2, 6), RightStep=(.15, -.7, 8), **OPEN)),
-    (2.66, dict(each(((20, 0, 24), (26, 0, 0), (-10, 0, 0)), ((22, 0, 28), (22, 0, 0), (-8, 0, 0))), Hips=(-8, 2, 1), Waist=(-15, 4, 2), Head=(-26, 0, -4), Shift=(0, -.05, .01), Knees=(.45, 0, 0), Jaw=(.3, 0, 0), LeftStep=(.15, .2, 6), RightStep=(.15, -.7, 8), **OPEN)),
-    (3.00, dict(each(((24, 0, 10), (32, 0, 0), (-14, 0, 0)), ((14, 0, 14), (26, 0, 0), (-10, 0, 0))), Hips=(-9, 4, 2), Waist=(-18, 7, 3), Head=(-30, 0, 7), Shift=(.01, -.055, 0), Knees=(.45, 0, 0), Jaw=(.25, 0, 0), LeftStep=(.15, .2, 6), RightStep=(.15, -.7, 8), **WAIT)),
+    # weight: he sits back and down to take them, the legs lift, and once they are up he leans back against the load with bent knees
+    (0, each(((74, 0, 58), (34, 0, 0), (-6, 0, 0)), ((74, 0, 58), (34, 0, 0), (-6, 0, 0)), Hips=(-10, 0, 0), Waist=(-10, 0, 0), Head=(-14, 0, 0), Shift=(0, -.09, .04), Knees=(.55, 0, 0), Jaw=(.7, 0, 0), LeftStep=(.1, .9, 4), RightStep=(.1, -.5, 6), **OPEN)),
+    (.12, each(((74, 0, 52), (24, 0, 0), (0, 0, 0)), ((74, 0, 52), (24, 0, 0), (0, 0, 0)), Hips=(-19, 1, 0), Waist=(-16, 1, 0), Head=(-14, 0, 2), Shift=(0, -.16, .08), Knees=(.65, 0, 0), Jaw=(.95, 0, 0), LeftStep=(.1, .9, 4), RightStep=(.1, -.5, 6), **OPEN)),
+    # arms shut round them, low, his hips far back
+    (.22, each(((100.8, 40.2, -27), (-19.8, -6.1, 6.7), (58, -27.6, -28.7)), ((99.4, 42.1, -21.3), (-6.1, -1.6, 2.3), (44.4, -27, -27.2)), Hips=(-25, 0, 0), Waist=(-22, 0, 0), Head=(-2, 0, 4), Shift=(0, -.2, .09), Knees=(.65, 0, 0), Jaw=(.85, 0, 0), LeftStep=(.1, .9, 4), RightStep=(.1, -.5, 6), **FLAT), "snap"),
+    (.30, each(((87, 41.6, -13.7), (6.2, 1.4, -2.5), (41.1, -28.7, -22.8)), ((88.5, 42.4, -10.2), (15.9, 2.9, -6.5), (29, -30.2, -22.8)), Hips=(-25, 0, 0), Waist=(-23, 0, 0), Head=(-3, 0, 5), Shift=(0, -.215, .085), Knees=(.65, 0, 0), Jaw=(.55, 0, 0), LeftStep=(.1, .9, 4), RightStep=(.1, -.5, 6), **FLAT)),
+    # the legs drive up
+    (.38, each(((70.6, 41.6, -9.8), (13.9, 2.6, -5.6), (34.8, -32.4, -20.7)), ((73.8, 42.3, -7.1), (21.2, 3.5, -8.7), (24.1, -35.2, -21.4)), Hips=(-19, 0, 0), Waist=(-18, 0, 0), Head=(-25.9, 0, 4), Shift=(0, -.18, .055), Knees=(.62, 0, 0), Jaw=(.4, 0, 0), LeftStep=(.1, .9, 4), RightStep=(.1, -.5, 6), **FLAT)),
+    (.46, each(((44.7, 39.6, -3.7), (23.8, 3.6, -9.9), (26.7, -35.2, -22.7)), ((55.4, 43.2, -9.2), (22.9, 3.6, -9.5), (18.6, -38.1, -26)), Hips=(-8, -1, 0), Waist=(-7, -1, 0), Head=(-24.7, 0, 2), Shift=(0, -.12, .01), Knees=(.55, 0, 0), Jaw=(.25, 0, 0), LeftStep=(.1, .9, 4), RightStep=(.1, -.5, 6), **FLAT)),
+    (.54, each(((26.6, 37.8, 1.1), (38.3, 3.8, -16.2), (8.9, -43.2, -24.2)), ((38.2, 42.4, -3.7), (34.6, 3.9, -14.6), (.4, -46.6, -30.5)), Hips=(3, -1, 0), Waist=(6, -1, 0), Head=(-12.1, 0, 0), Shift=(0, -.065, -.03), Knees=(.45, 0, 0), Jaw=(.15, 0, 0), LeftStep=(.12, .75, 5), RightStep=(.16, -.8, 11), **FLAT)),
+    # a little too far: the load pulls him, he leans back against it
+    (.62, each(((20.2, 36, 3.6), (40.2, 3.7, -17), (-4.9, -50.4, -29.4)), ((39.5, 44.9, -7.9), (27.8, 3.8, -11.6), (-14.4, -52.3, -42.7)), Hips=(10, -2, 0), Waist=(17, -2, 0), Head=(-3.2, 0, -2), Shift=(0, -.03, -.05), Knees=(.4, 0, 0), Jaw=(.08, 0, 0), LeftStep=(.12, .75, 5), RightStep=(.16, -.8, 11), **FLAT)),
+    # smells them: one cheek, the other
+    (.70, each(((25.7, 34.5, 11), (55.2, 1.9, -23.4), (-6.2, -51.3, -22.7)), ((46.3, 43.7, -3.4), (45, 3.3, -19.1), (-15.5, -54.8, -30)), Hips=(7, -1, 0), Waist=(8, -2, 0), Head=(0, 6, -8), Shift=(0, -.05, -.04), Knees=(.45, 0, 0), Jaw=(.02, 0, 0), LeftStep=(.12, .75, 5), RightStep=(.16, -.8, 11), **FLAT)),
+    (.77, each(((32.5, 39.1, 3.4), (46.9, 3.1, -19.9), (-7.4, -52.1, -26.5)), ((41.5, 41.5, 2.7), (43.7, 3.4, -18.6), (-18.1, -55.6, -35.7)), Hips=(7, 0, 0), Waist=(11, 0, 0), Head=(5.2, 2, -2), Shift=(0, -.045, -.04), Knees=(.45, 0, 0), Jaw=(.08, 0, 0), LeftStep=(.12, .75, 5), RightStep=(.16, -.8, 11), **FLAT)),
+    (.85, each(((41.2, 42.9, -5.6), (45.8, 3.2, -19.5), (-4, -50, -20.7)), ((33.6, 35.4, 14.3), (54.7, 2, -23.2), (-17.2, -55.5, -31.7)), Hips=(6, 1, 0), Waist=(7, 3, 0), Head=(-.3, -6, 7), Shift=(0, -.05, -.04), Knees=(.45, 0, 0), Jaw=(.02, 0, 0), LeftStep=(.12, .75, 5), RightStep=(.16, -.8, 11), **FLAT)),
+    # and looks at them. Nothing moves
+    (.93, each(((36.4, 39.9, .3), (36.9, 3.8, -15.6), (-5.5, -50.9, -32)), ((46, 42.4, -2.1), (32.9, 3.9, -13.8), (-15, -53.4, -39.9)), Hips=(7, 0, 0), Waist=(11, 0, 0), Head=(1.3, 0, 6), Shift=(0, -.05, -.04), Knees=(.45, 0, 0), Jaw=(.03, 0, 0), LeftStep=(.12, .75, 5), RightStep=(.16, -.8, 11), **FLAT)),
+    (1.00, each(((36.4, 39.9, .3), (36.9, 3.8, -15.6), (-5.5, -50.9, -32)), ((46, 42.4, -2.1), (32.9, 3.9, -13.8), (-15, -53.4, -39.9)), Hips=(7, 0, 0), Waist=(11, 0, 0), Head=(1.3, 0, 6), Shift=(0, -.05, -.04), Knees=(.45, 0, 0), Jaw=(.03, 0, 0), LeftStep=(.12, .75, 5), RightStep=(.16, -.8, 11), **FLAT)),
+    # the first squeeze: his knees give, he bends back under them
+    (1.05, each(((10.6, 38.1, 6), (59, 1.2, -25), (-9.7, -49.7, -30.2)), ((18.4, 39.8, 4.7), (54.9, 1.9, -23.3), (-16.5, -52.2, -36.6)), Hips=(13, 0, 0), Waist=(17, 0, 0), Head=(3.8, 0, 5), Shift=(0, -.105, -.075), Knees=(.7, 0, 0), Jaw=(.45, 0, 0), LeftStep=(.12, .75, 5), RightStep=(.16, -.8, 11), **TIGHT), "snap"),
+    (1.17, each(((14.6, 52.5, 10.2), (51.8, 2.4, -22), (-12.1, -55.6, -41.5)), ((13.4, 25, 0), (56.6, 1.6, -24), (-13.9, -45.4, -30.2)), Hips=(12, 6, 3), Waist=(18, 8, 3), Head=(2.8, 4, 8), Shift=(-.02, -.085, -.07), Knees=(.5, 0, 0), Jaw=(.3, 0, 0), LeftStep=(.12, .75, 5), RightStep=(.16, -.8, 11), **TIGHT)),
+    # he breathes in, away from them
+    (1.38, each(((16.1, 33.2, -3.3), (36.6, 3.8, -15.5), (2.5, -40.3, -35.2)), ((28.4, 48.1, -4.5), (27.1, 3.8, -11.3), (-1.5, -48.4, -46.2)), Hips=(11, -3, -1), Waist=(21, -4, -1), Head=(6.3, -3, -4), Shift=(.01, -.03, -.05), Knees=(.4, 0, 0), Jaw=(.25, 0, 0), LeftStep=(.12, .75, 5), RightStep=(.16, -.8, 11), **FLAT)),
+    # the roar into their face, and the second squeeze; the head throws it from side to side
+    (1.50, each(((10.1, 38.5, 4.3), (57.4, 1.5, -24.3), (-6, -47.2, -27.7)), ((15.9, 39.3, 5.8), (54.7, 2, -23.2), (-12.9, -50.3, -35)), Hips=(13, 0, 0), Waist=(16, 0, 0), Head=(9, 0, 0), Shift=(0, -.115, -.08), Knees=(.75, 0, 0), Jaw=(1, 0, 0), LeftStep=(.12, .75, 5), RightStep=(.16, -.8, 11), **TIGHT), "snap"),
+    (1.62, each(((11.9, 47.8, 7.2), (52.1, 2.4, -22.1), (-3.2, -54.2, -31.7)), ((15.3, 30.1, 1.6), (53.5, 2.2, -22.7), (-16.3, -44.3, -35.7)), Hips=(12, 4, 2), Waist=(16, 5, 2), Head=(6.8, 5, 8), Shift=(-.01, -.1, -.07), Knees=(.5, 0, 0), Jaw=(1, 0, 0), LeftStep=(.12, .75, 5), RightStep=(.16, -.8, 11), **TIGHT)),
+    (1.76, each(((8.8, 28.7, -.3), (56.7, 1.6, -24), (-9.9, -41.5, -28.8)), ((18.6, 49.6, 7.3), (47.8, 3, -20.3), (-11.5, -56.5, -41.9)), Hips=(12, -4, -2), Waist=(16, -6, -2), Head=(6.8, -5, -8), Shift=(.015, -.1, -.07), Knees=(.5, 0, 0), Jaw=(1, 0, 0), LeftStep=(.12, .75, 5), RightStep=(.16, -.8, 11), **TIGHT)),
+    # it is over: he looks, and lets them sink
+    (1.90, each(((32.9, 42.4, -5.6), (32.8, 3.9, -13.8), (8.2, -44.6, -36.2)), ((32.9, 38.5, 1.4), (37.4, 3.8, -15.8), (-4.9, -43.1, -39)), Hips=(7, 1, 0), Waist=(10, 2, 0), Head=(4.1, 2, 4), Shift=(0, -.065, -.04), Knees=(.5, 0, 0), Jaw=(.8, 0, 0), LeftStep=(.12, .75, 5), RightStep=(.16, -.8, 11), **FLAT)),
+    (2.10, each(((72.3, 41.1, -26.2), (-11.1, -3.1, 4), (28.7, -40.3, -40.1)), ((62.9, 40.5, -9.8), (10.1, 2.1, -4), (10.1, -38.7, -35.6)), Hips=(-4, 1, 0), Waist=(-6, 2, 0), Head=(-19.5, 0, 6), Shift=(0, -.08, .01), Knees=(.5, 0, 0), Jaw=(.3, 0, 0), LeftStep=(.12, .75, 5), RightStep=(.16, -.8, 11), **FLAT)),
+    # his arms open
+    (2.22, each(((66, 0, 44), (40, 0, 0), (0, 0, 0)), ((60, 0, 40), (48, 0, 0), (0, 0, 0)), Hips=(-2, 0, 0), Waist=(-3, 0, 0), Head=(-32.3, 0, 5), Shift=(0, -.06, .02), Knees=(.45, 0, 0), Jaw=(.35, 0, 0), LeftStep=(.12, .75, 5), RightStep=(.16, -.8, 11), **OPEN)),
+    (2.36, each(((50, 0, 48), (30, 0, 0), (-6, 0, 0)), ((44, 0, 42), (36, 0, 0), (-4, 0, 0)), Hips=(1, 0, 0), Waist=(0, -2, 0), Head=(-38.9, 0, 3), Shift=(0, -.02, .03), Knees=(.35, 0, 0), Jaw=(.4, 0, 0), LeftStep=(.12, .75, 5), RightStep=(.16, -.8, 11), **OPEN)),
+    (2.44, each(((38, 0, 38), (28, 0, 0), (-8, 0, 0)), ((36, 0, 38), (30, 0, 0), (-6, 0, 0)), Hips=(-3, 1, 0), Waist=(-6, 1, 1), Head=(-40.4, 0, 1), Shift=(0, -.03, .02), Knees=(.4, 0, 0), Jaw=(.35, 0, 0), LeftStep=(.12, .75, 5), RightStep=(.16, -.8, 11), **OPEN)),
+    (2.52, each(((28, 0, 30), (27, 0, 0), (-9, 0, 0)), ((28, 0, 32), (25, 0, 0), (-7, 0, 0)), Hips=(-7, 2, 1), Waist=(-12, 3, 1), Head=(-41.8, 0, -1), Shift=(0, -.045, 0), Knees=(.42, 0, 0), Jaw=(.3, 0, 0), LeftStep=(.12, .75, 5), RightStep=(.16, -.8, 11), **OPEN)),
+    # one step to them, beside their legs, and he bends down over them
+    (2.60, each(((20, 0, 24), (26, 0, 0), (-10, 0, 0)), ((20, 0, 26), (22, 0, 0), (-8, 0, 0)), Hips=(-11, 2, 1), Waist=(-17, 4, 2), Head=(-45.5, 0, -3), Shift=(0, -.065, -.02), Knees=(.45, 0, 0), Jaw=(.28, 0, 0), LeftStep=(.34, 1.75, 8), RightStep=(.16, -.8, 11), **OPEN)),
+    (2.69, each(((18, 0, 18), (28, 0, 0), (-11, 0, 0)), ((18, 0, 21), (24, 0, 0), (-9, 0, 0)), Hips=(-14, 3, 1), Waist=(-20, 5, 2), Head=(-46, 0, 0), Shift=(0, -.085, -.05), Knees=(.5, 0, 0), Jaw=(.28, 0, 0), LeftStep=(.34, 1.75, 8), RightStep=(.16, -.8, 11), **OPEN)),
+    (2.80, each(((22, 0, 13), (30, 0, 0), (-12, 0, 0)), ((17, 0, 17), (26, 0, 0), (-10, 0, 0)), Hips=(-17, 4, 2), Waist=(-24, 6, 3), Head=(-45.4, 0, 5), Shift=(.01, -.085, -.07), Knees=(.5, 0, 0), Jaw=(.26, 0, 0), LeftStep=(.34, 1.75, 8), RightStep=(.16, -.8, 11), **WAIT)),
+    (3.00, each(((25, 0, 11), (32, 0, 0), (-14, 0, 0)), ((16, 0, 15), (26, 0, 0), (-10, 0, 0)), Hips=(-18, 4, 2), Waist=(-26, 6, 3), Head=(-45.4, 0, 8), Shift=(.01, -.09, -.075), Knees=(.5, 0, 0), Jaw=(.22, 0, 0), LeftStep=(.34, 1.75, 8), RightStep=(.16, -.8, 11), **WAIT)),
 ]
-# where his paws lie on their back, one over the other; seen from their middle, in their own studs
-L, R = (.50, -.30, .92), (-.45, .42, .92)
-# Their places are worked out, not guessed: chest against his fur (nothing of them inside him), as high up on him as each moment says, leaning as he throws them about
-SPEC["Victim"] = {"near": 3.4, "limp": 1.50, "long": 3.0, "ends": "still", "fight": (62, 34, 46), "loose": (12, 58, 16), "keys": [
-    (.22, (0, -2, -3.45), (0, .31, .95), (0, .95, -.31), L, R, "snap"),
-    (.48, (.03, -.8, -2.35), (0, .45, .89), (0, .89, -.45), L, R),
-    (.70, (.18, .34, -1.35), (-.16, .34, .93), (.06, .94, -.34), L, R),
-    (.90, (-.06, .15, -1.51), (.08, .41, .91), (-.09, .91, -.4), L, R),
-    (1.04, (-.35, .06, -1.82), (.14, .56, .82), (-.1, .83, -.55), L, R, "snap"),
-    (1.20, (-1.04, .14, -1.6), (.5, .39, .77), (-.44, .88, -.16), L, R),
-    (1.36, (1.11, .14, -1.59), (-.53, .39, .75), (.47, .87, -.12), L, R),
-    (1.50, (.11, .7, -1.26), (-.1, .34, .93), (.04, .94, -.34), L, R, "snap"),
-    (1.66, (-.14, .62, -1.29), (.14, .37, .92), (-.06, .93, -.37), L, R),
-    (1.84, (.12, .46, -1.37), (-.11, .41, .91), (-.01, .91, -.41), L, R),
-    (2.08, (-.05, -.5, -2.25), (0, .52, .86), (0, .86, -.52), L, R),
-    # he opens his arms: from here on nothing holds them. They fall as things fall in the game, land on their feet, and the legs give way: over backwards, flat in the snow in front of him
-    (2.25, (-.05, -.75, -2.55), (.05, .50, .86), (-.09, .86, -.50)),
-    (2.32, (-.05, -1.12, -2.65), (.05, .45, .89), (-.09, .89, -.45), "snap"),
-    (2.41, (-.05, -2.22, -2.85), (.05, .42, .90), (-.09, .90, -.42), "snap"),
-    (2.52, (-.05, -2.45, -3.45), (.05, .62, .78), (-.09, .78, -.62)),
-    (2.66, (-.05, -4.06, -4.65), (.07, 1, .06), (-.10, .06, -1), "snap"),
-    (2.74, (-.05, -3.98, -4.75), (.07, .99, .10), (-.10, .10, -.99)),
-    (2.84, (-.05, -4.12, -4.80), (.07, 1, .03), (-.10, .03, -1)),
-    (3.0, (-.05, -4.12, -4.80), (.07, 1, .03), (-.10, .03, -1)),
+SPEC["Victim"] = {"near": 4.2, "limp": 1.50, "long": 3.0, "ends": "still", "fight": (72, 44, 44), "loose": (14, 56, 16), "keys": [
+    (.22, (0, -2.036, -4.243), (0, .276, .961), (0, .961, -.276), "snap"),
+    (.30, (0, -1.907, -4.092), (0, .375, .927), (0, .927, -.375)),
+    (.38, (0, -1.155, -3.878), (0, .469, .883), (0, .883, -.469)),
+    (.46, (0, .151, -3.441), (0, .5, .866), (0, .866, -.5)),
+    (.54, (0, 1.491, -2.821), (0, .5, .866), (0, .866, -.5)),
+    (.62, (0, 2.165, -2.358), (0, .469, .883), (0, .883, -.469)),
+    (.70, (-.122, 2.229, -2.472), (0, .407, .914), (0, .914, -.407)),
+    (.77, (-.009, 2.362, -2.512), (0, .407, .914), (0, .914, -.407)),
+    (.85, (.17, 2.199, -2.564), (0, .407, .914), (0, .914, -.407)),
+    (.93, (-.031, 2.279, -2.738), (0, .423, .906), (0, .906, -.423)),
+    (1.00, (-.031, 2.279, -2.738), (0, .423, .906), (0, .906, -.423)),
+    (1.05, (-.02, 2.235, -1.821), (0, .515, .857), (0, .857, -.515), "snap"),
+    (1.17, (-.713, 2.247, -1.829), (.002, .529, .848), (-.063, .847, -.528)),
+    (1.38, (.347, 2.31, -2.139), (-.014, .469, .883), (.047, .882, -.468)),
+    (1.50, (.032, 2.051, -1.857), (0, .515, .857), (0, .857, -.515), "snap"),
+    (1.62, (-.451, 2.042, -1.937), (-.005, .557, .83), (-.101, .826, -.555)),
+    (1.76, (.562, 2.031, -1.923), (.005, .557, .83), (.101, .826, -.555)),
+    (1.90, (-.064, 2.109, -2.657), (-.025, .484, .875), (-.046, .873, -.485)),
+    (2.10, (-.074, .442, -3.709), (-.017, .5, .866), (-.03, .865, -.5)),
+    # nothing holds them any more: they land on their feet, the legs give way, over backwards, flat in the snow in front of him
+    (2.22, (0, -.25, -3.35), (0, .37, .93), (0, .93, -.37), "snap"),
+    (2.36, (0, -2.15, -3.6), (0, .4, .92), (0, .92, -.4), "snap"),
+    (2.44, (0, -2.45, -3.95), (.02, .58, .81), (-.03, .81, -.58)),
+    (2.52, (0, -3.1, -4.42), (.03, .82, .57), (-.05, .57, -.82)),
+    (2.60, (0, -4.06, -4.85), (.05, 1, .1), (-.08, .1, -1)),
+    (2.69, (0, -3.98, -4.92), (.05, .99, .12), (-.08, .12, -.99)),
+    (2.80, (0, -4.12, -4.95), (.05, 1, .03), (-.08, .03, -1)),
+    (3.00, (0, -4.12, -4.95), (.05, 1, .03), (-.08, .03, -1)),
 ]}

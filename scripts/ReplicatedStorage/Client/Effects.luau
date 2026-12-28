@@ -995,7 +995,7 @@ function On.Blast(what, small)
 	end
 	local rock -- the stones that fly are the map's own
 	for _, p in map:GetDescendants() do
-		if p:IsA("MeshPart") and (p.Name == "HimRock1" or p.Name:match("^RockSnow%d")) and p:FindFirstChildOfClass("SurfaceAppearance") then
+		if p:IsA("MeshPart") and (p.Name == "HimRock1" or p.Name:match("^RockSnow%d")) and (p:FindFirstChildOfClass("SurfaceAppearance") or p.MaterialVariant:find("Stone")) then
 			rock = p
 			break
 		end
@@ -1037,8 +1037,9 @@ function On.Blast(what, small)
 				local s = math.random() ^ 2 * (big and 3 or 1.6) + 0.5
 				local p = rock and rock:Clone() or View.make("Part", { Color = Color3.fromRGB(74, 74, 80), Material = Enum.Material.Slate })
 				p:ClearAllChildren()
-				if rock then
-					rock:FindFirstChildOfClass("SurfaceAppearance"):Clone().Parent = p
+				local skin = rock and rock:FindFirstChildOfClass("SurfaceAppearance")
+				if skin then
+					skin:Clone().Parent = p
 				end
 				for key, value in { Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 0, Size = Vector3.new(s, s * (0.6 + math.random() * 0.5), s * (0.7 + math.random() * 0.6)), CFrame = at * CFrame.new(math.random(-6, 6), math.random(-2, 6), 0) * CFrame.Angles(math.random() * 6, math.random() * 6, 0) } do
 					p[key] = value

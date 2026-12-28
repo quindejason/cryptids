@@ -22,6 +22,7 @@ end
 -- While you are being killed the camera sits inside your own head, and nothing of you may be in the way.
 -- A little cold light goes with the camera, so that the last thing you see is a face and not a black shape.
 local hidden, glow = {}, nil
+local FACE = { Yeti = 15 } -- how bright the light on its face is while it kills somebody. His is nearly black, and he holds them right in front of it
 local function hide(char)
 	for _, d in hidden do
 		d.LocalTransparencyModifier = 0
@@ -38,7 +39,7 @@ local function hide(char)
 	end
 	if char then
 		glow = View.make("Part", { Name = "LastLight", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one }, nil)
-		View.make("SpotLight", { Face = Enum.NormalId.Front, Angle = 110, Range = 20, Brightness = 6, Color = Color3.fromRGB(196, 214, 255), Shadows = false }, glow)
+		View.make("SpotLight", { Face = Enum.NormalId.Front, Angle = 110, Range = 20, Brightness = View.cryptid() and FACE[View.cryptid():GetAttribute("CryptidId")] or 6, Color = Color3.fromRGB(196, 214, 255), Shadows = false }, glow)
 		glow.Parent = workspace
 	end
 end

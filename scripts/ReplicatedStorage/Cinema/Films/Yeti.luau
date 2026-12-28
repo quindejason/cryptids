@@ -65,10 +65,13 @@ return function(f, Film)
 			end
 		end
 	end
-	local function lamps(folder, k)
+	local function lamps(folder, k, dim) -- dim: the camera and the faces are right next to it, and snow burns white
 		for _, d in folder and folder:GetDescendants() or {} do
 			if d:IsA("Light") then
 				f:borrow(d, "Enabled", k)
+				if dim then
+					f:borrow(d, "Brightness", dim)
+				end
 			elseif d.Name == "Flame" then
 				f:borrow(d, "Transparency", k and 0 or 1)
 			end
@@ -167,12 +170,13 @@ return function(f, Film)
 		local whole = t >= JOINED
 		seen(pole:FindFirstChild("Cut"), not whole)
 		seen(pole.Whole, whole)
-		lamps(pole.Lamps, whole)
+		lamps(pole.Lamps, whole, 0.4)
 		for _, d in pole.Board:GetDescendants() do
 			if d.Name == "Flame" then
 				f:borrow(d, "Transparency", whole and 0 or 1)
 			elseif d:IsA("Light") then
 				f:borrow(d, "Enabled", whole)
+				f:borrow(d, "Brightness", 0.45)
 			end
 		end
 		if f.cast[friend] then
