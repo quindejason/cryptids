@@ -70,7 +70,10 @@ end
 
 -- carrying = only for who has this in their hands. "" = only for empty hands. icon = a picture of Shared/Art instead of the red dot.
 -- him = the monster sees it too: where there is still work, he finds people
-function Kit:marker(part, label, carrying, icon, him)
+-- o.seen = true, or a number of studs: no sign until somebody has had it in view, and then only for that player (Client/Seen).
+-- o.seen = "never": no sign for anybody, it has to be found and shown by itself
+function Kit:marker(part, label, carrying, icon, him, o)
+	part:SetAttribute("MarkerSeen", o and o.seen or nil)
 	part:SetAttribute("Label", label)
 	part:SetAttribute("MarkerFor", carrying)
 	part:SetAttribute("MarkerIcon", icon)
@@ -340,6 +343,9 @@ function Kit:hands(t, job)
 			if now - w.slip > QUICK then
 				w.slip, w.last = now, now
 				Effect:FireAllClients("Slip", job.slip or "Clank", part.Position, a.player.UserId)
+				if self.onSlip then -- somebody keeps a list (Game/Naughty)
+					self.onSlip(a)
+				end
 			end
 		elseif what == "step" and t.allowed(a) then
 			w.n += 1
