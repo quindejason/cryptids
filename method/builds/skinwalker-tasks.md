@@ -38,3 +38,5 @@ Bots against bots, he hunts, no script errors, 60 frames a second with 7 survivo
 - A grave found while he is folding into that person: the disguise is refused ("Vernon is gone")
 
 **Not tried:** a grave found while he wears that face, a house boarded while he is inside, phone, gamepad, real players, sound by ear
+
+**Closing films, 28 Dec, 06:55** (quindejason about the picture of Lost: "are they not all cluttered together"): a person with a lamp is 4 studs wide. Lost: 4.7 studs apart, from five on in two rows, the back row in the gaps. Truck: one drives, six on the benches 3.9 apart, and they sit (`Seat`) instead of standing through the floor. Both seen with 7, except the last change: the one beside the driver moved to the back.

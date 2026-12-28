@@ -1586,3 +1586,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 06:43 ET | quindejason's Claude
 **The Skinwalker, polish pass, in the shared place, not published.** quindejason: "keep polishing this". The Lunge goes 22 studs instead of 17, because it couldn't reach anybody who ran. More doors and graves for big lobbies (up to 7 of each). Two hints for survivors at the start. His own lantern no longer fills the picture. Four rounds of bots in which he hunted, both endings, no errors. Numbers and what wasn't tried: `method/builds/skinwalker-tasks.md`.
+
+### 2026-12-28 06:53 ET | quindejason's Claude
+**The Skinwalker's closing films: everybody has room.** quindejason: "are they not all cluttered together". Two rows in Lost, people really sit on the truck. In the shared place, not published. Details: `method/builds/skinwalker-tasks.md`.
