@@ -9,6 +9,8 @@
      "Join the group" shows Roblox's own question; whether they are in it, and what they get for it, the server finds out by itself.
      Whoever is in the group, or is a member of Roblox Plus already, is not asked.
 
+     The glass cases (tag HallKnock): "Knock on the glass". Everybody near hears it. After three knocks something may knock back.
+
      The board. The men are not in the place: every screen sets them up from ReplicatedStorage.ChessMen and moves them when the table's
      attribute Board changes, so a move glides, and whoever only walks by sees the game too. Whoever sits at it looks down at the board
      (Eyes.shot, the same hook as the last picture of a round, so the round's screen is off meanwhile) and plays with a click or a tap:
@@ -312,7 +314,8 @@ local function up()
 end
 
 local offered -- the seat that is offered right now
-local notice -- or the notice: "Group" or "Plus" (tag HallSign, attribute Ask)
+local notice -- or the notice: "Group" or "Plus" (tag HallSign, attribute Ask), or "Knock": a glass case (tag HallKnock)
+local knockOn
 local joining = false
 local function act() -- the one key: sit down, read a notice, or at the board take and set down
 	if side then
@@ -331,6 +334,8 @@ local function act() -- the one key: sit down, read a notice, or at the board ta
 		end)
 	elseif notice == "Plus" and remote then
 		remote:FireServer("Plus")
+	elseif notice == "Knock" and remote and knockOn then
+		remote:FireServer("Knock", knockOn)
 	end
 end
 doIt.Pressed:Connect(function()
@@ -376,9 +381,17 @@ function Hall.step(dt, quiet)
 	if not remote then
 		remote = ReplicatedStorage.Remotes:FindFirstChild("Hall")
 		if remote then
-			remote.OnClientEvent:Connect(function(what)
+			remote.OnClientEvent:Connect(function(what, a, b)
 				if what == "Up" then -- a round begins
 					up()
+				elseif what == "Knock" and typeof(a) == "Vector3" then -- somebody knocked on a glass case, or something in it knocked back
+					if b then
+						for i = 0, 2 do
+							task.delay(i * 0.46, Sounds.at, "Knock", a, 0.9, 60, 0.72)
+						end
+					else
+						Sounds.at("Knock", a, 0.55, 45, 1)
+					end
 				end
 			end)
 		end
@@ -477,10 +490,19 @@ function Hall.step(dt, quiet)
 			end
 		end
 	end
+	if free and not seat and not offered and not notice and remote then -- or a glass case to knock on
+		local best = 6
+		for _, g in CollectionService:GetTagged("HallKnock") do
+			local d = (g.Position - root.Position) * V3(1, 0, 1)
+			if d.Magnitude < best then
+				best, notice, knockOn = d.Magnitude, "Knock", g
+			end
+		end
+	end
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 	ask.Visible = free and (offered ~= nil or seat ~= nil or notice ~= nil) or false
 	if notice then
-		askWords.Text = Files.Signs[notice].Ask
+		askWords.Text = notice == "Knock" and "Knock on the glass" or Files.Signs[notice].Ask
 		askKey(pad and Enum.KeyCode.ButtonX or Enum.KeyCode.E)
 	elseif offered then
 		local k = offered:GetAttribute("Kind")

@@ -25,7 +25,8 @@
      come, and again when their screen says they were asked to join. The player's attribute InGroup tells their screen to stop asking.
      Nobody can read a like, so that notice only asks. The third one shows Roblox's own membership and gives nothing.
 
-     Remotes.Hall, from a screen: "Sit", seat    "Up"    "Move", from, to    "Joined"    "Plus"
+     Remotes.Hall, from a screen: "Sit", seat    "Up"    "Move", from, to    "Joined"    "Plus"    "Knock", glass
+                   to a screen:   "Knock", where, is it the answer
                    to a screen:   "Up" (get up now: a round begins) ]]
 local CollectionService = game:GetService("CollectionService")
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -281,6 +282,65 @@ function asks.Move(player, from, to)
 	end
 end
 
+-- The glass cases: knock on one, and everybody near hears it. Knock three times, and after a moment something knocks back from inside.
+-- (A small thing to find for whoever waits; Brady, 28 Dec: "small Easter eggs". Nothing is won by it.)
+local glass = {} -- [part] = when it last answered
+local knocked = {} -- [player] = { part, how often, when last }
+local function cases(lobby)
+	local kit = ServerStorage:FindFirstChild("ForgeKit")
+	local from = kit and kit:FindFirstChild("Archive") and kit.Archive:FindFirstChild("TallCase")
+	local first
+	for _, p in from and from:GetChildren() or {} do
+		if p:IsA("MeshPart") and p:GetAttribute("At") and (not first or p.Name < first.Name) then
+			first = p
+		end
+	end
+	if not first then
+		return
+	end
+	local into = lobby:FindFirstChild("Seats") or Instance.new("Folder")
+	into.Name = "Seats"
+	for _, d in lobby:GetDescendants() do
+		if d:IsA("MeshPart") and d.MeshId == first.MeshId and d.Name == first.Name then
+			local p = Instance.new("Part")
+			p.Name, p.Size, p.Anchored, p.Transparency = "Glass", Vector3.one, true, 1
+			p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = false, false, false, false
+			p.CFrame = d.CFrame * first:GetAttribute("At"):Inverse() * CF(0, 4.5, 0) -- about where a hand knocks
+			p.Parent = into
+			glass[p] = 0
+			CollectionService:AddTag(p, "HallKnock")
+		end
+	end
+	into.Parent = lobby
+end
+function asks.Knock(player, part)
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if typeof(part) ~= "Instance" or not glass[part] or not root or Actors.byPlayer(player) or (root.Position - part.Position).Magnitude > REACH then
+		return
+	end
+	local now = os.clock()
+	local k = knocked[player]
+	if k and now - k[3] < 0.3 then
+		return
+	end
+	if not k or k[1] ~= part or now - k[3] > 4 then
+		k = { part, 0, now }
+		knocked[player] = k
+	end
+	k[2], k[3] = k[2] + 1, now
+	remote:FireAllClients("Knock", part.Position, false)
+	if k[2] >= 3 then
+		knocked[player] = nil
+		if now - glass[part] > 25 then -- not every time: then it would be a button
+			glass[part] = now
+			task.delay(1.4 + math.random() * 1.2, function()
+				remote:FireAllClients("Knock", part.Position, true)
+			end)
+		end
+	end
+end
+
 -- The notices. Being in the group is the one thing a game can check, so it is the one thing that pays (Files.GroupGift, once ever).
 -- A screen can only say "look again": what counts is what Roblox answers here.
 local gift -- Game/Purse.gift
@@ -359,7 +419,7 @@ function Hall.start(give)
 		asks[what](player, a, b)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
-		asked[player], looking[player], plusAt[player] = nil, nil, nil
+		asked[player], looking[player], plusAt[player], knocked[player] = nil, nil, nil, nil
 	end)
 	State:GetAttributeChangedSignal("Phase"):Connect(function()
 		if State:GetAttribute("Phase") == "Pick" then
@@ -396,6 +456,7 @@ function Hall.start(give)
 			end
 		end
 		chairs(lobby)
+		cases(lobby)
 	end)
 end
 
