@@ -952,7 +952,7 @@ return function(f, Film)
 			loops = { ForestNight = function(t)
 				return 0.16 * (1 - ramp(t, 5.6, 7.4))
 			end },
-			cues = { { 0.9, "ToldDoubleAnyone", 1 }, { 5.4, "ToldDoubleHand", 1 }, { TURN + 0.1, "DoubleTell", 1.2 }, { LONG6 - 0.35, "DoubleTell", 1.8 } },
+			cues = { { 0.9, "ToldDoubleAnyone", 1 }, { 5.4, "ToldDoubleHandTwo", 1 }, { TURN + 0.1, "DoubleTell", 1.2 }, { LONG6 - 0.35, "DoubleTell", 1.8 } },
 		},
 	}
 end
