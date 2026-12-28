@@ -1,12 +1,13 @@
---[[ A survey camp in the Himalayas, 1951. Rock slides have shut every road out of the valley.
-     Four long takes, one idea in each. Every line is a rule of the round, said plainly.
-       1. the road tunnel, full of rock to the top, and the people who stand in front of it
-       2. somebody takes dynamite out of a box and sets it in a drill hole. Far away something answers
-       3. the line of prints you leave in the snow. Somebody else walks along it
-       4. the handle goes down, the slide goes up, and you run for the tunnel. You get out: that is how you win
+--[[ Khangri Pass in the Himalayas, 1951. The survey crew packed both tunnels with dynamite, and then rock slides tore the wires.
+     Five short takes (Brady, 28 Dec 2026: shorter films), one idea in each. Every line is a rule of the round, said plainly.
+       1. a road tunnel, full of rock to the top, and the people who stand in front of it
+       2. a slide lies over the line. Somebody lights the fuse and runs. The line lights up again, and far away something answers
+       3. torn wires on a pole, put together. Its lamp goes on
+       4. the line of prints you leave in the snow. Somebody else walks along it
+       5. the handle goes down, the tunnel goes up, and you run for it. You get out: that is how you win
      He is seen once, from behind and from low down, as a dark shape in blowing snow.
-     Config.Cryptids.Yeti.Film = the four "long" together.
-     Props of the map: Slide1 with Shut and Open, Hole1 with its Charge, Plunger1, and an open dynamite box. The blast is the one of the round (Client/Effects). ]]
+     Config.Cryptids.Yeti.Film = the five "long" together. The film of the first map and mission: git history before 27 Dec 2026.
+     Props of the map (CinemaBuilders/Khangri): Tunnel1, Lights1, Plunger1, Slide1, Pole3. The blasts are the ones of the round (Client/Effects). ]]
 local Cinema = script.Parent.Parent
 local People = require(Cinema.People)
 local V3, CF, rgb = Vector3.new, CFrame.new, Color3.fromRGB
@@ -19,7 +20,7 @@ return function(f, Film)
 	local ramp = Film.ramp
 	local rail = require(Cinema.Rail)(f)
 	local mix, add, breath = People.mix, People.add, People.breath
-	local Stand = People.Poses.Stand
+	local Stand, Kneel = People.Poses.Stand, People.Poses.Kneel
 	local COLD = { Waist = { -5 }, Neck = { -3 }, RightShoulder = { 6 }, LeftShoulder = { 6 } } -- everybody leans into the wind
 	local map = f.map
 	local props = map.Props
@@ -31,36 +32,6 @@ return function(f, Film)
 	for _, d in f.cast.It.model:GetDescendants() do -- nothing but a shape. The fur keeps its picture, because that also cuts out the hair
 		if d:IsA("SurfaceAppearance") or d:IsA("BasePart") then
 			d.Color = rgb(26, 29, 36)
-		end
-	end
-	local function show(name)
-		for _, d in f.cast[name].model:GetDescendants() do
-			if d:IsA("BasePart") then
-				d.Transparency = 0
-			end
-		end
-	end
-	local hole = props.Hole1
-	People.copy(f, "Charge", hole.Charge)
-	show("Charge")
-	-- the box and the handle of the round, once more
-	local crate
-	for _, d in map:GetDescendants() do
-		if d.Name == "HimDynamiteBox" then
-			crate = d
-			break
-		end
-	end
-	if crate then
-		People.copy(f, "Crate", crate)
-	end
-	do
-		local whole = props.Plunger1
-		local home = whole:GetPivot()
-		for _, name in { "Box", "Handle" } do
-			local d = name == "Handle" and whole.Handle or whole:FindFirstChild("HimPlunger", true)
-			local m = People.copy(f, name, d)
-			m.WorldPivot = CF(0, 3000, 0) * (home:ToObjectSpace(d:GetPivot())):Inverse()
 		end
 	end
 	local PRINTS = 24
@@ -81,8 +52,27 @@ return function(f, Film)
 		boot:Destroy()
 	end
 
-	local function on(x, z, y)
-		return f:floor(V3(x, y or 6, z)) - f.c
+	local function on(x, z, y) -- the ground, from high up, or from y where there is a roof
+		local w = f.c + V3(x, y or 60, z)
+		local hit = workspace:Raycast(w, V3(0, -60, 0), f.params)
+		return hit and hit.Position - f.c or V3(x, 16, z)
+	end
+	local function seen(folder, k) -- as in Scenarios/Yeti: T is how it looks once it is there
+		for _, d in folder and folder:GetDescendants() or {} do
+			if d:IsA("BasePart") then
+				f:borrow(d, "Transparency", k and (d:GetAttribute("T") or 0) or 1)
+				f:borrow(d, "CanCollide", false)
+			end
+		end
+	end
+	local function lamps(folder, k)
+		for _, d in folder and folder:GetDescendants() or {} do
+			if d:IsA("Light") then
+				f:borrow(d, "Enabled", k)
+			elseif d.Name == "Flame" then
+				f:borrow(d, "Transparency", k and 0 or 1)
+			end
+		end
 	end
 	local function lantern(who, way, t) -- hangs from the right hand
 		local m = f.cast[who] and f.cast[who].model
@@ -93,66 +83,121 @@ return function(f, Film)
 	local HOLD = { RightShoulder = { 34, 0, 10 }, RightElbow = { 62 } }
 
 	------------------------------------------------ 1. the road is shut
-	local LONG1 = 14
+	local LONG1 = 9
 	local function blocked(t)
-		local wall = V3(-284, 0, 210)
+		local wall = V3(197, 0, -20)
 		if f.cast[you] then -- he lays his hand on it, and turns round to us at the end
-			local p = on(-271.6, 207.4)
-			local turn = ramp(t, 9, 10.4)
-			People.stand(f, you, p, wall + V3(0, 0, -3), add(add(add(Stand, breath(t, 1)), COLD), { Neck = { 12 * (1 - turn), -62 * turn }, Waist = { 0, -34 * turn } }))
+			local p = on(184.6, -17.4)
+			local turn = ramp(t, 6, 7.2)
+			People.stand(f, you, p, wall + V3(0, 0, 3), add(add(add(Stand, breath(t, 1)), COLD), { Neck = { 12 * (1 - turn), -62 * turn }, Waist = { 0, -34 * turn } }))
 		end
 		if f.cast[friend] then
-			local p = on(-267, 214.2)
+			local p = on(180, -24.2)
 			People.stand(f, friend, p, wall, add(add(add(add(Stand, breath(t, 2)), COLD), HOLD), { Neck = { 16 + 4 * sin(t * 0.5), 10 * sin(t * 0.4) } }))
-			lantern(friend, V3(-1, 0, 0), t)
+			lantern(friend, V3(1, 0, 0), t)
 		end
 		if f.cast[third] then
-			local p = on(-262.6, 203.2)
+			local p = on(175.6, -13.2)
 			People.stand(f, third, p, wall, add(add(add(Stand, breath(t, 3)), COLD), { Neck = { 10, 8 * sin(t * 0.6 + 1) } }))
 		end
 	end
 
-	------------------------------------------------ 2. dynamite
-	local LONG2 = 14.4
-	local ROAR = 8.2
-	local G = hole.Position - f.c - V3(0, 1.2, 0) -- the ground at the hole
-	local BOX = V3(G.X + 3, 0, G.Z + 3.1)
-	local LIES = hole.Charge:GetPivot() -- as it lies in the round. Its wires reach far to one side, so its middle is not the sticks
-	local STICKS = LIES:PointToObjectSpace(V3(hole.Position.X, LIES.Y, hole.Position.Z))
-	local function plant(t)
-		local ground = on(BOX.X, BOX.Z)
-		if f.cast.Crate then
-			f:place("Crate", ground + V3(0, 0.95, 0), deg(0, 20, 0))
+	------------------------------------------------ 2. a slide on the line
+	local LONG2 = 10.8
+	local GO, BOOM, ROAR = 3.1, 5.3, 7
+	local slide = props.Slide1
+	local FUSE = slide.Position - f.c -- its front looks at the open side
+	local OUT = slide.CFrame.LookVector
+	local fizz = Instance.new("Model")
+	do
+		local part = Instance.new("Part")
+		part.Transparency, part.Size = 1, V3(0.2, 0.2, 0.2)
+		local e = Instance.new("ParticleEmitter")
+		e.Texture, e.Rate, e.Lifetime, e.Speed, e.SpreadAngle = "rbxasset://textures/particles/sparkles_main.dds", 60, NumberRange.new(0.12, 0.35), NumberRange.new(3, 8), Vector2.new(180, 180)
+		e.Size, e.Color, e.LightEmission, e.Enabled = NumberSequence.new(0.22, 0), ColorSequence.new(rgb(255, 214, 140), rgb(255, 120, 40)), 1, false
+		e.Parent, part.Parent, fizz.PrimaryPart = part, fizz, part
+	end
+	local sparks = People.copy(f, "Fizz", fizz):FindFirstChildWhichIsA("ParticleEmitter", true)
+	fizz:Destroy()
+	local function blow(t)
+		local gone = t >= BOOM + 0.15
+		seen(slide.Set, not gone)
+		for _, d in slide.Rock:GetDescendants() do
+			if d:IsA("BasePart") then
+				f:borrow(d, "Transparency", gone and 1 or f:was(d, "Transparency"))
+			end
 		end
-		local at0 = ground + V3(0, 1.9, 0) -- in the box
-		local at1 = V3(G.X + 1.7, G.Y + 3.1, G.Z + 0.6) -- in front of him
-		local at2 = V3(G.X, LIES.Y - f.c.Y, G.Z) -- in the rock
-		local a, b = ramp(t, 2.4, 4), ramp(t, 4.6, 6.6)
-		local at = at0:Lerp(at1, a):Lerp(at2 + V3(0, 0.9 * (1 - ramp(t, 5.8, 6.6)), 0), b)
-		local turned = LIES.Rotation * deg(0, 0, 60 * a * (1 - b))
-		f:place("Charge", at - turned * STICKS, turned)
-		local heard = ramp(t, ROAR + 0.5, ROAR + 1.1)
-		if f.cast[you] then
-			local p = on(G.X + 3.1, G.Z + 0.1)
-			local low = 18 * b * (1 - heard)
-			local pose = add(add(People.Poses.Kneel, breath(t, 1, 1 - 0.8 * heard)), { Waist = { -4 - low, 26 * (1 - a) + 50 * heard }, Neck = { -8 + 14 * heard, 30 * (1 - a) + 62 * heard } })
-			People.stand(f, you, p, V3(G.X, 0, G.Z), pose)
-			local let = ramp(t, 6.9, 7.7)
-			People.reach(f, you, "Left", at + V3(0.1, 0.2, 0.35), ramp(t, 0.5, 1.9) * (1 - let))
-			People.reach(f, you, "Right", at + V3(0.1, 0.2, -0.35), ramp(t, 3, 4) * (1 - let))
+		seen(slide.Gone, gone)
+		seen(slide:FindFirstChild("Cut"), not gone)
+		seen(slide.Whole, gone)
+		lamps(slide.Lamps, t > BOOM + 1.2)
+		f:place("Fizz", FUSE + V3(0, -1, 0) + OUT * 0.9)
+		sparks.Enabled = t > 2.3 and t < BOOM
+		if f.cast[you] then -- lights it, gets up, and runs past us
+			local run = ramp(t, GO, GO + 0.5)
+			local far = 15 * max(0, t - GO - 0.2)
+			local from = FUSE + OUT * 3.1
+			local way = V3(0.96, 0, 0.28)
+			local p = from + way * far
+			if far < 34 then
+				local pose = mix(add(Kneel, breath(t, 1, 1.3)), add(People.step(far / 3.6, 1.4), { Waist = { -14 }, RightElbow = { 56 }, LeftElbow = { 56 } }), run)
+				People.stand(f, you, on(p.X, p.Z), run > 0.5 and p + way * 20 or FUSE, pose)
+				People.reach(f, you, "Right", FUSE + V3(0, -1, 0) + OUT * 1.05, ramp(t, 0.6, 1.5) * (1 - ramp(t, GO - 0.4, GO)))
+			end
 		end
-		if f.cast[friend] then -- keeps watch
-			local p = on(G.X + 7.4, G.Z - 3.6)
-			local look = 34 * sin(t * 0.5) * (1 - heard)
-			People.stand(f, friend, p, V3(G.X + 40, 0, G.Z + 10), add(add(add(add(Stand, breath(t, 2)), COLD), HOLD), { Neck = { 6 * heard, look }, Waist = { 0, look * 0.3 } }))
+		if f.cast[friend] then -- waits further off, and ducks
+			local p = on(-125.6, -34.6)
+			local duck = ramp(t, BOOM - 0.1, BOOM + 0.12) * (1 - ramp(t, BOOM + 1.2, BOOM + 2))
+			local heard = ramp(t, ROAR + 0.4, ROAR + 1.1)
+			local pose = add(add(add(Stand, breath(t, 2)), COLD), { Waist = { -26 * duck }, LeftShoulder = { 92 * duck }, LeftElbow = { 84 * duck } })
+			pose = add(add(pose, HOLD), mix({}, People.look(p, FUSE, V3(-150, 40, -120), 80), heard))
+			People.stand(f, friend, p, FUSE, pose)
+			lantern(friend, V3(-1, 0, 0), t)
 		end
-		f:place("Lantern", on(G.X + 0.9, G.Z + 3.4) + V3(0, 1.15, 0), deg(0, 30, 0))
 	end
 
-	------------------------------------------------ 3. your footprints
-	local LONG3 = 14
-	local LINE, X0, PACE = 205, -180, 4.4
-	local COMES, STRIDE = 7.4, 6.6
+	------------------------------------------------ 3. wires on a pole
+	local LONG_WIRE = 5.2
+	local JOINED = 3.1
+	local pole = props.Pole3
+	local BOARD = pole.Position - f.c
+	local FACE = pole.CFrame.LookVector
+	local SIDE = pole.CFrame.RightVector
+	local function wires(t)
+		local whole = t >= JOINED
+		seen(pole:FindFirstChild("Cut"), not whole)
+		seen(pole.Whole, whole)
+		lamps(pole.Lamps, whole)
+		for _, d in pole.Board:GetDescendants() do
+			if d.Name == "Flame" then
+				f:borrow(d, "Transparency", whole and 0 or 1)
+			elseif d:IsA("Light") then
+				f:borrow(d, "Enabled", whole)
+			end
+		end
+		if f.cast[friend] then
+			local at = BOARD + FACE * 2.2
+			local p = on(at.X, at.Z)
+			local close = ramp(t, 0.8, JOINED)
+			local done = ramp(t, JOINED + 0.3, JOINED + 1)
+			People.stand(f, friend, p, p - FACE * 10, add(add(Stand, breath(t, 2)), { Neck = { 6 + 14 * done } }))
+			for k, side in { "Right", "Left" } do
+				local way = SIDE * (k == 1 and -1 or 1) -- they look at the pole
+				People.reach(f, friend, side, BOARD + V3(0, 0.3, 0) + FACE * 0.55 + way * (1.15 - 0.9 * close) + V3(0, 0.05 * sin(t * 9 + k), 0), 1 - done)
+			end
+		end
+		if f.cast[third] then -- holds the light, and looks the other way
+			local at = BOARD + FACE * 4.4 + SIDE * 3.2
+			local p = on(at.X, at.Z)
+			People.stand(f, third, p, p + FACE * 10 + SIDE * 3, add(add(add(add(Stand, breath(t, 3)), COLD), HOLD), { Neck = { 0, 22 * sin(t * 0.8) } }))
+			lantern(third, FACE, t)
+		end
+	end
+
+	------------------------------------------------ 4. your footprints
+	local LONG3 = 10
+	local LINE, X0, PACE = -81, 126, 3.4
+	local COMES, STRIDE = 4.6, 6.4
 	local function follow(t)
 		local x = X0 + PACE * t
 		if f.cast[you] then
@@ -163,44 +208,55 @@ return function(f, Film)
 			local px = X0 - 11 + 2.7 * n
 			if px < x - 0.4 then
 				local side = n % 2 == 0 and 0.42 or -0.42
-				local w = f.c + V3(px, 9, LINE + side)
-				local hit = workspace:Raycast(w, V3(0, -12, 0), f.params)
+				local w = f.c + V3(px, 60, LINE + side)
+				local hit = workspace:Raycast(w, V3(0, -60, 0), f.params)
 				if hit then
 					f:place("Step" .. n, hit.Position - f.c + hit.Normal * 0.005, CFrame.fromMatrix(Vector3.zero, hit.Normal:Cross(V3(-1, 0, 0)).Unit * -1, hit.Normal) * deg(0, side * 14, 0))
 				end
 			end
 		end
 		if t > COMES then
-			local bx = -206 + STRIDE * (t - COMES)
-			f:put("It", V3(bx, 7, LINE), V3(bx + 40, 0, LINE))
+			local bx = 105 + STRIDE * (t - COMES)
+			f:put("It", on(bx, LINE), V3(bx + 40, 0, LINE))
 			f:pose("It", "Track")
 		end
 	end
 
-	------------------------------------------------ 4. out
-	local LONG4 = 17.6
-	local PUSH = 4.1
+	------------------------------------------------ 5. out
+	local LONG4 = 12
+	local PUSH = 3.2
 	local FIRE = PUSH + 0.35
-	local OPEN = FIRE + 1.15 -- the third charge brings it down
-	local slide = props.Slide1
-	local P = V3(-214, 0, 212)
-	local START = { { you, -211.4, 212, 1.5 }, { friend, -205, 205.4, 0.9 }, { third, -204.6, 217.6, 1.2 }, { last, -200.4, 210.4, 1 } }
+	local OPEN = FIRE + 1.1 -- the third charge brings it down
+	local tunnel, box = props.Tunnel1, props.Plunger1
+	local P = box.Position - f.c
+	local UP = box.Handle:GetPivot()
+	-- where each of them stands, and the corners of their way in: round the shelter, past the pole, into the mouth
+	local WAYS = {
+		{ you, 0, { V3(P.X, 0, P.Z + 3.4), V3(P.X + 7.4, 0, P.Z + 3.6), V3(188, 0, -17), V3(230, 0, -20) } },
+		{ friend, 0.5, { V3(169, 0, 0.6), V3(186, 0, -16), V3(230, 0, -18) } },
+		{ third, 0.9, { V3(170.6, 0, 5.4), V3(184, 0, -13.6), V3(230, 0, -22) } },
+		{ last, 1.1, { V3(167.6, 0, 9.4), V3(184, 0, -15), V3(230, 0, -20) } },
+	}
+	local function along(way, far) -- where, and which way it goes from there
+		for i = 2, #way do
+			local d = way[i] - way[i - 1]
+			if far <= d.Magnitude or i == #way then
+				return way[i - 1] + d.Unit * min(far, d.Magnitude), d.Unit
+			end
+			far -= d.Magnitude
+		end
+	end
 	local function blast(t)
-		local ground = on(P.X, P.Z)
 		local down = ramp(t, PUSH - 0.05, PUSH + 0.13)
-		local dy = 0.5 * ramp(t, 1.2, 2.5) - 2.2 * down
-		local home = CF(ground) * deg(0, 90)
-		f:place("Box", home.Position, home.Rotation)
-		f:place("Handle", home.Position + V3(0, dy, 0), home.Rotation)
-		for i, s in START do
+		local dy = 0.5 * ramp(t, 0.8, 1.8) - 2.2 * down -- up, and down
+		f:borrow(box.Handle, "Pivot", UP * CF(0, dy, 0))
+		for i, s in WAYS do
 			local name = s[1]
 			if name and f.cast[name] then
-				local go = OPEN + 1.5 + (i == 1 and 0 or s[4])
-				local gone = max(0, t - go)
+				local gone = max(0, t - (OPEN + 1.5 + s[2]))
 				local far = 15.5 * max(0, gone - 0.45) + 3 * min(gone, 0.45)
-				local x = s[2] - far
-				local z = s[3] + (210 + (i - 2.2) * 1.7 - s[3]) * clamp(far / 62, 0, 1)
-				if x > -299 then
+				local at, dir = along(s[3], far)
+				if at.X < 226 then
 					local duck = ramp(t, FIRE, FIRE + 0.25) * (1 - ramp(t, OPEN + 0.9, OPEN + 1.6))
 					local run = clamp(gone / 0.5, 0, 1)
 					local still = add(add(Stand, breath(t, i)), COLD)
@@ -209,64 +265,72 @@ return function(f, Film)
 					end
 					still = add(still, { Waist = { -26 * duck }, Neck = { -22 * duck }, RightShoulder = { 96 * duck }, RightElbow = { 80 * duck }, LeftShoulder = { 90 * duck }, LeftElbow = { 84 * duck } })
 					local pose = mix(still, add(People.step(far / 3.6, 1.45), { Waist = { -14 }, RightElbow = { 56 }, LeftElbow = { 56 } }), run)
-					People.stand(f, name, on(x, z, x < -270 and 5 or 7), V3(x - 10, 0, z), pose)
+					local toward = i == 1 and V3(P.X, 0, P.Z) or V3(197, 0, -20)
+					local face = ((toward - at) * V3(1, 0, 1)).Unit:Lerp(dir, run)
+					People.stand(f, name, on(at.X, at.Z, i == 1 and far < 7 and 20 or at.X > 190 and 24 or nil), at + face * 10, pose)
 					if i == 1 and t < FIRE + 0.2 then
-						local bar = home.Position + V3(0, 3.72 + dy, 0)
-						People.reach(f, name, "Right", bar + V3(0.1, 0, -0.75), 1)
-						People.reach(f, name, "Left", bar + V3(0.1, 0, 0.75), 1)
-					elseif i == 2 and t < go + 30 then
-						lantern(name, V3(-1, 0, 0), t)
+						local bar = P + V3(0, 3.6 + dy, 0)
+						People.reach(f, name, "Right", bar + V3(0.75, 0, 0.1), 1)
+						People.reach(f, name, "Left", bar + V3(-0.75, 0, 0.1), 1)
+					elseif i == 2 then
+						lantern(name, dir, t)
 					end
 				end
 			end
 		end
 		local open = t >= OPEN
-		for _, d in slide.Shut:GetDescendants() do
+		for _, d in tunnel.Shut:GetDescendants() do
 			if d:IsA("BasePart") then
 				f:borrow(d, "Transparency", open and 1 or f:was(d, "Transparency"))
 				f:borrow(d, "CanCollide", false)
 			end
 		end
-		for _, d in slide.Open:GetDescendants() do
-			if d:IsA("BasePart") then
-				f:borrow(d, "Transparency", open and d:GetAttribute("T") or 1)
-				f:borrow(d, "CanCollide", false)
-			end
-		end
+		seen(tunnel.Open, open)
+		lamps(props.Lights1, t > OPEN + 0.8)
 	end
 
 	------------------------------------------------ the camera
+	local M = FUSE -- the slide
 	local cam = {
 		rail({
-			{ 0, V3(-251, 9.4, 216), V3(-284, 20.6, 210), 40 },
-			{ 3.4, V3(-250.6, 9.4, 215.8), V3(-284, 19.6, 210), 41 },
-			{ 7, V3(-249, 8.6, 214.8), V3(-281, 8.4, 209.6), 46 },
-			{ LONG1, V3(-253.6, 8, 212.6), V3(-280, 7.8, 208.8), 42, rest = true },
+			{ 0, V3(164, 22.4, -26), V3(197, 33.6, -20), 40 },
+			{ 2.6, V3(163.6, 22.4, -25.8), V3(197, 32.6, -20), 41 },
+			{ 5, V3(162, 21.6, -24.8), V3(194, 21.4, -19.6), 46 },
+			{ LONG1, V3(166.6, 21, -22.6), V3(193, 20.8, -18.8), 42, rest = true },
 		}),
 		rail({
-			{ 0, V3(G.X + 2, G.Y + 5.4, G.Z + 9), V3(G.X + 3, G.Y + 1.5, G.Z + 2.6), 40 },
-			{ 2.6, V3(G.X + 1.4, G.Y + 5, G.Z + 8.8), V3(G.X + 2.7, G.Y + 1.8, G.Z + 2.2), 40 },
-			{ 6, V3(G.X - 0.8, G.Y + 4, G.Z + 7.4), V3(G.X + 0.9, G.Y + 1.9, G.Z + 0.4), 40 },
-			{ 7.6, V3(G.X - 1.6, G.Y + 4, G.Z + 7), V3(G.X + 1.4, G.Y + 2.2, G.Z + 0.4), 42 },
-			{ 11, V3(G.X - 4.6, G.Y + 4.8, G.Z + 3.6), V3(G.X + 9, G.Y + 4.7, G.Z + 1), 50 },
-			{ LONG2, V3(G.X - 5, G.Y + 4.9, G.Z + 3.4), V3(G.X + 9, G.Y + 4.9, G.Z + 1.2), 47, rest = true },
+			{ 0, V3(M.X + 10, M.Y + 0.6, M.Z + 7.4), V3(M.X + 0.6, M.Y - 0.6, M.Z), 42, rest = true },
+			{ 2.4, V3(M.X + 10.6, M.Y + 0.9, M.Z + 7.8), V3(M.X + 0.6, M.Y - 0.4, M.Z), 42 },
+			{ BOOM - 0.6, V3(M.X + 25, M.Y + 2.4, M.Z + 9.4), V3(M.X - 2, M.Y + 1.6, M.Z), 50, rest = true },
+			{ BOOM + 1, V3(M.X + 25.4, M.Y + 2.6, M.Z + 9.6), V3(M.X - 3, M.Y + 4, M.Z), 52 },
+			{ LONG2, V3(M.X + 26.4, M.Y + 3, M.Z + 8), V3(M.X - 4, M.Y + 8, M.Z - 10), 50, rest = true },
 		}),
 		rail({
-			{ 0, V3(-188.5, 7.6, 199.6), V3(-181, 4.6, 205), 44 },
-			{ 3, V3(-187.8, 7.4, 199.4), V3(-176, 4.8, 205), 44 },
-			{ 7, V3(-186.8, 6.9, 199), V3(-160, 6.4, 205), 40, rest = true },
-			{ LONG3, V3(-186.2, 6.8, 198.8), V3(-160, 7.4, 205), 40, rest = true },
+			{ 0, BOARD + FACE * 3 - SIDE * 6.4 + V3(0, 0.9, 0), BOARD + FACE * 0.9 + V3(0, 0.3, 0), 44, rest = true },
+			{ JOINED, BOARD + FACE * 3 - SIDE * 6 + V3(0, 0.7, 0), BOARD + FACE * 0.8 + V3(0, 0.6, 0), 42 },
+			{ LONG_WIRE, BOARD + FACE * 3.2 - SIDE * 6.4 + V3(0, 0.3, 0), BOARD + FACE * 0.6 + V3(0, 2, 0), 44, rest = true },
 		}),
-		rail({
-			{ 0, V3(-206.6, 11.4, 207.4), V3(-215, 9.4, 212), 46 },
-			{ 3.4, V3(-207.4, 11.2, 207.6), V3(-216, 9, 212), 44 },
-			{ PUSH + 0.5, V3(-207.2, 11.6, 207.6), V3(-222, 9.4, 211.4), 48 },
-			{ OPEN + 0.6, V3(-206.4, 12.6, 207.4), V3(-260, 10.6, 210), 50 },
-			{ OPEN + 3.4, V3(-214, 11.8, 206), V3(-280, 10, 210), 48 },
-			{ 12.8, V3(-238, 10.4, 206.6), V3(-286, 9.6, 210), 46 },
-			{ LONG4, V3(-250, 9.6, 208.4), V3(-290, 9.4, 210), 42, rest = true },
-		}),
+		nil, nil,
 	}
+	do -- behind them, and lower and lower
+		local g = on(120, LINE - 5.6).Y
+		local a = on(150, LINE).Y
+		cam[4] = rail({
+			{ 0, V3(118, g + 4.4, LINE - 5.6), V3(127, g + 1.4, LINE), 44 },
+			{ 2, V3(118.6, g + 4.2, LINE - 5.8), V3(132, g + 1.7, LINE), 44 },
+			{ 4.6, V3(119.6, g + 3.7, LINE - 6.2), V3(146, a + 3.2, LINE), 40, rest = true },
+			{ LONG3, V3(120.2, g + 3.6, LINE - 6.4), V3(146, a + 4.2, LINE), 40, rest = true },
+		})
+		cam[5] = rail({
+			{ 0, V3(P.X - 5.4, P.Y + 4, P.Z + 9.4), V3(P.X + 1.4, P.Y + 1.6, P.Z + 1.4), 48 },
+			{ 2.6, V3(P.X - 5, P.Y + 4, P.Z + 9), V3(P.X + 2, P.Y + 1.8, P.Z + 0.8), 46 },
+			{ PUSH + 0.5, V3(P.X - 4, P.Y + 4.4, P.Z + 9.8), V3(P.X + 12, P.Y + 3, P.Z - 6), 50 },
+			{ OPEN + 0.6, V3(P.X + 1.6, P.Y + 5, P.Z + 11), V3(192, 24, -18), 50 },
+			{ OPEN + 3.2, V3(170, P.Y + 4.6, 5.4), V3(196, 23, -19), 48 },
+			{ LONG4 - 2.6, V3(178, P.Y + 4, -7), V3(200, 22.4, -20), 44 },
+			{ LONG4, V3(180, P.Y + 4, -9), V3(202, 22.4, -20), 42, rest = true },
+		})
+	end
 	local glow = rgb(255, 190, 104)
 	local CLEAR = { density = 0.2, haze = 1.6 } -- thinner air than in the round, so that the tunnel can be seen from the box
 	return {
@@ -276,105 +340,129 @@ return function(f, Film)
 				return max(1 - ramp(t, 1.2, 2.6), ramp(t, LONG1 - 0.9, LONG1 - 0.1))
 			end,
 			says = {
-				{ 0.4, 4.2, "Khangri Pass, Nepal, <red>1951</red>" },
-				{ 5, 9, "Every tunnel out of this valley is <red>blocked</red>" },
-				{ 10, 13.2, "So you have to <red>blast</red> your way out" },
+				{ 0.4, 3.9, "Khangri Pass, Nepal, <red>1951</red>" },
+				{ 4.6, 8.2, "Every tunnel out of this valley is <red>blocked</red>" },
 			},
 			focus = { 30, 34, 0.1, 0.1 },
 			lights = {
 				{ at = "Lantern", color = "flame", glass = glow, full = 1, power = 0.9, range = 24, flicker = "flame", shadow = true },
-				{ at = V3(-236, 34, 236), look = V3(-282, 8, 210), angle = 62, color = "moon", power = 0.95, range = 90, shadow = true },
+				{ at = V3(149, 47, -46), look = V3(195, 21, -20), angle = 62, color = "moon", power = 0.95, range = 90, shadow = true },
 			},
-			mist = { V3(-262, 5, 210), V3(40, 6, 40), 16 },
+			mist = { V3(175, 18, -20), V3(40, 6, 40), 16 },
 			act = blocked,
 			bed = 0.8,
 			loops = { Wind = 0.3 },
-			cues = { { 0.7, "ToldPlacesYeti", 1 }, { 5.2, "ToldYetiTunnels", 1 }, { 10.2, "ToldYetiBlast", 1 }, { 8.4, "RockFall", 0.25, { at = V3(-278, 8, 212), range = 90 } } },
+			cues = { { 0.7, "ToldPlacesYeti", 1 }, { 4.7, "ToldYetiTunnels", 1 }, { 6.4, "RockFall", 0.25, { at = V3(191, 21, -22), range = 90 } } },
 		},
-		{ -- 2. plant it, and be heard
+		{ -- 2. a slide goes up, and he hears it
 			long = LONG2, hand = 0.18, cam = cam[2], look = CLEAR,
 			dark = function(t)
-				return max(1 - ramp(t, 0.1, 1), ramp(t, LONG2 - 0.9, LONG2 - 0.1))
+				return max(1 - ramp(t, 0.4, 1.1), ramp(t, LONG2 - 0.8, LONG2 - 0.1)) -- the other end of the valley
 			end,
 			says = {
-				{ 1, 5, "Find the <red>dynamite</red> and plant it in the rock" },
-				{ 10.2, 13.4, "But he <red>hears</red> you plant it" },
+				{ 0.6, 3.6, "So you have to <red>blast</red> your way out" },
+				{ 7.7, 10.4, "But he <red>hears</red> you plant it" },
 			},
 			focus = { function(t)
-				return 8 + 6 * ramp(t, 8, 11)
-			end, 14, 0.15, 0.12 },
+				return 11 + 17 * ramp(t, GO, BOOM - 0.4)
+			end, 20, 0.12, 0.1 },
 			lights = {
 				{ at = "Lantern", color = "flame", glass = glow, full = 0.7, power = 0.7, range = 20, flicker = "flame", shadow = true },
-				{ at = V3(-236, 30, 170), look = V3(-262, 4, 198), angle = 50, color = "moon", power = 0.8, range = 70, shadow = true },
+				{ at = V3(-112, 44, -6), look = V3(-146, 18, -36), angle = 54, color = "moon", power = 0.9, range = 80, shadow = true },
 			},
-			mist = { V3(-238, 6, 204), V3(40, 6, 50), 18 },
-			act = plant,
+			mist = { V3(-140, 18, -34), V3(40, 6, 40), 14 },
+			act = blow,
 			bed = function(t)
-				return 0.7 - 0.6 * ramp(t, ROAR + 2.4, ROAR + 3.4)
+				return 0.7 - 0.6 * ramp(t, ROAR + 1.4, ROAR + 2.4)
 			end,
 			loops = { Wind = 0.24 },
 			cues = {
-				{ 1.2, "ToldYetiPlant", 1 }, { 6.4, "DynamiteSet", 1 }, { ROAR, "YetiFar", 1 }, { ROAR + 0.6, "SlabCrack", 0.3 }, { 10.5, "ToldYetiHears", 1 },
+				{ 0.7, "ToldYetiBlast", 1 }, { 1.6, "FlareLit", 0.35 }, { ROAR, "YetiFar", 1 }, { 7.8, "ToldYetiHears", 1 },
+				{ GO + 0.5, "StepSnow", 0.5 }, { GO + 0.8, "StepSnow", 0.5 }, { GO + 1.1, "StepSnow", 0.5 }, { GO + 1.4, "StepSnow", 0.45 },
+				{ BOOM, function()
+					task.spawn(require(Cinema.Parent.Client.Effects).blast, slide, true)
+					f:jolt(1)
+				end },
+				{ BOOM + 1.2, "Breaker", 0.4 },
 			},
 		},
-		{ -- 3. your prints, and who walks along them
-			long = LONG3, hand = 0.12, cam = cam[3],
+		{ -- 3. the wires on a pole
+			long = LONG_WIRE, hand = 0.14, cam = cam[3], look = CLEAR,
+			dark = function(t)
+				return max(1 - ramp(t, 0.3, 0.9), ramp(t, LONG_WIRE - 0.6, LONG_WIRE - 0.05))
+			end,
+			says = { { 0.8, 3.4, "Join the torn <red>wires</red>" } },
+			focus = { 7, 9, 0.1, 0.12 },
+			lights = {
+				{ at = "Lantern", color = "flame", glass = glow, full = 0.6, power = 0.7, range = 18, flicker = "flame", shadow = true },
+				{ at = BOARD + V3(-16, 20, 22), look = BOARD, angle = 50, color = "moon", power = 0.9, range = 60, shadow = true },
+				{ at = BOARD + FACE * 1.2 + V3(0, 3.4, 0), color = "lamp", power = function(t)
+					return t > JOINED and 0.6 or 0
+				end, range = 16, shadow = false },
+			},
+			act = wires,
+			bed = 0.6,
+			loops = { Wind = 0.24 },
+			cues = { { 2, "Ratchet", 0.3 }, { JOINED, "Breaker", 0.45 } },
+		},
+		{ -- 4. your prints, and who walks along them
+			long = LONG3, hand = 0.12, cam = cam[4],
 			dark = function(t)
 				return max(1 - ramp(t, 0.1, 1), ramp(t, LONG3 - 1.5, LONG3 - 0.6))
 			end,
-			says = { { 2.2, 5.6, "And he follows your <red>footprints</red>" } },
+			says = { { 1.3, 4.4, "And he follows your <red>footprints</red>" } },
 			focus = { function(t)
-				return 10 + 14 * ramp(t, 3, 7)
+				return 10 + 14 * ramp(t, 2, 5)
 			end, 16, 0.2, 0.14 },
 			lights = {
 				{ at = "Lantern", color = "flame", glass = glow, full = 1, power = 1.1, range = 30, flicker = "flame", shadow = true },
-				{ at = V3(-206, 22, 180), look = V3(-176, 3, 205), angle = 52, color = "moon", power = function(t) -- a cloud goes over the moon just as he comes
+				{ at = V3(100, 40, -106), look = V3(132, 19, -81), angle = 52, color = "moon", power = function(t) -- a cloud goes over the moon just as he comes
 					return 1 - 0.75 * ramp(t, COMES - 0.6, COMES + 1.2)
 				end, range = 70, shadow = true },
 			},
-			mist = { V3(-150, 6, 205), V3(50, 8, 40), 20 },
+			mist = { V3(158, 21, -81), V3(50, 8, 40), 20 },
 			act = follow,
 			bed = function(t)
-				return 0.7 - 0.5 * ramp(t, 6, 7.4)
+				return 0.7 - 0.5 * ramp(t, 3.3, 4.6)
 			end,
 			loops = { Wind = 0.24 },
 			cues = {
-				{ 2.4, "ToldYetiPrints", 1 }, { 1.2, "StepSnow", 0.4 }, { 2.4, "StepSnow", 0.36 }, { 3.6, "StepSnow", 0.3 }, { 4.8, "StepSnow", 0.24 },
+				{ 1.4, "ToldYetiPrints", 1 }, { 1.2, "StepSnow", 0.4 }, { 2.4, "StepSnow", 0.36 }, { 3.6, "StepSnow", 0.3 },
 				{ COMES + 1, "StepDeep", 0.8 }, { COMES + 1.9, "StepDeep", 1.1 }, { COMES + 2.8, "StepDeep", 1.2 }, { COMES + 3.7, "StepDeep", 1 }, { COMES + 4.6, "StepDeep", 0.8 },
 			},
 		},
-		{ -- 4. the handle, the blast, the way out
-			long = LONG4, hand = 0.2, cam = cam[4], look = CLEAR,
+		{ -- 5. the handle, the blast, the way out
+			long = LONG4, hand = 0.2, cam = cam[5], look = CLEAR,
 			dark = function(t)
-				return max(1 - ramp(t, 0.1, 0.9), ramp(t, LONG4 - 1.7, LONG4 - 0.5))
+				return max(1 - ramp(t, 0.1, 0.9), ramp(t, LONG4 - 1.5, LONG4 - 0.3))
 			end,
 			says = {
-				{ 0.8, 4, "When there is enough, push the <red>handle</red>" },
-				{ OPEN + 2.7, OPEN + 5.6, "Then run for the <red>tunnel</red>" },
+				{ 0.5, 3.6, "When there is enough, push the <red>handle</red>" },
+				{ OPEN + 1.9, OPEN + 4.7, "Then run for the <red>tunnel</red>" },
 			},
 			focus = { function(t)
 				return 9 + 50 * ramp(t, PUSH, PUSH + 0.8)
 			end, 30, 0.12, 0.14 },
 			lights = {
 				{ at = "Lantern", color = "flame", glass = glow, full = 1, power = 0.9, range = 26, flicker = "flame", shadow = true },
-				{ at = V3(-196, 26, 190), look = V3(-216, 7, 212), angle = 56, color = "moon", power = 0.85, range = 70, shadow = true },
-				{ at = V3(-292, 13, 210), color = "lamp", power = function(t) -- the way out is lit from the other side
+				{ at = V3(146, 40, 24), look = V3(166, 17, 2), angle = 60, color = "moon", power = 0.85, range = 70, shadow = true },
+				{ at = V3(206, 26, -20), color = "lamp", power = function(t) -- the way out is lit from the other side
 					return 1.9 * ramp(t, OPEN + 0.8, OPEN + 3)
 				end, range = 44, shadow = false },
 			},
-			mist = { V3(-250, 5, 210), V3(60, 6, 40), 14 },
+			mist = { V3(180, 18, -12), V3(50, 6, 40), 14 },
 			act = blast,
 			bed = 0.6,
 			loops = { Wind = 0.24 },
 			cues = {
-				{ 0.9, "ToldYetiHandle", 1 }, { 1.3, "Lever", 0.35 }, { PUSH, "Plunger", 1 },
+				{ 0.6, "ToldYetiHandle", 1 }, { 0.9, "Lever", 0.35 }, { PUSH, "Plunger", 1 },
 				{ FIRE, function()
-					task.spawn(require(Cinema.Parent.Client.Effects).blast, 1)
+					task.spawn(require(Cinema.Parent.Client.Effects).blast, tunnel)
 				end },
 				{ OPEN, function()
 					f:jolt(1.6)
 				end },
-				{ OPEN + 2.8, "ToldYetiRun", 1 }, { OPEN + 6.2, "YetiRoar", 0.7 },
+				{ OPEN + 2, "ToldYetiRun", 1 }, { OPEN + 5.1, "YetiRoar", 0.7 },
 			},
 		},
 	}

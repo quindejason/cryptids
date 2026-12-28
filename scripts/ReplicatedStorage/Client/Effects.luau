@@ -941,7 +941,7 @@ function On.Blast(what, small)
 		end
 	end
 	local far = (workspace.CurrentCamera.CFrame.Position - front.Position).Magnitude
-	Sounds.at(small and "Boom" or "BlastChain", front.Position, 1, small and 700 or 1400)
+	Sounds.at(small and "Boom" or "BlastChain", front.Position, small and 1.2 or 1.8, small and 700 or 1400)
 	if far > 260 and not small then
 		Sounds.play("Boom", 0.35, 0.6)
 	end
