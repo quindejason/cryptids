@@ -782,7 +782,7 @@ return function(centre, id)
 				stand("SnowCave", p[1], p[2], p[3], -0.3, 10)
 			end
 		end
-		for _, p in { { -74, 110, 20 }, { -58, 146, 10 }, { 99, 142, 110 }, { 132, -46, 40 }, { -16, -96, 20 } } do
+		for _, p in { { -74, 110, 20 }, { -58, 146, 10 }, { 99, 136, 110 }, { 132, -46, 40 }, { -16, -96, 20 } } do
 			lying("HollowTrunk", p[1], p[2], p[3], -0.4, 7)
 		end
 		for i, p in { { -72, -82, 0 }, { -20, -34, 60 }, { 30, -34, 120 }, { 84, -14, 30 }, { 128, 0, 0 }, { -34, 26, 80 }, { 20, 66, 20 }, { -120, 62, 140 }, { 70, 8, 200 }, { -10, -66, 10 }, { 100, -46, 70 }, { -130, 22, 20 } } do
@@ -924,6 +924,9 @@ return function(centre, id)
 			else
 				warn("Khangri: no room for a chest near", v[1], v[2])
 			end
+		end
+		for _, v in starts do -- no young spruce on top of somebody who begins there
+			b:clear(v[1], v[2] + 2.5, 14)
 		end
 	end)
 	b:group("Trees", function()
