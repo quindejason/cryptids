@@ -20,6 +20,7 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
 local LOGO = "rbxassetid://131707955066121"
+local VIGNETTE, GRAIN, SHADE = "rbxassetid://104579300187518", "rbxassetid://131777081310696", "rbxassetid://101710799233832" -- the game's own (Shared/Art)
 local CASE = "" -- 352 x 512: the hall's tall case from the front, clear where the glass is (case.py)
 local SHAPES = "" -- 1024 x 1024: the standing monsters, four across and two down, each 256 x 512 (sheet.py)
 local SLOT = { Wendigo = 1, ElSilbon = 2, Bigfoot = 3, Krampus = 4, Yeti = 5, Double = 6 } -- where each stands on that sheet
@@ -46,7 +47,7 @@ local function make(class, props, parent)
 	return i
 end
 
-local gui = make("ScreenGui", { Name = "Loading", IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.None, ResetOnSpawn = false, DisplayOrder = 1000 }, nil)
+local gui = make("ScreenGui", { Name = "Loading", IgnoreGuiInset = true, ScreenInsets = Enum.ScreenInsets.None, ResetOnSpawn = false, DisplayOrder = 1000, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, nil)
 local root = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(7, 11, 16), BorderSizePixel = 0, ClipsDescendants = true }, gui)
 local floor = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.fromScale(0, 1), Size = UDim2.fromScale(1, 0.18), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0 }, root)
 make("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(10, 13, 17), Color3.fromRGB(18, 20, 23)) }, floor)
@@ -56,6 +57,10 @@ local tubes = {}
 for i = 1, TUBES do
 	local t = { name = "", need = dice:NextNumber(0.03, 0.97), lap = 0 }
 	t.frame = make("Frame", { AnchorPoint = Vector2.new(0.5, 0), BackgroundTransparency = 1 }, row)
+	t.spill = make("ImageLabel", { -- what a lit case throws on the floor around it
+		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.99), Size = UDim2.fromScale(1.9, 0.26), BackgroundTransparency = 1, Image = SHADE,
+		ImageColor3 = Color3.fromRGB(255, 186, 116), ImageTransparency = 1, ZIndex = 0,
+	}, t.frame)
 	t.box = make("Frame", { BackgroundColor3 = Color3.fromRGB(13, 17, 23), BackgroundTransparency = 0.3, BorderSizePixel = 0, ClipsDescendants = true }, t.frame)
 	t.edge = make("UIStroke", { Color = BONE, Transparency = 0.82, Thickness = 1 }, t.box) -- until the case's picture is there
 	t.glow = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, BorderSizePixel = 0 }, t.box)
@@ -68,20 +73,22 @@ for i = 1, TUBES do
 	t.case = make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = CASE, ImageTransparency = 1, ZIndex = 3 }, t.frame)
 	tubes[i] = t
 end
-local title = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.085), Size = UDim2.fromScale(0.5, 0.115), BackgroundTransparency = 1, Image = LOGO, ImageTransparency = 1 }, root)
+make("ImageLabel", { Size = UDim2.new(1, 256, 1, 256), BackgroundTransparency = 1, Image = GRAIN, ImageTransparency = 0.93, ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(256, 256), ZIndex = 4 }, root)
+make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = VIGNETTE, ImageColor3 = Color3.new(), ImageTransparency = 0.35, ZIndex = 4 }, root)
+local title = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.085), Size = UDim2.fromScale(0.5, 0.115), BackgroundTransparency = 1, Image = LOGO, ImageTransparency = 1, ZIndex = 5 }, root)
 make("UIAspectRatioConstraint", { AspectRatio = 3.2, DominantAxis = Enum.DominantAxis.Height }, title)
 local words = make("TextLabel", {
 	AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.895), Size = UDim2.new(0.9, 0, 0, 40), BackgroundTransparency = 1, Font = Enum.Font.SpecialElite,
-	TextColor3 = BONE, TextTransparency = 0.15, TextSize = 18, Text = "ONE OF YOU IS THE MONSTER",
+	TextColor3 = BONE, TextTransparency = 0.15, TextSize = 18, Text = "ONE OF YOU IS THE MONSTER", ZIndex = 5,
 }, root)
-local track = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.955), Size = UDim2.new(0.36, 0, 0, 1), BackgroundColor3 = BONE, BackgroundTransparency = 0.82, BorderSizePixel = 0 }, root)
+local track = make("Frame", { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.955), Size = UDim2.new(0.36, 0, 0, 1), BackgroundColor3 = BONE, BackgroundTransparency = 0.82, BorderSizePixel = 0, ZIndex = 5 }, root)
 make("UISizeConstraint", { MaxSize = Vector2.new(460, 1) }, track)
-local fill = make("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.new(0, 0, 0, 2), BackgroundColor3 = BONE, BackgroundTransparency = 0.1, BorderSizePixel = 0 }, track)
+local fill = make("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.new(0, 0, 0, 2), BackgroundColor3 = BONE, BackgroundTransparency = 0.1, BorderSizePixel = 0, ZIndex = 5 }, track)
 local skip = make("TextLabel", {
 	AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -24, 0.955, 0), Size = UDim2.fromOffset(200, 24), BackgroundTransparency = 1, Font = Enum.Font.SpecialElite,
-	TextColor3 = BONE, TextTransparency = 1, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Right, Text = "",
+	TextColor3 = BONE, TextTransparency = 1, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Right, Text = "", ZIndex = 5,
 }, root)
-local button = make("ImageLabel", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0, -6, 0.5, 0), Size = UDim2.fromOffset(22, 22), BackgroundTransparency = 1, ImageTransparency = 1 }, skip)
+local button = make("ImageLabel", { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0, -6, 0.5, 0), Size = UDim2.fromOffset(22, 22), BackgroundTransparency = 1, ImageTransparency = 1, ZIndex = 5 }, skip)
 local curtain = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 10 }, gui)
 
 ReplicatedFirst:RemoveDefaultLoadingScreen()
@@ -300,6 +307,7 @@ step = RunService.RenderStepped:Connect(function(dt)
 		end
 		local v = 0.2 + 0.8 * math.min(1, b)
 		t.glow.BackgroundTransparency = 1 - math.min(1, b)
+		t.spill.ImageTransparency = 1 - 0.3 * math.min(1, b)
 		t.case.ImageColor3 = Color3.new(v, v * 0.97, v * 0.92)
 		if t.name ~= "" then
 			local boxWide, boxHigh = t.box.AbsoluteSize.X, t.box.AbsoluteSize.Y
