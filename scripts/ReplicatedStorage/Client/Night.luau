@@ -116,6 +116,11 @@ local function lantern(look, parent)
 	p.Name = "Lantern"
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
 	p.Size = from.Size * (look.long / from.Size.Y)
+	for _, d in p:GetDescendants() do
+		if d:IsA("Light") and not look.glow then
+			d:Destroy()
+		end
+	end
 	p.Parent = parent
 	return p
 end
@@ -529,7 +534,8 @@ function Night.step(dt)
 			end
 			t.part.CFrame = t.cf * CFrame.new(0, 0, -0.75)
 		end
-		t.beam.Enabled, t.spill.Enabled = on, on
+		local far = on and (char == mine and firstPerson or not (lamp and Lamps.Lights[lamp] and Lamps.Lights[lamp].glow)) -- a lantern has no beam. Whoever looks out of that face still has to see something
+		t.beam.Enabled, t.spill.Enabled = far, far
 		local strong = look.torch or 1
 		if char == mine and firstPerson then
 			if os.clock() > (t.roofAt or 0) then

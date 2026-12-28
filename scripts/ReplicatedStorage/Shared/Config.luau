@@ -454,12 +454,12 @@ Config.Cryptids.Double = {
 	-- Burst: the same out of a borrowed skin. Its Windup is the warning for whoever stands next to it
 	Second = { Name = "Lunge", Icon = "Run", Cooldown = 30, Windup = 0.35, Air = 0.5, Far = 17, High = 2.2, Touch = 5, Rest = 3, Tip = "Drop low and spring at them. If you miss you are slow for a moment" },
 	Burst = { Windup = 0.5, Air = 0.4, Far = 11, High = 1.8, Touch = 5, Rest = 3 },
-	Sense = "You are a mirror image: your lamp is in the wrong hand. And you can't cross a blue door, in no shape.",
-	Case = "It can look like any of you, but it never answers. Its lamp is in the left hand, and it can't follow you through a blue door.",
+	Sense = "You are a mirror image: your lamp is in the wrong hand. And you can't get through a boarded door, in no shape.",
+	Case = "It can look like any of you, but it never answers. Its lamp is in the left hand, and it can't follow you through a boarded door.",
 	Note = "Skinwalkers belong to Navajo stories that are not ours to tell. This one comes from an internet legend about the Appalachians, and we made it up.",
-	Win = "The doors were blue and its nests were ash. It had nowhere left to go, and the roads led out again.",
+	Win = "This time, somebody counted.",
 	Closing = 7,
-	Lose = "In the morning everybody was home again. Only the doors were never painted.",
+	Lose = "By morning, the trucks had reached the next town. Twenty-two people got out.",
 	Film = 57.8,
 }
 

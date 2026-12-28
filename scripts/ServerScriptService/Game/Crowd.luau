@@ -2,7 +2,7 @@
      Plan: plan/our-four/5b-the-skinwalker-in-the-crowd.md. Only Scenarios/Double starts this.
 
      They aren't in Actors: nobody can hurt them, they count for nothing, they do no work and they point at nobody. On every screen they are drawn as people
-     like all the others (role "Town", Client/View.people): the same walk, the same lamp, in the right hand.
+     like all the others (role "Town", Client/View.people): the same walk, and in the right hand a lantern, never a flashlight (quindejason, 28 Dec 2026).
      They walk as fast as a player walks and are never idle for long, or real players would stand out among them.
        Crowd.start(kit)       before Disguise.start: everybody gets a place
        Crowd.list             who is here. Each looks enough like an actor for Game/Disguise: char, root, hum, name, alive
@@ -265,6 +265,7 @@ end
 
 function Crowd.gone(p)
 	p.hide, p.buried = true, true
+	p.char:SetAttribute("Buried", true) -- Client/Faces
 end
 
 function Crowd.start(kit)
@@ -292,7 +293,7 @@ function Crowd.start(kit)
 		local hum, root = m:FindFirstChildOfClass("Humanoid"), m.PrimaryPart
 		local p = { char = m, hum = hum, root = root, name = m.Name, role = "Town", town = true, alive = true, kit = kit }
 		m.ModelStreamingMode = Enum.ModelStreamingMode.Persistent -- like every other body (Round): or the wheel of faces forgets whoever is far away
-		for name, value in { Role = "Town", Alive = true, LightOn = true, Pitch = 0, Sprinting = false, DisplayName = m.Name } do
+		for name, value in { Role = "Town", Alive = true, LightOn = true, Lamp = "Town", Pitch = 0, Sprinting = false, DisplayName = m.Name } do
 			m:SetAttribute(name, value)
 		end
 		hum.WalkSpeed, hum.UseJumpPower, hum.JumpHeight, hum.BreakJointsOnDeath = Config.Survivor.Walk, false, 0, false

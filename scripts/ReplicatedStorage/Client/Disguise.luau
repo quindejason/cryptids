@@ -11,6 +11,7 @@ local View = require(script.Parent.View)
 local Bodies = require(script.Parent.Bodies)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
+local Getaway = require(script.Parent.Getaway)
 
 local Action = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Action")
 
@@ -109,9 +110,7 @@ function Disguise.unfolds(char, how)
 	end
 	if char.PrimaryPart then
 		Sounds.at("DoubleUnfold", char.PrimaryPart, 1, 70)
-		if how ~= "burnt" then -- then it screams already (Scenarios/Double)
-			task.delay(0.5, Sounds.at, "DoubleRoar", char.PrimaryPart, 1, 230)
-		end
+		task.delay(0.5, Sounds.at, "DoubleRoar", char.PrimaryPart, 1, 230)
 		local far = (workspace.CurrentCamera.CFrame.Position - char.PrimaryPart.Position).Magnitude
 		Eyes.shake = math.max(Eyes.shake, 0.9 * math.clamp(1 - far / 45, 0, 1))
 	end
@@ -154,6 +153,7 @@ local function breathe(now)
 end
 
 function Disguise.step() -- last of all, so that nobody else shows the body again
+	Getaway.step()
 	local char, now = View.cryptid(), os.clock()
 	if not (char and char:GetAttribute("CryptidId") == "Double") then
 		gone = nil

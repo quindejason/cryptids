@@ -1580,3 +1580,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 05:45 ET | quindejason's Claude
 **The Skinwalker's empty skin is in the shared place, not published.** quindejason shared the file, it is uploaded for the group (98313870895392). Seen in a playtest: he tears out of a survivor's body, the skin falls over behind him and stays on the ground. `CinemaBuilders/EmptySkin` sorts the bones by name now, and the clothes are `Leather` instead of `Fabric`. Not tried: a townsperson's skin, a slope, four at once.
+
+### 2026-12-28 06:07 ET | quindejason's Claude
+**The Skinwalker's new tasks are in the shared place, the old ones are gone. Not published.** quindejason: "continue working on implementing the new tasks and getting rid of the old ones". Board up doors, dig up the graves of whoever he replaced, start a truck at one of two gates. New closing films. The townspeople carry lanterns and do no tasks. A whole round with bots ran to the end without errors, he didn't hunt in it. What was tried and what wasn't: `method/builds/skinwalker-tasks.md`. Backup: `ServerStorage.Backup_2026-12-28_Tasks`.

@@ -1,11 +1,11 @@
---[[ Sallow Fork, Kentucky, 1962: it came to supper, and as long as it has a home in the hollow, every road leads back in (plan/our-four/5-the-double.md).
-     Two kinds of work all over the map, in any order (Game/Anywhere, plan/TASKS-ANYWHERE.md):
-       - paint front doors blue. It can't get into that house any more, in no shape. So a friend who won't follow you in isn't your friend
-       - burn its nests. Each makes it scream and show itself, wherever it is, and its borrowed face lasts less long from then on
-     Then the roads lead out again. Two of the three can be used tonight, over 500 studs apart, and across each stands a gate, chained shut:
-     one pair of hands opens it in twenty seconds, loud, and what is done stays done. Whoever gets through is out.
-     The cans stand on the doorsteps: Brady, 26 Dec 2026, "searching for parts to jus bring back to the same place kind of sucks".
-     It can claw the paint off a door, twice a round, everybody hears and sees it. The house is open to it again, but the work still counts. ]]
+--[[ Sallow Fork, Kentucky, October 1962: twenty-one people fled here, twenty-two arrived, and nobody counted (plan/our-four/5b-the-skinwalker-in-the-crowd.md).
+     quindejason, 28 Dec 2026: "implementing the new tasks and getting rid of the old ones". Two kinds of work all over the map, in any order (Game/Anywhere):
+       - board up front doors. It can't get into that house any more, in no shape. So a friend who won't follow you in isn't your friend
+       - dig up the graves of whoever it replaced. Then everybody knows who isn't who they say: that face is gone for it, and it loses it if it wears it
+     Then the trucks: one stands at two of the three gates tonight, over 500 studs apart. Cranked by hand, loud, and what is done stays done. The gate swings open, and
+     whoever is on the back is away. The townspeople do none of it (quindejason), they only walk about (Game/Crowd).
+     It can tear the boards off a door, twice a round, everybody hears and sees it. The house is open to it again, but the work still counts.
+     The map's side of it: CinemaBuilders/SallowTasks. What the hands do: Shared/Jobs. The trucks on the screen: Client/Getaway. ]]
 local Scenarios = script.Parent
 local Game = Scenarios.Parent
 local Actors = require(Game.Actors)
@@ -25,13 +25,12 @@ local NAMES = {
 	Church = "Church", StockBarn = "Stock barn", Store = "Store", Barn = "Barn", Tipple = "Tipple", Homestead = "Homestead", Mill = "Mill", School = "School",
 	MinerHouse1 = "Torn house", MinerHouse2 = "Miner's house", MinerHouse3 = "Miner's house",
 }
-local ROADS = { "the south road", "the tipple road", "the ford" }
+local ROADS = { "the south truck", "the tipple truck", "the ford truck" }
 local CLAWS, CLAW = 2, 6 -- how many doors it can claw bare in a round, and how long it stands there for one
-local SHORTER, SHOWN = 0.4, 3 -- once the last nest burns its borrowed faces last so much less (each nest a part of that), and for how long everybody sees it when one burns
-local CHAIN = 3 -- so many steps of the job are for the chain (Shared/Jobs, RoadGate)
+local LOUD = 900 -- studs: a truck being cranked is heard from one end of the map to the other
 local HOLDS = 75 -- how long the others have, once somebody is out
-local INSIDE, SEEN = 6, 1.5 -- somebody paints a house while it is in there: how fast it still is, and for how long it stays in sight
-local SAME, OTHER = 125, 75 -- so far apart: two doors or two nests, a door and a nest
+local INSIDE, SEEN = 6, 1.5 -- somebody boards up a house while it is in there: how fast it still is, and for how long it stays in sight
+local SAME, OTHER = 125, 75 -- so far apart: two doors or two graves, a door and a grave
 local GOLD = Color3.fromRGB(255, 216, 148)
 
 local function ghost(at, parent)
@@ -64,8 +63,8 @@ return function(kit)
 	Disguise.start(kit)
 	Pounce.start(kit)
 
-	---------------------------------------------------------------- which doors and nests it is tonight: not far from where they begin, so a small lobby plays on a part of the map
-	local jobs = Anywhere.new(kit, "Paint the doors blue. Burn its nests", { { icon = "Paint" }, { icon = "Nest" } })
+	---------------------------------------------------------------- which doors and graves it is tonight: not far from where they begin, so a small lobby plays on a part of the map
+	local jobs = Anywhere.new(kit, "Board up the houses. Find who it buried", { { icon = "Gate" }, { icon = "Grave" } })
 	local many = jobs.need + jobs.spares
 	local people, start = Actors.survivors(), Vector3.zero
 	for _, a in people do
@@ -75,7 +74,7 @@ return function(kit)
 	local function away(a, b)
 		return ((a - b) * Vector3.new(1, 0, 1)).Magnitude
 	end
-	local chosen = { Door = {}, NestAt = {} }
+	local chosen = { Door = {}, GraveAt = {} }
 	local lists = {}
 	for kind in chosen do
 		local list = {}
@@ -123,21 +122,18 @@ return function(kit)
 		d.wall.CanCollide = false
 		table.insert(doors, d)
 	end
-	local claws, open = CLAWS, false -- open: the work is done, the gates can be opened
+	local claws, open = CLAWS, false -- open: the work is done, the trucks can be started
 
-	local function show(d, n, all) -- so many of all the strokes are there
-		n = n / (all or 6) * 6
-		for i, name in { "BlueL", "BlueR", "BlueTop" } do
-			local k = math.clamp(n - (i - 1) * 2, 0, 2)
-			for _, p in d.part:GetChildren() do
-				if p.Name == name then
-					p.Transparency = k >= 2 and 0 or k > 0 and 1 - 0.42 * k or 1
-				end
+	local function show(d, n, all) -- the work is a plank and two blows, three times: so many planks hang there
+		n = n / (all or 9) * 9
+		for k = 1, 3 do
+			local on = n > 3 * (k - 1)
+			for _, p in d.part["Board" .. k]:GetChildren() do
+				p.Transparency = on and 0 or 1
 			end
-		end
-		for _, p in d.part:GetChildren() do
-			if p.Name == "Blue" then
-				p.Transparency = n >= 6 and 0 or 1
+			local spare = d.pile and d.pile:FindFirstChild("Plank" .. k)
+			if spare and on then
+				spare:Destroy()
 			end
 		end
 	end
@@ -155,18 +151,18 @@ return function(kit)
 			return
 		end
 		d.claw = kit:task(d.part, {
-			action = "Claw the paint off", object = claws == 1 and "The last time" or d.name, hold = CLAW, range = 11, role = "Cryptid",
+			action = "Tear the boards off", object = claws == 1 and "The last time" or d.name, hold = CLAW, range = 11, role = "Cryptid",
 			can = function(a)
-				return Combat.live and d.blue and claws > 0 and not open and not a.mask
+				return Combat.live and d.shut and claws > 0 and not open and not a.mask
 			end,
 			done = function(a)
 				claws -= 1
 				unclaw(d)
-				d.blue, d.wall.CanCollide = false, false
+				d.shut, d.wall.CanCollide = false, false
 				show(d, 0)
 				a.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + 4)
-				kit:sound("PaintOff", d.part, 1, 260)
-				kit:announce("It clawed the paint off: " .. d.name)
+				kit:sound("Collapse", d.part, 1, 260)
+				kit:announce("It tore the boards off: " .. d.name)
 				if claws <= 0 then
 					for _, o in doors do
 						unclaw(o)
@@ -181,47 +177,58 @@ return function(kit)
 			c.char:SetAttribute("Clawing", nil)
 		end)
 	end
-	local todo = {} -- the parts where there is still work -> what closes it
+	local todo, busy = {}, {} -- the parts where there is still work -> what closes it, and the work itself
 	local floor = RaycastParams.new()
 	floor.FilterDescendantsInstances, floor.FilterType, floor.RespectCanCollide = { map, workspace.Terrain }, Enum.RaycastFilterType.Include, true
-	local function can(d) -- on the doorstep, beside the door
-		local best
-		for _, x in { 3.6, -3.6, 4.6, -4.6 } do
-			local from = d.part.CFrame * CFrame.new(x, 0, -1.7)
+	local function pile(d) -- planks and a hammer lean on the wall beside the door
+		local best, side
+		for _, x in { 3.5, -3.5, 4.5, -4.5 } do
+			local from = d.part.CFrame * CFrame.new(x, 0, -1.1)
 			local hit = workspace:Raycast(from.Position, Vector3.new(0, -7, 0), floor)
 			if hit and (not best or hit.Position.Y > best.Y + 0.3) then
-				best = hit.Position
+				best, side = hit.Position, x
 			end
 		end
 		if best then
-			local m = ReplicatedStorage.WorkKit.PaintCan:Clone()
-			m:PivotTo(CFrame.new(best + Vector3.new(0, 0.75, 0)) * d.part.CFrame.Rotation)
+			local m = ReplicatedStorage.WorkKit.PlankPile:Clone()
+			m:PivotTo(CFrame.new(best) * d.part.CFrame.Rotation)
+			m:SetAttribute("Side", side)
 			m.Parent = map
+			d.pile = m
 		end
 	end
 	for _, d in doors do
+		for _, p in map.Scenery:FindFirstChild(d.part:GetAttribute("House")):GetChildren() do -- the door that stands open there: the planks would go through it
+			local q = p:IsA("BasePart") and d.part.CFrame:PointToObjectSpace(p.Position)
+			if q and (p.Name == "PlankDoor" or p.Name == "Solid" and math.abs(p.Size.Y - 7.05) < 0.1) and math.abs(q.X) < 4.2 and math.abs(q.Y) < 1.5 and q.Z < -0.6 and q.Z > -4 then
+				p:Destroy()
+			end
+		end
+		pile(d)
 		show(d, 0)
-		can(d)
-		local clear = kit:marker(d.part, d.name, nil, "Paint", true)
+		kit:noise(d.part, false, "Hammering")
+		local clear = kit:marker(d.part, d.name, nil, "Gate", true, { seen = true })
 		local t
 		t = kit:task(d.part, {
-			action = "Paint it blue", object = d.name, job = "Paint", range = 10,
+			action = "Board it up", object = d.name, job = "Boards", range = 10,
 			step = function(n, all)
 				show(d, n, all)
 			end,
 			done = function()
 				todo[d.part]()
-				d.blue = true
-				show(d, 6)
+				d.shut = true
+				show(d, 9)
 				kit:sound("DoorSafe", d.part, 0.8, 200)
-				kit:announce("The " .. d.name:sub(1, 1):lower() .. d.name:sub(2) .. " is blue. It can't go in")
+				kit:announce("The " .. d.name:sub(1, 1):lower() .. d.name:sub(2) .. " is boarded up. It can't get in")
 				clawable(d)
 				jobs:did(1, d.part.Position)
 				kit.smelled = d.part.Position -- a bot goes and looks, as a person does who sees the ring there
 			end,
 		})
+		busy[d.part] = t
 		todo[d.part] = function()
-			todo[d.part] = nil
+			todo[d.part], busy[d.part] = nil, nil
+			d.part:SetAttribute("On", false)
 			t.remove()
 			clear()
 		end
@@ -234,71 +241,108 @@ return function(kit)
 		end
 	end)
 
-	---------------------------------------------------------------- its nests
-	for _, p in lists.NestAt do -- none lies there tonight
-		for _, d in props:GetChildren() do
-			if d.Name:match("^Nest%a*(%d+)$") == p.Name:match("%d+$") then
-				d:Destroy()
+	---------------------------------------------------------------- the graves
+	for _, p in lists.GraveAt do -- nobody lies there tonight
+		p:Destroy()
+	end
+	local dead = {} -- which townspeople it replaced. Nobody it wears already
+	for _, p in Crowd.list do
+		table.insert(dead, p)
+	end
+	kit.rng:Shuffle(dead)
+	local function things(at, p) -- what they find: hat or hair, and boots
+		local pit = at:FindFirstChild("Pit")
+		local foot = pit and pit.CFrame or at.CFrame
+		local function lay(d, cf)
+			for _, x in d:GetDescendants() do
+				if x:IsA("JointInstance") or x:IsA("Constraint") or x:IsA("Attachment") or x:IsA("WrapLayer") then
+					x:Destroy()
+				end
+			end
+			d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch, d.CollisionGroup = true, false, false, false, "Default"
+			d.CFrame, d.Name, d.Parent = cf, "Things", at
+		end
+		for _, a in p and p.char:GetChildren() or {} do
+			local h = a:IsA("Accessory") and (a.AccessoryType == Enum.AccessoryType.Hat or a.AccessoryType == Enum.AccessoryType.Hair) and a:FindFirstChild("Handle")
+			if h then
+				lay(h:Clone(), foot * CFrame.new(0.2, 0.35, -2.1) * CFrame.Angles(math.rad(-68), math.rad(24), 0))
+			end
+		end
+		for _, n in { "Left", "Right" } do
+			local f = p and p.char:FindFirstChild(n .. "Foot")
+			if f then
+				local boot = f:Clone()
+				boot:ClearAllChildren()
+				lay(boot, foot * CFrame.new(n == "Left" and -0.55 or 0.6, 0.3, 2.2) * CFrame.Angles(math.rad(-24), n == "Left" and 0.5 or -0.3, math.rad(n == "Left" and 74 or 12)))
+				boot.Color = p.char:GetAttribute("Shoes") or boot.Color
 			end
 		end
 	end
-	for _, at in chosen.NestAt do
+	for _, at in chosen.GraveAt do
 		local ground, parts = Spots.under(at.Position), { at }
-		for _, d in props:GetChildren() do
-			if d.Name:match("^Nest%a*(%d+)$") == at.Name:match("%d+$") and d ~= at then
+		for _, d in at:GetDescendants() do
+			if d:IsA("BasePart") then
 				table.insert(parts, d)
 			end
 		end
-		if ground then -- the tenth one lies on a slope and had one side in the air
-			Spots.settle(parts, CFrame.new(ground), Vector3.new(6.2, 0, 6.2))
+		if ground then -- the tenth one lies on a slope
+			Spots.settle(parts, CFrame.new(ground) * at.CFrame.Rotation, Vector3.new(4, 0, 6.6))
 		end
-		local clear = kit:marker(at, "Nest", nil, "Nest", true)
+		kit:noise(at, false, "Digging")
+		local clear = kit:marker(at, "Shallow grave", nil, "Grave", true, { seen = true })
 		local t
 		t = kit:task(at, {
-			action = "Burn the nest", object = "It sleeps here", job = "Burn", range = 11,
-			step = function()
-				kit:sound("FireWhoosh", at, 0.7, 90)
-			end,
+			action = "Dig", object = "Somebody lies here", job = "Unearth", range = 11,
 			done = function()
 				todo[at]()
-				local i = at.Name:match("%d+$")
-				local fire = props["NestFire" .. i]
-				fire.PointLight.Enabled = true
-				for _, e in fire:GetChildren() do
-					if e:IsA("ParticleEmitter") then
-						e.Enabled = true
+				local who = table.remove(dead)
+				for _, d in at:GetChildren() do
+					if d.Name == "Mound" then
+						d:Destroy()
+					elseif d.Name == "Pit" or d.Name == "Rim" then
+						d.Transparency = 0
 					end
 				end
-				for _, p in props:GetChildren() do
-					local skin = p.Name == "Nest" .. i and p:FindFirstChildOfClass("SurfaceAppearance")
-					if skin then
-						skin.Color = Color3.fromRGB(70, 60, 56)
+				things(at, who)
+				kit:sound("LowHit", at, 0.7, 60)
+				if who then
+					Crowd.gone(who)
+					kit:announce(who.name .. " is dead, and was buried here. Whoever looks like that isn't " .. who.name)
+					if c.alive then
+						if c.mask and c.maskOf == who then
+							Disguise.drop(c, "grave")
+							kit:hint(c, "They found " .. who.name .. ". You can't be " .. who.name .. " any more")
+						elseif c.faces[who] then
+							kit:hint(c, "They dug up " .. who.name .. ". That face is gone")
+						end
 					end
+				else
+					kit:announce("Somebody was buried here, and nobody knew")
 				end
-				c.burnt = SHORTER * (jobs.kinds[2].got + 1) / jobs.need
-				if c.alive then
-					kit:sound("DoubleHurt", c.root, 1, 500)
-					c.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + SHOWN)
-					kit:hint(c, "They burned a nest. Everybody saw you, and your next face won't last as long")
-					if c.mask then
-						Disguise.drop(c, "burnt")
-					end
-				end
-				kit:announce("A nest burns. Somebody screamed")
 				jobs:did(2, at.Position)
 				kit.smelled = at.Position
 			end,
 		})
+		busy[at] = t
 		todo[at] = function()
-			todo[at] = nil
+			todo[at], busy[at] = nil, nil
+			at:SetAttribute("On", false)
 			t.remove()
 			clear()
 		end
 	end
 	jobs:close(2, function()
-		for _, at in chosen.NestAt do
+		for _, at in chosen.GraveAt do
 			if todo[at] then
 				todo[at]()
+			end
+		end
+	end)
+	kit:everyTick(function() -- he hears where they are at it (Client/Noises)
+		for part, t in busy do
+			local on = next(t.workers) ~= nil
+			if part:GetAttribute("On") ~= on then
+				part:SetAttribute("On", on)
 			end
 		end
 	end)
@@ -312,7 +356,7 @@ return function(kit)
 	Anywhere.scent(kit)
 
 	---------------------------------------------------------------- getting out
-	-- two of the three roads. Over the third one the hillside has come down: most likely the one furthest from tonight's work
+	-- a truck at two of the three gates. Over the third road the hillside has come down: most likely the one furthest from tonight's work
 	local roads, shut, most = {}, 1, 0
 	for i = 1, 3 do
 		local far = away(props["RoadEnd" .. i].Position, middle) + kit.rng:NextNumber(0, 140)
@@ -325,7 +369,11 @@ return function(kit)
 			map.Scenery["Slide" .. i]:Destroy()
 			local gate = props["Gate" .. i]
 			gate:SetAttribute("Gone", gate:GetAttribute("Open")) -- Game/Leave swings it there, from however far it is by then
-			table.insert(roads, { exit = props["RoadEnd" .. i], title = ROADS[i], bar = gate, i = i })
+			table.insert(roads, { exit = props["TruckExit" .. i], title = ROADS[i], bar = gate, i = i })
+		else
+			for _, name in { "Truck", "TruckCrank", "TruckExit" } do
+				props[name .. i]:Destroy()
+			end
 		end
 	end
 	local leave = Leave.new(kit, nil, roads)
@@ -352,26 +400,26 @@ return function(kit)
 		end
 		local caught = false
 		for _, d in doors do
-			if d.blue and not d.wall.CanCollide then
-				if within(d.keep, d.size, c.root.Position, 3.5) then -- painted while it was in there: it can't stay what it was, and everybody sees it until it is out
+			if d.shut and not d.wall.CanCollide then
+				if within(d.keep, d.size, c.root.Position, 3.5) then -- boarded up while it was in there: it can't stay what it was, and everybody sees it until it is out
 					caught = true
 					if c.mask then
-						Disguise.drop(c, "blue")
+						Disguise.drop(c, "shut")
 					end
 					c.char:SetAttribute("SeenUntil", workspace:GetServerTimeNow() + SEEN)
 					if now > bumped then
 						bumped = now + 6
-						kit:hint(c, "They painted the door. Get out of here")
+						kit:hint(c, "They boarded up the door. Get out of here")
 					end
 				else
 					d.wall.CanCollide = true
 				end
-			elseif d.blue and now > thuds and c.root.AssemblyLinearVelocity.Magnitude > 1 and (d.part.Position - c.root.Position).Magnitude < 5.5 then
+			elseif d.shut and now > thuds and c.root.AssemblyLinearVelocity.Magnitude > 1 and (d.part.Position - c.root.Position).Magnitude < 5.5 then
 				thuds = now + 2
 				kit:sound("DoorBump", d.part, 0.9, 40)
-			elseif d.blue and now > bumped and (d.part.Position - c.root.Position).Magnitude < 7 then
+			elseif d.shut and now > bumped and (d.part.Position - c.root.Position).Magnitude < 7 then
 				bumped = now + 14
-				kit:hint(c, c.mask and "A blue door. You can't follow them in" or claws > 0 and "A blue door. You can't go in, but you can claw the paint off" or "A blue door. You can't go in")
+				kit:hint(c, c.mask and "Boarded up. You can't follow them in" or claws > 0 and "Boarded up. You can't get in, but you can tear the boards off" or "Boarded up. You can't get in")
 			end
 		end
 		if caught ~= slowed then
@@ -384,7 +432,7 @@ return function(kit)
 	kit:announce("Whose lamp is in the left hand?")
 	jobs:wait()
 
-	---------------------------------------------------------------- the roads
+	---------------------------------------------------------------- the trucks
 	open = true
 	for _, d in doors do
 		unclaw(d)
@@ -392,58 +440,54 @@ return function(kit)
 	kit:sound("ArcLamp", props.ArcLamp, 1, 500)
 	local lamp = Instance.new("PointLight")
 	lamp.Color, lamp.Range, lamp.Brightness, lamp.Shadows, lamp.Parent = GOLD, 60, 3, false, ghost(props.ArcLamp.Position, map)
-	kit:announce("It has nowhere left to go. The roads lead out again")
+	kit:announce("Now you know who isn't who. Get to the trucks")
 	local places = {}
 	for _, road in roads do
-		local foot = road.exit.Position - Vector3.new(0, 6, 0)
+		local foot = props["Truck" .. road.i]:GetPivot().Position
 		local folder = Instance.new("Folder")
 		folder.Name, folder.Parent = "Way out", map
 		ray(ghost(foot, folder), ghost(foot + Vector3.new(0, 90, 0), folder), 11, NumberSequence.new(0.55, 1), folder) -- to be seen over the trees
-		table.insert(places, { part = props["GateAt" .. road.i], title = road.title, label = "Gate", icon = "Gate", job = "RoadGate", action = "Open the gate", said = string.upper(road.title:sub(1, 1)) .. road.title:sub(2) .. " is open", sound = "GateSqueal", way = road })
+		local crank = props["TruckCrank" .. road.i]
+		kit:noise(crank, false, "Somebody cranks a truck")
+		table.insert(places, { part = crank, title = road.title, label = "Truck", icon = "Wheel", job = "TruckStart", action = "Crank the engine",
+			said = string.upper(road.title:sub(1, 1)) .. road.title:sub(2) .. " runs. Climb on the back", sound = "TruckStart", way = road,
+			step = function(n) -- all over the map, with every turn
+				kit:sound("Crank", crank, 1.3, LOUD, n % 2 == 0 and 0.85 or 0.95)
+			end })
 	end
-	local function loose(road) -- the chain falls
-		for _, p in props:GetChildren() do
-			if p.Name == "GateChain" .. road.i then
+	Anywhere.final(kit, places, function(place)
+		local i = place.way.i
+		for _, p in props:GetChildren() do -- the chain falls, and the gate swings open
+			if p.Name == "GateChain" .. i then
 				p:Destroy()
 			end
 		end
-	end
-	Anywhere.final(kit, places, function(place)
-		loose(place.way)
+		kit:sound("ChainHit", place.part, 1, 120)
+		kit:sound("GateSqueal", place.part, 1, 220)
 		leave:unlock(place.way)
-		local bulb = props["GateLamp" .. place.way.i]
+		props["Truck" .. i]:SetAttribute("Running", true) -- Client/Getaway
+		busy[place.part] = nil
+		place.part:SetAttribute("On", false)
+		place.part.Lever:Destroy()
+		for _, d in place.part:GetChildren() do
+			if d:IsA("BasePart") then
+				d.Transparency = 1
+			end
+		end
+		local bulb = props["GateLamp" .. i]
 		bulb.Transparency, bulb.PointLight.Enabled = 0, true
 	end)
-	for _, t in kit.tasks do -- everybody sees how far it is: first the chain, then the gate moves with every push
+	for _, t in kit.tasks do
 		for _, place in places do
 			if t.part == place.part then
-				local told, road = t.o.step, place.way
-				t.o.step = function(n, all)
-					told(n, all)
-					if n == CHAIN then
-						loose(road)
-						kit:sound("ChainHit", place.part, 1, 120)
-					elseif n > CHAIN then
-						kit:sound("GateSqueal", place.part, 1, 220)
-						local from, to = road.bar:GetPivot(), road.bar:GetAttribute("Shut"):Lerp(road.bar:GetAttribute("Open"), 0.45 * (n - CHAIN) / (all - CHAIN))
-						task.spawn(function()
-							for k = 1, 12 do
-								if road.open or not road.bar.Parent then
-									return
-								end
-								road.bar:PivotTo(from:Lerp(to, 1 - (1 - k / 12) ^ 2))
-								task.wait(0.04)
-							end
-						end)
-					end
-				end
+				busy[place.part] = t
 			end
 		end
 	end
-	leave:go({ stage = 2, of = 2, text = "Open a gate and get out", holds = HOLDS, closing = "The roads are closing.", shut = true })
+	leave:go({ stage = 2, of = 2, text = "Start a truck and get on", holds = HOLDS, closing = "The trucks are leaving.", shut = true })
 	table.sort(roads, function(a, b)
 		return a.gone > b.gone
 	end)
-	kit.closing = "Road" .. roads[1].i -- the closing film shows the gate most of them went through (Client/Closings/Double)
+	kit.closing = "Road" .. roads[1].i -- the closing film shows the truck most of them are on (Client/Closings/Double)
 	kit:finish("They are getting away", 6, true)
 end

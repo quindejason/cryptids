@@ -2,7 +2,7 @@
 
 **quindejason, 28 Dec 2026:** *"we are gonna redesign the skinwalker mechanics and map and everything. So skin walker's main ability is to turn into another player/npc, because in this map we are gonna have npcs that are like survivors"*. The crowd: *"they just give him a crowd to hide in, but like the cutscene should explain that they left from another town to hide from the skinwalker, not realizing he's within the group"*. The tasks and the ending below were proposed by his Claude, and he said: *"okay yea do those tasks and the ending and add the opening cutscene and make it all polished and make sure to include place and date"*.
 
-**State, 28 Dec: being built. The game still has the first version** ([`5-the-double.md`](5-the-double.md)), and it stays as a backup. Brady called that mission good, so he hears about this one before the old one goes. Everything not in quotes is our decision. What `5-the-double.md` says about where the word Skinwalker comes from, and what we never use, still holds.
+**State, 28 Dec: all of it is built and in the shared place, not published.** The first version ([`5-the-double.md`](5-the-double.md)) stays as a backup. Changed on the way: he **can** attack in disguise, but tears out of it (quindejason), and the townspeople carry lanterns, no flashlights (quindejason). Brady called the old mission good, so he hears about this one. Everything not in quotes is our decision. What `5-the-double.md` says about where the word Skinwalker comes from, and what we never use, still holds.
 
 ## Story
 **Sallow Fork, Kentucky, October 1962.** One town over, something was taking people. The rest packed their trucks and ran. Twenty-one people left. Twenty-two arrived. Nobody counted.
