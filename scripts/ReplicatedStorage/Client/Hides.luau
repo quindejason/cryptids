@@ -18,7 +18,7 @@ local GAP = 0.3 -- so far your own door stands open
 -- back. top: you look over the rim, so many studs above the upper edge. side: studs to the right. Every new kind: look at it from inside once, or give the place an attribute
 -- Peek with a number. All the ones here were looked at on 28 Dec 2026 (method/shared-rules.md)
 local Peek = {
-	Closet = { 0.2 }, Latrine = { 0.8 }, Confessional = { 0.6, side = -0.5 }, Hay = { 0.2 }, Bed = { 0.45 }, Snow = { 0.2 }, Log = { 0.35 }, Hut = { 0.3 }, Roots = { -0.35 },
+	Closet = { 0.2 }, Latrine = { 0.2 }, Confessional = { 0.6, side = -0.5 }, Hay = { 0.2 }, Bed = { 0.45 }, Snow = { 0.2 }, Log = { 0.35 }, Hut = { 0.3 }, Roots = { -0.35 },
 	Cart = { 0 }, Canoe = { 0.3 }, Maize = { 0 }, Boat = { 0 }, Truck = { 0 }, Thicket = { 0.1 },
 	Jar = { top = 0.05 }, Well = { top = 0.75 }, Tomb = { top = 0.05 },
 }
@@ -28,7 +28,7 @@ local dark = View.image(View.screen("HideEdge", 2, true), View.Art.Vignette, { S
 -- Your eyes get used to it: just enough light on the boards or the hay right in front of you that you see what you look through. Only on your own screen
 local spot = View.make("Attachment", { Name = "HideLight" }, workspace.Terrain)
 local glow = View.make("PointLight", { Color = Color3.fromRGB(196, 206, 222), Range = 5, Brightness = 0, Shadows = false }, spot)
-local GLOW = 0.32
+local GLOW = 2.2
 local was, from, since, mine = nil, nil, 0, nil
 
 local function leave()
@@ -52,31 +52,81 @@ local function nearest(eye) -- which one it is: the part whose gap this is
 	return nil
 end
 
-local function ajar(part, much)
+-- A door on its hinge, so far open (0 to 1). Also: where the hinge is (nil: it slides, or it is a curtain or a lid)
+local function swing(shut, open, much)
+	local _, turn = (open.Rotation * shut.Rotation:Inverse()):ToOrientation()
+	if math.abs(turn) < 0.2 then
+		return shut:Lerp(open, much), nil
+	end
+	local way, c, s = open.Position - shut.Position, 1 - math.cos(turn), math.sin(turn)
+	local hinge = shut.Position + Vector3.new(c * way.X + s * way.Z, 0, c * way.Z - s * way.X) / (2 * c) -- the one point that stays where it is
+	local rot = CFrame.Angles(0, turn * much, 0)
+	return rot * shut.Rotation + hinge + rot * (shut.Position - hinge) + Vector3.yAxis * way.Y * much, hinge
+end
+
+local function doors(part)
+	local list = {}
 	for _, d in part and part:GetChildren() or {} do
 		local shut, open = d:GetAttribute("Shut"), d:GetAttribute("Open")
 		if d:IsA("BasePart") and shut and open then
-			TweenService:Create(d, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = shut:Lerp(open, much) }):Play()
+			table.insert(list, { part = d, shut = shut, open = open })
 		end
+	end
+	return list
+end
+
+local function ajar(part, much)
+	for _, d in doors(part) do
+		TweenService:Create(d.part, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = (swing(d.shut, d.open, much)) }):Play()
 	end
 end
 
+-- The middle of the crack beside a door that stands ajar, nil without one
+local function crack(part)
+	local best, far = nil, 0.5
+	for _, d in doors(part) do
+		local now, hinge = swing(d.shut, d.open, GAP)
+		for _, axis in hinge and { Vector3.xAxis, Vector3.yAxis, Vector3.zAxis } or {} do
+			for _, side in { -0.5, 0.5 } do
+				local edge = d.part.Size * axis * side
+				local out = ((d.shut * edge - hinge) * Vector3.new(1, 0, 1)).Magnitude
+				if out > far then
+					best, far = (d.shut * edge + now * edge) / 2, out
+				end
+			end
+		end
+	end
+	return best
+end
+
+local FLAT = Vector3.new(1, 0, 1)
+local TURN = math.rad(32) -- so far you are turned to the crack at most
+-- where the head is, and which way it looks without a hand on the mouse
 local function head(part, eye)
 	local inside = part and part:GetAttribute("In")
 	if not inside then
-		return eye.Position
+		return eye.Position, eye.LookVector * FLAT
 	end
 	local kind, mine = part:GetAttribute("Kind"), part:GetAttribute("Peek")
 	local p = mine and { mine } or Peek[kind] or { 0.3 }
-	local ahead = (eye.LookVector * Vector3.new(1, 0, 1)).Unit
+	local ahead = (eye.LookVector * FLAT).Unit
 	if p.top then
-		return Vector3.new(inside.Position.X, part.Position.Y + part.Size.Y / 2 + p.top, inside.Position.Z) - ahead * 0.3
+		return Vector3.new(inside.Position.X, part.Position.Y + part.Size.Y / 2 + p.top, inside.Position.Z) - ahead * 0.3, ahead
 	end
 	local up = TALL[kind] and 4.6 or part.Size.Y < 3.4 and 0.9 or 3.1
-	return (inside.Position + Vector3.new(0, up, 0)):Lerp(eye.Position, p[1]) + ahead:Cross(Vector3.yAxis) * (p.side or 0)
+	local right = ahead:Cross(Vector3.yAxis)
+	local at = (inside.Position + Vector3.new(0, up, 0)):Lerp(eye.Position, p[1]) + right * (p.side or 0)
+	local gap = crack(part)
+	if gap then
+		at += right * math.clamp((gap - at):Dot(right) * 0.4, -0.7, 0.7)
+		local to = gap - at
+		local turn = math.clamp(math.atan2(to:Dot(right), math.max(to:Dot(ahead), 0.1)), -TURN, TURN)
+		ahead = ahead * math.cos(turn) + right * math.sin(turn)
+	end
+	return at, ahead
 end
 
-local place
+local place, front
 function Hides.step(dt)
 	local char, camera = View.char(), workspace.CurrentCamera
 	local kind = char and View.playing() and char:GetAttribute("Hiding") or nil
@@ -85,7 +135,7 @@ function Hides.step(dt)
 		if kind then
 			since, from = os.clock(), camera.CFrame
 			mine = nearest(eye)
-			place = head(mine, eye)
+			place, front = head(mine, eye)
 			Sounds.play((kind == "Closet" or kind == "Latrine") and "FloorCreak" or "Rustle", 0.5)
 			local here = mine
 			task.delay(0.75, function() -- after it has closed behind you
@@ -108,7 +158,7 @@ function Hides.step(dt)
 		return
 	end
 	-- The usual camera still turns with the mouse, the stick or the finger. Only how far, and from where, is decided here.
-	local level = CFrame.lookAlong(Vector3.zero, eye.LookVector * Vector3.new(1, 0, 1))
+	local level = CFrame.lookAlong(Vector3.zero, front)
 	local k = math.clamp((os.clock() - since) / 0.45, 0, 1)
 	k = k * k * (3 - 2 * k)
 	local seen
