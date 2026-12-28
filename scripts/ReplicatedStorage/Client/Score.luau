@@ -153,8 +153,8 @@ local function tension(eye)
 			end
 		end
 	end
-	-- El Silbon can't help whistling, always on the same beat for everybody. It comes from where he is, but how
-	-- loud it is lies: the fainter, the nearer. Until you see him nothing else may tell you.
+	-- El Silbon can't help whistling, always on the same beat for everybody. It comes from where he is and is
+	-- just as loud at any distance (Cinema/Whistle). Until you see him nothing else may tell you.
 	local info = View.info()
 	local every = info and info.Whistle
 	if every then
