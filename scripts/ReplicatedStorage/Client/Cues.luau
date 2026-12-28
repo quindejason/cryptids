@@ -90,7 +90,7 @@ end
 local used, wasReady, readyAt, wasCasting = {}, false, 0, false -- used: how often this player has used each ability since they came
 -- What the monster could do now: action, words, words above, how much is left (0 to 1)
 local function moment(char, id)
-	if View.State:GetAttribute("Ending") then -- it is over for him, there is nothing left to press
+	if View.State:GetAttribute("Ending") or char:GetAttribute("Dragging") then -- it is over for him, or his hands are full: there is nothing to press
 		return nil
 	end
 	local t = workspace:GetServerTimeNow()

@@ -24,10 +24,13 @@ function Drag.victim(o, t)
 	local k = math.clamp((t - Drag.Grip) / (Drag.Hit - Drag.Grip), 0, 1)
 	local e = smooth(k ^ 1.3)
 	local at = o.inside:Lerp(o.out, e)
+	if o.low then -- first along the floor from under it, then up: straight up went through the boards of the bed
+		at = at.Rotation + Vector3.new(at.X, o.inside.Y + (o.out.Y - o.inside.Y) * smooth((k - 0.45) / 0.55), at.Z)
+	end
 	local way = (o.near.Position - o.inside.Position) * Vector3.new(1, 0, 1)
 	local lean = math.sin(math.pi * k ^ 0.8)
 	local axis = way.Magnitude > 0.1 and Vector3.yAxis:Cross(way.Unit) or Vector3.xAxis
-	return CFrame.new(at.Position + Vector3.new(0, 0.45 * lean, 0)) * CFrame.fromAxisAngle(axis, math.rad(26) * lean) * at.Rotation
+	return CFrame.new(at.Position + Vector3.new(0, o.low and 0 or 0.45 * lean, 0)) * CFrame.fromAxisAngle(axis, math.rad(26) * lean) * at.Rotation
 end
 
 return Drag

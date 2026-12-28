@@ -123,6 +123,7 @@ function Hides:enter(h, a)
 		self.kit:hint(a, "He saw you go in")
 	end
 	door(h)
+	a.lit = a.char:GetAttribute("LightOn") == true
 	a.char:SetAttribute("LightOn", false)
 	a.char:SetAttribute("HideEye", eye)
 	a.char:SetAttribute("Hiding", h.kind)
@@ -194,7 +195,10 @@ function Hides:leave(a, at) -- at: where the root ends, when they were dragged o
 	h.who, a.hidden, a.found, a.frozen = nil, nil, nil, false
 	h.known = 0
 	h.last[a] = os.clock() + AGAIN
-	for _, name in { "Hiding", "HideEye", "HeardUntil", "FoundUntil", "SeenUntil" } do
+	if at and a.lit then -- dragged into the dark with something in front of them: their light is on again. Whoever gets out by themselves decides about it
+		a.char:SetAttribute("LightOn", true)
+	end
+	for _, name in { "Hiding", "HideEye", "HeardUntil", "FoundUntil", "SeenUntil", "Pulled" } do
 		a.char:SetAttribute(name, nil)
 	end
 	door(h)
@@ -326,12 +330,14 @@ function Hides:rip(h, c)
 	h.pulled, a.pulled = c, true
 	c.root.Anchored = true
 	c.char:SetAttribute("Dragging", true)
+	a.char:SetAttribute("Pulled", true) -- no more hints about breathing on their screen
 	Combat.still(c, now + Drag.Hit + H.Rest)
 	Effect:FireAllClients("Ripped", c.char, a.char, h.part, o)
 	local function over(saved)
 		c.char:SetAttribute("Dragging", nil)
 		c.root.Anchored = false
 		h.pulled, a.pulled = nil, nil
+		a.char:SetAttribute("Pulled", nil)
 		if saved then
 			Effect:FireAllClients("LetGo", c.char, a.char)
 		end

@@ -56,7 +56,7 @@ end
 
 function Breath.step(dt)
 	local char = View.char()
-	local counts = View.playing() and View.role() == "Survivor" and not View.menu and char:GetAttribute("Breathes") == true and not char:GetAttribute("BeingKilled")
+	local counts = View.playing() and View.role() == "Survivor" and not View.menu and char:GetAttribute("Breathes") == true and not char:GetAttribute("BeingKilled") and not char:GetAttribute("Pulled")
 	local down = counts and not View.tapping and not Breath.over and key:GetState() == true
 	if not key:GetState() then
 		spent = false
