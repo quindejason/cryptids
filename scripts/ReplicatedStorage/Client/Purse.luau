@@ -17,6 +17,7 @@ local Lines = require(script.Parent.Lines)
 local Odds = require(script.Parent.Odds)
 local Prefs = require(script.Parent.Prefs)
 local Eyes = require(script.Parent.Eyes)
+local Hall = require(script.Parent.Hall)
 local Looks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Looks"))
 local Files = require(ReplicatedStorage.Shared:WaitForChild("Files"))
 local P = View.Config.Pay
@@ -917,6 +918,7 @@ Players.PlayerRemoving:Connect(function(p)
 	end
 end)
 
+local hallAt = os.clock()
 function Purse.step()
 	local phase = View.phase()
 	local lobby = mine ~= nil and (phase == "Waiting" or phase == "Countdown")
@@ -927,8 +929,11 @@ function Purse.step()
 	watching = watch
 	context.Enabled = lobby or watch
 	tag(lobby)
-	panel.Visible, peek.Visible, sheet.Visible = lobby and not open, watch and not open, open
-	Purse.open = open
+	local now = os.clock()
+	Hall.step(math.min(now - hallAt, 0.1), open) -- sitting down and the chess table
+	hallAt = now
+	panel.Visible, peek.Visible, sheet.Visible = lobby and not open and not Hall.busy, watch and not open, open
+	Purse.open = open or Hall.busy -- Client/Odds puts its edge away for both
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 	panel.Position = UDim2.new(0, 24, View.touch() and 0.38 or 0.43, 0) -- on a phone a little higher: the last entry stays clear of the thumbstick
 	peek.Position = panel.Position

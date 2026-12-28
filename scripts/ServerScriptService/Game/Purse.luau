@@ -287,6 +287,7 @@ end
 
 function Purse.start()
 	remote.Parent = ReplicatedStorage.Remotes
+	require(script.Parent.Hall).start() -- sitting down and chess in the hall. Here, because Main never comes back from Round.start
 	local models = Instance.new("Folder") -- the lanterns, for the hands and the pictures of everybody's screen
 	models.Name = "Lamps"
 	local kit = ServerStorage:FindFirstChild("CinemaKit")

@@ -1,0 +1,291 @@
+--[[ What people can do in the hall while they wait: sit down, and play chess (Brady, 27 Dec 2026: "Add a chess table to somewehre in the
+     lobby"; 28 Dec: people can sit on the hall's chairs). Only for whoever is not in a round. Hall.start() once, from Game/Purse.start.
+
+     The chairs. The hall's chairs, armchairs and benches are found by their meshes (ForgeKit.Archive) and each gets a Seat nobody sees.
+     Nobody is sat down by walking into one: the screen asks (Client/Hall), and here it is checked. When a round picks its people,
+     everybody is stood up, so that nobody is carried to a map with a chair welded on.
+
+     The chess table (CinemaBuilders/ChessTable, the rules: Shared/Chess). Two seats, White and Black. One person alone plays the house,
+     which moves for the empty chair. A second person sitting down starts a new game between the two. Whoever gets up leaves their side
+     to the house; an empty table is set up again. What every screen reads, attributes of the model ChessTable:
+       Board   64 letters and who is to move (Chess.text)      Last    "from,to" of the last move, or ""
+       Moves   every allowed move of whoever is to move, two characters each (from + 32, to + 32)
+       Check   true or false       Over   "", "mate", "stalemate" or "draw"       Game   counts up with every new game
+       White, Black   the UserId of who sits there, 0 for the house
+
+     Remotes.Hall, from a screen: "Sit", seat    "Up"    "Move", from, to
+                   to a screen:   "Up" (get up now: a round begins) ]]
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+local Chess = require(ReplicatedStorage.Shared.Chess)
+local Actors = require(script.Parent.Actors)
+
+local Hall = {}
+local V3, CF = Vector3.new, CFrame.new
+local REACH = 12 -- studs: from so far somebody can sit down
+local EVERY = 0.15 -- seconds between two asks of one screen
+local THINKS = { 0.9, 1.6 } -- seconds the house takes over a move
+local AGAIN = 7 -- seconds after a game is over until the men are set up again
+-- Where on each kind of chair somebody sits, in the chair's own space: the middle of the seat's top, and which way they look (degrees
+-- about Y, 0 = along the chair's -Z, as everything of the kit looks)
+local CHAIRS = {
+	Armchair = { { V3(0, 2.2, 0), 0 } },
+	TableChair = { { V3(0, 2.3, 0), 0 } },
+	Bench = { { V3(-2.2, 2.2, 0), 0 }, { V3(0, 2.2, 0), 0 }, { V3(2.2, 2.2, 0), 0 } },
+}
+
+local remote = Instance.new("RemoteEvent")
+remote.Name = "Hall"
+local seats = {} -- [Seat] = "Chair", "White" or "Black"
+local asked = {} -- [player] = when they asked last
+local State
+local chess -- { model, seats = { White, Black }, game, count, over }
+
+local function between() -- a round is picking its people: nobody sits down now
+	local phase = State:GetAttribute("Phase")
+	return phase == "Pick" or phase == "Roll" or phase == "Cutscene"
+end
+
+local function up(seat) -- stands whoever sits there up
+	local hum = seat.Occupant
+	if not hum then
+		return
+	end
+	local weld = seat:FindFirstChild("SeatWeld")
+	if weld then
+		weld:Destroy()
+	end
+	hum.Sit = false
+	local player = Players:GetPlayerFromCharacter(hum.Parent)
+	if player then
+		remote:FireClient(player, "Up")
+	end
+end
+
+local function seat(cf, kind, into)
+	local s = Instance.new("Seat")
+	s.Name, s.Size, s.CFrame, s.Anchored = kind, V3(1.8, 0.3, 1.8), cf, true
+	s.Transparency, s.CanCollide, s.CanTouch, s.CanQuery, s.CastShadow = 1, false, false, false, false
+	s.Parent = into
+	return s
+end
+
+local function known(s, kind) -- a seat the screens may ask for
+	s.CanTouch = false -- nobody is sat down by walking into it
+	seats[s] = kind
+	s:SetAttribute("Kind", kind)
+	CollectionService:AddTag(s, "HallSeat")
+end
+
+-- The hall's own chairs: every part in the lobby that is the first mesh of a chair of the kit tells where that chair stands.
+local function chairs(lobby)
+	local kit = ServerStorage:FindFirstChild("ForgeKit")
+	kit = kit and kit:FindFirstChild("Archive")
+	if not kit then
+		return
+	end
+	local by = {} -- [MeshId] = { where the part lies in its chair, the spots }
+	for name, spots in CHAIRS do
+		local first
+		for _, p in kit:FindFirstChild(name) and kit[name]:GetChildren() or {} do
+			if p:IsA("MeshPart") and p:GetAttribute("At") and (not first or p.Name < first.Name) then
+				first = p
+			end
+		end
+		if first then
+			by[first.MeshId] = { first:GetAttribute("At"), spots, first.Name }
+		end
+	end
+	local into = lobby:FindFirstChild("Seats") or Instance.new("Folder")
+	into.Name = "Seats"
+	local taken = {}
+	for s in seats do
+		table.insert(taken, s.Position)
+	end
+	for _, d in lobby:GetDescendants() do
+		local chair = d:IsA("MeshPart") and by[d.MeshId]
+		if chair and d.Name == chair[3] then
+			local cf = d.CFrame * chair[1]:Inverse()
+			for _, spot in chair[2] do
+				local at = cf * CF(spot[1] - V3(0, 0.15, 0)) * CFrame.Angles(0, math.rad(spot[2]), 0)
+				local free = true
+				for _, p in taken do
+					if (p - at.Position).Magnitude < 1.5 then
+						free = false
+						break
+					end
+				end
+				if free then
+					table.insert(taken, at.Position)
+					known(seat(at, "Chair", into), "Chair")
+				end
+			end
+		end
+	end
+	into.Parent = lobby
+end
+
+-- Chess
+local function publish()
+	local g, model = chess.game, chess.model
+	local moves = {}
+	if not chess.over then
+		for _, m in Chess.moves(g) do
+			table.insert(moves, string.char(m.from + 32, m.to + 32))
+		end
+	end
+	model:SetAttribute("Moves", table.concat(moves))
+	model:SetAttribute("Last", g.last and (g.last.from .. "," .. g.last.to) or "")
+	model:SetAttribute("Check", Chess.check(g))
+	model:SetAttribute("Over", chess.over or "")
+	model:SetAttribute("Game", chess.count)
+	model:SetAttribute("Board", Chess.text(g)) -- the last one: whoever waits for it finds the rest already there
+end
+
+local function sitter(side)
+	local hum = chess.seats[side].Occupant
+	return hum and Players:GetPlayerFromCharacter(hum.Parent)
+end
+
+local house
+local function fresh() -- the men back on their squares
+	chess.game, chess.over = Chess.new(), nil
+	chess.count += 1
+	publish()
+	house()
+end
+
+local function made() -- after every move: is it over, and is it the house's turn?
+	chess.over = Chess.over(chess.game)
+	publish()
+	if chess.over then
+		local count = chess.count
+		task.delay(AGAIN, function()
+			if chess.count == count and (sitter("White") or sitter("Black")) then
+				fresh()
+			end
+		end)
+	else
+		house()
+	end
+end
+
+function house() -- moves for the empty chair, after a moment, if somebody sits across from it
+	local g = chess.game
+	local side = g.white and "White" or "Black"
+	if chess.over or sitter(side) or not sitter(g.white and "Black" or "White") then
+		return
+	end
+	local count, n = chess.count, g.made
+	task.delay(THINKS[1] + math.random() * (THINKS[2] - THINKS[1]), function()
+		if chess.count ~= count or chess.game.made ~= n or chess.over or sitter(side) then
+			return -- a new game, a move in between, or somebody has sat down there
+		end
+		local move = Chess.pick(chess.game)
+		if move then
+			Chess.move(chess.game, move)
+			made()
+		end
+	end)
+end
+
+local function sat(side) -- somebody sat down at the table, or got up
+	local white, black = sitter("White"), sitter("Black")
+	chess.model:SetAttribute("White", white and white.UserId or 0)
+	chess.model:SetAttribute("Black", black and black.UserId or 0)
+	if sitter(side) or not (white or black) then
+		fresh() -- somebody sat down: a new game, against whoever sits across or against the house. Nobody left: set up for the next
+	else
+		house() -- somebody got up: the house plays on for them
+	end
+end
+
+local asks = {}
+function asks.Sit(player, s)
+	if typeof(s) ~= "Instance" or not seats[s] or between() or Actors.byPlayer(player) then
+		return
+	end
+	local char = player.Character
+	local hum, root = char and char:FindFirstChildOfClass("Humanoid"), char and char:FindFirstChild("HumanoidRootPart")
+	if not (hum and root) or hum.Health <= 0 or hum.SeatPart or s.Occupant then
+		return
+	end
+	if (root.Position - s.Position).Magnitude <= REACH then
+		s:Sit(hum)
+	end
+end
+function asks.Up(player)
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if hum and hum.SeatPart and seats[hum.SeatPart] then
+		up(hum.SeatPart)
+	end
+end
+function asks.Move(player, from, to)
+	if not chess or chess.over or type(from) ~= "number" or type(to) ~= "number" then
+		return
+	end
+	local g = chess.game
+	if sitter(g.white and "White" or "Black") ~= player then
+		return
+	end
+	local move = Chess.find(g, from, to) -- nil for anything that is not a square or not allowed
+	if move then
+		Chess.move(g, move)
+		made()
+	end
+end
+
+function Hall.start()
+	State = ReplicatedStorage:WaitForChild("State")
+	remote.Parent = ReplicatedStorage.Remotes
+	remote.OnServerEvent:Connect(function(player, what, a, b)
+		local now = os.clock()
+		if type(what) ~= "string" or not asks[what] or now - (asked[player] or 0) < EVERY then
+			return
+		end
+		asked[player] = now
+		asks[what](player, a, b)
+	end)
+	Players.PlayerRemoving:Connect(function(player)
+		asked[player] = nil
+	end)
+	State:GetAttributeChangedSignal("Phase"):Connect(function()
+		if State:GetAttribute("Phase") == "Pick" then
+			for s in seats do
+				up(s)
+			end
+		end
+	end)
+	task.spawn(function()
+		local lobby = workspace:WaitForChild("Lobby")
+		local model = lobby:FindFirstChild("ChessTable", true)
+		local white, black = model and model:FindFirstChild("White"), model and model:FindFirstChild("Black")
+		if model and white and black and model:FindFirstChild("Board") then
+			chess = { model = model, seats = { White = white, Black = black }, game = Chess.new(), count = 0 }
+			known(white, "White")
+			known(black, "Black")
+			local men = ServerStorage:FindFirstChild("ForgeKit") and ServerStorage.ForgeKit:FindFirstChild("ArchiveGames")
+			if men and not ReplicatedStorage:FindFirstChild("ChessMen") then -- every screen sets them up itself (Client/Hall)
+				local copy = Instance.new("Folder")
+				copy.Name = "ChessMen"
+				for _, m in men:GetChildren() do
+					if m.Name ~= "ChessTable" then
+						m:Clone().Parent = copy
+					end
+				end
+				copy.Parent = ReplicatedStorage
+			end
+			publish()
+			for side, s in chess.seats do
+				s:GetPropertyChangedSignal("Occupant"):Connect(function()
+					sat(side)
+				end)
+			end
+		end
+		chairs(lobby)
+	end)
+end
+
+return Hall
