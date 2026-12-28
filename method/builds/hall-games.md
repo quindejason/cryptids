@@ -88,3 +88,16 @@ Next: look at the new card, then play: sit, chess against the house, knock on a 
 **Small finds in the hall, written but not played:** a prompt "Knock on the glass" at every whole glass case (three knocks and after a moment something knocks back, at most every 25 seconds a case), and "Type a line" at the desk's typewriter (everybody hears the keys, whoever typed reads one line on a slip: the warning of a monster in the draw, or one of four notes of the archive, which are Claude's wording, not Brady's).
 
 For clicking in a capture: the picture is 1920 wide, the window may be wider (2047 here). Multiply both numbers by window width / 1920, then take 58 off y.
+
+## The second Play run (28 Dec 2026, 12:13 to about 13:05 ET, test copy, main merged in; stopped by the usage limit)
+**Seen working:** chess against the house from the real module on PC and at phone size (board closer, light move dots, own body hidden, words under the stand-up line, waiting card hidden); sitting on a chair and standing up; the typewriter's slip; "Knock on the glass"; the three new lamps on the Looks page; the Cases row and both open files, also while watching a round (key C); the late joiner's card ("A round is running", both choices pressed, with the role taken away on the client only: a real late joiner needs two players); the empty sixth case; `R.errors()` clean throughout.
+
+**Found and fixed:**
+- Sitting with your back to a wall the camera went through it into the dark behind the hall: the walls are pictures in front of unseen `Solid` blocks, and Roblox's camera stops only at what is seen. `Client/Hall` now stops the eyes at `Solid` blocks of six studs and more (RenderStep `HallEyes`). Seen.
+- The wall sheets kept old words: El Silbón's name and place had broken letters and its line still said the whistle sounds far when he is close. New builder `CinemaBuilders/HallSheets` brings the sheets of a laid hall up to date with `Shared/Config`; `Archive` writes capitals with accents, lets the case line shrink to fit and keeps it clear of the stamp. Seen in Edit.
+- The prompt line and the typed slip lay over the lobby's waiting card, the card showed under an open file, El Silbón's four-line card ran into "READ THE FILE >", the shop page gave two reasons at once. Seen fixed.
+- Every lantern (the old two as well) hung in the air in front of the fist in your own hand. `Client/Night` (the max quality thread's file, one hook): the hand closes on the lamp. Seen for the Service light (held by its body). For lanterns with a handle on top the first try hid the lantern behind the arm, the second showed the arm's cut end; the third (arm from `2.2, -1.2, 0.4`, fist at 0.27) is in the repo and **not seen yet**.
+
+**Not seen:** the third lantern hold; Watchman's and Carbide lamps with the new hold; lamps in other players' hands; two people at the chess board, check and mate words, black's side; gamepad; the signs' cards in Play; knock-back; the shop with products on sale.
+
+**For the shared place, once in Edit with a backup:** insert and sort the kits (93847528444758 `ArchiveGames`, 123642204831879 `HandLamps`, 71667971565110 `Archive`), run `ChessTable`, `HallSigns`, `HallSheets`, and `EmptyCase` only after Brady has said yes to its picture.
