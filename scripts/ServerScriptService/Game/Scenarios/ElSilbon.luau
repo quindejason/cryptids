@@ -210,7 +210,7 @@ return function(kit)
 
 	------------------------------------------------------------ 2. a chime for each note of his whistle
 	for _, chime in chimes do
-		kit:noise(chime, false)
+		kit:noise(chime, false, "Chimes")
 		local clear = kit:marker(chime, "Chime", nil, "Chime", true)
 		local t
 		open[chime] = function()

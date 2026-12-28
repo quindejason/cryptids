@@ -104,12 +104,13 @@ local function puff(at, long)
 	local b = View.make("BillboardGui", { Adornee = spot, AlwaysOnTop = true, LightInfluence = 0, Size = UDim2.fromScale(studs * 0.5, studs * 0.5), ResetOnSpawn = false }, View.player.PlayerGui)
 	local parts = {}
 	for i = 1, 3 do
-		parts[i] = View.make("ImageLabel", { AnchorPoint = Middle, Position = UDim2.fromScale(0.35 + 0.15 * i, 0.62 - 0.12 * i), Size = UDim2.fromScale(0.62 + 0.12 * i, 0.62 + 0.12 * i), BackgroundTransparency = 1,
-			Image = View.Art.Puff, ImageColor3 = Warm, ImageTransparency = 0.25 + 0.12 * i, Rotation = math.random(0, 359) }, b)
+		parts[i] = View.make("Frame", { AnchorPoint = Middle, Position = UDim2.fromScale(0.35 + 0.15 * i, 0.62 - 0.12 * i), Size = UDim2.fromScale(0.62 + 0.12 * i, 0.62 + 0.12 * i), BackgroundColor3 = Warm, BackgroundTransparency = 0.1 + 0.1 * i }, b)
+		View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, parts[i])
+		View.make("UIGradient", { Type = "Radial", Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(0.45, 0.55), NumberSequenceKeypoint.new(1, 1) }) }, parts[i])
 	end
 	TweenService:Create(b, TweenInfo.new(long, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.fromScale(studs * 1.7, studs * 1.7), StudsOffsetWorldSpace = Vector3.new(0, 1.1, 0) }):Play()
 	for _, p in parts do
-		TweenService:Create(p, TweenInfo.new(long, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { ImageTransparency = 1, Rotation = p.Rotation + 40 }):Play()
+		TweenService:Create(p, TweenInfo.new(long, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { BackgroundTransparency = 1 }):Play()
 	end
 	task.delay(long, function()
 		b:Destroy()

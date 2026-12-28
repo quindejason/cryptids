@@ -48,10 +48,10 @@ local Looks = {
 	Hall = { indoors = true, clock = 0, moon = 0, ambient = rgb(5, 5, 7), outdoor = rgb(0, 0, 0), density = 0, haze = 0, fog = rgb(0, 0, 0), cover = 0, cloud = rgb(0, 0, 0), saturation = -0.32, tint = rgb(234, 244, 238), contrast = 0.16, exposure = 0.7 },
 	Chupacabra = { clock = 1.4, moon = 1.8, ambient = rgb(24, 25, 34), outdoor = rgb(68, 74, 102), density = 0.46, haze = 5, fog = rgb(70, 66, 74), cover = 0.62, cloud = rgb(120, 124, 150), saturation = -0.2, tint = rgb(255, 246, 234), contrast = 0.12, exposure = 0.75 },
 	Mothman = { mist = 1, clock = 0.6, moon = 1.6, ambient = rgb(20, 25, 32), outdoor = rgb(66, 80, 94), density = 0.5, haze = 6, fog = rgb(70, 82, 88), cover = 0.78, cloud = rgb(96, 112, 126), saturation = -0.34, tint = rgb(236, 246, 248), contrast = 0.12, exposure = 1 },
-	Bigfoot = { mist = 1, torch = 0.8, inside = 8, diffuse = 0.3, specular = 0.4, eyes = 0.3, clock = 2, moon = 1.6, ambient = rgb(19, 24, 24), outdoor = rgb(68, 80, 82), density = 0.5, haze = 6, fog = rgb(66, 78, 74), cover = 0.72, cloud = rgb(98, 112, 116), saturation = -0.3, tint = rgb(240, 248, 238), contrast = 0.12, exposure = 1.15 },
+	Bigfoot = { mist = 1, torch = 0.8, inside = 8, diffuse = 0.3, specular = 0.4, eyes = 0.3, clock = 2, moon = 1.5, ambient = rgb(15, 20, 27), outdoor = rgb(54, 68, 86), density = 0.46, haze = 5, fog = rgb(48, 64, 86), cover = 0.72, cloud = rgb(78, 94, 118), saturation = -0.22, tint = rgb(233, 243, 252), contrast = 0.12, exposure = 1.06 },
 	Yeti = { snow = 0.7, torch = 0.55, diffuse = 0.3, specular = 0.5, eyes = 0.9, near = 0.35, clock = 0.4, moon = 2.1, ambient = rgb(17, 21, 31), outdoor = rgb(60, 73, 104), density = 0.5, haze = 5, fog = rgb(116, 136, 176), cover = 0.86, cloud = rgb(70, 78, 98), saturation = -0.2, tint = rgb(234, 242, 255), contrast = 0.15, exposure = 0.38 },
 	ElSilbon = { rain = 1, diffuse = 0.25, specular = 0.8, lat = 8, clock = 1.2, moon = 3, ambient = rgb(17, 19, 24), outdoor = rgb(66, 74, 88), density = 0.42, haze = 5, fog = rgb(78, 84, 86), cover = 0.62, cloud = rgb(90, 98, 112), saturation = -0.15, tint = rgb(255, 246, 232), contrast = 0.14, exposure = 0.85, eyes = 0.05, near = 0.6 },
-	Wendigo = { storm = 1, torch = 0.6, diffuse = 0.3, specular = 0.5, clock = 0.9, moon = 2.4, ambient = rgb(24, 28, 37), outdoor = rgb(70, 79, 97), density = 0.66, haze = 10, fog = rgb(140, 147, 160), decay = rgb(84, 92, 108), cover = 0.95, cloud = rgb(84, 94, 114), saturation = -0.2, tint = rgb(236, 242, 255), contrast = 0.14, exposure = 0.6, eyes = 0.25 },
+	Wendigo = { storm = 1, torch = 0.7, near = 0.5, diffuse = 0.3, specular = 0.5, clock = 0.9, moon = 2.4, ambient = rgb(24, 28, 37), outdoor = rgb(70, 79, 97), density = 0.66, haze = 10, fog = rgb(140, 147, 160), decay = rgb(84, 92, 108), cover = 0.95, cloud = rgb(84, 94, 114), saturation = -0.2, tint = rgb(236, 242, 255), contrast = 0.14, exposure = 0.6, eyes = 0.25 },
 	Double = { mist = 1, torch = 0.8, inside = 6, diffuse = 0.3, specular = 0.4, eyes = 0.3, clock = 1.2, moon = 2, ambient = rgb(18, 21, 28), outdoor = rgb(62, 72, 90), density = 0.47, haze = 5, fog = rgb(72, 80, 96), cover = 0.66, cloud = rgb(92, 102, 124), saturation = -0.22, tint = rgb(240, 244, 255), contrast = 0.12, exposure = 1.1 },
 	LochNess = { mist = 1, still = true, torch = 0.8, diffuse = 0.3, specular = 0.9, clock = 1.1, moon = 2.2, ambient = rgb(16, 20, 23), outdoor = rgb(50, 60, 68), density = 0.56, haze = 4, fog = rgb(120, 134, 138), cover = 0.8, cloud = rgb(80, 92, 100), saturation = -0.36, tint = rgb(238, 246, 248), contrast = 0.16, exposure = 0.32, eyes = 0.25 },
 	Krampus = { snow = 0.35, still = true, torch = 0.45, diffuse = 0.3, specular = 0.6, clock = 23.4, moon = 1.7, ambient = rgb(15, 18, 27), outdoor = rgb(40, 48, 72), density = 0.36, haze = 3.4, fog = rgb(46, 54, 78), cover = 0.72, cloud = rgb(52, 58, 76), saturation = -0.3, tint = rgb(238, 243, 255), contrast = 0.16, exposure = 0.14, eyes = 0.3 },
@@ -105,7 +105,7 @@ local mist = View.make("ParticleEmitter", {
 -- darker to the eye is turned up by as much.
 local Lamps = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Looks"))
 local HANG = 0.1 -- studs a lantern hangs below the hand
-local function lantern(look, parent)
+local function lantern(look, parent, own) -- own: in your own hand, where it would fill the picture
 	local from = game:GetService("ReplicatedStorage"):FindFirstChild("Lamps")
 	from = from and from:FindFirstChild(look.kit)
 	from = from and from:FindFirstChildWhichIsA("BasePart")
@@ -115,7 +115,19 @@ local function lantern(look, parent)
 	local p = from:Clone()
 	p.Name = "Lantern"
 	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
-	p.Size = from.Size * (look.long / from.Size.Y)
+	local long = look.long * (own and 0.56 or 1)
+	p.Size = from.Size * (long / from.Size.Y)
+	for _, d in p:GetDescendants() do
+		if d:IsA("Light") and not look.glow then
+			d:Destroy()
+		elseif d:IsA("Light") and own then -- only its own glass
+			d.Range, d.Brightness = 3, 1.4
+		elseif d:IsA("Attachment") then
+			d.Position *= long / from.Size.Y
+		elseif d:IsA("ParticleEmitter") and own then -- so near it lay over the roof of the lantern
+			d.Size, d.ZOffset = NumberSequence.new(0.2), 0
+		end
+	end
 	p.Parent = parent
 	return p
 end
@@ -129,7 +141,7 @@ local function dress(t, key, model, pieces)
 	if t.lantern then
 		t.lantern:Destroy()
 	end
-	t.lantern = look.kit and lantern(look, model) or nil
+	t.lantern = look.kit and lantern(look, model, t.own) or nil
 	local plain = look.kit and Lamps.Plain or look
 	for _, piece in pieces do
 		piece.part.Transparency = t.lantern and 1 or 0
@@ -185,7 +197,7 @@ end
 -- The flashlight in your own hand: a model (Client/HandLamp), its glass at the front, the rest behind it along +Z.
 local held = Instance.new("Model")
 held.Name = "HandTorch"
-local mineLook = {}
+local mineLook = { own = true }
 local pieces, lens = HandLamp.make(held)
 if not pieces then -- a place that hasn't got the model yet: the old one, of cylinders
 	pieces = {}
@@ -529,7 +541,8 @@ function Night.step(dt)
 			end
 			t.part.CFrame = t.cf * CFrame.new(0, 0, -0.75)
 		end
-		t.beam.Enabled, t.spill.Enabled = on, on
+		local far = on and (char == mine and firstPerson or not (lamp and Lamps.Lights[lamp] and Lamps.Lights[lamp].glow)) -- a lantern has no beam. Whoever looks out of that face still has to see something
+		t.beam.Enabled, t.spill.Enabled = far, far
 		local strong = look.torch or 1
 		if char == mine and firstPerson then
 			if os.clock() > (t.roofAt or 0) then

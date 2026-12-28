@@ -10,8 +10,8 @@
           behind a redwood, once
      Nobody drives away (Brady, 27 Dec 2026): the film ends where the round begins.
      Between two takes the picture dips to black for half a second and the sound of the next place is there already, so no cut is seen.
-     Config.Cryptids.Bigfoot.Film = the seven "long" together, and Falls there = when the water sinks (Game/Round, Game/Flood): in 4 half of it, back up in the dark
-     and in 5, where no water is seen, and in 7 all of it.
+     Config.Cryptids.Bigfoot.Film = the seven "long" together, and Falls there = when the water sinks (Game/Round, Game/Flood): all of it in 4, back up in the
+     dark between 6 and 7, once more in 7. That dark is a little longer, because the water reaches the players a moment after the server has moved it.
      Jams, pumps, the winches and the dip in the road are found by where they are, and their ground is measured: a small round has numbered them anew (Game/Fit).
      Cuts stay under 240 studs, or the lamps stay dark for two seconds (method/light-after-a-jump.md): that is why it is this jam and this pump.
      Lines nobody has recorded yet stand on the screen without a voice: takes 3, 5 and 6. ]]
@@ -192,6 +192,7 @@ return function(f, Film)
 	------------------------------------------------ 1. a hand in the print
 	local LONG1 = 6.6
 	local PRINT = V3(-143.7, 2.75, 60.8)
+	local LAMP = on(V3(-142.2, 5, 58.1)) + V3(0, 1.42, 0) -- behind the print as we see it: its light comes flat over the edge
 	local function find(t)
 		dim(1, V3(-143, 8, 66), 46, 0.16)
 		if f.cast[you] then
@@ -201,7 +202,7 @@ return function(f, Film)
 			People.stand(f, you, p, V3(-143.4, 0, 60.7), pose)
 			People.reach(f, you, "Right", PRINT + V3(-0.1, 0.16, 0.1), ramp(t, 2.2, 3.7))
 		end
-		f:place("Lantern", V3(-140.9, 3.96, 60.4), deg(0, 20, 0))
+		f:place("Lantern", LAMP, deg(0, 20, 0))
 	end
 
 	------------------------------------------------ 2. stones on the roof, and a drum
@@ -343,7 +344,7 @@ return function(f, Film)
 	end
 
 	------------------------------------------------ 4. a winch and a log jam
-	local LONG4 = 5.2
+	local LONG4 = 4.8
 	local LOOSE = 2.5 -- the logs give way
 	local jam, winch = nearest("Jam", -53, 138), nearest("Winch", -79, 137)
 	local lies, gone = jam:GetPivot(), jam:GetAttribute("Gone") or jam:GetPivot() * CF(0, -9, 0)
@@ -428,7 +429,7 @@ return function(f, Film)
 		crank(you, wheel, still, -360 / TURN * min(t, DOWN), ramp(t, DOWN + 0.1, DOWN + 0.7), spot(trail, 0, 3, 20), t)
 		if f.cast[friend] then -- the first one to go over it
 			local walked = 6 * max(t - DOWN + 0.1, 0)
-			local p, toward = on(spot(trail, 1.2, 1.5, walked - 9)), spot(trail, 0.6, 1, 40)
+			local p, toward = on(spot(trail, 5.6 - 4.6 * ramp(walked, 0, 7), 1.5, walked - 9)), spot(trail, 0.6, 1, 40) -- beside the way, so that we see the boards come down
 			local walks = ramp(t, DOWN - 0.1, DOWN + 0.2)
 			People.stand(f, friend, p, toward, add(mix(add(Stand, breath(t, 2)), People.step(walked / 2.7), walks), HOLD))
 			lantern(friend, trail.LookVector, t)
@@ -436,8 +437,8 @@ return function(f, Film)
 	end
 
 	------------------------------------------------ 7. the road is free, and who is near
-	local LONG7 = 8.6
-	local FALL, STOP, PEEK = 0.6, 4.2, 5.5 -- the water goes, the crickets stop, he leans out
+	local LONG7 = 9
+	local FALL, STOP, PEEK = 0.8, 4.4, 5.7 -- the water goes, the crickets stop, he leans out
 	local EYE = spot(road, -3.2, 5.2, -24)
 	-- The redwood he stands behind: the one next to this place. Its foot is what people bump into
 	local TREE = V3(-81.7, 4, 118.1)
@@ -453,7 +454,8 @@ return function(f, Film)
 		end
 		TREE = best and V3(best[2].X, 4, best[2].Z) or TREE
 	end
-	local behind = ((TREE - EYE) * FLAT).Unit
+	local CLOSE = spot(road, -7, 2.2, -18.7) -- from here we see him
+	local behind = ((TREE - CLOSE) * FLAT).Unit
 	local left = V3(behind.Z, 0, -behind.X) -- as the camera sees it
 	local HIM = TREE + left * 3 + V3(0, 8, 0)
 	local function wait(t)
@@ -471,18 +473,21 @@ return function(f, Film)
 			People.stand(f, you, p, toward, pose)
 			lantern(you, toward - p, t)
 		end
-		-- behind the tree, and then half of him isn't
-		local out = ramp(t, PEEK, PEEK + 1.3)
-		f:put("It", TREE + behind * 4 + left * (4.4 * out - 1.4) + V3(0, 1, 0), EYE)
-		f:pose("It", "Peek")
+		-- behind the tree, and then half of him isn't. Not there at all before: his shoulders are as wide as the trunk
+		if t > PEEK - 0.05 then
+			local out = ramp(t, PEEK, PEEK + 1.3)
+			f:put("It", TREE + behind * 4 + left * (4.5 * out - 0.3) + V3(0, 1, 0), CLOSE)
+			f:pose("It", "Peek")
+		end
 	end
 
 	------------------------------------------------ the camera
 	local fly = {
 		rail({
-			{ 0, V3(-142.8, 4.5, 66), V3(-143.8, 3, 60.9), 46 },
-			{ 4, V3(-143.1, 4.8, 66.6), V3(-143.6, 3.1, 60.8), 47 },
-			{ LONG1, V3(-143, 7, 69.4), V3(-140.6, 3.4, 58.4), 52, rest = true },
+			-- down on the print from the side of the toes, and then up and back, until the machine stands behind him
+			{ 0, V3(-141, 7.6, 64.4), V3(-143.7, 2.8, 60.7), 44 },
+			{ 4, V3(-140.7, 7.9, 64.8), V3(-143.8, 3, 60.6), 45 },
+			{ LONG1, V3(-138.2, 8.6, 68.4), V3(-145.4, 5.2, 59), 52, rest = true },
 		}),
 		rail({
 			{ 0, V3(5.2, 12.6, 143.4), V3(15.4, 14.6, 152.6), 58 },
@@ -496,11 +501,10 @@ return function(f, Film)
 			{ LONG3, spot(road, -2.8, 4.8, -20.5), spot(road, 0.2, 2, WIDE), 40, rest = true },
 		}),
 		rail({
-			-- behind the winch: hands and crank in front, the rope that goes to the logs, the logs and the water
-			{ 0, spot(bank, 6.6, 6.2, -8.4), spot(bank, 1.4, 3, 6), 44, rest = true },
-			{ LOOSE - 0.5, spot(bank, 6, 6.6, -8.2), spot(bank, 1.2, 2.4, 10), 44 },
-			{ LOOSE + 0.7, spot(bank, 3, 7.8, -6.6), spot(bank, 0, -0.2, FAR), 46 },
-			{ LONG4, spot(bank, 2, 8, -5.6), spot(bank, 0, -0.8, FAR), 43, rest = true },
+			-- behind the one at the crank and beside him: hands and crank in front, the rope that goes out to the logs, the logs and the water
+			{ 0, spot(bank, 9.6, 7, -7.6), spot(bank, 1.4, 1.6, 9.6), 44, rest = true },
+			{ LOOSE - 0.3, spot(bank, 9.4, 6.9, -6.9), spot(bank, 1.7, 1.3, 11), 43 },
+			{ LONG4, spot(bank, 9, 7.2, -5.6), spot(bank, 2, 0, 15), 43, rest = true },
 		}),
 		rail({
 			{ 0, spot(works, 6.4, 4.2, 5.2), spot(works, 1.9, 2.2, 0.5), 40, rest = true },
@@ -515,9 +519,10 @@ return function(f, Film)
 		rail({
 			{ 0, EYE, spot(road, 0.4, 2.2, WIDE), 40, rest = true },
 			{ STOP - 0.3, spot(road, -2.6, 4.9, -21), spot(road, 0.2, 2, WIDE), 42, rest = true },
-			{ PEEK, spot(road, -2.4, 5.4, -20.6), HIM, 24, rest = true },
-			{ PEEK + 1.8, spot(road, -2.4, 5.4, -20.4), HIM, 15, rest = true },
-			{ LONG7, spot(road, -2.4, 5.4, -20.4), HIM, 14.6, rest = true },
+			-- a step to the side and down: so he stands before the sky and not before a dark wall
+			{ PEEK, spot(road, -6.6, 2.6, -18.9), HIM, 24, rest = true },
+			{ PEEK + 1.8, CLOSE, HIM, 14.5, rest = true },
+			{ LONG7, CLOSE, HIM, 13.4, rest = true },
 		}),
 	}
 
@@ -611,7 +616,7 @@ return function(f, Film)
 			dark = dips(LONG4),
 			says = { { 0.4, 2.6, "<red>Winch</red> the logs loose" } },
 			focus = { function(t)
-				return 10 + (FAR - 2) * ramp(t, LOOSE - 0.6, LOOSE + 0.3)
+				return 13 + (FAR - 4) * ramp(t, LOOSE - 0.6, LOOSE + 0.3)
 			end, 20, 0.1, 0.1 },
 			lights = {
 				flame(0.4, 24, true),
@@ -672,10 +677,12 @@ return function(f, Film)
 		},
 		{ -- 7. the road is free, and who is near
 			long = LONG7, hand = 0.14, cam = fly[7],
-			dark = dips(LONG7, 0.5, 0.2),
+			dark = function(t)
+				return max(1 - ramp(t, 0.3, 0.8), ramp(t, LONG7 - 0.2, LONG7 - 0.03))
+			end,
 			says = {
-				{ 0.4, 4, "Get it <red>running</red>, get in, and you're <red>out</red>" },
-				{ 4.4, 7.9, "When the <red>crickets</red> go quiet, he is <red>close</red>" },
+				{ 0.6, 4.2, "Get it <red>running</red>, get in, and you're <red>out</red>" },
+				{ STOP + 0.2, 8.1, "When the <red>crickets</red> go quiet, he is <red>close</red>" },
 			},
 			focus = { function(t)
 				return 40 + 6 * ramp(t, STOP, PEEK)
@@ -699,13 +706,13 @@ return function(f, Film)
 					return 0.3 * (1 - 0.92 * ramp(t, STOP - 0.9, STOP))
 				end,
 				River = function(t)
-					return 0.5 * ramp(t, FALL - 0.4, FALL + 0.6) * (1 - ramp(t, 3, STOP - 0.2))
+					return 0.5 * ramp(t, FALL - 0.4, FALL + 0.6) * (1 - ramp(t, 3.2, STOP - 0.2))
 				end,
 				ForestNight = function(t)
-					return (0.2 + 0.6 * ramp(t, 2.6, 4)) * (1 - ramp(t, STOP - 0.1, STOP + 0.15))
+					return (0.2 + 0.6 * ramp(t, 2.8, 4.2)) * (1 - ramp(t, STOP - 0.1, STOP + 0.15))
 				end,
 			},
-			cues = { { 0.5, "ToldBigfootDrive", 1 }, { STOP + 0.25, "ToldBigfootCrickets", 1 }, { PEEK + 0.7, "Twig", 0.4 }, { LONG7 - 0.15, "TreeKnocks", 1 } },
+			cues = { { 0.7, "ToldBigfootDrive", 1 }, { STOP + 0.25, "ToldBigfootCrickets", 1 }, { PEEK + 0.7, "Twig", 0.4 }, { LONG7 - 0.15, "TreeKnocks", 1 } },
 		},
 	}
 end

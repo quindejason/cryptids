@@ -26,7 +26,7 @@ local Do = {
 	Double = "Borrow a face",
 }
 -- The same for the second one, with the key that is its own
-local Do2 = { ElSilbon = "Whistle them slow", Wendigo = "Shriek, and see them breathe", Bigfoot = "Sniff for footprints", Krampus = "Open the list", Yeti = "Dive under the snow" }
+local Do2 = { Double = "Spring at them", ElSilbon = "Whistle them slow", Wendigo = "Shriek, and see them breathe", Bigfoot = "Sniff for footprints", Krampus = "Open the list", Yeti = "Dive under the snow" }
 local Take = { ElSilbon = "Into the sack", Krampus = "Into the basket" } -- somebody hurt is within reach
 -- Sounds of the map that survivors make, and what the monster reads. A word, never a name: it doesn't know who.
 local Known = {
@@ -132,9 +132,12 @@ local function moment(char, id)
 		return "Second", "Burst out", nil, math.clamp(1 - (t - (char:GetAttribute("BurrowAt") or t)) / B.Seconds, 0, 1), near(char, B.Near) ~= nil
 	end
 	local info = View.info()
-	if char:GetAttribute("Masked") then -- the Skinwalker as somebody else: it can't hit anybody like that
+	if char:GetAttribute("Masked") then -- the Skinwalker as somebody else: to hit anybody it jumps out of them
 		local danger = Faces.danger()
-		return (danger or near(char, info.Reach + 6)) and "Ability" or nil, "Turn back", danger, nil, danger ~= nil
+		if not danger and near(char, info.Burst.Far) then
+			return "Attack", "Tear out of the skin"
+		end
+		return danger and "Ability" or nil, "Turn back", danger, nil, danger ~= nil
 	end
 	if (char:GetAttribute("AttackReadyAt") or 0) <= t then
 		local who = near(char, info.Reach + 4)

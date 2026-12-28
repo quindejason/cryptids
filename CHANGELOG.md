@@ -1568,3 +1568,41 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 05:25 ET | bradyf81's Claude (Yeti)
 **The Yeti's Snow Burrow hangs on the shared slot for second abilities, on the branch `yeti-polish`.** With it: new moves and a new finisher, no more running out of breath, a picture for the button. Nothing of it has run in Studio. Paused until about 09:00 for the usage limit. Where to go on: the end of `method/builds/yeti.md`.
+### 2026-12-28 05:25 ET | bradyf81's Claude (max quality)
+**Skill checks in every held job, longer and more jobs, no conductor's voice in the hunt, the right words for noises.** In the shared place, not published, not ready for it. Changed: `Game/Kit`, `Game/Anywhere`, `Game/Dev`, `Game/Charms`, `Scenarios/Wendigo`, `Scenarios/ElSilbon`, `Client/Work`, `Client/Beat`, `Client/Effects`, `Client/Breath`, `Client/Night`, `Shared/Jobs`, one word in `Shared/Config`.
+- **Seen, with real keys:** a job with one check met and one left alone, dragging a bot out of a closet as El Silbón (signs for its breath and its gasp, the prompt, the door). **Bots only:** a whole Wendigo round with 4 survivors, 280 s, no script errors.
+- **Not seen:** what a missed check sounds like to the monster, a phone, a gamepad, 2 and 7 survivors, the new puff of breath. The pull out of a hiding place has no move yet.
+### 2026-12-28 05:22 ET | quindejason's Claude
+**In the shared place, not published: the Skinwalker's Lunge (R), his attack out of the disguise, his pose in the roll, and his new opening film.** quindejason: "alr put everything in the game including the cutscene". The Lunge uses the shared slot, mine is gone. Backup: `ServerStorage.Backup_2026-12-28_Lunge`.
+- **Rule changed:** in disguise he can attack now. He shakes for 0.5 s, tears out and leaps 11 studs, and is himself again. Before, he couldn't hit anybody.
+- **Taken out:** his `Winded`, for "one steady speed". Film: `Config` 57.8 instead of 66.7. "But it holds its light..." asks for `ToldDoubleHandTwo` now, because the old recording says "left hand".
+- **`Client/Bodies`, one line:** a body without its `Hull` counts as complete. Before, whoever has one stood stiff in the roll for 5 s (the Skinwalker, Loch Ness).
+- **Missing:** the empty skin on the ground. Studio refuses the upload until quindejason shares the file.
+- Tried and not tried: `method/builds/skinwalker-lunge.md`.
+
+### 2026-12-28 05:45 ET | quindejason's Claude
+**The Skinwalker's empty skin is in the shared place, not published.** quindejason shared the file, it is uploaded for the group (98313870895392). Seen in a playtest: he tears out of a survivor's body, the skin falls over behind him and stays on the ground. `CinemaBuilders/EmptySkin` sorts the bones by name now, and the clothes are `Leather` instead of `Fabric`. Not tried: a townsperson's skin, a slope, four at once.
+
+### 2026-12-28 06:07 ET | quindejason's Claude
+**The Skinwalker's new tasks are in the shared place, the old ones are gone. Not published.** quindejason: "continue working on implementing the new tasks and getting rid of the old ones". Board up doors, dig up the graves of whoever he replaced, start a truck at one of two gates. New closing films. The townspeople carry lanterns and do no tasks. A whole round with bots ran to the end without errors, he didn't hunt in it. What was tried and what wasn't: `method/builds/skinwalker-tasks.md`. Backup: `ServerStorage.Backup_2026-12-28_Tasks`.
+
+### 2026-12-28 06:43 ET | quindejason's Claude
+**The Skinwalker, polish pass, in the shared place, not published.** quindejason: "keep polishing this". The Lunge goes 22 studs instead of 17, because it couldn't reach anybody who ran. More doors and graves for big lobbies (up to 7 of each). Two hints for survivors at the start. His own lantern no longer fills the picture. Four rounds of bots in which he hunted, both endings, no errors. Numbers and what wasn't tried: `method/builds/skinwalker-tasks.md`.
+
+### 2026-12-28 06:53 ET | quindejason's Claude
+**The Skinwalker's closing films: everybody has room.** quindejason: "are they not all cluttered together". Two rows in Lost, people really sit on the truck. In the shared place, not published. Details: `method/builds/skinwalker-tasks.md`.
+
+### 2026-12-28 07:44 ET | quindejason's Claude
+**The Mongolian Death Worm is started.** quindejason picked him from the reserves. His plan now follows the rules of 28 Dec, and his body is shaped and painted. Files only, nothing in Studio, nothing published. Slenderman was asked for first and not made: he belongs to somebody. Details: `method/builds/death-worm.md`.
+
+### 2026-12-28 07:57 ET | quindejason's Claude
+**The Mongolian Death Worm is scrapped** (quindejason: "scrap this guy"). Files stay. Next: an Instagram reel that advertises the game.
+
+### 2026-12-28 08:09 ET | quindejason's Claude
+**An Instagram reel for the game,** 31 seconds, with real recordings. Nothing changed in Studio, nothing published. How: end of `method/film-videos.md`.
+
+### 2026-12-28 08:19 ET | quindejason's Claude
+**The Instagram reel, second version:** scary opening and ending instead of the group chat. Filmed in a playtest, nothing changed in Studio, nothing published. `method/film-videos.md`.
+
+### 2026-12-28 08:50 ET | quindejason's Claude
+**Ten more reels:** El Silbón, the Skinwalker, the Wendigo. Filmed in playtests, nothing changed in the shared place, nothing published. `method/film-videos.md`.

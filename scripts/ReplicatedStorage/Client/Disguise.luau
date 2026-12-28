@@ -11,6 +11,7 @@ local View = require(script.Parent.View)
 local Bodies = require(script.Parent.Bodies)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
+local Getaway = require(script.Parent.Getaway)
 
 local Action = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Action")
 
@@ -90,6 +91,13 @@ end
 
 local back -- since when it is on its way back into its own body
 function Disguise.unfolds(char, how)
+	if how == "burst" then -- Client/Pounce shows it: there is nothing to unfold
+		gone, back = nil, nil
+		fade(char, 0)
+		flakes(char, 60)
+		Disguise.burst(char)
+		return
+	end
 	if gone == char then
 		back = os.clock() - 0.2 -- its body shows itself (step) when it has been put into the fold: a frame earlier it still stands
 	else
@@ -102,9 +110,7 @@ function Disguise.unfolds(char, how)
 	end
 	if char.PrimaryPart then
 		Sounds.at("DoubleUnfold", char.PrimaryPart, 1, 70)
-		if how ~= "burnt" then -- then it screams already (Scenarios/Double)
-			task.delay(0.5, Sounds.at, "DoubleRoar", char.PrimaryPart, 1, 230)
-		end
+		task.delay(0.5, Sounds.at, "DoubleRoar", char.PrimaryPart, 1, 230)
 		local far = (workspace.CurrentCamera.CFrame.Position - char.PrimaryPart.Position).Magnitude
 		Eyes.shake = math.max(Eyes.shake, 0.9 * math.clamp(1 - far / 45, 0, 1))
 	end
@@ -147,6 +153,7 @@ local function breathe(now)
 end
 
 function Disguise.step() -- last of all, so that nobody else shows the body again
+	Getaway.step()
 	local char, now = View.cryptid(), os.clock()
 	if not (char and char:GetAttribute("CryptidId") == "Double") then
 		gone = nil
