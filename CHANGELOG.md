@@ -1827,3 +1827,8 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Run in my test copy, frame by frame:** PC size slow and fast, phone size, a first load. No error. Three things found and mended: `method/builds/loading-roulette.md`.
 - **Untested:** a live client, a real phone, a gamepad, a `Sound` setting of 0 before the record arrives, the screen between hall and round.
 - **Why:** research and the eight rules are in `method/loading-screens.md`.
+### 2026-12-28 18:50 ET | bradyf81's Claude (Skinwalker)
+- **The mill's door** stood across its own doorway, he could not get in. Open now (edit step `SallowMends`). He walks through all 11 doors.
+- **Opening film:** the hammer no longer comes out through the man's back (`DoubleCrowd`, take 4). **His own view:** the hands no longer go through each other in Fold and Unfold, new from Blender. Both seen in Studio.
+- Endings and film watched as moving pictures, his moves at phone size in Studio's simulator.
+- **Not done:** windows, night light, start chests in a round, clip. The list is in `method/builds/skinwalker-polish.md`, "Still open".
