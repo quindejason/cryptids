@@ -2,7 +2,8 @@
      Two kinds of work on one line of poles that runs round the whole valley, in any order (Game/Anywhere, plan/other-four/2-yeti-tasks.md): blast a slide off the
      line, or join the torn wires on a pole. Then push the plunger at one of the two tunnels and run through it. The mission before this one: archive/scripts/Yeti-first-mission.
      The Yeti is a person, and nothing here counts on him doing anything:
-       - tonight's work is one connected piece of the line, so nobody has to search, him included, and in a small lobby it isn't the whole map
+       - tonight's work lies as far apart as the valley allows, and nothing is marked before somebody has seen it with their own eyes. The wire leads from one to the next,
+         and where the line is torn its lamps are dark
        - a slide that goes up is loud and he sees where. Whoever stands too near is thrown down, him too: that makes it a trap
        - two blasting boxes, 328 studs apart, one pair of hands is enough for either, and what is done there stays done ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,6 +12,7 @@ local Actors = require(Game.Actors)
 local Anywhere = require(Game.Anywhere)
 local Combat = require(Game.Combat)
 local Leave = require(Game.Leave)
+local Roosts = require(Game.Roosts)
 local Effect = ReplicatedStorage.Remotes.Effect
 
 local FUSE, WARN = 4, 24 -- seconds from the match to the blast, and who is told to get away from it (studs)
@@ -55,42 +57,71 @@ return function(kit)
 		lamps(place, true)
 	end
 
-	---------------------------------------------------------------- tonight's piece of the line
-	local ring = {}
+	---------------------------------------------------------------- tonight's places
+	-- As far from each other as they can be (Brady, 28 Dec 2026), so that nobody guards two of them at once. The three best ways to spread them, one by chance
+	local kinds = { {}, {} } -- slides, torn wires
 	for _, p in props:GetChildren() do
-		local n = p:GetAttribute("Ring")
-		if n then
-			ring[n] = { part = p, kind = p.Name:match("^Slide") and 1 or 2 }
+		if p:GetAttribute("Ring") then
+			local kind = p.Name:match("^Slide") and 1 or 2
+			table.insert(kinds[kind], { part = p, kind = kind })
 		end
 	end
-	local count = math.min(2 * (jobs.need + jobs.spares), #ring)
-	local middle, people = Vector3.zero, Actors.survivors()
-	for _, s in people do
-		middle += s.root.Position / math.max(1, #people)
-	end
-	local starts = {}
-	for i = 1, #ring do
-		local far = 0
-		for k = 0, count - 1 do
-			far += away(ring[(i + k - 1) % #ring + 1].part.Position, middle) / count
+	local function choices(list, n) -- every way to take n of them
+		local out = {}
+		local function pick(from, had)
+			if #had == n then
+				table.insert(out, table.clone(had))
+				return
+			end
+			for i = from, #list - (n - #had) + 1 do
+				table.insert(had, list[i])
+				pick(i + 1, had)
+				table.remove(had)
+			end
 		end
-		table.insert(starts, { i, far })
+		pick(1, {})
+		return out
 	end
-	table.sort(starts, function(a, b)
-		return a[2] < b[2]
+	local function spread(set) -- the two that are closest count most, then how far each one is from its nearest
+		local least, all = math.huge, 0
+		for i, p in set do
+			local near = math.huge
+			for k, q in set do
+				if i ~= k then
+					near = math.min(near, away(p.part.Position, q.part.Position))
+				end
+			end
+			least, all = math.min(least, near), all + near / #set
+		end
+		return least + 0.5 * all
+	end
+	local count = jobs.need + jobs.spares
+	local sets = {}
+	for _, x in choices(kinds[1], math.min(count, #kinds[1])) do
+		for _, y in choices(kinds[2], math.min(count, #kinds[2])) do
+			local set = table.move(y, 1, #y, #x + 1, table.clone(x))
+			table.insert(sets, { set, spread(set) })
+		end
+	end
+	table.sort(sets, function(a, b)
+		return a[2] > b[2]
 	end)
-	local first = starts[kit.rng:NextInteger(1, 4)][1] -- not far from where they begin, and not always the same
 	local open = {} -- what is still to do
-	for k = 1, #ring do
-		local place = ring[(first + k - 2) % #ring + 1]
-		if k <= count then
-			open[place] = true
-			lamps(place, false)
-		else
-			whole(place)
-			if place.kind == 1 then
-				place.part.Rock:Destroy()
-				place.part.Crate:Destroy()
+	for _, place in sets[kit.rng:NextInteger(1, math.min(3, #sets))][1] do
+		open[place] = true
+	end
+	local ring = {}
+	for _, list in kinds do
+		for _, place in list do
+			table.insert(ring, place)
+			if open[place] then
+				lamps(place, false)
+			else
+				whole(place)
+				if place.kind == 1 then
+					place.part.Rock:Destroy()
+					place.part.Crate:Destroy()
+				end
 			end
 		end
 	end
@@ -145,7 +176,7 @@ return function(kit)
 	end
 	for place in table.clone(open) do
 		local slide = place.kind == 1
-		place.clear = kit:marker(place.part, slide and "Rockslide" or "Torn wires", nil, slide and "Dynamite" or "Wire", true) -- he sees them too: where there is work, somebody comes
+		place.clear = kit:marker(place.part, slide and "Rockslide" or "Torn wires", nil, slide and "Dynamite" or "Wire", true, { seen = 75 }) -- a survivor has to find it first (Client/Seen). He knows all of them: where there is work, somebody comes
 		place.task = kit:task(place.part, {
 			action = slide and "Blast the slide" or "Join the wires", object = slide and "Rockslide" or "Torn wires", job = slide and "Blast" or "Wires", range = 10,
 			step = slide and function(n)
@@ -183,6 +214,7 @@ return function(kit)
 		return out
 	end
 	Anywhere.scent(kit)
+	Roosts(kit) -- choughs on the praying walls fly up where somebody runs
 	jobs:wait()
 
 	---------------------------------------------------------------- the plunger, and out

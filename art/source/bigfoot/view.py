@@ -51,9 +51,68 @@ def beat(k):
     return {"Left": left, "Right": b, "Cam": (9, 1.6 * s, 1.8 * s, 0, .10, 0)}
 
 
+def aimed(t, low):
+    """While he drags somebody out the game turns the camera down to them (Client/Drag, aim), never lower than 4.5 studs under his eyes. Degrees."""
+    import numpy as np
+    import limb, moves
+    up, ahead = (HEIGHT - limb.G) * moves.SIZE, AHEAD * moves.SIZE
+    at = moves.hider(min(max(t, 0), moves.PULL["hit"]), low)((0, 1, 0) if not low else (0, 0, 0)) * moves.SIZE
+    k = min(max(t / moves.PULL["brace"], 0), 1)
+    return -float(np.degrees(np.arctan2(min(up - at[1] - (1 if low else 0), 4.5), -at[2] - ahead))) * k * k * (3 - 2 * k)
+
+
+def eyes(t, cam, low):
+    """How the camera is turned then, and where it is, from the middle of his body."""
+    import limb
+    return turned((aimed(t, low), 0, 0)) @ turned(cam), (cam[3], HEIGHT - limb.G + cam[4], cam[5] - AHEAD)
+
+
+def track(keys, t):
+    import limb
+    n, out = len(keys[0][1]), []
+    for i in range(0, n, 3):
+        out += limb.value([(k[0], (tuple(k[1][i:i + 3]) + (0, 0, 0))[:3]) for k in keys], t)
+    return tuple(float(q) for q in out[:n])
+
+
+def dragging(low):
+    """Pull and PullLow through his own eyes. While a hand holds something it is where his body has it (moves.py): the right one on their shoulder, the left one on the thing or on the ground."""
+    import numpy as np
+    import limb, moves
+    unit = lambda v: np.array(v, float) / np.linalg.norm(v)
+    if low:
+        cam = [(.08, (-2, 0, 0, 0, -1.0, .1)), (.20, (0, -3, -3, 0, -3.9, .1)), (.32, (0, -2, -8, .05, -4.1, 0)), (.46, (-2, 6, -9, .10, -4.25, -.2)), (.56, (-1, 5, -6, .10, -4.1, .2)), (.72, (3, -3, 2, 0, -2.6, .55)), (.92, (3, -5, 3, 0, -1.0, .2)), (1.08, (-3, -2, 2, 0, -.6, .1)), (1.30, (0, 0, 0, 0, -.15, 0))]
+        spot, ends, put = (.80, .55, -.60), (.86, 1.24, .02), (-1.80, -4.12, -2.95)
+        point, face, lay, grip = (-.12, -1, -.22), (-.10, .22, -1), (-.1, -.55, -1), (1, 0)
+    else:
+        cam = [(.08, (-1, 0, 0, 0, -.12, 0)), (.20, (2, -4, -2, -.10, -.45, -.10)), (.42, (3, 6, -7, .15, -1.05, -.35)), (.48, (2, 6, -7, .15, -1.10, -.35)), (.60, (3, 5, -5, .10, -1.15, .05)), (.76, (6, -5, 3, 0, -.80, .45)), (.92, (3, -6, 3, 0, -.65, .15)), (1.08, (-3, -3, 2, 0, -.45, .10)), (1.30, (0, 0, 0, 0, -.12, 0))]
+        spot, ends, put = (.86, 1.24, .02), (.86, 1.24, .02), (-1.85, .60, -3.75)
+        point, face, lay, grip = (.10, .90, -.35), (-.15, .35, .95), (-.12, -.62, -.95), (.18, .8)
+    def seen(palm, way, back, t, g):
+        R, eye = eyes(t, track(cam, t), low)
+        d = unit(way)
+        return (*(R.T @ (np.array(palm, float) - d * limb.PALM - eye)), *(R.T @ d), *(R.T @ unit(back)), *g)
+    def right(t):
+        e, _, up = moves.gone(t)
+        over = up if low else 1
+        close = min(max((t - .425) / .04, 0), 1)
+        return seen(moves.hider(t, low)(np.array(spot) + (np.array(ends) - spot) * e), np.array(lay) + ((-.02, -.10, .05) if low else (0, 0, 0)) * np.array(over), (.45, .85, -.25), t, (.05 + .68 * close, .8 * (1 - close)))
+    def left(t):
+        return seen(np.array(put) - (0, 0, moves.STEP / moves.SIZE * moves.gone(t)[0]), point, face, t, grip)
+    let, rest = .56, both(1.20, -1.20, -2.10, -.18, -.50, -.85, .62, .52, -.55, .30, .15)
+    R = [(.08, (1.30, -1.30, -1.85, -.2, -.45, -.88, .65, .55, -.5, .3, .3)), (.20, (1.50, -1.15, -1.55, -.25, 0, -.97, .75, .60, -.10, .08, .8)), (.33, (1.38, -1.08, -1.85, -.18, 0, -1, .78, .60, 0, 0, 1))]
+    R += [(q, right(q)) for q in (.43, .46, .50, .54, .58, .62, .66, .70, .74, .78, .82, .87, .92)] + [(1.02, (.95, -.95, -2.45, -.10, -.02, -1, .80, .60, 0, .05, .8)), (1.24, rest["Right"])]
+    L = [(.08, (-1.30, -1.05, -2.10, .1, -.2, -.97, -.6, .75, -.2, .3, .3))] + [(q, left(q)) for q in (.20, .26, .32, .38, .43, .46, .50, let)]
+    L += [(.74, (-1.50, -.80, -1.95, .10, -.20, -.95, -.60, .70, -.20, .30, .3)), (.95, (-1.35, -1.00, -2.10, .10, -.30, -.95, -.60, .70, -.25, .25, .3)), (1.24, rest["Left"])]
+    r3 = lambda v: tuple(round(float(q), 3) for q in v)
+    times = sorted({k[0] for k in R + L + cam if k[0] <= 1.30})
+    return [(0, {})] + [(q, {"Left": r3(track(L, q)), "Right": r3(track(R, q)), "Cam": r3(track(cam, q))}) for q in times] + [(1.55, {})]
+
+
+AHEAD = 1.5
 VIEW = {
     "Eye": (0, 4.14, -.98),                 # in the body: from the root part
-    "Height": HEIGHT, "Ahead": 1.5,            # where the camera is in the game: above the ground, and in front of the root part
+    "Height": HEIGHT, "Ahead": AHEAD,            # where the camera is in the game: above the ground, and in front of the root part
     "Pole": (1.25, -.75, .25),              # his elbows go out to the sides, like a gorilla's
     "Keep": ("LeftArmFur", "RightArmFur"),
     "Lets": 2.10,                           # when his hands let go
@@ -118,19 +177,9 @@ VIEW = {
         ]},
         "Beat": {"long": 1.95, "blendIn": .10, "blendOut": .4, "keys": [(0, {}), (.16, {"Cam": (-7, 0, 0, 0, -.35, 0), **both(1.15, -1.30, -1.75, -.2, -.5, -.8, .6, .5, -.6, .5, 0)}), (.31, {**both(1.0, -.62, -1.70, -.55, .40, -.70, .30, .40, -.87, 1, 0), "Cam": (7, 0, 0, 0, .10, 0)})]
                  + [(round(.40 + i * .112, 3), beat(i % 2 == 0)) for i in range(11)] + [(1.95, {})]},
-        # leans on it, looks in, the right arm goes in, and back out with somebody at the end of it. The moments are those of PULL in moves.py
-        "Pull": {"long": 1.55, "blendIn": .10, "blendOut": .35, "keys": [
-            (0, {}),
-            (.20, {"Left": (-1.30, .02, -2.45, .10, .62, -.78, -.25, .62, .75, .12, .8), "Right": (1.45, -1.05, -1.60, -.25, .15, -.95, .75, .60, -.10, .05, .8), "Cam": (-5, -4, -2, -.10, -.35, -.10)}),
-            (.42, {"Left": (-1.42, .22, -1.95, .10, .62, -.78, -.25, .62, .75, .12, .8), "Right": (.98, -1.52, -2.92, -.12, -.02, -1, .80, .60, 0, .05, .8), "Cam": (-17, 6, -7, .15, -1.05, -.95)}),
-            (.47, {"Left": (-1.42, .22, -1.95, .10, .62, -.78, -.25, .62, .75, .12, .8), "Right": (.96, -1.52, -2.95, -.12, -.02, -1, .80, .60, 0, .72, 0), "Cam": (-18, 6, -7, .15, -1.08, -.98)}),
-            (.60, {"Left": (-1.38, .15, -2.05, .10, .60, -.80, -.25, .62, .75, .12, .8), "Right": (.95, -1.50, -2.86, -.12, .02, -1, .80, .60, 0, .75, 0), "Cam": (-17, 5, -5, .10, -1.10, -.75)}),
-            (.78, {"Left": (-1.40, -.70, -2.05, .10, -.20, -.95, -.60, .70, -.20, .25, .3), "Right": (.82, -1.06, -2.55, -.14, .10, -1, .82, .55, .05, .78, 0), "Cam": (-6, -5, 3, 0, -.55, .20)}),
-            (.93, {"Left": (-1.30, -.95, -2.15, .10, -.25, -.95, -.60, .72, -.25, .25, .3), "Right": (.78, -.90, -2.45, -.14, .14, -1, .82, .55, .05, .78, 0), "Cam": (-2, -7, 3, 0, -.25, .42)}),
-            (1.08, {"Left": (-1.28, -1.10, -2.10, .12, -.35, -.92, -.60, .66, -.35, .25, .2), "Right": (.74, -.82, -2.42, -.14, .05, -1, .80, .60, 0, .70, 0), "Cam": (-6, -4, 2, 0, -.40, .25)}),
-            (1.24, {**both(1.20, -1.20, -2.10, -.18, -.50, -.85, .62, .52, -.55, .25, .2), "Cam": (-3, -1, 0, 0, -.25, .1)}),
-            (1.55, {}),
-        ]},
+        # somebody is dragged out of where they hid: at chest height, and from under something
+        "Pull": {"long": 1.55, "blendIn": .10, "blendOut": .35, "keys": dragging(False)},
+        "PullLow": {"long": 1.55, "blendIn": .10, "blendOut": .35, "keys": dragging(True)},
         # something heavy: down for it, over his head, and away
         "Hurl": {"long": 2.2, "blendIn": .12, "blendOut": .45, "keys": [
             (0, {}),

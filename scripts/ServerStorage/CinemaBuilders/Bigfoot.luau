@@ -1857,7 +1857,7 @@ return function(centre, id, only)
 	---------------------------------------------------------------- where people, things and cameras go
 	for i = 1, 10 do
 		local a = i / 10 * math.pi * 2
-		b:point(b.points.SurvivorSpawns, tostring(i), 72 + math.cos(a) * 9.6, 121 + math.sin(a) * 8.8)
+		b:point(b.points.SurvivorSpawns, tostring(i), 72 + math.cos(a) * 11, 121 + math.sin(a) * 10.2)
 	end
 	b:point(b.points, "CryptidSpawn", -16, -208)
 	b:spread("Items", { -- outside. Those in the houses are added below

@@ -516,6 +516,10 @@ end
 -- quiet: a pounce asks again and again, and only what it really catches counts.
 function Combat.attack(c, quiet, low)
 	local now = os.clock()
+	if c.burrow then -- under the snow this key brings him up
+		Combat.Second.Yeti.stop(c)
+		return false
+	end
 	if c.mask and Combat.burst and not quiet and canAct(c, now) then -- the Skinwalker jumps out of the skin it wears (Game/Pounce)
 		return Combat.burst(c)
 	end
@@ -1244,6 +1248,7 @@ do
 	local T = { cast = cast, begins = begins, lands = lands, setReady = setReady }
 	Combat.Second.Wendigo = require(script.Parent.Hunger)(Combat, T)
 	Combat.Second.ElSilbon = require(script.Parent.Chill)(Combat, T)
+	Combat.Second.Yeti = require(script.Parent.Burrow)(Combat, T)
 end
 function Combat.second(c)
 	local now, id = os.clock(), State:GetAttribute("Cryptid")

@@ -4,6 +4,7 @@ A gorilla on its hind legs: knees never straight, the trunk rolls over the foot 
 He weighs as much as a small car. Nothing about him is quick until it is.
 Moves of the whole body are written as tracks, one for every part with times of its own, and hands as places (limb.py): hips first, ribs 0.04 to 0.06 seconds
 later, arms after them, and the head stays on whoever he looks at (Head is seen from the ground, not from the neck)."""
+import math
 import limb
 
 WHO, ROAR = "Bigfoot", "Bellow"
@@ -152,27 +153,96 @@ def sniff():
 PULL = {"brace": .20, "grip": .46, "hit": .92, "up": 1.25}    # the left hand is on the thing, the right one has them, they stand in front of him, his hands are free
 
 
+FAR, STEP, AHEAD, SIZE = 5, 2.4, 4.5, 1.15                         # Shared/Drag, in studs: how far away they are in there, how far he goes back, how far away they stand then. SIZE: how big he is in the game
+
+
+def gone(t):
+    """0-1: how far the way out is done, and the same without the slow start (Shared/Drag)."""
+    k = min(max((t - PULL["grip"]) / (PULL["hit"] - PULL["grip"]), 0), 1)
+    ease = lambda q: min(max(q, 0), 1) ** 2 * (3 - 2 * min(max(q, 0), 1))
+    e = ease(k ** 1.3)
+    return e, k, ease((e - .5) / .5)
+
+
+def hider(t, low=False):
+    """The one he drags out, seen from him: where a point of them is (theirs in studs: x = his right, y up, z towards him), in his own measure. Low: flat on the floor, head towards
+    him, first along the floor and in the second half up (Drag.rise)."""
+    import numpy as np
+    e, k, up = gone(t)
+    lean = math.sin(math.pi * k ** .8)
+    turn = limb.ang(26 * lean) @ limb.ang(90 * (1 - e) if low else 0)
+    mid = np.array((0, (.75 + 2.25 * up) if low else 3 + .45 * lean, -(FAR + (AHEAD - FAR) * e)))
+    return lambda q: (mid + turn @ np.asarray(q, float)) / SIZE - (0, limb.G, 0)
+
+
+def onto(first, spot, last, ends=None, low=False):
+    """His right hand: its own way there, then on one spot of them until he lets go, then its own way back. ends = where it has slipped to by then."""
+    import numpy as np
+    a, b = np.array(spot, float), np.array(ends or spot, float)
+    grip, hit = PULL["grip"], PULL["hit"] + .02
+    at = lambda t: hider(t, low)(a + (b - a) * gone(t)[0])
+    first, last = first + [(grip, tuple(at(grip)))], [(hit, tuple(at(hit)))] + last
+    return lambda t: limb.value(first, t) if t < grip else at(t) if t <= hit else limb.value(last, t)
+
+
+def leaning(first, last, until=.60):
+    """His left hand: where it was put it stays, while the rest of him goes back, until the arm is long."""
+    import numpy as np
+    at = lambda t: np.array(limb.value(first, t), float) - (0, 0, STEP / SIZE * gone(t)[0])
+    last = [(until, tuple(at(until)))] + last
+    return lambda t: at(t) if t <= until else limb.value(last, t)
+
+
 def pull():
-    """Out of a hiding place: he leans on it with the left hand and looks in, the right arm goes in to the shoulder and closes. Then he lets himself go back:
-    his weight pulls, the arm is only the rope, and the elbow bends last. It ends where the finisher begins (both of them in front of him, 3.3 studs away)."""
+    """Out of a hiding place: he leans on it with the left hand and looks in, the right arm goes in and closes on a shoulder. Then his weight goes back and down, the arm is only
+    the rope, and the one on it comes after him. He sets them on their feet, bowed over them, and lets go."""
     tr = {
-        "Hips": [(.12, (-12, 4, 0)), (.24, (-20, 10, -2)), (.40, (-30, 17, -5)), (.47, (-31, 18, -5)), (.57, (-29, 15, -4)), (.72, (-10, -4, 2)), (.90, (0, -14, 3)), (1.02, (-5, -11, 2)), (1.28, (-9, -3, 0))],
-        "Waist": [(.12, (-14, 3, 0)), (.25, (-20, 8, 0)), (.42, (-28, 20, -8)), (.48, (-29, 22, -8)), (.62, (-29, 20, -6)), (.78, (-10, -2, 2)), (.94, (3, -15, 3)), (1.06, (-6, -13, 2)), (1.30, (-14, -4, 0))],
-        "Head": [(.12, (-14, 0, 0)), (.25, (-20, -4, 8)), (.42, (-14, 6, 14)), (.50, (-12, 8, 14)), (.62, (-8, 6, 8)), (.80, (-6, 0, 0)), (.96, (-10, 4, 0)), (1.12, (-14, 3, 5)), (1.30, (-10, 0, 3))],
-        "Shift": [(.12, (0, -.03, -.01)), (.25, (0, -.07, -.03)), (.42, (.012, -.145, -.07)), (.49, (.012, -.150, -.07)), (.60, (.008, -.165, -.02)), (.76, (0, -.09, .045)), (.92, (-.006, -.035, .060)), (1.04, (-.004, -.060, .045)), (1.30, (0, -.03, .01))],
-        "Knees": [(.12, (.35, 0, 0)), (.42, (.5, 0, 0)), (.60, (.6, 0, 0)), (.95, (.4, 0, 0)), (1.3, (.35, 0, 0))],
+        "Hips": [(.12, (-12, 4, 0)), (.24, (-20, 10, -2)), (.40, (-28, 16, -5)), (.47, (-29, 17, -5)), (.57, (-25, 13, -4)), (.72, (-12, -3, 2)), (.82, (-12, -8, 3)), (.93, (-19, -7, 2)), (1.03, (-17, -5, 2)), (1.28, (-9, -2, 0))],
+        "Waist": [(.12, (-14, 3, 0)), (.25, (-20, 8, 0)), (.42, (-26, 18, -7)), (.48, (-27, 20, -7)), (.62, (-26, 17, -5)), (.78, (-17, -3, 2)), (.95, (-24, -9, 3)), (1.06, (-20, -7, 2)), (1.30, (-14, -2, 0))],
+        "Head": [(.12, (-14, 0, 0)), (.25, (-20, -4, 8)), (.42, (-14, 6, 14)), (.50, (-12, 8, 14)), (.62, (-10, 6, 8)), (.80, (-4, 0, 0)), (.96, (-12, 4, 0)), (1.12, (-14, 3, 5)), (1.30, (-10, 0, 3))],
+        "Shift": [(.12, (0, -.03, -.01)), (.25, (0, -.07, -.03)), (.42, (.012, -.125, -.05)), (.49, (.012, -.135, -.05)), (.60, (.008, -.165, 0)), (.74, (0, -.150, .040)), (.92, (-.004, -.085, .020)), (1.04, (-.004, -.080, .015)), (1.30, (0, -.02, 0))],
+        "Knees": [(.12, (.35, 0, 0)), (.42, (.5, 0, 0)), (.60, (.6, 0, 0)), (.95, (.45, 0, 0)), (1.3, (.35, 0, 0))],
         "Jaw": [(.12, (0, 0, 0)), (.42, (.12, 0, 0)), (.60, (.15, 0, 0)), (.78, (.65, 0, 0)), (1.0, (.4, 0, 0)), (1.3, (.12, 0, 0))],
-        "LeftStep": [(.10, (.10, .5, 4)), (.26, (.15, 1.35, 6)), (1.0, (.15, 1.35, 6)), (1.3, (.05, .4, 2))],
-        "RightStep": [(.12, (.05, -.1, 6)), (.46, (.10, -.35, 10)), (.52, (.10, -.35, 10)), (.72, (.30, -1.30, 20)), (1.05, (.30, -1.30, 20)), (1.34, (.08, -.3, 6))],
+        "LeftStep": [(.10, (.10, .5, 4)), (.26, (.15, 1.15, 6)), (.50, (.15, 1.15, 6)), (.95, (.12, .6, 5)), (1.3, (.05, .2, 2))],
+        "RightStep": [(.12, (.05, -.1, 6)), (.26, (.10, -.35, 10)), (.52, (.10, -.35, 10)), (.90, (.16, -.6, 14)), (1.34, (.06, -.1, 6))],
     }
-    right = [(.12, (1.95, -.9, -1.6)), (.24, (2.1, -.9, -2.2)), (.33, (1.25, -1.15, -4.1)), (.42, (.62, -.95, -5.25)), (.47, (.60, -1.0, -5.45)), (.60, (.66, -.90, -5.15)), (.76, (.85, -.15, -3.75)), (.92, (.95, .25, -3.05)), (1.04, (.98, -.10, -3.15)), (1.18, (1.3, -.7, -2.7)), (1.36, (1.85, -1.5, -1.5))]
-    left = [(.10, (-1.8, -.3, -1.9)), (.20, (-1.85, .60, -3.75)), (.58, (-1.85, .60, -3.75)), (.68, (-1.9, .55, -3.55)), (.84, (-2.1, -.1, -2.9)), (1.02, (-1.7, -.5, -2.6)), (1.36, (-1.9, -1.5, -1.4))]
-    held(tr, [.12, .17, .20, .24, .29, .34, .38, .40, .44, .47, .52, .56, .60, .66, .72, .76, .82, .87, .92, .98, 1.04, 1.11, 1.18, 1.27, 1.36], left, right, ((0, 24), (.22, 34), (.34, 22), (.6, 20), (.85, 8), (1.36, 20)), ((0, 24), (.24, -10), (.42, 0), (.6, 6), (.92, 30), (1.36, 22)))
+    right = onto([(.12, (1.95, -.9, -1.6)), (.24, (2.1, -.85, -2.1)), (.34, (1.45, -.70, -3.2)), (.42, (.92, -.62, -4.05))], (.86, 1.24, .02),
+                 [(1.03, (.86, -.80, -3.35)), (1.14, (1.25, -.95, -2.5)), (1.36, (1.9, -1.5, -1.4))])
+    left = leaning([(.10, (-1.8, -.3, -1.9)), (.20, (-1.85, .60, -3.75)), (.60, (-1.85, .60, -3.75))], [(.74, (-2.2, .15, -3.0)), (.90, (-2.1, -.5, -2.5)), (1.36, (-1.9, -1.5, -1.4))])
+    held(tr, [.12, .17, .20, .24, .29, .34, .38, .42, .46, .50, .54, .58, .60, .64, .68, .72, .76, .80, .84, .88, .92, .94, .99, 1.04, 1.11, 1.18, 1.27, 1.36], left, right, PULL_TURN[0], PULL_TURN[1])
     tr["LeftWrist"] = [(.10, (10, 0, 0)), (.20, (46, 0, 0)), (.58, (46, 0, 0)), (.80, (14, 0, 0)), (1.36, (6, 0, 0))]
-    tr["RightWrist"] = [(.12, (4, 0, 0)), (.26, (24, 0, 0)), (.42, (4, 0, 0)), (.60, (-4, 0, 0)), (.92, (10, 0, 0)), (1.36, (6, 0, 0))]
+    tr["RightWrist"] = [(.12, (4, 0, 0)), (.26, (24, 0, 0)), (.42, (10, 0, 0)), (.60, (0, 0, 0)), (.92, (10, 0, 0)), (1.36, (6, 0, 0))]
     tr["LeftHand"] = [(.10, (.05, .7, 0)), (.22, (.18, .8, 0)), (.60, (.18, .8, 0)), (.84, (.3, .2, 0)), (1.36, (.25, 0, 0))]
-    tr["RightHand"] = [(.12, (.3, .1, 0)), (.30, (0, .9, 0)), (.42, (.05, .7, 0)), (.46, (.7, 0, 0)), (1.02, (.75, 0, 0)), (1.16, (.2, .3, 0)), (1.36, (.25, 0, 0))]
-    return limb.bake(tr, 1.55, first=.10, hits=(.20, .46))
+    tr["RightHand"] = [(.12, (.3, .1, 0)), (.30, (0, .9, 0)), (.42, (.05, .7, 0)), (.46, (.7, 0, 0)), (.915, (.75, 0, 0)), (1.0, (.05, .8, 0)), (1.36, (.25, 0, 0))]
+    return limb.bake(tr, 1.55, first=.10, hits=(.20, .46, .92))
+
+
+PULL_TURN = ((0, 24), (.22, 34), (.34, 22), (.6, 20), (.85, 8), (1.36, 20)), ((0, 24), (.24, 0), (.46, 10), (.7, 16), (.95, 16), (1.36, 22))
+
+
+def pull_low():
+    """From under a bed, out of a log: he falls on his right knee, props himself up on the left fist, his chin nearly on the floor, and the right arm goes in flat, up to the shoulder. He has a
+    collar. The back starts it and drags them out along the floor; once they are out from under it, the leg in front pushes, and he comes up with them on his arm."""
+    tr = {
+        "Hips": [(.09, (-16, 0, 0)), (.20, (-33, 5, -4)), (.30, (-35, 8, -6)), (.45, (-40, 13, -8)), (.52, (-40, 12, -8)), (.62, (-39, 4, -3)), (.76, (-29, -6, 2)), (.86, (-19, -8, 3)), (.94, (-19, -7, 2)), (1.04, (-17, -5, 2)), (1.28, (-9, -2, 0))],
+        "Waist": [(.10, (-16, 0, 0)), (.21, (-29, 5, -4)), (.32, (-30, 9, -8)), (.46, (-35, 20, -13)), (.54, (-36, 18, -12)), (.67, (-34, 4, -4)), (.80, (-28, -6, 2)), (.95, (-24, -9, 3)), (1.06, (-20, -7, 2)), (1.30, (-14, -2, 0))],
+        "Head": [(.10, (-10, 0, 0)), (.20, (2, 4, 6)), (.32, (8, 6, 20)), (.46, (10, 10, 24)), (.56, (6, 8, 18)), (.72, (2, 0, 2)), (.84, (-4, 2, 0)), (.98, (-12, 4, 0)), (1.12, (-14, 3, 5)), (1.30, (-10, 0, 3))],
+        "Shift": [(.08, (0, -.12, .01)), (.20, (0, -.425, .065)), (.245, (0, -.410, .065)), (.34, (.004, -.425, .06)), (.46, (.010, -.435, .045)), (.56, (.006, -.425, .075)), (.68, (.002, -.345, .055)), (.80, (0, -.215, .045)), (.92, (-.004, -.085, .020)), (1.04, (-.004, -.080, .015)), (1.30, (0, -.02, 0))],
+        "Knees": [(.09, (.35, 0, 0)), (.20, (.45, 0, 0)), (.60, (.45, 0, 0)), (.95, (.45, 0, 0)), (1.3, (.35, 0, 0))],
+        "Jaw": [(.12, (0, 0, 0)), (.42, (.15, 0, 0)), (.56, (.2, 0, 0)), (.72, (.75, 0, 0)), (1.0, (.4, 0, 0)), (1.3, (.12, 0, 0))],
+        "LeftStep": [(.06, (.10, .5, 4)), (.18, (.30, 1.55, 10)), (.52, (.30, 1.55, 10)), (.78, (.25, 1.3, 9)), (.97, (.12, .6, 5)), (1.3, (.05, .2, 2))],
+        "RightStep": [(.06, (.10, -.4, 6)), (.18, (.20, -1.75, 8)), (.62, (.20, -1.75, 8)), (.84, (.18, -.9, 12)), (1.02, (.16, -.5, 12)), (1.34, (.06, -.1, 6))],
+    }
+    right = onto([(.10, (1.9, -1.7, -1.8)), (.20, (1.95, -3.1, -2.4)), (.30, (1.75, -3.45, -2.75)), (.40, (1.05, -3.50, -3.55))], (.80, .55, -.60),
+                 [(1.03, (.86, -.80, -3.35)), (1.14, (1.25, -.95, -2.5)), (1.36, (1.9, -1.5, -1.4))], ends=(.86, 1.24, .02), low=True)
+    left = leaning([(.10, (-1.85, -2.0, -2.2)), (.20, (-1.80, -4.12, -2.95)), (.58, (-1.80, -4.12, -2.95))], [(.70, (-2.2, -2.9, -2.7)), (.84, (-2.3, -1.3, -2.5)), (1.0, (-2.0, -1.0, -2.2)), (1.36, (-1.9, -1.5, -1.4))], .58)
+    held(tr, [.10, .13, .16, .20, .24, .28, .32, .36, .40, .43, .46, .50, .54, .58, .62, .66, .70, .74, .78, .82, .86, .90, .94, .99, 1.04, 1.11, 1.18, 1.27, 1.36], left, right,
+         ((0, 24), (.20, 26), (.58, 26), (.8, 14), (1.36, 20)), ((0, 24), (.24, 20), (.46, 24), (.7, 20), (.95, 16), (1.36, 22)))
+    tr["LeftWrist"] = [(.10, (8, 0, 0)), (.20, (4, 0, 0)), (.58, (4, 0, 0)), (.80, (10, 0, 0)), (1.36, (6, 0, 0))]
+    tr["RightWrist"] = [(.10, (4, 0, 0)), (.26, (30, 0, 0)), (.44, (24, 0, 0)), (.62, (10, 0, 0)), (.92, (10, 0, 0)), (1.36, (6, 0, 0))]
+    tr["LeftHand"] = [(.10, (.7, 0, 0)), (.18, (1, 0, 0)), (.60, (1, 0, 0)), (.80, (.4, .2, 0)), (1.36, (.25, 0, 0))]
+    tr["RightHand"] = [(.12, (.2, .3, 0)), (.30, (0, .9, 0)), (.42, (.05, .8, 0)), (.46, (.75, 0, 0)), (.915, (.75, 0, 0)), (1.0, (.05, .8, 0)), (1.36, (.25, 0, 0))]
+    return limb.bake(tr, 1.55, first=.08, hits=(.20, .46, .92))
 
 
 def dazzled():
@@ -374,6 +444,8 @@ SPEC = {
         "Sniff": {"long": 1.55, "blendIn": .1, "blendOut": .3, "stand": 1, **SNIFF, "keys": sniff()},
         # rips somebody out of a hiding place. The moments are PULL above
         "Pull": {"long": 1.55, "blendIn": .1, "blendOut": .3, "stand": 1, **PULL, "keys": pull()},
+        # the same from under a bed, out of a log, a hole
+        "PullLow": {"long": 1.55, "blendIn": .1, "blendOut": .3, "stand": 1, **PULL, "keys": pull_low()},
         # draws a breath from his knees, and lets the whole valley have it
         "Bellow": {"long": 2.1, "blendIn": .1, "blendOut": .4, "keys": bellow()},
         # beats his chest with open hands, like the big males do

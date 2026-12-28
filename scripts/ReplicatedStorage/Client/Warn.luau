@@ -60,7 +60,7 @@ local Signs = {
 	Found = { icon = "Eye", high = true, color = Marked, edge = 0.45, head = "FOUND", line = "Get out and run", sound = { "Spotted", 0.5 } },
 	Hunger = { icon = "Wendigo", high = true, color = Marked, edge = 0.16, head = "IT IS HUNGRY", line = "It sees every breath you let out", sound = { "LowHit", 0.4 } },
 	Chilled = { icon = "Run", high = true, color = Color3.fromRGB(150, 190, 214), edge = 0.12, head = "CHILLED", line = "His whistle slows you. Something solid stops it", sound = { "LowHit", 0.3 } },
-	Slowed = { icon = "Run", color = View.Ember, edge = 0.25, head = "SLOWED", line = "Get behind something solid. The shake stops there", own = { Yeti = "Next time get away from the blast" } },
+	Slowed = { icon = "Run", color = View.Ember, edge = 0.25, head = "SLOWED", line = "Get behind something solid. The shake stops there", own = { Yeti = "Next time get out of the way" } },
 	Covered = { icon = "Check", color = Calm, edge = 0.1, head = "IT DIDN'T REACH YOU", line = "Something solid stops the shake", own = { ElSilbon = "Something solid stops his whistle" } },
 	Whiteout = { icon = "Eye", slash = true, color = View.Bone, edge = 0, head = "WHITEOUT", line = "You can't see him. He can still see your footprints" },
 }

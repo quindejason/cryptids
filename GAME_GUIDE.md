@@ -114,7 +114,7 @@ Numbers and texts live in `ReplicatedStorage.Shared.Config`. Change them there, 
 | Chupacabra | 17.5 | Pounce: leaps forward (12 s) | Drains goats to run faster, and everyone hears it | Mend the windmill, pen the goats, ring the bell until sunrise |
 | Mothman | 17 | Glide: rises over walls (16 s) | Sees every flashlight, however far | Fit fuses, reconnect relay boxes and broadcast the warning, close both bridge barriers within 15 s of each other |
 | Bigfoot | 17 | Ground slam: slows everyone near (20 s) | Hears anyone who runs, and any engine | Winch log jams loose and mend pumps in any order, the water falls with each; then crank the truck or let the rope bridge down |
-| Yeti | 17 | Whiteout: blinds the climbers (32 s) | Follows fresh footprints. None on ice, rock and floors | Blast small slides off the line (throws down whoever stands close, him too) and join the wires on the poles, in any order; then push the plunger at one of two tunnels and run through, everybody for themselves |
+| Yeti | 17 | Whiteout: blinds the climbers. Second (28 Dec): **Snow Burrow**, he swims under the snow and bursts out of it. Not on ice, rock and floors: the ridge he pushes up gives him away, step onto those | Follows fresh footprints. None on ice, rock and floors | Blast small slides off the line (throws down whoever stands close, him too) and join the wires on the poles, in any order; then push the plunger at one of two tunnels and run through, everybody for themselves |
 
 ### The roll
 A row of glass bays runs past a thin line, a black shape in each. It creeps one too far, is pulled back, and stays on the one that was chosen. Then the light comes on over it, the picture goes in, its name fills the screen and a narrator calls it. After that its case file is stamped. The moments are listed at the top of `Cinema/Reel`. Brady's side builds it: `method/CINEMATICS.md`, part 1.
@@ -166,7 +166,7 @@ How each body was made, and its numbers: `method/builds/creatures.md`.
 - **Bodies:** sculpted, skinned models with real fur, eyes, teeth, tongues and jaws that open. One hidden hull bumps into walls, the detailed body doesn't.
 - **Movement is posed in code:** numbers in `Shared/Moves`, played by `Client/Motion`. Feet are planted by a solver, so they never slide.
 - **How each moves:** the chupacabra gallops on all fours and pounces; Mothman's head snaps about, its wings fold, spread and beat; Bigfoot takes heavy strides and slams the ground; the Yeti roars the whiteout down.
-- **Four different kills,** 2 seconds each: throat (Chupacabra), wings closing (Mothman), lifted and slammed (Bigfoot), lifted with one hand and struck (Yeti). The victim sees it from their own eyes.
+- **Four different kills,** 2 seconds each: throat (Chupacabra), wings closing (Mothman), lifted and slammed (Bigfoot), lifted up to his face, sniffed at and squeezed (Yeti, new 28 Dec, 4 seconds). The victim sees it from their own eyes.
 - **To change a pose:** edit `Shared/Moves`, then run `CreatureBuilders.SelfClip` on that cryptid to see whether anything passes through anything.
 - **To change a skin or fur:** edit `CreatureBuilders.Recipes`, then `Make.dress(id, { paint = true })` or `{ fur = true }`, then `Make.body(id)`. Look at the result in a running game, not only in the editor.
 
