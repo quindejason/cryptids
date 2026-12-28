@@ -9,12 +9,9 @@ local rad = math.rad
 
 local COVER = {
 	Cart = { { "PuebloGoods/Sacks", 0.1, 0, -1.9, 4, V3(0.86, 0.86, 0.6) }, { "PuebloOutside/Baskets", -1.2, 0, -3, 40, V3(0.6, 0.7, 0.6) } },
-	Boat = { { "PuebloGoods/Sacks", -0.3, 0, -2, -6, V3(1, 0.8, 0.6) }, { "PuebloOutside/Net", 0, 0.5, -1.35, 2, V3(0.5, 0.36, 1), 14 } },
-	Truck = { { "PuebloGoods/Sacks", 0, 0, -1.9, 3, V3(0.8, 0.95, 0.55) } },
-	Maize = {
-		{ "PuebloTrees/MaizeRow", 0.2, -0.1, -1.9, 6, V3(0.3, 0.72, 0.3) }, { "PuebloTrees/MaizeRow", -0.5, -0.1, -2.7, -14, V3(0.34, 0.6, 0.3) },
-		{ "PuebloTrees/MaizeRow", 2.1, -0.1, -0.4, 80, V3(0.3, 0.8, 0.3) }, { "PuebloTrees/MaizeRow", -2.1, -0.1, -0.4, 96, V3(0.3, 0.76, 0.3) },
-	},
+	Boat = { { "PuebloGoods/Sacks", -0.2, 0, -2, -6, V3(1, 1.25, 0.6) }, { "PuebloOutside/Net", 0, 0.4, -2.5, 2, V3(0.5, 0.36, 1), 7 } },
+	Truck = { { "PuebloGoods/Sacks", 0, 0, -1.9, 3, V3(0.8, 0.85, 0.55) } },
+	Maize = { { "PuebloTrees/MaizeRow", 0.4, -0.1, -2.5, 7, V3(0.52, 0.66, 0.5) }, { "PuebloTrees/MaizeRow", -2.6, -0.1, 0.2, 84, V3(0.4, 0.74, 0.4) } },
 	Hay = { { "SidingThings/Straw", 0, -0.1, -1.7, 8, V3(0.66, 1.3, 0.5) } },
 }
 local SWING = {
@@ -58,7 +55,8 @@ return function(root)
 	end
 	for _, part in root:GetDescendants() do
 		local kind = part:IsA("BasePart") and part.Name:match("^Hide%d+$") and part:GetAttribute("Kind")
-		if not kind or not (COVER[kind] or SWING[kind]) then
+		local inside = kind and part:GetAttribute("In") -- the oldest maps have places without it
+		if not inside or not (COVER[kind] or SWING[kind]) then
 			continue
 		end
 		for _, c in part:GetChildren() do
@@ -66,7 +64,6 @@ return function(root)
 				c:Destroy()
 			end
 		end
-		local inside = part:GetAttribute("In")
 		for _, o in COVER[kind] or {} do
 			lay(part, o[1], inside * CF(o[2], o[3], o[4]) * CFrame.Angles(0, rad(o[5]), 0) * CFrame.Angles(rad(o[7] or 0), 0, 0), o[6])
 		end
