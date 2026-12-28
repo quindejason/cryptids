@@ -4,7 +4,9 @@
      the same post, take 2 goes out with his lantern, take 3 hands its bone to take 4.
      27 Dec 2026, the new village and the new mission: the band sits on the real chairs, dancers hold hands (an arm went
      through whoever stood there), and after the bones come a chime and his whole tune.
-     57.6 seconds. Config.Cryptids.ElSilbon.Film = 57.6
+     28 Dec 2026: his whistle sounds the same from everywhere (Brady: it must not change with the distance). So nobody says any more that loud is far and
+     faint is near: she stays afraid, and the man with the lantern hears the same whistle and learns where he is.
+     55.6 seconds. Config.Cryptids.ElSilbon.Film = 55.6
      Real avatars of any size: State attribute FilmGuests (Cinema/People), before the roll. ]]
 local Cinema = script.Parent.Parent
 local People = require(Cinema.People)
@@ -183,7 +185,7 @@ return function(f, Film)
 	end
 	local function midwife(t)
 		local fear = ramp(t, WHISTLE + 0.2, WHISTLE + 0.9)
-		local out = ramp(t, 19.4, 21) -- she lets go of her breath
+		local out = 0 -- 1: she lets go of her breath. She did when a loud whistle still meant that he was far away
 		local pose = {
 			RightShoulder = { 14, 0, 16 }, RightElbow = { 78 }, LeftShoulder = { 6 + 14 * fear - 16 * out, 0, 8 }, LeftElbow = { 40 + 56 * fear - 80 * out },
 			Neck = { 2 + 6 * fear - 15 * out, 8 * fear * (1 - out) }, Waist = { 2 * fear - 5 * out },
@@ -202,7 +204,7 @@ return function(f, Film)
 		local gone = min(t * 2.6, 4.2) - 4.2 -- he comes to a stop at 1.6 s
 		local go = 1 - ramp(t, 1.25, 1.75)
 		local at = MAN + V3(0, 0, -gone)
-		local calm = ramp(t, 2.6, 3.6) -- faint, so he must be far. That is what he thinks
+		local calm = ramp(t, 2.6, 3.6) -- nobody to be seen, so he must be far. That is what he thinks
 		local cold = ramp(t, 6.3, 7) -- and now he knows
 		local pose = mix(add(Stand, breath(t, 3, 1 + cold)), People.step(gone / 2.7, 0.7), go)
 		pose = add(pose, { RightShoulder = { 26 * (1 - go) + 14, 0, 12 }, RightElbow = { 42 }, Neck = { 3 - 5 * calm + 5 * cold, 16 * ramp(t, 1.5, 2) * (1 - calm) - 14 * ramp(t, 7.1, 8.3) }, Waist = { 1 - 3 * calm + 3 * cold, -6 * ramp(t, 7.2, 8.4) }, LeftShoulder = { 0, 0, -3 * cold } })
@@ -316,8 +318,8 @@ return function(f, Film)
 			{ 14.1, V3(22.6, 6.5, -19.6), V3(10, 4.2, 0), 44, rest = true },
 			{ 16.2, V3(19.8, 6.4, -20.8), V3(11, 4.6, -5), 42 },
 			{ 18.4, V3(16, 6.2, -20.6), V3(12.5, 5.4, -11.4), 38 },
-			{ 21.2, V3(14.2, 6.1, -20.2), V3(12.4, 5.5, -11.4), 35, rest = true },
-			{ 22.8, V3(10.4, 6.1, -20.2), V3(9.2, 5.4, -11.4), 36 },
+			{ 19.4, V3(14.6, 6.1, -20.2), V3(12.4, 5.5, -11.4), 36, rest = true },
+			{ 20.9, V3(10.4, 6.1, -20.2), V3(9.2, 5.4, -11.4), 36 },
 		}),
 		rail({
 			{ 0, V3(15, 3.9, -109.8), V3(17, 4.6, -94.6), 40 },
@@ -349,17 +351,16 @@ return function(f, Film)
 
 	return {
 		{ -- 1. over the water to the lights; the band; it falls silent; he whistles; she knows what that means
-			long = 22.6, hand = 0.18, cam = function(t)
+			long = 20.6, hand = 0.18, cam = function(t)
 				return fly[1](t)
 			end,
 			dark = function(t)
-				return max(1 - t / 1.4, ramp(t, 21.9, 22.5))
+				return max(1 - t / 1.4, ramp(t, 19.9, 20.5))
 			end,
 			says = {
 				{ 1.1, 4.4, "Caño Callado, Venezuela, <red>1974</red>" },
 				{ 8, 11.4, "You played <red>past midnight</red>" },
 				{ 16.7, 18.5, "And <red>he</red> heard you" },
-				{ 18.7, 22.2, "A <red>loud</red> whistle means he is far away" },
 			},
 			focus = { function(t)
 				return 22 - 14.4 * ramp(t, 15.8, 18.4)
@@ -386,7 +387,7 @@ return function(f, Film)
 				band(t)
 				dance(t)
 				midwife(t)
-				if t > 21.2 then
+				if t > 19.4 then
 					f:place("Post", V3(10.9, 5.6, -18.7))
 				end
 			end,
@@ -398,7 +399,7 @@ return function(f, Film)
 			end },
 			cues = {
 				{ 7.8, "Bell", 0.3, { at = V3(-90, 30, -22), range = 400 } }, { 9.6, "Bell", 0.3, { at = V3(-90, 30, -22), range = 400 } }, { 11.4, "Bell", 0.34, { at = V3(-90, 30, -22), range = 400 } },
-				{ 1.2, "ToldPlacesElSilbon", 1.4 }, { 8.1, "ToldElSilbonMidnight", 1.4 }, { 17.1, "ToldElSilbonHeard", 1 }, { 18.75, "ToldElSilbonLoud", 1 }, -- the narrator. The band steps back for him, and he waits for the whistle
+				{ 1.2, "ToldPlacesElSilbon", 1.4 }, { 8.1, "ToldElSilbonMidnight", 1.4 }, { 17.1, "ToldElSilbonHeard", 1 }, -- the narrator. The band steps back for him, and he waits for the whistle
 				{ 10.83, "JoropoEnd", 0.85 }, { WHISTLE, "SilbonLoud", 0.85, { at = V3(14, 8, -150), range = 400 } },
 			},
 		},
@@ -410,8 +411,7 @@ return function(f, Film)
 				return max(1 - ramp(t, 0, 0.6), ramp(t, 8.7, 9.2))
 			end,
 			says = {
-				{ 2, 4.7, "A <red>faint</red> whistle.." },
-				{ 5.5, 8.6, ".. means he is <red>right behind you</red>" },
+				{ 6.2, 8.6, "Right <red>behind you</red>" },
 			},
 			look = { saturation = -0.2 },
 			focus = { 10, 5, 0.18, 0.2 },
@@ -431,7 +431,8 @@ return function(f, Film)
 				end
 			end,
 			bed = 0.35,
-			cues = { { 2.2, "ToldElSilbonFaint", 1 }, { 5.6, "ToldElSilbonBehind", 1 }, { 0.9, "SilbonSoft", 0.4 }, { OUT, "FireOut", 0.4 }, { 9, "SackLift", 0.5, { take = 1 } } },
+			cues = { { 0.9, "SilbonLoud", 0.5 }, { 6.2, "ToldElSilbonRight", 1 }, -- as loud as in a round (Cinema/Whistle)
+				{ OUT, "FireOut", 0.4 }, { 9, "SackLift", 0.5, { take = 1 } } },
 		},
 		{ -- 3. what he leaves behind, and somebody who is not afraid to touch it: you
 			long = 7, hand = 0.14, cam = function(t)

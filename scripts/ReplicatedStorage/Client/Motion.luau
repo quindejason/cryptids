@@ -1044,8 +1044,10 @@ end
      swapped any more. The move says: Held = 1: it hangs from his right fist and points along SackDir (seen from his middle), its back to
      SackUp, bent by Sack1 to Sack3. Lead = how much the move holds it there against its weight, Exact = 1: within half a stud, around the
      hit (Shared/Swings decides the hit from the same move). Opened = how far its mouth is open: the middle of it is at Mouth then and
-     faces MouthDir. Fat = how far its sides bulge, on top of everybody who is in it already (attribute Sack). ]]
-local DEEP = CF(0, -60, 0)
+     faces MouthDir. Fat = how far its sides bulge, on top of everybody who is in it already (attribute Sack). Long = { how much longer it is
+     than it is made, how much wider its mouth }. Gulp = { where, how thick }: a bulge that goes down in it, from 0, its mouth, to 1, its bottom. ]]
+local DEEP, AS_MADE = CF(0, -60, 0), { 1, 1, 0 }
+local GRIPS, THUMB = { 0.95, 0, 0 }, { { 20, -8, -100 }, { 1, -13, 83 }, { -3, -15, -6 } } -- round the cloth until it meets his first finger, joint by joint
 function Motion:sack(layer, turns)
 	local sack = self.bag
 	if sack == nil then
@@ -1083,6 +1085,7 @@ function Motion:sack(layer, turns)
 	end
 	w.root, w.joined, w.lies = W, D.UpperTorso, D.UpperTorso
 	w.fist = D.RightHand * (p.RightWrist + carry.turn:Inverse() * (sack.rest[1] - carry.at * size)) -- the same spot in his palm
+	w.grip = D.RightHand.Rotation * carry.turn:Inverse() -- and turned with it
 	w.held, w.lead, w.exact = (layer("Held", ZERO)), (layer("Lead", ZERO)), (layer("Exact", ZERO))
 	w.dir, w.up = V3(layer("SackDir", BEHIND)), V3(layer("SackUp", UP))
 	w.bends[1], w.bends[2], w.bends[3] = turns.Sack1, turns.Sack2, turns.Sack3
@@ -1115,11 +1118,30 @@ function Motion:sack(layer, turns)
 		line(1 + 2 * i, D.LowerTorso * p[side .. "Hip"], knee, 0.3, legs)
 		line(2 + 2 * i, knee, D[side .. "LowerLeg"] * p[side .. "Ankle"], 0.22, legs)
 	end
+	-- and the arm he carries it with: when he stopped, the bag swung on through his elbow (half a stud deep). Only while it hangs at
+	-- its place. The arm comes in slowly once the bag has got there: on its way back over his shoulder it has to get past the arm, or it
+	-- stays hanging on his elbow (after counting, with four in it)
+	local elbow = D.RightUpperArm * p.RightElbow
+	local hung = legs * (1 - w.held) * (1 - sack.k) * (1 - smooth(1.15, 1.6, sack.away or 0))
+	hung = if self.still then hung else min(hung, (self.hung or 0) + ((sack.away or 0) < 0.5 and 1.5 * (self.dt or 1 / 60) or 0))
+	self.hung = hung
+	line(7, D.UpperTorso * p.RightShoulder, elbow, 0.12, hung)
+	line(8, elbow, D.RightLowerArm * p.RightWrist, 0.12, hung)
 	w.count, w.fat, w.still = self.char:GetAttribute("Sack") or 0, (layer("Fat", ZERO)), self.still -- still: one picture is wanted (CasePose), so it is worked out until it hangs
+	w.long, w.girth = layer("Long", AS_MADE)
+	w.gulpAt, w.gulp = layer("Gulp", ZERO)
 	sack:step(min(self.dt or 1 / 60, 0.1), w)
 	local seen = sack.k > 0.45 -- what sticks out of it: deep in the bag until its mouth is open
 	for i, b in self.pile or {} do
 		b.weld.C0 = seen and (D.UpperTorso * self.rest.UpperTorso):Inverse() * sack.inside * Motion.inside(self.spec.Counting.inside[i], size) or DEEP
+	end
+	-- his thumb closes round the cloth and meets his first finger: it stuck straight out of the fist
+	local fist = smooth(0.7, 1, (layer("RightHand", GRIPS)))
+	for i, f in THUMB do
+		local b = self.bones["RightHandThumb" .. i]
+		if b then
+			b.bone.Transform = b.bone.Transform:Lerp(b.back * ang(f[1], f[2], f[3]) * b.q, fist)
+		end
 	end
 	if Motion.knocked and sack.knock > 0 then
 		Motion.knocked(self, sack.knock, sack.knockAt)

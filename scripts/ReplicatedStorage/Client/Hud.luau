@@ -483,7 +483,7 @@ function Hud.step(dt)
 
 	-- The name stood over the hall the whole time, across its own sign or the moth under the roof (polish pass, 27 Dec). Now it greets you
 	-- for six seconds and fades in two.
-	titleSince = inLobby and (titleSince or os.clock()) or nil
+	titleSince = inLobby and not View.skipped() and (titleSince or os.clock()) or nil
 	titleMark.ImageTransparency = titleSince and math.clamp((os.clock() - titleSince - 6) / 2, 0, 1) or 1
 	-- the waiting card stood half under an open file and under the chess board's words (seen 28 Dec 2026)
 	lobby.Visible, title.Visible = inLobby and not require(script.Parent.Purse).open, inLobby and titleMark.ImageTransparency < 1
@@ -493,8 +493,9 @@ function Hud.step(dt)
 	end
 	if inLobby then
 		local here = #game:GetService("Players"):GetPlayers()
-		lobbySmall.Text = phase == "Waiting" and "THE ARCHIVE IS OPEN" or "THE NEXT CASE"
-		lobbyLine.Text = phase == "Waiting" and "Waiting for more people" or "Opens in " .. math.ceil(View.left())
+		local early = View.skipped()
+		lobbySmall.Text = early and "THE OTHERS ARE STILL WATCHING" or phase == "Waiting" and "THE ARCHIVE IS OPEN" or "THE NEXT CASE"
+		lobbyLine.Text = early and "Begins in " .. math.ceil(View.left()) or phase == "Waiting" and "Waiting for more people" or "Opens in " .. math.ceil(View.left())
 		lobbyCount.Text = here .. "/" .. Config.MaxPlayers
 	end
 

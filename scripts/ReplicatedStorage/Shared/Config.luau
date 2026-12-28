@@ -378,7 +378,7 @@ Config.Cryptids.ElSilbon = {
 	Lose = "In the morning there was a new sack of bones to count.",
 	Closing = 10.5, -- seconds of the closing film: Client/Closings/ElSilbon
 	Deed = true, -- nobody leaves, he is driven out: the end screen says "survived", not "escaped"
-	Film = 57.6, -- Cinema/Films/ElSilbon: both jobs, the bones and the chimes with his tune
+	Film = 55.6, -- Cinema/Films/ElSilbon: both jobs, the bones and the chimes with his tune
 }
 
 -- The Wendigo. Speed, reach and ability are a first guess from plan/our-four, quindejason's to set.
@@ -403,7 +403,7 @@ Config.Cryptids.Wendigo = {
 	Win = "They went back out for people they had never met. Siding Nine is empty now.",
 	Lose = "The train was found in spring. Somebody inside was still calling.",
 	Closing = 7, -- seconds of the closing film (Client/Closing). A monster without this line has none yet
-	Film = 67.8, -- Cinema/Films/Wendigo: both jobs, the lost people and the signal fires, then the engine
+	Film = 60.6, -- Cinema/Films/Wendigo: both jobs, the lost people and the signal fires, then the engine
 }
 
 -- Krampus. Speed, reach and ability are a first guess from plan/our-four, quindejason's to set. His scenario is a

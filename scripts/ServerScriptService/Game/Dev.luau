@@ -89,6 +89,7 @@ local Choices = {
 		return type(v) == "string" and Weather.Names[v] ~= nil
 	end,
 	TestRole = among("Survivor", "Cryptid"),
+	TestStays = yes, -- as if one more person kept watching the film (Skip)
 	TestMap = among("Small", "Full", "North", "South", "East", "West"),
 	TestSurvivors = function(v)
 		return type(v) == "number" and v % 1 == 0 and v >= 1 and v < Config.MaxPlayers

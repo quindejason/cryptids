@@ -1,8 +1,8 @@
 --[[ Northern Ontario, November 1913. A passenger train is stuck in a blizzard, and some of its passengers are out there.
      In the way Brady liked El Silbón's: long takes, one idea in each, nothing in a hurry. Told by the narrator of the roll.
-       1. the train, hardly to be seen; a lantern somebody dropped; the conductor sends you out
+       1. the train, hardly to be seen; a lantern somebody dropped; the conductor lifts his light, and you go out
        2. you call, and nobody answers. Then the wind drops, and somebody does
-       3. you dig her out, and the rope leads her home
+       3. you dig her out
        4. the other half of the work: a signal fire, dark, and then it burns
        5. the engine has steam again. That is one of the two ways out
        6. a friend of yours follows a voice into the trees. It sounds like a person until it is seen, then it breaks. The only time the
@@ -113,8 +113,8 @@ return function(f, Film)
 	local COLD = { Waist = { -7 }, Neck = { -5 } } -- everybody leans into the wind
 
 	------------------------------------------------ 1. the train
-	local LONG1 = 17
-	local SENT = 13.1 -- "Bring them back to the train!"
+	local LONG1 = 14.2
+	local SENT = 11.2 -- he lifts his lantern, and they go. He says nothing: none of his lines are left in the game (Brady, 28 Dec 2026)
 	local CREW = { { 33.6, -19 }, { 39.4, -17.2 }, { 35.8, -20.4 }, { 29.6, -16 }, { 42.4, -14.6 }, { 43, -19 }, { 27.6, -19.8 }, { 46, -16 }, { 31, -22.6 }, { 40, -22 } }
 	-- The map's lamps and windows at the ramp are made for a dark round: beside them a white shirt burned out to plain white (27 Dec)
 	local ramplit, glow = {}, 1
@@ -139,16 +139,15 @@ return function(f, Film)
 		local who = f.cast.Conductor
 		local call = ramp(t, SENT - 0.6, SENT - 0.1) * (1 - ramp(t, SENT + 1.5, SENT + 2.2))
 		local look = sin(t * 0.55) * 26 * (1 - ramp(t, SENT - 1.6, SENT - 0.8)) -- he is still counting heads out there
-		local pose = add(add(Stand, breath(t, 4, 1.2)), { RightShoulder = { 96, 0, 16 }, RightElbow = { 34 }, Waist = { -4 - 5 * call }, Neck = { -4 + 6 * call, look } })
-		People.stand(f, "Conductor", on(36, -7.4, 9), V3(33, 0, -40), pose, { face = { JawDrop = 0.7 * call * (0.6 + 0.4 * sin(t * 15)) } })
+		local pose = add(add(Stand, breath(t, 4, 1.2)), { RightShoulder = { 96 + 30 * call, 0, 16 }, RightElbow = { 34 - 14 * call }, Waist = { -4 - 5 * call }, Neck = { -4 + 6 * call, look } })
+		People.stand(f, "Conductor", on(36, -7.4, 9), V3(33, 0, -40), pose)
 		if who then
-			funnel("Conductor", "Left", call)
 			carry("Lantern", "Conductor", "Right", -0.1, t)
 		end
 		for i, name in players do
 			local c = CREW[i]
 			if c then
-				local late = SENT + 1.3 + (i * 0.37) % 1.1
+				local late = SENT + 0.5 + (i * 0.37) % 1.1
 				local go = ramp(t, late, late + 0.7)
 				local gone = max(t - late - 0.35, 0) * 5.4
 				local way = V3(c[1] < 33 and -0.95 or 0.24, 0, -1).Unit -- out into it, past us on both sides
@@ -172,7 +171,7 @@ return function(f, Film)
 	end
 
 	------------------------------------------------ 2. call, and listen
-	local LONG2 = 13.6
+	local LONG2 = 12.8
 	local MOUND = V3(-15.5, 0, -92.5)
 	local HALT, CALL, LULL, ANSWER, RUN = 2.9, 3.5, 6.6, 9.4, 11
 	local A, B = V3(-20.6, 0, -58.5), V3(-23.3, 0, -75.5) -- beside the rope, which is on your left
@@ -220,7 +219,7 @@ return function(f, Film)
 	end
 
 	------------------------------------------------ 3. dig
-	local LONG3 = 12.2
+	local LONG3 = 8.8 -- the way home along the rope is out: the ones you find walk to the nearest house by themselves
 	local FREE, UP, AWAY = 3.6, 4.7, 8.2 -- her face; on her feet; on her way
 	-- her way home: past the two of you, not through you, and then along the rope. s = how far she has walked
 	local way = {}
@@ -393,7 +392,7 @@ return function(f, Film)
 	end
 
 	------------------------------------------------ 6. a voice
-	local LONG4 = 14.4
+	local LONG4 = 14.2
 	local FIRST, AGAIN, PEEK, OUT = 1.1, 8.6, 8.7, 11.9
 	local friend = players[3] or "Conductor"
 	local function breaking(from, to) -- seconds after it begins to speak
@@ -439,7 +438,7 @@ return function(f, Film)
 			{ 0, V3(13, 9.6, -73), V3(33, 9, -6), 46 },
 			{ 5, V3(14.6, 7.6, -62), V3(34, 8, -6), 46 },
 			{ 8.6, V3(17, 5.6, -51), V3(34.4, 6.8, -8), 45 },
-			{ 12.4, V3(21.4, 4.9, -38.6), V3(35, 6.8, -9.6), 43 },
+			{ 11.4, V3(20.6, 5, -40.8), V3(35, 6.8, -9.6), 43 },
 			{ LONG1, V3(24.6, 4.8, -32), V3(34.6, 6.4, -11.4), 41, rest = true },
 		}),
 		rail({
@@ -453,8 +452,7 @@ return function(f, Film)
 			{ 0, V3(-20.4, 4.9, -103), V3(-15.2, 4.1, -90), 41 },
 			{ 4.4, V3(-20.8, 5.1, -102), V3(-15.2, 4.3, -90), 41 },
 			{ 6, V3(-21, 5.8, -102.4), V3(-15.2, 5, -89), 43 },
-			{ 8, V3(-21.6, 6.6, -101.8), V3(-14.6, 5.2, -84), 43 },
-			{ LONG3, V3(-21.8, 7.8, -102.4), V3(-11, 5.8, -64), 45, rest = true },
+			{ LONG3, V3(-21.6, 6.6, -101.8), V3(-14.6, 5.2, -84), 43, rest = true },
 		}),
 		rail({
 			{ 0, V3(-14.6, 6.4, -141.6), V3(-10, 6.4, -156.4), 48, rest = true },
@@ -511,8 +509,7 @@ return function(f, Film)
 			end,
 			cues = join({
 				{ 0.6, "ToldPlacesWendigo", 1 }, { 4.4, "ToldWendigoStopped", 1 }, { 7.6, "ToldWendigoSome", 1 }, { 10.5, "ToldWendigoNone", 1 },
-				{ SENT, Voices.sound("Conductor", "Back"), 1.3, { voice = true, at = "Conductor", range = 200 } },
-			}, steps(SENT + 2, LONG1 - 0.2, 0.48, "Player1", 0.35, 1)),
+			}, steps(SENT + 1.2, LONG1 - 0.2, 0.48, "Player1", 0.35, 1)),
 		},
 		{ -- 2. the wind drops
 			long = LONG2, hand = 0.2, cam = fly[2], look = NIGHT,
@@ -558,7 +555,6 @@ return function(f, Film)
 			end,
 			says = {
 				{ 0.9, 3, "<red>Dig</red> them out" },
-				{ 9, 11.5, "The <red>rope</red> will lead them home" },
 			},
 			focus = { function(t)
 				return 11 + 20 * ramp(t, 7.4, 10.5)
@@ -573,8 +569,7 @@ return function(f, Film)
 			cues = join({
 				{ 0.9, "ToldWendigoDig", 1 },
 				{ 6.2, Voices.sound("Edith", "Thanks"), 1.6, { voice = true, at = "Edith", range = 90 } },
-				{ 9, "ToldWendigoRope", 1 }, -- "ToldWendigoEnough" is out: the train doesn't wait for them any more
-			}, steps(0.4, 3.4, 0.51, "Player1", 0.5, 0.78), steps(AWAY + 0.5, LONG3 - 0.3, 0.52, "Edith", 0.4, 1.12)),
+			}, steps(0.4, 3.4, 0.51, "Player1", 0.5, 0.78)),
 		},
 		{ -- 4. a signal fire
 			long = LONG_FIRE, hand = 0.18, cam = fly[4], look = NIGHT, gust = 0.3,

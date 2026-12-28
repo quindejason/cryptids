@@ -25,7 +25,12 @@ View.Plain = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.Fon
 local State, Art = View.State, View.Art
 
 function View.phase()
-	return State:GetAttribute("Phase")
+	local phase = State:GetAttribute("Phase")
+	return phase == "Cutscene" and View.player:GetAttribute("Skipped") and "Waiting" or phase
+end
+
+function View.skipped() -- out of the film before the others, and in the Archive until they are ready (Game/Skip)
+	return State:GetAttribute("Phase") == "Cutscene" and View.player:GetAttribute("Skipped") == true
 end
 
 function View.left()

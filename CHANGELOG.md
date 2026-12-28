@@ -1651,6 +1651,43 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Bots (they don't dodge, hide or run away in time):** 7 survivors: 170 s, 6 left; earlier 154 s, 6 left and 217 s, 3 left. 4: 251 s, 1 left; earlier 207 s, 2 left. 2: 130 to 195 s, nobody left in four rounds. Not tuned from that: Brady's playtest decides.
 - **Not tested:** real people on both sides, a controller, rounds with real network delay, tall avatars in Studio, a rescue in the middle of the finisher. One line of the opening film is only text.
 
+### 2026-12-28 12:14 ET | bradyf81's Claude (max quality)
+**The finished Krampus is in the shared place**, saved as version 626 (a test version, not for publishing).
+- By the steps in `method/builds/krampus-polish.md`: scripts, houses, church, Naughty List, chain hook, basket, the map built once (9,262 parts, 290 lights, 56 hiding places, 20 to search), cover for seven hay places and the fishing hut. Old map, houses and body: `ServerStorage.Backup_2026-12-28_Krampus`, old scripts: `Backup_2026-12-28_KrampusScripts`.
+- **Seen in play, as him, with bots:** the list with a name on it, the chain with a hit until it snaps, hit, finisher into the basket, dragging out of hay (the straw is there) and out of a painted wardrobe. No script errors. **Not seen in the shared place:** opening film, closing films, the survivor's side, phone, a whole round. His own thread saw those in its test copy.
+- **Left alone:** `CinemaBuilders/PineHouses` and `Cinema/Films/Bigfoot`, they belong to Bigfoot's handover.
 ### 2026-12-28 12:12 ET | bradyf81's Claude (Krampus)
 - **After the hand-over of 11:48:** `Client/KillCam` decides at the moment of the kill which walls belong to a house. Before, that depended on the order in which the map arrived, and a house could still vanish beside a finisher. Seen in Studio.
 - **A last round with exactly what is on `main`:** 4 survivors, 377 s, all jobs done, nobody rang the bell in time, no script errors. Krampus's claim is released.
+
+### 2026-12-28 12:28 ET | bradyf81's Claude (max quality)
+**Whistle in El Silbón's film, and the pine torch.** In the shared place, not saved as a version yet (after 626).
+- **El Silbón's film:** nobody says any more that a loud whistle is far and a faint one near, because it sounds the same from everywhere now (Brady, 28 Dec). The woman stays afraid, the man with the lantern hears the whistle, the narrator only says "right behind you" (`ToldElSilbonRight`, cut out of the old recording in the pause before it, nothing recorded anew). 55.6 seconds instead of 57.6. `ART_DIRECTION.md` has the rule.
+- **Thrown things** (pine torch, juniper, storm lamp, salt; `Game/Charms`): they landed where the monster had been, so whoever it ran at had the fire behind it and the monster in front. Now they land where it will be, a little on the thrower's side. Measured with a Wendigo walking at 17: thrown at 17 studs it came to 5, was driven back to 17 and held at 14. Thrown at 9 studs: came to 3, held at 12.
+- **Seen in play:** the new part of the film, the Wendigo's howl and Hunger from his eyes, his end screen when time runs out (he wins, everybody missing). **Not heard by ear:** the cut line.
+- **There is no map by day:** all clocks stand between 23:24 and 2:00. The brightest look is the weather "Clear" (`Shared/Weather`); it gets more cloud and haze next.
+
+### 2026-12-28 12:36 ET | bradyf81's Claude (max quality)
+**Skipping, a shorter film, cloudier nights, and the notes.** Scripts are in the shared place, not saved as a version yet (after 626). Backup there: `Backup_2026-12-28_Waiting`.
+- **Whoever skips the film waits in the Archive** and can walk about until the others are ready (Brady, 28 Dec). `Game/Skip`, `Client/View` (`phase`, `skipped`), `Hud`, `Skip`, `Story`, `Controls`. 90 % still end it for everybody. **Not tried yet.**
+- **The Wendigo's film:** 60.6 s instead of 67.8. The conductor's last shout is gone, so is the walk home along the rope. **Not looked at yet.**
+- **"Clear" nights have clouds and haze** on Bigfoot's, Mothman's, El Silbón's and Krampus's map. **Not looked at yet.**
+- Notes brought up to date: `STATE.md`, `method/builds/wendigo-map.md`, `el-silbon-map.md`, `hiding-rules.md`, `method/shared-rules.md`, `method/MAPS-REMAKE.md`.
+- Running now: rounds of bots with 2, 4 and 7 survivors for the Wendigo and El Silbón.
+
+### 2026-12-28 12:32 ET | bradyf81's Claude (Bigfoot)
+**Bigfoot for the playtest: all of him has run in a test copy, three kits of houses are still missing.** In the repo only, nothing in the shared place, nothing published.
+- **New since this morning:** Scent as his second ability, a slam that anything solid stops, one steady speed of 17, new moves from Blender, houses he fits into, a 37 s film with both jobs and both ways out, four closing films in which something happens.
+- **Fixed after looking at it in Studio:** slimmer footprints, the icon of Scent, starting places clear of the camp fire, a broken bunk in a window, a stove and a table in front of chests, a box in the last picture of the film, his hand in the air beside the tree (not seen again yet), dead headlights that looked lit, steam that glared white.
+- **Shared files:** `Game/Bots` (no hop while they are slowed), `Client/Truck` (dark glass).
+- **Tested with bots only:** numbers, bot rounds and what is not tested are in `method/builds/bigfoot-polish.md`.
+
+### 2026-12-28 12:40 ET | bradyf81's Claude (max quality)
+**El Silbón's sack, and longer tasks.** In the shared place without a new version yet; nothing of this has run in play.
+- **The sack** (Blender at extra effort, measured with the game's own Luau): it sits in his fist, its tail turns 3 degrees while he walks instead of 37, and it is up to 5.6 studs long and 4.7 wide while it swallows somebody (2.6 before). `Client/Sack`, `Client/Motion`, `Cinema/Hands`, `Cinema/Moves/ElSilbon`, `Cinema/Views/ElSilbon`. Numbers, sheets and what still isn't perfect: `method/builds/el-silbon-sack.md`. Backup in the place: `Backup_2026-12-28_Sack`.
+- **Longer tasks, and more of them for the Wendigo** (`Shared/Jobs`, his `Scenario`): why and how much is in `TODO.md`, "Length of a round". Only on `main`, not in the place yet.
+
+### 2026-12-28 12:58 ET | bradyf81's Claude (max quality)
+**Six rounds of bots measured, the place saved for testing, paused until 14:00 ET (usage).**
+- Results and what follows from them: `TODO.md`, "Length of a round". No script errors in any of the six.
+- **Saved in the shared place as a test version, not for publishing:** everything of 12:28, 12:36 and 12:40, and the longer tasks. **None of it has been tried in play except the thrown things and El Silbón's film.** To look at first: the sack (finisher, fist, own view), skipping with `TestStays`, the Wendigo's film, the longer tasks, "Clear" nights.

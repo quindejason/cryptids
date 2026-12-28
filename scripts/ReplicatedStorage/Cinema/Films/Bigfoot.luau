@@ -478,7 +478,7 @@ return function(f, Film)
 		-- behind the tree, and then half of him isn't. Not there at all before: his shoulders are as wide as the trunk
 		if t > PEEK - 0.05 then
 			local out = ramp(t, PEEK, PEEK + 1.3)
-			f:put("It", TREE + behind * 4 + left * (4.5 * out - 0.3) + V3(0, 1, 0), CLOSE)
+			f:put("It", TREE + behind * 4 + left * (3.1 * out - 0.3) + V3(0, 1, 0), CLOSE)
 			f:pose("It", "Peek")
 		end
 	end

@@ -60,7 +60,7 @@ end
 ---------------------------------------------------------------- on each screen
 local mine -- what belongs to the truck that is here now
 local function find(truck, map)
-	local m = { truck = truck, home = truck:GetPivot(), fits = {}, wheels = {}, lamps = {}, lights = {}, hood = truck:FindFirstChild("Hood"), angle = OPEN, yard = {} }
+	local m = { truck = truck, home = truck:GetPivot(), fits = {}, glass = {}, wheels = {}, lamps = {}, lights = {}, hood = truck:FindFirstChild("Hood"), angle = OPEN, yard = {} }
 	m.hoodAt = m.hood and m.hood:GetAttribute("At")
 	for _, d in truck:GetDescendants() do
 		if d.Name == "Fit" and d:IsA("BasePart") then
@@ -156,13 +156,15 @@ function Truck.step(dt, View, Sounds)
 		local fit = d:FindFirstAncestor("Fit")
 		local shine = running and (not fit or fit:GetAttribute("On") == true)
 		local light = d:FindFirstChildWhichIsA("Light", true)
-		if light and light.Enabled ~= shine then
+		if light and (light.Enabled ~= shine or not m.glass[d]) then
 			light.Enabled = shine
 			local beam = d:FindFirstChildOfClass("Beam")
 			if beam then
 				beam.Enabled = shine
 			end
+			m.glass[d] = m.glass[d] or d.Color
 			d.Material = shine and Enum.Material.Neon or Enum.Material.Glass
+			d.Color = shine and m.glass[d] or m.glass[d]:Lerp(Color3.new(), 0.72) -- a dead lamp in its own colour still looked lit
 		end
 		d.Transparency = fit and not fit:GetAttribute("On") and 1 or 0.1
 	end

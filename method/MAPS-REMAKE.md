@@ -30,6 +30,7 @@ Brady named two to look at: **Forsaken** for how a map plays, **Dead by Daylight
 | Step | at most 1 high |
 | Window or wall to jump | sill 1.4 to 4.1 high (best 2.4 to 3), opening 3 to 4 wide and 3.8 to 4.2 high, its top under 7, wall at most 2.6 thick, 4 free studs in front and a free spot behind |
 | Monster's entrance | 7 wide, 12.5 high, and 12.5 of free height inside near it |
+| Every other door | at least 4 wide and 7.4 high: the monster bends down and gets in (28 Dec 2026). No house is only for people |
 
 ## The real place behind Bigfoot's map
 Bluff Creek, northern California, 27 August 1958: a bulldozer driver finds 16-inch footprints around his machine. Before that, something had thrown a 700-pound spare tyre into a gully. A newspaper printed the driver with his plaster cast, and the name Bigfoot was born. Logging camps then had a cookhouse, bunkhouses, a filing shed for the saws, a powder house, and a landing with a spar tree, a yarder and a loader. All of that is on the map.

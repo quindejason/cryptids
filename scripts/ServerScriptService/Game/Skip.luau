@@ -1,6 +1,10 @@
---[[ The vote to skip the opening film (Brady: "u need 90% to vote yes to skip").
+--[[ Skipping the opening film. Whoever skips is out of it at once and walks about in the Archive until the others are ready
+     (Brady, 28 Dec 2026: "players who skip go to a small place where they can run around until the rest are ready"). When 90% have
+     skipped, it is over for everybody.
        Skip.wait(seconds)     Round calls this in place of task.wait. It comes back when the film is over,
-                              or earlier when enough players of this round want to skip.
+                              or earlier when enough players of this round have skipped.
+     A player who has left the film: the attribute Skipped on the Player. Client/View says "Waiting" instead of "Cutscene" for them, and
+     that is all their screens need. Their body stands where it stood again before the round goes on.
      For the screens, on State: SkipYes and SkipNeed (0 = there is no vote now), and SkipAt = the server's
      time when the picture starts to go dark. SkipFor: whose votes count. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,6 +15,7 @@ local State = ReplicatedStorage.State
 
 local Skip = {}
 local open, yes = false, {}
+local gone = {} -- player -> where their body stood
 
 -- Only the survivors of this round count (Brady, 26 Dec: "monsters vote shouldnt be needed for skiping"). Bots don't, and
 -- neither does somebody who left. With nobody but the monster there (a test alone), the monster decides.
@@ -20,6 +25,9 @@ local function voters()
 		if a.player and a.player.Parent then
 			table.insert(a.role == "Survivor" and out or monster, a.player)
 		end
+	end
+	if Dev.value("TestStays") and #out > 0 then
+		table.insert(out, "Stays") -- a test alone: as if one more person kept watching
 	end
 	local alone = #out == 0
 	State:SetAttribute("SkipFor", alone and "Cryptid" or "Survivor") -- Client/Skip
@@ -34,10 +42,50 @@ local function count()
 	return n, math.ceil(#all * Config.Skip.Share - 1e-6)
 end
 
+-- Out of the film, into the Archive
+local function leave(player, a)
+	local lobby = workspace:FindFirstChild("Lobby")
+	local spots = {}
+	for _, d in lobby and lobby:GetDescendants() or {} do
+		if d:IsA("SpawnLocation") then
+			table.insert(spots, d)
+		end
+	end
+	if #spots == 0 or gone[player] or not a.char.Parent then
+		return
+	end
+	gone[player] = a.char:GetPivot()
+	local n = 0
+	for _ in gone do
+		n += 1
+	end
+	player:SetAttribute("Skipped", true)
+	a.char:PivotTo(spots[(n - 1) % #spots + 1].CFrame + Vector3.new(0, a.hum.HipHeight + a.root.Size.Y / 2 + 0.5, 0))
+	a.root.Anchored = false
+	a.hum.WalkSpeed = game:GetService("StarterPlayer").CharacterWalkSpeed -- as for everybody in the Archive
+end
+
+local function back()
+	for player, at in gone do
+		local a = Actors.byPlayer(player)
+		if a and a.char.Parent and a.root.Parent then
+			a.root.Anchored = true
+			a.root.AssemblyLinearVelocity = Vector3.zero
+			a.hum.WalkSpeed = 0
+			a.char:PivotTo(at)
+		end
+		task.delay(2, function() -- not yet: for one frame they would be in the film again
+			player:SetAttribute("Skipped", nil)
+		end)
+	end
+	table.clear(gone)
+end
+
 function Skip.wait(seconds)
 	local start = os.clock()
 	local last = start + seconds - Config.Title - 1 -- too late to be worth it: the title is about to come
 	table.clear(yes)
+	table.clear(gone)
 	Dev.film = false
 	State:SetAttribute("SkipAt", 0)
 	while os.clock() < start + seconds do
@@ -55,11 +103,17 @@ function Skip.wait(seconds)
 	end
 	open = false
 	State:SetAttribute("SkipNeed", 0)
+	back()
 end
 
 ReplicatedStorage.Remotes.SkipVote.OnServerEvent:Connect(function(player, want)
-	if open and type(want) == "boolean" and Actors.byPlayer(player) then
-		yes[player] = want or nil
+	local a = Actors.byPlayer(player)
+	if open and want == true and a and not yes[player] then
+		yes[player] = true
+		local n, need = count()
+		if n < need and a.role == "Survivor" then -- else it is over for everybody in a moment
+			leave(player, a)
+		end
 	end
 end)
 
