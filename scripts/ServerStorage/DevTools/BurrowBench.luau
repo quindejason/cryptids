@@ -2,7 +2,7 @@
 --[[ The Yeti's Snow Burrow, all over the map (Brady, 28 Dec 2026: "it needs real testing to be good"). Two halves:
        In Edit or in play:   require(..BurrowBench).ground(workspace.Maps.Yeti)       how much of the open ground he can dive into, and a map of it in letters:
                              # deep snow, . path or rock, o ice, ^ under a roof, blank = nothing or a wall
-       In play, on the client, as him, in a round that hunts with nobody near and with no waits (R.dev:FireServer("Ready")):
+       In play, on the client, as him, in a round that hunts with nobody near and with no waits (R.dev:FireServer("Perk", "Ready", true)):
                              require(..BurrowBench).run({ { x, z, x2, z2, name }, .. })
                              he stands at x, z (from the middle of the map), looks at x2, z2, dives and keeps going that way until he comes up
      run says for each: how long he was under, how far he got, how far from the straight line, seconds he stood still against something, what he was inside of when he came up,

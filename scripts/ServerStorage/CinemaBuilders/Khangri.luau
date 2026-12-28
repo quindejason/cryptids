@@ -664,7 +664,7 @@ return function(centre, id)
 	local function flags(x0, z0, h0, x1, z1, h1, mast, free) -- a string of flags between two points. mast = one stands at its end, free = none in between
 		local p, q = b.centre + V3(x0, b:y(x0, z0) + h0, z0), b.centre + V3(x1, b:y(x1, z1) + h1, z1)
 		local d = q - p
-		local n = math.max(1, math.round(d.Magnitude / 26))
+		local n = free and 1 or math.max(1, math.round(d.Magnitude / 26)) -- a free one is one long string: two would meet in the empty air
 		for i = 0, n - 1 do
 			local a, c = p + d * (i / n), p + d * ((i + 1) / n)
 			f:lay("FlagSpan", CFrame.fromMatrix((a + c) / 2, (c - a).Unit, V3(0, 1, 0)), V3((c - a).Magnitude / 26, 1, 1), { shadow = false })
