@@ -77,3 +77,10 @@ The village and its look stay (Brady: "way better"). New places are made of the 
 - **Played by hand, by script:** bone from the doorstep into the grave (5.4 s of work), chime (6.7 s), tune (15.2 s), his side against 3 (all caught) and against 7 (they won), both closing films on both screens.
 - **The job in the grave:** ribs stuck out of the earth. `sink = 0.13` on the stroke presses the bone down with every push.
 - **`Lost` uses the bone that lies on Doorstep4** if the mission's is still there, and takes the little light off it. Every bone has another mesh, so it is found by its name, not by its mesh.
+
+## Changed after Brady's playtest (28 Dec 2026)
+- **The big tree** on the square (`RainTree` in `art/source/pueblo/trees.py`) has twigs right up into its leaves, and the swing hangs from a branch. **Still open: the mango trees have the same fault** (boughs that end bare, leaves that float).
+- **He gets into every house,** bent down (`Config.Stoop`). The graveyard vault got a new door from Blender, nobody could get in before.
+- **Every house has a window to escape through.** 65 paths were swept with his body (`DevTools/InTheWay`), twelve small things moved out of the way, desks and chests freed (`DevTools/Blocked`).
+- **The film:** 55.6 s. Nobody says any more that a loud whistle is far and a faint one near: it is always as loud as from 14 studs, only its direction is true (`Cinema/Whistle`).
+- Not seen: walking through the new vault, and how far bones and chimes lie apart in a round.

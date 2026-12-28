@@ -58,3 +58,12 @@ Still missing, in this order:
 3. Show the body in every place, starting with the hay pile. Pictures of El Silbón's 37.
 4. Rate the places and make the difference bigger.
 5. The tutorial lines and tips that still speak of the old bar.
+
+## Built (28 Dec 2026), all in the shared place
+- **Rip-out:** right at an occupied place the monster gets a prompt (`Config.Hide`: within 5.5 studs, hold 0.35 s). `Shared/Drag` has the times both sides use, `Client/Drag` the view of whoever is pulled, `Game/Hides` `rip` the rule, `Acts.Pull` and `PullLow` the moves from Blender (`pull-out-moves.md`).
+- **No harm by itself:** the monster can't hit for 1.4 s, and whoever was pulled out stumbles for 0.4 s and can run. A flare in time makes it let go.
+- **Always let go where you can run:** `Game/Exits` looks for a free spot, first straight out, then round. Tried in all 33 places of the Wendigo and all 33 of El Silbón.
+- **The view from inside** is a crack, straw, snow or roots (`Client/Hides`, table `Peek`). A tomb still shows nothing.
+- **Breath** (`Client/Breath`): about 7 seconds with Space, heard within about 10 studs with a clear line. During Hunger everybody can hold it, at 40 % speed.
+- Two of these a monster's own file can change: `kit.onSlip(actor)` (somebody got out of its grip) and `kit:marker(..., { seen = ... })`.
+- **Not tried:** two real people, a phone, a gamepad, the sounds by ear.

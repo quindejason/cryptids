@@ -82,3 +82,12 @@ With 3 or 4 players only the north or the south of the map is open, they take tu
 - **Two windows one over the other in one wall** filled each other in (section house). `carpentry.wall` cuts such a wall in columns now, as `pueblo/clay.py` already did.
 - **Two kits with a piece of the same name:** the notes of the first one counted, so the signposts had no words. `Forge` looks for "Kit/Piece" first now.
 - **Long things on a slope** lie with one end in the air. `lying()` in the builder tilts trunks with the ground.
+
+## Changed after Brady's playtest (28 Dec 2026)
+- **The train is shut.** Nobody gets into a car, except where the way out needs it. Everybody starts beside the train, away from every task (`CinemaBuilders/SidingStart`, takes `workspace.Maps.Wendigo`).
+- **Tasks at the edges:** the ones found answer a call from the right direction, but nothing on the map is marked before you have seen it. Numbers in `Game/Anywhere` and the Wendigo's `Scenario`: 1.35 lost people and 0.83 signal fires for each survivor, at most 8 and 6, one spare of each.
+- **Found people walk to the nearest house** and its windows light up. Before they walked to the train.
+- **He gets in everywhere now.** Every door at least 7.4 high and 4 wide lets him in: he bends down under it (`Config.Stoop = 6.8`, `Game/Actors` `stoops`, `Client/Motion` `Motion:roof`). The old list of "people only" houses is no longer true.
+- Bunk beds, closets, the chest and the trapper's door were blocked by other furniture and are free. `DevTools/Blocked` finds such places on every map.
+- **The film:** 60.6 s, was 67.8. The conductor lifts his lantern and says nothing (none of his lines are left in the game), the walk home along the rope is out, because the ones you find don't do that any more.
+- Seen in play: starts, calls, houses, both endings, Hunger and the howl from his eyes, the pine torch. Not seen: two or seven real people, a phone.

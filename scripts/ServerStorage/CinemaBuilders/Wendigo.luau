@@ -4,8 +4,7 @@
      The map before it: archive/scripts/Wendigo-first-map.luau. The cars that can be walked into stand exactly where they always stood.
      Ropes with red rags lead back to the train from every side. You see about 50 studs, so every way has something to follow: a rope, a lantern, a pole, a fence.
      He gets round the train at four places: before the engine (x -100), between tender and box car (x -44 to -22), between cook car and store car (x 56 to 73), behind the caboose (x 145).
-     Buildings he can get into (attribute Monster = true, his ways in: Points.Mouths): Store, Shanty, Stable, SawMill, IceHouse, and the tunnel. He never gets into a car.
-     People only: Station, SectionHouse, Cookery, TrapCabin, BunkA, BunkB, TankHouse, the wrecked cars, the low passage out of the tunnel.
+     He gets into every building: under a low door he bends down (Config.Stoop). The big ways in are Points.Mouths. He never gets into a car.
 
      In Props, for scripts:
        Lost1..16  where somebody can be lost. Kind = Buried, Hiding or Wandering. Muffle = 0 in the open .. 1 deep in snow. It looks where they look.

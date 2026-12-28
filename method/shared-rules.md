@@ -38,3 +38,9 @@ Built 28 Dec 2026 after Brady's playtest (`plan/PLAYTEST-RULES-2026-12-28.md`). 
 
 ## Signs (not tried yet)
 - `kit:marker(part, label, carrying, icon, him, { seen = true })`: no sign until a player has had it in view, and then only for them. `seen = "never"`: none for anybody.
+
+## Skipping a film (28 Dec 2026, not tried yet)
+Whoever presses Skip is out of the film at once and walks about in the Archive until the others are ready. `Game/Skip` moves the body there and back, `View.phase()` says "Waiting" to that player instead of "Cutscene", `View.skipped()` tells you which it is. When 90 % of the survivors have skipped, the film is over for everybody. The monster keeps watching. Alone in Studio: `TestStays = true` on `ServerScriptService.Game` acts as one more person who keeps watching.
+
+## Weather
+No map has an open sky: "Clear" only means that nothing falls (`Shared/Weather`).

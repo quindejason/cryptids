@@ -1666,3 +1666,11 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Thrown things** (pine torch, juniper, storm lamp, salt; `Game/Charms`): they landed where the monster had been, so whoever it ran at had the fire behind it and the monster in front. Now they land where it will be, a little on the thrower's side. Measured with a Wendigo walking at 17: thrown at 17 studs it came to 5, was driven back to 17 and held at 14. Thrown at 9 studs: came to 3, held at 12.
 - **Seen in play:** the new part of the film, the Wendigo's howl and Hunger from his eyes, his end screen when time runs out (he wins, everybody missing). **Not heard by ear:** the cut line.
 - **There is no map by day:** all clocks stand between 23:24 and 2:00. The brightest look is the weather "Clear" (`Shared/Weather`); it gets more cloud and haze next.
+
+### 2026-12-28 12:36 ET | bradyf81's Claude (max quality)
+**Skipping, a shorter film, cloudier nights, and the notes.** Scripts are in the shared place, not saved as a version yet (after 626). Backup there: `Backup_2026-12-28_Waiting`.
+- **Whoever skips the film waits in the Archive** and can walk about until the others are ready (Brady, 28 Dec). `Game/Skip`, `Client/View` (`phase`, `skipped`), `Hud`, `Skip`, `Story`, `Controls`. 90 % still end it for everybody. **Not tried yet.**
+- **The Wendigo's film:** 60.6 s instead of 67.8. The conductor's last shout is gone, so is the walk home along the rope. **Not looked at yet.**
+- **"Clear" nights have clouds and haze** on Bigfoot's, Mothman's, El Silbón's and Krampus's map. **Not looked at yet.**
+- Notes brought up to date: `STATE.md`, `method/builds/wendigo-map.md`, `el-silbon-map.md`, `hiding-rules.md`, `method/shared-rules.md`, `method/MAPS-REMAKE.md`.
+- Running now: rounds of bots with 2, 4 and 7 survivors for the Wendigo and El Silbón.
