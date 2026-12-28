@@ -251,16 +251,20 @@ Config.Cryptids = {
 		Called = "Bigfoot",
 		Place = "Widow Fork, California",
 		Year = 1958,
-		Speed = 16, -- slow and heavy, but his arms are long and he keeps going
+		-- 16 until 28 Dec 2026. One steady speed: 2.5 slower than somebody who sprints, 3.5 faster than somebody out of breath. 25 studs behind, he has them after
+		-- about 20 seconds over open ground. A long chase is balanced by what they do (cover, fences, breath) and by what a blow costs him, not by his breath
+		Speed = 17,
 		Miss = { Cooldown = 1.9, Slow = 1.7 }, -- a blow into the air: seconds until the next, seconds he walks slowly. Without it: Config.Kill
 		Scale = 1,
 		Reach = 11.5,
 		Wide = 2.2,
 		Camera = { Back = 15, Up = 2.2 },
-		-- Windup: seconds until the fists land. Whoever starts within 30 studs can't run out of Range in that time (Brady, 26 Dec)
-		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Everyone near you who stands on the ground can't run for a while", Windup = 0.4, Range = 46, Slow = 4 },
-		Winded = { After = 12, Speed = 12, Seconds = 4, Kill = 8 }, -- after so many seconds of a chase (Config.Chase) he has to slow down, and for Kill seconds after a kill
-		Sense = "You hear anyone who runs, and any engine. A long chase leaves you out of breath.",
+		-- His ability for catching people. Windup: seconds until the fists land. Wave: studs a second along the ground, from his fists. Wide, High: how big a thing has to
+		-- be to stop it. Slow: seconds they can't run. Somebody 20 studs away has Windup + 20 / Wave = 1.1 s: enough for 10 studs to a trunk at a sprint (0.35 s to
+		-- see it, 0.62 s to get behind it), not at a walk. Whoever starts within 30 studs can't run out of Range (Brady, 26 Dec). Somebody 20 away in the open is 8 away after it
+		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Nobody near you can run for a while. Anything solid stops it", Windup = 0.8, Wave = 65, Range = 56, Wide = 2.5, High = 4, Slow = 4.5 },
+		-- Second = { Name = "", Cooldown = 0, Tip = "" }, -- his ability for finding people: not decided yet (Brady, 28 Dec). The code goes into a file of its own, like Game/Dive
+		Sense = "You hear anyone who runs, and any engine.",
 		Case = "Something has dammed the creek, and the road is under water. One truck still stands in the yard.",
 		Win = "By morning the creek ran free. Nobody ever went back for the tools.",
 		Lose = "The road crew found the camp empty in the spring.",
