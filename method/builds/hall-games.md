@@ -1,0 +1,113 @@
+# The hall while you wait: case files to read, chairs, chess, and who lands where
+- **Made by, and when:** bradyf81's Claude (polish thread), 28 Dec 2026
+- **Asked for by Brady:** 27 Dec 23:08 ET, "Add a chess table to somewehre in the lobby". 28 Dec 04:28 ET, "add a UI menu or smth to the lobby or while spectating that lets you see all the case files for the diff monsters which describes their abilities, passives, unique characteristics, the setting and a brief overview of their lore, and the objective of the survivors to win. It should be in our style and aesthetic and formatted like a real case file and each one has one u can read". His overnight rules, section 8 of [`plan/PLAYTEST-RULES-2026-12-28.md`](../../plan/PLAYTEST-RULES-2026-12-28.md): people can sit on the hall's chairs, a playable chess table, and whoever joins in the middle of a round gets "a clear choice at once: watch the round, or do things there".
+- **Status:** see "What was run" at the bottom. Nothing here is in the shared place until the max quality thread has put it there.
+
+## What there is
+| Piece | Where | What it does |
+|---|---|---|
+| The written files | `Shared/Files` | One table per monster: setting, lore, what the survivors notice of each ability, what it always does, what only it does, and what the survivors have to do, in two or three lines. Names of abilities, how long they rest, and what the survivors carry are **not** written there: the page reads them from `Shared/Config`, so they can't go stale. An ability is looked up by its name, so a line for a planned one may stand there before it is built |
+| The page that shows them | `Client/Purse`, page "Cases" | The row of files as before; an open file's card is now a button ("READ THE FILE >"). The file: photograph, number, name and place at the left, three leaves at the right: THE CASE, WHAT IT DOES, HOW TO LIVE. Sealed monsters can't be opened |
+| The same while watching | `Client/Purse` | Whoever watches a round (caught, got away, or came late) has one line at the left edge, "Case file" with the key C. It opens tonight's file straight away. Only that page is there then, nothing can be bought or put on |
+| Chairs | `Game/Hall`, `Client/Hall` | The server finds the hall's chairs, armchairs and benches by their meshes (`ForgeKit.Archive`) and gives each a `Seat` nobody sees. Close to a free one a line says "Sit down" with its key (E, X on a gamepad, a tap). Getting up is a jump. Everybody is stood up when a round picks its people |
+| The chess table | model `ChessTable` in the lobby, built by `CinemaBuilders/ChessTable`; kit `ForgeKit.ArchiveGames` from `art/source/archive/games.py` | A pedestal table with an inlaid board, felt at both sides for the men that are taken, two of the hall's chairs. Stands between the hearth's carpet and the column, at (-45, 0, -11.8) from the hall's middle |
+| The rules | `Shared/Chess` | All of chess: castling, taking in passing, a pawn becomes a queen, mate, stalemate, the three kinds of draw. A small player for the empty chair that looks two half moves ahead |
+| The game | `Game/Hall` (server), `Client/Hall` (screen) | One person alone plays the house. A second one sitting down starts a new game between the two. Whoever gets up leaves their side to the house. The server checks every move against the rules and tells every screen the position; each screen sets up the men itself and lets them glide. Whoever sits at the board looks down at it and plays with a click or a tap, or with the cross and X on a gamepad |
+| Late joiners | `Client/Purse`, `Client/View` (`View.hall`, `View.round`) | Whoever comes while a round runs is asked once: "Watch it" or "Walk the hall". They can change their mind at the left edge. In the hall they have everything the hall has between rounds. `View.hunting()` says no for them, so light, sound and eyes are the hall's |
+| Which server new people get | `Game/Hall`, `matchmaking` | Every server tells Roblox two things about itself, see below |
+| Three notices on brass stands | model `Notices` in the lobby, built by `CinemaBuilders/HallSigns`; prop `Placard` of the same kit; the words in `Shared/Files.Signs` | See "The notices" below |
+
+## Which server new people get: what has to be done once in the Creator Hub
+Roblox chooses the server for somebody who presses Play. It can be told to prefer servers that are between rounds, and after those the ones whose round ends soonest ([Roblox's page on attributes and signals](https://create.roblox.com/docs/matchmaking/attributes-and-signals), [how to set up a configuration](https://create.roblox.com/docs/matchmaking/customize-matchmaking), read 28 Dec 2026). The game's half is built: each server sets two server attributes through `MatchmakingService:SetServerAttribute`, every five seconds if they changed.
+
+| Attribute | Type | What the server sets |
+|---|---|---|
+| `Joinable` | text | `yes` in the hall, during the countdown and at the results, else `no` |
+| `Minutes` | number | 0 in the hall, 30 from the pick until the hunt begins, then the minutes the hunt has left at most |
+
+The other half needs somebody with the rights on the game, and changes how the live game fills its servers, so it waits for the owners' yes:
+1. Creator Hub, the game, **Configurations > Custom matchmaking > Attributes > Create Attribute > Server Attribute**: `Joinable`, text, default `yes`. Then `Minutes`, number, default 0.
+2. A new configuration with two custom signals (Roblox allows two per game): a server categorical signal on `Joinable`, "Compare to constant value", constant `yes`; and a server numerical signal on `Minutes`, "Constant value" 0 with 30 as the largest difference that counts.
+3. Weights. Roblox's own are Friends 15, Latency 3, Text Chat 3, Occupancy 2, Play History 2, Language 2, Age 1, Voice Chat 1. Suggested: `Joinable` 10, `Minutes` 4, the rest as they are. So a friend's server still wins, and among strangers' servers one that can be joined does.
+4. Look at the preview on that page before it is switched on: Roblox's text says the numerical signal brings the value close to the constant, its formula on the same page reads the other way round. If the preview prefers long rounds, leave the `Minutes` signal out.
+5. Add the configuration to the place.
+
+Until step 1 is done, setting the attributes fails. The server says so once in its log and carries on.
+
+## The notices
+Brady, 28 Dec 2026 (section 8 of the playtest rules): small physical signs, not UI: join the group, like the game, Roblox Plus, with a reward only where Roblox's rules allow.
+
+| Notice | What stands on it | What it does | Why |
+|---|---|---|---|
+| Group | FRIENDS OF THE ARCHIVE / Join the group. / 50 EVIDENCE, ONCE | Close to it the line at the bottom says "Join the group" (E, X, a tap): Roblox's own question whether to join. The server then asks Roblox whether they are in the group (at once, after 15 s, after another 45 s), and pays `Files.GroupGift` Evidence once ever (`Game/Purse.gift`, saved under `gifts.Group`). Whoever is in the group already gets it when they come. The player's attribute `InGroup` stops the asking | Being in a group is the one such thing a game can check (`Player:IsInGroupAsync`), and a gift for it is the accepted way |
+| Like | ENJOYED YOUR VISIT? / Leave a like on your way out. / IT KEEPS THE LIGHTS ON | Nothing. It only stands there | No game can read whether somebody liked or favourited it, and Roblox's rules, as creators quote them, don't allow anything "in exchange for a thumb up" ([DevForum](https://devforum.roblox.com/t/is-rewarding-players-for-liking-favoriting-a-game-allowed/2926286), read 28 Dec 2026; Roblox's own page was not found). So no reward, and none promised |
+| Roblox Plus | ROBLOX PLUS / Members open a private server for nothing. / ASK HERE | "See Roblox Plus" shows Roblox's own page for its membership (`MarketplaceService:PromptRobloxSubscriptionPurchase`, from the server), unless they are a member (`Player.HasRobloxSubscription`) or `PolicyService` says they may not buy one. Nothing is given by the game | [Roblox's page for creators](https://create.roblox.com/docs/production/monetization/roblox-plus), read 28 Dec 2026: members get paid private servers free, and 10 to 20 % off; a game is paid up to 750 Robux for each new member who joins through its own prompt. **The line about private servers is only true once private servers are switched on for the game** (playtest rules, section 9: 99 R$) |
+
+- **The numbers and the wording are the polish pass's own**, not Brady's: 50 Evidence (less than the cheapest flashlight, 60), the three texts, and that the third notice opens Roblox's membership page at all. He sees them with the pictures.
+- No check of how old an account is: the gift is 50 Evidence once per account and can't be traded.
+
+## How it plugs in
+- `Game/Purse.start` calls `Hall.start()` (one line), because `Main` never comes back from `Round.start`.
+- `Client/Purse.step` calls `Hall.step(dt, open)`. Nothing in `Client/Start` or `Client/Controls` changed.
+- At the board the eyes go through `Eyes.shot`, the hook the last picture of a round uses. Nothing in `Client/Eyes` changed for it. The round's screen (`Client/Hud`) is off while it is set, as in a closing film.
+- `Game/Purse.start` hands `Purse.gift` to `Hall.start`; `Game/Save` keeps one more table, `gifts`.
+- `Remotes.Hall`: `Sit` with a seat, `Up`, `Move` with two squares, `Joined`, `Plus`. Each is checked on the server: the type of what came, that the seat is one of the hall's, that the player is not in a round, alive, not seated and within 12 studs, and for a move that it is their turn and the rules allow it. One ask per 0.15 s and player.
+- The men are not in the place. The server copies them from `ServerStorage.ForgeKit.ArchiveGames` to `ReplicatedStorage.ChessMen` when it starts.
+
+## To put it into a place, once, in Edit
+1. Bring the kit in: `game:GetObjects("rbxassetid://93847528444758")`, then `Forge.sort(model, "ArchiveGames")` as for every kit ([`method/MAPS-REMAKE.md`](../MAPS-REMAKE.md)). Twelve men, the table and the notice's stand. (An earlier upload without the stand is 127774536465674: not needed.)
+2. `require(ServerStorage.CinemaBuilders.ChessTable:Clone())()`. It builds only the model `ChessTable` in the lobby and takes away an older one. Nothing else of the hall is touched.
+3. `require(ServerStorage.CinemaBuilders.HallSigns:Clone())()`. It builds only the model `Notices`, three stands where `SPOTS` in the builder says.
+
+## What is not in it
+- No clock, no choice of colour by anything but the chair, no giving up but getting up, no way to choose what a pawn becomes.
+- The house is weak on purpose: it should be beaten by somebody who waits three minutes.
+- A file for the Skinwalker, Mothman and the Chupacabra: not written. Their pages show what `Shared/Config` says and nothing else. The Skinwalker is quindejason's.
+
+## Where the first Studio run stopped (28 Dec 2026, 05:45 ET, out of usage)
+Seen in a test copy, in Edit only: both kits come in and sort (`ArchiveGames` 14 props, `HandLamps` 3), the chess table builds in the hearth's corner with its two chairs and nothing is missing, the three notices build. Nothing was played yet.
+- The hall's own kit is not kept in the place, so chairs and glass cases are now found by the solid block under each (sizes from `ArchiveThings`), not by mesh. Unrun.
+- The chess table builder also needs the kit `Archive` in `ForgeKit` (asset 71667971565110, `Forge.sort(model, "Archive")`) for its chairs.
+- The notices' first card was wrong (title cut off, the card looked like grey wood). The card is rewritten on the game's paper at 200 pixels a stud; the new one was built but not yet looked at. Their spots are now beside the entrance carpet, turned to whoever comes in.
+- A test copy that holds the kits and the table is staged the usual way with `stage_copy.sh` from a saved copy of itself.
+Next: look at the new card, then play: sit, chess against the house, knock on a case, the notices' prompts, the case files on PC and phone, the three lamps.
+
+## The first Play run (28 Dec 2026, 09:27 to 09:37 ET, ten minutes, then the slot went to the Yeti)
+**Seen working, in a test copy, lobby held open with `RoundBench`:**
+- The notices' new card: paper, title, one line, the red line with the Evidence scrap. Reads from the entrance. The card part has to be the paper itself; the kit's board lies behind it.
+- The server finds 17 chairs, 6 glass cases and 1 typewriter by their solid blocks, the chess men (12) and lamps (6) are in `ReplicatedStorage`, the table carries its attributes, no error on either side while standing in the hall.
+- The case files: C opens the row, a press on a card opens the file, all three leaves of the Wendigo's file read well on PC (2047 x 904) and at phone size (666 x 374, simulated iPhone 7). Sealed files stay sealed.
+
+**Three errors it found, all fixed in the repo:**
+- `Client/Purse`: the late joiner's card was a local named `card`, and further down the looks page has a function `card`. Lua took the function, and `card.Visible` failed every frame as soon as a round ran, which took the whole edge of the hall away. The check does not see this (both are defined). It is `lateCard` now.
+- `Client/HandLamp.kit`: the old lanterns of one piece (`Lantern`, `LochLantern`) carry `At` as a Vector3, the new kits as a CFrame. The builder took any `At`. It asks for a CFrame now, and the callers fall back to the old way as before.
+- The file's name stood larger than everything else on a phone: `TextScaled` with a `UITextSizeConstraint` counts screen pixels and ignores the page's `UIScale`. A fixed size now, smaller on a narrow page. The small headings got 3 pixels of air.
+
+**Not seen yet (second run):** the file while watching a round and the late joiner's choice, sitting down and getting up, chess against the house, knocking, the typewriter's slip, the notices' prompts, the three lamps in the hand and on the looks page, the shop page with the four steps, a gamepad.
+
+**Small finds in the hall, written but not played:** a prompt "Knock on the glass" at every whole glass case (three knocks and after a moment something knocks back, at most every 25 seconds a case), and "Type a line" at the desk's typewriter (everybody hears the keys, whoever typed reads one line on a slip: the warning of a monster in the draw, or one of four notes of the archive, which are Claude's wording, not Brady's).
+
+For clicking in a capture: the picture is 1920 wide, the window may be wider (2047 here). Multiply both numbers by window width / 1920, then take 58 off y.
+
+## The second Play run (28 Dec 2026, 12:13 to about 13:05 ET, test copy, main merged in; stopped by the usage limit)
+**Seen working:** chess against the house from the real module on PC and at phone size (board closer, light move dots, own body hidden, words under the stand-up line, waiting card hidden); sitting on a chair and standing up; the typewriter's slip; "Knock on the glass"; the three new lamps on the Looks page; the Cases row and both open files, also while watching a round (key C); the late joiner's card ("A round is running", both choices pressed, with the role taken away on the client only: a real late joiner needs two players); the empty sixth case; `R.errors()` clean throughout.
+
+**Found and fixed:**
+- Sitting with your back to a wall the camera went through it into the dark behind the hall: the walls are pictures in front of unseen `Solid` blocks, and Roblox's camera stops only at what is seen. `Client/Hall` now stops the eyes at `Solid` blocks of six studs and more (RenderStep `HallEyes`). Seen.
+- The wall sheets kept old words: El Silbón's name and place had broken letters and its line still said the whistle sounds far when he is close. New builder `CinemaBuilders/HallSheets` brings the sheets of a laid hall up to date with `Shared/Config`; `Archive` writes capitals with accents, lets the case line shrink to fit and keeps it clear of the stamp. Seen in Edit.
+- The prompt line and the typed slip lay over the lobby's waiting card, the card showed under an open file, El Silbón's four-line card ran into "READ THE FILE >", the shop page gave two reasons at once. Seen fixed.
+- Every lantern (the old two as well) hung in the air in front of the fist in your own hand. `Client/Night` (the max quality thread's file, one hook): the hand closes on the lamp. Seen for the Service light (held by its body). For lanterns with a handle on top the first try hid the lantern behind the arm, the second showed the arm's cut end; the third (arm from `2.2, -1.2, 0.4`, fist at 0.27) is in the repo and **not seen yet**.
+
+**Not seen:** the third lantern hold; Watchman's and Carbide lamps with the new hold; lamps in other players' hands; two people at the chess board, check and mate words, black's side; gamepad; the signs' cards in Play; knock-back; the shop with products on sale.
+
+**For the shared place, once in Edit with a backup:** insert and sort the kits (93847528444758 `ArchiveGames`, 123642204831879 `HandLamps`, 71667971565110 `Archive`), run `ChessTable`, `HallSigns`, `HallSheets`, and `EmptyCase` only after Brady has said yes to its picture.
+
+## The third Play run (28 Dec 2026, 14:07 to 14:21 ET, two short windows, the newest main merged in)
+**Seen working:**
+- **Every lamp in your own hand:** the flashlight (unchanged), the Service light (held by its body), and the four that hang from a handle (Camp, Ship, Watchman's, Carbide). For those the arm now comes from below right (`camera * (2.6, -3.3, 0)`) and leaves the picture through the lower edge, with the lantern in sight beside it. Tuned live through a workspace attribute, then written into `Client/Night` as plain numbers (same sum as the repo).
+- **The wall sheets:** OPEN for the Wendigo and El Silbón, SEALED for the other five, in Edit and from `Game/Hall` when the server starts.
+- **The group's notice** asks "Join the group" in Play (with `InGroup` taken away on the client; this account is a member). The like notice asks nothing, on purpose.
+- **The shop page with the group's slip:** before the draw speaks ("Join the group, 1.5x tickets while you are in it", FREE), with numbers ("Your chance: 12.5% > 17.6%"), and as a member ("Group reward", stamp YOURS). The numbers were made up and sent from the server's side by hand.
+- `R.errors()` clean but for one error of my own made-up message (it had no `all`; the real server always sends it).
+
+**Not seen:** the Ship lantern is so long that half of it hangs below the picture's edge (it did before; where a lantern hangs is `Client/Night`'s). The join window itself (only on a real server). Lamps in other players' hands. Everything on the list of the second run that needs two people.

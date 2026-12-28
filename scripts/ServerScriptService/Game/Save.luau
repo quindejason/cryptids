@@ -50,12 +50,13 @@ local function whole(data)
 	end
 	r.second = type(r.second) == "number" and math.max(0, r.second) or nil
 	r.off = r.off == true
-	for _, name in { "owns", "skins", "week" } do
+	for _, name in { "owns", "skins", "week", "gifts" } do -- gifts: what was given once ever (Game/Purse.gift)
 		r[name] = type(r[name]) == "table" and r[name] or {}
 	end
 	r.light = type(r.light) == "string" and r.light or nil
 	r.voice = type(r.voice) == "string" and r.voice or nil
 	r.lines = type(r.lines) == "table" and r.lines or nil
+	r.prefs = type(r.prefs) == "table" and r.prefs or nil -- what they set on the settings page (Game/Purse, Asks.Prefs), nil: never touched
 	r.receipts = r.receipts or {}
 	r.done = r.done or {}
 	return r

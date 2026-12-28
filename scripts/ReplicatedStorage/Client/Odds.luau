@@ -30,7 +30,7 @@ local function scaled(frame)
 	local scale = View.make("UIScale", {}, frame)
 	local function fit()
 		local size = workspace.CurrentCamera.ViewportSize
-		scale.Scale = math.clamp(math.min(size.Y / 720, size.X / 1100), 0.85, 1.7)
+		scale.Scale = math.clamp(math.min(size.Y / 720, size.X / 1100), 0.85, 1.7) * (View.touch() and 1 or 0.8) -- with a mouse smaller, as the left edge (Client/Purse)
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
 	fit()
@@ -85,7 +85,7 @@ end
 local draw
 local asked = false -- Roblox's window for joining is open, or somebody of the group still has to say yes
 local setPass, setBoost = offer(4, "Pass"), offer(5, "Boost")
-local setGroup = offer(6, "Group", function()
+local function join() -- Roblox's own window for joining the group. From the panel here and from the shop page (Odds.join)
 	if asked then
 		return
 	end
@@ -94,11 +94,16 @@ local setGroup = offer(6, "Group", function()
 	asked = ok and got == Enum.GroupMembershipStatus.JoinRequestPending
 	if ok and (got == Enum.GroupMembershipStatus.Joined or got == Enum.GroupMembershipStatus.AlreadyMember) then
 		remote:FireServer("Group") -- the server looks for itself
+		local hall = ReplicatedStorage.Remotes:FindFirstChild("Hall") -- the notice in the hall pays its Evidence for the same thing (Game/Hall)
+		if hall then
+			hall:FireServer("Joined")
+		end
 	end
 	if now then
 		draw(now)
 	end
-end)
+end
+local setGroup = offer(6, "Group", join)
 
 -- The sign over whoever owns the pass, only in the lobby
 local signs = {} -- player -> BillboardGui
@@ -147,6 +152,51 @@ function draw(o)
 	else
 		setGroup(true, "Join the group", tickets .. " while you are in it\n" .. (asked and "Your request is on its way" or change), nil, not asked)
 	end
+end
+
+-- The same two things with the same words and numbers, for the shop page of the file (Client/Purse). nil until the server has spoken.
+-- Roblox's rule stands there too: what a purchase changes is shown in numbers before it.
+function Odds.offers()
+	local o = now
+	local all = #C.Ladder
+	if not o then -- too few people for a draw: the server says nothing and sells nothing. The page shows what there is, and that it waits
+		return {
+			waits = View.Config.MinPlayers, selling = C.Selling or RunService:IsStudio(),
+			{ key = "Pass", name = "2x Odds", line = "Double the odds of being the monster, forever.", robux = price.Pass, on = false },
+			{ key = "Boost", name = "Boost Odds 1/" .. all, line = "A better chance in the next draw.", robux = price.Ladder[1], on = false },
+			{ key = "Group", name = "Join the group", line = C.Group.Times .. "x tickets while you are in it.", free = true, on = not asked },
+		}
+	end
+	-- The ladder, as on the panel: the next step, what it does to the chance (the server's own numbers), or why there is none
+	local n = math.min((o.step or 0) + 1, all)
+	local done = o.no == "all"
+	local why = Why[o.no] and (Why[o.no]:gsub("\n", " ")) or "Does nothing right now"
+	return {
+		chance = short(o.chance), why = o.why and (o.why == "waits" and "Somebody waited longer" or "You waited the longest") or nil, selling = o.shop == true,
+		{ key = "Pass", name = "2x Odds", line = "Double the odds of being the monster, forever.", robux = price.Pass, on = not o.pass, owned = o.pass == true },
+		{
+			key = "Boost", name = "Boost Odds " .. n .. "/" .. all, robux = not done and price.Ladder[n] or nil, on = o.more ~= nil and price.Ladder[n] ~= nil, owned = done,
+			line = o.more and "Your chance: " .. short(o.chance) .. " > " .. short(o.more) .. ". Stacks until you are the monster." or why .. ".",
+		},
+		{ -- what the group gives, free: the panel's words. Brady, 28 Dec: "it says under the rewards that ur odds go from this to that"
+			key = "Group", free = true, owned = o.member == true, on = not o.member and not asked,
+			name = o.member and "Group reward" or "Join the group",
+			line = C.Group.Times .. "x tickets" .. (o.member and ", yours." or " while you are in it.") .. " "
+				.. (not o.member and asked and "Your request is on its way."
+					or o.group == "sure" and "Not needed for this draw."
+					or o.group == "limit" and "Your chance is already as high as it goes in this lobby."
+					or o.from and "Your chance: " .. short(o.from) .. " > " .. short(o.to) .. "."
+					or ""),
+		},
+	}
+end
+function Odds.join()
+	Sounds.play("Type", 0.4)
+	task.spawn(join) -- it waits for Roblox's window
+end
+function Odds.buy(key)
+	Sounds.play("Type", 0.4)
+	remote:FireServer(key, key == "Boost" and now and (now.step or 0) + 1 or nil) -- which step: the server sells only the next one
 end
 
 remote.OnClientEvent:Connect(function(o)

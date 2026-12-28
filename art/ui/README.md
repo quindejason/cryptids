@@ -16,6 +16,9 @@ Claude's designs for the case file look, made on 23 Dec 2026. quindejason hasn't
 - `draw.swift` draws all of them. It needs a Mac with Roblox Studio installed, because it uses Studio's Special Elite font. Compile it with `swiftc`, then run it with the output folder as its only argument.
 
 - `dive.png` is the circle on the ground where Mothman comes down, `moth.png` four moths, 2 by 2, for his body falling to dust. `dive.py` and `moth.py` draw them (Blender's Python).
+- `evidence.png` is the sign for Evidence, the game's money: a torn scrap of our paper with a typed red question mark. 256 x 256, read at 18 pixels. `evidence.py` draws it. Uploaded as 70835317746690 (`Art.Evidence`).
+- `icons_menu.png` has the three pictures at the lobby's menu entries that `icons.png` lacks: tag (shop), folder (case files), gear (settings). `icons_menu.py` draws it. Uploaded as 72259399580921.
+- `loading/loading_night.png` (103830385863467) and `loading/loading_fog.png` (125820043232057) are the loading screen: a night wood, and fog that drifts across it. `loading/night.py` draws both. Used by `ReplicatedFirst/Loading`.
 - `item_boost.png` and `item_double.png` are the icons of the two Robux items on the Creator Dashboard. `item_icons.py` cuts them from `../our-four/wendigo-sheet.png`.
 - `prompts/`: one picture to attach to each ChatGPT prompt in `../../plan/ART-PROMPTS.md`, parts 4 and 5.
 
@@ -30,6 +33,11 @@ Brady: "Yeah put mine in for now". It goes on the page with that evening's publi
 - `game/icon.png` (Wendigo with red eyes, 99127914557317), `thumbnail1_wendigo_snow.jpg` (89432566147806), `thumbnail2_whos_hunting_you.jpg` (109729081115470), `thumbnail3_el_silbon_corn.jpg` (71340805769393), in that order. Spare: `spare_icon_el_silbon.png`.
 - **On the page since 28 Dec 2026, 00:06 ET**, uploaded through the Creator Dashboard, so the live ids differ: icon 109239835347264, thumbnails 113503248496677 (snow), 75069506345286 (title), 127736006503620 (corn). Home set: 88007171779034, 108054382311638, 124381829545486.
 - **Since 28 Dec 2026, about 04:00 ET** (Brady: "our main thumbnail like the first one u see should be the one of the wendigo escaping containment"): order on the page is 75069506345286 (title, Wendigo breaking out), 113503248496677 (snow), 127736006503620 (corn). On Roblox's home page only the breakout picture is active.
+- **Since 28 Dec 2026, 14:26 ET** (Brady picked two of the new pictures: "I like this two the best", and for the tubes: "definitely the first pic ppl see, and throw it into the home page recs"):
+  - Icon: `game/icon.png`, half player, half Wendigo. The one before (Wendigo with red eyes, 109239835347264) is `game/before-2026-12-28-afternoon/icon.png`.
+  - Page order: 111689030546526 (`game/thumbnail4_tubes_you.jpg`, YOU and the arrow), 75069506345286 (title, breakout), 113503248496677 (snow), 127736006503620 (corn).
+  - Roblox home: the tubes and the breakout picture, both active, test started 28 Dec 2026 with 0 impressions for everything. Roblox advises at least 7 days between tests and says results mean little under 1,000 players a day.
+  - Originals: `chatgpt/icon-half-player-half-wendigo.png`, `chatgpt/thumbnail-tubes-you.png`. Uploaded from Roblox's 768-wide copy, scaled up.
 - **To go back:** `game/before-2026-12-27-evening/`. Icon 134600291109744, thumbnails 138436080847798 (Krampus, title), 104276751580939 (Bigfoot), 94920858259329 (tubes).
 - `game/new-from-quindejason-2026-12-27/`: four pictures quindejason sent on 27 Dec 2026, 18:37 ET, 1672 x 941, the originals. All four have the game's name bottom left and a flashlight in a survivor's hand: `wendigo_crouching_on_ice.png`, `wendigo_behind_the_tree.png`, `el_silbon_on_the_trail.png`, `el_silbon_counting_bones.png`. Not uploaded to Roblox and not on the game's page.
 

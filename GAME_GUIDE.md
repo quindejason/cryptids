@@ -161,6 +161,12 @@ The server owns every rule. Clients only ask, and read attributes on `Replicated
 
 **To look at a film while editing,** run `require(game.ServerStorage.DevTools.Preview:Clone())()` in the command bar, then for example `_G.film("Chupacabra", 8, 1.2)`: shot 8, 1.2 seconds in. `_G.tidy()` puts everything back. The other tools are listed at the top of that script.
 
+### The lobby: what there is to do while you wait (28 Dec 2026, on `main`)
+- **Left edge:** Looks and voice [Z], Shop [X], Case files [C], Settings [V] (`Client/Purse`; the words of the files: `Shared/Files`; what a player has set: `Client/Prefs`).
+- **In the hall** (`Game/Hall` checks, `Client/Hall` asks and shows): sit on any chair, play chess at the table against the house or a second person (`Shared/Chess`), type a line at the typewriter, knock on a glass case, read three notices. One key does all of it: E, or a tap on the line at the bottom.
+- **Whoever comes while a round runs** chooses: watch it, or walk the hall.
+- **First picture:** `ReplicatedFirst/Loading`.
+
 ### Cryptid models and animation
 How each body was made, and its numbers: `method/builds/creatures.md`.
 - **Bodies:** sculpted, skinned models with real fur, eyes, teeth, tongues and jaws that open. One hidden hull bumps into walls, the detailed body doesn't.

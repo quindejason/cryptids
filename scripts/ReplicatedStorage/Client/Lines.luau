@@ -4,7 +4,8 @@
        right                 the other six
      Tap a line on one side, then one on the other: they change places. So there are always six, and nothing has to be taken off first or saved.
      The small horn in front of anything only plays it: a line in your voice, a voice with the line you picked last.
-     No boxes: ivory letters, and what is on or picked is bright with a thin line. Game/Calls checks every choice and writes it down.
+     No boxes: typed in ink on the page of the file (Client/Purse), and what is on or picked is dark with a red line under it. Game/Calls
+     checks every choice and writes it down.
        Lines.build(sheet)    makes the page and returns it        Lines.pick(nil)   nothing is picked any more
        Lines.step()          every frame while the page is open ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -15,6 +16,7 @@ local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Lines")
 
 local Lines = {}
 local Left = Enum.TextXAlignment.Left
+local INK, INKRED = View.Ink, View.InkRed
 local HIGH, NARROW = 46, 800 -- a row, big enough for a thumb. Below NARROW the voices stand in two rows
 local Text = {}
 for _, l in Voices.Lines do
@@ -35,17 +37,17 @@ end
 local function entry(parent, order, listen, choose)
 	local f = View.frame(parent, { LayoutOrder = order, Size = UDim2.new(1, 0, 0, HIGH) })
 	local ring = View.frame(nil, { Size = UDim2.fromScale(1, 1) }) -- where a gamepad stands
-	View.make("UIStroke", { Color = View.Bone, Transparency = 0.2, Thickness = 1 }, ring)
+	View.make("UIStroke", { Color = INK, Transparency = 0.35, Thickness = 1 }, ring)
 	View.make("UICorner", { CornerRadius = UDim.new(0, 4) }, ring)
 	local clear = { Text = "", AutoButtonColor = false, BackgroundTransparency = 1, SelectionImageObject = ring }
 	local horn, words = View.make("TextButton", clear, f), View.make("TextButton", clear, f)
 	horn.Name, horn.Size = "Hear", UDim2.fromOffset(HIGH - 4, HIGH)
 	words.Name, words.Position, words.Size = "Choose", UDim2.fromOffset(HIGH - 4, 0), UDim2.new(1, 4 - HIGH, 1, 0)
-	local icon = View.icon(horn, "Call", 24, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
+	local icon = View.icon(horn, "Call", 24, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), ImageColor3 = INK })
 	local e = { over = false, frame = f }
-	e.number = View.tag(words, 14, { Size = UDim2.new(0, 18, 1, 0), TextXAlignment = Left, TextTransparency = 0.45 })
-	e.label = View.say(words, 18, { Size = UDim2.fromScale(1, 1), TextXAlignment = Left })
-	e.line = View.frame(words, { Position = UDim2.new(0, 0, 1, -6), Size = UDim2.new(1, -14, 0, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.2, Visible = false })
+	e.number = View.text(words, 14, { Size = UDim2.new(0, 18, 1, 0), TextXAlignment = Left, TextTransparency = 0.45, TextColor3 = INKRED })
+	e.label = View.text(words, 17, { Size = UDim2.fromScale(1, 1), TextXAlignment = Left, TextColor3 = INK })
+	e.line = View.frame(words, { Position = UDim2.new(0, 0, 1, -6), Size = UDim2.new(1, -14, 0, 1), BackgroundColor3 = INKRED, BackgroundTransparency = 0.15, Visible = false })
 	local function lit(b, field)
 		local function on()
 			e[field] = true
@@ -101,15 +103,15 @@ local function list(parent, order, gap)
 	return f
 end
 local function heading(parent, text)
-	View.tag(parent, 14, { LayoutOrder = 0, Size = UDim2.new(1, 0, 0, 20), TextXAlignment = Left, TextTransparency = 0.3, TextWrapped = false, Text = text })
+	View.small(parent, 13, { LayoutOrder = 0, Size = UDim2.new(1, 0, 0, 20), TextXAlignment = Left, TextColor3 = INK, TextTransparency = 0.35, TextWrapped = false, Text = string.upper(text) })
 end
 
 local sheet, grid
 function Lines.build(into)
 	sheet = into
 	local page = View.make("ScrollingFrame", {
-		Name = "Voice", BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(26, 70), Size = UDim2.new(1, -46, 1, -84), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		ScrollBarThickness = 6, ScrollBarImageColor3 = View.Bone, ScrollBarImageTransparency = 0.5, ScrollingDirection = Enum.ScrollingDirection.Y, Selectable = false, Visible = false,
+		Name = "Voice", BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(32, 78), Size = UDim2.new(1, -58, 1, -130), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		ScrollBarThickness = 5, ScrollBarImageColor3 = INK, ScrollBarImageTransparency = 0.45, ScrollingDirection = Enum.ScrollingDirection.Y, Selectable = false, Visible = false,
 	}, sheet)
 	View.make("UIPadding", { PaddingRight = UDim.new(0, 12), PaddingBottom = UDim.new(0, 12) }, page)
 	View.make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 12) }, page)

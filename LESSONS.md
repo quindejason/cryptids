@@ -137,6 +137,7 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 ## Uploading pictures to Roblox without a file picker (27 Dec 2026, tested)
 - **Studio's `open_cloud_invoke` uploads files from Brady's PC:** `POST /assets/v1/assets`, `assetType` "Image", the group as creator, then ask `/assets/v1/operations/<id>` for the asset id. The file has to be in a folder Studio may read. Nothing in the open place changes.
 - **Icon and thumbnails of the game:** `PATCH /assets/v1/assets/<placeId>?updateMask=icon` or `previews`, `bodyEncoding` "multipart". `previews` replaces the whole list. Read the old ids first and write them down. Look at the operation it returns: "must be open use" means the picture is private and nothing changed. Upload it on the dashboard (Places > the place > Icon or Thumbnails) instead of opening it to everyone. Then `previews` accepts the new ids, and leaving an old one out takes it off the page without deleting it. (28 Dec 2026)
+- **The dashboard's upload form can take Roblox's own copy of a picture:** upload it as an Image first, wait until `thumbnails.roblox.com/v1/assets` gives the real picture (signed in; signed out it is a placeholder), then hand that to the form. The form only takes a file after its upload button was pressed. (28 Dec 2026)
 - **Passes and products** need other permissions there. Use the dashboard.
 - **A pass can't be hidden** from Roblox's own Shop, a product can.
 - **From 3:2 to 16:9 without cutting heads or feet:** stretch only the outer edges, more and more towards the rim. Mirrored edges look like a pattern.
@@ -207,3 +208,15 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **A made-up number for "when the screen goes dark" belongs to the old animation.** When a move is retimed, look for every time that hangs on it: sounds, darkness, camera, the server's end.
 
 - **Who is in the group, right after joining** (28 Dec 2026, read in Roblox's pages, not yet seen in a live server): `Player:IsInGroupAsync` on the server remembers its answer for about a minute, and only the client that showed `PromptJoinAsync` forgets it. So the client only says "look again", and the server asks `GroupService:GetGroupsAsync`, a few times if needed. Never believe the client.
+
+## From the lobby's menus and the hall (28 Dec 2026, each one seen)
+- **`string.upper` leaves ó, ñ, é small.** Map them yourself (`CinemaBuilders/Archive`, `capitals`).
+- **What a builder writes once goes stale.** The wall sheets still had a monster's old line weeks after `Shared/Config` changed. Either a small builder that brings it up to date (`HallSheets`), or the server sets it at start.
+- **`UITextSizeConstraint` ignores `UIScale`.** Its sizes are screen pixels. Scale them with the stage, or leave the constraint out.
+- **A line under a text that grows (`AutomaticSize`) needs a spacer,** or four lines of text run into it.
+- **A `SurfaceGui` that was just made or changed is missing in the first Edit capture,** and the typewriter font may be a stand-in. Capture twice.
+- **Roblox's camera stops only at what can be seen.** With walls that are pictures in front of unseen blocks, the eyes go through. Stop them yourself (`Client/Hall`, `HallEyes`).
+- **An arm on a hand that holds something high in the picture shows its cut end.** Bring it in steeply from below so it leaves through the lower edge (`Client/Night`).
+- **To tune a number in a running client, read it from a workspace attribute for the test,** then write the plain number back and compare the sums. A module cannot be patched once it is required.
+- **A message made up for a test must have every field the real one has,** or the error it causes looks like a bug of the game.
+- **`TestRole` counts from the next round.** Set it, stop the round, take the next.

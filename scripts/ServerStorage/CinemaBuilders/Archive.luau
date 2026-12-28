@@ -234,6 +234,11 @@ return function(centre, name, only)
 	raise("GateBack", at(0, 0, -47.66, SOUTH), { s = V3(1.012, 1.006, 1) })
 	raise("EndBeam", at(-7.5, 32, -45, NORTH)); raise("EndBeam", at(7.5, 32, -45, NORTH))
 
+	-- string.upper leaves letters with an accent small: the sheet said "EL SILBóN" (seen 28 Dec 2026)
+	local function capitals(name)
+		return (string.gsub(string.upper(name), utf8.charpattern, { ["á"] = "Á", ["é"] = "É", ["í"] = "Í", ["ñ"] = "Ñ", ["ó"] = "Ó", ["ú"] = "Ú", ["ü"] = "Ü" }))
+	end
+
 	-- the open cases, four on each side of the gate
 	local function case(id, n, cf)
 		local sheet = b:bit(V3(7, 8.88, 0.06), cf, PAPER, M.Cardboard, { CastShadow = false, Name = "Case" .. id })
@@ -241,9 +246,13 @@ return function(centre, name, only)
 			return
 		end
 		local g = gui(sheet, 410 / 7)
-		local function line(text, y, h, size, color, bold)
-			put("TextLabel", { BackgroundTransparency = 1, Position = UDim2.fromScale(0.07, y), Size = UDim2.fromScale(0.86, h), FontFace = Font.new(TYPE, bold and Enum.FontWeight.Bold or Enum.FontWeight.Regular),
+		local function line(text, y, h, size, color, bold, fit) -- fit: the letters get smaller until all of it is in its box (CinemaBuilders/HallSheets does the same)
+			local l = put("TextLabel", { BackgroundTransparency = 1, Position = UDim2.fromScale(0.07, y), Size = UDim2.fromScale(0.86, h), FontFace = Font.new(TYPE, bold and Enum.FontWeight.Bold or Enum.FontWeight.Regular),
 				TextSize = size, TextColor3 = color, Text = text, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Top }, g)
+			if fit then
+				l.TextScaled = true
+				put("UITextSizeConstraint", { MaxTextSize = size, MinTextSize = 13 }, l)
+			end
 		end
 		local function image(id2, x, y, w, h, turn, color)
 			return put("ImageLabel", { BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(w, h), Rotation = turn or 0, Image = id2, ImageColor3 = color or Color3.new(1, 1, 1) }, g)
@@ -261,12 +270,23 @@ return function(centre, name, only)
 			return
 		end
 		line("CASE NO. " .. info.Year .. "-" .. n, 0.115, 0.06, 25, RED)
-		line(string.upper(info.Name), 0.163, 0.1, #info.Name > 12 and 32 or 47, INK, true)
+		line(capitals(info.Name), 0.163, 0.1, #info.Name > 12 and 32 or 47, INK, true)
 		line(info.Place, 0.25, 0.06, 21, INK)
 		put("Frame", { BorderSizePixel = 0, BackgroundColor3 = rgb(232, 226, 210), Position = UDim2.fromOffset(29, 160), Size = UDim2.fromOffset(352, 212) }, g)
 		image(Art.Photos[id], 36, 167, 338, 198).ScaleType = Enum.ScaleType.Crop
-		line(info.Case, 0.745, 0.16, 23, INK)
-		image(Art.StampOpen, 222, 446, 142, 62, -8, RED)
+		line(info.Case, 0.745, 0.135, 23, INK, false, true) -- a longer line was cut off after three lines and ran under the stamp (seen 28 Dec 2026)
+		local open = false -- in the draw? The case files menu (Client/Purse) asks the same thing and shows the others sealed
+		for _, k in Config.pool() do
+			open = open or k == id
+		end
+		local stampOpen = image(Art.StampOpen, 222, 453, 142, 62, -8, RED)
+		stampOpen.Name, stampOpen.Visible = "Open", open
+		-- the menu's stamp for the others: red type in a frame. Both stamps are always there and one of them shows: Game/Hall sets that again
+		-- when a server starts, so the wall follows the draw without a rebuild (CinemaBuilders/HallSheets adds it to a hall that is already laid)
+		local f = put("Frame", { Name = "Sealed", BackgroundTransparency = 1, Position = UDim2.fromOffset(222, 456), Size = UDim2.fromOffset(142, 50), Rotation = -8, Visible = not open }, g)
+		put("UIStroke", { Color = RED, Transparency = 0.3, Thickness = 3 }, f)
+		put("UICorner", { CornerRadius = UDim.new(0, 4) }, f)
+		put("TextLabel", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), FontFace = Font.new(TYPE, Enum.FontWeight.Bold), TextSize = 33, TextColor3 = RED, TextTransparency = 0.22, Text = "SEALED" }, f)
 	end
 	local order = Config and Config.Order or { "Chupacabra", "Mothman", "Bigfoot", "Yeti", "ElSilbon", "Wendigo", "Krampus" }
 	for s, e in { -1, 1 } do
@@ -423,7 +443,7 @@ return function(centre, name, only)
 		local cf = CFrame.lookAt(centre + V3(s[2], 0, s[3]), centre + V3(0, 0, 18))
 		local m = raise("TallCase", cf, { noglass = true })
 		local info = Config and Config.Cryptids[s[1]]
-		plaque(m.plaque[1][1], info and string.upper(info.Name) .. ", " .. info.Year or string.upper(s[1]), s[4])
+		plaque(m.plaque[1][1], info and capitals(info.Name) .. ", " .. info.Year or string.upper(s[1]), s[4])
 		specimen(s[1], cf * CF(0, 2.2, 0.3), {})
 		for _, k in { -1, 1 } do
 			b:part(V3(9.26, 12.36, 0.06), cf * CF(0, 8.4, k * 4.15), rgb(170, 196, 204), M.SmoothPlastic, GLASS)
