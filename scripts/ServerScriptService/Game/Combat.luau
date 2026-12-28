@@ -16,7 +16,7 @@ local Tally = require(script.Parent.Tally)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
-local Combat = { live = false }
+local Combat = { live = false, crowd = {} } -- crowd: people who aren't actors, the townspeople (Game/Crowd)
 
 -- Hits walls, floors and furniture, but nobody in the round.
 local function cast(from, direction)
@@ -25,6 +25,9 @@ local function cast(from, direction)
 	local ignore = {}
 	for _, actor in Actors.list do
 		table.insert(ignore, actor.char)
+	end
+	for _, p in Combat.crowd do
+		table.insert(ignore, p.char)
 	end
 	params.FilterDescendantsInstances = ignore
 	params.RespectCanCollide = true

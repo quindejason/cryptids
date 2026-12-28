@@ -17,6 +17,7 @@ local Actors = require(script.Parent.Actors)
 local Avatars = require(script.Parent.Avatars)
 local Calls = require(script.Parent.Calls)
 local Combat = require(script.Parent.Combat)
+local Crowd = require(script.Parent.Crowd)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 
@@ -24,6 +25,17 @@ local A = Config.Cryptids.Double.Ability
 local Disguise = {}
 local models, shelf = {}, nil
 local LEAST = 12 -- seconds a borrowed face lasts at least. c.burnt = by how much its burned nests make it shorter, 0 to 0.4 (Scenarios/Double)
+
+-- Whose face can be borrowed: the players and the townspeople (quindejason, 28 Dec 2026: "turn into another player/npc")
+local function everybody()
+	local list = Actors.survivors()
+	for _, p in Crowd.list do
+		if not p.away and not p.buried then
+			table.insert(list, p)
+		end
+	end
+	return list
+end
 
 local function hint(a, text)
 	if a.player then
@@ -126,6 +138,9 @@ function Disguise.wear(c, s, long)
 	end
 	c.mask, c.maskOf, c.maskUntil, c.said = m, s, os.clock() + long, false
 	c.lastFace = s
+	if s.town then
+		Crowd.worn(s, true) -- the real one goes out of sight, as soon as nobody looks
+	end
 	c.sprintHeld, c.puffed = false, false
 	c.stamina = math.clamp(1 - (c.effort or 0) / Config.Cryptids.Double.Winded.After, 0.3, 1)
 	c.slowMissUntil, c.mods = 0, {}
@@ -144,6 +159,12 @@ function Disguise.drop(c, how)
 		return
 	end
 	local now = os.clock()
+	if c.maskOf and c.maskOf.town and not c.maskOf.buried then
+		Crowd.worn(c.maskOf, false)
+	end
+	if not c.killing then
+		Crowd.scare(c.root.Position)
+	end
 	Actors.crouch(c, false)
 	c.crouch, c.wantLow, c.sprintHeld = nil, nil, false
 	if c.legs then
@@ -182,7 +203,7 @@ end
 -- A face it knows, of somebody who is still here. Whoever is dead or got out was announced: that face would give it away at once
 -- (Brady, 27 Dec 2026). Right after a kill it wears theirs without asking, before anybody knows (finisher).
 local function known(c, s)
-	return s and (c.faces[s] or 0) >= A.Learn and models[s] ~= nil and s.alive and not s.aboard and not s.char:GetAttribute("Out") and s.char:IsDescendantOf(workspace)
+	return s and not s.buried and (c.faces[s] or 0) >= A.Learn and models[s] ~= nil and s.alive and not s.aboard and not s.char:GetAttribute("Out") and s.char:IsDescendantOf(workspace)
 end
 
 -- Whose it takes when it doesn't choose: the last one again, but rather somebody who isn't close by. Then whoever is farthest away.
@@ -238,7 +259,7 @@ local function learn(c, dt)
 	end
 	local look = c.root.CFrame.LookVector
 	local best, most
-	for _, s in Actors.survivors() do -- one at a time: the one in the middle
+	for _, s in everybody() do -- one at a time: the one in the middle
 		local to = s.root.Position - c.root.Position
 		if to.Magnitude < A.See and not s.hidden and not s.aboard and (c.faces[s] or 0) < A.Learn then
 			local dot = to.Unit:Dot(look)
@@ -342,7 +363,7 @@ function Disguise.start(kit)
 	shelf.Name, shelf.Parent = "Faces", ServerStorage
 	local c = Actors.cryptid()
 	c.faces = {}
-	for i, s in Actors.survivors() do
+	for i, s in everybody() do -- players first: theirs are the keys 1 to 8 (Client/Faces)
 		s.char:SetAttribute("FaceId", i)
 	end
 	Combat.ask, Combat.finisher = ask, finisher

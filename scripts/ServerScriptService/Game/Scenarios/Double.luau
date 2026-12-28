@@ -11,6 +11,7 @@ local Game = Scenarios.Parent
 local Actors = require(Game.Actors)
 local Anywhere = require(Game.Anywhere)
 local Combat = require(Game.Combat)
+local Crowd = require(Game.Crowd)
 local Disguise = require(Game.Disguise)
 local Leave = require(Game.Leave)
 local Spots = require(Game.Spots)
@@ -58,6 +59,7 @@ return function(kit)
 	local props, map = kit.props, kit.map
 	local c = Actors.cryptid()
 	Ward.join(c.char)
+	Crowd.start(kit)
 	Disguise.start(kit)
 
 	---------------------------------------------------------------- which doors and nests it is tonight: not far from where they begin, so a small lobby plays on a part of the map

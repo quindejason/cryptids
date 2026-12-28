@@ -50,7 +50,7 @@ ground.FilterType, ground.RespectCanCollide = Enum.RaycastFilterType.Exclude, tr
 local function shed(char)
 	local root = char.PrimaryPart
 	local others = {}
-	for _, role in { "Survivor", "Cryptid" } do
+	for _, role in { "Survivor", "Cryptid", "Town" } do
 		for _, c in View.actors(role) do
 			table.insert(others, c)
 		end
@@ -115,7 +115,7 @@ end
 local puffs = {}
 local function breathe(now)
 	local seen = {}
-	for _, char in View.actors("Survivor") do
+	for _, char in View.people() do
 		local head = char:FindFirstChild("Head")
 		if not head or char:GetAttribute("Alive") ~= true or char:GetAttribute("Mask") or char == View.char() then
 			continue
