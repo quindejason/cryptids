@@ -1,6 +1,6 @@
 # Hiding: Brady's new rules (27 Dec 2026)
 
-Not built yet. Comes after the publish of 27 Dec and Brady's playtest, the Wendigo's and El Silbón's maps first, then every map and monster. Brady sees a clip before it goes into a published version.
+**First part written on the branch `hiding`, not tried yet (27 Dec, 23:25 ET).** Comes after the publish of 27 Dec and Brady's playtest, the Wendigo's and El Silbón's maps first, then every map and monster. Brady sees a clip before it goes into a published version.
 
 ## Brady's words (27 Dec, 22:57 ET)
 > "Also i changed my mind about hiding spots, i think some hiding spots should def be better than others, but i think if a monster walks right up to a hiding spot that a player is in, they get a prompt to pull the player out, and they rip the palyer out of the hiding spot, but it doesnt count as an attack, they ahve to attack separately after pullin the player out. And every hiding spot should show the player hiding, like under a proch, if u can get an angle to see under the porch u can actually see the player under it, and if they are in a wardrobe or smth, u can see the door slightly open and them inside stuff like that lmk if u get what i mean. But i think that still if players hide for too long you can hear their breathing inside if ur close enough."
