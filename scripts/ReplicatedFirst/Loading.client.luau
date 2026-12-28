@@ -69,10 +69,10 @@ for i = 1, TUBES do
 	t.glow = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 1, BorderSizePixel = 0 }, t.box)
 	make("UIGradient", {
 		Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(255, 196, 128), Color3.fromRGB(145, 86, 38)),
-		Transparency = NumberSequence.new(0.44, 0.9),
+		Transparency = NumberSequence.new(0.52, 0.92),
 	}, t.glow)
 	t.shape = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 1), BackgroundTransparency = 1, Image = SHAPES, ImageRectSize = Vector2.new(256, 512), ImageColor3 = Color3.new(0, 0, 0), ImageTransparency = 1 }, t.box)
-	t.near = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0), BackgroundTransparency = 1, Visible = false, ZIndex = 2 }, t.box)
+	t.near = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0), BackgroundTransparency = 1, ImageTransparency = 1, ZIndex = 2 }, t.box)
 	t.case = make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = CASE, ImageTransparency = 1, ZIndex = 3 }, t.frame)
 	tubes[i] = t
 end
@@ -153,7 +153,8 @@ end
 
 local goal, shown = 0, 0
 local ready, ended, over = false, nil, false -- loading is done; when the ending began; the row is gone
-local pool, chosen, landed -- tonight's draw; the case it stops on; whether its light is on
+local pool, chosen, landed, lunged -- tonight's draw; the case it stops on; whether its light is on; whether it has come at the glass
+local who -- the monster it will stop on: picked as soon as the draw is known, so that its close picture has time to come
 local at, spinFrom, spinFar = 0, 0, 0 -- how far the row has gone, in cases; and the last pull
 local nextLamp, lastTick = began + 0.4, 0
 local size = Vector2.new(-1, -1)
@@ -213,6 +214,27 @@ local function finish() -- dark at once, then the hall comes up
 	end)
 end
 
+local function pick() -- one of tonight's draw; any of them if the draw is not known
+	local names = {}
+	for _, name in pool or {} do
+		if SLOT[name] then
+			table.insert(names, name)
+		end
+	end
+	if #names == 0 then
+		for name in SLOT do
+			table.insert(names, name)
+		end
+	end
+	table.sort(names)
+	who = names[dice:NextInteger(1, #names)]
+	local name = who
+	local early = Instance.new("ImageLabel") -- its close picture: fetched now, shown in the case later
+	early.Image = GLASS[name]
+	task.spawn(pcall, ContentProvider.PreloadAsync, ContentProvider, { early })
+	return who
+end
+
 local function frame(dt)
 	local now = os.clock()
 	if gui.AbsoluteSize ~= size then
@@ -230,27 +252,16 @@ local function frame(dt)
 				best, far = t, d
 			end
 		end
-		local names = {}
-		for _, name in pool or {} do
-			if SLOT[name] then
-				table.insert(names, name)
-			end
-		end
-		if #names == 0 then
-			for name in SLOT do
-				table.insert(names, name)
-			end
-		end
-		table.sort(names)
 		if not best then -- no screen to lay it on
 			finish()
 			return
 		end
 		chosen, spinFrom, spinFar = best, at, far
-		dress(best, names[dice:NextInteger(1, #names)])
+		dress(best, who or pick())
 		best.near.Image = GLASS[best.name] or ""
+		best.near.Size, best.near.Position = UDim2.fromOffset(2, 2), UDim2.new(0.5, 0, 1, -2)
+		best.near.ImageTransparency = 0.98 -- two pixels, all but clear: drawn, so that it is ready and says so. A picture that is fully clear is never made ready, and the case would stand empty at the lunge (seen on a first load)
 		best.kept = true
-		task.spawn(pcall, ContentProvider.PreloadAsync, ContentProvider, { best.near })
 	end
 	local e = ended and now - ended
 	if not e then
@@ -322,14 +333,12 @@ local function frame(dt)
 				sound(SWITCH, 0.35)
 			elseif stage == "lunge" then
 				local k = 1 - (1 - math.min(1, (e - SPIN - DARK - LIT) / 0.14)) ^ 3
-				if not t.near.Visible then
+				if not lunged then
+					lunged = true
 					sound(SLAM, 0.55)
 					if t.near.Image ~= "" and t.near.IsLoaded then
-						t.near.Visible, t.shape.Visible = true, false
-					else
-						t.near.Visible = true -- its close picture did not come in time: the standing one comes at the glass
-						t.near.ImageTransparency = 1
-					end
+						t.near.ImageTransparency, t.shape.Visible = 0, false
+					end -- else its close picture did not come in time: the standing one comes at the glass
 				end
 				if t.shape.Visible then
 					local s = 1.25 + 0.6 * k
@@ -397,6 +406,9 @@ task.spawn(function()
 	local ok, Config = pcall(require, module)
 	if ok and type(Config) == "table" and Config.pool then
 		pool = Config.pool()
+	end
+	if not who and not over then
+		pick()
 	end
 	local client = ReplicatedStorage:WaitForChild("Client", 20)
 	local mine = client and client:WaitForChild("Prefs", 20)
