@@ -11,8 +11,22 @@
 | Houses, monastery, chortens, flags, dynamite, plane | `art/source/himal/`. Two files for Roblox, see the head of `props.py` |
 | The map at (20000, 0, 0) | `CinemaBuilders/Yeti` |
 | The mission | `Game/Scenarios/Yeti`. All numbers are at the top |
-| The film, four long takes, 60 s | `Cinema/Films/Yeti` |
+| The film, five short takes, 47 s (28 Dec) | `Cinema/Films/Yeti` |
 | Sounds | `art/source/yeti/sounds.py`, made from Bigfoot's unused recordings. Ids in `Shared/Audio` |
+
+## Snow Burrow, his second ability (28 Dec 2026, Brady: "I love snow burrow but it needs real testing to be good")
+**State: written, checked outside Studio only.** He dives into the snow, goes on as a ridge everybody can see, and bursts out beside somebody. It explains itself: a hump of snow comes at you.
+| Piece | Where |
+|---|---|
+| Rules and his bot | `Game/Burrow`. Hung into `Combat.Second.Yeti`; the button is the shared slot for second abilities |
+| Numbers | `Config.Cryptids.Yeti.Second` |
+| Ridge, crater, lumps of snow, sounds | `Client/Burrow`, from two attributes of the body: `Burrow` ("Down", "Under", "Up") and `BurrowAt` |
+| Dive, burst, what he sees | `Cinema/Moves/Yeti` (`Burrow`, `Burst`, `Below`), `Cinema/Views/Yeti` (`Tunnel`). Source: `art/source/yeti/` |
+| The body below the ground | `Client/Motion`, channel `Under`: how many of his own heights he is down. Same in `tools/motion.py` |
+- **His real body stays standing on the snow and walks like always.** Only the picture of it is lowered, and the ground hides it. So he can't get stuck under anything and never comes up inside something: walls, trees and people stop him as they do above.
+- **Only in deep snow over earth:** the terrain under him must be Snow, with nothing solid within 15 studs over it. Ice, rock, cobbles, floors and roofs bring him up after 0.12 s.
+- **No way to travel faster:** dive, 5 seconds at 22.5 and the burst are about 112 studs in 6.3 seconds. On foot he makes 111.
+- **What makes it fair:** the ridge is big, throws snow, hums and shakes the ground within 34 studs. After the burst he stands for 0.45 s and can't grab for 1 s. A flare on the ridge brings him up stunned. Cooldown 32 s, the storm not before 8 s after it.
 
 ## What makes him him
 - **The animal is a bear on its hind legs:** feet wide apart, the trunk rolls over the foot that carries it, paws hang in front and flop, he stops and smells.

@@ -6,13 +6,13 @@ Mission and plot: [`../../plan/other-four/2-yeti-tasks.md`](../../plan/other-fou
 
 ## Why it looks the way it does
 - Brady's friends found the first mission "very hard and annoying": long walks for every stick, three titles to compare, tunnels too low for tall avatars. **Now everything there is to do stands on one line of poles** that runs round the whole valley, beside the main path. Whoever follows the wires always gets to the next job. So does he.
-- **Tonight's jobs are neighbours on that line**, two times (need + 1) of them, starting near where the people start. In a small lobby that is one half of the valley, so he finds them. The lamps over the pieces that work are lit, over tonight's broken pieces they are dark until somebody has done them.
+- **Tonight's jobs lie as far apart as they can** (Brady, 28 Dec; until then they were neighbours): of all ways to pick them the three best are kept, and one of those is drawn. No sign over them before a player has seen them (`Client/Seen`). The lamps over the pieces that work are lit, over tonight's broken pieces they are dark until somebody has done them.
 - Both tunnels are 17 wide and 16 high, the frames inside 15.
 
 ## Layout (north is -z and 28 studs higher: four terraces with slopes between them)
 - **Ring:** 29 poles with a red and a black wire. Clockwise from the west tunnel: S1 west camp, P1 below the ice fall, S2 before his den, P2 monastery, S3 upper farm, P3, S4 crew hut, P4 village, S5 camp, P5, S6 quarry, P6. S = a rockslide over the line, P = a pole with a joint board.
 - **Ways out:** east tunnel (197, -20) and west tunnel (-197, 20), their blasting boxes under small roofs at (160, 3) and (-160, -13), 320 studs apart.
-- **He gets in:** tea house, powder house, two yak barns, mess tent, his den. **People only:** monastery, five village houses, three crew huts, the low passage out of the den.
+- **He gets in:** tea house, powder house, two yak barns, mess tent, his den. **Since 28 Dec every house:** its door fits him. Four of them have one window to vault. **A chest with a light stands near each of the three starts.**
 - **No footprints** on ice (frozen stream from the ice fall over the lake to the south), bare rock, cobbles and floors.
 - The plane that came down on the lake, ice fall with lanes between the blocks, open pass camp, quarry, field walls to jump.
 
