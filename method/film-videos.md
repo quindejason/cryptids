@@ -39,3 +39,12 @@ quindejason: "make it cool", "emphasize that its a horror and multiplayer game t
 - **Bots play everybody,** so don't call it a real match. Sound was measured, not heard.
 - **The dark shot:** a round with peace on, level ground in the wood with 38 free studs ahead and no lamp near. All screens off. On the client only, during the playtest: `Lighting.ExposureCompensation` -0.25 and a `ColorCorrectionEffect` (contrast .12, saturation -.35). Lamp off, `H.ask("monster", CFrame.lookAlong(eye, d), studs, true)` with 27, 17, 9.5, 5.5 and 4, look at his face, lamp on.
 - **Learned:** -1.25 was so dark that only the snow showed. The scream is loud because half a second before it there is nothing at all.
+
+## Ten more reels, 28 Dec 2026
+quindejason: "make 10 more videos and include el silbon and skinwalker". 10 to 18 seconds each, one idea each: three El Silbón, five Skinwalker, one Wendigo, one with all three. Overview: `art/reel-ad/ten.jpg`. He hasn't said yet what he thinks.
+- **Make them again:** `art/source/reel-ad/ten.py REC OUT all` (or names, `check` for stills). The table `REELS` holds pictures, words and sounds. Three and a half minutes together.
+- **Own camera in a playtest:** a render step after `Last` + 50 sets `CFrame` and lays it on its side, a lamp of its own hangs under it. Monster and townspeople are put in place by a RemoteFunction made on the server, anchored. `View.away = 1` shows your own disguised body, `MonsterHands` have to be hidden by hand.
+- **The Skinwalker needs peace off** to fold and to burst out, and rounds end by themselves then: turn it off as late as possible. With `View.away` set the attack key does nothing, send `Action:FireServer("Attack", false)`.
+- **Get your character anew after every round,** old ones linger in functions and nothing works any more.
+- **Sounds:** the monsters' own, played alone in a playtest and recorded, crickets taken out by `clean()`.
+- **The whistle reel says "if it sounds close, he is far away".** True today. When the whistle becomes the same at any distance (TODO, El Silbón), take that reel down.

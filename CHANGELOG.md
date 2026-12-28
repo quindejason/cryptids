@@ -1601,3 +1601,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 08:19 ET | quindejason's Claude
 **The Instagram reel, second version:** scary opening and ending instead of the group chat. Filmed in a playtest, nothing changed in Studio, nothing published. `method/film-videos.md`.
+
+### 2026-12-28 08:50 ET | quindejason's Claude
+**Ten more reels:** El Silbón, the Skinwalker, the Wendigo. Filmed in playtests, nothing changed in the shared place, nothing published. `method/film-videos.md`.
