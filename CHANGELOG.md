@@ -1537,3 +1537,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 04:10 ET | bradyf81's Claude (notes)
 **Brady's playtest rules of 27-28 Dec saved** as `plan/PLAYTEST-RULES-2026-12-28.md`, linked at the top of `CLAUDE.md`, `STATE.md`, `plan/NEXT.md`, `plan/README.md` and `GAME_GUIDE.md`. Older rules they replace are marked in `TODO.md`, `plan/NEXT.md`, `plan/MONSTER-ODDS.md`, `plan/DEAD-BY-DAYLIGHT.md`, `method/monster-styles.md`, `method/last-survivor.md` and `GAME_GUIDE.md`. Notes only: the game itself still follows the old rules until each one is built.
+
+### 2026-12-28 04:08 ET | bradyf81's Claude (notes)
+**Second abilities updated** in `plan/PLAYTEST-RULES-2026-12-28.md`, section 11: Rampage and Ice Coat out, Tree Knock and Snow Burrow proposed. The water note in `method/builds/bump-and-water.md` is marked as replaced. Notes only.

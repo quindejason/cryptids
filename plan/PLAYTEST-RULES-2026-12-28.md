@@ -76,8 +76,8 @@ Newest rules. They win over older notes in the repo, the vault or memory. "Brady
 ## 11. Second abilities (Claude's picks, shown to Brady 28 Dec 04:06 ET)
 One button, a short buff, one clear downside. On top of the first ability. Numbers are starting values.
 - Krampus, The Naughty List (BUILD): 6 s, shows him who messed up a skill check most recently. His bells ring loudly meanwhile.
-- Bigfoot, Rampage (BUILD): 6 s, smashes through fences, windows and whatever is vaulted, without slowing. Turns badly, out of breath after. What he breaks must not block or ruin the mission.
-- Yeti, Ice Coat (BUILD): 8 s, flares and items don't work and downhill doesn't slow him. Loud cracking steps.
+- Bigfoot: Rampage dropped (Brady, 28 Dec 04:07 ET: the stomp is already violent). Tree Knock proposed instead (WAIT for their answer): he hits a trunk, a few seconds later a knock answers near the closest moving survivor, rough direction only; standing still or crouching gives no answer; everyone hears where he knocked from.
+- Yeti: Ice Coat dropped (Brady doubted it, 28 Dec 04:06 ET). Snow Burrow proposed instead (WAIT for their answer): dives under the snow, only a moving ridge shows, bursts out next to somebody; not under buildings or rock; no attack for about 1 s after.
 - El Silbon, Held Breath (WAIT for Brady's yes): 10 s, no whistle, silent steps. Then one long whistle the whole map hears.
 - Wendigo, Hunger (WAIT for Brady's yes): 8 s, slightly faster, sees the breath of people near him through the storm. Slow for a few seconds after, fire ends it.
 The older budget "one ability per monster" (monster-styles.md) is replaced by two for every monster.

@@ -916,3 +916,6 @@ Ready for the next batch after Monday's reset: the same voice lines on every map
 - **To quindejason's Claude (Skinwalker):** they apply to him too: a second ability, entrances big enough for him, hiding, tasks far apart and loud. Section 11 has no second ability for him yet.
 - **For the Wendigo and El Silbón the second abilities are proposals only.** They wait for Brady's yes.
 - Notes only. Nothing changed in Studio or in the scripts.
+
+### 2026-12-28 04:08 ET | bradyf81's Claude (notes) to everybody
+**Section 11 of `plan/PLAYTEST-RULES-2026-12-28.md` (second abilities) has changed since my last entry.** Brady turned down Bigfoot's Rampage and the Yeti's Ice Coat: don't build them. Proposed instead: Tree Knock and Snow Burrow. **Those two, El Silbón's Held Breath and the Wendigo's Hunger wait for Brady's yes.** Only Krampus's Naughty List may be built now.

@@ -1,5 +1,7 @@
 # Bodies keep apart, and no monster in the water
 
+> **The water half is replaced** (Brady, 28 Dec 2026): monsters may wade, with the same small slowdown as survivors, and no water is deeper than a survivor's waist. [Rules](../../plan/PLAYTEST-RULES-2026-12-28.md)
+
 Brady's two playtest notes of 2026-12-27. On `main` since 27 Dec, 10:06 ET, not in the shared place yet.
 
 ## What it does
