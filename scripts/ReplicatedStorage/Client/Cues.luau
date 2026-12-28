@@ -207,6 +207,7 @@ function Cues.heard(position, text, range, o)
 		end
 	end
 	local box = View.group(gui, Middle, UDim2.new(), UDim2.fromOffset(240, 64), 0.74)
+	box.Visible = false -- until stepHeard has put it in its place: for one picture it flashed in the corner of the screen, cut off
 	local arcs = {}
 	for i = 1, 2 do
 		local ring = View.frame(box, { AnchorPoint = Middle, Position = UDim2.fromOffset(120, 12), Size = UDim2.fromOffset(i * 10 - 3, i * 10 - 3) })

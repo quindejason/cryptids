@@ -38,8 +38,9 @@ local SAYS = {
 -- Of each kind, by survivors at the start, 1 to 7. Brady's playtest of 28 Dec 2026: rounds were over far too early, "balanced with 2 and with 7". Never more than MOST or
 -- what the map says (most), because it needs most + 1 places of each kind. each = a map or a kind that counts by itself, for everybody in the lobby, him included
 local COUNT, LEAST, MOST = { 2, 3, 4, 5, 5, 5, 5 }, 2, 5
--- Seven were done faster than two or four (bots, 28 Dec 2026: 251 seconds against 322 and 272): so many times as long is a job, by survivors at the start
-local LONG = { 1, 1, 1, 1.1, 1.2, 1.3, 1.4 }
+-- Seven were done faster than two or four (bots, 28 Dec 2026: 251 seconds against 322 and 272): so many times as long is a job, by survivors at the start.
+-- More places come first (Brady, the same day: "ensure that u didn't JUST make tasks longer but also added more"), this is what the map has no places left for
+local LONG = { 1, 1, 1, 1.15, 1.3, 1.45, 1.6 }
 local SPARES = 1 -- Brady, 26 Dec 2026: "only have 1 spare for each task, cuz 3 is js impossible for one monster to manage"
 local NEAR, ALONE, AGAIN = 90, 45, 20 -- the scent: studs, seconds without anybody that near, seconds until the next one
 

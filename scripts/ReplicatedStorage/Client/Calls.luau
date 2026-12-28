@@ -46,6 +46,7 @@ function Calls.hear(sound, position, wrong, range, who)
 	View.make("UIScale", { Scale = math.clamp(workspace.CurrentCamera.ViewportSize.Y / 720, 0.6, 1.8) }, box)
 	local arc = View.frame(gui, { AnchorPoint = Middle, Size = UDim2.fromOffset(86, 4), BackgroundColor3 = View.Bone, BackgroundTransparency = 0 })
 	View.make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0), NumberSequenceKeypoint.new(1, 1) }) }, arc)
+	box.Visible, arc.Visible = false, false -- until stepHeard has put them in their place
 	local name = View.tag(box, 14, { Size = UDim2.new(1, 0, 0, 16), Text = who and string.upper(who) or "", TextStrokeTransparency = 0.6 })
 	local words = View.say(box, 19, { Position = UDim2.fromOffset(0, 17), Size = UDim2.new(1, 0, 1, -18), TextYAlignment = Enum.TextYAlignment.Top, Text = "“" .. Said[sound] .. "”", TextStrokeTransparency = 0.6 })
 	table.insert(heard, { box = box, arc = arc, name = name, words = words, at = position, since = os.clock(), stay = long and 4.2 or 3.4, tall = tall, wrong = wrong, said = "“" .. Said[sound] .. "”", faint = 0.45 * math.min(1, far / range) })
@@ -111,6 +112,7 @@ local function stepHeard()
 		end
 		table.insert(taken, Vector3.new(x, y, h.tall))
 		h.box.Position = UDim2.new(0.5, x, 0.5, y)
+		h.box.Visible, h.arc.Visible = true, true
 		local clear = math.max(h.faint, 1 - math.clamp(age / 0.2, 0, 1), math.clamp((age - h.stay + 0.8) / 0.8, 0, 1))
 		h.arc.BackgroundTransparency, h.name.TextTransparency, h.words.TextTransparency = clear, 0.25 + 0.75 * clear, clear
 		h.name.TextStrokeTransparency, h.words.TextStrokeTransparency = 0.6 + 0.4 * clear, 0.6 + 0.4 * clear

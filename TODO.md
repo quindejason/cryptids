@@ -12,6 +12,8 @@
 - **All six rounds of bots with the old lengths** (one each, seconds): Wendigo 2 survivors 202, 4: 248, 7: 207 (8 lost, 6 fires, first part 128). El Silbón 2: 289 and he won (3 bones, 3 chimes), 4: 239 (5 and 5), 7: 152 (5 and 5, nobody caught). **Seven survivors are done fastest, so big groups need more work most of all.** Goal for bots, 60 %: 2: 250, 4: 340, 7: 470.
 - **With the longer tasks** (28 Dec, 14:30 to 15:15 ET, one round each, seconds): Wendigo 2 survivors 322 and he won, 4: 272 (one of four got out), 7: 251 (four of seven). El Silbón 2: 299, he won on time.
 - **Changed after that, not tried yet:** jobs take 1.1 to 1.4 times as long from 4 to 7 survivors (`LONG` in `Game/Anywhere`), the Wendigo has 5, 6, 8, 9, 11, 12 people to save, two or three survivors begin with a flare. **Thirteen minutes with seven can't be reached with tasks alone:** at 50 seconds of walking per task it would take about 40 of them. Real people will show how much longer they need than bots.
+- **With more people to find and longer jobs for big lobbies** (28 Dec, 15:00 to 15:25 ET, one round each, seconds): Wendigo 2 survivors 386 (one of two got away), 4: 251 (two of four), 7: 266 (five of seven).
+- **With more tasks for everybody** (from 15:27 ET on): El Silbón 2 survivors 230 (4 bones and 4 chimes, one of two got away; first part 169). The rest is running.
 - **The whole recording is looked at now** (16 minutes, a picture every 5 seconds). Third round, El Silbón against two: first part 110 seconds, over after 5 minutes. New in it: the monster's own light burned white clothes and walls out, fixed in `Client/Night` (14:36 ET).
 
 ## Max quality pass after Brady's playtest, in this order (28 Dec 2026, 05:25 ET)
