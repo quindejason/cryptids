@@ -310,7 +310,7 @@ function Disguise.burst(char)
 end
 
 function Pounce.crouches(char)
-	Bodies.play(char, "Lunge")
+	Bodies.play(char, "Lunge", 0.35 / View.Config.Cryptids.Double.Second.Windup) -- it was made for 0.35 s
 	if char.PrimaryPart then
 		Sounds.at("DoubleIdle", char.PrimaryPart, 0.9, 60, 1.15)
 	end
