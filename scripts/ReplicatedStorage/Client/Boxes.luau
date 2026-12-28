@@ -165,7 +165,7 @@ end)
 local function swing(part)
 	local open = part:GetAttribute("Ajar") == true
 	for _, d in part:GetChildren() do
-		Hinge.move(d, open and 1 or 0, open and 0.45 or 0.3, open and Enum.EasingDirection.Out or Enum.EasingDirection.In)
+		Hinge.move(d, open and 1 or part:GetAttribute("Crack") or 0, open and 0.45 or 0.3, open and Enum.EasingDirection.Out or Enum.EasingDirection.In)
 	end
 end
 local function find(map)
