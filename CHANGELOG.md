@@ -1518,3 +1518,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - After quindejason's description and his trail camera picture. How it is made, numbers and what is missing: `method/builds/skinwalker2.md`. Pictures: `art/our-four/skinwalker2-sheet.jpg`, `skinwalker2-night.jpg`.
 - **The plan of the new mission, crowd and film** is in `plan/our-four/5b-the-skinwalker-in-the-crowd.md`. None of that is built yet.
 - **Untested:** everything in Roblox.
+
+### 2026-12-28 02:47 ET | quindejason's Claude
+**The Skinwalker's new body, second pass, after quindejason's "make it look 1000000000x better and scarier".** Still only in Blender. What changed and what was learned: `method/builds/skinwalker2.md`. His opening film is being written at the same time and isn't in this push.

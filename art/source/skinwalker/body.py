@@ -22,8 +22,9 @@ NECKR = [.36, .235, .205, .22]
 FLAT = .68
 HEAD = V(0, -.86, 8.74)
 CUT = lambda x, y, z: (z - 8.06) - .55 * (y - .0)                # the neck above this belongs to the head's mesh
-EYE, EYER = V(.180, -.325, .030), .116
-LIP, MW = -.325, .108                                            # the mouth: how high, and half its width
+SLIP = .016                                                      # its right eye and the right corner of its mouth hang a little lower
+EYE, EYER = V(.180, -.305, .030), .112
+LIP, MW = -.335, .122                                            # the mouth: how high, and half its width
 
 
 def flesh_neck(f):
@@ -41,73 +42,79 @@ def local(P):
     return (np.asarray(P) - HEAD).T
 
 
-def head(vox=.0105):
+def head(vox=.0085):
     f = Field((-.72, -1.62, 7.62), (.72, .62, 9.52), vox)
     P = lambda a, b, c: HEAD + V(a, b, c)
-    f.ball(P(0, .08, .17), (.450, .530, .450), .05)                                  # a round skull, a little long at the back
+    f.ball(P(0, .08, .17), (.435, .535, .450), .05)                                  # a round skull, a little long at the back
     f.ball(P(0, -.13, .14), (.370, .320, .330), .16)                                 # a forehead that leans back
-    f.ball(P(0, -.14, -.12), (.285, .300, .320), .14)                                # the face
-    f.curve([P(-.270, .04, -.18), P(-.225, -.07, -.335), P(-.110, -.275, -.445), P(0, -.330, -.465), P(.110, -.275, -.445), P(.225, -.07, -.335), P(.270, .04, -.18)],
+    f.ball(P(0, -.14, -.12), (.265, .300, .330), .14)                                # the face
+    f.curve([P(-.250, .04, -.18), P(-.210, -.07, -.375), P(-.100, -.265, -.530), P(.012, -.315, -.555), P(.115, -.262, -.525), P(.212, -.07, -.370), P(.250, .04, -.18)],
             [.030, .034, .040, .046, .040, .034, .030], .07)                         # a narrow jaw, set back
     for s in (-1, 1):
-        f.curve([P(s * .375, .00, -.060), P(s * .335, -.14, -.085), P(s * .285, -.25, -.120)], [.002, .010, .002], .170)                         # cheekbone
-        f.ball(P(s * .345, -.17, -.300), (.075, .200, .130), .24, how="cut")                                                                      # nothing in the cheeks
-        f.ball(P(s * .470, -.24, .165), (.110, .190, .150), .16, how="cut")                                                                       # temples
-    f.curve([P(-.315, -.310, .125), P(-.17, -.405, .165), P(0, -.420, .150), P(.17, -.405, .165), P(.315, -.310, .125)], [.002, .010, .006, .010, .002], .120)   # hardly a brow
+        f.curve([P(s * .325, .02, -.055), P(s * .312, -.15, -.080), P(s * .258, -.285, -.115)], [.002, .034, .010], .085)                         # cheekbone
+        f.ball(P(s * .320, -.17, -.300), (.095, .215, .150), .17, how="cut")                                                                      # nothing in the cheeks
+        f.ball(P(s * .455, -.23, .150), (.115, .190, .150), .14, how="cut")                                                                       # temples
+    f.curve([P(-.315, -.310, .125), P(-.17, -.405, .165), P(0, -.420, .150), P(.17, -.405, .165), P(.315, -.310, .125)], [.004, .026, .012, .026, .004], .100)   # hardly a brow
     flesh_neck(f)
     f.ball(P(0, .04, -.34), (.18, .26, .15), .12)                                    # under the jaw
     # nose: small, flat, as if it had been worn away
-    f.curve([P(0, -.415, .08), P(0, -.430, .00), P(0, -.445, -.070), P(0, -.450, -.105)], [.010, .011, .019, .021], .050)
+    f.curve([P(0, -.410, .08), P(0, -.430, .00), P(0, -.452, -.070), P(0, -.458, -.108)], [.012, .014, .022, .025], .050)
     for s in (-1, 1):
         f.ball(P(s * .046, -.420, -.112), (.026, .036, .024), .030)
         f.ball(P(s * .028, -.478, -.122), (.0165, .040, .024), .008, how="cut")      # two dark holes, seen from the front
     # eyes: holes, then lids drawn far back from balls that are too big
     for s in (-1, 1):
-        E = P(s * EYE[0], EYE[1], EYE[2])
-        f.ball(E + (s * .004, -.085, .0), (.150, .105, .120), .090, how="cut")
-        f.ball(E, EYER + .017, .055)                                                 # the lids stretch over the ball
-        f.ball(E + (0, -.075, 0), (.106, .13, .080), .010, how="cut")                # and leave it open
+        E = P(s * EYE[0], EYE[1], EYE[2] - (SLIP if s < 0 else 0))
+        f.ball(E + (s * .004, -.085, .0), (.158, .150, .138), .060, how="cut")
+        f.ball(E, EYER + .012, .035)                                                 # the lids stretch over the ball
+        f.ball(E + (0, -.075, -.006), (.104, .13, .088), .008, how="cut")                # and leave it open
         f.ball(E, EYER + .003, 0, how="cut")
         ring = []
         for k in range(17):
             t = k / 16 * 2 * np.pi
-            a, c = .112 * np.cos(t), (.086 if np.sin(t) > 0 else .078) * np.sin(t)
+            a, c = .109 * np.cos(t), (.078 if np.sin(t) > 0 else .098) * np.sin(t) + .004 * np.sin(5 * t + s)
             d = np.sqrt(max((EYER + .012) ** 2 - a * a - c * c, .0004))
             ring.append(E + (a, -d, c))
         for a, b in zip(ring, ring[1:]):
-            f.bone(a, b, .0095, .0095, .010)
+            f.bone(a, b, .0070, .0070, .009)
         f.ball(E + (-s * .101, -.066, -.012), (.024, .020, .019), .012)              # the fleshy corner
     # ears: small, close to the skull
     for s in (-1, 1):
-        q = [P(s * .385, -.02, -.120), P(s * .405, .030, -.135), P(s * .430, .075, -.04), P(s * .436, .070, .050), P(s * .425, .005, .085), P(s * .405, -.035, .030)]
+        q = [P(s * .365, -.01, -.095), P(s * .380, .030, -.105), P(s * .408, .070, -.03), P(s * .420, .065, .040), P(s * .415, .010, .065), P(s * .395, -.025, .020)]
         f.curve(q, [.013, .015, .014, .013, .013, .009], .016, n=6)
-        f.ball(P(s * .395, .02, -.02), (.024, .045, .070), .03)
-        f.ball(P(s * .430, .000, -.02), (.022, .024, .034), .02, how="cut")
+        f.ball(P(s * .380, .02, -.02), (.022, .040, .055), .03)
+        f.ball(P(s * .415, .005, -.02), (.022, .024, .034), .02, how="cut")
 
     def skin(x, y, z):
         a, b, c = local(np.stack([x, y, z], -1))
         m, front = np.abs(a), S(.05, -.25, b)
-        near = np.minimum(np.hypot(np.hypot(a - EYE[0], c - EYE[2]), 0), np.hypot(a + EYE[0], c - EYE[2]))
-        er, ea = near, np.arctan2(c - EYE[2], m - EYE[0])
-        fold = -.0055 * (G(er - .158 - .010 * np.cos(2 * ea), .008) * S(.25, -.35, np.sin(ea)) + .7 * G(er - .196, .009) * S(-.1, -.6, np.sin(ea)) + .9 * G(er - .150, .008) * S(.1, .6, np.sin(ea))) * S(.05, -.2, b)       # folds round the eye
-        bag = .006 * G(np.hypot((m - EYE[0]) / 1.5, c + .115), .040) * front
-        calm = S(.13, .22, near)                                                      # nothing rough on the lids
-        brow = np.sin(c * 58 + 4 * noise(a * 3, 0 * a, c * 2, 9) + 6 * a * a) * S(.23, .32, c) * S(.56, .42, c) * front
-        nasal = -.020 * G(np.abs(m - .120 - .30 * (-.15 - c)), .020) * S(-.12, -.20, c) * S(-.42, -.30, c) * front * .6       # from the nose to the mouth
-        chin = .020 * G(np.hypot(a / 1.3, c + .485), .05) * front
-        lines = np.sin(z * 34 + 5 * noise(a * 2.5, b * 2.5, c * 1.5, 14)) * S(-.52, -.70, c)                      # the neck
-        dent = .020 * S(.40, .32, m) * S(-.62, -.45, c) * noise(a * 2.1 + 3, b * 2.1, c * 2.1, 77)                                                   # not the same left and right
-        vein = np.clip(ridged(a * 2.6, b * 2.6, c * 2.6, 31, 3) - .80, 0, 1) * S(.05, .3, c)
+        ec = c - EYE[2] + SLIP * (a < 0)
+        near, ea = np.hypot(m - EYE[0], ec), np.arctan2(ec, m - EYE[0])
+        calm = S(.115, .16, near)                                                     # nothing rough on the lids
+        n1, n2 = noise(a * 5, b * 5, c * 5, 11), fbm(a * 9, b * 9, c * 9, 12, 3)
+        brow = np.sin(c * 62 + 5 * noise(a * 3, 0 * a, c * 2, 9) + 9 * a * a) * S(.21, .29, c) * S(.58, .42, c) * front
+        crow = np.sin(ea * 24 + 5 * n1) * G(near - .215, .065) * S(.05, -.25, b)      # creases run into the sockets
+        bags = np.sin(near * 150 + 3 * n1) * G(near - .185, .050) * S(.1, -.5, np.sin(ea)) * front
+        md, ma = np.hypot(a, (c - LIP + .03) * .8), np.arctan2(c - LIP + .03, a)
+        purse = np.sin(ma * 21 + 5 * n1) * G(md - .175, .055) * S(-.12, -.24, b)      # and into the mouth
+        pull = (ridged(m * 4.6 + c * 1.0, b * 4.6, c * .8, 17, 2) - .55) * S(-.17, -.27, c) * S(-.56, -.42, c) * S(.19, .25, m) * S(.16, .02, b)       # what holds the jaw stands out like cords
+        nasal = -.016 * G(np.abs(m - .125 - .32 * (-.13 - c)), .016) * S(-.10, -.18, c) * S(-.44, -.32, c) * front
+        lines = np.sin(z * 38 + 6 * noise(a * 2.5, b * 2.5, c * 1.5, 14)) * S(-.56, -.72, c)
+        cords = (ridged(a * 6, b * 5, c * 1.2, 15, 3) - .55) * S(-.50, -.66, c)
+        dent = .020 * S(.38, .30, m) * S(-.62, -.45, c) * noise(a * 2.1 + 3, b * 2.1, c * 2.1, 77)                   # not the same left and right
+        vein = np.clip(ridged(a * 2.8, b * 2.8, c * 2.8, 31, 3) - .80, 0, 1) * S(-.05, .15, c)
+        wild = np.clip(.6 + 1.5 * noise(a * 4 + 9, b * 4, c * 4, 19), 0, 1.6)              # no two creases as deep
+        crepe = ridged(a * 16, b * 16, c * 16, 33, 2) - .5
         seam = S(.03, .30, CUT(x, y, z))
-        return seam * calm * (.0045 * brow + nasal + chin + .006 * lines + .026 * vein + .004 * fbm(a * 13, b * 13, c * 13, 3)) + dent * S(.10, .26, near) + fold + bag
+        return seam * calm * (.0050 * brow * wild + .0022 * crow * wild + .0026 * bags * wild + .0030 * purse * wild + .024 * pull + nasal + .009 * lines + .020 * cords + .040 * vein - .0045 * crepe + .006 * n2) + dent * calm
     f.shift(skin, far=.2)
     # mouth: open by a finger's width. The lips are laid where the flesh really is
     rows = {}
-    for way, off in ((1, .044), (-1, -.066)):
+    for way, off in ((1, .050), (-1, -.108)):
         q = []
         for a in np.linspace(-MW, MW, 9):
             k = (a / MW) ** 2
-            q.append(f.hit(P(a, -.75, LIP + off * (1 - k ** 1.2) - .022 * k), (0, 1, 0)))
+            q.append(f.hit(P(a, -.75, LIP + off * (1 - k ** 1.2) - .030 * k + SLIP * a / MW), (0, 1, 0)))
         rows[way] = q
     up, down = rows[1], rows[-1]
     f.curve([u + (0, .004, .012) for u in up], [.007, .010, .013, .014, .013, .014, .013, .010, .007], .024, n=5)
@@ -119,13 +126,13 @@ def head(vox=.0105):
         for t in np.linspace(0, 1, 9):
             a = u * (1 - t) + d * t
             inner.bone(a + (0, -.09, 0), a + (0, .16, 0), .007, .010, .006)
-    inner.ball(P(0, -.17, LIP - .008), (.135, .205, .095), .02)
+    inner.ball(P(0, -.17, LIP - .030), (.135, .205, .120), .02)
     f.f = np.maximum(f.f, -inner.f)
 
     def lips(x, y, z):
         a, b, c = local(np.stack([x, y, z], -1))
         on = G(c - LIP, .055) * S(.15, .10, np.abs(a)) * S(-.30, -.36, b)
-        return -.0035 * np.clip(np.sin(a * 130 + 9 * noise(a * 9, 0 * a, c * 6, 5)), 0, 1) ** 3 * on                  # cracks
+        return -.0070 * np.clip(np.sin(a * 125 + 9 * noise(a * 9, 0 * a, c * 6, 5)), 0, 1) ** 3 * on                  # cracks
     f.shift(lips, far=.05)
     f.trim(lambda x, y, z: -CUT(x, y, z) - .0)
     head.lips = rows
@@ -151,16 +158,16 @@ def teeth(vox=.0075):
             t = (i - (n - 1) / 2) / ((n - 1) / 2)
             a = wide * np.sin(t * 1.25) / np.sin(1.25)
             b = back + .17 * (1 - np.cos(t * 1.25)) / (1 - np.cos(1.25))
-            root = HEAD + V(a, b + .012, LIP - .010 + way * .076)
+            root = HEAD + V(a, b + .012, LIP - .028 + way * .098 + SLIP * a / MW)
             gum.append(root)
             if (way, i) in ((-1, 5),):                                               # one is missing
                 continue
-            j = g.normal(0, .0055, 3)
-            long = (.050 if abs(t) < .3 else .046) * (1 + g.normal(0, .10)) + (.006 if way > 0 else 0)
+            j = g.normal(0, .0085, 3)
+            long = (.070 if abs(t) < .3 else .058) * (1 + g.normal(0, .17)) + (.006 if way > 0 else 0)
             tip = root + V(j[0], -.010 + j[1], -way * long)
             f.bone(root, tip, .0118, .0125 * (1 + .06 * (abs(t) < .3)), .002, flat=.62, side=(np.cos(t * 1.25), np.sin(t * 1.25), 0))
         f.chain(gum, [.012] * n, .008)
-    f.ball(HEAD + V(0, -.20, LIP - .080), (.075, .130, .026), .02)                   # the tongue lies flat
+    f.ball(HEAD + V(0, -.20, LIP - .112), (.070, .130, .024), .02)                   # the tongue lies flat
     return kit.from_field("Teeth", f)
 
 
@@ -183,7 +190,7 @@ def at_height(z):
     return np.interp(z, p[:, 2], p[:, 1]), np.interp(z, p[:, 2], WIDE)
 
 
-def body(vox=.0150):
+def body(vox=.0108):
     f = Field((-.12, -1.22, -.06), (2.92, 1.02, 8.62), vox)
     both = lambda fn: [fn(s) for s in (-1, 1)]
     # ---- trunk
@@ -288,15 +295,28 @@ def body(vox=.0150):
 
     def skin(x, y, z):
         u, ca, sa, rr_, i = A.at(x, y, z)
+        sinew = A.grain(x, y, z, 1.9, .55, 51, 4, sharp=True) - .55
+        crepe = A.grain(x, y, z, 6.5, 2.6, 53, 3, sharp=True) - .5
         x, y, z = np.ravel(x), np.ravel(y), np.ravel(z)
-        limb = np.where(i < 1, S(1.0, 1.35, x), S(4.4, 3.9, z) * S(1.2, 1.0, x)) * S(.25, .6, z)
-        cord = np.maximum(np.sin(ca * 2.2 + sa * 1.6 + u * .8), 0) ** 3
+        limb = np.where(i < 1, S(1.05, 1.45, x), S(4.5, 3.9, z) * S(1.2, 1.0, x)) * S(.22, .6, z)
         vein = np.clip(ridged(x * 2.2, y * 2.2, z * 1.3, 31, 3) - .80, 0, 1)
-        slack = np.sin(z * 25 + 5 * noise(x * 1.6, y * 1.6, z * 1.2, 27)) * S(5.95, 5.6, z) * S(4.9, 5.2, z) * S(.35, .0, y)           # loose skin on the belly
-        joint = sum(np.sin((z - j[2]) * 60 + 3 * noise(x * 4, y * 4, z * 3, 41)) * G(np.sqrt((x - j[0]) ** 2 + (y - j[1]) ** 2 + (z - j[2]) ** 2), .17) for j in (e, k))
-        lines = np.sin(z * 34 + 5 * noise(x * 2.5, y * 2.5, z * 1.5, 14)) * S(7.85, 8.0, z) * S(.55, .35, x)
+        vein2 = np.clip(ridged(x * 4.6, y * 4.6, z * 2.4, 35, 2) - .84, 0, 1) * limb
+        trunk = (1 - limb) * S(3.9, 4.3, z)
+        n1 = noise(x * 3, y * 3, z * 3, 55)
+        th, rs = np.arctan2(z - 7.42, x - 1.30), np.hypot(z - 7.42, x - 1.30)
+        chest = (ridged(th * 5.5 + .3 * n1, rs * 1.1, 0 * x, 57, 3) - .55) * S(.10, -.08, y - .1) * S(6.5, 6.95, z) * trunk                      # fibres that run to the shoulder
+        back = (ridged(x * 1.5 - z * 2.6, z * 2.2 + x * 3.4, 0 * x, 59, 3) - .55) * S(.35, .55, y) * S(5.0, 5.6, z) * trunk
+        side = (ridged(z * 5 + x * 2.2, y * 1.6, x, 61, 3) - .55) * S(5.1, 5.5, z) * S(6.9, 6.3, z) * S(.30, .50, x) * trunk
+        slack = np.sin(z * 30 + 6 * noise(x * 1.6, y * 1.6, z * 1.2, 27)) * S(5.80, 5.45, z) * S(4.75, 5.05, z) * S(.30, -.05, y)                 # loose skin on the belly
+        joint = sum(np.sin((z - j[2]) * 52 + 4 * noise(x * 4, y * 4, z * 3, 41)) * G(np.sqrt((x - j[0]) ** 2 + (y - j[1]) ** 2 + (z - j[2]) ** 2), .20) for j in (e, k, w, a))
+        knuck = sum(np.sin((z - q[2]) * 120) * G(np.sqrt((x - q[0]) ** 2 + (y - q[1]) ** 2 + (z - q[2]) ** 2), .055) for P_, _ in FINGERS.values() for q in P_[1:3])
+        neck_ = np.sin(z * 38 + 6 * noise(x * 2.5, y * 2.5, z * 1.5, 14)) * S(7.75, 7.95, z) * S(.55, .35, x)
+        sores = np.clip(noise(x * 4.5, y * 4.5, z * 4.5, 63) - .50, 0, 1) * 2
+        fine = ridged(x * 13, y * 13, z * 13, 33, 2) - .5
+        hand = S(.5, .9, z) * np.where((i < 1) & (z < 3.1), .45, 1)
         seam = S(-.02, -.30, CUT(x, y, z))
-        return seam * (.010 * cord * limb + .024 * vein + .0035 * slack + .005 * joint + .005 * lines + .0035 * fbm(x * 12, y * 12, z * 12, 3) + .010 * fbm(x * 3, y * 3, z * 3, 8, 2))
+        return seam * (.052 * sinew * limb * hand + .014 * crepe * limb * hand + .042 * chest + .036 * back + .028 * side + .040 * vein + .030 * vein2 + .009 * slack
+                       + .0105 * joint + .0035 * knuck + .008 * neck_ - .005 * sores * S(1.2, 1.8, z) - .0055 * fine + .010 * fbm(x * 3, y * 3, z * 3, 8, 2))
     f.shift(skin)
     f.trim(lambda x, y, z: CUT(x, y, z) - .04)
     ob = kit.from_field("Body", f)

@@ -81,6 +81,21 @@ def crawl(p):
         p.turn(s + "ToeBase", rot(z=z) @ rot(x=-4))
 
 
+def stage():
+    """Hard light from above and cold light from behind, as on the other monsters' pictures."""
+    light("studio", 5, 26)
+    for o in [o for o in bpy.data.objects if o.type == "LIGHT"]:
+        bpy.data.objects.remove(o)
+    next(n for n in bpy.context.scene.world.node_tree.nodes if n.type == "BACKGROUND").inputs[0].default_value = (.035, .037, .042, 1)
+    for at, size, power, c in (((-6, -8, 14), 2.0, 1500, (1, .95, .88)), ((8, -5, 6), 5, 200, (.75, .85, 1)), ((5, 9, 12), 2.5, 1300, (.72, .84, 1)), ((-9, 6, 8), 2.5, 600, (.8, .88, 1))):
+        l = bpy.data.lights.new("l", "AREA")
+        l.size, l.energy, l.color = size, power, c
+        o = bpy.data.objects.new("l", l)
+        o.location = at
+        o.rotation_euler = (Vector((0, 0, 5)) - Vector(at)).to_track_quat("-Z", "Y").to_euler()
+        bpy.context.scene.collection.objects.link(o)
+
+
 def scene_night():
     """Its own infrared flash, from right beside the lens: that is what makes the eyes blaze."""
     sc = bpy.context.scene
@@ -135,7 +150,7 @@ def main(out, what):
     F = lambda n: out + "/_p_%s.png" % n
     if what == "crawl":
         crawl(p)
-        light("studio", 2, 20)
+        stage()
         row = [shot(F(i), v, at, h, (640, 560)) for i, (v, at, h) in enumerate(((("front"), (.9, 0, 2.2), 6.2), ("three2", (.6, 1, 2.1), 6.8), ("left", (0, 1.2, 2.1), 6.6)))]
         kit.save(out + "/crawl.png", np.concatenate(row, 1)[..., :3])
         pts = lambda n: [o for o in (n,)]
@@ -152,13 +167,13 @@ def main(out, what):
         k = np.clip(k * 1.12, 0, 1) ** 1.12 + g.normal(0, .016, k.shape)
         kit.save(out + "/night.png", np.repeat(np.clip(k, 0, 1)[..., None], 3, 2))
     elif what == "sheet":
-        light("studio", 5, 24)
+        stage()
         H = tuple(body.HEAD + (0, 0, -.03))
         S = (560, 860)
         top = [shot(F("s%d" % i), v, (0, -.1, 4.7), 10, S) for i, v in enumerate(("front", "left", "back", "three2"))]
-        face = shot(F("face"), "front", H, 1.55, S)
+        face = shot(F("face"), (.22, -1, .02), H, 1.62, S)
         crawl(p)
-        low = [shot(F("c%d" % i), v, at, h, S) for i, (v, at, h) in enumerate((("three2", (.7, .8, 2.1), 6.4 * 860 / 560), ("front", (1.0, 0, 2.0), 7.6 * 860 / 560)))]
+        low = [shot(F("c%d" % i), v, at, h, S) for i, (v, at, h) in enumerate((("three2", (.6, .8, 2.1), 7.4 * 860 / 560), ("front", (1.2, 0, 2.0), 8.0 * 860 / 560)))]
         ink = bpy.data.materials.new("ink"); ink.use_nodes = True
         next(n for n in ink.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = (.01, .01, .012, 1)
         clay = bpy.data.materials.new("clay"); clay.use_nodes = True
