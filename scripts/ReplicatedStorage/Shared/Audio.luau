@@ -318,6 +318,7 @@ local function told(film, id, lines)
 end
 told("Wendigo", 108700381018591, { "Stopped", "Some", "None", "Call", "Listen", "Dig", "Rope", "Voice", "Enough" })
 told("ElSilbon", 139874264380452, { "Midnight", "Heard", "Loud", "Faint", "Behind", "Bone", "Find", "Bury" })
+Library.ToldElSilbonRight = { { 139874264380452, 1.00, 17.08, 0.05, 2.8 } } -- the end of "Behind", cut in the pause before it: only "right behind you"
 told("LochNess", 96951662753022, { "Bridge", "Mist", "Shore", "Lamps", "Else", "Water", "Land", "Horn" })
 told("Double", 83112226228628, { "Place", "Buried", "Supper", "Asked", "Plate", "Empty", "Blue", "Nests", "Friend", "Hand" })
 told("Bigfoot", 79069370160781, { "August", "Barefoot", "Rocks", "Barrel", "Truck", "Parts", "Drive", "Engine", "Crickets" })
