@@ -28,6 +28,8 @@ SPEC["Poses"] = {
     # nose to the snow, over somebody's footprints
     "Track": dict(pair((70, 0, 14), (8, 0, 0)), Hips=(-38, 0, 0), Waist=(-28, 0, 0), Head=(30, 14, 4), Shift=(0, -.18, .05), Knees=(.7, 0, 0), Jaw=(.05, 0, 0), LeftHand=(0, .5, 0), RightHand=(0, .5, 0)),
     "Back": OLD.SPEC["Poses"]["Back"],
+    # under the snow: nothing of him shows, wherever the ground goes (Client/Burrow draws the ridge)
+    "Below": dict(pair((120, 0, 30), (40, 0, 0), (20, 0, 0)), Hips=(-84, 0, 0), Waist=(0, 0, 0), Head=(10, 0, 0), Shift=(0, 0, -.30), Jaw=(0, 0, 0), Under=(1.7, 1, 0), **OPEN),
     # buried to the chest, one arm out of the snow
     "Dig": {"Hips": (-10, 0, 0), "Waist": (-16, 8, 0), "Head": (20, 0, 6), "Jaw": (.9, 0, 0), "LeftShoulder": (150, 0, 14), "LeftElbow": (30, 0, 0), "LeftHand": (0, .9, 0), "RightShoulder": (60, 0, 20), "RightElbow": (20, 0, 0), "RightHand": (.1, .6, 0)},
 }
@@ -51,6 +53,27 @@ SPEC["Acts"] = {
         (1.80, dict(pair((78, 0, 24), (10, 0, 0)), Hips=(-32, 0, 0), Waist=(-31, -6, 0), Head=(50, -11, -4), Shift=(0, -.16, .04), Knees=(.6, 0, 0), Jaw=(1, 0, 0), **OPEN)),
         (2.10, dict(pair((66, 0, 16), (16, 0, 0)), Hips=(-24, 0, 0), Waist=(-24, 0, 0), Head=(26, 0, 0), Shift=(0, -.12, .03), Knees=(.5, 0, 0), Jaw=(.35, 0, 0), **WAIT)),
         (2.7, {}),
+    ]},
+    # Snow Burrow. How a polar bear breaks into a seal's den: he sits back on his haunches, goes up on his hind legs, and comes down with his whole weight behind both paws.
+    # Here he keeps going: paws, nose, shoulders, and his legs are the last to go. Snow is thrown when his paws go in, at .56 (Game/Burrow, Client/Burrow)
+    "Burrow": {"long": .92, "blendIn": .06, "blendOut": .06, "hit": .56, "keys": [
+        (0, {}),
+        (.20, dict(pair((-24, 0, 26), (52, 0, 0), (-6, 0, 0)), Hips=(-14, 0, 0), Waist=(-16, 0, 0), Head=(24, 0, 0), Shift=(0, -.17, .07), Knees=(.7, 0, 0), Jaw=(.1, 0, 0), Under=(0, 0, 0), **OPEN)),
+        (.40, dict(pair((158, 0, 16), (26, 0, 0), (-14, 0, 0)), Hips=(12, 0, 0), Waist=(16, 0, 0), Head=(4, 0, 0), Shift=(0, .10, -.02), Jaw=(.7, 0, 0), Under=(0, .25, 0), **OPEN)),
+        (.56, dict(pair((166, 0, 8), (6, 0, 0), (10, 0, 0)), Hips=(-74, 0, 0), Waist=(-26, 0, 0), Head=(-4, 0, 0), Shift=(0, -.02, -.40), Jaw=(.3, 0, 0), Under=(.16, 1, 0), **OPEN), "snap"),
+        (.72, dict(pair((150, 0, 20), (14, 0, 0), (20, 0, 0)), Hips=(-104, 0, 0), Waist=(-12, 0, 0), Head=(-10, 0, 0), Shift=(0, 0, -.62), Jaw=(0, 0, 0), Under=(.86, 1, 0), **OPEN)),
+        (.92, dict(pair((120, 0, 30), (40, 0, 0), (20, 0, 0)), Hips=(-84, 0, 0), Waist=(0, 0, 0), Head=(10, 0, 0), Shift=(0, 0, -.30), Jaw=(0, 0, 0), Under=(1.7, 1, 0), **OPEN)),
+    ]},
+    # and out again: straight up through the crust with both arms, higher than he stands; down on his feet, and the weight goes on into his knees. A second later he can grab
+    "Burst": {"long": 1.55, "blendIn": .01, "blendOut": .5, "hit": .10, "keys": [
+        (0, dict(pair((172, 0, 6), (18, 0, 0), (0, 0, 0)), Hips=(0, 0, 0), Waist=(4, 0, 0), Head=(10, 0, 0), Shift=(0, 0, -.10), Jaw=(.2, 0, 0), Under=(1.15, 1, 0), **OPEN)),
+        (.10, dict(pair((176, 0, 10), (8, 0, 0), (0, 0, 0)), Hips=(4, 0, 0), Waist=(8, 0, 0), Head=(16, 0, 0), Shift=(0, 0, -.04), Jaw=(.7, 0, 0), Under=(.42, 1, 0), **OPEN)),
+        (.24, dict(pair((150, 0, 40), (22, 0, 0), (-10, 0, 0)), Hips=(8, 0, 0), Waist=(16, 0, 0), Head=(14, 0, 0), Shift=(0, .16, 0), Jaw=(1, 0, 0), Under=(0, .75, 0), **OPEN)),
+        (.44, dict(pair((86, 0, 44), (34, 0, 0), (6, 0, 0)), Hips=(-20, 0, 0), Waist=(-26, 0, 0), Head=(34, 0, 0), Shift=(0, -.19, .03), Knees=(.75, 0, 0), Jaw=(1, 0, 0), Under=(0, 0, 0), LeftStep=(.35, .3, 14), RightStep=(.35, -.3, 14), **OPEN), "snap"),
+        (.62, dict(pair((74, 0, 40), (40, 0, 0), (4, 0, 0)), Hips=(-16, 6, 0), Waist=(-20, 14, 3), Head=(26, 20, 6), Shift=(0, -.14, .03), Knees=(.65, 0, 0), Jaw=(.8, 0, 0), Under=(0, 0, 0), LeftStep=(.35, .3, 14), RightStep=(.35, -.3, 14), **OPEN)),
+        (.80, dict(pair((66, 0, 34), (42, 0, 0), (2, 0, 0)), Hips=(-13, -6, 0), Waist=(-16, -14, -3), Head=(22, -18, -5), Shift=(0, -.10, .02), Knees=(.55, 0, 0), Jaw=(.7, 0, 0), Under=(0, 0, 0), LeftStep=(.30, .3, 12), RightStep=(.30, -.3, 12), **OPEN)),
+        (1.05, dict(pair((44, 0, 18), (36, 0, 0), (-6, 0, 0)), Hips=(-8, 0, 0), Waist=(-14, 0, 0), Head=(14, 0, 0), Shift=(0, -.04, 0), Knees=(.4, 0, 0), Jaw=(.45, 0, 0), Under=(0, 0, 0), **WAIT)),
+        (1.55, {}),
     ]},
     "Bellow": OLD.SPEC["Acts"]["Bellow"],
     # stands up as tall as he goes and smells the wind: left, right, and there you are

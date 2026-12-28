@@ -226,7 +226,10 @@ class Body:
             y -= limp["dip"] * G * max(0, -side * limp["side"]) * mv * (1 - .5 * run)
         rock = spec.get("rock", 0) * (1 - mv)                                    # sways where it stands, like a palm
         pz += rock * .35 * math.sin(time * .9)
-        shift = np.array([x + ox * G, y + oy * G, z + oz * G])
+        deep, trails, _ = layer("Under", (0, 0, 0))                              # down into the snow, feet and all; and his legs trail behind him
+        deep, own = deep * G, min(max(trails, 0), 1)
+        trails = max(fly, own)
+        shift = np.array([x + ox * G, y + oy * G - deep, z + oz * G])
         hips = ang(px, py, pz)
         self.set("Root", hips, shift)
         # feet
@@ -275,14 +278,14 @@ class Body:
             heel = layer("Heel", (0, 0, 0))[0]                                      # a long foot laid back, to sit low
             pitch += heel
             turn = ry(-sg * fo[2]) @ ang(pitch)
-            goal = pos + np.array([0, up, 0]) + ry(-sg * fo[2]) @ ball + turn @ (np.array([0, h, 0]) - ball)
+            goal = pos + np.array([0, up - deep, 0]) + ry(-sg * fo[2]) @ ball + turn @ (np.array([0, h, 0]) - ball)
             H = self.at("LowerTorso", self.p[s + "Hip"])
             far = np.hypot(*(goal - H)[[0, 2]])
             most = math.sqrt(max(0, (self.leg * .99) ** 2 - far * far))
             if up == 0:
                 drop = max(drop, H[1] - (goal[1] + most))
             feet.append((s, sg, goal, turn, pitch - heel, heel))
-        self.set("Root", hips, shift - np.array([0, min(drop, G * .22) * (1 - fly), 0]))
+        self.set("Root", hips, shift - np.array([0, min(drop, G * .22) * (1 - trails), 0]))
         # spine and head
         wx, wy, wz = layer("Waist", (fly * spec.get("airWaist", 0) - spec["hunch"] * .65 - lean * .6 - breath * spec["breath"][1], 0, mix(*spec.get("load", (0, 0)), run)))
         hang = wx
@@ -299,12 +302,17 @@ class Body:
         self.set("Neck", self.D["UpperTorso"][:3, :3].T @ steady)
         # legs
         for s, sg, goal, turn, pitch, heel in feet[:2]:
-            if fly:                                                                # off the ground: the legs trail, or reach out with their talons
+            if trails:                                                             # off the ground: the legs trail, or reach out with their talons
                 h = self.at("LowerTorso", self.p[s + "Hip"])
                 grab = layer("Talons", (0, 0, 0))[0]
                 trail = h + np.array([sg * .08, -.62, .56 + sg * .1]) * self.leg
                 reach = h + np.array([sg * .10, -.52 + sg * .05, -.74]) * self.leg
-                goal, turn = mix(goal, mix(trail, reach, grab), fly), slerp(turn, ang(mix(-70, 38, grab)), fly)
+                trail, behind = mix(trail, reach, grab), ang(mix(-70, 38, grab))
+                if own:                                                          # they follow his hips, head first or feet first, and don't hang from them
+                    turned = self.D["LowerTorso"][:3, :3]
+                    trail = mix(trail, h + turned @ (np.array([sg * .1, -.93 - sg * .03, .18]) * self.leg), own)
+                    behind = slerp(behind, turned @ ang(-52), own)
+                goal, turn = mix(goal, trail, trails), slerp(turn, behind, trails)
             ko = layer("Knees", (spec.get("kneeOut", .3), 0, 0))[0]
             pole = self.D["LowerTorso"][:3, :3] @ np.array([sg * ko, 0, -1.])
             pole = mix(pole, np.array([sg * ko, 0, -1.]), .6)
