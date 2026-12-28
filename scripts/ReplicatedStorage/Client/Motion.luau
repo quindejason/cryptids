@@ -57,9 +57,16 @@ local function mix(a, b, t)
 end
 
 local thump = Curve.thump
+local LOW = require(script.Parent.Parent.Shared.Config).Stoop + 0.1
 local GRAVITY = 35 -- studs a second, every second: what falling looks like at the size of an avatar
 local NONE = { drop = 0, surge = 0, chest = 0, roll = 0, head = 0, arm = 0, lag = 0, idle = 0, sack = 0 }
 local ZERO = { 0, 0, 0 }
+-- Through a door for people. A creature may have its own (Poses.Stoop). Bent = these three hold whatever else it does: the lintel is there during a blow too
+local STOOP = {
+	Hips = { -22, 0, 0 }, Waist = { -58, 0, 0 }, Head = { -28, 0, 0 }, Shift = { 0, -0.24, 0.07 }, Knees = { 0.4, 0, 0 },
+	LeftShoulder = { 60, 0, 8 }, RightShoulder = { 60, 0, 8 }, LeftElbow = { 34, 0, 0 }, RightElbow = { 34, 0, 0 },
+}
+local BENT = { Hips = 1, Waist = 1, Head = 1, Shift = 2 }
 local function along(d, n)
 	local z = d:Cross(n).Unit
 	return CFrame.fromMatrix(Vector3.zero, d, z:Cross(d), z)
@@ -127,6 +134,7 @@ function Motion.new(char, id)
 	self.leg = (p.LeftKnee - p.LeftHip).Magnitude + (p.LeftAnkle - p.LeftKnee).Magnitude
 	self.hip = self.tall + p.LeftHip.Y
 	self.arm = (p.LeftElbow - p.LeftShoulder).Magnitude + (p.LeftWrist - p.LeftElbow).Magnitude
+	self.full = self.tall + self.rest.Head.Position.Y + char.Head.Size.Y / 2 -- from the ground to the top of its head
 	self.t, self.phase, self.time = 0, 0, math.random() * 10
 	self.vel, self.yawRate, self.lastCF, self.moving = Vector3.zero, 0, root.CFrame, false
 	self.mv, self.quad, self.air, self.stun, self.kill, self.show, self.lean, self.bank, self.dip, self.nose = 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
@@ -226,6 +234,29 @@ function Motion:ground(p)
 	local up = self.tall * 0.55
 	local hit = workspace:Raycast(V3(p.X, y + up, p.Z), V3(0, -up - self.tall * 0.4, 0), self.params)
 	return V3(p.X, hit and hit.Position.Y or y, p.Z), hit
+end
+
+-- 0 = room to stand, 1 = as low as a door for people. It looks where it is and where it will be in a moment: it bends before the lintel, not in it.
+local BROW = 5.2 -- over furniture, under every lintel
+function Motion:roof(at, speed)
+	local foot, high = at.Y - self.tall, self.full + 0.3
+	if high < LOW + 1 then -- a person
+		return 0
+	end
+	-- a plate that goes up, not a ray: the board over a door is a quarter of a stud thick, and a ray beside it sees the roof
+	local eye, way, far = V3(at.X, foot + BROW, at.Z), self.root.CFrame.LookVector * V3(1, 0, 1), 0
+	if speed > 1 then
+		way, far = self.vel, min(speed * 0.3, 5.5)
+		local wall = workspace:Raycast(eye, way.Unit * far, self.params)
+		far = wall and max(0, wall.Distance - 0.2) or far
+	end
+	if way.Magnitude < 0.05 then
+		return self.roofed or 0
+	end
+	way = way.Unit
+	local hit = workspace:Blockcast(CFrame.lookAlong(eye + way * ((far - 1.5) / 2), way), V3(1.2, 0.2, far + 1.5), V3(0, high - BROW, 0), self.params)
+	local low = hit and BROW + 0.1 + hit.Distance or high
+	return clamp((high - low) / (high - LOW), 0, 1)
 end
 
 -- Turns a joint, and carries everything below it.
@@ -528,6 +559,15 @@ function Motion:update(dt)
 	local quad, air, mv = self.quad, self.air, self.mv
 	local still = 1 - mv
 
+	------------------------------------------------------------ a low roof
+	self.roofAt = (self.roofAt or 0) - dt
+	if self.roofAt <= 0 then
+		self.roofAt = 0.06
+		self.roofed = (root.Anchored or spec.flies) and 0 or self:roof(cf.Position, speed)
+	end
+	self.stoop = ease(self.stoop or 0, self.roofed or 0, (self.roofed or 0) > (self.stoop or 0) and 11 or 5, dt)
+	local bend, bent = self.stoop * (1 - self.kill), spec.Poses and spec.Poses.Stoop or STOOP
+
 	------------------------------------------------------------ rhythm
 	local stride = spec.pace and spec.pace * 2.3 * self.hip * max(froude, 0.02) ^ 0.3 or (spec.stride[1] + spec.stride[2] * speed) * self.size
 	local T = clamp(stride / max(speed, 0.1), 0.26, 1.8)
@@ -559,6 +599,9 @@ function Motion:update(dt)
 				self.act = act.quit > 0 and act or nil
 			end
 		end
+	end
+	if act and act.data.grip then -- it drags somebody out: folded already, and its hand has to end up on them
+		bend *= 1 - weight
 	end
 	local held = pose and spec.Poses[pose]
 	if held and held.rooted and self.moving then
@@ -604,11 +647,18 @@ function Motion:update(dt)
 			end
 		end
 		stay(self.lastPose and self.lastPose[name], self.show)
+		stay(bent[name], bend)
 		over(tally, told)
 		over(kneels, told * (self.low or 0))
 		over(doing, weight)
 		stay((self.stunAs or spec.Stunned)[name], self.stun)
 		over(kills, self.kill)
+		local under = bend > 0.01 and BENT[name]
+		if under == 1 then
+			x = mix(x, min(x, bent[name][1]), bend)
+		elseif under then
+			y = mix(y, min(y, bent[name][2]), bend)
+		end
 		local w, left = self.drawnAs[name], self.left
 		if self.joining then
 			self.gaps[name] = w and V3(w.X - x, w.Y - y, w.Z - z) or nil

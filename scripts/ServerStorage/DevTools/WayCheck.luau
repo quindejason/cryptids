@@ -19,7 +19,7 @@ end
 function W.run(limit)
 	local map, monster = workspace.ActiveMap, workspace.Cryptid
 	local hull = monster:FindFirstChild("Hull")
-	local wide, high = hull.Size.X / 2 + 0.4, hull.Size.Y + 1.9
+	local wide, high = hull.Size.X / 2 + 0.4, (monster:GetAttribute("Passes") or hull.Size.Y + 1.9)
 	local from = monster.PrimaryPart.Position - Vector3.new(0, 4, 0)
 	local places, seen = {}, {}
 	local function add(p, what)
