@@ -315,8 +315,9 @@ function Purse.start()
 	local models = Instance.new("Folder") -- the lanterns, for the hands and the pictures of everybody's screen
 	models.Name = "Lamps"
 	local kit = ServerStorage:FindFirstChild("CinemaKit")
+	local more = ServerStorage:FindFirstChild("ForgeKit") and ServerStorage.ForgeKit:FindFirstChild("HandLamps") -- art/source/archive/lamps.py
 	for _, look in Looks.Lights do
-		local from = look.kit and kit and kit:FindFirstChild(look.kit)
+		local from = look.kit and (kit and kit:FindFirstChild(look.kit) or more and more:FindFirstChild(look.kit))
 		if from then
 			from = from:Clone()
 			from.Parent = models

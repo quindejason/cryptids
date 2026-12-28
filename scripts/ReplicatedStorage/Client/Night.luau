@@ -104,6 +104,10 @@ local mist = View.make("ParticleEmitter", {
 local Lamps = require(game:GetService("ReplicatedStorage"):WaitForChild("Shared"):WaitForChild("Looks"))
 local HANG = 0.1 -- studs a lantern hangs below the hand
 local function lantern(look, parent)
+	local whole = HandLamp.kit(look, parent) -- one of several pieces (art/source/archive/lamps.py)
+	if whole then
+		return whole
+	end
 	local from = game:GetService("ReplicatedStorage"):FindFirstChild("Lamps")
 	from = from and from:FindFirstChild(look.kit)
 	from = from and from:FindFirstChildWhichIsA("BasePart")
@@ -138,6 +142,8 @@ local function dress(t, key, model, pieces)
 	end
 	t.lookOf = key
 	t.color, t.even = Lamps.beam(key)
+	t.cone, t.thin, t.flame = Lamps.shape(key)
+	t.grip = look.hold and look.long and look.hold * look.long or nil -- held by its body: so far under its top
 end
 
 -- Flashlights: one hidden part per person, with a tight beam and a soft spill, and for the others to see a lamp in their right hand.
@@ -458,6 +464,7 @@ function Night.step(dt)
 		if t.lookOf ~= lamp then
 			dress(t, lamp, t.seen, t.list)
 			t.beam.Color, t.spill.Color = t.color, t.color
+			t.beam.Angle = t.cone
 		end
 		if char == mine and (mineLook.lookOf ~= lamp or not mineLook.color) then
 			dress(mineLook, lamp, held, pieces)
@@ -499,7 +506,7 @@ function Night.step(dt)
 				piece.part.CFrame = t.cf * piece.at
 			end
 			if mineLook.lantern then
-				mineLook.lantern.CFrame = upright(t.cf) * CFrame.new(0, 0.22 - mineLook.lantern.Size.Y / 2, 0.1)
+				mineLook.lantern.CFrame = upright(t.cf) * CFrame.new(0, 0.22 + (mineLook.grip or 0) - mineLook.lantern.Size.Y / 2, 0.1)
 			end
 			-- The light itself comes from beside your eyes, never from the lens: in a doorway or next to a cupboard the lens was
 			-- inside the wood, and then the whole room stayed dark (Brady, 26 Dec).
@@ -511,7 +518,7 @@ function Night.step(dt)
 				piece.part.CFrame = t.cf * piece.at
 			end
 			if t.lantern then
-				t.lantern.CFrame = upright(t.cf) * CFrame.new(0, -HANG - t.lantern.Size.Y / 2, 0)
+				t.lantern.CFrame = upright(t.cf) * CFrame.new(0, (t.grip or -HANG) - t.lantern.Size.Y / 2, 0)
 			end
 			t.part.CFrame = t.cf * CFrame.new(0, 0, -0.75)
 		end
@@ -528,7 +535,10 @@ function Night.step(dt)
 			glowing = true
 		end
 		strong *= t.even * (char:GetAttribute("Faint") or 1) -- Faint: people close together in a closing film burn each other white
-		t.beam.Brightness, t.spill.Brightness = 5 * strong, 0.8 * strong
+		if t.flame then -- a flame is never quite still
+			strong *= 0.93 + 0.07 * math.noise(os.clock() * 7, char:GetAttribute("Seed") or 1.7)
+		end
+		t.beam.Brightness, t.spill.Brightness = 5 * strong * (t.thin or 1), 0.8 * strong
 		t.beam.Shadows = (goal.Position - camera.CFrame.Position).Magnitude < 8 -- only your own: every other shadowed beam is expensive
 	end
 	if not glowing and glow.Parent then

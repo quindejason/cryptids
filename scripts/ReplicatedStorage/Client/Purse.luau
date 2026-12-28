@@ -634,6 +634,12 @@ local function thing(look)
 		return model, CFrame.lookAt(at + Vector3.new(size.Y * 0.22, size.Y * 0.03, -size.Y * 0.62), at)
 	elseif look.kit then
 		local from = ReplicatedStorage:WaitForChild("Lamps", 5)
+		local whole = from and HandLamp.kit(look, model) -- one of several pieces
+		if whole then
+			whole.CFrame = CFrame.identity
+			local tall = whole.Size.Y
+			return model, CFrame.lookAt(Vector3.new(tall * 0.75, tall * 0.3, -tall * 1.3), Vector3.zero)
+		end
 		from = from and from:FindFirstChild(look.kit)
 		for _, p in from and from:GetChildren() or {} do
 			if p:IsA("BasePart") then
