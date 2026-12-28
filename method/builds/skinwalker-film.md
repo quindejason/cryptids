@@ -65,3 +65,10 @@ In `Board` the second sentence should begin about 2.5 s after the first word, in
 - **White clothes and white hair burn before skin does,** above all in front of headlights. The first woman in blue was a white glow and is now somebody else
 - **The heap in `WorkKit` is coal.** Take its picture off (`SurfaceAppearance`) and it can be earth
 - **Blankets of parts look like boxes** from near. A real one from Blender would help take 2 most
+- **A film set has things in it that only bother the camera.** Take 2 looked through the truck's own hoops and rolled canvas. `f:borrow(part, "Transparency", 1)` takes them away for one take and puts them back by itself. Colour each mesh of a prop differently once to see which one is in the way
+
+## Second pass, 28 Dec (quindejason: "the background of the first scene is a void, fix that")
+- **Take 1:** the map ends at z 360 and the camera looked past it. `land()` mirrors the last 64 studs of ground twice beyond the edge, on the player's device only, with a bend in the road and cloned trees. All of it goes away with the film's folder (checked: 0 blocks left in the round after)
+- **Take 2:** the camera sits lower and further left, `Old` moved one row nearer so the man in the pale hat is free, the painted iron (hoops and cab) and the rolled canvas are hidden for this take
+- **Take 5:** is now at the map's real open grave, `(-117.2, 97.4)`. The flat one is gone. The box blankets in take 2 are gone too
+- Seen as stills in four more rounds, one player. Not seen as a moving picture, not heard

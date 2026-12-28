@@ -380,7 +380,7 @@ return function(f, Film)
 
 	------------------------------------------------ who sits where on the first truck: side, row from the back, and what they do
 	local SEATS = {
-		{ "Hat", -1, 0.35 }, { "Man", 1, 0.15 }, { "Old", -1, 1.9 }, { you, 1, 1.75 }, { "Mother", 0, 0 },
+		{ "Hat", -1, 0.35 }, { "Man", 1, 0.15 }, { "Old", -1, 2.15 }, { you, 1, 1.2 }, { "Mother", 0, 0 },
 	}
 	local function driver(who, name, t) -- both hands on the wheel
 		if who and f.cast[who] then
@@ -459,6 +459,11 @@ return function(f, Film)
 		drive("Truck2", -0.5, z + 35 + 1.6 * sin(t * 0.5))
 		local cf = stands.Truck1
 		aboard(cf, t, true)
+		f:borrow(f.cast.Truck1.model.PrimaryPart, "Transparency", 1) -- the painted iron: its hoops cross their faces, and the cab is behind us
+		local roll = f.cast.Truck1.model:FindFirstChild("cloth") -- the rolled canvas hangs right over the camera
+		if roll then
+			f:borrow(roll, "Transparency", 1)
+		end
 		driver("Boy", "Truck2", t)
 		local bed = cf * CF(0, 4.42, 0)
 		for i, c in { { 0.1, 12.4, 0 }, { 1.1, 9.5, 78 }, { -0.5, 7.7, 12 } } do
@@ -727,8 +732,8 @@ return function(f, Film)
 		function(t) -- with the truck, from behind its cab
 			local cf = road(0.3, second(t))
 			local k = ramp(t, 0, LONG2)
-			local eye, look = V3(0.5 - 0.5 * k, 10.9 - 0.3 * k, 1.5 + 0.9 * k), V3(-0.1 - 0.4 * k, 7.5, 11.4)
-			return CFrame.lookAt((CF(f.c) * cf * CF(eye)).Position, (CF(f.c) * cf * CF(look)).Position) * deg(0.25 * sin(t * 7.1), 0, 0.5 * sin(t * 2.7)), 58 - 5 * k
+			local eye, look = V3(1.3 - 0.3 * k, 9.6 - 0.2 * k, 3.1 + 0.5 * k), V3(-0.5 - 0.3 * k, 7.7, 11.6)
+			return CFrame.lookAt((CF(f.c) * cf * CF(eye)).Position, (CF(f.c) * cf * CF(look)).Position) * deg(0.25 * sin(t * 7.1), 0, 0.5 * sin(t * 2.7)), 62 - 4 * k
 		end,
 		rail({
 			{ 0, V3(7.6, 6.4, 200), V3(0, 6, 220), 46 },
@@ -743,10 +748,10 @@ return function(f, Film)
 			{ LONG4, at(-1.6, 10.6, 2.4), at(0.5, 0, 4), 41, rest = true },
 		}),
 		rail({
-			{ 0, PIT + V3(-6.6, 7.4, 9.6), PIT + V3(0.4, 4.4, -1), 44 },
-			{ FOUND, PIT + V3(-5, 6.6, 8), PIT + V3(0.6, 4.1, -0.4), 43 },
-			{ TAKES, PIT + V3(-3.8, 5.8, 7), PIT + V3(0.5, 3.9, 0), 41 },
-			{ LONG5, PIT + V3(-3.2, 6.2, 6.8), PIT + V3(0.6, 5, -0.6), 38, rest = true },
+			{ 0, PIT + V3(-7, 8.4, 11.4), PIT + V3(0.5, 4.6, -1), 44 },
+			{ FOUND, PIT + V3(-5.6, 7.8, 10.4), PIT + V3(0.7, 4.4, -0.4), 43 },
+			{ TAKES, PIT + V3(-4.6, 7.2, 9.6), PIT + V3(0.8, 4.6, 0), 42 },
+			{ LONG5, PIT + V3(-4, 7.4, 8.8), PIT + V3(0.9, 5.4, -0.4), 40, rest = true },
 		}),
 		rail({
 			{ 0, V3(-138, 6.7, -50.6), V3(-134, 5.4, -64), 40 },
