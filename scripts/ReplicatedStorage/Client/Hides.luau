@@ -9,6 +9,7 @@ local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
 local Hinge = require(script.Parent.Hinge)
+local Drag = require(script.Parent.Drag)
 local Action = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Action")
 
 local Hides = {}
@@ -134,7 +135,7 @@ function Hides.step(dt)
 			View.leave = { text = "Get out", object = "", go = leave }
 		else
 			View.leave, mine = nil, nil
-			if char and char.PrimaryPart then
+			if char and char.PrimaryPart and not Drag.mine then
 				camera.CFrame = CFrame.lookAlong(camera.CFrame.Position, char.PrimaryPart.CFrame.LookVector)
 			end
 		end
@@ -142,7 +143,7 @@ function Hides.step(dt)
 	was = kind
 	dark.ImageTransparency = View.ease(dark.ImageTransparency, kind and 0.35 or 1, kind and 5 or 9, dt)
 	glow.Brightness = View.ease(glow.Brightness, kind and GLOW or 0, kind and 1.6 or 12, dt)
-	if not eye then
+	if Drag.look() or not eye then -- something has its arm in there
 		return
 	end
 	-- The usual camera still turns with the mouse, the stick or the finger. Only how far, and from where, is decided here.

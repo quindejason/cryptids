@@ -1,0 +1,108 @@
+--[[ Somebody is dragged out of a hiding place (Game/Hides.rip, times and ways in Shared/Drag). The server only puts both where they end. The way there is drawn here, on every
+     screen, so that it runs smoothly and the hider hangs on the hand that pulls.
+     The hider sees it from inside: the head turns to what is coming in, then the way out along its arm. The monster looks at the place until it has them. ]]
+local GuiService = game:GetService("GuiService")
+local Way = require(game:GetService("ReplicatedStorage").Shared.Drag)
+local View = require(script.Parent.View)
+
+local Drag = { mine = nil }
+local live = {}
+local TURN = 0.3 -- seconds until you look where you can run
+
+function Drag.start(monster, victim, o)
+	local d = { monster = monster, victim = victim, o = o, since = os.clock(), low = o.low }
+	live[victim] = d
+	if victim == View.char() then
+		Drag.mine = d
+		d.view = workspace.CurrentCamera.CFrame
+	elseif monster == View.char() then
+		Drag.pulls = d
+		d.view = workspace.CurrentCamera.CFrame
+	end
+	return d
+end
+
+function Drag.stop(victim) -- somebody saved them, or it lost its hold
+	local d = live[victim]
+	live[victim] = nil
+	if d and d == Drag.mine then
+		Drag.mine = nil
+	elseif d and d == Drag.pulls then
+		Drag.pulls = nil
+	end
+end
+
+function Drag.on(d)
+	return live[d.victim] == d
+end
+
+-- Before the bodies are drawn (PreSimulation)
+function Drag.move()
+	for victim, d in live do
+		local t = os.clock() - d.since
+		local a, b = d.monster.PrimaryPart, victim.PrimaryPart
+		if t >= Way.Hit + TURN or not a or not b or not d.monster.Parent or not victim.Parent then
+			Drag.stop(victim)
+		elseif t < Way.Hit then
+			if a.Anchored then
+				a.CFrame = Way.monster(d.o, t)
+			end
+			if b.Anchored then
+				b.CFrame = Way.victim(d.o, t)
+			end
+		end
+	end
+end
+
+local function skull(monster)
+	local head = monster:FindFirstChild("Head", true)
+	return head and head:IsA("BasePart") and head.Position or monster.PrimaryPart.Position + Vector3.new(0, 3, 0)
+end
+
+-- The hider's eyes. true: the camera is taken care of
+function Drag.look()
+	local d = Drag.mine
+	local char = View.char()
+	if not d or not char or d.victim ~= char or not d.monster.PrimaryPart then
+		return false
+	end
+	local camera, t = workspace.CurrentCamera, os.clock() - d.since
+	local still = GuiService.ReducedMotionEnabled
+	local shake = still and 0 or (t < Way.Grip and 0.25 or 1) * math.max(0, 1 - math.abs(t - (t < 0.33 and Way.Brace or Way.Grip)) / 0.16)
+	local wild = CFrame.Angles(math.rad(3) * shake * math.noise(t * 23, 1), math.rad(4) * shake * math.noise(t * 23, 7), math.rad(5) * shake * math.noise(t * 23, 13))
+	if t < Way.Hit then
+		local k = math.clamp((t - Way.Grip) / (Way.Hit - Way.Grip), 0, 1)
+		local head = Way.victim(d.o, t) * Vector3.new(0, 1.5, 0)
+		local at = d.view.Position:Lerp(head, k * k * (3 - 2 * k))
+		local to = CFrame.lookAt(at, skull(d.monster) - Vector3.new(0, 1.2 * (1 - k), 0))
+		local turn = math.clamp(t / 0.34, 0, 1)
+		camera.CFrame = CFrame.new(at) * d.view.Rotation:Lerp(to.Rotation, turn * turn * (3 - 2 * turn)) * CFrame.Angles(0, 0, still and 0 or math.rad(7) * math.sin(math.pi * k)) * wild
+		d.last = camera.CFrame
+		return true
+	elseif d.last and char.PrimaryPart then -- on your feet: your eyes go where there is room
+		local k = math.clamp((t - Way.Hit) / TURN, 0, 1)
+		k = k * k * (3 - 2 * k)
+		camera.CFrame = CFrame.new(camera.CFrame.Position:Lerp(d.last.Position, (1 - k) ^ 2)) * d.last.Rotation:Lerp(CFrame.lookAlong(Vector3.zero, d.o.out.LookVector), k)
+		return true
+	end
+	return false
+end
+
+-- The monster's: it can't look away while it has its arm in there. Runs before Cinema/Hands puts the camera into its head.
+function Drag.aim()
+	local d = Drag.pulls
+	if not d or d.monster ~= View.char() then
+		return
+	end
+	local t = os.clock() - d.since
+	if t < Way.Hit then
+		local camera = workspace.CurrentCamera
+		local at = camera.CFrame.Position
+		local target = (t < Way.Grip and d.o.inside or Way.victim(d.o, t)).Position + Vector3.new(0, 1, 0)
+		local to = CFrame.lookAt(at, Vector3.new(target.X, math.max(target.Y, at.Y - 4.5), target.Z))
+		local k = math.clamp(t / Way.Brace, 0, 1)
+		camera.CFrame = CFrame.new(at) * d.view.Rotation:Lerp(to.Rotation, k * k * (3 - 2 * k))
+	end
+end
+
+return Drag
