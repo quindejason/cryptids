@@ -9,7 +9,7 @@ Brady, 26 Dec 2026: the monsters "all slap you, and their ability just makes the
 - **Teach it in one line,** at the start of the round and on the death screen.
 - **Aim: a good player gets away in about half of all chases,** and a chase lasts 20 to 40 seconds. Bots can't prove that. Measure it with people.
 
-> **Replaced 28 Dec 2026 (Brady): every monster gets a SECOND ability.** One button, a short buff, one clear downside: section 11 of [the playtest rules](../plan/PLAYTEST-RULES-2026-12-28.md). Also new there: no monster sprint, nobody jumps, monsters may wade. The rest of the budget stands.
+> **Replaced 28 Dec 2026 (Brady): every monster gets a SECOND ability.** One of the two is strategic (find, track, lure), the other an attack (catch), and neither may need explaining: section 11 of [the playtest rules](../plan/PLAYTEST-RULES-2026-12-28.md). Also new there: no monster sprint, nobody jumps, monsters may wade. The rest of the budget stands.
 
 **The budget: the same for every monster.** (Brady, 26 Dec 2026: how complicated they are has to be consistent across the monsters. El Silbón shouldn't have a bunch of features while the rest don't, and it should never get too complicated.)
 
