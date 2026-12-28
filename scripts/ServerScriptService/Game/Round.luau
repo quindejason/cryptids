@@ -81,7 +81,12 @@ local function join(player)
 	if player.Parent then
 		player.ReplicationFocus = watchPoint
 		spawnInLobby(player)
-		ready[player] = true
+		-- Whoever still looks at the loading screen (ReplicatedFirst/Loading) is neither counted nor drawn. Half a minute at most.
+		local til = os.clock() + 30
+		while player.Parent and not player:GetAttribute("Loaded") and os.clock() < til do
+			task.wait(0.2)
+		end
+		ready[player] = player.Parent and true or nil
 	end
 end
 
