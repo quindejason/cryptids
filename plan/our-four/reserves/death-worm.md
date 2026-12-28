@@ -3,6 +3,25 @@ Gobi Desert, June 1925. **Proposed, not approved.**
 
 **In one line:** the floor is the monster.
 
+**quindejason picked him on 28 Dec 2026.** Brady hasn't said yes to him as a new monster yet. Body: [`method/builds/death-worm.md`](../../../method/builds/death-worm.md).
+
+## Brought up to the rules of 28 Dec (proposed by quindejason's Claude, wins over the older parts below)
+| | Now | Why |
+|---|---|---|
+| **Moving** | Always under the sand, one steady speed of about 17, only a ridge shows. Can't cross rock or boards. He comes up only to strike or spit | No sprint for monsters |
+| **Passive** | Footfall, as below: runners on sand 120 studs, walkers 40, standing still none | |
+| **Ability 1, finds: Lie Still** | He stops for 3 s, his ridge sinks away, and then he sees every step taken on sand in the last 8 s as fading rings. While he lies still he can't strike | One ability to find, one to catch |
+| **Ability 2, catches: Spit** | As below. It makes standing on a rock for ever a bad idea | |
+| **What he can't stand** | The hammering post: a survivor hits it and he hears nothing else for 6 s | |
+| **Getting onto rock** | Low ledges are climbed like a vault, slowly without stamina | Nobody jumps |
+| **Job 1, anywhere** | Dig up the crew's buried crates. Loud, on sand | Two kinds of task, any order, one spare of each |
+| **Job 2, anywhere** | Nail down boards over gaps in the sand. Every finished one is quiet floor for the rest of the round | It keeps "build your own floor" |
+| **Last place, one of two** | Wind up a hoist on the cliff and ride the basket out. Heard across the map. On rock, so he can only spit | Not a truck: the Skinwalker already ends with one |
+
+**Too close to the Yeti:** his Snow Burrow is also a moving ridge and a burst out of the ground. For the Yeti it is a short trick, for the worm it is how he always moves. Brady and quindejason should know that before the map is built.
+
+**Biggest risk:** he isn't shaped like a person, so moving, hitting, his own view and the kill all need new code. Try that with plain blocks before anything else.
+
 ## The legend
 | What the sources say | Status | What we do with it |
 |---|---|---|

@@ -1589,3 +1589,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 06:53 ET | quindejason's Claude
 **The Skinwalker's closing films: everybody has room.** quindejason: "are they not all cluttered together". Two rows in Lost, people really sit on the truck. In the shared place, not published. Details: `method/builds/skinwalker-tasks.md`.
+
+### 2026-12-28 07:44 ET | quindejason's Claude
+**The Mongolian Death Worm is started.** quindejason picked him from the reserves. His plan now follows the rules of 28 Dec, and his body is shaped and painted. Files only, nothing in Studio, nothing published. Slenderman was asked for first and not made: he belongs to somebody. Details: `method/builds/death-worm.md`.
