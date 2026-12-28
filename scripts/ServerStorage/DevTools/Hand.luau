@@ -10,7 +10,7 @@
      H.kills(4)                       four whole kills, at walls and on slopes it finds by itself. Film it with video_capture
      H.finisher(at, look)             one finisher (without at: in the open) and the frames in which its camera jumps most
      H.show(eye)                      as the monster: stand, walk, run, stop, turn, strike, ability, filmed from outside. H.watch(eye) = only the camera
-     H.ask(what, ...)                 the server's part: "victim" d, "monster" eye d anchored, "free" ]]
+     H.ask(what, ...)                 the server's part: "victim" d, "monster" eye d anchored, "walks" from to speed, "free" ]]
 local H = {}
 local FLAT = Vector3.new(1, 0, 1)
 
@@ -76,6 +76,24 @@ function H.server()
 		local g = ground(eye.Position + look * d - Vector3.new(0, 3, 0), { m })
 		m.PrimaryPart.Anchored = anchored
 		onto(m, g.Position, -look)
+	end
+	function Do.walks(_, from, to, speed) -- it stands at from (nil = where it is) and walks to that point, also while TestPeace keeps it still
+		local m = workspace.Cryptid
+		local hum, root = m.Humanoid, m.PrimaryPart
+		root.Anchored = false
+		if from then
+			onto(m, from, ((to - from) * FLAT).Unit)
+		end
+		local til, c = os.clock() + 8, nil
+		c = game:GetService("RunService").PreSimulation:Connect(function()
+			local d = (to - root.Position) * FLAT
+			local there = d.Magnitude < 0.6 or os.clock() > til or not m.Parent
+			hum.WalkSpeed = speed
+			hum:Move(there and Vector3.zero or d.Unit)
+			if there then
+				c:Disconnect()
+			end
+		end)
 	end
 	function Do.free()
 		workspace.Cryptid.PrimaryPart.Anchored = false

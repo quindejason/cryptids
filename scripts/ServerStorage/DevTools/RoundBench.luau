@@ -327,24 +327,31 @@ function R.ripwalk(list)
 	end
 	return table.concat(out, "\n") .. "\n" .. R.errors()
 end
-function R.ripped(list)
+function R.ripped(list, d) -- it comes walking from d studs away (12)
 	local me, out, began = game.Players.LocalPlayer.Character, {}, os.clock()
 	R.dev:FireServer("Perk", "God", true)
 	for _, i in list do
+		local _, front, _, way = place(i)
 		R.dev:FireServer("Clock", 1500)
 		R.H.hide(i, true)
-		task.wait(1.4)
-		R.dev:FireServer("Rip", 6, 0, true)
-		local til = os.clock() + 3
+		task.wait(1.6)
+		local params = RaycastParams.new()
+		params.FilterDescendantsInstances = { me, R.mon() }
+		local wall = workspace:Raycast(front + Vector3.new(0, 3, 0), way * (d or 12), params)
+		R.H.ask("walks", front + way * (wall and wall.Distance - 2.5 or d or 12), front + way * 2, 9)
+		local til = os.clock() + 5
+		repeat
+			task.wait()
+		until ((R.mon().PrimaryPart.Position - front) * FLAT).Magnitude < 3 or os.clock() > til
+		task.wait(0.35)
+		R.dev:FireServer("Rip", false, 0, true)
+		til = os.clock() + 3
 		repeat
 			task.wait()
 		until me:GetAttribute("Pulled") or os.clock() > til
 		table.insert(out, string.format("%d %s pulled at %.2f", i, tostring(me:GetAttribute("Hiding")), os.clock() - began))
-		task.wait(1.2)
-		R.walk(me.PrimaryPart.Position + workspace.CurrentCamera.CFrame.LookVector * FLAT * 30, 1, 1.6)
-		R.H.ask("monster", CFrame.new(workspace.ActiveMap.WorldPivot.Position + Vector3.new(200, 8, 200)), 3, true)
-		task.wait(0.4)
-		R.H.ask("free")
+		task.wait(1.15)
+		R.walk(me.PrimaryPart.Position + workspace.CurrentCamera.CFrame.LookVector * FLAT * 40, 1, 2)
 	end
 	return table.concat(out, "\n") .. "\n" .. R.errors()
 end
