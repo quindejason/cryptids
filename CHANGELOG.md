@@ -1681,3 +1681,8 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Fixed after looking at it in Studio:** slimmer footprints, the icon of Scent, starting places clear of the camp fire, a broken bunk in a window, a stove and a table in front of chests, a box in the last picture of the film, his hand in the air beside the tree (not seen again yet), dead headlights that looked lit, steam that glared white.
 - **Shared files:** `Game/Bots` (no hop while they are slowed), `Client/Truck` (dark glass).
 - **Tested with bots only:** numbers, bot rounds and what is not tested are in `method/builds/bigfoot-polish.md`.
+
+### 2026-12-28 12:40 ET | bradyf81's Claude (max quality)
+**El Silbón's sack, and longer tasks.** In the shared place without a new version yet; nothing of this has run in play.
+- **The sack** (Blender at extra effort, measured with the game's own Luau): it sits in his fist, its tail turns 3 degrees while he walks instead of 37, and it is up to 5.6 studs long and 4.7 wide while it swallows somebody (2.6 before). `Client/Sack`, `Client/Motion`, `Cinema/Hands`, `Cinema/Moves/ElSilbon`, `Cinema/Views/ElSilbon`. Numbers, sheets and what still isn't perfect: `method/builds/el-silbon-sack.md`. Backup in the place: `Backup_2026-12-28_Sack`.
+- **Longer tasks, and more of them for the Wendigo** (`Shared/Jobs`, his `Scenario`): why and how much is in `TODO.md`, "Length of a round". Only on `main`, not in the place yet.

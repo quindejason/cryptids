@@ -7,7 +7,8 @@
 ## Length of a round (measured 28 Dec 2026, open)
 - **Real people are as fast as bots.** In Brady's recording of 1 AM (two survivors, old numbers) the Wendigo's first part, 3 lost and 2 fires, took 125 seconds and the whole round about 3 minutes. El Silbón's bones and chimes took 54 seconds.
 - **Bots with the new numbers** (4 lost, 2 fires, tasks at the edges): first part 138 seconds, whole round 202. Brady's goal for two survivors is 7 minutes, so it needs about twice the work, for small groups most of all.
-- **Plan:** longer tasks for small groups (one number for each group size, for all monsters) and one or two more of them. Rounds of bots with 4 and 7 survivors are running, decide after them (`RoundBench` `R.whole`).
+- **Four bots:** 248 seconds (7 lost, 4 fires: first part 167 seconds). Goal 9.5 minutes. Bots know every place, and since 28 Dec nothing is marked before you have seen it, so people are slower than bots now. **Aim: bots at about 60 % of the goal.** The way between tasks takes most of the time (about 50 seconds each), so more tasks help more than longer ones.
+- **Changed (12:45 ET, not tried yet):** digging 11 to 12 seconds instead of 7 to 8 with three checks, fires 7 strikes, chimes 9, coal and handcar 20 seconds. The Wendigo with 2 survivors: 5 lost and 3 fires, with 4: 8 and 5. El Silbón's numbers of tasks after the bots' rounds.
 - The second half of the recording (from about 8 minutes on) hasn't been looked at yet.
 
 ## Max quality pass after Brady's playtest, in this order (28 Dec 2026, 05:25 ET)

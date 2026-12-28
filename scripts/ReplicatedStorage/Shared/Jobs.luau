@@ -63,12 +63,13 @@ return {
 	RopeBridge = { says = "A winch", seconds = 15, check = 3, loud = 900, pose = "Turn", many = true, pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(16) } },
 
 	---------------------------------------------------------------- the Wendigo
-	Buried = { seconds = 7, check = 2, loud = 130, pose = "Dig", many = true, pitch = 56, stages = { { kind = "heap", n = 8, heap = Snow, sinks = "Mound", deep = 1.1, sound = "Dig" } } },
-	SignalFire = { seconds = 8, loud = 130, tap = "STRIKE", game = "strike", say = "Press when the rings meet", pose = "Hands", slip = "Snap", pitch = 14, face = FRONT, out = 1, stages = {
-		{ kind = "glow", n = 5, sound = "FlareLit", at = { V3(-0.45, -0.35, 0), V3(0.15, -0.5, 0), V3(0.45, -0.25, 0), V3(0, 0.1, 0), V3(-0.2, 0.45, 0) } },
+	-- The Wendigo's and El Silbón's are longer than the others (28 Dec 2026): rounds with two real survivors were over in three minutes (TODO.md, "Length of a round")
+	Buried = { seconds = 11, check = 3, loud = 130, pose = "Dig", many = true, pitch = 56, stages = { { kind = "heap", n = 8, heap = Snow, sinks = "Mound", deep = 1.1, sound = "Dig" } } },
+	SignalFire = { seconds = 11, loud = 130, tap = "STRIKE", game = "strike", say = "Press when the rings meet", pose = "Hands", slip = "Snap", pitch = 14, face = FRONT, out = 1, stages = {
+		{ kind = "glow", n = 7, sound = "FlareLit", at = { V3(-0.45, -0.35, 0), V3(0.15, -0.5, 0), V3(0.45, -0.25, 0), V3(-0.15, -0.1, 0), V3(0.25, 0.05, 0), V3(0, 0.25, 0), V3(-0.2, 0.5, 0) } },
 	} },
-	Coal = { says = "Somebody shovels coal", seconds = 16, check = 3, loud = 900, pose = "Shovel", many = true, pitch = 34, face = V3(0, 0, 1), stages = { { kind = "heap", n = 9, heap = Coal, feed = true, pile = V3(-4.2, 0, 2.6), into = V3(0.4, 1.6, -3.4), sound = "Dig" } } }, -- from the coal beside the cab (CinemaBuilders/CoalHeap) in between cab and tender
-	HandCar = { says = "The handcar", seconds = 16, loud = 900, tap = "PUMP", game = "swing", say = "Press at each end", pose = "Pull", many = true, pitch = 40, stages = { { kind = "rock", n = 14, lever = "Lever", tilt = 24, sound = "Winch" } } },
+	Coal = { says = "Somebody shovels coal", seconds = 20, check = 4, loud = 900, pose = "Shovel", many = true, pitch = 34, face = V3(0, 0, 1), stages = { { kind = "heap", n = 9, heap = Coal, feed = true, pile = V3(-4.2, 0, 2.6), into = V3(0.4, 1.6, -3.4), sound = "Dig" } } }, -- from the coal beside the cab (CinemaBuilders/CoalHeap) in between cab and tender
+	HandCar = { says = "The handcar", seconds = 20, loud = 900, tap = "PUMP", game = "swing", say = "Press at each end", pose = "Pull", many = true, pitch = 40, stages = { { kind = "rock", n = 18, lever = "Lever", tilt = 24, sound = "Winch" } } },
 
 	---------------------------------------------------------------- Krampus
 	-- check, loud: the shared skill check (Game/Kit). The bell is heard in the whole valley with every pull anyway (Scenarios/Krampus)
@@ -84,8 +85,8 @@ return {
 	BigBell = { says = "The big bell", seconds = 15, check = 3, loud = 900, tap = "PULL", game = "swing", say = "Press at each end", pose = "Pull", many = true, stages = { none(14) } },
 
 	---------------------------------------------------------------- El Silbón
-	Bone = { seconds = 8, check = 2, loud = 130, pose = "Dig", own = true, pitch = 58, stages = { { kind = "heap", n = 6, heap = Earth, feed = true, deep = 1.4, sound = "Dig" } } },
-	Chime = { says = "Chimes", seconds = 8, loud = 130, tap = "STRIKE", game = "swing", say = "Press at each end", pose = "Strike", slip = "Bones", stages = { { kind = "swing", n = 6, hangs = "Chime", top = 1.7, size = 0.24, loose = 0.5 } } },
+	Bone = { seconds = 12, check = 3, loud = 130, pose = "Dig", own = true, pitch = 58, stages = { { kind = "heap", n = 6, heap = Earth, feed = true, deep = 1.4, sound = "Dig" } } },
+	Chime = { says = "Chimes", seconds = 12, loud = 130, tap = "STRIKE", game = "swing", say = "Press at each end", pose = "Strike", slip = "Bones", stages = { { kind = "swing", n = 9, hangs = "Chime", top = 1.7, size = 0.24, loose = 0.5 } } },
 	Tune = { says = "Bells", seconds = 12, loud = 900, tap = "RING", game = "swing", say = "Press at each end", pose = "Strike", stages = { { kind = "swing", n = 7, hangs = "Bell", top = 1, size = 0.5, row = 0.9 } } },
 
 	---------------------------------------------------------------- the Yeti
