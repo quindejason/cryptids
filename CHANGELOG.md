@@ -1512,3 +1512,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Tested in Studio, one person with bots:** started as a survivor and through F2 as the monster, both reached the hunt with the whole map on the screen; Play with only the attribute rolls him. No script errors in the first round.
 - **Seen, not fixed:** as the Skinwalker at 1076x589 the label "Borrowed face" runs into "Attack" (bottom right). In F2, "START IT NOW" hangs out of the bottom of the panel at that size.
 - **Untested:** a whole round, a second player.
+
+### 2026-12-28 02:27 ET | quindejason's Claude
+**The Skinwalker's second body: pale, hairless, nearly human, on all fours. In Blender only, nothing changed in the game.**
+- After quindejason's description and his trail camera picture. How it is made, numbers and what is missing: `method/builds/skinwalker2.md`. Pictures: `art/our-four/skinwalker2-sheet.jpg`, `skinwalker2-night.jpg`.
+- **The plan of the new mission, crowd and film** is in `plan/our-four/5b-the-skinwalker-in-the-crowd.md`. None of that is built yet.
+- **Untested:** everything in Roblox.

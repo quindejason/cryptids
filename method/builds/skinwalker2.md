@@ -1,0 +1,11 @@
+# The Skinwalker's second body (`Double` in code)
+- **Made by, and when:** quindejason's Claude, 2026-12-28 02:27 ET
+- **Status:** sculpted, painted, with bones, posed in pictures. **Not in Studio yet. The game still has the haired body** (`double.md`)
+- **Goal:** quindejason's written description and a trail camera picture he sent on 28 Dec (not in the repo: we don't know whose it is). Pictures: `art/our-four/skinwalker2-sheet.jpg`, `skinwalker2-night.jpg`. He hasn't said yet what he thinks of it
+- **Source:** `art/source/skinwalker/`, all scripts, with the shared tools in `art/source/tools/`
+- **Steps** (OUT = a folder outside the repo): `sculpt_parts.py OUT Head Eyes Teeth Body`, `tools/lowpoly.py skinwalker OUT low`, then `bake Face`, `bake Skin`, `shade Face`, `shade Skin`, `paint.py OUT Face`, `Skin`, `rig.py OUT`, `poses.py OUT crawl | night | sheet | glb`. About four minutes together
+- **Numbers:** 22,940 triangles: body 14,800, head 6,200, teeth 1,300, eyes 640. Two texture sets of 2048 (colour, normal, roughness). 62 bones, 8 of them handles. 9.4 studs standing, 3.9 crawling, 3.2 wide at the shoulders
+- **Without Blender's program:** `pip install bpy OpenImageIO`. `openvdb` lies in `bpy/<version>/python/lib/.../site-packages`: put that folder on the path
+- **Learned:** `chain` and `curve` grow fatter with a big `k`, so thin things need a tiny radius. A row of cuts for the mouth scallops the lips: cut the opening in one piece. Head and body are two meshes with the same neck, and everything rough fades out towards the seam
+- **Bones:** Roblox's part names, with `Spine`, `Neck1` and the clavicles between them. **The game's own movement code doesn't know those three yet,** and its `gallop` and acts are made for the old body's joints
+- **Not done:** clean edge loops (it is reduced from the sculpt, so the mesh is triangles), the game's moves on this body, its own view, hit shape, Roblox upload, clipping check

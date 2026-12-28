@@ -39,4 +39,4 @@
 **Voices:** quindejason generates them. Until then the captions run with the times of the words.
 
 ## Its body
-quindejason wrote a full description on 28 Dec: pale, hairless, starved, nearly human, long arms, milky eyes without pupils in raw red lids, a little blood at the mouth, on all fours with its shoulders above its head. **No hair, horns, claws or glow.** 9 to 10 studs standing, 3.5 to 4 crawling. It replaces the haired body. Source: `art/source/skinwalker/`. The reference photo he means hasn't reached us yet.
+quindejason wrote a full description on 28 Dec: pale, hairless, starved, nearly human, long arms, milky eyes without pupils in raw red lids, a little blood at the mouth, on all fours with its shoulders above its head. **No hair, horns, claws or glow.** 9 to 10 studs standing, 3.5 to 4 crawling. It replaces the haired body. Source: `art/source/skinwalker/`. First version made on 28 Dec: `method/builds/skinwalker2.md`.
