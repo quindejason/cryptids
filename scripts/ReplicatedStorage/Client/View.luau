@@ -100,6 +100,9 @@ end
 -- Everybody who looks like a person.
 function View.people()
 	local list = View.actors("Survivor")
+	for _, m in View.actors("Town") do -- the townspeople of Sallow Fork (Game/Crowd)
+		table.insert(list, m)
+	end
 	table.insert(list, View.mask())
 	return list
 end

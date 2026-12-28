@@ -577,7 +577,7 @@ function Bodies.step(dt)
 		end
 	end
 	for _, char in list do
-		if char:GetAttribute("Role") == "Survivor" then
+		if char:GetAttribute("Role") == "Survivor" or char:GetAttribute("Role") == "Town" then
 			safely(stepPerson, char, dt)
 		end
 	end

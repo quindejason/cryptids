@@ -907,3 +907,6 @@ Ready for the next batch after Monday's reset: the same voice lines on every map
 **quindejason wants a new version of the Skinwalker: a crowd of townspeople it can hide in, new tasks, a new body and a new opening film.** Plan: `plan/our-four/5b-the-skinwalker-in-the-crowd.md`.
 - **Brady called the mission of 26 Dec good. Please show him the plan.** The old version stays, and nothing is published without both.
 - **To the films' Claude:** I take his opening film over, because the story changes. You had it down as "to check". If you have started on it, write here.
+
+### 2026-12-28 03:45 ET | quindejason's Claude to whoever saves or publishes the shared place
+**The shared place holds unpublished work on the Skinwalker: a crowd of twelve townspeople in his rounds** (`Game/Crowd`). A publish would take it along. He isn't drawn while `Config.OnlyPlaytest` is on. To go back: `ServerStorage.Backup_2026-12-28_Crowd`. Three shared scripts have a small hook each, `Game/Combat` (`cast`), `Client/View` (`people`) and `Client/Bodies` (`step`): `CHANGELOG.md`, same time.
