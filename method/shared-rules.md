@@ -17,9 +17,9 @@ Built 28 Dec 2026 after Brady's playtest (`plan/PLAYTEST-RULES-2026-12-28.md`). 
 
 ## Noises (seen: running and breathing)
 - **`Cues.heard(position, words, range, o)` is the only way to show a monster a noise.** It makes ring and word together. The sound has to reach as far as the sign. `o.key` = who made it: their next sign replaces the old one.
-- Words and ranges that every map shares: `Config.Noise`. Running (48 studs) and machines (tag `Noise`, attributes `On`, `Says`): `Client/Noises`, for every monster.
+- Words and ranges that every map shares: `Config.Noise`. Running (48 studs) and machines (`kit:noise(part, on, says)`): `Client/Noises`, for every monster.
 
-## Hiding (not tried yet)
+## Hiding (tried: a closet, from the monster's side)
 - The monster can drag somebody out only once it knows: it saw them go in (8 s), heard them (6 s), or stood right there looking for 3 s. It is a prompt, never a blow. `Config.Hide`, `Game/Hides`.
 - Still to come: looking out through a gap, the move for it.
 
@@ -32,7 +32,9 @@ Built 28 Dec 2026 after Brady's playtest (`plan/PLAYTEST-RULES-2026-12-28.md`). 
 
 ## Rounds (tried: hidden clock not)
 - `Config.Length`: minutes by the size of the lobby. Survivors see no clock, the monster wins when it runs out. No task before the monster is out.
-- **Coming next:** a skill check in every held job (`check` and `loud` in `Shared/Jobs`), and more and longer jobs by the size of the lobby (`Game/Anywhere`).
+- **Skill check in every held job (tried: met and not answered):** `check` = how many on the way, `loud` = studs a mistake is heard, both in `Shared/Jobs` and both may be left out. A mark goes round once, 1.7 s. Met: 4 % of the work for free. Missed or left: 8 % lost. It never ends a job before it is answered. Mini-games (`tap`) have none.
+- **How many jobs of each kind:** `COUNT` in `Game/Anywhere`, by survivors 1 to 7: 2, 3, 4, 5, 5, 5, 5. A map with `each` or `most` counts for itself. The map needs one place more than that of each kind.
+- **Tests:** `R.dev:FireServer("Hide", i)` puts the nearest bot into hiding place i, `"Busy"` puts it to work at the nearest job (`Game/Dev`).
 
 ## Signs (not tried yet)
 - `kit:marker(part, label, carrying, icon, him, { seen = true })`: no sign until a player has had it in view, and then only for them. `seen = "never"`: none for anybody.

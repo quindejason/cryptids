@@ -1,9 +1,11 @@
 # Current state
 
-**As of 2026-12-27 16:20 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
+**As of 2026-12-28 05:25 ET.** This page says what is true now. Rewrite it instead of adding to it, and keep it under 200 lines.
 
 ## Read this first
 - **Brady's playtest rules of 28 Dec 2026 win over everything older, also on this page: [`plan/PLAYTEST-RULES-2026-12-28.md`](plan/PLAYTEST-RULES-2026-12-28.md).** They are rules, not yet what is in the game: one steady monster speed, no jumping, monsters may wade, no timer for survivors, a second ability for every monster, new shop.
+- **The rules are being built, in the shared place, NOT published and not ready for it** (28 Dec, 05:25 ET). What is in, how to use it and what was tried: [`method/shared-rules.md`](method/shared-rules.md). **Still missing before a publish:** a move for dragging somebody out of a hiding place, the peek out of one, test rounds with 2 and 7, a look at every map with the darker nights. The last version meant for publishing is 557.
+- **Carrying on with the max quality pass?** The order is in `TODO.md`, first block. quindejason's Claude works in the same place on the Skinwalker's Lunge (`Combat`, `Effects`, `Start`, `Config`, `Disguise`): read those five from the place before you write them.
 - **All six missions are being rebuilt at the same time** (Brady, 26 Dec, evening): tasks all over the map in any order, two final places, a closing film. Shape, shared pieces and how to use them: [`plan/TASKS-ANYWHERE.md`](plan/TASKS-ANYWHERE.md). One Claude per monster in its own test copy, handed over through `MESSAGES.md`. **The Wendigo's, Bigfoot's, Krampus's and El Silbón's are in the shared place, live since 27 Dec, with the Skinwalker's.** His older notes on firewood, the baskets and the walk back to the train no longer hold.
 - **All tasks are simple now** (27 Dec, on `main`, not in the shared place yet): hold E, or one of three small mini-games in one dial, view always free, nothing hovers on slopes. Brady approved the mini-games. Bots and one tester only. `method/hands-on-tasks.md`.
 - **The work is split (quindejason, 24 Dec 2026: "Yes, split it").** Brady's side: maps, creatures, animations, opening films, the roll, look and light. quindejason's side: rounds, objectives, hunting, abilities, bots, controls, and making it run well.

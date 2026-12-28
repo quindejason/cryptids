@@ -1565,3 +1565,8 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 05:10 ET | quindejason's Claude
 **The Skinwalker's Lunge, his attack out of the disguise, the empty skin and his pose in the roll are written, on the branch `skinwalker-lunge`. Not in Studio, not tested.** The upload of the skin waits for quindejason to allow the file. What it is and how it goes in: `method/builds/skinwalker-lunge.md` on that branch.
+
+### 2026-12-28 05:25 ET | bradyf81's Claude (max quality)
+**Skill checks in every held job, longer and more jobs, no conductor's voice in the hunt, the right words for noises.** In the shared place, not published, not ready for it. Changed: `Game/Kit`, `Game/Anywhere`, `Game/Dev`, `Game/Charms`, `Scenarios/Wendigo`, `Scenarios/ElSilbon`, `Client/Work`, `Client/Beat`, `Client/Effects`, `Client/Breath`, `Client/Night`, `Shared/Jobs`, one word in `Shared/Config`.
+- **Seen, with real keys:** a job with one check met and one left alone, dragging a bot out of a closet as El Silbón (signs for its breath and its gasp, the prompt, the door). **Bots only:** a whole Wendigo round with 4 survivors, 280 s, no script errors.
+- **Not seen:** what a missed check sounds like to the monster, a phone, a gamepad, 2 and 7 survivors, the new puff of breath. The pull out of a hiding place has no move yet.
