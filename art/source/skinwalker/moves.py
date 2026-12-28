@@ -31,8 +31,11 @@ SPEC = {
     },
     "Poses": {
         "Still": {"Waist": (-2, 0, 0), "Head": (0, 0, 26)},
-        # bends down and puts its borrowed face close to yours
-        "Loom": dict({"Hips": (-10, 0, 0), "Waist": (-20, 0, 0), "Head": (-6, 0, 34), "Shift": (0, -.05, .03)}, **pair(Shoulder=(34, 0, 8), Elbow=(22, 0, 0), Hand=(.1, .7, 0))),
+        # the roller's end picture, seen from below: at its full height, both arms lifted towards the glass with the long hands hanging from them, the head on its side, the jaw all the way down.
+        # It must not bend: the name covers the lower part of the picture, and bent down it was behind it. Hands turned up look like giving up. Look at it with reel_look.py
+        "Loom": dict({"Jaw": (1, 0, 0), "Hips": (-3, 0, 0), "Waist": (-14, 0, 0), "Head": (-2, 0, 38), "Shift": (0, 0, 0)}, **pair(Shoulder=(88, 0, 16), Elbow=(20, 0, 0), Wrist=(-70, 0, 0), Hand=(.1, 1, 0))),
+        # what it was: bent down, the face close to yours. For a film
+        "Bend": dict({"Hips": (-10, 0, 0), "Waist": (-20, 0, 0), "Head": (-6, 0, 34), "Shift": (0, -.05, .03)}, **pair(Shoulder=(34, 0, 8), Elbow=(22, 0, 0), Hand=(.1, .7, 0))),
         "Lunge": dict({"Hips": (-16, 0, 0), "Waist": (-20, 0, 0), "Head": (2, 0, 0), "Shift": (0, -.07, .06), "Knees": (.35, 0, 0)}, **pair(Shoulder=(84, 0, 16), Elbow=(14, 0, 0), Wrist=(16, 0, 0), Hand=(0, 1, 0))),
         "Folded": dict(FOLDED, rooted=True),
         # it reels you in: both hands hold a head that isn't there yet
