@@ -106,11 +106,17 @@ function Drag.aim()
 	local t = os.clock() - d.since
 	if t < Way.Hit then
 		local camera = workspace.CurrentCamera
-		local at = camera.CFrame.Position
+		local root = d.monster.PrimaryPart.Position
+		if not d.eye then -- its real eyes, high up in its head (Cinema/Hands): the camera is still down at the root here, and from there it looked over the one it holds
+			local off = d.view.Position - root
+			d.eye = Vector2.new(math.min((off * Vector3.new(1, 0, 1)).Magnitude, 2), math.clamp(off.Y, 0, 5))
+		end
 		local target = (t < Way.Grip and d.o.inside or Way.victim(d.o, t)).Position + Vector3.new(0, 1, 0)
+		local flat = (target - root) * Vector3.new(1, 0, 1)
+		local at = root + Vector3.new(0, d.eye.Y, 0) + (flat.Magnitude > 0.1 and flat.Unit or Vector3.zero) * math.min(d.eye.X, flat.Magnitude - 1)
 		local to = CFrame.lookAt(at, Vector3.new(target.X, math.max(target.Y, at.Y - 4.5), target.Z))
 		local k = math.clamp(t / Way.Brace, 0, 1)
-		camera.CFrame = CFrame.new(at) * d.view.Rotation:Lerp(to.Rotation, k * k * (3 - 2 * k))
+		camera.CFrame = CFrame.new(camera.CFrame.Position) * d.view.Rotation:Lerp(to.Rotation, k * k * (3 - 2 * k))
 	end
 end
 

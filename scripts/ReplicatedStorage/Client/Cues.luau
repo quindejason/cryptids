@@ -238,6 +238,7 @@ local function stepHeard()
 	for i = #heard, 1, -1 do
 		local h = heard[i]
 		local age = os.clock() - h.since
+		h.box.Visible = not full
 		if age > STAY or gone or full and (h.at - camera.CFrame.Position).Magnitude < 14 then
 			h.box:Destroy()
 			table.remove(heard, i)
