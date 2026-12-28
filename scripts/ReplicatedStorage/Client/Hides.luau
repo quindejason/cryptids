@@ -18,13 +18,17 @@ local GAP = 0.3 -- so far your own door stands open
 -- back. top: you look over the rim, so many studs above the upper edge. side: studs to the right. Every new kind: look at it from inside once, or give the place an attribute
 -- Peek with a number. All the ones here were looked at on 28 Dec 2026 (method/shared-rules.md)
 local Peek = {
-	Closet = { 0.2 }, Latrine = { 0.5 }, Confessional = { 0.6, side = -0.5 }, Hay = { 0.2 }, Bed = { 0 }, Snow = { 0.2 }, Log = { 0.35 }, Hut = { 0.3 }, Roots = { -0.35 },
+	Closet = { 0.2 }, Latrine = { 0.8 }, Confessional = { 0.6, side = -0.5 }, Hay = { 0.2 }, Bed = { 0.45 }, Snow = { 0.2 }, Log = { 0.35 }, Hut = { 0.3 }, Roots = { -0.35 },
 	Cart = { 0 }, Canoe = { 0.3 }, Maize = { 0 }, Boat = { 0 }, Truck = { 0 }, Thicket = { 0.1 },
-	Jar = { top = 0.05 }, Well = { top = 0.55 }, Tomb = { top = 0.05 },
+	Jar = { top = 0.05 }, Well = { top = 0.75 }, Tomb = { top = 0.05 },
 }
 local TALL = { Closet = true, Latrine = true } -- they stand in there (Game/Hides, STAND)
 local LEAN = 0.3 -- studs the head moves to the side when it looks round
 local dark = View.image(View.screen("HideEdge", 2, true), View.Art.Vignette, { Size = UDim2.fromScale(1, 1), ImageColor3 = Color3.new(), ImageTransparency = 1 })
+-- Your eyes get used to it: just enough light on the boards or the hay right in front of you that you see what you look through. Only on your own screen
+local spot = View.make("Attachment", { Name = "HideLight" }, workspace.Terrain)
+local glow = View.make("PointLight", { Color = Color3.fromRGB(196, 206, 222), Range = 5, Brightness = 0, Shadows = false }, spot)
+local GLOW = 0.32
 local was, from, since, mine = nil, nil, 0, nil
 
 local function leave()
@@ -99,6 +103,7 @@ function Hides.step(dt)
 	end
 	was = kind
 	dark.ImageTransparency = View.ease(dark.ImageTransparency, kind and 0.35 or 1, kind and 5 or 9, dt)
+	glow.Brightness = View.ease(glow.Brightness, kind and GLOW or 0, kind and 1.6 or 12, dt)
 	if not eye then
 		return
 	end
@@ -117,6 +122,7 @@ function Hides.step(dt)
 		lean = LEAN * math.sin(y) / math.sin(SIDE) -- looking to the left the head goes to the right, as at a real gap
 	end
 	local breath = math.sin(os.clock() * 1.7) * 0.03
+	spot.WorldPosition = place - level.LookVector * 0.4
 	camera.CFrame = seen + from.Position:Lerp(place, k) + level.RightVector * lean + Vector3.new(0, breath, 0)
 end
 
