@@ -71,3 +71,20 @@ Seen in a test copy, in Edit only: both kits come in and sort (`ArchiveGames` 14
 - The notices' first card was wrong (title cut off, the card looked like grey wood). The card is rewritten on the game's paper at 200 pixels a stud; the new one was built but not yet looked at. Their spots are now beside the entrance carpet, turned to whoever comes in.
 - A test copy that holds the kits and the table is staged the usual way with `stage_copy.sh` from a saved copy of itself.
 Next: look at the new card, then play: sit, chess against the house, knock on a case, the notices' prompts, the case files on PC and phone, the three lamps.
+
+## The first Play run (28 Dec 2026, 09:27 to 09:37 ET, ten minutes, then the slot went to the Yeti)
+**Seen working, in a test copy, lobby held open with `RoundBench`:**
+- The notices' new card: paper, title, one line, the red line with the Evidence scrap. Reads from the entrance. The card part has to be the paper itself; the kit's board lies behind it.
+- The server finds 17 chairs, 6 glass cases and 1 typewriter by their solid blocks, the chess men (12) and lamps (6) are in `ReplicatedStorage`, the table carries its attributes, no error on either side while standing in the hall.
+- The case files: C opens the row, a press on a card opens the file, all three leaves of the Wendigo's file read well on PC (2047 x 904) and at phone size (666 x 374, simulated iPhone 7). Sealed files stay sealed.
+
+**Three errors it found, all fixed in the repo:**
+- `Client/Purse`: the late joiner's card was a local named `card`, and further down the looks page has a function `card`. Lua took the function, and `card.Visible` failed every frame as soon as a round ran, which took the whole edge of the hall away. The check does not see this (both are defined). It is `lateCard` now.
+- `Client/HandLamp.kit`: the old lanterns of one piece (`Lantern`, `LochLantern`) carry `At` as a Vector3, the new kits as a CFrame. The builder took any `At`. It asks for a CFrame now, and the callers fall back to the old way as before.
+- The file's name stood larger than everything else on a phone: `TextScaled` with a `UITextSizeConstraint` counts screen pixels and ignores the page's `UIScale`. A fixed size now, smaller on a narrow page. The small headings got 3 pixels of air.
+
+**Not seen yet (second run):** the file while watching a round and the late joiner's choice, sitting down and getting up, chess against the house, knocking, the typewriter's slip, the notices' prompts, the three lamps in the hand and on the looks page, the shop page with the four steps, a gamepad.
+
+**Small finds in the hall, written but not played:** a prompt "Knock on the glass" at every whole glass case (three knocks and after a moment something knocks back, at most every 25 seconds a case), and "Type a line" at the desk's typewriter (everybody hears the keys, whoever typed reads one line on a slip: the warning of a monster in the draw, or one of four notes of the archive, which are Claude's wording, not Brady's).
+
+For clicking in a capture: the picture is 1920 wide, the window may be wider (2047 here). Multiply both numbers by window width / 1920, then take 58 off y.

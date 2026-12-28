@@ -164,7 +164,7 @@ local function make(letter, scale) -- one man of the kit, standing nowhere yet
 	local parts = {}
 	for _, p in from:GetChildren() do
 		local at = p:IsA("BasePart") and p:GetAttribute("At")
-		if at then
+		if typeof(at) == "CFrame" then
 			local c = p:Clone()
 			c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch = true, false, false, false
 			if scale then
