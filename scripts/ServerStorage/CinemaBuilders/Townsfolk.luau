@@ -19,7 +19,7 @@ local function man(o)
 	if o.beard then
 		table.insert(wear, { 13631062181, T.Face })
 	end
-	return { skin = o.skin, legs = BOOTS, wear = wear, plain = { Pants = o.pants, Hat = o.hat }, dye = { Shirt = o.shirt, Jacket = o.jacket } }
+	return { skin = o.skin, legs = BOOTS, top = o.jacket or o.shirt, bottom = o.pants, wear = wear, plain = { Pants = o.pants, Hat = o.hat }, dye = { Shirt = o.shirt, Jacket = o.jacket } }
 end
 local function woman(o)
 	local wear = { { SKIRT, T.DressSkirt, true }, { BLOUSE, T.Shirt, true }, { o.hair, T.Hair } }
@@ -29,7 +29,7 @@ local function woman(o)
 	if o.scarf then
 		table.insert(wear, { 76488224214653, T.Neck })
 	end
-	return { skin = o.skin, legs = BOOTS, woman = true, wear = wear, plain = { Hair = o.grey, Neck = o.scarf }, dye = { DressSkirt = o.skirt, Shirt = o.shirt, Jacket = o.jacket } }
+	return { skin = o.skin, legs = BOOTS, woman = true, top = o.jacket or o.shirt, bottom = o.skirt, wear = wear, plain = { Hair = o.grey, Neck = o.scarf }, dye = { DressSkirt = o.skirt, Shirt = o.shirt, Jacket = o.jacket } }
 end
 
 local Folk = {
@@ -66,6 +66,9 @@ return function()
 				local m = People.make(name)
 				m.Name = name
 				m:SetAttribute("Woman", look.woman)
+				m:SetAttribute("Top", look.top) -- the colours of their empty skin (Client/Pounce)
+				m:SetAttribute("Bottom", look.bottom)
+				m:SetAttribute("Shoes", BOOTS)
 				m:PivotTo(CFrame.new(at * 6, 700, 0))
 				m.PrimaryPart.Anchored = true
 				m.Parent = workspace -- the rules for the size only work in here

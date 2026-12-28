@@ -11,7 +11,7 @@ local HandLamp = {}
 local AS = { Body = "body", Trim = "dark", Head = "head" }
 local GLASS = Color3.fromRGB(255, 238, 206)
 
-function HandLamp.kit(look, parent)
+function HandLamp.kit(look, parent, scale) -- scale: smaller in your own hand (Client/Night)
 	local from = game:GetService("ReplicatedStorage"):FindFirstChild("Lamps")
 	from = from and look.kit and from:FindFirstChild(look.kit)
 	local parts, low, high = {}, Vector3.one * math.huge, Vector3.one * -math.huge
@@ -32,7 +32,7 @@ function HandLamp.kit(look, parent)
 		return nil
 	end
 	local size, mid = high - low, (high + low) / 2
-	local k = (look.long or size.Y) / size.Y
+	local k = (look.long or size.Y) / size.Y * (scale or 1)
 	local root = Instance.new("Part")
 	root.Name, root.Size, root.Transparency = "Lantern", size * k, 1
 	root.Anchored, root.CanCollide, root.CanQuery, root.CanTouch, root.CastShadow = true, false, false, false, false

@@ -1,27 +1,25 @@
---[[ Monsters don't go into water (Brady, 27 Dec 2026: "Make sure monsters can't go in water at all"). Works on any map, from the ground itself: it looks where
-     the terrain's water shows, draws a line round it and puts walls there that only a monster feels (Game/Ward's groups). Bridges, planks, logs and rocks that
-     stand out of the water are dry. Frozen water is ground.
-       Shore.begin(map, den, id)   once a round, in a thread of its own. den: where the monster starts. Dry land it can walk to from there is "its" land
+--[[ Nobody gets into deep water, neither monster nor survivor (Brady, 28 Dec 2026: no water deeper than a survivor's waist, nobody ever swims). Shallow water
+     is ground for everybody: they wade, a little slower (Actors.depth, Config.Water). Works on any map, from the ground itself: it looks where the water is deeper
+     than Config.Water.Deep, draws a line round it and puts walls there that nobody sees. A map should not need them: tools/Shallow raises the bed. This is the net under it.
+       Shore.begin(map, den, id)   once a round, in a thread of its own. den: where the monster starts. Ground it can walk to from there is "its" ground
        Shore.refresh()         when water has fallen, or a bridge or a jam has moved
-       Shore.step(dt)          every step: whoever got in there after all (thrown, shoved, a bad connection) stands on its last dry spot again. And people: water is a
-                               way across, not a place to stay. After SECONDS in it, or on something in the water where the monster can't come, they are washed
-                               ashore and slow for a while. It comes back slowly, so stepping in again and again doesn't help
-       Shore.dry(spot, from)   the last dry place on the way from `from` to `spot`: where a kill may put the monster
+       Shore.step(dt)          every step: whoever got in there after all (thrown, shoved, a bad connection) stands on the last good spot again
+       Shore.dry(spot, from)   the last place that isn't deep on the way from `from` to `spot`: where a kill may put the monster
        Shore.over()            the round has ended
-     Shore.look(position) -> "wet", "its", "apart" (dry, but it can't get there), nil = outside. For ServerStorage.DevTools.ShoreCheck ]]
+     Shore.look(position) -> "wet" (deep), "its", "apart" (can't be reached), nil = outside. For ServerStorage.DevTools.ShoreCheck
+     Until 28 Dec 2026 this kept monsters out of all water and washed people ashore. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Actors = require(script.Parent.Actors)
+local DEEP = require(ReplicatedStorage.Shared.Config).Water.Deep
 local State = ReplicatedStorage.State
 local Terrain = workspace.Terrain
 local V3 = Vector3.new
 local FLAT = V3(1, 0, 1)
 
 local STEP = 2 -- studs between two looks at the ground
-local SHOWS = 0.9 -- water less deep than this can't be seen where a map gives its level spot by spot (MapKit: water is a function). Looked at in a round, by day, from above
-local AT_ONCE = { ElSilbon = 0.05 } -- one level for the whole map: there it shows as soon as there is any
+local EDGE = 80 -- how far past the last prop it looks: a flat beach goes on for a while before it gets deep
 local OVER, UNDER = 26, 5 -- how far the walls stand over the water and under it: from a high bank it would come down behind a low one
 local LOW = 8 -- a bridge lower than this over the water is dry land, nothing gets under it. Under a higher one the walls go on, up to its boards
-local SECONDS, BACK, NUMB = 9, 45, 0.35 -- in the water, until it is all back, and slow until so much of it is
 
 local Shore = {}
 local now -- { map, den, x0, z0, wide, deep, v = {}, level = {}, its = {}, walls }
@@ -44,7 +42,7 @@ local function area(map) -- all of the map where something is
 			end
 		end
 	end
-	return x0 - 30, x1 + 30, z0 - 30, z1 + 30, high + 60
+	return x0 - EDGE, x1 + EDGE, z0 - EDGE, z1 + EDGE, high + 60
 end
 
 local function scan(s)
@@ -250,12 +248,10 @@ local function build(s)
 				local top = math.min(s.top[p] or math.huge, s.top[q] or math.huge, low + UNDER + OVER)
 				local y = (low + top) / 2
 				local wall = Instance.new("Part")
-				wall.Name, wall.Anchored, wall.Transparency, wall.CanQuery, wall.CanTouch, wall.CastShadow = "Ward", true, 1, false, false, false
-				wall.Size, wall.CollisionGroup = V3(0.5, top - low, long + 0.4), "Ward"
+				wall.Name, wall.Anchored, wall.Transparency, wall.CanQuery, wall.CanTouch, wall.CastShadow = "Shore", true, 1, false, false, false
+				wall.Size = V3(0.5, top - low, long + 0.4)
 				wall.CustomPhysicalProperties = PhysicalProperties.new(0.7, 0, 0, 100, 1)
 				wall.CFrame = CFrame.lookAt(V3((p.X + q.X) / 2, y, (p.Z + q.Z) / 2), V3(q.X, y, q.Z))
-				local way = Instance.new("PathfindingModifier") -- people's bots walk through it, his go another way (Bots)
-				way.Label, way.PassThrough, way.Parent = "Shore", true, wall
 				wall.Parent = walls
 				count += 1
 			end
@@ -279,7 +275,7 @@ function Shore.begin(map, den, id)
 	turn += 1
 	local x0, x1, z0, z1, high = area(map)
 	decks.FilterDescendantsInstances = { map }
-	now = { shows = AT_ONCE[id] or SHOWS, map = map, den = den, x0 = x0, z0 = z0, high = high, wide = (x1 - x0) // STEP + 1, deep = (z1 - z0) // STEP + 1, busy = true }
+	now = { shows = DEEP, map = map, den = den, x0 = x0, z0 = z0, high = high, wide = (x1 - x0) // STEP + 1, deep = (z1 - z0) // STEP + 1, busy = true }
 	local s = now
 	build(s)
 	s.busy = false
@@ -331,77 +327,8 @@ function Shore.dry(spot, from)
 	return from
 end
 
-local function bank(at) -- the nearest place on its land
-	local s = now
-	local n = cell(s, at)
-	if not n then
-		return nil
-	end
-	local i, k = n // s.deep, n % s.deep
-	local best, near
-	for a = math.max(i - 30, 0), math.min(i + 30, s.wide - 1) do
-		for b = math.max(k - 30, 0), math.min(k + 30, s.deep - 1) do
-			local m = a * s.deep + b
-			local d = (a - i) ^ 2 + (b - k) ^ 2
-			if s.its[m] and s.v[m] and s.v[m] < -0.2 and (not near or d < near) then
-				local p = V3(s.x0 + a * STEP, s.level[m] + 12, s.z0 + b * STEP)
-				local floor = workspace:Raycast(p, V3(0, -24, 0), bed)
-				if floor and floor.Normal.Y > 0.6 and #workspace:GetPartBoundsInBox(CFrame.new(floor.Position + V3(0, 3.6, 0)), V3(2, 4, 2)) == 0 then
-					best, near = floor.Position, d
-				end
-			end
-		end
-	end
-	return best
-end
-
 local function feet(a)
 	return a.root.Position.Y - a.hum.HipHeight - a.root.Size.Y / 2
-end
-
-local function person(a, dt)
-	local where, level = Shore.look(a.root.Position)
-	local wet = where == "wet" and feet(a) < level + 0.4 or where == "apart" and level ~= nil
-	if a.hidden or a.aboard or a.work or a.working or a.beingKilled or a.frozen or a.safe or State:GetAttribute("Ending") then
-		wet = false
-	end
-	local was = a.warmth
-	a.warmth = math.clamp(was + (wet and -dt / SECONDS or dt / BACK), 0, 1)
-	if a.warmth == 0 then
-		a.numb = true
-		local at = bank(a.root.Position)
-		if at then
-			local look = (at - a.root.Position) * FLAT
-			a.root.CFrame = CFrame.lookAlong(at + V3(0, a.hum.HipHeight + a.root.Size.Y / 2 + 0.2, 0), look.Magnitude > 0.1 and look.Unit or a.root.CFrame.LookVector)
-			a.root.AssemblyLinearVelocity = Vector3.zero
-		end
-	elseif a.warmth > NUMB then
-		a.numb = nil
-	end
-	local shown = a.warmth < 1 and math.round(a.warmth * 25) / 25 or nil
-	for name, value in { Warmth = shown or false, Soaked = wet, Numb = a.numb or false } do -- Client/Hud, Client/Lens
-		if (a.char:GetAttribute(name) or false) ~= value then
-			a.char:SetAttribute(name, value or nil)
-		end
-	end
-end
-
-local function monster(c, dt)
-	local at = c.root.Position
-	local where, level = Shore.look(at)
-	if where ~= "wet" then
-		c.soaked = 0
-		if where == "its" and math.abs(c.root.AssemblyLinearVelocity.Y) < 4 and not c.killing then
-			c.dryAt = c.root.CFrame
-		end
-	elseif not c.killing and not c.root.Anchored and feet(c) < level + 3 then
-		c.soaked = (c.soaked or 0) + dt
-		if c.soaked > 0.3 and c.dryAt then
-			c.soaked = 0
-			c.root.CFrame, c.root.AssemblyLinearVelocity = c.dryAt, Vector3.zero
-			Shore.pulled = (Shore.pulled or 0) + 1
-		end
-	end
 end
 
 function Shore.step(dt)
@@ -409,11 +336,20 @@ function Shore.step(dt)
 		return
 	end
 	for _, a in Actors.list do
-		if a.alive and a.root.Parent then
-			if a.role == "Cryptid" then
-				monster(a, dt)
-			else
-				person(a, dt)
+		if not a.alive or not a.root.Parent or a.killing or a.beingKilled or a.aboard or a.hidden or a.root.Anchored then
+			continue
+		end
+		local where, level = Shore.look(a.root.Position)
+		if where ~= "wet" then
+			a.soaked = 0
+			if where ~= "apart" and math.abs(a.root.AssemblyLinearVelocity.Y) < 4 then
+				a.dryAt = a.root.CFrame
+			end
+		elseif feet(a) < level - DEEP + 0.3 then
+			a.soaked = (a.soaked or 0) + dt
+			if a.soaked > 0.5 and a.dryAt then
+				a.soaked = 0
+				a.root.CFrame, a.root.AssemblyLinearVelocity = a.dryAt, V3(0, 0, 0)
 			end
 		end
 	end

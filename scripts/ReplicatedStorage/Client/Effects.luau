@@ -19,7 +19,10 @@ local Senses = require(script.Parent.Senses)
 local Lens = require(script.Parent.Lens)
 local Chain = require(script.Parent.Chain)
 local Disguise = require(script.Parent.Disguise)
+local Pounce = require(script.Parent.Pounce)
 local Charms = require(script.Parent.Charms)
+local Breath = require(script.Parent.Breath)
+local Chill = require(script.Parent.Chill)
 local Dive = require(script.Parent.Dive)
 
 local On = {}
@@ -83,7 +86,7 @@ end
 
 -- Only the Wendigo sees this: somebody went to look who called.
 function On.Ripple(position)
-	Senses.ring(position, 44)
+	Cues.heard(position, "Somebody believed it", 1e4, { near = 0, ring = 44 })
 end
 
 function On.Scent(way)
@@ -261,7 +264,7 @@ end
 function On.Vault(char, kind)
 	if not mine(char) and rootOf(char) then
 		require(script.Parent.Vault).sound(rootOf(char), kind)
-		Cues.heard(rootOf(char).Position, "Somebody climbs", View.Config.Survivor.Vault.Heard[kind])
+		Cues.heard(rootOf(char).Position, View.Config.Noise.Climb[1], View.Config.Survivor.Vault.Heard[kind], { key = char })
 	end
 end
 
@@ -271,13 +274,14 @@ function On.Work(part, name, step)
 end
 
 -- Somebody's hand slipped at their work (Shared/Jobs).
-local SLIP = 90
-function On.Slip(name, position, who)
-	Sounds.at(name, position, who == View.player.UserId and 0.7 or 1, SLIP)
-	Cues.heard(position, "Somebody slips", SLIP)
-	if View.role() == "Cryptid" and View.State:GetAttribute("Cryptid") == "Wendigo" and (workspace.CurrentCamera.CFrame.Position - position).Magnitude < SLIP then
-		Senses.ring(position, 26)
-	end
+local Slip = View.Config.Noise.Slip
+function On.Slip(name, position, who, loud) -- loud: how far it carries, if the job says so (Shared/Jobs)
+	local far = loud or Slip[2]
+	Sounds.at(name, position, who == View.player.UserId and 0.7 or 1.2, far * 1.4)
+	Cues.heard(position, Slip[1], far, { ring = 26 })
+end
+function On.Check(part)
+	require(script.Parent.Work).check(part)
 end
 
 function On.Box(part, name, list)
@@ -344,6 +348,12 @@ function On.Unmask(monster, how)
 	if rootOf(monster) then
 		Disguise.unfolds(monster, how)
 	end
+end
+function On.Tear(monster) -- the Skinwalker in somebody's skin: it is about to jump out (Client/Pounce)
+	Pounce.tears(monster)
+end
+function On.Pounce(monster, how)
+	Pounce.leaps(monster, how)
 end
 function On.Copied(monster, victim)
 	Sounds.at("BreathIn", rootOf(monster), 0.8, 40, 0.8)
@@ -530,10 +540,10 @@ function On.Last(char, name)
 	Sounds.play("Riser", 0.35)
 	if mine(char) then
 		Cues.title("YOU ARE THE LAST ONE")
-		Hud.hint("Stay alive until first light. He hears your heart")
+		Hud.hint("You work twice as fast now. But it hears your heart")
 	elseif role == "Cryptid" then
 		Cues.title("ONE IS LEFT")
-		Hud.hint("Listen for the heart. At first light they get away")
+		Hud.hint("Listen for the heart. They work twice as fast now")
 	else
 		Hud.hint(name .. " is the last one")
 	end
@@ -542,10 +552,7 @@ function On.Heart(char, position)
 	if rootOf(char) then
 		Sounds.at("Heartbeat", rootOf(char), 1, 260)
 	end
-	if View.role() == "Cryptid" then
-		Senses.ring(position, 26)
-		Cues.heard(position, "A heart", 2000)
-	end
+	Cues.heard(position, View.Config.Noise.Heart[1], View.Config.Noise.Heart[2], { key = char, near = 0, ring = 26 })
 end
 
 -- What tonight's monster can't stand (Game/Charms)
@@ -748,6 +755,45 @@ function On.Ability(monster, id)
 		return
 	end
 	cast[monster] = Sounds.at(id .. "Roar", rootOf(monster), 0.9, 230)
+end
+
+-- The second ability begins (Game/Combat)
+function On.Second(monster, id)
+	if not rootOf(monster) then
+		return
+	end
+	if id == "Wendigo" then -- a shriek the whole map hears: from now on nobody should breathe
+		Bodies.play(monster, "Howl", 1.3 / View.Config.Cryptids.Wendigo.Second.Windup)
+		cast[monster] = Sounds.at("WendigoScream", rootOf(monster), mine(monster) and 0.7 or 1.3, 900, 0.86)
+		task.delay(0.55, function()
+			if rootOf(monster) and monster:GetAttribute("Hunger") then
+				shakeFrom(rootOf(monster).Position, 110, 0.8)
+			end
+		end)
+	elseif id == "Double" then
+		Pounce.crouches(monster)
+	elseif id == "ElSilbon" then
+		Bodies.play(monster, "Chill", 0.9 / View.Config.Cryptids.ElSilbon.Second.Windup)
+		cast[monster] = Sounds.at("SilbonLoud", rootOf(monster), 1.2, 140, 0.6)
+	end
+end
+function On.Chill(monster, from)
+	Chill.out(monster, from)
+	shakeFrom(from, 45, 0.35)
+end
+On.Breath = Breath.out
+-- Dragged out of a hiding place (Game/Hides.rip). No blow: nobody is hurt yet
+function On.Ripped(monster, victim, part)
+	if rootOf(monster) then
+		Bodies.play(monster, "Rip")
+	end
+	Sounds.at(part and (part:GetAttribute("Kind") == "Closet" or part:GetAttribute("Kind") == "Latrine") and "DoorBump" or "Rustle", part or rootOf(victim), 1.3, 90)
+	Sounds.at("Swing", rootOf(victim), 0.8, 60, 0.8)
+	if mine(victim) then
+		Sounds.play("Shock", 0.3)
+		Sounds.play("Gasp", 0.7)
+		Eyes.shake = math.max(Eyes.shake, GuiService.ReducedMotionEnabled and 0 or 0.9)
+	end
 end
 
 -- The Chupacabra takes off (Shared/Hop), one of three times

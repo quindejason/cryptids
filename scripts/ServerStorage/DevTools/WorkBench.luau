@@ -2,7 +2,7 @@
        local B = require(WorkBench)
        B.at("Buried", H)     with H = DevTools/Hand: takes what is needed and goes there. Bigfoot: "Winch", a pump ("PumpBelt" ..), "TruckStart", "RopeBridge".
                              El Silbon: "Bone", "Chime", "Tune". Krampus: "Present", "Shrine", "BigBell". Yeti: "Blast", "Wires", "BlastingBox".
-                             Skinwalker: "Paint", "Burn", "RoadGate". Wendigo: "Buried", "SignalFire", "Coal", "HandCar"
+                             Skinwalker: "Boards", "Unearth", "TruckStart". Wendigo: "Buried", "SignalFire", "Coal", "HandCar"
        B.show("Buried", H)   the whole job for a video, half through your eyes and half from outside
        B.still()             on the server: the bots leave the work to you
        B.play(12)            does it, held or tapped, and says how long it took. B.play(12, 2): lets go after 2 seconds, or after 2 good taps ]]
@@ -11,7 +11,7 @@ local B = {}
 
 -- Where that is done tonight, and from which side you get at it
 function B.find(name)
-	local says = ({ Bone = "Bury the bone", Present = "Fill the boots", Shrine = "Light the candles", BigBell = "Ring the bell", Blast = "Blast the slide", Wires = "Join the wires", BlastingBox = "Blast it open", Buried = "Dig them out", Winch = "Turn the winch", SignalFire = "Light the signal", Coal = "Get steam up", HandCar = "Pump the handcar", PumpBelt = "Fit the belt", PumpFuel = "Pour in the fuel", PumpPlugs = "Screw in the plugs", PumpHose = "Fit the hose", PumpClog = "Clear the intake", TruckStart = "Crank the engine", RopeBridge = "Lower the bridge", Chime = "Ring the chime", Tune = "Play his tune", Power = "Fix the fuses", Paint = "Paint it blue", Burn = "Burn the nest", RoadGate = "Open the gate" })[name]
+	local says = ({ Bone = "Bury the bone", Present = "Fill the boots", Shrine = "Light the candles", BigBell = "Ring the bell", Blast = "Blast the slide", Wires = "Join the wires", BlastingBox = "Blast it open", Buried = "Dig them out", Winch = "Turn the winch", SignalFire = "Light the signal", Coal = "Get steam up", HandCar = "Pump the handcar", PumpBelt = "Fit the belt", PumpFuel = "Pour in the fuel", PumpPlugs = "Screw in the plugs", PumpHose = "Fit the hose", PumpClog = "Clear the intake", TruckStart = "Crank the engine", RopeBridge = "Lower the bridge", Chime = "Ring the chime", Tune = "Play his tune", Power = "Fix the fuses", Boards = "Board it up", Unearth = "Dig" })[name]
 	for _, d in workspace.ActiveMap:GetDescendants() do
 		if d:IsA("ProximityPrompt") then
 			local part = d:FindFirstAncestorWhichIsA("BasePart")

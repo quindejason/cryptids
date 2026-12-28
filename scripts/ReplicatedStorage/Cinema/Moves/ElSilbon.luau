@@ -90,6 +90,14 @@ local ElSilbon = {
 			{ 1.97, { Hips = { -4, 0, 0 }, Waist = { -15, 0, 0 }, Shift = { 0, -0.06, 0.02 }, Carry = { 1, 0, 0 }, Held = { 0, 0, 0 }, Sack1 = { 6, 0, 0 }, RightWrist = { 0, 0, 0 }, RightHand = { 0.95, 0, 0 } } },
 			{ 2.1, {} },
 		} },
+		Chill = { long = 1.7, blendIn = 0.14, blendOut = 0.4, keys = { -- the cold whistle: he draws back, then blows it out ahead of him (0.9 s)
+			{ 0, {} },
+			{ 0.34, { Waist = { 8, 0, -3 }, Head = { 12, 0, -5 }, Lips = { 0.4, 0, 0 }, Jaw = { 0.25, 0, 0 }, LeftShoulder = { 20, 0, 22 }, LeftElbow = { 40, 0, 0 }, LeftHand = { 0.1, 0.8, 0 } } },
+			{ 0.6, { Waist = { -12, 0, 2 }, Head = { -4, 0, 3 }, Lips = { 1, 0, 0 }, Jaw = { 0.1, 0, 0 }, LeftShoulder = { 34, 0, 30 }, LeftElbow = { 46, 0, 0 }, LeftHand = { 0, 1, 0 } } },
+			{ 0.95, { Hips = { -6, 0, 0 }, Waist = { -24, 0, 0 }, Head = { 4, 0, 0 }, Lips = { 1, 0, 0 }, Jaw = { 0.14, 0, 0 }, LeftShoulder = { 58, 0, 26 }, LeftElbow = { 18, 0, 0 }, LeftWrist = { -18, 0, 0 }, LeftHand = { 0, 1, 0 } } },
+			{ 1.25, { Hips = { -6, 0, 0 }, Waist = { -22, 0, 0 }, Head = { 5, 0, 0 }, Lips = { 0.7, 0, 0 }, Jaw = { 0.12, 0, 0 }, LeftShoulder = { 52, 0, 28 }, LeftElbow = { 20, 0, 0 }, LeftWrist = { -14, 0, 0 }, LeftHand = { 0.05, 0.9, 0 } } },
+			{ 1.7, {} },
+		} },
 		Whistle = { long = 3.6, blendIn = 0.15, blendOut = 0.4, keys = {
 			{ 0, {} },
 			{ 0.3, { Waist = { -14, 0, 0 }, Head = { -12, 0, 0 }, Lips = { 0.5, 0, 0 } } },

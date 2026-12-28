@@ -31,6 +31,10 @@ SPEC = {
     },
     "Poses": {
         "Still": {"Waist": (-2, 0, 0), "Head": (0, 0, 26)},
+        # how he waits in the roller until it is his turn (quindejason, 28 Dec 2026: "before he is animated have him do a little pose"): squatting on his toes, the long arms down
+        # between his knees, the head on its side, looking up at you. Then he rises into "Loom"
+        "Wait": dict({"rooted": True, "Jaw": (.12, 0, 0), "Hips": (-34, 0, 0), "Waist": (-30, 0, 0), "Head": (34, 8, 40), "Shift": (0, -.40, .06), "Knees": (1.0, 0, 0), "Heel": (24, 0, 0), "LeftStep": (.10, .10, 14), "RightStep": (.10, .10, 14)},
+                     **pair(Shoulder=(88, 0, 6), Elbow=(46, 0, 0), Wrist=(-66, 0, 0), Hand=(.1, .9, 0))),
         # the roller's end picture, seen from below: at its full height, both arms lifted towards the glass with the long hands hanging from them, the head on its side, the jaw all the way down.
         # It must not bend: the name covers the lower part of the picture, and bent down it was behind it. Hands turned up look like giving up. Look at it with reel_look.py
         "Loom": dict({"Jaw": (1, 0, 0), "Hips": (-3, 0, 0), "Waist": (-14, 0, 0), "Head": (-2, 0, 38), "Shift": (0, 0, 0)}, **pair(Shoulder=(88, 0, 16), Elbow=(20, 0, 0), Wrist=(-70, 0, 0), Hand=(.1, 1, 0))),
@@ -46,11 +50,30 @@ SPEC = {
         "Swing": {"low": 14, "long": 1.35, "blendOut": .35, "stand": 1, "hit": .62, "keys": [
             (0, {}),
             (.18, {"Jaw": (.6, 0, 0), "Hips": (8, -10, 0), "Waist": (16, -24, 0), "Head": (6, 4, 0), "Shift": (0, .01, .04), "RightShoulder": (30, 0, 58), "RightElbow": (70, 0, 0), "RightWrist": (-10, 0, 0), "RightHand": (0, 1, 0), "LeftShoulder": (40, 0, 24), "LeftElbow": (60, 0, 0), "LeftHand": (0, 1, 0)}),
-            (.45, {"Jaw": (1, 0, 0), "Hips": (-26, 12, 0), "Waist": (-26, 40, 0), "Head": (6, -4, 0), "Shift": (0, -.13, -.10), "Knees": (.45, 0, 0), "RightShoulder": (116, 0, 26), "RightElbow": (0, 0, 0), "RightWrist": (-8, 0, 0), "RightHand": (-.1, 1, 0), "LeftShoulder": (-14, 0, 30), "LeftElbow": (30, 0, 0), "LeftHand": (0, 1, 0), "RightStep": (.1, 1.5, 0), "LeftStep": (.1, -.9, 0)}, "snap"),
-            (.55, {"Jaw": (1, 0, 0), "Hips": (-27, 12, 0), "Waist": (-27, 38, 0), "Head": (4, -4, 12), "Shift": (0, -.14, -.10), "Knees": (.45, 0, 0), "RightShoulder": (110, 0, 20), "RightElbow": (2, 0, 0), "RightWrist": (44, 0, 0), "RightHand": (.6, .7, 0), "LeftShoulder": (-14, 0, 30), "LeftElbow": (30, 0, 0), "LeftHand": (0, 1, 0), "RightStep": (.1, 1.5, 0), "LeftStep": (.1, -.9, 0)}),
+            (.45, {"Jaw": (1, 0, 0), "Hips": (-26, 12, 0), "Waist": (-26, 40, 0), "Head": (6, -4, 0), "Shift": (0, -.13, -.10), "Knees": (.45, 0, 0), "RightShoulder": (116, 0, -12), "RightElbow": (0, 0, 0), "RightWrist": (-8, 0, 0), "RightHand": (-.1, 1, 0), "LeftShoulder": (-14, 0, 30), "LeftElbow": (30, 0, 0), "LeftHand": (0, 1, 0), "RightStep": (.1, 1.5, 0), "LeftStep": (.1, -.9, 0)}, "snap"),
+            (.55, {"Jaw": (1, 0, 0), "Hips": (-27, 12, 0), "Waist": (-27, 38, 0), "Head": (4, -4, 12), "Shift": (0, -.14, -.10), "Knees": (.45, 0, 0), "RightShoulder": (110, 0, -20), "RightElbow": (2, 0, 0), "RightWrist": (44, 0, 0), "RightHand": (.6, .7, 0), "LeftShoulder": (-14, 0, 30), "LeftElbow": (30, 0, 0), "LeftHand": (0, 1, 0), "RightStep": (.1, 1.5, 0), "LeftStep": (.1, -.9, 0)}),
             (.70, {"Jaw": (.8, 0, 0), "Hips": (-20, 0, 0), "Waist": (-22, -18, 0), "Head": (0, 2, 16), "Shift": (0, -.11, -.06), "Knees": (.4, 0, 0), "RightShoulder": (90, 0, 22), "RightElbow": (16, 0, 0), "RightWrist": (52, 0, 0), "RightHand": (.9, .35, 0), "LeftShoulder": (16, 0, 24), "LeftElbow": (26, 0, 0), "LeftHand": (0, 1, 0), "RightStep": (.1, 1.2, 0), "LeftStep": (.1, -.7, 0)}),
             (.90, {"Jaw": (.4, 0, 0), "Hips": (-6, -14, 0), "Waist": (-10, -34, 0), "Head": (-4, 10, 24), "Shift": (0, -.07, .01), "RightShoulder": (48, 0, 12), "RightElbow": (84, 0, 0), "RightWrist": (46, 0, 0), "RightHand": (1, .2, 0), "LeftShoulder": (30, 0, 16), "LeftElbow": (34, 0, 0), "RightStep": (.05, .7, 0), "LeftStep": (.05, -.3, 0)}, "snap"),
             (1.35, {}),
+        ]},
+        # the second ability: he goes down on all fours like a cat, and springs. .35 down there, half a second in the air (Shared/Config, Second)
+        "Lunge": {"long": 1.6, "stand": 1, "blendIn": .08, "blendOut": .4, "keys": [
+            (0, {}),
+            (.20, dict({"Jaw": (.35, 0, 0), "Hips": (-50, 0, 0), "Waist": (-26, 0, 0), "Head": (46, 0, 12), "Shift": (0, -.34, .20), "Knees": (.7, 0, 0), "Heel": (18, 0, 0)}, **pair(Shoulder=(100, 0, 26), Elbow=(34, 0, 0), Wrist=(-50, 0, 0), Hand=(.1, 1, 0)))),
+            (.35, dict({"Jaw": (.5, 0, 0), "Hips": (-52, 0, 0), "Waist": (-28, 0, 0), "Head": (50, 0, -8), "Shift": (0, -.38, .28), "Knees": (.8, 0, 0), "Heel": (24, 0, 0)}, **pair(Shoulder=(110, 0, 28), Elbow=(26, 0, 0), Wrist=(-54, 0, 0), Hand=(.1, 1, 0)))),
+            (.47, dict({"Jaw": (1, 0, 0), "Hips": (-66, 0, 0), "Waist": (4, 0, 0), "Head": (46, 0, 0), "Shift": (0, -.10, -.10), "Heel": (40, 0, 0), "LeftStep": (.30, -1.5, 0), "RightStep": (.36, -1.9, 0)}, **pair(Shoulder=(142, 0, 30), Elbow=(4, 0, 0), Wrist=(-10, 0, 0), Hand=(-.1, 1, 0))), "snap"),
+            (.74, dict({"Jaw": (1, 0, 0), "Hips": (-58, 0, 0), "Waist": (-16, 0, 0), "Head": (46, 0, 0), "Shift": (0, -.14, -.08), "Heel": (30, 0, 0), "LeftStep": (.26, -.9, 0), "RightStep": (.30, -1.2, 0)}, **pair(Shoulder=(124, 0, 14), Elbow=(10, 0, 0), Wrist=(16, 0, 0), Hand=(.35, .9, 0)))),
+            (.90, dict({"Jaw": (.7, 0, 0), "Hips": (-50, 0, 0), "Waist": (-34, 0, 0), "Head": (44, 0, 0), "Shift": (0, -.36, .04), "Knees": (.7, 0, 0)}, **pair(Shoulder=(114, 0, 20), Elbow=(26, 0, 0), Wrist=(-44, 0, 0), Hand=(.1, 1, 0)))),
+            (1.6, {}),
+        ]},
+        # out of somebody's skin (quindejason: "a cool animation of him jumping out the skin"). At 0 he is still pressed together inside it, and it tears
+        "Burst": {"long": 1.6, "stand": 1, "blendIn": .01, "blendOut": .4, "keys": [
+            (0, dict({"Hips": (-14, 0, 0), "Waist": (-30, 0, 0), "Head": (-46, 0, 0), "Shift": (0, -.30, .05), "Knees": (.3, 0, 0)}, **pair(Shoulder=(44, 0, -8), Elbow=(132, 0, 0), Wrist=(20, 0, 0), Hand=(.8, .1, 0)))),
+            (.11, dict({"Jaw": (1, 0, 0), "Hips": (-10, 0, 0), "Waist": (16, 0, 0), "Head": (22, 0, 14), "Shift": (0, -.10, 0), "Knees": (.4, 0, 0), "Heel": (30, 0, 0)}, **pair(Shoulder=(76, 0, 74), Elbow=(40, 0, 0), Wrist=(-30, 0, 0), Hand=(-.1, 1, 0))), "snap"),
+            (.24, dict({"Jaw": (1, 0, 0), "Hips": (-62, 0, 0), "Waist": (2, 0, 0), "Head": (46, 0, 0), "Shift": (0, -.08, -.10), "Heel": (40, 0, 0), "LeftStep": (.30, -1.3, 0), "RightStep": (.40, -1.9, 0)}, **pair(Shoulder=(140, 0, 34), Elbow=(4, 0, 0), Wrist=(-10, 0, 0), Hand=(-.1, 1, 0))), "snap"),
+            (.44, dict({"Jaw": (1, 0, 0), "Hips": (-56, 0, 0), "Waist": (-18, 0, 0), "Head": (46, 0, 0), "Shift": (0, -.16, -.06), "Heel": (30, 0, 0), "LeftStep": (.24, -.8, 0), "RightStep": (.28, -1.1, 0)}, **pair(Shoulder=(120, 0, 14), Elbow=(12, 0, 0), Wrist=(16, 0, 0), Hand=(.35, .9, 0)))),
+            (.62, dict({"Jaw": (.8, 0, 0), "Hips": (-48, 0, 0), "Waist": (-34, 0, 0), "Head": (42, 0, 20), "Shift": (0, -.36, .04), "Knees": (.7, 0, 0)}, **pair(Shoulder=(114, 0, 20), Elbow=(26, 0, 0), Wrist=(-44, 0, 0), Hand=(.1, 1, 0)))),
+            (1.6, {}),
         ]},
         # its voice is its joints: from the hips up, one after the other, each a crack
         "Crack": {"long": 2.2, "stand": 1, "blendIn": .08, "blendOut": .4, "keys": [
