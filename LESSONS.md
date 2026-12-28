@@ -136,7 +136,7 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 
 ## Uploading pictures to Roblox without a file picker (27 Dec 2026, tested)
 - **Studio's `open_cloud_invoke` uploads files from Brady's PC:** `POST /assets/v1/assets`, `assetType` "Image", the group as creator, then ask `/assets/v1/operations/<id>` for the asset id. The file has to be in a folder Studio may read. Nothing in the open place changes.
-- **Icon and thumbnails of the game:** `PATCH /assets/v1/assets/<placeId>?updateMask=icon` or `previews`, `bodyEncoding` "multipart". `previews` replaces the whole list. Read the old ids first and write them down.
+- **Icon and thumbnails of the game:** `PATCH /assets/v1/assets/<placeId>?updateMask=icon` or `previews`, `bodyEncoding` "multipart". `previews` replaces the whole list. Read the old ids first and write them down. Look at the operation it returns: "must be open use" means the picture is private and nothing changed. Upload it on the dashboard (Places > the place > Icon or Thumbnails) instead of opening it to everyone. Then `previews` accepts the new ids, and leaving an old one out takes it off the page without deleting it. (28 Dec 2026)
 - **Passes and products** need other permissions there. Use the dashboard.
 - **A pass can't be hidden** from Roblox's own Shop, a product can.
 - **From 3:2 to 16:9 without cutting heads or feet:** stretch only the outer edges, more and more towards the rim. Mirrored edges look like a pattern.
