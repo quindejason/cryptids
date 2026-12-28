@@ -110,18 +110,18 @@ function H.tree(map)
 		for _, up in { 0, 0.5, -0.5, 1, -1, 1.5, -1.5, 2, -2 } do
 			local at = p.Position + V3(0, up, 0)
 			local inward = V3(mid.X - at.X, 0, mid.Z - at.Z)
-			local out = inward.Unit
-			at -= out * 1.5
+			local toward = inward.Unit -- towards the trunk
+			at -= toward * 1.5
 			for _, t in meshes do
 				local part, mesh, size, centre = table.unpack(t)
 				local k = size / part.Size
-				local from, way = part.CFrame:PointToObjectSpace(at) * k + centre, part.CFrame:VectorToObjectSpace(inward + out * 1.5) * k
+				local from, way = part.CFrame:PointToObjectSpace(at) * k + centre, part.CFrame:VectorToObjectSpace(inward + toward * 1.5) * k
 				local ok, _, hit = pcall(mesh.RaycastLocal, mesh, from, way)
 				if ok and hit then
 					local w = part.CFrame:PointToWorldSpace((hit - centre) / k)
 					local far = V3(w.X - mid.X, 0, w.Z - mid.Z).Magnitude - math.abs(up) * 0.8
 					if not best or far > best[1] then
-						best = { far, w - out * (0.3 + 0.2 * far) } -- the needles are pictures on wider cards: what can be seen ends further in
+						best = { far, w + toward * (0.3 + 0.2 * far) } -- the needles are pictures on wider cards: what can be seen ends further in
 					end
 				end
 			end
