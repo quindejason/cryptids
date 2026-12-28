@@ -657,7 +657,7 @@ function Hud.step(dt)
 		announceUntil, hintUntil = announceUntil + dt, hintUntil + dt
 	end
 	announce.TextTransparency = View.ease(announce.TextTransparency, os.clock() < announceUntil and View.hunting() and 0 or 1, 5, dt)
-	hints.Position = UDim2.fromScale(0.5, View.searching and 0.7 or 0.58) -- below an open chest, not across it
+	hints.Position = UDim2.fromScale(0.5, View.searching and 0.7 or View.holding and 0.45 or 0.58) -- below an open chest, not across it. Above the skill check while they hold something
 	hint.TextTransparency = View.ease(hint.TextTransparency, os.clock() < hintUntil and 0 or 1, 9, dt)
 	View.banner = announce.TextTransparency < 0.9 -- Client/Calls keeps its words out of it
 	band.ImageTransparency, hintBand.ImageTransparency = FAINT + (1 - FAINT) * announce.TextTransparency, FAINT + (1 - FAINT) * hint.TextTransparency

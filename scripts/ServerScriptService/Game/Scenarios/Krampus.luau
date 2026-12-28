@@ -86,7 +86,7 @@ return function(kit)
 				d.Transparency = 0
 			end
 		end
-		glow(props["BootLight" .. boots.Name:match("%d+")], true, quiet and 9 or 26, quiet and 0.7 or 1.1) -- brighter burned the snow round them white
+		glow(props["BootLight" .. boots.Name:match("%d+")], true, quiet and 9 or 20, quiet and 0.7 or 0.5) -- brighter burned the snow round them white
 		local house = not quiet and boots:GetAttribute("House")
 		if house then -- the saint has been here: the lamp over the door, and the room behind it
 			for _, name in { "Lamp", "Home" } do
@@ -203,7 +203,7 @@ return function(kit)
 	local function candle(shrine, k, on, quiet)
 		local flame = props:FindFirstChild("ShrineLight" .. shrine.Name:match("%d+") .. "_" .. k)
 		if flame then
-			glow(flame, on, quiet and 7 or k == 2 and 30 or 12, quiet and 0.5 or k == 2 and 1.9 or 0.7)
+			glow(flame, on, quiet and 7 or k == 2 and 24 or 10, quiet and 0.5 or k == 2 and 0.7 or 0.35)
 		end
 	end
 	for _, shrine in lit do
