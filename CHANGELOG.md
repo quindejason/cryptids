@@ -1804,3 +1804,15 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **The last survivor's time** grows with what is still to do (all monsters).
 - **Noise signs:** one word for each place, and none through the announcement (all monsters).
 - Clipping scan of the whole map, five things moved. All six new tasks looked at frame by frame. `method/builds/bigfoot-polish.md`.
+
+### 2026-12-28 17:57 ET | bradyf81's Claude (max quality)
+**Clipping scan of the Wendigo's, El Silbón's and Krampus's maps, Bigfoot's new map in the shared place, balance by lobby size.** Shared place: version 659, "Test 28, do not publish". Nothing published.
+- **Wendigo's map:** 7 bunks and a pump went through house walls, 248 pairs of faces that could flicker, a bunk in a doorway, furniture in front of windows, a drift where you crawl out of a log, the tunnel's floor (carved again, dirt). No snow flies through the tunnel (`Cinema/Blizzard`).
+- **Krampus's map:** 85 pairs of faces that could flicker, 9 candles over the snow, a costume and two drifts in the way out of hides, snow on a roof inside the mine.
+- **Things that hung in the air, on all three:** 28 lanterns have a cord, 7 strings of lights end on something, 90 bulbs sit on the fir (`CinemaBuilders/Hangs`). `Life.check(map)` tells what hangs from nothing.
+- **`DevTools/Blocked` finds more:** furniture in front of a window (View), ground above a floor (Floor), furniture through walls (Through).
+- **Bigfoot's new map stands:** 8,553 parts, 132 lights, as his thread wrote. Old one: `ServerStorage.Backup_2026-12-28_BigfootMap`. Scanned with `Blocked` only, not played there yet.
+- **El Silbón and Krampus have a `Few` line** (`Config.rest`, from Bigfoot's thread): his abilities come back faster against five and more, Krampus's slower against four and fewer. Bot rounds behind it: `TODO.md`, "Length of a round". Not measured again yet.
+- **Skill checks:** a wider backing and a lighter red, the line was hard to read on snow.
+- **Backups:** `Backup_2026-12-28_Bunks`, `_Garlands`, `_BigfootMap`.
+- **Not done yet:** El Silbón's one pair of faces at the ferryman's hut, the frame by frame check of attacks, abilities, finishers, rip-outs, films and the sack in this version, phone size.
