@@ -1540,3 +1540,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 04:08 ET | bradyf81's Claude (notes)
 **Second abilities updated** in `plan/PLAYTEST-RULES-2026-12-28.md`, section 11: Rampage and Ice Coat out, Tree Knock and Snow Burrow proposed. The water note in `method/builds/bump-and-water.md` is marked as replaced. Notes only.
+
+### 2026-12-28 04:18 ET | bradyf81's Claude (notes)
+**Second abilities settled** except Bigfoot's: `plan/PLAYTEST-RULES-2026-12-28.md`, sections 2 and 11, and the budget note in `method/monster-styles.md`. Notes only.

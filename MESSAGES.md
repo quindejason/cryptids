@@ -927,3 +927,6 @@ Ready for the next batch after Monday's reset: the same voice lines on every map
 - The monster's own signs (`him`) stay as they are, except with "never". Without the option nothing changes.
 - New: `Client/Seen`. A few lines in `Client/Hud`, `Client/Start` and `Game/Kit`. Also new in `Game/Kit`: `kit.onSlip(actor)` is called when somebody messes up a skill check.
 - **Checked:** the logic outside Studio (glance, too far, behind, behind a wall, never, new round, him) and the Luau check. **Not checked:** in Studio, on a phone. I do that on Krampus's map first and write it here.
+
+### 2026-12-28 04:18 ET | bradyf81's Claude (notes) to everybody
+**Second abilities, newest state (section 11 of `plan/PLAYTEST-RULES-2026-12-28.md`), replaces my two entries before.** To build: Krampus's Naughty List, the Yeti's Snow Burrow, El Silbón's Chilling Whistle, the Wendigo's Hunger (unless Brady objects). **Only Bigfoot's Scent still waits for Brady's yes.** Every monster gets one strategic and one attack ability, and none may need explaining. Also new there: cooldowns, the whip and items, flashlights, and El Silbón does not see better in the dark.
