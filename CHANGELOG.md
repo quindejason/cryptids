@@ -1437,3 +1437,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Looked at:** attacks at 8 places on the Wendigo's map and 7 on El Silbón's from the monster's own view; El Silbón's opening film, a picture about every second.
 - **Not looked at:** the light with the other four monsters; attacks at things from outside; the Wendigo's film; the closing films; moves; maps; screens. El Silbón's new ending is planned there, not built.
 - **Tested:** one round start with each of the two, no script errors. **Not tested:** real players, phone, controller.
+
+### 2026-12-27 21:42 ET | bradyf81's Claude (max quality)
+**Version 540, saved as "Good to publish: 4, new ending", not published.**
+- **El Silbón's ending is new** (`Client/Closings/ElSilbon`, `Closing = 10.5`): he hears his own tune, the bones roll out of the sack, he comes apart from the hands inward, the hat falls last. How and why: `method/builds/picture-check.md`. A clip is with Brady, no answer yet.
+- **Tested:** played by itself in a playtest, no script errors. **Not tested:** at the end of a whole round, phone.
+- **Correction to 21:36:** the dimmer night light (`near`) belongs to the Yeti's map, not to the Skinwalker's.

@@ -18,23 +18,20 @@ Brady, 27 Dec 2026: "I think u should do as much frame by frame screenshot check
 | Attacks at walls, banks, wood, a drift | numbers only (no lift, no passing through) | see CHANGELOG 27 Dec 19:42 | | pictures |
 | El Silbón's opening film | 27 Dec, a picture about every second of the recording from version 529, 20 of them large | | | every frame; the sound |
 | The Wendigo's opening film | only its last shot | see CHANGELOG 27 Dec | | all other shots |
-| Closing films | the train ending; El Silbón's "Out" | train: see CHANGELOG 27 Dec | **El Silbón's "Out" is not good enough (Brady: "it's not cinematic enough like he js pops and disppears"): to be redone, plan below** | both "Lost", the cart |
+| El Silbón's ending "Out" | 27 Dec, 0.4 s apart | rebuilt (Brady: "it's not cinematic enough like he js pops and disppears"), see below | | the sound; at the end of a whole round |
+| The other closing films | the train ending | see CHANGELOG 27 Dec | | both "Lost", the cart |
 | Survivor moves, tasks close up | | | | all |
 | Wendigo's map | 27 places, by the polish thread | see method/polish-pass.md | cabin corner, pink windows | area by area after that |
 | El Silbón's map | | | | all |
 | Lobby and screens, PC and phone | | | | all |
 
-## Next: a new end for El Silbón (planned, nothing built yet)
+## El Silbón's new ending (built 27 Dec, in version 540)
 
-`scripts/ReplicatedStorage/Client/Closings/ElSilbon.luau`, `Films.Out`. Today: he kneels and counts for 3.5 s, 26 bones fly out at once, `Bodies.crumble` takes him from the feet up in 1.2 s,
-then nothing happens for 4 s. The picture is nearly black below his chest. Told to Brady, no answer yet: he hears his own tune, lets the sack down, comes apart slowly from the hands inward, the hat
-falls last, then only the bones are left.
-1. **0 to 2.5 s:** he counts. The first notes of his tune (`SilbonSoft`), his head comes up (`LookAt` past the camera).
-2. **2.5 to 4.5 s:** `Counting` ends, the sack sinks to the ground and tips over; bones roll out of it, they do not fly.
-3. **4.5 to 8 s:** hands, lower arms, upper arms, then legs, trunk and head fade one after the other (parts `LeftHand` .. `Head`, `Shirt`, `Hull`; not by height), the grains start at the part that goes.
-4. **8 to 10 s:** `Hat` falls as a loose part, turns once and lies on the bones. The camera stays low and moves in slowly; no more black: a low warm light like the candles on the causeway.
-`Closing = 8` in `Config` has to become about 10.5. The round waits that long (`Round.luau` line 455). After it: film it from version 539 on, look at it frame by frame, only then save.
-Also seen in the old recording: "Count the bones" stands in the picture during the last two seconds.
+`scripts/ReplicatedStorage/Client/Closings/ElSilbon.luau`, `Films.Out`, 10.5 s (`Closing` in `Config`). He counts, hears his own tune (1.4 s), his hand stops and he looks up (2.5 s), 13 bones roll
+out of the sack (3.3 s), he comes apart from the hands inward (from 4.4 s, table `LEAVES`), the hat sways down onto the bones (7.3 s), the camera sinks towards them.
+Lessons: the hat with physics sank into the ground, so its way down is calculated; the inside of the sack goes before its outside or it stands there as a black lens; bones at full thickness look like
+popcorn in a heap. Played by itself in a playtest (no script errors), looked at 0.4 s apart. Not yet: at the end of a whole round, on a phone, with sound.
+**To test a script without leaving the shared window half done:** keep the old `Source` in `_G`, install the pack, start the playtest, put the old `Source` back in Edit at once. The playtest keeps the new one.
 
 ## Order for the rest
 Attacks from outside next to things; the Wendigo's opening film; closing films; survivor moves and tasks; El Silbón's map, then the Wendigo's; lobby and screens on PC and phone.
