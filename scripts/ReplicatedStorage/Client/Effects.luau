@@ -567,6 +567,11 @@ end
 On.Charm = Charms.use
 function On.Charmed(monster, id, seconds, at)
 	Charms.hit(monster, id, seconds, at)
+	local blind = View.Config.Charms[id].Blind
+	if blind then -- the flash costs him no step (Flinch = 0), but everybody sees that it got him: he starts back and throws an arm over his eyes
+		monster:SetAttribute("Dazzled", true)
+		task.delay(blind, monster.SetAttribute, monster, "Dazzled", nil)
+	end
 	if rootOf(monster) then
 		Sounds.at(voice(voice("") == "ElSilbon" and "Attack" or "Roar"), rootOf(monster), 0.85, 200, 1.2)
 		if voice("") == "Double" then -- salt on bare skin

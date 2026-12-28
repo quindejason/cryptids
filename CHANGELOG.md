@@ -1749,3 +1749,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **On screen it is "four in a row"**, never the trademark.
 - **Tested** in a test copy, one person, PC and phone size: chess at both tables, four in a row from both chairs with stand-in discs, a round beginning while seated. `method/builds/hall-games.md`, last section.
 - **Not tested:** two people at one table, a gamepad, the real model. **The model `ArchiveFour.glb` is not uploaded:** an upload cannot be taken back, and Brady has not answered in the thread yet. Until then no rack stands in any place; the scripts do nothing about it.
+### 2026-12-28 15:05 ET | bradyf81's Claude (Bigfoot)
+**Bigfoot is finished for the playtest and handed over.** Page: `method/builds/bigfoot-polish.md`. Nothing published, nothing in the shared place touched.
+- **All three house kits are uploaded** to the group and approved (Brady said yes to the last one, 28 Dec, 14:07). The map was built with them again in a test copy: 8,280 parts, 119 lights.
+- **Fixed after the picture check:** a green box that slid through the last shot of his film; the dust of his stomp, a white glow with stars, is earth now; the round button for the left thumb on a phone covered the task list, on every map (`Client/Beat`); he showed nothing when the press camera's flash hit him, now he throws an arm over his eyes (`Dazzled` in `Client/Effects` and `Client/Motion`, only the picture, no rule changed).
+- **Rounds with bots on the finished map:** 3 of 7, 1 of 4 and 0 of 2 got away, no script errors.
+- **Not tested:** two real players, a real phone, a gamepad, the sounds by ear, his Dawn film in the game, Scent on the bridges.
