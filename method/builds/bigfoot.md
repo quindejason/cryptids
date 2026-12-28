@@ -26,7 +26,7 @@
 - **The map's own lamps burn faces white** when a film stands next to them. `dim(take, k)` turns down those around each set, only while the film runs.
 - **Parts of a moved model must be put back after the model** (`Film.finish`, 26 Dec). They were put back in any order, so half of the truck's parts flew 380 studs away, in play after each film and, worse, in the place itself after each `_G.tidy()` of a preview in Edit. Now whole things first, then parts. After previews in Edit, look whether the borrowed models are whole before saving.
 - **A `local` must stand above the function that uses it.** `dim` read two tables that were declared below it: nil, an error in each frame, and three takes without people, while a still in Edit looked fine from another call. After each recording read the errors in LogService too.
-- **The film's right-hand pose is the left one mirrored** (`PeekRight`), because the good tree stood on the other side.
+- **The film's right-hand pose is the left one mirrored** (the move is called `Peek`; there is no `PeekRight` any more), because the good tree stood on the other side.
 
 ## What failed, and what fixed it
 - **A hand that should touch the ground** hung in the air and then hid behind the knee. A kneeling avatar has to bend 60 degrees more at the waist, and has to kneel on the side next to the camera.
