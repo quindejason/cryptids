@@ -22,9 +22,9 @@ function Chill.out(monster, from)
 		local wall = workspace:Raycast(chest, way * A.Range, look)
 		local at = View.make("Part", { Name = "Cold", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = Vector3.new(2, 0.2, 2), CFrame = CFrame.new(from) }, workspace)
 		local mist = View.make("ParticleEmitter", {
-			Texture = SMOKE, Color = ColorSequence.new(Color3.fromRGB(176, 208, 236)), LightInfluence = 0.45, LightEmission = 0.18, Rate = 0, Lifetime = NumberRange.new(0.6, 1.3), Drag = 3,
+			Texture = SMOKE, Color = ColorSequence.new(Color3.fromRGB(150, 190, 226)), LightInfluence = 0.3, LightEmission = 0.12, Rate = 0, Lifetime = NumberRange.new(0.6, 1.3), Drag = 3,
 			Speed = NumberRange.new(2, 7), SpreadAngle = Vector2.new(70, 70), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-40, 40), Size = NumberSequence.new(1.6, 4.6),
-			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.4), NumberSequenceKeypoint.new(0.3, 0.62), NumberSequenceKeypoint.new(1, 1) }),
+			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.52), NumberSequenceKeypoint.new(0.3, 0.7), NumberSequenceKeypoint.new(1, 1) }),
 		}, at)
 		local ice = View.make("ParticleEmitter", {
 			Texture = SPARK, Color = ColorSequence.new(Color3.fromRGB(232, 244, 255)), LightInfluence = 0.35, LightEmission = 0.4, Rate = 0, Lifetime = NumberRange.new(0.4, 0.9), Drag = 2,

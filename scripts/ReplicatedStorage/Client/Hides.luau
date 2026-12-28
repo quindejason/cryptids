@@ -9,6 +9,7 @@ local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
 local Hinge = require(script.Parent.Hinge)
+local Drag = require(script.Parent.Drag)
 local Action = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Action")
 
 local Hides = {}
@@ -30,14 +31,6 @@ local spot = View.make("Attachment", { Name = "HideLight" }, workspace.Terrain)
 local glow = View.make("PointLight", { Color = Color3.fromRGB(196, 206, 222), Range = 5, Brightness = 0, Shadows = false }, spot)
 local GLOW = 2.2
 local was, from, since, mine = nil, nil, 0, nil
-local function smooth(a, b, x)
-	x = math.clamp((x - a) / (b - a), 0, 1)
-	return x * x * (3 - 2 * x)
-end
-local haul = nil -- a hand has you: { monster, since when, the move }
-function Hides.pulled(monster, move)
-	haul = { monster = monster, at = os.clock(), move = move }
-end
 
 local function leave()
 	if was and os.clock() - since > 0.5 then
@@ -75,20 +68,6 @@ local function ajar(part, much)
 	for _, d in doors(part) do
 		Hinge.move(d.part, much, 0.35)
 	end
-end
-
--- The camera while a hand has you: you look at him, and go where he takes you. true = it has set it
-local function hauled(char, place, seen)
-	local h, head = haul, char:FindFirstChild("Head")
-	if not h or os.clock() - h.at > h.move.hit + 0.3 or h.monster:GetAttribute("Stunned") or not (head and h.monster.PrimaryPart) then
-		haul = nil
-		return false
-	end
-	local t = os.clock() - h.at
-	local at = place:Lerp(head.Position, smooth(h.move.grip, h.move.grip + 0.2, t))
-	local face = (h.monster:FindFirstChild("Head") or h.monster.PrimaryPart).Position
-	workspace.CurrentCamera.CFrame = seen:Lerp(CFrame.lookAt(at, face).Rotation, smooth(0.1, h.move.grip, t) * 0.85) + at
-	return true
 end
 
 -- The middle of the crack beside a door that stands ajar, nil without one
@@ -156,7 +135,7 @@ function Hides.step(dt)
 			View.leave = { text = "Get out", object = "", go = leave }
 		else
 			View.leave, mine = nil, nil
-			if char and char.PrimaryPart then
+			if char and char.PrimaryPart and not Drag.mine then
 				camera.CFrame = CFrame.lookAlong(camera.CFrame.Position, char.PrimaryPart.CFrame.LookVector)
 			end
 		end
@@ -164,7 +143,10 @@ function Hides.step(dt)
 	was = kind
 	dark.ImageTransparency = View.ease(dark.ImageTransparency, kind and 0.35 or 1, kind and 5 or 9, dt)
 	glow.Brightness = View.ease(glow.Brightness, kind and GLOW or 0, kind and 1.6 or 12, dt)
-	if not eye then
+	if Drag.mine then -- something has its arm in there: no key gets you out now
+		View.leave = nil
+	end
+	if Drag.look() or not eye then
 		return
 	end
 	-- The usual camera still turns with the mouse, the stick or the finger. Only how far, and from where, is decided here.
@@ -180,9 +162,6 @@ function Hides.step(dt)
 		y = math.clamp(y, -SIDE, SIDE)
 		seen = level * CFrame.fromOrientation(math.clamp(x, -UP, UP), y, 0)
 		lean = LEAN * math.sin(y) / math.sin(SIDE) -- looking to the left the head goes to the right, as at a real gap
-	end
-	if hauled(char, place, seen) then
-		return
 	end
 	local breath = math.sin(os.clock() * 1.7) * 0.03
 	spot.WorldPosition = place - level.LookVector * 0.4

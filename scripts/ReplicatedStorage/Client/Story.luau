@@ -180,6 +180,7 @@ local function fillReport(info, won)
 	fields.Monster.Text = State:GetAttribute("MonsterName")
 	reportPhoto.ImageLabel.Image = Art.Photos[id] or ""
 	local people = {}
+	local lost = State:GetAttribute("Winner") == "Cryptid" -- also when the time ran out: whoever was still in there, it has them now (whoever got away in time makes the survivors win, Game/Round)
 	for _, person in roster do
 		table.insert(people, person)
 	end
@@ -192,8 +193,8 @@ local function fillReport(info, won)
 	end)
 	for i, w in witnesses do
 		local p = people[i]
-		w.name.Text, w.fate.Text = p and p.name or "", p and ((not p.alive or p.left) and "missing" or Config.Cryptids[id].Deed and "survived" or "escaped") or "" -- Brady, 26 Dec 2026: "it says who is missing, who escaped"
-		w.fate.TextColor3 = p and (not p.alive or p.left) and View.InkRed or View.Ink
+		w.name.Text, w.fate.Text = p and p.name or "", p and ((lost or not p.alive or p.left) and "missing" or Config.Cryptids[id].Deed and "survived" or "escaped") or "" -- Brady, 26 Dec 2026: "it says who is missing, who escaped"
+		w.fate.TextColor3 = p and (lost or not p.alive or p.left) and View.InkRed or View.Ink
 	end
 	verdict.Image = won and Art.StampClosed or Art.StampUnsolved
 end

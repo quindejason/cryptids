@@ -85,6 +85,8 @@ Config.Noise = {
 	Gasp = { "A gasp", 22 },
 	Climb = { "Somebody climbs" }, -- Config.Survivor.Vault.Heard
 	Slip = { "Somebody slips up", 90 },
+	Work = { "Somebody works", 75 }, -- every bit of a job. The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
+	Final = 900,
 	Heart = { "A heart", 2000 },
 	Machine = { "A machine", 130 },
 }

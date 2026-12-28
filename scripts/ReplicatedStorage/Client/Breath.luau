@@ -25,6 +25,7 @@ local Breath = { over = false }
 local gui = View.screen("Breath", 4)
 local group = View.group(gui, Middle, UDim2.fromScale(0.5, 0.665), UDim2.fromOffset(360, 60), 0.75)
 local canvas = View.make("CanvasGroup", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, GroupTransparency = 1 }, group)
+View.shade(View.frame(canvas, { AnchorPoint = Middle, Position = UDim2.new(0.5, 0, 0, 24), Size = UDim2.new(1, 0, 0, 56) }), "Soft") -- on snow the words can't be read without it
 local bar, fill = View.bar(canvas, UDim2.new(0.5, -160, 0, 36), UDim2.fromOffset(320, 7), View.Bone)
 fill.AnchorPoint, fill.Position = Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0) -- from both ends to the middle
 for _, f in { bar, fill } do
@@ -88,7 +89,7 @@ function Breath.step(dt)
 		fill.BackgroundColor3 = (rest and much < 0.6 or holding and much < 0.25) and View.Red or View.Bone
 		group.Position = UDim2.fromScale(0.5, View.leave and 0.895 or 0.665) -- in a hiding place it stays out of the gap you look through
 		words.Text = holding and "Don't let go" or rest and much < 0.6 and "Catching your breath" or "Hold your breath"
-		words.TextTransparency = holding and 0.35 or 0
+		words.TextTransparency = holding and 0.2 or 0
 		cap.Visible = not View.touch() and not holding and not (rest and much < 0.6)
 		setKey(key[UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and "Gamepad" or "Keyboard"].KeyCode)
 	end

@@ -198,43 +198,6 @@ local function complete(char)
 	return os.clock() - since[char] > PATIENCE
 end
 
--- It reaches into a hiding place and has somebody by the shoulder (Game/Hides.rip, the move Pull). Until the server puts them down they hang from its right hand.
-local pulls = {} -- monster -> { victim, since when, the move, where they were }
-function Bodies.pull(char, victim)
-	local m = monsters[char]
-	local move = m and Moves[m.id].Acts.Pull
-	if move and victim and victim.PrimaryPart then
-		pulls[char] = { victim = victim, at = os.clock(), move = move }
-		return move
-	end
-	return nil
-end
-local SHOULDER = Vector3.new(0, 1.15, 0) -- over the middle of a survivor
-local function pulling(char, m)
-	local p = pulls[char]
-	local root = p and p.victim.PrimaryPart
-	if not p then
-		return
-	end
-	local t = os.clock() - p.at
-	if not root or t > p.move.hit + 0.25 or char:GetAttribute("Stunned") or p.victim:GetAttribute("BeingKilled") or p.held and not p.victim:GetAttribute("Hiding") then
-		pulls[char] = nil -- out, or it let go
-		return
-	end
-	if t < p.move.grip or not m.D or not m.D.RightHand then
-		return
-	end
-	local here = m.root.CFrame
-	local hand = (here * m.D.RightHand).Position
-	p.held = p.held or { root.CFrame, root.CFrame.Position + root.CFrame:VectorToWorldSpace(SHOULDER) - hand }
-	local k = math.clamp((t - p.move.grip) / (p.move.hit - p.move.grip), 0, 1)
-	local turned = p.held[1].Rotation:Lerp(here.Rotation, k * k * (3 - 2 * k)) -- swung round by the shoulder: they stand with their back to it afterwards
-	local cf = turned + hand + p.held[2] * (1 - math.min(1, k * 2.5)) - turned:VectorToWorldSpace(SHOULDER)
-	local floor = m:ground(cf.Position)
-	cf += Vector3.new(0, math.max(0, floor.Y + 1.6 - cf.Position.Y), 0)
-	held[p.victim] = { cf = cf, t = 0.3 + 0.5 * k, spec = Moves[m.id].Victim, rim = -math.huge, here = here, size = m.size }
-end
-
 local function stepMonster(char, list, dt)
 	if not monsters[char] and not ((Moves[char:GetAttribute("CryptidId") or "Person"].serpent or Motion.whole(char)) and complete(char)) then
 		return
@@ -266,7 +229,6 @@ local function stepMonster(char, list, dt)
 	end
 	m.heard = char:GetAttribute("CountFrom") and marked(char) or nil
 	m:update(dt)
-	pulling(char, m)
 	local rest = char:GetAttribute("Rest")
 	if rest then
 		crumble(char, (workspace:GetServerTimeNow() - rest) / Bodies.REST, m.id == "ElSilbon" and "Sack" or nil)

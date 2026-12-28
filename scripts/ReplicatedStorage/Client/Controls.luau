@@ -63,7 +63,7 @@ local function strike()
 	Action:FireServer("Attack", low)
 	local S = id and Swings.path(id, low, false, char:GetAttribute("Sack"))
 	if not S or not View.alive() or (char:GetAttribute("AttackReadyAt") or 0) > workspace:GetServerTimeNow() or os.clock() < striking
-		or char:GetAttribute("Stunned") or char:GetAttribute("Killing") or char:GetAttribute("Counting") or char:GetAttribute("Masked") or char:GetAttribute("Casting") then
+		or char:GetAttribute("Stunned") or char:GetAttribute("Killing") or char:GetAttribute("Counting") or char:GetAttribute("Masked") or char:GetAttribute("Casting") or char:GetAttribute("Dragging") then
 		return
 	end
 	Effects.swing(char, low)
