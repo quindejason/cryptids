@@ -27,7 +27,7 @@ Files.Wendigo = {
 	Lore = "It was a person once, in a winter when the food ran out. It has been starving ever since. It keeps the voices of everybody it took, and calls with them.",
 	Abilities = {
 		Voices = "It calls from somewhere else with the voice of one of you.",
-		Hunger = "For a few seconds it is faster and sees your breath through the storm. Fire ends it.",
+		Hunger = "It shrieks. For a few seconds it is faster and sees every breath you let out. Fire ends it.",
 	},
 	Passive = "The harder the storm blows, the faster it is.",
 	Unique = "It never speaks where you can see it. Whoever sees it call knows what it is.",
@@ -43,7 +43,7 @@ Files.ElSilbon = {
 	Lore = "He killed his father. For that he was whipped, cursed, and made to carry the bones for ever: his father's, and those of everybody he has taken since. The sack never gets empty.",
 	Abilities = {
 		Count = "He stops and counts his bones. You get a moment to freeze. Then whoever moves is marked, and he sees them through every wall.",
-		["Chilling Whistle"] = "He whistles, and everybody close to him is slow for a moment.",
+		["Chilling Whistle"] = "A cold whistle. Whoever is close and in the open is slow for a moment. A wall between you stops it.",
 	},
 	Passive = "He whistles seven notes, the same tune, all night.",
 	Unique = "The tallest of them all. He has to bend down to look into a window.",

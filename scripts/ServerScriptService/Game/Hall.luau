@@ -25,8 +25,8 @@
      come, and again when their screen says they were asked to join. The player's attribute InGroup tells their screen to stop asking.
      Nobody can read a like, so that notice only asks. The third one shows Roblox's own membership and gives nothing.
 
-     Remotes.Hall, from a screen: "Sit", seat    "Up"    "Move", from, to    "Joined"    "Plus"    "Knock", glass
-                   to a screen:   "Knock", where, is it the answer
+     Remotes.Hall, from a screen: "Sit", seat    "Up"    "Move", from, to    "Joined"    "Plus"    "Knock", glass    "Type", typewriter
+                   to a screen:   "Knock", where, is it the answer      "Type", where, the UserId of who types
                    to a screen:   "Up" (get up now: a round begins) ]]
 local CollectionService = game:GetService("CollectionService")
 local MarketplaceService = game:GetService("MarketplaceService")
@@ -56,6 +56,7 @@ local CHAIRS = {
 	{ V3(7, 2.2, 2.3), CF(0, -1.1, 0), { { V3(-2.2, 2.2, 0), 0 }, { V3(0, 2.2, 0), 0 }, { V3(2.2, 2.2, 0), 0 } } }, -- Bench
 }
 local CASE = V3(10.1, 2.2, 9.1) -- the foot of a glass case (TallCase, and the broken one)
+local KEYS = V3(2.1, 1.1, 1.9) -- the typewriter on the desk
 local function sized(p, size) -- is this the block of that size?
 	return p.Name == "Solid" and p:IsA("BasePart") and (p.Size - size).Magnitude < 0.06
 end
@@ -285,6 +286,15 @@ local function cases(lobby)
 		end
 	end
 	for _, d in lobby:GetDescendants() do
+		if sized(d, KEYS) then -- and the typewriter: whoever types is heard by everybody near, and reads what comes out (Client/Hall)
+			local p = Instance.new("Part")
+			p.Name, p.Size, p.Anchored, p.Transparency = "Keys", Vector3.one, true, 1
+			p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = false, false, false, false
+			p.CFrame = d.CFrame
+			p.Parent = into
+			glass[p] = 0
+			CollectionService:AddTag(p, "HallType")
+		end
 		if sized(d, CASE) then
 			local whole = true
 			for _, at in broken do
@@ -309,7 +319,7 @@ end
 function asks.Knock(player, part)
 	local char = player.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart")
-	if typeof(part) ~= "Instance" or not glass[part] or not root or Actors.byPlayer(player) or (root.Position - part.Position).Magnitude > REACH then
+	if typeof(part) ~= "Instance" or not glass[part] or not part:HasTag("HallKnock") or not root or Actors.byPlayer(player) or (root.Position - part.Position).Magnitude > REACH then
 		return
 	end
 	local now = os.clock()
@@ -332,6 +342,20 @@ function asks.Knock(player, part)
 			end)
 		end
 	end
+end
+
+function asks.Type(player, part) -- the typewriter: one line at a time
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	local now = os.clock()
+	if typeof(part) ~= "Instance" or not glass[part] or not part:HasTag("HallType") or not root or Actors.byPlayer(player) then
+		return
+	end
+	if (root.Position - part.Position).Magnitude > REACH or now - glass[part] < 6 then
+		return
+	end
+	glass[part] = now
+	remote:FireAllClients("Type", part.Position, player.UserId)
 end
 
 -- The notices. Being in the group is the one thing a game can check, so it is the one thing that pays (Files.GroupGift, once ever).

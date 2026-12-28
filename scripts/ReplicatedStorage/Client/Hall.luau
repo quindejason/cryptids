@@ -10,6 +10,8 @@
      Whoever is in the group, or is a member of Roblox Plus already, is not asked.
 
      The glass cases (tag HallKnock): "Knock on the glass". Everybody near hears it. After three knocks something may knock back.
+     The typewriter (tag HallType): "Type a line". Everybody near hears the keys; whoever typed reads the line on a slip of paper:
+     one of the archive's own notes, or the warning of a monster that is in the draw (Config's Case, so it is never out of date).
 
      The board. The men are not in the place: every screen sets them up from ReplicatedStorage.ChessMen and moves them when the table's
      attribute Board changes, so a move glides, and whoever only walks by sees the game too. Whoever sits at it looks down at the board
@@ -55,6 +57,68 @@ says.Visible = false
 View.shade(View.frame(says, { Size = UDim2.fromScale(1, 1) }), "Both", 22, 0.25)
 local saysBig = View.say(says, 30, { Position = UDim2.fromOffset(0, 6), Size = UDim2.new(1, 0, 0, 36), TextWrapped = false })
 local saysSmall = View.tag(says, 15, { Position = UDim2.fromOffset(0, 44), Size = UDim2.new(1, 0, 0, 18), TextTransparency = 0.3, TextWrapped = false })
+
+-- What the typewriter wrote: a slip of paper over the bottom line
+local slip = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 0.74, 0), UDim2.fromOffset(540, 96), 0.62)
+slip.Visible = false
+local slipPaper = View.image(slip, View.Art.Scrap, { Size = UDim2.fromScale(1, 1), Rotation = -0.6 })
+local slipWords = View.text(slipPaper, 17, {
+	Position = UDim2.fromOffset(34, 14), Size = UDim2.new(1, -68, 1, -28), TextColor3 = View.Ink, TextXAlignment = Enum.TextXAlignment.Left, TextYAlignment = Enum.TextYAlignment.Center, TextWrapped = true, Text = "",
+})
+local NOTES = { -- the archive's own (the broken case and the wet feet stand in the hall: CinemaBuilders/Archive)
+	"PLEASE DO NOT KNOCK ON THE GLASS.",
+	"CASE 8 WAS LOCKED FROM THE OUTSIDE. IT IS OPEN.",
+	"THE FLOOR BY THE MIDDLE CASE IS WET AGAIN.",
+	"NIGHT WATCH: NOBODY HAS SIGNED OUT.",
+}
+local typing = 0 -- counts up with every line, so an old one stops
+local lastNote = 0
+local function typeLine() -- which line comes out: first the warnings about tonight's monsters, then the notes, and round again
+	local lines = {}
+	for _, id in View.Config.pool() do
+		local info = View.Config.Cryptids[id]
+		if info and info.Case then
+			table.insert(lines, string.upper(info.Name) .. ". " .. info.Case)
+		end
+	end
+	for _, note in NOTES do
+		table.insert(lines, note)
+	end
+	lastNote = lastNote % #lines + 1
+	return lines[lastNote]
+end
+local function typed(where, mine) -- somebody types: the keys for everybody, the paper for whoever did it
+	local text = mine and typeLine() or nil
+	local long = text and utf8.len(text) or 40
+	local took = math.clamp(long / 24, 1.2, 4)
+	local keys = math.floor(took / 0.11)
+	local rng = Random.new()
+	for i = 0, keys - 1 do
+		if rng:NextNumber() < 0.82 then -- a typist is never even
+			task.delay(i * 0.11 + rng:NextNumber(0, 0.04), Sounds.at, "Type", where, 0.5, 42, rng:NextNumber(0.94, 1.08))
+		end
+	end
+	if not text then
+		return
+	end
+	typing += 1
+	local mineNow = typing
+	slip.Visible, slipWords.Text, slipWords.MaxVisibleGraphemes = true, text, 0
+	task.spawn(function()
+		local t0 = os.clock()
+		while typing == mineNow and os.clock() - t0 < took do
+			slipWords.MaxVisibleGraphemes = math.floor((os.clock() - t0) / took * long)
+			task.wait()
+		end
+		if typing == mineNow then
+			slipWords.MaxVisibleGraphemes = -1
+			task.wait(5)
+		end
+		if typing == mineNow then
+			slip.Visible = false
+		end
+	end)
+end
 
 local context = View.make("InputContext", { Name = "HallKeys", Enabled = false, Priority = 20 }, script)
 local function action(name, ...)
@@ -314,7 +378,7 @@ local function up()
 end
 
 local offered -- the seat that is offered right now
-local notice -- or the notice: "Group" or "Plus" (tag HallSign, attribute Ask), or "Knock": a glass case (tag HallKnock)
+local notice -- or the notice: "Group" or "Plus" (tag HallSign, attribute Ask), "Knock": a glass case (tag HallKnock), "Type": the typewriter
 local knockOn
 local joining = false
 local function act() -- the one key: sit down, read a notice, or at the board take and set down
@@ -334,8 +398,8 @@ local function act() -- the one key: sit down, read a notice, or at the board ta
 		end)
 	elseif notice == "Plus" and remote then
 		remote:FireServer("Plus")
-	elseif notice == "Knock" and remote and knockOn then
-		remote:FireServer("Knock", knockOn)
+	elseif (notice == "Knock" or notice == "Type") and remote and knockOn then
+		remote:FireServer(notice, knockOn)
 	end
 end
 doIt.Pressed:Connect(function()
@@ -344,7 +408,7 @@ doIt.Pressed:Connect(function()
 	end
 end)
 askButton.Activated:Connect(function()
-	if mySeat() then
+	if mySeat() and not notice then -- at the desk the line types, and a jump still gets up
 		up()
 	else
 		act()
@@ -392,6 +456,8 @@ function Hall.step(dt, quiet)
 					else
 						Sounds.at("Knock", a, 0.55, 45, 1)
 					end
+				elseif what == "Type" and typeof(a) == "Vector3" then
+					typed(a, b == Players.LocalPlayer.UserId)
 				end
 			end)
 		end
@@ -499,10 +565,21 @@ function Hall.step(dt, quiet)
 			end
 		end
 	end
+	local sitting = seat ~= nil and not side and root and hum and hum.Health > 0 and not View.role() and not Eyes.watching and not quiet
+	if (free or sitting) and remote and not notice then
+		-- or the typewriter: from the desk's own chair too, and from in front of the desk before that chair is offered
+		local near = offered and (offered.Position - root.Position).Magnitude or 6.5
+		for _, g in CollectionService:GetTagged("HallType") do
+			local d = (g.Position - root.Position).Magnitude
+			if d < near then
+				near, notice, knockOn, offered = d, "Type", g, nil
+			end
+		end
+	end
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 	ask.Visible = free and (offered ~= nil or seat ~= nil or notice ~= nil) or false
 	if notice then
-		askWords.Text = notice == "Knock" and "Knock on the glass" or Files.Signs[notice].Ask
+		askWords.Text = notice == "Knock" and "Knock on the glass" or notice == "Type" and "Type a line" or Files.Signs[notice].Ask
 		askKey(pad and Enum.KeyCode.ButtonX or Enum.KeyCode.E)
 	elseif offered then
 		local k = offered:GetAttribute("Kind")
