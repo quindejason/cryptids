@@ -1429,3 +1429,11 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Rope posts on the Wendigo's map:** 93 snow pieces are drawn from below as well.
 - **Publishing alone:** every tested state is saved as "Good to publish" from now on (`method/PUBLISHING.md`).
 - **Tested:** two finishers and two abilities in a playtest, no script errors. **Not tested:** real players, phone, controller.
+
+### 2026-12-27 21:36 ET | bradyf81's Claude (max quality)
+**Version 539, saved as "Good to publish: 3, light near monsters", not published.** Picture check, second part (`method/builds/picture-check.md`).
+- **The Wendigo's lower jaw** stays on the skull when it opens, seen by whoever is caught (538, `Moves/Wendigo`).
+- **Monsters see what is close to them:** trunks and ground right before their eyes were black because their night light hangs 14 studs ahead. A second, faint one sits at the eyes (`Client/Night`, NightNear; on snow 0.4 of it, and it follows `near` of the Skinwalker's caves).
+- **Looked at:** attacks at 8 places on the Wendigo's map and 7 on El Silbón's from the monster's own view; El Silbón's opening film, a picture about every second.
+- **Not looked at:** the light with the other four monsters; attacks at things from outside; the Wendigo's film; the closing films; moves; maps; screens. El Silbón's new ending is planned there, not built.
+- **Tested:** one round start with each of the two, no script errors. **Not tested:** real players, phone, controller.
