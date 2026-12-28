@@ -795,7 +795,8 @@ function On.Ripped(monster, victim, part, o)
 	end
 	local d = Drag.start(monster, victim, o)
 	local door = part and (part:GetAttribute("Kind") == "Closet" or part:GetAttribute("Kind") == "Latrine")
-	Bodies.play(monster, o.low and "PullLow" or "Pull")
+	local acts = (Moves[monster:GetAttribute("CryptidId") or "Person"] or {}).Acts or {}
+	Bodies.play(monster, o.low and acts.PullLow and "PullLow" or acts.Pull and "Pull" or "Rip")
 	local function goes() -- unless somebody saved them
 		return Drag.on(d) and rootOf(monster) and rootOf(victim)
 	end

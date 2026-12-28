@@ -70,7 +70,7 @@ function Hides.new(kit)
 			action = "Drag out", object = h.name, hold = H.Hold, range = math.max(part.Size.X, part.Size.Z) / 2 + H.Near + 4, extra = true, role = "Cryptid",
 			off = part.CFrame:VectorToObjectSpace(Vector3.new(0, part:GetAttribute("Out").Y + 5.5 - part.Position.Y, 0)),
 			can = function(c)
-				return h.who ~= nil and os.clock() < (h.known or 0) and self:reaches(h, c, H.Near + 1)
+				return h.who ~= nil and not h.who.pulled and os.clock() < (h.known or 0) and self:reaches(h, c, H.Near + 1)
 			end,
 			done = function(c)
 				self:rip(h, c)
@@ -405,7 +405,7 @@ function Hides:step(dt)
 				a.char:SetAttribute("FoundUntil", till)
 			end
 		end
-		local shows = there and a.found == true and c.player ~= nil
+		local shows = there and a.found == true and not a.pulled and c.player ~= nil
 		if h.grab.prompt.Enabled ~= shows then
 			h.grab.prompt.Enabled = shows
 		end
