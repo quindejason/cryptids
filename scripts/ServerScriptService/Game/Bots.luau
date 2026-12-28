@@ -68,7 +68,7 @@ end
 -- Walks towards goal. keep() is asked often; returning false gives up.
 local function walk(actor, goal, close, keep)
 	local hull = actor.char:FindFirstChild("Hull") -- only cryptids have one
-	local path = PathfindingService:CreatePath({ AgentRadius = hull and hull.Size.X / 2 + 0.4 or 2, AgentHeight = hull and hull.Size.Y + 1.9 or 5, AgentCanJump = actor.role ~= "Cryptid", WaypointSpacing = 5, -- a monster goes round what survivors climb
+	local path = PathfindingService:CreatePath({ AgentRadius = hull and hull.Size.X / 2 + 0.4 or 2, AgentHeight = hull and (actor.char:GetAttribute("Passes") or hull.Size.Y + 1.9) or 5, AgentCanJump = actor.role ~= "Cryptid", WaypointSpacing = 5, -- a monster goes round what survivors climb
 		
 		Costs = actor.role == "Cryptid" and { Hearth = 60, Water = 1.3 } or nil }) -- a fire that burns high (Game/Hearth)
 	-- Things on tables and walls are reached from beside them.
@@ -278,7 +278,7 @@ local function free(actor, goal)
 	local hull = actor.char:FindFirstChild("Hull")
 	local size = hull and hull.Size or Vector3.new(4, 6, 4)
 	local tall = actor.hum.HipHeight + actor.root.Size.Y / 2
-	local path = PathfindingService:CreatePath({ AgentRadius = size.X / 2 + 0.4, AgentHeight = size.Y + 1.9, AgentCanJump = false })
+	local path = PathfindingService:CreatePath({ AgentRadius = size.X / 2 + 0.4, AgentHeight = actor.char:GetAttribute("Passes") or size.Y + 1.9, AgentCanJump = false })
 	for _, r in { 7, 12, 18, 26 } do
 		for i = 0, 7 do
 			local at = actor.root.Position + CFrame.Angles(0, i * math.pi / 4, 0).LookVector * r

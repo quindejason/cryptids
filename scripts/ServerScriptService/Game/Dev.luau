@@ -417,8 +417,9 @@ function Commands.Hide(player, i)
 		kit.hides:enter(h, b)
 	end
 end
--- The monster comes to the hiding place of whoever asks (or of the bot in there) and drags them out. far = studs in front of the gap, side = studs beside it
-function Commands.Rip(player, far, side)
+-- The monster comes to the hiding place of whoever asks (or of the bot in there) and drags them out. far = studs in front of the gap, side = studs beside it,
+-- bare = they have nothing to throw at it
+function Commands.Rip(player, far, side, bare)
 	local a, kit = live(player), hunting(player)
 	local c = Actors.cryptid()
 	local who = a and (a.hidden and a or bot(a, true))
@@ -426,6 +427,9 @@ function Commands.Rip(player, far, side)
 		return
 	end
 	local h = who.hidden
+	if bare then
+		who.flares, who.charm = 0, nil
+	end
 	if tonumber(far) then
 		local out, inside = h.part:GetAttribute("Out"), h.part:GetAttribute("In").Position
 		local way = ((out.Position - inside) * Vector3.new(1, 0, 1)).Unit

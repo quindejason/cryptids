@@ -464,19 +464,27 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 	flat = flat.Magnitude > 0.05 and flat.Unit or cf.LookVector
 	local yaw = CFrame.lookAlong(Vector3.zero, flat)
 	local high = spec.Height * size - tall
-	local function room(from) -- how far up the eye can go from here
-		local roof = workspace:Raycast(from, V3(0, high + 0.6, 0), self.params)
-		return roof and max(0, roof.Distance - 0.6) or high
+	-- How far up the eye can go anywhere on the way from here to there. A plate, not a ray: the board over a door is a quarter of a stud thick.
+	local function room(from, to)
+		local along = to - from
+		if along.Magnitude > 0.05 then
+			local wall = workspace:Raycast(from, along, self.params)
+			along = wall and along.Unit * max(0.06, wall.Distance - 0.2) or along
+		end
+		local long = along.Magnitude
+		local roof = workspace:Blockcast(CFrame.lookAlong(from + along / 2, long > 0.05 and along or cf.LookVector), V3(0.9, 0.2, long + 0.9), V3(0, high + 0.6, 0), self.params)
+		return roof and max(0, roof.Distance - 0.5) or high
 	end
-	local free = room(cf.Position)
+	-- His eyes are in front of him, and he goes through doors that are lower than he is: it counts where they are and where they will be in a moment
+	local here = cf.Position
+	local ahead = here + flat * (spec.Ahead * size)
+	local free = room(here, ahead)
 	local way = self.at and V3(cf.X - self.at.X, 0, cf.Z - self.at.Z) or Vector3.zero
-	self.at = cf.Position
+	self.at = here
 	local low = free
 	if dt > 0 and way.Magnitude > 0.01 then -- it ducks before it gets there, not when it is there
-		local to = way.Unit * min((s.speed or 0) * 0.22, 4)
-		if to.Magnitude > 0.2 and not workspace:Raycast(cf.Position, to, self.params) then
-			low = min(low, room(cf.Position + to))
-		end
+		local soon = way.Unit * min((s.speed or 0) * 0.34, 6)
+		low = min(low, room(here, here + soon), room(ahead, ahead + soon))
 	end
 	self.up = min(ease(self.up or low, low, low < (self.up or low) and 13 or 5, dt), free + 0.35)
 	local top = cf.Position + V3(0, self.up, 0)
@@ -501,8 +509,8 @@ function Hands:step(dt, cf, tall, rotation, s, shape)
 	if dt > 0 then
 		self.lag = self.lag:Lerp(V3(clamp(y / dt, -5, 5), clamp(x / dt, -5, 5), 0), 1 - exp(-9 * dt))
 	end
-	local ahead = workspace:Raycast(eye.Position, eye.LookVector * 3 * size, self.params)
-	self.push = ease(self.push, ahead and not s.killing and max(0, 2.7 - ahead.Distance / size) or 0, 12, dt)
+	local close = workspace:Raycast(eye.Position, eye.LookVector * 3 * size, self.params)
+	self.push = ease(self.push, close and not s.killing and max(0, 2.7 - close.Distance / size) or 0, 12, dt)
 	local narrow = clamp((shape or 1.6) / 1.25, 0.52, 1) -- on an upright phone the hands come closer together
 
 	local base = V3(spec.Eye[1], spec.Eye[2], spec.Eye[3]) * size -- the eye, in the body

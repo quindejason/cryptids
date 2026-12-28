@@ -102,7 +102,7 @@ end
 -- Which sign, and how much of its time is left (1 to 0).
 local function pick(t)
 	local me, monster = View.char(), View.cryptid()
-	if not (View.playing() and View.role() == "Survivor") or me:GetAttribute("BeingKilled") then
+	if not (View.playing() and View.role() == "Survivor") or me:GetAttribute("BeingKilled") or me:GetAttribute("Pulled") then
 		counted = false
 		return nil
 	end

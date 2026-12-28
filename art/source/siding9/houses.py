@@ -13,7 +13,7 @@ PROPS = {}
 FLOOR = dict(Station=1.4, SectionHouse=1.4, Store=.7, Shanty=.2, Stable=.2, Cookery=.8, TrapCabin=.7, BunkA=.9, BunkB=.9, SawMill=.2, IceHouse=.2, TankHouse=.7)
 ROOMS = {
     "Station": [("WaitBench", -14.0, 7.4, 0, 0), ("WaitBench", -16.6, -1.0, 0, 90), ("PotStove", -8.6, .6, 0, 0), ("PineGear/Closet", -4.4, 7.0, 0, 0), ("Telegraph", 4.0, -9.4, 0, 180), ("PineGear/Chair", 3.6, -6.0, 0, 176),
-                ("TicketDesk", -.9, -4.4, 0, 90), ("KeyBoard", 4.6, 8.45, 4.6, 0), ("PineGear/Desk", 5.2, 7.0, 0, 0), ("Baggage", 15.6, 1.4, 0, 90), ("PuebloGoods/Trunk", 16.2, -5.6, 0, -90), ("PineGear/Crate", 16.3, 7.2, 0, 6), ("Scales", 10.6, 2.6, 0, 90),
+                ("TicketDesk", -.9, -4.4, 0, 90), ("KeyBoard", 4.6, 8.45, 4.6, 0), ("PineGear/Desk", 5.2, 7.0, 0, 0), ("Baggage", 15.6, 2.0, 0, 90), ("PuebloGoods/Trunk", 16.2, -6.6, 0, -90), ("PineGear/Crate", 16.3, 7.2, 0, 6), ("Scales", 10.6, 2.6, 0, 90),
                 ("=lamp|lantern", -9.6, -.6, 10.0, 0), ("=lamp|lantern", 4.0, -1.2, 10.0, 0), ("=lamp|lantern flicker", 13.6, 1.0, 10.0, 0), ("=item", -14.2, 5.0, 0, 0), ("=item", 11.8, -2.6, 0, 0)],
     "SectionHouse": [("Range", -8.0, 7.5, 0, 0), ("PineGear/KitchenTable", -6.4, -1.0, 0, 0), ("PineGear/Chair", -9.4, -1.0, 0, 90), ("PineGear/Chair", -6.4, -4.4, 0, 180), ("FoodShelf", -10.6, 3.4, 0, 90), ("PineGear/Bunk", 8.2, 5.8, 0, -90), ("PineGear/Closet", 4.4, 7.5, 0, 0),
                      ("PotStove", 9.4, -3.0, 0, -90), ("LongSeat", 5.6, -8.4, 0, 180), ("=lamp|lantern", -5.8, -.6, 10.2, 0), ("=lamp|lantern", 6.0, 0, 10.2, 0), ("=item", 9.4, -6.8, 0, 0)],

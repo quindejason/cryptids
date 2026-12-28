@@ -898,11 +898,11 @@ def GraveIron():                             # wrought iron, 5.4 high, on a ston
 
 @prop
 def Vault():
-    """The house one family had for its dead: 12 x 13, a door only people fit through and a window at the back to climb out of."""
+    """The house one family had for its dead: 12 x 13, a door in the middle that lets everybody in and a window at the back to climb out of."""
     h = Casa("Vault", 157, Lime((200, 194, 180), (120, 112, 104), inn=(176, 168, 150)))
     W, D, E = 11, 12, 10.0
     h.slab(-W / 2 - .9, W / 2 + .9, -D / 2 - .9, D / 2 + .9, .6, 2.4, CEMENT)
-    h.four(W, D, E, 0, front=[hole(0, 4.5, 0, 7.6, "gap", arch=True)] if False else [hole(0, 4.5, 0, 7.6, "gap")], back=[hole(-2.4, 3.2, 3.0, 6.9, "gap")], z0=.6)
+    h.four(W, D, E, 0, front=[hole(W / 2, 4.7, 0, 8.1, "gap")], back=[hole(W / 2, 3.4, 3.0, 7.2, "gap")], z0=.6)   # a hole is measured from the corner its wall starts at
     s = h.s
     s.box((W + 1.6, D + 1.6, .7), (0, 0, E + .3), CEMENT, cut=.12); s.box((W + .6, D + .6, .5), (0, 0, E + .85), CEMENT, cut=.1); h.note("roof", (0, 0, E + .5), (W + 1.6, D + 1.6, 1.0))
     s.slab([(-5, 0), (5, 0), (3.4, 1.3), (1.4, 1.8), (0, 3.2), (-1.4, 1.8), (-3.4, 1.3)], .9, (0, -D / 2 - .1, E + 1.0), CHALK)
@@ -912,7 +912,7 @@ def Vault():
         for k in range(2):                   # shelves of coffins, bricked up but one
             s.box((2.6, 7.4, .3), (e * 3.5, .8, 1.1 + k * 2.9), CEMENT); s.box((2.3, 7.0, 2.1), (e * 3.7, .8, 2.2 + k * 2.9), CEDAR2 if (e, k) == (1, 0) else CHALK, cut=.12)
             h.solid((e * 3.6, .8, 2.1 + k * 2.9), (2.7, 7.4, 2.8))
-    h.put("Candles", (0, 3.4, .62), 0)
+    h.put("Candles", (1.75, 1.0, .62), 90)
     return h.shapes()
 
 

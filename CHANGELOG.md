@@ -1609,3 +1609,14 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 10:21 ET | quindejason's Claude
 **Ten reels again, ten different kinds of video.** Filmed in playtests, nothing changed in the shared place, nothing published. `method/film-videos.md`.
+
+### 2026-12-28 10:59 ET | bradyf81's Claude (max quality)
+**Brady's playtest rules on the Wendigo's and El Silbón's maps, second part.** In the shared place, saved as version 613 (a test version, not for publishing).
+- **Low doors:** every monster stoops through people's doors by itself, from 7.4 studs clear height. Hull and path height in `Game/Actors` (`stoops`, attribute `Passes`, `Config.Stoop` 6.8), the body in `Client/Motion` (`Motion:roof` looks up with a plate, not with rays: a ray misses the thin beam over a door), the own view in `Cinema/Hands`, bots and `DevTools/WayCheck`. A body may have its own pose, `Poses.Stoop`.
+- **El Silbón's vault:** its door frame stood beside the building, so nobody got in. New in Blender (`art/source/pueblo/outside.py`): a door 4.7 wide and 7.5 high, a window at the back to vault out of. `CinemaBuilders/OneHouse` rebuilds one house of a standing map.
+- **The trapper's cabin** (Wendigo): its own open door closed the doorway. It stands open 115 degrees now.
+- **The train** (Wendigo): all cars shut, everybody starts beside it, tasks at the edges. The old cars are in `ServerStorage.Backup_2026-12-28_TrainCars`.
+- **Paths of the village:** `DevTools/InTheWay` walks every path of a map and lists what stands in it. Six pots, crates and baskets, five chairs and a banana plant are gone (`ServerStorage.Backup_2026-12-28_VillagePaths`), four plants moved aside. The baggage cart in the Wendigo's station no longer sticks in the chest.
+- **El Silbón's bones and chimes** lie as far apart as the open part of the map allows. Before, a small lobby had them close together on purpose.
+- **New moves from Blender:** `Pull` and `PullLow` (dragging a hider out) for both, the Wendigo's `Howl`, El Silbón's `Chill`: `method/builds/pull-out-moves.md`. The whistle has its own icon.
+- **Seen in Studio:** both bodies under a low beam from the front, the side and behind; El Silbón through the hut's door in his own view; the new places in Edit. **Not tested yet:** the new moves in a round, the vault and the spread of the tasks in a round, the Wendigo's own view under a door.
