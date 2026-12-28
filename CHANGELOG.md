@@ -1455,3 +1455,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-27 22:04 ET | bradyf81's Claude (max quality)
 **Both maps photographed from the height of a player, light turned up for the check only:** 34 places on El Silbón's, 32 on the Wendigo's, no faults found there. Nothing changed in the place, 546 is still the version to publish. Next: survivor moves and tasks close up (`method/builds/picture-check.md`).
+
+### 2026-12-27 22:07 ET | bradyf81's Claude (max quality)
+**Version 548, saved as "Good to publish: 8, bone burial", not published.** Tasks looked at close up.
+- **El Silbón, bury the bone** (`Game/Scenarios/ElSilbon`, `cover`): you held E for 4.5 s and afterwards the grave looked as before. A mound of earth stays over each bone now, up to three side by side. The grave stays open on purpose, any bone may go into any grave.
+- **No faults:** the Wendigo's digging out and signal fire, El Silbón's chime. No digging hand in your own view is Brady's choice (27 Dec), not a fault: don't add one.
+- **Tested:** three bones in one grave in a round with bots, no script errors; the bots finished the round and the new ending followed on it. **Not tested:** phone, two real players at one grave. **Not looked at yet:** coal, hand car, tune.

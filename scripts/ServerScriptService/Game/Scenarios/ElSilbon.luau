@@ -18,6 +18,32 @@ local APART = 58 -- two places of tonight are never closer
 local GRAVE = { 40, 145 } -- from a doorstep to its closest grave
 local Notes = { 1, 1.122, 1.26, 1.335, 1.498, 1.682, 1.888 } -- do re mi
 
+local HEAPS = { 0, 1.9, -1.9 } -- where in a grave the earth lies over the first, second and third bone
+
+-- Earth over a bone, low in the grave: it shows that one lies there, and the next one still fits in
+local function cover(grave)
+	local n = (grave:GetAttribute("Bones") or 0) + 1
+	grave:SetAttribute("Bones", n)
+	local heap = ReplicatedStorage.WorkKit:FindFirstChild("HandHeap")
+	local solid = heap and heap:FindFirstChild("Solid")
+	if not (solid and HEAPS[n]) then
+		return
+	end
+	local only = RaycastParams.new()
+	only.FilterType, only.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { workspace.Terrain }
+	local at = (grave.CFrame * CFrame.new(0, 0, HEAPS[n])).Position
+	local ground = workspace:Raycast(at + Vector3.new(0, 3, 0), Vector3.new(0, -9, 0), only)
+	if not ground then
+		return
+	end
+	local p = solid:Clone()
+	p:ClearAllChildren()
+	p.Name, p.Size, p.Material, p.Color = "BoneEarth", Vector3.new(2.9, 1.3, 2.6), Enum.Material.Mud, Color3.fromRGB(94, 60, 40)
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+	p.CFrame = CFrame.new(ground.Position + Vector3.new(0, 0.25, 0)) * grave.CFrame.Rotation * CFrame.Angles(0, n * 2.1, 0)
+	p.Parent = grave.Parent
+end
+
 local function flat(a, b)
 	return ((a - b) * Vector3.new(1, 0, 1)).Magnitude
 end
@@ -159,6 +185,7 @@ return function(kit)
 			done = function(a)
 				kit:letGo(a, true)
 				home[a] = nil
+				cover(grave)
 				jobs:did(1, grave.Position)
 			end })
 		table.insert(dug, function()
