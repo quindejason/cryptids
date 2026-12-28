@@ -663,7 +663,7 @@ return function(centre, id)
 	b:group("Costumes", function()
 		-- in the square, along the lanes, and beside doors: what the young men of the village will wear tonight. Each looks at whoever comes by. One of them has feet
 		for i, p in {
-			{ -10, 84, 200 }, { -16, 90, 215 }, { 26, 82, 160 }, { 32, 88, 140 }, { -12, 116, -30 }, { 28, 120, 30 }, { 52, 60, 180 }, { -38, 28, -80 }, { 52, 24, 90 }, { 52, -48, 150 }, { -30, -64, 180 }, { 24, -62, 190 },
+			{ -10, 84, 200 }, { -16, 90, 215 }, { 24, 90, 160 }, { 32, 88, 140 }, { -12, 116, -30 }, { 28, 120, 30 }, { 52, 60, 180 }, { -38, 28, -80 }, { 52, 24, 90 }, { 52, -48, 150 }, { -30, -64, 180 }, { 24, -62, 190 },
 			{ 78, -34, 60 }, { 88, -114, 170 }, { 46, -113, 200 }, { -78, -102, 180 }, { 105, 26, 90 }, { 104, 70, 120 }, { 36, 116, 40, true }, { -36, -64.6, 176, true }, { 105, 33, 90, true }, { -112, 146, 200, true },
 		} do
 			b:clear(p[1], p[2], 3)
@@ -748,7 +748,7 @@ return function(centre, id)
 			if i % 3 == 1 then
 				local p = ghost("SledgeRun" .. (i + 2) // 3, ONE, b:at(x, z, 0, 1))
 				p.CFrame = CFrame.lookAt(p.Position, p.Position + V3(dx, 0, dz))
-				local c = b:at(x - dz * 8.8, z + dx * 8.8, 0, 0.7) -- candles in the snow, so that you see where it goes
+				local c = b:at(x - dz * 8.8, z + dx * 8.8, 0, -0.1) -- candles in the snow, so that you see where it goes (0.7 until 28 Dec 2026: they hung over it)
 				f:lay("PuebloGoods/Candle", c)
 				f:flame(c * CF(0, 0.84, 0), 0.9, 14, 0.9)
 				b:clear(x - dz * 8.8, z + dx * 8.8, 3.5)
@@ -836,6 +836,11 @@ return function(centre, id)
 		f:raise("PaintChest", hall * CF(15, 0, -5) * deg(0, 90)) -- tools
 		local barbara = hall * CF(-15, 0, -8.4) * deg(0, -120)
 		f:raise("Shrine", barbara)
+		for _, d in b.into:GetChildren() do -- no snow on a roof that stands in a mine
+			if d.Name == "Shrine" and d.Position.Y > barbara.Y + 8.4 and d.Size.Y < 2.1 then
+				d:Destroy()
+			end
+		end
 		for k = -1, 1 do
 			f:lay("PuebloGoods/Candle", barbara * CF(k * 0.9, 0, -2))
 			f:flame(barbara * CF(k * 0.9, 0.84, -2), 0.9, 10, 0.8)
@@ -1340,6 +1345,18 @@ return function(centre, id)
 	end
 	f:seat()
 	f:diary()
+	for _, h in b.props:GetChildren() do -- no drift where somebody crawls out of a hollow log (28 Dec 2026)
+		local out = h:GetAttribute("Kind") == "Log" and h:GetAttribute("Out")
+		for _, d in typeof(out) == "CFrame" and b.scenery.Ground:GetChildren() or {} do
+			local flat = (d.Position - out.Position) * V3(1, 0, 1)
+			local wide = math.max(d.Size.X, d.Size.Z) / 2
+			if d.Name:match("^Drift%d$") and flat.Magnitude < wide then
+				local way = ((out.Position - h.Position) * V3(1, 0, 1)).Unit
+				local side = V3(-way.Z, 0, way.X) * (flat:Dot(V3(-way.Z, 0, way.X)) < 0 and -1 or 1)
+				d.Position += side * (wide + 3) - flat
+			end
+		end
+	end
 	-- White plaster and snow: at a door the windows, the garland, the door's lamp and the room behind it add up to pure white (28 Dec 2026)
 	for _, from in { b.scenery, b.props } do
 		for _, l in from:GetDescendants() do
