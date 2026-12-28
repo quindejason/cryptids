@@ -5,7 +5,9 @@
      A line of poles with two wires and small lamps runs round the valley and through both tunnels. EVERY task stands on it, so nobody has to search: follow the wire. A path runs beside it.
      x = east, z = south. The ground climbs from the south (2) to the north (30): running south is downhill, and there he sees badly.
      No tracks: on the frozen lake and the stream, on flat rocks, stone steps, planks and roofs.
-     He gets into (attribute Monster = true, his ways in: Points.Mouths): TeaHouse, BarnN, BarnE, PowderHouse, MessTent, and his den. People only: Gompa, the Houses, the Huts, the plane, the low passage out of the den.
+     He gets into every house, through every door (attribute Monster = true, his ways in: Points.Mouths), and through both ways of his den (Brady, 28 Dec 2026). Only the windows to vault are for people:
+     one each in the tea house, the monastery, the powder house and the two big Sherpa houses. The plane is too narrow for him.
+     Everybody starts at the lake in the middle, more than 95 studs from every task. Things that stand on the ground are few and large: to hide behind, to vault, to run round.
 
      In Props, for scripts:
        Slide1..6    a rockslide on the line. The part sits where the sticks go and looks at whoever stands there (-Z). Ring = its place on the ring 1..12.
@@ -38,18 +40,18 @@ end
 -- name = { model, x, z, yaw (0 = its door looks north), floor of the ground it stands on, half of its walls (x, z), all of it { x0, x1, z0, z1 }, he can get in }
 local HOUSES = {
 	TeaHouse = { "TeaHouse", -78, 78, -90, 0, 17, 19, { -20.4, 20.4, -23.5, 21.5 }, true },
-	Gompa = { "Gompa", 24, -164, 180, 0, 18, 16, { -22, 22, -22.5, 19 }, false },
+	Gompa = { "Gompa", 24, -164, 180, 0, 18, 16, { -22, 22, -22.5, 19 }, true },
 	PowderHouse = { "PowderHouse", -164, 120, -90, 0, 12, 13, { -15.5, 15.5, -17, 16 }, true },
 	BarnN = { "YakBarn", 146, -124, 90, 0, 13, 17, { -16.5, 16.5, -21, 20 }, true },
-	HouseN = { "SherpaB", 156, -166, 180, 0, 9.5, 11, { -13, 13, -16, 14 }, false },
-	HouseE = { "SherpaA", 171, 106, 90, 0, 11, 14, { -15, 15, -19, 17 }, false },
+	HouseN = { "SherpaB", 156, -166, 180, 0, 9.5, 11, { -13, 13, -16, 14 }, true },
+	HouseE = { "SherpaA", 171, 106, 90, 0, 11, 14, { -15, 15, -19, 17 }, true },
 	BarnE = { "YakBarn", 163, 154, 90, 0, 13, 17, { -16.5, 16.5, -21, 20 }, true },
-	HouseV = { "SherpaB", 110, 92, 180, 0, 9.5, 11, { -13, 13, -16, 14 }, false },
-	HouseS = { "SherpaA", 74, 100, -90, 0, 11, 14, { -15, 15, -19, 17 }, false },
-	Shepherd = { "SherpaB", 74, -40, 90, 0, 9.5, 11, { -13, 13, -16, 14 }, false },
-	HutW = { "CrewHut", -176, -26, -90, 0, 8, 7, { -10.5, 10.5, -13, 10 }, false },
-	HutE = { "CrewHut", 178, 22, 90, 0, 8, 7, { -10.5, 10.5, -13, 10 }, false },
-	HutR = { "CrewHut", 62, 172, 0, 0, 8, 7, { -10.5, 10.5, -13, 10 }, false },
+	HouseV = { "SherpaB", 110, 92, 180, 0, 9.5, 11, { -13, 13, -16, 14 }, true },
+	HouseS = { "SherpaA", 74, 100, -90, 0, 11, 14, { -15, 15, -19, 17 }, true },
+	Shepherd = { "SherpaB", 74, -40, 90, 0, 9.5, 11, { -13, 13, -16, 14 }, true },
+	HutW = { "CrewHut", -176, -26, -90, 0, 9.5, 8.5, { -12, 12, -14.5, 11.5 }, true },
+	HutE = { "CrewHut", 178, 22, 90, 0, 9.5, 8.5, { -12, 12, -14.5, 11.5 }, true },
+	HutR = { "CrewHut", 62, 172, 0, 0, 9.5, 8.5, { -12, 12, -14.5, 11.5 }, true },
 	MessTent = { "MessTent", 20, 168, 0, 0, 10, 17, { -15, 15, -18.5, 18.5 }, true },
 }
 local ORDER = { "TeaHouse", "Gompa", "PowderHouse", "BarnN", "HouseN", "HouseE", "BarnE", "HouseV", "HouseS", "Shepherd", "HutW", "HutE", "HutR", "MessTent" }
@@ -278,7 +280,7 @@ return function(centre, id)
 	local FLOOR = base(-154) + 0.1 -- of his den
 	carve({ DEN[1], -146 }, { DEN[1], -184 }, 15, 17, FLOOR - 3)
 	Terrain:FillBall(b:cf(DEN[1], FLOOR + 7.5, -176).Position, 12.5, M.Air)
-	carve({ DEN[1] + 4, -174 }, { DEN[1] + 40, -168 }, 11, 13.5, FLOOR - 3.6) -- the low passage: too low for him
+	carve({ DEN[1] + 4, -174 }, { DEN[1] + 42, -168 }, 13, 18, FLOOR - 3.6) -- the second way out, high enough for him too
 	b:block(V3(34, 1, 44), b:cf(DEN[1] + 6, FLOOR - 0.6, -168), { Name = "Floor", Transparency = 1 })
 
 	local f = Forge.on(b, PACKS, { Notes })
@@ -359,7 +361,7 @@ return function(centre, id)
 				if kind then
 					local spot = cf * CF(n[2], n[3], n[4]) * (type(n[8]) == "number" and CFrame.fromMatrix(Vector3.zero, V3(n[8], n[9], n[10]), V3(n[11], n[12], n[13])) or CF())
 					table.insert(doors, { spot.X - b.centre.X, spot.Z - b.centre.Z, kind == "window" and 3.6 or n[5] / 2 + 3.5 })
-					if h[9] and n[5] > 7 and n[6] > 12 and n[3] < 2 then
+					if h[9] and n[5] > 7 and n[6] > 11 and n[3] < 2 then
 						mouth(name, spot, n[5], n[6])
 					end
 				end
@@ -423,7 +425,6 @@ return function(centre, id)
 			b:block(V3(2.6, 2.6, 2), post * CF(0, 1.6, 0), { Name = "Solid", Transparency = 1 })
 			f:lay("PlungerHandle", post * CF(0, 2.9, 0), 1, { name = "Handle" })
 		end)
-		stand("Reel", w[1] + (i == 1 and -9 or 11), w[2] + 9, i * 70, -0.1, 4)
 	end
 	task.wait()
 
@@ -611,7 +612,6 @@ return function(centre, id)
 		for _, p in { { -156, -101, 20 }, { -171, -121, 90 }, { -140, -139, 60 } } do
 			stand("IceLow", p[1], p[2], p[3], -0.2, 6)
 		end
-		stand("Ladder", -157, -122, 60, 0.1, 4)
 		standing(b:at(-154, -138, 0, 0.05), 20, 1)
 	end)
 
@@ -625,8 +625,6 @@ return function(centre, id)
 		b:clear(-16, 24, 12)
 		stand("PlaneWing", 20, 34, 70, -0.1, 10)
 		standing(tail * CF(0, 2, 6), 22, 1.2)
-		f:raise("PuebloGoods/Trunk", b:at(2, 4, 40, -0.1))
-		f:raise("PineGear/Crate", b:at(35, 28, 70, -0.1))
 		for _, p in { { -22, -6, 30 }, { 40, -4, 110 } } do
 			stand("IceLow", p[1], p[2], p[3], -0.3, 6)
 		end
@@ -641,13 +639,10 @@ return function(centre, id)
 			standing(cf * CF(-2.4, 0.1, 2), 22, 1.3)
 			f:raise("PineGear/Chest", cf * CF(2.6, 0.05, 2.6) * deg(0, 0))
 		end
-		stand("Theodolite", -74, -14, 30, -0.05, 3)
 		stand("Supplies", -100, -22, 96, -0.1, 6)
 		stand("Supplies", -58, -66, 20, -0.1, 6)
-		stand("DogSled", -112, -72, 60, -0.05, 6)
 	end)
 	b:group("BaseCamp", function()
-		stand("Radio", 44, 160, 30, -0.05, 3)
 		stand("Supplies", 40, 184, 80, -0.1, 6)
 		stand("Supplies", -4, 160, 100, -0.1, 6)
 		stand("CrateStack", 52, 154, 10, -0.1, 5)
@@ -655,17 +650,11 @@ return function(centre, id)
 		f:raise("Pyramid", cf)
 		b:clear(94, 160, 13)
 		standing(cf * CF(-2.4, 0.1, 2), 22, 1.3)
-		stand("PineGear/CampFire", 48, 138, 0, -0.1, 5)
-		stand("PineGear/Sacks", 6, 144, 40, -0.1, 4)
-		f:lay("Tins", b:at(34, 150, 30, 0))
 	end)
 	b:group("Quarry", function()
 		stand("Drill", -146, 142, 70, -0.05, 5)
-		stand("Reel", -150, 156, 10, -0.05, 4)
 		stand("MineCart", -122, 148, 20, -0.05, 5)
-		stand("DynamiteBox", -148, 98, 200, -0.05, 4)
-		stand("PineGear/WheelBarrow", -132, 132, 60, -0.05, 4)
-		for i, p in { { -176, 152, 1.1 }, { -160, 160, 1.2 }, { -146, 172, 1 }, { -118, 166, 0.9 } } do
+		for i, p in { { -176, 152, 1.7 }, { -156, 164, 1.9 }, { -118, 168, 1.5 } } do
 			stand(i % 2 == 0 and "RockSnow1" or "RockSnow3", p[1], p[2], i * 60, -0.6, 7, { s = p[3] })
 		end
 		lamp(-136, 112, 0, 28)
@@ -688,12 +677,34 @@ return function(centre, id)
 			end
 		end
 	end
+	local walls, roosts = {}, 0
 	b:group("Holy", function()
 		for _, p in { { 60, -96, 0 }, { -8, -76, 45 }, { 80, 52, 20 } } do
 			stand("Chorten", p[1], p[2], p[3], -1.2, 10)
 		end
 		for _, p in { { 38, -86, 100 }, { 34, -74, 100 }, { 70, -72, 10 }, { 92, -92, 60 }, { -28, -104, 160 }, { 62, 26, 80 }, { -54, 32, 120 }, { 2, -130, 70 } } do
-			stand("Mani", p[1], p[2], p[3], -0.2, 6)
+			local cf = stand("Mani", p[1], p[2], p[3], -0.2, 6)
+			table.insert(walls, cf)
+		end
+		-- choughs, the black birds of these mountains: they sit on the praying walls and fly up when somebody runs past (Game/Roosts), whoever it is
+		local on = RaycastParams.new()
+		on.FilterType, on.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { b.map }
+		for i, cf in walls do
+			local seats = {}
+			for _, x in { -2.6, -0.7, 2.1 } do
+				local hit = workspace:Raycast((cf * CF(x + b:r(-0.3, 0.3), 12, b:r(-0.2, 0.2))).Position, V3(0, -14, 0), on)
+				if hit then
+					table.insert(seats, hit.Position)
+				end
+			end
+			if #seats > 1 then
+				roosts += 1
+				local part = ghost("Roost" .. roosts, ONE, CF(cf.X, seats[1].Y + 0.6, cf.Z))
+				for k, q in seats do
+					local a = K.put("Attachment", { Name = "Seat" .. k }, part)
+					a.WorldCFrame = CF(q) * CFrame.Angles(0, b:r(-0.7, 0.7) + i, 0)
+				end
+			end
 		end
 		for _, p in { { -6, -139 }, { 54, -137 }, { 114, -60 }, { -46, 62 } } do
 			stand("FlagMast", p[1], p[2], b:r(0, 360), -0.3, 3)
@@ -701,9 +712,6 @@ return function(centre, id)
 		flags(-6, -139, 20, 54, -137, 20, false, true)
 		flags(60, -96, 18, 36, -92, 13, true)
 		flags(-46, 62, 19, -16, 84, 13, true)
-		for _, p in { { -120, -16 }, { -60, -100 }, { 30, -66 }, { 124, -40 }, { 69, 65 }, { -24, 60 }, { -92, 40 }, { -150, -84 } } do
-			stand("Cairn", p[1], p[2], b:r(0, 360), -0.2, 3)
-		end
 	end)
 	b:group("Village", function()
 		local function wall(x, z, yaw, n) -- a field wall, gaps in it to run through
@@ -727,11 +735,8 @@ return function(centre, id)
 		wall(-50, 100, 0, 2)
 		wall(-94, 50, 0, 2)
 		stand("TirolThings/WoodStack", 98, 104, 90, -0.1, 5)
-		stand("TirolThings/Trough", 152, 130, 30, -0.1, 4)
 		stand("TirolThings/Well", 92, 126, 0, -0.1, 5)
-		stand("TirolThings/Sledge", 84, 143, 40, -0.05, 5)
 		stand("TirolThings/WoodStack", -34, 104, 90, -0.1, 5)
-		stand("PineGear/ChopBlock", -37, 98, 30, -0.1, 3)
 		stand("Privy", 129, 99, 200, -0.1, 6)
 		stand("Privy", -106, 94, 170, -0.1, 6)
 		stand("Privy", 139, -163, 90, -0.1, 6)
@@ -744,8 +749,8 @@ return function(centre, id)
 	b:group("Wands", function() -- canes with a red rag along the way over the open pass
 		for _, w in { WAYS[4], WAYS[5], WAYS[6], WAYS[7], WAYS[9], WAYS[10], WAYS[11] } do
 			local d = V3(w[3] - w[1], 0, w[4] - w[2])
-			for k = 1, math.floor(d.Magnitude / 17) do
-				local q = V3(w[1], 0, w[2]) + d.Unit * (k * 17 - 6) + V3(-d.Unit.Z, 0, d.Unit.X) * (w[5] + 1)
+			for k = 1, math.floor(d.Magnitude / 26) do
+				local q = V3(w[1], 0, w[2]) + d.Unit * (k * 26 - 13) + V3(-d.Unit.Z, 0, d.Unit.X) * (w[5] + 1)
 				if stream(q.X, q.Z) > 6 and b:free(q.X, q.Z, 1) then
 					f:lay("TrailWand", b:at(q.X, q.Z, b:r(0, 360), -0.2) * deg(b:r(-5, 5), 0, b:r(-5, 5)), 1, { shadow = false })
 				end
@@ -778,10 +783,10 @@ return function(centre, id)
 			for _, t in { 0.25, 0.6 } do
 				local d = V3(w[3] - w[1], 0, w[4] - w[2]).Unit
 				local x, z = w[1] + (w[3] - w[1]) * t - d.Z * (w[5] + 6.5), w[2] + (w[4] - w[2]) * t + d.X * (w[5] + 6.5)
-				if laid < 26 and way(x, z) > 4.6 and b:free(x, z, 6) and anyHouse(x, z) > 5 and stream(x, z) > 9 and lake(x, z) > 8 and edge(x, z) < -14 and den(x, z) > 6 then
+				if laid < 16 and way(x, z) > 4.6 and b:free(x, z, 6) and anyHouse(x, z) > 5 and stream(x, z) > 9 and lake(x, z) > 8 and edge(x, z) < -14 and den(x, z) > 6 then
 					laid += 1
-					f:raise("FlatRock", b:at(x, z, b:r(0, 360), 0.05), { s = b:r(0.75, 1) })
-					b:clear(x, z, 6)
+					f:raise("FlatRock", b:at(x, z, b:r(0, 360), 0.05), { s = b:r(1, 1.25) })
+					b:clear(x, z, 8)
 				end
 			end
 		end
@@ -902,13 +907,10 @@ return function(centre, id)
 		wood(24, "Spruce3", 0.75, 1, low)
 		wood(20, "Birch1", 0.75, 0.95, low)
 		wood(18, "Birch3", 0.75, 0.95, low)
-		wood(34, "SpruceYoung", 0.7, 1.2, function(x, z)
+		wood(22, "SpruceYoung", 1, 1.4, function(x, z)
 			return z > 0
 		end)
-		wood(36, "SpruceChild", 0.8, 1.5, function(x, z)
-			return z > -40
-		end)
-		wood(24, "BirchYoung", 0.8, 1.2, low)
+		wood(12, "BirchYoung", 1, 1.3, low)
 		wood(16, "BlackDead", 0.7, 0.9, function(x, z)
 			return z > -60 and z < 90
 		end)
@@ -930,34 +932,32 @@ return function(centre, id)
 		local any = function()
 			return true
 		end
-		patch(60, 4.5, function(x, z)
-			return way(x, z) > 3
+		patch(24, 9, function(x, z)
+			return way(x, z) > 7
+		end, function(x, z) -- boulders as high as a person and more: to break his sight and to run round
+			local s = b:r(1.5, 2.1)
+			f:raise(b:pick({ "RockSnow1", "RockSnow3" }), b:at(x, z, b:r(0, 360), -0.5 * s), { s = s })
+			b:clear(x, z, 10)
+		end)
+		patch(46, 4, function(x, z)
+			return way(x, z) > 1 -- never on a path
 		end, function(x, z)
-			f:raise(b:pick({ "RockSnow1", "RockSnow2", "RockSnow2", "RockSnow3" }), b:at(x, z, b:r(0, 360), -0.5), { s = b:r(0.6, 1.2) })
-			b:clear(x, z, 5)
+			drift(x, z, b:r(0.9, 1.5), b:r(0.6, 1))
 		end)
-		patch(110, 1.5, any, function(x, z)
-			drift(x, z, b:r(0.45, 0.95), b:r(0.5, 1))
-		end)
-		patch(120, 0.5, any, function(x, z)
+		patch(70, 0.5, any, function(x, z)
 			f:lay("DryStalks", lies(x, z, b:r(0, 360), -0.1), b:r(0.7, 1.4), { shadow = false, soft = true })
 		end)
-		patch(30, 3, function(_, z)
-			return z > 0
+		patch(20, 3, function(x, z)
+			return z > 0 and way(x, z) > 2
 		end, function(x, z)
-			f:lay("Alder", lies(x, z, b:r(0, 360), -0.15), b:r(0.6, 1), { soft = true })
+			f:lay("Alder", lies(x, z, b:r(0, 360), -0.15), b:r(0.9, 1.2), { soft = true })
 			b:clear(x, z, 3)
-		end)
-		patch(16, 3, function(_, z)
-			return z > 40
-		end, function(x, z)
-			f:raise("StumpSnow", b:at(x, z, b:r(0, 360), -0.2), { s = b:r(0.8, 1.2) })
 		end)
 	end)
 
 	---------------------------------------------------------------- where people, things and cameras go
-	local starts = { SurvivorSpawns = { 34, 98, 5, 5, "CryptidSpawn,CryptidSpawn2" }, SurvivorSpawnsB = { 104, 32, 5, 5, "CryptidSpawn,CryptidSpawn3" }, SurvivorSpawnsC = { -44, 78, 5, 5, "CryptidSpawn,CryptidSpawn2" } }
-	for name, v in starts do -- three places to start, so that no two rounds begin alike. Starts = where he may begin then
+	local starts = { SurvivorSpawns = { 48, 22, 5, 5, "CryptidSpawn,CryptidSpawn3" }, SurvivorSpawnsB = { -48, -18, 5, 5, "CryptidSpawn2,CryptidSpawn3" }, SurvivorSpawnsC = { -46, 36, 5, 5, "CryptidSpawn,CryptidSpawn2" } }
+	for name, v in starts do -- three places to start round the lake, so that no two rounds begin alike, all of them far from every task (Brady, 28 Dec 2026). Starts = where he may begin then
 		local folder = b.points:FindFirstChild(name) or K.put("Folder", { Name = name }, b.points)
 		folder:SetAttribute("Starts", v[5])
 		for i = 1, 10 do
