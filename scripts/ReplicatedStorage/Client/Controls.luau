@@ -102,12 +102,6 @@ function Controls.start()
 			Action:FireServer("Ability", Chain.value())
 		end
 	end)
-	c:WaitForChild("Second").Pressed:Connect(function() -- the second ability, for whoever has one
-		local char, info = View.char(), View.info()
-		if info and info.Second and not View.calling and char and (char:GetAttribute("SecondReadyAt") or 0) <= workspace:GetServerTimeNow() then
-			Action:FireServer("Second")
-		end
-	end)
 	c.Ability.Released:Connect(function()
 		Calls.ability(false)
 	end)

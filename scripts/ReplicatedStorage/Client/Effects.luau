@@ -348,9 +348,6 @@ end
 function On.Tear(monster) -- the Skinwalker in somebody's skin: it is about to jump out (Client/Pounce)
 	Pounce.tears(monster)
 end
-function On.Crouched(monster)
-	Pounce.crouches(monster)
-end
 function On.Pounce(monster, how)
 	Pounce.leaps(monster, how)
 end
@@ -769,6 +766,8 @@ function On.Second(monster, id)
 				shakeFrom(rootOf(monster).Position, 110, 0.8)
 			end
 		end)
+	elseif id == "Double" then
+		Pounce.crouches(monster)
 	elseif id == "ElSilbon" then
 		Bodies.play(monster, "Chill", 0.9 / View.Config.Cryptids.ElSilbon.Second.Windup)
 		cast[monster] = Sounds.at("SilbonLoud", rootOf(monster), 1.2, 140, 0.6)

@@ -288,8 +288,6 @@ end
 function Combat.hit(c, s) -- a blow that isn't a swing (Game/Pounce)
 	(s.hurt and startKill or hurt)(c, s)
 end
-Combat.seconds = {} -- the second abilities, one for each monster: id -> function(c). The key: Game/Round, Actions.Second
-
 local TOUCH = Swings.touch
 local HISTORY = 0.7
 function Combat.remember(now) -- every frame, from Round
@@ -506,7 +504,7 @@ end
 -- quiet: a pounce asks again and again, and only what it really catches counts.
 function Combat.attack(c, quiet, low)
 	local now = os.clock()
-	if c.mask and Combat.burst and not quiet and canAct(c, now) then -- the Skinwalker jumps out of the skin it wears
+	if c.mask and Combat.burst and not quiet and canAct(c, now) then -- the Skinwalker jumps out of the skin it wears (Game/Pounce)
 		return Combat.burst(c)
 	end
 	if not canAct(c, now) or now < c.attackAt or c.gliding or c.mask then
@@ -608,6 +606,7 @@ local function lands(c, o)
 		c.char:SetAttribute("Casting", nil)
 	end
 end
+Combat.begins, Combat.lands = begins, lands
 function Combat.cancel(c)
 	local o, now = c.cast, os.clock()
 	if not o or now - o.from < 0.15 then -- one key press that came twice

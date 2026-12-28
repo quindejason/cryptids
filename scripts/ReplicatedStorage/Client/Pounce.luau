@@ -1,7 +1,7 @@
 --[[ What everybody sees when the Skinwalker throws itself at somebody (rules: Game/Pounce).
        Pounce.tears(char)        it wears somebody and is about to jump out: the borrowed body shakes, its arms are flung wide, the head goes back
        Disguise.burst(char)      it tears: the empty skin takes the place of the borrowed body and falls over backwards, and its own body jumps out of it
-       Pounce.crouches(char)     the Lunge: down on all fours
+       Pounce.crouches(char)     the Lunge: down on all fours (Client/Effects, On.Second)
        Pounce.leaps(char, how)   it is in the air. My own body is moved from here (Shared/Spring)
        Pounce.shake(dt)          every frame, after Client/Bodies
      The empty skin (quindejason, 28 Dec 2026: "i was to see the empty skin carcass on the ground and its like looks like loose skin") is ReplicatedStorage.EmptySkin, made by
@@ -18,7 +18,6 @@ local Disguise = require(script.Parent.Disguise)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
 local Spring = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Spring"))
-local Data = ReplicatedStorage:WaitForChild("Cinema"):WaitForChild("EmptySkin")
 
 local Pounce = {}
 local FLAT = Vector3.new(1, 0, 1)
@@ -93,8 +92,8 @@ end
 
 ---------------------------------------------------------------- the empty skin
 local clip
-local function read()
-	local raw = require(Data)
+local function read(data)
+	local raw = require(data)
 	local all, rest = EncodingService:Base64Decode(buffer.fromstring(raw.data)), EncodingService:Base64Decode(buffer.fromstring(raw.rest))
 	clip = { n = raw.n, bones = raw.bones, fps = raw.fps, rows = {} }
 	local function num(b, i)
@@ -122,11 +121,12 @@ local HEAD = CFrame.new(0, 3.36 + 1, 0) * deg(16) * CFrame.new(0, 0.6, 0.1) -- w
 local function drop(mask)
 	local master = ReplicatedStorage:FindFirstChild("EmptySkin")
 	local root = mask and mask.PrimaryPart
-	if not master or not root then
+	local data = ReplicatedStorage.Cinema:FindFirstChild("EmptySkin")
+	if not master or not root or not data then
 		return
 	end
 	if not clip then
-		read()
+		read(data)
 	end
 	ground.FilterDescendantsInstances = View.actors()
 	local floor = workspace:Raycast(root.Position, Vector3.new(0, -12, 0), ground)

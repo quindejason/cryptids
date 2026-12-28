@@ -4,9 +4,7 @@
                      it jumps out. The empty skin stays where it stood. This replaces the older rule that it can't hit anybody in disguise. Whoever is close hears and sees it
                      coming for Windup seconds, and it is itself afterwards, with the full wait for the next face.
      Whoever the leap touches is hurt, or caught if they were hurt already, like any other blow. Numbers: Shared/Config, Cryptids.Double Second and Burst.
-     What it looks like: Client/Pounce. Scenarios/Double starts it.
-     The slot for second abilities is for every monster: Combat.seconds.<Id> = function(c). It is asked when the key is pressed (Game/Round, Actions.Second), and when it is ready
-     again stands in SecondReadyAt on the body, as Game/Scent has it. ]]
+     What it looks like: Client/Pounce. Scenarios/Double starts it. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config)
@@ -79,18 +77,19 @@ local function leap(c, o, how)
 	end
 end
 
+-- The key: Game/Combat, Combat.second. It does the waits
 function Pounce.lunge(c)
-	local o, now = Config.Cryptids.Double.Second, os.clock()
-	if c.mask or not Combat.free(c, now) or now < (c.secondAt or 0) then
+	local o = Config.Cryptids.Double.Second
+	if c.mask then
 		return false
 	end
-	c.secondAt = now + o.Cooldown
-	c.char:SetAttribute("SecondReadyAt", workspace:GetServerTimeNow() + o.Cooldown)
-	c.abilityAt = math.max(c.abilityAt, now + o.Between) -- never both one after the other
-	c.char:SetAttribute("AbilityReadyAt", workspace:GetServerTimeNow() + c.abilityAt - now)
 	c.windup = true
-	Effect:FireAllClients("Crouched", c.char)
+	local cast = Combat.begins(c)
 	task.delay(o.Windup, function()
+		if cast.stopped then
+			return
+		end
+		Combat.lands(c, cast)
 		if able(c) then
 			leap(c, o, "Lunge")
 		else
@@ -98,6 +97,19 @@ function Pounce.lunge(c)
 		end
 	end)
 	return true
+end
+
+local function bot(c) -- somebody a little too far for a blow, and nothing in between
+	if c.mask or math.random() > 0.12 or os.clock() < (c.secondAt or 0) then
+		return false
+	end
+	for _, s in Actors.survivors() do
+		local d = (s.root.Position - c.root.Position).Magnitude
+		if d > 9 and d < 16 and not s.hidden and not s.beingKilled and Combat.clearView(c, s) then
+			return Combat.second(c)
+		end
+	end
+	return false
 end
 
 function Pounce.burst(c)
@@ -113,7 +125,7 @@ function Pounce.burst(c)
 		Disguise.drop(c, "burst")
 		c.turning = nil -- it doesn't have to unfold
 		local now = os.clock()
-		c.secondAt = math.max(c.secondAt or 0, now + o.Between)
+		c.secondAt = math.max(c.secondAt or 0, now + Config.Apart)
 		c.char:SetAttribute("SecondReadyAt", workspace:GetServerTimeNow() + c.secondAt - now)
 		leap(c, o, "Burst")
 	end)
@@ -121,13 +133,11 @@ function Pounce.burst(c)
 end
 
 function Pounce.start(kit)
-	local c = Actors.cryptid()
-	c.secondAt = 0
-	c.char:SetAttribute("SecondReadyAt", 0)
-	Combat.seconds.Double, Combat.burst = Pounce.lunge, Pounce.burst
+	Combat.burst = Pounce.burst
 	kit.map.Destroying:Once(function()
 		Combat.burst = nil
 	end)
 end
+Combat.Second.Double = { start = Pounce.lunge, bot = bot }
 
 return Pounce

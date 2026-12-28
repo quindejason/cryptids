@@ -140,6 +140,6 @@ RunService:BindToRenderStep("CryptidsDisguise", Enum.RenderPriority.Camera.Value
 RunService.PreSimulation:Connect(function(dt)
 	Film.move()
 	Bodies.step(dt)
-	Pounce.shake(dt)
+	Pounce.shake()
 	Herd.step(dt)
 end)

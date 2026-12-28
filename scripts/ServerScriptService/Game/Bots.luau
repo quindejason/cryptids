@@ -370,9 +370,6 @@ function Bots.cryptid(actor, kit)
 				if actor.mask and d < 11 then -- out of the skin, at them
 					face(actor, target.root.Position)
 					Combat.attack(actor)
-				elseif not actor.mask and d > 10 and d < 17 and math.random() < 0.1 and Combat.seconds.Double and Combat.clearView(actor, target) then
-					face(actor, target.root.Position)
-					Combat.seconds.Double(actor)
 				elseif actor.mask and d > 65 or not actor.mask and d > 30 and d < 50 and os.clock() - (actor.chasedAt or 0) > 6 and math.random() < 0.05 then
 					Combat.ability(actor)
 				end
