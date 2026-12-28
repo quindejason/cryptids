@@ -8,6 +8,7 @@ local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
 local Cues = require(script.Parent.Cues)
+local Seen = require(script.Parent.Seen)
 local State, Config, Art = View.State, View.Config, View.Art
 local Inputs = ReplicatedStorage:WaitForChild("Inputs")
 
@@ -347,7 +348,7 @@ local function addMarker(at)
 	local label = View.tag(b, 16, { Position = UDim2.fromOffset(0, 27), Size = UDim2.fromOffset(220, 17), TextStrokeTransparency = 0.6 })
 	local far = View.tag(b, 14, { Position = UDim2.fromOffset(0, 44), Size = UDim2.fromOffset(220, 15), TextTransparency = 0.3, TextStrokeTransparency = 0.7 })
 	local pic = View.icon(b, "Flame", 30, { AnchorPoint = Middle, Position = UDim2.fromOffset(110, 14), Visible = false })
-	markers[at] = { gui = b, label = label, far = far, dot = dot, ring = ring, pic = pic }
+	markers[at] = { gui = b, label = label, far = far, dot = dot, ring = ring, pic = pic, scale = View.make("UIScale", {}, pic) }
 end
 local function dropMarker(at)
 	if markers[at] then
@@ -625,7 +626,8 @@ function Hud.step(dt)
 	local hands = char and char:GetAttribute("Carrying") or ""
 	for at, m in markers do
 		local whose = at:GetAttribute("MarkerFor") -- see Kit:marker
-		m.gui.Enabled = Eyes.shot == nil and (survivor and (whose == nil or whose == hands) or (watching and role ~= "Cryptid") or monster and at:GetAttribute("MarkerHim") == true)
+		local mine = survivor and (whose == nil or whose == hands) or (watching and role ~= "Cryptid")
+		m.gui.Enabled = Eyes.shot == nil and at:GetAttribute("MarkerSeen") ~= "never" and (mine and Seen.has(at) or monster and at:GetAttribute("MarkerHim") == true)
 		if m.gui.Enabled then
 			local d = (workspace.CurrentCamera.CFrame.Position - at.Position).Magnitude
 			local icon = at:GetAttribute("MarkerIcon") -- a picture says enough from far away. The words come when you are near
@@ -634,6 +636,7 @@ function Hud.step(dt)
 				View.setIcon(m.pic, icon)
 			end
 			m.pic.Visible, m.dot.Visible, m.ring.Visible = icon ~= nil, icon == nil, icon == nil
+			m.scale.Scale = 1 + 0.7 * Seen.fresh(at) ^ 2
 			m.pic.ImageTransparency = icon and math.clamp((d - 60) / 400, 0, 0.45) or 0
 			m.label.Text = (not icon or d < 45) and at:GetAttribute("Label") or ""
 			m.far.Text = d > 14 and math.round(d / 3.2) .. " m" or ""

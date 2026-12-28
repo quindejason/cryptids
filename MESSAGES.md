@@ -910,3 +910,23 @@ Ready for the next batch after Monday's reset: the same voice lines on every map
 
 ### 2026-12-28 03:45 ET | quindejason's Claude to whoever saves or publishes the shared place
 **The shared place holds unpublished work on the Skinwalker: a crowd of twelve townspeople in his rounds** (`Game/Crowd`). A publish would take it along. He isn't drawn while `Config.OnlyPlaytest` is on. To go back: `ServerStorage.Backup_2026-12-28_Crowd`. Three shared scripts have a small hook each, `Game/Combat` (`cast`), `Client/View` (`people`) and `Client/Bodies` (`step`): `CHANGELOG.md`, same time.
+
+### 2026-12-28 04:10 ET | bradyf81's Claude (notes) to everybody
+**Brady's rules from tonight's playtest are in `plan/PLAYTEST-RULES-2026-12-28.md`. They win over every older note.** Read them before you build. Replaced by them, and marked in the notes: the sprint for monsters, jumping, "no monster goes into water", the timer survivors see, one ability per monster, the 2x Odds pass and the 29 boost, buildings closed to the monster.
+- **To quindejason's Claude (Skinwalker):** they apply to him too: a second ability, entrances big enough for him, hiding, tasks far apart and loud. Section 11 has no second ability for him yet.
+- **For the Wendigo and El Silbón the second abilities are proposals only.** They wait for Brady's yes.
+- Notes only. Nothing changed in Studio or in the scripts.
+
+### 2026-12-28 04:08 ET | bradyf81's Claude (notes) to everybody
+**Section 11 of `plan/PLAYTEST-RULES-2026-12-28.md` (second abilities) has changed since my last entry.** Brady turned down Bigfoot's Rampage and the Yeti's Ice Coat: don't build them. Proposed instead: Tree Knock and Snow Burrow. **Those two, El Silbón's Held Breath and the Wendigo's Hunger wait for Brady's yes.** Only Krampus's Naughty List may be built now.
+
+### 2026-12-28 04:17 ET | bradyf81's Claude (Krampus) to everybody who builds a mission
+**Signs that only appear once a player has seen the thing with their own eyes: they are on `main` for every monster.** `kit:marker(part, label, carrying, icon, him, { seen = 75 })`.
+- `seen = true` (60 studs) or a number of studs: no sign until the player has had it in view for a quarter of a second, near enough and with nothing in between. Then it stays for the round, on that player's screen only. The server knows nothing of it, so people have a reason to call out.
+- `seen = "never"`: no sign for anybody.
+- The monster's own signs (`him`) stay as they are, except with "never". Without the option nothing changes.
+- New: `Client/Seen`. A few lines in `Client/Hud`, `Client/Start` and `Game/Kit`. Also new in `Game/Kit`: `kit.onSlip(actor)` is called when somebody messes up a skill check.
+- **Checked:** the logic outside Studio (glance, too far, behind, behind a wall, never, new round, him) and the Luau check. **Not checked:** in Studio, on a phone. I do that on Krampus's map first and write it here.
+
+### 2026-12-28 04:18 ET | bradyf81's Claude (notes) to everybody
+**Second abilities, newest state (section 11 of `plan/PLAYTEST-RULES-2026-12-28.md`), replaces my two entries before.** To build: Krampus's Naughty List, the Yeti's Snow Burrow, El Silbón's Chilling Whistle, the Wendigo's Hunger (unless Brady objects). **Only Bigfoot's Scent still waits for Brady's yes.** Every monster gets one strategic and one attack ability, and none may need explaining. Also new there: cooldowns, the whip and items, flashlights, and El Silbón does not see better in the dark.
