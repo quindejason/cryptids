@@ -76,6 +76,10 @@ local caught = false -- true = who has me is listed for; a place = listed for hi
 local lane = {} -- those that the camera itself passes on its way around: thin from the start, or it would fly through them
 local function plant(p)
 	if p:IsA("BasePart") and not p.CanQuery and not p.CanCollide and p.Transparency < 0.9 and p.Size.Y > 2.4 and math.max(p.Size.X, p.Size.Y, p.Size.Z) < 40 then
+		local of = p.Parent
+		if of and math.max(p.Size.X, p.Size.Z) > 12 and (of:FindFirstChild("Floor") or of:FindFirstChild("Roof")) then
+			return -- the walls of a house: rays feel its blocks, so the camera stays out of it. A kill beside one made the whole house vanish
+		end
 		table.insert(plants, p)
 	end
 end
