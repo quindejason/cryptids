@@ -128,7 +128,7 @@ do
 		elseif d:IsA("Decal") then -- a Texture is one too
 			add(d, d.Texture)
 		elseif d:IsA("SurfaceAppearance") then
-			add(d, d.ColorMap)
+			add(d, d.ColorMapContent.Uri or "") -- ColorMap itself may only be read by plugins: the script stopped there and the screen never went away
 		end
 	end
 end
