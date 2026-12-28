@@ -209,6 +209,23 @@ local function closed(key)
 	return #list >= V.Times
 end
 
+-- Whatever can be climbed can't be walked over: a wall only this body feels, along its front (Brady, 28 Dec 2026: "not walk up and over a bench")
+local rail = View.make("Part", { Name = "Rail", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.new(4, 5, 0.3), CollisionGroup = "Default" }, nil)
+local railAt = 0
+local function block(root, hum)
+	if os.clock() < railAt then
+		return
+	end
+	railAt = os.clock() + 0.05
+	local way = hum.MoveDirection * FLAT
+	local at = way.Magnitude > 0.1 and Vault.find(root, hum, way.Unit)
+	if at then
+		rail.CFrame = CFrame.lookAlong(at.front * FLAT + UP * (at.sill + 1.2) + at.into * 0.2, at.into)
+		rail.Parent = workspace
+	end
+	rail.CanCollide = at and true or false
+end
+
 function Vault.step()
 	local char = View.char()
 	local root = char and char.PrimaryPart
@@ -216,9 +233,10 @@ function Vault.step()
 	local can = root and hum and not going and View.playing() and View.role() == "Survivor" and not View.menu and not View.tapping and not View.holding and not root.Anchored
 		and not (char:GetAttribute("Seat") or char:GetAttribute("Aboard") or char:GetAttribute("ChainLeft") or char:GetAttribute("BeingKilled"))
 	if not can then
-		seen, gui.Enabled = nil, false
+		seen, gui.Enabled, rail.CanCollide = nil, false, false
 		return
 	end
+	block(root, hum)
 	if os.clock() > lookAt then
 		lookAt = os.clock() + (os.clock() - pressed < 0.3 and 0 or 0.07)
 		local look = workspace.CurrentCamera.CFrame.LookVector * FLAT

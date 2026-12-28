@@ -17,6 +17,7 @@ local V3 = Vector3.new
 local FLAT = V3(1, 0, 1)
 
 local STEP = 2 -- studs between two looks at the ground
+local EDGE = 80 -- how far past the last prop it looks: a flat beach goes on for a while before it gets deep
 local OVER, UNDER = 26, 5 -- how far the walls stand over the water and under it: from a high bank it would come down behind a low one
 local LOW = 8 -- a bridge lower than this over the water is dry land, nothing gets under it. Under a higher one the walls go on, up to its boards
 
@@ -41,7 +42,7 @@ local function area(map) -- all of the map where something is
 			end
 		end
 	end
-	return x0 - 30, x1 + 30, z0 - 30, z1 + 30, high + 60
+	return x0 - EDGE, x1 + EDGE, z0 - EDGE, z1 + EDGE, high + 60
 end
 
 local function scan(s)
