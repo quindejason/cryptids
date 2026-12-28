@@ -106,7 +106,9 @@ function Combat.look()
 		end
 		local distance, dot = facing(c, s)
 		local smoke = now < (s.smokeUntil or 0) and distance > 8 -- Game/Charms
-		if not (s.hidden and not s.found) and not smoke and distance < Chase.Near * 1.8 and (dot > -0.2 or distance < 12) and clearView(c, s) then
+		if s.pulled then -- it has them by the shoulder (Game/Hides.rip): without this they read "You got away" in its hands
+			s.seenAt = now
+		elseif not (s.hidden and not s.found) and not smoke and distance < Chase.Near * 1.8 and (dot > -0.2 or distance < 12) and clearView(c, s) then
 			s.seenAt = now
 			if not s.chaseFrom and distance < Chase.Near and dot > 0.5 and c.root.AssemblyLinearVelocity.Magnitude > 6 then
 				s.chaseFrom, s.chaseGap = now, distance

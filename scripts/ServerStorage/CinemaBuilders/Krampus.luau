@@ -1359,6 +1359,15 @@ return function(centre, id)
 	end
 	f:seat()
 	f:diary()
+	-- White plaster and snow: at a door the windows, the garland, the door's lamp and the room behind it add up to pure white (28 Dec 2026)
+	for _, from in { b.scenery, b.props } do
+		for _, l in from:GetDescendants() do
+			local n = l:IsA("Light") and l.Parent.Name
+			if n and (n == "Window" or n == "Bulb" or n:match("^Lamp%d") or n:match("^Home%d")) then
+				l.Brightness *= 0.5
+			end
+		end
+	end
 	return b:finish() .. (" Missing models: %s. Hides %d, boxes %d, items %d, flares %d, trees %d, topples %d, ground %d, boots %d, doors %d, mouths %d"):format(
 		table.concat(missing, ", "), b.hides or 0, f.boxes, #b.points.Items:GetChildren(), #flares, #trunks, topples, grown, boots, waiting, #mouths:GetChildren())
 end

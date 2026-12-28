@@ -58,14 +58,41 @@ See the list at the end, newest first.
 - [x] Lamps at boots, doors and shrines much weaker: with a torch beside them the snow was pure white. Hints stand above the skill check while somebody holds a job (`Client/Hud`, shared). No "Climb over" in closing films (`Client/Vault`, shared).
 - [x] Bots, chain with more time to break free: 7: 217 s, 3 left through the bell. 4: all 10 jobs, all lost at the bell. 2: 144 s, 3 of 6 jobs, nobody left. Bots don't dodge, hide or run away in time: don't tune from them alone.
 
-**Next, in this order:**
-1. Finisher and a basket for a whole player, birch out of the middle of his picture, `Acts.Pull` and `Acts.PullLow` (in Blender, being made).
-2. Bot rounds with 2, 4 and 7 once more, then the numbers.
-3. `DevTools.Blocked` on the map (fence and drift at the sleigh).
-4. Hand over: `CHANGELOG`, `STATE`, `MESSAGES`, `krampus-map.md`, release the claim.
+**10:30 ET to the end:**
+- [x] Finisher and basket: a whole player goes into the basket (`Client/Bodies`: a monster's act `Caught` moves the joints of the one it holds). Seen from his side and from the victim's, in the open, on a slope, at a house wall, beside a tree, at phone size. Fixed on the way: the victim flashing up beside him at the end (the client hides them at once), the picture going black before the inside of the basket showed (`inside` 2.3), his face too dark (`FACE` in `Client/KillCam`), a whole house vanishing beside a finisher (`plant()` leaves houses alone).
+- [x] Dragging out: `Acts.Pull` and `Acts.PullLow` with his own view (`art/source/krampus/{moves,view}.py`), times of `Shared/Drag`.
+- [x] White house walls: nine weak lamps added up at a door once its present is delivered (door lamp, room lamp, boots, garland, windows, his own night sight). Room lamp 1.5 to 0.8, door lamp 0.9 to 0.6. The clear night had a moon of 5.5, now 3.2 (`Shared/Weather`).
+- [x] `DevTools/InTheWay` over all 63 ways: steps, lamps, gates and logs to vault. Nothing had to go. It takes a third argument `top` now, for maps with terraces.
+- [x] `DevTools/Blocked`: what it still lists are bounding boxes that overlap; `Outs` lets everybody out of all 56 places.
 
 **Edit steps for the place (done in the test copy):** upload ids 100320539197393 (TirolHouses, all houses), then 122984859244001 (TirolHousesChurch, sorted over it into `TirolHouses`), 74951705111030 (KrampusList), 123072350181289 (ChainHook). `BenchTools.sort(id, name, kit)` for each, with a folder `ServerStorage.ForgeRaw` for the time being. Move `ForgeKit.KrampusList` to `ReplicatedStorage.Cinema.KrampusList` and `ForgeKit.ChainHook` to `ReplicatedStorage.Cinema.ChainHook`. Then run a copy of the folder `CinemaBuilders` and in it `Krampus` with `(Vector3.new(14000, 0, 0), "Krampus")`.
+
+**The basket (Edit, `ReplicatedStorage.Cryptids.Krampus`), belongs together with the new moves:** see "Swapping the basket" at the end.
 
 **Good to know:** `TestPeace` as an attribute on `ServerScriptService.Game` also freezes a player who is the monster. Uploads belong to the group that owns the game.
 
 **Test lessons:** `WorkBench.still()` holds the bots until the play test stops, also in later rounds: stop and start before bot rounds. The newest recording on the PC may be from another window, its file name begins with the process id of the Studio it came from.
+
+## Swapping the basket
+Upload 93614948792529 (`art/source/krampus/basket.py`). In Edit, once:
+```lua
+local m = game.ReplicatedStorage.Cryptids.Krampus
+local old, k = m.Basket, m:GetScale()
+local got = game:GetService("InsertService"):LoadAsset(93614948792529)
+local new = got:FindFirstChildWhichIsA("MeshPart", true)
+local root = m.PrimaryPart
+local turn = (root.CFrame:Inverse() * old.CFrame).Rotation
+new.Name, new.Size = "Basket", Vector3.new(5.279, 5.165, 4.381) * k
+for _, d in new:GetChildren() do if not d:IsA("Bone") then d:Destroy() end end
+new.CFrame = root.CFrame * CFrame.new(Vector3.new(0.001, 1.186, 2.495) * k) * turn
+for _, n in { "Anchored", "CanCollide", "CanTouch", "CanQuery" } do new[n] = false end
+new.Massless, new.CollisionGroup, new.DoubleSided, new.CastShadow = true, "CryptidSkin", false, true
+new.Color, new.Material = old.Color, old.Material
+old.SurfaceAppearance:Clone().Parent = new
+local w = Instance.new("Weld")
+w.Part0, w.Part1, w.C0 = m.UpperTorso, new, m.UpperTorso.CFrame:ToObjectSpace(new.CFrame)
+w.Parent = new
+old:Destroy()
+new.Parent = m
+got:Destroy()
+```

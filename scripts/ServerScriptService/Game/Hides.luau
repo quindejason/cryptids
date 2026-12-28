@@ -325,6 +325,8 @@ function Hides:rip(h, c)
 	end
 	local o = self:ways(h, c, a)
 	h.pulled, a.pulled = c, true
+	a.seenAt, a.lostUntil = now, 0 -- found, not lost
+	a.char:SetAttribute("LostUntil", nil)
 	c.root.Anchored = true
 	c.char:SetAttribute("Dragging", true)
 	Combat.still(c, now + Drag.Hit + H.Rest)
