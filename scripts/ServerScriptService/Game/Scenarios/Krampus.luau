@@ -86,7 +86,7 @@ return function(kit)
 				d.Transparency = 0
 			end
 		end
-		glow(props["BootLight" .. boots.Name:match("%d+")], true, quiet and 9 or 30, quiet and 0.7 or 2.2)
+		glow(props["BootLight" .. boots.Name:match("%d+")], true, quiet and 9 or 26, quiet and 0.7 or 1.1) -- brighter burned the snow round them white
 		local house = not quiet and boots:GetAttribute("House")
 		if house then -- the saint has been here: the lamp over the door, and the room behind it
 			for _, name in { "Lamp", "Home" } do

@@ -652,7 +652,7 @@ return function(centre, id)
 			f:raise("Stall", cf, { range = 21, bright = 0.85 })
 			f:lay("Sweets", cf * CF(0, 4.42, -2.1))
 			b:clear(q.X - b.centre.X, q.Z - b.centre.Z, 6)
-			if i == 2 or i == 4 then -- down behind the counter
+			if i == 3 or i == 4 then -- down behind the counter, only where one end is open: the middle one of the three has a neighbour on both sides
 				f:hide("Stall", cf * CF(0, 0.1, 0.5) * deg(0, 90), V3(3, 3.6, 7), 8)
 			end
 		end
@@ -1012,7 +1012,7 @@ return function(centre, id)
 				b:clear(q.X - b.centre.X, q.Z - b.centre.Z, z < 0 and 8 or 4)
 			end
 		end
-		for _, p in { { -146, 106, 60 }, { 6, -196, 200 } } do
+		for _, p in { { -150, 128, 60 }, { 34, -178, 180 } } do -- on open snow: at the rocks they stood half in the stone, with a trunk in front of the mouth
 			stand("SnowCave", p[1], p[2], p[3], -0.3, 10)
 		end
 		for _, p in { { -150, -20, 70 }, { -110, 214, 20 }, { 232, -186, 40 } } do

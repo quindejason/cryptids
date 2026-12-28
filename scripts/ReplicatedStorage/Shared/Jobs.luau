@@ -78,7 +78,7 @@ return {
 		{ model = "HandApple", size = 0.5, from = V2(-1.65, -0.8), to = V2(1.45, -0.02), into = 0.6, turn = deg(20, 0, 12) },
 		{ model = "HandApple", size = 0.62, from = V2(1.65, -0.75), to = V2(0.31, 0.5), into = 0.6, turn = deg(20, 0, -10) },
 	} } } },
-	Shrine = { seconds = 8, check = 2, loud = 130, tap = "STRIKE", game = "strike", say = "Press when the rings meet", pose = "Hands", slip = "Snap", face = FRONT, stages = { none(5, "FlareLit") } },
+	Shrine = { seconds = 8, check = 2, loud = 130, tap = "STRIKE", game = "strike", say = "Press when the rings meet", pose = "Hands", slip = "Snap", face = FRONT, stages = { none(7, "FlareLit") } },
 	Rope = { seconds = 6, tap = "PULL", game = "swing", say = "Press at each end", pose = "Pull", stages = { none(6) } },
 	BigBell = { seconds = 15, check = 3, loud = 900, tap = "PULL", game = "swing", say = "Press at each end", pose = "Pull", many = true, stages = { none(14) } },
 
