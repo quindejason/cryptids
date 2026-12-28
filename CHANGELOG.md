@@ -1443,3 +1443,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **El Silbón's ending is new** (`Client/Closings/ElSilbon`, `Closing = 10.5`): he hears his own tune, the bones roll out of the sack, he comes apart from the hands inward, the hat falls last. How and why: `method/builds/picture-check.md`. A clip is with Brady, no answer yet.
 - **Tested:** played by itself in a playtest, no script errors. **Not tested:** at the end of a whole round, phone.
 - **Correction to 21:36:** the dimmer night light (`near`) belongs to the Yeti's map, not to the Skinwalker's.
+
+### 2026-12-27 21:48 ET | bradyf81's Claude (max quality)
+**Version 542, saved as "Good to publish: 5, Wendigo film", not published.** The Wendigo's opening film, digging: the digger is done sooner and leans aside, his hat no longer goes through the face that comes out of the snow. Filmed again and looked at. Found and still open: the cart ending (`method/builds/picture-check.md`).

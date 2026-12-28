@@ -17,9 +17,10 @@ Brady, 27 Dec 2026: "I think u should do as much frame by frame screenshot check
 | Wendigo: caught, victim's view | 27 Dec, at the caboose | snow caps on the rope posts were open from below; the lower jaw came off the skull when it opened (`Moves/Wendigo`, jaw) | | elsewhere |
 | Attacks at walls, banks, wood, a drift | numbers only (no lift, no passing through) | see CHANGELOG 27 Dec 19:42 | | pictures |
 | El Silbón's opening film | 27 Dec, a picture about every second of the recording from version 529, 20 of them large | | | every frame; the sound |
-| The Wendigo's opening film | only its last shot | see CHANGELOG 27 Dec | | all other shots |
+| The Wendigo's opening film | 27 Dec, a picture every 1.3 s of the recording from version 529, 20 of them large; the digging again every 0.4 s | the digger's hat went through the old woman's face as it came free (`Films/Wendigo`, dig); the last shot: CHANGELOG 27 Dec | | every frame; the sound |
 | El Silbón's ending "Out" | 27 Dec, 0.4 s apart | rebuilt (Brady: "it's not cinematic enough like he js pops and disppears"), see below | | the sound; at the end of a whole round |
-| The other closing films | the train ending | see CHANGELOG 27 Dec | | both "Lost", the cart |
+| The Wendigo's endings | 27 Dec: train, cart, "Lost", 0.7 s apart | train: see CHANGELOG 27 Dec | **the cart: riders stand inside each other, and a fallen tree seems to lie on the rails ahead of it. Not fixed yet** | |
+| El Silbón's "Lost" | | | | all |
 | Survivor moves, tasks close up | | | | all |
 | Wendigo's map | 27 places, by the polish thread | see method/polish-pass.md | cabin corner, pink windows | area by area after that |
 | El Silbón's map | | | | all |

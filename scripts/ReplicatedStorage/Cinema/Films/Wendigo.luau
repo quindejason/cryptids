@@ -247,14 +247,15 @@ return function(f, Film)
 	local function dig(t)
 		local open = ramp(t, 0.4, 4.2)
 		local g = buried(0.35 + 3.6 * open, ramp(t, 0.2, 3.4))
-		local work = 1 - ramp(t, FREE - 0.3, FREE + 0.4)
 		local rise = ramp(t, UP, UP + 1.6)
 		local hands, holding = V3(g.X - 1.75, g.Y + 2.5 + 1.1 * rise, g.Z + 1.3), ramp(t, FREE + 0.2, UP - 0.2) * (1 - ramp(t, UP + 1.9, UP + 2.6))
 		-- two of you, on your knees, throwing the snow behind you
 		for i = 1, 2 do
 			local who = players[i]
 			if who then
-				local x, z = i == 1 and -2.1 or 2.9, i == 1 and 2.5 or 2.2
+				-- the first one is done sooner and leans away when her face comes free, or his hat goes right through it (27 Dec 2026)
+				local work = 1 - (i == 1 and ramp(t, 2.1, 2.9) or ramp(t, FREE - 0.3, FREE + 0.4))
+				local x, z = i == 1 and -2.1 - 1.1 * ramp(t, 1.7, 2.9) or 2.9, i == 1 and 2.5 or 2.2
 				local at = V3(g.X + x, 0, g.Z + z)
 				local w = t * 6.2 + i * 1.9
 				local stand = ramp(t, UP - 0.1, UP + 1.1)
