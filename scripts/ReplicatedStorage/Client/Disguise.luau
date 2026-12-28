@@ -90,6 +90,13 @@ end
 
 local back -- since when it is on its way back into its own body
 function Disguise.unfolds(char, how)
+	if how == "burst" then -- Client/Pounce shows it: there is nothing to unfold
+		gone, back = nil, nil
+		fade(char, 0)
+		flakes(char, 60)
+		Disguise.burst(char)
+		return
+	end
 	if gone == char then
 		back = os.clock() - 0.2 -- its body shows itself (step) when it has been put into the fold: a frame earlier it still stands
 	else
