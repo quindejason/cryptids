@@ -119,7 +119,12 @@ function Charms:use(a)
 		local from = a.root.Position + Vector3.new(0, 1.5, 0)
 		if distance <= K.Range and dot > K.Wide and Combat.clearView(a, c) then
 			time = math.clamp(distance / 36, 0.35, 0.8)
-			at = c.root.Position + c.root.AssemblyLinearVelocity * FLAT * time * 0.6
+			-- Where he will be when it lands, and a little on this side of him: it stands between the two then, and drives him away from whoever threw it.
+			-- Before (28 Dec 2026) it landed where he had been: someone he ran at had the fire behind him, and him in front
+			local way = ((c.root.Position - a.root.Position) * FLAT).Unit
+			local then_ = c.root.Position + c.root.AssemblyLinearVelocity * FLAT * (time + C.Wind)
+			local left = ((then_ - a.root.Position) * FLAT):Dot(way)
+			at = left > 2 and then_ - way * math.min(4, left * 0.4) or a.root.Position + way * 2
 		else
 			local look = (a.root.CFrame.LookVector * FLAT).Unit * 15
 			local wall = Combat.cast(from, look)
