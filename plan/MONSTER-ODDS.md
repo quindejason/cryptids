@@ -6,7 +6,7 @@
 > ## The ladder (Brady, 28 Dec 2026). Where anything below differs, this part counts.
 > Brady: *"The first odds boost should cost 5 robux ... the next one is 15 robux and it 1.5x ur tickets again, and the next one is 39 robux and it doubles your tickets, and the last one is 99 robux and it doubles ur tickets again ... as they stack, and onc eu become the monster it all resets. Also make it so u can see how much a boost will change ur odds. also i changed my mind the 5 robux boost should do 1.25x tickets."*
 >
-> **State:** built and tested outside Studio, in `scripts/`. **Not in the shared place, not live, nothing of it on sale.** The live game still sells the old Boost Odds (29) and the 2x Odds pass (399).
+> **State:** built and tested outside Studio, in `scripts/`. **Not in the shared place, not live, nothing of it on sale.** The live game still sells the old Boost Odds (29).
 >
 > | Boost | Robux | Tickets | All so far | Product | Offered only if it adds at least |
 > |---|---|---|---|---|---|
@@ -55,7 +55,7 @@
 > 4. **Right after it,** on the dashboard: the four products on sale at 5, 15, 39, 99, managed pricing off. Then hide them in Monetization, Shop. **The prices aren't stored yet:** a product that is off sale has none, so type them in.
 > 5. Old product 3752773449 off sale. Never delete it. Servers with the old version just stop offering it.
 >
-> **2x Odds pass:** nobody had bought it by 28 Dec, 04:00 ET (dashboard, 28 days). Brady leans to scrapping it, because in a lobby where everybody owns it the odds are the same again. If it goes off sale, its button in the lobby disappears by itself, and an owner would keep it.
+> **2x Odds pass: off sale since 28 Dec 2026, 05:30 ET, Brady's decision,** because in a lobby where everybody owns it the odds are the same again. Nobody had bought it by 04:00 ET (dashboard, 28 days). Its button in the lobby disappears by itself in every new server. Anybody who does own it keeps it, so the code for it stays.
 
 Brady, 26 Dec: *"each time u don't get picked as the monster ur odds increase somehow, but also how a Robux item will allow odds to increase, cuz I've seen games do this"*, and about the first design: *"I love this but I kinda want it to stack, is there a way to make it so u can keep buying boosts that stack?"* About the first pass: *"I mean it should actually give u double the rounds, and that's why it should be more expensive, like 399. It should also show who in ur lobby has it so id someone gets it less they know its cuz someone else has the pass."* Everything else on this page is our proposal. This replaces the ticket numbers in `originals/BUILD.md` part 5.
 
@@ -161,7 +161,7 @@ Right after a turn you have 1 ticket while the others have many, so a boost does
 | What | Name | Id | Price | Now |
 |---|---|---|---|---|
 | Developer product | Boost Odds (old, goes off sale with the ladder) | 3752773449 | 29 | **on sale since 27 Dec 2026, 00:21 ET**, unlisted in Roblox's Shop |
-| Pass | 2x Odds | 2133730767 | 399 | **on sale since 27 Dec 2026, 00:20 ET**, always listed in Roblox's Shop |
+| Pass | 2x Odds | 2133730767 | 399 | **off sale since 28 Dec 2026, 05:30 ET**, was on sale from 27 Dec, 00:20 ET, always listed in Roblox's Shop |
 
 **Server size: 10,** it was 50. Brady: *"U can use the chrome extension shi and creator dashboard to make whatever u need to make."*
 

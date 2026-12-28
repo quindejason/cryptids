@@ -1556,3 +1556,5 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 **Monsters' feet can lie on a slope, and their heads can turn before their shoulders do. Switched off, on a branch, not in any place** (Brady, 28 Dec: procedural movement on top of our animations, and only if it looks better). New `Client/Living`, `Client/Gaze`, `Client/Slope`, small hooks in `Client/Motion` and `Client/Bodies`, `Config.Living.On = false`. The check of every body, the trial for El Silbón and how to turn it off: `method/living-bodies.md`.
 - **Tested outside Studio:** `tools/living_test.py`, 87 checks, 0 failed. Switched off, every joint is identical to before. **Not tested:** in Studio, by eye, on a phone.
 - **Survivors:** nothing changed, their feet already do this.
+### 2026-12-28 04:29 ET | bradyf81's Claude (odds and shop)
+**The 2x Odds pass is off sale** (Brady's decision). Nobody had bought it by 04:00 ET. Nothing in the game changed: the lobby's button asks Roblox whether the pass is for sale. Not watched in a live server.
