@@ -1546,3 +1546,5 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - `Game/Chance`, `Game/Odds`, `Game/Save` (new field `steps`), `Client/Odds`, `Config.Odds` (`Ladder`, limit 60% instead of 40%, `Gain` is gone). Four developer products made on the dashboard, off sale. Rules, chances, fairness and the order for switching over: top of `plan/MONSTER-ODDS.md`.
 - **Tested outside Studio:** 570,171 checks, 0 failed, and 20,000 rounds for each kind of buyer. **Not tested:** in Studio, on a screen, a real purchase.
 - **On the game's page (Brady's words, 28 Dec):** private servers cost 99 Robux, the Wendigo breaking out is the first picture and the only one on Roblox's home page, and the description starts with "YOU CAN BE THE MONSTER" (`method/PUBLISHING.md`, `art/ui/README.md`).
+### 2026-12-28 04:18 ET | bradyf81's Claude (notes)
+**Second abilities settled** except Bigfoot's: `plan/PLAYTEST-RULES-2026-12-28.md`, sections 2 and 11, and the budget note in `method/monster-styles.md`. Notes only.

@@ -18,7 +18,7 @@ Newest rules. They win over older notes in the repo, the vault or memory. "Brady
 - Claude: small dressing is fine on walls, shelves, roofs and out of reach, never in a walking path.
 - Brady: tasks spread as far apart as possible. On the Wendigo map everyone spawns at the train, away from every task.
 - Brady: Wendigo train cars: either closed to players or open to him. Claude: close them, except what the escape needs.
-- Brady: night maps SLIGHTLY darker. Day maps at least overcast with some fog. El Silbón's own view was a bit too bright; he may see better in the dark, but less than now.
+- Brady: night maps SLIGHTLY darker. Day maps at least overcast with some fog. El Silbón's own view was a bit too bright; he does NOT see better in the dark (Brady, 04:13 ET).
 - Brady: light strings over El Silbón's square hung in the air (fixed in Studio, not live). The big tree's branches end bare.
 - Brady: Wendigo cabin, bunk bed stands in front of a closet and through a window frame (screenshot 28 Dec 00:59 ET). The clipping scan must learn to find this: furniture blocking doors, closets or windows, and furniture through frames.
 
@@ -76,8 +76,15 @@ Newest rules. They win over older notes in the repo, the vault or memory. "Brady
 ## 11. Second abilities (Claude's picks, shown to Brady 28 Dec 04:06 ET)
 One button, a short buff, one clear downside. On top of the first ability. Numbers are starting values.
 - Krampus, The Naughty List (BUILD): 6 s, shows him who messed up a skill check most recently. His bells ring loudly meanwhile.
-- Bigfoot: Rampage dropped (Brady, 28 Dec 04:07 ET: the stomp is already violent). Tree Knock proposed instead (WAIT for their answer): he hits a trunk, a few seconds later a knock answers near the closest moving survivor, rough direction only; standing still or crouching gives no answer; everyone hears where he knocked from.
-- Yeti: Ice Coat dropped (Brady doubted it, 28 Dec 04:06 ET). Snow Burrow proposed instead (WAIT for their answer): dives under the snow, only a moving ridge shows, bursts out next to somebody; not under buildings or rock; no attack for about 1 s after.
-- El Silbon, Held Breath (WAIT for Brady's yes): 10 s, no whistle, silent steps. Then one long whistle the whole map hears.
-- Wendigo, Hunger (WAIT for Brady's yes): 8 s, slightly faster, sees the breath of people near him through the storm. Slow for a few seconds after, fire ends it.
+- Bigfoot: Rampage, Tree Knock and Rock Throw are out (Brady). Scent proposed 04:16 ET (WAIT for their answer): sniffs, about 8 s sees the fresh footprints of people who walked by, not their exact place; water breaks the trail.
+- Yeti, Snow Burrow (BUILD, Brady 28 Dec 04:09 ET: "I love snow burrow but it needs real testing to be good"): dives under the snow, only a moving ridge shows, bursts out next to somebody; not under buildings or rock; no attack for about 1 s after. Ice Coat is out.
+- El Silbon, Chilling Whistle (BUILD, Brady 28 Dec 04:15 ET): he whistles, anyone close is slowed for a couple of seconds. Held Breath, Tall as the Trees, Lights Out, Bone Trail and Drop the Sack are out.
+- Wendigo, Hunger (BUILD unless Brady objects; "the rest have pretty good ones", 04:10 ET): 8 s, slightly faster, sees the breath of people near him through the storm. Slow for a few seconds after, fire ends it.
 The older budget "one ability per monster" (monster-styles.md) is replaced by two for every monster.
+RULE (Brady, 28 Dec 04:09 ET): an ability must not need explaining, neither in the opening film nor when it is used.
+Whip and other items (same message): the whip was too easy to miss: longer, wider, a miss doesn't use it up. Items were hard to find: in lootable containers such as chests, highlighted when close, one always near the spawn.
+Cooldowns (Brady, 04:10 ET: "good cooldown balance"): start 25 to 40 s, longer for stronger ones, never both abilities back to back; tune with 2, 4 and 7 survivors.
+Night view (Brady, 04:13 ET): El Silbon does NOT see better in the dark. His view was only too bright. This wins over any older line.
+Flashlights (same message): more useful: reach farther through fog, night maps dark enough that they really help.
+Noise and breath marks (same message): clean and consistent, one shared set of rules for all monsters, careful with Hunger and the new hiding places. Hidden people show breath only after hiding too long (Claude's pick).
+METHOD (Brady, 04:15 ET): every monster has one strategic ability (find, track, lure) and one attack ability (catch). El Silbon Count + Chilling Whistle; Wendigo Voices + Hunger; Krampus Naughty List + Chain; Yeti Whiteout + Snow Burrow; Bigfoot Scent (open) + Stomp. Later monsters the same.
