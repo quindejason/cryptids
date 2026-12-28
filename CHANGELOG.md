@@ -1736,3 +1736,8 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Brady, 28 Dec: the game isn't opened to players until Krampus is in.** The third picture shows him.
 - Checked on the public page: the four in this order, all approved. Home: four active, 0 impressions so far.
 - Ids and how to go back: `art/ui/README.md`. Nothing in the game or in Studio changed.
+
+### 2026-12-28 14:47 ET | bradyf81's Claude (odds and shop)
+**The set on the game's page changed once more: five pictures, the same five on Roblox home.** YOU with the Wendigo, HUNT / HIDE, THAT'S YOU?, WHO WILL YOU BE TONIGHT?, IT'S YOUR FRIEND. Why: each one says that a player can be the monster.
+- New folder `art/ads/`: one zip with every ad picture. Brady runs the ads.
+- Leave the set alone for 7 days once the game is open to everybody. Ids: `art/ui/README.md`. Nothing in the game or in Studio changed.

@@ -43,6 +43,11 @@ Brady: "Yeah put mine in for now". It goes on the page with that evening's publi
   - Roblox home: the same four, all active, started 28 Dec 2026 with 0 impressions. Roblox allows at most 5. Leave it alone for 7 days once strangers can play. Numbers: dashboard > Thumbnails > Home Page.
   - **The game must not open to everybody before Krampus can be played:** picture 3 shows him.
   - Spares from Brady: `chatgpt/thumbnail-tubes-you-elsilbon.png`, `chatgpt/icon-half-player-half-elsilbon.png` (too dark for an icon, his eye can hardly be seen).
+- **Since 28 Dec 2026, 14:47 ET, this is the set** (Brady sent 12 more: "Here's some more of u like any"; the picks are Claude's). Icon unchanged.
+  - Page order: 111689030546526 (YOU, Wendigo), 105883338988422 (`game/thumbnail7_hunt_hide.jpg`), 100688393630231 (`game/thumbnail8_thats_you.jpg`), 72922357574745 (`game/thumbnail6_who_will_you_be.jpg`), 125433277354040 (`game/thumbnail9_its_your_friend.jpg`).
+  - Off the page, kept for ads: 96929951005331 (El Silbón steps out), 75069506345286 (breakout).
+  - Roblox home: the same five, all active, 0 impressions so far. **The 7 days without changes start when the game opens to everybody.**
+  - All ad pictures: `../ads/`.
 - **To go back:** `game/before-2026-12-27-evening/`. Icon 134600291109744, thumbnails 138436080847798 (Krampus, title), 104276751580939 (Bigfoot), 94920858259329 (tubes).
 - `game/new-from-quindejason-2026-12-27/`: four pictures quindejason sent on 27 Dec 2026, 18:37 ET, 1672 x 941, the originals. All four have the game's name bottom left and a flashlight in a survivor's hand: `wendigo_crouching_on_ice.png`, `wendigo_behind_the_tree.png`, `el_silbon_on_the_trail.png`, `el_silbon_counting_bones.png`. Not uploaded to Roblox and not on the game's page.
 
