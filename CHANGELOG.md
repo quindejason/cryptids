@@ -1691,3 +1691,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 **Six rounds of bots measured, the place saved for testing, paused until 14:00 ET (usage).**
 - Results and what follows from them: `TODO.md`, "Length of a round". No script errors in any of the six.
 - **Saved in the shared place as a test version, not for publishing:** everything of 12:28, 12:36 and 12:40, and the longer tasks. **None of it has been tried in play except the thrown things and El Silbón's film.** To look at first: the sack (finisher, fist, own view), skipping with `TestStays`, the Wendigo's film, the longer tasks, "Clear" nights.
+
+### 2026-12-28 14:08 ET | bradyf81's Claude (odds and shop)
+**Members of the group have 1.5 times the tickets, and a round begins 40 seconds after the third player is there** (Brady, 28 Dec, 14:03 ET). Files only, not in the shared place, not published.
+- Group: `Game/Odds`, `Client/Odds`, `Config.Odds.Group`. Rules and numbers: `plan/MONSTER-ODDS.md`, "The group's bonus".
+- Start: `Config.Times.Countdown` 40 instead of 20. The way it counts was already right and is only written down now in `Game/Round`: later players don't start it again, below three it stops, the next third player starts a new one. In Studio it stays 6 seconds.
+- **Tested outside Studio:** 570,184 checks of the odds and six cases of the countdown (new `tools/countdown_test.py`), 0 failed. **Not tested:** the lobby's screen, Roblox's join window, a real server.

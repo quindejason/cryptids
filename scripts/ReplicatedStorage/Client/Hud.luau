@@ -139,7 +139,7 @@ View.frame(lobby, { Position = UDim2.fromOffset(6, 8), Size = UDim2.fromScale(1,
 local note = View.image(lobby, Art.Scrap, { Size = UDim2.fromScale(1, 1), Rotation = -0.6 })
 local lobbySmall = View.small(note, 15, { Position = UDim2.fromOffset(30, 20), Size = UDim2.fromOffset(400, 16), TextXAlignment = Left, TextColor3 = View.InkRed })
 local lobbyLine = View.text(note, 31, { Position = UDim2.fromOffset(30, 40), Size = UDim2.fromOffset(440, 36), TextXAlignment = Left, TextColor3 = View.Ink })
-View.text(note, 16, { Position = UDim2.fromOffset(30, 82), Size = UDim2.fromOffset(440, 34), TextXAlignment = Left, TextYAlignment = Top, TextColor3 = View.Ink, Text = "One of you will be the monster. Everyone else has to solve the case." })
+local lobbyHint = View.text(note, 16, { Position = UDim2.fromOffset(30, 82), Size = UDim2.fromOffset(440, 34), TextXAlignment = Left, TextYAlignment = Top, TextColor3 = View.Ink })
 View.frame(note, { Position = UDim2.fromOffset(482, 22), Size = UDim2.new(0, 1, 1, -44), BackgroundColor3 = View.Ink, BackgroundTransparency = 0.6 })
 local lobbyCount = View.text(note, 40, { Position = UDim2.fromOffset(484, 26), Size = UDim2.fromOffset(128, 44), TextColor3 = View.Ink })
 View.small(note, 14, { Position = UDim2.fromOffset(484, 74), Size = UDim2.fromOffset(128, 18), TextColor3 = View.Ink, TextTransparency = 0.25, Text = "HERE TONIGHT" })
@@ -496,6 +496,7 @@ function Hud.step(dt)
 		local early = View.skipped()
 		lobbySmall.Text = early and "THE OTHERS ARE STILL WATCHING" or phase == "Waiting" and "THE ARCHIVE IS OPEN" or "THE NEXT CASE"
 		lobbyLine.Text = early and "Begins in " .. math.ceil(View.left()) or phase == "Waiting" and "Waiting for more people" or "Opens in " .. math.ceil(View.left())
+		lobbyHint.Text = early and "You left the film. Look around, you go in together with them." or "One of you will be the monster. Everyone else has to solve the case."
 		lobbyCount.Text = here .. "/" .. Config.MaxPlayers
 	end
 

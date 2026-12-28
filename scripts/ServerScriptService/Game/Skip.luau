@@ -15,7 +15,7 @@ local State = ReplicatedStorage.State
 
 local Skip = {}
 local open, yes = false, {}
-local gone = {} -- player -> where their body stood
+local gone = {} -- player -> { where their body stood, what the world was loaded around }
 
 -- Only the survivors of this round count (Brady, 26 Dec: "monsters vote shouldnt be needed for skiping"). Bots don't, and
 -- neither does somebody who left. With nobody but the monster there (a test alone), the monster decides.
@@ -54,7 +54,8 @@ local function leave(player, a)
 	if #spots == 0 or gone[player] or not a.char.Parent then
 		return
 	end
-	gone[player] = a.char:GetPivot()
+	gone[player] = { a.char:GetPivot(), player.ReplicationFocus }
+	player.ReplicationFocus = nil -- it is on the map during the film, and a body that far from it stands still like a post (28 Dec 2026)
 	local n = 0
 	for _ in gone do
 		n += 1
@@ -62,12 +63,19 @@ local function leave(player, a)
 	player:SetAttribute("Skipped", true)
 	a.char:PivotTo(spots[(n - 1) % #spots + 1].CFrame + Vector3.new(0, a.hum.HipHeight + a.root.Size.Y / 2 + 0.5, 0))
 	a.root.Anchored = false
-	a.hum.WalkSpeed = game:GetService("StarterPlayer").CharacterWalkSpeed -- as for everybody in the Archive
+	a.away = game:GetService("StarterPlayer").CharacterWalkSpeed -- as for everybody in the Archive. Game/Actors sets it, over and over
+	a.hum.WalkSpeed = a.away
 end
 
 local function back()
-	for player, at in gone do
+	for player, was in gone do
+		local at = was[1]
+		player.ReplicationFocus = was[2]
+		task.spawn(pcall, player.RequestStreamAroundAsync, player, at.Position, 4)
 		local a = Actors.byPlayer(player)
+		if a then
+			a.away = nil
+		end
 		if a and a.char.Parent and a.root.Parent then
 			a.root.Anchored = true
 			a.root.AssemblyLinearVelocity = Vector3.zero
