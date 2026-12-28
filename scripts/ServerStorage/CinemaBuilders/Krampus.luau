@@ -1300,7 +1300,7 @@ return function(centre, id)
 			f:lay("DryStalks", lies(x, z, b:r(0, 360), -0.1), b:r(0.7, 1.4), { shadow = false, soft = true })
 		end)
 		patch(22, function(x, z) -- as high as a person or higher: to stand behind, to run round
-			return dry(x, z) and far(x, z) > 80 and way(x, z) > 5 and bare(x, z, 8) and b:free(x, z, 7)
+			return dry(x, z) and far(x, z) > 80 and way(x, z) > 5 and anyHouse(x, z, true) > 14 and bare(x, z, 8) and b:free(x, z, 7) -- not against a house: one stood in the window of the inn
 		end, function(x, z)
 			local name = b:pick({ "RockSnow1", "RockSnow2", "RockSnow2", "RockSnow3" })
 			f:raise(name, b:at(x, z, b:r(0, 360), -0.5), { s = b:r(1.5, 2.1) })
