@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local View = require(script.Parent.View)
 local Motion = require(script.Parent.Motion)
 local Serpent = require(script.Parent.Serpent)
+local Living = require(script.Parent.Living)
 local Gait = require(script.Parent.Gait)
 local Moves = require(script.Parent.Parent.Shared.Moves)
 local Impact = require(script.Parent.Parent.Shared.Impact)
@@ -225,7 +226,12 @@ local function stepMonster(char, list, dt)
 		held[victim] = { cf = cf, t = t, spec = Moves[m.id].Victim, rim = here.Y + (Moves[m.id].Victim.rim or 3) * m.size, here = here, size = m.size }
 	else
 		m.hold.Left, m.hold.Right = nil, nil
-		m.target = interest(char)
+		m.mine = char == View.char()
+		if Living.on(m) and char:GetAttribute("Role") and not m.mine then -- only somebody it could really see
+			m.target = Living.interest(m, View.actors("Survivor"))
+		else
+			m.target = interest(char)
+		end
 	end
 	m.heard = char:GetAttribute("CountFrom") and marked(char) or nil
 	m:update(dt)
@@ -586,6 +592,7 @@ function Bodies.step(dt)
 		seen[mask] = true
 		safely(stepPerson, mask, dt)
 	end
+	Living.draw(monsters) -- nothing without the attribute LivingShow
 	for _, group in { monsters, people } do
 		for char in group do
 			if not seen[char] then
