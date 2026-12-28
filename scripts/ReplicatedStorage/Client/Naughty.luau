@@ -22,7 +22,7 @@ local WIDE, HIGH, MANY, HOLD = 1.90, 0.72, 4, 1.50
 local LARGE, SMALL, CORD, DANGLE = 0.27, 0.135, -1.05, 0.64
 local LONG, SHUT = HIGH * MANY, 0.30 -- how much hangs from the rod when it is open, and when it is rolled up
 -- By the clock of act "List": the hand is in the basket on his back, the flick, the name, shut, back in the basket
-local TAKES, FLICKS, WRITES, CLOSES, GONE = 0.28, 0.54, 1.04, 1.72, 2.00
+local TAKES, FLICKS, WRITES, CLOSES, GONE = 0.28, 0.54, 0.96, 1.72, 2.00
 local OWN = 0.72 -- in his own eyes it is smaller: it may never hide more than a quarter of the picture
 local FALL = V3(0, -62, 0) -- as in Client/Heft
 local EARS = 160 -- so far his bells are heard
@@ -432,7 +432,7 @@ local function hold(j, dt, root, mine)
 	local open = t ~= nil and t >= FLICKS and t < CLOSES
 	Naughty.hang(l.roll, dt, rod, j.pull, open)
 	l.fade = t and 0 or min(1, l.fade + dt / 0.2) -- cut short: it snaps shut and is gone before the hand is somewhere else
-	write(l, t and clamp((t - WRITES) / 0.42, 0, 1) or l.wrote or 0)
+	write(l, t and clamp((t - WRITES) / 0.38, 0, 1) or l.wrote or 0)
 	show(l, Naughty.pieces(l.roll, rod), space, l.fade)
 
 	local loud = mine and 0.55 or 1
