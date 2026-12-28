@@ -55,12 +55,13 @@ return function(f, Film)
 	local TREE = V3(15.4, 0, -131)
 	-- the old tree it stands behind, as wide as it is. And two thin ones whose branches hang in the first picture
 	local birch = Instance.new("Model")
-	local aside, dark = {}, {} -- dark: the firs behind the Wendigo. A black shape needs pale air behind it
+	local aside, dark, old = {}, {}, {} -- old: the map's own, away while the wide one stands there. dark: the firs behind the Wendigo. A black shape needs pale air behind it
 	for _, d in f.map:GetDescendants() do
 		if d:IsA("MeshPart") and d.Name:match("^Birch") then
 			local p = d.Position - f.c
 			if d.Name == "Birch4" and (p - V3(TREE.X, p.Y, TREE.Z)).Magnitude < 3 then
 				d:Clone().Parent = birch
+				table.insert(old, d)
 			end
 			if p.X > 24 and p.X < 37 and p.Z > -36 and p.Z < -24 then
 				table.insert(aside, d)
@@ -75,12 +76,7 @@ return function(f, Film)
 	birch.WorldPivot = CF(f.c + TREE) * deg(0, 40)
 	local trunk = People.copy(f, "Trunk", birch)
 	trunk:ScaleTo(85 / trunk:GetExtentsSize().Y) -- every birch on the map has its own size
-	local foot = -math.huge -- from its middle down to the snow
-	for _, d in trunk:GetDescendants() do
-		if d:IsA("BasePart") then
-			foot = max(foot, d.Size.Y / 2 - trunk.WorldPivot:PointToObjectSpace(d.Position).Y)
-		end
-	end
+	local wide = trunk:GetScale()
 	-- the Wendigo, as nothing but a shape. The fur keeps its picture, because the picture also cuts out the hair
 	f:beast("It", "Wendigo")
 	for _, d in f.cast.It.model:GetDescendants() do
@@ -422,7 +418,10 @@ return function(f, Film)
 		carry("Lantern2", friend, "Right", -0.1, t * 0.4 + s)
 		f.cast.Lantern2.model.Glow.Transparency = t > OUT and 1 or 0
 		-- among the trees, one that isn't
-		f:place("Trunk", on(TREE.X, TREE.Z, 5) + V3(0, foot - 1, 0), deg(0, 40))
+		for _, d in old do -- before the ground is measured: its snow and bark would be the ground
+			f:borrow(d, "Pivot", CF(f.c - V3(0, 400, 0)))
+		end
+		f:place("Trunk", V3(TREE.X, on(TREE.X, TREE.Z, 5).Y * (1 - wide), TREE.Z), deg(0, 40)) -- as deep in the snow as the small one, so that the heap at its foot lies on the ground
 		if t > 4 then
 			local lean, one = ramp(t, PEEK, PEEK + 1.4), ramp(t, 10.7, 12.7)
 			local at = TREE + V3(1.1 + 2.3 * lean + 0.9 * one, 0, -5.6 + 1.6 * lean + 0.6 * one) -- round the trunk, never through it
