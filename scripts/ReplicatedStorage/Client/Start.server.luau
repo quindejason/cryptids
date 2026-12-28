@@ -29,6 +29,7 @@ local Purse = require(Client:WaitForChild("Purse"))
 local Hides = require(Client:WaitForChild("Hides"))
 local Roll = require(Client:WaitForChild("Roll"))
 local Score = require(Client:WaitForChild("Score"))
+local Seen = require(Client:WaitForChild("Seen"))
 local Senses = require(Client:WaitForChild("Senses"))
 local Sounds = require(Client:WaitForChild("Sounds"))
 local Steamer = require(Client:WaitForChild("Steamer"))
@@ -101,6 +102,7 @@ RunService:BindToRenderStep("CryptidsCamera", Enum.RenderPriority.Camera.Value +
 	Warn.step(dt)
 	Hud.edge = Odds.edge
 	Hud.lower = Warn.shown -- the sign has the middle, the news go below it
+	Seen.step()
 	Hud.step(dt)
 	Cues.step(dt)
 	Purse.step()
