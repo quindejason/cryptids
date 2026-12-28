@@ -1403,3 +1403,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-27 18:37 ET | quindejason's Claude
 **Four new pictures from quindejason, two of the Wendigo and two of El Silbón, both with the game's name on them.** In `art/ui/game/new-from-quindejason-2026-12-27/`, described in `art/ui/README.md`. Only stored: not uploaded, the game's page and the shared place are unchanged. Also released our old claim on the lobby.
+
+### 2026-12-27 19:16 ET | bradyf81's Claude (max quality)
+**Version 532 is the build for tonight's publish** (saved, not published; 529 is the way back, 530 and 531 are Studio's own saves in between).
+- **The narrator says the Wendigo's two jobs:** "Light the signal fires", "Then get the engine running, and get out" (sound 126127954098969, `Shared/Audio`; cut with `films.py`, set `fires`). Both found in a recording of the film at their captions.
+- **The last shot of the Wendigo's film** (Brady, 27 Dec: *"At the end of wendigo when he walks out the tree he walks out from behind is gltiched"*). The map's birch has more parts than when the film was made: the check for the ground hit its snow and bark, so the film's wide copy hung about 5 studs in the air inside the small one, with the snow heap of its foot in front of his head. Now the map's own birch is away for this shot, the wide one stands as deep in the snow, the birches straight behind him are away too, and he is all the way hidden until he steps out. Seen in a new recording, no script errors.
+- **In as well:** the words for a monster blinded by a flare. **Not tested in a round.**

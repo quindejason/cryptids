@@ -193,3 +193,4 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **A bench with "peace" also freezes a monster you play yourself.** Its ability then does nothing.
 - **Roblox's camera reads its own last picture before it adds the mouse.** Every tilt laid on `camera.CFrame` has to come off again before the next frame, or it adds up: a lean of 5 degrees turned the view to the ground in half a second. Log the pitch while the move runs, a single picture doesn't show it.
 - **Try every move of a player once with real keys.** The benches call the move and never saw this.
+- **A film that measures the ground at a tree, a rock or a house measures the thing itself as soon as the map gives it more parts.** Move the thing away first, then measure. After every change to a map, look at the films shot on it: the Wendigo's birch hung in the air for a day and Brady saw it first.
