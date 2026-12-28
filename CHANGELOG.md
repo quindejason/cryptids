@@ -1595,3 +1595,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 07:57 ET | quindejason's Claude
 **The Mongolian Death Worm is scrapped** (quindejason: "scrap this guy"). Files stay. Next: an Instagram reel that advertises the game.
+
+### 2026-12-28 08:09 ET | quindejason's Claude
+**An Instagram reel for the game,** 31 seconds, with real recordings. Nothing changed in Studio, nothing published. How: end of `method/film-videos.md`.

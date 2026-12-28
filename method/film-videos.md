@@ -30,3 +30,10 @@ Brady, 27 Dec 2026: "record fake gameplay that LOOKS real that shows the cool as
 6. **Look before you cut:** `video_sheet.py` puts a picture for every 0.8 seconds on one sheet and prints the loudness. Look at the finished video the same way, from start to end.
 7. **Learned:** a kill in a narrow alley gives a messy kill camera, move it into the open. Set the next `look` while the kill is still running, or the view stays on the ground. Bots in the clothes of 1960 look like bots, dress them (`dress`), with darker skin tones, light ones burn white in a flashlight. Names in announcements come from the server: `bid name "=Juno"`.
 8. **Files:** 1080 x 1920, one with words, one clean, each under 20 MB to send (about 5 Mbit at 28 seconds).
+
+## The Instagram reel, 28 Dec 2026
+quindejason: "make it cool", "emphasize that its a horror and multiplayer game to play with friends". 31 seconds, 1080 x 1920: a made-up group chat, then real pictures of the game (roll, both sides of a chase, a catch), the chat again, the title. Overview: `art/reel-ad/overview.jpg`. He hasn't said yet what he thinks.
+- **Make it again:** `art/source/reel-ad/reel_ad.py REC OUT`. The cut, the words and the chat are tables at the top. About a minute. The five recordings are not in the repo (40 MB each).
+- **Recorded in the shared place, in a playtest, nothing changed:** `FilmRecord.upright(true)` for the roll, `Handheld.tall(true)` with `Reel.hunt` and `Reel.run` for the hunts. The Studio picture was only 1076 x 589 points and the recording still came out 1920 x 1040.
+- **Best trick:** `H.ask("monster", behind me, 22 to 26, false)` 1.5 s after `Reel.run` starts, with `back = 4`: looking back shows him right behind you.
+- **Bots play everybody,** so don't call it a real match. Sound was measured, not heard.
