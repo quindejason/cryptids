@@ -19,7 +19,7 @@ local Drag = require(ReplicatedStorage.Shared.Drag)
 local Effect = ReplicatedStorage.Remotes.Effect
 
 local Names = {
-	Closet = "Closet", Under = "Under the porch", Stilts = "Under the bunkhouse", Latrine = "Outhouse", Truck = "Under the truck",
+	Closet = "Closet", Under = "Under the porch", Stilts = "Under the bunkhouse", Latrine = "Outhouse", Truck = "Truck",
 	Tower = "Under the bench", Tent = "Tent", Tree = "Hollow tree", Thicket = "Bushes", Log = "Hollow log",
 }
 local FORTH = { Hay = -0.4, Snow = 0.6, Roots = -0.9, Confessional = -0.25 } -- studs nearer to the gap: whoever looks hard sees them in there (Brady, 28 Dec 2026)
