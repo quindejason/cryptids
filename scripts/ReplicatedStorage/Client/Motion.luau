@@ -556,7 +556,8 @@ function Motion:update(dt)
 	if pose or self.told and self.told > 0.5 then
 		quadGoal = 0
 	end
-	self.quad = ease(self.quad, quadGoal, quadGoal > self.quad and spec.gallop and spec.gallop.after and 6 or 9, dt)
+	local drags = self.act and self.act.data.grip -- dragging somebody out: up from all fours before its hands go anywhere, or one of them is under the floor
+	self.quad = ease(self.quad, quadGoal, drags and 18 or quadGoal > self.quad and spec.gallop and spec.gallop.after and 6 or 9, dt)
 	local quad, air, mv = self.quad, self.air, self.mv
 	local still = 1 - mv
 
