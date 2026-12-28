@@ -230,6 +230,11 @@ function Asks.Buy(player, key)
 		log(player, Enum.AnalyticsEconomyFlowType.Sink, look.Cost, after.purse, "Shop", key)
 	end
 end
+-- Their loading screen is over and they can play (ReplicatedFirst/Loading). Until then they count as here, but must not be drawn as the
+-- monster or be caught: whoever decides that reads the attribute. A client can only say it of itself, and only gets what everybody gets.
+function Asks.Loaded(player)
+	player:SetAttribute("Loaded", true)
+end
 -- What they set for themself (Client/Prefs). Only these five, only in these ranges, whatever the client sends.
 function Asks.Prefs(player, t)
 	if type(t) ~= "table" or not Save.get(player) then
