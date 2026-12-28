@@ -40,6 +40,7 @@ return {
 	-- check = how many skill checks on the way, loud = how many studs away a mistake is heard. Both wait for the shared skill check: until then nothing reads them.
 	-- How loud the last ones are while they go on: Scenarios/Bigfoot
 	Winch = { seconds = 7, check = 2, loud = 170, pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(8) } },
+	WinchHeavy = { seconds = 14, check = 3, loud = 170, many = true, pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(14) } }, -- from 5 survivors on: two at it take 7
 	-- five things can be wrong with a pump. Belt, plugs and hose are screwed in, fuel and a clog are plain work
 	PumpBelt = { seconds = 8, check = 2, loud = 130, tap = "TURN", game = "turn", say = "Press in the light", pose = "Hands", pitch = 12, face = FRONT, out = 0.5, stages = {
 		{ kind = "fit", n = 1, sound = "SheetPull", pieces = { { model = "HandBelt", from = V2(0.6, 1.75), to = V2(0, 0), into = 0.5, turn = deg(12, 0, 0) } } },

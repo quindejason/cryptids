@@ -5,6 +5,7 @@
      No parts to carry and no place to come back to (Brady, 26 Dec 2026: "there should never be ONE area the players need to return to").
      The map's side of it: the "flood" step of CinemaBuilders/Bigfoot. What the hands do: Shared/Jobs, under Bigfoot. The truck on the screen: Client/Truck. ]]
 local Game = script.Parent.Parent
+local Effect = game:GetService("ReplicatedStorage").Remotes.Effect
 local Actors = require(Game.Actors)
 local Anywhere = require(Game.Anywhere)
 local Flood = require(Game.Flood)
@@ -17,14 +18,17 @@ local FALLS = 4 -- seconds the water takes for one step down: quick enough to be
 local LOUD = 900 -- studs: the last two jobs are heard from one end of the map to the other
 local EASY = 4 -- a small lobby gets places near each other: one of the so many nearest choices
 
--- What can be wrong with a pump: { job, where, what the button says }. No two alike until all five are used
+-- What can be wrong with a pump: { job, where, what the button says, what is said when it is the second thing that is wrong }. No two alike until all five are used.
+-- In this order when two are wrong: with the last ones an engine can still cough for a moment before it dies
 local FAULTS = {
-	{ "PumpBelt", "BeltSpot", "Fit the belt" },
-	{ "PumpFuel", "FuelSpot", "Pour in the fuel" },
-	{ "PumpPlugs", "PlugSpot", "Screw in the plugs" },
-	{ "PumpHose", "HoseSpot", "Fit the hose" },
-	{ "PumpClog", "ClogSpot", "Clear the intake" },
+	{ "PumpPlugs", "PlugSpot", "Screw in the plugs", "It dies. The plugs are still out" },
+	{ "PumpFuel", "FuelSpot", "Pour in the fuel", "It dies. The tank is still empty" },
+	{ "PumpClog", "ClogSpot", "Clear the intake", "It dies. The intake is still blocked" },
+	{ "PumpHose", "HoseSpot", "Fit the hose", "It dies. The hose is still off" },
+	{ "PumpBelt", "BeltSpot", "Fit the belt", "It dies. The belt is still off" },
 }
+local BIG = 5 -- from so many survivors on every pump has two faults and the winches are heavy: more work at each place, because more places don't make their round longer (28 Dec 2026)
+local COUGH = 2.8 -- seconds a pump runs after the first of two repairs
 
 local function away(a, b)
 	return ((a - b) * Vector3.new(1, 0, 1)).Magnitude
@@ -38,10 +42,42 @@ local function show(model, on)
 	end
 end
 
+-- It starts, coughs, shakes and dies: something else is broken as well. loose = { [model] = true }: what lies beside it doesn't shake
+local function dies(pump, loose)
+	local move, pipe = {}, pump:FindFirstChild("Pipe")
+	for _, d in pump:GetChildren() do
+		if d:IsA("PVInstance") and not loose[d] and d ~= pipe and d.Name ~= "Can" and d.Name ~= "Clog" and not d.Name:find("Spot$") then
+			table.insert(move, { d, d:GetPivot() })
+		end
+	end
+	local smoke = pipe and pipe:FindFirstChildOfClass("ParticleEmitter")
+	local rate = smoke and smoke.Rate
+	Effect:FireAllClients("Sound", "TruckDies", pump.Position, 0.9, 150, 1.25)
+	local began = os.clock()
+	while os.clock() - began < COUGH and pump:IsDescendantOf(workspace) do
+		local t = os.clock() - began
+		local cough = math.abs(math.sin(t * 5.2)) ^ 3 * math.clamp((COUGH - t) * 1.5, 0, 1)
+		for _, m in move do
+			m[1]:PivotTo(m[2] * CFrame.new(0, 0.05 * cough * math.random(), 0) * CFrame.Angles(0, 0, math.rad(1.1) * cough * (math.random() - 0.5) * 2))
+		end
+		if smoke then
+			smoke.Rate, smoke.Enabled = 12, cough > 0.35
+		end
+		task.wait(0.05)
+	end
+	for _, m in move do
+		m[1]:PivotTo(m[2])
+	end
+	if smoke then
+		smoke.Rate, smoke.Enabled = rate, false
+	end
+end
+
 return function(kit)
 	local props, truck = kit.props, kit.props.CrewTruck
-	local jobs = Anywhere.new(kit, "Drain the flood: winch the logs, fix the pumps", { { icon = "Logs" }, { icon = "Pump" } })
+	local jobs = Anywhere.new(kit, "Drain the flood: winch the logs, fix the pumps", { { icon = "Logs" }, { icon = "Pump" } }, { each = 0.8, most = 5 }) -- 2, 3, 4, 5, 5, 5 of each for 2 to 7 survivors, and one spare
 	local many = jobs.need + jobs.spares
+	local big = kit.n >= BIG
 	Anywhere.scent(kit)
 	Scent.new(kit) -- his second ability: from now on it remembers where they walk
 
@@ -81,29 +117,54 @@ return function(kit)
 		return groups[kit.rng:NextInteger(1, math.min(EASY, #groups))][1], #all
 	end
 
-	local open = {} -- part -> its task, while there is something to do there
+	local open = {} -- sign -> what there is to do at that place, while there is something
 	local done, total = 0, 2 * jobs.need
-	local function work(part, kind, label, icon, o)
-		kit:noise(part, false)
-		local clear = kit:marker(part, label, nil, icon, nil, { seen = true }) -- no sign over it before they have seen it themselves (Client/Seen)
-		local t
-		local function close()
-			open[part] = nil
-			clear()
-			t.remove()
-			part:SetAttribute("On", false)
+	-- sign: the part that carries the sign as long as anything is left to do there. steps: one after the other at the same place, each { part, job, action, range, step, tick,
+	-- mend (it is done), after (waits: what happens before the next one) }
+	local function work(sign, kind, label, icon, steps, finished)
+		local clear = kit:marker(sign, label, nil, icon, nil, { seen = true }) -- no sign over it before they have seen it themselves (Client/Seen)
+		local p = { kind = kind }
+		local function stop()
+			if p.t then
+				p.t.remove()
+				p.part:SetAttribute("On", false)
+				p.t = nil
+			end
 		end
-		t = kit:task(part, { action = o.action, object = label, job = o.job, range = o.range or 10, step = o.step, done = function()
-			close()
-			o.done()
-			done += 1
-			Flood.sink(math.min(done / total, 1), FALLS)
-			kit:sound("WaterRuns", part, 1.2, 260)
-			task.delay(FALLS + 1, Shore.refresh) -- the monster gets the ground the water has left
-			kit:announce(kind == 1 and "A log jam is loose. The water falls" or "A pump runs. The water falls")
-			jobs:did(kind, part.Position)
-		end })
-		open[part] = { t = t, kind = kind, close = close, tick = o.tick }
+		function p.close()
+			open[sign] = nil
+			clear()
+			stop()
+		end
+		local function begin(i)
+			local o = steps[i]
+			p.part, p.tick = o.part, o.tick
+			kit:noise(o.part, false)
+			p.t = kit:task(o.part, { action = o.action, object = label, job = o.job, range = o.range or 10, step = o.step, done = function(who)
+				if steps[i + 1] then
+					stop()
+					o.mend()
+					task.spawn(function()
+						o.after(who)
+						if open[sign] and sign:IsDescendantOf(workspace) then -- or enough of them are done meanwhile
+							begin(i + 1)
+						end
+					end)
+					return
+				end
+				p.close()
+				o.mend()
+				finished()
+				done += 1
+				Flood.sink(math.min(done / total, 1), FALLS)
+				kit:sound("WaterRuns", sign, 1.2, 260)
+				task.delay(FALLS + 1, Shore.refresh) -- the monster gets the ground the water has left
+				kit:announce(kind == 1 and "A log jam is loose. The water falls" or "A pump runs. The water falls")
+				jobs:did(kind, sign.Position)
+			end })
+		end
+		open[sign] = p
+		begin(1)
 	end
 	for kind = 1, 2 do
 		jobs:close(kind, function() -- the spare one
@@ -115,10 +176,13 @@ return function(kit)
 		end)
 	end
 	kit:everyTick(function()
-		for part, p in open do
+		for _, p in open do
+			if not p.t then
+				continue -- the pump is just dying again
+			end
 			local busy = next(p.t.workers) ~= nil
-			if part:GetAttribute("On") ~= busy then
-				part:SetAttribute("On", busy) -- he hears it (Client/Senses)
+			if p.part:GetAttribute("On") ~= busy then
+				p.part:SetAttribute("On", busy) -- he hears it (Client/Senses)
 				if p.tick then
 					p.tick(busy)
 				end
@@ -127,8 +191,8 @@ return function(kit)
 	end)
 	kit.haunts = function() -- where a bot looks for them
 		local out = {}
-		for part in open do
-			table.insert(out, part.Position)
+		for sign in open do
+			table.insert(out, sign.Position)
 		end
 		return out
 	end
@@ -143,11 +207,11 @@ return function(kit)
 			continue
 		end
 		winch.Lever:SetAttribute("Rest", winch.Lever.CFrame) -- Client/Work turns it
-		work(winch, 1, "Log jam", "Logs", { job = "Winch", action = "Turn the winch",
+		work(winch, 1, "Log jam", "Logs", { { part = winch, job = big and "WinchHeavy" or "Winch", action = "Turn the winch",
 			step = function()
 				kit:sound("Crank", winch, 1, 170)
 			end,
-			done = function()
+			mend = function()
 				kit:sound("Collapse", jam, 1, 260)
 				kit:sound("Splash", jam, 1, 200)
 				local from, gone = jam:GetPivot(), jam:GetAttribute("Gone")
@@ -159,7 +223,7 @@ return function(kit)
 					end
 					jam:Destroy()
 				end)
-			end })
+			end } }, function() end)
 	end
 
 	------------------------------------------------------------ 2. the pumps
@@ -173,15 +237,28 @@ return function(kit)
 			pump:Destroy()
 			continue
 		end
-		local fault = faults[(which - 1) % #faults + 1]
-		local job = fault[1]
-		local piece = ({ PumpBelt = pump.Belt, PumpHose = pump.Hose })[job]
-		for _, name in { "Belt", "Hose" } do -- whole, or it lies beside the pump
-			local m = pump[name]
-			m:PivotTo(m:GetAttribute(m == piece and "Off" or "On"))
+		-- From BIG survivors on two different things are wrong, and both can be seen from the start: nobody is told of the second only when the first is done
+		local broken = {}
+		for k = 1, big and 2 or 1 do
+			table.insert(broken, faults[((big and 2 or 1) * (which - 1) + k - 1) % #faults + 1])
 		end
-		show(pump.Plugs, job ~= "PumpPlugs")
-		if job ~= "PumpFuel" then
+		table.sort(broken, function(a, b)
+			return table.find(FAULTS, a) < table.find(FAULTS, b)
+		end)
+		local function wrong(job)
+			for _, f in broken do
+				if f[1] == job then
+					return true
+				end
+			end
+			return false
+		end
+		for name, job in { Belt = "PumpBelt", Hose = "PumpHose" } do -- whole, or it lies beside the pump
+			local m = pump[name]
+			m:PivotTo(m:GetAttribute(wrong(job) and "Off" or "On"))
+		end
+		show(pump.Plugs, not wrong("PumpPlugs"))
+		if not wrong("PumpFuel") then
 			pump.Can:Destroy()
 		end
 		local clog = {}
@@ -190,49 +267,64 @@ return function(kit)
 				table.insert(clog, d)
 			end
 		end
-		if job ~= "PumpClog" then
+		if not wrong("PumpClog") then
 			pump.Clog:Destroy()
 		end
-		local lies = piece or job == "PumpFuel" and pump.Can or nil -- what is in their hands doesn't lie there as well
-		local fitted = false
-		work(pump[fault[2]], 2, "Water pump", "Pump", { job = job, action = fault[3], range = 9,
-			tick = function(busy)
-				if lies and not fitted then
-					show(lies, not busy)
-				end
-			end,
-			step = function(n)
-				kit:sound(job == "PumpFuel" and "Pour" or "Ratchet", pump, 0.8, 110)
-				if piece and not fitted then
-					fitted = true
-					piece:PivotTo(piece:GetAttribute("On"))
-					show(piece, true)
-				elseif job == "PumpClog" then
-					for k = 2 * n - 1, 2 * n do
-						if clog[k] then
-							clog[k].Transparency = 1
+		local steps = {}
+		for k, fault in broken do
+			local job = fault[1]
+			local piece = job == "PumpBelt" and pump.Belt or job == "PumpHose" and pump.Hose or nil
+			local lies = piece or job == "PumpFuel" and pump.Can or nil -- what is in their hands doesn't lie there as well
+			local fitted = false
+			local function fit()
+				fitted = true
+				piece:PivotTo(piece:GetAttribute("On"))
+				show(piece, true)
+			end
+			table.insert(steps, { part = pump[fault[2]], job = job, action = fault[3], range = 9,
+				tick = function(busy)
+					if lies and not fitted then
+						show(lies, not busy)
+					end
+				end,
+				step = function(n)
+					kit:sound(job == "PumpFuel" and "Pour" or "Ratchet", pump, 0.8, 110)
+					if piece and not fitted then
+						fit()
+					elseif job == "PumpClog" then
+						for c = 2 * n - 1, 2 * n do
+							if clog[c] then
+								clog[c].Transparency = 1
+							end
 						end
 					end
-				end
-			end,
-			done = function()
-				if piece then
-					piece:PivotTo(piece:GetAttribute("On"))
-					show(piece, true)
-				elseif job == "PumpClog" then
-					pump.Clog:Destroy()
-				elseif job == "PumpFuel" then
-					show(pump.Can, true)
-				end
-				show(pump.Plugs, true)
-				kit:sound("TruckStart", pump, 0.7, 150, 1.25)
-				pump:SetAttribute("Volume", 0.4)
-				for _, d in pump:GetDescendants() do
-					if d:IsA("ParticleEmitter") then
-						d.Enabled = true
+				end,
+				mend = function()
+					if piece then
+						fit()
+					elseif job == "PumpClog" then
+						pump.Clog:Destroy()
+					elseif job == "PumpFuel" then
+						show(pump.Can, true)
+					elseif job == "PumpPlugs" then
+						show(pump.Plugs, true)
 					end
+				end,
+				after = function(who)
+					local other = broken[k + 1]
+					dies(pump, { [pump.Belt] = other[1] == "PumpBelt", [pump.Hose] = other[1] == "PumpHose" })
+					kit:hint(who, other[4])
+				end })
+		end
+		work(big and pump or pump[broken[1][2]], 2, "Water pump", "Pump", steps, function()
+			kit:sound("TruckStart", pump, 0.7, 150, 1.25)
+			pump:SetAttribute("Volume", 0.4)
+			for _, d in pump:GetDescendants() do
+				if d:IsA("ParticleEmitter") then
+					d.Enabled = true
 				end
-			end })
+			end
+		end)
 	end
 	task.delay(7, function()
 		for _, a in Actors.survivors() do
