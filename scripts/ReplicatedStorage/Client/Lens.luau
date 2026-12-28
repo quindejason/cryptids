@@ -83,7 +83,7 @@ function Lens.step(dt)
 		elseif survivor and not Eyes.watching then
 			want.red = 1
 		elseif View.char() and View.char():GetAttribute("Hunger") == "On" and not Eyes.watching then
-			want.frost = 0.6
+			want.dark = 0.8 -- the rest of it: Client/Night
 		end
 	elseif phase == "Cutscene" then
 		want.dark = 0.85

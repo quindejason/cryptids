@@ -49,7 +49,7 @@ Config.Survivor = {
 	-- high the opening has to be. Beyond: how far behind it they land. Drop: how much lower than the opening the ground may lie there. Over: how high the middle of
 	-- them passes above the sill. Fast, Medium, Slow: seconds. Straight: how straight they have to run at it for the fast way (1 = exactly).
 	-- Out: how fast they come out of the fast one. Heard: from how far. Times: that often in Forget seconds, then it is closed to them. Carry: so much longer with something in their hands
-	Vault = { Low = 1.45, High = 4.1, Thick = 2.6, Room = Vector3.new(1.7, 3.1, 0), Beyond = 1.7, Drop = 9, Over = 1.3, Reach = 3.6, Fast = 0.5, Medium = 0.9, Slow = 1.5, Tired = 2.7,
+	Vault = { Low = 1.1, High = 4.1, Thick = 2.6, Room = Vector3.new(1.7, 3.1, 0), Beyond = 1.7, Drop = 9, Over = 1.3, Reach = 3.6, Fast = 0.5, Medium = 0.9, Slow = 1.5, Tired = 2.7,
 		Straight = 0.9, Out = 17, Heard = { Fast = 90, Medium = 60, Slow = 14, Tired = 45 }, Times = 3, Forget = 40, Carry = 1.25 },
 	RecoverSeconds = 10, -- from empty to full. While jogging it takes twice as long
 	RecoverDelay = 1,
@@ -177,7 +177,7 @@ Config.Last = { Seconds = 240, Least = 150, Hands = 2, Heart = 12, Burst = 3 }
 Config.Chase = { Near = 60, Lose = 2.5, Quiet = 8 }
 -- In fog, rain and storm every monster sees More times as far as a survivor in the same weather, and never clearly through it (Brady, 27 Dec 2026: "they
 -- just see around 33% BETTER than players"). One number for all of them and for every weather (Client/Night).
-Config.Sight = { More = 1.33 }
+Config.Sight = { More = 1.33, Torch = 1.4 } -- Torch: so many times further survivors see while their flashlight is on (Brady, 28 Dec 2026: "flashlights should be more useful", "enhancing how far u can see in foggy conditions"). The monster sees the light
 
 Config.Cancel = 3 -- seconds until the next try, when a monster takes its ability back while it winds up. It never costs the full wait
 

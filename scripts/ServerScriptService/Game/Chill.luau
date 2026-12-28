@@ -15,10 +15,12 @@ return function(Combat, T) -- T: begins, lands, setReady, cast (Game/Combat)
 	local Chill = {}
 	local A = Config.Cryptids.ElSilbon.Second
 
-	-- Can it get to them? From his chest to their chest or their head, past whatever is solid
+	-- Can it get to them? From his chest to their chest, their head or past either shoulder: a wall keeps it off, a post doesn't
 	local function open(from, s)
-		for _, up in { 0.5, 2 } do
-			if not Combat.cast(from, s.root.Position + Vector3.new(0, up, 0) - from) then
+		local to = (s.root.Position - from) * FLAT
+		local aside = to.Magnitude > 0.1 and to.Unit:Cross(Vector3.yAxis) * 1.6 or Vector3.zero
+		for _, off in { Vector3.new(0, 0.5, 0), Vector3.new(0, 2, 0), aside, -aside } do
+			if not Combat.cast(from, s.root.Position + off - from) then
 				return true
 			end
 		end

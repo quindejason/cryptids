@@ -17,7 +17,7 @@ local Action = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Action")
 local B, Noise = View.Config.Breath, View.Config.Noise
 local key = Inputs:WaitForChild("Survivor"):WaitForChild("Breath")
 local Middle = Vector2.new(0.5, 0.5)
-local Cold = Color3.fromRGB(222, 232, 240)
+local Warm = Color3.fromRGB(255, 232, 204) -- a warm breath in cold air: white got lost in the snow (tried on 28 Dec 2026)
 
 local Breath = { over = false }
 
@@ -88,7 +88,7 @@ function Breath.step(dt)
 		fill.BackgroundColor3 = (rest and much < 0.6 or holding and much < 0.25) and View.Red or View.Bone
 		words.Text = holding and "Don't let go" or rest and much < 0.6 and "Catching your breath" or "Hold your breath"
 		words.TextTransparency = holding and 0.35 or 0
-		cap.Visible = not View.touch() and not holding
+		cap.Visible = not View.touch() and not holding and not (rest and much < 0.6)
 		setKey(key[UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and "Gamepad" or "Keyboard"].KeyCode)
 	end
 	thumb.Visible = counts and View.touch() and not View.tapping
@@ -105,7 +105,7 @@ local function puff(at, long)
 	local parts = {}
 	for i = 1, 3 do
 		parts[i] = View.make("ImageLabel", { AnchorPoint = Middle, Position = UDim2.fromScale(0.35 + 0.15 * i, 0.62 - 0.12 * i), Size = UDim2.fromScale(0.62 + 0.12 * i, 0.62 + 0.12 * i), BackgroundTransparency = 1,
-			Image = View.Art.Puff, ImageColor3 = Cold, ImageTransparency = 0.25 + 0.12 * i, Rotation = math.random(0, 359) }, b)
+			Image = View.Art.Puff, ImageColor3 = Warm, ImageTransparency = 0.25 + 0.12 * i, Rotation = math.random(0, 359) }, b)
 	end
 	TweenService:Create(b, TweenInfo.new(long, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.fromScale(studs * 1.7, studs * 1.7), StudsOffsetWorldSpace = Vector3.new(0, 1.1, 0) }):Play()
 	for _, p in parts do

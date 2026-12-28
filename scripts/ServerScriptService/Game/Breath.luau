@@ -112,10 +112,16 @@ function Breath.step(dt)
 			end
 		end
 		a.wasCounting = counts
-		if not a.player and counts and c then -- a bot holds it while the monster is near, but not always in time
+		if not a.player and counts and c then -- a bot holds it while the monster is near: a little late, and one in three times it doesn't think of it
 			local d = (c.root.Position - a.root.Position).Magnitude
 			local near = d < (now < openUntil and 55 or Config.Noise.Breath[2] + 6)
-			if near and not a.holding and a.air > 0.5 and math.random() < 0.25 then
+			if near and not a.nearSince then
+				a.nearSince = now + 0.4 + 1.4 * math.random()
+				a.forgets = math.random() < 0.35
+			elseif not near then
+				a.nearSince = nil
+			end
+			if near and not a.holding and not a.forgets and now > a.nearSince and a.air > 0.5 then
 				Breath.hold(a, true)
 			elseif not near and a.holding then
 				Breath.hold(a, false)
