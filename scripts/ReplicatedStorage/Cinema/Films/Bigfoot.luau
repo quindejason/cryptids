@@ -192,7 +192,7 @@ return function(f, Film)
 	------------------------------------------------ 1. a hand in the print
 	local LONG1 = 6.6
 	local PRINT = V3(-143.7, 2.75, 60.8)
-	local LAMP = on(V3(-142.2, 5, 58.1)) + V3(0, 1.42, 0) -- behind the print as we see it: its light comes flat over the edge
+	local LAMP = V3(-142.2, 5, 58.1) -- behind the print as we see it: its light comes flat over the edge
 	local function find(t)
 		dim(1, V3(-143, 8, 66), 46, 0.16)
 		if f.cast[you] then
@@ -202,7 +202,7 @@ return function(f, Film)
 			People.stand(f, you, p, V3(-143.4, 0, 60.7), pose)
 			People.reach(f, you, "Right", PRINT + V3(-0.1, 0.16, 0.1), ramp(t, 2.2, 3.7))
 		end
-		f:place("Lantern", LAMP, deg(0, 20, 0))
+		f:place("Lantern", on(LAMP) + V3(0, 1.42, 0), deg(0, 20, 0))
 	end
 
 	------------------------------------------------ 2. stones on the roof, and a drum
