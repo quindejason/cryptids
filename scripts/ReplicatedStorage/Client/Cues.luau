@@ -214,9 +214,9 @@ function Cues.sound(name, position, range)
 end
 
 -- Two signs on top of each other can't be read. The younger one gives way: the same word is said once, another word goes one line up. x, y: where they stand
-local WIDE, HIGH = 190, 52
 local function apart(h, i, x, y)
 	local up, hush = 0, false
+	local WIDE, HIGH = h.box.AbsoluteSize.X * 0.72, h.box.AbsoluteSize.Y * 1.04 -- on this screen
 	for j = #heard, 1, -1 do
 		local other = heard[j]
 		if j ~= i and other.x and math.abs(other.x - x) < WIDE and math.abs(other.y - (y - up)) < HIGH and (other.since < h.since or other.since == h.since and j < i) then

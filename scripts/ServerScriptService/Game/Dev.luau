@@ -491,12 +491,15 @@ function Commands.Kill(player, me)
 	end
 end
 
-function Commands.Ability(player)
+function Commands.Ability(player, second) -- second = its other one
 	local c = Actors.cryptid()
 	if hunting(player) and c then
 		local held = c.frozen
 		c.frozen, c.abilityAt = false, 0
-		if not Combat.ability(c) then
+		if second then
+			c.secondAt = 0
+		end
+		if not (second and Combat.second or Combat.ability)(c) then
 			say(player, "It can't right now")
 		end
 		c.frozen = held
