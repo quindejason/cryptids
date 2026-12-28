@@ -434,7 +434,7 @@ function Actors.step(dt)
 		speed = a.under or speed -- the Yeti under the snow (Game/Burrow)
 		speed *= a.pace or 1 -- on Krampus's chain, both of them
 		if held then
-			speed = 0
+			speed = a.away or 0 -- away = out of the film, in the Archive (Game/Skip)
 		end
 		if math.abs(a.hum.WalkSpeed - speed) > 0.05 then
 			a.hum.WalkSpeed = speed
