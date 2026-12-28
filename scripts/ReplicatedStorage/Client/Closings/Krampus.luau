@@ -56,6 +56,8 @@ local function driven(stage, tower)
 	local shine = Instance.new("PointLight")
 	shine.Color, shine.Range, shine.Brightness, shine.Shadows, shine.Parent = Color3.fromRGB(255, 200, 128), 60, 0, true, light
 	local stands = ground(stage, -14, -56.5)
+	local glow = shine:Clone() -- the same light on his face, or he is a black shape
+	glow.Range, glow.Shadows, glow.Parent = 24, false, stage.point(V3(1, 1, 1), stands + V3(-9, 7, 1))
 	local monster = actor(stage, stands, from)
 	if monster then
 		monster:SetAttribute("LookAt", from + V3(0, 6, 0))
@@ -90,6 +92,7 @@ local function driven(stage, tower)
 		end
 		light.Position = at + V3(-2.6, 7, -1)
 		shine.Brightness = 1.3 * ramp(t, 0, 1.6)
+		glow.Brightness = 1.5 * ramp(t, -0.4, 1.1) * (1 - ramp(t, 1.7, 3))
 		if monster then
 			local pull = 9 * math.max(0, t - 1.1) ^ 2 -- something drags him away from it, backwards
 			if t > 0.75 and not monster:GetAttribute("Stunned") then -- the light hurts him: down on one knee, an arm before his eyes
@@ -131,7 +134,7 @@ local function driven(stage, tower)
 			end
 		end
 		if t < 1.75 then -- his face first, and the light that grows on it
-			return CFrame.lookAt(stands + V3(-9.5 + 0.5 * t, 2.6, 4.6), stands + V3(0.5, 4.3 - 0.5 * ramp(t, 0.7, 1.5), 0))
+			return CFrame.lookAt(stands + V3(-12.5 + 0.7 * t, 3, 5.4), stands + V3(0.5, 6.3 - 2.6 * ramp(t, 0.75, 1.35), 0))
 		end
 		local down = ramp(t, 2.6, 6.4)
 		local eye = stands + V3(27 - 1.6 * down, 5.6 - 3.2 * down, 1.5 + 1.2 * down)
