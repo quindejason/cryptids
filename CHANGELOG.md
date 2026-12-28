@@ -1659,3 +1659,10 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 ### 2026-12-28 12:12 ET | bradyf81's Claude (Krampus)
 - **After the hand-over of 11:48:** `Client/KillCam` decides at the moment of the kill which walls belong to a house. Before, that depended on the order in which the map arrived, and a house could still vanish beside a finisher. Seen in Studio.
 - **A last round with exactly what is on `main`:** 4 survivors, 377 s, all jobs done, nobody rang the bell in time, no script errors. Krampus's claim is released.
+
+### 2026-12-28 12:28 ET | bradyf81's Claude (max quality)
+**Whistle in El Silbón's film, and the pine torch.** In the shared place, not saved as a version yet (after 626).
+- **El Silbón's film:** nobody says any more that a loud whistle is far and a faint one near, because it sounds the same from everywhere now (Brady, 28 Dec). The woman stays afraid, the man with the lantern hears the whistle, the narrator only says "right behind you" (`ToldElSilbonRight`, cut out of the old recording in the pause before it, nothing recorded anew). 55.6 seconds instead of 57.6. `ART_DIRECTION.md` has the rule.
+- **Thrown things** (pine torch, juniper, storm lamp, salt; `Game/Charms`): they landed where the monster had been, so whoever it ran at had the fire behind it and the monster in front. Now they land where it will be, a little on the thrower's side. Measured with a Wendigo walking at 17: thrown at 17 studs it came to 5, was driven back to 17 and held at 14. Thrown at 9 studs: came to 3, held at 12.
+- **Seen in play:** the new part of the film, the Wendigo's howl and Hunger from his eyes, his end screen when time runs out (he wins, everybody missing). **Not heard by ear:** the cut line.
+- **There is no map by day:** all clocks stand between 23:24 and 2:00. The brightest look is the weather "Clear" (`Shared/Weather`); it gets more cloud and haze next.
