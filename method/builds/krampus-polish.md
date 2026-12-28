@@ -41,14 +41,24 @@ See the list at the end, newest first.
 - [x] Every way in (`tools/Doors`), every room (`tools/Rooms`). The Moon house was turned by 90 degrees: he could not get in. Church: a pillar stood in its vault window, moved.
 - [x] All 56 hiding places looked at. **Fixed and not built or tried yet:** the beds in Fish and Mill let you out through the wall, both empty mine carts let you out into rock or a frame, five kinds had no proper name on the prompt (`Game/Hides`, Names).
 
-**Next, in this order:**
-1. Build the map again (Edit steps below) and look at hiding places 9, 18, 36, 37. An overlap test also named the way out of 21, 22, 29, 35, 43, 45, 52, 53 (a solid touches it): use each once and get out.
-2. `tools/Walk` in a play test. Then the tasks as a survivor: boots, shrines, bell, signs only after seeing them, skill checks, and the list from the survivors' side. Phone size.
-3. Chain (visible flow from the hand, hook, drag, reel back), attack never faster than walking (measure 20 s of attacks), finisher and basket for a whole player. In Blender, with real weight.
-4. Hand bell in the lead's containers, one near each start, once they are on `main`.
-5. Closing films shot by shot. Pictures from both sides, PC and phone. Rounds with 2, 4 and 7 bots and a moving monster. With 3 bots and a monster that stands still everything was done in about 3 minutes, before the longer jobs and skill checks.
-6. Hand over: `CHANGELOG`, `STATE`, `MESSAGES`, `krampus-map.md`, release the claim.
+**Since then, 28 Dec, 09:00 to 10:00 ET, all of it tried in the test copy:**
+- [x] **Every way out of a hiding place.** `art/source/tools/Outs.luau` puts a body there by its real shape, looks for a path, and where there is none lets somebody walk eight ways. Four of 56 were bad. `Forge:free` now moves such a spot to the nearest free floor when a map is built (**shared, helps every new map**), both snow caves stand on open snow, and the stall in the middle of three has no hiding place any more.
+- [x] Survivors walk to every item, chest and hiding place in every house (`tools/Walk`). Krampus walked into the church and through the workshop himself.
+- [x] The mission as a survivor, from the first present to the church bell and its closing film. Shrines need seven strikes instead of five, the lamp at full boots no longer burns the snow white.
+- [x] The Naughty List as a survivor: warning after a missed check, "Marked" with a bar while he reads, "He lost you" after it.
+- [x] The chain (`Client/Chain`, moves `Chain`, `Reel`, `Brace`, `Gather`, model `art/source/krampus/hook.py`): from his eyes with a hit and a miss, from the victim's, from the side. A round that ends while it is out leaves nothing behind. `Windup` 0.95 instead of 0.75: more warning.
+- [x] Hammering the attack: 9 studs a second. Walking: 16.
+- [x] A hand bell near every start: a chest stands within 20 studs of all three.
 
-**Edit steps for the place (done in the test copy):** upload ids 100320539197393 (TirolHouses, all houses), then 122984859244001 (TirolHousesChurch, sorted over it into `TirolHouses`), 74951705111030 (KrampusList). `BenchTools.sort(id, name, kit)` for each, with a folder `ServerStorage.ForgeRaw` for the time being. Move `ForgeKit.KrampusList` to `ReplicatedStorage.Cinema.KrampusList`. Then run a copy of `CinemaBuilders.Krampus` with `(Vector3.new(14000, 0, 0), "Krampus")`.
+**Next, in this order:**
+1. Attack, finisher and a basket for a whole player (in Blender, being made).
+2. Rounds with 2, 4 and 7 bots and a hunting monster, then the numbers.
+3. Closing films Mine and Lost, the opening film once in a real round.
+4. Pictures from both sides, PC and phone size.
+5. Hand over: `CHANGELOG`, `STATE`, `MESSAGES`, `krampus-map.md`, release the claim.
+
+**Edit steps for the place (done in the test copy):** upload ids 100320539197393 (TirolHouses, all houses), then 122984859244001 (TirolHousesChurch, sorted over it into `TirolHouses`), 74951705111030 (KrampusList), 123072350181289 (ChainHook). `BenchTools.sort(id, name, kit)` for each, with a folder `ServerStorage.ForgeRaw` for the time being. Move `ForgeKit.KrampusList` to `ReplicatedStorage.Cinema.KrampusList` and `ForgeKit.ChainHook` to `ReplicatedStorage.Cinema.ChainHook`. Then run a copy of `CinemaBuilders.Krampus` with `(Vector3.new(14000, 0, 0), "Krampus")`.
 
 **Good to know:** `TestPeace` as an attribute on `ServerScriptService.Game` also freezes a player who is the monster. Uploads belong to the group that owns the game.
+
+**Test lessons:** `WorkBench.still()` holds the bots until the play test stops, also in later rounds: stop and start before bot rounds. The newest recording on the PC may be from another window, its file name begins with the process id of the Studio it came from.
