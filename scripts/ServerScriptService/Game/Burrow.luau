@@ -21,8 +21,8 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 	local A = Config.Cryptids.Yeti.Second
 
 	local function snow(c, ahead)
-		local at = c.root.Position + (ahead or Vector3.zero)
-		local ground = T.cast(at, UP * -(c.root.Size.Y / 2 + c.hum.HipHeight + 3.5))
+		local high = ahead and 13 or 0 -- further on the hill may be higher or lower than here
+		local ground = T.cast(c.root.Position + (ahead or Vector3.zero) + UP * high, UP * -(c.root.Size.Y / 2 + c.hum.HipHeight + 3.5 + 2 * high))
 		return ground ~= nil and ground.Instance:IsA("Terrain") and ground.Material == Enum.Material.Snow and T.cast(ground.Position + UP * 0.5, UP * ROOF) == nil
 	end
 	Burrow.snow = snow

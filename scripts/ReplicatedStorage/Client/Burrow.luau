@@ -4,7 +4,7 @@
                 "Under"   the ridge: a head of broken crust where he is, and behind it a row of pieces that heave up one after the other,
                           lie there for a while and sink back. It is the only warning, so it is big, it moves the ground and it can be heard
                 "Up"      a crater, plates and lumps of snow that fly and fall, a cloud, a roar
-     The pieces are ReplicatedStorage.YetiBurrow (art/source/yeti/burrow.py), pivot on the ground in the middle, 0.6 of each is below it.
+     The pieces are ReplicatedStorage.YetiBurrow (art/source/yeti/burrow.py), the ridge and the crater reach 0.6 studs into the ground (UP_OF), the front is -Z.
      Everything is taken from a pool: a ridge of 110 studs must not make 45 parts in five seconds on a phone. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local View = require(script.Parent.View)
@@ -16,6 +16,7 @@ local V3, CF, UP, FLAT = Vector3.new, CFrame.new, Vector3.yAxis, Vector3.new(1, 
 local HIT = 0.56 -- the paws go into the snow: hit of the move Burrow
 local STEP = 3.1 -- studs from one piece of the ridge to the next
 local RISE, LIES, SINK = 0.2, 6, 2.2 -- seconds a piece comes up, lies there, and goes down again
+local UP_OF = { RidgeA = 0.45, RidgeB = 0.45, RidgeC = 0.45, RidgeHead = 0.85, Crater = 0.4 } -- the middle of the piece over the ground
 local DEEP = 2.4 -- so far below the snow a piece waits
 local GRAVITY = 70
 
@@ -117,7 +118,7 @@ local function rides(char, dt, now) -- the head of the ridge, and the pieces beh
 		local heave = 0.16 * math.sin(t) * math.min(v.Magnitude / 12, 1)
 		-- From his own eyes it would fill the picture: there it is lower and mostly behind him
 		local low = DEEP * (1 - headAt) ^ 2 + (mine and 1.3 or 0)
-		head.CFrame = lies(at + Burrow.way * (mine and -2.4 or 0.8), Burrow.up, Burrow.way) * CF(0, heave - low, 0) * CFrame.Angles(0.05 * math.sin(t * 0.7), 0.06 * math.sin(t * 0.5), 0.07 * math.cos(t * 0.8))
+		head.CFrame = lies(at + Burrow.way * (mine and -2.4 or 0.8), Burrow.up, Burrow.way) * CF(0, UP_OF.RidgeHead + heave - low, 0) * CFrame.Angles(0.05 * math.sin(t * 0.7), 0.06 * math.sin(t * 0.5), 0.07 * math.cos(t * 0.8))
 	end
 	if not last or (at - last).Magnitude > STEP then
 		local p = take(({ "RidgeA", "RidgeB", "RidgeC" })[#trail % 3 + 1])
@@ -191,7 +192,7 @@ local function settle(dt) -- everything that is on its way up, down, or through 
 		e.t += dt
 		local rise, sink = math.clamp(e.t / RISE, 0, 1), math.clamp((e.t - LIES) / SINK, 0, 1)
 		local over = 1 + 0.16 * math.sin(rise * math.pi) -- a little higher than it stays: the snow is thrown up and falls together
-		e.p.CFrame = e.cf * CF(0, -DEEP * ((1 - rise) ^ 2 + sink * sink) + (over - 1) * 1.5, 0)
+		e.p.CFrame = e.cf * CF(0, UP_OF[e.p.Name] - DEEP * ((1 - rise) ^ 2 + sink * sink) + (over - 1) * 1.5, 0)
 		if e.t < RISE + dt * 1.5 then
 			e.p.Size = e.p:GetAttribute("Whole") * e.s
 		end
@@ -203,7 +204,7 @@ local function settle(dt) -- everything that is on its way up, down, or through 
 	if crater then
 		crater.t += dt
 		local rise, sink = math.clamp(crater.t / 0.12, 0, 1), math.clamp((crater.t - 9) / 3, 0, 1)
-		crater.p.CFrame = crater.cf * CF(0, -DEEP * ((1 - rise) ^ 2 + sink * sink), 0)
+		crater.p.CFrame = crater.cf * CF(0, UP_OF.Crater - DEEP * ((1 - rise) ^ 2 + sink * sink), 0)
 		if sink >= 1 then
 			give(crater.p)
 			crater = nil
@@ -262,7 +263,7 @@ function Burrow.step(dt)
 	if state == "Down" and not splashed and os.clock() - since >= HIT then
 		splashed = true
 		local cf = char.PrimaryPart.CFrame
-		local at, normal = ground(cf.Position + (cf.LookVector * FLAT).Unit * 5)
+		local at, normal = ground(cf.Position + (cf.LookVector * FLAT).Unit * 6)
 		shower(at, 9, 11, 22, 0.75)
 		puff(at, 1.1, normal)
 		Sounds.at("GroundSlam", at, 0.45, 130, 1.35)
