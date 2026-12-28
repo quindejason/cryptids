@@ -5,18 +5,25 @@
      Sitting down: close to a free seat one line says so, with its key (E, X on a gamepad, a tap on a phone). Getting up is a jump.
      Nobody is asked while they watch a round or are picked for one.
 
+     The notices (tag HallSign, attribute Ask: "Group" or "Plus"; the words are Shared/Files.Signs). Close to one the same line asks.
+     "Join the group" shows Roblox's own question; whether they are in it, and what they get for it, the server finds out by itself.
+     Whoever is in the group, or is a member of Roblox Plus already, is not asked.
+
      The board. The men are not in the place: every screen sets them up from ReplicatedStorage.ChessMen and moves them when the table's
      attribute Board changes, so a move glides, and whoever only walks by sees the game too. Whoever sits at it looks down at the board
      (Eyes.shot, the same hook as the last picture of a round, so the round's screen is off meanwhile) and plays with a click or a tap:
      first the man, then where to. On a gamepad the cross moves a frame over the squares, X takes and sets down, B gets up.
      What is allowed comes from the server (attribute Moves). Nothing is decided here. ]]
 local CollectionService = game:GetService("CollectionService")
+local GroupService = game:GetService("GroupService")
 local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
+local Files = require(ReplicatedStorage.Shared.Files)
 
 local Hall = { busy = false }
 local V3, CF = Vector3.new, CFrame.new
@@ -305,13 +312,25 @@ local function up()
 end
 
 local offered -- the seat that is offered right now
-local function act() -- the one key: sit down, or at the board take and set down
+local notice -- or the notice: "Group" or "Plus" (tag HallSign, attribute Ask)
+local joining = false
+local function act() -- the one key: sit down, read a notice, or at the board take and set down
 	if side then
 		if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then -- with a mouse or a finger the square itself is pressed
 			press(frame)
 		end
 	elseif offered and remote then
 		remote:FireServer("Sit", offered)
+	elseif notice == "Group" and remote and not joining then
+		joining = true
+		task.spawn(function() -- Roblox's own question. What it answers here counts for nothing: the server looks itself
+			pcall(GroupService.PromptJoinAsync, GroupService, Files.Group)
+			remote:FireServer("Joined")
+			task.wait(2)
+			joining = false
+		end)
+	elseif notice == "Plus" and remote then
+		remote:FireServer("Plus")
 	end
 end
 doIt.Pressed:Connect(function()
@@ -347,6 +366,12 @@ UserInputService.InputBegan:Connect(function(input, processed)
 end)
 
 local looked = 0
+local function plus(player) -- are they a member already? Then that notice asks nothing
+	local ok, has = pcall(function()
+		return player.HasRobloxSubscription
+	end)
+	return ok and has == true
+end
 function Hall.step(dt, quiet)
 	if not remote then
 		remote = ReplicatedStorage.Remotes:FindFirstChild("Hall")
@@ -441,9 +466,23 @@ function Hall.step(dt, quiet)
 			end
 		end
 	end
+	notice = nil
+	if free and not seat and not offered and remote then -- a notice that has something to ask
+		local me, best = Players.LocalPlayer, NEAR
+		for _, s in CollectionService:GetTagged("HallSign") do
+			local kind = s:GetAttribute("Ask")
+			local d = (s.Position - root.Position).Magnitude
+			if d < best and (kind == "Group" and not me:GetAttribute("InGroup") or kind == "Plus" and not plus(me)) then
+				best, notice = d, kind
+			end
+		end
+	end
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
-	ask.Visible = free and (offered ~= nil or seat ~= nil) or false
-	if offered then
+	ask.Visible = free and (offered ~= nil or seat ~= nil or notice ~= nil) or false
+	if notice then
+		askWords.Text = Files.Signs[notice].Ask
+		askKey(pad and Enum.KeyCode.ButtonX or Enum.KeyCode.E)
+	elseif offered then
 		local k = offered:GetAttribute("Kind")
 		askWords.Text = k == "White" and "Play white" or k == "Black" and "Play black" or "Sit down"
 		askKey(pad and Enum.KeyCode.ButtonX or Enum.KeyCode.E)
@@ -452,7 +491,7 @@ function Hall.step(dt, quiet)
 		askKey(pad and Enum.KeyCode.ButtonB or Enum.KeyCode.Space)
 	end
 	askCap.Visible = not View.touch()
-	context.Enabled = free and (offered ~= nil or seat ~= nil) or false
+	context.Enabled = free and (offered ~= nil or seat ~= nil or notice ~= nil) or false
 end
 
 return Hall

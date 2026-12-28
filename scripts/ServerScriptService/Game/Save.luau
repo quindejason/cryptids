@@ -50,7 +50,7 @@ local function whole(data)
 	end
 	r.second = type(r.second) == "number" and math.max(0, r.second) or nil
 	r.off = r.off == true
-	for _, name in { "owns", "skins", "week" } do
+	for _, name in { "owns", "skins", "week", "gifts" } do -- gifts: what was given once ever (Game/Purse.gift)
 		r[name] = type(r[name]) == "table" and r[name] or {}
 	end
 	r.light = type(r.light) == "string" and r.light or nil

@@ -101,6 +101,17 @@ Files.Yeti = {
 	},
 }
 
+-- The notices that stand in the hall (Brady, 28 Dec 2026: small physical signs, not UI: join the group, like the game, Roblox Plus,
+-- with a reward only where Roblox's rules allow). Built by CinemaBuilders/HallSigns, asked for by Client/Hall, checked by Game/Hall.
+-- Only the group can be checked by a game, so only the group pays. Nobody can read whether somebody liked a game: that notice only asks.
+Files.Group = 965559933 -- the group the game belongs to
+Files.GroupGift = 50 -- Evidence, once ever, for whoever is in the group (the polish pass's own number: less than the cheapest flashlight)
+Files.Signs = {
+	Group = { Title = "FRIENDS OF THE ARCHIVE", Line = "Join the group.", Red = Files.GroupGift .. " EVIDENCE, ONCE", Coin = true, Ask = "Join the group" },
+	Like = { Title = "ENJOYED YOUR VISIT?", Line = "Leave a like on your way out.", Red = "IT KEEPS THE LIGHTS ON" },
+	Plus = { Title = "ROBLOX PLUS", Line = "Members open a private server for nothing.", Red = "ASK HERE", Ask = "See Roblox Plus" },
+}
+
 function Files.of(id)
 	local f = Files[id]
 	return type(f) == "table" and f or nil

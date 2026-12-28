@@ -133,10 +133,42 @@ def king(name, seed, strip, way):
     return h.shapes()
 
 
+NOTICE = dye("Rough", (208, 198, 172), .04)
+
+
+@prop
+def Placard():
+    """A museum's notice on a brass stand: a weighted foot, a turned post, a framed card leaning back a little. Large for a notice (the card
+    is 2.3 wide), because it is read from where the eyes of a game are, four steps behind the reader.
+    Brady, 28 Dec 2026: small physical signs in the hall, not UI. What stands on the card is written in the game (mark "card")."""
+    h = House("Placard", 190); s = h.s
+    W, H = 2.3, 1.6                                                                              # the card
+    lathe(s, (0, 0, 0), UP, [(0, .62), (.06, .7), (.12, .68), (.18, .38), (.25, .17), (.32, .12)], BRASSD, 14)
+    lathe(s, (0, 0, .3), UP, [(0, .1), (.1, .075), (1.5, .062), (1.57, .1), (1.66, .1), (1.73, .062), (3.2, .055), (3.28, .09), (3.36, .11), (3.44, .07)], BRASS, 10)
+    m = X(-14)                                                                                   # its top leans away from whoever reads it
+    c = V(0, -.3, 4.25)                                                                          # in front of the post, which carries it from behind
+    s.box((W + .3, .12, H + .3), c, WAL2, m, cut=.035)
+    for x in (-1, 1):                                                                            # the frame: four strips around the card
+        s.box((.15, .06, H + .3), c + m @ V(x * (W / 2 + .075), -.085, 0), WALX, m, cut=.02, hide=((1, 1),))
+        s.box((W, .06, .15), c + m @ V(0, -.085, x * (H / 2 + .075)), WALX, m, cut=.02, hide=((1, 1),))
+    s.box((W, .03, H), c + m @ V(0, -.07, 0), NOTICE, m, cut=0, hide=((1, 1),))
+    for x in (-1, 1):
+        for z in (-1, 1):
+            lathe(s, c + m @ V(x * (W / 2 + .075), -.115, z * (H / 2 + .075)), m @ V(0, -1, 0), [(0, .034), (.014, .037), (.026, .014)], BRASS, 6)
+    top, back = V(0, 0, 3.72), c + m @ V(0, .06, -.2)                                            # the arm from the post to the back of the frame
+    far = float(np.linalg.norm(back - top))
+    lathe(s, top, unit(back - top), [(0, .07), (far * .5, .052), (far - .04, .07), (far, .1)], BRASSD, 8)
+    h.solid((0, 0, .16), (1.3, 1.3, .32))
+    h.solid((0, -.15, 2.6), (.7, .9, 4.6))
+    h.note("card", c + m @ V(0, -.09, 0), (W, .02, H), m, "")
+    return h.shapes()
+
+
 SHADES = {n: dict(ground=False, moss=0, dirt=0, reach=1.0, deep=1.0) for n in PROPS if n != "ChessTable"}
 low = (-.8, -1, .2)
 VIEWS = {n: (low,) for n in PROPS}
 VIEWS["ChessTable"] = ((-.5, -1, .7),)
+VIEWS["Placard"] = ((-.9, -1, .45), (1, .6, .3))
 
 if __name__ == "__main__":
     go("ArchiveGames", VIEWS, SHADES)

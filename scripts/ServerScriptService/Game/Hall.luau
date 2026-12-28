@@ -20,15 +20,23 @@
      made the two attributes and a signal for each in the Creator Hub (Configurations > Custom matchmaking; the steps are in
      method/builds/hall-games.md). Until then setting them fails, and that is not said in the log more than once.
 
-     Remotes.Hall, from a screen: "Sit", seat    "Up"    "Move", from, to
+     The notices (CinemaBuilders/HallSigns, the words: Shared/Files.Signs; Brady, 28 Dec: small physical signs, with a reward only where
+     Roblox's rules allow). Whoever is in the group gets Files.GroupGift Evidence once ever (Game/Purse.gift): looked up here when they
+     come, and again when their screen says they were asked to join. The player's attribute InGroup tells their screen to stop asking.
+     Nobody can read a like, so that notice only asks. The third one shows Roblox's own membership and gives nothing.
+
+     Remotes.Hall, from a screen: "Sit", seat    "Up"    "Move", from, to    "Joined"    "Plus"
                    to a screen:   "Up" (get up now: a round begins) ]]
 local CollectionService = game:GetService("CollectionService")
+local MarketplaceService = game:GetService("MarketplaceService")
 local MatchmakingService = game:GetService("MatchmakingService")
+local PolicyService = game:GetService("PolicyService")
 local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Chess = require(ReplicatedStorage.Shared.Chess)
+local Files = require(ReplicatedStorage.Shared.Files)
 local Actors = require(script.Parent.Actors)
 
 local Hall = {}
@@ -273,8 +281,74 @@ function asks.Move(player, from, to)
 	end
 end
 
-function Hall.start()
+-- The notices. Being in the group is the one thing a game can check, so it is the one thing that pays (Files.GroupGift, once ever).
+-- A screen can only say "look again": what counts is what Roblox answers here.
+local gift -- Game/Purse.gift
+local looking = {} -- [player] = true while their group is being looked up
+local plusAt = {} -- [player] = when they were last shown Roblox's membership
+local function member(player, tries) -- looks whether they are in the group; a no right after joining may be an old answer, so it looks again
+	if looking[player] or player:GetAttribute("InGroup") then
+		return
+	end
+	looking[player] = true
+	task.spawn(function()
+		for try = 1, tries do
+			local ok, inside = pcall(player.IsInGroupAsync, player, Files.Group)
+			if not player.Parent then
+				break
+			end
+			if ok and inside then
+				player:SetAttribute("InGroup", true) -- their screen stops asking
+				if gift then
+					for _ = 1, 20 do -- their record may still be on its way
+						if gift(player, "Group", Files.GroupGift) or not player.Parent then
+							break
+						end
+						task.wait(3)
+					end
+				end
+				break
+			end
+			if try < tries then
+				task.wait(try == 1 and 15 or 45)
+			end
+		end
+		looking[player] = nil
+	end)
+end
+function asks.Joined(player) -- their screen showed Roblox's own question whether to join
+	member(player, 3)
+end
+function asks.Plus(player) -- Roblox's own page about its membership. Nothing is given here for it
+	if plusAt[player] and os.clock() - plusAt[player] < 20 then
+		return
+	end
+	plusAt[player] = os.clock()
+	task.spawn(function()
+		local ok, policy = pcall(PolicyService.GetPolicyInfoForPlayerAsync, PolicyService, player)
+		if not ok or type(policy) ~= "table" or policy.IsEligibleToPurchaseSubscription == false then
+			return -- unknown, or not allowed where they live: nothing is offered
+		end
+		local has = false
+		pcall(function()
+			has = player.HasRobloxSubscription
+		end)
+		if not has and player.Parent then
+			pcall(MarketplaceService.PromptRobloxSubscriptionPurchase, MarketplaceService, player)
+		end
+	end)
+end
+
+function Hall.start(give)
+	gift = give
 	State = ReplicatedStorage:WaitForChild("State")
+	local function came(player) -- whoever is in the group already is told so, and gets what the notice promises
+		task.delay(6, member, player, 1)
+	end
+	Players.PlayerAdded:Connect(came)
+	for _, player in Players:GetPlayers() do
+		came(player)
+	end
 	remote.Parent = ReplicatedStorage.Remotes
 	remote.OnServerEvent:Connect(function(player, what, a, b)
 		local now = os.clock()
@@ -285,7 +359,7 @@ function Hall.start()
 		asks[what](player, a, b)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
-		asked[player] = nil
+		asked[player], looking[player], plusAt[player] = nil, nil, nil
 	end)
 	State:GetAttributeChangedSignal("Phase"):Connect(function()
 		if State:GetAttribute("Phase") == "Pick" then
@@ -308,7 +382,7 @@ function Hall.start()
 				local copy = Instance.new("Folder")
 				copy.Name = "ChessMen"
 				for _, m in men:GetChildren() do
-					if m.Name ~= "ChessTable" then
+					if m.Name ~= "ChessTable" and m.Name ~= "Placard" then
 						m:Clone().Parent = copy
 					end
 				end
