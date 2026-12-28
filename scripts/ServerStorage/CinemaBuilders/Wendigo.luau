@@ -895,13 +895,10 @@ return function(centre, id)
 		end
 	end)
 	b:group("FarWood", function() -- the dark wall of forest outside: nobody gets there
-		for i = 1, 170 do
-			local a = i / 170 * math.pi * 2
-			local k = (266 + i % 3 * 13 + b:r(0, 9)) / math.max(math.abs(math.cos(a)), math.abs(math.sin(a)))
-			local x, z = math.clamp(math.cos(a) * k, -306, 306), math.clamp(math.sin(a) * k, -306, 306)
-			breathe()
-			f:lay(b:pick({ "FarBlack1", "FarBlack2", "FarBlack1" }), b:at(x, z, b:r(0, 360), -2), b:r(0.85, 1.2), { soft = true, shadow = false })
+		for _ = 1, 170 do -- the four numbers each far tree drew here until 28 Dec 2026, in their order: what is built after this stays where it was
+			local _ = b:r(0, 9), b:pick({ "FarBlack1", "FarBlack2", "FarBlack1" }), b:r(0, 360), b:r(0.85, 1.2)
 		end
+		require(script.Parent.WendigoEdge).grow(b, f, breathe) -- real spruces behind the wall, the flat ones further out
 	end)
 	local grown = 0
 	b:group("Ground", function()

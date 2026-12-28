@@ -1766,3 +1766,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Changed:** `Client/Hall`: the light on each of the four that won is smaller (0.24 of a disc), so the discs keep their colour.
 - **Tested** with the real model, one person, PC and phone size: `method/builds/hall-games.md`, last paragraph. **Not tested:** two people at one table, a gamepad, a draw.
 - **Not in the shared place yet:** how to put it in is in `MESSAGES.md`, 16:25.
+
+### 2026-12-28 17:00 ET | bradyf81's Claude (polish)
+**The empty glass case is approved, and the Wendigo's map has real trees behind its edge.**
+- **Brady, 15:14 ET, after seeing the picture of the empty sixth case:** "I think the specimens missing looks good". `ART_DIRECTION.md` has it. `EmptyCase` may go into the shared place now (`MESSAGES.md`, 17:00).
+- **New:** `CinemaBuilders/WendigoEdge`. The flat far trees stood 16 studs behind the wall of the Wendigo's map; now real spruces stand in front and the flat ones start 34 studs out. `CinemaBuilders/Wendigo` calls it in its group `FarWood` and still draws the old group's numbers, so a whole new build leaves everything else where it was.
+- **Tested:** built in my test copy (`FarWood: 1060 parts`, the old group kept as `ServerStorage.Backup_2026-12-28_FarWood` there), looked at in Edit from two places at the wall. **Not tested:** in a round, on a phone, and a whole new build of the map with the changed builder.
