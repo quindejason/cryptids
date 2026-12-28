@@ -6,7 +6,9 @@
        puts them in the place of the open ones, closes the four gaps in their walls, and shuts the caboose's door
        takes out what stood inside, with its lamps, and the crates people climbed into the store car with
        hangs the two red lamps at the end of the train on their posts
-       leaves one place to start, beside the train, with all three lairs ]]
+       leaves one place to start, beside the train, with all three lairs
+       makes room in the houses (DevTools/Blocked): the bunk of the section house stood in front of the closet and through the window's frame, the stove of the
+       tank house right in front of its closet, and two of the spots where somebody waits for the end were inside a table ]]
 local SS = game:GetService("ServerStorage")
 local V3, CF = Vector3.new, CFrame.new
 local FLOOR = 6.2 -- the floor of a car above the map's ground
@@ -14,6 +16,77 @@ local FLOOR = 6.2 -- the floor of a car above the map's ground
 local CARS = { CookCar = CF(36, 2, 0), BoxCar = CF(-5.05, 2.05, 0.05), StoreCar = CF(91, 2, 0) } -- where Wendigo.luau raised them
 local INSIDE = { { -5, 33.4 }, { 36, 39.4 }, { 91, 35.4 }, { 124, 19 } } -- the middle and the length of each room
 local GAPS = { { 36, 5 }, { -5, 7 }, { 90.2, 4.8, 1 }, { 91.8, 4.8, -1 } } -- x, how wide, on one side only
+
+-- The two houses. Everything is measured from the middle of the map
+local function rooms(map, home)
+	local function house(name)
+		for _, d in map.Scenery:GetDescendants() do
+			if d.Name == name and not d:IsA("BasePart") then
+				return d
+			end
+		end
+	end
+	local function near(p, x, z, r)
+		local q = home:PointToObjectSpace(p.Position)
+		return (V3(q.X, 0, q.Z) - V3(x, 0, z)).Magnitude < r
+	end
+	for _, p in house("SectionHouse"):GetChildren() do
+		local bed = p.Name == "Solid" and near(p, 119.8, 58.8, 5) and (p.Size.Y < 1.2 or p.Size.X < 0.5 and p.Size.Z < 0.5)
+		if p.Name == "Bunk" or bed then
+			p:Destroy()
+		end
+	end
+	local tank, hide = house("TankHouse"), nil
+	for _, d in map.Props:GetChildren() do
+		if d.Name:match("^Hide%d+$") and d:GetAttribute("Kind") == "Closet" and near(d, -62.1, -19.9, 1) then
+			hide = d
+		end
+	end
+	if hide then -- to the wall on the other side of the window. The house has eight sides, its middle is at -66, -25.4
+		local q = home:PointToObjectSpace(hide.Position)
+		local move = home * CF(-71.2, q.Y, -20.2) * CFrame.Angles(0, math.rad(-45), 0) * hide.CFrame:Inverse()
+		local function take(d)
+			d.CFrame = move * d.CFrame
+			for name, v in d:GetAttributes() do
+				if typeof(v) == "CFrame" then
+					d:SetAttribute(name, move * v)
+				end
+			end
+		end
+		for _, p in tank:GetChildren() do
+			if p.Name == "Closet" or p.Name == "Solid" and near(p, -62.1, -19.9, 2.6) and math.abs(p.Orientation.Y - 34) < 1 then
+				take(p)
+			end
+		end
+		take(hide)
+		for _, d in hide:GetChildren() do
+			if d:IsA("BasePart") then
+				take(d)
+			end
+		end
+		local sit = home * CF(-62.6, 0, -21.2) * CFrame.Angles(0, math.rad(75), 0) * CF(67, 0, 22) * home:Inverse() -- the chair stood where he steps out now
+		for _, p in tank:GetChildren() do
+			if p.Name == "Chair" or p.Name == "Solid" and near(p, -67, -22, 1.2) then
+				p.CFrame = sit * p.CFrame
+			end
+		end
+	end
+	for name, at in {
+		["BunkA.In1"] = V3(-77.5, 0, 62.6),
+		["TrapCabin.In2"] = V3(-200.5, 0, -151.5),
+		["TankHouse.In1"] = V3(-72.5, 0, -28.5),
+		["TankHouse.In2"] = V3(-65.5, 0, -18.6),
+	} do
+		local where = name:split(".")
+		local p = map.Points.Shelters[where[1]][where[2]]
+		p.CFrame = home * CF(at.X, home:PointToObjectSpace(p.Position).Y, at.Z)
+	end
+	for _, d in map:GetDescendants() do -- a heap of snow right where four of them begin
+		if d.Name == "Drift1" and d:IsA("BasePart") and near(d, 38.3, 26.7, 1) then
+			d.CFrame += V3(14, 0, 7)
+		end
+	end
+end
 
 return function(map)
 	local centre, train = map.WorldPivot.Position, map.Scenery.Train
@@ -93,6 +166,7 @@ return function(map)
 		end
 	end
 	map.Points.SurvivorSpawns:SetAttribute("Starts", "CryptidSpawn,CryptidSpawn2,CryptidSpawn3")
+	rooms(map, home)
 	table.insert(said, gone .. " things taken out of the cars")
 	return table.concat(said, "\n")
 end
