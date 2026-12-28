@@ -1416,3 +1416,6 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **The train bursts through the drift** (`Closings/Wendigo`): the drift is terrain, and it goes to pieces in front of the engine, on each screen only, and is back afterwards (checked). The camera is 3 studs higher, so the engine is seen on its rails.
 - **Closing films have the screen to themselves** (`Client/Closing`): calls, keys, warnings and faces are off meanwhile.
 - **Not done yet:** a real ending for El Silbón, after the publish. **Not tested:** attacks by the other monsters after this change, bots as monsters, real players.
+
+### 2026-12-27 19:42 ET | bradyf81's Claude (max quality)
+**El Silbón's attacks after the change in 534:** 47 at boats, benches and graves, at most 2.4 studs up; hits on survivors at 4 and 10 studs land. No script errors. The other monsters are still untested.
