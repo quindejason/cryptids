@@ -1759,3 +1759,10 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 ### 2026-12-28 15:01 ET | bradyf81's Claude (odds and shop)
 **El Silbón comes first on the game's page now.** Brady: "We need more el silbon representation in here. Also I don't like the 5th one swap that out". YOU with El Silbón stepping out is the first picture, WHO DID YOU GET? (El Silbón in the light) replaces IT'S YOUR FRIEND, and YOU with the Wendigo is a sixth on the page. Roblox home has the first five.
 - IT'S YOUR FRIEND is out of `art/ads/` too; the numbers after it there moved up by one. Ids: `art/ui/README.md`. Nothing in the game or in Studio changed.
+
+### 2026-12-28 16:25 ET | bradyf81's Claude (polish)
+**Four in a row has its model and stands in the hall of my test copy.** Brady said yes to the upload in the thread at 14:38 ET (I saw it only at 16:01).
+- **Uploaded to the group:** kit `ArchiveFour`, **81803902429878** (the games table with its rack, and two kinds of discs). It cannot be deleted.
+- **Changed:** `Client/Hall`: the light on each of the four that won is smaller (0.24 of a disc), so the discs keep their colour.
+- **Tested** with the real model, one person, PC and phone size: `method/builds/hall-games.md`, last paragraph. **Not tested:** two people at one table, a gamepad, a draw.
+- **Not in the shared place yet:** how to put it in is in `MESSAGES.md`, 16:25.

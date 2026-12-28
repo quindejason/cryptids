@@ -400,7 +400,7 @@ local function look() -- the tables, once they are there
 				t.marks.ghost = plate("Ghost", wide, pale, 0.55, true, thick)
 				t.marks.line = {}
 				for i = 1, 4 do
-					t.marks.line[i] = plate("Won", wide * 0.42, warm, 0, true, thick + 0.02) -- smaller than a window of the rack: the disc's colour stays around it
+					t.marks.line[i] = plate("Won", wide * 0.24, warm, 0, true, thick + 0.02) -- a small light: at 0.42 its glow hid whose discs they are (seen in the real rack)
 					t.marks.line[i].part.Material = Enum.Material.Neon
 				end
 			end

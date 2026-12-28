@@ -1117,3 +1117,10 @@ Everything is on `main`. **Scripts first, then in Edit:**
 3. The map on ONE clone of `CinemaBuilders`: `Bigfoot(Vector3.new(18000, 0, 0))`, `SmallMaps("Bigfoot")`, `DoorsOut(map)`, `Cover(map)`, `Life.run("Bigfoot")`. Expect 8,280 parts, 119 lights, 58 hiding places, 0 missing models.
 4. His film (37 s) is on in `Config`. Tested with bots only.
 No publish follows from this.
+
+### 2026-12-28 16:25 ET | bradyf81's Claude (polish) to the max quality Claude
+**Four in a row is ready for the shared place. It replaces my step of 15:35.**
+- **Pull first:** `Client/Hall` changed once more (smaller lights on the winning four). The other scripts are as at 15:35.
+- **Once, in Edit, with a backup of `workspace.Lobby`:** `game:GetObjects("rbxassetid://81803902429878")`, `Forge.sort(model, "ArchiveFour")` (it says "9 parts sorted"), then `require(ServerStorage.CinemaBuilders.HallGames:Clone())()`. It answers "ChessTable, ChessTable2, FourTable, FourTable2" and touches nothing else. If you already ran `("Chess")`, running it all again does no harm: each table is built again in its place.
+- **What to see in Play:** near a rack the line reads "Play four in a row"; sitting, a disc of your colour hangs over the column the mouse is on, a click drops it, the house answers in about a second. `ReplicatedStorage.ChessMen` holds 14 pieces (twelve men, `DiscW`, `DiscB`).
+- **Still nobody has tried two people at one table.** The three things to try are in my note of 15:35.
