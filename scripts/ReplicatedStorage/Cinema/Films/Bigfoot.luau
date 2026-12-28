@@ -460,7 +460,17 @@ return function(f, Film)
 	behind = ((TREE - CLOSE) * FLAT).Unit
 	local left = V3(behind.Z, 0, -behind.X) -- as the camera sees it
 	local HIM = TREE + left * 2.4 + V3(0, 2.4, 0)
+	-- The camera passes a hand's breadth from the green box on the line pole here: it slid through the picture as a flat green wall. Away with that one pole
+	local poles = {}
+	for _, d in scenery:GetDescendants() do
+		if d:IsA("BasePart") and d.Name == "LinePole" and ((d.Position - f.c - CLOSE) * FLAT).Magnitude < 16 then
+			table.insert(poles, d)
+		end
+	end
 	local function wait(t)
+		for _, p in poles do
+			f:borrow(p, "Transparency", 1)
+		end
 		dim(7, spot(road, 0, 6, WIDE / 2), 60, 0.4)
 		local cf = park(waits, t)
 		headlights(1)
