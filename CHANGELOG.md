@@ -1730,3 +1730,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Found in the rest of Brady's 1 AM recording: whoever wore white was a glowing blob without a shape for the monster, about 14 studs ahead of it, and white walls burned out, most of all at first light.** The light that stands for its good eyes hung exactly there. It hangs above people's heads and short of walls now, gets weaker the closer anything is to it, and fades when the morning comes (`Client/Night`, `monsterEyes`). Being tried.
 - **The Chilling Whistle's button** shows a calling mouth, not the bells of the chapel.
 - **From the odds and shop thread, now in the place:** 1.5x tickets for group members, 40 seconds from the third player on. Not looked at yet.
+
+### 2026-12-28 14:35 ET | bradyf81's Claude (odds and shop)
+**Four pictures on the game's page and all four active on Roblox home**, where Roblox tries them out by itself. Order: YOU with the Wendigo, El Silbón stepping out, "Who will you be tonight?", the Wendigo breaking out.
+- **Brady, 28 Dec: the game isn't opened to players until Krampus is in.** The third picture shows him.
+- Checked on the public page: the four in this order, all approved. Home: four active, 0 impressions so far.
+- Ids and how to go back: `art/ui/README.md`. Nothing in the game or in Studio changed.

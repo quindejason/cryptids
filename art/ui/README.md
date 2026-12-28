@@ -38,6 +38,11 @@ Brady: "Yeah put mine in for now". It goes on the page with that evening's publi
   - Page order: 111689030546526 (`game/thumbnail4_tubes_you.jpg`, YOU and the arrow), 75069506345286 (title, breakout), 113503248496677 (snow), 127736006503620 (corn).
   - Roblox home: the tubes and the breakout picture, both active, test started 28 Dec 2026 with 0 impressions for everything. Roblox advises at least 7 days between tests and says results mean little under 1,000 players a day.
   - Originals: `chatgpt/icon-half-player-half-wendigo.png`, `chatgpt/thumbnail-tubes-you.png`. Uploaded from Roblox's 768-wide copy, scaled up.
+- **Since 28 Dec 2026, 14:35 ET** (Brady let Claude pick four and the order; "u can js put the krampus one in now cuz we not gna let ppl play til he's in"; for home "select all and have it optimize"). Icon unchanged.
+  - Page order: 111689030546526 (YOU, Wendigo), 96929951005331 (`game/thumbnail5_el_silbon_steps_out.jpg`), 72922357574745 (`game/thumbnail6_who_will_you_be.jpg`), 75069506345286 (breakout). Off the page, not deleted: 113503248496677 (snow), 127736006503620 (corn).
+  - Roblox home: the same four, all active, started 28 Dec 2026 with 0 impressions. Roblox allows at most 5. Leave it alone for 7 days once strangers can play. Numbers: dashboard > Thumbnails > Home Page.
+  - **The game must not open to everybody before Krampus can be played:** picture 3 shows him.
+  - Spares from Brady: `chatgpt/thumbnail-tubes-you-elsilbon.png`, `chatgpt/icon-half-player-half-elsilbon.png` (too dark for an icon, his eye can hardly be seen).
 - **To go back:** `game/before-2026-12-27-evening/`. Icon 134600291109744, thumbnails 138436080847798 (Krampus, title), 104276751580939 (Bigfoot), 94920858259329 (tubes).
 - `game/new-from-quindejason-2026-12-27/`: four pictures quindejason sent on 27 Dec 2026, 18:37 ET, 1672 x 941, the originals. All four have the game's name bottom left and a flashlight in a survivor's hand: `wendigo_crouching_on_ice.png`, `wendigo_behind_the_tree.png`, `el_silbon_on_the_trail.png`, `el_silbon_counting_bones.png`. Not uploaded to Roblox and not on the game's page.
 
