@@ -147,7 +147,12 @@ Kinds.heap = {
 			w.heaps[i] = m
 		end
 		w.lands = {}
-		if s.feed then
+		w.aim = s.into and (w.on.CFrame * CF(s.into)).Position or w.on.Position - V3(0, s.deep or 0, 0)
+		if s.pile then -- out of a heap that lies there on the map
+			for i = 1, s.n do
+				w.lands[i] = floor((w.on.CFrame * CF(s.pile)).Position + V3(0.9 * math.cos(i * 2.4), 0, 0.7 * math.sin(i * 2.4)), w.on.Position.Y - 4.4) + V3(0, 0.7, 0)
+			end
+		elseif s.feed then
 			local mid, side = w.on.Position, w.pane.RightVector
 			local near = mid - w.pane.LookVector * V3(1, 0, 1) * 2.6
 			for i = 1, s.n do
@@ -165,7 +170,7 @@ Kinds.heap = {
 			local f = i <= done and 1 or i == done + 1 and flow or 0
 			if s.feed then
 				if m then
-					m:PivotTo(f > 0 and f < 1 and CF(w.lands[i]:Lerp(w.on.Position - V3(0, s.deep or 0, 0), smooth(f)) + V3(0, 1.4 * math.sin(f * pi), 0)) * CFrame.Angles(i + 4 * f, i * 2.1, 0) or GONE)
+					m:PivotTo(f > 0 and f < 1 and CF(w.lands[i]:Lerp(w.aim, smooth(f)) + V3(0, 1.4 * math.sin(f * pi), 0)) * CFrame.Angles(i + 4 * f, i * 2.1, 0) or GONE)
 				end
 			else
 				local from, k = w.on.Position + V3(0, 0.1, 0), math.min(1, f * 1.15)

@@ -1461,3 +1461,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **El Silbón, bury the bone** (`Game/Scenarios/ElSilbon`, `cover`): you held E for 4.5 s and afterwards the grave looked as before. A mound of earth stays over each bone now, up to three side by side. The grave stays open on purpose, any bone may go into any grave.
 - **No faults:** the Wendigo's digging out and signal fire, El Silbón's chime. No digging hand in your own view is Brady's choice (27 Dec), not a fault: don't add one.
 - **Tested:** three bones in one grave in a round with bots, no script errors; the bots finished the round and the new ending followed on it. **Not tested:** phone, two real players at one grave. **Not looked at yet:** coal, hand car, tune.
+
+### 2026-12-27 22:19 ET | bradyf81's Claude (max quality)
+**Version 551, saved as "Good to publish: 9, coal for the engine", not published.**
+- **The Wendigo, get steam up:** the coal came out of bare snow and vanished in the air beside the train. A heap of coal lies beside the cab now (new builder `CinemaBuilders/CoalHeap`, called by `WendigoTasks`), and each lump goes from it in between cab and tender. `Shared/Jobs`: a `heap` stage may say `pile` (where it is taken from) and `into` (where it goes), both from the middle of the work place; `Client/Work` does it.
+- **Tested:** the whole job in a playtest from both sides, the map as saved, no script errors. **Not tested:** phone.
+- **Seen, open:** the handcar's lever, El Silbón's chime and the seven bells hang still while you work on them.
