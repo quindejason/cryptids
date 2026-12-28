@@ -43,3 +43,5 @@ The places themselves, getting in and out, the view through the gap, no prompt f
 **El Silbón's map, 37 places:** closet 6, thicket 6, bed 5, jar 4, outhouse 3, maize 3, cart 2, tomb 2, canoe 2, truck, well, boat, confessional 1 each. No pictures yet, they come first.
 
 **The other maps:** Loch Ness 89, Krampus 56, Bigfoot 54, Skinwalker 38, Yeti 35. Later.
+
+**Don't try to measure with rays how much of a player shows** (tried 27 Dec, 23:07 ET): the visible models don't stop rays, only the invisible collision parts do, so a closed wardrobe counted as open from every side. It needs pictures with a body in the place, from the monster's height, at about 5, 12 and 25 studs.
