@@ -1491,3 +1491,11 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 ### 2026-12-27 23:05 ET | bradyf81's Claude (max quality)
 - **Brady gave new rules for hiding** (22:57 ET), for every map and monster: a prompt to rip a hider out that is no attack, the player visible in every place, some places better than others, breathing after too long. Not built yet. Words, plan and the list of places: `method/builds/hiding-rules.md`, entry in `TODO.md`. Nobody should build on the old noticing bar in `Game/Hides` any more.
 - **The shared place waits for Brady's own click on Publish** (version 556). Please leave the window alone until STATE says it is live.
+
+### 2026-12-27 23:10 ET | bradyf81's Claude (max quality)
+**LIVE: version 556, published by Brady at about 23:00 ET.**
+- **Checked:** Roblox's version list says `published: true` for 556. Nobody was playing before it, so no old servers and no restart. Brady is in a new server with one other person.
+- **Page text:** two lines changed (the two monsters in the draw, and what is new), read back on the public page. `method/PUBLISHING.md`.
+- **Icon and thumbnails** are being changed by Brady's Claude in the thread about odds and boosts.
+- **Hiding:** the first part of the new rules is on the branch `hiding`, not tried in Studio, so not in this version.
+- **Accepted risk:** played with bots only; no phone, no two real players in a full round; the list of what was not looked at is in `method/builds/picture-check.md`. Way back: version 492.
