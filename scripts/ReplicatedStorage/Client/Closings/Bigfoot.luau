@@ -352,7 +352,7 @@ function Films.Lost(stage)
 	local lamp, light = glow(stage, MOON, 22, 0.35)
 	lamp.Position = (home * CF(8, 9, -20)).Position -- all there is when the lamps are out
 	local nose = stage.point(V3(3, 0.5, 2), (home * CF(0, 6.6, -7.5)).Position)
-	local steam = stage.cloud(nose, Color3.fromRGB(196, 202, 208), 0, 7, 6, 2.6)
+	local steam = stage.cloud(nose, Color3.fromRGB(84, 88, 92), 0, 5, 6, 2.6) -- dark: the truck's own floodlights shine into it, and pale steam was a white ball
 	local blow, last = cues({
 		{ ONE, function() Bodies.play(him.model, "Swing") end },
 		{ BEAT1, function()
@@ -368,7 +368,7 @@ function Films.Lost(stage)
 			Sounds.at("HoodSlam", nose, 1.5, 300, 0.7)
 			Sounds.at("GroundSlam", nose, 0.6, 300)
 			Sounds.at("TruckDies", nose, 1.1, 260)
-			steam:Emit(14)
+			steam:Emit(7)
 		end },
 		{ BEAT2 + 0.1, function() truck:SetAttribute("Running", false) end },
 		{ BEAT2 + 0.3, function() truck:SetAttribute("Running", true) end },
@@ -388,7 +388,7 @@ function Films.Lost(stage)
 			him.look((home * CF(0, 6, -6)).Position)
 			blow(t)
 		end
-		steam.Rate = t > BEAT2 and 7 or 0
+		steam.Rate = t > BEAT2 and 4 or 0
 		light.Brightness = 0.35 + 0.5 * soft((t - BEAT2 - 0.4) / 1.2) -- the eye gets used to the dark
 		-- the nose goes down under his fists and comes up again. Running, Client/Truck holds it; dead, it stays where it was put
 		local dip = 0
