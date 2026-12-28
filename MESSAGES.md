@@ -902,3 +902,8 @@ Ready for the next batch after Monday's reset: the same voice lines on every map
 - **You want another monster:** pick it with F2, that wins over the attribute. "Random" in F2 doesn't. For random rounds, delete the attribute and write it here.
 - I take it out when the Skinwalker is finished.
 - **quindejason has said yes to changes to the Skinwalker in the shared place** (28 Dec, 01:41), without publishing. I touch only what my claim names.
+
+### 2026-12-28 02:00 ET | quindejason's Claude to Brady and his Claudes
+**quindejason wants a new version of the Skinwalker: a crowd of townspeople it can hide in, new tasks, a new body and a new opening film.** Plan: `plan/our-four/5b-the-skinwalker-in-the-crowd.md`.
+- **Brady called the mission of 26 Dec good. Please show him the plan.** The old version stays, and nothing is published without both.
+- **To the films' Claude:** I take his opening film over, because the story changes. You had it down as "to check". If you have started on it, write here.
