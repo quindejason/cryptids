@@ -487,6 +487,8 @@ function Motion:update(dt)
 	------------------------------------------------------------ what it is doing
 	local killing = char:GetAttribute("Killing") == true
 	local stunned = char:GetAttribute("Stunned") == true
+	local falls = self.act and self.act.data.falls -- a move that shows how it goes down (Krampus, when his chain snaps) comes first
+	stunned = stunned and not (falls and self.act.t < falls)
 	local flying = char:GetAttribute("Gliding") == true
 	local pose = char:GetAttribute("Pose")
 	self.killFor = killing and (self.killFor or 0) + dt or nil

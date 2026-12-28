@@ -6,7 +6,7 @@
      that pulls which has it, until the loops hang on his belt again. It goes through nothing: not through walls, not through the ground, and with
      somebody on it it bends round the corners in between.
      For him: brackets around whoever it would fly at. They close when he throws.
-     The moves are Chain, Brace, Reel and Gather (art/source/krampus/moves.py). The hook is art/source/krampus/hook.py, ReplicatedStorage.Cinema.ChainHook;
+     The moves are Chain, Brace, Reel, Gather and Topple (art/source/krampus/moves.py). The hook is art/source/krampus/hook.py, ReplicatedStorage.Cinema.ChainHook;
      without it the last link is a big one. ]]
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -482,6 +482,7 @@ function Chain.loose(monster, victim, how)
 		if victim == View.char() or c.own then
 			Eyes.shake = max(Eyes.shake, 1)
 		end
+		Bodies.play(monster, "Topple") -- what he was pulling at is gone
 	end
 	c.victim = nil
 	away(monster, c)
@@ -846,7 +847,12 @@ local function stepChain(monster, c, dt)
 			c.worn = nil
 		end
 	end
-	if hauling and not monster:GetAttribute("Stunned") then
+	if monster:GetAttribute("Stunned") then
+		local doing = Bodies.doing(monster)
+		if doing == "Reel" or doing == "Brace" or doing == "Gather" then -- a flare in the middle of it: nobody goes on hauling under the pose of a stunned one
+			Bodies.stop(monster)
+		end
+	elseif hauling then
 		local m = Bodies.of(monster)
 		local act = m and m.act
 		local name = act and act.name
