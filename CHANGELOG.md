@@ -1713,3 +1713,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **The empty sixth case** (`CinemaBuilders/EmptyCase`; Brady, 09:39: "specimen missing"): in my test copy only. **Not into the shared place before Brady has seen its picture.**
 - **My lines in other threads' scripts:** `Client/Eyes` (shake times `Prefs.shake()`), `Client/Sounds` (the last fader, voices off), `Client/Night` (shape and hold of a lamp, the arm on a lantern), `Game/Purse` (prefs, `Hall.start`, `Purse.gift`, lamps from `ForgeKit.HandLamps`), `Game/Save` (`prefs`, `gifts`), `Client/Odds` (`Odds.offers`, `Odds.buy`, `Odds.join`).
 - **Not tried:** two people at one table, a real late joiner, a gamepad, the join window and the Plus window (real server only), check and mate words, black's side, the shop with boosts on sale, the loading screen on a phone.
+
+### 2026-12-28 14:26 ET | bradyf81's Claude (odds and shop)
+**New icon and a new first picture on the game's page**, both Brady's own picks from the prompts in `plan/ART-PROMPTS.md` part 8.
+- Icon: half player, half Wendigo. First picture: four tubes, an arrow and YOU over the Wendigo. On Roblox home that picture runs next to the breakout one.
+- Checked: the public page shows the tubes picture first, and Roblox serves the new icon. Not seen: how it looks on Roblox home for a player.
+- Four more thumbnails from Brady are on their way. Ids and how to go back: `art/ui/README.md`. Nothing in the game or in Studio changed.
