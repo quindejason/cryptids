@@ -21,10 +21,13 @@ local UserInputService = game:GetService("UserInputService")
 
 local LOGO = "rbxassetid://131707955066121"
 local VIGNETTE, GRAIN, SHADE = "rbxassetid://104579300187518", "rbxassetid://131777081310696", "rbxassetid://101710799233832" -- the game's own (Shared/Art)
-local CASE = "" -- 352 x 512: the hall's tall case from the front, clear where the glass is (case.py)
-local SHAPES = "" -- 1024 x 1024: the standing monsters, four across and two down, each 256 x 512 (sheet.py)
+local CASE = "rbxassetid://73736453657378" -- 352 x 512: the hall's tall case from the front, clear where the glass is (case.py)
+local SHAPES = "rbxassetid://134343750872065" -- 1024 x 1024: the standing monsters, four across and two down, each 256 x 512 (sheet.py)
 local SLOT = { Wendigo = 1, ElSilbon = 2, Bigfoot = 3, Krampus = 4, Yeti = 5, Double = 6 } -- where each stands on that sheet
-local GLASS = { Wendigo = "", ElSilbon = "", Bigfoot = "", Krampus = "", Yeti = "", Double = "" } -- 512 x 512 each: at the glass
+local GLASS = { -- 512 x 512 each: at the glass (shapes.py)
+	Wendigo = "rbxassetid://111556383729034", ElSilbon = "rbxassetid://76507732907671", Bigfoot = "rbxassetid://125807421704034",
+	Krampus = "rbxassetid://76059745255124", Yeti = "rbxassetid://87865866536924", Double = "rbxassetid://99074835020882",
+}
 local CLICKS = 118084913886143 -- Shared/Audio's Switch and Slam are cut from this one recording
 local SWITCH, SLAM = { 1.14, 31.00, 0.27 }, { 1.23, 39.00, 0.94 } -- gain, where it begins, how long
 
