@@ -150,7 +150,7 @@ function Films.Truck(stage)
 	end
 	local first, way = on(gone(0), -11)
 	local him = beast(stage, first, way)
-	local lamp = glow(stage, Color3.fromRGB(255, 176, 150), 22, 0.8) -- what the tail lights leave of him
+	local lamp = glow(stage, Color3.fromRGB(255, 208, 184), 22, 0.6) -- what the tail lights leave of him
 	Sounds.at("BigfootIdle", first, 0.7, 200)
 	local cue = cues({
 		{ 1.1, function() Sounds.at("BigfootRoar", him and him.model.PrimaryPart or first, 0.9, 400) end },
@@ -171,7 +171,7 @@ function Films.Truck(stage)
 	stage.each(function(t)
 		local now = truck:GetPivot()
 		local new, dt = CFrame.lookAlong(now.Position, now.LookVector * FLAT), t - was
-		ride, was = ride and CF(V3(new.X, ride.Y + (new.Y - ride.Y) * (1 - math.exp(-3 * dt)), new.Z)) * ride.Rotation:Lerp(new.Rotation, 1 - math.exp(-7 * dt)) or new, t
+		ride, was = ride and CF(V3(new.X, ride.Y + (new.Y - ride.Y) * (1 - math.exp(-5 * dt)), new.Z)) * ride.Rotation:Lerp(new.Rotation, 1 - math.exp(-7 * dt)) or new, t
 		cue(t)
 		if him then
 			local p, dir = on(gone(t), -11 + 6.4 * soft((t - 0.5) / 1.7))
@@ -288,7 +288,7 @@ function Films.Bridge(stage)
 		end
 		local s = 0.35 * math.exp(-((t - 0.75) / 0.3) ^ 2) + (t > HITS and 0.3 * math.exp(-(t - HITS) * 4.5) or 0) -- he runs past us, and the stone
 		local shake = V3(math.noise(t * 19, 1), math.noise(t * 19, 7), math.noise(t * 19, 13)) * s
-		return CFrame.lookAt(stage.at(-304.6 - 0.25 * t, 14.6, 261.2) + shake, stage.at(-330, 11.6, 259.4) + shake * 3)
+		return CFrame.lookAt(stage.at(-304.6 - 0.25 * t, 11.2, 261.2) + shake, stage.at(-330, 13, 259.4) + shake * 3)
 	end)
 end
 
