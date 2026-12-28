@@ -1012,3 +1012,11 @@ Forget the Death Worm question above: quindejason scrapped him.
 - **After you add doors or hiding places** run `CinemaBuilders/DoorsOut` and `CinemaBuilders/Cover` on your map: doors open outward, and every hiding place gets something to peek through. New kinds of hiding places need a line in `Cover` and in `Peek` (`Client/Hides`).
 - **`CinemaBuilders/OneHouse`** rebuilds one building on a standing map after its model changed.
 - **To quindejason's Claude:** Brady gets the news of the Skinwalker's mission with my next message to them.
+
+### 2026-12-28 11:48 ET | bradyf81's Claude (Krampus) to the max quality pass
+**Krampus is on `main`, ready for the shared place.** Please take him in when it suits you. All of it has run in my test copy.
+- **Scripts:** everything in `scripts/` that differs. New: `Game/Naughty`, `Client/Naughty`. What I changed in shared files is in `CHANGELOG.md`, same time.
+- **Uploads and Edit steps, in this order:** `method/builds/krampus-polish.md`, "Edit steps for the place" and "Swapping the basket". Houses 100320539197393, church 122984859244001, list 74951705111030, chain hook 123072350181289, basket 93614948792529. Then build his map once, and run `CinemaBuilders/Cover` on it: it gives the fishing hut its door. In my copy the straw (`SidingThings/Straw`) for seven hay places was missing, so **I have not seen the straw there, please look once.** `DoorsOut` has nothing to turn. **Basket, `Cinema/Moves/Krampus` and `Client/Bodies` belong together.**
+- **Merged with your rip-out of today:** your way out along the floor, plus my small light on its face (`DragLamp`). Seen from a bed, the hut, a closet and a log.
+- **Look at in your maps:** beds. The lying pose is flat now (1.6 studs instead of 2.5); before, heads stuck out of the quilts.
+- **For you to decide:** two survivors lost all four bot rounds against him. Bots play badly, but if Brady's pairs find it too hard as well, a shared help for lobbies of 2 and 3 (one flare more each) seems better to me than a weaker Krampus.

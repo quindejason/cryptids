@@ -56,6 +56,13 @@ Every house has at least two ways out. A house with a sign keeps its front door 
 - **Gone:** `Bell1..4`, the hand bells. **Moved:** boots stand one pair a house, further from the steps. **New:** 13 shrines where ways meet, the belfry beside the mine's mouth.
 - **Source:** `art/source/tirol/saint.py`.
 
+## 28 Dec, for the playtest rules
+- **He gets into every house,** by a door or a big gate of his size. Doors of people: 4.6 x 7, he does not use them. Windows to vault in most houses. Furniture: fewer and larger pieces, none in front of a door, a closet or a window.
+- **56 hiding places, all of them let you out onto free ground.** `Forge:free` moves a bad spot while the map is built, `art/source/tools/Outs.luau` checks them all with a real body.
+- **Lamps are weak on purpose.** Snow and white plaster take every lamp twice. At one door nine of them came together. The builder halves windows, bulbs, door and room lamps at the very end: change `0.5` there to make the whole village lighter or darker.
+- **Scans:** `Outs` 0 bad, `DevTools/InTheWay` over 63 ways (nothing to move), `DevTools/Blocked` (only bounding boxes).
+- Numbers of the newest build: 9,230 parts, 290 lights, 20 chests, 38 items, 36 flares, 222 trees, 13 pairs of boots.
+
 ## The edge of the map
 The three roads out (west behind the bus, east past the mill, north past the pasture) end at a mountain gate that the snow has shut, `art/source/tirol/gates.py`. They are only scenery. For one hour they were ways out with `Exit` and `Bar` parts, then Brady said that this map needs no escape, only an ending (26 Dec 2026).
 

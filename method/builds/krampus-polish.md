@@ -1,5 +1,5 @@
 # Krampus, complete: the work of 28 Dec 2026
-**State:** in work, branch `krampus-polish`. Rules: `plan/PLAYTEST-RULES-2026-12-28.md` (they win over everything older). Decisions below are Claude's unless they say Brady.
+**State:** finished for a playtest on 28 Dec 2026, on `main`. Not in the shared place yet, not published, no real people yet. What to do in the place: "Edit steps for the place" near the end. Rules: `plan/PLAYTEST-RULES-2026-12-28.md` (they win over everything older). Decisions below are Claude's unless they say Brady.
 
 ## Decisions
 1. **Every house lets him in.** Until now cabins, both painted houses, the bakery and the living half of the farms were for people only. Now each has at least one way in of his size; windows stay for people (vault), so a house is a loop with a price, not a safe place. The mine's low side gallery stays the one place he can't follow.
@@ -60,8 +60,9 @@ See the list at the end, newest first.
 
 **10:30 ET to the end:**
 - [x] Finisher and basket: a whole player goes into the basket (`Client/Bodies`: a monster's act `Caught` moves the joints of the one it holds). Seen from his side and from the victim's, in the open, on a slope, at a house wall, beside a tree, at phone size. Fixed on the way: the victim flashing up beside him at the end (the client hides them at once), the picture going black before the inside of the basket showed (`inside` 2.3), his face too dark (`FACE` in `Client/KillCam`), a whole house vanishing beside a finisher (`plant()` leaves houses alone).
-- [x] Dragging out: `Acts.Pull` and `Acts.PullLow` with his own view (`art/source/krampus/{moves,view}.py`), times of `Shared/Drag`.
-- [x] White house walls: nine weak lamps added up at a door once its present is delivered (door lamp, room lamp, boots, garland, windows, his own night sight). Room lamp 1.5 to 0.8, door lamp 0.9 to 0.6. The clear night had a moon of 5.5, now 3.2 (`Shared/Weather`).
+- [x] Dragging out: `Acts.Pull` and `Acts.PullLow` with his own view (`art/source/krampus/{moves,view}.py`), times of `Shared/Drag`. Seen from his eyes and from the hider's: closet, bed, hay, log, altar, luggage bay. **Shared fixes that came out of it:** hiders under a bed lay on their elbows, the head through the quilt (`HideFlat` is flat now, 1.6 studs high); a little light on what drags you out (`Client/Drag`); nobody reads "You got away" any more while it has them by the arm (`Game/Combat`, `Game/Hides`).
+- [x] Bots with everything in: 4: 251 s, bell rang, 1 of 4 left. 7: 170 s, bell rang, 6 of 7 left. 2 (three rounds): 130, 195 and 144 s, nobody left. Two survivors are the weak spot, a question for the shared rules.
+- [x] White house walls: nine weak lamps added up at a door once its present is delivered (door lamp, room lamp, boots, garland, windows, his own night sight). Room lamp 1.5 to 0.8, door lamp 0.9 to 0.6, and after everything is built all windows, bulbs, door and room lamps are halved once more (end of `CinemaBuilders/Krampus`). His own light is half as strong here (`near = 0.5` in `Client/Night`). The clear night had a moon of 5.5, now 3.2 (`Shared/Weather`). Looked at in all four weathers.
 - [x] `DevTools/InTheWay` over all 63 ways: steps, lamps, gates and logs to vault. Nothing had to go. It takes a third argument `top` now, for maps with terraces.
 - [x] `DevTools/Blocked`: what it still lists are bounding boxes that overlap; `Outs` lets everybody out of all 56 places.
 
