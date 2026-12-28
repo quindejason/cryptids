@@ -208,12 +208,12 @@ local shopChance = typed(shop, 44, { Position = UDim2.fromOffset(0, 20), Size = 
 local shopWhy = typed(shop, 14, { Position = UDim2.fromOffset(0, 72), Size = UDim2.new(1, 0, 0, 18), TextXAlignment = Left, TextTransparency = 0.3, TextWrapped = false })
 local shopNone = typed(shop, 16, { Position = UDim2.fromOffset(0, 112), Size = UDim2.new(1, 0, 0, 22), TextXAlignment = Left, TextTransparency = 0.3, Text = "Nothing is on sale right now.", Visible = false })
 local slips = {}
-for i, key in { "Pass", "Boost" } do
+for i, key in { "Pass", "Boost", "Group" } do
 	local b = View.make("TextButton", { Name = key, Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.new((i - 1) * 0.5, i == 1 and 0 or 8, 0, 104), Size = UDim2.new(0.5, -8, 0, 150), Visible = false }, shop)
 	local ring = View.frame(nil, { Size = UDim2.fromScale(1, 1) })
 	View.make("UIStroke", { Color = INK, Transparency = 0.35, Thickness = 1 }, ring)
 	b.SelectionImageObject = ring
-	local tilt = i == 1 and -1.1 or 0.8
+	local tilt = i == 2 and 0.8 or -1.1
 	View.frame(b, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 3, 0.5, 5), Size = UDim2.new(1, -14, 1, -16), BackgroundColor3 = View.Black, BackgroundTransparency = 0.78, Rotation = tilt })
 	local slip = View.image(b, View.Art.Scrap, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -10, 1, -12), Rotation = tilt })
 	local near = View.make("UIScale", {}, slip)
@@ -243,7 +243,9 @@ for i, key in { "Pass", "Boost" } do
 		over(false)
 	end)
 	b.Activated:Connect(function()
-		if s.on then
+		if s.on and key == "Group" then
+			Odds.join()
+		elseif s.on then
 			Odds.buy(key)
 		end
 	end)
@@ -259,16 +261,16 @@ local function shopDraw()
 	shopWhy.Position = UDim2.fromOffset(0, o.chance and 72 or 40)
 	for _, offer in ipairs(o) do -- the offers are the numbered ones, the rest of o is about the draw
 		local s = slips[offer.key]
-		local shown = o.selling and (offer.robux ~= nil or offer.owned == true)
+		local shown = offer.free or o.selling and (offer.robux ~= nil or offer.owned == true) -- what costs nothing (the group) is always there
 		any = any or shown
 		if shown then -- the slips lie side by side from the left, with no hole where one is not for sale
 			s.button.Position = UDim2.new(place % 2 * 0.5, place % 2 == 0 and 0 or 8, 0, 104 + (place // 2) * 158)
 			place += 1
 		end
-		s.button.Visible, s.on = shown, shown and offer.on and offer.robux ~= nil
+		s.button.Visible, s.on = shown, shown and offer.on == true and (offer.free or offer.robux ~= nil)
 		s.title.Text, s.line.Text = offer.name, offer.line
-		s.cost.Visible, s.yours.Visible = not offer.owned and offer.robux ~= nil, offer.owned == true
-		s.cost.Text = ROBUX .. " " .. tostring(offer.robux or "")
+		s.cost.Visible, s.yours.Visible = not offer.owned and (offer.free or offer.robux ~= nil), offer.owned == true
+		s.cost.Text = offer.free and "FREE" or ROBUX .. " " .. tostring(offer.robux or "")
 		s.cost.TextTransparency, s.under.Visible = s.on and 0 or 0.5, s.on
 	end
 	shopNone.Visible = not any and shopWhy.Text == "" -- one reason is enough: under "the draw needs 3 people" it read like a second, different one

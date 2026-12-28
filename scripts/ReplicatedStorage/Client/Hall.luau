@@ -405,6 +405,10 @@ local function act() -- the one key: sit down, read a notice, or at the board ta
 		task.spawn(function() -- Roblox's own question. What it answers here counts for nothing: the server looks itself
 			pcall(GroupService.PromptJoinAsync, GroupService, Files.Group)
 			remote:FireServer("Joined")
+			local odds = ReplicatedStorage.Remotes:FindFirstChild("Odds") -- the draw counts members too (Game/Odds): a hint to look again now
+			if odds then
+				odds:FireServer("Group")
+			end
 			task.wait(2)
 			joining = false
 		end)

@@ -107,7 +107,8 @@ Files.Yeti = {
 Files.Group = 965559933 -- the group the game belongs to
 Files.GroupGift = 50 -- Evidence, once ever, for whoever is in the group (the polish pass's own number: less than the cheapest flashlight)
 Files.Signs = {
-	Group = { Title = "FRIENDS OF THE ARCHIVE", Line = "Join the group.", Red = Files.GroupGift .. " EVIDENCE, ONCE", Coin = true, Ask = "Join the group" },
+	-- Brady, 28 Dec: members get more tickets in the draw (Config.Odds.Group, Game/Odds). That is what the notice promises first.
+	Group = { Title = "FRIENDS OF THE ARCHIVE", Line = "Join the group. More chances to be the monster.", Red = Files.GroupGift .. " EVIDENCE, ONCE", Coin = true, Ask = "Join the group" },
 	Like = { Title = "ENJOYED YOUR VISIT?", Line = "Leave a like on your way out.", Red = "IT KEEPS THE LIGHTS ON" },
 	Plus = { Title = "ROBLOX PLUS", Line = "Members open a private server for nothing.", Red = "ASK HERE", Ask = "See Roblox Plus" },
 }
