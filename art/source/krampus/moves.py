@@ -219,7 +219,7 @@ SPEC = {
     # From 1.66 on you ride with the basket: the same places, seen from the basket as it hangs on him at that moment. So the keys are close together: change Kill, and they have to be
     # worked out again. real: nothing is hidden by a trick, the basket is big enough (gear.py). inside = when his palm is over you and your own screen goes dark.
     # tuck, fight and loose are how you move without the act Caught
-    "Victim": {"near": 3.4, "limp": 9, "long": 2.6, "ends": "gone", "inside": 1.86, "real": True, "tuck": (1.6, 1.9), "fight": (62, 26, 74), "loose": (20, 30, 20), "keys": [
+    "Victim": {"near": 3.4, "limp": 9, "long": 2.6, "ends": "gone", "inside": 2.3, "real": True, "tuck": (1.6, 1.9), "fight": (62, 26, 74), "loose": (20, 30, 20), "keys": [
         (.14, (0, -2.62, -4.25), (0, -.08, 1), (0, 1, .08), (.05, 1, -.55)),
         (.25, (-.1, -2.72, -4.25), (0, .1, 1), (0, 1, -.1), (.05, 1, -.55)),
         (.34, (-.3, -1, -4.85), (0, .05, 1), (0, 1, -.05), (.05, 1, -.55)),

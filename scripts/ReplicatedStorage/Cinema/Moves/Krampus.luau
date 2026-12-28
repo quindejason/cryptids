@@ -288,7 +288,7 @@ local Krampus = {
 		{ 2.4, { Hips = { -10, 1, 0 }, Waist = { -18, 2, 0 }, Head = { 2, 6, 0 }, Shift = { 0, -0.075, 0 }, RightStep = { 0.12, 1.3, 4 }, LeftStep = { 0.1, -0.7, 10 }, Knees = { 0.55, 0, 0 }, Jaw = { 0.35, 0, 0 }, Basket = { -4, 0, -2 }, RightShoulder = { -4, 20, 36 }, RightElbow = { 30, -18, -17 }, RightWrist = { -59, -34, -6 }, RightHand = { 0.85, 0, 0 }, LeftShoulder = { 62, 0, 6 }, LeftElbow = { 112, 0, 0 }, LeftWrist = { -14, 0, 0 }, LeftHand = { 0.9, 0, 0 }, ManeBack = { 56, 0, 0 }, Bell1 = { 22, 0, 8 }, Bell2 = { 22, 0, -8 }, Bell3 = { 16, 0, -5 } } },
 		{ 2.6, { Hips = { -7, 0, 0 }, Waist = { -14, 0, 0 }, Head = { 2, 2, 0 }, Shift = { 0, -0.03, 0 }, RightStep = { 0.08, 0.7, 3 }, LeftStep = { 0.06, -0.4, 6 }, Knees = { 0.4, 0, 0 }, Jaw = { 0.45, 0, 0 }, Basket = { 0, 0, 0 }, RightShoulder = { -12, 20, 26 }, RightElbow = { 30, -18, -17 }, RightWrist = { -59, -34, -6 }, RightHand = { 0.85, 0, 0 }, LeftShoulder = { 62, 0, 6 }, LeftElbow = { 112, 0, 0 }, LeftWrist = { -14, 0, 0 }, LeftHand = { 0.9, 0, 0 }, ManeBack = { 56, 0, 0 } } },
 	},
-	Victim = { near = 3.4, limp = 9, long = 2.6, ends = "gone", inside = 1.86, real = true, tuck = { 1.6, 1.9 }, fight = { 62, 26, 74 }, loose = { 20, 30, 20 },
+	Victim = { near = 3.4, limp = 9, long = 2.6, ends = "gone", inside = 2.3, real = true, tuck = { 1.6, 1.9 }, fight = { 62, 26, 74 }, loose = { 20, 30, 20 },
 		{ 0.14, V3(0, -2.62, -4.25), V3(0, -0.08, 1), V3(0, 1, 0.08), V3(0.05, 1, -0.55) },
 		{ 0.25, V3(-0.1, -2.72, -4.25), V3(0, 0.1, 1), V3(0, 1, -0.1), V3(0.05, 1, -0.55) },
 		{ 0.34, V3(-0.3, -1, -4.85), V3(0, 0.05, 1), V3(0, 1, -0.05), V3(0.05, 1, -0.55) },

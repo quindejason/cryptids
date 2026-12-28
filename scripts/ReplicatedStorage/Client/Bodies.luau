@@ -509,6 +509,10 @@ local function stepPerson(char, dt)
 		if rig.pose and os.clock() - rig.posed < 1 then
 			rig.statue, rig.since = statue(char, rig.pose), os.clock()
 		end
+		rig.left = os.clock()
+	end
+	if rig.over and char:GetAttribute("Ends") ~= "still" and os.clock() - rig.left < 1 then -- in the basket, or dust. The server hides them too, but that comes a picture or two later
+		hide(char, 1)
 	end
 	if rig.statue then -- the real one is anchored somewhere underneath
 		hide(char, 1)
