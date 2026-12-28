@@ -27,7 +27,10 @@ Brady, 27 Dec 2026: "I think u should do as much frame by frame screenshot check
 | El Silbón's task: ring the chime | 27 Dec, own view and outside, first 1 s, then 0.2 s apart | it hung still while you strike it (missed at 1 s apart): it swings with every strike now (version 552) | | |
 | El Silbón's task: the tune in the chapel | 27 Dec, chapel and school, own view and outside, 1 s and 0.2 s apart; the ending follows on it | the seven bells hung still: each note swings the next one, the largest first (version 552) | | |
 | Wendigo task: coal for the engine | 27 Dec, own view and outside, 0.15 s apart | lumps came out of bare snow and vanished in the air: a heap of coal lies beside the cab now (`CinemaBuilders/CoalHeap`) and goes in between cab and tender (version 551) | | |
-| Survivor moves close up | | | | all |
+| Survivor: stand, walk, sprint, stop, turn, crouch, get up | 27 Dec, from the side, 0.3 s apart, sprint and creep 0.1 s apart; sideways steps from behind | nothing | | hurt; other bodies than Brady's; hop in the air (measured: 0.9 studs) |
+| Survivor: climbing over things | 27 Dec, the Wendigo's map: log (standing), fence (walking, sprinting), crate (sprinting), 0.07 to 0.3 s apart, log and fence from the own view too | nothing | | windows; tired; El Silbón's map |
+| The snow bank that closes half the Wendigo's map (3 or 4 players) | 27 Dec, walked into it at 6 places of the part North: you stop in front of it, feet on the snow | nothing | | the part South |
+| Survivor: hide, being hit, being caught from outside, flashlight, items, flare | | | | all |
 | Wendigo's map | 27 places by the polish thread (method/polish-pass.md); 27 Dec 32 more from the height of a player, light turned up | nothing new | cabin corner, pink windows | inside the houses; everything between these places |
 | El Silbón's map | 27 Dec, 34 places from the height of a player with the light turned up, 46 at normal light (too dark to judge faults) | nothing | | inside the houses; everything between these places |
 | Lobby and screens, PC and phone | | | | all |
@@ -42,3 +45,9 @@ popcorn in a heap. Played by itself in a playtest (no script errors), looked at 
 
 ## Order for the rest
 Survivor moves and tasks close up; attacks from outside next to things; lobby and screens on PC and phone; both maps inside the houses.
+
+## How to film a survivor from outside (learned 27 Dec)
+- Your own body turns to where the camera looks, and `Client/Vault` goes by where the camera looks. A camera that is simply put to the side makes both wrong: the body shows its back, a climb becomes a hop. So keep the game's own view: at render priority 2999 save `cam.CFrame`, at 3001 set the outside view, at priority 1 of the next frame put the saved one back.
+- The body's direction: `Humanoid.AutoRotate = false` and an `AlignOrientation` on the root part. Writing the root's CFrame every frame stops the body dead.
+- `Humanoid.Jump = true` is taken back by the controls now and then. For a hop or a climb press the real Space (`user_keyboard_input`), and let the run start from a key too, so that both fit in time.
+- With 3 bots only half of the Wendigo's map is open. `ServerScriptService.Game` attribute `TestMap` = "Full" before the round, or you stand behind the closed part and see faults no player can see.
