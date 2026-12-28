@@ -201,7 +201,8 @@ local T = {
 	Flashlight = tool("Survivor", "Flashlight", 3, "Flashlight", 58),
 	Stun = tool("Survivor", "Stun", 4, "Flare", 58),
 	Ability = tool("Cryptid", "Ability", 5, "Mothman", 58),
-	Attack = tool("Cryptid", "Attack", 6, "Attack", 58),
+	Second = tool("Cryptid", "Second", 6, "Run", 58),
+	Attack = tool("Cryptid", "Attack", 7, "Attack", 58),
 }
 
 -- Watching someone else
@@ -242,6 +243,7 @@ local Thumbs = {
 	Call = thumb("Survivor", "Call", "Call", "Call", -262, -204, 66),
 	Attack = thumb("Cryptid", "Attack", "Attack", "Attack", -190, -72, 98),
 	Ability = thumb("Cryptid", "Ability", "Mothman", "Ability", -90, -204, 88),
+	Second = thumb("Cryptid", "Second", "Run", "Second", -204, -178, 76),
 	Next = thumb("Spectate", "Next", "Eye", "Next", -90, -204, 80),
 }
 
@@ -604,8 +606,9 @@ function Hud.step(dt)
 		setTool("Sprint", true, "Run", { ready = (char:GetAttribute("Stamina") or 1) > 0.05, on = char:GetAttribute("Sprinting") })
 		setTool("Flashlight", true, "Light", { ready = true, on = face:GetAttribute("LightOn") == true })
 		setTool("Stun", false, "", { ready = true })
-		setTool("Attack", false, "", { ready = true })
-		setTool("Ability", true, "Turn back " .. kept, { ready = true, icon = "Attack" })
+		setTool("Attack", true, "Tear out", { ready = not char:GetAttribute("Tearing") })
+		setTool("Second", false, "", { ready = true })
+		setTool("Ability", true, "Turn back " .. kept, { ready = true, icon = "Person" })
 		setTool("Next", false, "", { ready = true })
 	else
 	setTool("Drop", calm and char:GetAttribute("Carrying") ~= nil, "Drop", { ready = true })
@@ -619,6 +622,9 @@ function Hud.step(dt)
 	setTool("Attack", hunting, "Attack", { ready = attack == 0, wait = attack })
 	local counts = hunting and char:GetAttribute("Casting") == true -- the same key takes it back (Game/Combat)
 	setTool("Ability", hunting, counts and "Cancel" or info and info.Ability.Name or "", { ready = counts or ability == 0, wait = ability, icon = info and (Art.Cells[State:GetAttribute("Cryptid")] and State:GetAttribute("Cryptid") or "Person") })
+	local other = hunting and info and info.Second -- the second ability (Combat.seconds)
+	local rest = other and cooldown(char, "SecondReadyAt") or 0
+	setTool("Second", other ~= nil and other ~= false, other and other.Name or "", { ready = rest == 0, wait = rest, icon = other and Art.Cells[other.Icon or ""] and other.Icon or "Run" })
 	setTool("Next", watching, "", { ready = true })
 	end
 	watch.Visible = watching

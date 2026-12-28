@@ -358,7 +358,13 @@ function Bots.cryptid(actor, kit)
 				actor.chasedAt = os.clock()
 			end
 			if wears then -- a borrowed face is for walking up to somebody, not for the middle of a chase; and it can't hit anybody until it has turned back
-				if actor.mask and (d < 12 or d > 65) or not actor.mask and d > 30 and d < 50 and os.clock() - (actor.chasedAt or 0) > 6 and math.random() < 0.05 then
+				if actor.mask and d < 11 then -- out of the skin, at them
+					face(actor, target.root.Position)
+					Combat.attack(actor)
+				elseif not actor.mask and d > 10 and d < 17 and math.random() < 0.1 and Combat.seconds.Double and Combat.clearView(actor, target) then
+					face(actor, target.root.Position)
+					Combat.seconds.Double(actor)
+				elseif actor.mask and d > 65 or not actor.mask and d > 30 and d < 50 and os.clock() - (actor.chasedAt or 0) > 6 and math.random() < 0.05 then
 					Combat.ability(actor)
 				end
 			elseif d > 12 and d < (flies and 80 or 36) and math.random() < (flies and 0.4 or 0.12) then

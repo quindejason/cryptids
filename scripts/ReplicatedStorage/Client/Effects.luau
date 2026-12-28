@@ -19,6 +19,7 @@ local Senses = require(script.Parent.Senses)
 local Lens = require(script.Parent.Lens)
 local Chain = require(script.Parent.Chain)
 local Disguise = require(script.Parent.Disguise)
+local Pounce = require(script.Parent.Pounce)
 local Charms = require(script.Parent.Charms)
 local Dive = require(script.Parent.Dive)
 
@@ -344,6 +345,15 @@ function On.Unmask(monster, how)
 	if rootOf(monster) then
 		Disguise.unfolds(monster, how)
 	end
+end
+function On.Tear(monster) -- the Skinwalker in somebody's skin: it is about to jump out (Client/Pounce)
+	Pounce.tears(monster)
+end
+function On.Crouched(monster)
+	Pounce.crouches(monster)
+end
+function On.Pounce(monster, how)
+	Pounce.leaps(monster, how)
 end
 function On.Copied(monster, victim)
 	Sounds.at("BreathIn", rootOf(monster), 0.8, 40, 0.8)

@@ -48,6 +48,7 @@ end
 
 -- A copy of somebody as they are now, with nothing in it that could act by itself.
 local Gaits = { idle = "Idle", walk = "Walk", run = "Run", jump = "Jump", fall = "Fall" }
+local Worn = { Top = true, Bottom = true, Shoes = true } -- what colour they wear, for the empty skin (Client/Pounce)
 local function copy(s)
 	local was = s.char.Archivable
 	s.char.Archivable = true
@@ -55,7 +56,9 @@ local function copy(s)
 	s.char.Archivable = was
 	local voice = s.char:GetAttribute("Voice")
 	for name in m:GetAttributes() do
-		m:SetAttribute(name, nil)
+		if not Worn[name] then
+			m:SetAttribute(name, nil)
+		end
 	end
 	local animate = m:FindFirstChild("Animate")
 	for name, attribute in Gaits do -- many people walk with a gait of their own

@@ -636,6 +636,12 @@ function Actions.Voice(a)
 		Calls.change(a.player)
 	end
 end
+function Actions.Second(a) -- the second ability (Combat.seconds)
+	local use = a.role == "Cryptid" and Combat.seconds[a.char:GetAttribute("CryptidId")]
+	if use then
+		use(a)
+	end
+end
 function Actions.Ability(a, value)
 	if a.role == "Cryptid" then
 		Combat.ability(a, value)

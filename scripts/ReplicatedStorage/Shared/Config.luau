@@ -410,7 +410,11 @@ Config.Cryptids.Double = {
 	-- Calls: may it say the last call of whoever it copies, once for every disguise? Off since 26 Dec 2026: the Wendigo is only heard, this one is only
 	-- seen (plan/DEAD-BY-DAYLIGHT.md). true brings it back, with its button. Then "never answers" in Case isn't true any more
 	Ability = { Name = "Borrowed face", Cooldown = 28, Windup = 1.6, Long = 40, Few = 30, Back = 1.2, Rest = 0.5, Crawl = 4, See = 45, Learn = 2.5, Copy = 1.85, Free = 20, Near = 60, Calls = false,
-		Tip = "Look at somebody until you know their face. Then fold together and stand up as them. As them you can't hit anybody. Press again to turn back" },
+		Tip = "Look at somebody until you know their face. Then fold together and stand up as them. Attack, and you tear out of their skin. Press again to turn back quietly" },
+	-- Second: down for Windup, then Air seconds and Far studs through the air. Touch: how near is a hit. Rest: seconds slow after a miss. Between: seconds until the other ability
+	-- Burst: the same out of a borrowed skin. Its Windup is the warning for whoever stands next to it
+	Second = { Name = "Lunge", Cooldown = 30, Windup = 0.35, Air = 0.5, Far = 17, High = 2.2, Touch = 5, Rest = 3, Between = 6, Tip = "Drop low and spring at them. If you miss you are slow for a moment" },
+	Burst = { Windup = 0.5, Air = 0.4, Far = 11, High = 1.8, Touch = 5, Rest = 3, Between = 8 },
 	Sense = "You are a mirror image: your lamp is in the wrong hand. And you can't cross a blue door, in no shape.",
 	Case = "It can look like any of you, but it never answers. Its lamp is in the left hand, and it can't follow you through a blue door.",
 	Note = "Skinwalkers belong to Navajo stories that are not ours to tell. This one comes from an internet legend about the Appalachians, and we made it up.",

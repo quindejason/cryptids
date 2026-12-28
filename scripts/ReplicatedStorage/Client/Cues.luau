@@ -120,7 +120,10 @@ local function moment(char, id)
 	local info = View.info()
 	if char:GetAttribute("Masked") then -- the Skinwalker as somebody else: it can't hit anybody like that
 		local danger = Faces.danger()
-		return (danger or near(char, info.Reach + 6)) and "Ability" or nil, "Turn back", danger, nil, danger ~= nil
+		if not danger and near(char, info.Burst.Far) then
+			return "Attack", "Tear out of the skin"
+		end
+		return danger and "Ability" or nil, "Turn back", danger, nil, danger ~= nil
 	end
 	if (char:GetAttribute("AttackReadyAt") or 0) <= t then
 		local who = near(char, info.Reach + 4)

@@ -127,6 +127,8 @@ local function canAct(c, now)
 	return Combat.live and c and c.alive and not c.frozen and not c.killing and not c.windup and not c.swing and not c.turning and now >= c.stunnedUntil
 end
 
+Combat.free = canAct -- Game/Pounce
+
 local function setReady(c, attribute, at)
 	c.char:SetAttribute(attribute, workspace:GetServerTimeNow() + (at - os.clock()))
 end
@@ -283,6 +285,11 @@ end
      A player's body arrives here about a fifth of a second late (measured in Studio, with no network at all), so for a player
      the arm is not followed here. At the moment it is furthest out their screen says where they stood and where they saw the
      others (Client/Controls, "Struck"). It is believed only where it fits what the server knows. ]]
+function Combat.hit(c, s) -- a blow that isn't a swing (Game/Pounce)
+	(s.hurt and startKill or hurt)(c, s)
+end
+Combat.seconds = {} -- the second abilities, one for each monster: id -> function(c). The key: Game/Round, Actions.Second
+
 local TOUCH = Swings.touch
 local HISTORY = 0.7
 function Combat.remember(now) -- every frame, from Round
@@ -479,6 +486,9 @@ end
 -- quiet: a pounce asks again and again, and only what it really catches counts.
 function Combat.attack(c, quiet, low)
 	local now = os.clock()
+	if c.mask and Combat.burst and not quiet and canAct(c, now) then -- the Skinwalker jumps out of the skin it wears
+		return Combat.burst(c)
+	end
 	if not canAct(c, now) or now < c.attackAt or c.gliding or c.mask then
 		return false
 	end
