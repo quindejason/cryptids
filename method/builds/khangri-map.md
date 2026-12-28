@@ -11,13 +11,14 @@ Mission and plot: [`../../plan/other-four/2-yeti-tasks.md`](../../plan/other-fou
 
 ## Layout (north is -z and 28 studs higher: four terraces with slopes between them)
 - **Ring:** 29 poles with a red and a black wire. Clockwise from the west tunnel: S1 west camp, P1 below the ice fall, S2 before his den, P2 monastery, S3 upper farm, P3, S4 crew hut, P4 village, S5 camp, P5, S6 quarry, P6. S = a rockslide over the line, P = a pole with a joint board.
+- **Six branches off the ring since 28 Dec** (table `BRANCHES`; Brady: more tasks, not only longer ones), two to four poles each, so the wires still lead to every task: S7 quarry corner (-140, 171), S8 by the stupa north of the lake (-31, -88), S9 in the open before the east tunnel (133, -13), P7 between the village houses (80, 70), P8 on the hill of the praying walls (78, -86), P9 on the hill west of the lake (-114, 12). Every slide there has its own size (fourth value), because the kit has two of them. All nine of a kind are at least 49 studs from any other task and 70 from every start.
 - **Ways out:** east tunnel (197, -20) and west tunnel (-197, 20), their blasting boxes under small roofs at (160, 3) and (-160, -13), 320 studs apart.
 - **He gets in:** tea house, powder house, two yak barns, mess tent, his den. **Since 28 Dec every house:** its door fits him. Four of them have one window to vault. **A chest with a light stands near each of the three starts.**
 - **No footprints** on ice (frozen stream from the ice fall over the lake to the south), bare rock, cobbles and floors.
 - The plane that came down on the lake, ice fall with lanes between the blocks, open pass camp, quarry, field walls to jump.
 
 ## For the scripts
-- `Props.Slide1..6`: attribute `Ring` (place on the line), `At` (its ground, front to the path). In it: `Rock`, `Set` (sticks in the cracks), `Gone` (what is left), `Crate`, `Cut` and `Whole` (wires), `Lamps`. `Props.Pole1..6`: `Board`, `Cut`, `Whole`, `Lamps`.
+- `Props.Slide1..9`: attribute `Ring` (place on the line, 13 to 18 on the branches), `At` (its ground, front to the path). In it: `Rock`, `Set` (sticks in the cracks), `Gone` (what is left), `Crate`, `Cut` and `Whole` (wires), `Lamps`. `Props.Pole1..9`: `Board`, `Cut`, `Whole`, `Lamps`.
 - What isn't there yet is unseen and keeps its real look in the attributes `T` (transparency) and `C` (can collide).
 - `Props.Tunnel1, 2` (front to the valley; `Shut`, `Open`), `Bar1, 2`, `Exit1, 2` (attribute `Title`), `ExitLamp1, 2`, `Lights1, 2`, `Plunger1, 2` with `Handle`. 1 = east, 2 = west.
 - Three starts for people with the starts of his that go with them (attribute `Starts`), as on every map.
