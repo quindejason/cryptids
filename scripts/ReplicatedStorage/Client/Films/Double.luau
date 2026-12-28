@@ -1,8 +1,8 @@
--- The Skinwalker's opening. The film itself is in Cinema.Films.Double, for Client/Film.
+-- The Skinwalker's opening. The film itself is in Cinema.Films.DoubleCrowd (since 28 Dec 2026, before it was Double), for Client/Film.
 -- Sounds that are not in Shared/Audio yet are left out, so it also runs before they are uploaded.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Library = require(ReplicatedStorage.Shared.Audio)
-local film = require(script.Parent.Parent.Parent:WaitForChild("Cinema"):WaitForChild("Films"):WaitForChild(script.Name))
+local film = require(script.Parent.Parent.Parent:WaitForChild("Cinema"):WaitForChild("Films"):WaitForChild("DoubleCrowd"))
 
 return function(f, Film)
 	local shots = film(f, Film)

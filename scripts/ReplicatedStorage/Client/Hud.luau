@@ -599,8 +599,8 @@ function Hud.step(dt)
 		setTool("Sprint", true, "Run", { ready = (char:GetAttribute("Stamina") or 1) > 0.05, on = char:GetAttribute("Sprinting") })
 		setTool("Flashlight", true, "Light", { ready = true, on = face:GetAttribute("LightOn") == true })
 		setTool("Stun", false, "", { ready = true })
-		setTool("Attack", false, "", { ready = true })
-		setTool("Ability", true, "Turn back " .. kept, { ready = true, icon = "Attack" })
+		setTool("Attack", true, "Tear out", { ready = true })
+		setTool("Ability", true, "Back " .. kept, { ready = true, icon = "Person" })
 		setTool("Second", false, "", { ready = true })
 		setTool("Next", false, "", { ready = true })
 	else
@@ -618,7 +618,7 @@ function Hud.step(dt)
 	local again = two and cooldown(char, "SecondReadyAt") or 0
 	local empty = two and State:GetAttribute("Cryptid") == "Krampus" and not char:GetAttribute("Listed") -- nobody has messed up yet (Game/Naughty)
 	setTool("Second", two ~= nil and two ~= false, takes and "Cancel" or empty and "List is empty" or two and (two.Short or two.Name) or "", { ready = takes or again == 0 and not empty, wait = takes and 0 or again, icon = two and two.Icon or "Eye", on = char ~= nil and (char:GetAttribute("Hunger") == "On" or (char:GetAttribute("Reading") or 0) > workspace:GetServerTimeNow()) })
-	setTool("Ability", hunting, counts and "Cancel" or info and info.Ability.Name or "", { ready = counts or ability == 0, wait = ability, icon = info and (Art.Cells[State:GetAttribute("Cryptid")] and State:GetAttribute("Cryptid") or "Person") })
+	setTool("Ability", hunting, counts and "Cancel" or info and (info.Ability.Short or info.Ability.Name) or "", { ready = counts or ability == 0, wait = ability, icon = info and (Art.Cells[State:GetAttribute("Cryptid")] and State:GetAttribute("Cryptid") or "Person") })
 	setTool("Next", watching, "", { ready = true })
 	end
 	watch.Visible = watching

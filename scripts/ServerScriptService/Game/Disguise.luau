@@ -48,6 +48,7 @@ end
 
 -- A copy of somebody as they are now, with nothing in it that could act by itself.
 local Gaits = { idle = "Idle", walk = "Walk", run = "Run", jump = "Jump", fall = "Fall" }
+local Worn = { Top = true, Bottom = true, Shoes = true } -- what colour they wear, for the empty skin (Client/Pounce)
 local function copy(s)
 	local was = s.char.Archivable
 	s.char.Archivable = true
@@ -55,7 +56,9 @@ local function copy(s)
 	s.char.Archivable = was
 	local voice = s.char:GetAttribute("Voice")
 	for name in m:GetAttributes() do
-		m:SetAttribute(name, nil)
+		if not Worn[name] then
+			m:SetAttribute(name, nil)
+		end
 	end
 	local animate = m:FindFirstChild("Animate")
 	for name, attribute in Gaits do -- many people walk with a gait of their own
@@ -142,7 +145,7 @@ function Disguise.wear(c, s, long)
 		Crowd.worn(s, true) -- the real one goes out of sight, as soon as nobody looks
 	end
 	c.sprintHeld, c.puffed = false, false
-	c.stamina = math.clamp(1 - (c.effort or 0) / Config.Cryptids.Double.Winded.After, 0.3, 1)
+	c.stamina = 1
 	c.slowMissUntil, c.mods = 0, {}
 	c.char:SetAttribute("MaskUntil", workspace:GetServerTimeNow() + long)
 	c.char:SetAttribute("Said", nil)
@@ -172,7 +175,6 @@ function Disguise.drop(c, how)
 	end
 	c.mask, c.maskOf = nil, nil
 	solid(c, true)
-	c.effort = math.max(0, 1 - c.stamina) * Config.Cryptids.Double.Winded.After -- what it ran as them is missing now
 	for _, name in { "Masked", "MaskUntil", "Crouch", "Sprinting", "Stamina" } do
 		c.char:SetAttribute(name, nil)
 	end

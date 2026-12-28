@@ -360,7 +360,7 @@ Config.Cryptids.ElSilbon = {
 		Tip = "Count your bones. They get a moment to freeze, then whoever moves is marked, and you see them through every wall. You walk slowly and can't grab. Press again to stop" },
 	-- The one that helps him catch somebody (Game/Chill). Windup: seconds he whistles, at Pace of his speed. Wave: studs a second the cold runs. Slow: seconds at 55 %.
 	-- Worked out: somebody at a full sprint gains 7 studs while he whistles and loses 17 after it, so it brings him 10 studs closer. Behind something solid nothing happens.
-	Second = { Name = "Chilling Whistle", Icon = "ElSilbon", Cooldown = 30, Windup = 0.9, Pace = 0.7, Range = 38, Wave = 60, Slow = 3, Stand = 0.3,
+	Second = { Name = "Chilling Whistle", Short = "Whistle", Icon = "ElSilbon", Cooldown = 30, Windup = 0.9, Pace = 0.7, Range = 38, Wave = 60, Slow = 3, Stand = 0.3,
 		Tip = "A cold whistle. Whoever is close and out in the open is slowed for three seconds" },
 	Whistle = 8, -- seconds. He makes no other sound, and he can't hold it back
 	Sense = "You whistle every eight seconds. The closer you are, the fainter they hear it.",
@@ -436,7 +436,6 @@ Config.Cryptids.Double = {
 	Place = "Sallow Fork, Kentucky",
 	Year = 1962,
 	Speed = 17,
-	Winded = { After = 14, Speed = 12, Seconds = 4, Kill = 6 }, -- like Bigfoot's
 	Scale = 1,
 	Reach = 10,
 	Wide = 1.9,
@@ -447,15 +446,19 @@ Config.Cryptids.Double = {
 	-- becomes them, Free: seconds it stays them afterwards. Near: studs, closer than that the real one can meet the borrowed one
 	-- Calls: may it say the last call of whoever it copies, once for every disguise? Off since 26 Dec 2026: the Wendigo is only heard, this one is only
 	-- seen (plan/DEAD-BY-DAYLIGHT.md). true brings it back, with its button. Then "never answers" in Case isn't true any more
-	Ability = { Name = "Borrowed face", Cooldown = 28, Windup = 1.6, Long = 40, Few = 30, Back = 1.2, Rest = 0.5, Crawl = 4, See = 45, Learn = 2.5, Copy = 1.85, Free = 20, Near = 60, Calls = false,
-		Tip = "Look at somebody until you know their face. Then fold together and stand up as them. As them you can't hit anybody. Press again to turn back" },
+	Ability = { Name = "Borrowed face", Short = "Disguise", Cooldown = 28, Windup = 1.6, Long = 40, Few = 30, Back = 1.2, Rest = 0.5, Crawl = 4, See = 45, Learn = 2.5, Copy = 1.85, Free = 20, Near = 60, Calls = false,
+		Tip = "Look at somebody until you know their face. Then fold together and stand up as them. Attack, and you tear out of their skin. Press again to turn back quietly" },
+	-- Second (Game/Pounce): down for Windup, then Air seconds and Far studs through the air. Touch: how near is a hit. Rest: seconds slow after a miss
+	-- Burst: the same out of a borrowed skin. Its Windup is the warning for whoever stands next to it
+	Second = { Name = "Lunge", Icon = "Run", Cooldown = 30, Windup = 0.35, Air = 0.5, Far = 17, High = 2.2, Touch = 5, Rest = 3, Tip = "Drop low and spring at them. If you miss you are slow for a moment" },
+	Burst = { Windup = 0.5, Air = 0.4, Far = 11, High = 1.8, Touch = 5, Rest = 3 },
 	Sense = "You are a mirror image: your lamp is in the wrong hand. And you can't cross a blue door, in no shape.",
 	Case = "It can look like any of you, but it never answers. Its lamp is in the left hand, and it can't follow you through a blue door.",
 	Note = "Skinwalkers belong to Navajo stories that are not ours to tell. This one comes from an internet legend about the Appalachians, and we made it up.",
 	Win = "The doors were blue and its nests were ash. It had nowhere left to go, and the roads led out again.",
 	Closing = 7,
 	Lose = "In the morning everybody was home again. Only the doors were never painted.",
-	Film = 66.7,
+	Film = 57.8,
 }
 
 -- The Loch Ness Monster. Its numbers are a first guess from plan/our-four, quindejason's to set: 14 on land, 24 in the water (Combat's
