@@ -14,7 +14,7 @@
        Hide1..n         Kind, Out, In, Eye. Doors inside are called Door, with Shut and Open
        Box1..n          things to search: Kind, Out. Door or Lid inside, with Shut and Open. Only chests and lockers: one in most houses, one with a lantern by every task (LOCKERS)
        Topple1..n       a dead tree that can be pushed over: its pivot is the hinge, Fall = where the pivot goes
-       Jam1..3 (Gone = where it goes when it breaks up), Winch1..3 (child Lever)     logs across the creek, and what pulls them apart
+       Jam1..9 (Gone = where it goes when it breaks up), Winch1..9 (child Lever)     logs across the creek, and what pulls them apart
        Exit1            the second way out, over the gorge in the south west: you walk into it, its -Z looks out of the map, Title = what players read.
                         Bar1  what shuts it, ExitLamp1  where its light belongs, Border.Ward  the wall only he bumps into
        EmptyCan, Lure1..6 (Kind), Drum1..5 (Throw), Knock1..8, Print1..n, Den, WayOut
@@ -445,16 +445,20 @@ local function second(b, f, G, lies, long, post, surface)
 end
 
 ---------------------------------------------------------------- the flood (27 Dec 2026): log jams have dammed the creek, and the water stands over the road and under the rope bridge
--- The third step, also alone on a map that stands (only = "flood"). It makes six jams with their winches, six pumps, a dip in the road on both sides of
+-- The third step, also alone on a map that stands (only = "flood"). It makes nine jams with their winches, nine pumps, a dip in the road on both sides of
 -- its bridge, and the first boards of the rope bridge as a leaf that was hauled up. Everything is numbered: a small round takes the first few of a kind
 -- and the scenario clears the rest away. How high the water stands is Game/Flood's work: the map itself is built as it is when the water has gone.
 local JAMS = { -- x, z, yaw, winch x, z, size
 	{ -37, 4, -12, -12, -2, V3(1.35, 1, 1.2) }, { -53, 138, 6, -79, 137, V3(1.35, 1, 1.2) }, { 66, -128, -21, 94, -131, 0.82 },
 	{ -43, 268, 2, -17, 262, V3(1.35, 1, 1.2) }, { -89, -112, 20, -114, -106, 0.82 }, { 121, -276, -8.5, 148, -279, 0.95 },
+	{ -141, -276, 8, -113, -277, 0.95 }, { 30, -71, -44, 49, -52, 0.82 }, { -41, 216, 3, -67, 232, V3(1.35, 1, 1.2) },
 }
 local PUMPS = { -- x, z, the place its working side looks at, height of its ground
 	{ 286, -60, 294, -56, 13 }, { -166, 24, -176, 22, 4.2 }, { -200, 188, -206, 180, 7.4 }, { 240, 229, 231, 224, 8 }, { 104, 283, 99, 290, 8.6 }, { -288, -238, -280, -230, 26 },
+	{ 283, -238, 273, -233, 29 }, { -173, 276, -175, 284, 10.2 }, { 175, -29, 167, -33, 6.2 },
 }
+local FIRST = 6 -- so many of each kind are as old as the forest. The rest came on 28 Dec 2026 (more to do instead of longer work) and makes its own room in the last step: a clearing
+-- before the forest grows would have moved every tree, rock and dead tree after it, and with them the hiding places and ways that have been walked and looked at
 local COVER = { -- what, x, z, where it looks: a thicket at whoever crawls out of it, a tree to where it falls
 	{ "Thicket", 4, -22, -12, -2 }, { "Thicket", 112, -146, 94, -131 }, { "Thicket", 2, 274, -17, 262 }, { "Thicket", -132, -92, -114, -106 }, { "Thicket", 166, -290, 148, -279 },
 	{ "Thicket", 318, -58, 286, -60 }, { "Thicket", -186, 6, -166, 24 }, { "Thicket", 112, 264, 104, 283 }, { "Thicket", 262, 238, 240, 229 }, { "Thicket", -306, 291, -312, 268 }, { "Thicket", -300, 247, -312, 262 },
@@ -480,6 +484,15 @@ local SHIELDS = { -- what, x, z, yaw, how large
 local LOCKERS = {
 	{ 88, 128, 72, 122 }, { -6, 10, -12, -2 }, { -85, 126, -79, 137 }, { 84, -118, 94, -131 }, { -4, 251, -17, 262 }, { -122, -98, -114, -106 }, { 138, -268, 148, -279 },
 	{ 274, -58, 286, -60 }, { -174, 34, -166, 24 }, { -204, 204, -200, 188 }, { 230, 238, 236, 230 }, { 92, 286, 99, 292 }, { -300, -236, -288, -238 }, { -304, 272, -304, 264 },
+}
+-- the same for the places that came later, each with something of its own to know it by. They are built in the last step, after what grows there has gone
+local LATE = { -- what, x, z, yaw and how large, or what a chest and a thicket look at (x, z)
+	{ "LogDeck", -107, -297, 74, 0.8 }, { "Boulder3", -124, -258, 30 }, { "Chest", -104, -266, -113, -277 }, { "Thicket", -90, -272, -113, -277 }, -- jam 7: logs that were cut and never fetched
+	{ "RootWall", 62, -66, 40 }, { "Chest", 58, -44, 49, -52 }, { "Thicket", 66, -54, 49, -52 }, -- jam 8: a tree that fell with its roots. Two rocks stood there already
+	{ "Boulder3", -60, 250, 10 }, { "LumberHigh", -76, 253, 90 }, { "Chest", -72, 238, -67, 232 }, { "Thicket", -86, 248, -67, 232 }, -- jam 9: boards for the footbridge
+	{ "Tent", 288, -256, 160 }, { "Boulder3", 296, -228, 70 }, { "Chest", 274, -249, 283, -238 }, { "Thicket", 300, -240, 283, -238 }, -- pump 7: the pump men slept here
+	{ "RootWall", -160, 268, 120 }, { "Boulder3", -152, 284, 40 }, { "Chest", -184, 280, -173, 276 }, -- pump 8: the thicket by the way was there before
+	{ "CableReel", 188, -38, 20 }, { "CableReel", 168, -16, 70 }, { "Chest", 178, -41, 175, -29 }, { "Thicket", 194, -24, 175, -29 }, -- pump 9: the line crew's reels
 }
 local GULLIES = { { { -25, 76 }, { -25, 94 }, { -43, 108 } }, { { -91, 66 }, { -91, 84 }, { -72, 102 } } } -- where the flood runs over the road
 local LOW = -1.1 -- how deep they are: 1.6 of water at the highest flood, and dry mud long before the last task is done
@@ -511,7 +524,7 @@ local function third(b, f, G, lies, surface)
 			old:Destroy()
 		end
 	end
-	for i = 1, 6 do
+	for i = 1, #JAMS do
 		off("Jam" .. i)
 		off("Winch" .. i)
 		off("Pump" .. i)
@@ -592,8 +605,18 @@ local function third(b, f, G, lies, surface)
 	for _, p in PUMPS do
 		room(p[1], p[2], 6.5)
 	end
-	for _, p in JAMS do
+	for i, p in JAMS do
 		room(p[4], p[5], 4)
+		if i > FIRST then
+			room(p[1], p[2], 8)
+		end
+	end
+	for _, p in LATE do
+		room(p[2], p[3], (p[1] == "LogDeck" or p[1] == "Tent") and 9 or p[1] == "Chest" and 6 or 7)
+		if p[1] == "Chest" or p[1] == "Thicket" then -- nothing between it and the work
+			local to = V3(p[4] - p[2], 0, p[5] - p[3]).Unit * 6
+			room(p[2] + to.X, p[3] + to.Z, 4)
+		end
 	end
 	for _, line in GULLIES do
 		for i = 1, #line - 1 do
@@ -774,7 +797,29 @@ local function third(b, f, G, lies, surface)
 			return n
 		end
 		b.hides = count("Hide")
-		for i, p in COVER do
+		f.boxes = count("Box")
+		for _, p in LATE do
+			if p[1] == "Chest" then
+				local spot = b:at(p[2], p[3], 0, -0.05)
+				local cf = CFrame.lookAt(spot.Position, V3(b.centre.X + p[4], spot.Y, b.centre.Z + p[5]))
+				f:raise("Chest", cf)
+				b.props["Box" .. f.boxes]:SetAttribute("FloodCover", true)
+				local foot = cf * CF(3.4, 0, 0.3)
+				lantern(b:at(foot.X - b.centre.X, foot.Z - b.centre.Z), b.into)
+			elseif p[1] ~= "Thicket" then
+				f:raise(p[1], b:at(p[2], p[3], p[4], p[1]:find("Boulder") and -0.7 or p[1] == "RootWall" and -0.6 or -0.15), { s = p[5] })
+				if p[1] == "Tent" then -- you can hide in it
+					b.props["Hide" .. b.hides]:SetAttribute("FloodCover", true)
+				end
+			end
+		end
+		local cover = table.clone(COVER)
+		for _, p in LATE do
+			if p[1] == "Thicket" then
+				table.insert(cover, p)
+			end
+		end
+		for i, p in cover do
 			local at = b:at(p[2], p[3])
 			local cf = CFrame.lookAt(at.Position, V3(b.centre.X + p[4], at.Y, b.centre.Z + p[5]))
 			local name = p[1] == "Thicket" and "Hide" or "Topple"
@@ -820,7 +865,7 @@ local function third(b, f, G, lies, surface)
 	for name, n in gone do
 		table.insert(names, name .. " x" .. n)
 	end
-	return "Flood: 6 jams, 6 pumps, the bridge hauled up. Taken away: " .. table.concat(names, ", ")
+	return `Flood: {#JAMS} jams, {#PUMPS} pumps, the bridge hauled up. Taken away: ` .. table.concat(names, ", ")
 end
 
 return function(centre, id, only)
@@ -1271,12 +1316,11 @@ return function(centre, id, only)
 			b:clear(p[1], p[2], 21)
 		end
 	end)
-	for _, p in JAMS do -- nothing grows where the log jams, their winches and the pumps will stand: the flood, further up, makes them
+	for i = 1, FIRST do -- nothing grows where the log jams, their winches and the pumps will stand: the flood, further up, makes them
+		local p, q = JAMS[i], PUMPS[i]
 		b:clear(p[1], p[2], 12)
 		b:clear(p[4], p[5], 6)
-	end
-	for _, p in PUMPS do
-		b:clear(p[1], p[2], 8)
+		b:clear(q[1], q[2], 8)
 	end
 
 	task_side()

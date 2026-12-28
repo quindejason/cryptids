@@ -194,6 +194,17 @@ function Cues.heard(position, text, range, o)
 		return
 	end
 	Senses.ring(position, o.ring or 16)
+	for i = #heard, 1, -1 do -- somebody works at a machine: the place says one thing, not "A winch" and "A machine" on top of each other. The word for the work wins
+		local h = heard[i]
+		if (h.at - position).Magnitude < 8 and h.key ~= o.key then
+			if o.under then
+				return
+			elseif h.under then
+				h.box:Destroy()
+				table.remove(heard, i)
+			end
+		end
+	end
 	for i = #heard, 1, -1 do
 		if o.key and heard[i].key == o.key then
 			heard[i].box:Destroy()
@@ -215,7 +226,7 @@ function Cues.heard(position, text, range, o)
 		arcs[i] = View.make("UIStroke", { Color = View.Bone, Thickness = 1.5 }, ring)
 	end
 	table.insert(heard, {
-		key = o.key, part = o.part, stay = o.stay or STAY, box = box, arcs = arcs, at = position, text = text, since = os.clock(), faint = 0.3 * far / range, -- far away is fainter
+		key = o.key, under = o.under, part = o.part, stay = o.stay or STAY, box = box, arcs = arcs, at = position, text = text, since = os.clock(), faint = 0.3 * far / range, -- far away is fainter
 		words = View.say(box, 17, { Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 0, 20), Text = text, TextWrapped = false }),
 		far = View.tag(box, 14, { Position = UDim2.fromOffset(0, 46), Size = UDim2.new(1, 0, 0, 16), Text = math.max(5, math.round(far / 3.2 / 5) * 5) .. " m" }),
 	})
@@ -274,6 +285,10 @@ local function stepHeard()
 		end
 		local mx, my = size.X * 0.36, size.Y * 0.2
 		x, y = math.clamp(x, -mx, mx), math.clamp(y, -my, my)
+		local half = h.box.AbsoluteSize.Y / 2
+		if View.banner and math.abs(x) < size.X * 0.36 and y + half > size.Y * -0.25 and y - half < size.Y * -0.09 then -- above the announcement, never through it, as in Client/Calls
+			y = size.Y * -0.25 - half
+		end
 		local up, hush = apart(h, i, x, y)
 		h.up = h.up and h.up + (up - h.up) * 0.2 or up
 		h.x, h.y = x, y - up

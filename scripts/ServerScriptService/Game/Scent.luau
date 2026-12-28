@@ -18,6 +18,7 @@ local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
 local Combat = require(script.Parent.Combat)
 local Effect = ReplicatedStorage.Remotes.Effect
+local State = ReplicatedStorage.State
 local FLAT, UP = Vector3.new(1, 0, 1), Vector3.yAxis
 
 local Scent = {}
@@ -197,7 +198,7 @@ function Scent.use(c)
 				Effect:FireClient(c.player, "Hint", "Nobody came through here")
 			end
 		else
-			ready(c, "SecondReadyAt", "secondAt", now + S.Cooldown)
+			ready(c, "SecondReadyAt", "secondAt", now + Config.rest("Bigfoot", S.Cooldown, State:GetAttribute("Survivors")))
 		end
 		ready(c, "AbilityReadyAt", "abilityAt", now + S.Apart)
 	end)

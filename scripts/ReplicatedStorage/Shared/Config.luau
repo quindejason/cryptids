@@ -96,6 +96,12 @@ Config.Noise = {
 }
 -- One ability is never used right after the other: so many seconds are always in between
 Config.Apart = 8
+-- Few against one: his abilities rest so many times as long, by survivors at the start (Config.Cryptids.<id>.Few, only where it is written). More tasks mean more time near him,
+-- and two people can't draw him away from each other as seven do (bots, 28 Dec 2026)
+function Config.rest(id, seconds, survivors)
+	local few = Config.Cryptids[id].Few
+	return seconds * (few and few[math.max(survivors or 7, 1)] or 1)
+end
 
 Config.Kill = {
 	Seconds = 2, -- a teammate can still save the victim during this
@@ -176,8 +182,9 @@ Config.Charms = {
 }
 
 -- The last survivor (Game/Last): Seconds are left at the most, Least at the least. Hands: their work goes so many times as fast. Heart: he hears it so often.
--- Burst: how long they are faster at the start
-Config.Last = { Seconds = 240, Least = 150, Hands = 2, Heart = 12, Burst = 3 }
+-- Burst: how long they are faster at the start. Task: with much left to do they get more than Seconds, so long for each task that is still open, and Way once for the way out
+-- (28 Dec 2026: with 8 tasks for two, one who was alone after 80 seconds had 5 to go and ran out of time with everything done but the way out)
+Config.Last = { Seconds = 240, Task = 50, Way = 60, Least = 150, Hands = 2, Heart = 12, Burst = 3 }
 
 -- A chase: it sees somebody closer than Near. It has lost them when nothing was to be seen of them for Lose seconds. Then its
 -- senses can't find them for Quiet seconds, and their breath comes back twice as fast.
@@ -310,6 +317,7 @@ Config.Cryptids = {
 		Reach = 11.5,
 		Wide = 2.2,
 		Camera = { Back = 15, Up = 2.2 },
+		Few = { 1.6, 1.6, 1.4, 1.2 }, -- Config.rest
 		-- His ability for catching people. Windup: seconds until the fists land. Wave: studs a second along the ground, from his fists. Wide, High: how big a thing has to
 		-- be to stop it. Slow: seconds they can't run. Somebody 20 studs away has Windup + 20 / Wave = 1.1 s: enough for 10 studs to a trunk at a sprint (0.35 s to
 		-- see it, 0.62 s to get behind it), not at a walk. Whoever starts within 30 studs can't run out of Range (Brady, 26 Dec). Somebody 20 away in the open is 8 away after it
