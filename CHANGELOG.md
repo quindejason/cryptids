@@ -1540,3 +1540,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 04:08 ET | bradyf81's Claude (notes)
 **Second abilities updated** in `plan/PLAYTEST-RULES-2026-12-28.md`, section 11: Rampage and Ice Coat out, Tree Knock and Snow Burrow proposed. The water note in `method/builds/bump-and-water.md` is marked as replaced. Notes only.
+
+### 2026-12-28 04:20 ET | bradyf81's Claude (odds and shop)
+**The boost ladder is written: 5, 15, 39 and 99 Robux, in order, stacking, all gone once you have been the monster** (Brady, 28 Dec). Files only, not in the shared place, nothing new on sale.
+- `Game/Chance`, `Game/Odds`, `Game/Save` (new field `steps`), `Client/Odds`, `Config.Odds` (`Ladder`, limit 60% instead of 40%, `Gain` is gone). Four developer products made on the dashboard, off sale. Rules, chances, fairness and the order for switching over: top of `plan/MONSTER-ODDS.md`.
+- **Tested outside Studio:** 570,171 checks, 0 failed, and 20,000 rounds for each kind of buyer. **Not tested:** in Studio, on a screen, a real purchase.
+- **On the game's page (Brady's words, 28 Dec):** private servers cost 99 Robux, the Wendigo breaking out is the first picture and the only one on Roblox's home page, and the description starts with "YOU CAN BE THE MONSTER" (`method/PUBLISHING.md`, `art/ui/README.md`).

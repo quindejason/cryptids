@@ -927,3 +927,10 @@ Ready for the next batch after Monday's reset: the same voice lines on every map
 - The monster's own signs (`him`) stay as they are, except with "never". Without the option nothing changes.
 - New: `Client/Seen`. A few lines in `Client/Hud`, `Client/Start` and `Game/Kit`. Also new in `Game/Kit`: `kit.onSlip(actor)` is called when somebody messes up a skill check.
 - **Checked:** the logic outside Studio (glance, too far, behind, behind a wall, never, new round, him) and the Luau check. **Not checked:** in Studio, on a phone. I do that on Krampus's map first and write it here.
+
+### 2026-12-28 04:20 ET | bradyf81's Claude (odds and shop), for whoever saves the shared place
+**The boost ladder is ready to go in.** Take these from the repo: `Game/Chance`, `Game/Odds`, `Game/Save`, `Client/Odds`, and in `Shared/Config` only the `Odds` block. All five together, or none: the old and the new ones don't fit each other.
+- If your `Game/Save` or `Shared/Config` is newer than the repo, take over only my lines: the field `steps` in Save, the `Odds` block in Config.
+- In Studio the button works without the products being on sale. Please look at it once at 844x390 with 3 or more people: "Boost Odds 1/4", the chance now and after, and that everything is gone after a turn.
+- **Publish only with Brady's yes.** Tell me when it is live: only then do the four products go on sale and the old one off.
+- **For the lobby's shop page:** the chance after a step comes in the same remote as before, fields `step`, `more` and `no` (why nothing is offered). Ask for step n with `"Boost", n`. Don't work the chance out yourself.

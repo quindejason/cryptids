@@ -23,13 +23,15 @@ For whoever publishes. A publish needs the owner's clear yes for that release (`
 6. Put the new text below, with the date, and add a line to `CHANGELOG.md`.
 7. **Home pictures:** Roblox picks from the active set by itself. Add a picture only for something big, and leave at least 7 days between changes. Name, price and age questionnaire are not part of this step.
 
-## The text that is on the page (27 Dec 2026, 23:03 ET, version 556)
-> 🎰 WHO'S HUNTING YOU TONIGHT?
+## The text that is on the page (28 Dec 2026, about 04:15 ET, version 556)
+Brady, 28 Dec: *"make sure the descirption is up to date and good and makes it clear YOU PLAY AS THE MONSTER"*, and *"it's very important in our advertising it's clear that U CAN BE THE MONSTER"*. So the first line always says that. Short text under the game's name (its own field): "You can be the monster".
+> 👹 YOU CAN BE THE MONSTER.
 >
-> The tubes light up. The row spins. It stops on one legend, and one of your friends becomes it.
+> The monster roulette spins. It stops on a legend, and one player in your lobby BECOMES it. Maybe your best friend. Maybe YOU.
 >
-> 👹 PLAY AS THE MONSTER: El Silbón or the Wendigo. Each one hunts in its own way.
+> 👁 PLAY AS THE MONSTER: hunt everybody else as El Silbón or the Wendigo. Each one hunts in its own way.
 > 🔦 OR SURVIVE THE NIGHT: work together, finish the mission and make it out before it finds you.
+> 🎟 Not picked? Your chance to be the monster goes up every round you play.
 > 🗺 Every monster has its own map, story and ending.
 >
 > 🌬 NEW: maps that move in the wind, new survivor moves, new opening films, and a voice of your own choice.
@@ -38,4 +40,6 @@ For whoever publishes. A publish needs the owner's clear yes for that release (`
 >
 > 🛠 Early playtest: tell us what you think! New monsters are coming.
 
-**Next change:** the NEW line gets replaced by whatever is new in the next version, or comes out. When more monsters are in the draw again, their names go back into the 👹 line.
+**Private servers cost 99 Robux a month** since 28 Dec 2026 (Brady). Roblox lets the price change only every 60 days.
+
+**Next change:** the NEW line gets replaced by whatever is new in the next version, or comes out. When more monsters are in the draw again, their names go back into the 👁 line.

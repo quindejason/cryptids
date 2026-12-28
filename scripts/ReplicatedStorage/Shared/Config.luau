@@ -151,15 +151,23 @@ Config.Cancel = 3 -- seconds until the next try, when a monster takes its abilit
 -- Who becomes the monster (Brady, 26 Dec 2026): tickets, and Monster Boosts that stack. Rules: Game/Chance. Tested with tools/odds_sim.luau.
 Config.Odds = {
 	Sure = 15, -- after so many full rounds without a turn they are next. Lower, and passes would fill every round with sure turns
-	Cap = 0.4, -- bought tickets lift nobody above this chance
-	Gain = 0.01, -- a boost that would give less than this can't be bought
+	Cap = 0.6, -- bought tickets lift nobody above this chance. 0.4 until 28 Dec 2026: the fourth boost would have done next to nothing
+	-- The four boosts, bought in this order. Each makes the tickets so many times as many, and they stack: 7.5 times with all four. After
+	-- a turn as the monster all are gone (Brady, 28 Dec 2026). Least: one that would lift the chance by less than this can't be bought.
+	-- Id 0: not made on the dashboard yet, so it is offered in Studio only
+	Ladder = {
+		{ Id = 3754230382, Price = 5, Times = 1.25, Least = 0.01 },
+		{ Id = 3754230713, Price = 15, Times = 1.5, Least = 0.02 },
+		{ Id = 3754230820, Price = 39, Times = 2, Least = 0.04 },
+		{ Id = 3754230931, Price = 99, Times = 2, Least = 0.05 },
+	},
 	Turn = 30, -- seconds of hunting until a turn counts as used
 	Walk = 40, -- studs somebody has to walk in a round for it to count: not for whoever only stands there
-	Escapes = 3, -- rounds survived for one free boost
+	Escapes = 3, -- rounds survived for the first boost free, if they hold none
 	Selling = true, -- the two things below are offered in the lobby (on sale since 27 Dec 2026, Brady said yes). false hides both buttons
-	Boost = 3752773449, -- the developer product "Boost Odds"
+	Boost = 3752773449, -- the old developer product "Boost Odds" (29). Not offered any more, but a purchase that comes in late still counts
 	Pass = 2133730767, -- the pass "2x Odds"
-	StudioPrice = { Boost = 29, Pass = 399 }, -- only for trying it out in Studio. Players see the price from the dashboard
+	StudioPrice = { Pass = 399 }, -- only for trying it out in Studio, like Price above. Players see the price from the dashboard
 }
 
 -- What a round pays (Game/Pay does the sum, Game/Purse writes it down, plan/REWARDS.md says why). One number for everything: what you earn also
