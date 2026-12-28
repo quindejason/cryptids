@@ -4,9 +4,9 @@
      The map before it: archive/scripts/Krampus-first-map.luau. The lanes, the terraces and nearly every house lie where they always lay.
      The square with its fir is at the bottom in the south, the church in the north west at the top, the mine runs through the mountain behind it. Round the village: high pasture (north west),
      bees, stream and mill (east), frozen pond and hay meadows (south), the road with the last bus and the forester's wood (west).
-     Buildings he can get into (attribute Monster = true, his ways in: Points.Mouths): Workshop, Inn (the coach passage, and from there the hall), the barns of both farms, Church, the hay barns, and the mine.
-     Buildings for people only: Bakery, every cabin, both painted houses, the living half of the farms, the mine's side gallery.
-     A house with a carved sign keeps its front door shut, because the boots stand there. People get in at the back or through a window.
+     He gets into every house and every room (attribute Monster = true, his ways in: Points.Mouths) (Brady, 28 Dec 2026). What is for people only: one window to vault in most houses, the hatch at the back
+     of a hay barn, and the mine's low side gallery.
+     A house with a carved sign keeps its front door shut, because the boots stand there. The way in is at the back.
 
      In Props, for scripts:
        Boots1..13       empty boots that wait for a present: one pair at every house, none anywhere else (Brady, 26 Dec 2026). House = the number of its door, or nil.
@@ -18,7 +18,6 @@
        BellSpot1, BellSpot2   where you stand to ring the big bells: under the church tower, and in the belfry at the mine (models Rope and Shell inside, Shell swings round X)
        BellRope, Bell   in the church tower.  ClockHour1..4, ClockMinute1..4  the hands, they turn round their pivot
        SledgeStart, SledgeEnd, SledgeRun1..9, Sledge1..3     the run from the second lane down to the square
-       Sweets1..4       the stalls and the baker's counter, with something to take
        Hide1..n, Box1..n, Topple1..n       as on every map, see Forge and method/MAPS-REMAKE.md
      and in Points: Presents.<boots>_1..3   three places for a present near each pair of boots, all on the same terrace
      Lamps that code may switch: every "Flame" and "Bulb" part has its light inside. ]]
@@ -43,18 +42,18 @@ local ALM, FLOOR = 36, 30 -- the high pasture, and the floor of the mine
 -- name = { model, x, z, yaw, height of the ground it stands on, half of its walls (x, z), all of it { x0, x1, z0, z1 }, he can get in, the sign over its door }
 local HOUSES = {
 	Workshop = { "Workshop", 66, -126, 180, TOP, 15.5, 11.5, { -19, 19, -16, 14 }, true },
-	Star = { "Cabin", 124, -118, 205, TOP, 9.5, 10.5, { -13, 13, -15, 13 }, false, "Star" },
-	Moon = { "Painted", 8, -80, 180, LANE, 12, 13.5, { -15.4, 15.4, -18.5, 16.3 }, false, "Moon" },
-	Bakery = { "Bakery", 96, -76, 90, LANE, 13, 12.5, { -16.4, 16.4, -17.5, 15.3 }, false },
+	Star = { "Cabin", 124, -118, 205, TOP, 9.5, 10.5, { -13, 13, -15, 13 }, true, "Star" },
+	Moon = { "Painted", 8, -80, 180, LANE, 12, 13.5, { -15.4, 15.4, -18.5, 16.3 }, true, "Moon" },
+	Bakery = { "Bakery", 96, -76, 90, LANE, 13, 12.5, { -16.4, 16.4, -17.5, 15.3 }, true },
 	Heart = { "Farm", 30, 4, -90, MID, 13.5, 15.5, { -17, 17, -20.7, 18.5 }, true, "Heart" },
-	Fish = { "CabinB", -18, 6, 90, MID, 9.5, 10.5, { -13, 13, -15, 13 }, false, "Fish" },
-	Key = { "Painted", -73, 2, -90, MID, 12, 13.5, { -15.4, 15.4, -18.5, 16.3 }, false, "Key" },
+	Fish = { "CabinB", -18, 6, 90, MID, 9.5, 10.5, { -13, 13, -15, 13 }, true, "Fish" },
+	Key = { "Painted", -73, 2, -90, MID, 12, 13.5, { -15.4, 15.4, -18.5, 16.3 }, true, "Key" },
 	Inn = { "Inn", 82, 108, 90, LOW, 19.5, 14.5, { -23.3, 23.3, -20, 17.7 }, true },
 	Bell = { "Farm", -68, 116, -90, LOW, 13.5, 15.5, { -17, 17, -20.7, 18.5 }, true, "Bell" },
-	Boot = { "Cabin", 8, 151, 0, LOW, 9.5, 10.5, { -13, 13, -15, 13 }, false, "Boot" },
-	Hut = { "Cabin", -206, -208, 225, ALM, 9.5, 10.5, { -13, 13, -15, 13 }, false },
-	Mill = { "CabinB", 213.5, 30, 0, MID, 9.5, 10.5, { -13, 13, -15, 13 }, false },
-	Forester = { "Cabin", -198, 14, -90, MID, 9.5, 10.5, { -13, 13, -15, 13 }, false, "Tree" },
+	Boot = { "Cabin", 8, 151, 0, LOW, 9.5, 10.5, { -13, 13, -15, 13 }, true, "Boot" },
+	Hut = { "Cabin", -206, -208, 225, ALM, 9.5, 10.5, { -13, 13, -15, 13 }, true },
+	Mill = { "CabinB", 213.5, 30, 0, MID, 9.5, 10.5, { -13, 13, -15, 13 }, true },
+	Forester = { "Cabin", -198, 14, -90, MID, 9.5, 10.5, { -13, 13, -15, 13 }, true, "Tree" },
 	Church = { "Church", -60, -118, 180, TOP, 7.6, 7.6, { -14, 14, -11, 50.5 }, true },
 	Barn1 = { "HayBarn", -148, -216, 205, ALM - 2, 8.7, 8, { -11.5, 11.5, -11.4, 10.4 }, true },
 	Barn2 = { "HayBarn", -224, -160, -60, ALM - 1, 8.7, 8, { -11.5, 11.5, -11.4, 10.4 }, true },
@@ -656,9 +655,6 @@ return function(centre, id)
 			if i == 2 or i == 4 then -- down behind the counter
 				f:hide("Stall", cf * CF(0, 0.1, 0.5) * deg(0, 90), V3(3, 3.6, 7), 8)
 			end
-			if i < 4 then
-				ghost("Sweets" .. i + 1, V3(9, 2, 2), cf * CF(0, 5.2, -2.1))
-			end
 		end
 		for _, p in { { -20, 104, 74 }, { 36, 96, -96 } } do -- somewhere to sit and look at it
 			stand("Settle", p[1], p[2], p[3], -0.05, 4)
@@ -1237,7 +1233,7 @@ return function(centre, id)
 		wood(10, "Larch1", 0.8, 1, forest)
 		wood(8, "Larch2", 0.8, 1.05, forest)
 		wood(30, "SpruceYoung", 0.6, 1.2, forest)
-		wood(30, "SpruceChild", 0.7, 1.2, function(x, z)
+		wood(8, "SpruceChild", 1, 1.4, function(x, z)
 			return far(x, z) > 90
 		end)
 		for i = 1, 84 do -- the last row you can reach, so that nobody stands before a painted wood
@@ -1285,32 +1281,26 @@ return function(centre, id)
 		local dry = function(x, z)
 			return stream(x, z) > 8 and pond(x, z) > 3 and (ridge(x, z) == 0 or ridge(x, z) > 0.98)
 		end
-		patch(150, function(x, z) -- against walls and beside the ways, where the wind leaves it
-			return dry(x, z) and (way(x, z) < 6 or anyHouse(x, z, true) < 7 or b.rng:NextNumber() < 0.4) and way(x, z) > 4 and b:free(x, z, 1.5)
+		patch(64, function(x, z) -- against walls, where the wind leaves it. Few and large: nothing small lies where people walk (Brady, 28 Dec 2026)
+			return dry(x, z) and (anyHouse(x, z, true) < 6 or far(x, z) > 150) and way(x, z) > 5 and b:free(x, z, 2)
 		end, function(x, z)
-			drift(x, z, b:r(0.45, 0.95), b:r(0.5, 1))
+			drift(x, z, b:r(0.9, 1.4), b:r(0.7, 1.1))
 		end)
-		patch(230, function(x, z)
-			return dry(x, z) and K.toBox(x, z, 8, 100, 34, 28) > 0 and b:free(x, z, 0.5)
+		patch(110, function(x, z)
+			return dry(x, z) and way(x, z) > 5 and K.toBox(x, z, 8, 100, 34, 28) > 0 and b:free(x, z, 0.5)
 		end, function(x, z)
 			f:lay("DryStalks", lies(x, z, b:r(0, 360), -0.1), b:r(0.7, 1.4), { shadow = false, soft = true })
 		end)
-		patch(34, function(x, z)
-			return dry(x, z) and far(x, z) > 80 and way(x, z) > 4 and bare(x, z, 5) and b:free(x, z, 4)
+		patch(22, function(x, z) -- as high as a person or higher: to stand behind, to run round
+			return dry(x, z) and far(x, z) > 80 and way(x, z) > 5 and bare(x, z, 8) and b:free(x, z, 7)
 		end, function(x, z)
 			local name = b:pick({ "RockSnow1", "RockSnow2", "RockSnow2", "RockSnow3" })
-			f:raise(name, b:at(x, z, b:r(0, 360), -0.5), { s = b:r(0.7, 1.15) })
-			b:clear(x, z, 5)
-		end)
-		patch(20, function(x, z)
-			return dry(x, z) and way(x, z) > 3 and bare(x, z, 3)
-		end, function(x, z)
-			f:raise("StumpSnow", b:at(x, z, b:r(0, 360), -0.2), { s = b:r(0.8, 1.2) })
+			f:raise(name, b:at(x, z, b:r(0, 360), -0.5), { s = b:r(1.5, 2.1) })
+			b:clear(x, z, 9)
 		end)
 	end)
 
 	---------------------------------------------------------------- what the objectives hook onto
-	ghost("Sweets1", V3(9, 2, 2), room("Bakery", 1, -3.9) * CF(0, 5, 0))
 	for i, v in { { room("Bakery", -8.2, 5) * CF(0, 5, 0), 0.5, 45 }, { room("Inn", 11, 1) * CF(0, 3, 0), 0.4, 40 }, { room("Workshop", -11, 3) * CF(0, 3, 0), 0.35, 34 } } do
 		local p = ghost("Fire" .. i, ONE, v[1])
 		p:SetAttribute("Loop", "FireLoop")
@@ -1320,7 +1310,7 @@ return function(centre, id)
 
 	---------------------------------------------------------------- where people, things and cameras go
 	for i = 1, 10 do
-		b:point(b.points.SurvivorSpawns, tostring(i), -34 + ((i - 1) % 5) * 5, i <= 5 and 120 or 126)
+		b:point(b.points.SurvivorSpawns, tostring(i), -170 + ((i - 1) % 5) * 5, i <= 5 and 155 or 160) -- beside the last bus: that is how they came. Nothing to do near it
 	end
 	b:point(b.points, "CryptidSpawn", 50, -188) -- he comes out of the mountain
 	-- two more places to start for each side, so that no two rounds begin alike. Whoever chooses keeps 300 studs between them: A (above) goes with 1 and 2, B with 1 and 2, C with 3

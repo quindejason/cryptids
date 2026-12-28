@@ -373,7 +373,6 @@ Config.Cryptids.Krampus = {
 	Takes = { 1, 2, 3 }, -- of Cinema/Films/Krampus. 4 tells the old mission (enough boots, and he has to go)
 	Closing = 7.4, -- seconds of the closing film (Client/Closings/Krampus)
 	Deed = true, -- he is driven out, nobody leaves
-	Sweets = false, -- the bowls that make somebody faster and show them to him: one feature more than the others have (method/monster-styles.md, the budget)
 }
 
 -- The Skinwalker (in code: Double). All numbers are our first guess from plan/our-four/5-the-double.md. In the draw since 27 Dec 2026.
