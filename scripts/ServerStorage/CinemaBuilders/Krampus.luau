@@ -492,7 +492,7 @@ return function(centre, id)
 				waiting += 1
 				local door = thing("Door" .. waiting, "FrontDoor", front * CF(2.32, 0.05, 0.25), V3(4.6, 7, 0.4), V3(-2.3, 3.5, 0), { s = V3(1.05, 0.957, 1), more = { Transparency = 1, CastShadow = false } })
 				door:SetAttribute("Sign", h[10])
-				local lit = f:raise("WallLamp", marks.doorlamp[1][1], { lit = false, range = 24, bright = 0.9, flame = 1.1 })
+				local lit = f:raise("WallLamp", marks.doorlamp[1][1], { lit = false, range = 20, bright = 0.6, flame = 1.1 })
 				local over = lit.flame[1][4]
 				over.Name, over.Parent = "Lamp" .. waiting, b.props
 				local away = cf:PointToObjectSpace(marks.doorlamp[1][1].Position).X > cf:PointToObjectSpace(front.Position).X and -1 or 1
@@ -500,7 +500,7 @@ return function(centre, id)
 				local mid = cf * CF((cf:PointToObjectSpace(front.Position)).X * 0.4, 9.4, -h[7] * 0.42)
 				local bulb
 				into(b.props, function()
-					bulb = f:lamp(mid, 24, 1.5, { off = true, shadows = false })
+					bulb = f:lamp(mid, 24, 0.8, { off = true, shadows = false })
 				end)
 				bulb.Name = "Home" .. waiting
 				local side = waiting % 2 == 0 and -4.9 or 4.9
