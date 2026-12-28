@@ -188,7 +188,7 @@ function Beat.start(o)
 	head.Visible, lever.Visible, pivot.Visible = o.kind == "turn", o.kind == "swing", o.kind == "swing"
 	group.Position, back.Size = UDim2.fromScale(0.5, o.y or 0.7), UDim2.fromScale(1, 1)
 	small.Position = UDim2.fromScale(0.5, o.held and 0.62 or 0.78) -- above the prompt that is being held
-	round.Position = o.held and UDim2.new(0, 120, 1, -225) or UDim2.new(1, -78, 1, -225)
+	round.Position = o.held and UDim2.new(0, 142, 1, -160) or UDim2.new(1, -78, 1, -225) -- left: between the task list and the stick, also on the smallest phone
 	context.Enabled, gui.Enabled = true, true
 	track.Visible = true
 	return b
