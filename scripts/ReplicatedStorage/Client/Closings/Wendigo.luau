@@ -18,6 +18,14 @@ function Films.Train(stage)
 	stage.cloud(stack, Color3.fromRGB(58, 58, 64), 22, 11, 16, 3)
 	local flakes = stage.cloud(drift, Color3.fromRGB(226, 234, 246), 0, 13, 30, 1.6)
 	Sounds.at("TrainWhistle", stack.Position, 1, 900)
+	-- The drift is ground, and the engine went through it as if it weren't there (Brady, 27 Dec 2026: "the train drives thru a rock"). Now it goes
+	-- to pieces in front of the engine, on this screen only, and is back when the film is over
+	local ground, dug = workspace.Terrain, -84
+	local where = Region3.new(stage.at(-132, -4, -12), stage.at(-80, 20, 20))
+	local what, full = ground:ReadVoxels(where, 4)
+	stage.own({ Destroy = function()
+		ground:WriteVoxels(where, 4, what, full)
+	end })
 	local puff = 0.5
 	stage.each(function(t)
 		local go = V3(-2.6 * math.max(0, t - 0.5) ^ 2, 0, 0)
@@ -28,12 +36,16 @@ function Films.Train(stage)
 			r[1]:PivotTo(r[2] + go)
 		end
 		stack.Position, drift.Position = stage.at(-90.6, 17, 0) + go, stage.at(-97, 7, 0) + go
-		flakes.Rate = go.X < -0.5 and go.X > -36 and 95 or 0
+		while dug > -126 and dug > -101 + go.X do
+			ground:FillBlock(CF(stage.at(dug - 2, 8.7, 3.5)), V3(4, 14, 19), Enum.Material.Air)
+			dug -= 4
+		end
+		flakes.Rate = go.X < -0.5 and go.X > -30 and 170 or 0
 		if t > puff then -- quicker and quicker
 			puff = t + math.max(0.2, 0.85 - t * 0.13)
 			Sounds.at("Steam", stack.Position, 0.5, 260, 1.5)
 		end
-		return CFrame.lookAt(stage.at(-96 - 1.2 * t, 9, 29 - 1.1 * t), -- in front of the pine that stands at z 31
+		return CFrame.lookAt(stage.at(-96 - 1.2 * t, 12, 29 - 1.1 * t), -- in front of the pine that stands at z 31
 			 stage.at(-79, 9, 0) + go * 0.62)
 	end)
 end
