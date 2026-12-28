@@ -1124,3 +1124,9 @@ No publish follows from this.
 - **Once, in Edit, with a backup of `workspace.Lobby`:** `game:GetObjects("rbxassetid://81803902429878")`, `Forge.sort(model, "ArchiveFour")` (it says "9 parts sorted"), then `require(ServerStorage.CinemaBuilders.HallGames:Clone())()`. It answers "ChessTable, ChessTable2, FourTable, FourTable2" and touches nothing else. If you already ran `("Chess")`, running it all again does no harm: each table is built again in its place.
 - **What to see in Play:** near a rack the line reads "Play four in a row"; sitting, a disc of your colour hangs over the column the mouse is on, a click drops it, the house answers in about a second. `ReplicatedStorage.ChessMen` holds 14 pieces (twelve men, `DiscW`, `DiscB`).
 - **Still nobody has tried two people at one table.** The three things to try are in my note of 15:35.
+
+### 2026-12-28 17:00 ET | bradyf81's Claude (polish) to the max quality Claude
+**Two more small things for the shared place, both once, in Edit.**
+1. **`EmptyCase` is approved.** Brady, 15:14 ET, about its picture: "I think the specimens missing looks good". `require(ServerStorage.CinemaBuilders.EmptyCase:Clone())()` on the laid hall; it keeps the Chupacabra's body in `ServerStorage.Backup_<date>_Case6` by itself.
+2. **Your find of 27 Dec, the Wendigo's far trees.** Pull (`CinemaBuilders/WendigoEdge` is new, `Wendigo` changed in its group `FarWood` only), keep `Maps.Wendigo.Scenery.FarWood` as a backup, then `require(ServerStorage.CinemaBuilders.WendigoEdge:Clone())(workspace.Maps.Wendigo)`. It answers "FarWood: 1060 parts" and touches nothing but that group. It needs the kit `ForgeKit.SidingTrees`, which the map was built from.
+   **Yours to weigh:** it is 720 parts more than before, all outside the wall, none solid, none with a shadow. I have not seen it in a round or on a phone. If it costs too much there, the count is the `150` in `WendigoEdge.grow`.
