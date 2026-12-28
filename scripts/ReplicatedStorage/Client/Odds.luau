@@ -124,24 +124,30 @@ end
 -- Roblox's rule stands there too: what a purchase changes is shown in numbers before it.
 function Odds.offers()
 	local o = now
+	local all = #C.Ladder
 	if not o then -- too few people for a draw: the server says nothing and sells nothing. The page shows what there is, and that it waits
 		return {
 			waits = View.Config.MinPlayers, selling = C.Selling or RunService:IsStudio(),
 			{ key = "Pass", name = "2x Odds", line = "Double the odds of being the monster, forever.", robux = price.Pass, on = false },
-			{ key = "Boost", name = "Boost Odds", line = "A better chance in the next draw.", robux = price.Boost, on = false },
+			{ key = "Boost", name = "Boost Odds 1/" .. all, line = "A better chance in the next draw.", robux = price.Ladder[1], on = false },
 		}
 	end
-	local none = o.why and "Not needed for this draw" or o.chance >= C.Cap - 0.005 and "You are at the limit" or "Does nothing right now"
-	local stacks = o.boosts > 0 and " You have " .. o.boosts .. "." or o.more and " Buy more to go higher." or ""
+	-- The ladder, as on the panel: the next step, what it does to the chance (the server's own numbers), or why there is none
+	local n = math.min((o.step or 0) + 1, all)
+	local done = o.no == "all"
+	local why = Why[o.no] and (Why[o.no]:gsub("\n", " ")) or "Does nothing right now"
 	return {
 		chance = short(o.chance), why = o.why and (o.why == "waits" and "Somebody waited longer" or "You waited the longest") or nil, selling = o.shop == true,
 		{ key = "Pass", name = "2x Odds", line = "Double the odds of being the monster, forever.", robux = price.Pass, on = not o.pass, owned = o.pass == true },
-		{ key = "Boost", name = "Boost Odds", line = (o.more and "Your chance: " .. short(o.chance) .. " > " .. short(o.more) .. "." or none .. ".") .. stacks, robux = price.Boost, on = o.more ~= nil },
+		{
+			key = "Boost", name = "Boost Odds " .. n .. "/" .. all, robux = not done and price.Ladder[n] or nil, on = o.more ~= nil and price.Ladder[n] ~= nil, owned = done,
+			line = o.more and "Your chance: " .. short(o.chance) .. " > " .. short(o.more) .. ". Stacks until you are the monster." or why .. ".",
+		},
 	}
 end
 function Odds.buy(key)
 	Sounds.play("Type", 0.4)
-	remote:FireServer(key)
+	remote:FireServer(key, key == "Boost" and now and (now.step or 0) + 1 or nil) -- which step: the server sells only the next one
 end
 
 remote.OnClientEvent:Connect(function(o)
