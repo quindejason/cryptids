@@ -36,6 +36,22 @@
 > - **Old boosts** that somebody still holds keep working (each adds all tickets once more), and a late purchase of the old product still counts.
 > - **Private servers** neither sell nor use boosts.
 >
+> **The group's bonus** (Brady, 28 Dec, 14:03 ET: *"if u join the group u get an odds of being the monster boost, and it 1.5x ur tickets and it says under the rewards that ur odds go from this to that"*). Members of the game's group have 1.5 times the tickets, for as long as they are in it. Free, never used up, multiplied with the boosts, under the same 60%. In the lobby it stands below the boost: "Join the group, 1.5x tickets while you are in it, 12.5% > 17.6%". Whoever is a member reads "Group reward, 1.5x tickets, yours" and the same two numbers: without the group and with it. If the limit already holds them: "Your chance is already as high as it goes in this lobby".
+>
+> One member, everybody else is none and has the same tickets. Without the group > with it (a star: the next boost isn't offered any more):
+>
+> | Players | no boost | 1 | 2 | 3 | 4 |
+> |---|---|---|---|---|---|
+> | 3 | 33.3 > 42.9 | 38.5 > 48.4 | 48.4 > 58.4* | 60 > 60 | |
+> | 4 | 25 > 33.3 | 29.4 > 38.5 | 38.5 > 48.4 | 55.6 > 60* | |
+> | 5 | 20 > 27.3 | 23.8 > 31.9 | 31.9 > 41.3 | 48.4 > 58.4* | |
+> | 6 | 16.7 > 23.1 | 20 > 27.3 | 27.3 > 36 | 42.9 > 52.9 | 60 > 60 |
+> | 8 | 12.5 > 17.6 | 15.2 > 21.1 | 21.1 > 28.7 | 34.9 > 44.6 | 51.7 > 60 |
+>
+> - **If everybody in a lobby is a member, all are even again.** That is fine here, it is free and nobody paid for it.
+> - **The server asks Roblox who is a member,** when somebody comes in, every 60 seconds, and at once after they join in Roblox's own window (`PromptJoinAsync`), so nobody has to come back in. `GetGroupsAsync`, because `IsInGroupAsync` remembers its answer for a minute. Whoever leaves the group loses the bonus.
+> - **Roblox's rules:** we found no rule against a reward in the game for joining a group, and Roblox has the join window for it. What is forbidden is Robux or things worth money as a prize. Roblox's own post advises against big rewards, because people can join and leave again: ours ends when they leave. ([window](https://devforum.roblox.com/t/prompt-players-to-join-communities-from-in-experience/4135599), [Community Standards](https://about.roblox.com/en-nz/community-standards), read 28 Dec 2026)
+>
 > **Is it fair?** 20,000 rounds for each line (`tools/odds_sim.luau`), 8 people who stay all evening:
 >
 > | Who buys | The buyer is the monster in | A free player waits, on average | at most |
@@ -183,7 +199,7 @@ Right after a turn you have 1 ticket while the others have many, so a boost does
 | `Game/Shop` | The only `ProcessReceipt`. New products: `Shop.on(id, fn)` |
 | `Client/Odds` | The lobby's right edge |
 | `Config.Odds` | Every number |
-| `tools/odds_test.py`, `tools/odds_sim.luau` | Tests and simulation, outside Studio |
+| `tools/odds_test.py`, `tools/odds_sim.luau`, `tools/countdown_test.py` | Tests and simulation, outside Studio. The last one: the wait in the lobby |
 
 `Odds.give(player, id, many)` gives boosts as a reward.
 
