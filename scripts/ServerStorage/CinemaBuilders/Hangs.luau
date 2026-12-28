@@ -19,8 +19,8 @@ H.Strings = {
 	{ -58, 10, 16, -30, 12, 12.6 },
 	{ 6, -65, 30.5, -11.8, -46.9, 23.7 },
 	{ 82, -66, 25, 67.3, -62.7, 24.2 },
-	{ -48.5, 112.4, 5.3, -2, 98, 17 },
-	{ 65, 98, 6, 18, 102, 17 },
+	{ -48.5, 112.4, 5.3, 5.2, 99.6, 17 }, -- into the boughs of the fir
+	{ 65, 98, 6, 10.4, 100.4, 17 },
 	{ 66, 120, 6, 13.2, 136.2, 6.1 },
 	{ -48.5, 124.4, 5.3, 0, 136, 3 },
 }
@@ -86,6 +86,8 @@ function H.tree(map)
 	local square, bulbs, fir, mid = map.Scenery.Square, {}, {}, Vector3.zero
 	for _, d in square:GetChildren() do
 		if d.Name == "Bulb" then
+			d:SetAttribute("From", d:GetAttribute("From") or d.Position) -- where the builder had it: so it can run again
+			d.Position = d:GetAttribute("From")
 			table.insert(bulbs, d)
 			mid += d.Position
 		elseif d.Name == "Spruce1" and d.Transparency < 0.9 then
@@ -119,7 +121,7 @@ function H.tree(map)
 					local w = part.CFrame:PointToWorldSpace((hit - centre) / k)
 					local far = V3(w.X - mid.X, 0, w.Z - mid.Z).Magnitude - math.abs(up) * 0.8
 					if not best or far > best[1] then
-						best = { far, w - out * 0.12 }
+						best = { far, w - out * (0.3 + 0.2 * far) } -- the needles are pictures on wider cards: what can be seen ends further in
 					end
 				end
 			end
