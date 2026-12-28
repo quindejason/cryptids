@@ -154,16 +154,17 @@ local function iceUp(monster, victim)
 	TweenService:Create(skin, TweenInfo.new(1.1, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { FillTransparency = 0.42 }):Play()
 end
 
--- The ground jumps there: dust and clods. big = 1 for a whole person.
+-- The ground jumps there: dust and clods. big = 1 for a whole person. The clods are small dark puffs: the sparkle picture made stars of them,
+-- and pale dust in front of his own light was a white glow.
 local function burst(at, big)
 	local puff = ghostPart({ Size = Vector3.new(5, 0.4, 5) * big, CFrame = CFrame.new(at), Transparency = 1 })
 	local dust = View.make("ParticleEmitter", {
-		Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(104, 90, 74)), LightInfluence = 1, Rate = 0, Lifetime = NumberRange.new(0.9, 2), Drag = 4,
+		Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(66, 56, 45)), LightInfluence = 0.8, Rate = 0, Lifetime = NumberRange.new(0.9, 2), Drag = 4,
 		Speed = NumberRange.new(8, 20), SpreadAngle = Vector2.new(84, 84), Size = NumberSequence.new(1.8 * big, 6.5 * big), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.5), NumberSequenceKeypoint.new(1, 1) }), EmissionDirection = Enum.NormalId.Top,
 	}, puff)
 	local clods = View.make("ParticleEmitter", {
-		Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(Color3.fromRGB(46, 38, 30)), LightInfluence = 1, LightEmission = 0, Rate = 0, Lifetime = NumberRange.new(0.5, 1.1),
-		Speed = NumberRange.new(10, 26), SpreadAngle = Vector2.new(60, 60), Acceleration = Vector3.new(0, -60, 0), Size = NumberSequence.new(0.5, 0.2), Rotation = NumberRange.new(0, 360), EmissionDirection = Enum.NormalId.Top,
+		Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(30, 24, 18)), LightInfluence = 1, LightEmission = 0, Rate = 0, Lifetime = NumberRange.new(0.5, 1.1),
+		Speed = NumberRange.new(10, 26), SpreadAngle = Vector2.new(60, 60), Acceleration = Vector3.new(0, -60, 0), Size = NumberSequence.new(0.8, 0.45), Rotation = NumberRange.new(0, 360), EmissionDirection = Enum.NormalId.Top,
 	}, puff)
 	dust:Emit(22 * big)
 	clods:Emit(34 * big)
@@ -586,12 +587,12 @@ local function front(position, range, far)
 	for i = 1, #far do
 		local at = ghostPart({ Size = Vector3.new(1, 0.2, 1), Transparency = 1, CFrame = CFrame.new(position) })
 		local smoke = View.make("ParticleEmitter", {
-			Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(134, 118, 96)), LightInfluence = 0.85, Rate = 0, Lifetime = NumberRange.new(0.7, 1.5), Drag = 3,
+			Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(82, 71, 57)), LightInfluence = 0.7, Rate = 0, Lifetime = NumberRange.new(0.7, 1.5), Drag = 3,
 			Speed = NumberRange.new(3, 9), SpreadAngle = Vector2.new(50, 50), Size = NumberSequence.new(2.2, 5.5), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-50, 50), Transparency = SMOKE, EmissionDirection = Enum.NormalId.Top,
 		}, at)
 		local clods = View.make("ParticleEmitter", {
-			Texture = "rbxasset://textures/particles/sparkles_main.dds", Color = ColorSequence.new(Color3.fromRGB(52, 42, 32)), LightInfluence = 1, LightEmission = 0, Rate = 0, Lifetime = NumberRange.new(0.4, 0.8),
-			Speed = NumberRange.new(12, 24), SpreadAngle = Vector2.new(35, 35), Acceleration = Vector3.new(0, -70, 0), Size = NumberSequence.new(0.45, 0.2), Rotation = NumberRange.new(0, 360), EmissionDirection = Enum.NormalId.Top,
+			Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(32, 25, 19)), LightInfluence = 1, LightEmission = 0, Rate = 0, Lifetime = NumberRange.new(0.4, 0.8),
+			Speed = NumberRange.new(12, 24), SpreadAngle = Vector2.new(35, 35), Acceleration = Vector3.new(0, -70, 0), Size = NumberSequence.new(0.8, 0.45), Rotation = NumberRange.new(0, 360), EmissionDirection = Enum.NormalId.Top,
 		}, at)
 		Debris:AddItem(at, 4)
 		around[i] = { way = CFrame.Angles(0, i / #far * 2 * math.pi, 0).LookVector, long = math.abs(far[i]), wall = far[i] < 0, at = at, y = position.Y, smoke = smoke, clods = clods }
