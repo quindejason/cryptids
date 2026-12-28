@@ -391,6 +391,45 @@ function Commands.Charm(player) -- what tonight's monster can't stand
 	end
 end
 
+-- For tests and recordings, from DevTools: the bot nearest to you goes into hiding place i, or to the job nearest to you
+local function bot(a)
+	local near, best = nil, math.huge
+	for _, s in Actors.survivors() do
+		local d = (s.root.Position - a.root.Position).Magnitude
+		if s ~= a and not s.player and s.alive and not s.hidden and d < best then
+			near, best = s, d
+		end
+	end
+	return near
+end
+function Commands.Hide(player, i)
+	local a, kit = live(player), hunting(player)
+	local h, b = kit and kit.hides and kit.hides.all[i], a and bot(a)
+	if h and b and not h.who then
+		if b.work then
+			b.work.quit(b)
+		end
+		b.root.Anchored = false
+		b.char:PivotTo(h.part:GetAttribute("Out") + Vector3.new(0, 3, 0))
+		kit.hides:enter(h, b)
+	end
+end
+function Commands.Busy(player)
+	local a, kit = live(player), hunting(player)
+	local b, near, best = a and bot(a), nil, math.huge
+	for _, t in kit and kit.tasks or {} do
+		local d = a and (t.part.Position - a.root.Position).Magnitude or best
+		if t.active and t.join and t.o.job and d < best then
+			near, best = t, d
+		end
+	end
+	if b and near then
+		b.root.Anchored = false
+		b.char:PivotTo(CFrame.new(near.part.Position + Vector3.new(4, 3, 0)))
+		near.join(b)
+	end
+end
+
 -- Puts one of everything into the chest or closet you stand at, to try it out
 function Commands.Fill(player)
 	local a, kit = live(player), hunting(player)
