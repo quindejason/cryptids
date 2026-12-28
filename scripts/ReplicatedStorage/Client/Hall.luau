@@ -1,4 +1,4 @@
---[[ The hall, on the screen: sitting down, and the chess table (the server's side and the rules of who may: Game/Hall).
+--[[ The hall, on the screen: sitting down, and the tables with a game on them (the server's side and the rules of who may: Game/Hall).
      Hall.step(dt, quiet) every frame, from Client/Purse.step. quiet: a file lies on the screen, nothing is asked meanwhile.
      Hall.busy: somebody sits at the board. The hall's edges (Client/Purse, Client/Odds) are put away meanwhile.
 
@@ -17,7 +17,14 @@
      attribute Board changes, so a move glides, and whoever only walks by sees the game too. Whoever sits at it looks down at the board
      (Eyes.shot, the same hook as the last picture of a round, so the round's screen is off meanwhile) and plays with a click or a tap:
      first the man, then where to. On a gamepad the cross moves a frame over the squares, X takes and sets down, B gets up.
-     What is allowed comes from the server (attribute Moves). Nothing is decided here. ]]
+     What is allowed comes from the server (attribute Moves). Nothing is decided here.
+
+     Four in a row (Brady, 28 Dec 2026). A rack that stands upright between the two chairs, seven columns, six rows. Every screen
+     sets the discs up from the same kit (DiscW, DiscB) as the table's attribute Board says; a new one falls in from the top. Whoever
+     sits at it looks at the rack from their side and plays with one click or tap anywhere on a column. On a gamepad the cross moves
+     a disc over the columns and X lets it go.
+
+     There may be several tables of each game: every model with the tag HallGame is one, its attribute Play says which game. ]]
 local CollectionService = game:GetService("CollectionService")
 local GroupService = game:GetService("GroupService")
 local GuiService = game:GetService("GuiService")
@@ -37,8 +44,14 @@ local GLIDE = 0.32 -- seconds a man takes from square to square
 local NAMES = { P = "Pawn", N = "Knight", B = "Bishop", R = "Rook", Q = "Queen", K = "King" }
 local ORDER = "QRBNP" -- how the taken men are laid out, the heavy ones first
 local FULL = { P = 8, N = 2, B = 2, R = 2, Q = 1 }
-local EYE = { V3(0, 3.3, -2.3), V3(0, 0, -0.8) } -- where white's eyes are over the board, and what they look at. Black's: the other side.
+-- Where white's eyes are over the board, and what they look at. Black's: the other side.
 -- Close: the board fills the height between the upper edge and the line at the bottom, or a finger on a phone cannot hit a square
+-- The rack: its lowest row stays above the two lines of words, and a disc can hang over it. With a finger nothing hangs there, so
+-- the eyes come closer and a column is as wide as a fingertip (looked at 28 Dec 2026)
+local EYES = { Chess = { V3(0, 3.3, -2.3), V3(0, 0, -0.8) }, Four = { V3(0, 1.1, -2.75), V3(0, 0.61, 0) }, FourTouch = { V3(0, 0.85, -1.96), V3(0, 0.74, 0) } }
+local COLUMNS, ROWS = 7, 6 -- Shared/Four
+local GHOST = { White = Color3.fromRGB(236, 214, 170), Black = Color3.fromRGB(168, 44, 34) }
+local ACROSS = CFrame.Angles(0, math.pi / 2, 0) -- a round plate standing in the rack, seen from both chairs
 
 local remote
 local gui = View.screen("Hall", 6)
@@ -60,6 +73,20 @@ says.Visible = false
 View.shade(View.frame(says, { Size = UDim2.fromScale(1, 1) }), "Both", 22, 0.25)
 local saysBig = View.say(says, 30, { Position = UDim2.fromOffset(0, 6), Size = UDim2.new(1, 0, 0, 36), TextWrapped = false })
 local saysSmall = View.tag(says, 15, { Position = UDim2.fromOffset(0, 44), Size = UDim2.new(1, 0, 0, 18), TextTransparency = 0.3, TextWrapped = false })
+
+-- On a phone the rack takes three quarters of the picture's height, or a column is too narrow for a finger (44 points: measured
+-- 28 Dec 2026 on 666 by 374). So there the words go to the lower edge and the way to get up to the right of the rack, made narrow:
+-- the whole line is a button, and it must not lie over the seventh column.
+local ASK_AT, ASK_SIZE, SAYS_AT = ask.Position, ask.Size, says.Position
+local tightNow = false
+local function tight(on)
+	if on ~= tightNow then
+		tightNow = on
+		ask.Position = on and UDim2.new(1, -88, 0.5, 19) or ASK_AT
+		ask.Size = on and UDim2.fromOffset(200, 48) or ASK_SIZE
+		says.Position = on and UDim2.new(0.5, 0, 1, -60) or SAYS_AT
+	end
+end
 
 -- What the typewriter wrote: a slip of paper over the bottom line
 local slip = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 0.66, -40), UDim2.fromOffset(540, 96), 0.62)
@@ -139,8 +166,9 @@ local cross = {
 	{ action("Ahead", Enum.KeyCode.DPadUp), 0, 1 }, { action("Back", Enum.KeyCode.DPadDown), 0, -1 },
 }
 
--- The table
-local chess -- { model, board, square, men = { [square] = man }, lying = {}, marks = {} }
+-- The tables
+local games = {} -- [model] = { kind = "Chess" or "Four", model, board, marks, ... }
+local at -- the one I sit at
 local folder
 local function world()
 	if not folder or not folder.Parent then
@@ -148,54 +176,66 @@ local function world()
 	end
 	return folder
 end
-local function squareAt(square) -- where a man on that square stands
-	local file, rank = (square - 1) % 8 + 1, (square - 1) // 8 + 1
-	return chess.board.CFrame * CF((4.5 - file) * chess.square, 0.01, (rank - 4.5) * chess.square)
-end
 local function set(man, cf)
 	man.cf = cf
-	for part, at in man.parts do
-		part.CFrame = cf * at
+	for part, where in man.parts do
+		part.CFrame = cf * where
 	end
 end
-local function make(letter, scale) -- one man of the kit, standing nowhere yet
+local function piece(name, scale) -- one piece of the kit, standing nowhere yet
 	local kit = ReplicatedStorage:FindFirstChild("ChessMen")
-	local from = kit and kit:FindFirstChild(NAMES[string.upper(letter)] .. (letter == string.upper(letter) and "W" or "B"))
+	local from = kit and kit:FindFirstChild(name)
 	if not from then
 		return nil
 	end
 	local model = View.make("Model", { Name = from.Name })
 	local parts = {}
 	for _, p in from:GetChildren() do
-		local at = p:IsA("BasePart") and p:GetAttribute("At")
-		if typeof(at) == "CFrame" then
+		local where = p:IsA("BasePart") and p:GetAttribute("At")
+		if typeof(where) == "CFrame" then
 			local c = p:Clone()
 			c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch = true, false, false, false
 			if scale then
-				c.Size, at = p.Size * scale, CF(at.Position * scale) * at.Rotation
+				c.Size, where = p.Size * scale, CF(where.Position * scale) * where.Rotation
 			end
-			parts[c] = at
+			parts[c] = where
 			c.Parent = model
 		end
 	end
 	model.Parent = world()
-	return { letter = letter, model = model, parts = parts }
+	return { model = model, parts = parts }
 end
-local function plate(name, size, color, clear, round) -- something flat that lies on a square
+local function plate(name, size, color, clear, round, thick) -- something flat that lies on a square, or stands in the rack
 	local p = View.make("Part", {
 		Name = name, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Material = Enum.Material.SmoothPlastic,
-		Color = color, Transparency = 1, Size = round and V3(0.012, size, size) or V3(size, 0.012, size), Shape = round and Enum.PartType.Cylinder or Enum.PartType.Block,
+		Color = color, Transparency = 1, Size = round and V3(thick or 0.012, size, size) or V3(size, 0.012, size), Shape = round and Enum.PartType.Cylinder or Enum.PartType.Block,
 	}, world())
 	return { part = p, clear = clear, round = round }
 end
-local function lay(mark, square) -- nil takes it away
-	mark.part.Transparency = square and mark.clear or 1
-	if square then
-		mark.part.CFrame = squareAt(square) * CF(0, 0.008, 0) * (mark.round and CFrame.Angles(0, 0, math.pi / 2) or CF())
+local function put(mark, cf) -- nil takes it away
+	mark.part.Transparency = cf and mark.clear or 1
+	if cf then
+		mark.part.CFrame = cf
 	end
 end
 
-local function taken(text) -- the men that are gone lie beside the board, on the side of whoever took them
+-- Chess
+local function squareAt(t, square) -- where a man on that square stands
+	local file, rank = (square - 1) % 8 + 1, (square - 1) // 8 + 1
+	return t.board.CFrame * CF((4.5 - file) * t.square, 0.01, (rank - 4.5) * t.square)
+end
+local function make(letter, scale) -- one man
+	local man = piece(NAMES[string.upper(letter)] .. (letter == string.upper(letter) and "W" or "B"), scale)
+	if man then
+		man.letter = letter
+	end
+	return man
+end
+local function lay(t, mark, square)
+	put(mark, square and squareAt(t, square) * CF(0, 0.008, 0) * (mark.round and CFrame.Angles(0, 0, math.pi / 2) or CF()) or nil)
+end
+
+local function taken(t, text) -- the men that are gone lie beside the board, on the side of whoever took them
 	local key = {}
 	for _, white in { true, false } do
 		for i = 1, #ORDER do
@@ -205,16 +245,16 @@ local function taken(text) -- the men that are gone lie beside the board, on the
 		end
 	end
 	local now = table.concat(key, ",")
-	if now == chess.lyingKey then
+	if now == t.lyingKey then
 		return
 	end
-	chess.lyingKey = now
-	for _, man in chess.lying do
+	t.lyingKey = now
+	for _, man in t.lying do
 		man.model:Destroy()
 	end
-	table.clear(chess.lying)
+	table.clear(t.lying)
 	for s, white in { true, false } do -- white's lost men lie on black's side
-		local strip = chess.model:FindFirstChild(white and "TakenBlack" or "TakenWhite")
+		local strip = t.model:FindFirstChild(white and "TakenBlack" or "TakenWhite")
 		local list = {}
 		for i = 1, #ORDER do
 			for _ = 1, key[(s - 1) * #ORDER + i] do
@@ -226,22 +266,22 @@ local function taken(text) -- the men that are gone lie beside the board, on the
 			local man = strip and make(letter, 0.7)
 			if man then
 				set(man, strip.CFrame * CF(0, 0.01, (i - (#list + 1) / 2) * step))
-				table.insert(chess.lying, man)
+				table.insert(t.lying, man)
 			end
 		end
 	end
 end
 
-local function sync() -- the men, as the table's attribute Board says. Whoever only has to change squares glides there
-	local text = chess.model:GetAttribute("Board")
+local function syncChess(t) -- the men, as the table's attribute Board says. Whoever only has to change squares glides there
+	local text = t.model:GetAttribute("Board")
 	if type(text) ~= "string" or #text < 65 or not ReplicatedStorage:FindFirstChild("ChessMen") then
 		return
 	end
 	local loose, wanted = {}, {}
 	for square = 1, 64 do
-		local letter, man = text:sub(square, square), chess.men[square]
+		local letter, man = text:sub(square, square), t.men[square]
 		if man and man.letter ~= letter then
-			chess.men[square] = nil
+			t.men[square] = nil
 			table.insert(loose, man)
 			man = nil
 		end
@@ -259,59 +299,143 @@ local function sync() -- the men, as the table's attribute Board says. Whoever o
 			end
 		end
 		if man then
-			man.from, man.to, man.t = man.cf, squareAt(square), 0
+			man.from, man.to, man.t = man.cf, squareAt(t, square), 0
 			moved = true
 		else
 			man = make(letter)
 			if man then
-				set(man, squareAt(square))
+				set(man, squareAt(t, square))
 			end
 		end
-		chess.men[square] = man
+		t.men[square] = man
 	end
 	for _, man in loose do
 		man.model:Destroy()
 	end
-	if moved and chess.seen then
-		Sounds.at("StepWood", chess.board.Position, 0.35, 28, 1.5) -- wood on wood, for whoever stands near
+	if moved and t.seen then
+		Sounds.at("StepWood", t.board.Position, 0.35, 28, 1.5) -- wood on wood, for whoever stands near
 	end
-	chess.seen = true
-	taken(text)
-	local from, to = tostring(chess.model:GetAttribute("Last") or ""):match("^(%d+),(%d+)$")
-	lay(chess.marks.from, tonumber(from))
-	lay(chess.marks.to, tonumber(to))
+	t.seen = true
+	taken(t, text)
+	local from, to = tostring(t.model:GetAttribute("Last") or ""):match("^(%d+),(%d+)$")
+	lay(t, t.marks.from, tonumber(from))
+	lay(t, t.marks.to, tonumber(to))
 end
 
-local function find() -- the table, once it is there
-	local lobby = workspace:FindFirstChild("Lobby")
-	local model = lobby and lobby:FindFirstChild("ChessTable", true)
-	local board = model and model:FindFirstChild("Board")
-	if not board then
+-- Four in a row
+local function cellAt(t, cell) -- where a disc in that cell hangs. The board's part lies under the rack: column 1 at +X, the rows go up
+	local column, row = (cell - 1) % COLUMNS + 1, (cell - 1) // COLUMNS + 1
+	return t.board.CFrame * CF((4 - column) * t.cell, (row - 0.5) * t.cell + t.foot, 0)
+end
+local function marked(t) -- a dot on the last disc and a light on each of the four that won, once they lie still
+	local last = tonumber(t.model:GetAttribute("Last") or "")
+	local line = {}
+	for cell in string.gmatch(tostring(t.model:GetAttribute("Line") or ""), "%d+") do
+		table.insert(line, tonumber(cell))
+	end
+	local still = last and #line == 0 and t.men[last] and not t.men[last].t
+	put(t.marks.last, still and cellAt(t, last) * ACROSS or nil)
+	for i, rim in t.marks.line do
+		local cell = line[i]
+		put(rim, cell and t.men[cell] and not t.men[cell].t and cellAt(t, cell) * ACROSS or nil)
+	end
+end
+local function syncFour(t) -- the discs, as the table's attribute Board says. A new one falls in from the top
+	local text = t.model:GetAttribute("Board")
+	if type(text) ~= "string" or #text < COLUMNS * ROWS + 1 or not ReplicatedStorage:FindFirstChild("ChessMen") then
 		return
 	end
-	chess = { model = model, board = board, square = board:GetAttribute("Square") or 0.33, men = {}, lying = {}, marks = {}, dots = {} }
-	local warm, red = Color3.fromRGB(232, 190, 120), Color3.fromRGB(150, 34, 26)
-	chess.marks.from, chess.marks.to = plate("From", chess.square, warm, 0.82), plate("To", chess.square, warm, 0.7)
-	chess.marks.picked = plate("Picked", chess.square, warm, 0.45)
-	chess.marks.frame = plate("Frame", chess.square * 0.92, Color3.fromRGB(236, 228, 208), 0.5)
-	for i = 1, 28 do -- more squares than one man can go to
-		chess.dots[i] = { plate("Dot", chess.square * 0.36, Color3.fromRGB(244, 236, 216), 0.12, true), plate("Ring", chess.square * 0.9, red, 0.55, true) }
+	for cell = 1, COLUMNS * ROWS do
+		local letter, disc = text:sub(cell, cell), t.men[cell]
+		if disc and disc.letter ~= letter then -- a new game: the rack is emptied
+			disc.model:Destroy()
+			t.men[cell], disc = nil, nil
+		end
+		if letter ~= "." and not disc then
+			disc = piece(letter == "W" and "DiscW" or "DiscB")
+			if disc then
+				disc.letter = letter
+				local goal = cellAt(t, cell)
+				if t.seen then
+					local row = (cell - 1) // COLUMNS + 1
+					disc.from, disc.to, disc.t, disc.falls = goal * CF(0, (ROWS + 0.9 - row) * t.cell, 0), goal, 0, 0.2 + 0.075 * (ROWS + 1 - row)
+					set(disc, disc.from)
+				else
+					set(disc, goal)
+				end
+				t.men[cell] = disc
+			end
+		end
 	end
-	model:GetAttributeChangedSignal("Board"):Connect(sync)
-	sync()
+	t.seen = true
+	marked(t)
+end
+
+local function sync(t)
+	if t.kind == "Chess" then
+		syncChess(t)
+	else
+		syncFour(t)
+	end
+end
+
+local function look() -- the tables, once they are there
+	for _, model in CollectionService:GetTagged("HallGame") do
+		local board, kind = model:FindFirstChild("Board"), model:GetAttribute("Play")
+		if not games[model] and board and (kind == "Chess" or kind == "Four") and model:IsDescendantOf(workspace) then
+			local warm, red, pale = Color3.fromRGB(232, 190, 120), Color3.fromRGB(150, 34, 26), Color3.fromRGB(244, 236, 216)
+			local t = { kind = kind, model = model, board = board, men = {}, marks = {} }
+			if kind == "Chess" then
+				t.square, t.lying, t.dots = board:GetAttribute("Square") or 0.33, {}, {}
+				t.marks.from, t.marks.to = plate("From", t.square, warm, 0.82), plate("To", t.square, warm, 0.7)
+				t.marks.picked = plate("Picked", t.square, warm, 0.45)
+				t.marks.frame = plate("Frame", t.square * 0.92, Color3.fromRGB(236, 228, 208), 0.5)
+				for i = 1, 28 do -- more squares than one man can go to
+					t.dots[i] = { plate("Dot", t.square * 0.36, pale, 0.12, true), plate("Ring", t.square * 0.9, red, 0.55, true) }
+				end
+			else
+				t.cell, t.foot = board:GetAttribute("Cell") or 0.4, board:GetAttribute("Foot") or 0
+				local wide, thick = board:GetAttribute("Disc") or t.cell * 0.84, board:GetAttribute("Thick") or 0.1
+				t.marks.last = plate("Last", wide * 0.3, pale, 0.1, true, thick + 0.012)
+				t.marks.ghost = plate("Ghost", wide, pale, 0.55, true, thick)
+				t.marks.line = {}
+				for i = 1, 4 do
+					t.marks.line[i] = plate("Won", wide * 0.42, warm, 0, true, thick + 0.02) -- smaller than a window of the rack: the disc's colour stays around it
+					t.marks.line[i].part.Material = Enum.Material.Neon
+				end
+			end
+			games[model] = t
+			model:GetAttributeChangedSignal("Board"):Connect(function()
+				sync(t)
+			end)
+			model.AncestryChanged:Connect(function()
+				if not model:IsDescendantOf(workspace) then -- taken away (a builder ran again): its men go with it
+					games[model] = nil
+					for _, man in t.men do
+						man.model:Destroy()
+					end
+					for _, man in t.lying or {} do
+						man.model:Destroy()
+					end
+				end
+			end)
+			sync(t)
+		end
+	end
 end
 
 -- Playing
-local side -- "White" or "Black" while I sit at the board
-local picked, frame -- the square of the man I have taken up, and where a gamepad's frame lies
+local side -- "White" or "Black" while I sit at a table
+local picked, frame -- chess: the square of the man I have taken up, and where a gamepad's frame lies. Four in a row: frame is a column
+local hover -- four in a row: the column under the mouse
 local shotFrom, shotT -- the way of the eyes to the board
 local function mySeat()
 	local hum = View.char() and View.char():FindFirstChildOfClass("Humanoid")
 	local seat = hum and hum.SeatPart
 	return seat and seat:HasTag("HallSeat") and seat or nil, hum
 end
-local function allowed(from) -- where the man on that square may go: { [to] = true }, or nil
-	local moves, out = chess.model:GetAttribute("Moves") or "", nil
+local function allowed(from) -- chess: where the man on that square may go: { [to] = true }, or nil
+	local moves, out = at.model:GetAttribute("Moves") or "", nil
 	for i = 1, #moves - 1, 2 do
 		if moves:byte(i) - 32 == from then
 			out = out or {}
@@ -321,53 +445,78 @@ local function allowed(from) -- where the man on that square may go: { [to] = tr
 	return out
 end
 local function myMove()
-	local text = chess.model:GetAttribute("Board") or ""
-	return side ~= nil and chess.model:GetAttribute("Over") == "" and text:sub(65, 65) == (side == "White" and "w" or "b")
+	local text = at and at.model:GetAttribute("Board") or ""
+	return side ~= nil and at ~= nil and at.model:GetAttribute("Over") == "" and text:sub(-1) == (side == "White" and "w" or "b")
 end
-local function show() -- what I have taken up, and the squares it may go to
-	local text = chess.model:GetAttribute("Board") or ""
-	local to = picked and allowed(picked) or {}
-	lay(chess.marks.picked, picked)
+local function room(t, column) -- four in a row: can a disc still go into that column?
+	local text = t.model:GetAttribute("Board") or ""
+	return column ~= nil and text:sub((ROWS - 1) * COLUMNS + column, (ROWS - 1) * COLUMNS + column) == "."
+end
+local function show(t) -- chess: what I have taken up, and the squares it may go to. Four in a row: the disc that hangs over a column
+	local mine = t == at and side ~= nil
+	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+	if t.kind == "Four" then
+		local column = mine and myMove() and (pad and frame or not pad and hover) or nil
+		t.marks.ghost.part.Color = side == "Black" and GHOST.Black or GHOST.White -- the disc that hangs there is one of mine
+		put(t.marks.ghost, column and room(t, column) and t.board.CFrame * CF((4 - column) * t.cell, (ROWS + 0.62) * t.cell + t.foot, 0) * ACROSS or nil)
+		return
+	end
+	local text = t.model:GetAttribute("Board") or ""
+	local to = mine and picked and allowed(picked) or {}
+	lay(t, t.marks.picked, mine and picked or nil)
 	local n = 0
 	for square in to do
 		n += 1
-		if chess.dots[n] then
+		if t.dots[n] then
 			local takes = text:sub(square, square) ~= "."
-			lay(chess.dots[n][1], not takes and square or nil)
-			lay(chess.dots[n][2], takes and square or nil)
+			lay(t, t.dots[n][1], not takes and square or nil)
+			lay(t, t.dots[n][2], takes and square or nil)
 		end
 	end
-	for i = n + 1, #chess.dots do
-		lay(chess.dots[i][1], nil)
-		lay(chess.dots[i][2], nil)
+	for i = n + 1, #t.dots do
+		lay(t, t.dots[i][1], nil)
+		lay(t, t.dots[i][2], nil)
 	end
-	lay(chess.marks.frame, side and UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and frame or nil)
+	lay(t, t.marks.frame, mine and pad and frame or nil)
 end
-local function press(square) -- a click, a tap or a gamepad's X on a square
-	if not (square and myMove() and remote) then
+local function press(where) -- a click, a tap or a gamepad's X: on a square, or on a column
+	if not (where and myMove() and remote) then
 		return
 	end
-	if picked and (allowed(picked) or {})[square] then
-		remote:FireServer("Move", picked, square)
+	if at.kind == "Four" then
+		if room(at, where) then
+			remote:FireServer("Move", where)
+			Sounds.play("Type", 0.3)
+		end
+		return
+	end
+	if picked and (allowed(picked) or {})[where] then
+		remote:FireServer("Move", picked, where)
 		picked = nil
-	elseif square ~= picked and allowed(square) then
-		picked = square
+	elseif where ~= picked and allowed(where) then
+		picked = where
 		Sounds.play("Type", 0.3)
 	else
 		picked = nil
 	end
-	show()
+	show(at)
 end
-local function under(position) -- the square under a point of the screen
-	local ray = workspace.CurrentCamera:ScreenPointToRay(position.X, position.Y)
-	local up = chess.board.CFrame.UpVector
+local function under(position, viewport) -- the square, or the column, under a point of the screen
+	local camera = workspace.CurrentCamera
+	local ray = viewport and camera:ViewportPointToRay(position.X, position.Y) or camera:ScreenPointToRay(position.X, position.Y)
+	local four = at.kind == "Four"
+	local up = four and at.board.CFrame.LookVector or at.board.CFrame.UpVector -- the rack stands, the board lies
 	local down = ray.Direction:Dot(up)
 	if math.abs(down) < 1e-4 then
 		return nil
 	end
-	local hit = ray.Origin + ray.Direction * ((chess.board.Position + up * 0.01 - ray.Origin):Dot(up) / down)
-	local here = chess.board.CFrame:PointToObjectSpace(hit)
-	local file, rank = math.round(4.5 - here.X / chess.square), math.round(here.Z / chess.square + 4.5)
+	local hit = ray.Origin + ray.Direction * ((at.board.Position + (four and Vector3.zero or up * 0.01) - ray.Origin):Dot(up) / down)
+	local here = at.board.CFrame:PointToObjectSpace(hit)
+	if four then
+		local column = math.round(4 - here.X / at.cell)
+		return column >= 1 and column <= COLUMNS and here.Y > at.foot - at.cell and here.Y < at.foot + (ROWS + 1.4) * at.cell and column or nil
+	end
+	local file, rank = math.round(4.5 - here.X / at.square), math.round(here.Z / at.square + 4.5)
 	return file >= 1 and file <= 8 and rank >= 1 and rank <= 8 and (rank - 1) * 8 + file or nil
 end
 local function body(clear) -- at the board the eyes hang over my own head: my body would fill the lower edge of the picture
@@ -433,16 +582,20 @@ end)
 getUp.Pressed:Connect(up)
 for _, c in cross do
 	c[1].Pressed:Connect(function()
-		if side and frame then
+		if side and frame and at then
 			local way = side == "White" and 1 or -1 -- black sees the board from the other side
-			local file, rank = (frame - 1) % 8 + 1 + c[2] * way, (frame - 1) // 8 + 1 + c[3] * way
-			frame = (math.clamp(rank, 1, 8) - 1) * 8 + math.clamp(file, 1, 8)
-			show()
+			if at.kind == "Four" then
+				frame = math.clamp(frame + c[2] * way, 1, COLUMNS)
+			else
+				local file, rank = (frame - 1) % 8 + 1 + c[2] * way, (frame - 1) // 8 + 1 + c[3] * way
+				frame = (math.clamp(rank, 1, 8) - 1) * 8 + math.clamp(file, 1, 8)
+			end
+			show(at)
 		end
 	end)
 end
 UserInputService.InputBegan:Connect(function(input, processed)
-	if processed or not (side and chess) then
+	if processed or not (side and at) then
 		return
 	end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
@@ -517,23 +670,27 @@ function Hall.step(dt, quiet)
 			end)
 		end
 	end
-	if not chess then
-		looked += dt
-		if looked > 1 then
-			looked = 0
-			find()
-		end
-	end
-	if chess then
-		if not chess.seen then -- the men of the kit were not there yet
-			looked += dt
-			if looked > 1 then
-				looked = 0
-				sync()
+	looked += dt
+	if looked > 1 then -- a table that came later, or the kit's pieces that were not there yet
+		looked = 0
+		look()
+		for _, t in games do
+			if not t.seen then
+				sync(t)
 			end
 		end
-		for _, man in chess.men do -- whoever is on the way
-			if man.t then
+	end
+	for _, t in games do -- whoever is on the way
+		for _, man in t.men do
+			if man.falls then -- a disc on its way down the rack: faster and faster, then wood on wood
+				man.t = math.min(1, man.t + dt / man.falls)
+				set(man, man.from:Lerp(man.to, man.t * man.t))
+				if man.t >= 1 then
+					man.t, man.falls = nil, nil
+					Sounds.at("StepWood", man.to.Position, 0.4, 28, 1.9)
+					marked(t)
+				end
+			elseif man.t then
 				man.t = math.min(1, man.t + dt / GLIDE)
 				local k = man.t * man.t * (3 - 2 * man.t)
 				set(man, man.from:Lerp(man.to, k) + V3(0, math.sin(k * math.pi) * 0.14, 0))
@@ -546,11 +703,16 @@ function Hall.step(dt, quiet)
 
 	local seat, hum = mySeat()
 	local kind = seat and seat:GetAttribute("Kind")
-	local now = chess and (kind == "White" or kind == "Black") and kind or nil
-	if now ~= side then -- sat down at the board, or got up from it
-		side, picked = now, nil
+	local mine = seat and (kind == "White" or kind == "Black") and games[seat.Parent] or nil
+	local now = mine and kind or nil
+	if now ~= side or mine ~= at then -- sat down at a table, or got up from it
+		local was = at
+		side, at, picked, hover = now, mine, nil, nil
+		if was and was ~= at and games[was.model] then
+			show(was) -- what I had taken up there goes away
+		end
 		if side then
-			frame = side == "White" and 13 or 53 -- on the pawn before their king
+			frame = at.kind == "Four" and 4 or side == "White" and 13 or 53 -- the middle column, or the pawn before their king
 			shotFrom, shotT = workspace.CurrentCamera.CFrame, 0
 			GuiService.TouchControlsEnabled = false
 		else
@@ -558,32 +720,42 @@ function Hall.step(dt, quiet)
 			GuiService.TouchControlsEnabled = true
 			body(0)
 		end
-		if chess then
-			show()
+		if at then
+			show(at)
 		end
 	end
 	Hall.busy = side ~= nil
+	tight(side ~= nil and at ~= nil and at.kind == "Four" and View.touch())
 	if side then
 		local mirror = side == "White" and 1 or -1
-		local goal = CFrame.lookAt(chess.board.CFrame * (EYE[1] * V3(1, 1, mirror)), chess.board.CFrame * (EYE[2] * V3(1, 1, mirror)))
+		local eye = EYES[at.kind == "Four" and View.touch() and "FourTouch" or at.kind]
+		local goal = CFrame.lookAt(at.board.CFrame * (eye[1] * V3(1, 1, mirror)), at.board.CFrame * (eye[2] * V3(1, 1, mirror)))
 		shotT = math.min(1, shotT + dt / 0.6)
 		Eyes.shot = shotFrom:Lerp(goal, shotT * shotT * (3 - 2 * shotT))
 		body(shotT)
-		if not myMove() and picked then
+		local four = at.kind == "Four"
+		if four then
+			local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+			hover = not pad and not View.touch() and not quiet and under(UserInputService:GetMouseLocation(), true) or nil
+			show(at)
+		elseif not myMove() and picked then
 			picked = nil
-			show()
+			show(at)
 		end
-		local over, mine = chess.model:GetAttribute("Over") or "", myMove()
-		local other = chess.model:GetAttribute(side == "White" and "Black" or "White") or 0
-		if over == "mate" then -- whoever would have to move has lost
-			local text = chess.model:GetAttribute("Board") or ""
-			saysBig.Text = text:sub(65, 65) == (side == "White" and "w" or "b") and "Checkmate. You lose." or "Checkmate. You win."
+		local over, myTurn = at.model:GetAttribute("Over") or "", myMove()
+		local other = at.model:GetAttribute(side == "White" and "Black" or "White") or 0
+		local text = at.model:GetAttribute("Board") or ""
+		local lost = text:sub(-1) == (side == "White" and "w" or "b") -- whoever would have to move has lost
+		if over == "mate" then
+			saysBig.Text = lost and "Checkmate. You lose." or "Checkmate. You win."
+		elseif over == "four" then
+			saysBig.Text = lost and "Four in a row. You lose." or "Four in a row. You win."
 		elseif over ~= "" then
-			saysBig.Text = over == "stalemate" and "Stalemate. A draw." or "A draw."
+			saysBig.Text = over == "stalemate" and "Stalemate. A draw." or four and "The rack is full. A draw." or "A draw."
 		else
-			saysBig.Text = (chess.model:GetAttribute("Check") and "Check. " or "") .. (mine and "Your move." or other == 0 and "The house is thinking." or "Their move.")
+			saysBig.Text = (at.model:GetAttribute("Check") and "Check. " or "") .. (myTurn and "Your move." or other == 0 and "The house is thinking." or "Their move.")
 		end
-		saysSmall.Text = over ~= "" and "A NEW GAME IN A MOMENT" or "YOU PLAY " .. string.upper(side)
+		saysSmall.Text = over ~= "" and "A NEW GAME IN A MOMENT" or four and (side == "White" and "YOUR DISCS ARE THE PALE ONES" or "YOUR DISCS ARE THE RED ONES") or "YOU PLAY " .. string.upper(side)
 	end
 	says.Visible = side ~= nil and not quiet
 
@@ -640,7 +812,8 @@ function Hall.step(dt, quiet)
 		askKey(pad and Enum.KeyCode.ButtonX or Enum.KeyCode.E)
 	elseif offered then
 		local k = offered:GetAttribute("Kind")
-		askWords.Text = k == "White" and "Play white" or k == "Black" and "Play black" or "Sit down"
+		local four = offered:GetAttribute("Play") == "Four"
+		askWords.Text = four and (k == "White" or k == "Black") and "Play four in a row" or k == "White" and "Play white" or k == "Black" and "Play black" or "Sit down"
 		askKey(pad and Enum.KeyCode.ButtonX or Enum.KeyCode.E)
 	elseif seat then
 		askWords.Text = "Stand up"

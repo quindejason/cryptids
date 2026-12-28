@@ -14,10 +14,8 @@ TOP, WIDE, SQ = 2.9, 3.5, .33               # how high the board lies, how wide 
 BOARD = SQ * 8
 
 
-@prop
-def ChessTable():
-    """A games table of 1890: one turned leg on four feet, a square top with a rim, the board let into it. A drawer on each player's side."""
-    h = House("ChessTable", 171); s = h.s
+def carcass(s):
+    """The games table itself, without what lies on it: also for the table of four in a row (archive/four.py)."""
     lathe(s, (0, 0, .42), UP, [(0, .36), (.1, .42), (.22, .26), (.5, .19), (.9, .3), (1.25, .34), (1.5, .2), (1.72, .17), (1.95, .3), (2.06, .5), (2.1, .5)], WALD, 12)
     for i in range(4):
         m = Z(45 + i * 90)
@@ -31,6 +29,13 @@ def ChessTable():
     for y in (-1, 1):                                                                          # a drawer on each side, with its knob
         s.box((1.5, .05, .26), (0, y * (WIDE / 2 - .16), TOP - .37), WAL, cut=.02, hide=((1, -y),))
         lathe(s, (0, y * (WIDE / 2 - .13), TOP - .37), V(0, y, 0), [(0, .04), (.06, .07), (.1, .075), (.13, .03)], BRASS, 8)
+
+
+@prop
+def ChessTable():
+    """A games table of 1890: one turned leg on four feet, a square top with a rim, the board let into it. A drawer on each player's side."""
+    h = House("ChessTable", 171); s = h.s
+    carcass(s)
     z = TOP + .04                                                                              # the board stands a little proud of the top; nothing lies under its squares in the same plane
     for a in range(4):                                                                         # the dark line around it
         m = Z(a * 90)
