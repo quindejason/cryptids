@@ -328,6 +328,10 @@ function Bots.cryptid(actor, kit)
 			end
 			continue
 		end
+		local second = Combat.Second[actor.char:GetAttribute("CryptidId")]
+		if second and second.bot and second.bot(actor) then
+			continue
+		end
 		local target, d
 		for _, s in Actors.survivors() do
 			local away = distance(spot(s), actor.root.Position)

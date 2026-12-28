@@ -67,10 +67,29 @@ Config.Hop = { Survivor = 0, Monster = 0, Step = 1.7, Knee = 1.3, Rest = 1.5 }
 -- Pace: so much of the speed is left in it, for both. From: studs over the feet at which it counts, less is a puddle. Deep: nobody gets into deeper water (Game/Shore)
 Config.Water = { Pace = 0.85, From = 0.7, Deep = 2.9 }
 
--- Hiding (Brady, 27 Dec, Game/Hides). Near: so close the monster has to stand to drag somebody out, and Hold: so long it takes. Dragging out does no harm: Rest is
--- how long it can't strike after that, Slow how long it is slower, Stumble how long the survivor is. Whoever hides longer than Breath seconds is heard, the loudest
--- after Loud, up to Far studs away.
-Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, Breath = 22, Loud = 50, Far = 26 }
+-- Hiding (Brady, 27 and 28 Dec, Game/Hides). Near: so close the monster has to stand to drag somebody out, and Hold: so long it takes. It can only do that once it
+-- knows of them: it saw them go in (Saw seconds, longer while it keeps looking there), it heard them (Knows seconds), or it stood right there looking for Stare
+-- seconds. Dragging out does no harm: Rest is how long it can't strike after that, Slow how long it is slower, Stumble how long the survivor is.
+Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, Saw = 8, Knows = 6, Stare = 3 }
+
+-- Breathing (Brady, 28 Dec, Game/Breath): while somebody hides, and for everybody while the Wendigo hungers. Every, Open, Run: seconds from breath to breath, in a
+-- hiding place, outside, and running. Hold: so long the air lasts. Rest: after a gasp, before they can hold it again. Again: after letting go by themselves.
+-- Refill: from nothing to full. Pace: outside a hiding place, how much of the walking speed is left meanwhile.
+Config.Breath = { Every = 2.6, Open = 2, Run = 1.1, Hold = 7, Rest = 3, Again = 0.6, Refill = 6, Pace = 0.4 }
+
+-- What a monster hears of somebody (Client/Noises): the word, and from how many studs away. The sound and the sign always have the same range, so what is marked can be
+-- heard, and what can be heard is marked. One list for all monsters. Known: sounds of the maps, each with the range it is played with.
+Config.Noise = {
+	Run = { "Running", 48 },
+	Breath = { "Breathing", 10 }, -- in a hiding place, and only if no wall is in between. While the Wendigo hungers: Second.Range
+	Gasp = { "A gasp", 22 },
+	Climb = { "Somebody climbs" }, -- Config.Survivor.Vault.Heard
+	Slip = { "Somebody slips up", 90 },
+	Heart = { "A heart", 2000 },
+	Machine = { "A machine", 130 },
+}
+-- One ability is never used right after the other: so many seconds are always in between
+Config.Apart = 8
 
 Config.Kill = {
 	Seconds = 2, -- a teammate can still save the victim during this
@@ -165,15 +184,23 @@ Config.Cancel = 3 -- seconds until the next try, when a monster takes its abilit
 -- Who becomes the monster (Brady, 26 Dec 2026): tickets, and Monster Boosts that stack. Rules: Game/Chance. Tested with tools/odds_sim.luau.
 Config.Odds = {
 	Sure = 15, -- after so many full rounds without a turn they are next. Lower, and passes would fill every round with sure turns
-	Cap = 0.4, -- bought tickets lift nobody above this chance
-	Gain = 0.01, -- a boost that would give less than this can't be bought
+	Cap = 0.6, -- bought tickets lift nobody above this chance. 0.4 until 28 Dec 2026: the fourth boost would have done next to nothing
+	-- The four boosts, bought in this order. Each makes the tickets so many times as many, and they stack: 7.5 times with all four. After
+	-- a turn as the monster all are gone (Brady, 28 Dec 2026). Least: one that would lift the chance by less than this can't be bought.
+	-- Id 0: not made on the dashboard yet, so it is offered in Studio only
+	Ladder = {
+		{ Id = 3754230382, Price = 5, Times = 1.25, Least = 0.01 },
+		{ Id = 3754230713, Price = 15, Times = 1.5, Least = 0.02 },
+		{ Id = 3754230820, Price = 39, Times = 2, Least = 0.04 },
+		{ Id = 3754230931, Price = 99, Times = 2, Least = 0.05 },
+	},
 	Turn = 30, -- seconds of hunting until a turn counts as used
 	Walk = 40, -- studs somebody has to walk in a round for it to count: not for whoever only stands there
-	Escapes = 3, -- rounds survived for one free boost
+	Escapes = 3, -- rounds survived for the first boost free, if they hold none
 	Selling = true, -- the two things below are offered in the lobby (on sale since 27 Dec 2026, Brady said yes). false hides both buttons
-	Boost = 3752773449, -- the developer product "Boost Odds"
+	Boost = 3752773449, -- the old developer product "Boost Odds" (29). Not offered any more, but a purchase that comes in late still counts
 	Pass = 2133730767, -- the pass "2x Odds"
-	StudioPrice = { Boost = 29, Pass = 399 }, -- only for trying it out in Studio. Players see the price from the dashboard
+	StudioPrice = { Pass = 399 }, -- only for trying it out in Studio, like Price above. Players see the price from the dashboard
 }
 
 -- What a round pays (Game/Pay does the sum, Game/Purse writes it down, plan/REWARDS.md says why). One number for everything: what you earn also
@@ -265,21 +292,29 @@ Config.Cryptids = {
 		Called = "Bigfoot",
 		Place = "Widow Fork, California",
 		Year = 1958,
-		Speed = 16, -- slow and heavy, but his arms are long and he keeps going
+		-- 16 until 28 Dec 2026. One steady speed: 2.5 slower than somebody who sprints, 3.5 faster than somebody out of breath. 25 studs behind, he has them after
+		-- about 20 seconds over open ground. A long chase is balanced by what they do (cover, fences, breath) and by what a blow costs him, not by his breath
+		Speed = 17,
 		Miss = { Cooldown = 1.9, Slow = 1.7 }, -- a blow into the air: seconds until the next, seconds he walks slowly. Without it: Config.Kill
 		Scale = 1,
 		Reach = 11.5,
 		Wide = 2.2,
 		Camera = { Back = 15, Up = 2.2 },
-		-- Windup: seconds until the fists land. Whoever starts within 30 studs can't run out of Range in that time (Brady, 26 Dec)
-		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Everyone near you who stands on the ground can't run for a while", Windup = 0.4, Range = 46, Slow = 4 },
-		Winded = { After = 12, Speed = 12, Seconds = 4, Kill = 8 }, -- after so many seconds of a chase (Config.Chase) he has to slow down, and for Kill seconds after a kill
-		Sense = "You hear anyone who runs, and any engine. A long chase leaves you out of breath.",
+		-- His ability for catching people. Windup: seconds until the fists land. Wave: studs a second along the ground, from his fists. Wide, High: how big a thing has to
+		-- be to stop it. Slow: seconds they can't run. Somebody 20 studs away has Windup + 20 / Wave = 1.1 s: enough for 10 studs to a trunk at a sprint (0.35 s to
+		-- see it, 0.62 s to get behind it), not at a walk. Whoever starts within 30 studs can't run out of Range (Brady, 26 Dec). Somebody 20 away in the open is 8 away after it
+		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Nobody near you can run for a while. Anything solid stops it", Windup = 0.8, Wave = 65, Range = 56, Wide = 2.5, High = 4, Slow = 4.5 },
+		-- His ability for finding people (Game/Scent, Client/Scent). Windup: seconds he sniffs. Seconds: how long he sees prints. Trail: how old they can be. Late: how old they have
+		-- to be. Gap, Hide: the last studs before where somebody is now stay empty, more if they hide. Step: studs between two prints. Range: how far away he sees any, Most: how
+		-- many come at once. Nothing: the wait if there were none. Apart: seconds between this and the slam. Heard: studs, his sniffing
+		Second = { Name = "Scent", Cooldown = 32, Tip = "Sniff, and see the footprints of whoever went by", Windup = 1, Seconds = 8, Trail = 25, Late = 2.5, Gap = 12, Hide = 24, Step = 3,
+			Range = 100, Most = 90, Nothing = 10, Apart = 8, Heard = 60 },
+		Sense = "You hear anyone who runs, and any engine.",
 		Case = "Something has dammed the creek, and the road is under water. One truck still stands in the yard.",
 		Win = "By morning the creek ran free. Nobody ever went back for the tools.",
 		Lose = "The road crew found the camp empty in the spring.",
-		Film = 32.4, -- all four takes: 67.6
-		Takes = { 1, 2 }, -- of Cinema/Films/Bigfoot. 3 and 4 tell the old mission (the parts of the truck)
+		Film = 37, -- Cinema/Films/Bigfoot: the print, the drum, the flood, both jobs, both ways out, and him
+		Falls = { { 17.4, 1, 1.9 }, { 20.4, 0, 0.3 }, { 28.9, 1, 3 } }, -- when the water moves in the film: { its second, how much is gone by then 0-1, how long it takes }. Game/Round, Game/Flood.sink
 		Closing = 7, -- Client/Closings/Bigfoot
 		Call = "BigfootBeat", -- what you hear when the roll lands on it. Without it: its roar
 	},
@@ -312,7 +347,7 @@ Config.Cryptids.ElSilbon = {
 	Place = "Caño Callado, Venezuela",
 	Year = 1974,
 	Speed = 16.5,
-	Winded = { After = 14, Speed = 12, Seconds = 4, Kill = 6 }, -- like Bigfoot's
+	-- Until 28 Dec 2026 he ran out of breath in a long chase (Winded). Brady: one steady speed for every monster
 	Scale = 1,
 	Reach = 11.5, -- he throws himself after his long arm (Brady, 26 Dec: it was too short)
 	-- Everybody in the sack makes the swing slower but longer, "so the difficulty to dodge stays kinda the same" (Brady, 26 Dec 2026). While it winds up
@@ -323,6 +358,10 @@ Config.Cryptids.ElSilbon = {
 	Camera = { Back = 15, Up = 2.2 },
 	Ability = { Name = "Count", Cooldown = 23, Pace = 0.35, -- Pace: how much of his speed is left while he counts
 		Tip = "Count your bones. They get a moment to freeze, then whoever moves is marked, and you see them through every wall. You walk slowly and can't grab. Press again to stop" },
+	-- The one that helps him catch somebody (Game/Chill). Windup: seconds he whistles, at Pace of his speed. Wave: studs a second the cold runs. Slow: seconds at 55 %.
+	-- Worked out: somebody at a full sprint gains 7 studs while he whistles and loses 17 after it, so it brings him 10 studs closer. Behind something solid nothing happens.
+	Second = { Name = "Chilling Whistle", Icon = "ElSilbon", Cooldown = 30, Windup = 0.9, Pace = 0.7, Range = 38, Wave = 60, Slow = 3, Stand = 0.3,
+		Tip = "A cold whistle. Whoever is close and out in the open is slowed for three seconds" },
 	Whistle = 8, -- seconds. He makes no other sound, and he can't hold it back
 	Sense = "You whistle every eight seconds. The closer you are, the fainter they hear it.",
 	Case = "He whistles seven notes. If they sound close, he is far away.",
@@ -339,13 +378,16 @@ Config.Cryptids.Wendigo = {
 	Place = "Siding Nine, Canada",
 	Year = 1913,
 	Speed = 17,
-	Winded = { After = 20, Speed = 12, Seconds = 4, Kill = 6 }, -- 14 until 27 Dec 2026: then he ran out of breath before he could reach anybody who had 30 studs on him
 	Gust = 1.8, -- so many studs a second more in the worst of a gust (Shared/Storm), nothing in a lull. A fresh sprint (19.5) still beats him. In a gust he hunts, in a lull he calls
 	Scale = 1,
 	Reach = 11, -- its arms are longer than theirs
 	Wide = 1.7,
 	Camera = { Back = 15, Up = 2.2 },
 	Ability = { Name = "Voices", Cooldown = 13, Tip = "Look somewhere and call from there with somebody's voice. Hold to choose whose. A ring shows you who believed it" },
+	-- The one that helps it catch somebody (Game/Hunger). Add: so much faster. Range: it sees every breath that is let out within so many studs. Spent, After: so much slower
+	-- after it, for so long
+	Second = { Name = "Hunger", Icon = "Eye", Cooldown = 40, Windup = 1.3, Seconds = 8, Add = 2, Range = 90, Spent = 4, After = 3,
+		Tip = "Shriek, and for eight seconds you are faster and see every breath they let out. Fire ends it" },
 	Sense = "The harder it storms, the faster you are. Hide before you call: whoever sees you speak knows what you are.",
 	Case = "It copies voices. If somebody calls you from the storm, make sure it's a person.",
 	Note = "Windigo stories belong to Algonquian-speaking peoples and are still told. The antlers come from modern horror. This version is ours.",

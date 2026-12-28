@@ -12,6 +12,7 @@ local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
+local Breath = require(script.Parent.Breath)
 local Action = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Action")
 local V = View.Config.Survivor.Vault
 local FLAT, UP = Vector3.new(1, 0, 1), Vector3.yAxis
@@ -234,6 +235,7 @@ function Vault.step()
 		and not (char:GetAttribute("Seat") or char:GetAttribute("Aboard") or char:GetAttribute("ChainLeft") or char:GetAttribute("BeingKilled"))
 	if not can then
 		seen, gui.Enabled, rail.CanCollide = nil, false, false
+		Breath.over = going ~= nil
 		return
 	end
 	block(root, hum)
@@ -242,6 +244,13 @@ function Vault.step()
 		local look = workspace.CurrentCamera.CFrame.LookVector * FLAT
 		seen = look.Magnitude > 0.05 and Vault.find(root, hum, look.Unit) or nil
 	end
+	-- The same key holds their breath (Client/Breath): then it climbs only for somebody who walks toward what is there
+	local breathes = char:GetAttribute("Breathes") == true
+	if seen and breathes and (hum.MoveDirection.Magnitude < 0.1 or hum.MoveDirection:Dot(seen.into) < 0.5 or char:GetAttribute("Holding")) then
+		seen = nil
+	end
+	Breath.over = seen ~= nil
+	thumb.Position = breathes and UDim2.new(1, -292, 1, -44) or UDim2.new(1, -84, 1, -92)
 	gui.Enabled = seen ~= nil and not View.prompting
 	if not seen then
 		return

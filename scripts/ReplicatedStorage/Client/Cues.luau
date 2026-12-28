@@ -2,7 +2,9 @@
        a dot in the middle · one line that fits the moment, with its key in a thin outline · a wide title when the hunt begins ·
        a small sign where the monster heard something, with how far it is. The sign stays where the noise was and fades. It never follows anybody.
      Cues.title(text)                    a title that is gone after a second and a half
-     Cues.heard(position, words, range)  only a monster sees it, and only within the range in which it is also heard
+     Cues.heard(position, words, range, o)  a ring and the word. Only a monster sees it, and only within the range in which it is also heard. There is no ring without a
+                                         word, and no word without a ring. o.key: whoever or whatever made it. Their next noise takes the place of the old sign, so one
+                                         person never fills the screen. o.near: closer than that no word is needed (9 studs). o.ring: how big, in studs
      Cues.sound(name, position, range)   the same for a sound of the map: see Known
      What survivors do with their hands is the prompt in Client/Hud, on the same spot. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,6 +12,7 @@ local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Chain = require(script.Parent.Chain)
 local Faces = require(script.Parent.Faces)
+local Senses = require(script.Parent.Senses)
 local Inputs = ReplicatedStorage:WaitForChild("Inputs")
 local Middle = Vector2.new(0.5, 0.5)
 
@@ -22,6 +25,8 @@ local Do = {
 	Yeti = "Bring the whiteout", Mothman = "Rise", Chupacabra = "Leap three times",
 	Double = "Borrow a face",
 }
+-- The same for the second one, with the key that is its own
+local Do2 = { ElSilbon = "Whistle them slow", Wendigo = "Shriek, and see them breathe", Bigfoot = "Sniff for footprints", Krampus = "Open the list", Yeti = "Dig into the snow" }
 local Take = { ElSilbon = "Into the sack", Krampus = "Into the basket" } -- somebody hurt is within reach
 -- Sounds of the map that survivors make, and what the monster reads. A word, never a name: it doesn't know who.
 local Known = {
@@ -91,7 +96,8 @@ local function moment(char, id)
 	local t = workspace:GetServerTimeNow()
 	local casting = char:GetAttribute("Casting") == true
 	if casting and not wasCasting then
-		used[id] = (used[id] or 0) + 1
+		local which = char:GetAttribute("CastSecond") and id .. "2" or id
+		used[which] = (used[which] or 0) + 1
 	end
 	wasCasting = casting
 	if char:GetAttribute("Flight") then -- Mothman in the air
@@ -115,7 +121,11 @@ local function moment(char, id)
 		end
 		return "Ability", "Stop", n > 0 and n .. " marked" or "Whoever moves now is marked", math.clamp((to - t) / math.max(0.1, to - from), 0, 1), n > 0
 	elseif casting then
-		return "Ability", "Take it back"
+		return char:GetAttribute("CastSecond") and "Second" or "Ability", "Take it back"
+	end
+	if char:GetAttribute("Hunger") == "On" then
+		local left = (View.State:GetAttribute("HungerUntil") or t) - t
+		return "Second", "Follow their breath", nil, math.clamp(left / View.info().Second.Seconds, 0, 1), false, true
 	end
 	local info = View.info()
 	if char:GetAttribute("Masked") then -- the Skinwalker as somebody else: it can't hit anybody like that
@@ -147,22 +157,33 @@ local function moment(char, id)
 		end
 		return "Ability", Do[id] or info.Ability.Name
 	end
+	if info.Second and (char:GetAttribute("SecondReadyAt") or 0) <= t and (used[id .. "2"] or 0) < LEARNED then
+		return "Second", Do2[id] or info.Second.Name
+	end
 	return nil
 end
 
 ---------------------------------------------------------------- where it heard something
 local heard = {}
 local STAY = 3.6
-function Cues.heard(position, text, range)
+function Cues.heard(position, text, range, o)
+	o = o or {}
 	if View.role() ~= "Cryptid" or View.phase() ~= "Hunt" or not View.playing() or View.State:GetAttribute("Ending") then
 		return
 	end
 	local far = (workspace.CurrentCamera.CFrame.Position - position).Magnitude
-	if far > range or far < 9 then
+	if far > range or far < (o.near or 9) then
 		return
 	end
+	Senses.ring(position, o.ring or 16)
+	for i = #heard, 1, -1 do
+		if o.key and heard[i].key == o.key then
+			heard[i].box:Destroy()
+			table.remove(heard, i)
+		end
+	end
 	for _, h in heard do
-		if h.text == text and (h.at - position).Magnitude < 14 then -- the same thing goes on: the old sign stays where it is
+		if not o.key and h.text == text and (h.at - position).Magnitude < 14 then -- the same thing goes on: the old sign stays where it is
 			h.since = math.max(h.since, os.clock() - 0.5)
 			return
 		end
@@ -175,11 +196,11 @@ function Cues.heard(position, text, range)
 		arcs[i] = View.make("UIStroke", { Color = View.Bone, Thickness = 1.5 }, ring)
 	end
 	table.insert(heard, {
-		box = box, arcs = arcs, at = position, text = text, since = os.clock(), faint = 0.3 * far / range, -- far away is fainter
+		key = o.key, box = box, arcs = arcs, at = position, text = text, since = os.clock(), faint = 0.3 * far / range, -- far away is fainter
 		words = View.say(box, 17, { Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 0, 20), Text = text, TextWrapped = false }),
 		far = View.tag(box, 14, { Position = UDim2.fromOffset(0, 46), Size = UDim2.new(1, 0, 0, 16), Text = math.max(5, math.round(far / 3.2 / 5) * 5) .. " m" }),
 	})
-	if #heard > 4 then
+	if #heard > 7 then
 		heard[1].since = -99
 	end
 end
@@ -220,7 +241,7 @@ local function stepHeard()
 end
 
 ---------------------------------------------------------------- every frame
-local lookAt, now, said, over, left = 0, nil, "", "", nil
+local lookAt, now, said, over, left, bare = 0, nil, "", "", nil, false
 local Hot = Color3.fromRGB(255, 122, 84) -- the colour he sees marked people in (Client/Senses)
 function Cues.step(dt)
 	local char, role = View.char(), View.role()
@@ -230,9 +251,9 @@ function Cues.step(dt)
 		lookAt = os.clock() + 0.08
 		now = nil
 		if monster and not char:GetAttribute("Stunned") and not View.searching and not View.calling and not Cues.busy then
-			local act, text, high, much, hot = moment(char, View.State:GetAttribute("Cryptid"))
+			local act, text, high, much, hot, plain = moment(char, View.State:GetAttribute("Cryptid"))
 			if act then
-				now, said, over, left = act, text, high or "", much
+				now, said, over, left, bare = act, text, high or "", much, plain == true -- plain: nothing to press
 				above.TextSize, above.TextColor3 = hot and 23 or 17, hot and Hot or View.Bone
 				setKey(Inputs.Cryptid[act][UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and "Gamepad" or "Keyboard"].KeyCode)
 			end
@@ -240,7 +261,7 @@ function Cues.step(dt)
 	end
 	if now and monster then
 		words.Text, above.Text = said, over
-		cap.Visible = not View.touch()
+		cap.Visible = not View.touch() and not bare
 		bar.Visible = left ~= nil
 		fill.Size = UDim2.fromScale(left or 0, 1)
 	end

@@ -4,6 +4,7 @@
 --   on the monster:  CountFrom, CountTo   El Silbón counts his bones. From then until then he sees whoever moves
 --   on me:           SeenUntil            he sees me through walls until then, whatever the reason
 --                    SlowedUntil          the ground shook, I am slow
+--                    SlamOver             it shook, and something solid stood between him and me
 --                    LostUntil            it chased me and lost me
 --                    ChainAs, ChainUntil  Krampus and his chain: "Aimed", "Broken", "Missed" or "Caught". Mothman: "Dive", "Aside", "Broken", "Missed"
 --   in State:        WhiteoutUntil        the Yeti's snow wall
@@ -55,9 +56,12 @@ local Signs = {
 	Lured = { icon = "Check", color = Calm, edge = 0.1, head = "HE GOES FOR THE LAMP", line = "Run while he can't help it" },
 	Missed = { icon = "Check", color = Calm, edge = 0.1, head = "MISSED", line = "He needs a moment. Go" },
 	Chained = { icon = "Run", high = true, color = Marked, edge = 0.14, head = "CHAINED", line = "He pulls you in. Get something between you and him", sound = { "LowHit", 0.3 } },
-	Breath = { icon = "Eye", high = true, color = View.Ember, edge = 0.2, head = "YOU'RE BREATHING LOUDLY", line = "Anyone close by can hear you in here", sound = { "BreathIn", 0.4 } },
-	Slowed = { icon = "Run", color = View.Ember, edge = 0.25, head = "SLOWED", line = "Next time jump as the dust reaches you", own = { Yeti = "Next time get away from the blast" } },
-	Jumped = { icon = "Check", color = Calm, edge = 0.1, head = "YOU JUMPED IT", line = "Keep running" },
+	Heard = { icon = "Eye", high = true, color = Marked, edge = 0.3, head = "YOU WERE HEARD", line = "Hold your breath, or get out and run", sound = { "Spotted", 0.35 } },
+	Found = { icon = "Eye", high = true, color = Marked, edge = 0.45, head = "FOUND", line = "Get out and run", sound = { "Spotted", 0.5 } },
+	Hunger = { icon = "Wendigo", high = true, color = Marked, edge = 0.16, head = "IT IS HUNGRY", line = "It sees every breath you let out", sound = { "LowHit", 0.4 } },
+	Chilled = { icon = "Run", high = true, color = Color3.fromRGB(150, 190, 214), edge = 0.12, head = "CHILLED", line = "His whistle slows you. Something solid stops it", sound = { "LowHit", 0.3 } },
+	Slowed = { icon = "Run", color = View.Ember, edge = 0.25, head = "SLOWED", line = "Get behind something solid. The shake stops there", own = { Yeti = "Next time get away from the blast" } },
+	Covered = { icon = "Check", color = Calm, edge = 0.1, head = "IT DIDN'T REACH YOU", line = "Something solid stops the shake", own = { ElSilbon = "Something solid stops his whistle" } },
 	Whiteout = { icon = "Eye", slash = true, color = View.Bone, edge = 0, head = "WHITEOUT", line = "You can't see him. He can still see your footprints" },
 }
 
@@ -103,11 +107,7 @@ local function pick(t)
 		return nil
 	end
 	if me:GetAttribute("Hiding") then
-		local much = me:GetAttribute("Breath") or 0
-		if much > 0 then
-			return "Breath", much
-		end
-		return nil
+		return (me:GetAttribute("FoundUntil") or 0) > t and "Found" or (me:GetAttribute("HeardUntil") or 0) > t and "Heard" or nil, 0
 	end
 	local chain = me:GetAttribute("ChainAs")
 	if chain and (me:GetAttribute("ChainUntil") or 0) > t then
@@ -151,11 +151,18 @@ local function pick(t)
 		return now, 0
 	end
 	if (me:GetAttribute("SlamOver") or 0) > t then
-		return "Jumped", 0
+		return "Covered", 0
 	end
 	local slow = me:GetAttribute("SlowedUntil") or 0
+	if slow > t and (me:GetAttribute("ChilledUntil") or 0) > t then
+		return "Chilled", (slow - t) / View.Config.Cryptids.ElSilbon.Second.Slow
+	end
+	local hungry = View.State:GetAttribute("HungerUntil") or 0
+	if hungry > t and slow <= t then
+		return "Hunger", (hungry - t) / View.Config.Cryptids.Wendigo.Second.Seconds
+	end
 	if slow > t then
-		return "Slowed", (slow - t) / 3.5
+		return "Slowed", (slow - t) / (monster and monster:GetAttribute("CryptidId") == "Bigfoot" and View.Config.Cryptids.Bigfoot.Ability.Slow or 3.5)
 	end
 	local white = View.State:GetAttribute("WhiteoutUntil") or 0
 	if white > t and white - t > 5 then -- long enough to read it, then the snow is enough

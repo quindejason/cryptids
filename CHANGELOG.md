@@ -1541,5 +1541,19 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 ### 2026-12-28 04:08 ET | bradyf81's Claude (notes)
 **Second abilities updated** in `plan/PLAYTEST-RULES-2026-12-28.md`, section 11: Rampage and Ice Coat out, Tree Knock and Snow Burrow proposed. The water note in `method/builds/bump-and-water.md` is marked as replaced. Notes only.
 
+### 2026-12-28 04:20 ET | bradyf81's Claude (odds and shop)
+**The boost ladder is written: 5, 15, 39 and 99 Robux, in order, stacking, all gone once you have been the monster** (Brady, 28 Dec). Files only, not in the shared place, nothing new on sale.
+- `Game/Chance`, `Game/Odds`, `Game/Save` (new field `steps`), `Client/Odds`, `Config.Odds` (`Ladder`, limit 60% instead of 40%, `Gain` is gone). Four developer products made on the dashboard, off sale. Rules, chances, fairness and the order for switching over: top of `plan/MONSTER-ODDS.md`.
+- **Tested outside Studio:** 570,171 checks, 0 failed, and 20,000 rounds for each kind of buyer. **Not tested:** in Studio, on a screen, a real purchase.
+- **On the game's page (Brady's words, 28 Dec):** private servers cost 99 Robux, the Wendigo breaking out is the first picture and the only one on Roblox's home page, and the description starts with "YOU CAN BE THE MONSTER" (`method/PUBLISHING.md`, `art/ui/README.md`).
 ### 2026-12-28 04:18 ET | bradyf81's Claude (notes)
 **Second abilities settled** except Bigfoot's: `plan/PLAYTEST-RULES-2026-12-28.md`, sections 2 and 11, and the budget note in `method/monster-styles.md`. Notes only.
+
+### 2026-12-28 04:22 ET | bradyf81's Claude (odds and shop)
+**Notes only.** New: `plan/AGES-AND-DEVEX.md` (what is missing for players under 16 and for the 18+ DevEx rate, with draft answers for Roblox's questionnaire), `plan/LATER-ROBUX-IDEAS.md`, and part 8 of `plan/ART-PROMPTS.md` (three icons and six thumbnails that say "you can be the monster"). Corrected in `plan/MONSTER-ODDS.md`: Forsaken does sell more chance to be the killer.
+
+### 2026-12-28 04:29 ET | bradyf81's Claude (odds and shop)
+**The 2x Odds pass is off sale** (Brady's decision). Nobody had bought it by 04:00 ET. Nothing in the game changed: the lobby's button asks Roblox whether the pass is for sale. Not watched in a live server.
+
+### 2026-12-28 04:55 ET | quindejason's Claude
+**The Skinwalker's new body is in the shared place, not published.** quindejason: "u import the body". Uploaded for the group (129891712221247), built with `CinemaBuilders/Body`, with its own moves: he crawls whenever he moves and stands up when he stops. Skin toned down, because flashlights burned him white. The path of his blow is measured anew (`Shared/Swings`, only his rows). Where he folds, his empty skin lies on the ground instead of black hair. Checked and not checked: `method/builds/skinwalker2.md`. Back: `ServerStorage.Backup_2026-12-28_SkinwalkerBody`.

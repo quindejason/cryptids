@@ -10,6 +10,7 @@ local Actors = require(script.Parent.Actors)
 local Bots = require(script.Parent.Bots)
 local Calls = require(script.Parent.Calls)
 local Combat = require(script.Parent.Combat)
+local Breath = require(script.Parent.Breath)
 local Dev = require(script.Parent.Dev)
 local Fit = require(script.Parent.Fit)
 local Kit = require(script.Parent.Kit)
@@ -143,7 +144,7 @@ local function play(id)
 	if Actors.cryptid() then
 		Ward.join(Actors.cryptid().char, kit.map) -- a map can bring wards of its own: Bigfoot's rope bridge
 	end
-	Combat.second = Second.new(kit)
+	Combat.chance = Second.new(kit)
 	State:SetAttribute("Held", 0)
 	local scenario = task.spawn(function()
 		local ok, err = xpcall(require(Game.Scenarios[id]), debug.traceback, kit)
@@ -188,7 +189,7 @@ local function play(id)
 			task.wait(0.1)
 		end
 	end
-	Combat.live, Combat.second = false, nil
+	Combat.live, Combat.chance = false, nil
 	hunt = nil
 	for _, s in Actors.survivors() do -- the clock ran out, but somebody had already got away
 		if not Dev.cut and s.aboard and s.frozen then
@@ -649,6 +650,16 @@ function Actions.Ability(a, value)
 		Combat.ability(a, value)
 	end
 end
+function Actions.Second(a)
+	if a.role == "Cryptid" and not a.mask then
+		Combat.second(a)
+	end
+end
+function Actions.Breath(a, on) -- Game/Breath
+	if a.role == "Survivor" then
+		Breath.hold(a, on == true)
+	end
+end
 
 function Round.start()
 	-- Maps are built and edited in Workspace, then kept in storage during play.
@@ -700,6 +711,7 @@ function Round.start()
 				Shore.step(step)
 			end
 			if kit then
+				Breath.step(step)
 				kit:step(step)
 			end
 			Dev.step()

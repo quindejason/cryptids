@@ -74,11 +74,16 @@ function Lens.step(dt)
 			if View.char():GetAttribute("Hurt") then -- the next hit kills
 				want.red = math.max(want.red, 0.34 + 0.12 * math.sin(os.clock() * 3.2))
 			end
+			if (View.char():GetAttribute("ChilledUntil") or 0) > workspace:GetServerTimeNow() then
+				want.frost = 0.75
+			end
 			if View.char():GetAttribute("BeingKilled") then
 				want.red = 0.5 -- a frame, so they still see what it does
 			end
 		elseif survivor and not Eyes.watching then
 			want.red = 1
+		elseif View.char() and View.char():GetAttribute("Hunger") == "On" and not Eyes.watching then
+			want.frost = 0.6
 		end
 	elseif phase == "Cutscene" then
 		want.dark = 0.85

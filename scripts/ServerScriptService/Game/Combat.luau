@@ -194,7 +194,7 @@ local function startKill(c, s)
 		if c.killing ~= s then
 			return -- a teammate stopped it
 		end
-		local again = Combat.live and s.alive and Combat.second ~= nil and Combat.second:can(s)
+		local again = Combat.live and s.alive and Combat.chance ~= nil and Combat.chance:can(s)
 		if Combat.live and s.alive and not again then
 			-- The body stays where it was let go.
 			local at = c.root.CFrame * Moves.hold(id, Moves.clock(id, seconds), c.scale, CFrame.identity)
@@ -209,7 +209,7 @@ local function startKill(c, s)
 		c.attackAt = os.clock() + Config.Kill.Cooldown
 		setReady(c, "AttackReadyAt", c.attackAt)
 		if again then
-			Combat.second:take(c, s)
+			Combat.chance:take(c, s)
 		elseif s.alive then
 			if victim.within then -- one more in the sack
 				c.char:SetAttribute("Sack", (c.char:GetAttribute("Sack") or 0) + 1)
@@ -251,7 +251,7 @@ function Combat.tell(c, s, late)
 end
 
 Combat.kill = startKill -- Dev
-Combat.second = nil -- while a hunt runs: Game/Second
+Combat.chance = nil -- while a hunt runs: Game/Second
 
 -- The first catch only hurts: a short burst of speed to get away, and the monster loses a moment.
 -- After that they breathe loudly, and the next catch is the kill.
@@ -606,9 +606,17 @@ function Combat.cancel(c)
 	o.stopped = true
 	lands(c, o)
 	c.windup = nil
-	if o.short then
+	if o.second then -- the second ability. The other one waits no longer than it would have
+		c.secondAt, c.abilityAt = now + Config.Cancel, math.max(o.other, now + Config.Cancel)
+		setReady(c, "SecondReadyAt", c.secondAt)
+		setReady(c, "AbilityReadyAt", c.abilityAt)
+	elseif o.short then
 		c.abilityAt = now + Config.Cancel
 		setReady(c, "AbilityReadyAt", c.abilityAt)
+		if o.other then
+			c.secondAt = math.max(o.other, now + Config.Cancel)
+			setReady(c, "SecondReadyAt", c.secondAt)
+		end
 	end
 	Effect:FireAllClients("Cancel", c.char)
 end
@@ -668,15 +676,117 @@ end
 local Dive = require(script.Parent.Dive)(Combat, { cast = cast, begins = begins, lands = lands, setReady = setReady, hurt = hurt, kill = startKill })
 Abilities.Mothman = Dive.rise
 
-local WAVE = 90 -- studs a second, like the dust in Client/Effects
-local LATE = 0.25 -- seconds: a player's jump arrives here late
-local function inAir(s)
-	return cast(s.root.Position, Vector3.new(0, -(s.hum.HipHeight + s.root.Size.Y / 2 + 0.4), 0)) == nil -- a hop is 0.9 high (Config.Hop)
+-- Bigfoot's fists shake the ground. The shake runs outwards along it, up and down slopes, at Wave studs a second, and STOPS AT ANYTHING SOLID that is
+-- Wide studs wide and High studs high: a trunk, a wall, the truck, a steep bank (Brady, 28 Dec 2026: "get behind something solid"). Whoever has that
+-- between his fists and themselves when it comes is safe, and so is whoever is climbing over something. Everybody else can't run for a while.
+-- What answers the rays is what a person bumps into: the invisible blocks of the map count, plants don't. The dust in Client/Effects gets the same rays.
+local LATE = 0.25 -- seconds: where a player is arrives here late
+local KNEE, STEP, RAYS = 1.5, 4, 40 -- how high it runs over the ground, studs at a time, ways the dust runs
+local FLAT, UP = Vector3.new(1, 0, 1), Vector3.yAxis
+local function ground(at) -- run(from, way, long): how far the shake gets that way, and whether something stopped it
+	local slam = Config.Cryptids.Bigfoot.Ability
+	local see = RaycastParams.new()
+	see.FilterType, see.RespectCanCollide, see.IgnoreWater, see.CollisionGroup = Enum.RaycastFilterType.Exclude, true, true, "Person"
+	local out = Actors.chars()
+	for _, p in Combat.crowd do
+		table.insert(out, p.char)
+	end
+	see.FilterDescendantsInstances = out
+	local function solid(hit, way, y) -- y: about where the ground is
+		if hit.Instance == workspace.Terrain and hit.Normal.Y > 0.5 then -- a slope, not a bank
+			return false
+		end
+		local foot = workspace:Raycast(hit.Position - way * 0.5, UP * -8, see) -- in front of it, or a wall behind a stone is measured from the top of the stone
+		y = foot and foot.Position.Y or y
+		local side, near = way:Cross(UP), Vector3.new(hit.Position.X, y, hit.Position.Z) - way * 0.5
+		local function there(across, up)
+			return workspace:Raycast(near + side * across + UP * up, way * 4, see) ~= nil
+		end
+		local ends = {}
+		for _, sign in { -1, 1 } do
+			local n = 0
+			while n < 6 and there(sign * (n + 1) * 0.5, KNEE) do
+				n += 1
+			end
+			ends[sign] = n * 0.5
+		end
+		local mid = (ends[1] - ends[-1]) / 2
+		return ends[1] + ends[-1] + 0.5 >= slam.Wide and there(mid, slam.High * 0.65) and there(mid, slam.High - 0.1)
+	end
+	local function run(from, way, long)
+		local y, gone = from.Y, 0
+		while gone < long - 0.05 do
+			local here, far = Vector3.new(from.X, y + KNEE, from.Z) + way * gone, math.min(STEP, long - gone)
+			local hit = workspace:Raycast(here, way * far, see)
+			if hit and solid(hit, way, y) then
+				return gone + hit.Distance, true
+			end
+			gone += hit and hit.Distance + 0.6 or far -- over a stone, past a post, up a slope
+			local floor = workspace:Raycast(Vector3.new(from.X, y + (hit and 4.4 or KNEE), from.Z) + way * gone, UP * -20, see)
+			if floor then
+				if not hit and floor.Position.Y < y - 1 then -- downhill: what stands lower than the way it came
+					local low = workspace:Raycast(here, floor.Position + UP * KNEE - here, see)
+					if low and solid(low, way, low.Position.Y - KNEE) then
+						return gone - far + ((low.Position - here) * FLAT).Magnitude, true
+					end
+				end
+				y = floor.Position.Y
+			end
+		end
+		return long, false
+	end
+	local function safe(p) -- something solid between the fists and somebody who stands at p
+		local way = (p - at) * FLAT
+		if way.Magnitude < 1.5 then
+			return false
+		end
+		local _, stopped = run(at, way.Unit, way.Magnitude - 0.5)
+		return stopped
+	end
+	return run, safe
+end
+local function fists(c) -- where they come down: the ground in front of him, on his side of a wall
+	local feet = c.root.Position - UP * (c.hum.HipHeight + c.root.Size.Y / 2)
+	local look = c.root.CFrame.LookVector * FLAT
+	look = look.Magnitude > 0.1 and look.Unit or Vector3.zAxis
+	local wall = cast(c.root.Position, look * 5)
+	local at = feet + look * (wall and math.clamp(wall.Distance - 1, 0, 4) or 4)
+	local floor = cast(at + UP * 3, UP * -12)
+	return floor and floor.Position or at
+end
+-- Every second bot that runs when his fists go up looks for something to stand behind, and goes there if it can make it.
+local function cover(s, at, lands)
+	task.wait(0.25 + math.random() * 0.2)
+	local slam = Config.Cryptids.Bigfoot.Ability
+	local from = s.root.Position
+	local _, safe = ground(at)
+	if not s.alive or s.hidden or s.aboard or s.beingKilled or s.working or (from - at).Magnitude > slam.Range or safe(from) then
+		return
+	end
+	local best, least = nil, 1e4
+	for i = 1, 24 do
+		local way, far = CFrame.Angles(0, i * math.pi / 6, 0).LookVector, i > 12 and 11 or 6
+		local spot = from + way * far
+		local time = lands - os.clock() + ((spot - at) * FLAT).Magnitude / slam.Wave
+		if far < least and far / Config.Survivor.Sprint < time and not cast(from, way * far) and safe(spot) then
+			best, least = spot, far
+		end
+	end
+	while best and s.alive and os.clock() < lands + ((best - at) * FLAT).Magnitude / slam.Wave + 0.2 do
+		local left = (best - s.root.Position) * FLAT
+		s.aside, s.sprintHeld = { left.Magnitude > 1.5 and left / 20 or Vector3.zero, os.clock() + 0.2 }, true -- Game/Bots walks there
+		task.wait(0.1)
+	end
 end
 function Abilities.Bigfoot(c)
 	local slam = Config.Cryptids.Bigfoot.Ability
 	c.windup = true
 	local o = begins(c)
+	for _, s in Actors.survivors() do
+		if not s.player and s.root.AssemblyLinearVelocity.Magnitude > 3 and math.random() < 0.5 then
+			task.spawn(cover, s, fists(c), os.clock() + slam.Windup)
+		end
+	end
 	task.delay(slam.Windup, function()
 		if o.stopped then
 			return
@@ -686,34 +796,43 @@ function Abilities.Bigfoot(c)
 		if not (Combat.live and c.alive) or os.clock() < c.stunnedUntil then
 			return
 		end
-		local at = c.root.Position
-		Effect:FireAllClients("Slam", at, slam.Range)
-		-- The wave of dust runs out, and slows whoever stands on the ground when it reaches them. Whoever jumps over it can go on running.
+		local at = fists(c)
+		local run, safe = ground(at)
+		local far = table.create(RAYS)
+		for i = 1, RAYS do -- negative: something solid is there
+			local d, stopped = run(at, CFrame.Angles(0, i / RAYS * 2 * math.pi, 0).LookVector, slam.Range)
+			far[i] = math.round(stopped and -d * 10 or d * 10) / 10
+		end
+		Effect:FireAllClients("Slam", at, slam.Range, far)
+		local wait = Config.Cryptids.Bigfoot.Second.Apart -- never right after each other: his scent (Game/Scent) does the same to this one
+		if (c.secondAt or 0) < os.clock() + wait then
+			c.secondAt = os.clock() + wait
+			setReady(c, "SecondReadyAt", c.secondAt)
+		end
 		local start, reached = os.clock(), {}
 		repeat
 			local now = os.clock()
-			local far = math.min(12 + (now - start) * WAVE, slam.Range)
+			local front = math.min((now - start) * slam.Wave, slam.Range)
 			for _, s in Actors.survivors() do
-				if not reached[s] and (s.root.Position - at).Magnitude < far then
+				if reached[s] == nil and (s.root.Position - at).Magnitude < front then
 					reached[s] = now
-					if not s.player and math.random() < 0.3 then -- a bot that has understood it
-						s.hum.Jump = true
-						reached[s] = 0
-					end
 				end
-				if (reached[s] or 0) > 0 then
-					if s.player and inAir(s) then
-						reached[s] = 0
+				if reached[s] then
+					local over = (s.char:GetAttribute("VaultFor") or now < (s.climbs or 0)) and true or false
+					if s.hidden or s.aboard or s.beingKilled then
+						reached[s] = false
+					elseif over or safe(s.root.Position) then
+						reached[s] = false
 						s.char:SetAttribute("SlamOver", workspace:GetServerTimeNow() + 1.6) -- Client/Warn
 					elseif not s.player or now - reached[s] > LATE then
-						reached[s] = 0
-						s.slowUntil = now + slam.Slow
+						reached[s] = false
+						s.slowUntil = math.max(s.slowUntil, now + slam.Slow)
 						s.char:SetAttribute("SlowedUntil", workspace:GetServerTimeNow() + slam.Slow) -- Client/Warn
 					end
 				end
 			end
 			task.wait()
-		until now - start > slam.Range / WAVE + LATE or not Combat.live
+		until now - start > slam.Range / slam.Wave + LATE + 0.1 or not Combat.live
 	end)
 end
 
@@ -775,6 +894,10 @@ function Abilities.ElSilbon(c)
 		end
 		lands(c, o)
 		c.mods.count = nil
+		if c.alive then -- never right after each other: from the last bone on
+			c.secondAt = math.max(c.secondAt or 0, os.clock() + (o.stopped and Config.Cancel or Config.Apart))
+			setReady(c, "SecondReadyAt", c.secondAt)
+		end
 		if c.char.Parent then
 			c.char:SetAttribute("Counting", nil)
 			c.char:SetAttribute("CountFrom", nil) -- a flare in his face ends it early
@@ -1072,8 +1195,72 @@ function Combat.ability(c, value)
 	end
 	c.abilityAt = now + Config.Cryptids[id].Ability.Cooldown
 	setReady(c, "AbilityReadyAt", c.abilityAt)
+	local other = c.secondAt or 0
+	if Config.Cryptids[id].Second then
+		c.secondAt = math.max(other, now + Config.Apart)
+		setReady(c, "SecondReadyAt", c.secondAt)
+	end
+	c.char:SetAttribute("CastSecond", nil)
 	Effect:FireAllClients("Ability", c.char, id)
 	Abilities[id](c, value)
+	if c.cast then
+		c.cast.other = other
+	end
+	return true
+end
+
+--[[ The second ability (Brady, 28 Dec 2026: every monster has two, "one more strategic, one more attack related"). It has a key of its own. A monster has one when
+     Config.Cryptids.<id>.Second is there (Name, Cooldown, Tip, and whatever else it needs) and Combat.Second.<id> is:
+       start(c)    begins it, and returns true. Winding up: T.begins / T.lands as above, then the same key takes it back
+       stop(c)     ends it if it runs, and returns true if it did (nil: it can't be ended)
+       can(c)      nil or a function: may it now
+       bot(c)      for Game/Bots, every tenth of a second: true if it used it
+       use(c)      instead of all that: it does its waits and its taking back by itself (Game/Scent)
+     Ready from the moment the hunt begins. The two of a monster are never used right after each other (Config.Apart), whichever was first. A module that ends later
+     sets c.secondAt and the attribute SecondReadyAt itself, further out. The button: Client/Hud. ]]
+Combat.Second = {}
+do
+	local T = { cast = cast, begins = begins, lands = lands, setReady = setReady }
+	Combat.Second.Wendigo = require(script.Parent.Hunger)(Combat, T)
+	Combat.Second.ElSilbon = require(script.Parent.Chill)(Combat, T)
+end
+function Combat.second(c)
+	local now, id = os.clock(), State:GetAttribute("Cryptid")
+	local S, info = Combat.Second[id], Config.Cryptids[id].Second
+	if not (S and info) then
+		return false
+	end
+	if S.use then
+		local on = S.use(c)
+		c.char:SetAttribute("CastSecond", on or nil)
+		return on
+	end
+	if c.cast and c.player then
+		if c.cast.second then
+			Combat.cancel(c)
+		end
+		return false
+	end
+	if S.stop and S.stop(c) then
+		return true
+	end
+	if not canAct(c, now) or c.cast or c.linked or c.flight or now < (c.secondAt or 0) or S.can and not S.can(c) then
+		return false
+	end
+	local other, before = c.abilityAt, c.secondAt
+	c.secondAt = now + info.Cooldown
+	if not S.start(c) then
+		c.secondAt = before
+		return false
+	end
+	setReady(c, "SecondReadyAt", c.secondAt)
+	c.abilityAt = math.max(other, now + Config.Apart)
+	setReady(c, "AbilityReadyAt", c.abilityAt)
+	c.char:SetAttribute("CastSecond", true)
+	if c.cast then
+		c.cast.second, c.cast.other = true, other
+	end
+	Effect:FireAllClients("Second", c.char, id)
 	return true
 end
 

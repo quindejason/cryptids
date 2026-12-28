@@ -4,9 +4,12 @@
        Holding (Space, held): silent, for Config.Breath.Hold seconds. Outside a hiding place they can only creep meanwhile.
        Letting go: they breathe out at once, and that is heard. Out of air: a gasp, heard further off, and Rest seconds until they can do it again.
      So tapping the key gains nothing: every time it is let go there is a breath to be heard.
-     Told to everybody as Effect "Breath"(body, "Out" or "Gasp", open). open: nothing solid between it and the monster. The sound and the sign are both made
-     from this one message, so nobody can see what can't be heard, or hear what can't be seen.
-     On the body: Breathes = it counts now. Holding. Air (0 to 1) as it was at AirAt (server time): Client/Breath draws the bar from these. ]]
+     Whether the monster hears a breath is decided here and nowhere else, and told as Effect "Breath"(body, "Out" or "Gasp", heard, range). Its sound and its sign are
+     both made from that one message (Client/Breath), so nobody can see what can't be heard, or hear what can't be seen.
+       In a hiding place: within Config.Noise.Breath studs (a gasp: Config.Noise.Gasp) and with no wall in between (Hides:hears). While the Wendigo hungers: everybody
+       within its range, through walls, in a hiding place or not.
+     On the body: Breathes = it counts now. Holding. Air (0 to 1) as it was at AirAt, and AirRest until when it can't be held (server time): the bar in Client/Breath.
+       Breath.hold(a, on)          the key          Breath.open(untilTime, range)   Game/Hunger          Breath.step(dt)   Round, ten times a second ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
@@ -14,10 +17,12 @@ local Effect = ReplicatedStorage.Remotes.Effect
 local B = Config.Breath
 
 local Breath = {}
-local openUntil = 0 -- os.clock. Until then everybody's breath counts
+local openUntil, openRange = 0, 0 -- os.clock. Until then everybody's breath counts, and is seen from so far
+Breath.hears = nil -- function(monster, somebody hidden, studs) -> would it hear them (Game/Hides, for this map)
+Breath.told = nil -- function(somebody hidden): it did
 
-function Breath.open(untilTime)
-	openUntil = untilTime
+function Breath.open(untilTime, range)
+	openUntil, openRange = untilTime, range
 end
 function Breath.counts(a, now)
 	return a.alive and not a.beingKilled and not a.aboard and (a.hidden ~= nil or now < openUntil)
@@ -31,18 +36,26 @@ end
 local function tell(a) -- how much air there is now, for the bar
 	a.char:SetAttribute("Air", a.air)
 	a.char:SetAttribute("AirAt", workspace:GetServerTimeNow())
+	a.char:SetAttribute("AirRest", workspace:GetServerTimeNow() + math.max(0, (a.airRest or 0) - os.clock()))
 	set(a, "Holding", a.holding and true or nil)
 end
 
--- One breath out. Breath.heard(a, far): whether the monster hears it in there (Game/Hides sets it)
 local function out(a, kind, now)
-	local far = kind == "Gasp" and Config.Noise.Gasp[2] or Config.Noise.Breath[2]
-	local open = true
-	if a.hidden then
-		open = Breath.heard ~= nil and Breath.heard(a, far)
+	local far = Config.Noise[kind == "Gasp" and "Gasp" or "Breath"][2]
+	local c, heard = Actors.cryptid(), false
+	if c and c.alive then
+		if now < openUntil then
+			far = openRange
+			heard = ((c.root.Position - a.root.Position) * Vector3.new(1, 0, 1)).Magnitude < far
+		elseif a.hidden and Breath.hears then
+			heard = Breath.hears(c, a, far)
+		end
+		if heard and a.hidden and Breath.told then
+			Breath.told(a)
+		end
 	end
 	a.nextOut = now + (a.hidden and B.Every or a.char:GetAttribute("Sprinting") and B.Run or B.Open) * (0.9 + 0.2 * math.random())
-	Effect:FireAllClients("Breath", a.char, kind, open)
+	Effect:FireAllClients("Breath", a.char, kind, heard, far)
 end
 
 function Breath.hold(a, on)
@@ -85,7 +98,7 @@ function Breath.step(dt)
 					out(a, "Gasp", now)
 				end
 			end
-		elseif a.air < 1 and now > (a.airRest or 0) - B.Again then
+		elseif a.air < 1 then
 			a.air = math.min(1, a.air + dt / B.Refill)
 			if a.air == 1 then
 				tell(a)
@@ -101,7 +114,7 @@ function Breath.step(dt)
 		a.wasCounting = counts
 		if not a.player and counts and c then -- a bot holds it while the monster is near, but not always in time
 			local d = (c.root.Position - a.root.Position).Magnitude
-			local near = d < (a.hidden and Config.Noise.Breath[2] + 5 or 45)
+			local near = d < (now < openUntil and 55 or Config.Noise.Breath[2] + 6)
 			if near and not a.holding and a.air > 0.5 and math.random() < 0.25 then
 				Breath.hold(a, true)
 			elseif not near and a.holding then
@@ -111,9 +124,9 @@ function Breath.step(dt)
 	end
 end
 
--- A round is over
+-- The hunger is over, or a new round begins
 function Breath.over()
-	openUntil = 0
+	openUntil, openRange = 0, 0
 end
 
 return Breath

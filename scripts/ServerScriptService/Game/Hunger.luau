@@ -16,7 +16,7 @@ return function(Combat, T) -- T: begins, lands, setReady (Game/Combat)
 
 	local function over(c)
 		c.hunger = nil
-		Breath.open(0)
+		Breath.over()
 		State:SetAttribute("HungerUntil", nil)
 		c.char:SetAttribute("Hunger", nil)
 		c.mods.hunger = nil
@@ -49,7 +49,7 @@ return function(Combat, T) -- T: begins, lands, setReady (Game/Combat)
 			c.hunger = till
 			c.char:SetAttribute("Hunger", "On")
 			State:SetAttribute("HungerUntil", workspace:GetServerTimeNow() + A.Seconds)
-			Breath.open(till)
+			Breath.open(till, A.Range)
 			c.mods.hunger = { add = A.Add, untilTime = till }
 			local burnt = false
 			while os.clock() < till and Combat.live and c.alive and c.char.Parent do
@@ -72,8 +72,8 @@ return function(Combat, T) -- T: begins, lands, setReady (Game/Combat)
 		return true
 	end
 
-	function Hunger.stop(c) -- once it has begun it can't be taken back
-		return c.hunger ~= nil
+	function Hunger.can(c) -- once it has begun it can't be ended by the key
+		return c.hunger == nil
 	end
 
 	-- For Game/Bots: when somebody is near enough to be caught in that time, but not yet within reach
@@ -84,7 +84,7 @@ return function(Combat, T) -- T: begins, lands, setReady (Game/Combat)
 		end
 		for _, s in Actors.survivors() do
 			local d = (s.root.Position - c.root.Position).Magnitude
-			if s.chaseFrom and d > 18 and d < 60 and not s.beingKilled and not s.hidden then
+			if d > 18 and d < 60 and not s.beingKilled and (s.hidden or s.char:GetAttribute("Sprinting") or s.chaseFrom) then
 				return Combat.second(c)
 			end
 		end

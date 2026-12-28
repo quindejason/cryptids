@@ -308,7 +308,7 @@ local function survivorSpeed(a, dt, now)
 		Actors.crouch(a, false)
 	end
 	local moving = a.hum.MoveDirection.Magnitude > 0.1 or a.root.AssemblyLinearVelocity.Magnitude > 3
-	local running = a.sprintHeld and moving and not a.working and not a.crouch and not a.leading -- leading: a goat on a rope (Scenarios/Chupacabra)
+	local running = a.sprintHeld and moving and not a.working and not a.crouch and not a.holding and not a.leading -- leading: a goat on a rope (Scenarios/Chupacabra)
 	if a.stamina == 0 then
 		a.puffed = true
 	elseif a.stamina >= S.SecondWind then
@@ -328,6 +328,9 @@ local function survivorSpeed(a, dt, now)
 	local speed = sprinting and S.Sprint or running and S.Jog or a.crouch and S.Crouch or S.Walk
 	if a.carrying then
 		speed *= S.CarrySlow
+	end
+	if a.holding and not a.hidden then -- Game/Breath
+		speed = math.min(speed, S.Walk * Config.Breath.Pace)
 	end
 	return speed
 end
