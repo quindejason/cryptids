@@ -96,6 +96,12 @@ Config.Noise = {
 }
 -- One ability is never used right after the other: so many seconds are always in between
 Config.Apart = 8
+-- Few against one: his abilities rest so many times as long, by survivors at the start (Config.Cryptids.<id>.Few, only where it is written). More tasks mean more time near him,
+-- and two people can't draw him away from each other as seven do (bots, 28 Dec 2026)
+function Config.rest(id, seconds, survivors)
+	local few = Config.Cryptids[id].Few
+	return seconds * (few and few[math.max(survivors or 7, 1)] or 1)
+end
 
 Config.Kill = {
 	Seconds = 2, -- a teammate can still save the victim during this
@@ -176,8 +182,9 @@ Config.Charms = {
 }
 
 -- The last survivor (Game/Last): Seconds are left at the most, Least at the least. Hands: their work goes so many times as fast. Heart: he hears it so often.
--- Burst: how long they are faster at the start
-Config.Last = { Seconds = 240, Least = 150, Hands = 2, Heart = 12, Burst = 3 }
+-- Burst: how long they are faster at the start. Task: with much left to do they get more than Seconds, so long for each task that is still open, and Way once for the way out
+-- (28 Dec 2026: with 8 tasks for two, one who was alone after 80 seconds had 5 to go and ran out of time with everything done but the way out)
+Config.Last = { Seconds = 240, Task = 50, Way = 60, Least = 150, Hands = 2, Heart = 12, Burst = 3 }
 
 -- A chase: it sees somebody closer than Near. It has lost them when nothing was to be seen of them for Lose seconds. Then its
 -- senses can't find them for Quiet seconds, and their breath comes back twice as fast.
@@ -310,6 +317,7 @@ Config.Cryptids = {
 		Reach = 11.5,
 		Wide = 2.2,
 		Camera = { Back = 15, Up = 2.2 },
+		Few = { 1.6, 1.6, 1.4, 1.2 }, -- Config.rest
 		-- His ability for catching people. Windup: seconds until the fists land. Wave: studs a second along the ground, from his fists. Wide, High: how big a thing has to
 		-- be to stop it. Slow: seconds they can't run. Somebody 20 studs away has Windup + 20 / Wave = 1.1 s: enough for 10 studs to a trunk at a sprint (0.35 s to
 		-- see it, 0.62 s to get behind it), not at a walk. Whoever starts within 30 studs can't run out of Range (Brady, 26 Dec). Somebody 20 away in the open is 8 away after it
@@ -369,6 +377,8 @@ Config.Cryptids.ElSilbon = {
 	Sack = { Slower = 0.1, Longer = 1.2, Most = 5 },
 	Wide = 1.8,
 	Camera = { Back = 15, Up = 2.2 },
+	-- Below 1: they come back faster. One against seven has to be everywhere: seven got away from him with two hits in 227 seconds, three of four in 375 (bots, 28 Dec 2026)
+	Few = { 1, 1, 1, 0.95, 0.8, 0.7, 0.6 }, -- Config.rest
 	Ability = { Name = "Count", Cooldown = 23, Pace = 0.35, -- Pace: how much of his speed is left while he counts
 		Tip = "Count your bones. They get a moment to freeze, then whoever moves is marked, and you see them through every wall. You walk slowly and can't grab. Press again to stop" },
 	-- The one that helps him catch somebody (Game/Chill). Windup: seconds he whistles, at Pace of his speed. Wave: studs a second the cold runs. Slow: seconds at 55 %.
@@ -429,6 +439,7 @@ Config.Cryptids.Krampus = {
 	-- his walk and of theirs. The chain has a strength of 1. Tension: what it loses each second by itself. Snag: and with something solid
 	-- between the two. Heave: with every good heave. Slack: how much of Reel is left with something in between. Stun: how long he staggers when it snaps.
 	-- Help: how near a friend has to stand to pull too
+	Few = { 1.6, 1.6, 1.45, 1.3, 1.1 }, -- Config.rest. Bots, 28 Dec 2026: he had both of two after 142 seconds and all of four after 268, but three of seven got away
 	Ability = { Name = "Chain", Cooldown = 18, Windup = 0.95, Range = 48, Far = 12, Lock = 13, Speed = 105, Turn = 130, Miss = 0.8,
 		Link = { Hold = 0.6, Reel = 7, Near = 6.5, Pace = 0.5, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.2, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 14, Help = 8 },
 		Tip = "Look at somebody until the brackets close around them, then throw it. It reels them in. Keep walls and trees out of the line, or it snaps" },

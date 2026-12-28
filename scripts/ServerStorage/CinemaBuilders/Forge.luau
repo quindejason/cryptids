@@ -419,6 +419,25 @@ function F:free(floor)
 	end
 	return floor
 end
+-- No drift where somebody crawls out of a hollow log (28 Dec 2026). For a map that stands: Forge.wayOut(map.Scenery, map.Props)
+function F.wayOut(scenery, props)
+	local moved = 0
+	for _, h in props:GetChildren() do
+		local out = h:GetAttribute("Kind") == "Log" and h:GetAttribute("Out")
+		for _, d in typeof(out) == "CFrame" and scenery.Ground:GetChildren() or {} do
+			local flat = (d.Position - out.Position) * Vector3.new(1, 0, 1)
+			local wide = math.max(d.Size.X, d.Size.Z) / 2
+			if d.Name:match("^Drift%d$") and flat.Magnitude < wide then
+				local way = ((out.Position - h.Position) * Vector3.new(1, 0, 1)).Unit
+				local side = Vector3.new(-way.Z, 0, way.X)
+				d.Position += side * (flat:Dot(side) < 0 and -1 or 1) * (wide + 3) - flat
+				moved += 1
+			end
+		end
+	end
+	return moved
+end
+
 -- once everything stands: where you come out of a hide and stand at a box is on the floor of that room, not on the ground under the house
 function F:seat()
 	for _, m in self.marks do

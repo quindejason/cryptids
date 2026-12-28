@@ -68,7 +68,7 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 		T.setReady(c, "AttackReadyAt", c.attackAt)
 		c.abilityAt = math.max(c.abilityAt, now + Config.Apart) -- never this and the storm right after each other
 		T.setReady(c, "AbilityReadyAt", c.abilityAt)
-		c.secondAt = now + A.Cooldown
+		c.secondAt = now + Config.rest("Yeti", A.Cooldown, ReplicatedStorage.State:GetAttribute("Survivors"))
 		T.setReady(c, "SecondReadyAt", c.secondAt)
 		c.windup = true -- lands, and stands there for a moment
 		task.delay(A.Stand, function()

@@ -7,6 +7,9 @@
                    Hide      from the place to where somebody comes out of it (the attribute Out), as wide as a body
                    Box       the same in front of a chest or cupboard
                    Way       a spot somebody is sent to or walks to: Points.Shelters, SurvivorSpawns
+                   Through   a thing in a house that comes out on the other side of its wall (28 Dec 2026: the pump of the Wendigo's trough stood outside, seen from the street)
+                   View      furniture that stands in front of a pane and hides it, from inside or outside: 49 rays, named from a sixth of the pane up
+                   Floor     ground that comes up through the floor of a house (the engine draws carved rock up to two studs higher than it was written)
      by = the piece of furniture: a mesh of a prop, bigger than 1.2 studs. Compared as boxes in the opening's own directions ]]
 local V3 = Vector3.new
 
@@ -75,6 +78,106 @@ return function(root, o)
 				test("Window", wide and d.CFrame or d.CFrame * CFrame.Angles(0, math.pi / 2, 0), V3(math.max(d.Size.X, d.Size.Z) - 0.2, d.Size.Y - 0.2, 0.3), d.Parent.Name)
 			end
 		end
+		for _, house in map.Scenery:GetChildren() do
+			local walls, inside = {}, {}
+			for _, d in house:GetDescendants() do
+				if d:IsA("BasePart") and (d.Name == "Wall" or d.Name == "Solid" or d.Name == "Block") and d.Size.Y > 2.5 then
+					local thin, long = math.min(d.Size.X, d.Size.Z), math.max(d.Size.X, d.Size.Z)
+					if thin < 1.6 and long > 2.5 and math.abs(d.CFrame.UpVector.Y) > 0.99 then
+						table.insert(walls, d)
+					end
+				end
+			end
+			for _, d in #walls > 3 and things or {} do
+				if d:IsDescendantOf(house) then
+					table.insert(inside, d)
+				end
+			end
+			local worst = {}
+			for _, w in walls do
+				local frame = w.Size.X >= w.Size.Z and w.CFrame or w.CFrame * CFrame.Angles(0, math.pi / 2, 0)
+				local h = V3(math.max(w.Size.X, w.Size.Z), w.Size.Y, math.min(w.Size.X, w.Size.Z)) / 2
+				for _, d in inside do
+					if (d.Position - w.Position).Magnitude < h.X + 12 then
+						local lo, hi = reach(d, frame)
+						if math.min(hi.X, h.X) - math.max(lo.X, -h.X) > 0.3 and math.min(hi.Y, h.Y) - math.max(lo.Y, -h.Y) > 0.3 then
+							local deep = math.min(hi.Z, -lo.Z) - h.Z
+							if deep > 0.35 and deep > (worst[d.Name] and worst[d.Name][1] or 0) then
+								worst[d.Name] = { deep, d.Position - map.WorldPivot.Position }
+							end
+						end
+					end
+				end
+			end
+			for by, w in worst do
+				table.insert(all, { map.Name, "Through", house.Name, by, w[1] })
+				table.insert(text, ("%s  Through %s (%d,%d,%d)  by %s  %.1f"):format(map.Name, house.Name, w[2].X, w[2].Y, w[2].Z, by, w[1]))
+			end
+			task.wait()
+		end
+		-- rays only hit what can be hit, so everything that can be seen is made so for a moment
+		local was, ground = {}, RaycastParams.new()
+		ground.FilterType, ground.FilterDescendantsInstances, ground.IgnoreWater = Enum.RaycastFilterType.Include, { workspace.Terrain }, true
+		for _, d in map.Scenery:GetDescendants() do
+			if d:IsA("MeshPart") and d.Transparency < 0.9 and not d.CanQuery then
+				table.insert(was, d)
+				d.CanQuery = true
+			end
+		end
+		task.wait(0.1)
+		local ok, err = pcall(function()
+			for _, d in map.Scenery:GetDescendants() do
+				if d:IsA("BasePart") and d.Name == "Window" and d.Size.Y > 1 then
+					local cf, wide = d.CFrame, math.max(d.Size.X, d.Size.Z)
+					cf = d.Size.X >= d.Size.Z and cf or cf * CFrame.Angles(0, math.pi / 2, 0)
+					local only = RaycastParams.new()
+					only.FilterType = Enum.RaycastFilterType.Include
+					local list, hid = {}, {}
+					for _, q in things do
+						if (q.Position - d.Position).Magnitude < 16 then
+							table.insert(list, q)
+						end
+					end
+					only.FilterDescendantsInstances = list
+					for x = -3, 3 do
+						for y = -3, 3 do
+							for side = -1, 1, 2 do
+								local hit = #list > 0 and workspace:Raycast(cf * V3(x / 7 * wide, y / 7 * d.Size.Y, 0), cf.LookVector * 1.6 * side, only)
+								if hit then
+									local key = hit.Instance.Name
+									hid[key] = (hid[key] or 0) + 1
+								end
+							end
+						end
+					end
+					local p = d.Position - map.WorldPivot.Position
+					for by, n in hid do
+						if n >= 8 then
+							table.insert(all, { map.Name, "View", d.Parent.Name, by, n / 49 })
+							table.insert(text, ("%s  View %s (%d,%d,%d)  by %s  %d%%"):format(map.Name, d.Parent.Name, p.X, p.Y, p.Z, by, n / 49 * 100))
+						end
+					end
+				elseif d:IsA("BasePart") and d.Name == "Floor" and math.min(d.Size.X, d.Size.Z) > 3 and d.CFrame.UpVector.Y > 0.99 then
+					local most = 0
+					for x = -4, 4 do
+						for z = -4, 4 do
+							local top = d.CFrame * V3(x / 9 * d.Size.X, d.Size.Y / 2, z / 9 * d.Size.Z)
+							local hit = workspace:Raycast(top + V3(0, 5, 0), V3(0, -5, 0), ground)
+							most = math.max(most, hit and hit.Distance > 0 and hit.Position.Y - top.Y or 0)
+						end
+					end
+					if most > 0.1 then
+						local p = d.Position - map.WorldPivot.Position
+						table.insert(all, { map.Name, "Floor", d.Parent.Name, "Terrain", most })
+						table.insert(text, ("%s  Floor %s (%d,%d,%d)  by the ground  %.1f"):format(map.Name, d.Parent.Name, p.X, p.Y, p.Z, most))
+					end
+				end
+			end
+		end)
+		for _, d in was do
+			d.CanQuery = false
+		end
+		assert(ok, err)
 		for _, d in map.Props:GetChildren() do
 			local kind = d:IsA("BasePart") and d.Name:match("^(%a+)%d+$")
 			local out = (kind == "Hide" or kind == "Box") and d:GetAttribute("Out")

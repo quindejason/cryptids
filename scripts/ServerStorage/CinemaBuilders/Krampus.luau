@@ -663,7 +663,7 @@ return function(centre, id)
 	b:group("Costumes", function()
 		-- in the square, along the lanes, and beside doors: what the young men of the village will wear tonight. Each looks at whoever comes by. One of them has feet
 		for i, p in {
-			{ -10, 84, 200 }, { -16, 90, 215 }, { 26, 82, 160 }, { 32, 88, 140 }, { -12, 116, -30 }, { 28, 120, 30 }, { 52, 60, 180 }, { -38, 28, -80 }, { 52, 24, 90 }, { 52, -48, 150 }, { -30, -64, 180 }, { 24, -62, 190 },
+			{ -10, 84, 200 }, { -16, 90, 215 }, { 24, 90, 160 }, { 32, 88, 140 }, { -12, 116, -30 }, { 28, 120, 30 }, { 52, 60, 180 }, { -38, 28, -80 }, { 52, 24, 90 }, { 52, -48, 150 }, { -30, -64, 180 }, { 24, -62, 190 },
 			{ 78, -34, 60 }, { 88, -114, 170 }, { 46, -113, 200 }, { -78, -102, 180 }, { 105, 26, 90 }, { 104, 70, 120 }, { 36, 116, 40, true }, { -36, -64.6, 176, true }, { 105, 33, 90, true }, { -112, 146, 200, true },
 		} do
 			b:clear(p[1], p[2], 3)
@@ -723,26 +723,7 @@ return function(centre, id)
 			lamp(p[1], p[2], p[3], 30, { shadows = false })
 		end
 	end)
-	b:group("Garlands", function()
-		local function across(x0, z0, y0, x1, z1, y1, star)
-			local p, q = b:cf(x0, y0, z0).Position, b:cf(x1, y1, z1).Position
-			f:raise("Garland", CFrame.lookAt((p + q) / 2, q) * deg(0, 90), { s = V3((q - p).Magnitude / 20, 1, 1), beads = BULBS, soft = true, range = 16 })
-			if star then
-				local m = (p + q) / 2 - V3(0, 6.6, 0)
-				f:raise("BigStar", CFrame.lookAt(m, m + V3(p.Z - q.Z, 0, q.X - p.X)), { s = 0.9 })
-			end
-		end
-		across(47, -4, 17, 74, -6, 13, true) -- over the way up from the square
-		across(47, 12, 17, 74, 14, 13)
-		across(-58, -4, 16, -30, 0, 12.6, true)
-		across(-58, 10, 16, -30, 12, 12.6)
-		across(6, -65, 30.5, -14, -46, 24.5)
-		across(82, -66, 25, 58, -47, 21, true)
-		across(-46, 112, 5, -2, 98, 17)
-		across(65, 98, 6, 18, 102, 17)
-		across(66, 120, 6, 12, 134, 3)
-		across(-46, 124, 5, 0, 136, 3)
-	end)
+	require(script.Parent.Hangs).raise(b, f) -- strings of lights over the lanes, group Garlands
 	b:group("Ways", function()
 		sign(-54, -49, -60, -80, "KIRCHE  Church")
 		sign(66, -98, 100, -106, "BERGWERK  Mine")
@@ -767,7 +748,7 @@ return function(centre, id)
 			if i % 3 == 1 then
 				local p = ghost("SledgeRun" .. (i + 2) // 3, ONE, b:at(x, z, 0, 1))
 				p.CFrame = CFrame.lookAt(p.Position, p.Position + V3(dx, 0, dz))
-				local c = b:at(x - dz * 8.8, z + dx * 8.8, 0, 0.7) -- candles in the snow, so that you see where it goes
+				local c = b:at(x - dz * 8.8, z + dx * 8.8, 0, -0.1) -- candles in the snow, so that you see where it goes (0.7 until 28 Dec 2026: they hung over it)
 				f:lay("PuebloGoods/Candle", c)
 				f:flame(c * CF(0, 0.84, 0), 0.9, 14, 0.9)
 				b:clear(x - dz * 8.8, z + dx * 8.8, 3.5)
@@ -855,6 +836,11 @@ return function(centre, id)
 		f:raise("PaintChest", hall * CF(15, 0, -5) * deg(0, 90)) -- tools
 		local barbara = hall * CF(-15, 0, -8.4) * deg(0, -120)
 		f:raise("Shrine", barbara)
+		for _, d in b.into:GetChildren() do -- no snow on a roof that stands in a mine
+			if d.Name == "Shrine" and d.Position.Y > barbara.Y + 8.4 and d.Size.Y < 2.1 then
+				d:Destroy()
+			end
+		end
 		for k = -1, 1 do
 			f:lay("PuebloGoods/Candle", barbara * CF(k * 0.9, 0, -2))
 			f:flame(barbara * CF(k * 0.9, 0.84, -2), 0.9, 10, 0.8)
@@ -1359,6 +1345,7 @@ return function(centre, id)
 	end
 	f:seat()
 	f:diary()
+	Forge.wayOut(b.scenery, b.props)
 	-- White plaster and snow: at a door the windows, the garland, the door's lamp and the room behind it add up to pure white (28 Dec 2026)
 	for _, from in { b.scenery, b.props } do
 		for _, l in from:GetDescendants() do

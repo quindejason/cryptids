@@ -1230,7 +1230,7 @@ function Combat.ability(c, value)
 	if id == "Mothman" and not Dive.can(c) then
 		return false
 	end
-	c.abilityAt = now + Config.Cryptids[id].Ability.Cooldown
+	c.abilityAt = now + Config.rest(id, Config.Cryptids[id].Ability.Cooldown, State:GetAttribute("Survivors"))
 	setReady(c, "AbilityReadyAt", c.abilityAt)
 	local other = c.secondAt or 0
 	if Config.Cryptids[id].Second then
@@ -1286,7 +1286,7 @@ function Combat.second(c)
 		return false
 	end
 	local other, before = c.abilityAt, c.secondAt
-	c.secondAt = now + info.Cooldown
+	c.secondAt = now + Config.rest(id, info.Cooldown, State:GetAttribute("Survivors"))
 	if not S.start(c) then
 		c.secondAt = before
 		return false

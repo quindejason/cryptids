@@ -68,6 +68,8 @@ function Blizzard.new(power)
 	self.ground.Parent = self.folder
 	self.look = RaycastParams.new()
 	self.look.IgnoreWater = true
+	self.land = RaycastParams.new()
+	self.land.FilterType, self.land.FilterDescendantsInstances, self.land.IgnoreWater = Enum.RaycastFilterType.Include, { workspace.Terrain }, true
 	self.folder.Parent = workspace
 	return self
 end
@@ -97,6 +99,11 @@ local CORNERS = { V3(0, 0, 0), V3(7, 0, 7), V3(-7, 0, 7), V3(7, 0, -7), V3(-7, 0
 local function place(self, tile, at)
 	local mid = V3(at.X + tile.x, at.Y + 3, at.Z + tile.z)
 	tile.part.CFrame = CF(mid) * TURN
+	-- A box in the middle of a hill: a ray that starts in the rock doesn't see it, and flakes flew through the railway tunnel (28 Dec 2026). So this one comes from above.
+	if workspace:Raycast(mid + V3(0, 70, 0), V3(0, -61, 0), self.land) then
+		tile.flakes.Enabled, tile.more.Enabled = false, false
+		return
+	end
 	-- Under a roof nothing blows through the room either: a car is narrower than a box, and flakes from the box beside it flew right across
 	if self.inside then
 		local way = self.eye - mid
