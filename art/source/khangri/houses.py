@@ -20,8 +20,8 @@ FLOOR = dict(TeaHouse=.4, YakBarn=.2, PowderHouse=.4, MessTent=.15, SherpaA=.5, 
 ROOMS = {
     "SherpaA": [("KitchenRange", -7.0, -9.6, 0, 180), ("StubeTable", .2, -10.2, 0, 0), ("Stool", 4.4, -10.8, 0, 20), ("PaintWardrobe", -6.4, 11.4, 0, 0), ("FarmBed", 5.8, 8.6, 0, 0), ("PaintChest", -.6, 11.4, 0, 0),
                 ("Sacks", 7.9, -10.9, 0, -90), ("=lamp|lantern", 0, -4.0, 10.0, 0), ("=lamp|lantern", 0, 6.0, 10.0, 0), ("=item", 6.4, -9.6, 0, 0), ("=item", -4.0, 6.4, 0, 0)],
-    "SherpaB": [("KitchenRange", 6.9, -.35, 0, -90), ("Table", -6.2, 3.4, 0, 90), ("Stool", -3.4, 4.6, 0, 50), ("PaintWardrobe", 7.4, -5.0, 0, -90), ("FarmBed", -5.6, -5.9, 0, 0), ("PaintChest", -6.2, 8.8, 0, 0), ("Crate", -7.4, -.65, 0, 8),
-                ("=hide:Bed", -5.6, -5.9, .02, 90, (7, 3.8, 1.6)), ("=lamp|lantern", 0, 1.0, 10.0, 0), ("=item", 1.4, -8.6, 0, 0)],
+    "SherpaB": [("KitchenRange", 6.9, -.35, 0, -90), ("Table", -5.2, 5.1, 0, 0), ("Stool", -.6, 4.6, 0, 50), ("PaintWardrobe", -7.2, .7, 0, 90), ("FarmBed", -5.4, -6.1, 0, 0), ("PaintChest", -6.2, 8.8, 0, 0), ("Crate", 7.4, -5.4, 0, 8),
+                ("=hide:Bed", -5.4, -6.1, .02, 90, (7, 3.8, 1.6)), ("=lamp|lantern", 0, 1.0, 10.0, 0), ("=item", 1.4, -8.6, 0, 0)],
     "TeaHouse": [("InnTable", -12.3, -8.0, 0, 90), ("InnTable", -12.3, 5.6, 0, 90), ("InnTable", 12.4, 7.4, 0, 90), ("KitchenRange", 11.2, -14.4, 0, 180), ("PlateShelf", 14.6, -8.0, 3.2, -90), ("PaintChest|hide", 13.6, 15.4, 0, -90), ("PaintWardrobe", -13.6, 14.4, 0, 90),
                  ("Sacks", -13.0, -15.0, 0, 90), ("=lamp|lantern", -9.0, -7.0, 13.4, 0), ("=lamp|lantern", 9.0, 5.0, 13.4, 0), ("=lamp|lantern", 0, 0, 14.6, 0), ("=item", -13.4, .2, 0, 0), ("=item", 8.0, -10.0, 0, 0)],
     "YakBarn": [("Hay", -8.7, 11.9, 0, 90), ("=hide:Hay", -8.8, 11.9, .2, 90, (5, 3.6, 3.4)), ("Hay", 8.9, -11.2, 0, -90), ("Trough", -8.0, -3.9, 0, 90), ("Sacks", -9.0, -14.2, 0, 90), ("Crate", 10.0, 1.7, 0, 6), ("PaintChest|hide", 9.8, 13.3, 0, -90),
@@ -32,7 +32,7 @@ ROOMS = {
                  ("=lamp|lantern", 0, -8.0, 13.6, 0), ("=lamp|lantern", 0, 8.0, 13.6, 0), ("=item", -6.0, -3.4, 0, 0)],
     "Gompa": [("Horn", -14.4, 4.2, 0, 0), ("Lamps", 0, 12.6, 0, 0), ("Pew", -6.6, 3.0, 0, 90), ("Pew", 6.6, 3.0, 0, -90), ("PaintWardrobe", 14.8, 11.8, 0, -90), ("PaintChest", 11.2, -13.6, 0, 180), ("PaintChest|hide", 15.0, 2.0, 0, -90),
               ("=lamp|lantern", -7.0, 0, 15.0, 0), ("=lamp|lantern", 7.0, 0, 15.0, 0), ("=lamp|lantern", 0, 8.0, 15.0, 0), ("=item", 11.6, -9.0, 0, 0), ("=item", -12.4, 3.4, 0, 0)],
-    "CrewHut": [("PineGear/Bunk", 6.75, -3.65, 0, 0), ("PineGear/Desk", -7.3, 4.6, 0, 90), ("PineGear/Chair", -4.8, 4.8, 0, -100), ("PineGear/Closet", -7.4, -4.4, 0, 90), ("=lamp|lantern", 0, 0, 9.4, 0), ("=item", 2.4, -6.6, 0, 0)],
+    "CrewHut": [("PineGear/Bunk", 6.75, -3.0, 0, 0), ("PineGear/Desk", -7.3, 4.6, 0, 90), ("PineGear/Chair", -4.8, 4.8, 0, -100), ("PineGear/Closet", -7.4, -4.4, 0, 90), ("=lamp|lantern", 0, 0, 9.4, 0), ("=item", 2.4, -6.6, 0, 0)],
 }
 
 
