@@ -1,7 +1,7 @@
 --[[ How the night at Widow Fork ends (Client/Closing says what a stage can do). In each of them one thing happens, and he stays behind:
        Truck    the camera hangs on the truck, beside the driver, and looks back. He runs after it, reaches for the tailgate, misses and gets smaller
-       Bridge   they walk out over the gorge toward us. He comes to the edge, throws a stone after them, and it breaks on the rock under our feet
-       Dawn     first light. He walks across the road, looks back over his shoulder once, and goes in among the trees
+       Bridge   they are out over the gorge with their lamps. He runs past us to the edge, throws a stone after them, and it strikes the boards behind the last one
+       Dawn     first light. He stands before the last one, sees the day come, looks back over his shoulder once, and walks away
        Lost     the truck runs in the empty yard. He walks into its light and beats on the hood until it is dark
      The people are copies that sit, walk, breathe and carry a lamp like everybody else, because Bodies, Night and Truck take them for players. ]]
 local View = require(script.Parent.Parent.View)
@@ -142,7 +142,7 @@ function Films.Truck(stage)
 		local k = math.max(0, t - 0.4)
 		local ran = k < 0.8 and 15 * k * k or 9.6 + 24 * (k - 0.8)
 		local slow = math.max(0, t - STOP)
-		return -36 + ran - (slow < 1 and 12 * slow * slow or 12 + 24 * (slow - 1))
+		return -40.5 + ran - (slow < 1 and 12 * slow * slow or 12 + 24 * (slow - 1))
 	end
 	local function on(far, side) -- a place on the road, and the way it goes there
 		local cf = Truck.along(truck, far)
@@ -167,8 +167,11 @@ function Films.Truck(stage)
 			end
 		end },
 	})
+	local ride, was = nil, 0 -- the camera goes with the truck, but it takes the holes in the road softer
 	stage.each(function(t)
 		local now = truck:GetPivot()
+		local new, dt = CFrame.lookAlong(now.Position, now.LookVector * FLAT), t - was
+		ride, was = ride and CF(V3(new.X, ride.Y + (new.Y - ride.Y) * (1 - math.exp(-3 * dt)), new.Z)) * ride.Rotation:Lerp(new.Rotation, 1 - math.exp(-7 * dt)) or new, t
 		cue(t)
 		if him then
 			local p, dir = on(gone(t), -11 + 6.4 * soft((t - 0.5) / 1.7))
@@ -183,20 +186,21 @@ function Films.Truck(stage)
 			end
 		end
 		local back = soft(t / 5)
-		return CFrame.lookAt((now * CF(-6.6 - 0.4 * back, 8.8 + 0.8 * back, -6.5)).Position, (now * CF(-1.6 - 2 * back, 6.4, 14)).Position)
+		return CFrame.lookAt((ride * CF(-6.6 - 0.4 * back, 8.8 + 0.8 * back, -6.5)).Position, (ride * CF(-1.6 - 2 * back, 6.4, 14)).Position)
 	end)
 end
 
--- They come toward us over the rope bridge. What he throws after them falls short
+-- They are out on the rope bridge with their lamps. He runs past us to the edge, lifts a stone over his head and throws it after them: it strikes the boards
+-- right behind the last one, and all he can do is roar after them
 function Films.Bridge(stage)
 	local bar = stage.map.Props:FindFirstChild("Bar1")
 	if bar then
 		bar:PivotTo(bar:GetAttribute("Gone"))
 	end
 	local floor = ground(stage)
-	local SPEED = 6.4
-	local walkers = people(stage, table.create(8, CF()), function(i, p) -- one behind the other, never in step
-		p.x, p.z = -347 + 3.5 * i, 262 + 0.35 * math.sin(i * 2.4)
+	local SPEED = 6
+	local walkers = people(stage, table.create(8, CF()), function(i, p) -- one behind the other, never in step. The first in the list is the last on the bridge
+		p.x, p.z = -327.6 - 3.6 * i, 262 + 0.35 * math.sin(i * 2.4)
 	end)
 	local function walk(t)
 		for _, p in walkers do
@@ -206,25 +210,26 @@ function Films.Bridge(stage)
 		end
 	end
 	walk(0)
-	local EDGE, THROW = 2.2, 2.35 -- he is at the edge, he bends down for the stone
+	local EDGE, THROW = 1.7, 1.95 -- he is at the edge, he bends down for the stone
 	local TAKES, LETS, HITS = THROW + 0.42, THROW + 1.34, THROW + 2.5
-	local him = beast(stage, stage.at(-292, 9, 258), V3(-1, 0, 0.1))
-	local lamp = glow(stage, MOON, 24, 0.9)
+	local from, to = stage.at(-299, 9, 268.4), stage.at(-320.6, 9, 253.2) -- between the fence and the lamp beside the bridge
+	local him = beast(stage, from, to - from)
+	local lamp = glow(stage, MOON, 22, 0.55)
 	local rock
 	for _, d in stage.map:GetDescendants() do -- a stone of this forest
-		if d:IsA("MeshPart") and d.Name == "Boulder" then
+		if d:IsA("MeshPart") and d.Name:match("^Boulder%d") then
 			rock = stage.own(d:Clone())
 			break
 		end
 	end
 	rock = rock or stage.own(Instance.new("Part"))
 	rock:ClearAllChildren()
-	rock.Anchored, rock.CanCollide, rock.CanQuery, rock.CanTouch, rock.Size = true, false, false, false, V3(2.6, 2.2, 2.4)
-	local lies = floor(stage.at(-322.4, 9, 257), 3) + V3(0, 0.8, 0)
+	rock.Anchored, rock.CanCollide, rock.CanQuery, rock.CanTouch, rock.Size = true, false, false, false, V3(3.2, 2.9, 4) -- as wide as his hands are apart
+	local lies = floor(stage.at(-323.7, 9, 253.6), 3) + V3(0, 1.1, 0)
 	rock.CFrame, rock.Parent = CF(lies), workspace
-	local target = stage.at(-361.5, 4.5, 259.5) -- the rock under our feet
-	local from, broke, wet
-	local dust = stage.cloud(stage.point(V3(3, 1, 4), target + V3(1, 1, 0)), Color3.fromRGB(120, 112, 102), 0, 9, 13, 1.8)
+	local target = floor(stage.at(-354.4, 10, 260.9), 3) + V3(0, 0.9, 0) -- the boards right behind the last one
+	local left, broke, wet
+	local dust = stage.cloud(stage.point(V3(3, 1, 4), target), Color3.fromRGB(120, 112, 102), 0, 9, 13, 1.8)
 	local creak, steps = 0.3, 0
 	stage.each(function(t)
 		walk(t)
@@ -232,89 +237,102 @@ function Films.Bridge(stage)
 			free(walkers)
 		end
 		if t > creak then
-			creak, steps = t + 0.62 + 0.13 * (steps % 3), steps + 1
-			Sounds.at("StepWood", stage.at(-344 - SPEED * t, 9, 262), 0.6, 160)
+			creak, steps = t + 0.5 + 0.11 * (steps % 3), steps + 1
+			Sounds.at("StepWood", stage.at(-338 - SPEED * t, 9, 262), 0.6, 160)
 		end
 		if him then
 			local k = math.clamp(t / EDGE, 0, 1)
-			him.go(stage.at(-292 - 27.5 * (k * 1.25 - 0.25 * k ^ 5), 9, 258 - 0.6 * k), V3(-1, 0, 0.12))
-			him.look(stage.at(-350, 9, 262))
-			lamp.Position = him.model.PrimaryPart.Position + V3(-7, 3, 2)
+			him.go(from:Lerp(to, k * 1.25 - 0.25 * k ^ 5), (to - from):Lerp(V3(-24, 0, 4), soft((t - EDGE + 0.5) / 0.5)))
+			him.look(stage.at(-368, 11, 262))
+			lamp.Position = him.model.PrimaryPart.Position + V3(8, 4, 4)
 			if t > THROW and not him.threw then
 				him.threw = true
 				Bodies.play(him.model, "Hurl")
 				Sounds.at("BigfootIdle", him.model.PrimaryPart, 0.9, 200)
+			elseif t > HITS + 0.5 and not him.roared then
+				him.roared = true
+				Bodies.play(him.model, "Bellow")
+				Sounds.at("BigfootRoar", him.model.PrimaryPart, 1.1, 500)
 			end
 			local a, b = him.model:FindFirstChild("LeftHand"), him.model:FindFirstChild("RightHand")
 			if t > TAKES and t < LETS and a and b then -- between his two hands
 				local held = (a.Position + b.Position) / 2 + V3(-0.7, 0.3, 0)
-				rock.CFrame = CF(lies:Lerp(held, soft((t - TAKES) / 0.18))) * ANG(0.6 * (t - TAKES), 0.4, 0)
+				rock.CFrame = CF(lies:Lerp(held, soft((t - TAKES) / 0.18))) * ANG(0.6 * (t - TAKES), 0.1, 0)
 			end
 		end
 		if t > LETS then
-			if not from then
-				from = rock.Position
-				Sounds.at("BigfootAttack", from, 1, 300)
+			if not left then
+				left = rock.Position
+				Sounds.at("BigfootAttack", left, 1, 300)
 			end
 			local n = (t - LETS) / (HITS - LETS)
 			if n < 1 then
-				rock.CFrame = CF(from:Lerp(target, n) + V3(0, 4 * 7 * n * (1 - n), 0)) * ANG(-7 * n, 0.4, 2 * n)
+				rock.CFrame = CF(left:Lerp(target, n) + V3(0, 4 * 6 * n * (1 - n), 0)) * ANG(-7 * n, 0.1, 2 * n)
 			else -- it bounces off and goes down into the gorge
 				local s = t - HITS
-				rock.CFrame = CF(target + V3(7 * s, 5 * s - 60 * s * s, -3 * s)) * ANG(-7 - 5 * s, 0.4, 2 + 3 * s)
+				rock.CFrame = CF(target + V3(5 * s, 7 * s - 60 * s * s, -9 * s)) * ANG(-7 - 5 * s, 0.1, 2 + 3 * s)
 				if not broke then
 					broke = true
-					Sounds.at("RockFall", target, 1, 200)
-					Sounds.at("Boom", target, 0.7, 260, 1.3)
+					Sounds.at("RockFall", target, 1, 260)
+					Sounds.at("Boom", target, 0.7, 300, 1.3)
 					dust:Emit(16)
 				elseif not wet and s > 0.75 then
 					wet = true
-					Sounds.at("Splash", target - V3(-6, 14, 0), 0.9, 200, 0.8)
+					Sounds.at("Splash", target - V3(-6, 14, 0), 0.9, 240, 0.8)
 				end
 			end
 		end
-		local s = t > HITS and 0.5 * math.exp(-(t - HITS) * 4.5) or 0
+		local s = 0.35 * math.exp(-((t - 0.75) / 0.3) ^ 2) + (t > HITS and 0.3 * math.exp(-(t - HITS) * 4.5) or 0) -- he runs past us, and the stone
 		local shake = V3(math.noise(t * 19, 1), math.noise(t * 19, 7), math.noise(t * 19, 13)) * s
-		return CFrame.lookAt(stage.at(-363.5 - 0.4 * t, 14.2, 267.5) + shake, stage.at(-326, 11.4, 260) + shake * 3)
+		return CFrame.lookAt(stage.at(-304.6 - 0.25 * t, 14.6, 261.2) + shake, stage.at(-330, 11.6, 259.4) + shake * 3)
 	end)
 end
 
--- First light, and the last one still stands in the road. He crosses it, looks back over his shoulder, and is gone among the trees
+-- First light, and the last one still stands there with the lamp on him. He sees the light behind us, turns round, looks back over his shoulder once and walks away
 function Films.Dawn(stage)
 	local home, floor = stage.map.Props.CrewTruck:GetPivot(), ground(stage)
+	local first = home * CF(8, 2, -27) -- he stands here, eleven studs from the last one
 	local last = people(stage, { CF() }, function(_, p)
-		p.model:PivotTo(CFrame.lookAlong(floor((home * CF(4.2, 2, -16)).Position) + V3(0, p.high, 0), home.LookVector))
+		local at = floor((home * CF(4.6, 2, -16.4)).Position) + V3(0, p.high, 0)
+		p.model:PivotTo(CFrame.lookAlong(at, ((first.Position - at) * FLAT).Unit))
 	end)[1]
-	local FAR, SPEED = -47, 7.4
-	local LOOKS, ENOUGH = 2.5, 4.1 -- he looks back
-	local function on(t)
-		return (home * CF(-23 + SPEED * t, 2, FAR - 1.1 * t)).Position
+	local TURNS, GOES, SPEED = 1.1, 1.7, 7.4
+	local LOOKS, ENOUGH = 3.2, 4.7 -- he looks back
+	local function on(t) -- slow at first, and then as he always walks
+		local u = math.max(0, t - GOES)
+		local far = SPEED * (u < 0.9 and u * u / 1.8 or u - 0.45)
+		return (first * CF(-3 * soft(far / 30), 0, -far)).Position
 	end
-	local him = beast(stage, on(0), on(1) - on(0))
+	local him = beast(stage, on(0), -home.LookVector)
 	local lamp = glow(stage, Color3.fromRGB(196, 204, 214), 26, 0.7)
-	local twig = cues({
-		{ 0.7, function() Sounds.at("Twig", on(0.7), 0.7, 200) end },
+	local cue = cues({
+		{ 0.15, function() Sounds.at("BigfootIdle", on(0), 0.8, 200) end },
 		{ LOOKS + 0.2, function() Sounds.at("BigfootIdle", on(LOOKS), 0.6, 200) end },
-		{ 5.6, function() Sounds.at("Twig", on(6), 0.6, 220) end },
+		{ 5.8, function() Sounds.at("Twig", on(6), 0.6, 220) end },
 	})
 	stage.each(function(t)
-		twig(t)
+		cue(t)
 		if him then
-			him.go(on(t), on(t + 0.1) - on(t))
+			local turn = math.pi * soft((t - TURNS) / 1.3)
+			him.go(on(t), home:VectorToWorldSpace(V3(math.sin(turn), 0, math.cos(turn))))
 			local back = t > LOOKS and t < ENOUGH
 			him.model:SetAttribute("Pose", back and "Back" or nil)
-			him.look(back and last and last.model.PrimaryPart.Position + V3(0, 2, 0) or nil)
+			if t < 0.5 or back then -- at the last one, and in between up into the light
+				him.look(last and last.model.PrimaryPart.Position + V3(0, 1.5, 0) or nil)
+			else
+				him.look(t < TURNS + 0.3 and (home * CF(6, 24, 30)).Position or nil)
+			end
 			lamp.Position = him.model.PrimaryPart.Position + home.LookVector * -8 + V3(0, 2, 0)
 		end
-		if last and t > 4.7 and last.model:GetAttribute("LightOn") then -- it is day: the lamp isn't needed any more
+		if last and t > 5.2 and last.model:GetAttribute("LightOn") then -- it is day: the lamp isn't needed any more
 			last.model:SetAttribute("LightOn", false)
 			Sounds.at("Switch", last.model.PrimaryPart, 0.5, 60)
 		end
 		if t > FREE and last then
 			free({ last })
 		end
-		local x = 1.5 * soft((t - 1) / 5)
-		return CFrame.lookAt((home * CF(6.6 + x, 7.4, -7.6)).Position, (home * CF(-1.5 + 4 * x, 5, -46)).Position)
+		local x = soft(t / 7)
+		return CFrame.lookAt((home * CF(9.2 + 0.8 * x, 6.6 + 0.6 * x, -6.6 - 1.4 * x)).Position, (home * CF(6.2, 5.6, -36)).Position)
 	end)
 end
 
@@ -326,7 +344,7 @@ function Films.Lost(stage)
 	truck:SetAttribute("Running", true)
 	local THERE, ONE, TWO = 1.5, 1.55, 3.05 -- he stands in front of it, he lifts his fists, and again
 	local BEAT1, BEAT2 = ONE + 0.52, TWO + 0.7
-	local him = beast(stage, (home * CF(-11, 1, -25)).Position, home:VectorToWorldSpace(V3(0.7, 0, 1)))
+	local him = beast(stage, (home * CF(-7, 1, -30)).Position, home:VectorToWorldSpace(V3(0.5, 0, 1)))
 	local lamp, light = glow(stage, MOON, 22, 0.35)
 	lamp.Position = (home * CF(8, 9, -20)).Position -- all there is when the lamps are out
 	local nose = stage.point(V3(3, 0.5, 2), (home * CF(0, 6.6, -7.5)).Position)
@@ -355,7 +373,7 @@ function Films.Lost(stage)
 	stage.each(function(t)
 		if him then
 			local k = math.clamp(t / THERE, 0, 1)
-			local at = home * CF(-11 + 11 * soft(k), 1, -25 + 9.6 * k)
+			local at = home * CF(-7 + 7 * soft(k), 1, -30 + 15.1 * k + 0.4 * soft((t - 2.5) / 0.4)) -- so near that his fists come down on the edge of the hood
 			local leaves = math.max(0, t - 5) -- and he goes back to where he came from, past the dead truck
 			local dir = home:VectorToWorldSpace(V3(1 - soft(k), 0, 1))
 			if leaves > 0 then
