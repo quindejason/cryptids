@@ -284,8 +284,8 @@ local function coil(monster, share) -- share: how much of it is on the belt
 	end
 	local seen, there = math.ceil(min(share, 1) * COIL), share > 0.99
 	if seen ~= list.seen then
-		for i, p in ipairs(list) do
-			p.Transparency = i <= seen and 0 or 1
+		for i = 1, #list do
+			list[i].Transparency = i <= seen and 0 or 1
 		end
 		list.seen = seen
 	end
@@ -861,7 +861,7 @@ local function stepChain(monster, c, dt)
 	end
 
 	-- the hook: along the end of the chain, or in somebody
-	local dir = unit(x[ROW] - x[ROW - 1], c.point)
+	local dir = c.phase == "out" and unit(x[ROW] - hand, c.point) or unit(x[ROW] - x[ROW - 1], c.point)
 	if free then -- on the ground it lies flat, and at a wall along it
 		if c.heights[ROW] and x[ROW].Y < c.heights[ROW] + 0.45 then
 			dir = unit(V3(dir.X, max(dir.Y, 0), dir.Z), c.point)
