@@ -15,6 +15,7 @@
 | The game | `Game/Hall` (server), `Client/Hall` (screen) | One person alone plays the house. A second one sitting down starts a new game between the two. Whoever gets up leaves their side to the house. The server checks every move against the rules and tells every screen the position; each screen sets up the men itself and lets them glide. Whoever sits at the board looks down at it and plays with a click or a tap, or with the cross and X on a gamepad |
 | Late joiners | `Client/Purse`, `Client/View` (`View.hall`, `View.round`) | Whoever comes while a round runs is asked once: "Watch it" or "Walk the hall". They can change their mind at the left edge. In the hall they have everything the hall has between rounds. `View.hunting()` says no for them, so light, sound and eyes are the hall's |
 | Which server new people get | `Game/Hall`, `matchmaking` | Every server tells Roblox two things about itself, see below |
+| Three notices on brass stands | model `Notices` in the lobby, built by `CinemaBuilders/HallSigns`; prop `Placard` of the same kit; the words in `Shared/Files.Signs` | See "The notices" below |
 
 ## Which server new people get: what has to be done once in the Creator Hub
 Roblox chooses the server for somebody who presses Play. It can be told to prefer servers that are between rounds, and after those the ones whose round ends soonest ([Roblox's page on attributes and signals](https://create.roblox.com/docs/matchmaking/attributes-and-signals), [how to set up a configuration](https://create.roblox.com/docs/matchmaking/customize-matchmaking), read 28 Dec 2026). The game's half is built: each server sets two server attributes through `MatchmakingService:SetServerAttribute`, every five seconds if they changed.
@@ -33,16 +34,30 @@ The other half needs somebody with the rights on the game, and changes how the l
 
 Until step 1 is done, setting the attributes fails. The server says so once in its log and carries on.
 
+## The notices
+Brady, 28 Dec 2026 (section 8 of the playtest rules): small physical signs, not UI: join the group, like the game, Roblox Plus, with a reward only where Roblox's rules allow.
+
+| Notice | What stands on it | What it does | Why |
+|---|---|---|---|
+| Group | FRIENDS OF THE ARCHIVE / Join the group. / 50 EVIDENCE, ONCE | Close to it the line at the bottom says "Join the group" (E, X, a tap): Roblox's own question whether to join. The server then asks Roblox whether they are in the group (at once, after 15 s, after another 45 s), and pays `Files.GroupGift` Evidence once ever (`Game/Purse.gift`, saved under `gifts.Group`). Whoever is in the group already gets it when they come. The player's attribute `InGroup` stops the asking | Being in a group is the one such thing a game can check (`Player:IsInGroupAsync`), and a gift for it is the accepted way |
+| Like | ENJOYED YOUR VISIT? / Leave a like on your way out. / IT KEEPS THE LIGHTS ON | Nothing. It only stands there | No game can read whether somebody liked or favourited it, and Roblox's rules, as creators quote them, don't allow anything "in exchange for a thumb up" ([DevForum](https://devforum.roblox.com/t/is-rewarding-players-for-liking-favoriting-a-game-allowed/2926286), read 28 Dec 2026; Roblox's own page was not found). So no reward, and none promised |
+| Roblox Plus | ROBLOX PLUS / Members open a private server for nothing. / ASK HERE | "See Roblox Plus" shows Roblox's own page for its membership (`MarketplaceService:PromptRobloxSubscriptionPurchase`, from the server), unless they are a member (`Player.HasRobloxSubscription`) or `PolicyService` says they may not buy one. Nothing is given by the game | [Roblox's page for creators](https://create.roblox.com/docs/production/monetization/roblox-plus), read 28 Dec 2026: members get paid private servers free, and 10 to 20 % off; a game is paid up to 750 Robux for each new member who joins through its own prompt. **The line about private servers is only true once private servers are switched on for the game** (playtest rules, section 9: 99 R$) |
+
+- **The numbers and the wording are the polish pass's own**, not Brady's: 50 Evidence (less than the cheapest flashlight, 60), the three texts, and that the third notice opens Roblox's membership page at all. He sees them with the pictures.
+- No check of how old an account is: the gift is 50 Evidence once per account and can't be traded.
+
 ## How it plugs in
 - `Game/Purse.start` calls `Hall.start()` (one line), because `Main` never comes back from `Round.start`.
 - `Client/Purse.step` calls `Hall.step(dt, open)`. Nothing in `Client/Start` or `Client/Controls` changed.
 - At the board the eyes go through `Eyes.shot`, the hook the last picture of a round uses. Nothing in `Client/Eyes` changed for it. The round's screen (`Client/Hud`) is off while it is set, as in a closing film.
-- `Remotes.Hall`: `Sit` with a seat, `Up`, `Move` with two squares. Each is checked on the server: the type of what came, that the seat is one of the hall's, that the player is not in a round, alive, not seated and within 12 studs, and for a move that it is their turn and the rules allow it. One ask per 0.15 s and player.
+- `Game/Purse.start` hands `Purse.gift` to `Hall.start`; `Game/Save` keeps one more table, `gifts`.
+- `Remotes.Hall`: `Sit` with a seat, `Up`, `Move` with two squares, `Joined`, `Plus`. Each is checked on the server: the type of what came, that the seat is one of the hall's, that the player is not in a round, alive, not seated and within 12 studs, and for a move that it is their turn and the rules allow it. One ask per 0.15 s and player.
 - The men are not in the place. The server copies them from `ServerStorage.ForgeKit.ArchiveGames` to `ReplicatedStorage.ChessMen` when it starts.
 
 ## To put it into a place, once, in Edit
-1. Bring the kit in: `game:GetObjects("rbxassetid://127774536465674")`, then `Forge.sort(model, "ArchiveGames")` as for every kit ([`method/MAPS-REMAKE.md`](../MAPS-REMAKE.md)). Twelve men and the table.
+1. Bring the kit in: `game:GetObjects("rbxassetid://93847528444758")`, then `Forge.sort(model, "ArchiveGames")` as for every kit ([`method/MAPS-REMAKE.md`](../MAPS-REMAKE.md)). Twelve men, the table and the notice's stand. (An earlier upload without the stand is 127774536465674: not needed.)
 2. `require(ServerStorage.CinemaBuilders.ChessTable:Clone())()`. It builds only the model `ChessTable` in the lobby and takes away an older one. Nothing else of the hall is touched.
+3. `require(ServerStorage.CinemaBuilders.HallSigns:Clone())()`. It builds only the model `Notices`, three stands where `SPOTS` in the builder says.
 
 ## What is not in it
 - No clock, no choice of colour by anything but the chair, no giving up but getting up, no way to choose what a pawn becomes.
