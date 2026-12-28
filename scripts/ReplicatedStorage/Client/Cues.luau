@@ -26,7 +26,7 @@ local Do = {
 	Double = "Borrow a face",
 }
 -- The same for the second one, with the key that is its own
-local Do2 = { ElSilbon = "Whistle them slow", Wendigo = "Shriek, and see them breathe", Bigfoot = "Sniff for footprints", Krampus = "Open the list", Yeti = "Dig into the snow" }
+local Do2 = { Double = "Spring at them", ElSilbon = "Whistle them slow", Wendigo = "Shriek, and see them breathe", Bigfoot = "Sniff for footprints", Krampus = "Open the list", Yeti = "Dig into the snow" }
 local Take = { ElSilbon = "Into the sack", Krampus = "Into the basket" } -- somebody hurt is within reach
 -- Sounds of the map that survivors make, and what the monster reads. A word, never a name: it doesn't know who.
 local Known = {

@@ -1565,3 +1565,11 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 05:10 ET | quindejason's Claude
 **The Skinwalker's Lunge, his attack out of the disguise, the empty skin and his pose in the roll are written, on the branch `skinwalker-lunge`. Not in Studio, not tested.** The upload of the skin waits for quindejason to allow the file. What it is and how it goes in: `method/builds/skinwalker-lunge.md` on that branch.
+
+### 2026-12-28 05:22 ET | quindejason's Claude
+**In the shared place, not published: the Skinwalker's Lunge (R), his attack out of the disguise, his pose in the roll, and his new opening film.** quindejason: "alr put everything in the game including the cutscene". The Lunge uses the shared slot, mine is gone. Backup: `ServerStorage.Backup_2026-12-28_Lunge`.
+- **Rule changed:** in disguise he can attack now. He shakes for 0.5 s, tears out and leaps 11 studs, and is himself again. Before, he couldn't hit anybody.
+- **Taken out:** his `Winded`, for "one steady speed". Film: `Config` 57.8 instead of 66.7. "But it holds its light..." asks for `ToldDoubleHandTwo` now, because the old recording says "left hand".
+- **`Client/Bodies`, one line:** a body without its `Hull` counts as complete. Before, whoever has one stood stiff in the roll for 5 s (the Skinwalker, Loch Ness).
+- **Missing:** the empty skin on the ground. Studio refuses the upload until quindejason shares the file.
+- Tried and not tried: `method/builds/skinwalker-lunge.md`.

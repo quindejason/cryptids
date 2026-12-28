@@ -27,9 +27,14 @@ local deg = function(x, y, z)
 end
 
 ---------------------------------------------------------------- what colour they are
+local closed = {} -- pictures this game may not read: asked once
 local function average(content, x, y, w, h) -- of a piece of a picture, or nil if this game may not read it
+	if closed[content] then
+		return nil
+	end
 	local ok, image = pcall(AssetService.CreateEditableImageAsync, AssetService, Content.fromUri(content))
 	if not ok or not image then
+		closed[content] = true
 		return nil
 	end
 	local size = image.Size
