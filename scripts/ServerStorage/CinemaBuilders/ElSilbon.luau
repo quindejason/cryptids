@@ -992,6 +992,9 @@ return function(centre, id)
 		if p:IsA("MeshPart") and LEAVES[p.Name] and p.MaterialVariant == "ForkGreen" then
 			p.Color = LEAVES[p.Name]
 		end
+		if p:IsA("MeshPart") and p.Name == "RainTree" and p.Size.Y > 20 then
+			p.CanCollide = false -- the limbs of the small ones stopped him in the air, 11 studs from the trunk. The trunk and the roots stay solid
+		end
 	end
 	for _, l in b.scenery.Plaza:GetDescendants() do
 		if l:IsA("PointLight") and l.Range == 22 then -- twenty bulbs over white tiles
