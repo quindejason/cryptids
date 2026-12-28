@@ -10,8 +10,8 @@
        White, Black  the two seats (Seat, nobody is sat down by touching them)
        TakenWhite, TakenBlack   where the men lie that each side has taken
      The men are not in the place: every screen sets them up itself from the kit (Client/Hall), so that a move glides. ]]
-local MapKit = require(script.Parent.MapKit)
-local Forge = require(script.Parent.Forge)
+local MapKit = require(game:GetService("ServerStorage").CinemaBuilders.MapKit)
+local Forge = require(game:GetService("ServerStorage").CinemaBuilders.Forge)
 local M, V3, CF = Enum.Material, Vector3.new, CFrame.new
 local SQUARE = 0.33 -- art/source/archive/games.py, SQ
 local SEAT = 2.3 -- how high a TableChair's seat is (ArchiveThings)
@@ -29,7 +29,7 @@ return function(cf, lobby)
 	local model = Instance.new("Model")
 	model.Name = "ChessTable"
 	local b = setmetatable({ centre = centre, rng = Random.new(5), map = lobby, into = model, scenery = model, props = model, missing = {} }, MapKit)
-	local f = Forge.on(b, { "ArchiveGames", "Archive" }, { require(script.Parent.ArchiveGamesNotes), require(script.Parent.ArchiveThings) })
+	local f = Forge.on(b, { "ArchiveGames", "Archive" }, { require(game:GetService("ServerStorage").CinemaBuilders.ArchiveGamesNotes), require(game:GetService("ServerStorage").CinemaBuilders.ArchiveThings) })
 	local function unseen(name, size, at, class)
 		local p = Instance.new(class or "Part")
 		p.Name, p.Size, p.CFrame, p.Anchored = name, size, at, true

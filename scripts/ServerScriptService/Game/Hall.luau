@@ -1,7 +1,7 @@
 --[[ What people can do in the hall while they wait: sit down, and play chess (Brady, 27 Dec 2026: "Add a chess table to somewehre in the
      lobby"; 28 Dec: people can sit on the hall's chairs). Only for whoever is not in a round. Hall.start() once, from Game/Purse.start.
 
-     The chairs. The hall's chairs, armchairs and benches are found by their meshes (ForgeKit.Archive) and each gets a Seat nobody sees.
+     The chairs. The hall's chairs, armchairs and benches are found by the solid block under each and each gets a Seat nobody sees.
      Nobody is sat down by walking into one: the screen asks (Client/Hall), and here it is checked. When a round picks its people,
      everybody is stood up, so that nobody is carried to a map with a chair welded on.
 
@@ -46,14 +46,19 @@ local REACH = 12 -- studs: from so far somebody can sit down
 local EVERY = 0.15 -- seconds between two asks of one screen
 local THINKS = { 0.9, 1.6 } -- seconds the house takes over a move
 local AGAIN = 7 -- seconds after a game is over until the men are set up again
--- Where on each kind of chair somebody sits, in the chair's own space: the middle of the seat's top, and which way they look (degrees
--- about Y, 0 = along the chair's -Z, as everything of the kit looks)
+-- The hall's chairs are found by the solid block under each of them (CinemaBuilders/Forge lays one for every piece of the kit, turned as
+-- the piece is, in the size its notes say: CinemaBuilders/ArchiveThings). So nothing here needs the kit to be in the place.
+--   the size of that block, where the chair's foot is from the block's middle, and where somebody sits: the middle of the seat's top in
+--   the chair's own space, and which way they look (degrees about Y, 0 = along the chair's -Z, as everything of the kit looks)
 local CHAIRS = {
-	Armchair = { { V3(0, 2.2, 0), 0 } },
-	TableChair = { { V3(0, 2.3, 0), 0 } },
-	Bench = { { V3(-2.2, 2.2, 0), 0 }, { V3(0, 2.2, 0), 0 }, { V3(2.2, 2.2, 0), 0 } },
+	{ V3(4.4, 2.2, 4), CF(0, -1.1, -0.1), { { V3(0, 2.2, 0), 0 } } }, -- Armchair
+	{ V3(1.9, 2.3, 1.9), CF(0, -1.15, 0), { { V3(0, 2.3, 0), 0 } } }, -- TableChair
+	{ V3(7, 2.2, 2.3), CF(0, -1.1, 0), { { V3(-2.2, 2.2, 0), 0 }, { V3(0, 2.2, 0), 0 }, { V3(2.2, 2.2, 0), 0 } } }, -- Bench
 }
-
+local CASE = V3(10.1, 2.2, 9.1) -- the foot of a glass case (TallCase, and the broken one)
+local function sized(p, size) -- is this the block of that size?
+	return p.Name == "Solid" and p:IsA("BasePart") and (p.Size - size).Magnitude < 0.06
+end
 local remote = Instance.new("RemoteEvent")
 remote.Name = "Hall"
 local seats = {} -- [Seat] = "Chair", "White" or "Black"
@@ -97,25 +102,8 @@ local function known(s, kind) -- a seat the screens may ask for
 	CollectionService:AddTag(s, "HallSeat")
 end
 
--- The hall's own chairs: every part in the lobby that is the first mesh of a chair of the kit tells where that chair stands.
+-- The hall's own chairs: a seat nobody sees on each.
 local function chairs(lobby)
-	local kit = ServerStorage:FindFirstChild("ForgeKit")
-	kit = kit and kit:FindFirstChild("Archive")
-	if not kit then
-		return
-	end
-	local by = {} -- [MeshId] = { where the part lies in its chair, the spots }
-	for name, spots in CHAIRS do
-		local first
-		for _, p in kit:FindFirstChild(name) and kit[name]:GetChildren() or {} do
-			if p:IsA("MeshPart") and p:GetAttribute("At") and (not first or p.Name < first.Name) then
-				first = p
-			end
-		end
-		if first then
-			by[first.MeshId] = { first:GetAttribute("At"), spots, first.Name }
-		end
-	end
 	local into = lobby:FindFirstChild("Seats") or Instance.new("Folder")
 	into.Name = "Seats"
 	local taken = {}
@@ -123,21 +111,22 @@ local function chairs(lobby)
 		table.insert(taken, s.Position)
 	end
 	for _, d in lobby:GetDescendants() do
-		local chair = d:IsA("MeshPart") and by[d.MeshId]
-		if chair and d.Name == chair[3] then
-			local cf = d.CFrame * chair[1]:Inverse()
-			for _, spot in chair[2] do
-				local at = cf * CF(spot[1] - V3(0, 0.15, 0)) * CFrame.Angles(0, math.rad(spot[2]), 0)
-				local free = true
-				for _, p in taken do
-					if (p - at.Position).Magnitude < 1.5 then
-						free = false
-						break
+		for _, chair in CHAIRS do
+			if sized(d, chair[1]) then
+				local cf = d.CFrame * chair[2]
+				for _, spot in chair[3] do
+					local at = cf * CF(spot[1] - V3(0, 0.15, 0)) * CFrame.Angles(0, math.rad(spot[2]), 0)
+					local free = true
+					for _, p in taken do
+						if (p - at.Position).Magnitude < 1.5 then
+							free = false
+							break
+						end
 					end
-				end
-				if free then
-					table.insert(taken, at.Position)
-					known(seat(at, "Chair", into), "Chair")
+					if free then
+						table.insert(taken, at.Position)
+						known(seat(at, "Chair", into), "Chair")
+					end
 				end
 			end
 		end
@@ -287,28 +276,32 @@ end
 local glass = {} -- [part] = when it last answered
 local knocked = {} -- [player] = { part, how often, when last }
 local function cases(lobby)
-	local kit = ServerStorage:FindFirstChild("ForgeKit")
-	local from = kit and kit:FindFirstChild("Archive") and kit.Archive:FindFirstChild("TallCase")
-	local first
-	for _, p in from and from:GetChildren() or {} do
-		if p:IsA("MeshPart") and p:GetAttribute("At") and (not first or p.Name < first.Name) then
-			first = p
-		end
-	end
-	if not first then
-		return
-	end
 	local into = lobby:FindFirstChild("Seats") or Instance.new("Folder")
 	into.Name = "Seats"
+	local broken = {} -- the one somebody broke out of has no glass to knock on
 	for _, d in lobby:GetDescendants() do
-		if d:IsA("MeshPart") and d.MeshId == first.MeshId and d.Name == first.Name then
-			local p = Instance.new("Part")
-			p.Name, p.Size, p.Anchored, p.Transparency = "Glass", Vector3.one, true, 1
-			p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = false, false, false, false
-			p.CFrame = d.CFrame * first:GetAttribute("At"):Inverse() * CF(0, 4.5, 0) -- about where a hand knocks
-			p.Parent = into
-			glass[p] = 0
-			CollectionService:AddTag(p, "HallKnock")
+		if d.Name == "BrokenCase" and d:IsA("BasePart") then
+			table.insert(broken, d.Position)
+		end
+	end
+	for _, d in lobby:GetDescendants() do
+		if sized(d, CASE) then
+			local whole = true
+			for _, at in broken do
+				if ((at - d.Position) * V3(1, 0, 1)).Magnitude < 7 then
+					whole = false
+					break
+				end
+			end
+			if whole then
+				local p = Instance.new("Part")
+				p.Name, p.Size, p.Anchored, p.Transparency = "Glass", Vector3.one, true, 1
+				p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = false, false, false, false
+				p.CFrame = d.CFrame * CF(0, 3.4, -4.4) -- on its front pane, about where a hand knocks
+				p.Parent = into
+				glass[p] = 0
+				CollectionService:AddTag(p, "HallKnock")
+			end
 		end
 	end
 	into.Parent = lobby

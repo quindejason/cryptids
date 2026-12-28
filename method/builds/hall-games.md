@@ -63,3 +63,11 @@ Brady, 28 Dec 2026 (section 8 of the playtest rules): small physical signs, not 
 - No clock, no choice of colour by anything but the chair, no giving up but getting up, no way to choose what a pawn becomes.
 - The house is weak on purpose: it should be beaten by somebody who waits three minutes.
 - A file for the Skinwalker, Mothman and the Chupacabra: not written. Their pages show what `Shared/Config` says and nothing else. The Skinwalker is quindejason's.
+
+## Where the first Studio run stopped (28 Dec 2026, 05:45 ET, out of usage)
+Seen in a test copy, in Edit only: both kits come in and sort (`ArchiveGames` 14 props, `HandLamps` 3), the chess table builds in the hearth's corner with its two chairs and nothing is missing, the three notices build. Nothing was played yet.
+- The hall's own kit is not kept in the place, so chairs and glass cases are now found by the solid block under each (sizes from `ArchiveThings`), not by mesh. Unrun.
+- The chess table builder also needs the kit `Archive` in `ForgeKit` (asset 71667971565110, `Forge.sort(model, "Archive")`) for its chairs.
+- The notices' first card was wrong (title cut off, the card looked like grey wood). The card is rewritten on the game's paper at 200 pixels a stud; the new one was built but not yet looked at. Their spots are now beside the entrance carpet, turned to whoever comes in.
+- A test copy that holds the kits and the table is staged the usual way with `stage_copy.sh` from a saved copy of itself.
+Next: look at the new card, then play: sit, chess against the house, knock on a case, the notices' prompts, the case files on PC and phone, the three lamps.
