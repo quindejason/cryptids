@@ -65,7 +65,7 @@ return function(Combat, T) -- T: begins, lands, setReady (Game/Combat)
 				if not burnt then
 					c.mods.spent = { add = -A.Spent, untilTime = now + A.After }
 				end
-				c.secondAt = math.max(c.secondAt or 0, now + Combat.again(A.Cooldown))
+				c.secondAt = math.max(c.secondAt or 0, now + Config.rest("Wendigo", A.Cooldown, State:GetAttribute("Survivors")))
 				T.setReady(c, "SecondReadyAt", c.secondAt)
 			end
 		end)

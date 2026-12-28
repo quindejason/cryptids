@@ -27,7 +27,7 @@ local FAULTS = {
 	{ "PumpHose", "HoseSpot", "Fit the hose", "It dies. The hose is still off" },
 	{ "PumpBelt", "BeltSpot", "Fit the belt", "It dies. The belt is still off" },
 }
-local PLACES = 6 -- of each kind on the map (JAMS and PUMPS in CinemaBuilders/Bigfoot)
+local PLACES = 9 -- of each kind on the map (JAMS and PUMPS in CinemaBuilders/Bigfoot)
 local BIG = 5 -- from so many survivors on every pump has two faults and the winches are heavy: more work at each place, because more places don't make their round longer (28 Dec 2026)
 local COUGH = 2.8 -- seconds a pump runs after the first of two repairs
 
@@ -76,8 +76,8 @@ end
 
 return function(kit)
 	local props, truck = kit.props, kit.props.CrewTruck
-	local jobs = Anywhere.new(kit, "Drain the flood: winch the logs, fix the pumps", { { icon = "Logs" }, { icon = "Pump" } }, { each = 0.8, most = PLACES }) -- 2, 3, 4, 5, 6, 6 of each for 2 to 7 survivors
-	jobs.spares = math.min(jobs.spares, PLACES - jobs.need) -- one spare, but from six survivors on they need them all
+	local jobs = Anywhere.new(kit, "Drain the flood: winch the logs, fix the pumps", { { icon = "Logs" }, { icon = "Pump" } }, { each = 1.3, most = PLACES - 1 }) -- 4, 5, 7, 8, 8, 8 of each for 2 to 7 survivors
+	jobs.spares = math.min(jobs.spares, PLACES - jobs.need) -- one spare: on a map with too few places there is none
 	local many = jobs.need + jobs.spares
 	local big = kit.n >= BIG
 	Anywhere.scent(kit)

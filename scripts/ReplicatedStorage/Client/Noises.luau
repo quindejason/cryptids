@@ -2,7 +2,8 @@
      be CLEAN"): the word, the ring and the sound belong together and reach equally far (Config.Noise). Everything that makes one noise at one moment goes
      straight to Cues.heard: a slip, somebody climbing, a breath, the sounds of the map (Client/Effects, Client/Breath).
        Somebody runs: a sign where they are at that moment, again and again while they run. It never follows them. Walking and creeping: nothing.
-       A machine that runs (tagged Noise, attribute On): its own sign. Says = the word, if it isn't "A machine". ]]
+       A machine that runs (tagged Noise, attribute On): its own sign. Says = the word, if it isn't "A machine".
+       While somebody works at it, the word for the work stands there alone (under = true). ]]
 local CollectionService = game:GetService("CollectionService")
 local View = require(script.Parent.View)
 local Cues = require(script.Parent.Cues)
@@ -27,7 +28,7 @@ function Noises.step()
 	for _, p in CollectionService:GetTagged("Noise") do
 		if p:GetAttribute("On") and p:IsDescendantOf(workspace) and now - (at[p] or 0) > MACHINE then
 			at[p] = now
-			Cues.heard(p.Position, p:GetAttribute("Says") or Noise.Machine[1], Noise.Machine[2], { key = p, ring = 26 })
+			Cues.heard(p.Position, p:GetAttribute("Says") or Noise.Machine[1], Noise.Machine[2], { key = p, ring = 26, under = true })
 		end
 	end
 end

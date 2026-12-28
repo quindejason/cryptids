@@ -6,6 +6,7 @@
      2. The lamps in the miners' houses ended in the air below the roof: a cord goes up to it.
      3. The kitchen tables of MinerHouse2 and 3 stood where the closet door swings: they move 3.2 to the wall, with all that is on them.
      4. The chests in the stock barn and the supper shed hung .3 above the ground.
+     5. The mill's door stood less than half open, right across its doorway, and the Skinwalker didn't get in: now as wide open as the one of MinerHouse1.
      Not here: the walls between the church's tower and hall share about 1 square stud with the boards. Thinner or thicker makes it worse, tried from .14 to .5. ]]
 local V3 = Vector3.new
 
@@ -22,10 +23,36 @@ local function shift(p, by) -- with its lids, and where they are open and shut
 	end
 end
 
+-- The leaf and its solid board, both, to where those of MinerHouse1 are, seen from the doorway
+local function millDoor(map)
+	local moved = 0
+	local function leaf(house, name, gate)
+		for _, p in map.Scenery[house]:GetChildren() do
+			if p.Name == name and math.abs(p.Size.Y - 7.1) < 0.1 and (p.Position - gate.Position).Magnitude < 5 then
+				return p
+			end
+		end
+		return nil
+	end
+	local good, bad = map.Props.Door8, map.Props.Door7
+	assert(good:GetAttribute("House") == "MinerHouse1" and bad:GetAttribute("House") == "Mill", "the doors have other numbers")
+	for _, name in { "PlankDoor", "Solid" } do
+		local from, p = leaf("MinerHouse1", name, good), leaf("Mill", name, bad)
+		assert(from and p, `no {name} at one of the two doors`)
+		local goes = bad.CFrame * good.CFrame:ToObjectSpace(from.CFrame)
+		if (p.Position - goes.Position).Magnitude > 0.05 then
+			p.CFrame = goes
+			moved += 1
+		end
+	end
+	return moved == 2 and "the mill's door open" or "the mill's door was open"
+end
+
 return function(map)
 	map = map or workspace.Maps.Double
+	local mill = millDoor(map)
 	if map:GetAttribute("Mended") then
-		return "SallowMends: done before"
+		return `SallowMends: {mill}, the rest done before`
 	end
 	local scenery, props, middle, said = map.Scenery, map.Props, map.WorldPivot.Position, {}
 	local function at(x, y, z)
@@ -88,5 +115,5 @@ return function(map)
 	end
 
 	map:SetAttribute("Mended", true)
-	return `SallowMends: lamp, {cords} cords, {table.concat(said, ", ")}, 2 chests`
+	return `SallowMends: lamp, {cords} cords, {table.concat(said, ", ")}, 2 chests, {mill}`
 end

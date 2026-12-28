@@ -177,7 +177,6 @@ local function play(id)
 
 	local monster = Actors.cryptid()
 	monster.frozen = test("TestPeace") == true
-	Combat.many = #Actors.survivors()
 	Combat.live = true
 	Combat.chases = { hit = 0, away = 0, seconds = 0 }
 	phase("Hunt", Config.Times.Hunt)

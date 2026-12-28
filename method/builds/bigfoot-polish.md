@@ -6,11 +6,12 @@ Brady, 28 Dec, 02:28 ET: "make the next 3 monsters finished fully". This page is
 | | |
 |---|---|
 | Speed | 17, always the same. Survivors: walk 10.5, sprint 19.5, out of breath 13.5 |
-| Catches with | **Ground slam**, every 30 s: fists land after 0.8 s, a wave of 65 studs a second out to 56 studs. Whoever it reaches can't run for 4.5 s. **Anything solid from 2.5 wide and 4 high stops it**, so the answer is to get behind a trunk or a wall. Nobody has to jump |
+| Catches with | **Ground slam**, every 30 s (with few survivors less often, see below): fists land after 0.8 s, a wave of 65 studs a second out to 56 studs. Whoever it reaches can't run for 4.5 s. **Anything solid from 2.5 wide and 4 high stops it**, so the answer is to get behind a trunk or a wall. Nobody has to jump |
 | Finds with | **Scent**, every 32 s (Brady, 04:19: "I love this scent is good"): he sniffs for 1 s, then sees the footprints of the last 25 s for 8 s, up to 100 studs away. The trail stops 12 studs before somebody, 24 if they hide, and at water. Survivors within 60 studs hear him sniff. Found nothing: only 10 s to wait |
 | Both | 8 s between the two. No Rampage, no Tree Knock, no Rock Throw (Brady) |
 | The answer to him | the press camera, in chests and other things to search: three flashes, each blinds him for 2.6 s |
-| Mission | winch log jams loose and mend pumps in any order (3 survivors 3 + 3, 6 and 7 survivors 6 + 6), the water falls with each, then crank the truck **or** let the rope bridge down |
+| Mission | winch log jams loose and mend pumps in any order (9 of each stand on the map. 2 survivors 4 + 4, 3: 5 + 5, 4: 7 + 7, 5 to 7: 8 + 8, always one spare of each), the water falls with each, then crank the truck **or** let the rope bridge down |
+| Few against one | with 1 and 2 survivors both abilities rest 1.6 times as long, with 3: 1.4, with 4: 1.2 (`Few` in his part of `Shared/Config`, `Config.rest`). The last one alive gets 50 s for each task that is still open and 60 s for the way out, if that is more than 4 minutes (`Config.Last.Task`, all monsters) |
 | Films | opening 37 s in seven takes, both jobs and both ways out in it. Four closing films of 7 s |
 
 ## Seen and measured in Studio, 28 Dec, 11:40 to 12:30 ET, on one PC with bots
@@ -20,7 +21,7 @@ Brady, 28 Dec, 02:28 ET: "make the next 3 monsters finished fully". This page is
 - **Rip-out:** frame by frame from the side out of a log, truck, tree, closet, outhouse, thicket and tent, and through the hider's eyes out of a closet, truck, tree and thicket. Once more from the side with the newer `Shared/Drag` ("straight out first") at a closet, truck, log, tree and tent: works.
 - **Finisher** from his own eyes, a blow, a walk: they have weight, no script errors.
 - **Opening film** in a whole round start. A switch box stood in the last picture: the camera stands 2.2 studs further right now.
-- **Map:** 8,280 parts, 119 lights, 58 places to hide, 26 chests. `Blocked` found a broken bunk in a window, a stove and a table in front of chests: moved. `InTheWay`: what is left is large (bridges, the slide, the truck, log piles), two petrol cans and one oil drum.
+- **Map before the new places:** 8,280 parts, 119 lights, 58 places to hide, 26 chests. `Blocked` found a broken bunk in a window, a stove and a table in front of chests: moved. `InTheWay`: what is left is large (bridges, the slide, the truck, log piles), two petrol cans and one oil drum.
 
 **Bots against bots** (bots always know where everything is and never hide for long):
 
@@ -54,10 +55,27 @@ Looked at in a round, from a survivor's height with the flashlight: **all 13 kin
 - **Press camera:** the flash worked, but he didn't show it (his `Flinch` is 0 on purpose). `On.Charmed` sets `Dazzled` for `Charms.Bigfoot.Blind` seconds now, `Client/Motion` throws his arm over his eyes, standing and while he runs. The rules are unchanged: he runs on at 0.7 and hits you after 1.3 s if you stay where you are.
 - **Phone, iPhone 7 sideways:** survivor, winch, pump, his own screen with both abilities.
 
+## More tasks, 28 Dec, 15:23 to 17:40 ET (Brady, 15:17: "ensure that u didn't JUST make tasks longer but also added more")
+**Three more log jams and three more pumps,** so 9 and 9. Each has a chest with a lantern, something solid, and at five of them a thicket. No two look alike:
+
+| Place | Where | What it is |
+|---|---|---|
+| Jam 7 | -141, -276 | the upper creek: a log deck and a great rock |
+| Jam 8 | 30, -71 | between camp and den: a tree that fell with its roots |
+| Jam 9 | -41, 216 | below the fish hut: boards for the footbridge |
+| Pump 7 | 283, -238 | the pump men's tent, you can hide in it |
+| Pump 8 | -173, 276 | a root wall and a rock near the surveyors |
+| Pump 9 | 175, -29 | under the power line: cable reels |
+
+- **Nothing old moved:** only the first six of each clear the ground before the forest grows (`FIRST` in `CinemaBuilders/Bigfoot`), the later ones make their room afterwards.
+- **Clipping scan of the whole map** (every solid part against every other, `GetPartsInPart`): a log deck in a tree, boards in a floating log, a tent in a fence, a cable reel in a line pole. All four moved. What is left are two old touches of a tree root (a board pile in the first camp, a fence post at the rope bridge) and pieces that belong together.
+- **Frame by frame:** all 6 new places worked from the first turn to the end, through the survivor's eyes and from outside: the crank turns, the jam comes loose, all five repairs at the pumps, the water runs out of the hose. A survivor at winch 8 through his eyes. Winch 9 and pump 8 on an iPhone 7 sideways.
+- **Fixed on the way:** the chest at jam 9 stood in the flood. The monster got two signs for one winch, "A winch" and "A machine", on top of each other: the word for the work stands alone now. Its signs ran through the announcement in the middle: they go above it (`Client/Cues`, `Client/Noises`, all monsters). In 110 s as the monster: no sign in the announcement, two words over each other in 8 of about 1,100 looks, only while one moves out of the way.
+
 ## Into the shared place: everything is there
 1. **Scripts from `main`.** New since 12:32: `Cinema/Films/Bigfoot`, `Client/Effects` (his dust, `Dazzled`), `Client/Motion` (one line, `Dazzled`), `Client/Beat`, `CinemaBuilders/PineHouses`, `Client/Truck`, `Client/Closings/Bigfoot`.
 2. **Three house kits** (the group's models; Brady said yes to the last one on 28 Dec, 14:07): 101015099197818 (Barn, BunkStilts, Cookhouse), 75186708973477 (BunkRuin, FuelShed, LumberShed, Office, Shack), 101990680659084 (Cabin, FishHut, Latrine, OldCamp, Powder). In Edit, each: `require(game.ServerStorage.CinemaBuilders.Forge:Clone()).sort(game:GetObjects("rbxassetid://ID")[1], "PineHouses")`. It says 23 and 26 parts for the last two, "Not understood:" stays empty.
-3. **Then the map,** all on ONE clone of `CinemaBuilders`: `Bigfoot(Vector3.new(18000, 0, 0))`, `SmallMaps("Bigfoot")`, `DoorsOut(map)`, `Cover(map)`, `Life.run("Bigfoot")`, last `DevTools/Blocked`. Expect 8,280 parts, 119 lights, 58 hiding places. `Blocked` names only tents, hollow trees and thickets by their own parts, and a few ferns.
+3. **Then the map,** all on ONE clone of `CinemaBuilders`: `Bigfoot(Vector3.new(18000, 0, 0))`, `SmallMaps("Bigfoot")`, `DoorsOut(map)`, `Cover(map)`, `Life.run("Bigfoot")`, last `DevTools/Blocked`. Expect 8,553 parts, 132 lights, 64 hiding places, 32 chests, 9 jams, 9 winches, 9 pumps, 29 trees to push over. No new models, no new uploads. `Blocked` names only tents, hollow trees and thickets by their own parts, and a few ferns.
 
 ## Not checked
 - Two real players, a real phone, a gamepad, the sounds by ear.
