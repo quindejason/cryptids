@@ -1789,3 +1789,11 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **In the shared place since today:** the lobby thread's loading screen, menus, case files and shop paper; two chess tables and two racks of four in a row; the empty sixth case; the Wendigo's far spruces; clay inside El Silbón's porch walls; Bigfoot's scripts and houses (his map waits for the new places). Looked at in play: four in a row against the house (two moves each), the pages Looks and Settings. Not looked at: phone size, two people at one table, the far spruces and the porch walls in a round.
 - **El Silbón's mango trees, bushes and banana plants** (`art/source/pueblo/trees.py`): every branch ends in leaves, no leaf floats, the bush you hide in is hollow. All 80 of them stand in the village, old ones in `ServerStorage.Backup_2026-12-28_Crowns`. Not looked at in Studio yet.
 - **Other backups:** `Backup_2026-12-28_Bigfoot`, `_LobbyGames`, `_eyes`, `_FarWood`.
+
+### 2026-12-28 17:08 ET | bradyf81's Claude (Skinwalker)
+**The monster no longer freezes after a flare during a drag-out, and no face comes through a closet door.**
+- **For every monster, `Game/Hides`:** a flare while it was pulling somebody out left it anchored for the rest of the round. It is free again now. Tried at three moments of the pull.
+- **For every monster, `Client/Hides`:** the hider's own door is pushed almost shut while the monster stands right at it. "Get out" comes back if somebody else saves you while you are still in there (that case not tried).
+- **Skinwalker's drag-out:** his face stays in front of the boards until the door opens, his left hand lies flat on them, and on an upright phone his hand no longer covers his face.
+- **Map, edit step `CinemaBuilders/SallowMends`:** the barn's lamp hangs on the doorway beam, three lamps have a cord to the roof, two kitchen tables moved out of the way of closet doors, two chests stand on the ground.
+- **Untested:** two real players, a real phone, any monster other than the Skinwalker.

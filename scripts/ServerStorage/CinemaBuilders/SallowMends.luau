@@ -1,0 +1,92 @@
+--[[ Small mends on the standing map of Sallow Fork, from the clipping scan of 28 Dec 2026. While editing, once, after CinemaBuilders/Double:
+
+         require(ServerStorage.CinemaBuilders.SallowMends:Clone())()      -- a second time it does nothing and says so
+
+     1. The barn's lamp hung in the air above its roof: now on the wall beside the sign.
+     2. The lamps in the miners' houses ended in the air below the roof: a cord goes up to it.
+     3. The kitchen tables of MinerHouse2 and 3 stood where the closet door swings: they move 3.2 to the wall, with all that is on them.
+     4. The chests in the stock barn and the supper shed hung .3 above the ground.
+     Not here: the walls between the church's tower and hall share about 1 square stud with the boards. Thinner or thicker makes it worse, tried from .14 to .5. ]]
+local V3 = Vector3.new
+
+local function shift(p, by) -- with its lids, and where they are open and shut
+	for _, d in { p, table.unpack(p:GetDescendants()) } do
+		if d:IsA("BasePart") then
+			d.CFrame += by
+		end
+		for name, value in d:GetAttributes() do
+			if typeof(value) == "CFrame" then
+				d:SetAttribute(name, value + by)
+			end
+		end
+	end
+end
+
+return function(map)
+	map = map or workspace.Maps.Double
+	if map:GetAttribute("Mended") then
+		return "SallowMends: done before"
+	end
+	local scenery, props, middle, said = map.Scenery, map.Props, map.WorldPivot.Position, {}
+	local function at(x, y, z)
+		return middle + V3(x, y, z)
+	end
+	-- all small parts in a box, except the names left out
+	local function around(root, mid, size, list)
+		for _, p in root:GetDescendants() do
+			if p:IsA("BasePart") and p.Size.Magnitude < 10 then
+				local d = p.Position - mid
+				if math.abs(d.X) < size.X / 2 and math.abs(d.Y) < size.Y / 2 and math.abs(d.Z) < size.Z / 2 then
+					table.insert(list, p)
+				end
+			end
+		end
+		return list
+	end
+
+	local lamp = around(scenery.Barn, at(192, 20, -77.6), V3(2, 3, 2), {})
+	assert(#lamp == 2, `the barn's lamp has {#lamp} pieces, not 2`)
+	for _, p in lamp do
+		p.CFrame += V3(0, -2.7, -1)
+	end
+
+	local cords = 0
+	for _, name in { "MinerHouse1", "MinerHouse2", "MinerHouse3" } do
+		for _, p in scenery[name]:GetChildren() do
+			if p.Name == "HangLamp" then
+				local top = p.Position + V3(0, p.Size.Y / 2 - 0.05, 0)
+				local hit = workspace:Raycast(top + V3(0, 0.2, 0), V3(0, 10, 0))
+				assert(hit and hit.Instance.Name == "Roof", `no roof over the lamp in {name}`)
+				local long = hit.Position.Y - top.Y + 0.1
+				local cord = Instance.new("Part")
+				cord.Name, cord.Anchored, cord.CanCollide, cord.CanTouch, cord.CanQuery, cord.CastShadow = "Cord", true, false, false, false, false
+				cord.Material, cord.Color = Enum.Material.Metal, Color3.fromRGB(22, 21, 20)
+				cord.Size, cord.CFrame = V3(0.1, long, 0.1), CFrame.new(top + V3(0, long / 2, 0))
+				cord.Parent = scenery[name]
+				cords += 1
+			end
+		end
+	end
+	assert(cords == 3, `{cords} cords, not 3`)
+
+	for name, mid in { MinerHouse2 = at(-142.4, 8.4, 207.2), MinerHouse3 = at(-102.4, 8, 205.2) } do
+		local list = around(map, mid, V3(5, 5, 1.6), {})
+		assert(#list >= 6 and #list <= 12, `{#list} pieces at the table of {name}`)
+		for _, p in list do
+			p.CFrame += V3(3.2, 0, 0)
+		end
+		table.insert(said, `{name}: table with {#list} pieces`)
+	end
+
+	for house, box in { StockBarn = props.Box3, SupperShed = props.Box2 } do
+		local list = around(scenery[house], box.Position - V3(0, 1, 0), V3(1, 2, 1), {})
+		assert(#list == 5, `the chest in {house} has {#list} pieces, not 5`)
+		for _, p in list do
+			p.CFrame -= V3(0, 0.31, 0)
+		end
+		shift(box, V3(0, -0.31, 0))
+	end
+
+	map:SetAttribute("Mended", true)
+	return `SallowMends: lamp, {cords} cords, {table.concat(said, ", ")}, 2 chests`
+end
