@@ -144,5 +144,42 @@ return function(Combat, T) -- T: cast, begins, lands, setReady (Game/Combat)
 		return false
 	end
 
+	-- For Game/Bots, ten times a second. True: he is busy with it. He dives when somebody is too far to grab and the snow goes on to them, and comes up beside them
+	function Burrow.bot(c)
+		local now = os.clock()
+		local best, far
+		for _, s in Actors.survivors() do
+			local d = ((s.root.Position - c.root.Position) * FLAT).Magnitude
+			if not (s.beingKilled or s.hidden or s.safe or s.aboard) and (not far or d < far) then
+				best, far = s, d
+			end
+		end
+		if c.burrow then
+			if not best then
+				Burrow.stop(c)
+				return true
+			end
+			c.hum:MoveTo(best.root.Position + best.root.AssemblyLinearVelocity * 0.35)
+			if far < 5 then
+				Burrow.stop(c)
+			end
+			return true
+		end
+		if c.char:GetAttribute("Burrow") == "Down" then
+			return true
+		end
+		if not best or far < 24 or far > 70 or now < (c.secondAt or 0) or now < c.attackAt or c.windup or c.cast or math.random() > 0.12 or not Combat.clearView(c, best) then
+			return false
+		end
+		local way = (best.root.Position - c.root.Position) * FLAT
+		for i = 0, 5 do -- snow all the way
+			if not snow(c, way * i / 6) then
+				return false
+			end
+		end
+		c.root.CFrame = CFrame.lookAlong(c.root.Position, way.Unit)
+		return Burrow.start(c)
+	end
+
 	return Burrow
 end

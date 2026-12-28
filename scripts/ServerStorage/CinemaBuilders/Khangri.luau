@@ -886,6 +886,30 @@ return function(centre, id)
 		end
 		return bare(x, z, math.min(r * 0.6, 3))
 	end
+	local starts = { SurvivorSpawns = { 48, 22, 5, 5, "CryptidSpawn,CryptidSpawn3" }, SurvivorSpawnsB = { -48, -18, 5, 5, "CryptidSpawn2,CryptidSpawn3" }, SurvivorSpawnsC = { -46, 36, 5, 5, "CryptidSpawn,CryptidSpawn2" } }
+	b:group("Stores", function() -- a chest in sight of every place to start (Brady, 28 Dec 2026: one of the things against him is always near the start), with a light beside it
+		for _, v in starts do
+			local best, at = 1e9, nil
+			for d = 12, 26, 2 do
+				for a = 0, 345, 15 do
+					local x, z = v[1] + d * math.cos(math.rad(a)), v[2] + d * math.sin(math.rad(a))
+					local far = d + math.abs(way(x, z) - 4) -- beside a path, not on it
+					if far < best and b:free(x, z, 4) and open(x, z, 4) then
+						best, at = far, { x, z }
+					end
+				end
+			end
+			if at then
+				local cf = b:at(at[1], at[2], 0, -0.1)
+				cf = CFrame.lookAt(cf.Position, V3(b.centre.X + v[1], cf.Position.Y, b.centre.Z + v[2]))
+				f:raise("PineGear/Chest", cf)
+				standing(cf * CF(3.2, 0.1, 0), 20, 1.2)
+				b:clear(at[1], at[2], 7)
+			else
+				warn("Khangri: no room for a chest near", v[1], v[2])
+			end
+		end
+	end)
 	b:group("Trees", function()
 		local function wood(many, name, s0, s1, where)
 			return b:scatter(many, REACH[name] * 0.7 * s0, function(x, z)
@@ -956,7 +980,6 @@ return function(centre, id)
 	end)
 
 	---------------------------------------------------------------- where people, things and cameras go
-	local starts = { SurvivorSpawns = { 48, 22, 5, 5, "CryptidSpawn,CryptidSpawn3" }, SurvivorSpawnsB = { -48, -18, 5, 5, "CryptidSpawn2,CryptidSpawn3" }, SurvivorSpawnsC = { -46, 36, 5, 5, "CryptidSpawn,CryptidSpawn2" } }
 	for name, v in starts do -- three places to start round the lake, so that no two rounds begin alike, all of them far from every task (Brady, 28 Dec 2026). Starts = where he may begin then
 		local folder = b.points:FindFirstChild(name) or K.put("Folder", { Name = name }, b.points)
 		folder:SetAttribute("Starts", v[5])
