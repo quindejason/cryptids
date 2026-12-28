@@ -474,7 +474,7 @@ local SHIELDS = { -- what, x, z, yaw, how large
 	{ "CableReel", 256, 216, 60 }, -- the lumber yard
 	{ "Boulder3", 88, 272, 30 }, { "CableReel", 122, 276, 80 }, -- the fire watch
 	{ "Boulder3", -272, -224, 60 }, { "Boulder3", -302, -251, 190 }, -- the burnt forest
-	{ "Boulder3", -295, 283, 20 }, { "Boulder3", -296, 236, 120 }, -- the rope bridge
+	{ "Boulder3", -296, 236, 120 }, -- the rope bridge
 }
 -- What is worth a look: a tool chest that stands by itself with its front to the way, and a lantern beside it. x, z, what it looks at
 local LOCKERS = {
@@ -1657,11 +1657,24 @@ return function(centre, id, only)
 		return d < 34 or K.toLine(x, z, TOWER[1], TOWER[2], 84, 60) < 20
 	end
 	local count = 0
+	local function crowds(x, z) -- its dead boughs would hang into somebody's work, or in the towers of the bridge
+		for _, p in JAMS do
+			if (p[4] - x) ^ 2 + (p[5] - z) ^ 2 < 256 then
+				return true
+			end
+		end
+		for _, p in PUMPS do
+			if (p[1] - x) ^ 2 + (p[2] - z) ^ 2 < 256 then
+				return true
+			end
+		end
+		return (x + 318) ^ 2 + (z - 262) ^ 2 < 484
+	end
 	b:group("Forest", function()
 		b:scatter(215, 8.5, function(x, z)
-			return way(x, z) > 5.5 and creek(x, z) > 12 and not cut(x, z) and burnt(x, z) > 62 and anyHouse(x, z) > 9 and math.abs(x) < 344 and math.abs(z) < 344
+			return way(x, z) > 5.5 and creek(x, z) > 12 and not cut(x, z) and burnt(x, z) > 62 and anyHouse(x, z) > 12 and math.abs(x) < 344 and math.abs(z) < 344
 		end, function(x, z)
-			if near(x, z, 9) or seen(x, z) then
+			if near(x, z, 9) or seen(x, z) or crowds(x, z) then
 				return
 			end
 			count += 1
