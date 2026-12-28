@@ -30,7 +30,8 @@ Brady, 27 Dec 2026: "I think u should do as much frame by frame screenshot check
 | Survivor: stand, walk, sprint, stop, turn, crouch, get up | 27 Dec, from the side, 0.3 s apart, sprint and creep 0.1 s apart; sideways steps from behind | nothing | | hurt; other bodies than Brady's; hop in the air (measured: 0.9 studs) |
 | Survivor: climbing over things | 27 Dec, the Wendigo's map: log (standing), fence (walking, sprinting), crate (sprinting), 0.07 to 0.3 s apart, log and fence from the own view too | nothing | | windows; tired; El Silbón's map |
 | The snow bank that closes half the Wendigo's map (3 or 4 players) | 27 Dec, walked into it at 6 places of the part North: you stop in front of it, feet on the snow | nothing | | the part South |
-| Survivor: hide, being hit, being caught from outside, flashlight, items, flare | | | | all |
+| Survivor hit, limping, caught by the Wendigo, from outside | 27 Dec, one whole sequence with a bot as the Wendigo, 0.5 s apart, blow and finisher 0.1 s apart | nothing | | the same with El Silbón from the survivor's side; next to a wall |
+| Survivor: hide, flashlight, items, flare | | | | all |
 | Wendigo's map | 27 places by the polish thread (method/polish-pass.md); 27 Dec 32 more from the height of a player, light turned up | nothing new | cabin corner, pink windows | inside the houses; everything between these places |
 | El Silbón's map | 27 Dec, 34 places from the height of a player with the light turned up, 46 at normal light (too dark to judge faults) | nothing | | inside the houses; everything between these places |
 | Lobby and screens, PC and phone | | | | all |
