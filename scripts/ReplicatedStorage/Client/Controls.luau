@@ -157,7 +157,7 @@ function Controls.step()
 	end
 
 	-- Quitting by resetting would spoil the night for everyone else.
-	local allow = not (role and (View.hunting() or phase == "Cutscene"))
+	local allow = not (role and (View.hunting() or phase == "Cutscene" or View.skipped()))
 	if allow ~= resetAllowed and pcall(StarterGui.SetCore, StarterGui, "ResetButtonCallback", allow) then
 		resetAllowed = allow
 	end

@@ -1,5 +1,5 @@
---[[ The vote to skip the opening film, in the lower right corner: a key, "Skip", and one small
-     mark for every yes that is needed. Press again to take it back. The server counts (Game/Skip).
+--[[ Skipping the opening film, in the lower right corner: a key, "Skip", and one small mark for every person who has to skip
+     before it is over for everybody. Whoever presses is out of it at once and waits in the Archive (Game/Skip).
      It is quiet on purpose: after a few seconds it dims, so that it never pulls the eye off the film. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -12,6 +12,7 @@ local context = ReplicatedStorage:WaitForChild("Inputs"):WaitForChild("Film")
 local action = context:WaitForChild("Skip")
 
 local Skip = {}
+local was = false
 local mine, wasNeed, wasYes, litAt, alpha, silent = false, 0, 0, 0, 0, false
 
 local gui = View.screen("Skip", 25)
@@ -37,7 +38,7 @@ for _, bind in action:GetChildren() do
 end
 action.Pressed:Connect(function()
 	if (State:GetAttribute("SkipNeed") or 0) > 0 and View.role() == State:GetAttribute("SkipFor") then
-		mine = not mine
+		mine = true
 		litAt = os.clock()
 		Sounds.play("Type", 0.4)
 		vote:FireServer(mine)
@@ -58,6 +59,13 @@ function Skip.step(on)
 	silent = Film.gone > 0
 	if not on then
 		mine = false
+	end
+	if was ~= View.skipped() then -- out of the film, and back to the night: both are a cut through black
+		was = not was
+		Skip.cut = now
+		if was then
+			Sounds.cut()
+		end
 	end
 	local show = on and need > 0 and View.role() == State:GetAttribute("SkipFor")
 	if need ~= wasNeed or yes ~= wasYes then

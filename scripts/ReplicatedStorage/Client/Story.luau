@@ -384,7 +384,7 @@ function Story.step(dt)
 		veilNow = math.clamp(goal, 0, 1)
 	else
 		veilNow = View.ease(veilNow, goal, goal > veilNow and 14 or 3, dt)
-		if Story.blinkAt and os.clock() - Story.blinkAt < 0.3 then
+		if Story.blinkAt and os.clock() - Story.blinkAt < 0.3 or Skip.cut and os.clock() - Skip.cut < 0.5 then
 			veilNow = 1
 		end
 	end
