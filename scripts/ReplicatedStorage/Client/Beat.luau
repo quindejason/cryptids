@@ -11,6 +11,7 @@
        turn     a screw or a nut: a mark goes round it, press as it crosses the light. Every good one turns the screw
        swing    a lever, a rope: the mark swings to and fro like the thing itself, press at the end that is lit, then at the other
        nil      the hook over the bar, as at the chain
+     held = true: the thumb or finger of one hand is busy holding. On a gamepad R2 presses, on a phone the round button is on the left.
      quit = fn: there is a way out of it, written below, and a round X beside the button on a phone. b.loud = true: a miss that was heard.
      Beat.flash("DONE"): one word in green, where it was, for a moment.
      Space, the A button, or one big round button under the right thumb. ]]
@@ -30,6 +31,7 @@ local context = View.make("InputContext", { Name = "Hands", Priority = 2600, Sin
 local act = View.make("InputAction", { Name = "Press", Type = Enum.InputActionType.Bool }, context)
 local keys = View.make("InputBinding", { Name = "Keyboard", KeyCode = Enum.KeyCode.Space }, act)
 local pads = View.make("InputBinding", { Name = "Gamepad", KeyCode = Enum.KeyCode.ButtonA }, act)
+local trigger = View.make("InputBinding", { Name = "Trigger", KeyCode = Enum.KeyCode.ButtonR2 }, act)
 
 local gui = View.screen("Beat", 7)
 gui.Enabled = false
@@ -165,7 +167,7 @@ local function press()
 end
 act.Pressed:Connect(press)
 UserInputService.InputBegan:Connect(function(input)
-	if input.UserInputType == Enum.UserInputType.MouseButton1 and now and now.o.quit and not View.menu then -- a click does it as well
+	if input.UserInputType == Enum.UserInputType.MouseButton1 and now and (now.o.quit or now.o.held) and not View.menu then -- a click does it as well
 		press()
 	end
 end)
@@ -185,6 +187,7 @@ function Beat.start(o)
 	strike.Visible, screw.Visible = o.kind == "strike", o.kind ~= "strike"
 	head.Visible, lever.Visible, pivot.Visible = o.kind == "turn", o.kind == "swing", o.kind == "swing"
 	group.Position, back.Size = UDim2.fromScale(0.5, o.y or 0.7), UDim2.fromScale(1, 1)
+	round.Position = o.held and UDim2.new(0, 120, 1, -225) or UDim2.new(1, -78, 1, -225)
 	context.Enabled, gui.Enabled = true, true
 	track.Visible = true
 	return b
@@ -255,7 +258,7 @@ function Beat.step(dt)
 	leftFill.Size = UDim2.fromScale(math.clamp(b.left or 0, 0, 1), 1)
 	local touch = View.touch()
 	round.Visible, cap.Visible = touch, not touch
-	local key = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and pads.KeyCode or keys.KeyCode
+	local key = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and (b.o.held and trigger or pads).KeyCode or keys.KeyCode
 	setKey(key)
 	if not ROUND[kind] then
 		return

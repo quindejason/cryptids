@@ -449,7 +449,34 @@ end
 ---------------------------------------------------------------- holding
 -- The prompt lets go by itself as soon as it is off the screen, so it only begins a job. What counts after that is the key, the button or the finger.
 local hold -- { prompt, down() = still held, from, seen = the server has said yes }
+-- The skill check on the way (Game/Kit): the mark goes round once, and it is met in the light or it is missed
+local GOES, asked = 1.7, nil -- seconds for the way round: 0.7 to 1.1 to see it coming
+local function answer(good)
+	local c = asked
+	asked = nil
+	Action:FireServer("Work", good and "good" or "slip")
+	c.beat.waits = math.huge
+	c.beat.loud = not good
+	task.delay(good and 0.3 or 0.8, Beat.stop, c.beat)
+end
+function Work.check(part)
+	if not hold or asked then
+		return -- they have let go: the server knows
+	end
+	Sounds.play("Ratchet", 0.45, 1.5)
+	local c = { part = part, from = os.clock() }
+	asked = c
+	c.beat = Beat.start({ word = "NOW", line = "Press in the light", kind = "turn", room = 0.2, once = GOES, held = true, press = function(good)
+		if asked == c then
+			answer(good)
+		end
+	end })
+end
 local function letGo()
+	if asked then
+		Beat.stop(asked.beat)
+		asked = nil
+	end
 	if hold then
 		hold, View.holding = nil, nil
 		Action:FireServer("Work", "stop")
@@ -492,6 +519,9 @@ local function stepHold(char)
 	end
 	local on = char and char:GetAttribute("WorkDone") ~= nil
 	h.seen = h.seen or on
+	if asked and os.clock() - asked.from > GOES then
+		answer(false)
+	end
 	if not h.down() or not h.prompt:IsDescendantOf(workspace) or not on and (h.seen or os.clock() - h.from > 1) then
 		letGo()
 	end

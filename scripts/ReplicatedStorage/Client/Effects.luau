@@ -274,9 +274,13 @@ end
 
 -- Somebody's hand slipped at their work (Shared/Jobs).
 local Slip = View.Config.Noise.Slip
-function On.Slip(name, position, who)
-	Sounds.at(name, position, who == View.player.UserId and 0.7 or 1.2, Slip[2] * 1.4)
-	Cues.heard(position, Slip[1], Slip[2], { ring = 26 })
+function On.Slip(name, position, who, loud) -- loud: how far it carries, if the job says so (Shared/Jobs)
+	local far = loud or Slip[2]
+	Sounds.at(name, position, who == View.player.UserId and 0.7 or 1.2, far * 1.4)
+	Cues.heard(position, Slip[1], far, { ring = 26 })
+end
+function On.Check(part)
+	require(script.Parent.Work).check(part)
 end
 
 function On.Box(part, name, list)

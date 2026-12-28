@@ -209,7 +209,11 @@ end
        tap    the prompt begins it, Client/Work and Client/Beat ask for the right moment and say "step", "slip" (heard by him) or "stop"
      It ends when they are hurt or too far away. What is done stays done. job.own = everybody does their own there (a grave), otherwise one goes on
      where the other stopped. job.many = several at once, on the same work, and it goes faster.
+     The skill check of held work (Brady, 28 Dec 2026: "a simple skill check" in everything, and still "aware of their surroundings"): job.check times on the way, at
+     moments nobody knows, a mark goes round once (Client/Work) and they press in the light. Met: a bit of the work for free. Missed, or not pressed: a part of it is
+     lost, and he hears it job.loud studs away. Whoever lets go in the middle of one loses the same part, but makes no noise.
      What everybody sees of it (Client/Work, Client/Bodies) is written on the part and on whoever works. ]]
+local CHECK = { good = 0.04, bad = 0.08, wait = 3.2, bot = 0.8 } -- parts of the whole work; seconds until no answer is a miss; how often a bot meets it
 local QUICK = 0.4 -- nobody taps faster than this
 local IDLE = 6 -- who does nothing for so long makes room for the next one, so that nobody can block a job
 local STILL = 2.5 -- studs a second: faster is walking
@@ -226,6 +230,35 @@ function Kit:hands(t, job)
 	end
 	local function sofar(a)
 		return job.own and (t.own[a] or 0) or t.sofar
+	end
+	local checks = not job.tap and (job.check or math.max(1, math.round(job.seconds / 3.5))) or 0
+	local function marks(a) -- where on the way they come, for this one
+		local out, done = {}, sofar(a) / all
+		for i = 1, checks do
+			local at = (i - 0.45 + 0.3 * (math.random() - 0.5)) / checks
+			if at > done + 0.03 then
+				table.insert(out, at)
+			end
+		end
+		return out
+	end
+	local function back(a) -- a part of it comes undone
+		if job.own then
+			t.own[a] = math.max(0, sofar(a) - all * CHECK.bad)
+		else
+			t.sofar = math.max(0, sofar(a) - all * CHECK.bad)
+		end
+	end
+	local function slip(a, w)
+		local now = os.clock()
+		if now - w.slip <= 0.4 then
+			return
+		end
+		w.slip, w.last = now, now
+		Effect:FireAllClients("Slip", job.slip or "Clank", part.Position, a.player and a.player.UserId or 0, job.loud)
+		if self.onSlip then -- somebody keeps a list (Game/Naughty)
+			self.onSlip(a)
+		end
 	end
 	local function show(a, on, how)
 		if a.player and (job.tap or how) then
@@ -250,6 +283,9 @@ function Kit:hands(t, job)
 	end
 	function t.quit(a, how)
 		if t.workers[a] then
+			if t.workers[a].asked and not how then
+				back(a)
+			end
 			t.workers[a] = nil
 			if a.work == t then
 				a.work, a.working = nil, nil
@@ -275,7 +311,7 @@ function Kit:hands(t, job)
 				t.quit(other)
 			end
 		end
-		t.workers[a] = { since = os.clock(), last = os.clock(), n = 0, slip = 0 }
+		t.workers[a] = { since = os.clock(), last = os.clock(), n = 0, slip = 0, marks = marks(a) }
 		a.work, a.working, a.sprintHeld = t, true, false
 		local way = (a.root.Position - part.Position) * Vector3.new(1, 0, 1)
 		if not CollectionService:HasTag(part, "Worked") then
@@ -345,15 +381,18 @@ function Kit:hands(t, job)
 		elseif what == "stop" then
 			t.quit(a)
 		elseif not job.tap then
-			return
-		elseif what == "slip" then
-			if now - w.slip > QUICK then
-				w.slip, w.last = now, now
-				Effect:FireAllClients("Slip", job.slip or "Clank", part.Position, a.player.UserId)
-				if self.onSlip then -- somebody keeps a list (Game/Naughty)
-					self.onSlip(a)
+			if w.asked and (what == "good" or what == "slip") then
+				local good = what == "good" and now - w.asked > 0.2
+				w.asked = nil
+				if good then
+					advance(a, all * CHECK.good)
+				else
+					slip(a, w)
+					back(a)
 				end
 			end
+		elseif what == "slip" then
+			slip(a, w)
 		elseif what == "step" and t.allowed(a) then
 			w.n += 1
 			if w.n * QUICK > now - w.since + 0.4 then
@@ -382,6 +421,18 @@ function Kit:hands(t, job)
 				end
 				if still then
 					advance(a, dt * all / job.seconds)
+				end
+				local w, now = t.workers[a], os.clock()
+				if w and w.asked then
+					if now - w.asked > (a.player and CHECK.wait or w.after) then
+						t.asked(a, not a.player and math.random() < CHECK.bot and "good" or "slip")
+					end
+				elseif w and w.marks[1] and sofar(a) / all >= w.marks[1] then
+					table.remove(w.marks, 1)
+					w.asked, w.after = now, 0.6 + 0.6 * math.random()
+					if a.player then
+						Effect:FireClient(a.player, "Check", part)
+					end
 				end
 			end
 		end

@@ -610,7 +610,7 @@ function Actions.Box(a, slot) -- Client/Boxes: take what lies there, or close it
 		kit.boxes:asked(a, slot)
 	end
 end
-function Actions.Work(a, what) -- Client/Work: a step is done, a hand slipped, or they stop
+function Actions.Work(a, what) -- Client/Work: a step is done, a check was met, a hand slipped, or they stop
 	if a.work then
 		a.work.asked(a, what)
 	end
