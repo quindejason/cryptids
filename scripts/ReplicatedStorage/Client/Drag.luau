@@ -131,50 +131,54 @@ function Drag.aim()
 	end
 end
 
--- Under a bunk: bent down its eyes were right over the boards and saw nothing else. They go down in front of the edge and look in underneath. Runs after Cinema/Hands; the arms stay where they are.
+-- A bunk has boards at the height of its eyes, and bent down it saw nothing else. There they stay in front of the edge and below that board, and look in. Runs after Cinema/Hands; the
+-- arms stay where they are.
+local BENT = 3.1 -- how far PullLow takes the eyes down (Cinema/Views)
 local function board(d)
 	local params = RaycastParams.new()
 	params.FilterDescendantsInstances = { d.monster, d.victim, workspace.CurrentCamera }
 	params.RespectCanCollide = true
 	local inside, near = d.o.inside.Position, d.o.near.Position
-	local over = workspace:Raycast(inside, Vector3.new(0, 4, 0), params)
-	if not over then
-		return nil
+	local eye, y = near.Y + d.eye.Y - BENT, inside.Y
+	for _ = 1, 3 do
+		local under = workspace:Raycast(Vector3.new(inside.X, y, inside.Z), Vector3.new(0, 9, 0), params)
+		if not under then
+			break
+		end
+		local top = workspace:Raycast(under.Position + Vector3.new(0, 2, 0), Vector3.new(0, -2, 0), params)
+		local low, high = under.Position.Y, top and top.Position.Y or under.Position.Y + 2
+		if eye > low - 0.5 and eye < high + 1.8 then
+			local from = Vector3.new(near.X, low + 0.1, near.Z)
+			local edge = workspace:Raycast(from, Vector3.new(inside.X, low + 0.1, inside.Z) - from, params)
+			return edge and { low = low, at = edge.Position, out = (edge.Normal * Vector3.new(1, 0, 1)).Unit }
+		end
+		y = high + 0.05
 	end
-	local high = over.Position.Y + 0.2
-	local from = Vector3.new(near.X, high, near.Z)
-	local edge = workspace:Raycast(from, Vector3.new(inside.X, high, inside.Z) - from, params)
-	local top = edge and workspace:Raycast(edge.Position - edge.Normal * 0.2 + Vector3.new(0, 1.5, 0), Vector3.new(0, -2, 0), params)
-	return edge and { low = over.Position.Y, top = top and top.Position.Y or high, at = edge.Position, out = (edge.Normal * Vector3.new(1, 0, 1)).Unit }
+	return nil
 end
 
 function Drag.under()
 	local d = Drag.pulls
 	local t = d and os.clock() - d.since
-	if not d or not d.low or t >= Way.Hit or d.monster ~= View.char() then
+	if not d or not d.low or not d.eye or t >= Way.Hit or d.monster ~= View.char() then
 		return
 	end
 	if d.board == nil then
 		d.board = board(d) or false
 	end
-	local b, camera = d.board, workspace.CurrentCamera
-	local eye = camera.CFrame.Position
-	if not b then
-		return
-	elseif d.ducks == nil then
-		d.ducks = d.eye ~= nil and d.monster.PrimaryPart.Position.Y + d.eye.Y - 3.1 - b.top < 1.8 -- 3.1: how far PullLow bends down (Cinema/Views)
-	end
-	if d.ducks then
+	if d.board then
 		local function smooth(k)
 			k = math.clamp(k, 0, 1)
 			return k * k * (3 - 2 * k)
 		end
+		local b, camera = d.board, workspace.CurrentCamera
+		local eye = camera.CFrame.Position
 		local k = smooth(t / Way.Brace) * (1 - smooth((t - Way.Grip - 0.08) / (Way.Hit - Way.Grip - 0.08)))
 		local before = (eye - b.at):Dot(b.out) -- studs in front of the edge
-		local goal = Vector3.new(eye.X, math.min(eye.Y, b.low + 0.3), eye.Z) + b.out * math.max(0, 1 - before)
+		local goal = Vector3.new(eye.X, math.min(eye.Y, b.low - 0.6), eye.Z) + b.out * math.max(0, 1 - before)
 		local at = eye:Lerp(goal, k)
-		local to = CFrame.lookAt(at, d.o.inside.Position + Vector3.new(0, 0.5, 0))
-		camera.CFrame = CFrame.new(at) * camera.CFrame.Rotation:Lerp(to.Rotation, 0.8 * k)
+		local to = CFrame.lookAt(at, d.o.inside.Position + Vector3.new(0, 0.8, 0))
+		camera.CFrame = CFrame.new(at) * camera.CFrame.Rotation:Lerp(to.Rotation, 0.6 * k)
 	end
 end
 
