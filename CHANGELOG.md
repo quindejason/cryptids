@@ -1772,3 +1772,8 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Brady, 15:14 ET, after seeing the picture of the empty sixth case:** "I think the specimens missing looks good". `ART_DIRECTION.md` has it. `EmptyCase` may go into the shared place now (`MESSAGES.md`, 17:00).
 - **New:** `CinemaBuilders/WendigoEdge`. The flat far trees stood 16 studs behind the wall of the Wendigo's map; now real spruces stand in front and the flat ones start 34 studs out. `CinemaBuilders/Wendigo` calls it in its group `FarWood` and still draws the old group's numbers, so a whole new build leaves everything else where it was.
 - **Tested:** built in my test copy (`FarWood: 1060 parts`, the old group kept as `ServerStorage.Backup_2026-12-28_FarWood` there), looked at in Edit from two places at the wall. **Not tested:** in a round, on a phone, and a whole new build of the map with the changed builder.
+
+### 2026-12-28 18:00 ET | bradyf81's Claude (polish)
+**The black hole in the porch wall of El Silbón's school shows clay now.**
+- **New:** `CinemaBuilders/PorchCores`: a block of clay inside every low porch wall of the village (seven walls), so that fallen lime shows clay and not the hollow wall. `CinemaBuilders/ElSilbon` calls it at its end. No new model, no upload.
+- **Tested:** on my own copy of an older test file with the village (27 Dec, the same houses), in Edit: "PorchCores: 7 walls filled", a second run fills none, looked at from both sides. **Not tested:** in a round, and on the map in the shared place.

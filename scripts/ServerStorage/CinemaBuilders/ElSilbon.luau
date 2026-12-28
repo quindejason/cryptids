@@ -1013,6 +1013,7 @@ return function(centre, id)
 	end
 	f:seat()
 	f:diary()
+	require(script.Parent.PorchCores)(b.map) -- clay inside the low porch walls: where the lime is off, the wall was a black hole
 	return b:finish() .. (" Missing models: %s. Hides %d, boxes %d, items %d, flares %d, trees %d, topples %d, grass %d, doorsteps %d, mouths %d"):format(
 		table.concat(missing, ", "), b.hides or 0, f.boxes, #b.points.Items:GetChildren(), #flares, #trunks, topples, grown, steps, #mouths:GetChildren())
 end
