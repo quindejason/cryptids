@@ -444,7 +444,8 @@ function F:box(kind, cf, size, out)
 end
 
 -- doors of hiding places: how each one opens. Those of boxes turn like a cupboard's, a name that ends in 2 the other way
-local OPENS = { ClosetDoor = deg(0, 112, 0), WardrobeDoor = deg(0, 108, 0), PaintWardrobeDoor = deg(0, 108, 0), LatrineDoor = deg(0, 106, 0), CurtainDoor = CF(1.5, 0, 0.08), TombDoor = CF(2.3, -0.1, 0.5) * deg(0, 9, -6) }
+-- the leaf lies to the -X side of its hinge, so a minus is outwards (until 28 Dec 2026 they turned inwards, through the wall: CinemaBuilders/DoorsOut)
+local OPENS = { ClosetDoor = deg(0, -112, 0), WardrobeDoor = deg(0, -108, 0), PaintWardrobeDoor = deg(0, -108, 0), LatrineDoor = deg(0, -106, 0), CurtainDoor = CF(1.5, 0, 0.08), TombDoor = CF(2.3, -0.1, 0.5) * deg(0, 9, -6) }
 local AJAR = { TombDoor = 0.55 }
 local LIDS = { ChestLid = true, TrunkLid = true, PaintChestLid = true }
 local SCALE = { small = 0.7, low = V3(1, 0.86, 1) } -- low: a closet under a low roof
@@ -631,7 +632,7 @@ function F:raise(name, cf, o)
 				elseif LIDS[piece] and box then
 					self:swing(box, piece, at, deg(82, 0, 0), 0, "Lid", s)
 				elseif box then
-					self:swing(box, piece, at, deg(0, piece:sub(-1) == "2" and -104 or 104, 0), 0, "Door", s)
+					self:swing(box, piece, at, deg(0, piece:sub(-1) == "2" and 104 or -104, 0), 0, "Door", s)
 				end
 			end
 		end
