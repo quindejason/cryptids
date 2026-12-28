@@ -11,7 +11,7 @@ Brady, 28 Dec, 02:28 ET: "make the next 3 monsters finished fully". This page is
 | Both | 8 s between the two. No Rampage, no Tree Knock, no Rock Throw (Brady) |
 | The answer to him | the press camera, in chests and other things to search: three flashes, each blinds him for 2.6 s |
 | Mission | winch log jams loose and mend pumps in any order (9 of each stand on the map. 2 survivors 4 + 4, 3: 5 + 5, 4: 7 + 7, 5 to 7: 8 + 8, always one spare of each), the water falls with each, then crank the truck **or** let the rope bridge down |
-| Few against one | with 1 and 2 survivors both abilities rest 1.6 times as long, with 3: 1.4, with 4: 1.2 (`Few` in his part of `Shared/Config`, `Config.rest`). The last one alive gets 50 s for each task that is still open and 60 s for the way out, if that is more than 4 minutes (`Config.Last.Task`, all monsters) |
+| Few against one | with 1 and 2 survivors both abilities rest 1.6 times as long, with 3: 1.5, with 4: 1.4 (`Few` in his part of `Shared/Config`, `Config.rest`). The last one alive gets 50 s for each task that is still open and 60 s for the way out, if that is more than 4 minutes (`Config.Last.Task`, all monsters) |
 | Films | opening 37 s in seven takes, both jobs and both ways out in it. Four closing films of 7 s |
 
 ## Seen and measured in Studio, 28 Dec, 11:40 to 12:30 ET, on one PC with bots
@@ -34,7 +34,17 @@ Brady, 28 Dec, 02:28 ET: "make the next 3 monsters finished fully". This page is
 | **4, new houses** | 212 s | 248 s | 1 of 4 | 15 s |
 | **2, new houses** | 88 s | 173 s | 0 of 2 | 48 s |
 
-One round each, no script errors, the last three on the finished map with the scripts of 14:50. Krampus's bots lost all rounds with two as well: judge the balance with people, not with these.
+**With 9 jams and 9 pumps** (28 Dec, 16:00 to 18:32 ET):
+
+| Survivors | Tasks | Rounds: over after, tasks done, got away |
+|---|---|---|
+| 7 | 16 | 412 s, all, 4 of 7. 687 s, all, 2 of 7 |
+| 4 | 14 | his abilities as against seven: 345 s, 1, nobody (odd). 259 s, 11, nobody. Rest 1.2 times: 544 s, all, 1 of 4. 410 s, 11, nobody. Once more 12, nobody. Rest 1.4 times, as it is now: 304 s, 12, nobody |
+| 2 | 8 | his abilities as against seven: 200, 193 and 236 s, 6 to 7, nobody. Rest 1.6 times, as it is now: 317 s, 6, nobody. 327 s, 7, 1 of 2. 408 s, all, 1 of 2. 197 s, 6, nobody |
+
+Four bots mostly miss the last two or three tasks. Is it the same with people, raise his fourth number in `Few`, or take a task of each kind away. One round with seven did not count: the bot hopped at the foot of a log bridge for minutes while the last survivor stood still. `Game/Bots` gives up after 14 s and looks for the others now (all monsters, bots only).
+
+The six rounds in the first table: one each, no script errors, the last three on the finished map with the scripts of 14:50. Krampus's bots lost all rounds with two as well: judge the balance with people, not with these.
 
 ## Learned on the way
 - **`peace` in the test bench stands him still and swallows his keys.** Scent showed nothing until it was off.
@@ -71,6 +81,9 @@ Looked at in a round, from a survivor's height with the flashlight: **all 13 kin
 - **Clipping scan of the whole map** (every solid part against every other, `GetPartsInPart`): a log deck in a tree, boards in a floating log, a tent in a fence, a cable reel in a line pole. All four moved. What is left are two old touches of a tree root (a board pile in the first camp, a fence post at the rope bridge) and pieces that belong together.
 - **Frame by frame:** all 6 new places worked from the first turn to the end, through the survivor's eyes and from outside: the crank turns, the jam comes loose, all five repairs at the pumps, the water runs out of the hose. A survivor at winch 8 through his eyes. Winch 9 and pump 8 on an iPhone 7 sideways.
 - **Fixed on the way:** the chest at jam 9 stood in the flood. The monster got two signs for one winch, "A winch" and "A machine", on top of each other: the word for the work stands alone now. Its signs ran through the announcement in the middle: they go above it (`Client/Cues`, `Client/Noises`, all monsters). In 110 s as the monster: no sign in the announcement, two words over each other in 8 of about 1,100 looks, only while one moves out of the way.
+
+- **The closet door that is pushed to** (from the Skinwalker's thread): looked at from inside with him in front of it, frame by frame. No face through the boards, his hand comes through the gap, then he pulls.
+- **Not looked at:** his eyes at the other five new places, phone size at the other four, as him on a phone with the new signs, real players, a real phone, a gamepad, sounds by ear.
 
 ## Into the shared place: everything is there
 1. **Scripts from `main`.** New since 12:32: `Cinema/Films/Bigfoot`, `Client/Effects` (his dust, `Dazzled`), `Client/Motion` (one line, `Dazzled`), `Client/Beat`, `CinemaBuilders/PineHouses`, `Client/Truck`, `Client/Closings/Bigfoot`.

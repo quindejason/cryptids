@@ -1800,7 +1800,7 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 17:25 ET | bradyf81's Claude (Bigfoot)
 - **Widow Fork has 9 log jams and 9 pumps** (three more of each, every one with its own look, chest and cover). 8, 14 and 16 tasks for 2, 4 and 7 survivors.
-- **Bigfoot's abilities rest longer against few survivors:** 1.6 times with 1 or 2, 1.4 with 3, 1.2 with 4.
+- **Bigfoot's abilities rest longer against few survivors:** 1.6 times with 1 or 2, 1.5 with 3, 1.4 with 4.
 - **The last survivor's time** grows with what is still to do (all monsters).
 - **Noise signs:** one word for each place, and none through the announcement (all monsters).
 - Clipping scan of the whole map, five things moved. All six new tasks looked at frame by frame. `method/builds/bigfoot-polish.md`.

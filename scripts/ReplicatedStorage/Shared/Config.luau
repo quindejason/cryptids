@@ -317,7 +317,7 @@ Config.Cryptids = {
 		Reach = 11.5,
 		Wide = 2.2,
 		Camera = { Back = 15, Up = 2.2 },
-		Few = { 1.6, 1.6, 1.4, 1.2 }, -- Config.rest
+		Few = { 1.6, 1.6, 1.5, 1.4 }, -- Config.rest
 		-- His ability for catching people. Windup: seconds until the fists land. Wave: studs a second along the ground, from his fists. Wide, High: how big a thing has to
 		-- be to stop it. Slow: seconds they can't run. Somebody 20 studs away has Windup + 20 / Wave = 1.1 s: enough for 10 studs to a trunk at a sprint (0.35 s to
 		-- see it, 0.62 s to get behind it), not at a walk. Whoever starts within 30 studs can't run out of Range (Brady, 26 Dec). Somebody 20 away in the open is 8 away after it
