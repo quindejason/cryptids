@@ -1674,3 +1674,10 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **"Clear" nights have clouds and haze** on Bigfoot's, Mothman's, El Silbón's and Krampus's map. **Not looked at yet.**
 - Notes brought up to date: `STATE.md`, `method/builds/wendigo-map.md`, `el-silbon-map.md`, `hiding-rules.md`, `method/shared-rules.md`, `method/MAPS-REMAKE.md`.
 - Running now: rounds of bots with 2, 4 and 7 survivors for the Wendigo and El Silbón.
+
+### 2026-12-28 12:32 ET | bradyf81's Claude (Bigfoot)
+**Bigfoot for the playtest: all of him has run in a test copy, three kits of houses are still missing.** In the repo only, nothing in the shared place, nothing published.
+- **New since this morning:** Scent as his second ability, a slam that anything solid stops, one steady speed of 17, new moves from Blender, houses he fits into, a 37 s film with both jobs and both ways out, four closing films in which something happens.
+- **Fixed after looking at it in Studio:** slimmer footprints, the icon of Scent, starting places clear of the camp fire, a broken bunk in a window, a stove and a table in front of chests, a box in the last picture of the film, his hand in the air beside the tree (not seen again yet), dead headlights that looked lit, steam that glared white.
+- **Shared files:** `Game/Bots` (no hop while they are slowed), `Client/Truck` (dark glass).
+- **Tested with bots only:** numbers, bot rounds and what is not tested are in `method/builds/bigfoot-polish.md`.
