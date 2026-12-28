@@ -1,0 +1,45 @@
+# Hiding: Brady's new rules (27 Dec 2026)
+
+Not built yet. Comes after the publish of 27 Dec and Brady's playtest, the Wendigo's and El Silbón's maps first, then every map and monster. Brady sees a clip before it goes into a published version.
+
+## Brady's words (27 Dec, 22:57 ET)
+> "Also i changed my mind about hiding spots, i think some hiding spots should def be better than others, but i think if a monster walks right up to a hiding spot that a player is in, they get a prompt to pull the player out, and they rip the palyer out of the hiding spot, but it doesnt count as an attack, they ahve to attack separately after pullin the player out. And every hiding spot should show the player hiding, like under a proch, if u can get an angle to see under the porch u can actually see the player under it, and if they are in a wardrobe or smth, u can see the door slightly open and them inside stuff like that lmk if u get what i mean. But i think that still if players hide for too long you can hear their breathing inside if ur close enough."
+
+They replace the rules in the head of `Game/Hides` where they differ.
+
+## What changes
+| | Today | New |
+|---|---|---|
+| Being found | a bar fills while the monster looks at the place (5 s near, 9 s far), then "HE FOUND YOU" | no bar: the monster has to see the player in there, hear the breathing, or walk right up to the place |
+| Being taken out | the monster strikes, and that counts as the hit: hurt first, dead the second time | a prompt, only right at the place, facing it, with somebody inside. Pulling out does no harm. The blow comes separately |
+| Seeing the player inside | the body is really there and shows through gaps, more by accident than on purpose | on purpose, in every place, from at least one angle a monster can reach |
+| Good and bad places | all work alike | some clearly better: harder to look into, further from the work, or a second way out. Quick ones are weak |
+| Hiding too long | nothing but the bar | breathing, only heard close by, louder with time |
+
+## To settle in test rounds
+- How near the prompt shows. Suggestion: about 6 studs and facing the place, so walking past does not give anybody away.
+- The chance to run after being pulled out. The monster has to recover longer than the survivor stumbles, or the pull plus the blow is a sure catch. Start with the monster 1.2 s, the survivor 0.4 s, then measure who gets away.
+- Whether the same place can be used again right away (today 25 s).
+- Bots: when they walk up to a place, and that they pull instead of strike.
+- The six monsters' own ways of reaching in. One move each for monster and survivor, seen from both views, nothing through porch, door or bark. Heavy, not a jump cut: today the survivor is outside within a tenth of a second.
+
+## What stays
+The places themselves, getting in and out, the view through the gap, no prompt for 25 s in the same place until tested, `Out` in front of whoever pulls (`before` in `Game/Hides`).
+
+## What shows of the player today
+**The Wendigo's map, 33 places** (pictures of 27 Dec, one of each kind, from in front of the opening):
+
+| Kind | How many | What shows | Rating by the new rules |
+|---|---|---|---|
+| Hollow log | 6 | the whole back and head, from either end | weak, but two ends to get away |
+| Snow hole | 5 | the whole crouching body through the hole | weak |
+| Roots | 6 | head and shoulders, dark in front of the roots | middling |
+| Hut | 1 | everything, once somebody stands in the door | weak |
+| Bed | 3 | legs and an arm under the frame, lying down | good: only from low or from the foot |
+| Outhouse | 4 | a slice of arm and side through the open gap of the door | good |
+| Closet | 7 | a slice through the gap of the door | good |
+| Hay | 1 | nothing at all | **has to show something** |
+
+**El Silbón's map, 37 places:** closet 6, thicket 6, bed 5, jar 4, outhouse 3, maize 3, cart 2, tomb 2, canoe 2, truck, well, boat, confessional 1 each. No pictures yet, they come first.
+
+**The other maps:** Loch Ness 89, Krampus 56, Bigfoot 54, Skinwalker 38, Yeti 35. Later.
