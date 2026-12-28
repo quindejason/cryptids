@@ -14,7 +14,7 @@ local Forge = require(script.Parent.Forge)
 local Files = require(game:GetService("ReplicatedStorage").Shared.Files)
 local M, V3, CF = Enum.Material, Vector3.new, CFrame.new
 local INK, RED = Color3.fromRGB(38, 32, 28), Color3.fromRGB(150, 34, 28)
-local COIN = "rbxassetid://70835317746690" -- the Evidence slip (art/ui)
+local COIN = "rbxassetid://70835317746690" -- the Evidence scrap (art/ui/evidence.png, Shared/Art)
 local PER = 100 -- pixels a stud
 -- From the middle of the hall, and which way the reader stands (degrees, 0: the card is read from -Z)
 local SPOTS = {

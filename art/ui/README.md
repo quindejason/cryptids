@@ -16,6 +16,9 @@ Claude's designs for the case file look, made on 23 Dec 2026. quindejason hasn't
 - `draw.swift` draws all of them. It needs a Mac with Roblox Studio installed, because it uses Studio's Special Elite font. Compile it with `swiftc`, then run it with the output folder as its only argument.
 
 - `dive.png` is the circle on the ground where Mothman comes down, `moth.png` four moths, 2 by 2, for his body falling to dust. `dive.py` and `moth.py` draw them (Blender's Python).
+- `evidence.png` is the sign for Evidence, the game's money: a torn scrap of our paper with a typed red question mark. 256 x 256, read at 18 pixels. `evidence.py` draws it. Uploaded as 70835317746690 (`Art.Evidence`).
+- `icons_menu.png` has the three pictures at the lobby's menu entries that `icons.png` lacks: tag (shop), folder (case files), gear (settings). `icons_menu.py` draws it. Uploaded as 72259399580921.
+- `loading/loading_night.png` (103830385863467) and `loading/loading_fog.png` (125820043232057) are the loading screen: a night wood, and fog that drifts across it. `loading/night.py` draws both. Used by `ReplicatedFirst/Loading`.
 - `item_boost.png` and `item_double.png` are the icons of the two Robux items on the Creator Dashboard. `item_icons.py` cuts them from `../our-four/wendigo-sheet.png`.
 - `prompts/`: one picture to attach to each ChatGPT prompt in `../../plan/ART-PROMPTS.md`, parts 4 and 5.
 
