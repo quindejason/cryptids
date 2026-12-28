@@ -902,7 +902,7 @@ return function(centre, id)
 		end
 		return bare(x, z, math.min(r * 0.6, 3))
 	end
-	local starts = { SurvivorSpawns = { 48, 22, 5, 5, "CryptidSpawn,CryptidSpawn3" }, SurvivorSpawnsB = { -48, -18, 5, 5, "CryptidSpawn2,CryptidSpawn3" }, SurvivorSpawnsC = { -46, 36, 5, 5, "CryptidSpawn,CryptidSpawn2" } }
+	local starts = { SurvivorSpawns = { 54, -10, 5, 5, "CryptidSpawn,CryptidSpawn3" }, SurvivorSpawnsB = { -48, -18, 5, 5, "CryptidSpawn2,CryptidSpawn3" }, SurvivorSpawnsC = { -46, 36, 5, 5, "CryptidSpawn,CryptidSpawn2" } }
 	b:group("Stores", function() -- a chest in sight of every place to start (Brady, 28 Dec 2026: one of the things against him is always near the start), with a light beside it
 		for _, v in starts do
 			local best, at = 1e9, nil
@@ -972,8 +972,8 @@ return function(centre, id)
 				end
 			end
 		end
-		local any = function()
-			return true
+		local any = function(x, z) -- grass came up through the floor of the tea house
+			return anyHouse(x, z) > 1
 		end
 		patch(24, 9, function(x, z)
 			return way(x, z) > 7
@@ -1008,7 +1008,7 @@ return function(centre, id)
 	end
 	b:point(b.points, "CryptidSpawn", DEN[1], -166) -- he comes out of his den
 	b:point(b.points, "CryptidSpawn2", 128, -164)
-	b:point(b.points, "CryptidSpawn3", -120, 160)
+	b:point(b.points, "CryptidSpawn3", -137, 152)
 	for name, to in { CryptidSpawn = { DEN[1], 0 }, CryptidSpawn2 = { 20, -20 }, CryptidSpawn3 = { 0, 0 } } do -- his first look goes over the valley, never into a cliff
 		local p = b.points[name]
 		local at = p.Position
