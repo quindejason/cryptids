@@ -62,12 +62,16 @@ local function leave(player, a)
 	player:SetAttribute("Skipped", true)
 	a.char:PivotTo(spots[(n - 1) % #spots + 1].CFrame + Vector3.new(0, a.hum.HipHeight + a.root.Size.Y / 2 + 0.5, 0))
 	a.root.Anchored = false
-	a.hum.WalkSpeed = game:GetService("StarterPlayer").CharacterWalkSpeed -- as for everybody in the Archive
+	a.away = game:GetService("StarterPlayer").CharacterWalkSpeed -- as for everybody in the Archive. Game/Actors sets it, over and over
+	a.hum.WalkSpeed = a.away
 end
 
 local function back()
 	for player, at in gone do
 		local a = Actors.byPlayer(player)
+		if a then
+			a.away = nil
+		end
 		if a and a.char.Parent and a.root.Parent then
 			a.root.Anchored = true
 			a.root.AssemblyLinearVelocity = Vector3.zero
