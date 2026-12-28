@@ -1524,3 +1524,8 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 03:06 ET | quindejason's Claude
 **quindejason approved the Skinwalker's new look. It has the game's bones and all its moves now, still only in Blender.** It crawls on all fours whenever it moves, and stands up when it stops. `art/source/skinwalker/moves.py`, log in `method/builds/skinwalker2.md`. Nothing in the game changed.
+
+### 2026-12-28 03:09 ET | quindejason's Claude
+**The Skinwalker's new opening film is built, 57.8 s, and not switched on.** `Cinema/Films/DoubleCrowd`, in the repo and, unused, in the shared place. The game still plays `Films/Double`, because the new film tells tasks that don't exist yet. Log, timings and how to switch it on: `method/builds/skinwalker-film.md`.
+- **Seen:** two whole rounds by the helper that wrote it, one more by me, as stills of all six takes. **Not seen or heard:** the film in motion, sound, a phone, more than one player.
+- **Open:** the voice lines. `ToldDoubleHand` exists already with other words, so the new one needs another name. The blankets in take 2 look like boxes and the grave in take 5 is flat.
