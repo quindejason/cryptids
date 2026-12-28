@@ -97,6 +97,15 @@ local function chaseEnds(s, how, now)
 		s.chaseFrom = nil
 	end
 end
+-- It has them in its hand or right in front of it, whatever look() sees: a chase from here on, until it has lost them again
+function Combat.chased(s, gap)
+	s.seenAt = os.clock()
+	if not s.chaseFrom then
+		s.chaseFrom, s.chaseGap = s.seenAt, gap
+	end
+	s.lostUntil = 0
+	s.char:SetAttribute("LostUntil", nil)
+end
 function Combat.look()
 	local c, now, Chase = Actors.cryptid(), os.clock(), Config.Chase
 	for _, s in Actors.survivors() do
@@ -106,6 +115,9 @@ function Combat.look()
 		end
 		local distance, dot = facing(c, s)
 		local smoke = now < (s.smokeUntil or 0) and distance > 8 -- Game/Charms
+		if s.pulled or s.hidden and s.found then -- it knows where they are (Game/Hides): nobody has got away yet
+			s.seenAt = now
+		end
 		if not (s.hidden and not s.found) and not smoke and distance < Chase.Near * 1.8 and (dot > -0.2 or distance < 12) and clearView(c, s) then
 			s.seenAt = now
 			if not s.chaseFrom and distance < Chase.Near and dot > 0.5 and c.root.AssemblyLinearVelocity.Magnitude > 6 then

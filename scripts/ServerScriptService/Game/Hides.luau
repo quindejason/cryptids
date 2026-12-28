@@ -366,6 +366,7 @@ function Hides:rip(h, c)
 	c.char:SetAttribute("Dragging", true)
 	a.char:SetAttribute("Pulled", true) -- no more hints about breathing on their screen
 	Combat.still(c, now + Drag.Hit + H.Rest)
+	Combat.chased(a, 0)
 	Effect:FireAllClients("Ripped", c.char, a.char, h.part, o)
 	local function over(saved)
 		c.char:SetAttribute("Dragging", nil)
