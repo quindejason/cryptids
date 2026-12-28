@@ -139,7 +139,7 @@ Right after a turn you have 1 ticket while the others have many, so a boost does
 | Murder Mystery 2 | The lobby [shows one percentage. It rises every round you aren't picked](https://bloop.gg/blog/what-is-mm2) and [goes back to about 2% after a turn](https://devforum.roblox.com/t/how-do-chance-of-murderer-percentages-work/825298) (a player's account, not the maker's) | We found nothing that raises it. They sell knives, pets, a radio and Elite |
 | Survive the Killer | [Plain luck every round, waiting doesn't help](https://en.namu.wiki/w/Survive%20the%20Killer!) | Pass ["3x Killer Chance"](https://www.rolimons.com/gamepass/8067562), 799 Robux |
 | Flicker | Not found | [Seven passes that double a role](https://robloxflicker.fandom.com/wiki/Gamepasses), 249 to 599. "2x Murderer & Investigator Chance" is 599 |
-| Forsaken | [Whoever has the most "Malice"](https://www.forsakenhub.com/faq), earned by playing | Nothing for it |
+| Forsaken | [Whoever has the most "Malice"](https://www.forsakenhub.com/faq), earned by playing | ~~Nothing for it~~ Corrected 28 Dec 2026: "Killer Chance" +15 for 200 Robux, +30 for 319 ([shop](https://allthings.how/forsaken-how-to-buy-with-robux-in-the-in-game-shop/)) |
 | Smaller games: [Puppet](https://www.rolimons.com/gamepass/9380998), [Dog](https://www.rolimons.com/gamepass/29555697), [Escape The Darkness](https://www.rolimons.com/gamepass/35192441) | Not found | Pass "x2 Killer Chance", 125 to 149 |
 
 - **Ours is Murder Mystery's percentage with Survive the Killer's pass:** it climbs until you are picked, and a pass doubles it for good.
