@@ -1345,18 +1345,7 @@ return function(centre, id)
 	end
 	f:seat()
 	f:diary()
-	for _, h in b.props:GetChildren() do -- no drift where somebody crawls out of a hollow log (28 Dec 2026)
-		local out = h:GetAttribute("Kind") == "Log" and h:GetAttribute("Out")
-		for _, d in typeof(out) == "CFrame" and b.scenery.Ground:GetChildren() or {} do
-			local flat = (d.Position - out.Position) * V3(1, 0, 1)
-			local wide = math.max(d.Size.X, d.Size.Z) / 2
-			if d.Name:match("^Drift%d$") and flat.Magnitude < wide then
-				local way = ((out.Position - h.Position) * V3(1, 0, 1)).Unit
-				local side = V3(-way.Z, 0, way.X) * (flat:Dot(V3(-way.Z, 0, way.X)) < 0 and -1 or 1)
-				d.Position += side * (wide + 3) - flat
-			end
-		end
-	end
+	Forge.wayOut(b.scenery, b.props)
 	-- White plaster and snow: at a door the windows, the garland, the door's lamp and the room behind it add up to pure white (28 Dec 2026)
 	for _, from in { b.scenery, b.props } do
 		for _, l in from:GetDescendants() do

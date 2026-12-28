@@ -1045,6 +1045,7 @@ return function(centre, id)
 	end
 	f:seat()
 	f:diary()
+	Forge.wayOut(b.scenery, b.props)
 	local tasks = require(script.Parent.WendigoTasks)(b.map)
 	require(script.Parent.SidingStart)(b.map) -- the cars shut, one start beside the train
 	return b:finish() .. " " .. tasks .. (" Missing models: %s. Hides %d, boxes %d, items %d, flares %d, trees %d, topples %d, ground %d, lost %d, wood %d, mouths %d"):format(
