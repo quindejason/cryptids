@@ -15,28 +15,27 @@ MW, MH = 8.4, 12.9
 
 
 # What stands in each room: piece, x, y, z above the floor, yaw (0 = its back to the wall behind, 180 = at the front wall, 90 = at the left wall, -90 = at the right one).
-# Nothing stands within 4 studs behind a window people jump through, in a doorway, or where HE has to turn. "Piece|word" gives Forge the word (hide = you get into this chest, it is not to be searched). "=kind|tag" is a mark instead of a piece.
+# Few and large (Brady, 28 Dec 2026): each is there to run round, to hide in, to search or to say whose house it is. Nothing stands within 4 studs behind a window people jump through,
+# in or before a way in, or where HE has to turn: krampus-work/plan.py draws it and says so. "Piece|word" gives Forge the word (hide = you get into this chest, it is not to be searched). "=kind|tag" is a mark instead of a piece.
 FLOOR = dict(Cabin=.7, CabinB=.7, Painted=.7, Farm=.8, Bakery=.7, Workshop=.5, Inn=.7, HayBarn=.1, Church=.6)
-FRONT = [("CornerBench", 9.1, -10.1, 0, 180), ("StubeTable", 4.3, -6.0, 0, 0), ("HeartChair", .1, -5.8, 0, 90), ("Stove", 6.9, -.6, 0, 0), ("PaintChest", -7.8, -7.5, 0, 90), ("CuckooClock", -2.7, 1.28, 5.4, 0)]
 ROOMS = {
-    "Cabin": FRONT + [("PaintWardrobe", -7.4, 5.1, 0, 90), ("KitchenRange", 7.7, 7.2, 0, -90), ("Dresser", -3.62, 2.95, 0, 180), ("TableSmall", 1.4, 8.3, 0, 0)],
-    "CabinB": [(n, -x, y, z, 90 if n == "CornerBench" else -a) for n, x, y, z, a in FRONT] + [("PaintWardrobe", 7.4, 4.7, 0, -90), ("FarmBed", -4.75, 7.4, 0, 90), ("=hide:Bed", -4.75, 7.4, .02, 0, (7, 3.8, 1.6)), ("Stool", -.2, 9.6, 0, 10), ("BirchRod", 8.6, 8.9, 0, -90)],
-    "Painted": [("CornerBench", -11.5, 1.8, 0, 0), ("StubeTable", -6.7, -2.2, 0, 0), ("HeartChair", -6.5, -6.2, 0, 176), ("TileStove", 8.0, -.75, 0, 0), ("PaintWardrobe", 8.45, -11.25, 0, 180), ("PaintChest", 3.7, -11.7, 0, 180),
-                ("MaskStand3|empty", -9.4, -11.0, 0, 150), ("CuckooClock", -11.5, -1.5, 5.8, 90),
-                ("KitchenRange", 8.8, 4.1, 0, 180), ("FarmBed", -8.8, 8.6, 0, 0), ("Cradle", -4.3, 10.6, 0, 6), ("Dresser", 8.8, 12.05, 0, 0), ("Stool", 10.6, 7.8, 0, 30)],
-    "Farm": [("CornerBench", -13.0, -15.0, 0, 90), ("StubeTable", -8.1, -10.9, 0, 0), ("HeartChair", -4.0, -10.7, 0, -84), ("PaintChest", -11.7, -5.3, 0, 90), ("KitchenRange", -9.7, -.95, 0, 0), ("TileStove", -.6, -2.05, 0, 0),
+    "Cabin": [("CornerBench", 9.1, -10.1, 0, 180), ("StubeTable", 4.3, -6.0, 0, 0), ("Stove", 6.9, -.6, 0, 0), ("PaintChest", -7.8, -7.5, 0, 90), ("CuckooClock", -2.7, 1.28, 5.4, 0), ("PaintWardrobe", -7.4, 4.4, 0, 90), ("KitchenRange", 7.7, 7.2, 0, -90)],
+    "CabinB": [("FarmBed", -4.75, -7.4, 0, 90), ("=hide:Bed", -4.75, -7.4, .02, 0, (7, 3.8, 1.6)), ("Stove", -6.9, -.6, 0, 0), ("PaintChest", 7.8, -7.5, 0, -90), ("CuckooClock", 2.7, 1.28, 5.4, 0), ("PaintWardrobe", 7.4, 4.4, 0, -90), ("KitchenRange", -7.7, 7.2, 0, 90)],
+    "Painted": [("CornerBench", -11.5, 1.8, 0, 0), ("StubeTable", -6.7, -2.2, 0, 0), ("TileStove", 8.0, -.75, 0, 0), ("PaintWardrobe", 8.45, -11.25, 0, 180), ("PaintChest", 3.7, -11.7, 0, 180),
+                ("MaskStand3|empty", -9.4, -11.0, 0, 150), ("CuckooClock", -11.5, -1.5, 5.8, 90), ("KitchenRange", 8.8, 4.1, 0, 180), ("FarmBed", -8.8, 8.6, 0, 0), ("Dresser", 8.9, 12.05, 0, 0)],
+    "Farm": [("CornerBench", -13.0, -15.0, 0, 90), ("StubeTable", -8.1, -10.9, 0, 0), ("PaintChest", -11.7, -5.3, 0, 90), ("KitchenRange", -9.7, -.95, 0, 0), ("TileStove", -.8, -2.05, 0, 0),
              ("PaintWardrobe", 11.3, -2.45, 0, -90), ("FarmBed", 8.6, -12.3, 0, -90), ("CuckooClock", 1.6, .45, 5.6, 0),
-             ("Hay", -7.6, 11.6, -.78, 0), ("=hide:Hay", -7.6, 11.4, -.6, 0, (5, 3.6, 3.4)), ("Trough", -8.6, 2.9, -.78, 180), ("Sacks", .8, 2.9, -.78, 180), ("Crate", -2.6, 2.7, -.78, 8)],
-    "Bakery": [("InnCounter", 1.0, -3.9, 0, 0), ("BreadShelf", -7.8, -.5, 0, 0), ("Oven", -8.2, 8.2, 0, 0), ("KneadTrough", .6, 10.6, 0, 0), ("PaintWardrobe", -1.2, 2.95, 0, 180), ("Sacks", 11.2, 7.0, 0, -90), ("Crate", 10.8, 2.7, 0, 6), ("=lamp|lantern", 1, -7, 10.6, 0), ("=lamp|lantern", -1.4, 5.2, 10.6, 0)],
+             ("Hay", -8.1, 13.2, -.78, 0), ("=hide:Hay", -8.1, 13.0, -.6, 0, (5, 3.6, 3.4)), ("Trough", -6.3, 2.9, -.78, 180)],
+    "Bakery": [("InnCounter", 11.1, -6.1, 0, -90), ("BreadShelf", -7.8, -.5, 0, 0), ("Oven", -8.2, 8.2, 0, 0), ("PaintWardrobe", -2.4, 2.95, 0, 180), ("=lamp|lantern", 1, -7, 10.6, 0), ("=lamp|lantern", -1.4, 5.2, 10.6, 0)],
     "Workshop": [(n, x, y, 0, a) for n, x, y, a in (("MaskStand", 2.4, -8.2, 4), ("MaskStand2|empty", 7.5, -8.4, -6), ("MaskStand3|empty", 12.5, -8.2, 5))]
-                + [("CarverBench", -3.2, 9.6, 0, 0), ("WorkBench", 1.2, .6, 0, 0), ("MaskWall", 15.05, -4.2, 3.2, -90), ("PaintWardrobe", -13.35, -6.6, 0, 90), ("PaintChest|hide", 13.7, 8.7, 0, -90), ("Stove", -11.4, 3.4, 0, 0), ("Stool", -2.6, 6.6, 0, 0),
-                   ("BirchRod", 4.6, 10.6, 0, 0), ("=lamp|lantern", -7.7, -3.4, 13.4, 0), ("=lamp|lantern", 6.4, -3.4, 13.4, 0)],
-    "Inn": [("InnCounter", -1.6, 9.1, 0, 0), ("PlateShelf", -3.2, 13.95, 3.4, 0), ("InnTable", 14.2, -9.5, 0, 90), ("Table", 4.4, -.9, 0, 0), ("Mugs", 4.4, -.9, 3.4, 0), ("HeartChair", 6.2, 1.9, 0, 12), ("HeartChair", 2.6, -3.9, 0, 170), ("Mugs", 14.2, -9.5, 3.0, 40), ("PaintChest", -4.9, -12.7, 0, 180), ("CuckooClock", 8.2, -13.95, 6, 180),
+                + [("CarverBench", -3.2, 9.6, 0, 0), ("WorkBench", 1.2, .6, 0, 0), ("MaskWall", 15.05, -4.2, 3.2, -90), ("PaintWardrobe", -13.35, -5.8, 0, 90), ("PaintChest|hide", 13.7, 8.9, 0, -90), ("Stove", -11.4, 3.4, 0, 0),
+                   ("BirchRod", 1.7, 10.6, 0, 0), ("=lamp|lantern", -7.7, -3.4, 13.4, 0), ("=lamp|lantern", 6.4, -3.4, 13.4, 0)],
+    "Inn": [("InnCounter", -1.6, 9.1, 0, 0), ("PlateShelf", -3.2, 13.95, 3.4, 0), ("InnTable", 5.7, -7.6, 0, 0), ("Mugs", 5.7, -7.6, 3.0, 40), ("PaintChest", -4.9, -12.7, 0, 180), ("CuckooClock", 8.2, -13.95, 6, 180),
             ("TileStove", 13.0, 1.0, 0, -90), ("PaintWardrobe", 17.3, 11.0, 0, -90), ("MaskStand", -6.3, 4.6, 0, 90), ("=lamp|lantern", 4.4, -.9, 13.2, 0), ("=lamp|lantern", -1.4, 9.4, 13.2, 0), ("=lamp|lantern", 13.2, -9.5, 13.2, 0), ("=lamp|lantern", -13.9, 0, 13.2, 0),
-            ("Crate", -17.6, 3.2, -.58, 4), ("Crate", -17.7, 6.2, -.58, -7), ("Crate", -17.6, 4.7, 1.12, 12), ("Sacks", -17.4, 9.6, -.58, 90)],
-    "HayBarn": [("Hay", -5.0, 2.2, 0, 90), ("=hide:Hay", -4.8, 2.2, .2, 90, (5, 3.6, 3.4)), ("WheelBarrow", 6.9, -1.6, 0, 4)],
-    "Church": [("Pew", e * 6.8, y, 0, 180) for y in (14.8, 19.2, 23.6, 28.0, 32.4) for e in (-1, 1)]
-              + [("Altar", 0, 45.0, .55, 0), ("=hide:Altar", 0, 47.65, .55, -90, (1.5, 5.4, 3.6)), ("Confessional", -10.0, 43.6, .55, 90), ("Crib", 8.4, 46.0, .55, -14), ("Font", 9.6, 10.9, 0, 0), ("PaintChest|hide", -5.6, .6, 0, 90),
+            ("Crate", -17.6, 5.2, -.58, 4), ("Crate", -17.5, 5.2, 1.12, 12)],
+    "HayBarn": [("Hay", -5.0, 2.2, 0, 90), ("=hide:Hay", -4.8, 2.2, .2, 90, (5, 3.6, 3.4))],
+    "Church": [("Pew", e * 7.2, y, 0, 180) for y in (15.4, 20.4, 25.4, 30.4) for e in (-1, 1)]
+              + [("Altar", 0, 45.0, .55, 0), ("=hide:Altar", 0, 47.65, .55, -90, (1.5, 5.4, 3.6)), ("Confessional", -10.0, 43.6, .55, 90), ("Crib", 9.2, 10.6, 0, -90), ("PaintChest|hide", -5.6, .6, 0, 90),
                  ("=lamp|lantern", 0, 18.9, 15.6, 0), ("=lamp|lantern", 0, 32.1, 15.6, 0), ("=lamp|lantern", 4.6, 4.6, 12.0, 0)],
 }
 

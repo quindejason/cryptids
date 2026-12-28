@@ -6,7 +6,7 @@
 2. **Tasks further apart:** `APART` in `Scenarios/Krampus` up from 105, nothing near where people start.
 3. **Presents, boots and shrines are unmarked until somebody has seen them,** and then only for that person. He keeps seeing where work is open.
 4. **The bowls of sweets go** (off since 26 Dec, now out of the code and the map's props). He has: birch, chain, Naughty List, costume/bells, hand bell against him.
-5. **The Naughty List** (second ability) is built only here until Brady has said yes to the list of 28 Dec, 04:06 ET. It sits in files of its own and can be taken out with one line.
+5. **The Naughty List** (second ability): Brady's list of 28 Dec says build it. Whoever slipped at a task last stands on it, always one name. They are told at once. For six seconds he sees them through walls, and his bells ring so loud that everybody knows where he is. Nobody has slipped yet = the button is grey. Cooldown 32 s to start with.
 6. **No water:** stream and pond are frozen, nothing to change for the water rules.
 
 ## Done / open
@@ -22,8 +22,10 @@ See the list at the end, newest first.
 - [x] Night slightly darker, sweets taken out, fewer and larger props.
 - [x] The Naughty List, server side (`Game/Naughty`, `Config.Cryptids.Krampus.Second`).
 
+- [x] Furniture: 27 small pieces out (chairs, stools, crates, sacks, cradle, font), beds, tables and stoves away from doors and vault windows. Checked on floor plans worked out from the real walls: he gets to 83 to 94 % of the floor of every house.
+
 **Open:**
-- [ ] Furniture against the wider openings, looks inside, light strings against the taller houses, upload, new ids in `krampus-map.md`
+- [ ] Looks inside, light strings against the taller houses, upload, new ids in `krampus-map.md`
 - [ ] The Naughty List: scroll, animation, sound (in work). Its button waits for the shared slot for second abilities
 - [ ] Chain, attack, finisher (after the list)
 - [ ] From the shared pieces: skill check in filling the boots, loud bells, round times, hand bell in the containers
