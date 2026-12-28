@@ -479,6 +479,10 @@ end
 -- quiet: a pounce asks again and again, and only what it really catches counts.
 function Combat.attack(c, quiet, low)
 	local now = os.clock()
+	if c.burrow then -- under the snow this key brings him up
+		Combat.Second.Yeti.stop(c)
+		return false
+	end
 	if not canAct(c, now) or now < c.attackAt or c.gliding or c.mask then
 		return false
 	end
@@ -647,6 +651,8 @@ end
 -- Mothman rises, and comes down on somebody (Game/Dive)
 local Dive = require(script.Parent.Dive)(Combat, { cast = cast, begins = begins, lands = lands, setReady = setReady, hurt = hurt, kill = startKill })
 Abilities.Mothman = Dive.rise
+-- The second abilities, one module each: start(c), true if he really does it, and stop(c), the same key again
+Combat.Second = { Yeti = require(script.Parent.Burrow)(Combat, { cast = cast, begins = begins, lands = lands, setReady = setReady }) }
 
 local WAVE = 90 -- studs a second, like the dust in Client/Effects
 local LATE = 0.25 -- seconds: a player's jump arrives here late

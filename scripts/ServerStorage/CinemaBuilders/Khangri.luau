@@ -939,8 +939,8 @@ return function(centre, id)
 			f:raise(b:pick({ "RockSnow1", "RockSnow3" }), b:at(x, z, b:r(0, 360), -0.5 * s), { s = s })
 			b:clear(x, z, 10)
 		end)
-		patch(46, 4, function(x, z)
-			return way(x, z) > 1 -- never on a path
+		patch(46, 7, function(x, z)
+			return way(x, z) > 3 -- never on a path, nor into anything that stands there
 		end, function(x, z)
 			drift(x, z, b:r(0.9, 1.5), b:r(0.6, 1))
 		end)
