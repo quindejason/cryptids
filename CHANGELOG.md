@@ -1419,3 +1419,13 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-27 19:42 ET | bradyf81's Claude (max quality)
 **El Silbón's attacks after the change in 534:** 47 at boats, benches and graves, at most 2.4 studs up; hits on survivors at 4 and 10 studs land. No script errors. The other monsters are still untested.
+
+### 2026-12-27 21:28 ET | bradyf81's Claude (max quality)
+**Version 537, saved as "Good to publish", not published. First part of the picture check** (list: `method/builds/picture-check.md`).
+- **El Silbón's open sack:** the bones stood on end, from above only their round ends showed. They lie across each other now (`Moves/ElSilbon`, `art/source/el-silbon/moves.py`).
+- **His finisher:** the camera went through the hollow sack on its way back into his eyes. His body and the sack are gone before it gets there (`Client/KillCam`).
+- **While he counts** the maize right before his eyes turns nearly invisible, on his screen only (`Client/KillCam`).
+- **The mark of the last blow** is gone before the kill camera pulls out (`Client/Hud`).
+- **Rope posts on the Wendigo's map:** 93 snow pieces are drawn from below as well.
+- **Publishing alone:** every tested state is saved as "Good to publish" from now on (`method/PUBLISHING.md`).
+- **Tested:** two finishers and two abilities in a playtest, no script errors. **Not tested:** real players, phone, controller.

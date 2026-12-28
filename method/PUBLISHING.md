@@ -6,6 +6,10 @@ For whoever publishes. A publish needs the owner's clear yes for that release (`
 1. Rounds from both sides, small and full lobby, phone size, test switches off. Write down what was not tested.
 2. A backup in the place, and the version number in `STATE.md`.
 
+3. **The owner can click it alone** (Brady, 27 Dec 2026: "make it so i can click publish myself Incase u run out of usage"). Every tested state is saved with a name that starts with "Good to publish".
+   Newest entry in Window > Version History starts with that = safe. Anything newer without it = somebody was in the middle of a change: restore the newest "Good to publish" one (Creator Dashboard >
+   the game > Configurations > Places > the place > Version History > Restore, with Studio closed), open the place, publish. Restoring alone publishes nothing.
+
 ## After, the same day: the text on the game's page
 **Brady, 27 Dec 2026, about the description: "Yes keep updating it as we update the game".** Part of every publish, not an extra.
 1. Open a new server and see that the new version really runs.
