@@ -1,6 +1,6 @@
 # The Wendigo's map: colour, light, life
 
-27 Dec 2026, bradyf81's Claude, in its own test copy. **Not in the shared place, not published, not judged by Brady yet.** Pictures: `art/light/wendigo-before-after.jpg`. The rules behind it: [`../light-and-life.md`](../light-and-life.md).
+27 Dec 2026, bradyf81's Claude. **Live since 27 Dec, 23:00 ET, version 556. Not judged by Brady yet.** Pictures: `art/light/wendigo-before-after.jpg`. The rules behind it: [`../light-and-life.md`](../light-and-life.md).
 
 ## What was wrong
 In the storm every lamp and window came out grey, white or pink. Reasons, found by switching things live:

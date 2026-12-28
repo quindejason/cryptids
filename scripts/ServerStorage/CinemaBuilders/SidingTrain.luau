@@ -292,6 +292,7 @@ return {
 	HandCar = {
 		{ "solid", 0, 1.6, 0, 7, 2.6, 6 },
 	},
+	HandCarLever = {},
 	Truck = {
 		{ "solid", 0, 1.3, 0, 6.2, 2.6, 6.4 },
 	},

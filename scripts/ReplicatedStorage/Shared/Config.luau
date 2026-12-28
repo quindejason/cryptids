@@ -314,7 +314,7 @@ Config.Cryptids.ElSilbon = {
 	Case = "He whistles seven notes. If they sound close, he is far away.",
 	Win = "They buried his father and gave him back his whistle. He counted once more, and one was missing.",
 	Lose = "In the morning there was a new sack of bones to count.",
-	Closing = 8, -- seconds of the closing film: Client/Closings/ElSilbon
+	Closing = 10.5, -- seconds of the closing film: Client/Closings/ElSilbon
 	Deed = true, -- nobody leaves, he is driven out: the end screen says "survived", not "escaped"
 	Film = 57.6, -- Cinema/Films/ElSilbon: both jobs, the bones and the chimes with his tune
 }

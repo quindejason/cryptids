@@ -666,8 +666,25 @@ def CarSide():                              # 4 wide, 10 high: boards that stand
     return [s]
 
 
+PUMP = 4.5                                   # how high the handcar's lever turns
+
+
+def _lever(s, z, tilt):                      # the beam with a bar at each end, as it tips by tilt degrees
+    a = math.radians(tilt)
+    s.box((.3, 6.6, .36), (0, 0, z), LOG, X(tilt))
+    for y in (-3.2, 3.2):
+        s.tube([(-1.3, y * math.cos(a), z + y * math.sin(a) + .02), (1.3, y * math.cos(a), z + y * math.sin(a) + .02)], .1, LOG, 6)
+
+
 @prop
-def Handcar():                              # the crew's pump car
+def HandcarLever():                          # by itself, level, turning about 0,0,0: the game rocks it (Client/Work, kind "rock")
+    s = Shape("HandcarLever_Solid", 5)
+    _lever(s, 0, 0)
+    return [s]
+
+
+@prop
+def Handcar(lever=True):                     # the crew's pump car
     s = Shape("Handcar_Solid", 5)
     for x in (-1, 1):
         for y in (-2.2, 2.2):
@@ -681,10 +698,13 @@ def Handcar():                              # the crew's pump car
     for x in (-.8, .8):
         s.tube([(x, -1.1, 1.8), (x * .55, 0, 4.4)], .12, LOG, 5)
         s.tube([(x, 1.1, 1.8), (x * .55, 0, 4.4)], .12, LOG, 5)
-    s.box((.3, 6.6, .36), (0, 0, 4.5), LOG, X(9))
-    for y, z in ((-3.2, 4.0), (3.2, 5.05)):
-        s.tube([(-1.3, y, z), (1.3, y, z)], .1, LOG, 6)
+    if lever:
+        _lever(s, PUMP, 9)
     return [s]
+
+
+def HandcarDeck():
+    return Handcar(False)
 
 
 if __name__ == "__main__":

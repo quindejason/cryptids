@@ -23,6 +23,7 @@ local STAND = { Closet = true, Latrine = true } -- everywhere else on their knee
 local FLAT = 3.4
 local SEES = 44 -- studs. From further off nothing is noticed
 local AGAIN = 25 -- seconds until the same one can go back into the same place
+local UP = Vector3.new(0, 3, 0) -- the middle of somebody who stands on the ground
 
 local Hides = {}
 Hides.__index = Hides
@@ -37,16 +38,28 @@ function Hides.new(kit)
 		local kind = part:GetAttribute("Kind") or "Closet"
 		local h = { part = part, kind = kind, name = Names[kind] or kind, last = {} }
 		self.all[i] = h
-		h.task = kit:task(part, {
-			action = "Hide", object = h.name, hold = 0.2, range = 5.5 + math.min(part.Size.X, part.Size.Z) / 2, extra = true,
-			why = "Not here again so soon",
-			can = function(a)
-				return not h.who and not a.hidden and os.clock() > (h.last[a] or 0) and not a.working and not a.chained
-			end,
-			done = function(a)
-				self:enter(h, a)
-			end,
-		})
+		local range = 5.5 + math.min(part.Size.X, part.Size.Z) / 2
+		local function prompt(off)
+			return kit:task(part, {
+				action = "Hide", object = h.name, hold = 0.2, range = range, off = off, extra = true,
+				why = "Not here again so soon",
+				can = function(a)
+					return not h.who and not a.hidden and os.clock() > (h.last[a] or 0) and not a.working and not a.chained
+				end,
+				done = function(a)
+					self:enter(h, a)
+				end,
+			})
+		end
+		-- Long places: from their opening the middle is out of reach. The prompt moves there, and a hollow log has one at each end
+		local way = part:GetAttribute("Out").Position + UP - part.Position
+		local short = way.Magnitude + 1 - range
+		local flat = way * Vector3.new(1, 0, 1)
+		local off = short > 0 and flat.Magnitude > 0.1 and part.CFrame:VectorToObjectSpace(flat.Unit * short) or nil
+		h.task = prompt(off)
+		if off and kind == "Log" then
+			prompt(-off)
+		end
 	end
 	Combat.pull = nil
 	if #self.all > 0 then

@@ -414,7 +414,7 @@ local function stepMark()
 		end
 		later = nil
 	end
-	local t = (os.clock() - markAt) / 0.42
+	local t = (os.clock() - markAt) / (markRed and 0.2 or 0.42) -- the last blow: gone before the camera is out of its eyes, or it hangs on its own back
 	for i, s in strokes do
 		local a = math.rad(i * 90 - 45)
 		local r = 17 + 13 * (1 - math.clamp(t * 4, 0, 1)) ^ 2 + 5 * math.clamp(t, 0, 1)

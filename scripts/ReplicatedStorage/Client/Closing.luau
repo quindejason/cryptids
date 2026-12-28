@@ -102,6 +102,19 @@ function Closing.play(id, how)
 		end
 		return out
 	end
+	-- words and keys of the hunt have no place in it. Hud goes by itself (Eyes.shot)
+	local screens = {}
+	for _, name in { "Calls", "Cues", "Senses", "Warn", "WarnEdge", "Faces" } do
+		local gui = game:GetService("Players").LocalPlayer.PlayerGui:FindFirstChild(name)
+		if gui then
+			table.insert(screens, gui)
+		end
+	end
+	local function show(on)
+		for _, gui in screens do
+			gui.Enabled = on
+		end
+	end
 	function stage.each(fn)
 		from = os.clock()
 		RunService:BindToRenderStep("CryptidsClosing", Enum.RenderPriority.Camera.Value - 2, function()
@@ -110,12 +123,14 @@ function Closing.play(id, how)
 				if mine == playing then
 					RunService:UnbindFromRenderStep("CryptidsClosing")
 					Eyes.shot = nil
+					show(true)
 				end
 				for _, d in things do
 					d:Destroy()
 				end
 				return
 			end
+			show(false)
 			Eyes.shot = fn(t)
 		end)
 	end

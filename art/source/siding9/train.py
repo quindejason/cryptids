@@ -232,9 +232,15 @@ def Tender():
 
 @prop
 def HandCar():
-    h = _old("Handcar", "HandCar", 613)
+    h = _old("HandcarDeck", "HandCar", 613)
     h.note("solid", (0, 0, 1.6), (7, 6, 2.6))
     return h.shapes()
+
+
+@prop
+def HandCarLever():
+    """The pump lever of HandCar, level, its middle at 0,0,0. On the car it sits 4.5 up."""
+    return _old("HandcarLever", "HandCarLever", 616).shapes()
 
 
 @prop
@@ -286,7 +292,7 @@ def Track():
 
 
 forge.SHADE[""] = dict(ground=True, reach=5.0, dirt=.4, mud=(.60, .62, .66), wet=.35, low=0.0)
-for _n in ("CookCar", "BoxCar", "StoreCar", "Caboose", "Loco", "Tender", "HandCar", "Truck", "Track"):
+for _n in ("CookCar", "BoxCar", "StoreCar", "Caboose", "Loco", "Tender", "HandCar", "HandCarLever", "Truck", "Track"):
     forge.SHADE[_n] = dict(ground=True, reach=4.0, dirt=.35, mud=(.60, .62, .66), wet=.3, low=-.8)
 VIEWS = {"Loco": ((-1, -.9, .3),), "CookCar": ((-.5, -1, .3), (.6, 1, .25)), "Caboose": ((-1, -.8, .35),)}
 

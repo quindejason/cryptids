@@ -147,7 +147,12 @@ Kinds.heap = {
 			w.heaps[i] = m
 		end
 		w.lands = {}
-		if s.feed then
+		w.aim = s.into and (w.on.CFrame * CF(s.into)).Position or w.on.Position - V3(0, s.deep or 0, 0)
+		if s.pile then -- out of a heap that lies there on the map
+			for i = 1, s.n do
+				w.lands[i] = floor((w.on.CFrame * CF(s.pile)).Position + V3(0.9 * math.cos(i * 2.4), 0, 0.7 * math.sin(i * 2.4)), w.on.Position.Y - 4.4) + V3(0, 0.7, 0)
+			end
+		elseif s.feed then
 			local mid, side = w.on.Position, w.pane.RightVector
 			local near = mid - w.pane.LookVector * V3(1, 0, 1) * 2.6
 			for i = 1, s.n do
@@ -165,7 +170,7 @@ Kinds.heap = {
 			local f = i <= done and 1 or i == done + 1 and flow or 0
 			if s.feed then
 				if m then
-					m:PivotTo(f > 0 and f < 1 and CF(w.lands[i]:Lerp(w.on.Position - V3(0, s.deep or 0, 0), smooth(f)) + V3(0, 1.4 * math.sin(f * pi), 0)) * CFrame.Angles(i + 4 * f, i * 2.1, 0) or GONE)
+					m:PivotTo(f > 0 and f < 1 and CF(w.lands[i]:Lerp(w.aim, smooth(f)) + V3(0, 1.4 * math.sin(f * pi), 0)) * CFrame.Angles(i + 4 * f, i * 2.1, 0) or GONE)
 				end
 			else
 				local from, k = w.on.Position + V3(0, 0.1, 0), math.min(1, f * 1.15)
@@ -232,6 +237,86 @@ Kinds.glow = {
 
 -- Nothing of its own: the scenario moves the bell, the gate, the chime.
 Kinds.none = { begin = function() end, step = function() end }
+
+-- A lever that goes to and fro: with each good tap its other end comes down. s = { lever = the name of its model, beside the thing; tilt = degrees from end to end }
+Kinds.rock = {
+	begin = function() end,
+	step = function(w, s, done, flow)
+		local m = w.lever
+		if not (m and m.Parent) then
+			for _, d in w.on.Parent:GetDescendants() do
+				if d.Name == s.lever and d:IsA("Model") then
+					m = d
+				end
+			end
+			w.lever = m
+			if not m then
+				return
+			end
+			rests[m] = rests[m] or m:GetPivot()
+		end
+		m:PivotTo(rests[m] * CFrame.Angles(0, 0, math.rad(-s.tilt) * (0.5 - 0.5 * math.cos(pi * (done + flow)))))
+	end,
+}
+
+-- What hangs there and is struck (a chime, a row of bells): it swings out and hangs still again, always exactly as the map has it.
+-- s = { hangs = the name of its parts, in the thing; top = how far over the thing's middle they hang; size = radians; loose = how much they differ;
+--       row = studs from one bell to the next: each good tap strikes the next one, the largest first. Without it all of them swing at once }
+local swinging = {} -- part -> { from, top, size, left }
+local function angle(g, t)
+	return g.size * math.exp(-1.7 * t) * math.sin(7 * t) + g.left * math.exp(-6 * t)
+end
+local function strike(w, s, n)
+	local parts, largest = {}, nil
+	for _, p in w.on:GetChildren() do
+		if p.Name == s.hangs and p:IsA("BasePart") then
+			rests[p] = rests[p] or p:GetPivot()
+			table.insert(parts, p)
+			if not largest or p.Size.Magnitude > largest.Size.Magnitude then
+				largest = p
+			end
+		end
+	end
+	local function along(p)
+		return w.on.CFrame:PointToObjectSpace(rests[p].Position).X
+	end
+	local from = s.row and largest and along(largest)
+	for i, p in parts do
+		if not s.row or math.abs(math.abs(along(p) - from) - (n - 1) * s.row) < s.row * 0.4 then
+			local old = swinging[p]
+			swinging[p] = {
+				from = os.clock(),
+				top = w.on.CFrame * CF(s.row and along(p) or 0, s.top, 0),
+				size = s.size * (1 + (s.loose or 0) * ((i * 0.37) % 1)),
+				left = old and angle(old, os.clock() - old.from) or 0,
+			}
+		end
+	end
+end
+RunService.PreRender:Connect(function()
+	for p, g in swinging do
+		local t = os.clock() - g.from
+		if t > 2.8 or not p.Parent then
+			swinging[p] = nil
+			p:PivotTo(rests[p])
+		else
+			p:PivotTo(g.top * CFrame.Angles(angle(g, t), 0, 0) * g.top:Inverse() * rests[p])
+		end
+	end
+end)
+Kinds.swing = {
+	begin = function(w)
+		local n = math.floor(w.goal * w.all + 0.5)
+		w.struck = n > 1 and n or 0
+	end,
+	step = function(w, s)
+		local n = math.floor(w.goal * w.all + 0.5)
+		if n > w.struck then
+			strike(w, s, n)
+		end
+		w.struck = n
+	end,
+}
 
 ---------------------------------------------------------------- everything somebody has begun
 local seen = {} -- part -> w

@@ -512,6 +512,7 @@ function On.Flare(who, hit)
 		if mine(hit) then
 			Story.flash = 1
 			Eyes.shake = 1
+			Hud.hint("A flare blinds you. It passes in a moment") -- its head hangs and it can't move: without a word that looks like a bug
 		end
 	elseif mine(who) then
 		Hud.hint("The flare missed")

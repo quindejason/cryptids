@@ -1,6 +1,6 @@
 # Krampus's village, remade
 - **Made by, and when:** bradyf81's Claude (maps), started 2026-12-26
-- **Status:** in the shared place since version 440 (26 Dec 2026, 14:36 ET), not published. The old village is in `ServerStorage.Backup_2026-12-26_KrampusMap`, its builder also in `archive/scripts/Krampus-first-map.luau`.
+- **Status:** in the shared place since version 440 (26 Dec 2026, 14:36 ET), live from 492 to 556, out of the draw since. The old village is in `ServerStorage.Backup_2026-12-26_KrampusMap`, its builder also in `archive/scripts/Krampus-first-map.luau`.
 - **What our users said about it:** Brady, 26 Dec 2026, about all maps: "Most maps look kinda bad and are kinda broken in some places, do a map redesign and make it high ass quality". And: "Ik I give u all these ideas and direction, but u can go ahead na make executive decisions based on ur your extensive research". Earlier wishes, passed on: the woodpile's logs and its lantern cut through each other, the boots look like wood.
 - **What follows is our own design, not Brady's words.**
 

@@ -18,6 +18,14 @@ function Films.Train(stage)
 	stage.cloud(stack, Color3.fromRGB(58, 58, 64), 22, 11, 16, 3)
 	local flakes = stage.cloud(drift, Color3.fromRGB(226, 234, 246), 0, 13, 30, 1.6)
 	Sounds.at("TrainWhistle", stack.Position, 1, 900)
+	-- The drift is ground, and the engine went through it as if it weren't there (Brady, 27 Dec 2026: "the train drives thru a rock"). Now it goes
+	-- to pieces in front of the engine, on this screen only, and is back when the film is over
+	local ground, dug = workspace.Terrain, -84
+	local where = Region3.new(stage.at(-132, -4, -12), stage.at(-80, 20, 20))
+	local what, full = ground:ReadVoxels(where, 4)
+	stage.own({ Destroy = function()
+		ground:WriteVoxels(where, 4, what, full)
+	end })
 	local puff = 0.5
 	stage.each(function(t)
 		local go = V3(-2.6 * math.max(0, t - 0.5) ^ 2, 0, 0)
@@ -28,30 +36,40 @@ function Films.Train(stage)
 			r[1]:PivotTo(r[2] + go)
 		end
 		stack.Position, drift.Position = stage.at(-90.6, 17, 0) + go, stage.at(-97, 7, 0) + go
-		flakes.Rate = go.X < -0.5 and go.X > -36 and 95 or 0
+		while dug > -126 and dug > -101 + go.X do
+			ground:FillBlock(CF(stage.at(dug - 2, 8.7, 3.5)), V3(4, 14, 19), Enum.Material.Air)
+			dug -= 4
+		end
+		flakes.Rate = go.X < -0.5 and go.X > -30 and 170 or 0
 		if t > puff then -- quicker and quicker
 			puff = t + math.max(0.2, 0.85 - t * 0.13)
 			Sounds.at("Steam", stack.Position, 0.5, 260, 1.5)
 		end
-		return CFrame.lookAt(stage.at(-96 - 1.2 * t, 9, 29 - 1.1 * t), -- in front of the pine that stands at z 31
+		return CFrame.lookAt(stage.at(-96 - 1.2 * t, 12, 29 - 1.1 * t), -- in front of the pine that stands at z 31
 			 stage.at(-79, 9, 0) + go * 0.62)
 	end)
 end
 -- the handcar rolls east into the storm, with everybody who reached it
 function Films.Cart(stage)
 	local parts = {}
+	local lever = stage.map.Props.Cart:FindFirstChild("Lever") -- it rocks with the two who pump. At rest it tips by 9 degrees (CinemaBuilders/Handcar)
+	local hub = lever and lever:GetPivot()
 	for _, d in stage.map.Props.Cart:GetDescendants() do
 		if d:IsA("BasePart") then
 			d.CanCollide = false
-			table.insert(parts, { d, d.CFrame })
+			table.insert(parts, { d, d.CFrame, lever and d.Parent == lever and hub:ToObjectSpace(d.CFrame) or nil })
 		end
 	end
-	local riders = stage.riders({ CF(229.6, 0, 0) * ANG(0, -math.pi / 2, 0), CF(234.4, 0, 0) * ANG(0, math.pi / 2, 0), CF(230.4, 0, 2.2) * ANG(0, -1.2, 0), CF(233.6, 0, -2.2) * ANG(0, -1.8, 0) }, stage.at(0, 4.1, 0).Y)
+	-- two pump, the other two stand at the sides with their backs to them and keep watch: four people take all four sides of the deck, or they stand inside each other
+	local riders = stage.riders({ CF(229.2, 0, 0) * ANG(0, -math.pi / 2, 0), CF(234.8, 0, 0) * ANG(0, math.pi / 2, 0), CF(232, 0, 2.7) * ANG(0, math.pi, 0), CF(232, 0, -2.7) }, stage.at(0, 4.1, 0).Y)
+	local moon = stage.point(Vector3.one, stage.at(238, 9, 5)) -- on their faces, they come toward us
+	local fill = Instance.new("PointLight")
+	fill.Color, fill.Range, fill.Brightness, fill.Shadows, fill.Parent = Color3.fromRGB(186, 200, 224), 22, 0.8, false, moon
 	local creak = 0.4
 	stage.each(function(t)
-		local go = V3(0.62 * math.max(0, t - 0.4) ^ 2, 0, 0)
+		local go = V3(0.4 * math.max(0, t - 0.4) ^ 2, 0, 0)
 		for _, p in parts do
-			p[1].CFrame = p[2] + go
+			p[1].CFrame = (p[3] and hub * ANG(0, 0, 0.22 * math.sin(t * 6) - 0.157) * p[3] or p[2]) + go
 		end
 		for i, r in riders do -- up and down, as they pump
 			r[1]:PivotTo((r[2] + go) * CF(0, i <= 2 and -0.25 + 0.25 * math.sin(t * 6 + i * math.pi) or 0, 0) * ANG(i <= 2 and -0.16 + 0.16 * math.sin(t * 6 + i * math.pi) or 0, 0, 0))
@@ -60,8 +78,9 @@ function Films.Cart(stage)
 			creak = t + math.max(0.35, 0.8 - t * 0.08)
 			Sounds.at("Winch", stage.at(232, 4, 0) + go, 0.5, 200, 1.3)
 		end
-		return CFrame.lookAt(stage.at(226.5 + 0.35 * t, 7.2 + 0.2 * t, 11 - 0.7 * t), -- past the lamp at x 224
-			 stage.at(232, 5.4, 0) + go * 0.9)
+		moon.Position = stage.at(238, 9, 5) + go
+		-- from ahead: the other way the rails run into the hill at the edge of the map
+		return CFrame.lookAt(stage.at(246.5 + 1.2 * t, 6.4, 7 + 0.35 * t), stage.at(232, 6, 0) + go)
 	end)
 end
 Films.Dawn = Films.Train -- the last one held out: the crew came back for them

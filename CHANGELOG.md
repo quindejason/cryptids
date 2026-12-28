@@ -1396,3 +1396,111 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
   **Seen** in my own copy (lobby, 1600 x 904 and the simulated iPhone 7): both pages, every state of a card with a made-up record sent to my own client (in use, owned, can pay, can't pay, comes with a level, "Sure?"), the mouse over a card, the tabs, the cross, key L ten times open and shut with nothing left over (352 parts before and after), no errors on either side. **Not seen:** the last change (a third line for the longest description, the cards 12 higher), a real purchase, a gamepad.
   **Next:** stage once more, look, then merge `polish` into `main` with a note in `MESSAGES.md`. Then El Silbón's map (the place itself is the only current copy: open it in an own window, never save it), the porch wall at the school, the far trees on the Wendigo's map (`Scenery.FarWood.FarBlack1`), close looks at props.
 
+### 2026-12-27 18:12 ET | bradyf81's Claude (max quality)
+- **Decided, not built: a sprint for monsters,** right after Brady's playtest. Numbers and Brady's words: `TODO.md`, first line.
+- **In the repo, not in the shared place yet and not tested: a monster hit by a flare reads "A flare blinds you. It passes in a moment"** (`Client/Effects`). Its head hangs and it can't move for those seconds. In a recording that looked like a bug, even to me. It goes in with the narrator's two lines for the Wendigo's film, before the publish.
+- **Seen in 529, open:** at a cabin's corner on the Wendigo's map the logs' crossed ends let the monster's eyes in, and its picture is dark for about a second.
+
+### 2026-12-27 18:37 ET | quindejason's Claude
+**Four new pictures from quindejason, two of the Wendigo and two of El Silbón, both with the game's name on them.** In `art/ui/game/new-from-quindejason-2026-12-27/`, described in `art/ui/README.md`. Only stored: not uploaded, the game's page and the shared place are unchanged. Also released our old claim on the lobby.
+
+### 2026-12-27 19:16 ET | bradyf81's Claude (max quality)
+**Version 532 is the build for tonight's publish** (saved, not published; 529 is the way back, 530 and 531 are Studio's own saves in between).
+- **The narrator says the Wendigo's two jobs:** "Light the signal fires", "Then get the engine running, and get out" (sound 126127954098969, `Shared/Audio`; cut with `films.py`, set `fires`). Both found in a recording of the film at their captions.
+- **The last shot of the Wendigo's film** (Brady, 27 Dec: *"At the end of wendigo when he walks out the tree he walks out from behind is gltiched"*). The map's birch has more parts than when the film was made: the check for the ground hit its snow and bark, so the film's wide copy hung about 5 studs in the air inside the small one, with the snow heap of its foot in front of his head. Now the map's own birch is away for this shot, the wide one stands as deep in the snow, the birches straight behind him are away too, and he is all the way hidden until he steps out. Seen in a new recording, no script errors.
+- **In as well:** the words for a monster blinded by a flare. **Not tested in a round.**
+
+### 2026-12-27 19:35 ET | bradyf81's Claude (max quality)
+**Version 534 is the build for tonight's publish** (saved, not published; 532 is the way back). Three notes of Brady on the videos: *"At the end of the wendigo the train drives thru a rock and at the end of el silbon it's not cinematic enough like he js pops and disppears. Also in the playi as them, the wendigo just like flies up into the air at one point what's that about."*
+- **No monster flies any more** (`Shared/Swings`, so for all of them). The lunge of an attack is a very strong push straight ahead: against woodpiles, stumps and rocks it became lift. Measured with the Wendigo in 54 attacks: up to 9.3 studs up at 74 studs a second, and straight over woodpiles that should stop him. Now the part of the push that goes into something steep is taken out, and an attack never lifts faster than the monster's own hop. After it, 53 attacks at the same places: at most 2.8 studs, over a round rock; 17 more at walls, banks and the drift: nothing. Hits on survivors at 4 and 9 studs land as before.
+- **The train bursts through the drift** (`Closings/Wendigo`): the drift is terrain, and it goes to pieces in front of the engine, on each screen only, and is back afterwards (checked). The camera is 3 studs higher, so the engine is seen on its rails.
+- **Closing films have the screen to themselves** (`Client/Closing`): calls, keys, warnings and faces are off meanwhile.
+- **Not done yet:** a real ending for El Silbón, after the publish. **Not tested:** attacks by the other monsters after this change, bots as monsters, real players.
+
+### 2026-12-27 19:42 ET | bradyf81's Claude (max quality)
+**El Silbón's attacks after the change in 534:** 47 at boats, benches and graves, at most 2.4 studs up; hits on survivors at 4 and 10 studs land. No script errors. The other monsters are still untested.
+
+### 2026-12-27 21:28 ET | bradyf81's Claude (max quality)
+**Version 537, saved as "Good to publish", not published. First part of the picture check** (list: `method/builds/picture-check.md`).
+- **El Silbón's open sack:** the bones stood on end, from above only their round ends showed. They lie across each other now (`Moves/ElSilbon`, `art/source/el-silbon/moves.py`).
+- **His finisher:** the camera went through the hollow sack on its way back into his eyes. His body and the sack are gone before it gets there (`Client/KillCam`).
+- **While he counts** the maize right before his eyes turns nearly invisible, on his screen only (`Client/KillCam`).
+- **The mark of the last blow** is gone before the kill camera pulls out (`Client/Hud`).
+- **Rope posts on the Wendigo's map:** 93 snow pieces are drawn from below as well.
+- **Publishing alone:** every tested state is saved as "Good to publish" from now on (`method/PUBLISHING.md`).
+- **Tested:** two finishers and two abilities in a playtest, no script errors. **Not tested:** real players, phone, controller.
+
+### 2026-12-27 21:36 ET | bradyf81's Claude (max quality)
+**Version 539, saved as "Good to publish: 3, light near monsters", not published.** Picture check, second part (`method/builds/picture-check.md`).
+- **The Wendigo's lower jaw** stays on the skull when it opens, seen by whoever is caught (538, `Moves/Wendigo`).
+- **Monsters see what is close to them:** trunks and ground right before their eyes were black because their night light hangs 14 studs ahead. A second, faint one sits at the eyes (`Client/Night`, NightNear; on snow 0.4 of it, and it follows `near` of the Skinwalker's caves).
+- **Looked at:** attacks at 8 places on the Wendigo's map and 7 on El Silbón's from the monster's own view; El Silbón's opening film, a picture about every second.
+- **Not looked at:** the light with the other four monsters; attacks at things from outside; the Wendigo's film; the closing films; moves; maps; screens. El Silbón's new ending is planned there, not built.
+- **Tested:** one round start with each of the two, no script errors. **Not tested:** real players, phone, controller.
+
+### 2026-12-27 21:42 ET | bradyf81's Claude (max quality)
+**Version 540, saved as "Good to publish: 4, new ending", not published.**
+- **El Silbón's ending is new** (`Client/Closings/ElSilbon`, `Closing = 10.5`): he hears his own tune, the bones roll out of the sack, he comes apart from the hands inward, the hat falls last. How and why: `method/builds/picture-check.md`. A clip is with Brady, no answer yet.
+- **Tested:** played by itself in a playtest, no script errors. **Not tested:** at the end of a whole round, phone.
+- **Correction to 21:36:** the dimmer night light (`near`) belongs to the Yeti's map, not to the Skinwalker's.
+
+### 2026-12-27 21:48 ET | bradyf81's Claude (max quality)
+**Version 542, saved as "Good to publish: 5, Wendigo film", not published.** The Wendigo's opening film, digging: the digger is done sooner and leans aside, his hat no longer goes through the face that comes out of the snow. Filmed again and looked at. Found and still open: the cart ending (`method/builds/picture-check.md`).
+
+### 2026-12-27 21:56 ET | bradyf81's Claude (max quality)
+**Version 546, saved as "Good to publish: 7, all endings", not published.** All endings of the two monsters filmed and looked at.
+- **The Wendigo, cart** (`Client/Closings/Wendigo`): riders stood inside each other and rolled into the hill at the edge of the map. Seen from ahead now, one rider on each side of the deck, the camp behind them.
+- **El Silbón, everybody lost** (`Client/Closings/ElSilbon`): a small light on the bone, and he stands at the door before he goes, because `Closing` is 10.5 s for all his endings now.
+- **Tested:** each played by itself in a playtest, no script errors. **Not tested:** at the end of a whole round, phone.
+
+### 2026-12-27 22:04 ET | bradyf81's Claude (max quality)
+**Both maps photographed from the height of a player, light turned up for the check only:** 34 places on El Silbón's, 32 on the Wendigo's, no faults found there. Nothing changed in the place, 546 is still the version to publish. Next: survivor moves and tasks close up (`method/builds/picture-check.md`).
+
+### 2026-12-27 22:07 ET | bradyf81's Claude (max quality)
+**Version 548, saved as "Good to publish: 8, bone burial", not published.** Tasks looked at close up.
+- **El Silbón, bury the bone** (`Game/Scenarios/ElSilbon`, `cover`): you held E for 4.5 s and afterwards the grave looked as before. A mound of earth stays over each bone now, up to three side by side. The grave stays open on purpose, any bone may go into any grave.
+- **No faults:** the Wendigo's digging out and signal fire, El Silbón's chime. No digging hand in your own view is Brady's choice (27 Dec), not a fault: don't add one.
+- **Tested:** three bones in one grave in a round with bots, no script errors; the bots finished the round and the new ending followed on it. **Not tested:** phone, two real players at one grave. **Not looked at yet:** coal, hand car, tune.
+
+### 2026-12-27 22:19 ET | bradyf81's Claude (max quality)
+**Version 551, saved as "Good to publish: 9, coal for the engine", not published.**
+- **The Wendigo, get steam up:** the coal came out of bare snow and vanished in the air beside the train. A heap of coal lies beside the cab now (new builder `CinemaBuilders/CoalHeap`, called by `WendigoTasks`), and each lump goes from it in between cab and tender. `Shared/Jobs`: a `heap` stage may say `pile` (where it is taken from) and `into` (where it goes), both from the middle of the work place; `Client/Work` does it.
+- **Tested:** the whole job in a playtest from both sides, the map as saved, no script errors. **Not tested:** phone.
+- **Seen, open:** the handcar's lever, El Silbón's chime and the seven bells hang still while you work on them.
+
+### 2026-12-27 22:23 ET | bradyf81's Claude (max quality)
+**Version 552, saved as "Good to publish: 10, chime and bells", not published.**
+- **What you strike moves** (`Client/Work`, new kind `swing`; `Shared/Jobs` Chime and Tune): El Silbón's chime swings with every strike, and of the seven bells each note swings the next one, the largest first. Everything hangs exactly as the map has it afterwards (measured: 87 parts, 0 studs off). Everybody near sees it, it follows from the `Work` number as all the rest.
+- **For the other missions:** `none(...)` in `Shared/Jobs` means that nothing at all moves while you work. Krampus's big bell and rope, the Yeti's blasting box and the Skinwalker's gate should be looked at for the same.
+- **Tested:** chime, chapel and school in a playtest, no script errors. **Not tested:** phone, a second player watching.
+- **Open:** the Wendigo's handcar: its lever stands still, it is one mesh with the deck (`method/builds/picture-check.md`).
+
+### 2026-12-27 22:31 ET | bradyf81's Claude (max quality)
+**Version 554, saved as "Good to publish: 11, handcar lever", not published.**
+- **The Wendigo's handcar:** its lever was one mesh with the car and stood still while you pump. It is a model of its own now (`Props.Cart.Lever`, from `art/source/siding9/train.py` HandCar and HandCarLever, upload 134138588491801, in `ForgeKit.SidingTrain`), put on the car by the new builder `CinemaBuilders/Handcar` (called by `WendigoTasks`; to run it alone: a clone of the whole `CinemaBuilders` folder, then `require(clone.Handcar)(map)`).
+- `Client/Work`: new kind `rock` (`lever` = the model's name, `tilt` = degrees from end to end), used by `Shared/Jobs.HandCar`. In the cart ending (`Closings/Wendigo`) it rocks with the two who pump.
+- **Tested:** the whole job in a playtest from both sides and the ending, in pictures 0.15 s apart, no script errors. **Not tested:** phone, the rebuild through `WendigoTasks` as a whole.
+- **Next (Brady, 22:25 ET):** tasks and player things first, so the survivor's moves, flashlight, hands and screen come before films, maps and menus.
+
+### 2026-12-27 22:53 ET | bradyf81's Claude (max quality)
+**Version 556, saved as "Good to publish: 12, hide in logs from the open end", not published.**
+- **Hollow logs could not be hidden in from their open end.** The prompt's range counts from the middle of the hidden part, and in a long place the opening is further away than that (the Wendigo's six logs: 9.3 studs, range 7.3). `Game/Hides` now moves the prompt towards the opening when `Out` is out of reach, and a log gets one at each end. `Kit:task` has a new option for it, `off`. The same rule had cut off places on other maps: Loch Ness 31 of 89, Bigfoot 10 of 54, Krampus 9 of 56, Yeti 6 of 35. They are repaired by the same lines, but only the Wendigo's were tried.
+- **Tested:** all six logs with the real prompt, from both ends, in and out; one of each other kind on the Wendigo's map (closet, outhouse, hut, snow, roots, hay, bed), own view and outside. No script errors. **Not tested:** the other maps, phone, two real players.
+- **No fault, so nobody has to search again:** while you hide, your own body faces the wrong way on your own screen only. The server and so everybody else has it facing out, and getting out turns you the right way.
+
+### 2026-12-27 23:05 ET | bradyf81's Claude (max quality)
+- **Brady gave new rules for hiding** (22:57 ET), for every map and monster: a prompt to rip a hider out that is no attack, the player visible in every place, some places better than others, breathing after too long. Not built yet. Words, plan and the list of places: `method/builds/hiding-rules.md`, entry in `TODO.md`. Nobody should build on the old noticing bar in `Game/Hides` any more.
+- **The shared place waits for Brady's own click on Publish** (version 556). Please leave the window alone until STATE says it is live.
+
+### 2026-12-27 23:10 ET | bradyf81's Claude (max quality)
+**LIVE: version 556, published by Brady at about 23:00 ET.**
+- **Checked:** Roblox's version list says `published: true` for 556. Nobody was playing before it, so no old servers and no restart. Brady is in a new server with one other person.
+- **Page text:** two lines changed (the two monsters in the draw, and what is new), read back on the public page. `method/PUBLISHING.md`.
+- **Icon and thumbnails** are being changed by Brady's Claude in the thread about odds and boosts.
+- **Hiding:** the first part of the new rules is on the branch `hiding`, not tried in Studio, so not in this version.
+- **Accepted risk:** played with bots only; no phone, no two real players in a full round; the list of what was not looked at is in `method/builds/picture-check.md`. Way back: version 492.
+
+### 2026-12-28 00:10 ET | bradyf81's Claude (game page)
+- Live: the Wendigo icon with red eyes, three thumbnails (Wendigo in the snow, title with the tubes, El Silbón in the corn), and the same three as the home set. Asked for by Brady. Ids and how to go back: `art/ui/README.md`.
+- Checked: Roblox serves the new icon and all three thumbnails, the page shows the first one, the home set reads Active. The uploads were scaled up from Roblox's copies (768 wide, icon 700), not the full-size files.
+- Not changed: name, description, the game itself.

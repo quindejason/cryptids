@@ -129,17 +129,13 @@ return function(map)
 			p:Destroy()
 		end
 	end
-	local before = b.into
-	b.into = props
-	b:group("Cart", function()
-		f:raise("HandCar", b:cf(CART, 2.05, 0))
-	end)
-	b.into = before
+	require(script.Parent.Handcar)(map)
 	local lit = b:prop("StepLamp", V3(0.3, 0.3, 0.3), b:cf(-63.6, 10.6, 5.6), rgb(255, 172, 84), Enum.Material.SmoothPlastic, UNSEEN) -- the glow of the firebox on the coal
 	K.put("PointLight", { Color = rgb(255, 160, 84), Brightness = 1.6, Range = 15, Shadows = false }, lit)
 	b:prop("CartPlace", V3(1, 1, 1), b:cf(CART, 4.6, 0), rgb(255, 172, 84), Enum.Material.SmoothPlastic, UNSEEN)
 	b:prop("ExitCart", V3(26, 11, 22), b:cf(CART, 6, 0), rgb(255, 172, 84), Enum.Material.SmoothPlastic, UNSEEN)
 	b:prop("CoalPlace", V3(1, 1, 1), b:cf(-63.6, 5.2, 4.6), rgb(255, 172, 84), Enum.Material.SmoothPlastic, UNSEEN)
+	require(script.Parent.CoalHeap)(props.Parent)
 	b:prop("ExitTrain", V3(24, 14, 28), b:cf(-66, 7.5, 0), rgb(255, 172, 84), Enum.Material.SmoothPlastic, UNSEEN)
 	-- the line goes on through a cutting in the hill, or it would end in the snow twenty studs behind the handcar (its closing film looks that way)
 	-- (only with the voxel channels: FillBlock and WriteVoxels turn the ground of our own slots into plain grass for studs around)

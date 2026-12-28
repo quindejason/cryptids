@@ -136,7 +136,7 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 
 ## Uploading pictures to Roblox without a file picker (27 Dec 2026, tested)
 - **Studio's `open_cloud_invoke` uploads files from Brady's PC:** `POST /assets/v1/assets`, `assetType` "Image", the group as creator, then ask `/assets/v1/operations/<id>` for the asset id. The file has to be in a folder Studio may read. Nothing in the open place changes.
-- **Icon and thumbnails of the game:** `PATCH /assets/v1/assets/<placeId>?updateMask=icon` or `previews`, `bodyEncoding` "multipart". `previews` replaces the whole list. Read the old ids first and write them down.
+- **Icon and thumbnails of the game:** `PATCH /assets/v1/assets/<placeId>?updateMask=icon` or `previews`, `bodyEncoding` "multipart". `previews` replaces the whole list. Read the old ids first and write them down. Look at the operation it returns: "must be open use" means the picture is private and nothing changed. Upload it on the dashboard (Places > the place > Icon or Thumbnails) instead of opening it to everyone. Then `previews` accepts the new ids, and leaving an old one out takes it off the page without deleting it. (28 Dec 2026)
 - **Passes and products** need other permissions there. Use the dashboard.
 - **A pass can't be hidden** from Roblox's own Shop, a product can.
 - **From 3:2 to 16:9 without cutting heads or feet:** stretch only the outer edges, more and more towards the rim. Mirrored edges look like a pattern.
@@ -193,3 +193,5 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **A bench with "peace" also freezes a monster you play yourself.** Its ability then does nothing.
 - **Roblox's camera reads its own last picture before it adds the mouse.** Every tilt laid on `camera.CFrame` has to come off again before the next frame, or it adds up: a lean of 5 degrees turned the view to the ground in half a second. Log the pitch while the move runs, a single picture doesn't show it.
 - **Try every move of a player once with real keys.** The benches call the move and never saw this.
+- **A film that measures the ground at a tree, a rock or a house measures the thing itself as soon as the map gives it more parts.** Move the thing away first, then measure. After every change to a map, look at the films shot on it: the Wendigo's birch hung in the air for a day and Brady saw it first.
+- **A strong constraint that pushes a body along the ground becomes lift at anything steep.** Cast the body ahead first and take out the part of the push that goes into the obstacle, and limit how fast it may rise. Measure it: many attacks at woodpiles, stumps and rocks, the highest point of each.

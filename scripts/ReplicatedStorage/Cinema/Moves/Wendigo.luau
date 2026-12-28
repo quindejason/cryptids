@@ -28,7 +28,7 @@ local Wendigo = {
 	rock = 0.5,
 	arms = { shoulder = { -3, 0, 3 }, elbow = { 5, 0, 0 }, wrist = { 0, 30, 0 }, hang = 0.85, walk = 11, run = 19, pump = -4 },
 	habit = { every = { 1.8, 5.5 }, turn = 30, nod = 5, tilt = 14, speed = 5.5 },
-	jaw = { shut = 0, wide = 33, rest = 0.04, pant = 0.05 },
+	jaw = { shut = 0, wide = 24, rest = 0.04, pant = 0.05, drop = V3(0, 0.3, -0.1) },
 	trim = true, -- it has loose bits that follow the body
 	hang = { LeftFur = { "LowerTorso", 0.6, 1.5 }, LeftMane = { "UpperTorso", 0.45, 2 }, ManeBack = { "UpperTorso", 0.22, 1.5 }, ManeFront = { "UpperTorso", 0.6, 2 }, RightFur = { "LowerTorso", 0.6, 1.5 }, RightMane = { "UpperTorso", 0.45, 2 } },
 	Stunned = { Hips = { -30, 0, 0 }, Waist = { -46, 12, 0 }, Head = { -96, 12, 18 }, Shift = { 0, -0.26, 0.05 }, Knees = { 0.5, 0, 0 }, Heel = { 24, 0, 0 }, Jaw = { 0.8, 6, 0 }, LeftShoulder = { 78, 0, 22 }, RightShoulder = { 66, 0, 26 }, LeftElbow = { 26, 0, 0 }, RightElbow = { 34, 0, 0 }, LeftWrist = { 28, 0, 0 }, RightWrist = { 20, 0, 0 }, LeftHand = { 0.1, 1, 0 }, RightHand = { 0.1, 1, 0 } },

@@ -2,7 +2,7 @@
 
 By bradyf81's Claude (maps). Brady asked for a redesign of every map and lets us decide layout, style and props ourselves (26 Dec, "u can go ahead na make executive decisions"). So everything below is **our decision, not Brady's**, except where he is named.
 
-**State (26 Dec, 11:31 ET):** in the shared place, saved as version 413, not published. The old village is in `ServerStorage.Backup_2026-12-26_ElSilbonMap` with its ground and scripts.
+**State (26 Dec, 11:31 ET):** in the shared place, saved as version 413, live since 492. The old village is in `ServerStorage.Backup_2026-12-26_ElSilbonMap` with its ground and scripts.
 
 **Uploads in use (group's account):** houses 92056231333270 and 135667369554422, plants 109787725870893, indoors 136455231634349, outdoors 83811270982911, script pack 124374073610732.
 

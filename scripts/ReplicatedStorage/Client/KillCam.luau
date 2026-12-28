@@ -58,7 +58,7 @@ end
 -- inside the stalks. The camera looks for a side without them first, and what still comes between turns nearly invisible, for this player only.
 local THIN = 0.88
 local plants, plantsOf, close, faded = {}, nil, {}, {}
-local caught = false
+local caught = false -- true = who has me is listed for; a place = listed for him while he counts there
 local lane = {} -- those that the camera itself passes on its way around: thin from the start, or it would fly through them
 local function plant(p)
 	if p:IsA("BasePart") and not p.CanQuery and not p.CanCollide and p.Transparency < 0.9 and p.Size.Y > 2.4 and math.max(p.Size.X, p.Size.Y, p.Size.Z) < 40 then
@@ -210,6 +210,7 @@ local function begin(char, them)
 	return new
 end
 
+local PACK = 2.4 -- studs a full sack stands out behind him, for a body of scale 1
 -- Its body, as much of it as can be seen from here: nothing while the camera is still inside it.
 local function whole(char, from)
 	local mask = View.face()
@@ -220,7 +221,8 @@ local function whole(char, from)
 		if p then
 			local at = p.CFrame:PointToObjectSpace(from)
 			local half = p.Size / 2
-			local out = Vector3.new(math.max(0, math.abs(at.X) - half.X), math.max(0, math.abs(at.Y) - half.Y), math.max(0, math.abs(at.Z) - half.Z))
+			local pack = at.Z > 0 and name == "UpperTorso" and body:FindFirstChild("Sack") and PACK * size or 0 -- El Silbón's sack hangs there, and it is hollow
+			local out = Vector3.new(math.max(0, math.abs(at.X) - half.X - pack * 0.5), math.max(0, math.abs(at.Y) - half.Y - pack * 0.5), math.max(0, math.abs(at.Z) - half.Z - pack))
 			near = math.min(near, out.Magnitude)
 		end
 	end
@@ -324,8 +326,15 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		field()
 		local monster = View.playing() and char:GetAttribute("BeingKilled") and View.cryptid()
 		local face = monster and monster:FindFirstChild("Head")
-		if face then -- and whoever is caught sees who has them, not the stalks between
-			if not caught then
+		if char:GetAttribute("Counting") and not face then -- he bends over his sack, his eyes between the leaves: only those right before them
+			local eye = camera.CFrame.Position
+			if not caught or (eye - caught).Magnitude > 3 then
+				caught, lane = eye, {}
+				around(eye, 14)
+			end
+			part(eye, eye + camera.CFrame.LookVector * 2.5, dt)
+		elseif face then -- and whoever is caught sees who has them, not the stalks between
+			if caught ~= true then
 				caught, lane = true, {}
 				around(face.Position, 30)
 			end

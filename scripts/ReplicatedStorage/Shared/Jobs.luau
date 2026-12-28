@@ -59,8 +59,8 @@ return {
 	SignalFire = { seconds = 6, tap = "STRIKE", game = "strike", say = "Press when the rings meet", pose = "Hands", slip = "Snap", pitch = 14, face = FRONT, out = 1, stages = {
 		{ kind = "glow", n = 5, sound = "FlareLit", at = { V3(-0.45, -0.35, 0), V3(0.15, -0.5, 0), V3(0.45, -0.25, 0), V3(0, 0.1, 0), V3(-0.2, 0.45, 0) } },
 	} },
-	Coal = { seconds = 11, pose = "Shovel", many = true, pitch = 34, face = V3(0, 0, 1), stages = { { kind = "heap", n = 9, heap = Coal, feed = true, sound = "Dig" } } },
-	HandCar = { seconds = 11, tap = "PUMP", game = "swing", say = "Press at each end", pose = "Pull", many = true, pitch = 40, stages = { none(10, "Winch") } },
+	Coal = { seconds = 11, pose = "Shovel", many = true, pitch = 34, face = V3(0, 0, 1), stages = { { kind = "heap", n = 9, heap = Coal, feed = true, pile = V3(-4.2, 0, 2.6), into = V3(0.4, 1.6, -3.4), sound = "Dig" } } }, -- from the coal beside the cab (CinemaBuilders/CoalHeap) in between cab and tender
+	HandCar = { seconds = 11, tap = "PUMP", game = "swing", say = "Press at each end", pose = "Pull", many = true, pitch = 40, stages = { { kind = "rock", n = 10, lever = "Lever", tilt = 24, sound = "Winch" } } },
 
 	---------------------------------------------------------------- Krampus
 	Present = { seconds = 4.5, pose = "Hands", pitch = 34, face = FRONT, stages = { { kind = "fit", n = 5, sound = "Pickup", pieces = {
@@ -76,8 +76,8 @@ return {
 
 	---------------------------------------------------------------- El Silbón
 	Bone = { seconds = 4.5, pose = "Dig", own = true, pitch = 58, stages = { { kind = "heap", n = 6, heap = Earth, feed = true, deep = 1.4, sound = "Dig" } } },
-	Chime = { seconds = 6, tap = "STRIKE", game = "swing", say = "Press at each end", pose = "Strike", slip = "Bones", stages = { none(6) } },
-	Tune = { seconds = 9, tap = "RING", game = "swing", say = "Press at each end", pose = "Strike", stages = { none(7) } },
+	Chime = { seconds = 6, tap = "STRIKE", game = "swing", say = "Press at each end", pose = "Strike", slip = "Bones", stages = { { kind = "swing", n = 6, hangs = "Chime", top = 1.7, size = 0.24, loose = 0.5 } } },
+	Tune = { seconds = 9, tap = "RING", game = "swing", say = "Press at each end", pose = "Strike", stages = { { kind = "swing", n = 7, hangs = "Bell", top = 1, size = 0.5, row = 0.9 } } },
 
 	---------------------------------------------------------------- the Yeti
 	Blast = { seconds = 5, pose = "Hands", pitch = 10, face = FRONT, out = 1, stages = {

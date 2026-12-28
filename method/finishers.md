@@ -1,7 +1,7 @@
 # Finishers and moves that flow into each other
 Brady, 27 Dec 2026: "Make the finisher zoom outs into third person more clean, and u can make the finishers a bit slower so the player can actually appreciate what's happening". And: "animations transition smoothly into eacjothr", "all monster moves should be checked".
 
-**Status:** in `main`, not in the shared place, not live. Tried in Studio with bots, all six. Brady has the video and has not judged it yet.
+**Status:** live since 27 Dec, 23:00 ET, version 556. Tried in Studio with bots, all six. Brady has the video and has not judged it yet.
 
 ## The finisher
 - **Slower only where it counts.** `PACE` in `Shared/Moves`: { from, to, speed } in seconds of the animation, eased over 0.08 s. Everything that has to happen at a moment (sound, dust, camera, server) asks `Moves.real(id, at)` or `Moves.clock`, so nothing drifts apart. Whole length: Bigfoot 3.72 s, Yeti 3.72, Krampus 3.17, Wendigo 2.48, Skinwalker 3.69, El Silbon 3.54. To make one faster or slower, change only its line in `PACE`.

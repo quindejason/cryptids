@@ -31,6 +31,8 @@ Brady, 27 Dec: all six in the game, polished, then one publish. Order: El Silbó
 
 **Narrator, recorded and in the game's sounds** (132092764883634, a line every 4 seconds, `told("", ...)` in `Shared/Audio`): BigfootCreek (not used), BigfootWinch, KrampusRing, KrampusGo, ElSilbonHere, ElSilbonWhistle, ElSilbonChimes, ElSilbonRest. Not heard inside a film yet.
 
+**Recorded since, 27 Dec:** WendigoFires, WendigoEngine (126127954098969).
+
 **Narrator, still to record,** after Brady has seen El Silbón's film:
 | Sound | Words |
 |---|---|
