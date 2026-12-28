@@ -212,7 +212,7 @@ function Films.Bridge(stage)
 	walk(0)
 	local EDGE, THROW = 1.7, 1.95 -- he is at the edge, he bends down for the stone
 	local TAKES, LETS, HITS = THROW + 0.42, THROW + 1.34, THROW + 2.5
-	local from, to = stage.at(-299, 9, 268.4), stage.at(-320.6, 9, 253.2) -- between the fence and the lamp beside the bridge
+	local from, to = stage.at(-296.5, 9, 257.6), stage.at(-318.9, 9, 253.1) -- close past our right shoulder, and between the fence and the lamp beside the bridge
 	local him = beast(stage, from, to - from)
 	local lamp = glow(stage, MOON, 22, 0.55)
 	local rock
@@ -229,7 +229,7 @@ function Films.Bridge(stage)
 		end
 	end
 	rock.Anchored, rock.CanCollide, rock.CanQuery, rock.CanTouch, rock.Size = true, false, false, false, V3(3.2, 2.9, 4) -- as wide as his hands are apart
-	local lies = floor(stage.at(-323.7, 9, 253.6), 3) + V3(0, 1.1, 0)
+	local lies = floor(stage.at(-322, 9, 253.5), 3) + V3(0, 1.1, 0)
 	rock.CFrame, rock.Parent = CF(lies), workspace
 	local target = floor(stage.at(-354.4, 10, 260.9), 3) + V3(0, 0.9, 0) -- the boards right behind the last one
 	local left, broke, wet
@@ -286,9 +286,9 @@ function Films.Bridge(stage)
 				end
 			end
 		end
-		local s = 0.35 * math.exp(-((t - 0.75) / 0.3) ^ 2) + (t > HITS and 0.3 * math.exp(-(t - HITS) * 4.5) or 0) -- he runs past us, and the stone
+		local s = 0.35 * math.exp(-((t - 0.5) / 0.3) ^ 2) + (t > HITS and 0.3 * math.exp(-(t - HITS) * 4.5) or 0) -- he runs past us, and the stone
 		local shake = V3(math.noise(t * 19, 1), math.noise(t * 19, 7), math.noise(t * 19, 13)) * s
-		return CFrame.lookAt(stage.at(-304.6 - 0.25 * t, 11.2, 261.2) + shake, stage.at(-330, 13, 259.4) + shake * 3)
+		return CFrame.lookAt(stage.at(-304.6 - 0.25 * t, 11.2, 261.2) + shake, stage.at(-330, 15.2, 259.4) + shake * 3)
 	end)
 end
 
