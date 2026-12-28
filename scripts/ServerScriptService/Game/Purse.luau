@@ -107,6 +107,7 @@ local function mine(player)
 	player:SetAttribute("Level", level) -- everybody sees it by the name
 	remote:FireClient(player, "Mine", {
 		purse = r.purse, level = level, into = into, need = need, owns = r.owns, light = r.light, skins = r.skins, caught = r.caught, jobs = math.floor(r.jobs + 0.001), lived = r.lived,
+		prefs = r.prefs,
 	})
 end
 
@@ -228,6 +229,19 @@ function Asks.Buy(player, key)
 	if after and after.owns[key] then
 		log(player, Enum.AnalyticsEconomyFlowType.Sink, look.Cost, after.purse, "Shop", key)
 	end
+end
+-- What they set for themself (Client/Prefs). Only these five, only in these ranges, whatever the client sends.
+function Asks.Prefs(player, t)
+	if type(t) ~= "table" or not Save.get(player) then
+		return
+	end
+	local function whole(x, low, high, normal)
+		return type(x) == "number" and x == x and math.clamp(math.floor(x), low, high) or normal
+	end
+	local clean = { Sound = whole(t.Sound, 0, 10, 10), Mouse = whole(t.Mouse, 1, 10, 5), Shake = whole(t.Shake, 0, 2, 2), Voices = t.Voices ~= false, Low = t.Low == true }
+	Save.change(player.UserId, HttpService:GenerateGUID(false), function(now)
+		now.prefs = clean
+	end)
 end
 -- key: a look. "" and which = "Light" or a monster: back to the plain one
 function Asks.Wear(player, key, which)

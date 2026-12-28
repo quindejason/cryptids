@@ -55,6 +55,7 @@ local function whole(data)
 	r.light = type(r.light) == "string" and r.light or nil
 	r.voice = type(r.voice) == "string" and r.voice or nil
 	r.lines = type(r.lines) == "table" and r.lines or nil
+	r.prefs = type(r.prefs) == "table" and r.prefs or nil -- what they set on the settings page (Game/Purse, Asks.Prefs), nil: never touched
 	r.receipts = r.receipts or {}
 	r.done = r.done or {}
 	return r

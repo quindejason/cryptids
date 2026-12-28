@@ -28,7 +28,7 @@ local function scaled(frame)
 	local scale = View.make("UIScale", {}, frame)
 	local function fit()
 		local size = workspace.CurrentCamera.ViewportSize
-		scale.Scale = math.clamp(math.min(size.Y / 720, size.X / 1100), 0.85, 1.7)
+		scale.Scale = math.clamp(math.min(size.Y / 720, size.X / 1100), 0.85, 1.7) * (View.touch() and 1 or 0.8) -- with a mouse smaller, as the left edge (Client/Purse)
 	end
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
 	fit()

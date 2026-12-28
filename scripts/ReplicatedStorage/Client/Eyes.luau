@@ -4,6 +4,7 @@ local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
 local RunService = game:GetService("RunService")
 local View = require(script.Parent.View)
+local Prefs = require(script.Parent.Prefs)
 local Film = require(script.Parent.Film)
 local Moves = require(game:GetService("ReplicatedStorage").Shared.Moves)
 local Impact = require(game:GetService("ReplicatedStorage").Shared.Impact)
@@ -347,7 +348,7 @@ function Eyes.step(dt)
 	end
 	Eyes.shake = math.max(0, Eyes.shake - dt * 1.4)
 	if Eyes.shake > 0 then
-		local s, t = Eyes.shake * 0.05, os.clock() * 31
+		local s, t = Eyes.shake * 0.05 * Prefs.shake(), os.clock() * 31 -- full, less or none: the settings page (Client/Prefs)
 		tipped *= CFrame.Angles(math.noise(t, 1) * s, math.noise(t, 7) * s, math.noise(t, 13) * s)
 	end
 	if tipped ~= CFrame.identity then
