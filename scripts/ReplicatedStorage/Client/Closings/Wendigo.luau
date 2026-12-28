@@ -58,10 +58,14 @@ function Films.Cart(stage)
 			table.insert(parts, { d, d.CFrame })
 		end
 	end
-	local riders = stage.riders({ CF(229.6, 0, 0) * ANG(0, -math.pi / 2, 0), CF(234.4, 0, 0) * ANG(0, math.pi / 2, 0), CF(230.4, 0, 2.2) * ANG(0, -1.2, 0), CF(233.6, 0, -2.2) * ANG(0, -1.8, 0) }, stage.at(0, 4.1, 0).Y)
+	-- two pump, the other two stand at the sides with their backs to them and keep watch: four people take all four sides of the deck, or they stand inside each other
+	local riders = stage.riders({ CF(229.2, 0, 0) * ANG(0, -math.pi / 2, 0), CF(234.8, 0, 0) * ANG(0, math.pi / 2, 0), CF(232, 0, 2.7) * ANG(0, math.pi, 0), CF(232, 0, -2.7) }, stage.at(0, 4.1, 0).Y)
+	local moon = stage.point(Vector3.one, stage.at(238, 9, 5)) -- on their faces, they come toward us
+	local fill = Instance.new("PointLight")
+	fill.Color, fill.Range, fill.Brightness, fill.Shadows, fill.Parent = Color3.fromRGB(186, 200, 224), 22, 0.8, false, moon
 	local creak = 0.4
 	stage.each(function(t)
-		local go = V3(0.62 * math.max(0, t - 0.4) ^ 2, 0, 0)
+		local go = V3(0.4 * math.max(0, t - 0.4) ^ 2, 0, 0)
 		for _, p in parts do
 			p[1].CFrame = p[2] + go
 		end
@@ -72,8 +76,9 @@ function Films.Cart(stage)
 			creak = t + math.max(0.35, 0.8 - t * 0.08)
 			Sounds.at("Winch", stage.at(232, 4, 0) + go, 0.5, 200, 1.3)
 		end
-		return CFrame.lookAt(stage.at(226.5 + 0.35 * t, 7.2 + 0.2 * t, 11 - 0.7 * t), -- past the lamp at x 224
-			 stage.at(232, 5.4, 0) + go * 0.9)
+		moon.Position = stage.at(238, 9, 5) + go
+		-- from ahead: the other way the rails run into the hill at the edge of the map
+		return CFrame.lookAt(stage.at(246.5 + 1.2 * t, 6.4, 7 + 0.35 * t), stage.at(232, 6, 0) + go)
 	end)
 end
 Films.Dawn = Films.Train -- the last one held out: the crew came back for them
