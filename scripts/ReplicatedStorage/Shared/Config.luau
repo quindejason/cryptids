@@ -451,8 +451,9 @@ Config.Cryptids.Double = {
 	Ability = { Name = "Borrowed face", Short = "Disguise", Cooldown = 28, Windup = 1.6, Long = 40, Few = 30, Back = 1.2, Rest = 0.5, Crawl = 4, See = 45, Learn = 2.5, Copy = 1.85, Free = 20, Near = 60, Calls = false,
 		Tip = "Look at somebody until you know their face. Then fold together and stand up as them. Attack, and you tear out of their skin. Press again to turn back quietly" },
 	-- Second (Game/Pounce): down for Windup, then Air seconds and Far studs through the air. Touch: how near is a hit. Rest: seconds slow after a miss
+	-- 22 studs: somebody who sprints straight away is hit from up to 11 studs, a tired one from 16. With 17 it was 5, less than his arm
 	-- Burst: the same out of a borrowed skin. Its Windup is the warning for whoever stands next to it
-	Second = { Name = "Lunge", Icon = "Run", Cooldown = 30, Windup = 0.35, Air = 0.5, Far = 17, High = 2.2, Touch = 5, Rest = 3, Tip = "Drop low and spring at them. If you miss you are slow for a moment" },
+	Second = { Name = "Lunge", Icon = "Run", Cooldown = 30, Windup = 0.3, Air = 0.5, Far = 22, High = 2.2, Touch = 5, Rest = 3, Tip = "Drop low and spring at them. If you miss you are slow for a moment" },
 	Burst = { Windup = 0.5, Air = 0.4, Far = 11, High = 1.8, Touch = 5, Rest = 3 },
 	Sense = "You are a mirror image: your lamp is in the wrong hand. And you can't get through a boarded door, in no shape.",
 	Case = "It can look like any of you, but it never answers. Its lamp is in the left hand, and it can't follow you through a boarded door.",

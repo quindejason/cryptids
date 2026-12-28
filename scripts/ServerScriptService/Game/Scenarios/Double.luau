@@ -64,7 +64,7 @@ return function(kit)
 	Pounce.start(kit)
 
 	---------------------------------------------------------------- which doors and graves it is tonight: not far from where they begin, so a small lobby plays on a part of the map
-	local jobs = Anywhere.new(kit, "Board up the houses. Find who it buried", { { icon = "Gate" }, { icon = "Grave" } })
+	local jobs = Anywhere.new(kit, "Board up the houses. Find who it buried", { { icon = "Gate" }, { icon = "Grave" } }, { each = 0.9, most = 7 }) -- 3, 4, 5, 5, 6, 7 of each for 2 to 7 survivors, and one spare: with 5 each a full lobby was out after four minutes
 	local many = jobs.need + jobs.spares
 	local people, start = Actors.survivors(), Vector3.zero
 	for _, a in people do
@@ -430,6 +430,13 @@ return function(kit)
 
 	---------------------------------------------------------------- the round
 	kit:announce("Whose lamp is in the left hand?")
+	for after, text in { [8] = "A boarded house is safe. You fit under the planks, it doesn't", [18] = "Every grave you open takes a face away from it" } do
+		task.delay(after, function()
+			for _, a in Actors.survivors() do
+				kit:hint(a, text)
+			end
+		end)
+	end
 	jobs:wait()
 
 	---------------------------------------------------------------- the trucks
