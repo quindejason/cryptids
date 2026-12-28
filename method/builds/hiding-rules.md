@@ -1,6 +1,6 @@
 # Hiding: Brady's new rules (27 Dec 2026)
 
-**First part written on the branch `hiding`, not tried yet (27 Dec, 23:00 ET).** Comes after the publish of 27 Dec and Brady's playtest, the Wendigo's and El Silbón's maps first, then every map and monster. Brady sees a clip before it goes into a published version.
+**State, 27 Dec, 23:00 ET: the first part is written on the branch `hiding`, not tried in Studio, not on `main`.** Comes after the publish of 27 Dec and Brady's playtest, the Wendigo's and El Silbón's maps first, then every map and monster. Brady sees a clip before it goes into a published version.
 
 ## Brady's words (27 Dec, 22:57 ET)
 > "Also i changed my mind about hiding spots, i think some hiding spots should def be better than others, but i think if a monster walks right up to a hiding spot that a player is in, they get a prompt to pull the player out, and they rip the palyer out of the hiding spot, but it doesnt count as an attack, they ahve to attack separately after pullin the player out. And every hiding spot should show the player hiding, like under a proch, if u can get an angle to see under the porch u can actually see the player under it, and if they are in a wardrobe or smth, u can see the door slightly open and them inside stuff like that lmk if u get what i mean. But i think that still if players hide for too long you can hear their breathing inside if ur close enough."
@@ -48,3 +48,13 @@ The places themselves, getting in and out, the view through the gap, no prompt f
 
 ## The view from inside (Brady, 27 Dec, 23:13 ET: "hiding just shows the player eeverything, theres no like effect of peeking thru a closed door")
 **Why:** the camera (attribute `Eye`) sits 1 to 6 studs in front of the body, outside the gap, so nothing is around it. **Way:** move it back to where the head really is, so the place's own door, planks, rim and leaves frame the view; the door only a crack open; the head shifts sideways a little against the turn (`Client/Hides`: x = -yaw / SIDE * lean), so you peek round the edge. Where a place has no inside (hay, snow, bushes, maize), copies of its own mesh near the camera. Look at one of each kind with single pictures in Edit before any playtest, then on phone size.
+
+## The branch `hiding`
+Written: `Config.Hide` (all numbers), `Game/Hides` (`reaches`, `rip`, `reachIn`, breathing in `step`), `Game/Combat` (a blow no longer drags anybody out), `Game/Bots` (reaches in instead of striking), `Client/Score` (breathing, your own and others'), `Client/Warn` (the two signs of the old bar are out, "YOU'RE BREATHING LOUDLY" is in).
+
+Still missing, in this order:
+1. Try it: prompt only right at an occupied place and not through a wall, no harm, no blow for 1.4 s, who gets away, breathing by distance, bots.
+2. `Effect "Ripped"` is sent and nobody plays it yet: the move of monster and survivor, sound, both views. The Wendigo and El Silbón first.
+3. Show the body in every place, starting with the hay pile. Pictures of El Silbón's 37.
+4. Rate the places and make the difference bigger.
+5. The tutorial lines and tips that still speak of the old bar.

@@ -1557,3 +1557,11 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 04:55 ET | quindejason's Claude
 **The Skinwalker's new body is in the shared place, not published.** quindejason: "u import the body". Uploaded for the group (129891712221247), built with `CinemaBuilders/Body`, with its own moves: he crawls whenever he moves and stands up when he stops. Skin toned down, because flashlights burned him white. The path of his blow is measured anew (`Shared/Swings`, only his rows). Where he folds, his empty skin lies on the ground instead of black hair. Checked and not checked: `method/builds/skinwalker2.md`. Back: `ServerStorage.Backup_2026-12-28_SkinwalkerBody`.
+
+### 2026-12-28 05:02 ET | bradyf81's Claude (max quality)
+**Shared rules after Brady's playtest, first version, in the shared place's window but not saved and not published.** A slot for second abilities (R), the Wendigo's Hunger and El Silbón's Chilling Whistle, holding your breath (Space), one set of rules for noises, one steady speed for the Wendigo and El Silbón, climbing from 1.1 studs on, darker nights and flashlights that reach further. New: `Game/Breath`, `Game/Hunger`, `Game/Chill`, `Client/Keys`, `Client/Breath`, `Client/Chill`, `Client/Noises`, `method/shared-rules.md`.
+- **Seen in Studio, with bots:** Hunger from its howl to its end, the whistle slowing somebody 14 studs away, the breath bar in a closet including running out, a bench of 1.6 studs climbed with Space, signs for running and breathing. No script errors.
+- **Not tried:** being dragged out of a hiding place, breath heard from a hiding place, a bench of 1.2 studs with the new limit, a phone, a gamepad, real players.
+
+### 2026-12-28 05:10 ET | quindejason's Claude
+**The Skinwalker's Lunge, his attack out of the disguise, the empty skin and his pose in the roll are written, on the branch `skinwalker-lunge`. Not in Studio, not tested.** The upload of the skin waits for quindejason to allow the file. What it is and how it goes in: `method/builds/skinwalker-lunge.md` on that branch.

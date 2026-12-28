@@ -10,6 +10,7 @@ local Actors = require(script.Parent.Actors)
 local Bots = require(script.Parent.Bots)
 local Calls = require(script.Parent.Calls)
 local Combat = require(script.Parent.Combat)
+local Breath = require(script.Parent.Breath)
 local Dev = require(script.Parent.Dev)
 local Fit = require(script.Parent.Fit)
 local Kit = require(script.Parent.Kit)
@@ -143,7 +144,7 @@ local function play(id)
 	if Actors.cryptid() then
 		Ward.join(Actors.cryptid().char, kit.map) -- a map can bring wards of its own: Bigfoot's rope bridge
 	end
-	Combat.second = Second.new(kit)
+	Combat.chance = Second.new(kit)
 	State:SetAttribute("Held", 0)
 	local scenario = task.spawn(function()
 		local ok, err = xpcall(require(Game.Scenarios[id]), debug.traceback, kit)
@@ -180,19 +181,15 @@ local function play(id)
 	ends = os.clock() + Config.Times.Hunt
 	local last = Last.new(kit, State:GetAttribute("Survivors"))
 	while os.clock() < ends and not winner and not Dev.cut do
-		local dt = task.wait(0.1)
-		ends = last:step(ends, os.clock(), dt)
-	end
-	if last.on and not winner and not Dev.cut and last.who.alive and not last.who.beingKilled then -- first light
-		winner = "Survivors"
-		State:SetAttribute("LastWon", true)
+		task.wait(0.1)
+		ends = last:step(ends, os.clock())
 	end
 	if kit.finished and not Dev.cut then -- the clock ran out during the ending
 		while not winner and coroutine.status(scenario) ~= "dead" do
 			task.wait(0.1)
 		end
 	end
-	Combat.live, Combat.second = false, nil
+	Combat.live, Combat.chance = false, nil
 	hunt = nil
 	for _, s in Actors.survivors() do -- the clock ran out, but somebody had already got away
 		if not Dev.cut and s.aboard and s.frozen then
@@ -205,7 +202,7 @@ local function play(id)
 	if Dev.cut and not winner or winner == "Nobody" then
 		return "Nobody", "The case was closed early."
 	elseif winner == "Survivors" then
-		return winner, monster.gone and "The monster vanished into the dark." or State:GetAttribute("LastWon") and Config.Last.Win or info.Win
+		return winner, monster.gone and "The monster vanished into the dark." or info.Win
 	end
 	return "Cryptid", info.Lose
 end
@@ -407,6 +404,7 @@ function Round.playOne()
 	local count = #Actors.survivors()
 	State:SetAttribute("Survivors", count)
 	State:SetAttribute("Alive", count)
+	Config.Times.Hunt = Config.Length[math.clamp(count, 1, #Config.Length)][2] * 60
 	local winner, text = "Nobody", "The case file closed by itself."
 	if count > 0 and Actors.cryptid() then
 		kit = Kit.new(map, count)
@@ -425,12 +423,23 @@ function Round.playOne()
 		local charm = Config.Charms[id] -- the one thing he can't stand. The first of them in a chest, if there are any
 		if charm then
 			local many = math.max(Config.Charms.Least, math.ceil(count * Config.Charms.PerSurvivor))
-			for _ = 1, math.ceil(many / 2) do
-				if kit.boxes:put(charm.Name) then
-					many -= 1
-				end
+			-- always in something that is opened, and one of them always near where they begin (Brady, 28 Dec 2026)
+			local start = Actors.survivors()[1]
+			local from, far = start and start.root.Position or den.Position, {}
+			for _, box in kit.boxes.all do
+				table.insert(far, (box.part.Position - from).Magnitude)
 			end
-			kit:scatter(charm.Name, many, map.Points.Flares)
+			table.sort(far)
+			local close = far[math.min(3, #far)]
+			if close and kit.boxes:put(charm.Name, function(at)
+				return (at - from).Magnitude <= close + 0.1
+			end) then
+				many -= 1
+			end
+			while many > 0 and kit.boxes:put(charm.Name) do
+				many -= 1
+			end
+			kit:scatter(charm.Name, many, map.Points.Flares) -- a map without anything to open
 		end
 
 		-- 4. Cutscene
@@ -458,7 +467,7 @@ function Round.playOne()
 				a.frozen = true
 			end
 			State:SetAttribute("Ending", true)
-			Remotes.Effect:FireAllClients("Closing", id, winner == "Survivors" and (kit.finished and (kit.closing or "Out") or "Dawn") or "Lost")
+			Remotes.Effect:FireAllClients("Closing", id, winner == "Survivors" and (kit.closing or "Out") or "Lost")
 			local over = os.clock() + closing
 			while os.clock() < over and not Dev.cut do
 				task.wait(0.1)
@@ -641,6 +650,16 @@ function Actions.Ability(a, value)
 		Combat.ability(a, value)
 	end
 end
+function Actions.Second(a)
+	if a.role == "Cryptid" and not a.mask then
+		Combat.second(a)
+	end
+end
+function Actions.Breath(a, on) -- Game/Breath
+	if a.role == "Survivor" then
+		Breath.hold(a, on == true)
+	end
+end
 
 function Round.start()
 	-- Maps are built and edited in Workspace, then kept in storage during play.
@@ -692,6 +711,7 @@ function Round.start()
 				Shore.step(step)
 			end
 			if kit then
+				Breath.step(step)
 				kit:step(step)
 			end
 			Dev.step()

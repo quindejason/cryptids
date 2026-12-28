@@ -7,6 +7,7 @@ Two Claudes build this game. If each works its own way, the creatures, maps and 
 | Job | Page |
 |---|---|
 | A creature: body, rig, animation, ability, kill | [CREATURES.md](CREATURES.md) |
+| **The rules every monster shares:** second ability, breath, noises, hiding, movement, rounds | [shared-rules.md](shared-rules.md) |
 | A map, its objectives, the round | [MAPS-AND-OBJECTIVES.md](MAPS-AND-OBJECTIVES.md) |
 | **Is a map fair?** The strategic check, before you place any work | [map-strategy-check.md](map-strategy-check.md) |
 | A map in the new style (since 26 Dec 2026): look, sizes, houses from boards, surfaces | [MAPS-REMAKE.md](MAPS-REMAKE.md) |

@@ -12,6 +12,7 @@ local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Eyes = require(script.Parent.Eyes)
 local Sounds = require(script.Parent.Sounds)
+local Breath = require(script.Parent.Breath)
 local Action = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Action")
 local V = View.Config.Survivor.Vault
 local FLAT, UP = Vector3.new(1, 0, 1), Vector3.yAxis
@@ -150,7 +151,7 @@ RunService.PreSimulation:Connect(function(dt)
 	local flat = a:Lerp(b, way)
 	local gone = (flat - at.front):Dot(at.into) -- studs behind the front of the sill
 	local start = (a - at.front):Dot(at.into)
-	local over = at.sill + V.Over
+	local over = math.max(at.sill + V.Over, math.max(g.from.Y, at.land.Y) + 0.35) -- over a bench they don't duck
 	local y
 	if gone < -0.2 then
 		y = g.from.Y + (over - g.from.Y) * smooth((gone - start) / math.max(0.05, -0.2 - start)) -- in the middle of a jump that is down
@@ -176,10 +177,24 @@ local group = View.group(gui, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.725)
 local cap, setKey = View.key(group, 28, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0.5, -58, 0.5, 0) })
 local line = View.say(group, 20, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0.5, -48, 0.5, 0), Size = UDim2.fromOffset(240, 26), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false })
 gui.Enabled = false
+-- On a phone Roblox takes its jump button away, because nobody can jump. In its place, only while there is something to climb over
+local thumb = View.make("TextButton", { Name = "Climb", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(1, -84, 1, -92), Size = UDim2.fromOffset(96, 96), Text = "", Visible = false,
+	BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.6, AutoButtonColor = true }, gui)
+View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, thumb)
+View.make("UIStroke", { Color = View.Bone, Transparency = 0.3, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, thumb)
+View.icon(thumb, "Run", 46, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42) })
+View.tag(thumb, 14, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.8), Size = UDim2.new(1, 0, 0, 14), Text = "Climb", TextWrapped = false })
 
 local seen, lookAt, pressed = nil, 0, 0
-UserInputService.JumpRequest:Connect(function() -- whatever they jump with
+local function press()
 	pressed = os.clock()
+end
+UserInputService.JumpRequest:Connect(press) -- whatever they used to jump with
+thumb.MouseButton1Down:Connect(press)
+UserInputService.InputBegan:Connect(function(input, taken) -- no JumpRequest comes where jumping is switched off
+	if not taken and (input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.ButtonA) then
+		press()
+	end
 end)
 
 local function closed(key)
@@ -195,6 +210,23 @@ local function closed(key)
 	return #list >= V.Times
 end
 
+-- Whatever can be climbed can't be walked over: a wall only this body feels, along its front (Brady, 28 Dec 2026: "not walk up and over a bench")
+local rail = View.make("Part", { Name = "Rail", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.new(4, 5, 0.3), CollisionGroup = "Default" }, nil)
+local railAt = 0
+local function block(root, hum)
+	if os.clock() < railAt then
+		return
+	end
+	railAt = os.clock() + 0.05
+	local way = hum.MoveDirection * FLAT
+	local at = way.Magnitude > 0.1 and Vault.find(root, hum, way.Unit)
+	if at then
+		rail.CFrame = CFrame.lookAlong(at.front * FLAT + UP * (at.sill + 1.2) - at.into * 0.35, at.into) -- a bit before it: not even a foot goes up
+		rail.Parent = workspace
+	end
+	rail.CanCollide = at and true or false
+end
+
 function Vault.step()
 	local char = View.char()
 	local root = char and char.PrimaryPart
@@ -202,14 +234,23 @@ function Vault.step()
 	local can = root and hum and not going and View.playing() and View.role() == "Survivor" and not View.menu and not View.tapping and not View.holding and not root.Anchored
 		and not (char:GetAttribute("Seat") or char:GetAttribute("Aboard") or char:GetAttribute("ChainLeft") or char:GetAttribute("BeingKilled"))
 	if not can then
-		seen, gui.Enabled = nil, false
+		seen, gui.Enabled, rail.CanCollide = nil, false, false
+		Breath.over = going ~= nil
 		return
 	end
+	block(root, hum)
 	if os.clock() > lookAt then
 		lookAt = os.clock() + (os.clock() - pressed < 0.3 and 0 or 0.07)
 		local look = workspace.CurrentCamera.CFrame.LookVector * FLAT
 		seen = look.Magnitude > 0.05 and Vault.find(root, hum, look.Unit) or nil
 	end
+	-- The same key holds their breath (Client/Breath): then it climbs only for somebody who walks toward what is there
+	local breathes = char:GetAttribute("Breathes") == true
+	if seen and breathes and (hum.MoveDirection.Magnitude < 0.1 or hum.MoveDirection:Dot(seen.into) < 0.5 or char:GetAttribute("Holding")) then
+		seen = nil
+	end
+	Breath.over = seen ~= nil
+	thumb.Position = breathes and UDim2.new(1, -292, 1, -44) or UDim2.new(1, -84, 1, -92)
 	gui.Enabled = seen ~= nil and not View.prompting
 	if not seen then
 		return
@@ -218,13 +259,15 @@ function Vault.step()
 	line.Text = shut and "Not again. Find another way" or "Climb over"
 	line.TextColor3 = shut and View.Red or View.Bone
 	cap.Visible = not shut and not View.touch()
+	thumb.Visible = not shut and View.touch()
+	group.Visible = shut or not View.touch()
 	setKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.ButtonA or Enum.KeyCode.Space)
 	if os.clock() - pressed < 0.25 and not shut then
 		pressed = 0
 		local v = root.AssemblyLinearVelocity * FLAT
 		local straight = v.Magnitude > 1 and v.Unit:Dot(seen.into) or 0
 		local S = View.Config.Survivor
-		local kind = char:GetAttribute("Sprinting") and v.Magnitude > S.Sprint * 0.8 and straight > V.Straight and "Fast" or char:GetAttribute("Sprinting") and "Medium" or v.Magnitude > S.Walk + 1 and "Tired" or "Slow"
+		local kind = char:GetAttribute("Puffed") and "Tired" or char:GetAttribute("Sprinting") and v.Magnitude > S.Sprint * 0.8 and straight > V.Straight and "Fast" or char:GetAttribute("Sprinting") and "Medium" or v.Magnitude > S.Walk + 1 and "Tired" or "Slow"
 		gui.Enabled = false
 		go(char, root, seen, kind)
 		seen = nil

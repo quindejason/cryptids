@@ -7,6 +7,7 @@ local Art = {
 	Clip = "rbxassetid://99916354740918", -- 96 x 240
 	Claws = "rbxassetid://118374481826685", -- 512 x 512
 	Vignette = "rbxassetid://104579300187518",
+	Puff = "rbxasset://textures/particles/smoke_main.dds", -- the engine's own: a soft cloud (Client/Breath)
 	Shade = "rbxassetid://101710799233832", -- 256 x 256, white, falls away over the outer 96 on every side: darkness behind words with no edge (art/source/tools/soft_shade.py, View.shade)
 	Flame = "rbxassetid://81631362874625", -- 16 pictures of a flame, 4 by 4 (art/ui/flame.py)
 	Hair = "rbxassetid://135029112998528", -- 1024 x 512, the Yeti's own (art/ui/hair.py)

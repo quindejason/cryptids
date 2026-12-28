@@ -25,7 +25,6 @@ local ANSWERS, AT_ONCE = 125, 3 -- how near you have to call for an answer (less
 local SCARED, BRAVE, FEAR = 6, 14, 14 -- it frightens them for so long, then not again for so long, from so near
 local LONELY, WAVES = 75, 18 -- nobody found for so long: one of them waves a lantern, for so many seconds
 local WORSE = 360 -- when the lulls get shorter
-local QUIET = 45 -- it can't copy anybody before that, so everybody has heard a real voice first
 local LURE, NEAR, LISTENS = 100, 30, 20 -- how far it throws a voice, who counts as lured, for how long
 -- The train is safe, he can't get in and can't hit anybody in it (Brady, 26 Dec 2026). So nobody may sit in it all night: after
 -- SHELTER seconds the conductor sends them out again, by the door that is further from him, with a head start. Then not again for COLD
@@ -738,16 +737,6 @@ return function(kit)
 	------------------------------------------------------------ the night
 	local crew = { name = "Conductor" }
 	body(crew, "Conductor", CFrame.lookAlong(Vector3.new(car.X - 6.5, floor, car.Z + 2.6), Vector3.new(1, 0, -0.35))) -- beside the doors, not in the way
-	task.spawn(function()
-		repeat
-			task.wait(0.2)
-		until Combat.live or not on()
-		local c = Actors.cryptid()
-		if c and on() then
-			c.abilityAt = os.clock() + QUIET
-			c.char:SetAttribute("AbilityReadyAt", workspace:GetServerTimeNow() + QUIET)
-		end
-	end)
 	local worse, spokeAt = false, os.clock() + 20
 	task.spawn(function()
 		while on() and not leaving do

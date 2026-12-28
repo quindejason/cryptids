@@ -60,7 +60,7 @@ local function walked(char, root, hum, at, mine)
 	if char:GetAttribute("Crouch") then
 		how, own, others, far = "Creep", 0.16, 0.35, 14
 	elseif char:GetAttribute("Sprinting") then
-		how, own, others, far = "Run", 0.45, 1, 90
+		how, own, others, far = "Run", 0.45, 1, View.role() == "Cryptid" and View.Config.Noise.Run[2] * 1.5 or 90 -- at the edge of what is marked (Client/Noises) it is still to be heard
 	end
 	if mine then
 		Sounds.play(how .. name, own, pitch)

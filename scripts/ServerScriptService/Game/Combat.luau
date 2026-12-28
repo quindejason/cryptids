@@ -186,7 +186,7 @@ local function startKill(c, s)
 			spot -= dir * math.max(0, back and math.min(short, (back.Position - from).Magnitude - 1.2) or short)
 		end
 	end
-	spot = Shore.dry(spot, here) -- it reaches into the water, but doesn't step in
+	spot = Shore.dry(spot, here) -- never into deep water
 	local floor = cast(Vector3.new(spot.X, here.Y, spot.Z), Vector3.new(0, -16, 0))
 	spot = Vector3.new(spot.X, floor and floor.Position.Y + c.hum.HipHeight + c.root.Size.Y / 2 or here.Y, spot.Z)
 	c.root.Anchored, s.root.Anchored = true, true
@@ -204,7 +204,7 @@ local function startKill(c, s)
 		if c.killing ~= s then
 			return -- a teammate stopped it
 		end
-		local again = Combat.live and s.alive and Combat.second ~= nil and Combat.second:can(s)
+		local again = Combat.live and s.alive and Combat.chance ~= nil and Combat.chance:can(s)
 		if Combat.live and s.alive and not again then
 			-- The body stays where it was let go.
 			local at = c.root.CFrame * Moves.hold(id, Moves.clock(id, seconds), c.scale, CFrame.identity)
@@ -219,7 +219,7 @@ local function startKill(c, s)
 		c.attackAt = os.clock() + Config.Kill.Cooldown
 		setReady(c, "AttackReadyAt", c.attackAt)
 		if again then
-			Combat.second:take(c, s)
+			Combat.chance:take(c, s)
 		elseif s.alive then
 			if victim.within then -- one more in the sack
 				c.char:SetAttribute("Sack", (c.char:GetAttribute("Sack") or 0) + 1)
@@ -261,7 +261,7 @@ function Combat.tell(c, s, late)
 end
 
 Combat.kill = startKill -- Dev
-Combat.second = nil -- while a hunt runs: Game/Second
+Combat.chance = nil -- while a hunt runs: Game/Second
 
 -- The first catch only hurts: a short burst of speed to get away, and the monster loses a moment.
 -- After that they breathe loudly, and the next catch is the kill.
@@ -334,8 +334,29 @@ local function missed(c) -- what a blow into the air costs it
 	return Config.Cryptids[c.char:GetAttribute("CryptidId")].Miss or KILL
 end
 
+-- A blow is no way to travel (Brady, 28 Dec 2026: the lunge was faster than walking). Whatever it has gained on its own legs with a blow into the air it stands
+-- still for until it is paid back. Measured, so it holds for every monster, its slide and its second blow. DevTools.SpamCheck strikes for 20 s and measures.
+local FLAT = Vector3.new(1, 0, 1)
+local function spent(c, S, now, m)
+	local from = c.lunge
+	c.lunge = nil
+	local slow = m.Slow
+	if from then
+		local took = now - from.t + (S.slide or 0)
+		local far = ((c.root.Position - from.at) * FLAT).Magnitude + (S.slide and 21 * S.slide / 2.4 or 0) -- the slide only begins now (Swings.slide)
+		local pace = Config.Cryptids[c.char:GetAttribute("CryptidId")].Speed
+		local whole = took + slow -- in this time it would have walked so far
+		local over = far + pace * 0.5 * slow - pace * Config.Kill.Travel * whole
+		if over > 0 then -- 0.5: how fast it is while slowed (Actors.step)
+			slow += over / (pace * (Config.Kill.Travel - 0.5))
+		end
+	end
+	return math.min(slow, 4)
+end
+
 local function begin(c, S, low, now)
 	c.slide = nil
+	c.lunge = c.lunge or { t = now, at = c.root.Position } -- a second blow belongs to the first
 	c.swing = { S = S, low = low, from = now, at = 1, shown = {}, look = (c.root.CFrame.LookVector * Vector3.new(1, 0, 1)).Unit }
 	-- El Silbón's sack gets wider and heavier with everybody who is in it (Client/Motion shows it)
 	c.fuller = math.min((c.char:GetAttribute("Sack") or 0) * 0.13, 0.5)
@@ -408,20 +429,19 @@ local function finish(c, w, hit, now)
 	if Combat.showHits then
 		Combat.showHits(w.shown, hit and hit.root.Position, TOUCH + w.S.wide)
 	end
-	if not hit and Combat.pull then -- Game/Hides: whoever it found in a hiding place
-		hit = Combat.pull(c)
-	end
 	if hit or not w.S.again then
 		Tally.blow(hit ~= nil)
 	end
 	if hit then
+		c.lunge = nil
 		(hit.hurt and startKill or hurt)(c, hit, w)
 	elseif w.S.again then
 		begin(c, Swings.path(c.char:GetAttribute("CryptidId"), w.low, true, c.char:GetAttribute("Sack")), w.low, now)
 	else
 		local m = missed(c)
-		c.attackAt = now + m.Cooldown
-		c.slowMissUntil = now + m.Slow
+		local slow = spent(c, w.S, now, m)
+		c.attackAt = now + math.max(m.Cooldown, slow)
+		c.slowMissUntil = now + slow
 		setReady(c, "AttackReadyAt", c.attackAt)
 		Effect:FireAllClients("Missed", c.char)
 		if w.S.slide and not c.player then
@@ -445,7 +465,7 @@ function Combat.swings(now) -- every frame, from Round
 		return
 	end
 	if not (Combat.live and c.alive) or c.killing or now < c.stunnedUntil then
-		c.swing = nil
+		c.swing, c.lunge = nil, nil
 		return
 	end
 	local S, t = w.S, (now - w.from) * w.S.speed
@@ -596,9 +616,17 @@ function Combat.cancel(c)
 	o.stopped = true
 	lands(c, o)
 	c.windup = nil
-	if o.short then
+	if o.second then -- the second ability. The other one waits no longer than it would have
+		c.secondAt, c.abilityAt = now + Config.Cancel, math.max(o.other, now + Config.Cancel)
+		setReady(c, "SecondReadyAt", c.secondAt)
+		setReady(c, "AbilityReadyAt", c.abilityAt)
+	elseif o.short then
 		c.abilityAt = now + Config.Cancel
 		setReady(c, "AbilityReadyAt", c.abilityAt)
+		if o.other then
+			c.secondAt = math.max(o.other, now + Config.Cancel)
+			setReady(c, "SecondReadyAt", c.secondAt)
+		end
 	end
 	Effect:FireAllClients("Cancel", c.char)
 end
@@ -876,6 +904,10 @@ function Abilities.ElSilbon(c)
 		end
 		lands(c, o)
 		c.mods.count = nil
+		if c.alive then -- never right after each other: from the last bone on
+			c.secondAt = math.max(c.secondAt or 0, os.clock() + (o.stopped and Config.Cancel or Config.Apart))
+			setReady(c, "SecondReadyAt", c.secondAt)
+		end
 		if c.char.Parent then
 			c.char:SetAttribute("Counting", nil)
 			c.char:SetAttribute("CountFrom", nil) -- a flare in his face ends it early
@@ -1175,8 +1207,72 @@ function Combat.ability(c, value)
 	end
 	c.abilityAt = now + Config.Cryptids[id].Ability.Cooldown
 	setReady(c, "AbilityReadyAt", c.abilityAt)
+	local other = c.secondAt or 0
+	if Config.Cryptids[id].Second then
+		c.secondAt = math.max(other, now + Config.Apart)
+		setReady(c, "SecondReadyAt", c.secondAt)
+	end
+	c.char:SetAttribute("CastSecond", nil)
 	Effect:FireAllClients("Ability", c.char, id)
 	Abilities[id](c, value)
+	if c.cast then
+		c.cast.other = other
+	end
+	return true
+end
+
+--[[ The second ability (Brady, 28 Dec 2026: every monster has two, "one more strategic, one more attack related"). It has a key of its own. A monster has one when
+     Config.Cryptids.<id>.Second is there (Name, Cooldown, Tip, and whatever else it needs) and Combat.Second.<id> is:
+       start(c)    begins it, and returns true. Winding up: T.begins / T.lands as above, then the same key takes it back
+       stop(c)     ends it if it runs, and returns true if it did (nil: it can't be ended)
+       can(c)      nil or a function: may it now
+       bot(c)      for Game/Bots, every tenth of a second: true if it used it
+       use(c)      instead of all that: it does its waits and its taking back by itself (Game/Scent)
+     Ready from the moment the hunt begins. The two of a monster are never used right after each other (Config.Apart), whichever was first. A module that ends later
+     sets c.secondAt and the attribute SecondReadyAt itself, further out. The button: Client/Hud. ]]
+Combat.Second = {}
+do
+	local T = { cast = cast, begins = begins, lands = lands, setReady = setReady }
+	Combat.Second.Wendigo = require(script.Parent.Hunger)(Combat, T)
+	Combat.Second.ElSilbon = require(script.Parent.Chill)(Combat, T)
+end
+function Combat.second(c)
+	local now, id = os.clock(), State:GetAttribute("Cryptid")
+	local S, info = Combat.Second[id], Config.Cryptids[id].Second
+	if not (S and info) then
+		return false
+	end
+	if S.use then
+		local on = S.use(c)
+		c.char:SetAttribute("CastSecond", on or nil)
+		return on
+	end
+	if c.cast and c.player then
+		if c.cast.second then
+			Combat.cancel(c)
+		end
+		return false
+	end
+	if S.stop and S.stop(c) then
+		return true
+	end
+	if not canAct(c, now) or c.cast or c.linked or c.flight or now < (c.secondAt or 0) or S.can and not S.can(c) then
+		return false
+	end
+	local other, before = c.abilityAt, c.secondAt
+	c.secondAt = now + info.Cooldown
+	if not S.start(c) then
+		c.secondAt = before
+		return false
+	end
+	setReady(c, "SecondReadyAt", c.secondAt)
+	c.abilityAt = math.max(other, now + Config.Apart)
+	setReady(c, "AbilityReadyAt", c.abilityAt)
+	c.char:SetAttribute("CastSecond", true)
+	if c.cast then
+		c.cast.second, c.cast.other = true, other
+	end
+	Effect:FireAllClients("Second", c.char, id)
 	return true
 end
 

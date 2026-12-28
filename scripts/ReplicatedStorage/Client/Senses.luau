@@ -1,12 +1,11 @@
 -- What only the cryptid can see. Each one hunts in its own way. And what a light in the yard shows the survivors.
-local CollectionService = game:GetService("CollectionService")
 local TweenService = game:GetService("TweenService")
 local Debris = game:GetService("Debris")
 local Hop = require(game:GetService("ReplicatedStorage").Shared.Hop)
 local View = require(script.Parent.View)
 
 local Senses = {}
-local glows, prints, lastPrint, lastRing = {}, {}, {}, {}
+local glows, prints, lastPrint = {}, {}, {}
 local gui = View.screen("Senses", 2, true)
 
 local function glow(target, color, fill)
@@ -20,7 +19,7 @@ local function glow(target, color, fill)
 	return h
 end
 
--- A ring of sound that spreads and fades.
+-- A ring of sound that spreads and fades. Only Client/Cues asks for one, together with its word.
 local function ring(position, size)
 	local at = View.make("Attachment", { WorldPosition = position }, workspace.Terrain)
 	local b = View.make("BillboardGui", { Adornee = at, AlwaysOnTop = true, Size = UDim2.fromScale(2, 2), LightInfluence = 0, ResetOnSpawn = false }, gui.Parent)
@@ -105,22 +104,6 @@ function Hunt.Mothman(used)
 		if lit[s] then
 			glow(s, Color3.fromRGB(255, 226, 170), 0.65)
 			used[s] = true
-		end
-	end
-end
-
-function Hunt.Bigfoot()
-	local now = os.clock()
-	for _, s in View.actors("Survivor") do
-		if s:GetAttribute("Sprinting") and not lost(s) and now - (lastRing[s] or 0) > 0.8 then
-			lastRing[s] = now
-			ring(s.PrimaryPart.Position, 16)
-		end
-	end
-	for _, p in CollectionService:GetTagged("Noise") do
-		if p:GetAttribute("On") and p:IsDescendantOf(workspace) and now - (lastRing[p] or 0) > 0.8 then
-			lastRing[p] = now
-			ring(p.Position, 34)
 		end
 	end
 end
@@ -216,7 +199,6 @@ function Senses.step()
 	end
 	if not on then
 		table.clear(lastPrint)
-		table.clear(lastRing)
 	end
 end
 

@@ -105,6 +105,11 @@ function Controls.start()
 	c.Ability.Released:Connect(function()
 		Calls.ability(false)
 	end)
+	c:WaitForChild("Second").Pressed:Connect(function()
+		if not View.calling then
+			Action:FireServer("Second")
+		end
+	end)
 	Calls.start()
 	Inputs:WaitForChild("Spectate"):WaitForChild("Next").Pressed:Connect(Eyes.next)
 

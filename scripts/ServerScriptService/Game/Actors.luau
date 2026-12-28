@@ -1,5 +1,6 @@
 -- Everyone in the round, players and bots alike, is an "actor". The server owns
 -- all of this; clients only see the attributes on each character.
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Moves = require(ReplicatedStorage.Shared.Moves)
@@ -31,6 +32,26 @@ local function shins(char)
 	local weld = Instance.new("Weld")
 	weld.Part0, weld.Part1 = root, p
 	weld.C0 = CFrame.new(0, STEP + high / 2 - tall, 0) * CFrame.Angles(0, 0, math.pi / 2)
+	p.CFrame = root.CFrame * weld.C0
+	weld.Parent = p
+	p.Parent = char
+end
+
+-- The same for a survivor: whoever doesn't climb a bench (Client/Vault) goes round it. Lower than Hop.Knee they step over
+local KNEE, SHIN = Config.Hop.Knee, 1.6 -- SHIN: how wide. Narrower and the legs have already lifted them before it touches (measured 28 Dec 2026)
+local function knees(char, hum, root)
+	if char:FindFirstChild("Shins") then
+		return
+	end
+	local tall = hum.HipHeight + root.Size.Y / 2
+	local high = math.max(0.4, tall - KNEE)
+	local p = Instance.new("Part")
+	p.Name, p.Shape, p.Size = "Shins", Enum.PartType.Cylinder, Vector3.new(high, SHIN, SHIN)
+	p.Transparency, p.CastShadow, p.Massless, p.CanQuery, p.CanTouch = 1, false, true, false, false
+	p.CustomPhysicalProperties, p.CollisionGroup = PhysicalProperties.new(0.7, 0, 0, 100, 1), root.CollisionGroup
+	local weld = Instance.new("Weld")
+	weld.Part0, weld.Part1 = root, p
+	weld.C0 = CFrame.new(0, KNEE + high / 2 - tall, 0) * CFrame.Angles(0, 0, math.pi / 2)
 	p.CFrame = root.CFrame * weld.C0
 	weld.Parent = p
 	p.Parent = char
@@ -73,12 +94,12 @@ function Actors.add(char, role, player, name)
 		char:SetAttribute("Pitch", 0)
 		char:SetAttribute("Flares", 0)
 		char:SetAttribute("Sprinting", false)
+		knees(char, hum, actor.root)
 		Apart.person(char)
 	else
 		local info = Config.Cryptids[State:GetAttribute("Cryptid")]
 		if info and info.Swim then -- it walks along the bed and Client/Serpent draws it at the surface. The engine's own swimming can't climb a bank
 			char:SetAttribute("Swims", true) -- Client/Eyes does the same for a player
-			hum:SetStateEnabled(Enum.HumanoidStateType.Swimming, false)
 		end
 		if not (info and info.Swim) then
 			shins(char)
@@ -95,6 +116,8 @@ function Actors.add(char, role, player, name)
 	hum.BreakJointsOnDeath = false
 	hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false) -- nobody trips on a steep bank and slides back. Client/Eyes does the same for a player
 	hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+	hum:SetStateEnabled(Enum.HumanoidStateType.Swimming, false) -- nobody swims, they wade (Config.Water)
+	hum:SetStateEnabled(Enum.HumanoidStateType.Jumping, player == nil) -- a survivor's bot still gets over a fence that way (Game/Bots)
 	actor.died = hum.Died:Connect(function()
 		Actors.kill(actor)
 	end)
@@ -229,6 +252,23 @@ end
 function Actors.inWater(a)
 	return Actors.surface(a) ~= nil
 end
+-- How deep somebody stands in water, in studs over their feet. The ground's water, and parts with the tag Wet (a ditch that has been filled)
+local WATER = Config.Water
+function Actors.depth(a, now)
+	if now < (a.depthAt or 0) then
+		return a.depth
+	end
+	a.depthAt, a.depth = now + 0.15, 0
+	local at = a.root.Position
+	local feet = at.Y - a.hum.HipHeight - a.root.Size.Y / 2
+	wet.FilterDescendantsInstances = { workspace.Terrain, table.unpack(CollectionService:GetTagged("Wet")) }
+	local hit = workspace:Raycast(Vector3.new(at.X, feet + 8, at.Z), Vector3.new(0, -8, 0), wet)
+	wet.FilterDescendantsInstances = { workspace.Terrain }
+	if hit and (hit.Material == Enum.Material.Water or hit.Instance:HasTag("Wet")) then
+		a.depth = math.max(0, hit.Position.Y - feet)
+	end
+	return a.depth
+end
 
 -- Down on their knees they fit under low things (Client/Bodies bends them, and the lower body is lower for the walls too).
 -- Nobody can stand up where there is something over their head.
@@ -252,6 +292,10 @@ function Actors.crouch(a, want)
 	a.legs = a.legs or a.hum.HipHeight
 	a.crouch = want
 	a.hum.HipHeight = want and a.legs - DOWN or a.legs
+	local shin = a.role == "Survivor" and a.char:FindFirstChild("Shins")
+	if shin then -- they stay as high above the ground
+		shin.Weld.C0 += Vector3.new(0, want and DOWN or -DOWN, 0)
+	end
 	Avatars.low(a.char, want)
 	a.char:SetAttribute("Crouch", want or nil)
 	return true
@@ -264,7 +308,7 @@ local function survivorSpeed(a, dt, now)
 		Actors.crouch(a, false)
 	end
 	local moving = a.hum.MoveDirection.Magnitude > 0.1 or a.root.AssemblyLinearVelocity.Magnitude > 3
-	local running = a.sprintHeld and moving and not a.working and not a.crouch and not a.leading -- leading: a goat on a rope (Scenarios/Chupacabra)
+	local running = a.sprintHeld and moving and not a.working and not a.crouch and not a.holding and not a.leading -- leading: a goat on a rope (Scenarios/Chupacabra)
 	if a.stamina == 0 then
 		a.puffed = true
 	elseif a.stamina >= S.SecondWind then
@@ -279,13 +323,14 @@ local function survivorSpeed(a, dt, now)
 		a.stamina = math.min(1, a.stamina + dt / S.RecoverSeconds * (running and 0.5 or 1) * (lost and 2 or 1))
 	end
 	setAttr(a.char, "Sprinting", sprinting)
+	setAttr(a.char, "Puffed", a.puffed or nil) -- Client/Vault: out of breath they climb slowly, however they come
 	setAttr(a.char, "Stamina", math.round(a.stamina * 50) / 50)
 	local speed = sprinting and S.Sprint or running and S.Jog or a.crouch and S.Crouch or S.Walk
 	if a.carrying then
 		speed *= S.CarrySlow
 	end
-	if a.numb then -- too long in the water (Game/Shore)
-		speed *= 0.75
+	if a.holding and not a.hidden then -- Game/Breath
+		speed = math.min(speed, S.Walk * Config.Breath.Pace)
 	end
 	return speed
 end
@@ -357,6 +402,11 @@ function Actors.step(dt)
 			end
 		end
 		speed = math.max(speed, 0)
+		local wading = Actors.depth(a, now) > WATER.From and not (a.role ~= "Survivor" and Config.Cryptids[State:GetAttribute("Cryptid")].Swim)
+		setAttr(a.char, "Wading", wading or nil)
+		if wading then
+			speed *= WATER.Pace
+		end
 		if now < a.slowUntil then
 			speed *= 0.55
 		end
@@ -374,18 +424,7 @@ function Actors.step(dt)
 		if math.abs(a.hum.WalkSpeed - speed) > 0.05 then
 			a.hum.WalkSpeed = speed
 		end
-		local up = Config.Hop.Survivor
-		if a.role ~= "Survivor" and not a.mask then
-			if a.root.AssemblyLinearVelocity.Y > 6 and a.hum.FloorMaterial == Enum.Material.Air then
-				a.hopped = now
-			end
-			up = now - (a.hopped or 0) < Config.Hop.Rest and 0 or Config.Hop.Monster -- hop after hop took it up over any fence
-		elseif a.crouch then
-			up = 0
-		elseif now < (a.climbs or 0) then -- a bot over a fence (Game/Bots)
-			up = 5
-		end
-		local jump = (held or a.pace or a.turning) and 0 or up
+		local jump = now < (a.climbs or 0) and not held and 5 or Config.Hop.Survivor -- a bot over a fence (Game/Bots). Nobody else jumps
 		if a.hum.JumpHeight ~= jump then
 			a.hum.JumpHeight = jump
 		end
