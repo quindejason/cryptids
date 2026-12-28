@@ -89,11 +89,10 @@ function Drag.look()
 	local wild = CFrame.Angles(math.rad(3) * shake * math.noise(t * 23, 1), math.rad(4) * shake * math.noise(t * 23, 7), math.rad(5) * shake * math.noise(t * 23, 13))
 	if t < Way.Hit then
 		local k = math.clamp((t - Way.Grip) / (Way.Hit - Way.Grip), 0, 1)
-		local body = Way.victim(d.o, t)
+		local body, up = Way.victim(d.o, t)
 		local head = body * Vector3.new(0, 1.5, 0)
 		local target = skull(d.monster) - Vector3.new(0, 1.2 * (1 - k), 0)
 		if d.low then -- along the floor, eyes on its feet, until there is nothing over them any more
-			local up = Way.rise(t)
 			head = Vector3.new(body.X, d.view.Position.Y + (head.Y - d.view.Position.Y) * up, body.Z)
 			local feet = d.monster.PrimaryPart.Position
 			target = Vector3.new(feet.X, d.view.Position.Y + 0.3, feet.Z):Lerp(target, up)

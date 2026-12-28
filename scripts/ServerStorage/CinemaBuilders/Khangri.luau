@@ -2,17 +2,17 @@
 --[[ The Yeti's map, made new on 26 Dec 2026: Khangri Pass, a made-up valley in the Himalayas, November 1951. The survey crew had packed both tunnels with dynamite, then rockslides cut the blasting wires.
      require(this)(centre [, id]) rebuilds Workspace.Maps.Yeti (or .<id>, to try it out). The mission: plan/other-four/2-yeti-tasks.md. What is where: method/builds/khangri-map.md. How maps are made: method/MAPS-REMAKE.md.
      The map before it: CinemaBuilders/Yeti, and as it stood: ServerStorage.MapBackup.Yeti.
-     A line of poles with two wires and small lamps runs round the valley and through both tunnels. EVERY task stands on it, so nobody has to search: follow the wire. A path runs beside it.
+     A line of poles with two wires and small lamps runs round the valley and through both tunnels, with six short branches off it (BRANCHES). EVERY task stands on it, so nobody has to search: follow the wire. A path runs beside it.
      x = east, z = south. The ground climbs from the south (2) to the north (30): running south is downhill, and there he sees badly.
      No tracks: on the frozen lake and the stream, on flat rocks, stone steps, planks and roofs.
      He gets into every house, through every door (attribute Monster = true, his ways in: Points.Mouths), and through both ways of his den (Brady, 28 Dec 2026). Only the windows to vault are for people:
      one each in the tea house, the monastery, the powder house and the two big Sherpa houses. The plane is too narrow for him.
-     Everybody starts at the lake in the middle, more than 95 studs from every task. Things that stand on the ground are few and large: to hide behind, to vault, to run round.
+     Everybody starts at the lake in the middle, more than 100 studs from the tasks on the ring and more than 70 from those on the branches. Things that stand on the ground are few and large: to hide behind, to vault, to run round.
 
      In Props, for scripts:
-       Slide1..6    a rockslide on the line. The part sits where the sticks go and looks at whoever stands there (-Z). Ring = its place on the ring 1..12.
+       Slide1..9    a rockslide on the line. The part sits where the sticks go and looks at whoever stands there (-Z). Ring = its place on the ring 1..12, 13..18 on the branches.
                     In it, each a folder or model: Rock (the slide), Set (sticks and fuse), Gone (what is left), Cut (torn wires), Whole (the wires again), Lamps (parts called Flame)
-       Pole1..6     a pole with a joint board. The part sits before the board. In it: Cut, Whole, Lamps
+       Pole1..9     a pole with a joint board. The part sits before the board. In it: Cut, Whole, Lamps
        Plunger1..2  the blasting box beside a tunnel (1 = east, 2 = west), with its Handle: that goes down by 1.7.  Tunnel1..2 = Shut and Open, what lies in its mouth
        Exit1..2, ExitLamp1..2, Bar1..2, Lights1..2 (the lamps in that tunnel): for Game/Leave
        Hide1..n, Box1..n, Topple1..n   as on every map, see Forge
@@ -63,6 +63,16 @@ local LINE = {
 	{ -168, 7 }, { -152, -4 }, { -150, -35, "S1" }, { -147, -74 }, { -128, -108, "P1" }, { -78, -132 }, { -48, -138, "S2" }, { -14, -128 }, { 20, -116, "P2" }, { 56, -134 }, { 92, -150, "S3" }, { 116, -124 }, { 126, -94 }, { 150, -72, "P3" },
 	{ 163, -44 }, { 168, -7 }, { 160, 26 }, { 158, 64, "S4" }, { 146, 98 }, { 128, 138 }, { 108, 150, "P4" }, { 64, 142 }, { 36, 128, "S5" }, { -4, 142 }, { -44, 150, "P5" }, { -84, 140 }, { -120, 126, "S6" }, { -140, 86 }, { -150, 50, "P6" },
 }
+-- Branches of the line (28 Dec 2026, Brady: longer rounds through more tasks, not only longer ones): from which pole of LINE, then as in LINE. A slide has a pole behind it too.
+-- A fourth value = its size: there are two slides in the kit, nobody should see the same one three times
+local BRANCHES = {
+	{ 26, { -106, 153 }, { -140, 171, "S7", V3(1.14, 0.96, 1.04) }, { -170, 175 } }, -- the corner of the quarry
+	{ 8, { -18, -108 }, { -31, -88, "S8", V3(0.9, 1.06, 0.96) }, { -34, -71 } }, -- came down from the hill north of the lake
+	{ 16, { 155, -9 }, { 133, -13, "S9", V3(0.95, 0.86, 1.1) }, { 113, -10 } }, -- in the open, on the way to the east tunnel
+	{ 19, { 126, 73 }, { 103, 70 }, { 80, 70, "P7" } }, -- between the houses of the village
+	{ 10, { 66, -110 }, { 78, -86, "P8" } }, -- on the hill with the praying walls
+	{ 2, { -114, 12, "P9" } }, -- on the hill west of the lake: seen from far away
+}
 -- the paths: from, to, half their width. The first ones run beside the line
 local RING = {
 	{ -148, 20 }, { -140, 0 }, { -134, -30 }, { -132, -64 }, { -112, -96 }, { -80, -116 }, { -48, -122 }, { -12, -114 }, { 20, -104 }, { 54, -118 }, { 86, -134 }, { 104, -112 }, { 112, -84 }, { 136, -60 }, { 148, -34 }, { 146, 4 }, { 142, 34 }, { 142, 66 },
@@ -96,6 +106,10 @@ local PADS = { { -92, -154, 11, 9, base(-154) }, { 20, 146, 16, 6, base(150) + 0
 for i, g in GATES do
 	table.insert(PADS, { g[1] + (i == 1 and -6 or 6), g[2], 24, 13, g[4] - 0.25 })
 	table.insert(PADS, { POSTS[i][1], POSTS[i][2], 8, 6, base(POSTS[i][2]) + 0.1 })
+end
+
+for _, p in { { -140, 171, 8, 7, 0.4 }, { -31, -88, 8, 7, 2 }, { 133, -13, 8, 7, 0.4 }, { 78, -86, 4, 4, 4 }, { -114, 12, 4, 4, 4 } } do -- level ground for the work on the branches: last = above the valley there
+	table.insert(PADS, { p[1], p[2], p[3], p[4], base(p[2]) + p[5] })
 end
 
 local function way(x, z) -- how far from the edge of the nearest path: below 0 you stand on it
@@ -448,9 +462,33 @@ return function(centre, id)
 	local ring = {} -- { kind, number, x, z, model }
 	b:group("Line", function()
 		local n = #LINE
+		local poles, before, after, own = table.clone(LINE), {}, {}, {} -- own: the task a pole on a branch belongs to
+		local links = {} -- from pole to pole
+		for i in LINE do
+			before[i], after[i] = (i - 2) % n + 1, i % n + 1
+			table.insert(links, { i, after[i] })
+		end
+		for _, branch in BRANCHES do
+			local last, first, task_ = branch[1], #poles + 1, nil
+			for k = 2, #branch do
+				table.insert(poles, branch[k])
+				local i = #poles
+				before[i], after[i] = last, branch[k + 1] and i + 1 or i
+				table.insert(links, { last, i })
+				task_ = branch[k][3] and i or task_
+				last = i
+			end
+			for i = first, #poles do
+				own[i] = task_
+			end
+		end
+		for _, l in links do
+			local p, q = poles[l[1]], poles[l[2]]
+			table.insert(posts, { p[1], p[2], q[1], q[2] })
+		end
 		local feet, tops = {}, {}
-		for i, p in LINE do
-			local a, c = LINE[(i - 2) % n + 1], LINE[i % n + 1]
+		for i, p in poles do
+			local a, c = poles[before[i]], poles[after[i]]
 			local dir = V3(c[1] - a[1], 0, c[2] - a[2]).Unit
 			local yaw = math.deg(math.atan2(-dir.Z, dir.X)) -- its arm lies across the line
 			feet[i] = b:at(p[1], p[2], yaw + 90, -0.3)
@@ -459,47 +497,48 @@ return function(centre, id)
 				tops[i][e] = feet[i] * CF(e * 2.2, 15.7, -0.36)
 			end
 			b:clear(p[1], p[2], p[3] and 12 or 3)
-			table.insert(posts, { p[1], p[2] })
 		end
 		local place = 0
-		local parts = {} -- which lamps and wires belong to which task
-		for i, p in LINE do
+		for i, p in poles do
 			if p[3] then
 				place += 1
 				local slide = p[3]:sub(1, 1) == "S"
 				local number = tonumber(p[3]:sub(2))
 				-- it looks at the path
 				local best, to = 1e9, nil
-				for k = 2, #RING do
-					local w, v = RING[k - 1], RING[k]
-					local d, t = K.toLine(p[1], p[2], w[1], w[2], v[1], v[2])
-					if d < best then
-						best, to = d, V3(w[1] + (v[1] - w[1]) * t, 0, w[2] + (v[2] - w[2]) * t)
+				for k, w in WAYS do
+					if i > n or k > #WAYS - #RING + 1 then -- on the line: the path that runs beside it. On a branch: whichever is nearest
+						local d, t = K.toLine(p[1], p[2], w[1], w[2], w[3], w[4])
+						if d < best then
+							best, to = d, V3(w[1] + (w[3] - w[1]) * t, 0, w[2] + (w[4] - w[2]) * t)
+						end
 					end
 				end
+				local size = p[4] or ONE
 				local y = b:y(p[1], p[2])
 				local cf = CFrame.lookAt(b.centre + V3(p[1], y - 0.2, p[2]), b.centre + V3(to.X, y - 0.2, to.Z))
-				local prop = ghost(slide and "Slide" .. number or "Pole" .. number, slide and V3(5, 4, 2) or V3(3, 2.4, 0.8), slide and cf * CF(0, 2.6, -5.4) or cf * CF(0, 4.6, -1.3))
+				local prop = ghost(slide and "Slide" .. number or "Pole" .. number, slide and V3(5, 4, 2) or V3(3, 2.4, 0.8), slide and cf * CF(0, 2.6 * size.Y, -5.4 * size.Z) or cf * CF(0, 4.6, -1.3))
 				prop:SetAttribute("Ring", place)
 				prop:SetAttribute("At", cf)
 				ring[i] = { prop = prop, slide = slide, cf = cf, x = p[1], z = p[2] }
 				into(prop, function()
 					if slide then
 						b:group("Rock", function()
-							f:raise(number % 2 == 0 and "SlideB" or "SlideA", cf)
+							f:raise(number % 2 == 0 and "SlideB" or "SlideA", cf, { s = size })
 						end)
 						b:group("Set", function(m)
-							f:lay("SetSticks", cf)
+							f:lay("SetSticks", cf, size)
 							unseen(m)
 						end)
 						b:group("Gone", function(m)
-							f:lay("SlideGone", cf)
+							f:lay("SlideGone", cf, size)
 							unseen(m)
 						end)
 						b:group("Crate", function() -- right beside it, with a lantern
 							local c = cf * CF(-7.6, 0, -8.6) * deg(0, 24)
 							c = CF(c.X, b.centre.Y + b:y(c.X - b.centre.X, c.Z - b.centre.Z) - 0.05, c.Z) * c.Rotation
 							f:raise("DynamiteBox", c)
+							b:clear(c.X - b.centre.X, c.Z - b.centre.Z, 5)
 							b:block(V3(4.6, 2.4, 2.8), c * CF(0, 1.2, 0), { Name = "Solid", Transparency = 1 })
 							standing(c * CF(3.4, 0, -0.6), 20, 1.3)
 						end)
@@ -524,7 +563,10 @@ return function(centre, id)
 				b:clear(to.X, to.Z, 5)
 			end
 		end
-		local function owner(i) -- the task a pole belongs to: itself or the nearest one along the line
+		local function owner(i) -- the task a pole belongs to: the one of its branch, or the nearest one along the line
+			if own[i] then
+				return ring[own[i]]
+			end
 			for d = 0, 3 do
 				for _, k in { i - d, i + d } do
 					local q = (k - 1) % n + 1
@@ -538,7 +580,7 @@ return function(centre, id)
 			local g = o.prop:FindFirstChild(name) or K.put("Model", { Name = name }, o.prop)
 			return g
 		end
-		for i, p in LINE do
+		for i, p in poles do
 			if not p[3] then
 				local o = owner(i)
 				f:raise("LinePole", feet[i], { lit = false })
@@ -556,14 +598,14 @@ return function(centre, id)
 			end
 		end
 		local RED, BLACK = rgb(120, 34, 28), rgb(20, 20, 23)
-		for i in LINE do
-			local j = i % n + 1
+		for _, l in links do
+			local i, j = l[1], l[2]
 			local s, t = ring[i], ring[j]
 			if s and s.slide then
 				continue -- done from the pole before it
 			end
 			if t and t.slide then
-				local k = j % n + 1
+				local k = after[j]
 				local whole, cut = group(t, "Whole"), group(t, "Cut")
 				for e = -1, 1, 2 do
 					local colour = e < 0 and RED or BLACK
@@ -669,8 +711,8 @@ return function(centre, id)
 	end)
 	b:group("Quarry", function()
 		stand("Drill", -146, 142, 70, -0.05, 5)
-		stand("MineCart", -122, 148, 20, -0.05, 5)
-		for i, p in { { -176, 152, 1.7 }, { -156, 164, 1.9 }, { -118, 168, 1.5 } } do
+		stand("MineCart", -122, 148, 20, -0.05, 8)
+		for i, p in { { -176, 152, 1.7 }, { -110, 179, 1.5 } } do
 			stand(i % 2 == 0 and "RockSnow1" or "RockSnow3", p[1], p[2], i * 60, -0.6, 7, { s = p[3] })
 		end
 		lamp(-136, 112, 0, 28)
@@ -741,7 +783,7 @@ return function(centre, id)
 		end
 		wall(118, 48, 6, 3)
 		wall(98, 122, 90, 1)
-		wall(66, 74, 0, 3)
+		wall(64, 74, 0, 2)
 		wall(66, 120, 0, 1)
 		wall(130, 160, 90, 2)
 		wall(146, 178, 0, 2)
@@ -769,6 +811,7 @@ return function(centre, id)
 				local q = V3(w[1], 0, w[2]) + d.Unit * (k * 26 - 13) + V3(-d.Unit.Z, 0, d.Unit.X) * (w[5] + 1)
 				if stream(q.X, q.Z) > 6 and b:free(q.X, q.Z, 1) then
 					f:lay("TrailWand", b:at(q.X, q.Z, b:r(0, 360), -0.2) * deg(b:r(-5, 5), 0, b:r(-5, 5)), 1, { shadow = false })
+					b:clear(q.X, q.Z, 2)
 				end
 			end
 		end
@@ -894,9 +937,8 @@ return function(centre, id)
 				return false
 			end
 		end
-		for i, p in posts do -- no bough in the wires
-			local q = posts[i % #posts + 1]
-			if (K.toLine(x, z, p[1], p[2], q[1], q[2])) < math.min(r + 1, 7) then
+		for _, p in posts do -- no bough in the wires
+			if (K.toLine(x, z, p[1], p[2], p[3], p[4])) < math.min(r + 2.5, 8.5) then
 				return false
 			end
 		end

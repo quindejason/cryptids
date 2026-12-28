@@ -99,6 +99,7 @@ Inst.SetMaterialSlot = lambda s, n, base, variant, tint: slots.__setitem__(int(n
 Inst.WriteVoxelChannels, Inst.Raycast = write, ray
 Inst.GetPartBoundsInRadius = lambda s, at, r, *a: T([p for p in touching(at.a, float(r)) if p.up is not None])
 Inst.GetPartBoundsInBox = lambda s, cf, size, *a: T([p for p in touching(cf.p, float(min(size.X, size.Z)) / 2) if p.up is not None])
+Inst.GetPartsInPart = lambda s, part, *a: s.GetPartBoundsInBox(part.CFrame, part.Size)
 
 
 def ground(water):

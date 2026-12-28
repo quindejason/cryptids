@@ -1,8 +1,9 @@
 --[[ Dragging somebody out of a hiding place, from the moment the key was held long enough until they stand in front of the monster. Seconds as in the moves
      Acts.Pull and Acts.PullLow (Cinema/Moves): Brace = its free hand is on the thing and it stands where it should, Grip = the other hand has them,
      Hit = they are let go, Up = its hands are free. The server decides where everybody stands (Game/Hides.rip), every screen draws the way there (Client/Drag).
+     over = for low places with something above them: how far out (from inside towards near) its edge is.
      o = { from, near, back = the monster's root: where it was, right in front of the place, a step back. inside, out = the hider's root } ]]
-local Drag = { Brace = 0.2, Grip = 0.46, Hit = 0.92, Up = 1.25, Reach = 5, Step = 2.4, Ahead = 4.5 }
+local Drag = { Brace = 0.2, Grip = 0.46, Hit = 0.92, Up = 1.25, Reach = 5, Step = 2.4, Far = 3.4, Ahead = 4.5 }
 
 local function smooth(k)
 	k = math.clamp(k, 0, 1)
@@ -31,16 +32,26 @@ function Drag.monster(o, t)
 	return CFrame.new(o.near.Position:Lerp(o.back.Position, e)) * CFrame.Angles(0, between(flat(o.near.LookVector), flat(o.back.LookVector)) * round, 0) * o.near.Rotation
 end
 
--- From under a bed: first along the floor, then up, once the edge is behind them. Straight up went through the boards.
-function Drag.rise(t)
+-- From under a bed: first along the floor, then up, once the edge is behind them. Straight up went through the boards, and so did up at a fixed time: a wide bed ends
+-- further out than a narrow one. at = where they are now, flat.
+local function rise(o, t, at)
 	local k = math.clamp((t - Drag.Grip) / (Drag.Hit - Drag.Grip), 0, 1)
-	return smooth((smooth(k ^ 1.3) - 0.5) / 0.5)
+	local up = smooth((smooth(k ^ 1.3) - 0.5) / 0.5)
+	local way = flat(o.near.Position - o.inside.Position)
+	if o.over and way.Magnitude > 0.1 then
+		local all = flat(o.out.Position - o.inside.Position):Dot(way.Unit)
+		if all > o.over + 0.2 then
+			local from = o.over + 0.35 * (all - o.over)
+			up = math.min(up, smooth((flat(at - o.inside.Position):Dot(way.Unit) - from) / (all - from)))
+		end
+	end
+	return up
 end
 
 -- The shoulders go first, the legs trail.
 function Drag.victim(o, t)
 	if t <= Drag.Grip then
-		return o.inside
+		return o.inside, 0
 	end
 	local k = math.clamp((t - Drag.Grip) / (Drag.Hit - Drag.Grip), 0, 1)
 	local e, turned = goes(t)
@@ -53,13 +64,15 @@ function Drag.victim(o, t)
 	local side = CFrame.Angles(0, round * turned, 0) * (first.Magnitude > 0.1 and first.Unit or last.Unit)
 	local on = Drag.monster(o, t).Position + side * (first.Magnitude + (last.Magnitude - first.Magnitude) * e)
 	local at = turn + Vector3.new(on.X, o.inside.Y + (o.out.Y - o.inside.Y) * e, on.Z)
+	local up = e
 	if o.low then
-		at = at.Rotation + Vector3.new(at.X, o.inside.Y + (o.out.Y - o.inside.Y) * Drag.rise(t), at.Z)
+		up = rise(o, t, on)
+		at = at.Rotation + Vector3.new(at.X, o.inside.Y + (o.out.Y - o.inside.Y) * up, at.Z)
 	end
 	local way = (o.near.Position - o.inside.Position) * Vector3.new(1, 0, 1)
 	local lean = math.sin(math.pi * k ^ 0.8)
 	local axis = way.Magnitude > 0.1 and Vector3.yAxis:Cross(way.Unit) or Vector3.xAxis
-	return CFrame.new(at.Position + Vector3.new(0, o.low and 0 or 0.45 * lean, 0)) * CFrame.fromAxisAngle(axis, math.rad(26) * lean) * at.Rotation
+	return CFrame.new(at.Position + Vector3.new(0, o.low and 0 or 0.45 * lean, 0)) * CFrame.fromAxisAngle(axis, math.rad(26) * lean) * at.Rotation, up -- second: how far up they are
 end
 
 return Drag

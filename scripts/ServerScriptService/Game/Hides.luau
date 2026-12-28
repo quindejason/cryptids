@@ -286,6 +286,17 @@ end
 
 -- Where it stands for that: an arm's length from them, in front of the gap, and then a step back with them. No further than SLIDE from where it is now.
 local SLIDE = 3.2
+-- What lies over somebody in a low place, a bed or a bunk: how far out its edge is. nil: nothing over them
+local function edge(inside, near)
+	local above = Combat.cast(inside, Vector3.new(0, 3, 0))
+	if not above then
+		return nil
+	end
+	local way = (near - inside) * Vector3.new(1, 0, 1)
+	local from = Vector3.new(near.X, above.Position.Y + 0.1, near.Z)
+	local hit = Combat.cast(from, -way)
+	return hit and ((hit.Position - inside) * Vector3.new(1, 0, 1)):Dot(way.Unit) or nil
+end
 local TURNS = { 0, 25, -25, 50, -50, 75, -75, 100, -100, 125, -125, 150, -150, 180 } -- how far it can turn round with somebody in its hand
 local function stands(c, from, to) -- nil: a wall in between, or no floor there
 	local way = to - from
@@ -310,7 +321,10 @@ function Hides:ways(h, c, a)
 	look = look.Magnitude > 0.5 and look.Unit or -out
 	local near = CFrame.lookAlong(at, look)
 	local back = near
-	for _, far in { Drag.Step, 1.6, 0.8 } do
+	local low = inside.Y - (at.Y - c.root.Size.Y / 2 - c.hum.HipHeight) < 2.5
+	local over = low and edge(inside.Position, at) or nil
+	local steps = over and { Drag.Far, Drag.Step, 1.6, 0.8 } or { Drag.Step, 1.6, 0.8 } -- from under a bed further back, or they came up inside its edge
+	for _, far in steps do
 		local to = stands(c, at, at - look * far)
 		if to then
 			back = CFrame.lookAlong(to, look)
@@ -322,7 +336,7 @@ function Hides:ways(h, c, a)
 	if type(h.grid) == "table" then
 		local hull = c.char:FindFirstChild("Hull") or c.root
 		local least, turned
-		for _, far in { Drag.Step, 1.2, 0 } do
+		for _, far in over and { Drag.Far, Drag.Step, 1.2, 0 } or { Drag.Step, 1.2, 0 } do
 			local to = far == 0 and at or stands(c, at, at - look * far)
 			local ways = to and Exits.ways(h.grid, to, math.max(hull.Size.X, hull.Size.Z) / 2)
 			for _, turn in ways and TURNS or {} do
@@ -330,7 +344,7 @@ function Hides:ways(h, c, a)
 				local goes = to + side * Drag.Ahead
 				local far2 = Exits.far(h.grid, ways, goes)
 				local half = math.abs(turn) < 70 or Exits.free(h.grid, to + CFrame.Angles(0, math.rad(turn / 2), 0) * look * Drag.Ahead)
-				local costs = far2 and half and math.max(far2, 11) + math.abs(turn) / 25 + (Drag.Step - far)
+				local costs = far2 and half and math.max(far2, 11) + math.abs(turn) / 25 + (steps[1] - far)
 				if costs and (not least or costs < least) then
 					local floor = Combat.cast(goes, Vector3.new(0, -14, 0))
 					if floor and not Combat.cast(to, side * Drag.Ahead) then
@@ -350,8 +364,7 @@ function Hides:ways(h, c, a)
 		local floor = Combat.cast(way.Position + Vector3.new(0, 3, 0), Vector3.new(0, -8, 0))
 		leaves = self:upright(a, Vector3.new(way.X, floor and floor.Position.Y or way.Y, way.Z), flatLook(way))
 	end
-	local feet = at.Y - c.root.Size.Y / 2 - c.hum.HipHeight
-	return { from = c.root.CFrame, near = near, back = back, inside = inside, out = leaves, low = inside.Y - feet < 2.5 }
+	return { from = c.root.CFrame, near = near, back = back, inside = inside, out = leaves, low = low, over = over }
 end
 
 -- Dragged out. No blow: they stand there unhurt, and it has to strike afterwards. It takes Drag.Hit seconds, in which neither of them can do anything (the pictures are

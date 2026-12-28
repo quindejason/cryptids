@@ -27,7 +27,7 @@ end
 
 return function(kit)
 	local props = kit.props
-	local jobs = Anywhere.new(kit, "Clear the slides. Join the wires", { { icon = "Dynamite" }, { icon = "Wire" } }, { long = true })
+	local jobs = Anywhere.new(kit, "Clear the slides. Join the wires", { { icon = "Dynamite" }, { icon = "Wire" } }, { each = 1.3, most = 8, long = true }) -- 4, 5, 7, 8, 8, 8 of each for 2 to 7 survivors; the map has 9 of each
 	local function on()
 		return kit.map:IsDescendantOf(workspace)
 	end
@@ -58,12 +58,29 @@ return function(kit)
 	end
 
 	---------------------------------------------------------------- tonight's places
-	-- As far from each other as they can be (Brady, 28 Dec 2026), so that nobody guards two of them at once. The three best ways to spread them, one by chance
+	-- As far from each other and from where people start as they can be (Brady, 28 Dec 2026), so that nobody guards two of them at once. The three best ways to spread them, one by chance
 	local kinds = { {}, {} } -- slides, torn wires
 	for _, p in props:GetChildren() do
 		if p:GetAttribute("Ring") then
 			local kind = p.Name:match("^Slide") and 1 or 2
 			table.insert(kinds[kind], { part = p, kind = kind })
+		end
+	end
+	local start, people = Vector3.zero, Actors.survivors()
+	for _, s in people do
+		start += s.root.Position / #people
+	end
+	local gap = {} -- how far they are from each other, reckoned once: there are up to 15,876 ways to choose
+	for _, list in kinds do
+		for _, p in list do
+			local row = {}
+			for _, other in kinds do
+				for _, q in other do
+					row[q] = away(p.part.Position, q.part.Position)
+				end
+			end
+			gap[p] = row
+			p.start = #people > 0 and away(p.part.Position, start) or math.huge
 		end
 	end
 	local function choices(list, n) -- every way to take n of them
@@ -85,10 +102,10 @@ return function(kit)
 	local function spread(set) -- the two that are closest count most, then how far each one is from its nearest
 		local least, all = math.huge, 0
 		for i, p in set do
-			local near = math.huge
+			local near, row = p.start, gap[p]
 			for k, q in set do
 				if i ~= k then
-					near = math.min(near, away(p.part.Position, q.part.Position))
+					near = math.min(near, row[q])
 				end
 			end
 			least, all = math.min(least, near), all + near / #set
