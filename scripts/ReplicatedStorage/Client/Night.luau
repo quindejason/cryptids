@@ -256,6 +256,35 @@ local nightEye = View.make("PointLight", { Color = rgb(150, 160, 190), Range = 4
 -- That one hangs 14 studs ahead: whatever is closer was lit from behind, and trunks, walls and ground right before its eyes stayed black (27 Dec 2026).
 local nightNear = View.make("PointLight", { Color = rgb(150, 156, 176), Range = 24, Brightness = 0.5, Shadows = false, Enabled = false }, View.make("Part", { Name = "NightNear", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one }, workspace))
 
+-- Right beside such a light a white shirt or a wall is nothing but white: whoever ran 14 studs ahead of El Silbón was a glowing blob without a
+-- shape (Brady's recording of 28 Dec 2026). So the one ahead hangs above people's heads and short of a wall, and both get weaker the closer
+-- anything is to them.
+local eyes = { at = 0, wall = 22, far = 1, close = 1, ahead = 14, a = 1, b = 1 }
+local function free(from, way, long) -- how much room there is that way, 0 to 1
+	local hit = workspace:Raycast(from, way * long, wallCheck)
+	return hit and hit.Distance / long or 1
+end
+local function monsterEyes(eye, strong, storm, dt)
+	if os.clock() > eyes.at then
+		eyes.at = os.clock() + 0.1
+		wallCheck.FilterDescendantsInstances = { View.char() }
+		eyes.wall = 22 * free(eye.Position, eye.LookVector, 22)
+		eyes.close = math.min(eyes.wall / 7, free(eye.Position, eye.RightVector, 6), free(eye.Position, -eye.RightVector, 6))
+		local from = nightEye.Parent.Position
+		eyes.far = math.min(free(from, eye.RightVector, 8), free(from, -eye.RightVector, 8), free(from, eye.LookVector, 8))
+		for _, m in View.actors("Survivor") do
+			eyes.far = math.min(eyes.far, (m.PrimaryPart.Position - from).Magnitude / 9)
+			eyes.close = math.min(eyes.close, (m.PrimaryPart.Position - eye.Position).Magnitude / 7)
+		end
+	end
+	eyes.ahead = View.ease(eyes.ahead, math.clamp(eyes.wall - 8, 1, 14), 6, dt)
+	eyes.a, eyes.b = View.ease(eyes.a, math.clamp(eyes.far, 0.25, 1), 8, dt), View.ease(eyes.b, math.clamp(eyes.close, 0.35, 1), 8, dt)
+	nightEye.Parent.CFrame = CFrame.new((eye * CFrame.new(0, 0, -eyes.ahead)).Position + Vector3.new(0, 4, 0))
+	nightNear.Parent.CFrame = eye * CFrame.new(0, 2.5, 2)
+	nightEye.Brightness = 0.55 * strong * eyes.a
+	nightNear.Brightness = 0.5 * strong * (storm and 0.4 or 1) * eyes.b -- snow is bright enough
+end
+
 -- Bulbs that are about to go. Never more than two blinks a second.
 local bulbs = {}
 local rng = Random.new()
@@ -433,7 +462,7 @@ function Night.step(dt)
 		under.roof = View.map() ~= nil and workspace:Raycast(camera.CFrame.Position, Vector3.new(0, 26, 0), roofCheck()) ~= nil
 	end
 	under.much = View.ease(under.much, monster and under.roof and ROOM or 0, under.roof and 1.6 or 5, dt)
-	now.exposure = Eyes.shot and look.exposure or View.ease(now.exposure, look.exposure + (monster and (look.eyes or 0.6) or 0) + under.much - (shot and 0 or dim), 4, dt)
+	now.exposure = Eyes.shot and look.exposure or View.ease(now.exposure, look.exposure + (monster and (look.eyes or 0.6) * (1 - 0.8 * now.dawn) or 0) + under.much - (shot and 0 or dim), 4, dt)
 	-- The Wendigo hungers: the colours go, the storm sinks into the dark, and what is left is breath (Client/Breath)
 	local hunger = now.hunger
 	now.hunger = View.ease(hunger, monster and View.char() and View.char():GetAttribute("Hunger") == "On" and 1 or 0, 5, dt)
@@ -474,11 +503,8 @@ function Night.step(dt)
 	end
 
 	nightEye.Enabled, nightNear.Enabled = monster, monster
-	if monster then
-		nightEye.Brightness = 0.55 * (look.near or 1)
-		nightEye.Parent.CFrame = camera.CFrame * CFrame.new(0, 0, -14)
-		nightNear.Brightness = 0.5 * (look.near or 1) * (look.storm and 0.4 or 1) -- snow is bright enough
-		nightNear.Parent.CFrame = camera.CFrame * CFrame.new(0, 2.5, 2)
+	if monster then -- first light is light enough
+		monsterEyes(camera.CFrame, (look.near or 1) * (1 - 0.9 * now.dawn), look.storm, dt)
 	end
 
 	local seen = {}
