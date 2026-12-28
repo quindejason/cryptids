@@ -21,13 +21,6 @@ def pair(shoulder, elbow, wrist=None, **o):
     return d
 
 
-def beat(t, left, deep=0):
-    """One blow of a chest beat: that hand lands, the other one is on its way out."""
-    on, off = (18, 52, 28), (32, 40, 36)
-    return (t, {"Hips": (6, 0, 0), "Waist": (12, 3 if left else -3, 0), "Head": (12, 0, 0), "Jaw": (.45, 0, 0), "LeftHand": (.45, .1, 0), "RightHand": (.45, .1, 0),
-                "LeftShoulder": on if left else off, "LeftElbow": (100 if left else 82, 0, 0), "RightShoulder": off if left else on, "RightElbow": (82 if left else 100, 0, 0)})
-
-
 def held(tr, times, left, right, turn=((0, 30),), turn2=None):
     """Adds the arm tracks: at each of these times the hands are where left and right say: a track of places, or a function of the time.
     turn = [(t, how far the upper arm is turned in)], turn2: the right one."""
@@ -156,6 +149,114 @@ def sniff():
     return limb.bake(tr, 1.55, first=.10, hits=(.32, 1.0))
 
 
+PULL = {"brace": .20, "grip": .46, "hit": .92, "up": 1.25}    # the left hand is on the thing, the right one has them, they stand in front of him, his hands are free
+
+
+def pull():
+    """Out of a hiding place: he leans on it with the left hand and looks in, the right arm goes in to the shoulder and closes. Then he lets himself go back:
+    his weight pulls, the arm is only the rope, and the elbow bends last. It ends where the finisher begins (both of them in front of him, 3.3 studs away)."""
+    tr = {
+        "Hips": [(.12, (-12, 4, 0)), (.24, (-20, 10, -2)), (.40, (-30, 17, -5)), (.47, (-31, 18, -5)), (.57, (-29, 15, -4)), (.72, (-10, -4, 2)), (.90, (0, -14, 3)), (1.02, (-5, -11, 2)), (1.28, (-9, -3, 0))],
+        "Waist": [(.12, (-14, 3, 0)), (.25, (-20, 8, 0)), (.42, (-28, 20, -8)), (.48, (-29, 22, -8)), (.62, (-29, 20, -6)), (.78, (-10, -2, 2)), (.94, (3, -15, 3)), (1.06, (-6, -13, 2)), (1.30, (-14, -4, 0))],
+        "Head": [(.12, (-14, 0, 0)), (.25, (-20, -4, 8)), (.42, (-14, 6, 14)), (.50, (-12, 8, 14)), (.62, (-8, 6, 8)), (.80, (-6, 0, 0)), (.96, (-10, 4, 0)), (1.12, (-14, 3, 5)), (1.30, (-10, 0, 3))],
+        "Shift": [(.12, (0, -.03, -.01)), (.25, (0, -.07, -.03)), (.42, (.012, -.145, -.07)), (.49, (.012, -.150, -.07)), (.60, (.008, -.165, -.02)), (.76, (0, -.09, .045)), (.92, (-.006, -.035, .060)), (1.04, (-.004, -.060, .045)), (1.30, (0, -.03, .01))],
+        "Knees": [(.12, (.35, 0, 0)), (.42, (.5, 0, 0)), (.60, (.6, 0, 0)), (.95, (.4, 0, 0)), (1.3, (.35, 0, 0))],
+        "Jaw": [(.12, (0, 0, 0)), (.42, (.12, 0, 0)), (.60, (.15, 0, 0)), (.78, (.65, 0, 0)), (1.0, (.4, 0, 0)), (1.3, (.12, 0, 0))],
+        "LeftStep": [(.10, (.10, .5, 4)), (.26, (.15, 1.35, 6)), (1.0, (.15, 1.35, 6)), (1.3, (.05, .4, 2))],
+        "RightStep": [(.12, (.05, -.1, 6)), (.46, (.10, -.35, 10)), (.52, (.10, -.35, 10)), (.72, (.30, -1.30, 20)), (1.05, (.30, -1.30, 20)), (1.34, (.08, -.3, 6))],
+    }
+    right = [(.12, (1.95, -.9, -1.6)), (.24, (2.1, -.9, -2.2)), (.33, (1.25, -1.15, -4.1)), (.42, (.62, -.95, -5.25)), (.47, (.60, -1.0, -5.45)), (.60, (.66, -.90, -5.15)), (.76, (.85, -.15, -3.75)), (.92, (.95, .25, -3.05)), (1.04, (.98, -.10, -3.15)), (1.18, (1.3, -.7, -2.7)), (1.36, (1.85, -1.5, -1.5))]
+    left = [(.10, (-1.8, -.3, -1.9)), (.20, (-1.85, .60, -3.75)), (.58, (-1.85, .60, -3.75)), (.68, (-1.9, .55, -3.55)), (.84, (-2.1, -.1, -2.9)), (1.02, (-1.7, -.5, -2.6)), (1.36, (-1.9, -1.5, -1.4))]
+    held(tr, [.12, .17, .20, .24, .29, .34, .38, .40, .44, .47, .52, .56, .60, .66, .72, .76, .82, .87, .92, .98, 1.04, 1.11, 1.18, 1.27, 1.36], left, right, ((0, 24), (.22, 34), (.34, 22), (.6, 20), (.85, 8), (1.36, 20)), ((0, 24), (.24, -10), (.42, 0), (.6, 6), (.92, 30), (1.36, 22)))
+    tr["LeftWrist"] = [(.10, (10, 0, 0)), (.20, (46, 0, 0)), (.58, (46, 0, 0)), (.80, (14, 0, 0)), (1.36, (6, 0, 0))]
+    tr["RightWrist"] = [(.12, (4, 0, 0)), (.26, (24, 0, 0)), (.42, (4, 0, 0)), (.60, (-4, 0, 0)), (.92, (10, 0, 0)), (1.36, (6, 0, 0))]
+    tr["LeftHand"] = [(.10, (.05, .7, 0)), (.22, (.18, .8, 0)), (.60, (.18, .8, 0)), (.84, (.3, .2, 0)), (1.36, (.25, 0, 0))]
+    tr["RightHand"] = [(.12, (.3, .1, 0)), (.30, (0, .9, 0)), (.42, (.05, .7, 0)), (.46, (.7, 0, 0)), (1.02, (.75, 0, 0)), (1.16, (.2, .3, 0)), (1.36, (.25, 0, 0))]
+    return limb.bake(tr, 1.55, first=.10, hits=(.20, .46))
+
+
+def dazzled():
+    """A flash in the face: he turns away from it and folds up behind his left arm, the elbow in front of his eyes, and the right hand feels for what must be there."""
+    d = {"Hips": (-10, -10, 0), "Waist": (-15, -20, 5), "Head": (-24, -36, 10), "Shift": (0, -.085, .05), "Knees": (.45, 0, 0), "Jaw": (.45, 0, 0), "LeftStep": (.2, .5, 6), "RightStep": (.25, -.7, 14),
+         "LeftWrist": (10, 0, 0), "RightWrist": (30, 0, 0), "LeftHand": (.45, .1, 0), "RightHand": (0, .9, 0)}
+    for s, at, turn in (("Left", DAZZLED_L, 70), ("Right", (2.0, .55, -3.7), 30)):
+        d[s + "Shoulder"], d[s + "Elbow"], short = limb.place(s, d["Hips"], d["Waist"], d["Shift"], at, turn)
+        if short > .15:
+            print("   dazzled, %s: %.2f studs short" % (s, short))
+    return d
+
+
+DAZZLED_L = (1.0, 3.2, -2.6)
+
+
+def on_knuckles():
+    """Down on the knuckles of the right hand, not moving, one ear to where it came from."""
+    d = {"Hips": (-43, 4, -4), "Waist": (-36, 13, -5), "Head": (-6, 26, -12), "Shift": (.020, -.222, .03), "Knees": (.62, 0, 0), "Jaw": (0, 0, 0), "LeftStep": (.22, .85, 8), "RightStep": (.20, -.65, 12),
+         "RightWrist": (4, 0, 0), "LeftWrist": (12, 0, 0), "RightHand": (1, 0, 0), "LeftHand": (.45, .1, 0)}
+    for s, at, turn in (("Left", (-1.82, -3.25, -2.6), 28), ("Right", (1.55, -4.20, -3.55), 26)):
+        d[s + "Shoulder"], d[s + "Elbow"], _ = limb.place(s, d["Hips"], d["Waist"], d["Shift"], at, turn)
+    return d
+
+
+def on_him(tr, track):
+    """A path given on his ribs (as they are at rest) instead of in the room: his fists go where his chest goes."""
+    def to(t):
+        _, at = limb.trunk(*(limb.value(tr[n], t) for n in ("Hips", "Waist", "Shift")))
+        return at(limb.value(track, t))
+    return to
+
+
+def drum():
+    """Rears up, chest out, and beats it with cupped hands, eleven times in a second and a quarter, his weight going from one foot to the other."""
+    tr = {
+        "Hips": [(.10, (-10, 0, 0)), (.30, (5, 0, 0)), (.62, (6, 3, 3)), (.98, (5, -3, -3)), (1.34, (6, 2, 2)), (1.60, (-5, 0, 0))],
+        "Waist": [(.12, (-18, 0, 0)), (.34, (13, 0, 0)), (.66, (12, 5, 3)), (1.02, (14, -5, -3)), (1.36, (11, 3, 2)), (1.64, (-11, 0, 0))],
+        "Head": [(.12, (-18, 0, 0)), (.36, (14, 0, 0)), (.70, (12, 8, 5)), (1.06, (16, -8, -5)), (1.38, (12, 4, 2)), (1.66, (-9, 0, 0))],
+        "Shift": [(.10, (0, -.07, 0)), (.32, (0, .008, .015)), (.62, (.022, -.004, .015)), (.98, (-.022, -.004, .015)), (1.34, (.012, -.004, .01)), (1.62, (0, -.03, 0))],
+        "Knees": [(.10, (.45, 0, 0)), (.34, (.3, 0, 0)), (1.6, (.35, 0, 0))],
+        "Jaw": [(.12, (0, 0, 0)), (.36, (.75, 0, 0)), (.80, (.55, 0, 0)), (1.1, (.85, 0, 0)), (1.40, (.6, 0, 0)), (1.66, (.1, 0, 0))],
+        "LeftStep": [(.12, (.05, .1, 2)), (.32, (.28, .45, 8)), (1.40, (.28, .45, 8)), (1.66, (.05, .1, 2))],
+        "RightStep": [(.16, (.05, 0, 4)), (.36, (.28, -.35, 14)), (1.42, (.28, -.35, 14)), (1.68, (.05, 0, 4))],
+    }
+    on = {"Left": (-.86, 1.42, -1.75), "Right": (.86, 1.30, -1.75)}
+    off = {"Left": (-1.75, 1.75, -3.0), "Right": (1.75, 1.65, -3.0)}
+    n, first, each, times = 11, .40, .112, [.12, .22, .32]
+    track = {s: [(.12, (k * 1.9, .2, -1.3)), (.30, (k * 1.85, 1.8, -2.9))] for s, k in (("Left", -1), ("Right", 1))}
+    for i in range(n):
+        at = round(first + i * each, 3)
+        hits, lifts = ("Left", "Right") if i % 2 == 0 else ("Right", "Left")
+        track[hits].append((at, on[hits], 1.5))
+        track[lifts].append((at, off[lifts]))
+        times += [round(at - .05, 3), at]
+    end = first + (n - 1) * each
+    for s, k in (("Left", -1), ("Right", 1)):
+        track[s] += [(end + .13, (k * 1.8, .9, -2.4)), (end + .30, (k * 1.95, .1, -1.0))]
+    held(tr, times + [end + .06, end + .13, end + .21], on_him(tr, track["Left"]), on_him(tr, track["Right"]), ((0, 30), (.3, 34), (end, 34), (end + .3, 26)))
+    both(tr, "Wrist", [(.12, (6, 0, 0)), (.34, (14, 0, 0)), (end, (14, 0, 0)), (end + .25, (4, 0, 0))])
+    both(tr, "Hand", [(.12, (.4, .1, 0)), (.34, (.45, .1, 0)), (end, (.45, .1, 0)), (end + .25, (.25, 0, 0))])
+    return limb.bake(tr, 1.95, first=.10, hits=tuple(round(first + i * each, 3) for i in range(n)))
+
+
+def bellow():
+    """The breath goes in from the knees, one foot steps out, and then it comes out of all of him: neck long, fists low and wide, the head going across the valley."""
+    tr = {
+        "Hips": [(.14, (-8, 0, 0)), (.40, (-14, -4, -2)), (.60, (-9, 3, 1)), (.95, (-8, 5, 2)), (1.35, (-9, -5, -2)), (1.62, (-8, 0, 0)), (1.90, (-6, 0, 0))],
+        "Waist": [(.14, (-10, 0, 0)), (.34, (-20, -5, -2)), (.46, (2, -5, -2)), (.62, (-17, 4, 2)), (1.00, (-14, 8, 3)), (1.40, (-18, -8, -3)), (1.66, (-15, 0, 0)), (1.90, (-9, 0, 0))],
+        "Head": [(.14, (-14, 0, 0)), (.36, (-26, 0, 0)), (.50, (-12, -4, 0)), (.64, (26, -14, -4)), (1.02, (21, 4, 3)), (1.44, (24, 20, 7)), (1.68, (2, 6, 0)), (1.90, (-6, 0, 0))],
+        "Shift": [(.14, (0, -.035, 0)), (.38, (0, -.085, .015)), (.48, (0, -.060, .03)), (.60, (.004, -.050, -.045)), (1.00, (.016, -.045, -.04)), (1.40, (-.014, -.055, -.045)), (1.66, (0, -.06, -.02)), (1.90, (0, -.02, 0))],
+        "Knees": [(.14, (.4, 0, 0)), (.40, (.55, 0, 0)), (1.6, (.5, 0, 0)), (1.9, (.32, 0, 0))],
+        "Jaw": [(.14, (0, 0, 0)), (.48, (.05, 0, 0)), (.60, (1, 0, 0)), (.95, (.9, 0, 0)), (1.35, (1, 0, 0)), (1.62, (.45, 0, 0)), (1.90, (.08, 0, 0))],
+        "LeftStep": [(.14, (.05, .1, 2)), (.36, (.15, .3, 4)), (.60, (.32, 1.45, 8)), (1.60, (.32, 1.45, 8)), (1.88, (.05, .2, 2))],
+        "RightStep": [(.14, (.05, 0, 4)), (.36, (.28, -.55, 16)), (1.64, (.28, -.55, 16)), (1.90, (.05, 0, 4))],
+    }
+    left = [(.14, (-1.95, -1.3, -1.0)), (.40, (-1.7, -1.9, -2.3)), (.50, (-1.9, -1.3, -1.6)), (.64, (-2.75, -1.35, -.9)), (1.00, (-2.7, -1.15, -.7)), (1.40, (-2.65, -1.4, -1.2)), (1.66, (-2.2, -1.6, -1.4)), (1.88, (-1.95, -1.4, -1.0))]
+    right = [(.14, (1.95, -1.3, -.9)), (.40, (1.6, -2.1, -2.0)), (.50, (1.9, -1.3, -1.4)), (.62, (2.6, -1.25, -1.5)), (1.00, (2.55, -1.4, -1.8)), (1.40, (2.65, -1.25, -1.1)), (1.66, (2.2, -1.5, -1.3)), (1.88, (1.95, -1.4, -.9))]
+    held(tr, [.14, .22, .31, .40, .45, .50, .56, .62, .70, .80, .90, 1.0, 1.1, 1.2, 1.3, 1.4, 1.53, 1.66, 1.77, 1.88], left, right, ((0, 26), (.6, 40), (1.5, 40), (1.9, 24)))
+    both(tr, "Wrist", [(.14, (4, 0, 0)), (.40, (8, 0, 0)), (.60, (-12, 0, 0)), (1.5, (-12, 0, 0)), (1.88, (4, 0, 0))])
+    both(tr, "Hand", [(.14, (.3, 0, 0)), (.40, (.7, 0, 0)), (.60, (1, 0, 0)), (1.0, (.85, 0, 0)), (1.35, (1, 0, 0)), (1.88, (.25, 0, 0))])
+    return limb.bake(tr, 2.1, first=.12)
+
+
 def at_(tr, t):
     """The middle between his shoulders at that moment."""
     return limb.trunk(*(limb.value(tr[n], t) for n in ("Hips", "Waist", "Shift")))[1]((0, 2.83, -.02))
@@ -226,7 +327,7 @@ def finisher():
 
 SPEC = {
     "pace": .95, "runs": (.55, 1.4), "stride": (4.6, .30), "stance": .42, "lift": (.06, .12), "crouch": .045, "hunch": 9, "runLean": 13, "bob": 0, "sway": .062, "ball": .92, "flick": .8,
-    "heft": {"drop": .024, "surge": .008, "chest": 3.0, "roll": 2.4, "head": .9, "arm": 3.0, "lag": .16, "idle": 2.2},
+    "heft": {"drop": .024, "surge": .008, "chest": 3.0, "roll": 2.4, "head": .9, "arm": 3.0, "lag": .16, "idle": 3.0},
     "hipTurn": 10, "chestTurn": 7, "hipRoll": 5.5, "kneeOut": .30, "wide": 1.0, "breath": (.20, 2.2), "headPitch": 0, "headLoose": .10, "grip": .22, "rock": 1.0,
     "arms": {"shoulder": (4, 6, 8), "elbow": (-6, 0, 0), "wrist": (4, 0, 0), "hang": .85, "walk": 17, "run": 25, "pump": 3},
     "habit": {"every": (1.8, 4.8), "turn": 32, "nod": 7, "tilt": 5, "speed": 3.0},
@@ -234,8 +335,7 @@ SPEC = {
     "hang": {"Beard": ("Head", .45, 1.6, 4), "ManeFront": ("UpperTorso", .40, 1.2, 3), "ManeBack": ("UpperTorso", .12, .9, 2), "LeftMane": ("UpperTorso", .30, 1.2, 3), "RightMane": ("UpperTorso", .30, 1.2, 3),
              "ShirtFront": ("LowerTorso", .45, 1.4, 4), "ShirtBack": ("LowerTorso", .45, 1.4, 4), "LeftFur": ("LowerTorso", .40, 1.3, 4), "RightFur": ("LowerTorso", .40, 1.3, 4)},
     # a flare in the face: one arm across his eyes, the other one feeling for you
-    "Stunned": {"Hips": (8, 8, 0), "Waist": (14, 18, 0), "Head": (-10, 34, 8), "Shift": (0, -.05, .05), "Knees": (.4, 0, 0), "Jaw": (.55, 0, 0), "LeftStep": (.2, -.8, 8), "RightStep": (.1, .5, 0),
-                "LeftShoulder": (122, 0, -26), "LeftElbow": (96, 0, 0), "LeftHand": (.2, .6, 0), "RightShoulder": (72, 0, 26), "RightElbow": (30, 0, 0), "RightWrist": (30, 0, 0), "RightHand": (0, .8, 0)},
+    "Stunned": dazzled(),
     "Poses": {
         # between two trees, not moving, looking at you from under his brow
         "Still": {"rooted": True, "Hips": (0, 0, 0), "Waist": (-7, 0, 0), "Head": (-9, 0, 3), "Jaw": (0, 0, 0), "LeftShoulder": (4, 0, 3), "RightShoulder": (4, 0, 3), "LeftElbow": (10, 0, 0), "RightElbow": (10, 0, 0), "LeftHand": (.35, 0, 0), "RightHand": (.35, 0, 0)},
@@ -244,7 +344,9 @@ SPEC = {
         # leans out from behind a trunk, one hand on it
         "Peek": {"Hips": (0, 0, -7), "Waist": (-8, -8, -14), "Head": (-6, 14, -10), "Shift": (-.03, -.03, 0), "Jaw": (0, 0, 0), "LeftShoulder": (86, 0, 26), "LeftElbow": (52, 0, 0), "LeftWrist": (28, 0, 0), "LeftHand": (.1, .5, 0), "RightShoulder": (4, 0, 6), "RightElbow": (14, 0, 0)},
         # down on his knuckles to listen
-        "Listen": dict(pair((58, 0, 8), (6, 0, 0)), Hips=(-34, 0, 0), Waist=(-26, 0, 0), Head=(44, 22, 6), Shift=(0, -.17, .05), Knees=(.7, 0, 0), Jaw=(0, 0, 0), **FISTS),
+        "Listen": on_knuckles(),
+        # up to the thighs in water: the arms stay clear of it, the legs do the rest (only arms and head, so he walks on under it)
+        "Wade": {"LeftShoulder": (12, 0, 30), "RightShoulder": (4, 0, 32), "LeftElbow": (44, 0, 0), "RightElbow": (52, 0, 0), "LeftWrist": (8, 0, 0), "RightWrist": (4, 0, 0), "LeftHand": (.25, .4, 0), "RightHand": (.3, .3, 0), "Head": (-14, 0, 2)},
         # walking away, he looks back once
         "Back": {"Hips": (0, -6, 0), "Waist": (-6, -30, 0), "Head": (-6, -52, 0), "Jaw": (0, 0, 0)},
         # something heavy over his head
@@ -257,20 +359,12 @@ SPEC = {
         "Slam": {"long": 1.95, "blendIn": .1, "blendOut": .45, "hit": .70, "keys": ground_slam()},
         # his second ability. The five moments are SNIFF above, for whoever has something to time by them
         "Sniff": {"long": 1.55, "blendIn": .1, "blendOut": .3, "stand": 1, **SNIFF, "keys": sniff()},
+        # rips somebody out of a hiding place. The moments are PULL above
+        "Pull": {"long": 1.55, "blendIn": .1, "blendOut": .3, "stand": 1, **PULL, "keys": pull()},
         # draws a breath from his knees, and lets the whole valley have it
-        "Bellow": {"long": 2.1, "blendOut": .45, "keys": [
-            (0, {}),
-            (.34, dict(pair((-6, 0, 12), (26, 0, 0)), Hips=(-9, 0, 0), Waist=(-20, 0, 0), Head=(-14, 0, 0), Shift=(0, -.05, 0), Knees=(.4, 0, 0), Jaw=(0, 0, 0), **FISTS)),
-            (.58, dict(pair((10, 0, 34), (34, 0, 0)), Hips=(3, 0, 0), Waist=(8, 0, 0), Head=(20, 0, 0), Jaw=(1, 0, 0), **OPEN), "snap"),
-            (.90, dict(pair((12, 0, 32), (36, 0, 0)), Hips=(3, 0, 0), Waist=(7, 5, 0), Head=(17, 6, 3), Jaw=(.95, 0, 0), **OPEN)),
-            (1.30, dict(pair((10, 0, 32), (36, 0, 0)), Hips=(2, 0, 0), Waist=(5, -5, 0), Head=(14, -7, -3), Jaw=(1, 0, 0), **OPEN)),
-            (1.60, dict(pair((8, 0, 22), (30, 0, 0)), Hips=(0, 0, 0), Waist=(-6, 0, 0), Head=(2, 0, 0), Jaw=(.4, 0, 0), LeftHand=(.2, .2, 0), RightHand=(.2, .2, 0))),
-            (2.1, {}),
-        ]},
+        "Bellow": {"long": 2.1, "blendIn": .1, "blendOut": .4, "keys": bellow()},
         # beats his chest with open hands, like the big males do
-        "Beat": {"long": 1.9, "blendIn": .1, "blendOut": .4, "keys": [
-            (0, {}), (.26, dict(pair((34, 36, 38), (78, 0, 0)), Hips=(6, 0, 0), Waist=(12, 0, 0), Head=(14, 0, 0), Shift=(0, .02, .01), Jaw=(.5, 0, 0), LeftHand=(.4, .1, 0), RightHand=(.4, .1, 0)))]
-            + [beat(.36 + .115 * i, i % 2 == 0) for i in range(9)] + [(1.9, {})]},
+        "Beat": {"long": 1.95, "blendIn": .1, "blendOut": .4, "keys": drum()},
         # bends down for whatever lies there, and throws it: an oil drum, a wheel, a rock
         "Hurl": {"long": 2.2, "blendIn": .12, "blendOut": .45, "hit": 1.34, "keys": [
             (0, {}),

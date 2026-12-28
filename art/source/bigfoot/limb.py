@@ -103,6 +103,30 @@ def value(ks, t):
     return tuple(out)
 
 
+CLOSE = {"Shift": .0035, "Jaw": .06, "Knees": .05, "LeftHand": .08, "RightHand": .08, "LeftStep": .05, "RightStep": .05}   # how far off nobody sees. Everything else: degrees
+
+
+def thin(keys, hits, degrees=1.1):
+    """Leaves out every key that the curve between its neighbours passes anyway (the game reads the whole list in every frame, and a script can't be endless)."""
+    at = lambda ks, j, t: value([(t0, d[j]) for t0, d in ks], t)
+    full, k = list(keys), 1
+    while k < len(keys) - 1:
+        t = keys[k][0]
+        lo, hi = max(0, k - 2), min(len(keys), k + 3)
+        near, less = keys[lo:hi], keys[lo:k] + keys[k + 1:hi]
+        a, b = keys[k - 1][0], keys[k + 1][0]
+        spots = [q for q, _ in full if a < q < b] + [a + (b - a) * f for f in (.25, .5, .75)]
+        if any(abs(t - h) < 1e-6 for h in hits) or b - a > .34:
+            k += 1
+            continue
+        good = all(abs(u - v) <= CLOSE.get(j, degrees) for j in keys[k][1] for s in spots for u, v in zip(at(less, j, s), at(full, j, s)))
+        if good:
+            keys = keys[:k] + keys[k + 1:]
+        else:
+            k += 1
+    return keys
+
+
 def bake(tracks, long, first=.12, last=.12, extra=(), hits=(), ends=True):
     """{ joint: [(t, value), ...] } -> the game's list of keys. It begins and ends with "as he is without this move". hits: moments that stay as hard as they are. ends=False: a finisher, which is held from its first key to its last."""
     times = {t for ks in tracks.values() for t, *_ in ks} | set(extra)
@@ -117,7 +141,7 @@ def bake(tracks, long, first=.12, last=.12, extra=(), hits=(), ends=True):
             if keep and t - keep[-1] < .012:
                 keep.pop()
             keep.append(t)
-    out = [(0, {})] if ends else []
+    out = []
     for t in keep:
         d = {}
         for j in ORDER:
@@ -125,4 +149,5 @@ def bake(tracks, long, first=.12, last=.12, extra=(), hits=(), ends=True):
                 v = value(tracks[j], t)
                 d[j] = tuple(round(q, 3 if j in ("Shift", "Jaw", "Knees", "LeftHand", "RightHand", "LeftStep", "RightStep") else 1) + 0. for q in v)
         out.append((t, d))
-    return out + ([(long, {})] if ends else [])
+    out = thin(out, hits)
+    return [(0, {})] + out + [(long, {})] if ends else out
