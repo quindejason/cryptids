@@ -76,10 +76,22 @@ local function rooms(map, home)
 		["TrapCabin.In2"] = V3(-200.5, 0, -151.5),
 		["TankHouse.In1"] = V3(-72.5, 0, -28.5),
 		["TankHouse.In2"] = V3(-65.5, 0, -18.6),
+		["SectionHouse.In1"] = V3(129, 0, 49.5),
 	} do
 		local where = name:split(".")
 		local p = map.Points.Shelters[where[1]][where[2]]
 		p.CFrame = home * CF(at.X, home:PointToObjectSpace(p.Position).Y, at.Z)
+	end
+	local section = map.Points.Shelters.SectionHouse
+	if not section:FindFirstChild("Door") then -- without one they walked to the first place inside, between the stove and the bench
+		local door = section.In1:Clone()
+		door.Name, door.CFrame, door.Parent = "Door", home * CF(126, home:PointToObjectSpace(section.In1.Position).Y, 42), section
+	end
+	for _, p in house("TrapCabin"):GetChildren() do -- its door hung across a fifth of the way in
+		if (p.Name == "PlankDoor" or p.Name == "Solid" and p.Size.Z < 0.5) and near(p, -208.2, -142.6, 0.7) then
+			local hinge = home * CF(-207.6, 0, -144.9)
+			p.CFrame = hinge * CFrame.Angles(0, math.rad(-34), 0) * hinge:Inverse() * p.CFrame
+		end
 	end
 	for _, d in map:GetDescendants() do -- a heap of snow right where four of them begin
 		if d.Name == "Drift1" and d:IsA("BasePart") and near(d, 38.3, 26.7, 1) then

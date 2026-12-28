@@ -305,11 +305,13 @@ return function(kit)
 
 	------------------------------------------------------------ the way home
 	local function path(from, to)
-		local way = PathfindingService:CreatePath({ AgentRadius = 1.6, AgentHeight = 5, AgentCanJump = true, WaypointSpacing = 7 })
-		if pcall(way.ComputeAsync, way, from, to) and way.Status == Enum.PathStatus.Success then
-			local list = way:GetWaypoints()
-			table.remove(list, 1)
-			return list
+		for _, wide in { 1.6, 1 } do -- with room to spare, or through a narrow door
+			local way = PathfindingService:CreatePath({ AgentRadius = wide, AgentHeight = 5, AgentCanJump = true, WaypointSpacing = 7 })
+			if pcall(way.ComputeAsync, way, from, to) and way.Status == Enum.PathStatus.Success then
+				local list = way:GetWaypoints()
+				table.remove(list, 1)
+				return list
+			end
 		end
 		return nil
 	end
@@ -403,7 +405,7 @@ return function(kit)
 		p.state = "home"
 		tellMissing()
 	end
-		local function free(p, alone, by) -- found, by whom. alone = enough of them are, and the rest follow the fires by themselves
+	local function free(p, alone, by) -- found, by whom. alone = enough of them are, and the rest follow the fires by themselves
 		if p.state then
 			return
 		end
