@@ -29,8 +29,11 @@ Brady, 28 Dec, 02:28 ET: "make the next 3 monsters finished fully". This page is
 | 7 | 381 s | 459 s | 2 of 7 | 37 s |
 | 4 | not finished | 372 s | 0 of 4 | 36 s |
 | 2 | not finished | 167 s | 0 of 2 | 14 s |
+| **7, new houses** | 222 s | 320 s | 3 of 7 | 55 s |
+| **4, new houses** | 212 s | 248 s | 1 of 4 | 15 s |
+| **2, new houses** | 88 s | 173 s | 0 of 2 | 48 s |
 
-One round each, no script errors. Krampus's bots lost all rounds with two as well: judge the balance with people, not with these.
+One round each, no script errors, the last three on the finished map with the scripts of 14:50. Krampus's bots lost all rounds with two as well: judge the balance with people, not with these.
 
 ## Learned on the way
 - **`peace` in the test bench stands him still and swallows his keys.** Scent showed nothing until it was off.
@@ -39,12 +42,25 @@ One round each, no script errors. Krampus's bots lost all rounds with two as wel
 - **Furniture in front of windows and chests can't be seen from above.** Run `DevTools/Blocked` after each change of a house.
 
 - **A dead lamp in its own pale colour still looks lit,** and pale steam in front of floodlights is a white ball: `Client/Truck` darkens the glass now, the steam is dark grey.
+- **Small bits of dirt never with `sparkles_main`:** it is an eight-pointed star, and dark ones look like stars of dirt. A small, dark `smoke_main` is a clod. Pale dust in front of a monster's own light burns out to white: earth is (82, 71, 57) with `LightInfluence` 0.7.
+- **Look at a film's camera moves in between, not only at the first and last picture:** the box on a line pole crossed the last shot for a whole second.
+- **Phone in Studio:** `StudioDeviceSimulatorService:SetDeviceAsync("iphone_7")` in Edit before Play, `StopSimulationAsync()` afterwards, and the player's attribute `AsTouch`.
 
-## Not ready for the shared place yet: what is missing
-1. **The kit `PineHousesB`** (BunkRuin, FuelShed, LumberShed, Office, Shack). Uploading it was refused by the permission check and waits for Brady's yes. `PineHousesA` is asset 101015099197818 (Barn, BunkStilts, Cookhouse). `PineHousesC` (Cabin, FishHut, Latrine, OldCamp, Powder) was accepted, its asset number has not been looked up yet. **`CinemaBuilders/PineHouses` already describes the new houses, so don't build the map in the shared place before all three kits are in:** walls you see and walls you bump into would differ.
-2. **Then, in Edit:** sort each kit with `require(ServerStorage.CinemaBuilders.Forge:Clone()).sort(game:GetObjects("rbxassetid://ID")[1], "PineHouses")`, and on one clone of `CinemaBuilders`: `Bigfoot(Vector3.new(18000, 0, 0))`, `SmallMaps("Bigfoot")`, `DoorsOut(map)`, `Cover(map)`, `Life.run("Bigfoot")`, last `DevTools/Blocked`. Expect 8,280 parts, 119 lights, no missing models.
+## The picture check, 28 Dec, 14:05 to 15:00 ET
+Looked at in a round, from a survivor's height with the flashlight: **all 13 kinds of houses outside, and inside the cookhouse, barn, both bunkhouses, office, foreman, fuel shed, cabin, old camp, lumber shed and latrines, all 6 winches with their jams, 6 pumps, the truck crank, the bridge winch, 46 of 58 hiding places (every kind), the bridge, the tower, the camp.** Nothing floats, nothing stands in anything else.
+- **His own view** walking with a player's controls into the office, the broken bunkhouse and the cabin: he doesn't get stuck, his head stays under the roof. Paths for his width lead into every house (`PathfindingService`, radius 2).
+- **Stomp:** on a slope of 25 degrees it reaches people above, below and beside him (1.0 to 1.13 s after the key, 18 to 22 studs). From inside the office it reaches somebody outside through the torn hole, and not somebody behind the wall.
+- **Fixed:** the green box in the last shot of the film; the stomp's dust (white glow, stars); the big round button for the left thumb on a phone (`Client/Beat`), which covered the task list on the smallest screens. It is the same button on every map.
+- **Press camera:** the flash worked, but he didn't show it (his `Flinch` is 0 on purpose). `On.Charmed` sets `Dazzled` for `Charms.Bigfoot.Blind` seconds now, `Client/Motion` throws his arm over his eyes, standing and while he runs. The rules are unchanged: he runs on at 0.7 and hits you after 1.3 s if you stay where you are.
+- **Phone, iPhone 7 sideways:** survivor, winch, pump, his own screen with both abilities.
 
-## Where to carry on
-- **See once:** the last picture of the opening film. His hand hung in the air beside the redwood, he stands 1.4 studs nearer to it now (`wait` in `Cinema/Films/Bigfoot`).
-- **Look at in Studio:** the ten small houses with their new kits, inside too; every winch and pump up close; the press camera on him; him in water and under a fallen tree; stooping through a door; the slam on a slope and in a doorway; Scent on the bridges and with 7 survivors.
-- **Not tried at all:** two real players, a phone, a gamepad, the loudness of the last jobs and the sounds by ear.
+## Into the shared place: everything is there
+1. **Scripts from `main`.** New since 12:32: `Cinema/Films/Bigfoot`, `Client/Effects` (his dust, `Dazzled`), `Client/Motion` (one line, `Dazzled`), `Client/Beat`, `CinemaBuilders/PineHouses`, `Client/Truck`, `Client/Closings/Bigfoot`.
+2. **Three house kits** (the group's models; Brady said yes to the last one on 28 Dec, 14:07): 101015099197818 (Barn, BunkStilts, Cookhouse), 75186708973477 (BunkRuin, FuelShed, LumberShed, Office, Shack), 101990680659084 (Cabin, FishHut, Latrine, OldCamp, Powder). In Edit, each: `require(game.ServerStorage.CinemaBuilders.Forge:Clone()).sort(game:GetObjects("rbxassetid://ID")[1], "PineHouses")`. It says 23 and 26 parts for the last two, "Not understood:" stays empty.
+3. **Then the map,** all on ONE clone of `CinemaBuilders`: `Bigfoot(Vector3.new(18000, 0, 0))`, `SmallMaps("Bigfoot")`, `DoorsOut(map)`, `Cover(map)`, `Life.run("Bigfoot")`, last `DevTools/Blocked`. Expect 8,280 parts, 119 lights, 58 hiding places. `Blocked` names only tents, hollow trees and thickets by their own parts, and a few ferns.
+
+## Not checked
+- Two real players, a real phone, a gamepad, the sounds by ear.
+- The Dawn film in the game, him under a fallen tree, Scent on the bridges, a rip-out while he is stunned.
+- The fish hut inside, the gold cabin only partly, nine thickets and three logs of the same kinds as the others.
+- The hanging lamp in the office passes through his chest when he walks right under it.

@@ -1,16 +1,23 @@
---[[ What people can do in the hall while they wait: sit down, and play chess (Brady, 27 Dec 2026: "Add a chess table to somewehre in the
-     lobby"; 28 Dec: people can sit on the hall's chairs). Only for whoever is not in a round. Hall.start() once, from Game/Purse.start.
+--[[ What people can do in the hall while they wait: sit down, and play chess or four in a row (Brady, 27 Dec 2026: "Add a chess table
+     to somewehre in the lobby"; 28 Dec: people can sit on the hall's chairs; 28 Dec, 14:04: "Add chess boards in the lobby and connect 4
+     that ppl can actually play with their friends and if no one sits on the other side u can play with a bot for ppl who r waiting").
+     Only for whoever is not in a round. Hall.start() once, from Game/Purse.start.
 
      The chairs. The hall's chairs, armchairs and benches are found by the solid block under each and each gets a Seat nobody sees.
      Nobody is sat down by walking into one: the screen asks (Client/Hall), and here it is checked. When a round picks its people,
      everybody is stood up, so that nobody is carried to a map with a chair welded on.
 
-     The chess table (CinemaBuilders/ChessTable, the rules: Shared/Chess). Two seats, White and Black. One person alone plays the house,
-     which moves for the empty chair. A second person sitting down starts a new game between the two. Whoever gets up leaves their side
-     to the house; an empty table is set up again. What every screen reads, attributes of the model ChessTable:
-       Board   64 letters and who is to move (Chess.text)      Last    "from,to" of the last move, or ""
-       Moves   every allowed move of whoever is to move, two characters each (from + 32, to + 32)
-       Check   true or false       Over   "", "mate", "stalemate" or "draw"       Game   counts up with every new game
+     The tables with a game on them (CinemaBuilders/HallGames stands them; the rules: Shared/Chess, Shared/Four). As many as stand in
+     the lobby: every model there with a part Board and two seats White and Black is one, and its attribute Play says which game
+     ("Chess" or "Four"; a model named ChessTable without it is chess). Each gets the tag HallGame. Two seats: white moves first.
+     One person alone plays the house, which moves for the empty chair. A second person sitting down starts a new game between the
+     two. Whoever gets up leaves their side to the house; an empty table is set up again. Which table a move is for is never asked
+     of the screen: it is the one whose seat that player sits on. What every screen reads, attributes of the table's model:
+       Board   chess: 64 letters and who is to move (Chess.text). Four in a row: 42 letters and who is to move (Four.text)
+       Last    chess: "from,to" of the last move. Four in a row: the cell of the last disc. Or ""
+       Moves   chess only: every allowed move of whoever is to move, two characters each (from + 32, to + 32)
+       Check   chess only: true or false       Line   four in a row only: the four cells that won, "3,10,17,24", or ""
+       Over    "", or "mate", "stalemate", "draw", "four"       Game   counts up with every new game
        White, Black   the UserId of who sits there, 0 for the house
 
      Where new people land (Brady, 28 Dec: whoever joins in the middle of a round is who leaves; "use Roblox's own matchmaking settings").
@@ -25,7 +32,7 @@
      come, and again when their screen says they were asked to join. The player's attribute InGroup tells their screen to stop asking.
      Nobody can read a like, so that notice only asks. The third one shows Roblox's own membership and gives nothing.
 
-     Remotes.Hall, from a screen: "Sit", seat    "Up"    "Move", from, to    "Joined"    "Plus"    "Knock", glass    "Type", typewriter
+     Remotes.Hall, from a screen: "Sit", seat    "Up"    "Move", from, to (chess) or "Move", column (four in a row)    "Joined"    "Plus"    "Knock", glass    "Type", typewriter
                    to a screen:   "Knock", where, is it the answer      "Type", where, the UserId of who types
                    to a screen:   "Up" (get up now: a round begins) ]]
 local CollectionService = game:GetService("CollectionService")
@@ -37,6 +44,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Chess = require(ReplicatedStorage.Shared.Chess)
+local Four = require(ReplicatedStorage.Shared.Four)
 local Config = require(ReplicatedStorage.Shared.Config)
 local Files = require(ReplicatedStorage.Shared.Files)
 local Actors = require(script.Parent.Actors)
@@ -45,8 +53,10 @@ local Hall = {}
 local V3, CF = Vector3.new, CFrame.new
 local REACH = 12 -- studs: from so far somebody can sit down
 local EVERY = 0.15 -- seconds between two asks of one screen
-local THINKS = { 0.9, 1.6 } -- seconds the house takes over a move
+local RULES = { Chess = Chess, Four = Four }
+local THINKS = { Chess = { 0.9, 1.6 }, Four = { 0.8, 1.5 } } -- seconds the house takes over a move
 local AGAIN = 7 -- seconds after a game is over until the men are set up again
+local NOT_MEN = { ChessTable = true, Placard = true, FourTable = true } -- what of the kit ArchiveGames no screen has to set up
 -- The hall's chairs are found by the solid block under each of them (CinemaBuilders/Forge lays one for every piece of the kit, turned as
 -- the piece is, in the size its notes say: CinemaBuilders/ArchiveThings). So nothing here needs the kit to be in the place.
 --   the size of that block, where the chair's foot is from the block's middle, and where somebody sits: the middle of the seat's top in
@@ -66,7 +76,7 @@ remote.Name = "Hall"
 local seats = {} -- [Seat] = "Chair", "White" or "Black"
 local asked = {} -- [player] = when they asked last
 local State
-local chess -- { model, seats = { White, Black }, game, count, over }
+local bySeat = {} -- [Seat] = the table it stands at: { kind, rules, model, seats = { White, Black }, game, count, over }
 
 local function between() -- a round is picking its people: nobody sits down now
 	local phase = State:GetAttribute("Phase")
@@ -136,78 +146,122 @@ local function chairs(lobby)
 	into.Parent = lobby
 end
 
--- Chess
-local function publish()
-	local g, model = chess.game, chess.model
-	local moves = {}
-	if not chess.over then
-		for _, m in Chess.moves(g) do
-			table.insert(moves, string.char(m.from + 32, m.to + 32))
+-- The games
+local function publish(t)
+	local g, model = t.game, t.model
+	if t.kind == "Chess" then
+		local moves = {}
+		if not t.over then
+			for _, m in Chess.moves(g) do
+				table.insert(moves, string.char(m.from + 32, m.to + 32))
+			end
 		end
+		model:SetAttribute("Moves", table.concat(moves))
+		model:SetAttribute("Last", g.last and (g.last[1] .. "," .. g.last[2]) or "")
+		model:SetAttribute("Check", Chess.check(g))
+	else
+		model:SetAttribute("Last", g.last and tostring(g.last) or "")
+		model:SetAttribute("Line", g.line and table.concat(g.line, ",") or "")
 	end
-	model:SetAttribute("Moves", table.concat(moves))
-	model:SetAttribute("Last", g.last and (g.last[1] .. "," .. g.last[2]) or "")
-	model:SetAttribute("Check", Chess.check(g))
-	model:SetAttribute("Over", chess.over or "")
-	model:SetAttribute("Game", chess.count)
-	model:SetAttribute("Board", Chess.text(g)) -- the last one: whoever waits for it finds the rest already there
+	model:SetAttribute("Over", t.over or "")
+	model:SetAttribute("Game", t.count)
+	model:SetAttribute("Board", t.rules.text(g)) -- the last one: whoever waits for it finds the rest already there
 end
 
-local function sitter(side)
-	local hum = chess.seats[side].Occupant
+local function sitter(t, side)
+	local hum = t.seats[side].Occupant
 	return hum and Players:GetPlayerFromCharacter(hum.Parent)
 end
 
 local house
-local function fresh() -- the men back on their squares
-	chess.game, chess.over = Chess.new(), nil
-	chess.count += 1
-	publish()
-	house()
+local function fresh(t) -- the men back on their squares, the rack empty
+	t.game, t.over = t.rules.new(), nil
+	t.count += 1
+	publish(t)
+	house(t)
 end
 
-local function made() -- after every move: is it over, and is it the house's turn?
-	chess.over = Chess.over(chess.game)
-	publish()
-	if chess.over then
-		local count = chess.count
+local function made(t) -- after every move: is it over, and is it the house's turn?
+	t.over = t.rules.over(t.game)
+	publish(t)
+	if t.over then
+		local count = t.count
 		task.delay(AGAIN, function()
-			if chess.count == count and (sitter("White") or sitter("Black")) then
-				fresh()
+			if t.count == count and (sitter(t, "White") or sitter(t, "Black")) then
+				fresh(t)
 			end
 		end)
 	else
-		house()
+		house(t)
 	end
 end
 
-function house() -- moves for the empty chair, after a moment, if somebody sits across from it
-	local g = chess.game
+function house(t) -- moves for the empty chair, after a moment, if somebody sits across from it
+	local g = t.game
 	local side = g.white and "White" or "Black"
-	if chess.over or sitter(side) or not sitter(g.white and "Black" or "White") then
+	if t.over or sitter(t, side) or not sitter(t, g.white and "Black" or "White") then
 		return
 	end
-	local count, n = chess.count, g.made
-	task.delay(THINKS[1] + math.random() * (THINKS[2] - THINKS[1]), function()
-		if chess.count ~= count or chess.game.made ~= n or chess.over or sitter(side) then
+	local count, n = t.count, g.made
+	local thinks = THINKS[t.kind]
+	task.delay(thinks[1] + math.random() * (thinks[2] - thinks[1]), function()
+		if t.count ~= count or t.game.made ~= n or t.over or sitter(t, side) then
 			return -- a new game, a move in between, or somebody has sat down there
 		end
-		local move = Chess.pick(chess.game)
+		local move = t.rules.pick(t.game)
 		if move then
-			Chess.move(chess.game, move)
-			made()
+			t.rules.move(t.game, move)
+			made(t)
 		end
 	end)
 end
 
-local function sat(side) -- somebody sat down at the table, or got up
-	local white, black = sitter("White"), sitter("Black")
-	chess.model:SetAttribute("White", white and white.UserId or 0)
-	chess.model:SetAttribute("Black", black and black.UserId or 0)
-	if sitter(side) or not (white or black) then
-		fresh() -- somebody sat down: a new game, against whoever sits across or against the house. Nobody left: set up for the next
+local function sat(t, side) -- somebody sat down at the table, or got up
+	local white, black = sitter(t, "White"), sitter(t, "Black")
+	t.model:SetAttribute("White", white and white.UserId or 0)
+	t.model:SetAttribute("Black", black and black.UserId or 0)
+	if sitter(t, side) or not (white or black) then
+		fresh(t) -- somebody sat down: a new game, against whoever sits across or against the house. Nobody left: set up for the next
 	else
-		house() -- somebody got up: the house plays on for them
+		house(t) -- somebody got up: the house plays on for them
+	end
+end
+
+-- Every table in the lobby with a game on it
+local function games(lobby)
+	for _, model in lobby:GetDescendants() do
+		local white, black = model:FindFirstChild("White"), model:FindFirstChild("Black")
+		local kind = model:IsA("Model") and (model:GetAttribute("Play") or model.Name == "ChessTable" and "Chess")
+		if kind and RULES[kind] and white and black and white:IsA("Seat") and black:IsA("Seat") and model:FindFirstChild("Board") and not bySeat[white] then
+			local t = { kind = kind, rules = RULES[kind], model = model, seats = { White = white, Black = black }, game = RULES[kind].new(), count = 0 }
+			for side, s in t.seats do
+				bySeat[s] = t
+				known(s, side)
+				s:SetAttribute("Play", kind)
+				s:GetPropertyChangedSignal("Occupant"):Connect(function()
+					sat(t, side)
+				end)
+			end
+			model:SetAttribute("Play", kind)
+			model:SetAttribute("White", 0)
+			model:SetAttribute("Black", 0)
+			publish(t)
+			CollectionService:AddTag(model, "HallGame") -- the last one: every screen finds a table that already says everything
+		end
+	end
+	local kits = ServerStorage:FindFirstChild("ForgeKit")
+	if kits and not ReplicatedStorage:FindFirstChild("ChessMen") then -- every screen sets the men and the discs up itself (Client/Hall)
+		local copy = Instance.new("Folder")
+		copy.Name = "ChessMen"
+		for _, name in { "ArchiveGames", "ArchiveFour" } do -- the chess men, and the rack's discs
+			local kit = kits:FindFirstChild(name)
+			for _, m in kit and kit:GetChildren() or {} do
+				if not NOT_MEN[m.Name] and not copy:FindFirstChild(m.Name) then
+					m:Clone().Parent = copy
+				end
+			end
+		end
+		copy.Parent = ReplicatedStorage
 	end
 end
 
@@ -258,18 +312,20 @@ function asks.Up(player)
 		up(hum.SeatPart)
 	end
 end
-function asks.Move(player, from, to)
-	if not chess or chess.over or type(from) ~= "number" or type(to) ~= "number" then
+function asks.Move(player, from, to) -- chess: two squares. Four in a row: a column, and nothing
+	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local t = hum and hum.SeatPart and bySeat[hum.SeatPart] -- the table they sit at, and no other
+	if not t or t.over or type(from) ~= "number" or (to ~= nil and type(to) ~= "number") then
 		return
 	end
-	local g = chess.game
-	if sitter(g.white and "White" or "Black") ~= player then
+	local g = t.game
+	if sitter(t, g.white and "White" or "Black") ~= player then
 		return
 	end
-	local move = Chess.find(g, from, to) -- nil for anything that is not a square or not allowed
+	local move = t.rules.find(g, from, to) -- nil for anything that is not a square, not a column or not allowed
 	if move then
-		Chess.move(g, move)
-		made()
+		t.rules.move(g, move)
+		made(t)
 	end
 end
 
@@ -449,30 +505,7 @@ function Hall.start(give)
 	task.spawn(matchmaking)
 	task.spawn(function()
 		local lobby = workspace:WaitForChild("Lobby")
-		local model = lobby:FindFirstChild("ChessTable", true)
-		local white, black = model and model:FindFirstChild("White"), model and model:FindFirstChild("Black")
-		if model and white and black and model:FindFirstChild("Board") then
-			chess = { model = model, seats = { White = white, Black = black }, game = Chess.new(), count = 0 }
-			known(white, "White")
-			known(black, "Black")
-			local men = ServerStorage:FindFirstChild("ForgeKit") and ServerStorage.ForgeKit:FindFirstChild("ArchiveGames")
-			if men and not ReplicatedStorage:FindFirstChild("ChessMen") then -- every screen sets them up itself (Client/Hall)
-				local copy = Instance.new("Folder")
-				copy.Name = "ChessMen"
-				for _, m in men:GetChildren() do
-					if m.Name ~= "ChessTable" and m.Name ~= "Placard" then
-						m:Clone().Parent = copy
-					end
-				end
-				copy.Parent = ReplicatedStorage
-			end
-			publish()
-			for side, s in chess.seats do
-				s:GetPropertyChangedSignal("Occupant"):Connect(function()
-					sat(side)
-				end)
-			end
-		end
+		games(lobby)
 		chairs(lobby)
 		-- The sheets on the end wall: stamped OPEN for whoever is in the draw, SEALED for the rest, as the case files menu shows them
 		-- (Client/Purse). Both stamps lie on every sheet (CinemaBuilders/Archive, HallSheets); which one shows is set here, so the wall

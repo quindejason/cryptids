@@ -34,6 +34,7 @@ function Kit.new(map, survivors)
 	local Breath = require(script.Parent.Breath)
 	Breath.hears, Breath.told = nil, nil -- Game/Hides sets them for this map
 	Breath.over()
+	State:SetAttribute("Long", nil) -- Game/Anywhere sets it
 	kit.boxes = require(script.Parent.Boxes).new(kit) -- chests and closets that can be searched
 	kit.hides = require(script.Parent.Hides).new(kit) -- and those you can hide in
 	kit.charms = require(script.Parent.Charms).new(kit) -- flares, and what tonight's monster can't stand
@@ -239,7 +240,8 @@ function Kit:hands(t, job)
 	local function sofar(a)
 		return job.own and (t.own[a] or 0) or t.sofar
 	end
-	local checks = not job.tap and (job.check or math.max(1, math.round(job.seconds / 3.5))) or 0
+	local long = self.long or 1 -- a big lobby (Game/Anywhere, LONG)
+	local checks = not job.tap and math.round((job.check or math.max(1, math.round(job.seconds / 3.5))) * long) or 0
 	local function marks(a) -- where on the way they come, for this one
 		local out, done = {}, sofar(a) / all
 		for i = 1, checks do
@@ -409,7 +411,7 @@ function Kit:hands(t, job)
 			if w.n * QUICK > now - w.since + 0.4 then
 				return t.quit(a) -- no hand is that quick
 			end
-			advance(a, 1)
+			advance(a, 1 / long)
 		end
 	end
 	t.prompt.PromptButtonHoldBegan:Connect(function(player)
@@ -434,7 +436,7 @@ function Kit:hands(t, job)
 					if job.tap and not a.player and math.random() < dt * BOTS_SLIP then -- held work has its checks for that
 						slip(a, t.workers[a])
 					end
-					advance(a, dt * all / job.seconds)
+					advance(a, dt * all / (job.seconds * long))
 				end
 				local w, now = t.workers[a], os.clock()
 				if w and w.asked then

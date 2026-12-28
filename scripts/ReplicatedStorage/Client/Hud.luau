@@ -63,7 +63,7 @@ for i = 1, 2 do
 	local r = View.frame(jobs, { Position = UDim2.fromOffset(0, (i - 1) * 30), Size = UDim2.fromOffset(440, 28) })
 	list(r, Enum.FillDirection.Horizontal, 7, Enum.HorizontalAlignment.Left, Enum.VerticalAlignment.Center)
 	local q = { icon = View.icon(r, "Flame", 26, { LayoutOrder = 0 }), boxes = {}, got = 0, at = -9 }
-	for k = 1, 8 do
+	for k = 1, 12 do -- the most any mission asks for (12 people in the snow, the Wendigo with seven survivors)
 		q.boxes[k] = tally(r, k, 16)
 	end
 	jobRows[i] = q
@@ -543,7 +543,7 @@ function Hud.step(dt)
 				Sounds.play("Type", 0.14)
 			end
 		end
-		showJobs(not last and State:GetAttribute("Tasks") or "")
+		showJobs(not (last and monster) and State:GetAttribute("Tasks") or "") -- the last one still has the whole job to do
 		local counted, measured = max > 0 and max < 100, max >= 100
 		progress.Visible = counted or measured
 		goalBar.Visible = measured or max > #ticks
@@ -553,9 +553,6 @@ function Hud.step(dt)
 			tick.BackgroundTransparency = i <= at and 0 or 0.75
 		end
 		local still = State:GetAttribute("Missing") or "" -- what the job still needs, if it is a list
-		if last and not monster then -- the job can still be finished
-			still = "Or: " .. State:GetAttribute("Objective")
-		end
 		if monster and State:GetAttribute("Cryptid") == "Wendigo" then
 			still = "" -- there it is advice for the others
 		end

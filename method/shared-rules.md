@@ -33,6 +33,7 @@ Built 28 Dec 2026 after Brady's playtest (`plan/PLAYTEST-RULES-2026-12-28.md`). 
 ## Rounds (tried: hidden clock not)
 - `Config.Length`: minutes by the size of the lobby. Survivors see no clock, the monster wins when it runs out. No task before the monster is out.
 - **Skill check in every held job (tried: met and not answered):** `check` = how many on the way, `loud` = studs a mistake is heard, both in `Shared/Jobs` and both may be left out. A mark goes round once, 1.7 s. Met: 4 % of the work for free. Missed or left: 8 % lost. It never ends a job before it is answered. Mini-games (`tap`) have none.
+- **Big lobbies:** `long = true` in the last argument of `Anywhere.new` makes every job up to 1.4 times as long (`LONG` in `Game/Anywhere`). Up to `Config.Stun.Gift` survivors each begin with a flare.
 - **How many jobs of each kind:** `COUNT` in `Game/Anywhere`, by survivors 1 to 7: 2, 3, 4, 5, 5, 5, 5. A map with `each` or `most` counts for itself. The map needs one place more than that of each kind.
 - **Tests:** `R.dev:FireServer("Hide", i)` puts the nearest bot into hiding place i, `"Busy"` puts it to work at the nearest job (`Game/Dev`).
 

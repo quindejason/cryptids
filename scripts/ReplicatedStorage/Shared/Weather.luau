@@ -5,12 +5,15 @@
        Weather.draw(id)       server: the weather of the next round there, never the same twice in a row
        Weather.look(id, look) client: that place's light with today's weather over it
        Weather.beds(id, beds) client: what the night sounds like
+       Weather.lamps(id, map) server: the lamps of that map as bright as this weather needs them
 
      The Wendigo's blizzard and the Yeti's snow belong to their missions: those maps have no other weather (Brady, 26 Dec 2026).
      Krampus's village lies under deep snow, so never rain there. El Silbón's plain is dry ground: his own light rain, dust or a clear night.
 
      In a list: what differs from the usual look (names as in Client/Night). drift: mist that is driven by the wind. dust: its colour.
-     wind: how hard it blows, for the grass, the clouds and the ear, 1 = as usual. bed: loops and their volume, false = silent. ]]
+     wind: how hard it blows, for the grass, the clouds and the ear, 1 = as usual. bed: loops and their volume, false = silent.
+     lamps: how bright the lamps of the map are, 1 = as built. A clear night is shown brighter (exposure) so that the moon is enough, and that
+     made every lamp brighter too: they come down by as much. ]]
 local Weather = {}
 local State = game:GetService("ReplicatedStorage"):FindFirstChild("State")
 local rgb = Color3.fromRGB
@@ -33,9 +36,9 @@ Weather.List = {
 		{ "Rain", mist = false, rain = 1.2, specular = 0.8, cover = 0.95, density = 0.48, bed = { WetNight = 0.2, TownNight = 0.22 } },
 	},
 	ElSilbon = {
-		{ "Usual" },
-		{ "Clear", rain = false, moon = 5.2, ambient = rgb(20, 24, 34), outdoor = rgb(90, 104, 132), density = 0.37, haze = 3.6, fog = rgb(74, 84, 100), cover = 0.6, specular = 0.4, exposure = 1.1, bed = { WetNight = false, PlainsNight = 0.3 } },
-		{ "Dust", rain = false, mist = 2, drift = true, dust = rgb(150, 132, 108), density = 0.58, haze = 8, fog = rgb(122, 108, 90), decay = rgb(78, 66, 54), specular = 0.4, wind = 2.4, bed = { WetNight = false, Wind = 0.5 } },
+		{ "Usual", lamps = 0.8 },
+		{ "Clear", lamps = 0.57, rain = false, moon = 5.2, ambient = rgb(20, 24, 34), outdoor = rgb(90, 104, 132), density = 0.37, haze = 3.6, fog = rgb(74, 84, 100), cover = 0.6, specular = 0.4, exposure = 1.1, bed = { WetNight = false, PlainsNight = 0.3 } },
+		{ "Dust", lamps = 0.8, rain = false, mist = 2, drift = true, dust = rgb(150, 132, 108), density = 0.58, haze = 8, fog = rgb(122, 108, 90), decay = rgb(78, 66, 54), specular = 0.4, wind = 2.4, bed = { WetNight = false, Wind = 0.5 } },
 	},
 	Krampus = {
 		{ "Usual", outdoor = rgb(48, 57, 84), exposure = 0.32 }, -- the new village has fewer lamps between the houses than the old one
@@ -80,6 +83,17 @@ function Weather.look(id, look)
 		end
 	end
 	return look
+end
+
+function Weather.lamps(id, map)
+	local w = Weather.now(id)
+	if w and w.lamps then
+		for _, l in map:GetDescendants() do
+			if l:IsA("Light") then
+				l.Brightness *= w.lamps
+			end
+		end
+	end
 end
 
 local mixed = {} -- "id name" -> beds

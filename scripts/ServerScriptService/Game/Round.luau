@@ -337,6 +337,7 @@ function Round.playOne()
 	if not map then
 		raise()
 	end
+	Weather.lamps(id, map)
 	local spawns, den = starts(map)
 	watchPoint = spawns[1]
 	for _, p in readyPlayers() do
@@ -354,6 +355,7 @@ function Round.playOne()
 		char.ModelStreamingMode = Enum.ModelStreamingMode.Persistent -- see addCryptid
 		local a = Actors.add(char, "Survivor", player, name)
 		a.root.Anchored = true
+		Avatars.night(char)
 		Purse.dress(a, id)
 		place(a, spawns[(seat - 1) % #spawns + 1].CFrame)
 		return a
@@ -448,6 +450,11 @@ function Round.playOne()
 				many -= 1
 			end
 			kit:scatter(charm.Name, many, map.Points.Flares) -- a map without anything to open
+		end
+		if count <= Config.Stun.Gift then -- two or three against one: everybody has something in their hand from the start
+			for _, s in Actors.survivors() do
+				kit.charms:hold(s, "Flare")
+			end
 		end
 
 		-- 4. Cutscene

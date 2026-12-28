@@ -437,7 +437,7 @@ function Work.show(part, name, done)
 		if now ~= w then
 			return
 		elseif good then
-			w.step += 1
+			w.step += 1 / (ReplicatedStorage.State:GetAttribute("Long") or 1) -- a big lobby: more taps for the same thing (Game/Anywhere)
 			Action:FireServer("Work", "step")
 		else
 			w.missed = os.clock()

@@ -20,6 +20,6 @@ for l in subprocess.run(["git", "-C", R, "diff", "--name-status", "--no-renames"
     s = subprocess.run(["git", "-C", R, "show", "HEAD:" + p], capture_output=True).stdout.decode("utf8") if DONE else open(R + p, encoding="utf8").read()
     g = subprocess.run(["git", "-C", R, "show", BASE + ":" + p], capture_output=True); old = summ(g.stdout.decode("utf8")) if g.returncode == 0 else 0
     if summ(s) == old: continue
-    cls = "Script" if name.endswith(".server.luau") else "ModuleScript"; n = len(rows) + 1; names.append(name)
+    cls = "Script" if name.endswith(".server.luau") else "LocalScript" if name.endswith(".client.luau") else "ModuleScript"; n = len(rows) + 1; names.append(name)
     rows.append(("%s|%s %s" % (name, old, cls), s.replace("\r\n", "\n")))
 pack(sys.argv[2], rows); print(len(rows), *names)

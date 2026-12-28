@@ -56,7 +56,8 @@ return function(kit)
 		return list
 	end
 	local graves, tunes = all("Grave"), all("Tune")
-	local jobs = Anywhere.new(kit, "Bury his father's bones. Ring the chimes", { { icon = "Bone" }, { icon = "Chime" } }, { each = 1.1, most = 8 }) -- 3, 4, 6, 7, 8, 8 of each for 2 to 7 survivors; the map has 9 chimes
+	-- 4 and 4 for 2 survivors, 5 and 5, 7 and 7, 8 and 8, 9 and 8, 10 and 8 for 7 (Brady, 28 Dec 2026: more tasks, not only longer ones). The map has 13 doorsteps to use, 9 chimes
+	local jobs = Anywhere.new(kit, "Bury his father's bones. Ring the chimes", { { icon = "Bone", each = 1.3, most = 11 }, { icon = "Chime" } }, { each = 1.3, most = 8, long = true })
 	kit:shelf("Bone") -- the closing film breaks his sack open
 	local shelf = ReplicatedStorage.ItemShelf
 	if not shelf:FindFirstChild("CountBones") then -- what he takes out of it when he counts (Client/Motion, Cinema/Hands)
@@ -69,7 +70,7 @@ return function(kit)
 		end
 		bones.Name, bones.Parent = "CountBones", shelf
 	end
-	local many = jobs.need + jobs.spares
+	local many = { jobs.kinds[1].need + jobs.spares, jobs.kinds[2].need + jobs.spares } -- bones, chimes
 
 	------------------------------------------------------------ tonight's places
 	-- As far apart as tonight's part of the map allows (Brady, 28 Dec 2026). Always the place that is farthest from all the others comes next, or the second or
@@ -90,8 +91,9 @@ return function(kit)
 		for _ = 1, 30 do
 			local left, out, tight = { table.clone(usable), table.clone(bells) }, { {}, {} }, math.huge
 			local first = kit.rng:NextInteger(0, 1)
-			for k = 1, many * 2 do
+			for k = 1, many[1] + many[2] do
 				local kind = (k + first) % 2 + 1
+				kind = #out[kind] < many[kind] and kind or 3 - kind
 				local from, order = left[kind], {}
 				for i, p in from do
 					local d = 1e3
