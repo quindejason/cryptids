@@ -8,6 +8,8 @@
                    Box       the same in front of a chest or cupboard
                    Way       a spot somebody is sent to or walks to: Points.Shelters, SurvivorSpawns
                    Through   a thing in a house that comes out on the other side of its wall (28 Dec 2026: the pump of the Wendigo's trough stood outside, seen from the street)
+                   View      furniture that stands in front of a pane and hides it, from inside or outside: 49 rays, named from a sixth of the pane up
+                   Floor     ground that comes up through the floor of a house (the engine draws carved rock up to two studs higher than it was written)
      by = the piece of furniture: a mesh of a prop, bigger than 1.2 studs. Compared as boxes in the opening's own directions ]]
 local V3 = Vector3.new
 
@@ -113,6 +115,69 @@ return function(root, o)
 			end
 			task.wait()
 		end
+		-- rays only hit what can be hit, so everything that can be seen is made so for a moment
+		local was, ground = {}, RaycastParams.new()
+		ground.FilterType, ground.FilterDescendantsInstances, ground.IgnoreWater = Enum.RaycastFilterType.Include, { workspace.Terrain }, true
+		for _, d in map.Scenery:GetDescendants() do
+			if d:IsA("MeshPart") and d.Transparency < 0.9 and not d.CanQuery then
+				table.insert(was, d)
+				d.CanQuery = true
+			end
+		end
+		task.wait(0.1)
+		local ok, err = pcall(function()
+			for _, d in map.Scenery:GetDescendants() do
+				if d:IsA("BasePart") and d.Name == "Window" and d.Size.Y > 1 then
+					local cf, wide = d.CFrame, math.max(d.Size.X, d.Size.Z)
+					cf = d.Size.X >= d.Size.Z and cf or cf * CFrame.Angles(0, math.pi / 2, 0)
+					local only = RaycastParams.new()
+					only.FilterType = Enum.RaycastFilterType.Include
+					local list, hid = {}, {}
+					for _, q in things do
+						if (q.Position - d.Position).Magnitude < 16 then
+							table.insert(list, q)
+						end
+					end
+					only.FilterDescendantsInstances = list
+					for x = -3, 3 do
+						for y = -3, 3 do
+							for side = -1, 1, 2 do
+								local hit = #list > 0 and workspace:Raycast(cf * V3(x / 7 * wide, y / 7 * d.Size.Y, 0), cf.LookVector * 1.6 * side, only)
+								if hit then
+									local key = hit.Instance.Name
+									hid[key] = (hid[key] or 0) + 1
+								end
+							end
+						end
+					end
+					local p = d.Position - map.WorldPivot.Position
+					for by, n in hid do
+						if n >= 8 then
+							table.insert(all, { map.Name, "View", d.Parent.Name, by, n / 49 })
+							table.insert(text, ("%s  View %s (%d,%d,%d)  by %s  %d%%"):format(map.Name, d.Parent.Name, p.X, p.Y, p.Z, by, n / 49 * 100))
+						end
+					end
+				elseif d:IsA("BasePart") and d.Name == "Floor" and math.min(d.Size.X, d.Size.Z) > 3 and d.CFrame.UpVector.Y > 0.99 then
+					local most = 0
+					for x = -4, 4 do
+						for z = -4, 4 do
+							local top = d.CFrame * V3(x / 9 * d.Size.X, d.Size.Y / 2, z / 9 * d.Size.Z)
+							local hit = workspace:Raycast(top + V3(0, 5, 0), V3(0, -5, 0), ground)
+							most = math.max(most, hit and hit.Distance > 0 and hit.Position.Y - top.Y or 0)
+						end
+					end
+					if most > 0.1 then
+						local p = d.Position - map.WorldPivot.Position
+						table.insert(all, { map.Name, "Floor", d.Parent.Name, "Terrain", most })
+						table.insert(text, ("%s  Floor %s (%d,%d,%d)  by the ground  %.1f"):format(map.Name, d.Parent.Name, p.X, p.Y, p.Z, most))
+					end
+				end
+			end
+		end)
+		for _, d in was do
+			d.CanQuery = false
+		end
+		assert(ok, err)
 		for _, d in map.Props:GetChildren() do
 			local kind = d:IsA("BasePart") and d.Name:match("^(%a+)%d+$")
 			local out = (kind == "Hide" or kind == "Box") and d:GetAttribute("Out")
