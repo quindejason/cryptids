@@ -364,6 +364,7 @@ Config.Cryptids.Krampus = {
 	Ability = { Name = "Chain", Cooldown = 15, Windup = 0.75, Range = 48, Far = 12, Lock = 13, Speed = 105, Turn = 130, Miss = 0.8,
 		Link = { Hold = 0.6, Reel = 8, Near = 6.5, Pace = 0.5, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.16, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 11, Help = 8 },
 		Tip = "Look at somebody until the brackets close around them, then throw it. It reels them in. Keep walls and trees out of the line, or it snaps" },
+	Second = { Name = "Naughty list", Cooldown = 32, Seconds = 6, Tip = "Shows you whoever slipped at a task last, through every wall. Your bells ring while you read" }, -- Game/Naughty
 	Sense = "Stand still and your bells are silent. You look like one of the costumes.",
 	Case = "Seven costumes stand in the village. If you count eight, run.",
 	Note = "Krampus runs are a living custom that families love. The people in costume are friends. This one is ours.",

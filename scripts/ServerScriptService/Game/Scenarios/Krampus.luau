@@ -5,6 +5,7 @@
 -- One rule for the eyes: what is dark still needs you, what burns is done.
 local Actors = require(script.Parent.Parent.Actors)
 local Anywhere = require(script.Parent.Parent.Anywhere)
+local Naughty = require(script.Parent.Parent.Naughty)
 local State = game:GetService("ReplicatedStorage").State
 local Effect = game:GetService("ReplicatedStorage").Remotes.Effect
 
@@ -55,6 +56,7 @@ end
 
 return function(kit)
 	local props, points = kit.props, kit.points
+	Naughty.new(kit)
 	local jobs = Anywhere.new(kit, "Fill the boots. Light the shrines", { { icon = "Boots" }, { icon = "Shrine" } }, { each = 0.95, most = 7 }) -- 13 places of each on the map. Brady wants longer rounds
 	for _, name in { "Spilled", "Parcel5", "Parcel6" } do -- those were for the film
 		if props:FindFirstChild(name) then

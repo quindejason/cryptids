@@ -343,6 +343,9 @@ function Kit:hands(t, job)
 			if now - w.slip > QUICK then
 				w.slip, w.last = now, now
 				Effect:FireAllClients("Slip", job.slip or "Clank", part.Position, a.player.UserId)
+				if self.onSlip then -- somebody keeps a list (Game/Naughty)
+					self.onSlip(a)
+				end
 			end
 		elseif what == "step" and t.allowed(a) then
 			w.n += 1
