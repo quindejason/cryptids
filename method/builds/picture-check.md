@@ -21,7 +21,9 @@ Brady, 27 Dec 2026: "I think u should do as much frame by frame screenshot check
 | El Silbón's ending "Out" | 27 Dec, 0.4 s apart | rebuilt (Brady: "it's not cinematic enough like he js pops and disppears"), see below | | the sound; at the end of a whole round |
 | The Wendigo's endings | 27 Dec: train, cart, "Lost", 0.7 s apart | train: see CHANGELOG 27 Dec ; the cart: riders stood inside each other and the rails ran into the hill at the edge of the map: seen from ahead now, one rider on each side of the deck | the pumping is only a rocking of the whole body | the sound; at the end of a whole round |
 | El Silbón's "Lost" | 27 Dec, about 1 s apart | the bone on the step lay in the dark; he was gone long before the end: he stands at the door for 2.4 s first | | the sound; at the end of a whole round |
-| Survivor moves, tasks close up | | | | all |
+| Wendigo tasks: dig out, signal fire | 27 Dec, own view and outside, about 1 s apart | | **own view: no hand digs. The snow goes away in lumps while the torch hand stands still; from outside the body digs (`Shared/Jobs` Buried, pose Dig). To do: the free hand reaches into the snow on each lump. Look at the other tasks for the same** | coal, hand car |
+| El Silbón's tasks: bone, chime, tune | | | | all |
+| Survivor moves close up | | | | all |
 | Wendigo's map | 27 places by the polish thread (method/polish-pass.md); 27 Dec 32 more from the height of a player, light turned up | nothing new | cabin corner, pink windows | inside the houses; everything between these places |
 | El Silbón's map | 27 Dec, 34 places from the height of a player with the light turned up, 46 at normal light (too dark to judge faults) | nothing | | inside the houses; everything between these places |
 | Lobby and screens, PC and phone | | | | all |
