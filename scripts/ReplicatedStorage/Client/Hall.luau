@@ -366,6 +366,13 @@ function Hall.step(dt, quiet)
 		end
 	end
 	if chess then
+		if not chess.seen then -- the men of the kit were not there yet
+			looked += dt
+			if looked > 1 then
+				looked = 0
+				sync()
+			end
+		end
 		for _, man in chess.men do -- whoever is on the way
 			if man.t then
 				man.t = math.min(1, man.t + dt / GLIDE)

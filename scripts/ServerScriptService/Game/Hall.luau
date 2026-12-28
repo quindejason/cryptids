@@ -146,7 +146,7 @@ local function publish()
 		end
 	end
 	model:SetAttribute("Moves", table.concat(moves))
-	model:SetAttribute("Last", g.last and (g.last.from .. "," .. g.last.to) or "")
+	model:SetAttribute("Last", g.last and (g.last[1] .. "," .. g.last[2]) or "")
 	model:SetAttribute("Check", Chess.check(g))
 	model:SetAttribute("Over", chess.over or "")
 	model:SetAttribute("Game", chess.count)

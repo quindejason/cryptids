@@ -64,7 +64,7 @@ local levelText = View.say(panel, 30, { Position = UDim2.fromOffset(16, 2), Size
 local levelTrack = View.frame(panel, { Position = UDim2.fromOffset(16, 46), Size = UDim2.fromOffset(190, 2), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.78 })
 local levelBar = View.frame(levelTrack, { Size = UDim2.fromScale(0, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.05 })
 View.image(panel, View.Art.Evidence, { Position = UDim2.fromOffset(13, 52), Size = UDim2.fromOffset(24, 24) }) -- the sign for Evidence, wherever the sum stands (Brady, 27 Dec)
-local money = View.tag(panel, 14, { Position = UDim2.fromOffset(42, 55), Size = UDim2.fromOffset(204, 18), TextXAlignment = Left, TextTransparency = 0.3, TextWrapped = false })
+local money = View.tag(panel, 16, { Position = UDim2.fromOffset(42, 54), Size = UDim2.fromOffset(204, 20), TextXAlignment = Left, TextTransparency = 0.2, TextWrapped = false }) -- 14 was too small to read on a phone
 -- The ways into the file: one line each, with its picture and its key. Four keys that lie side by side under the left hand (Brady, 27 Dec:
 -- "change the keybinds for lobby menus", "There are like no lobby menus rn? add a lobby menu for robux shop as well and some other thing";
 -- 28 Dec: a settings menu, icons on the buttons).

@@ -46,8 +46,6 @@ Files.ElSilbon = {
 		["Chilling Whistle"] = "He whistles, and everybody close to him is slow for a moment.",
 	},
 	Passive = "He whistles seven notes, the same tune, all night.",
-	-- Config says "If they sound close, he is far away". Brady, 28 Dec 2026: his whistle must not change with how far he is. So not here
-	Note = "He whistles seven notes, always the same. When he stops to count, do not move.",
 	Unique = "The tallest of them all. He has to bend down to look into a window.",
 	Goal = {
 		"Carry his father's bones from the doorsteps to a grave, or ring a chime and give him back a note. In any order.",

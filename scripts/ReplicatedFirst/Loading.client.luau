@@ -44,10 +44,10 @@ local title = make("ImageLabel", { AnchorPoint = Vector2.new(0.5, 0.5), Position
 make("UIAspectRatioConstraint", { AspectRatio = 3.2 }, title)
 make("UISizeConstraint", { MaxSize = Vector2.new(768, 240) }, title)
 local fact = make("TextLabel", {
-	AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.64), Size = UDim2.new(0.7, 0, 0, 60), BackgroundTransparency = 1, Font = Enum.Font.SpecialElite,
+	AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.64), Size = UDim2.new(0.7, 0, 0, 90), BackgroundTransparency = 1, Font = Enum.Font.SpecialElite,
 	TextColor3 = BONE, TextTransparency = 1, TextSize = 18, TextWrapped = true, TextYAlignment = Enum.TextYAlignment.Top, Text = "",
 }, all)
-make("UISizeConstraint", { MaxSize = Vector2.new(620, 90) }, fact)
+make("UISizeConstraint", { MaxSize = Vector2.new(820, 110) }, fact)
 local track = make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -44), Size = UDim2.new(0.36, 0, 0, 1), BackgroundColor3 = BONE, BackgroundTransparency = 0.82, BorderSizePixel = 0 }, all)
 make("UISizeConstraint", { MaxSize = Vector2.new(460, 1) }, track)
 local fill = make("Frame", { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.new(0, 0, 0, 2), BackgroundColor3 = BONE, BackgroundTransparency = 0.1, BorderSizePixel = 0 }, track)
@@ -59,7 +59,7 @@ local goal, shown = 0, 0
 local step = RunService.RenderStepped:Connect(function(dt)
 	shown += (math.max(goal, shown) - shown) * math.min(1, dt * 5)
 	fill.Size = UDim2.new(shown, 0, 0, 2)
-	fact.TextSize = gui.AbsoluteSize.Y < 500 and 14 or 18
+	fact.TextSize = gui.AbsoluteSize.Y < 500 and 15 or math.clamp(math.round(gui.AbsoluteSize.Y / 46), 18, 26) -- 18 was lost on a wide screen
 	for _, f in fogs do
 		f.Position = UDim2.fromScale(-((os.clock() - began) / f:GetAttribute("Seconds") % 1), f.Position.Y.Scale)
 	end
