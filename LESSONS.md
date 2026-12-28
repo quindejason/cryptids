@@ -231,3 +231,12 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **A staged test copy holds one map.** `critic-silbon.rbxlx` held the Wendigo's map: its name said otherwise. Look at `workspace.Maps` first.
 - **One group of a standing map can be built again alone:** `K.on(map, seed)`, destroy the old group, `b:group(name, fn)`. In the map's own builder, the changed group still takes the draws it took before (`b:r`, `b:pick` in their order) and the new code uses a `Random` of its own: then a whole new build moves nothing that comes after it.
 - **A capture taken right after `camera_position` moved far can show the ground as a flat blue plane:** Studio has not drawn the terrain there yet. A ray finds the snow. Take the picture again before you look for a part that is not there.
+
+## From the monster's eyes, white clothes and packing (28 Dec 2026, each one seen)
+- **Whoever asks the camera where it stands must run after the last one who moves it.** A monster's view is set 6 steps after the camera. Everything that measured from the camera before that (distance to a noise, lights at the eyes) measured from 16 studs behind him. Bind it to `CryptidsSees` in `Client/Start`.
+- **A sign needs a place before it may be seen.** Something made in an event stands at (0, 0) until the next step of the picture: `Visible = false` when it is made, `true` where it is placed.
+- **White under a warm lamp at a high exposure has no shape left.** Switch the lights off one by one to find which one does it: it was the street lamps, not the monster's own light.
+- **Only one `Clouds` under `Terrain` counts,** and not the newest. Destroy the others.
+- **A `.client.luau` is a `LocalScript`.** Packed as a ModuleScript it is silently never run.
+- **A builder that needs its neighbours (`script.Parent.MapKit`) can't be cloned alone.** Clone the whole folder `CinemaBuilders`, require from the copy, destroy the copy.
+- **New meshes for things that stand on a map:** the old kit's `At` and size give back where and how large each one was laid, so all of them can be exchanged without building the map again.
