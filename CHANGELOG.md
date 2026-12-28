@@ -1446,3 +1446,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-27 21:48 ET | bradyf81's Claude (max quality)
 **Version 542, saved as "Good to publish: 5, Wendigo film", not published.** The Wendigo's opening film, digging: the digger is done sooner and leans aside, his hat no longer goes through the face that comes out of the snow. Filmed again and looked at. Found and still open: the cart ending (`method/builds/picture-check.md`).
+
+### 2026-12-27 21:56 ET | bradyf81's Claude (max quality)
+**Version 546, saved as "Good to publish: 7, all endings", not published.** All endings of the two monsters filmed and looked at.
+- **The Wendigo, cart** (`Client/Closings/Wendigo`): riders stood inside each other and rolled into the hill at the edge of the map. Seen from ahead now, one rider on each side of the deck, the camp behind them.
+- **El Silbón, everybody lost** (`Client/Closings/ElSilbon`): a small light on the bone, and he stands at the door before he goes, because `Closing` is 10.5 s for all his endings now.
+- **Tested:** each played by itself in a playtest, no script errors. **Not tested:** at the end of a whole round, phone.

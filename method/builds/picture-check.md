@@ -19,8 +19,8 @@ Brady, 27 Dec 2026: "I think u should do as much frame by frame screenshot check
 | El Silbón's opening film | 27 Dec, a picture about every second of the recording from version 529, 20 of them large | | | every frame; the sound |
 | The Wendigo's opening film | 27 Dec, a picture every 1.3 s of the recording from version 529, 20 of them large; the digging again every 0.4 s | the digger's hat went through the old woman's face as it came free (`Films/Wendigo`, dig); the last shot: CHANGELOG 27 Dec | | every frame; the sound |
 | El Silbón's ending "Out" | 27 Dec, 0.4 s apart | rebuilt (Brady: "it's not cinematic enough like he js pops and disppears"), see below | | the sound; at the end of a whole round |
-| The Wendigo's endings | 27 Dec: train, cart, "Lost", 0.7 s apart | train: see CHANGELOG 27 Dec | **the cart: riders stand inside each other, and a fallen tree seems to lie on the rails ahead of it. Not fixed yet** | |
-| El Silbón's "Lost" | | | | all |
+| The Wendigo's endings | 27 Dec: train, cart, "Lost", 0.7 s apart | train: see CHANGELOG 27 Dec ; the cart: riders stood inside each other and the rails ran into the hill at the edge of the map: seen from ahead now, one rider on each side of the deck | the pumping is only a rocking of the whole body | the sound; at the end of a whole round |
+| El Silbón's "Lost" | 27 Dec, about 1 s apart | the bone on the step lay in the dark; he was gone long before the end: he stands at the door for 2.4 s first | | the sound; at the end of a whole round |
 | Survivor moves, tasks close up | | | | all |
 | Wendigo's map | 27 places, by the polish thread | see method/polish-pass.md | cabin corner, pink windows | area by area after that |
 | El Silbón's map | | | | all |

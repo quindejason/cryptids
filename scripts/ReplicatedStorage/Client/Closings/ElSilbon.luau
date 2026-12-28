@@ -180,19 +180,23 @@ function Films.Lost(stage)
 	him:SetAttribute("Sack", 5)
 	him:SetAttribute("LookAt", from + way * 200 + V3(0, 8, 0))
 	local start, last, whistled = him:GetPivot(), 0, false
+	local lamp = stage.point(Vector3.one, step.Position + out * 1.4 + V3(0, 2.2, 0)) -- on the bone: it is what the picture is about, and it lay in the dark
+	local glow = Instance.new("PointLight")
+	glow.Color, glow.Range, glow.Brightness, glow.Shadows, glow.Parent = Color3.fromRGB(255, 196, 136), 6, 1.1, false, lamp
 	local params = RaycastParams.new()
 	params.FilterType, params.FilterDescendantsInstances = Enum.RaycastFilterType.Include, { stage.map, workspace.Terrain }
 	local up = start.Position.Y - s.Y
 	stage.each(function(t)
 		local dt = math.clamp(t - last, 0, 0.1)
 		last = t
-		local at = start.Position + way * (5 * t)
+		local gone = math.max(0, t - 2.4) -- he stands at the door for a moment, then he goes
+		local at = start.Position + way * (5 * gone - 2.2 * (1 - math.exp(-gone * 2)))
 		local hit = workspace:Raycast(V3(at.X, step.Position.Y + 6, at.Z), V3(0, -14, 0), params)
 		if hit then
 			up += (hit.Position.Y - up) * math.min(1, dt * 10)
 		end
 		him:PivotTo(CFrame.lookAlong(V3(at.X, start.Position.Y + (hit and up - step.Position.Y or 0), at.Z), way))
-		if not whistled and t > 1.4 then
+		if not whistled and t > 3.6 then
 			whistled = true
 			Sounds.at("ElSilbonIdle", at + way * 20, 0.7, 500)
 		end
