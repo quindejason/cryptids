@@ -67,6 +67,11 @@ Config.Hop = { Survivor = 0, Monster = 0, Step = 1.7, Knee = 1.3, Rest = 1.5 }
 -- Pace: so much of the speed is left in it, for both. From: studs over the feet at which it counts, less is a puddle. Deep: nobody gets into deeper water (Game/Shore)
 Config.Water = { Pace = 0.85, From = 0.7, Deep = 2.9 }
 
+-- Hiding (Brady, 27 Dec, Game/Hides). Near: so close the monster has to stand to drag somebody out, and Hold: so long it takes. Dragging out does no harm: Rest is
+-- how long it can't strike after that, Slow how long it is slower, Stumble how long the survivor is. Whoever hides longer than Breath seconds is heard, the loudest
+-- after Loud, up to Far studs away.
+Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, Breath = 22, Loud = 50, Far = 26 }
+
 Config.Kill = {
 	Seconds = 2, -- a teammate can still save the victim during this
 	Cooldown = 4,

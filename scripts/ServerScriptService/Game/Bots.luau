@@ -352,7 +352,12 @@ function Bots.cryptid(actor, kit)
 		end
 		if target and not outruns and d < near then
 			face(actor, spot(target))
-			Combat.attack(actor)
+			if target.hidden then -- no blow reaches in there: out with them first
+				task.wait(Config.Hide.Hold)
+				kit.hides:reachIn(actor, target)
+			else
+				Combat.attack(actor)
+			end
 		elseif target and d < 95 then
 			if d < 30 then
 				actor.chasedAt = os.clock()
