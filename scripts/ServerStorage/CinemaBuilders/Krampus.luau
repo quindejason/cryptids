@@ -987,6 +987,14 @@ return function(centre, id)
 		drift(-177, 170, 0.8, 0.9)
 	end)
 
+	---------------------------------------------------------------- a chest in sight of every place where survivors start: that is where the first hand bell lies
+	b:group("StartChests", function()
+		for _, p in { { -163, 169, 4 }, { 217, 121, -8 }, { -119, -186, 6 } } do
+			b:clear(p[1], p[2], 6)
+			f:raise("PaintChest", b:at(p[1], p[2], p[3], -0.1))
+		end
+	end)
+
 	---------------------------------------------------------------- the forester's wood
 	b:group("Wood", function()
 		for _, p in { { -226, -62, -70 }, { -226, 96, -110 } } do
