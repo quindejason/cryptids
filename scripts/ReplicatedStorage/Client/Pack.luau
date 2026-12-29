@@ -58,7 +58,7 @@ local ask = View.group(gui, Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -40), UDim
 ask.Visible = false
 View.shade(View.frame(ask, { Size = UDim2.fromScale(1, 1) }), "Both")
 local asks = View.say(ask, 23, { Position = UDim2.fromOffset(0, 14), Size = UDim2.new(1, 0, 0, 30), TextWrapped = false, TextScaled = false, TextTruncate = Enum.TextTruncate.AtEnd })
-local left = View.tag(ask, 15, { Position = UDim2.fromOffset(0, 46), Size = UDim2.new(1, 0, 0, 20), TextTransparency = 0.2, TextWrapped = false })
+local left = View.tag(ask, 18, { Position = UDim2.fromOffset(0, 45), Size = UDim2.new(1, 0, 0, 24), TextTransparency = 0.2, TextWrapped = false })
 local yes = Menu.word(ask, 24, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, -100, 0, 80), Size = UDim2.fromOffset(130, 54) }, function()
 	remote:FireServer("Answer", true)
 end)

@@ -47,7 +47,7 @@ local flow = View.make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder,
 local head = View.frame(panel, { LayoutOrder = 1, Size = UDim2.fromOffset(WIDE, 128) })
 View.tag(head, 18, { Size = UDim2.new(1, 0, 0, 24), TextXAlignment = Left, TextTransparency = 0.12, TextWrapped = false, Text = "Your chance to be the monster" })
 local big = View.say(head, 76, { Position = UDim2.fromOffset(-3, 22), Size = UDim2.new(1, 0, 0, 78), TextXAlignment = Left, TextWrapped = false })
-local under = View.tag(head, 16, { Position = UDim2.fromOffset(0, 102), Size = UDim2.new(1, 0, 0, 22), TextXAlignment = Left, TextTransparency = 0.25, TextWrapped = false })
+local under = View.tag(head, 18, { Position = UDim2.fromOffset(0, 101), Size = UDim2.new(1, 0, 0, 26), TextXAlignment = Left, TextTransparency = 0.25, TextWrapped = false })
 local rows = View.frame(panel, { LayoutOrder = 2, Size = UDim2.fromOffset(WIDE, 0), AutomaticSize = Enum.AutomaticSize.Y })
 View.make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8) }, rows)
 
@@ -90,7 +90,7 @@ function Odds.row(order, picture, icon, pressed)
 	end
 	local title = View.say(b, 24, { Position = UDim2.fromOffset(110, 8), Size = UDim2.new(1, -110, 0, 28), TextXAlignment = Left, TextWrapped = false, RichText = true })
 	local what = View.say(b, 21, { Position = UDim2.fromOffset(110, 37), Size = UDim2.new(1, -110, 0, 26), TextXAlignment = Left, TextWrapped = false })
-	local line = View.tag(b, 15, { Position = UDim2.fromOffset(110, 65), Size = UDim2.new(1, -110, 0, 36), TextXAlignment = Left, TextYAlignment = Enum.TextYAlignment.Top })
+	local line = View.tag(b, 18, { Position = UDim2.fromOffset(110, 64), Size = UDim2.new(1, -110, 0, 40), TextXAlignment = Left, TextYAlignment = Enum.TextYAlignment.Top })
 	local over = false
 	local function light()
 		local on = b.Active
@@ -134,7 +134,7 @@ function Odds.row(order, picture, icon, pressed)
 		title.Text = text .. (robux and '<font transparency="0.25">   ' .. ROBUX .. robux .. "</font>" or "")
 		what.Text, line.Text = strong, quiet
 		what.Visible = strong ~= ""
-		line.Position = UDim2.fromOffset(110, strong ~= "" and 65 or 39)
+		line.Position, line.Size = UDim2.fromOffset(110, strong ~= "" and 64 or 38), UDim2.new(1, -110, 0, strong ~= "" and 40 or 66)
 		if was ~= on then
 			was = on
 			light()
@@ -167,10 +167,10 @@ end
 
 -- Why the next boost can't be bought right now. Never a price for something that would hardly change anything
 local Why = {
-	all = "All four are on until you are the monster",
+	all = "All on until you're the monster",
 	sure = "Not needed for this draw",
-	limit = "As high as it goes with so few people",
-	small = "Too little change right now. Your chance grows every round",
+	limit = "As high as it goes with so few people here",
+	small = "Would hardly help right now. Try next round",
 }
 
 function draw(o)
@@ -179,7 +179,7 @@ function draw(o)
 	local n = math.min((o.step or 0) + 1, all)
 	local more = o.more and price[n]
 	setBoost(o.shop == true and (price[n] ~= nil or o.no == "all"), o.no == "all" and "Boosts " .. all .. "/" .. all or "Boost " .. n .. "/" .. all,
-		more and short(o.chance) .. " > " .. short(o.more) or "", more and "Until you are the monster. They stack" or Why[o.no] or "", more and price[n] or nil, more ~= nil and more ~= false)
+		more and short(o.chance) .. " > " .. short(o.more) or "", more and "Adds up until you're the monster" or Why[o.no] or "", more and price[n] or nil, more ~= nil and more ~= false)
 end
 
 remote.OnClientEvent:Connect(function(o)

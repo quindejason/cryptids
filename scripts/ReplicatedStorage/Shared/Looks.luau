@@ -40,7 +40,7 @@ Looks.Lights = {
 
 -- tint: how much of red, green and blue is left, for the fur, the skin and the head. The picture underneath stays, so eyes and every hair do too.
 Looks.Monsters = {
-	RedYeti = { Order = 1, For = "Yeti", Name = "The red one", Line = "The herders say there are two kinds. This is the one that eats yaks.", Cost = 250, tint = { Fur = { 0.86, 0.56, 0.4 }, Skin = { 0.88, 0.62, 0.48 }, Head = { 0.92, 0.68, 0.55 } } },
+	RedYeti = { Order = 1, For = "Yeti", Name = "The red one", Line = "There are two kinds. This is the one that eats yaks.", Cost = 250, tint = { Fur = { 0.86, 0.56, 0.4 }, Skin = { 0.88, 0.62, 0.48 }, Head = { 0.92, 0.68, 0.55 } } },
 	OldGrey = { Order = 2, For = "Bigfoot", Name = "Old grey", Line = "Older than the road, and he remembers the trees.", Cost = 250, tint = { Fur = { 1.0, 1.12, 1.24 }, Skin = { 1.02, 1.1, 1.2 }, Head = { 1.02, 1.08, 1.16 } } },
 	Frozen = { Order = 3, For = "Wendigo", Name = "Heart of ice", Line = "They say its heart is ice. This winter the rest followed.", Cost = 250, tint = { Fur = { 0.82, 0.94, 1.1 }, Skin = { 0.74, 0.9, 1.08 }, Head = { 0.8, 0.92, 1.08 } } },
 	Postcard = { Order = 4, For = "Krampus", Name = "Postcard red", Line = "How they drew him on the cards, 1903.", Cost = 250, tint = { Fur = { 1.3, 0.72, 0.6 }, Skin = { 1.25, 0.66, 0.55 }, Head = { 1.2, 0.74, 0.64 } } },

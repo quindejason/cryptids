@@ -212,7 +212,7 @@ end)
 close.SelectionLost:Connect(function()
 	crossed(false)
 end)
-local record = typed(sheet, 15, { Position = UDim2.new(0, 32, 1, -37), Size = UDim2.new(0.6, 0, 0, 22), TextXAlignment = Left, TextTransparency = 0.3, TextWrapped = false })
+local record = typed(sheet, 18, { Position = UDim2.new(0, 32, 1, -38), Size = UDim2.new(0.6, 0, 0, 24), TextXAlignment = Left, TextTransparency = 0.3, TextWrapped = false })
 View.small(sheet, 12, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -32, 1, -33), Size = UDim2.new(0.4, -40, 0, 14), TextXAlignment = Right, TextColor3 = INK, TextTransparency = 0.45, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Text = "ARCHIVE OF UNEXPLAINED ANIMALS" })
 local rows = View.make("ScrollingFrame", {
 	BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(28, 124), Size = UDim2.new(1, -52, 1, -176), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
@@ -714,9 +714,9 @@ local function card(look, i)
 	end
 	typed(f, 23, { Position = UDim2.fromOffset(14, 204), Size = UDim2.new(1, -28, 0, 28), TextXAlignment = Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Text = look.Name })
 	if look.For then
-		View.small(f, 14, { Position = UDim2.fromOffset(16, 184), Size = UDim2.new(1, -36, 0, 16), TextXAlignment = Left, TextColor3 = View.Bone, TextWrapped = false, ZIndex = 3, Text = string.upper(View.Config.Cryptids[look.For].Name) })
+		View.small(f, 18, { Position = UDim2.fromOffset(24, 168), Size = UDim2.new(1, -48, 0, 20), TextXAlignment = Left, TextColor3 = View.Bone, TextWrapped = false, ZIndex = 3, Text = string.upper(View.Config.Cryptids[look.For].Name) })
 	end
-	typed(f, 15, { Position = UDim2.fromOffset(14, 233), Size = UDim2.new(1, -28, 0, 50), TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.3, Text = look.Line })
+	typed(f, 18, { Position = UDim2.fromOffset(14, 233), Size = UDim2.new(1, -28, 0, 52), TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.3, Text = look.Line })
 	local stamp = View.frame(f, { Position = UDim2.new(0, 14, 1, -41), Size = UDim2.fromOffset(92, 30), Rotation = -5, Visible = false }) -- on what you carry
 	View.make("UIStroke", { Color = INKRED, Transparency = 0.15, Thickness = 2 }, stamp)
 	View.make("UICorner", { CornerRadius = UDim.new(0, 3) }, stamp)
