@@ -2067,3 +2067,12 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **What was going on:** the sum was right. 45.5% is 5 of 11 tickets, and the group's 1.5 makes it 7.5 of 13.5 = 55.6%. But up to 683 missed rounds were saved for each player and came along from every older server.
 - **What changed:** `Game/Odds` only: missed rounds live in the server's memory (`Odds.waited`), nothing of them is saved or read. Same server again after a lost connection: still there. Boosts and the group's bonus: as before. `Game/Save`: a comment. No client script, no edit step.
 - **Tested outside Studio:** `tools/odds_test.py`, 570,188 passed, 0 failed, with new checks for a new server, the same server again and a record saved by an older version. **Untested:** in the running game.
+
+### 2026-12-29 01:58 ET | bradyf81's Claude (max quality): Brady's notes from playing 683: screen, speeds, chain, arc, clock
+- **Why:** Brady, 01:30 to 01:38 ET: texts off the screen, things under Discord and the chat, the Skinwalker and the Yeti too fast for their kits, the chain's mark on people he can't see whole or who hide, an orange arc nobody needs, no lost missions because of a clock nobody understands.
+- **Screen:** `Client/Brief` (new) shows both abilities at the start, always inside the screen. `Client/Hud`: mission top right, time top middle, words as high as they need. `Client/Purse`, `Client/Volume`: bottom left. Rule in `ART_DIRECTION.md`.
+- **The orange arc was no noise:** it was the scent the monster got after 45 seconds with nobody within 90 studs. Arc and hint are out, bots keep it. Every noise keeps its own sign.
+- **Speeds** (`Config`): Skinwalker 17 to 15.4, Yeti 16.6 to 15.6, Wendigo 17 to 16.6, Krampus 17 to 16.2, Bigfoot 16.4 to 16.2, El Silbón stays 17.
+- **Chain:** `Chain.open` in `Shared/Chain`, asked by his screen and by the server. The hook also no longer catches somebody on the other side of a wall it flies along.
+- **Clock:** `Game/Clock` (new), `Config.Clock`: 150 s at least for the last part, 60 s more for whoever is leaving at zero, a word to everybody at one minute and ten seconds.
+- **Tested:** the screen in Edit only, with stand-ins for chat and Discord: 800 x 450, 980 x 410, 1300 x 904, 780 x 360 as a phone, both sides, countdown, lobby note. **Untested:** all of it in play, the lobby's menus, the volume panel, the speeds, the chain, the clock.

@@ -162,6 +162,7 @@ function Leave:unlock(way)
 	end })
 	t.prompt.Enabled = false
 	way.open = true
+	kit.opened = true -- Game/Clock: whoever runs for it may still make it when the time is up
 end
 
 -- Opens the ways and waits until everybody is out, or the time is over. o = { stage, text, holds, closing, of = how many parts the mission has (3), shut = true: only those that are open already }

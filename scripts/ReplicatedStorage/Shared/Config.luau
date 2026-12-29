@@ -202,6 +202,10 @@ Config.Charms = {
 -- (28 Dec 2026: with 8 tasks for two, one who was alone after 80 seconds had 5 to go and ran out of time with everything done but the way out)
 Config.Last = { Seconds = 240, Task = 50, Way = 60, Least = 150, Hands = 1.2, Heart = 12, Burst = 3 }
 
+-- The time limit (Game/Clock). Try: at least so many seconds for the last part: a final job takes 68 to 77 s with an ordinary player, and somebody has to get there.
+-- Out: so long may whoever is getting away at zero still take. Tell: what everybody hears, and with how many seconds left
+Config.Clock = { Try = 150, Out = 60, Tell = { { 60, "One minute is left" }, { 10, "Ten seconds are left" } } }
+
 -- A chase: it sees somebody closer than Near. It has lost them when nothing was to be seen of them for Lose seconds. Then its
 -- senses can't find them for Quiet seconds, and their breath comes back twice as fast.
 Config.Chase = { Near = 60, Lose = 2.5, Quiet = 8 }
