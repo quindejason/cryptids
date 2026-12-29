@@ -20,7 +20,7 @@ local V3, CF = Vector3.new, CFrame.new
 local clamp, pi = math.clamp, math.pi
 local OUT = 0.9 -- how far in front of the thing its pane is
 local NEAR = 90 -- nobody sees the small things from further away
-local TAP = 0.55 -- seconds the thing takes to follow a good tap
+local TAP = 0.45 -- seconds the thing takes to follow a good tap
 
 local GONE = CF(0, -3000, 0)
 
@@ -382,8 +382,11 @@ local function draw(part, dt)
 		w.stage = stage
 		Kinds[stage.kind].begin(w, stage)
 	end
-	local done = math.min(math.floor(n), stage.n)
-	Kinds[stage.kind].step(w, stage, done, done < stage.n and n - done or 0)
+	local per = stage.per or 1 -- so many checks for one piece
+	local all = stage.n / per
+	n /= per
+	local done = math.min(math.floor(n), all)
+	Kinds[stage.kind].step(w, stage, done, done < all and n - done or 0)
 end
 
 ---------------------------------------------------------------- your own

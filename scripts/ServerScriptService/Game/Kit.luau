@@ -223,7 +223,7 @@ end
      job.own = everybody does their own there (a grave: each has a bone of their own), and what one of them leaves behind the next one takes up. job.many = several at
      once on the same work, and it goes faster (Config.Tasks.Hands). How many checks: job.all, how long that is for a bot: job.seconds.
      What everybody sees of it (Client/Work, Client/Bodies) is written on the part and on whoever works. ]]
-local QUICK = 0.5 -- nobody meets them faster than this, one after the other
+local QUICK = 0.4 -- nobody meets them faster than this, one after the other
 local BOTS_SLIP = 0.11 -- how often a bot messes one up, for each second of it: about two in a job of 18 s, as a person does with the quicker checks (was 0.05)
 local IDLE = 7 -- who does nothing for so long makes room for the next one, so that nobody can block a job
 local STILL = 2.5 -- studs a second: faster is walking

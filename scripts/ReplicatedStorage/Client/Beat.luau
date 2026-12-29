@@ -143,10 +143,12 @@ local buzz = View.make("HapticEffect", { Type = Enum.HapticEffectType.UIClick },
 
 local ROUND = { strike = true, turn = true, swing = true, lane = true, hold = true, needle = true }
 local AIM = 0.6 -- strike: where the two rings meet
-local ROOM = { strike = 0.27, turn = 0.22, swing = 0.1, lane = 0.17, hold = 0.22, needle = 0.32 } -- how much is lit: a third to half a second in all of them
+-- How much is lit: a quarter of a second in all of them, an eighth to each side (until 28 Dec a third to half a second. Brady, 29 Dec 2026: "a bit harder to do and u fail more")
+local ROOM = { strike = 0.2, turn = 0.2, swing = 0.08, lane = 0.12, hold = 0.22, needle = 0.28 }
 local SPILL = 1 -- hold: full, and over
-local SINK, KICK, OVER = 0.36, 0.22, 0.88 -- needle: it sinks by so much of its height a second, so far a press lifts it, and there the red begins. The higher the faster: one calm press a second settles in the orange by itself, hurrying ends in the red
-local ONCE = { strike = 1.25, turn = 1.7, swing = T.Beat, lane = 1.9, hold = 1.7, needle = 1 } -- seconds for the mark to go its way once
+local SINK, KICK, OVER = 0.5, 0.24, 0.86 -- needle: it sinks by so much of its height a second, so far a press lifts it, and there the red begins. The higher the faster: a little more than one press a second keeps it in the orange, hurrying ends in the red.
+local DRAG = 0.4 -- needle: the load is heavier and lighter by so much, slowly, so the same beat doesn't do for ever
+local ONCE = { strike = 1.2, turn = 1.2, swing = T.Beat, lane = 1.3, hold = 1.1, needle = 1 } -- seconds for the mark to go its way once
 local function across(k) -- swing: from one end (even k) to the other. Slower at the ends, as a lever is, but it doesn't hang there
 	local n = k % 2
 	n = n < 1 and n or 2 - n
@@ -161,11 +163,11 @@ end
 local function place(b, wait) -- the next light. wait: nothing counts for so many seconds
 	local room, kind = b.room, b.o.kind
 	local once = (ONCE[kind] or 1) * b.pace
-	if kind == "strike" then
-		b.zone, b.from = AIM, os.clock() + wait + (0.2 + 0.5 * math.random()) * b.pace
+	if kind == "strike" then -- it closes at once, now quicker, now slower
+		b.zone, b.from, b.long = AIM, os.clock() + wait, 0.8 + 0.4 * math.random()
 		return
 	elseif kind == "turn" then
-		b.zone = (b.at + (wait + (0.9 + 0.6 * math.random()) * b.pace) / once) % 1 -- far enough ahead to see it coming
+		b.zone = (b.at + (wait + (0.55 + 0.4 * math.random()) * b.pace) / once) % 1 -- far enough ahead to see it coming
 		light(room, b.zone * 360)
 		return
 	elseif kind == "swing" then
@@ -173,7 +175,7 @@ local function place(b, wait) -- the next light. wait: nothing counts for so man
 		light(room / 2, b.zone * 180 - 180) -- the upper half of the circle, from the left to the right
 		return
 	elseif kind == "hold" then
-		b.zone, b.at, b.down = 0.58 + 0.24 * math.random(), 0, nil
+		b.zone, b.at, b.down = 0.52 + 0.3 * math.random(), 0, nil
 		band.Position, band.Size = UDim2.fromScale(0.5, 1 - b.zone), UDim2.fromScale(1, room)
 		return
 	elseif kind == "lane" then
@@ -192,10 +194,10 @@ local function place(b, wait) -- the next light. wait: nothing counts for so man
 end
 
 -- lane: the marks that are on their way. b.notes = when each of them meets the ring
-local RHYTHM = { 1, 1, 0.72, 0.72, 1.4, 1, 0.8, 1.36 } -- of Config.Tasks.Beat. Together as long as eight even ones
+local RHYTHM = { 1, 0.7, 0.7, 1.3, 1, 0.7, 1.3, 1.3 } -- of Config.Tasks.Beat. Together as long as eight even ones
 local function notes(b)
 	if not b.notes then
-		b.notes, b.beat, b.coming = {}, 0, math.max(b.waits, os.clock()) + 1.1
+		b.notes, b.beat, b.coming = {}, 0, math.max(b.waits, os.clock()) + 0.7
 	end
 	while #b.notes < 4 do
 		table.insert(b.notes, b.coming)
@@ -261,7 +263,7 @@ local function press()
 		if good then
 			table.remove(b.notes, 1)
 		end
-		return result(b, good, good and 0.12 or 0.5)
+		return result(b, good, good and 0.12 or 0.35)
 	end
 	-- a phone is a little harder to hit in time
 	local good = Beat.inside(b, View.touch() and 0.03 or 0.012)
@@ -376,6 +378,9 @@ function Beat.step(dt)
 	below(not b.o.quit)
 	exit.Visible = b.o.quit ~= nil and View.touch()
 	local once = ROUND[kind] and ONCE[kind] * b.pace or b.o.once or 0.85
+	if kind == "strike" then
+		once *= b.long
+	end
 	local k = (os.clock() - b.from) / once
 	b.phase += dt / once
 	if kind == "strike" then
@@ -397,14 +402,14 @@ function Beat.step(dt)
 	elseif kind == "needle" then
 		local up = math.min(b.up or 0, dt * 2.2)
 		b.up = (b.up or 0) - up
-		b.at = math.clamp(b.at + up - SINK * b.at * dt * (os.clock() < b.waits and 0 or 1) / b.pace, 0, 1)
+		b.at = math.clamp(b.at + up - SINK * (1 + DRAG * math.sin(os.clock() * 1.3)) * b.at * dt * (os.clock() < b.waits and 0 or 1) / b.pace, 0, 1)
 		if os.clock() >= b.waits then
 			if b.at > OVER then
 				b.at, b.up, b.gone = 0.3, 0, 0
 				result(b, false, T.Miss)
 			elseif Beat.inside(b, 0) then
 				b.gone = (b.gone or 0) + dt
-				if b.gone >= T.Beat * b.pace then
+				if b.gone >= 0.8 * T.Beat * b.pace then
 					b.gone = 0
 					result(b, true, 0)
 				end

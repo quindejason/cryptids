@@ -289,13 +289,13 @@ return function(kit)
 						show(lies, not busy)
 					end
 				end,
-				step = function(n)
+				step = function(n, all)
 					kit:sound(job == "PumpFuel" and "Pour" or "Ratchet", pump, 0.8, 110)
 					if piece and not fitted then
 						fit()
 					elseif job == "PumpClog" then
-						if clog[n] then
-							clog[n].Transparency = 1
+						for i = 1, math.floor(#clog * n / all) do -- however many pieces lie there: the last one goes with the last pull
+							clog[i].Transparency = 1
 						end
 					end
 				end,
