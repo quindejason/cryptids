@@ -147,3 +147,6 @@ Every job at the size of an iPhone 13 in Studio's simulator: circles, bar and wo
 - **Crowd, one minute measured:** ten people, .7 walking on average, never more than two, 7.6 studs a second, no jumps.
 - **Test trap:** with `TestPeace` on, his ability does nothing and says nothing.
 - **Still open:** Brady's opinion on the clip, the sound by ear, sizes .9 and 1.1 in Roblox (Blender: at 1.1 the foot goes .54 into the ground), films and opening roll with the new body, a whole bot round, gamepad, two real players. The camera of the kill belongs to the films: at 68 degrees it cuts off his head and the raised hand.
+
+## Not the free look any more (29 Dec 2026, 14:07 ET)
+Brady: quindejason's hairless body is the Skinwalker everybody sees, from step 3 on. This one stays: asset 74151800100957, `art/source/double/`, and `ServerStorage/Backup_2026-12-29_DoubleHaired` in the place. What was made for it (kill, own view, disguise, moves) fits the hairless one without a change, because both have the same joints; played 29 Dec. The film never shows the creature, and the case file's picture shows two townspeople, so both stay.
