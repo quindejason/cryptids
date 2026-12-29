@@ -22,6 +22,7 @@ One line for every file and folder at the root of this repo. If you add or remov
 ## Folders
 | Folder | What is in it |
 |---|---|
+| `plan/SHOP-HANDOFF.md` | Where the shop stands and how to go on with it |
 | `plan/SHOP.md` | What the shop, the odds menu and the group's sign sell or give, with prices |
 | `plan/PLAYTEST-RULES-2026-12-28.md` | **Brady's newest rules from the playtest of 27-28 Dec. They win over every older note** |
 | `plan/ISSUES-2026-12-28.md` | The issues of the playtest of 28 Dec, 21:00 ET, against all six monsters: seen in the game, built, or open |
