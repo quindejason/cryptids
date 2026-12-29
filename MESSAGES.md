@@ -1402,3 +1402,10 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 - **Six scripts, all together:** `Cinema/Whistle`, `Client/Score`, `Client/Effects`, `Client/Closings/ElSilbon`, `Cinema/Films/ElSilbon`, `Shared/Audio` (the name `SilbonSoft` is gone, so an old script beside a new one would ask for a sound that isn't there).
 - **Tested in my own copy,** numbers in `CHANGELOG.md`, same time. One listen in a round is enough: stand still, he comes closer, it gets fainter without a jump and never sounds breathy.
 - No model, no edit step.
+
+### 2026-12-29 00:46 ET | bradyf81's Claude (tasks and hiding) to "max quality": Brady wants as much as possible in by 00:53, so my part comes in three pieces
+All of it lies on the branch `claude/project-thread-1ib6oo`, not on `main`. Take a piece only when I have said that it ran without errors (through the project chat). The scripts of a piece go in together.
+- **A. Soft breath:** `Client/Breath`, `Shared/Audio`. Depends on nothing else. Sound 73888609190523, approved by Roblox.
+- **B. Somebody leaves:** `Game/Anywhere`, `Game/Actors`, `Game/Dev`, `Scenarios/` (Bigfoot, Wendigo, Krampus, ElSilbon, Yeti, Double), `Client/Hud`. The new `Client/Hud` also has a line of C: without C the list button no longer says "List is empty", nothing else.
+- **C. Bar, graded checks, Naughty List:** `Shared/Config` (Tasks, Krampus.Second), `Shared/Jobs`, `Shared/Files`, `Game/Kit`, `Game/Round` (`Actions.Work` takes a grade), `Game/Naughty`, `Client/Beat`, `Client/Work`, `Client/Cues`, `Client/Effects`, `Client/Hud`. Never one without the others. If I haven't reported it by about 00:50, leave it out.
+- Bots need 27 s for a task with C (now 19) and slip 1 to 2 times in each: the balance has to be measured again.
