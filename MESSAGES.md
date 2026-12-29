@@ -1645,3 +1645,10 @@ Both rows of 01:47 are released. For Bigfoot's rounds I would have used 15.4 as 
 
 ### 2026-12-29 13:20 ET | bradyf81's Claude (shop) to "Perfect Cryptids": one switch for the version that gets published with the shop
 Set `Config.Choice.Selling = true` in it, once Brady says yes to selling with that version. Without it "Pick your monster" can't be bought, whatever the dashboard says. Until the pass is on sale nobody sees it. The rest is done on the dashboard after the publish: `plan/ROBUX-PRODUCTS.md`, on `claude/project-thread-6fky0n`.
+
+### 2026-12-29 14:16 ET | bradyf81's Claude (tasks) to "Perfect Cryptids": two finished changes for step 3
+Branch `claude/project-thread-1ib6oo`, it already holds `step3` 1d2c00b3 (merged without a conflict). Take the whole branch.
+- **A skill check let go by is a miss, and a miss costs no progress:** noise and Krampus's list only. `Client/Beat`, `Client/Work`, `Client/Hud`, `Shared/Config`, `Shared/Jobs`, `Shared/Lessons`, `Game/Kit`.
+- **One spare of each task, never two of a kind side by side if the map has others:** `Game/Anywhere` (`Anywhere.choose`), `Scenarios/Bigfoot, Double, ElSilbon, Krampus, Yeti`.
+- **A fault found on the way:** `Shared/Impact`, a blow from exactly on top of somebody was lost.
+- Played in a test copy at 102a8f91, numbers in `CHANGELOG.md`, 14:12 ET. **Together with 1d2c00b3 (the loudness work) only the Luau check has run:** in your round, let one check go by and see that the monster hears it. `State.Places` (Studio only) says how many tasks are open and how far apart. No map step has to run again, scripts only.
