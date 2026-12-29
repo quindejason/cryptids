@@ -628,7 +628,7 @@ Config.Cryptids.Wendigo = {
 	-- The one that helps it catch somebody (Game/Hunger). Add: so much faster. Range: it sees every breath that is let out within so many studs. Spent, After: so much slower
 	-- after it, for so long
 	Second = { Name = "Hunger", Icon = "Eye", Cooldown = 40, Windup = 1.3, Seconds = 8, Add = 2, Range = 90, Spent = 4, After = 3,
-		Tip = "Shriek, and for eight seconds you are faster and see every breath they let out. Fire ends it" },
+		Tip = "Shriek, and for eight seconds you are faster and see every breath they let out. A flare ends it" },
 	Sense = "The harder it storms, the faster you are. Hide before you call: whoever sees you speak knows what you are.",
 	Case = "It copies voices. If somebody calls you from the storm, make sure it's a person.",
 	Note = "Windigo stories belong to Algonquian-speaking peoples and are still told. The antlers come from modern horror. This version is ours.",
