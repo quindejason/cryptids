@@ -189,6 +189,9 @@ function Low.sort(map, dry)
 							p.CFrame = CFrame.lookAlong(at + way * long / 2 - UP * fall / 2, way) -- a wedge is high at its back
 							unseen(p, folder)
 							table.insert(new, p)
+							if g.Instance ~= workspace.Terrain then
+								Crags.tie(g.Instance, { p }) -- and with what it leads down to: the rocks over the road are cleared, and slopes hung before the trucks' noses, where one cranks
+							end
 						end
 					end
 				end
