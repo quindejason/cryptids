@@ -1936,3 +1936,11 @@ Brady, 28 Dec, 21:14 to 21:23 ET, about version 669 (his words are in `ART_DIREC
 - **Seen in the running game** with four figures (light, medium, dark, white): the lobby, and all six maps as a survivor with the flashlight on. Right beside a lamp: El Silbón's square, the Skinwalker's homestead, the Yeti's quarry. **Not seen:** beside the lamps of the Wendigo, Krampus and Bigfoot with the final script, a monster's own view, the draw, the films, a phone.
 - **In the shared place, not saved yet:** all scripts of `main` as of 21:56 (tasks, hiding, breath, films, whistle, 4 seconds), `PalmMends` (11 palms), `ForkMends`, `HallSheets`, the closet door with slits on Bigfoot's and the Wendigo's map (`Swap`, old kit in `Backup_2026-12-28_Doors`).
 - **Played on El Silbón's map:** chime 26 s with 3 slips, bone 16 s, his tune 61 s with 3 slips. Stopping after three checks and coming back keeps the progress. No script errors.
+
+### 2026-12-28 22:07 ET | bradyf81's Claude (max quality) | Closets and outhouses: every door is there, and has slits you can look through
+- **Why:** the tasks thread made the doors stand open only a crack, so the hider looks through the slits. On four maps those were only painted on, and five outhouses had no door at all.
+- **In the shared place (test, not published):** the door with real slits (`PineGear.ClosetDoor`, 98769976914619) in 12 closets on Bigfoot's map, 11 places on the Wendigo's, 15 closets on the Skinwalker's, 7 places on the Yeti's. The last two had the same door under other mesh ids, so `Swap` didn't find them: matched by size instead. Outhouse door and dead palm of El Silbón (`PuebloOutside`) by `Swap`.
+- **`CinemaBuilders/ForkLatrines`** (from the tasks thread, now for two maps): doors for Bigfoot's `Hide13`, `Hide14` and the Skinwalker's `Hide21`, `Hide23`, `Hide27`.
+- **`art/source/tools/Swap.luau`:** moves `Shut` and `Open` of a door with its new mesh. Without that the pieces of a door came apart when it opened.
+- **Old state:** `ServerStorage.Backup_2026-12-28_Doors` (kits) and `Backup_2026-12-28_SlitDoors` (one door of each map).
+- **Not seen yet in the running game:** the doors on the Wendigo's, the Skinwalker's and the Yeti's map, from inside and from outside. Next: 22:15 ET.
