@@ -18,12 +18,19 @@ local striking = 0
 
 local Controls = {}
 local sprinting, lastAim, lastTurn, aimAt = false, 0, 0, 0
+local toggled = false -- a phone: one tap runs, the next one stops (Brady, 29 Dec 2026: "run should be toggle on mobile"). Keyboard and gamepad hold it, as ever
 local resetAllowed = nil
 
 local function sprint(on)
 	if sprinting ~= on then
 		sprinting = on
 		Action:FireServer("Sprint", on)
+	end
+end
+local function walk() -- the toggle goes off
+	if toggled then
+		toggled = false
+		sprint(false)
 	end
 end
 
@@ -77,10 +84,17 @@ end
 function Controls.start()
 	local s, c = Inputs:WaitForChild("Survivor"), Inputs:WaitForChild("Cryptid")
 	s:WaitForChild("Sprint").Pressed:Connect(function()
-		sprint(true)
+		if View.touch() then
+			toggled = not toggled
+			sprint(toggled)
+		else
+			sprint(true)
+		end
 	end)
 	s.Sprint.Released:Connect(function()
-		sprint(false)
+		if not toggled then
+			sprint(false)
+		end
 	end)
 	s:WaitForChild("Flashlight").Pressed:Connect(function()
 		Sounds.play("Flashlight", 0.4)
@@ -95,6 +109,7 @@ function Controls.start()
 		end
 	end)
 	s:WaitForChild("Crouch").Pressed:Connect(function()
+		walk() -- else the server stops and the button still says that they run
 		Action:FireServer("Crouch")
 	end)
 	s:WaitForChild("Drop").Pressed:Connect(function()
@@ -148,10 +163,19 @@ function Controls.step()
 	local char = View.char()
 	ProximityPromptService.Enabled = mine and not View.tapping and os.clock() - (View.workedAt or 0) > 0.2 and not (char and (char:GetAttribute("Helping") or char:GetAttribute("Taken") or char:GetAttribute("BeingKilled") or char:GetAttribute("Aboard") or char:GetAttribute("Seat") or char:GetAttribute("Hiding")))
 	if not Inputs.Survivor.Enabled then
+		walk()
 		sprinting = false
+	elseif toggled then
+		-- Out of breath it stays on: they jog and sprint again by themselves, as with a key that is held. Off after whatever stands still: nobody comes out of a closet running, and heard
+		if not View.touch() or not char or char:GetAttribute("Working") or char:GetAttribute("Hiding") or char:GetAttribute("Taken") or char:GetAttribute("BeingKilled")
+			or char:GetAttribute("Seat") or char:GetAttribute("Aboard") or char:GetAttribute("ChainLeft") then
+			walk()
+		end
 	elseif sprinting and not Inputs.Survivor.Sprint:GetState() then
 		sprint(false)
 	end
+
+	View.running = toggled -- for its button (Client/Hud)
 
 	-- A place that needs something shows itself only to whoever carries it.
 	local carrying = playing and role == "Survivor" and View.char():GetAttribute("Carrying") or nil

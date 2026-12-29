@@ -36,11 +36,11 @@ View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Paddi
 local cap, setKey = View.key(row, 26, {})
 local words = View.say(row, 20, { Size = UDim2.fromOffset(0, 26), AutomaticSize = Enum.AutomaticSize.X, TextWrapped = false, LayoutOrder = 1 })
 
-local thumb = View.make("TextButton", { Name = "Breath", AnchorPoint = Middle, Position = UDim2.new(1, -84, 1, -92), Size = UDim2.fromOffset(104, 104), Text = "", Visible = false,
-	BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.6, AutoButtonColor = true }, gui)
+local thumb = View.make("TextButton", { Name = "Breath", AnchorPoint = Middle, Position = View.at("Main"), Size = View.wide("Main"), Text = "", Visible = false,
+	BackgroundColor3 = Color3.fromRGB(12, 11, 10), BackgroundTransparency = 0.6, AutoButtonColor = true }, View.thumbs(gui))
 View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, thumb)
 local edge = View.make("UIStroke", { Color = View.Bone, Transparency = 0.3, Thickness = 1.5, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, thumb)
-View.tag(thumb, 16, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -12, 0, 36), Text = "Hold your breath" })
+View.tag(thumb, 19, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -10, 0, 60), Text = "Hold your breath" })
 key:WaitForChild("Touch").UIButton = thumb
 
 ---------------------------------------------------------------- the key

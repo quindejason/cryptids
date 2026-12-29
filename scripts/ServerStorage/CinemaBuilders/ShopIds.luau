@@ -17,6 +17,7 @@ local Ids = {
 	KrampusCoal = 131103303987871, -- KrampusCoal.glb
 	YetiIce = 81148428867521, -- YetiIce.glb
 	DoubleDrowned = 101635400225905, -- DoubleDrowned2.glb
+	DrownedKelp = 124988237826156, -- DrownedKelp.glb
 	ElSilbonStraw = 102672139549996, -- ElSilbonStraw.glb
 	StrawSack = 113328807591807, -- StrawSack.glb
 	EmberFur = 105339698414426, -- ember_Fur_glow.png

@@ -107,7 +107,7 @@ function On.Voice(name, position, under, wrong, range, who, flat)
 		range = math.max(range, (workspace.CurrentCamera.CFrame.Position - position).Magnitude * 1.3)
 	end
 	Calls.hear(name, position, wrong, range, who)
-	Sounds.voice(name, position, { under = under, wrong = wrong, range = range, volume = 1.35, flat = flat }) -- 0.18 at the ear beside you, 0.07 at the end of the range (method/sound-levels.md)
+	Sounds.voice(name, position, { under = under, wrong = wrong, range = range, volume = 1.2, flat = flat, told = true }) -- 0.2 at the ear beside you, 0.035 at the end of the range (Client/Sounds, falls)
 end
 
 -- The body is somewhere else now: black for a moment (getting on the train).

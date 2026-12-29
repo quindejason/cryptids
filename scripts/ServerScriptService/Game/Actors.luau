@@ -434,6 +434,9 @@ function Actors.step(dt)
 			end
 		end
 		speed = math.max(speed, 0)
+		if a.role == "Cryptid" and not a.mask then
+			speed = math.min(speed, Config.Fastest)
+		end
 		local wading = Actors.depth(a, now) > WATER.From and not (a.role ~= "Survivor" and Config.Cryptids[State:GetAttribute("Cryptid")].Swim)
 		setAttr(a.char, "Wading", wading or nil)
 		if wading then

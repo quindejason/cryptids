@@ -11,8 +11,7 @@
      longer = 1.3: this one takes so many times as long.
      A last one (final = three short titles) has three equal parts, each a little quicker than the one before, and says which part it is.
      A job = tap = the word on the button, game = what the check looks like: "strike" (a match, a hammer: a ring closes), "turn" (a screw, a crank: it goes round),
-     "swing" (a bell rope, a lever: to and fro), "lane" (a spade, notes: a rhythm), "hold" (pouring, filling, letting out rope: hold and let go), "needle" (a winch, a motor, a
-     dynamo: keep it in the orange). The one that is most like what the hands do there, and never the same for both kinds of task on a map (Brady, 28 Dec 2026). flame = the picture in the middle of a "strike" is a flame
+     "swing" (a bell rope, a lever: to and fro), "lane" (a spade, notes: a rhythm), "hold" (pouring, filling, letting out rope: hold and let go). The one that is most like what the hands do there, and never the same for both kinds of task on a map (Brady, 28 Dec 2026). flame = the picture in the middle of a "strike" is a flame
      pose = how the body works (drawn in Blender, Client/Gait: Dig, Fill, Turn, Pump, Pull, Hands, Push, Paint, Strike, Shovel), slip = the sound of a miss, loud = how many studs away it is
      heard (left out: Config.Noise.Slip), says = what the monster reads where it hears the work (left out: by the sound of it, Game/Kit),
      many = several at once, faster (Config.Tasks.Hands). own = everybody does their own there; what somebody leaves behind the next one goes on with.
@@ -52,8 +51,8 @@ end
 local T = require(script.Parent.Config).Tasks
 local List = {
 	---------------------------------------------------------------- Bigfoot
-	Winch = { says = "A winch", loud = 170, tap = "CRANK", game = "needle", pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(16) } },
-	WinchHeavy = { says = "A winch", loud = 170, many = true, tap = "CRANK", game = "needle", pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(21) } }, -- from 5 survivors on
+	Winch = { says = "A winch", loud = 170, tap = "CRANK", game = "swing", pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(16) } },
+	WinchHeavy = { says = "A winch", loud = 170, many = true, tap = "CRANK", game = "swing", pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(21) } }, -- from 5 survivors on
 	-- five things can be wrong with a pump
 	PumpBelt = { loud = 130, tap = "TURN", game = "turn", pose = "Hands", pitch = 12, face = FRONT, out = 0.5, stages = {
 		{ kind = "fit", n = 1, sound = "SheetPull", pieces = { { model = "HandBelt", from = V2(0.6, 1.75), to = V2(0, 0), into = 0.5, turn = deg(12, 0, 0) } } },
@@ -71,7 +70,7 @@ local List = {
 		none(4, "Crank"),
 	} },
 	PumpClog = { loud = 130, tap = "PULL", game = "hold", pose = "Dig", slip = "Twig", face = FRONT, stages = { none(16, "Rustle") } },
-	TruckStart = { says = "An engine is cranked", loud = 900, final = { "Get it to turn", "It coughs", "Don't let it die" }, tap = "CRANK", game = "needle", pose = "Turn", slip = "Boom", many = true, pitch = 14, face = FRONT, spot = "Lever", stages = { crank(50) } },
+	TruckStart = { says = "An engine is cranked", loud = 900, final = { "Get it to turn", "It coughs", "Don't let it die" }, tap = "CRANK", game = "turn", pose = "Turn", slip = "Boom", many = true, pitch = 14, face = FRONT, spot = "Lever", stages = { crank(50) } },
 	RopeBridge = { says = "A winch", loud = 900, final = { "Let the rope out", "It comes down", "Nearly there" }, tap = "CRANK", game = "hold", pose = "Turn", many = true, pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(50) } },
 
 	---------------------------------------------------------------- the Wendigo
@@ -125,7 +124,7 @@ local List = {
 		nuts(0.42, { V2(-0.86, 0.5), V2(0.86, 0.5) }, nil, 4),
 		none(6, "FuseFit"),
 	} },
-	BlastingBox = { says = "Somebody at a blasting box", loud = 900, final = { "Wind it up", "The lamps wake up", "Push it down" }, tap = "PUMP", game = "needle", pose = "Pump", near = 1.88, pitch = 14, lift = 3, face = FRONT, stages = {
+	BlastingBox = { says = "Somebody at a blasting box", loud = 900, final = { "Wind it up", "The lamps wake up", "Push it down" }, tap = "PUMP", game = "swing", pose = "Pump", near = 1.88, pitch = 14, lift = 3, face = FRONT, stages = {
 		none(45, "Crank"), -- the handle goes with the hands (Client/Work, Pumped), and at the end all the way down (Scenarios/Yeti)
 		none(5, "Lever"),
 	} },
