@@ -45,7 +45,7 @@ local function flakes(char, many)
 end
 
 -- What it leaves where it folded, for whoever comes by later: its own skin, empty, on its back. Piece, size, place, turned by
-local HEAP, LIES = { { "UpperTorso", 2.9, 2.5, 0.2, 0, 0, 0 }, { "Head", 0.95, 1.5, 0.24, 0.15, 1.75, 0.5 }, { "LowerTorso", 1.4, 1.6, 0.16, 0.05, -1.75, 0.15 }, { "LeftUpperArm", 0.8, 2.4, 0.13, -1.75, 0.5, -0.7 }, { "RightUpperArm", 0.8, 2.4, 0.13, 1.7, 0.2, 1.1 } }, 60
+local HEAP, LIES = { { "UpperTorso", 2.9, 2.5, 0.2, 0, 0, 0 }, { "Head", 0.95, 1.5, 0.24, 0.15, 1.75, 0.5 }, { "LowerTorso", 1.4, 1.6, 0.16, 0.05, -1.75, 0.15 }, { "Mane", 2.3, 3, 0.1, 0, 0.3, 0.1 }, { "Scalp", 1.5, 2.4, 0.18, 0.2, 1.7, 0.6 }, { "LeftUpperArm", 0.8, 2.4, 0.13, -1.75, 0.5, -0.7 }, { "RightUpperArm", 0.8, 2.4, 0.13, 1.7, 0.2, 1.1 } }, 60
 local ground = RaycastParams.new()
 ground.FilterType, ground.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
 local function shed(char)

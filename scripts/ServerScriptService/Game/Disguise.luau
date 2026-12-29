@@ -314,7 +314,7 @@ function Disguise.step(c, dt)
 	end
 end
 
---[[ The finisher: it folds over whoever kneels before it, and they stand up again and walk off (Shared/Moves has its body until then).
+--[[ The finisher: it tears their face off with one hand, puts it on and folds up behind its hair. They get up again and walk off, and lie there too (Shared/Moves has its body until then).
      Whoever is caught is only reported missing after a while (Config, Late). ]]
 local function finisher(c, s)
 	if c.mask then
@@ -333,7 +333,7 @@ local function finisher(c, s)
 		return
 	end
 	c.mask:SetAttribute("Stroll", true)
-	-- past the one who kneels, wherever there is room
+	-- past the one who lies there, wherever there is room
 	local here = c.root.CFrame
 	local best, room
 	for _, turn in { 150, -150, 180, 115, -115, 80, -80 } do
