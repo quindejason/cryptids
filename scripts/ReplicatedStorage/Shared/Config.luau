@@ -192,8 +192,10 @@ Config.Stun = {
 	Tip = "Blinds it when it is close. Saves a friend it holds", -- the line on the screen while you have one (Client/Held)
 	Breath = 0.5, -- whoever fires one gets so much of their breath back
 	Immunity = 7, -- after a stun ends
-	FlaresPerSurvivor = 0.9, -- how many flares are on the map
-	MinFlares = 3,
+	-- How many lie on the map, for 1 to 7 survivors. Brady, 29 Dec 2026, 14:43 ET: flares, the bandage and pull-downs, no more things of their own against each monster (Config.Charms.On).
+	-- Until then there were 3 3 3 4 5 6 7 flares and as many as 3 3 3 3 3 3 4 of those: together the same as now, so that nobody has less to fight back with
+	Flares = { 5, 6, 6, 7, 8, 9, 11 },
+	Open = 3, -- so many at the most lie about in the open, the others are in chests and closets
 	Gift = 3, -- up to so many survivors, each of them begins with a flare (28 Dec 2026: two of them lost every round of bots)
 }
 
@@ -206,6 +208,7 @@ Config.Stun = {
      Lingers = in it he is almost blind, sees Sees studs, leaps only Leap times as far and can't dig, and all of it stays for so many seconds after he is out (29 Dec 2026).
      Folklore: El Silbon's whip and the Windigo's fire and hot fat are in the old stories. The bell, the camera and the smoke against these three are our own idea. ]]
 Config.Charms = {
+	On = 0, -- OFF since 29 Dec 2026 (Brady: "they don't do much more than the flare does"). 1 brings all of it back: things, buttons, chests. Its words in the lessons are in git before that day
 	PerSurvivor = 0.5, Least = 3, Rest = 10, Flinch = 0.7, Wind = 0.25,
 	Again = 4, -- a miss doesn't use it up: seconds until the next try (Brady, 28 Dec 2026)
 	Krampus = {
@@ -245,19 +248,29 @@ Config.Charms = {
 	},
 }
 
--- What a survivor can bring down behind them (Game/Topples, Client/Topples). Falls: seconds a tree takes, and everything smaller. Stun: seconds, if it hits him; it
--- shares Config.Stun.Immunity with the flare. Smash: so long he stands there until it is gone for good, by monster (Brady, 29 Dec 2026: before that a fallen tree closed the
--- way for him for the rest of the night), After: and so long until he can strike. Far: from so many studs it shows itself. PerMap: how many the builder adds.
+function Config.charm(id) -- what tonight's monster can't stand, nil as long as that is off
+	return Config.Charms.On > 0 and Config.Charms[id or ""] or nil
+end
+
+-- What a survivor can bring down behind them (Game/Topples, Client/Topples, Client/Pulls). On = 0 (F2 > Balance): only the trees, to compare. Falls: seconds a tree takes, and
+-- everything smaller. Half: from this part of the fall on it stops blows and hits him, Catch: until so long after it landed, Shut: and so long no blow goes over it.
+-- Stun: seconds; it shares Config.Stun.Immunity with the flare. Smash: so long he stands there until it is gone for good, by monster (Brady, 29 Dec 2026: before that a
+-- fallen tree closed the way for him for the rest of the night), After: and so long until he can strike.
+-- Tap: one tap counts from so many studs ahead of it to so many behind; Wait: seconds until it is forgotten; Reach: how near they pass it.
+-- Light: it lights up for somebody who runs towards it, so many SECONDS ahead (Brady, 29 Dec 2026: "highlighted when ur running towards them and have sum time to plan")
 Config.Topples = {
-	Falls = { 0.85, 0.6 }, Stun = 2.5, Smash = { 2.5, Bigfoot = 1.3 }, After = 0.35, Far = 20, PerMap = 12,
+	On = 1, Falls = { 0.7, 0.5 }, Half = 0.45, Catch = 0.5, Shut = 0.9, Stun = 2.5, Smash = { 2.4, Bigfoot = 1.3 }, After = 0.35,
+	Stand = { 3.4, Bigfoot = 3.6, Yeti = 3.4, Krampus = 3.6, Wendigo = 3.8, Double = 3, ElSilbon = 5 }, -- from its near side to his middle while he smashes it: where the blow of his Smash (art/source/*/moves.py) comes down
+	Tap = { Before = 17, After = 10, Side = 11, Wait = 1.3, Reach = 14 }, Light = { Seconds = 2.7, Many = 3, Calm = 9 },
 	Words = { Tree = "Dead tree", Shelf = "Shelf", Cart = "Cart", Boards = "Boards", Crates = "Crates", Sledge = "Sledge" },
 }
 
--- The second pocket (Game/Helpers, Client/Helpers): R. Extra: so many more than there are survivors lie in the chests. Bandages: how many of them are bandages, by survivors.
--- On = 0 (F2 > Balance): a night without all of it, to compare.
+-- The second pocket (Game/Helpers, Client/Helpers), one key: R. Since 29 Dec 2026 there are two things to carry in the whole game: one flare (Q) and one bandage (R), and
+-- nothing ever has to be swapped (Brady said yes to that at 14:43 ET). Many: bandages in the chests, for 1 to 7 survivors.
 -- Tip is the line on the screen for as long as somebody has it (Client/Held). Heard: from how far he hears it (times Config.Noise.Ear).
+-- Strings = 0: the string of cans is built and tested, but waits for a later update. Extra: strings in the chests for everybody and so many more.
 Config.Helpers = {
-	On = 1, Extra = 1, Bandages = { 1, 1, 1, 2, 2, 3, 3 },
+	On = 1, Many = { 1, 1, 2, 2, 3, 3, 4 }, Strings = 0, Extra = 0,
 	Bandage = { Name = "Bandage", Short = "Bandage", Icon = "Bandage", Alone = 10, Friend = 5, Near = 6.5, Every = 1.6, Heard = 60,
 		Tip = "Heals you if you stand still. Twice as fast on a friend", Idle = "For when you are hit, or for a hurt friend" },
 	Cans = { Name = "String of cans", Short = "Cans", Icon = "Cans", Tie = 3, Apart = 14, Far = 16, Heard = 40, Shows = 4, Stumble = 1, Pace = 0.3, Still = 15, -- Still: from here he hears it stir, if he stands or walks quietly

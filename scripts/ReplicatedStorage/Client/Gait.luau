@@ -647,6 +647,13 @@ function Gait.step(g, dt, blow)
 			g.over, g.overAt = K and K.Throw and "Throw" or "Show", now
 		end
 	end
+	local yank = char:GetAttribute("Yank") -- pulls something down in passing (Game/Topples)
+	if yank ~= g.yank then
+		g.yank = yank
+		if not busy then
+			g.over, g.overAt = "Throw", now - 0.12
+		end
+	end
 	if (load ~= nil) ~= (g.had ~= nil) then
 		if load and not busy then
 			g.over, g.overAt = "PickUp", now

@@ -100,7 +100,7 @@ function Helpers:use(a)
 		end
 		return false
 	elseif not a.helper then
-		kit:hint(a, "Your second pocket is empty. Look in the chests")
+		kit:hint(a, H.Strings > 0 and "Your second pocket is empty. Look in the chests" or "You have no bandage. Look in the chests")
 		return false
 	elseif not free(a) or (a.root.AssemblyLinearVelocity * FLAT).Magnitude > 25 then
 		return false

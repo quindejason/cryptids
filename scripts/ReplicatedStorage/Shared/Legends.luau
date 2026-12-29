@@ -21,7 +21,7 @@ Legends.ElSilbon = {
 	Dates = { { "1800s", "The story is said to begin near Guanarito" }, { "1966", "A man from there writes it down" }, { "1975", "A music festival takes his name" } },
 	Voice = "The writer's own father got lost while hunting, and heard the whistle.", By = "Told in Guanarito, Venezuela",
 	Odd = "He sits by a house and counts his bones. If somebody hears him, nothing happens. If nobody does, one of them won't wake up.",
-	Game = "The whistle is the real legend: loud means far away, faint means close. So is the whip he can't stand.", Icon = "ElSilbon",
+	Game = "The whistle is the real legend: loud means far away, faint means close.", Icon = "ElSilbon",
 }
 
 Legends.Krampus = {
@@ -39,7 +39,7 @@ Legends.Wendigo = {
 	Dates = { { "Long ago", "Told for centuries before Europeans came" }, { "1636", "A missionary in Quebec writes about it" }, { "Today", "Still told, also as a word for greed" } },
 	Voice = "gaunt to the point of emaciation", Quote = true, By = "How Basil Johnston, an Ojibwe writer, describes it",
 	Odd = "The deer's head is mostly modern. Many old stories tell of a starving giant with a heart of ice, and some say only fire melts it.",
-	Game = "Fire is your weapon here too. The train, the antlers and the stolen voices are our version.", Icon = "Wendigo",
+	Game = "Fire helps you here too. The train, the antlers and the stolen voices are our version.", Icon = "Wendigo",
 }
 
 Legends.Yeti = {

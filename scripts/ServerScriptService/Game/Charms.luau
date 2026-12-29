@@ -28,7 +28,7 @@ Charms.__index = Charms
 
 function Charms.new(kit)
 	local self = setmetatable({ kit = kit, id = State:GetAttribute("Cryptid"), areas = {}, used = {} }, Charms)
-	self.kind = C[self.id]
+	self.kind = Config.charm(self.id) -- nil while all of this is off (Config.Charms.On): then there are only flares
 	kit:everyTick(function()
 		self:step(os.clock())
 	end)

@@ -24,6 +24,8 @@ local Helpers = {}
 local strings = {} -- the server's part -> what is drawn of it
 local falling = {}
 Helpers.span = nil -- where it could be tied right now (Client/Held)
+View.mate = nil -- somebody hurt right beside them, while they have a bandage (Client/Held, Client/Hud)
+local looked = 0
 
 local ray = RaycastParams.new()
 ray.FilterType, ray.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
@@ -217,6 +219,15 @@ local function stepOwn(now)
 		held = nil
 	end
 
+	if now > looked then
+		looked = now + 0.2
+		View.mate = nil
+		for _, m in on and char:GetAttribute("Helper") == H.Bandage.Name and View.actors("Survivor") or {} do
+			if m ~= char and m:GetAttribute("Hurt") and not m:GetAttribute("BeingKilled") and not m:GetAttribute("Hiding") and (m.PrimaryPart.Position - root.Position).Magnitude < H.Bandage.Near then
+				View.mate = m
+			end
+		end
+	end
 	local ready = on and not kind and char:GetAttribute("Helper") == H.Cans.Name and not char:GetAttribute("Hiding") and not char:GetAttribute("Working") and not View.menu
 	if not ready then
 		Helpers.span = nil
