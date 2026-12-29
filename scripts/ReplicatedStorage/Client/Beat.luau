@@ -226,12 +226,17 @@ local function result(b, good, wait)
 		b.good += 1
 		buzz:Play()
 		Sounds.play("FuseFit", 0.12, 1.3)
+	else
+		Sounds.play("Swing", 0.3, 0.8)
 	end
 	place(b, wait)
 	b.o.press(good)
 end
 local function release()
 	local b = now
+	if b then
+		b.early = nil
+	end
 	if b and b.down and b.o.kind == "hold" then
 		local good = Beat.inside(b, View.touch() and 0.04 or 0.02)
 		result(b, good, good and T.Rest * b.pace or T.Miss)
@@ -239,7 +244,10 @@ local function release()
 end
 local function press()
 	local b = now
-	if not b or b.ends or os.clock() < b.waits then
+	if not b or b.ends then
+		return
+	elseif os.clock() < b.waits then
+		b.early = b.o.kind == "hold" -- it counts as soon as the tube is ready, or they hold for nothing
 		return
 	end
 	if b.o.kind == "hold" then
@@ -377,6 +385,9 @@ function Beat.step(dt)
 	elseif kind == "swing" then
 		b.at = across(b.phase)
 	elseif kind == "hold" then
+		if b.early and os.clock() >= b.waits then
+			b.down, b.early = os.clock(), nil
+		end
 		b.at = b.down and (os.clock() - b.down) / once or 0
 		if b.at >= SPILL then -- too long: it runs over
 			result(b, false, T.Miss)
