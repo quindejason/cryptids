@@ -1,16 +1,16 @@
 --[[ Everything a survivor does at a thing. Kit:task(part, { job = "Winch", .. }) starts one, Game/Kit counts it, Client/Work moves the thing, Client/Bodies the body.
      Brady, 28 Dec 2026: "it should js be click to do it and then u do the skill checks to do the task, and u can cancel at any time and it saves ur progress". So for every
      job, without exception:
-       - one press begins it. Then one check after another, and nothing else: press when the mark is in the light (Client/Beat). Every one that is met does a piece of the
-         work, and everybody sees and hears that piece: the earth flies, the winch turns, the bell swings
-       - how near the middle decides what it is worth: perfect one and a half, good one and a quarter, fine one (Config.Tasks.Gives)
-       - a missed one is loud, costs a second and a third of a check (Brady, 29 Dec 2026). Letting one go by costs nothing but its time. A finished job never comes undone
-       - E, or walking away, ends it at any moment. What is done stays done, for them and for whoever comes next
+       - one press begins it. From then on the bar fills by itself, very slowly (four times as long as it should take), and checks come one after the other. Each one that is
+         met fills a piece of it at once: fine 3.75 %, good 5 %, perfect 7.5 %. A missed one is loud, takes 2.5 % back and costs a second. Letting one go by costs nothing
+         (Brady, 29 Dec 2026: "you dont NEED to do the skill checks, but they speed up ur progress but they are also a lil hard and its a risk")
+       - whatever the bar does is seen on the thing, and everybody hears it: the earth flies, the winch turns, the bell swings. Also when nobody presses
+       - E, or walking away, ends it at any moment. What is done stays done, for them and for whoever comes next. A finished job never comes undone
        - your view stays your own. No tool and no arm in front of your eyes (Brady, 27 Dec: "the player can still be aware of their surroundings")
-       - no waiting for the mark: about one check a second, 16 to 18 in a task (Brady, 29 Dec 2026: "make the skill checks faster, just make more things u need to do,
-         os players arent waiting for it to be on the thing, also that way they are a bit harder to do and u fail more which makes the naughty list a better ability")
-       - 15 to 25 seconds for one player who meets most of them, 1 minute for the last ones of a map (Brady, 28 Dec 2026)
-     How long it takes is how many checks it has, and that is the sum of n over its stages. Nothing else says it. How fast they come: Config.Tasks, one setting for all.
+       - no waiting for the mark: about one check in a second and a half, and the next is on its way when one is over
+       - about 23 seconds for an ordinary player without a miss, 1 minute for the last ones of a map (Brady, 28 Dec 2026: 15 to 25 s, and 1 min)
+     How long it takes and what a check is worth: Config.Tasks, one setting for all. The n of its stages is only into how many pieces the work is cut that you see.
+     longer = 1.3: this one takes so many times as long.
      A last one (final = three short titles) has three equal parts, each a little quicker than the one before, and says which part it is.
      A job = tap = the word on the button, game = what the check looks like: "strike" (a match, a hammer: a ring closes), "turn" (a screw, a crank: it goes round),
      "swing" (a bell rope, a lever: to and fro), "lane" (a spade, notes: a rhythm), "hold" (pouring, filling, letting out rope: hold and let go), "needle" (a winch, a motor, a
@@ -18,8 +18,8 @@
      pose = how the body works (Labour in Client/Bodies: Dig, Turn, Pull, Hands, Push, Paint, Strike, Shovel), slip = the sound of a miss, loud = how many studs away it is
      heard (left out: Config.Noise.Slip), says = what the monster reads where it hears the work (left out: by the sound of it, Game/Kit),
      many = several at once, faster (Config.Tasks.Hands). own = everybody does their own there; what somebody leaves behind the next one goes on with.
-     stages = what is seen, one after the other, on a pane in front of the thing: x to the right, y up, z towards you, in studs. n = checks (plain ones: whoever is good needs fewer), sound for each of them.
-     per = so many checks for each piece (a nut that is in after three). Never where a piece flies: it would hang in the air.
+     stages = what is seen, one after the other, on a pane in front of the thing: x to the right, y up, z towards you, in studs. n = pieces, sound for each of them.
+     per = so many of them for each thing (a nut that is in after three). Never where a piece flies: it would hang in the air.
        turn    nuts or plugs (piece) at each of `at`, or a crank of the thing itself (grips). turns = so often round
        fit     pieces that go from `from` to `to`, then `into` it
        heap    earth, coal or snow in small clods: off to both sides, or feed = from the ground into the thing (deep = so far down). sinks = a model in the thing that goes down by deep
@@ -55,7 +55,7 @@ local T = require(script.Parent.Config).Tasks
 local List = {
 	---------------------------------------------------------------- Bigfoot
 	Winch = { says = "A winch", loud = 170, tap = "CRANK", game = "needle", pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(16) } },
-	WinchHeavy = { says = "A winch", loud = 170, many = true, tap = "CRANK", game = "needle", pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(21) } }, -- from 5 survivors on
+	WinchHeavy = { longer = 1.3, says = "A winch", loud = 170, many = true, tap = "CRANK", game = "needle", pose = "Turn", pitch = 6, face = V3(-1, 0, 0), spot = "Lever", stages = { crank(21) } }, -- from 5 survivors on
 	-- five things can be wrong with a pump
 	PumpBelt = { loud = 130, tap = "TURN", game = "turn", pose = "Hands", pitch = 12, face = FRONT, out = 0.5, stages = {
 		{ kind = "fit", n = 1, sound = "SheetPull", pieces = { { model = "HandBelt", from = V2(0.6, 1.75), to = V2(0, 0), into = 0.5, turn = deg(12, 0, 0) } } },
@@ -142,23 +142,26 @@ local List = {
 	Power = { tap = "TURN", game = "turn", pose = "Hands", face = FRONT, stages = { none(15, "FuseFit"), none(1, "Breaker") } },
 }
 
--- all = how many checks of the plain kind, seconds = how long an ordinary player takes (Config.Tasks.Usual. A bot takes that long, Game/Kit)
-local STEP = 0 -- seconds for as much as one plain check is worth
+-- all = how many pieces, alone = how much of the bar fills by itself in a second, worth = what a check gives, as a part of Config.Tasks.Gives,
+-- seconds = how long an ordinary player takes (Config.Tasks.Usual. A bot takes that long, Game/Kit)
+local MEAN = 0 -- what a check gives on the average
 for name, often in T.Usual do
-	STEP += often * T.Gives[name]
+	MEAN += often * T.Gives[name]
 end
-STEP = (T.Beat + T.Usual.Miss * (T.Miss - T.Rest)) / STEP
+MEAN /= T.Beat + T.Usual.Miss * (T.Miss - T.Rest) -- a second
 for _, job in List do
 	job.all = 0
 	for _, s in job.stages do
 		job.all += s.n
 	end
-	local beat = STEP
-	job.seconds = job.all * beat
+	local longer = job.longer or 1
+	job.alone = 1 / (T.Alone * T.Takes[job.final and 2 or 1] * longer)
+	job.worth = (job.final and T.Final or 1) / longer
+	job.seconds = 1 / (job.alone + job.worth * MEAN)
 	if job.final then
 		job.seconds = T.Between * (#job.final - 1)
 		for i in job.final do
-			job.seconds += job.all / #job.final * beat * T.Pace[i]
+			job.seconds += 1 / #job.final / (job.alone + job.worth * MEAN / T.Pace[i])
 		end
 	end
 end

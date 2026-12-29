@@ -8,7 +8,7 @@ So: no camera of its own, no tool and no hand in the picture, no dragging or cir
 
 ## What the player gets
 1. **Press `E` once** (Brady, 28 Dec 2026: "to do a task it should js be click to do it and then u do the skill checks to do the task, and u can cancel at any time and it saves ur progress"). **They look around as far as a head turns on a still body** (72 degrees to each side, 45 up, 68 down; `Work.look`), not behind them: for that they cancel (Brady, 28 Dec 2026). Nothing else in the game may turn the view during a job.
-2. **Skill checks do the work, one button for all of them.** One small dial low on the screen. **Nobody waits for the mark:** a new check begins 0.2 s after a good one, about one a second (Brady, 29 Dec 2026, below). A check passed moves the task on by one. A miss is loud and costs about a second and a third of a check. What is saved stays saved when you stop. No holding any more.
+2. **The bar fills by itself, very slowly, and skill checks speed it up.** One button for all of them, one small dial low on the screen, the bar beside it. **Nobody waits for the mark, and nobody has to press:** about one check in a second and a half, one that goes by unpressed is no miss. A miss is loud and takes a little back. What is saved stays saved when you stop. Numbers below.
 3. The body turns to the job and does one clean movement (dig, turn, pull, push, paint, strike), seen by everybody. Every check has its own movement and sound on the thing itself.
 4. **Out of it at once:** `E`, walk away, or be hit. What is done stays done and stands on the prompt ("40% done"), also for the next person.
 5. **The final task** has three named parts, each a little faster than the one before.
@@ -17,31 +17,41 @@ So: no camera of its own, no tool and no hand in the picture, no dragging or cir
 
 | `game` | What you see | The one line on the screen | Jobs |
 |---|---|---|---|
-| `turn` | a mark goes round a screw | Click when the mark is in the orange | Yeti's wires; Bigfoot's belt, plugs, hose |
-| `strike` | a ring shrinks onto another | Click when the ring is on the orange | signal fire, shrine, dynamite, boards |
-| `lane` | dots come along a line in a rhythm | Click when a dot is in the ring | digging (Wendigo, bones, graves), coal, El Silbón's tune |
-| `needle` | a gauge whose needle sinks, every press lifts it, red on top | Click to keep the needle in the orange | winches, truck, blasting box |
-| `swing` | a lever swings to and fro | Click when the lever is in the orange | big bell, handcar, chimes |
-| `hold` | a tube fills while you hold | Click and hold, then let go in the orange | fuel, clog, boots, rope bridge |
+| `turn` | a mark goes round a screw | Faster: click when the mark is in the orange | Yeti's wires; Bigfoot's belt, plugs, hose |
+| `strike` | a ring shrinks onto another | Faster: click when the ring is on the orange | signal fire, shrine, dynamite, boards |
+| `lane` | dots come along a line in a rhythm | Faster: click when a dot is in the ring | digging (Wendigo, bones, graves), coal, El Silbón's tune |
+| `needle` | a gauge whose needle sinks, every press lifts it, red on top | Faster: click to keep the needle in the orange | winches, truck, blasting box |
+| `swing` | a lever swings to and fro | Faster: click when the lever is in the orange | big bell, handcar, chimes |
+| `hold` | a tube fills while you hold | Faster: click and hold, let go in the orange | fuel, clog, boots, rope bridge |
 
-- **Fast, many and a bit hard** (Brady, 29 Dec 2026, seeing the digging at one check in 1.9 s): "the digging out looks a bit slow? ... try to make the skill checks faster, just make more things u need to do, os players arent waiting for it to be on the thing, also that way they are a bit harder to do and u fail more which makes the naughty list a better ability". So: about one check a second, 16 to 18 in a task and 50 in a final (before: 9 and 30), each light a quarter of a second long (before: a third to half). Whoever is off by 0.09 s misses about 1 in 7: worked out, not measured with people yet. The length of a task stays 15 to 25 s, and it is still no fast clicking.
+- **The bar** (Brady, 29 Dec 2026, 00:37 to 00:40 ET): "A task bar shold fill very slow, like 4x the intended time ... skill checks should always be there, so you dont NEED to do the skill checks, but they speed up ur progress but they are also a lil hard and its a risk cuz u could miss and get on the naughty list in krampus case, make noise, and lose progress"; "with half goods, 40% fines, 10% perfects, no misses you finish in 23s ... a couple of misses like 1-2 misses per task ideally"; "without being too hard or complex or anything or boring". Every piece is heard, also the ones that come by themselves (`Game/Kit`, `advance`): standing there is slow, not silent. A check that is met always moves something: a piece that has come by itself waits up to 2.2 s for it (`WAITS`).
+
+| Worked out, not measured yet | A task | A final |
+|---|---|---|
+| his mix, no miss | 23.5 s | 60 s |
+| the usual one, 1 to 2 misses | 27 s | 68 s |
+| only perfect | 16 s | 42 s |
+| one in three missed | 43 s | 110 s |
+| nothing pressed | 92 s | 4 min |
+
+- **Fast** (Brady, 00:21 ET, seeing the digging at one check in 1.9 s): "try to make the skill checks faster, just make more things u need to do, os players arent waiting for it to be on the thing". So a check every 1.5 s (`Beat`), 15 to 17 in a task, and each light comes a little quicker or slower than the one before (`b.long`, `RHYTHM`, `DRAG`), or fifteen of them are one and the same.
 - **Every check is graded** (Brady, 29 Dec 2026: "the center is marked, and the closer u get to it with ur click u get like perfect, good, fine, or miss ... kind of like dead by daylight", "pefect should be p hard to get, while good is like only a lil hard and fine shouldnt be too hard"): the middle is a thin white mark, round it the bright part is good, the darker rest fine.
 
-| Grade | Off by at most | Worth | Meant to be, for an ordinary player |
+| Grade | Off by at most | Fills | Meant to be, for an ordinary player |
 |---|---|---|---|
-| PERFECT | 0.016 s | 1.5 checks | 1 in 10 |
-| GOOD | 0.055 s | 1.25 | 1 in 3 |
-| FINE | 0.13 s | 1 | 4 in 10 |
-| MISS: LOUD | more | minus a third, noise, Krampus's list | 1 in 7 |
+| PERFECT | 0.012 s | 7.5 % | 1 in 10, or fewer |
+| GOOD | 0.076 s | 5 % | half |
+| FINE | 0.152 s | 3.75 % | most of the rest |
+| MISS: LOUD | more | minus 2.5 %, noise, Krampus's list | 1 or 2 in a task |
 
-  The same seconds in all kinds, so the light gets wider where the mark is quicker. The needle: how near the middle it stood on the average of one check (`KEPT`), and it slips in the red or after 0.3 s under the orange. A word in its own colour, with its own pitch. Judged by what stood on the screen, a finger on glass counts 0.03 s earlier (a guess). The server takes only these four, and nobody who says "perfect" nearly always (`Game/Kit`, `FLAWLESS`). All numbers: `Config.Tasks`. What a miss takes back is seen on the bar only: no clod and no nut goes back for it (`Client/Work`, `top`).
-- **More checks than pieces:** `per` in a stage of `Shared/Jobs` = so many checks for one piece (a nut is in after three or four). Never where a piece flies (`heap`, `fit`): it would hang in the air.
+  The same seconds in all kinds, so the light gets wider where the mark is quicker. The needle: how near the middle it stood on the average of one check (`KEPT`), and it slips in the red. Under the orange nothing happens: it lies there until somebody presses. A word in its own colour, with its own pitch. Judged by what stood on the screen, a finger on glass counts 0.03 s earlier (a guess). The server takes only these four, and nobody who says "perfect" nearly always (`Game/Kit`, `FLAWLESS`). All numbers: `Config.Tasks`. One miss is seen on the bar only. When more than a piece is gone, that piece goes back the way it came (`Client/Work`, `top`).
+- **Small and large pieces:** `per` in a stage of `Shared/Jobs` = so many of its `n` for one thing (a nut is in after three or four). Never where a piece flies (`heap`, `fit`): it would hang in the air.
 - **Pick the one that is most like what the hands do there.** The two kinds of task on a map never use the same one, so every map has at least two.
 - **One line must say all of it** (Brady: "always shoudl be SIMPLE skill check and easy to understand, should be able to be explained in one line thats on the screen"). A kind that needs a second line is out. No fast clicking: it tires a thumb on a phone.
 
 **Brady, 27 Dec 2026:** digging as holding E "is good"; "lighting fires or screwing should have some sort of like, mini game, js not over complicated and ez to do, and not so immersive u dont know if a monster is running up on u". Then, from the clip: "Make the mini game slightly longer", "I like the idea that u can move ur camera while doing the mini game it seems good run it up".
 
-**Times** (Brady, 28 Dec 2026): 15 to 25 s for a job, about 1 minute for a final, one person who hits most checks. All of it is `Config.Tasks` times the number of checks in `Shared/Jobs` (`n`): one check takes about 1 s (`Beat` 1), so 17 checks are about 17 s without a miss and 21 with the usual ones, and a final with 50 about 60. Every miss adds about 1.5 s. `WorkBench.all(H)` times every job of a map.
+**Times** (Brady, 28 and 29 Dec 2026): 23 s for a job, about 1 minute for a final. All of it is `Config.Tasks`; `n` in `Shared/Jobs` only says into how many pieces the work is cut that you see. `WorkBench.all(H)` times every job of a map.
 
 **Measured on 28 Dec 2026, 21:50 to 22:46 ET, with the old, slower checks, played by the test hand:**
 

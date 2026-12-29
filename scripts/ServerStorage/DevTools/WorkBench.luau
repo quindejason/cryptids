@@ -94,17 +94,19 @@ function B.play(seconds, till, miss, spread) -- spread: off by so many seconds, 
 	while os.clock() - from < seconds and part:IsDescendantOf(workspace) and p:IsDescendantOf(workspace) do
 		local far = part:GetAttribute("Work") or 0
 		if far ~= last then
-			if last >= 0 then
-				longest, steps = math.max(longest, os.clock() - moved), steps + 1
+			if far - last > 0.006 then -- a check: by itself the bar never jumps so far (Client/Work, JUMP)
+				if last >= 0 then
+					longest, steps = math.max(longest, os.clock() - moved), steps + 1
+				end
+				moved = os.clock()
 			end
-			moved = os.clock()
 		end
 		if far - shown > 0.099 or far < shown then
 			table.insert(out, string.format("%.1f:%.2f", os.clock() - from, far))
 			shown = far
 		end
 		last = far
-		if gui.Enabled and os.clock() > pressed and gui:GetAttribute("Now") then
+		if miss ~= "none" and gui.Enabled and os.clock() > pressed and gui:GetAttribute("Now") then
 			if till and good >= till then
 				require(game.ReplicatedStorage.Client.Work).stop()
 				break

@@ -1,7 +1,7 @@
 --[[ Work on something in the world: what you and everybody near you see of it. What there is to do: Shared/Jobs. Who is at it and how far it is: Game/Kit.
      Your view stays your own (Brady, 27 Dec 2026: "way simpler and less like immersive, so the player can still be aware of their surroundings").
      No camera, no hands and no tools in front of your eyes: only the thing itself changes, and your body turns to it.
-     One press on the prompt begins it, for every job. Then Client/Beat: press when the mark is in the light, and each one that is met does a piece of the work. E, B, the round
+     One press on the prompt begins it, for every job. From then on it goes on by itself, very slowly, and Client/Beat speeds it up: press when the mark is in the light, and each one that is met does a piece of the work. E, B, the round
      X on a phone, or walking away ends it, and what is done stays done (Brady, 28 Dec 2026). Work.show(part, name) begins it, Work.show(nil) ends it, both from the server.
      The server writes on the thing: Work = 0 to 1, Job = its name, WorkFrom = the side they stand on, and the tag Worked. All that moves here follows
      from that, so nothing can get stuck on one screen. On whoever works: Working = the pose (Client/Bodies), WorkAt = what they face.
@@ -20,7 +20,9 @@ local V3, CF = Vector3.new, CFrame.new
 local clamp, pi = math.clamp, math.pi
 local OUT = 0.9 -- how far in front of the thing its pane is
 local NEAR = 90 -- nobody sees the small things from further away
-local TAP = 0.45 -- seconds the thing takes to follow a good tap
+local TAP = 0.45 -- seconds a piece takes to go to its place
+local JUMP, WAITS = 0.006, 2.2 -- more than that at once was a check. By itself the bar never fills so fast. A piece that comes by itself waits so long for the next check, and goes with it
+local T = View.Config.Tasks
 
 local GONE = CF(0, -3000, 0)
 
@@ -305,11 +307,11 @@ RunService.PreRender:Connect(function()
 end)
 Kinds.swing = {
 	begin = function(w)
-		local n = math.floor(w.goal * w.all + 0.5)
+		local n = math.floor(w.top * w.all + 0.02)
 		w.struck = n > 1 and n or 0
 	end,
 	step = function(w, s)
-		local n = math.floor(w.goal * w.all + 0.5)
+		local n = math.floor(w.top * w.all + 0.02)
 		if n > w.struck then
 			strike(w, s, s.bells and (n - 1) % s.bells + 1 or n)
 		end
@@ -354,7 +356,7 @@ local function draw(part, dt)
 	local goal = part:GetAttribute("Work") or 0
 	local w = seen[part]
 	if not w then
-		w = { on = part, job = job, shown = goal, top = goal, goal = goal, moved = os.clock(), all = 0, box = View.make("Folder", { Name = "Work" }, workspace) }
+		w = { on = part, job = job, shown = goal, top = goal, base = 0, reach = goal, met = -9, goal = goal, moved = os.clock(), all = 0, box = View.make("Folder", { Name = "Work" }, workspace) }
 		w.pane = pane(part, job)
 		for _, s in job.stages do
 			w.all += s.n
@@ -362,26 +364,33 @@ local function draw(part, dt)
 		seen[part] = w
 	end
 	local fell = w.goal - goal
+	if fell < -JUMP or os.clock() - w.met > WAITS then -- a check was met, or nobody presses: only then pieces move (Game/Kit has the same)
+		w.met, w.reach = fell < -JUMP and os.clock() or w.met, goal
+	end
 	if goal ~= w.goal then
 		w.goal, w.moved = goal, os.clock()
 	end
-	if fell > 0.6 / w.all then -- somebody else's, who has done less there (own)
-		w.shown, w.top = goal, goal
-	else -- a tap is a whole step: it goes there in its own time
-		-- a miss takes a third of a check back (Brady, 29 Dec 2026): that is seen on the bar, no nut and no clod goes back for it. And only whole checks move something,
-		-- or a clod would hang in the air
-		w.top = math.max(w.top, goal)
-		goal = math.floor(w.top * w.all + 0.02) / w.all
-		w.shown = math.min(math.max(goal, w.shown), w.shown + dt * math.max(1 / (w.all * TAP), (goal - w.shown) * 5))
+	local miss = -T.Gives.Miss * job.worth
+	if fell > 1.6 * miss then -- somebody else's, who has done less there (own)
+		w.shown, w.top, w.reach, w.base = goal, goal, goal, 0
+	else -- it goes there in its own time, by whole pieces, or a clod would hang in the air
+		-- One miss is seen on the bar only. When more is gone than a piece, that piece goes back the way it came, but never into the stage before
+		w.top = math.min(math.max(w.top, w.reach), goal + 1.2 / w.all)
+		goal = math.max(math.floor(w.top * w.all + 0.02) / w.all, w.base)
+		local way = dt * math.max(1 / (w.all * TAP), math.abs(goal - w.shown) * 5)
+		w.shown = clamp(goal, w.shown - way, w.shown + way)
 	end
 	local n, stage = w.shown * w.all + 1e-4, nil
+	local before = 0 -- pieces in the stages that are done
 	for i, s in job.stages do
 		if n < s.n or i == #job.stages then
 			stage = s
 			break
 		end
 		n -= s.n
+		before += s.n
 	end
+	w.base = before / w.all
 	if w.stage ~= stage then
 		clear(w, w.stage and w.stage.stays)
 		w.stage = stage
@@ -395,7 +404,6 @@ local function draw(part, dt)
 end
 
 ---------------------------------------------------------------- your own
-local T = View.Config.Tasks
 local now
 local function over()
 	if now then
@@ -464,7 +472,7 @@ local function far(w, char)
 		Beat.wait(w.beat, T.Between)
 		Sounds.play("LowHit", 0.3, 0.9 + 0.1 * at)
 	end
-	w.beat.title = w.job.final[w.at] -- not at: a miss right after a part has begun takes a third back, and the title would jump
+	w.beat.title = w.job.final[w.at] -- not at: a miss right after a part has begun takes some back, and the title would jump
 end
 
 -- While they work they look about as far as a head turns on a body that stays where it is, and no further: to look behind them they have to stop (Brady, 28 Dec 2026: "u can only
