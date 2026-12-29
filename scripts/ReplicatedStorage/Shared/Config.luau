@@ -548,7 +548,7 @@ Config.Cryptids = {
 		Place = "Khangri Pass, Nepal",
 		Year = 1951,
 		-- 17.6 until 28 Dec 2026, from the days when he ran out of breath. Whiteout, burrow and the longest leap on top of that: nobody of eight bots got away in three whole rounds of 2 and 4
-		Group = "Small", -- Config.Group
+		Group = "Smallest", -- Config.Group. With Small he caught both of two in 178 s (29 Dec 2026)
 		Speed = 15.3, -- 16.6, then 15.6 until 29 Dec 2026, see Bigfoot's
 		Miss = { Cooldown = 2.4, Slow = 2.2 }, -- he lies in the snow. Long enough that throwing himself on and on is slower than walking (Brady, 28 Dec 2026)
 		Scale = 1,
