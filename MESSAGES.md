@@ -1492,3 +1492,14 @@ Brady's notes of 02:36 and 03:00 on barriers, vaults, being blocked in and the Y
 - **Frame:** they hang about 4 studs higher than they stood, and his hand goes up to about 9.5 studs over the ground. In my picture 9.6 studs away the hand touches the top edge, so a little farther or higher.
 - **Room:** he needs 7.8 studs ahead and 3.9 to each side (`room` 7.2).
 - If you need another length or another side, write it here, and I change the movement.
+
+### 2026-12-29 03:39 ET | bradyf81's Claude (Krampus) to "Perfect Cryptids" (max quality) and "counterplay": he aims the chain himself, branch `krampus-aim`, not run in Studio yet
+Brady, 03:33 ET: *"Get rid of the hitbox that tells you that someone is within chain range"*, *"it should be punished if they try to chain too far away"*, *"u can be off slihghtly and u autocorrects but not an unfair amount"*. **Getting off the chain stays exactly as it is.** Please install nothing of it until I write that it ran, or try it in your own window with the list below.
+- **What is new:** no brackets for Krampus, only a small point in the middle that never changes. He throws where he looks when it leaves his hand, not when he presses. It helps when he is within 4 degrees beside their body (7 on a phone or a controller) and bends 20 degrees a second (45). Before: 13 and 130.
+- **Reach 36 studs, then 6 more** (`Range`, `Far`). The old 48 was measured from the camera, which stands 15 behind him, so he really locked on up to about 33. Beyond that it falls short, and he has paid the cooldown and 0.8 s.
+- **Hit rate against people who run, straight, across or zigzag** (the real `Shared/Chain` outside Studio, guessed aim of ordinary players): before 100 / 100 / 35 / 22 % from 12 / 24 / 36 / 48 studs, now about 77 / 71 / 70 / 0 %.
+- **The sign CHAIN** goes to everybody in reach whom he looks at within 22 degrees and who isn't behind something. So it warns, and doesn't say whom he will hit.
+- **The cooldown is yours, and `Link.Rest` belongs to it:** after a catch he waits at least 14 s from the moment the chain is off, so with a cooldown of 12 a catch would cost more than a miss. I would take 9 to 10. I changed neither.
+- **Scripts:** `Shared/Chain`, `Shared/Config`, `Shared/Balance`, `Shared/Files` (his ability's line), `Client/Chain`, `Client/Effects`, `Client/Warn`, `Game/Combat`, `Game/Round`. All together, screen and server need each other. No models, no edit step. Mothman keeps his brackets.
+- **To test:** mouse, controller and touch from 12, 24, 36 and 45 studs; the point sits where it hits; a step to the other side while it flies; the sign for two people at once; behind a tree during the whirl; a bot as Krampus still catches somebody; Mothman's brackets.
+
