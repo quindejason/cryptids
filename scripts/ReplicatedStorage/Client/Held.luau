@@ -66,7 +66,7 @@ function Held.step(dt)
 	end
 	local touch = View.touch()
 	box.AnchorPoint, box.Position = Vector2.new(0, touch and 0.5 or 1), touch and UDim2.new(0, 18, 0.5, 0) or UDim2.new(0, 28, 1, -138)
-	local K = char:GetAttribute("Charm") and Config.Charms[View.State:GetAttribute("Cryptid")] or nil
+	local K = char:GetAttribute("Charm") and Config.charm(View.State:GetAttribute("Cryptid")) or nil
 	if K then
 		local left = char:GetAttribute("Shots")
 		fill("Stun", K.Name, K.Icon, K.Tip .. (left and " (" .. left .. " left)" or ""), dt)
@@ -82,8 +82,8 @@ function Held.step(dt)
 		now = Helpers.span ~= nil or char:GetAttribute("Helping") ~= nil
 		text = now and H.Tip or H.Where
 	elseif H then
-		now = char:GetAttribute("Hurt") == true
-		text = now and H.Tip or H.Idle
+		now = char:GetAttribute("Hurt") == true or View.mate ~= nil
+		text = View.mate and "Bandage " .. (View.mate:GetAttribute("DisplayName") or "your friend") or now and H.Tip or H.Idle
 	end
 	fill("Help", H and H.Name, H and H.Icon, text, dt, now)
 	local thing = char:GetAttribute("Carrying")

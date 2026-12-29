@@ -334,8 +334,9 @@ ProximityPromptService.PromptButtonHoldEnded:Connect(function(prompt)
 	end
 end)
 promptButton.InputBegan:Connect(function(input)
-	if View.leave and View.playing() and input.UserInputType == Enum.UserInputType.Touch then
-		View.leave.go()
+	local own = View.leave or View.pull
+	if own and View.playing() and input.UserInputType == Enum.UserInputType.Touch then
+		own.go()
 		return
 	end
 	if current and input.UserInputType == Enum.UserInputType.Touch then
@@ -350,9 +351,13 @@ end)
 
 local function showPrompt()
 	Cues.busy = false
-	if View.leave and View.playing() then -- out of a hiding place (Client/Hides)
+	local own = View.leave or View.pull
+	if own and View.playing() then -- out of a hiding place (Client/Hides), or something to pull down in passing (Client/Pulls)
 		promptButton.Visible, promptBar.Visible = true, false
-		promptText.Text, promptObject.Text, promptObject.Visible = View.leave.text, View.leave.object, View.leave.object ~= ""
+		promptText.Text, promptObject.Text, promptObject.Visible = own.text, own.object, own.object ~= ""
+		if own == View.pull then
+			View.prompting, Cues.busy = false, true
+		end
 		setPromptKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.ButtonX or View.touch() and "Tap" or Enum.KeyCode.E)
 		return
 	end
@@ -669,7 +674,7 @@ function Hud.step(dt)
 	local H = Config.Helpers
 	local helper = survivor and char:GetAttribute("Helper")
 	helper = helper and (helper == H.Bandage.Name and H.Bandage or H.Cans)
-	setTool("Help", calm and helper ~= nil and helper ~= false, helper and (char:GetAttribute("Helping") and "Stop" or helper.Short) or "", { ready = helper == H.Cans or survivor and char:GetAttribute("Hurt") == true, icon = helper and helper.Icon or "Bandage" })
+	setTool("Help", calm and helper ~= nil and helper ~= false, helper and (char:GetAttribute("Helping") and "Stop" or helper.Short) or "", { ready = helper == H.Cans or View.mate ~= nil or survivor and char:GetAttribute("Hurt") == true, icon = helper and helper.Icon or "Bandage" })
 	local hunting = monster and phase == "Hunt"
 	local attack, ability = hunting and cooldown(char, "AttackReadyAt") or 0, hunting and cooldown(char, "AbilityReadyAt") or 0
 	setTool("Attack", hunting, "Attack", { ready = attack == 0, wait = attack })

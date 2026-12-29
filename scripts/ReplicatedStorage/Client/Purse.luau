@@ -274,7 +274,7 @@ do
 		opened[id] = true
 	end
 	for i, id in View.Config.Order do
-		local info, charm = View.Config.Cryptids[id], View.Config.Charms[id]
+		local info, live = View.Config.Cryptids[id], Files.live(id)
 		local f = opened[id] and View.make("TextButton", { Name = id, Text = "", AutoButtonColor = false, BackgroundTransparency = 1, LayoutOrder = i }, cases) or View.frame(cases, { Name = id, LayoutOrder = 100 + i })
 		View.make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, f)
 		local top = View.frame(f, { Size = UDim2.new(1, 0, 0, 112), AutomaticSize = Enum.AutomaticSize.Y }) -- the photograph, and beside it what is known
@@ -298,9 +298,9 @@ do
 			View.frame(col, { LayoutOrder = 6, Size = UDim2.fromOffset(1, 5) }) -- a breath: after four lines the red one sat right under the last word
 			local go = line(col, 13, 7, "READ THE FILE >", { TextColor3 = INKRED, TextTransparency = 0.25 }) -- the whole card opens it
 			caseCards[id] = { button = f, go = go }
-			if charm then -- how to live through it
-				View.small(f, 12, { LayoutOrder = 1, Size = UDim2.new(1, -12, 0, 14), TextXAlignment = Left, TextColor3 = INK, TextTransparency = 0.35, TextWrapped = false, Text = "  YOU CARRY: " .. string.upper(charm.Name) })
-				local tip = line(f, 13, 2, charm.Tip, { TextTransparency = 0.15 })
+			if live then -- how to live through it: what you DO (Brady, 29 Dec 2026: no more things of their own against each monster)
+				View.small(f, 12, { LayoutOrder = 1, Size = UDim2.new(1, -12, 0, 14), TextXAlignment = Left, TextColor3 = INK, TextTransparency = 0.35, TextWrapped = false, Text = "  HOW TO LIVE" })
+				local tip = line(f, 13, 2, live[1], { TextTransparency = 0.15 })
 				View.make("UIPadding", { PaddingLeft = UDim.new(0, 6), PaddingRight = UDim.new(0, 6) }, tip)
 			end
 		else
@@ -444,7 +444,7 @@ local function fileDraw() -- the leaf that is open, written anew
 	for i, t in leafTabs do
 		t.words.TextTransparency, t.line.Visible = i == leaf and 0 or 0.5, i == leaf
 	end
-	local info, file, charm = View.Config.Cryptids[reading], Files.of(reading), View.Config.Charms[reading]
+	local info, file = View.Config.Cryptids[reading], Files.of(reading)
 	if not info then
 		return
 	end
@@ -485,8 +485,8 @@ local function fileDraw() -- the leaf that is open, written anew
 		for i, line in file and file.Goal or {} do
 			add(i == 1 and "What you have to do", i .. ". " .. line)
 		end
-		if charm then
-			add("You carry: " .. charm.Name, charm.Tip)
+		for i, line in Files.live(reading) or {} do
+			add(i == 1 and "How to live", line)
 		end
 	end
 end
