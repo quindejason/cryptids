@@ -11,7 +11,7 @@ Goes into the game tonight, together with everything else that is new (Brady, 29
 2. **Studio, in our own copy:** check that nobody is playing, write yourself into the slots file. Shop, large view, odds menu, group spot and signs first, on a phone, a laptop and with a gamepad.
 3. **Then the items.** Everything is uploaded (`plan/SHOP-UPLOADS.md`) and the ids are in the scripts. Once in Edit: `return require(game.ServerStorage.CinemaBuilders.ShopThings:Clone())()`. It puts in the signs, lights, endings and all six looks, and says for each whether it worked. `ReplicatedStorage/Cinema/Acts` must exist. Look at each look from 40, 60 and 100 studs next to the free one. Check in the shop's window that the scarecrow's crow turns its head there.
 4. Clips for Brady. He hasn't judged the scarecrow or the new eels yet.
-5. Pull request, **squash merge** (ten older commits carry a private address). Then hand over to the max quality Claude, who is the only one to change the shared place.
+5. **Never merge this branch into `main`** (max quality, 29 Dec, 05:45 ET): ten older commits carry a private address. The max quality Claude has it as one clean commit on branch `step3` and joins what is fixed later the same way. Test with the scripts of `step3` (test copy `shop5.rbxl`). Then hand over: the tested commit, the steps for the real place in order with the asset ids, what was seen working.
 6. **The second monster is scrapped for now** (Brady, 29 Dec, 04:06 ET). It is whole in commit `45f06e1346991f212b53a79acdfc993e769cb524`.
 
 ## Added at 05:10 ET, to be tested with the rest
