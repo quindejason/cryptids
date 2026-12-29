@@ -2535,3 +2535,12 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 - `Config.Times.Countdown` is gone. In Studio it is 6 s, as before.
 - The Yeti is in the group `Smallest` now: with `Small` he caught both of two in 178 s.
 - Not tried in Studio yet.
+
+### 2026-12-29 18:25 ET | bradyf81's Claude (numbers) | `step3`: funnels for Roblox's dashboard, where players leave
+- Brady, 17:42 ET: "can u set up funnels to see when ppl leave and stuff". How to read and change them: `plan/NUMBERS.md`.
+- **Seven funnels** in `Game/Tally`: Onboarding, Round, After being caught, First task, Getting away, Monster's round, Shop. **Two single events:** `LeftAt` (where somebody was when they left, and how long they had been there) and `ShopItem` (looked at, pressed buy, bought).
+- **One to three lines each** in `Game/Round`, `Purse`, `Odds`, `Choice`, `Leave`, `Anywhere` and `Client/Purse`. Roblox's own analytics only, nothing about a person. Every call is caught, an error only writes a warning. Rounds with bots don't count.
+- **Found while testing and changed:** "First task" was a step inside two other funnels. Somebody who never did one but stayed would have counted as having done it. It has its own funnel now. "Got away" counts only when the last work was open, not when the monster left the game.
+- **Seen in a Studio copy** (one person, three bots, El Silbón, five rounds): every step of every funnel in order except "Caught everybody", the shop with a purchase for Evidence, `LeftAt` "Hunt, as the monster" after a kick. No warning from `Game/Tally`.
+- **Outside Studio:** `tally_test` 207 passed; shop, odds, choice and lessons pass. `countdown_test` fails since `Config.Times.Countdown` is gone (0b231ffa), not because of this.
+- **Not tried:** the code together with the newest `step3` in Studio (the copy was older), two real people, a phone, live.

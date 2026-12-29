@@ -218,6 +218,8 @@ local function server(o)
 				local step = name == "Onboarding" and e[1] or e[3]
 				local key = name == "Onboarding" and step or e[2] .. step
 				check("no step twice", not seen[key], name .. " " .. key)
+				-- Roblox counts a step that was jumped over as done, so there must be none (caught in the last half minute: they did stay)
+				check("no step jumped over", step == 1 or name == "Shop" or name == "After being caught" or name == "Monster's round" or seen[name == "Onboarding" and step - 1 or e[2] .. step - 1], name .. " " .. key)
 				seen[key] = true
 				best = math.max(best, step)
 			end
@@ -268,10 +270,10 @@ do -- an evening
 	check("and went again", S.where(l) == "Where - Joined late, watching")
 	local actor = S.Actors.byPlayer(a)
 	S.Tally.did(actor, "hits")
-	check("being hit is nothing they did", S.reached(a, "Onboarding") == 4)
+	check("being hit is no task", S.reached(a, "First task") == 1)
 	S.Tally.did(actor, "jobs")
 	S.Tally.did(actor, "jobs")
-	check("a task", S.reached(a, "Onboarding") == 5 and S.reached(a, "Getting away") == 2)
+	check("a task", S.reached(a, "First task") == 2 and S.reached(a, "Getting away") == 1 and S.reached(b, "First task") == 1)
 	S.Tally.did(S.Actors.cryptid(), "hits")
 	S.Tally.did(S.Actors.cryptid(), "hits")
 	check("a hit", S.reached(m, "Monster's round") == 2)
@@ -285,14 +287,14 @@ do -- an evening
 	check("left while watching", where == "Where - Caught, watching" and since == 31 and S.reached(b, "Round") == 2, where)
 	S.Tally.last()
 	S.Tally.last()
-	check("the last work", S.reached(a, "Getting away") == 3)
+	check("the last work", S.reached(a, "Getting away") == 2)
 	S.over("Survivors")
-	check("away", S.reached(a, "Getting away") == 4 and S.reached(a, "Round") == 3 and S.reached(a, "Onboarding") == 6 and S.reached(m, "Round") == 3)
+	check("away", S.reached(a, "Getting away") == 3 and S.reached(a, "Round") == 3 and S.reached(a, "Onboarding") == 5 and S.reached(m, "Round") == 3)
 	check("not all of them", S.reached(m, "Monster's round") == 3)
 	S.home()
 	local d = S.join(8)
 	S.film("Krampus", a, { m, d })
-	check("the next round", S.reached(a, "Round") == 4 and S.reached(a, "Onboarding") == 7 and S.reached(d, "Onboarding") == 3)
+	check("the next round", S.reached(a, "Round") == 4 and S.reached(a, "Onboarding") == 6 and S.reached(d, "Onboarding") == 3)
 	S.hunt()
 	S.catch(m)
 	S.catch(d)
@@ -327,6 +329,7 @@ do -- somebody who gets away early, and one the monster takes the round from
 	check("the monster", S.where(m) == "Where - Hunt, as the monster")
 	S.Actors.byPlayer(c).char.at.LeftBehind = true
 	S.over("Survivors")
+	check("won because the monster left is not away", S.reached(a, "Getting away") == 1)
 	check("left behind is not away", S.reached(c, "Getting away") == 1 and S.reached(c, "Round") == 3)
 	check("no error", S.warned == 0)
 end

@@ -5,23 +5,24 @@ Everything goes through `Game/Tally` to Roblox's own analytics. No other service
 
 ## Where to look
 Creator Hub > the game > Analytics.
-- **Funnel**: the six funnels below. Pick one, then "break down by" device, new or returning, or one of our fields.
+- **Funnel**: the seven funnels below. Pick one, then "break down by" device, new or returning, or one of our fields.
 - **Explore**: the single events, `LeftAt` first.
 - **View Events** (button at the top of both pages) shows what came in, nearly at once. The charts take up to 24 hours ([Roblox](https://create.roblox.com/docs/production/analytics/event-types.md)).
 
 ## The funnels
 | Funnel | Steps | Fields |
 |---|---|---|
-| **Onboarding**, once a person ever | Joined, Loading screen over, First film starts, First hunt starts, First task or hit, Stayed to the end, Second round starts, Third round starts | Came (lobby, or the middle of a round), People there |
+| **Onboarding**, once a person ever | Joined, Loading screen over, First film starts, First hunt starts, Stayed to the end, Second round starts, Third round starts | Came (lobby, or the middle of a round), People there |
 | **Round**, every round | Film starts, Hunt starts, Stayed to the end, Next round starts | Monster, Role, Played before |
 | **After being caught** | Caught, Still there 30 s later, Stayed to the end, Next round starts | Monster, Minute, Survivors |
-| **Getting away**, survivors | Hunt starts, First task done, Last work open, Got away | Monster, Survivors, Played before |
+| **First task**, survivors | Hunt starts, First task done | Monster, Survivors, Played before |
+| **Getting away**, survivors | Hunt starts, Last work open, Got away | the same |
 | **Monster's round** | Hunt starts, First hit, First catch, Caught everybody | the same |
 | **Shop**, every time it is opened | Opened, Looked at something, Pressed buy, Bought | From, Played before |
 
 "Played before" is rounds in this visit. Phone or computer needs no field, Roblox splits by it itself.
 
-- The first three say where people **leave**. The next two say how a round **goes**: whoever is caught drops out there and may still be in the game.
+- The first three say where people **leave**. The next three say how a round **goes**: whoever is caught drops out there and may still be in the game.
 - **Second round starts** counts only two rounds in one visit. If nobody else is there, no round starts, and that looks like leaving too. Compare with `LeftAt`, "Lobby, too few people".
 
 ## The single events
@@ -30,14 +31,15 @@ Creator Hub > the game > Analytics.
 - The older ones for balance (`RoundSeconds`, `CaughtAt`, `ChaseSeconds` ..): the head of `Game/Tally`.
 
 ## Rules for changing it
-- **A step has to come after the one before it for everybody.** Roblox counts a step that was jumped over as done. So "caught" can't be a step of "Round", it has a funnel of its own.
+- **A step has to come after the one before it for everybody.** Roblox counts a step that was jumped over as done. So "caught" can't be a step of "Round", it has a funnel of its own, and so does "First task": somebody can stay to the end without ever doing one.
 - **Fields count from the first step only.** What is known later goes into a single event.
-- Limits ([Roblox](https://create.roblox.com/docs/production/analytics/event-types.md)): 10 funnels (6 used), 100 event names (7 used), 3 fields, 120 events a minute and 20 more for each player on.
+- Limits ([Roblox](https://create.roblox.com/docs/production/analytics/event-types.md)): 10 funnels (7 used), 100 event names (7 used), 3 fields, 120 events a minute and 20 more for each player on.
 - **Changed or renamed a step?** Write the date here. In the dashboard choose a range from that date on, or old and new are mixed.
 - A new phase or a new way to be out of a round: add it to `place` in `Game/Tally`. A new thing for sale: `Tally.shop(player, "Press", name, "Robux")` where Roblox's window is opened.
 - `python3 tools/tally_test.py` plays an evening with 12 people who come and go.
 
 ## State
 - [x] Outside Studio: `tools/tally_test.py`, and the tests of shop, odds and picking
-- [ ] A round in Studio
+- [x] Studio, 29 Dec, one person and three bots on El Silbón: joining, the shop with a purchase for Evidence, three rounds (caught, away, as the monster), and `LeftAt` on leaving in the hunt
+- [ ] Not tried: two real people, a phone
 - [ ] Live: the events show under View Events, `LeftAt` among them

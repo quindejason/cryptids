@@ -11,11 +11,12 @@
           Onboarding           once ever: joined, loaded, first round, second round in one visit
           Round                every round: film, hunt, still there at the results, next round     by monster, by role, by rounds they played before
           After being caught   caught, still there half a minute later, at the results, next round     by monster, by minute, by how many began
-          Getting away         survivors: hunt, first task, the last work open, away               by monster, by how many began, by rounds before
+          First task           survivors: hunt, their own first task done                          by monster, by how many began, by rounds before
+          Getting away         survivors still in it: hunt, the last work open, away               the same
           Monster's round      hunt, first hit, first catch, all of them                           the same
           Shop                 opened, looked at something, pressed buy, bought                    by where from, by rounds before
         and in Explore: LeftAt (where somebody was when they left, value = seconds they had been there) and ShopItem (each thing of the shop)
-        Every step of a funnel can only be reached through the ones before it: Roblox counts whatever was jumped over as done. So "caught" is no step of "Round".
+        Every step of a funnel can only be reached through the ones before it: Roblox counts whatever was jumped over as done. So "caught" is no step of "Round", and "First task" stands alone.
      Goal: chases of 20 to 40 seconds, about half of them end with "away", about half of his blows hit, and he wins 50 to 60 of 100 rounds.
      Nothing about a person is in them. Only rounds with nothing but people count. The numbers for balancing also need 45 seconds and nobody who helped along with
      F2; the funnels don't. Studio never counts: there the funnels only go into the list Tally.sent, for a test. An error in here never reaches a round. ]]
@@ -68,7 +69,7 @@ local people = {} -- player -> { at, lobbyAt, step (of Onboarding), begun, playe
 local trip -- the round that is running, from its film on: { id, monster, many, of = { [actor] = { player, p } }, hunt, catches }
 local phaseAt, hall, closing = os.clock(), true, false
 local LOBBY = { Waiting = true, Countdown = true }
-local FIRST = { "Joined", "Loading screen over", "First film starts", "First hunt starts", "First task or hit", "Stayed to the end", "Second round starts", "Third round starts" }
+local FIRST = { "Joined", "Loading screen over", "First film starts", "First hunt starts", "Stayed to the end", "Second round starts", "Third round starts" }
 local AGAIN = 30 -- seconds after being caught
 local OPENS = 20 -- so many times a visit the shop counts, whatever a client says
 
@@ -187,7 +188,7 @@ Tally.round = safe(function(id)
 			p.last, p.lastCaught, p.caughtAt, p.awayAt = nil, nil, nil, nil
 			p.begun += 1
 			trip.of[a] = { player = a.player, p = p }
-			first(a.player, p.begun == 1 and 3 or p.begun == 2 and 7 or 8)
+			first(a.player, p.begun == 1 and 3 or p.begun == 2 and 6 or 7)
 			funnel(a.player, "Round", trip.id, 1, "Film starts", fields(trip.monster, "Role - " .. (a.role == "Cryptid" and "Monster" or "Survivor"), before(p)))
 		end
 	end
@@ -202,7 +203,9 @@ local hunting = safe(function()
 		if still(o) and a.alive then
 			first(o.player, 4)
 			funnel(o.player, "Round", trip.id, 2, "Hunt starts")
-			funnel(o.player, a.role == "Cryptid" and "Monster's round" or "Getting away", trip.id, 1, "Hunt starts", fields(trip.monster, trip.many, before(o.p)))
+			for _, name in a.role == "Cryptid" and { "Monster's round" } or { "First task", "Getting away" } do
+				funnel(o.player, name, trip.id, 1, "Hunt starts", fields(trip.monster, trip.many, before(o.p)))
+			end
 		end
 	end
 end)
@@ -214,19 +217,16 @@ Tally.did = safe(function(a, what)
 		return
 	end
 	if a.role == "Survivor" and what == "jobs" then
-		first(o.player, 5)
 		if not o.job then
 			o.job = true
-			funnel(o.player, "Getting away", trip.id, 2, "First task done")
+			funnel(o.player, "First task", trip.id, 2, "First task done")
 		end
 	elseif a.role == "Cryptid" and what == "hits" then
-		first(o.player, 5)
 		if not o.hit then
 			o.hit = true
 			funnel(o.player, "Monster's round", trip.id, 2, "First hit")
 		end
 	elseif a.role == "Cryptid" and what == "caught" then
-		first(o.player, 5)
 		trip.catches += 1
 		if trip.catches == 1 then
 			funnel(o.player, "Monster's round", trip.id, 3, "First catch")
@@ -243,7 +243,7 @@ Tally.last = safe(function()
 		trip.last = true
 		for a, o in trip.of do
 			if a.role == "Survivor" and a.alive and still(o) then
-				funnel(o.player, "Getting away", trip.id, 3, "Last work open")
+				funnel(o.player, "Getting away", trip.id, 2, "Last work open")
 			end
 		end
 	end
@@ -255,7 +255,9 @@ Tally.away = safe(function(a)
 	if still(o) and not o.away then
 		o.away = true
 		o.p.awayAt = os.clock()
-		funnel(o.player, "Getting away", trip.id, 4, "Got away")
+		if trip.last then -- won because the monster left: nobody got away
+			funnel(o.player, "Getting away", trip.id, 3, "Got away")
+		end
 	end
 end)
 
@@ -285,7 +287,7 @@ local ended = safe(function(winner)
 			if a.role == "Survivor" and a.alive and (a.aboard or winner == "Survivors" and not a.char:GetAttribute("LeftBehind")) then
 				Tally.away(a)
 			end
-			first(o.player, 6)
+			first(o.player, 5)
 			o.p.played += 1
 			o.p.last = t.id
 			funnel(o.player, "Round", t.id, 3, "Stayed to the end")
