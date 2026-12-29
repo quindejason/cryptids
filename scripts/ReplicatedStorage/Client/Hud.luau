@@ -431,6 +431,7 @@ local function promptFits()
 		y = math.min(0.79, 1 - (0.63 * 84 * scale + 10) / room.Y) -- its foot stays on the screen
 	end
 	promptBox.Size, promptBox.Position = UDim2.fromOffset(wide, 84), UDim2.new(0, x, y, 0)
+	View.promptTop = promptBox.AbsolutePosition.Y - gui.AbsolutePosition.Y -- Client/Breath
 end
 local function showPrompt()
 	Cues.busy = false

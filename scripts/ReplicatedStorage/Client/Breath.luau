@@ -88,7 +88,10 @@ function Breath.step(dt)
 	if counts then
 		fill.Size = UDim2.fromScale(much, 1)
 		fill.BackgroundColor3 = (rest and much < 0.6 or holding and much < 0.25) and View.Red or View.Bone
-		group.Position = UDim2.fromScale(0.5, View.leave and 0.895 or 0.665) -- in a hiding place it stays out of the gap you look through
+		-- In a hiding place it stays out of the gap you look through. On a phone "Get out" is a plate down there: the bar stands right over it, and the round button says the words already
+		local touch = View.touch()
+		group.Position = touch and View.leave and View.promptTop and UDim2.new(0.5, 0, 0, View.promptTop - 24) or UDim2.fromScale(0.5, View.leave and 0.895 or 0.665)
+		words.Visible = not touch or holding or rest and much < 0.6
 		words.Text = holding and "Don't let go" or rest and much < 0.6 and "Catching your breath" or "Hold your breath"
 		words.TextTransparency = holding and 0.2 or 0
 		cap.Visible = not View.touch() and not holding and not (rest and much < 0.6)
