@@ -426,7 +426,11 @@ function Beat.step(dt)
 		return
 	end
 	local kind = b.o.kind
-	line.Text, line.TextColor3 = b.o.line or rule(kind), View.Bone
+	local says = rule(kind)
+	if b.o.why then -- "Breathe with them: click and hold, let go in the orange"
+		says = b.o.why .. ": " .. says:sub(1, 1):lower() .. says:sub(2)
+	end
+	line.Text, line.TextColor3 = b.o.line or says, View.Bone
 	below(not b.o.quit)
 	exit.Visible = b.o.quit ~= nil and View.touch()
 	b.frame = os.clock()

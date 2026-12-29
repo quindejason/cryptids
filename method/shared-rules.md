@@ -20,7 +20,7 @@ Built 28 Dec 2026 after Brady's playtest (`plan/PLAYTEST-RULES-2026-12-28.md`). 
 - Words and ranges that every map shares: `Config.Noise`. Running (48 studs) and machines (`kit:noise(part, on, says)`): `Client/Noises`, for every monster.
 
 ## Hiding (tried: a closet, from the monster's side)
-- The monster can drag somebody out only once it knows: it saw them go in (8 s), heard them (6 s), or stood right there looking for 3 s. It is a prompt, never a blow. `Config.Hide`, `Game/Hides`.
+- The monster can drag somebody out only once it knows: it saw them go in (8 s; from 30 studs at the most, in front of its eyes, nothing in between: Brady, 29 Dec, "it counts as seeing someone go into a hiding spot from sooo far away"), heard them (6 s), or stood right there looking for 3 s. It is a prompt, never a blow. `Config.Hide`, `Game/Hides`.
 - Still to come: looking out through a gap, the move for it.
 
 ## Movement (tried)
@@ -38,8 +38,8 @@ Built 28 Dec 2026 after Brady's playtest (`plan/PLAYTEST-RULES-2026-12-28.md`). 
 - **Speeds follow the kit** (Brady, 29 Dec: the Yeti and the Skinwalker were too fast for what they can do): El Silbón 17, Wendigo 16.6, Bigfoot and Krampus 16.2, Yeti 15.6, Skinwalker 15.4. A survivor sprints 19.5 and jogs 13.5 without breath. First values, not measured yet. Reasons: above Bigfoot's `Speed` in `Config`.
 - **Krampus's chain** marks only somebody he sees from head to foot, with nothing in the way of the pull, never anybody hiding (`Chain.open` in `Shared/Chain`; the server asks the same).
 - **Every task is press once, then skill checks** (Brady, 28 Dec, evening): `n`, `game` and `tap` in `Shared/Jobs`, all times in `Config.Tasks`. A mistake is heard and costs about a second. `method/hands-on-tasks.md`.
-- **Big lobbies:** more tasks, and only a little longer: 23 s for up to 5 survivors, 26 s with 6, 28 s with 7 (`LONGER` in `Game/Anywhere`; Brady, 29 Dec 2026: "maybe MAYBE increase the length of tasks with more players so u dont need to make it a ridiculous amount"). Rounds too short? More tasks first. Up to `Config.Stun.Gift` survivors each begin with a flare.
-- **How many jobs:** `ALL` in `Game/Anywhere`, both kinds together, the same on every map (Brady, 29 Dec 2026: "u may wanna reduce tasks slightly. like for two survivors maybe 3 of one task and 4 of the other"). Survivors 1 to 7: 5, 7, 9, 11, 12, 13, 14. Of an odd number the quicker kind gets one more (the second one, or `quick = true` in the first): shrines, signal fires, pumps, chimes, wires, and at the Skinwalker the houses. `most` in a kind where the map has fewer places (6 fires, 8 chimes): the other kind takes the rest. One spare of each kind stays. A place for each has to be on the map.
+- **Big lobbies:** more tasks, and only a little longer: 23 s for up to 4 survivors, 25 s with 5, 27 with 6, 30 with 7 (`LONGER` in `Game/Anywhere`; Brady, 29 Dec 2026: "maybe MAYBE increase the length of tasks with more players so u dont need to make it a ridiculous amount"). Up to `Config.Stun.Gift` survivors each begin with a flare.
+- **How many jobs:** `MANY` in `Game/Anywhere`, the same on every map: one and a half for each survivor, without the monster, rounded up (Brady, 29 Dec 2026). Survivors 2 to 7: 2+1, 3+2, 4+2, 5+3, 6+3, 7+4. **The first number is the kind that matters most there** ("like in wendigo there should be more ppl to find than fires to light"): the lost, Bigfoot's log jams, the boots, the bones, the Yeti's slides, and at the Skinwalker the graves (`main = true` in the second kind). One spare of each kind stays. A place for each has to be on the map.
 - **Tests:** `R.dev:FireServer("Hide", i)` puts the nearest bot into hiding place i, `"Busy"` puts it to work at the nearest job (`Game/Dev`).
 
 ## Signs (Brady, 29 Dec 2026, 01:53 ET; not tried in the game yet)
