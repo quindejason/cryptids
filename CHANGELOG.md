@@ -2190,3 +2190,9 @@ Saved, **not published** (Brady publishes). Live is still 683, which is also the
 - **Whole bot rounds in test copies, one each, no script errors.** Survivors: got away, seconds. Bigfoot 2: 0, 242; 7: 0, 427. Yeti 2: 0, 155; 7: 1, 319. Krampus 2: 0, 182; 7: 4, 284. Skinwalker 2: 1, 229; 7: 5, 344. El Silbón 2: 2, 326; 7: 6, 255. Wendigo 7: 3, 373. One round is only a hint: El Silbón looks weak, the Yeti and Krampus quick against two. The big table comes when everything is in.
 - **Left out:** `CinemaBuilders/ShoreMarks` (fence and log jam where an unseen wall stands). On the real map the fence parts have no `Unit`, so the step stops by itself and changes nothing. The walls don't need it.
 - **Untested:** real people, phone, gamepad, all sound by ear, cooldowns and whiteout by feel, late joiners. A monster shut in by unseen walls did not come free in one peace round (collisions thread), a survivor did.
+
+### 2026-12-29 06:00 ET | bradyf81's Claude (Skinwalker): the haired Skinwalker, the new kill, the calm crowd and the disguise run in a test copy
+- Branch `haired-skinwalker`, 71bb690f. Nothing of it is in the shared place yet. Body uploaded 03:47 ET: 74151800100957 (Brady, 03:46: "yes u can do anything u need").
+- **Fixed in the test:** the caught one stood still during the kill; chalk-white skin under lamps; the body did not turn in disguise after all, now it does.
+- **Seen:** kill in the open, next to walls, on a phone size and as the caught one; all five extra looks beside a lamp; one minute of crowd (at most two walking, no jumps). No script errors in the last run.
+- **Untested:** joined with step 2, films and roll with the new body, a whole bot round, two real players, gamepad, sound by ear, Brady's opinion on the kill.
