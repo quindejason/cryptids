@@ -255,7 +255,7 @@ return function(f, Film)
 	end
 	local function blast(t)
 		local down = ramp(t, PUSH - 0.05, PUSH + 0.13)
-		local dy = 0.15 * ramp(t, 0.8, 1.8) - 1.85 * down -- a hand's breadth up, and down by 1.7. Higher, or from further away, and their arms don't reach the bar: the hands hung in the air beside it (Brady, 29 Dec 2026)
+		local dy = -0.95 + 0.1 * ramp(t, 0.8, 1.8) - 0.85 * down -- it stands half up, at their chest, and goes down to the bottom. All the way up it is as high as their chin: the hands hung in the air beside it (Brady, 29 Dec 2026)
 		f:borrow(box.Handle, "Pivot", UP * CF(0, dy, 0))
 		for i, s in WAYS do
 			local name = s[1]
@@ -329,10 +329,11 @@ return function(f, Film)
 			{ LONG3, V3(120.2, g + 3.6, LINE - 6.4), V3(146, a + 4.2, LINE), 40, rest = true },
 		})
 		cam[5] = rail({
-			{ 0, V3(P.X - 5.4, P.Y + 4, P.Z + 9.4), V3(P.X + 1.4, P.Y + 1.6, P.Z + 1.4), 48 },
-			{ 2.6, V3(P.X - 5, P.Y + 4, P.Z + 9), V3(P.X + 2, P.Y + 1.8, P.Z + 0.8), 46 },
-			{ PUSH + 0.5, V3(P.X - 4, P.Y + 4.4, P.Z + 9.8), V3(P.X + 12, P.Y + 3, P.Z - 6), 50 },
-			{ OPEN + 0.6, V3(P.X, P.Y + 5, P.Z + 11.4), V3(192, 24, -18), 50 },
+			-- from the side, over the sandbags and between the two posts of the shelter: box, bar and hands. From behind, his back hid them
+			{ 0, V3(P.X - 7.8, P.Y + 3.5, P.Z + 0.3), V3(P.X + 0.4, P.Y + 1.7, P.Z + 0.9), 47 },
+			{ PUSH - 0.2, V3(P.X - 7.2, P.Y + 3.3, P.Z + 0.5), V3(P.X + 0.5, P.Y + 1.7, P.Z + 0.9), 44 },
+			{ PUSH + 0.6, V3(P.X - 7.2, P.Y + 3.8, P.Z + 1.4), V3(P.X + 9, P.Y + 3, P.Z - 4), 48 },
+			{ OPEN + 0.7, V3(P.X - 3, P.Y + 5, P.Z + 10.4), V3(192, 24, -18), 50 },
 			{ OPEN + 3.2, V3(164.6, P.Y + 4.6, 11.6), V3(196, 23, -19), 48 },
 			{ LONG4 - 2.6, V3(171.4, P.Y + 4, 3), V3(200, 22.4, -20), 44 },
 			{ LONG4, V3(174, P.Y + 4, -1), V3(202, 22.4, -20), 42, rest = true },
