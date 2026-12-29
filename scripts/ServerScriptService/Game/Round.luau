@@ -10,6 +10,7 @@ local Actors = require(script.Parent.Actors)
 local Bots = require(script.Parent.Bots)
 local Calls = require(script.Parent.Calls)
 local Clock = require(script.Parent.Clock)
+local Crags = require(script.Parent.Crags)
 local Combat = require(script.Parent.Combat)
 local Breath = require(script.Parent.Breath)
 local Dev = require(script.Parent.Dev)
@@ -322,6 +323,7 @@ function Round.playOne()
 		map.Name = "ActiveMap"
 		fit = Fit.new(map, id, crowd, test("TestMap")) -- few people: only a part of the map
 		map.Parent = workspace
+		Crags.raise(map)
 	end
 	if not test("TestQuick") then
 		phase("Pick", Config.Times.Pick)
@@ -628,15 +630,17 @@ function Actions.Heave(a, good)
 		Combat.heave(a, good == true)
 	end
 end
-function Actions.Vault(a, kind) -- Client/Vault moves the body. Here everybody else hears and sees it
+function Actions.Vault(a, kind, more) -- Client/Vault moves the body. Here everybody else hears and sees it
 	local V = Config.Survivor.Vault
 	if a.role == "Survivor" and not a.beingKilled and V.Heard[kind] then
 		a.char:SetAttribute("VaultAt", workspace:GetServerTimeNow())
-		a.char:SetAttribute("VaultFor", V[kind])
-		task.delay(V[kind] + 0.1, a.char.SetAttribute, a.char, "VaultFor", nil)
+		local seconds = V[kind] * (type(more) == "number" and more == more and math.clamp(more, 1, 3) or 1)
+		a.char:SetAttribute("VaultFor", seconds)
+		task.delay(seconds + 0.1, a.char.SetAttribute, a.char, "VaultFor", nil)
 		Remotes.Effect:FireAllClients("Vault", a.char, kind)
 	end
 end
+Bots.vaulted = Actions.Vault
 function Actions.Box(a, slot) -- Client/Boxes: take what lies there, or close it
 	if kit and a.role == "Survivor" then
 		kit.boxes:asked(a, slot)

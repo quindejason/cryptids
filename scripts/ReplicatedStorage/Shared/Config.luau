@@ -52,7 +52,9 @@ Config.Survivor = {
 	-- high the opening has to be. Beyond: how far behind it they land. Drop: how much lower than the opening the ground may lie there. Over: how high the middle of
 	-- them passes above the sill. Fast, Medium, Slow: seconds. Straight: how straight they have to run at it for the fast way (1 = exactly).
 	-- Out: how fast they come out of the fast one. Heard: from how far. Times: that often in Forget seconds, then it is closed to them. Carry: so much longer with something in their hands
-	Vault = { Low = 1.1, High = 4.1, Thick = 2.6, Room = Vector3.new(1.7, 3.1, 0), Beyond = 1.7, Drop = 9, Over = 1.3, Reach = 3.6, Fast = 0.5, Medium = 0.9, Slow = 1.5, Tired = 2.7,
+	-- Since 29 Dec 2026 (Brady: rocks and fallen trees too): Sill and Thick are for whatever has something above it within Open studs, a window or a counter.
+	-- Under the open sky it may be as high as High and as deep as Deep, and every stud more costs Up and Across of the time (Shared/Climb)
+	Vault = { Low = 1.1, High = 5.7, Sill = 4.1, Thick = 2.6, Deep = 7.5, Open = 4, Up = 0.28, Across = 0.16, Room = Vector3.new(1.7, 3.1, 0), Beyond = 1.7, Drop = 9, Over = 1.3, Reach = 3.6, Fast = 0.5, Medium = 0.9, Slow = 1.5, Tired = 2.7,
 		Straight = 0.9, Out = 17, Heard = { Fast = 90, Medium = 60, Slow = 14, Tired = 45 }, Times = 3, Forget = 40, Carry = 1.25 },
 	RecoverSeconds = 10, -- from empty to full. While jogging it takes twice as long
 	RecoverDelay = 1,
@@ -70,8 +72,9 @@ Config.Hop = { Survivor = 0, Monster = 0, Step = 1.7, Knee = 1.3, Rest = 1.5 }
 -- Its simple shape ends here above the ground (Game/Actors), and its body bends as far as the roof over it asks for (Client/Motion, pose Stoop)
 Config.Stoop = 6.8
 -- How wide it is for walls, doors and furniture (Game/Actors). It was 1.8 to 2.2, and the bodies are 4 to 6 wide: heads and arms went into everything
--- beside them. Doors for people are 5 wide. What still sticks out leans away from the wall (Client/Motion, keepsOut)
-Config.Girth = { Any = 2.6, Krampus = 3, Bigfoot = 3, Yeti = 3 }
+-- beside them. What sticks out leans away from the wall (Client/Motion, keepsOut). Not wider than this: round a tree 4 to 8 thick a survivor without breath
+-- (Jog 13.5) has the shorter way, and at 3 wide a monster of 15.4 would never catch up with them
+Config.Girth = { Any = 2.2, Krampus = 2.4, Bigfoot = 2.4, Yeti = 2.4 }
 
 -- Water (Brady, 28 Dec 2026: monsters may walk through it, "with the same small slowdown survivors get", nobody swims, no water deeper than a waist).
 -- Pace: so much of the speed is left in it, for both. From: studs over the feet at which it counts, less is a puddle. Deep: nobody gets into deeper water (Game/Shore)

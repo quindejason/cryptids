@@ -152,7 +152,7 @@ local function sillOf(g, cf)
 	local best
 	for _, h in { 1.15, 1.8, 2.5 } do
 		local r = workspace:Raycast(V3(cf.X, foot + h, cf.Z) - look * 0.4, look * 7, ground)
-		if r and abs(r.Normal.Y) < 0.4 and (not best or r.Distance < best.Distance - 0.3) then
+		if r and abs(r.Normal.Y) < 0.75 and (not best or r.Distance < best.Distance - 0.3) then -- a rock leans back (Shared/Climb)
 			best = r
 		end
 	end
@@ -160,7 +160,7 @@ local function sillOf(g, cf)
 		return nil
 	end
 	local top, thick = foot, 0
-	for d = 0.1, S.Vault.Thick + 0.2, 0.2 do
+	for d = 0.1, S.Vault.Deep + 0.2, 0.25 do
 		local p = best.Position + look * d
 		local r = workspace:Raycast(V3(p.X, foot + S.Vault.High + 0.8, p.Z), UP * -(S.Vault.High - 0.2), ground)
 		if not r then

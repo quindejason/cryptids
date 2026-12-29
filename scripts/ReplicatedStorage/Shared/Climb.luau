@@ -1,0 +1,139 @@
+--[[ What can be climbed over, and how the body goes over it. Client/Vault does it for a player, Game/Bots for a bot, so both follow the same rules.
+     Nothing has to be marked on a map, whatever stands in front of somebody is measured (Brady, 29 Dec 2026: "make sure most props that are low and for the
+     purpose of counterplay are vaultable"): fences and walls, but also round logs and sloping rocks.
+       Climb.find(root, hum, look, ignore)  { front, into, sill, thick, tall, land (where the root ends up), more, key } or nil
+             more  so many times longer than a low, thin sill: high and deep things take their time
+             key   what counts as the same thing: the rock, the trunk, or one window of a wall (nobody runs circles round it)
+       Climb.at(at, from, kind, k)          where the root is, k = 0..1 of the way
+     It stays closed: higher than High, deeper than Deep, a window higher than Sill or in a wall thicker than Thick, no room above, nowhere to stand behind. ]]
+local V = require(script.Parent.Config).Survivor.Vault
+local FLAT, UP = Vector3.new(1, 0, 1), Vector3.yAxis
+local STEEP = 0.75 -- a rock may lean back this far, more is a slope one walks up
+local HEIGHTS = { 1.15, 1.8, 2.5 }
+local ASIDE = { 0, 0.45, -0.45, 0.9, -0.9 }
+
+local Climb = {}
+local solid, room = RaycastParams.new(), OverlapParams.new()
+solid.FilterType, solid.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
+room.FilterType, room.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
+
+-- GetPartBoundsInBox goes by the box round a mesh. Beside a rock or a leaning trunk that box is full although nothing is there, so this asks for the shape itself
+local probe = Instance.new("Part")
+probe.Name, probe.Anchored, probe.Transparency = "Probe", true, 1
+probe.CanCollide, probe.CanQuery, probe.CanTouch, probe.CastShadow = false, false, false, false
+local function full(cf, size)
+	local near = workspace:GetPartBoundsInBox(cf, size, room)
+	if #near == 0 then
+		return false
+	end
+	for _, p in near do
+		if not p:IsA("MeshPart") then
+			return true
+		end
+	end
+	probe.Size, probe.CFrame, probe.Parent = size, cf, workspace
+	return #workspace:GetPartsInPart(probe, room) > 0
+end
+
+local function measure(hit, foot, tall, high, deep)
+	local into = -(hit.Normal * FLAT).Unit
+	-- how high, and how deep
+	local sill, thick = foot, nil
+	local from = high + 0.8
+	for d = 0.1, deep + 0.2, 0.3 do
+		local p = hit.Position + into * d
+		local top = workspace:Raycast(Vector3.new(p.X, foot + from, p.Z), -UP * (from - 1), solid)
+		if top and top.Instance ~= workspace.Terrain then
+			sill = math.max(sill, top.Position.Y)
+			if sill - foot > high then
+				return nil
+			end
+		elseif sill > foot then
+			thick = d
+			break
+		end
+	end
+	if not thick or sill - foot < V.Low then
+		return nil
+	end
+	-- Something close above it makes it a window, a counter or a shelf. Those keep the old measures: a house has the ways out it was built with
+	local inside = workspace:Raycast(hit.Position * FLAT + into * thick / 2 + UP * (sill + 0.1), UP * V.Open, solid)
+	if inside and (sill - foot > V.Sill or thick > V.Thick + 0.2) then
+		return nil
+	end
+	-- a way through, and if need be a little to the side of where they look
+	local right = into:Cross(UP)
+	local size = Vector3.new(V.Room.X, V.Room.Y, 0.6)
+	for _, aside in ASIDE do
+		local mid = hit.Position * FLAT + right * aside + UP * (sill + 0.12 + size.Y / 2)
+		local start = mid - into * 0.9
+		if not workspace:Blockcast(CFrame.lookAlong(start, into), size, into * (0.9 + thick + V.Beyond), solid) and not full(CFrame.lookAlong(start, into), size) then
+			local behind = mid + into * (thick + V.Beyond)
+			local ground = workspace:Raycast(behind, -UP * (V.Drop + size.Y), solid)
+			if ground and ground.Position.Y < sill - 0.8 and not full(CFrame.lookAlong(ground.Position + UP * 2.7, into), Vector3.new(1.6, 4.4, 1)) then
+				local y = math.max(ground.Position.Y, foot - 1.2) + tall
+				return {
+					front = hit.Position * FLAT + right * aside, into = into, sill = sill, thick = thick, tall = tall,
+					land = behind * FLAT + UP * y,
+					more = 1 + math.max(0, sill - foot - V.Sill) * V.Up + math.max(0, thick - V.Thick) * V.Across,
+					key = inside and string.format("%d %d %d", hit.Position.X // 5, sill // 3, hit.Position.Z // 5) or hit.Instance,
+				}
+			end
+		end
+	end
+	return nil
+end
+
+function Climb.find(root, hum, look, ignore)
+	local tall = hum.HipHeight + root.Size.Y / 2
+	solid.FilterDescendantsInstances, room.FilterDescendantsInstances = ignore, ignore
+	local floor = workspace:Raycast(root.Position, -UP * (tall + 6), solid)
+	if not floor then
+		return nil
+	end
+	local foot = floor.Position.Y
+	local reach = V.Reach + (root.AssemblyLinearVelocity * FLAT).Magnitude * 0.07
+	local hit
+	for _, h in HEIGHTS do
+		local r = workspace:Raycast(Vector3.new(root.Position.X, foot + h, root.Position.Z), look * reach, solid)
+		local lean = r and math.abs(r.Normal.Y)
+		if r and lean < STEEP and (lean < 0.4 or r.Instance ~= workspace.Terrain) and (not hit or r.Distance < hit.Distance - 0.3) then
+			hit = r
+		end
+	end
+	if not hit then
+		return nil
+	end
+	local into = -(hit.Normal * FLAT).Unit
+	if into:Dot(look) < 0.55 then
+		return nil
+	end
+	-- First as a window or a fence. Measured from higher up, the wall over a low window would count as the top of what is climbed
+	return measure(hit, foot, tall, V.Sill, V.Thick) or measure(hit, foot, tall, V.High, V.Deep)
+end
+
+local function smooth(k)
+	k = math.clamp(k, 0, 1)
+	return k * k * (3 - 2 * k)
+end
+
+function Climb.at(at, from, kind, k)
+	local way = kind == "Fast" and k or kind == "Medium" and k + 0.06 * math.sin(k * 2 * math.pi) or k + 0.11 * math.sin(k * 2 * math.pi)
+	local a, b = from * FLAT, at.land * FLAT
+	local flat = a:Lerp(b, way)
+	local gone = (flat - at.front):Dot(at.into) -- studs behind the front of the sill
+	local start = (a - at.front):Dot(at.into)
+	local over = math.max(at.sill + V.Over, math.max(from.Y, at.land.Y) + 0.35) -- over a bench they don't duck
+	local y
+	if gone < -0.2 then
+		y = from.Y + (over - from.Y) * smooth((gone - start) / math.max(0.05, -0.2 - start)) -- in the middle of a jump that is down
+	elseif gone < at.thick + 0.2 then
+		y = over
+	else
+		local last = (b - at.front):Dot(at.into)
+		y = over + (at.land.Y - over) * ((gone - at.thick - 0.2) / math.max(0.05, last - at.thick - 0.2)) ^ 1.6
+	end
+	return CFrame.lookAlong(flat + UP * y, at.into)
+end
+
+return Climb
