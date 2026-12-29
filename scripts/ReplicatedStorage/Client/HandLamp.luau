@@ -45,6 +45,8 @@ function HandLamp.kit(look, parent, scale) -- scale: smaller in your own hand (C
 		q.CFrame = CFrame.new((d[2].Position - mid) * k) * d[2].Rotation
 		if q.Material == Enum.Material.Neon and look.beam then -- its glass, or its flame
 			q.Color = look.beam
+		elseif q.Material == Enum.Material.Glass then -- real glass bends what is behind it, and in the dark it tears it to pieces
+			q.Material, q.Transparency = Enum.Material.SmoothPlastic, math.max(q.Transparency, 0.88)
 		end
 		local weld = Instance.new("Weld") -- says itself where the piece sits: a WeldConstraint forgets it when the lamp is moved before it is in the world
 		weld.Part0, weld.Part1, weld.C0 = root, q, q.CFrame

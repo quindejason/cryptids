@@ -302,13 +302,13 @@ local function play() -- the catch itself, as in a round: Catches.kinds is what 
 	if it.model then
 		it.model.Parent = nil
 	end
+	kind(AT + V3(0, 1.2, 0), AT + V3(0, 1, -8)) -- first, while the floor is still empty: it looks for the ground under it
 	local m = self_()
 	if m then -- somebody has to lie there
 		m:PivotTo(CF(AT + V3(0, 0.6, 0.4)) * ANG(math.pi / 2, 0, 0))
 		m.Parent = workspace
 		it.victim = m
 	end
-	kind(AT + V3(0, 1.2, 0), AT + V3(0, 1, -8))
 end
 function Inspect.act()
 	if not (it and it.model) then

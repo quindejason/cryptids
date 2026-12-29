@@ -76,11 +76,24 @@ local Steps = {
 		run("HallSigns")
 	end },
 	{ "Lamps", pack("HandLamps") },
+	{ "Flashlight", function() -- the plain one, which the four painted ones are too. It was missing in the copy of 29 Dec 2026: an empty stage in the shop
+		if not game:GetService("ReplicatedStorage").WorkKit:FindFirstChild("HandLamp") then
+			return run("HandLamp", game:GetObjects("rbxassetid://121429030455078")[1])
+		end
+	end },
 	{ "Jar", function() run("LivingLamps", "FireflyJar", kit("Jar")) end },
 	{ "Lantern", function() run("LivingLamps", "WispLantern", kit("GraveLantern")) end },
 	{ "Specimen", function() run("LivingLamps", "Specimen", kit("Specimen")) end },
 	{ "Crow", function() run("Crow", kit("Crow")) end },
-	{ "Ash", function() run("Ash", kit("Ash")) end },
+	{ "Ash", function()
+		local ash = kit("Ash")
+		for _, d in ash:GetDescendants() do
+			if d:IsA("SurfaceAppearance") then
+				d.Color = Color3.fromRGB(104, 98, 96) -- burnt black: its own fire lit it up as pale as clay
+			end
+		end
+		run("Ash", ash)
+	end },
 	{ "CaseFile", function() run("CaseFile", kit("CaseFile")) end },
 	{ "Ember", body("Wendigo", "WendigoEmber", "Ember") },
 	{ "Ghost", body("Bigfoot", "BigfootWhite", "Ghost") },
