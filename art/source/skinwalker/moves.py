@@ -120,3 +120,6 @@ SPEC["Acts"].update(pulls.acts())
 
 import kill                                                                     # he takes your face
 SPEC["Kill"], SPEC["Victim"], SPEC["Acts"]["Caught"] = kill.kill(), kill.VICTIM, kill.CAUGHT
+
+import smash                                                              # what somebody pulled down in its way: ../tools/smash.py
+SPEC["Acts"]["Smash"] = smash.act(pulls.BODY, pulls.REST, 3.0, claw=True, wide=.55, bow=1.0, low=.3)

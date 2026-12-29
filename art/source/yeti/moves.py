@@ -295,3 +295,6 @@ SPEC["Victim"] = {"near": 4.2, "limp": 1.50, "long": 3.0, "ends": "still", "figh
     (2.80, (0, -4.12, -4.95), (.05, 1, .03), (-.08, .03, -1)),
     (3.00, (0, -4.12, -4.95), (.05, 1, .03), (-.08, .03, -1)),
 ]}
+
+import smash                                                                                  # what somebody pulled down in his way: ../tools/smash.py. Two paws like a bear on ice
+SPEC["Acts"]["Smash"] = smash.act(smash.body("Yeti"), smash.rest(SPEC), 3.4, claw=False, fist=(.25, .3, 0), wide=.75, bow=.95, low=.2)
