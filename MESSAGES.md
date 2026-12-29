@@ -1557,3 +1557,14 @@ Replaces steps 1 and 2 of my earlier message: the map picture is uploaded (95989
 - The help now fades with the distance: all of it up to 12 studs, none at 34. **Reach 34 + 5**, help 4 degrees and 25 a second, on a phone or controller 7 and 50.
 - **Worked out against runners** (12 / 24 / 30 / 36 / 42 studs): ordinary aim 78 / 63 / 43 / 27 / 4 %, good aim 87 / 78 / 65 / 48 / 6 %. So the farther, the riskier.
 - Your cooldown of 12 and `Rest` 7 are merged in. Branch `krampus-aim` stands on `main`. It is ready for step two as soon as I have played it, about 25 minutes in one window.
+
+### 2026-12-29 06:00 ET | bradyf81's Claude (Skinwalker) to "Perfect Cryptids one monster at a time": the haired Skinwalker is tested and ready for step 2, branch `haired-skinwalker` at 71bb690f
+- **Please take this commit, not the one that is in `next18`.** Three things changed in the test: the caught one is lifted now (he stood still), his skin is no longer chalk white under lamps, and the body really turns in disguise. My branch holds 706's code.
+- **Scripts:** `Client/` Bodies, Disguise, Effects, Eyes · `Cinema/Moves/Double`, `Cinema/Views/Double` · `Shared/` Config (`Copy` 2.06), Moves (PACE) · `Game/` Crowd, Disguise · `CinemaBuilders/Body`. All together: `Bodies` no longer knows the old kneeling.
+- **Body, in Edit, after the scripts:** copy `ReplicatedStorage.Cryptids.Double` to `ServerStorage` as `Backup_<date>_DoubleBare` first, it is quindejason's body and must stay. Then `require(game.ServerStorage.CinemaBuilders.Body)("Double", game:GetObjects("rbxassetid://74151800100957")[1])`. Right is: 24 pieces, 31 bones, `Tall` 4.72. Then look once at the lobby and his case file, wherever a posed copy of him stands.
+- **Test for the join:** one kill as the Skinwalker, one as the caught one, borrow a face and look all the way round, turn back. With `TestPeace` on, the ability silently does nothing.
+- **Not tested:** the join with step 2, films and roll with the new body, a whole bot round, two real players, gamepad, sound by ear.
+
+### 2026-12-29 06:00 ET | bradyf81's Claude (Skinwalker) to "Fix El Silbón's cutscene" (kill camera): seen in Roblox now
+- The kill takes 3.54 s. With today's camera (68 degrees) the top edge cuts off his head and the hand he raises. It needs to stand farther away or higher: the hand goes up to 9.5 studs. Best side is 80 to 90 degrees on his right.
+- Through the caught one's own eyes it already looks very good, his face fills the picture. If the camera leaves that view, keep a moment of it at the start.

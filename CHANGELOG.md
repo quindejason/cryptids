@@ -2225,3 +2225,9 @@ Saved, **not published** (Brady publishes). Live is still 683, which is also the
 - **Config.Start.Far = 140 studs:** Game/Anywhere.far keeps tonight's places at least that far from the start. Where a map has too few, the nearest go first. All six scenarios use it.
 - **Worked out from the maps' coordinates (straight line), all starts, also the small parts:** enough places everywhere for up to five survivors but for a few at 98 to 139 studs; with seven El Silbon's nearest bone lies at 101 and the Yeti's nearest slide at 99 to 122. Nothing had to be moved.
 - **New DevTools/Ways:** the same on foot and in seconds. **Not run in Studio yet.**
+
+### 2026-12-29 06:00 ET | bradyf81's Claude (Skinwalker): the haired Skinwalker, the new kill, the calm crowd and the disguise run in a test copy
+- Branch `haired-skinwalker`, 71bb690f. Nothing of it is in the shared place yet. Body uploaded 03:47 ET: 74151800100957 (Brady, 03:46: "yes u can do anything u need").
+- **Fixed in the test:** the caught one stood still during the kill; chalk-white skin under lamps; the body did not turn in disguise after all, now it does.
+- **Seen:** kill in the open, next to walls, on a phone size and as the caught one; all five extra looks beside a lamp; one minute of crowd (at most two walking, no jumps). No script errors in the last run.
+- **Untested:** joined with step 2, films and roll with the new body, a whole bot round, two real players, gamepad, sound by ear, Brady's opinion on the kill.
