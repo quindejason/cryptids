@@ -269,7 +269,7 @@ function B.map(R, id, jobs, finals, leaves)
 			task.wait(1)
 			local at = B.at(name, R.H)
 			task.wait(1)
-			return at .. " " .. B.play(75, nil, nil, 0.09)
+			return at .. " " .. (at:sub(1, 3) == "no " and "" or B.play(75, nil, nil, 0.09))
 		end)
 	end
 	table.insert(list, function()
