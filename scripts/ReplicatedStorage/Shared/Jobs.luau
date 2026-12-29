@@ -149,12 +149,8 @@ for name, often in T.Usual do
 	MEAN += often * T.Gives[name]
 end
 MEAN /= T.Beat + T.Usual.Miss * (T.Miss - T.Rest) -- a second
-for _, job in List do
-	job.all = 0
-	for _, s in job.stages do
-		job.all += s.n
-	end
-	local longer = job.longer or 1
+local function time(job, round)
+	local longer = (job.longer or 1) * (job.final and 1 or round)
 	job.alone = 1 / (T.Alone * T.Takes[job.final and 2 or 1] * longer)
 	job.worth = (job.final and T.Final or 1) / longer
 	job.seconds = 1 / (job.alone + job.worth * MEAN)
@@ -164,6 +160,25 @@ for _, job in List do
 			job.seconds += 1 / #job.final / (job.alone + job.worth * MEAN / T.Pace[i])
 		end
 	end
+end
+local jobs = table.clone(List)
+for _, job in jobs do
+	job.all = 0
+	for _, s in job.stages do
+		job.all += s.n
+	end
+	time(job, 1)
+end
+-- In a big lobby every job but the last one takes a little longer (Game/Anywhere says how much: attribute Longer of State). The bar needs more, the checks stay as they are
+local State = game:GetService("ReplicatedStorage"):FindFirstChild("State")
+if State then
+	local function fit()
+		for _, job in jobs do
+			time(job, State:GetAttribute("Longer") or 1)
+		end
+	end
+	State:GetAttributeChangedSignal("Longer"):Connect(fit)
+	fit()
 end
 
 -- Which of its parts a job is in when so much of it is done (0 to 1)

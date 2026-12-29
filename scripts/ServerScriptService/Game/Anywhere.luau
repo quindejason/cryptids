@@ -43,9 +43,11 @@ local SAYS = {
 }
 
 -- Both kinds together, by survivors at the start, 1 to 7. Brady, 29 Dec 2026: "u may wanna reduce tasks slightly. like for two survivors maybe 3 of one task and 4 of the other".
--- A job takes longer since that night (Config.Tasks). Until then 8 to 20, and every map counted for itself
-local ALL = { 5, 7, 9, 11, 13, 15, 16 }
--- How long a job takes doesn't depend on the lobby any more: 15 to 25 seconds, a last one a minute (Brady, 28 Dec 2026, Config.Tasks)
+-- Until then 8 to 20, and every map counted for itself.
+-- LONGER: so much longer a job is in a big lobby (23 s, 26 with six, 28 with seven). Brady, the same night: "you can maybe MAYBE increase the length of tasks with more
+-- players so u dont need to make it a ridiculous amount". Set at the start, also when somebody leaves. The last one takes a minute for everybody
+local ALL = { 5, 7, 9, 11, 12, 13, 14 }
+local LONGER = { 1, 1, 1, 1, 1, 1.13, 1.22 }
 local SPARES = 1 -- Brady, 26 Dec 2026: "only have 1 spare for each task, cuz 3 is js impossible for one monster to manage"
 local UNSEEN = 45 -- a place that isn't needed any more closes when nobody is that near
 local NEAR, ALONE, AGAIN = 90, 45, 20 -- the scent: studs, seconds without anybody that near, seconds until the next one
@@ -65,6 +67,7 @@ function Anywhere.new(kit, text, kinds)
 	local n = Anywhere.staying(kit) -- one may have left during the film
 	local self = setmetatable({ kit = kit, kinds = kinds, n = n, spares = SPARES }, Anywhere)
 	local many = count(kinds, n)
+	State:SetAttribute("Longer", LONGER[math.clamp(n, 1, #LONGER)]) -- Shared/Jobs
 	for i, k in kinds do
 		k.got = 0
 		k.need = many[i]
