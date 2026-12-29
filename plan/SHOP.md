@@ -1,6 +1,9 @@
 # What the shop sells, and what sits where
 **bradyf81's Claude (shop and menus), 28 Dec 2026, 21:45 ET.** Brady, 28 Dec, 21:07 and 21:09 ET: the group's gift is not in the shop but a spot in the lobby you walk up to and click; the odds boosts and the second monster are in the odds menu at the left; the shop needs more, "robux specific cosmetic stuff (which should rlly be worth it)", and nothing that has to do with being the monster.
-**State: written and tested outside Studio. Not run in the game, no product made, nothing on sale. Brady said yes to the items and prices on 28 Dec, 21:52 ET ("yes i like all of this"), and that everything sold has to look epic, with real models and animation from Blender.** The first three to that standard: `method/builds/shop-epics.md`; the others follow after he has seen them. An item whose `Id` is 0 is not offered to anybody in the live game.
+**State: written and tested outside Studio. Not run in the game, no product made, nothing on sale. Brady said yes to the items and prices on 28 Dec, 21:52 ET ("yes i like all of this"), and that everything sold has to look epic, with real models and animation from Blender.** All twelve are made to that standard, seen in Blender only (29 Dec): `method/builds/shop-epics.md`. An item whose `Id` is 0 is not offered to anybody in the live game.
+
+## How the page works
+**Brady, 29 Dec, 00:24 ET: "make sure anything in the shop shows a small preview and name, and when you click on it [...] u can inspect it closer, and they have a descprtion and stuff but only when u expand it [...] they can spin them around to see them in 3d space and stuff kinda like fortnite item shop".** So: four small pictures in a row with name and price, nothing else. A click opens the thing itself in a dark room, large, to turn and zoom, with its description, what it doesn't do, its price and one button (`Client/Purse`, `Client/Inspect`). Run outside Studio only.
 
 ## In the shop: for the eye only
 **Brady, 28 Dec, 22:54 ET: "the skins shoudldnt give or take away an advantage from the monster as much as possible".** So each look is measured next to the free one before it is sold: outline within 3 percent, brightness within 10 percent in flat light and with a flashlight on it (`art/source/tools/seen.py`; `match.py` brings it there), no glow in the hunt. In the hunt others see that matched coat; the whole look is there for its owner, within arm's reach, in the draw, the catch, the films and the shop. In the game it is checked again at 40, 60 and 100 studs on its own map.
@@ -8,7 +11,7 @@ Nothing here gives more light, speed, odds or information. What you buy for Robu
 
 | For Robux | Items | Price |
 |---|---|---|
-| Monster looks: another colour and something in the air round it | Ember heart (Wendigo), The white one (Bigfoot), Coal sack (Krampus), Black ice (Yeti), Moth-eaten (El Silbón), The drowned one (Skinwalker) | 199 each |
+| Monster looks: a body of its own from Blender, with something in it that lives | Ember heart (Wendigo), The white one (Bigfoot), Coal sack (Krampus), Black ice (Yeti), Moth-eaten (El Silbón), The drowned one (Skinwalker) | 199 each |
 | Lights, each its own model | Jar of fireflies 149, Grave lantern 199, The specimen 249 | |
 | What happens round somebody you caught | Case closed 99, Burnt to ash 149, A murder of crows 199 | |
 | Packs | All six monsters 799 (1194 one by one), Three odd lights 449 (597), Every last moment 349 (447) | |

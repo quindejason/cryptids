@@ -76,7 +76,15 @@ Kinds.Moths = function()
 		Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-140, 140), Size = NumberSequence.new(0.2, 0.1), Transparency = fades(0.05, 0.15), Rate = 4,
 	}
 end
-local BIG = { Moths = 7, Heart = 5, Lick = 6, Sparks = 5, Fog = 6, Breath = 8, Soot = 6 } -- how many times as many while it flares
+-- the water that never stops running off somebody who was under it for years: drops that hang for a moment and fall
+Kinds.Drip = function()
+	return {
+		Texture = SPARK, Color = ColorSequence.new(rgb(150, 190, 200)), LightInfluence = 1, LightEmission = 0.05, Lifetime = NumberRange.new(0.5, 0.75), Speed = NumberRange.new(0, 0.3), SpreadAngle = Vector2.new(180, 180),
+		Acceleration = V3(0, -26, 0), Orientation = Enum.ParticleOrientation.VelocityParallel, Squash = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 1.2), NumberSequenceKeypoint.new(1, 2.4) }),
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.25, 0.11), NumberSequenceKeypoint.new(1, 0.09) }), Transparency = NumberSequence.new(0.25, 0.4), Rate = 5,
+	}
+end
+local BIG = { Drip = 9, Moths = 7, Heart = 5, Lick = 6, Sparks = 5, Fog = 6, Breath = 8, Soot = 6 } -- how many times as many while it flares
 
 local function smooth(a, b, x)
 	local t = math.clamp((x - a) / (b - a), 0, 1)
@@ -105,6 +113,9 @@ local Lives = {
 	end,
 	Moths = function(b, t) -- a light in a sack, and wings that cross it
 		return 0.80 + 0.12 * math.sin(t * 0.8) + 0.22 * math.noise(t * 4.5, 21) - 0.25 * math.clamp(math.noise(t * 9, 5) - 0.25, 0, 1)
+	end,
+	Drowned = function(b, t) -- light that comes from living things: it wanders, and shivers when something startles them
+		return 0.74 + 0.16 * math.sin(t * 0.7) + 0.20 * math.noise(t * 1.6, 31) + 0.12 * math.noise(t * 11, 13) * (0.4 + b.heat)
 	end,
 	BlackIce = function(b, t) -- a headlamp whose battery is nearly gone: it burns steadily, stutters, goes out, and is there again
 		local gone = t - b.dark
@@ -158,6 +169,79 @@ local function wing(side, far)
 	end
 end
 Moves.LeftFore, Moves.LeftHind, Moves.RightFore, Moves.RightHind = wing(-1, 80), wing(-1, 56), wing(1, 80), wing(1, 56)
+
+-- the eels of the drowned one. Each of the two in the ribs has a bone at every step of its way (EelA0, EelA1, ...). All of them slide on to where the next
+-- one was and then start again: its skin repeats with every step, so it seems to glide through the ribs for ever. The faster he goes, the faster they do
+local function string_(body, name)
+	local list = {}
+	local b = body:FindFirstChild(name .. "0", true)
+	while b and b:IsA("Bone") do
+		table.insert(list, b)
+		b = body:FindFirstChild(name .. #list, true)
+	end
+	return list
+end
+Moves.Eels = function(b, _, t, _, piece)
+	if not b.eels then
+		b.eels = {}
+		for i, name in { "EelA", "EelB" } do
+			local bones, way, turn = string_(piece.Parent, name), {}, {}
+			for k, bone in bones do
+				way[k] = bone.CFrame:VectorToObjectSpace((bones[k + 1] or bone).CFrame.Position - bone.CFrame.Position)
+			end
+			local n = #bones
+			local function along(k)
+				k = math.clamp(k, 1, n)
+				return bones[math.min(k + 1, n)].CFrame.Position - bones[math.max(k - 1, 1)].CFrame.Position
+			end
+			for k, bone in bones do
+				local from, to = bone.CFrame:VectorToObjectSpace(along(k)).Unit, bone.CFrame:VectorToObjectSpace(along(k + 1)).Unit
+				local axis = from:Cross(to)
+				turn[k] = axis.Magnitude > 1e-4 and { axis.Unit, math.acos(math.clamp(from:Dot(to), -1, 1)) } or false
+			end
+			b.eels[i] = { bones, way, turn, math.random(), i == 1 and 0.55 or 0.38 }
+		end
+		b.slid = t
+	end
+	local dt = math.min(0.1, t - b.slid)
+	b.slid = t
+	for _, e in b.eels do
+		e[4] = (e[4] + dt * e[5] * (1 + 1.6 * b.pace + 4 * math.min(1, b.heat))) % 1
+		for k, bone in e[1] do
+			local r = e[3][k]
+			bone.Transform = CFrame.new(e[2][k] * e[4]) * (r and CFrame.fromAxisAngle(r[1], r[2] * e[4]) or CFrame.identity)
+		end
+	end
+end
+-- the one that looks out of the belly: it sways, holds still to look, and strikes when he does
+Moves.Looker = function(b, _, t, _, piece)
+	b.neck = b.neck or string_(piece.Parent, "Look")
+	local n, hit = #b.neck, math.min(1, b.heat)
+	local still = 1 - 0.85 * smooth(0.15, 0.5, math.noise(t * 0.35, 77))
+	for k, bone in b.neck do
+		local far = k / n
+		bone.Transform = CFrame.Angles(math.rad((3.5 * math.sin(t * 1.3 - k * 0.9) * still + 5 * hit * math.sin(t * 17 - k)) * far), math.rad((7 * math.sin(t * 0.9 - k * 0.7) * still + 6 * hit * math.sin(t * 13 - k * 1.4)) * far), 0)
+	end
+end
+-- the one in the eye: draws back into the dark, waits, looks out again. Thrown forward when he roars
+Moves.Peeper = function(b, weld, t, grip, piece)
+	local out = smooth(-0.35, 0.05, math.noise(t * 0.45, 5) + 0.12) * (1 - b.heat) + math.min(1, b.heat)
+	b.peep = (b.peep or out) + (out - (b.peep or out)) * 0.12
+	local at = CFrame.new(piece:GetAttribute("Hinge") or Vector3.zero)
+	weld.C0 = CFrame.new(0, 0, 0.17 * (1 - b.peep) - 0.05 * math.min(1, b.heat)) * at * CFrame.Angles(math.rad(3 * math.sin(t * 1.7)), math.rad(9 * math.sin(t * 0.8) * b.peep), 0) * at:Inverse() * grip
+end
+-- the loose end of his chain hangs down however he stands or crawls, and swings after him
+Moves.Shackle = function(b, weld, t, grip, piece)
+	local on = weld.Part0
+	local pull = Vector3.new(0, -1, 0) - on.AssemblyLinearVelocity * 0.025 + Vector3.new(0.05 * math.sin(t * 2.1), 0, 0.05 * math.sin(t * 1.7))
+	local want = on.CFrame:VectorToObjectSpace(pull).Unit
+	b.hang = b.hang and (b.hang + (want - b.hang) * 0.14).Unit or want
+	local down = Vector3.new(0, -1, 0)
+	local axis = down:Cross(b.hang)
+	local at = CFrame.new(piece:GetAttribute("Hinge") or Vector3.zero)
+	local turn = axis.Magnitude > 1e-3 and CFrame.fromAxisAngle(axis.Unit, math.acos(math.clamp(down:Dot(b.hang), -1, 1))) or CFrame.identity
+	weld.C0 = at * turn * at:Inverse() * grip
+end
 
 local function known(body)
 	local b = { skins = {}, airs = {}, phase = math.random(), heat = 0, pace = 0, shown = -1, coat = -1, over = 0, look = body:GetAttribute("Look"), dark = 0, rest = 3, shook = 0, calm = 2, framed = body:FindFirstAncestorWhichIsA("ViewportFrame") ~= nil }
@@ -310,6 +394,14 @@ function Living.step(dt)
 		elseif b.moving then -- as it was made: in the hunt nothing on it stands out further than on the free one
 			for _, m in b.moves do
 				m[2].C0 = m[3]
+			end
+			for _, e in b.eels or {} do
+				for _, bone in e[1] do
+					bone.Transform = CFrame.identity
+				end
+			end
+			for _, bone in b.neck or {} do
+				bone.Transform = CFrame.identity
 			end
 		end
 		b.moving = whole > 0.05 and away < 60
