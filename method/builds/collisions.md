@@ -1,12 +1,20 @@
-# Collisions, barriers, vaulting, scanner: where it stands (29 Dec 2026, 04:10 ET)
+# Collisions, barriers, vaulting, scanner: where it stands (29 Dec 2026, 09:30 ET)
 
-**Tested, for the next version:** `barriers` 76f057fd (with the edit step ShoreMarks), `burrow` bbc43779.
-**Not tested at all:** everything else on `collisions` (30f2f732). Keep it out of a version until it has run.
+**Tested in copies of all six maps, each with every step of step two:** branch `collisions`, on top of `next18`. How to scan is in `method/scan.md`.
 
-One window, all of it in this order (a copy of Bigfoot's map with the scripts of `collisions`):
-1. The friend's cage. `Reach.one("Bigfoot", "Full" / "West", { shore = <Game/Shore of f276e316, limit 2.9> })` against the same without `shore`, water high and gone (`sunk = 1`). Read START, LOST, exits. In 683 every survivor begins in one ring at (72, 121), so the guess is: false walls along the banks shut that side off. Not proven.
-2. The monster shut in. In the first test he did not come free in 20 seconds, but that was a peace round, where he is frozen and Game/Stuck leaves him alone. Again without TestPeace, once as a bot and once with a player's body that pushes (TestRole Cryptid).
-3. The X: `through` in PlayAudit has to find it on the map as it is. Then Limbs dry, Limbs, `through` again.
-4. PropMends, Low, ZScan, Reach ON and HELD, Walker with both bodies.
-5. Play: vault at a sprint and from standing, frame by frame, the same thing four times (it closes), out of a vault beside a wall, slip past him after a hit, bots in both roles.
-Then Wendigo (TrainGaps, WayCheck, the train), Yeti (the plane), Krampus, El Silbón, Double, the lobby. After that `method/scan.md`, the list of what stays unvaultable and why, second ways out, Bigfoot's bot rounds.
+**What was wrong, proven**
+- **The friend in a cage, Bigfoot shut in (version 683):** the unseen walls against deep water closed off two pieces of dry bank. 3,944 square studs in the creek pocket for the monster at (-33, 255), 1,420 across the creek for survivors at (-80, 287). With the new `Game/Shore` both are gone. How somebody came to *start* there isn't shown: all starts are fine in both versions.
+- **The big X:** two upright boxes where no trunk is, none on the third trunk. Now 40 of 40 runs into it stop.
+- **The train:** gaps that looked closed are closed.
+
+**What came out**
+- Stuck: a monster shut in by a cage is out after 5 to 9 seconds, a survivor after 3.
+- Vault at a sprint: 17 to 19 studs a second all the way over, 0.38 to 0.62 s. From standing 1.5 s. The fourth time at the same place is refused for 40 s.
+- After a hit a survivor can slip past the monster for about 4 seconds. Without a hit it blocks.
+
+**Open**
+- Two whole bot rounds on Bigfoot's map with 2 and with 4, one with 7, one with 4 without hearing. Then the feet from the side, truck and bridge once with times, a hit in the middle of a task.
+- `DevTools/Unseen` found nothing on the Skinwalker's map. It hasn't run on the other five, and it hasn't been shown a block it must find.
+- Reach HELD: dead ends with one way out. Slipping past after a hit covers them, nobody has gone through the list.
+- Props: costume dolls open at the back, the basket in the air, a wood stack on Krampus' map at (18, -29), Stump1 on Bigfoot's at (-43, -279) shows no prompt at a sprint.
+- Two real players on a real connection.

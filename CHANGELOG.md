@@ -2276,3 +2276,9 @@ One player with bots in test copies, no script errors. **Not in the shared place
 - **Counted in play** (one bot running across, aim up to 4 degrees off): 12 studs 6 of 10, 24 studs 6 of 12, 36 studs 3 of 10, 45 studs 0 of 4 standing still. With the help for phone and controller, up to 6 degrees off: 2 of 6, 3 of 8, 2 of 6. Running straight away at 24: 7 of 8. A bot as Krampus: 9 throws in 230 s, 3 hits (before the change to 28 studs).
 - **Measure it again:** `DevTools/ChainBench`, `B.aim(24, { way = "across", off = 4, lead = 0.7 })`, endless abilities on, TestPeace off, or he can't throw.
 - **Untested:** real thumbs and sticks, real players, the bots' new distance, throwing from behind a tree, Mothman's brackets.
+### 2026-12-29 09:30 ET | bradyf81's Claude (collisions) | Collisions, barriers, vaults and low props, run on all six maps
+- **Branch `collisions`,** each map with all of `StepTwo`, both bodies walking 6,430 ways in total. Details: `method/builds/collisions.md`, how to scan: `method/scan.md`.
+- **Fixed since the last hand-over:** `Limbs` puts no body in a doorway or a passage under seven studs (it had closed the Skinwalker's mill, found before it reached a version). New hiding places keep clear of the Yeti's exits. The lobby scan stopped with an error, it runs now.
+- **New:** `DevTools/Unseen`, solid blocks with nothing drawn where they stand. None on the Skinwalker's map.
+- **Proven:** the unseen walls of version 683 closed off two pieces of bank on Bigfoot's map, gone now.
+- **Untested:** whole bot rounds with this version, two real players, `Unseen` on the other five maps.
