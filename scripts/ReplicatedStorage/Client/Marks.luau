@@ -101,7 +101,7 @@ function Marks.step(dt, who)
 			local x, y = p.X / size.X - 0.5, p.Y / size.Y
 			if ahead and kind then
 				local out = math.sqrt((x * size.X / size.Y) ^ 2 + (y - 0.5) ^ 2) -- from the middle, in heights of the picture
-				clear = math.clamp((out - 0.05) / 0.13, kind == "Final" and 0.6 or 0.3, 1)
+				clear = math.clamp((out - 0.05) / 0.13, kind == "Final" and 0.7 or 0.55, 1) -- 0.3 was next to nothing at 65 m, just when you walk towards it (seen 29 Dec)
 				if work and math.abs(x) < 0.24 and y > 0.52 then -- there is the skill check
 					clear = 0
 				end
