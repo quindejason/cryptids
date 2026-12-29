@@ -3,6 +3,7 @@
      skipped, it is over for everybody.
        Skip.wait(seconds)     Round calls this in place of task.wait. It comes back when the film is over,
                               or earlier when enough players of this round have skipped.
+       Skip.ending(seconds)   the same for the closing film. It is short: whoever says yes goes on watching until enough have
      A player who has left the film: the attribute Skipped on the Player. Client/View says "Waiting" instead of "Cutscene" for them, and
      that is all their screens need. Their body stands where it stood again before the round goes on.
      For the screens, on State: SkipYes and SkipNeed (0 = there is no vote now), and SkipAt = the server's
@@ -15,6 +16,7 @@ local State = ReplicatedStorage.State
 
 local Skip = {}
 local open, yes = false, {}
+local ending = false
 local gone = {} -- player -> { where their body stood, what the world was loaded around }
 
 -- Only the survivors of this round count (Brady, 26 Dec: "monsters vote shouldnt be needed for skiping"). Bots don't, and
@@ -114,12 +116,33 @@ function Skip.wait(seconds)
 	back()
 end
 
+function Skip.ending(seconds)
+	local start = os.clock()
+	table.clear(yes)
+	ending = true
+	State:SetAttribute("SkipAt", 0)
+	while os.clock() < start + seconds and not Dev.cut do
+		open = os.clock() >= start + Config.Skip.After and os.clock() < start + seconds - 1
+		local n, need = count()
+		State:SetAttribute("SkipYes", n)
+		State:SetAttribute("SkipNeed", open and need or 0)
+		if open and need > 0 and n >= need then
+			State:SetAttribute("SkipAt", workspace:GetServerTimeNow())
+			task.wait(Config.Skip.Fade)
+			break
+		end
+		task.wait(0.1)
+	end
+	open, ending = false, false
+	State:SetAttribute("SkipNeed", 0)
+end
+
 ReplicatedStorage.Remotes.SkipVote.OnServerEvent:Connect(function(player, want)
 	local a = Actors.byPlayer(player)
 	if open and want == true and a and not yes[player] then
 		yes[player] = true
 		local n, need = count()
-		if n < need and a.role == "Survivor" then -- else it is over for everybody in a moment
+		if n < need and not ending and a.role == "Survivor" then -- else it is over for everybody in a moment
 			leave(player, a)
 		end
 	end

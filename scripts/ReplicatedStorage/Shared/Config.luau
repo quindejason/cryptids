@@ -34,6 +34,9 @@ Config.Length = { { 6, 9 }, { 7, 10 }, { 8, 12 }, { 9.5, 14 }, { 11, 16 }, { 12,
 -- The vote to skip the opening film: how many have to say yes, when it is offered, how it goes dark.
 Config.Skip = { Share = 0.9, After = 1.5, Fade = 0.7 }
 
+-- The film at the end of a round (Client/Closing) begins with so many seconds of black, with sounds only: the camera is there already, and the lamps and the ground come in.
+Config.ClosingLead = 1.2
+
 -- After the opening film: the card with the year and the name.
 Config.Title = 3.4
 
@@ -410,6 +413,7 @@ Config.Cryptids.ElSilbon = {
 	Win = "They buried his father and gave him back his whistle. He counted once more, and one was missing.",
 	Lose = "In the morning there was a new sack of bones to count.",
 	Closing = 10.5, -- seconds of the closing film: Client/Closings/ElSilbon
+	ClosingLost = 7.6,
 	Deed = true, -- nobody leaves, he is driven out: the end screen says "survived", not "escaped"
 	Film = 57.6, -- Cinema/Films/ElSilbon: both jobs, the bones and the chimes with his tune
 }
@@ -534,6 +538,12 @@ Config.Cryptids.LochNess = {
 -- Film = how many seconds the shots in Client/Films take together.
 function Config.cutsceneSeconds(id)
 	return Config.Cryptids[id].Film + Config.Title
+end
+
+-- How many seconds the film at the end of a round runs after its black: Closing, and ClosingLost where the monster has won
+function Config.closing(id, how)
+	local info = Config.Cryptids[id]
+	return how == "Lost" and info.ClosingLost or info.Closing or 0
 end
 
 -- How much there is to do: so much for everybody in the round, the monster included (Brady, 26 Dec 2026: 1.5 for each, and spread over the whole map so that people explore it).

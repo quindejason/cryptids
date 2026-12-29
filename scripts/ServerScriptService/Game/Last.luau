@@ -8,6 +8,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Actors = require(script.Parent.Actors)
+local Stages = require(script.Parent.Stages)
 local State = ReplicatedStorage.State
 local Effect = ReplicatedStorage.Remotes.Effect
 local C = Config.Last
@@ -32,6 +33,7 @@ function Last:begin(s, ends, now)
 	s.stamina, s.tired = 1, 0
 	s.mods.escape = { add = Config.Survivor.EscapeBoost, untilTime = now + C.Burst }
 	State:SetAttribute("Last", true)
+	Stages.near(State:GetAttribute("Cryptid"), "Lost") -- the round can end any moment now: the ground where its closing film is shot comes in
 	Effect:FireAllClients("Last", s.char, s.name)
 	ends = now + math.clamp(ends - now, C.Least, most())
 	State:SetAttribute("PhaseEnds", workspace:GetServerTimeNow() + ends - now)

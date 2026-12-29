@@ -58,6 +58,7 @@ function Closing.copy(char)
 	for name in m:GetAttributes() do -- or the other scripts take it for a player
 		m:SetAttribute(name, nil)
 	end
+	m:SetAttribute("Copy", true) -- Client/Story doesn't write it into the list
 	for _, d in m:GetDescendants() do
 		if d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("BillboardGui") or d:IsA("Light") or d:IsA("Highlight") or d:IsA("ProximityPrompt") or d:IsA("BallSocketConstraint") then
 			d:Destroy()
@@ -116,7 +117,20 @@ function Closing.play(id, how)
 	local lamps = {}
 	local stage = { map = map }
 	function stage.stays()
-		stays = true
+		stays, View.closing = true, "stays"
+	end
+	function stage.ramp(t, a, b)
+		local k = math.clamp((t - a) / (b - a), 0, 1)
+		return k * k * (3 - 2 * k)
+	end
+	function stage.cues(list) -- { { second, fn }, .. }: each thing once, when its second has come
+		local at = 1
+		return function(t)
+			while list[at] and t >= list[at][1] do
+				list[at][2]()
+				at += 1
+			end
+		end
 	end
 	function stage.at(x, y, z)
 		return map.WorldPivot.Position + V3(x, y, z)

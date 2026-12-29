@@ -286,6 +286,15 @@ RunService:BindToRenderStep("KillCamOwn", Enum.RenderPriority.Camera.Value + 1, 
 end)
 RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, function(dt)
 	local camera, char = workspace.CurrentCamera, View.char()
+	if View.closing then -- the closing film begins with a cut. Going back into its eyes first, the camera flew through the film's first half second (29 Dec 2026)
+		if shot then
+			shot, leftAt, last, own, View.away, KillCam.on = nil, nil, nil, nil, nil, false
+			lit(0)
+		end
+		part(nil, nil, 1)
+		shown(nil, camera, 0)
+		return
+	end
 	local on = char ~= nil and char.PrimaryPart ~= nil and View.role() == "Cryptid" and View.playing() and char:GetAttribute("Killing") == true and not camera:GetAttribute("TestEye")
 	KillCam.on = on or shot ~= nil and os.clock() - (leftAt or os.clock()) < BACK * 0.8 -- the arms before its eyes come back when the camera is nearly there
 	if on then

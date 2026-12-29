@@ -57,7 +57,10 @@ function Lens.step(dt)
 	local phase, survivor, alive = View.phase(), View.role() == "Survivor", View.alive()
 	local want = { dark = 0.5, frost = 0, red = 0, grain = Grain[phase] or 0.07 }
 	Lens.near = 0
-	if View.hunting() then
+	local closing = View.closing -- the closing film: nobody is hurt, cold or near him any more
+	if closing then
+		want.dark, want.grain = 0.6, 0.16
+	elseif View.hunting() then
 		want.dark = 0.72
 		if Eyes.watching then
 			want.grain = 0.2
@@ -89,7 +92,9 @@ function Lens.step(dt)
 		want.dark = 0.85
 	end
 	local me = View.char()
-	if survivor and alive and me:GetAttribute("BeingKilled") and View.State:GetAttribute("Cryptid") == "Wendigo" then
+	if closing then
+		caughtAt, Lens.iced = nil, 0
+	elseif survivor and alive and me:GetAttribute("BeingKilled") and View.State:GetAttribute("Cryptid") == "Wendigo" then
 		caughtAt = caughtAt or os.clock()
 		Lens.iced = frozen(os.clock() - caughtAt)
 		want.red = 0
@@ -111,13 +116,13 @@ function Lens.step(dt)
 	end
 	-- The hit itself (Brady, 26 Dec 2026: "redness on the screen"): red from the edges at once, and it runs off within a second, so
 	-- that the way out can be seen. The faint red that stays says "hurt" (above).
-	local hit = survivor and alive and Lens.hitAt and (os.clock() - Lens.hitAt) / FLASH or 1
+	local hit = survivor and alive and not closing and Lens.hitAt and (os.clock() - Lens.hitAt) / FLASH or 1
 	local flash = hit < 1 and (1 - hit) ^ 1.6 or 0
 	now.red = math.max(now.red, 0.95 * flash)
 	red.ImageColor3 = Color3.fromRGB(120, 8, 4):Lerp(Color3.fromRGB(196, 16, 10), flash)
 	dark.ImageTransparency, frost.ImageTransparency, red.ImageTransparency = 1 - now.dark, 1 - now.frost, 1 - now.red
 	grain.ImageTransparency = 1 - now.grain
-	curtain(dt, View.role() == "Cryptid" and not Eyes.watching and me or nil)
+	curtain(dt, not closing and View.role() == "Cryptid" and not Eyes.watching and me or nil)
 	if os.clock() > moveAt then
 		moveAt = os.clock() + 1 / 18
 		grain.Position = UDim2.fromOffset(-math.random(0, 255), -math.random(0, 255))

@@ -1,7 +1,7 @@
 --[[ How the night in Sallow Fork ends (Client/Closing says what a stage can do). The words under it: Config.Cryptids.Double, Win and Lose.
        Road1..3   a truck with whoever got on it drives out through its gate, and when it is gone somebody stands in the road: win
-       Lost       the truck runs, and everybody stands behind it, ready to go on to the next town. Nobody breathes, and every lamp is in the left hand. They lift
-                  them all at once
+       Lost       the truck runs. It stands before everybody whose shape it has now, with its back to us. One after the other their lamps go on, every one in the
+                  left hand, and nobody breathes. Then all of them look at us, and it turns round
      In Lost the people are copies that breathe and carry a lamp like everybody else, because Bodies, Night and Disguise take them for players. ]]
 local View = require(script.Parent.Parent.View)
 local Sounds = require(script.Parent.Parent.Sounds)
@@ -16,28 +16,9 @@ local function person(stage, char, feet, attributes)
 	if not (hum and char.PrimaryPart) then
 		return nil
 	end
-	local was = char.Archivable
-	char.Archivable = true
-	local m = char:Clone()
-	char.Archivable = was
 	local lamp, called = char:GetAttribute("Lamp"), char:GetAttribute("DisplayName")
-	for name in m:GetAttributes() do
-		m:SetAttribute(name, nil)
-	end
-	for _, d in m:GetDescendants() do
-		if d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("BillboardGui") or d:IsA("Light") or d:IsA("Highlight") or d:IsA("ProximityPrompt") or d:IsA("BallSocketConstraint") then
-			d:Destroy()
-		elseif d:IsA("BasePart") then
-			d.LocalTransparencyModifier, d.CanCollide, d.CanQuery, d.CanTouch, d.Anchored = 0, false, false, false, d == m.PrimaryPart
-		elseif d:IsA("Decal") then
-			d.LocalTransparencyModifier = 0
-		elseif d:IsA("AnimationConstraint") then -- whoever died had let go of them
-			d.Enabled = true
-		end
-	end
+	local m = require(script.Parent.Parent.Closing).copy(char)
 	local copy = m:FindFirstChildOfClass("Humanoid")
-	copy.EvaluateStateMachine, copy.RequiresNeck, copy.BreakJointsOnDeath = false, false, false
-	copy.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	m.Name = "Rider"
 	m:PivotTo(feet * CF(0, copy.HipHeight + m.PrimaryPart.Size.Y / 2, 0))
 	m:SetAttribute("Lamp", lamp)
@@ -132,6 +113,7 @@ function Films.Out(stage) -- nobody is on a truck and still somebody is left: th
 end
 
 function Films.Lost(stage)
+	local ramp = stage.ramp
 	local ground = RaycastParams.new()
 	ground.FilterDescendantsInstances, ground.FilterType, ground.RespectCanCollide = { stage.map, workspace.Terrain }, Enum.RaycastFilterType.Include, true
 	local props = stage.map.Props
@@ -139,40 +121,62 @@ function Films.Lost(stage)
 	clean(stage)
 	truck:SetAttribute("Running", true)
 	local eye = truck:GetPivot() * CF(0, 4.7, 14.5) * CFrame.Angles(0, math.pi, 0) -- its -Z looks back into the hollow
+	local function feet(x, z)
+		local from = eye * CF(x, 1, z)
+		local hit = workspace:Raycast(from.Position, V3(0, -14, 0), ground)
+		return CF(hit and hit.Position or from.Position - V3(0, 4.7, 0)) * eye.Rotation
+	end
 	local all, list = View.actors("Survivor"), {}
 	local first = #all > 4 and math.ceil(#all / 2) or #all -- a person with a lamp is 4 studs wide: up to four side by side, more of them in two rows, each in a gap of the row before
 	for k, char in all do
 		local back = k > first
 		local n, of = back and k - first or k, back and #all - first or first
-		local x = (n - (of + 1) / 2) * 4.7 + (back and of == first and 2.35 or 0)
-		local from = eye * CF(x, 1, back and -1.4 or -5.6 - (k % 2) * 0.6)
-		local hit = workspace:Raycast(from.Position, V3(0, -14, 0), ground)
-		table.insert(list, person(stage, char, CF(hit and hit.Position or from.Position - V3(0, 4.7, 0)) * eye.Rotation, { Mask = true, Faint = 0 }))
+		local x = (n - (of + 1) / 2) * 5.4 + (back and of == first and 2.7 or 0)
+		x += (x >= 0 and 2.2 or -2.2) * (back and 0.5 or 1) -- a gap in the middle: it stands there
+		local m = person(stage, char, feet(x, back and -0.6 or -4.4 - (k % 2) * 0.6), { Mask = true, Faint = 0 })
+		if m then
+			m:SetAttribute("LightOn", false)
+			table.insert(list, m)
+		end
 	end
-	local up, dark = 0, false
+	-- its own shape stands before them with its back to us, as if it counted them
+	local at = feet(0, -11.5).Position
+	local lens = eye * V3(4.6, 1.2, -27)
+	local him = stage.actor(at, at - eye.LookVector * 10)
+	him.pose("Bend")
+	him.settle(1.2)
+	stage.lamp(Color3.fromRGB(160, 184, 224), 30, 1, eye * V3(-9, 9, -20))
+	stage.lamp(Color3.fromRGB(255, 176, 110), 20, 0.8, eye * V3(7, 5, -7))
+	local lit = 0
+	local cue = stage.cues({
+		{ 0.2, function() Sounds.at("DoubleTell", at, 1, 160) end },
+		{ 3.9, function()
+			him.pose("Loom")
+			Sounds.at("DoubleTell", at, 1, 160)
+		end },
+		{ 5.2, function()
+			him.act("Crack")
+			Sounds.at("DoubleRoar", at, 0.9, 300)
+		end },
+	})
+	stage.stays()
 	stage.each(function(t)
-		local k = math.clamp((t - 3) / 0.7, 0, 1)
-		k = k * k * (3 - 2 * k)
-		if k ~= up then
-			if up == 0 then
-				Sounds.at("DoubleTell", truck.PrimaryPart, 1, 120)
-			end
-			up = k
-			for _, m in list do
-				m:SetAttribute("Pitch", 0.5 * k)
-			end
+		cue(t)
+		while list[lit + 1] and t > 1.8 + lit * math.min(0.32, 1.6 / #list) do -- one after the other they light up, all in the same hand
+			lit += 1
+			list[lit]:SetAttribute("LightOn", true)
+			Sounds.at("Switch", list[lit].PrimaryPart, 0.7, 80)
 		end
-		if t > 5.6 and not dark then
-			dark = true
-			Sounds.at("DoubleRoar", truck.PrimaryPart, 0.9, 300)
-			for _, m in list do
-				m:SetAttribute("LightOn", false)
-			end
+		local up = ramp(t, 3.9, 4.6)
+		for _, m in list do
+			m:SetAttribute("Pitch", 0.42 * up)
 		end
-		if t > 6.7 then
-			free(list)
-		end
-		return CFrame.lookAt(eye * V3(4 - 0.5 * t, 1.1, -24 + 1.1 * t), eye * V3(0, 0.6, -4))
+		local turn = math.pi * ramp(t, 3.7, 5)
+		local to = CFrame.lookAt(at * V3(1, 0, 1), lens * V3(1, 0, 1))
+		him.go(at, (to * CFrame.Angles(0, math.pi + turn, 0)).LookVector)
+		him.look(t > 3.8 and lens or nil)
+		local k = ramp(t, 0, 5.4)
+		return CFrame.lookAt(lens:Lerp(at + V3(0, 4.6, 0), 0.14 * k), at + V3(0, 4.2 + 0.4 * k, 0))
 	end)
 end
 
