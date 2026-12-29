@@ -281,3 +281,11 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **The camera attribute `TestEye` only turns and lifts the view near the monster.** To look or listen from somewhere else, move him first (`Dev` remote `"Go", Vector3`), then set it.
 - **A noise that comes from a part sits in that part, not in a `SoundSpot`** (the church bell): a level meter that only looks for `SoundSpot` reads nothing.
 - **Recordings often begin with silence.** Ten of 53 were heard up to a second late. Measure the first 0.3 s of every take.
+
+## From the phone pass (29 Dec 2026)
+- **Studio can play as a phone with real touch:** on the client `StudioDeviceSimulatorService:SetDeviceAsync(id of "iPhone 17 Pro"; ids look like "iphone_7")`, `SetOrientationAsync(Enum.ScreenOrientation.LandscapeLeft)`, `StopSimulationAsync()` to go back. The mouse tool then wants the position on the screen + (62, 20).
+- **A round with peace on stops the monster's own abilities too.** To try a chain, a disguise or a kill, peace has to be off.
+- **A floor that only the client has:** the server fetches the body back after some seconds. Measure in runs of under three seconds.
+- **A test that turns the camera has to turn it from where the eyes really are.** Aimed from the wrong point, the chain "missed" 3 of 3 with nobody at fault but the test.
+- **A builder that `require`s its neighbours fails as a loose copy.** Hang the copy beside them for the run (`StepThree`, "Skinwalker", "ShopThings").
+- **A helper that switches prompts off must not do it for people who stand still**, or a boot next to a dead tree has no prompt any more (`Client/Controls`).

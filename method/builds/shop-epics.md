@@ -65,3 +65,8 @@ Upload the glb files and their pictures; fill the ids into `Specs.<key>.sheets` 
 - Something small and wrong up close beats more fire: a hand on the grate, a lamp that still burns on a dead climber, an eel that looks out of an eye.
 - Hard, broken surfaces unwrap into thousands of islands and waste the sheet: `CALM` in the spec puts even pieces together first (4 to 40 percent of the sheet used); `FINE` gives a small face more triangles and more picture.
 - A thin shell over a hollow gets the picture of its inside baked on its outside. Leave the wall thicker than the bake reaches, and end the hollow above the edge of the hole.
+
+## The drowned one, on the hairless body (29 Dec 2026)
+- `art/source/skinwalker-drowned/`, body 101635400225905, kelp 124988237826156. Straps of kelp on head, back and hips, eels in the ribs, one eye glows. Shop picture `art/ui/products/Drowned.png`. The product (off sale) stays the same. The picture of all six (`Cast.png`) still shows the haired Skinwalker.
+- **Seen in a round** as the one who plays it and as a survivor. Close by it wears its full paint and is brighter than the free one; in the hunt from far away (`Hunt` on its parts, `Client/Living`) it is as dark as the free one, seen side by side under the same lamps.
+- To try a look: `TestLook` on `ServerScriptService.Game` only dresses a bot. For yourself, in a copy: in `Game/Round` change `or not player and look or nil` to `or look`.

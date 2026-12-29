@@ -2451,3 +2451,13 @@ On branch `claude/project-thread-54mlgb`, from `step3` (1cc60304). **Not run in 
 - What failed and what it is now, moment by moment: `plan/LOBBY-FIRST-MINUTES.md`. Changed: `Client/` Hud (waiting card), Teach (`stepLobby`), Purse, Odds, Menu, Story (one line), View (`View.fresh`), `Shared/Lessons` (the rule, five lobby lines, `notes(fresh)`), `Shared/Config` (`Fresh`).
 - **A newcomer sees no boosts and no "Pick your monster" in the odds menu until the first finished round.** The shop is open to them. Back with `Config.Fresh.Offers = true`. No price and no product was changed.
 - Checked: Luau compiles, `tools/lessons_test.py` 270 checks (it had been failing since the monster items went off: brought up to date), shop 723 and choice 13, and pictures from the real code at three sizes. **Not checked:** the real game, a gamepad, real players.
+### 2026-12-29 15:55 ET | bradyf81's Claude (phones) | Three skill checks, touch, canceling, the chain on phones, the hairless Skinwalker
+- **Asked for by Brady, 14:07 to 14:37 ET.** Branch `phone`, commit 2216cd1a, handed to max quality for step 3.
+- **Tasks:** three kinds instead of six, every mission has all three. The needle that had to be kept in a range is gone, the winch is the closing ring. Zones are apart by color and shape. A tap counts anywhere on the screen. Worked-out hand, 12 each: 0 misses at 0.06 s off, 1 at 0.11 s.
+- **Touch:** tap a closet, chest or task; the monster's tap is a blow; run is a toggle; over a fence by itself at a run, on touch only. Keyboard at a run and touch at a walk both stay in front of the fence until the button is pressed (seen).
+- **Vaults:** at a run 18.9 studs/s over the fence against 19.5 before it, at a walk 10.0 against 10.7.
+- **Canceling** only for the chain, the count, the burrow and the disguise, with the ability's own button.
+- **Krampus's chain:** help and brackets on touch (7 of 8, 5 of 8, 4 of 8 at 12, 24, 34 studs, a hand up to 8 degrees off), no hint without somebody to catch.
+- **Skinwalker:** quindejason's body as the free look, the drowned look on it.
+- **Correction:** my note in `MESSAGES.md` headed 15:52 ET was written at 15:39.
+- **Not tested:** a real phone, the count and the burrow canceled, the new kinds at each task of Bigfoot, the Yeti, the Wendigo and El Silbón, his closing scene, real players.

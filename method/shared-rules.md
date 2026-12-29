@@ -5,7 +5,7 @@ Built 28 Dec 2026 after Brady's playtest (`plan/PLAYTEST-RULES-2026-12-28.md`). 
 ## Second ability (tried: the Wendigo's and El Silbón's)
 - **Key:** R, L1 on a gamepad, a button on a phone. `Inputs.Cryptid.Second`, made in `Client/Keys`. F stays free: in a disguise it is the flashlight.
 - **To give a monster one:** `Config.Cryptids.<Id>.Second = { Name, Short, Icon, Cooldown, Tip, .. }` and in `Game/Combat`, at the block `Combat.Second = {}`: `Combat.Second.<Id> = { start, stop, can, bot }`, or `{ use = fn }` if it does its waits by itself (`Game/Scent`). What each one has to return is written there.
-- The button, its wait, "Cancel", the line at the bottom, the remote (`Actions.Second`) and the bots are there already. `Client/Effects` gets `On.Second(monster, id)` when it begins. The line that teaches it: `Do2` in `Client/Cues`.
+- The button, its wait, "Cancel" (only for what is a real choice: `Stops` on its body, set by `Game/Combat`; chain, count, burrow and disguise, Brady 29 Dec 2026), the line at the bottom, the remote (`Actions.Second`) and the bots are there already. `Client/Effects` gets `On.Second(monster, id)` when it begins. The line that teaches it: `Do2` in `Client/Cues`.
 - On its body: `SecondReadyAt`, `CastSecond`. Ready when the hunt begins. The two abilities are always `Config.Apart` (8 s) apart, in both directions.
 - **Renamed:** the second chance of a caught survivor was `Combat.second`. It is `Combat.chance` now.
 
