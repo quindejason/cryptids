@@ -2023,6 +2023,16 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **Not tested:** several real people, a phone, a controller, any sound by ear, the whistle with two real survivors, whole rounds at the new speeds (Bigfoot 16.4, the Yeti 16.6), a hit in the middle of a task on five of the six maps, stop and come back at Krampus's and the Yeti's.
 - **For testers:** `WorkBench.at("BlastingBox")` a few seconds after "Part" says "no BlastingBox tonight": the second part starts later there. Ask again, it isn't a bug in the game.
 
+## 29 Dec 2026, 00:35 ET. Tasks: faster checks, a soft breath, less to do when somebody leaves (Brady's Claude, "tasks and hiding"). On a branch, not played yet
+- **Skill checks about one a second** (before: one in 1.9 s), 16 to 18 in a task and 50 in a final (before 9 and 30), no pause before the next one, each light a quarter of a second long. Brady, 00:21 ET: "a bit slow ... make the skill checks faster, just make more things u need to do, os players arent waiting ... they are a bit harder to do and u fail more which makes the naughty list a better ability". The length of a task stays. All numbers: `Config.Tasks`, `ROOM`, `ONCE`, `SINK`, `KICK` in `Client/Beat`, `n` and the new `per` in `Shared/Jobs`. Bots slip about twice per job now (0.11 a second). What a miss does and how far it carries is unchanged.
+- **A soft breath** (Brady, 00:20 ET: "a bit harsh ... more soft breathing like real breathing rather than animal breathing"; yes to the new one at 00:29 ET): a real person, CC0, `art/source/hiding/soft_breath.py`. The old one was made from numbers, about twice as bright and chopped by a hard tremble: that came from the file, not from how the game plays it. `Client/Breath` hardly changes the speed any more.
+- **When a survivor leaves, there is less to do** (Brady, 00:28 ET: "make sure extra tasks drop if a player leaves, so the tasks stay balanced., but never drop tasks down to being fully complete, always leave one uncompleted if you drop them"): `Anywhere:settle`. Each kind goes down to the number for that many survivors, never below what is done and one more, nor below what somebody is working on or carrying. Places that are too many close by themselves, only ones nobody has begun, with nobody within 45 studs, and one spare of each stays. The dead, those who are away, and leaving once the last work is open change nothing. The boxes on the screen that go away fade, with "Somebody left: 2 fewer to do". For tests: `Dev` command `Leave`.
+- **If the monster's player leaves** the round ends and the survivors win, as before.
+
+## 29 Dec 2026, 00:36 ET. Graded checks and a new Naughty List (Brady's Claude, "tasks and hiding"). On a branch, not played yet
+- **Perfect, Good, Fine, Miss in all six kinds** (Brady, 00:31 and 00:32 ET): worth 1.5, 1.25, 1 and minus a third of a check. This replaces "a miss never costs progress". Table and how: `method/hands-on-tasks.md`. `Client/Beat`, `Client/Work`, `Game/Kit`, `Config.Tasks`.
+- **The Naughty List** (Brady, 00:33 ET: "EVERYONE who missed a skill check within the last 16 seconds gets marked, and i think the cooldown should be like 20 seconds + however long ppl stay marked for, so if u use it and no one gets marked, u js wait 20s"): replaces "whoever slipped last". `Window` 16, `Seconds` 6, `Cooldown` 20 in `Config.Cryptids.Krampus.Second`. He can use it without knowing whether anybody is on it. Whoever slips reads "You are on his list for 16 seconds". The 20 s are not made longer for few survivors, unlike his other waits.
+- The soft breath is approved by Roblox (00:35 ET).
 ### 2026-12-29 00:26 ET | bradyf81's Claude (all six opening films): El Silbón's whistle, one clean recording that glides
 - **Brady, 00:09 ET,** about a sound file of the whistle: the one for close by is "kinda weird and airy as if they are on a bad mic", the others are good; an even fainter one, and the loudness should follow the distance "fluidly". About the new file: "perf".
 - **`Cinema/Whistle`:** `SilbonLoud` at every distance, always pitch 1, 0.16 at 5 studs up to 0.9 at 180, set anew every frame while it sounds. `SilbonSoft` is out of `Shared/Audio`, his kill (`Client/Effects`), his closing film and his opening film use the clean one too.
@@ -2042,6 +2052,12 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **The "sung" line stays,** by 0.5 instead of 0.7, because the night starts lower.
 - **Not run:** Brady is playing on this PC. Recordings were measured in Studio, the mix in a round wasn't.
 
+## 29 Dec 2026, 00:42 ET. Tasks fill by themselves, checks speed them up (Brady's Claude, "tasks and hiding"). On a branch, not played yet
+- Brady, 00:37 to 00:40 ET. Replaces what a check was worth in the entry above. The bar of a task fills by itself in 92 s (4 x 23), and a check fills 7.5, 5 or 3.75 % at once, a miss takes 2.5 %. His first numbers were twice that; with those, 23 s would have meant a check every 3 s. Meant: 23 s with half good, 40 % fine, 10 % perfect; one or two misses a task. Finals: 1 minute with the same mix, 4 minutes by themselves.
+- Nobody has to press. A check that goes by is no miss, the needle lies at the bottom until somebody lifts it and slips only in the red. The line on the screen begins with "Faster:". The bar beside the dial is larger and glides.
+- Who presses nothing for 20 s (was 7) makes room for the next one at a task that only one can do.
+- Bots: 27 s a task (was 19), 1 to 2 slips each (`BOTS_SLIP` 0.057, was 0.11). **That moves the balance, whoever owns it has to measure again.**
+- `Shared/Config` (Tasks), `Shared/Jobs`, `Game/Kit`, `Client/Work`, `Client/Beat`, `DevTools/WorkBench`. Table of times, worked out: `method/hands-on-tasks.md`.
 ### 2026-12-29 00:47 ET | bradyf81's Claude (max quality) | Version 683 saved, "TEST, not ready to publish": whistle, quieter background, soft breath
 - **In the shared place:** the whistle (`89a03a5`), the background levels (`ac658f8`), the soft breath (`8c4cfb4`, piece A of tasks and hiding). Pieces B (somebody leaves) and C (bar, graded checks, Naughty List) are not in, they haven't been tested enough.
 - **Run, one player, no script errors:** Wendigo (beds play at the new values; in a closet the breath goes out and in every 3 s or so, volume 0.13 to 0.29) and El Silbón (whistle 0.9 from 191 studs on, 0.61 at 140).
@@ -2083,3 +2099,41 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **In the repo:** `plan/ROBUX-PRODUCTS.md` (ids, prices, on or off sale, the steps for the publish), icons in `art/ui/products/`, `tools/products_check.py` (compares every id and price in the code with Roblox).
 - **In the code, on the branch only:** ids in `Shared/Looks` and `Config.Pack.Product`; `Shared/Art` has `Art.Shop`, and the picture in the odds menu burns hotter with each boost (`Client/Odds`, `Client/View`).
 - **Tested outside Studio:** `products_check.py` all 20 right; `shop_test` 143 passed, `odds_test` 570,210 passed. **Untested:** anything of it in the running game, no purchase was made.
+### 2026-12-29 01:58 ET | bradyf81's Claude (max quality): Brady's notes from playing 683: screen, speeds, chain, arc, clock
+- **Why:** Brady, 01:30 to 01:38 ET: texts off the screen, things under Discord and the chat, the Skinwalker and the Yeti too fast for their kits, the chain's mark on people he can't see whole or who hide, an orange arc nobody needs, no lost missions because of a clock nobody understands.
+- **Screen:** `Client/Brief` (new) shows both abilities at the start, always inside the screen. `Client/Hud`: mission top right, time top middle, words as high as they need. `Client/Purse`, `Client/Volume`: bottom left. Rule in `ART_DIRECTION.md`.
+- **The orange arc was no noise:** it was the scent the monster got after 45 seconds with nobody within 90 studs. Arc and hint are out, bots keep it. Every noise keeps its own sign.
+- **Speeds** (`Config`): Skinwalker 17 to 15.4, Yeti 16.6 to 15.6, Wendigo 17 to 16.6, Krampus 17 to 16.2, Bigfoot 16.4 to 16.2, El Silbón stays 17.
+- **Chain:** `Chain.open` in `Shared/Chain`, asked by his screen and by the server. The hook also no longer catches somebody on the other side of a wall it flies along.
+- **Clock:** `Game/Clock` (new), `Config.Clock`: 150 s at least for the last part, 60 s more for whoever is leaving at zero, a word to everybody at one minute and ten seconds.
+- **Tested:** the screen in Edit only, with stand-ins for chat and Discord: 800 x 450, 980 x 410, 1300 x 904, 780 x 360 as a phone, both sides, countdown, lobby note. **Untested:** all of it in play, the lobby's menus, the volume panel, the speeds, the chain, the clock.
+
+### 2026-12-29 01:53 ET | bradyf81's Claude (max quality): monsters hear less well, and the Wendigo isn't told who believed him
+(The entry before this one says 01:58. It was written at 01:49.)
+- **Why:** Brady, 29 Dec, 01:49 ET: *"on wendigo it shouldnt have a indicator for like someone beleived u or wtv. Also it seems like onsters hearing is a lil TOO good"*.
+- **The Wendigo's voices:** no ring and no words any more when somebody comes near one, and the ability's text no longer promises it. Looked for other tells (sound, colour, sign): there are none. A survivor who is hit after following a voice still reads "That voice wasn't a person".
+- **Hearing, all six** (`Config.Noise`, studs before and after): running 48 to 36, footsteps 42 to 31, creeping 14 to 6, work 75 to 56, climbing 90, 60, 45, 14 to 68, 45, 34, 10, machines 130 to 98, doors, chests and other sounds of a map 25 % less. **Unchanged:** a missed check 90, the last jobs of a map (heard everywhere), a hider's breath.
+- **Signs for noises:** a direction, no address: up to 22 % of the way beside the spot (40 studs at most), no metres, gone after 2.4 s (3.6 before), a runner makes one every 1.8 s (0.9 before). Work that goes on no longer keeps its sign alight the whole time. A finished task is still told from anywhere, now as such a rough direction.
+- **F2 menu:** a slider "Monster hears".
+- **Untested:** all of it. Bots as the monster don't hear, they look: rounds of bots won't show this change.
+
+### 2026-12-29 01:57 ET | bradyf81's Claude (max quality): the time limit is sized from the new tasks
+- **Numbers from "tasks and hiding":** 7, 9, 11, 12, 13, 14 tasks for 2 to 7 survivors, 23 s each, 26 with six, 28 with seven, the final one about a minute.
+- **Limits** (`Config.Length`, minutes, 2 to 7 survivors): 10, 11, 12, 13, 14, 15. Before: 10, 12, 14, 16, 18, 20. The sum, with 50 s of way to each task, is written above the numbers.
+- **The last survivor** gets 75 s for each open task instead of 50, and 140 s for the way out instead of 60 (`Config.Last`), never more than the round has left.
+- **A sum, not a measurement.** To be checked with rounds of bots at 2, 4 and 7 once the tasks are released for the install.
+
+### 2026-12-29 02:31 ET | bradyf81's Claude (max quality): fairer sight, scent for the whole map, hearing 40 % less, strength by group, shorter time limit, chess men and the lobby's note
+- **Why:** Brady, 29 Dec, 01:58 to 02:27 ET, all quoted in `ART_DIRECTION.md` and `method/shared-rules.md`: monsters see and hear too far, people too little; the scent should show every footprint of 15 seconds in a colour for each survivor; too strong against two; 1.5 tasks for each survivor; black chess men hard to tell apart; the lobby looked as if eight people were needed.
+- **Sight** (`Config.Sight`, `Client/Night`, new `Client/Far`, `Client/Lens`): on a monster's screen people sink into the dark from 60 studs on and are gone at 105, with a lit lamp at 168. Its night eyes are 40 % of what they were, its unseen light 60 %, 1.2 instead of 1.33 times as far in fog and snow. People without a lamp get used to the dark, and see the monster's shape in a little moonlight as far as it sees them; never one that comes unseen, wears a face or is under the snow. The red edge is half as strong.
+- **Scent** (`Game/Scent`, `Client/Scent`): the whole map, 15 s, seven colours that are far apart for every kind of colour blindness, 8 s as before. Wait 38 s (32 before). None while creeping, climbing, in water, nor the last 24 studs to a hiding place.
+- **Hearing** (`Config.Noise.Ear` 0.6): running 29 studs (48 in version 683), work 45 (75), climbing 54, 36, 27, 8, machines 78 (130), walking 25 (42). A missed check stays 90, the last jobs the whole map.
+- **Strength by group** (`Config.Group`, the same for all six, by survivors at the start, 1 to 7): wait after an ability 1.5, 1.5, 1.35, 1.15, 1, 0.88, 0.76; pause after a hit or a miss 1.4, 1.4, 1.25, 1, 1, 0.94, 0.88; speed 0.96, 0.96, 0.975, 1, 1, 1.01, 1.02. The `Few` lists of single monsters are gone. El Silbón's Count waits 20 s (23), Krampus's chain 24 (18).
+- **Time limit** (`Config.Length`): 8, 9, 9.5, 10.5, 11, 12 minutes for 2 to 7 survivors, for 3, 5, 6, 8, 9, 11 tasks.
+- **Chess:** the dark men are slate (`Client/Hall`). **Lobby note:** three large people and five small ones instead of "2/8", and "1 more to start" (`Client/Hud`). The real minimum is 3.
+- **Tested:** the sight in Edit on Bigfoot's map, from both sides at 36 studs: he still sees the person, the person now makes out his shape beside the tree. **Untested:** everything in play, the scent's look, all numbers for strength and time. Bots neither hear nor see like people do.
+### 2026-12-29 02:40 ET | bradyf81's Claude (Skinwalker): the Skinwalker with the long black hair, rebuilt in Blender
+- **Why:** Brady wants it back as the free look (29 Dec, 01:15 ET).
+- **What:** new face, skin and hair, on exactly the bones of quindejason's body, so moves, reach, own view and films stay as they are. His body and files are unchanged. All in `art/source/double/`, notes under "Third body" in `method/builds/double.md`.
+- **Checked:** 239 moments of all moves for limbs inside each other: none.
+- **Untested:** everything in Roblox. Nothing is uploaded and nothing is in the shared place. The scripts for it wait on the branch `haired-skinwalker`. Brady has a picture and a clip, no answer yet.

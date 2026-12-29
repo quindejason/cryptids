@@ -1437,9 +1437,12 @@ function Purse.step()
 	end
 	panel.Visible, peek.Visible, sheet.Visible = lobby and not open and not Hall.busy, watch and not open and not lateCard.Visible and not View.volume, open and shownCard == nil
 	Purse.open = open or Hall.busy -- Client/Odds puts its edge away for both
-	panel.AnchorPoint = Vector2.new(1, View.touch() and 0 or 0.5)
-	panel.Position = View.touch() and UDim2.new(1, -16, 0, 8) or UDim2.new(1, -30, 0.46, 0) -- on a phone at the top: the last pictures stay clear of the jump button
-	peek.Position = UDim2.new(0, 24, View.touch() and 0.38 or 0.43, 0)
+	-- The entries at the right, the odds at the left (Brady, 28 Dec 2026). While watching, the hint is at the bottom left, clear of Roblox's chat and
+	-- of Discord's list of voices, which lie on the upper left (Brady, 29 Dec 2026); on a phone a little above the middle, clear of the thumbstick
+	local touch = View.touch()
+	panel.AnchorPoint = Vector2.new(1, touch and 0 or 0.5)
+	panel.Position = touch and UDim2.new(1, -16, 0, 8) or UDim2.new(1, -30, 0.46, 0) -- on a phone at the top: the last pictures stay clear of the jump button
+	peek.AnchorPoint, peek.Position = Vector2.new(0, touch and 0.5 or 1), touch and UDim2.new(0, 24, 0.38, 0) or UDim2.new(0, 28, 1, -28)
 	for i, e in entries do
 		e.cap.Visible = not View.touch() and (not pad or i == 1)
 		e.setKey(pad and Enum.KeyCode.ButtonY or e.key)

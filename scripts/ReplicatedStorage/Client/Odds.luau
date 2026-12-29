@@ -66,7 +66,8 @@ local function fit()
 		flow.FillDirection, flow.Padding = Enum.FillDirection.Vertical, UDim.new(0, 14)
 		head.Size = UDim2.fromOffset(WIDE, 128)
 		big.TextSize = 76
-		panel.AnchorPoint, panel.Position = Vector2.new(0, 0.5), UDim2.new(0, math.round(34 * scale.Scale), 0.46, 0)
+		-- at the bottom: Roblox's chat and Discord's list of voices lie on the upper left (Brady, 29 Dec 2026)
+		panel.AnchorPoint, panel.Position = Vector2.new(0, 1), UDim2.new(0, math.round(34 * scale.Scale), 1, -math.round(30 * scale.Scale))
 		dusk.Size = UDim2.fromScale(0.44, 1)
 	end
 end

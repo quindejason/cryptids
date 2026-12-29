@@ -11,13 +11,13 @@ bpy.ops.wm.open_mainfile(filepath=out + "/rigged.blend")
 light(kind, 4, 16)
 if kind == "night":                                              # somebody shines a flashlight at it
     t = bpy.data.objects.new("t", bpy.data.lights.new("t", "SPOT"))
-    t.data.energy, t.data.spot_size, t.data.spot_blend, t.location, t.rotation_euler = 2600, .62, .8, (1.6, -14, 4.6), (1.62, 0, .11)
+    t.data.energy, t.data.spot_size, t.data.spot_blend, t.location, t.rotation_euler = 2600, .62, .8, (1.6, -15, 6.0), (1.62, 0, .11)
     bpy.context.scene.collection.objects.link(t)
 rig, B = bpy.data.objects["Rig"], body()
 put_all(rig, B.pose(speed=0))
-row = [shot(out + "/_h%s_%s.png" % (kind, v), v, (0, -.3, 3.75), 8.0, (560, 760)) for v in ("front", "three2", "left", "rear")]
+row = [shot(out + "/_h%s_%s.png" % (kind, v), v, (0, -.3, 4.75), 10.6, (560, 760)) for v in ("front", "three2", "left", "rear")]
 kit.save(out + "/hair_%s.png" % kind, np.concatenate(row, 1)[..., :3])
-row = [shot(out + "/_h%s_%s.png" % (kind, v), *spec.CLOSE[v][:2], 2.6, (750, 750)) for v in ("face", "nape")]
+row = [shot(out + "/_h%s_%s.png" % (kind, v), *spec.NEAR[v]) for v in ("face", "nape")]
 put_all(rig, B.pose(act="Crack", t=1.5))
-row.append(shot(out + "/_h%s_c.png" % kind, "front", (0, -1.6, 6.6), 5.2, (750, 750)))
+row.append(shot(out + "/_h%s_c.png" % kind, "front", (0, -1.0, 8.0), 6.0, (750, 750)))
 kit.save(out + "/hair_%s_close.png" % kind, np.concatenate(row, 1)[..., :3])

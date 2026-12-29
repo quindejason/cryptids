@@ -29,9 +29,16 @@ Built 28 Dec 2026 after Brady's playtest (`plan/PLAYTEST-RULES-2026-12-28.md`). 
 
 ## Light (seen on the Wendigo's map)
 - Every hunt is 0.22 darker (`DARKER` in `Client/Night`). With the flashlight on, survivors see 1.4 times further (`Config.Sight.Torch`).
+- **Seeing is fair at night** (Brady, 29 Dec, `Config.Sight`): on a monster's screen people sink into the dark from 60 studs on and are gone at 105, with a lit lamp at 168 (`Client/Far`). People whose lamp is off get used to the dark, and see the monster's shape as far as it sees them. A new monster gets this by itself.
 
 ## Rounds (tried: hidden clock not)
-- `Config.Length`: minutes by the size of the lobby. Survivors see no clock, the monster wins when it runs out. No task before the monster is out.
+- **How strong a monster is against how many** (Brady, 29 Dec): `Config.Group`, by survivors at the start, the same for all monsters: the wait after an ability (`Rest`), the pause after a hit or a miss (`After`), the speed (`Pace`). 1 with five. Use `Config.rest(id, seconds, survivors)` for a new ability; no list of its own for a monster any more.
+- `Config.Length`: minutes by the size of the lobby, 8 with two survivors to 12 with seven, worked out from the number and length of the tasks. Change the tasks, and this has to be worked out again. Survivors see no clock, the monster wins when it runs out. No task before the monster is out.
+- **The end of the clock** (`Game/Clock`, `Config.Clock`, 29 Dec): the last part of a mission always has at least 150 s. Whoever is at a way out at zero may finish, 60 s at the most. Everybody is told at one minute and at ten seconds. Written, not run yet.
+- **Monsters hear 40 % less far** (Brady, 29 Dec: "it seems like onsters hearing is a lil TOO good", then "the sound hearing has crazy range on it icl"): `Config.Noise.Ear` 0.6 on every noise of the survivors, sound and sign alike, through `View.ear(range)`. Not on a missed check (90 studs), the last jobs (whole map) and the breath of a hider (14). A sign is a direction: up to 22 % of the way beside the spot, no metres, gone after 2.4 s; a runner makes one every 1.8 s. `exact = true` in `Cues.heard` for what may stand on the spot. F2 slider "Monster hears".
+- **Nobody is told that a trick worked** (Brady, 29 Dec, on the Wendigo's voices: "it shouldnt have a indicator for like someone beleived u"). The monster has to see it in what people do.
+- **Speeds follow the kit** (Brady, 29 Dec: the Yeti and the Skinwalker were too fast for what they can do): El Silbón 17, Wendigo 16.6, Bigfoot and Krampus 16.2, Yeti 15.6, Skinwalker 15.4. A survivor sprints 19.5 and jogs 13.5 without breath. First values, not measured yet. Reasons: above Bigfoot's `Speed` in `Config`.
+- **Krampus's chain** marks only somebody he sees from head to foot, with nothing in the way of the pull, never anybody hiding (`Chain.open` in `Shared/Chain`; the server asks the same).
 - **Every task is press once, then skill checks** (Brady, 28 Dec, evening): `n`, `game` and `tap` in `Shared/Jobs`, all times in `Config.Tasks`. A mistake is heard and costs about a second. `method/hands-on-tasks.md`.
 - **Big lobbies:** more tasks, never longer ones (`long = true` in `Anywhere.new` is gone since 28 Dec: Brady wants every task at 15 to 25 s). Up to `Config.Stun.Gift` survivors each begin with a flare.
 - **How many jobs of each kind:** `COUNT` in `Game/Anywhere`, by survivors 1 to 7: 2, 3, 4, 5, 5, 5, 5. A map with `each` or `most` counts for itself. The map needs one place more than that of each kind.

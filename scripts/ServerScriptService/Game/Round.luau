@@ -9,6 +9,7 @@ local Avatars = require(script.Parent.Avatars)
 local Actors = require(script.Parent.Actors)
 local Bots = require(script.Parent.Bots)
 local Calls = require(script.Parent.Calls)
+local Clock = require(script.Parent.Clock)
 local Combat = require(script.Parent.Combat)
 local Breath = require(script.Parent.Breath)
 local Dev = require(script.Parent.Dev)
@@ -186,10 +187,10 @@ local function play(id)
 	Purse.begin()
 	Remotes.Effect:FireAllClients("Released")
 	ends = os.clock() + Config.Times.Hunt
-	local last = Last.new(kit, State:GetAttribute("Survivors"))
+	local last, clock = Last.new(kit, State:GetAttribute("Survivors")), Clock.new(kit)
 	while os.clock() < ends and not winner and not Dev.cut do
 		task.wait(0.1)
-		ends = last:step(ends, os.clock())
+		ends = clock:step(last:step(ends, os.clock()), os.clock())
 	end
 	if kit.finished and not Dev.cut then -- the clock ran out during the ending
 		while not winner and coroutine.status(scenario) ~= "dead" do
@@ -646,9 +647,9 @@ function Actions.Box(a, slot) -- Client/Boxes: take what lies there, or close it
 		kit.boxes:asked(a, slot)
 	end
 end
-function Actions.Work(a, what) -- Client/Work: a step is done, a check was met, a hand slipped, or they stop
+function Actions.Work(a, what, grade) -- Client/Work: a check was met and how well, a hand slipped, or they stop
 	if a.work then
-		a.work.asked(a, what)
+		a.work.asked(a, what, grade)
 	end
 end
 function Actions.Drop(a)

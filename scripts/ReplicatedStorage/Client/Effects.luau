@@ -75,6 +75,7 @@ function On.Quiet(position)
 	end
 end
 function On.Sound(name, position, volume, range, speed, says)
+	range = View.ear(range)
 	local p = Sounds.at(name, position, volume, range, speed)
 	if says then
 		for old in works do
@@ -110,13 +111,11 @@ function On.Blink(look)
 	end
 end
 
--- Only the monster sees this, however far away it is. text: a job is done there. Without: somebody went to look who called (the Wendigo's voices)
-function On.Ripple(position, text)
-	Cues.heard(position, text or "Somebody believed it", 1e4, { near = 0, ring = 44 })
-end
-
-function On.Scent(way)
-	Senses.scent(way)
+-- Only the monster sees this, however far away it is: a job is done there. exact: a last job of the map, everybody knows where that is.
+-- Until 29 Dec 2026 the Wendigo also read here that somebody had believed one of his voices. Brady: "on wendigo it shouldnt have a indicator for like someone
+-- beleived u". He has to see it in what they do.
+function On.Ripple(position, text, exact)
+	Cues.heard(position, text, 1e4, { near = 0, ring = 44, exact = exact })
 end
 
 function On.Released()
@@ -293,7 +292,7 @@ end
 function On.Vault(char, kind)
 	if not mine(char) and rootOf(char) then
 		require(script.Parent.Vault).sound(rootOf(char), kind)
-		Cues.heard(rootOf(char).Position, View.Config.Noise.Climb[1], View.Config.Survivor.Vault.Heard[kind], { key = char })
+		Cues.heard(rootOf(char).Position, View.Config.Noise.Climb[1], View.ear(View.Config.Survivor.Vault.Heard[kind]), { key = char })
 	end
 end
 
@@ -732,12 +731,9 @@ function On.ChainOver(monster, victim, how) -- "snap", "let" (he let go, or a fl
 end
 
 -- He reads who is on his list (Game/Naughty): the roll in his hand and his bells are Client/Naughty.
-function On.Naughty(monster, name, ends, who)
+function On.Naughty(monster, name, ends) -- the sign that says where to look for each of them: Client/Cues, stepMarked
 	if rootOf(monster) then
 		Naughty.read(monster, name, ends)
-	end
-	if mine(monster) and rootOf(who) then -- he sees them glow through walls. The sign says where to look, also when they are behind him
-		Cues.heard(rootOf(who).Position, name, 1e4, { near = 0, key = "List", part = rootOf(who), stay = ends - workspace:GetServerTimeNow() })
 	end
 end
 

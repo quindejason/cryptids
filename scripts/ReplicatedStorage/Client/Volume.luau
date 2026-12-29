@@ -182,7 +182,9 @@ RunService.PreRender:Connect(function()
 		cap.Visible = not touch
 		setKey(gamepad and Enum.KeyCode.DPadLeft or "V")
 		sign.ImageTransparency = open and 0 or 0.4
-		panel.Position = UDim2.new(0, 24, touch and 0.47 or 0.43, 0) -- on a phone what is to be done reaches further down
+		-- above the survivor's row of tools, clear of the chat and of Discord on the upper left (Client/Hud). On a phone above the thumbstick
+		panel.AnchorPoint = Vector2.new(0, touch and 0.5 or 1)
+		panel.Position = touch and UDim2.new(0, 24, 0.43, 0) or UDim2.new(0, 28, 1, -44 - 104 * math.clamp(math.min(workspace.CurrentCamera.ViewportSize.Y / 720, workspace.CurrentCamera.ViewportSize.X / 1000), 0.5, 1.8))
 	end
 	local chosen = sliders[GuiService.SelectedObject]
 	if not chosen then

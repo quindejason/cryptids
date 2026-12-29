@@ -7,6 +7,8 @@ local HandLamp = require(script.Parent.HandLamp)
 local Swarm = require(script.Parent.Swarm)
 local Film = require(script.Parent.Film)
 local Eyes = require(script.Parent.Eyes)
+local Far = require(script.Parent.Far)
+local Score = require(script.Parent.Score)
 local Sounds = require(script.Parent.Sounds)
 local Config = require(game:GetService("ReplicatedStorage").Shared.Config)
 local Storm = require(game:GetService("ReplicatedStorage").Shared.Storm)
@@ -72,6 +74,12 @@ local DARKER = 0.22
 -- A monster has no flashlight: under a roof its eyes get used to the dark, or a room is black for it (28 Dec 2026). Slowly, and gone at once outside
 local ROOM = 0.7
 local under = { at = 0, roof = false, much = 0 }
+-- People's eyes get used to the night as long as their own lamp is off, slowly, and lose it at once in a light: moon and sky count for more, the picture opens a little,
+-- and what is close has a shape (Config.Sight; Brady, 29 Dec 2026, with a picture from both sides: "it doesnt seem fair")
+local used = 0
+local function more(c, times)
+	return Color3.new(math.min(1, c.R * times), math.min(1, c.G * times), math.min(1, c.B * times))
+end
 local shown, look
 local rain, storm = nil, nil
 local gust = 0
@@ -190,6 +198,22 @@ end
 
 -- A SpotLight is weak right in front of itself: at 16 studs the torch showed Bigfoot well, at 9 he was a black wall, and nobody could see his arms go up.
 -- So a small light goes ahead of the lens when a monster stands in the beam, the brighter the closer it is.
+-- The monster's shape on people's screens: a little moonlight on it, on the side you see, as far as it makes out you (Client/Far), and fading with the distance in the
+-- same way. Never on one that comes unseen (Score.secret), that wears a face, or that is under the snow.
+local moonLight = View.make("PointLight", { Range = 17, Brightness = 0, Color = rgb(150, 172, 214), Shadows = false },
+	View.make("Part", { Name = "MoonOn", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = Vector3.one * 0.1 }, workspace))
+local function moonOn(m, eye, dt)
+	local at = m and not m:GetAttribute("Masked") and not m:GetAttribute("Burrow") and m.PrimaryPart
+	local much = 0
+	if at then
+		local to = (eye - at.Position) * Vector3.new(1, 0, 1)
+		much = Config.Sight.Shape * (look.near or 1) * (1 - now.dawn) * (1 - Far.shape(to.Magnitude))
+		to = to.Magnitude > 1 and to.Unit or Vector3.xAxis
+		moonLight.Parent.CFrame = CFrame.new(at.Position + Vector3.new(0, 6.5, 0) + to * 4 + to:Cross(Vector3.yAxis) * 3)
+	end
+	moonLight.Brightness = View.ease(moonLight.Brightness, much, 3, dt)
+	moonLight.Enabled = moonLight.Brightness > 0.01
+end
 local glow = View.make("Part", { Name = "TorchGlow", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Transparency = 1, Size = Vector3.one * 0.1 }, nil)
 local glowLight = View.make("PointLight", { Range = 16, Brightness = 0, Color = rgb(255, 236, 204), Shadows = false }, glow)
 local GLOW = 1.3
@@ -497,8 +521,21 @@ function Night.step(dt)
 	end
 	local clearer = monster and math.log(Config.Sight.More) / FADES or 0
 	local own = role == "Survivor" and View.char()
-	if own and own:GetAttribute("LightOn") and own:GetAttribute("Alive") and View.hunting() and not Eyes.shot then -- its beam goes further than the air lets anybody see
+	local lit = own and own:GetAttribute("LightOn")
+	if lit and own:GetAttribute("Alive") and View.hunting() and not Eyes.shot then -- its beam goes further than the air lets anybody see
 		clearer = math.log(Config.Sight.Torch) / FADES
+	end
+	local bare = own and not lit and View.hunting() and not Eyes.shot and not look.indoors
+	local was = used
+	used = View.ease(used, bare and 1 or 0, bare and 0.8 or 5, dt)
+	if monster and now.hunger <= 0.004 then
+		grade.Contrast = look.contrast - 0.5 * Config.Sight.Soft
+	end
+	if used > 0.004 or was > 0.004 then
+		local times = 1 + (Config.Sight.Moon - 1) * (used > 0.004 and used or 0) * (1 - now.dawn)
+		grade.Contrast = look.contrast - Config.Sight.Soft * used -- a hard picture turns whatever is dim into nothing
+		Lighting.Ambient = more(look.ambient:Lerp(rgb(74, 78, 92), now.dawn), times)
+		Lighting.OutdoorAmbient = more(look.outdoor:Lerp(rgb(126, 128, 142), now.dawn), times)
 	end
 	local thick = look.density - clearer
 	if look.storm then
@@ -518,7 +555,8 @@ function Night.step(dt)
 	end
 	glare.much = View.ease(glare.much, glare.want, 2.2, dt)
 	under.much = View.ease(under.much, monster and under.roof and ROOM or 0, under.roof and 1.6 or 5, dt)
-	local open = look.exposure + (monster and (look.eyes or 0.6) * (1 - 0.8 * now.dawn) or 0) + under.much - (shot and 0 or dim)
+	local sees = monster and (look.eyes or 0.6) * Config.Sight.Eyes or Config.Sight.Dark * used
+	local open = look.exposure + sees * (1 - 0.8 * now.dawn) + under.much - (shot and 0 or dim)
 	open -= math.max(0, open - (monster and HUNTS or BESIDE)) * glare.much
 	now.exposure = Eyes.shot and look.exposure or View.ease(now.exposure, open, 4, dt)
 	-- The Wendigo hungers: the colours go, the storm sinks into the dark, and what is left is breath (Client/Breath)
@@ -560,10 +598,14 @@ function Night.step(dt)
 		storm:step(camera, dt, gust)
 	end
 
-	nightEye.Enabled, nightNear.Enabled = monster, monster
+	nightEye.Enabled, nightNear.Enabled = monster, monster or used > 0.02
 	if monster then -- first light is light enough
-		monsterEyes(camera.CFrame, (look.near or 1) * (1 - 0.9 * now.dawn), look.storm, dt)
+		monsterEyes(camera.CFrame, (look.near or 1) * Config.Sight.Glow * (1 - 0.9 * now.dawn), look.storm, dt)
+	elseif used > 0.02 then
+		nightNear.Parent.CFrame = camera.CFrame * CFrame.new(0, 2.5, 1)
+		nightNear.Brightness = Config.Sight.Near * (look.near or 1) * used * (1 - now.dawn)
 	end
+	moonOn(role == "Survivor" and not Score.secret() and View.cryptid() or nil, camera.CFrame.Position, dt)
 
 	local seen = {}
 	local mine = View.face() or View.char()

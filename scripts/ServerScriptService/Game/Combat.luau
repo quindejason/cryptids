@@ -19,7 +19,7 @@ local Effect = ReplicatedStorage.Remotes.Effect
 local Combat = { live = false, crowd = {} } -- crowd: people who aren't actors, the townspeople (Game/Crowd)
 
 -- Hits walls, floors and furniture, but nobody in the round.
-local function cast(from, direction)
+local function solid() -- everything somebody can't walk through. The people themselves don't count
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	local ignore = {}
@@ -31,10 +31,17 @@ local function cast(from, direction)
 	end
 	params.FilterDescendantsInstances = ignore
 	params.RespectCanCollide = true
-	return workspace:Raycast(from, direction, params)
+	return params
+end
+local function cast(from, direction)
+	return workspace:Raycast(from, direction, solid())
 end
 
 Combat.cast = cast
+
+local function after() -- how long a hit and a miss cost him, against so many (Config.Group)
+	return Config.group("After", State:GetAttribute("Survivors"))
+end
 
 -- Where a monster looks and bites from. One that swims walks along the bed, but its neck stands four studs out of the water.
 local function mouth(a)
@@ -230,7 +237,7 @@ local function startKill(c, s)
 		if not Combat.live then
 			return
 		end
-		c.attackAt = os.clock() + Config.Kill.Cooldown
+		c.attackAt = os.clock() + Config.Kill.Cooldown * after()
 		setReady(c, "AttackReadyAt", c.attackAt)
 		if again then
 			Combat.chance:take(c, s)
@@ -293,8 +300,8 @@ local function hurt(c, s, w)
 	s.slowUntil = 0
 	s.mods.hurt = { add = H.Boost, untilTime = now + H.BoostSeconds }
 	c.mods.pounce = nil
-	c.slowMissUntil = now + H.Slow
-	c.attackAt = now + H.Rest
+	c.slowMissUntil = now + H.Slow * after()
+	c.attackAt = now + H.Rest * after()
 	setReady(c, "AttackReadyAt", c.attackAt)
 	local id = c.char:GetAttribute("CryptidId")
 	Effect:FireAllClients("Hurt", c.char, s.char, Impact.aim(c.root, s.root, w and w.S, w and w.at, id))
@@ -347,8 +354,9 @@ end
 
 local KILL = { Cooldown = 0, Slow = 0 }
 local function missed(c) -- what a blow into the air costs it
-	KILL.Cooldown, KILL.Slow = Config.Kill.MissCooldown, Config.Kill.MissSlow
-	return Config.Cryptids[c.char:GetAttribute("CryptidId")].Miss or KILL
+	local m, k = Config.Cryptids[c.char:GetAttribute("CryptidId")].Miss, after()
+	KILL.Cooldown, KILL.Slow = (m and m.Cooldown or Config.Kill.MissCooldown) * k, (m and m.Slow or Config.Kill.MissSlow) * k
+	return KILL
 end
 
 -- A blow is no way to travel (Brady, 28 Dec 2026: the lunge was faster than walking). Whatever it has gained on its own legs with a blow into the air it stands
@@ -361,7 +369,7 @@ local function spent(c, S, now, m)
 	if from then
 		local took = now - from.t + (S.slide or 0)
 		local far = ((c.root.Position - from.at) * FLAT).Magnitude + (S.slide and 21 * S.slide / 2.4 or 0) -- the slide only begins now (Swings.slide)
-		local pace = Config.Cryptids[c.char:GetAttribute("CryptidId")].Speed
+		local pace = Config.Cryptids[c.char:GetAttribute("CryptidId")].Speed * Config.group("Pace", State:GetAttribute("Survivors"))
 		local whole = took + slow -- in this time it would have walked so far
 		local over = far + pace * 0.5 * slow - pace * Config.Kill.Travel * whole
 		if over > 0 then -- 0.5: how fast it is while slowed (Actors.step)
@@ -1091,12 +1099,16 @@ end
 
 function Abilities.Krampus(c, value)
 	local A = Config.Cryptids.Krampus.Ability
+	local head = c.char:FindFirstChild("Head")
+	local function open(s, loose) -- the same question his own screen asks before it shows the brackets (Shared/Chain)
+		return not s.hidden and Chain.open(head and head.Position or c.root.Position + Vector3.new(0, 3, 0), c.root.Position, s.root.Position, solid(), loose)
+	end
 	local target
 	local who = type(value) == "table" and value.who
 	for _, s in Actors.survivors() do
 		if s.char == who and not s.beingKilled and not s.hidden and not s.taken then
 			local distance, dot = facing(c, s)
-			if distance <= A.Range + 10 and dot > 0.5 and clearView(c, s) then -- where he saw them was a moment ago
+			if distance <= A.Range + 10 and dot > 0.5 and open(s, true) then -- where he saw them was a moment ago
 				target = s
 			end
 		end
@@ -1109,7 +1121,7 @@ function Abilities.Krampus(c, value)
 			end
 		end
 		target = Chain.pick(c.root.Position, c.root.CFrame.LookVector, people, A, function(p)
-			return clearView(c, p[1])
+			return open(p[1])
 		end)
 	end
 	local function says(s, what, seconds) -- Client/Warn
@@ -1136,7 +1148,7 @@ function Abilities.Krampus(c, value)
 				end
 				return
 			end
-			if target and not target.beingKilled and clearView(c, target) then
+			if target and not target.beingKilled and open(target, true) then
 				seen = os.clock()
 			elseif target and os.clock() - seen > 0.2 then -- behind something
 				says(target, "Broken", 1.6)
@@ -1166,8 +1178,8 @@ function Abilities.Krampus(c, value)
 			local least
 			for _, s in Actors.survivors() do
 				if not s.beingKilled and not s.aboard and not s.hidden and not s.taken then
-					local near = Chain.passes(at, to, s.root.Position)
-					if near < Chain.Near and (not least or near < least) then
+					local near, by = Chain.passes(at, to, s.root.Position)
+					if near < Chain.Near and (not least or near < least) and not cast(by, s.root.Position - by) then -- not through a wall it flies along
 						hit, least = s, near
 					end
 				end

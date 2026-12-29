@@ -1,6 +1,6 @@
 --[[ The quiet part of the screen (Brady's note of 26 Dec, method/el-silbon-design.md). The same for every monster, in ivory letters:
        a dot in the middle · one line that fits the moment, with its key in a thin outline · a wide title when the hunt begins ·
-       a small sign where the monster heard something, with how far it is. The sign stays where the noise was and fades. It never follows anybody.
+       a small sign near where the monster heard something: a direction, no address (Config.Noise.Rough). It stays there and fades. It never follows anybody.
      Cues.title(text)                    a title that is gone after a second and a half
      Cues.heard(position, words, range, o)  a ring and the word. Only a monster sees it, and only within the range in which it is also heard. There is no ring without a
                                          word, and no word without a ring. o.key: whoever or whatever made it. Their next noise takes the place of the old sign, so one
@@ -141,7 +141,7 @@ local function moment(char, id)
 	end
 	wasReading = reads > 0
 	if reads > 0 then
-		return "Second", char:GetAttribute("Named") or "Gone", "On the list", math.clamp(reads / info.Second.Seconds, 0, 1), false, true
+		return "Second", char:GetAttribute("Named") or "Nobody", "On the list", math.clamp(reads / info.Second.Seconds, 0, 1), false, true
 	end
 	if char:GetAttribute("Masked") then -- the Skinwalker as somebody else: to hit anybody it jumps out of them
 		local danger = Faces.danger()
@@ -175,7 +175,7 @@ local function moment(char, id)
 		end
 		return "Ability", Do[id] or info.Ability.Name
 	end
-	if info.Second and (id ~= "Krampus" or char:GetAttribute("Listed")) and (char:GetAttribute("SecondReadyAt") or 0) <= t and (used[id .. "2"] or 0) < LEARNED then
+	if info.Second and (char:GetAttribute("SecondReadyAt") or 0) <= t and (used[id .. "2"] or 0) < LEARNED then
 		return "Second", Do2[id] or info.Second.Name
 	end
 	return nil
@@ -183,7 +183,8 @@ end
 
 ---------------------------------------------------------------- where it heard something
 local heard = {}
-local STAY = 3.6
+local Noise = View.Config.Noise
+local STAY = Noise.Stay
 local Hot = Color3.fromRGB(255, 122, 84) -- the colour he sees marked people in (Client/Senses)
 function Cues.heard(position, text, range, o)
 	o = o or {}
@@ -194,12 +195,14 @@ function Cues.heard(position, text, range, o)
 	if far > range or far < (o.near or 9) then
 		return
 	end
-	if not o.seen then
-		Senses.ring(position, o.ring or 16)
+	local from = position
+	if not (o.seen or o.exact) then -- a direction, no address: it stands beside the spot, the further away the more (Config.Noise.Rough)
+		local off, turn = math.min(far * Noise.Rough, Noise.Off) * (0.5 + 0.5 * math.random()), math.random() * math.pi * 2
+		position += Vector3.new(math.cos(turn), 0, math.sin(turn)) * off
 	end
 	for i = #heard, 1, -1 do -- somebody works at a machine: the place says one thing, not "A winch" and "A machine" on top of each other. The word for the work wins
 		local h = heard[i]
-		if (h.at - position).Magnitude < 8 and h.key ~= o.key then
+		if (h.from - from).Magnitude < 8 and h.key ~= o.key then
 			if o.under then
 				return
 			elseif h.under then
@@ -215,10 +218,12 @@ function Cues.heard(position, text, range, o)
 		end
 	end
 	for _, h in heard do
-		if not o.key and h.text == text and (h.at - position).Magnitude < 14 then -- the same thing goes on: the old sign stays where it is
-			h.since = math.max(h.since, os.clock() - 0.5)
+		if not o.key and h.text == text and (h.from - from).Magnitude < 14 then -- the same thing goes on: the old sign fades as it is, and the next noise after that makes a new one
 			return
 		end
+	end
+	if not o.seen then
+		Senses.ring(position, o.ring or 16) -- with the word, never without it
 	end
 	local box = View.group(gui, Middle, UDim2.new(), UDim2.fromOffset(240, 64), 0.74)
 	box.Visible = false -- until stepHeard has put it in its place: for one picture it flashed in the corner of the screen, cut off
@@ -229,9 +234,9 @@ function Cues.heard(position, text, range, o)
 		arcs[i] = View.make("UIStroke", { Color = o.seen and Hot or View.Bone, Thickness = 1.5 }, ring)
 	end
 	table.insert(heard, {
-		key = o.key, under = o.under, seen = o.seen, part = o.part, stay = o.stay or STAY, box = box, arcs = arcs, at = position, text = text, since = os.clock(), faint = 0.3 * far / range, -- far away is fainter
+		key = o.key, under = o.under, seen = o.seen, part = o.part, stay = o.stay or STAY, box = box, arcs = arcs, at = position, from = from, text = text, since = os.clock(), faint = 0.3 * far / range, -- far away is fainter
 		words = View.say(box, 17, { Position = UDim2.fromOffset(0, 26), Size = UDim2.new(1, 0, 0, 20), Text = text, TextWrapped = false }),
-		far = View.tag(box, 14, { Position = UDim2.fromOffset(0, 46), Size = UDim2.new(1, 0, 0, 16), Text = math.max(5, math.round(far / 3.2 / 5) * 5) .. " m" }),
+		far = View.tag(box, 14, { Position = UDim2.fromOffset(0, 46), Size = UDim2.new(1, 0, 0, 16), Text = o.seen and math.max(5, math.round(far / 3.2 / 5) * 5) .. " m" or "" }),
 	})
 	if o.seen then
 		heard[#heard].words.TextColor3 = Hot
@@ -260,7 +265,7 @@ local function stepMarked(char)
 		if sign then -- the same one, for longer (the count says it again and again), or no longer
 			sign.stay = os.clock() - sign.since + math.max(0, til - t)
 		elseif til > t + 0.4 and s:GetAttribute("Alive") then
-			local text = (char:GetAttribute("Reading") or 0) > t and char:GetAttribute("Named") or "Marked"
+			local text = (char:GetAttribute("Reading") or 0) > t and s:GetAttribute("OnList") or "Marked"
 			Cues.heard(root.Position, text, 1e4, { key = s, part = root, stay = til - t, near = 0, seen = true })
 		end
 	end
@@ -333,7 +338,7 @@ local function stepHeard()
 		h.up = h.up and h.up + (up - h.up) * 0.2 or up
 		h.x, h.y = x, y - up
 		h.box.Position = UDim2.new(0.5, x, 0.5, y - h.up)
-		local clear = math.max(h.faint, 1 - math.clamp(age / 0.15, 0, 1), math.clamp((age - h.stay + 2.4) / 2.4, 0, 1))
+		local clear = math.max(h.faint, 1 - math.clamp(age / 0.15, 0, 1), math.clamp((age - h.stay + 1.8) / 1.8, 0, 1))
 		h.words.TextTransparency, h.far.TextTransparency = hush and 1 or clear, hush and 1 or 0.25 + 0.75 * clear
 		for n, a in h.arcs do
 			a.Transparency = math.min(1, clear + (n == 2 and 0.35 or 0))
