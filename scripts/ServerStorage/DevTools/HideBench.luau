@@ -8,6 +8,7 @@
                 T.monster("Wendigo")      a blow, both abilities, do the bots begin to work
                 T.solid("Wendigo")        you are the monster and walk against one place of every kind, from the front, the back and both sides
                 T.lost()                  the curled-up person of the Wendigo, from lying to walking away
+                T.tasks("Wendigo", "Buried")     how many tasks and how far, with 2 and 7, and one begun while the monster sleeps
                 T.walls(id)               which prompts can be used through a wall: standing points round every one
      Answers: ReplicatedStorage.BenchLog.Value, ends with ALL DONE. ]]
 local T = {}
@@ -299,12 +300,17 @@ function T.monster(id)
 			local me = player.Character
 			for _, key in { "Ability", "Second" } do
 				task.wait(4)
+				local names = { "Casting", "CastSecond", "Burrow", "AbilityReadyAt", "SecondReadyAt" }
+				local was = {}
+				for _, a in names do
+					was[a] = me:GetAttribute(a) or false
+				end
 				R.key(key, "Cryptid")
 				local from, seen = os.clock(), {}
 				while os.clock() - from < 3.5 do
-					for _, a in { "Casting", "CastSecond", "Burrow", "AbilityReadyAt", "SecondReadyAt" } do
+					for _, a in names do
 						local v = me:GetAttribute(a)
-						if v and not table.find(seen, a) and (type(v) ~= "number" or v > workspace:GetServerTimeNow()) then
+						if v and v ~= was[a] and not table.find(seen, a) and (type(v) ~= "number" or v > workspace:GetServerTimeNow()) then
 							table.insert(seen, a)
 						end
 					end
@@ -411,6 +417,74 @@ function T.lost()
 			return table.concat(out, "\n") .. R.errors()
 		end,
 	})
+end
+
+local function signs()
+	local out = {}
+	for _, g in player.PlayerGui:GetDescendants() do
+		if g:IsA("BillboardGui") and g.Name == "Marker" and g.Enabled then
+			table.insert(out, g.Adornee and g.Adornee.Name or "?")
+		end
+	end
+	return #out .. " signs (" .. table.concat(out, ", ") .. ")"
+end
+-- With 2 and with 7 survivors: how many tasks, and how far from the start they lie in a straight line. Then one begun while the monster still sleeps (job: see WorkBench)
+function T.tasks(id, job)
+	local R, H, B, dev = bench()
+	local list = {}
+	for _, n in { 2, 7 } do
+		table.insert(list, function()
+			H.round(id, "Survivor", n, true)
+			local me = player.Character.PrimaryPart.Position
+			local far, near = {}, 0
+			for _, d in workspace.ActiveMap:GetDescendants() do
+				if d:IsA("ProximityPrompt") and d:GetAttribute("Job") then
+					local part = d:FindFirstAncestorWhichIsA("BasePart")
+					local studs = part and ((part.Position - me) * FLAT).Magnitude or 0
+					near += studs < 140 and 1 or 0
+					table.insert(far, math.round(studs))
+				end
+			end
+			table.sort(far)
+			task.wait(2)
+			return n .. " survivors: " .. tostring(State:GetAttribute("Tasks")) .. " | studs from the start: " .. table.concat(far, " ") .. " | under 140: " .. near .. " | " .. signs()
+		end)
+	end
+	table.insert(list, function()
+		dev:FireServer("Stop", "Survivors")
+		repeat
+			task.wait(0.2)
+		until State:GetAttribute("Phase") ~= "Hunt" and State:GetAttribute("Phase") ~= "Results"
+		dev:FireServer("Set", "TestSurvivors", 2)
+		dev:FireServer("Set", "TestQuick", nil)
+		task.wait(0.3)
+		dev:FireServer("Start")
+		local t = os.clock()
+		repeat
+			task.wait(0.05)
+		until State:GetAttribute("Phase") == "HeadStart" or os.clock() - t > 60
+		local began, out = os.clock(), {}
+		task.wait(1)
+		table.insert(out, "asleep, " .. signs())
+		local at = B.at(job, H)
+		task.spawn(function()
+			local last
+			while os.clock() - began < 45 do
+				local part = B.find(job)
+				local now = tostring(State:GetAttribute("Phase"))
+				if now ~= last then
+					last = now
+					table.insert(out, string.format("%.1f s: %s, bar at %s, working %s", os.clock() - began, now, tostring(part and part:GetAttribute("Work")), tostring(player.Character:GetAttribute("Working"))))
+				end
+				task.wait(0.1)
+			end
+		end)
+		table.insert(out, at .. string.format(" from %.1f s: ", os.clock() - began) .. B.play(40, nil, nil, 0.09))
+		dev:FireServer("Set", "TestQuick", true)
+		task.wait(1)
+		return table.concat(out, "\n") .. "\n" .. tostring(State:GetAttribute("Tasks")) .. R.errors()
+	end)
+	return B.run(list)
 end
 
 function T.walls(id)
