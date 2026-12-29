@@ -22,8 +22,9 @@ local SIZE = 20 -- bytes of each (Game/Scent.pack)
 local RUNS, RISE, GOES = 1.1, 0.3, 1.4 -- seconds: the way runs from the print to the person, one light comes up, all are gone at the end
 local SOLE, HEEL = Vector3.new(0.72, 0.1, 1.3), Vector3.new(0.56, 0.1, 0.64) -- slim, or they read as leaves
 local AWAY = Vector3.new(0, -300, 0) -- where the lights wait: a Highlight also draws what can't be seen
-local CLEAR, FAINT, OWN = 0.25, 0.82, 0.02 -- how much one lets through: the freshest, the oldest, and those of whoever he looks for
-local COLD = Color3.fromRGB(176, 190, 208) -- nobody's colour
+local CLEAR, FAINT, OWN = 0.2, 0.8, 0.12 -- how much one lets through: the freshest, the oldest, and those of whoever he looks for
+local COLD = Color3.fromRGB(92, 102, 116) -- nobody's colour. Dark, or the glow of the material turns a print into a lamp (seen 29 Dec 2026)
+local DIM = 0.5 -- the same for somebody's colour on the ground
 
 local steps = {} -- prints he knows of: { at, flat (CFrame), born, color, id, print = one of prints }
 local prints = {} -- { sole, heel, of = the step it shows }
@@ -281,7 +282,7 @@ RunService.RenderStepped:Connect(function()
 			local seen = math.clamp((now - step.since) / RISE, 0, 1) * math.clamp((1 - old) * 6, 0, 1) * (step.gone and 1 - math.clamp((now - step.gone) / 0.4, 0, 1) or 1)
 				* math.clamp((near - far) / 8, 0.15, 1)
 			local t = 1 - (1 - (own and OWN or CLEAR + (FAINT - CLEAR) * old ^ 0.8)) * seen
-			local color = own and S.Colors[step.color] or COLD
+			local color = own and S.Colors[step.color]:Lerp(Color3.new(), DIM) or COLD
 			if p.color ~= color then
 				p.color, p.sole.Color, p.heel.Color = color, color, color
 			end
