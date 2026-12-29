@@ -619,7 +619,7 @@ end
 On.Charm = Charms.use
 -- The second pocket (Game/Helpers), and what he smashes (Game/Topples)
 On.CansRing, On.CansFall, On.Mended = Helpers.ring, Helpers.fall, Helpers.mended
-On.Smash, On.Smashed, On.Shoved = Topples.smash, Topples.shatter, Topples.shoved
+On.Smash, On.Smashed = Topples.smash, Topples.shatter
 function On.Charmed(monster, id, seconds, at)
 	Charms.hit(monster, id, seconds, at)
 	local blind = View.Config.Charms[id].Blind

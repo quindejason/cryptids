@@ -656,11 +656,6 @@ function Actions.Stun(a)
 		kit.charms:use(a)
 	end
 end
-function Actions.Pull(a, i) -- something to bring down behind them (Game/Topples)
-	if kit then
-		kit.topples:ask(a, i)
-	end
-end
 function Actions.Help(a) -- the bandage (Game/Helpers)
 	if kit and a.role == "Survivor" then
 		kit.helpers:use(a)

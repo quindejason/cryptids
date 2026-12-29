@@ -72,9 +72,6 @@ function Combat.inReach(c, s, from, to)
 	if c.char:GetAttribute("Swims") then -- its neck comes over a railing
 		return clearView(c, s)
 	end
-	if Combat.shut and Combat.shut(c, s) then -- something is just coming down between them (Game/Topples)
-		return false
-	end
 	local params = solid()
 	return not Between.wall(c.root.Position, s.root.Position, params) and not (from and Between.wall(from, to, params))
 end

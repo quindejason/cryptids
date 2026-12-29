@@ -28,7 +28,7 @@ Lessons.Rows = {
 	},
 	{ Id = "Finds",
 		{ Id = "Chest", Icon = { "Chest", "Flare" }, Head = "Chests", Line = "Flares and bandages", Note = "You can carry two things: two flares, two bandages, or one of each." },
-		{ Id = "Pull", Icon = { "Pull", "Logs" }, Head = "Pull it down", Line = "Red rag: tap as you run past", Note = "A red rag means you can pull it down. Tap as you run past. It falls behind you." },
+		{ Id = "Pull", Icon = { "Pull", "Logs" }, Head = "Pull it down", Line = "On its head, in its way", Note = "Pull things down behind you. They stop it if they hit." },
 		{ Id = "Bandage", New = "Bandage", Icon = { "Bandage" }, Head = "Bandage", Line = "Heals you if you stand still", Key = { "Survivor", "Help" }, Note = "A bandage heals the first hit. On a friend it is twice as fast." },
 		{ Id = "Cans", New = "Cans", Icon = { "Cans" }, Head = "String of cans", Line = "Tells you when it comes", Note = "Tie cans across a door. If it walks in, everybody knows." },
 	},
@@ -143,7 +143,7 @@ function Lessons.tip(id, m, charm)
 	if id == "Bigfoot" then -- his scent (Config: Second.Creep, Second.Water)
 		return "Creep or walk through water. It leaves no tracks", "Crouch"
 	end
-	return "Look for the red rags. Tap one as you run past", "Logs"
+	return "Pull something down behind you, or climb through a window", "Logs"
 end
 
 return Lessons

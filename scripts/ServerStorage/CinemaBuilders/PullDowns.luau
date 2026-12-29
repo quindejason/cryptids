@@ -1,35 +1,20 @@
 --!nocheck
---[[ Things to pull down behind you, everywhere somebody is chased, on a map that stands (Brady, 29 Dec 2026, 03:11 and 13:36 ET: "have enough of them that they actually get
-     used esp cuz we have a very open map", "make it clear to the survivor what is and isn't a pulldown"; plan/COUNTERPLAY.md). In Edit:
-       require(this:Clone())(workspace.Maps.Bigfoot)  or  (map, { count = 50, seed = 7, dry = true })     dry: only says where
-     HOW MANY: until nobody who runs over the map is ever further than REACH studs from one (trees that can be pushed count). It always goes on where the biggest hole is,
-     beside work and paths first. 60 to 75 studs from one to the next is 3 to 4 seconds of sprinting, so there is always the next one and never two at once.
-     WHERE: first a straight wall 5 wide and 6 high near there, level ground in front of it, nothing in the way, no door or window behind it or right beside it, room for HIM
-     to walk past while it stands. Without a wall something that stands by itself (Free): poles on end, a hay man, crates; it falls over the side that shuts him off best,
-     so at least two of its four sides are free, and there is a way past it on all of them.
-     THE SIGN is a red rag on a rope, on every one of them and on nothing else: this also ties one round each tree that can be pushed.
-     Running it again takes its own pieces away first. The rest is Game/Topples; the pieces are art/source/helpers/pulldowns.py and pullbits.py, assets 119167627605937 and
-     123329354221030, in ServerStorage.ForgeKit.PullKit and PullKit2. ]]
+--[[ Things to pull down behind you at houses and beside the work, on a map that stands (Brady, 29 Dec 2026, plan/COUNTERPLAY.md). In Edit:
+       require(this:Clone())(workspace.Maps.Bigfoot)  or  (map, { count = 12, seed = 7, dry = true })     dry: only says where
+     It looks for places by itself: a straight wall 5 wide and 6 high, level ground in front of it, nothing in the way, no door or window behind it or right beside it,
+     room for HIM to walk past while it stands, and 22 studs to the next one. Best is a passage that it closes when it lies there. Running it again takes its
+     own pieces away first. The rest is Game/Topples; the pieces are art/source/helpers/pulldowns.py,
+     asset 119167627605937, in ServerStorage.ForgeKit.PullKit after Forge.sort(model, "PullKit"). ]]
 local V3, CF = Vector3.new, CFrame.new
 local FLAT = V3(1, 0, 1)
 local PIECES = { -- high, deep (= how high it lies there)
 	Shelf = { 8.3, 2.2 }, Cart = { 8.4, 2.1 }, Boards = { 8.6, 2.05 }, Crates = { 8.2, 2.3 }, Sledge = { 8.4, 2.2 },
-	Logs = { 8.6, 2.5 }, Hay = { 8.6, 2.4 },
 }
 local WIDE, SLIM = 2.5, 0.92 -- a climb goes over 2.6 (Config.Survivor.Vault.Thick), so all of them are a little slimmer than in Blender
 local SETS = {
 	Bigfoot = { "Shelf", "Boards", "Crates" }, ElSilbon = { "Cart", "Shelf", "Boards" }, Krampus = { "Sledge", "Shelf", "Cart" },
 	Wendigo = { "Crates", "Sledge", "Boards" }, Yeti = { "Sledge", "Crates", "Shelf" }, Double = { "Cart", "Shelf", "Boards" },
 }
-local OPEN = { -- what stands by itself
-	Bigfoot = { "Logs", "Crates" }, ElSilbon = { "Hay", "Logs" }, Krampus = { "Hay", "Logs" }, Wendigo = { "Logs", "Crates" }, Yeti = { "Crates", "Logs" }, Double = { "Hay", "Crates" },
-}
-local WORK = { -- where somebody works (as in MoreHides)
-	Jam = true, Winch = true, Pump = true, BridgeWinch = true, TruckCrank = true, GraveAt = true, Door = true, Doorstep = true, Chime = true, Tune = true, Grave = true, Boots = true, Shrine = true,
-	BellRope = true, BellSpot = true, Lost = true, Signal = true, CoalPlace = true, CartPlace = true, Slide = true, Pole = true, Plunger = true,
-}
-local PATHS = { [Enum.Material.Pavement] = true, [Enum.Material.Cobblestone] = true, [Enum.Material.Concrete] = true, [Enum.Material.Asphalt] = true, [Enum.Material.Brick] = true, [Enum.Material.WoodPlanks] = true, [Enum.Material.Mud] = true }
-local REACH, NEXT, MOST = 38, 34, 50 -- nobody further than that from one; one from the next at least; on one map at most, trees not counted
 local SNOWY = { Krampus = true, Wendigo = true, Yeti = true }
 local function SOFT(name) -- these may stick out of it or lie under it
 	for _, w in { "Fern", "Grass", "Bush", "Leaf", "Leaves", "Moss", "Weed", "Flower", "Twig", "Reed", "Tuft", "Smoke", "Fog", "Glow", "Light", "Icicle", "Puddle" } do
@@ -40,6 +25,7 @@ local function SOFT(name) -- these may stick out of it or lie under it
 	return false
 end
 local LANE = 4.8 -- what he needs beside it
+local APART = 22
 
 return function(map, o)
 	o = o or {}
@@ -49,7 +35,7 @@ return function(map, o)
 	local set = SETS[id]
 	assert(set, "PullDowns doesn't know the map " .. id)
 	local b = MapKit.on(map, o.seed or 29)
-	local f = Forge.on(b, { "PullKit", "PullKit2" }, {})
+	local f = Forge.on(b, { "PullKit" }, {})
 
 	-- our own from an earlier run
 	local old = map.Scenery:FindFirstChild("PullDowns")
@@ -170,7 +156,7 @@ return function(map, o)
 		local at = d:IsA("BasePart") and d.Position or d:IsA("Model") and d:GetPivot().Position
 		if at and name and name ~= "Topple" then
 			local work = name ~= "Hide" and name ~= "Box"
-			table.insert(eyes, { at = at, work = work, job = WORK[name] })
+			table.insert(eyes, { at = at, work = work })
 			table.insert(keep, at)
 			for _, a in { "Out", "In" } do
 				local q = d:GetAttribute(a)
@@ -335,255 +321,51 @@ return function(map, o)
 		return p.score > q.score
 	end)
 
-	-- the open ground somebody runs over: every 12 studs, as far as the work and the hiding places reach and a little further
-	local spots = {}
-	for x = from.X - 24, to.X + 24, 12 do
-		for z = from.Z - 24, to.Z + 24, 12 do
-			local land = workspace:Raycast(V3(x, to.Y + 60, z), V3(0, -300, 0), onlyLand)
-			if not land or land.Material == Enum.Material.Water or land.Normal.Y < 0.8 then
-				continue
-			end
-			local at = land.Position
-			local roof = cast(at + V3(0, 1, 0), V3(0, 9, 0))
-			local near = math.huge
-			for _, e in eyes do
-				near = math.min(near, ((e.at - at) * FLAT).Magnitude)
-			end
-			if roof or near > 95 or #workspace:GetPartBoundsInBox(CF(at + V3(0, 3.4, 0)), V3(3, 4, 3), solid) > 0 then
-				continue
-			end
-			local busy = 1
-			for _, e in eyes do
-				if e.job and ((e.at - at) * FLAT).Magnitude < 55 then
-					busy = 1.2
-				end
-			end
-			table.insert(spots, { at = at, much = PATHS[land.Material] and 1.25 or busy })
-		end
-	end
-	task.wait()
-
-	-- Something that stands by itself: does it fit here, turned like this? How many of its sides are free
-	local function stands(at, kind, yaw)
-		local high, deep = PIECES[kind][1], PIECES[kind][2]
-		local cf = CF(at) * CFrame.Angles(0, yaw, 0)
-		for _, x in { -1.1, 1.1 } do
-			for _, z in { -1.1, 1.1 } do
-				local g = workspace:Raycast(cf * V3(x, 4, z), V3(0, -8, 0), onlyLand)
-				if not g or g.Material == Enum.Material.Water or math.abs(g.Position.Y - at.Y) > 0.4 then
-					return no("ground not level")
-				end
-			end
-		end
-		local up = cf * CF(0, high / 2 + 0.35, 0)
-		if #workspace:GetPartBoundsInBox(up, V3(3.2, high - 0.3, 3.2), solid) > 0 or things(up, V3(3, high - 0.6, 3)) > 0 or cast(cf * V3(0, 1, 0), V3(0, high + 2, 0)) then
-			return no("something stands there")
-		end
-		for k = 0, 3 do -- a way past it, for him too
-			if #workspace:GetPartBoundsInBox(cf * CFrame.Angles(0, k * math.pi / 2, 0) * CF(0, 3.4, -1.4 - LANE / 2), V3(6, 4, LANE - 0.4), solid) > 0 then
-				return no("way past it blocked")
-			end
-		end
-		for _, q in keep do
-			if ((q - at) * FLAT).Magnitude < 9 and math.abs(q.Y - at.Y) < 9 then
-				return no("in front of something to use")
-			end
-		end
-		local free, rise1 = 0, nil
-		for k = 0, 3 do
-			local side = cf * CFrame.Angles(0, k * math.pi / 2, 0)
-			local far = workspace:Raycast(side * V3(0, 7, -deep / 2 - high + 1), V3(0, -14, 0), onlyLand)
-			local rise = far and far.Material ~= Enum.Material.Water and far.Position.Y - at.Y
-			if rise and math.abs(rise) < 1.8 then
-				local tilt = math.atan2(rise, high)
-				local lies = side * CF(0, 1.9 + math.max(rise, 0) / 2, -deep / 2) * CFrame.Angles(tilt, 0, 0) * CF(0, 0, -high / 2)
-				if #workspace:GetPartBoundsInBox(lies, V3(3.2, 2.4, high - 0.4), solid) == 0 and things(lies, V3(2.6, 2.2, high - 0.4)) == 0 then
-					free += 1
-					rise1 = rise1 or { k, rise }
-				end
-			end
-		end
-		if free < 2 then
-			return no("no room to fall")
-		end
-		if P and painted(up, V3(2.4, high - 1.2, 2.4)) then
-			return no("drawn there")
-		end
-		return { free = free, hinge = cf * CFrame.Angles(0, rise1[1] * math.pi / 2, 0) * CF(0, 0, -deep / 2), high = high, deep = deep, scale = 1, rise = rise1[2] }
-	end
-
-	local many, made, closes, open = o.count or MOST, 0, 0, 0
+	local many, made, closes = o.count or 12, 0, 0
 	local lines = {}
 	local folder = Instance.new("Model")
 	folder.Name, folder.Parent = "PullDowns", map.Scenery
-	local function room(at, apart)
-		if spawn_ and ((spawn_.Position - at) * FLAT).Magnitude < 30 then
-			return false
-		end
-		for _, q in standing do
-			if ((q - at) * FLAT).Magnitude < apart and math.abs(q.Y - at.Y) < 16 then
-				return false
-			end
-		end
-		return true
-	end
-	local function put(kind, p, at, free, note)
-		made += 1
-		table.insert(standing, at)
-		table.insert(lines, ("%s %.0f, %.0f%s"):format(kind, at.X - b.centre.X, at.Z - b.centre.Z, note or ""))
-		if o.dry then
-			return
-		end
-		last += 1
-		local part = b:prop("Topple" .. last, V3(WIDE, p.high, p.deep), p.hinge * CF(0, p.high / 2, p.deep / 2), Color3.fromRGB(46, 35, 28), Enum.Material.Wood, { Transparency = 1, CanCollide = true, CanTouch = false, CastShadow = false })
-		part.PivotOffset = CF(0, -p.high / 2, -p.deep / 2)
-		part:SetAttribute("Kind", kind)
-		part:SetAttribute("Pull", true)
-		if free then
-			part:SetAttribute("Free", true)
-		end
-		f:lay("Pull" .. kind, p.hinge, V3(SLIM, p.scale, 1), { into = part })
-		if SNOWY[id] and (kind == "Shelf" or kind == "Crates") then
-			f:lay("PullSnow", p.hinge * CF(0, p.high + (kind == "Shelf" and 0.04 or 0), 0), V3(kind == "Shelf" and 1.06 or 0.74, 1, kind == "Shelf" and 1.06 or 0.82), { into = part })
-		end
-		part:SetAttribute("Fall", p.hinge * CFrame.Angles(math.rad(-90) + math.atan2(p.rise, p.high), 0, 0))
-	end
-	local function atWall(near, far) -- the best wall round there
+	for _, apart in { 62, 44, 32, APART } do
 		for _, c in found do
-			if not c.used and ((c.wall - near) * FLAT).Magnitude < far and math.abs(c.floor - near.Y) < 12 and room(c.wall, NEXT) then
-				local kind = set[made % #set + 1]
-				if kind == "Shelf" and not c.tall then
-					kind = set[(made + 1) % #set + 1] -- nobody puts a shelf to a fence
+			if made >= many then
+				break
+			end
+			local free = not spawn_ or (spawn_.Position - c.wall).Magnitude > 36
+			for _, q in standing do
+				free = free and ((q - c.wall) * FLAT).Magnitude > apart
+			end
+			if not free then
+				continue
+			end
+			local kind = set[made % #set + 1]
+			if kind == "Shelf" and not c.tall then
+				kind = set[(made + 1) % #set + 1] -- nobody puts a shelf to a fence
+			end
+			local p = fits(c, kind)
+			if not p then
+				continue
+			end
+			made += 1
+			closes += c.wide - 0.3 - p.deep - p.high < 3.8 and 1 or 0
+			table.insert(standing, c.wall)
+			table.insert(lines, ("%s %.0f, %.0f (%.0f wide)"):format(kind, c.wall.X - b.centre.X, c.wall.Z - b.centre.Z, c.wide))
+			if not o.dry then
+				last += 1
+				local part = b:prop("Topple" .. last, V3(WIDE, p.high, p.deep), p.hinge * CF(0, p.high / 2, p.deep / 2), Color3.fromRGB(46, 35, 28), Enum.Material.Wood, { Transparency = 1, CanCollide = true, CanTouch = false, CastShadow = false })
+				part.PivotOffset = CF(0, -p.high / 2, -p.deep / 2)
+				part:SetAttribute("Kind", kind)
+				part:SetAttribute("Pull", true)
+				f:lay("Pull" .. kind, p.hinge, V3(SLIM, p.scale, 1), { into = part })
+				if SNOWY[id] and (kind == "Shelf" or kind == "Crates") then
+					f:lay("PullSnow", p.hinge * CF(0, p.high + (kind == "Shelf" and 0.04 or 0), 0), V3(kind == "Shelf" and 1.06 or 0.74, 1, kind == "Shelf" and 1.06 or 0.82), { into = part })
 				end
-				c.used = true
-				local p = fits(c, kind)
-				if p then
-					local shut_ = c.wide - 0.3 - p.deep - p.high < 3.8
-					closes += shut_ and 1 or 0
-					put(kind, p, c.wall, false, shut_ and " shuts" or nil)
-					return true
-				end
+				part:SetAttribute("Fall", p.hinge * CFrame.Angles(math.rad(-90) + math.atan2(p.rise, p.high), 0, 0))
 			end
 		end
-		return false
-	end
-	local function inOpen(near, far)
-		local kinds = OPEN[id]
-		local kind = kinds[open % #kinds + 1]
-		for ring = 0, far, 5 do
-			for a = 0, ring == 0 and 0 or 315, 45 do
-				local x, z = near.X + ring * math.cos(math.rad(a)), near.Z + ring * math.sin(math.rad(a))
-				local g = workspace:Raycast(V3(x, near.Y + 30, z), V3(0, -60, 0), onlyLand)
-				if g and g.Material ~= Enum.Material.Water and not PATHS[g.Material] and room(g.Position, NEXT) then
-					local best
-					for _, yaw in { 0, 0.5, 1.05 } do
-						local p = stands(g.Position, kind, yaw)
-						if p and (not best or p.free > best.free) then
-							best = p
-						end
-					end
-					if best then
-						open += 1
-						put(kind, best, g.Position, true, " open")
-						return true
-					end
-				end
-			end
-		end
-		return false
-	end
-	-- the biggest hole first
-	local function gap(spot)
-		local d = math.huge
-		for _, q in standing do
-			d = math.min(d, ((q - spot.at) * FLAT).Magnitude)
-		end
-		return d
-	end
-	for _, spot in spots do
-		spot.d = gap(spot)
-	end
-	for turn = 1, 400 do
-		local worst
-		for _, spot in spots do
-			if not spot.dead and spot.d > REACH and (not worst or math.min(spot.d, 160) * spot.much > math.min(worst.d, 160) * worst.much) then
-				worst = spot
-			end
-		end
-		if not worst or made >= many then
-			break
-		end
-		if atWall(worst.at, 24) or inOpen(worst.at, 25) then
-			local new = standing[#standing]
-			for _, spot in spots do
-				spot.d = math.min(spot.d, ((new - spot.at) * FLAT).Magnitude)
-			end
-			worst.dead = worst.d > REACH
-		else
-			worst.dead = true
-		end
-		if turn % 10 == 0 then
-			task.wait()
-		end
-	end
-
-	-- the same sign on every tree that can be pushed
-	local trees, bare = 0, 0
-	for i = 1, last do
-		local part = map.Props["Topple" .. i]
-		if part:GetAttribute("Pull") then
-			continue
-		end
-		trees += 1
-		for _, d in part:GetChildren() do
-			if d.Name == "PullBand" or d.Name == "PullRag" then
-				d:Destroy()
-			end
-		end
-		local foot = part.Position.Y - part.Size.Y / 2
-		local high = foot + 4.6
-		local trunk = {}
-		for _, d in part:GetDescendants() do
-			if d:IsA("MeshPart") and d.Transparency < 0.9 and not d:FindFirstChildOfClass("SurfaceAppearance") then
-				table.insert(trunk, d)
-			end
-		end
-		local tris = P and P.world(trunk) or {}
-		local lo, hi = V3(1e5, 0, 1e5), V3(-1e5, 0, -1e5)
-		for k = 1, #tris, 3 do -- how thick it is there: where its faces cross that height
-			for j = 0, 2 do
-				local p, q = tris[k + j], tris[k + (j + 1) % 3]
-				if (p.Y > high) ~= (q.Y > high) then
-					local m = p:Lerp(q, (high - p.Y) / (q.Y - p.Y))
-					if ((m - part.Position) * FLAT).Magnitude < 2.4 then -- no branches
-						lo, hi = lo:Min(m * FLAT), hi:Max(m * FLAT)
-					end
-				end
-			end
-		end
-		if hi.X <= lo.X then
-			bare += 1
-			continue
-		end
-		local mid, r = (lo + hi) / 2, (hi - lo).X / 4 + (hi - lo).Z / 4
-		if not o.dry then
-			local at = CF(mid.X, high, mid.Z) * part.CFrame.Rotation
-			f:lay("PullBand", at, V3(r, 1.25, r), { into = part })
-			for k = 0, 2 do
-				f:lay("PullRag", at * CFrame.Angles(0, k * math.pi * 2 / 3, 0) * CF(0, 0.05, -r - 0.05), 1.45, { into = part })
-			end
-		end
-	end
-
-	local far, wide = 0, 0
-	for _, spot in spots do
-		far = math.max(far, spot.d)
-		wide += spot.d > REACH + 8 and 1 or 0
 	end
 	local reasons = {}
 	for k, v in why do
 		table.insert(reasons, k .. " " .. v)
 	end
-	return ("%s: %d pieces (%d stand in the open, %d shut their passage) and %d trees%s. Nobody further than %.0f studs from one, %d of %d places further than %d. %s\nLeft out: %s\nMissing models: %s"):format(
-		id, made, open, closes, trees, bare > 0 and (", %d without a rag"):format(bare) or "", far, wide, #spots, REACH + 8, table.concat(lines, "; "), table.concat(reasons, ", "), next(f.missing) and next(f.missing) or "none")
+	return ("%s: %d of %d, %d close their passage, %d walls looked at. %s\nLeft out: %s\nMissing models: %s"):format(id, made, many, closes, #found, table.concat(lines, "; "), table.concat(reasons, ", "), next(f.missing) and next(f.missing) or "none")
 end
