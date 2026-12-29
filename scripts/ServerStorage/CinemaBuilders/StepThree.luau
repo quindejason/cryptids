@@ -62,7 +62,14 @@ return function(said, only)
 		end
 		local kept = now:Clone()
 		kept.Name, kept.Parent = "Backup_2026-12-29_DoubleHaired", ServerStorage
-		return require(builders.Body:Clone())("Double", game:GetObjects("rbxassetid://129891712221247")[1])
+		local b = builders.Body:Clone() -- it looks for its neighbours too (Stretch)
+		b.Name, b.Parent = "BodyRun", builders
+		local ok, answer = pcall(function()
+			return require(b)("Double", game:GetObjects("rbxassetid://129891712221247")[1])
+		end)
+		b:Destroy()
+		assert(ok, answer)
+		return answer
 	end)
 	step("ShopThings", function() -- signs, lights, looks and effects of the shop, once and last. It looks for its neighbours, so its copy has to hang beside them
 		local b = builders.ShopThings:Clone()
