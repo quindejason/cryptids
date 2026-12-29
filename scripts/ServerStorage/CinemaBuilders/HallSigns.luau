@@ -36,8 +36,9 @@ local SPOTS = {
 	-- lies over them from any place people come in at. The small ones a stud further out: 3.3 studs across and 5.4 back from the large ones
 	Group = { V3(-8.4, 0, 12.2), V3(-1, 0, 29) },
 	Plus = { V3(8.4, 0, 12.2), V3(1, 0, 29) },
-	Like = { V3(18.6, 0, 6.8), V3(3, 0, 29) },
-	Chess = { V3(-18.6, 0, 6.8), V3(-3, 0, 29) },
+	-- and only 2.7 back: at 5.4 back a large board hid half of the small one behind it from the places at the other side (seen in Studio, 18:41)
+	Like = { V3(18.6, 0, 9.5), V3(3, 0, 29) },
+	Chess = { V3(-18.6, 0, 9.5), V3(-3, 0, 29) },
 }
 -- The glass. All of them far from white, so that the black symbol stands on it and the bloom does not eat its edge
 local GLASS = { Group = rgb(255, 176, 74), Like = rgb(236, 104, 78), Plus = rgb(112, 196, 128), Chess = rgb(104, 164, 222) }
@@ -68,7 +69,8 @@ local function lamp(kind, hook, into, k)
 			p:SetAttribute("At", at) -- Client/Hall swings it by this
 			p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CFrame = true, false, false, false, hook * at
 			if p.Material == Enum.Material.Neon then
-				p.Color = GLASS[kind]
+				-- a large pane glows over its black symbol (seen in Studio, 29 Dec 2026: the cross was green, the heads yellow): so its glass is darker
+				p.Color = k > 1 and GLASS[kind]:Lerp(Color3.new(0, 0, 0), 0.34) or GLASS[kind]
 				make("PointLight", { Color = GLASS[kind], Range = 13 * k, Brightness = 0.9, Shadows = false }, p)
 			end
 			p.Parent = model
@@ -133,6 +135,12 @@ return function(where, lobby)
 					Color = rgb(34, 30, 27), Material = Enum.Material.Metal, CanCollide = false, CanTouch = false, CanQuery = false, CastShadow = false,
 				}, card)
 				button:SetAttribute("Home", button.CFrame)
+				-- What a click or a finger lands on: the whole board, in front of the stand's own unseen wall ("solid", half a stud deep, the button stands
+				-- inside it). Without it every click ended on that wall and nothing happened (seen in Studio, 29 Dec 2026, 18:42)
+				make("Part", {
+					Name = "Press", Size = V3(m[2].X, m[2].Y, 0.04), CFrame = m[1] * CF(0, 0, -(0.175 * k + 0.08)), Anchored = true, Transparency = 1,
+					CanCollide = false, CanTouch = false, CanQuery = true, CastShadow = false,
+				}, card)
 				local face = make("SurfaceGui", { Name = "Face", Face = Enum.NormalId.Front, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = PER, LightInfluence = 0, Brightness = 1, MaxDistance = 120 }, button)
 				local fill = make("Frame", { Name = "Fill", BackgroundColor3 = GLASS[kind], BorderSizePixel = 0, Position = UDim2.fromScale(0.012, 0.05), Size = UDim2.fromScale(0.976, 0.9) }, face)
 				make("UICorner", { CornerRadius = UDim.new(0.22, 0) }, fill)
@@ -150,8 +158,8 @@ return function(where, lobby)
 			if sign.Live then -- written anew by every reader's own screen (Client/Hall finds these by name)
 				words("Title", sign.Title, 0.04, 0.14, PALE, true)
 				words("Gift", "+" .. Files.GroupGift .. " EVIDENCE", 0.19, 0.19, GOLD, true)
-				words("Odds", "", 0.38, 0.19, GOLD, true)
-				words("Small", "", 0.575, 0.075, PALE)
+				words("Odds", "", 0.37, 0.19, GOLD, true)
+				words("Small", "", 0.56, 0.09, PALE)
 			elseif sign.Ask then -- what you get, large, over the button
 				words("Title", sign.Title, 0.05, 0.16, PALE, true)
 				words("Line", sign.Line, 0.23, 0.24, GOLD, true)
