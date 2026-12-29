@@ -2,8 +2,8 @@
      invisibl ebarriers"). The net under the maps: a map shouldn't need it, DevTools/Reach finds such places before anybody plays there.
        Stuck.begin(map, fit)   when the hunt starts: whoever stands inside of something, in deep water or outside the open part gets a free spot beside it
        Stuck.step(dt)          every step. Three cases:
-          held      a player pushes in at least three directions for 3 seconds and doesn't move: they really can't. Against one wall it never counts
-                    a bot pushes for 6 seconds, is shut in on every side and there is no path to where it started
+          held      somebody hasn't got further than 3 studs for 4 seconds, is shut in on every side, and there is no path to where they started.
+                    Which way a player pushes the server can't see: Humanoid.MoveDirection stays 0 there (measured 29 Dec 2026)
           outside   beyond the border, or on the far side of the bank of a small map (Game/Fit), for a second and a half
           penned    20 seconds walking about in a small place under the open sky from which there is no way to where they started, looked at twice
        Stuck.over()            the round has ended
@@ -191,7 +191,7 @@ local function penned(a) -- in a thread of its own
 	a.looking = false
 end
 
-local function boxed(a, p) -- a bot, in a thread of its own. In front of a shut door in a small room there is a way for its paths: it waits there and isn't moved
+local function boxed(a, p) -- in a thread of its own. In front of a shut door in a small room there is a way for its paths: it waits there and isn't moved
 	local round = now
 	if a.home and path(a, a.home) == false and now == round and a.pushes == p and not busy(a) then
 		back(a, "couldn't move")
@@ -235,26 +235,15 @@ function Stuck.step(dt)
 		-- pushing and not getting anywhere
 		local way = a.hum.MoveDirection * FLAT
 		local p = a.pushes
-		if not p or ((p.at - at) * FLAT).Magnitude > 1.5 or t - p.last > 3 then
-			p = { at = at, last = t, all = 0, quarters = { 0, 0, 0, 0 } }
+		if not p or ((p.at - at) * FLAT).Magnitude > 3 then
+			p = { at = at, all = 0 }
 			a.pushes = p
 		end
-		if way.Magnitude > 0.4 then
-			p.last = t
+		if a.player or way.Magnitude > 0.4 then
 			p.all += dt
-			local k = math.floor((math.atan2(way.Z, way.X) / (math.pi / 2) + 2.5) % 4) + 1
-			p.quarters[k] += dt
-			local many = 0
-			for _, s in p.quarters do
-				many += s >= 0.4 and 1 or 0
-			end
-			if t - (a.stuckAt or -99) > AGAIN then
-				if a.player then
-					if p.all > 3 and many >= 3 then
-						back(a, "couldn't move")
-					end
-				elseif p.all > 6 and not p.asked and sides(a, at - UP * height(a), rays(a)) == 0 then
-					p.asked = true
+			if p.all > 4 and t - (a.stuckAt or -99) > AGAIN then
+				p.all = 0
+				if sides(a, at - UP * height(a), rays(a)) == 0 then
 					task.spawn(boxed, a, p)
 				end
 			end
@@ -263,7 +252,7 @@ function Stuck.step(dt)
 		local pen = a.pen
 		if not pen or ((pen.at - at) * FLAT).Magnitude > 32 then
 			a.pen = { at = at, all = 0, no = 0, next = 20 }
-		elseif way.Magnitude > 0.4 and a.player then
+		elseif a.player and (a.root.AssemblyLinearVelocity * FLAT).Magnitude > 2 then
 			pen.all += dt
 			if pen.all > pen.next then
 				pen.next = pen.all + 6
