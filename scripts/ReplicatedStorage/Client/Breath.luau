@@ -44,7 +44,7 @@ View.tag(thumb, 16, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5)
 key:WaitForChild("Touch").UIButton = thumb
 
 ---------------------------------------------------------------- the key
-local told, spent, was, breaths = false, false, false, 0
+local told, spent, was, counted = false, false, false, nil
 local heart = 0
 
 -- How much air there is on this very frame: the server only says when something changes
@@ -57,6 +57,10 @@ end
 function Breath.step(dt)
 	local char = View.char()
 	local counts = View.playing() and View.role() == "Survivor" and not View.menu and char:GetAttribute("Breathes") == true and not char:GetAttribute("BeingKilled") and not char:GetAttribute("Pulled")
+	if counted and (not counts or counted ~= char) then
+		Breath.hush(counted)
+	end
+	counted = counts and char or nil
 	local down = counts and not View.tapping and not Breath.over and key:GetState() == true
 	if not key:GetState() then
 		spent = false
@@ -73,7 +77,7 @@ function Breath.step(dt)
 	local t = workspace:GetServerTimeNow()
 	local rest = counts and (char:GetAttribute("AirRest") or 0) > t and not holding
 	if holding and not was then
-		Sounds.play("BreathIn", 0.55)
+		Breath.own(char)
 	end
 	was = holding
 	local much = counts and air(char) or 1
@@ -120,38 +124,72 @@ local function puff(at, long)
 	end)
 end
 
--- heard: the monster hears this one (Game/Breath). range: from how far that is
+-- One person breathing, not a sound that repeats (Brady, 28 Dec 2026: "THE BREATHING WHEN U HIDE SOUNDS ALL WRONG"): all of it is one voice (art/source/hiding/breath.py), a thin
+-- shaking breath out, a gap that is never the same, a short pull in. The first ones after they got in are quicker and louder, then it gets small. A new breath ends the one before
+local VOICE = { Out = "HideOut", Go = "HideGo", Gasp = "HideGasp" }
+local LOUD = { Out = 1, Go = 1.35, Gasp = 1.7 }
+local since = setmetatable({}, { __mode = "k" }) -- how many breaths since they got in
+local now = setmetatable({}, { __mode = "k" }) -- the one that is heard at the moment
+local turn = setmetatable({}, { __mode = "k" })
+
+-- where: nil = my own, straight to the ears
+local function breathe(char, name, volume, where, range, speed)
+	Sounds.fade(now[char], 0.15)
+	if where then
+		now[char] = Sounds.at(name, where, volume, range, speed)
+	else
+		now[char] = Sounds.play(name, volume, speed)
+	end
+	return now[char]
+end
+
+function Breath.own(char) -- the lips close
+	turn[char] = (turn[char] or 0) + 1
+	breathe(char, "HideHold", 0.5, nil, nil, math.random(97, 104) / 100)
+end
+
+-- kind: Out, Go (let go after holding it), Gasp (out of air). heard: the monster hears this one (Game/Breath). range: from how far that is
 function Breath.out(char, kind, heard, range)
 	local head = char and (char:FindFirstChild("Head") or char.PrimaryPart)
 	if not head then
 		return
 	end
-	local gasp = kind == "Gasp"
-	if char == View.char() then
-		breaths += 1
-		Sounds.play(gasp and "Gasp" or "BreathOut", gasp and 0.6 or char:GetAttribute("Hiding") and 0.42 or 0.3)
-		if not gasp then
-			local mine = breaths
-			task.delay(1.15, function() -- and in again, unless it is held by then
-				if mine == breaths and char:GetAttribute("Breathes") and not char:GetAttribute("Holding") then
-					Sounds.play("BreathIn", char:GetAttribute("Hiding") and 0.26 or 0.18)
-				end
-			end)
-		end
-		return
-	end
-	if View.role() == "Cryptid" then
+	local gasp, hides = kind == "Gasp", char:GetAttribute("Hiding") ~= nil
+	since[char] = hides and (since[char] or 0) + 1 or 0
+	turn[char] = (turn[char] or 0) + 1
+	local fresh = hides and math.clamp(math.max(1 - (since[char] - 1) / 4, 0.8 - (char:GetAttribute("Stamina") or 1) * 1.4), 0, 1) or 0.5
+	local speed = (char:GetAttribute("Sprinting") and 1.3 or 1 + 0.14 * fresh) * math.random(96, 104) / 100
+	local loud = (LOUD[kind] or 1) * (0.8 + 0.45 * fresh) * math.random(88, 108) / 100
+	local mine = char == View.char()
+	local where, volume, far = nil, 0.5, nil
+	if not mine and View.role() == "Cryptid" then
 		if not heard then
 			return
 		end
 		local at, hungry = head.Position, View.char() and View.char():GetAttribute("Hunger") == "On"
-		local far = (at - workspace.CurrentCamera.CFrame.Position).Magnitude
-		Sounds.at(gasp and "Gasp" or "BreathOut", at, gasp and 1.2 or 1.4, math.max(30, range * 1.5, far * 1.3))
+		where, volume, far = at, gasp and 0.9 or 1.3, math.max(30, range * 1.5, (at - workspace.CurrentCamera.CFrame.Position).Magnitude * 1.3)
 		puff(at, hungry and 3.4 or 1.6)
 		Cues.heard(at, Noise[gasp and "Gasp" or "Breath"][1], 1e4, { key = char, near = 0, ring = hungry and 9 or 5 })
-		return
+	elseif not mine then
+		where, volume, far = head, 0.6, gasp and Noise.Gasp[2] or 14
 	end
-	Sounds.at(gasp and "Gasp" or "BreathOut", head, gasp and 0.7 or 0.4, gasp and Noise.Gasp[2] or 14)
+	breathe(char, VOICE[kind] or "HideOut", volume * loud, where, far, speed)
+	if gasp then
+		return -- it breathes in again by itself
+	end
+	local this = turn[char]
+	task.delay((kind == "Go" and 1.45 or 1.2) / speed + 0.1 + 0.35 * math.random(), function() -- and in again, unless it is held by then
+		if turn[char] == this and char.Parent and char:GetAttribute("Breathes") and not char:GetAttribute("Holding") and not char:GetAttribute("BeingKilled") then
+			breathe(char, "HideIn", volume * loud * 0.6, where, far, speed)
+		end
+	end)
+end
+
+-- Out of the hiding place, dead, or the round is over: no breath is left hanging in the air
+function Breath.hush(char)
+	turn[char] = (turn[char] or 0) + 1
+	Sounds.fade(now[char], 0.2)
+	now[char], since[char] = nil, nil
 end
 
 return Breath

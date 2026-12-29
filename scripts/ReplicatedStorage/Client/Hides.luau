@@ -1,7 +1,7 @@
 --[[ What you see from inside a hiding place, and the way out of it. Who is in which one the server knows (Game/Hides).
      You peek (Brady, 28 Dec 2026: an "effect of peeking thru a closed door", of "looking thru brush"): the camera sits where your head is, behind the slats, the
-     hay, the rim, and those real things frame the picture. See Peek. You can look a little to each side, and your head moves along. Its door stands open a hand's
-     width, only on your own screen. You hear yourself breathe. The same key or a tap on "Get out" ends it. Space holds your
+     hay, the rim, and those real things frame the picture. See Peek. You can look a little to each side, and your head moves along. Its door is as good as shut, on your
+     screen as on everybody's (Config.Hide.Crack): in a closet or an outhouse your eyes are right behind the slits of the door. You hear yourself breathe. The same key or a tap on "Get out" ends it. Space holds your
      breath (Client/Breath).
      View.leave = what the prompt at the bottom says meanwhile (Client/Hud). ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -14,8 +14,9 @@ local Action = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Action")
 
 local Hides = {}
 local SIDE, UP = math.rad(38), math.rad(22) -- so far the head turns in there
-local GAP = 0.3 -- so far your own door stands open
-local PUSHED = 0.07 -- and so far once something leans on it from outside, the same as for everybody else (CRACK in Game/Hides)
+local H = View.Config.Hide
+local BLIND = 7.65 -- studs. The old closet door of Bigfoot and the Wendigo is higher than this, and its slits are only painted on: there you still look through the crack
+local BEHIND = 0.75 -- studs from the door to your eyes, where you look through its slits
 -- Where the head is. A number: so much of the way from the head of the body to the gap (attribute Eye of the place), 0 = at the head, 1 = at the gap, less than 0 = further
 -- back. top: you look over the rim, so many studs above the upper edge. side: studs to the right. Every new kind: look at it from inside once, or give the place an attribute
 -- Peek with a number. All the ones here were looked at on 28 Dec 2026 (method/shared-rules.md)
@@ -24,7 +25,8 @@ local Peek = {
 	Cart = { 0 }, Canoe = { 0.3 }, Maize = { 0 }, Boat = { 0 }, Truck = { 0 }, Thicket = { 0.1 },
 	Jar = { top = 0.05 }, Well = { top = 0.75 }, Tomb = { top = 0.05 },
 }
-local TALL = { Closet = true, Latrine = true } -- they stand in there (Game/Hides, STAND)
+local TALL = { Closet = true, Latrine = true } -- they stand in there (Game/Hides, STAND), behind a door with slits
+local BESIDE = { Closet = 0.82, Latrine = 0 } -- studs from the middle of the door: most closet doors have a post there
 local LEAN = 0.3 -- studs the head moves to the side when it looks round
 local dark = View.image(View.screen("HideEdge", 2, true), View.Art.Vignette, { Size = UDim2.fromScale(1, 1), ImageColor3 = Color3.new(), ImageTransparency = 1 })
 -- Your eyes get used to it: just enough light on the boards or the hay right in front of you that you see what you look through. Only on your own screen
@@ -72,10 +74,10 @@ local function ajar(part, much, long)
 end
 
 -- The middle of the crack beside a door that stands ajar, nil without one
-local function crack(part)
+local function crack(part, much)
 	local best, far = nil, 0.5
 	for _, d in doors(part) do
-		local now, hinge = Hinge.at(d.shut, d.open, GAP)
+		local now, hinge = Hinge.at(d.shut, d.open, much)
 		for _, axis in hinge and { Vector3.xAxis, Vector3.yAxis, Vector3.zAxis } or {} do
 			for _, side in { -0.5, 0.5 } do
 				local edge = d.part.Size * axis * side
@@ -106,7 +108,12 @@ local function head(part, eye)
 	local up = TALL[kind] and 4.6 or part.Size.Y < 3.4 and 0.9 or 3.1
 	local right = ahead:Cross(Vector3.yAxis)
 	local at = (inside.Position + Vector3.new(0, up, 0)):Lerp(eye.Position, p[1]) + right * (p.side or 0)
-	local gap = crack(part)
+	local door = TALL[kind] and doors(part)[1]
+	if door and math.max(door.part.Size.X, door.part.Size.Y, door.part.Size.Z) < BLIND then
+		local to = door.shut.Position - at
+		return at + right * (to:Dot(right) + BESIDE[kind]) + ahead * (to:Dot(ahead) - BEHIND), ahead
+	end
+	local gap = crack(part, H.Cracks[kind] or H.Crack)
 	if gap then
 		at += right * math.clamp((gap - at):Dot(right) * 0.4, -0.7, 0.7)
 		local to = gap - at
@@ -118,13 +125,7 @@ end
 
 local OUT = { text = "Get out", object = "", go = leave }
 local place, front
-local pushed, dragged = false, false
-local NEAR, OFF = 5.2, 6.4 -- studs from its head to the middle of the place: closer than NEAR the door is pushed to, from OFF on it stands open again
-local function leans(part) -- it stands right at your door. Not while it looks like somebody else: a door that moves would give it away
-	local c = View.cryptid()
-	local skull = c and not View.mask() and c:FindFirstChild("Head", true)
-	return skull and skull:IsA("BasePart") and ((skull.Position - part.Position) * FLAT).Magnitude < (pushed and OFF or NEAR) or false
-end
+local dragged = false
 function Hides.step(dt)
 	local char, camera = View.char(), workspace.CurrentCamera
 	local kind = char and View.playing() and char:GetAttribute("Hiding") or nil
@@ -138,11 +139,11 @@ function Hides.step(dt)
 			local here = mine
 			task.delay(0.75, function() -- after it has closed behind you
 				if was and mine == here then
-					ajar(here, pushed and PUSHED or GAP)
+					ajar(here, H.Cracks[kind] or H.Crack)
 				end
 			end)
 			View.leave = OUT
-			pushed, dragged = false, false
+			dragged = false
 		else
 			View.leave, mine = nil, nil
 			if char and char.PrimaryPart and not Drag.mine then
@@ -160,13 +161,6 @@ function Hides.step(dt)
 		dragged = false
 		if kind then -- a flare, or it lost its hold: still in there, and free to get out again
 			View.leave = OUT
-		end
-	end
-	if mine and TALL[kind] then -- the door hangs open towards it, and on your screen its face would come through the boards
-		local to = Drag.mine ~= nil or leans(mine)
-		if to ~= pushed then
-			pushed = to
-			ajar(mine, to and PUSHED or GAP, to and 0.12 or nil)
 		end
 	end
 	if Drag.look() or not eye then

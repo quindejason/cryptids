@@ -36,7 +36,6 @@ function Kit.new(map, survivors, ease)
 	local Breath = require(script.Parent.Breath)
 	Breath.hears, Breath.told = nil, nil -- Game/Hides sets them for this map
 	Breath.over()
-	State:SetAttribute("Long", nil) -- Game/Anywhere sets it
 	kit.boxes = require(script.Parent.Boxes).new(kit) -- chests and closets that can be searched
 	kit.hides = require(script.Parent.Hides).new(kit) -- and those you can hide in
 	kit.charms = require(script.Parent.Charms).new(kit) -- flares, and what tonight's monster can't stand
@@ -111,7 +110,7 @@ end
 -- the button is down, see Shared/Moves), begin(actor), needs (the thing you must carry: without
 -- it in your hands you don't see the prompt at all), extra = true (nice to have: bots leave it alone),
 -- counts = true (work without hands of its own that pays all the same, see Purse. Everything with a job counts anyway),
--- job (a name from Shared/Jobs: it is held or tapped, and everybody sees it go on), step(n, all) after each step of it,
+-- job (a name from Shared/Jobs: one press, then checks, and everybody sees it go on), step(n, all) after each step of it,
 -- lift (so many studs higher: a tall monster looks over what lies at its feet, and then there is no prompt),
 -- off (the prompt's place in the part's own space, where its middle is out of reach from where you'd stand) }
 function Kit:task(part, o)
@@ -122,7 +121,7 @@ function Kit:task(part, o)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = o.action
 	prompt.ObjectText = o.object or ""
-	prompt.HoldDuration = job and 0 or o.hold or 0
+	prompt.HoldDuration = job and 0 or o.hold or 0 -- a job begins with one press
 	prompt.MaxActivationDistance = o.range or 10
 	prompt.RequiresLineOfSight = false
 	prompt.Style = Enum.ProximityPromptStyle.Custom
@@ -206,7 +205,7 @@ function Kit:task(part, o)
 	end
 	prompt.Triggered:Connect(function(player)
 		local actor = Actors.byPlayer(player)
-		if actor and not (job and not job.tap) then -- held work is counted while it is held
+		if actor then
 			(t.join or t.perform)(actor)
 		end
 	end)
@@ -214,52 +213,31 @@ function Kit:task(part, o)
 	return t
 end
 
---[[ Work on a thing (Shared/Jobs). Two ways and no others, one for a whole job:
-       hold   the prompt itself is held. All of it is counted here: standing still at it moves it on, letting go or walking makes it wait
-       tap    the prompt begins it, Client/Work and Client/Beat ask for the right moment and say "step", "slip" (heard by him) or "stop"
-     It ends when they are hurt or too far away. What is done stays done. job.own = everybody does their own there (a grave), otherwise one goes on
-     where the other stopped. job.many = several at once, on the same work, and it goes faster.
-     The skill check of held work (Brady, 28 Dec 2026: "a simple skill check" in everything, and still "aware of their surroundings"): job.check times on the way, at
-     moments nobody knows, a mark goes round once (Client/Work) and they press in the light. Met: a bit of the work for free. Missed, or not pressed: a part of it is
-     lost, and he hears it job.loud studs away. Whoever lets go in the middle of one loses the same part, but makes no noise.
+--[[ Work on a thing (Shared/Jobs, there is one way for all of it). The prompt begins it, with one press. Client/Work and Client/Beat ask for the right moment again and
+     again and say "step" (met: a piece of the work is done), "slip" (missed: he hears it) or "stop".
+     It ends when they say so, walk away, are hurt, caught, taken or gone. What is done stays done, always, and whoever comes next goes on there.
+     job.own = everybody does their own there (a grave: each has a bone of their own), and what one of them leaves behind the next one takes up. job.many = several at
+     once on the same work, and it goes faster (Config.Tasks.Hands). How many checks: job.all, how long that is for a bot: job.seconds.
      What everybody sees of it (Client/Work, Client/Bodies) is written on the part and on whoever works. ]]
-local CHECK = { good = 0.04, bad = 0.08, wait = 3.2, bot = 0.8 } -- parts of the whole work; seconds until no answer is a miss; how often a bot meets it
-local QUICK = 0.4 -- nobody taps faster than this
-local BOTS_SLIP = 0.05 -- how often a bot messes up a small game, for each second of it
-local IDLE = 6 -- who does nothing for so long makes room for the next one, so that nobody can block a job
+local QUICK = 0.5 -- nobody meets them faster than this, one after the other
+local BOTS_SLIP = 0.05 -- how often a bot messes one up, for each second of it
+local IDLE = 7 -- who does nothing for so long makes room for the next one, so that nobody can block a job
 local STILL = 2.5 -- studs a second: faster is walking
+local T = Config.Tasks
 function Kit:hands(t, job)
-	local o, part = t.o, t.part
-	local all = 0
-	for _, s in job.stages do
-		all += s.n
-	end
-	t.workers, t.step, t.sofar, t.own = {}, 0, 0, setmetatable({}, { __mode = "k" }) -- step: whole ones, sofar: with what is begun
-	if not job.tap then
-		t.prompt.HoldDuration = 600
-		t.prompt:SetAttribute("Job", true)
-	end
+	local o, part, all = t.o, t.part, job.all
+	local final = job.final ~= nil
+	t.workers, t.step, t.sofar, t.own, t.all = {}, 0, 0, setmetatable({}, { __mode = "k" }), all -- step: whole ones, sofar: with what is begun
+	t.prompt:SetAttribute("Job", true)
 	local function sofar(a)
 		return job.own and (t.own[a] or 0) or t.sofar
 	end
-	local long = self.long or 1 -- a big lobby (Game/Anywhere, LONG)
-	local checks = not job.tap and math.round((job.check or math.max(1, math.round(job.seconds / 3.5))) * long) or 0
-	local function marks(a) -- where on the way they come, for this one
-		local out, done = {}, sofar(a) / all
-		for i = 1, checks do
-			local at = (i - 0.45 + 0.3 * (math.random() - 0.5)) / checks
-			if at > done + 0.03 then
-				table.insert(out, at)
-			end
+	local function crew()
+		local n = 0
+		for _ in t.workers do
+			n += 1
 		end
-		return out
-	end
-	local function back(a) -- a part of it comes undone
-		if job.own then
-			t.own[a] = math.max(0, sofar(a) - all * CHECK.bad)
-		else
-			t.sofar = math.max(0, sofar(a) - all * CHECK.bad)
-		end
+		return n
 	end
 	local function slip(a, w)
 		local now = os.clock()
@@ -273,8 +251,8 @@ function Kit:hands(t, job)
 		end
 	end
 	local function show(a, on, how)
-		if a.player and (job.tap or how) then
-			Effect:FireClient(a.player, "Work", on and part or nil, on and o.job or how, math.floor(sofar(a) + 1e-3))
+		if a.player then
+			Effect:FireClient(a.player, "Work", on and part or nil, on and o.job or how)
 		end
 	end
 	local function pose(a, on)
@@ -282,11 +260,24 @@ function Kit:hands(t, job)
 		a.char:SetAttribute("WorkAt", on and part.Position or nil)
 		a.char:SetAttribute("WorkNear", on and job.near or nil)
 	end
-	local function drawn(a)
-		local f = math.floor(sofar(a) / all * 200 + 0.5) / 200
-		part:SetAttribute("Work", f)
-		t.prompt:SetAttribute("Work", f)
-		a.char:SetAttribute("WorkDone", f)
+	local function drawn(a) -- a = whose work is seen here. What each of them has done so far stands on themselves
+		local function f(b)
+			return math.floor(sofar(b) / all * 1000 + 0.5) / 1000
+		end
+		part:SetAttribute("Work", f(a))
+		t.prompt:SetAttribute("Work", f(a))
+		for b in t.workers do
+			b.char:SetAttribute("WorkDone", f(b))
+		end
+	end
+	local function left() -- what somebody has begun here and left (job.own): the most of it
+		local who
+		for b, n in t.own do
+			if not t.workers[b] and n > 0 and (not who or n > t.own[who]) then
+				who = b
+			end
+		end
+		return who
 	end
 	function t.clear() -- the job is gone, and so is what is seen of it
 		CollectionService:RemoveTag(part, "Worked")
@@ -296,9 +287,6 @@ function Kit:hands(t, job)
 	end
 	function t.quit(a, how)
 		if t.workers[a] then
-			if t.workers[a].asked and not how then
-				back(a)
-			end
 			t.workers[a] = nil
 			if a.work == t then
 				a.work, a.working = nil, nil
@@ -306,8 +294,19 @@ function Kit:hands(t, job)
 			pose(a, false)
 			a.char:SetAttribute("WorkDone", nil)
 			show(a, false, how)
-			if job.own and next(t.workers) == nil then -- the next one begins with nothing done
-				t.clear()
+			if next(t.workers) == nil then
+				if CollectionService:HasTag(part, "Noise") and part:GetAttribute("On") then
+					part:SetAttribute("On", false) -- nobody is at it: it makes no noise
+				end
+				Effect:FireAllClients("Quiet", part.Position) -- whatever of it is still to be heard (Client/Effects)
+				if job.own then
+					local who = left()
+					if who then
+						drawn(who)
+					else -- the next one begins with nothing done
+						t.clear()
+					end
+				end
 			end
 		end
 	end
@@ -324,7 +323,13 @@ function Kit:hands(t, job)
 				t.quit(other)
 			end
 		end
-		t.workers[a] = { since = os.clock(), last = os.clock(), n = 0, slip = 0, marks = marks(a) }
+		if job.own and (t.own[a] or 0) == 0 then -- go on where somebody else stopped
+			local who = left()
+			if who then
+				t.own[a], t.own[who] = t.own[who], nil
+			end
+		end
+		t.workers[a] = { since = os.clock(), last = os.clock(), n = 0, slip = 0 }
 		a.work, a.working, a.sprintHeld = t, true, false
 		local way = (a.root.Position - part.Position) * Vector3.new(1, 0, 1)
 		if not CollectionService:HasTag(part, "Worked") then
@@ -339,13 +344,23 @@ function Kit:hands(t, job)
 		end
 		show(a, true)
 	end
-	local function advance(a, by) -- in steps
-		by *= State:GetAttribute("Last") and Config.Last.Hands or 1 -- the last one works for two (Game/Last)
+	local function heard(n) -- the sound of this piece of the work, a little higher with each part of a last one
+		local k = n
+		for _, s in job.stages do
+			if k <= s.n then
+				if s.sound then
+					self:sound(s.sound, part, final and 1.1 or 0.75, final and Config.Noise.Final or Config.Noise.Work[2], final and 0.94 + 0.06 * Jobs.part(job, (n - 1) / all) or nil, job.says or WORK[s.sound] or Config.Noise.Work[1])
+				end
+				return
+			end
+			k -= s.n
+		end
+	end
+	local function advance(a, by) -- in checks
+		by *= crew() ^ (T.Hands - 1) * (State:GetAttribute("Last") and not final and Config.Last.Hands or 1) -- the last one is a little quicker (Game/Last)
 		local was = sofar(a)
 		local now = math.min(all, was + by)
-		if t.workers[a].asked then
-			now = math.max(was, math.min(now, all * 0.98)) -- the last bit waits for the answer to the check
-		elseif now > all - 1e-3 then
+		if now > all - 1e-3 then
 			now = all
 		end
 		t.did = t.did or {}
@@ -356,18 +371,13 @@ function Kit:hands(t, job)
 			t.sofar = now
 		end
 		t.workers[a].last = os.clock()
+		if a.player then -- every check that is met is heard, also where several share the work
+			heard(math.clamp(math.ceil(now - 1e-3), 1, all))
+		end
 		for n = math.floor(was + 1e-3) + 1, math.floor(now + 1e-3) do
 			t.step = n
-			local k = n
-			for _, s in job.stages do
-				if k <= s.n then
-					if s.sound then
-						local final = (job.loud or 0) >= Config.Noise.Final
-						self:sound(s.sound, part, final and 1.1 or 0.75, final and Config.Noise.Final or Config.Noise.Work[2], nil, job.says or WORK[s.sound] or Config.Noise.Work[1])
-					end
-					break
-				end
-				k -= s.n
+			if not a.player then
+				heard(n)
 			end
 			if o.step then
 				o.step(n, all)
@@ -382,31 +392,14 @@ function Kit:hands(t, job)
 				end
 			end
 			t.perform(a)
-		elseif job.tap and not job.own then
-			for other in t.workers do
-				if other ~= a then
-					show(other, true)
-				end
-			end
 		end
 	end
-	function t.asked(a, what) -- from a screen: only for tapping
+	function t.asked(a, what) -- from a screen
 		local w, now = t.workers[a], os.clock()
 		if not w then
 			return
 		elseif what == "stop" then
 			t.quit(a)
-		elseif not job.tap then
-			if w.asked and (what == "good" or what == "slip") then
-				local good = what == "good" and now - w.asked > 0.2
-				w.asked = nil
-				if good then
-					advance(a, all * CHECK.good)
-				else
-					slip(a, w)
-					back(a)
-				end
-			end
 		elseif what == "slip" then
 			slip(a, w)
 		elseif what == "step" and t.allowed(a) then
@@ -414,44 +407,25 @@ function Kit:hands(t, job)
 			if w.n * QUICK > now - w.since + 0.4 then
 				return t.quit(a) -- no hand is that quick
 			end
-			advance(a, 1 / long)
+			advance(a, 1)
 		end
 	end
-	t.prompt.PromptButtonHoldBegan:Connect(function(player)
-		local actor = not job.tap and Actors.byPlayer(player)
-		if actor then
-			t.join(actor)
-		end
-	end)
-	-- Its end isn't PromptButtonHoldEnded: that also comes when they look aside and the prompt leaves the screen. Client/Work says "stop" when the key is up
 	self:everyTick(function(dt)
 		for a in table.clone(t.workers) do
 			if not t.workers[a] then
 				continue -- somebody before them in this loop has just finished it
 			elseif not t.active or not t.allowed(a) or not part:IsDescendantOf(workspace) or (a.root.Position - part.Position).Magnitude > (o.range or 10) + 4 then
 				t.quit(a)
-			elseif not (job.tap and a.player) then
+			elseif not a.player then
 				local still = (a.root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude < STILL
 				if still ~= (a.char:GetAttribute("Working") ~= nil) then
 					pose(a, still)
 				end
 				if still then
-					if job.tap and not a.player and math.random() < dt * BOTS_SLIP then -- held work has its checks for that
+					if math.random() < dt * BOTS_SLIP then
 						slip(a, t.workers[a])
 					end
-					advance(a, dt * all / (job.seconds * long))
-				end
-				local w, now = t.workers[a], os.clock()
-				if w and w.asked then
-					if now - w.asked > (a.player and CHECK.wait or w.after) then
-						t.asked(a, not a.player and math.random() < CHECK.bot and "good" or "slip")
-					end
-				elseif w and w.marks[1] and sofar(a) / all >= w.marks[1] then
-					table.remove(w.marks, 1)
-					w.asked, w.after = now, 0.6 + 0.6 * math.random()
-					if a.player then
-						Effect:FireClient(a.player, "Check", part)
-					end
+					advance(a, dt * all / job.seconds)
 				end
 			end
 		end

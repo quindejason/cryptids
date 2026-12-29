@@ -4,7 +4,7 @@
        Holding (Space, held): silent, for Config.Breath.Hold seconds. Outside a hiding place they can only creep meanwhile.
        Letting go: they breathe out at once, and that is heard. Out of air: a gasp, heard further off, and Rest seconds until they can do it again.
      So tapping the key gains nothing: every time it is let go there is a breath to be heard.
-     Whether the monster hears a breath is decided here and nowhere else, and told as Effect "Breath"(body, "Out" or "Gasp", heard, range). Its sound and its sign are
+     Whether the monster hears a breath is decided here and nowhere else, and told as Effect "Breath"(body, "Out", "Go" or "Gasp", heard, range). Its sound and its sign are
      both made from that one message (Client/Breath), so nobody can see what can't be heard, or hear what can't be seen.
        In a hiding place: within Config.Noise.Breath studs (a gasp: Config.Noise.Gasp) and with no wall in between (Hides:hears). While the Wendigo hungers: everybody
        within its range, through walls, in a hiding place or not.
@@ -54,7 +54,7 @@ local function out(a, kind, now)
 			Breath.told(a)
 		end
 	end
-	a.nextOut = now + (a.hidden and B.Every or a.char:GetAttribute("Sprinting") and B.Run or B.Open) * (0.9 + 0.2 * math.random())
+	a.nextOut = now + (a.hidden and B.Every or a.char:GetAttribute("Sprinting") and B.Run or B.Open) * (0.85 + 0.4 * math.random()) -- uneven: a breath like a clock is a machine
 	Effect:FireAllClients("Breath", a.char, kind, heard, far)
 end
 
@@ -73,7 +73,7 @@ function Breath.hold(a, on)
 		a.airRest = now + B.Again
 		tell(a)
 		if Breath.counts(a, now) then
-			out(a, "Out", now)
+			out(a, "Go", now)
 		end
 	end
 end

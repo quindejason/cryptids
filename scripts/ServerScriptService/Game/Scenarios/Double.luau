@@ -64,7 +64,7 @@ return function(kit)
 	Pounce.start(kit)
 
 	---------------------------------------------------------------- which doors and graves it is tonight: not far from where they begin, so a small lobby plays on a part of the map
-	local jobs = Anywhere.new(kit, "Board up the houses. Find who it buried", { { icon = "Gate" }, { icon = "Grave" } }, { each = 1.2, most = 9, long = true }) -- 4, 5, 6, 7, 8, 9 of each for 2 to 7 survivors, and one spare: with 7 each a full lobby was out after four minutes and three quarters
+	local jobs = Anywhere.new(kit, "Board up the houses. Find who it buried", { { icon = "Gate" }, { icon = "Grave" } }, { each = 1.2, most = 9 }) -- 4, 5, 6, 7, 8, 9 of each for 2 to 7 survivors, and one spare: with 7 each a full lobby was out after four minutes and three quarters
 	local many = jobs.need + jobs.spares
 	local people, start = Actors.survivors(), Vector3.zero
 	for _, a in people do

@@ -62,10 +62,28 @@ function On.Announce(text)
 end
 On.Hint = Hud.hint
 
--- Anything the server wants everyone nearby to hear.
+-- Anything the server wants everyone nearby to hear. says: it is somebody's work. When they stop, whatever of it can still be heard stops too (Brady, 28 Dec 2026:
+-- "when i dig snow or dirt it keeps making noise even after i finish")
+local works = {} -- player -> where
+function On.Quiet(position)
+	for p, at in works do
+		if (at - position).Magnitude < 1 then
+			works[p] = nil
+			Sounds.fade(p, 0.25)
+		end
+	end
+end
 function On.Sound(name, position, volume, range, speed, says)
-	Sounds.at(name, position, volume, range, speed)
+	local p = Sounds.at(name, position, volume, range, speed)
 	if says then
+		for old in works do
+			if not old.Parent then
+				works[old] = nil
+			end
+		end
+		if p then
+			works[p] = position
+		end
 		Cues.heard(position, says, range)
 	else
 		Cues.sound(name, position, range)
@@ -276,8 +294,8 @@ function On.Vault(char, kind)
 end
 
 local Whole = { Chupacabra = "ChupacabraKill", Mothman = "MothmanKill", Krampus = "KrampusKill", Double = "DoubleKill" } -- one sound for the whole kill
-function On.Work(part, name, step)
-	require(script.Parent.Work).show(part, name, step)
+function On.Work(part, name)
+	require(script.Parent.Work).show(part, name)
 end
 
 -- Somebody's hand slipped at their work (Shared/Jobs).
@@ -286,9 +304,6 @@ function On.Slip(name, position, who, loud) -- loud: how far it carries, if the 
 	local far = loud or Slip[2]
 	Sounds.at(name, position, who == View.player.UserId and 0.7 or 1.2, far * 1.4)
 	Cues.heard(position, Slip[1], far, { ring = 26 })
-end
-function On.Check(part)
-	require(script.Parent.Work).check(part)
 end
 
 function On.Box(part, name, list)
@@ -561,10 +576,10 @@ function On.Last(char, name)
 	Sounds.play("Riser", 0.35)
 	if mine(char) then
 		Cues.title("YOU ARE THE LAST ONE")
-		Hud.hint("You work twice as fast now. But it hears your heart")
+		Hud.hint("Your hands are quicker now. But it hears your heart")
 	elseif role == "Cryptid" then
 		Cues.title("ONE IS LEFT")
-		Hud.hint("Listen for the heart. They work twice as fast now")
+		Hud.hint("Listen for the heart. Their hands are quicker now")
 	else
 		Hud.hint(name .. " is the last one")
 	end
@@ -907,7 +922,7 @@ function On.DrivenOut(monster)
 	end
 	cloud.Size, flakes.Acceleration = NumberSequence.new(1.6, 5), Vector3.new(0, -3, 0)
 	Debris:AddItem(where, 8)
-	Sounds.at("Wind", root.Position, 0.9, 400, 1.3)
+	Sounds.at("WindGust", root.Position, 0.9, 400, 1.3)
 	Sounds.at(voice("Roar"), root.Position, 0.8, 420, 1.15)
 	brighten()
 	local basket = monster:FindFirstChild("Basket")
