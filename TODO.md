@@ -16,6 +16,7 @@
 - **With more tasks for everybody** (from 15:27 ET on): El Silbón 2 survivors 230 (4 bones and 4 chimes, one of two got away; first part 169). The rest is running.
 - **More rounds with more tasks, one each** (28 Dec, 17:20 to 17:50 ET, seconds): El Silbón 7 survivors 227 (seven of seven got away, 2 hits), 4: 375 (three of four, 3 hits). Krampus 2: 142 (nobody), 4: 268 (nobody), 7: 238 (three of seven). **Wendigo 7: 442, two of seven got away: this is where the others should be.**
 - **Changed after that, not tried yet:** `Few` in `Config.Cryptids` (`Config.rest`, from Bigfoot's thread): how long both abilities take to come back, by survivors at the start. El Silbón's faster against five and more (0.6 times against seven), Krampus's slower against four and fewer (1.6 times against two). The Wendigo has none. Next: El Silbón 7, Krampus 2 and 4 again.
+- **Bigfoot with 9 jams and 9 pumps** (28 Dec, 16:00 to 18:32 ET, seconds): 7 survivors 412 and 687 (four and two of seven got away), 4: 544, 410 and 304 (one of twelve), 2: 317, 327, 408 and 197 (two of eight). Four is the weak spot. All rounds: `method/builds/bigfoot-polish.md`.
 - **The whole recording is looked at now** (16 minutes, a picture every 5 seconds). Third round, El Silbón against two: first part 110 seconds, over after 5 minutes. New in it: the monster's own light burned white clothes and walls out, fixed in `Client/Night` (14:36 ET).
 
 ## Max quality pass after Brady's playtest, in this order (28 Dec 2026, 05:25 ET)

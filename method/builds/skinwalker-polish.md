@@ -14,6 +14,17 @@
 
 **Doors:** he walks through all 11. The store has a post in the middle before its door: he goes round it on either side, straight at it he stops. In MinerHouse2 and 3 furniture stands 3.6 studs behind the door; he turns aside.
 
+**Seen in Studio after that (18:30 to 18:45 ET):** the hammer in the film no longer comes through the man (every .07 s of the first board). In Fold and Unfold his hands no longer go through each other, by the real button (new keys from Blender, `art/source/skinwalker/view.py`). At phone size (iPhone 7 in Studio's simulator, lying): attack, burst, Lunge, drag-out from closet 14 and the finisher, all clean at .25 s steps.
+
+## Still open, in this order
+1. **Windows:** vault every one with him and with a survivor.
+2. **Night** with and without a flashlight, in the houses and between them.
+3. **The start chests in a real round:** open one, salt in it?
+4. **A boarded house:** can somebody sit in it all round?
+5. **The short clip for Brady,** from both sides. Not made.
+6. `PoseAudit("Double", ...)`, not run. Fold at phone size in Studio (only Blender so far). A real phone, two real people.
+7. **Small, known:** the last two keys of `Kill` in his own view (1.75 and 2.0) still cross the arms the old way, almost all of it in the black. Nearer than about 1.7 studs to a wall the hands can touch in Fold. On a phone "ONE IS LEFT" stands right on top of the line "Ruth is missing" (shared `Client/Hud`, all monsters).
+
 ## Into the shared place
 1. Scripts from `main`.
 2. In Edit, on the map **as it stands**, once each, in this order: `require(ServerStorage.CinemaBuilders.SallowStarts:Clone())()`, then `require(ServerStorage.CinemaBuilders.SallowMends:Clone())()`. Run a second time, SallowMends says "done before".
@@ -29,7 +40,7 @@
 - **Finisher, attack, burst out of the skin, Lunge:** clean from his eyes and from outside, the finisher from the victim's too.
 - **Disguise by button:** from outside clean. The grey patch on the ground is his shed skin, a clue. From near it is flat, with a face like a loose disc.
 - **Both endings, as moving pictures:** clean. The headlights burn the white gate out for about two seconds.
-- **The opening film, as a moving picture:** in take 4 the hammer came out through the man's back at every blow on the first board. Stills hadn't shown it. In take 6 one white cap glows.
+- **The opening film, as a moving picture:** in take 4 the hammer came out through the man's back at every blow on the first board. Stills hadn't shown it. Fixed. In take 6 one white cap glows.
 - **From outside, a closet door that he throws open** sweeps through his head and left hand for about a tenth of a second (.48 to .58 s).
 
 ## Learned

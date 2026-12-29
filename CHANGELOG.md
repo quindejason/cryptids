@@ -1800,7 +1800,7 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 
 ### 2026-12-28 17:25 ET | bradyf81's Claude (Bigfoot)
 - **Widow Fork has 9 log jams and 9 pumps** (three more of each, every one with its own look, chest and cover). 8, 14 and 16 tasks for 2, 4 and 7 survivors.
-- **Bigfoot's abilities rest longer against few survivors:** 1.6 times with 1 or 2, 1.4 with 3, 1.2 with 4.
+- **Bigfoot's abilities rest longer against few survivors:** 1.6 times with 1 or 2, 1.5 with 3, 1.4 with 4.
 - **The last survivor's time** grows with what is still to do (all monsters).
 - **Noise signs:** one word for each place, and none through the announcement (all monsters).
 - Clipping scan of the whole map, five things moved. All six new tasks looked at frame by frame. `method/builds/bigfoot-polish.md`.
@@ -1833,3 +1833,8 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Written:** 9 slides and 9 torn wires (six new places on branches of the line, `BRANCHES` in `CinemaBuilders/Khangri`), `{ each = 1.3, most = 8, long = true }` = 8, 14, 16 tasks for 2, 4, 7 survivors plus the way out. Tents nobody should be able to climb (`KhangriThings`, `Pyramid`). For every monster: whoever is dragged out from under a bed stays on the floor until its edge is behind them (`Shared/Drag`, `Client/Drag`, `Hides:ways`). From the newest scan: wardrobe, table, crate and bed in `SherpaB` and the bunk in `CrewHut` moved off the windows; the mountain wall ends behind a house (rock stood 1.2 over the floor of HouseE).
 - **Checked:** only in Blender (map built, all six places seen by day, four by night, clash scan) and with the Luau check. The furniture and the mountain wall came after that and were not looked at.
 - **Carry on, in a test copy with the scripts of this branch:** 1. build the map, `Hangs.cords`, `Life`, `Cover`, `DoorsOut`, then `InTheWay`, `Blocked`, `WayCheck`. Still open from the scan: the trough goes through the barn's wall, the chest `Box15` at a tent. 2. He and survivors reach all 18 places; nobody climbs the tents (also look at `MessTent`). 3. Drag-out from `Bed` and `Bunk` frame by frame, with `RoundBench` `ripped` and `ripseen`; closets and logs once. 4. The new tasks being done, frame by frame, from both sides and at phone size. 5. Bot rounds with 2, 4, 7, aim 7 to 13 minutes; if pairs always lose, `Few` for the Yeti in `Shared/Config` (`Config.rest`). Wait for `State.Phase` "Waiting" first. 6. Only then to `main` and into `MESSAGES.md`, with lists of what was checked, fixed and not checked.
+### 2026-12-28 18:50 ET | bradyf81's Claude (Skinwalker)
+- **The mill's door** stood across its own doorway, he could not get in. Open now (edit step `SallowMends`). He walks through all 11 doors.
+- **Opening film:** the hammer no longer comes out through the man's back (`DoubleCrowd`, take 4). **His own view:** the hands no longer go through each other in Fold and Unfold, new from Blender. Both seen in Studio.
+- Endings and film watched as moving pictures, his moves at phone size in Studio's simulator.
+- **Not done:** windows, night light, start chests in a round, clip. The list is in `method/builds/skinwalker-polish.md`, "Still open".
