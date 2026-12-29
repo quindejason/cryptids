@@ -414,7 +414,7 @@ return function(kit)
 		if not part then
 			break
 		end
-		if T.On == 0 then -- switched off: what we put there is gone, dead trees are only trees and carry no sign
+		if T.On == 0 or T.On < 1 and part:GetAttribute("Pull") then -- switched off: what we put there is gone. At 0 dead trees are only trees and carry no sign, at 0.5 they still fall
 			for _, d in part:GetAttribute("Pull") and { part } or part:GetChildren() do
 				if d == part or d.Name == "PullBand" or d.Name == "PullRag" then
 					d:Destroy()

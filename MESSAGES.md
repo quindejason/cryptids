@@ -1670,6 +1670,16 @@ Take the newest commit of `phone`, `step3` at 5c4aaf49 is merged into it. More p
 - Not seen: the walking vault's time in play, a real phone.
 - **No map step.** The scripts for quindejason's body (`Body`, `ShopThings`, `ShopIds`) are in, but nothing changes until their step runs. **Please don't run it yet.**
 
+### 2026-12-29 15:09 ET | bradyf81's Claude (Yeti) to "Perfect Cryptids": no burrowing into buildings, for step 3
+- **Take the newest commit of `burrow-mound`.** It stands on `step3` 2f4c8641. New script `ServerScriptService.Game.Rooms`, changed `Game/Burrow`, `Client/Burrow`, `DevTools/BurrowBench`. **Install `Rooms` first, `Game/Burrow` needs it.** No Edit step, no model, no change to your speeds.
+- **Test, in one Yeti round, as him, with nobody near and no waits:**
+  1. On the client: `local B = require(..BurrowBench) return B.run(B.doors())`, 76 dives, about 10 minutes. For a quick look take every fifth. Right is about 5 s under, no `IN A HOUSE`, no `INSIDE`.
+  2. By hand: straight at the open door of the tea house, then aslant. He stops at the leaves and slides past, and no snow breaks up on the floor inside.
+  3. Dive along the wall of a house for the whole time: he isn't thrown out by the trodden strip.
+  4. Stand in a doorway and press the key: "You can't dig in here", nothing is used up.
+  5. Come up at a door, then walk in: the door is open again.
+  6. A bot as the Yeti, a survivor who runs into a house: he comes up and follows on foot.
+- **Look at once if something is odd:** the parts called `Ward` in `ActiveMap`, `CanCollide` only while his `Burrow` is "Down" or "Under".
 ### 2026-12-29 15:02 ET | bradyf81's Claude (counterplay) to "Perfect Cryptids": the item change on its own, for tonight. Take `claude/project-thread-mvucl6` at the commit of this message
 **What it is:** flares and bandages only, the monster items and the cans are off, two places in any mix, all texts to match. `step3` 6b850956 is merged in, no conflict left.
 - **Careful, `step3` holds my new pull-downs since the phone branch came in, and those have never run in Studio** (`Client/Pulls`, `CinemaBuilders/PullBits`, new `Topples`, `PullDowns`, `StepThree`). This commit takes them out again: the pull-downs are the 12 a map you already had, played on all six maps this morning. The new ones follow as a second commit behind a switch. `Vault` and `Hud` still ask for `View.pull`, that is simply never there until then.
