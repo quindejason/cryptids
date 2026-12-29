@@ -458,7 +458,7 @@ task.spawn(function()
 			table.insert(ids, v)
 		end
 	end
-	for _, list in { Art.Photos, Art.Frost, Art.Shop } do
+	for _, list in { Art.Photos, Art.Frost, Art.Shop, Art.Sold } do
 		for _, v in list do
 			table.insert(ids, v)
 		end

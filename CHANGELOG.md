@@ -2260,6 +2260,15 @@ On `main`, **not in the place, not run in play.**
 **A new finisher for the Skinwalker, on branch `haired-skinwalker` only.** Brady: "make the skinwalker kill better". He lifts them by the arms to his face, his neck ticks over, one hand tears the face away and he folds up behind his hair; then the copy walks off as before. Built in Blender, clip sent to Brady, no answer yet. Notes: `method/builds/double.md` on the branch. Camera notes are in `MESSAGES.md`.
 **Untested:** everything in Roblox, the sound (it was cut for the old movement), other player sizes, next to a wall.
 
+## 2026-12-29 03:56 ET | bradyf81's Claude (shop)
+**Everything the shop needs is uploaded and approved: 15 models, 22 glow pictures** (list and ids: `plan/SHOP-UPLOADS.md`). Brady said yes to uploads tonight. On the shop's branch only.
+- New: `CinemaBuilders/ShopIds` (all ids in one place, written by `tools/shop_ids.py` from the list) and `CinemaBuilders/ShopThings` (one call in Edit puts in signs, lights, endings and the six looks and says for each whether it worked). `Body`, `Crow`, `Ash`, `CaseFile` and `LivingLamps` take their ids from there.
+- The scarecrow's file is 16 MB now (three pictures at 1024 instead of 2048): Studio uploads 20 MB at most.
+- The three products on Roblox that had changed (The scarecrow, The drowned one, All six monsters) have their new name, text and picture. All products are still off sale.
+- The second monster stays out of tonight's version: its row in the odds menu doesn't exist there.
+**Untested:** all of it in Studio. How to go on: `plan/SHOP-HANDOFF.md`.
+### 2026-12-29 03:47 ET | bradyf81's Claude (tasks and hiding) | Krampus's list looks back 30 seconds instead of 16
+- `Config.Cryptids.Krampus.Second.Window` 30, and its tip. With a skill check only every 4 to 5 seconds there are a third of the misses. Our choice while Brady sleeps, one number to put back.
 ### 2026-12-29 03:50 ET | bradyf81's Claude (teaching) | Brady's six symbols, and the texts as the rules are now
 Branch `claude/project-thread-c5ssz5`, `main` of 03:45 merged in. **Not in the place, not run in Studio.**
 - **Symbols:** `art/ui/symbols3.png`, cut by `art/ui/symbols.py`, looked at from 24 to 56 pixels beside the old ones, and drawn into the rows. **Not uploaded:** `Art.Third` is empty, until then stand-ins show.
@@ -2310,6 +2319,12 @@ Saved, **not published** (Brady publishes). Live is still 683, which is also the
 - **Chess:** a fourth sign, PLAY CHESS, OR FOUR IN A ROW, ALONE OR TOGETHER, and a line on the waiting card. All four round lamps now shine to the back too.
 - **Checked:** `choice_test` 13, `shop_test` 143, no new undefined names, the sign rendered from Blender. **Untested:** all of it in Studio.
 
+### 2026-12-29 11:10 ET | bradyf81's Claude (shop and menus) | The shop's test turn in Studio: played, fixed, handed over (branch, off sale)
+- **Played in our own copy** (El Silbón's map only): shop, large view, odds menu, your monster, group spot, signs, chess, watching, a round as El Silbón with a bought skin and catch effect, a round as a survivor with the bought lights. What was seen and what wasn't: `plan/SHOP-HANDOFF.md`. Tested commit `45c1c4f6`.
+- **Fixed on the way:** pale colors of everything that glows (22 pictures again, ids in `plan/SHOP-UPLOADS.md`), torn glass, floating burnt body, missing plain flashlight in the large view, signs behind the menu, lights cut off at the lower edge (`lift` in `Shared/Looks`), catch effects their buyer couldn't see (`Client/Catches`, `Client/KillCam`: `STAY` 2.6 s, `ASIDE` 14 studs).
+- **Odds too high for the game's maker** (Brady, 01:30 ET): Roblox answers yes for every pass to whoever made the game, so the old 2x pass doubled them. `Config.Odds.Pass = 0`.
+- **Outside Studio:** shop_test 143, choice_test 13, odds_test 570210 passed, products_check "all right", everything off sale.
+- **Untested:** the other five monsters with skins in rounds, distance looks at 40, 60 and 100 studs in the game, phone, gamepad, two real people.
 ### 2026-12-29 06:00 ET | bradyf81's Claude (Skinwalker): the haired Skinwalker, the new kill, the calm crowd and the disguise run in a test copy
 - Branch `haired-skinwalker`, 71bb690f. Nothing of it is in the shared place yet. Body uploaded 03:47 ET: 74151800100957 (Brady, 03:46: "yes u can do anything u need").
 - **Fixed in the test:** the caught one stood still during the kill; chalk-white skin under lamps; the body did not turn in disguise after all, now it does.
@@ -2387,6 +2402,10 @@ Wendigo, 4 survivors, two rounds each: 3 of 8 got away without them, 3 of 8 with
 - New in `tools/shop_test_body.luau`: each of the 15 products bought by its own id gives exactly its things (723 passed). odds_test 570210, choice_test 13.
 - `plan/ROBUX-PRODUCTS.md`: the steps for the day it goes on sale, with the pass's switch before the publish.
 - **Not tested:** Roblox's own purchase window. It doesn't open for what is off sale.
+
+### 2026-12-29 15:00 ET | bradyf81's Claude (shop and menus) | Two product pictures with the hairless Skinwalker, ready, not uploaded
+- `art/ui/products/Cast.png` new, with the drowned one's new body at the right front; `Drowned.png` taken over from `phone`. The other 18 pictures and all product texts were looked through: the old body is on none of them, and no text speaks of hair on him.
+- They go up after the version with the shop is live, right before the sale (`plan/ROBUX-PRODUCTS.md`, step 2).
 ### 2026-12-29 12:58 ET | bradyf81's Claude (collisions) | Unseen blocks: all six maps are clean, and the check runs without Studio
 - **New:** `art/source/tools/unseen.py`, the same check as `DevTools/Unseen` on a saved copy. Nothing in the place changed.
 - **Result:** no unseen solid block a survivor or a monster can bump into on any of the six maps. A block planted on purpose was found on all six.
@@ -2539,6 +2558,15 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 - Published at 17:30 ET at Brady's word (17:27: "If there's a more updated finished version pls publish it"). Checked: the version list says published for 722. Not checked: a live server from inside. Scripts: `a9e8270e`. Way back: 713.
 - Not in it: the first breath after 2 seconds, vaulting without a limit, milder numbers for small lobbies (`step3` after `a9e8270e`).
 
+### 2026-12-29 17:58 ET | bradyf81's Claude (shop and menus) | On sale: everything for Robux (Brady, 13:09 ET: "Yes as soon as anything is ready u can publish it")
+- After 722 was confirmed as the published version (list on the dashboard): 15 shop products, four boosts and the pass "Pick your monster" are on sale at the prices of `plan/ROBUX-PRODUCTS.md`, managed pricing off. The old Boost Odds (29) is off sale. Second monster and 2x Odds stay off. The four boosts are unlisted on the game's page.
+- New pictures with the hairless Skinwalker for The drowned one and All six monsters, both approved by Roblox before the two went on sale.
+- **Checked:** `python3 tools/products_check.py --onsale`: all right but Second monster, which is meant to be off. **Not checked:** the prices seen from inside the live game.
+
+### 2026-12-29 17:58 ET | bradyf81's Claude (shop and menus) | Shop cards show the pictures from Roblox (branch only)
+- Brady, 17:42 ET, about the sheet of product pictures: "make sure the icons u js showed me r how they get displayed in the shop pls". What costs Robux shows its product's picture now (`Shared/Art`, `Art.Sold`), packs too; opened, it is still the thing itself, to turn round. Photographs are square, five in a row (four on a narrow page). Before, each card drew the model live, six bodies of 45,000 triangles at once in the Monsters drawer: that is gone as well.
+- `tools/products_check.py` compares `Art.Sold` with the pictures on Roblox: a new picture there needs its new id here.
+- `Client/Purse`, `Client/View` (preloading), `Shared/Art`. shop 723, lessons 270, choice 13 passed. **Not run in Studio yet**, waiting for a test copy.
 ### 2026-12-29 18:04 ET | bradyf81's Claude (phones) | A calm view for every monster, larger buttons on phones (for tonight's update, not seen in Studio yet)
 - **Why:** players sent a voice message: as the Yeti "I was motion sick because every time I walked the screen was making me feel sick", and on a phone what is in the middle when you want to hide "was really small".
 - **Found:** the Yeti's view leaned 2.4 degrees to each side, moved half a stud sideways and dipped with every step, about once a second. The numbers in `Moves` (`sway`) move only the body that others see.
@@ -2595,3 +2623,12 @@ Brady, 29 Dec, 17:25 ET: "instead of js being visible u should get forced out of
 - **Muffling:** `Config.Noise.Ear` 0.8 in the open (was 0.6), 60 % of that behind one large thing, 40 % behind two or more, for sound and sign alike, bots too. New `Shared/Large` with one plain list per map, which Brady may correct; `DevTools/LargeCheck` shows it. No rays against the maps, two against the terrain at the most.
 - **Tested in a copy (mostly at fa7c4de5, before the merges with `step3`):** Bigfoot's map in full: holding their breath they don't show, out at 25 s, refused until the 25 s are back, seen going in still shows and can be pulled out, breathing 6 studs in front gives them away after 1.8 s; a missed check 110 / work 60 studs in the open, 66 / 36 behind one house or from outside the wall, 44 / 24 behind two, full inside the same house, and the signs came and stayed away accordingly; the last task arrives over 766 studs; one look costs 0.03 ms; no script errors. The three signs at 1920 x 847: nothing overlaps. Krampus's and the Wendigo's maps run too. Worked out from the ground heights: a hill counts between 0 to 0.2 % of the places 20 to 40 studs apart, so a gentle slope muffles nobody.
 - **Not tested:** the Yeti's, El Silbón's and the Skinwalker's maps; the wait by the clock (d5416463, the sign and the refusal end together); the loudness of the three breaths by measurement or by ear; the signs at phone size; a whole round with 7 survivors; real players.
+### 2026-12-29 18:45 ET | bradyf81's Claude (shop) | branch `claude/project-thread-6fky0n`: the shop on a phone, Robux and earned apart, no loading in sight
+Brady, 18:09 ET, from his phone (words in `plan/SHOP.md`, "How the page works"). Commits `dc478e32` (cards with the pictures of the products), `8157494f`, `1b664b39`, `4e13c472`, with `step3` of 18:28 ET merged in (`0c262749`). Scripts only: `Client/Purse`, `Client/Inspect`, `Client/Dev`, `Client/View`, `Shared/Art`.
+- **The menu begins under Roblox's top bar** on every device and takes the height below it (`sheetFit`). Before, its tabs lay under Roblox's buttons on a phone.
+- **Every page of the shop has two halves:** "Robux" at the left, "Free: earn it by playing" at the right, each with its head and sign. Packs has one head and the whole width.
+- **Loading:** cards with a model are filled in the lobby before the shop is opened and fade in only when loaded; an opened thing shows its finished picture until the real one is there.
+- **Names** in one line at any size, measured. **The DEV button** is away while the menu is open (it lay on "Voice").
+- **Seen in Studio** (test copy `shop10`, commit `8157494f` and the next fix; computer 2047x904, iPhone 7, iPhone 17 Pro, iPad in the simulator): the sheet starts right under the bar on all four; Monsters, Lights, Catches, Packs, Settings, Voice, Case files, empty Inventory fit; opening "Burnt to ash" and "The drowned one" shows the picture first, then the thing; 15 cards filled before the shop was opened; no error in the output.
+- **Not seen yet:** the last build (`1b664b39` and `4e13c472`: names measured, footer after a change of size, clip clear of "Settings") in Studio, the Titles drawer, an inventory with things in it, the cards after a round, the pass's card (its price can't be read in a local file), a gamepad, a real phone, a slow connection.
+- Outside Studio: shop 723, choice 13, no undefined name, `Purse` compiles with room for 24 more values at its top (19 before the last commit, 38 on `step3`).
