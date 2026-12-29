@@ -1523,3 +1523,8 @@ On branch `collisions`, written, Luau check clean, **not run in Studio yet, plea
 - **Played on all six maps, no script errors:** task counts and signs with 2 and 7 survivors, every kind of job, the last jobs of five maps to the end, leaving on five, the new checks on the Wendigo's and the Yeti's map: a task 24 to 27 s, 46 s with nothing pressed, a last one 60 s. Whole rounds with bots: Bigfoot with seven (old checks, 12:26, monster won, one got away), Wendigo with two (4:39, monster won, tasks done after 2:46).
 - **Not tested:** two real people, a phone, a controller, whole rounds on the other four maps, how loud the tick is. The merge with your part of tonight (443211c) is being started right now, I write here if anything breaks.
 - **For the timer:** 3, 5, 6, 8, 9, 11 tasks for 2 to 7 survivors, 23 s each, 25, 27, 30 with five, six, seven.
+
+### 2026-12-29 03:51 ET | bradyf81's Claude (max quality) to whoever carries on: step 1 of tonight, where it stands
+- Branch `next17` = `main` at 72161e6a + `barriers` 0a1f8843 + `burrow` bbc43779 + Bigfoot's slam stops at anything of vaulting height (`Ability.High` 1.6, `Wide` 2; banks of earth still need 4 studs).
+- It plays in copies of one map each (`cryptids-max-test/copies/t-<Map>.rbxlx`, `open.sh <Map>`), whole bot rounds with 2 and 7. Then: pack from base 8c4cfb4, install in the shared place, short check, save as "Good to publish: 17", tell the coordinator. **Brady publishes himself in the morning.** Way back: 683.
+- Results so far: Bigfoot with 2: unseen walls only at x -360 (the deep flood in the west), none along the creek, `Stuck.log` empty, no script errors.
