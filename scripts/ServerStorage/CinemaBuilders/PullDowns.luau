@@ -129,6 +129,17 @@ return function(map, o)
 				end
 			end
 		end
+		local out = 0 -- the foot of a house often stands out a little
+		for _, x in { -1.2, 0, 1.2 } do
+			for _, y in { 0.3, 0.8 } do
+				local h = cast(wall + side * x + V3(0, y, 0) + n * 1.6, n * -1.6)
+				out = math.max(out, h and 1.6 - h.Distance or 0)
+			end
+		end
+		if out > 1 then
+			return no("wall not flat")
+		end
+		wall += n * out
 		local front = cast(wall + V3(0, 3, 0) + n * 0.3, n * 40)
 		local wide = front and front.Distance + 0.3 or 40
 		if wide < 2.4 + LANE then
