@@ -74,8 +74,10 @@ Config.Hop = { Survivor = 0, Monster = 0, Step = 1.7, Knee = 1.3, Rest = 1.5 }
 Config.Stoop = 6.8
 
 -- Water (Brady, 28 Dec 2026: monsters may walk through it, "with the same small slowdown survivors get", nobody swims, no water deeper than a waist).
--- Pace: so much of the speed is left in it, for both. From: studs over the feet at which it counts, less is a puddle. Deep: nobody gets into deeper water (Game/Shore)
-Config.Water = { Pace = 0.85, From = 0.7, Deep = 2.9 }
+-- Pace: so much of the speed is left in it, for both. From: studs over the feet at which it counts, less is a puddle. Deep: a map has no deeper water where
+-- people go (DevTools/ShoreCheck). Shut: only deeper than this it is closed off (Game/Shore). Between the two they wade on: walls that nobody sees along water one
+-- could wade through were the worst of it (Brady, 29 Dec 2026)
+Config.Water = { Pace = 0.85, From = 0.7, Deep = 2.9, Shut = 4.6 }
 
 -- Hiding (Brady, 27 and 28 Dec, Game/Hides). Near: so close the monster has to stand to drag somebody out, and Hold: so long it takes. It can only do that once it
 -- knows of them: it saw them go in (Saw seconds, longer while it keeps looking there), it heard them (Knows seconds), or it stood right there looking for Stare
@@ -376,10 +378,11 @@ Config.Cryptids = {
 		Wide = 2.2,
 		Camera = { Back = 15, Up = 2.2 },
 		-- His ability for catching people. Windup: seconds until the fists land. Wave: studs a second along the ground, from his fists. Wide, High: how big a thing has to
-		-- be to stop it. Slow: seconds they can't run. Somebody 20 studs away has Windup + 20 / Wave = 1.1 s: enough for 10 studs to a trunk at a sprint (0.35 s to
+		-- be to stop it: whatever one has to climb over does (Brady, 29 Dec 2026: "blocked by any vaulting height prop or object that fully covers the players body"; 2.5 and 4 until then,
+		-- so logs, crates and rocks let it through). Slow: seconds they can't run. Somebody 20 studs away has Windup + 20 / Wave = 1.1 s: enough for 10 studs to a trunk at a sprint (0.35 s to
 		-- see it, 0.62 s to get behind it), not at a walk. Whoever starts within 30 studs can't run out of Range (Brady, 26 Dec). Somebody 20 away in the open is 8 away after it
 		Few = { 1.6, 1.6, 1.5, 1.4 }, -- Config.rest
-		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Nobody near you can run for a while. Anything solid stops it", Windup = 0.8, Wave = 65, Range = 56, Wide = 2.5, High = 4, Slow = 4.5 },
+		Ability = { Name = "Ground slam", Cooldown = 30, Tip = "Nobody near you can run for a while. Anything solid stops it", Windup = 0.8, Wave = 65, Range = 56, Wide = 2, High = 1.6, Slow = 4.5 },
 		-- His ability for finding people (Game/Scent, Client/Scent). Brady, 29 Dec 2026: "show u all footprints left within the last 15s across the whole map for however long it does,
 		-- and in different colors dependin gon the player". Windup: seconds he sniffs. Seconds: how long he sees prints. Trail: how old they can be. Hide: the last studs before
 		-- somebody who hides stay empty, 0 = they don't. Creep, Water: do people leave prints while they creep, and in water? false = that is how they shake him off. Step: studs between two prints. Near: further away only every third one is sent, as a light. Most: how many go out at once. Nothing: the
@@ -543,7 +546,7 @@ Config.Cryptids.Double = {
 	-- becomes them, Free: seconds it stays them afterwards. Near: studs, closer than that the real one can meet the borrowed one
 	-- Calls: may it say the last call of whoever it copies, once for every disguise? Off since 26 Dec 2026: the Wendigo is only heard, this one is only
 	-- seen (plan/DEAD-BY-DAYLIGHT.md). true brings it back, with its button. Then "never answers" in Case isn't true any more
-	Ability = { Name = "Borrowed face", Short = "Disguise", Cooldown = 28, Windup = 1.6, Long = 40, Few = 30, Back = 1.2, Rest = 0.5, Crawl = 4, See = 45, Learn = 2.5, Copy = 1.85, Free = 20, Near = 60, Calls = false,
+	Ability = { Name = "Borrowed face", Short = "Disguise", Cooldown = 28, Windup = 1.6, Long = 40, Few = 30, Back = 1.2, Rest = 0.5, Crawl = 4, See = 45, Learn = 2.5, Copy = 2.06, Free = 20, Near = 60, Calls = false,
 		Tip = "Look at somebody until you know their face, then become them. Attack to tear out of their skin" },
 	-- Second (Game/Pounce): down for Windup, then Air seconds and Far studs through the air. Touch: how near is a hit. Rest: seconds slow after a miss
 	-- 22 studs: somebody who sprints straight away is hit from up to 11 studs, a tired one from 16. With 17 it was 5, less than his arm

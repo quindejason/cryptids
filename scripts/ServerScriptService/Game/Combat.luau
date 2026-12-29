@@ -737,11 +737,11 @@ local Dive = require(script.Parent.Dive)(Combat, { cast = cast, begins = begins,
 Abilities.Mothman = Dive.rise
 
 -- Bigfoot's fists shake the ground. The shake runs outwards along it, up and down slopes, at Wave studs a second, and STOPS AT ANYTHING SOLID that is
--- Wide studs wide and High studs high: a trunk, a wall, the truck, a steep bank (Brady, 28 Dec 2026: "get behind something solid"). Whoever has that
+-- Wide studs wide and High studs high: a log, a rock, a crate, a trunk, a wall, the truck, a steep bank (Brady, 28 Dec 2026: "get behind something solid"). Whoever has that
 -- between his fists and themselves when it comes is safe, and so is whoever is climbing over something. Everybody else can't run for a while.
 -- What answers the rays is what a person bumps into: the invisible blocks of the map count, plants don't. The dust in Client/Effects gets the same rays.
 local LATE = 0.25 -- seconds: where a player is arrives here late
-local KNEE, STEP, RAYS = 1.5, 4, 40 -- how high it runs over the ground, studs at a time, ways the dust runs
+local KNEE, STEP, RAYS = 1.5, 4, 60 -- how high it runs over the ground, studs at a time, ways the dust runs
 local FLAT, UP = Vector3.new(1, 0, 1), Vector3.yAxis
 local function ground(at) -- run(from, way, long): how far the shake gets that way, and whether something stopped it
 	local slam = Config.Cryptids.Bigfoot.Ability
@@ -762,6 +762,7 @@ local function ground(at) -- run(from, way, long): how far the shake gets that w
 		local function there(across, up)
 			return workspace:Raycast(near + side * across + UP * up, way * 4, see) ~= nil
 		end
+		local high = hit.Instance == workspace.Terrain and 4 or slam.High -- bumps in the ground don't stop it, a bank as high as a person does
 		local ends = {}
 		for _, sign in { -1, 1 } do
 			local n = 0
@@ -771,7 +772,7 @@ local function ground(at) -- run(from, way, long): how far the shake gets that w
 			ends[sign] = n * 0.5
 		end
 		local mid = (ends[1] - ends[-1]) / 2
-		return ends[1] + ends[-1] + 0.5 >= slam.Wide and there(mid, slam.High * 0.65) and there(mid, slam.High - 0.1)
+		return ends[1] + ends[-1] + 0.5 >= slam.Wide and there(mid, high * 0.65) and there(mid, high - 0.1)
 	end
 	local function run(from, way, long)
 		local y, gone = from.Y, 0

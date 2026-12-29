@@ -12,7 +12,7 @@ local View = require(script.Parent.View)
 
 local KillCam = { on = false }
 local OUT, BACK = 0.55, 0.45 -- seconds out of its eyes, and back into them
-local PULLED = 0.7 -- and for whoever is caught: they may have looked the other way
+local FACED, PULLED = 0.3, 0.7 -- and for whoever is caught: first a moment of its face in their own eyes, then out
 local AROUND, HOME = 0.95, 0.8 -- seconds from behind it to the side, and, before the end, back behind it
 local ALREADY = 0.3 -- how much of the way to the side is left when it goes back in
 local Moves = require(game:GetService("ReplicatedStorage").Shared.Moves)
@@ -22,6 +22,8 @@ local HUG = { 100, -100, 116, -116, 82, -82, 132, -132, 62, -62 } -- the one it 
 local MASK = { 78, 84, 72, 92, 64, 100, -78, -68, -92, 48, -48 } -- the Skinwalker holds them up and tears the face off with his right hand: from his right both faces show, up to 110 (29 Dec 2026)
 local FROM = { ElSilbon = FRONT, Yeti = HUG, Double = MASK }
 local FAR, TURN = 13.5, 9 -- studs for a body of scale 1, degrees a second
+local LEAST = 13 -- never nearer than this in the open: the Skinwalker is small, but he lifts them up and raises his hand to 9.5 studs, and the picture cut both off (29 Dec 2026)
+local HIGH = { "Head", "LeftHand", "RightHand" } -- what has to stay below the top edge
 local ray = RaycastParams.new()
 ray.FilterType, ray.RespectCanCollide = Enum.RaycastFilterType.Exclude, true
 local leaves = RaycastParams.new() -- branches don't stop it, but nobody sees through them
@@ -175,7 +177,7 @@ local function begin(char, them, prey) -- prey: it is seen by the one who is cau
 	local root = char.PrimaryPart
 	local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
 	local base = math.atan2(-look.X, -look.Z)
-	local far = FAR * char:GetScale()
+	local far = math.max(LEAST, FAR * char:GetScale())
 	ray.FilterDescendantsInstances = { View.actors(), char }
 	leaves.FilterDescendantsInstances = ray.FilterDescendantsInstances
 	local camera = workspace.CurrentCamera
@@ -346,6 +348,14 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 			mid = root.Position:Lerp(head.Position, 0.5)
 			mid = Vector3.new(mid.X, math.max(mid.Y, root.Position.Y - 0.5 * killer:GetScale()), mid.Z) -- or its head is cut off when it stands up from them
 		end
+		local top = -math.huge
+		for _, body in { killer, them } do
+			for _, name in HIGH do
+				local p = body:FindFirstChild(name)
+				top = p and math.max(top, p.Position.Y + p.Size.Y / 2) or top
+			end
+		end
+		mid += Vector3.new(0, math.clamp(top + 0.6 - mid.Y - 0.48 * (shot.room or shot.far), 0, 3), 0) -- half the picture's height is 0.6 of the distance, less towards the top because it looks down
 		shot.mid = shot.mid and shot.mid:Lerp(mid, 1 - math.exp(-7 * dt)) or mid
 		local t = os.clock() - shot.at
 		-- behind it first, then around, and at the end back behind it
@@ -355,7 +365,10 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		room = math.min(room, shot.far + (shot.most - shot.far) * (1 - side)) -- at the side it keeps the distance it has chosen
 		-- closer at once, or it would be in the wall; further away again slowly
 		shot.room = shot.room and math.min(shot.room + 5 * dt, room) or room
-		local k = smooth(t / out)
+		if prey and t < FACED then
+			shot.from, shot.fov = camera.CFrame, camera.FieldOfView
+		end
+		local k = smooth((t - (prey and FACED or 0)) / out)
 		local at = shot.from.Position:Lerp(shot.mid + turned.ZVector * math.max(3.5, shot.room), k)
 		-- it turns towards how it will look from there. Looking at them all the way whipped it round while it was still close to them
 		camera.CFrame = CFrame.new(at) * shot.from.Rotation:Lerp(turned, k)

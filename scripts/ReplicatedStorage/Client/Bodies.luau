@@ -310,16 +310,6 @@ function Bodies.struggle(spec, t, caught)
 	limp = limp * limp * (3 - 2 * limp)
 	local wild = (1 - limp) * math.clamp(t / 0.12, 0, 1)
 	local a, b = math.sin(t * 17) * wild, math.sin(t * 13 + 1.7) * wild
-	if spec.kneel then -- the Skinwalker: they sink to their knees, stare up at it, and then let go
-		local s, k = math.sin(t * 31) * 1.5 * (1 - limp), math.clamp((t - 0.08) / 0.3, 0, 1)
-		k = k * k * (3 - 2 * k)
-		return {
-			Waist = deg(10 * (1 - limp) - 16 * limp + s, 0, 0), Neck = deg(26 * (1 - limp) - 30 * limp, 0, 10 * limp),
-			RightShoulder = deg(-14 + 12 * limp + s, 0, 16 - 10 * limp), LeftShoulder = deg(-14 + 12 * limp - s, 0, -16 + 10 * limp),
-			RightElbow = deg(26 - 12 * limp), LeftElbow = deg(26 - 12 * limp),
-			RightHip = deg(6 * k, 0, 6), LeftHip = deg(2 * k, 0, -6), RightKnee = deg(-96 * k), LeftKnee = deg(-92 * k), RightAnkle = deg(-34 * k), LeftAnkle = deg(-34 * k),
-		}
-	end
 	local f, l = spec.fight, spec.loose
 	local up, out, bend = f[1] + (l[1] - f[1]) * limp, f[2] + (l[2] - f[2]) * limp, f[3] + (l[3] - f[3]) * limp
 	local pose = {
@@ -333,7 +323,7 @@ function Bodies.struggle(spec, t, caught)
 	if caught then
 		local s = Curve.at(caught.keys, t)
 		local function read(name)
-			return Curve.value(s, name, ZERO, 1), Curve.value(s, name, ZERO, 2), Curve.value(s, name, ZERO, 3)
+			return Curve.value(s, name, ZERO, 1) or 0, Curve.value(s, name, ZERO, 2) or 0, Curve.value(s, name, ZERO, 3) or 0 -- nothing said about it: not at all
 		end
 		local told = math.clamp((read("Told")), 0, 1)
 		if told > 0 then

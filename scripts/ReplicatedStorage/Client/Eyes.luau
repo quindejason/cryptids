@@ -222,6 +222,30 @@ function Eyes.next()
 	watchIndex += 1
 end
 
+-- The Skinwalker with a borrowed face: its body turns to where it looks, like everybody's (Brady, 29 Dec 2026: "ur body doesnt turn wehn you look
+-- around"). Roblox does that only for the Humanoid the camera hangs on, and here that is the one of the borrowed body.
+local turner, turned
+local function turn(char)
+	local root, hum = char and char.PrimaryPart, char and char:FindFirstChildOfClass("Humanoid")
+	if turned and (turned ~= hum or not root) then
+		turned.AutoRotate = true
+		turner.Parent:Destroy() -- its Attachment, and with that itself
+		turner, turned = nil, nil
+	end
+	if not (root and hum) then
+		return
+	end
+	if not turned then
+		local at = View.make("Attachment", { Name = "TurnsHere" }, root)
+		turner = View.make("AlignOrientation", { Mode = Enum.OrientationAlignmentMode.OneAttachment, Attachment0 = at, MaxTorque = math.huge, Responsiveness = 200 }, at)
+		turned, hum.AutoRotate = hum, false
+	end
+	local look = workspace.CurrentCamera.CFrame.LookVector * Vector3.new(1, 0, 1)
+	if look.Magnitude > 0.05 then
+		turner.CFrame = CFrame.lookAlong(Vector3.zero, look)
+	end
+end
+
 function Eyes.step(dt)
 	local phase, role, alive = View.phase(), View.role(), View.alive()
 	local camera, char = workspace.CurrentCamera, View.char()
@@ -234,6 +258,7 @@ function Eyes.step(dt)
 		deadAt = os.clock()
 	end
 	Eyes.watching, tipped = nil, CFrame.identity
+	local facing
 	local near = alive and role == "Survivor" and View.cryptid()
 	if near and near.PrimaryPart and (near.PrimaryPart.Position - camera.CFrame.Position).Magnitude < 70 then
 		glow.CFrame = camera.CFrame * CFrame.new(0.8, 1, 0.5) -- on the face in a kill, and there in time for it
@@ -254,7 +279,7 @@ function Eyes.step(dt)
 			if face and head then
 				camera.CFrame = lastLook(camera.CFrame, char, head, face, dt)
 				camera.FieldOfView = View.ease(camera.FieldOfView, 82, 8, dt)
-				if tip.t > 0.25 then -- outside by now, and there KillCam has its own lamps
+				if tip.t > 0.6 then -- on the way out by now, and there KillCam has its own lamps
 					lastLight(false)
 				end
 				Eyes.shake = 0 -- the picture stands still after they are dead, and a shake would be left in it
@@ -262,6 +287,7 @@ function Eyes.step(dt)
 		elseif alive and (role == "Survivor" or View.face() and not char:GetAttribute("Killing")) then
 			setMode("Survivor")
 			hum = View.face() and View.face():FindFirstChildOfClass("Humanoid") or hum
+			facing = View.face() and char or nil
 			local speed = char.PrimaryPart and (char.PrimaryPart.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude or 0
 			local sprint = char:GetAttribute("Sprinting")
 			local them = View.cryptid()
@@ -315,6 +341,7 @@ function Eyes.step(dt)
 		setMode("Lobby")
 	end
 
+	turn(facing)
 	local kind = (mode == "Cutscene" or mode == "Caught" or mode == "Roll") and Enum.CameraType.Scriptable or Enum.CameraType.Custom
 	if camera.CameraType ~= kind then
 		camera.CameraType = kind
