@@ -15,6 +15,7 @@
        pour    a can (model) tips
        glow    a small flame at each of `at`
        none    the scenario moves the thing (a bell, a gate, paint)
+     near = how close whoever works steps up to the middle of it (left out: 2.6, or as far as something solid lets them: Client/Work). 20: they stay where they are.
      Where the pane is: face = that side of the thing (else the side they stand on), pitch = tilted up by so many degrees, out = so far in front, lift = so much
      higher, spot = the piece of the thing it belongs to. ]]
 local V2, V3 = Vector2.new, Vector3.new
@@ -69,7 +70,7 @@ return {
 		{ kind = "glow", n = 7, sound = "FlareLit", at = { V3(-0.45, -0.35, 0), V3(0.15, -0.5, 0), V3(0.45, -0.25, 0), V3(-0.15, -0.1, 0), V3(0.25, 0.05, 0), V3(0, 0.25, 0), V3(-0.2, 0.5, 0) } },
 	} },
 	Coal = { says = "Somebody shovels coal", seconds = 20, check = 4, loud = 900, pose = "Shovel", many = true, pitch = 34, face = V3(0, 0, 1), stages = { { kind = "heap", n = 9, heap = Coal, feed = true, pile = V3(-4.2, 0, 2.6), into = V3(0.4, 1.6, -3.4), sound = "Dig" } } }, -- from the coal beside the cab (CinemaBuilders/CoalHeap) in between cab and tender
-	HandCar = { says = "The handcar", seconds = 20, loud = 900, tap = "PUMP", game = "swing", say = "Press at each end", pose = "Pull", many = true, pitch = 40, stages = { { kind = "rock", n = 18, lever = "Lever", tilt = 24, sound = "Winch" } } },
+	HandCar = { near = 20, says = "The handcar", seconds = 20, loud = 900, tap = "PUMP", game = "swing", say = "Press at each end", pose = "Pull", many = true, pitch = 40, stages = { { kind = "rock", n = 18, lever = "Lever", tilt = 24, sound = "Winch" } } },
 
 	---------------------------------------------------------------- Krampus
 	-- check, loud: the shared skill check (Game/Kit). The bell is heard in the whole valley with every pull anyway (Scenarios/Krampus)
@@ -81,8 +82,8 @@ return {
 		{ model = "HandApple", size = 0.62, from = V2(1.65, -0.75), to = V2(0.31, 0.5), into = 0.6, turn = deg(20, 0, -10) },
 	} } } },
 	Shrine = { seconds = 8, check = 2, loud = 130, tap = "STRIKE", game = "strike", say = "Press when the rings meet", pose = "Hands", slip = "Snap", face = FRONT, stages = { none(7, "FlareLit") } },
-	Rope = { seconds = 6, tap = "PULL", game = "swing", say = "Press at each end", pose = "Pull", stages = { none(6) } },
-	BigBell = { says = "The big bell", seconds = 15, check = 3, loud = 900, tap = "PULL", game = "swing", say = "Press at each end", pose = "Pull", many = true, stages = { none(14) } },
+	Rope = { near = 1.3, seconds = 6, tap = "PULL", game = "swing", say = "Press at each end", pose = "Pull", stages = { none(6) } },
+	BigBell = { near = 1.3, says = "The big bell", seconds = 15, check = 3, loud = 900, tap = "PULL", game = "swing", say = "Press at each end", pose = "Pull", many = true, stages = { none(14) } },
 
 	---------------------------------------------------------------- El Silbón
 	Bone = { seconds = 12, check = 3, loud = 130, pose = "Dig", own = true, pitch = 58, stages = { { kind = "heap", n = 6, heap = Earth, feed = true, deep = 1.4, sound = "Dig" } } },

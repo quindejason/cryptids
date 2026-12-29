@@ -217,6 +217,7 @@ function Faces.ability(down)
 		elseif View.playing() and not View.menu and (me:GetAttribute("AbilityReadyAt") or 0) <= workspace:GetServerTimeNow() and #order > 0 then
 			open, openedAt, over, View.calling, group.Visible = true, os.clock(), nil, true, true
 			from = byMouse() or nil
+			group.Position = UDim2.fromScale(0.5, View.touch() and 0.41 or 0.53) -- on a phone the last of the townspeople lay under its own buttons
 			Sounds.play("Paper", 0.25)
 			if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
 				GuiService.SelectedObject = (known[me:GetAttribute("NextFace")] or order[1]).button

@@ -552,7 +552,8 @@ return function(centre, id)
 		local bell = given.Church.bell[1][1]
 		thing("Bell", "ChurchBell", bell, V3(3.6, 3.4, 3.6), V3(0, -1.6, 0))
 		f:lamp(bell * CF(0, -3.9, 0), 60, 1.4, { size = 1.4, color = rgb(255, 190, 120), light = rgb(255, 206, 150) }) -- a warm light behind the bell, high up: the church, from anywhere
-		b:prop("BellRope", V3(0.3, 11.6, 0.3), given.Church.rope[1][1] * CF(0, -5.8, 0), rgb(150, 122, 84), M.Fabric, { CanCollide = false })
+		b:prop("BellRope", V3(0.3, 11.6, 0.3), given.Church.rope[1][1] * CF(0, -5.8, 0), rgb(150, 122, 84), M.Fabric, { CanCollide = false, Transparency = 1 }) -- only for the sound: from near it looked like a plank
+		f:lay("BellRope", given.Church.rope[1][1], 1)
 		f:lay("BellPull", given.Church.rope[1][1] * CF(0, -9.6, 0), 1.3)
 		ghost("BellSpot1", V3(1.2, 1.2, 1.2), given.Church.rope[1][1] * CF(0, -9.4, 0))
 		local cinema = game:GetService("ReplicatedStorage"):FindFirstChild("Cinema")

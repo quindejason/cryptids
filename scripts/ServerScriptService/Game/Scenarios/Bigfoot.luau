@@ -76,7 +76,7 @@ end
 
 return function(kit)
 	local props, truck = kit.props, kit.props.CrewTruck
-	local jobs = Anywhere.new(kit, "Drain the flood: winch the logs, fix the pumps", { { icon = "Logs" }, { icon = "Pump" } }, { each = 1.3, most = PLACES - 1 }) -- 4, 5, 7, 8, 8, 8 of each for 2 to 7 survivors
+	local jobs = Anywhere.new(kit, "Drain the flood: winch the logs, fix the pumps", { { icon = "Logs" }, { icon = "Pump" } }, { each = 1.25, most = PLACES - 1 }) -- 4, 5, 6, 8, 8, 8 of each for 2 to 7 survivors
 	jobs.spares = math.min(jobs.spares, PLACES - jobs.need) -- one spare: on a map with too few places there is none
 	local many = jobs.need + jobs.spares
 	local big = kit.n >= BIG

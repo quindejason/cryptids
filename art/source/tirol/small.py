@@ -351,3 +351,14 @@ def BellPull():
     cushion(s, (0, 0, -2.55), (.12, .12, .10), ROPE, .8, 5, 8)
     s.tube([(0, 0, -2.6), (.03, 0, -2.85)], [.05, .08], ROPE, 6)
     return h.shapes()
+
+
+@prop
+def BellRope():
+    """The rope in the church tower: hangs from (0, 0, 0), 12 long, three strands laid round each other. As thick as BellPull at 1.3 times its size, which hangs under it."""
+    h = Alm("BellRope", 40); s = h.s
+    n = 84
+    for k in range(3):
+        a = [i / n * 12 / 1.1 * math.tau + k * math.tau / 3 for i in range(n + 1)]
+        s.tube([(.042 * math.cos(t), .042 * math.sin(t), -12 * i / n) for i, t in enumerate(a)], .046, ROPE, 5)
+    return h.shapes()

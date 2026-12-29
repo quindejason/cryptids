@@ -221,9 +221,16 @@ function B.gaps(least)
 	return out
 end
 
--- On the server: the bots leave the work to you
-function B.still()
-	local on = true
+-- On the server: the bots leave the work to you. B.still(false) ends it: until then every bot that comes loose goes 150 studs up, whatever else is tested
+local off
+function B.still(on)
+	if off then
+		off()
+	end
+	if on == false then
+		return "over"
+	end
+	on = true
 	task.spawn(function()
 		while on do
 			task.wait(0.3)
@@ -238,9 +245,10 @@ function B.still()
 			end
 		end
 	end)
-	return function()
+	off = function()
 		on = false
 	end
+	return off
 end
 
 return B

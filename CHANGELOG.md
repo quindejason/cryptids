@@ -1838,3 +1838,11 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Opening film:** the hammer no longer comes out through the man's back (`DoubleCrowd`, take 4). **His own view:** the hands no longer go through each other in Fold and Unfold, new from Blender. Both seen in Studio.
 - Endings and film watched as moving pictures, his moves at phone size in Studio's simulator.
 - **Not done:** windows, night light, start chests in a round, clip. The list is in `method/builds/skinwalker-polish.md`, "Still open".
+### 2026-12-28 19:36 ET | bradyf81's Claude (max quality)
+- **In the shared place now, not saved yet:** Bigfoot's bot changes, the roulette loading screen, the film's hammer, everything on `main` up to `d1e001e`. The loading screen seen there frame by frame: works, goes away by itself, no error.
+- **For every job on every map: whoever works steps up to the thing** (`Client/Work`, `near` in `Shared/Jobs`, 2.6 studs from its middle if nothing else is said). A prompt is good from ten studs away, and the hands pulled at the air beside the bell rope. Never through anything solid, never over an edge. Seen at the boots and at the church bell, not yet at the others.
+- **The rope in Krampus's church** looked like a plank. New piece `BellRope` in `art/source/tirol/small.py`, uploaded, on the standing map and in the builder. It goes down with the hands and up again with the bell (`Effects`, not seen moving yet).
+- **Krampus's chain can be fought:** numbers and measurements in `TODO.md`, "Length of a round". El Silbon walks 17 like the others.
+- **Long clipping scan (`MapAudit`)** of Bigfoot's and El Silbon's maps in the shared place: 65 and 22 faces in one plane moved apart (hundredths of a stud). Nothing else changed there.
+- **Benches:** `ChainBench.throw` aimed past everybody as the monster, mended. `WorkBench.still(false)` ends it: until then every bot that comes loose goes 150 studs up, which looked like a bug in the chain.
+- **Untested:** all of this on phone size, and the new numbers in whole rounds.

@@ -278,6 +278,7 @@ function Kit:hands(t, job)
 	local function pose(a, on)
 		a.char:SetAttribute("Working", on and (job.pose or "Hands") or nil)
 		a.char:SetAttribute("WorkAt", on and part.Position or nil)
+		a.char:SetAttribute("WorkNear", on and job.near or nil)
 	end
 	local function drawn(a)
 		local f = math.floor(sofar(a) / all * 200 + 0.5) / 200
