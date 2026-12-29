@@ -2535,3 +2535,9 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 - `Config.Times.Countdown` is gone. In Studio it is 6 s, as before.
 - The Yeti is in the group `Smallest` now: with `Small` he caught both of two in 178 s.
 - Not tried in Studio yet.
+
+### 2026-12-29 18:18 ET | bradyf81's Claude (max quality) | `step3`: tried in the shared place
+- Clock for survivors: seen on the PC and on an iPhone 17 Pro in the simulator, small and faint at 9:52 and 6:38, large and red under a minute with "One minute is left". Brady's own DEV button lay on top of it on phones and stands to the left of it now (`Client/Dev`, not seen yet).
+- 10 minutes with 2 survivors: 9:56 on the clock 4 s into the hunt. Breath: 0.093 a second standing, 0.149 crouching.
+- Lobby timer: `Config.waits` gives the right seconds in 11 cases (joining, full, leaving). Several real people joining one after the other can't be tried on one PC.
+- Bot round with the milder numbers: Skinwalker (`Small`) against 3: 2 got away in 274 s.
