@@ -105,10 +105,11 @@ Files.Yeti = {
 -- with a reward only where Roblox's rules allow). Built by CinemaBuilders/HallSigns, asked for by Client/Hall, checked by Game/Hall.
 -- Only the group can be checked by a game, so only the group pays. Nobody can read whether somebody liked a game: that notice only asks.
 Files.Group = 965559933 -- the group the game belongs to
-Files.GroupGift = 50 -- Evidence, once ever, for whoever is in the group (the polish pass's own number: less than the cheapest flashlight)
+Files.GroupGift = 100 -- Evidence, once ever, for whoever is in the group: enough for the first flashlight at once
 Files.Signs = {
-	-- Brady, 28 Dec: members get more tickets in the draw (Config.Odds.Group, Game/Odds). That is what the notice promises first.
-	Group = { Title = "FRIENDS OF THE ARCHIVE", Line = "Join the group. More chances to be the monster.", Red = Files.GroupGift .. " EVIDENCE, ONCE", Coin = true, Ask = "Join the group" },
+	-- Brady, 28 Dec 2026, 21:09: "when you go to join the group it should tell u how much evidence u get and what ur odds exactly get boosted to".
+	-- So this card is written by the screen of whoever reads it (Client/Hall, live): what stands here is only what a card says without one.
+	Group = { Title = "JOIN THE GROUP", Live = true, Ask = "Join the group" },
 	Like = { Title = "ENJOYED YOUR VISIT?", Line = "Leave a like on your way out.", Red = "IT KEEPS THE LIGHTS ON" },
 	Plus = { Title = "ROBLOX PLUS", Line = "Members open a private server for nothing.", Red = "ASK HERE", Ask = "See Roblox Plus" },
 }

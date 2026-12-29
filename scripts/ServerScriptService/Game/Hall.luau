@@ -45,7 +45,6 @@ local ServerStorage = game:GetService("ServerStorage")
 local Chess = require(ReplicatedStorage.Shared.Chess)
 local Four = require(ReplicatedStorage.Shared.Four)
 local Config = require(ReplicatedStorage.Shared.Config)
-local Files = require(ReplicatedStorage.Shared.Files)
 local Actors = require(script.Parent.Actors)
 
 local Hall = {}

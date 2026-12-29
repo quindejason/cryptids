@@ -542,6 +542,76 @@ local offered -- the seat that is offered right now
 local notice -- or the notice: "Group" or "Plus" (tag HallSign, attribute Ask), "Knock": a glass case (tag HallKnock), "Type": the typewriter
 local knockOn
 local joining = false
+local function join() -- Roblox's own question. What it answers here counts for nothing: the server looks itself (Game/Odds)
+	if joining then
+		return
+	end
+	joining = true
+	task.spawn(function()
+		pcall(GroupService.PromptJoinAsync, GroupService, Files.Group)
+		local odds = ReplicatedStorage.Remotes:FindFirstChild("Odds")
+		if odds then
+			odds:FireServer("Group")
+		end
+		task.wait(2)
+		joining = false
+	end)
+end
+
+-- The group's notice, written for whoever reads it: exactly how much Evidence, and exactly what their chance becomes, by the sum the draw
+-- itself does (Game/Odds). Over it, until they have it, a word that is read across the hall.
+local Odds = require(script.Parent.Odds)
+local TIMES = View.Config.Odds.Group.Times
+local written = 0
+local cards = {} -- the card -> { its labels, the word over it }
+local function groupHas() -- both given already
+	local o = Odds.now()
+	return o ~= nil and (o.group == "on" or o.group == "had") and o.paid == true
+end
+local function groupCard(card)
+	local c = cards[card]
+	if not c then
+		local gui = card:FindFirstChild("Writing")
+		if not (gui and gui:FindFirstChild("Odds")) then
+			return -- built before the live one
+		end
+		c = { gui = gui }
+		cards[card] = c
+		card.CanQuery = true -- the card itself can be clicked or tapped, not only the key pressed
+		local click = View.make("ClickDetector", { MaxActivationDistance = 14 }, card)
+		click.MouseClick:Connect(function()
+			if not groupHas() and not View.role() then
+				Sounds.play("Type", 0.4)
+				join()
+			end
+		end)
+		c.click = click
+		local b = View.make("BillboardGui", { Name = "GroupWord", Adornee = card, Size = UDim2.fromScale(5.2, 1.5), StudsOffsetWorldSpace = Vector3.new(0, 1.9, 0), MaxDistance = 90, LightInfluence = 0, ResetOnSpawn = false }, gui.Parent)
+		View.image(b, View.Art.Evidence, { Size = UDim2.fromScale(0.24, 0.84), Position = UDim2.fromScale(0.02, 0.08), ScaleType = Enum.ScaleType.Fit })
+		View.say(b, 20, { Position = UDim2.fromScale(0.28, 0.02), Size = UDim2.fromScale(0.72, 0.5), TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left, Text = "+" .. Files.GroupGift .. " Evidence" })
+		View.tag(b, 16, { Position = UDim2.fromScale(0.28, 0.54), Size = UDim2.fromScale(0.72, 0.36), TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left, Text = "and better monster odds" })
+		c.word = b
+	end
+	local o, g = Odds.now(), c.gui
+	local state = o and o.group or "offer"
+	local change = o and o.from and Odds.short(o.from) .. " > " .. Odds.short(o.to)
+	local helps = change and o.to - o.from > 0.0005
+	g.Title.Text = (state == "on" or state == "had") and "THANK YOU" or Files.Signs.Group.Title
+	g.Gift.Text = o and o.paid and Files.GroupGift .. " EVIDENCE: YOURS" or "+" .. Files.GroupGift .. " EVIDENCE"
+	g.Gift.TextSize = o and o.paid and 27 or 40
+	g.What.Text = state == "on" and "YOUR BOOST IS ON" or "YOUR MONSTER ODDS"
+	if state == "had" then
+		g.What.Text, g.Odds.Text, g.Small.Text = "", "", "YOUR BOOST WAS USED WHEN YOU WERE THE MONSTER"
+	elseif state == "private" then
+		g.Odds.Text, g.Small.Text = TIMES .. "x TICKETS", "WAITS FOR YOUR NEXT PUBLIC SERVER"
+	else
+		g.Odds.Text = helps and change or TIMES .. "x TICKETS"
+		g.Small.Text = o and change and not helps and "AS HIGH AS IT GOES RIGHT NOW. KEPT UNTIL YOU ARE THE MONSTER" or (o and o.with and "ONCE " .. o.with .. " PEOPLE ARE HERE. " or "") .. "UNTIL YOU ARE THE MONSTER"
+	end
+	c.word.Enabled = not groupHas() and not View.role()
+	c.click.MaxActivationDistance = groupHas() and 0 or 14
+end
+
 local function act() -- the one key: sit down, read a notice, or at the board take and set down
 	if side then
 		if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then -- with a mouse or a finger the square itself is pressed
@@ -549,18 +619,8 @@ local function act() -- the one key: sit down, read a notice, or at the board ta
 		end
 	elseif offered and remote then
 		remote:FireServer("Sit", offered)
-	elseif notice == "Group" and remote and not joining then
-		joining = true
-		task.spawn(function() -- Roblox's own question. What it answers here counts for nothing: the server looks itself
-			pcall(GroupService.PromptJoinAsync, GroupService, Files.Group)
-			remote:FireServer("Joined")
-			local odds = ReplicatedStorage.Remotes:FindFirstChild("Odds") -- the draw counts members too (Game/Odds): a hint to look again now
-			if odds then
-				odds:FireServer("Group")
-			end
-			task.wait(2)
-			joining = false
-		end)
+	elseif notice == "Group" then
+		join()
 	elseif notice == "Plus" and remote then
 		remote:FireServer("Plus")
 	elseif (notice == "Knock" or notice == "Type") and remote and knockOn then
@@ -780,13 +840,21 @@ function Hall.step(dt, quiet)
 			end
 		end
 	end
+	if os.clock() - written > 0.25 then
+		written = os.clock()
+		for _, s in CollectionService:GetTagged("HallSign") do
+			if s:GetAttribute("Ask") == "Group" then
+				groupCard(s)
+			end
+		end
+	end
 	notice = nil
 	if free and not seat and not offered and remote then -- a notice that has something to ask
 		local me, best = Players.LocalPlayer, NEAR
 		for _, s in CollectionService:GetTagged("HallSign") do
 			local kind = s:GetAttribute("Ask")
 			local d = (s.Position - root.Position).Magnitude
-			if d < best and (kind == "Group" and not me:GetAttribute("InGroup") or kind == "Plus" and not plus(me)) then
+			if d < best and (kind == "Group" and not groupHas() or kind == "Plus" and not plus(me)) then
 				best, notice = d, kind
 			end
 		end

@@ -73,8 +73,16 @@ return function(where, lobby)
 						Text = text, TextSize = size, TextColor3 = color, TextWrapped = true, TextXAlignment = Enum.TextXAlignment.Center, TextYAlignment = Enum.TextYAlignment.Center,
 					}, gui)
 				end
-				words(sign.Title, 30, 30, 40, INK)
+				local title = words(sign.Title, sign.Live and 38 or 30, 30, 40, INK)
 				make("Frame", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromOffset(wide / 2, 80), Size = UDim2.fromOffset(wide - 120, 3), BackgroundColor3 = INK, BackgroundTransparency = 0.4, BorderSizePixel = 0 }, gui)
+				if sign.Live then -- written anew by every reader's own screen (Client/Hall finds these by name)
+					title.Name = "Title"
+					words("+" .. Files.GroupGift .. " EVIDENCE", 40, 92, 48, RED).Name = "Gift"
+					words("YOUR MONSTER ODDS", 21, 146, 26, INK).Name = "What"
+					words("", 46, 172, 54, RED).Name = "Odds"
+					words("", 19, 238, 44, INK).Name = "Small"
+					continue
+				end
 				words(sign.Line, 25, 98, 110, INK)
 				local red = words(sign.Red, 23, high - 84, 40, RED)
 				if sign.Coin then -- the slip of Evidence before the sum

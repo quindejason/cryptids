@@ -1,9 +1,10 @@
---[[ A second monster for one round, in the lobby (Game/Pack): a line at the left edge, a page with everybody's face to pick who plays it, and the question
+--[[ A second monster for one round, in the lobby (Game/Pack): a row in the odds menu at the left (Client/Odds), a page with everybody's face to pick who plays it, and the question
      the picked one gets. Every word here has to stay true: it says nothing about the survivors' work, because that changes too and Brady doesn't
      want it announced. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local View = require(script.Parent.View)
 local Menu = require(script.Parent.Menu)
+local Odds = require(script.Parent.Odds)
 local Sounds = require(script.Parent.Sounds)
 local C = View.Config.Pack
 local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Pack")
@@ -66,29 +67,36 @@ local no = Menu.word(ask, 24, { AnchorPoint = Vector2.new(0.5, 0), Position = UD
 end)
 yes.Text, no.Text = "Yes", "No"
 
+-- What the row says: the large line and the quiet one under it. It only works in the next round, so that is what it says first
+local PICK = "You pick who plays it"
 local function line(o)
 	local who = o.who
 	if o.said == "yes" then
-		return o.few and "Waits for " .. o.few .. " players" or (o.place or 1) > 1 and "Another one comes first" or o.rests and "The round after next" or (o.whoId == View.player.UserId and "You play it" or who .. " plays it") .. " next round"
+		local when = o.few and "Waits for " .. o.few .. " players" or (o.place or 1) > 1 and "Another one comes first" or o.rests and "The round after next" or "Next round"
+		return when, (o.whoId == View.player.UserId and "You play it" or who .. " plays it") .. ". Press to change"
 	elseif o.said == "asked" then
-		return "Asking " .. who
+		return "Next round", "Asking " .. who
 	elseif o.said == "no" and o.have > 0 then
-		return who .. " said no. Pick again"
+		return "Pick again", who .. " said no"
 	elseif o.said == "late" and o.have > 0 then
-		return who .. " didn't answer. Pick again"
+		return "Pick again", who .. " didn't answer"
 	elseif o.said == "gone" and o.have > 0 then
-		return who .. " left. Pick again"
+		return "Pick again", who .. " left"
+	elseif o.have > 0 then
+		return "It is yours", PICK
 	elseif o.me then
-		return "You play it. Press to say no"
-	elseif o.coming then
-		return o.coming .. " plays it next round"
+		return "Next round", "You play it. Press to say no"
+	elseif o.closed == "taken" then
+		return "Next round has one", (o.by or "Somebody") .. " already bought it"
+	elseif o.closed == "rests" then
+		return "Not next round", "Never two rounds in a row"
 	elseif o.few then
-		return "Needs " .. o.few .. " players"
+		return "Next round only", "Needs " .. o.few .. " players"
 	end
-	return o.have > 0 and "Yours. Pick who plays it" or "You pick who plays it"
+	return "Next round only", PICK
 end
 
-local entry = Menu.entry(2, function()
+local row = Odds.row(2, View.Art.Shop and View.Art.Shop.Second, "Wendigo", function()
 	if now and now.me and not now.said then
 		remote:FireServer("Leave", "guest")
 	else
@@ -98,14 +106,15 @@ end)
 local function draw()
 	local o = now
 	if not o then
-		entry(false, "", "", nil, false)
+		row(false, "", "", "", nil, false)
 		ask.Visible = false
 		sheet.close()
 		return
 	end
 	local sells = o.shop and price ~= nil
-	local on = o.have > 0 or sells and not o.few or o.me == true
-	entry(sells or o.have > 0 or o.coming ~= nil, "Second monster", line(o), o.have == 0 and sells and price or nil, on)
+	local on = o.have > 0 or sells and not o.few and not o.closed or o.me == true
+	local strong, quiet = line(o)
+	row(sells or o.have > 0 or o.coming ~= nil or o.me == true, "Second monster", strong, quiet, o.have == 0 and on and not o.me and price or nil, on)
 	if sheet.shown and not on then
 		sheet.close()
 	end

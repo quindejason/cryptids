@@ -1,6 +1,5 @@
---[[ What the quiet menus of the lobby are made of (Client/Choice, Client/Pack): ivory letters straight on the picture, one thin line, no boxes
-     (Brady, 26 Dec 2026: "they need to be more lowk ... too dam blocky"). The left edge, below the looks (Client/Purse).
-       Menu.entry(order, pressed)   a line of the left edge. Returns set(shown, title, line, robux, on)
+--[[ What the quiet menus of the lobby are made of (Client/Pack): ivory letters straight on the picture, one thin line, no boxes
+     (Brady, 26 Dec 2026: "they need to be more lowk ... too dam blocky"). The way in is a row of the odds menu (Client/Odds, Odds.row).
        Menu.sheet(title)            a page over the darkened room: { open(), close(), shown, page, foot }
        Menu.word(parent, size, props, pressed)   words that can be pressed
        Menu.price(id, kind, studio, fn)          fn(robux) once it is known
@@ -14,60 +13,18 @@ local Sounds = require(script.Parent.Sounds)
 
 local Menu = { open = false }
 Menu.Robux = utf8.char(0xE002)
-local Left, Middle = Enum.TextXAlignment.Left, Vector2.new(0.5, 0.5)
+local Middle = Vector2.new(0.5, 0.5)
 local WIDE, HIGH = 1000, 520 -- a page
-local sheets, entries = {}, {}
+local sheets = {}
 
-local gui = View.screen("Menu", 7)
-local column = View.frame(gui, { Size = UDim2.fromOffset(250, 0), AutomaticSize = Enum.AutomaticSize.Y, Visible = false })
-View.frame(column, { Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.35 }) -- the line
-local inner = View.frame(column, { Position = UDim2.fromOffset(12, 0), Size = UDim2.fromOffset(238, 0), AutomaticSize = Enum.AutomaticSize.Y })
-View.make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, inner)
-local columnScale = View.make("UIScale", {}, column)
 local pages = View.screen("MenuPage", 8, true)
 local function fit()
 	local size = workspace.CurrentCamera.ViewportSize
-	local s = math.clamp(math.min(size.Y / 720, size.X / 1100), 0.85, 1.7) -- as Client/Purse, which stands above it
-	columnScale.Scale = s
-	column.Position = UDim2.new(0, 20, 0.43, 84 * s)
 	for _, sheet in sheets do
-		sheet.scale.Scale = math.clamp(math.min(size.X / (WIDE + 60), size.Y / (HIGH + 20)), 0.4, 1.7)
+		sheet.scale.Scale = math.clamp(math.min(size.X / (WIDE + 60), size.Y / (HIGH + 20)), 0.4, 2.6)
 	end
 end
 workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
-
-function Menu.entry(order, pressed)
-	local b = View.make("TextButton", { Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 52), LayoutOrder = order, Visible = false }, inner)
-	local title = View.say(b, 18, { Position = UDim2.fromOffset(0, 5), Size = UDim2.new(1, 0, 0, 22), TextXAlignment = Left, TextWrapped = false, RichText = true })
-	local what = View.tag(b, 14, { Position = UDim2.fromOffset(0, 27), Size = UDim2.new(1, 0, 0, 18), TextXAlignment = Left, TextWrapped = false })
-	local over = false
-	local function light()
-		title.TextTransparency = not b.Active and 0.5 or over and 0 or 0.05
-		what.TextTransparency = over and b.Active and 0 or 0.22
-	end
-	b.MouseEnter:Connect(function()
-		over = true
-		light()
-	end)
-	b.MouseLeave:Connect(function()
-		over = false
-		light()
-	end)
-	b.Activated:Connect(function()
-		if b.Active then
-			Sounds.play("Type", 0.4)
-			pressed()
-		end
-	end)
-	table.insert(entries, b)
-	fit()
-	return function(shown, text, line, robux, on)
-		b.Visible, b.Active, b.Selectable = shown, on, on
-		title.Text = text .. (robux and '<font transparency="0.35">    ' .. Menu.Robux .. robux .. "</font>" or "")
-		what.Text = line
-		light()
-	end
-end
 
 -- Words with a thin line under them
 function Menu.word(parent, size, props, pressed)
@@ -142,7 +99,7 @@ function Menu.price(id, kind, studio, fn)
 	end
 end
 
-function Menu.step(lobby, covered) -- covered: the looks are open (Client/Purse)
+function Menu.step(lobby)
 	Menu.open = false
 	for _, sheet in sheets do
 		if not lobby then
@@ -150,11 +107,6 @@ function Menu.step(lobby, covered) -- covered: the looks are open (Client/Purse)
 		end
 		Menu.open = Menu.open or sheet.shown
 	end
-	local any = false
-	for _, b in entries do
-		any = any or b.Visible
-	end
-	column.Visible = lobby and any and not covered and not Menu.open
 end
 
 return Menu

@@ -1,6 +1,8 @@
 --[[ What you have earned (Game/Purse). Three things on the screen, none of them during a round:
-       the lobby's left edge     your level, what you have to spend, and the button for the looks
-       the file (Z, X, C, V)        a page of the file: every light and every monster's look as a photograph on paper. A click takes it, puts it on or takes it off
+       the lobby's right side    your level, what you have to spend, and four large pictures: the ways into the file (Brady, 28 Dec 2026: "Make the UI
+                                 bigger ... spread it out". The left side belongs to the odds menu, Client/Odds)
+       the file (Z, X, C, V)     the shop: everything there is as a photograph on paper, in five drawers, for Evidence or for Robux. Nothing in it has to
+                                 do with being the monster (Brady, 28 Dec). The looks: only what is yours. A click buys it, puts it on or takes it off
        the voice                 the second page beside the looks (Client/Lines)
        the results               under the verdict: what tonight paid and why, counted up, then the level
      Over everybody's head in the lobby stands their level.
@@ -10,11 +12,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local GuiService = game:GetService("GuiService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
+local MarketplaceService = game:GetService("MarketplaceService")
+local RunService = game:GetService("RunService")
 local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
 local HandLamp = require(script.Parent.HandLamp)
 local Lines = require(script.Parent.Lines)
-local Odds = require(script.Parent.Odds)
 local Prefs = require(script.Parent.Prefs)
 local Eyes = require(script.Parent.Eyes)
 local Hall = require(script.Parent.Hall)
@@ -30,11 +33,11 @@ local mine -- what the server said last
 local open = false
 
 local gui = View.screen("Purse", 7)
-local function scaled(frame, wide, high, calm) -- as in Client/Odds: larger on a phone than the rest. wide, high: what it may take at most, less where the screen ends
+local function scaled(frame, wide, high) -- grows with the screen, with no limit that a 4K one would reach. wide, high: what it may take at most, less where the screen ends
 	local scale = View.make("UIScale", {}, frame)
-	local function fit() -- calm: with a mouse a fifth smaller. At 1080 lines the left edge stood a third of the screen high (Brady, 28 Dec: "smaller")
+	local function fit()
 		local size = workspace.CurrentCamera.ViewportSize
-		scale.Scale = math.clamp(math.min(size.Y / 720, size.X / 1100), 0.85, 1.7) * (calm and not View.touch() and 0.8 or 1)
+		scale.Scale = wide and math.clamp(math.min(size.Y / 690, size.X / 1200), 0.62, 3) or math.clamp(math.min(size.Y / 720, size.X / 1180), 0.72, 2.6)
 		if wide then
 			frame.Size = UDim2.fromOffset(math.min(wide, size.X / scale.Scale - 16), math.min(high, size.Y / scale.Scale - 16))
 		end
@@ -54,21 +57,19 @@ local function bar(parent, x, y, w, h)
 	return View.frame(back, { Size = UDim2.fromScale(0, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.1 }), back
 end
 
--- The lobby's left edge
--- It looks like the right edge (Client/Odds) and like the screen in a round: ivory letters straight on the picture, one thin line, a darkness
--- behind them that has no edge. No boxes (Brady, 26 Dec, ART_DIRECTION). It was a dark band with an outlined button: polish pass, 27 Dec.
-local panel = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 24, 0.43, 0), Size = UDim2.fromOffset(250, 216), Visible = false }), nil, nil, true)
-View.shade(View.frame(panel, { Size = UDim2.fromScale(1, 1) }), "Right", 26, 0.1)
-View.frame(panel, { Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.35 }) -- the line
-local levelText = View.say(panel, 30, { Position = UDim2.fromOffset(16, 2), Size = UDim2.fromOffset(230, 38), TextXAlignment = Left, TextWrapped = false })
-local levelTrack = View.frame(panel, { Position = UDim2.fromOffset(16, 46), Size = UDim2.fromOffset(190, 2), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.78 })
+-- The lobby's right side: ivory letters and pictures straight on the picture, no boxes (Brady, 26 Dec, ART_DIRECTION)
+local panel = scaled(View.frame(gui, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -30, 0.46, 0), Size = UDim2.fromOffset(264, 372), Visible = false }))
+View.shade(View.frame(panel, { Size = UDim2.fromScale(1, 1) }), "Left", 40, 0.08)
+local levelText = View.say(panel, 38, { Position = UDim2.fromOffset(0, 0), Size = UDim2.fromOffset(264, 44), TextXAlignment = Right, TextWrapped = false })
+local levelTrack = View.frame(panel, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(264, 50), Size = UDim2.fromOffset(220, 4), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.78 })
 local levelBar = View.frame(levelTrack, { Size = UDim2.fromScale(0, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.05 })
-View.image(panel, View.Art.Evidence, { Position = UDim2.fromOffset(13, 52), Size = UDim2.fromOffset(24, 24) }) -- the sign for Evidence, wherever the sum stands (Brady, 27 Dec)
-local money = View.tag(panel, 16, { Position = UDim2.fromOffset(42, 54), Size = UDim2.fromOffset(204, 20), TextXAlignment = Left, TextTransparency = 0.2, TextWrapped = false }) -- 14 was too small to read on a phone
--- The ways into the file: one line each, with its picture and its key. Four keys that lie side by side under the left hand (Brady, 27 Dec:
--- "change the keybinds for lobby menus", "There are like no lobby menus rn? add a lobby menu for robux shop as well and some other thing";
--- 28 Dec: a settings menu, icons on the buttons).
-local ENTRIES = { { "Looks", "Looks and voice", "Z", "Flashlight" }, { "Shop", "Shop", "X", "Tag" }, { "Cases", "Case files", "C", "Folder" }, { "Settings", "Settings", "V", "Gear" } } -- page, words, key, picture
+local moneyLine = View.frame(panel, { Position = UDim2.fromOffset(0, 62), Size = UDim2.fromOffset(264, 38) })
+View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, HorizontalAlignment = Enum.HorizontalAlignment.Right, VerticalAlignment = Enum.VerticalAlignment.Center, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, moneyLine)
+View.image(moneyLine, View.Art.Evidence, { Size = UDim2.fromOffset(38, 38) }) -- the sign for Evidence, wherever the sum stands (Brady, 27 Dec)
+local money = View.tag(moneyLine, 24, { LayoutOrder = 1, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 34), TextXAlignment = Right, TextTransparency = 0.1, TextWrapped = false })
+-- The ways into the file: a large picture each, one word under it and its key. Four keys that lie side by side under the left hand (Brady, 27 Dec:
+-- "change the keybinds for lobby menus", "add a lobby menu for robux shop as well and some other thing"; 28 Dec: a settings menu, icons on the buttons).
+local ENTRIES = { { "Shop", "Shop", "X", "Tag" }, { "Looks", "Looks", "Z", "Flashlight" }, { "Cases", "Case files", "C", "Folder" }, { "Settings", "Settings", "V", "Gear" } } -- page, words, key, picture
 local entries = {}
 local function way(parent, e, y) -- one way in: its picture, its words, its key
 	local b = View.make("TextButton", { Name = e[1], Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(0, y), Size = UDim2.fromOffset(250, 33) }, parent)
@@ -97,19 +98,50 @@ local function way(parent, e, y) -- one way in: its picture, its words, its key
 	end)
 	return { button = b, cap = cap, setKey = setKey, page = e[1], key = e[3] }
 end
+local function big(e, x, y) -- one of the four: 72 of picture. Under the mouse it comes nearer, pressed it gives
+	local b = View.make("TextButton", { Name = e[1], Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(128, 124) }, panel)
+	local sign = View.icon(b, e[4], 76, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(64, 44) })
+	local near = View.make("UIScale", {}, sign)
+	local text = View.say(b, 23, { Position = UDim2.fromOffset(0, 88), Size = UDim2.new(1, 0, 0, 30), TextWrapped = false, Text = e[2] })
+	local cap, setKey = View.key(b, 26, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromOffset(122, 2) })
+	local function over(on)
+		TweenService:Create(near, TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = on and 1.14 or 1 }):Play()
+		TweenService:Create(sign, TweenInfo.new(0.16), { Rotation = on and -5 or 0 }):Play()
+		text.TextTransparency = on and 0 or 0.08
+	end
+	over(false)
+	b.MouseEnter:Connect(function()
+		over(true)
+		Sounds.play("Type", 0.12)
+	end)
+	b.MouseLeave:Connect(function()
+		over(false)
+	end)
+	b.SelectionGained:Connect(function()
+		over(true)
+	end)
+	b.SelectionLost:Connect(function()
+		over(false)
+	end)
+	b.Activated:Connect(function()
+		near.Scale = 0.86
+		over(View.touch() == false)
+	end)
+	return { button = b, cap = cap, setKey = setKey, page = e[1], key = e[3] }
+end
 for i, e in ENTRIES do
-	entries[i] = way(panel, e, 82 + (i - 1) * 33)
+	entries[i] = big(e, (i - 1) % 2 * 136, 112 + (i - 1) // 2 * 130)
 end
 -- Whoever only watches a round has one of them: tonight's file (Brady, 28 Dec: "to the lobby or while spectating")
-local peek = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 24, 0.43, 0), Size = UDim2.fromOffset(250, 41), Visible = false }), nil, nil, true)
+local peek = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 30, 0.43, 0), Size = UDim2.fromOffset(250, 41), Visible = false }))
 View.shade(View.frame(peek, { Size = UDim2.fromScale(1, 1) }), "Right", 26, 0.1)
 View.frame(peek, { Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.35 })
 local peekWay = way(peek, { "Cases", "Case file", "C", "Folder" }, 4)
 -- Whoever came while a round ran is not in it. They choose, at once and whenever they like: watch it, or walk the hall (Brady, 28 Dec:
 -- "a clear choice at once: watch the round, or do things there"). View.hall = true is the hall: Client/View.hunting says no then.
 local toHall = way(peek, { "Hall", "Walk the hall", "X", "Run" }, 37) -- while they watch
-local toRound = way(panel, { "Round", "Watch the round", "B", "Eye" }, 82 + #ENTRIES * 33) -- while they walk the hall
-local lateCard = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromOffset(520, 150), Visible = false }), nil, nil, true)
+local toRound = way(panel, { "Round", "Watch the round", "B", "Eye" }, 378) -- while they walk the hall
+local lateCard = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromOffset(520, 150), Visible = false }))
 View.shade(View.frame(lateCard, { Size = UDim2.fromScale(1, 1) }), "Both", 30, 0.05)
 View.say(lateCard, 32, { Position = UDim2.fromOffset(0, 12), Size = UDim2.new(1, 0, 0, 38), TextWrapped = false, Text = "A round is running" })
 View.tag(lateCard, 15, { Position = UDim2.fromOffset(0, 52), Size = UDim2.new(1, 0, 0, 18), TextTransparency = 0.3, TextWrapped = false, Text = "YOU ARE IN THE NEXT ONE" })
@@ -147,7 +179,7 @@ local function typed(parent, size, props) -- the typewriter in ink, as on every 
 	l.TextColor3 = props.TextColor3 or INK
 	return l
 end
-local sheet = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(900, 560), Active = true, Visible = false }), 900, 560)
+local sheet = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(1120, 640), Active = true, Visible = false }), 1120, 640)
 View.shade(View.frame(sheet, { Position = UDim2.fromOffset(5, 9), Size = UDim2.fromScale(1, 1) }), nil, 16, 0.3) -- its shadow on the floor
 local paper = View.image(sheet, View.Art.Paper, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Rotation = 90 }) -- the picture is upright: it lies on its side
 local function lay()
@@ -183,10 +215,10 @@ end)
 local record = typed(sheet, 15, { Position = UDim2.new(0, 32, 1, -37), Size = UDim2.new(0.6, 0, 0, 22), TextXAlignment = Left, TextTransparency = 0.3, TextWrapped = false })
 View.small(sheet, 12, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -32, 1, -33), Size = UDim2.new(0.4, -40, 0, 14), TextXAlignment = Right, TextColor3 = INK, TextTransparency = 0.45, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Text = "ARCHIVE OF UNEXPLAINED ANIMALS" })
 local rows = View.make("ScrollingFrame", {
-	BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(28, 74), Size = UDim2.new(1, -52, 1, -126), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
-	ScrollBarThickness = 5, ScrollBarImageColor3 = INK, ScrollBarImageTransparency = 0.45, ScrollingDirection = Enum.ScrollingDirection.Y,
+	BackgroundTransparency = 1, BorderSizePixel = 0, Position = UDim2.fromOffset(28, 124), Size = UDim2.new(1, -52, 1, -176), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+	ScrollBarThickness = 7, ScrollBarImageColor3 = INK, ScrollBarImageTransparency = 0.45, ScrollingDirection = Enum.ScrollingDirection.Y,
 }, sheet)
-View.make("UIGridLayout", { CellSize = UDim2.new(1 / 3, -12, 0, 250), CellPadding = UDim2.fromOffset(12, 8), SortOrder = Enum.SortOrder.LayoutOrder }, rows)
+View.make("UIGridLayout", { CellSize = UDim2.new(1 / 3, -14, 0, 330), CellPadding = UDim2.fromOffset(14, 14), SortOrder = Enum.SortOrder.LayoutOrder }, rows)
 View.make("UIPadding", { PaddingLeft = UDim.new(0, 4), PaddingTop = UDim.new(0, 8), PaddingBottom = UDim.new(0, 30) }, rows)
 
 local function stamp(parent, text, wide, props) -- red ink in a frame, a little askew
@@ -200,81 +232,13 @@ local function stamp(parent, text, wide, props) -- red ink in a frame, a little 
 	return f
 end
 
--- The shop: what Robux buys. The same two things as on the lobby's right edge, with the same words and numbers (Client/Odds says them),
--- each a slip laid on the page. More slips fit beside and under them.
-local shop = View.frame(sheet, { Name = "Shop", Position = UDim2.fromOffset(32, 80), Size = UDim2.new(1, -64, 1, -132), Visible = false })
-local shopHead = View.small(shop, 13, { Size = UDim2.new(1, 0, 0, 18), TextXAlignment = Left, TextColor3 = INK, TextTransparency = 0.35, TextWrapped = false, Text = "YOUR CHANCE TO BE THE MONSTER" })
-local shopChance = typed(shop, 44, { Position = UDim2.fromOffset(0, 20), Size = UDim2.fromOffset(240, 50), TextXAlignment = Left, TextWrapped = false })
-local shopWhy = typed(shop, 14, { Position = UDim2.fromOffset(0, 72), Size = UDim2.new(1, 0, 0, 18), TextXAlignment = Left, TextTransparency = 0.3, TextWrapped = false })
-local shopNone = typed(shop, 16, { Position = UDim2.fromOffset(0, 112), Size = UDim2.new(1, 0, 0, 22), TextXAlignment = Left, TextTransparency = 0.3, Text = "Nothing is on sale right now.", Visible = false })
-local slips = {}
-for i, key in { "Pass", "Boost", "Group" } do
-	local b = View.make("TextButton", { Name = key, Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.new((i - 1) * 0.5, i == 1 and 0 or 8, 0, 104), Size = UDim2.new(0.5, -8, 0, 150), Visible = false }, shop)
-	local ring = View.frame(nil, { Size = UDim2.fromScale(1, 1) })
-	View.make("UIStroke", { Color = INK, Transparency = 0.35, Thickness = 1 }, ring)
-	b.SelectionImageObject = ring
-	local tilt = i == 2 and 0.8 or -1.1
-	View.frame(b, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, 3, 0.5, 5), Size = UDim2.new(1, -14, 1, -16), BackgroundColor3 = View.Black, BackgroundTransparency = 0.78, Rotation = tilt })
-	local slip = View.image(b, View.Art.Scrap, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -10, 1, -12), Rotation = tilt })
-	local near = View.make("UIScale", {}, slip)
-	local title = typed(slip, 25, { Position = UDim2.fromOffset(24, 18), Size = UDim2.new(1, -48, 0, 28), TextXAlignment = Left, TextWrapped = false })
-	local line = typed(slip, 14, { Position = UDim2.fromOffset(24, 50), Size = UDim2.new(1, -48, 0, 40), TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.25 })
-	local cost = View.make("TextLabel", { BackgroundTransparency = 1, FontFace = View.SerifBold, TextSize = 20, TextColor3 = INKRED, Text = "", AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(0, 24, 1, -44), Size = UDim2.fromOffset(0, 24), TextXAlignment = Left }, slip)
-	local under = View.frame(cost, { Position = UDim2.new(0, 0, 1, -1), Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = INKRED, BackgroundTransparency = 0.2 })
-	local yours = stamp(slip, "YOURS", 74, { Position = UDim2.new(0, 24, 1, -46) })
-	local s = { button = b, title = title, line = line, cost = cost, under = under, yours = yours, on = false }
-	local function over(on)
-		TweenService:Create(near, TweenInfo.new(0.12), { Scale = on and s.on and 1.03 or 1 }):Play()
-		TweenService:Create(slip, TweenInfo.new(0.12), { Rotation = on and s.on and 0 or tilt }):Play()
-	end
-	b.MouseEnter:Connect(function()
-		over(true)
-		if s.on then
-			Sounds.play("Type", 0.12)
-		end
-	end)
-	b.MouseLeave:Connect(function()
-		over(false)
-	end)
-	b.SelectionGained:Connect(function()
-		over(true)
-	end)
-	b.SelectionLost:Connect(function()
-		over(false)
-	end)
-	b.Activated:Connect(function()
-		if s.on and key == "Group" then
-			Odds.join()
-		elseif s.on then
-			Odds.buy(key)
-		end
-	end)
-	slips[key] = s
-end
+-- The drawers of the shop and of the looks: what kind of thing. One word each, large enough for a thumb
 local ROBUX = utf8.char(0xE002)
-local function shopDraw()
-	local o = Odds.offers()
-	local any, place = false, 0
-	shopHead.Visible, shopChance.Visible = o.chance ~= nil, o.chance ~= nil
-	shopChance.Text = o.chance or ""
-	shopWhy.Text = o.waits and "The draw needs " .. o.waits .. " people. You can buy when they are here." or o.why or ""
-	shopWhy.Position = UDim2.fromOffset(0, o.chance and 72 or 40)
-	for _, offer in ipairs(o) do -- the offers are the numbered ones, the rest of o is about the draw
-		local s = slips[offer.key]
-		local shown = offer.free or o.selling and (offer.robux ~= nil or offer.owned == true) -- what costs nothing (the group) is always there
-		any = any or shown
-		if shown then -- the slips lie side by side from the left, with no hole where one is not for sale
-			s.button.Position = UDim2.new(place % 2 * 0.5, place % 2 == 0 and 0 or 8, 0, 104 + (place // 2) * 158)
-			place += 1
-		end
-		s.button.Visible, s.on = shown, shown and offer.on == true and (offer.free or offer.robux ~= nil)
-		s.title.Text, s.line.Text = offer.name, offer.line
-		s.cost.Visible, s.yours.Visible = not offer.owned and (offer.free or offer.robux ~= nil), offer.owned == true
-		s.cost.Text = offer.free and "FREE" or ROBUX .. " " .. tostring(offer.robux or "")
-		s.cost.TextTransparency, s.under.Visible = s.on and 0 or 0.5, s.on
-	end
-	shopNone.Visible = not any and shopWhy.Text == "" -- one reason is enough: under "the draw needs 3 people" it read like a second, different one
-end
+local DRAWERS = { { "Lights", "Lights" }, { "Monsters", "Monsters" }, { "Catches", "Catches" }, { "Titles", "Titles" }, { "Packs", "Packs" } } -- the kind (Shared/Looks), the word
+local drawer = "Lights"
+local drawers = View.frame(sheet, { Name = "Drawers", Position = UDim2.fromOffset(28, 72), Size = UDim2.new(1, -56, 0, 50) })
+View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, drawers)
+local empty = typed(sheet, 20, { Position = UDim2.fromOffset(40, 200), Size = UDim2.new(1, -80, 0, 60), TextTransparency = 0.3, Visible = false })
 
 -- The case files: every monster's own page in small. What is known about it, and what you carry against it. The ones that are not in the
 -- draw yet are sealed: a number, a covered photograph and nothing else, so there is something left to find out.
@@ -555,17 +519,25 @@ for id, card in caseCards do
 end
 
 -- Five pages, their names at the top left: typed on the paper, the open one dark with a red line under it
-local TABS = { { "Looks", "Looks", 78 }, { "Voice", "Voice", 78 }, { "Shop", "Shop", 66 }, { "Cases", "Cases", 78 }, { "Settings", "Settings", 112 } } -- page, words, how wide
-local page, tabs, pages = "Looks", {}, { Looks = { rows }, Voice = { Lines.build(sheet) }, Shop = { shop }, Cases = { cases }, Settings = { settings } }
+local TABS = { { "Shop", "Shop", 84 }, { "Looks", "Looks", 96 }, { "Voice", "Voice", 96 }, { "Cases", "Cases", 96 }, { "Settings", "Settings", 136 } } -- page, words, how wide
+local page, tabs, pages = "Looks", {}, { Looks = { rows, drawers }, Voice = { Lines.build(sheet) }, Shop = { rows, drawers }, Cases = { cases }, Settings = { settings } }
 local function turn(to)
 	page = to
 	Lines.pick(nil)
-	for name, t in tabs do
-		local on = name == to
-		t.words.TextTransparency, t.line.Visible = on and 0 or 0.5, on
-		for _, f in pages[name] do
-			f.Visible = on
+	for _, list in pages do -- the shop and the looks are the same sheet of photographs, sorted differently: so first all away, then what belongs here
+		for _, f in list do
+			f.Visible = false
 		end
+	end
+	for _, f in pages[to] do
+		f.Visible = true
+	end
+	for name, t in tabs do
+		t.words.TextTransparency, t.line.Visible = name == to and 0 or 0.5, name == to
+	end
+	rows.CanvasPosition = Vector2.zero
+	if Purse.draw then
+		Purse.draw()
 	end
 	reader.Visible = to == "Cases" and reading ~= nil -- the row of files, or the one that is being read
 	if reader.Visible then
@@ -576,7 +548,7 @@ local tabAt = 24
 for _, tab in TABS do
 	local name, wide = tab[1], tab[3]
 	local b = View.make("TextButton", { Name = name, Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(tabAt, 14), Size = UDim2.fromOffset(wide, 48) }, sheet)
-	tabs[name] = { button = b, x = tabAt, scale = View.make("UIScale", {}, b), words = typed(b, 23, { Size = UDim2.fromScale(1, 1), TextWrapped = false, Text = tab[2] }), line = View.frame(b, { Position = UDim2.new(0.5, -wide / 2 + 8, 1, -8), Size = UDim2.fromOffset(wide - 16, 2), BackgroundColor3 = INKRED, BackgroundTransparency = 0.1, Rotation = -0.6 }) }
+	tabs[name] = { button = b, x = tabAt, scale = View.make("UIScale", {}, b), words = typed(b, 28, { Size = UDim2.fromScale(1, 1), TextWrapped = false, Text = tab[2] }), line = View.frame(b, { Position = UDim2.new(0.5, -wide / 2 + 8, 1, -8), Size = UDim2.fromOffset(wide - 16, 2), BackgroundColor3 = INKRED, BackgroundTransparency = 0.1, Rotation = -0.6 }) }
 	tabAt += wide + 10
 	b.Activated:Connect(function()
 		if page ~= name then
@@ -596,7 +568,7 @@ local function header()
 	local under = at.Y + top < free.Max.Y and free.Width > 0 -- the top row is in theirs
 	local left = under and math.max(0, (free.Min.X + 6 - at.X) / k - 24) or 0
 	local right = under and math.max(0, (at.X + size.X - free.Max.X + 6) / k - 22) or 0
-	local small = sheet.Size.X.Offset < 840 and 0.8 or 1 -- a narrow page (a phone): the five names closer together
+	local small = sheet.Size.X.Offset < 1000 and 0.8 or 1 -- a narrow page (a phone): the five names closer together
 	for name, t in tabs do
 		t.scale.Scale = small
 		t.button.Visible = not watching or name == "Cases"
@@ -614,7 +586,21 @@ end
 -- The thing itself, not an icon of it. Returns what turns, and how far away the camera stands.
 local function thing(look)
 	local model = Instance.new("Model")
-	if look.For then
+	if look.Kind == "Catches" and look.Key == "Crows" then -- three of them on the wing
+		local kit = ReplicatedStorage:FindFirstChild("Ravens")
+		for i = 1, kit and 3 or 0 do
+			local cf = CFrame.new(({ 0, 1.9, -1.8 })[i], ({ 0, 0.9, 1.2 })[i], ({ 0, 1.4, 2 })[i]) * CFrame.Angles(0.25, ({ 0.5, -0.4, 1.2 })[i], ({ 0.1, -0.2, 0.3 })[i])
+			local lift = ({ 0.7, -0.3, 1 })[i]
+			for name, at in {
+				Body = kit.Body:GetAttribute("Mid"), WingL = kit.Body:GetAttribute("Left") * CFrame.Angles(0, 0, -lift) * kit.WingL:GetAttribute("Mid"),
+				WingR = kit.Body:GetAttribute("Right") * CFrame.Angles(0, 0, lift) * kit.WingR:GetAttribute("Mid"),
+			} do
+				local p = kit[name]:Clone()
+				p.Anchored, p.CFrame, p.Parent = true, cf * at, model
+			end
+		end
+		return model, CFrame.lookAt(Vector3.new(1.4, 1.4, -5.4), Vector3.new(0, 0.7, 0))
+	elseif look.For then
 		local from = ReplicatedStorage:WaitForChild("Cryptids"):FindFirstChild(look.For)
 		if not from then
 			return model, CFrame.new(0, 0, 8)
@@ -674,6 +660,38 @@ local function thing(look)
 	return model, CFrame.lookAt(Vector3.new(1.35, 0.7, -1.5), Vector3.new(0, 0, 0))
 end
 
+-- What a catch looks like is a picture: the things that fly, laid on black. A title is its own words.
+local function still(look, picture)
+	if look.Kind == "Titles" then
+		View.say(picture, 34, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.new(1, -20, 1, -20), Text = look.Name })
+		return
+	end
+	local rng = Random.new(#look.Key * 7 + look.Order)
+	local function piece(id, w, h, x, y, turn, props)
+		local i = View.image(picture, id, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(x, y), Size = UDim2.fromScale(w, h), Rotation = turn, ScaleType = Enum.ScaleType.Fit })
+		for k, v in props or {} do
+			i[k] = v
+		end
+	end
+	if look.Key == "Closed" then
+		piece(View.Art.StampClosed, 0.9, 0.5, 0.5, 0.5, -7)
+		return
+	end
+	for i = 1, look.Key == "Burnt" and 46 or 12 do
+		local a, d = rng:NextNumber(0, 6.28), rng:NextNumber(0.12, 1) ^ 0.7
+		local x, y, turn = 0.5 + math.cos(a) * d * 0.42, 0.5 + math.sin(a) * d * 0.4, rng:NextNumber(-70, 70)
+		if look.Key == "Pages" then
+			piece(View.Art.Paper, 0.15, 0.34, x, y, turn)
+		elseif look.Key == "Moths2" then
+			piece(View.Art.Moth, 0.2, 0.34, x, y, turn, { ImageRectSize = Vector2.new(64, 64), ImageRectOffset = Vector2.new(i % 2 * 64, i // 2 % 2 * 64), ImageColor3 = Color3.fromRGB(224, 214, 194) })
+		elseif look.Key == "Burnt" then
+			local hot = rng:NextNumber()
+			local dot = View.frame(picture, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(x, 1 - d * 0.9), Size = UDim2.fromOffset(2 + hot * 5, 2 + hot * 5), BackgroundTransparency = 0.1, BackgroundColor3 = Color3.fromRGB(255, 90 + hot * 110, 30 + hot * 60) })
+			View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, dot)
+		end
+	end
+end
+
 local cards, asking = {}, nil
 -- One look: a photograph laid on the page, a little askew, its name and its line typed under it, and under that what a click does.
 -- The whole of it is the button. Under the mouse or a gamepad the photograph straightens and comes nearer.
@@ -683,27 +701,31 @@ local function card(look, i)
 	View.make("UIStroke", { Color = INK, Transparency = 0.35, Thickness = 1 }, ring)
 	f.SelectionImageObject = ring
 	local tilt = ((i * 53) % 7 - 3) * 0.55
-	local spot = UDim2.new(0.5, 0, 0, 70)
-	View.frame(f, { AnchorPoint = Vector2.new(0.5, 0.5), Position = spot + UDim2.fromOffset(3, 4), Size = UDim2.new(1, -24, 0, 128), BackgroundColor3 = View.Black, BackgroundTransparency = 0.72, Rotation = tilt })
-	local photo = View.frame(f, { AnchorPoint = Vector2.new(0.5, 0.5), Position = spot, Size = UDim2.new(1, -24, 0, 128), BackgroundColor3 = Color3.fromRGB(232, 226, 210), BackgroundTransparency = 0, Rotation = tilt })
+	local spot = UDim2.new(0.5, 0, 0, 102)
+	View.frame(f, { AnchorPoint = Vector2.new(0.5, 0.5), Position = spot + UDim2.fromOffset(3, 4), Size = UDim2.new(1, -24, 0, 190), BackgroundColor3 = View.Black, BackgroundTransparency = 0.72, Rotation = tilt })
+	local photo = View.frame(f, { AnchorPoint = Vector2.new(0.5, 0.5), Position = spot, Size = UDim2.new(1, -24, 0, 190), BackgroundColor3 = Color3.fromRGB(232, 226, 210), BackgroundTransparency = 0, Rotation = tilt })
 	View.make("UIStroke", { Color = INK, Transparency = 0.6 }, photo)
 	local near = View.make("UIScale", {}, photo)
 	local picture = View.make("ViewportFrame", { BackgroundColor3 = Color3.fromRGB(26, 23, 20), BorderSizePixel = 0, Position = UDim2.fromOffset(6, 6), Size = UDim2.new(1, -12, 1, -12), Ambient = Color3.fromRGB(150, 146, 140), LightColor = Color3.fromRGB(255, 236, 208), LightDirection = Vector3.new(-0.6, -0.7, 0.8) }, photo)
 	local camera = View.make("Camera", { FieldOfView = 40 }, picture)
 	picture.CurrentCamera = camera
-	local title = typed(f, 18, { Position = UDim2.fromOffset(14, 140), Size = UDim2.new(1, -28, 0, 22), TextXAlignment = Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Text = look.Name })
-	if look.For then
-		title.Text = look.Name .. " (" .. View.Config.Cryptids[look.For].Name .. ")"
+	if look.Kind == "Titles" or look.Kind == "Catches" and look.Key ~= "Crows" then
+		still(look, picture)
 	end
-	typed(f, 13, { Position = UDim2.fromOffset(14, 162), Size = UDim2.new(1, -28, 0, 46), TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.3, Text = look.Line }) -- three lines: the longest one needs them
-	local stamp = View.frame(f, { Position = UDim2.new(0, 14, 1, -37), Size = UDim2.fromOffset(74, 24), Rotation = -5, Visible = false }) -- on what you carry
+	typed(f, 23, { Position = UDim2.fromOffset(14, 204), Size = UDim2.new(1, -28, 0, 28), TextXAlignment = Left, TextWrapped = false, TextTruncate = Enum.TextTruncate.AtEnd, Text = look.Name })
+	if look.For then
+		View.small(f, 14, { Position = UDim2.fromOffset(16, 184), Size = UDim2.new(1, -36, 0, 16), TextXAlignment = Left, TextColor3 = View.Bone, TextWrapped = false, ZIndex = 3, Text = string.upper(View.Config.Cryptids[look.For].Name) })
+	end
+	typed(f, 15, { Position = UDim2.fromOffset(14, 233), Size = UDim2.new(1, -28, 0, 50), TextXAlignment = Left, TextYAlignment = Top, TextTransparency = 0.3, Text = look.Line })
+	local stamp = View.frame(f, { Position = UDim2.new(0, 14, 1, -41), Size = UDim2.fromOffset(92, 30), Rotation = -5, Visible = false }) -- on what you carry
 	View.make("UIStroke", { Color = INKRED, Transparency = 0.15, Thickness = 2 }, stamp)
 	View.make("UICorner", { CornerRadius = UDim.new(0, 3) }, stamp)
-	View.small(stamp, 15, { Size = UDim2.fromScale(1, 1), Text = "IN USE", TextColor3 = INKRED, TextWrapped = false })
-	local text = typed(f, 16, { AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(0, 14, 1, -36), Size = UDim2.fromOffset(0, 22), TextXAlignment = Left, TextWrapped = false })
+	View.small(stamp, 18, { Size = UDim2.fromScale(1, 1), Text = "IN USE", TextColor3 = INKRED, TextWrapped = false })
+	local text = typed(f, 22, { AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(0, 14, 1, -42), Size = UDim2.fromOffset(0, 30), TextXAlignment = Left, TextWrapped = false })
 	local under = View.frame(text, { Position = UDim2.new(0, 0, 1, -2), Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = INKRED, BackgroundTransparency = 0.2 })
-	local sign = View.image(f, View.Art.Evidence, { Position = UDim2.new(0, 12, 1, -38), Size = UDim2.fromOffset(24, 24), Visible = false }) -- at a price
-	local c = { look = look, picture = picture, camera = camera, button = f, text = text, under = under, stamp = stamp, sign = sign }
+	local sign = View.image(f, View.Art.Evidence, { Position = UDim2.new(0, 10, 1, -44), Size = UDim2.fromOffset(34, 34), Visible = false }) -- at a price
+	local robux = View.make("TextLabel", { BackgroundTransparency = 1, FontFace = View.SerifBold, TextSize = 25, TextColor3 = INKRED, Text = "", AutomaticSize = Enum.AutomaticSize.X, Position = UDim2.new(0, 14, 1, -42), Size = UDim2.fromOffset(0, 30), TextXAlignment = Left, Visible = false }, f)
+	local c = { order = i, robux = robux, look = look, picture = picture, camera = camera, button = f, text = text, under = under, stamp = stamp, sign = sign }
 	local function over(on)
 		TweenService:Create(near, TweenInfo.new(0.12), { Scale = on and 1.04 or 1 }):Play()
 		TweenService:Create(photo, TweenInfo.new(0.12), { Rotation = on and 0 or tilt }):Play()
@@ -725,9 +747,12 @@ local function card(look, i)
 		if not mine or not c.can then
 			return
 		end
-		if mine.owns[look.Key] then
-			local slot = look.For or "Light"
-			local on = (look.For and mine.skins[look.For] or not look.For and mine.light) == look.Key
+		if look.Of or look.Robux and not mine.owns[look.Key] then -- Roblox's own window asks, so nothing here asks a second time
+			Sounds.play("Type", 0.5)
+			remote:FireServer("Robux", look.Key)
+		elseif mine.owns[look.Key] then
+			local slot = Looks.slot(look)
+			local on = (slot == "Light" and mine.light or slot ~= "Light" and mine.skins[slot]) == look.Key
 			Sounds.play(on and "Paper" or "PaperSlap", 0.6)
 			remote:FireServer("Wear", on and "" or look.Key, slot)
 		elseif asking ~= look.Key then -- asks once: it can't be given back
@@ -744,6 +769,65 @@ end
 for i, look in Looks.list do
 	cards[i] = card(look, i)
 end
+for key, pack in Looks.Packs do -- a pack shows what is in it: the first three side by side
+	pack.Key, pack.Kind, pack.Order = key, "Packs", 0
+	local c = card(pack, #cards + 1)
+	c.picture:ClearAllChildren()
+	c.picture.CurrentCamera = nil
+	c.parts = {}
+	for i = 1, 3 do
+		local look = Looks.get(pack.Of[i])
+		local v = View.make("ViewportFrame", { BackgroundTransparency = 1, Position = UDim2.fromScale((i - 1) / 3, 0), Size = UDim2.fromScale(1 / 3, 1), Ambient = c.picture.Ambient, LightColor = c.picture.LightColor, LightDirection = c.picture.LightDirection }, c.picture)
+		local camera = View.make("Camera", { FieldOfView = 40 }, v)
+		v.CurrentCamera = camera
+		if look.Kind == "Catches" and look.Key ~= "Crows" then
+			still(look, v)
+		else
+			table.insert(c.parts, { look = look, picture = v, camera = camera })
+		end
+	end
+	table.insert(cards, c)
+end
+
+-- What Robux costs this player: only what is really on sale on the dashboard. In Studio, while a product isn't made yet, the price it is meant to have
+local prices = {}
+for _, c in cards do
+	local look = c.look
+	if look.Robux and look.Id > 0 then
+		task.spawn(function()
+			for try = 1, 5 do
+				local ok, info = pcall(MarketplaceService.GetProductInfoAsync, MarketplaceService, look.Id, Enum.InfoType.Product)
+				if ok then
+					prices[look.Key] = info.IsForSale and info.PriceInRobux or nil
+					Purse.draw()
+					break
+				end
+				task.wait(try * 3)
+			end
+		end)
+	elseif look.Robux and RunService:IsStudio() then
+		prices[look.Key] = look.Robux
+	end
+end
+
+-- The drawers
+local drawerWords = {}
+for i, d in DRAWERS do
+	local b = press(drawers, i, 0)
+	b.Size, b.AutomaticSize = UDim2.fromOffset(0, 48), Enum.AutomaticSize.X
+	View.make("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }, b)
+	local w = typed(b, 21, { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 44), TextWrapped = false, Text = d[2] })
+	local line = View.frame(b, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6), Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = INKRED, BackgroundTransparency = 0.1, Rotation = -0.4 })
+	drawerWords[d[1]] = { button = b, words = w, line = line }
+	b.Activated:Connect(function()
+		if drawer ~= d[1] then
+			drawer = d[1]
+			Sounds.play("Paper", 0.4)
+			rows.CanvasPosition = Vector2.zero
+			Purse.draw()
+		end
+	end)
+end
 
 local had = {}
 function Purse.draw()
@@ -753,28 +837,45 @@ function Purse.draw()
 	levelText.Text = "Level " .. mine.level
 	levelBar.Size = UDim2.fromScale(math.clamp(mine.into / mine.need, 0, 1), 1)
 	money.Text = mine.purse .. " " .. P.Money
+	if (page == "Looks" and drawer == "Packs") then
+		drawer = "Lights"
+	end
+	local count = 0
 	sheetMoney.Text = tostring(mine.purse)
 	record.Text = "Caught " .. mine.caught .. "     Work done " .. mine.jobs .. "     Got out " .. mine.lived
 	for _, c in cards do
 		local look = c.look
+		local slot = look.Of and "" or Looks.slot(look)
 		local own = mine.owns[look.Key] == true
-		local on = own and (look.For and mine.skins[look.For] or not look.For and mine.light) == look.Key
-		local can = own or look.Cost ~= nil and mine.purse >= look.Cost
+		local on = own and (slot == "Light" and mine.light or slot ~= "Light" and mine.skins[slot]) == look.Key
+		local robux = not own and prices[look.Key] or nil
+		local can = own or robux ~= nil or look.Cost ~= nil and mine.purse >= look.Cost
+		-- The shop: whatever can be bought, and what a level brings. The looks: only what is yours. A pack: only while it is the cheaper way
+		local sold = look.Cost ~= nil or look.Level ~= nil or own or robux ~= nil and (not look.Of or Looks.worth(look, mine.owns) > look.Robux)
+		c.button.Visible = look.Kind == drawer and (page == "Shop" and sold or page == "Looks" and own)
+		count += c.button.Visible and 1 or 0
+		c.button.LayoutOrder = c.order + (page == "Shop" and own and 1000 or 0) -- what is yours already goes to the end
 		c.can = can
-		c.text.Text = on and "Take it off" or own and "Put it on" or look.Level and "Comes with level " .. look.Level or asking == look.Key and look.Cost .. "   Sure?" or tostring(look.Cost)
+		c.robux.Visible, c.robux.Text = robux ~= nil, robux and ROBUX .. " " .. robux or ""
+		c.text.Text = robux and "" or on and "Take it off" or own and "Put it on" or look.Level and "Comes with level " .. look.Level or asking == look.Key and look.Cost .. "   Sure?" or look.Cost and tostring(look.Cost) or ""
 		c.text.TextColor3 = (own or not can) and INK or INKRED -- what costs is in red ink, as every sum in the file
 		c.text.TextTransparency = on and 0.35 or can and 0 or 0.5
-		local priced = not own and not look.Level
+		local priced = not own and look.Cost ~= nil
 		c.sign.Visible, c.sign.ImageTransparency = priced, can and 0 or 0.45
-		c.text.Position = UDim2.new(0, on and 100 or priced and 42 or 14, 1, -36)
-		c.under.Visible, c.under.BackgroundColor3 = can, own and INK or INKRED
+		c.text.Position = UDim2.new(0, on and 122 or priced and 52 or 14, 1, -42)
+		c.under.Visible, c.under.BackgroundColor3 = can and not robux, own and INK or INKRED
 		c.stamp.Visible = on
-		c.picture.ImageTransparency = own and 0 or 0.25
 		if own and had[look.Key] == false then -- just taken
 			Sounds.play("Stamp", 0.9)
 		end
 		had[look.Key] = own
 	end
+	for kind, d in drawerWords do
+		d.button.Visible = kind ~= "Packs" or page == "Shop"
+		d.words.TextTransparency, d.line.Visible = kind == drawer and 0 or 0.5, kind == drawer
+	end
+	empty.Visible = count == 0 and (page == "Shop" or page == "Looks")
+	empty.Text = page == "Looks" and "Nothing here yet. The shop has some." or "Nothing here right now."
 end
 
 local function toggle(on)
@@ -784,13 +885,17 @@ local function toggle(on)
 	open, asking = on, nil
 	Sounds.play(on and "Paper" or "PaperSlap", 0.6)
 	for _, c in cards do -- the bodies are only there while somebody looks at them
-		if c.model then
-			c.model:Destroy()
-			c.model = nil
-		end
-		if on then
-			c.model, c.camera.CFrame = thing(c.look)
-			c.model.Parent = c.picture
+		for _, v in c.parts or { c } do
+			local look = v.look
+			if v.model then
+				v.model:Destroy()
+				v.model = nil
+			end
+			if on and look.Kind ~= "Titles" and (look.Kind ~= "Catches" or look.Key == "Crows") then
+				v.model, v.camera.CFrame = thing(look)
+				v.rest = v.camera.CFrame
+				v.model.Parent = v.picture
+			end
 		end
 	end
 	Lines.pick(nil)
@@ -961,7 +1066,9 @@ local function tag(on)
 				words(b, 16, { Name = "Text", Size = UDim2.fromScale(1, 1), TextWrapped = false, TextStrokeTransparency = 0.6 })
 				tags[p] = b
 			end
-			b.Text.Text = "Level " .. level
+			local title = p:GetAttribute("Title")
+			b.Text.Text = "Level " .. level .. (title and "\n" .. title or "")
+			b.Size = UDim2.fromOffset(170, title and 40 or 20)
 		end
 	end
 end
@@ -1000,15 +1107,16 @@ function Purse.step()
 	lateCard.Visible = lateAsk
 	toHall.button.Visible, toRound.button.Visible = late and chosen, View.hall == true
 	peek.Size = UDim2.fromOffset(250, toHall.button.Visible and 74 or 41)
-	panel.Size = UDim2.fromOffset(250, View.hall and 249 or 216)
+	panel.Size = UDim2.fromOffset(264, View.hall and 416 or 372)
 	for _, w in { toHall, toRound, cardWatch, cardHall } do
 		w.cap.Visible = not View.touch() and not pad
 		w.setKey(w.key)
 	end
 	panel.Visible, peek.Visible, sheet.Visible = lobby and not open and not Hall.busy, watch and not open and not lateCard.Visible, open
 	Purse.open = open or Hall.busy -- Client/Odds puts its edge away for both
-	panel.Position = UDim2.new(0, 24, View.touch() and 0.38 or 0.43, 0) -- on a phone a little higher: the last entry stays clear of the thumbstick
-	peek.Position = panel.Position
+	panel.AnchorPoint = Vector2.new(1, View.touch() and 0 or 0.5)
+	panel.Position = View.touch() and UDim2.new(1, -16, 0, 8) or UDim2.new(1, -30, 0.46, 0) -- on a phone at the top: the last pictures stay clear of the jump button
+	peek.Position = UDim2.new(0, 24, View.touch() and 0.38 or 0.43, 0)
 	for i, e in entries do
 		e.cap.Visible = not View.touch() and (not pad or i == 1)
 		e.setKey(pad and Enum.KeyCode.ButtonY or e.key)
@@ -1026,9 +1134,6 @@ function Purse.step()
 	if open then
 		header()
 	end
-	if open and page == "Shop" then
-		shopDraw()
-	end
 	if open and page == "Settings" then
 		mouseRow.Visible = not View.touch()
 		for _, draw in settingRows do
@@ -1041,12 +1146,10 @@ function Purse.step()
 	elseif open then -- they turn a little, so that the light runs over them
 		local a = math.sin(os.clock() * 0.7) * 0.35
 		for _, c in cards do
-			if c.model and c.model.Parent then
-				c.rest = c.rest or c.camera.CFrame
-			end
-			if c.model then
-				local turn = CFrame.Angles(0, a, 0)
-				c.camera.CFrame = turn * c.rest
+			for _, v in c.button.Visible and (c.parts or { c }) or {} do
+				if v.model then
+					v.camera.CFrame = CFrame.Angles(0, a, 0) * v.rest
+				end
 			end
 		end
 	end

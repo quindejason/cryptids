@@ -9,9 +9,10 @@
        Purse.dress(actor, id)     Round, for every new body: the light or the monster's look they chose
        Purse.start()              Round, once
      Whoever was caught and went home still gets what they earned until then. Whoever walks out of a round gets nothing.
-     Remotes.Purse: to the screen "Mine" (what they have), "Earned" (tonight's report). From the screen "Hello", "Buy", "Wear". ]]
+     Remotes.Purse: to the screen "Mine" (what they have), "Earned" (tonight's report). From the screen "Hello", "Buy" (Evidence), "Robux", "Wear". ]]
 local AnalyticsService = game:GetService("AnalyticsService")
 local HttpService = game:GetService("HttpService")
+local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -22,6 +23,7 @@ local Actors = require(script.Parent.Actors)
 local Boards = require(script.Parent.Boards)
 local Pay = require(script.Parent.Pay)
 local Save = require(script.Parent.Save)
+local Shop = require(script.Parent.Shop)
 local P = Config.Pay
 
 local Purse = {}
@@ -105,6 +107,8 @@ local function mine(player)
 	end
 	local level, into, need = Pay.level(P, r.xp)
 	player:SetAttribute("Level", level) -- everybody sees it by the name
+	local title = r.skins.Title
+	player:SetAttribute("Title", title and r.owns[title] and Looks.Titles[title] and Looks.Titles[title].Name or nil)
 	remote:FireClient(player, "Mine", {
 		purse = r.purse, level = level, into = into, need = need, owns = r.owns, light = r.light, skins = r.skins, caught = r.caught, jobs = math.floor(r.jobs + 0.001), lived = r.lived,
 		prefs = r.prefs,
@@ -196,6 +200,8 @@ function Purse.dress(actor, id)
 	elseif actor.role == "Survivor" then
 		actor.char:SetAttribute("Lamp", r.light and r.owns[r.light] and Looks.Lights[r.light] and r.light or nil)
 	else
+		local ends = r.skins.Catch -- what happens when they catch somebody (Client/Catches)
+		actor.char:SetAttribute("Catch", ends and r.owns[ends] and Looks.Catches[ends] and ends or nil)
 		local key = r.skins[id]
 		local look = key and r.owns[key] and Looks.Monsters[key]
 		if look and look.For == id then
@@ -228,9 +234,57 @@ function Purse.gift(player, key, amount)
 	return paid
 end
 
+local function wear(r, look)
+	local slot = Looks.slot(look)
+	if slot == "Light" then
+		r.light = look.Key
+	else
+		r.skins[slot] = look.Key -- a monster, "Catch" or "Title"
+	end
+end
+
+-- What is bought with Robux: looks and packs, for good. fn runs once per purchase (Shop). Something they already have can only be paid for twice
+-- when two windows were open at once: then it is worth BACK Evidence a Robux, so that nobody pays for nothing.
+local BACK = 5
+local function sold(keys, price)
+	return function(r)
+		local new = false
+		for _, key in keys do
+			if not r.owns[key] then
+				r.owns[key], new = true, true
+				if #keys == 1 then
+					wear(r, Looks.get(key)) -- one look is put on at once. A pack is for them to choose from
+				end
+			end
+		end
+		if not new then
+			r.purse += price * BACK
+		end
+	end
+end
+local function asksRobux(player, id, keys, price)
+	if id > 0 then
+		MarketplaceService:PromptProductPurchase(player, id)
+	elseif studio then
+		task.spawn(function()
+			Save.receipt(player.UserId, HttpService:GenerateGUID(false), sold(keys, price))
+			mine(player)
+		end)
+	end
+end
+
 local Asks = {}
 function Asks.Hello(player)
 	mine(player)
+end
+function Asks.Robux(player, key) -- a look or a pack. Never for something that is theirs, nor for a pack that isn't the cheaper way
+	local r = Save.get(player)
+	local look, pack = type(key) == "string" and Looks.get(key), type(key) == "string" and Looks.Packs[key]
+	if r and look and look.Robux and not r.owns[key] then
+		asksRobux(player, look.Id, { key }, look.Robux)
+	elseif r and pack and Looks.worth(pack, r.owns) > pack.Robux then
+		asksRobux(player, pack.Id, pack.Of, pack.Robux)
+	end
 end
 function Asks.Buy(player, key)
 	local r, look = Save.get(player), type(key) == "string" and Looks.get(key)
@@ -241,11 +295,7 @@ function Asks.Buy(player, key)
 		if not now.owns[key] and now.purse >= look.Cost then
 			now.purse -= look.Cost
 			now.owns[key] = true
-			if look.For then
-				now.skins[look.For] = key
-			else
-				now.light = key
-			end
+			wear(now, look)
 		end
 	end)
 	mine(player)
@@ -281,8 +331,8 @@ function Asks.Wear(player, key, which)
 	local look = Looks.get(key)
 	local slot
 	if look and r.owns[key] then
-		slot = look.For or "Light"
-	elseif key == "" and (which == "Light" or type(which) == "string" and Config.Cryptids[which]) then
+		slot = Looks.slot(look)
+	elseif key == "" and (which == "Light" or which == "Catch" or which == "Title" or type(which) == "string" and Config.Cryptids[which]) then
 		slot, key = which, nil
 	else
 		return
@@ -311,6 +361,21 @@ end
 
 function Purse.start()
 	remote.Parent = ReplicatedStorage.Remotes
+	for _, look in Looks.list do
+		if look.Robux then
+			Shop.on(look.Id, sold({ look.Key }, look.Robux))
+		end
+	end
+	for _, pack in Looks.Packs do
+		Shop.on(pack.Id, sold(pack.Of, pack.Robux))
+	end
+	MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId, _, bought) -- their page follows once it is written down
+		local player = bought and Players:GetPlayerByUserId(userId)
+		for _ = 1, player and 12 or 0 do
+			task.wait(0.5)
+			mine(player)
+		end
+	end)
 	require(script.Parent.Hall).start() -- sitting down, chess and the notices in the hall. Here, because Main never comes back from Round.start
 	local models = Instance.new("Folder") -- the lanterns, for the hands and the pictures of everybody's screen
 	models.Name = "Lamps"

@@ -378,6 +378,9 @@ local function boast(at)
 	end
 end
 function On.Killed(victim, name)
+	if rootOf(victim) then
+		require(script.Parent.Catches).show(View.cryptid(rootOf(victim).Position), victim)
+	end
 	if rootOf(victim) and voice("") ~= "Double" then -- that one leaves quietly
 		local at = rootOf(victim).Position
 		task.delay(0.35, Sounds.at, "BodyFall", at, 0.8, 90)

@@ -1,11 +1,15 @@
 --[[ Everything a player can unlock, and how it is put on. Looks only: no light shines further than the plain one or gives more light (even,
      and Looks.shape: a wider beam is as much dimmer), and no monster is smaller, quieter or harder to see. So nobody buys an advantage,
      and nobody is asked to.
-       Looks.Lights[name], Looks.Monsters[name]     Looks.list = both, in the order they are shown
-         { Name, Line (one short sentence), Cost or Level (never both), light things or For (which monster) and tint }
+       Looks.Lights[name], Monsters, Catches, Titles     Looks.list = all of them, in the order they are shown
+         { Name, Line (one short sentence), and one of: Cost (Evidence), Level, or Robux (price) with Id (the developer product, 0: not made yet,
+           offered in Studio only) }   light things, or For (which monster), tint and air
+       Looks.Packs[name] = { Name, Line, Robux, Id, Of = { keys } }     several at once. Only offered while it is the cheaper way (Looks.worth)
+       Looks.slot(look)           where it is worn: "Light", "Catch", "Title" or the monster
        Looks.wear(body, name)     puts a monster's look on a body (the server on the real one, the screens on their pictures)
        Looks.beam(name)           colour and how strong, so that every colour is as bright to the eye as the plain one
        Looks.shape(name)          how wide its beam is (degrees), how much dimmer for that, and whether it is a flame that flickers
+     Nothing here has to do with being the monster or its odds: that is the odds menu at the left (Brady, 28 Dec 2026, Client/Odds).
      To add one: a line here. Names (the keys) are saved with the players, so never change a key and never give one away twice. ]]
 local rgb = Color3.fromRGB
 local M = Enum.Material
@@ -38,9 +42,43 @@ Looks.Monsters = {
 	Postcard = { Order = 4, For = "Krampus", Name = "Postcard red", Line = "How they drew him on the cards, 1903.", Cost = 250, tint = { Fur = { 1.3, 0.72, 0.6 }, Skin = { 1.25, 0.66, 0.55 }, Head = { 1.2, 0.74, 0.64 } } },
 	Dust = { Order = 5, For = "ElSilbon", Name = "Dry season", Line = "The dust of the plains, and nobody left to brush it off.", Cost = 250, tint = { Fur = { 1.12, 0.98, 0.8 }, Skin = { 1.15, 1.0, 0.8 }, Head = { 1.06, 0.98, 0.86 } } },
 }
+-- The ones for Robux don't only change the colour: something hangs in the air around them (air, see Looks.breathe). Small and dim on purpose: it is
+-- no light, and it is no help and no harm to anybody who looks for them.
+local function look(t)
+	Looks.Monsters[t.Key] = t
+end
+look({ Key = "Ember", Order = 6, For = "Wendigo", Name = "Ember heart", Line = "It ate somebody who was still warm.", Robux = 199, Id = 0, tint = { Fur = { 0.36, 0.33, 0.33 }, Skin = { 0.5, 0.4, 0.37 }, Head = { 0.62, 0.5, 0.44 } }, air = "Ember" })
+look({ Key = "Ghost", Order = 7, For = "Bigfoot", Name = "The white one", Line = "Seen twice, both times in fog.", Robux = 199, Id = 0, tint = { Fur = { 1.75, 1.85, 1.95 }, Skin = { 1.5, 1.45, 1.45 }, Head = { 1.6, 1.62, 1.68 } }, air = "Mist" })
+look({ Key = "Coal", Order = 8, For = "Krampus", Name = "Coal sack", Line = "Someone was very bad this year.", Robux = 199, Id = 0, tint = { Fur = { 0.3, 0.3, 0.33 }, Skin = { 0.42, 0.36, 0.36 }, Head = { 0.5, 0.42, 0.4 } }, air = "Soot" })
+look({ Key = "BlackIce", Order = 9, For = "Yeti", Name = "Black ice", Line = "You don't see it until you're on it.", Robux = 199, Id = 0, tint = { Fur = { 0.34, 0.42, 0.56 }, Skin = { 0.42, 0.5, 0.66 }, Head = { 0.46, 0.54, 0.7 } }, air = "Frost" })
+look({ Key = "Moths", Order = 10, For = "ElSilbon", Name = "Moth-eaten", Line = "They live in the sack. They like him.", Robux = 199, Id = 0, tint = { Fur = { 0.86, 0.84, 0.78 }, Skin = { 0.94, 0.94, 0.86 }, Head = { 0.86, 0.84, 0.78 } }, air = "Moths" })
+look({ Key = "Drowned", Order = 11, For = "Double", Name = "The drowned one", Line = "Pulled out of the quarry. Then it stood up.", Robux = 199, Id = 0, tint = { Fur = { 0.7, 0.92, 0.88 }, Skin = { 0.66, 0.9, 0.86 }, Head = { 0.68, 0.9, 0.86 } }, air = "Drips" })
+
+-- What happens around somebody the monster has caught, once it is over (Client/Catches). Whatever monster you are. It lies on top of the
+-- monster's own finisher and changes nothing about it.
+Looks.Catches = {
+	Pages = { Order = 1, Name = "Torn pages", Line = "Their notes go everywhere.", Cost = 350 },
+	Moths2 = { Order = 2, Name = "Moths", Line = "They were inside all along.", Cost = 450 },
+	Closed = { Order = 3, Name = "Case closed", Line = "One stamp, straight on the body.", Robux = 99, Id = 0 },
+	Burnt = { Order = 4, Name = "Burnt to ash", Line = "Embers first. Then nothing.", Robux = 149, Id = 0 },
+	Crows = { Order = 5, Name = "A murder of crows", Line = "They have been waiting for this.", Robux = 199, Id = 0 },
+}
+-- A line over your head in the hall, under your level
+Looks.Titles = {
+	Night = { Order = 1, Name = "Night shift", Line = "Over your head in the hall.", Cost = 40 },
+	Believer = { Order = 2, Name = "Believer", Line = "You saw it. Nobody listened.", Cost = 80 },
+	Agent = { Order = 3, Name = "Field agent", Line = "Sent out more than once.", Cost = 150 },
+	Folklorist = { Order = 4, Name = "Folklorist", Line = "You know all their names.", Cost = 250 },
+	Alive = { Order = 5, Name = "Still alive", Line = "Against the odds.", Cost = 400 },
+	Prey = { Order = 6, Name = "Nobody's prey", Line = "Let them try.", Cost = 600 },
+}
+Looks.Packs = {
+	Cast = { Name = "All six monsters", Line = "Every monster look on this page that costs Robux.", Robux = 799, Id = 0, Of = { "Ember", "Ghost", "Coal", "BlackIce", "Moths", "Drowned" } },
+	Ends = { Name = "Every last moment", Line = "Case closed, Burnt to ash and A murder of crows.", Robux = 349, Id = 0, Of = { "Closed", "Burnt", "Crows" } },
+}
 
 Looks.list = {}
-for _, kind in { "Lights", "Monsters" } do
+for _, kind in { "Lights", "Monsters", "Catches", "Titles" } do
 	local rows = {}
 	for key, look in Looks[kind] do
 		look.Key, look.Kind = key, kind
@@ -58,7 +96,18 @@ end
 Looks.Lights.Town = { Name = "Lantern", kit = "Lantern", long = 1.3, glow = true, beam = rgb(255, 214, 158) }
 
 function Looks.get(key)
-	return Looks.Lights[key] or Looks.Monsters[key]
+	return Looks.Lights[key] or Looks.Monsters[key] or Looks.Catches[key] or Looks.Titles[key]
+end
+function Looks.slot(look)
+	return look.For or look.Kind == "Catches" and "Catch" or look.Kind == "Titles" and "Title" or "Light"
+end
+-- What the pieces of a pack that are still missing would cost one by one. The pack is offered while that is more than the pack
+function Looks.worth(pack, owns)
+	local sum = 0
+	for _, key in pack.Of do
+		sum += owns[key] and 0 or Looks.get(key).Robux
+	end
+	return sum
 end
 
 function Looks.atLevel(level) -- what this level brings, or nil
@@ -99,8 +148,36 @@ local HEAD = { Head = true, Horns = true, Antlers = true }
 local function group(name)
 	return HEAD[name] and "Head" or (string.find(name, "Fur") or string.find(name, "Hair") or name == "Mane" or name == "Trunk") and "Fur" or "Skin"
 end
+-- What hangs in the air around the looks that have `air`. Few, small, and lit by the place they are in, or they would give the monster away.
+local SMOKE, SPARK = "rbxasset://textures/particles/smoke_main.dds", "rbxasset://textures/particles/sparkles_main.dds"
+local Airs = {
+	Ember = { Texture = SPARK, Color = ColorSequence.new(rgb(255, 150, 60), rgb(150, 40, 20)), LightEmission = 0.6, LightInfluence = 0, Rate = 7, Lifetime = NumberRange.new(0.8, 1.9), Speed = NumberRange.new(0.5, 1.8), Acceleration = Vector3.new(0, 2.2, 0), Size = NumberSequence.new(0.13, 0.03) },
+	Mist = { Texture = SMOKE, Color = ColorSequence.new(rgb(196, 204, 210)), LightInfluence = 1, Rate = 4, Lifetime = NumberRange.new(1.6, 3), Speed = NumberRange.new(0.2, 0.8), Acceleration = Vector3.new(0, -0.5, 0), Size = NumberSequence.new(1, 2.8), Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.82), NumberSequenceKeypoint.new(1, 1) }) },
+	Soot = { Texture = SMOKE, Color = ColorSequence.new(rgb(26, 24, 24)), LightInfluence = 1, Rate = 9, Lifetime = NumberRange.new(1, 2.2), Speed = NumberRange.new(0.4, 1.4), Acceleration = Vector3.new(0, -2.4, 0), Size = NumberSequence.new(0.16, 0.08), Transparency = NumberSequence.new(0.15, 0.7) },
+	Frost = { Texture = SPARK, Color = ColorSequence.new(rgb(206, 226, 244)), LightInfluence = 1, Rate = 9, Lifetime = NumberRange.new(1.2, 2.4), Speed = NumberRange.new(0.2, 0.9), Acceleration = Vector3.new(0, -1.8, 0), Size = NumberSequence.new(0.12, 0.05) },
+	Drips = { Texture = SMOKE, Color = ColorSequence.new(rgb(120, 146, 144)), LightInfluence = 1, Rate = 8, Lifetime = NumberRange.new(0.5, 0.9), Speed = NumberRange.new(0, 0.4), Acceleration = Vector3.new(0, -22, 0), Size = NumberSequence.new(0.11, 0.09), Transparency = NumberSequence.new(0.25, 0.4) },
+	Moths = { Texture = "rbxassetid://80589259720352", FlipbookLayout = Enum.ParticleFlipbookLayout.Grid2x2, FlipbookMode = Enum.ParticleFlipbookMode.Loop, FlipbookFramerate = NumberRange.new(18, 30), FlipbookStartRandom = true, Color = ColorSequence.new(rgb(210, 200, 180)), LightInfluence = 1, Rate = 1.6, Lifetime = NumberRange.new(1.8, 3.4), Speed = NumberRange.new(0.6, 1.8), Drag = 0.5, Acceleration = Vector3.new(0, 0.5, 0), Rotation = NumberRange.new(-50, 50), RotSpeed = NumberRange.new(-120, 120), Size = NumberSequence.new(0.3, 0.42) },
+}
+function Looks.breathe(body, air)
+	local at = body:FindFirstChild("UpperTorso", true) or body:FindFirstChild("Torso", true) or body:IsA("Model") and body.PrimaryPart
+	local old = body:FindFirstChild("LookAir", true)
+	if old then
+		old:Destroy()
+	end
+	if not (air and Airs[air] and at and at:IsA("BasePart")) then
+		return
+	end
+	local e = Instance.new("ParticleEmitter")
+	e.Name = "LookAir"
+	e.Shape, e.ShapeStyle, e.SpreadAngle = Enum.ParticleEmitterShape.Box, Enum.ParticleEmitterShapeStyle.Volume, Vector2.new(180, 180)
+	for k, v in Airs[air] do
+		e[k] = v
+	end
+	e.Parent = at
+end
 -- key nil: back to how it was made
 function Looks.wear(body, key)
+	Looks.breathe(body, key and Looks.Monsters[key] and Looks.Monsters[key].air)
 	local look = key and Looks.Monsters[key]
 	for _, skin in body:GetDescendants() do
 		if skin:IsA("SurfaceAppearance") then

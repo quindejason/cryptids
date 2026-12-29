@@ -1,17 +1,21 @@
---[[ The lobby's right edge: your chance to be the monster, below it the next one of the four boosts, and what the group gives. Nothing else (Brady, 26 Dec:
-     "js show the player their percentage on the side, and then have the two things below"; 28 Dec, the group: "it says under the
-     rewards that ur odds go from this to that"). The pass is only there while it is for sale. Whoever owns the pass has a small sign
-     over their head in the lobby, so that the others know why. Every number comes from the server (Game/Odds), and it is the one
-     the draw uses.
-     It looks like the rest of the screen in a round (Hud): ivory letters straight on the picture and one thin line. No boxes, Brady:
-     "they need to be more lowk ... too dam blocky, it doesnt fit into our story at all".
-     Roblox wants to see before every purchase what it changes, in numbers: that is "12.5% > 15.2%" on the boost and "2x" on the pass.
-     Don't take them away while something is for sale. The pass has no percentages: they are only true for the next draw (Brady). ]]
-local GroupService = game:GetService("GroupService")
+--[[ The odds menu: the lobby's left side (Brady, 28 Dec 2026: "it should js be on the left side of ur screen in the odds menu"; the second monster
+     "should also be on the left cuz it only activates the next round"; and all of it bigger, "its lowk hard to tell theres even a ui here").
+       your chance to be the monster, large
+       the next one of the four boosts, with its picture, its price, and your chance before and after
+       a second monster for the next round (Client/Pack fills that row)
+     Nothing of this is in the shop, and nothing of the shop is here. The group has its own notice in the hall (Client/Hall).
+     Every number comes from the server (Game/Odds), and it is the one the draw uses. Roblox wants to see before every purchase what it
+     changes, in numbers: that is "12.5% > 15.2%". Don't take it away while something is for sale.
+     Ivory letters straight on the picture and photographs, no boxes. On a phone the rows stand beside the chance instead of under it, so that
+     the thumbstick stays free. Whoever owns the pass has a small sign over their head in the lobby, so that the others know why.
+       Odds.row(order, picture, icon, pressed)   one more row. Returns set(shown, title, big, small, robux, on)
+       Odds.now()                                what the server said last, or nil (for the notice in the hall)
+       Odds.short(x)                             0.182 as "18.2%" ]]
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
 local C = View.Config.Odds
@@ -19,91 +23,128 @@ local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Odds")
 
 local Odds = {}
 local ROBUX = utf8.char(0xE002)
-local Right = Enum.TextXAlignment.Right
-local WIDE = 226
+local Left = Enum.TextXAlignment.Left
+local WIDE, ROW = 340, 104
 local now -- what the server said last
-local price = { Ladder = {} } -- Pass, and each boost: what this player would pay, or nil
+local price = {} -- each boost: what this player would pay, or nil
+local shown -- the chance as it stands on the screen: it runs to the new one
+
+local function short(x) -- 10%, 18.2%
+	return (string.format("%.1f", x * 100):gsub("%.0$", "")) .. "%"
+end
+Odds.short = short
+function Odds.now()
+	return now
+end
 
 local gui = View.screen("Odds", 6)
--- Larger on a phone than the rest of the lobby: these are numbers people decide by, and buttons for thumbs.
-local function scaled(frame)
-	local scale = View.make("UIScale", {}, frame)
-	local function fit()
-		local size = workspace.CurrentCamera.ViewportSize
-		scale.Scale = math.clamp(math.min(size.Y / 720, size.X / 1100), 0.85, 1.7) * (View.touch() and 1 or 0.8) -- with a mouse smaller, as the left edge (Client/Purse)
-	end
-	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
-	fit()
-	return frame
-end
--- The room gets darker towards that edge, so that small words can be read in front of the bright cases. No box: nobody sees where it begins
-local dusk = View.frame(gui, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.fromScale(0.42, 1), BackgroundColor3 = View.Black, BackgroundTransparency = 0, ZIndex = -1, Visible = false })
-View.make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.45, 0.55), NumberSequenceKeypoint.new(1, 0.25) }) }, dusk)
-local panel = scaled(View.frame(gui, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -24, 0.43, 0), Size = UDim2.fromOffset(WIDE, 0), AutomaticSize = Enum.AutomaticSize.Y, Visible = false }))
-View.frame(panel, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.35 }) -- the line
-local inner = View.frame(panel, { Size = UDim2.fromOffset(WIDE - 14, 0), AutomaticSize = Enum.AutomaticSize.Y })
-View.make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder }, inner)
-View.tag(inner, 14, { Size = UDim2.new(1, 0, 0, 18), LayoutOrder = 1, TextXAlignment = Right, TextTransparency = 0.3, TextWrapped = false, Text = "Chance to be the monster" })
-local big = View.say(inner, 34, { Size = UDim2.new(1, 0, 0, 40), LayoutOrder = 2, TextXAlignment = Right, TextWrapped = false })
-local under = View.tag(inner, 14, { Size = UDim2.new(1, 0, 0, 18), LayoutOrder = 3, TextXAlignment = Right, TextTransparency = 0.3, TextWrapped = false, Visible = false })
+-- The room gets darker towards that edge, so that the words can be read in front of the bright cases. No box: nobody sees where it begins
+local dusk = View.frame(gui, { Size = UDim2.fromScale(0.44, 1), BackgroundColor3 = View.Black, BackgroundTransparency = 0, ZIndex = -1, Visible = false })
+View.make("UIGradient", { Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.2), NumberSequenceKeypoint.new(0.55, 0.5), NumberSequenceKeypoint.new(1, 1) }) }, dusk)
+local panel = View.frame(gui, { Size = UDim2.fromOffset(0, 0), AutomaticSize = Enum.AutomaticSize.XY, Visible = false })
+local scale = View.make("UIScale", {}, panel)
+local flow = View.make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 14) }, panel)
+local head = View.frame(panel, { LayoutOrder = 1, Size = UDim2.fromOffset(WIDE, 128) })
+View.tag(head, 18, { Size = UDim2.new(1, 0, 0, 24), TextXAlignment = Left, TextTransparency = 0.12, TextWrapped = false, Text = "Your chance to be the monster" })
+local big = View.say(head, 76, { Position = UDim2.fromOffset(-3, 22), Size = UDim2.new(1, 0, 0, 78), TextXAlignment = Left, TextWrapped = false })
+local under = View.tag(head, 16, { Position = UDim2.fromOffset(0, 102), Size = UDim2.new(1, 0, 0, 22), TextXAlignment = Left, TextTransparency = 0.25, TextWrapped = false })
+local rows = View.frame(panel, { LayoutOrder = 2, Size = UDim2.fromOffset(WIDE, 0), AutomaticSize = Enum.AutomaticSize.Y })
+View.make("UIListLayout", { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 8) }, rows)
 
--- Something to buy or to do: its name and price, and below it, quieter, what it does. All of it can be pressed. press: what happens then
-local function offer(order, name, press)
-	local b = View.make("TextButton", { Name = name, Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 70), LayoutOrder = order, Visible = false }, inner)
-	local title = View.say(b, 18, { Position = UDim2.fromOffset(0, 12), Size = UDim2.new(1, 0, 0, 22), TextXAlignment = Right, TextWrapped = false, RichText = true })
-	local what = View.tag(b, 14, { Position = UDim2.fromOffset(0, 34), Size = UDim2.new(1, 0, 0, 36), TextXAlignment = Right, TextYAlignment = Enum.TextYAlignment.Top })
-	local over, have = false, false -- have: it is theirs already, bright but nothing to press
+local function fit()
+	local size = workspace.CurrentCamera.ViewportSize
+	local touch = View.touch()
+	if touch then
+		scale.Scale = math.clamp(math.min(size.Y / 540, size.X / 1150), 0.68, 1.6)
+		flow.FillDirection, flow.Padding = Enum.FillDirection.Horizontal, UDim.new(0, 0)
+		head.Size = UDim2.fromOffset(250, 128)
+		big.TextSize = 62
+		panel.AnchorPoint, panel.Position = Vector2.zero, UDim2.fromOffset(16, 62) -- under Roblox's own buttons, over the thumbstick
+		dusk.Size = UDim2.fromScale(0.62, 1)
+	else
+		scale.Scale = math.clamp(math.min(size.Y / 720, size.X / 1180), 0.8, 2.6) -- no limit a 4K screen would reach
+		flow.FillDirection, flow.Padding = Enum.FillDirection.Vertical, UDim.new(0, 14)
+		head.Size = UDim2.fromOffset(WIDE, 128)
+		big.TextSize = 76
+		panel.AnchorPoint, panel.Position = Vector2.new(0, 0.5), UDim2.new(0, math.round(34 * scale.Scale), 0.46, 0)
+		dusk.Size = UDim2.fromScale(0.44, 1)
+	end
+end
+workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
+game:GetService("UserInputService"):GetPropertyChangedSignal("PreferredInput"):Connect(fit)
+View.player:GetAttributeChangedSignal("AsTouch"):Connect(fit)
+fit()
+
+-- Something to buy: its picture, its name and price, what it does in numbers, and one quiet line. All of it can be pressed.
+function Odds.row(order, picture, icon, pressed)
+	local b = View.make("TextButton", { Name = "Row" .. order, Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Size = UDim2.fromOffset(WIDE, ROW), LayoutOrder = order, Visible = false }, rows)
+	local tilt = order % 2 == 0 and 1.6 or -1.6
+	local photo = View.frame(b, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(48, ROW / 2), Size = UDim2.fromOffset(92, 92), Rotation = tilt, BackgroundColor3 = Color3.fromRGB(232, 226, 210), BackgroundTransparency = 0 })
+	local near = View.make("UIScale", {}, photo)
+	local inside
+	if picture then
+		inside = View.image(photo, picture, { Position = UDim2.fromOffset(4, 4), Size = UDim2.new(1, -8, 1, -8) })
+	else
+		photo.BackgroundTransparency = 1
+		inside = View.icon(photo, icon, 76, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5) })
+	end
+	local title = View.say(b, 24, { Position = UDim2.fromOffset(110, 8), Size = UDim2.new(1, -110, 0, 28), TextXAlignment = Left, TextWrapped = false, RichText = true })
+	local what = View.say(b, 21, { Position = UDim2.fromOffset(110, 37), Size = UDim2.new(1, -110, 0, 26), TextXAlignment = Left, TextWrapped = false })
+	local line = View.tag(b, 15, { Position = UDim2.fromOffset(110, 65), Size = UDim2.new(1, -110, 0, 36), TextXAlignment = Left, TextYAlignment = Enum.TextYAlignment.Top })
+	local over = false
 	local function light()
-		title.TextTransparency = not b.Active and not have and 0.55 or over and 0 or 0.05
-		what.TextTransparency = not b.Active and not have and 0.6 or over and 0 or 0.22
+		local on = b.Active
+		title.TextTransparency = on and 0 or 0.3
+		what.TextTransparency = on and 0 or 0.35
+		line.TextTransparency = on and 0.15 or 0.35
+		inside.ImageTransparency = on and 0 or 0.45
+		TweenService:Create(near, TweenInfo.new(0.14, Enum.EasingStyle.Quad), { Scale = over and on and 1.08 or 1 }):Play()
+		TweenService:Create(photo, TweenInfo.new(0.14, Enum.EasingStyle.Quad), { Rotation = over and on and 0 or tilt }):Play()
+	end
+	local function hover(to)
+		over = to
+		if to and b.Active then
+			Sounds.play("Type", 0.12)
+		end
+		light()
 	end
 	b.MouseEnter:Connect(function()
-		over = true
-		light()
+		hover(true)
 	end)
 	b.MouseLeave:Connect(function()
-		over = false
-		light()
+		hover(false)
+	end)
+	b.SelectionGained:Connect(function()
+		hover(true)
+	end)
+	b.SelectionLost:Connect(function()
+		hover(false)
 	end)
 	b.Activated:Connect(function()
 		if b.Active then
 			Sounds.play("Type", 0.4)
-			if press then
-				press()
-			else
-				remote:FireServer(name, name == "Boost" and now and now.step and now.step + 1 or nil)
-			end
+			near.Scale = 0.92 -- pressed: it gives a little, and comes back
+			light()
+			pressed()
 		end
 	end)
-	return function(shown, text, line, robux, on, theirs)
-		b.Visible, b.Active, have = shown, on, theirs == true
-		title.Text = on and robux and text .. '<font transparency="0.35">    ' .. ROBUX .. robux .. "</font>" or text
-		what.Text = line
-		light()
-	end
-end
-local draw
-local asked = false -- Roblox's window for joining is open, or somebody of the group still has to say yes
-local setPass, setBoost = offer(4, "Pass"), offer(5, "Boost")
-local function join() -- Roblox's own window for joining the group. From the panel here and from the shop page (Odds.join)
-	if asked then
-		return
-	end
-	asked = true
-	local ok, got = pcall(GroupService.PromptJoinAsync, GroupService, C.Group.Id)
-	asked = ok and got == Enum.GroupMembershipStatus.JoinRequestPending
-	if ok and (got == Enum.GroupMembershipStatus.Joined or got == Enum.GroupMembershipStatus.AlreadyMember) then
-		remote:FireServer("Group") -- the server looks for itself
-		local hall = ReplicatedStorage.Remotes:FindFirstChild("Hall") -- the notice in the hall pays its Evidence for the same thing (Game/Hall)
-		if hall then
-			hall:FireServer("Joined")
+	local was
+	return function(visible, text, strong, quiet, robux, on)
+		b.Visible, b.Active, b.Selectable = visible, on, on
+		title.Text = text .. (robux and '<font transparency="0.25">   ' .. ROBUX .. robux .. "</font>" or "")
+		what.Text, line.Text = strong, quiet
+		what.Visible = strong ~= ""
+		line.Position = UDim2.fromOffset(110, strong ~= "" and 65 or 39)
+		if was ~= on then
+			was = on
+			light()
 		end
 	end
-	if now then
-		draw(now)
-	end
 end
-local setGroup = offer(6, "Group", join)
+local setBoost = Odds.row(1, View.Art.Shop and View.Art.Shop.Boost, "Attack", function()
+	remote:FireServer("Boost", now and now.step and now.step + 1 or nil) -- which step: the server sells only the next one
+end)
+local draw
 
 -- The sign over whoever owns the pass, only in the lobby
 local signs = {} -- player -> BillboardGui
@@ -124,79 +165,21 @@ local function sign(owners)
 	end
 end
 
-local function short(x) -- 10%, 18.2%
-	return (string.format("%.1f", x * 100):gsub("%.0$", "")) .. "%"
-end
-
 -- Why the next boost can't be bought right now. Never a price for something that would hardly change anything
 local Why = {
-	all = "All of them are on until\nyou are the monster",
+	all = "All four are on until you are the monster",
 	sure = "Not needed for this draw",
-	limit = "Hardly any higher is possible\nin a lobby this size",
-	small = "Too little change right now.\nYour chance grows every round",
+	limit = "As high as it goes with so few people",
+	small = "Too little change right now. Your chance grows every round",
 }
 
 function draw(o)
-	big.Text = short(o.chance)
-	under.Visible = o.why ~= nil
-	under.Text = o.why == "waits" and "Somebody waited longer" or "You waited the longest"
-	setPass(o.shop == true and not o.pass and price.Pass ~= nil, "2x Odds", "Double the odds of being\nthe monster, forever", price.Pass, true)
+	under.Text = o.why == "waits" and "Somebody waited longer" or o.why and "You waited the longest" or o.with and "Once " .. o.with .. " people are here" or ""
 	local all = #C.Ladder
 	local n = math.min((o.step or 0) + 1, all)
-	local line = o.more and short(o.chance) .. " > " .. short(o.more) .. "\nStacks until you are the monster" or Why[o.no] or ""
-	setBoost(o.shop == true and (price.Ladder[n] ~= nil or o.no == "all"), "Boost Odds " .. n .. "/" .. all, line, price.Ladder[n], o.more ~= nil and price.Ladder[n] ~= nil)
-	local tickets = C.Group.Times .. "x tickets"
-	local change = o.group == "sure" and "Not needed for this draw" or o.group == "limit" and "Your chance is already as high as\nit goes in this lobby" or o.from and short(o.from) .. " > " .. short(o.to) or ""
-	if o.member then
-		setGroup(true, "Group reward", tickets .. ", yours\n" .. change, nil, false, true)
-	else
-		setGroup(true, "Join the group", tickets .. " while you are in it\n" .. (asked and "Your request is on its way" or change), nil, not asked)
-	end
-end
-
--- The same two things with the same words and numbers, for the shop page of the file (Client/Purse). nil until the server has spoken.
--- Roblox's rule stands there too: what a purchase changes is shown in numbers before it.
-function Odds.offers()
-	local o = now
-	local all = #C.Ladder
-	if not o then -- too few people for a draw: the server says nothing and sells nothing. The page shows what there is, and that it waits
-		return {
-			waits = View.Config.MinPlayers, selling = C.Selling or RunService:IsStudio(),
-			{ key = "Pass", name = "2x Odds", line = "Double the odds of being the monster, forever.", robux = price.Pass, on = false },
-			{ key = "Boost", name = "Boost Odds 1/" .. all, line = "A better chance in the next draw.", robux = price.Ladder[1], on = false },
-			{ key = "Group", name = "Join the group", line = C.Group.Times .. "x tickets while you are in it.", free = true, on = not asked },
-		}
-	end
-	-- The ladder, as on the panel: the next step, what it does to the chance (the server's own numbers), or why there is none
-	local n = math.min((o.step or 0) + 1, all)
-	local done = o.no == "all"
-	local why = Why[o.no] and (Why[o.no]:gsub("\n", " ")) or "Does nothing right now"
-	return {
-		chance = short(o.chance), why = o.why and (o.why == "waits" and "Somebody waited longer" or "You waited the longest") or nil, selling = o.shop == true,
-		{ key = "Pass", name = "2x Odds", line = "Double the odds of being the monster, forever.", robux = price.Pass, on = not o.pass, owned = o.pass == true },
-		{
-			key = "Boost", name = "Boost Odds " .. n .. "/" .. all, robux = not done and price.Ladder[n] or nil, on = o.more ~= nil and price.Ladder[n] ~= nil, owned = done,
-			line = o.more and "Your chance: " .. short(o.chance) .. " > " .. short(o.more) .. ". Stacks until you are the monster." or why .. ".",
-		},
-		{ -- what the group gives, free: the panel's words. Brady, 28 Dec: "it says under the rewards that ur odds go from this to that"
-			key = "Group", free = true, owned = o.member == true, on = not o.member and not asked,
-			name = o.member and "Group reward" or "Join the group",
-			line = C.Group.Times .. "x tickets" .. (o.member and ", yours." or " while you are in it.") .. " "
-				.. (not o.member and asked and "Your request is on its way."
-					or o.group == "sure" and "Not needed for this draw."
-					or o.group == "limit" and "Your chance is already as high as it goes in this lobby."
-					or o.from and "Your chance: " .. short(o.from) .. " > " .. short(o.to) .. "."
-					or ""),
-		},
-	}
-end
-function Odds.join()
-	Sounds.play("Type", 0.4)
-	task.spawn(join) -- it waits for Roblox's window
-end
-function Odds.buy(key)
-	Sounds.play("Type", 0.4)
-	remote:FireServer(key, key == "Boost" and now and (now.step or 0) + 1 or nil) -- which step: the server sells only the next one
+	local more = o.more and price[n]
+	setBoost(o.shop == true and (price[n] ~= nil or o.no == "all"), o.no == "all" and "Boosts " .. all .. "/" .. all or "Boost " .. n .. "/" .. all,
+		more and short(o.chance) .. " > " .. short(o.more) or "", more and "Until you are the monster. They stack" or Why[o.no] or "", more and price[n] or nil, more ~= nil and more ~= false)
 end
 
 remote.OnClientEvent:Connect(function(o)
@@ -226,16 +209,24 @@ local function ask(id, kind, into, name, studio)
 		into[name] = studio
 	end
 end
-ask(C.Pass, Enum.InfoType.GamePass, price, "Pass", C.StudioPrice.Pass)
 for n, step in C.Ladder do
-	ask(step.Id, Enum.InfoType.Product, price.Ladder, n, step.Price)
+	ask(step.Id, Enum.InfoType.Product, price, n, step.Price)
 end
 
-function Odds.step(covered) -- covered: the looks are open (Client/Purse)
+function Odds.step(covered, dt) -- covered: a page is open (Client/Purse, Client/Menu)
 	local phase = View.phase()
 	local lobby = now ~= nil and (phase == "Waiting" or phase == "Countdown")
 	panel.Visible = lobby and not covered
 	dusk.Visible = panel.Visible
+	if now then
+		local was = shown
+		shown = shown and math.abs(now.chance - shown) > 0.0004 and View.ease(shown, now.chance, 5, dt or 1 / 60) or now.chance
+		big.Text = short(shown)
+		big.TextColor3 = shown < now.chance and Color3.fromRGB(255, 196, 150) or View.Bone -- warm while it climbs
+		if was and was < now.chance and math.floor(was * 100) ~= math.floor(shown * 100) and panel.Visible then
+			Sounds.play("Type", 0.1, 1.2)
+		end
+	end
 	local owners = {}
 	if lobby then
 		for _, one in now.all do
