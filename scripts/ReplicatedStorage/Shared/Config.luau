@@ -116,10 +116,11 @@ Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, 
 -- Within: how near the middle, in seconds. Touch: the same with a finger on glass, which comes less exactly (Brady, 29 Dec 2026, on his phone: "the area was rly small and I couldn't differentiate
 -- perfect from good and good from fine"). Only a quarter more: he asked for zones that are "more clear", rather than easier
 -- (29 Dec, 14:17 ET), and that is done by how they are drawn (Client/Beat). Usual: how often an ordinary player gets which (a guess until people have played it; bots and the length of a job go by it).
+-- Twice: the bouncing mark is pressed two times, so its zones are wider by that much, and a check of it is worth as much as any other.
 -- Pace: the three parts of a last one, each a little quicker, and Between: the breath between them. Hands: several at the same work, n people do it n ^ 0.6 times as fast.
 -- Worked out: 23 s with his mix, 24 s for an ordinary player, 18 s for one who never leaves the middle, 46 s and ten misses for one who presses nothing. A last one: 61, 63, 47, 122 s.
 Config.Tasks = { Takes = { 23, 60 }, Alone = 2, Gives = { Perfect = 0.15, Good = 0.1, Fine = 0.075, Miss = 0 }, Final = 0.39, Every = { 4, 5 },
-	Within = { Perfect = 0.012, Good = 0.076, Fine = 0.152 }, Touch = { Perfect = 0.018, Good = 0.095, Fine = 0.185 }, Usual = { Perfect = 0.1, Good = 0.46, Fine = 0.35, Miss = 0.09 }, Pace = { 1.05, 0.95, 0.84 }, Between = 1, Hands = 0.6 }
+	Within = { Perfect = 0.012, Good = 0.076, Fine = 0.152 }, Touch = { Perfect = 0.018, Good = 0.095, Fine = 0.185 }, Usual = { Perfect = 0.1, Good = 0.46, Fine = 0.35, Miss = 0.09 }, Pace = { 1.05, 0.95, 0.84 }, Between = 1, Hands = 0.6, Twice = 1.25 }
 
 -- Breathing (Brady, 28 Dec, Game/Breath): while somebody hides, and for everybody while the Wendigo hungers. Every, Open, Run: seconds from breath to breath, in a
 -- hiding place, outside, and running. Hold: so long the air lasts. Rest: after a gasp, before they can hold it again. Again: after letting go by themselves.
@@ -330,7 +331,7 @@ Config.Chase = { Near = 60, Lose = 2.5, Quiet = 8 }
 -- lamp that burns they are seen so many times as far (Client/Far)
 Config.Sight = { More = 1.2, Eyes = 0.4, Glow = 0.6, Dark = 0.25, Moon = 1.6, Near = 0.35, Soft = 0.09, Shape = 1.1, Far = { 60, 105 }, Lit = 1.6, Torch = 1.4 } -- Torch: so many times further survivors see while their flashlight is on (Brady, 28 Dec 2026: "flashlights should be more useful", "enhancing how far u can see in foggy conditions"). The monster sees the light
 
-Config.Cancel = 3 -- seconds until the next try, when a monster takes its ability back while it winds up. It never costs the full wait
+Config.Cancel = 3 -- seconds until the next try, when a monster cancels an ability that can be cancelled (Game/Combat says which). It never costs the full wait
 
 -- Who becomes the monster (Brady, 26 Dec 2026): tickets, and Monster Boosts that stack. Rules: Game/Chance. Tested with tools/odds_sim.luau.
 Config.Odds = {
@@ -640,6 +641,10 @@ Config.Cryptids.Krampus = {
 	-- 12 s since 29 Dec 2026 (Brady), 18 before; Few makes it 15.6 with two and 13.8 with four (28.8 and 25.2 before). Rest: seconds from the end of a catch to the next throw, 14 before
 	Few = { 1.3, 1.3, 1.2, 1.15, 1.1 },
 	Ability = { Name = "Chain", Cooldown = 12, Windup = 0.95, Range = 34, Far = 5, Lock = 4, Speed = 105, Turn = 25, Pad = { Lock = 7, Turn = 50 }, Miss = 0.8,
+		-- A phone gets clearly more (Brady, 29 Dec 2026: "on krampus mobile give more auto aim"): Lock degrees beside somebody it still goes for them. Pull: how much of what the
+		-- thumb was off is taken away as it leaves his hand, towards where they will be (Lead: how much of that). Least: so much of Lock and Turn is left at the end of its reach. Range, trees, walls and a step to the other side count as for everybody.
+		-- Worked out for somebody who runs across, aimed 6 to 10 degrees wrong: 100 % at 12 studs, 70 at 24, 60 at 32. A mouse, 3 degrees wrong: 99, 63, 41. Who turns round in time: 44 and 5, mouse 47 and 16
+		Touch = { Lock = 12, Turn = 25, Least = 0.5, Lead = 0.6, Pull = 0.5 },
 		Link = { Hold = 0.6, Reel = 5.5, Near = 6.5, Pace = 0.25, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.34, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 7, Help = 8 },
 		Tip = "Point at somebody and throw. It reels them in. Too far and it falls short. Walls and trees stop it" },
 	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Window = 30, Seconds = 6, Cooldown = 20, Apart = 8, Tip = "Shows you everybody who missed a check in the last 30 seconds, through every wall. Your bells ring while you read" }, -- Game/Naughty

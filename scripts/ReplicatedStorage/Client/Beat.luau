@@ -5,14 +5,14 @@
            y: how far down the screen, 0.7 if left out. room: how much of the bar is lit. once: seconds for the hook to cross it. press: every try, good or not
        b.left = 0 to 1       how much of the thing itself is left (drawn under the bar). Leave it out: no such line
        Beat.stop(b)
-     kind: what your hands do there. Small ones, low on the screen, one button for all, so that you still see and hear who comes (Brady, 27 Dec 2026: a mini-game
-     for lighting a fire or screwing something in, "js not over complicated and ez to do, and not so immersive u dont know if a monster is running up on u").
-     One rule for all three, learned once: press when the mark is in the light. That line stands there all the time (rule), o.line replaces it.
-       strike   a match, a hammer: a ring closes, and the light is a ring too. It comes again by itself
-       turn     a screw, a nut, a crank: the mark goes round, press as it crosses the light. Every good one turns the screw
-       swing    a lever, a rope, a spade: the mark swings to and fro like the thing itself, press at the end that is lit, then at the other
-       lane     digging, shovelling, notes: a dot comes along a line, press as it meets the ring
-       hold     pouring, filling, letting out a rope: hold it down, the tube fills, let go in the orange. Too long and it spills
+     kind: three in the whole game, and every mission has all three: one for each of its two tasks, the third for the way out (Brady, 29 Dec 2026, 14:37 ET: "cut the skill checks to
+     three ... each mission has all of the three"). Small, low on the screen, one button, so that you still see and hear who comes. One rule for all: press in the orange. That line stands
+     there all the time (rule), o.line replaces it.
+       strike   the closing ring. A match, a hammer, a note: press when the ring is on the orange
+       hold     hold and let go. Filling, digging, tightening, breathing: hold it down, the tube fills, let go in the orange. Too long and it spills
+       bounce   the bouncing mark (Brady, the same message: "it starts, u click in the zone, it reversed direction, and then u have to click in a new zone on the opposite side. And then that's
+                one skill check"). Cranks, levers, ropes. The weaker of the two presses is the grade, and missing one of them is one miss
+     There were six, and a needle one: git tag six-skill-checks. Don't bring them back without Brady.
        nil      the hook over the bar, as at the chain
      Which job has which: Shared/Jobs. Every kind has one short line that says all of it (RULE), or it is too complicated (Brady, 28 Dec 2026)
      A check pops up every 4 to 5 seconds (Config.Tasks.Every; Brady, 29 Dec 2026, 03:00 ET: "make the skill checks pop up every like 4-5 seconds"), in between only the word, the line and
@@ -20,8 +20,6 @@
      One that goes by unpressed is a miss too, and no miss takes anything away (Brady, 29 Dec 2026, 13:13 ET: "if you don't click in time ... it counts as a miss, but lowk don't make
      misses kill ur progress js make them make noise and put u on the naughty list"). Not when they couldn't press: a menu or the chat was open, or the picture stood still (HITCH).
      hold: not begun in time is a miss.
-     There was a sixth kind, needle (tap again and again to keep a gauge in the orange), at the winch, the truck and the blasting box. Brady, 29 Dec 2026, on his phone: "the winch one may have been
-     a bit confusing, and the one where u needed to tap to keep it in a range that's also pretty hard try to switch that out". It was one and the same. Don't bring it back.
      On a phone a tap ANYWHERE counts (Brady, 29 Dec 2026), see "a finger anywhere" below, the light is wider (Config.Tasks.Touch) and the picture as large as a thumb.
      The three zones differ in shape, not only in colour: fine = stripes, good = solid, perfect = a white line across. After the press the mark stands still where it was, with one, two or three
      diamonds over the word.
@@ -35,6 +33,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local GuiService = game:GetService("GuiService")
 local View = require(script.Parent.View)
+local Taps = require(script.Parent.Taps)
 local Sounds = require(script.Parent.Sounds)
 local Middle = Vector2.new(0.5, 0.5)
 local Good = Color3.fromRGB(150, 214, 186)
@@ -120,12 +119,11 @@ local STEP, MID, pieces = 4, 16, {}
 for i = 1, 2 * MID - 1 do
 	pieces[i] = spoke(arc, (i - MID) * STEP, R, UDim2.fromOffset(12, 5), View.Ember)
 end
-local head, headLine = circle(screw, 56, 2, View.Bone, { BackgroundColor3 = Color3.fromRGB(70, 66, 60), BackgroundTransparency = 0 })
-View.frame(head, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(40, 8), BackgroundColor3 = View.Black, BackgroundTransparency = 0.1, ZIndex = 2 })
 local hand = View.frame(screw, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1), ZIndex = 4 })
-local lever = View.frame(hand, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(R - 6, 9), BackgroundColor3 = Color3.fromRGB(150, 140, 124), BackgroundTransparency = 0 })
-View.make("UICorner", { CornerRadius = UDim.new(1, 0) }, lever)
-local pivot = circle(screw, 18, 2, View.Bone, { BackgroundColor3 = Color3.fromRGB(70, 66, 60), BackgroundTransparency = 0, ZIndex = 5 })
+local halves = {} -- bounce: two presses, two dots in the middle
+for i = 1, 2 do
+	halves[i] = circle(screw, 14, 2, View.Bone, { Position = UDim2.new(0.5, i == 1 and -13 or 13, 0.5, 0), BackgroundColor3 = View.Black, ZIndex = 5 })
+end
 local tip = View.frame(hand, { AnchorPoint = Middle, Position = UDim2.new(0.5, R, 0.5, 0), Size = UDim2.fromOffset(34, 7), BackgroundColor3 = View.Bone, BackgroundTransparency = 0 })
 View.make("UIStroke", { Color = View.Black, Transparency = 0.1, Thickness = 2 }, tip)
 local smallWord = View.tag(small, 28, { Position = UDim2.new(0.5, 6, 0, 12), Size = UDim2.fromOffset(180, 30), TextWrapped = false, TextXAlignment = Enum.TextXAlignment.Left })
@@ -137,11 +135,6 @@ for i = 1, 3 do
 	pips[i] = View.frame(small, { AnchorPoint = Middle, Position = UDim2.new(0.5, 14 + (i - 1) * 20, 0, 0), Size = UDim2.fromOffset(11, 11), Rotation = 45, BackgroundColor3 = View.Bone, BackgroundTransparency = 0, Visible = false })
 	View.make("UIStroke", { Color = View.Black, Thickness = 1.5, Transparency = 0.3 }, pips[i])
 end
--- lane: marks come from the right to the light
-local LANE, MEET = 230, 44 -- how long it is, and where the middle of the light is
-local lane = View.frame(small, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0.5, -8, 0.5, 0), Size = UDim2.fromOffset(LANE, 64), BackgroundColor3 = View.Black, BackgroundTransparency = 0.3, ClipsDescendants = true })
-View.make("UICorner", { CornerRadius = UDim.new(0, 8) }, lane)
-View.frame(lane, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale(0, 0.5), Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.7 })
 local function stripes(parent, n, along) -- fine
 	local list = {}
 	for i = 1, n do
@@ -150,12 +143,7 @@ local function stripes(parent, n, along) -- fine
 	end
 	return list
 end
-local ring = View.frame(lane, { AnchorPoint = Middle, Position = UDim2.new(0, MEET, 0.5, 0), Size = UDim2.fromOffset(50, 40), ZIndex = 2 })
-local ringStripes = stripes(ring, 8, true)
-local near = View.frame(lane, { AnchorPoint = Middle, Position = UDim2.new(0, MEET, 0.5, 0), Size = UDim2.fromOffset(12, 40), BackgroundColor3 = View.Ember, BackgroundTransparency = 0, ZIndex = 3 })
-local cross = View.frame(lane, { AnchorPoint = Middle, Position = UDim2.new(0, MEET, 0.5, 0), Size = UDim2.fromOffset(4, 58), BackgroundColor3 = Gold, BackgroundTransparency = 0, ZIndex = 3 })
-local mark = circle(lane, 20, 3, View.Black, { BackgroundColor3 = View.Bone, BackgroundTransparency = 0, ZIndex = 4 })
-local dialScale, laneScale = View.make("UIScale", {}, dial), View.make("UIScale", {}, lane)
+local dialScale = View.make("UIScale", {}, dial)
 -- hold: a tube that fills
 local TUBE = 140
 local tube = View.frame(dial, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(58, TUBE), BackgroundColor3 = View.Black, BackgroundTransparency = 0.2, ZIndex = 2 })
@@ -175,9 +163,9 @@ local smallBelow = View.quit(smallOut, "Cancel", 0)
 
 local buzz = View.make("HapticEffect", { Type = Enum.HapticEffectType.UIClick }, workspace)
 
-local ROUND = { strike = true, turn = true, swing = true, lane = true, hold = true }
+local ROUND = { strike = true, hold = true, bounce = true }
 local AIM = (FROM - MEETS) / (FROM - TO) -- strike: where the two rings meet
-local IN = T.Within -- on a phone Config.Tasks.Touch: set when a job begins (Beat.start)
+local IN = T.Within -- on a phone Config.Tasks.Touch, for the two presses of a bounce so many times as wide (Config.Tasks.Twice): set when a job begins (Beat.start)
 local LATE = 0.03 -- seconds from a finger on the glass to here: a guess, no phone was measured
 local LOOK = { -- what a check says when it is over: the word, its colour, how loud and how high. Told apart by the word and the pitch, not only by the colour
 	Perfect = { "PERFECT", Color3.fromRGB(255, 214, 110), 0.22, 1.75, 3 },
@@ -187,17 +175,13 @@ local LOOK = { -- what a check says when it is over: the word, its colour, how l
 }
 local SPILL = 1 -- hold: full, and over
 -- Seconds for the mark to go its way once
-local ONCE = { strike = 1.76, turn = 1.8, swing = 1.5, lane = 1.3, hold = 1.58 }
+local ONCE = { strike = 1.76, hold = 1.58, bounce = 1.8 } -- bounce: once all the way round
 local READY = 0.25 -- so long it stands there before the mark moves
 local FIRST = 1.2 -- seconds from the first press to the first check
 local GO = { hold = 2.4 } -- who doesn't begin in so many seconds has missed it. The others when the mark is past the light
 local HITCH = 0.2 -- a picture that stood still so long in the middle of a check: it doesn't count, met is met but it is no miss
 local SHOWS = 0.85 -- seconds a check is still to be seen after it is over, standing still: so near it was
-local function across(k) -- swing: from one end (even k) to the other. Slower at the ends, as a lever is, but it doesn't hang there
-	local n = k % 2
-	n = n < 1 and n or 2 - n
-	return 0.5 * n + 0.5 * (0.5 - 0.5 * math.cos(n * math.pi))
-end
+local RANK = { Fine = 1, Good = 2, Perfect = 3 }
 local function light(turned, wide, near) -- the light on the circle, round that angle: so many degrees to either side, and so many of them good
 	arc.Rotation = turned
 	for i, p in pieces do
@@ -224,21 +208,16 @@ local popped = -99
 local function pop(b)
 	local kind, now = b.o.kind, os.clock()
 	local once = ONCE[kind] * b.pace * (kind == "strike" and b.touch and 0.85 or 1) * (0.84 + 0.32 * math.random()) -- now quicker, now slower, or all of them are one and the same
-	b.on, b.once, b.begins, b.meets, b.down, b.excused = true, once, now + READY, nil, nil, false
+	b.on, b.once, b.begins, b.meets, b.down, b.excused, b.first = true, once, now + READY, nil, nil, false, nil
+	b.opens = b.begins -- from then on a press counts
 	popped = now
 	if kind == "strike" then -- it closes
 		b.at, b.zone, b.meets = 0, AIM, b.begins + AIM * once
-	elseif kind == "turn" then
-		local far = 0.55 + 0.27 * math.random() -- so much of the way round: time enough to see it coming
-		b.from = math.random()
-		b.at, b.zone, b.meets = b.from, (b.from + far) % 1, b.begins + far * once
+	elseif kind == "bounce" then
+		local far = 0.34 + 0.1 * math.random() -- quick, but time enough to see it coming
+		b.way, b.from = math.random(0, 1) * 2 - 1, math.random()
+		b.at, b.zone, b.meets = b.from, b.from + far * b.way, b.begins + far * once
 		light(b.zone * 360, IN.Fine / once * 360, IN.Good / once * 360)
-	elseif kind == "swing" then -- from one end to the other
-		b.from = math.random(0, 1)
-		b.at, b.zone, b.meets = b.from, 1 - b.from, b.begins + once
-		light(b.zone * 180 - 180, across(IN.Fine / once) * 180, across(IN.Good / once) * 180) -- the upper half of the circle, from the left to the right
-	elseif kind == "lane" then
-		b.at, b.zone, b.meets = 0, 1, b.begins + 0.86 * 1.5 * once -- from the far end of the line
 	elseif kind == "hold" then
 		b.at, b.zone = 0, 0.52 + 0.3 * math.random()
 		band.Position, band.Size = UDim2.fromScale(0.5, 1 - b.zone), UDim2.fromScale(1, 2 * IN.Fine / once)
@@ -286,6 +265,27 @@ local function result(b, grade, late) -- grade: nil = missed, late: nobody press
 	gone(b)
 	b.o.press(grade, late)
 end
+local function turned(b, grade) -- bounce, the first of the two: it turns round at once, and the other light is on the opposite side
+	local clock = os.clock()
+	b.first, b.way = grade, -b.way
+	local far = ((b.zone + 0.5 - b.at) * b.way) % 1
+	b.from, b.begins, b.opens = b.at, clock, clock + 0.2 -- a finger that trembles is no second press
+	b.zone, b.meets = b.at + far * b.way, clock + far * b.once
+	light(b.zone * 360, IN.Fine / b.once * 360, IN.Good / b.once * 360)
+	buzz:Play()
+	Sounds.play("FuseFit", 0.1, 1.2)
+end
+local function met(b) -- pressed: once for a ring, twice for a bounce
+	local grade = graded(b)
+	if b.o.kind == "bounce" and grade then
+		if not b.first then
+			turned(b, grade)
+			return
+		end
+		grade = RANK[b.first] < RANK[grade] and b.first or grade
+	end
+	result(b, grade)
+end
 local function passed(b) -- let go by. A bar that is full anyway needs no more checks
 	if b.excused or (b.left or 0) > 0.99 then
 		gone(b)
@@ -302,24 +302,24 @@ local function release()
 		result(b, graded(b))
 	end
 end
-local function press(met) -- met: only from a finger anywhere, whether the hook was in the light when it came down
+local function press(hit) -- hit: only from a finger anywhere, whether the hook was in the light when it came down
 	local b = now
 	if not b or b.ends then
 		return
 	elseif ROUND[b.o.kind] then
-		if not b.on or os.clock() < b.begins then -- none there. For the tube it counts as soon as it is ready, or they hold for nothing
+		if not b.on or os.clock() < b.opens then -- none there. For the tube it counts as soon as it is ready, or they hold for nothing
 			b.early = b.on and b.o.kind == "hold"
 		elseif b.o.kind == "hold" then
 			b.down = b.down or os.clock()
 		else
-			result(b, graded(b))
+			met(b)
 		end
 		return
 	elseif os.clock() < b.waits then
 		return
 	end
 	-- the hook. A phone is a little harder to hit in time
-	local good = met
+	local good = hit
 	if good == nil then
 		good = Beat.inside(b, View.touch() and 0.03 or 0.012)
 	end
@@ -355,40 +355,15 @@ end)
 --   it comes down beside it: only if it was a tap (short, hardly moved) is that a miss. A finger that looks round or pushes the stick costs nothing.
 --   it comes down on a button (Stop, Flare, Call, the round one): it is that button's, never this one's too. So no tap counts twice.
 -- hold: it fills from the first moment, unless the finger wanders off at once.
-local TAP, WANDER = 0.32, 16 -- seconds, pixels
+local TAP, WANDER = Taps.TAP, Taps.WANDER
 local fingers = {}
-local function stick(at) -- is that where the stick is (Roblox keeps those touches for itself)
-	local pad = View.player.PlayerGui:FindFirstChild("TouchGui")
-	pad = pad and pad:FindFirstChild("TouchControlFrame")
-	for _, name in { "DynamicThumbstickFrame", "ThumbstickFrame" } do
-		local f = pad and pad:FindFirstChild(name)
-		if f and f.Visible then
-			local p, size = f.AbsolutePosition, f.AbsoluteSize
-			if at.X >= p.X and at.Y >= p.Y and at.X <= p.X + size.X and at.Y <= p.Y + size.Y then
-				return true
-			end
-		end
-	end
-	return false
-end
-local function button(at)
-	for _, g in View.player.PlayerGui:GetGuiObjectsAtPosition(at.X, at.Y) do
-		if g:IsA("GuiButton") and g.Active and not (g:FindFirstAncestorOfClass("ScreenGui") or gui).Name:find("^Touch") then
-			return true
-		end
-	end
-	return false
-end
-local function finger(input)
-	return input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 and View.touch() -- the mouse: AsTouch in Studio
-end
 UserInputService.InputBegan:Connect(function(input, taken)
 	local b = now
-	if not b or b.ends or not finger(input) or View.menu or View.calling or GuiService.MenuIsOpen then
+	if not b or b.ends or not Taps.finger(input) or View.menu or View.calling or GuiService.MenuIsOpen then
 		return
 	end
 	local at = Vector2.new(input.Position.X, input.Position.Y)
-	if button(at) or taken and input.UserInputType == Enum.UserInputType.Touch and not stick(at) then
+	if not Taps.free(input, taken, at) then
 		return
 	end
 	local round, clock = ROUND[b.o.kind], os.clock()
@@ -398,11 +373,11 @@ UserInputService.InputBegan:Connect(function(input, taken)
 			press()
 		end
 		return
-	elseif round and (not b.on or clock < b.begins) or not round and clock < b.waits then
+	elseif round and (not b.on or clock < b.opens) or not round and clock < b.waits then
 		return -- none there
 	end
-	local met = not round and Beat.inside(b, 0.03) or round and graded(b) ~= nil
-	if met then
+	local hit = not round and Beat.inside(b, 0.03) or round and graded(b) ~= nil
+	if hit then
 		press(true)
 	else
 		fingers[input] = { at = at, since = clock, b = b, far = 0, check = b.begins }
@@ -447,9 +422,12 @@ function Beat.wait(b, seconds)
 end
 
 function Beat.start(o)
-	local b = { o = o, from = os.clock(), waits = os.clock() + 0.25, at = 0, zone = nil, good = 0, turned = 0, pace = o.pace or 1, room = o.room or 0.2, seen = 0 }
+	local b = { o = o, from = os.clock(), waits = os.clock() + 0.25, at = 0, zone = nil, good = 0, pace = o.pace or 1, room = o.room or 0.2, seen = 0 }
 	now, b.touch = b, View.touch()
 	IN = b.touch and T.Touch or T.Within
+	if o.kind == "bounce" then
+		IN = { Perfect = IN.Perfect * T.Twice, Good = IN.Good * T.Twice, Fine = IN.Fine * T.Twice }
+	end
 	table.clear(fingers)
 	if ROUND[o.kind] then
 		b.pops = math.max(os.clock() + (o.every and 0.3 or FIRST), popped + (o.every or T.Every[1]) * b.pace)
@@ -459,14 +437,12 @@ function Beat.start(o)
 	word.Text, line.Text, roundWord.Text = o.word, o.line or "", o.word
 	smallWord.Text = o.word
 	small.Visible, group.Visible = ROUND[o.kind] == true, not ROUND[o.kind]
-	strike.Visible, screw.Visible = o.kind == "strike", o.kind == "turn" or o.kind == "swing"
-	lane.Visible, dial.Visible, tube.Visible = false, false, o.kind == "hold"
-	smallCap.Position = UDim2.new(0.5, o.kind == "lane" and -208 or -142, 0.5, 0)
+	strike.Visible, screw.Visible, tube.Visible, dial.Visible = o.kind == "strike", o.kind == "bounce", o.kind == "hold", false
+	smallCap.Position = UDim2.new(0.5, -142, 0.5, 0)
 	flame.Visible = o.flame == true
 	for _, t in ticks do
 		t.Visible = o.parts ~= nil
 	end
-	head.Visible, lever.Visible, pivot.Visible = o.kind == "turn", o.kind == "swing", o.kind == "swing"
 	group.Position, back.Size = UDim2.fromScale(0.5, o.y or 0.7), UDim2.fromScale(1, 1)
 	context.Enabled, gui.Enabled = true, true
 	track.Visible = true
@@ -496,7 +472,7 @@ end
 
 -- The whole rule in one short line. It stays there from the first check to the last, with the button they have in their hand (Brady, 28 Dec 2026: "always shoudl be SIMPLE
 -- skill check and easy to understand, should be able to be explained in one line thats on the screen whenever ur oding task")
-local RULE = { strike = "the ring is on the orange", turn = "the mark is in the orange", swing = "the lever is in the orange", lane = "a dot is on the orange" }
+local RULE = { strike = "the ring is on the orange", bounce = "the mark is in the orange, twice" }
 local WHOLE = { hold = " and hold, let go in the orange" }
 local function rule(kind)
 	local pad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
@@ -520,12 +496,12 @@ function Beat.turn(b, dt)
 		return b.on and clock >= b.begins and (not b.down or b.at < b.zone) -- so long a hand would hold
 	end
 	local k = math.max(0, clock - b.begins) / b.once
-	b.at = kind == "strike" and math.min(k, 1) or kind == "turn" and (b.from + k) % 1 or kind == "swing" and across(b.from + math.min(k, 1.4)) or k
+	b.at = kind == "strike" and math.min(k, 1) or b.from + b.way * k
 	if off(b) > IN.Fine + LATE + 0.02 then
 		passed(b)
 		return false
 	end
-	return clock >= b.begins and Beat.inside(b, IN.Good - IN.Fine)
+	return clock >= b.opens and Beat.inside(b, IN.Good - IN.Fine)
 end
 
 -- One short line in place of the rule, for whoever has their hands full (Client/Hud: "You are on his list for 30 seconds"). false: nobody would see it here
@@ -630,27 +606,15 @@ function Beat.step(dt)
 	end
 	smallLeft.Visible, smallFill.Size, smallFill.BackgroundColor3 = left.Visible, leftFill.Size, leftFill.BackgroundColor3
 	local pops = 1.35 - 0.35 * b.seen -- it jumps in, a little too large
-	dialScale.Scale, laneScale.Scale = pops * (touch and 1 or 0.8), pops * (touch and 1 or 0.85)
+	dialScale.Scale = pops * (touch and 1 or 0.8)
 	local wide = 590 - 175 * (1 - b.seen) -- no empty dark place beside the word while there is nothing to press
 	smallBack.Position, smallBack.Size = UDim2.new(0.5, 325 - wide / 2, 0.5, -4), UDim2.new(0, wide, 1, 16)
-	dial.Visible, lane.Visible = kind ~= "lane" and b.seen > 0.02, kind == "lane" and b.seen > 0.02
+	dial.Visible = b.seen > 0.02
 	dial.Position = UDim2.new(0.5, (touch and -84 or -66) + (not b.was and math.sin(since * 60) * 6 * flash or 0), 0.5, 0)
 	local over = not b.on
 	local faint = b.on and b.frame < b.begins and 0.65 or over and 0.1 or 0 -- not yet. After it the light stays, with the mark where it was
 	local stripe = lit.BackgroundColor3:Lerp(View.Black, 0.3)
-	if kind == "lane" then
-		if b.on then
-			local speed = LANE / (b.once * 1.5) -- a second
-			ring.Size, near.Size = UDim2.fromOffset(2 * IN.Fine * speed, 40), UDim2.fromOffset(2 * IN.Good * speed, 40)
-			mark.Position = UDim2.new(0, MEET + (b.meets - math.max(b.frame, b.begins)) * speed, 0.5, 0)
-		end
-		for _, f in ringStripes do
-			f.BackgroundColor3, f.BackgroundTransparency = stripe, faint
-		end
-		near.BackgroundColor3, near.BackgroundTransparency, cross.BackgroundTransparency = lit.BackgroundColor3, faint, faint
-		lane.Position = UDim2.new(0.5, -8 + (not b.was and math.sin(since * 60) * 6 * flash or 0), 0.5, 0)
-		return
-	elseif kind == "hold" then
+	if kind == "hold" then
 		for _, f in bandStripes do
 			f.BackgroundColor3, f.BackgroundTransparency = stripe, faint
 		end
@@ -676,15 +640,16 @@ function Beat.step(dt)
 		flame.ImageColor3 = View.Bone:Lerp(View.Ember, math.max(far, b.was and flash or 0))
 		flame.Size = UDim2.fromOffset(22 + 10 * far, 22 + 10 * far)
 	else
-		hand.Rotation = kind ~= "turn" and b.at * 180 - 180 or b.at * 360
+		hand.Rotation = b.at * 360
 		tip.BackgroundColor3 = hook.BackgroundColor3
 		for i, p in pieces do
 			p.BackgroundColor3 = i == MID and Gold or p:GetAttribute("Good") and lit.BackgroundColor3 or stripe
 			p.BackgroundTransparency = faint
 		end
-		b.turned += (b.good * 90 - b.turned) * (1 - math.exp(-14 * dt))
-		head.Rotation = b.turned
-		headLine.Color = hook.BackgroundColor3
+		for i, half in halves do -- filled: that press is done
+			local done = i == 1 and b.first ~= nil or b.was and not b.on
+			half.BackgroundColor3, half.BackgroundTransparency = done and Good or View.Black, done and 0 or 0.4
+		end
 	end
 end
 

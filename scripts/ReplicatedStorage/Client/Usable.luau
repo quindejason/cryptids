@@ -29,7 +29,7 @@ local function visible(d)
 	return d:IsA("BasePart") and d.Transparency < 0.95 and d.Name ~= "Glow"
 end
 -- The visible things that belong to a part: itself, its model, what hangs on it, or what stands inside it
-local function things(part)
+function Usable.things(part) -- also for a finger (Client/Taps)
 	local list = seen[part]
 	if list and list[1] and list[1].Parent then
 		return list
@@ -114,7 +114,7 @@ function Usable.step(dt)
 			local lines = {}
 			local pull = part:GetAttribute("Index") ~= nil
 			local color = pull and RED or EDGE
-			for _, d in pull and { part } or things(part) do -- a part and all that hangs in it: one line round the whole of it
+			for _, d in pull and { part } or Usable.things(part) do -- a part and all that hangs in it: one line round the whole of it
 				table.insert(lines, View.make("Highlight", { Adornee = d, FillColor = color, FillTransparency = 1, OutlineColor = color, OutlineTransparency = 1, DepthMode = Enum.HighlightDepthMode.Occluded }, gui))
 			end
 			shown[part] = { lines = lines, k = 0 }

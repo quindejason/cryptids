@@ -1,5 +1,5 @@
 --[[ The Wendigo's second ability, Hunger (Brady, 28 Dec 2026, "I love this"): the one that helps it catch somebody. Its voices are the one that finds them.
-       It throws its head back and shrieks (Windup; the same key takes it back). Everybody hears that, and knows what comes.
+       It throws its head back and shrieks (Windup; once begun it goes through). Everybody hears that, and knows what comes.
        For Seconds it is a little faster and sees every breath that is let out within Range, through the storm and through walls (Client/Breath).
        Whoever holds their breath can't be seen like that, but only creeps (Game/Breath). It lasts a little longer than anybody's air.
        After it, it is spent: slower for After seconds. Fire ends it at once: a flare, or a pine torch at its feet (Game/Charms).

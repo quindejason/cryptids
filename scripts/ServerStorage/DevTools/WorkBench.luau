@@ -7,8 +7,8 @@
        B.still()             on the server: the bots leave the work to you
        B.play(90)            does it with one press and then every check, and says how long it took. B.play(90, 2): stops after 2 good ones (E)
                              B.play(90, nil, 0.1): misses one in ten, as a person does
-       B.person("turn", 0.09, 20)   twenty checks of one kind, pressed by somebody who is off by so many seconds (normal spread): how many are missed, how long
-                             between two checks. B.people(): all six kinds with 0.06, 0.09 and 0.12. Nobody may be at a job meanwhile
+       B.person("bounce", 0.09, 20)   twenty checks of one kind, pressed by somebody who is off by so many seconds (normal spread): how many are missed, how long
+                             between two checks. B.people(): the three kinds with 0.06, 0.09 and 0.12. Nobody may be at a job meanwhile
        B.all(H)              on every map: how long each kind of job on it takes, one line each ]]
 local player = game:GetService("Players").LocalPlayer
 local B = {}
@@ -228,7 +228,7 @@ function B.person(kind, spread, n, pace)
 			kind, spread * 1000, got.Perfect / all * 100, got.Good / all * 100, got.Fine / all * 100, bad / all * 100, all, 1 / (worth / all / ((T.Every[1] + T.Every[2]) / 2) + 1 / (T.Takes[1] * T.Alone)), longest, presses)
 end
 -- Long tests in the background, one line after the other into ReplicatedStorage.BenchLog, so nothing is lost when the window has to close:
--- B.run({ function() return B.person("turn", 0.09, 20) end, .. })
+-- B.run({ function() return B.person("bounce", 0.09, 20) end, .. })
 function B.run(list)
 	local log = game.ReplicatedStorage:FindFirstChild("BenchLog") or Instance.new("StringValue")
 	log.Name, log.Value, log.Parent = "BenchLog", "", game.ReplicatedStorage
@@ -308,7 +308,7 @@ function B.map(R, id, jobs, finals, leaves)
 end
 function B.people(n)
 	local out = {}
-	for _, kind in { "turn", "strike", "swing", "lane", "hold" } do
+	for _, kind in { "bounce", "strike", "hold" } do
 		for _, spread in { 0.06, 0.09, 0.12 } do
 			table.insert(out, B.person(kind, spread, n or 20))
 		end

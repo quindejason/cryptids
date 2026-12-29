@@ -16,9 +16,10 @@ function Chain.share(far, A)
 end
 
 -- Is he nearly right about somebody? Then the chain helps, else nil. people = { { what, position, speed } }. Right is everything between where they are and where
--- they will be. help: degrees he may be off beside their body. The second result: how far along his look they are.
-function Chain.near(eye, look, hand, people, A, help, sees)
-	local best, least, along
+-- they will be. help: degrees he may be off beside their body. The second result: how far along his look they are. least (a phone): so much of the help is left at
+-- the end of its reach. kept (a phone): who it was a moment ago, so that it doesn't jump between two.
+function Chain.near(eye, look, hand, people, A, help, sees, least, kept)
+	local best, nearest, along
 	for _, p in people do
 		local reach = (p[2] - hand).Magnitude
 		if reach <= A.Range then
@@ -30,8 +31,9 @@ function Chain.near(eye, look, hand, people, A, help, sees)
 					off, far = o, way:Dot(look)
 				end
 			end
-			if off <= help * Chain.share(reach, A) and (not least or off < least) and sees(p) then
-				best, least, along = p[1], off, far
+			local score = p[1] == kept and off - 3 or off
+			if score <= help * math.max(least or 0, Chain.share(reach, A)) and (not nearest or score < nearest) and sees(p) then
+				best, nearest, along = p[1], score, far
 			end
 		end
 	end
