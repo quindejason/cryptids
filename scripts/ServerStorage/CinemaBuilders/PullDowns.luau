@@ -82,6 +82,14 @@ return function(map, o)
 		return n
 	end
 
+	-- windows and doors are often drawn with the house, only the pane is a part of its own
+	local panes = {}
+	for _, d in map:GetDescendants() do
+		if d:IsA("BasePart") and (d.Name:find("Window") or d.Name:find("Shutter") or d.Name:find("Pane") or d.Name:find("Door")) and d.Size.Magnitude < 20 then
+			table.insert(panes, d)
+		end
+	end
+
 	-- where to look from: work, chests, hiding places
 	local eyes, keep = {}, {}
 	for _, d in map.Props:GetChildren() do
@@ -187,6 +195,15 @@ return function(map, o)
 		local lies = hinge * CF(0, 2.4 + math.max(rise, 0), -high / 2)
 		if #workspace:GetPartBoundsInBox(lies, V3(3.4, 3.4, high - 0.2), solid) > 0 or things(lies, V3(2.8, 3, high)) > 0 then
 			return no("something where it falls")
+		end
+		for _, d in panes do
+			local q = hinge:ToObjectSpace(d.CFrame)
+			if math.abs(q.X) < 12 and math.abs(q.Z - deep) < 1.6 and q.Y > -1 and q.Y < 10 then
+				local half = (math.abs(q.RightVector.X) * d.Size.X + math.abs(q.UpVector.X) * d.Size.Y + math.abs(q.LookVector.X) * d.Size.Z) / 2
+				if math.abs(q.X) < half + 1.7 then
+					return no("window or door behind it")
+				end
+			end
 		end
 		for _, x in { -1, 1 } do -- somebody runs along the wall and past it, he too: nothing may stand right beside it
 			if #workspace:GetPartBoundsInBox(hinge * CF(x * 4, 3, -LANE / 2), V3(5, 4, LANE - 0.6), solid) > 0 then
