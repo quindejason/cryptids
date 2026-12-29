@@ -165,7 +165,7 @@ View.frame(lobby, { Position = UDim2.fromOffset(6, 8), Size = UDim2.fromScale(1,
 local note = View.image(lobby, Art.Scrap, { Size = UDim2.fromScale(1, 1), Rotation = -0.6 })
 local lobbySmall = View.small(note, 15, { Position = UDim2.fromOffset(30, 20), Size = UDim2.fromOffset(400, 16), TextXAlignment = Left, TextColor3 = View.InkRed })
 local lobbyLine = View.text(note, 31, { Position = UDim2.fromOffset(30, 40), Size = UDim2.fromOffset(440, 36), TextXAlignment = Left, TextColor3 = View.Ink })
-local GAMES = "Meanwhile: chess or four in a row, alone or together."
+local GAMES = "Meanwhile: play chess, alone or together."
 local lobbyHint = View.text(note, 16, { Position = UDim2.fromOffset(30, 82), Size = UDim2.fromOffset(440, 34), TextXAlignment = Left, TextYAlignment = Top, TextColor3 = View.Ink })
 Hud.lobbyHint = lobbyHint -- Client/Teach says there how to survive, in turn with these words
 View.frame(note, { Position = UDim2.fromOffset(482, 22), Size = UDim2.new(0, 1, 1, -44), BackgroundColor3 = View.Ink, BackgroundTransparency = 0.6 })

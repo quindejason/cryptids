@@ -8,10 +8,52 @@ local ServerStorage = game:GetService("ServerStorage")
 local Builders = ServerStorage.CinemaBuilders
 local Ids = require(Builders.ShopIds)
 
+-- Roblox mixes the picture of what glows into the color while it reads a glb. In our files both were the same picture, so everything came back far too pale (seen in the
+-- game, 29 Dec 2026: a grey jar, a white one that burned out). These are the pale pictures it made, and the right ones, uploaded by themselves
+local Paint = {
+	["71965153334843"] = "JarColor", ["134404992316931"] = "LanternColor", ["104112441054729"] = "SpecimenColor", ["74279231354541"] = "CrowColor", ["74244011195416"] = "AshColor",
+	["89015146818341"] = "CaseColor", ["106223107227695"] = "WhiteFaceColor", ["97123336472695"] = "WhiteHideColor", ["119463634655544"] = "DrownedFaceColor",
+	["139835736185292"] = "DrownedEelColor", ["97674181729038"] = "DrownedSkinColor", ["104305456012849"] = "IceFaceColor", ["113602147824237"] = "IceHideColor",
+	["81101388322419"] = "EmberBoneColor", ["127523846710163"] = "EmberCoreColor", ["127344859093056"] = "EmberFurColor", ["91635663837031"] = "EmberSkinColor",
+	["110756310273447"] = "CoalFurColor", ["71882443869501"] = "CoalHideColor", ["127938490430586"] = "CoalFaceColor", ["124741432809581"] = "CoalGearColor",
+	["117865778086270"] = "StrawStrawColor",
+}
 local function load(name)
 	local id = Ids[name]
 	assert(id and id > 0, name .. " isn't uploaded")
-	return game:GetObjects("rbxassetid://" .. id)[1]
+	local model = game:GetObjects("rbxassetid://" .. id)[1]
+	for _, d in model:GetDescendants() do
+		if d:IsA("SurfaceAppearance") then
+			local right = Paint[(string.gsub(d.ColorMapContent.Uri or "", "%D", ""))]
+			if right then
+				d.ColorMapContent, d.EmissiveMaskContent = Content.fromUri(Ids.pic(right)), Content.none -- the builders put in what glows
+			end
+		end
+	end
+	return model
+end
+-- A file with several pieces comes back from Roblox with its bones beside them, in a RootPart, and every piece hangs on that by a Motor6D. The builders here take
+-- the pieces one by one, so each skinned piece gets the bones it needs (all of them, the ones it doesn't know do nothing) and lets go of the rest.
+local function kit(name)
+	local model = load(name)
+	local tops = {}
+	for _, d in model:GetDescendants() do
+		if d:IsA("Bone") and not d.Parent:IsA("Bone") and not d.Parent:IsA("MeshPart") then
+			table.insert(tops, d)
+		end
+	end
+	for _, p in model:GetDescendants() do
+		if p:IsA("Motor6D") then
+			p:Destroy()
+		elseif p:IsA("MeshPart") and p.HasSkinnedMesh and not p:FindFirstChildWhichIsA("Bone", true) then
+			for _, b in tops do
+				local at = p.CFrame:ToObjectSpace(b.WorldCFrame)
+				b = b:Clone()
+				b.CFrame, b.Parent = at, p
+			end
+		end
+	end
+	return model
 end
 local function run(builder, ...)
 	return require(Builders[builder]:Clone())(...)
@@ -34,12 +76,25 @@ local Steps = {
 		run("HallSigns")
 	end },
 	{ "Lamps", pack("HandLamps") },
-	{ "Jar", function() run("LivingLamps", "FireflyJar", load("Jar")) end },
-	{ "Lantern", function() run("LivingLamps", "WispLantern", load("GraveLantern")) end },
-	{ "Specimen", function() run("LivingLamps", "Specimen", load("Specimen")) end },
-	{ "Crow", function() run("Crow", load("Crow")) end },
-	{ "Ash", function() run("Ash", load("Ash")) end },
-	{ "CaseFile", function() run("CaseFile", load("CaseFile")) end },
+	{ "Flashlight", function() -- the plain one, which the four painted ones are too. It was missing in the copy of 29 Dec 2026: an empty stage in the shop
+		if not game:GetService("ReplicatedStorage").WorkKit:FindFirstChild("HandLamp") then
+			return run("HandLamp", game:GetObjects("rbxassetid://121429030455078")[1])
+		end
+	end },
+	{ "Jar", function() run("LivingLamps", "FireflyJar", kit("Jar")) end },
+	{ "Lantern", function() run("LivingLamps", "WispLantern", kit("GraveLantern")) end },
+	{ "Specimen", function() run("LivingLamps", "Specimen", kit("Specimen")) end },
+	{ "Crow", function() run("Crow", kit("Crow")) end },
+	{ "Ash", function()
+		local ash = kit("Ash")
+		for _, d in ash:GetDescendants() do
+			if d:IsA("SurfaceAppearance") then
+				d.Color = Color3.fromRGB(104, 98, 96) -- burnt black: its own fire lit it up as pale as clay
+			end
+		end
+		run("Ash", ash)
+	end },
+	{ "CaseFile", function() run("CaseFile", kit("CaseFile")) end },
 	{ "Ember", body("Wendigo", "WendigoEmber", "Ember") },
 	{ "Ghost", body("Bigfoot", "BigfootWhite", "Ghost") },
 	{ "Coal", body("Krampus", "KrampusCoal", "Coal") },

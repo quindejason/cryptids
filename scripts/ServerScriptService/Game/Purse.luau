@@ -269,13 +269,13 @@ local function sold(keys, price)
 	end
 end
 local function asksRobux(player, id, keys, price)
-	if id > 0 then
-		MarketplaceService:PromptProductPurchase(player, id)
-	elseif studio then
+	if studio then -- theirs at once, and nothing is charged: a product that is off sale could not be tried otherwise
 		task.spawn(function()
 			Save.receipt(player.UserId, HttpService:GenerateGUID(false), sold(keys, price))
 			mine(player)
 		end)
+	elseif id > 0 then
+		MarketplaceService:PromptProductPurchase(player, id)
 	end
 end
 
@@ -383,12 +383,13 @@ function Purse.start()
 		end
 	end)
 	require(script.Parent.Hall).start() -- sitting down, chess and the notices in the hall. Here, because Main never comes back from Round.start
-	local models = Instance.new("Folder") -- the lanterns, for the hands and the pictures of everybody's screen
+	-- The lanterns, for the hands and the pictures of everybody's screen. The three for Robux lie there already (CinemaBuilders/LivingLamps)
+	local models = ReplicatedStorage:FindFirstChild("Lamps") or Instance.new("Folder")
 	models.Name = "Lamps"
 	local kit = ServerStorage:FindFirstChild("CinemaKit")
 	local more = ServerStorage:FindFirstChild("ForgeKit") and ServerStorage.ForgeKit:FindFirstChild("HandLamps") -- art/source/archive/lamps.py
 	for _, look in Looks.Lights do
-		local from = look.kit and (kit and kit:FindFirstChild(look.kit) or more and more:FindFirstChild(look.kit))
+		local from = look.kit and not models:FindFirstChild(look.kit) and (kit and kit:FindFirstChild(look.kit) or more and more:FindFirstChild(look.kit))
 		if from then
 			from = from:Clone()
 			from.Parent = models

@@ -229,6 +229,7 @@ Specs.Straw = setmetatable({ -- The scarecrow, with a fire behind the stitches a
 }, { __index = Specs.ElSilbon })
 
 Specs.Drowned = setmetatable({ -- The drowned one: eels in the ribs, one of them in the eye, the chain that held him down, and waterweed on the cards of the free one's hair. art/source/skinwalker-drowned
+	rename = { Lock = "Padlock" }, -- comes in under the name of its mesh
 	on = {
 		Eyes = "Head", Scalp = "Head", Mane = "UpperTorso", LeftArmHair = "LeftUpperArm", RightArmHair = "RightUpperArm", LeftLegHair = "LeftUpperLeg", RightLegHair = "RightUpperLeg",
 		Eels = "UpperTorso", Looker = "UpperTorso", Peeper = "Head", Chain = "LowerTorso", Padlock = "LowerTorso", Shackle = "LowerTorso", HeadMussels = "Head", BackMussels = "UpperTorso", HipMussels = "LowerTorso",

@@ -13,6 +13,7 @@ local View = require(script.Parent.View)
 local Menu = require(script.Parent.Menu)
 local Odds = require(script.Parent.Odds)
 local Sounds = require(script.Parent.Sounds)
+local Looks = require(ReplicatedStorage.Shared.Looks)
 local C = View.Config.Choice
 local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Choice")
 
@@ -66,7 +67,29 @@ local function called(id)
 	return info and info.Name or "Random"
 end
 
-local tiles = {}
+local tiles, portraits = {}, {}
+-- The monster itself, not its map: who opens this page wants to see who they can be. Made when the page is opened for the first time.
+local function portrait(picture, id)
+	local from = Looks.body(id)
+	local model = from and from:Clone()
+	local head = model and model:FindFirstChild("Head", true)
+	if not head then
+		return
+	end
+	for _, d in model:GetDescendants() do
+		if d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("Light") then
+			d:Destroy()
+		elseif d:IsA("BasePart") then
+			d.Anchored = true
+		end
+	end
+	model:PivotTo(CFrame.identity)
+	model.Parent = picture
+	local tall = model:GetExtentsSize().Y
+	local at = head.Position - Vector3.new(0, tall * 0.06, 0)
+	local camera = View.make("Camera", { FieldOfView = 40, CFrame = CFrame.lookAt(at + Vector3.new(tall * 0.25, tall * 0.03, -tall * 0.7), at) }, picture)
+	picture.CurrentCamera = camera
+end
 local first -- where a gamepad starts
 for i, id in list do
 	local b = View.make("TextButton", { Name = id == "" and "Random" or id, Text = "", AutoButtonColor = false, BackgroundTransparency = 1, LayoutOrder = i }, grid)
@@ -79,7 +102,8 @@ for i, id in list do
 	if id == "" then
 		picture = View.say(dark, 76, { Size = UDim2.fromScale(1, 1), Text = "?", TextWrapped = false })
 	else
-		picture = View.image(dark, View.Art.Photos[id] or "", { Size = UDim2.fromScale(1, 1), ScaleType = Enum.ScaleType.Crop })
+		picture = View.make("ViewportFrame", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Ambient = Color3.fromRGB(150, 146, 140), LightColor = Color3.fromRGB(255, 236, 208), LightDirection = Vector3.new(-0.6, -0.7, 0.8) }, dark)
+		portraits[id] = picture
 	end
 	local ring = View.frame(nil, { Size = UDim2.fromScale(1, 1) }) -- where a gamepad stands
 	View.make("UIStroke", { Color = View.Bone, Transparency = 0.2, Thickness = 2 }, ring)
@@ -136,6 +160,10 @@ end
 
 function Choice.open()
 	wants = false
+	for id, picture in portraits do
+		portraits[id] = nil
+		task.spawn(portrait, picture, id)
+	end
 	sheet.open(first)
 end
 local row = Odds.row(2, View.Art.Shop.Choose, "Eye", function()
