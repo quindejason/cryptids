@@ -20,7 +20,7 @@ local NEAR = GOAL * SPRINT / ROUND -- so far away in a straight line
 local SIDE = 5 -- so many of the places 22 to 52 studs that way are open ground (about 8 can be)
 local AIM = 2.3 * SPRINT / ROUND -- the places it builds for: where the next cover is further than this. Nearer than the measure asks, because people don't run straight for it
 local ROOM = 5.4 -- free beside every piece: he is up to 5 wide
-local APART, ROWS = { ElSilbon = 29, Double = 29 }, 30 -- from one large thing to the next at least; from one row to the next
+local APART, ROWS = { ElSilbon = 29, Double = 29, Wendigo = 29, Bigfoot = 31 }, 30 -- from one large thing to the next at least; from one row to the next
 local MOST = { Double = { 54, 30 } } -- so many large things and rows at most, where 34 and 24 are too few
 
 local PACKS = {
@@ -83,6 +83,10 @@ local BANKS = { -- the edges of the small maps (CinemaBuilders/SmallMaps): a ban
 -- how far from a thing to use to the edge of a large piece, of a row
 local FREE = {
 	Exit = { 28, 22 }, Work = { 10, 8 }, Hide = { 8, 6 }, Box = { 8, 6 }, Start = { 11, 8 }, Item = { 2.5, 2 }, Mouth = { 10, 6 }, Film = { 6, 4 }, Bank = { 28, 18 }, Track = { 18, 11 }, Rope = { 12, 6 }, Other = { 7, 5 },
+}
+local CLOSER = { -- maps that are full of small things: a little nearer, else nothing finds room. ROOM stays everywhere
+	Wendigo = { Bank = { 19, 15 }, Other = { 5, 4 }, Work = { 8, 7 } },
+	Bigfoot = { Bank = { 21, 15 }, Other = { 5, 4 }, Work = { 8, 7 } },
 }
 local EXITS = { Exit = true, ExitTruck = true, TruckExit = true, ExitTrain = true, ExitCart = true, Gate = true, GateAt = true, RoadEnd = true, Truck = true, Tunnel = true, WayOut = true, BellSpot = true, Tune = true, Bar = true }
 local WORK = {
@@ -147,7 +151,7 @@ return function(map, o)
 	-- what has to stay free
 	local keep, eyes = {}, {}
 	local function hold(at, kind, to)
-		table.insert(keep, { at, FREE[kind], to, kind })
+		table.insert(keep, { at, CLOSER[id] and CLOSER[id][kind] or FREE[kind], to, kind })
 	end
 	for _, d in map.Props:GetDescendants() do
 		local name = d.Name:match("^(%a+)%d*$")
