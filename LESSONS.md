@@ -289,3 +289,4 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **A test that turns the camera has to turn it from where the eyes really are.** Aimed from the wrong point, the chain "missed" 3 of 3 with nobody at fault but the test.
 - **A builder that `require`s its neighbours fails as a loose copy.** Hang the copy beside them for the run (`StepThree`, "Skinwalker", "ShopThings").
 - **A helper that switches prompts off must not do it for people who stand still**, or a boot next to a dead tree has no prompt any more (`Client/Controls`).
+- **Taps in the phone simulator (`user_mouse_input`), measured on an iPhone 17 Pro, 29 Dec 2026:** the picture is smaller than the device (784 for 874 wide), so x = picture x * 1.115 and y = picture y * 1.115 - 58. Without the 58 every tap lands one row too low, and what stands at the very top seems dead (the X of a page: y = -11).

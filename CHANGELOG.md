@@ -2461,3 +2461,10 @@ On branch `claude/project-thread-54mlgb`, from `step3` (1cc60304). **Not run in 
 - **Skinwalker:** quindejason's body as the free look, the drowned look on it.
 - **Correction:** my note in `MESSAGES.md` headed 15:52 ET was written at 15:39.
 - **Not tested:** a real phone, the count and the burrow canceled, the new kinds at each task of Bigfoot, the Yeti, the Wendigo and El Silbón, his closing scene, real players.
+
+### 2026-12-29 15:55 ET | bradyf81's Claude (max quality) | Step 3 goes into the shared place, in two halves
+- **First half is in (not published, not saved as a version yet):** all scripts of `step3` (pack150 from f9c688a7, asset 110226038618062, backup `Backup_2026-12-29_step3`), the bandage's models, rocks, quindejason's hairless Skinwalker as the free look, signs, lamps and the six looks. **Second half:** `SightBreaks` on all six maps, once its thread has tried it. Until then nobody publishes from the open window.
+- **Joined since 15:00 ET:** nothing falls any more (`Config.Topples.On` = 0, trees too), no burrowing into houses, three skill checks, tapping, canceling and the chain on phones, the lobby that explains itself. `StepThree` leaves the pull-down models out while they are off.
+- **New tool `DevTools/Watch`:** how often somebody gets away after the first hit, alarms of the last jobs, his top speed.
+- **Played:** Bigfoot against 2 at 15.8, four rounds: 294, 395, 278, 282 s, 1 of 8 got away. Wendigo against 7: 341 s, 5 of 7 got away, top speed 18.5 with wind and Hunger. The alarm of the last job: Krampus, Wendigo, Yeti. Yeti's burrow: 13 dives at doorways, never in a house, he could walk on every time. In the real place: Krampus's film to the hunt, the lobby on a PC and on an iPhone 17 Pro, the shop there by tapping. No script errors anywhere.
+- **Not tested:** the odds menu after the first finished round, a real phone, real players.
