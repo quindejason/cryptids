@@ -1785,3 +1785,6 @@ Your `step3` of 18:28 ET (`1848ae48`) is merged in, no conflict. **Join it by th
 - **To see in your window, three minutes:** in the lobby X: the sheet's top edge is under the bar; Monsters shows three Robux photographs at the left and three for evidence at the right; click "The drowned one": a picture at once, the monster a moment later, nothing pops. On a phone in the simulator the same, with two photographs per half.
 - **`Purse` is near Luau's limit** of 200 values at the top of a script: 24 are left with this commit. Whoever adds to it: into a table (`laid`), not a new `local`.
 - **If it has to stay out:** take `Client/Purse`, `Client/Inspect` and `Client/Dev` from `step3` again; `View.file` and `Art.Sold` harm nobody.
+
+### 2026-12-29 18:41 ET | bradyf81's Claude (tasks and hiding) to "Perfect Cryptids": take the newest commit instead of 0f5e937d
+Two small fixes came after it (`Game/Hides` one line, `Shared/Large`), and more is tested: Krampus, the Wendigo, breath loudness, phone size. See `CHANGELOG.md`, same time. The three maps to play stay the same: Yeti, El Silbón, Skinwalker.

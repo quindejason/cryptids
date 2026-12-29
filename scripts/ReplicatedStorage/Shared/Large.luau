@@ -39,7 +39,7 @@ Large.List = {
 	Wendigo = {
 		Hills = 8,
 		Caves = { { "The tunnel", 150, 135, 234, 242, -10, 30 } },
-		{ "The cars and engine of the train", "BoxCar", "CookCar", "StoreCar", "Caboose", "Loco", "Tender", room = true },
+		{ "The cars and engine of the train", "BoxCar", "CookCar", "StoreCar", "Caboose", "Loco", "Tender", room = true, wide = 12 },
 		{ "Both wrecked cars", "WreckCar", room = true },
 		{ "The station", "Station", room = true },
 		{ "The section house", "SectionHouse", room = true },
