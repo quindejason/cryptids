@@ -6,7 +6,7 @@ Mission and plot: [`../../plan/other-four/2-yeti-tasks.md`](../../plan/other-fou
 
 ## Why it looks the way it does
 - Brady's friends found the first mission "very hard and annoying": long walks for every stick, three titles to compare, tunnels too low for tall avatars. **Now everything there is to do stands on one line of poles** that runs round the whole valley, beside the main path. Whoever follows the wires always gets to the next job. So does he.
-- **Tonight's jobs lie as far apart as they can** (Brady, 28 Dec; until then they were neighbours): of all ways to pick them the three best are kept, and one of those is drawn. No sign over them before a player has seen them (`Client/Seen`). The lamps over the pieces that work are lit, over tonight's broken pieces they are dark until somebody has done them.
+- **Tonight's jobs lie as far apart as they can** (Brady, 28 Dec; until then they were neighbours): since 29 Dec through `Anywhere.choose`, as on the other maps. No sign over them before a player has seen them (`Client/Seen`). The lamps over the pieces that work are lit, over tonight's broken pieces they are dark until somebody has done them.
 - Both tunnels are 17 wide and 16 high, the frames inside 15.
 
 ## Layout (north is -z and 28 studs higher: four terraces with slopes between them)

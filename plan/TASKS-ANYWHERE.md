@@ -3,7 +3,7 @@
 **State, 26 Dec 2026, 20:25 ET: being built for all six.** Brady said yes to the tasks (19:53 ET) and to building all six at once (20:12 ET). The shared pieces below exist. The Wendigo runs on them and is in the shared place since version 471 (21:20 ET), played from both sides with bots: rounds of 3 to 4 minutes with 2 and 7 survivors. Not with people yet, so numbers can still move. Replaces "a first job, a second job, and an end" (rule 11 in `NEXT.md`).
 
 ## The shape of a mission, the same for every monster
-1. **Two kinds of work, all over the map, in any order.** `need` of each, **one spare** of each ("only have 1 spare for each task, cuz 3 is js impossible for one monster to manage", Brady).
+1. **Two kinds of work, all over the map, in any order.** `need` of each, **one spare** of each ("only have 1 spare for each task, cuz 3 is js impossible for one monster to manage", Brady; again on 29 Dec 2026: "every task has the amount needed +1 so there's only one redundancy").
 2. **Then exactly two final places,** far apart. One person can do either, about 20 s, loud, what is done stays done.
 3. Either **ways out**: whoever gets there is out and watches the others, the first one out starts 75 s for the rest. Or **a deed**: one of them does it for everybody.
 4. **A closing film of 5 to 8 s:** one for getting away, one for "nobody got out".
@@ -21,7 +21,7 @@
 ```lua
 local jobs = Anywhere.new(kit, "Find the lost. Light the signal fires", { { icon = "Person" }, { icon = "Flame" } }) -- icons are names of Shared/Art
 Anywhere.scent(kit)                      -- a rough direction for a monster that has had nobody near for 45 s
--- put jobs.need + jobs.spares of each kind on the map: neighbours, close to tonight's start
+-- which places: Anywhere.choose(kit, { listA, listB }, { a, b }), a and b = need + jobs.spares. Two of a kind as far apart as the map allows, nothing beside the start
 kit:marker(part, "Signal fire", nil, "Flame", true)   -- a picture; true = he sees it too
 jobs:did(2, part.Position)               -- one of kind 2 is done
 jobs:close(2, function() end)            -- enough of kind 2: take the spare one away

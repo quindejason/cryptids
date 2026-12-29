@@ -21,6 +21,7 @@ local V3, CF = Vector3.new, CFrame.new
 local clamp, pi = math.clamp, math.pi
 local OUT = 0.9 -- how far in front of the thing its pane is
 local NEAR = 90 -- nobody sees the small things from further away
+local OTHER = 0.03 -- the bar never goes back by itself. That much less at once is the work of somebody else, who has done less there (own)
 local TAP = 0.45 -- seconds a piece takes to go to its place
 local JUMP, WAITS = 0.006, 2.2 -- more than that at once was a check. By itself the bar never fills so fast. A piece that comes by itself waits so long for the next check, and goes with it
 local T = View.Config.Tasks
@@ -444,11 +445,9 @@ local function draw(part, dt)
 	if goal ~= w.goal then
 		w.goal, w.moved = goal, os.clock()
 	end
-	local miss = -T.Gives.Miss * job.worth
-	if fell > 1.6 * miss then -- somebody else's, who has done less there (own)
+	if fell > OTHER then
 		w.shown, w.top, w.reach, w.base = goal, goal, goal, 0
 	else -- it goes there in its own time, by whole pieces, or a clod would hang in the air
-		-- One miss is seen on the bar only. When more is gone than a piece, that piece goes back the way it came, but never into the stage before
 		w.top = math.min(math.max(w.top, w.reach), goal + 1.2 / w.all)
 		goal = math.max(math.floor(w.top * w.all + 0.02) / w.all, w.base)
 		local way = dt * math.max(1 / (w.all * TAP), math.abs(goal - w.shown) * 5)
@@ -520,14 +519,14 @@ function Work.show(part, name)
 	local far = char and char:GetAttribute("WorkDone") or 0
 	local w = { part = part, job = job, far = far, at = Jobs.part(job, far), from = os.clock(), missed = -9 }
 	now, View.tapping = w, part
-	w.beat = Beat.start({ word = job.tap, why = job.why, kind = job.game, flame = job.flame, parts = job.final and #job.final, y = 0.76, pace = job.final and T.Pace[w.at], quit = stop, press = function(grade) -- nil: missed
+	w.beat = Beat.start({ word = job.tap, why = job.why, kind = job.game, flame = job.flame, parts = job.final and #job.final, y = 0.76, pace = job.final and T.Pace[w.at], quit = stop, press = function(grade, late) -- nil: missed, late: let go by
 		if now ~= w then
 			return
 		elseif grade then
 			Action:FireServer("Work", "step", grade)
 		else
 			w.missed = os.clock()
-			Action:FireServer("Work", "slip")
+			Action:FireServer("Work", "slip", late and "Late" or nil)
 		end
 	end })
 end
@@ -546,7 +545,7 @@ local function far(w, char)
 		Beat.wait(w.beat, T.Between)
 		Sounds.play("LowHit", 0.3, 0.9 + 0.1 * at)
 	end
-	w.beat.title = w.job.final[w.at] -- not at: a miss right after a part has begun takes some back, and the title would jump
+	w.beat.title = w.job.final[w.at]
 end
 
 -- While they work the body stays at the thing and the eyes are free, all the way round (Brady, 29 Dec 2026: "Change back to looking around 360 when doing tasks". From 28 Dec on
