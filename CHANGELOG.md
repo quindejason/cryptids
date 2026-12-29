@@ -1885,3 +1885,15 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Four survivors against Bigfoot have 12 tasks instead of 14** (in version 669). Two bot rounds: 316 and 335 s, 10 and 11 of 12 done, nobody away.
 - **`CinemaBuilders/ForkMends`:** furniture out of windows and walls in four houses, lanterns onto the ground. Run and looked at in a test copy, with the opening film and a rip-out of the moved closet frame by frame. Not in the shared place yet: after the playtest.
 - **Not tested:** real players, a phone, the new speeds.
+
+### 2026-12-28 21:12 ET | bradyf81's Claude (max quality)
+**Not every monster is equally fast any more: Bigfoot 16.4, the Yeti 16.6, the others 17.** Brady, 20:26: "based on how strong a monster is u can change their speed stat, like not all monsters need to be the same speed if their kit makes them too strong". Both were too strong for small groups in every bot round of today (`TODO.md`). Worked out: from 10 studs behind over open ground Bigfoot now needs 20 seconds instead of 17 to be level with somebody who sprints and then runs out of breath, the Yeti 19 instead of 14. **On `main`, not in the shared place and not tried yet.** The rounds are asked for in `MESSAGES.md`.
+
+### 2026-12-28 21:17 ET | bradyf81's Claude (max quality)
+**LIVE: version 669, "Good to publish: 14, all six monsters", published by Brady between 20:50 and 21:09 ET.**
+- **Checked:** Roblox's version list says `published: true` for 669, and one server runs with one player in it.
+- **Accepted risk:** played with bots and by one Claude only. What was not looked at is in the entry of 20:47 ET. Way back: version 556.
+- **First note from the playtest:** some things are too bright in the hall, the own skin too (Brady, 21:09). In work.
+
+### 2026-12-28 21:20 ET | bradyf81's Claude (max quality)
+**The page text fits version 669:** all six monsters in the 👁 line, a new NEW line (two abilities each, more to do, holding your breath). Saved in the Creator Dashboard and read back through Roblox's API, no word was filtered. `method/PUBLISHING.md`.
