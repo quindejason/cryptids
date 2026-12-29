@@ -80,11 +80,9 @@ local function climb(actor, to)
 		table.insert(ignore, a.char)
 	end
 	local at = Climb.find(root, hum, way.Unit, ignore)
-	actor.used = actor.used or {}
-	if not at or Climb.shut(actor.used, at.key) then -- the same rule as for a player: three times, then it is closed for a while
+	if not at then
 		return false
 	end
-	Climb.use(actor.used, at.key)
 	local speed = flat(root.AssemblyLinearVelocity).Magnitude
 	local kind = actor.puffed and "Tired" or char:GetAttribute("Sprinting") and (speed > Config.Survivor.Sprint * 0.7 and "Fast" or "Medium") or "Slow"
 	local t0, from = os.clock(), root.Position

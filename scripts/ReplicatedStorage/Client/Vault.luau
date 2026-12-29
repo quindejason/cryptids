@@ -4,7 +4,7 @@
        At a sprint, from whatever side: over it at nine tenths of that speed, and heard far away. Walking: at nine tenths of a walk, and almost silent. Just starting to run: in between.
        Without any breath left: the slow one, and heard. A monster behind you catches you there (Brady, 27 Dec 2026).
        (Config.Survivor.Vault; the three ways are those of Dead by Daylight, see method/monster-styles.md)
-     The same opening three times in a short while, and it is closed to them for a moment: nobody runs circles round one window.
+     As often as they like. Nobody runs circles round one window for ever: no breath comes back on the way over it, and without breath it is the slow one (Brady, 29 Dec 2026, 17:14 ET).
      On a phone, whoever sprints straight at it goes over BY ITSELF, with no button (Brady, 29 Dec 2026, 14:07 ET: "when u are running and u run into a vaultable object u should automatically
      vault it to keep it seamless for them. When they aren't sprinting it can be a button", 14:34: "automatic vaulting only for mobile players"). Keys and gamepads press for it, always. Not when
      they only brush along it, not over a thing they are about to use (a chest, a hiding place),
@@ -33,7 +33,7 @@ function Vault.find(root, hum, look, ahead)
 end
 
 ---------------------------------------------------------------- the jump
-local going, used = nil, {}
+local going = nil
 local function finish(speed)
 	local g = going
 	going = nil
@@ -52,7 +52,6 @@ end
 
 local function go(char, root, at, kind, speed)
 	local seconds = Climb.time(at, root.Position, kind, speed, char:GetAttribute("Carrying"))
-	Climb.use(used, at.key)
 	going = { char = char, root = root, at = at, kind = kind, speed = speed, seconds = seconds, t0 = os.clock(), from = root.Position, groups = {} }
 	for _, d in char:GetDescendants() do
 		if d:IsA("BasePart") then
@@ -112,7 +111,7 @@ end)
 local gui = View.screen("Vault", 3)
 local group = View.group(gui, Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.725), UDim2.fromOffset(300, 40))
 local cap, setKey = View.key(group, 28, { AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(0.5, -58, 0.5, 0) })
-local line = View.say(group, 20, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0.5, -48, 0.5, 0), Size = UDim2.fromOffset(240, 26), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false })
+View.say(group, 20, { Text = "Climb over", AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0.5, -48, 0.5, 0), Size = UDim2.fromOffset(240, 26), TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = false })
 gui.Enabled = false
 -- On a phone Roblox takes its jump button away, because nobody can jump. In its place, only while there is something to climb over
 -- The same place pulls things down in passing (View.pull, Client/Pulls): the thumb is there already
@@ -187,7 +186,7 @@ local function uses(at) -- the thing with the prompt that is on the screen: they
 end
 local function straight(at, hum)
 	local way = hum.MoveDirection * FLAT
-	return way.Magnitude > 0.3 and way.Unit:Dot(at.into) >= HEAD and not uses(at) and not Climb.shut(used, at.key)
+	return way.Magnitude > 0.3 and way.Unit:Dot(at.into) >= HEAD and not uses(at)
 end
 local function alone(char, root, hum, v, dt)
 	if not View.touch() or not front or not char:GetAttribute("Sprinting") or char:GetAttribute("Puffed") or not straight(front, hum) then
@@ -240,20 +239,17 @@ function Vault.step(dt)
 		seen, front = nil, nil
 		return
 	end
-	local shut = seen and Climb.shut(used, seen.key)
 	local itself = touch and seen and runs and straight(seen, hum) -- no word and no button for what happens by itself
 	-- with a prompt on the screen there is no second hint (Client/Hud). The button on a phone has its own place, there it may stay
-	gui.Enabled = pull or seen ~= nil and not itself and (touch and not shut or not View.prompting)
-	button(pull and "Pull" or touch and seen and not shut and not itself and "Climb" or nil, breathes)
-	group.Visible = seen ~= nil and not pull and (shut or not touch) and not View.prompting
+	gui.Enabled = pull or seen ~= nil and not itself and (touch or not View.prompting)
+	button(pull and "Pull" or touch and seen and not itself and "Climb" or nil, breathes)
+	group.Visible = seen ~= nil and not pull and not touch and not View.prompting
 	if not seen then
 		return
 	end
-	line.Text = shut and "Not again. Find another way" or "Climb over"
-	line.TextColor3 = shut and View.Red or View.Bone
-	cap.Visible = not shut and not touch
+	cap.Visible = not touch
 	setKey(UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and Enum.KeyCode.ButtonA or Enum.KeyCode.Space)
-	if os.clock() - pressed < wait and not shut and (seen.front - root.Position * FLAT):Dot(seen.into) < Climb.near(root) then
+	if os.clock() - pressed < wait and (seen.front - root.Position * FLAT):Dot(seen.into) < Climb.near(root) then
 		pressed = 0
 		gui.Enabled = false
 		go(char, root, seen, kind, math.clamp(ran, 1, 34))
