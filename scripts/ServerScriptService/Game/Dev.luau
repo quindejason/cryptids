@@ -496,6 +496,27 @@ function Commands.Kill(player, me)
 	end
 end
 
+-- For tests (Game/Anywhere): so many bots leave the game, at once. who = "work": those who are at a job first. "dead": ones that were caught already
+function Commands.Leave(player, many, who)
+	if not hunting(player) then
+		return
+	end
+	local list = {}
+	for _, s in Actors.list do
+		if s.role == "Survivor" and not s.player and not s.gone and s.alive ~= (who == "dead") then
+			table.insert(list, s)
+		end
+	end
+	if who == "work" then
+		table.sort(list, function(a, b)
+			return a.work ~= nil and b.work == nil
+		end)
+	end
+	for i = 1, math.min(tonumber(many) or 1, #list) do
+		Actors.leave(list[i])
+	end
+end
+
 function Commands.Ability(player, second) -- second = its other one
 	local c = Actors.cryptid()
 	if hunting(player) and c then

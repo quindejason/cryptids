@@ -41,7 +41,7 @@ end
 return function(kit)
 	local props, points = kit.props, kit.points
 	local jobs = Anywhere.new(kit, "Find the lost. Light the signal fires", { { icon = "Lost", each = 1.75, most = 14 }, { icon = "SignalFire" } }, { each = 1, most = 6 }) -- 7 fires on the map, so the rest of a longer round (Brady) is more people
-	local need, souls = jobs.need, jobs.kinds[1].need
+	local need, souls = jobs.need, jobs.kinds[1].need -- at the start
 	local lost, said, lures = {}, {}, {}
 	local begun = os.clock()
 	local foundAt, leaving = begun, false
@@ -442,6 +442,17 @@ return function(kit)
 		State:SetAttribute("Missing", "")
 		jobs:did(1, p.place.Position)
 	end
+	jobs:places(1, function()
+		local list = {}
+		for _, p in lost do
+			if not p.state then
+				table.insert(list, { at = p.kind == "Buried" and p.place.Position or p.root.Position, task = p.task, shut = function() -- they follow the fires by themselves
+					free(p, true)
+				end })
+			end
+		end
+		return list
+	end)
 	jobs:close(1, function()
 		kit:announce("Everybody is found")
 		State:SetAttribute("Missing", "")
@@ -573,7 +584,7 @@ return function(kit)
 		end
 		return false
 	end
-	local work = {}
+	local work, lighting = {}, {}
 	for _, fire in signals do
 		local clear = kit:marker(fire, "Signal fire", nil, "SignalFire", true) -- he sees them too: where there is work, somebody comes
 		local t
@@ -586,11 +597,23 @@ return function(kit)
 			kit:hint(a, "He can't come near it while it burns high")
 			jobs:did(2, fire.Position)
 		end })
+		lighting[fire] = t
 		work[fire] = function()
 			clear()
 			t.remove()
 		end
 	end
+	jobs:places(2, function()
+		local list = {}
+		for fire, stop in work do
+			table.insert(list, { at = fire.Position, task = lighting[fire], shut = function()
+				stop()
+				lantern(fire)
+				work[fire] = nil
+			end })
+		end
+		return list
+	end)
 	jobs:close(2, function()
 		kit:announce("Enough fires are burning")
 		for fire, stop in table.clone(work) do
@@ -659,7 +682,7 @@ return function(kit)
 					speak(p, other({ "Help", "HelpMe", "Hands", "Hello" }))
 				end
 			end
-			if now - foundAt > LONELY and jobs.kinds[1].got < souls then -- nobody should walk about for long and find nothing
+			if now - foundAt > LONELY and jobs.kinds[1].got < jobs.kinds[1].need then -- nobody should walk about for long and find nothing
 				foundAt = now
 				local best, near
 				for _, p in lost do

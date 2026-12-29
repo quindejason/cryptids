@@ -230,9 +230,14 @@ end
 function Actors.left(player)
 	local actor = Actors.byPlayer(player)
 	if actor then
-		actor.gone = true
-		Actors.kill(actor)
+		Actors.leave(actor)
 	end
+end
+-- quit = somebody who was still in it left: there is less to do for the others (Game/Anywhere). Not whoever was caught, being killed, or away already
+function Actors.leave(actor)
+	actor.quit = actor.role == "Survivor" and actor.alive and not actor.beingKilled and not actor.char:GetAttribute("Out") or nil
+	actor.gone = true
+	Actors.kill(actor)
 end
 
 function Actors.clear()
