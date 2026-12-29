@@ -13,7 +13,7 @@
 | The white one (Bigfoot) | 3755011598 | 199 | off | same |
 | Coal sack (Krampus) | 3755014520 | 199 | off | same |
 | Black ice (Yeti) | 3755015287 | 199 | off | same |
-| Moth-eaten (El Silbón) | 3755016000 | 199 | off | same |
+| The scarecrow (El Silbón; called Moth-eaten until 29 Dec, never sold) | 3755016000 | 199 | off | same |
 | The drowned one (Skinwalker) | 3755016402 | 199 | off | same |
 | Jar of fireflies | 3755016910 | 149 | off | same |
 | Grave lantern | 3755019746 | 199 | off | same |

@@ -15,6 +15,8 @@ def field(fn):
     import kit
     keep, old = {}, kit.from_field; kit.from_field = lambda name, f, *a: keep.setdefault("f", f)
     try: fn()
+    except AttributeError:                                             # it went on working on the mesh, which there isn't
+        if "f" not in keep: raise
     finally: kit.from_field = old
     return keep["f"]
 

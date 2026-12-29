@@ -11,7 +11,7 @@ Nothing here gives more light, speed, odds or information. What you buy for Robu
 
 | For Robux | Items | Price |
 |---|---|---|
-| Monster looks: a body of its own from Blender, with something in it that lives | Ember heart (Wendigo), The white one (Bigfoot), Coal sack (Krampus), Black ice (Yeti), Moth-eaten (El Silbón), The drowned one (Skinwalker) | 199 each |
+| Monster looks: a body of its own from Blender, with something in it that lives | Ember heart (Wendigo), The white one (Bigfoot), Coal sack (Krampus), Black ice (Yeti), The scarecrow (El Silbón), The drowned one (Skinwalker) | 199 each |
 | Lights, each its own model | Jar of fireflies 149, Grave lantern 199, The specimen 249 | |
 | What happens round somebody you caught | Case closed 99, Burnt to ash 149, A murder of crows 199 | |
 | Packs | All six monsters 799 (1194 one by one), Three odd lights 449 (597), Every last moment 349 (447) | |

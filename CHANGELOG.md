@@ -2161,3 +2161,11 @@ On `main`, **not in the place, not run in play.** Looked at in Edit on Bigfoot's
 - **Now** the lights are solid and come and go by their size. They also grow more with the distance (`0.1 + 0.012 x studs`, 0.26 to 4.5): at 60 to 250 studs a trail reads as a string of lights through trees, houses and rock.
 - One step of it for 325 prints takes about 0.02 ms on this PC. **Not measured on a phone.** The server's half (`Game/Scent`) hasn't run yet: `DevTools/ScentCheck`, in the next test.
 - The stage in the shared place is taken down again, light and workspace are as before.
+### 2026-12-29 03:42 ET | bradyf81's Claude (shop and menus): El Silbón's look for Robux is a scarecrow now, and the drowned one's eels look like eels
+On the shop's branch. **Made in Blender and played outside Studio only, never seen in the game.** Why: Brady, 29 Dec 03:12 ET, couldn't tell what Moth-eaten was.
+- **The scarecrow** (`art/source/el-silbon-scarecrow/`): sacking face with a fire behind the stitches, straw hat, checked shirt, branches for arms, a piece of the post on his back with a crow on it that lives (`Client/Living`, `perch`): looks round, flies off when he whistles or strikes, comes back. Next to the free one: outline 1.03, moon 1.00, torch 0.96. In the hunt others see neither fire nor crow until 5 to 14 studs.
+- `Shared/Looks`: key `Moths` is `Straw`, same product (3755016000, nobody had it). `CinemaBuilders/Body`: `Specs.Straw`. Moth-eaten's sources stay in `art/source/el-silbon-moths/`, unused.
+- **The drowned one:** the light sits behind the eels now, no more rows of dots. New values in `Specs.Drowned`.
+- The other four looks were checked small and in the dark: clear.
+- `tools/seen.py` can leave pieces out (`without=Crow`), `tools/playact/crow.py` draws the crow as the script moves it. `tools/shop_test.py`: 143 passed.
+- **Open:** upload, builders, `NewSack` for his sack, a look in the game, on phone and from 40, 60 and 100 studs.

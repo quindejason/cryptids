@@ -19,13 +19,14 @@ RUST, SLIME, WEED = np.array([.150, .058, .022]), np.array([.030, .052, .018]), 
 
 
 def skin_of(s, a, o=0):
-    """an eel: s along it in steps of body.STEP, a round it (0 = its back, .5 = its belly). Black, with a net of olive, and a row of lights down either side"""
+    """an eel: s along it in steps of body.STEP, a round it (0 = its back, .5 = its belly). Black, with a net of olive, a pale belly and faint spots down either side. The light is behind them, in his chest, so that from
+    far away you see eels and not a string of fairy lights (29 Dec 2026)"""
     side = np.abs((a + .5) % 1 - .5) * 2; k = s % 1; c2, s2 = np.cos(k * 2 * np.pi), np.sin(k * 2 * np.pi)                                                             # goes round once a step, so it meets itself
     q = (c2 * .8 + o, s2 * .8, side * 2.2); net = ridged(q[0] * 3.2, q[1] * 3.2, q[2] * 3.2, 801, 2); fine = noise(q[0] * 11, q[1] * 11, q[2] * 11, 802)
     c = np.array([.020, .026, .030]) * (1 + .5 * fine)[:, None]; c = over(c, .55 * S(.62, .86, net) * S(.95, .5, side), (.085, .090, .034)); c = over(c, .80 * S(.68, .92, side), np.array([.200, .215, .170]) * (1 + .3 * fine)[:, None])
     dot = lambda at, h, rx, ry: S(1.05, .55, np.hypot((((k - at + .5) % 1) - .5) / rx, (side - h) / ry))
-    lights = np.max([dot(.25, .50, .150, .115), .75 * dot(.75, .50, .085, .075), .45 * dot(.50, .30, .045, .045), .45 * dot(.0, .32, .045, .045)], 0); halo = np.max([dot(.25, .50, .36, .30), .7 * dot(.75, .50, .24, .20)], 0)
-    c = over(c, S(.05, .35, lights), cold(.55 + .45 * lights)); c = over(c, .5 * halo * (lights < .05), cold(.42 + 0 * halo)); return c, np.clip(.16 + .06 * fine + .1 * net, .08, 1), np.clip(np.maximum(lights * .95, .16 * halo), 0, 1)
+    lights = np.max([dot(.25, .50, .150, .115), .75 * dot(.75, .50, .085, .075), .45 * dot(.50, .30, .045, .045), .45 * dot(.0, .32, .045, .045)], 0)
+    c = over(c, .45 * S(.05, .35, lights), cold(.34 + .10 * lights)); return c, np.clip(.16 + .06 * fine + .1 * net, .08, 1), np.clip(np.maximum(lights * .10, .16 * S(.55, .95, side)), 0, 1)
 
 
 def eel_face(P, at, M, k, ao, c, r, g):
@@ -61,7 +62,7 @@ def soak(name, C):
         c = np.where(within[:, None], np.array([.016, .018, .024]) * (1 + .7 * fine + .5 * mid)[:, None], c); c = np.where(rib[:, None], over(np.array([.330, .330, .225]) * (1 + .22 * fine + .25 * mid)[:, None], .55 * S(.0, .5, mid + .4 * fine), SLIME), c); r = np.where(within, .14, np.where(rib, .34, r))
         near = (X < .95) & (z > 4.9) & (z < 7.5); lit = np.zeros(len(P)); lit[near] = light_in(P[near] , N[near]) if near.any() else 0
         if near.any(): mir = P[near] * (-1, 1, 1); lit[near] = np.maximum(lit[near], light_in(mir, N[near] * (-1, 1, 1)))                                                                        # one picture for both halves
-        lit = lit * np.where(within, 1.0, np.where(rib, .85, .55 * S(-.14, .02, t))) * (.75 + .5 * mid); k = S(.10, .75, lit); c = over(c, .92 * k, cold(.18 + .62 * lit)); g = np.clip(.75 * lit ** 1.5, 0, .75)
+        lit = lit * np.where(within, 1.0, np.where(rib, .85, .55 * S(-.14, .02, t))) * (.75 + .5 * mid); k = S(.10, .75, lit); c = over(c, .92 * k, cold(.18 + .62 * lit)); g = np.clip(1.25 * lit ** 1.0, 0, 1) * np.where(rib, .45, 1)
     elif name == "Head":
         d = P - body.GONE; e = np.hypot(d[:, 0], d[:, 2]); sock = (y < -.75) & (y > -1.6) & (e < .30); deep = S(.165, .125, e) * sock * S(-1.30, -1.18, y); c = over(c, .85 * S(.24, .14, e) * sock, (.045, .020, .032)); c = over(c, deep, (.008, .012, .016)); q = np.clip(1.10 - np.linalg.norm(P - body.GONE - V(0, .12, -.03), axis=1) / .20, 0, 1) * sock
         c = over(c, .85 * S(.15, .7, q) , cold(.08 + .42 * q)); g = .30 * q ** 1.8; r = np.where(deep > .5, .15, r); drip = S(.030, .010, np.abs(x - body.GONE[0] + .02 - .016 * np.sin(z * 22))) * S(8.10, 8.35, z) * S(8.66, 8.60, z) * (y < -.85); c = over(c, .75 * drip, (.012, .030, .034)); r = np.where(drip > .4, .08, r)

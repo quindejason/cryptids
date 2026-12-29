@@ -4,12 +4,14 @@ Brady, 28 Dec 2026: "the skins shoudldnt give or take away an advantage from the
   moon      its mean brightness in flat, dim light (night, fog, snow from far away)          goal: within 10 percent, or a matching tint (printed)
   torch     the same with a flashlight straight at it                                        goal: within 10 percent, with that same tint
   glow      what it gives off by itself in full dark, as a share of the free one by moon     goal in the hunt: 0 beyond 26 studs (Client/Living)
+without=Crow   leaves out the pieces whose name begins so: what others do not see of it in the hunt (Client/Living hides it, attribute Shy)
 The tint goes on SurfaceAppearance.Color in the hunt, for everybody but its owner. Brightness = how bright it is to the eye, linear."""
 import sys, os, math, json
 import numpy as np
 import bpy
 from mathutils import Vector
 ARGS = sys.argv[sys.argv.index("--") + 1:]
+SHY = tuple(a[8:] for a in ARGS if a.startswith("without="))
 VIEWS = {"front": (0, -1, .08), "side": (1, 0, .08), "back": (0, 1, .08), "three": (.7, -.7, .15)}
 LUM = np.array([.2126, .7152, .0722])
 
@@ -23,7 +25,7 @@ def picture(cam, way, mid, high, n=360):
 def measure(out):
     bpy.ops.wm.open_mainfile(filepath=out + "/rigged.blend"); sc = bpy.context.scene
     for o in list(bpy.data.objects):
-        if o.type in ("LIGHT", "CAMERA"): bpy.data.objects.remove(o)
+        if o.type in ("LIGHT", "CAMERA") or SHY and o.name.startswith(SHY): bpy.data.objects.remove(o)
     if os.path.exists(out + "/hunt.json"):                                                          # the tint it wears in the hunt (match.py)
         lin, srgb = lambda c: np.where(c < .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4), lambda c: np.where(c < .0031308, c * 12.92, 1.055 * np.clip(c, 0, None) ** (1 / 2.4) - .055)
         from PIL import Image

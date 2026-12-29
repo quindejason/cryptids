@@ -6,7 +6,7 @@
          require(ServerStorage.CinemaBuilders.NewSack:Clone())(70641648399503)      the upload, or the model if it is loaded already
      It changes ReplicatedStorage.Cryptids.ElSilbon and keeps the old body as ServerStorage.Backup_20261227_ElSilbonBody.
      Run it again and nothing changes. The figure in the lobby afterwards: CasePose ("ElSilbon").
-     A second argument is another body to change instead, such as a figure of a film, or ReplicatedStorage.LookBodies.Moths with its own
+     A second argument is another body to change instead, such as a figure of a film, or ReplicatedStorage.LookBodies.Straw with its own
      Sack.glb (its cloth is cut up in the same way, but has other holes). ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")

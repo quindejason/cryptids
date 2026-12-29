@@ -196,19 +196,23 @@ Specs.BlackIce = setmetatable({ -- Black ice: splinters where he had fur, and so
 	air = { { "Case", V3(0, 0.15, -1.55), "Fog" }, { "Head", V3(0, 2.95, -2.7), "Breath" } },
 }, { __index = Specs.Yeti })
 
-local moths = table.clone(Specs.ElSilbon.on)
-moths.Moth, moths.LeftFore, moths.LeftHind, moths.RightFore, moths.RightHind, moths.HatMoths, moths.Cocoons, moths.CoatMoths = "Head", "Head", "Head", "Head", "Head", "Head", "Head", "UpperTorso"
+local straw = table.clone(Specs.ElSilbon.on)
+straw.Straw, straw.Post, straw.CrowBody, straw.CrowHead, straw.CrowShut, straw.CrowLeft, straw.CrowRight = "UpperTorso", "UpperTorso", "UpperTorso", "UpperTorso", "UpperTorso", "UpperTorso", "UpperTorso"
 local cloth = table.clone(Specs.ElSilbon.soft)
-cloth.LeftFore, cloth.LeftHind, cloth.RightFore, cloth.RightHind, cloth.HatMoths, cloth.CoatMoths = true, true, true, true, true, true
-Specs.Moths = setmetatable({ -- Moth-eaten: a moth where his face was, and light in the sack. art/source/el-silbon-moths. Then CinemaBuilders/NewSack with its own sack
-	on = moths,
+cloth.Straw, cloth.CrowShut, cloth.CrowLeft, cloth.CrowRight, cloth.CrowBody = true, true, true, true, true
+local away = table.clone(Specs.ElSilbon.hidden)
+away.CrowLeft, away.CrowRight = true, true -- the open wings: only while it flies
+Specs.Straw = setmetatable({ -- The scarecrow, with a fire behind the stitches and a crow on the post he was tied to. art/source/el-silbon-scarecrow. Then CinemaBuilders/NewSack with its own sack
+	on = straw,
 	soft = cloth,
-	hinges = { LeftFore = V3(-0.105, 3.77, -1.265), LeftHind = V3(-0.095, 3.64, -1.235), RightFore = V3(0.105, 3.77, -1.265), RightHind = V3(0.095, 3.64, -1.235) }, -- Client/Living beats the wings round these
+	hidden = away,
+	-- Client/Living: the crow turns its head and beats its wings round these. The one of its body is where its feet stand on the post
+	hinges = { CrowBody = V3(-1.05, 3.05, 0.575), CrowHead = V3(-1.222, 3.682, 0.319), CrowLeft = V3(-1.199, 3.599, 0.495), CrowRight = V3(-1.068, 3.599, 0.407) },
 	sheets = {
-		{ { "Head", "Hair", "UpperTorso", "LeftLowerArm", "RightLowerArm", "LeftHand", "RightHand", "LeftFoot", "RightFoot" }, "", 1.6, 0.81 },
-		{ { "Moth", "Cocoons" }, "", 2.2, 0.70 }, { { "LeftFore", "LeftHind", "RightFore", "RightHind", "HatMoths", "CoatMoths" }, "", 2.6, 0.29 }, { nil, "", 2.4, 0.66 },
+		{ { "Head", "Hair", "UpperTorso", "LeftLowerArm", "RightLowerArm", "LeftHand", "RightHand", "LeftFoot", "RightFoot", "Straw", "Post" }, "", 2.4, 1, { 0.865, 1, 1 } }, -- the fire is behind the eyes and the mouth, nowhere else
+		{ { "CrowBody", "CrowHead", "CrowShut", "CrowLeft", "CrowRight" }, "", 0.8, 1 }, { nil, "", 0, 0.38 },
 	},
-	air = { { "UpperTorso", V3(1.2, 1.3, 1.9), "Moths" }, { "Head", V3(0, 4.1, -1.2), "Moths" } },
+	air = { { "Head", V3(0, 3.95, -1.25), "Cinders" }, { "UpperTorso", V3(0, 2.2, -0.5), "Chaff" } },
 }, { __index = Specs.ElSilbon })
 
 Specs.Drowned = setmetatable({ -- The drowned one: eels in the ribs, one of them in the eye, the chain that held him down, and waterweed on the cards of the free one's hair. art/source/skinwalker-drowned
@@ -219,8 +223,8 @@ Specs.Drowned = setmetatable({ -- The drowned one: eels in the ribs, one of them
 	soft = { Eels = true, Scalp = true, Mane = true, LeftArmHair = true, RightArmHair = true, LeftLegHair = true, RightLegHair = true },
 	hinges = { Peeper = V3(0.176, 4.036, -1.09), Shackle = V3(-0.483, 0.08, -0.02) }, -- Client/Living moves them round these
 	sheets = {
-		{ { "Head", "Eyes", "Looker", "Peeper", "Padlock", "HeadMussels", "BackMussels", "HipMussels" }, "", 2.2, 1, { 1, 0.885, 0.86 } }, { { "Eels", "Chain", "Shackle" }, "", 2.4, 0.72 },
-		{ { "Scalp", "Mane", "LeftArmHair", "RightArmHair", "LeftLegHair", "RightLegHair" }, "", 0, 1, { 0.637, 0.508, 0.712 } }, { nil, "", 2, 1, { 0.961, 0.854, 0.907 } },
+		{ { "Head", "Eyes", "Looker", "Peeper", "Padlock", "HeadMussels", "BackMussels", "HipMussels" }, "", 2.2, 1, { 1, 0.895, 0.87 } }, { { "Eels", "Chain", "Shackle" }, "", 2.4, 0.53 },
+		{ { "Scalp", "Mane", "LeftArmHair", "RightArmHair", "LeftLegHair", "RightLegHair" }, "", 0, 1, { 0.637, 0.508, 0.712 } }, { nil, "", 2, 1, { 0.947, 0.842, 0.894 } },
 	},
 	air = { { "Head", V3(0, 3.3, -1.2), "Drip" }, { "UpperTorso", V3(0, 0.6, -0.5), "Drip" }, { "LeftHand", V3(-2.33, -2.9, -0.1), "Drip" }, { "RightHand", V3(2.33, -2.9, -0.1), "Drip" } },
 }, { __index = Specs.Double })

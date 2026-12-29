@@ -68,12 +68,17 @@ Kinds.Soot = function()
 		Acceleration = V3(0, 1.8, 0), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-30, 30), Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.16), NumberSequenceKeypoint.new(1, 1.3) }), Transparency = fades(0.45, 0.7, 0.4), Rate = 8,
 	}
 end
--- small moths that can't leave the light alone
-Kinds.Moths = function()
+-- what flies out between the stitches: the fire is in his head
+Kinds.Cinders = function()
+	local e = Kinds.Sparks()
+	e.Rate, e.SpreadAngle, e.Lifetime, e.EmissionDirection = 2.5, Vector2.new(35, 35), NumberRange.new(0.5, 1.2), Enum.NormalId.Front
+	return e
+end
+-- bits of straw that he loses as he goes: they turn over and fall
+Kinds.Chaff = function()
 	return {
-		Texture = "rbxassetid://80589259720352", FlipbookLayout = Enum.ParticleFlipbookLayout.Grid2x2, FlipbookMode = Enum.ParticleFlipbookMode.Loop, FlipbookFramerate = NumberRange.new(18, 30), FlipbookStartRandom = true,
-		Color = ColorSequence.new(rgb(196, 214, 168)), LightInfluence = 0.7, LightEmission = 0.1, Lifetime = NumberRange.new(1.2, 2.8), Speed = NumberRange.new(0.8, 2.4), SpreadAngle = Vector2.new(180, 180), Drag = 0.4,
-		Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-140, 140), Size = NumberSequence.new(0.2, 0.1), Transparency = fades(0.05, 0.15), Rate = 4,
+		Texture = SPARK, Color = ColorSequence.new(rgb(196, 164, 96), rgb(128, 100, 52)), LightInfluence = 1, LightEmission = 0, Lifetime = NumberRange.new(1.2, 2.2), Speed = NumberRange.new(0.3, 1.5), SpreadAngle = Vector2.new(180, 180), Drag = 1.2,
+		Acceleration = V3(0, -3.2, 0), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-220, 220), Squash = NumberSequence.new(2.2), Size = NumberSequence.new(0.13, 0.11), Transparency = NumberSequence.new(0.1, 0.5), Rate = 2,
 	}
 end
 -- the water that never stops running off somebody who was under it for years: drops that hang for a moment and fall
@@ -84,7 +89,7 @@ Kinds.Drip = function()
 		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.25, 0.11), NumberSequenceKeypoint.new(1, 0.09) }), Transparency = NumberSequence.new(0.25, 0.4), Rate = 5,
 	}
 end
-local BIG = { Drip = 9, Moths = 7, Heart = 5, Lick = 6, Sparks = 5, Fog = 6, Breath = 8, Soot = 6 } -- how many times as many while it flares
+local BIG = { Drip = 9, Cinders = 12, Chaff = 9, Heart = 5, Lick = 6, Sparks = 5, Fog = 6, Breath = 8, Soot = 6 } -- how many times as many while it flares
 
 local function smooth(a, b, x)
 	local t = math.clamp((x - a) / (b - a), 0, 1)
@@ -111,8 +116,8 @@ local Lives = {
 	Coal = function(b, t) -- a fire that draws: it flickers, and it breathes in through the door
 		return 0.80 + 0.13 * math.sin(t * 1.5) + 0.17 * math.noise(t * 5.5, 3) + 0.10 * math.noise(t * 13, 9)
 	end,
-	Moths = function(b, t) -- a light in a sack, and wings that cross it
-		return 0.80 + 0.12 * math.sin(t * 0.8) + 0.22 * math.noise(t * 4.5, 21) - 0.25 * math.clamp(math.noise(t * 9, 5) - 0.25, 0, 1)
+	Straw = function(b, t) -- a small fire inside straw: it eats along, jumps, and nearly dies for a moment
+		return 0.82 + 0.10 * math.sin(t * 1.3) + 0.24 * math.noise(t * 4.2, 21) + 0.12 * math.noise(t * 12, 5)
 	end,
 	Drowned = function(b, t) -- light that comes from living things: it wanders, and shivers when something startles them
 		return 0.74 + 0.16 * math.sin(t * 0.7) + 0.20 * math.noise(t * 1.6, 31) + 0.12 * math.noise(t * 11, 13) * (0.4 + b.heat)
@@ -147,28 +152,78 @@ local Moves = {
 		weld.C0 = grip * CFrame.new(0, 0.012 * math.sin(t * 0.8), 0.03 - 0.085 * k) * CFrame.Angles(math.rad(-1.6 * k), math.rad(1.2 * math.sin(t * 0.5)), 0)
 	end,
 }
--- the moth on his face. Folded, its wings lie down over his cheeks. Now and then they shiver. When he whistles or strikes they are thrown open, and on the
--- hind ones are two eyes as large as saucers: under the brim of his hat that makes a second, larger face
-local function wing(side, far)
+-- The crow on the post behind the scarecrow's shoulder. It sits, turns its head in jerks, looks at whoever is there. When he strikes, whistles, or leans his
+-- head so far back that the brim would touch it, it throws itself off and flies away behind him. Once he is quiet for a while it comes back and lands.
+-- The post is on his chest, so everything here is in the space of that.
+local OFF, HOME, QUIET = 1.1, 1.5, 2.2 -- seconds: to fly off, to come back, that he has to be quiet
+local AHEAD = V3(-0.464, 0.559, -0.687) -- the way it points as it sits (art/source/el-silbon-scarecrow/bird.py)
+local LEVEL = V3(0.829, 0, -0.56) -- the axis across it: round this it nods, up to the back
+local WAY = V3(-3.4, 2.4, 6.5) -- where it flies to, seen from the post
+local function perch(b, on, t)
+	if t == b.perched then -- once a frame, whichever piece comes first
+		return
+	end
+	local dt = math.min(0.1, t - (b.perched or t))
+	b.perched = t
+	local head = on.Parent:FindFirstChild("Head")
+	local brim = head and on.CFrame:VectorToObjectSpace(head.CFrame:VectorToWorldSpace(V3(-0.79, 0, 0.61))).Y or 0
+	if b.heat > 0.25 or brim < -0.10 then
+		b.loud = t
+	end
+	local quiet = t - (b.loud or -99)
+	-- far: 0 = on the post, 1 = gone. It turns round only at one of the two ends
+	b.far, b.going = b.far or 0, b.going or 0
+	if b.going == 0 and b.far == 0 and quiet < 0.1 then
+		b.going = 1
+	elseif b.going == 0 and b.far == 1 and quiet > QUIET then
+		b.going = -1
+	end
+	b.far = math.clamp(b.far + dt * (b.going == 1 and 1 / OFF or b.going == -1 and -1 / HOME or 0), 0, 1)
+	if b.going == 1 and b.far == 1 or b.going == -1 and b.far == 0 then
+		b.going = 0
+	end
+	-- the head: a new spot every now and then, and there at once. Birds do not look round slowly
+	if t > (b.peck or -1) then
+		b.peck = t + 0.5 + 2.4 * math.random() ^ 2
+		b.look1 = CFrame.Angles(math.rad(math.random(-10, 14)), math.rad(math.random(-65, 75)), math.rad(math.random(-16, 16)))
+	end
+	b.turned = (b.turned or CFrame.identity):Lerp(b.far > 0 and CFrame.identity or b.look1, 1 - math.exp(-dt * 20))
+	local u = b.far
+	local flies = u > 0
+	local at = on.CFrame
+	-- as he bends over it stays upright, as far as its feet let it
+	local up = at:VectorToObjectSpace(V3(0, 1, 0))
+	local bent = math.clamp(math.atan2(up.Z, up.Y), 0, math.rad(32)) * (1 - math.min(1, u * 4))
+	local bob = 0.02 * math.sin(t * 2.3) * (1 - math.min(1, u * 8))
+	b.sits = CFrame.new(WAY.X * u ^ 1.4, WAY.Y * u ^ 1.7 - 0.25 * math.sin(math.min(1, u * 3) * math.pi), WAY.Z * u ^ 1.2) * CFrame.Angles(0, b.going == -1 and 0 or math.rad(118) * smooth(0, 0.22, u), 0) * CFrame.fromAxisAngle(LEVEL, bent + bob - 0.5 * math.min(1, u * 5))
+	local near = 1 - math.min(1, u * 6) -- under the brim it beats them low
+	b.beat = flies and math.rad(-14 - 34 * near + 46 * (1 - 0.7 * near) * math.sin(t * 44)) or 0
+	local gone = math.clamp((u - 0.72) / 0.28, 0, 1)
+	b.birds = { CrowBody = gone, CrowHead = gone, CrowShut = flies and 1 or 0, CrowLeft = flies and gone or 1, CrowRight = flies and gone or 1 }
+end
+local function bird(turn)
 	return function(b, weld, t, grip, piece)
-		if t ~= b.winged then -- once a frame, whichever wing comes first
-			local dt = math.min(0.1, t - (b.winged or t))
-			b.winged = t
-			local want = math.clamp(b.heat * 2.4, 0, 1)
-			b.open = (b.open or 0) + (want - (b.open or 0)) * (1 - math.exp(-dt * (want > (b.open or 0) and 22 or 4.5)))
-			local gone = t - b.shook
-			if gone > b.calm then
-				b.shook, b.calm, gone = t, 3 + 5 * math.random(), 0
-			end
-			b.shiver = gone < 0.7 and math.sin(gone / 0.7 * math.pi) or 0
-		end
-		local open = b.open + 0.07 * b.shiver * (1 + math.sin(t * 46)) + 0.10 * b.open * math.sin(t * 24)
-		local bend = 0.22 * b.open + 0.10 * b.shiver * math.sin(t * 46 + far) + 0.30 * b.open * math.sin(t * 24 + 1)
-		local at = CFrame.new(piece:GetAttribute("Hinge") or Vector3.zero)
-		weld.C0 = at * CFrame.Angles(0, side * bend, side * math.rad(far) * open) * at:Inverse() * grip
+		local on = weld.Part0
+		perch(b, on, t)
+		b.feet = b.feet or (piece.Parent:FindFirstChild("CrowBody"):GetAttribute("Hinge") or Vector3.zero)
+		local foot, at = CFrame.new(b.feet), CFrame.new(piece:GetAttribute("Hinge") or Vector3.zero)
+		weld.C0 = foot * b.sits * foot:Inverse() * at * turn(b) * at:Inverse() * grip
+		piece.Transparency = b.birds[piece.Name]
 	end
 end
-Moves.LeftFore, Moves.LeftHind, Moves.RightFore, Moves.RightHind = wing(-1, 80), wing(-1, 56), wing(1, 80), wing(1, 56)
+local still = bird(function()
+	return CFrame.identity
+end)
+Moves.CrowBody, Moves.CrowShut = still, still
+Moves.CrowHead = bird(function(b)
+	return b.turned
+end)
+Moves.CrowLeft, Moves.CrowRight = bird(function(b)
+	return CFrame.fromAxisAngle(AHEAD, b.beat)
+end), bird(function(b)
+	return CFrame.fromAxisAngle(AHEAD, -b.beat)
+end)
+local SHY = { CrowBody = 0, CrowHead = 0, CrowShut = 0, CrowLeft = 1, CrowRight = 1 } -- in the hunt nobody else sees the bird: it would make him easier to see
 
 -- the eels of the drowned one. Each of the two in the ribs has a bone at every step of its way (EelA0, EelA1, ...). All of them slide on to where the next
 -- one was and then start again: its skin repeats with every step, so it seems to glide through the ribs for ever. The faster he goes, the faster they do
@@ -261,6 +316,13 @@ local function known(body)
 	local core = body:FindFirstChild("Core")
 	if core then
 		b.core, b.size = core, core.Size
+	end
+	b.shy = {}
+	for name, much in SHY do
+		local p = body:FindFirstChild(name)
+		if p then
+			table.insert(b.shy, { p, much })
+		end
 	end
 	b.moves = {}
 	for name, how in Moves do
@@ -402,6 +464,16 @@ function Living.step(dt)
 			end
 			for _, bone in b.neck or {} do
 				bone.Transform = CFrame.identity
+			end
+		end
+		local calm = whole <= 0.05 and "gone" or away >= 60 and "sits" or nil
+		if calm ~= b.calmly then
+			b.calmly = calm
+			if calm then
+				b.far, b.going = 0, 0
+				for _, s in b.shy do
+					s[1].Transparency = calm == "gone" and 1 or s[2]
+				end
 			end
 		end
 		b.moving = whole > 0.05 and away < 60
