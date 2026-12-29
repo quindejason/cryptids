@@ -327,6 +327,9 @@ end
 local function saved(id)
 	return disk["User_" .. id] or {}
 end
+local function had(S, id) -- the tickets of this server: rounds without a turn
+	return S.Odds.waited[id] or {}
+end
 local function fresh()
 	table.clear(disk)
 	table.clear(restricted)
@@ -450,15 +453,36 @@ do -- tickets grow, a turn takes them, standing still earns nothing
 	pass(2)
 	check("everybody sees 25%", near(S.sees(a).chance, 0.25))
 	S.round({ monster = a, idle = d })
-	check("the monster is back to 1 ticket", saved(1).misses == 0)
-	check("survivors get one more", saved(2).misses == 1 and saved(3).misses == 1, saved(2).misses)
-	check("standing still earns nothing", (saved(4).misses or 0) == 0)
+	check("the monster is back to 1 ticket", had(S, 1).misses == 0)
+	check("survivors get one more", had(S, 2).misses == 1 and had(S, 3).misses == 1, had(S, 2).misses)
+	check("standing still earns nothing", (had(S, 4).misses or 0) == 0)
 	check("the lobby shows the new tickets", near(S.sees(b).chance, 2 / 6), S.sees(b).chance)
 	S.round({ monster = a, at = { [40] = function()
 		S.leave(c)
 	end } })
-	check("leaving early earns nothing", saved(3).misses == 1, saved(3).misses)
-	check("staying does", saved(2).misses == 2)
+	check("leaving early earns nothing", had(S, 3).misses == 1, had(S, 3).misses)
+	check("staying does", had(S, 2).misses == 2)
+	check("nothing of it is written down", saved(2).misses == nil or saved(2).misses == 0)
+	S.leave(b)
+	b = S.join(2)
+	pass(2)
+	check("lost the connection and came back to the same server: still there", S.sees(b).misses == 2)
+	S.leave(b)
+	local T = server()
+	b = T.join(2)
+	T.join(5)
+	T.join(6)
+	T.join(7)
+	pass(2)
+	check("a new server: back to one ticket", T.sees(b).misses == 0 and near(T.sees(b).chance, 0.25), T.sees(b).chance)
+	fresh()
+	disk.User_1 = { misses = 9, second = 9, steps = 1 }
+	T = server()
+	a = T.join(1)
+	T.join(2)
+	T.join(3)
+	pass(2)
+	check("tickets an older version saved count for nothing, the bought boost does", T.sees(a).misses == 0 and near(T.sees(a).chance, 1.25 / 3.25), T.sees(a).chance)
 end
 do -- the four boosts: in order, stacking, all gone after a turn
 	fresh()
@@ -493,9 +517,9 @@ do -- the four boosts: in order, stacking, all gone after a turn
 	S.round({ monster = p[2] })
 	check("not picked: all four are still there", saved(1).steps == 4)
 	S.round({ monster = p[1], noHunt = true })
-	check("picked, but the round never started: nothing is gone", saved(1).steps == 4 and saved(1).misses == 1)
+	check("picked, but the round never started: nothing is gone", saved(1).steps == 4 and had(S, 1).misses == 1)
 	S.round({ monster = p[1], winner = "Nobody", hunt = 10 })
-	check("called off after 10 seconds: nothing is gone", saved(1).steps == 4 and saved(1).misses == 1)
+	check("called off after 10 seconds: nothing is gone", saved(1).steps == 4 and had(S, 1).misses == 1)
 	S.round({ monster = p[1], hunt = 10, at = { [5] = function()
 		S.crash()
 	end } })
@@ -505,10 +529,10 @@ do -- the four boosts: in order, stacking, all gone after a turn
 		S.join(i)
 	end
 	pass(2)
-	check("the server died: they go along to the next one, also a smaller one", S.sees(q).step == 4 and S.sees(q).misses == 1)
+	check("the server died: they go along to the next one, also a smaller one", S.sees(q).step == 4)
 	check("there they stop at the limit", near(S.sees(q).chance, 0.6), S.sees(q).chance)
 	S.round({ monster = q })
-	check("a real turn takes all four", saved(1).steps == 0 and saved(1).boosts == 0 and saved(1).misses == 0)
+	check("a real turn takes all four", saved(1).steps == 0 and saved(1).boosts == 0 and had(S, 1).misses == 0)
 end
 do -- purchases that come in at a bad moment
 	fresh()
@@ -544,11 +568,10 @@ do -- purchases that come in at a bad moment
 end
 do -- what isn't offered, and why
 	fresh()
-	disk.User_1 = { misses = 0 }
-	for i = 2, 8 do
-		disk["User_" .. i] = { misses = 7 }
-	end
 	local S = server()
+	for i = 2, 8 do
+		S.Odds.waited[i] = { misses = 7 }
+	end
 	local a = S.join(1)
 	for i = 2, 8 do
 		S.join(i)
@@ -577,19 +600,20 @@ end
 do -- small lobbies, and boosts that didn't help
 	fresh()
 	local S = server()
-	disk.User_1 = { misses = 0, boosts = 4 }
+	disk.User_1 = { boosts = 4 }
 	S.C.Cap = 0.4 -- a limit below an even draw
 	local a, b = S.join(1), S.join(2)
 	pass(2)
 	check("two players: 50%, whatever anybody bought", near(S.sees(a).chance, 0.5) and near(S.sees(b).chance, 0.5))
 	check("nothing for sale that does nothing", S.sees(a).more == nil and S.sees(b).more == nil)
 	S.round({ monster = a })
-	check("boosts that did nothing are kept", saved(1).boosts == 4 and saved(1).misses == 0)
+	check("boosts that did nothing are kept", saved(1).boosts == 4 and had(S, 1).misses == 0)
 end
 do -- the guarantee, two at once
 	fresh()
-	disk.User_1, disk.User_2, disk.User_3 = { misses = 15 }, { misses = 15 }, { misses = 3, boosts = 9 }
+	disk.User_3 = { boosts = 9 }
 	local S = server()
+	S.Odds.waited[1], S.Odds.waited[2], S.Odds.waited[3] = { misses = 15 }, { misses = 15 }, { misses = 3 }
 	local a, b, c = S.join(1), S.join(2), S.join(3)
 	pass(2)
 	check("two who waited equally long: 50% each", near(S.sees(a).chance, 0.5) and near(S.sees(b).chance, 0.5) and S.sees(c).chance == 0)
@@ -615,8 +639,9 @@ do -- the switch is gone: an old "off" in a record means nothing any more
 end
 do -- leaving after being picked
 	fresh()
-	disk.User_1 = { misses = 6, boosts = 3 }
+	disk.User_1 = { boosts = 3 }
 	local S = server()
+	S.Odds.waited[1] = { misses = 6 }
 	local a = S.join(1)
 	for i = 2, 5 do
 		S.join(i)
@@ -625,9 +650,9 @@ do -- leaving after being picked
 		S.leave(a)
 	end })
 	pass(10)
-	check("left after the draw: boosts stay, tickets go", saved(1).boosts == 3 and saved(1).misses == 0, saved(1).boosts)
+	check("left after the draw: boosts stay, tickets go", saved(1).boosts == 3 and had(S, 1).misses == 0, saved(1).boosts)
 	fresh()
-	disk.User_1 = { misses = 6, boosts = 3 }
+	disk.User_1 = { boosts = 3 }
 	local T = server()
 	local x, y = T.join(1), T.join(2)
 	T.round({ monster = x, noHunt = true, beforeHunt = function()
@@ -636,13 +661,14 @@ do -- leaving after being picked
 		T.leave(y)
 	end })
 	pass(10)
-	check("the whole server shut down: nothing is taken", saved(1).boosts == 3 and saved(1).misses == 6)
+	check("the whole server shut down: nothing is taken", saved(1).boosts == 3)
 end
 do -- the pass on a server: two seats, one reset, seen by everybody
 	fresh()
 	owned[1] = true
-	disk.User_1, disk.User_2 = { misses = 4, boosts = 2 }, { misses = 4 }
+	disk.User_1 = { boosts = 2 }
 	local S = server()
+	S.Odds.waited[1], S.Odds.waited[2] = { misses = 4 }, { misses = 4 }
 	local a = S.join(1)
 	local b = S.join(2)
 	for i = 3, 10 do
@@ -659,26 +685,26 @@ do -- the pass on a server: two seats, one reset, seen by everybody
 	end
 	check("only the pass is marked, and the list is 100%", marks == 1 and near(sum, 1))
 	S.round({ monster = b })
-	check("without a turn both seats grow", saved(1).misses == 5 and saved(1).second == 5, saved(1).second)
+	check("without a turn both seats grow", had(S, 1).misses == 5 and had(S, 1).second == 5, had(S, 1).second)
 	S.round({ monster = a, seat = 1 })
-	check("the first seat won: only that one starts again", saved(1).misses == 0 and saved(1).second == 6, saved(1).second)
+	check("the first seat won: only that one starts again", had(S, 1).misses == 0 and had(S, 1).second == 6, had(S, 1).second)
 	S.round({ monster = a, seat = 2 })
-	check("the second seat won", saved(1).misses == 1 and saved(1).second == 0, saved(1).misses)
+	check("the second seat won", had(S, 1).misses == 1 and had(S, 1).second == 0, had(S, 1).misses)
 	S.round({ monster = a, seat = 1, noHunt = true, beforeHunt = function()
 		S.leave(a)
 	end })
 	pass(10)
-	check("left after the draw: that seat starts again", saved(1).misses == 0 and saved(1).second == 1)
+	check("left after the draw: that seat starts again", had(S, 1).misses == 0 and had(S, 1).second == 1)
 	fresh() -- a pass that was only tried out
-	disk.User_1 = { misses = 4, second = 9 }
 	S = server()
+	S.Odds.waited[1] = { misses = 4, second = 9 }
 	a = S.join(1)
 	b = S.join(2)
 	S.join(3)
 	pass(8)
 	check("no pass, no second seat", S.sees(a).second == nil and not S.sees(b).all[1].pass)
 	S.round({ monster = b })
-	check("and its old tickets are gone", saved(1).misses == 5 and saved(1).second == nil)
+	check("and its old tickets are gone", had(S, 1).misses == 5 and had(S, 1).second == nil)
 end
 do -- twice as many turns, with everything together: 10 people who stay, one has the pass
 	fresh()
@@ -730,7 +756,7 @@ do -- a store that fails
 	trouble.lost = 1
 	S.round({ monster = a })
 	pass(20)
-	check("a turn whose answer got lost is taken once", saved(1).boosts == 0 and saved(1).misses == 0)
+	check("a turn whose answer got lost is taken once", saved(1).boosts == 0 and had(S, 1).misses == 0)
 	local gone = S.receipt(77, "not here")
 	pass(2)
 	check("a purchase of somebody who isn't here is written as well", gone.is == "Granted" and saved(77).boosts == 1)
@@ -780,7 +806,7 @@ do -- countries, passes, private servers, free boosts
 	end
 	check("three rounds survived: the first boost free, also where buying isn't allowed", saved(1).steps == 1 and saved(1).escapes == 0, saved(1).steps)
 	fresh()
-	disk.User_1 = { misses = 5, boosts = 3 }
+	disk.User_1 = { boosts = 3 }
 	local P = server({ private = true })
 	local q, r = P.join(1), P.join(2)
 	P.join(3)
@@ -788,7 +814,7 @@ do -- countries, passes, private servers, free boosts
 	check("a private server starts even, without boosts", near(P.sees(q).chance, 1 / 3) and not P.sees(q).shop)
 	P.round({ monster = q })
 	check("it counts for itself", near(P.sees(r).chance, 2 / 5))
-	check("and saves nothing", saved(1).misses == 5 and saved(1).boosts == 3 and disk.User_2 == nil)
+	check("and saves nothing", saved(1).boosts == 3 and disk.User_2 == nil)
 	local N = server({ selling = false })
 	local n = N.join(1)
 	N.join(2)
@@ -853,8 +879,8 @@ do -- the group's bonus
 	a = S.sees(p[1])
 	check("already at the limit: says so", a.group == "limit" and near(a.chance, 0.6), a.group)
 	fresh()
-	disk.User_2 = { misses = 15 }
 	S = server()
+	S.Odds.waited[2] = { misses = 15 }
 	for i = 1, 3 do
 		p[i] = S.join(i)
 	end

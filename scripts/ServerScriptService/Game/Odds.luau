@@ -15,8 +15,10 @@
      the pass").
      Whoever is drawn and leaves before that keeps their boosts, they are paid for, but their misses go to 0. Otherwise people
      would leave until they get the monster they like.
-     A private server draws from the misses of that visit. It saves nothing, uses no boosts and sells none, so nobody can collect
-     tickets there with friends who don't play.
+     Tickets belong to the server they were earned on (Brady, 29 Dec 2026: "make sure tickets reset to 1 when u leave a server and join a new
+     one, but if u paid for boosts those stay"): a new server starts everybody at one. They are only remembered here, never saved, and whoever
+     loses the connection and comes back to the same server still has them. All rounds of a server are played on that server.
+     A private server uses no boosts and sells none.
      Members of the game's group have Config.Odds.Group.Times as many tickets, in private servers too: it is free, never used up, and gone
      when they leave the group. Only the server says who is a member. Client/Odds shows Roblox's own window for joining and then says
      "Group", which is no more than a hint to look again now.
@@ -39,7 +41,8 @@ local Odds = {}
 local rng = Random.new()
 local studio = RunService:IsStudio()
 local private = game.PrivateServerId ~= ""
-local visit = {} -- private servers: userId -> misses
+local waited = {} -- userId -> { misses, second }: rounds without a turn on this server. second: the same for the second seat of the pass
+Odds.waited = waited -- for tools/odds_test.py
 local seated
 local turn -- the draw of this round: { id, monster, seat, twice, used, loose, counted }
 local walked = {} -- player -> { at, far }: did they play, or only stand there
@@ -54,9 +57,13 @@ local function hasPass(player)
 	return tryPass[player] == true or Shop.owns(player, C.Pass)
 end
 
+local function waits(userId)
+	waited[userId] = waited[userId] or { misses = 0 }
+	return waited[userId]
+end
 -- The misses of the second seat. A new one starts with as many tickets as the first.
-local function second(record)
-	return record and (record.second or record.misses) or 0
+local function second(w)
+	return w.second or w.misses
 end
 
 local function stepsOf(record)
@@ -87,46 +94,39 @@ local function rowsOf(players)
 	local rows = {}
 	for i, p in players do
 		local r = Save.get(p)
+		local w = waits(p.UserId)
 		local group = member[p] and C.Group.Times or 1
 		if private then
-			rows[i] = { misses = visit[p.UserId] or 0, boosts = 0, times = group }
+			rows[i] = { misses = w.misses, boosts = 0, times = group }
 		else
-			rows[i] = { misses = r and r.misses or 0, boosts = r and r.boosts or 0, times = times(stepsOf(r)) * group, second = hasPass(p) and second(r) or nil }
+			rows[i] = { misses = w.misses, boosts = r and r.boosts or 0, times = times(stepsOf(r)) * group, second = hasPass(p) and second(w) or nil }
 		end
 	end
 	return rows
 end
 
-local function missed(userId, id, twice)
-	if private then
-		visit[userId] = (visit[userId] or 0) + 1
-	else
-		Save.change(userId, id .. ":missed", function(r)
-			r.second = twice and second(r) + 1 or nil
-			r.misses += 1
-		end)
-	end
+local function missed(userId, twice)
+	local w = waits(userId)
+	w.second = twice and second(w) + 1 or nil
+	w.misses += 1
 end
 
 -- Only the seat that won starts again. For the other one it was a round without a turn.
 local function hadTurn(t, real)
 	local userId = t.monster.UserId
-	if private then
-		visit[userId] = 0
+	local w = waits(userId)
+	if t.twice and t.seat == 2 then
+		w.misses += 1
+		w.second = 0
 	else
+		w.second = t.twice and second(w) + 1 or nil
+		w.misses = 0
+	end
+	if real and not private then
 		Save.change(userId, t.id .. ":turn", function(r)
-			if t.twice and t.seat == 2 then
-				r.misses += 1
-				r.second = 0
-			else
-				r.second = t.twice and second(r) + 1 or nil
-				r.misses = 0
-			end
-			if real then
-				-- Bought after the draw: it did nothing for this turn, so it is kept, as one of the old kind (never worth less)
-				r.boosts = math.max(0, r.boosts - t.used) + math.max(0, r.steps - t.steps)
-				r.steps = 0
-			end
+			-- Bought after the draw: it did nothing for this turn, so it is kept, as one of the old kind (never worth less)
+			r.boosts = math.max(0, r.boosts - t.used) + math.max(0, r.steps - t.steps)
+			r.steps = 0
 		end)
 	end
 end
@@ -178,7 +178,7 @@ function Odds.over(winner)
 	for _, a in Actors.list do
 		local p = a.player
 		if a.role == "Survivor" and p and p.Parent and walked[p] and walked[p].far >= C.Walk then
-			missed(p.UserId, t.id, hasPass(p))
+			missed(p.UserId, not private and hasPass(p))
 			if winner == "Survivors" and a.alive and not a.char:GetAttribute("LeftBehind") and not private then
 				Save.change(p.UserId, t.id .. ":escaped", function(r)
 					r.escapes += 1
