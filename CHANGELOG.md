@@ -2378,3 +2378,6 @@ Brady, 29 Dec, 03:11 ET: "everything except wind up toy for now ... make sure u 
 - **Checked in the real place:** `Blocked` on all six maps (nothing new in front of a door, window, chest or work spot), one start as survivor and one as monster on each map, one whole bot round on the Wendigo's map with 7 (306 s, 3 got away), Bigfoot's film starts, back to the lobby as player and as somebody who watched. No script errors on either side. In copies before: whole rounds with 2 and 7 on all six.
 - **Not checked:** real people, phone, gamepad, sound by ear, the flare's new light (2.6), the opening films from start to end in the real place.
 - **Versions 707 to 712 are automatic saves of half-built maps.** Don't go back to one of them.
+
+### 2026-12-29 11:04 ET | bradyf81's Claude (counterplay) | Whole bot rounds with and without the new things, claim released
+Wendigo, 4 survivors, two rounds each: 3 of 8 got away without them, 3 of 8 with them. No script errors. Nothing changed because of it. Next is "Perfect Cryptids": `StepThree` in the shared place, a look at each spot on the real maps, rounds with 2 and 7.

@@ -94,6 +94,8 @@
 
 `scripts/` matched the place exactly at 01:21 ET (63 scripts compared). Every script changed since then was written in the repo and copied into the place.
 
+**More for survivors to fight back with** (Brady, 29 Dec): things to pull down, bandage, string of cans, second pocket on R. Played in copies of all six maps, merged into the branch `step3`, not in the place yet: it needs `CinemaBuilders/StepThree` in Edit. `method/builds/counterplay.md`.
+
 **Teaching players to fight back** (Brady, 29 Dec): written and tested outside the game, on the branch `claude/project-thread-c5ssz5`, not in the place. `plan/TEACHING.md`.
 
 ## Not tested
