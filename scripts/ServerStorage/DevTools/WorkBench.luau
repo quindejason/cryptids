@@ -288,7 +288,9 @@ function B.map(R, id, jobs, finals, leaves)
 		end)
 	end
 	table.insert(list, function()
-		R.dev:FireServer("Part")
+		if (game.ReplicatedStorage.State:GetAttribute("Stage") or 1) < 2 then -- with two survivors the three tasks may be done already
+			R.dev:FireServer("Part")
+		end
 		task.wait(8)
 		for _ = 1, 90 do
 			for _, name in finals do
