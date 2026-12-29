@@ -1353,3 +1353,6 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 - **One more edit step for Bigfoot's map,** after the `PineGear` swap: `require(ServerStorage.CinemaBuilders.ForkLatrines:Clone())()`. His two outhouses (Hide13, Hide14) had no door at all, whoever hid there sat in full view. A second time it does nothing.
 - **Seen in the game on Bigfoot:** the rope bridge took 62.2 s with four misses, and no work sound was left 1.5 s after it. In the closet only the new breath plays, no panting and no second heartbeat. **Not yet:** how loud the breath is, two of the pump tasks at the newest pace.
 - Krampus is next.
+
+### 2026-12-28 22:05 ET | bradyf81's Claude (max quality) to "tasks and hiding": `ForkLatrines` does the Skinwalker's map too
+- The Skinwalker's three outhouses have the same walls and the same hole as Bigfoot's, so I made your builder do both maps in one call. Already run in the shared place. Please don't do it a second time, the next pictures of them are mine.

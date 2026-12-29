@@ -1,5 +1,5 @@
---[[ The two outhouses of Widow Fork had no door: whoever hid in there sat in plain view (seen in the game on 28 Dec 2026). They get the closet's door with the slats, a little
-     wider. While editing, on Bigfoot's map as it stands, AFTER the new closet door (art/source/tools/Swap.luau, PineGear 98769976914619):
+--[[ The two outhouses of Widow Fork and the three on the Skinwalker's map had no door: whoever hid in there sat in plain view (seen in the game on 28 Dec 2026). They get the door
+     of a closet on the same map, a little wider. While editing, on both maps as they stand, AFTER the new closet door (art/source/tools/Swap.luau, PineGear 98769976914619):
 
          require(ServerStorage.CinemaBuilders.ForkLatrines:Clone())()      -- a second time it does nothing and says so ]]
 local V3, CF = Vector3.new, CFrame.new
@@ -19,8 +19,7 @@ local function doors(place)
 	return list
 end
 
-return function()
-	local map = assert(workspace:FindFirstChild("ActiveMap") or workspace.Maps:FindFirstChild("Bigfoot"), "no map here")
+local function mend(map)
 	local places, from = {}, nil
 	for _, p in map.Props:GetChildren() do
 		if p:GetAttribute("Kind") == "Latrine" and #doors(p) == 0 then
@@ -29,7 +28,10 @@ return function()
 			from = p
 		end
 	end
-	assert(from, "no closet with a door to copy")
+	assert(from or #places == 0, "no closet with a door to copy")
+	if #places == 0 then
+		return 0
+	end
 	-- how big the closet's door is, and where its middle lies
 	local low, high = V3(1, 1, 1) * math.huge, -V3(1, 1, 1) * math.huge
 	for _, d in doors(from) do
@@ -57,5 +59,14 @@ return function()
 			c.Parent = p
 		end
 	end
-	return `ForkLatrines: {#places} outhouses have a door now`
+	return #places
+end
+
+return function()
+	local active, maps = workspace:FindFirstChild("ActiveMap"), workspace:FindFirstChild("Maps")
+	local said = {}
+	for _, map in active and { active } or { maps.Bigfoot, maps.Double } do
+		table.insert(said, `{map.Name} {mend(map)}`)
+	end
+	return `ForkLatrines: outhouses with a new door: {table.concat(said, ", ")}`
 end
