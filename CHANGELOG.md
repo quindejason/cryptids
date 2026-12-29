@@ -2085,3 +2085,24 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **Signs for noises:** a direction, no address: up to 22 % of the way beside the spot (40 studs at most), no metres, gone after 2.4 s (3.6 before), a runner makes one every 1.8 s (0.9 before). Work that goes on no longer keeps its sign alight the whole time. A finished task is still told from anywhere, now as such a rough direction.
 - **F2 menu:** a slider "Monster hears".
 - **Untested:** all of it. Bots as the monster don't hear, they look: rounds of bots won't show this change.
+
+### 2026-12-29 01:57 ET | bradyf81's Claude (max quality): the time limit is sized from the new tasks
+- **Numbers from "tasks and hiding":** 7, 9, 11, 12, 13, 14 tasks for 2 to 7 survivors, 23 s each, 26 with six, 28 with seven, the final one about a minute.
+- **Limits** (`Config.Length`, minutes, 2 to 7 survivors): 10, 11, 12, 13, 14, 15. Before: 10, 12, 14, 16, 18, 20. The sum, with 50 s of way to each task, is written above the numbers.
+- **The last survivor** gets 75 s for each open task instead of 50, and 140 s for the way out instead of 60 (`Config.Last`), never more than the round has left.
+- **A sum, not a measurement.** To be checked with rounds of bots at 2, 4 and 7 once the tasks are released for the install.
+
+### 2026-12-29 02:31 ET | bradyf81's Claude (max quality): fairer sight, scent for the whole map, hearing 40 % less, strength by group, shorter time limit, chess men and the lobby's note
+- **Why:** Brady, 29 Dec, 01:58 to 02:27 ET, all quoted in `ART_DIRECTION.md` and `method/shared-rules.md`: monsters see and hear too far, people too little; the scent should show every footprint of 15 seconds in a colour for each survivor; too strong against two; 1.5 tasks for each survivor; black chess men hard to tell apart; the lobby looked as if eight people were needed.
+- **Sight** (`Config.Sight`, `Client/Night`, new `Client/Far`, `Client/Lens`): on a monster's screen people sink into the dark from 60 studs on and are gone at 105, with a lit lamp at 168. Its night eyes are 40 % of what they were, its unseen light 60 %, 1.2 instead of 1.33 times as far in fog and snow. People without a lamp get used to the dark, and see the monster's shape in a little moonlight as far as it sees them; never one that comes unseen, wears a face or is under the snow. The red edge is half as strong.
+- **Scent** (`Game/Scent`, `Client/Scent`): the whole map, 15 s, seven colours that are far apart for every kind of colour blindness, 8 s as before. Wait 38 s (32 before). None while creeping, climbing, in water, nor the last 24 studs to a hiding place.
+- **Hearing** (`Config.Noise.Ear` 0.6): running 29 studs (48 in version 683), work 45 (75), climbing 54, 36, 27, 8, machines 78 (130), walking 25 (42). A missed check stays 90, the last jobs the whole map.
+- **Strength by group** (`Config.Group`, the same for all six, by survivors at the start, 1 to 7): wait after an ability 1.5, 1.5, 1.35, 1.15, 1, 0.88, 0.76; pause after a hit or a miss 1.4, 1.4, 1.25, 1, 1, 0.94, 0.88; speed 0.96, 0.96, 0.975, 1, 1, 1.01, 1.02. The `Few` lists of single monsters are gone. El Silbón's Count waits 20 s (23), Krampus's chain 24 (18).
+- **Time limit** (`Config.Length`): 8, 9, 9.5, 10.5, 11, 12 minutes for 2 to 7 survivors, for 3, 5, 6, 8, 9, 11 tasks.
+- **Chess:** the dark men are slate (`Client/Hall`). **Lobby note:** three large people and five small ones instead of "2/8", and "1 more to start" (`Client/Hud`). The real minimum is 3.
+- **Tested:** the sight in Edit on Bigfoot's map, from both sides at 36 studs: he still sees the person, the person now makes out his shape beside the tree. **Untested:** everything in play, the scent's look, all numbers for strength and time. Bots neither hear nor see like people do.
+### 2026-12-29 02:40 ET | bradyf81's Claude (Skinwalker): the Skinwalker with the long black hair, rebuilt in Blender
+- **Why:** Brady wants it back as the free look (29 Dec, 01:15 ET).
+- **What:** new face, skin and hair, on exactly the bones of quindejason's body, so moves, reach, own view and films stay as they are. His body and files are unchanged. All in `art/source/double/`, notes under "Third body" in `method/builds/double.md`.
+- **Checked:** 239 moments of all moves for limbs inside each other: none.
+- **Untested:** everything in Roblox. Nothing is uploaded and nothing is in the shared place. The scripts for it wait on the branch `haired-skinwalker`. Brady has a picture and a clip, no answer yet.

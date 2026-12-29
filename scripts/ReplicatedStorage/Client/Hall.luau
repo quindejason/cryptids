@@ -182,7 +182,10 @@ local function set(man, cf)
 		part.CFrame = cf * where
 	end
 end
-local function piece(name, scale) -- one piece of the kit, standing nowhere yet
+-- The dark men are slate, not ebony: in the hall's light nobody could tell a black pawn from a black bishop (Brady, 29 Dec 2026). A mesh's own paint
+-- can't be made lighter from here, so they are the pale men, tinted and turned round (the knights look at the other side).
+local SLATE = Color3.fromRGB(122, 158, 255) -- on boxwood 214, 184, 132 it gives about 102, 114, 132
+local function piece(name, scale, slate) -- one piece of the kit, standing nowhere yet
 	local kit = ReplicatedStorage:FindFirstChild("ChessMen")
 	local from = kit and kit:FindFirstChild(name)
 	if not from then
@@ -197,6 +200,10 @@ local function piece(name, scale) -- one piece of the kit, standing nowhere yet
 			c.Anchored, c.CanCollide, c.CanQuery, c.CanTouch = true, false, false, false
 			if scale then
 				c.Size, where = p.Size * scale, CF(where.Position * scale) * where.Rotation
+			end
+			if slate then
+				c.Material, c.MaterialVariant, c.Color = Enum.Material.SmoothPlastic, "", SLATE
+				where = CFrame.Angles(0, math.pi, 0) * where
 			end
 			parts[c] = where
 			c.Parent = model
@@ -225,7 +232,7 @@ local function squareAt(t, square) -- where a man on that square stands
 	return t.board.CFrame * CF((4.5 - file) * t.square, 0.01, (rank - 4.5) * t.square)
 end
 local function make(letter, scale) -- one man
-	local man = piece(NAMES[string.upper(letter)] .. (letter == string.upper(letter) and "W" or "B"), scale)
+	local man = piece(NAMES[string.upper(letter)] .. "W", scale, letter ~= string.upper(letter))
 	if man then
 		man.letter = letter
 	end

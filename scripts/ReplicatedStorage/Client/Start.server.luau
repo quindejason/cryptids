@@ -38,6 +38,7 @@ local Drag = require(Client:WaitForChild("Drag"))
 local Roll = require(Client:WaitForChild("Roll"))
 local Score = require(Client:WaitForChild("Score"))
 local Seen = require(Client:WaitForChild("Seen"))
+local Far = require(Client:WaitForChild("Far"))
 local Senses = require(Client:WaitForChild("Senses"))
 local Sounds = require(Client:WaitForChild("Sounds"))
 local Steamer = require(Client:WaitForChild("Steamer"))
@@ -120,6 +121,7 @@ RunService:BindToRenderStep("CryptidsSees", Enum.RenderPriority.Camera.Value + 8
 	Hud.edge = Odds.edge
 	Hud.lower = Warn.shown -- the sign has the middle, the news go below it
 	Seen.step()
+	Far.step()
 	Hud.step(dt)
 	Cues.step(dt)
 	Purse.step()

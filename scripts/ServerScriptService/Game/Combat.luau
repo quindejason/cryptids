@@ -39,6 +39,10 @@ end
 
 Combat.cast = cast
 
+local function after() -- how long a hit and a miss cost him, against so many (Config.Group)
+	return Config.group("After", State:GetAttribute("Survivors"))
+end
+
 -- Where a monster looks and bites from. One that swims walks along the bed, but its neck stands four studs out of the water.
 local function mouth(a)
 	local at = a.root.Position
@@ -233,7 +237,7 @@ local function startKill(c, s)
 		if not Combat.live then
 			return
 		end
-		c.attackAt = os.clock() + Config.Kill.Cooldown
+		c.attackAt = os.clock() + Config.Kill.Cooldown * after()
 		setReady(c, "AttackReadyAt", c.attackAt)
 		if again then
 			Combat.chance:take(c, s)
@@ -296,8 +300,8 @@ local function hurt(c, s, w)
 	s.slowUntil = 0
 	s.mods.hurt = { add = H.Boost, untilTime = now + H.BoostSeconds }
 	c.mods.pounce = nil
-	c.slowMissUntil = now + H.Slow
-	c.attackAt = now + H.Rest
+	c.slowMissUntil = now + H.Slow * after()
+	c.attackAt = now + H.Rest * after()
 	setReady(c, "AttackReadyAt", c.attackAt)
 	local id = c.char:GetAttribute("CryptidId")
 	Effect:FireAllClients("Hurt", c.char, s.char, Impact.aim(c.root, s.root, w and w.S, w and w.at, id))
@@ -350,8 +354,9 @@ end
 
 local KILL = { Cooldown = 0, Slow = 0 }
 local function missed(c) -- what a blow into the air costs it
-	KILL.Cooldown, KILL.Slow = Config.Kill.MissCooldown, Config.Kill.MissSlow
-	return Config.Cryptids[c.char:GetAttribute("CryptidId")].Miss or KILL
+	local m, k = Config.Cryptids[c.char:GetAttribute("CryptidId")].Miss, after()
+	KILL.Cooldown, KILL.Slow = (m and m.Cooldown or Config.Kill.MissCooldown) * k, (m and m.Slow or Config.Kill.MissSlow) * k
+	return KILL
 end
 
 -- A blow is no way to travel (Brady, 28 Dec 2026: the lunge was faster than walking). Whatever it has gained on its own legs with a blow into the air it stands
@@ -364,7 +369,7 @@ local function spent(c, S, now, m)
 	if from then
 		local took = now - from.t + (S.slide or 0)
 		local far = ((c.root.Position - from.at) * FLAT).Magnitude + (S.slide and 21 * S.slide / 2.4 or 0) -- the slide only begins now (Swings.slide)
-		local pace = Config.Cryptids[c.char:GetAttribute("CryptidId")].Speed
+		local pace = Config.Cryptids[c.char:GetAttribute("CryptidId")].Speed * Config.group("Pace", State:GetAttribute("Survivors"))
 		local whole = took + slow -- in this time it would have walked so far
 		local over = far + pace * 0.5 * slow - pace * Config.Kill.Travel * whole
 		if over > 0 then -- 0.5: how fast it is while slowed (Actors.step)

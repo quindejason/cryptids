@@ -61,7 +61,7 @@ function Lens.step(dt)
 	if closing then
 		want.dark, want.grain = 0.6, 0.16
 	elseif View.hunting() then
-		want.dark = 0.72
+		want.dark = survivor and 0.55 or 0.72 -- people see little enough
 		if Eyes.watching then
 			want.grain = 0.2
 		end
@@ -73,9 +73,10 @@ function Lens.step(dt)
 					Lens.near = 0
 				end
 			end
-			want.red = Lens.near * (0.2 + 0.16 * math.abs(math.sin(os.clock() * (2.4 + 2 * Lens.near))))
+			-- A warning at the edge, no curtain: it hid the monster it warned of (Brady's picture, 29 Dec 2026; before: 0.2 + 0.16 and 0.34 + 0.12)
+			want.red = Lens.near * (0.1 + 0.09 * math.abs(math.sin(os.clock() * (2.4 + 2 * Lens.near))))
 			if View.char():GetAttribute("Hurt") then -- the next hit kills
-				want.red = math.max(want.red, 0.34 + 0.12 * math.sin(os.clock() * 3.2))
+				want.red = math.max(want.red, 0.2 + 0.07 * math.sin(os.clock() * 3.2))
 			end
 			if (View.char():GetAttribute("ChilledUntil") or 0) > workspace:GetServerTimeNow() then
 				want.frost = 0.75
@@ -119,6 +120,8 @@ function Lens.step(dt)
 	local hit = survivor and alive and not closing and Lens.hitAt and (os.clock() - Lens.hitAt) / FLASH or 1
 	local flash = hit < 1 and (1 - hit) ^ 1.6 or 0
 	now.red = math.max(now.red, 0.95 * flash)
+	local wide = 1.35 - 0.35 * math.clamp((now.red - 0.28) / 0.3, 0, 1) -- the faint one keeps to the very edge, a hit and a kill come in all the way
+	red.Size, red.Position = UDim2.fromScale(wide, wide), UDim2.fromScale(0.5 - wide / 2, 0.5 - wide / 2)
 	red.ImageColor3 = Color3.fromRGB(120, 8, 4):Lerp(Color3.fromRGB(196, 16, 10), flash)
 	dark.ImageTransparency, frost.ImageTransparency, red.ImageTransparency = 1 - now.dark, 1 - now.frost, 1 - now.red
 	grain.ImageTransparency = 1 - now.grain

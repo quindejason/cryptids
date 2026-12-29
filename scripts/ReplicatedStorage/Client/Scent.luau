@@ -1,30 +1,38 @@
 --[[ Bigfoot's scent, on the screens (Game/Scent decides who left what, and when he may see it).
      For everybody near him: he sniffs, deep and through the nose, and his body does it (the move Sniff, if he has one).
-     For him alone: footprints where people walked. A sole and a heel each, left and right, turned the way they went and lying on whatever was walked on.
-     Warm and faint, like something that is still a little warmer than the ground: the fresher, the clearer. They come up one after the other in the
-     direction of the walk, so the trail runs away from him, and at the end they go the same way. A little steam rises from the freshest ones.
-     No part is made while he hunts: they wait in a pool, and the faintest one is used again when it is empty. ]]
+     For him alone: every footprint of the last 15 seconds, each survivor in a colour of their own that stays theirs for the whole round (Brady, 29 Dec 2026). Two things for it:
+       - a print: a sole and a heel, left and right, turned the way they went and lying on whatever was walked on. Up to NEAR studs, further away nobody could make one out
+       - a light: over every third step, small beside him and larger the further away it is, so that a trail on the other side of the map is a string of lights. They
+         shine through trees and houses (one Highlight for each colour, so seven at the most)
+     The fresher, the clearer. They come up one after the other in the direction of the walk, so the trail runs, and at the end they go the same way.
+     No part is made while he hunts: they wait in two pools. A phone has the same, with fewer prints. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 local Bodies = require(script.Parent.Bodies)
 local Sounds = require(script.Parent.Sounds)
 local Moves = require(ReplicatedStorage.Shared.Moves)
 local S = View.Config.Cryptids.Bigfoot.Second
 
-local ROOM = 160 -- prints at once, two parts each
-local SIZE = 18 -- bytes of each (Game/Scent.pack)
+local PRINTS = UserInputService.TouchEnabled and not UserInputService.KeyboardEnabled and 70 or 150 -- at once, two parts each
+local LIGHTS = 36 -- for each colour: 15 seconds at a sprint are 98 steps
+local SIZE = 20 -- bytes of each (Game/Scent.pack)
+local NEAR = 75
 local RUNS, RISE, GOES = 0.9, 0.35, 1.4 -- seconds: the trail runs from its oldest to its freshest print, one comes up, all are gone at the end
-local WARM, COLD = Color3.fromRGB(196, 122, 58), Color3.fromRGB(104, 74, 54)
 local SOLE, HEEL = Vector3.new(0.72, 0.1, 1.3), Vector3.new(0.56, 0.1, 0.64) -- slim, or they read as leaves
-local CLEAR, FAINT = 0.42, 0.9 -- how much one lets through: the freshest, and the oldest
+local AWAY = Vector3.new(0, -300, 0) -- where the lights wait: a Highlight also draws what can't be seen
+local CLEAR, FAINT = 0.12, 0.72 -- how much one lets through: the freshest, and the oldest
 
-local prints = {} -- { sole, heel, at, age, shows (os.clock) } or nothing in it: free
+local steps = {} -- what he knows of: { at, flat (CFrame), born, shows, color, id, print = one of prints, light = one of lights }
+local prints = {} -- { sole, heel, of = the step it shows }
+local lights = {} -- colour -> { { part, of, wide } }
+local glows = {} -- colour -> Highlight
 local ends, turn = 0, 0
-local folder, steam, puff
+local folder
 
-local function piece(size)
-	local p = View.make("Part", { Name = "Print", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Material = Enum.Material.Neon, Transparency = 1, Size = size }, folder)
+local function piece(name, size, parent)
+	local p = View.make("Part", { Name = name, Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, CastShadow = false, Material = Enum.Material.Neon, Transparency = 1, Size = size }, parent)
 	View.make("SpecialMesh", { MeshType = Enum.MeshType.Sphere }, p)
 	return p
 end
@@ -33,30 +41,58 @@ local function ready()
 		return
 	end
 	folder = View.make("Folder", { Name = "Scent" }, workspace)
-	for i = 1, ROOM do
-		prints[i] = { sole = piece(SOLE), heel = piece(HEEL) }
+	for i = 1, PRINTS do
+		prints[i] = { sole = piece("Print", SOLE, folder), heel = piece("Print", HEEL, folder) }
 	end
-	puff = View.make("Attachment", { Name = "ScentSteam" }, workspace.Terrain)
-	steam = View.make("ParticleEmitter", {
-		Texture = "rbxasset://textures/particles/smoke_main.dds", Color = ColorSequence.new(Color3.fromRGB(206, 160, 116)), LightInfluence = 0, LightEmission = 0.25, Rate = 0, Lifetime = NumberRange.new(1.1, 1.9),
-		Speed = NumberRange.new(0.5, 1.1), SpreadAngle = Vector2.new(16, 16), Rotation = NumberRange.new(0, 360), RotSpeed = NumberRange.new(-25, 25), EmissionDirection = Enum.NormalId.Top, Size = NumberSequence.new(0.5, 1.5),
-		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.25, 0.8), NumberSequenceKeypoint.new(1, 1) }),
-	}, puff)
+	for n, color in S.Colors do
+		local trail = View.make("Model", { Name = "Trail" }, folder)
+		lights[n] = {}
+		for i = 1, LIGHTS do
+			local part = piece("Light", Vector3.one * 0.3, trail)
+			part.Color, part.Position = color, AWAY
+			lights[n][i] = { part = part, wide = 0.3 }
+		end
+		glows[n] = View.make("Highlight", { FillColor = color, FillTransparency = 1, OutlineTransparency = 1, DepthMode = Enum.HighlightDepthMode.AlwaysOnTop, Adornee = trail }, trail)
+	end
 end
 
-local function drop(p)
-	p.shows, p.sole.Transparency, p.heel.Transparency = nil, 1, 1
+local function put(step) -- its print goes back
+	local p = step.print
+	if p then
+		step.print, p.of = nil, nil
+		p.sole.Transparency, p.heel.Transparency = 1, 1
+	end
 end
-
-local function take() -- an empty one, or the oldest
+local function drop(step)
+	put(step)
+	local l = step.light
+	if l then
+		step.light, l.of = nil, nil
+		l.part.Transparency = 1
+		l.part.Position = AWAY
+	end
+end
+local function free(pool, step)
 	local worst
-	for _, p in prints do
-		if not p.shows then
-			return p
-		elseif not worst or p.born < worst.born then
-			worst = p
+	for _, one in pool do
+		if not one.of then
+			worst = one
+			break
+		elseif not worst or one.of.born < worst.of.born then
+			worst = one
 		end
 	end
+	if worst.of then
+		if pool == prints then
+			if worst.of.born > step.born then
+				return nil -- all of them are fresher
+			end
+			put(worst.of)
+		else
+			drop(worst.of)
+		end
+	end
+	worst.of = step
 	return worst
 end
 
@@ -68,6 +104,12 @@ local function come(b, left)
 	ready()
 	local now = os.clock()
 	local first = now > ends
+	if first then
+		for _, step in steps do
+			drop(step)
+		end
+		table.clear(steps)
+	end
 	ends = now + left
 	for i = 0, buffer.len(b) // SIZE - 1 do
 		local o = i * SIZE
@@ -77,13 +119,19 @@ local function come(b, left)
 		local a = buffer.readu8(b, o + 14) / 256 * 2 * math.pi
 		local way = Vector3.new(math.sin(a), 0, math.cos(a))
 		local right = way:Cross(up).Unit -- along the slope, not into it
-		local age = buffer.readu8(b, o + 15) / 10
-		local flat = CFrame.fromMatrix(at + up * 0.03, right, up) * CFrame.Angles(0, buffer.readu8(b, o + 16) == 1 and -0.12 or 0.12, 0) -- toes out
-		local p = take()
-		p.at, p.born = at, now - age
-		p.shows = now + (first and RUNS * math.clamp(1 - age / S.Trail, 0, 1) or 0)
-		p.sole.CFrame, p.heel.CFrame = flat * CFrame.new(0, 0, -0.4), flat * CFrame.new(0, 0, 0.62)
-		p.sole.Transparency, p.heel.Transparency = 1, 1
+		local age, color, id = buffer.readu8(b, o + 15) / 10, buffer.readu8(b, o + 17), buffer.readu16(b, o + 18)
+		if not lights[color] then
+			continue
+		end
+		local step = {
+			at = at, born = now - age, color = color, id = id,
+			flat = CFrame.fromMatrix(at + up * 0.03, right, up) * CFrame.Angles(0, buffer.readu8(b, o + 16) == 1 and -0.12 or 0.12, 0), -- toes out
+			shows = now + (first and RUNS * math.clamp(1 - age / S.Trail, 0, 1) or 0),
+		}
+		table.insert(steps, step)
+		if id % 3 == 0 then
+			step.light = free(lights[color], step)
+		end
 	end
 end
 
@@ -104,6 +152,13 @@ end
 ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Effect").OnClientEvent:Connect(function(name, a, b)
 	if name == "Prints" then
 		come(a, b)
+	elseif name == "PrintsGone" then -- they went into hiding: the last steps to it, from number b on
+		local now = os.clock()
+		for _, step in steps do
+			if step.color == a and step.id >= b then
+				step.gone = step.gone or now
+			end
+		end
 	elseif name == "Sniff" then
 		sniffs(a)
 	elseif name == "Cancel" and sniff and sniff[1] == a then
@@ -112,7 +167,6 @@ ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Effect").OnClientEvent:C
 	end
 end)
 
-local breathed = 0
 RunService.RenderStepped:Connect(function()
 	if not folder then
 		if View.hunting() and View.role() == "Cryptid" and View.State:GetAttribute("Cryptid") == "Bigfoot" then
@@ -122,37 +176,64 @@ RunService.RenderStepped:Connect(function()
 	end
 	local now = os.clock()
 	local on = now < ends + GOES and View.phase() == "Hunt" and View.role() == "Cryptid" and View.alive()
+	if not on and #steps == 0 then
+		return
+	end
 	turn = (turn + 1) % 3 -- a third of them in each frame
-	local fresh
-	for i, p in prints do
-		if not p.shows then
-			continue
-		end
-		local age = (now - p.born) / S.Trail
-		if not on then
-			drop(p)
-			continue
-		end
-		if now > p.shows + RISE and age < 0.6 and now < ends and math.random() < 0.2 and (not fresh or p.born > fresh.born) then
-			fresh = p
-		end
-		if i % 3 == turn then
-			local old = math.clamp(age, 0, 1)
-			local here = math.clamp((now - p.shows) / RISE, 0, 1)
-			local gone = math.clamp((now - ends - (GOES - 0.6) * (1 - old)) / 0.6, 0, 1) -- the oldest go first
-			local seen = here * (1 - gone) * math.clamp((1.35 - age) * 3, 0, 1)
-			local t = 1 - (1 - (CLEAR + (FAINT - CLEAR) * old ^ 0.8)) * seen
-			local color = WARM:Lerp(COLD, old)
-			p.sole.Transparency, p.heel.Transparency, p.sole.Color, p.heel.Color = t, t, color, color
-			if gone >= 1 or age > 1.35 then
-				drop(p)
-			end
+	local eye = workspace.CurrentCamera.CFrame.Position
+	local shine = 0 -- how strong the lights are behind things
+	if on then
+		shine = math.clamp((ends + GOES - 0.3 - now) / 0.8, 0, 1)
+	end
+	for _, glow in glows do
+		local t = 1 - 0.62 * shine
+		if math.abs(glow.FillTransparency - t) > 0.02 or shine == 0 and glow.FillTransparency < 1 then
+			glow.FillTransparency = t
 		end
 	end
-	if fresh and now - breathed > 0.14 then
-		breathed = now
-		puff.WorldPosition = fresh.at + Vector3.new(0, 0.15, 0)
-		steam:Emit(1)
+	for i = #steps, 1, -1 do
+		local step = steps[i]
+		if on and i % 3 ~= turn then
+			continue
+		end
+		local age = (now - step.born) / S.Trail
+		local old = math.clamp(age, 0, 1)
+		local gone = math.clamp((now - ends - (GOES - 0.6) * (1 - old)) / 0.6, 0, 1) -- the oldest go first
+		if step.gone then
+			gone = math.max(gone, math.clamp((now - step.gone) / 0.4, 0, 1))
+		end
+		local seen = math.clamp((now - step.shows) / RISE, 0, 1) * (1 - gone) * math.clamp((1 - age) * S.Trail, 0, 1)
+		if not on or gone >= 1 or age >= 1 then
+			drop(step)
+			steps[i] = steps[#steps]
+			steps[#steps] = nil
+			continue
+		end
+		local far = (step.at - eye).Magnitude
+		local t = 1 - (1 - (CLEAR + (FAINT - CLEAR) * old ^ 0.8)) * seen
+		if far < NEAR and not step.print then
+			local p = free(prints, step)
+			if p then
+				step.print = p
+				p.sole.CFrame, p.heel.CFrame = step.flat * CFrame.new(0, 0, -0.4), step.flat * CFrame.new(0, 0, 0.62)
+				p.sole.Color, p.heel.Color = S.Colors[step.color], S.Colors[step.color]
+			end
+		elseif step.print and far > NEAR + 8 then
+			put(step)
+		end
+		if step.print then
+			step.print.sole.Transparency, step.print.heel.Transparency = t, t
+		end
+		local l = step.light
+		if l then -- as large on the screen far away as near, and an old one is smaller: a Highlight has only one strength
+			local wide = math.clamp(far * 0.0085, 0.28, 3.2) * (1.1 - 0.6 * old) * math.max(seen, 0.02)
+			if math.abs(wide - l.wide) > 0.08 * l.wide then
+				l.wide = wide
+				l.part.Size = Vector3.one * wide
+			end
+			l.part.Position = step.at + Vector3.new(0, 0.7 + wide * 0.8, 0)
+			l.part.Transparency = math.min(t, 0.98)
+		end
 	end
 end)
 
