@@ -5,7 +5,7 @@ All uploaded and approved by Roblox on 29 Dec 2026, 03:54 ET. For a new file: wr
 
 | Name | File | Asset id |
 |---|---|---|
-| ArchiveSigns | `ArchiveSigns.glb` | 120063971244221 |
+| ArchiveSigns | `ArchiveSigns.glb` | 105626073459237 |
 | HandLamps | `HandLamps.glb` | 99486886307189 |
 | Jar | `Jar.glb` | 134650611985571 |
 | GraveLantern | `GraveLantern.glb` | 79454528111487 |

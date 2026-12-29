@@ -128,6 +128,7 @@ Files.Signs = {
 	Group = { Title = "JOIN THE GROUP", Live = true, Ask = "Join the group" },
 	Like = { Title = "LEAVE A LIKE", Line = "IF YOU HAD FUN" }, -- it only asks: no reward and no pressure
 	Plus = { Title = "ROBLOX PLUS", Line = "FREE PRIVATE SERVER", Small = "FOR MEMBERS", Ask = "See Roblox Plus" },
+	Chess = { Title = "PLAY CHESS", Line = "OR FOUR IN A ROW", Small = "ALONE OR TOGETHER" }, -- Brady, 29 Dec 2026: "advertise that u can play chess". The house plays for an empty chair (Game/Hall)
 }
 
 function Files.of(id)

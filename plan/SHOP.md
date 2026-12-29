@@ -29,7 +29,8 @@ A round pays about 60 to 80 Evidence, so the dearest is eight to ten rounds away
 
 ## In the odds menu at the left
 - **Four boosts:** 5, 15, 39, 99 Robux ([`MONSTER-ODDS.md`](MONSTER-ODDS.md)). They follow you to every server until you have been the monster; then it starts at 5 again.
-- **A second monster, 299 Robux, next round only.** `Config.Pack.Selling = false` until whole rounds with two monsters were played on every map.
+- **Pick your monster, 299 Robux (our price), a pass, for good** (Brady, 29 Dec, 04:07 ET: *"on the odds menu area it should have a button liek pick your monster and if you click it it prompts u to buy the gamepass and if u own it u get a menu that lets u pick, but also put it in the Robux shop as a gamepass"*). The six monsters of the draw and Random, which stays free and is what everybody begins with. It changes nothing about how often you are the monster. In the shop it is the first card among the monsters.
+- **A second monster: scrapped for now** (Brady, 29 Dec, 04:06 ET: "its rly hard to implement"). Its product stays off sale. All of the code: commit `45f06e13`.
 
 ## The group's sign in the lobby
 Walk up and click it, or press the key: Roblox's own question. **100 Evidence** (was 50; enough for the first light at once) **and 1.5 times the tickets until you have been the monster, once for each account.** The sign says both, with your real odds before and after.

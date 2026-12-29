@@ -108,8 +108,8 @@ local function way(parent, e, y) -- one way in: its picture, its words, its key
 	end)
 	return { button = b, cap = cap, setKey = setKey, page = e[1], key = e[3] }
 end
-local function big(e, x, y) -- one of the four: 72 of picture. Under the mouse it comes nearer, pressed it gives
-	local b = View.make("TextButton", { Name = e[1], Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(128, 124) }, panel)
+local function big(e, x, y, on) -- one of the four, or a choice on another card: 72 of picture. Under the mouse it comes nearer, pressed it gives
+	local b = View.make("TextButton", { Name = e[1], Text = "", AutoButtonColor = false, BackgroundTransparency = 1, Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(128, 124) }, on or panel)
 	local sign = View.icon(b, e[4], 76, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(64, 44) })
 	local near = View.make("UIScale", {}, sign)
 	local text = View.say(b, 23, { Position = UDim2.fromOffset(0, 88), Size = UDim2.new(1, 0, 0, 30), TextWrapped = false, Text = e[2] })
@@ -149,17 +149,17 @@ View.frame(peek, { Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = View.Bone, B
 local peekWay = way(peek, { "Cases", "Case file", "C", "Folder" }, 4)
 -- Whoever came while a round ran is not in it. They choose, at once and whenever they like: watch it, or walk the hall (Brady, 28 Dec:
 -- "a clear choice at once: watch the round, or do things there"). View.hall = true is the hall: Client/View.hunting says no then.
-local toHall = way(peek, { "Hall", "Walk the hall", "X", "Run" }, 37) -- while they watch
-local toRound = way(panel, { "Round", "Watch the round", "B", "Eye" }, 378) -- while they walk the hall
-local lateCard = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromOffset(520, 150), Visible = false }))
+local toHall = way(peek, { "Hall", "Back to the lobby", "X", "Run" }, 37) -- while they watch
+-- While they walk the hall, the way to the round is a large eye on the waiting card (Client/Hud asks Purse.canWatch and calls Purse.watch): as a small
+-- line under the entries nobody saw it (Brady, 29 Dec 2026: "make sure it's clear u can spectate while in the lobby and waiting")
+local lateCard = scaled(View.frame(gui, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.fromOffset(520, 262), Visible = false }))
 View.shade(View.frame(lateCard, { Size = UDim2.fromScale(1, 1) }), "Both", 30, 0.05)
 View.say(lateCard, 32, { Position = UDim2.fromOffset(0, 12), Size = UDim2.new(1, 0, 0, 38), TextWrapped = false, Text = "A round is running" })
 View.tag(lateCard, 15, { Position = UDim2.fromOffset(0, 52), Size = UDim2.new(1, 0, 0, 18), TextTransparency = 0.3, TextWrapped = false, Text = "YOU ARE IN THE NEXT ONE" })
 View.frame(lateCard, { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 80), Size = UDim2.fromOffset(300, 1), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.6 })
-local cardWatch = way(lateCard, { "Round", "Watch it", "Z", "Eye" }, 96)
-local cardHall = way(lateCard, { "Hall", "Walk the hall", "X", "Run" }, 96)
-cardWatch.button.Position, cardHall.button.Position = UDim2.fromOffset(48, 96), UDim2.fromOffset(280, 96)
-cardWatch.button.Size, cardHall.button.Size = UDim2.fromOffset(200, 40), UDim2.fromOffset(220, 40)
+local cardWatch = big({ "Round", "Watch", "Z", "Eye" }, 96, 94, lateCard)
+local cardHall = big({ "Hall", "Lobby", "X", "Run" }, 296, 94, lateCard)
+View.tag(lateCard, 16, { Position = UDim2.fromOffset(260, 224), Size = UDim2.fromOffset(200, 22), TextTransparency = 0.25, TextWrapped = false, Text = "Chess and four in a row" })
 local chosen, lateFor = false, 0 -- have they chosen this round, and for how long they have been late
 local function choose(hall)
 	chosen, View.hall = true, hall
@@ -173,10 +173,19 @@ local function choose(hall)
 		GuiService.SelectedObject = nil
 	end
 end
-for _, c in { { cardWatch, false }, { cardHall, true }, { toHall, true }, { toRound, false } } do
+for _, c in { { cardWatch, false }, { cardHall, true }, { toHall, true } } do
 	c[1].button.Activated:Connect(function()
 		choose(c[2])
 	end)
+end
+
+function Purse.canWatch() -- they walk the hall while a round runs
+	return View.hall == true and View.round()
+end
+function Purse.watch()
+	if Purse.canWatch() then
+		choose(false)
+	end
 end
 
 -- The looks: a page of the file, lying on the hall
@@ -1329,9 +1338,10 @@ for _, e in ENTRIES do -- Z, X, C: side by side under the left hand, free in the
 end
 local backAction = View.make("InputAction", { Name = "Round" }, context) -- from the hall back to the round that is running
 View.make("InputBinding", { KeyCode = Enum.KeyCode.B }, backAction)
+View.make("InputBinding", { KeyCode = Enum.KeyCode.DPadUp }, backAction)
 backAction.Pressed:Connect(function()
-	if toRound.button.Visible and not open and not UserInputService:GetFocusedTextBox() then
-		choose(false)
+	if not open and not Hall.busy and not UserInputService:GetFocusedTextBox() then
+		Purse.watch()
 	end
 end)
 local padAction = View.make("InputAction", { Name = "File" }, context) -- a gamepad has one button for the file, the pages are chosen in it
@@ -1454,7 +1464,7 @@ Players.PlayerRemoving:Connect(function(p)
 	end
 end)
 
-local hallAt = os.clock()
+local hallAt, toldAt = os.clock(), 0
 function Purse.step()
 	local phase = View.phase()
 	local now = os.clock()
@@ -1464,6 +1474,12 @@ function Purse.step()
 	lateFor = late and lateFor + dt or 0
 	if not late then
 		chosen, View.hall = false, false
+	elseif (Players.LocalPlayer:GetAttribute("InHall") == true) ~= (View.hall == true) and now - toldAt > 0.5 then -- the server loads the world round their body, or round the map (Game/Round)
+		toldAt = now
+		local hall = ReplicatedStorage.Remotes:FindFirstChild("Hall")
+		if hall then
+			hall:FireServer("Walk", View.hall == true)
+		end
 	end
 	local lobby = mine ~= nil and (phase == "Waiting" or phase == "Countdown" or View.hall == true)
 	local watch = mine ~= nil and View.hunting() and Eyes.watching ~= nil and not View.menu -- caught, or come too late: they may read while they wait
@@ -1480,10 +1496,9 @@ function Purse.step()
 		GuiService.SelectedObject = cardWatch.button
 	end
 	lateCard.Visible = lateAsk
-	toHall.button.Visible, toRound.button.Visible = late and chosen, View.hall == true
+	toHall.button.Visible = late and chosen
 	peek.Size = UDim2.fromOffset(250, toHall.button.Visible and 74 or 41)
-	panel.Size = UDim2.fromOffset(264, View.hall and 416 or 372)
-	for _, w in { toHall, toRound, cardWatch, cardHall } do
+	for _, w in { toHall, cardWatch, cardHall } do
 		w.cap.Visible = not View.touch() and not pad
 		w.setKey(w.key)
 	end

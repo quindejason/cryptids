@@ -4,7 +4,7 @@
        Ids.pic("EmberFur")     "rbxassetid://..." or "" ]]
 local Ids = {
 --BEGIN
-	ArchiveSigns = 120063971244221, -- ArchiveSigns.glb
+	ArchiveSigns = 105626073459237, -- ArchiveSigns.glb
 	HandLamps = 99486886307189, -- HandLamps.glb
 	Jar = 134650611985571, -- Jar.glb
 	GraveLantern = 79454528111487, -- GraveLantern.glb

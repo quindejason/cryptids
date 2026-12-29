@@ -74,8 +74,9 @@ def ring(s, at, axis, r, thick, strip, sides=18, around=6, squash=1.0, arc=1.0, 
     s.tube(q, thick, strip, around, caps=arc < 1, squash=squash, side=axis)
 
 
-def lathe(s, at, axis, profile, strip, sides=14, scale=None):
-    """A turned piece: profile = [(distance along axis, radius), ...]. Round where the profile bends gently, sharp where it turns by more than 50 degrees."""
+def lathe(s, at, axis, profile, strip, sides=14, scale=None, caps=True):
+    """A turned piece: profile = [(distance along axis, radius), ...]. Round where the profile bends gently, sharp where it turns by more than 50 degrees.
+    caps=False: a ring you can look through, its ends stay open."""
     axis, at = unit(axis), V(*at)
     a = np.cross(axis, (0, 0, 1) if abs(axis[2]) < .9 else (1, 0, 0))
     a = unit(a)
@@ -107,7 +108,7 @@ def lathe(s, at, axis, profile, strip, sides=14, scale=None):
                 fs.append(f if g @ (nrm[f[0]] + nrm[f[2]]) > 0 else f[::-1])
             s.add(pts, nrm, fs, [tuple((q[i][0] if j <= sides else q[i + 1][0], v) for j in f) for f in fs])
         for p, way in ((q[0], -1), (q[-1], 1)):
-            if p[1] > .02:
+            if caps and p[1] > .02:
                 pts = ring(p)[:-1]
                 n = axis * way * (1 if q[-1][0] >= q[0][0] else -1)
                 g = np.cross(pts[1] - pts[0], pts[2] - pts[0])

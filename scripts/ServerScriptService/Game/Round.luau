@@ -78,6 +78,13 @@ local function join(player)
 			end
 		end)
 	end)
+	-- Whoever came while a round runs and walks the hall: with the map as the middle of what is loaded, their own body far from it stands still like a
+	-- post (seen with Skip, 28 Dec 2026). InHall is their choice (Client/Purse, through Game/Hall)
+	player:GetAttributeChangedSignal("InHall"):Connect(function()
+		if watchPoint and not Actors.byPlayer(player) then
+			player.ReplicationFocus = not player:GetAttribute("InHall") and watchPoint or nil
+		end
+	end)
 	while player.Parent and player.Presence ~= Enum.PlayerPresence.Connected do
 		player:GetPropertyChangedSignal("Presence"):Wait()
 	end
@@ -544,6 +551,7 @@ function Round.playOne()
 	watchPoint = nil
 	for _, p in Players:GetPlayers() do
 		p.ReplicationFocus = nil
+		p:SetAttribute("InHall", nil)
 	end
 	for _, p in Players:GetPlayers() do
 		if ready[p] then

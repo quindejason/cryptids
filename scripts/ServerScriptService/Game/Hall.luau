@@ -31,7 +31,7 @@
      Roblox's rules allow). Joining the group gives Evidence and a boost of the odds, once ever: Game/Odds looks it up and gives both.
      Nobody can read a like, so that notice only asks. The third one shows Roblox's own membership and gives nothing.
 
-     Remotes.Hall, from a screen: "Sit", seat    "Up"    "Move", from, to (chess) or "Move", column (four in a row)    "Plus"    "Knock", glass    "Type", typewriter
+     Remotes.Hall, from a screen: "Sit", seat    "Up"    "Move", from, to (chess) or "Move", column (four in a row)    "Plus"    "Knock", glass    "Type", typewriter    "Walk", true or false
                    to a screen:   "Knock", where, is it the answer      "Type", where, the UserId of who types
                    to a screen:   "Up" (get up now: a round begins) ]]
 local CollectionService = game:GetService("CollectionService")
@@ -411,6 +411,12 @@ function asks.Type(player, part) -- the typewriter: one line at a time
 	end
 	glass[part] = now
 	remote:FireAllClients("Type", part.Position, player.UserId)
+end
+
+function asks.Walk(player, hall) -- came while a round runs: do they walk the hall (true) or watch it? Game/Round loads the world accordingly
+	if not Actors.byPlayer(player) then
+		player:SetAttribute("InHall", hall == true or nil)
+	end
 end
 
 -- The notices. The group's own is Game/Odds' business: its Evidence and its boost come together, once ever.

@@ -1,7 +1,7 @@
 # Everything sold for Robux: the products on Roblox, and how they go on sale
 **bradyf81's Claude (shop and menus), 29 Dec 2026, 02:40 ET.** Brady, 29 Dec, 01:34 ET: *"Make sure the dev products and robux prodcuts are updated too with our current stuff."* This page is the list that counts for ids, prices and on or off sale. What each item is: [`SHOP.md`](SHOP.md), [`MONSTER-ODDS.md`](MONSTER-ODDS.md).
 
-**Check it yourself, no login needed:** `python3 tools/products_check.py` asks Roblox about every id in the code: right product, right game, right price, icon, on or off sale. Last run 29 Dec, 02:30 ET: all 20 right, all 20 off sale.
+**Check it yourself, no login needed:** `python3 tools/products_check.py` asks Roblox about every id in the code: right product, right game, right price, icon, on or off sale. Last run 29 Dec, 05:02 ET: all 21 right, all 21 off sale.
 
 | Product | Id | Price | Now | Goes on sale |
 |---|---|---|---|---|
@@ -24,7 +24,8 @@
 | All six monsters | 3755025094 | 799 | off | same, once all six looks are in |
 | Three odd lights | 3755025433 | 449 | off | same |
 | Every last moment | 3755025683 | 349 | off | same |
-| Second monster | 3755025911 | 299 | off | later: whole rounds with two monsters first, then `Config.Pack.Selling = true` |
+| Pick your monster (a **pass**) | 2134501775 | 299 (our price) | off | the publish that has it, with `Config.Choice.Selling = true` |
+| Second monster | 3755025911 | 299 | off | not at all for now (Brady, 29 Dec, 04:06 ET) |
 | Boost Odds (the old one) | 3752773449 | 29 | **on** | goes off. No server since version 683 offers it |
 | 2x Odds (a pass) | 2133730767 | 399 | off | never again (Brady, 28 Dec) |
 | Private server | | 99 a month | **on** | stays |

@@ -12,7 +12,12 @@ Goes into the game tonight, together with everything else that is new (Brady, 29
 3. **Then the items.** Everything is uploaded (`plan/SHOP-UPLOADS.md`) and the ids are in the scripts. Once in Edit: `return require(game.ServerStorage.CinemaBuilders.ShopThings:Clone())()`. It puts in the signs, lights, endings and all six looks, and says for each whether it worked. `ReplicatedStorage/Cinema/Acts` must exist. Look at each look from 40, 60 and 100 studs next to the free one. Check in the shop's window that the scarecrow's crow turns its head there.
 4. Clips for Brady. He hasn't judged the scarecrow or the new eels yet.
 5. Pull request, **squash merge** (ten older commits carry a private address). Then hand over to the max quality Claude, who is the only one to change the shared place.
-6. **Not tonight** (coordinator, 03:50 ET): the second monster: whole in commit `45f06e1346991f212b53a79acdfc993e769cb524`. Restore it after step 5 and join it with the tickets change in `Game/Odds`; `Client/Start` there lacks `local Menu = require(Client:WaitForChild("Menu"))`. Sell it only after whole rounds with two monsters.
+6. **The second monster is scrapped for now** (Brady, 29 Dec, 04:06 ET). It is whole in commit `45f06e1346991f212b53a79acdfc993e769cb524`.
+
+## Added at 05:10 ET, to be tested with the rest
+- **Pick your monster** (`Client/Choice`, `Client/Menu`, `Game/Choice`, a card in `Client/Purse`; `tools/choice_test.py`): the row without the pass opens Roblox's window, with the pass the page; the shop's card likewise ("Pick one"). In Studio, while `Config.Choice.Selling` is false, a press on the price gives it for nothing until you leave. Outside Studio the row and the card aren't there until it is for sale.
+- **Watching a round from the lobby:** the waiting card stays while a round runs, with a large eye, "Watch" (B, cross up on a gamepad). The first question to whoever comes late has two large pictures. **Test with streaming on** (`workspace.StreamingEnabled = true` in Edit): whoever chose the lobby must be able to walk (`InHall`, `Game/Round`), and see people again after "Watch".
+- **A fourth sign, PLAY CHESS** (`HallSigns`, kit uploaded again: 105626073459237), and a line on the waiting card.
 
 ## Waits for Brady
 - Whether the four odds boosts go on sale before the next publish. Nothing goes on sale without his yes. Steps: `plan/ROBUX-PRODUCTS.md`.

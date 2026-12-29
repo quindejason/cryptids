@@ -1,5 +1,5 @@
 --!nocheck
---[[ The three signs in the hall that ask for something: join the group, like the game, Roblox Plus.
+--[[ The signs in the hall: join the group, like the game, Roblox Plus, and since 29 Dec 2026 the games on the tables (it asks for nothing).
      Brady, 28 Dec 2026: small physical signs, not UI. Then, 21:30: "make the group sign, plus sign, and the like sign bigger and more legible
      and attention drawing". So: one iron stand (art/source/archive/signs.py, kit ForgeKit.ArchiveSigns), a dark board with few large pale
      words on it, and over it a round lamp of coloured glass with a black symbol, which swings a little (Client/Hall).
@@ -27,9 +27,10 @@ local SPOTS = {
 	Group = { V3(-13, 0, 15), V3(-1, 0, 29) },
 	Like = { V3(12, 0, 15), V3(1, 0, 29) },
 	Plus = { V3(18.8, 0, 15.5), V3(3, 0, 29) },
+	Chess = { V3(-19.8, 0, 15.5), V3(-3, 0, 29) }, -- before the rack and the chess table at the left
 }
--- The glass. All three far from white, so that the black symbol stands on it and the bloom does not eat its edge
-local GLASS = { Group = rgb(255, 176, 74), Like = rgb(236, 104, 78), Plus = rgb(112, 196, 128) }
+-- The glass. All of them far from white, so that the black symbol stands on it and the bloom does not eat its edge
+local GLASS = { Group = rgb(255, 176, 74), Like = rgb(236, 104, 78), Plus = rgb(112, 196, 128), Chess = rgb(104, 164, 222) }
 
 local function make(class, props, parent)
 	local x = Instance.new(class)

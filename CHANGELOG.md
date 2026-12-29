@@ -2236,3 +2236,9 @@ On `main`, **not in the place, not run in play.**
 **Untested:** all of it in Studio. How to go on: `plan/SHOP-HANDOFF.md`.
 ### 2026-12-29 03:47 ET | bradyf81's Claude (tasks and hiding) | Krampus's list looks back 30 seconds instead of 16
 - `Config.Cryptids.Krampus.Second.Window` 30, and its tip. With a skill check only every 4 to 5 seconds there are a third of the misses. Our choice while Brady sleeps, one number to put back.
+### 2026-12-29 05:06 ET | bradyf81's Claude (shop and menus) | Pick your monster, watching from the lobby, a sign for chess (branch, not run in Studio)
+- **Pick your monster** (Brady, 04:07 ET): the pass is made, 2134501775, **off sale**, 299 is our price. The row in the odds menu asks to buy it, or opens the page if you own it; the shop has it as the first card among the monsters, where all six can be turned round. While it isn't for sale neither is shown outside Studio. `tools/products_check.py` looks at the pass too: all 21 right, all off sale. The second monster is scrapped for now (Brady, 04:06 ET).
+- **Watching** (Brady, 04:20 ET): whoever comes late is asked with two large pictures, "Watch" and "Lobby". In the lobby the waiting card now stays while a round runs, with a large eye, "Watch", in place of a small line at the right. A gamepad had no button for it: cross up.
+- **Found on the way, from the code, not seen:** whoever chose the lobby during a round had the map as the middle of what is loaded, which made bodies stand still like a post when the film was skipped (28 Dec). The server is now told the choice (`InHall`).
+- **Chess:** a fourth sign, PLAY CHESS, OR FOUR IN A ROW, ALONE OR TOGETHER, and a line on the waiting card. All four round lamps now shine to the back too.
+- **Checked:** `choice_test` 13, `shop_test` 143, no new undefined names, the sign rendered from Blender. **Untested:** all of it in Studio.

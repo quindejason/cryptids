@@ -1,7 +1,7 @@
-# signs.py : the three signs of the lobby that ask for something (Brady, 28 Dec 2026, 21:30: "make the group sign, plus sign, and the like sign bigger and
+# signs.py : the signs of the lobby that ask for something (Brady, 28 Dec 2026, 21:30: "make the group sign, plus sign, and the like sign bigger and
 # more legible and attention drawing"). They replace the small Placard of games.py.
 #   b.sh archive/signs.py look [names]     pictures            b.sh archive/signs.py     ArchiveSigns.glb, ArchiveSignsNotes.luau
-# One stand for all three: two iron posts, a dark board that is written on in the game (mark "card"), a hoop over it. In the hoop hangs a round lamp of
+# One stand for all of them: two iron posts, a dark board that is written on in the game (mark "card"), a hoop over it. In the hoop hangs a round lamp of
 # coloured glass with a black iron symbol on both its faces. The lamp is a prop of its own, (0, 0, 0) = the hook it hangs from (mark "hook" of the
 # stand): Client/Hall lets it swing. Dark board and pale letters, because pale paper washes out in the hall's light.
 import sys, os
@@ -52,7 +52,7 @@ def lamp(s):
     c = -.3 - R
     ring(s, (0, 0, -.07), (1, 0, 0), .08, .026, BRASSD, 10, 5)
     lathe(s, (0, 0, -.34), UP, [(0, .2), (.05, .17), (.1, .09), (.2, .05)], BRASS, 9)
-    lathe(s, (0, .19, c), OUT, [(0, R - .16), (.02, R - .02), (.08, R + .04), (.3, R + .04), (.36, R - .02), (.38, R - .16), (.33, R - .17)], BRASS, 28)   # the rim
+    lathe(s, (0, .19, c), OUT, [(0, R - .16), (.02, R - .02), (.08, R + .04), (.3, R + .04), (.36, R - .02), (.38, R - .16), (0, R - .16)], BRASS, 28, caps=False)   # the rim
     for y, n in ((-.15, OUT), (.15, -OUT)):
         lathe(s, (0, y, c), n, [(0, R - .14), (.025, R * .6), (.035, .002)], GLOW, 28)
     for i in range(12):                                                                           # rivets round the rim
@@ -126,6 +126,34 @@ def SignPlus():
         s.box((1.56, .14, .5), o + m @ V(0, -.02, 0), BLACKI, m, cut=.05)
         for e in (-1, 1):
             s.box((.5, .14, .56), o + m @ V(0, -.02, e * .5), BLACKI, m, cut=.05)
+    faces(s, c, draw)
+    return h.shapes()
+
+
+KNIGHT = [(-.74, -1.0), (.74, -1.0), (.74, -.78), (.58, -.7), (.5, -.56), (.58, -.3), (.64, 0), (.61, .3), (.5, .58), (.32, .78), (.14, .88), (.06, 1.1), (-.06, .86), (-.24, .74),
+          (-.42, .52), (-.62, .26), (-.84, .04), (-.88, -.1), (-.78, -.24), (-.62, -.25), (-.46, -.13), (-.24, -.1), (-.04, -.06), (-.14, -.28), (-.36, -.46), (-.5, -.6), (-.58, -.7), (-.74, -.78)]
+
+
+@prop
+def SignChess():
+    """A knight, for the tables with a game on them (Brady, 29 Dec 2026: "advertise that u can play chess")."""
+    from mathutils.geometry import tessellate_polygon
+    h = House("SignChess", 224); s = h.s
+    c = lamp(s)
+    k = .97
+    tris = tessellate_polygon([[(x, z, 0) for x, z in KNIGHT]])
+    def draw(m, o):
+        at = lambda i, y: o + m @ V(KNIGHT[i][0] * k, y, KNIGHT[i][1] * k - .03)
+        def work():
+            for t in tris:
+                poly(s, [at(i, -.09) for i in t], m @ OUT, BLACKI)
+            for i in range(len(KNIGHT)):
+                j = (i + 1) % len(KNIGHT)
+                e = at(j, 0) - at(i, 0)
+                poly(s, [at(i, -.09), at(j, -.09), at(j, .03), at(i, .03)], np.cross(e, m @ OUT) * -1, BLACKI)
+        s._one(work)
+        lathe(s, o + m @ V(-.3, -.085, .36), m @ OUT, [(0, .1), (.02, .085), (.024, .002)], GLOW, 12)      # its eye: the light comes through
+        s.tube([o + m @ V(x, -.085, z) for x, z in ((.16, .62), (.34, .36), (.4, .06), (.36, -.24))], [.022, .03, .03, .02], GLOW, 5)      # and one line of the mane
     faces(s, c, draw)
     return h.shapes()
 
