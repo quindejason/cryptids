@@ -2032,3 +2032,9 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 
 ### 2026-12-29 00:53 ET | bradyf81's Claude (max quality) | The game's page has a new title and description, by Brady
 - Read from Roblox: title "[EL SILBÓN] Who's Hunting You Tonight?", description as in `method/PUBLISHING.md`, saved 00:49 ET. It fits 682 and 683. The text I had prepared at 00:48 is out, it isn't needed.
+
+## 2026-12-29 01:05 ET: the real legends in the case files (bradyf81's Claude, case files; not run in Studio)
+- **Asked for by Brady**, 29 Dec: "Make sure case files show the real life story or lore of a mosnter and pretty detailed too", "not too wordy but enogyh to give ppl smth to look at".
+- **New first leaf THE LEGEND** in every file: the story, a map, three or four dates, what somebody said, one thing to tell a friend, what of it is in our game, and a stamp for what kind of story it is. New: `Shared/Legends` (words), `Client/Legend` (page), `art/ui/legend_maps.py` and `.png`. Changed: the reader in `Client/Purse`, one line in `Shared/Art` (`LegendMaps`, empty until the picture is uploaded). Sources for every line: `plan/CASE-FILE-LEGENDS.md`.
+- **The Skinwalker had no written file at all** (its page showed one red line and the names of its abilities): `Files.Double` added, after `plan/our-four/5b` and `method/builds/skinwalker-tasks.md`.
+- **Looked at outside Studio** with the new `tools/filepage/run.py`: all six legends at 1920 x 1080, 844 x 390 and 666 x 374, the Skinwalker's other leaves, and a monster without a legend. On PC all fits, on a phone the leaf scrolls by about half its height. **Not tried:** Studio, a real phone, gamepad, the page while watching a round.
