@@ -389,13 +389,13 @@ Config.Cryptids.ElSilbon = {
 	Second = { Name = "Chilling Whistle", Short = "Whistle", Icon = "Call", Cooldown = 30, Windup = 0.9, Pace = 0.7, Range = 38, Wave = 60, Slow = 3, Stand = 0.3,
 		Tip = "A cold whistle. Whoever is close and out in the open is slowed for three seconds" },
 	Whistle = 8, -- seconds. He makes no other sound, and he can't hold it back
-	Sense = "You whistle every eight seconds. They hear from which side, never how close you are.",
-	Case = "He whistles seven notes. They sound the same from across the village and from right behind you.",
+	Sense = "You whistle every eight seconds. The closer you are, the fainter they hear it.",
+	Case = "He whistles seven notes. If they sound close, he is far away.",
 	Win = "They buried his father and gave him back his whistle. He counted once more, and one was missing.",
 	Lose = "In the morning there was a new sack of bones to count.",
 	Closing = 10.5, -- seconds of the closing film: Client/Closings/ElSilbon
 	Deed = true, -- nobody leaves, he is driven out: the end screen says "survived", not "escaped"
-	Film = 55.6, -- Cinema/Films/ElSilbon: both jobs, the bones and the chimes with his tune
+	Film = 57.6, -- Cinema/Films/ElSilbon: both jobs, the bones and the chimes with his tune
 }
 
 -- The Wendigo. Speed, reach and ability are a first guess from plan/our-four, quindejason's to set.

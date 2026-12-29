@@ -148,19 +148,20 @@ local function tension(eye)
 				Sounds.spotted(0.35)
 				Eyes.shake = math.max(Eyes.shake, 0.45)
 			end
-			if d < 32 or toward > 0.4 then
+			-- The monster only when it really looks at somebody who isn't hiding: music that starts for a player behind its back would give them away.
+			if survivor and d < 32 or toward > 0.4 and (survivor or not other:GetAttribute("Hiding")) then
 				seenAt = now
 			end
 		end
 	end
-	-- El Silbon can't help whistling, always on the same beat for everybody. It comes from where he is and is
-	-- just as loud at any distance (Cinema/Whistle). Until you see him nothing else may tell you.
+	-- El Silbon can't help whistling, always on the same beat for everybody. Each survivor hears it from where he is, the fainter the closer he is.
+	-- He himself always hears the same one (Cinema/Whistle). Until you see him nothing else may tell you.
 	local info = View.info()
 	local every = info and info.Whistle
 	if every then
 		local beat = workspace:GetServerTimeNow() // every
 		if beat == whistled + 1 then -- when a hunt has only just begun, wait for the next beat
-			require(game:GetService("ReplicatedStorage").Cinema.Whistle)(Sounds, survivor and other.PrimaryPart or nil)
+			require(game:GetService("ReplicatedStorage").Cinema.Whistle)(Sounds, survivor and other.PrimaryPart or nil, survivor and d or nil)
 		end
 		whistled = beat
 	end
@@ -169,7 +170,9 @@ local function tension(eye)
 	if masked and survivor then
 		seenAt = -99
 	end
-	local near = (every or Quiet[State:GetAttribute("Cryptid")]) and survivor and now - seenAt > 6 and 0 or math.clamp(1 - (d - 18) / 85, 0, 1)
+	-- Whoever plays the monster never hears that somebody is close before they have seen them (Brady, 28 Dec 2026): the music rose with the distance.
+	local blind = not survivor or every or Quiet[State:GetAttribute("Cryptid")]
+	local near = blind and now - seenAt > 6 and 0 or math.clamp(1 - (d - 18) / 85, 0, 1)
 	crowd = survivor and math.max(math.clamp((near - 0.5) / 0.3, 0, 1), Warn.shown and 1 or 0) or 0 -- 60 studs; never for one that wants to stay unnoticed
 	Score.chase = (now - seenAt < 4 and d < 70) and 1 or 0
 	Sounds.loop("Tension", near * near * (survivor and 0.6 or 0.3) * (1 - 0.9 * Score.chase), { story = true, rate = 1 })

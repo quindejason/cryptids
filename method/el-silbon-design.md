@@ -10,7 +10,7 @@ How the body does it (`Client/Motion`, numbers in `art/source/el-silbon/moves.py
   - In first person the sack is at the lower right and the bone at the left edge, never where he aims.
   - The bones are drawn on each client (`Motion.bone`), from `ItemShelf.CountBones`, which his scenario puts there. Without it he counts with empty hands.
 - Both hands are placed at the rim of the sack, not turned by angles, so they never float beside it. At a wall the sack and he move back, on a slope the sack stands on the real ground (`nudge`).
-- The whistle rule is the one from the legend: loud = far, faint = near, the direction is always true.
+- The whistle rule is the one from the legend: loud = far, faint = near, the direction is always true. That is for survivors: he himself always hears the same whistle (Brady, 28 Dec 2026).
 It belongs together with the sack attack and the sack kill in [monster-styles.md](monster-styles.md).
 Brady made this note from a [Reel of another Roblox El Silbon game](https://www.instagram.com/reel/DhUH-AoR36i/).
 **We take the ideas, never its models, words, layout or numbers.** Our own words for every title.

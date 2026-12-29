@@ -18,6 +18,9 @@ local function resume(co, ...)
 	end
 end
 local task = {}
+workspace = { GetServerTimeNow = function() -- a global: the scripts above see it too
+	return 1000 + clock
+end }
 function task.spawn(f, ...)
 	resume(coroutine.create(f), ...)
 end
@@ -303,17 +306,30 @@ do
 		check(id .. ": heard", #S.effects == before + 1 and S.effects[#S.effects][2] == V.sound(V.of(p), "Nope"))
 		check(id .. ": the mission hears it too", answered == "Nope") -- the lost answer to this
 		S.Calls.call(a, "Here")
-		check(id .. ": four seconds between two", #S.effects == before + 1)
-		pass(4.1)
+		local wait = (a.char:GetAttribute("CallReadyAt") or 0) - workspace:GetServerTimeNow()
+		check(id .. ": the button knows how long", wait > 4.5 and wait < 7, wait)
+		for _ = 1, 40 do -- hammering the button changes nothing, and doesn't make it longer either
+			S.Calls.call(a, "Here")
+			pass(0.1)
+		end
+		check(id .. ": four seconds of silence after a call", #S.effects == before + 1)
+		pass(wait - 4 + 0.05)
 		S.Calls.call(a, "Here")
 		check(id .. ": then again", #S.effects == before + 2)
-		pass(5)
+		pass(7)
 	end
 	local bot = { char = thing({ class = "Model", root = { Position = 0 } }), name = "Ruth", role = "Survivor", alive = true }
 	bot.root = bot.char.root
 	local before = #S.effects
 	S.Calls.call(bot, V.Own[V.Slots])
 	check("bots call too", #S.effects == before + 1)
+	-- everybody waits for themselves
+	local one, two = S.actor(S.join(21)), S.actor(S.join(22))
+	before = #S.effects
+	S.Calls.call(one, "Here")
+	S.Calls.call(two, "Here")
+	S.Calls.call(one, "Here")
+	check("one player's call doesn't silence the next", #S.effects == before + 2)
 end
 
 ---------------------------------------------------------------- the page in the lobby
@@ -336,7 +352,7 @@ do
 	local function label(parent, _, props)
 		return make("TextLabel", props, parent)
 	end
-	local View = { player = me, State = { Parent = { Shared = { Voices = "Voices" } } }, make = make, say = label, tag = label, icon = function(parent, _, _, props)
+	local View = { player = me, State = { Parent = { Shared = { Voices = "Voices" } } }, make = make, say = label, tag = label, small = label, text = label, icon = function(parent, _, _, props)
 		return make("ImageLabel", props, parent)
 	end, frame = function(parent, props)
 		return make("Frame", props, parent)
