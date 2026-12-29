@@ -7,6 +7,8 @@
        HandLamp.kit(look, parent)  -> a lamp of several pieces out of ReplicatedStorage.Lamps (a look with `kit`, sorted by CinemaBuilders/Forge:
                                       every piece has the attribute At). One part nobody sees, as large as the whole lamp and look.long tall;
                                       the pieces are welded to it, so moving that one part moves the lamp. nil for a kit of the old kind. ]]
+local Swarm = require(script.Parent.Swarm)
+local Kept = require(script.Parent.Kept)
 local HandLamp = {}
 local AS = { Body = "body", Trim = "dark", Head = "head" }
 local GLASS = Color3.fromRGB(255, 238, 206)
@@ -16,7 +18,7 @@ function HandLamp.kit(look, parent, scale) -- scale: smaller in your own hand (C
 	from = from and look.kit and from:FindFirstChild(look.kit)
 	local parts, low, high = {}, Vector3.one * math.huge, Vector3.one * -math.huge
 	for _, p in from and from:GetChildren() or {} do
-		local at = p:IsA("BasePart") and p:GetAttribute("At")
+		local at = p:IsA("BasePart") and not p:GetAttribute("Moves") and p:GetAttribute("At")
 		if typeof(at) == "CFrame" then -- the old lanterns of one piece carry something else under that name
 			local s = p.Size
 			local half = Vector3.new(
@@ -49,6 +51,21 @@ function HandLamp.kit(look, parent, scale) -- scale: smaller in your own hand (C
 		weld.Parent = q
 		q.Parent = root
 	end
+	local g = not from:FindFirstChild("Glass") and look.glass -- the tube between its two ends isn't modelled: { how far from the middle, its lower and its upper edge }, in the model's own studs
+	if g then
+		local tube = Instance.new("Part")
+		tube.Name, tube.Shape, tube.Material = "Glass", Enum.PartType.Cylinder, Enum.Material.SmoothPlastic
+		tube.Color, tube.Transparency, tube.Reflectance = look.pane or Color3.fromRGB(196, 214, 206), 0.82, 0.08
+		tube.Anchored, tube.CanCollide, tube.CanQuery, tube.CanTouch, tube.CastShadow, tube.Massless = false, false, false, false, false, true
+		tube.Size = Vector3.new(g[3] - g[2], g[1] * 2, g[1] * 2) * k
+		tube.CFrame = CFrame.new((Vector3.new(0, (g[2] + g[3]) / 2, 0) - mid) * k) * CFrame.Angles(0, 0, math.pi / 2)
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0, weld.Part1 = root, tube
+		weld.Parent = tube
+		tube.Parent = root
+	end
+	Swarm.live(root, from, k, mid, scale ~= nil and scale < 1) -- what is alive in it, if anything is
+	Kept.live(root, from, k, mid, scale ~= nil and scale < 1)
 	root.Parent = parent
 	return root
 end

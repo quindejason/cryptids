@@ -549,6 +549,120 @@ local offered -- the seat that is offered right now
 local notice -- or the notice: "Group" or "Plus" (tag HallSign, attribute Ask), "Knock": a glass case (tag HallKnock), "Type": the typewriter
 local knockOn
 local joining = false
+local function join() -- Roblox's own question. What it answers here counts for nothing: the server looks itself (Game/Odds)
+	if joining then
+		return
+	end
+	joining = true
+	task.spawn(function()
+		pcall(GroupService.PromptJoinAsync, GroupService, Files.Group)
+		local odds = ReplicatedStorage.Remotes:FindFirstChild("Odds")
+		if odds then
+			odds:FireServer("Group")
+		end
+		task.wait(2)
+		joining = false
+	end)
+end
+
+-- The group's sign, written for whoever reads it: exactly how much Evidence, and exactly what their chance becomes, by the sum the draw
+-- itself does (Game/Odds). A sign that asks for something can be clicked or tapped as well (CinemaBuilders/HallSigns).
+local Odds = require(script.Parent.Odds)
+local TIMES = View.Config.Odds.Group.Times
+local written = 0
+local clicks = {} -- the card -> its ClickDetector
+local function groupHas() -- both given already
+	local o = Odds.now()
+	return o ~= nil and (o.group == "on" or o.group == "had") and o.paid == true
+end
+local function groupCard(card)
+	local g = card:FindFirstChild("Writing")
+	if not (g and g:FindFirstChild("Odds") and g:FindFirstChild("Small")) then
+		return -- an older sign
+	end
+	local o = Odds.now()
+	local state = o and o.group or "offer"
+	local change = o and o.from and Odds.short(o.from) .. " TO " .. Odds.short(o.to)
+	local helps = change and o.to - o.from > 0.0005
+	g.Title.Text = o and o.paid and (state == "on" or state == "had" or state == "private") and "THANK YOU" or Files.Signs.Group.Title
+	g.Gift.Text = o and o.paid and Files.GroupGift .. " EVIDENCE: YOURS" or "+" .. Files.GroupGift .. " EVIDENCE"
+	if state == "had" then
+		g.Odds.Text, g.Small.Text = "BOOST USED", "YOU WERE THE MONSTER"
+	elseif state == "private" then
+		g.Odds.Text, g.Small.Text = "ODDS x" .. TIMES, "WAITS FOR YOUR NEXT PUBLIC SERVER"
+	else
+		g.Odds.Text = "ODDS " .. (helps and change or "x" .. TIMES)
+		g.Small.Text = o and change and not helps and "ALREADY AS HIGH AS IT GOES. KEPT UNTIL YOU'RE THE MONSTER" or (o and o.with and "WITH " .. o.with .. " PEOPLE HERE, " or "") .. "UNTIL YOU'RE THE MONSTER"
+	end
+end
+local function plus(player) -- are they a member already? Then that sign asks nothing
+	local ok, has = pcall(function()
+		return player.HasRobloxSubscription
+	end)
+	return ok and has == true
+end
+local function clickable(card, kind)
+	local click = clicks[card]
+	if not click then
+		card.CanQuery = true
+		click = View.make("ClickDetector", { MaxActivationDistance = 0 }, card)
+		clicks[card] = click
+		click.MouseClick:Connect(function()
+			if not View.role() and click.MaxActivationDistance > 0 then
+				Sounds.play("Type", 0.4)
+				if kind == "Group" then
+					join()
+				elseif remote then
+					remote:FireServer("Plus")
+				end
+			end
+		end)
+	end
+	local wants = kind == "Group" and not groupHas() or kind == "Plus" and remote ~= nil and not plus(Players.LocalPlayer)
+	click.MaxActivationDistance = wants and 18 or 0
+end
+-- The round lamps over the signs swing a little on their hooks, and their light breathes with it. Only for eyes that are in the hall
+local swings = {}
+local function swing()
+	local eye, now = workspace.CurrentCamera.CFrame.Position, os.clock()
+	for _, model in CollectionService:GetTagged("HallSwing") do
+		local hook = model:GetAttribute("Hook")
+		if typeof(hook) ~= "CFrame" or (hook.Position - eye).Magnitude > 110 then
+			continue
+		end
+		local s = swings[model]
+		if not s or #s.parts == 0 then -- its pieces may still be on their way
+			s = { parts = {}, ats = {}, off = hook.X * 0.37 }
+			for _, p in model:GetChildren() do
+				local at = p:IsA("BasePart") and p:GetAttribute("At")
+				if typeof(at) == "CFrame" then
+					table.insert(s.parts, p)
+					table.insert(s.ats, at)
+					s.light = s.light or p:FindFirstChildOfClass("PointLight")
+				end
+			end
+			swings[model] = s
+			if s.light then
+				s.bright = s.light.Brightness
+			end
+		end
+		if GuiService.ReducedMotionEnabled then
+			continue
+		end
+		local t = now + s.off
+		-- to the side like a pendulum, and a slower turn to and fro, so that the symbol stays readable from the front
+		local cf = hook * CFrame.Angles(0, math.rad(9) * math.sin(t * 0.7), math.rad(3.2) * math.sin(t * 1.55))
+		local list = table.create(#s.parts)
+		for i, at in s.ats do
+			list[i] = cf * at
+		end
+		workspace:BulkMoveTo(s.parts, list, Enum.BulkMoveMode.FireCFrameChanged)
+		if s.light then
+			s.light.Brightness = s.bright * (1 + 0.22 * math.sin(t * 2.1))
+		end
+	end
+end
+
 local function act() -- the one key: sit down, read a notice, or at the board take and set down
 	if side then
 		if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then -- with a mouse or a finger the square itself is pressed
@@ -556,18 +670,8 @@ local function act() -- the one key: sit down, read a notice, or at the board ta
 		end
 	elseif offered and remote then
 		remote:FireServer("Sit", offered)
-	elseif notice == "Group" and remote and not joining then
-		joining = true
-		task.spawn(function() -- Roblox's own question. What it answers here counts for nothing: the server looks itself
-			pcall(GroupService.PromptJoinAsync, GroupService, Files.Group)
-			remote:FireServer("Joined")
-			local odds = ReplicatedStorage.Remotes:FindFirstChild("Odds") -- the draw counts members too (Game/Odds): a hint to look again now
-			if odds then
-				odds:FireServer("Group")
-			end
-			task.wait(2)
-			joining = false
-		end)
+	elseif notice == "Group" then
+		join()
 	elseif notice == "Plus" and remote then
 		remote:FireServer("Plus")
 	elseif (notice == "Knock" or notice == "Type") and remote and knockOn then
@@ -656,13 +760,8 @@ RunService:BindToRenderStep("HallEyes", Enum.RenderPriority.Camera.Value + 1, fu
 end)
 
 local looked = 0
-local function plus(player) -- are they a member already? Then that notice asks nothing
-	local ok, has = pcall(function()
-		return player.HasRobloxSubscription
-	end)
-	return ok and has == true
-end
 function Hall.step(dt, quiet)
+	swing()
 	if not remote then
 		remote = ReplicatedStorage.Remotes:FindFirstChild("Hall")
 		if remote then
@@ -787,13 +886,23 @@ function Hall.step(dt, quiet)
 			end
 		end
 	end
+	if os.clock() - written > 0.25 then
+		written = os.clock()
+		for _, s in CollectionService:GetTagged("HallSign") do
+			local kind = s:GetAttribute("Ask")
+			if kind == "Group" then
+				groupCard(s)
+			end
+			clickable(s, kind)
+		end
+	end
 	notice = nil
 	if free and not seat and not offered and remote then -- a notice that has something to ask
 		local me, best = Players.LocalPlayer, NEAR
 		for _, s in CollectionService:GetTagged("HallSign") do
 			local kind = s:GetAttribute("Ask")
 			local d = (s.Position - root.Position).Magnitude
-			if d < best and (kind == "Group" and not me:GetAttribute("InGroup") or kind == "Plus" and not plus(me)) then
+			if d < best and (kind == "Group" and not groupHas() or kind == "Plus" and not plus(me)) then
 				best, notice = d, kind
 			end
 		end

@@ -209,7 +209,7 @@ function Closing.play(id, how)
 		return out
 	end
 	function stage.monster(at, facing)
-		local body = ReplicatedStorage.Cryptids:FindFirstChild(id)
+		local body = Looks.body(id, View.State:GetAttribute("Look"))
 		if not body then
 			return nil
 		end

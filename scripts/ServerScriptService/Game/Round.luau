@@ -12,6 +12,7 @@ local Calls = require(script.Parent.Calls)
 local Clock = require(script.Parent.Clock)
 local Crags = require(script.Parent.Crags)
 local Low = require(script.Parent.Low)
+local Choice = require(script.Parent.Choice)
 local Combat = require(script.Parent.Combat)
 local Breath = require(script.Parent.Breath)
 local Dev = require(script.Parent.Dev)
@@ -25,6 +26,7 @@ local Flood = require(script.Parent.Flood)
 local Skip = require(script.Parent.Skip)
 local Stages = require(script.Parent.Stages)
 local Tally = require(script.Parent.Tally)
+local Looks = require(ReplicatedStorage.Shared.Looks)
 local Weather = require(ReplicatedStorage.Shared.Weather)
 local Ward = require(script.Parent.Ward)
 local Shore = require(script.Parent.Shore)
@@ -79,6 +81,13 @@ local function join(player)
 				spawnInLobby(player)
 			end
 		end)
+	end)
+	-- Whoever came while a round runs and walks the hall: with the map as the middle of what is loaded, their own body far from it stands still like a
+	-- post (seen with Skip, 28 Dec 2026). InHall is their choice (Client/Purse, through Game/Hall)
+	player:GetAttributeChangedSignal("InHall"):Connect(function()
+		if watchPoint and not Actors.byPlayer(player) then
+			player.ReplicationFocus = not player:GetAttribute("InHall") and watchPoint or nil
+		end
 	end)
 	while player.Parent and player.Presence ~= Enum.PlayerPresence.Connected do
 		player:GetPropertyChangedSignal("Presence"):Wait()
@@ -315,7 +324,7 @@ function Round.playOne()
 	-- The cryptid decides the map. Nobody is told before the roll, but the map goes up while only the name card stands there:
 	-- it stops the picture for almost half a second, and the roll has to run smoothly.
 	local pool = Config.pool(test("TestPlaytest"))
-	local id = test("TestCryptid") or pool[rng:NextInteger(1, #pool)]
+	local id = test("TestCryptid") or Choice.of(monster) or pool[rng:NextInteger(1, #pool)] -- Choice: whoever has the pass plays the one they picked
 	local map, fit
 	local crowd = #players
 	if bots then
@@ -337,6 +346,8 @@ function Round.playOne()
 	end
 
 	-- 3. Roll the cryptid
+	local look = Purse.look(monster, id) or test("TestLook") -- what the roll, the films and the body show (Shared/Looks.body)
+	State:SetAttribute("Look", look)
 	State:SetAttribute("Cryptid", id)
 	State:SetAttribute("Weather", test("TestWeather") or Weather.draw(id))
 	phase("Roll", Config.Times.Roll)
@@ -370,7 +381,9 @@ function Round.playOne()
 	bodies = addSurvivor
 	-- Whoever was picked is given the creature's body in place of their own.
 	local function addCryptid(player, name)
-		local body = ReplicatedStorage.Cryptids[id]:Clone()
+		local wears = Purse.look(player, id) or not player and look or nil
+		local body = Looks.body(id, wears):Clone()
+		body:SetAttribute("Look", wears)
 		body.Name = player and player.Name or "Cryptid"
 		body.PrimaryPart.Anchored = true
 		-- Everybody has everybody's body all the time. A device with little memory drops what is more than 64 studs from its focus: the
@@ -555,6 +568,7 @@ function Round.playOne()
 	watchPoint = nil
 	for _, p in Players:GetPlayers() do
 		p.ReplicationFocus = nil
+		p:SetAttribute("InHall", nil)
 	end
 	for _, p in Players:GetPlayers() do
 		if ready[p] then
@@ -753,7 +767,8 @@ function Round.start()
 		end
 	end)
 	Dev.start(Round)
-	Odds.start(seated)
+	Choice.start()
+	Odds.start(seated, Purse.gift)
 	Purse.start()
 	Calls.start()
 	require(script.Parent.Teach).start()

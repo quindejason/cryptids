@@ -41,6 +41,7 @@ local View = require(script.Parent.View)
 local Bodies = require(script.Parent.Bodies)
 local Herd = require(script.Parent.Herd)
 local Glint = require(script.Parent.Glint)
+local Looks = require(game:GetService("ReplicatedStorage").Shared.Looks)
 local Sounds = require(script.Parent.Sounds)
 local Films = script.Parent:WaitForChild("Films")
 
@@ -120,7 +121,7 @@ end
 
 -- A cryptid, without the hidden box it bumps into walls with.
 function Set:beast(name, id)
-	local m = ReplicatedStorage.Cryptids[id]:Clone()
+	local m = Looks.body(id, View.State:GetAttribute("Look")):Clone() -- whoever is tonight's monster shows what they wear
 	if m:FindFirstChild("Hull") then
 		m.Hull:Destroy()
 	end

@@ -10,6 +10,7 @@
 local PhysicsService = game:GetService("PhysicsService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local V3, CF = Vector3.new, CFrame.new
+local pic = require(game:GetService("ServerStorage").CinemaBuilders.ShopIds).pic -- the pictures of what glows on the looks for Robux
 
 local Specs = {
 	ElSilbon = {
@@ -158,6 +159,88 @@ Specs.LochNess = {
 	eyes = { V3(0.53, 0.88, -0.58), V3(-0.53, 0.88, -0.58) }, -- from the joint of the head
 }
 
+-- A look with a body of its own (Shared/Looks.body): require(this)("Wendigo", model, "Ember"). It stands, moves and is hit exactly like the plain one, so it
+-- takes over everything and only says what is different. sheets: { the parts that wear a picture (nil: all the others), the picture of what glows on it (red =
+-- how much; the colour comes from the skin itself), how strong, whole, hunt }. whole and hunt are what its picture is multiplied with when nobody is hunted and in
+-- the hunt: together they make it as bright there as the free one, so that nobody is easier or harder to see (art/source/tools/match.py prints them, seen.py
+-- checks). air: where something burns or smokes, { part, place, kind } (Client/Living)
+local FUR = { "Mane", "HipFur", "LeftShinFur", "RightShinFur" }
+local COAT = { "Trunk", "Mane", "LeftArmFur", "RightArmFur", "LeftLegFur", "RightLegFur" }
+Specs.Ember = setmetatable({
+	on = { Antlers = "Head", Mane = "UpperTorso", HipFur = "LowerTorso", LeftShinFur = "LeftFoot", RightShinFur = "RightFoot", Core = "UpperTorso" },
+	soft = { Mane = true, HipFur = true, LeftShinFur = true, RightShinFur = true, UpperTorso = true }, -- the cage of its ribs is hollow: seen from inside too
+	sheets = { -- art/source/wendigo-ember/paint.py
+		{ FUR, pic("EmberFur"), 1.4, 0.42 }, { { "Head", "Antlers" }, pic("EmberBone"), 2, 0.6 }, { nil, pic("EmberSkin"), 2, 0.42 }, { { "Core" }, pic("EmberCore"), 3 },
+	},
+	air = {
+		{ "Core", V3(0, 1.5, -0.1), "Heart" }, { "Core", V3(0, 1.9, 0.2), "Sparks" },
+		{ "Antlers", V3(-1.71, 4.97, 0.8), "Lick" }, { "Antlers", V3(1.86, 4.89, 0.67), "Lick" }, { "Antlers", V3(1.16, 5.2, -0.7), "Lick" }, { "Antlers", V3(-1.26, 5.01, -0.64), "Lick" },
+		{ "UpperTorso", V3(0, 2.6, 0.8), "Sparks" },
+	},
+}, { __index = Specs.Wendigo })
+Specs.Ghost = setmetatable({ -- The white one: a hide with nobody in it. art/source/bigfoot-white
+	soft = { Trunk = true, Mane = true, LeftArmFur = true, RightArmFur = true, LeftLegFur = true, RightLegFur = true, UpperTorso = true, LowerTorso = true, Head = true },
+	sheets = { { COAT, "", 0, 1, { 0.424, 0.303, 0.242 } }, { { "Head" }, pic("WhiteFace"), 2.4, 1, { 0.677, 0.534, 0.434 } }, { nil, pic("WhiteHide"), 2, 1, { 0.668, 0.514, 0.442 } } },
+	air = { { "UpperTorso", V3(0, 1.7, -0.75), "Fog" }, { "Head", V3(0, 3.7, -0.8), "Breath" } },
+	eyes = { V3(0.15, 4.05, -0.52), V3(-0.15, 4.05, -0.52) },
+}, { __index = Specs.Bigfoot })
+local held = table.clone(Specs.Krampus.on)
+held.Stove, held.Grip = "UpperTorso", "UpperTorso"
+Specs.Coal = setmetatable({ -- Coal sack: a stove that got up and walks. art/source/krampus-coal
+	on = held,
+	soft = { Mane = true, Trunk = true, HipFur = true, LeftArmFur = true, RightArmFur = true, LeftLegFur = true, RightLegFur = true, Straps = true, Head = true, Horns = true, Stove = true },
+	sheets = {
+		{ { "Head", "Horns" }, pic("CoalFace"), 2.2, 0.41 }, { { "Trunk", "HipFur", "Mane", "LeftArmFur", "RightArmFur", "LeftLegFur", "RightLegFur" }, pic("CoalFur"), 1.4, 0.73 },
+		{ { "Straps", "Chains", "Loose", "Bells", "Basket", "Birch" }, pic("CoalGear"), 2, 0.35 }, { { "Stove", "Grip" }, pic("CoalGear"), 2.2, 1, { 0.225, 0.344, 0.668 } }, { nil, pic("CoalHide"), 2, 0.54 },
+	},
+	air = {
+		{ "Stove", V3(-0.25, 0.1, -0.85), "Heart" }, { "Stove", V3(0.25, 0.2, -0.8), "Heart" }, { "Stove", V3(0, 0.9, -1.5), "Sparks" }, { "Head", V3(0, 2.62, -3), "Lick" },
+		{ "Horns", V3(2.02, 3.75, -1.35), "Soot" }, { "Horns", V3(-1.79, 3.65, -1.24), "Soot" }, { "Basket", V3(0, -0.9, 3.4), "Sparks" },
+	},
+}, { __index = Specs.Krampus })
+local hung = table.clone(Specs.Yeti.on)
+hung.Case, hung.Climber, hung.Pane = "UpperTorso", "UpperTorso", "UpperTorso"
+Specs.BlackIce = setmetatable({ -- Black ice: splinters where he had fur, and somebody behind the ice of his belly whose lamp still burns. art/source/yeti-ice
+	on = hung,
+	soft = { Trunk = true, Mane = true, LeftArmFur = true, RightArmFur = true, LeftLegFur = true, RightLegFur = true, Case = true },
+	clear = { Pane = 0.02 }, -- a little see-through as a part, or its picture is cut out hard instead of fading
+	sheets = { { COAT, "", 0, 0.51 }, { { "Head", "Climber" }, pic("IceFace"), 2.2, 0.92 }, { { "Pane" }, "", 0, 1 }, { nil, pic("IceHide"), 1.6, 0.65 } },
+	air = { { "Case", V3(0, 0.15, -1.55), "Fog" }, { "Head", V3(0, 2.95, -2.7), "Breath" } },
+}, { __index = Specs.Yeti })
+
+local straw = table.clone(Specs.ElSilbon.on)
+straw.Straw, straw.Post, straw.CrowBody, straw.CrowHead, straw.CrowShut, straw.CrowLeft, straw.CrowRight = "UpperTorso", "UpperTorso", "UpperTorso", "UpperTorso", "UpperTorso", "UpperTorso", "UpperTorso"
+local cloth = table.clone(Specs.ElSilbon.soft)
+cloth.Straw, cloth.CrowShut, cloth.CrowLeft, cloth.CrowRight, cloth.CrowBody = true, true, true, true, true
+local away = table.clone(Specs.ElSilbon.hidden)
+away.CrowLeft, away.CrowRight = true, true -- the open wings: only while it flies
+Specs.Straw = setmetatable({ -- The scarecrow, with a fire behind the stitches and a crow on the post he was tied to. art/source/el-silbon-scarecrow. Then CinemaBuilders/NewSack with its own sack
+	on = straw,
+	soft = cloth,
+	hidden = away,
+	-- Client/Living: the crow turns its head and beats its wings round these. The one of its body is where its feet stand on the post
+	hinges = { CrowBody = V3(-1.05, 3.05, 0.575), CrowHead = V3(-1.222, 3.682, 0.319), CrowLeft = V3(-1.199, 3.599, 0.495), CrowRight = V3(-1.068, 3.599, 0.407) },
+	sheets = {
+		{ { "Head", "Hair", "UpperTorso", "LeftLowerArm", "RightLowerArm", "LeftHand", "RightHand", "LeftFoot", "RightFoot", "Straw", "Post" }, pic("StrawStraw"), 2.4, 1, { 0.865, 1, 1 } }, -- the fire is behind the eyes and the mouth, nowhere else
+		{ { "CrowBody", "CrowHead", "CrowShut", "CrowLeft", "CrowRight" }, pic("CrowEyes"), 0.8, 1 }, { nil, "", 0, 0.38 },
+	},
+	air = { { "Head", V3(0, 3.95, -1.25), "Cinders" }, { "UpperTorso", V3(0, 2.2, -0.5), "Chaff" } },
+}, { __index = Specs.ElSilbon })
+
+Specs.Drowned = setmetatable({ -- The drowned one: eels in the ribs, one of them in the eye, the chain that held him down, and waterweed on the cards of the free one's hair. art/source/skinwalker-drowned
+	on = {
+		Eyes = "Head", Scalp = "Head", Mane = "UpperTorso", LeftArmHair = "LeftUpperArm", RightArmHair = "RightUpperArm", LeftLegHair = "LeftUpperLeg", RightLegHair = "RightUpperLeg",
+		Eels = "UpperTorso", Looker = "UpperTorso", Peeper = "Head", Chain = "LowerTorso", Padlock = "LowerTorso", Shackle = "LowerTorso", HeadMussels = "Head", BackMussels = "UpperTorso", HipMussels = "LowerTorso",
+	},
+	soft = { Eels = true, Scalp = true, Mane = true, LeftArmHair = true, RightArmHair = true, LeftLegHair = true, RightLegHair = true },
+	hinges = { Peeper = V3(0.176, 4.036, -1.09), Shackle = V3(-0.483, 0.08, -0.02) }, -- Client/Living moves them round these
+	sheets = {
+		{ { "Head", "Eyes", "Looker", "Peeper", "Padlock", "HeadMussels", "BackMussels", "HipMussels" }, pic("DrownedFace"), 2.2, 1, { 1, 0.895, 0.87 } }, { { "Eels", "Chain", "Shackle" }, pic("DrownedEel"), 2.4, 0.53 },
+		{ { "Scalp", "Mane", "LeftArmHair", "RightArmHair", "LeftLegHair", "RightLegHair" }, "", 0, 1, { 0.637, 0.508, 0.712 } }, { nil, pic("DrownedSkin"), 2, 1, { 0.947, 0.842, 0.894 } },
+	},
+	air = { { "Head", V3(0, 3.3, -1.2), "Drip" }, { "UpperTorso", V3(0, 0.6, -0.5), "Drip" }, { "LeftHand", V3(-2.33, -2.9, -0.1), "Drip" }, { "RightHand", V3(2.33, -2.9, -0.1), "Drip" } },
+}, { __index = Specs.Double })
+
 local Tree = {
 	{ "Root", "LowerTorso", "HumanoidRootPart" }, { "Waist", "UpperTorso", "LowerTorso" }, { "Neck", "Head", "UpperTorso" },
 	{ "LeftHip", "LeftUpperLeg", "LowerTorso" }, { "LeftKnee", "LeftLowerLeg", "LeftUpperLeg" }, { "LeftAnkle", "LeftFoot", "LeftLowerLeg" },
@@ -175,8 +258,8 @@ local function put(class, props, into)
 	return i
 end
 
-local function build(id, file, at)
-	local s = assert(Specs[id], "No measurements for " .. id)
+local function build(id, file, at, look)
+	local s = assert(Specs[look or id], "No measurements for " .. (look or id))
 	local raw = file:Clone()
 	if s.scale then
 		raw:ScaleTo(s.scale)
@@ -216,6 +299,9 @@ local function build(id, file, at)
 		if s.plain and s.plain[p.Name] then
 			p.Color, p.Material = s.plain[p.Name], Enum.Material.Fabric
 		end
+		if s.clear and s.clear[p.Name] then
+			p.Transparency, p.CastShadow = s.clear[p.Name], false
+		end
 		if s.hidden and s.hidden[p.Name] then
 			p.Transparency, p.CastShadow = 1, false
 		end
@@ -248,6 +334,9 @@ local function build(id, file, at)
 	for name, on in s.on or {} do
 		local p = model[name]
 		put("Weld", { Part0 = model[on], Part1 = p, C0 = model[on].CFrame:ToObjectSpace(p.CFrame) }, p)
+		if s.hinges and s.hinges[name] then
+			p:SetAttribute("Hinge", model[on].CFrame:PointToObjectSpace(at * s.hinges[name]))
+		end
 	end
 	local hull = put("Part", {
 		Name = "Hull", Size = s.hull[1], CFrame = at * CF(s.hull[2]), Transparency = 1, CastShadow = false, Massless = true, CanQuery = false, CanTouch = false,
@@ -264,6 +353,35 @@ local function build(id, file, at)
 		RigType = Enum.HumanoidRigType.R15, AutomaticScalingEnabled = false, BreakJointsOnDeath = false, HipHeight = s.tall - s.root.Y / 2,
 		DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None, HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff,
 	}, model)
+	local function tone(x)
+		return type(x) == "table" and Color3.new(x[1], x[2], x[3]) or Color3.new(x or 1, x or 1, x or 1)
+	end
+	local named = {}
+	for _, sheet in s.sheets or {} do
+		for _, name in sheet[1] or {} do
+			named[name] = true
+		end
+	end
+	for _, sheet in s.sheets or {} do
+		for _, p in model:GetChildren() do
+			local skin = p:FindFirstChildOfClass("SurfaceAppearance")
+			if skin and (sheet[1] and table.find(sheet[1], p.Name) or not sheet[1] and not named[p.Name]) then
+				if sheet[2] ~= "" then
+					skin.EmissiveMaskContent, skin.EmissiveTint, skin.EmissiveStrength = Content.fromUri(sheet[2]), Color3.new(1, 1, 1), sheet[3]
+				end
+				local free, hunt = Specs[id].tint, tone(sheet[5])
+				free = free and (free[p.Name] or free[Specs[id].soft[p.Name] and "fur" or "skin"]) or tone(1) -- some free ones are worn darker than they are painted
+				p:SetAttribute("Whole", tone(sheet[4]))
+				p:SetAttribute("Hunt", Color3.new(hunt.R * free.R, hunt.G * free.G, hunt.B * free.B))
+				skin.Color = tone(sheet[4])
+			end
+		end
+	end
+	for _, a in s.air or {} do
+		local spot = put("Attachment", { Name = "Air" }, model[a[1]])
+		spot.WorldCFrame = at * CF(a[2])
+		spot:SetAttribute("Air", a[3])
+	end
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	if s.grow then
 		model:ScaleTo(s.grow)
@@ -277,17 +395,23 @@ local function build(id, file, at)
 	return model
 end
 
-return function(id, file)
+return function(id, file, look)
 	if not PhysicsService:IsCollisionGroupRegistered("CryptidSkin") then
 		PhysicsService:RegisterCollisionGroup("CryptidSkin")
 	end
 	for _, group in PhysicsService:GetRegisteredCollisionGroups() do
 		PhysicsService:CollisionGroupSetCollidable("CryptidSkin", group.name, false)
 	end
-	local model = build(id, file, CF(0, Specs[id].tall, 0))
+	local model = build(id, file, CF(0, Specs[id].tall, 0), look)
 	local folder = ReplicatedStorage.Cryptids
-	if folder:FindFirstChild(id) then
-		folder[id]:Destroy()
+	if look then
+		folder = ReplicatedStorage:FindFirstChild("LookBodies") or put("Folder", { Name = "LookBodies" }, ReplicatedStorage)
+		model.Name = look
+		model:SetAttribute("Look", look)
+		model:AddTag("LivingLook")
+	end
+	if folder:FindFirstChild(model.Name) then
+		folder[model.Name]:Destroy()
 	end
 	model.Parent = folder
 	return model

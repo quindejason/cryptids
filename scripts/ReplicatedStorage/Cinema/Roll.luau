@@ -10,6 +10,8 @@ local Bodies = require(Client:WaitForChild("Bodies"))
 local Eyes = require(Client:WaitForChild("Eyes"))
 local Film = require(Client:WaitForChild("Film"))
 local Sounds = require(Client:WaitForChild("Sounds"))
+local Living = require(Client:WaitForChild("Living"))
+local Looks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Looks"))
 local Reel = require(script.Parent:WaitForChild("Reel"))
 local State, Config = View.State, View.Config
 
@@ -21,7 +23,7 @@ local Waits = { Double = "Wait" } -- how they stand until they are chosen, if no
 local Roll = { Cut = Reel.Cut, PickedAt = 2.2 }
 
 local function body(id)
-	local b = ReplicatedStorage:WaitForChild("Cryptids"):FindFirstChild(id)
+	local b = Looks.body(id, State:GetAttribute("Look")) -- the one who was picked shows what they wear
 	if not b then
 		return nil
 	end
@@ -54,6 +56,13 @@ local function raise()
 			return Config.Cryptids[which]
 		end,
 		body = body,
+		anew = function(id)
+			local look = State:GetAttribute("Look")
+			if look then
+				task.spawn(ContentProvider.PreloadAsync, ContentProvider, { Looks.body(id, look) })
+			end
+			return look ~= nil
+		end,
 		stand = function(b)
 			return b:FindFirstChildOfClass("Humanoid").HipHeight + b.PrimaryPart.Size.Y / 2
 		end,
@@ -66,6 +75,7 @@ local function raise()
 		end,
 		act = function(b, which)
 			Bodies.play(b, Call[which] or "Roar")
+			Living.flare(b, 1)
 		end,
 		drop = function(b)
 			Bodies.extra[b] = nil

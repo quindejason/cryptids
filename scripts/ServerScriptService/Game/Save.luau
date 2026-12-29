@@ -1,8 +1,10 @@
 --[[ What the game remembers about a player, on every server. One record per player in the data store "Players", key User_<UserId>:
        misses, second   no longer used: tickets stay on the server they were earned on (Game/Odds, 29 Dec 2026)
        steps      how many of the four boosts they hold, 0 to 4 (Config.Odds.Ladder). All gone after a turn as the monster
+       group      true: the free boost for joining the group is on. Gone after a turn too (gifts.GroupBoost = they have had it)
        boosts     boosts of the old kind, and purchases that fit no step any more    escapes   rounds survived since the last free boost
        off        true: doesn't want to be the monster
+       extra      second monsters they have bought and not used yet (Game/Pack)       pick   the monster they have equipped, nil: the roll decides (Game/Choice)
        purse      what they have to spend       xp   all they ever earned in rounds: their level (Game/Purse)
        owns       { [look] = true }             light, skins = { [monster] = look }: what they wear
        voice, lines   which voice they call with and the six lines on their wheel, nil: never picked (Game/Calls)
@@ -22,6 +24,7 @@ local RunService = game:GetService("RunService")
 local Save = { closing = false }
 local RECEIPTS, DONE = 300, 40 -- so many are remembered
 local GATHER = 2 -- seconds: small changes wait for each other, to be written together
+local AGAIN = 12 -- seconds after somebody came until their record is looked at once more
 local PATIENCE = 25 -- seconds a purchase waits for the store. After that Roblox is told "not yet" and asks again
 local desks = {} -- userId -> { record, saved, line = { {id, fn, paid, ok} }, busy }
 local studio = RunService:IsStudio()
@@ -44,11 +47,12 @@ end
 
 local function whole(data)
 	local r = type(data) == "table" and copy(data) or {}
-	for name, normal in { misses = 0, steps = 0, boosts = 0, escapes = 0, purse = 0, xp = 0, caught = 0, jobs = 0, lived = 0 } do
+	for name, normal in { misses = 0, steps = 0, boosts = 0, escapes = 0, purse = 0, xp = 0, caught = 0, jobs = 0, lived = 0, extra = 0 } do
 		r[name] = type(r[name]) == "number" and math.max(0, r[name]) or normal
 	end
 	r.second = type(r.second) == "number" and math.max(0, r.second) or nil
 	r.off = r.off == true
+	r.group = r.group == true or nil
 	for _, name in { "owns", "skins", "week", "gifts" } do -- gifts: what was given once ever (Game/Purse.gift)
 		r[name] = type(r[name]) == "table" and r[name] or {}
 	end
@@ -199,6 +203,21 @@ local function join(player)
 		else
 			tries += 1
 			task.wait(math.min(2 ^ tries, 30))
+		end
+	end
+	-- Bought in the very moment they left another server: that one may write it down after the look above. So one more look, unless
+	-- something was written from here meanwhile, which is newer than any look.
+	task.wait(AGAIN)
+	local before = d.saved
+	if store and before and player.Parent and #d.line == 0 and not d.busy then
+		local ok, got = pcall(function()
+			local fresh = Instance.new("DataStoreGetOptions")
+			fresh.UseCache = false
+			return (store:GetAsync("User_" .. player.UserId, fresh))
+		end)
+		if ok and got and d.saved == before and #d.line == 0 and not d.busy then
+			d.saved = whole(got)
+			refresh(d)
 		end
 	end
 end

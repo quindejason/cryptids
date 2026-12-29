@@ -9,4 +9,13 @@ return {
 	CarbideLamp = {
 		{ "solid", 0, 0.4, 0, 0.5, 0.8, 0.5 },
 	},
+	FireflyJar = {
+		{ "solid", 0, 0.56, 0, 0.56, 1.12, 0.56 },
+	},
+	WispLantern = {
+		{ "solid", 0, 0.7, 0, 0.62, 1.4, 0.62 },
+	},
+	Specimen = {
+		{ "solid", 0, 0.75, 0, 0.58, 1.5, 0.58 },
+	},
 }

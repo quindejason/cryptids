@@ -73,15 +73,26 @@ def apply(ob, kind, **o):
     return ob
 
 
+SPARE = .8
+
+
 def tris(ob):
     ob.data.calc_loop_triangles()
     return len(ob.data.loop_triangles)
 
 
-def reduce(ob, to):
+def reduce(ob, to, spare=None):
+    """spare: a number for every vertex, 1 where its triangles are to stay (a small face on a large body)"""
     n = tris(ob)
     if n > to:
-        apply(ob, "DECIMATE", ratio=to / n)
+        more = {}
+        if spare is not None:
+            g = ob.vertex_groups.new(name="spare")
+            for k in range(1, 11):
+                g.add(np.flatnonzero(np.round(10 - 9 * spare) == k).tolist(), k / 10, "REPLACE")
+            more = dict(vertex_group="spare", vertex_group_factor=SPARE)
+        apply(ob, "DECIMATE", ratio=to / n, **more)
+        ob.vertex_groups.clear()
     return ob
 
 

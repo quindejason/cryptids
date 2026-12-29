@@ -28,6 +28,7 @@ local Chill = require(script.Parent.Chill)
 local Drag = require(script.Parent.Drag)
 local DragTimes = require(game:GetService("ReplicatedStorage").Shared.Drag)
 local Dive = require(script.Parent.Dive)
+local Living = require(script.Parent.Living)
 local Naughty = require(script.Parent.Naughty)
 
 local On = {}
@@ -121,10 +122,9 @@ end
 
 function On.Released()
 	Sounds.play("Boom", 0.16, 0.8) -- the roar is what counts
-	local monster = View.cryptid()
-	if rootOf(monster) then
+	for i, monster in View.actors("Cryptid") do
 		Bodies.play(monster, "Roar")
-		task.delay(0.5, function()
+		task.delay(0.5 + (i - 1) * 1.1, function() -- the second one answers
 			if monster.Parent then -- the round can be over by now
 				Sounds.at(voice("Roar"), rootOf(monster), 0.7, 700, 0.9)
 			end
@@ -152,6 +152,9 @@ local function iceUp(monster, victim)
 	local root = rootOf(victim)
 	if not (monster:GetAttribute("Killing") and root) then
 		return
+	end
+	if Living.took(monster, victim) then -- a look with a moment of its own
+		return shakeFrom(root.Position, 70, 1.3)
 	end
 	local head = victim:FindFirstChild("Head") or root
 	local mid = head.Position
@@ -410,8 +413,8 @@ function On.Copied(monster, victim)
 	Sounds.at("BreathIn", rootOf(monster), 0.8, 40, 0.8)
 end
 
-local function boast()
-	local monster = View.cryptid()
+local function boast(at)
+	local monster = View.cryptid(at)
 	if rootOf(monster) and voice("") == "Bigfoot" then -- he has roared too. He beats his chest
 		Bodies.play(monster, "Beat")
 		Sounds.at("BigfootBeat", rootOf(monster), 1.2, 200)
@@ -422,10 +425,13 @@ local function boast()
 	end
 end
 function On.Killed(victim, name)
+	if rootOf(victim) then
+		require(script.Parent.Catches).show(View.cryptid(rootOf(victim).Position), victim)
+	end
 	if rootOf(victim) and voice("") ~= "Double" then -- that one leaves quietly
 		local at = rootOf(victim).Position
 		task.delay(0.35, Sounds.at, "BodyFall", at, 0.8, 90)
-		task.delay(0.8, boast)
+		task.delay(0.8, boast, at)
 	end
 	Sounds.play("LowHit", mine(victim) and 0.45 or 0.3, 0.8)
 	if not mine(victim) then
@@ -439,7 +445,7 @@ function On.Taken(victim, name)
 	if skin then
 		skin:Destroy()
 	end
-	task.delay(0.8, boast)
+	task.delay(0.8, boast, rootOf(victim) and rootOf(victim).Position)
 	if not mine(victim) then
 		Hud.announce(name .. " is missing")
 		task.wait(3.2)
@@ -519,6 +525,7 @@ function On.Swing(monster, low, own, second)
 		local id = monster:GetAttribute("CryptidId")
 		local S = Swings.path(id, low, second, monster:GetAttribute("Sack"))
 		Bodies.play(monster, S and S.act or "Swing", S and S.speed)
+		Living.flare(monster, 0.4)
 		if not S then -- measured at once: this one only comes after a miss
 			task.delay(0.3, On.Missed, monster)
 		end
@@ -577,6 +584,17 @@ function On.Flare(who, hit)
 		end
 	elseif mine(who) then
 		Hud.hint("The flare missed")
+	end
+end
+
+-- The same flare blinded the other monster too
+function On.Dazzled(monster)
+	if rootOf(monster) then
+		Sounds.at(voice(voice("") == "ElSilbon" and "Attack" or "Roar"), rootOf(monster), 0.85, 200, 1.3)
+	end
+	if mine(monster) then
+		Story.flash = 1
+		Eyes.shake = 1
 	end
 end
 
@@ -824,6 +842,7 @@ function On.Second(monster, id)
 	end
 	if id == "Wendigo" then -- a shriek the whole map hears: from now on nobody should breathe
 		Bodies.play(monster, "Howl", 1.3 / View.Config.Cryptids.Wendigo.Second.Windup)
+		task.delay(0.45, Living.flare, monster, 1)
 		cast[monster] = Sounds.at("WendigoScream", rootOf(monster), mine(monster) and 0.7 or 1.3, 900, 0.86)
 		task.delay(0.55, function()
 			if rootOf(monster) and monster:GetAttribute("Hunger") then

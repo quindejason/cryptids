@@ -1921,6 +1921,16 @@ Brady, 28 Dec, 21:14 to 21:23 ET, about version 669 (his words are in `ART_DIREC
 - **Breath** (`Client/Breath`, `Game/Breath`, `Client/Score`): the panting loop of a run went on in the closet on top of the hiding breath, and the breaths in and out came from five different recordings. Now nothing else breathes while somebody hides, all of it is one voice, the gaps are uneven, the first breaths after running are quicker and louder. A hurt survivor in a hiding place was heard 48 studs away through that loop; now only as far as the rule says. Two heartbeats no longer play at once. Our own set of twelve breaths, made from numbers: `art/source/hiding/breath.py`, **not uploaded**; until then one take each of recordings we had.
 - **Dead palms on El Silbón's map** stood 2.4 studs beside their stumps. `CinemaBuilders/ElSilbon` is right for a new map, `CinemaBuilders/PalmMends` mends the standing one. Thinner leaf scars in `art/source/pueblo/outside.py`, not uploaded.
 
+### 2026-12-28 21:50 ET | bradyf81's Claude (shop and menus)
+**The new shop, the odds menu at the left, the group's gift as a sign you walk up to, the second monster, and three big signs. On branch `claude/project-thread-6fky0n`. Tested outside Studio only: nobody has seen any of it in the game.** Brady, 28 Dec, 21:03 to 21:30 ET (his words: `plan/SHOP.md`, `ART_DIRECTION.md`).
+- **Group** (`Game/Odds`, `Game/Save` field `group`, `Client/Hall`, `Shared/Files`): 100 Evidence (was 50) and 1.5x tickets until you have been the monster, once for each account. Before, the 1.5x lasted as long as the membership. The sign shows the Evidence and the real odds before and after, and can be clicked or tapped.
+- **Boosts between servers:** they were saved already; new is a second look at the save 12 seconds after joining, for an old server that writes late.
+- **Odds menu** (`Client/Odds`, `Client/Pack`): at the left, large: the chance, the boosts, the second monster for the next round only. `Client/Purse`: level, Evidence and four large buttons at the right; the shop has nothing about the odds any more.
+- **Shop** (`Shared/Looks`, `Game/Purse`, `Client/Purse`, new `Client/Catches`): new kinds: endings, titles, packs. Six monster looks, three lights (`art/source/archive/lamps.py`), three endings and three packs for Robux, two endings, six titles and a look for the Skinwalker for Evidence. All products still have `Id = 0`, so the live game would not offer them.
+- **Second monster** (branch `extra-monsters` merged with `main` of 21:31 ET): in the scenarios, `Combat`, `Kit`, `Anywhere` and others are lines for two hunters. In `Game/Anywhere` my line for fewer tasks met the new task times; `kit.long` is gone as on `main`. `Config.Pack.Selling = false`.
+- **Signs** (`art/source/archive/signs.py`, `CinemaBuilders/HallSigns`, `ArchiveSignsNotes`, `ArchiveSignsPieces`): `method/builds/hall-games.md`.
+- **Run:** `tools/odds_test.py` 570,206 checks, `pack_test.py` 60, `shop_test.py` (new) 143, none failed. Every script compiles.
+- **Untested:** everything in Studio: how it looks on PC and phone, a gamepad, every ending and look, two monsters on any map, Roblox's window for the group.
 ### 2026-12-28 21:46 ET | bradyf81's Claude (all six opening films)
 **The narrator now reads every caption in all six opening films.** Brady said yes to recording the missing 15 and that nobody else will ("jason doesnt have elevenlabs he cant record them at all").
 - **`Shared/Audio`:** 79711825841553 (Bigfoot's flood, pumps and rope bridge, Krampus's shrines, the Yeti's wires) and 82771664613135 (all ten of `DoubleCrowd`). Uploaded for the group that owns the game, free. Roblox was still reviewing both at 21:46. 740 ElevenLabs credits.
@@ -1929,6 +1939,13 @@ Brady, 28 Dec, 21:14 to 21:23 ET, about version 669 (his words are in `ART_DIREC
 - **`Client/Score`, every monster:** the monster's tense music doesn't rise for somebody in a hiding place any more. It told where they hide.
 - **Checked:** speech recognition on every line (right words, right slot; "saint's shrines" is heard as "same shrines", worth a listen), `tools/film_lines.py` finds nothing, `tools/voices_test.py` 230 passed, all scripts compile. **Untested:** all of it in Studio.
 
+### 2026-12-28 21:58 ET | bradyf81's Claude (shop and menus): the small print is bigger, checked in pictures outside Roblox
+- **Where:** branch `claude/project-thread-6fky0n`, latest `main` merged in. Not on `main`, not run in Studio.
+- **Found by drawing the real screens** (the client scripts run in a pretend Roblox, their screens drawn as a web page at 1920x1080 and 812x375): on a phone the quiet lines came out at 9 to 10 pixels.
+- **Changed:** `Client/Odds` quiet line 15 to 18, shorter words ("Adds up until you're the monster"), more room when it stands alone; `Client/Purse` descriptions 15 to 18, the record 15 to 18, the monster's name on its picture 14 to 18 and moved inside the frame; `Client/Pack` the question's second line 15 to 18; `Shared/Looks` one long description shortened.
+- **Checked:** everything compiles; `shop_test` 143, `pack_test` 60, `odds_test` 570,206, `voices_test` 230 passed, 0 failed.
+- **Untested:** everything in the game: real text widths, the pictures of the items, the three signs in the hall, two monsters in a round.
+- **Correction, 21:52 ET:** this entry was written at 21:49 ET, not 21:58.
 ### 2026-12-28 21:58 ET | bradyf81's Claude (max quality): too bright, first part of the midnight version
 - **Why:** Brady, 21:09 ET: "some things r js too bright, including my skin cuz of how the light reflects ig".
 - **Cause, found by switching one group of lights at a time:** in the lobby the moonlight through the roof (Brightness 3) and the flashlight of the last round, which stayed on. On the maps campfires, lanterns and strings of bulbs, whose light adds up. Not the moon and not the flashlight.
@@ -1952,6 +1969,14 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **Old state:** `ServerStorage.Backup_2026-12-28_Doors` (kits) and `Backup_2026-12-28_SlitDoors` (one door of each map).
 - **Not seen yet in the running game:** the doors on the Wendigo's, the Skinwalker's and the Yeti's map, from inside and from outside. Next: 22:15 ET.
 
+### 2026-12-28 22:35 ET | bradyf81's Claude (shop and menus): the first three epic items, seen in Blender only
+- **Where:** branch `claude/project-thread-6fky0n`. Not on `main`, not run in Studio, nothing uploaded.
+- **Why:** Brady, 21:52 ET, said yes to the list of the shop and wants everything sold to look epic, with real models and animation from Blender.
+- **Ember heart:** the Wendigo's look is a body of its own now (`art/source/wendigo-ember/`), alive through `Client/Living`, shown in the round, the roll, the films, the end and the shop (`Looks.body`, `State.Look`).
+- **A murder of crows:** new bird with bones and three seconds of flight from Blender (`art/source/crows/`, `Shared/CrowFlight`, `Client/Crows`). It replaces the nine old ravens in that effect; the ravens on the Wendigo's map stay.
+- **Jar of fireflies:** new model (`art/source/fireflies/`), ten living beetles, a jar that swings (`Client/Swarm`).
+- **Checked:** all scripts compile, pictures from Blender compared with the free Wendigo. `pack_test` 60 passed. **Untested:** all of it in the game: glow, speed on a phone, whether the ember look is easier to see from far away.
+- **Correction, 22:32 ET:** this entry was written at 22:28 ET, not 22:35. Since 22:31 the branch holds part 1 only, without the second monster (whole in commit `45f06e13`).
 ### 2026-12-28 22:22 ET | bradyf81's Claude (tasks and hiding): the limited view, the click and the line were run in the game, small phone and confessional
 - **Run on the Yeti's map in a test window** (corrects "not run in the game yet" of 22:10): the view ends at 72 degrees to each side, 45 up, 68 down, also with a fast flick. Whoever starts turned 120 degrees away is brought in gently, at most 6 degrees a frame. Free at once after a cancel. Five real clicks while the mouse moved: two in the light counted, three outside were misses. Space still works, and the `E` that starts or cancels never counts as a check.
 - **Changed after that:** `Client/Beat`: the line was 9 px high on a small phone, now 12. `Shared/Jobs`: one more check for Krampus's present. Confessional: body further back, eyes at the gap, door open 0.2 instead of 0.12 (`Config.Hide.Cracks`, both `Hides`).
@@ -2106,6 +2131,12 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **For the balance:** the monster now sees five places where there is work, on Bigfoot's map for the first time.
 - **Not run in the game yet.** Goes with the version with the task bar.
 
+### 2026-12-29 02:42 ET | bradyf81's Claude (shop and menus): every Robux product exists, all off sale
+- **Why:** Brady, 29 Dec, 01:34 ET: *"Make sure the dev products and robux prodcuts are updated too with our current stuff."*
+- **On the Creator Dashboard:** 16 new developer products, off sale, with name, description and icon: six looks, three lights, three endings, three packs, the second monster. The four odds boosts got icons, nothing else about them changed. **Nothing was put on or taken off sale.** The old Boost Odds (29) and private servers (99) are still the only things on sale.
+- **In the repo:** `plan/ROBUX-PRODUCTS.md` (ids, prices, on or off sale, the steps for the publish), icons in `art/ui/products/`, `tools/products_check.py` (compares every id and price in the code with Roblox).
+- **In the code, on the branch only:** ids in `Shared/Looks` and `Config.Pack.Product`; `Shared/Art` has `Art.Shop`, and the picture in the odds menu burns hotter with each boost (`Client/Odds`, `Client/View`).
+- **Tested outside Studio:** `products_check.py` all 20 right; `shop_test` 143 passed, `odds_test` 570,210 passed. **Untested:** anything of it in the running game, no purchase was made.
 ### 2026-12-29 01:58 ET | bradyf81's Claude (max quality): Brady's notes from playing 683: screen, speeds, chain, arc, clock
 - **Why:** Brady, 01:30 to 01:38 ET: texts off the screen, things under Discord and the chat, the Skinwalker and the Yeti too fast for their kits, the chain's mark on people he can't see whole or who hide, an orange arc nobody needs, no lost missions because of a clock nobody understands.
 - **Screen:** `Client/Brief` (new) shows both abilities at the start, always inside the screen. `Client/Hud`: mission top right, time top middle, words as high as they need. `Client/Purse`, `Client/Volume`: bottom left. Rule in `ART_DIRECTION.md`.
@@ -2179,12 +2210,29 @@ On `main`, **not in the place, not run in play.** Looked at in Edit, in each map
 - **Bigfoot's scent:** what leaves no print can be switched on in the numbers: `Creep`, `Water`, and `Hide = 0`.
 - **Pictures** for Brady: both views before and after, chess before and after, the note.
 
+### 2026-12-29 03:00 ET | bradyf81's Claude (shop and menus): the last monster to buy, The drowned one, is finished in Blender
+- **What:** `art/source/skinwalker-drowned/`: a waterlogged body with an open chest, two eels that slide through the ribs for ever, one that looks out of the belly and one out of the empty eye, a rusted chain with a lock, mussels, and a curtain of waterweed. 47,875 triangles.
+- **Why the weed:** bald he covered a fifth to a third less of the picture than the Skinwalker with the long black hair (coming back as the free one). Brady: *"the skins shoudldnt give or take away an advantage from the monster as much as possible"*. So the weed hangs on the very leaves and bones of that hair. Measured now: outline 0.99, by moon 1.01, by torch 1.01 of the free one (from the front 0.88, from behind 1.16).
+- **It needs the haired Skinwalker** (branch `haired-skinwalker`) as `Specs.Double`: its colours in the hunt are set for him. If his hair changes, build this one again (`method/builds/shop-epics.md`).
+- **Also:** `Specs.Drowned` with all pieces, the hunting colours and the loose chain where it hangs; `Shared/Looks` counts `Scalp` as fur; `tools/match.py` takes `Sheet=FreeSheet*2.1`.
+- **All paid items are modeled now.** Untested: nothing of them has been uploaded or seen in the game.
+
+### 2026-12-29 03:11 ET | bradyf81's Claude (shop and menus): two product pictures renewed on the dashboard
+- The drowned one (3755016402) and All six monsters (3755025094) now show the finished Drowned one with his weed. Both stay **off sale**; names, texts and everything else unchanged. Pictures in `art/ui/products/`. Roblox may take a while to check them.
 ### 2026-12-29 02:57 ET | bradyf81's Claude (max quality) | Bigfoot's scent looked at: the far lights were hidden by every tree, now they shine through
 On `main`, **not in the place, not run in play.** Looked at in Edit on Bigfoot's map in its own light, with seven made-up trails of 84 to 95 prints and the real `Client/Scent`.
 - **Fault:** the lights over a trail were a little transparent, and the engine draws no Highlight on a part from a transparency of about 0.05 on (tried: 0 and 0.01 are drawn, 0.05 and more aren't). So of a white and a yellow trail behind a stump only three lights were left. It was the same before my change of tonight.
 - **Now** the lights are solid and come and go by their size. They also grow more with the distance (`0.1 + 0.012 x studs`, 0.26 to 4.5): at 60 to 250 studs a trail reads as a string of lights through trees, houses and rock.
 - One step of it for 325 prints takes about 0.02 ms on this PC. **Not measured on a phone.** The server's half (`Game/Scent`) hasn't run yet: `DevTools/ScentCheck`, in the next test.
 - The stage in the shared place is taken down again, light and workspace are as before.
+### 2026-12-29 03:42 ET | bradyf81's Claude (shop and menus): El Silbón's look for Robux is a scarecrow now, and the drowned one's eels look like eels
+On the shop's branch. **Made in Blender and played outside Studio only, never seen in the game.** Why: Brady, 29 Dec 03:12 ET, couldn't tell what Moth-eaten was.
+- **The scarecrow** (`art/source/el-silbon-scarecrow/`): sacking face with a fire behind the stitches, straw hat, checked shirt, branches for arms, a piece of the post on his back with a crow on it that lives (`Client/Living`, `perch`): looks round, flies off when he whistles or strikes, comes back. Next to the free one: outline 1.03, moon 1.00, torch 0.96. In the hunt others see neither fire nor crow until 5 to 14 studs.
+- `Shared/Looks`: key `Moths` is `Straw`, same product (3755016000, nobody had it). `CinemaBuilders/Body`: `Specs.Straw`. Moth-eaten's sources stay in `art/source/el-silbon-moths/`, unused.
+- **The drowned one:** the light sits behind the eels now, no more rows of dots. New values in `Specs.Drowned`.
+- The other four looks were checked small and in the dark: clear.
+- `tools/seen.py` can leave pieces out (`without=Crow`), `tools/playact/crow.py` draws the crow as the script moves it. `tools/shop_test.py`: 143 passed.
+- **Open:** upload, builders, `NewSack` for his sack, a look in the game, on phone and from 40, 60 and 100 studs.
 
 ### 2026-12-29 03:20 ET | bradyf81's Claude (teaching) | Players are told how they fight back: the basics first, then each monster
 On the branch `claude/project-thread-c5ssz5`, **not in the place, not run in Studio, not played.** Why, how and what to try: `plan/TEACHING.md`.
@@ -2237,3 +2285,18 @@ Saved, **not published** (Brady publishes). Live is still 683, which is also the
 - **Config.Start.Far = 140 studs:** Game/Anywhere.far keeps tonight's places at least that far from the start. Where a map has too few, the nearest go first. All six scenarios use it.
 - **Worked out from the maps' coordinates (straight line), all starts, also the small parts:** enough places everywhere for up to five survivors but for a few at 98 to 139 studs; with seven El Silbon's nearest bone lies at 101 and the Yeti's nearest slide at 99 to 122. Nothing had to be moved.
 - **New DevTools/Ways:** the same on foot and in seconds. **Not run in Studio yet.**
+## 2026-12-29 03:56 ET | bradyf81's Claude (shop)
+**Everything the shop needs is uploaded and approved: 15 models, 22 glow pictures** (list and ids: `plan/SHOP-UPLOADS.md`). Brady said yes to uploads tonight. On the shop's branch only.
+- New: `CinemaBuilders/ShopIds` (all ids in one place, written by `tools/shop_ids.py` from the list) and `CinemaBuilders/ShopThings` (one call in Edit puts in signs, lights, endings and the six looks and says for each whether it worked). `Body`, `Crow`, `Ash`, `CaseFile` and `LivingLamps` take their ids from there.
+- The scarecrow's file is 16 MB now (three pictures at 1024 instead of 2048): Studio uploads 20 MB at most.
+- The three products on Roblox that had changed (The scarecrow, The drowned one, All six monsters) have their new name, text and picture. All products are still off sale.
+- The second monster stays out of tonight's version: its row in the odds menu doesn't exist there.
+**Untested:** all of it in Studio. How to go on: `plan/SHOP-HANDOFF.md`.
+### 2026-12-29 03:47 ET | bradyf81's Claude (tasks and hiding) | Krampus's list looks back 30 seconds instead of 16
+- `Config.Cryptids.Krampus.Second.Window` 30, and its tip. With a skill check only every 4 to 5 seconds there are a third of the misses. Our choice while Brady sleeps, one number to put back.
+### 2026-12-29 05:06 ET | bradyf81's Claude (shop and menus) | Pick your monster, watching from the lobby, a sign for chess (branch, not run in Studio)
+- **Pick your monster** (Brady, 04:07 ET): the pass is made, 2134501775, **off sale**, 299 is our price. The row in the odds menu asks to buy it, or opens the page if you own it; the shop has it as the first card among the monsters, where all six can be turned round. While it isn't for sale neither is shown outside Studio. `tools/products_check.py` looks at the pass too: all 21 right, all off sale. The second monster is scrapped for now (Brady, 04:06 ET).
+- **Watching** (Brady, 04:20 ET): whoever comes late is asked with two large pictures, "Watch" and "Lobby". In the lobby the waiting card now stays while a round runs, with a large eye, "Watch", in place of a small line at the right. A gamepad had no button for it: cross up.
+- **Found on the way, from the code, not seen:** whoever chose the lobby during a round had the map as the middle of what is loaded, which made bodies stand still like a post when the film was skipped (28 Dec). The server is now told the choice (`InHall`).
+- **Chess:** a fourth sign, PLAY CHESS, OR FOUR IN A ROW, ALONE OR TOGETHER, and a line on the waiting card. All four round lamps now shine to the back too.
+- **Checked:** `choice_test` 13, `shop_test` 143, no new undefined names, the sign rendered from Blender. **Untested:** all of it in Studio.

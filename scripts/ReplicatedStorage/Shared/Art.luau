@@ -38,6 +38,15 @@ local Art = {
 
 -- Each cryptid's name is also the icon of its ability.
 local cells = { "Flashlight", "Flare", "Run", "Drop", "Attack", "Chupacabra", "Mothman", "Bigfoot", "Yeti", "Person", "Cross", "Eye", "Flame", "Mouse", "Check", "Clock" }
+-- What is sold, 512 x 512: the same pictures the products have on Roblox (art/ui/products). The claw burns hotter with each boost
+Art.Shop = {
+	Boost = "rbxassetid://125573727165085",
+	Boost2 = "rbxassetid://103707128951216",
+	Boost3 = "rbxassetid://116543516652506",
+	Boost4 = "rbxassetid://77820428651536",
+	Second = "rbxassetid://99107674782006",
+	Choose = "rbxassetid://115688156137968", -- art/ui/game/shop_choose.png
+}
 Art.CellSize = Vector2.new(128, 128)
 -- Art.sign("Bell") = where that picture is on the sheet Art.Signs, for ImageRectOffset
 Art.SignSize = Vector2.new(256, 256)
@@ -101,7 +110,7 @@ for sheet, names in {
 	end
 end
 -- The third sheet (Brady, 29 Dec 2026), 4 x 2 cells, the last two are free: fighting back and what is new for it (Shared/Lessons)
-Art.Third = "" -- art/ui/symbols3.png, "rbxassetid://..." once it is uploaded. Empty: the teaching shows its stand-ins
+Art.Third = "rbxassetid://91514943365184" -- art/ui/symbols3.png
 for i, name in if Art.Third == "" then {} else { "Chest", "Climb", "Hide", "Pull", "Bandage", "Cans" } do
 	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128, Art.Third
 end
