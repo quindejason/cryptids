@@ -217,6 +217,8 @@ local function stepMonster(char, list, dt)
 	local victim = victimOf(char)
 	if victim then
 		local here, t = m.root.CFrame, m.killT or 0
+		m.laid = m.id == "Double" and char:GetAttribute("Masked") and (m.laid or here) or nil -- he has their face and turns to stroll off: they stay where he let go of them, and don't swing round with him
+		here = m.laid or here
 		local at, left, right = Moves.hold(m.id, t, m.size, here:ToObjectSpace(victim.PrimaryPart.CFrame))
 		local cf = here * at
 		local floor = m:ground(cf.Position)
@@ -225,7 +227,7 @@ local function stepMonster(char, list, dt)
 		m.target = cf * Vector3.new(0, 1.6, 0)
 		held[victim] = { cf = cf, t = t, spec = Moves[m.id].Victim, rim = here.Y + (Moves[m.id].Victim.rim or 3) * m.size, here = here, size = m.size, caught = (Moves[m.id].Acts or {}).Caught }
 	else
-		m.hold.Left, m.hold.Right = nil, nil
+		m.hold.Left, m.hold.Right, m.laid = nil, nil, nil
 		m.target = interest(char)
 	end
 	m.heard = char:GetAttribute("CountFrom") and marked(char) or nil

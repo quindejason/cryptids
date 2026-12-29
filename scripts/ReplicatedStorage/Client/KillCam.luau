@@ -37,7 +37,8 @@ local function lamp(color, bright, range)
 	local at = View.make("Part", { Name = "KillLamp", Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1, Size = Vector3.one * 0.1 }, nil)
 	return at, View.make("PointLight", { Color = color, Brightness = bright, Range = range, Shadows = false }, at), bright
 end
-local BRIGHT = { Wendigo = 0.15, Yeti = 0.5, Krampus = 1.15, ElSilbon = 0.4 } -- snow throws the light back
+local BRIGHT = { Wendigo = 0.15, Yeti = 0.5, Krampus = 1.15, ElSilbon = 0.4, Double = 0.6 } -- snow throws the light back. Double: a pale face beside his black hair burned white
+local EDGE = { Double = 2.4 } -- and more from behind, or he is a hole in the night
 local CLOSE = { Krampus = true } -- black fur on snow: the lamp hangs right before him, so that it lights him and not the ground
 local key, keyLight, keyBright = lamp(Color3.fromRGB(196, 208, 230), 0.6, 30)
 local rim, rimLight, rimBright = lamp(Color3.fromRGB(150, 178, 220), 0.75, 24)
@@ -48,7 +49,7 @@ local function lit(much, mid, monster)
 	if much > 0 then
 		local id = monster and monster:GetAttribute("CryptidId")
 		much *= BRIGHT[id] or 1
-		keyLight.Brightness, rimLight.Brightness = keyBright * much, rimBright * much
+		keyLight.Brightness, rimLight.Brightness = keyBright * much, rimBright * much * (EDGE[id] or 1)
 		local cf = workspace.CurrentCamera.CFrame
 		key.Position = CLOSE[id] and mid - cf.LookVector * 5 - cf.RightVector * 3 + Vector3.new(0, 5, 0) or cf:PointToWorldSpace(Vector3.new(-6, 5, -3))
 		rim.Position = mid + (cf.LookVector * Vector3.new(1, 0, 1)).Unit * 8 + cf.RightVector * 4 + Vector3.new(0, 7, 0)
@@ -270,7 +271,7 @@ end
 -- The same for whoever is caught. Written only when it changes: in his sack Client/Bodies takes them out of the picture, and that has to stay so.
 local function mine(char, from)
 	local near = math.huge
-	for _, name in { "Head", "UpperTorso" } do
+	for _, name in { "Head", "UpperTorso", "LeftLowerArm", "RightLowerArm", "LeftHand", "RightHand" } do -- a raised hand filled the picture on the way out
 		local p = char:FindFirstChild(name)
 		if p then
 			local at, half = p.CFrame:PointToObjectSpace(from), p.Size / 2

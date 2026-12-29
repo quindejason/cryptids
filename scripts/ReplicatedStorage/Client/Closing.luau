@@ -256,9 +256,10 @@ function Closing.play(id, how)
 			table.insert(screens, gui)
 		end
 	end
+	local OPENS = { Beat = true, Boxes = true, Vault = true } -- shut until somebody uses them, and they open themselves. Switched on again here, the chest's menu stood in the next round
 	local function show(on)
 		for _, gui in screens do
-			gui.Enabled = on
+			gui.Enabled = on and not OPENS[gui.Name]
 		end
 	end
 	-- The film's clock stands at 0 for the seconds of black, then it runs
