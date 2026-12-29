@@ -66,6 +66,9 @@ Config.Hop = { Survivor = 0, Monster = 0, Step = 1.7, Knee = 1.3, Rest = 1.5 }
 -- Brady, 28 Dec 2026: "every entrance of basically every building" lets the monster in. A door for people is a little over 7 studs high, a monster about 11: it stoops.
 -- Its simple shape ends here above the ground (Game/Actors), and its body bends as far as the roof over it asks for (Client/Motion, pose Stoop)
 Config.Stoop = 6.8
+-- How wide it is for walls, doors and furniture (Game/Actors). It was 1.8 to 2.2, and the bodies are 4 to 6 wide: heads and arms went into everything
+-- beside them. Doors for people are 5 wide. What still sticks out leans away from the wall (Client/Motion, keepsOut)
+Config.Girth = { Any = 2.6, Krampus = 3, Bigfoot = 3, Yeti = 3 }
 
 -- Water (Brady, 28 Dec 2026: monsters may walk through it, "with the same small slowdown survivors get", nobody swims, no water deeper than a waist).
 -- Pace: so much of the speed is left in it, for both. From: studs over the feet at which it counts, less is a puddle. Deep: nobody gets into deeper water (Game/Shore)

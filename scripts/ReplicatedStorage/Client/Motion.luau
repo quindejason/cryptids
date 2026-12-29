@@ -261,6 +261,83 @@ function Motion:roof(at, speed)
 end
 
 -- Turns a joint, and carries everything below it.
+-- The drawn body is two to three times as wide as the shape that bumps into walls, and some faces are three studs in front of it: beside a wall, a
+-- closet or a tree half of the body was in it (Brady, 29 Dec 2026: "i clip into stuff a lot"). So the body feels all round itself and leans away from
+-- what is there, feet and all. Between two walls it ends up in the middle. Only the picture: where it really is doesn't change.
+-- How far it reaches from its middle: to the front, to the back, to the sides.
+local ROUND, MOST = 12, 2.2
+function Motion:reach()
+	local front, back, side = 1, 1, 1
+	for _, p in self.char:GetChildren() do
+		if p:IsA("BasePart") and p.Transparency < 0.9 and p.Name ~= "Hull" then
+			local at = self.rest[p.Name]
+			local weld = not at and p:FindFirstChildOfClass("Weld")
+			local on = weld and weld.Part0 and self.rest[weld.Part0.Name]
+			at = at or on and on * weld.C0 * weld.C1:Inverse()
+			if at then
+				local half = p.Size / 2
+				local x = abs(at.XVector.X) * half.X + abs(at.YVector.X) * half.Y + abs(at.ZVector.X) * half.Z
+				local z = abs(at.XVector.Z) * half.X + abs(at.YVector.Z) * half.Y + abs(at.ZVector.Z) * half.Z
+				front, back, side = max(front, z - at.Z), max(back, z + at.Z), max(side, x + abs(at.X))
+			end
+		end
+	end
+	return min(front, 3.5), min(back, 2.8), min(side, 2.7)
+end
+
+function Motion:keepsOut(dt, flat)
+	local off = not self.kill or self.root.Anchored or self.spec.flies or self.full < LOW + 1 -- a film, a person, or up in the air
+	if off then
+		self.aside = Vector3.zero
+		return self.aside
+	end
+	if not self.wide then
+		self.wide = { self:reach() }
+		self.walls, self.feelAt, self.asideGoal = { {}, {} }, 0, Vector3.zero
+	end
+	self.feelAt -= dt
+	if self.feelAt <= 0 then
+		self.feelAt = 0.045
+		self.feelsLow = not self.feelsLow -- in turns: at its knees, where tables and boats are, and at its chest
+		local front, back, side = self.wide[1] + self.quad * 0.9, self.wide[2] + self.quad * 0.6, self.wide[3]
+		local at = flat.Position + V3(0, (self.feelsLow and 2.7 or 5.6) - self.tall, 0)
+		local walls = {}
+		for i = 0, ROUND - 1 do
+			local d = CFrame.Angles(0, i * TAU / ROUND, 0).LookVector
+			local hit = workspace:Raycast(at, flat:VectorToWorldSpace(d) * 6, self.params)
+			local n = hit and hit.Normal * V3(1, 0, 1)
+			if n and n.Magnitude > 0.75 then
+				n = flat:VectorToObjectSpace(n.Unit)
+				local long = n.Z > 0 and front or back -- a wall in front of it looks back at it
+				local need = sqrt((side * n.X) ^ 2 + (long * n.Z) ^ 2)
+				table.insert(walls, { n, need - hit.Distance * -d:Dot(n) })
+			end
+		end
+		self.walls[self.feelsLow and 1 or 2] = walls
+		local goal = Vector3.zero
+		for _ = 1, 7 do
+			local sum, n = Vector3.zero, 0
+			for _, list in self.walls do
+				for _, w in list do
+					local short = w[2] - goal:Dot(w[1])
+					if short > 0.02 then
+						sum, n = sum + w[1] * short, n + 1
+					end
+				end
+			end
+			if n == 0 then
+				break
+			end
+			goal += sum / n * 0.6
+		end
+		self.asideGoal = goal.Magnitude > MOST and goal.Unit * MOST or goal
+	end
+	local act = self.act and self.act.data
+	local free = (1 - self.kill) * (1 - self.air) * (act and (act.grip or act.free) and 0 or 1) -- a hand that goes for somebody in a closet has to get there
+	self.aside = (self.aside or Vector3.zero):Lerp(self.asideGoal * free, 1 - exp(-11 * dt))
+	return self.aside
+end
+
 function Motion:set(name, turn, shift)
 	for _, j in Tree do
 		if j[1] == name then
@@ -578,6 +655,8 @@ function Motion:update(dt)
 		self.phase = (self.phase + dt / T) % 1
 	end
 	local ph = self.phase * TAU
+	local aside = self:keepsOut(dt, flat)
+	flat *= CF(aside)
 	self:feetStep(dt, flat, speed, T, stance, run)
 	for _, f in self.feet do -- from one step into the next, or to a stop, the foot turns instead of jumping
 		f.tilt = ease(f.tilt or f.pitch, f.pitch, 38, dt)
@@ -692,6 +771,8 @@ function Motion:update(dt)
 	local flex = gal and sin(ph + gal.phase) or 0
 	local px, py, pz = layer("Hips", { -spec.hunch * 0.35 - self.lean * 0.4, 0, 0 })
 	local ox, oy, oz = layer("Shift", { 0, 0, 0 })
+	ox += aside.X / G
+	oz += aside.Z / G
 	if tally then -- the sack in front of him comes closer at a wall, and stands on the ground there is
 		local mouth, size = V3(layer("Mouth", ZERO)), self.size
 		local from, out = cf * V3(mouth.X * size, 0, 0), cf.LookVector * ((1.3 - mouth.Z) * size)
