@@ -1373,3 +1373,4 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 - **Part 2, for later:** the second monster (`Game/Pack`, `Client/Pack`, `Client/Menu` and the lines in 30 scripts). It is whole in commit `45f06e13` and comes back as its own change once part 1 is in.
 - Found on the way: in that whole version `Client/Start` used `Menu` without its `require` and would have stopped every frame. `tools/undefined.py` finds such names.
 - Neither part has run in Studio. Part 1 goes first in my test window after the midnight version.
+- **Correction, 22:32 ET:** written at 22:31 ET, not 22:55.

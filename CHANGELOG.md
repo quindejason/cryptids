@@ -1969,3 +1969,4 @@ Brady, 28 Dec, 21:14 to 21:23 ET, about version 669 (his words are in `ART_DIREC
 - **A murder of crows:** new bird with bones and three seconds of flight from Blender (`art/source/crows/`, `Shared/CrowFlight`, `Client/Crows`). It replaces the nine old ravens in that effect; the ravens on the Wendigo's map stay.
 - **Jar of fireflies:** new model (`art/source/fireflies/`), ten living beetles, a jar that swings (`Client/Swarm`).
 - **Checked:** all scripts compile, pictures from Blender compared with the free Wendigo. `pack_test` 60 passed. **Untested:** all of it in the game: glow, speed on a phone, whether the ember look is easier to see from far away.
+- **Correction, 22:32 ET:** this entry was written at 22:28 ET, not 22:35. Since 22:31 the branch holds part 1 only, without the second monster (whole in commit `45f06e13`).

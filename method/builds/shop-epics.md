@@ -1,6 +1,6 @@
 # What we sell for Robux, made worth it: the first three (28 Dec 2026)
 Brady, 28 Dec, 21:52 ET: *"make sure all the skins and cosmetics u sell and all the catch effects look cool like actually cool with in depth animation and modeling in blender cuz they rlly need to be worth the robux, so they should actually look epic"*.
-**State 22:35 ET: made and looked at in Blender only. The game code compiles, nothing of it has run in Studio, nothing is uploaded, no picture ids are filled in.** One of each kind first; the rest after Brady has seen clips of these three from the game.
+**State 22:28 ET: made and looked at in Blender only. The game code compiles, nothing of it has run in Studio, nothing is uploaded, no picture ids are filled in.** One of each kind first; the rest after Brady has seen clips of these three from the game.
 
 ## What the best ones have in common (looked up first)
 - A clear idea you can say in one line, and it shows from far away: new parts and shapes, not another colour. The dearest killer skins on Roblox are the ones furthest from the plain model.
