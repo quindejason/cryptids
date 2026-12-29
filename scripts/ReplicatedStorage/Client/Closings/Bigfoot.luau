@@ -346,6 +346,11 @@ function Films.Lost(stage)
 	off(stage, "TruckCrank")
 	local home = truck:GetPivot()
 	truck:SetAttribute("Running", true)
+	for _, d in truck:GetDescendants() do -- the lamps light him, but not the light in the mist: seen from the side it is a flat wedge with a hard edge across his body
+		if d:IsA("Beam") then
+			d.Transparency = NumberSequence.new(1)
+		end
+	end
 	local THERE, ONE, TWO = 1.9, 1.95, 3.4 -- he stands in front of it, he lifts his fists, and again
 	local BEAT1, BEAT2 = ONE + 0.52, TWO + 0.7
 	local him = beast(stage, (home * CF(-5, 1, -26)).Position, home:VectorToWorldSpace(V3(0.5, 0, 1)))
@@ -409,7 +414,7 @@ function Films.Lost(stage)
 		last = dip
 		local s = 0.35 * math.abs(dip) / math.rad(3.4)
 		local shake = V3(math.noise(t * 19, 1), math.noise(t * 19, 7), math.noise(t * 19, 13)) * s
-		return CFrame.lookAt((home * CF(13.5 - 0.35 * t, 5.6, -21 + 0.25 * t)).Position + shake, (home * CF(-0.6, 5.4, -9.5)).Position + shake)
+		return CFrame.lookAt((home * CF(13.5 - 0.35 * t, 5.6, -21 + 0.25 * t)).Position + shake, (home * CF(-0.6, 5.4 + 0.9 * soft((t - 5) / 0.8), -9.5)).Position + shake) -- a little up as he rears: his head left the picture
 	end)
 end
 

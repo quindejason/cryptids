@@ -107,7 +107,7 @@ function Films.Lost(stage)
 	stage.cloud(drift, Color3.fromRGB(222, 230, 244), 20, 7, 3, 2.4)
 	local gust = stage.cloud(stage.point(V3(5, 5, 5), at + V3(0, 5, 0)), Color3.fromRGB(214, 224, 240), 0, 8, 14, 1.5)
 	stage.lamp(Color3.fromRGB(160, 184, 226), 34, 1, (way * CF(-9, 5, STOOD - 9)).Position)
-	stage.lamp(Color3.fromRGB(190, 206, 236), 24, 0.9, (way * CF(8, 6, STOOD + 7)).Position) -- the outline of his fur
+	stage.lamp(Color3.fromRGB(190, 206, 236), 24, 0.5, (way * CF(8, 6, STOOD + 7)).Position) -- the outline of his fur
 	local cue = stage.cues({
 		{ 0.2, function() Sounds.at("YetiSniff", at, 0.9, 200) end },
 		{ 2.1, function() him.pose("Tall") end },

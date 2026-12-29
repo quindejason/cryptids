@@ -48,7 +48,7 @@ local function curtain(dt, char)
 	end
 end
 Lens.iced = 0
-local caughtAt
+local caughtAt, freedAt -- every black there is lies over the ice, so it may stay longer: one frame without it before the black showed (29 Dec 2026)
 local over = View.screen("Grain", 30, true) -- above the story screens too
 local grain = View.image(over, Art.Grain, { Size = UDim2.new(1, 256, 1, 256), ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(256, 256), ImageTransparency = 1 })
 
@@ -96,21 +96,21 @@ function Lens.step(dt)
 		want.dark = 0.85
 	end
 	local me = View.char()
-	if closing then
-		caughtAt, Lens.iced = nil, 0
-	elseif survivor and alive and me:GetAttribute("BeingKilled") and View.State:GetAttribute("Cryptid") == "Wendigo" then
-		caughtAt = caughtAt or os.clock()
+	if survivor and alive and not closing and me:GetAttribute("BeingKilled") and View.State:GetAttribute("Cryptid") == "Wendigo" then
+		caughtAt, freedAt = caughtAt or os.clock(), nil
 		Lens.iced = frozen(os.clock() - caughtAt)
 		want.red = 0
-	elseif caughtAt then
-		if survivor and not alive then -- it holds, and is gone behind the black
-			Lens.iced, want.red = 3, 0
-			if Eyes.watching or not View.hunting() then
-				caughtAt = nil
-			end
+	elseif caughtAt then -- let go, and whether dead or saved shows a moment later: until then the ice stays as it is
+		freedAt = freedAt or os.clock()
+		local held, dead = os.clock() - freedAt, closing or not alive
+		if held < 0.15 or dead and (held < 0.9 or not closing and not Eyes.watching and View.hunting()) then -- it holds, and is gone behind the black
+			Lens.iced, want.red = dead and 3 or Lens.iced, 0
 		else
-			caughtAt = nil -- somebody saved them
+			caughtAt = nil
+			Lens.iced = dead and 0 or Lens.iced
 		end
+	elseif closing then
+		Lens.iced = 0
 	else
 		Lens.iced = View.ease(Lens.iced, phase == "Cutscene" and Film.ice or 0, phase == "Cutscene" and 30 or 3, dt)
 	end
