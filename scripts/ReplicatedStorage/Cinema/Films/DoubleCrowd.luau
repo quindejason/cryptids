@@ -590,7 +590,8 @@ return function(f, Film)
 			local k = clamp((t + 0.8) / 2.7, 0, 1)
 			local p = at(-0.1, 5.2 - 8.2 * k)
 			local g = on(p.X, p.Z, p.Y + 2)
-			local pose = add(add(People.step(8.2 * k / 2.5, 0.85), HOLD.Right), { Neck = { 0, 44 * ramp(t, 0.1, 0.7) * (1 - ramp(t, 1.1, 1.6)) } })
+			local pose = add(add(People.step(8.2 * k / 2.5, 0.85), HOLD.Right), { RightShoulder = { 14, 0, -34 * (1 - ramp(t, 1, 1.6)) }, -- past the open door
+				 Neck = { 0, 44 * ramp(t, 0.1, 0.7) * (1 - ramp(t, 1.1, 1.6)) } })
 			People.stand(f, "Mother", g, g - OUT * 5, pose)
 			lamp("Lamp1", "Mother", "Right", t)
 		end
@@ -729,9 +730,9 @@ return function(f, Film)
 			end
 		end
 		if friend and f.cast[friend] then -- along its side, to climb on behind
-			local far = 2.6 * t
-			local p = on(-5.4, 279.5 - far) -- close past the camera, so that the flare is seen
-			People.stand(f, friend, p, p + V3(0.6, 0, -10), add(add(People.step(far / 2.7, 0.6), HOLD.Right), People.Holds))
+			local far = 1.8 * t
+			local p = on(-5.8, 279.8 - far) -- close past the camera, so that the flare is seen
+			People.stand(f, friend, p, p + V3(0.6, 0, -10), add(People.step(far / 2.7, 0.45), { RightShoulder = { 4, 0, 2 }, RightElbow = { 4 }, LeftShoulder = { 50, 0, -14 }, LeftElbow = { 58 } })) -- the lamp hangs low, or it goes through the fender
 			lamp("Lamp2", friend, "Right", t)
 			People.armed(f, friend, V3(0, 0, -1))
 		end

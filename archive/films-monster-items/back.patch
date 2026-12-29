@@ -60,7 +60,7 @@ index 86658fcd..f20cfbc0 100644
  	end
  
 diff --git b/scripts/ReplicatedStorage/Cinema/Films/DoubleCrowd.luau a/scripts/ReplicatedStorage/Cinema/Films/DoubleCrowd.luau
-index 918a89cf..75ba91bc 100644
+index fdcb7e62..75ba91bc 100644
 --- b/scripts/ReplicatedStorage/Cinema/Films/DoubleCrowd.luau
 +++ a/scripts/ReplicatedStorage/Cinema/Films/DoubleCrowd.luau
 @@ -51,7 +51,7 @@ return function(f, Film)
@@ -72,11 +72,12 @@ index 918a89cf..75ba91bc 100644
  
  	------------------------------------------------ things made of parts
  	local function part(m, size, cf, color, material, surface, more)
-@@ -590,9 +590,10 @@ return function(f, Film)
+@@ -590,10 +590,10 @@ return function(f, Film)
  			local k = clamp((t + 0.8) / 2.7, 0, 1)
  			local p = at(-0.1, 5.2 - 8.2 * k)
  			local g = on(p.X, p.Z, p.Y + 2)
--			local pose = add(add(People.step(8.2 * k / 2.5, 0.85), HOLD.Right), { Neck = { 0, 44 * ramp(t, 0.1, 0.7) * (1 - ramp(t, 1.1, 1.6)) } })
+-			local pose = add(add(People.step(8.2 * k / 2.5, 0.85), HOLD.Right), { RightShoulder = { 14, 0, -34 * (1 - ramp(t, 1, 1.6)) }, -- past the open door
+-				 Neck = { 0, 44 * ramp(t, 0.1, 0.7) * (1 - ramp(t, 1.1, 1.6)) } })
 +			local pose = add(add(add(People.step(8.2 * k / 2.5, 0.85), HOLD.Right), People.Holds), { Neck = { 0, 44 * ramp(t, 0.1, 0.7) * (1 - ramp(t, 1.1, 1.6)) } })
  			People.stand(f, "Mother", g, g - OUT * 5, pose)
  			lamp("Lamp1", "Mother", "Right", t)
@@ -84,13 +85,13 @@ index 918a89cf..75ba91bc 100644
  		end
  		local aside = 6.4 * (1 - ramp(t, 1.8, 3)) -- the two with the first board wait beside the way in
  		local swap = ramp(t, 4.7, 5.2) -- from the first board, down to the second one
-@@ -729,11 +730,10 @@ return function(f, Film)
+@@ -730,11 +730,10 @@ return function(f, Film)
  			end
  		end
  		if friend and f.cast[friend] then -- along its side, to climb on behind
--			local far = 2.6 * t
--			local p = on(-5.4, 279.5 - far) -- close past the camera, so that the flare is seen
--			People.stand(f, friend, p, p + V3(0.6, 0, -10), add(add(People.step(far / 2.7, 0.6), HOLD.Right), People.Holds))
+-			local far = 1.8 * t
+-			local p = on(-5.8, 279.8 - far) -- close past the camera, so that the flare is seen
+-			People.stand(f, friend, p, p + V3(0.6, 0, -10), add(People.step(far / 2.7, 0.45), { RightShoulder = { 4, 0, 2 }, RightElbow = { 4 }, LeftShoulder = { 50, 0, -14 }, LeftElbow = { 58 } })) -- the lamp hangs low, or it goes through the fender
 +			local far = 4.6 * t
 +			local p = on(-6.4, 275 - far)
 +			People.stand(f, friend, p, p + V3(0.6, 0, -10), add(People.step(far / 2.7, 0.8), HOLD.Right))
@@ -171,7 +172,7 @@ index a3329a50..613f6ce4 100644
  		end
  	end
 diff --git b/scripts/ReplicatedStorage/Cinema/Films/Yeti.luau a/scripts/ReplicatedStorage/Cinema/Films/Yeti.luau
-index aa5a85b4..5c03fc71 100644
+index 274ac8dd..5c03fc71 100644
 --- b/scripts/ReplicatedStorage/Cinema/Films/Yeti.luau
 +++ a/scripts/ReplicatedStorage/Cinema/Films/Yeti.luau
 @@ -28,7 +28,7 @@ return function(f, Film)
@@ -183,11 +184,13 @@ index aa5a85b4..5c03fc71 100644
  	f:beast("It", "Yeti")
  	for _, d in f.cast.It.model:GetDescendants() do -- nothing but a shape. The fur keeps its picture, because that also cuts out the hair
  		if d:IsA("SurfaceAppearance") or d:IsA("BasePart") then
-@@ -193,11 +193,10 @@ return function(f, Film)
+@@ -192,12 +192,11 @@ return function(f, Film)
+ 			end
  		end
  		if f.cast[third] then -- holds the light, and looks the other way
- 			local at = BOARD + FACE * 4.4 + SIDE * 3.2
+-			local at = BOARD + FACE * 4.65 + SIDE * 3.2
 -			local way = FACE * 0.5 - SIDE -- down the pass, past the camera: so the flare is seen in front of them
++			local at = BOARD + FACE * 4.4 + SIDE * 3.2
  			local p = on(at.X, at.Z)
 -			People.stand(f, third, p, p + way * 10, add(add(add(add(Stand, breath(t, 3)), COLD), HOLD), add(People.Holds, { Neck = { 0, 22 * sin(t * 0.8) } })))
 -			lantern(third, way, t)
