@@ -78,7 +78,7 @@ Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, 
 	-- How far its door stands open while somebody is in there, 0 to 1. The same for everybody, the hider too (Brady, 28 Dec 2026: the cabinet was "open wayyyy too wide ... only
 	-- small cracks and only with close looking should u be able to see the hiding player. plus the cabinet has slits in the door anyway"). They look out through the slits.
 	-- Crack is a hand's breadth at most. Kinds: a slab you look out under, a curtain that slides
-	Crack = 0.04, Cracks = { Tomb = 0.22, Confessional = 0.2 } }
+	Crack = 0.04, Cracks = { Tomb = 0.22, Chest = 0.07, Confessional = 0.2 } }
 
 -- Work (Brady, 28 Dec 2026: "click to do it and then u do the skill checks to do the task, and u can cancel at any time and it saves ur progress", "each task is skill
 -- checks and takes around 15-25s", the last ones "1 min"). One setting for all tasks on all maps: how long one of them takes is how many checks it has (Shared/Jobs, n).

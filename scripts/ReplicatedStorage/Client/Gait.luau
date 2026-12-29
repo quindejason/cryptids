@@ -369,6 +369,16 @@ local function tuck(g, on)
 	for _, p in g.char:GetChildren() do
 		if p:IsA("BasePart") and (p.Name:find("^Left") or p.Name:find("^Right")) then
 			p.LocalTransparencyModifier = on and 1 or 0
+			for _, d in p:GetDescendants() do -- armbands and knee pads stuck out of the wood by themselves (28 Dec 2026)
+				if d:IsA("BasePart") then
+					d.LocalTransparencyModifier = on and 1 or 0
+				end
+			end
+		elseif p:IsA("Accessory") and p:FindFirstChildWhichIsA("WrapLayer", true) then -- sleeves
+			local handle = p:FindFirstChild("Handle")
+			if handle and handle:IsA("BasePart") then
+				handle.LocalTransparencyModifier = on and 1 or 0
+			end
 		end
 	end
 end

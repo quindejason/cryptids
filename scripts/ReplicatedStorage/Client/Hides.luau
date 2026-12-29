@@ -18,15 +18,27 @@ local H = View.Config.Hide
 local BLIND = 7.65 -- studs. The old closet door of Bigfoot and the Wendigo is higher than this, and its slits are only painted on: there you still look through the crack
 local BEHIND = 0.75 -- studs from the door to your eyes, where you look through its slits
 -- Where the head is. A number: so much of the way from the head of the body to the gap (attribute Eye of the place), 0 = at the head, 1 = at the gap, less than 0 = further
--- back. top: you look over the rim, so many studs above the upper edge. side: studs to the right. Every new kind: look at it from inside once, or give the place an attribute
+-- back. top: you look over the rim, so many studs above the upper edge, back: so far behind the middle. side: studs to the right. Every new kind: look at it from inside once, or give the place an attribute
 -- Peek with a number. All the ones here were looked at on 28 Dec 2026 (method/shared-rules.md)
 local Peek = {
 	Closet = { 0.2 }, Latrine = { 0.2 }, Confessional = { 0.95, side = -0.9 }, Hay = { 0.2 }, Bed = { 0.45 }, Snow = { 0.2 }, Log = { 0.35 }, Hut = { 0.3 }, Roots = { -0.9 },
 	Cart = { 0 }, Canoe = { 0.3 }, Maize = { 0 }, Boat = { 0 }, Truck = { 0 }, Thicket = { 0.1 },
+	Chest = { top = -0.18, back = -0.55 }, -- right behind the rim, or you see the lining
 	Jar = { top = 0.05 }, Well = { top = 0.75 }, Tomb = { top = 0.05 },
 }
 local TALL = { Closet = true, Latrine = true } -- they stand in there (Game/Hides, STAND), behind a door with slits
 local BESIDE = { Closet = 0.82, Latrine = 0 } -- studs from the middle of the door: most closet doors have a post there
+-- The new closet door (art/source/fork/gear.py): between its slats it is open at these heights, seen from its middle, as parts of its height. A slat right before the eyes took
+-- the middle of the screen (28 Dec 2026). The painted wardrobe (7.42) has other slats and needs none of this
+local SLIT, NEXT, SLITS = 0.1026, 0.0526, 3
+local function slit(door, kind, y)
+	local tall = math.max(door.part.Size.X, door.part.Size.Y, door.part.Size.Z)
+	if tall < (kind == "Latrine" and 7.43 or 7.5) then
+		return 0
+	end
+	local at = (y - door.shut.Position.Y) / tall
+	return (SLIT + NEXT * math.clamp(math.round((at - SLIT) / NEXT), 0, SLITS) - at) * tall
+end
 local LEAN = 0.3 -- studs the head moves to the side when it looks round
 local dark = View.image(View.screen("HideEdge", 2, true), View.Art.Vignette, { Size = UDim2.fromScale(1, 1), ImageColor3 = Color3.new(), ImageTransparency = 1 })
 -- Your eyes get used to it: just enough light on the boards or the hay right in front of you that you see what you look through. Only on your own screen
@@ -103,7 +115,7 @@ local function head(part, eye)
 	local p = mine and { mine } or Peek[kind] or { 0.3 }
 	local ahead = (eye.LookVector * FLAT).Unit
 	if p.top then
-		return Vector3.new(inside.Position.X, part.Position.Y + part.Size.Y / 2 + p.top, inside.Position.Z) - ahead * 0.3, ahead
+		return Vector3.new(inside.Position.X, part.Position.Y + part.Size.Y / 2 + p.top, inside.Position.Z) - ahead * (p.back or 0.3), ahead
 	end
 	local up = TALL[kind] and 4.6 or part.Size.Y < 3.4 and 0.9 or 3.1
 	local right = ahead:Cross(Vector3.yAxis)
@@ -111,7 +123,7 @@ local function head(part, eye)
 	local door = TALL[kind] and doors(part)[1]
 	if door and math.max(door.part.Size.X, door.part.Size.Y, door.part.Size.Z) < BLIND then
 		local to = door.shut.Position - at
-		return at + right * (to:Dot(right) + BESIDE[kind]) + ahead * (to:Dot(ahead) - BEHIND), ahead
+		return at + right * (to:Dot(right) + BESIDE[kind]) + ahead * (to:Dot(ahead) - BEHIND) + Vector3.yAxis * slit(door, kind, at.Y), ahead
 	end
 	local gap = crack(part, H.Cracks[kind] or H.Crack)
 	if gap then
