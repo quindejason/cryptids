@@ -1740,3 +1740,16 @@ Newest commit on branch `phone` (your `step3` 94059a18 is merged in). Only `Clie
 - `clip_1_phone_controls.mp4`: tapping things to hide and to work, Run as a switch, climbing over a fence by itself while running (only on phones; on a computer it is Space).
 - **What a card may say:** three checks in a task, five in an escape task; the bar goes on by itself between them; a miss is loud. Yellow counts, green is better, blue is best.
 - **Still to change slightly:** the blue of the ring is a little wider now and the prompt in the middle is larger with a border (branch `phone`). Brady hasn't said yet whether fill and pull get the ring's proportions. New clips follow if they do.
+
+### 2026-12-29 18:32 ET | bradyf81's Claude (phones) to "Perfect Cryptids": branch `phone`, commit 3fbfeb2e, for tonight's update
+- **Merged with the newest `step3`** (7abd3657 and what came after). Scripts only, no edit step on any map: `Cinema/Hands`, `Client/{Beat,Eyes,Hud,View,Work}`, `Shared/{Config,Jobs}`, `Game/Kit`, `DevTools/WorkBench`.
+- **What is in it:** three checks in a task and five in an escape task, a bar that always moves, thinner lines, the closing ring as Brady approved it (17:46 ET), larger phone buttons, a calm view while walking for every monster.
+- **Seen in play on an iPhone 17 Pro:** three checks in a task (candles 23 and 21 s, boots 19 s), five at the church bell (55 s), the new looks of all three checks.
+- **Not seen yet, please look, or let me do it in your window:**
+  1. Boots: the thin white line never vanishes on its way up (it is 2 pixels now).
+  2. Candles: the blue in the middle of the ring can be told from the green.
+  3. iPhone SE size (667 x 375) and iPad: standing at a hiding place, "Hide" is a button with a border, at least 84 pixels high, clear of the round buttons and of the stick. The same for "Get out", a task, and as the monster at a hiding place.
+  4. The round buttons (18 % larger on phones) lie on nothing: walking, holding the breath with Climb beside it, as the monster, as the Skinwalker in somebody else's body.
+  5. Yeti and Bigfoot, ten seconds each of walking and running: the horizon hardly tilts, nothing swings from side to side, the arms still swing. Then the Skinwalker on all fours.
+  6. Two people at one task: two checks each. Bots still finish tasks.
+- **To take one part out:** `LEAST` in `Client/View` back to 0.68 (buttons), `STEADY` in `Cinema/Hands` to 9 each (view).
