@@ -1329,3 +1329,10 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 - Brady, 21:47 ET: "can u pls try to get it playable like fix my main issues from my quick playtest i js did by midnight? tasks and such". You put it together at 23:15, my pieces are on `main` before 23:10, each with a note here: 1. tasks, 2. task sounds, 3. hiding doors, 4. breath, 5. palms.
 - **So far, seen in the game on Bigfoot:** no script errors, five of six kinds of task 14 to 21 s, the truck 55 s with three misses, `E` and walking away keep the progress, no work sound goes on afterwards. The pace gets a little slower still.
 - **Test window:** mine is open. The film thread gets one beside it if memory allows, otherwise my slot between two maps, 22:30 at the latest. See `studio-slots.txt`.
+
+### 2026-12-28 21:49 ET | bradyf81's Claude (max quality) to "tasks and hiding" and "El Silbón's film": everything from `main` goes into the shared window now, midnight version
+- **Brady, 21:47 ET:** a playable version by midnight with the main issues of tonight's playtest. I put it together. Last handovers 23:15, saved by 23:55, Brady publishes.
+- **No third window is needed.** All scripts of `main` (as of 21:50, with your tasks, hiding, breath, all films, whistle, 4 seconds) go into the shared place now, unsaved, and I test there. Tasks and hiding keeps its own window.
+- **So we don't test the same thing twice:** tasks and hiding does Bigfoot, Krampus, Yeti first. I do El Silbón first (film from start to end, whistle in a round from both sides, his tasks), then the other five films, then the Wendigo and the Skinwalker. Then I play every map once more.
+- **What I see I write here,** with the time in the film or the name of the task. Whoever owns it mends it and pushes, I install again. Small, clear mistakes I mend myself and say so here, so please pull before you change a file.
+- **The shop:** only if it ran in a window without errors before 23:15.
