@@ -166,6 +166,7 @@ local KEPT = { Perfect = 0.04, Good = 0.057 } -- needle: how far from the middle
 local OUT = 0.3 -- needle: so many seconds under the orange, and it slips
 local SPILL = 1 -- hold: full, and over
 local SINK, KICK, OVER = 0.42, 0.2, 0.8 -- needle: it sinks by so much of its height a second, so far a press lifts it, and there the red begins. The higher the faster: about 1.2 presses a second keep it in the orange (worked out, 29 Dec 2026), hurrying ends in the red.
+-- It rests at the start and after every slip until the first press (b.rests): otherwise it slipped again every 1.4 s for whoever looks round for him, loud each time, until nothing was left
 local DRAG = 0.5 -- needle: the load is heavier and lighter by so much, slowly, so the same beat doesn't do for ever
 local ONCE = { strike = 1.2, turn = 1.2, swing = T.Beat, lane = 1.3, hold = 1.1, needle = 1 } -- seconds for the mark to go its way once
 local function across(k) -- swing: from one end (even k) to the other. Slower at the ends, as a lever is, but it doesn't hang there
@@ -302,7 +303,7 @@ local function press()
 		b.down = b.down or os.clock()
 		return
 	elseif b.o.kind == "needle" then
-		b.up = (b.up or 0) + KICK
+		b.up, b.rests = (b.up or 0) + KICK, nil
 		return
 	elseif ROUND[b.o.kind] then
 		local grade = graded(b)
@@ -358,7 +359,7 @@ function Beat.wait(b, seconds)
 end
 
 function Beat.start(o)
-	local b = { o = o, from = os.clock(), waits = os.clock() + 0.25, at = 0, phase = 0, good = 0, turned = 0, pace = o.pace or 1, up = o.kind == "needle" and 0.55 or nil, room = o.room or 0.2 }
+	local b = { o = o, from = os.clock(), waits = os.clock() + 0.25, at = 0, phase = 0, good = 0, turned = 0, pace = o.pace or 1, up = o.kind == "needle" and 0.55 or nil, rests = o.kind == "needle" or nil, room = o.room or 0.2 }
 	now = b
 	place(b, 0.25)
 	word.Text, line.Text, roundWord.Text = o.word, o.line or "", o.word
@@ -446,11 +447,11 @@ function Beat.step(dt)
 	elseif kind == "needle" then
 		local up = math.min(b.up or 0, dt * 2.2)
 		b.up = (b.up or 0) - up
-		b.at = math.clamp(b.at + up - SINK * (1 + DRAG * math.sin(os.clock() * 1.3)) * b.at * dt * (os.clock() < b.waits and 0 or 1) / b.pace, 0, 1)
-		if os.clock() >= b.waits then
+		b.at = math.clamp(b.at + up - SINK * (1 + DRAG * math.sin(os.clock() * 1.3)) * b.at * dt * ((b.rests or os.clock() < b.waits) and 0 or 1) / b.pace, 0, 1)
+		if os.clock() >= b.waits and not b.rests then
 			b.under = b.at < b.zone - ROOM and (b.under or 0) + dt or 0
 			if b.at > OVER or b.under > OUT then -- into the red, or let go of: it slips, and is held again near the middle
-				b.at, b.up, b.gone, b.sum, b.under = 0.55, 0, 0, 0, 0
+				b.at, b.up, b.gone, b.sum, b.under, b.rests = 0.55, 0, 0, 0, 0, true
 				result(b, nil, T.Miss)
 			elseif Beat.inside(b) then
 				b.gone, b.sum = (b.gone or 0) + dt, (b.sum or 0) + math.abs(b.at - b.zone) * dt
