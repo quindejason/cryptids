@@ -1,7 +1,7 @@
 --!nocheck
 --[[ Things to pull down behind you at houses and beside the work, on a map that stands (Brady, 29 Dec 2026, plan/COUNTERPLAY.md). In Edit:
        require(this:Clone())(workspace.Maps.Bigfoot)  or  (map, { count = 12, seed = 7, dry = true })     dry: only says where
-     It looks for places by itself: a straight wall 5 wide and 8 high, level ground in front of it, nothing in the way, no door or window behind it or right beside it,
+     It looks for places by itself: a straight wall 5 wide and 6 high, level ground in front of it, nothing in the way, no door or window behind it or right beside it,
      room for HIM to walk past while it stands, and 22 studs to the next one. Best is a passage that it closes when it lies there. Running it again takes its
      own pieces away first. The rest is Game/Topples; the pieces are art/source/helpers/pulldowns.py,
      asset 119167627605937, in ServerStorage.ForgeKit.PullKit after Forge.sort(model, "PullKit"). ]]
@@ -21,7 +21,8 @@ local APART = 22
 
 return function(map, o)
 	o = o or {}
-	local MapKit, Forge = require(script.Parent.MapKit), require(script.Parent.Forge)
+	local kits = game:GetService("ServerStorage").CinemaBuilders -- a clone has no parent
+	local MapKit, Forge = require(kits.MapKit), require(kits.Forge)
 	local id = map.Name
 	local set = SETS[id]
 	assert(set, "PullDowns doesn't know the map " .. id)
@@ -81,6 +82,14 @@ return function(map, o)
 		return n
 	end
 
+	-- windows and doors are often drawn with the house, only the pane is a part of its own
+	local panes = {}
+	for _, d in map:GetDescendants() do
+		if d:IsA("BasePart") and (d.Name:find("Window") or d.Name:find("Shutter") or d.Name:find("Pane") or d.Name:find("Door")) and d.Size.Magnitude < 20 then
+			table.insert(panes, d)
+		end
+	end
+
 	-- where to look from: work, chests, hiding places
 	local eyes, keep = {}, {}
 	for _, d in map.Props:GetChildren() do
@@ -118,8 +127,8 @@ return function(map, o)
 		local side = n:Cross(Vector3.yAxis)
 		local wall = V3(hit.Position.X, floor, hit.Position.Z)
 		for _, x in { -2.5, -1.3, 0, 1.3, 2.5 } do -- straight, and nothing open in it
-			for _, y in { 1.2, 3, 5, 7.6 } do
-				if y > 7 and math.abs(x) > 2 then
+			for _, y in { 1.2, 3, 5, 5.6 } do
+				if y > 5.5 and math.abs(x) > 2 then
 					continue
 				end
 				local h = cast(wall + side * x + V3(0, y, 0) + n * 1.6, n * -2.1)
@@ -128,12 +137,24 @@ return function(map, o)
 				end
 			end
 		end
+		local out = 0 -- the foot of a house often stands out a little
+		for _, x in { -1.2, 0, 1.2 } do
+			for _, y in { 0.3, 0.8 } do
+				local h = cast(wall + side * x + V3(0, y, 0) + n * 1.6, n * -1.6)
+				out = math.max(out, h and 1.6 - h.Distance or 0)
+			end
+		end
+		if out > 1 then
+			return no("wall not flat")
+		end
+		wall += n * out
 		local front = cast(wall + V3(0, 3, 0) + n * 0.3, n * 40)
 		local wide = front and front.Distance + 0.3 or 40
 		if wide < 2.4 + LANE then
 			return no("too narrow for him")
 		end
-		return { wall = wall, n = n, side = side, floor = floor, wide = wide }
+		local tall = cast(wall + V3(0, 7.6, 0) + n * 1.6, n * -2.1) ~= nil -- lower is a fence or a yard's wall
+		return { wall = wall, n = n, side = side, floor = floor, wide = wide, tall = tall }
 	end
 	local function fits(c, kind)
 		local high, deep = PIECES[kind][1], PIECES[kind][2]
@@ -152,7 +173,7 @@ return function(map, o)
 			return no("no ground")
 		end
 		local rise = tip.Position.Y - c.floor
-		if math.abs(rise) > 1.1 then
+		if math.abs(rise) > 1.6 then
 			return no("too steep")
 		end
 		for _, x in { -1.2, 1.2 } do
@@ -175,6 +196,15 @@ return function(map, o)
 		if #workspace:GetPartBoundsInBox(lies, V3(3.4, 3.4, high - 0.2), solid) > 0 or things(lies, V3(2.8, 3, high)) > 0 then
 			return no("something where it falls")
 		end
+		for _, d in panes do
+			local q = hinge:ToObjectSpace(d.CFrame)
+			if math.abs(q.X) < 12 and math.abs(q.Z - deep) < 1.6 and q.Y > -1 and q.Y < 10 then
+				local half = (math.abs(q.RightVector.X) * d.Size.X + math.abs(q.UpVector.X) * d.Size.Y + math.abs(q.LookVector.X) * d.Size.Z) / 2
+				if math.abs(q.X) < half + 1.7 then
+					return no("window or door behind it")
+				end
+			end
+		end
 		for _, x in { -1, 1 } do -- somebody runs along the wall and past it, he too: nothing may stand right beside it
 			if #workspace:GetPartBoundsInBox(hinge * CF(x * 4, 3, -LANE / 2), V3(5, 4, LANE - 0.6), solid) > 0 then
 				return no("way past it blocked")
@@ -190,20 +220,37 @@ return function(map, o)
 	end
 
 	local found = {}
-	for _, e in eyes do
-		for turn = 0, 330, 30 do
+	local function look(e, step, outs)
+		for turn = 0, 330, step do
 			local way = CFrame.Angles(0, math.rad(turn), 0).LookVector
-			for _, out in { 0, 7, 14 } do
+			for _, out in outs do
 				local at = e.at + way:Cross(Vector3.yAxis) * out
 				local g = cast(at + V3(0, 6, 0), V3(0, -16, 0))
 				local c = g and try(g.Position + V3(0, 4, 0), way)
 				if c then
 					local gap = c.wide - 10.7 -- what stays open beside it when it lies there
-					c.score = (gap < 3.8 and 40 or 0) + (e.work and 12 or 0) - (c.wall - e.at).Magnitude * 0.3 + b:r(0, 8)
+					c.score = (gap < 3.8 and 40 or 0) + (e.work and 12 or 0) - (c.wall - e.at).Magnitude * 0.3 + b:r(0, 8) - (e.far or 0)
 					table.insert(found, c)
 				end
 			end
 		end
+	end
+	local from, to = V3(1e5, 1e5, 1e5), V3(-1e5, -1e5, -1e5)
+	for _, e in eyes do
+		look(e, 30, { 0, 7, 14 })
+		from, to = from:Min(e.at), to:Max(e.at)
+	end
+	-- few houses stand beside the work (El Silbon's farm): every other wall counts too, but only after those
+	local onlyLand = RaycastParams.new()
+	onlyLand.FilterType, onlyLand.FilterDescendantsInstances, onlyLand.IgnoreWater = Enum.RaycastFilterType.Include, { workspace.Terrain }, false
+	for x = from.X, to.X, 9 do
+		for z = from.Z, to.Z, 9 do
+			local land = workspace:Raycast(V3(x, to.Y + 60, z), V3(0, -300, 0), onlyLand)
+			if land and land.Material ~= Enum.Material.Water then
+				look({ at = land.Position, far = 100 }, 45, { 0 })
+			end
+		end
+		task.wait()
 	end
 	table.sort(found, function(p, q)
 		return p.score > q.score
@@ -226,6 +273,9 @@ return function(map, o)
 				continue
 			end
 			local kind = set[made % #set + 1]
+			if kind == "Shelf" and not c.tall then
+				kind = set[(made + 1) % #set + 1] -- nobody puts a shelf to a fence
+			end
 			local p = fits(c, kind)
 			if not p then
 				continue

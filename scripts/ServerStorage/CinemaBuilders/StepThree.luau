@@ -1,0 +1,48 @@
+--!nocheck
+--[[ The new counterplay on the maps (Brady, 29 Dec 2026), for the shared place and for every test copy alike. While editing, after the scripts are in and AFTER StepTwo:
+
+         _G.S = {} task.spawn(function() require(game.ServerStorage.CinemaBuilders.StepThree:Clone())(_G.S) end)
+         return table.concat(_G.S, "\n")        -- a few seconds, until the last line is ALL DONE
+
+     Both model kits come in from the group's assets (PullKit 119167627605937, HelperKit 104197188084739), then PullDowns for each of the six maps that is there.
+     It takes its own pieces away first, so it may run again, and has to after every change to a map's houses. Right is 12 of 12 nearly everywhere and "Missing models: none". ]]
+local ServerStorage = game:GetService("ServerStorage")
+local MAPS = { "Bigfoot", "ElSilbon", "Krampus", "Yeti", "Double", "Wendigo" }
+
+return function(said, only)
+	said = said or {}
+	local builders, maps = ServerStorage.CinemaBuilders, workspace.Maps
+	local function step(what, work)
+		local ok, answer = pcall(work)
+		table.insert(said, string.format("%s%s: %s", what, ok and "" or " FAILED", string.sub(tostring(answer), 1, 1600)))
+		task.wait()
+	end
+	local function asset(id, use)
+		local m = game:GetObjects("rbxassetid://" .. id)[1]
+		m.Parent = workspace
+		local ok, answer = pcall(use, m)
+		m:Destroy()
+		assert(ok, answer)
+		return answer
+	end
+	step("PullKit", function()
+		return asset(119167627605937, function(m)
+			return require(builders.Forge:Clone()).sort(m, "PullKit")
+		end)
+	end)
+	step("HelperKit", function()
+		return asset(104197188084739, function(m)
+			return require(builders.HelperKit:Clone())(m)
+		end)
+	end)
+	for _, id in MAPS do
+		local map = maps:FindFirstChild(id)
+		if map and (not only or only[id]) then
+			step(id, function()
+				return require(builders.PullDowns:Clone())(map)
+			end)
+		end
+	end
+	table.insert(said, "ALL DONE")
+	return table.concat(said, "\n")
+end

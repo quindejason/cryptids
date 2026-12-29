@@ -8,6 +8,7 @@
          workspace:SetAttribute("Bench", "cans 8")     ties a string in 8 narrow places and lets him walk in at his own pace, then once beside it, then strikes one
          workspace:SetAttribute("Bench", "bandage")    alone, on a friend, hit in between, the friend dies, the one who helps leaves
          workspace:SetAttribute("Bench", "leave")      somebody leaves with a string half tied, and with something falling
+         workspace:SetAttribute("Bench", "hang 5")     ties strings and leaves them, "give Cans", "give Bandage", "hurt": the player, for pictures
          workspace:SetAttribute("Bench", "free")       everybody goes on
      game.ReplicatedStorage.CounterLog.Value has the lines, the last one is "DONE <what>". A line that begins with WRONG is one. ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -391,6 +392,27 @@ function B.server()
 	function Do.free()
 		for _, a in Actors.list do
 			a.char:SetAttribute("Staged", nil)
+		end
+	end
+	-- for pictures: "give Bandage", "give Cans", "hurt" = the player. "hang 5" = strings in five narrow places; the lines say where: middle, and which way he comes
+	local function player()
+		for _, a in Actors.list do
+			if a.player then
+				return a
+			end
+		end
+	end
+	function Do.give(what)
+		kit.helpers:hold(player(), H[what].Name)
+	end
+	function Do.hurt()
+		hurt(player(), true)
+	end
+	function Do.hang(many)
+		local list = Actors.survivors()
+		for _, g in gaps(list[1], tonumber(many) or 5) do
+			kit.helpers:tie(g.line, list[1])
+			say(true, ("hang %.1f %.1f %.1f across %.2f %.2f long %.1f"):format(g.mid.X, g.mid.Y, g.mid.Z, g.across.X, g.across.Z, g.long))
 		end
 	end
 	function Do.say() -- what there is this round
