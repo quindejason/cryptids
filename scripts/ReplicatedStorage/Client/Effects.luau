@@ -714,12 +714,9 @@ function On.ChainOver(monster, victim, how) -- "snap", "let" (he let go, or a fl
 end
 
 -- He reads who is on his list (Game/Naughty): the roll in his hand and his bells are Client/Naughty.
-function On.Naughty(monster, name, ends, who)
+function On.Naughty(monster, name, ends) -- the sign that says where to look for each of them: Client/Cues, stepMarked
 	if rootOf(monster) then
 		Naughty.read(monster, name, ends)
-	end
-	if mine(monster) and rootOf(who) then -- he sees them glow through walls. The sign says where to look, also when they are behind him
-		Cues.heard(rootOf(who).Position, name, 1e4, { near = 0, key = "List", part = rootOf(who), stay = ends - workspace:GetServerTimeNow() })
 	end
 end
 

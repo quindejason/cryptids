@@ -3,7 +3,8 @@
      job, without exception:
        - one press begins it. Then one check after another, and nothing else: press when the mark is in the light (Client/Beat). Every one that is met does a piece of the
          work, and everybody sees and hears that piece: the earth flies, the winch turns, the bell swings
-       - a missed one is loud, and costs a second. Letting one go by costs nothing but its time. Nothing that is done comes undone
+       - how near the middle decides what it is worth: perfect one and a half, good one and a quarter, fine one (Config.Tasks.Gives)
+       - a missed one is loud, costs a second and a third of a check (Brady, 29 Dec 2026). Letting one go by costs nothing but its time. A finished job never comes undone
        - E, or walking away, ends it at any moment. What is done stays done, for them and for whoever comes next
        - your view stays your own. No tool and no arm in front of your eyes (Brady, 27 Dec: "the player can still be aware of their surroundings")
        - no waiting for the mark: about one check a second, 16 to 18 in a task (Brady, 29 Dec 2026: "make the skill checks faster, just make more things u need to do,
@@ -17,7 +18,7 @@
      pose = how the body works (Labour in Client/Bodies: Dig, Turn, Pull, Hands, Push, Paint, Strike, Shovel), slip = the sound of a miss, loud = how many studs away it is
      heard (left out: Config.Noise.Slip), says = what the monster reads where it hears the work (left out: by the sound of it, Game/Kit),
      many = several at once, faster (Config.Tasks.Hands). own = everybody does their own there; what somebody leaves behind the next one goes on with.
-     stages = what is seen, one after the other, on a pane in front of the thing: x to the right, y up, z towards you, in studs. n = checks, sound for each of them.
+     stages = what is seen, one after the other, on a pane in front of the thing: x to the right, y up, z towards you, in studs. n = checks (plain ones: whoever is good needs fewer), sound for each of them.
      per = so many checks for each piece (a nut that is in after three). Never where a piece flies: it would hang in the air.
        turn    nuts or plugs (piece) at each of `at`, or a crank of the thing itself (grips). turns = so often round
        fit     pieces that go from `from` to `to`, then `into` it
@@ -141,13 +142,18 @@ local List = {
 	Power = { tap = "TURN", game = "turn", pose = "Hands", face = FRONT, stages = { none(15, "FuseFit"), none(1, "Breaker") } },
 }
 
--- all = how many checks, seconds = how long one player takes who misses Missed of ten (a bot takes that long, Game/Kit)
+-- all = how many checks of the plain kind, seconds = how long an ordinary player takes (Config.Tasks.Usual. A bot takes that long, Game/Kit)
+local STEP = 0 -- seconds for as much as one plain check is worth
+for name, often in T.Usual do
+	STEP += often * T.Gives[name]
+end
+STEP = (T.Beat + T.Usual.Miss * (T.Miss - T.Rest)) / STEP
 for _, job in List do
 	job.all = 0
 	for _, s in job.stages do
 		job.all += s.n
 	end
-	local beat = T.Beat * (1 + T.Missed / 10 * (T.Miss + T.Beat - T.Rest) / T.Beat)
+	local beat = STEP
 	job.seconds = job.all * beat
 	if job.final then
 		job.seconds = T.Between * (#job.final - 1)

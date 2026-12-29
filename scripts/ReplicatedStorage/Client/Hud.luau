@@ -628,9 +628,8 @@ function Hud.step(dt)
 	local casts, two = hunting and char:GetAttribute("Casting") == true, hunting and info and info.Second -- the same key takes it back (Game/Combat)
 	local counts, takes = casts and not char:GetAttribute("CastSecond"), casts and char:GetAttribute("CastSecond") == true
 	local again = two and cooldown(char, "SecondReadyAt") or 0
-	local empty = two and State:GetAttribute("Cryptid") == "Krampus" and not char:GetAttribute("Listed") -- nobody has messed up yet (Game/Naughty)
 	local under = two and char:GetAttribute("Burrow") == "Under" -- the Yeti: the same key brings him up
-	setTool("Second", two ~= nil and two ~= false, takes and "Cancel" or under and "Burst out" or empty and "List is empty" or two and (two.Short or two.Name) or "", { ready = takes or under or again == 0 and not empty, wait = (takes or under) and 0 or again, icon = two and two.Icon or "Eye", on = char ~= nil and (under or char:GetAttribute("Hunger") == "On" or (char:GetAttribute("Reading") or 0) > workspace:GetServerTimeNow()) })
+	setTool("Second", two ~= nil and two ~= false, takes and "Cancel" or under and "Burst out" or two and (two.Short or two.Name) or "", { ready = takes or under or again == 0, wait = (takes or under) and 0 or again, icon = two and two.Icon or "Eye", on = char ~= nil and (under or char:GetAttribute("Hunger") == "On" or (char:GetAttribute("Reading") or 0) > workspace:GetServerTimeNow()) })
 	setTool("Ability", hunting, counts and "Cancel" or info and (info.Ability.Short or info.Ability.Name) or "", { ready = counts or ability == 0, wait = ability, icon = info and (Art.Cells[State:GetAttribute("Cryptid")] and State:GetAttribute("Cryptid") or "Person") })
 	setTool("Next", watching, "", { ready = true })
 	end

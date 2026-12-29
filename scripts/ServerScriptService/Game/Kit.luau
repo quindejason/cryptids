@@ -218,20 +218,21 @@ function Kit:task(part, o)
 end
 
 --[[ Work on a thing (Shared/Jobs, there is one way for all of it). The prompt begins it, with one press. Client/Work and Client/Beat ask for the right moment again and
-     again and say "step" (met: a piece of the work is done), "slip" (missed: he hears it) or "stop".
-     It ends when they say so, walk away, are hurt, caught, taken or gone. What is done stays done, always, and whoever comes next goes on there.
+     again and say "step" (met, and how well: a piece of the work is done), "slip" (missed: he hears it, and a third of a check is lost) or "stop".
+     It ends when they say so, walk away, are hurt, caught, taken or gone. What is done stays done when they stop, and whoever comes next goes on there.
      job.own = everybody does their own there (a grave: each has a bone of their own), and what one of them leaves behind the next one takes up. job.many = several at
      once on the same work, and it goes faster (Config.Tasks.Hands). How many checks: job.all, how long that is for a bot: job.seconds.
      What everybody sees of it (Client/Work, Client/Bodies) is written on the part and on whoever works. ]]
 local QUICK = 0.4 -- nobody meets them faster than this, one after the other
 local BOTS_SLIP = 0.11 -- how often a bot messes one up, for each second of it: about two in a job of 18 s, as a person does with the quicker checks (was 0.05)
+local FLAWLESS, SURE = 12, 0.85 -- nobody hits the very middle nearly always: from so many checks on, whoever says so gets the grade below
 local IDLE = 7 -- who does nothing for so long makes room for the next one, so that nobody can block a job
 local STILL = 2.5 -- studs a second: faster is walking
 local T = Config.Tasks
 function Kit:hands(t, job)
 	local o, part, all = t.o, t.part, job.all
 	local final = job.final ~= nil
-	t.workers, t.step, t.sofar, t.own, t.all = {}, 0, 0, setmetatable({}, { __mode = "k" }), all -- step: whole ones, sofar: with what is begun
+	t.workers, t.step, t.sofar, t.own, t.all, t.top = {}, 0, 0, setmetatable({}, { __mode = "k" }), all, setmetatable({}, { __mode = "k" }) -- top: the last piece of it that o.step was told of (a miss goes back a little, no piece comes twice). step: whole ones, sofar: with what is begun
 	t.prompt:SetAttribute("Job", true)
 	local function sofar(a)
 		return job.own and (t.own[a] or 0) or t.sofar
@@ -331,6 +332,7 @@ function Kit:hands(t, job)
 			local who = left()
 			if who then
 				t.own[a], t.own[who] = t.own[who], nil
+				t.top[a], t.top[who] = t.top[who], nil
 			end
 		end
 		t.workers[a] = { since = os.clock(), last = os.clock(), n = 0, slip = 0 }
@@ -361,25 +363,31 @@ function Kit:hands(t, job)
 		end
 	end
 	local function advance(a, by) -- in checks
-		by *= crew() ^ (T.Hands - 1) * (State:GetAttribute("Last") and not final and Config.Last.Hands or 1) -- the last one is a little quicker (Game/Last)
+		if by > 0 then
+			by *= crew() ^ (T.Hands - 1) * (State:GetAttribute("Last") and not final and Config.Last.Hands or 1) -- the last one is a little quicker (Game/Last)
+		end
 		local was = sofar(a)
-		local now = math.min(all, was + by)
+		local now = math.clamp(was + by, 0, all)
 		if now > all - 1e-3 then
 			now = all
 		end
 		t.did = t.did or {}
-		t.did[a] = (t.did[a] or 0) + by
+		t.did[a] = math.max(0, (t.did[a] or 0) + now - was)
 		if job.own then
 			t.own[a] = now
 		else
 			t.sofar = now
 		end
 		t.workers[a].last = os.clock()
+		if by < 0 then
+			return drawn(a)
+		end
 		if a.player then -- every check that is met is heard, also where several share the work
 			heard(math.clamp(math.ceil(now - 1e-3), 1, all))
 		end
-		for n = math.floor(was + 1e-3) + 1, math.floor(now + 1e-3) do
-			t.step = n
+		local whose = job.own and a or t
+		for n = (t.top[whose] or math.floor(was + 1e-3)) + 1, math.floor(now + 1e-3) do
+			t.step, t.top[whose] = n, n
 			if not a.player then
 				heard(n)
 			end
@@ -389,7 +397,7 @@ function Kit:hands(t, job)
 		end
 		drawn(a)
 		if now >= all then
-			t.own[a] = nil
+			t.own[a], t.top[a] = nil, nil
 			for other in table.clone(t.workers) do
 				if other == a or not job.own then
 					t.quit(other, "done")
@@ -398,20 +406,31 @@ function Kit:hands(t, job)
 			t.perform(a)
 		end
 	end
-	function t.asked(a, what) -- from a screen
+	function t.asked(a, what, grade) -- from a screen
 		local w, now = t.workers[a], os.clock()
 		if not w then
 			return
 		elseif what == "stop" then
 			t.quit(a)
 		elseif what == "slip" then
+			if now - w.slip > 0.4 then
+				advance(a, T.Gives.Miss)
+			end
 			slip(a, w)
 		elseif what == "step" and t.allowed(a) then
 			w.n += 1
 			if w.n * QUICK > now - w.since + 0.4 then
 				return t.quit(a) -- no hand is that quick
 			end
-			advance(a, 1)
+			if grade ~= "Perfect" and grade ~= "Good" then
+				grade = "Fine"
+			elseif grade == "Perfect" then
+				w.best = (w.best or 0) + 1
+				if w.n >= FLAWLESS and w.best / w.n > SURE then
+					grade = "Good"
+				end
+			end
+			advance(a, T.Gives[grade])
 		end
 	end
 	self:everyTick(function(dt)
