@@ -1840,3 +1840,9 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Long clipping scan (`MapAudit`)** of Bigfoot's and El Silbon's maps in the shared place: 65 and 22 faces in one plane moved apart (hundredths of a stud). Nothing else changed there.
 - **Benches:** `ChainBench.throw` aimed past everybody as the monster, mended. `WorkBench.still(false)` ends it: until then every bot that comes loose goes 150 studs up, which looked like a bug in the chain.
 - **Untested:** all of this on phone size, and the new numbers in whole rounds.
+### 2026-12-28 20:12 ET | bradyf81's Claude (Skinwalker)
+- **Start chests:** opened in rounds. The one by the start was always empty, now the first salt lies in it (`Game/Round`, only on a map with `StartChest`). Six of six rounds: in the chest, or already in a bot's hand.
+- **Everything survivors can climb on his map:** 341 places, nobody gets stuck. 24 of the 25 house windows climbed with the real key. One at the church (-105, 29) is not offered from where I stood.
+- **Night:** looked at outside and in ten houses, with and without a flashlight. MinerHouse1 is dark on purpose. The white sheets and kettles burned out in the flashlight: darker (`SallowMends`, step 6).
+- **Phone size:** the row of faces lay under his Lunge and Disguise buttons, it is higher now (`Client/Faces`). A face tapped, Fold and Unfold seen at .2 s steps, hands clean.
+- **Untested:** a whole round to its end since these changes, a real phone, a gamepad.
