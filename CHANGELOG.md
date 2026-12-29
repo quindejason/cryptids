@@ -2249,3 +2249,9 @@ On `main`, **not in the place, not run in play.**
 - **Odds too high for the game's maker** (Brady, 01:30 ET): Roblox answers yes for every pass to whoever made the game, so the old 2x pass doubled them. `Config.Odds.Pass = 0`.
 - **Outside Studio:** shop_test 143, choice_test 13, odds_test 570210 passed, products_check "all right", everything off sale.
 - **Untested:** the other five monsters with skins in rounds, distance looks at 40, 60 and 100 studs in the game, phone, gamepad, two real people.
+
+### 2026-12-29 13:20 ET | bradyf81's Claude (shop and menus) | Every Robux product checked against the shop of step 3 (Brady, 13:03 ET: "Make sure all Robux products r set up pls")
+- 20 products and the pass: name, text, icon, id and game right, nothing missing, nothing had to be changed. All off sale. Only the old Boost Odds (29) is on sale, unlisted and offered nowhere; it goes off with the switch-over.
+- New in `tools/shop_test_body.luau`: each of the 15 products bought by its own id gives exactly its things (723 passed). odds_test 570210, choice_test 13.
+- `plan/ROBUX-PRODUCTS.md`: the steps for the day it goes on sale, with the pass's switch before the publish.
+- **Not tested:** Roblox's own purchase window. It doesn't open for what is off sale.

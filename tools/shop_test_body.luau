@@ -261,6 +261,36 @@ do -- the next server
 	T.Purse.dress({ player = q, role = "Cryptid", char = body }, "Wendigo")
 	check("the monster wears it, and what happens at the end", body.worn == "Ember" and body.at.Catch == "Crows")
 end
+do -- each product by its own id, for somebody who has nothing yet: exactly what it says, and nothing else
+	local n = 0
+	local function one(key, id, gives)
+		n += 1
+		local T = server({ disk = {} })
+		local q = T.join(7)
+		pass(3)
+		local before = T.sent[q].purse
+		check("granted", T.pay(q, id, "all" .. n) == any, key)
+		pass(3)
+		local want = {}
+		for _, k in gives do
+			want[k] = true
+			check("it is there", T.sent[q].owns[k], key .. " " .. k)
+		end
+		for _, look in T.Looks.list do
+			check("and nothing else for Robux", not look.Robux or want[look.Key] or not T.sent[q].owns[look.Key], key .. " " .. look.Key)
+		end
+		check("Evidence stays as it was", T.sent[q].purse == before, key)
+	end
+	for _, look in L.list do
+		if look.Robux then
+			one(look.Key, look.Id, { look.Key })
+		end
+	end
+	for key, pack in L.Packs do
+		one(key, pack.Id, pack.Of)
+	end
+	check("fifteen products", n == 15, n)
+end
 print(passed .. " passed, " .. failed .. " failed")
 if failed > 0 then
 	error("failed")
