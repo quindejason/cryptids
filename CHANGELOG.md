@@ -2181,3 +2181,18 @@ On `main`, **not in the place, not run in play.**
 
 ### 2026-12-29 03:47 ET | bradyf81's Claude (tasks and hiding) | Krampus's list looks back 30 seconds instead of 16
 - `Config.Cryptids.Krampus.Second.Window` 30, and its tip. With a skill check only every 4 to 5 seconds there are a third of the misses. Our choice while Brady sleeps, one number to put back.
+
+### 2026-12-29 05:35 ET | bradyf81's Claude (max quality) | Step 1 is in the place: version 706, "Good to publish: 17"
+Saved, **not published** (Brady publishes). Live is still 683, which is also the way back. Backup of the scripts before: `Backup_2026-12-29_step1`. The place holds the scripts of `main` as of this entry.
+- **Joined:** the task bar version (tasks thread, `72161e6a`, Naughty List 30 s), all answers to Brady's notes on 683 (entries of 29 Dec above), the unseen walls (`76f057fd`) and the burrow (`bbc43779`) of the collisions thread, the legends in the case files.
+- **New here: cover from the ground slam** (Brady, 03:41: "my freind got behind smth solid and ground slam still slowed him ... it should be blocked by any vaulting height prop"). Cause: only things 4 studs high counted. Now anything from 1.6 high and 2 wide (`Slam.High`, `Slam.Wide` in `Config`), asked with 60 rays instead of 40. Where the wave stops, the dust shoots up. Tried in the real place: behind a 2.2-stud block not slowed, behind a 1.2-stud block and behind a pole slowed. It makes the slam weaker: count it in the balance.
+- **Seen in the real place** (Play, about 05:10 to 05:26): rounds started on all six maps as survivor and as monster, no script errors on client or server. Bigfoot with 7: 52 unseen walls, all at the gorge, none at the creek (384 before).
+- **Whole bot rounds in test copies, one each, no script errors.** Survivors: got away, seconds. Bigfoot 2: 0, 242; 7: 0, 427. Yeti 2: 0, 155; 7: 1, 319. Krampus 2: 0, 182; 7: 4, 284. Skinwalker 2: 1, 229; 7: 5, 344. El Silbón 2: 2, 326; 7: 6, 255. Wendigo 7: 3, 373. One round is only a hint: El Silbón looks weak, the Yeti and Krampus quick against two. The big table comes when everything is in.
+- **Left out:** `CinemaBuilders/ShoreMarks` (fence and log jam where an unseen wall stands). On the real map the fence parts have no `Unit`, so the step stops by itself and changes nothing. The walls don't need it.
+- **Untested:** real people, phone, gamepad, all sound by ear, cooldowns and whiteout by feel, late joiners. A monster shut in by unseen walls did not come free in one peace round (collisions thread), a survivor did.
+
+### 2026-12-29 06:00 ET | bradyf81's Claude (Skinwalker): the haired Skinwalker, the new kill, the calm crowd and the disguise run in a test copy
+- Branch `haired-skinwalker`, 71bb690f. Nothing of it is in the shared place yet. Body uploaded 03:47 ET: 74151800100957 (Brady, 03:46: "yes u can do anything u need").
+- **Fixed in the test:** the caught one stood still during the kill; chalk-white skin under lamps; the body did not turn in disguise after all, now it does.
+- **Seen:** kill in the open, next to walls, on a phone size and as the caught one; all five extra looks beside a lamp; one minute of crowd (at most two walking, no jumps). No script errors in the last run.
+- **Untested:** joined with step 2, films and roll with the new body, a whole bot round, two real players, gamepad, sound by ear, Brady's opinion on the kill.

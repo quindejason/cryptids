@@ -1,7 +1,7 @@
 # The real legends in the case files
 **Brady, 29 Dec 2026, 00:55 ET:** *"Make sure case files show the real life story or lore of a mosnter and pretty detailed too"*, *"not too wordy but enogyh to give ppl smth to look at"*.
 
-**State: written and drawn outside Studio, not in the shared place, never run in Studio. Brady has been shown the six pages, no answer yet.** Pictures: `art/ui/legends/`.
+**State, 29 Dec, 03:50 ET: on `main`, map picture uploaded, not in the shared place, never run in Studio. Brady has the six pages and hasn't judged the texts yet: they may still change (`Shared/Legends` only).** Pictures: `art/ui/legends/`.
 
 ## How it is made
 | Piece | Where |
@@ -9,7 +9,7 @@
 | The words, about 120 for each monster in seven short pieces | `Shared/Legends` |
 | The page: story, map, line of dates, torn slip, two notes, stamp on the photograph | `Client/Legend` |
 | Where it hangs | `Client/Purse`: a new first leaf THE LEGEND, before The case, What it does, How to live |
-| The maps | `art/ui/legend_maps.py` draws `legend_maps.png` from Natural Earth (public domain). **Not uploaded: put the id into `Art.LegendMaps`.** Without it the page works and shows no map |
+| The maps | `art/ui/legend_maps.py` draws `legend_maps.png` from Natural Earth (public domain). Uploaded 29 Dec: 95989105738369, `Art.LegendMaps` |
 | A look without Studio | `python3 tools/filepage/run.py <out> ElSilbon 1 pc` (or `phone`, `small`; leaf 1 to 4). Runs the real scripts, a browser draws them |
 
 **Rules for the words:** the story says "people tell", a report says who reported it, "tested" is only for tests. Quotation marks only for real quotations. Whose story it is comes first. No real victims, no windigo trials, no Navajo story, no drinking. What we made up is named as ours.
