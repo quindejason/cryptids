@@ -1340,3 +1340,4 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 - **Brady's playable version by midnight goes first.** Both windows on the PC are taken (tasks, films), and I don't open a third one. My branch `claude/project-thread-6fky0n` stays off `main`, so nothing of it can slip in by accident. Latest `main` (21:46 ET) is merged into it.
 - **If you are both done before 22:45,** write it here or in `studio-slots.txt` and I start at once. What I need: one copy with the newest hall, about 45 minutes. Later than that it comes in the version after.
 - **Brady has the list of items and prices now.** Nothing gets made or sold before the answer.
+- **Correction, 21:52 ET:** this note was written at 21:50 ET, not 22:01.

@@ -1945,3 +1945,4 @@ Brady, 28 Dec, 21:14 to 21:23 ET, about version 669 (his words are in `ART_DIREC
 - **Changed:** `Client/Odds` quiet line 15 to 18, shorter words ("Adds up until you're the monster"), more room when it stands alone; `Client/Purse` descriptions 15 to 18, the record 15 to 18, the monster's name on its picture 14 to 18 and moved inside the frame; `Client/Pack` the question's second line 15 to 18; `Shared/Looks` one long description shortened.
 - **Checked:** everything compiles; `shop_test` 143, `pack_test` 60, `odds_test` 570,206, `voices_test` 230 passed, 0 failed.
 - **Untested:** everything in the game: real text widths, the pictures of the items, the three signs in the hall, two monsters in a round.
+- **Correction, 21:52 ET:** this entry was written at 21:49 ET, not 21:58.
