@@ -350,10 +350,10 @@ function Asks.Boost(player, n) -- n: the one on their button. Not that one any m
 	local o = offer(player)
 	if o.more and n == o.step + 1 then
 		local id = C.Ladder[n].Id
-		if C.Selling and id > 0 then
-			MarketplaceService:PromptProductPurchase(player, id)
-		elseif studio then
+		if studio then -- at once: Roblox opens no window for what is off sale
 			Save.receipt(player.UserId, HttpService:GenerateGUID(false), climb(n))
+		elseif C.Selling and id > 0 then
+			MarketplaceService:PromptProductPurchase(player, id)
 		end
 	end
 end

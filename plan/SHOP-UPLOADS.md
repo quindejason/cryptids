@@ -1,7 +1,7 @@
 # Uploads for the shop
-37 files, all in the folder `cryptids-shop-test` of the test copies (RobloxPC). For the game's group, through Studio's `open_cloud_invoke` in a window that has **the game itself** open: a local copy isn't allowed to upload (`asset:read` not granted). glb = assetType `Model`, png = assetType `Image`. It is only a web request, nothing in the open place changes.
+59 files, all in the folder `cryptids-shop-test` of the test copies (RobloxPC). For the game's group, through Studio's `open_cloud_invoke` in a window that has **the game itself** open: a local copy isn't allowed to upload (`asset:read` not granted). glb = assetType `Model`, png = assetType `Image`. It is only a web request, nothing in the open place changes.
 
-All uploaded and approved by Roblox on 29 Dec 2026, 03:54 ET. For a new file: write the asset id into the last column, then `python3 tools/shop_ids.py` puts them into `CinemaBuilders/ShopIds`. After that, once in Edit: `return require(game.ServerStorage.CinemaBuilders.ShopThings:Clone())()`. It puts everything in and says for each thing whether it worked.
+All uploaded and approved by Roblox on 29 Dec 2026, 03:54 ET, the 22 color pictures at the end at 10:30 ET: Roblox mixes glow and color while it reads a glb, so what glows came back pale (`ShopThings`, `Paint`). For a new file: write the asset id into the last column, then `python3 tools/shop_ids.py` puts them into `CinemaBuilders/ShopIds`. After that, once in Edit: `return require(game.ServerStorage.CinemaBuilders.ShopThings:Clone())()`. It puts everything in and says for each thing whether it worked.
 
 | Name | File | Asset id |
 |---|---|---|
@@ -42,3 +42,25 @@ All uploaded and approved by Roblox on 29 Dec 2026, 03:54 ET. For a new file: wr
 | JarGlow | `jar_glow.png` | 103417704511527 |
 | LanternGlow | `grave_glow.png` | 109945345750876 |
 | SpecimenGlow | `specimen_glow.png` | 92218198144720 |
+| AshColor | `AshColor.png` | 73472790575873 |
+| CaseColor | `CaseColor.png` | 84505684423759 |
+| CoalFaceColor | `CoalFaceColor.png` | 135028315680204 |
+| CoalFurColor | `CoalFurColor.png` | 81796311071324 |
+| CoalGearColor | `CoalGearColor.png` | 106075051086393 |
+| CoalHideColor | `CoalHideColor.png` | 80530265466096 |
+| CrowColor | `CrowColor.png` | 77751693277665 |
+| DrownedEelColor | `DrownedEelColor.png` | 83262907685982 |
+| DrownedFaceColor | `DrownedFaceColor.png` | 75394381702417 |
+| DrownedSkinColor | `DrownedSkinColor.png` | 95614908216939 |
+| EmberBoneColor | `EmberBoneColor.png` | 89791080246601 |
+| EmberCoreColor | `EmberCoreColor.png` | 140429967311665 |
+| EmberFurColor | `EmberFurColor.png` | 132620140431252 |
+| EmberSkinColor | `EmberSkinColor.png` | 108443813431935 |
+| IceFaceColor | `IceFaceColor.png` | 88765457490684 |
+| IceHideColor | `IceHideColor.png` | 111214897488889 |
+| JarColor | `JarColor.png` | 105120892282929 |
+| LanternColor | `LanternColor.png` | 104263886424459 |
+| SpecimenColor | `SpecimenColor.png` | 115006490780231 |
+| StrawStrawColor | `StrawStrawColor.png` | 120733078899652 |
+| WhiteFaceColor | `WhiteFaceColor.png` | 79718572593016 |
+| WhiteHideColor | `WhiteHideColor.png` | 78027502682317 |

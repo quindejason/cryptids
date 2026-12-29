@@ -261,7 +261,9 @@ Config.Odds = {
 	Escapes = 3, -- rounds survived for the first boost free, if they hold none
 	Selling = true, -- the two things below are offered in the lobby (on sale since 27 Dec 2026, Brady said yes). false hides both buttons
 	Boost = 3752773449, -- the old developer product "Boost Odds" (29). Not offered any more, but a purchase that comes in late still counts
-	Pass = 2133730767, -- the pass "2x Odds"
+	-- The pass "2x Odds" (2133730767) counts no longer: Brady took it away on 28 Dec 2026 and nobody had bought it. But Roblox says "owned" for whoever made the game, so
+	-- Brady's own chance was doubled in every lobby, with a "2x Odds" over the head ("idk why my odds r so high", 29 Dec). 0 = there is none
+	Pass = 0,
 	StudioPrice = { Pass = 399 }, -- only for trying it out in Studio, like Price above. Players see the price from the dashboard
 }
 

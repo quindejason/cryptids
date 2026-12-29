@@ -111,7 +111,7 @@ local function server(o)
 			return "g" .. S.n .. clock
 		end }, PolicyService = { GetPolicyInfoForPlayerAsync = function()
 			return { ArePaidRandomItemsRestricted = false }
-		end }, AnalyticsService = {}, ServerStorage = empty, ReplicatedStorage = { Shared = { Config = "Config", Looks = "Looks" }, Remotes = {} },
+		end }, AnalyticsService = {}, ServerStorage = empty, ReplicatedStorage = { Shared = { Config = "Config", Looks = "Looks" }, Remotes = {}, FindFirstChild = function() end },
 	}
 	local g = { GetService = function(_, n)
 		return services[n]

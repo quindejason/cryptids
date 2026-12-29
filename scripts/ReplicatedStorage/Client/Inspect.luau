@@ -33,6 +33,8 @@ local AT = V3(-110, -90, 0) -- the roll's hall is at 70 (Cinema/Roll)
 local HALF = math.tan(rad(30)) -- Client/Eyes looks with 60 degrees
 local CATCH = 4.4 -- seconds until a catch may begin again
 local Call = { ElSilbon = "Whistle", Wendigo = "Call", Bigfoot = "Beat" } -- the rest roar
+-- How strong the lamps are for each: pale fur burns out in the light a black one needs. Seen in the game, 29 Dec 2026
+local Lit = { Ghost = 0.2, Drowned = 0.22, Ember = 0.3, Straw = 0.38, BlackIce = 0.5, Coal = 0.7 }
 local Shown = { Crows = true, Burnt = true, Closed = true } -- the catches that can hold still
 
 local room, lamps -- the room, made once and taken away with the last look
@@ -80,7 +82,7 @@ local function build()
 	lamp(V3(1.2, 0.25, -1.1), V3(0, 0, 0), rgb(226, 196, 172), 1.2, 80)
 	-- and one on the wall behind it, or a dark monster is a dark patch on a dark wall
 	local back = part({ Name = "Behind", Size = Vector3.one * 0.2, Transparency = 1 }, room)
-	View.make("SpotLight", { Face = Enum.NormalId.Front, Angle = 95, Range = 60, Brightness = 2.6, Color = rgb(255, 190, 130), Shadows = false }, back)
+	View.make("SpotLight", { Face = Enum.NormalId.Front, Angle = 95, Range = 60, Brightness = 5, Color = rgb(255, 190, 130), Shadows = false }, back)
 	table.insert(walls, { back, CFrame.lookAt(V3(0, 11, 14), V3(0, 7, 44)) })
 	room.Parent = workspace
 	return walls
@@ -132,12 +134,18 @@ function Make.Monsters(look)
 	b:SetAttribute("Pose", "Still")
 	local hum = b:FindFirstChildOfClass("Humanoid")
 	local up = (hum and hum.HipHeight or 0) + b.PrimaryPart.Size.Y / 2
-	local head = b:FindFirstChild("Head")
-	local tall = head and head.Position.Y - b.PrimaryPart.Position.Y + up + head.Size.Y / 2 or 2 * up
+	local tall = up
+	for _, p in b:GetDescendants() do -- up to the tip of the antlers, not only to the head
+		if p:IsA("MeshPart") and p.Transparency < 1 then
+			local r, s = p.CFrame, p.Size / 2
+			local half = math.abs(r.XVector.Y) * s.X + math.abs(r.YVector.Y) * s.Y + math.abs(r.ZVector.Y) * s.Z
+			tall = math.max(tall, p.Position.Y + half - b.PrimaryPart.Position.Y + up)
+		end
+	end
 	b:PivotTo(CF(AT + V3(0, up, 0)))
 	b.Parent = workspace
 	Bodies.extra[b] = true
-	return b, V3(0, tall * 0.5, 0), tall * 1.12, 0.3
+	return b, V3(0, tall * 0.5, 0), tall * 1.06, 0.3
 end
 function Make.Lights(look)
 	local model = Instance.new("Model")
@@ -378,6 +386,7 @@ function Inspect.step(dt)
 	for _, l in lamps do
 		local at = CF(mid) * ANG(0, yaw, 0)
 		l[1].CFrame = CFrame.lookAt(at * (l[2] * reach), at * (l[3] * reach))
+		l[4].Brightness = l[5] * (Lit[it.look.Key] or 0.4)
 	end
 end
 

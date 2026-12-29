@@ -197,7 +197,9 @@ end)
 remote:FireServer("Hello")
 
 local function ask(id, kind, into, name, studio)
-	if C.Selling and id > 0 then
+	if RunService:IsStudio() then -- there everything shows as it is meant to be, also what is off sale
+		into[name] = studio
+	elseif C.Selling and id > 0 then
 		task.spawn(function()
 			for try = 1, 5 do
 				local ok, info = pcall(MarketplaceService.GetProductInfoAsync, MarketplaceService, id, kind)
@@ -211,8 +213,6 @@ local function ask(id, kind, into, name, studio)
 				draw(now)
 			end
 		end)
-	elseif RunService:IsStudio() then
-		into[name] = studio
 	end
 end
 for n, step in C.Ladder do

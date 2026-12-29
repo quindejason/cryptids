@@ -253,8 +253,8 @@ end
 
 -- The drawers of the shop and of the looks: what kind of thing. One word each, large enough for a thumb
 local ROBUX = utf8.char(0xE002)
-local DRAWERS = { { "Lights", "Lights" }, { "Monsters", "Monsters" }, { "Catches", "Catches" }, { "Titles", "Titles" }, { "Packs", "Packs" } } -- the kind (Shared/Looks), the word
-local drawer = "Lights"
+local DRAWERS = { { "Monsters", "Monsters" }, { "Lights", "Lights" }, { "Catches", "Catches" }, { "Titles", "Titles" }, { "Packs", "Packs" } } -- the kind (Shared/Looks), the word
+local drawer = "Monsters" -- what is most worth a look lies open first
 local drawers = View.frame(sheet, { Name = "Drawers", Position = UDim2.fromOffset(28, 72), Size = UDim2.new(1, -56, 0, 50) })
 View.make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, drawers)
 local empty = typed(sheet, 20, { Position = UDim2.fromOffset(40, 200), Size = UDim2.new(1, -80, 0, 60), TextTransparency = 0.3, Visible = false })
@@ -670,8 +670,8 @@ local function thing(look)
 		local head = model:FindFirstChild("Head", true)
 		local _, size = model:GetBoundingBox()
 		local at = head and head.Position or Vector3.new(0, size.Y * 0.35, 0)
-		at -= Vector3.new(0, size.Y * 0.1, 0)
-		return model, CFrame.lookAt(at + Vector3.new(size.Y * 0.22, size.Y * 0.03, -size.Y * 0.62), at)
+		at -= Vector3.new(0, size.Y * 0.06, 0) -- so far away that antlers and horns are in the picture
+		return model, CFrame.lookAt(at + Vector3.new(size.Y * 0.25, size.Y * 0.03, -size.Y * 0.7), at)
 	elseif look.kit then
 		local from = ReplicatedStorage:WaitForChild("Lamps", 5)
 		local whole = from and HandLamp.kit(look, model) -- one of several pieces
@@ -730,7 +730,7 @@ local function still(look, picture)
 	end
 	for i = 1, look.Key == "Burnt" and 46 or 12 do
 		local a, d = rng:NextNumber(0, 6.28), rng:NextNumber(0.12, 1) ^ 0.7
-		local x, y, turn = 0.5 + math.cos(a) * d * 0.42, 0.5 + math.sin(a) * d * 0.4, rng:NextNumber(-70, 70)
+		local x, y, turn = 0.5 + math.cos(a) * d * 0.36, 0.5 + math.sin(a) * d * 0.3, rng:NextNumber(-70, 70)
 		if look.Key == "Pages" then
 			piece(View.Art.Paper, 0.15, 0.34, x, y, turn)
 		elseif look.Key == "Moths2" then
@@ -834,11 +834,13 @@ local function pieceOf(look, key) -- one of what is in a pack or in the pass
 	return Looks.get(key)
 end
 
--- What Robux costs this player: only what is really on sale on the dashboard. In Studio, while a product isn't made yet, the price it is meant to have
+-- What Robux costs this player: only what is really on sale on the dashboard. In Studio always the price it is meant to have
 local prices = {}
 for _, c in cards do
 	local look = c.look
-	if look.Robux and look.Id > 0 then
+	if look.Robux and RunService:IsStudio() then
+		prices[look.Key] = look.Robux
+	elseif look.Robux and look.Id > 0 then
 		task.spawn(function()
 			for try = 1, 5 do
 				local ok, info = pcall(MarketplaceService.GetProductInfoAsync, MarketplaceService, look.Id, Enum.InfoType.Product)
@@ -850,8 +852,6 @@ for _, c in cards do
 				task.wait(try * 3)
 			end
 		end)
-	elseif look.Robux and RunService:IsStudio() then
-		prices[look.Key] = look.Robux
 	end
 end
 
@@ -859,7 +859,7 @@ end
 local drawerWords = {}
 for i, d in DRAWERS do
 	local b = press(drawers, i, 0)
-	b.Size, b.AutomaticSize = UDim2.fromOffset(0, 48), Enum.AutomaticSize.X
+	b.Name, b.Size, b.AutomaticSize = d[1], UDim2.fromOffset(0, 48), Enum.AutomaticSize.X
 	View.make("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }, b)
 	local w = typed(b, 21, { AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.fromOffset(0, 44), TextWrapped = false, Text = d[2] })
 	local line = View.frame(b, { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -6), Size = UDim2.new(1, 0, 0, 2), BackgroundColor3 = INKRED, BackgroundTransparency = 0.1, Rotation = -0.4 })
@@ -1041,7 +1041,7 @@ local function write() -- what stands on the sheet, from what the player has now
 	local look = c.look
 	local slot, own, on, robux, can = facts(look)
 	dBackWords.Text = page == "Shop" and "< Back to the shop" or "< Back to my looks"
-	dKind.Text = KIND[look.Kind] .. (look.For and "  /  " .. string.upper(View.Config.Cryptids[look.For].Name) or "")
+	dKind.Text = KIND[look.Kind] .. (look.For and "  /  " .. string.upper(View.Config.Cryptids[look.For].Name):gsub("ó", "Ó") or "")
 	dName.Text, dLine.Text = look.Name, look.Line
 	dAbout.Text = look.About or ""
 	dAbout.Visible = dAbout.Text ~= ""
