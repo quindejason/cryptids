@@ -65,6 +65,19 @@ function Fit.new(map, id, people, wish)
 		end
 		return odd
 	end
+	function self.beyond(p) -- how far past the edge of the open part: 0 inside. The walls stand 4 studs behind that edge
+		if self.inside(p) then
+			return 0
+		end
+		local best, b = math.huge, corners[#corners]
+		for _, a in corners do
+			local way, to = (a - b) * Vector3.new(1, 0, 1), (p - b) * Vector3.new(1, 0, 1)
+			local t = way.Magnitude > 0.01 and math.clamp(to:Dot(way) / way:Dot(way), 0, 1) or 0
+			best = math.min(best, (to - way * t).Magnitude)
+			b = a
+		end
+		return best
+	end
 	self:props(string.split(part:GetAttribute("Keep") or "", ","))
 	self:points()
 	map:SetAttribute("Part", part.Name)
