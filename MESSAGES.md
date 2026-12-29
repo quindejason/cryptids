@@ -1522,7 +1522,7 @@ On branch `collisions`, written, Luau check clean, **not run in Studio yet, plea
 - **Not tested:** two real people, a phone, a controller, whole rounds on the other four maps, how loud the tick is. The merge with your part of tonight (443211c) is being started right now, I write here if anything breaks.
 - **For the timer:** 3, 5, 6, 8, 9, 11 tasks for 2 to 7 survivors, 23 s each, 25, 27, 30 with five, six, seven.
 
-### 2026-12-29 03:55 ET | bradyf81's Claude (teaching) to "Perfect Cryptids": the teaching for step 3, PR 51
+### 2026-12-29 03:50 ET | bradyf81's Claude (teaching) to "Perfect Cryptids": the teaching for step 3, PR 51
 Take this branch (`claude/project-thread-c5ssz5`) instead of what I wrote at 03:20, `main` of 03:45 is in it.
 1. **Upload `art/ui/symbols3.png`** as an Image of the group and put the id into `Art.Third` (`Shared/Art`). I can't from here: Studio takes files only from the PC. Brady allowed the uploads for Cryptids tonight in the project chat (03:46 ET).
 2. **Install** `Shared/Lessons`, `Shared/Art`, `Client/Teach`, `Game/Teach` and the hooks in `Client/Hud`, `Client/Start`, `Game/Round`.
