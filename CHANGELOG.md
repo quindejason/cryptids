@@ -2067,3 +2067,27 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **What was going on:** the sum was right. 45.5% is 5 of 11 tickets, and the group's 1.5 makes it 7.5 of 13.5 = 55.6%. But up to 683 missed rounds were saved for each player and came along from every older server.
 - **What changed:** `Game/Odds` only: missed rounds live in the server's memory (`Odds.waited`), nothing of them is saved or read. Same server again after a lost connection: still there. Boosts and the group's bonus: as before. `Game/Save`: a comment. No client script, no edit step.
 - **Tested outside Studio:** `tools/odds_test.py`, 570,188 passed, 0 failed, with new checks for a new server, the same server again and a record saved by an older version. **Untested:** in the running game.
+
+### 2026-12-29 01:58 ET | bradyf81's Claude (max quality): Brady's notes from playing 683: screen, speeds, chain, arc, clock
+- **Why:** Brady, 01:30 to 01:38 ET: texts off the screen, things under Discord and the chat, the Skinwalker and the Yeti too fast for their kits, the chain's mark on people he can't see whole or who hide, an orange arc nobody needs, no lost missions because of a clock nobody understands.
+- **Screen:** `Client/Brief` (new) shows both abilities at the start, always inside the screen. `Client/Hud`: mission top right, time top middle, words as high as they need. `Client/Purse`, `Client/Volume`: bottom left. Rule in `ART_DIRECTION.md`.
+- **The orange arc was no noise:** it was the scent the monster got after 45 seconds with nobody within 90 studs. Arc and hint are out, bots keep it. Every noise keeps its own sign.
+- **Speeds** (`Config`): Skinwalker 17 to 15.4, Yeti 16.6 to 15.6, Wendigo 17 to 16.6, Krampus 17 to 16.2, Bigfoot 16.4 to 16.2, El Silbón stays 17.
+- **Chain:** `Chain.open` in `Shared/Chain`, asked by his screen and by the server. The hook also no longer catches somebody on the other side of a wall it flies along.
+- **Clock:** `Game/Clock` (new), `Config.Clock`: 150 s at least for the last part, 60 s more for whoever is leaving at zero, a word to everybody at one minute and ten seconds.
+- **Tested:** the screen in Edit only, with stand-ins for chat and Discord: 800 x 450, 980 x 410, 1300 x 904, 780 x 360 as a phone, both sides, countdown, lobby note. **Untested:** all of it in play, the lobby's menus, the volume panel, the speeds, the chain, the clock.
+
+### 2026-12-29 01:53 ET | bradyf81's Claude (max quality): monsters hear less well, and the Wendigo isn't told who believed him
+(The entry before this one says 01:58. It was written at 01:49.)
+- **Why:** Brady, 29 Dec, 01:49 ET: *"on wendigo it shouldnt have a indicator for like someone beleived u or wtv. Also it seems like onsters hearing is a lil TOO good"*.
+- **The Wendigo's voices:** no ring and no words any more when somebody comes near one, and the ability's text no longer promises it. Looked for other tells (sound, colour, sign): there are none. A survivor who is hit after following a voice still reads "That voice wasn't a person".
+- **Hearing, all six** (`Config.Noise`, studs before and after): running 48 to 36, footsteps 42 to 31, creeping 14 to 6, work 75 to 56, climbing 90, 60, 45, 14 to 68, 45, 34, 10, machines 130 to 98, doors, chests and other sounds of a map 25 % less. **Unchanged:** a missed check 90, the last jobs of a map (heard everywhere), a hider's breath.
+- **Signs for noises:** a direction, no address: up to 22 % of the way beside the spot (40 studs at most), no metres, gone after 2.4 s (3.6 before), a runner makes one every 1.8 s (0.9 before). Work that goes on no longer keeps its sign alight the whole time. A finished task is still told from anywhere, now as such a rough direction.
+- **F2 menu:** a slider "Monster hears".
+- **Untested:** all of it. Bots as the monster don't hear, they look: rounds of bots won't show this change.
+
+### 2026-12-29 01:57 ET | bradyf81's Claude (max quality): the time limit is sized from the new tasks
+- **Numbers from "tasks and hiding":** 7, 9, 11, 12, 13, 14 tasks for 2 to 7 survivors, 23 s each, 26 with six, 28 with seven, the final one about a minute.
+- **Limits** (`Config.Length`, minutes, 2 to 7 survivors): 10, 11, 12, 13, 14, 15. Before: 10, 12, 14, 16, 18, 20. The sum, with 50 s of way to each task, is written above the numbers.
+- **The last survivor** gets 75 s for each open task instead of 50, and 140 s for the way out instead of 60 (`Config.Last`), never more than the round has left.
+- **A sum, not a measurement.** To be checked with rounds of bots at 2, 4 and 7 once the tasks are released for the install.

@@ -27,11 +27,10 @@ end
 -- placed poorly ex. covered by discord overlay and roblox chat"). The rule since then, for every screen: nothing that has to be read stands in the
 -- upper left, that is left of a third of the width and above two thirds of the height. Everything here ends at the line on the right.
 local case = View.group(gui, Vector2.new(1, 0), UDim2.new(1, -26, 0, 18), UDim2.fromOffset(500, 0), 0.62)
-case.AutomaticSize = Enum.AutomaticSize.Y
 -- The darkness behind the words has no edge (polish pass, 27 Dec: a band that ends in a straight line reads as a box; ART_DIRECTION: no boxes).
 local SOFT, FAINT = 20, 0.12
-local card = View.frame(case, { Size = UDim2.fromOffset(500, 0), AutomaticSize = Enum.AutomaticSize.Y })
-View.shade(View.frame(card, { Size = UDim2.fromScale(1, 1) }), "Left", SOFT, FAINT) -- in a frame of its own: the card takes its height from what is in it
+local card = View.frame(case, { Size = UDim2.fromScale(1, 1) }) -- as high as what is in it (snug)
+View.shade(card, "Left", SOFT, FAINT)
 View.frame(card, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.fromScale(1, 0), Size = UDim2.new(0, 1, 1, 0), BackgroundColor3 = View.Bone, BackgroundTransparency = 0.35 })
 local inner = View.frame(card, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -18, 0, 0), Size = UDim2.fromOffset(440, 0), AutomaticSize = Enum.AutomaticSize.Y })
 View.make("UIPadding", { PaddingTop = UDim.new(0, 12), PaddingBottom = UDim.new(0, 13) }, inner)
@@ -140,7 +139,6 @@ local timeLabel = View.tag(clock, 13, { Position = UDim2.fromOffset(0, 39), Size
 -- Middle: announcements (Hud.step keeps them clear of a long objective on the right) and hints
 -- Both take the height their words need (Brady, 29 Dec 2026: words that ran off the screen): long ones have two or three rows, and a fixed height cut them off
 local news = View.group(gui, Middle, UDim2.fromScale(0.5, 0.335), UDim2.fromOffset(860, 0), 0.6)
-news.AutomaticSize = Enum.AutomaticSize.Y
 local _, band = View.shade(View.frame(news, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1, 1) }), "Both", SOFT, 1)
 local edges = {}
 for i = 0, 1 do
@@ -150,13 +148,12 @@ end
 local function words(parent, size, above)
 	local hold = View.frame(parent, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y })
 	View.make("UIPadding", { PaddingTop = UDim.new(0, above), PaddingBottom = UDim.new(0, above) }, hold)
-	return View.say(hold, size, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextTransparency = 1 })
+	return View.say(hold, size, { Size = UDim2.new(1, 0, 0, 0), AutomaticSize = Enum.AutomaticSize.Y, TextTransparency = 1 }), hold
 end
-local announce = words(news, 29, 13)
+local announce, newsHold = words(news, 29, 13)
 local hints = View.group(gui, Middle, UDim2.fromScale(0.5, 0.58), UDim2.fromOffset(600, 0), 0.72)
-hints.AutomaticSize = Enum.AutomaticSize.Y
 local _, hintBand = View.shade(View.frame(hints, { Size = UDim2.fromScale(1, 1) }), "Both", SOFT, 1)
-local hint = words(hints, 21, 8)
+local hint, hintHold = words(hints, 21, 8)
 
 -- The lobby: the name of the game, and a note about the next case
 local title = View.group(gui, Vector2.new(0.5, 0), UDim2.new(0.5, 0, 0, 30), UDim2.fromOffset(512, 160)) -- two lines. On the smallest phone 256 wide: it reads and stays clear of the left edge
@@ -489,7 +486,18 @@ local function setTool(name, shown, text, o)
 	end
 end
 
+-- A group as high as what stands in it. AutomaticSize does that too, but with a darkness behind it that is as big as the group itself, the group
+-- kept the greatest height it ever had (seen 29 Dec 2026).
+local function snug(group, inside)
+	local high = math.round(inside.AbsoluteSize.Y / group.UIScale.Scale)
+	if group.Size.Y.Offset ~= high then
+		group.Size = UDim2.new(group.Size.X, UDim.new(0, high))
+	end
+end
+
 function Hud.step(dt)
+	snug(news, newsHold)
+	snug(hints, hintHold)
 	gui.Enabled = Eyes.shot == nil -- a closing film has the screen to itself
 	stepMark()
 	local phase, role, playing = View.phase(), View.role(), View.playing()
@@ -567,6 +575,7 @@ function Hud.step(dt)
 				Sounds.play("Type", 0.14)
 			end
 		end
+		snug(case, inner)
 		showJobs(State:GetAttribute("Tasks") or "") -- for both sides, also with one left: the monster lost sight of it then (Brady, 29 Dec 2026: "stopped telling me the status of the tasks as the monster")
 		local counted, measured = max > 0 and max < 100, max >= 100
 		progress.Visible = counted or measured
@@ -588,7 +597,7 @@ function Hud.step(dt)
 		count.Text = measured and math.floor(at / max * 100) .. "%" or at .. " of " .. max
 
 		local left = math.ceil(View.left())
-		timeLabel.Text = phase == "HeadStart" and "IT WAKES IN" or "TIME LEFT"
+		timeLabel.Text = phase == "HeadStart" and "IT WAKES IN" or State:GetAttribute("Over") and "THEY ARE LEAVING" or "TIME LEFT"
 		time.Text = phase == "HeadStart" and tostring(left) or string.format("%d:%02d", left // 60, left % 60)
 		time.TextColor3 = (phase == "Hunt" and left <= 60) and Color3.fromRGB(226, 74, 60) or View.Bone
 		local alive, all = State:GetAttribute("Alive"), State:GetAttribute("Survivors")

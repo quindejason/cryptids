@@ -206,7 +206,7 @@ function Anywhere.final(kit, places, done)
 			step = function(n, all)
 				local c = Actors.cryptid()
 				if c and c.player then
-					Effect:FireClient(c.player, "Ripple", place.part.Position, place.job and Jobs[place.job] and Jobs[place.job].says or Config.Noise.Work[1])
+					Effect:FireClient(c.player, "Ripple", place.part.Position, place.job and Jobs[place.job] and Jobs[place.job].says or Config.Noise.Work[1], true)
 				end
 				if not told and n >= all * 0.35 then
 					told = true

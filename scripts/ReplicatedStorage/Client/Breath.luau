@@ -172,7 +172,7 @@ function Breath.out(char, kind, heard, range)
 		local at, hungry = head.Position, View.char() and View.char():GetAttribute("Hunger") == "On"
 		where, volume, far = at, gasp and HISGASP or HIS, math.max(30, range * 1.5, (at - workspace.CurrentCamera.CFrame.Position).Magnitude * 1.3)
 		puff(at, hungry and 3.4 or 1.6)
-		Cues.heard(at, Noise[gasp and "Gasp" or "Breath"][1], 1e4, { key = char, near = 0, ring = hungry and 9 or 5 })
+		Cues.heard(at, Noise[gasp and "Gasp" or "Breath"][1], 1e4, { key = char, near = 0, ring = hungry and 9 or 5, exact = true })
 	elseif not mine then
 		where, volume, far = head, 0.6, gasp and Noise.Gasp[2] or 14
 	end
