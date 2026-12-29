@@ -1,7 +1,8 @@
 --[[ How far a monster makes out people (Brady, 29 Dec 2026: "i can see someone acrsos the map and they cant see u at all").
-     On its screen, and on the screen of whoever watches through it, people sink into the dark with the distance: from Config.Sight.Far[1] studs they get darker, until
-     they are only a shape, then the shape goes too, and at Far[2] nobody is there any more. Somebody whose lamp burns can be made out Lit times as far. The map itself
-     stays as it is, so the monster still finds its way. The other side of it is in Client/Night: people see the monster's shape up to the same distance.
+     On its screen, and on the screen of whoever watches through it, people sink into whatever is behind them with the distance: from Config.Sight.Far[1] studs on they
+     get fainter, and at Far[2] nobody is there any more. Somebody whose lamp burns can be made out Lit times as far. The map itself stays as it is, so the monster
+     still finds its way. The other side of it is in Client/Night: people see the monster's shape up to the same distance.
+     No dark shape (a Highlight) on the way there: it isn't touched by fog, and on the Wendigo's map people stood out ten times as much with it as without (measured).
      Not for somebody in a hiding place (Client/Unseen), nor for whoever is being caught, nor while an ability shows them to it (SeenUntil).
        Far.shape(d, lit)   how much is gone at d studs, 0 to 1 ]]
 local View = require(script.Parent.View)
@@ -9,9 +10,7 @@ local Eyes = require(script.Parent.Eyes)
 local Sight = View.Config.Sight
 
 local Far = {}
-local NIGHT = Color3.fromRGB(4, 7, 13) -- what a shape in the dark looks like
-local bodies = {} -- char -> { k, list, at, shade = Highlight }
-local shades = View.make("Folder", { Name = "Far" }, workspace)
+local bodies = {} -- char -> { k, list, at, clear }
 
 function Far.shape(d, lit)
 	local times = lit and Sight.Lit or 1
@@ -30,13 +29,7 @@ end
 
 local function put(char, b, k)
 	b.k = k
-	if k > 0 and not b.shade then
-		b.shade = View.make("Highlight", { Name = "Dark", FillColor = NIGHT, OutlineTransparency = 1, FillTransparency = 1, DepthMode = Enum.HighlightDepthMode.Occluded, Adornee = char }, shades)
-	end
-	if b.shade then
-		b.shade.FillTransparency = 1 - math.min(1, k * 1.7) * 0.94
-	end
-	local clear = math.clamp((k - 0.5) / 0.5, 0, 1) * 0.98 -- never quite 1: that means "down in the basket" to Client/Night
+	local clear = k * 0.98 -- never quite 1: that means "down in the basket" to Client/Night
 	if os.clock() > b.at then -- hats and tools come later
 		b.list, b.at = drawn(char), os.clock() + 0.7
 		b.clear = nil
@@ -68,9 +61,6 @@ function Far.step()
 			put(char, b, k)
 		end
 		if k == 0 then
-			if b.shade then
-				b.shade:Destroy()
-			end
 			bodies[char] = nil
 		end
 	end
