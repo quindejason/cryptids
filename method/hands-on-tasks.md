@@ -8,7 +8,7 @@ So: no camera of its own, no tool and no hand in the picture, no dragging or cir
 
 ## What the player gets
 1. **Press `E` once** (Brady, 28 Dec 2026: "to do a task it should js be click to do it and then u do the skill checks to do the task, and u can cancel at any time and it saves ur progress"). **They look around as far as a head turns on a still body** (72 degrees to each side, 45 up, 68 down; `Work.look`), not behind them: for that they cancel (Brady, 28 Dec 2026). Nothing else in the game may turn the view during a job.
-2. **Skill checks do the work, one button for all of them.** One small dial low on the screen. **Nobody waits for the mark:** a new check begins 0.2 s after a good one, about one a second (Brady, 29 Dec 2026, below). A check passed moves the task on by one. A miss is loud and costs about a second and a half, never progress. No holding any more.
+2. **Skill checks do the work, one button for all of them.** One small dial low on the screen. **Nobody waits for the mark:** a new check begins 0.2 s after a good one, about one a second (Brady, 29 Dec 2026, below). A check passed moves the task on by one. A miss is loud and costs about a second and a third of a check. What is saved stays saved when you stop. No holding any more.
 3. The body turns to the job and does one clean movement (dig, turn, pull, push, paint, strike), seen by everybody. Every check has its own movement and sound on the thing itself.
 4. **Out of it at once:** `E`, walk away, or be hit. What is done stays done and stands on the prompt ("40% done"), also for the next person.
 5. **The final task** has three named parts, each a little faster than the one before.
@@ -24,7 +24,17 @@ So: no camera of its own, no tool and no hand in the picture, no dragging or cir
 | `swing` | a lever swings to and fro | Click when the lever is in the orange | big bell, handcar, chimes |
 | `hold` | a tube fills while you hold | Click and hold, then let go in the orange | fuel, clog, boots, rope bridge |
 
-- **Fast, many and a bit hard** (Brady, 29 Dec 2026, seeing the digging at one check in 1.9 s): "the digging out looks a bit slow? ... try to make the skill checks faster, just make more things u need to do, os players arent waiting for it to be on the thing, also that way they are a bit harder to do and u fail more which makes the naughty list a better ability". So: about one check a second, 16 to 18 in a task and 50 in a final (before: 9 and 30), each light a quarter of a second long (before: a third to half). Whoever is off by 0.09 s misses about 1 in 7: worked out, not measured with people yet. The length of a task stays 15 to 25 s, a miss never takes progress away, and it is still no fast clicking.
+- **Fast, many and a bit hard** (Brady, 29 Dec 2026, seeing the digging at one check in 1.9 s): "the digging out looks a bit slow? ... try to make the skill checks faster, just make more things u need to do, os players arent waiting for it to be on the thing, also that way they are a bit harder to do and u fail more which makes the naughty list a better ability". So: about one check a second, 16 to 18 in a task and 50 in a final (before: 9 and 30), each light a quarter of a second long (before: a third to half). Whoever is off by 0.09 s misses about 1 in 7: worked out, not measured with people yet. The length of a task stays 15 to 25 s, and it is still no fast clicking.
+- **Every check is graded** (Brady, 29 Dec 2026: "the center is marked, and the closer u get to it with ur click u get like perfect, good, fine, or miss ... kind of like dead by daylight", "pefect should be p hard to get, while good is like only a lil hard and fine shouldnt be too hard"): the middle is a thin white mark, round it the bright part is good, the darker rest fine.
+
+| Grade | Off by at most | Worth | Meant to be, for an ordinary player |
+|---|---|---|---|
+| PERFECT | 0.016 s | 1.5 checks | 1 in 10 |
+| GOOD | 0.055 s | 1.25 | 1 in 3 |
+| FINE | 0.13 s | 1 | 4 in 10 |
+| MISS: LOUD | more | minus a third, noise, Krampus's list | 1 in 7 |
+
+  The same seconds in all kinds, so the light gets wider where the mark is quicker. The needle: how near the middle it stood on the average of one check (`KEPT`), and it slips in the red or after 0.3 s under the orange. A word in its own colour, with its own pitch. Judged by what stood on the screen, a finger on glass counts 0.03 s earlier (a guess). The server takes only these four, and nobody who says "perfect" nearly always (`Game/Kit`, `FLAWLESS`). All numbers: `Config.Tasks`. What a miss takes back is seen on the bar only: no clod and no nut goes back for it (`Client/Work`, `top`).
 - **More checks than pieces:** `per` in a stage of `Shared/Jobs` = so many checks for one piece (a nut is in after three or four). Never where a piece flies (`heap`, `fit`): it would hang in the air.
 - **Pick the one that is most like what the hands do there.** The two kinds of task on a map never use the same one, so every map has at least two.
 - **One line must say all of it** (Brady: "always shoudl be SIMPLE skill check and easy to understand, should be able to be explained in one line thats on the screen"). A kind that needs a second line is out. No fast clicking: it tires a thumb on a phone.
@@ -69,7 +79,7 @@ So: no camera of its own, no tool and no hand in the picture, no dragging or cir
 | `lane` | Wendigo's coal (final) | 61.0 with 1 miss |
 | `swing` | Krampus's bell | only the first 9 s played |
 
-- **`needle` must hold by itself at one calm press a second.** First values (sinks 0.42 a second, a press lifts 0.24) needed 1.8 presses a second. A smaller number alone doesn't help: with 0.24 and 0.22 a press a second made no progress at all. Now it sinks by 0.42 of its height a second (`SINK`), a press lifts 0.26 (`KICK`), and the load goes a little up and down (`DRAG`): a press every 1 to 1.2 s settles in the orange, one every 0.8 s ends in the red (worked out on 29 Dec, not run yet).
+- **`needle` must hold by itself at one calm press a second.** First values (sinks 0.42 a second, a press lifts 0.24) needed 1.8 presses a second. A smaller number alone doesn't help: with 0.24 and 0.22 a press a second made no progress at all. Now it sinks by 0.42 of its height a second (`SINK`), a press lifts 0.2 (`KICK`), and the load goes a little up and down (`DRAG`): about 1.2 presses a second keep it in the orange, hurrying ends in the red (worked out on 29 Dec, not run yet).
 - **`hold`: a press that comes a little too early counts as soon as the tube is ready.** Before, it was lost and they held for nothing. Tested with a real mouse button: let go too early, held too long, `E` while holding. Nothing hangs, no progress is lost.
 - **A small phone (iPhone 7 in the simulator), 29 Dec 2026:** all six kinds seen, one line each. The end of the longest one (`hold`) lay under the round Call button, so on phones the check sits a little further left (0.455 instead of 0.5 of the width).
 - **Real clicks:** they reach all six. A wrong one is a miss in `turn`, `strike`, `swing` and `lane`. Clicking blindly about every 0.7 s got 0 of 5, 0 of 5, 0 of 5 and 1 of 7, so hammering the button is no way through.

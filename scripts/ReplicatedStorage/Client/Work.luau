@@ -354,20 +354,25 @@ local function draw(part, dt)
 	local goal = part:GetAttribute("Work") or 0
 	local w = seen[part]
 	if not w then
-		w = { on = part, job = job, shown = goal, goal = goal, moved = os.clock(), all = 0, box = View.make("Folder", { Name = "Work" }, workspace) }
+		w = { on = part, job = job, shown = goal, top = goal, goal = goal, moved = os.clock(), all = 0, box = View.make("Folder", { Name = "Work" }, workspace) }
 		w.pane = pane(part, job)
 		for _, s in job.stages do
 			w.all += s.n
 		end
 		seen[part] = w
 	end
+	local fell = w.goal - goal
 	if goal ~= w.goal then
 		w.goal, w.moved = goal, os.clock()
 	end
-	if goal < w.shown then
-		w.shown = goal
+	if fell > 0.6 / w.all then -- somebody else's, who has done less there (own)
+		w.shown, w.top = goal, goal
 	else -- a tap is a whole step: it goes there in its own time
-		w.shown = math.min(goal, w.shown + dt * math.max(1 / (w.all * TAP), (goal - w.shown) * 5))
+		-- a miss takes a third of a check back (Brady, 29 Dec 2026): that is seen on the bar, no nut and no clod goes back for it. And only whole checks move something,
+		-- or a clod would hang in the air
+		w.top = math.max(w.top, goal)
+		goal = math.floor(w.top * w.all + 0.02) / w.all
+		w.shown = math.min(math.max(goal, w.shown), w.shown + dt * math.max(1 / (w.all * TAP), (goal - w.shown) * 5))
 	end
 	local n, stage = w.shown * w.all + 1e-4, nil
 	for i, s in job.stages do
@@ -433,11 +438,11 @@ function Work.show(part, name)
 	local far = char and char:GetAttribute("WorkDone") or 0
 	local w = { part = part, job = job, far = far, at = Jobs.part(job, far), from = os.clock(), missed = -9 }
 	now, View.tapping = w, part
-	w.beat = Beat.start({ word = job.tap, kind = job.game, flame = job.flame, parts = job.final and #job.final, y = 0.76, pace = job.final and T.Pace[w.at], quit = stop, press = function(good)
+	w.beat = Beat.start({ word = job.tap, kind = job.game, flame = job.flame, parts = job.final and #job.final, y = 0.76, pace = job.final and T.Pace[w.at], quit = stop, press = function(grade) -- nil: missed
 		if now ~= w then
 			return
-		elseif good then
-			Action:FireServer("Work", "step")
+		elseif grade then
+			Action:FireServer("Work", "step", grade)
 		else
 			w.missed = os.clock()
 			Action:FireServer("Work", "slip")

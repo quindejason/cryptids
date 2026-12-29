@@ -59,7 +59,7 @@ Files.Krampus = {
 	Lore = "Krampus may take somebody from every house the saint has not been to. Tonight the saint is not coming.",
 	Abilities = {
 		Chain = "He looks at you until he has you, then throws his chain and reels you in. A wall or a tree in the way snaps it.",
-		["The Naughty List"] = "For a few seconds he sees whoever last made a mistake at their work. His bells ring loudly meanwhile.",
+		["The Naughty List"] = "For a few seconds he sees everybody who has just made a mistake at their work. His bells ring loudly meanwhile.",
 	},
 	Passive = "When he stands still his bells are silent, and he looks like one of the costumes.",
 	Unique = "Seven costumes stand in the village. If you count eight, run.",

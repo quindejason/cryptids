@@ -83,11 +83,16 @@ Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, 
 -- Work (Brady, 28 Dec 2026: "click to do it and then u do the skill checks to do the task, and u can cancel at any time and it saves ur progress", "each task is skill
 -- checks and takes around 15-25s", the last ones "1 min"). One setting for all tasks on all maps: how long one of them takes is how many checks it has (Shared/Jobs, n).
 -- Beat: seconds from one check to the next for whoever meets it. Of these Rest is the thing moving, the shovel going in: nothing to press, eyes free to look round
--- Miss: seconds until the next light after a missed one. That, and the noise, is all it costs: nothing that is done comes undone. Missed: how many of ten a player misses,
--- for the seconds a job is worth (a guess until people have played it). Pace: the three parts of a last one, each a little quicker. Between: the breath between two parts
+-- Miss: seconds until the next light after a missed one. Pace: the three parts of a last one, each a little quicker. Between: the breath between two parts
 -- Hands: many at once are faster, but not so many times as fast (1 would be): two 1.5 times, three 1.9, four 2.3
 -- Until 28 Dec: Beat 1.88, Rest 0.8, Miss 1.1. Brady, 29 Dec 2026, seeing the digging: "a bit slow ... make more things u need to do, os players arent waiting"
-Config.Tasks = { Beat = 1, Rest = 0.2, Miss = 0.7, Missed = 1.5, Pace = { 1.05, 0.95, 0.84 }, Between = 1, Hands = 0.6 }
+-- Grades (Brady, 29 Dec 2026: "the center is marked, and the closer u get to it with ur click u get like perfect, good, fine, or miss ... kind of like dead by daylight. So like by
+-- hitting a perfect u can skip like half a skill check, and by hitting a good you skip a quarter of a skill check, fine does nothing, and miss subtracts a third of a skill check
+-- and makes noise and puts u on krampus naughty list"). Gives: so many checks each is worth. Within: so many seconds from the middle, to either side ("pefect should be p hard to
+-- get, while good is like only a lil hard and fine shouldnt be too hard"). Usual: how often an ordinary player gets each, for the seconds a job is worth: worked out for hands that
+-- are off by 0.09 s, a guess until people have played it
+Config.Tasks = { Beat = 1, Rest = 0.2, Miss = 0.7, Gives = { Perfect = 1.5, Good = 1.25, Fine = 1, Miss = -1 / 3 }, Within = { Perfect = 0.016, Good = 0.055, Fine = 0.13 },
+	Usual = { Perfect = 0.1, Good = 0.35, Fine = 0.4, Miss = 0.15 }, Pace = { 1.05, 0.95, 0.84 }, Between = 1, Hands = 0.6 }
 
 -- Breathing (Brady, 28 Dec, Game/Breath): while somebody hides, and for everybody while the Wendigo hungers. Every, Open, Run: seconds from breath to breath, in a
 -- hiding place, outside, and running. Hold: so long the air lasts. Rest: after a gasp, before they can hold it again. Again: after letting go by themselves.
@@ -463,7 +468,7 @@ Config.Cryptids.Krampus = {
 	Ability = { Name = "Chain", Cooldown = 18, Windup = 0.95, Range = 48, Far = 12, Lock = 13, Speed = 105, Turn = 130, Miss = 0.8,
 		Link = { Hold = 0.6, Reel = 5.5, Near = 6.5, Pace = 0.25, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.34, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 14, Help = 8 },
 		Tip = "Look at somebody until the brackets close around them, then throw it. It reels them in. Keep walls and trees out of the line, or it snaps" },
-	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Cooldown = 32, Seconds = 6, Apart = 8, Tip = "Shows you whoever slipped at a task last, through every wall. Your bells ring while you read" }, -- Game/Naughty
+	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Window = 16, Seconds = 6, Cooldown = 20, Apart = 8, Tip = "Shows you everybody who missed a check in the last 16 seconds, through every wall. Your bells ring while you read" }, -- Game/Naughty
 	Sense = "Stand still and your bells are silent. You look like one of the costumes.",
 	Case = "Seven costumes stand in the village. If you count eight, run.",
 	Note = "Krampus runs are a living custom that families love. The people in costume are friends. This one is ours.",
