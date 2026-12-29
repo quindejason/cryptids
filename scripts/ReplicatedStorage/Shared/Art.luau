@@ -59,6 +59,10 @@ end
 for i, name in { "Tag", "Folder", "Gear" } do
 	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) * 128, 0), "rbxassetid://72259399580921"
 end
+-- How loud: the two sliders (art/ui/icons_volume.png)
+for i, name in { "Sound", "Music" } do
+	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) * 128, 0), "rbxassetid://71038923466606"
+end
 -- The Yeti's two (art/ui/icons_khangri.png)
 for i, name in { "Dynamite", "Wire", "Burrow" } do
 	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) * 128, 0), "rbxassetid://130937241667418"

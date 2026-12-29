@@ -163,6 +163,7 @@ The server owns every rule. Clients only ask, and read attributes on `Replicated
 
 ### The lobby: what there is to do while you wait (28 Dec 2026, on `main`)
 - **Left edge:** Looks and voice [Z], Shop [X], Case files [C], Settings [V] (`Client/Purse`; the words of the files: `Shared/Files`; what a player has set: `Client/Prefs`).
+- **How loud (29 Dec 2026, written, not run yet):** two sliders, Sound and Music, 0 to 100%, first in the settings. **Also during a round:** the small gear beside Roblox's own buttons, V, or left on the D-pad (`Client/Volume`). Music is only mood (`MUSIC` in `Client/Sounds`): heartbeat, sting, whistle and steps are sounds, so whoever turns the music off misses nothing.
 - **In the hall** (`Game/Hall` checks, `Client/Hall` asks and shows): sit on any chair, play chess at one of two tables or four in a row at a rack, against the house or a second person (`Shared/Chess`, `Shared/Four`; Brady, 28 Dec: "chess boards in the lobby and connect 4 that ppl can actually play with their friends and if no one sits on the other side u can play with a bot"; on screen it is called "four in a row", the other name is a trademark), type a line at the typewriter, knock on a glass case, read three notices. One key does all of it: E, or a tap on the line at the bottom.
 - **Whoever comes while a round runs** chooses: watch it, or walk the hall.
 - **First picture:** `ReplicatedFirst/Loading`.
