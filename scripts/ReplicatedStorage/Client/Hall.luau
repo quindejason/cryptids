@@ -577,7 +577,7 @@ local function groupCard(card)
 	local state = o and o.group or "offer"
 	local change = o and o.from and Odds.short(o.from) .. " TO " .. Odds.short(o.to)
 	local helps = change and o.to - o.from > 0.0005
-	g.Title.Text = (state == "on" or state == "had") and "THANK YOU" or Files.Signs.Group.Title
+	g.Title.Text = o and o.paid and (state == "on" or state == "had" or state == "private") and "THANK YOU" or Files.Signs.Group.Title
 	g.Gift.Text = o and o.paid and Files.GroupGift .. " EVIDENCE: YOURS" or "+" .. Files.GroupGift .. " EVIDENCE"
 	if state == "had" then
 		g.Odds.Text, g.Small.Text = "BOOST USED", "YOU WERE THE MONSTER"
