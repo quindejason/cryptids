@@ -100,6 +100,11 @@ for sheet, names in {
 		Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128, Art.Symbols[sheet]
 	end
 end
+-- The third sheet (Brady, 29 Dec 2026), 4 x 2 cells, the last two are free: fighting back and what is new for it (Shared/Lessons)
+Art.Third = "" -- art/ui/symbols3.png, "rbxassetid://..." once it is uploaded. Empty: the teaching shows its stand-ins
+for i, name in if Art.Third == "" then {} else { "Chest", "Climb", "Hide", "Pull", "Bandage", "Cans" } do
+	Art.Cells[name], Art.Sheet[name] = Vector2.new((i - 1) % 4, (i - 1) // 4) * 128, Art.Third
+end
 
 -- Until the sheet with the new symbols is here (plan/ART-PROMPTS.md): something that says nearly the same
 for name, like in { Bandage = "Person", Cans = "HandBell" } do

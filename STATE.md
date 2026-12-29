@@ -94,6 +94,8 @@
 
 `scripts/` matched the place exactly at 01:21 ET (63 scripts compared). Every script changed since then was written in the repo and copied into the place.
 
+**Teaching players to fight back** (Brady, 29 Dec): written and tested outside the game, on the branch `claude/project-thread-c5ssz5`, not in the place. `plan/TEACHING.md`.
+
 ## Not tested
 - A person playing the cryptid: with El Silbón, walking, grabbing, killing and whistling were tried by a Claude with mouse and keyboard. The older four not beyond walking.
 - A teammate saving someone with a flare, since the kills were redone.

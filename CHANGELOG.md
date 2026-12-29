@@ -2186,6 +2186,13 @@ On `main`, **not in the place, not run in play.** Looked at in Edit on Bigfoot's
 - One step of it for 325 prints takes about 0.02 ms on this PC. **Not measured on a phone.** The server's half (`Game/Scent`) hasn't run yet: `DevTools/ScentCheck`, in the next test.
 - The stage in the shared place is taken down again, light and workspace are as before.
 
+### 2026-12-29 03:20 ET | bradyf81's Claude (teaching) | Players are told how they fight back: the basics first, then each monster
+On the branch `claude/project-thread-c5ssz5`, **not in the place, not run in Studio, not played.** Why, how and what to try: `plan/TEACHING.md`.
+- **New:** `Shared/Lessons` (all words and pictures), `Client/Teach` (shows them), `Game/Teach` (counts per player what was seen, record field `taught`), `tools/lessons_test.py`. Hooks: one line in `Client/Hud`, two in `Client/Start`, one in `Game/Round`.
+- **What players see:** lines on the lobby's waiting card, a row of basics in the first nights, a card with three pictures for each of the six monsters, a cue in the hunt when the held thing would work, one tip after being caught.
+- **Ready but switched off** until they are in the game: the bandage and the string of cans (`Lessons.Live`).
+- **Tested outside the game:** 274 checks; the real client script run for all six monsters on a PC and two phone sizes without an error, with the cue staying away from a disguised, buried, hidden or unseen monster; every screen drawn from the code and looked at. Fixed on the way: too small on a phone, a long tip off the edge, climbing with the same picture as running.
+- **Open:** a run in Studio, Brady's word on the look, six symbols (`plan/ART-PROMPTS.md`, part 9).
 ### 2026-12-29 03:20 ET | bradyf81's Claude (max quality) | Brady's notes of 03:00 and 03:14: hit sound, no hits through walls, a wider sack, calling every 2 seconds
 On `main`, **not in the place, not run in play.** Tried in Edit without installing anything.
 - **No blow and no catch through a wall** (new `Shared/Between`): the old test was one ray from chest to chest, and that goes through every open window. Now a wall, a slit narrower than an arm, and a window whose sill lies between the two all stop it. Asked on the server by the swing (at the place where the monster's player saw them **and** where they are now), by the Lunge and the other leaps, by pulling somebody out of a hide, and by the bots, who no longer swing at a window. The line "Into the sack" asks the same (`Client/Cues`). New `DevTools/WallCheck` moves a body through every window: 61 windows on six maps. The windows of the houses are right. Left over: 6 gaps between rocks (Krampus, Yeti, Bigfoot) that count as a wall in the middle of the gap, one deep opening in Krampus's mine that counts as crossed from its middle on, and low things with something on both sides and above them that count as a window: about 12 stumps on Bigfoot's map, one spot each at the cargo boat, the Wendigo's station and the Yeti's den. There he has to walk round. About 0.1 ms for a question on this PC, 1 to 4 ms at worst.
@@ -2205,6 +2212,11 @@ On `main`, **not in the place, not run in play.**
 **A new finisher for the Skinwalker, on branch `haired-skinwalker` only.** Brady: "make the skinwalker kill better". He lifts them by the arms to his face, his neck ticks over, one hand tears the face away and he folds up behind his hair; then the copy walks off as before. Built in Blender, clip sent to Brady, no answer yet. Notes: `method/builds/double.md` on the branch. Camera notes are in `MESSAGES.md`.
 **Untested:** everything in Roblox, the sound (it was cut for the old movement), other player sizes, next to a wall.
 
+### 2026-12-29 03:50 ET | bradyf81's Claude (teaching) | Brady's six symbols, and the texts as the rules are now
+Branch `claude/project-thread-c5ssz5`, `main` of 03:45 merged in. **Not in the place, not run in Studio.**
+- **Symbols:** `art/ui/symbols3.png`, cut by `art/ui/symbols.py`, looked at from 24 to 56 pixels beside the old ones, and drawn into the rows. **Not uploaded:** `Art.Third` is empty, until then stand-ins show.
+- **Texts:** climbing over logs and low rocks at a sprint, not staying too long in a hiding place, a tip for Bigfoot's scent (creep, or walk through water).
+- 274 checks passed, with and without the new symbols.
 ### 2026-12-29 03:47 ET | bradyf81's Claude (tasks and hiding) | Krampus's list looks back 30 seconds instead of 16
 - `Config.Cryptids.Krampus.Second.Window` 30, and its tip. With a skill check only every 4 to 5 seconds there are a third of the misses. Our choice while Brady sleeps, one number to put back.
 

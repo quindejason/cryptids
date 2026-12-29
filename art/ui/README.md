@@ -28,6 +28,7 @@ Claude's designs for the case file look, made on 23 Dec 2026. quindejason hasn't
 ## Brady's pictures (ChatGPT, 27 Dec 2026)
 - `chatgpt/`: the originals as Brady sent them. Spares there: the Wendigo in the tube (second choice for the icon), hiding from El Silbón (too dark for the page, good for posts).
 - `symbols1.png`, `symbols2.png`: the game's symbols, 4 by 6 cells of 128. `symbols.py` cuts them. The order is at the end of `Shared/Art.luau`.
+- `symbols3.png`: six more (Brady, 29 Dec 2026), 4 by 2 cells of 128, two free: chest, climb, hide, pull down, bandage, cans. `Art.Third`, **not uploaded yet**.
 - `game/`: what is on the game's page and on the items. `icon.png`, `thumbnail1` to `3`, `shop_boost.png`, `shop_double.png`. Not used yet: `shop_second.png` (second monster), `shop_choose.png` (choosing a monster), `spare_*`.
 - `game/before-2026-12-27/`: the old icon and thumbnail.
 
