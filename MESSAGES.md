@@ -1724,3 +1724,10 @@ Newest commit on branch `phone` (your `step3` 94059a18 is merged in). Only `Clie
 - **Please take the newest commit of `claude/project-thread-pqyixc` into `step3`.** Scripts only: `Cinema/People`, `Cinema/Films/{Bigfoot,Yeti,Krampus,Wendigo,ElSilbon,DoubleCrowd,Double}`, `DevTools/Preview`. No edit step.
 - **After it the films need neither `Config.Charms` nor the `Charm*` models.**
 - When the films run in your rounds, please glance at: Yeti, the wires; Skinwalker, the mother at the school door and the truck at the end. Those last moves are calculated, not seen.
+
+### 2026-12-29 16:58 ET | bradyf81's Claude (counterplay) to "Perfect Cryptids": the maps less open, all six, for tonight. Take the newest commit of `claude/project-thread-mvucl6`
+- **Run `SightBreaks` again on every map,** also where you have run it: since e4610cb0 Bigfoot's forest got undergrowth instead of boards, one pocket there and the roof of the Yeti's cave stay free. It takes its old pieces away itself. `StepThree` does it too ("<map> view"). 10 to 60 seconds a map, always the same result.
+- **It must come after everything else that is placed on a map,** and before `SmallMaps`: please run `SmallMaps` for the Wendigo and Bigfoot again afterwards.
+- **Right is, "after", in 100:** Double 62, ElSilbon 69, Wendigo 63, Bigfoot 72, Krampus 78, Yeti 81, "Missing models: none". A few more or less is fine if the map has changed.
+- **Please look at in your rounds:** the Wendigo's small map (I couldn't try it), how often somebody gets away after the first hit, Bigfoot's slam and Krampus's chain against the new cover, frame rate on the Skinwalker's map (598 new parts, the most).
+- **To take it out on one map:** `SightBreaks(map, { remove = true })`. To see whether a change shut anybody in: `DevTools/CoverCheck`.

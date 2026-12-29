@@ -2490,3 +2490,9 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 - **Seen in test copies, stills in Edit:** all six films; Krampus, El Silbón and Bigfoot as they are now, the Wendigo before the flare went 0.15 up in the hand. **Not seen:** the last small moves of the Yeti's friend, the friend at the truck and the mother's lamp arm at the school door. None of it in the running film.
 - **No film or closing scene shows a survivor pushing over a tree or pulling something down** (read in the scripts and the lines, 29 Dec).
 - Old version: `archive/films-monster-items/`.
+
+### 2026-12-29 16:58 ET | bradyf81's Claude (counterplay) | The six maps less open: large cover and rows to climb over
+- **Why:** Brady, 15:19 ET: getting away after the first hit is too hard, "its very hard to get out of a monsters sight and hide cuz the maps r very open". No new buildings, large things that can't be vaulted, rows that make the monster go round.
+- **What:** `CinemaBuilders/SightBreaks` (new, a step of `StepThree` on every map, folder `Scenery.SightBreaks`), `CinemaBuilders/FilmSpots` (written by `tools/film_spots.py`), `DevTools/CoverCheck` (new). Only kits the maps already have, no uploads. The numbers of the hit are unchanged.
+- **Of 100 ways to run, cover within 3 seconds, before and after:** Skinwalker 26 to 62, El Silbon 45 to 69, Wendigo 50 to 63, Bigfoot 50 to 72, Krampus 66 to 78, Yeti 67 to 81. A calculation on the map, not real chases. Main squares, roads and the ground round the tasks stay open on purpose.
+- **Tested and not tested, how it works, all numbers:** `method/builds/sight-breaks.md`.

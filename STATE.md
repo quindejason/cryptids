@@ -99,6 +99,8 @@
 
 **More for survivors to fight back with** (Brady, 29 Dec): two places for any mix of flares and bandages, the items against single monsters off: in `step3` for the next version, played on the Yeti's map only. **Pull-downs are paused for the update after it** and everything that falls is off (`Config.Topples.On = 0`), the trees too: written, never run in Studio, what is left to do is in `method/builds/counterplay.md`.
 
+**The maps less open** (Brady, 29 Dec, 15:19 ET): large things that block the view and rows to climb over on all six maps, `CinemaBuilders/SightBreaks`, a step of `StepThree`. Built and checked in copies, handed over for the next version, not in the shared place by this thread. No real chases yet, and the Wendigo's small map is untried. Numbers: `method/builds/sight-breaks.md`.
+
 **Teaching players to fight back** (Brady, 29 Dec): written and tested outside the game, on the branch `claude/project-thread-c5ssz5`, not in the place. `plan/TEACHING.md`.
 **The lobby explains itself** (Brady, 29 Dec): plain waiting card, offers only after the first finished round, "Inventory" instead of "Looks", one way to close a page, what is next after a round. On branch `claude/project-thread-54mlgb`, handed over for `step3`, not run in Studio. `plan/LOBBY-FIRST-MINUTES.md`.
 
