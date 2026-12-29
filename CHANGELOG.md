@@ -1938,3 +1938,10 @@ Brady, 28 Dec, 21:14 to 21:23 ET, about version 669 (his words are in `ART_DIREC
 - **`art/source/roll/films.py`:** the two new sets, and a line that is longer than its slot stands whole at the end. This last part was done by hand for the upload, the program itself hasn't run with it yet.
 - **`Client/Score`, every monster:** the monster's tense music doesn't rise for somebody in a hiding place any more. It told where they hide.
 - **Checked:** speech recognition on every line (right words, right slot; "saint's shrines" is heard as "same shrines", worth a listen), `tools/film_lines.py` finds nothing, `tools/voices_test.py` 230 passed, all scripts compile. **Untested:** all of it in Studio.
+
+### 2026-12-28 21:58 ET | bradyf81's Claude (shop and menus): the small print is bigger, checked in pictures outside Roblox
+- **Where:** branch `claude/project-thread-6fky0n`, latest `main` merged in. Not on `main`, not run in Studio.
+- **Found by drawing the real screens** (the client scripts run in a pretend Roblox, their screens drawn as a web page at 1920x1080 and 812x375): on a phone the quiet lines came out at 9 to 10 pixels.
+- **Changed:** `Client/Odds` quiet line 15 to 18, shorter words ("Adds up until you're the monster"), more room when it stands alone; `Client/Purse` descriptions 15 to 18, the record 15 to 18, the monster's name on its picture 14 to 18 and moved inside the frame; `Client/Pack` the question's second line 15 to 18; `Shared/Looks` one long description shortened.
+- **Checked:** everything compiles; `shop_test` 143, `pack_test` 60, `odds_test` 570,206, `voices_test` 230 passed, 0 failed.
+- **Untested:** everything in the game: real text widths, the pictures of the items, the three signs in the hall, two monsters in a round.
