@@ -502,6 +502,9 @@ function Commands.Leave(player, many, who)
 		return
 	end
 	local list = {}
+	if who == "monster" then
+		return Actors.cryptid() and Actors.leave(Actors.cryptid())
+	end
 	for _, s in Actors.list do
 		if s.role == "Survivor" and not s.player and not s.gone and s.alive ~= (who == "dead") then
 			table.insert(list, s)

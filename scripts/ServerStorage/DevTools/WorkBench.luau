@@ -253,6 +253,54 @@ function B.run(list)
 	end)
 	return "running"
 end
+-- One map from end to end, in the background (see B.run): every job once as a person does it, one of the finals, then everything about leaving (RoundBench.leavers).
+-- B.map(R, "Wendigo", { "Buried", "SignalFire" }, { "Coal", "HandCar" })
+function B.map(R, id, jobs, finals, leaves)
+	local list = {
+		function()
+			local s = R.H.round(id, "Survivor", 2, true)
+			R.dev:FireServer("Perk", "God", true)
+			R.dev:FireServer("Clock", 1500)
+			return s
+		end,
+	}
+	for _, name in jobs do
+		table.insert(list, function()
+			task.wait(1)
+			local at = B.at(name, R.H)
+			task.wait(1)
+			return at .. " " .. B.play(75, nil, nil, 0.09)
+		end)
+	end
+	table.insert(list, function()
+		R.dev:FireServer("Part")
+		task.wait(8)
+		for _ = 1, 90 do
+			for _, name in finals do
+				if B.find(name) then
+					task.wait(2)
+					local at = B.at(name, R.H)
+					task.wait(1)
+					return "FINAL " .. at .. " " .. B.play(110, nil, nil, 0.09)
+				end
+			end
+			task.wait(0.5)
+		end
+		return "no final found: " .. R.now()
+	end)
+	table.insert(list, function()
+		task.wait(3)
+		return R.now() .. " errors " .. R.errors()
+	end)
+	table.insert(list, leaves ~= false and function()
+		R.leavers(id, 300)
+		repeat
+			task.wait(1)
+		until R.log[#R.log] == "ALL DONE"
+		return table.concat(R.log, "\n") .. "\nerrors " .. R.errors()
+	end or nil)
+	return B.run(list)
+end
 function B.people(n)
 	local out = {}
 	for _, kind in { "turn", "strike", "swing", "lane", "hold", "needle" } do

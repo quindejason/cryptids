@@ -260,9 +260,13 @@ function R.leavers(id, limit)
 		end)
 		task.wait(3)
 		leave("after the last work is open")
-		till(function()
-			return false
-		end)
+		task.wait(8)
+		R.dev:FireServer("Leave", 1, "monster")
+		local gone = os.clock()
+		repeat
+			task.wait(0.2)
+		until State:GetAttribute("Phase") ~= "Hunt" or os.clock() - gone > 25
+		table.insert(R.log, string.format("the monster left, the round was over after %.1f s", os.clock() - gone))
 		table.insert(R.log, string.format("%.0f s, end: %s, %s", os.clock() - began, R.now(), tostring(State:GetAttribute("ResultText"))))
 		table.insert(R.log, "ALL DONE")
 	end)
