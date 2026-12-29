@@ -689,6 +689,9 @@ return function(map, o)
 				s.old = true
 			end
 			table.clear(tried)
+			if o.why and n ~= last then
+				table.clear(o.why)
+			end
 			if n == last then
 				break
 			end
@@ -736,7 +739,7 @@ return function(map, o)
 				break
 			end
 		end
-		if not done and o.why and turn_ == 3 then -- why nothing came to stand there
+		if not done and o.why then -- why nothing came to stand there
 			local p, list = best.at - centre, {}
 			for r, n in why do
 				if n > (was[r] or 0) then
