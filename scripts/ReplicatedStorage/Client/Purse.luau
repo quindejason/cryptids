@@ -16,8 +16,6 @@ local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local MarketplaceService = game:GetService("MarketplaceService")
 local RunService = game:GetService("RunService")
-local ContentProvider = game:GetService("ContentProvider")
-local TextService = game:GetService("TextService")
 local View = require(script.Parent.View)
 local Sounds = require(script.Parent.Sounds)
 local HandLamp = require(script.Parent.HandLamp)
@@ -339,22 +337,22 @@ for i, h in { { "Robux", utf8.char(0xE002), "Robux" }, { "Earned", nil, "Free: e
 	halves[i] = { body = body, head = head, grid = View.make("UIGridLayout", { CellPadding = UDim2.fromOffset(10, 6), SortOrder = Enum.SortOrder.LayoutOrder }, body) }
 end
 local fold = View.frame(sheet, { AnchorPoint = Vector2.new(0.5, 0), Size = UDim2.fromOffset(1, 100), BackgroundColor3 = INK, BackgroundTransparency = 0.6, Visible = false })
-local parted, showing = { true, true }, true -- which halves have something in them; whether the heads are wanted (the shop)
+local laid = { parted = { true, true }, showing = true, filledAt = 0, fetched = false } -- which halves have something in them; whether the heads are wanted (the shop); when a card was last filled; whether the bodies were laid.fetched. One table: a script holds 200 values at its top and no more
 local named = {} -- the names under the photographs, and how wide each is when written 18 high (measured: TextScaled broke them into two lines)
 local function rowsFit()
 	local wide, high = sheet.Size.X.Offset - 70, sheet.Size.Y.Offset
-	footLine.Visible = not showing or high >= 600 -- the shop on a phone: the room goes to the things
+	footLine.Visible = not laid.showing or high >= 600 -- the shop on a phone: the room goes to the things
 	record.Visible, footName.Visible = footLine.Visible, footLine.Visible
 	local half = (wide - GAP) / 2
 	local across = half / 3 - 10 < 146 and 2 or 3 -- photographs beside each other in one half
 	local cell = math.floor(half / across - 10)
 	local foot = (footLine.Visible and 52 or 14)
-	local top = 124 + (showing and HEADS or 0)
+	local top = 124 + (laid.showing and HEADS or 0)
 	rows.Position, rows.Size = UDim2.fromOffset(28, top), UDim2.new(1, -52, 1, -top - foot)
-	local both = parted[1] and parted[2]
+	local both = laid.parted[1] and laid.parted[2]
 	for i, h in halves do
 		local at = both and i == 2 and half + GAP or 0
-		h.body.Visible, h.head.Visible = parted[i], parted[i] and showing and rows.Visible
+		h.body.Visible, h.head.Visible = laid.parted[i], laid.parted[i] and laid.showing and rows.Visible
 		h.body.Position, h.body.Size = UDim2.fromOffset(at, 0), UDim2.fromOffset(both and half or wide, 0)
 		h.head.Position = UDim2.fromOffset(40 + at, 124)
 		h.grid.CellSize = UDim2.fromOffset(cell, cell + 56) -- square photographs
@@ -362,7 +360,7 @@ local function rowsFit()
 	for label, wide18 in named do -- a long name is written smaller, so that all of it stands there
 		label.TextSize = math.clamp(math.floor(18 * (cell - 26) / wide18), 11, 18)
 	end
-	fold.Visible = both and showing and rows.Visible
+	fold.Visible = both and laid.showing and rows.Visible
 	fold.Position, fold.Size = UDim2.fromOffset(32 + half + GAP / 2, 130), UDim2.fromOffset(1, high - 130 - foot - 6)
 end
 sheet:GetPropertyChangedSignal("Size"):Connect(rowsFit)
@@ -911,7 +909,7 @@ local function card(look, i)
 	task.spawn(function()
 		local ask = Instance.new("GetTextBoundsParams")
 		ask.Text, ask.Font, ask.Size, ask.Width = look.Name, name.FontFace, 18, 4000
-		local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, ask)
+		local ok, bounds = pcall(function() return game:GetService("TextService"):GetTextBoundsAsync(ask) end)
 		if ok and bounds.X > 0 then
 			named[name] = bounds.X
 			name.TextSize = math.clamp(math.floor(18 * (halves[1].grid.CellSize.X.Offset - 26) / bounds.X), 11, 18)
@@ -1020,18 +1018,17 @@ local function fillCard(c)
 	c.picture.ImageTransparency = 1 -- a dark photograph until all of it is there, then all of it at once
 	local made = c.model
 	task.spawn(function()
-		pcall(ContentProvider.PreloadAsync, ContentProvider, { made })
+		pcall(function() game:GetService("ContentProvider"):PreloadAsync({ made }) end)
 		if c.model == made then
 			TweenService:Create(c.picture, TweenInfo.new(0.25), { ImageTransparency = 0 }):Play()
 		end
 	end)
 end
-local filledAt = 0
 local function fillNext(now) -- in the lobby: one more, every quarter of a second
-	if now - filledAt < 0.25 then
+	if now - laid.filledAt < 0.25 then
 		return
 	end
-	filledAt = now
+	laid.filledAt = now
 	for _, c in cards do
 		if not c.model and bodied(c) then
 			fillCard(c)
@@ -1435,7 +1432,7 @@ function Purse.draw()
 		end
 		had[look.Key] = own
 	end
-	parted, showing = full, page == "Shop"
+	laid.parted, laid.showing = full, page == "Shop"
 	rowsFit()
 	for kind, d in drawerWords do
 		d.button.Visible = kind ~= "Packs" or page == "Shop"
@@ -1446,17 +1443,16 @@ function Purse.draw()
 	empty.Text = page == "Looks" and "Nothing here yet. What you get in the shop is kept here." or "Nothing here right now."
 end
 
-local fetched = false
 local function fetch() -- the large bodies, once somebody is in the shop: whoever opens one then hardly waits
-	if fetched then
+	if laid.fetched then
 		return
 	end
-	fetched = true
+	laid.fetched = true
 	task.spawn(function()
 		for _, look in Looks.list do
 			local body = look.Kind == "Monsters" and look.Robux and Looks.body(look.For, look.Key)
 			if body then
-				pcall(ContentProvider.PreloadAsync, ContentProvider, { body })
+				pcall(function() game:GetService("ContentProvider"):PreloadAsync({ body }) end)
 			end
 		end
 	end)
