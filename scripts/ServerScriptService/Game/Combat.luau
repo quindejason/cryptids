@@ -992,10 +992,9 @@ function Abilities.Wendigo(c, value)
 	end)
 end
 
---[[ Krampus locks on to somebody, whirls the chain over his head and throws it (Brady, 26 Dec 2026: "locks onto the player it's
-     thrown at"). Until it leaves his hand a wall between them breaks the lock. After that it flies on its own, turns after them only so
-     fast, and hits whoever it touches, or the first wall. The flight is Shared/Chain, and what is seen of it Client/Chain.
-     Before this it hit at once, but only somebody who after 0.6 seconds still was within 22 studs and 16 degrees: almost never. ]]
+--[[ Krampus whirls the chain over his head and throws it where he looks at that moment (Combat.point). He aims himself, and it helps him only a little
+     (Brady, 29 Dec 2026; until then it locked on to somebody and hardly ever missed). It flies on its own, hits whoever it touches, or the first wall, and
+     ends after Range + Far studs: thrown from too far it costs him the wait. The flight is Shared/Chain, and what is seen of it Client/Chain. ]]
 -- Somebody is on Krampus's chain. He walks slowly and reels them in, and hits them as always once they are near enough. They can
 -- walk sideways and heave (Client/Beat, Combat.heave). Whatever stands between the two wears the chain down fast. When its strength
 -- is gone it snaps, and he staggers. The pull is a LinearVelocity along the line only, so across it their own legs still count.
@@ -1114,87 +1113,140 @@ function Combat.heave(s, good)
 	Effect:FireAllClients("Heave", on.char, good == true)
 end
 
+-- What his screen says while he whirls it: where his eye is, where he looks, and pad: a phone or a controller, which get a little more help.
+function Combat.point(c, value)
+	if type(value) ~= "table" or typeof(value.look) ~= "Vector3" or typeof(value.eye) ~= "Vector3" then
+		return
+	end
+	local long, far = value.look.Magnitude, (value.eye - c.root.Position).Magnitude
+	if long > 0.9 and long < 1.1 and far < 26 then -- also false for a number that is none
+		c.sight = { eye = value.eye, look = value.look.Unit, pad = value.pad == true }
+	end
+end
+
 function Abilities.Krampus(c, value)
 	local A = Config.Cryptids.Krampus.Ability
 	local head = c.char:FindFirstChild("Head")
-	local function open(s, loose) -- the same question his own screen asks before it shows the brackets (Shared/Chain)
+	local function open(s, loose) -- all of them to be seen, and nothing in the way of the pull (Shared/Chain)
 		return not s.hidden and Chain.open(head and head.Position or c.root.Position + Vector3.new(0, 3, 0), c.root.Position, s.root.Position, solid(), loose)
 	end
-	local target
-	local who = type(value) == "table" and value.who
-	for _, s in Actors.survivors() do
-		if s.char == who and not s.beingKilled and not s.hidden and not s.taken then
-			local distance, dot = facing(c, s)
-			if distance <= A.Range + 10 and dot > 0.5 and open(s, true) then -- where he saw them was a moment ago
-				target = s
-			end
-		end
+	local function there(s)
+		return not s.beingKilled and not s.aboard and not s.hidden and not s.taken
 	end
-	if not target and not c.player then
+	c.sight = nil
+	Combat.point(c, value)
+	-- A bot looks at the nearest one in front of it, leads them more or less, and is off by a few degrees like anybody
+	local mark, lead, off1, off2 = nil, 0.2 + math.random() * 0.8, (math.random() + math.random() - 1) * 5, (math.random() + math.random() - 1) * 2
+	if not c.player then
 		local people = {}
 		for _, s in Actors.survivors() do
-			if not s.beingKilled and not s.aboard and not s.hidden and not s.taken then
+			if there(s) then
 				table.insert(people, { s, s.root.Position })
 			end
 		end
-		target = Chain.pick(c.root.Position, c.root.CFrame.LookVector, people, A, function(p)
+		mark = Chain.pick(c.root.Position, c.root.CFrame.LookVector, people, { Range = A.Range, Lock = 40 }, function(p)
 			return open(p[1])
 		end)
 	end
-	local function says(s, what, seconds) -- Client/Warn
-		if s then
-			s.char:SetAttribute("ChainAs", what)
-			s.char:SetAttribute("ChainUntil", what and workspace:GetServerTimeNow() + seconds or nil)
+	local function sight()
+		if c.sight then
+			return c.sight.eye, c.sight.look, c.sight.pad
 		end
+		local eye = c.root.Position + Vector3.new(0, 3, 0)
+		if mark and mark.char.Parent and there(mark) then
+			local at = mark.root.Position
+			at = at:Lerp(Chain.soon(eye, at, mark.root.AssemblyLinearVelocity, A), lead)
+			return eye, (CFrame.lookAt(eye, at) * CFrame.Angles(math.rad(off2), math.rad(off1), 0)).LookVector, false
+		end
+		return eye, c.root.CFrame.LookVector, false
+	end
+	local function says(s, what, seconds) -- Client/Warn
+		s.char:SetAttribute("ChainAs", what)
+		s.char:SetAttribute("ChainUntil", what and workspace:GetServerTimeNow() + seconds or nil)
 	end
 	local function off()
 		return not (Combat.live and c.alive and c.char.Parent) or os.clock() < c.stunnedUntil
 	end
 	c.windup = true
 	local o = begins(c)
-	says(target, "Aimed", A.Windup + 0.15)
+	o.whirl = true
+	-- Everybody he looks at more or less, in reach and not behind something, gets the sign. So it says that he throws their way, and not whom he will hit
+	local warned, asked = {}, 0 -- somebody -> when he could last hit them
+	local function warn(t0, now)
+		local _, look = sight()
+		look = Vector3.new(look.X, 0, look.Z)
+		for _, s in Actors.survivors() do
+			local way = s.root.Position - c.root.Position
+			local flat = Vector3.new(way.X, 0, way.Z)
+			local turned = flat.Magnitude > 1 and look.Magnitude > 0.05 and math.deg(math.acos(math.clamp(flat.Unit:Dot(look.Unit), -1, 1))) or 0
+			if there(s) and way.Magnitude < A.Range + A.Far + 6 and turned < (warned[s] and 34 or 22) and open(s, true) then
+				if not warned[s] then
+					says(s, "Aimed", t0 + A.Windup + 0.15 - now)
+				end
+				warned[s] = now
+			elseif warned[s] and now - warned[s] > 0.25 then
+				warned[s] = nil
+				says(s, "Broken", 1.6)
+			end
+		end
+	end
 	task.spawn(function()
-		local t0, seen = os.clock(), os.clock()
+		local t0 = os.clock()
 		while os.clock() - t0 < A.Windup do
-			task.wait()
 			if off() or o.stopped then
-				says(target)
+				for s in warned do
+					says(s)
+				end
 				lands(c, o)
 				if not o.stopped then -- if he took it back, he may already be doing something else
 					c.windup = nil
 				end
 				return
 			end
-			if target and not target.beingKilled and open(target, true) then
-				seen = os.clock()
-			elseif target and os.clock() - seen > 0.2 then -- behind something
-				says(target, "Broken", 1.6)
-				target = nil
+			local now = os.clock()
+			if now - asked > 0.1 then
+				asked = now
+				warn(t0, now)
 			end
+			task.wait()
 		end
 		lands(c, o)
 		apart(c)
+		-- He lets go: at what is under the point in the middle of his screen. The hand is beside his eye, so the two lines meet there
 		local at = (c.root.CFrame * CFrame.new(-1.2, 1.2, -1.4)).Position
-		local dir = target and (target.root.Position - at).Unit or c.root.CFrame.LookVector
-		if not target and type(value) == "table" and typeof(value.look) == "Vector3" and value.look.Magnitude > 0.9 and value.look.Magnitude < 1.1 then
-			local look = value.look.Unit
-			dir = look:Dot(dir) > 0.5 and look or dir
+		local eye, look, pad = sight()
+		local help, people = pad and A.Pad or A, {}
+		for _, s in Actors.survivors() do
+			if there(s) then
+				table.insert(people, { s, s.root.Position, s.root.AssemblyLinearVelocity })
+			end
 		end
-		Effect:FireAllClients("Chain", c.char, target and target.char or nil, at, dir)
+		local target, along = Chain.near(eye, look, at, people, A, help.Lock, function(p)
+			return open(p[1], true)
+		end)
+		if not target then
+			local long = (at - eye):Dot(look) + A.Range
+			local wall = cast(eye + look * math.max(0, (at - eye):Dot(look)), look * A.Range)
+			along = wall and (wall.Position - eye):Dot(look) or long
+		end
+		local way = eye + look * along - at
+		local dir = way:Dot(look) > 4 and way.Unit or look
+		local flight = { Speed = A.Speed, Turn = help.Turn }
+		Effect:FireAllClients("Chain", c.char, target and target.char or nil, at, dir, help.Turn)
 		local gone, hit, wall, last = 0, nil, false, os.clock()
 		while gone < A.Range + A.Far and not hit and not wall and not off() do
 			task.wait()
 			local dt = math.min(os.clock() - last, 0.1)
 			last = os.clock()
 			local to
-			to, dir = Chain.step(at, dir, target and target.root.Position, dt, A)
+			to, dir = Chain.step(at, dir, target and Chain.soon(at, target.root.Position, target.root.AssemblyLinearVelocity, A), dt, flight)
 			local block = cast(at, to - at)
 			if block then
 				to, wall = block.Position, true
 			end
 			local least
 			for _, s in Actors.survivors() do
-				if not s.beingKilled and not s.aboard and not s.hidden and not s.taken then
+				if there(s) then
 					local near, by = Chain.passes(at, to, s.root.Position)
 					if near < Chain.Near and (not least or near < least) and not cast(by, s.root.Position - by) then -- not through a wall it flies along
 						hit, least = s, near
@@ -1204,8 +1256,14 @@ function Abilities.Krampus(c, value)
 			gone += (to - at).Magnitude
 			at = to
 		end
-		if target and target ~= hit then
-			says(target, "Missed", 1.6)
+		for s in warned do
+			if s ~= hit then
+				if hit then
+					says(s)
+				else
+					says(s, "Missed", 1.6)
+				end
+			end
 		end
 		Effect:FireAllClients("ChainEnd", c.char, hit and hit.char or nil, at, wall)
 		if hit then

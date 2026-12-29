@@ -1,10 +1,38 @@
---[[ Krampus's chain: who it locks on to and how it flies. The server (Game/Combat) and every screen (Client/Chain) use the same few
-     lines, so that the chain hits where it is seen. Brady, 26 Dec 2026: "auto aim that locks onto the player it's thrown at".
-     The numbers are in Config.Cryptids.Krampus.Ability, most of them with a slider in the F2 menu. ]]
+--[[ Krampus's chain: where it goes and how it flies. The server (Game/Combat) and every screen (Client/Chain) use the same few lines, so that the chain hits
+     where it is seen. He aims it himself: nothing on his screen says who is in reach, too far is a miss, and it only corrects a little (Brady, 29 Dec 2026:
+     "u can be off slihghtly and u autocorrects but not an unfair amount js slightly, so theres skill to it"). The numbers are in
+     Config.Cryptids.Krampus.Ability, most of them with a slider in the F2 menu. ]]
 local Chain = {}
-Chain.Near = 2.7 -- studs from the middle of somebody to the hook: that is a hit
+Chain.Near = 2.2 -- studs from the middle of somebody to the hook: that is a hit
 
--- The one closest to where he looks. people = { { what, position } }. kept = who it was a moment ago: it doesn't jump between two.
+-- Where they will be when it gets there, if they go on like this.
+function Chain.soon(from, at, speed, A)
+	return at + speed * Vector3.new(1, 0, 1) * math.min((at - from).Magnitude / A.Speed, 0.6)
+end
+
+-- Is he nearly right about somebody? Then the chain helps, else nil. people = { { what, position, speed } }. Right is everything between where they are and where
+-- they will be. help: degrees he may be off beside their body. The second result: how far along his look they are.
+function Chain.near(eye, look, hand, people, A, help, sees)
+	local best, least, along
+	for _, p in people do
+		if (p[2] - hand).Magnitude <= A.Range then
+			local soon, off, far = Chain.soon(hand, p[2], p[3], A), math.huge, 0
+			for k = 0, 4 do
+				local way = p[2]:Lerp(soon, k / 4) - eye
+				local o = math.deg(math.acos(math.clamp(way.Unit:Dot(look), -1, 1))) - math.deg(math.atan(1 / way.Magnitude))
+				if o < off then
+					off, far = o, way:Dot(look)
+				end
+			end
+			if off <= help and (not least or off < least) and sees(p) then
+				best, least, along = p[1], off, far
+			end
+		end
+	end
+	return best, along
+end
+
+-- For Mothman (Game/Dive, Client/Dive), who picks somebody from the air: the one closest to where he looks. people = { { what, position } }. kept = who it was a moment ago: it doesn't jump between two.
 function Chain.pick(eye, look, people, A, sees, kept)
 	local best, least
 	for _, p in people do
@@ -46,14 +74,14 @@ function Chain.open(eye, hand, them, params, loose)
 	return way.Magnitude < 4 or workspace:Spherecast(them + Vector3.new(0, 0.4, 0), 0.9, way - way.Unit * 2.5, params) == nil
 end
 
--- One moment of the flight. It turns after them, but only so fast (A.Turn, degrees a second): a corner still beats it.
+-- One moment of the flight. It bends to where they will be, but only so fast (A.Turn, degrees a second): a step to the other side beats it, and a corner does.
 function Chain.step(at, dir, target, dt, A)
 	if target then
 		local want = target - at
 		if want.Magnitude > 0.1 then
 			want = want.Unit
 			local off = math.acos(math.clamp(dir:Dot(want), -1, 1))
-			if off > 1e-3 then
+			if off > 1e-3 and off < 0.6 then -- past them it doesn't come back
 				dir = dir:Lerp(want, math.min(1, math.rad(A.Turn) * dt / off)).Unit
 			end
 		end
