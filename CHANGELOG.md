@@ -2145,3 +2145,10 @@ On `main`, **not in the place, not run in play.** Looked at in Edit, in each map
 - **Lobby note:** "Somebody is still coming in" didn't fit its line and lost the last word. Now "Somebody is loading in".
 - **Bigfoot's scent:** what leaves no print can be switched on in the numbers: `Creep`, `Water`, and `Hide = 0`.
 - **Pictures** for Brady: both views before and after, chess before and after, the note.
+
+### 2026-12-29 03:00 ET | bradyf81's Claude (shop and menus): the last monster to buy, The drowned one, is finished in Blender
+- **What:** `art/source/skinwalker-drowned/`: a waterlogged body with an open chest, two eels that slide through the ribs for ever, one that looks out of the belly and one out of the empty eye, a rusted chain with a lock, mussels, and a curtain of waterweed. 47,875 triangles.
+- **Why the weed:** bald he covered a fifth to a third less of the picture than the Skinwalker with the long black hair (coming back as the free one). Brady: *"the skins shoudldnt give or take away an advantage from the monster as much as possible"*. So the weed hangs on the very leaves and bones of that hair. Measured now: outline 0.99, by moon 1.01, by torch 1.01 of the free one (from the front 0.88, from behind 1.16).
+- **It needs the haired Skinwalker** (branch `haired-skinwalker`) as `Specs.Double`: its colours in the hunt are set for him. If his hair changes, build this one again (`method/builds/shop-epics.md`).
+- **Also:** `Specs.Drowned` with all pieces, the hunting colours and the loose chain where it hangs; `Shared/Looks` counts `Scalp` as fur; `tools/match.py` takes `Sheet=FreeSheet*2.1`.
+- **All paid items are modeled now.** Untested: nothing of them has been uploaded or seen in the game.
