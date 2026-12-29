@@ -2076,3 +2076,12 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **Chain:** `Chain.open` in `Shared/Chain`, asked by his screen and by the server. The hook also no longer catches somebody on the other side of a wall it flies along.
 - **Clock:** `Game/Clock` (new), `Config.Clock`: 150 s at least for the last part, 60 s more for whoever is leaving at zero, a word to everybody at one minute and ten seconds.
 - **Tested:** the screen in Edit only, with stand-ins for chat and Discord: 800 x 450, 980 x 410, 1300 x 904, 780 x 360 as a phone, both sides, countdown, lobby note. **Untested:** all of it in play, the lobby's menus, the volume panel, the speeds, the chain, the clock.
+
+### 2026-12-29 01:53 ET | bradyf81's Claude (max quality): monsters hear less well, and the Wendigo isn't told who believed him
+(The entry before this one says 01:58. It was written at 01:49.)
+- **Why:** Brady, 29 Dec, 01:49 ET: *"on wendigo it shouldnt have a indicator for like someone beleived u or wtv. Also it seems like onsters hearing is a lil TOO good"*.
+- **The Wendigo's voices:** no ring and no words any more when somebody comes near one, and the ability's text no longer promises it. Looked for other tells (sound, colour, sign): there are none. A survivor who is hit after following a voice still reads "That voice wasn't a person".
+- **Hearing, all six** (`Config.Noise`, studs before and after): running 48 to 36, footsteps 42 to 31, creeping 14 to 6, work 75 to 56, climbing 90, 60, 45, 14 to 68, 45, 34, 10, machines 130 to 98, doors, chests and other sounds of a map 25 % less. **Unchanged:** a missed check 90, the last jobs of a map (heard everywhere), a hider's breath.
+- **Signs for noises:** a direction, no address: up to 22 % of the way beside the spot (40 studs at most), no metres, gone after 2.4 s (3.6 before), a runner makes one every 1.8 s (0.9 before). Work that goes on no longer keeps its sign alight the whole time. A finished task is still told from anywhere, now as such a rough direction.
+- **F2 menu:** a slider "Monster hears".
+- **Untested:** all of it. Bots as the monster don't hear, they look: rounds of bots won't show this change.

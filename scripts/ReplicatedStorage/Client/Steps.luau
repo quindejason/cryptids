@@ -60,7 +60,7 @@ local function walked(char, root, hum, at, mine)
 	-- how, own volume, volume for the others, and how far they hear it
 	local how, own, others, far = "Step", 0.32, 0.6, 42
 	if char:GetAttribute("Crouch") then
-		how, own, others, far = "Creep", 0.16, 0.35, 14
+		how, own, others, far = "Creep", 0.16, 0.35, View.role() == "Cryptid" and View.Config.Noise.Creep or 14
 	elseif char:GetAttribute("Sprinting") then
 		how, own, others, far = "Run", 0.45, 1, View.role() == "Cryptid" and View.Config.Noise.Run[2] * 1.5 or 90 -- at the edge of what is marked (Client/Noises) it is still to be heard
 	end
@@ -68,10 +68,10 @@ local function walked(char, root, hum, at, mine)
 	if mine then
 		Sounds.play(how .. name, own * more, pitch)
 	else
-		Sounds.at(how .. name, root, others * more, far, pitch)
+		Sounds.at(how .. name, root, others * more, how == "Creep" and far or View.ear(far), pitch)
 	end
 	if name == "Wood" and how ~= "Creep" and math.random() < 0.07 then
-		Sounds.at("FloorCreak", root, 0.6, 40)
+		Sounds.at("FloorCreak", root, 0.6, View.ear(40))
 	end
 end
 

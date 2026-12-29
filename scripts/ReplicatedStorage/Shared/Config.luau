@@ -102,7 +102,13 @@ Config.Breath = { Every = 2.6, Open = 2, Run = 1.1, Hold = 7, Rest = 3, Again = 
 
 -- What a monster hears of somebody (Client/Noises): the word, and from how many studs away. The sound and the sign always have the same range, so what is marked can be
 -- heard, and what can be heard is marked. One list for all monsters. Known: sounds of the maps, each with the range it is played with.
+-- Ear: a monster hears everything from only so much of its range, sound and sign alike (Brady, 29 Dec 2026: "it seems like onsters hearing is a lil TOO good"):
+-- running 36 studs instead of 48, work 56 (75), climbing 68, 45, 34, 10 (90, 60, 45, 14), a machine 98 (130), walking 31 (42), creeping 6 (14). Not a slip (90), not
+-- the last jobs of a map (Final: everything from Loud studs up is meant for the whole map), not somebody hiding.
+-- Rough: the sign stands beside the spot, by up to so much of the way there, at the most Off studs: a direction, no address. Not for machines, last jobs and breath.
+-- Stay: seconds a sign is there, from 3.6. Again: seconds from sign to sign of somebody who runs, from 0.9. No more metres under it.
 Config.Noise = {
+	Ear = 0.75, Loud = 400, Rough = 0.22, Off = 40, Stay = 2.4, Again = 1.8, Creep = 6,
 	Run = { "Running", 48 },
 	Breath = { "Breathing", 10 }, -- in a hiding place, and only if no wall is in between. While the Wendigo hungers: Second.Range
 	Gasp = { "A gasp", 22 },
@@ -442,7 +448,7 @@ Config.Cryptids.Wendigo = {
 	Reach = 11, -- its arms are longer than theirs
 	Wide = 1.7,
 	Camera = { Back = 15, Up = 2.2 },
-	Ability = { Name = "Voices", Cooldown = 13, Tip = "Call from where you look, with somebody's voice. Hold to choose whose. A ring shows who believed it" },
+	Ability = { Name = "Voices", Cooldown = 13, Tip = "Call from where you look, with somebody's voice. Hold to choose whose" },
 	-- The one that helps it catch somebody (Game/Hunger). Add: so much faster. Range: it sees every breath that is let out within so many studs. Spent, After: so much slower
 	-- after it, for so long
 	Second = { Name = "Hunger", Icon = "Eye", Cooldown = 40, Windup = 1.3, Seconds = 8, Add = 2, Range = 90, Spent = 4, After = 3,
