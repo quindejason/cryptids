@@ -13,8 +13,11 @@ local COVER = {
 	Truck = { { "PuebloGoods/Sacks", 0, 0, -1.9, 3, V3(0.8, 0.85, 0.55) } },
 	Maize = { { "PuebloTrees/MaizeRow", 0.4, -0.1, -2.5, 7, V3(0.52, 0.66, 0.5) }, { "PuebloTrees/MaizeRow", -2.6, -0.1, 0.2, 84, V3(0.4, 0.74, 0.4) } },
 	Costume = { { "TirolThings/MaskStand", 0, -0.1, -0.4, 0, V3(0.94, 0.94, 0.94), 0, "Thatch" } }, -- a second mantle over its open back (29 Dec 2026)
+	Stall = { { "PineGear/Sacks", 0, -0.1, -2.1, 5, V3(1.15, 1.45, 0.6) } }, -- behind the rail of a stable, where somebody sat in plain sight (29 Dec 2026)
 	Hay = { { "SidingThings/Straw", 0, -0.1, -1.7, 8, V3(0.66, 1.3, 0.5) } },
 }
+local WIDE = { Stall = 4 } -- only for places of this kind that are at least so wide: the stalls of a market have a counter
+local PEEK = { Stall = 2.1 } -- where their eyes are then (Client/Hides): between the rails, not behind the sacks
 local SWING = {
 	Hut = { "PineGear/PlankDoor", 1.62, 0, -1.75, V3(0.83, 0.96, 0.8), -104 },
 }
@@ -57,13 +60,16 @@ return function(root)
 	for _, part in root:GetDescendants() do
 		local kind = part:IsA("BasePart") and part.Name:match("^Hide%d+$") and part:GetAttribute("Kind")
 		local inside = kind and part:GetAttribute("In") -- the oldest maps have places without it
-		if not inside or not (COVER[kind] or SWING[kind]) then
+		if not inside or not (COVER[kind] or SWING[kind]) or part.Size.X < (WIDE[kind] or 0) then
 			continue
 		end
 		for _, c in part:GetChildren() do
 			if c.Name == "Cover" or c:GetAttribute("Cover") then
 				c:Destroy()
 			end
+		end
+		if PEEK[kind] then
+			part:SetAttribute("Peek", PEEK[kind])
 		end
 		for _, o in COVER[kind] or {} do
 			lay(part, o[1], inside * CF(o[2], o[3], o[4]) * CFrame.Angles(0, rad(o[5]), 0) * CFrame.Angles(rad(o[7] or 0), 0, 0), o[6], nil, o[8])
