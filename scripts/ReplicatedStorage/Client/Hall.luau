@@ -630,7 +630,7 @@ end
 local function clickable(card, kind, near)
 	local button = card:FindFirstChild("Button")
 	local wants = kind == "Group" and not groupHas() or kind == "Plus" and remote ~= nil and not plus(Players.LocalPlayer)
-	for _, part in { card, button } do
+	for _, part in { card:FindFirstChild("Press") or card } do -- Press: the unseen plate in front of the whole board (CinemaBuilders/HallSigns)
 		local click = clicks[part]
 		if not click then
 			part.CanQuery = true

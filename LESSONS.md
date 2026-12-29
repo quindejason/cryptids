@@ -297,3 +297,11 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **A film that asks for the floor gets invisible things too.** `f:floor` hits everything solid of the map. Where somebody has to stand on the ground beside a big thing, ask the terrain alone (`Films/DoubleCrowd`, the truck).
 - **`execute_luau` answers:** only the first value comes back, and a table with numbers and names loses the names. Give back a plain list. A call that waits longer than about 240 s breaks the connection, the game goes on: wait in pieces of 200 s.
 - **Publishing from Studio with computer use:** `method/PUBLISHING.md`. Stop every other playtest first, they grab the pointer. Studio's app has to be named by its full path in the versions folder, the plain name isn't found.
+
+## From the signs with a button (29 Dec 2026, each one seen)
+- **`screen_capture` does not show Roblox's own windows** (the group's window, the Roblox Plus sheet, any purchase prompt). They were open for ten minutes while every picture showed a free hall, and their unseen backdrop swallowed every click on the world. Look for them in `CoreGui`: a `FoundationOverlay` with an `OverlayPortal` (sheets), `RobloxGui.FocusNavigationCoreScriptsWrapper` (dialogs). `UserInputService.InputBegan` saying "processed" for a click on the open world is the sign. **The Plus sheet has a "Subscribe" button in its middle: close it by its x or a click beside it, never click blindly where it lies.**
+- **A hidden collision block in front of a board takes its clicks.** A `ClickDetector` answers for the first part the mouse finds. Put a see-through plate with `CanQuery` on in front and give the detector to that.
+- **Where the mouse tool clicks in the world:** `Camera:WorldToScreenPoint`, not `WorldToViewportPoint` (58 px apart). `mouseButtonClick` often isn't taken by a `ClickDetector`: move there, wait, `mouseButtonDown`, 120 ms, `mouseButtonUp`.
+- **A lamp that is made larger piece by piece needs its `At` scaled too,** or whatever moves the pieces puts them back at the small lamp's places.
+- **A staged copy of the place has none of the uploaded kits in `ServerStorage.ForgeKit`.** Fetch the one you need with `game:GetObjects("rbxassetid://...")` and `Forge.sort` it before a builder runs.
+
