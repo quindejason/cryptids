@@ -105,7 +105,7 @@ function Films.Lost(stage)
 	him.settle(1.5)
 	local drift = stage.point(V3(24, 1, 34), (way * CF(0, -7, STOOD - 6)).Position)
 	stage.cloud(drift, Color3.fromRGB(222, 230, 244), 20, 7, 3, 2.4)
-	local gust = stage.cloud(stage.point(V3(5, 5, 5), at + V3(0, 5, 0)), Color3.fromRGB(214, 224, 240), 0, 8, 14, 1.5)
+	local gust = stage.cloud(stage.point(V3(5, 5, 5), at + V3(0, 5, 0)), Color3.fromRGB(150, 162, 188), 0, 8, 14, 1.5) -- darker than the snow: lit by the lamp behind him it burned the wall white
 	stage.lamp(Color3.fromRGB(160, 184, 226), 34, 1, (way * CF(-9, 5, STOOD - 9)).Position)
 	stage.lamp(Color3.fromRGB(190, 206, 236), 24, 0.5, (way * CF(8, 6, STOOD + 7)).Position) -- the outline of his fur
 	local cue = stage.cues({
@@ -116,7 +116,7 @@ function Films.Lost(stage)
 			him.act("Bellow")
 			Sounds.at("YetiRoar", at, 1, 500)
 		end },
-		{ 4.75, function() gust:Emit(26) end },
+		{ 4.75, function() gust:Emit(16) end },
 		{ 6.5, function() him.pose("Loom") end },
 	})
 	Sounds.play("EerieWind", 0.6)
