@@ -26,7 +26,7 @@
      stays = what it put there stays to be seen until the whole job is done (else it is gone with its stage, and the scenario shows its own)
      near = how close whoever works steps up to the middle of it (left out: 2.6, or as far as something solid lets them: Client/Work). 20: they stay where they are.
      Where the pane is: face = that side of the thing (else the side they stand on), pitch = tilted up by so many degrees, out = so far in front, lift = so much
-     higher, spot = the piece of the thing it belongs to. ]]
+     higher, spot = the piece of the thing it belongs to. front = true: a person can only do it from the side of face, behind it they are told to go round (Game/Kit). ]]
 local V2, V3 = Vector2.new, Vector3.new
 local function deg(x, y, z)
 	return CFrame.Angles(math.rad(x), math.rad(y), math.rad(z))
@@ -111,7 +111,7 @@ local List = {
 		none(3, "Rustle"), -- the fuses are tied
 		{ kind = "glow", n = 3, sound = "FlareLit", at = { V3(-0.75, 0.3, 0.1), V3(0.7, 0.45, 0.1), V3(0, -0.3, 0.1) } },
 	} },
-	Wires = { loud = 130, tap = "TURN", game = "turn", pose = "Hands", slip = "WorkSpark", pitch = 4, face = FRONT, out = 0.7, stages = {
+	Wires = { loud = 130, tap = "TURN", game = "turn", pose = "Hands", slip = "WorkSpark", pitch = 4, face = FRONT, front = true, out = 0.7, stages = {
 		{ kind = "fit", n = 2, sound = "FuseFit", stays = true, pieces = {
 			{ model = "HandClampA", tint = RED, from = V2(-1.8, -0.7), to = V2(-0.86, -0.18), turn = deg(0, 180, 0) },
 			{ model = "HandClampB", tint = GREY, from = V2(1.8, -0.7), to = V2(0.86, -0.18), turn = deg(0, 180, 0) },

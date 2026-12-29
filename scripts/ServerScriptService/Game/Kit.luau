@@ -137,8 +137,12 @@ function Kit:task(part, o)
 	prompt.Parent = up or part
 
 	local t = { part = part, prompt = prompt, o = o, active = true }
+	local function behind(actor) -- a job with a front: from behind the board nobody sees what their hands do
+		return job ~= nil and job.front == true and actor.player ~= nil and part.CFrame:PointToObjectSpace(actor.root.Position):Dot(job.face) < -0.3
+	end
 	function t.allowed(actor)
 		return t.active
+			and not behind(actor)
 			and actor.alive
 			and not actor.frozen
 			and not actor.beingKilled
@@ -157,6 +161,8 @@ function Kit:task(part, o)
 			o.done(actor)
 		elseif t.active and (job or o.counts) and State:GetAttribute("Phase") == "HeadStart" and actor.role == "Survivor" and not o.role then
 			self:hint(actor, "Not yet. Spread out, it wakes in a moment")
+		elseif t.active and behind(actor) and actor.role == "Survivor" then
+			self:hint(actor, "Go round to the front")
 		elseif t.active and o.why and actor.role == (o.role or "Survivor") then
 			self:hint(actor, o.why)
 		end
