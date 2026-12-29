@@ -1,6 +1,6 @@
 # What the shop sells, and what sits where
 **bradyf81's Claude (shop and menus), 28 Dec 2026, 21:45 ET.** Brady, 28 Dec, 21:07 and 21:09 ET: the group's gift is not in the shop but a spot in the lobby you walk up to and click; the odds boosts and the second monster are in the odds menu at the left; the shop needs more, "robux specific cosmetic stuff (which should rlly be worth it)", and nothing that has to do with being the monster.
-**State: written and tested outside Studio. Not run in the game, no product made, nothing on sale. Brady has not said yes to these items and prices yet: they are Claude's.** An item whose `Id` is 0 is not offered to anybody in the live game.
+**State: written and tested outside Studio. Not run in the game, no product made, nothing on sale. Brady said yes to the items and prices on 28 Dec, 21:52 ET ("yes i like all of this"), and that everything sold has to look epic, with real models and animation from Blender.** The first three to that standard: `method/builds/shop-epics.md`; the others follow after he has seen them. An item whose `Id` is 0 is not offered to anybody in the live game.
 
 ## In the shop: for the eye only
 Nothing here gives more light, speed, odds or information. What you buy for Robux you keep for ever. Whoever pays for the same thing twice gets 5 Evidence for each Robux.
@@ -31,4 +31,4 @@ A round pays about 60 to 80 Evidence, so the dearest is eight to ten rounds away
 Walk up and click it, or press the key: Roblox's own question. **100 Evidence** (was 50; enough for the first light at once) **and 1.5 times the tickets until you have been the monster, once for each account.** The sign says both, with your real odds before and after.
 
 ## To make before the publish that sells them
-Twelve products (six looks, three lights, three endings), three packs, the second monster. **All off sale, only after Brady's yes to the list.** Their ids go into `Shared/Looks` (`Id`) and `Config.Pack`. Pictures of the boost and the second monster (`art/ui/game/shop_boost.png`, `shop_second.png`) go up as images, their ids into `View.Art.Shop`.
+Twelve products (six looks, three lights, three endings), three packs, the second monster. **All off sale until a publish Brady says yes to.** Their ids go into `Shared/Looks` (`Id`) and `Config.Pack`. Pictures of the boost and the second monster (`art/ui/game/shop_boost.png`, `shop_second.png`) go up as images, their ids into `View.Art.Shop`.

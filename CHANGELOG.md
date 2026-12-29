@@ -1961,3 +1961,11 @@ Brady, 28 Dec, 21:14 to 21:23 ET, about version 669 (his words are in `ART_DIREC
 - **`art/source/tools/Swap.luau`:** moves `Shut` and `Open` of a door with its new mesh. Without that the pieces of a door came apart when it opened.
 - **Old state:** `ServerStorage.Backup_2026-12-28_Doors` (kits) and `Backup_2026-12-28_SlitDoors` (one door of each map).
 - **Not seen yet in the running game:** the doors on the Wendigo's, the Skinwalker's and the Yeti's map, from inside and from outside. Next: 22:15 ET.
+
+### 2026-12-28 22:35 ET | bradyf81's Claude (shop and menus): the first three epic items, seen in Blender only
+- **Where:** branch `claude/project-thread-6fky0n`. Not on `main`, not run in Studio, nothing uploaded.
+- **Why:** Brady, 21:52 ET, said yes to the list of the shop and wants everything sold to look epic, with real models and animation from Blender.
+- **Ember heart:** the Wendigo's look is a body of its own now (`art/source/wendigo-ember/`), alive through `Client/Living`, shown in the round, the roll, the films, the end and the shop (`Looks.body`, `State.Look`).
+- **A murder of crows:** new bird with bones and three seconds of flight from Blender (`art/source/crows/`, `Shared/CrowFlight`, `Client/Crows`). It replaces the nine old ravens in that effect; the ravens on the Wendigo's map stay.
+- **Jar of fireflies:** new model (`art/source/fireflies/`), ten living beetles, a jar that swings (`Client/Swarm`).
+- **Checked:** all scripts compile, pictures from Blender compared with the free Wendigo. `pack_test` 60 passed. **Untested:** all of it in the game: glow, speed on a phone, whether the ember look is easier to see from far away.
