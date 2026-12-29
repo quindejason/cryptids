@@ -15,7 +15,7 @@ local B = {}
 
 -- Where that is done tonight, and from which side you get at it
 function B.find(name)
-	local says = ({ Bone = "Bury the bone", Present = "Fill the boots", Shrine = "Light the candles", BigBell = "Ring the bell", Blast = "Blast the slide", Wires = "Join the wires", BlastingBox = "Blast it open", Buried = "Dig them out", Winch = "Turn the winch", SignalFire = "Light the signal", Coal = "Get steam up", HandCar = "Pump the handcar", PumpBelt = "Fit the belt", PumpFuel = "Pour in the fuel", PumpPlugs = "Screw in the plugs", PumpHose = "Fit the hose", PumpClog = "Clear the intake", TruckStart = "Crank the engine", RopeBridge = "Lower the bridge", Chime = "Ring the chime", Tune = "Play his tune", Power = "Fix the fuses", Boards = "Board it up", Unearth = "Dig" })[name]
+	local says = ({ Bone = "Bury the bone", Present = "Fill the boots", Shrine = "Light the candles", BigBell = "Ring the bell", Blast = "Blast the slide", Wires = "Join the wires", BlastingBox = "Blast it open", Buried = "Dig them out", Calm = "Calm them down", Winch = "Turn the winch", SignalFire = "Light the signal", Coal = "Get steam up", HandCar = "Pump the handcar", PumpBelt = "Fit the belt", PumpFuel = "Pour in the fuel", PumpPlugs = "Screw in the plugs", PumpHose = "Fit the hose", PumpClog = "Clear the intake", TruckStart = "Crank the engine", RopeBridge = "Lower the bridge", Chime = "Ring the chime", Tune = "Play his tune", Power = "Fix the fuses", Boards = "Board it up", Unearth = "Dig" })[name]
 	for _, d in workspace.ActiveMap:GetDescendants() do
 		if d:IsA("ProximityPrompt") then
 			local part = d:FindFirstAncestorWhichIsA("BasePart")
@@ -41,6 +41,7 @@ function B.find(name)
 	end
 	return nil
 end
+local aim -- the job B.at went to: a chest beside it may be nearer
 function B.at(name, H)
 	local part, way = B.find(name)
 	if not part then
@@ -56,11 +57,18 @@ function B.at(name, H)
 	end
 	H.go(part.Position + way * 4.5 + Vector3.new(0, 1.5, 0), part.Position)
 	task.wait(0.5)
-	return name .. ": " .. tostring(B.prompt())
+	aim = part:FindFirstChildWhichIsA("ProximityPrompt", true)
+	return name .. ": " .. tostring(aim)
 end
 
 -- The prompt you see now
 function B.prompt()
+	if aim and aim:IsDescendantOf(workspace) and aim.Enabled then
+		local at = aim:FindFirstAncestorWhichIsA("BasePart")
+		if at and (at.Position - player.Character.PrimaryPart.Position).Magnitude < 16 then
+			return aim
+		end
+	end
 	local me, best, near = player.Character.PrimaryPart.Position, nil, 16
 	for _, d in workspace.ActiveMap:GetDescendants() do
 		if d:IsA("ProximityPrompt") and d.Enabled then
