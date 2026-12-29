@@ -2196,3 +2196,11 @@ Saved, **not published** (Brady publishes). Live is still 683, which is also the
 - **Fixed in the test:** the caught one stood still during the kill; chalk-white skin under lamps; the body did not turn in disguise after all, now it does.
 - **Seen:** kill in the open, next to walls, on a phone size and as the caught one; all five extra looks beside a lamp; one minute of crowd (at most two walking, no jumps). No script errors in the last run.
 - **Untested:** joined with step 2, films and roll with the new body, a whole bot round, two real players, gamepad, sound by ear, Brady's opinion on the kill.
+
+### 2026-12-29 07:45 ET | bradyf81's Claude (Krampus) | Krampus aims his chain himself, run in a test copy
+- **Branch `krampus-aim`,** played with all of step two (`next18` at 4585a091, `StepTwo` run on his map). No script errors on either side.
+- **New:** no brackets, a point in the middle, a small correction that fades from 12 to 34 studs, reach 34 + 5, the sign CHAIN for everybody he swings at (`Shared/Chain`, `Game/Combat`, `Client/Chain`). Getting off the chain is unchanged.
+- **Found by playing:** the picture turned by itself while he whirled, up to 9 degrees off just as he threw, so even perfect aim missed. `Cinema/Hands` keeps his head steady while he aims. A slow server made the chain longer than its reach, that is cut off now. Bots throw from under 28 studs instead of 36, people run on while he whirls.
+- **Counted in play** (one bot running across, aim up to 4 degrees off): 12 studs 6 of 10, 24 studs 6 of 12, 36 studs 3 of 10, 45 studs 0 of 4 standing still. With the help for phone and controller, up to 6 degrees off: 2 of 6, 3 of 8, 2 of 6. Running straight away at 24: 7 of 8. A bot as Krampus: 9 throws in 230 s, 3 hits (before the change to 28 studs).
+- **Measure it again:** `DevTools/ChainBench`, `B.aim(24, { way = "across", off = 4, lead = 0.7 })`, endless abilities on, TestPeace off, or he can't throw.
+- **Untested:** real thumbs and sticks, real players, the bots' new distance, throwing from behind a tree, Mothman's brackets.

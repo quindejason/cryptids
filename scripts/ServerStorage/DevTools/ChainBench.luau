@@ -79,7 +79,7 @@ function Bench.server()
 			m.PrimaryPart.Anchored = false
 			runner = run.Heartbeat:Connect(function()
 				if m.Parent and m.PrimaryPart and not m:GetAttribute("ChainLeft") then
-					m.PrimaryPart.AssemblyLinearVelocity = velocity + Vector3.new(0, m.PrimaryPart.AssemblyLinearVelocity.Y, 0)
+					m.PrimaryPart.AssemblyLinearVelocity = velocity + Vector3.new(0, math.min(0, m.PrimaryPart.AssemblyLinearVelocity.Y), 0) -- let go, they would hop
 				end
 			end)
 		end
