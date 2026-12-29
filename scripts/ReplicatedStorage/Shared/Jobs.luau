@@ -150,7 +150,7 @@ local MEAN = 0 -- what a check gives on the average
 for name, often in T.Usual do
 	MEAN += often * T.Gives[name]
 end
-MEAN /= T.Beat + T.Usual.Miss * (T.Miss - T.Rest) -- a second
+MEAN /= (T.Every[1] + T.Every[2]) / 2 -- a second
 local function time(job, round)
 	local longer = (job.longer or 1) * (job.final and 1 or round)
 	job.alone = 1 / (T.Alone * T.Takes[job.final and 2 or 1] * longer)

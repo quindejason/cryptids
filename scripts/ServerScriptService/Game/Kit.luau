@@ -231,10 +231,10 @@ end
      once on the same work, and it goes faster (Config.Tasks.Hands). The bar fills by itself (job.alone) and jumps with
      every check that is met (Config.Tasks.Gives * job.worth). job.all = the pieces you see, job.seconds = how long it is for a bot.
      What everybody sees of it (Client/Work, Client/Bodies) is written on the part and on whoever works. ]]
-local QUICK = 0.6 -- nobody meets them faster than this, one after the other
-local BOTS_SLIP = 0.057 -- how often a bot messes one up, for each second of it: one or two in a task, as a person should (Brady, 29 Dec 2026: "a couple of misses like 1-2 misses per task ideally")
+local QUICK, EARLY = 3, 1.6 -- seconds from one check to the next, at the least (Config.Tasks.Every, a little quicker at the end of a last one), and so much sooner one can be met, early in the one and late in the other
+local BOTS_SLIP = 0.02 -- how often a bot messes one up, for each second of it: as often as an ordinary player (Config.Tasks.Usual, a check every 4.5 s)
 local WAITS = 2.2 -- a piece that has come by itself waits so long for the next check, and goes with it: a check that is met should always be seen to do something
-local FLAWLESS, SURE = 12, 0.85 -- nobody hits the very middle nearly always: from so many checks on, whoever says so gets the grade below
+local FLAWLESS, SURE = 8, 0.85 -- nobody hits the very middle nearly always: from so many checks on, whoever says so gets the grade below
 local IDLE = 20 -- who presses nothing for so long makes room for the next one. It goes on by itself meanwhile, so nobody blocks a job
 local STILL = 2.5 -- studs a second: faster is walking
 local T = Config.Tasks
@@ -344,7 +344,7 @@ function Kit:hands(t, job)
 				t.top[a], t.top[who] = t.top[who], nil
 			end
 		end
-		t.workers[a] = { since = os.clock(), last = os.clock(), n = 0, slip = 0 }
+		t.workers[a] = { since = os.clock(), last = os.clock(), slip = 0 }
 		a.work, a.working, a.sprintHeld = t, true, false
 		local way = (a.root.Position - part.Position) * Vector3.new(1, 0, 1)
 		if not CollectionService:HasTag(part, "Worked") then
@@ -444,15 +444,16 @@ function Kit:hands(t, job)
 			end
 			slip(a, w)
 		elseif what == "step" and t.allowed(a) then
-			w.n += 1
-			if w.n * QUICK > now - w.since + 0.4 then
-				return t.quit(a) -- no hand is that quick
+			if now < (a.checkDue or 0) - EARLY then
+				return -- there can't have been one so soon, whichever job it is and however often they begin again
 			end
+			a.checkDue = math.max(now, a.checkDue or 0) + QUICK
+			a.checks = (a.checks or 0) + 1
 			if grade ~= "Perfect" and grade ~= "Good" then
 				grade = "Fine"
 			elseif grade == "Perfect" then
-				w.best = (w.best or 0) + 1
-				if w.n >= FLAWLESS and w.best / w.n > SURE then
+				a.perfects = (a.perfects or 0) + 1
+				if a.checks >= FLAWLESS and a.perfects / a.checks > SURE then
 					grade = "Good"
 				end
 			end

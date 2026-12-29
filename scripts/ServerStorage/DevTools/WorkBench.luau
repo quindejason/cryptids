@@ -15,7 +15,7 @@ local B = {}
 
 -- Where that is done tonight, and from which side you get at it
 function B.find(name)
-	local says = ({ Bone = "Bury the bone", Present = "Fill the boots", Shrine = "Light the candles", BigBell = "Ring the bell", Blast = "Blast the slide", Wires = "Join the wires", BlastingBox = "Blast it open", Buried = "Dig them out", Winch = "Turn the winch", SignalFire = "Light the signal", Coal = "Get steam up", HandCar = "Pump the handcar", PumpBelt = "Fit the belt", PumpFuel = "Pour in the fuel", PumpPlugs = "Screw in the plugs", PumpHose = "Fit the hose", PumpClog = "Clear the intake", TruckStart = "Crank the engine", RopeBridge = "Lower the bridge", Chime = "Ring the chime", Tune = "Play his tune", Power = "Fix the fuses", Boards = "Board it up", Unearth = "Dig" })[name]
+	local says = ({ Bone = "Bury the bone", Present = "Fill the boots", Shrine = "Light the candles", BigBell = "Ring the bell", Blast = "Blast the slide", Wires = "Join the wires", BlastingBox = "Blast it open", Buried = "Dig them out", Calm = "Calm them down", Winch = "Turn the winch", SignalFire = "Light the signal", Coal = "Get steam up", HandCar = "Pump the handcar", PumpBelt = "Fit the belt", PumpFuel = "Pour in the fuel", PumpPlugs = "Screw in the plugs", PumpHose = "Fit the hose", PumpClog = "Clear the intake", TruckStart = "Crank the engine", RopeBridge = "Lower the bridge", Chime = "Ring the chime", Tune = "Play his tune", Power = "Fix the fuses", Boards = "Board it up", Unearth = "Dig" })[name]
 	for _, d in workspace.ActiveMap:GetDescendants() do
 		if d:IsA("ProximityPrompt") then
 			local part = d:FindFirstAncestorWhichIsA("BasePart")
@@ -41,6 +41,7 @@ function B.find(name)
 	end
 	return nil
 end
+local aim -- the job B.at went to: a chest beside it may be nearer
 function B.at(name, H)
 	local part, way = B.find(name)
 	if not part then
@@ -56,11 +57,18 @@ function B.at(name, H)
 	end
 	H.go(part.Position + way * 4.5 + Vector3.new(0, 1.5, 0), part.Position)
 	task.wait(0.5)
-	return name .. ": " .. tostring(B.prompt())
+	aim = part:FindFirstChildWhichIsA("ProximityPrompt", true)
+	return name .. ": " .. tostring(aim)
 end
 
 -- The prompt you see now
 function B.prompt()
+	if aim and aim:IsDescendantOf(workspace) and aim.Enabled then
+		local at = aim:FindFirstAncestorWhichIsA("BasePart")
+		if at and (at.Position - player.Character.PrimaryPart.Position).Magnitude < 16 then
+			return aim
+		end
+	end
 	local me, best, near = player.Character.PrimaryPart.Position, nil, 16
 	for _, d in workspace.ActiveMap:GetDescendants() do
 		if d:IsA("ProximityPrompt") and d.Enabled then
@@ -171,11 +179,11 @@ function B.person(kind, spread, n, pace, steady) -- steady: only for the needle,
 	local got, worth, Gives = { Perfect = 0, Good = 0, Fine = 0, Miss = 0 }, 0, nil
 	local T = require(game.ReplicatedStorage.Shared.Config).Tasks
 	Gives = T.Gives
-	local aim, before, speed = nil, nil, nil
-	local b = Beat.start({ word = kind:upper(), kind = kind, pace = pace, quit = function() end, press = function(ok)
+	local aim = nil
+	local b = Beat.start({ word = kind:upper(), kind = kind, pace = pace, every = 0.4, quit = function() end, press = function(ok) -- every: no waiting for the next one
 		local now = os.clock()
 		longest = last and math.max(longest, now - last) or 0
-		last, aim, before = now, nil, nil
+		last, aim = now, nil
 		good, bad = good + (ok and 1 or 0), bad + (ok and 0 or 1)
 		got[ok or "Miss"] += 1
 		worth += Gives[ok or "Miss"]
@@ -186,41 +194,28 @@ function B.person(kind, spread, n, pace, steady) -- steady: only for the needle,
 			press = c.Press
 		end
 	end
-	while good + bad < n and os.clock() - from < n * 2.6 do
-		local dt = run.RenderStepped:Wait()
-		Beat.step(dt)
+	local pressedFor -- the check it has pressed for already
+	while good + bad < n and os.clock() - from < n * 5 do
+		Beat.step(run.RenderStepped:Wait())
 		local now = os.clock()
-		local where = kind == "swing" and b.phase or b.at
-		if before and where > before then
-			speed = (where - before) / dt
-		end
-		before = where
-		local best -- seconds until the mark is where it should be
-		if kind == "lane" then
-			for _, at in b.notes or {} do
-				if at - now > 0.05 and at > b.waits then
-					best = at - now
-					break
-				end
+		if not b.on then
+			aim = nil
+			continue
+		elseif kind == "hold" and not b.down then
+			if now > b.begins + 0.2 then
+				press:Fire(true)
+				presses += 1
+				aim = nil
 			end
-		elseif kind == "swing" then
-			local odd = b.zone > 0.5 and 1 or 0
-			best = speed and ((odd - where) % 2) / speed
-		elseif kind == "turn" then
-			best = speed and ((b.zone - where) % 1) / speed
-		elseif kind == "strike" or kind == "hold" and b.down then
-			best = speed and where > 0 and where < b.zone and (b.zone - where) / speed or nil
-		end
-		if kind == "hold" and not b.down and now > b.waits + 0.1 then
-			press:Fire(true)
-			presses += 1
-			before, speed = nil, nil
+			continue
 		elseif steady then
 			aim = aim or now + steady + off()
-		elseif kind == "needle" and not aim and now > b.waits and b.at + (b.up or 0) < b.zone - 0.06 then
-			aim = now + math.max(0, 0.25 + off()) -- sees it, then presses
-		elseif kind ~= "needle" and best and best < 0.4 and not aim and now + best > b.waits then
-			aim = now + best + off()
+		elseif kind == "needle" then
+			if not aim and now > b.begins and b.at + b.up < b.zone - 0.06 then
+				aim = now + math.max(0, 0.25 + off()) -- sees it, then presses
+			end
+		elseif not aim and pressedFor ~= b.begins and (kind == "hold" or now > b.begins) then
+			aim, pressedFor = now - Beat.off(b) + off(), b.begins
 		end
 		if aim and now >= aim then
 			aim = nil
@@ -236,8 +231,8 @@ function B.person(kind, spread, n, pace, steady) -- steady: only for the needle,
 	Beat.stop(b)
 	local all = math.max(1, good + bad)
 	return (steady and string.format("every %.1f s: ", steady) or "")
-		.. string.format("%s, off by %.0f ms: perfect %.0f, good %.0f, fine %.0f, missed %.0f %% of %d. %.2f s a check, the whole bar in %.1f s, longest wait %.2f, %d presses",
-			kind, spread * 1000, got.Perfect / all * 100, got.Good / all * 100, got.Fine / all * 100, bad / all * 100, all, (os.clock() - from) / all, 1 / (worth / (os.clock() - from) + 1 / (T.Takes[1] * T.Alone)), longest, presses)
+		.. string.format("%s, off by %.0f ms: perfect %.0f, good %.0f, fine %.0f, missed %.0f %% of %d. a whole task with these in %.1f s, longest wait %.2f, %d presses",
+			kind, spread * 1000, got.Perfect / all * 100, got.Good / all * 100, got.Fine / all * 100, bad / all * 100, all, 1 / (worth / all / ((T.Every[1] + T.Every[2]) / 2) + 1 / (T.Takes[1] * T.Alone)), longest, presses)
 end
 -- Long tests in the background, one line after the other into ReplicatedStorage.BenchLog, so nothing is lost when the window has to close:
 -- B.run({ function() return B.person("turn", 0.09, 20) end, .. })
@@ -256,9 +251,24 @@ end
 -- One map from end to end, in the background (see B.run): every job once as a person does it, one of the finals, then everything about leaving (RoundBench.leavers).
 -- B.map(R, "Wendigo", { "Buried", "SignalFire" }, { "Coal", "HandCar" })
 function B.map(R, id, jobs, finals, leaves)
+	local function start(n) -- the tasks as the round begins, and how many places are open for them
+		local s = R.H.round(id, "Survivor", n, true)
+		task.wait(2)
+		local open = game.ReplicatedStorage:FindFirstChild("Open")
+		local State = game.ReplicatedStorage.State
+		return string.format("%s | %d survivors: %s, Longer %s | %s", s, n, tostring(State:GetAttribute("Tasks")), tostring(State:GetAttribute("Longer")),
+			open and open.Value:match("([^\n]*)\n?$") or "")
+	end
 	local list = {
 		function()
-			local s = R.H.round(id, "Survivor", 2, true)
+			local s = start(7)
+			R.dev:FireServer("Perk", "God", true)
+			local at = jobs[1] and B.at(jobs[1], R.H) or "no "
+			task.wait(1)
+			return s .. "\nwith seven: " .. at .. " " .. (at:sub(1, 3) == "no " and "" or B.play(75, nil, nil, 0.09))
+		end,
+		function()
+			local s = start(2)
 			R.dev:FireServer("Perk", "God", true)
 			R.dev:FireServer("Clock", 1500)
 			return s
@@ -273,7 +283,9 @@ function B.map(R, id, jobs, finals, leaves)
 		end)
 	end
 	table.insert(list, function()
-		R.dev:FireServer("Part")
+		if (game.ReplicatedStorage.State:GetAttribute("Stage") or 1) < 2 then -- with two survivors the three tasks may be done already
+			R.dev:FireServer("Part")
+		end
 		task.wait(8)
 		for _ = 1, 90 do
 			for _, name in finals do

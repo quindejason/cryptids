@@ -11,14 +11,15 @@
        strike   a match, a hammer: a ring closes, and the light is a ring too. It comes again by itself
        turn     a screw, a nut, a crank: the mark goes round, press as it crosses the light. Every good one turns the screw
        swing    a lever, a rope, a spade: the mark swings to and fro like the thing itself, press at the end that is lit, then at the other
-       lane     digging, shovelling, notes: marks come along a line, press as each one meets the ring. They come in a rhythm, not like a clock
+       lane     digging, shovelling, notes: a dot comes along a line, press as it meets the ring
        hold     pouring, filling, letting out a rope: hold it down, the tube fills, let go in the orange. Too long and it spills
-       needle   a winch, a motor, a dynamo: the needle sinks by itself, every press kicks it up. While it is in the orange the checks count, in the red it slips, under it nothing happens
+       needle   a winch, a motor, a dynamo: the needle sinks by itself, every press kicks it up. Keep it in the orange for a good second. In the red it slips
        nil      the hook over the bar, as at the chain
      Which job has which: Shared/Jobs. Every kind has one short line that says all of it (RULE), or it is too complicated (Brady, 28 Dec 2026)
-     Nobody has to press: what goes by unpressed is no miss, and the bar fills by itself meanwhile, slowly (Shared/Jobs). So the line begins with "Faster:".
-     All of them follow Config.Tasks: after a good one the thing moves first (Rest), the next light stands there faintly and wakes up when it counts. b.pace = how
-     slow (1) or quick (0.8) they come. Beat.wait(b, seconds) puts a breath in between.
+     A check pops up every 4 to 5 seconds (Config.Tasks.Every; Brady, 29 Dec 2026, 03:00 ET: "make the skill checks pop up every like 4-5 seconds"), in between only the word, the line and
+     the bar stand there. A quiet tick says that one is coming, and the moment itself is never less than a second later. After it, met or not, it is gone.
+     Nobody has to press: what goes by unpressed is no miss, and the bar fills by itself meanwhile (Shared/Jobs). So the line begins with "Faster:".
+     b.pace = how slow (1) or quick (0.8) they come. Beat.wait(b, seconds) puts a breath in between. o.every = seconds, for testing.
      How near the middle decides (Brady, 29 Dec 2026, "kind of like dead by daylight"): the middle is marked white, round it the bright part is good, the rest of the light fine.
      press(grade) gets "Perfect", "Good", "Fine" or nil for a miss (the hook: true or false). In seconds, the same in every kind: Config.Tasks.Within. The needle: how near the
      middle it was kept. It is judged by what stood on the screen, and a finger on glass is always a little late, so there it counts as that much earlier (LATE)
@@ -124,10 +125,8 @@ View.frame(lane, { AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.fromScale
 local ring, ringLine = circle(lane, 38, 4, View.Ember, { Position = UDim2.new(0, MEET, 0.5, 0), ZIndex = 2 })
 local near = View.frame(lane, { AnchorPoint = Middle, Position = UDim2.new(0, MEET, 0.5, 0), Size = UDim2.fromOffset(12, 38), BackgroundColor3 = View.Ember, BackgroundTransparency = 0.55, ZIndex = 2 })
 View.frame(lane, { AnchorPoint = Middle, Position = UDim2.new(0, MEET, 0.5, 0), Size = UDim2.fromOffset(3, 46), BackgroundColor3 = Gold, BackgroundTransparency = 0, ZIndex = 2 })
-local marks = {}
-for i = 1, 4 do
-	marks[i] = circle(lane, 18, 2, View.Black, { BackgroundColor3 = View.Bone, BackgroundTransparency = 0, ZIndex = 3, Visible = false })
-end
+local mark = circle(lane, 18, 2, View.Black, { BackgroundColor3 = View.Bone, BackgroundTransparency = 0, ZIndex = 3 })
+local dialScale, laneScale = View.make("UIScale", {}, dial), View.make("UIScale", {}, lane)
 -- hold: a tube that fills
 local TUBE = 96
 local tube = View.frame(dial, { AnchorPoint = Middle, Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(38, TUBE), BackgroundColor3 = View.Black, BackgroundTransparency = 0.25, ZIndex = 2 })
@@ -163,15 +162,20 @@ local LOOK = { -- what a check says when it is over: the word, its colour, how l
 	Miss = { "MISS", View.Red, 0.3, 0.8 },
 }
 local ROOM = 0.14 -- needle: so much of its height to either side of the middle is lit. All others: Config.Tasks.Within, in seconds
-local KEPT = { Perfect = 0.041, Good = 0.049 } -- needle: how far from the middle it was, on the average of one check
+local KEPT = { Perfect = 0.042, Good = 0.055 } -- needle: how far from the middle it was, on the average of one check
 local SPILL = 1 -- hold: full, and over
--- needle: it sinks by so much of its height a second, so far a press lifts it, there the red begins, and there it lies when nobody holds it. About 1.3 presses a second keep it
--- in the orange, hurrying ends in the red, and that is the miss. Under the orange nothing happens: nobody has to do the checks (Brady, 29 Dec 2026), and who looks round for him
--- must not be loud for it. Worked out for hands off by 0.09 s: 11 % perfect, 51 good, 35 fine, 4 missed, 17 for those who press early
+-- needle: it begins low, just under the orange, sinks by so much of its height a second, so far a press lifts it, there the red begins. KEEP: seconds in the orange that make a
+-- check, after the first LET. About 1.3 presses a second keep it there, hurrying ends in the red, and that is the miss.
+-- Worked out for hands off by 0.06 to 0.13 s: 1 in 10 perfect, half good, the rest fine, 1.8 s for one
 local SINK, KICK, OVER, REST = 0.42, 0.2, 0.77, 0.2
+local LOW, KEEP, LET = 0.4, 1.2, 0.25
 local DRAG = 0.5 -- needle: the load is heavier and lighter by so much, slowly, so the same beat doesn't do for ever
--- Seconds for the mark to go its way once. With these a check comes every T.Beat seconds in each kind, the pause and an ordinary hand counted in
-local ONCE = { strike = 1.17 * T.Beat, turn = 1.2 * T.Beat, swing = T.Beat, lane = 1.3, hold = 1.05 * T.Beat, needle = 1 }
+-- Seconds for the mark to go its way once
+local ONCE = { strike = 1.76, turn = 1.8, swing = 1.5, lane = 1.3, hold = 1.58, needle = 1 }
+local READY = 0.25 -- so long it stands there before the mark moves
+local FIRST = 1.2 -- seconds from the first press to the first check
+local GO = { hold = 2.4, needle = 3.8 } -- who doesn't begin, or doesn't get it done, in so many seconds: gone. The others are gone when the mark is past the light
+local SHOWS = 0.45 -- seconds a check is still to be seen after it is over
 local function across(k) -- swing: from one end (even k) to the other. Slower at the ends, as a lever is, but it doesn't hang there
 	local n = k % 2
 	n = n < 1 and n or 2 - n
@@ -186,37 +190,7 @@ local function light(turned, wide, near) -- the light on the circle, round that 
 		p.ZIndex = i == 9 and 3 or 2
 	end
 end
-local function onceOf(b) -- seconds for the mark to go its way once
-	return (ONCE[b.o.kind] or 1) * b.pace * (b.long or 1)
-end
-local function place(b, wait) -- the next light. wait: nothing counts for so many seconds
-	local kind = b.o.kind
-	b.long = kind ~= "lane" and kind ~= "needle" and 0.84 + 0.32 * math.random() or nil -- now quicker, now slower, or fifteen of them are one and the same (the lane has its rhythm, the needle its load)
-	if kind == "strike" then -- it closes at once
-		b.zone, b.from = AIM, os.clock() + wait
-		return
-	end
-	local once = onceOf(b)
-	if kind == "turn" then
-		b.zone = (b.at + math.min(0.93, (wait + (0.73 + 0.27 * math.random()) * T.Beat * b.pace) / once)) % 1 -- far enough ahead to see it coming
-		light(b.zone * 360, IN.Fine / once * 360, IN.Good / once * 360)
-		return
-	elseif kind == "swing" then
-		b.zone = math.ceil(b.phase + (wait + 0.3) / once) % 2 -- the end it comes to next: 1 or 0
-		light(b.zone * 180 - 180, across(IN.Fine / once) * 180, across(IN.Good / once) * 180) -- the upper half of the circle, from the left to the right
-		return
-	elseif kind == "hold" then
-		b.zone, b.at, b.down = 0.52 + 0.3 * math.random(), 0, nil
-		band.Position, band.Size = UDim2.fromScale(0.5, 1 - b.zone), UDim2.fromScale(1, 2 * IN.Fine / once)
-		bandNear.Size = UDim2.fromScale(1, IN.Good / IN.Fine)
-		return
-	elseif kind == "lane" then
-		return -- the next ones are on their way already
-	elseif kind == "needle" then
-		b.zone = 0.62
-		light(b.zone * 180 - 180, ROOM * 180, KEPT.Good * 180)
-		return
-	end
+local function place(b) -- the hook over the bar, as at the chain: the next light
 	local room, at = b.room, nil
 	repeat
 		at = room / 2 + math.random() * (1 - room)
@@ -225,37 +199,50 @@ local function place(b, wait) -- the next light. wait: nothing counts for so man
 	lit.Position, lit.Size = UDim2.fromScale(at, 0), UDim2.fromScale(room, 1)
 end
 
--- lane: the marks that are on their way. b.notes = when each of them meets the ring
-local RHYTHM = { 1, 0.7, 0.7, 1.3, 1, 0.7, 1.3, 1.3 } -- of Config.Tasks.Beat. Together as long as eight even ones
-local function notes(b)
-	if not b.notes then
-		b.notes, b.beat, b.coming = {}, 0, math.max(b.waits, os.clock()) + 0.7
+-- All the others: one check pops up, and is gone again. b.on = it is there, b.begins = from when the mark moves, b.meets = when it stands in the middle of the light, b.pops = when
+-- the next one comes. popped: of whichever job, so that stopping and starting again brings none any sooner
+local popped = -99
+local function pop(b)
+	local kind, now = b.o.kind, os.clock()
+	local once = ONCE[kind] * b.pace * (kind == "needle" and 1 or 0.84 + 0.32 * math.random()) -- now quicker, now slower, or all of them are one and the same
+	b.on, b.once, b.begins, b.meets, b.down, b.up, b.gone, b.sum = true, once, now + READY, nil, nil, 0, 0, 0
+	popped = now
+	if kind == "strike" then -- it closes
+		b.at, b.zone, b.meets = 0, AIM, b.begins + AIM * once
+	elseif kind == "turn" then
+		local far = 0.55 + 0.27 * math.random() -- so much of the way round: time enough to see it coming
+		b.from = math.random()
+		b.at, b.zone, b.meets = b.from, (b.from + far) % 1, b.begins + far * once
+		light(b.zone * 360, IN.Fine / once * 360, IN.Good / once * 360)
+	elseif kind == "swing" then -- from one end to the other
+		b.from = math.random(0, 1)
+		b.at, b.zone, b.meets = b.from, 1 - b.from, b.begins + once
+		light(b.zone * 180 - 180, across(IN.Fine / once) * 180, across(IN.Good / once) * 180) -- the upper half of the circle, from the left to the right
+	elseif kind == "lane" then
+		b.at, b.zone, b.meets = 0, 1, b.begins + 0.86 * 1.5 * once -- from the far end of the line
+	elseif kind == "hold" then
+		b.at, b.zone = 0, 0.52 + 0.3 * math.random()
+		band.Position, band.Size = UDim2.fromScale(0.5, 1 - b.zone), UDim2.fromScale(1, 2 * IN.Fine / once)
+		bandNear.Size = UDim2.fromScale(1, IN.Good / IN.Fine)
+	else -- needle
+		b.at, b.zone = LOW, 0.62
+		light(b.zone * 180 - 180, ROOM * 180, KEPT.Good * 180)
 	end
-	while #b.notes < 4 do
-		table.insert(b.notes, b.coming)
-		b.beat = b.beat % #RHYTHM + 1
-		b.coming += T.Beat * b.pace * RHYTHM[b.beat]
-	end
-	while b.notes[1] and os.clock() - b.notes[1] > 0.3 do -- let go by: it costs its time, nothing else
-		table.remove(b.notes, 1)
-	end
-	return b.notes
+	Sounds.play("FuseFit", 0.05, 2.1) -- one is coming
+end
+local function gone(b) -- met, missed or let go by
+	local now = os.clock()
+	local every = b.o.every or T.Every[1] + (T.Every[2] - T.Every[1]) * math.random()
+	b.on, b.down, b.over = false, nil, now
+	b.pops = math.max(popped + every * b.pace, now + (b.o.every and 0.3 or 1))
 end
 
 -- Seconds from the middle of the light, as it stood on the screen last: before it is less than nothing
 local function off(b)
-	local kind, once = b.o.kind, onceOf(b)
-	if kind == "lane" then
-		local n = notes(b)[1]
-		return n and (b.frame or os.clock()) - n or -9
-	elseif kind == "swing" then -- from the moment it stands at that end
-		return ((b.phase - b.zone + 1) % 2 - 1) * once
+	if b.meets then
+		return (b.frame or os.clock()) - b.meets
 	end
-	local d = b.at - b.zone
-	if kind == "turn" then
-		d = (d + 0.5) % 1 - 0.5
-	end
-	return d * once
+	return (b.at - b.zone) * (b.once or 1)
 end
 Beat.off = off
 function Beat.inside(b, more) -- is the mark in the light
@@ -272,9 +259,9 @@ local function graded(b) -- how near, for the ones with a moment
 	return d <= IN.Perfect and "Perfect" or d <= IN.Good and "Good" or d <= IN.Fine and "Fine" or nil
 end
 
-local function result(b, grade, wait) -- grade: nil = missed
+local function result(b, grade) -- grade: nil = missed
 	local look = LOOK[grade or "Miss"]
-	b.waits, b.was, b.look, b.wasAt = os.clock() + wait, grade ~= nil, look, os.clock()
+	b.was, b.look, b.wasAt = grade ~= nil, look, os.clock()
 	if grade then
 		b.good += 1
 		buzz:Play()
@@ -282,7 +269,7 @@ local function result(b, grade, wait) -- grade: nil = missed
 	else
 		Sounds.play("Swing", look[3], look[4])
 	end
-	place(b, wait)
+	gone(b)
 	b.o.press(grade)
 end
 local function release()
@@ -290,34 +277,27 @@ local function release()
 	if b then
 		b.early = nil
 	end
-	if b and b.down and b.o.kind == "hold" then
-		local grade = graded(b)
-		result(b, grade, grade and T.Rest * b.pace or T.Miss)
+	if b and b.on and b.down and b.o.kind == "hold" then
+		result(b, graded(b))
 	end
 end
 local function press()
 	local b = now
 	if not b or b.ends then
 		return
-	elseif os.clock() < b.waits then
-		b.early = b.o.kind == "hold" -- it counts as soon as the tube is ready, or they hold for nothing
-		return
-	end
-	if b.o.kind == "hold" then
-		b.down = b.down or os.clock()
-		return
-	elseif b.o.kind == "needle" then
-		b.up = (b.up or 0) + KICK
-		return
 	elseif ROUND[b.o.kind] then
-		local grade = graded(b)
-		if b.o.kind == "lane" then
-			if grade then
-				table.remove(b.notes, 1)
-			end
-			return result(b, grade, grade and 0.12 or 0.35)
+		if not b.on or os.clock() < b.begins then -- none there. For the tube it counts as soon as it is ready, or they hold for nothing
+			b.early = b.on and b.o.kind == "hold"
+		elseif b.o.kind == "hold" then
+			b.down = b.down or os.clock()
+		elseif b.o.kind == "needle" then
+			b.up = (b.up or 0) + KICK
+		else
+			result(b, graded(b))
 		end
-		return result(b, grade, grade and T.Rest * b.pace or T.Miss)
+		return
+	elseif os.clock() < b.waits then
+		return
 	end
 	-- the hook. A phone is a little harder to hit in time
 	local good = Beat.inside(b, View.touch() and 0.03 or 0.012)
@@ -352,25 +332,24 @@ end)
 
 -- Nothing to press for so long: between two parts of a long job
 function Beat.wait(b, seconds)
-	if now == b then
-		b.waits = math.max(b.waits, os.clock()) + seconds
-		for i, at in b.notes or {} do
-			b.notes[i] = at + seconds
-		end
-		b.coming = b.coming and b.coming + seconds
-		place(b, b.waits - os.clock())
+	if now == b and b.pops then
+		b.pops = math.max(b.pops, os.clock() + seconds)
 	end
 end
 
 function Beat.start(o)
-	local b = { o = o, from = os.clock(), waits = os.clock() + 0.25, at = o.kind == "needle" and REST or 0, phase = 0, good = 0, turned = 0, pace = o.pace or 1, room = o.room or 0.2 }
+	local b = { o = o, from = os.clock(), waits = os.clock() + 0.25, at = 0, zone = nil, good = 0, turned = 0, pace = o.pace or 1, room = o.room or 0.2, seen = 0 }
 	now = b
-	place(b, 0.25)
+	if ROUND[o.kind] then
+		b.pops = math.max(os.clock() + (o.every and 0.3 or FIRST), popped + (o.every or T.Every[1]) * b.pace)
+	else
+		place(b)
+	end
 	word.Text, line.Text, roundWord.Text = o.word, o.line or "", o.word
 	smallWord.Text = o.word
 	small.Visible, group.Visible = ROUND[o.kind] == true, not ROUND[o.kind]
 	strike.Visible, screw.Visible = o.kind == "strike", o.kind == "turn" or o.kind == "swing" or o.kind == "needle"
-	lane.Visible, tube.Visible, red.Visible, dial.Visible = o.kind == "lane", o.kind == "hold", o.kind == "needle", o.kind ~= "lane"
+	lane.Visible, dial.Visible, tube.Visible, red.Visible = false, false, o.kind == "hold", o.kind == "needle"
 	smallCap.Position = UDim2.new(0.5, o.kind == "lane" and -208 or -128, 0.5, 0)
 	flame.Visible = o.flame == true
 	for _, t in ticks do
@@ -414,6 +393,52 @@ local function rule(kind)
 	return (ROUND[kind] and "Faster: " .. press or press:sub(1, 1):upper() .. press:sub(2)) .. (WHOLE[kind] or " when " .. (RULE[kind] or "the mark is in the orange"))
 end
 
+-- One check, while it is there. Says whether a hand would press now
+function Beat.turn(b, dt)
+	local kind, clock = b.o.kind, b.frame
+	if kind == "hold" then
+		if b.early and clock >= b.begins then
+			b.down, b.early = clock, nil
+		end
+		b.at = b.down and (clock - b.down) / b.once or 0
+		if b.at >= SPILL then -- too long: it runs over
+			result(b, nil)
+		elseif not b.down and clock - b.begins > GO.hold then
+			gone(b)
+		end
+		return b.on and clock >= b.begins and (not b.down or b.at < b.zone) -- so long a hand would hold
+	elseif kind == "needle" then
+		local up = math.min(b.up, dt * 2.2)
+		b.up -= up
+		b.at = math.clamp(b.at + up - SINK * (1 + DRAG * math.sin(clock * 1.3)) * b.at * dt * (clock < b.begins and 0 or 1) / b.pace, REST, 1)
+		if clock < b.begins then
+			return false
+		elseif b.at > OVER then -- into the red: it slips
+			result(b, nil)
+		elseif Beat.inside(b) then
+			b.gone += dt
+			if b.gone > LET then
+				b.sum += math.abs(b.at - b.zone) * dt
+			end
+			if b.gone >= LET + KEEP then
+				local kept = b.sum / (b.gone - LET)
+				result(b, kept <= KEPT.Perfect and "Perfect" or kept <= KEPT.Good and "Good" or "Fine")
+			end
+		end
+		if b.on and clock - b.begins > GO.needle then
+			gone(b)
+		end
+		return b.on and b.at + b.up < b.zone - 0.06
+	end
+	local k = math.max(0, clock - b.begins) / b.once
+	b.at = kind == "strike" and math.min(k, 1) or kind == "turn" and (b.from + k) % 1 or kind == "swing" and across(b.from + math.min(k, 1.4)) or k
+	if off(b) > IN.Fine + LATE + 0.02 then -- let go by: it costs its time, nothing else
+		gone(b)
+		return false
+	end
+	return clock >= b.begins and Beat.inside(b, IN.Good - IN.Fine)
+end
+
 function Beat.step(dt)
 	local b = now
 	if not b then
@@ -434,53 +459,21 @@ function Beat.step(dt)
 	below(not b.o.quit)
 	exit.Visible = b.o.quit ~= nil and View.touch()
 	b.frame = os.clock()
-	local once = ROUND[kind] and onceOf(b) or b.o.once or 0.85
-	local k = (os.clock() - b.from) / once
-	b.phase += dt / once
-	if kind == "strike" then
-		b.at = math.max(0, k) % 1
-	elseif kind == "turn" then
-		b.at = b.phase % 1
-	elseif kind == "swing" then
-		b.at = across(b.phase)
-	elseif kind == "hold" then
-		if b.early and os.clock() >= b.waits then
-			b.down, b.early = os.clock(), nil
+	local inside
+	if ROUND[kind] then
+		inside = b.on and Beat.turn(b, dt)
+		if not b.on and b.frame >= b.pops then
+			pop(b)
 		end
-		b.at = b.down and (os.clock() - b.down) / once or 0
-		if b.at >= SPILL then -- too long: it runs over
-			result(b, nil, T.Miss)
-		end
-	elseif kind == "lane" then
-		notes(b)
-	elseif kind == "needle" then
-		local up = math.min(b.up or 0, dt * 2.2)
-		b.up = (b.up or 0) - up
-		b.at = math.clamp(b.at + up - SINK * (1 + DRAG * math.sin(os.clock() * 1.3)) * b.at * dt * (os.clock() < b.waits and 0 or 1) / b.pace, REST, 1)
-		if os.clock() >= b.waits then
-			if b.at > OVER then -- into the red: it slips, all the way down
-				b.at, b.up, b.gone, b.sum = REST, 0, 0, 0
-				result(b, nil, T.Miss)
-			elseif Beat.inside(b) then
-				b.gone, b.sum = (b.gone or 0) + dt, (b.sum or 0) + math.abs(b.at - b.zone) * dt
-				if b.gone >= 0.93 * T.Beat * b.pace then
-					local kept = b.sum / b.gone
-					b.gone, b.sum = 0, 0
-					result(b, kept <= KEPT.Perfect and "Perfect" or kept <= KEPT.Good and "Good" or "Fine", 0)
-				end
-			end
-		end
+		local there = b.on or b.over ~= nil and b.frame - b.over < SHOWS
+		b.seen = math.clamp(b.seen + (there and dt / 0.12 or -dt / 0.15), 0, 1)
 	else
-		k %= 2
+		local k = (os.clock() - b.from) / (b.o.once or 0.85) % 2
 		b.at = k < 1 and k or 2 - k
-	end
-	local inside = os.clock() >= b.waits and Beat.inside(b, ROUND[kind] and IN.Good - IN.Fine or -0.02)
-	if kind == "needle" then -- when a hand would press
-		inside = os.clock() >= b.waits and b.at + (b.up or 0) < b.zone - 0.06
-	elseif kind == "hold" then
-		inside = os.clock() >= b.waits and (not b.down or b.at < b.zone) -- so long a hand would hold
+		inside = os.clock() >= b.waits and Beat.inside(b, -0.02)
 	end
 	gui:SetAttribute("Kind", kind)
+	inside = inside == true
 	if inside ~= b.inside then
 		b.inside = inside
 		gui:SetAttribute("Now", inside) -- for DevTools/WorkBench
@@ -502,10 +495,12 @@ function Beat.step(dt)
 	local key = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad and pads.KeyCode or Enum.KeyCode.MouseLeftButton -- Space does it too
 	setKey(key)
 	if not ROUND[kind] then
+		roundLine.Transparency, round.BackgroundTransparency = 0, 0.25
 		return
 	end
 	setSmall(key)
-	smallCap.Visible = not touch
+	smallCap.Visible = not touch and b.seen > 0.02 -- the button is there with the check, not in between
+	roundLine.Transparency, round.BackgroundTransparency = b.on and 0 or 0.65, b.on and 0.25 or 0.55
 	small.Position = UDim2.fromScale(touch and 0.455 or 0.5, 0.78) -- on a phone the end of the longest line lay under the round Call button
 	smallBelow(not b.o.quit)
 	smallLine.Text = line.Text
@@ -515,16 +510,17 @@ function Beat.step(dt)
 	smallWord.TextColor3 = says and (b.was and tint or Color3.fromRGB(240, 104, 86)) or View.Bone
 	smallWord.TextSize = 28 + (says and (b.look == LOOK.Perfect and 10 or 4) * math.max(0, 1 - since * 4) or 0)
 	smallLeft.Visible, smallFill.Size, smallFill.BackgroundColor3 = left.Visible, leftFill.Size, leftFill.BackgroundColor3
+	local pops = 1.35 - 0.35 * b.seen -- it jumps in, a little too large
+	dialScale.Scale, laneScale.Scale = pops, pops
+	dial.Visible, lane.Visible = kind ~= "lane" and b.seen > 0.02, kind == "lane" and b.seen > 0.02
 	dial.Position = UDim2.new(0.5, -62 + (not b.was and math.sin(since * 60) * 6 * flash or 0), 0.5, 0)
-	local faint = os.clock() < b.waits and 0.65 or 0 -- not yet
+	local faint = b.on and b.frame >= b.begins and 0 or 0.65 -- not yet, or over
 	if kind == "lane" then
 		ringLine.Color = lit.BackgroundColor3
-		near.Size = UDim2.fromOffset(2 * IN.Good / (once * 1.5) * LANE, 38)
-		for i, m in marks do
-			local at = b.notes[i]
-			local x = at and MEET + (at - os.clock()) / (once * 1.5) * LANE or -40
-			m.Visible = x > -20 and x < LANE + 20
-			m.Position = UDim2.new(0, x, 0.5, 0)
+		if b.on then
+			local speed = LANE / (b.once * 1.5) -- px a second
+			near.Size = UDim2.fromOffset(2 * IN.Good * speed, 38)
+			mark.Position = UDim2.new(0, MEET + (b.meets - math.max(b.frame, b.begins)) * speed, 0.5, 0)
 		end
 		lane.Position = UDim2.new(0.5, -8 + (not b.was and math.sin(since * 60) * 6 * flash or 0), 0.5, 0)
 		return
@@ -541,8 +537,7 @@ function Beat.step(dt)
 		local wide = RING - (RING - 12) * b.at
 		closing.Size = UDim2.fromOffset(wide, wide)
 		closingLine.Color = hook.BackgroundColor3
-		closingLine.Transparency = os.clock() < b.from and 1 or 0
-		local meet, a = RING - (RING - 12) * AIM, (RING - 12) / once -- px across for a second. A line lies outside its circle, so each begins that much further in
+		local meet, a = RING - (RING - 12) * AIM, (RING - 12) / (b.once or 1) -- px across for a second. A line lies outside its circle, so each begins that much further in
 		local fine, good = a * IN.Fine, a * IN.Good
 		aim.Size, aimLine.Thickness, aimLine.Color = UDim2.fromOffset(meet - fine, meet - fine), fine, lit.BackgroundColor3:Lerp(View.Black, 0.45)
 		core.Size, coreLine.Thickness, coreLine.Color = UDim2.fromOffset(meet - good, meet - good), good, lit.BackgroundColor3
