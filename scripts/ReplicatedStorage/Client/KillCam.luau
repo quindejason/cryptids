@@ -6,11 +6,14 @@
      What the others see is the same animation. Eyes keeps the mouse, Hands (the view from its own eyes) rests meanwhile. ]]
 local RunService = game:GetService("RunService")
 local GuiService = game:GetService("GuiService")
+local UserInputService = game:GetService("UserInputService")
 local View = require(script.Parent.View)
 
 local KillCam = { on = false }
 local OUT, BACK = 0.55, 0.45 -- seconds out of its eyes, and back into them
 local AROUND, HOME = 0.95, 0.8 -- seconds from behind it to the side, and, before the end, back behind it
+local STAY = 2.6 -- seconds it stays outside after the kill when the monster has a catch effect (Client/Catches): it was over behind its back before it was in its eyes again (29 Dec 2026). The first step or click ends it
+local ASIDE = 14 -- studs from which it looks on
 local ALREADY = 0.3 -- how much of the way to the side is left when it goes back in
 local Moves = require(game:GetService("ReplicatedStorage").Shared.Moves)
 local SIDES = { 68, -68, 48, -48, 92, -92, 118, -118, 24, -24 } -- degrees from behind it, the best first
@@ -271,6 +274,43 @@ local function arms(shown)
 	end
 end
 
+-- After the kill, outside, while the effect it carries goes by. false: into its eyes
+local function staying(char, dt)
+	if not char:GetAttribute("Catch") then
+		return false
+	end
+	local now, hum, catch = os.clock(), char:FindFirstChildOfClass("Humanoid"), View.catch
+	shot.stay = shot.stay or now
+	catch = catch and catch.of == char and catch.began > shot.at and catch or nil
+	if now - shot.stay > (catch and STAY or 0.4) or hum and hum.MoveDirection.Magnitude > 0.1 or UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
+		return false
+	end
+	local camera = workspace.CurrentCamera
+	if catch then -- both in the picture, seen from the side: before the monster's face the effect stood right in front of the camera
+		local at, by = catch.at, char.PrimaryPart
+		shot.mid = shot.mid:Lerp(at:Lerp(by.Position, 0.4) + Vector3.new(0, 0.4, 0), 1 - math.exp(-5 * dt))
+		if not shot.aside then
+			shot.aside = last.Rotation
+			for _, side in { 84, -84, 64, -64 } do
+				local turned = CFrame.fromOrientation(math.rad(-15), shot.base + math.rad(side) * math.sign(shot.turn), 0)
+				if free(shot.mid, turned.ZVector, ASIDE) > ASIDE - 2 then
+					shot.aside = turned
+					break
+				end
+			end
+		end
+		last = last.Rotation:Lerp(shot.aside, 1 - math.exp(-5 * dt)) + last.Position
+	end
+	local way, far = last.ZVector, catch and math.max(shot.far, ASIDE) or shot.far
+	local room = math.max(3.5, free(shot.mid, way, far) - 0.5)
+	shot.room = math.min(shot.room + 9 * dt, room)
+	camera.CFrame = CFrame.new(shot.mid + way * shot.room) * last.Rotation
+	camera.Focus, camera.FieldOfView, last = CFrame.new(shot.mid), 62, camera.CFrame
+	part(last.Position, shot.mid, dt)
+	lit(0.6, shot.mid, char)
+	return true
+end
+
 -- The camera's own idea of where it looks must stay what it was, or it would come back turned.
 RunService:BindToRenderStep("KillCamBefore", Enum.RenderPriority.Camera.Value - 2, function()
 	if own then
@@ -305,7 +345,7 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		shot.mid = shot.mid and shot.mid:Lerp(mid, 1 - math.exp(-7 * dt)) or mid
 		local t = os.clock() - shot.at
 		-- behind it first, then around, and at the end back behind it
-		local side = shot.straight and 1 or smooth(t / shot.around) * (1 - (1 - ALREADY) * smooth((t - shot.long + HOME) / HOME))
+		local side = (shot.straight or killer:GetAttribute("Catch") and t > shot.around) and 1 or smooth(t / shot.around) * (1 - (1 - ALREADY) * smooth((t - shot.long + HOME) / HOME))
 		local turned = CFrame.fromOrientation(math.rad(-13), shot.base + shot.turn * side + math.rad(shot.side * TURN * t) * side, 0)
 		local room = math.max(0, free(shot.mid, turned.ZVector, shot.most) - 0.5)
 		room = math.min(room, shot.far + (shot.most - shot.far) * (1 - side)) -- at the side it keeps the distance it has chosen
@@ -321,6 +361,9 @@ RunService:BindToRenderStep("KillCam", Enum.RenderPriority.Camera.Value + 7, fun
 		part(at, shot.mid, dt)
 		last = camera.CFrame
 		lit(smooth(t / OUT), shot.mid)
+	elseif shot and not shot.prey and not leftAt and char and last and View.playing() and staying(char, dt) then
+		KillCam.on = true
+		whole(char, camera.CFrame.Position)
 	elseif shot then -- back into its eyes
 		leftAt = leftAt or os.clock()
 		local t = (os.clock() - leftAt) / BACK

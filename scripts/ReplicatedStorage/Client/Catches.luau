@@ -103,11 +103,19 @@ function Kinds.Crows(at, from) -- fourteen of them, and three seconds: Client/Cr
 	Crows.start(floor(at), from or at + V3(0, 0, -6))
 end
 
+local AHEAD = 6.5 -- studs
 function Catches.show(monster, victim)
 	local kind = monster and monster:GetAttribute("Catch")
 	local root = victim and victim:FindFirstChild("HumanoidRootPart")
 	if kind and Kinds[kind] and root then
-		Kinds[kind](root.Position + V3(0, 0.6, 0), monster.PrimaryPart and monster.PrimaryPart.Position)
+		local at, by = root.Position + V3(0, 0.6, 0), monster.PrimaryPart
+		if by and victim:GetAttribute("Ends") ~= "still" then -- no body is left (in the sack, in the basket): then it happens before the monster and not beside its feet, where it never saw it itself
+			local look = (by.CFrame.LookVector * V3(1, 0, 1)).Unit
+			local wall = workspace:Spherecast(by.Position, 1.5, look * AHEAD, Catches.ground())
+			at = by.Position + look * (wall and math.max(3, wall.Distance) or AHEAD)
+		end
+		View.catch = { of = monster, at = at, began = os.clock() } -- Client/KillCam looks on for a moment
+		Kinds[kind](at, by and by.Position)
 	end
 end
 Catches.kinds = Kinds -- to look at one in Studio: Catches.kinds.Crows(position)

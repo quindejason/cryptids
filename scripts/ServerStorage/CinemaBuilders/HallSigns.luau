@@ -27,8 +27,8 @@ local SPOTS = {
 	-- 29 Dec 2026: nearer to the middle. From the outer places the last one stood behind the menu at the edge of the screen
 	Group = { V3(-9.2, 0, 11), V3(-1, 0, 29) },
 	Like = { V3(9.2, 0, 11), V3(1, 0, 29) },
-	Plus = { V3(14.3, 0, 11.4), V3(3, 0, 29) },
-	Chess = { V3(-14.3, 0, 11.4), V3(-3, 0, 29) },
+	Plus = { V3(15.4, 0, 11.8), V3(3, 0, 29) },
+	Chess = { V3(-15.4, 0, 11.8), V3(-3, 0, 29) },
 }
 -- The glass. All of them far from white, so that the black symbol stands on it and the bloom does not eat its edge
 local GLASS = { Group = rgb(255, 176, 74), Like = rgb(236, 104, 78), Plus = rgb(112, 196, 128), Chess = rgb(104, 164, 222) }
