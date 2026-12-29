@@ -80,13 +80,17 @@ Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, 
 	-- Crack is a hand's breadth at most. Kinds: a slab you look out under, a curtain that slides
 	Crack = 0.04, Cracks = { Tomb = 0.22, Chest = 0.07, Confessional = 0.2 } }
 
--- Work (Brady, 28 Dec 2026: "click to do it and then u do the skill checks to do the task, and u can cancel at any time and it saves ur progress", "each task is skill
--- checks and takes around 15-25s", the last ones "1 min"). One setting for all tasks on all maps: how long one of them takes is how many checks it has (Shared/Jobs, n).
--- Beat: seconds from one check to the next for whoever meets it. Of these Rest is the thing moving, the shovel going in: nothing to press, eyes free to look round
--- Miss: seconds until the next light after a missed one. That, and the noise, is all it costs: nothing that is done comes undone. Missed: how many of ten a player misses,
--- for the seconds a job is worth. Pace: the three parts of a last one, each a little quicker. Between: the breath between two parts
--- Hands: many at once are faster, but not so many times as fast (1 would be): two 1.5 times, three 1.9, four 2.3
-Config.Tasks = { Beat = 1.88, Rest = 0.8, Miss = 1.1, Missed = 1, Pace = { 1.05, 0.95, 0.82 }, Between = 1.6, Hands = 0.6 }
+-- Work with your hands (Shared/Jobs, Game/Kit, Client/Beat). Brady, 29 Dec 2026: the bar of a task fills by itself, very slowly, "like 4x the intended time", and the checks
+-- speed it up: "you dont NEED to do the skill checks, but they speed up ur progress but they are also a lil hard and its a risk".
+-- "with half goods, 40% fines, 10% perfects, no misses you finish in 23s ... with a couple of misses like 1-2 misses per task ideally", "without being too hard or complex".
+-- Takes: the intended seconds, a task and a last one. Alone: so many times as long with no check at all. Gives: what a check is worth, of the whole bar: half of the 15, 10, 7.5
+-- and 5 % he first named, or 23 s would be a check every 3 s, and he doesn't want to wait for them.
+-- Final: in a last one so much of that. Beat: seconds from one check to the next. Rest and Miss: the pause after a good one and after a missed one.
+-- Within: how near the middle, in seconds. Usual: how often an ordinary player gets which (a guess until people have played it; bots and the length of a job go by it).
+-- Pace: the three parts of a last one, each a little quicker, and Between: the breath between them. Hands: several at the same work, n people do it n ^ 0.6 times as fast.
+-- Worked out: 23 s with his mix, 26 s with one or two misses, 16 s for one who never leaves the middle, 92 s for one who presses nothing. A last one: 1 minute, 68 s, 43 s, 4 minutes.
+Config.Tasks = { Takes = { 23, 60 }, Alone = 4, Gives = { Perfect = 0.075, Good = 0.05, Fine = 0.0375, Miss = -0.025 }, Final = 0.39, Beat = 1.5, Rest = 0.2, Miss = 0.7,
+	Within = { Perfect = 0.012, Good = 0.076, Fine = 0.152 }, Usual = { Perfect = 0.1, Good = 0.46, Fine = 0.35, Miss = 0.09 }, Pace = { 1.05, 0.95, 0.84 }, Between = 1, Hands = 0.6 }
 
 -- Breathing (Brady, 28 Dec, Game/Breath): while somebody hides, and for everybody while the Wendigo hungers. Every, Open, Run: seconds from breath to breath, in a
 -- hiding place, outside, and running. Hold: so long the air lasts. Rest: after a gasp, before they can hold it again. Again: after letting go by themselves.
@@ -462,7 +466,7 @@ Config.Cryptids.Krampus = {
 	Ability = { Name = "Chain", Cooldown = 18, Windup = 0.95, Range = 48, Far = 12, Lock = 13, Speed = 105, Turn = 130, Miss = 0.8,
 		Link = { Hold = 0.6, Reel = 5.5, Near = 6.5, Pace = 0.25, Side = 0.55, Tension = 0.03, Snag = 0.2, Heave = 0.34, Slack = 0.55, Stun = 2.6, Back = 8, Rest = 14, Help = 8 },
 		Tip = "Look at somebody until the brackets close around them, then throw it. It reels them in. Keep walls and trees out of the line, or it snaps" },
-	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Cooldown = 32, Seconds = 6, Apart = 8, Tip = "Shows you whoever slipped at a task last, through every wall. Your bells ring while you read" }, -- Game/Naughty
+	Second = { Name = "Naughty list", Short = "List", Icon = "Eye", Window = 16, Seconds = 6, Cooldown = 20, Apart = 8, Tip = "Shows you everybody who missed a check in the last 16 seconds, through every wall. Your bells ring while you read" }, -- Game/Naughty
 	Sense = "Stand still and your bells are silent. You look like one of the costumes.",
 	Case = "Seven costumes stand in the village. If you count eight, run.",
 	Note = "Krampus runs are a living custom that families love. The people in costume are friends. This one is ours.",
