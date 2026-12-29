@@ -40,6 +40,7 @@ Brady, 28 Dec, 02:28 ET: "make the next 3 monsters finished fully". This page is
 |---|---|---|
 | 7 | 16 | 412 s, all, 4 of 7. 687 s, all, 2 of 7 |
 | 4 | 14 | his abilities as against seven: 345 s, 1, nobody (odd). 259 s, 11, nobody. Rest 1.2 times: 544 s, all, 1 of 4. 410 s, 11, nobody. Once more 12, nobody. Rest 1.4 times, as it is now: 304 s, 12, nobody |
+| 4 | 12 (6 + 6, 28 Dec, 20:36 to 20:48) | rest 1.4 times: 316 s, 10, nobody. 335 s, 11, nobody |
 | 2 | 8 | his abilities as against seven: 200, 193 and 236 s, 6 to 7, nobody. Rest 1.6 times, as it is now: 317 s, 6, nobody. 327 s, 7, 1 of 2. 408 s, all, 1 of 2. 197 s, 6, nobody |
 
 Four bots mostly miss the last two or three tasks. Is it the same with people, raise his fourth number in `Few`, or take a task of each kind away. One round with seven did not count: the bot hopped at the foot of a log bridge for minutes while the last survivor stood still. `Game/Bots` gives up after 14 s and looks for the others now (all monsters, bots only).
@@ -89,6 +90,9 @@ Looked at in a round, from a survivor's height with the flashlight: **all 13 kin
 1. **Scripts from `main`.** New since 12:32: `Cinema/Films/Bigfoot`, `Client/Effects` (his dust, `Dazzled`), `Client/Motion` (one line, `Dazzled`), `Client/Beat`, `CinemaBuilders/PineHouses`, `Client/Truck`, `Client/Closings/Bigfoot`.
 2. **Three house kits** (the group's models; Brady said yes to the last one on 28 Dec, 14:07): 101015099197818 (Barn, BunkStilts, Cookhouse), 75186708973477 (BunkRuin, FuelShed, LumberShed, Office, Shack), 101990680659084 (Cabin, FishHut, Latrine, OldCamp, Powder). In Edit, each: `require(game.ServerStorage.CinemaBuilders.Forge:Clone()).sort(game:GetObjects("rbxassetid://ID")[1], "PineHouses")`. It says 23 and 26 parts for the last two, "Not understood:" stays empty.
 3. **Then the map,** all on ONE clone of `CinemaBuilders`: `Bigfoot(Vector3.new(18000, 0, 0))`, `SmallMaps("Bigfoot")`, `DoorsOut(map)`, `Cover(map)`, `Life.run("Bigfoot")`, last `DevTools/Blocked`. Expect 8,553 parts, 132 lights, 64 hiding places, 32 chests, 9 jams, 9 winches, 9 pumps, 29 trees to push over. No new models, no new uploads. `Blocked` names only tents, hollow trees and thickets by their own parts, and a few ferns.
+4. **After it, last: `ForkMends`** (28 Dec, 20:29): `return require(game.ServerStorage.CinemaBuilders.ForkMends:Clone())()`. It moves furniture out of windows and walls, on the map that stands, once. 10 parts fewer. Run and looked at in the test copy, **not in the shared place yet**: after Brady's playtest.
+   - Barn: the wall of tools between two posts of the back wall. Cookhouse: the coat pegs beside the torn door. Bunkhouse1: closet and one bed have changed places, one bed is gone. Bunkhouse2: one bed along the wall, the fallen rafter leans on it; the stove a stud away from the wall. The winches' lanterns stand on the ground.
+   - **Lesson:** a new place for furniture is only right after a look at it with a lamp on. The first try hung the tools through a post and put the bed on a rafter; no scan had named either, because posts and rafters are part of the house's own mesh.
 
 ## Not checked
 - Two real players, a real phone, a gamepad, the sounds by ear.

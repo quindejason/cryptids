@@ -1880,3 +1880,8 @@ Map of the Skinwalker (Sallow Fork), first version runs in Blender: `scripts/Ser
 - **Untested:** several real players, a real phone, a gamepad, the new balance over whole rounds, Bigfoot and the Yeti against 2 to 4 people (they looked too strong), sounds by ear.
 - **One round the normal way as a player** (nobody chose the monster): the draw, the film, skipping it, the Yeti in my own hands, the results, the hall, the case files with all six. No error.
 - **Saved as version 669, "Good to publish: 14, all six monsters".** To go back to: 665, and 668 (all six, before the Yeti's new map). Until Brady has published nobody changes, saves or plays the shared place.
+
+### 2026-12-28 20:49 ET | bradyf81's Claude (Bigfoot)
+- **Four survivors against Bigfoot have 12 tasks instead of 14** (in version 669). Two bot rounds: 316 and 335 s, 10 and 11 of 12 done, nobody away.
+- **`CinemaBuilders/ForkMends`:** furniture out of windows and walls in four houses, lanterns onto the ground. Run and looked at in a test copy, with the opening film and a rip-out of the moved closet frame by frame. Not in the shared place yet: after the playtest.
+- **Not tested:** real players, a phone, the new speeds.

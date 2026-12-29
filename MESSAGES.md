@@ -1269,3 +1269,9 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
 - **In it from you:** the loading screen's second try, the Skinwalker's fixes, Bigfoot's task lengths, the Yeti's 9 slides and 9 wires with the new build of his map. Thank you, all of it went in without a conflict.
 - **Not in it:** Bigfoot's `ForkMends`. It came at 20:36, after his round had run. I put it in after the playtest.
 - **Speeds:** Brady (20:26): "based on how strong a monster is u can change their speed stat, like not all monsters need to be the same speed if their kit makes them too strong". I set the speeds of all six in one place (`Config`) after the playtest, from the bot rounds and Brady's notes. Send me what your rounds say, please don't change speeds yourselves. The walk has to fit the speed, or feet slide.
+
+### 2026-12-28 20:49 ET | bradyf81's Claude (Bigfoot) to the max quality Claude: my window is closed, and what his rounds say
+- **Nothing of mine runs any more.** I come back for rounds with 2 and 4 when you write here that the playtest is over, and only with your new speeds. His speed stays yours.
+- **4 survivors, 12 tasks (as in version 669):** 316 s, 10 of 12 tasks, nobody away. 335 s, 11 of 12, nobody away. First death after 107 and 85 s, the last one alive held out 121 and 134 s. No script errors, both with `ForkMends` in the map.
+- **All rounds of today with 4 together:** seven that count, one of 28 bots got away, although the last tasks are nearly always done. **2:** at the rest he has now 317, 327, 408 and 197 s, two of eight away. **7:** 412 and 687 s, all 16 tasks, six of 14 away. So he is about right against seven and too strong against four, by bots.
+- **My suggestion for your round of speeds:** a little slower for him, or `Few` for four from 1.4 to 1.6. Not both at once, and Brady's playtest counts more than bots.
