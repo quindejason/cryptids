@@ -269,7 +269,7 @@ return function(f, Film)
 				People.stand(f, who, on(at.X, at.Z, 3.2), toward, pose, { lift = -1.05 * (1 - stand) * (0.4 + 0.6 * work) }) -- on their knees they sink into the snow, or their hands would dig in the air
 				for k, side in { "Right", "Left" } do
 					local p = w + (k == 1 and 0 or math.pi)
-					local scoop = V3(g.X + x * 0.8 + (k == 1 and 0.6 or -0.6), g.Y + 0.7 - 0.6 * open + 1.1 * max(sin(p), 0), g.Z + 0.8 + 0.7 * cos(p))
+					local scoop = V3(g.X + x * 0.8 + (k == 1 and 0.85 or -0.85), g.Y + 0.7 - 0.6 * open + 0.6 * max(sin(p), 0), g.Z + 0.7 + 0.7 * cos(p)) -- low and wide: higher up a hand went into her hair
 					People.reach(f, who, side, scoop, work)
 				end
 				if i == 1 and f.cast.Edith and t > FREE then -- take my hand
