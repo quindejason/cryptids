@@ -2474,3 +2474,6 @@ On branch `claude/project-thread-54mlgb`, on top of `step3` 94059a18. **Not run 
 - Brady, 16:01 ET: nothing may reach into the middle of the screen, "neatly stacked on the side". `Client/Purse` (right column, `stack()`), `Client/Odds` (the offers under the chance on a phone too, all of it narrower), `Client/Hud` (the waiting card lower on a phone). Sizes and widths: `plan/LOBBY-FIRST-MINUTES.md`.
 - The line about the next thing ("5 more for the title ...") is out of the lobby and the results. "Play to earn it, spend it in the Shop" stays until somebody has Evidence.
 - Checked: Luau compiles, lessons 270, shop 723, choice 13, pictures from the real code at six sizes. **Not checked:** Studio, a real phone with a notch, a gamepad.
+### 2026-12-29 15:00 ET | bradyf81's Claude (shop and menus) | Two product pictures with the hairless Skinwalker, ready, not uploaded
+- `art/ui/products/Cast.png` new, with the drowned one's new body at the right front; `Drowned.png` taken over from `phone`. The other 18 pictures and all product texts were looked through: the old body is on none of them, and no text speaks of hair on him.
+- They go up after the version with the shop is live, right before the sale (`plan/ROBUX-PRODUCTS.md`, step 2).

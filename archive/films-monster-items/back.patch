@@ -1,5 +1,5 @@
 diff --git b/scripts/ReplicatedStorage/Cinema/Films/Bigfoot.luau a/scripts/ReplicatedStorage/Cinema/Films/Bigfoot.luau
-index 632f85cc..f6c29910 100644
+index af7369a2..f6c29910 100644
 --- b/scripts/ReplicatedStorage/Cinema/Films/Bigfoot.luau
 +++ a/scripts/ReplicatedStorage/Cinema/Films/Bigfoot.luau
 @@ -44,7 +44,7 @@ return function(f, Film)
@@ -11,17 +11,32 @@ index 632f85cc..f6c29910 100644
  	f:beast("It", "Bigfoot")
  
  	local dust = f.cast.Dust.model:FindFirstChildWhichIsA("ParticleEmitter", true)
-@@ -366,8 +366,8 @@ return function(f, Film)
+@@ -167,10 +167,10 @@ return function(f, Film)
+ 	------------------------------------------------ things in hands
+ 	local HOLD = { RightShoulder = { 34, 0, 10 }, RightElbow = { 62 } } -- a lantern
+ 	local RAISED = { RightShoulder = { 84, 0, 16 }, RightElbow = { 52 } } -- and one held up, to see over the water
+-	local function lantern(who, way, t, side) -- hangs from the right hand, or the other one
++	local function lantern(who, way, t) -- hangs from the right hand
+ 		local m = f.cast[who] and f.cast[who].model
+ 		if m then
+-			f:place("Lantern", m[(side or "Right") .. "Hand"].Position + V3(0, -0.1, 0) - f.c, CFrame.lookAlong(V3(), way * FLAT) * deg(4 * sin(t * 2.1), 0, 3 * sin(t * 1.5)))
++			f:place("Lantern", m.RightHand.Position + V3(0, -0.1, 0) - f.c, CFrame.lookAlong(V3(), way * FLAT) * deg(4 * sin(t * 2.1), 0, 3 * sin(t * 1.5)))
+ 		end
+ 	end
+ 	local TURN = 1.1 -- seconds for one turn of a crank
+@@ -366,9 +366,9 @@ return function(f, Film)
  		f:borrow(jam, "Pivot", lies:Lerp(gone, give) * CFrame.Angles(0.35 * give + shiver, 0, 0.12 * sin(give * 30) * (1 - give)))
  		if f.cast[friend] then -- at the bank, with the light, watching the logs
  			local p = on(spot(bank, -5.4, 1, 6.5))
--			People.stand(f, friend, p, LOGS, add(add(add(Stand, breath(t, 2)), RAISED), { LeftShoulder = { 78, 0, -22 }, LeftElbow = { 50 }, Waist = { 8 * ramp(t, LOOSE, LOOSE + 0.3) } }))
--			People.armed(f, friend, LOGS - p) -- held up, or the winch hides it
+-			People.stand(f, friend, p, LOGS, add(add(Stand, breath(t, 2)), { RightShoulder = { 70, 0, 34 }, RightElbow = { 44 }, LeftShoulder = { 34, 0, -10 }, LeftElbow = { 62 }, Waist = { 8 * ramp(t, LOOSE, LOOSE + 0.3) } }))
+-			People.armed(f, friend, LOGS - p, "Right") -- held up and to the side, or the winch and the hat hide it
+-			lantern(friend, LOGS - p, t, "Left")
 +			People.stand(f, friend, p, LOGS, add(add(add(Stand, breath(t, 2)), RAISED), add(People.Holds, { Waist = { 8 * ramp(t, LOOSE, LOOSE + 0.3) } })))
 +			People.charmed(f, friend, LOGS - p)
- 			lantern(friend, LOGS - p, t)
++			lantern(friend, LOGS - p, t)
  		end
  	end
+ 
 diff --git b/scripts/ReplicatedStorage/Cinema/Films/Double.luau a/scripts/ReplicatedStorage/Cinema/Films/Double.luau
 index 86658fcd..f20cfbc0 100644
 --- b/scripts/ReplicatedStorage/Cinema/Films/Double.luau
@@ -45,7 +60,7 @@ index 86658fcd..f20cfbc0 100644
  	end
  
 diff --git b/scripts/ReplicatedStorage/Cinema/Films/DoubleCrowd.luau a/scripts/ReplicatedStorage/Cinema/Films/DoubleCrowd.luau
-index 0b3780aa..75ba91bc 100644
+index 918a89cf..75ba91bc 100644
 --- b/scripts/ReplicatedStorage/Cinema/Films/DoubleCrowd.luau
 +++ a/scripts/ReplicatedStorage/Cinema/Films/DoubleCrowd.luau
 @@ -51,7 +51,7 @@ return function(f, Film)
@@ -57,19 +72,33 @@ index 0b3780aa..75ba91bc 100644
  
  	------------------------------------------------ things made of parts
  	local function part(m, size, cf, color, material, surface, more)
-@@ -590,10 +590,10 @@ return function(f, Film)
+@@ -590,9 +590,10 @@ return function(f, Film)
  			local k = clamp((t + 0.8) / 2.7, 0, 1)
  			local p = at(-0.1, 5.2 - 8.2 * k)
  			local g = on(p.X, p.Z, p.Y + 2)
--			local pose = add(add(add(People.step(8.2 * k / 2.5, 0.85), HOLD.Right), HOLD.Left), { Neck = { 0, 44 * ramp(t, 0.1, 0.7) * (1 - ramp(t, 1.1, 1.6)) } })
+-			local pose = add(add(People.step(8.2 * k / 2.5, 0.85), HOLD.Right), { Neck = { 0, 44 * ramp(t, 0.1, 0.7) * (1 - ramp(t, 1.1, 1.6)) } })
 +			local pose = add(add(add(People.step(8.2 * k / 2.5, 0.85), HOLD.Right), People.Holds), { Neck = { 0, 44 * ramp(t, 0.1, 0.7) * (1 - ramp(t, 1.1, 1.6)) } })
  			People.stand(f, "Mother", g, g - OUT * 5, pose)
  			lamp("Lamp1", "Mother", "Right", t)
--			People.armed(f, "Mother", -OUT) -- out to the side: we see her from behind
 +			People.charmed(f, "Mother", -OUT) -- salt: what the Skinwalker can't stand. She keeps it with her
  		end
  		local aside = 6.4 * (1 - ramp(t, 1.8, 3)) -- the two with the first board wait beside the way in
  		local swap = ramp(t, 4.7, 5.2) -- from the first board, down to the second one
+@@ -729,11 +730,10 @@ return function(f, Film)
+ 			end
+ 		end
+ 		if friend and f.cast[friend] then -- along its side, to climb on behind
+-			local far = 2.6 * t
+-			local p = on(-5.4, 279.5 - far) -- close past the camera, so that the flare is seen
+-			People.stand(f, friend, p, p + V3(0.6, 0, -10), add(add(People.step(far / 2.7, 0.6), HOLD.Right), People.Holds))
++			local far = 4.6 * t
++			local p = on(-6.4, 275 - far)
++			People.stand(f, friend, p, p + V3(0.6, 0, -10), add(People.step(far / 2.7, 0.8), HOLD.Right))
+ 			lamp("Lamp2", friend, "Right", t)
+-			People.armed(f, friend, V3(0, 0, -1))
+ 		end
+ 	end
+ 
 diff --git b/scripts/ReplicatedStorage/Cinema/Films/ElSilbon.luau a/scripts/ReplicatedStorage/Cinema/Films/ElSilbon.luau
 index f7bcc75a..681cc25b 100644
 --- b/scripts/ReplicatedStorage/Cinema/Films/ElSilbon.luau
@@ -142,7 +171,7 @@ index a3329a50..613f6ce4 100644
  		end
  	end
 diff --git b/scripts/ReplicatedStorage/Cinema/Films/Yeti.luau a/scripts/ReplicatedStorage/Cinema/Films/Yeti.luau
-index fd367f51..5c03fc71 100644
+index aa5a85b4..5c03fc71 100644
 --- b/scripts/ReplicatedStorage/Cinema/Films/Yeti.luau
 +++ a/scripts/ReplicatedStorage/Cinema/Films/Yeti.luau
 @@ -28,7 +28,7 @@ return function(f, Film)
@@ -154,13 +183,11 @@ index fd367f51..5c03fc71 100644
  	f:beast("It", "Yeti")
  	for _, d in f.cast.It.model:GetDescendants() do -- nothing but a shape. The fur keeps its picture, because that also cuts out the hair
  		if d:IsA("SurfaceAppearance") or d:IsA("BasePart") then
-@@ -192,12 +192,11 @@ return function(f, Film)
- 			end
+@@ -193,11 +193,10 @@ return function(f, Film)
  		end
  		if f.cast[third] then -- holds the light, and looks the other way
--			local at = BOARD + FACE * 4 + SIDE * 3.2
+ 			local at = BOARD + FACE * 4.4 + SIDE * 3.2
 -			local way = FACE * 0.5 - SIDE -- down the pass, past the camera: so the flare is seen in front of them
-+			local at = BOARD + FACE * 4.4 + SIDE * 3.2
  			local p = on(at.X, at.Z)
 -			People.stand(f, third, p, p + way * 10, add(add(add(add(Stand, breath(t, 3)), COLD), HOLD), add(People.Holds, { Neck = { 0, 22 * sin(t * 0.8) } })))
 -			lantern(third, way, t)

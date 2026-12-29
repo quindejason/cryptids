@@ -176,7 +176,7 @@ return function()
 			Bodies.preview, Film.mute, Film.at = true, true, 0
 			local set = Film.ready(id, workspace.Maps[id])
 			for _, d in workspace.Film:GetDescendants() do
-				if d:IsA("BasePart") then
+				if d:IsA("BasePart") and not d:FindFirstAncestorOfClass("Accessory") then -- hats and clothes hang from the body, or they stay far away
 					d.Anchored = true
 				end
 			end
