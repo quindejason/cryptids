@@ -8,6 +8,9 @@ for o in list(sc.objects):
 for o in sc.objects:
     if o.name in A.get('hide',[]): o.hide_render=True
     if o.type=='MESH' and 'only' in A and o.name not in A['only']: o.hide_render=True
+for m,e in A.get('emit',{}).items(): # how strongly a material glows, for files that come from a .glb
+    for n in bpy.data.materials[m].node_tree.nodes:
+        if n.type=='BSDF_PRINCIPLED': n.inputs['Emission Strength'].default_value=e
 P=[o for o in sc.objects if o.type=='MESH' and not o.hide_render]
 c=np.array([o.matrix_world@Vector(v) for o in P for v in o.bound_box]); lo,hi=c.min(0),c.max(0); print('SIZE',lo.round(2),hi.round(2),[o.name for o in P][:30])
 from mathutils import Euler
