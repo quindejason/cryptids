@@ -240,3 +240,11 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **A `.client.luau` is a `LocalScript`.** Packed as a ModuleScript it is silently never run.
 - **A builder that needs its neighbours (`script.Parent.MapKit`) can't be cloned alone.** Clone the whole folder `CinemaBuilders`, require from the copy, destroy the copy.
 - **New meshes for things that stand on a map:** the old kit's `At` and size give back where and how large each one was laid, so all of them can be exchanged without building the map again.
+
+## From the evening before a playtest (28 Dec 2026, each one seen)
+- **A camera step that belongs to the hall must ask whose eyes it moves.** Whoever watched a round from the hall got a black picture, because the step pulled the watcher's camera back into the hall. It now returns unless `CameraSubject` belongs to your own character.
+- **Test the way in that nobody on the team uses:** joining while a round runs, watching it, walking the hall meanwhile. Test rounds always start with the tester in them, so this one stayed hidden for days.
+- **A test helper left running looks like a bug in the game** (`WorkBench.still()`, `TestPeace`, a fixed camera). Clear all `Test...` attributes before you judge anything.
+- **The long map scan (`MapAudit`) eats the frame rate.** Run it in `task.spawn` and film nothing meanwhile: freezes in the recording are the scan's.
+- **`execute_luau` hands back only the first value.** Join everything into one string.
+- **Freeze for a test by the clock:** save a way back, take in only what has run elsewhere, build it in, save, run every monster once from the draw to the results, then change nothing. The version that was tested and the version that is saved must be the same one. A late hand-over waits, however small.
