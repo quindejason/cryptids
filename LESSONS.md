@@ -266,3 +266,4 @@ All of these were found by quindejason's Claude on 23 Dec 2026 while building in
 - **What two attributes say together arrives one after the other.** "Let go" came before "dead", and for a moment the game took the dead one for saved. Wait 0.15 s before you decide.
 - **A hand that has a place too near the shoulder folds the arm into its own sleeve,** and skin comes through the coat. Move the person back, not the hand.
 - **Test copies older than the shared place lack things** (here the handcar's lever). Before you call something missing, look in the shared place, without changing it.
+- **A builder that runs without an error can still do nothing.** "0 rocks too tall" in the shared place, 120 in the copy: the parts there had no `Unit` marks. Compare what a step says with what it said in the test copy before you go on, and do a dry run first.
