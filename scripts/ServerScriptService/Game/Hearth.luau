@@ -167,12 +167,11 @@ function Hearth:step(dt)
 	if not self.high then
 		return
 	end
-	local c = Actors.cryptid()
 	local far = math.huge
-	if c and c.alive then
-		local out
-		far, out = Hearth.keep(self, c, now)
-		if out and far < RADIUS + 6 and now > (c.scorched or 0) then
+	for _, c in Actors.monsters() do
+		local d, out = Hearth.keep(self, c, now)
+		far = math.min(far, d)
+		if out and d < RADIUS + 6 and now > (c.scorched or 0) then
 			c.scorched = now + 15
 			self.kit:hint(c, "Fire. You can't go near while it burns high")
 		end

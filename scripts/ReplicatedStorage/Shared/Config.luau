@@ -220,6 +220,22 @@ Config.Odds = {
 	StudioPrice = { Pass = 399 }, -- only for trying it out in Studio, like Price above. Players see the price from the dashboard
 }
 
+-- A second monster for one round (Brady, 26 Dec 2026: 299 Robux, a copy of the mission's monster, the buyer picks who plays it). Rules: Game/Pack.
+-- The survivors have less to do then, and nothing on the screen says so (Brady). How much less was measured with bots: plan/ROBUX-ITEMS.md.
+Config.Pack = {
+	Work = 0.65, -- part of the usual number of tasks
+	Spare = 3, -- seconds after a hit in which neither of the two can hit the same person again
+	Wait = 1.3, -- their abilities take so much longer
+	Bots = 1, -- only for tests: 1 = two bots share the people out, -1 = both go for the same one
+	Least = 6, Friends = 4, -- so many people have to be on the server. Friends: on a private server
+	Answer = 20, -- seconds the picked one has to say yes
+	Alone = { "Double", "Mothman", "Chupacabra" }, -- their missions only work with one of them. Never drawn for a round with two
+	No = 2, -- after so many times no the same buyer can't ask them again
+	Selling = false, -- true: offered in the lobby. Only with Brady's yes, and it has to be on sale on the Creator Dashboard too
+	Product = 0, -- the developer product
+	StudioPrice = 299, -- only for trying it out in Studio. Players see the price from the dashboard
+}
+
 -- What a round pays (Game/Pay does the sum, Game/Purse writes it down, plan/REWARDS.md says why). One number for everything: what you earn also
 -- fills your level, and spending never takes a level away. The looks and their prices are in Shared/Looks.
 Config.Pay = {

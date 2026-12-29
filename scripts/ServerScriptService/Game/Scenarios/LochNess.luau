@@ -15,7 +15,7 @@ local BLIND, SAFE = 2.5, 9 -- her searchlight blinds the monster for so long, an
 return function(kit)
 	local props = kit.props
 	local ship, plank = props.Steamer, props.GangPlank
-	local need = math.min(math.round(1.5 * (kit.n + 1)), LAMPS - 2) -- one and a half times everybody in the round (Brady)
+	local need = math.min(math.round(1.5 * (kit.n + 1) * kit.ease), LAMPS - 2) -- one and a half times everybody in the round (Brady)
 
 	kit:objective(1, "Fill the harbour lamps with oil and light them", need, 2)
 	kit:scatter("Oil can", need + 2, kit.points.Items)
@@ -77,7 +77,7 @@ return function(kit)
 	local clear = kit:marker(plank, "Steamer")
 	local blindAgain, live = 0, true
 	kit:everyTick(function() -- whoever stands in her light can't see: so nobody can wait on the pier for the survivors
-		local c = Actors.cryptid()
+		local c = Actors.cryptid(Steamer.spot(ship, workspace:GetServerTimeNow()))
 		if live and c and c.alive and os.clock() > blindAgain and not c.killing and os.clock() >= c.stunnedUntil then
 			local d = (c.root.Position - Steamer.spot(ship, workspace:GetServerTimeNow())) * Vector3.new(1, 0, 1)
 			if d.Magnitude < 13 then

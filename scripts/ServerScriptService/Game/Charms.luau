@@ -96,7 +96,7 @@ function Charms:use(a)
 	if not a.charm then
 		return Combat.stun(a)
 	end
-	local K, c, now = self.kind, Actors.cryptid(), os.clock()
+	local K, c, now = self.kind, Actors.cryptid(a.root.Position), os.clock()
 	if not (Combat.live and a.alive and not a.beingKilled and c and c.alive) or a.using then
 		return false
 	end
@@ -155,20 +155,27 @@ function Charms:use(a)
 		end
 	end)
 	task.delay(time, function()
-		if not (Combat.live and c.alive and c.char.Parent) then
+		if not (Combat.live and #Actors.monsters() > 0) then
 			return
 		end
 		if K.Throw then
-			table.insert(self.areas, { at = at, by = a, till = os.clock() + K.Seconds, radius = K.Radius, wall = K.Bars and Hearth.wall(self.kit.map, at, K.Radius) or nil })
+			table.insert(self.areas, { at = at, by = a, felt = {}, till = os.clock() + K.Seconds, radius = K.Radius, wall = K.Bars and Hearth.wall(self.kit.map, at, K.Radius) or nil })
 			self:step(os.clock())
 			return
 		end
 		if not a.alive or a.beingKilled then
 			return
 		end
-		local d, facing = Combat.facing(a, c)
-		if d <= K.Range and facing > K.Wide and (K.Through or Combat.clearView(a, c)) or sure and d <= K.Range * 1.25 then
-			self:hits(c, a)
+		local worked = false
+		for _, m in Actors.monsters() do
+			local d, facing = Combat.facing(a, m)
+			if (m == c or os.clock() >= (m.charmRest or 0)) and (d <= K.Range and facing > K.Wide and (K.Through or Combat.clearView(a, m)) or m == c and sure and d <= K.Range * 1.25) then
+				self:hits(m, a)
+				worked = true
+			end
+		end
+		if worked then
+			return
 		elseif not K.Shots and a.flares == 0 then -- they still have it
 			a.charm, a.charmAgain = K.Name, os.clock() + C.Again
 			a.char:SetAttribute("Charm", K.Name)
@@ -187,7 +194,7 @@ end
 
 -- Ten times a second: who stands in the fire or in the smoke
 function Charms:step(now)
-	local K, c = self.kind, Actors.cryptid()
+	local K = self.kind
 	for i = #self.areas, 1, -1 do
 		local area = self.areas[i]
 		if now > area.till then
@@ -198,19 +205,21 @@ function Charms:step(now)
 			end
 			continue
 		end
-		if c and c.alive and inside(area.at, c.root.Position, K.Radius) then
-			if not area.felt then
-				area.felt = true
-				self:hits(c, area.by, area.at)
-				c.tameUntil = now
+		for _, c in Actors.monsters() do
+			if inside(area.at, c.root.Position, K.Radius) then
+				if not area.felt[c] then
+					area.felt[c] = true
+					self:hits(c, area.by, area.at)
+					c.tameUntil = now
+				end
+				c.tame, c.tameUntil = K.Pace, math.max(c.tameUntil or 0, now + 0.35)
 			end
-			c.tame, c.tameUntil = K.Pace, math.max(c.tameUntil or 0, now + 0.35)
-		end
-		if area.wall and c and c.alive then -- a fire: he doesn't wade through it, it drives him back
-			Hearth.keep(area, c, now)
-		end
-		if K.Draws and c then
-			c.lamp, c.lampUntil = area.at, now + 0.35 -- Game/Dive
+			if K.Draws then
+				c.lamp, c.lampUntil = area.at, now + 0.35 -- Game/Dive
+			end
+			if area.wall and c.alive then -- a fire: he doesn't wade through it, it drives him back
+				Hearth.keep(area, c, now)
+			end
 		end
 		if K.Hides then
 			for _, s in Actors.survivors() do

@@ -42,7 +42,7 @@ end
 
 local function out(a, kind, now)
 	local far = Config.Noise[kind == "Gasp" and "Gasp" or "Breath"][2]
-	local c, heard = Actors.cryptid(), false
+	local c, heard = Actors.cryptid(a.root.Position), false
 	if c and c.alive then
 		if now < openUntil then
 			far = openRange
@@ -80,11 +80,11 @@ end
 
 function Breath.step(dt)
 	local now = os.clock()
-	local c = Actors.cryptid()
 	for _, a in Actors.list do
 		if a.role ~= "Survivor" then
 			continue
 		end
+		local c = not a.player and Actors.cryptid(a.root.Position) or nil -- only bots look where it is
 		a.air = a.air or 1
 		local counts = Breath.counts(a, now)
 		set(a, "Breathes", counts or nil)

@@ -145,11 +145,12 @@ return function(kit)
 
 	---------------------------------------------------------------- a blast throws down whoever is near, whoever it is
 	local function thrown(at, near)
-		local c = Actors.cryptid()
-		if c and c.alive and not c.killing and away(c.root.Position, at) < near then
-			c.stunnedUntil = math.max(c.stunnedUntil, os.clock() + THROWN)
-			c.mods = {}
-			kit:hint(c, "The blast throws you down")
+		for _, c in Actors.monsters() do
+			if not c.killing and away(c.root.Position, at) < near then
+				c.stunnedUntil = math.max(c.stunnedUntil, os.clock() + THROWN)
+				c.mods = {}
+				kit:hint(c, "The blast throws you down")
+			end
 		end
 		for _, s in Actors.survivors() do
 			if not s.aboard and not s.hidden and not s.beingKilled and away(s.root.Position, at) < near then

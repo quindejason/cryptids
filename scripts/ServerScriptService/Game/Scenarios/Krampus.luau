@@ -305,17 +305,20 @@ return function(kit)
 	---------------------------------------------------------------- 4. he has to go
 	kit.closing = which.how
 	kit:finish("Saint Nicholas is here. Krampus has to go", 7)
-	local c = Actors.cryptid()
-	c.stunnedUntil = os.clock() + 8 -- he bends down under it
-	kit:hint(c, "The saint is here. You can't stay")
+	for _, c in Actors.monsters() do
+		c.stunnedUntil = os.clock() + 8 -- he bends down under it
+		kit:hint(c, "The saint is here. You can't stay")
+	end
 	for i = 1, 3 do
 		for _, place in places do
 			ring(place, 1)
 		end
 		if i == 2 then
 			State:SetAttribute("Objective", "He is gone")
-			c.char:SetAttribute("Rest", workspace:GetServerTimeNow())
-			Effect:FireAllClients("DrivenOut", c.char)
+			for _, c in Actors.monsters() do
+				c.char:SetAttribute("Rest", workspace:GetServerTimeNow())
+				Effect:FireAllClients("DrivenOut", c.char)
+			end
 		end
 		task.wait(1.7)
 	end

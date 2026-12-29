@@ -47,13 +47,22 @@ local NEAR, ALONE, AGAIN = 90, 45, 20 -- the scent: studs, seconds without anybo
 local Anywhere = {}
 Anywhere.__index = Anywhere
 
+local function ripple(at, says) -- he sees where. Two of them both do
+	for _, c in Actors.monsters() do
+		if c.player and at then
+			Effect:FireClient(c.player, "Ripple", at, says)
+		end
+	end
+end
+
 function Anywhere.new(kit, text, kinds, o)
-	local self = setmetatable({ kit = kit, kinds = kinds, spares = SPARES, need = math.clamp(o and o.each and math.round(o.each * (kit.n + 1)) or COUNT[math.clamp(kit.n, 1, #COUNT)], LEAST, o and o.most or MOST) }, Anywhere)
+	local ease = kit.ease or 1 -- two of them hunt: a part of the work (Config.Pack.Work)
+	local self = setmetatable({ kit = kit, kinds = kinds, spares = SPARES, need = math.clamp(math.round((o and o.each and o.each * (kit.n + 1) or COUNT[math.clamp(kit.n, 1, #COUNT)]) * ease), LEAST, o and o.most or MOST) }, Anywhere)
 	kit.long = o and o.long and LONG[math.clamp(kit.n, 1, #LONG)] or 1
 	State:SetAttribute("Long", kit.long) -- Client/Work counts taps with it
 	for _, k in kinds do
 		k.got = 0
-		k.need = k.each and math.clamp(math.round(k.each * (kit.n + 1)), LEAST, k.most) or self.need -- a kind of which there are more than of the other
+		k.need = k.each and math.clamp(math.round(k.each * (kit.n + 1) * ease), LEAST, k.most) or self.need -- a kind of which there are more than of the other
 	end
 	kit:objective(1, text, 0, 2)
 	self:tell()
@@ -79,10 +88,7 @@ function Anywhere:did(i, at)
 	end
 	k.got += 1
 	self:tell()
-	local c = Actors.cryptid()
-	if c and c.player and at then
-		Effect:FireClient(c.player, "Ripple", at, k.says or SAYS[k.icon] or "Something is done here")
-	end
+	ripple(at, k.says or SAYS[k.icon] or "Something is done here")
 	if k.got == k.need and k.close then
 		k.close()
 	end
@@ -107,10 +113,7 @@ function Anywhere.final(kit, places, done)
 		local told, t = false, nil
 		t = kit:task(place.part, { action = place.action, object = place.label, job = place.job, range = place.range or 10, urgent = place.urgent,
 			step = function(n, all)
-				local c = Actors.cryptid()
-				if c and c.player then
-					Effect:FireClient(c.player, "Ripple", place.part.Position, place.job and Jobs[place.job] and Jobs[place.job].says or Config.Noise.Work[1])
-				end
+				ripple(place.part.Position, place.job and Jobs[place.job] and Jobs[place.job].says or Config.Noise.Work[1])
 				if not told and n >= all * 0.35 then
 					told = true
 					for _, p in Players:GetPlayers() do -- for the others: across the picture of who does it, it is only in the way
@@ -169,33 +172,34 @@ function Anywhere.deed(kit, text, places)
 end
 
 function Anywhere.scent(kit)
-	local alone, told = 0, false
+	local alone, told = {}, {} -- for each monster
 	kit:everyTick(function(dt)
-		local c = Actors.cryptid()
-		if not (c and c.alive and Combat.live) or c.frozen or c.killing then
-			return
-		end
-		local best, near
-		for _, s in Actors.survivors() do
-			local d = ((s.root.Position - c.root.Position) * Vector3.new(1, 0, 1)).Magnitude
-			if not s.frozen and not s.beingKilled and (not near or d < near) then
-				near = d
+		for _, c in Combat.live and Actors.monsters() or {} do
+			if c.frozen or c.killing then
+				continue
 			end
-			if not s.hidden and not s.aboard and not s.beingKilled and (not best or d < best[2]) then
-				best = { s, d }
-			end
-		end
-		alone = near and near > NEAR and alone + dt or 0
-		if alone > ALONE and best then
-			alone = ALONE - AGAIN
-			if c.player then
-				Effect:FireClient(c.player, "Scent", ((best[1].root.Position - c.root.Position) * Vector3.new(1, 0, 1)).Unit)
-				if not told then
-					told = true
-					kit:hint(c, "The wind brings you a scent. Somebody is that way")
+			local best, near
+			for _, s in Actors.survivors() do
+				local d = ((s.root.Position - c.root.Position) * Vector3.new(1, 0, 1)).Magnitude
+				if not s.frozen and not s.beingKilled and (not near or d < near) then
+					near = d
+				end
+				if not s.hidden and not s.aboard and not s.beingKilled and (not best or d < best[2]) then
+					best = { s, d }
 				end
 			end
-			kit.smelled = best[1].root.Position -- for a bot (Game/Bots)
+			alone[c] = near and near > NEAR and (alone[c] or 0) + dt or 0
+			if alone[c] > ALONE and best then
+				alone[c] = ALONE - AGAIN
+				if c.player then
+					Effect:FireClient(c.player, "Scent", ((best[1].root.Position - c.root.Position) * Vector3.new(1, 0, 1)).Unit)
+					if not told[c] then
+						told[c] = true
+						kit:hint(c, "The wind brings you a scent. Somebody is that way")
+					end
+				end
+				c.smelled = best[1].root.Position -- for a bot (Game/Bots)
+			end
 		end
 	end)
 end

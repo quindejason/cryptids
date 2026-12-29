@@ -16,8 +16,14 @@ return function(Combat, T) -- T: begins, lands, setReady (Game/Combat)
 
 	local function over(c)
 		c.hunger = nil
-		Breath.over()
-		State:SetAttribute("HungerUntil", nil)
+		local other = false -- two of them (Game/Pack): the other one's hunger goes on
+		for _, m in Actors.monsters() do
+			other = other or m ~= c and m.hunger ~= nil
+		end
+		if not other then
+			Breath.over()
+			State:SetAttribute("HungerUntil", nil)
+		end
 		c.char:SetAttribute("Hunger", nil)
 		c.mods.hunger = nil
 	end

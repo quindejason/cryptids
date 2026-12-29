@@ -11,8 +11,11 @@ local function land(kit, part, to)
 	part.CanCollide = false
 	local foot, along = to.Position, to.UpVector
 	kit:sound("LogDrop", foot + along * 9, 1, 150)
-	local c, now = Actors.cryptid(), os.clock()
-	if c and c.alive and not c.killing and now >= c.immuneUntil then
+	local now = os.clock()
+	for _, c in Actors.monsters() do
+		if c.killing or now < c.immuneUntil then
+			continue
+		end
 		local off = c.root.Position - foot
 		local t = math.clamp(off:Dot(along), 0, LONG)
 		local side = (off - along * t) * Vector3.new(1, 0, 1)

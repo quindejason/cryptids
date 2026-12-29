@@ -130,7 +130,7 @@ end
 function Hides:enter(h, a)
 	local now = os.clock()
 	local inside, eye = h.part:GetAttribute("In"), h.part:GetAttribute("Eye")
-	local c = Actors.cryptid()
+	local c = Actors.cryptid(a.root.Position)
 	h.who, a.hidden, a.found, a.frozen, a.sprintHeld = a, h, nil, true, false
 	h.since = now
 	if not h.grid then -- where they could run to if they are dragged out: ready long before anybody needs it
@@ -452,8 +452,7 @@ function Hides:reachIn(c, a)
 end
 
 function Hides:step(dt)
-	local c, now = Actors.cryptid(), os.clock()
-	local awake = Combat.live and c and c.alive and not c.frozen and not c.killing and not c.mask and now >= c.stunnedUntil
+	local all, now = Combat.live and Actors.monsters() or {}, os.clock()
 	for _, h in self.all do
 		local a = h.who
 		if a and (not a.alive or a.beingKilled or not a.char.Parent) then
@@ -462,11 +461,19 @@ function Hides:step(dt)
 			a.char:SetAttribute("Hiding", nil)
 			a = nil
 		end
-		local there = a ~= nil and awake and self:reaches(h, c, H.Near)
+		local there, c = false, nil -- c: whoever of them stands before it
 		if a then
-			local looks = awake and sees(c, h, SEES) or false
-			local toward = (h.part.Position - (c and c.root.Position or Vector3.zero)) * Vector3.new(1, 0, 1)
-			local still = there and c.root.AssemblyLinearVelocity.Magnitude < 5 and toward.Unit:Dot(flatLook(c.root.CFrame)) > 0.8
+			local looks, still = false, false
+			for _, m in all do
+				if m.alive and not m.frozen and not m.killing and not m.mask and now >= m.stunnedUntil then
+					looks = looks or sees(m, h, SEES) or false
+					if not there and self:reaches(h, m, H.Near) then
+						local toward = (h.part.Position - m.root.Position) * Vector3.new(1, 0, 1)
+						there, c = true, m
+						still = m.root.AssemblyLinearVelocity.Magnitude < 5 and toward.Unit:Dot(flatLook(m.root.CFrame)) > 0.8
+					end
+				end
+			end
 			h.stare = still and (h.stare or 0) + dt or math.max(0, (h.stare or 0) - dt)
 			if h.stare >= H.Stare then
 				self:know(h, 2)

@@ -58,7 +58,7 @@ function Purse.caught(c, s)
 end
 function Purse.left(s) -- Round, when somebody is out of it. Leaving in the last second doesn't take the catch away from the monster
 	if s.gone and (s.beingKilled or s.chaseFrom) then
-		Purse.mark(Actors.cryptid(), "caught")
+		Purse.mark(s.beingKilled or s.chaser or Actors.cryptid(), "caught")
 	end
 end
 

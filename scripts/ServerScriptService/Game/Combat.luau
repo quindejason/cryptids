@@ -107,25 +107,32 @@ function Combat.chased(s, gap)
 	s.char:SetAttribute("LostUntil", nil)
 end
 function Combat.look()
-	local c, now, Chase = Actors.cryptid(), os.clock(), Config.Chase
+	local all, now, Chase = Actors.monsters(), os.clock(), Config.Chase
 	for _, s in Actors.survivors() do
-		if not (Combat.live and c and c.alive) or s.beingKilled or s.aboard or s.taken or c.mask then
+		if not Combat.live or #all == 0 or s.beingKilled or s.aboard or s.taken then
 			s.chaseFrom = nil
 			continue
 		end
-		local distance, dot = facing(c, s)
-		local smoke = now < (s.smokeUntil or 0) and distance > 8 -- Game/Charms
 		if s.pulled or s.hidden and s.found then -- it knows where they are (Game/Hides): nobody has got away yet
 			s.seenAt = now
 		end
-		if not (s.hidden and not s.found) and not smoke and distance < Chase.Near * 1.8 and (dot > -0.2 or distance < 12) and clearView(c, s) then
-			s.seenAt = now
-			if not s.chaseFrom and distance < Chase.Near and dot > 0.5 and c.root.AssemblyLinearVelocity.Magnitude > 6 then
-				s.chaseFrom, s.chaseGap = now, distance
-				s.lostUntil = 0
-				s.char:SetAttribute("LostUntil", nil)
+		local seen = false
+		for _, c in all do
+			if c.mask then -- the Skinwalker as somebody else chases nobody
+				continue
 			end
-		elseif s.chaseFrom and now - s.seenAt > Chase.Lose then
+			local distance, dot = facing(c, s)
+			local smoke = now < (s.smokeUntil or 0) and distance > 8 -- Game/Charms
+			if not (s.hidden and not s.found) and not smoke and distance < Chase.Near * 1.8 and (dot > -0.2 or distance < 12) and clearView(c, s) then
+				seen, s.seenAt = true, now
+				if not s.chaseFrom and distance < Chase.Near and dot > 0.5 and c.root.AssemblyLinearVelocity.Magnitude > 6 then
+					s.chaseFrom, s.chaseGap, s.chaser = now, distance, c
+					s.lostUntil = 0
+					s.char:SetAttribute("LostUntil", nil)
+				end
+			end
+		end
+		if not seen and s.chaseFrom and now - s.seenAt > Chase.Lose then
 			Purse.chased(s, now - s.chaseFrom)
 			chaseEnds(s, "away", now)
 			s.lostUntil = now + Chase.Quiet
@@ -284,6 +291,7 @@ local function hurt(c, s, w)
 	local H, now = Config.Hurt, os.clock()
 	chaseEnds(s, "hit", now)
 	s.hurt, s.hurtAt = true, now
+	s.spared = #Actors.monsters() > 1 and now + Config.Pack.Spare or nil -- two of them: the other one can't finish it at once
 	Purse.hit(c, s)
 	if s.work then -- whatever they had their hands on
 		s.work.quit(s)
@@ -393,7 +401,7 @@ local function space(c) -- from the middle of its body to the middle of somebody
 end
 -- Moves the arm on to this moment of the swing. Whoever it touches first.
 local function reach(c, w, cf, t, seen)
-	local path, size = w.S.path, c.scale -- Swings keeps the paths for a body of scale 1
+	local path, size, now = w.S.path, c.scale, os.clock() -- Swings keeps the paths for a body of scale 1
 	while path[w.at] and path[w.at][1] <= t do
 		local k = path[w.at]
 		local a, b = cf * (k[2] * size), cf * (k[3] * size)
@@ -410,7 +418,7 @@ local function reach(c, w, cf, t, seen)
 		end
 		local hit, best
 		for _, s in Actors.survivors() do
-			if s.beingKilled or s.aboard or s.safe or s.hidden then
+			if s.beingKilled or s.aboard or s.safe or s.hidden or now < (s.spared or 0) then
 				continue
 			end
 			local at = stood(s, seen)
@@ -467,10 +475,9 @@ local function finish(c, w, hit, now)
 	end
 end
 
-function Combat.swings(now) -- every frame, from Round
-	local c = Actors.cryptid()
-	local w = c and c.swing
-	if c and c.slide then -- a bot that threw itself at nobody
+local function swinging(c, now)
+	local w = c.swing
+	if c.slide then -- a bot that threw itself at nobody
 		local t = (now - c.slide.from) / c.slide.long
 		if t >= 1 or c.killing or now < c.stunnedUntil then
 			c.slide = nil
@@ -498,6 +505,11 @@ function Combat.swings(now) -- every frame, from Round
 	local hit = reach(c, w, level(c.root.CFrame), t)
 	if hit or t > S.to then
 		finish(c, w, hit, now)
+	end
+end
+function Combat.swings(now) -- every frame, from Round
+	for _, c in Actors.monsters() do
+		swinging(c, now)
 	end
 end
 
@@ -547,7 +559,7 @@ function Combat.attack(c, quiet, low)
 	local reach = Config.Cryptids[State:GetAttribute("Cryptid")].Reach
 	local best, bestDistance
 	for _, s in Actors.survivors() do
-		if s.beingKilled or s.aboard or s.safe or s.hidden then -- aboard: on the steamer that takes them away (Scenarios/LochNess). safe: Dev
+		if s.beingKilled or s.aboard or s.safe or s.hidden or now < (s.spared or 0) then -- aboard: on the steamer that takes them away (Scenarios/LochNess). safe: Dev
 			continue
 		end
 		local distance, dot = facing(c, s)
@@ -586,30 +598,37 @@ function Combat.stun(s)
 	local now = os.clock()
 	s.flares -= 1
 	s.char:SetAttribute("Flares", s.flares)
-	local c = Actors.cryptid()
-	local hit = false
 	local kind = State:GetAttribute("Cryptid")
-	local sure = c and c.killing and Moves[kind].Victim.sure
-	sure = sure and Moves.real(kind, sure) -- from here on nobody can stop it
-	if c and c.alive and now >= c.immuneUntil and not (sure and now - c.killAt > sure) then
+	local safe = Moves[kind].Victim.sure
+	safe = safe and Moves.real(kind, safe) -- so long after it has somebody, nobody can stop it any more
+	local hit = {} -- everybody it blinds: two monsters side by side both get it
+	for _, c in Actors.monsters() do
 		local distance, dot = facing(s, c)
-		hit = distance <= Config.Stun.Range and dot > 0.35 and clearView(s, c)
+		local sure = c.killing and safe and now - c.killAt > safe
+		if now >= c.immuneUntil and not sure and distance <= Config.Stun.Range and dot > 0.35 and clearView(s, c) then
+			table.insert(hit, c)
+		end
 	end
-	Effect:FireAllClients("Flare", s.char, hit and c.char or nil)
+	Effect:FireAllClients("Flare", s.char, hit[1] and hit[1].char or nil)
+	for i = 2, #hit do
+		Effect:FireAllClients("Dazzled", hit[i].char)
+	end
 	Tally.tool(s, "Flare", "Used")
-	if not hit then
+	if #hit == 0 then
 		return false
 	end
 	Tally.tool(s, "Flare", "Worked")
 	Purse.mark(s, "held")
-	c.stunnedUntil = now + Config.Stun.Seconds
-	c.immuneUntil = c.stunnedUntil + Config.Stun.Immunity
-	c.mods = {}
-	if c.mask and Combat.unmask then
-		Combat.unmask(c, "flare")
-	end
 	s.stamina = math.min(1, s.stamina + Config.Stun.Breath)
-	Combat.release(c, s)
+	for _, c in hit do
+		c.stunnedUntil = now + Config.Stun.Seconds
+		c.immuneUntil = c.stunnedUntil + Config.Stun.Immunity
+		c.mods = {}
+		if c.mask and Combat.unmask then
+			Combat.unmask(c, "flare")
+		end
+		Combat.release(c, s)
+	end
 	return true
 end
 
@@ -1230,7 +1249,7 @@ function Combat.ability(c, value)
 	if id == "Mothman" and not Dive.can(c) then
 		return false
 	end
-	c.abilityAt = now + Config.rest(id, Config.Cryptids[id].Ability.Cooldown, State:GetAttribute("Survivors"))
+	c.abilityAt = now + Config.rest(id, Config.Cryptids[id].Ability.Cooldown, State:GetAttribute("Survivors")) * (#Actors.monsters() > 1 and Config.Pack.Wait or 1)
 	setReady(c, "AbilityReadyAt", c.abilityAt)
 	local other = c.secondAt or 0
 	if Config.Cryptids[id].Second then
