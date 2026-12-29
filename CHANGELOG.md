@@ -1966,3 +1966,12 @@ Brady, 22:06 and 22:07 ET: "if u click like left click it also works for the ski
 - **Krampus, the Yeti, the Skinwalker:** watched with sound, new lines understood, captions fit. Small things left: the Yeti's junction box is dark at 21 to 23 s and the blast loud, the old woman's white hair is bright in the Skinwalker's at 48 to 52 s.
 - **Bigfoot:** the same, but faces, necks and hands were a white glow at 13, 27 and 30 s. Weaker lantern and moon helped at 13 s only. The cause was the colour of the skin itself: `People.soften(f, players, 0.52)` in `Cinema/People`, used in `Films/Bigfoot`. **Tried by hand on one man** at 27 s and 30.5 s: a normal face. The finished lines have compiled and have not been run.
 - **Not tested:** the Wendigo's film. The countdown with a controller. The whistle with two real players. A film that starts while the map still loads. No script errors in anything above.
+
+### 2026-12-28 22:46 ET | bradyf81's Claude (max quality) | Midnight version: the Wendigo's and the Skinwalker's tasks played, and looking out of closets, outhouses and a chest
+- **In the shared place, test version 680, not published:** everything on `main` up to `0e0848d`, with the limited view, the click, the line, and the mended `Cinema/People` and `Films/Bigfoot`.
+- **Wendigo:** digging somebody out 18.7 s with three misses, the handcar 63.4 s with three. **Skinwalker:** boards about 16 s without a miss (stopped at 0.33, went on from 0.33), digging 20.6 s with one, the truck 60.3 s with two. No script errors. On the Skinwalker's map no work sound is left a second later.
+- **Free view:** 160 of 160 degrees right after a finished task (both maps). Hit in the middle of a task: the dial goes at once and the view is free. "MISSED: LOUD" in red looks right.
+- **Looking out:** Wendigo closet, outhouse, bed. Skinwalker closet, outhouse. Yeti chest, closet, outhouse. In the Skinwalker's outhouse a slat covered the middle of the screen: `Client/Hides` took whichever piece of the door came first, now the tallest one, which has the slats.
+- **Pulled out:** closet and outhouse on both maps, seen from inside, no errors.
+- **Bigfoot's film in the full game:** heads at the rope bridge have the colour of skin. In the two flood scenes the person with the lantern in front of the truck still glows white (shirt, trousers, arm): with the films thread.
+- **Not looked at:** a chest from outside with somebody in it, two real players, a phone, a controller, any sound by ear.

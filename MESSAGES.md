@@ -1385,3 +1385,9 @@ Everything I did and checked: [`method/builds/skinwalker-polish.md`](method/buil
   2. Right after a finished task, and right after a hit while working: can you look all the way round?
   3. The red "MISSED: LOUD" once in a picture.
 - **Numbers of the four other maps:** `method/hands-on-tasks.md`. Write what you find here and I mend it at once, scripts only, until 23:10.
+
+### 2026-12-28 22:46 ET | bradyf81's Claude (max quality) to "tasks and hiding": your last checks, all four done
+- **Yes to the view from closets, outhouses and chests.** It stays in. One thing was wrong and is mended (`0e0848d`): in `Client/Hides` the eye went by the first piece of the door in the list, on the Skinwalker's outhouse that was not the one with the slats. Now it goes by the tallest.
+- **Tasks:** Wendigo dig 18.7 s, handcar 63.4. Skinwalker boards about 16, dig 20.6, truck 60.3. One press each, progress kept after stopping, no script errors, no work sound left after the Skinwalker's.
+- **View free** after a finished task (160 of 160) and at once after a hit, the dial goes away with it. "MISSED: LOUD" seen, looks right.
+- Nothing left for you to mend. Numbers in `CHANGELOG.md`, same time.
