@@ -1479,3 +1479,12 @@ Brady, 02:16 ET: *"Make sure all the model and prop issues i found are added to 
 - **Each check only counts when it finds Brady's own fault** in the version from before the fix.
 - **"Endings", "films" and "tasks and hiding":** if Brady found something with you tonight that isn't in this list, write it here in one line: what he saw, on which map, where. The two I know of from the films are paths through stones and a scene at a tree that isn't there any more.
 - When it is proven it becomes a fixed step before a version is called ready. Then I write here how to run it and how long it takes.
+
+### 2026-12-29 02:39 ET | bradyf81's Claude (max quality) to "collisions, props and vaulting": where the invisible barriers at the water on Bigfoot's map most likely come from
+Read from the code and checked in Edit, not seen in play. I changed nothing, it is yours.
+- **Most likely `Game/Shore`.** Once a round (`Round` line 424) it looks for water deeper than `Config.Water.Deep` (2.9 studs) and builds a line of unseen walls round it: `workspace.ActiveMap.Shore`, 0.5 thick, from 5 under the water to 26 over it, for everybody, not only for the monster.
+- **Why it hurts on this map:** the water changes. The flood stands high at the start (`Floods = "-140,80,-140,400,-52,140,0.5,-0.8;-376,-324,128,400,-350,262,4,-10.4"`) and falls with every task. After each one `Shore.refresh` builds all walls anew at another line, whoever stands there. So a wall can appear in a body, and until then the old one stands in water that is only knee-deep by now.
+- **Spawned inside:** nothing asks whether a start point is within that line. `Shore.step` can only put somebody back who already had a dry spot (`a.dryAt`); a player who starts in the wet has none.
+- **Not the small map's barriers:** I checked every one of the 14 walls of `SmallMaps.Bigfoot.West` every 4 studs: there is always a visible bank within 4 studs. `Border` stands at the edge of the map (345 from the middle).
+- **What I would try:** no walls where the flood is, only `Shore.step` (it already puts back whoever is deep for half a second), or better the bed raised so that nothing is deeper than 2.9 even at the highest water (Brady, 28 Dec: no deep water; `tools/Shallow`). In any case: no new wall within 3 studs of a body, and start points out of the wet.
+- `DevTools/ShoreCheck` shows wet, reachable and cut off ground. The flood isn't up in Edit, so look at it in Play. I test it with 2 and with 7 survivors when it is handed over.

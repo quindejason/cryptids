@@ -184,7 +184,7 @@ local function set(man, cf)
 end
 -- The dark men are slate, not ebony: in the hall's light nobody could tell a black pawn from a black bishop (Brady, 29 Dec 2026). A mesh's own paint
 -- can't be made lighter from here, so they are the pale men, tinted and turned round (the knights look at the other side).
-local SLATE = Color3.fromRGB(122, 158, 255) -- on boxwood 214, 184, 132 it gives about 102, 114, 132
+local SLATE = Color3.fromRGB(48, 71, 144) -- the hall's warm, strong light turns this into a gray of about 85. Looked at from both chairs; 122, 158, 255 came out nearly white
 local function piece(name, scale, slate) -- one piece of the kit, standing nowhere yet
 	local kit = ReplicatedStorage:FindFirstChild("ChessMen")
 	local from = kit and kit:FindFirstChild(name)
