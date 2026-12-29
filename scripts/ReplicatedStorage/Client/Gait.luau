@@ -362,7 +362,7 @@ end
 
 -- A chest is as long as somebody who lies in it, but not as wide: elbows and knees came through the wood. Once they lie there you see head and back through the gap, no limbs
 local function tuck(g, on)
-	if g.tucked == on or g.char == game:GetService("Players").LocalPlayer.Character then
+	if g.tucked == on or g.char == game:GetService("Players").LocalPlayer.Character or Gait.unseen and Gait.unseen(g.char) then -- Client/Unseen doesn't draw them at all
 		return
 	end
 	g.tucked = on

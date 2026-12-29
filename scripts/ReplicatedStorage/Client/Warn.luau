@@ -58,6 +58,8 @@ local Signs = {
 	Chained = { icon = "Run", high = true, color = Marked, edge = 0.14, head = "CHAINED", line = "He pulls you in. Get something between you and him", sound = { "LowHit", 0.3 } },
 	Heard = { icon = "Eye", high = true, color = Marked, edge = 0.3, head = "YOU WERE HEARD", line = "Hold your breath, or get out and run", sound = { "Spotted", 0.35 } },
 	Found = { icon = "Eye", high = true, color = Marked, edge = 0.45, head = "FOUND", line = "Get out and run", sound = { "Spotted", 0.5 } },
+	Soon = { icon = "Eye", high = true, color = View.Ember, edge = 0.16, head = "GET OUT SOON", line = "In a moment it can see you in here", sound = { "LowHit", 0.2 } },
+	Late = { icon = "Eye", high = true, color = Marked, edge = 0.3, head = "IT CAN SEE YOU IN HERE", line = "You stayed too long. Get out", sound = { "Spotted", 0.3 } },
 	Hunger = { icon = "Wendigo", high = true, color = Marked, edge = 0.16, head = "IT IS HUNGRY", line = "It sees every breath you let out", sound = { "LowHit", 0.4 } },
 	Chilled = { icon = "Run", high = true, color = Color3.fromRGB(150, 190, 214), edge = 0.12, head = "CHILLED", line = "His whistle slows you. Something solid stops it", sound = { "LowHit", 0.3 } },
 	Slowed = { icon = "Run", color = View.Ember, edge = 0.25, head = "SLOWED", line = "Get behind something solid. The shake stops there", own = { Yeti = "Next time get out of the way" } },
@@ -107,7 +109,15 @@ local function pick(t)
 		return nil
 	end
 	if me:GetAttribute("Hiding") then
-		return (me:GetAttribute("FoundUntil") or 0) > t and "Found" or (me:GetAttribute("HeardUntil") or 0) > t and "Heard" or nil, 0
+		local left, warn = (me:GetAttribute("ShownAt") or math.huge) - t, View.Config.Hide.Warn
+		if (me:GetAttribute("FoundUntil") or 0) > t then
+			return "Found", 0
+		elseif (me:GetAttribute("HeardUntil") or 0) > t then
+			return "Heard", 0
+		elseif left < warn then -- only the hider sees this
+			return left > 0 and "Soon" or "Late", math.clamp(left / warn, 0, 1)
+		end
+		return nil, 0
 	end
 	local chain = me:GetAttribute("ChainAs")
 	if chain and (me:GetAttribute("ChainUntil") or 0) > t then

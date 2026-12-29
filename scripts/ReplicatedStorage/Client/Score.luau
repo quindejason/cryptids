@@ -198,7 +198,8 @@ local function tension(eye)
 	Sounds.loop("Tension", near * near * (survivor and 0.6 or 0.3) * (1 - 0.9 * Score.chase), { story = true, rate = 1 })
 	Sounds.loop("Chase", Score.chase * (survivor and 0.5 or 0.36), { story = true, rate = Score.chase == 1 and 2.4 or 0.7 })
 	if survivor then
-		local heart = near > 0 and math.clamp(1 - (d - 12) / 66, 0, 1) or 0
+		-- Only when it is really close (Brady, 29 Dec 2026: "why can u hear heartbeats randomly?"). It began at 78 studs, through every wall. Only you hear it, the monster never does
+		local heart = near > 0 and math.clamp(1 - (d - 10) / 24, 0, 1) or 0
 		Sounds.loop("Heartbeat", me:GetAttribute("Holding") and 0 or heart * 0.6, -- while they hold their breath it is the heart of Client/Breath: two at once beat against each other
 			 { speed = 0.9 + heart * 0.55, story = true, rate = 3 })
 	end

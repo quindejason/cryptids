@@ -72,9 +72,13 @@ Config.Stoop = 6.8
 Config.Water = { Pace = 0.85, From = 0.7, Deep = 2.9 }
 
 -- Hiding (Brady, 27 and 28 Dec, Game/Hides). Near: so close the monster has to stand to drag somebody out, and Hold: so long it takes. It can only do that once it
--- knows of them: it saw them go in (Saw seconds, longer while it keeps looking there), it heard them (Knows seconds), or it stood right there looking for Stare
--- seconds. Dragging out does no harm: Rest is how long it can't strike after that, Slow how long it is slower, Stumble how long the survivor is.
-Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, Saw = 8, Knows = 6, Stare = 3,
+-- knows of them: it saw them go in (Saw seconds, longer while it keeps looking there), it heard them (Knows seconds), or they stayed too long.
+-- Dragging out does no harm: Rest is how long it can't strike after that, Slow how long it is slower, Stumble how long the survivor is.
+-- Brady, 29 Dec 2026: "hiding spots should not show the players avatar until their breathing gives them off or they stay in there for too long". Until it knows, it doesn't
+-- see a hider at all, in no place (Client/Unseen). Long: after so many seconds it can see them. Warn: so many before that they are told. Fades: outside, the time runs
+-- back at this pace, so hopping out and in again gains nothing. Holding the breath doesn't stop it.
+-- Far, Front: going in only counts as seen from so near, so far in front of its eyes (a cosine), with nothing solid in between.
+Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, Saw = 8, Knows = 6, Long = 25, Warn = 7, Fades = 0.5, Far = 60, Front = 0.5,
 	-- How far its door stands open while somebody is in there, 0 to 1. The same for everybody, the hider too (Brady, 28 Dec 2026: the cabinet was "open wayyyy too wide ... only
 	-- small cracks and only with close looking should u be able to see the hiding player. plus the cabinet has slits in the door anyway"). They look out through the slits.
 	-- Crack is a hand's breadth at most. Kinds: a slab you look out under, a curtain that slides
@@ -101,13 +105,12 @@ Config.Breath = { Every = 2.6, Open = 2, Run = 1.1, Hold = 7, Rest = 3, Again = 
 -- heard, and what can be heard is marked. One list for all monsters. Known: sounds of the maps, each with the range it is played with.
 Config.Noise = {
 	Run = { "Running", 48 },
-	Breath = { "Breathing", 10 }, -- in a hiding place, and only if no wall is in between. While the Wendigo hungers: Second.Range
-	Gasp = { "A gasp", 22 },
+	Breath = { "Breathing", 14 }, -- in a hiding place, and only if no wall is in between. While the Wendigo hungers: Second.Range
+	Gasp = { "A gasp", 26 },
 	Climb = { "Somebody climbs" }, -- Config.Survivor.Vault.Heard
 	Slip = { "Somebody slips up", 90 },
 	Work = { "Somebody works", 75 }, -- every bit of a job. The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
 	Final = 900,
-	Heart = { "A heart", 2000 },
 	Machine = { "A machine", 130 },
 }
 -- One ability is never used right after the other: so many seconds are always in between
@@ -197,10 +200,10 @@ Config.Charms = {
 	},
 }
 
--- The last survivor (Game/Last): Seconds are left at the most, Least at the least. Hands: their work goes so many times as fast. Heart: he hears it so often.
+-- The last survivor (Game/Last): Seconds are left at the most, Least at the least. Hands: their work goes so many times as fast.
 -- Burst: how long they are faster at the start. Task: with much left to do they get more than Seconds, so long for each task that is still open, and Way once for the way out
 -- (28 Dec 2026: with 8 tasks for two, one who was alone after 80 seconds had 5 to go and ran out of time with everything done but the way out)
-Config.Last = { Seconds = 240, Task = 50, Way = 60, Least = 150, Hands = 1.2, Heart = 12, Burst = 3 }
+Config.Last = { Seconds = 240, Task = 50, Way = 60, Least = 150, Hands = 1.2, Burst = 3 }
 
 -- A chase: it sees somebody closer than Near. It has lost them when nothing was to be seen of them for Lose seconds. Then its
 -- senses can't find them for Quiet seconds, and their breath comes back twice as fast.

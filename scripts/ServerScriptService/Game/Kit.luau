@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 local Actors = require(script.Parent.Actors)
 local Config = require(ReplicatedStorage.Shared.Config)
+local Sight = require(ReplicatedStorage.Shared.Sight)
 local Jobs = require(ReplicatedStorage.Shared.Jobs)
 local Purse = require(script.Parent.Purse)
 local State = ReplicatedStorage.State
@@ -209,6 +210,9 @@ function Kit:task(part, o)
 	end
 	prompt.Triggered:Connect(function(player)
 		local actor = Actors.byPlayer(player)
+		if actor and actor.role == "Survivor" and not Sight.clear(actor.root, prompt, true) then -- through a wall. On an honest screen it wasn't there (Client/Prompts)
+			return
+		end
 		if actor then
 			(t.join or t.perform)(actor)
 		end
