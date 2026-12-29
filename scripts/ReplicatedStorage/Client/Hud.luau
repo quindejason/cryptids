@@ -536,7 +536,7 @@ function Hud.step(dt)
 		lobbySmall.Text = early and "THE OTHERS ARE STILL WATCHING" or phase == "Waiting" and "THE ARCHIVE IS OPEN" or "THE NEXT CASE"
 		local missing = Config.MinPlayers - here
 		lobbyLine.Text = early and "Begins in " .. math.ceil(View.left()) or phase ~= "Waiting" and "Opens in " .. math.ceil(View.left())
-			or missing > 0 and missing .. " more to start" or "Somebody is still coming in" -- only who has finished loading counts (Game/Round)
+			or missing > 0 and missing .. " more to start" or "Somebody is loading in" -- only who has finished loading counts (Game/Round)
 		lobbyHint.Text = early and "You left the film. Look around, you go in together with them."
 			or phase == "Waiting" and Config.MinPlayers .. " people are enough. Up to " .. Config.MaxPlayers .. " can play."
 			or "One of you will be the monster. Everyone else has to solve the case."
