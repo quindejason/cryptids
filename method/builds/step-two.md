@@ -42,3 +42,15 @@ Found on the way: a flare next to a kill lit monster and victim white (`Effects.
 `Forge` gives every part the number of the thing it belongs to (`Unit`). The parts in the shared place had none, the test copies have them. `PropMends`, `Limbs` and `MoreHides` read them, so in the shared place the first run made 216 bodies instead of 50 on Bigfoot's map and no rock smaller. Nothing of it was saved.
 **Mended:** `art/source/tools/units.py` reads the marks out of the copies, uploaded as 92938690261058. In Edit each real part got the number of the part with the same name at the same place (39,795 of 42,665 rows, off by less than 0.06 studs). The rest (what the copies had already moved, plants and stones of the Wendigo that lie elsewhere) was grouped by name and place; where the maps are alike the number of groups is the same as in the copy. After that a dry run of `PropMends` gave the numbers of the copies on five maps; the Wendigo's has 5 tall rocks instead of 12, because its stones lie elsewhere.
 **So:** before any builder that reads `Unit` runs on a map, count the parts that have it. And the Wendigo's copy isn't the real map: its train is the older open one. A whole round on the real map is owed.
+
+## In the place (29 Dec, 10:49 ET): version 713, "Good to publish: 18"
+| Map | Rocks lowered | Solid trunks | New hiding places |
+|---|---|---|---|
+| Bigfoot | 79 of 120 | 48 | 3 |
+| El Silbón | 0 | 109 | 5 |
+| Krampus | 15 of 22 | 36 | 4 |
+| Yeti | 8 of 12 | 21 | 2 |
+| Skinwalker | 28 of 41 | 10 | 6 |
+| Wendigo | 4 of 5 | 33, and 3 train gaps closed | 9 |
+
+Twelve starts and one whole round on the Wendigo's map (7 survivors, 306 s, 3 got away) without a script error.
