@@ -165,8 +165,10 @@ local function stepStage(dt)
 	stage.Visible = stage.GroupTransparency < 0.98
 	if stage.Visible then
 		local size = gui.AbsoluteSize
-		scale.Scale = math.min(math.clamp(math.min(size.Y / 720, size.X / 1000), 0.84, 1.8), (size.X - 16) / wide) -- on a phone as large as it can be: this is for reading
-		stage.Position = UDim2.fromScale(0.5, View.touch() and 0.48 or 0.45) -- there the task at the top right reaches further down
+		local touch = View.touch()
+		-- On a phone as large as it can be, but only between 13 % and 74 % of the width: left of it lie the stick and the flare's hint, right of it Call, Flare and the callers' marks (seen on an iPhone 17 Pro, 29 Dec 2026)
+		scale.Scale = math.min(math.clamp(math.min(size.Y / 720, size.X / 1000), 0.84, 1.8), touch and size.X * 0.61 / wide or (size.X - 16) / wide)
+		stage.Position = UDim2.fromScale(touch and 0.435 or 0.5, touch and 0.48 or 0.45) -- there the task at the top right reaches further down
 	end
 end
 
