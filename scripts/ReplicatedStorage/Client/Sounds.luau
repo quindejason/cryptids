@@ -52,17 +52,11 @@ local MUSIC = {
 local listener = View.make("AudioListener", { Name = "Ears" }, workspace.CurrentCamera)
 wire(listener, world)
 
--- One parked player per recording keeps it loaded, so the first footstep is not late.
-local parked = {}
-for _, takes in Library do
-	for _, take in takes do
-		if parked[take[1]] then
-			continue
-		end
-		parked[take[1]] = true
-		part("AudioPlayer", { Asset = "rbxassetid://" .. take[1] })
-	end
-end
+-- One parked player per recording keeps it loaded, so the first footstep is not late. Not all of them all the time: the lost people and the
+-- narrators are only parked while they can be heard, which leaves about 110 MB free on every device (Client/Parked, 29 Dec 2026).
+require(script.Parent:WaitForChild("Parked")).start(Library, function(id)
+	return part("AudioPlayer", { Asset = "rbxassetid://" .. id })
+end)
 
 local last = {}
 local function pick(name)
