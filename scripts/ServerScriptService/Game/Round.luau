@@ -13,6 +13,7 @@ local Calls = require(script.Parent.Calls)
 local Clock = require(script.Parent.Clock)
 local Crags = require(script.Parent.Crags)
 local Low = require(script.Parent.Low)
+local Large = require(ReplicatedStorage.Shared.Large)
 local Choice = require(script.Parent.Choice)
 local Combat = require(script.Parent.Combat)
 local Breath = require(script.Parent.Breath)
@@ -338,6 +339,7 @@ function Round.playOne()
 		map.Parent = workspace
 		Crags.raise(map)
 		Low.sort(map)
+		Large.mark(map, id)
 	end
 	if not test("TestQuick") then
 		phase("Pick", Config.Times.Pick)

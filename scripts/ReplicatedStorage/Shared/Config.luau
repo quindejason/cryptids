@@ -94,13 +94,14 @@ Config.Girth = { Any = 2.2, Krampus = 2.4, Bigfoot = 2.4, Yeti = 2.4 }
 Config.Water = { Pace = 0.85, From = 0.7, Deep = 2.9, Shut = 4.6 }
 
 -- Hiding (Brady, 27 and 28 Dec, Game/Hides). Near: so close the monster has to stand to drag somebody out, and Hold: so long it takes. It can only do that once it
--- knows of them: it saw them go in (Saw seconds, longer while it keeps looking there), it heard them (Knows seconds), or they stayed too long.
+-- knows of them: it saw them go in (Saw seconds, longer while it keeps looking there), or it heard them (Knows seconds).
 -- Dragging out does no harm: Rest is how long it can't strike after that, Slow how long it is slower, Stumble how long the survivor is.
 -- Brady, 29 Dec 2026: "hiding spots should not show the players avatar until their breathing gives them off or they stay in there for too long". Until it knows, it doesn't
--- see a hider at all, in no place (Client/Unseen). Long: after so many seconds it can see them. Warn: so many before that they are told. Fades: outside, the time runs
--- back at this pace, so hopping out and in again gains nothing. Holding the breath doesn't stop it.
+-- see a hider at all, in no place (Client/Unseen). Long: after so many seconds they have to come out. Warn: so many before that they are told. Fades: outside, the time runs
+-- back at this pace, so hopping out and in again gains nothing. Holding the breath doesn't stop it. Whoever had to come out can't hide anywhere until all of it has run back
+-- (Brady, 29 Dec 2026, 17:25 ET: "after 7 seconds ur forced out of the hiding spot and u can't hide again until it resets like before, but instead of js being visible u should get forced out").
 -- Far, Front: going in only counts as seen from so near, so far in front of its eyes (a cosine), with nothing solid in between ("from sooo far away, there should be a range on that").
-Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, Saw = 8, Knows = 6, Long = 25, Warn = 7, Fades = 0.5, Far = 30, Front = 0.5,
+Config.Hide = { Near = 5.5, Hold = 0.35, Rest = 1.4, Slow = 1.2, Stumble = 0.4, Saw = 8, Knows = 6, Long = 25, Warn = 7, Fades = 1, Far = 30, Front = 0.5,
 	-- How far its door stands open while somebody is in there, 0 to 1. The same for everybody, the hider too (Brady, 28 Dec 2026: the cabinet was "open wayyyy too wide ... only
 	-- small cracks and only with close looking should u be able to see the hiding player. plus the cabinet has slits in the door anyway"). They look out through the slits.
 	-- Crack is a hand's breadth at most. Kinds: a slab you look out under, a curtain that slides
@@ -129,18 +130,25 @@ Config.Breath = { First = 2.5, Every = 2.6, Open = 2, Run = 1.1, Hold = 7, Rest 
 
 -- What a monster hears of somebody (Client/Noises): the word, and from how many studs away. The sound and the sign always have the same range, so what is marked can be
 -- heard, and what can be heard is marked. One list for all monsters. Known: sounds of the maps, each with the range it is played with.
--- Ear: a monster hears everything from only so much of its range, sound and sign alike (Brady, 29 Dec 2026: "it seems like onsters hearing is a lil TOO good", and at 02:10
--- "also the sound hearing has crazy range on it icl"; 0.75 in between): running 29 studs instead of 48, work 45 (75), climbing 54, 36, 27, 8 (90, 60, 45, 14), a machine
--- 78 (130), walking 25 (42), creeping 6 (14). Not a slip (90), not the last jobs of a map (Final: everything from Loud studs up is meant for the whole map), not somebody hiding.
+-- Ear: in the open a monster hears everything from only so much of its range, sound and sign alike (0.6 until 29 Dec 2026, 17:25 ET, see Past; Brady, 29 Dec 2026: "it seems like onsters hearing is a lil TOO good", and at 02:10
+-- "also the sound hearing has crazy range on it icl"; 0.75 in between): running 38 studs, work 60, climbing 72, 48, 36, 11, walking 34, creeping 6. Not a slip (110), not the last jobs of a map (Final: everything from Loud studs up is meant for the whole map), not somebody hiding.
 -- Rough: the sign stands beside the spot, by up to so much of the way there, at the most Off studs: a direction, no address. Not for machines, last jobs and breath.
 -- Stay: seconds a sign is there, from 3.6. Again: seconds from sign to sign of somebody who runs, from 0.9. No more metres under it.
+-- Past: what a LARGE thing in between does to that: so much of the range is left with none, one, and two or more of them (Shared/Large, with the list for each map). The same number for the sound
+-- and for its sign. Least: what would carry less far than this through one isn't heard at all, so nobody hears somebody breathe through the wall of a house. Brady, 29 Dec 2026: "sounds
+-- should be muffled by walls ... if someone is hiding inside a building, a monster the same amount of studs away inside can hear it, but one outside can't ... it's easier to hear
+-- running, breathing, any noise when it's out in the open ... multiple large objects in between makes it even fainter". Not for what the whole map hears (Loud).
+-- So running carries 38, 23, 15 studs, work 60, 36, 24, a slip 110, 66, 44 (before, always: 29, 45, 90)
 Config.Noise = {
-	Ear = 0.6, Loud = 400, Rough = 0.22, Off = 40, Stay = 2.4, Again = 1.8, Creep = 6,
+	Ear = 0.8, Past = { 1, 0.6, 0.4 }, Least = 10, Loud = 400, Rough = 0.22, Off = 40, Stay = 2.4, Again = 1.8, Creep = 6,
 	Run = { "Running", 48 },
-	Breath = { "Breathing", 14 }, -- in a hiding place, and only if no wall is in between. While the Wendigo hungers: Second.Range
-	Gasp = { "A gasp", 26 },
+	-- Somebody in a hiding place, by what they do (Brady, 29 Dec 2026: "the normal breathing while hiding is the quietest ... the longer u hold ur breath before releasing it the louder it is when
+	-- u release, but never too loud", "running out of breath and gasping should be the loudest"). Go: let go at once, and after holding it all the way. While the Wendigo hungers: Second.Range
+	Breath = { "Breathing", 14 },
+	Go = { "Breathing out", 17, 24 },
+	Gasp = { "A gasp", 30 },
 	Climb = { "Somebody climbs" }, -- Config.Survivor.Vault.Heard
-	Slip = { "Somebody slips up", 90 },
+	Slip = { "Somebody slips up", 110 },
 	Work = { "Somebody works", 75 }, -- every bit of a job. The word: says in Shared/Jobs, or what it sounds like (Game/Kit). The last jobs of a map: Final
 	Final = 900,
 	-- The last jobs are an alarm (Brady, 29 Dec 2026: "extraction tasks should alert the monster from anywhere on the map ... and visually indicate that someone is trying to ring the bell or repair the truck").
