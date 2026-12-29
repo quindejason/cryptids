@@ -85,7 +85,7 @@ function Films.Out(stage)
 		end
 		if t > HEARD and not heard then
 			heard = true
-			Sounds.hit("SilbonSoft", 0.8)
+			Sounds.hit("SilbonLoud", 0.8)
 		end
 		if t > STILL then -- his hand stays where it is, and he looks up
 			him:SetAttribute("CountFrom", workspace:GetServerTimeNow() - STILL)

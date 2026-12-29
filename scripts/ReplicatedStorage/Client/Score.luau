@@ -161,7 +161,7 @@ local function tension(eye)
 	if every then
 		local beat = workspace:GetServerTimeNow() // every
 		if beat == whistled + 1 then -- when a hunt has only just begun, wait for the next beat
-			require(game:GetService("ReplicatedStorage").Cinema.Whistle)(Sounds, survivor and other.PrimaryPart or nil, survivor and d or nil)
+			require(game:GetService("ReplicatedStorage").Cinema.Whistle)(Sounds, survivor and other.PrimaryPart or nil, survivor and me.PrimaryPart or nil)
 		end
 		whistled = beat
 	end
