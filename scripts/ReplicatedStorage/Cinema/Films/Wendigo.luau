@@ -630,7 +630,7 @@ return function(f, Film)
 			dark = function(t)
 				return max(1 - ramp(t, 0.1, 0.5), ramp(t, LONG_STEAM - 0.3, LONG_STEAM - 0.05))
 			end,
-			says = { { 0.4, 2.7, "Then get out by <red>train</red>.." } },
+			says = { { 0.2, 2.95, "Then get the <red>engine</red> running, and get out.." } },
 			lights = {
 				flame("Lantern", 0.8, 14),
 				{ at = V3(-70, 13, 14), look = V3(-80, 5, 3), angle = 80, color = "lamp", power = 0.8, range = 34, shadow = false },
@@ -638,7 +638,7 @@ return function(f, Film)
 			},
 			act = steam,
 			bed = 0.6,
-			cues = join({ { 0.45, "ToldWendigoTrain", 1 }, { 0.2, "Steam", 0.4, { at = STACK, range = 200 } }, { 1.2, "Steam", 0.4, { at = STACK, range = 200 } }, { 2.1, "Steam", 0.4, { at = STACK, range = 200 } } },
+			cues = join({ { 0.2, "ToldWendigoEngine", 1 }, { 0.2, "Steam", 0.4, { at = STACK, range = 200 } }, { 1.2, "Steam", 0.4, { at = STACK, range = 200 } }, { 2.1, "Steam", 0.4, { at = STACK, range = 200 } } },
 				steps(0.4, LONG_STEAM - 0.3, 0.42, "Player1", 0.35, 1.05)),
 		},
 		{ -- and the other
@@ -646,7 +646,7 @@ return function(f, Film)
 			dark = function(t)
 				return max(1 - ramp(t, 0.05, 0.4), ramp(t, LONG_CART - 0.5, LONG_CART - 0.05))
 			end,
-			says = { { 0.2, 2.5, ".. or by <red>handcar</red>" } },
+			says = { { 0.2, 2.5, ".. or take the <red>handcar</red>" } }, -- only text until "WendigoTrain" and "WendigoCart" are recorded
 			lights = {
 				{ at = V3(240, 13, 10), look = V3(232, 5, 0), angle = 80, color = "lamp", power = 0.8, range = 34, shadow = true },
 				{ at = V3(214, 20, -20), look = V3(232, 6, 0), angle = 60, color = "cold", power = 1.3, range = 60, shadow = false },
@@ -654,7 +654,7 @@ return function(f, Film)
 			act = pump,
 			bed = 0.6,
 			loops = { Winch = 0.3 },
-			cues = { { 0.25, "ToldWendigoCart", 1 } },
+			cues = {},
 		},
 		{ -- 6. not a person
 			long = LONG4, hand = 0.2, cam = fly[6],
