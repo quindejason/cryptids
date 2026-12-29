@@ -493,6 +493,8 @@ function Round.playOne()
 			end
 		end
 
+		Tally.round(id)
+
 		-- 4. Cutscene
 		if not (test("TestSkipCutscene") or test("TestQuick") or Dev.cut) then
 			local seconds = Config.cutsceneSeconds(id)
@@ -751,12 +753,14 @@ function Round.start()
 		maps.Parent = ServerStorage
 	end
 
+	Tally.start()
 	Players.PlayerAdded:Connect(join)
 	for _, p in Players:GetPlayers() do
 		task.spawn(join, p)
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		ready[player] = nil
+		Tally.left(player) -- first: it looks at where they were
 		Actors.left(player)
 	end)
 
