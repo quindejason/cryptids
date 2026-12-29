@@ -32,7 +32,6 @@ local Hall = require(script.Parent.Hall)
 local Inspect = require(script.Parent.Inspect)
 local Looks = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Looks"))
 local Files = require(ReplicatedStorage.Shared:WaitForChild("Files"))
-local Lessons = require(ReplicatedStorage.Shared:WaitForChild("Lessons"))
 local Legend = require(script.Parent.Legend)
 local P = View.Config.Pay
 local remote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Purse")
@@ -548,7 +547,7 @@ local function fileDraw() -- the leaf that is open, written anew
 		for i, line in file and file.Goal or {} do
 			add(i == 1 and "What you have to do", i .. ". " .. line)
 		end
-		add(false, Lessons.Time.You, true)
+		add(false, require(ReplicatedStorage.Shared.Lessons).Time.You, true) -- no local more at the top: 200 is all a script may have
 		for i, line in Files.live(reading) or {} do
 			add(i == 1 and "How to live", line)
 		end
